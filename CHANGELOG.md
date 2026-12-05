@@ -25,7 +25,8 @@ The first public release.
 
 ### For servers
 
-- An installer for Linux (with an optional systemd service) and Windows.
+- An installer for Linux and Windows. On Linux, as root, it can make a sandboxed systemd service that runs as its
+  own account, or use one that's already there. Updates then run as that account, never as root.
 - An updater that backs up what it replaces, warns players, restarts the server, and undoes an update that doesn't
   start; `--rollback` undoes the last update.
 

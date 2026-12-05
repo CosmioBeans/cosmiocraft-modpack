@@ -32,8 +32,9 @@ bash CosmioCraft/server/install.sh
 
 On Windows, choose **8, Install a server** in the menu; it can also install on a Linux machine over SSH.
 
-Afterwards, `update.sh` (or `update.bat`) in the server folder updates the mods, NeoForge and the quest book to the
-newest release. It backs up what it replaces, restarts the server, and undoes the update if the server doesn't start.
+Afterwards, `update.sh` (or `update.bat`) in the server folder, or `<service>-update` with a system service, updates
+the mods, NeoForge and the quest book to the newest release. It backs up what it replaces, restarts the server, and
+undoes the update if the server doesn't start.
 See the [server guide](docs/server.md).
 
 ## What's in it

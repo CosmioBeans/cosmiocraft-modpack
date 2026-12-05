@@ -30,13 +30,16 @@ SSH*. It signs in with your own SSH password or key, downloads and checks the re
 
 The installer asks for:
 
-1. **A folder** for the server (default `~/cosmiocraft-server`). A folder that already holds a server is adopted: its
-   world, settings and extra mods are kept, and the pack takes over its mod list.
+1. **A folder** for the server (default `~/cosmiocraft-server`, or `/srv/cosmiocraft-server` as root). A folder that
+   already holds a server is adopted: its world, settings and extra mods are kept, and the pack takes over its mod
+   list.
 2. **Mojang's EULA** (<https://aka.ms/MinecraftEULA>): a server can't run without agreeing to it.
 3. **Memory** for the server, with a suggestion for the machine.
 4. **Whitelist:** whether only players you add can join.
-5. **A systemd service** (when run as root): its name and the user it runs as (it can create a system user). With a
-   service, the server starts at boot, and `console.sh` in the server folder sends commands to its console.
+5. **A systemd service** (when run as root): its name and the account it runs as (it can create one), or a service
+   that already runs this folder's server. With a service, the server starts at boot and runs as that account, only
+   able to write to its own folder. Two commands for root go in `/usr/local/sbin`: `<service>-update` and
+   `<service>-console`.
 
 Nothing changes until the last question is answered. Then it installs NeoForge and the mods, and can start the
 server. The first start makes the world, which takes a few minutes.
@@ -60,7 +63,13 @@ In the server folder:
 ./update.sh --from FILE  # use a release .tar.gz already on this machine
 ```
 
+With a system service, run `<service>-update` as root instead, with the same options (`cosmiocraft-update --check`).
 On Windows the same options are on `update.bat` (`update.bat -Check`, `-Version 1.2.0`, `-Rollback`, `-Yes`).
+
+The updater never runs as root in a folder that another account owns. That account (the one the server runs as)
+can change the updater's own files there, so a server that was ever taken over could otherwise get root at the next
+update. `<service>-update` runs the update as the service's account, and does only three things as root when the
+update asks: stop the service, start it, and send the players a `say` message.
 
 An update:
 
@@ -87,7 +96,7 @@ With a systemd service, a timer can run the update at a quiet hour:
 # /etc/systemd/system/cosmiocraft-update.service
 [Service]
 Type=oneshot
-ExecStart=/path/to/server/update.sh --yes
+ExecStart=/usr/local/sbin/cosmiocraft-update --yes
 
 # /etc/systemd/system/cosmiocraft-update.timer
 [Timer]
@@ -107,17 +116,18 @@ installer fills it in; edit it to change how the server is stopped and started o
 
 | Setting | Default | Meaning |
 |---|---|---|
-| `STOP_COMMAND` | `systemctl stop <service>` | Stops the server. Empty: the updater asks you to stop it |
-| `START_COMMAND` | `systemctl start <service>` | Starts the server. Empty: the updater tells you to start it |
-| `CONSOLE_COMMAND` | `<server>/console.sh` | Sends one line to the server's console (used to warn players). Empty: no warning |
+| `STOP_COMMAND` | empty | Stops the server. Empty: the updater asks you to stop it |
+| `START_COMMAND` | empty | Starts the server. Empty: the updater tells you to start it |
+| `CONSOLE_COMMAND` | empty | Sends one line to the server's console (used to warn players). Empty: no warning |
 | `WARN_SECONDS` | `60` | How long players are warned before the server stops |
 | `BACKUP_DIR` | `cosmiocraft/backups` | Where backups go: a folder inside the server folder, or a full path |
 | `KEEP_BACKUPS` | `3` | How many updates' backups to keep |
 | `BACKUP_WORLD` | `yes` | Whether each backup also gets a copy of the world |
 | `START_TIMEOUT` | `900` | Seconds to wait for the server to finish starting before the update is undone |
 
-A server managed some other way works too: set `STOP_COMMAND`, `START_COMMAND` and `CONSOLE_COMMAND` to whatever
-stops it, starts it and sends a console command (the line is passed as the command's arguments).
+With a system service, `<service>-update` does those three jobs, and they stay empty. A server managed some other way
+(screen, tmux, a panel) works too: set them to whatever stops it, starts it and sends a console command (the line is
+passed as the command's arguments). They run as the account that runs the updater.
 
 ## Running it
 
@@ -125,20 +135,21 @@ stops it, starts it and sends a console command (the line is passed as the comma
 |---|---|
 | Start, stop, restart | `systemctl start <service>` / `stop` / `restart` |
 | Follow the log | `journalctl -u <service> -f`, or `logs/latest.log` |
-| Console command | `./console.sh <command>`, for example `./console.sh whitelist add Steve` |
-| Make someone an operator | `./console.sh op <name>` |
-| Pre-generate the world | `./console.sh chunky radius 3000`, then `./console.sh chunky start` (Chunky; makes exploring smoother) |
-| Profile lag | `./console.sh spark profiler start`, then `spark profiler stop` after a few minutes (spark) |
+| Console command | `<service>-console <command>`, for example `cosmiocraft-console whitelist add Steve` |
+| Make someone an operator | `<service>-console op <name>` |
+| Pre-generate the world | `<service>-console chunky radius 3000`, then `chunky start` (Chunky; makes exploring smoother) |
+| Profile lag | `<service>-console spark profiler start`, then `spark profiler stop` after a few minutes (spark) |
 
 The quest book is installed in `config/ftbquests/quests/` and replaced on every update, so edit quests in this
 repository (see [quests.md](quests.md)), not in game.
 
 ## Files
 
-| Path in the server folder | What it is |
+| Path | What it is |
 |---|---|
-| `update.sh` / `update.bat` | Runs the updater of the installed release |
-| `console.sh` | Sends a console command (with a systemd service) |
+| `update.sh` / `update.bat` | Runs the updater of the installed release (without a system service) |
+| `/usr/local/sbin/<service>-update` | Runs the updater as the service's account (with a system service; as root) |
+| `/usr/local/sbin/<service>-console` | Sends a console command (with a system service made by the installer) |
 | `cosmiocraft/settings.conf` | The updater's settings |
 | `cosmiocraft/release/` | The installed release (its scripts and lists) |
 | `cosmiocraft/state` | The installed version and the mods that came from the pack |

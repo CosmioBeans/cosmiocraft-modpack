@@ -139,15 +139,9 @@ server_pids() {
 can_see_server() { [ -d /proc/self ] || command -v lsof >/dev/null 2>&1; }
 server_running() { [ -n "$(server_pids)" ]; }
 
-# The owner of the server folder ("user:group"), so files this script adds as root can be given to it.
+# folder_owner PATH: prints the owner of a file or folder as "user:group".
 folder_owner() {
   stat -c '%U:%G' "$1" 2>/dev/null || stat -f '%Su:%Sg' "$1"
-}
-give_to_owner() {  # give_to_owner PATH...: as root, hand new files to the server folder's owner
-  [ "$(id -u)" = 0 ] || return 0
-  local owner
-  owner=$(folder_owner "$SERVER_DIR")
-  [ "$owner" = "root:root" ] || [ "$owner" = "root:wheel" ] || chown -R "$owner" "$@"
 }
 
 # property FILE NAME: prints a server.properties value.

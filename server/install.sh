@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# Installs a CosmioCraft server on Linux or macOS: NeoForge, every server mod and the quest book, plus an update.sh
-# in the server folder that keeps it up to date.
+# Installs a CosmioCraft server on Linux or macOS: NeoForge, every server mod and the quest book, plus an updater
+# that keeps it up to date.
 #
 #   ./install.sh [SERVER_FOLDER]
 #
 # Run it from the unzipped release (CosmioCraft/server/install.sh), either as the user that will run the server or
-# as root (root can also set it up as a system service that starts with the machine). It asks before every choice.
-# A folder that already holds a NeoForge server can be used: its world and settings are kept, and the pack takes
-# over its mods folder (mods that aren't part of the pack stay).
+# as root, which can also set it up as a system service that starts with the machine and runs as its own account.
+# It asks before every choice. A folder that already holds a NeoForge server can be used: its world and settings
+# are kept, and the pack takes over its mods folder (mods that aren't part of the pack stay).
 set -Eeuo pipefail
 SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd -P)
 RELEASE_DIR=$(dirname "$SCRIPT_DIR")
@@ -18,6 +18,7 @@ read_env "$RELEASE_DIR/pack/release.env" PACK
 
 case ${1:-} in -h|--help) sed -n '2,10p' "$SCRIPT_DIR/install.sh" | sed 's/^# \{0,1\}//'; exit 0 ;; esac
 LOWER=$(printf '%s' "$PACK_NAME" | tr '[:upper:]' '[:lower:]')
+SBIN=/usr/local/sbin
 
 step "$PACK_NAME $PACK_VERSION server: Minecraft $PACK_MINECRAFT with NeoForge $PACK_NEOFORGE_VERSION"
 for tool in tar sed grep diff cut; do command -v "$tool" >/dev/null 2>&1 || die "this needs '$tool', which isn't installed."; done
@@ -30,12 +31,14 @@ note "Java $(java_major "$JAVA"): $JAVA"
 # ------------------------------------------------------------------ questions (nothing changes until the end)
 
 DIR=${1:-}
-[ -n "$DIR" ] || DIR=$(ask "Folder for the server (made if it doesn't exist):" "$HOME/$LOWER-server")
+if [ "$(id -u)" = 0 ]; then default_dir="/srv/$LOWER-server"; else default_dir="$HOME/$LOWER-server"; fi
+[ -n "$DIR" ] || DIR=$(ask "Folder for the server (made if it doesn't exist):" "$default_dir")
 case $DIR in "~"/*) DIR="$HOME/${DIR#"~/"}" ;; esac
 mkdir -p "$DIR"
 SERVER_DIR=$(cd "$DIR" && pwd -P)
 TOOL="$SERVER_DIR/cosmiocraft"
-[ ! -f "$TOOL/settings.conf" ] || die "$SERVER_DIR already has a $PACK_NAME server. Update it with $SERVER_DIR/update.sh instead."
+OWNER=$(folder_owner "$SERVER_DIR"); OWNER=${OWNER%%:*}
+[ ! -f "$TOOL/settings.conf" ] || die "$SERVER_DIR already has a $PACK_NAME server. Update it with its updater instead (docs/server.md)."
 ! server_running || die "a server is running in $SERVER_DIR. Stop it first."
 if [ -n "$(ls -A "$SERVER_DIR")" ]; then
   if [ -f "$SERVER_DIR/server.properties" ] || [ -d "$SERVER_DIR/mods" ]; then
@@ -80,58 +83,92 @@ if [ ! -f "$SERVER_DIR/server.properties" ]; then
   if ask_yes_no "Turn the whitelist on?" y; then WHITELIST=yes; fi
 fi
 
-SERVICE=; RUN_USER=; MAKE_USER=0; START_NOW=0
+SERVICE=; RUN_USER=; MAKE_USER=0; NEW_SERVICE=0; START_NOW=0
 if [ "$(id -u)" = 0 ] && [ -d /run/systemd/system ] && command -v systemctl >/dev/null 2>&1; then
   step "Starting and stopping"
-  note "As a system service the server starts with the machine and restarts after a crash, and update.sh can stop"
-  note "and start it by itself. Without one, you start it yourself with ./run.sh."
+  note "As a system service the server starts with the machine, restarts after a crash and runs as its own account,"
+  note "and updates stop and start it by themselves. Without one, you start it yourself with ./run.sh."
   if ask_yes_no "Set it up as a system service?" y; then
     while :; do
       SERVICE=$(ask "Name for the service:" "$LOWER")
       case $SERVICE in ''|*[!A-Za-z0-9_-]*) warn "Use only letters, digits, - and _."; continue ;; esac
-      if [ -e "/etc/systemd/system/$SERVICE.service" ]; then warn "There's already a service called $SERVICE."; continue; fi
-      break
+      if [ -e "/etc/systemd/system/$SERVICE.service" ]; then
+        # A service that's already there can be used if it runs this folder's server as the folder's owner.
+        RUN_USER=$(systemctl show -p User --value "$SERVICE" 2>/dev/null || true)
+        workdir=$(systemctl show -p WorkingDirectory --value "$SERVICE" 2>/dev/null || true)
+        if [ -n "$RUN_USER" ] && [ "$RUN_USER" != root ] && [ "$RUN_USER" = "$OWNER" ] && [ "$workdir" = "$SERVER_DIR" ]; then
+          ask_yes_no "There's already a service called $SERVICE, running this folder's server as $RUN_USER. Use it?" y && break
+        else
+          warn "There's already a service called $SERVICE, and it doesn't run this folder's server as the folder's owner."
+        fi
+        RUN_USER=; continue
+      fi
+      NEW_SERVICE=1; break
     done
-    while :; do
-      RUN_USER=$(ask "User account to run it as (not root):" "minecraft")
-      case $RUN_USER in ''|root|*[!a-z0-9_-]*) warn "Use a lowercase account name other than root."; continue ;; esac
-      break
-    done
-    if ! id "$RUN_USER" >/dev/null 2>&1; then
-      ask_yes_no "There's no account '$RUN_USER'. Make it (a system account nobody can log in to)?" y || die "nothing was changed."
-      MAKE_USER=1
+    if [ $NEW_SERVICE = 1 ]; then
+      case $SERVER_DIR in /root|/root/*|/home/*)
+        die "a service can't run from $SERVER_DIR (a home folder). Run this again with a folder such as /srv/$LOWER-server." ;;
+      esac
+      while :; do
+        RUN_USER=$(ask "User account to run it as (not root):" "minecraft")
+        case $RUN_USER in ''|root|*[!a-z0-9_-]*) warn "Use a lowercase account name other than root."; continue ;; esac
+        break
+      done
+      if ! id "$RUN_USER" >/dev/null 2>&1; then
+        ask_yes_no "There's no account '$RUN_USER'. Make it (a system account nobody can log in to)?" y || die "nothing was changed."
+        MAKE_USER=1
+      fi
+    fi
+    if [ -e "$SBIN/$SERVICE-update" ] && ! grep -qs "^# Made by $PACK_NAME's install.sh" "$SBIN/$SERVICE-update"; then
+      die "$SBIN/$SERVICE-update already exists, and this installer didn't make it. Nothing was changed."
     fi
     if ask_yes_no "Start the server when the install is done? (The first start makes the world: a few minutes.)" y; then START_NOW=1; fi
   fi
+fi
+if [ -z "$SERVICE" ] && [ "$(id -u)" = 0 ] && [ "$OWNER" != root ]; then
+  die "$SERVER_DIR belongs to $OWNER: run this as $OWNER (or as root with a system service). Nothing was changed."
 fi
 
 step "Ready to install"
 note "Folder:   $SERVER_DIR"
 [ -z "$MEMORY" ] || note "Memory:   $MEMORY GB"
 [ "$WHITELIST" = no ] || note "Whitelist: on"
-if [ -n "$SERVICE" ]; then note "Service:  $SERVICE, running as $RUN_USER$([ $MAKE_USER = 0 ] || printf ' (new account)')"
+if [ $NEW_SERVICE = 1 ]; then note "Service:  $SERVICE, running as $RUN_USER$([ $MAKE_USER = 0 ] || printf ' (new account)')"
+elif [ -n "$SERVICE" ]; then note "Service:  $SERVICE (already there), running as $RUN_USER"
 else note "Starting: by hand (./run.sh)"; fi
+[ -z "$SERVICE" ] || note "Updates:  $SBIN/$SERVICE-update, as root (the update itself runs as $RUN_USER)"
 ask_yes_no "Install now?" y || die "nothing was changed."
 
 # ------------------------------------------------------------------ install
+
+# With a service, everything in the server folder is written as the account that runs the server, never as root:
+# that account owns the folder, and a link it left there could otherwise send root's writes anywhere.
+as_owner() {
+  if [ -z "$RUN_USER" ]; then "$@"; return; fi
+  if [ -t 0 ] && runuser --help 2>&1 | grep -q -- '--pty'; then runuser --pty -u "$RUN_USER" -- "$@"
+  else runuser -u "$RUN_USER" -- "$@"; fi
+}
+write_file() { as_owner tee "$1" > /dev/null; }   # write_file FILE < CONTENT
 
 if [ $MAKE_USER = 1 ]; then
   useradd --system --user-group --home-dir "$SERVER_DIR" --no-create-home --shell /usr/sbin/nologin "$RUN_USER"
   note "Made the account $RUN_USER."
 fi
-mkdir -p "$TOOL/backups"
-mkdir "$TOOL/lock" 2>/dev/null || die "another install or update is running in $SERVER_DIR."
-trap 'rmdir "$TOOL/lock" 2>/dev/null || true' EXIT
+if [ $NEW_SERVICE = 1 ]; then chown -R "$RUN_USER:$(id -gn "$RUN_USER")" "$SERVER_DIR"; fi
+as_owner mkdir -p "$TOOL/backups"
+as_owner mkdir "$TOOL/lock" 2>/dev/null || die "another install or update is running in $SERVER_DIR."
+trap 'as_owner rmdir "$TOOL/lock" 2>/dev/null || true' EXIT
 
 if [ $EULA = 1 ]; then
-  printf '# Agreed to by %s on %s, through install.sh (https://aka.ms/MinecraftEULA)\neula=true\n' "$(id -un)" "$(date '+%Y-%m-%d %H:%M')" > "$SERVER_DIR/eula.txt"
+  printf '# Agreed to by %s on %s, through install.sh (https://aka.ms/MinecraftEULA)\neula=true\n' \
+    "$(id -un)" "$(date '+%Y-%m-%d %H:%M')" | write_file "$SERVER_DIR/eula.txt"
 fi
 if [ ! -f "$SERVER_DIR/server.properties" ]; then
-  cp "$RELEASE_DIR/pack/server.properties" "$SERVER_DIR/server.properties"
-  [ "$WHITELIST" = no ] || printf 'white-list=true\nenforce-whitelist=true\n' >> "$SERVER_DIR/server.properties"
+  { cat "$RELEASE_DIR/pack/server.properties"; [ "$WHITELIST" = no ] || printf 'white-list=true\nenforce-whitelist=true\n'; } |
+    write_file "$SERVER_DIR/server.properties"
 fi
 if [ -n "$MEMORY" ]; then
-  cat > "$SERVER_DIR/user_jvm_args.txt" <<EOF
+  write_file "$SERVER_DIR/user_jvm_args.txt" <<EOF
 # Java settings for the server, read by run.sh. -Xmx is the most memory it may use.
 -Xms2G
 -Xmx${MEMORY}G
@@ -148,21 +185,20 @@ if [ -n "$MEMORY" ]; then
 EOF
 fi
 
-STOP=; START=; CONSOLE=
-if [ -n "$SERVICE" ]; then
-  STOP="systemctl stop $SERVICE"; START="systemctl start $SERVICE"; CONSOLE="$SERVER_DIR/console.sh"
-fi
-cat > "$TOOL/settings.conf" <<EOF
-# Settings for update.sh, which keeps this $PACK_NAME server up to date. One NAME=value per line.
-
-# How update.sh stops and starts the server. Leave them empty if you start the server yourself: update.sh then
-# asks you to stop it, and tells you when to start it again.
-STOP_COMMAND=$STOP
-START_COMMAND=$START
+{
+  printf '# Settings for the updater, which keeps this %s server up to date. One NAME=value per line.\n\n' "$PACK_NAME"
+  if [ -n "$SERVICE" ]; then
+    printf '# The system service is stopped, started and warned by %s, so the next three stay empty.\n' "$SBIN/$SERVICE-update"
+  else
+    printf '# How the updater stops and starts the server. Empty: it asks you to stop it, and tells you when to start it.\n'
+  fi
+  cat <<'EOF'
+STOP_COMMAND=
+START_COMMAND=
 
 # A command that sends one line to the server console, used to warn players before a restart, and how many
 # seconds to wait after the warning. Empty: no warning.
-CONSOLE_COMMAND=$CONSOLE
+CONSOLE_COMMAND=
 WARN_SECONDS=60
 
 # Where backups go (a folder inside the server folder, or a full path), how many updates' backups to keep, and
@@ -174,36 +210,48 @@ BACKUP_WORLD=yes
 # How long to wait for the server to finish starting after an update, in seconds.
 START_TIMEOUT=900
 EOF
+} | write_file "$TOOL/settings.conf"
 
-cat > "$SERVER_DIR/update.sh" <<'EOF'
+if [ -z "$SERVICE" ]; then
+  write_file "$SERVER_DIR/update.sh" <<'EOF'
 #!/bin/sh
 # Updates this server to the newest release of the pack. ./update.sh --help lists the options.
 # Settings: cosmiocraft/settings.conf
 here=$(cd "$(dirname "$0")" && pwd -P)
 exec bash "$here/cosmiocraft/release/server/update.sh" --server-dir "$here" "$@"
 EOF
-chmod 755 "$SERVER_DIR/update.sh"
+  chmod 755 "$SERVER_DIR/update.sh"
+fi
 
-if [ -n "$SERVICE" ]; then
-  cat > "$SERVER_DIR/console.sh" <<EOF
+# The service, and the two commands root runs for it. They live outside the server folder, where only root can
+# change them.
+if [ $NEW_SERVICE = 1 ]; then
+  group=$(id -gn "$RUN_USER")
+  if [ -e "$SBIN/$SERVICE-console" ]; then
+    note "Kept the $SBIN/$SERVICE-console that was already there."
+  else
+    cat > "$SBIN/$SERVICE-console" <<EOF
 #!/bin/sh
-# Sends a command to the running server's console and shows what it printed, e.g. ./console.sh whitelist add Steve
-[ \$# -gt 0 ] || { echo "usage: \$0 <command>" >&2; exit 2; }
+# Sends one command to the $SERVICE server's console and shows what it printed: $SERVICE-console whitelist add Steve
+[ \$# -gt 0 ] || { echo "usage: $SERVICE-console <command>" >&2; exit 2; }
 systemctl is-active --quiet $SERVICE || { echo "The server isn't running." >&2; exit 1; }
 since=\$(date '+%Y-%m-%d %H:%M:%S')
 printf '%s\n' "\$*" > /run/$SERVICE.stdin
 sleep 2
 journalctl -u $SERVICE --since "\$since" -o cat --no-pager
 EOF
-  chmod 750 "$SERVER_DIR/console.sh"
+    chmod 755 "$SBIN/$SERVICE-console"
+  fi
   cat > "/etc/systemd/system/$SERVICE.socket" <<EOF
-# Console input for the $SERVICE Minecraft server: $SERVER_DIR/console.sh writes commands here.
+# Console input for the $SERVICE Minecraft server: $SERVICE-console writes commands here.
 [Unit]
 Description=Console of the $SERVICE Minecraft server
 PartOf=$SERVICE.service
 
 [Socket]
 ListenFIFO=/run/$SERVICE.stdin
+SocketUser=$RUN_USER
+SocketGroup=$group
 SocketMode=0600
 RemoveOnStop=true
 EOF
@@ -218,7 +266,7 @@ BindsTo=$SERVICE.socket
 [Service]
 Type=simple
 User=$RUN_USER
-Group=$(id -gn "$RUN_USER")
+Group=$group
 WorkingDirectory=$SERVER_DIR
 Environment=PATH=$(dirname "$JAVA"):/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 ExecStart="$SERVER_DIR/run.sh" nogui
@@ -231,6 +279,16 @@ TimeoutStopSec=180
 Restart=on-failure
 RestartSec=20
 SuccessExitStatus=0 143
+# If the server is ever taken over, it can still only write to its own folder.
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=$SERVER_DIR
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
 
 [Install]
 WantedBy=multi-user.target
@@ -239,25 +297,69 @@ EOF
   systemctl enable --quiet "$SERVICE.service"
   note "Made the service $SERVICE (starts with the machine)."
 fi
+if [ -n "$SERVICE" ]; then
+  {
+    printf '#!/bin/bash\n'
+    printf "# Made by %s's install.sh: updates the %s server in %s (service %s).\n" "$PACK_NAME" "$PACK_NAME" "$SERVER_DIR" "$SERVICE"
+    cat <<'EOF'
+# Run it as root, with update.sh's options: --check, --rollback, --version X, --yes, --help.
+# The update itself runs as the server's account, never as root, since that account can change the updater's files
+# in the server folder. This script only stops and starts the service, and warns the players, when it's asked to.
+EOF
+    printf 'service=%q\nuser=%q\ndir=%q\nconsole=%q\n' "$SERVICE" "$RUN_USER" "$SERVER_DIR" "$SBIN/$SERVICE-console"
+    cat <<'EOF'
+set -u
+[ "$(id -u)" = 0 ] || { echo "Run this as root." >&2; exit 1; }
+cd "$dir" || exit 1
 
-rm -rf "$TOOL/incoming"; mkdir -p "$TOOL/incoming"
-cp -R "$RELEASE_DIR" "$TOOL/incoming/$PACK_NAME"
-if [ -n "$RUN_USER" ]; then chown -R "$RUN_USER:$(id -gn "$RUN_USER")" "$SERVER_DIR"; fi
-args=(--apply --install --have-lock --yes --server-dir "$SERVER_DIR")
-[ $START_NOW = 0 ] || args+=(--start)
-JAVA="$JAVA" bash "$TOOL/incoming/$PACK_NAME/server/update.sh" "${args[@]}" || die "the install didn't finish (see above). Run this again to retry."
+# The update asks through two pipes in a folder that only root can change: "stop", "start" or "say TEXT".
+ctl=$(mktemp -d /run/cosmiocraft-update.XXXXXX) || exit 1
+trap 'rm -rf "$ctl"' EXIT
+mkfifo -m 600 "$ctl/request" "$ctl/reply" && chown "$user" "$ctl/request" "$ctl/reply" && chmod 711 "$ctl" || exit 1
+while :; do
+  IFS=' ' read -r verb text < "$ctl/request" || continue
+  case $verb in
+    stop|start) systemctl "$verb" "$service" ;;
+    say) [ -x "$console" ] && "$console" "say $text" > /dev/null 2>&1 ;;
+    *) false ;;
+  esac
+  echo "$?" > "$ctl/reply"
+done &
+helper=$!
+trap 'kill "$helper" 2> /dev/null; rm -rf "$ctl"' EXIT
+
+pty=
+if [ -t 0 ] && runuser --help 2>&1 | grep -q -- '--pty'; then pty=--pty; fi
+runuser ${pty:+"$pty"} -u "$user" -- env COSMIOCRAFT_CONTROL="$ctl" COSMIOCRAFT_SERVICE="$service" \
+  bash "$dir/cosmiocraft/release/server/update.sh" --server-dir "$dir" "$@"
+exit $?
+EOF
+  } > "$SBIN/$SERVICE-update"
+  chmod 755 "$SBIN/$SERVICE-update"
+fi
+
+as_owner rm -rf "$TOOL/incoming"
+as_owner mkdir -p "$TOOL/incoming/$PACK_NAME"
+tar -C "$RELEASE_DIR" -cf - . | as_owner tar -C "$TOOL/incoming/$PACK_NAME" -xf -
+(cd "$SERVER_DIR" && as_owner env JAVA="$JAVA" bash "$TOOL/incoming/$PACK_NAME/server/update.sh" \
+  --apply --install --have-lock --yes --server-dir "$SERVER_DIR") || die "the install didn't finish (see above). Run this again to retry."
 
 port=$(property "$SERVER_DIR/server.properties" server-port)
 step "Installed"
 note "Server folder: $SERVER_DIR"
 if [ -n "$SERVICE" ]; then
+  if [ $START_NOW = 1 ]; then
+    systemctl start "$SERVICE"
+    note "Started:       the first start makes the world, which takes a few minutes."
+  fi
   note "Start, stop:   systemctl start $SERVICE / systemctl stop $SERVICE"
   note "Its log:       journalctl -u $SERVICE -f"
-  note "Console:       $SERVER_DIR/console.sh <command>     (for example: op <your name>)"
+  [ ! -x "$SBIN/$SERVICE-console" ] || note "Console:       $SERVICE-console <command>     (for example: op <your name>)"
+  note "Update it:     $SERVICE-update     (as root)"
 else
   note "Start it:      cd \"$SERVER_DIR\" && ./run.sh nogui      (stop it by typing stop)"
   note "The first start makes the world, which takes a few minutes."
+  note "Update it:     $SERVER_DIR/update.sh"
 fi
-note "Update it:     $SERVER_DIR/update.sh"
 [ "$WHITELIST" = no ] || note "Whitelist:     on. Let players in with the console command: whitelist add <name>"
 note "Players connect on port ${port:-25565} (TCP). For voice chat, UDP port 24454 must be open as well."

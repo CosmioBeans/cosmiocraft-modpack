@@ -8,8 +8,8 @@
 #   ./update.sh --rollback       undo the last update
 #   ./update.sh --from FILE      use a release .tar.gz that is already on this machine
 #
-# Run it through the update.sh in the server folder. Settings (how to stop and start the server, backups) are in
-# cosmiocraft/settings.conf there; docs/server.md in the repository explains each one.
+# With a system service made by install.sh, run <service>-update as root instead (same options). Settings (how to
+# stop and start the server, backups) are in cosmiocraft/settings.conf; docs/server.md explains each one.
 #
 # An update downloads the release and every changed mod and checks each file's checksum, warns the players, stops
 # the server, keeps everything it replaces (and a copy of the world) in a backup folder, puts the new files in, then
@@ -23,7 +23,7 @@ RELEASE_DIR=$(dirname "$SCRIPT_DIR")
 
 usage() { sed -n '2,12p' "$SCRIPT_DIR/update.sh" | sed 's/^# \{0,1\}//'; exit "$1"; }
 
-SERVER_DIR=; PHASE=fetch; CHECK=0; YES=0; WANT=; FROM=; INSTALL=0; START_AFTER=no; HAVE_LOCK=0
+SERVER_DIR=; PHASE=fetch; CHECK=0; YES=0; WANT=; FROM=; INSTALL=0; HAVE_LOCK=0
 while [ $# -gt 0 ]; do
   case $1 in
     --server-dir) SERVER_DIR=${2:?}; shift ;;
@@ -34,7 +34,6 @@ while [ $# -gt 0 ]; do
     --rollback) PHASE=rollback ;;
     --apply) PHASE=apply ;;          # internal: apply the release this copy of the script came with
     --install) INSTALL=1 ;;          # internal: first run, from install.sh
-    --start) START_AFTER=yes ;;      # internal: start the server afterwards even if it wasn't running
     --have-lock) HAVE_LOCK=1 ;;      # internal
     -h|--help) usage 0 ;;
     *) printf 'Unknown option: %s\n\n' "$1" >&2; usage 2 ;;
@@ -45,7 +44,37 @@ done
 SERVER_DIR=$(cd "$SERVER_DIR" && pwd -P)
 TOOL="$SERVER_DIR/cosmiocraft"
 [ -d "$TOOL" ] || die "$SERVER_DIR has no cosmiocraft folder. Install the server with install.sh first."
+
+# Root never runs the updater in a folder that another account owns: that account can change these very files.
+if [ "$(id -u)" = 0 ]; then
+  owner=$(folder_owner "$SERVER_DIR"); owner=${owner%%:*}
+  [ "$owner" = root ] || die "$SERVER_DIR belongs to $owner, so run this as $owner, not as root.
+   With a system service made by install.sh, run /usr/local/sbin/<service>-update as root instead: it runs the
+   update as $owner and only stops and starts the service itself."
+fi
 load_settings "$TOOL/settings.conf"
+
+# Under <service>-update (made by install.sh), this runs as the server's account, and stopping, starting and warning
+# the players are asked of that command, which does them as root. It reads one "stop", "start" or "say TEXT" line
+# from COSMIOCRAFT_CONTROL/request and answers with the exit status in COSMIOCRAFT_CONTROL/reply.
+CONTROL=${COSMIOCRAFT_CONTROL:-}
+if [ -n "$CONTROL" ]; then
+  svc=${COSMIOCRAFT_SERVICE:-the service}
+  CFG_STOP_COMMAND="systemctl stop $svc"; CFG_START_COMMAND="systemctl start $svc"; CFG_CONSOLE_COMMAND="$svc-console"
+fi
+server_command() {   # server_command stop|start|say [TEXT]
+  if [ -n "$CONTROL" ]; then
+    local rc=
+    printf '%s %s\n' "$1" "${2-}" > "$CONTROL/request" && IFS= read -r rc < "$CONTROL/reply" || return 1
+    [ "$rc" = 0 ]
+  else
+    case $1 in
+      stop) sh -c "$CFG_STOP_COMMAND" ;;
+      start) sh -c "$CFG_START_COMMAND" ;;
+      say) sh -c "$CFG_CONSOLE_COMMAND \"\$@\"" sh "say ${2-}" ;;
+    esac
+  fi
+}
 read_env "$RELEASE_DIR/pack/release.env" PACK
 : "${PACK_NAME:?}" "${PACK_VERSION:?}" "${PACK_REPOSITORY:?}" "${PACK_NEOFORGE_VERSION:?}"
 
@@ -64,13 +93,10 @@ elif mkdir "$TOOL/lock" 2>/dev/null; then LOCKED=1
 else die "another update is running. (If one was interrupted, remove the folder $TOOL/lock and run this again.)"
 fi
 
-# Sends one line to the server console, if CONSOLE_COMMAND is set.
-console() { [ -n "$CFG_CONSOLE_COMMAND" ] && sh -c "$CFG_CONSOLE_COMMAND \"\$@\"" sh "$@"; }
-
 stop_server() {
   step "Stopping the server"
   if [ -n "$CFG_STOP_COMMAND" ]; then
-    sh -c "$CFG_STOP_COMMAND" || warn "The stop command failed: $CFG_STOP_COMMAND"
+    server_command stop || warn "The stop command failed: $CFG_STOP_COMMAND"
     can_see_server || return 0
   elif can_see_server; then
     note "Stop it now: type stop in its console. Waiting for it to close..."
@@ -92,7 +118,7 @@ start_and_watch() {
   local log="$SERVER_DIR/logs/latest.log" waited=0
   step "Starting the server"
   touch "$WORK/started"; sleep 1
-  sh -c "$CFG_START_COMMAND" || { warn "The start command failed: $CFG_START_COMMAND"; return 1; }
+  server_command start || { warn "The start command failed: $CFG_START_COMMAND"; return 1; }
   note "Waiting for it to finish starting (up to $CFG_START_TIMEOUT seconds; the first start takes longest)..."
   while [ $waited -lt "$CFG_START_TIMEOUT" ]; do
     sleep 5; waited=$((waited + 5))
@@ -147,7 +173,6 @@ if [ "$PHASE" = rollback ]; then
   [ "$YES" = 1 ] || ask_yes_no "Put the server's files back as they were before that update?" y || die "nothing was changed."
   running=0; if server_running; then running=1; stop_server; fi
   restore_backup "$BK"
-  give_to_owner "$SERVER_DIR/mods" "$TOOL"
   note "Done: the server has $from's files again."
   [ ! -f "$BK/world.tar.gz" ] || note "The world as it was before that update is in $BK/world.tar.gz (not put back; see docs/server.md)."
   if [ $running = 1 ] && [ -n "$CFG_START_COMMAND" ]; then start_and_watch || exit 1
@@ -261,7 +286,6 @@ finish_release() {  # the release that was just applied becomes the server's cur
 
 if [ "$gets$removes$mirrors$need_neoforge" = 0000 ]; then
   finish_release
-  give_to_owner "$TOOL"
   note "Nothing to change: the server already matches $PACK_NAME $PACK_VERSION."
   exit 0
 fi
@@ -290,7 +314,7 @@ fi
 
 if [ $running = 1 ]; then
   if [ -n "$CFG_CONSOLE_COMMAND" ] && [ "$CFG_WARN_SECONDS" -gt 0 ]; then
-    if console "say The server restarts in $CFG_WARN_SECONDS seconds for an update." >/dev/null; then
+    if server_command say "The server restarts in $CFG_WARN_SECONDS seconds for an update." >/dev/null; then
       note "Warned the players; waiting $CFG_WARN_SECONDS seconds."
       sleep "$CFG_WARN_SECONDS"
     else
@@ -316,7 +340,6 @@ failed() {
   trap - ERR; set +e
   warn "Something went wrong part-way. Putting the old files back."
   restore_backup "$BK"
-  give_to_owner "$SERVER_DIR/mods" "$TOOL"
   if [ "$running" = 1 ] && [ -n "$CFG_START_COMMAND" ]; then start_and_watch; fi
   die "the update didn't finish and was undone. What it replaced is in $BK."
 }
@@ -335,7 +358,6 @@ if [ "$need_neoforge" = 1 ]; then
   [ ! -f "$BK/files/user_jvm_args.txt" ] || cp -p "$BK/files/user_jvm_args.txt" "$SERVER_DIR/user_jvm_args.txt"
   [ -f "$SERVER_DIR/libraries/net/neoforged/neoforge/$PACK_NEOFORGE_VERSION/unix_args.txt" ]
   rm -f "$SERVER_DIR/installer.log" "$SERVER_DIR"/neoforge-*-installer.jar.log
-  give_to_owner "$SERVER_DIR/libraries" "$SERVER_DIR/run.sh" "$SERVER_DIR/run.bat" "$SERVER_DIR/user_jvm_args.txt"
   note "NeoForge installed."
 fi
 while IFS= read -r f; do
@@ -351,17 +373,14 @@ while IFS= read -r path; do
   if [ -e "$SERVER_DIR/$path" ]; then mkdir -p "$BK/mirror/$(dirname "$path")"; mv "$SERVER_DIR/$path" "$BK/mirror/$path"; fi
   mkdir -p "$SERVER_DIR/$(dirname "$path")"
   cp -R "$RELEASE_DIR/pack/server-files/$path" "$SERVER_DIR/$path"
-  give_to_owner "$SERVER_DIR/$path"
   note "Replaced $path"
 done < "$WORK/mirrors"
-give_to_owner "$SERVER_DIR/mods"
 finish_release
-give_to_owner "$TOOL"
 trap - ERR
 prune_backups
 
-if [ $running = 0 ] && [ "$START_AFTER" = no ]; then
-  note "Done. The server wasn't running, so it wasn't started."
+if [ "$running" = 0 ]; then
+  [ "$INSTALL" = 1 ] || note "Done. The server wasn't running, so it wasn't started."
   exit 0
 fi
 if [ -z "$CFG_START_COMMAND" ]; then
@@ -370,14 +389,13 @@ if [ -z "$CFG_START_COMMAND" ]; then
   exit 0
 fi
 if start_and_watch; then
-  console "say Updated to $PACK_NAME $PACK_VERSION." >/dev/null 2>&1 || true
+  server_command say "Updated to $PACK_NAME $PACK_VERSION." >/dev/null 2>&1 || true
   note "Done: $PACK_NAME $PACK_VERSION. What was replaced is in $BK."
   exit 0
 fi
 warn "Putting the previous files back."
 if server_running || [ -n "$CFG_STOP_COMMAND" ]; then stop_server; fi
 restore_backup "$BK"
-give_to_owner "$SERVER_DIR/mods" "$TOOL"
 if start_and_watch; then warn "The previous version is running again."
 else warn "The previous version didn't start either. Look at logs/latest.log."; fi
 die "the update to $PACK_VERSION didn't start, so it was undone. Its backup folder is $BK."
