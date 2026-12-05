@@ -1,5 +1,5 @@
 {
-  "about": "Settings the menu puts in every player's game. Each one sets one key in one [section] of a mod's TOML config file; a value the player changed themselves is kept.",
+  "about": "Settings the pack puts in mods' TOML config files. Each one sets one key in one [section]. The menu sets the client ones in every player's game, and the server updater sets the server ones in the server folder. A value someone changed themselves is kept: only a value that is missing, or still what the pack last set, is changed.",
   "client": [
     {
       "file": "config/advancementplaques.toml",
@@ -7,6 +7,15 @@
       "key": "hide_waila",
       "value": "true",
       "why": "Hides Jade's tooltip while an advancement plaque is on screen, so they don't overlap."
+    }
+  ],
+  "server": [
+    {
+      "file": "config/openpartiesandclaims-server.toml",
+      "section": "serverConfig",
+      "key": "primaryPartySystem",
+      "value": "\"ftb_teams\"",
+      "why": "Open Parties and Claims uses FTB Teams parties, so one party shares both land claims and quest progress."
     }
   ]
 }

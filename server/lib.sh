@@ -45,12 +45,23 @@ ask_number() {
 # fetch URL FILE: downloads URL to FILE ("-" for standard output).
 fetch() {
   if command -v curl >/dev/null 2>&1; then
-    curl -fsSL --retry 3 --connect-timeout 20 -A "$UA" -o "$2" "$1"
+    curl -fsSL --proto '=https' --proto-redir '=https' --retry 3 --connect-timeout 20 --speed-limit 1024 \
+      --speed-time 60 -A "$UA" -o "$2" "$1"
   elif command -v wget >/dev/null 2>&1; then
     wget -q --tries=3 --timeout=60 -U "$UA" -O "$2" "$1"
   else
     die "this needs curl or wget to download files. Install one of them and run it again."
   fi
+}
+
+# The sites the pack's mods and NeoForge come from. A release that names any other is refused. (The same list is in
+# client/Common.ps1, which server/update.ps1 uses too, and in tools/check-mods.py.)
+MOD_HOSTS="cdn.modrinth.com maven.ftb.dev maven.neoforged.net"
+allowed_url() {
+  local host
+  case $1 in https://*/*) ;; *) return 1 ;; esac
+  host=${1#https://}; host=${host%%/*}
+  case " $MOD_HOSTS " in *" $host "*) return 0 ;; *) return 1 ;; esac
 }
 
 # sha 256|512 FILE: prints the file's SHA-256 or SHA-512 in hex.
@@ -90,17 +101,26 @@ load_settings() {
   CFG_STOP_COMMAND=; CFG_START_COMMAND=; CFG_CONSOLE_COMMAND=; CFG_WARN_SECONDS=60
   CFG_BACKUP_DIR=cosmiocraft/backups; CFG_KEEP_BACKUPS=3; CFG_BACKUP_WORLD=yes; CFG_START_TIMEOUT=900
   [ -f "$1" ] || return 0
-  local line key
+  local line key value
   while IFS= read -r line || [ -n "$line" ]; do
-    line=${line%$'\r'}
+    line=${line%$'\r'}; line=${line#"${line%%[![:space:]]*}"}
     case $line in ''|'#'*) continue ;; esac
-    key=${line%%=*}
+    key=${line%%=*}; key=${key%"${key##*[![:space:]]}"}
+    value=${line#*=}
+    value=${value#"${value%%[![:space:]]*}"}; value=${value%"${value##*[![:space:]]}"}   # trim spaces at both ends
     case " $SETTINGS " in
-      *" $key "*) printf -v "CFG_$key" '%s' "${line#*=}" ;;
+      *" $key "*) printf -v "CFG_$key" '%s' "$value" ;;
       *) warn "settings.conf: unknown setting '$key' (ignored)." ;;
     esac
   done < "$1"
-  case $CFG_WARN_SECONDS$CFG_KEEP_BACKUPS$CFG_START_TIMEOUT in *[!0-9]*) die "settings.conf: WARN_SECONDS, KEEP_BACKUPS and START_TIMEOUT must be whole numbers." ;; esac
+  for key in WARN_SECONDS KEEP_BACKUPS START_TIMEOUT; do
+    eval "value=\$CFG_$key"
+    case $value in ''|*[!0-9]*) die "settings.conf: $key must be a whole number (it is '$value')." ;; esac
+  done
+  [ "$CFG_KEEP_BACKUPS" -ge 1 ] || die "settings.conf: KEEP_BACKUPS must be 1 or more: the newest backup is what --rollback uses."
+  CFG_BACKUP_WORLD=$(printf '%s' "$CFG_BACKUP_WORLD" | tr '[:upper:]' '[:lower:]')
+  case $CFG_BACKUP_WORLD in yes|no) ;; *) die "settings.conf: BACKUP_WORLD must be yes or no (it is '$CFG_BACKUP_WORLD')." ;; esac
+  [ -n "$CFG_BACKUP_DIR" ] || die "settings.conf: BACKUP_DIR is empty."
   case $CFG_BACKUP_DIR in /*) ;; *) CFG_BACKUP_DIR="$SERVER_DIR/$CFG_BACKUP_DIR" ;; esac
 }
 
@@ -148,4 +168,52 @@ folder_owner() {
 property() {
   [ -f "$1" ] || return 0
   sed -n "s/^$2=//p" "$1" | tail -n 1 | tr -d '\r'
+}
+
+# One key in one [section] of a mod's TOML config file, the way the players' menu does it (client/Set-PackDefaults.ps1).
+# Values are TOML as written ("text" with its quotes, true, 16). The arguments reach awk through the environment, so
+# backslashes stay as they are.
+TOML_AWK='
+function trim(s) { sub(/^[ \t]+/, "", s); sub(/[ \t\r]+$/, "", s); return s }
+function header(t) { return t ~ /^\[[^]]+\]$/ ? trim(substr(t, 2, length(t) - 2)) : "\001" }
+function is_key(t) { return index(t, key) == 1 && substr(t, length(key) + 1) ~ /^[ \t]*=/ }
+BEGIN { sec = ENVIRON["TOML_SECTION"]; key = ENVIRON["TOML_KEY"]; val = ENVIRON["TOML_VALUE"]; insec = (sec == "") }
+'
+# toml_get FILE SECTION KEY: prints the value; fails if the file or the key isn't there.
+toml_get() {
+  [ -f "$1" ] || return 1
+  TOML_SECTION=$2 TOML_KEY=$3 awk "$TOML_AWK"'
+    { t = trim($0); h = header(t) }
+    h != "\001" { insec = (h == sec); next }
+    insec && is_key(t) { v = substr(t, length(key) + 1); sub(/^[ \t]*=[ \t]*/, "", v); print v; found = 1; exit }
+    END { exit !found }' "$1"
+}
+# toml_set FILE SECTION KEY VALUE: sets the key in its section, adding the key, the section or the file if needed.
+toml_set() {
+  local new="$1.cosmiocraft-new"
+  if [ ! -f "$1" ]; then
+    mkdir -p "$(dirname "$1")"
+    if [ -n "$2" ]; then printf '[%s]\n\t%s = %s\n' "$2" "$3" "$4"; else printf '%s = %s\n' "$3" "$4"; fi > "$1"
+    return
+  fi
+  TOML_SECTION=$2 TOML_KEY=$3 TOML_VALUE=$4 awk "$TOML_AWK"'
+    FNR == NR {   # first pass: find the section header and the key
+      t = trim($0); h = header(t)
+      if (h != "\001") { insec = (h == sec); if (insec && !hl) hl = FNR; next }
+      if (insec && !kl && is_key(t)) kl = FNR
+      next
+    }
+    {
+      cr = /\r$/ ? "\r" : ""; match($0, /^[ \t]*/); indent = substr($0, 1, RLENGTH)
+      if (FNR == kl) { print indent key " = " val cr; next }
+      print; last = $0
+      if (!kl && FNR == hl) print indent "\t" key " = " val cr
+    }
+    END {
+      if (kl || hl) exit
+      if (trim(last) != "") print ""
+      if (sec != "") print "[" sec "]"
+      print key " = " val
+    }' "$1" "$1" > "$new"
+  cat "$new" > "$1" && rm -f "$new"   # rewritten in place, so the file keeps its owner and mode
 }

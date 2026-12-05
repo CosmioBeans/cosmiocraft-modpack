@@ -10,12 +10,12 @@ In the server folder, update.bat runs this:
   update.bat -From <file.zip>   use a release zip that is already on this PC
 A new server: CosmioCraft.cmd > "Install a server", or
   powershell -ExecutionPolicy Bypass -File server\update.ps1 -Install [-ServerDir <folder>]
-Settings: <server folder>\cosmiocraft\settings.conf (docs/server.md in the repository explains them).
+Settings: <server folder>\cosmiocraft\settings.conf. The pack's server guide explains them:
 
 An update downloads the release and every changed mod and checks each file's checksum, warns the players, stops the
-server, keeps everything it replaces (and a copy of the world) in a backup folder, puts the new files in, then starts
-the server and watches its log. If the server doesn't start, it puts the old files back and starts it again.
-Mods the server's owner added (not part of the pack) are left alone.
+server, keeps everything it replaces (and a copy of the world) in a backup folder, and puts the new files in. When it
+can start the server itself, it starts it and watches its log; if the server doesn't start, it puts the old files back
+and starts it again. Mods the server's owner added (not part of the pack) are left alone.
 #>
 [CmdletBinding()]
 param(
@@ -29,16 +29,16 @@ param(
     [switch]$Help,
     [switch]$Apply,        # internal: apply the release this copy of the script came with
     [switch]$HaveLock,     # internal
-    [switch]$StartAfter,   # internal: start the server afterwards even if it wasn't running
-    [string]$StartOnce     # internal: the command for that start, if START_COMMAND is empty
+    [switch]$StartAfter    # internal: start the server afterwards even if it wasn't running (run.bat in its own window
+                           # when START_COMMAND is empty)
 )
 $ReleaseDir = Split-Path -Parent $PSScriptRoot
 . (Join-Path $ReleaseDir 'client\Common.ps1')
-if ($Help) { (Get-Content -LiteralPath $PSCommandPath -TotalCount 15 | Select-Object -Skip 1) | ForEach-Object { Write-Host $_ }; exit 0 }
-
 $Release = Read-Json (Join-Path $ReleaseDir 'pack\release.json')
 $PackName = $Release.name
 $NeoForge = $Release.neoforge
+$GuideUrl = "https://github.com/$($Release.repository)/blob/main/docs/server.md"
+if ($Help) { (Get-Content -LiteralPath $PSCommandPath -TotalCount 13 | Select-Object -Skip 1) | ForEach-Object { Write-Host $_ }; Write-Host "  $GuideUrl"; exit 0 }
 $SettingNames = @('STOP_COMMAND', 'START_COMMAND', 'CONSOLE_COMMAND', 'WARN_SECONDS', 'BACKUP_DIR', 'KEEP_BACKUPS', 'BACKUP_WORLD', 'START_TIMEOUT')
 
 function Read-Settings([string]$Path) {
@@ -55,10 +55,16 @@ function Read-Settings([string]$Path) {
         }
     }
     foreach ($k in 'WARN_SECONDS', 'KEEP_BACKUPS', 'START_TIMEOUT') {
-        if ($s[$k] -notmatch '^\d+$') { Stop-Script "settings.conf: $k must be a whole number." }
+        if ($s[$k] -notmatch '^\d{1,9}$') { Stop-Script "settings.conf: $k must be a whole number." }
         $s[$k] = [int]$s[$k]
     }
+    # An update that doesn't start is undone from its own backup, so that one is always kept.
+    if ($s.KEEP_BACKUPS -lt 1) { Stop-Script 'settings.conf: KEEP_BACKUPS must be 1 or more.' }
+    $s.BACKUP_WORLD = $s.BACKUP_WORLD.ToLowerInvariant()
+    if ($s.BACKUP_WORLD -notin 'yes', 'no') { Stop-Script "settings.conf: BACKUP_WORLD must be yes or no (it is '$($s.BACKUP_WORLD)')." }
+    if (-not $s.BACKUP_DIR) { Stop-Script 'settings.conf: BACKUP_DIR is empty.' }
     if (-not [IO.Path]::IsPathRooted($s.BACKUP_DIR)) { $s.BACKUP_DIR = Join-Path $ServerDir $s.BACKUP_DIR }
+    $s.BACKUP_DIR = [IO.Path]::GetFullPath($s.BACKUP_DIR)
     return $s
 }
 
@@ -69,13 +75,18 @@ function Get-Property([string]$Name) {
     return $null
 }
 
-# The server holds world\session.lock open while it runs, so opening it with no sharing fails.
+# True when a program has the file open. Opening it with no sharing fails then.
+function Test-FileInUse([string]$Path) {
+    try { $fs = [IO.File]::Open($Path, 'Open', 'Read', 'None'); $fs.Close(); return $false } catch { return $true }
+}
+
+# The server holds world\session.lock open while it runs.
 function Test-ServerRunning {
     $level = Get-Property 'level-name'
     if (-not $level) { $level = 'world' }
     $lock = Join-Path $ServerDir "$level\session.lock"
     if (-not (Test-Path -LiteralPath $lock)) { return $false }
-    try { $fs = [IO.File]::Open($lock, 'Open', 'ReadWrite', 'None'); $fs.Close(); return $false } catch { return $true }
+    return (Test-FileInUse $lock)
 }
 
 # Runs a command from settings.conf with cmd.exe, in the server folder, exactly as written there.
@@ -83,6 +94,10 @@ function Invoke-Setting([string]$Command) {
     return (Invoke-Program (Join-Path $env:SystemRoot 'System32\cmd.exe') "/c $Command" $ServerDir) -eq 0
 }
 
+# How update.bat starts the server when it does so by itself: run.bat, in a window of its own.
+function Get-StartCommand { "start `"$PackName server`" /D `"$ServerDir`" run.bat nogui" }
+
+# Returns $false if the server is still running after 10 minutes.
 function Stop-Server {
     Write-Step 'Stopping the server'
     if ($Cfg.STOP_COMMAND) {
@@ -93,9 +108,10 @@ function Stop-Server {
     $waited = 0
     while (Test-ServerRunning) {
         Start-Sleep -Seconds 1; $waited++
-        if ($waited -gt 600) { Stop-Script 'The server is still running after 10 minutes. Nothing was changed.' }
+        if ($waited -gt 600) { return $false }
     }
     Write-Note 'Stopped.'
+    return $true
 }
 
 function Start-AndWatch {
@@ -116,6 +132,8 @@ function Start-AndWatch {
             } catch { continue }
             if ($text -match 'Done \(([^)]*)\)') { Write-Note "Running: Done ($($Matches[1]))."; return $true }
             if ($text -match 'Missing or unsupported mandatory dependencies|Crash report saved|Failed to start the minecraft server') { break }
+            # The server keeps its log open while it runs: once nothing has it open, the server has exited.
+            if ($waited -ge 30 -and -not (Test-FileInUse $log)) { Write-Warn 'The server stopped while it was starting.'; break }
         }
     }
     Write-Warn "The server didn't finish starting. The end of its log:"
@@ -131,7 +149,32 @@ function Send-Console([string]$Line) {
     return Invoke-Setting "$($Cfg.CONSOLE_COMMAND) $Line"
 }
 
-# Puts back what the update in backup folder $Bk changed, newest change first. Carries on past a step that fails.
+# True when both folders hold the same files with the same contents.
+function Test-SameTree([string]$A, [string]$B) {
+    if (-not (Test-Path -LiteralPath $A) -or -not (Test-Path -LiteralPath $B)) { return $false }
+    $rootA = (Get-Item -LiteralPath $A -Force).FullName.TrimEnd('\')
+    $rootB = (Get-Item -LiteralPath $B -Force).FullName.TrimEnd('\')
+    $la = @(Get-ChildItem -LiteralPath $rootA -Recurse -File -Force | ForEach-Object { $_.FullName.Substring($rootA.Length) } | Sort-Object)
+    $lb = @(Get-ChildItem -LiteralPath $rootB -Recurse -File -Force | ForEach-Object { $_.FullName.Substring($rootB.Length) } | Sort-Object)
+    if (($la -join '|') -ne ($lb -join '|')) { return $false }
+    foreach ($f in $la) { if ((Get-FileHash -LiteralPath "$rootA$f").Hash -ne (Get-FileHash -LiteralPath "$rootB$f").Hash) { return $false } }
+    return $true
+}
+
+# Moves a folder. Windows PowerShell can't move a folder to another drive, so there it is copied, the copy checked, and
+# the original removed. With -KeepSource the original stays, and the function returns $true when the caller still has
+# to remove it (after noting the copy in the backup's manifest).
+function Move-Folder([string]$From, [string]$To, [switch]$KeepSource) {
+    if ([IO.Path]::GetPathRoot($From) -eq [IO.Path]::GetPathRoot($To)) { Move-Item -LiteralPath $From -Destination $To; return $false }
+    Copy-Item -LiteralPath $From -Destination $To -Recurse
+    if (-not (Test-SameTree $From $To)) { throw "The copy of $From in $To doesn't match it." }
+    if ($KeepSource) { return $true }
+    Remove-Item -LiteralPath $From -Recurse -Force
+    return $false
+}
+
+# Puts back what the update in backup folder $Bk changed, newest change first. Carries on past a step that fails, and
+# skips what isn't in the backup (an update that stopped part-way).
 function Restore-Backup([string]$Bk) {
     $manifest = Join-Path $Bk 'manifest'
     $lines = @((Read-Lines $manifest).Lines)
@@ -142,18 +185,28 @@ function Restore-Backup([string]$Bk) {
         try {
             switch ($kind) {
                 'added' { Remove-Item -LiteralPath (Join-Path $ServerDir "mods\$value") -Force -ErrorAction SilentlyContinue }
-                'moved' { Move-Item -LiteralPath (Join-Path $Bk "mods\$value") -Destination (Join-Path $ServerDir "mods\$value") -Force }
+                'created' { Remove-Item -LiteralPath (Join-Path $ServerDir $value) -Force -ErrorAction SilentlyContinue }
+                'moved' {
+                    $saved = Join-Path $Bk "mods\$value"
+                    if (Test-Path -LiteralPath $saved) { Move-Item -LiteralPath $saved -Destination (Join-Path $ServerDir "mods\$value") -Force }
+                }
                 'mirror' {
                     $target = Join-Path $ServerDir $value
                     if (Test-Path -LiteralPath $target) { Remove-Item -LiteralPath $target -Recurse -Force }
                     $saved = Join-Path $Bk "mirror\$value"
-                    if (Test-Path -LiteralPath $saved) { Move-Item -LiteralPath $saved -Destination $target }
+                    if (Test-Path -LiteralPath $saved) { $null = Move-Folder $saved $target }
                 }
-                'file' { Copy-Item -LiteralPath (Join-Path $Bk "files\$value") -Destination (Join-Path $ServerDir $value) -Force }
+                'file' {
+                    $saved = Join-Path $Bk "files\$value"
+                    if (Test-Path -LiteralPath $saved) { Copy-Item -LiteralPath $saved -Destination (Join-Path $ServerDir $value) -Force }
+                }
                 'release' {
-                    $current = Join-Path $Tool 'release'
-                    if (Test-Path -LiteralPath $current) { Remove-Item -LiteralPath $current -Recurse -Force }
-                    Move-Item -LiteralPath (Join-Path $Bk 'release') -Destination $current
+                    $saved = Join-Path $Bk 'release'
+                    if (Test-Path -LiteralPath $saved) {
+                        $current = Join-Path $Tool 'release'
+                        if (Test-Path -LiteralPath $current) { Remove-Item -LiteralPath $current -Recurse -Force }
+                        $null = Move-Folder $saved $current
+                    }
                 }
             }
         } catch { Write-Warn "Couldn't put back ${kind}: $value ($($_.Exception.Message))" }
@@ -164,15 +217,128 @@ function Restore-Backup([string]$Bk) {
     Add-Content -LiteralPath $manifest -Value "rolled_back=$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')" -Encoding ASCII
 }
 
-function Get-Backups { @(Get-ChildItem -LiteralPath $Cfg.BACKUP_DIR -Directory -Filter "cosmiocraft-*" -ErrorAction SilentlyContinue | Sort-Object Name) }
-
-function Test-SameTree([string]$A, [string]$B) {
-    if (-not (Test-Path -LiteralPath $B)) { return $false }
-    $la = @(Get-ChildItem -LiteralPath $A -Recurse -File | ForEach-Object { $_.FullName.Substring($A.Length) } | Sort-Object)
-    $lb = @(Get-ChildItem -LiteralPath $B -Recurse -File | ForEach-Object { $_.FullName.Substring($B.Length) } | Sort-Object)
-    if (($la -join '|') -ne ($lb -join '|')) { return $false }
-    foreach ($f in $la) { if ((Get-FileHash -LiteralPath "$A$f").Hash -ne (Get-FileHash -LiteralPath "$B$f").Hash) { return $false } }
+# This server's backups, oldest first: folders named cosmiocraft-<date>_<time> whose manifest names this server folder
+# (or no folder at all: backups made before the manifest did). Anything else in BACKUP_DIR is left alone.
+function Test-OwnBackup([string]$Dir) {
+    $m = Join-Path $Dir 'manifest'
+    if (-not (Test-Path -LiteralPath $m)) { return $false }
+    if ((Read-Text $m) -match '(?m)^server=(.*?)\r?$') { return $Matches[1].TrimEnd('\') -eq $ServerDir }
     return $true
+}
+function Get-Backups {
+    @(Get-ChildItem -LiteralPath $Cfg.BACKUP_DIR -Directory -ErrorAction SilentlyContinue |
+        Where-Object { $_.Name -match '^cosmiocraft-\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}$' -and (Test-OwnBackup $_.FullName) } | Sort-Object Name)
+}
+
+# Keeps the newest KEEP_BACKUPS backups, counting this update's own one, which is never removed.
+function Remove-OldBackups {
+    $current = Split-Path -Leaf $bk
+    $others = @(Get-Backups | Where-Object { $_.Name -ne $current })
+    for ($i = 0; $i -lt $others.Count - ($Cfg.KEEP_BACKUPS - 1); $i++) {
+        try { Remove-Item -LiteralPath $others[$i].FullName -Recurse -Force -ErrorAction Stop }
+        catch { Write-Warn "Couldn't remove the old backup $($others[$i].FullName): $($_.Exception.Message)" }
+    }
+}
+
+# ---------------------------------------------------------------- mods' TOML config files (one key in one [section])
+# The same rules the players' menu uses (client\Set-PackDefaults.ps1).
+
+function Find-TomlKey($Lines, [string]$Section, [string]$Key) {
+    $result = @{ Header = -1; Line = -1; End = $Lines.Count }
+    $inSection = $Section -eq ''
+    for ($i = 0; $i -lt $Lines.Count; $i++) {
+        $t = $Lines[$i].Trim()
+        if ($t -match '^\[\s*([^\]]+?)\s*\]$') {
+            if ($inSection -and $result.Header -ge 0) { $result.End = $i; break }
+            $inSection = $Matches[1] -eq $Section
+            if ($inSection) { $result.Header = $i }
+            continue
+        }
+        if ($inSection -and $t -match ('^' + [regex]::Escape($Key) + '\s*=')) { $result.Line = $i }
+    }
+    return $result
+}
+
+function Get-TomlValue($Lines, [string]$Section, [string]$Key) {
+    $f = Find-TomlKey $Lines $Section $Key
+    if ($f.Line -lt 0) { return $null }
+    return ($Lines[$f.Line] -replace '^[^=]*=\s*', '').Trim()
+}
+
+function Set-TomlValue($Lines, [string]$Section, [string]$Key, [string]$Value) {
+    $f = Find-TomlKey $Lines $Section $Key
+    if ($f.Line -ge 0) {
+        $indent = [regex]::Match($Lines[$f.Line], '^\s*').Value
+        $Lines[$f.Line] = "$indent$Key = $Value"
+    } elseif ($f.Header -ge 0) {
+        $indent = [regex]::Match($Lines[$f.Header], '^\s*').Value + "`t"
+        $Lines.Insert($f.Header + 1, "$indent$Key = $Value")
+    } else {
+        if ($Lines.Count -and $Lines[$Lines.Count - 1].Trim() -ne '') { $Lines.Add('') }
+        if ($Section) { $Lines.Add("[$Section]") }
+        $Lines.Add("$Key = $Value")
+    }
+}
+
+# A path the release names inside the server folder: not absolute, no drive, no "..".
+function Test-PlainPath([string]$Path) { return [bool]($Path -and $Path -notmatch '^[\\/]|:|\.\.') }
+
+# The settings the pack sets in mods' config files (pack\server-settings.tsv: file, section, key, value, why). A value
+# the server's owner changed is kept: only a value that is missing, or still what the pack last set ($Last, from
+# cosmiocraft\state), is changed. Returns the state lines for every setting and the ones to change now.
+function Get-SettingChanges([string]$Tsv, $Last) {
+    $records = @(); $changes = @(); $files = @{}
+    if (-not (Test-Path -LiteralPath $Tsv)) { return @{ Records = $records; Changes = $changes } }
+    foreach ($l in (Read-Lines $Tsv).Lines) {
+        $f = @($l -split "`t", 5)
+        if ($f.Count -lt 4) { continue }
+        $file = $f[0]; $section = $f[1]; $key = $f[2]; $value = $f[3]
+        $why = if ($f.Count -ge 5 -and $f[4]) { $f[4] } else { "$key in $file" }
+        if (-not (Test-PlainPath $file) -or -not $key) { continue }
+        $id = "$file|$section|$key"
+        $records += "setting=$id`t$value"
+        $path = Join-Path $ServerDir ($file -replace '/', '\')
+        if (-not $files.ContainsKey($path)) { $files[$path] = (Read-Lines $path).Lines }
+        $now = Get-TomlValue $files[$path] $section $key
+        if ($null -ne $now) {
+            if ($now -ceq $value) { continue }
+            if ($Last.ContainsKey($id) -and $Last[$id] -ne '' -and $now -cne $Last[$id]) {
+                Write-Note "Kept the server's own setting: $key = $now in $file"
+                continue
+            }
+        }
+        $changes += [pscustomobject]@{ File = $file; Section = $section; Key = $key; Value = $value; Why = $why }
+    }
+    return @{ Records = $records; Changes = $changes }
+}
+
+# Sets them, keeping a copy of each file it changes in the backup (or noting that it made the file).
+function Set-PackSettings($Changes) {
+    $byFile = [ordered]@{}
+    foreach ($s in $Changes) { if (-not $byFile.Contains($s.File)) { $byFile[$s.File] = @() }; $byFile[$s.File] += $s }
+    foreach ($file in @($byFile.Keys)) {
+        $path = Join-Path $ServerDir ($file -replace '/', '\')
+        $existed = Test-Path -LiteralPath $path
+        if ($existed) {
+            if (-not $SavedFiles.ContainsKey($file)) {
+                $copy = Join-Path $bk ('files\' + ($file -replace '/', '\'))
+                New-Item -ItemType Directory -Force -Path (Split-Path -Parent $copy) | Out-Null
+                Copy-Item -LiteralPath $path -Destination $copy -Force
+                Add-Manifest "file=$file"; $SavedFiles[$file] = $true
+            }
+        } else {
+            Add-Manifest "created=$file"
+            New-Item -ItemType Directory -Force -Path (Split-Path -Parent $path) | Out-Null
+        }
+        $doc = Read-Lines $path
+        foreach ($s in $byFile[$file]) {
+            # A new file: "[section]", then the key indented with a tab.
+            if (-not $existed -and -not $doc.Lines.Count -and $s.Section) { $doc.Lines.Add("[$($s.Section)]"); $doc.Lines.Add("`t$($s.Key) = $($s.Value)") }
+            else { Set-TomlValue $doc.Lines $s.Section $s.Key $s.Value }
+        }
+        Save-Lines $path $doc
+        foreach ($s in $byFile[$file]) { Write-Note "Setting: $($s.Why)" }
+    }
 }
 
 # ---------------------------------------------------------------- install: questions, then the first apply
@@ -192,12 +358,22 @@ function Install-Server {
         $dir = "$(Read-Host "Folder for the server (made if it doesn't exist) [$default]")".Trim().Trim('"')
         if (-not $dir) { $dir = $default }
     }
-    New-Item -ItemType Directory -Force -Path $dir | Out-Null
-    $script:ServerDir = (Resolve-Path -LiteralPath $dir).Path.TrimEnd('\')
+    # Nothing is made or changed until "Install now?" is answered, not even the folder.
+    if (Test-Path -LiteralPath $dir -PathType Leaf) { Stop-Script "$dir is a file, not a folder." }
+    $isNew = -not (Test-Path -LiteralPath $dir)
+    if ($isNew) { $dir = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($dir) }
+    else { $dir = (Resolve-Path -LiteralPath $dir).ProviderPath }
+    $script:ServerDir = $dir.TrimEnd('\')
     $script:Tool = Join-Path $ServerDir 'cosmiocraft'
-    if (Test-Path -LiteralPath (Join-Path $Tool 'settings.conf')) { Stop-Script "$ServerDir already has a $PackName server. Update it with its update.bat instead." }
+    # An install that stopped part-way (settings.conf is there, but not the release or its record) is carried on.
+    $resume = Test-Path -LiteralPath (Join-Path $Tool 'settings.conf')
+    if ($resume -and (Test-Path -LiteralPath (Join-Path $Tool 'release')) -and (Test-Path -LiteralPath (Join-Path $Tool 'state'))) {
+        Stop-Script "$ServerDir already has a $PackName server. Update it with its update.bat instead."
+    }
     if (Test-ServerRunning) { Stop-Script "A server is running in $ServerDir. Stop it first." }
-    if (@(Get-ChildItem -LiteralPath $ServerDir -Force).Count) {
+    if ($resume) {
+        Write-Note "The install into $ServerDir didn't finish last time. This carries on with it (its settings.conf is kept)."
+    } elseif (-not $isNew -and @(Get-ChildItem -LiteralPath $ServerDir -Force).Count) {
         if ((Test-Path -LiteralPath (Join-Path $ServerDir 'server.properties')) -or (Test-Path -LiteralPath (Join-Path $ServerDir 'mods'))) {
             Write-Note "$ServerDir already holds a server. Its world and settings are kept; the pack takes over its mods"
             Write-Note "folder (mods that aren't part of the pack stay)."
@@ -238,11 +414,12 @@ function Install-Server {
     Write-Step 'Starting and stopping'
     Write-Note 'The server runs in its own window (run.bat); type stop there to stop it. update.bat asks you to stop it'
     Write-Note 'before an update. It can start it again by itself afterwards.'
-    $autoStart = Read-YesNo 'Let update.bat start the server again after an update?' $true
+    $autoStart = $false
+    if (-not $resume) { $autoStart = Read-YesNo 'Let update.bat start the server again after an update?' $true }
     $startNow = Read-YesNo 'Start the server when the install is done? (The first start makes the world: a few minutes.)' $true
 
     Write-Step 'Ready to install'
-    Write-Note "Folder: $ServerDir"
+    Write-Note "Folder: $ServerDir$(if ($isNew) { ' (a new folder)' })"
     if ($memory) { Write-Note "Memory: $memory GB" }
     if ($whitelist) { Write-Note 'Whitelist: on' }
     if (-not (Read-YesNo 'Install now?' $true)) { Stop-Script 'Nothing was changed.' }
@@ -250,6 +427,7 @@ function Install-Server {
     New-Item -ItemType Directory -Force -Path (Join-Path $Tool 'backups') | Out-Null
     $lockDir = Join-Path $Tool 'lock'
     try { New-Item -ItemType Directory -Path $lockDir -ErrorAction Stop | Out-Null } catch { Stop-Script "Another install or update is running in $ServerDir." }
+    $result = 1
     try {
     if ($eula) { Write-Text $eulaPath ("# Agreed to by $env:USERNAME on $(Get-Date -Format 'yyyy-MM-dd HH:mm'), through update.ps1 (https://aka.ms/MinecraftEULA)`r`neula=true`r`n") }
     $props = Join-Path $ServerDir 'server.properties'
@@ -264,48 +442,52 @@ function Install-Server {
             '-XX:+DisableExplicitGC', '-XX:G1NewSizePercent=30', '-XX:G1MaxNewSizePercent=40', '-XX:G1HeapRegionSize=8M',
             '-XX:G1ReservePercent=20', '-XX:InitiatingHeapOccupancyPercent=15') -join "`r`n") + "`r`n")
     }
-    $start = if ($autoStart -or $startNow) { "start `"$PackName server`" /D `"$ServerDir`" run.bat nogui" } else { '' }
-    $settings = @(
-        "# Settings for update.bat, which keeps this $PackName server up to date. One NAME=value per line.",
-        '',
-        '# How update.bat stops and starts the server (Windows commands, run in the server folder). Empty STOP_COMMAND:',
-        '# it asks you to stop the server and waits. Empty START_COMMAND: it tells you to start it again yourself.',
-        'STOP_COMMAND=',
-        "START_COMMAND=$(if ($autoStart) { $start })",
-        '',
-        '# A command that sends one line to the server console, used to warn players before a restart, and how many',
-        '# seconds to wait after the warning. Empty: no warning.',
-        'CONSOLE_COMMAND=',
-        'WARN_SECONDS=60',
-        '',
-        '# Where backups go (a folder inside the server folder, or a full path), how many updates'' backups to keep, and',
-        '# whether each backup also gets a copy of the world (yes or no).',
-        'BACKUP_DIR=cosmiocraft\backups',
-        'KEEP_BACKUPS=3',
-        'BACKUP_WORLD=yes',
-        '',
-        '# How long to wait for the server to finish starting after an update, in seconds.',
-        'START_TIMEOUT=900')
-    Write-Text (Join-Path $Tool 'settings.conf') (($settings -join "`r`n") + "`r`n")
-    Write-Text (Join-Path $ServerDir 'update.bat') ((@(
-        '@echo off',
-        'rem Updates this server to the newest release of the pack. "update.bat -Help" lists the options.',
-        'rem Settings: cosmiocraft\settings.conf',
-        'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0cosmiocraft\release\server\update.ps1" -ServerDir "%~dp0." %*',
-        'set result=%errorlevel%',
-        'rem Double-clicked: keep the window open to read.',
-        'echo %cmdcmdline% | findstr /i /c:"%~nx0" >nul && pause',
-        'exit /b %result%') -join "`r`n") + "`r`n")
+    if (-not $resume) {
+        $settings = @(
+            "# Settings for update.bat, which keeps this $PackName server up to date. One NAME=value per line.",
+            '',
+            '# How update.bat stops and starts the server (Windows commands, run in the server folder). Empty STOP_COMMAND:',
+            '# it asks you to stop the server and waits. Empty START_COMMAND: it tells you to start it again yourself.',
+            'STOP_COMMAND=',
+            "START_COMMAND=$(if ($autoStart) { Get-StartCommand })",
+            '',
+            '# A command that sends one line to the server console, used to warn players before a restart, and how many',
+            '# seconds to wait after the warning. Empty: no warning.',
+            'CONSOLE_COMMAND=',
+            'WARN_SECONDS=60',
+            '',
+            '# Where backups go (a folder inside the server folder, or a full path), how many updates'' backups to keep, and',
+            '# whether each backup also gets a copy of the world (yes or no).',
+            'BACKUP_DIR=cosmiocraft\backups',
+            'KEEP_BACKUPS=3',
+            'BACKUP_WORLD=yes',
+            '',
+            '# How long to wait for the server to finish starting after an update, in seconds.',
+            'START_TIMEOUT=900')
+        Write-Text (Join-Path $Tool 'settings.conf') (($settings -join "`r`n") + "`r`n")
+    }
 
     $incoming = Join-Path $Tool 'incoming'
     if (Test-Path -LiteralPath $incoming) { Remove-Item -LiteralPath $incoming -Recurse -Force }
     New-Item -ItemType Directory -Path $incoming | Out-Null
     Copy-Item -LiteralPath $ReleaseDir -Destination (Join-Path $incoming $PackName) -Recurse
-    $childArgs = @('-Apply', '-HaveLock', '-Yes', '-ServerDir', $ServerDir)
-    if ($startNow) { $childArgs += @('-StartAfter', '-StartOnce', $start) }
+    $childArgs = @('-Apply', '-HaveLock', '-Yes', '-Install', '-ServerDir', $ServerDir)
+    if ($startNow) { $childArgs += '-StartAfter' }
     $result = Invoke-PowerShellFile (Join-Path $incoming "$PackName\server\update.ps1") $childArgs
+    # update.bat only once the server is installed: it runs the installed release's copy of this script.
+    if ($result -eq 0) {
+        Write-Text (Join-Path $ServerDir 'update.bat') ((@(
+            '@echo off',
+            'rem Updates this server to the newest release of the pack. "update.bat -Help" lists the options.',
+            'rem Settings: cosmiocraft\settings.conf',
+            'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0cosmiocraft\release\server\update.ps1" -ServerDir "%~dp0." %*',
+            'set result=%errorlevel%',
+            'rem Double-clicked: keep the window open to read.',
+            'echo %cmdcmdline% | findstr /i /c:"%~nx0" >nul && pause',
+            'exit /b %result%') -join "`r`n") + "`r`n")
+    }
     } finally { Remove-Item -LiteralPath $lockDir -Force -ErrorAction SilentlyContinue }
-    if ($result -ne 0) { Stop-Script 'The install did not finish (see above). Run it again to retry.' }
+    if ($result -ne 0) { Stop-Script 'The install did not finish (see above). Run it again: it carries on where it stopped.' }
 
     Write-Step 'Installed'
     Write-Note "Server folder: $ServerDir"
@@ -322,11 +504,11 @@ function Install-Server {
 
 if ($Install -and -not $Apply) { $Cfg = $null; Install-Server; exit 0 }
 if (-not $ServerDir) { Stop-Script 'Run this through the update.bat in the server folder.' }
-$ServerDir = (Resolve-Path -LiteralPath $ServerDir).Path.TrimEnd('\')
+$ServerDir = (Resolve-Path -LiteralPath $ServerDir).ProviderPath.TrimEnd('\')
 $Tool = Join-Path $ServerDir 'cosmiocraft'
 if (-not (Test-Path -LiteralPath $Tool)) { Stop-Script "$ServerDir has no cosmiocraft folder. Install the server first." }
 $Cfg = Read-Settings (Join-Path $Tool 'settings.conf')
-if ($StartOnce -and -not $Cfg.START_COMMAND) { $Cfg.START_COMMAND = $StartOnce }
+if ($StartAfter -and -not $Cfg.START_COMMAND) { $Cfg.START_COMMAND = Get-StartCommand }
 
 $lock = Join-Path $Tool 'lock'
 if (-not $HaveLock) {
@@ -345,20 +527,31 @@ try { do {
 if ($Rollback) {
     $bk = $null
     foreach ($d in Get-Backups) {
-        $m = Join-Path $d.FullName 'manifest'
-        if ((Test-Path -LiteralPath $m) -and -not ((Read-Text $m) -match '(?m)^rolled_back=')) { $bk = $d.FullName }
+        if (-not ((Read-Text (Join-Path $d.FullName 'manifest')) -match '(?m)^rolled_back=')) { $bk = $d.FullName }
     }
     if (-not $bk) { Stop-Script "There is no update to undo in $($Cfg.BACKUP_DIR)." }
     $mtext = Read-Text (Join-Path $bk 'manifest')
     $fromV = if ($mtext -match '(?m)^from=(.*)$') { $Matches[1].Trim() } else { '?' }
     $toV = if ($mtext -match '(?m)^to=(.*)$') { $Matches[1].Trim() } else { '?' }
-    Write-Step "Undo the update from $fromV to $toV ($bk)"
-    if (-not $Yes -and -not (Read-YesNo "Put the server's files back as they were before that update?" $true)) { Stop-Script 'Nothing was changed.' }
+    $isInstall = $fromV -eq 'none'
+    if ($isInstall) {
+        Write-Step "Undoing the install of $PackName $toV ($bk)"
+        Write-Note 'That backup is from the install itself: undoing it takes out the mods, the quest book and the settings the'
+        Write-Note 'install put in. The world, server.properties and mods you added yourself stay.'
+        $q = 'Take out what the install put in?'
+    } else {
+        Write-Step "Undoing the update from $fromV to $toV ($bk)"
+        $q = "Put the server's files back as they were before that update?"
+    }
+    if (-not $Yes -and -not (Read-YesNo $q $true)) { Stop-Script 'Nothing was changed.' }
     $running = Test-ServerRunning
-    if ($running) { Stop-Server }
+    if ($running -and -not (Stop-Server)) { Stop-Script 'The server is still running after 10 minutes. Nothing was changed.' }
     Restore-Backup $bk
-    Write-Note "Done: the server has $fromV's files again."
-    if (Test-Path -LiteralPath (Join-Path $bk 'world.tar.gz')) { Write-Note "The world as it was before that update is in $bk\world.tar.gz (not put back; see docs/server.md)." }
+    if ($isInstall) { Write-Note 'Done: what the install put in is taken out. update.bat puts the pack back in.' }
+    else { Write-Note "Done: the server has $fromV's files again." }
+    foreach ($w in 'world.tar.gz', 'world.zip') {
+        if (Test-Path -LiteralPath (Join-Path $bk $w)) { Write-Note "The world as it was before that update is in $bk\$w (not put back; the server guide says how to restore it: $GuideUrl)." }
+    }
     if ($running -and $Cfg.START_COMMAND) { if (-not (Start-AndWatch)) { $code = 1 } }
     elseif ($running) { Write-Note 'Start the server again now.' }
     break
@@ -372,6 +565,13 @@ if (-not $Apply) {
         $info = Get-PackRelease $Release.repository $PackName $Version
         if (-not $info) { Stop-Script "Couldn't get the release from GitHub$(if ($Version) { " (is there a release $Version?)" }). Check the internet connection." }
         if ($info.Version -ne $Release.version) {
+            # A new major version can need a new world (CONTRIBUTING.md), so it's never installed without asking.
+            if (-not $Version -and -not $Check -and ($info.Version -split '\.')[0] -ne ($Release.version -split '\.')[0]) {
+                $notes = "https://github.com/$($Release.repository)/releases/tag/v$($info.Version)"
+                if ($Yes) { Stop-Script "$PackName $($info.Version) is a new major version, which may need a new world, so it isn't installed without asking. Read its release notes ($notes), then update with -Version $($info.Version)." }
+                Write-Warn "$PackName $($info.Version) is a new major version, which may need a new world. Its release notes: $notes"
+                if (-not (Read-YesNo 'Update to it?' $false)) { Stop-Script 'Nothing was changed.' }
+            }
             Write-Step "Downloading $PackName $($info.Version)"
             $file = Join-Path $work "$PackName-$($info.Version).zip"
             Get-CheckedFile $info.Zip $file $info.ZipSha256 'SHA256'
@@ -394,11 +594,17 @@ if (-not $Apply) {
 # ---------------------------------------------------------------- apply: bring the server in line with this release
 
 $statePath = Join-Path $Tool 'state'
-$oldVersion = ''; $oldMods = @()
+$oldVersion = ''; $oldNeoForge = ''; $oldMods = @()
+$lastSettings = New-Object 'System.Collections.Generic.Dictionary[string,string]'
 if (Test-Path -LiteralPath $statePath) {
     foreach ($l in (Read-Lines $statePath).Lines) {
         if ($l.StartsWith('version=')) { $oldVersion = $l.Substring(8) }
+        elseif ($l.StartsWith('neoforge=')) { $oldNeoForge = $l.Substring(9) }
         elseif ($l.StartsWith('mod=')) { $oldMods += $l.Substring(4) }
+        elseif ($l.StartsWith('setting=')) {
+            $t = $l.Substring(8); $j = $t.IndexOf("`t")
+            if ($j -gt 0 -and -not $lastSettings.ContainsKey($t.Substring(0, $j))) { $lastSettings[$t.Substring(0, $j)] = $t.Substring($j + 1) }
+        }
     }
 }
 $packMods = @()
@@ -435,12 +641,43 @@ foreach ($l in (Read-Lines (Join-Path $ReleaseDir 'pack\server-mirror.txt')).Lin
         (Test-SameTree (Join-Path $ReleaseDir "pack\server-files\$path") $last)) { continue }
     $mirrors += $path
 }
-$needNeoForge = -not (Test-Path -LiteralPath (Join-Path $ServerDir "libraries\net\neoforged\neoforge\$($NeoForge.version)\win_args.txt"))
+$found = Get-SettingChanges (Join-Path $ReleaseDir 'pack\server-settings.tsv') $lastSettings
+$settingRecords = @($found.Records); $settingChanges = @($found.Changes)
+# The args file alone isn't enough: undoing an update puts back run.bat for the old NeoForge but leaves the new one's
+# libraries, so a NeoForge version the state remembers that isn't this release's counts too.
+$argsFile = Join-Path $ServerDir "libraries\net\neoforged\neoforge\$($NeoForge.version)\win_args.txt"
+$needNeoForge = (-not (Test-Path -LiteralPath $argsFile)) -or ($oldNeoForge -and $oldNeoForge -ne $NeoForge.version)
 
 Write-Note ("Mods: {0} up to date, {1} to download ({2} MB), {3} to take out." -f $keep, $get.Count, [math]::Ceiling($bytes / 1MB), $remove.Count)
 if ($mirrors.Count) { Write-Note "Pack files to replace: $($mirrors -join ', ')" }
+if ($settingChanges.Count) { Write-Note ('Settings to change: ' + (@($settingChanges | ForEach-Object { "$($_.Key) in $($_.File)" }) -join '; ')) }
 if ($needNeoForge) { Write-Note "NeoForge $($NeoForge.version) to install." }
 if ($theirs.Count) { Write-Note 'Not part of the pack, left in place:'; $theirs | ForEach-Object { Write-Note "  $_" } }
+$bk = $null
+$SavedFiles = @{}   # files already copied into this update's backup
+function Add-Manifest([string]$Line) { Add-Content -LiteralPath (Join-Path $bk 'manifest') -Value $Line -Encoding ASCII }
+function Complete-Release {   # the release that was just applied becomes the server's current one
+    $current = Join-Path $Tool 'release'
+    if ($ReleaseDir -eq (Join-Path $incoming $PackName)) {
+        if (Test-Path -LiteralPath $current) {
+            if ($bk) {
+                $removeLater = Move-Folder $current (Join-Path $bk 'release') -KeepSource
+                Add-Manifest 'release=yes'
+                if ($removeLater) { Remove-Item -LiteralPath $current -Recurse -Force }
+            } else { Remove-Item -LiteralPath $current -Recurse -Force }
+        }
+        Move-Item -LiteralPath $ReleaseDir -Destination $current
+        Remove-Item -LiteralPath $incoming -Force -ErrorAction SilentlyContinue
+    }
+    $lines = @("version=$($Release.version)", "neoforge=$($NeoForge.version)") + @($newNames | ForEach-Object { "mod=$_" }) + $settingRecords
+    Write-Text $statePath (($lines -join "`n") + "`n")
+}
+
+if (-not ($get.Count + $remove.Count + $mirrors.Count + $settingChanges.Count) -and -not $needNeoForge) {
+    if (-not $Check) { Complete-Release }
+    Write-Note "Nothing to change: the server already matches $PackName $($Release.version)."
+    break
+}
 if ($Check) {
     $get | ForEach-Object { Write-Note "+ $($_.File)" }
     $remove | ForEach-Object { Write-Note "- $_" }
@@ -448,30 +685,11 @@ if ($Check) {
     break
 }
 
-$bk = $null
-function Complete-Release {   # the release that was just applied becomes the server's current one
-    $current = Join-Path $Tool 'release'
-    if ($ReleaseDir -eq (Join-Path $incoming $PackName)) {
-        if (Test-Path -LiteralPath $current) {
-            if ($bk) { Move-Item -LiteralPath $current -Destination (Join-Path $bk 'release'); Add-Content -LiteralPath (Join-Path $bk 'manifest') -Value 'release=yes' -Encoding ASCII }
-            else { Remove-Item -LiteralPath $current -Recurse -Force }
-        }
-        Move-Item -LiteralPath $ReleaseDir -Destination $current
-        Remove-Item -LiteralPath $incoming -Force -ErrorAction SilentlyContinue
-    }
-    $lines = @("version=$($Release.version)") + @($newNames | ForEach-Object { "mod=$_" })
-    Write-Text $statePath (($lines -join "`n") + "`n")
-}
-
-if (-not ($get.Count + $remove.Count + $mirrors.Count) -and -not $needNeoForge) {
-    Complete-Release
-    Write-Note "Nothing to change: the server already matches $PackName $($Release.version)."
-    break
-}
-
 $running = Test-ServerRunning
 if (-not $Yes) {
-    $q = if ($running) { 'This stops the server, updates it, and starts it again. Go ahead?' } else { 'Update the server now?' }
+    $q = if (-not $running) { 'Update the server now?' }
+        elseif ($Cfg.START_COMMAND) { 'This stops the server, updates it, and starts it again. Go ahead?' }
+        else { 'This stops the server and updates it; you start it again afterwards. Go ahead?' }
     if (-not (Read-YesNo $q $true)) { Stop-Script 'Nothing was changed.' }
 }
 
@@ -485,44 +703,53 @@ if ($get.Count) {
 $java = $null
 if ($needNeoForge) {
     $java = Find-Java ([int]$Release.server_java) ''
-    if (-not $java) { Stop-Script "NeoForge needs Java $($Release.server_java) or newer, and none was found. Install it and run this again." }
+    if (-not $java) { Stop-Script "NeoForge needs Java $($Release.server_java) or newer, and none was found. Install it (see $GuideUrl) and run this again." }
     Write-Note "NeoForge $($NeoForge.version) installer"
     Get-CheckedFile $NeoForge.installer_url (Join-Path $staging 'neoforge-installer.jar') $NeoForge.installer_sha256 'SHA256'
 }
 
+# The server may have been started (or stopped) while this asked and downloaded.
+$nowRunning = Test-ServerRunning
+if ($nowRunning -and -not $running) {
+    Write-Note 'The server was started in the meantime.'
+    if (-not $Yes -and -not (Read-YesNo 'Stop it for the update?' $true)) { Stop-Script 'Nothing was changed.' }
+}
+$running = $nowRunning
 if ($running) {
     if ($Cfg.CONSOLE_COMMAND -and $Cfg.WARN_SECONDS -gt 0) {
         if (Send-Console "say The server restarts in $($Cfg.WARN_SECONDS) seconds for an update.") {
             Write-Note "Warned the players; waiting $($Cfg.WARN_SECONDS) seconds."; Start-Sleep -Seconds $Cfg.WARN_SECONDS
         } else { Write-Warn "Couldn't send the warning to the server console (CONSOLE_COMMAND)." }
     }
-    Stop-Server
+    if (-not (Stop-Server)) { Stop-Script 'The server is still running after 10 minutes. Nothing was changed.' }
 }
 
+# From here the server is stopped. If something fails before any of its files change, the backup folder is removed and
+# the server started again; once something has changed, everything is put back from the backup.
 $bk = Join-Path $Cfg.BACKUP_DIR "cosmiocraft-$(Get-Stamp)"
-New-Item -ItemType Directory -Force -Path $bk | Out-Null
-$manifest = Join-Path $bk 'manifest'
-Write-Text $manifest "from=$(if ($oldVersion) { $oldVersion } else { 'none' })`nto=$($Release.version)`n"
-function Add-Manifest([string]$Line) { Add-Content -LiteralPath $manifest -Value $Line -Encoding ASCII }
-if (Test-Path -LiteralPath $statePath) { Copy-Item -LiteralPath $statePath -Destination (Join-Path $bk 'state') }
-$level = Get-Property 'level-name'; if (-not $level) { $level = 'world' }
-if ($Cfg.BACKUP_WORLD -eq 'yes' -and (Test-Path -LiteralPath (Join-Path $ServerDir $level)) -and -not $Install) {
-    Write-Step 'Backing up the world'
-    $tar = Join-Path $env:SystemRoot 'System32\tar.exe'
-    if (Test-Path -LiteralPath $tar) {
-        & $tar -czf (Join-Path $bk 'world.tar.gz') -C $ServerDir $level
-        if ($LASTEXITCODE -ne 0) { Stop-Script "Couldn't back up the world. Nothing was changed; start the server again." }
-    } else { Compress-Archive -LiteralPath (Join-Path $ServerDir $level) -DestinationPath (Join-Path $bk 'world.zip') }
-}
-
-$applied = $false
+while (Test-Path -LiteralPath $bk) { Start-Sleep -Seconds 1; $bk = Join-Path $Cfg.BACKUP_DIR "cosmiocraft-$(Get-Stamp)" }
+$touched = $false; $applied = $false
 try {
+    New-Item -ItemType Directory -Force -Path $bk | Out-Null
+    Write-Text (Join-Path $bk 'manifest') "server=$ServerDir`nfrom=$(if ($oldVersion) { $oldVersion } else { 'none' })`nto=$($Release.version)`n"
+    if (Test-Path -LiteralPath $statePath) { Copy-Item -LiteralPath $statePath -Destination (Join-Path $bk 'state') }
+    $level = Get-Property 'level-name'; if (-not $level) { $level = 'world' }
+    if ($Cfg.BACKUP_WORLD -eq 'yes' -and (Test-Path -LiteralPath (Join-Path $ServerDir $level)) -and -not $Install) {
+        Write-Step 'Backing up the world'
+        $tar = Join-Path $env:SystemRoot 'System32\tar.exe'
+        if (Test-Path -LiteralPath $tar) {
+            & $tar -czf (Join-Path $bk 'world.tar.gz') -C $ServerDir $level
+            if ($LASTEXITCODE -ne 0) { throw "Couldn't back up the world (tar.exe exit code $LASTEXITCODE)." }
+        } else { Compress-Archive -LiteralPath (Join-Path $ServerDir $level) -DestinationPath (Join-Path $bk 'world.zip') }
+    }
+
     Write-Step 'Updating'
+    $touched = $true
     if ($needNeoForge) {
         New-Item -ItemType Directory -Force -Path (Join-Path $bk 'files') | Out-Null
         foreach ($f in 'run.sh', 'run.bat', 'user_jvm_args.txt') {
             $p = Join-Path $ServerDir $f
-            if (Test-Path -LiteralPath $p) { Copy-Item -LiteralPath $p -Destination (Join-Path $bk "files\$f"); Add-Manifest "file=$f" }
+            if (Test-Path -LiteralPath $p) { Copy-Item -LiteralPath $p -Destination (Join-Path $bk "files\$f"); Add-Manifest "file=$f"; $SavedFiles[$f] = $true }
         }
         Write-Note "Installing NeoForge $($NeoForge.version) (a minute or two)..."
         Push-Location -LiteralPath $staging
@@ -533,58 +760,76 @@ try {
         } finally { $ErrorActionPreference = 'Stop'; Pop-Location }
         $savedArgs = Join-Path $bk 'files\user_jvm_args.txt'
         if (Test-Path -LiteralPath $savedArgs) { Copy-Item -LiteralPath $savedArgs -Destination (Join-Path $ServerDir 'user_jvm_args.txt') -Force }
-        if ($nfCode -ne 0 -or -not (Test-Path -LiteralPath (Join-Path $ServerDir "libraries\net\neoforged\neoforge\$($NeoForge.version)\win_args.txt"))) {
+        if ($nfCode -ne 0 -or -not (Test-Path -LiteralPath $argsFile)) {
             Get-Content -LiteralPath (Join-Path $staging 'neoforge.log') -Tail 20 | ForEach-Object { Write-Host "     $_" }
             throw "NeoForge didn't install (exit code $nfCode)."
         }
         Get-ChildItem -LiteralPath $ServerDir -File -Filter '*installer*.log' -ErrorAction SilentlyContinue | Remove-Item -Force
         Write-Note 'NeoForge installed.'
     }
+    # Each change is noted in the manifest before it is made; putting things back skips what never got made.
     foreach ($f in $remove) {
         New-Item -ItemType Directory -Force -Path (Join-Path $bk 'mods') | Out-Null
-        Move-Item -LiteralPath (Join-Path $modsDir $f) -Destination (Join-Path $bk "mods\$f") -Force; Add-Manifest "moved=$f"
+        Add-Manifest "moved=$f"
+        Move-Item -LiteralPath (Join-Path $modsDir $f) -Destination (Join-Path $bk "mods\$f") -Force
     }
     foreach ($m in $get) {
-        Move-Item -LiteralPath (Join-Path $staging $m.File) -Destination (Join-Path $modsDir $m.File) -Force; Add-Manifest "added=$($m.File)"
+        Add-Manifest "added=$($m.File)"
+        Move-Item -LiteralPath (Join-Path $staging $m.File) -Destination (Join-Path $modsDir $m.File) -Force
     }
     if ($get.Count + $remove.Count) { Write-Note "Mods: $($get.Count) added or replaced, $($remove.Count) taken out (kept in the backup)." }
+    # A pack folder is noted only once the old one is safely in the backup: putting things back removes the live copy.
     foreach ($path in $mirrors) {
-        Add-Manifest "mirror=$path"
         $target = Join-Path $ServerDir $path
         if (Test-Path -LiteralPath $target) {
             $saved = Join-Path $bk "mirror\$path"
             New-Item -ItemType Directory -Force -Path (Split-Path -Parent $saved) | Out-Null
-            Move-Item -LiteralPath $target -Destination $saved
-        }
+            $removeLater = Move-Folder $target $saved -KeepSource
+            Add-Manifest "mirror=$path"
+            if ($removeLater) { Remove-Item -LiteralPath $target -Recurse -Force }
+        } else { Add-Manifest "mirror=$path" }
         New-Item -ItemType Directory -Force -Path (Split-Path -Parent $target) | Out-Null
         Copy-Item -LiteralPath (Join-Path $ReleaseDir "pack\server-files\$path") -Destination $target -Recurse
         Write-Note "Replaced $path"
     }
+    Set-PackSettings $settingChanges
     Complete-Release
     $applied = $true
 } finally {
     if (-not $applied) {
-        Write-Warn "Something went wrong part-way. Putting the old files back (what was replaced stays in $bk)."
-        Restore-Backup $bk
+        if ($touched) {
+            Write-Warn "Something went wrong part-way. Putting the old files back (what was replaced stays in $bk)."
+            Restore-Backup $bk
+        } else {
+            Write-Warn "Something went wrong before any of the server's files changed."
+            Remove-Item -LiteralPath $bk -Recurse -Force -ErrorAction SilentlyContinue
+        }
         if ($running -and $Cfg.START_COMMAND) { $null = Start-AndWatch }
+        elseif ($running) { Write-Warn 'Start the server again now (run.bat).' }
     }
 }
-$all = @(Get-Backups)
-for ($i = 0; $i -lt $all.Count - $Cfg.KEEP_BACKUPS; $i++) { Remove-Item -LiteralPath $all[$i].FullName -Recurse -Force }
 
-if (-not $running -and -not $StartAfter) { Write-Note "Done. The server wasn't running, so it wasn't started."; break }
+if (-not $running -and -not $StartAfter) {
+    if (-not $Install) { Write-Note "Done. The server wasn't running, so it wasn't started." }
+    Remove-OldBackups
+    break
+}
 if (-not $Cfg.START_COMMAND) {
     Write-Note 'Done. Start the server now (run.bat).'
     Write-Note "If it won't start, update.bat -Rollback puts the old files back."
+    Remove-OldBackups
     break
 }
 if (Start-AndWatch) {
     $null = Send-Console "say Updated to $PackName $($Release.version)."
     Write-Note "Done: $PackName $($Release.version). What was replaced is in $bk."
+    Remove-OldBackups
     break
 }
 Write-Warn 'Putting the previous files back.'
-if (Test-ServerRunning) { Stop-Server }
+if ((Test-ServerRunning) -and -not (Stop-Server)) {
+    Stop-Script "The server is still running after 10 minutes, so the update to $($Release.version) wasn't undone. Stop it, then run update.bat -Rollback."
+}
 Restore-Backup $bk
 if (Start-AndWatch) { Write-Warn 'The previous version is running again.' } else { Write-Warn "The previous version didn't start either. Look at logs\latest.log." }
 Stop-Script "The update to $($Release.version) didn't start, so it was undone. Its backup folder is $bk."

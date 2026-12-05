@@ -33,14 +33,30 @@ note "Java $(java_major "$JAVA"): $JAVA"
 DIR=${1:-}
 if [ "$(id -u)" = 0 ]; then default_dir="/srv/$LOWER-server"; else default_dir="$HOME/$LOWER-server"; fi
 [ -n "$DIR" ] || DIR=$(ask "Folder for the server (made if it doesn't exist):" "$default_dir")
-case $DIR in "~"/*) DIR="$HOME/${DIR#"~/"}" ;; esac
-mkdir -p "$DIR"
-SERVER_DIR=$(cd "$DIR" && pwd -P)
+case $DIR in "~") DIR=$HOME ;; "~"/*) DIR="$HOME/${DIR#"~/"}" ;; esac
+case $DIR in /*) ;; *) DIR="$(pwd -P)/$DIR" ;; esac
+DIR=${DIR%"${DIR##*[!/]}"}; DIR=${DIR:-/}   # without a slash at the end
+# The folder is only made once every question is answered. Until then its full path is worked out from the nearest
+# folder above it that exists.
+parent=$DIR; rest=
+while [ ! -d "$parent" ]; do
+  [ ! -e "$parent" ] || die "$parent is a file, not a folder."
+  rest="/${parent##*/}$rest"; parent=$(dirname "$parent")
+done
+case "$rest/" in */./*|*/../*) die "give the folder's path without . or .. in it." ;; esac
+SERVER_DIR="$(cd "$parent" && pwd -P)"; SERVER_DIR="${SERVER_DIR%/}$rest"
 TOOL="$SERVER_DIR/cosmiocraft"
-OWNER=$(folder_owner "$SERVER_DIR"); OWNER=${OWNER%%:*}
-[ ! -f "$TOOL/settings.conf" ] || die "$SERVER_DIR already has a $PACK_NAME server. Update it with its updater instead (docs/server.md)."
+if [ -n "$rest" ]; then NEW_DIR=1; OWNER=$(id -un)
+else NEW_DIR=0; OWNER=$(folder_owner "$SERVER_DIR"); OWNER=${OWNER%%:*}; fi
+if [ -f "$TOOL/settings.conf" ]; then
+  if [ -f "$TOOL/state" ] && [ -d "$TOOL/release" ]; then
+    die "$SERVER_DIR already has a $PACK_NAME server. Update it instead: ./update.sh in that folder, or, if it runs as a
+   system service, <service>-update as root."
+  fi
+  note "An earlier install into $SERVER_DIR didn't finish. This one picks up where it stopped."
+fi
 ! server_running || die "a server is running in $SERVER_DIR. Stop it first."
-if [ -n "$(ls -A "$SERVER_DIR")" ]; then
+if [ $NEW_DIR = 0 ] && [ -n "$(ls -A "$SERVER_DIR")" ] && [ ! -f "$TOOL/settings.conf" ]; then
   if [ -f "$SERVER_DIR/server.properties" ] || [ -d "$SERVER_DIR/mods" ]; then
     note "$SERVER_DIR already holds a server. Its world and settings are kept; the pack takes over its mods"
     note "folder (mods that aren't part of the pack stay)."
@@ -84,6 +100,8 @@ if [ ! -f "$SERVER_DIR/server.properties" ]; then
 fi
 
 SERVICE=; RUN_USER=; MAKE_USER=0; NEW_SERVICE=0; START_NOW=0
+# unit_exists NAME: whether systemd knows a unit of that name, wherever its file is. (Unsure counts as yes.)
+unit_exists() { [ "$(systemctl show -p LoadState --value "$1" 2>/dev/null || true)" != not-found ]; }
 if [ "$(id -u)" = 0 ] && [ -d /run/systemd/system ] && command -v systemctl >/dev/null 2>&1; then
   step "Starting and stopping"
   note "As a system service the server starts with the machine, restarts after a crash and runs as its own account,"
@@ -92,7 +110,10 @@ if [ "$(id -u)" = 0 ] && [ -d /run/systemd/system ] && command -v systemctl >/de
     while :; do
       SERVICE=$(ask "Name for the service:" "$LOWER")
       case $SERVICE in ''|*[!A-Za-z0-9_-]*) warn "Use only letters, digits, - and _."; continue ;; esac
-      if [ -e "/etc/systemd/system/$SERVICE.service" ]; then
+      if unit_exists "$SERVICE.socket" && ! unit_exists "$SERVICE.service"; then
+        warn "There's already a $SERVICE.socket on this machine. Choose another name."; continue
+      fi
+      if unit_exists "$SERVICE.service"; then
         # A service that's already there can be used if it runs this folder's server as the folder's owner.
         RUN_USER=$(systemctl show -p User --value "$SERVICE" 2>/dev/null || true)
         workdir=$(systemctl show -p WorkingDirectory --value "$SERVICE" 2>/dev/null || true)
@@ -112,6 +133,11 @@ if [ "$(id -u)" = 0 ] && [ -d /run/systemd/system ] && command -v systemctl >/de
       while :; do
         RUN_USER=$(ask "User account to run it as (not root):" "minecraft")
         case $RUN_USER in ''|root|*[!a-z0-9_-]*) warn "Use a lowercase account name other than root."; continue ;; esac
+        # The folder is handed to this account. One that already belongs to someone else, with files in it, isn't.
+        if [ $NEW_DIR = 0 ] && [ "$OWNER" != root ] && [ "$OWNER" != "$RUN_USER" ] && [ -n "$(ls -A "$SERVER_DIR")" ]; then
+          warn "$SERVER_DIR and its files belong to $OWNER. Run the service as $OWNER, or install into another folder."
+          continue
+        fi
         break
       done
       if ! id "$RUN_USER" >/dev/null 2>&1; then
@@ -130,7 +156,7 @@ if [ -z "$SERVICE" ] && [ "$(id -u)" = 0 ] && [ "$OWNER" != root ]; then
 fi
 
 step "Ready to install"
-note "Folder:   $SERVER_DIR"
+note "Folder:   $SERVER_DIR$([ $NEW_DIR = 0 ] || printf ' (new)')"
 [ -z "$MEMORY" ] || note "Memory:   $MEMORY GB"
 [ "$WHITELIST" = no ] || note "Whitelist: on"
 if [ $NEW_SERVICE = 1 ]; then note "Service:  $SERVICE, running as $RUN_USER$([ $MAKE_USER = 0 ] || printf ' (new account)')"
@@ -154,7 +180,8 @@ if [ $MAKE_USER = 1 ]; then
   useradd --system --user-group --home-dir "$SERVER_DIR" --no-create-home --shell /usr/sbin/nologin "$RUN_USER"
   note "Made the account $RUN_USER."
 fi
-if [ $NEW_SERVICE = 1 ]; then chown -R "$RUN_USER:$(id -gn "$RUN_USER")" "$SERVER_DIR"; fi
+[ $NEW_DIR = 0 ] || mkdir -p "$SERVER_DIR" || die "couldn't make the folder $SERVER_DIR. Nothing was installed."
+if [ $NEW_SERVICE = 1 ]; then chown -R -P "$RUN_USER:$(id -gn "$RUN_USER")" "$SERVER_DIR"; fi
 as_owner mkdir -p "$TOOL/backups"
 as_owner mkdir "$TOOL/lock" 2>/dev/null || die "another install or update is running in $SERVER_DIR."
 trap 'as_owner rmdir "$TOOL/lock" 2>/dev/null || true' EXIT
@@ -185,7 +212,8 @@ if [ -n "$MEMORY" ]; then
 EOF
 fi
 
-{
+[ ! -f "$TOOL/settings.conf" ] || note "Kept the settings from the earlier install: $TOOL/settings.conf"
+[ -f "$TOOL/settings.conf" ] || {
   printf '# Settings for the updater, which keeps this %s server up to date. One NAME=value per line.\n\n' "$PACK_NAME"
   if [ -n "$SERVICE" ]; then
     printf '# The system service is stopped, started and warned by %s, so the next three stay empty.\n' "$SBIN/$SERVICE-update"
@@ -211,17 +239,6 @@ BACKUP_WORLD=yes
 START_TIMEOUT=900
 EOF
 } | write_file "$TOOL/settings.conf"
-
-if [ -z "$SERVICE" ]; then
-  write_file "$SERVER_DIR/update.sh" <<'EOF'
-#!/bin/sh
-# Updates this server to the newest release of the pack. ./update.sh --help lists the options.
-# Settings: cosmiocraft/settings.conf
-here=$(cd "$(dirname "$0")" && pwd -P)
-exec bash "$here/cosmiocraft/release/server/update.sh" --server-dir "$here" "$@"
-EOF
-  chmod 755 "$SERVER_DIR/update.sh"
-fi
 
 # The service, and the two commands root runs for it. They live outside the server folder, where only root can
 # change them.
@@ -320,7 +337,8 @@ while :; do
   IFS=' ' read -r verb text < "$ctl/request" || continue
   case $verb in
     stop|start) systemctl "$verb" "$service" ;;
-    say) [ -x "$console" ] && "$console" "say $text" > /dev/null 2>&1 ;;
+    say) text=$(printf '%s' "$text" | tr -cd 'A-Za-z0-9 .,:;!?()+-' | cut -c1-200)
+         [ -x "$console" ] && "$console" "say $text" > /dev/null 2>&1 ;;
     *) false ;;
   esac
   echo "$?" > "$ctl/reply"
@@ -343,6 +361,18 @@ as_owner mkdir -p "$TOOL/incoming/$PACK_NAME"
 tar -C "$RELEASE_DIR" -cf - . | as_owner tar -C "$TOOL/incoming/$PACK_NAME" -xf -
 (cd "$SERVER_DIR" && as_owner env JAVA="$JAVA" bash "$TOOL/incoming/$PACK_NAME/server/update.sh" \
   --apply --install --have-lock --yes --server-dir "$SERVER_DIR") || die "the install didn't finish (see above). Run this again to retry."
+
+# The updater, for a server without a service. Made last, so a folder with an update.sh has a finished install.
+if [ -z "$SERVICE" ]; then
+  write_file "$SERVER_DIR/update.sh" <<'EOF'
+#!/bin/sh
+# Updates this server to the newest release of the pack. ./update.sh --help lists the options.
+# Settings: cosmiocraft/settings.conf
+here=$(cd "$(dirname "$0")" && pwd -P)
+exec bash "$here/cosmiocraft/release/server/update.sh" --server-dir "$here" "$@"
+EOF
+  chmod 755 "$SERVER_DIR/update.sh"
+fi
 
 port=$(property "$SERVER_DIR/server.properties" server-port)
 step "Installed"
