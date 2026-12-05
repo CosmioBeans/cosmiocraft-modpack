@@ -140,8 +140,9 @@ passed as the command's arguments). They run as the account that runs the update
 | Pre-generate the world | `<service>-console chunky radius 3000`, then `chunky start` (Chunky; makes exploring smoother) |
 | Profile lag | `<service>-console spark profiler start`, then `spark profiler stop` after a few minutes (spark) |
 
-The quest book is installed in `config/ftbquests/quests/` and replaced on every update, so edit quests in this
-repository (see [quests.md](quests.md)), not in game.
+The quest book is installed in `config/ftbquests/quests/` and replaced whenever a release changes it, so edit quests
+in this repository (see [quests.md](quests.md)), not in game. (FTB Quests saves the book back in its own layout after
+a start; that is expected, and doesn't make the updater replace it.)
 
 ## Files
 

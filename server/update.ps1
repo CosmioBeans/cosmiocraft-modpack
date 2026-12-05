@@ -425,10 +425,15 @@ foreach ($f in @(Get-ChildItem -LiteralPath $modsDir -File -Filter *.jar | ForEa
     if ($newNames -contains $f) { continue }
     if ($oldMods -contains $f) { $remove += $f } else { $theirs += $f }
 }
+# Folders the pack owns outright (the quest book): replaced when this release's copy differs from the one the server
+# last got, or the folder is missing. The live copy isn't compared: FTB Quests saves the book back in its own layout.
 $mirrors = @()
 foreach ($l in (Read-Lines (Join-Path $ReleaseDir 'pack\server-mirror.txt')).Lines) {
     $path = $l.Trim(); if (-not $path) { continue }
-    if (-not (Test-SameTree (Join-Path $ReleaseDir "pack\server-files\$path") (Join-Path $ServerDir $path))) { $mirrors += $path }
+    $last = Join-Path $Tool "release\pack\server-files\$path"
+    if ((Test-Path -LiteralPath (Join-Path $ServerDir $path)) -and (Test-Path -LiteralPath $last) -and
+        (Test-SameTree (Join-Path $ReleaseDir "pack\server-files\$path") $last)) { continue }
+    $mirrors += $path
 }
 $needNeoForge = -not (Test-Path -LiteralPath (Join-Path $ServerDir "libraries\net\neoforged\neoforge\$($NeoForge.version)\win_args.txt"))
 

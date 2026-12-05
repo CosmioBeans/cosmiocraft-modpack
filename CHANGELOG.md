@@ -3,6 +3,15 @@
 All notable changes to CosmioCraft are recorded here. Versions follow [Semantic Versioning](https://semver.org/) as
 described in [CONTRIBUTING.md](CONTRIBUTING.md#releases).
 
+## [1.0.1] - 2026-12-05
+
+A server-only fix: players' mods and settings are the same as in 1.0.0.
+
+### Fixed
+
+- The server updater replaces the quest book only when a release changes it. FTB Quests saves the book back in its
+  own layout after the server starts, which made every update want to replace it and restart the server.
+
 ## [1.0.0] - 2026-12-05
 
 The first public release.
@@ -30,4 +39,5 @@ The first public release.
 - An updater that backs up what it replaces, warns players, restarts the server, and undoes an update that doesn't
   start; `--rollback` undoes the last update.
 
+[1.0.1]: https://github.com/cosmiobeans/cosmiocraft-modpack/releases/tag/v1.0.1
 [1.0.0]: https://github.com/cosmiobeans/cosmiocraft-modpack/releases/tag/v1.0.0

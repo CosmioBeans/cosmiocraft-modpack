@@ -246,12 +246,18 @@ for f in "$SERVER_DIR"/mods/*.jar; do
 done
 gets=$(wc -l < "$WORK/get" | tr -d ' '); removes=$(wc -l < "$WORK/remove" | tr -d ' ')
 
-# Folders the pack owns outright (the quest book): replaced as a whole when they differ.
+# Folders the pack owns outright (the quest book): replaced as a whole when this release's copy differs from the one
+# the server last got, or the folder is missing. The live copy isn't compared: FTB Quests saves the book back in its
+# own layout.
 : > "$WORK/mirrors"
 while IFS= read -r path || [ -n "$path" ]; do
   path=${path%$'\r'}
   [ -n "$path" ] || continue
-  diff -rq "$RELEASE_DIR/pack/server-files/$path" "$SERVER_DIR/$path" >/dev/null 2>&1 || printf '%s\n' "$path" >> "$WORK/mirrors"
+  last="$TOOL/release/pack/server-files/$path"
+  if [ -e "$SERVER_DIR/$path" ] && [ -e "$last" ] && diff -rq "$RELEASE_DIR/pack/server-files/$path" "$last" >/dev/null 2>&1; then
+    continue
+  fi
+  printf '%s\n' "$path" >> "$WORK/mirrors"
 done < "$RELEASE_DIR/pack/server-mirror.txt"
 mirrors=$(wc -l < "$WORK/mirrors" | tr -d ' ')
 
