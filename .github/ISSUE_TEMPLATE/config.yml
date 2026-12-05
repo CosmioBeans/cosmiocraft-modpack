@@ -1,8 +1,8 @@
 blank_issues_enabled: false
 contact_links:
   - name: Players' guide
-    url: https://github.com/cosmiobeans/cosmiocraft-modpack/blob/main/docs/players.md
-    about: Installing, updating, the menu's options, and common problems.
+    url: https://github.com/CosmioBeans/cosmiocraft-modpack/blob/main/docs/players.md
+    about: Installing and updating the pack, the menu's options, and common problems.
   - name: Server guide
-    url: https://github.com/cosmiobeans/cosmiocraft-modpack/blob/main/docs/server.md
-    about: Installing and updating a server.
+    url: https://github.com/CosmioBeans/cosmiocraft-modpack/blob/main/docs/server.md
+    about: Installing, updating and running a server.

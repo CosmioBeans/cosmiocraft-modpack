@@ -53,7 +53,7 @@ loot_title = "The barkeep's thanks"
 
 [[quest]]
 key = "outpost"
-title = "Bad neighbours"
+title = "Bad neighbors"
 needs = "village"
 text = "Pillager outposts come in many styles too. Watch for the banner carrier."
 structure = "#minecraft:pillager_outpost"

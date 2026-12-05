@@ -3,11 +3,62 @@
 All notable changes to CosmioCraft are recorded here. Versions follow [Semantic Versioning](https://semver.org/) as
 described in [CONTRIBUTING.md](CONTRIBUTING.md#releases).
 
+## [1.0.2] - 2026-12-05
+
+Fixes for the menu, the server installer and the server updater, found in a full review. The mods are the same as
+in 1.0.1.
+
+### For players
+
+- On a server, Open Parties and Claims now uses FTB Teams parties, so one party shares both land claims and quest
+  progress.
+- Problem reports no longer include the game's login token, which a Java crash file can contain. Benchmark logs
+  hide it too.
+- The menu downloads and checks NeoForge and every mod before it changes anything, so a failed download leaves the
+  game as it was.
+- The menu keeps your launcher's other installations and your own Java settings when it installs or updates the
+  pack, and it asks before it moves mods it doesn't know out of another launcher's mods folder.
+- The menu's self-update installs the new menu next to the old one and swaps them only when the new one is
+  complete; if anything fails, the old menu keeps working.
+- The menu notices a remembered game folder that no longer exists, and it no longer mistakes a Minecraft server
+  running on the same PC for the game.
+- The uninstaller keeps more of your things (schematics, maps and waypoints, resource packs, shader packs, photos and
+  emotes, the server list), copies the launcher backups into the kept folder, and removes its own folder at the end.
+- Jade's keys are listed in the key layout (`docs/keys.md`), on Jade's own defaults.
+- The players' guide explains logging in on a server without a Microsoft account, skins and parties.
+
+### For servers
+
+- The updater now sets the few settings the pack needs in mods' config files (`pack/settings.json`), starting with
+  Open Parties and Claims' party system. A value you changed yourself is kept.
+- An update that stops part-way, including after Ctrl+C, puts the old files back; one stopped while the players are
+  being warned leaves the server running. The updater also looks again whether the server is running after its
+  downloads, before it stops anything.
+- Old backups are deleted only after a successful update, never the newest, and only this server's: servers that
+  share a backup folder no longer delete each other's backups.
+- Going back to a release with another NeoForge version installs that version again.
+- A new major version is never installed without asking, and `--yes` skips it.
+- Downloads come only from the sites the pack uses, over HTTPS, and a download that stalls is retried.
+- `settings.conf` is checked value by value, and the updater says which value is wrong. `KEEP_BACKUPS` must be at
+  least 1, since `--rollback` uses the newest backup. The commands in it run in the server folder.
+- `--check` says "Nothing to change" when the server is already up to date.
+- The installer creates the server folder only once every question is answered, picks up an install that stopped
+  part-way, and won't hand another account's folder to the service account or reuse the name of any existing
+  systemd unit.
+- The server guide covers logins and accounts, the firewall, restoring the world, and removing a server.
+
+### For contributors
+
+- The checks read each mod's NeoForge metadata and Java class versions, catch duplicate mod ids, clashing keys,
+  unknown download sites and bad settings, and check this changelog. CI also checks the PowerShell scripts with
+  Windows PowerShell 5.1.
+- A release runs every check on the tagged commit, and the tag must be on `main`.
+
 ## [1.0.1] - 2026-12-05
 
 A server-only fix: players' mods and settings are the same as in 1.0.0.
 
-### Fixed
+### For servers
 
 - The server updater replaces the quest book only when a release changes it. FTB Quests saves the book back in its
   own layout after the server starts, which made every update want to replace it and restart the server.
@@ -23,7 +74,7 @@ The first public release.
 - A quest book (FTB Quests) of 30 chapters and 603 quests covering every content mod, with progress shared by
   FTB Teams parties.
 - A key layout for every mod's keys with no clashes (`docs/keys.md`).
-- Jade's tooltip is hidden while an advancement banner is on screen, so the two no longer overlap.
+- Jade's tooltip is hidden while an advancement plaque is on screen, so the two no longer overlap.
 
 ### For players
 
@@ -34,10 +85,11 @@ The first public release.
 
 ### For servers
 
-- An installer for Linux and Windows. On Linux, as root, it can make a sandboxed systemd service that runs as its
+- An installer for Linux and Windows. On Linux, as root, it can make a sandboxed system service that runs as its
   own account, or use one that's already there. Updates then run as that account, never as root.
 - An updater that backs up what it replaces, warns players, restarts the server, and undoes an update that doesn't
   start; `--rollback` undoes the last update.
 
-[1.0.1]: https://github.com/cosmiobeans/cosmiocraft-modpack/releases/tag/v1.0.1
-[1.0.0]: https://github.com/cosmiobeans/cosmiocraft-modpack/releases/tag/v1.0.0
+[1.0.2]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.0.2
+[1.0.1]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.0.1
+[1.0.0]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.0.0

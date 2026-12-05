@@ -1,6 +1,6 @@
 # The CosmioCraft quest book: the book itself, and the order of its chapters.
-# quests/README.md explains the format. ./build-quests.py turns quests/ into FTB Quests' files;
-# ./check-quests.py checks every id against the mod jars and that every mod in mods.json has quests.
+# docs/quests.md explains the format. tools/build-quests.py turns pack/quests/ into FTB Quests' files;
+# tools/check-quests.py checks every id against the mod jars, and that every mod in mods.json has quests.
 
 title = "CosmioCraft"
 # flexible: tasks count even before a quest's dependencies are done; the quest finishes once they are.

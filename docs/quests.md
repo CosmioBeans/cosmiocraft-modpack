@@ -1,8 +1,8 @@
-# The quest book
+# Quest book
 
 The CosmioCraft quest book (FTB Quests, opened in game with Alt+J) is written in `pack/quests/` as plain TOML, one
 file per chapter. FTB Quests' own files are built from it, so don't edit them by hand or with the in-game editor:
-the next server update replaces them.
+the next release that changes the book replaces them on every server.
 
 | File in `pack/quests/` | What it is |
 |---|---|
@@ -10,14 +10,14 @@ the next server update replaces them.
 | `chapters/<key>.toml` | One chapter: its title, icon, and its quests |
 | `no-quests.toml` | Mods with no quests, each with the reason (libraries, performance, client looks and sounds, admin tools) |
 
-Tools, in `tools/` (Python 3.11 or newer):
+The tools (in `tools/`; Python 3.11 or newer):
 
 - `tools/check-quests.py` checks every id in the book (items, mobs, advancements, structures, biomes, dimensions,
   loot tables) against the real jars of the server's mod set plus the vanilla 1.21.1 server jar, and fails if any mod
-  in `mods.json` has no quests and isn't in `no-quests.toml`. CI runs it on every change, and a release isn't built
-  unless it passes.
-- `tools/check-quests.py --ids <slug>` lists the ids a mod adds (items, mobs, advancements, structures, biomes, loot tables),
-  so you can copy them into quests.
+  in `mods.json` has no quests and isn't in `no-quests.toml`. CI runs it on every push to main and every pull
+  request, and a release isn't built unless it passes.
+- `tools/check-quests.py --ids <slug>` lists the ids a mod adds (items, mobs, advancements, structures, biomes,
+  dimensions, loot tables), so you can copy them into quests.
 - `tools/build-quests.py` writes FTB Quests' files to `dist/quests/`; `--check` only reads `pack/quests/` and
   reports problems. `tools/build-release.py` builds the same files into each release, and the server updater
   installs them in the server's `config/ftbquests/quests/`.
@@ -26,7 +26,7 @@ Tools, in `tools/` (Python 3.11 or newer):
 
 Every content mod gets quests. When a mod goes into `mods.json`:
 
-1. `tools/check-quests.py --ids <slug>` to see what it adds.
+1. Run `tools/check-quests.py --ids <slug>` to see what it adds.
 2. Add a chapter for a big mod (and list it in a `[[group]]` in `book.toml`), or a few quests in the chapter it fits
    best: a new biome mod in `biomes.toml`, a structure mod in `structures.toml` or `dungeons.toml`, a mob mod in
    `wildlife.toml`. Give bosses a rematch in `boss_rematches.toml` and common monsters a repeatable hunt in
@@ -35,11 +35,11 @@ Every content mod gets quests. When a mod goes into `mods.json`:
    goes in `no-quests.toml` with the reason, or is named in a quest's (or chapter's) `mods = [...]` when a quest
    explains it. The checker refuses `no-quests.toml` for a mod that adds items, mobs, structures, biomes or
    dimensions.
-4. `tools/check-quests.py` until it says 0 problems. The next release carries the new quests: servers get them
-   when they update, and players when they next join. Their progress carries over.
-5. After updating a test server, look in its log for `Tried to load invalid item`. The checker reads the jars' files, and a
-   mod can ship names for things it never registers (Another Furniture 4.0.3's awnings, under `blockstates/unused/`).
-   FTB Quests logs each such id once at start; replace it in `pack/quests/`.
+4. Run `tools/check-quests.py` until it reports 0 problems. The next release carries the new quests: servers get
+   them when they update, and players when they next join. Progress on existing quests carries over.
+5. After updating a test server, look in its log for `Tried to load invalid item`. The checker reads the jars'
+   files, and a mod can ship names for things it never registers (Another Furniture 4.0.3's awnings, under
+   `blockstates/unused/`). FTB Quests logs each such id once at start; replace it in `pack/quests/`.
 
 ## Chapter format
 
@@ -71,7 +71,7 @@ structure = "betterfortresses:fortress"
 | `structure = "mod:id"` or `"#mod:tag"` | Stand inside a structure, or any structure in a tag |
 | `biome = "mod:id"` or `"#mod:tag"` | Stand in a biome |
 | `dimension = "mod:id"` | Be in a dimension |
-| `check = "text"` | A checkbox the player ticks: for things the game can't see (the honour system) |
+| `check = "text"` | A checkbox the player ticks: for things the game can't see (the honor system) |
 | `stat = "minecraft:fish_caught"` + `value = 10` | A statistic reaches a value (not for repeatable quests) |
 
 Item and mob tags aren't accepted: name one item or mob.

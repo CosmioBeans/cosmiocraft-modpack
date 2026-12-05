@@ -1,12 +1,12 @@
 # Mods with no quests, and why. Only mods that add nothing to play with belong here: libraries, performance,
-# client visuals and sounds, and admin tools. ./check-quests.py fails if a mod listed here adds items, mobs,
+# client visuals and sounds, and admin tools. tools/check-quests.py fails if a mod listed here adds items, mobs,
 # structures, biomes or dimensions: those get quests instead.
 
 [mods]
 # Performance (server and client)
 ferrite-core = "performance: lowers memory use"
 modernfix = "performance: faster loading, less memory"
-alternate-current = "performance: faster redstone dust, same behaviour"
+alternate-current = "performance: faster redstone dust, same behavior"
 lithium = "performance: game logic optimisations"
 noisium = "performance: faster world generation"
 ksyxis = "performance: faster world loading"

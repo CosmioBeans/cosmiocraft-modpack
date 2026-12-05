@@ -24,3 +24,5 @@ body:
       options:
         - label: It has a NeoForge build for Minecraft 1.21.1.
           required: true
+        - label: It isn't already in the pack or in the "Left out" list in docs/mods.md.
+          required: true

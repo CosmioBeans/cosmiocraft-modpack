@@ -94,10 +94,10 @@ xp_levels = 10
 
 [[quest]]
 key = "runes"
-title = "Colour runes"
+title = "Color runes"
 needs = "matrix"
 optional = true
-text = "Change the colour of an item's enchantment glint."
+text = "Change the color of an item's enchantment glint."
 advancement = "quark:content/apply_color_rune"
 
 [[quest]]
@@ -152,7 +152,7 @@ advancement = "quark:content/get_forgotten_hat"
 key = "corundum"
 title = "Corundum"
 needs = "welcome:welcome"
-text = "Coloured crystals grow in caves. Collect every colour."
+text = "Colored crystals grow in caves. Collect every color."
 advancement = "quark:content/get_all_corundum"
 
 [[quest]]
@@ -160,7 +160,7 @@ key = "blossom"
 title = "Blossom trees"
 needs = "welcome:welcome"
 optional = true
-text = "Get a sapling of every blossom tree colour."
+text = "Get a sapling of every blossom tree color."
 advancement = "quark:content/get_all_blossom_saplings"
 
 [[quest]]
@@ -175,12 +175,12 @@ key = "beacon_redirect"
 title = "Bend the light"
 needs = "nether:beacon"
 optional = true
-text = "Redirect a beacon beam with coloured glass at an angle."
+text = "Redirect a beacon beam with colored glass at an angle."
 advancement = "quark:content/redirect_beacon"
 
 [[quest]]
 key = "rainbow"
-title = "Dressed in every colour"
+title = "Dressed in every color"
 needs = "welcome:welcome"
 optional = true
 advancement = "quark:content/wear_full_rainbow"

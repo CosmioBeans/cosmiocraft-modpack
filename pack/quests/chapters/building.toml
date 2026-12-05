@@ -40,7 +40,7 @@ item = "minecraft:scaffolding*32"
 key = "copper"
 title = "Copper roof"
 needs = "bricks"
-text = "Copper turns green with age. Wax it with honeycomb to keep its colour."
+text = "Copper turns green with age. Wax it with honeycomb to keep its color."
 advancement = "minecraft:husbandry/wax_on"
 
 [[quest]]
@@ -63,7 +63,7 @@ item = "biomesoplenty:fir_planks*64"
 key = "bop_flowers"
 title = "Flower boxes"
 needs = "exotic_wood"
-text = "Biomes O' Plenty flowers come in colours vanilla doesn't have."
+text = "Biomes O' Plenty flowers come in colors vanilla doesn't have."
 items = ["biomesoplenty:rose*4", "biomesoplenty:lavender*4", "biomesoplenty:violet*4"]
 
 [[quest]]

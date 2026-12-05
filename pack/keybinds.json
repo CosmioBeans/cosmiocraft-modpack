@@ -840,7 +840,7 @@
       "modifier": "",
       "group": "Screens & info",
       "label": "Quark narrator readout",
-      "note": ""
+      "note": "reads the screen aloud; for narrator users"
     },
     {
       "name": "quark.keybind.narrator_full_readout",
@@ -848,7 +848,7 @@
       "modifier": "",
       "group": "Screens & info",
       "label": "Quark narrator full readout",
-      "note": ""
+      "note": "reads the screen aloud; for narrator users"
     },
     {
       "name": "key.exposure.camera_controls",
@@ -857,6 +857,70 @@
       "label": "Camera controls (Exposure)",
       "note": "Sneak opens them while holding a camera",
       "group": "Screens & info"
+    },
+    {
+      "name": "key.jade.show_details",
+      "key": "key.keyboard.left.shift",
+      "modifier": "",
+      "group": "Screens & info",
+      "label": "Jade: more details (hold)",
+      "note": "Jade's default; shared with sneak on purpose"
+    },
+    {
+      "name": "key.jade.show_overlay",
+      "key": "key.keyboard.keypad.1",
+      "modifier": "",
+      "group": "Screens & info",
+      "label": "Jade: show or hide the tooltip",
+      "note": "Jade's default"
+    },
+    {
+      "name": "key.jade.toggle_liquid",
+      "key": "key.keyboard.keypad.2",
+      "modifier": "",
+      "group": "Screens & info",
+      "label": "Jade: show liquids",
+      "note": "Jade's default"
+    },
+    {
+      "name": "key.jade.show_recipes",
+      "key": "key.keyboard.keypad.3",
+      "modifier": "",
+      "group": "Screens & info",
+      "label": "Jade: recipes for the block in view",
+      "note": "Jade's default"
+    },
+    {
+      "name": "key.jade.show_uses",
+      "key": "key.keyboard.keypad.4",
+      "modifier": "",
+      "group": "Screens & info",
+      "label": "Jade: uses of the block in view",
+      "note": "Jade's default"
+    },
+    {
+      "name": "key.jade.narrate",
+      "key": "key.keyboard.keypad.5",
+      "modifier": "",
+      "group": "Screens & info",
+      "label": "Jade: read the tooltip aloud",
+      "note": "Jade's default"
+    },
+    {
+      "name": "key.jade.config",
+      "key": "key.keyboard.keypad.0",
+      "modifier": "",
+      "group": "Screens & info",
+      "label": "Jade: settings",
+      "note": "Jade's default"
+    },
+    {
+      "name": "quark.keybind.camera_mode",
+      "key": "key.keyboard.f12",
+      "modifier": "",
+      "group": "Screens & info",
+      "label": "Quark camera mode (for screenshots)",
+      "note": "Quark's default"
     },
     {
       "name": "quark.emote.no",

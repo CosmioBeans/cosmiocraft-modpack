@@ -4,11 +4,11 @@
 
 CosmioCraft is Minecraft **1.21.1** with **NeoForge 21.1.267**: 130 mods (74 on both the server and players' games, 26 for players only, 30 for the server only), and 3 optional extras for players.
 
-A player downloads 100 mods, about 486 MB. Every file is pinned by its exact version and SHA-512 in `pack/mods.json`, and comes straight from its author's site: cdn.modrinth.com, maven.ftb.dev.
+A player downloads 100 mods, about 486 MB. Every file is pinned by its exact version and SHA-512 in `pack/mods.json`, and is downloaded straight from where its author publishes it (cdn.modrinth.com, maven.ftb.dev); nothing is re-hosted.
 
 ## On the server and in every player's game (74)
 
-Content mods: the server refuses a player whose game is missing one.
+Content mods and the libraries they need: the server refuses a player whose game is missing one.
 
 | Mod | Version | Size | License |
 |---|---|---:|---|
@@ -51,7 +51,7 @@ Content mods: the server refuses a player whose game is missing one.
 | [GlitchCore](https://modrinth.com/mod/glitchcore) | 2.1.0.2 | 91 KB | All Rights Reserved |
 | [Handcrafted](https://modrinth.com/mod/handcrafted) | 4.0.3 | 7.1 MB | Terrarium Licence |
 | [Immersive Melodies](https://modrinth.com/mod/immersive-melodies) | 0.8.5+1.21.1 | 5.6 MB | GPL-3.0-only |
-| [Jade 🔍](https://modrinth.com/mod/jade) | 15.10.6+neoforge | 727 KB | CC-BY-NC-SA-4.0 |
+| [Jade](https://modrinth.com/mod/jade) | 15.10.6+neoforge | 727 KB | CC-BY-NC-SA-4.0 |
 | [Joy of Painting](https://modrinth.com/mod/joy-of-painting) | 1.21.1-2.0.1 | 438 KB | GPL-3.0-or-later |
 | [Kambrik](https://modrinth.com/mod/kambrik) | 8.0.0-beta.2 | 436 KB | MPL-2.0 |
 | [Kotlin for Forge](https://modrinth.com/mod/kotlin-for-forge) | 5.13.0 | 7.4 MB | LGPL-2.1-only |
@@ -69,8 +69,8 @@ Content mods: the server refuses a player whose game is missing one.
 | [Naturalist](https://modrinth.com/mod/naturalist) | 2.0.7+1.21.1-neoforge | 11.3 MB | Custom |
 | [Nature's Compass](https://modrinth.com/mod/natures-compass) | 1.21.1-3.4.0-neoforge | 225 KB | CC-BY-NC-SA-4.0 |
 | [Ocean's Delight](https://modrinth.com/mod/oceans-delight) | 1.0.4 | 117 KB | MIT |
-| [oωo (owo-lib)](https://modrinth.com/mod/owo-lib) | 0.12.15.6-beta.1+1.21 | 1.2 MB | MIT |
 | [Open Parties and Claims](https://modrinth.com/mod/open-parties-and-claims) | neoforge-1.21.1-0.34.1 | 2.1 MB | LGPL-3.0-only |
+| [owo-lib](https://modrinth.com/mod/owo-lib) | 0.12.15.6-beta.1+1.21 | 1.2 MB | MIT |
 | [Ping Wheel](https://modrinth.com/mod/ping-wheel) | 1.12.2 | 154 KB | MIT |
 | [playerAnimator](https://modrinth.com/mod/playeranimator) | 2.0.4+1.21.1-forge | 203 KB | MIT |
 | [Quark](https://modrinth.com/mod/quark) | 4.1-489 | 13.8 MB | CC-BY-NC-SA-3.0 |
@@ -159,7 +159,7 @@ World generation, server tools and libraries players don't need.
 
 ## Optional extras (3)
 
-Players choose these in the menu (2, Optional extras). Iris adds shaders, Distant Horizons far terrain; both need a capable graphics card.
+Players choose these in the CosmioCraft menu (option 2, Optional extras). Iris adds shaders and Distant Horizons adds far terrain; both need a capable graphics card.
 
 | Mod | Version | Size | License |
 |---|---|---:|---|
@@ -171,7 +171,7 @@ Players choose these in the menu (2, Optional extras). Iris adds shaders, Distan
 
 Tried or considered, and kept out of the pack:
 
-- **[LambDynamicLights - Dynamic Lights](https://modrinth.com/mod/lambdynamiclights)**: Replaced by Sodium Dynamic Lights: its NeoForge build needs Fabric API (Forgified Fabric API) and it declares Sodium Dynamic Lights incompatible. Sodium Dynamic Lights was rejected too (2026-12-04), so the pack has no dynamic lights.
-- **[Reese's Sodium Options](https://modrinth.com/mod/reeses-sodium-options)**: Rejected 2026-12-04: its own neoforge.mods.toml declares it incompatible with Sodium Options API (sodiumoptionsapi), which Sodium Dynamic Lights needs. The game refused to start with both (Modrinth's metadata doesn't list the conflict). Sodium Extra covers the extra video settings.
-- **[Sodium Dynamic Lights](https://modrinth.com/mod/sodium-dynamic-lights)**: Rejected 2026-12-04: needs Sodium Options API, which 1.0.10 cannot load without Reese's Sodium Options, and Reese's refuses to load with it, so the game cannot start either way. No working NeoForge 1.21.1 dynamic-lights mod without Forgified Fabric API (see lambdynamiclights).
-- **[Sodium Options API](https://modrinth.com/mod/sodium-options-api)**: Rejected 2026-12-04: only Sodium Dynamic Lights needed it. Version 1.0.10 declares Reese's Sodium Options required (no type = required in NeoForge), and Reese's declares it incompatible.
+- **[LambDynamicLights - Dynamic Lights](https://modrinth.com/mod/lambdynamiclights)**: Its NeoForge build needs Forgified Fabric API, and it declares Sodium Dynamic Lights incompatible. Sodium Dynamic Lights was left out too, so the pack has no dynamic lights.
+- **[Reese's Sodium Options](https://modrinth.com/mod/reeses-sodium-options)**: Declares itself incompatible with Sodium Options API, which Sodium Dynamic Lights needs; the game refused to start with both (Modrinth's metadata doesn't show the conflict). Sodium Extra covers the extra video settings.
+- **[Sodium Dynamic Lights](https://modrinth.com/mod/sodium-dynamic-lights)**: Needs Sodium Options API, which won't load without Reese's Sodium Options, and Reese's refuses to load alongside Sodium Options API, so the game can't start either way. No dynamic-lights mod for NeoForge 1.21.1 works without Forgified Fabric API (see LambDynamicLights).
+- **[Sodium Options API](https://modrinth.com/mod/sodium-options-api)**: Only Sodium Dynamic Lights needed it. Its version 1.0.10 requires Reese's Sodium Options, which declares it incompatible.

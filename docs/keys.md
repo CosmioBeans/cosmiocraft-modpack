@@ -4,10 +4,11 @@
 
 CosmioCraft gives the mods' keys a layout where nothing clashes: the common actions get a key of their own,
 rarer ones are Alt + a key, and a few are left unbound on purpose (each with the reason). Everything not
-listed keeps its usual key (WASD, E, F, Q, T, Tab, F5...).
+listed keeps its usual key (WASD, E, F, Q, T, Tab, F5 and so on).
 
-The menu sets these keys when it installs or updates the pack. A key a player changed in game is kept;
-the menu's **Reset keys** puts the whole layout back. Alt+X means hold Alt and press X.
+The CosmioCraft menu sets these keys when it installs or updates the pack. A key a player changed in game
+is kept; the menu's option 3, **Reset keys**, puts the whole layout back. The release's `KEYBINDS.txt` has
+the same list. Alt+X means hold Alt and press X.
 
 ## Vanilla
 
@@ -157,9 +158,17 @@ the menu's **Reset keys** puts the whole layout back. Alt+X means hold Alt and p
 | *not bound* | Dynamic FPS: off | automatic |
 | *not bound* | ModernFix config | Mods menu |
 | *not bound* | Entity Culling debug toggle | debug |
-| *not bound* | Quark narrator readout |  |
-| *not bound* | Quark narrator full readout |  |
+| *not bound* | Quark narrator readout | reads the screen aloud; for narrator users |
+| *not bound* | Quark narrator full readout | reads the screen aloud; for narrator users |
 | *not bound* | Camera controls (Exposure) | Sneak opens them while holding a camera |
+| Left Shift | Jade: more details (hold) | Jade's default; shared with sneak on purpose |
+| Keypad 1 | Jade: show or hide the tooltip | Jade's default |
+| Keypad 2 | Jade: show liquids | Jade's default |
+| Keypad 3 | Jade: recipes for the block in view | Jade's default |
+| Keypad 4 | Jade: uses of the block in view | Jade's default |
+| Keypad 5 | Jade: read the tooltip aloud | Jade's default |
+| Keypad 0 | Jade: settings | Jade's default |
+| F12 | Quark camera mode (for screenshots) | Quark's default |
 
 ## Emotes
 

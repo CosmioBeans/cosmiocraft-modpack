@@ -125,7 +125,7 @@ key = "sharestone"
 title = "Party network"
 needs = "own_waystone"
 optional = true
-text = "Sharestones of the same colour link to each other, for everyone."
+text = "Sharestones of the same color link to each other, for everyone."
 item = "waystones:purple_sharestone*2"
 
 [[quest]]
@@ -149,7 +149,7 @@ title = "Sleeping bag"
 needs = "welcome:welcome"
 text = [
   "Comforts: a bed for the road. Crouch and use it to put it down, sleep, then pick it up again.",
-  "Any colour works for sleeping; this quest wants a white one. Blood moons still keep you awake.",
+  "Any color works for sleeping; this quest wants a white one. Blood moons still keep you awake.",
 ]
 item = "comforts:sleeping_bag_white"
 

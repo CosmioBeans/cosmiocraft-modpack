@@ -21,7 +21,7 @@ item = "minecraft:bread*16"
 key = "breed"
 title = "The parrots and the bats"
 needs = "seeds"
-text = "Breed two animals with their favourite food."
+text = "Breed two animals with their favorite food."
 advancement = "minecraft:husbandry/breed_an_animal"
 
 [[quest]]
