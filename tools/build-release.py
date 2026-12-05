@@ -3,9 +3,11 @@
 
     tools/build-release.py VERSION [--repository OWNER/NAME]
 
-VERSION is the release's version without the "v" (1.2.0), or "dev" for a local test build. For a real version the
-top section of CHANGELOG.md must be "## [VERSION]". The repository (where the menu and the server updater look for
-new releases) comes from --repository, else $GITHUB_REPOSITORY (set in GitHub Actions), else the git remote "origin".
+VERSION is the release's version without the "v" (1.2.0), or "dev" for a local test build. Every build checks that
+the top section of CHANGELOG.md starts "## [x.y.z] - YYYY-MM-DD" and has its link reference at the end of the file
+("[x.y.z]: https://github.com/OWNER/NAME/releases/tag/vx.y.z"); for a real version, x.y.z must be VERSION. The
+repository (where the menu and the server updater look for new releases) comes from --repository, else
+$GITHUB_REPOSITORY (set in GitHub Actions), else the git remote "origin".
 
 It checks pack/ (mods.json, keybinds.json, settings.json), builds the quest book, and writes to dist/:
 
@@ -22,24 +24,28 @@ Both archives hold one folder, <Name>/:
     pack/       mods.json, keybinds.json, settings.json, server.properties, and, made here:
                 release.json / release.env   name, version, repository, Minecraft, NeoForge and Java versions
                 server-mods.tsv              the server's mods: file, SHA-512, size, URL, name
+                server-settings.tsv          settings.json's "server" list, for the server's mod config files:
+                                             file, section, key, value, why (empty when there are none)
                 server-mirror.txt            folders the pack owns on the server (replaced as a whole)
                 server-files/                their contents (the built quest book)
 
 Run tools/check-mods.py and tools/check-quests.py first (the release workflow does): they read the mod files
 themselves, which this script does not.
 """
-import gzip, hashlib, importlib.util, io, json, os, re, shutil, subprocess, sys, tarfile, time, zipfile
-from urllib.parse import urlparse
+import datetime, gzip, hashlib, importlib.util, io, json, os, re, shutil, subprocess, sys, tarfile, time, tomllib
+import zipfile
 
 TOOLS = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(TOOLS)
 DIST = os.path.join(ROOT, "dist")
 STATUSES = {"included", "optional", "proposed", "rejected"}
 SIDES = {"client", "server", "both"}
-# Where mods may come from. The menu and the updaters refuse any other host too (client/Common.ps1).
-MOD_HOSTS = {"cdn.modrinth.com", "maven.ftb.dev"}
 MIRRORS = ["config/ftbquests/quests"]
 CRLF = (".ps1", ".cmd", ".txt")
+# settings.json: one key in one [section] of a TOML file ("" is the top of the file), and what each entry holds.
+SETTING_FIELDS = ("file", "section", "key", "value", "why")
+TOML_SECTION = re.compile(r"(?:[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*)?")
+TOML_KEY = re.compile(r"[A-Za-z0-9_-]+")
 
 
 def load_module(name, filename):
@@ -70,28 +76,44 @@ def repository(args):
     return m.group(1)
 
 
-def changelog_section(version):
-    text = open(os.path.join(ROOT, "CHANGELOG.md"), encoding="utf-8").read()
-    heads = list(re.finditer(r"^## \[([^\]]+)\].*$", text, re.M))
+def changelog_top():
+    """The newest section of CHANGELOG.md: (its version, its text for the release page). Its heading must be
+    "## [x.y.z] - YYYY-MM-DD", and the file must end with its link reference, as CONTRIBUTING.md describes."""
+    with open(os.path.join(ROOT, "CHANGELOG.md"), encoding="utf-8") as f:
+        text = f.read()
+    heads = list(re.finditer(r"^## .*$", text, re.M))
     if not heads:
-        sys.exit("CHANGELOG.md has no '## [version]' sections.")
-    if heads[0].group(1) != version:
-        sys.exit(f"CHANGELOG.md's newest section is {heads[0].group(1)}, not {version}. Add a '## [{version}]' "
-                 f"section at the top first.")
+        sys.exit("CHANGELOG.md has no '## [x.y.z] - YYYY-MM-DD' sections.")
+    m = re.fullmatch(r"## \[(\d+\.\d+\.\d+)\] - (\d{4}-\d{2}-\d{2})", heads[0].group(0).rstrip())
+    try:
+        if not m:
+            raise ValueError
+        datetime.date.fromisoformat(m.group(2))
+    except ValueError:
+        sys.exit(f"CHANGELOG.md's newest section starts {heads[0].group(0)!r}; it must look like "
+                 f"'## [1.2.0] - 2026-12-31'.")
+    version = m.group(1)
+    link = re.search(rf"^\[{re.escape(version)}\]: (\S*)[ \t]*$", text, re.M)
+    want = rf"https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/releases/tag/v{re.escape(version)}"
+    if not link or not re.fullmatch(want, link.group(1)):
+        sys.exit(f"CHANGELOG.md needs the link reference '[{version}]: https://github.com/OWNER/NAME/releases/tag/"
+                 f"v{version}' at the end, next to the others.")
     end = heads[1].start() if len(heads) > 1 else len(text)
     body = text[heads[0].end():end].strip()
-    return re.sub(r"\n\[[^\]]+\]: \S+\s*$", "", body).strip() + "\n"
+    return version, re.sub(r"(\n\[[^\]]+\]: \S+[ \t]*)+$", "", body).strip() + "\n"
 
 
 # ---------------------------------------------------------------- checks
 
 def check_pack(manifest, keybinds, settings):
+    check_mods = load_module("check_mods", "check-mods.py")   # its rules for urls, file names and the loader
     problems = []
     mods = manifest["mods"]
-    for field in ("name", "minecraft", "loader", "java"):
+    for field in ("name", "minecraft"):
         if field not in manifest:
             problems.append(f"mods.json has no '{field}'")
-    slugs = {}
+    problems += [f"mods.json: {p}" for p in check_mods.loader_problems(manifest)]
+    slugs, projects = {}, {}
     for m in mods:
         where = f"mods.json: {m.get('slug', '?')}"
         for field in ("name", "slug", "filename", "url", "sha512", "size", "side", "status"):
@@ -108,12 +130,16 @@ def check_pack(manifest, keybinds, settings):
             problems.append(f"{where}: sha512 isn't 128 lowercase hex digits")
         if not isinstance(m.get("size"), int) or m["size"] <= 0:
             problems.append(f"{where}: size isn't a positive whole number")
-        url = urlparse(str(m.get("url", "")))
-        if m.get("status") in ("included", "optional") and (url.scheme != "https" or url.hostname not in MOD_HOSTS):
-            problems.append(f"{where}: url must be https on {' or '.join(sorted(MOD_HOSTS))}")
         if any(c in str(m.get(f, "")) for f in ("name", "filename", "url") for c in "\t\r\n"):
             problems.append(f"{where}: a tab or line break in name, filename or url")
-        if m.get("filename") and os.path.basename(m["filename"]) != m["filename"]:
+        if m.get("status") in ("included", "optional"):
+            # What the menu (client/Install-Pack.ps1) and check-mods.py accept: https on an allowed site, *.jar
+            problems += [f"{where}: {p}" for p in check_mods.source_problems(m)]
+            if m.get("project_id") in projects:
+                problems.append(f"{where}: the same project ({m['project_id']}) as {projects[m['project_id']]}")
+            elif m.get("project_id"):
+                projects[m["project_id"]] = m.get("slug")
+        elif m.get("filename") and os.path.basename(m["filename"]) != m["filename"]:
             problems.append(f"{where}: filename must be a plain file name")
     for m in mods:
         if m.get("status") not in ("included", "optional"):
@@ -122,8 +148,15 @@ def check_pack(manifest, keybinds, settings):
             d = slugs.get(dep)
             if not d:
                 problems.append(f"mods.json: {m['slug']} requires {dep}, which has no entry")
-            elif d["status"] not in ("included", "optional") or (m["status"] == "included" and d["status"] != "included"):
-                problems.append(f"mods.json: {m['slug']} ({m['status']}) requires {dep}, which is {d['status']}")
+            elif m["status"] == "optional" or m.get("side") in ("client", "both"):
+                # Players' games get the included client and both mods, and the extras they pick; the menu stops
+                # when a mod it installs needs one they don't get.
+                if d.get("status") != "included" or d.get("side") not in ("client", "both"):
+                    problems.append(f"mods.json: {m['slug']} ({m['status']}, {m.get('side')}) requires {dep}, which "
+                                    f"is {d.get('status')} and {d.get('side')}: players' games only get included "
+                                    f"client and both mods with it")
+            elif d.get("status") != "included":
+                problems.append(f"mods.json: {m['slug']} ({m['status']}) requires {dep}, which is {d.get('status')}")
     for side in ("client", "server"):
         files = [m["filename"] for m in mods if m.get("status") in ("included", "optional") and m.get("side") in (side, "both")]
         dupes = {f for f in files if files.count(f) > 1}
@@ -142,12 +175,82 @@ def check_pack(manifest, keybinds, settings):
         for field in ("group", "label", "note"):
             if field not in k:
                 problems.append(f"keybinds.json: {k.get('name')}: no '{field}'")
-    for s in settings.get("client", []):
-        for field in ("file", "section", "key", "value", "why"):
-            if field not in s:
-                problems.append(f"settings.json: an entry has no '{field}'")
-        if s.get("file", "").startswith(("/", "\\")) or ".." in s.get("file", ""):
-            problems.append(f"settings.json: {s.get('file')}: must be a path inside the game folder")
+        if str(k.get("key", "")).startswith("key.keyboard.unknown") and not str(k.get("note", "")).strip():
+            problems.append(f"keybinds.json: {k.get('name')}: left unbound, so its note must say why")
+    problems += key_clashes(keybinds.get("keys", []))
+    problems += settings_problems(settings)
+    return problems
+
+
+def key_clashes(keys):
+    """Two in-game actions on the same key (and modifier), with the exemptions client/Set-PackDefaults.ps1 uses when
+    it warns a player about clashes in their own keys: $NotClashes (keys that only work in their own screens) and
+    $SharedKeys (keys shared on purpose)."""
+    with open(os.path.join(ROOT, "client", "Set-PackDefaults.ps1"), encoding="utf-8") as f:
+        script = f.read()
+    not_clashes = re.search(r"^\$NotClashes\s*=\s*'((?:[^']|'')*)'[ \t]*$", script, re.M)
+    shared = re.search(r"^\$SharedKeys\s*=\s*@\(([^)]*)\)[ \t]*$", script, re.M)
+    if not not_clashes or not shared:
+        return ["client/Set-PackDefaults.ps1: can't find $NotClashes = '...' and $SharedKeys = @(...), which the "
+                "key layout is checked with"]
+    not_clashes = re.compile(not_clashes.group(1).replace("''", "'"), re.IGNORECASE)   # PowerShell's -match
+    shared = {s.lower() for s in re.findall(r"'([^']*)'", shared.group(1))}
+    by_key = {}
+    for k in keys:
+        name, key = str(k.get("name", "")), str(k.get("key", ""))
+        if not_clashes.search(name) or key.startswith("key.keyboard.unknown"):
+            continue
+        value = key + (":" + str(k["modifier"]) if k.get("modifier") else "")
+        by_key.setdefault(value.lower(), (value, []))[1].append(name)
+    return [f"keybinds.json: {', '.join(names)} are all on {value}; give each its own key (or, if sharing it is "
+            f"meant, add the key to $SharedKeys in client/Set-PackDefaults.ps1)"
+            for lower, (value, names) in sorted(by_key.items()) if len(names) > 1 and lower not in shared]
+
+
+def inside_folder(path):
+    """A relative path with / between its parts that can't leave the folder it is read from."""
+    return bool(path) and not any(c in path for c in "\\:") and \
+        all(part not in ("", ".", "..") for part in path.split("/"))
+
+
+def settings_problems(settings):
+    """settings.json: "client" (players' games) and "server" (the server folder), each a list of settings, each one
+    key in one [section] of a TOML file, written there as `key = value`."""
+    problems = []
+    for side in ("client", "server"):
+        entries = settings.get(side, [])
+        if not isinstance(entries, list):
+            problems.append(f"settings.json: \"{side}\" must be a list")
+            continue
+        seen = set()
+        for s in entries:
+            if not isinstance(s, dict):
+                problems.append(f"settings.json: {side}: every entry must be an object")
+                continue
+            where = f"settings.json: {side}: {s.get('file')} [{s.get('section')}] {s.get('key')}"
+            bad = [f for f in SETTING_FIELDS if not isinstance(s.get(f), str)]
+            if bad:
+                problems.append(f"{where}: {', '.join(bad)} must be text (a JSON string)")
+                continue
+            if any(c in s[f] for f in SETTING_FIELDS for c in "\t\r\n"):
+                problems.append(f"{where}: a tab or line break in {', '.join(SETTING_FIELDS)}")
+            if not inside_folder(s["file"]):
+                problems.append(f"{where}: file must be a path inside the {'game' if side == 'client' else 'server'} "
+                                f"folder, like config/mod.toml")
+            if not TOML_SECTION.fullmatch(s["section"]):
+                problems.append(f"{where}: section must be names joined by dots, like client.visual_options, or \"\"")
+            if not TOML_KEY.fullmatch(s["key"]):
+                problems.append(f"{where}: key must be letters, digits, _ and -")
+            try:
+                tomllib.loads(f"k = {s['value']}\n")
+            except tomllib.TOMLDecodeError:
+                problems.append(f"{where}: value {s['value']!r} isn't a TOML value (text needs its own quotes: "
+                                f"\"\\\"fancy\\\"\")")
+            if not s["why"].strip():
+                problems.append(f"{where}: why must say why")
+            if (s["file"], s["section"], s["key"]) in seen:
+                problems.append(f"{where}: listed twice")
+            seen.add((s["file"], s["section"], s["key"]))
     return problems
 
 
@@ -157,7 +260,7 @@ def crlf(data):
     return data.replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
 
 
-def build_folder(version, repo, manifest, keybinds, stage):
+def build_folder(version, repo, manifest, keybinds, settings, stage):
     docs = load_module("make_docs", "make-docs.py")
     quests = load_module("build_quests", "build-quests.py")
     name = manifest["name"]
@@ -192,6 +295,9 @@ def build_folder(version, repo, manifest, keybinds, stage):
     files["pack/server-mods.tsv"] = "".join(
         f"{m['filename']}\t{m['sha512']}\t{m['size']}\t{m['url']}\t{m['name']}\n"
         for m in sorted(server, key=lambda m: m["filename"].lower())).encode()
+    # For the server updater, like server-mods.tsv: check_pack refused tabs and line breaks, and paths out of the folder.
+    files["pack/server-settings.tsv"] = "".join(
+        "\t".join(s[f] for f in SETTING_FIELDS) + "\n" for s in settings.get("server", [])).encode()
     files["pack/server-mirror.txt"] = "".join(p + "\n" for p in MIRRORS).encode()
     files["KEYBINDS.txt"] = docs.keybinds_text(keybinds, name).encode("ascii")
     files["README.txt"] = readme_text(release, repo).encode("ascii")
@@ -229,24 +335,26 @@ def readme_text(release, repo):
 https://github.com/{repo}
 
 PLAYERS (Windows)
-  Double-click CosmioCraft.cmd. The first time, it puts itself in the Start menu as "{name}"
-  (this folder can be deleted afterwards). Choose 1 to install the pack. From then on, open
-  {name} from the Start menu: it tells you when there is a new version, and updates the pack.
+  Double-click CosmioCraft.cmd. The first time, the {name} menu adds itself to the Start menu as
+  "{name}" (you can delete this folder afterwards). Choose 1 to install the pack. From then on,
+  open {name} from the Start menu: it tells you when a new release is out, and updates the pack.
 
-  The menu also has the optional extras (shaders, distant terrain), the pack's keys (listed in
-  KEYBINDS.txt), lighter settings for low-end PCs, a problem report and a benchmark to send to
-  whoever helps you, and Uninstall.
+  The menu also has optional extras (shaders, distant terrain), Reset keys (the layout is in
+  KEYBINDS.txt), Settings for a low-end PC, a problem report and a benchmark to send to whoever
+  helps you, and Uninstall.
 
-  Use a launcher with a Minecraft account you own (the Minecraft Launcher or SKlauncher; others
-  work too, see the guide). The menu never asks for a password.
+  Use a launcher with a Minecraft account you own: the Minecraft Launcher or SKlauncher (other
+  launchers work too; see the players' guide). The menu never asks for a password.
 
-SERVERS
+SERVERS (Java {release['server_java']} or newer)
   Linux:   bash server/install.sh
   Windows: the menu's option 8 (Install a server), or
            powershell -ExecutionPolicy Bypass -File server\\update.ps1 -Install
-  Then keep it up to date with the update script the installer leaves in the server folder.
+  Then keep it up to date with update.sh (update.bat on Windows) in the server folder or, if the
+  installer set up a system service, with <service>-update as root.
 
-Guides: https://github.com/{repo}/tree/main/docs
+Players' guide: https://github.com/{repo}/blob/main/docs/players.md
+Server guide:   https://github.com/{repo}/blob/main/docs/server.md
 """.replace("\r\n", "\n")
 
 
@@ -261,8 +369,10 @@ def write_archives(name, version, files, mtime):
         for rel in paths:
             info = zipfile.ZipInfo(f"{name}/{rel}", date_time=stamp)
             info.compress_type = zipfile.ZIP_DEFLATED
+            # Made on Unix wherever it is built, so unzip keeps the modes and the bytes don't depend on the OS
+            info.create_system = 3
             info.external_attr = (0o755 if rel.endswith(".sh") else 0o644) << 16
-            z.writestr(info, files[rel])
+            z.writestr(info, files[rel], compresslevel=9)   # a ZipInfo doesn't take the ZipFile's level
     tpath = os.path.join(DIST, base + ".tar.gz")
     raw = io.BytesIO()
     with tarfile.open(fileobj=raw, mode="w", format=tarfile.PAX_FORMAT) as t:
@@ -297,7 +407,12 @@ def main():
     repo = repository(args)
     if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repo):
         sys.exit(f"'{repo}' doesn't look like OWNER/NAME")
-    notes = changelog_section(version) if version != "dev" else "A test build.\n"
+    newest, notes = changelog_top()
+    if version == "dev":
+        notes = "A test build.\n"
+    elif newest != version:
+        sys.exit(f"CHANGELOG.md's newest section is {newest}, not {version}. Add a '## [{version}] - YYYY-MM-DD' "
+                 f"section at the top first.")
 
     manifest = read_json("pack", "mods.json")
     keybinds = read_json("pack", "keybinds.json")
@@ -314,7 +429,7 @@ def main():
     stage = os.path.join(DIST, "stage")
     os.makedirs(stage)
     try:
-        name, files, server_mods = build_folder(version, repo, manifest, keybinds, stage)
+        name, files, server_mods = build_folder(version, repo, manifest, keybinds, settings, stage)
         mtime = int(os.environ.get("SOURCE_DATE_EPOCH", time.time()))
         zpath, tpath = write_archives(name, version, files, mtime)
     finally:

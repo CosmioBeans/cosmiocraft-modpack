@@ -17,6 +17,7 @@ import hashlib, os, re, shutil, sys, tomllib
 TOOLS = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(TOOLS)
 FILE_VERSION = 13          # FTB Quests 2101.1.x writes data.snbt version 13; any other number makes it rewrite files
+KEY = re.compile(r"^[a-z0-9_]+$")   # chapter and quest keys (a chapter's key is also its file name)
 RID = re.compile(r"^#?[a-z0-9_.-]+:[a-z0-9_./-]+$")
 COUNTED = re.compile(r"^(#?[a-z0-9_.-]+:[a-z0-9_./-]+)(?:\*(\d+))?$")
 DURATION = re.compile(r"^(\d+)\s*(s|m|h|d)$")
@@ -152,15 +153,19 @@ def read_toml(path, problems):
         return None
 
 
-def text_lines(value, where, problems):
+def text_lines(value, where, problems, what="text"):
     if value is None:
         return []
     if isinstance(value, str):
         return value.split("\n")
     if isinstance(value, list) and all(isinstance(v, str) for v in value):
         return list(value)
-    problems.add(where, "text must be a string or a list of strings")
+    problems.add(where, f"{what} must be a string or a list of strings")
     return []
+
+
+def is_number(value):
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
 
 
 def counted(value, where, problems, what):
@@ -181,7 +186,7 @@ def positive_int(value, where, problems, what):
 
 def read_quest(chapter, data, problems):
     key = data.get("key")
-    if not isinstance(key, str) or not re.match(r"^[a-z0-9_]+$", key):
+    if not isinstance(key, str) or not KEY.match(key):
         problems.add(f"quests/chapters/{chapter.key}.toml", f"a quest has no key, or a key that isn't lowercase "
                      f"letters, digits and _ ({key!r}; title {data.get('title')!r})")
         return None
@@ -194,6 +199,10 @@ def read_quest(chapter, data, problems):
     if not isinstance(q.title, str) or not q.title.strip():
         problems.add(w, "needs a title")
     q.subtitle = data.get("subtitle")
+    if q.subtitle is not None and not isinstance(q.subtitle, str) and \
+            not (isinstance(q.subtitle, list) and all(isinstance(v, str) for v in q.subtitle)):
+        problems.add(w, "subtitle must be a string or a list of strings")
+        q.subtitle = None
     q.text = text_lines(data.get("text"), w, problems)
     q.needs = as_list(data.get("needs"))
     q.needs_any = bool(data.get("needs_any", False))
@@ -202,12 +211,18 @@ def read_quest(chapter, data, problems):
     if q.shape is not None and q.shape not in SHAPES:
         problems.add(w, f"shape must be one of {', '.join(sorted(SHAPES))}")
     q.size = data.get("size")
+    if q.size is not None and (not is_number(q.size) or q.size <= 0):
+        problems.add(w, f"size must be a number above 0, like 1.25, not {q.size!r}")
+        q.size = None
     q.optional = bool(data.get("optional", False))
     q.repeat = bool(data.get("repeat", False))
     q.mods = as_list(data.get("mods"))
     q.x, q.y = data.get("x"), data.get("y")
     if (q.x is None) != (q.y is None):
         problems.add(w, "give both x and y, or neither")
+    elif q.x is not None and not (is_number(q.x) and is_number(q.y)):
+        problems.add(w, "x and y must be numbers")
+        q.x = q.y = None
     if "cooldown" in data:
         q.cooldown = seconds(data["cooldown"])
         if q.cooldown is None:
@@ -292,7 +307,7 @@ def load_book(folder):
     book.progression = data.get("progression", book.progression)
     if book.progression not in ("flexible", "linear"):
         problems.add("quests/book.toml", "progression must be flexible or linear")
-    book.default_xp = data.get("xp", book.default_xp)
+    book.default_xp = positive_int(data.get("xp", book.default_xp), "quests/book.toml", problems, "xp")
     listed = []
     for g in data.get("group", []):
         if not g.get("key") or not g.get("title"):
@@ -301,6 +316,10 @@ def load_book(folder):
         group = Group(g["key"], g["title"])
         book.groups.append(group)
         for ckey in g.get("chapters", []):
+            if not isinstance(ckey, str) or not KEY.match(ckey):
+                problems.add("quests/book.toml", f"group {g['key']}: chapter {ckey!r} isn't a key of lowercase letters, "
+                             f"digits and _ (the name of its file in chapters/, without .toml)")
+                continue
             listed.append(ckey)
             cdata = read_toml(os.path.join(folder, "chapters", ckey + ".toml"), problems)
             if cdata is None:
@@ -311,11 +330,14 @@ def load_book(folder):
             if unknown:
                 problems.add(w, f"unknown setting(s) {', '.join(sorted(unknown))}")
             chapter.title = cdata.get("title", ckey)
-            chapter.subtitle = text_lines(cdata.get("subtitle"), w, problems)
+            chapter.subtitle = text_lines(cdata.get("subtitle"), w, problems, "subtitle")
             chapter.icon = cdata.get("icon")
             chapter.mods = as_list(cdata.get("mods"))
-            chapter.xp = cdata.get("xp", book.default_xp)
+            chapter.xp = positive_int(cdata.get("xp", book.default_xp), w, problems, "xp")
             chapter.shape = cdata.get("shape")
+            if chapter.shape is not None and chapter.shape not in SHAPES:
+                problems.add(w, f"shape must be one of {', '.join(sorted(SHAPES))}")
+                chapter.shape = None
             for qdata in cdata.get("quest", []):
                 q = read_quest(chapter, qdata, problems)
                 if q:
@@ -398,7 +420,7 @@ MAX_ROWS = 8      # a column taller than this wraps into a second column beside 
 
 
 def layout(chapter):
-    """Columns by dependency depth (wrapping after MAX_ROWS), rows ordered by the parents' rows, centred.
+    """Columns by dependency depth (wrapping after MAX_ROWS), rows ordered by the parents' rows, centered.
     x/y in a quest override it."""
     depth = {}
 

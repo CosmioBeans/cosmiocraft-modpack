@@ -268,15 +268,7 @@
       "requires": [],
       "license": "LGPL-3.0-only",
       "page": "https://modrinth.com/mod/architectury-api",
-      "notes": "Library.",
-      "required_by": [
-        "ftb-library",
-        "ftb-quests",
-        "ftb-teams",
-        "lets-do-vinery",
-        "simply-swords",
-        "simply-tooltips"
-      ]
+      "notes": "Library."
     },
     {
       "name": "Artifacts",
@@ -314,11 +306,7 @@
       "requires": [],
       "license": "LicenseRef-All-Rights-Reserved",
       "page": "https://modrinth.com/mod/balm",
-      "notes": "Library.",
-      "required_by": [
-        "cooking-for-blockheads",
-        "waystones"
-      ]
+      "notes": "Library."
     },
     {
       "name": "Better Combat",
@@ -400,12 +388,7 @@
       "requires": [],
       "license": "LGPL-3.0-only",
       "page": "https://modrinth.com/mod/cloth-config",
-      "notes": "Library required by More Culling.",
-      "required_by": [
-        "better-combat",
-        "cristel-lib",
-        "moreculling"
-      ]
+      "notes": "Library required by More Culling."
     },
     {
       "name": "Create",
@@ -443,10 +426,7 @@
       "requires": [],
       "license": "LGPL-3.0-or-later",
       "page": "https://modrinth.com/mod/curios",
-      "notes": "Library.",
-      "required_by": [
-        "l_enders-cataclysm"
-      ]
+      "notes": "Library."
     },
     {
       "name": "Deeper and Darker",
@@ -484,10 +464,7 @@
       "requires": [],
       "license": "MIT",
       "page": "https://modrinth.com/mod/farmers-delight",
-      "notes": "Cooking and farming.",
-      "required_by": [
-        "cultural-delights"
-      ]
+      "notes": "Cooking and farming."
     },
     {
       "name": "Friends&Foes (Forge/NeoForge)",
@@ -529,11 +506,7 @@
       ],
       "license": "LicenseRef-TDL-M",
       "page": "https://modrinth.com/mod/fzzy-config",
-      "notes": "Library.",
-      "required_by": [
-        "simply-swords",
-        "simply-tooltips"
-      ]
+      "notes": "Library."
     },
     {
       "name": "Geckolib",
@@ -552,10 +525,7 @@
       "requires": [],
       "license": "MIT",
       "page": "https://modrinth.com/mod/geckolib",
-      "notes": "Library.",
-      "required_by": [
-        "mowzies-mobs"
-      ]
+      "notes": "Library."
     },
     {
       "name": "GlitchCore",
@@ -574,13 +544,10 @@
       "requires": [],
       "license": "LicenseRef-All-Rights-Reserved",
       "page": "https://modrinth.com/mod/glitchcore",
-      "notes": "Library.",
-      "required_by": [
-        "biomes-o-plenty"
-      ]
+      "notes": "Library."
     },
     {
-      "name": "Jade 🔍",
+      "name": "Jade",
       "slug": "jade",
       "source": "modrinth",
       "project_id": "nvQzSEkH",
@@ -615,12 +582,7 @@
       "requires": [],
       "license": "LGPL-2.1-only",
       "page": "https://modrinth.com/mod/kotlin-for-forge",
-      "notes": "Library.",
-      "required_by": [
-        "bountiful",
-        "fzzy-config",
-        "kambrik"
-      ]
+      "notes": "Library."
     },
     {
       "name": "KotlinLangForge",
@@ -639,10 +601,7 @@
       "requires": [],
       "license": "GPL-3.0-only",
       "page": "https://modrinth.com/mod/kotlin-lang-forge",
-      "notes": "Library.",
-      "required_by": [
-        "veinminer"
-      ]
+      "notes": "Library."
     },
     {
       "name": "L_Ender's Cataclysm",
@@ -683,10 +642,7 @@
       "requires": [],
       "license": "LGPL-3.0-only",
       "page": "https://modrinth.com/mod/lionfish-api",
-      "notes": "Library.",
-      "required_by": [
-        "l_enders-cataclysm"
-      ]
+      "notes": "Library."
     },
     {
       "name": "Lootr",
@@ -748,7 +704,7 @@
       "notes": "Real-life animals."
     },
     {
-      "name": "oωo (owo-lib)",
+      "name": "owo-lib",
       "slug": "owo-lib",
       "source": "modrinth",
       "project_id": "ccKDOlHs",
@@ -764,10 +720,7 @@
       "requires": [],
       "license": "MIT",
       "page": "https://modrinth.com/mod/owo-lib",
-      "notes": "Library.",
-      "required_by": [
-        "aether"
-      ]
+      "notes": "Library."
     },
     {
       "name": "playerAnimator",
@@ -786,10 +739,7 @@
       "requires": [],
       "license": "MIT",
       "page": "https://modrinth.com/mod/playeranimator",
-      "notes": "Library.",
-      "required_by": [
-        "better-combat"
-      ]
+      "notes": "Library."
     },
     {
       "name": "Quark",
@@ -829,12 +779,7 @@
       "requires": [],
       "license": "MIT",
       "page": "https://modrinth.com/mod/resourceful-lib",
-      "notes": "Library.",
-      "required_by": [
-        "chipped",
-        "friends-and-foes-forge",
-        "handcrafted"
-      ]
+      "notes": "Library."
     },
     {
       "name": "Simple Voice Chat",
@@ -898,10 +843,7 @@
       ],
       "license": "LicenseRef-Timefall-Development-License-1.2",
       "page": "https://modrinth.com/mod/simply-tooltips",
-      "notes": "Library.",
-      "required_by": [
-        "simply-swords"
-      ]
+      "notes": "Library."
     },
     {
       "name": "Sophisticated Backpacks",
@@ -941,10 +883,7 @@
       "requires": [],
       "license": "LicenseRef-All-Rights-Reserved",
       "page": "https://modrinth.com/mod/sophisticated-core",
-      "notes": "Library.",
-      "required_by": [
-        "sophisticated-backpacks"
-      ]
+      "notes": "Library."
     },
     {
       "name": "TerraBlender",
@@ -963,10 +902,7 @@
       "requires": [],
       "license": "LGPL-3.0-only",
       "page": "https://modrinth.com/mod/terrablender",
-      "notes": "Library.",
-      "required_by": [
-        "biomes-o-plenty"
-      ]
+      "notes": "Library."
     },
     {
       "name": "The Aether",
@@ -1008,10 +944,7 @@
       ],
       "license": "AGPL-3.0-only",
       "page": "https://modrinth.com/mod/veinminer",
-      "notes": "Base mod for VeinMiner Enchantment; the client part gives the key binding.",
-      "required_by": [
-        "veinminer-enchantment"
-      ]
+      "notes": "Base mod for VeinMiner Enchantment; the client part gives the key binding."
     },
     {
       "name": "Waystones",
@@ -1051,10 +984,7 @@
       "requires": [],
       "license": "CC-BY-NC-SA-3.0",
       "page": "https://modrinth.com/mod/zeta",
-      "notes": "Library.",
-      "required_by": [
-        "quark"
-      ]
+      "notes": "Library."
     },
     {
       "name": "3D Skin Layers",
@@ -1153,10 +1083,7 @@
       "requires": [],
       "license": "LGPL-2.1-only",
       "page": "https://modrinth.com/mod/bookshelf-lib",
-      "notes": "Library.",
-      "required_by": [
-        "enchantment-descriptions"
-      ]
+      "notes": "Library."
     },
     {
       "name": "Chat Animation [Smooth Chat]",
@@ -1194,10 +1121,7 @@
       "requires": [],
       "license": "LGPL-3.0-only",
       "page": "https://modrinth.com/mod/creativecore",
-      "notes": "Library.",
-      "required_by": [
-        "ambientsounds"
-      ]
+      "notes": "Library."
     },
     {
       "name": "Dynamic FPS",
@@ -1276,10 +1200,7 @@
       "requires": [],
       "license": "CC-BY-NC-ND-4.0",
       "page": "https://modrinth.com/mod/iceberg",
-      "notes": "Library.",
-      "required_by": [
-        "advancement-plaques"
-      ]
+      "notes": "Library."
     },
     {
       "name": "ImmediatelyFast",
@@ -1338,10 +1259,7 @@
       "requires": [],
       "license": "MIT",
       "page": "https://modrinth.com/mod/mezzconfig",
-      "notes": "Library.",
-      "required_by": [
-        "jei"
-      ]
+      "notes": "Library."
     },
     {
       "name": "More Culling",
@@ -1400,10 +1318,7 @@
       "requires": [],
       "license": "LicenseRef-All-Rights-Reserved",
       "page": "https://modrinth.com/mod/mru",
-      "notes": "Library.",
-      "required_by": [
-        "sound"
-      ]
+      "notes": "Library."
     },
     {
       "name": "Prickle",
@@ -1422,10 +1337,7 @@
       "requires": [],
       "license": "LGPL-2.1-only",
       "page": "https://modrinth.com/mod/prickle",
-      "notes": "Library.",
-      "required_by": [
-        "enchantment-descriptions"
-      ]
+      "notes": "Library."
     },
     {
       "name": "Sodium",
@@ -1444,15 +1356,7 @@
       "requires": [],
       "license": "LicenseRef-Polyform-Shield-1.0.0",
       "page": "https://modrinth.com/mod/sodium",
-      "notes": "Renderer rewrite: biggest FPS gain. Check content mods for Sodium compatibility.",
-      "required_by": [
-        "iris",
-        "reeses-sodium-options",
-        "sodium-dynamic-lights",
-        "sodium-extra",
-        "sodium-options-api",
-        "sodium-shadowy-path-blocks"
-      ]
+      "notes": "Renderer rewrite: biggest FPS gain. Check content mods for Sodium compatibility."
     },
     {
       "name": "Sodium Dynamic Lights",
@@ -1474,7 +1378,7 @@
       ],
       "license": "MIT",
       "page": "https://modrinth.com/mod/sodium-dynamic-lights",
-      "notes": "Rejected 2026-12-04: needs Sodium Options API, which 1.0.10 cannot load without Reese's Sodium Options, and Reese's refuses to load with it, so the game cannot start either way. No working NeoForge 1.21.1 dynamic-lights mod without Forgified Fabric API (see lambdynamiclights)."
+      "notes": "Needs Sodium Options API, which won't load without Reese's Sodium Options, and Reese's refuses to load alongside Sodium Options API, so the game can't start either way. No dynamic-lights mod for NeoForge 1.21.1 works without Forgified Fabric API (see LambDynamicLights)."
     },
     {
       "name": "Sodium Options API",
@@ -1495,10 +1399,7 @@
       ],
       "license": "LGPL-3.0-only",
       "page": "https://modrinth.com/mod/sodium-options-api",
-      "notes": "Rejected 2026-12-04: only Sodium Dynamic Lights needed it. Version 1.0.10 declares Reese's Sodium Options required (no type = required in NeoForge), and Reese's declares it incompatible.",
-      "required_by": [
-        "sodium-dynamic-lights"
-      ]
+      "notes": "Only Sodium Dynamic Lights needed it. Its version 1.0.10 requires Reese's Sodium Options, which declares it incompatible."
     },
     {
       "name": "Sodium Shadowy Path Blocks (SSPB)",
@@ -1617,10 +1518,7 @@
       "requires": [],
       "license": "LGPL-3.0-or-later",
       "page": "https://modrinth.com/mod/yacl",
-      "notes": "Library.",
-      "required_by": [
-        "sound"
-      ]
+      "notes": "Library."
     },
     {
       "name": "Cristel Lib",
@@ -1641,10 +1539,7 @@
       ],
       "license": "CC-BY-NC-ND-4.0",
       "page": "https://modrinth.com/mod/cristel-lib",
-      "notes": "Library.",
-      "required_by": [
-        "towns-and-towers"
-      ]
+      "notes": "Library."
     },
     {
       "name": "Dungeons and Taverns",
@@ -1762,20 +1657,7 @@
       "requires": [],
       "license": "LGPL-3.0-only",
       "page": "https://modrinth.com/mod/yungs-api",
-      "notes": "Library.",
-      "required_by": [
-        "yungs-better-desert-temples",
-        "yungs-better-dungeons",
-        "yungs-better-end-island",
-        "yungs-better-jungle-temples",
-        "yungs-better-mineshafts",
-        "yungs-better-nether-fortresses",
-        "yungs-better-ocean-monuments",
-        "yungs-better-strongholds",
-        "yungs-better-witch-huts",
-        "yungs-bridges",
-        "yungs-extras"
-      ]
+      "notes": "Library."
     },
     {
       "name": "YUNG's Better Desert Temples",
@@ -2025,7 +1907,7 @@
       "requires": [],
       "license": "LGPL-3.0-only",
       "page": "https://modrinth.com/mod/distanthorizons",
-      "notes": "Very far view distance. Heavy on RAM; client only."
+      "notes": "Shows terrain far past your render distance. Needs a capable graphics card and more memory."
     },
     {
       "name": "Iris Shaders",
@@ -2046,7 +1928,7 @@
       ],
       "license": "LGPL-3.0-only",
       "page": "https://modrinth.com/mod/iris",
-      "notes": "Shaders (costs FPS). Needs Sodium. Only a beta-numbered build exists for 1.21.1."
+      "notes": "Shaders; K turns them on and off. Costs frame rate, so it needs a capable graphics card."
     },
     {
       "name": "Reese's Sodium Options",
@@ -2067,7 +1949,7 @@
       ],
       "license": "MIT",
       "page": "https://modrinth.com/mod/reeses-sodium-options",
-      "notes": "Rejected 2026-12-04: its own neoforge.mods.toml declares it incompatible with Sodium Options API (sodiumoptionsapi), which Sodium Dynamic Lights needs. The game refused to start with both (Modrinth's metadata doesn't list the conflict). Sodium Extra covers the extra video settings."
+      "notes": "Declares itself incompatible with Sodium Options API, which Sodium Dynamic Lights needs; the game refused to start with both (Modrinth's metadata doesn't show the conflict). Sodium Extra covers the extra video settings."
     },
     {
       "name": "Sodium Extra",
@@ -2088,7 +1970,7 @@
       ],
       "license": "LGPL-3.0-only",
       "page": "https://modrinth.com/mod/sodium-extra",
-      "notes": "More video settings. Needs Sodium."
+      "notes": "More video settings."
     },
     {
       "name": "LambDynamicLights - Dynamic Lights",
@@ -2107,7 +1989,7 @@
       "requires": [],
       "license": "LicenseRef-Lambda-License",
       "page": "https://modrinth.com/mod/lambdynamiclights",
-      "notes": "Replaced by Sodium Dynamic Lights: its NeoForge build needs Fabric API (Forgified Fabric API) and it declares Sodium Dynamic Lights incompatible. Sodium Dynamic Lights was rejected too (2026-12-04), so the pack has no dynamic lights."
+      "notes": "Its NeoForge build needs Forgified Fabric API, and it declares Sodium Dynamic Lights incompatible. Sodium Dynamic Lights was left out too, so the pack has no dynamic lights."
     },
     {
       "name": "Open Parties and Claims",
@@ -2183,11 +2065,7 @@
       "requires": [],
       "license": "LGPL-3.0-only",
       "page": "https://modrinth.com/mod/corgilib",
-      "notes": "Library for Enhanced Celestials 2.",
-      "required_by": [
-        "enhanced-celestials-2-core",
-        "enhanced-celestials-2-default-lunar-events"
-      ]
+      "notes": "Library for Enhanced Celestials 2."
     },
     {
       "name": "Data Anchor",
@@ -2206,11 +2084,7 @@
       "requires": [],
       "license": "MPL-2.0",
       "page": "https://modrinth.com/mod/data-anchor",
-      "notes": "Library for Enhanced Celestials 2.",
-      "required_by": [
-        "enhanced-celestials-2-core",
-        "enhanced-celestials-2-default-lunar-events"
-      ]
+      "notes": "Library for Enhanced Celestials 2."
     },
     {
       "name": "Enhanced Celestials 2: Core",
@@ -2232,10 +2106,7 @@
       ],
       "license": "LicenseRef-All-Rights-Reserved",
       "page": "https://modrinth.com/mod/enhanced-celestials-2-core",
-      "notes": "Lunar events (blood moon, harvest moon...); the events themselves come from Default Lunar Events.",
-      "required_by": [
-        "enhanced-celestials-2-default-lunar-events"
-      ]
+      "notes": "Lunar events (blood moon, harvest moon...); the events themselves come from Default Lunar Events."
     },
     {
       "name": "Enhanced Celestials 2: Default Lunar Events",
@@ -2315,11 +2186,7 @@
       "requires": [],
       "license": "LicenseRef-LGPL-with-additional-dependency-clause",
       "page": "https://modrinth.com/mod/moonlight",
-      "notes": "Library for Supplementaries.",
-      "required_by": [
-        "amendments",
-        "supplementaries"
-      ]
+      "notes": "Library for Supplementaries."
     },
     {
       "name": "Supplementaries",
@@ -2581,10 +2448,7 @@
       "requires": [],
       "license": "MIT",
       "page": "https://modrinth.com/mod/athena-ctm",
-      "notes": "Library for Chipped: connected textures. Its own file says it is needed on the client only.",
-      "required_by": [
-        "chipped"
-      ]
+      "notes": "Library for Chipped: connected textures. Its own file says it is needed on the client only."
     },
     {
       "name": "Chipped",
@@ -2861,10 +2725,7 @@
       ],
       "license": "MPL-2.0",
       "page": "https://modrinth.com/mod/kambrik",
-      "notes": "Library for Bountiful (the same 8.0.0-beta.2 build Bountiful asks for). Written in Kotlin.",
-      "required_by": [
-        "bountiful"
-      ]
+      "notes": "Library for Bountiful (the same 8.0.0-beta.2 build Bountiful asks for). Written in Kotlin."
     },
     {
       "name": "Bountiful",

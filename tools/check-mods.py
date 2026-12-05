@@ -6,64 +6,161 @@
     tools/check-mods.py client     players' set only: side client/both, status included, checked twice:
                                    with every optional extra and with none (what players can pick, at both ends)
 
-Every jar is downloaded into downloads/ (in the repo root, SHA-512 checked) and its META-INF/neoforge.mods.toml read, including
-the jars nested inside it. Fails (exit 1) when a mod declares another one in the set incompatible, or needs a mod
-or version the set doesn't have. Modrinth's metadata missed such a conflict once (Reese's Sodium Options vs
-Sodium Options API), which only showed up when the game refused to start.
+Every jar is downloaded into downloads/ (in the repo root, SHA-512 checked) and its META-INF/neoforge.mods.toml read,
+including the jars nested inside it; so is NeoForge's installer (SHA-256 checked). Fails (exit 1) when:
+
+  - a mod declares another one in the set incompatible, or needs a mod or version the set doesn't have. Modrinth's
+    metadata missed such a conflict once (Reese's Sodium Options vs Sodium Options API), which only showed up when
+    the game refused to start;
+  - a file isn't one NeoForge loads: it has no META-INF/neoforge.mods.toml and no FMLModType line in its manifest
+    (a Forge build with only the old META-INF/mods.toml, or a Fabric build);
+  - two files in a set are the same mod (NeoForge refuses to start; copies nested inside other jars are fine);
+  - a file has classes for a newer Java than its side runs ("java" in mods.json: client, server);
+  - a mod's url or filename breaks the pack's rules (https on an allowed site, a plain *.jar name), or the loader's
+    entry in mods.json does.
 """
-import hashlib, io, json, os, re, sys, tomllib, urllib.request, zipfile
+import hashlib, io, json, os, re, sys, time, tomllib, urllib.request, zipfile
+from urllib.parse import urlparse
 
 TOOLS = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(TOOLS)
 CACHE = os.path.join(ROOT, "downloads")
+# Where the pack's files may come from, and what a mod file may be called. tools/build-release.py checks mods.json
+# against these same rules, and the menu and the updaters refuse anything else too (client/Common.ps1, whose
+# $AllowedHosts also needs a new site, and client/Install-Pack.ps1).
+MOD_HOSTS = {"cdn.modrinth.com", "maven.ftb.dev"}
+LOADER_HOST = "maven.neoforged.net"
+JAR_NAME = re.compile(r'[^\\/:*?"<>|\x00-\x1f]+\.jar', re.IGNORECASE)
 # Not checked: the game and loader themselves. Their version ranges in mod files are often stale, and NeoForge
-# 21.1.267 doesn't enforce them: five jars here declare minecraft "[1.21,1.21.1)" (Alternate Current, When Dungeons
-# Arise, JEI, More Culling, Iris), and the server and players' games loaded them without a word (2026-12-04).
+# 21.1.267 doesn't enforce them: seven jars here declare minecraft "[1.21,1.21.1)" (Alternate Current, When Dungeons
+# Arise, JEI, More Culling, Iris, Explorer's Compass, Nature's Compass), and the server and players' games loaded them
+# without a word (2026-12-04).
 BUILTIN = {"minecraft", "neoforge", "forge", "java", "fml", "javafml", "lowcodefml", "mixinextras"}
-INVALID = []   # files NeoForge refuses outright (filled by read_jar, reported by check)
+INVALID = []      # files NeoForge refuses outright (filled by read_jar, reported by check)
+JAVA_LEVEL = {}   # filename -> (newest class-file version in it, a class of that version); each file is read once
+SCAN_SECONDS = [0.0]
 
 
-def jar(m):
-    path = os.path.join(CACHE, m["filename"])
-    if os.path.exists(path) and hashlib.sha512(open(path, "rb").read()).hexdigest() == m["sha512"]:
-        return path
-    req = urllib.request.Request(m["url"], headers={"User-Agent": "cosmiocraft-modpack-check/1.0"})
+def source_problems(m):
+    """What's wrong with a mods.json entry's url and filename, by the rules the menu and the updaters apply."""
+    problems = []
+    url = urlparse(str(m.get("url", "")))
+    if url.scheme != "https" or url.hostname not in MOD_HOSTS:
+        problems.append(f"url must be https on {' or '.join(sorted(MOD_HOSTS))}")
+    if not JAR_NAME.fullmatch(str(m.get("filename", ""))):
+        problems.append('filename must be a plain file name ending in .jar, without \\ / : * ? " < > | or control '
+                        'characters')
+    return problems
+
+
+def loader_problems(manifest):
+    """What's wrong with mods.json's "loader" (the NeoForge installer players and servers run) and "java"."""
+    problems = []
+    loader = manifest.get("loader") if isinstance(manifest.get("loader"), dict) else {}
+    java = manifest.get("java") if isinstance(manifest.get("java"), dict) else {}
+    if loader.get("name") != "neoforge":
+        problems.append("loader.name must be neoforge")
+    version = str(loader.get("version", ""))
+    if not re.fullmatch(r"[0-9][0-9A-Za-z.+-]*", version):
+        problems.append(f"loader.version {version!r} isn't a NeoForge version like 21.1.267")
+    url = urlparse(str(loader.get("installer_url", "")))
+    if url.scheme != "https" or url.hostname != LOADER_HOST or \
+            not url.path.endswith(f"/{version}/neoforge-{version}-installer.jar"):
+        problems.append(f"loader.installer_url must be https on {LOADER_HOST}, ending in "
+                        f"/{version}/neoforge-{version}-installer.jar")
+    if not re.fullmatch(r"[0-9a-f]{64}", str(loader.get("installer_sha256", ""))):
+        problems.append("loader.installer_sha256 isn't 64 lowercase hex digits")
+    for side in ("client", "server"):
+        if not re.fullmatch(r"[0-9]+", str(java.get(side, ""))):
+            problems.append(f"java.{side} must be a Java version number, like \"21\"")
+    return problems
+
+
+def fetch(url, path, algorithm, digest, label):
+    """path, downloaded from url unless it is already there with the right checksum."""
+    if os.path.exists(path):
+        with open(path, "rb") as f:
+            if hashlib.new(algorithm, f.read()).hexdigest() == digest:
+                return path
+    req = urllib.request.Request(url, headers={"User-Agent": "cosmiocraft-modpack-check/1.0"})
     data = urllib.request.urlopen(req, timeout=300).read()
-    if hashlib.sha512(data).hexdigest() != m["sha512"]:
-        sys.exit(f"CHECKSUM MISMATCH for {m['name']} ({m['filename']})")
+    if hashlib.new(algorithm, data).hexdigest() != digest:
+        sys.exit(f"CHECKSUM MISMATCH for {label} ({os.path.basename(path)})")
     os.makedirs(CACHE, exist_ok=True)
-    open(path, "wb").write(data)
+    with open(path, "wb") as f:
+        f.write(data)
     return path
 
 
-def read_jar(zf, label, mods, deps):
+def jar(m):
+    """The mod's file in downloads/. Its url and filename are checked before anything is downloaded or written."""
+    problems = source_problems(m)
+    if problems:
+        sys.exit(f"mods.json: {m.get('slug', m.get('name', '?'))}: " + "; ".join(problems))
+    return fetch(m["url"], os.path.join(CACHE, m["filename"]), "sha512", m["sha512"], m["name"])
+
+
+def installer_filename(manifest):
+    return os.path.basename(urlparse(manifest["loader"]["installer_url"]).path)
+
+
+def installer(manifest):
+    """NeoForge's installer in downloads/, SHA-256 checked as the menu and the updaters check it."""
+    problems = loader_problems(manifest)
+    if problems:
+        sys.exit("mods.json: " + "; ".join(problems))
+    loader = manifest["loader"]
+    return fetch(loader["installer_url"], os.path.join(CACHE, installer_filename(manifest)), "sha256",
+                 loader["installer_sha256"], f"NeoForge {loader['version']} installer")
+
+
+def read_jar(zf, label, mods, deps, info, top=True):
     names = set(zf.namelist())
-    manifest_version = None
-    if "META-INF/MANIFEST.MF" in names:
-        found = re.search(r"Implementation-Version:\s*(\S+)", zf.read("META-INF/MANIFEST.MF").decode("utf-8", "replace"))
-        manifest_version = found.group(1) if found else None
-    for toml_name in ("META-INF/neoforge.mods.toml", "META-INF/mods.toml"):
-        if toml_name in names:
-            data = tomllib.loads(zf.read(toml_name).decode("utf-8", "replace"))
-            if not data.get("modLoader"):
-                # NeoForge stops at startup: "Missing ModLoader in file" (Structory: Towers 1.0.17, 2026-12-04)
-                INVALID.append(f"{label}: {toml_name} has no modLoader line, so NeoForge refuses the file")
-            for mod in data.get("mods", []):
-                version = str(mod.get("version", "0"))
-                if "${file.jarVersion}" in version:
-                    version = manifest_version or "0"
-                # The same mod can come in more than one jar (nested copies); NeoForge keeps the newest.
-                old = mods.get(mod.get("modId"))
-                if old is None or vkey(version) > vkey(old[0]):
-                    mods[mod.get("modId")] = (version, label)
-            for owner, entries in (data.get("dependencies") or {}).items():
-                for dep in entries if isinstance(entries, list) else []:
-                    # NeoForge 1.21.1 (FML 4) reads only "type", default "required". The old "mandatory" flag is
-                    # ignored, so "mandatory = false" without a type still means required.
-                    kind = dep.get("type") or "required"
-                    deps.append((label, owner, dep.get("modId"), str(kind).lower(),
-                                 str(dep.get("versionRange", "")), str(dep.get("side", "BOTH")).upper(), dep.get("reason", "")))
-            break
+    manifest = zf.read("META-INF/MANIFEST.MF").decode("utf-8", "replace") if "META-INF/MANIFEST.MF" in names else ""
+    found = re.search(r"Implementation-Version:\s*(\S+)", manifest)
+    manifest_version = found.group(1) if found else None
+    # NeoForge 1.21.1 reads META-INF/neoforge.mods.toml only; the old META-INF/mods.toml is Forge's.
+    if "META-INF/neoforge.mods.toml" in names:
+        data = tomllib.loads(zf.read("META-INF/neoforge.mods.toml").decode("utf-8", "replace"))
+        if not data.get("modLoader"):
+            # NeoForge stops at startup: "Missing ModLoader in file" (Structory: Towers 1.0.17, 2026-12-04)
+            INVALID.append(f"{label}: its neoforge.mods.toml has no modLoader line, so NeoForge refuses the file")
+        for mod in data.get("mods", []):
+            version = str(mod.get("version", "0"))
+            if "${file.jarVersion}" in version:
+                version = manifest_version or "0"
+            if top:
+                info["ids"].add(mod.get("modId"))
+            # The same mod can come in more than one jar (nested copies); NeoForge keeps the newest.
+            old = mods.get(mod.get("modId"))
+            if old is None or vkey(version) > vkey(old[0]):
+                mods[mod.get("modId")] = (version, label)
+        for owner, entries in (data.get("dependencies") or {}).items():
+            for dep in entries if isinstance(entries, list) else []:
+                # NeoForge 1.21.1 (FML 4) reads only "type", default "required". The old "mandatory" flag is
+                # ignored, so "mandatory = false" without a type still means required.
+                kind = dep.get("type") or "required"
+                deps.append((label, owner, dep.get("modId"), str(kind).lower(),
+                             str(dep.get("versionRange", "")), str(dep.get("side", "BOTH")).upper(), dep.get("reason", "")))
+    elif top and not re.search(r"(?m)^FMLModType:\s*\S", manifest):
+        # Libraries say what they are in their manifest instead (Kotlin for Forge: LIBRARY, mezz_config: GAMELIBRARY).
+        has = ("only the old META-INF/mods.toml: a Forge build" if "META-INF/mods.toml" in names else
+               "a fabric.mod.json: a Fabric build" if "fabric.mod.json" in names else "no mod metadata at all")
+        INVALID.append(f"{label}: no META-INF/neoforge.mods.toml and no FMLModType in its manifest, so NeoForge won't "
+                       f"load it as a mod (it has {has})")
+    if info["scan"]:
+        # The newest class-file version decides the oldest Java that can load the jar. META-INF/versions/ holds
+        # classes that only newer Javas load, next to ones for older Javas.
+        start = time.perf_counter()
+        for name in names:
+            if name.endswith(".class") and not name.startswith("META-INF/versions/"):
+                with zf.open(name) as f:
+                    head = f.read(8)
+                if head[:4] == b"\xca\xfe\xba\xbe":
+                    major = int.from_bytes(head[6:8], "big")
+                    if major > info["java"][0]:
+                        info["java"] = (major, name)
+        SCAN_SECONDS[0] += time.perf_counter() - start
     # NeoForge loads the nested jars that META-INF/jarjar/metadata.json lists, wherever their "path" is: many
     # builds keep them in META-INF/jars/ (Let's Do Vinery's Foundation library, 2026-12-04).
     nested = set()
@@ -76,7 +173,7 @@ def read_jar(zf, label, mods, deps):
                 INVALID.append(f"{label}: its jar-in-jar list names {entry.get('path')}, which isn't in the file")
     for name in sorted(nested):
         with zipfile.ZipFile(io.BytesIO(zf.read(name))) as inner:
-            read_jar(inner, label, mods, deps)
+            read_jar(inner, label, mods, deps, info, top=False)
 
 
 def vkey(v):
@@ -115,13 +212,29 @@ def in_range(version, spec):
     return False
 
 
-def check(label, entries, side):
-    mods, deps = {}, []
+def check(label, entries, side, java, runs):
+    """side: CLIENT or SERVER (for dependencies that apply to one side only); java: the Java version that side runs,
+    described by runs ("players' games run")."""
+    mods, deps, owners = {}, [], {}
     INVALID.clear()
     for m in entries:
+        info = {"ids": set(), "java": (0, None), "scan": m["filename"] not in JAVA_LEVEL}
         with zipfile.ZipFile(jar(m)) as zf:
-            read_jar(zf, m["filename"], mods, deps)
+            read_jar(zf, m["filename"], mods, deps, info)
+        if info["scan"]:
+            JAVA_LEVEL[m["filename"]] = info["java"]
+        for mod_id in info["ids"]:
+            owners.setdefault(mod_id, []).append(m["filename"])
     errors, warnings = list(INVALID), []
+    for mod_id, files in sorted(owners.items()):
+        if len(files) > 1:
+            errors.append(f"{mod_id} is in {len(files)} files ({', '.join(files)}); NeoForge refuses to start with "
+                          f"the same mod twice")
+    for m in entries:
+        major, example = JAVA_LEVEL[m["filename"]]
+        if major - 44 > java:
+            errors.append(f"{m['filename']} needs Java {major - 44} ({example}), but {runs} Java {java} "
+                          f"(\"java\" in mods.json)")
     for source, owner, dep, kind, spec, dep_side, reason in deps:
         if dep in BUILTIN or dep_side not in ("BOTH", side):
             continue
@@ -147,15 +260,24 @@ def main():
     which = sys.argv[1] if len(sys.argv) > 1 else "all"
     if which not in ("all", "server", "client") or len(sys.argv) > 2:
         sys.exit("usage: tools/check-mods.py [all|server|client]")
-    mods = json.load(open(os.path.join(ROOT, "pack", "mods.json"), encoding="utf-8"))["mods"]
+    with open(os.path.join(ROOT, "pack", "mods.json"), encoding="utf-8") as f:
+        manifest = json.load(f)
+    mods = manifest["mods"]
+    installer(manifest)
+    print(f"NeoForge {manifest['loader']['version']} installer: SHA-256 matches")
+    client_java, server_java = int(manifest["java"]["client"]), int(manifest["java"]["server"])
     ok = True
     if which in ("all", "server"):
-        ok &= check("server set", [m for m in mods if m["side"] in ("server", "both") and m["status"] == "included"], "SERVER")
+        ok &= check("server set", [m for m in mods if m["side"] in ("server", "both") and m["status"] == "included"],
+                    "SERVER", server_java, "the server runs")
     if which in ("all", "client"):
         ok &= check("players' set (every optional extra included)",
-                    [m for m in mods if m["side"] in ("client", "both") and m["status"] in ("included", "optional")], "CLIENT")
+                    [m for m in mods if m["side"] in ("client", "both") and m["status"] in ("included", "optional")],
+                    "CLIENT", client_java, "players' games run")
         ok &= check("players' set (no optional extras)",
-                    [m for m in mods if m["side"] in ("client", "both") and m["status"] == "included"], "CLIENT")
+                    [m for m in mods if m["side"] in ("client", "both") and m["status"] == "included"],
+                    "CLIENT", client_java, "players' games run")
+    print(f"Java versions: read the classes of {len(JAVA_LEVEL)} files in {SCAN_SECONDS[0]:.1f} s")
     sys.exit(0 if ok else 1)
 
 

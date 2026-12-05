@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_call:   # the release workflow runs these on the tagged commit before it builds anything
 
 permissions:
   contents: read
@@ -13,6 +14,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-python@v7
         with:
@@ -24,15 +27,60 @@ jobs:
       - name: Generated docs are current
         run: python tools/make-docs.py --check
 
-      - name: Test release build
+      - name: Test release build (also checks CHANGELOG.md's newest section and its link reference)
         run: python tools/build-release.py dev --repository "$GITHUB_REPOSITORY"
 
       - name: Shell scripts
         run: shellcheck -x -P SCRIPTDIR server/*.sh
 
-      - name: PowerShell scripts
-        shell: pwsh
+      - name: Cache downloads
+        uses: actions/cache@v6
+        with:
+          path: downloads
+          key: downloads-${{ hashFiles('pack/mods.json') }}
+          restore-keys: downloads-
+
+      - name: Mods (reads every jar's own metadata) and the NeoForge installer (SHA-256)
+        run: python tools/check-mods.py
+
+      - name: Quest ids and coverage
+        run: python tools/check-quests.py
+
+      # Runs before the cache is saved (at the end of the job), so old mod versions don't pile up in it.
+      - name: Keep only the current files in the download cache
         run: |
+          python - <<'EOF'
+          import importlib.util, json, os
+
+          def load(name, path):
+              spec = importlib.util.spec_from_file_location(name, path)
+              module = importlib.util.module_from_spec(spec)
+              spec.loader.exec_module(module)
+              return module
+
+          with open("pack/mods.json", encoding="utf-8") as f:
+              manifest = json.load(f)
+          keep = {m["filename"] for m in manifest["mods"] if m["status"] in ("included", "optional")}
+          keep.add(load("check_mods", "tools/check-mods.py").installer_filename(manifest))
+          keep.add(load("check_quests", "tools/check-quests.py").VANILLA["filename"])
+          for name in sorted(os.listdir("downloads")):
+              if name not in keep:
+                  print("removing", name)
+                  os.remove(os.path.join("downloads", name))
+          EOF
+
+  powershell:
+    # Windows PowerShell 5.1, which players' PCs and Windows servers run: PowerShell 7 accepts syntax it doesn't.
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: PowerShell scripts
+        shell: powershell
+        run: |
+          Write-Host "Windows PowerShell $($PSVersionTable.PSVersion)"
           $failed = $false
           foreach ($f in Get-ChildItem client, server -Filter *.ps1) {
             $rel = Resolve-Path -Relative $f.FullName
@@ -48,16 +96,3 @@ jobs:
             }
           }
           if ($failed) { exit 1 }
-
-      - name: Cache mod downloads
-        uses: actions/cache@v6
-        with:
-          path: downloads
-          key: downloads-${{ hashFiles('pack/mods.json') }}
-          restore-keys: downloads-
-
-      - name: Mods (reads every jar's own metadata)
-        run: python tools/check-mods.py
-
-      - name: Quest ids and coverage
-        run: python tools/check-quests.py

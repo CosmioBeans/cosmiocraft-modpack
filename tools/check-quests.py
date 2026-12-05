@@ -16,8 +16,10 @@ What it reads:
 It fails (exit 1) when:
   - a quest names an item, block, mob, advancement, structure, biome, dimension, statistic or loot table that no jar
     in the server's set has (the server would show a broken quest);
-  - a mod in mods.json (anything not rejected) has no quests and is not in pack/quests/no-quests.toml with a reason, or a
-    mod in no-quests.toml adds items, blocks, mobs, structures or biomes of its own (content mods get quests);
+  - a mod in the pack (status included or optional) has no quests and is not in pack/quests/no-quests.toml with a
+    reason, or a mod in no-quests.toml adds items, blocks, mobs, structures or biomes of its own (content mods get
+    quests);
+  - a quest's `mods` or no-quests.toml names a mod that isn't in the pack (not in mods.json, or proposed or rejected);
   - pack/quests/ itself is broken (see build-quests.py).
 
 A quest covers a mod when it names one of that mod's own ids, or lists the mod's slug in `mods` (for mods that add a
@@ -305,16 +307,22 @@ def check_coverage(book, index, mods):
             covered[slug].append(where)
     for where, slug in book.mod_claims():
         covered[slug].append(where)
-    slugs = {m["slug"] for m in mods}
+    # Only mods in the pack count: a quest or a no-quests reason for a proposed or rejected mod covers nothing.
+    status = {m["slug"]: m["status"] for m in mods}
+    in_pack = {slug for slug, s in status.items() if s in ("included", "optional")}
+
+    def not_in_pack(slug):
+        return "not in mods.json" if slug not in status else f"{status[slug]}, not in the pack"
+
     for where, slug in book.mod_claims():
-        if slug not in slugs:
-            problems.append(f"{where}: `mods` names {slug}, which is not in mods.json")
+        if slug not in in_pack:
+            problems.append(f"{where}: `mods` names {slug}, which is {not_in_pack(slug)}")
     exempt = book.no_quests
     for slug in exempt:
-        if slug not in slugs:
-            problems.append(f"pack/quests/no-quests.toml: {slug} is not in mods.json (remove it)")
+        if slug not in in_pack:
+            problems.append(f"pack/quests/no-quests.toml: {slug} is {not_in_pack(slug)} (remove it)")
     for m in mods:
-        if m["status"] == "rejected":
+        if m["slug"] not in in_pack:
             continue
         slug = m["slug"]
         if slug in exempt:

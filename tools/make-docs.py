@@ -59,9 +59,10 @@ def keybinds_text(keybinds, pack_name):
     keys = keybinds["keys"]
     title = f"{pack_name} keys"
     lines = [title, "=" * len(title),
-             "The menu sets these when it installs or updates the pack; option 3 puts them back if you changed some.",
+             "The CosmioCraft menu sets these when it installs or updates the pack; its option 3, Reset keys, puts back",
+             "any you changed.",
              "Alt+X means hold Alt and press X. Everything not listed keeps its usual key (WASD, E inventory,",
-             "F swap hands, Q drop, T chat, Tab player list, F5 camera...). Change any key in game:",
+             "F swap hands, Q drop, T chat, Tab player list, F5 camera and so on). Change any key in game:",
              "Options > Controls > Key Binds.", ""]
     order = groups(keys)
     bound = [g for g in order if any(key_name(k["key"], k["modifier"]) for k in keys if k["group"] == g)]
@@ -86,9 +87,10 @@ def keys_markdown(keybinds, pack_name):
     out = [GENERATED.format(source="pack/keybinds.json"), "", "# Keys", "",
            f"{pack_name} gives the mods' keys a layout where nothing clashes: the common actions get a key of their own,",
            "rarer ones are Alt + a key, and a few are left unbound on purpose (each with the reason). Everything not",
-           "listed keeps its usual key (WASD, E, F, Q, T, Tab, F5...).", "",
-           "The menu sets these keys when it installs or updates the pack. A key a player changed in game is kept;",
-           "the menu's **Reset keys** puts the whole layout back. Alt+X means hold Alt and press X.", ""]
+           "listed keeps its usual key (WASD, E, F, Q, T, Tab, F5 and so on).", "",
+           "The CosmioCraft menu sets these keys when it installs or updates the pack. A key a player changed in game",
+           "is kept; the menu's option 3, **Reset keys**, puts the whole layout back. The release's `KEYBINDS.txt` has",
+           "the same list. Alt+X means hold Alt and press X.", ""]
     for g in groups(keys):
         members = [k for k in keys if k["group"] == g]
         out += [f"## {g}", "", "| Key | Action | Note |", "|---|---|---|"]
@@ -148,14 +150,15 @@ def mods_markdown(manifest):
            f"{len(included)} mods ({len(both)} on both the server and players' games, {len(client)} for players only, "
            f"{len(server)} for the server only), and {len(optional)} optional extras for players.", "",
            f"A player downloads {len(both) + len(client)} mods, about {player_bytes / 1_000_000:.0f} MB. Every file is "
-           f"pinned by its exact version and SHA-512 in `pack/mods.json`, and comes straight from its author's "
-           f"site: {', '.join(hosts)}.", ""]
+           f"pinned by its exact version and SHA-512 in `pack/mods.json`, and is downloaded straight from where its "
+           f"author publishes it ({', '.join(hosts)}); nothing is re-hosted.", ""]
     sections = [
-        ("On the server and in every player's game", "Content mods: the server refuses a player whose game is missing one.", both),
+        ("On the server and in every player's game", "Content mods and the libraries they need: the server refuses a player "
+                                                     "whose game is missing one.", both),
         ("In players' games only", "Performance, looks, sound, maps and menus.", client),
         ("On the server only", "World generation, server tools and libraries players don't need.", server),
-        ("Optional extras", "Players choose these in the menu (2, Optional extras). Iris adds shaders, Distant Horizons "
-                            "far terrain; both need a capable graphics card.", optional),
+        ("Optional extras", "Players choose these in the CosmioCraft menu (option 2, Optional extras). Iris adds shaders "
+                            "and Distant Horizons adds far terrain; both need a capable graphics card.", optional),
     ]
     for title, text, rows in sections:
         if rows:
