@@ -1,0 +1,44 @@
+# The CosmioCraft quest book: the book itself, and the order of its chapters.
+# quests/README.md explains the format. ./build-quests.py turns quests/ into FTB Quests' files;
+# ./check-quests.py checks every id against the mod jars and that every mod in mods.json has quests.
+
+title = "CosmioCraft"
+# flexible: tasks count even before a quest's dependencies are done; the quest finishes once they are.
+progression = "flexible"
+# Reward for a quest that names none (a chapter can set its own `xp`).
+xp = 50
+
+[[group]]
+key = "start"
+title = "Getting started"
+chapters = ["welcome"]
+
+[[group]]
+key = "survival"
+title = "Survival"
+chapters = ["stone_age", "farming_food", "building", "storage_travel", "gear_combat"]
+
+[[group]]
+key = "home"
+title = "Home life"
+chapters = ["decoration", "kitchen", "arts_music", "dogs", "fishing"]
+
+[[group]]
+key = "exploration"
+title = "Exploration"
+chapters = ["biomes", "structures", "dungeons", "wildlife"]
+
+[[group]]
+key = "dimensions"
+title = "Other worlds"
+chapters = ["nether", "the_end", "aether", "otherside"]
+
+[[group]]
+key = "mods"
+title = "Big mods"
+chapters = ["create", "quark", "supplementaries", "mowzies_mobs", "cataclysm"]
+
+[[group]]
+key = "ongoing"
+title = "Always something to do"
+chapters = ["bounties", "bounty_boards", "boss_rematches", "lunar_events", "collections", "supply_runs"]

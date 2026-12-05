@@ -1,0 +1,129 @@
+title = "Gear and combat"
+subtitle = "Better Combat, Simply Swords, Artifacts and the rest of your kit"
+icon = "simplyswords:iron_longsword"
+xp = 60
+mods = ["better-combat", "curios"]
+
+[[quest]]
+key = "swing"
+title = "Swing it"
+needs = "stone_age:iron"
+text = [
+  "Better Combat gives every weapon its own swings and combos. Keep clicking to chain them.",
+  "Two-handed weapons sweep everything in front of you.",
+]
+item = "simplyswords:iron_longsword"
+
+[[quest]]
+key = "pick_a_weapon"
+title = "Pick your weapon"
+needs = "swing"
+text = [
+  "Simply Swords has katanas, spears, glaives, scythes, greathammers, twinblades and more.",
+  "Try a few. This one asks for an iron katana and an iron spear.",
+]
+items = ["simplyswords:iron_katana", "simplyswords:iron_spear"]
+
+[[quest]]
+key = "diamond_weapon"
+title = "Heavy hitter"
+needs = "pick_a_weapon"
+item = "simplyswords:diamond_greathammer"
+
+[[quest]]
+key = "netherite_weapon"
+title = "Netherite edge"
+needs = "diamond_weapon"
+text = "Upgrade a diamond weapon at a smithing table with a netherite upgrade template."
+item = "simplyswords:netherite_claymore"
+xp_levels = 10
+
+[[quest]]
+key = "runic"
+title = "Runic power"
+needs = "diamond_weapon"
+optional = true
+text = "Runic tablets put a random magic power on a weapon at the smithing table."
+item = "simplyswords:runic_tablet"
+
+[[quest]]
+key = "unique"
+title = "A weapon with a name"
+needs = "swing"
+text = [
+  "Unique weapons (gold names) hide in dungeon and structure chests, each with its own ability.",
+  "C uses a weapon's ability. The Collections chapter tracks every one you find.",
+]
+advancement = "simplyswords:simplyswords"
+loot = "minecraft:chests/simple_dungeon"
+loot_title = "A dungeon chest's worth"
+
+[[quest]]
+key = "bow"
+title = "Take aim"
+needs = "stone_age:wood"
+advancement = "minecraft:adventure/shoot_arrow"
+
+[[quest]]
+key = "crossbow"
+title = "Ol' Betsy"
+needs = "bow"
+advancement = "minecraft:adventure/ol_betsy"
+
+[[quest]]
+key = "artifact"
+title = "Artifacts"
+needs = "swing"
+text = [
+  "Artifacts are magic trinkets from chests: running shoes, a lucky scarf, night vision goggles...",
+  "Some chests bite back: mimics hide among them. G opens your accessory slots.",
+]
+kill = "artifacts:mimic"
+loot = "minecraft:chests/abandoned_mineshaft"
+loot_title = "A mineshaft chest's worth"
+
+[[quest]]
+key = "bookshelves"
+title = "Library"
+needs = "stone_age:enchant"
+text = "Fifteen bookshelves around an enchanting table unlock the best enchantments."
+item = "minecraft:bookshelf*15"
+
+[[quest]]
+key = "anvil"
+title = "Repairs"
+needs = "stone_age:iron"
+text = "An anvil repairs gear and combines enchanted books."
+item = "minecraft:anvil"
+
+[[quest]]
+key = "trim"
+title = "Crafting a new look"
+needs = "anvil"
+text = "Armor trim templates come from structures all over the world."
+advancement = "minecraft:adventure/trim_with_any_armor_pattern"
+
+[[quest]]
+key = "totem"
+title = "Postmortal"
+needs = "pick_a_weapon"
+text = "Evokers drop totems of undying. Hold one and it saves you from death once."
+advancement = "minecraft:adventure/totem_of_undying"
+
+[[quest]]
+key = "trident"
+title = "A throwaway joke"
+needs = "pick_a_weapon"
+optional = true
+text = "Drowned sometimes carry tridents."
+advancement = "minecraft:adventure/throw_trident"
+
+[[quest]]
+key = "monsters_hunted"
+title = "Monsters hunted"
+needs = "totem"
+optional = true
+shape = "hexagon"
+text = "Kill one of every hostile vanilla monster."
+advancement = "minecraft:adventure/kill_all_mobs"
+xp_levels = 20

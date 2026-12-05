@@ -1,0 +1,265 @@
+title = "Create"
+subtitle = "Rotation, contraptions, factories and trains"
+icon = "create:cogwheel"
+xp = 60
+
+[[quest]]
+key = "andesite_alloy"
+title = "Andesite alloy"
+needs = "stone_age:iron"
+shape = "gear"
+text = [
+  "Create runs on rotation. Everything starts with andesite alloy: andesite and iron nuggets (or zinc).",
+  "Hold W over a Create block in JEI's ponder scenes to see how it works.",
+]
+advancement = "create:andesite_alloy"
+give = "create:andesite_alloy*16"
+
+[[quest]]
+key = "water_wheel"
+title = "Water power"
+needs = "andesite_alloy"
+text = "A water wheel turns in flowing water. Your first source of rotation."
+advancement = "create:water_wheel"
+
+[[quest]]
+key = "goggles"
+title = "Engineer's goggles"
+needs = "andesite_alloy"
+text = "The wrench rotates blocks; the goggles show speed and stress."
+advancement = "create:wrench_goggles"
+
+[[quest]]
+key = "shifting_gears"
+title = "Shifting gears"
+needs = "water_wheel"
+text = "A large cogwheel against a small one changes the speed."
+advancement = "create:shifting_gears"
+
+[[quest]]
+key = "andesite_casing"
+title = "Andesite casing"
+needs = "water_wheel"
+advancement = "create:andesite_casing"
+
+[[quest]]
+key = "millstone"
+title = "Millstone"
+needs = "water_wheel"
+text = "Grinds things down: wheat to flour, gravel to flint."
+advancement = "create:millstone"
+
+[[quest]]
+key = "press"
+title = "Mechanical press"
+needs = "andesite_casing"
+text = "Presses ingots into sheets."
+advancement = "create:mechanical_press"
+
+[[quest]]
+key = "fan"
+title = "Encased fan"
+needs = "andesite_casing"
+text = "Air through lava smelts, through fire smokes, through water washes."
+advancement = "create:encased_fan"
+
+[[quest]]
+key = "fan_processing"
+title = "Bulk processing"
+needs = "fan"
+advancement = "create:fan_processing"
+
+[[quest]]
+key = "belt"
+title = "Conveyor belt"
+needs = "andesite_casing"
+advancement = "create:belt"
+
+[[quest]]
+key = "funnel"
+title = "Funnels"
+needs = "belt"
+advancement = "create:funnel"
+
+[[quest]]
+key = "crushing_wheels"
+title = "Crushing wheels"
+needs = "millstone"
+text = "Crushed ore gives more ingots than smelting the ore directly."
+advancement = "create:crushing_wheel"
+
+[[quest]]
+key = "windmill"
+title = "Windmill"
+needs = "shifting_gears"
+text = "Sails on a windmill bearing. The more sails, the more stress it can carry."
+advancement = "create:windmill"
+
+[[quest]]
+key = "mixer"
+title = "Mechanical mixer"
+needs = "press"
+text = "With a basin under it, it mixes. Brass needs heat from a blaze burner."
+advancement = "create:mechanical_mixer"
+
+[[quest]]
+key = "blaze_burner"
+title = "Blaze burner"
+needs = ["mixer", "nether:blaze_rod"]
+text = "Catch a blaze in an empty blaze burner."
+advancement = "create:burner"
+
+[[quest]]
+key = "brass"
+title = "Brass"
+needs = "blaze_burner"
+text = "Copper and zinc, mixed over heat."
+advancement = "create:brass"
+
+[[quest]]
+key = "brass_casing"
+title = "Brass casing"
+needs = "brass"
+advancement = "create:brass_casing"
+
+[[quest]]
+key = "precision"
+title = "Precision mechanism"
+needs = "brass_casing"
+text = "Made in a sequence: a deployer and press on a belt. Ponder it in JEI."
+advancement = "create:precision_mechanism"
+
+[[quest]]
+key = "deployer"
+title = "Deployer"
+needs = "brass_casing"
+text = "A robot hand that uses, places or hits whatever it holds."
+advancement = "create:deployer"
+
+[[quest]]
+key = "arm"
+title = "Mechanical arm"
+needs = "precision"
+advancement = "create:mechanical_arm"
+
+[[quest]]
+key = "crafter"
+title = "Mechanical crafters"
+needs = "precision"
+advancement = "create:mechanical_crafter"
+
+[[quest]]
+key = "steam_engine"
+title = "Full steam"
+needs = ["brass", "fan"]
+text = "A fluid tank boiler, water and heat. The engine sits on the tank."
+advancement = "create:steam_engine"
+
+[[quest]]
+key = "steam_maxed"
+title = "Max steam"
+needs = "steam_engine"
+optional = true
+text = "Run a boiler at its highest level."
+advancement = "create:steam_engine_maxed"
+xp_levels = 10
+
+[[quest]]
+key = "pump"
+title = "Pumped"
+needs = "andesite_casing"
+advancement = "create:mechanical_pump_0"
+
+[[quest]]
+key = "spout"
+title = "Spout"
+needs = "pump"
+text = "Fills bottles, buckets and anything else under it."
+advancement = "create:spout"
+
+[[quest]]
+key = "contraption"
+title = "Moving parts"
+needs = "andesite_casing"
+text = "Glue blocks to a piston, bearing or gantry and they move as one."
+advancement = "create:super_glue"
+
+[[quest]]
+key = "diving"
+title = "Diving suit"
+needs = "brass"
+optional = true
+advancement = "create:diving_suit"
+
+[[quest]]
+key = "potato_cannon"
+title = "Potato cannon"
+needs = "precision"
+optional = true
+advancement = "create:potato_cannon"
+
+[[quest]]
+key = "extendo_grip"
+title = "Extendo grip"
+needs = "precision"
+optional = true
+advancement = "create:extendo_grip"
+
+[[quest]]
+key = "track"
+title = "Train tracks"
+needs = "brass_casing"
+advancement = "create:track_0"
+
+[[quest]]
+key = "train"
+title = "All aboard the train"
+needs = ["track", "precision"]
+shape = "hexagon"
+size = 1.25
+text = "Build a train: bogeys, a controls block and a station."
+advancement = "create:train"
+xp_levels = 15
+
+[[quest]]
+key = "signals"
+title = "Signals"
+needs = "train"
+advancement = "create:track_signal"
+
+[[quest]]
+key = "long_travel"
+title = "Long distance"
+needs = "train"
+text = "Travel far by train."
+advancement = "create:long_travel"
+xp_levels = 10
+
+[[quest]]
+key = "display"
+title = "Display link"
+needs = "brass_casing"
+optional = true
+text = "Show machine information on signs and boards."
+advancement = "create:display_link"
+
+[[quest]]
+key = "packager"
+title = "Packages"
+needs = "brass_casing"
+text = "Create's logistics: packagers wrap items in cardboard to send around the base."
+advancement = "create:packager"
+
+[[quest]]
+key = "frogport"
+title = "Frogport"
+needs = "packager"
+advancement = "create:frogport"
+
+[[quest]]
+key = "stock_ticker"
+title = "Stock ticker"
+needs = "frogport"
+text = "See and order from every linked storage at once."
+advancement = "create:stock_ticker"
+xp_levels = 10

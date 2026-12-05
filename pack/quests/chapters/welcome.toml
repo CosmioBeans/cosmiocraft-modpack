@@ -1,0 +1,121 @@
+title = "Welcome"
+subtitle = "Start here: how the book, parties and the pack's helpers work"
+icon = "ftbquests:book"
+xp = 25
+mods = ["ftb-quests", "ftb-library"]
+
+[[quest]]
+key = "welcome"
+title = "Welcome to CosmioCraft"
+subtitle = "Read me first"
+shape = "gear"
+size = 1.5
+text = [
+  "This book walks through the whole pack: every mod has a chapter or a few quests.",
+  "Open it with Alt+J, or the book button in your inventory.",
+  "",
+  "Quests tick off by themselves when you do the thing. Then press Claim for the reward.",
+  "Progress is shared with your party, and rewards are claimed by each player.",
+  "The chapters under \"Always something to do\" come back again and again.",
+]
+check = "I've read this"
+
+[[quest]]
+key = "party"
+title = "Join a party"
+needs = "welcome"
+mods = ["ftb-teams", "open-parties-and-claims"]
+text = [
+  "Make or join a party on the party screen: Alt+' (or /ftbteams).",
+  "A party shares quest progress, and its land claims protect everyone's builds.",
+]
+check = "I'm in a party (or I'm playing solo)"
+
+[[quest]]
+key = "claim"
+title = "Claim your base"
+needs = "party"
+mods = ["open-parties-and-claims"]
+text = [
+  "Press ' for the claims menu, or claim chunks straight on the world map (M).",
+  "Only you and your party can build or open chests in claimed chunks.",
+]
+check = "I claimed the chunks around my base"
+
+[[quest]]
+key = "map"
+title = "Find your way"
+needs = "welcome"
+mods = ["xaeros-minimap", "xaeros-world-map"]
+text = [
+  "M opens the world map. U lists your waypoints and Alt+U makes a new one.",
+  "Put a waypoint on your base so you can always find home.",
+]
+check = "I set a waypoint at home"
+
+[[quest]]
+key = "look_it_up"
+title = "Look it up"
+needs = "welcome"
+mods = ["jei", "jade", "appleskin", "simply-tooltips", "enchantment-descriptions"]
+text = [
+  "The item list beside your inventory is JEI: R on an item shows its recipe, U shows what it's used in.",
+  "Jade names whatever block or mob you look at. AppleSkin shows how much a food fills you up.",
+  "Hover over an enchanted book to read what each enchantment does.",
+]
+check = "I looked up a recipe"
+
+[[quest]]
+key = "talk"
+title = "Say hello"
+needs = "welcome"
+mods = ["simple-voice-chat", "ping-wheel"]
+text = [
+  "Proximity voice chat: hold Z to talk, V opens the voice menu, N mutes you.",
+  "Tap X to ping a spot for your friends; hold X for the ping wheel.",
+]
+check = "I talked or pinged a friend"
+
+[[quest]]
+key = "emotes"
+title = "Wave hello"
+needs = "welcome"
+mods = ["emotecraft"]
+text = [
+  "Emotecraft's emote wheel plays emotes everyone around you can see. Its key is in Options > Controls.",
+  "Quark has a few more emotes behind a button on the chat screen.",
+]
+check = "I waved at someone"
+
+[[quest]]
+key = "carry"
+title = "Carry On"
+needs = "welcome"
+mods = ["carry-on"]
+text = [
+  "With both hands empty, sneak and right-click a chest (or a small animal) to pick it up, contents and all.",
+  "Right-click again to put it down. Moving house just got easier.",
+]
+check = "I moved a full chest"
+
+[[quest]]
+key = "timber"
+title = "Timber!"
+needs = "welcome"
+mods = ["fallingtree"]
+text = [
+  "Chop a tree's bottom log and the whole tree comes down at once.",
+  "Sneak while chopping to take just one log.",
+]
+item = "minecraft:oak_log*32"
+
+[[quest]]
+key = "veinmine"
+title = "Vein mining"
+needs = "welcome"
+mods = ["veinminer", "veinminer-enchantment"]
+text = [
+  "Put the Vein Miner enchantment on a pickaxe: from the enchanting table, librarians or loot.",
+  "Then breaking one ore breaks the whole vein.",
+]
+check = "My pickaxe has Vein Miner"

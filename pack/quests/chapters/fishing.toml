@@ -1,0 +1,91 @@
+title = "Fishing"
+subtitle = "Aquaculture: new fish, better rods, fillets and treasure"
+icon = "aquaculture:iron_fishing_rod"
+xp = 50
+
+[[quest]]
+key = "rod"
+title = "A better rod"
+needs = "farming_food:fish"
+text = [
+  "Aquaculture adds fish for every biome, and rods that take a hook, bait, a fishing line and a bobber.",
+  "Iron is a good start.",
+]
+item = "aquaculture:iron_fishing_rod"
+
+[[quest]]
+key = "tackle_box"
+title = "Tackle box"
+needs = "rod"
+text = "Put a rod in a tackle box to fit its hook, bait, line and bobber."
+item = "aquaculture:tackle_box"
+
+[[quest]]
+key = "hook"
+title = "Hooked"
+needs = "tackle_box"
+text = "Each kind of hook changes how the rod fishes."
+item = "aquaculture:iron_hook"
+
+[[quest]]
+key = "worm_farm"
+title = "Worm farm"
+needs = "tackle_box"
+text = "Bait makes fish bite sooner. A worm farm turns scraps into worms."
+item = "aquaculture:worm_farm"
+
+[[quest]]
+key = "bait"
+title = "Can of worms"
+needs = "worm_farm"
+item = "aquaculture:worm*8"
+
+[[quest]]
+key = "fillet"
+title = "Fish fillets"
+needs = "rod"
+text = "A fillet knife cuts fish into fillets in a crafting grid. Cook them."
+items = ["aquaculture:iron_fillet_knife", "aquaculture:fish_fillet_cooked*8"]
+
+[[quest]]
+key = "river"
+title = "River catch"
+needs = "rod"
+text = "Four freshwater fish. Each biome has its own, so try rivers, lakes and swamps in different places."
+items = ["aquaculture:smallmouth_bass", "aquaculture:bluegill", "aquaculture:brown_trout", "aquaculture:perch"]
+xp = 100
+
+[[quest]]
+key = "sea"
+title = "Sea catch"
+needs = "rod"
+text = "Four sea fish. Try warm and cold oceans."
+items = ["aquaculture:atlantic_cod", "aquaculture:pollock", "aquaculture:atlantic_herring", "aquaculture:tuna"]
+xp = 100
+
+[[quest]]
+key = "mount"
+title = "The one that didn't get away"
+needs = ["river", "sea"]
+optional = true
+text = "Mount your best catch on the wall."
+item = "aquaculture:oak_fish_mount"
+
+[[quest]]
+key = "bottle"
+title = "Message in a bottle"
+needs = "rod"
+optional = true
+text = "The sea sends a message now and then."
+item = "aquaculture:message_in_a_bottle"
+
+[[quest]]
+key = "neptunium"
+title = "Neptune's bounty"
+needs = ["hook", "bait"]
+shape = "hexagon"
+text = "Neptune's Bounty, the rarest catch of all, holds neptunium: tools and armour made for the sea."
+item = "aquaculture:neptunium_ingot"
+loot = "minecraft:chests/buried_treasure"
+loot_title = "Sunken treasure"
+xp_levels = 10

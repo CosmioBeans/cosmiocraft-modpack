@@ -1,0 +1,113 @@
+title = "Lunar events"
+subtitle = "Enhanced Celestials: blood moons, harvest moons and blue moons"
+icon = "minecraft:clock"
+xp = 100
+mods = ["enhanced-celestials-2-core", "enhanced-celestials-2-default-lunar-events"]
+
+[[quest]]
+key = "moon_watch"
+title = "Watch the moon"
+needs = "welcome:welcome"
+shape = "gear"
+text = [
+  "Some nights the moon changes, and chat tells you when it rises.",
+  "Blood Moon: the undead swarm and you can't sleep. Harvest Moon: crops give more.",
+  "Blue Moon: you feel lucky; enchanting and anvils cost less, and XP comes faster.",
+  "Super Moon: slimes everywhere. And each has a rarer \"super\" version.",
+  "These quests come back: tick one off each time it happens.",
+]
+check = "I'll keep an eye on the sky"
+reward = false
+
+[[quest]]
+key = "blood_moon"
+title = "Survive a Blood Moon"
+needs = "moon_watch"
+repeat = true
+cooldown = "1d"
+text = "Make it to morning. Stay inside, or go out and fight for the loot."
+check = "We survived a Blood Moon"
+loot = "minecraft:chests/simple_dungeon"
+loot_title = "Blood Moon spoils"
+xp = 200
+
+[[quest]]
+key = "blood_moon_hunt"
+title = "Blood Moon hunt"
+needs = "blood_moon"
+repeat = true
+cooldown = "1d"
+text = "Zombies pour out during a Blood Moon. Make the most of it."
+kill = "minecraft:zombie*40"
+loot = "minecraft:chests/pillager_outpost"
+loot_title = "Hunter's spoils"
+xp = 300
+
+[[quest]]
+key = "super_blood_moon"
+title = "Super Blood Moon"
+needs = "blood_moon"
+repeat = true
+cooldown = "2d"
+text = "Even worse than a Blood Moon. Survive the night."
+check = "We survived a Super Blood Moon"
+loot = "minecraft:chests/ancient_city"
+loot_title = "Super Blood Moon spoils"
+xp_levels = 10
+
+[[quest]]
+key = "harvest_moon"
+title = "Harvest Moon"
+needs = "moon_watch"
+repeat = true
+cooldown = "1d"
+text = "Bring in a harvest under the Harvest Moon: hand in 64 wheat."
+item = "minecraft:wheat*64"
+consume = true
+loot = "minecraft:chests/village/village_plains_house"
+loot_title = "Harvest festival basket"
+xp = 200
+
+[[quest]]
+key = "super_harvest_moon"
+title = "Super Harvest Moon"
+needs = "harvest_moon"
+repeat = true
+cooldown = "2d"
+check = "We farmed through a Super Harvest Moon"
+give = "minecraft:golden_carrot*16"
+xp_levels = 5
+
+[[quest]]
+key = "blue_moon"
+title = "Blue Moon"
+needs = "moon_watch"
+repeat = true
+cooldown = "1d"
+text = "Enchant something while the Blue Moon is up: it's cheaper."
+check = "I enchanted under a Blue Moon"
+give = "minecraft:lapis_lazuli*16"
+xp_levels = 5
+
+[[quest]]
+key = "super_blue_moon"
+title = "Super Blue Moon"
+needs = "blue_moon"
+repeat = true
+cooldown = "2d"
+check = "I made the most of a Super Blue Moon"
+loot = "minecraft:chests/stronghold_library"
+loot_title = "Lucky books"
+xp_levels = 10
+
+[[quest]]
+key = "super_moon"
+title = "Super Moon"
+needs = "moon_watch"
+repeat = true
+cooldown = "1d"
+text = "Slimes spawn everywhere under a Super Moon. Collect slimeballs while you can."
+item = "minecraft:slime_ball*32"
+consume = true
+give = "minecraft:emerald*6"
+xp = 200

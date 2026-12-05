@@ -1,0 +1,195 @@
+title = "L_Ender's Cataclysm"
+subtitle = "The hardest bosses in the pack"
+icon = "cataclysm:ignitium_ingot"
+xp = 150
+
+[[quest]]
+key = "start"
+title = "Cataclysm"
+needs = "stone_age:diamond_gear"
+shape = "gear"
+size = 1.25
+text = [
+  "Cataclysm's bosses live in their own arenas around the worlds. Go in a group, and go in with your best gear.",
+  "Each arena has an eye that flies toward it, like an eye of ender. JEI shows how to make them.",
+]
+advancement = "cataclysm:root"
+
+[[quest]]
+key = "black_steel"
+title = "Black steel"
+needs = "start"
+text = "The first Cataclysm metal, for tools and a shield."
+item = "cataclysm:black_steel_ingot*4"
+
+[[quest]]
+key = "ender_golem"
+title = "Ender golem"
+needs = "start"
+advancement = "cataclysm:kill_ender_golem"
+
+[[quest]]
+key = "find_citadel"
+title = "Ruined citadel"
+needs = ["start", "the_end:enter"]
+text = "A ruined citadel in the outer End."
+advancement = "cataclysm:find_ruined_citadel"
+
+[[quest]]
+key = "ender_guardian"
+title = "Ender Guardian"
+needs = "find_citadel"
+shape = "hexagon"
+advancement = "cataclysm:kill_ender_guardian"
+loot = "minecraft:chests/end_city_treasure"
+loot_title = "Citadel spoils"
+xp_levels = 20
+
+[[quest]]
+key = "find_blacksmith"
+title = "Soul black smith"
+needs = ["start", "nether:enter"]
+text = "A forge in the Nether, and something huge working it."
+advancement = "cataclysm:find_soul_black_smith"
+
+[[quest]]
+key = "monstrosity"
+title = "Netherite Monstrosity"
+needs = "find_blacksmith"
+shape = "hexagon"
+advancement = "cataclysm:kill_monstrosity"
+loot = "minecraft:chests/bastion_treasure"
+loot_title = "Forge spoils"
+xp_levels = 20
+
+[[quest]]
+key = "find_arena"
+title = "Burning arena"
+needs = ["start", "nether:enter"]
+advancement = "cataclysm:find_burning_arena"
+
+[[quest]]
+key = "revenant"
+title = "Ignited revenant"
+needs = "find_arena"
+advancement = "cataclysm:kill_revenant"
+
+[[quest]]
+key = "ignis"
+title = "Ignis"
+needs = "find_arena"
+shape = "hexagon"
+text = "A flaming knight. Ignis drops ignitium."
+advancement = "cataclysm:kill_ignis"
+xp_levels = 20
+
+[[quest]]
+key = "ignitium"
+title = "Ignitium"
+needs = "ignis"
+item = "cataclysm:ignitium_ingot"
+
+[[quest]]
+key = "find_factory"
+title = "Ancient factory"
+needs = "start"
+advancement = "cataclysm:find_ancient_factory"
+
+[[quest]]
+key = "harbinger"
+title = "The Harbinger"
+needs = "find_factory"
+shape = "hexagon"
+advancement = "cataclysm:kill_harbinger"
+xp_levels = 20
+
+[[quest]]
+key = "find_sunken_city"
+title = "Sunken city"
+needs = "start"
+text = "A city at the bottom of the ocean. Bring water breathing, and a lot of it."
+advancement = "cataclysm:find_sunken_city"
+
+[[quest]]
+key = "clawdian"
+title = "Clawdian"
+needs = "find_sunken_city"
+advancement = "cataclysm:kill_clawdian"
+
+[[quest]]
+key = "leviathan"
+title = "The Leviathan"
+needs = "find_sunken_city"
+shape = "hexagon"
+advancement = "cataclysm:kill_leviathan"
+xp_levels = 20
+
+[[quest]]
+key = "find_pyramid"
+title = "Cursed pyramid"
+needs = "start"
+advancement = "cataclysm:find_cursed_pyramid"
+
+[[quest]]
+key = "remnant"
+title = "Ancient Remnant"
+needs = "find_pyramid"
+shape = "hexagon"
+advancement = "cataclysm:kill_remnant"
+loot = "cataclysm:chests/desert_treasure"
+loot_title = "Desert treasure"
+xp_levels = 20
+
+[[quest]]
+key = "find_prison"
+title = "Frosted prison"
+needs = "start"
+advancement = "cataclysm:find_frosted_prison"
+
+[[quest]]
+key = "maledictus"
+title = "Maledictus"
+needs = "find_prison"
+shape = "hexagon"
+advancement = "cataclysm:kill_maledictus"
+loot = "cataclysm:chests/frosted_prison_treasure"
+loot_title = "Prison treasure"
+xp_levels = 20
+
+[[quest]]
+key = "find_acropolis"
+title = "Acropolis"
+needs = "start"
+advancement = "cataclysm:find_acropolis"
+
+[[quest]]
+key = "scylla"
+title = "Scylla"
+needs = "find_acropolis"
+shape = "hexagon"
+advancement = "cataclysm:kill_scylla"
+loot = "cataclysm:chests/acropolis_treasure"
+loot_title = "Acropolis treasure"
+xp_levels = 20
+
+[[quest]]
+key = "amethyst_crab"
+title = "Amethyst crab"
+needs = "start"
+optional = true
+text = "A big crab that guards amethyst nests."
+kill = "cataclysm:amethyst_crab"
+loot = "cataclysm:chests/amethyst_nest_chest"
+loot_title = "Nest treasure"
+
+[[quest]]
+key = "all_bosses"
+title = "Cataclysm survivor"
+needs = ["ender_guardian", "monstrosity", "ignis", "harbinger", "leviathan", "remnant", "maledictus", "scylla"]
+shape = "heart"
+size = 2.0
+text = "Every Cataclysm boss, defeated. Nothing in this world should scare you now."
+advancement = "cataclysm:kill_all_bosses"
+loot = "minecraft:chests/ancient_city"
+loot_title = "A champion's reward"
+xp_levels = 50

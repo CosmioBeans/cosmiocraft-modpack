@@ -1,0 +1,67 @@
+# Mods with no quests, and why. Only mods that add nothing to play with belong here: libraries, performance,
+# client visuals and sounds, and admin tools. ./check-quests.py fails if a mod listed here adds items, mobs,
+# structures, biomes or dimensions: those get quests instead.
+
+[mods]
+# Performance (server and client)
+ferrite-core = "performance: lowers memory use"
+modernfix = "performance: faster loading, less memory"
+alternate-current = "performance: faster redstone dust, same behaviour"
+lithium = "performance: game logic optimisations"
+noisium = "performance: faster world generation"
+ksyxis = "performance: faster world loading"
+clumps = "performance: groups XP orbs into one"
+badoptimizations = "client performance tweaks"
+dynamic-fps = "client: lowers FPS when the game is in the background"
+entityculling = "client performance: skips hidden mobs and block entities"
+immediatelyfast = "client rendering performance"
+moreculling = "client rendering performance"
+sodium = "client rendering performance"
+sodium-extra = "optional client: extra Sodium video settings"
+distanthorizons = "optional client: far-away terrain rendering"
+
+# Server admin
+chunky = "admin tool: pre-generates the world"
+easyauth = "admin: login for offline-mode guests"
+skinrestorer = "admin: restores player skins"
+spark = "admin: performance profiler"
+no-chat-reports = "privacy: turns off chat reporting"
+
+# Client looks, sounds and comfort
+3dskinlayers = "client visuals: 3D skin layers"
+advancement-plaques = "client visuals: advancement pop-ups"
+ambientsounds = "client sounds: ambient biome sounds"
+chatanimation = "client visuals: smooth chat"
+iris = "optional client: shaders"
+sodium-shadowy-path-blocks = "client visuals: shading on path blocks"
+sound-physics-remastered = "client sounds: echo and muffling"
+sound = "client sounds: extra block and item sounds"
+mouse-tweaks = "client comfort: inventory mouse shortcuts"
+mru = "client library (Mouse Tweaks and others)"
+
+# Libraries
+architectury-api = "library for several mods"
+balm = "library (Waystones)"
+cloth-config = "config screen library"
+fzzy-config = "config library"
+geckolib = "animation library"
+glitchcore = "library (Biomes O' Plenty)"
+kotlin-for-forge = "Kotlin language library"
+kotlin-lang-forge = "Kotlin language library"
+owo-lib = "library for several mods"
+playeranimator = "animation library (Better Combat)"
+resourceful-lib = "library for several mods"
+corgilib = "library (Enhanced Celestials)"
+data-anchor = "library (Enhanced Celestials)"
+cristel-lib = "library (structure mods)"
+yungs-api = "library for YUNG's mods"
+lionfish-api = "library (L_Ender's Cataclysm)"
+zeta = "library (Quark)"
+kambrik = "library (Bountiful)"
+athena-ctm = "client library (Chipped's connected textures)"
+bookshelf-lib = "client library (Enchantment Descriptions)"
+creativecore = "client library (AmbientSounds)"
+iceberg = "client library"
+mezzconfig = "client config library (JEI)"
+prickle = "client library"
+yacl = "client config library"

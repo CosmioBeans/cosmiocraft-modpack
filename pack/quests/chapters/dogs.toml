@@ -1,0 +1,81 @@
+title = "Dogs"
+subtitle = "Doggy Talents: dogs that level up and learn talents"
+icon = "doggytalents:training_treat"
+xp = 50
+
+[[quest]]
+key = "treat"
+title = "Training treat"
+needs = "wildlife:tame"
+text = [
+  "Doggy Talents: tame a wolf, then give it a training treat.",
+  "It becomes a dog that levels up, learns talents and can be given a name, a bed and a bowl.",
+]
+item = "doggytalents:training_treat"
+
+[[quest]]
+key = "train"
+title = "Hajimemashite, buddy!"
+needs = "treat"
+text = "Give a training treat to a tamed wolf."
+advancement = "doggytalents:dtn_core/train_dog"
+xp = 100
+
+[[quest]]
+key = "bed"
+title = "A bed of its own"
+needs = "train"
+item = "doggytalents:dog_bed"
+
+[[quest]]
+key = "bowl"
+title = "Dinner time"
+needs = "train"
+text = "Put food in the bowl and your dogs eat from it."
+item = "doggytalents:food_bowl"
+
+[[quest]]
+key = "whistle"
+title = "Here, boy!"
+needs = "train"
+text = "A whistle to call your dogs and give them orders."
+item = "doggytalents:whistle"
+
+[[quest]]
+key = "super_treat"
+title = "Good dog"
+needs = "train"
+text = "Treats level dogs up. Higher levels need better treats."
+item = "doggytalents:super_treat"
+
+[[quest]]
+key = "master_treat"
+title = "Very good dog"
+needs = "super_treat"
+optional = true
+item = "doggytalents:master_treat"
+xp_levels = 10
+
+[[quest]]
+key = "charm"
+title = "Ah, you scared me!"
+needs = "train"
+text = "Summon your dog with a doggy charm."
+advancement = "doggytalents:dtn_core/summon_dog"
+
+[[quest]]
+key = "fetch"
+title = "Fetch!"
+needs = "train"
+optional = true
+item = "doggytalents:throw_bone"
+
+[[quest]]
+key = "pack"
+title = "Best in show"
+needs = ["bed", "bowl", "whistle", "super_treat"]
+shape = "hexagon"
+text = "A trained dog with its own bed, bowl and whistle."
+check = "Our dog has everything"
+give = "minecraft:bone*32"
+xp_levels = 5

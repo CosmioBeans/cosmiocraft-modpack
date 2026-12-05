@@ -1,0 +1,12 @@
+{
+  "about": "Settings the menu puts in every player's game. Each one sets one key in one [section] of a mod's TOML config file; a value the player changed themselves is kept.",
+  "client": [
+    {
+      "file": "config/advancementplaques.toml",
+      "section": "client.visual_options",
+      "key": "hide_waila",
+      "value": "true",
+      "why": "Hides Jade's tooltip while an advancement plaque is on screen, so they don't overlap."
+    }
+  ]
+}

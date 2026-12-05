@@ -1,0 +1,42 @@
+name: Problem report
+description: The game crashes or won't start, the menu or a server script fails, or something in the pack is broken.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Pack version
+      description: Shown at the top of the CosmioCraft menu, or in the server's update output.
+      placeholder: "1.0.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where
+      options:
+        - Player's game
+        - The CosmioCraft menu
+        - Server (Linux)
+        - Server (Windows)
+    validations:
+      required: true
+  - type: input
+    id: launcher
+    attributes:
+      label: Launcher
+      description: For a player's game. Minecraft Launcher, SKlauncher, Prism...
+  - type: textarea
+    id: report
+    attributes:
+      label: Problem report or log
+      description: >
+        For a player's game, make a problem report in the menu (option 6) and drag the zip here. For a server, attach
+        logs/latest.log and the updater's output. Look through anything you attach first: logs show player names.

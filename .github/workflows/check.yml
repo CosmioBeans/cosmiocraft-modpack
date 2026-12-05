@@ -1,0 +1,63 @@
+name: Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Quest book source
+        run: python tools/build-quests.py --check
+
+      - name: Generated docs are current
+        run: python tools/make-docs.py --check
+
+      - name: Test release build
+        run: python tools/build-release.py dev --repository "$GITHUB_REPOSITORY"
+
+      - name: Shell scripts
+        run: shellcheck server/*.sh
+
+      - name: PowerShell scripts
+        shell: pwsh
+        run: |
+          $failed = $false
+          foreach ($f in Get-ChildItem client, server -Filter *.ps1) {
+            $rel = Resolve-Path -Relative $f.FullName
+            $errors = $null
+            [void][System.Management.Automation.Language.Parser]::ParseFile($f.FullName, [ref]$null, [ref]$errors)
+            foreach ($e in $errors) {
+              Write-Host "::error file=$rel,line=$($e.Extent.StartLineNumber)::$($e.Message)"
+              $failed = $true
+            }
+            if ([IO.File]::ReadAllBytes($f.FullName) | Where-Object { $_ -gt 127 } | Select-Object -First 1) {
+              Write-Host "::error file=$rel::not plain ASCII (Windows PowerShell 5.1 misreads it)"
+              $failed = $true
+            }
+          }
+          if ($failed) { exit 1 }
+
+      - name: Cache mod downloads
+        uses: actions/cache@v6
+        with:
+          path: downloads
+          key: downloads-${{ hashFiles('pack/mods.json') }}
+          restore-keys: downloads-
+
+      - name: Mods (reads every jar's own metadata)
+        run: python tools/check-mods.py
+
+      - name: Quest ids and coverage
+        run: python tools/check-quests.py

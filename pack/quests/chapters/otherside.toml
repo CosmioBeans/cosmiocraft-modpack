@@ -1,0 +1,163 @@
+title = "The Otherside"
+subtitle = "Deeper and Darker: through the ancient city's portal"
+icon = "deeperdarker:heart_of_the_deep"
+xp = 100
+
+[[quest]]
+key = "deep_dark"
+title = "The deep dark"
+needs = "stone_age:diamonds"
+text = "The deep dark lies far underground, usually below mountains. Sneak: the sculk is listening."
+biome = "minecraft:deep_dark"
+
+[[quest]]
+key = "ancient_city"
+title = "Ancient city"
+needs = "deep_dark"
+text = "Ancient cities hold the best loot in the overworld, and a warden if you're loud."
+advancement = "deeperdarker:main/find_ancient_city"
+
+[[quest]]
+key = "sneaky"
+title = "Sneak 100"
+needs = "deep_dark"
+optional = true
+text = "Sneak past a sculk sensor or shrieker without setting it off."
+advancement = "minecraft:adventure/avoid_vibration"
+
+[[quest]]
+key = "echo_shards"
+title = "Echo shards"
+needs = "ancient_city"
+item = "minecraft:echo_shard*4"
+
+[[quest]]
+key = "warden"
+title = "The Warden"
+needs = "ancient_city"
+shape = "hexagon"
+size = 1.25
+text = "Fight it together, and bring a lot of arrows. It drops the Heart of the Deep."
+advancement = "deeperdarker:main/kill_warden"
+xp_levels = 20
+
+[[quest]]
+key = "heart"
+title = "Heart of the Deep"
+needs = "warden"
+item = "deeperdarker:heart_of_the_deep"
+
+[[quest]]
+key = "enter"
+title = "The Otherside"
+needs = "heart"
+shape = "gear"
+text = "Use the Heart of the Deep on the portal frame in the middle of the ancient city."
+advancement = "deeperdarker:main/enter_otherside"
+loot = "minecraft:chests/ancient_city"
+loot_title = "Ancient city loot"
+
+[[quest]]
+key = "echoing_forest"
+title = "Echoing forest"
+needs = "enter"
+biome = "deeperdarker:echoing_forest"
+
+[[quest]]
+key = "overcast_columns"
+title = "Overcast columns"
+needs = "enter"
+biome = "deeperdarker:overcast_columns"
+
+[[quest]]
+key = "blooming_caverns"
+title = "Blooming caverns"
+needs = "enter"
+biome = "deeperdarker:blooming_caverns"
+
+[[quest]]
+key = "deeplands"
+title = "Deeplands"
+needs = "enter"
+biome = "deeperdarker:deeplands"
+
+[[quest]]
+key = "explore"
+title = "Explorer of the Otherside"
+needs = ["echoing_forest", "overcast_columns", "blooming_caverns", "deeplands"]
+advancement = "deeperdarker:main/explore_otherside"
+
+[[quest]]
+key = "temple"
+title = "Ancient temple"
+needs = "enter"
+text = "A sculk temple, deep in the Otherside, full of traps."
+advancement = "deeperdarker:main/find_ancient_temple"
+loot = "deeperdarker:chests/ancient_temple_apex"
+loot_title = "Temple treasure"
+
+[[quest]]
+key = "sculk_mobs"
+title = "Sculk hunter"
+needs = "enter"
+text = "Kill one of every sculk creature: stalkers, snappers, leeches, centipedes and more."
+advancement = "deeperdarker:main/kill_all_sculk_mobs"
+xp_levels = 10
+
+[[quest]]
+key = "resonarium"
+title = "Resonarium"
+needs = "enter"
+text = "Resonarium tools and armor are quieter than any other."
+item = "deeperdarker:resonarium_plate*4"
+
+[[quest]]
+key = "reinforced_shard"
+title = "Reinforced echo shard"
+needs = "echo_shards"
+advancement = "deeperdarker:main/obtain_reinforced_echo_shard"
+
+[[quest]]
+key = "transmitter"
+title = "Sculk transmitter"
+needs = "reinforced_shard"
+text = "Links to a container and opens it from a distance: Alt+L."
+advancement = "deeperdarker:main/obtain_sculk_transmitter"
+
+[[quest]]
+key = "staff"
+title = "Sonorous staff"
+needs = "temple"
+advancement = "deeperdarker:main/obtain_sonorous_staff"
+
+[[quest]]
+key = "warden_armor"
+title = "Warden armor"
+needs = ["reinforced_shard", "temple"]
+shape = "hexagon"
+text = "Warden armor, upgraded from netherite with a warden upgrade template."
+advancement = "deeperdarker:main/warden_armor"
+xp_levels = 20
+
+[[quest]]
+key = "soul_elytra"
+title = "Soul elytra"
+needs = "sculk_mobs"
+optional = true
+text = "An elytra with a boost of its own: J to use it."
+item = "deeperdarker:soul_elytra"
+
+[[quest]]
+key = "anglerfish"
+title = "Strange catch"
+needs = "enter"
+optional = true
+item = "deeperdarker:cooked_angler_fish*4"
+
+[[quest]]
+key = "soundproof"
+title = "Soundproofing"
+needs = "enter"
+optional = true
+text = "Soundproof glass stops sound and vibrations getting through."
+item = "deeperdarker:soundproof_glass*16"

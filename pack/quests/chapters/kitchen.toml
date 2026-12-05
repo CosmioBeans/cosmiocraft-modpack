@@ -1,0 +1,212 @@
+title = "Kitchen and vineyard"
+subtitle = "New crops and dishes, a kitchen that cooks for you, and a vineyard"
+icon = "cookingforblockheads:cooking_table"
+xp = 50
+
+# Cultural Delights
+[[quest]]
+key = "cd_crops"
+title = "More wild crops"
+needs = "farming_food:wild_crops"
+text = [
+  "Cultural Delights adds wild corn, cucumbers, eggplants and beans to the world.",
+  "Find them growing wild, then farm them.",
+]
+items = ["culturaldelights:corn_cob", "culturaldelights:cucumber", "culturaldelights:eggplant"]
+
+[[quest]]
+key = "cd_avocado"
+title = "Avocado toast"
+needs = "cd_crops"
+text = "Avocados grow on trees. R on the toast in JEI shows the recipe."
+item = "culturaldelights:avocado_toast"
+
+[[quest]]
+key = "cd_dishes"
+title = "World kitchen"
+needs = ["cd_crops", "farming_food:cooking_pot"]
+text = "Elote from the cooking pot, a fish taco and an eggplant burger. JEI shows how to make each."
+items = ["culturaldelights:elote", "culturaldelights:fish_taco", "culturaldelights:eggplant_burger"]
+xp = 100
+
+[[quest]]
+key = "cd_pickle"
+title = "In a pickle"
+needs = "cd_crops"
+text = "Cucumbers ferment into pickles. JEI shows how."
+item = "culturaldelights:pickle*4"
+
+[[quest]]
+key = "cd_salt"
+title = "Why so salty?"
+needs = "cd_pickle"
+optional = true
+text = "Set up a salt farm: water, a salt block and pointed dripstone grow salt spikes again and again."
+advancement = "culturaldelights:main/salt"
+
+[[quest]]
+key = "cd_beanstalk"
+title = "Fee-fi-fo-fum"
+needs = "cd_crops"
+optional = true
+text = "Grow a beanstalk all the way to the top of the world."
+advancement = "culturaldelights:main/beanstalk"
+xp_levels = 10
+
+# Ocean's Delight
+[[quest]]
+key = "od_squid"
+title = "Squid rings"
+needs = "farming_food:cooking_pot"
+text = "With Ocean's Delight, squid drop tentacles. Cook them into squid rings in the cooking pot."
+item = "oceansdelight:squid_rings*4"
+
+[[quest]]
+key = "od_guardian"
+title = "Guardian soup"
+needs = "od_squid"
+text = "Guardians from ocean monuments drop their tails. A whole pot of guardian soup feeds the party."
+item = "oceansdelight:guardian_soup"
+xp = 100
+
+[[quest]]
+key = "od_elder"
+title = "Elder guardian roll"
+needs = ["od_guardian", "structures:elder_guardian"]
+optional = true
+item = "oceansdelight:elder_guardian_roll"
+xp_levels = 5
+
+# Cooking for Blockheads
+[[quest]]
+key = "cfb_book"
+title = "What's for dinner?"
+needs = "farming_food:bread"
+text = "Cooking for Blockheads I: shows the food you can make right now from what you carry."
+item = "cookingforblockheads:recipe_book"
+
+[[quest]]
+key = "cfb_table"
+title = "Cooking table"
+needs = "cfb_book"
+text = [
+  "The cooking table is the heart of a kitchen: it cooks from the ingredients in every fridge, counter",
+  "and cabinet joined to it.",
+]
+item = "cookingforblockheads:cooking_table"
+
+[[quest]]
+key = "cfb_fridge"
+title = "Fridge"
+needs = "cfb_table"
+item = "cookingforblockheads:white_fridge"
+
+[[quest]]
+key = "cfb_oven"
+title = "Oven"
+needs = "cfb_table"
+item = "cookingforblockheads:white_oven"
+
+[[quest]]
+key = "cfb_sink"
+title = "Kitchen sink"
+needs = "cfb_table"
+item = "cookingforblockheads:sink"
+
+[[quest]]
+key = "cfb_cow"
+title = "Cow in a jar"
+needs = "cfb_fridge"
+optional = true
+text = "Fresh milk on tap."
+item = "cookingforblockheads:cow_jar"
+xp_levels = 5
+
+[[quest]]
+key = "cfb_kitchen"
+title = "Dream kitchen"
+needs = ["cfb_fridge", "cfb_oven", "cfb_sink"]
+shape = "hexagon"
+text = "Fridge, oven, sink and counters around a cooking table: a kitchen that cooks for the whole party."
+check = "Our kitchen is done"
+give = "minecraft:golden_carrot*16"
+xp_levels = 5
+
+# Vinery
+[[quest]]
+key = "vin_seeds"
+title = "Wild harvest"
+needs = "farming_food:seeds"
+text = "Wild grape bushes grow in several biomes. Pick one for grape seeds."
+advancement = "vinery:main/wild_harvest"
+
+[[quest]]
+key = "vin_stem"
+title = "Sowing the future"
+needs = "vin_seeds"
+text = "Plant grape seeds on grapevine stems for a bigger harvest."
+advancement = "vinery:main/sowing_the_future"
+
+[[quest]]
+key = "vin_pot"
+title = "Juice it up"
+needs = "vin_stem"
+text = "Grapes go into a grapevine pot to make juice. Place one."
+advancement = "vinery:main/juice_it_up"
+
+[[quest]]
+key = "vin_juice"
+title = "Juicy success"
+needs = "vin_pot"
+text = "Make any grape juice."
+advancement = "vinery:main/juicy_success"
+
+[[quest]]
+key = "vin_barrel"
+title = "The magic of the barrel"
+needs = "vin_juice"
+text = "Juice becomes wine in a fermentation barrel. Place one."
+advancement = "vinery:main/the_magic_of_the_barrel"
+
+[[quest]]
+key = "vin_wine"
+title = "The noble drop"
+needs = "vin_barrel"
+shape = "hexagon"
+text = "Your first wine."
+advancement = "vinery:main/the_noble_drop"
+loot = "minecraft:chests/village/village_savanna_house"
+loot_title = "Vineyard picnic"
+xp = 150
+
+[[quest]]
+key = "vin_press"
+title = "Apple press"
+needs = "vin_seeds"
+text = "Press apples into apple mash in an apple press."
+advancement = "vinery:main/mashy_success"
+
+[[quest]]
+key = "vin_lattice"
+title = "Overgrown lattices"
+needs = "vin_stem"
+optional = true
+text = "Jungle grapes climb lattices. Grow some on an oak lattice."
+advancement = "vinery:main/overgrown_lattices"
+
+[[quest]]
+key = "vin_cherry"
+title = "Cherry picker"
+needs = "vin_seeds"
+optional = true
+text = "Harvest a cherry."
+advancement = "vinery:main/cherry_picker"
+
+[[quest]]
+key = "vin_all_grapes"
+title = "Vineyard visionary"
+needs = "vin_stem"
+optional = true
+text = "Collect every kind of grape, red and white, from every biome they grow in."
+advancement = "vinery:main/vineyard_visionary"
+xp_levels = 10

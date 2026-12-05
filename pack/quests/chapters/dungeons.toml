@@ -1,0 +1,229 @@
+title = "Dungeons"
+subtitle = "When Dungeons Arise, Dungeons and Taverns, trial chambers and more"
+icon = "minecraft:trial_key"
+xp = 75
+
+[[quest]]
+key = "better_dungeon"
+title = "Down in the dark"
+needs = "structures:explorers_compass"
+text = "YUNG's Better Dungeons: skeleton, zombie and spider dungeons, much bigger than vanilla's."
+structure = "#betterdungeons:better_dungeons"
+loot = "minecraft:chests/simple_dungeon"
+loot_title = "Dungeon spoils"
+
+[[quest]]
+key = "all_better_dungeons"
+title = "Dungeon crawler"
+needs = "better_dungeon"
+optional = true
+text = "Find every kind of YUNG's dungeon."
+advancement = "betterdungeons:all_dungeons"
+xp_levels = 10
+
+[[quest]]
+key = "trial_chambers"
+title = "Trial chambers"
+needs = "structures:explorers_compass"
+text = "Underground copper halls full of trial spawners. Beat a spawner for a trial key."
+structure = "minecraft:trial_chambers"
+
+[[quest]]
+key = "breeze"
+title = "Blowback"
+needs = "trial_chambers"
+kill = "minecraft:breeze"
+
+[[quest]]
+key = "vault"
+title = "Under lock and key"
+needs = "trial_chambers"
+text = "Open a vault with a trial key."
+advancement = "minecraft:adventure/under_lock_and_key"
+loot = "minecraft:chests/trial_chambers/reward"
+loot_title = "Vault reward"
+
+[[quest]]
+key = "ominous_vault"
+title = "Revaulting"
+needs = "vault"
+optional = true
+text = "Drink an ominous bottle near a trial spawner, then open an ominous vault."
+advancement = "minecraft:adventure/revaulting"
+xp_levels = 10
+
+[[quest]]
+key = "illager_fort"
+title = "Illager fort"
+needs = "structures:explorers_compass"
+text = "When Dungeons Arise builds huge dungeons all over the world. Start with an illager fort."
+structure = "dungeons_arise:illager_fort"
+
+[[quest]]
+key = "bandit_towers"
+title = "Bandit towers"
+needs = "illager_fort"
+structure = "dungeons_arise:bandit_towers"
+loot = "dungeons_arise:chests/bandit_towers/bandit_towers_treasure"
+loot_title = "Bandits' stash"
+
+[[quest]]
+key = "mining_complex"
+title = "Mining complex"
+needs = "illager_fort"
+structure = "dungeons_arise:mining_complex"
+
+[[quest]]
+key = "foundry"
+title = "The foundry"
+needs = "illager_fort"
+text = "An illager forge, deep underground."
+structure = "dungeons_arise:foundry"
+loot = "dungeons_arise:chests/foundry/foundry_treasure"
+loot_title = "Foundry treasure"
+
+[[quest]]
+key = "monastery"
+title = "Monastery"
+needs = "illager_fort"
+structure = "dungeons_arise:monastery"
+
+[[quest]]
+key = "plague_asylum"
+title = "Plague asylum"
+needs = "illager_fort"
+structure = "dungeons_arise:plague_asylum"
+
+[[quest]]
+key = "mushroom_village"
+title = "Mushroom village"
+needs = "illager_fort"
+optional = true
+structure = "dungeons_arise:mushroom_village"
+
+[[quest]]
+key = "pirate_ship"
+title = "Undead pirates"
+needs = "illager_fort"
+text = "A ghost ship, on the open ocean."
+structure = "dungeons_arise:undead_pirate_ship"
+
+[[quest]]
+key = "heavenly_rider"
+title = "In the clouds"
+needs = "illager_fort"
+text = "Some When Dungeons Arise fortresses float high in the sky."
+structure = "dungeons_arise:heavenly_rider"
+
+[[quest]]
+key = "keep_kayra"
+title = "Keep Kayra"
+needs = ["bandit_towers", "foundry", "monastery"]
+structure = "dungeons_arise:keep_kayra"
+
+[[quest]]
+key = "shiraz_palace"
+title = "Shiraz palace"
+needs = ["bandit_towers", "foundry", "monastery"]
+text = "A desert palace, and one of the biggest dungeons of all."
+structure = "dungeons_arise:shiraz_palace"
+loot = "dungeons_arise:chests/shiraz_palace/shiraz_palace_treasure"
+loot_title = "The palace treasury"
+xp_levels = 15
+
+[[quest]]
+key = "creeping_crypt"
+title = "Creeping crypt"
+needs = "structures:explorers_compass"
+text = "Dungeons and Taverns dungeons have keys, vaults and minibosses. This crypt is full of creepers."
+structure = "nova_structures:creeping_crypt"
+
+[[quest]]
+key = "toxic_lair"
+title = "Toxic lair"
+needs = "creeping_crypt"
+advancement = "nova_structures:adventure/find_toxic_lair"
+
+[[quest]]
+key = "trident_trial"
+title = "Trident trial"
+needs = "creeping_crypt"
+text = "A monument under the sea, with a guardian of its own."
+advancement = "nova_structures:adventure/find_trident_trial_monument"
+
+[[quest]]
+key = "lone_citadel"
+title = "Lone citadel"
+needs = "creeping_crypt"
+advancement = "nova_structures:adventure/find_lone_citadel"
+
+[[quest]]
+key = "shrine"
+title = "Combat shrine"
+needs = "creeping_crypt"
+text = "Shrines are fights with five tiers, each harder than the last."
+advancement = "nova_structures:adventure/find_shrine"
+
+[[quest]]
+key = "spider_boss"
+title = "Big spider"
+needs = "creeping_crypt"
+advancement = "nova_structures:adventure/kill_cave_spider_boss"
+
+[[quest]]
+key = "guardian_boss"
+title = "Guardian of the trial"
+needs = "trident_trial"
+advancement = "nova_structures:adventure/kill_guardian_boss"
+
+[[quest]]
+key = "breeze_boss"
+title = "Storm in a bottle"
+needs = "lone_citadel"
+advancement = "nova_structures:adventure/kill_breeze_boss"
+
+[[quest]]
+key = "miner_outpost"
+title = "Miner outpost"
+needs = "creeping_crypt"
+optional = true
+text = "Take back the badlands miner outpost."
+advancement = "nova_structures:adventure/conquer_miner_outpost"
+
+[[quest]]
+key = "all_minibosses"
+title = "Boss hunter"
+needs = ["spider_boss", "guardian_boss", "breeze_boss"]
+shape = "hexagon"
+size = 1.25
+text = "Kill every Dungeons and Taverns miniboss."
+advancement = "nova_structures:adventure/kill_all_minibosses"
+loot = "minecraft:chests/ancient_city"
+loot_title = "A hunter's prize"
+xp_levels = 20
+
+[[quest]]
+key = "illusioner"
+title = "The magician"
+needs = "structures:explorers_compass"
+text = "Friends & Foes brings back the illusioner. Look for its shack and training grounds."
+structure = "friendsandfoes:illusioner_shack"
+
+[[quest]]
+key = "kill_illusioner"
+title = "No more tricks"
+needs = "illusioner"
+advancement = "friendsandfoes:adventure/kill_illusioner"
+
+[[quest]]
+key = "iceologer"
+title = "The iceologer"
+needs = "structures:explorers_compass"
+text = "Another lost illager, living in a cabin in the snow."
+structure = "friendsandfoes:iceologer_cabin"
+
+[[quest]]
+key = "kill_iceologer"
+title = "Thaw"
+needs = "iceologer"
+advancement = "friendsandfoes:adventure/kill_iceologer"

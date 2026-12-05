@@ -1,0 +1,227 @@
+title = "Boss rematches"
+subtitle = "Beat them again for more loot"
+icon = "minecraft:wither_skeleton_skull"
+xp = 300
+
+[[quest]]
+key = "hall"
+title = "Hall of champions"
+needs = "welcome:welcome"
+shape = "gear"
+text = [
+  "Every boss here can be fought again. Each fight unlocks after you've beaten it once in its own chapter,",
+  "and resets a day or two after you claim the reward.",
+  "The dragon comes back with four end crystals on the exit portal. Most Cataclysm bosses can be summoned again at their altar.",
+]
+check = "Bring them on"
+reward = false
+
+[[quest]]
+key = "dragon"
+title = "Dragon, again"
+needs = ["hall", "the_end:dragon"]
+repeat = true
+cooldown = "1d"
+kill = "minecraft:ender_dragon"
+loot = "minecraft:chests/end_city_treasure"
+loot_title = "Dragon's hoard"
+xp_levels = 20
+
+[[quest]]
+key = "wither"
+title = "Wither, again"
+needs = ["hall", "nether:kill_wither"]
+repeat = true
+cooldown = "1d"
+kill = "minecraft:wither"
+loot = "minecraft:chests/nether_bridge"
+loot_title = "Fortress spoils"
+xp_levels = 15
+
+[[quest]]
+key = "warden"
+title = "Warden, again"
+needs = ["hall", "otherside:warden"]
+repeat = true
+cooldown = "1d"
+kill = "minecraft:warden"
+loot = "minecraft:chests/ancient_city"
+loot_title = "Ancient city loot"
+xp_levels = 15
+
+[[quest]]
+key = "elder_guardian"
+title = "Elder guardian, again"
+needs = ["hall", "structures:elder_guardian"]
+repeat = true
+cooldown = "1d"
+kill = "minecraft:elder_guardian"
+loot = "minecraft:chests/underwater_ruin_big"
+loot_title = "Sunken treasure"
+xp_levels = 10
+
+[[quest]]
+key = "slider"
+title = "Slider, again"
+needs = ["hall", "aether:bronze_dungeon"]
+repeat = true
+cooldown = "2d"
+text = "Every bronze dungeon has its own Slider."
+kill = "aether:slider"
+loot = "aether:chests/dungeon/bronze/bronze_dungeon_reward"
+loot_title = "Bronze dungeon reward"
+xp_levels = 10
+
+[[quest]]
+key = "valkyrie_queen"
+title = "Valkyrie Queen, again"
+needs = ["hall", "aether:silver_dungeon"]
+repeat = true
+cooldown = "2d"
+kill = "aether:valkyrie_queen"
+loot = "aether:chests/dungeon/silver/silver_dungeon_reward"
+loot_title = "Silver dungeon reward"
+xp_levels = 15
+
+[[quest]]
+key = "sun_spirit"
+title = "Sun Spirit, again"
+needs = ["hall", "aether:gold_dungeon"]
+repeat = true
+cooldown = "2d"
+kill = "aether:sun_spirit"
+loot = "aether:chests/dungeon/gold/gold_dungeon_reward"
+loot_title = "Gold dungeon reward"
+xp_levels = 20
+
+[[quest]]
+key = "frostmaw"
+title = "Frostmaw, again"
+needs = ["hall", "mowzies_mobs:frostmaw"]
+repeat = true
+cooldown = "2d"
+kill = "mowziesmobs:frostmaw"
+loot = "minecraft:chests/igloo_chest"
+loot_title = "Frozen cache"
+xp_levels = 15
+
+[[quest]]
+key = "wroughtnaut"
+title = "Wroughtnaut, again"
+needs = ["hall", "mowzies_mobs:wroughtnaut"]
+repeat = true
+cooldown = "2d"
+kill = "mowziesmobs:ferrous_wroughtnaut"
+loot = "minecraft:chests/village/village_weaponsmith"
+loot_title = "Armory crate"
+xp_levels = 10
+
+[[quest]]
+key = "umvuthi"
+title = "Umvuthi, again"
+needs = ["hall", "mowzies_mobs:umvuthi"]
+repeat = true
+cooldown = "2d"
+kill = "mowziesmobs:umvuthi"
+loot = "mowziesmobs:chests/umvuthana_grove_chest"
+loot_title = "Grove treasure"
+xp_levels = 15
+
+[[quest]]
+key = "naga"
+title = "Naga hunt"
+needs = ["hall", "mowzies_mobs:naga"]
+repeat = true
+cooldown = "1d"
+kill = "mowziesmobs:naga*2"
+loot = "minecraft:chests/shipwreck_treasure"
+loot_title = "Coastal treasure"
+xp_levels = 10
+
+[[quest]]
+key = "ignis"
+title = "Ignis, again"
+needs = ["hall", "cataclysm:ignis"]
+repeat = true
+cooldown = "2d"
+kill = "cataclysm:ignis"
+loot = "minecraft:chests/bastion_treasure"
+loot_title = "Burning arena spoils"
+xp_levels = 20
+
+[[quest]]
+key = "monstrosity"
+title = "Monstrosity, again"
+needs = ["hall", "cataclysm:monstrosity"]
+repeat = true
+cooldown = "2d"
+kill = "cataclysm:netherite_monstrosity"
+loot = "minecraft:chests/bastion_treasure"
+loot_title = "Forge spoils"
+xp_levels = 20
+
+[[quest]]
+key = "ender_guardian"
+title = "Ender Guardian, again"
+needs = ["hall", "cataclysm:ender_guardian"]
+repeat = true
+cooldown = "2d"
+kill = "cataclysm:ender_guardian"
+loot = "minecraft:chests/end_city_treasure"
+loot_title = "Citadel spoils"
+xp_levels = 20
+
+[[quest]]
+key = "harbinger"
+title = "Harbinger, again"
+needs = ["hall", "cataclysm:harbinger"]
+repeat = true
+cooldown = "2d"
+kill = "cataclysm:the_harbinger"
+loot = "minecraft:chests/ancient_city"
+loot_title = "Factory spoils"
+xp_levels = 20
+
+[[quest]]
+key = "leviathan"
+title = "Leviathan, again"
+needs = ["hall", "cataclysm:leviathan"]
+repeat = true
+cooldown = "2d"
+kill = "cataclysm:the_leviathan"
+loot = "minecraft:chests/buried_treasure"
+loot_title = "Deep-sea treasure"
+xp_levels = 20
+
+[[quest]]
+key = "remnant"
+title = "Ancient Remnant, again"
+needs = ["hall", "cataclysm:remnant"]
+repeat = true
+cooldown = "2d"
+kill = "cataclysm:ancient_remnant"
+loot = "cataclysm:chests/desert_treasure"
+loot_title = "Desert treasure"
+xp_levels = 20
+
+[[quest]]
+key = "maledictus"
+title = "Maledictus, again"
+needs = ["hall", "cataclysm:maledictus"]
+repeat = true
+cooldown = "2d"
+kill = "cataclysm:maledictus"
+loot = "cataclysm:chests/frosted_prison_treasure"
+loot_title = "Prison treasure"
+xp_levels = 20
+
+[[quest]]
+key = "scylla"
+title = "Scylla, again"
+needs = ["hall", "cataclysm:scylla"]
+repeat = true
+cooldown = "2d"
+kill = "cataclysm:scylla"
+loot = "cataclysm:chests/acropolis_treasure"
+loot_title = "Acropolis treasure"
+xp_levels = 20

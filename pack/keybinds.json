@@ -1,0 +1,1030 @@
+{
+  "about": "The pack's key layout. The menu writes these into each player's options.txt (a key the player changed is kept); docs/keys.md and the release's KEYBINDS.txt are made from it. Keys not listed keep the player's own binding.",
+  "options_version": 3955,
+  "keys": [
+    {
+      "name": "key.saveToolbarActivator",
+      "key": "key.keyboard.unknown",
+      "modifier": "",
+      "group": "Vanilla",
+      "label": "Save Hotbar (creative only)",
+      "note": "frees C on a survival server"
+    },
+    {
+      "name": "key.loadToolbarActivator",
+      "key": "key.keyboard.unknown",
+      "modifier": "",
+      "group": "Vanilla",
+      "label": "Load Hotbar (creative only)",
+      "note": "frees X on a survival server"
+    },
+    {
+      "name": "key.push_to_talk",
+      "key": "key.keyboard.z",
+      "modifier": "",
+      "group": "Talk & pings",
+      "label": "Voice: push to talk (hold)",
+      "note": ""
+    },
+    {
+      "name": "key.whisper",
+      "key": "key.keyboard.z",
+      "modifier": "ALT",
+      "group": "Talk & pings",
+      "label": "Voice: whisper (hold)",
+      "note": ""
+    },
+    {
+      "name": "key.voice_chat",
+      "key": "key.keyboard.v",
+      "modifier": "",
+      "group": "Talk & pings",
+      "label": "Voice chat menu",
+      "note": "settings, volumes and groups are in here"
+    },
+    {
+      "name": "key.mute_microphone",
+      "key": "key.keyboard.n",
+      "modifier": "",
+      "group": "Talk & pings",
+      "label": "Voice: mute microphone",
+      "note": ""
+    },
+    {
+      "name": "key.disable_voice_chat",
+      "key": "key.keyboard.n",
+      "modifier": "ALT",
+      "group": "Talk & pings",
+      "label": "Voice: turn voice chat off (hear nobody)",
+      "note": ""
+    },
+    {
+      "name": "key.voice_chat_group",
+      "key": "key.keyboard.g",
+      "modifier": "ALT",
+      "group": "Talk & pings",
+      "label": "Voice: groups",
+      "note": ""
+    },
+    {
+      "name": "key.hide_icons",
+      "key": "key.keyboard.h",
+      "modifier": "ALT",
+      "group": "Talk & pings",
+      "label": "Voice: hide icons",
+      "note": ""
+    },
+    {
+      "name": "key.voice_chat_settings",
+      "key": "key.keyboard.unknown",
+      "modifier": "",
+      "group": "Talk & pings",
+      "label": "Voice: settings",
+      "note": "in the V menu"
+    },
+    {
+      "name": "key.voice_chat_adjust_volumes",
+      "key": "key.keyboard.unknown",
+      "modifier": "",
+      "group": "Talk & pings",
+      "label": "Voice: adjust volumes",
+      "note": "in the V menu"
+    },
+    {
+      "name": "key.voice_chat_toggle_recording",
+      "key": "key.keyboard.unknown",
+      "modifier": "",
+      "group": "Talk & pings",
+      "label": "Voice: record",
+      "note": "rarely used"
+    },
+    {
+      "name": "key.pingwheel.ping_location",
+      "key": "key.keyboard.x",
+      "modifier": "",
+      "group": "Talk & pings",
+      "label": "Ping (tap = ping the spot, hold = ping wheel)",
+      "note": ""
+    },
+    {
+      "name": "key.pingwheel.open_settings",
+      "key": "key.keyboard.unknown",
+      "modifier": "",
+      "group": "Talk & pings",
+      "label": "Ping Wheel settings",
+      "note": "Mods menu"
+    },
+    {
+      "name": "gui.xaero_open_map",
+      "key": "key.keyboard.m",
+      "modifier": "",
+      "group": "Maps & claims",
+      "label": "World map",
+      "note": ""
+    },
+    {
+      "name": "gui.xaero_enlarge_map",
+      "key": "key.keyboard.m",
+      "modifier": "ALT",
+      "group": "Maps & claims",
+      "label": "Enlarge minimap",
+      "note": ""
+    },
+    {
+      "name": "gui.xaero_minimap_settings",
+      "key": "key.keyboard.y",
+      "modifier": "",
+      "group": "Maps & claims",
+      "label": "Minimap settings",
+      "note": ""
+    },
+    {
+      "name": "gui.xaero_toggle_map",
+      "key": "key.keyboard.y",
+      "modifier": "ALT",
+      "group": "Maps & claims",
+      "label": "Show/hide minimap",
+      "note": ""
+    },
+    {
+      "name": "gui.xaero_waypoints_key",
+      "key": "key.keyboard.u",
+      "modifier": "",
+      "group": "Maps & claims",
+      "label": "Waypoints list",
+      "note": ""
+    },
+    {
+      "name": "gui.xaero_new_waypoint",
+      "key": "key.keyboard.u",
+      "modifier": "ALT",
+      "group": "Maps & claims",
+      "label": "New waypoint",
+      "note": ""
+    },
+    {
+      "name": "gui.xaero_instant_waypoint",
+      "key": "key.keyboard.keypad.add",
+      "modifier": "",
+      "group": "Maps & claims",
+      "label": "Instant waypoint where you stand",
+      "note": "Xaero's default; laptops: Alt+U"
+    },
+    {
+      "name": "gui.xaero_zoom_in",
+      "key": "key.keyboard.equal",
+      "modifier": "",
+      "group": "Maps & claims",
+      "label": "Minimap zoom in",
+      "note": ""
+    },
+    {
+      "name": "gui.xaero_zoom_out",
+      "key": "key.keyboard.minus",
+      "modifier": "",
+      "group": "Maps & claims",
+      "label": "Minimap zoom out",
+      "note": ""
+    },
+    {
+      "name": "gui.xaero_pac_key_open_menu",
+      "key": "key.keyboard.apostrophe",
+      "modifier": "",
+      "group": "Maps & claims",
+      "label": "Claims & parties menu (Open Parties and Claims)",
+      "note": ""
+    },
+    {
+      "name": "gui.xaero_pac_key_open_party_screen",
+      "key": "key.keyboard.apostrophe",
+      "modifier": "ALT",
+      "group": "Maps & claims",
+      "label": "Party screen",
+      "note": ""
+    },
+    {
+      "name": "gui.xaero_quick_confirm",
+      "key": "key.keyboard.right.shift",
+      "modifier": "",
+      "group": "Maps & claims",
+      "label": "Quick confirm (map screens)",
+      "note": "Xaero's default"
+    },
+    {
+      "name": "gui.xaero_open_settings",
+      "key": "key.keyboard.unknown",
+      "modifier": "",
+      "group": "Maps & claims",
+      "label": "World map settings",
+      "note": "in the minimap/map settings"
+    },
+    {
+      "name": "gui.xaero_world_map_server_settings",
+      "key": "key.keyboard.unknown",
+      "modifier": "",
+      "group": "Maps & claims",
+      "label": "World map server settings",
+      "note": "in the minimap/map settings"
+    },
+    {
+      "name": "gui.xaero_map_zoom_in",
+      "key": "key.keyboard.unknown",
+      "modifier": "",
+      "group": "Maps & claims",
+      "label": "World map zoom in",
+      "note": "in the minimap/map settings"
+    },
+    {
+      "name": "gui.xaero_map_zoom_out",
+      "key": "key.keyboard.unknown",
+      "modifier": "",
+      "group": "Maps & claims",
+      "label": "World map zoom out",
+      "note": "in the minimap/map settings"
+    },
+    {
+      "name": "gui.xaero_toggle_dimension",
+      "key": "key.keyboard.unknown",
+      "modifier": "",
+      "group": "Maps & claims",
+      "label": "World map: other dimension",
+      "note": "in the minimap/map settings"
+    },
+    {
+      "name": "gui.xaero_minimap_server_profiles",
+      "key": "key.keyboard.unknown",
+      "modifier": "",
+      "group": "Maps & claims",
+      "label": "Minimap server profiles",
+      "note": "in the minimap/map settings"
+    },
+    {
+      "name": "gui.xaero_toggle_waypoints",
+      "key": "key.keyboard.unknown",
+      "modifier": "",
+      "group": "Maps & claims",
+      "label": "Toggle waypoints",
+      "note": "in the minimap/map settings"
+    },
+    {
+      "name": "gui.xaero_toggle_map_waypoints",
+      "key": "key.keyboard.unknown",
+      "modifier": "",
+      "group": "Maps & claims",
+      "label": "Toggle minimap waypoints",
+      "note": "in the minimap/map settings"
+    },
+    {
+      "name": "gui.xaero_toggle_slime",
+      "key": "key.keyboard.unknown",
+      "modifier": "",
+      "group": "Maps & claims",
+      "label": "Toggle slime chunks",
+      "note": "in the minimap/map settings"
+    },
+    {
+      "name": "gui.xaero_toggle_grid",
+      "key": "key.keyboard.unknown",
+      "modifier": "",
+      "group": "Maps & claims",
+      "label": "Toggle grid",
+      "note": "in the minimap/map settings"
+    },
+    {
+      "name": "gui.xaero_switch_waypoint_set",
+      "key": "key.keyboard.unknown",
+      "modifier": "",
+      "group": "Maps & claims",
+      "label": "Switch waypoint set",
+      "note": "in the minimap/map settings"
+    },
+    {
+      "name": "gui.xaero_display_all_sets",
+      "key": "key.keyboard.unknown",
+      "modifier": "",
+      "group": "Maps & claims",
+      "label": "Show all waypoint sets",
+      "note": "in the minimap/map settings"
+    },
+    {
+      "name": "gui.xaero_toggle_light_overlay",
+      "key": "key.keyboard.unknown",
+      "modifier": "",
+      "group": "Maps & claims",
+      "label": "Toggle light overlay",
+      "note": "in the minimap/map settings"
+    },
+    {
+      "name": "gui.xaero_toggle_entity_radar",
+      "key": "key.keyboard.unknown",
+      "modifier": "",
+      "group": "Maps & claims",
+      "label": "Toggle entity radar",
+      "note": "in the minimap/map settings"
+    },
+    {
+      "name": "gui.xaero_reverse_entity_radar",
+      "key": "key.keyboard.unknown",
+      "modifier": "",
+      "group": "Maps & claims",
+      "label": "Reverse entity radar",
+      "note": "in the minimap/map settings"
+    },
+    {
+      "name": "gui.xaero_toggle_manual_cave_mode",
+      "key": "key.keyboard.unknown",
+      "modifier": "",
+      "group": "Maps & claims",
+      "label": "Toggle cave mode",
+      "note": "in the minimap/map settings"
+    },
+    {
+      "name": "gui.xaero_alternative_list_players",
+      "key": "key.keyboard.unknown",
+      "modifier": "",
+      "group": "Maps & claims",
+      "label": "Alternative player list",
+      "note": "in the minimap/map settings"
+    },
+    {
+      "name": "gui.xaero_toggle_tracked_players_on_map",
+      "key": "key.keyboard.unknown",
+      "modifier": "",
+      "group": "Maps & claims",
+      "label": "Tracked players on map",
+      "note": "in the minimap/map settings"
+    },
+    {
+      "name": "gui.xaero_toggle_tracked_players_in_world",
+      "key": "key.keyboard.unknown",
+      "modifier": "",
+      "group": "Maps & claims",
+      "label": "Tracked players in world",
+      "note": "in the minimap/map settings"
+    },
+    {
+      "name": "gui.xaero_toggle_pac_chunk_claims",
+      "key": "key.keyboard.unknown",
+      "modifier": "",
+      "group": "Maps & claims",
+      "label": "Show claims on the minimap",
+      "note": "in the minimap/map settings"
+    },
+    {
+      "name": "key.ftbquests.quests",
+      "key": "key.keyboard.j",
+      "modifier": "ALT",
+      "group": "Quests & teams",
+      "label": "Quest book (FTB Quests)",
+      "note": "also the book button on the inventory screen"
+    },
+    {
+      "name": "key.ftbquests.cycle_pinned_tracker",
+      "key": "key.keyboard.unknown",
+      "modifier": "",
+      "group": "Quests & teams",
+      "label": "Show or hide the pinned-quest list",
+      "note": "pin quests in the book"
+    },
+    {
+      "name": "key.ftbteams.open_gui",
+      "key": "key.keyboard.unknown",
+      "modifier": "",
+      "group": "Quests & teams",
+      "label": "Party screen (FTB Teams)",
+      "note": "inventory button or /ftbteams"
+    },
+    {
+      "name": "key.sophisticatedbackpacks.open_backpack",
+      "key": "key.keyboard.b",
+      "modifier": "",
+      "group": "Inventory",
+      "label": "Open backpack",
+      "note": ""
+    },
+    {
+      "name": "key.sophisticatedbackpacks.inventory_interaction",
+      "key": "key.keyboard.b",
+      "modifier": "ALT",
+      "group": "Inventory",
+      "label": "Backpack: run inventory-interaction upgrades",
+      "note": ""
+    },
+    {
+      "name": "key.sophisticatedbackpacks.tool_swap",
+      "key": "key.keyboard.t",
+      "modifier": "ALT",
+      "group": "Inventory",
+      "label": "Backpack: swap to the right tool",
+      "note": ""
+    },
+    {
+      "name": "key.sophisticatedbackpacks.toggle_upgrade_1",
+      "key": "key.keyboard.1",
+      "modifier": "ALT",
+      "group": "Inventory",
+      "label": "Backpack: upgrade 1 on/off",
+      "note": ""
+    },
+    {
+      "name": "key.sophisticatedbackpacks.toggle_upgrade_2",
+      "key": "key.keyboard.2",
+      "modifier": "ALT",
+      "group": "Inventory",
+      "label": "Backpack: upgrade 2 on/off",
+      "note": ""
+    },
+    {
+      "name": "key.sophisticatedbackpacks.toggle_upgrade_3",
+      "key": "key.keyboard.3",
+      "modifier": "ALT",
+      "group": "Inventory",
+      "label": "Backpack: upgrade 3 on/off",
+      "note": ""
+    },
+    {
+      "name": "key.sophisticatedbackpacks.toggle_upgrade_4",
+      "key": "key.keyboard.4",
+      "modifier": "ALT",
+      "group": "Inventory",
+      "label": "Backpack: upgrade 4 on/off",
+      "note": ""
+    },
+    {
+      "name": "key.sophisticatedbackpacks.toggle_upgrade_5",
+      "key": "key.keyboard.5",
+      "modifier": "ALT",
+      "group": "Inventory",
+      "label": "Backpack: upgrade 5 on/off",
+      "note": ""
+    },
+    {
+      "name": "key.curios.open.desc",
+      "key": "key.keyboard.g",
+      "modifier": "",
+      "group": "Inventory",
+      "label": "Curios slots",
+      "note": ""
+    },
+    {
+      "name": "accessories.key.open_accessories_screen",
+      "key": "key.keyboard.h",
+      "modifier": "",
+      "group": "Inventory",
+      "label": "Accessories slots",
+      "note": ""
+    },
+    {
+      "name": "key.aether.open_accessories.desc",
+      "key": "key.keyboard.i",
+      "modifier": "",
+      "group": "Inventory",
+      "label": "Aether accessories",
+      "note": ""
+    },
+    {
+      "name": "quark.keybind.change_hotbar",
+      "key": "key.keyboard.grave.accent",
+      "modifier": "",
+      "group": "Inventory",
+      "label": "Hotbar swapper (hold ` then 1-3 or scroll)",
+      "note": ""
+    },
+    {
+      "name": "supplementaries.keybind.quiver",
+      "key": "key.keyboard.q",
+      "modifier": "ALT",
+      "group": "Inventory",
+      "label": "Quiver: choose arrow (hold)",
+      "note": ""
+    },
+    {
+      "name": "quark.keybind.sort_player",
+      "key": "key.keyboard.unknown",
+      "modifier": "",
+      "group": "Inventory",
+      "label": "Quark: sort inventory",
+      "note": "use the sort buttons, or middle-click in backpacks"
+    },
+    {
+      "name": "quark.keybind.sort_container",
+      "key": "key.keyboard.unknown",
+      "modifier": "",
+      "group": "Inventory",
+      "label": "Quark: sort container",
+      "note": "use the sort buttons"
+    },
+    {
+      "name": "quark.keybind.transfer_insert",
+      "key": "key.keyboard.unknown",
+      "modifier": "",
+      "group": "Inventory",
+      "label": "Quark: insert items",
+      "note": "use the buttons"
+    },
+    {
+      "name": "quark.keybind.transfer_extract",
+      "key": "key.keyboard.unknown",
+      "modifier": "",
+      "group": "Inventory",
+      "label": "Quark: extract items",
+      "note": "use the buttons"
+    },
+    {
+      "name": "key.carry.desc",
+      "key": "key.keyboard.unknown",
+      "modifier": "",
+      "group": "Inventory",
+      "label": "Carry On: pick up",
+      "note": "sneak + right-click with empty hands, as designed"
+    },
+    {
+      "name": "key.cataclysm.ability",
+      "key": "key.keyboard.c",
+      "modifier": "",
+      "group": "Combat & abilities",
+      "label": "Weapon ability (Cataclysm weapons)",
+      "note": "shares C with Simply Swords on purpose: only the weapon in your hand reacts"
+    },
+    {
+      "name": "key.simplyswords.mainhand_ability",
+      "key": "key.keyboard.c",
+      "modifier": "",
+      "group": "Combat & abilities",
+      "label": "Weapon ability (Simply Swords, main hand)",
+      "note": "shares C with Cataclysm on purpose"
+    },
+    {
+      "name": "key.simplyswords.offhand_ability",
+      "key": "key.keyboard.c",
+      "modifier": "ALT",
+      "group": "Combat & abilities",
+      "label": "Weapon ability (Simply Swords, off hand)",
+      "note": ""
+    },
+    {
+      "name": "key.cataclysm.helmet_ability",
+      "key": "key.keyboard.e",
+      "modifier": "ALT",
+      "group": "Combat & abilities",
+      "label": "Cataclysm helmet ability",
+      "note": ""
+    },
+    {
+      "name": "key.cataclysm.chestplate_ability",
+      "key": "key.keyboard.f",
+      "modifier": "ALT",
+      "group": "Combat & abilities",
+      "label": "Cataclysm chestplate ability",
+      "note": ""
+    },
+    {
+      "name": "key.cataclysm.boots_ability",
+      "key": "key.keyboard.v",
+      "modifier": "ALT",
+      "group": "Combat & abilities",
+      "label": "Cataclysm boots ability",
+      "note": ""
+    },
+    {
+      "name": "key.aether.invisibility_toggle.desc",
+      "key": "key.keyboard.i",
+      "modifier": "ALT",
+      "group": "Combat & abilities",
+      "label": "Aether: invisibility cloak on/off",
+      "note": ""
+    },
+    {
+      "name": "key.aether.gravitite_jump_ability.desc",
+      "key": "key.keyboard.space",
+      "modifier": "",
+      "group": "Combat & abilities",
+      "label": "Aether: gravitite jump",
+      "note": "same key as jump, as designed"
+    },
+    {
+      "name": "key.deeperdarker.boost",
+      "key": "key.keyboard.j",
+      "modifier": "",
+      "group": "Combat & abilities",
+      "label": "Soul Elytra boost",
+      "note": ""
+    },
+    {
+      "name": "key.deeperdarker.transmit",
+      "key": "key.keyboard.l",
+      "modifier": "ALT",
+      "group": "Combat & abilities",
+      "label": "Sculk Transmitter",
+      "note": ""
+    },
+    {
+      "name": "artifacts.key.night_vision_goggles.toggle",
+      "key": "key.keyboard.6",
+      "modifier": "ALT",
+      "group": "Combat & abilities",
+      "label": "Artifacts: night vision goggles on/off",
+      "note": ""
+    },
+    {
+      "name": "artifacts.key.universal_attractor.toggle",
+      "key": "key.keyboard.7",
+      "modifier": "ALT",
+      "group": "Combat & abilities",
+      "label": "Artifacts: universal attractor on/off",
+      "note": ""
+    },
+    {
+      "name": "artifacts.key.charm_of_shrinking.toggle",
+      "key": "key.keyboard.8",
+      "modifier": "ALT",
+      "group": "Combat & abilities",
+      "label": "Artifacts: charm of shrinking on/off",
+      "note": ""
+    },
+    {
+      "name": "artifacts.key.charm_of_sinking.toggle",
+      "key": "key.keyboard.9",
+      "modifier": "ALT",
+      "group": "Combat & abilities",
+      "label": "Artifacts: charm of sinking on/off",
+      "note": ""
+    },
+    {
+      "name": "artifacts.key.scarf_of_invisibility.toggle",
+      "key": "key.keyboard.0",
+      "modifier": "ALT",
+      "group": "Combat & abilities",
+      "label": "Artifacts: scarf of invisibility on/off",
+      "note": ""
+    },
+    {
+      "name": "artifacts.key.helium_flamingo.activate",
+      "key": "key.keyboard.minus",
+      "modifier": "ALT",
+      "group": "Combat & abilities",
+      "label": "Artifacts: helium flamingo",
+      "note": ""
+    },
+    {
+      "name": "keybinds.bettercombat.feint",
+      "key": "key.keyboard.unknown",
+      "modifier": "",
+      "group": "Combat & abilities",
+      "label": "Better Combat: feint",
+      "note": "rarely needed"
+    },
+    {
+      "name": "keybinds.bettercombat.toggle_mine_with_weapons",
+      "key": "key.keyboard.unknown",
+      "modifier": "",
+      "group": "Combat & abilities",
+      "label": "Better Combat: mine with weapons",
+      "note": "rarely needed"
+    },
+    {
+      "name": "key.doggytalents.whistle.1",
+      "key": "key.keyboard.unknown",
+      "modifier": "",
+      "label": "Dog whistle, hotkey 1 (Doggy Talents)",
+      "note": "the Whistle item does the same",
+      "group": "Combat & abilities"
+    },
+    {
+      "name": "key.doggytalents.whistle.2",
+      "key": "key.keyboard.unknown",
+      "modifier": "",
+      "label": "Dog whistle, hotkey 2 (Doggy Talents)",
+      "note": "the Whistle item does the same",
+      "group": "Combat & abilities"
+    },
+    {
+      "name": "key.doggytalents.whistle.3",
+      "key": "key.keyboard.unknown",
+      "modifier": "",
+      "label": "Dog whistle, hotkey 3 (Doggy Talents)",
+      "note": "the Whistle item does the same",
+      "group": "Combat & abilities"
+    },
+    {
+      "name": "key.doggytalents.whistle.4",
+      "key": "key.keyboard.unknown",
+      "modifier": "",
+      "label": "Dog whistle, hotkey 4 (Doggy Talents)",
+      "note": "the Whistle item does the same",
+      "group": "Combat & abilities"
+    },
+    {
+      "name": "quark.keybind.variant_selector",
+      "key": "key.keyboard.r",
+      "modifier": "",
+      "group": "Building & moving",
+      "label": "Block variant selector (hold)",
+      "note": "Quark's default"
+    },
+    {
+      "name": "quark.keybind.lock_rotation",
+      "key": "key.keyboard.k",
+      "modifier": "ALT",
+      "group": "Building & moving",
+      "label": "Rotation lock",
+      "note": ""
+    },
+    {
+      "name": "quark.keybind.autorun",
+      "key": "key.keyboard.w",
+      "modifier": "ALT",
+      "group": "Building & moving",
+      "label": "Walk automatically",
+      "note": ""
+    },
+    {
+      "name": "quark.keybind.shift_lock",
+      "key": "key.keyboard.unknown",
+      "modifier": "",
+      "group": "Building & moving",
+      "label": "Shift lock",
+      "note": "rarely needed"
+    },
+    {
+      "name": "create.keyinfo.rotate_menu",
+      "key": "key.keyboard.unknown",
+      "modifier": "",
+      "group": "Building & moving",
+      "label": "Create: block rotation menu",
+      "note": "use the wrench"
+    },
+    {
+      "name": "iris.keybind.toggleShaders",
+      "key": "key.keyboard.k",
+      "modifier": "",
+      "group": "Shaders (Iris)",
+      "label": "Shaders on/off",
+      "note": ""
+    },
+    {
+      "name": "iris.keybind.shaderPackSelection",
+      "key": "key.keyboard.o",
+      "modifier": "",
+      "group": "Shaders (Iris)",
+      "label": "Shader pack screen",
+      "note": ""
+    },
+    {
+      "name": "iris.keybind.reload",
+      "key": "key.keyboard.unknown",
+      "modifier": "",
+      "group": "Shaders (Iris)",
+      "label": "Reload shaders",
+      "note": "for shader authors"
+    },
+    {
+      "name": "iris.keybind.wireframe",
+      "key": "key.keyboard.unknown",
+      "modifier": "",
+      "group": "Shaders (Iris)",
+      "label": "Wireframe",
+      "note": "single-player debug"
+    },
+    {
+      "name": "key.simplytooltips.cycle_tab",
+      "key": "key.keyboard.tab",
+      "modifier": "",
+      "group": "Screens & info",
+      "label": "Next tooltip tab (in item tooltips)",
+      "note": ""
+    },
+    {
+      "name": "key.simplytooltips.capture_gif",
+      "key": "key.keyboard.unknown",
+      "modifier": "",
+      "group": "Screens & info",
+      "label": "Capture tooltip GIF",
+      "note": "debug"
+    },
+    {
+      "name": "key.dynamic_fps.toggle_forced",
+      "key": "key.keyboard.unknown",
+      "modifier": "",
+      "group": "Screens & info",
+      "label": "Dynamic FPS: force unfocused mode",
+      "note": "automatic"
+    },
+    {
+      "name": "key.dynamic_fps.toggle_disabled",
+      "key": "key.keyboard.unknown",
+      "modifier": "",
+      "group": "Screens & info",
+      "label": "Dynamic FPS: off",
+      "note": "automatic"
+    },
+    {
+      "name": "key.modernfix.config",
+      "key": "key.keyboard.unknown",
+      "modifier": "",
+      "group": "Screens & info",
+      "label": "ModernFix config",
+      "note": "Mods menu"
+    },
+    {
+      "name": "key.entityculling.toggle",
+      "key": "key.keyboard.unknown",
+      "modifier": "",
+      "group": "Screens & info",
+      "label": "Entity Culling debug toggle",
+      "note": "debug"
+    },
+    {
+      "name": "quark.keybind.narrator_readout",
+      "key": "key.keyboard.unknown",
+      "modifier": "",
+      "group": "Screens & info",
+      "label": "Quark narrator readout",
+      "note": ""
+    },
+    {
+      "name": "quark.keybind.narrator_full_readout",
+      "key": "key.keyboard.unknown",
+      "modifier": "",
+      "group": "Screens & info",
+      "label": "Quark narrator full readout",
+      "note": ""
+    },
+    {
+      "name": "key.exposure.camera_controls",
+      "key": "key.keyboard.unknown",
+      "modifier": "",
+      "label": "Camera controls (Exposure)",
+      "note": "Sneak opens them while holding a camera",
+      "group": "Screens & info"
+    },
+    {
+      "name": "quark.emote.no",
+      "key": "key.keyboard.unknown",
+      "modifier": "",
+      "group": "Emotes",
+      "label": "Emote: no",
+      "note": "Quark emote buttons are in the chat screen"
+    },
+    {
+      "name": "quark.emote.yes",
+      "key": "key.keyboard.unknown",
+      "modifier": "",
+      "group": "Emotes",
+      "label": "Emote: yes",
+      "note": "Quark emote buttons are in the chat screen"
+    },
+    {
+      "name": "quark.emote.wave",
+      "key": "key.keyboard.unknown",
+      "modifier": "",
+      "group": "Emotes",
+      "label": "Emote: wave",
+      "note": "Quark emote buttons are in the chat screen"
+    },
+    {
+      "name": "quark.emote.salute",
+      "key": "key.keyboard.unknown",
+      "modifier": "",
+      "group": "Emotes",
+      "label": "Emote: salute",
+      "note": "Quark emote buttons are in the chat screen"
+    },
+    {
+      "name": "quark.emote.cheer",
+      "key": "key.keyboard.unknown",
+      "modifier": "",
+      "group": "Emotes",
+      "label": "Emote: cheer",
+      "note": "Quark emote buttons are in the chat screen"
+    },
+    {
+      "name": "quark.emote.clap",
+      "key": "key.keyboard.unknown",
+      "modifier": "",
+      "group": "Emotes",
+      "label": "Emote: clap",
+      "note": "Quark emote buttons are in the chat screen"
+    },
+    {
+      "name": "quark.emote.think",
+      "key": "key.keyboard.unknown",
+      "modifier": "",
+      "group": "Emotes",
+      "label": "Emote: think",
+      "note": "Quark emote buttons are in the chat screen"
+    },
+    {
+      "name": "quark.emote.point",
+      "key": "key.keyboard.unknown",
+      "modifier": "",
+      "group": "Emotes",
+      "label": "Emote: point",
+      "note": "Quark emote buttons are in the chat screen"
+    },
+    {
+      "name": "quark.emote.shrug",
+      "key": "key.keyboard.unknown",
+      "modifier": "",
+      "group": "Emotes",
+      "label": "Emote: shrug",
+      "note": "Quark emote buttons are in the chat screen"
+    },
+    {
+      "name": "quark.emote.headbang",
+      "key": "key.keyboard.unknown",
+      "modifier": "",
+      "group": "Emotes",
+      "label": "Emote: headbang",
+      "note": "Quark emote buttons are in the chat screen"
+    },
+    {
+      "name": "quark.emote.weep",
+      "key": "key.keyboard.unknown",
+      "modifier": "",
+      "group": "Emotes",
+      "label": "Emote: weep",
+      "note": "Quark emote buttons are in the chat screen"
+    },
+    {
+      "name": "quark.emote.facepalm",
+      "key": "key.keyboard.unknown",
+      "modifier": "",
+      "group": "Emotes",
+      "label": "Emote: facepalm",
+      "note": "Quark emote buttons are in the chat screen"
+    },
+    {
+      "name": "quark.keybind.patreon_emote.dance",
+      "key": "key.keyboard.unknown",
+      "modifier": "",
+      "group": "Emotes",
+      "label": "Emote: dance (Patreon)",
+      "note": "Quark emote buttons are in the chat screen"
+    },
+    {
+      "name": "quark.keybind.patreon_emote.tpose",
+      "key": "key.keyboard.unknown",
+      "modifier": "",
+      "group": "Emotes",
+      "label": "Emote: tpose (Patreon)",
+      "note": "Quark emote buttons are in the chat screen"
+    },
+    {
+      "name": "quark.keybind.patreon_emote.dab",
+      "key": "key.keyboard.unknown",
+      "modifier": "",
+      "group": "Emotes",
+      "label": "Emote: dab (Patreon)",
+      "note": "Quark emote buttons are in the chat screen"
+    },
+    {
+      "name": "quark.keybind.patreon_emote.jet",
+      "key": "key.keyboard.unknown",
+      "modifier": "",
+      "group": "Emotes",
+      "label": "Emote: jet (Patreon)",
+      "note": "Quark emote buttons are in the chat screen"
+    },
+    {
+      "name": "quark.keybind.patreon_emote.exorcist",
+      "key": "key.keyboard.unknown",
+      "modifier": "",
+      "group": "Emotes",
+      "label": "Emote: exorcist (Patreon)",
+      "note": "Quark emote buttons are in the chat screen"
+    },
+    {
+      "name": "quark.keybind.patreon_emote.zombie",
+      "key": "key.keyboard.unknown",
+      "modifier": "",
+      "group": "Emotes",
+      "label": "Emote: zombie (Patreon)",
+      "note": "Quark emote buttons are in the chat screen"
+    },
+    {
+      "name": "key.emotecraft.fastchoose",
+      "key": "key.keyboard.p",
+      "modifier": "ALT",
+      "label": "Emote wheel (Emotecraft)",
+      "note": "Emotecraft's own default, B, is the backpack",
+      "group": "Emotes"
+    },
+    {
+      "name": "key.emotecraft.stop",
+      "key": "key.keyboard.unknown",
+      "modifier": "",
+      "label": "Stop the emote (Emotecraft)",
+      "note": "moving stops an emote too",
+      "group": "Emotes"
+    },
+    {
+      "name": "key.emotecraft.debug",
+      "key": "key.keyboard.unknown",
+      "modifier": "",
+      "label": "Emotecraft debug",
+      "note": "for emote makers",
+      "group": "Emotes"
+    }
+  ]
+}

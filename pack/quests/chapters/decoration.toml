@@ -1,0 +1,178 @@
+title = "Furniture and decoration"
+subtitle = "Chairs, kitchens, windows, roofs, and new looks for vanilla blocks"
+icon = "handcrafted:oak_chair"
+xp = 50
+
+[[quest]]
+key = "start"
+title = "Make it a home"
+needs = "welcome:welcome"
+shape = "gear"
+text = [
+  "Four furniture mods (Handcrafted, Macaw's Furniture, Windows and Roofs, Another Furniture), Chipped's",
+  "workbenches for new looks for vanilla blocks, and Amendments' small touches.",
+  "",
+  "Most furniture comes in every kind of wood. These quests ask for oak; build with whatever you like.",
+  "To see everything one mod makes, type @ and its name in JEI's search box: @handcrafted, @macaw, @another.",
+]
+check = "Let's decorate"
+reward = false
+
+# Handcrafted
+[[quest]]
+key = "hc_seat"
+title = "Have a seat"
+needs = "start"
+text = "Handcrafted's chairs and tables. Right-click a chair to sit on it."
+items = ["handcrafted:oak_chair*2", "handcrafted:oak_table"]
+
+[[quest]]
+key = "hc_couch"
+title = "Living room"
+needs = "hc_seat"
+items = ["handcrafted:oak_couch", "handcrafted:oak_side_table"]
+
+[[quest]]
+key = "hc_bedroom"
+title = "Bedroom"
+needs = "hc_seat"
+text = "A fancy bed and a nightstand to go with it."
+items = ["handcrafted:oak_fancy_bed", "handcrafted:oak_nightstand"]
+
+[[quest]]
+key = "hc_kitchen"
+title = "Counter space"
+needs = "hc_seat"
+items = ["handcrafted:oak_counter*4", "handcrafted:oak_cupboard*2"]
+
+[[quest]]
+key = "hc_crockery"
+title = "Set the table"
+needs = "hc_kitchen"
+text = "Plates and cups go on tables and counters."
+items = ["handcrafted:white_plate*4", "handcrafted:white_cup*4"]
+
+# Macaw's
+[[quest]]
+key = "mcw_furniture"
+title = "Study"
+needs = "start"
+text = "Macaw's Furniture: wardrobes, desks, drawers and bookshelves in every wood."
+items = ["mcwfurnitures:oak_desk", "mcwfurnitures:oak_wardrobe"]
+
+[[quest]]
+key = "mcw_kitchen"
+title = "Fitted kitchen"
+needs = "mcw_furniture"
+items = ["mcwfurnitures:oak_kitchen_cabinet*4", "mcwfurnitures:oak_kitchen_sink"]
+
+[[quest]]
+key = "mcw_windows"
+title = "Windows and curtains"
+needs = "start"
+text = "Macaw's Windows: windows, curtains, shutters and blinds."
+items = ["mcwwindows:oak_window*4", "mcwwindows:white_curtain*2"]
+
+[[quest]]
+key = "mcw_shutters"
+title = "Shutters"
+needs = "mcw_windows"
+optional = true
+items = ["mcwwindows:oak_shutter*4", "mcwwindows:oak_blinds*2"]
+
+[[quest]]
+key = "mcw_gothic"
+title = "Gothic"
+needs = "mcw_windows"
+optional = true
+text = "Arched stone windows, for a castle or a church."
+item = "mcwwindows:stone_brick_gothic*4"
+
+[[quest]]
+key = "mcw_roof"
+title = "A proper roof"
+needs = "start"
+text = [
+  "Macaw's Roofs: roof blocks in many materials and shapes (plain, steep, lower, top and attic)",
+  "that fit together into a real roof.",
+]
+item = "mcwroofs:oak_planks_roof*32"
+
+[[quest]]
+key = "mcw_thatch"
+title = "Thatched cottage"
+needs = "mcw_roof"
+optional = true
+item = "mcwroofs:thatch_roof*32"
+
+[[quest]]
+key = "mcw_gutters"
+title = "Gutters"
+needs = "mcw_roof"
+optional = true
+item = "mcwroofs:gutter_base*8"
+
+# Another Furniture
+[[quest]]
+key = "af_shelves"
+title = "Shelves and flower boxes"
+needs = "start"
+text = "Another Furniture: shelves, flower boxes, sofas, lamps, stools and more."
+items = ["another_furniture:oak_shelf*2", "another_furniture:oak_flower_box*2"]
+
+[[quest]]
+key = "af_sofa"
+title = "Sofa and lamp"
+needs = "af_shelves"
+items = ["another_furniture:white_sofa*2", "another_furniture:white_lamp"]
+
+[[quest]]
+key = "af_shop"
+title = "Open for business"
+needs = "af_shelves"
+optional = true
+text = "Tall stools at the counter and a bell to ring for service."
+items = ["another_furniture:white_tall_stool*3", "another_furniture:service_bell"]
+
+# Chipped
+[[quest]]
+key = "chipped_bench"
+title = "A new look"
+needs = "start"
+text = [
+  "Chipped's workbenches turn a block into one of its many variants: put the block in and pick a look.",
+  "Each workbench takes different blocks. Press U on a workbench in JEI to see which.",
+]
+item = "chipped:mason_table"
+
+[[quest]]
+key = "chipped_all"
+title = "The full workshop"
+needs = "chipped_bench"
+text = "All seven Chipped workbenches."
+items = ["chipped:mason_table", "chipped:carpenters_table", "chipped:loom_table", "chipped:glassblower",
+         "chipped:botanist_workbench", "chipped:alchemy_bench", "chipped:tinkering_table"]
+xp_levels = 5
+
+# Amendments
+[[quest]]
+key = "amendments"
+title = "Small touches"
+needs = "start"
+mods = ["amendments"]
+text = [
+  "Amendments lets vanilla blocks do a little more: lanterns hang on walls, candles sit on skulls,",
+  "banners hang from ceilings and flower pots hang from above. Try one.",
+]
+check = "I tried one"
+
+[[quest]]
+key = "furnished"
+title = "Fully furnished"
+needs = ["hc_couch", "hc_bedroom", "hc_crockery", "mcw_kitchen", "mcw_windows", "mcw_roof", "af_sofa", "chipped_bench"]
+shape = "hexagon"
+text = "Every room has furniture, the windows have curtains and the roof is on. Time for a housewarming."
+check = "Our home is furnished"
+loot = "minecraft:chests/woodland_mansion"
+loot_title = "A housewarming gift"
+xp_levels = 5

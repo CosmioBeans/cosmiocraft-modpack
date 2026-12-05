@@ -1,0 +1,157 @@
+title = "Mowzie's Mobs"
+subtitle = "Bosses with personality, all over the overworld"
+icon = "mowziesmobs:wrought_helmet"
+xp = 100
+
+[[quest]]
+key = "start"
+title = "Mowzie's Mobs"
+needs = "gear_combat:swing"
+shape = "gear"
+text = [
+  "Mowzie's Mobs are big, clever fights. Each has a tell: watch it before you swing.",
+  "This chapter walks through them, from the easy ones to the bosses.",
+]
+advancement = "mowziesmobs:root"
+
+[[quest]]
+key = "foliaath"
+title = "Foliaath"
+needs = "start"
+text = "A carnivorous plant in jungles. It hides as a bush until you're close."
+advancement = "mowziesmobs:kill_foliaath"
+
+[[quest]]
+key = "grottol"
+title = "Grottol"
+needs = "start"
+text = "A shy little crystal creature in deep caves. It runs, so be quick."
+advancement = "mowziesmobs:kill_grottol"
+
+[[quest]]
+key = "grottol_tricks"
+title = "Lucky grottol"
+needs = "grottol"
+optional = true
+text = "Kill a grottol with a Fortune pickaxe."
+advancement = "mowziesmobs:kill_grottol_fortune"
+
+[[quest]]
+key = "wrought_chamber"
+title = "The wrought chamber"
+needs = "start"
+text = "Deep underground, a sealed room with a suit of armor in it. It isn't empty."
+structure = "mowziesmobs:wrought_chamber"
+
+[[quest]]
+key = "wroughtnaut"
+title = "Ferrous Wroughtnaut"
+needs = "wrought_chamber"
+shape = "hexagon"
+text = "Dodge its axe, then hit it in the back while the axe is stuck."
+advancement = "mowziesmobs:kill_ferrous_wroughtnaut"
+xp_levels = 10
+
+[[quest]]
+key = "wrought_axe"
+title = "The wrought axe"
+needs = "wroughtnaut"
+item = "mowziesmobs:wrought_axe"
+
+[[quest]]
+key = "grove"
+title = "Umvuthana grove"
+needs = "start"
+text = "Masked Umvuthana live in groves in the savanna. Sneak in."
+advancement = "mowziesmobs:sneak_grove"
+
+[[quest]]
+key = "raptor"
+title = "Umvuthana raptor"
+needs = "grove"
+text = "The raptor leads each pack."
+advancement = "mowziesmobs:kill_umvuthana_raptor"
+
+[[quest]]
+key = "suns_blessing"
+title = "Sun's blessing"
+needs = "grove"
+optional = true
+advancement = "mowziesmobs:suns_blessing"
+
+[[quest]]
+key = "umvuthi"
+title = "Umvuthi"
+needs = "raptor"
+shape = "hexagon"
+text = "The grove's chief, with the power of the sun."
+advancement = "mowziesmobs:kill_umvuthi"
+loot = "mowziesmobs:chests/umvuthana_grove_chest"
+loot_title = "Grove treasure"
+xp_levels = 15
+
+[[quest]]
+key = "ice_crystal"
+title = "Steal the ice crystal"
+needs = "start"
+text = "The Frostmaw sleeps in the snow with a crystal beside it. Take it without waking it."
+advancement = "mowziesmobs:steal_ice_crystal"
+
+[[quest]]
+key = "frostmaw"
+title = "Frostmaw"
+needs = "start"
+shape = "hexagon"
+text = "A huge ice ape. Keep moving, and stay out of its breath."
+advancement = "mowziesmobs:kill_frostmaw"
+xp_levels = 15
+
+[[quest]]
+key = "naga"
+title = "Naga"
+needs = "start"
+text = "Flying sea serpents nest in coastal cliffs. Shoot them down or hit them when they land."
+advancement = "mowziesmobs:kill_naga"
+
+[[quest]]
+key = "naga_fang"
+title = "Naga fang"
+needs = "naga"
+optional = true
+item = "mowziesmobs:naga_fang*2"
+
+[[quest]]
+key = "bluff"
+title = "Bluff"
+needs = "start"
+advancement = "mowziesmobs:kill_bluff"
+
+[[quest]]
+key = "elokosa"
+title = "Elokosa howler"
+needs = "start"
+advancement = "mowziesmobs:kill_elokosa_howler"
+
+[[quest]]
+key = "monastery"
+title = "The sculptor's monastery"
+needs = "start"
+text = "High in the mountains. The Sculptor sets a climbing challenge."
+structure = "mowziesmobs:monastery"
+
+[[quest]]
+key = "sculptor"
+title = "The Sculptor's challenge"
+needs = "monastery"
+shape = "hexagon"
+advancement = "mowziesmobs:sculptor_challenge"
+loot = "mowziesmobs:chests/monastery_chest"
+loot_title = "Monastery treasure"
+xp_levels = 15
+
+[[quest]]
+key = "blowgun"
+title = "Blowgun"
+needs = "grove"
+optional = true
+item = "mowziesmobs:blowgun"

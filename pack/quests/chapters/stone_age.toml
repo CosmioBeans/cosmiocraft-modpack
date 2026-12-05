@@ -1,0 +1,99 @@
+title = "First days"
+subtitle = "From punching trees to diamonds"
+icon = "minecraft:stone_pickaxe"
+xp = 25
+
+[[quest]]
+key = "wood"
+title = "Wood and a workbench"
+needs = "welcome:welcome"
+text = "Logs make planks, planks make a crafting table. Everything starts here."
+item = "minecraft:crafting_table"
+
+[[quest]]
+key = "stone_tools"
+title = "The Stone Age"
+needs = "wood"
+text = "Swap your wooden pickaxe for a stone one."
+advancement = "minecraft:story/upgrade_tools"
+
+[[quest]]
+key = "bed"
+title = "Sleep it off"
+needs = "wood"
+text = "Three wool and three planks make a bed. Sleeping sets your spawn point and skips the night."
+advancement = "minecraft:adventure/sleep_in_bed"
+
+[[quest]]
+key = "torches"
+title = "Light the way"
+needs = "stone_tools"
+text = "Monsters spawn in the dark. Coal (or charcoal) and sticks make torches."
+item = "minecraft:torch*32"
+
+[[quest]]
+key = "iron"
+title = "Acquire hardware"
+needs = "stone_tools"
+text = "Smelt raw iron in a furnace."
+advancement = "minecraft:story/smelt_iron"
+
+[[quest]]
+key = "iron_tools"
+title = "Isn't it iron pick"
+needs = "iron"
+advancement = "minecraft:story/iron_tools"
+
+[[quest]]
+key = "armor"
+title = "Suit up"
+needs = "iron"
+text = "Any piece of iron armor."
+advancement = "minecraft:story/obtain_armor"
+
+[[quest]]
+key = "shield"
+title = "Hold the line"
+needs = "iron"
+text = "A shield blocks arrows, creeper blasts and the worst of a sword swing."
+item = "minecraft:shield"
+
+[[quest]]
+key = "bucket"
+title = "Hot stuff"
+needs = "iron"
+text = "Fill a bucket with lava. Fuel for days, or a moat."
+advancement = "minecraft:story/lava_bucket"
+
+[[quest]]
+key = "obsidian"
+title = "Ice bucket challenge"
+needs = "bucket"
+text = "Water on still lava makes obsidian. You'll need ten for a Nether portal."
+advancement = "minecraft:story/form_obsidian"
+
+[[quest]]
+key = "diamonds"
+title = "Diamonds!"
+needs = "iron_tools"
+text = "Dig deep. Diamonds are most common far below sea level."
+advancement = "minecraft:story/mine_diamond"
+xp = 100
+
+[[quest]]
+key = "enchant"
+title = "Enchanter"
+needs = "diamonds"
+text = "An enchanting table needs a book, diamonds and obsidian. Surround it with bookshelves for better enchantments."
+advancement = "minecraft:story/enchant_item"
+
+[[quest]]
+key = "diamond_gear"
+title = "Cover me with diamonds"
+needs = "diamonds"
+shape = "hexagon"
+text = "Any piece of diamond armor. You're ready for what's out there."
+advancement = "minecraft:story/shiny_gear"
+loot = "minecraft:chests/village/village_weaponsmith"
+loot_title = "A blacksmith's crate"
+xp = 100

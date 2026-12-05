@@ -1,0 +1,94 @@
+title = "Bounty boards"
+subtitle = "Bountiful: jobs posted on village boards, with rewards"
+icon = "bountiful:bountyboard"
+xp = 75
+
+[[quest]]
+key = "board"
+title = "The bounty board"
+needs = "welcome:welcome"
+text = [
+  "Bountiful puts bounty boards in villages, and you can craft one (it takes a diamond).",
+  "Take a bounty from the board: bring the items or kill the mobs it asks for before time runs out.",
+]
+advancement = "bountiful:bountiful/bounty_taken"
+
+[[quest]]
+key = "first"
+title = "Honest pay for honest work"
+needs = "board"
+text = "Right-click a bounty board with the finished bounty to claim its reward."
+advancement = "bountiful:bountiful/bounty_complete"
+xp = 100
+
+[[quest]]
+key = "ten"
+title = "Regular"
+needs = "first"
+text = "Finish ten bounties."
+stat = "bountiful:bounties_done"
+value = 10
+xp_levels = 5
+
+[[quest]]
+key = "fifty"
+title = "Local legend"
+needs = "ten"
+shape = "hexagon"
+text = "Finish fifty bounties."
+stat = "bountiful:bounties_done"
+value = 50
+loot = "minecraft:chests/village/village_weaponsmith"
+loot_title = "The village's thanks"
+xp_levels = 15
+
+[[quest]]
+key = "decree"
+title = "Town crier"
+needs = "first"
+text = [
+  "Decrees decide what kind of bounties a board posts: farming, fishing, mob hunting, masonry and more.",
+  "Craft one and put it on a board.",
+]
+advancement = "bountiful:bountiful/town_crier"
+
+[[quest]]
+key = "printing_press"
+title = "Printing press"
+needs = "decree"
+optional = true
+text = "Combine two decrees at an anvil."
+advancement = "bountiful:bountiful/printing_press"
+
+[[quest]]
+key = "all_decrees"
+title = "95 theses"
+needs = "printing_press"
+optional = true
+text = "Put every kind of decree on one bounty board at once."
+advancement = "bountiful:bountiful/ninety_five_theses"
+xp_levels = 10
+
+[[quest]]
+key = "rush"
+title = "Rush order"
+needs = "first"
+optional = true
+text = "Finish a bounty in under a minute."
+advancement = "bountiful:bountiful/rush_order"
+
+[[quest]]
+key = "procrastinator"
+title = "Master procrastinator"
+needs = "first"
+optional = true
+text = "Finish a bounty with less than ten seconds left."
+advancement = "bountiful:bountiful/procrastinator"
+
+[[quest]]
+key = "fetch"
+title = "Just a 'fetch' quest"
+needs = ["first", "dogs:train"]
+optional = true
+text = "Have a pet kill a mob for a bounty."
+advancement = "bountiful:bountiful/fetch_quest"

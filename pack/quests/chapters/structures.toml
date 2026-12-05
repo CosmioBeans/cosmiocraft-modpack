@@ -1,0 +1,269 @@
+title = "Structures"
+subtitle = "Villages, ruins, towers and temples"
+icon = "explorerscompass:explorerscompass"
+xp = 60
+
+[[quest]]
+key = "explorers_compass"
+title = "Explorer's Compass"
+needs = "welcome:welcome"
+text = [
+  "Craft an Explorer's Compass, right-click it and pick a structure: it points the way.",
+  "Every structure in this book can be found with it.",
+]
+advancement = "explorerscompass:explorers_compass"
+
+[[quest]]
+key = "village"
+title = "Village life"
+needs = "welcome:welcome"
+text = "Towns and Towers rebuilt the villages in many new styles, from Tudor to Mediterranean."
+structure = "#minecraft:village"
+
+[[quest]]
+key = "town"
+title = "A proper town"
+needs = "village"
+optional = true
+text = "Towns and Towers' biggest villages."
+structure = "#towns_and_towers:town"
+
+[[quest]]
+key = "trade"
+title = "What a deal!"
+needs = "village"
+text = "Trade with a villager."
+advancement = "minecraft:adventure/trade"
+
+[[quest]]
+key = "tavern"
+title = "Pull up a chair"
+needs = "village"
+text = "Dungeons and Taverns builds taverns out in the wild. The barkeep has jobs for you."
+advancement = "nova_structures:adventure/find_tavern"
+
+[[quest]]
+key = "tavern_quest"
+title = "On the house"
+needs = "tavern"
+text = "Finish one of the tavern's quests."
+advancement = "nova_structures:adventure/tavern_quest"
+loot = "minecraft:chests/village/village_weaponsmith"
+loot_title = "The barkeep's thanks"
+
+[[quest]]
+key = "outpost"
+title = "Bad neighbours"
+needs = "village"
+text = "Pillager outposts come in many styles too. Watch for the banner carrier."
+structure = "#minecraft:pillager_outpost"
+
+[[quest]]
+key = "voluntary_exile"
+title = "Voluntary exile"
+needs = "outpost"
+text = "Kill a raid captain. Careful: drinking the ominous bottle starts a raid at the next village."
+advancement = "minecraft:adventure/voluntary_exile"
+
+[[quest]]
+key = "hero"
+title = "Hero of the village"
+needs = "voluntary_exile"
+shape = "hexagon"
+text = "Defend a village from a raid, start to finish."
+advancement = "minecraft:adventure/hero_of_the_village"
+loot = "minecraft:chests/pillager_outpost"
+loot_title = "Pillager plunder"
+xp_levels = 10
+
+[[quest]]
+key = "mineshaft"
+title = "Down the mine"
+needs = "explorers_compass"
+text = "YUNG's Better Mineshafts: proper timber supports, minecarts and ore deposits."
+structure = "#bettermineshafts:better_mineshafts"
+
+[[quest]]
+key = "desert_temple"
+title = "Desert temple"
+needs = "explorers_compass"
+text = "YUNG's Better Desert Temples: puzzles, traps and a pharaoh's tomb."
+structure = "betterdeserttemples:desert_temple"
+
+[[quest]]
+key = "desert_temple_clear"
+title = "Tomb raider"
+needs = "desert_temple"
+text = "Clear the temple."
+advancement = "betterdeserttemples:temple_clear"
+loot = "minecraft:chests/desert_pyramid"
+loot_title = "Pharaoh's gold"
+
+[[quest]]
+key = "jungle_temple"
+title = "Jungle temple"
+needs = "explorers_compass"
+text = "YUNG's Better Jungle Temples: mind the traps."
+structure = "betterjungletemples:jungle_temple"
+loot = "minecraft:chests/jungle_temple"
+loot_title = "Jungle treasure"
+
+[[quest]]
+key = "witch_hut"
+title = "Witch hut"
+needs = "explorers_compass"
+structure = "betterwitchhuts:witch_hut"
+
+[[quest]]
+key = "monument"
+title = "Ocean monument"
+needs = "explorers_compass"
+text = "YUNG's Better Ocean Monuments. Bring water breathing; the guardians hit hard."
+structure = "betteroceanmonuments:ocean_monument"
+
+[[quest]]
+key = "elder_guardian"
+title = "The elder"
+needs = "monument"
+kill = "minecraft:elder_guardian"
+loot = "minecraft:chests/underwater_ruin_big"
+loot_title = "Sunken treasure"
+
+[[quest]]
+key = "stronghold"
+title = "Stronghold"
+needs = "explorers_compass"
+text = [
+  "YUNG's Better Strongholds hide the End portal. Eyes of ender point the way.",
+  "The End chapter starts here.",
+]
+structure = "betterstrongholds:stronghold"
+loot = "minecraft:chests/stronghold_library"
+loot_title = "Forgotten books"
+
+[[quest]]
+key = "bridges"
+title = "Over the river"
+needs = "explorers_compass"
+mods = ["yungs-bridges", "yungs-extras"]
+text = [
+  "YUNG's Bridges span rivers with stone and wooden bridges.",
+  "YUNG's Extras scatters little things around the world: wells, ruins, desert decorations.",
+]
+check = "We crossed a YUNG's bridge"
+
+[[quest]]
+key = "structory"
+title = "Ruins and outcasts"
+needs = "explorers_compass"
+text = "Structory adds ruins, graveyards, old manors and the camps of outcast villagers."
+structure = "structory:old_manor"
+
+[[quest]]
+key = "graveyard"
+title = "Graveyard"
+needs = "structory"
+optional = true
+structure = "structory:graveyard"
+
+[[quest]]
+key = "wizard_tower"
+title = "Wizard tower"
+needs = "explorers_compass"
+text = "Structory: Towers puts towers all over the world. This one belongs to a wizard."
+structure = "structory_towers:wizard_tower"
+
+[[quest]]
+key = "lighthouse"
+title = "Lighthouse"
+needs = "wizard_tower"
+optional = true
+structure = "structory_towers:lighthouse"
+
+[[quest]]
+key = "firewatch"
+title = "Firewatch"
+needs = "explorers_compass"
+text = "Dungeons and Taverns fire towers stand in forests of every kind."
+structure = "#nova_structures:firewatch_tower"
+
+[[quest]]
+key = "illager_manor"
+title = "Illager manor"
+needs = "outpost"
+text = "Dungeons and Taverns' illager manors are smaller than mansions, but just as nasty."
+advancement = "nova_structures:adventure/find_illager_manor"
+
+[[quest]]
+key = "mansion"
+title = "Woodland mansion"
+needs = "illager_manor"
+text = "Deep in a dark forest. Cartographers sell maps to it."
+structure = "minecraft:mansion"
+loot = "minecraft:chests/illager_mansion/secret_room"
+loot_title = "The mansion's secret"
+
+[[quest]]
+key = "all_illager"
+title = "Illager hunter"
+needs = ["mansion", "illager_manor", "outpost"]
+optional = true
+text = "Find every kind of illager structure Dungeons and Taverns knows of."
+advancement = "nova_structures:adventure/find_all_illager_structures"
+xp_levels = 15
+
+[[quest]]
+key = "trail_ruins"
+title = "Trail ruins"
+needs = "explorers_compass"
+text = "Brush the suspicious gravel for sherds and trims."
+advancement = "minecraft:adventure/salvage_sherd"
+
+[[quest]]
+key = "shipwreck"
+title = "Shipwrecked"
+needs = "explorers_compass"
+structure = "#minecraft:shipwreck"
+
+[[quest]]
+key = "buried_treasure"
+title = "X marks the spot"
+needs = "shipwreck"
+text = "Shipwreck maps lead to buried treasure, and a heart of the sea."
+item = "minecraft:heart_of_the_sea"
+
+[[quest]]
+key = "igloo"
+title = "Igloo"
+needs = "explorers_compass"
+optional = true
+text = "Check under the carpet."
+structure = "minecraft:igloo"
+
+[[quest]]
+key = "own_loot"
+title = "Everyone gets loot"
+needs = "explorers_compass"
+mods = ["lootr"]
+text = [
+  "Lootr gives every player their own copy of each structure chest, so nobody misses out.",
+  "Open your first one.",
+]
+advancement = "lootr:1chest"
+
+[[quest]]
+key = "loot_25"
+title = "Treasure hunter"
+needs = "own_loot"
+advancement = "lootr:25loot"
+
+[[quest]]
+key = "loot_100"
+title = "Treasure hoarder"
+needs = "loot_25"
+shape = "hexagon"
+text = "Open a hundred loot containers."
+advancement = "lootr:100loot"
+loot = "minecraft:chests/buried_treasure"
+loot_title = "A treasure chest of your own"
+xp_levels = 15

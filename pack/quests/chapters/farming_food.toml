@@ -1,0 +1,153 @@
+title = "Farming and food"
+subtitle = "Crops, animals and Farmer's Delight cooking"
+icon = "farmersdelight:cooking_pot"
+xp = 40
+mods = ["farmers-delight"]
+
+[[quest]]
+key = "seeds"
+title = "A seedy place"
+needs = "welcome:welcome"
+text = "Plant any seed. Hoe the dirt next to water first."
+advancement = "minecraft:husbandry/plant_seed"
+
+[[quest]]
+key = "bread"
+title = "Daily bread"
+needs = "seeds"
+item = "minecraft:bread*16"
+
+[[quest]]
+key = "breed"
+title = "The parrots and the bats"
+needs = "seeds"
+text = "Breed two animals with their favourite food."
+advancement = "minecraft:husbandry/breed_an_animal"
+
+[[quest]]
+key = "fish"
+title = "Fishy business"
+needs = "seeds"
+text = "Catch a fish with a rod."
+advancement = "minecraft:husbandry/fishy_business"
+
+[[quest]]
+key = "honey"
+title = "Bee our guest"
+needs = "breed"
+text = "Use a campfire under a hive to calm the bees, then collect honey or honeycomb."
+advancement = "minecraft:husbandry/safely_harvest_honey"
+
+[[quest]]
+key = "wild_crops"
+title = "Wild crops"
+needs = "seeds"
+text = [
+  "Farmer's Delight hides wild cabbages, tomatoes, onions and rice around the world.",
+  "Break one for seeds you can plant.",
+]
+advancement = "farmersdelight:main/get_fd_seed"
+
+[[quest]]
+key = "knife"
+title = "Sharp knife"
+needs = "seeds"
+text = "Knives harvest straw from grass and cut food into slices."
+advancement = "farmersdelight:main/craft_knife"
+
+[[quest]]
+key = "cutting_board"
+title = "Mise en place"
+needs = "knife"
+text = "Place food on a cutting board and use a knife on it."
+advancement = "farmersdelight:main/use_cutting_board"
+
+[[quest]]
+key = "straw"
+title = "Straw harvest"
+needs = "knife"
+text = "Cut tall grass or wheat with a knife for straw."
+advancement = "farmersdelight:main/harvest_straw"
+
+[[quest]]
+key = "cooking_pot"
+title = "Something's cooking"
+needs = "cutting_board"
+text = "The cooking pot makes soups, stews and meals. Put it over a heat source like a campfire or stove."
+advancement = "farmersdelight:main/place_cooking_pot"
+
+[[quest]]
+key = "skillet"
+title = "Sizzle"
+needs = "cutting_board"
+text = "A skillet cooks on a heat source, and makes a decent weapon too."
+advancement = "farmersdelight:main/use_skillet"
+
+[[quest]]
+key = "rice"
+title = "Paddy field"
+needs = "wild_crops"
+text = "Rice grows in shallow water."
+advancement = "farmersdelight:main/plant_rice"
+
+[[quest]]
+key = "tomato_rope"
+title = "Up the rope"
+needs = "wild_crops"
+text = "Tomatoes climb ropes placed above them. Harvest one grown on a rope."
+advancement = "farmersdelight:main/harvest_ropelogged_tomato"
+
+[[quest]]
+key = "compost"
+title = "Rich soil"
+needs = "straw"
+text = "Organic compost slowly turns into rich soil, which boosts any crop on it."
+advancement = "farmersdelight:main/get_rich_soil"
+
+[[quest]]
+key = "colonies"
+title = "Mushroom colonies"
+needs = "compost"
+text = "Plant mushrooms on rich soil and they grow into colonies you can harvest."
+advancement = "farmersdelight:main/get_mushroom_colony"
+
+[[quest]]
+key = "nourishing"
+title = "Comfort food"
+needs = "cooking_pot"
+text = "Eat a meal that gives the Nourishment effect."
+advancement = "farmersdelight:main/eat_nourishing_food"
+
+[[quest]]
+key = "feast"
+title = "Feast for the party"
+needs = "cooking_pot"
+text = "Place a feast (like a roast chicken or a honey-glazed ham) and share it out."
+advancement = "farmersdelight:main/place_feast"
+
+[[quest]]
+key = "all_crops"
+title = "Green fingers"
+needs = ["rice", "tomato_rope"]
+text = "Plant every crop Farmer's Delight knows about."
+advancement = "farmersdelight:main/plant_all_crops"
+xp = 150
+
+[[quest]]
+key = "master_chef"
+title = "Master chef"
+needs = ["nourishing", "feast", "skillet"]
+shape = "hexagon"
+text = "Eat every meal Farmer's Delight has to offer."
+advancement = "farmersdelight:main/master_chef"
+give = "minecraft:golden_carrot*32"
+xp_levels = 10
+
+[[quest]]
+key = "balanced_diet"
+title = "A balanced diet"
+needs = "master_chef"
+optional = true
+text = "Eat everything edible. Yes, even the spider eye."
+advancement = "minecraft:husbandry/balanced_diet"
+xp_levels = 15

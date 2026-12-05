@@ -1,0 +1,149 @@
+title = "Supplementaries"
+subtitle = "Jars, sacks, signs, cannons and other handy things"
+icon = "supplementaries:jar"
+xp = 50
+mods = ["moonlight"]
+
+[[quest]]
+key = "flax"
+title = "Flax"
+needs = "welcome:welcome"
+text = "Wild flax grows in plains. It makes rope."
+item = "supplementaries:flax*16"
+
+[[quest]]
+key = "rope"
+title = "Rope"
+needs = "flax"
+text = "Climb it, pull things up with it, or tie up a mob."
+item = "supplementaries:rope*32"
+
+[[quest]]
+key = "jar"
+title = "Jar"
+needs = "welcome:welcome"
+text = "Jars hold liquids, cookies, fireflies or a small mob."
+item = "supplementaries:jar"
+
+[[quest]]
+key = "cage"
+title = "Cage"
+needs = "jar"
+text = "Carry a small mob around in a cage."
+item = "supplementaries:cage"
+
+[[quest]]
+key = "sack"
+title = "Sack"
+needs = "flax"
+text = "A sack holds items and keeps them when you break it."
+item = "supplementaries:sack"
+
+[[quest]]
+key = "safe"
+title = "Safe"
+needs = "sack"
+text = "Only its owner can open a safe."
+item = "supplementaries:safe"
+
+[[quest]]
+key = "way_sign"
+title = "This way"
+needs = "welcome:welcome"
+text = "Way signs point the way, and you can write on both arms."
+item = "supplementaries:way_sign_oak"
+
+[[quest]]
+key = "notice_board"
+title = "Notice board"
+needs = "way_sign"
+text = "Pin a book or map to it for everyone to read."
+item = "supplementaries:notice_board"
+
+[[quest]]
+key = "globe"
+title = "Around the world"
+needs = "way_sign"
+advancement = "supplementaries:adventure/globe"
+
+[[quest]]
+key = "flag"
+title = "Raise the flag"
+needs = "flax"
+text = "Flags wave in the wind, and take banner patterns."
+item = "supplementaries:flag_red"
+
+[[quest]]
+key = "slingshot"
+title = "Slingshot"
+needs = "welcome:welcome"
+text = "Fire almost any block or item."
+item = "supplementaries:slingshot"
+
+[[quest]]
+key = "angry_birds"
+title = "Angry birds"
+needs = "slingshot"
+optional = true
+advancement = "supplementaries:husbandry/angry_birds"
+
+[[quest]]
+key = "bomb"
+title = "Bombs"
+needs = "slingshot"
+item = "supplementaries:bomb*4"
+
+[[quest]]
+key = "quiver"
+title = "Quiver"
+needs = "gear_combat:bow"
+text = "Holds several kinds of arrow. Hold Alt+Q to choose which one to fire."
+item = "supplementaries:quiver"
+
+[[quest]]
+key = "cannon"
+title = "Fire!"
+needs = "bomb"
+text = "A cannon fires cannonballs, or almost anything else you load."
+advancement = "supplementaries:adventure/cannon"
+
+[[quest]]
+key = "wrench"
+title = "Wrench"
+needs = "welcome:welcome"
+text = "Rotates most blocks."
+advancement = "supplementaries:husbandry/wrench"
+
+[[quest]]
+key = "turn_table"
+title = "Turn table"
+needs = "wrench"
+advancement = "supplementaries:husbandry/turn_table"
+
+[[quest]]
+key = "soap"
+title = "Squeaky clean"
+needs = "welcome:welcome"
+text = "Soap washes the dye off items, and off sheep."
+advancement = "supplementaries:husbandry/soap"
+
+[[quest]]
+key = "goblet"
+title = "Goblet"
+needs = "nether:enter"
+optional = true
+advancement = "supplementaries:nether/goblet"
+
+[[quest]]
+key = "hourglass"
+title = "Hourglass"
+needs = "welcome:welcome"
+optional = true
+item = "supplementaries:hourglass"
+
+[[quest]]
+key = "pedestal"
+title = "On display"
+needs = "welcome:welcome"
+text = "Pedestals and item shelves show off your best finds."
+items = ["supplementaries:pedestal", "supplementaries:item_shelf*4"]

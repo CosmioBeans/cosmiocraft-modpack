@@ -1,0 +1,166 @@
+title = "The Aether"
+subtitle = "Floating islands, moas and three sky dungeons"
+icon = "aether:blue_aercloud"
+xp = 75
+
+[[quest]]
+key = "enter"
+title = "Hostile paradise"
+needs = "stone_age:iron"
+shape = "gear"
+text = [
+  "Build a portal frame of glowstone, the same shape as a Nether portal, and pour water into it.",
+  "Watch your step up there: it's a long way down.",
+]
+advancement = "aether:enter_aether"
+
+[[quest]]
+key = "skyroot"
+title = "Skyroot"
+needs = "enter"
+text = "Skyroot tools are weak, but they double drops from Aether blocks."
+item = "aether:skyroot_pickaxe"
+
+[[quest]]
+key = "holystone"
+title = "Holystone"
+needs = "skyroot"
+text = "Holystone tools sometimes drop ambrosium as you mine."
+item = "aether:holystone_pickaxe"
+
+[[quest]]
+key = "ambrosium"
+title = "Ambrosium"
+needs = "holystone"
+text = "Fuel for the altar and freezer, and a quick heal."
+item = "aether:ambrosium_shard*16"
+
+[[quest]]
+key = "altar"
+title = "Enchanter's altar"
+needs = "ambrosium"
+text = "The altar enchants and repairs Aether gear with ambrosium."
+advancement = "aether:craft_altar"
+
+[[quest]]
+key = "zanite"
+title = "Zanite"
+needs = "holystone"
+text = "Zanite tools get stronger the more worn they are."
+advancement = "aether:zanite"
+
+[[quest]]
+key = "freezer"
+title = "Icestone"
+needs = "ambrosium"
+optional = true
+advancement = "aether:icestone"
+
+[[quest]]
+key = "accessories"
+title = "Accessorise"
+needs = "zanite"
+text = "I opens the Aether's accessory slots: rings, pendants, gloves and capes."
+advancement = "aether:ice_accessory"
+
+[[quest]]
+key = "lore"
+title = "Read the lore"
+needs = "enter"
+optional = true
+text = "The Book of Lore describes any item you put in it."
+advancement = "aether:read_lore"
+
+[[quest]]
+key = "phyg"
+title = "When phygs fly"
+needs = "enter"
+text = "Saddle a phyg and take to the air."
+advancement = "aether:mount_phyg"
+
+[[quest]]
+key = "moa_egg"
+title = "Moa egg"
+needs = "enter"
+text = "Moas hatch from eggs in an incubator. Their feathers don't hold you up, but they do glide."
+advancement = "aether:incubate_moa"
+
+[[quest]]
+key = "black_moa"
+title = "The rarest moa"
+needs = "moa_egg"
+optional = true
+advancement = "aether:black_moa"
+
+[[quest]]
+key = "bronze_dungeon"
+title = "The Slider"
+needs = "zanite"
+text = "The bronze dungeon hides inside an island. Its boss, the Slider, only takes damage from pickaxes."
+kill = "aether:slider"
+loot = "aether:chests/dungeon/bronze/bronze_dungeon_reward"
+loot_title = "Bronze dungeon reward"
+xp_levels = 10
+
+[[quest]]
+key = "hammer"
+title = "Hammer of Kingbdogz"
+needs = "bronze_dungeon"
+optional = true
+advancement = "aether:hammer_loot"
+
+[[quest]]
+key = "silver_dungeon"
+title = "The Valkyrie Queen"
+needs = "bronze_dungeon"
+text = "The silver dungeon floats on its own cloud. Beat the valkyries, then their queen."
+kill = "aether:valkyrie_queen"
+loot = "aether:chests/dungeon/silver/silver_dungeon_reward"
+loot_title = "Silver dungeon reward"
+xp_levels = 15
+
+[[quest]]
+key = "valkyrie_lance"
+title = "Valkyrie lance"
+needs = "silver_dungeon"
+optional = true
+advancement = "aether:lance_loot"
+
+[[quest]]
+key = "gravitite"
+title = "Gravitite"
+needs = "silver_dungeon"
+text = "Enchant gravitite ore at the altar. Gravitite gear lets you leap like nothing else."
+advancement = "aether:enchanted_gravitite"
+
+[[quest]]
+key = "gravitite_armor"
+title = "Defying gravity"
+needs = "gravitite"
+advancement = "aether:gravitite_armor"
+
+[[quest]]
+key = "gold_dungeon"
+title = "The Sun Spirit"
+needs = "silver_dungeon"
+shape = "hexagon"
+size = 1.5
+text = "The gold dungeon is inside the largest island. The Sun Spirit is the Aether's final boss."
+kill = "aether:sun_spirit"
+loot = "aether:chests/dungeon/gold/gold_dungeon_reward"
+loot_title = "Gold dungeon reward"
+xp_levels = 25
+
+[[quest]]
+key = "phoenix"
+title = "Phoenix armor"
+needs = "gold_dungeon"
+text = "Phoenix armor makes you immune to fire, and turns to obsidian armor in water."
+advancement = "aether:phoenix_armor"
+
+[[quest]]
+key = "regen_stone"
+title = "Regeneration stone"
+needs = "silver_dungeon"
+optional = true
+advancement = "aether:regen_stone"

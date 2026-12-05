@@ -1,0 +1,104 @@
+title = "Building"
+subtitle = "Blocks, palettes and making the place your own"
+icon = "minecraft:bricks"
+xp = 40
+
+[[quest]]
+key = "stone_bricks"
+title = "Proper walls"
+needs = "welcome:welcome"
+text = "Smelt cobblestone into stone, then craft stone bricks."
+item = "minecraft:stone_bricks*64"
+
+[[quest]]
+key = "glass"
+title = "Let the light in"
+needs = "welcome:welcome"
+item = "minecraft:glass*32"
+
+[[quest]]
+key = "bricks"
+title = "Brickwork"
+needs = "stone_bricks"
+text = "Clay from rivers and swamps, fired into bricks."
+item = "minecraft:bricks*32"
+
+[[quest]]
+key = "lanterns"
+title = "Lanterns"
+needs = "glass"
+item = "minecraft:lantern*8"
+
+[[quest]]
+key = "scaffolding"
+title = "Up we go"
+needs = "stone_bricks"
+text = "Scaffolding from bamboo and string. Build high, then break the bottom piece to take it all down."
+item = "minecraft:scaffolding*32"
+
+[[quest]]
+key = "copper"
+title = "Copper roof"
+needs = "bricks"
+text = "Copper turns green with age. Wax it with honeycomb to keep its colour."
+advancement = "minecraft:husbandry/wax_on"
+
+[[quest]]
+key = "terracotta"
+title = "Glazed tiles"
+needs = "bricks"
+item = "minecraft:white_glazed_terracotta*16"
+
+[[quest]]
+key = "exotic_wood"
+title = "Exotic woods"
+needs = "stone_bricks"
+text = [
+  "Biomes O' Plenty trees bring new woods: fir, redwood, maple, jacaranda, willow, mahogany and more.",
+  "Fir is the easiest to find, in coniferous forests.",
+]
+item = "biomesoplenty:fir_planks*64"
+
+[[quest]]
+key = "bop_flowers"
+title = "Flower boxes"
+needs = "exotic_wood"
+text = "Biomes O' Plenty flowers come in colours vanilla doesn't have."
+items = ["biomesoplenty:rose*4", "biomesoplenty:lavender*4", "biomesoplenty:violet*4"]
+
+[[quest]]
+key = "kitchen"
+title = "A proper kitchen"
+needs = "bricks"
+text = "Farmer's Delight cabinets, a stove and a canvas rug."
+items = ["farmersdelight:oak_cabinet*2", "farmersdelight:stove", "farmersdelight:canvas_rug*2"]
+
+[[quest]]
+key = "sherds"
+title = "Careful restoration"
+needs = "bricks"
+optional = true
+text = "Brush suspicious sand or gravel for pottery sherds, then make a pot from four sherds."
+advancement = "minecraft:adventure/craft_decorated_pot_using_only_sherds"
+
+[[quest]]
+key = "chiselled_books"
+title = "The power of books"
+needs = "glass"
+optional = true
+text = "Read a chiseled bookshelf's signal with a comparator."
+advancement = "minecraft:adventure/read_power_of_chiseled_bookshelf"
+
+[[quest]]
+key = "home"
+title = "Home sweet home"
+needs = ["lanterns", "scaffolding", "copper", "kitchen"]
+shape = "hexagon"
+size = 1.25
+text = [
+  "Build a home your whole party agrees is finished: beds, storage, a kitchen, a farm.",
+  "Then tick this off together.",
+]
+check = "Our party's home is built"
+give = "minecraft:bell"
+xp_levels = 10

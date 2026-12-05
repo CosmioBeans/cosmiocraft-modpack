@@ -1,0 +1,196 @@
+title = "Collections"
+subtitle = "Long-term goals: music discs, artifacts, unique weapons"
+icon = "minecraft:music_disc_cat"
+xp = 150
+
+[[quest]]
+key = "start"
+title = "Collector"
+needs = "welcome:welcome"
+shape = "gear"
+text = [
+  "These take a long time and a lot of exploring. Chip away at them together.",
+  "Anything you collect for a quest stays yours: nothing here takes items.",
+]
+check = "Let's collect"
+reward = false
+
+[[quest]]
+key = "discs_classic"
+title = "Classic records"
+needs = "start"
+text = "Creepers killed by skeletons drop these. Or find them in dungeons."
+items = ["minecraft:music_disc_13", "minecraft:music_disc_cat", "minecraft:music_disc_blocks", "minecraft:music_disc_chirp",
+         "minecraft:music_disc_far", "minecraft:music_disc_mall", "minecraft:music_disc_mellohi", "minecraft:music_disc_stal",
+         "minecraft:music_disc_strad", "minecraft:music_disc_ward", "minecraft:music_disc_11", "minecraft:music_disc_wait"]
+give = "minecraft:jukebox"
+xp_levels = 10
+
+[[quest]]
+key = "discs_rare"
+title = "Rare records"
+needs = "discs_classic"
+text = "Bastions, ancient cities, strongholds, trial chambers and trail ruins."
+items = ["minecraft:music_disc_pigstep", "minecraft:music_disc_otherside", "minecraft:music_disc_5", "minecraft:music_disc_relic",
+         "minecraft:music_disc_precipice", "minecraft:music_disc_creator", "minecraft:music_disc_creator_music_box"]
+xp_levels = 20
+
+[[quest]]
+key = "discs_aether"
+title = "Songs of the sky"
+needs = ["start", "aether:enter"]
+items = ["aether:music_disc_aether_tune", "aether:music_disc_ascending_dawn", "aether:music_disc_chinchilla",
+         "aether:music_disc_high", "aether:music_disc_klepto", "aether:music_disc_sliders_wrath"]
+xp_levels = 15
+
+[[quest]]
+key = "discs_cataclysm"
+title = "Boss themes"
+needs = ["start", "cataclysm:start"]
+text = "Every Cataclysm boss drops its own theme."
+items = ["cataclysm:music_disc_ender_guardian", "cataclysm:music_disc_netherite_monstrosity", "cataclysm:music_disc_ignis",
+         "cataclysm:music_disc_the_harbinger", "cataclysm:music_disc_the_leviathan", "cataclysm:music_disc_ancient_remnant",
+         "cataclysm:music_disc_maledictus", "cataclysm:music_disc_scylla"]
+xp_levels = 25
+
+[[quest]]
+key = "discs_quark"
+title = "Ambient sounds"
+needs = "start"
+text = "Quark's ambient discs: skeletons shooting creepers can drop these too."
+items = ["quark:music_disc_drips", "quark:music_disc_ocean", "quark:music_disc_rain", "quark:music_disc_wind",
+         "quark:music_disc_fire", "quark:music_disc_clock", "quark:music_disc_crickets", "quark:music_disc_chatter"]
+xp_levels = 10
+
+[[quest]]
+key = "discs_misc"
+title = "Odds and ends"
+needs = "start"
+optional = true
+text = "One disc each from Naturalist, Friends & Foes, Mowzie's Mobs and Supplementaries."
+items = ["naturalist:music_disc_wild_ones", "friendsandfoes:music_disc_around_the_corner", "mowziesmobs:music_disc_petiole",
+         "supplementaries:music_disc_heave_ho"]
+xp_levels = 10
+
+[[quest]]
+key = "artifacts_movement"
+title = "Artifacts: on the move"
+needs = ["start", "gear_combat:artifact"]
+items = ["artifacts:running_shoes", "artifacts:bunny_hoppers", "artifacts:aqua_dashers", "artifacts:cloud_in_a_bottle",
+         "artifacts:flippers"]
+xp_levels = 10
+
+[[quest]]
+key = "artifacts_combat"
+title = "Artifacts: in a fight"
+needs = ["start", "gear_combat:artifact"]
+items = ["artifacts:power_glove", "artifacts:feral_claws", "artifacts:fire_gauntlet", "artifacts:vampiric_glove",
+         "artifacts:cross_necklace", "artifacts:thorn_pendant"]
+xp_levels = 10
+
+[[quest]]
+key = "artifacts_utility"
+title = "Artifacts: handy"
+needs = ["start", "gear_combat:artifact"]
+items = ["artifacts:night_vision_goggles", "artifacts:digging_claws", "artifacts:universal_attractor", "artifacts:lucky_scarf",
+         "artifacts:snorkel", "artifacts:umbrella"]
+xp_levels = 10
+
+[[quest]]
+key = "artifacts_rare"
+title = "Artifacts: rare finds"
+needs = ["artifacts_movement", "artifacts_combat", "artifacts_utility"]
+shape = "hexagon"
+items = ["artifacts:crystal_heart", "artifacts:chorus_totem", "artifacts:withered_bracelet", "artifacts:helium_flamingo",
+         "artifacts:eternal_steak"]
+xp_levels = 20
+
+[[quest]]
+key = "unique_fire"
+title = "Unique: fire"
+needs = ["start", "gear_combat:unique"]
+optional = true
+text = "Find these unique Simply Swords weapons."
+advancement = ["simplyswords:emberblade", "simplyswords:brimstone", "simplyswords:hearthflame", "simplyswords:molten_edge"]
+xp_levels = 10
+
+[[quest]]
+key = "unique_storm"
+title = "Unique: storm"
+needs = ["start", "gear_combat:unique"]
+optional = true
+advancement = ["simplyswords:stormbringer", "simplyswords:storms_edge", "simplyswords:thunderbrand", "simplyswords:mjolnir"]
+xp_levels = 10
+
+[[quest]]
+key = "unique_frost"
+title = "Unique: frost and wind"
+needs = ["start", "gear_combat:unique"]
+optional = true
+advancement = ["simplyswords:frostfall", "simplyswords:icewhisper", "simplyswords:whisperwind", "simplyswords:tempest"]
+xp_levels = 10
+
+[[quest]]
+key = "unique_soul"
+title = "Unique: souls"
+needs = ["start", "gear_combat:unique"]
+optional = true
+advancement = ["simplyswords:soulkeeper", "simplyswords:soulpyre", "simplyswords:soulrender", "simplyswords:soulstealer"]
+xp_levels = 10
+
+[[quest]]
+key = "trims_all"
+title = "Smithing with style"
+needs = ["start", "gear_combat:trim"]
+optional = true
+text = "Use every rare armor trim at least once: spire, snout, rib, ward, silence, vex, tide and wayfinder."
+advancement = "minecraft:adventure/trim_with_all_exclusive_armor_patterns"
+xp_levels = 20
+
+[[quest]]
+key = "cats"
+title = "A complete catalogue"
+needs = "start"
+optional = true
+text = "Tame one of every cat."
+advancement = "minecraft:husbandry/complete_catalogue"
+xp_levels = 15
+
+[[quest]]
+key = "wolves"
+title = "The whole pack"
+needs = "start"
+optional = true
+text = "Tame one of every kind of wolf."
+advancement = "minecraft:husbandry/whole_pack"
+xp_levels = 15
+
+[[quest]]
+key = "potions"
+title = "A furious cocktail"
+needs = ["start", "nether:brew"]
+optional = true
+text = "Have every potion effect on you at once."
+advancement = "minecraft:nether/all_potions"
+xp_levels = 20
+
+[[quest]]
+key = "fish_world"
+title = "Fish of the world"
+needs = ["start", "fishing:rod"]
+optional = true
+text = "Every biome has its own fish. Catch these from rivers, swamps, jungles, deserts and seas."
+items = ["aquaculture:smallmouth_bass", "aquaculture:bluegill", "aquaculture:brown_trout", "aquaculture:carp",
+         "aquaculture:catfish", "aquaculture:gar", "aquaculture:piranha", "aquaculture:arapaima",
+         "aquaculture:tambaqui", "aquaculture:atlantic_cod", "aquaculture:tuna", "aquaculture:red_grouper"]
+give = "aquaculture:oak_fish_mount*4"
+xp_levels = 15
+
+[[quest]]
+key = "wildlife_photos"
+title = "Wildlife archivist"
+needs = ["start", "arts_music:photo"]
+optional = true
+text = "Photograph every wild animal with an Exposure camera."
+advancement = "exposure:adventure/wildlife_archivist"
+xp_levels = 20

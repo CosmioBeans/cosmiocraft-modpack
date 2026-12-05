@@ -1,0 +1,178 @@
+title = "Storage and travel"
+subtitle = "Backpacks, waystones and getting around"
+icon = "sophisticatedbackpacks:backpack"
+xp = 50
+mods = ["sophisticated-core"]
+
+[[quest]]
+key = "chests"
+title = "Somewhere to put it"
+needs = "welcome:welcome"
+item = "minecraft:chest*4"
+
+[[quest]]
+key = "backpack"
+title = "Backpack"
+needs = "chests"
+text = [
+  "A Sophisticated Backpack: wear it on your back or carry it. B opens it.",
+  "Upgrades go in the slots down its side.",
+]
+item = "sophisticatedbackpacks:backpack"
+
+[[quest]]
+key = "upgrade_base"
+title = "Upgrade base"
+needs = "backpack"
+text = "Every backpack upgrade starts from an upgrade base."
+item = "sophisticatedbackpacks:upgrade_base*2"
+
+[[quest]]
+key = "pickup"
+title = "Pick it all up"
+needs = "upgrade_base"
+text = "The pickup upgrade puts items straight into the backpack."
+item = "sophisticatedbackpacks:pickup_upgrade"
+
+[[quest]]
+key = "magnet"
+title = "Magnet"
+needs = "pickup"
+text = "Pulls nearby items (and XP) in."
+item = "sophisticatedbackpacks:magnet_upgrade"
+
+[[quest]]
+key = "feeding"
+title = "Snack time"
+needs = "upgrade_base"
+text = "Feeds you from the backpack when you're hungry."
+item = "sophisticatedbackpacks:feeding_upgrade"
+
+[[quest]]
+key = "crafting"
+title = "Craft on the go"
+needs = "upgrade_base"
+item = "sophisticatedbackpacks:crafting_upgrade"
+
+[[quest]]
+key = "iron_backpack"
+title = "Iron backpack"
+needs = "backpack"
+text = "Upgrade the backpack in a crafting grid: more slots, more upgrade slots."
+item = "sophisticatedbackpacks:iron_backpack"
+
+[[quest]]
+key = "gold_backpack"
+title = "Gold backpack"
+needs = "iron_backpack"
+item = "sophisticatedbackpacks:gold_backpack"
+
+[[quest]]
+key = "diamond_backpack"
+title = "Diamond backpack"
+needs = "gold_backpack"
+item = "sophisticatedbackpacks:diamond_backpack"
+
+[[quest]]
+key = "netherite_backpack"
+title = "Netherite backpack"
+needs = "diamond_backpack"
+optional = true
+text = "Fireproof, and the biggest of them all."
+item = "sophisticatedbackpacks:netherite_backpack"
+xp_levels = 10
+
+[[quest]]
+key = "stack_upgrade"
+title = "Bigger stacks"
+needs = "iron_backpack"
+item = "sophisticatedbackpacks:stack_upgrade_tier_1"
+
+[[quest]]
+key = "ender_chest"
+title = "Pocket dimension"
+needs = "chests"
+text = "An ender chest opens the same inventory wherever you place it."
+item = "minecraft:ender_chest"
+
+[[quest]]
+key = "waystone"
+title = "Waystones"
+needs = "welcome:welcome"
+text = [
+  "Waystones stand in many villages. Right-click one to activate it.",
+  "From any waystone you can then travel to every waystone you've activated.",
+]
+check = "I activated a waystone"
+mods = ["waystones"]
+
+[[quest]]
+key = "warp_stone"
+title = "Warp stone"
+needs = "waystone"
+text = "A warp stone takes you to any activated waystone from wherever you stand."
+item = "waystones:warp_stone"
+
+[[quest]]
+key = "own_waystone"
+title = "A waystone of our own"
+needs = "waystone"
+text = "Craft a waystone and put it at your base."
+item = "waystones:waystone"
+
+[[quest]]
+key = "sharestone"
+title = "Party network"
+needs = "own_waystone"
+optional = true
+text = "Sharestones of the same colour link to each other, for everyone."
+item = "waystones:purple_sharestone*2"
+
+[[quest]]
+key = "return_scroll"
+title = "Recall"
+needs = "waystone"
+optional = true
+text = "A return scroll takes you back to your last waystone."
+item = "waystones:return_scroll*4"
+
+[[quest]]
+key = "rails"
+title = "All aboard"
+needs = "chests"
+text = "Powered rails keep a minecart moving."
+item = "minecraft:powered_rail*16"
+
+[[quest]]
+key = "sleeping_bag"
+title = "Sleeping bag"
+needs = "welcome:welcome"
+text = [
+  "Comforts: a bed for the road. Crouch and use it to put it down, sleep, then pick it up again.",
+  "Any colour works for sleeping; this quest wants a white one. Blood moons still keep you awake.",
+]
+item = "comforts:sleeping_bag_white"
+
+[[quest]]
+key = "hammock"
+title = "Hammock"
+needs = "sleeping_bag"
+text = [
+  "A hammock is for sleeping through the day.",
+  "Hang it on a pair of rope and nails, one at each end.",
+]
+items = ["comforts:hammock_white", "comforts:rope_and_nail*2"]
+
+[[quest]]
+key = "saddle"
+title = "Saddle up"
+needs = "welcome:welcome"
+text = "Saddles turn up in dungeon and village chests, or from fishing and trading."
+item = "minecraft:saddle"
+
+[[quest]]
+key = "boat_goat"
+title = "Whatever floats your goat"
+needs = "saddle"
+optional = true
+advancement = "minecraft:husbandry/ride_a_boat_with_a_goat"

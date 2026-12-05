@@ -1,0 +1,11 @@
+# Downloaded and built files
+downloads/
+dist/
+*.jar
+*.zip
+*.tar.gz
+*.mrpack
+__pycache__/
+
+# Machine-specific notes
+AGENTS.local.md

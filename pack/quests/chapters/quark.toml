@@ -1,0 +1,186 @@
+title = "Quark"
+subtitle = "Small things that make Minecraft better"
+icon = "quark:pickarang"
+xp = 50
+
+[[quest]]
+key = "variants"
+title = "Variant selector"
+needs = "welcome:welcome"
+text = [
+  "Quark adds vertical slabs, posts, hedges, new stones and more building blocks.",
+  "Hold R while holding a block to pick one of its variants.",
+]
+item = "quark:oak_vertical_slab*16"
+
+[[quest]]
+key = "trowel"
+title = "Trowel"
+needs = "variants"
+text = "Places a random block from your hotbar. Great for natural-looking walls."
+item = "quark:trowel"
+
+[[quest]]
+key = "hollow_log"
+title = "Hollow logs"
+needs = "welcome:welcome"
+text = "Crawl through a hollow log."
+advancement = "quark:content/crawl_in_hollow_log"
+
+[[quest]]
+key = "pickarang"
+title = "Pickarang"
+needs = "welcome:welcome"
+text = "A pickaxe you throw. It comes back with whatever it broke."
+advancement = "quark:content/throw_pickarang"
+
+[[quest]]
+key = "flamerang"
+title = "Flamerang"
+needs = ["pickarang", "nether:enter"]
+text = "The Nether version, made with netherite."
+advancement = "quark:content/retreive_flamerang"
+
+[[quest]]
+key = "seed_pouch"
+title = "Seed pouch"
+needs = "welcome:welcome"
+text = "Holds a lot of one kind of seed and plants a whole row at once."
+item = "quark:seed_pouch"
+
+[[quest]]
+key = "bottled_cloud"
+title = "Bottled cloud"
+needs = "welcome:welcome"
+text = "Use a glass bottle high in the clouds. Then you can place a block in mid air."
+advancement = "quark:content/get_bottled_cloud"
+
+[[quest]]
+key = "crate"
+title = "Crate"
+needs = "welcome:welcome"
+text = "A crate holds a lot of different items in one block."
+item = "quark:crate"
+
+[[quest]]
+key = "pipes"
+title = "Pipes"
+needs = "crate"
+text = "Pipes move items between containers, no power needed."
+item = "quark:pipe*16"
+
+[[quest]]
+key = "backpack"
+title = "Ravager hide backpack"
+needs = "structures:hero"
+optional = true
+text = "Quark's backpack, made with ravager hide from raids."
+item = "quark:backpack"
+
+[[quest]]
+key = "matrix"
+title = "Matrix enchanting"
+needs = "stone_age:enchant"
+text = "Quark's enchanting table: put items in to pick and steer your enchantments."
+item = "quark:matrix_enchanter"
+
+[[quest]]
+key = "ancient_tome"
+title = "Ancient tomes"
+needs = "matrix"
+text = "Ancient tomes from dungeon chests raise an enchantment above its usual maximum."
+advancement = "quark:content/overlevel_enchant"
+xp_levels = 10
+
+[[quest]]
+key = "runes"
+title = "Colour runes"
+needs = "matrix"
+optional = true
+text = "Change the colour of an item's enchantment glint."
+advancement = "quark:content/apply_color_rune"
+
+[[quest]]
+key = "shiba"
+title = "Shiba"
+needs = "welcome:welcome"
+text = "Shibas live in the mountains. A tamed shiba fetches arrows for you."
+advancement = "quark:content/shiba_help"
+
+[[quest]]
+key = "foxhound"
+title = "Foxhound"
+needs = "nether:enter"
+text = "Foxhounds roam the Nether. Tame one with coal; it keeps furnaces warm."
+advancement = "quark:content/tame_foxhound"
+
+[[quest]]
+key = "crab"
+title = "Crab in a bucket"
+needs = "welcome:welcome"
+advancement = "quark:content/crab_in_a_bucket"
+
+[[quest]]
+key = "toretoise"
+title = "Toretoise"
+needs = "welcome:welcome"
+text = "A tortoise covered in ore, deep underground. Feed it glow berries, then mine its shell."
+advancement = "quark:content/mine_fed_toretoise"
+
+[[quest]]
+key = "stoneling"
+title = "Stoneling"
+needs = "welcome:welcome"
+text = "Shy little stone creatures in caves. Get a diamond heart (JEI shows where it comes from)."
+advancement = "quark:content/get_diamond_heart"
+
+[[quest]]
+key = "wraith"
+title = "Wraiths"
+needs = "nether:enter"
+text = "Wraiths haunt soul sand valleys. Their soul beads point toward a fortress."
+item = "quark:soul_bead*4"
+
+[[quest]]
+key = "forgotten"
+title = "The Forgotten"
+needs = "welcome:welcome"
+text = "A rare skeleton deep underground that swaps between bow and sword. It drops its hat."
+advancement = "quark:content/get_forgotten_hat"
+
+[[quest]]
+key = "corundum"
+title = "Corundum"
+needs = "welcome:welcome"
+text = "Coloured crystals grow in caves. Collect every colour."
+advancement = "quark:content/get_all_corundum"
+
+[[quest]]
+key = "blossom"
+title = "Blossom trees"
+needs = "welcome:welcome"
+optional = true
+text = "Get a sapling of every blossom tree colour."
+advancement = "quark:content/get_all_blossom_saplings"
+
+[[quest]]
+key = "tiny_potato"
+title = "Tiny potato"
+needs = "welcome:welcome"
+text = "It believes in you."
+advancement = "quark:content/pat_potato"
+
+[[quest]]
+key = "beacon_redirect"
+title = "Bend the light"
+needs = "nether:beacon"
+optional = true
+text = "Redirect a beacon beam with coloured glass at an angle."
+advancement = "quark:content/redirect_beacon"
+
+[[quest]]
+key = "rainbow"
+title = "Dressed in every colour"
+needs = "welcome:welcome"
+optional = true
+advancement = "quark:content/wear_full_rainbow"

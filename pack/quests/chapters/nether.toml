@@ -1,0 +1,196 @@
+title = "The Nether"
+subtitle = "Fortresses, bastions, keeps and the Wither"
+icon = "minecraft:netherrack"
+xp = 75
+
+[[quest]]
+key = "enter"
+title = "We need to go deeper"
+needs = "stone_age:obsidian"
+shape = "gear"
+text = "Build a 4 by 5 obsidian frame and light it."
+advancement = "minecraft:story/enter_the_nether"
+loot = "minecraft:chests/ruined_portal"
+loot_title = "Ruined portal stash"
+
+[[quest]]
+key = "fortress"
+title = "A terrible fortress"
+needs = "enter"
+text = "YUNG's Better Nether Fortresses: bigger, darker and full of blazes and wither skeletons."
+structure = "betterfortresses:fortress"
+
+[[quest]]
+key = "blaze_rod"
+title = "Into fire"
+needs = "fortress"
+advancement = "minecraft:nether/obtain_blaze_rod"
+
+[[quest]]
+key = "brew"
+title = "Local brewery"
+needs = "blaze_rod"
+text = "A brewing stand needs a blaze rod; blaze powder fuels it."
+advancement = "minecraft:nether/brew_potion"
+
+[[quest]]
+key = "wither_skull"
+title = "Spooky scary skeleton"
+needs = "fortress"
+advancement = "minecraft:nether/get_wither_skull"
+
+[[quest]]
+key = "bastion"
+title = "Those were the days"
+needs = "enter"
+text = "Bastion remnants are piglin strongholds. Wear something gold."
+advancement = "minecraft:nether/find_bastion"
+
+[[quest]]
+key = "barter"
+title = "Oh shiny"
+needs = "bastion"
+text = "Distract a piglin with gold."
+advancement = "minecraft:nether/distract_piglin"
+
+[[quest]]
+key = "loot_bastion"
+title = "War pigs"
+needs = "bastion"
+advancement = "minecraft:nether/loot_bastion"
+
+[[quest]]
+key = "strider"
+title = "This boat has legs"
+needs = "enter"
+optional = true
+text = "Ride a strider, steering it with a warped fungus on a stick."
+advancement = "minecraft:nether/ride_strider"
+
+[[quest]]
+key = "debris"
+title = "Hidden in the depths"
+needs = "enter"
+text = "Ancient debris sits low in the Nether, around Y 15. Beds explode here; that can help."
+advancement = "minecraft:nether/obtain_ancient_debris"
+
+[[quest]]
+key = "netherite"
+title = "Cover me in debris"
+needs = "debris"
+shape = "hexagon"
+text = "A full set of netherite armor."
+advancement = "minecraft:nether/netherite_armor"
+loot = "minecraft:chests/bastion_treasure"
+loot_title = "Bastion treasure"
+xp_levels = 15
+
+[[quest]]
+key = "anchor"
+title = "Not quite nine lives"
+needs = "enter"
+optional = true
+text = "Charge a respawn anchor with glowstone to respawn in the Nether."
+advancement = "minecraft:nether/charge_respawn_anchor"
+
+[[quest]]
+key = "keep"
+title = "Nether keep"
+needs = "enter"
+text = "Dungeons and Taverns builds keeps, ports, donjons and skeleton towers in the Nether."
+advancement = "nova_structures:nether/find_keep"
+
+[[quest]]
+key = "port"
+title = "Nether port"
+needs = "keep"
+advancement = "nova_structures:nether/find_port"
+
+[[quest]]
+key = "donjon"
+title = "Piglin donjon"
+needs = "keep"
+advancement = "nova_structures:nether/find_donjon"
+
+[[quest]]
+key = "skeleton_tower"
+title = "Skeleton tower"
+needs = "keep"
+optional = true
+advancement = "nova_structures:nether/find_skeleton_tower"
+
+[[quest]]
+key = "hamlet"
+title = "Nether hamlet"
+needs = "keep"
+optional = true
+advancement = "nova_structures:nether/find_hamlet"
+
+[[quest]]
+key = "citadel"
+title = "Wildfire's citadel"
+needs = "fortress"
+text = "Friends & Foes: a citadel in the Nether, guarded by the Wildfire and its shields."
+advancement = "friendsandfoes:nether/find_citadel"
+
+[[quest]]
+key = "wildfire"
+title = "Wildfire"
+needs = "citadel"
+advancement = "friendsandfoes:nether/kill_wildfire"
+
+[[quest]]
+key = "wildfire_crown"
+title = "Crowned"
+needs = "wildfire"
+text = "Put the crown fragments back together."
+advancement = "friendsandfoes:nether/obtain_wildfire_crown"
+xp_levels = 10
+
+[[quest]]
+key = "bop_nether"
+title = "Strange Nether"
+needs = "enter"
+text = "Biomes O' Plenty grows new Nether biomes too, like the visceral heap and the crystalline chasm."
+biome = "biomesoplenty:crystalline_chasm"
+
+[[quest]]
+key = "explore_nether"
+title = "Hot tourist destinations"
+needs = ["bastion", "fortress", "bop_nether"]
+optional = true
+text = "Visit every vanilla Nether biome."
+advancement = "minecraft:nether/explore_nether"
+
+[[quest]]
+key = "summon_wither"
+title = "Withering heights"
+needs = "wither_skull"
+text = "Three wither skulls on soul sand. Do this far from home, ideally underground."
+advancement = "minecraft:nether/summon_wither"
+
+[[quest]]
+key = "kill_wither"
+title = "The Wither"
+needs = "summon_wither"
+shape = "hexagon"
+size = 1.25
+kill = "minecraft:wither"
+loot = "minecraft:chests/nether_bridge"
+loot_title = "Fortress spoils"
+xp_levels = 20
+
+[[quest]]
+key = "beacon"
+title = "Bring home the beacon"
+needs = "kill_wither"
+advancement = "minecraft:nether/create_beacon"
+
+[[quest]]
+key = "full_beacon"
+title = "Beaconator"
+needs = "beacon"
+optional = true
+text = "A full four-layer pyramid."
+advancement = "minecraft:nether/create_full_beacon"
+xp_levels = 10

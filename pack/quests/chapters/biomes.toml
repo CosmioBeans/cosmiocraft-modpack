@@ -1,0 +1,138 @@
+title = "Biomes"
+subtitle = "Biomes O' Plenty and the far corners of the map"
+icon = "naturescompass:naturescompass"
+xp = 50
+mods = ["terrablender"]
+
+[[quest]]
+key = "natures_compass"
+title = "Nature's Compass"
+needs = "welcome:welcome"
+text = [
+  "Craft a Nature's Compass, right-click it and pick a biome. The needle points to the nearest one.",
+  "Every quest in this chapter is easier with it.",
+]
+advancement = "naturescompass:natures_compass"
+
+[[quest]]
+key = "cherry_grove"
+title = "Pink everywhere"
+needs = "natures_compass"
+biome = "minecraft:cherry_grove"
+
+[[quest]]
+key = "mushroom_fields"
+title = "Mooshroom island"
+needs = "natures_compass"
+text = "Far out at sea. No monsters spawn here."
+biome = "minecraft:mushroom_fields"
+
+[[quest]]
+key = "ice_spikes"
+title = "Ice spikes"
+needs = "natures_compass"
+biome = "minecraft:ice_spikes"
+
+[[quest]]
+key = "badlands"
+title = "Badlands"
+needs = "natures_compass"
+text = "Red sand, terracotta bands, and gold in the mineshafts."
+biome = "minecraft:badlands"
+
+[[quest]]
+key = "lush_caves"
+title = "Lush caves"
+needs = "natures_compass"
+text = "Look for azalea trees on the surface: the cave is right below."
+biome = "minecraft:lush_caves"
+
+[[quest]]
+key = "redwood_forest"
+title = "Giants"
+needs = "natures_compass"
+biome = "biomesoplenty:redwood_forest"
+
+[[quest]]
+key = "lavender_field"
+title = "Lavender fields"
+needs = "natures_compass"
+biome = "biomesoplenty:lavender_field"
+
+[[quest]]
+key = "mystic_grove"
+title = "Mystic grove"
+needs = "natures_compass"
+text = "Magic trees, glowing flowers and a strange calm."
+biome = "biomesoplenty:mystic_grove"
+
+[[quest]]
+key = "origin_valley"
+title = "Back to the beginning"
+needs = "natures_compass"
+text = "Origin valleys look like Minecraft did long ago."
+biome = "biomesoplenty:origin_valley"
+
+[[quest]]
+key = "rainforest"
+title = "Rainforest"
+needs = "natures_compass"
+biome = "biomesoplenty:rainforest"
+
+[[quest]]
+key = "volcano"
+title = "Volcano"
+needs = "natures_compass"
+biome = "biomesoplenty:volcano"
+
+[[quest]]
+key = "tundra"
+title = "Tundra"
+needs = "natures_compass"
+biome = "biomesoplenty:tundra"
+
+[[quest]]
+key = "wasteland"
+title = "Wasteland"
+needs = "natures_compass"
+text = "Dead trees and dried mud. Bring water."
+biome = "biomesoplenty:wasteland"
+
+[[quest]]
+key = "jacaranda"
+title = "Jacaranda glade"
+needs = "natures_compass"
+biome = "biomesoplenty:jacaranda_glade"
+
+[[quest]]
+key = "snowblossom"
+title = "Snowblossom grove"
+needs = "natures_compass"
+biome = "biomesoplenty:snowblossom_grove"
+
+[[quest]]
+key = "glimmering_weald"
+title = "Glimmering weald"
+needs = "lush_caves"
+text = "Quark's glowing underground biome, deep below the surface."
+biome = "quark:glimmering_weald"
+
+[[quest]]
+key = "adventuring_time"
+title = "Adventuring time"
+needs = ["cherry_grove", "mushroom_fields", "ice_spikes", "badlands", "lush_caves"]
+optional = true
+text = "Visit every vanilla overworld biome."
+advancement = "minecraft:adventure/adventuring_time"
+xp_levels = 20
+
+[[quest]]
+key = "globetrotter"
+title = "Biomes O' Plenty of them"
+needs = ["redwood_forest", "lavender_field", "mystic_grove", "origin_valley", "rainforest", "volcano", "tundra", "wasteland", "jacaranda", "snowblossom"]
+optional = true
+shape = "hexagon"
+size = 1.25
+text = "Visit every Biomes O' Plenty biome, Nether and End ones included."
+advancement = "biomesoplenty:biomesoplenty/all_biomes"
+xp_levels = 30

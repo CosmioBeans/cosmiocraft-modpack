@@ -1,0 +1,189 @@
+title = "Wildlife"
+subtitle = "Naturalist, Friends & Foes and the animals of the world"
+icon = "naturalist:butterfly"
+xp = 40
+
+[[quest]]
+key = "tame"
+title = "Best friends forever"
+needs = "welcome:welcome"
+text = "Tame any animal: a wolf with bones, a cat with fish, a horse by riding it."
+advancement = "minecraft:husbandry/tame_an_animal"
+
+[[quest]]
+key = "net"
+title = "Capture net"
+needs = "welcome:welcome"
+text = "Naturalist's capture net catches butterflies, fireflies and other small critters."
+item = "naturalist:capture_net"
+
+[[quest]]
+key = "butterfly"
+title = "Butterfly collector"
+needs = "net"
+item = "naturalist:butterfly"
+
+[[quest]]
+key = "firefly"
+title = "Fireflies"
+needs = "net"
+text = "Fireflies come out at night in swamps and forests."
+item = "naturalist:firefly"
+
+[[quest]]
+key = "snail"
+title = "Slow and steady"
+needs = "welcome:welcome"
+text = "Snails come out in the rain. Their shells are left behind when they're done with them."
+item = "naturalist:snail_shell"
+
+[[quest]]
+key = "deer"
+title = "Antlers"
+needs = "welcome:welcome"
+text = "Deer shed their antlers in the forest."
+item = "naturalist:antler"
+
+[[quest]]
+key = "bear_honey"
+title = "Sweet tooth"
+needs = "tame"
+text = "Feed a bear a honeycomb. Brown bears aren't always this friendly."
+advancement = "naturalist:husbandry/feed_bear_honeycomb"
+
+[[quest]]
+key = "hippo"
+title = "Hungry hippo"
+needs = "tame"
+text = "Feed a hippo a melon."
+advancement = "naturalist:husbandry/feed_hippo_melon"
+
+[[quest]]
+key = "giraffe"
+title = "Look-out"
+needs = "tame"
+optional = true
+text = "Ride a giraffe while holding a map."
+advancement = "naturalist:husbandry/ride_giraffe_with_map"
+
+[[quest]]
+key = "tortoise"
+title = "Tortoise egg"
+needs = "tame"
+optional = true
+item = "naturalist:tortoise_egg"
+
+[[quest]]
+key = "duck"
+title = "Duck egg"
+needs = "tame"
+optional = true
+item = "naturalist:duck_egg"
+
+[[quest]]
+key = "moobloom"
+title = "Moobloom"
+needs = "tame"
+text = "Friends & Foes' moobloom grows buttercups on its back. Shear it."
+advancement = "friendsandfoes:husbandry/shear_a_moobloom"
+
+[[quest]]
+key = "buttercup"
+title = "Yellow dye"
+needs = "moobloom"
+optional = true
+advancement = "friendsandfoes:misc/yellow_dye_from_buttercup"
+
+[[quest]]
+key = "beehive"
+title = "Hive of variety"
+needs = "welcome:welcome"
+text = "Friends & Foes adds beehives in every wood."
+advancement = "friendsandfoes:husbandry/beehive"
+
+[[quest]]
+key = "copper_golem"
+title = "Copper golem"
+needs = "welcome:welcome"
+text = "A carved pumpkin on a copper block, with a lightning rod on top. It presses copper buttons for you."
+advancement = "friendsandfoes:adventure/summon_copper_golem"
+
+[[quest]]
+key = "glare"
+title = "Glare"
+needs = "tame"
+text = "Glares live in lush caves and point out dark spots. Tame one with glow berries."
+advancement = "friendsandfoes:husbandry/tame_a_glare"
+
+[[quest]]
+key = "rascal"
+title = "Hide and seek"
+needs = "welcome:welcome"
+text = "A rascal hides in mineshafts and wants to play. Find it three times."
+advancement = "friendsandfoes:adventure/complete_hide_and_seek_game"
+
+[[quest]]
+key = "crab_claw"
+title = "Long reach"
+needs = "welcome:welcome"
+text = "Crabs on the beach drop claws that let you reach further."
+item = "friendsandfoes:crab_claw"
+
+[[quest]]
+key = "penguin"
+title = "Penguins"
+needs = "welcome:welcome"
+optional = true
+item = "friendsandfoes:penguin_feather"
+
+[[quest]]
+key = "barnacle"
+title = "Barnacle"
+needs = "welcome:welcome"
+optional = true
+text = "Barnacles lurk in the ocean and pull you in."
+advancement = "friendsandfoes:adventure/kill_barnacle"
+
+[[quest]]
+key = "tadpole"
+title = "Bukkit bukkit"
+needs = "welcome:welcome"
+advancement = "minecraft:husbandry/tadpole_in_a_bucket"
+
+[[quest]]
+key = "axolotl"
+title = "The cutest predator"
+needs = "tadpole"
+advancement = "minecraft:husbandry/axolotl_in_a_bucket"
+
+[[quest]]
+key = "froglights"
+title = "With our powers combined"
+needs = "tadpole"
+optional = true
+text = "Get all three froglights: frogs eat small magma cubes."
+advancement = "minecraft:husbandry/froglights"
+
+[[quest]]
+key = "sniffer"
+title = "Smells interesting"
+needs = "structures:trail_ruins"
+text = "Sniffer eggs come from warm ocean ruins."
+advancement = "minecraft:husbandry/obtain_sniffer_egg"
+
+[[quest]]
+key = "allay"
+title = "You've got a friend in me"
+needs = "welcome:welcome"
+text = "Free an allay from a pillager outpost or woodland mansion and give it an item."
+advancement = "minecraft:husbandry/allay_deliver_item_to_player"
+
+[[quest]]
+key = "breed_all"
+title = "Two by two"
+needs = ["tame", "bear_honey", "hippo"]
+optional = true
+shape = "hexagon"
+text = "Breed every vanilla animal."
+advancement = "minecraft:husbandry/bred_all_animals"
+xp_levels = 15

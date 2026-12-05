@@ -1,0 +1,148 @@
+title = "Arts and music"
+subtitle = "Paintings, photographs, instruments and records of your own"
+icon = "immersive_melodies:lute"
+xp = 50
+
+# Joy of Painting
+[[quest]]
+key = "paint_kit"
+title = "Easel and palette"
+needs = "welcome:welcome"
+text = "Joy of Painting: put a canvas on the easel, hold the palette and paint."
+items = ["xercapaint:item_easel", "xercapaint:item_palette", "xercapaint:item_canvas"]
+
+[[quest]]
+key = "painting"
+title = "Masterpiece"
+needs = "paint_kit"
+text = "Paint something and hang it on a wall. Canvases also come long, tall and large."
+check = "I painted a picture"
+xp = 100
+
+[[quest]]
+key = "big_canvas"
+title = "A bigger canvas"
+needs = "painting"
+optional = true
+item = "xercapaint:item_canvas_large"
+
+# Exposure
+[[quest]]
+key = "camera"
+title = "Camera"
+needs = "welcome:welcome"
+text = "Exposure: load a roll of film into a camera and take pictures."
+items = ["exposure:camera", "exposure:black_and_white_film"]
+
+[[quest]]
+key = "photo"
+title = "Exposure"
+needs = "camera"
+text = "Take a picture."
+advancement = "exposure:adventure/exposure"
+
+[[quest]]
+key = "print"
+title = "A moment in time"
+needs = "photo"
+text = "Develop the film (JEI shows how), then print a photograph in a lightroom."
+advancement = "exposure:adventure/moment_in_time"
+xp = 100
+
+[[quest]]
+key = "frame"
+title = "Framed"
+needs = "print"
+text = "Hang your photographs in a frame."
+item = "exposure:photograph_frame"
+
+[[quest]]
+key = "album"
+title = "Photo album"
+needs = "print"
+optional = true
+item = "exposure:album"
+
+[[quest]]
+key = "flash"
+title = "Lights up!"
+needs = "photo"
+optional = true
+text = "Use a flash to take a picture in the dark."
+advancement = "exposure:adventure/lights_up"
+
+[[quest]]
+key = "selfie"
+title = "Spotlight"
+needs = "photo"
+optional = true
+text = "Take a selfie."
+advancement = "exposure:adventure/spotlight"
+
+[[quest]]
+key = "family_portrait"
+title = "Family portrait"
+needs = "photo"
+optional = true
+text = "With a camera stand, photograph a player with a tamed cat and a tamed wolf."
+advancement = "exposure:adventure/family_portrait"
+xp_levels = 5
+
+# Immersive Melodies
+[[quest]]
+key = "instrument"
+title = "Strike up the band"
+needs = "welcome:welcome"
+text = "Immersive Melodies: use an instrument to pick a melody and play it for everyone nearby."
+item = "immersive_melodies:lute"
+
+[[quest]]
+key = "band"
+title = "The band"
+needs = "instrument"
+text = "Four more instruments: one for everyone in the party."
+items = ["immersive_melodies:flute", "immersive_melodies:tiny_drum", "immersive_melodies:piano",
+         "immersive_melodies:trumpet"]
+xp = 150
+
+# Etched
+[[quest]]
+key = "etching_table"
+title = "Etching table"
+needs = "welcome:welcome"
+text = "Etched: at an etching table, put a link to a song onto a blank disc and give it a label."
+items = ["etched:etching_table", "etched:blank_music_disc", "etched:music_label"]
+
+[[quest]]
+key = "own_record"
+title = "A record of our own"
+needs = "etching_table"
+text = "Etch a disc and play it in any jukebox."
+item = "etched:etched_music_disc"
+xp = 100
+
+[[quest]]
+key = "boombox"
+title = "Boombox"
+needs = "own_record"
+optional = true
+text = "Music on the move."
+item = "etched:boombox"
+
+[[quest]]
+key = "album_jukebox"
+title = "Album jukebox"
+needs = "own_record"
+optional = true
+item = "etched:album_jukebox"
+
+[[quest]]
+key = "show"
+title = "Opening night"
+needs = ["painting", "frame", "band", "own_record"]
+shape = "hexagon"
+text = "Paintings and photos on the walls, a band and a record of your own: put on a show."
+check = "We put on a show"
+loot = "minecraft:chests/woodland_mansion"
+loot_title = "The takings"
+xp_levels = 5

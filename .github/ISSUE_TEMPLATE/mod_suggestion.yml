@@ -1,0 +1,26 @@
+name: Mod suggestion
+description: Suggest a mod for the pack.
+labels: [mod suggestion]
+body:
+  - type: input
+    id: mod
+    attributes:
+      label: Mod
+      description: Its Modrinth page.
+      placeholder: https://modrinth.com/mod/...
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why
+      description: What it adds to the pack, and whether it needs to be on the server, players' games, or both.
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: It has a NeoForge build for Minecraft 1.21.1.
+          required: true

@@ -1,0 +1,259 @@
+# Keys stay "bounties" and "board" (they were deployed under those names); the titles changed on 2026-12-04, when
+# Bountiful's bounty boards (bounty_boards.toml) arrived.
+title = "Monster hunts"
+subtitle = "Kill lists that come back every few hours"
+icon = "minecraft:iron_sword"
+xp = 100
+
+[[quest]]
+key = "board"
+title = "The hunting list"
+needs = "welcome:welcome"
+shape = "gear"
+text = [
+  "Every hunt here can be done again: it resets a few hours after you claim it.",
+  "Kills count for your whole party. For village jobs, see the Bounty boards chapter.",
+]
+check = "Show me the bounties"
+reward = false
+
+[[quest]]
+key = "zombies"
+title = "Zombie cull"
+needs = "board"
+repeat = true
+cooldown = "6h"
+kill = "minecraft:zombie*20"
+xp = 100
+give = "minecraft:emerald*2"
+
+[[quest]]
+key = "skeletons"
+title = "Bone collectors"
+needs = "board"
+repeat = true
+cooldown = "6h"
+kill = "minecraft:skeleton*20"
+xp = 100
+give = "minecraft:emerald*2"
+
+[[quest]]
+key = "spiders"
+title = "Eight legs too many"
+needs = "board"
+repeat = true
+cooldown = "6h"
+kill = "minecraft:spider*15"
+xp = 100
+give = "minecraft:emerald*2"
+
+[[quest]]
+key = "creepers"
+title = "That's a nice base you have"
+needs = "board"
+repeat = true
+cooldown = "6h"
+kill = "minecraft:creeper*10"
+xp = 120
+give = "minecraft:emerald*3"
+
+[[quest]]
+key = "drowned"
+title = "Low tide"
+needs = "board"
+repeat = true
+cooldown = "6h"
+kill = "minecraft:drowned*15"
+xp = 120
+give = "minecraft:emerald*3"
+
+[[quest]]
+key = "endermen"
+title = "Don't look"
+needs = "board"
+repeat = true
+cooldown = "12h"
+kill = "minecraft:enderman*10"
+xp = 150
+give = "minecraft:emerald*4"
+
+[[quest]]
+key = "witches"
+title = "Witch hunt"
+needs = "board"
+repeat = true
+cooldown = "12h"
+kill = "minecraft:witch*3"
+xp = 150
+give = "minecraft:emerald*4"
+
+[[quest]]
+key = "pillagers"
+title = "Wanted: pillagers"
+needs = "board"
+repeat = true
+cooldown = "12h"
+kill = "minecraft:pillager*15"
+xp = 150
+give = "minecraft:emerald*4"
+
+[[quest]]
+key = "phantoms"
+title = "Sleep, people"
+needs = "board"
+repeat = true
+cooldown = "12h"
+kill = "minecraft:phantom*5"
+xp = 120
+give = "minecraft:emerald*3"
+
+[[quest]]
+key = "slimes"
+title = "Slime time"
+needs = "board"
+repeat = true
+cooldown = "12h"
+kill = "minecraft:slime*20"
+xp = 100
+give = "minecraft:emerald*2"
+
+[[quest]]
+key = "blazes"
+title = "Blaze patrol"
+needs = ["board", "nether:fortress"]
+repeat = true
+cooldown = "12h"
+kill = "minecraft:blaze*10"
+xp = 200
+give = "minecraft:emerald*5"
+
+[[quest]]
+key = "wither_skeletons"
+title = "Skull hunters"
+needs = ["board", "nether:fortress"]
+repeat = true
+cooldown = "12h"
+kill = "minecraft:wither_skeleton*10"
+xp = 200
+give = "minecraft:emerald*5"
+
+[[quest]]
+key = "ghasts"
+title = "Crying in the dark"
+needs = ["board", "nether:enter"]
+repeat = true
+cooldown = "12h"
+kill = "minecraft:ghast*5"
+xp = 200
+give = "minecraft:emerald*5"
+
+[[quest]]
+key = "hoglins"
+title = "Pork chop shop"
+needs = ["board", "nether:enter"]
+repeat = true
+cooldown = "12h"
+kill = "minecraft:hoglin*8"
+xp = 150
+give = "minecraft:emerald*4"
+
+[[quest]]
+key = "wraiths"
+title = "Ghost busting"
+needs = ["board", "nether:enter"]
+repeat = true
+cooldown = "12h"
+kill = "quark:wraith*10"
+xp = 200
+give = "minecraft:emerald*5"
+
+[[quest]]
+key = "shulkers"
+title = "Box breakers"
+needs = ["board", "the_end:end_city"]
+repeat = true
+cooldown = "1d"
+kill = "minecraft:shulker*10"
+xp = 300
+give = "minecraft:emerald*8"
+
+[[quest]]
+key = "zephyrs"
+title = "Ill wind"
+needs = ["board", "aether:enter"]
+repeat = true
+cooldown = "12h"
+kill = "aether:zephyr*5"
+xp = 200
+give = "minecraft:emerald*5"
+
+[[quest]]
+key = "cockatrices"
+title = "Cockatrice hunt"
+needs = ["board", "aether:enter"]
+repeat = true
+cooldown = "12h"
+kill = "aether:cockatrice*10"
+xp = 200
+give = "minecraft:emerald*5"
+
+[[quest]]
+key = "stalkers"
+title = "Stalked"
+needs = ["board", "otherside:enter"]
+repeat = true
+cooldown = "1d"
+kill = "deeperdarker:stalker*3"
+xp = 300
+give = "minecraft:emerald*8"
+
+[[quest]]
+key = "sculk_snappers"
+title = "Snap back"
+needs = ["board", "otherside:enter"]
+repeat = true
+cooldown = "12h"
+kill = "deeperdarker:sculk_snapper*10"
+xp = 200
+give = "minecraft:emerald*5"
+
+[[quest]]
+key = "draugr"
+title = "Restless dead"
+needs = ["board", "cataclysm:start"]
+repeat = true
+cooldown = "12h"
+kill = "cataclysm:draugr*10"
+xp = 250
+give = "minecraft:emerald*6"
+
+[[quest]]
+key = "deeplings"
+title = "From the deep"
+needs = ["board", "cataclysm:find_sunken_city"]
+repeat = true
+cooldown = "1d"
+kill = "cataclysm:deepling*10"
+xp = 300
+give = "minecraft:emerald*8"
+
+[[quest]]
+key = "koboletons"
+title = "Desert bones"
+needs = ["board", "cataclysm:start"]
+repeat = true
+cooldown = "12h"
+kill = "cataclysm:koboleton*10"
+xp = 250
+give = "minecraft:emerald*6"
+
+[[quest]]
+key = "mauler"
+title = "Mauled"
+needs = "board"
+repeat = true
+cooldown = "1d"
+text = "Friends & Foes' maulers hide in deserts, savannas and badlands."
+kill = "friendsandfoes:mauler*3"
+xp = 150
+give = "minecraft:emerald*4"

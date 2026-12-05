@@ -1,0 +1,181 @@
+title = "Supply runs"
+subtitle = "Hand in goods for loot bags, again and again"
+icon = "minecraft:barrel"
+xp = 100
+
+[[quest]]
+key = "depot"
+title = "The supply depot"
+needs = "welcome:welcome"
+shape = "gear"
+text = [
+  "Each run takes the items you hand in and gives a bag of loot back.",
+  "Press Submit on the task to hand items over. Every run can be done again after its cooldown.",
+]
+check = "Open the depot"
+reward = false
+
+[[quest]]
+key = "bread"
+title = "Bakery run"
+needs = "depot"
+repeat = true
+cooldown = "12h"
+item = "minecraft:bread*32"
+consume = true
+loot = "minecraft:chests/village/village_plains_house"
+loot_title = "Villager's thanks"
+
+[[quest]]
+key = "kitchen"
+title = "Kitchen run"
+needs = ["depot", "farming_food:cooking_pot"]
+repeat = true
+cooldown = "12h"
+text = "Four bowls of beef stew and four of vegetable soup, fresh from the cooking pot."
+items = ["farmersdelight:beef_stew*4", "farmersdelight:vegetable_soup*4"]
+consume = true
+loot = "minecraft:chests/village/village_butcher"
+loot_title = "Butcher's thanks"
+xp = 150
+
+[[quest]]
+key = "lumber"
+title = "Lumber run"
+needs = "depot"
+repeat = true
+cooldown = "12h"
+item = "minecraft:oak_log*64"
+consume = true
+loot = "minecraft:chests/village/village_toolsmith"
+loot_title = "Toolsmith's thanks"
+
+[[quest]]
+key = "iron"
+title = "Iron run"
+needs = ["depot", "stone_age:iron"]
+repeat = true
+cooldown = "12h"
+item = "minecraft:iron_ingot*32"
+consume = true
+loot = "minecraft:chests/abandoned_mineshaft"
+loot_title = "Miner's bag"
+xp = 150
+
+[[quest]]
+key = "monster_parts"
+title = "Monster parts"
+needs = "depot"
+repeat = true
+cooldown = "12h"
+items = ["minecraft:rotten_flesh*32", "minecraft:bone*16", "minecraft:string*16", "minecraft:gunpowder*8"]
+consume = true
+loot = "minecraft:chests/simple_dungeon"
+loot_title = "Dungeon spoils"
+xp = 150
+
+[[quest]]
+key = "gold"
+title = "Gold run"
+needs = ["depot", "nether:bastion"]
+repeat = true
+cooldown = "12h"
+item = "minecraft:gold_ingot*24"
+consume = true
+loot = "minecraft:chests/bastion_other"
+loot_title = "Piglin's bag"
+xp = 200
+
+[[quest]]
+key = "nether_goods"
+title = "Nether goods"
+needs = ["depot", "nether:fortress"]
+repeat = true
+cooldown = "1d"
+items = ["minecraft:quartz*64", "minecraft:blaze_rod*8", "minecraft:magma_cream*8"]
+consume = true
+loot = "minecraft:chests/nether_bridge"
+loot_title = "Fortress spoils"
+xp = 250
+
+[[quest]]
+key = "diamonds"
+title = "Diamond tithe"
+needs = ["depot", "stone_age:diamonds"]
+repeat = true
+cooldown = "1d"
+item = "minecraft:diamond*4"
+consume = true
+loot = "minecraft:chests/stronghold_library"
+loot_title = "Enchanted books"
+xp = 300
+
+[[quest]]
+key = "end_goods"
+title = "End goods"
+needs = ["depot", "the_end:enter"]
+repeat = true
+cooldown = "1d"
+items = ["minecraft:chorus_fruit*32", "minecraft:ender_pearl*8"]
+consume = true
+loot = "nova_structures:chests/end_castle/lesser_loot"
+loot_title = "End castle supplies"
+xp = 300
+
+[[quest]]
+key = "ambrosium"
+title = "Aether goods"
+needs = ["depot", "aether:enter"]
+repeat = true
+cooldown = "1d"
+items = ["aether:ambrosium_shard*32", "aether:zanite_gemstone*8"]
+consume = true
+loot = "aether:chests/dungeon/bronze/bronze_dungeon"
+loot_title = "Sky supplies"
+xp = 250
+
+[[quest]]
+key = "sculk"
+title = "Sculk samples"
+needs = ["depot", "otherside:enter"]
+repeat = true
+cooldown = "1d"
+items = ["minecraft:echo_shard*2", "deeperdarker:sculk_bone*8"]
+consume = true
+loot = "deeperdarker:chests/ancient_temple_storage"
+loot_title = "Temple supplies"
+xp = 300
+
+[[quest]]
+key = "create_parts"
+title = "Machine parts"
+needs = ["depot", "create:brass"]
+repeat = true
+cooldown = "1d"
+items = ["create:andesite_alloy*64", "create:brass_ingot*16"]
+consume = true
+loot = "dungeons_arise:chests/foundry/foundry_treasure"
+loot_title = "Foundry crate"
+xp = 250
+
+[[quest]]
+key = "fish"
+title = "Catch of the day"
+needs = ["depot", "farming_food:fish"]
+repeat = true
+cooldown = "12h"
+items = ["minecraft:cod*16", "minecraft:salmon*8"]
+consume = true
+loot = "minecraft:chests/shipwreck_supply"
+loot_title = "Fisherman's thanks"
+
+[[quest]]
+key = "vineyard"
+title = "Grape harvest"
+needs = ["depot", "kitchen:vin_stem"]
+repeat = true
+cooldown = "12h"
+items = ["vinery:red_grape*32", "vinery:white_grape*32"]
+consume = true
+loot = "minecraft:chests/village/village_savanna_house"
+loot_title = "Vintner's thanks"
