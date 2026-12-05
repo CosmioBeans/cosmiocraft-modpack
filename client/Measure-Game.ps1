@@ -229,7 +229,7 @@ try {
         $fs = [IO.File]::Open($log, 'Open', 'Read', 'ReadWrite')
         try { $text = (New-Object IO.StreamReader($fs)).ReadToEnd() } finally { $fs.Close() }
         if ($text.Length -gt 8MB) { $text = $text.Substring($text.Length - 8MB) }
-        Write-Text (Join-Path $work 'latest.log') (Hide-User $text)
+        Write-Text (Join-Path $work 'latest.log') (Hide-User (Hide-Secrets $text))
     }
 
     $zip = Join-Path $(if ($OutDir) { $OutDir } else { [Environment]::GetFolderPath('Desktop') }) "$name.zip"

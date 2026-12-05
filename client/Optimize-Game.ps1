@@ -257,7 +257,7 @@ if ($dh.Count) {
     Write-Host ''
     Write-Note 'Distant Horizons draws land far past the normal view distance. It looks great but needs a lot of memory,'
     Write-Note 'and on an 8 GB PC it is often the reason the game stutters. Removing it changes nothing else.'
-    $removeDh = Read-YesNo 'Remove Distant Horizons? (the installer can put it back)' $lowRam
+    $removeDh = Read-YesNo 'Remove Distant Horizons? (option 2, Optional extras, can put it back)' $lowRam
 }
 $doGpu = $false
 if ($gpuTodo.Count) {
@@ -311,7 +311,7 @@ if ($removeDh) {
         Save-Json $statePath $st
     }
     Write-Step 'Distant Horizons removed'
-    Write-Note "The file is in $modsBackup (put it back in mods to undo)."
+    Write-Note "The file is in $modsBackup. To put it back, choose 2 (Optional extras) in the menu."
     $dhData = Join-Path $GameDir 'Distant_Horizons_server_data'
     if (Test-Path -LiteralPath $dhData) { Write-Note "Its saved far-away land is in $dhData; delete that folder if you want the disk space back." }
 }

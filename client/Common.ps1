@@ -50,6 +50,7 @@ function Read-YesNo([string]$Question, [bool]$Default) {
 }
 
 function Read-Number([string]$Question, [int]$Default, [int]$Min, [int]$Max) {
+    $Default = [math]::Max($Min, [math]::Min($Max, $Default))
     while ($true) {
         $answer = "$(Read-Host "$Question [$Default]")".Trim()
         if ($answer -eq '') { return $Default }
@@ -64,10 +65,14 @@ function Select-Folder([string]$Description) {
         Add-Type -AssemblyName System.Windows.Forms
         $dialog = New-Object System.Windows.Forms.FolderBrowserDialog
         $dialog.Description = $Description
-        if ($dialog.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) { return $dialog.SelectedPath }
+        $owner = New-Object System.Windows.Forms.Form -Property @{ TopMost = $true }   # else it can open behind this window
+        try { $ok = $dialog.ShowDialog($owner) -eq [System.Windows.Forms.DialogResult]::OK } finally { $owner.Dispose() }
+        if ($ok) { return $dialog.SelectedPath }
         return $null
     } catch {
-        return "$(Read-Host 'Paste the folder path')".Trim().Trim('"')
+        $typed = "$(Read-Host 'Paste the folder path')".Trim().Trim('"').Trim()
+        if ($typed.Length -gt 3) { $typed = $typed.TrimEnd('\', '/') }
+        return $typed
     }
 }
 
@@ -107,9 +112,16 @@ function Invoke-Program([string]$File, [string]$Arguments, [string]$WorkingDirec
 # Runs another of these scripts in this same window and returns its exit code. (A new powershell.exe rather than
 # "&", so its output goes straight to the screen instead of into the caller's return value.)
 function Invoke-PowerShellFile([string]$Script, [string[]]$Arguments) {
-    $list = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$Script`"")
-    foreach ($a in @($Arguments)) { if ($a -eq '' -or $a -match '\s') { $list += "`"$a`"" } else { $list += $a } }
+    $list = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (ConvertTo-Argument $Script))
+    foreach ($a in @($Arguments)) { $list += ConvertTo-Argument $a }
     return Invoke-Program (Join-Path $PSHOME 'powershell.exe') ($list -join ' ') ''
+}
+
+# One argument for a command line, quoted by Windows' rules when needed: backslashes before a quote (or before the
+# closing quote) are doubled and the quote is written \".
+function ConvertTo-Argument([string]$Arg) {
+    if ($Arg -ne '' -and $Arg -notmatch '[\s"]') { return $Arg }
+    return '"' + (($Arg -replace '(\\*)"', '$1$1\"') -replace '(\\+)$', '$1$1') + '"'
 }
 
 # ---------------------------------------------------------------- downloads
@@ -118,15 +130,19 @@ function Test-FileHash([string]$Path, [string]$Expected, [string]$Algorithm) {
     (Get-FileHash -LiteralPath $Path -Algorithm $Algorithm).Hash -eq $Expected   # -eq ignores case
 }
 
-# Downloads $Url to $Dest and checks it against $Hash; tries 3 times, then stops the script.
-function Get-CheckedFile([string]$Url, [string]$Dest, [string]$Hash, [string]$Algorithm) {
+# Downloads $Url to $Dest and checks it against $Hash; tries 3 times, then stops the script. With -NoStop it returns
+# $true or $false instead (after a warning).
+function Get-CheckedFile([string]$Url, [string]$Dest, [string]$Hash, [string]$Algorithm, [switch]$NoStop) {
     $uri = [Uri]$Url
-    if ($uri.Scheme -ne 'https' -or $AllowedHosts -notcontains $uri.Host) { Stop-Script "Refusing to download from $Url (not an allowed site)." }
+    if ($uri.Scheme -ne 'https' -or $AllowedHosts -notcontains $uri.Host) {
+        if ($NoStop) { Write-Warn "Refusing to download from $Url (not an allowed site)."; return $false }
+        Stop-Script "Refusing to download from $Url (not an allowed site)."
+    }
     $problem = ''
     for ($try = 1; $try -le 3; $try++) {
         try {
             Invoke-WebRequest -Uri $Url -OutFile $Dest -UseBasicParsing -UserAgent $UserAgent -TimeoutSec 300
-            if (Test-FileHash $Dest $Hash $Algorithm) { return }
+            if (Test-FileHash $Dest $Hash $Algorithm) { if ($NoStop) { return $true }; return }
             $problem = "the file doesn't match its $Algorithm checksum"
         } catch {
             $problem = $_.Exception.Message
@@ -134,7 +150,15 @@ function Get-CheckedFile([string]$Url, [string]$Dest, [string]$Hash, [string]$Al
         if (Test-Path -LiteralPath $Dest) { Remove-Item -LiteralPath $Dest -Force }
         Start-Sleep -Seconds (2 * $try)
     }
+    if ($NoStop) { Write-Warn "Couldn't download $Url ($problem)."; return $false }
     Stop-Script "Couldn't download $Url ($problem). Nothing was changed. Check the internet connection and run this again."
+}
+
+# Login details a log or crash file can hold: the values after --accessToken, --uuid, --xuid and --clientId (as on a
+# command line or in a [--name, value, ...] list) and any accessToken: / "accessToken": / accessToken= value.
+function Hide-Secrets([string]$Text) {
+    $Text = [regex]::Replace($Text, '(?i)(--(?:accessToken|uuid|xuid|clientId)["'']?[\s,=:"'']+)[^\s,\]"'']+', '${1}<hidden>')
+    return [regex]::Replace($Text, '(?i)(["'']?access_?token["'']?\s*[:=]\s*["'']?)[^\s,}\]"'']+', '${1}<hidden>')
 }
 
 # The pack's newest release on GitHub (or the one asked for): version, the zip's address and its SHA-256.
@@ -217,22 +241,32 @@ function Find-Java([int]$Min, [string]$MinecraftDir) {
 
 # ---------------------------------------------------------------- the game
 
-# Is Minecraft running? Sodium rewrites the game's command line (a workaround for NVIDIA drivers) to something like
-# "net.caffeinemc.sodium / net.minecraft.client.main.Main /", so any Java with a Minecraft window, or a command line
-# that mentions Minecraft, counts.
-function Test-GameOpen {
-    $byTitle = @(Get-Process -Name java, javaw -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowTitle -match '(?i)minecraft' })
-    $byLine = @(Get-CimInstance Win32_Process -Filter "Name='java.exe' OR Name='javaw.exe'" -ErrorAction SilentlyContinue |
-        Where-Object { $_.CommandLine -match '(?i)minecraft|neoforge|caffeinemc' })
-    return ($byTitle.Count + $byLine.Count) -gt 0
+# The Javas running the game: a Minecraft window, or the game's graphics libraries (LWJGL, GLFW) loaded, which a server
+# never loads. (A server started without nogui has a window called "Minecraft server".) The game's command line is
+# never read: it holds the player's login token.
+function Get-GameJava {
+    @(Get-Process -Name java, javaw -ErrorAction SilentlyContinue | Where-Object {
+        if ($_.MainWindowTitle -match '(?i)minecraft' -and $_.MainWindowTitle -notmatch '(?i)^minecraft server$') { return $true }
+        try { return @($_.Modules | Where-Object { $_.ModuleName -match '(?i)^(lwjgl|glfw)' }).Count -gt 0 } catch { return $false }
+    })
 }
+function Test-GameOpen { return @(Get-GameJava).Count -gt 0 }
 
-# The game, or a launcher that could start it or rewrite its settings.
+# The game, or a launcher that could start it or rewrite its settings. SKlauncher is a Java program: found by its
+# window, its Java's folder, or (for one hidden in the system tray) the words in its command line. Only the Javas
+# that aren't the game are looked at, and only a yes/no is kept.
 function Test-LauncherOpen {
-    $open = @(Get-Process -ErrorAction SilentlyContinue | Where-Object { @('MinecraftLauncher', 'Minecraft', 'SKlauncher') -contains $_.ProcessName })
-    $javas = @(Get-CimInstance Win32_Process -Filter "Name='java.exe' OR Name='javaw.exe'" -ErrorAction SilentlyContinue |
-        Where-Object { $_.CommandLine -match '(?i)sklauncher|prismlauncher|multimc|modrinthapp|curseforge' })
-    return ($open.Count + $javas.Count) -gt 0 -or (Test-GameOpen)
+    if (Test-GameOpen) { return $true }
+    if (@(Get-Process -ErrorAction SilentlyContinue | Where-Object { @('MinecraftLauncher', 'Minecraft', 'SKlauncher') -contains $_.ProcessName }).Count) { return $true }
+    $javas = @(Get-Process -Name java, javaw -ErrorAction SilentlyContinue)
+    foreach ($p in $javas) {
+        $path = ''; try { $path = [string]$p.Path } catch { }
+        if ("$($p.MainWindowTitle) $path" -match '(?i)sklauncher') { return $true }
+    }
+    if (-not $javas.Count) { return $false }
+    $hits = @(Get-CimInstance Win32_Process -Filter "Name='java.exe' OR Name='javaw.exe'" -Property ProcessId, CommandLine -ErrorAction SilentlyContinue |
+        ForEach-Object { [bool]("$($_.CommandLine)" -match '(?i)sklauncher') })
+    return $hits -contains $true
 }
 
 function Wait-GameClosed([switch]$Launchers) {
@@ -277,18 +311,26 @@ function Find-GameDirs([string]$MinecraftDir) {
     foreach ($d in $try) {
         try {
             if (-not (Test-PackOptions $d)) { continue }
-            $full = (Resolve-Path -LiteralPath $d).Path.TrimEnd('\')
+            $full = Get-FullPath $d
             if ($found -notcontains $full) { $found += $full }
         } catch { }   # a launcher entry pointing at a folder that's gone or unreadable
     }
     return $found
 }
 
+# A folder's full path as Windows writes it: no "Microsoft.PowerShell.Core\FileSystem::" in front of a \\server path,
+# no \ at the end (except for a drive, D:\).
+function Get-FullPath([string]$Path) {
+    $full = (Resolve-Path -LiteralPath $Path).ProviderPath
+    if ($full.Length -gt 3) { $full = $full.TrimEnd('\') }
+    return $full
+}
+
 # The game folder to work on: the one given, the one the pack was installed into, the only one found, or the
 # player's pick. Returns $null if there is none.
 function Resolve-GameDir([string]$GameDir, [string]$MinecraftDir, [string]$Known) {
     if ($GameDir) {
-        $dir = (Resolve-Path -LiteralPath $GameDir).Path.TrimEnd('\')
+        $dir = Get-FullPath $GameDir
         if ((Split-Path -Leaf $dir) -eq 'mods') { $dir = Split-Path -Parent $dir }
         return $dir
     }

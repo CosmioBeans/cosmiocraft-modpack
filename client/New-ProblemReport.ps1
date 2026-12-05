@@ -3,8 +3,10 @@ Makes a zip on the desktop with what's needed to work out why the game won't sta
 its newest crash reports, the list of mods in the game folder, the pack version and the PC's Windows, memory,
 processor and graphics card. Nothing is sent anywhere: the player decides who gets the file.
 
-Your Windows user name is replaced with <you> in everything it copies. The log still holds your Minecraft name and
-the servers you joined.
+Your Windows user name is replaced with <you> in everything it copies, and login details (the values after
+--accessToken, --uuid, --xuid, --clientId) with <hidden>. Of a Java crash file (hs_err_pid*.log) only the top part
+is kept: the rest holds the game's whole command line. The log still holds your Minecraft name and the servers you
+joined.
 
   -GameDir <folder>   the game folder (the menu passes it)
   -OutDir <folder>    save the zip there instead of on the desktop, and don't open Explorer (for testing)
@@ -30,11 +32,20 @@ function Hide-User([string]$Text) {
     $Text = $Text.Replace($env:USERPROFILE, '%USERPROFILE%').Replace($env:USERPROFILE.Replace('\', '/'), '%USERPROFILE%')
     return [regex]::Replace($Text, '(?i)\b' + [regex]::Escape($env:USERNAME) + '\b', '<you>')
 }
-function Add-Text([string]$File, [string]$Text) { Write-Text (Join-Path $work $File) (Hide-User $Text) }
-function Add-Log([string]$Path, [string]$As) {
+function Add-Text([string]$File, [string]$Text) { Write-Text (Join-Path $work $File) (Hide-User (Hide-Secrets $Text)) }
+# -JavaCrash: a Java crash file (hs_err_pid*.log). Only what comes before its first section ("---  S U M M A R Y ---",
+# or on old Javas "---  T H R E A D ---") is kept: the error and the problematic frame. The sections hold the game's
+# command line, with the player's login token, and the PC's environment variables.
+function Add-Log([string]$Path, [string]$As, [switch]$JavaCrash) {
     if (-not (Test-Path -LiteralPath $Path)) { return }
     $fs = [IO.File]::Open($Path, 'Open', 'Read', 'ReadWrite')   # the game may still have it open
     try { $text = (New-Object IO.StreamReader($fs)).ReadToEnd() } finally { $fs.Close() }
+    if ($JavaCrash) {
+        $section = [regex]::Match($text, '(?m)^-{3,}\s+[A-Z](?: [A-Z])+\s+-{3,}')
+        if ($section.Success) { $text = $text.Substring(0, $section.Index) }
+        else { $text = (@($text -split "`r?`n" | Where-Object { $_.StartsWith('#') }) -join "`r`n") + "`r`n" }
+        $text += "(The rest of the file is left out: it holds the game's command line and login details.)`r`n"
+    }
     if ($text.Length -gt 8MB) { $text = $text.Substring($text.Length - 8MB) }
     Add-Text $As $text
 }
@@ -87,7 +98,7 @@ try {
             ForEach-Object { Add-Log $_.FullName "crash-report-$($_.Name)" }
     }
     Get-ChildItem -LiteralPath $GameDir -File -Filter 'hs_err_pid*.log' -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending |
-        Select-Object -First 1 | ForEach-Object { Add-Log $_.FullName "java-crash-$($_.Name)" }
+        Select-Object -First 1 | ForEach-Object { Add-Log $_.FullName "java-crash-$($_.Name)" -JavaCrash }
 
     $zip = Join-Path $(if ($OutDir) { $OutDir } else { [Environment]::GetFolderPath('Desktop') }) "$name.zip"
     Compress-Archive -Path (Join-Path $work '*') -DestinationPath $zip
@@ -98,6 +109,7 @@ try {
 Write-Step 'Done'
 Write-Note "Saved $(if ($OutDir) { "in $($OutDir)" } else { 'on your desktop' }): $name.zip"
 Write-Note 'Send it to whoever helps you (your server owner, or attach it to an issue on the pack''s GitHub page).'
-Write-Note 'Your Windows user name is hidden in it; the log still shows your Minecraft name and the servers you joined.'
+Write-Note 'Your Windows user name and login details are hidden in it; the log still shows your Minecraft name and the'
+Write-Note 'servers you joined.'
 if (-not $OutDir) { Start-Process explorer.exe -ArgumentList "/select,`"$zip`"" }
 exit 0

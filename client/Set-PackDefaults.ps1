@@ -27,7 +27,8 @@ $PackDir = Join-Path (Split-Path -Parent $PSScriptRoot) 'pack'
 $keyFile = Read-Json (Join-Path $PackDir 'keybinds.json')
 $layout = @($keyFile.keys)
 $settings = @((Read-Json (Join-Path $PackDir 'settings.json')).client)
-$PackName = (Read-Json (Join-Path $PackDir 'release.json')).name
+$Release = Read-Json (Join-Path $PackDir 'release.json')
+$PackName = $Release.name
 # Menu keys (JEI's, the quest book's, ...) only work inside their own screens, so sharing a key with an in-game
 # action is fine; keys every player knows (C, Shift, Space...) are shared on purpose by the layout.
 $NotClashes = '^(key\.)?(jei|sophisticatedcore|ponder|simplytooltips|ftbquests\.gui)|xaero_quick_confirm|quark\.keybind\.back'
@@ -199,8 +200,8 @@ if (-not $DryRun -and -not $SkipOpenCheck) { Wait-GameClosed }
 $ok = $true
 foreach ($d in $dirs) { if (-not (Set-Defaults $d)) { $ok = $false } }
 if ($ResetKeys -and $ok -and -not $DryRun) {
-    Write-Note 'Check in game: Options > Controls > Key Binds. The full list is KEYBINDS.txt (in the menu folder) and'
-    Write-Note 'docs/keys.md on the pack''s GitHub page.'
+    Write-Note 'Check in game: Options > Controls > Key Binds. The full list of the pack''s keys:'
+    Write-Note "  https://github.com/$($Release.repository)/blob/main/docs/keys.md"
 }
 if (-not $ok) { exit 1 }
 exit 0

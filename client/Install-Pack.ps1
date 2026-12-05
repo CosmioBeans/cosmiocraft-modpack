@@ -47,7 +47,7 @@ $manifest = Read-Json $manifestPath
 $release = Read-Json (Join-Path $PackDir 'release.json')
 $PackName = $release.name
 $loader = $manifest.loader
-if ($loader.name -ne 'neoforge') { Stop-Script "This installer only knows NeoForge, but mods.json asks for '$($loader.name)'." }
+if ($loader.name -ne 'neoforge') { Stop-Script "The menu only supports NeoForge, but mods.json asks for '$($loader.name)'." }
 $VersionId = "neoforge-$($loader.version)"
 $InPack = @('included')
 
@@ -99,6 +99,10 @@ function Find-Instances {
 }
 
 if ($Launcher -eq 'other') {
+    if ($GameDir -and -not (Test-Path -LiteralPath $GameDir)) {
+        Write-Warn "The game folder used last time isn't there any more ($GameDir): choose it again."
+        $GameDir = ''
+    }
     if (-not $GameDir) {
         Write-Step 'Make the instance in your launcher first'
         Write-Note "1. Create a new instance (profile) for Minecraft $($manifest.minecraft) with NeoForge $($loader.version)."
@@ -112,8 +116,9 @@ if ($Launcher -eq 'other') {
         else { $GameDir = Select-Folder "Choose the instance's game folder (the one with, or for, the 'mods' folder)" }
         if (-not $GameDir) { Stop-Script 'No folder chosen.' }
     }
+    if (-not (Test-Path -LiteralPath $GameDir -PathType Container)) { Stop-Script "The folder $GameDir doesn't exist." }
+    $GameDir = Get-FullPath $GameDir
     if ((Split-Path -Leaf $GameDir) -eq 'mods') { $GameDir = Split-Path -Parent $GameDir }
-    if (-not (Test-Path -LiteralPath $GameDir)) { Stop-Script "The folder $GameDir doesn't exist." }
     $pack = Join-Path (Split-Path -Parent $GameDir) 'mmc-pack.json'   # Prism / MultiMC say which loader they use
     if (Test-Path -LiteralPath $pack) {
         $nf = @((Read-Json $pack).components | Where-Object { $_.uid -eq 'net.neoforged' })
@@ -146,13 +151,15 @@ if ($Launcher -ne 'other' -and -not $MemoryGB) {
         $old = (Read-Json $profilesPath).profiles.PSObject.Properties[$ProfileKey]
         if ($old -and $old.Value.PSObject.Properties['javaArgs'] -and $old.Value.javaArgs -match '-Xmx(\d+)G') { $current = [int]$Matches[1] }
     }
+    # $MemoryGB only takes 2 to 32 (anything else stops the script), so the values are kept in that range.
+    $maxGB = [math]::Min(32, [math]::Max(2, $totalGB - 2))
     if ($isUpdate -and $current) {
-        $MemoryGB = $current   # an update keeps the player's memory setting
+        $MemoryGB = [math]::Min(32, [math]::Max(2, $current))   # an update keeps the player's memory setting
     } else {
-        $default = if ($current) { $current } else { $suggestGB }
+        $default = [math]::Min($maxGB, [math]::Max(2, $(if ($current) { $current } else { $suggestGB })))
         Write-Host ''
         Write-Host "Memory for Minecraft: this PC has $totalGB GB. $suggestGB GB suits this pack; leave the rest for Windows." -ForegroundColor Cyan
-        $MemoryGB = Read-Number 'How many GB?' ([math]::Min(32, $default)) 2 ([math]::Min(32, [math]::Max(2, $totalGB - 2)))
+        $MemoryGB = Read-Number 'How many GB?' $default 2 $maxGB
     }
 }
 
@@ -201,22 +208,10 @@ if (-not $DryRun) {
 }
 
 try {
-    if ($Launcher -ne 'other') {
-        # Before anything (the NeoForge installer included) changes the launcher's file, keep two copies of it:
-        # as it was before this installer's first run, and as it was before this run.
-        $profileBackups = Join-Path $GameDir 'backups'
-        $lastCopy = Join-Path $profileBackups 'launcher_profiles-previous.json'
-        $profilesBefore = @()
-        if (-not $DryRun) {
-            if (-not (Test-Path -LiteralPath $profilesPath)) { Save-Json $profilesPath ([pscustomobject]@{ profiles = [pscustomobject]@{} }) }   # SKlauncher, first time
-            New-Item -ItemType Directory -Force -Path $profileBackups | Out-Null
-            $firstCopy = Join-Path $profileBackups 'launcher_profiles-original.json'
-            if (-not (Test-Path -LiteralPath $firstCopy)) { Copy-Item -LiteralPath $profilesPath -Destination $firstCopy }
-            Copy-Item -LiteralPath $profilesPath -Destination $lastCopy -Force
-            $before = Read-Json $lastCopy
-            if ($before.PSObject.Properties['profiles']) { $profilesBefore = @($before.profiles.PSObject.Properties | ForEach-Object { $_.Name }) }
-        }
+    # ------------------------------------------------------------ downloads: NeoForge's installer and every mod are
+    # fetched and checked first; nothing in the game or the launcher changes until all of them are here.
 
+    if ($Launcher -ne 'other') {
         Write-Step "NeoForge $($loader.version)"
         if (-not $needNeoForge) {
             Write-Note 'Already installed.'
@@ -230,7 +225,73 @@ try {
             $jar = Join-Path $work "neoforge-$($loader.version)-installer.jar"
             Write-Note 'Downloading the installer...'
             Get-CheckedFile $loader.installer_url $jar $loader.installer_sha256 'SHA256'
-            Write-Note 'Installing (this takes a minute or two)...'
+        }
+    }
+
+    Write-Step 'Mods'
+    $modsDir = Join-Path $GameDir 'mods'
+    $ours = @()
+    if ($isUpdate) { $ours = @($state.installed) }
+
+    $toGet = @(); $keep = 0
+    foreach ($m in $wanted) {
+        $dest = Join-Path $modsDir $m.filename
+        if ((Test-Path -LiteralPath $dest) -and (Test-FileHash $dest $m.sha512 'SHA512')) { $keep++ } else { $toGet += $m }
+    }
+    $wantedNames = @($wanted | ForEach-Object { $_.filename })
+    $present = @()
+    if (Test-Path -LiteralPath $modsDir) { $present = @(Get-ChildItem -LiteralPath $modsDir -File -Filter *.jar | ForEach-Object { $_.Name }) }
+    $toMove = @(); $theirs = @(); $foreign = @()
+    foreach ($f in $present) {
+        $replaced = $toGet | Where-Object { $_.filename -eq $f }
+        if ($replaced) { $toMove += $f }                                           # wrong copy of a file we need
+        elseif ($wantedNames -contains $f) { continue }
+        elseif ($isUpdate -and $ours -notcontains $f) { $theirs += $f }           # added by the player after we installed: leave it
+        elseif (-not $isUpdate -and $Launcher -eq 'other') { $foreign += $f }     # first run in another launcher's instance: ask
+        else { $toMove += $f }                                                    # first run in our own folder: clear it; later: our old versions
+    }
+    if ($foreign.Count) {
+        Write-Note "The mods folder already has $($foreign.Count) mods that aren't part of $PackName (another pack's, or ones you added)."
+        if (-not $DryRun -and (Read-YesNo "Move them to the game folder's backups folder? (Mods from another pack can make the game crash.)" $false)) { $toMove += $foreign }
+        else { $theirs += $foreign }
+    }
+    $bytesToGet = 0
+    foreach ($m in $toGet) { $bytesToGet += $m.size }
+    $mb = [math]::Round($bytesToGet / 1MB)
+    Write-Note "$keep already up to date, $($toGet.Count) to download ($mb MB), $($toMove.Count) to move to the backup folder."
+
+    if ($DryRun) {
+        $toGet | ForEach-Object { Write-Note "  + $($_.filename)" }
+        $toMove | ForEach-Object { Write-Note "  - $_" }
+    } else {
+        $i = 0
+        foreach ($m in $toGet) {
+            $i++
+            Write-Note ("[{0}/{1}] {2} {3}" -f $i, $toGet.Count, $m.name, $m.version)
+            Get-CheckedFile $m.url (Join-Path $work "$i.jar") $m.sha512 'SHA512'
+        }
+    }
+
+    # ------------------------------------------------------------ install: NeoForge, the launcher's installation, the mods
+
+    if ($Launcher -ne 'other') {
+        # Before anything (the NeoForge installer included) changes the launcher's file, keep two copies of it:
+        # as it was before this installer's first run, and as it was before this run.
+        $profileBackups = Join-Path $GameDir 'backups'
+        $before = $null
+        if (-not $DryRun) {
+            if (-not (Test-Path -LiteralPath $profilesPath)) { Save-Json $profilesPath ([pscustomobject]@{ profiles = [pscustomobject]@{} }) }   # SKlauncher, first time
+            New-Item -ItemType Directory -Force -Path $profileBackups | Out-Null
+            $firstCopy = Join-Path $profileBackups 'launcher_profiles-original.json'
+            if (-not (Test-Path -LiteralPath $firstCopy)) { Copy-Item -LiteralPath $profilesPath -Destination $firstCopy }
+            $lastCopy = Join-Path $profileBackups 'launcher_profiles-previous.json'
+            Copy-Item -LiteralPath $profilesPath -Destination $lastCopy -Force
+            $before = Read-Json $lastCopy
+        }
+
+        if ($needNeoForge -and -not $DryRun) {
+            Write-Step "Installing NeoForge $($loader.version)"
+            Write-Note 'This takes a minute or two...'
             $log = Join-Path $work 'neoforge-install.log'
             $tempBefore = @(Get-ChildItem -LiteralPath $env:TEMP -Directory -Filter 'neoforge_installer*' -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName })
             Push-Location $work
@@ -253,24 +314,36 @@ try {
         }
 
         Write-Step "The '$PackName' installation in $LauncherName"
-        $javaArgs = "-Xmx${MemoryGB}G -XX:+UnlockExperimentalVMOptions -XX:+UseG1GC -XX:G1NewSizePercent=20 -XX:G1ReservePercent=20 -XX:MaxGCPauseMillis=50 -XX:G1HeapRegionSize=32M"
         if ($DryRun) {
             Write-Note "Would add/update it: version $VersionId, game folder above, $MemoryGB GB of memory."
         } else {
             $data = Read-Json $profilesPath
             if (-not $data.PSObject.Properties['profiles']) { $data | Add-Member -NotePropertyName profiles -NotePropertyValue ([pscustomobject]@{}) }
+            # The NeoForge installer adds its own "NeoForge" installation, or points one the player already had at its
+            # version. Every installation but ours goes back to what it was before this run; one it added is removed
+            # (ours replaces it).
+            $earlier = if ($before -and $before.PSObject.Properties['profiles']) { $before.profiles } else { [pscustomobject]@{} }
+            foreach ($p in @($data.profiles.PSObject.Properties)) {
+                if ($p.Name -eq $ProfileKey) { continue }
+                $was = $earlier.PSObject.Properties[$p.Name]
+                if ($was) { $p.Value = $was.Value }
+                elseif ($p.Value -and $p.Value.PSObject.Properties['lastVersionId'] -and $p.Value.lastVersionId -eq $VersionId) { $data.profiles.PSObject.Properties.Remove($p.Name) }
+            }
+            # Ours: only the version, the game folder and the memory (-Xmx in its Java settings) are set; whatever else
+            # the player changed in it (name, icon, Java, resolution, other Java settings) stays.
             $now = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ss.fffZ')
             $old = $data.profiles.PSObject.Properties[$ProfileKey]
-            $created = if ($old -and $old.Value.PSObject.Properties['created']) { $old.Value.created } else { $now }
-            $entry = [pscustomobject]@{
-                name = $PackName; type = 'custom'; created = $created; lastUsed = $now
-                lastVersionId = $VersionId; gameDir = $GameDir; javaArgs = $javaArgs; icon = 'Crafting_Table'
+            if ($old -and $old.Value) { $entry = $old.Value }
+            else {
+                $entry = [pscustomobject]@{ name = $PackName; created = $now; icon = 'Crafting_Table' }
+                if ($old) { $old.Value = $entry } else { $data.profiles | Add-Member -NotePropertyName $ProfileKey -NotePropertyValue $entry }
             }
-            if ($old) { $old.Value = $entry } else { $data.profiles | Add-Member -NotePropertyName $ProfileKey -NotePropertyValue $entry }
-            # The NeoForge installer adds its own "NeoForge" installation; ours replaces it, unless the player had one already.
-            foreach ($p in @($data.profiles.PSObject.Properties)) {
-                if ($p.Name -ne $ProfileKey -and $profilesBefore -notcontains $p.Name -and
-                    $p.Value.PSObject.Properties['lastVersionId'] -and $p.Value.lastVersionId -eq $VersionId) { $data.profiles.PSObject.Properties.Remove($p.Name) }
+            $javaArgs = if ($entry.PSObject.Properties['javaArgs']) { "$($entry.javaArgs)".Trim() } else { '' }
+            if ($javaArgs -match '-Xmx\d+[KkMmGg]?') { $javaArgs = $javaArgs -replace '-Xmx\d+[KkMmGg]?', "-Xmx${MemoryGB}G" }
+            elseif ($javaArgs) { $javaArgs = "-Xmx${MemoryGB}G $javaArgs" }
+            else { $javaArgs = "-Xmx${MemoryGB}G -XX:+UnlockExperimentalVMOptions -XX:+UseG1GC -XX:G1NewSizePercent=20 -XX:G1ReservePercent=20 -XX:MaxGCPauseMillis=50 -XX:G1HeapRegionSize=32M" }
+            foreach ($f in @(@('type', 'custom'), @('lastVersionId', $VersionId), @('gameDir', $GameDir), @('lastUsed', $now), @('javaArgs', $javaArgs))) {
+                $entry | Add-Member -NotePropertyName $f[0] -NotePropertyValue $f[1] -Force
             }
             Save-Json $profilesPath $data
             $null = Read-Json $profilesPath   # still valid JSON?
@@ -278,45 +351,8 @@ try {
         }
     }
 
-    # ------------------------------------------------------------ mods
-
-    Write-Step 'Mods'
-    $modsDir = Join-Path $GameDir 'mods'
-    $ours = @()
-    if ($isUpdate) { $ours = @($state.installed) }
-
-    $toGet = @(); $keep = 0
-    foreach ($m in $wanted) {
-        $dest = Join-Path $modsDir $m.filename
-        if ((Test-Path -LiteralPath $dest) -and (Test-FileHash $dest $m.sha512 'SHA512')) { $keep++ } else { $toGet += $m }
-    }
-    $wantedNames = @($wanted | ForEach-Object { $_.filename })
-    $present = @()
-    if (Test-Path -LiteralPath $modsDir) { $present = @(Get-ChildItem -LiteralPath $modsDir -File -Filter *.jar | ForEach-Object { $_.Name }) }
-    $toMove = @(); $theirs = @()
-    foreach ($f in $present) {
-        $replaced = $toGet | Where-Object { $_.filename -eq $f }
-        if ($replaced) { $toMove += $f }                                    # wrong copy of a file we need
-        elseif ($wantedNames -contains $f) { continue }
-        elseif (-not $isUpdate -or $ours -contains $f) { $toMove += $f }   # first run: clear the folder; later: our old versions
-        else { $theirs += $f }                                              # added by the player after we installed: leave it
-    }
-    $bytesToGet = 0
-    foreach ($m in $toGet) { $bytesToGet += $m.size }
-    $mb = [math]::Round($bytesToGet / 1MB)
-    Write-Note "$keep already up to date, $($toGet.Count) to download ($mb MB), $($toMove.Count) to move to the backup folder."
-
-    if ($DryRun) {
-        $toGet | ForEach-Object { Write-Note "  + $($_.filename)" }
-        $toMove | ForEach-Object { Write-Note "  - $_" }
-    } else {
-        $i = 0
-        foreach ($m in $toGet) {
-            $i++
-            Write-Note ("[{0}/{1}] {2} {3}" -f $i, $toGet.Count, $m.name, $m.version)
-            Get-CheckedFile $m.url (Join-Path $work "$i.jar") $m.sha512 'SHA512'
-        }
-        # Every download is checked; only now is the game folder touched.
+    if (-not $DryRun) {
+        Write-Step 'Putting the mods in place'
         New-Item -ItemType Directory -Force -Path $modsDir | Out-Null
         if ($toMove.Count) {
             New-Item -ItemType Directory -Force -Path $oldMods | Out-Null
@@ -325,6 +361,7 @@ try {
         }
         $i = 0
         foreach ($m in $toGet) { $i++; Move-Item -LiteralPath (Join-Path $work "$i.jar") -Destination (Join-Path $modsDir $m.filename) -Force }
+        Write-Note "$($toGet.Count) added or updated, $keep already up to date."
 
         $newState = [pscustomobject]@{
             pack = $PackName; version = $release.version; launcher = $Launcher; updated = (Get-Date -Format s)
