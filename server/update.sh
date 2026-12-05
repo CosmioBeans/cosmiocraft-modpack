@@ -50,6 +50,7 @@ read_env "$RELEASE_DIR/pack/release.env" PACK
 : "${PACK_NAME:?}" "${PACK_VERSION:?}" "${PACK_REPOSITORY:?}" "${PACK_NEOFORGE_VERSION:?}"
 
 WORK=$(mktemp -d "${TMPDIR:-/tmp}/cosmiocraft.XXXXXX")
+# shellcheck disable=SC2329  # run by the EXIT trap below
 cleanup() {
   rm -rf "$WORK" "$TOOL/staging" "$TOOL/incoming"   # incoming is gone already when an update finished
   [ "${LOCKED:-0}" = 0 ] || rmdir "$TOOL/lock" 2>/dev/null || true
@@ -310,12 +311,13 @@ if [ "$CFG_BACKUP_WORLD" = yes ] && [ -d "$SERVER_DIR/$level" ] && [ "$INSTALL" 
   tar -czf "$BK/world.tar.gz" -C "$SERVER_DIR" "$level"
 fi
 
+# shellcheck disable=SC2329  # run by the ERR trap below
 failed() {
   trap - ERR; set +e
   warn "Something went wrong part-way. Putting the old files back."
   restore_backup "$BK"
   give_to_owner "$SERVER_DIR/mods" "$TOOL"
-  if [ $running = 1 ] && [ -n "$CFG_START_COMMAND" ]; then start_and_watch; fi
+  if [ "$running" = 1 ] && [ -n "$CFG_START_COMMAND" ]; then start_and_watch; fi
   die "the update didn't finish and was undone. What it replaced is in $BK."
 }
 trap failed ERR
