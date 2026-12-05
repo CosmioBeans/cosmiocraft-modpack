@@ -42,8 +42,8 @@ $NeoForge = $Release.neoforge
 $SettingNames = @('STOP_COMMAND', 'START_COMMAND', 'CONSOLE_COMMAND', 'WARN_SECONDS', 'BACKUP_DIR', 'KEEP_BACKUPS', 'BACKUP_WORLD', 'START_TIMEOUT')
 
 function Read-Settings([string]$Path) {
-    $s = @{ STOP_COMMAND = ''; START_COMMAND = ''; CONSOLE_COMMAND = ''; WARN_SECONDS = '60'; BACKUP_DIR = 'backups'
-            KEEP_BACKUPS = '3'; BACKUP_WORLD = 'yes'; START_TIMEOUT = '600' }
+    $s = @{ STOP_COMMAND = ''; START_COMMAND = ''; CONSOLE_COMMAND = ''; WARN_SECONDS = '60'; BACKUP_DIR = 'cosmiocraft\backups'
+            KEEP_BACKUPS = '3'; BACKUP_WORLD = 'yes'; START_TIMEOUT = '900' }
     if (Test-Path -LiteralPath $Path) {
         foreach ($line in (Read-Lines $Path).Lines) {
             $line = $line.Trim()

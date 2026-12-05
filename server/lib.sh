@@ -85,9 +85,10 @@ read_env() {
 
 # Settings in <server>/cosmiocraft/settings.conf, with their defaults.
 SETTINGS="STOP_COMMAND START_COMMAND CONSOLE_COMMAND WARN_SECONDS BACKUP_DIR KEEP_BACKUPS BACKUP_WORLD START_TIMEOUT"
+# shellcheck disable=SC2034  # the CFG_ variables are used by the scripts that source this file
 load_settings() {
   CFG_STOP_COMMAND=; CFG_START_COMMAND=; CFG_CONSOLE_COMMAND=; CFG_WARN_SECONDS=60
-  CFG_BACKUP_DIR=backups; CFG_KEEP_BACKUPS=3; CFG_BACKUP_WORLD=yes; CFG_START_TIMEOUT=600
+  CFG_BACKUP_DIR=cosmiocraft/backups; CFG_KEEP_BACKUPS=3; CFG_BACKUP_WORLD=yes; CFG_START_TIMEOUT=900
   [ -f "$1" ] || return 0
   local line key
   while IFS= read -r line || [ -n "$line" ]; do

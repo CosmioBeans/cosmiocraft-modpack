@@ -28,7 +28,7 @@ jobs:
         run: python tools/build-release.py dev --repository "$GITHUB_REPOSITORY"
 
       - name: Shell scripts
-        run: shellcheck server/*.sh
+        run: shellcheck -x -P SCRIPTDIR server/*.sh
 
       - name: PowerShell scripts
         shell: pwsh
