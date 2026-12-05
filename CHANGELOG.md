@@ -3,7 +3,7 @@
 All notable changes to CosmioCraft are recorded here. Versions follow [Semantic Versioning](https://semver.org/) as
 described in [CONTRIBUTING.md](CONTRIBUTING.md#releases).
 
-## [1.0.0] - 2026-12-04
+## [1.0.0] - 2026-12-05
 
 The first public release.
 
