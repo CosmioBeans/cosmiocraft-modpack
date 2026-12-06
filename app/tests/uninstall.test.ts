@@ -1,0 +1,279 @@
+import { lstat, mkdir, readFile, readdir, realpath, rename, writeFile } from 'node:fs/promises';
+import { basename, dirname, join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { tempFolder } from './helpers.ts';
+import { packInstanceDir, userDirs, type UserDirs } from '../src/core/game/folders.ts';
+import { GameOpenError, type SystemProbe } from '../src/core/game/running.ts';
+import {
+  isOwnFolder,
+  uninstall,
+  type UninstallChoices,
+  type UninstallOptions,
+} from '../src/core/install/uninstall.ts';
+import { STATE_FILE } from '../src/core/pack/installed.ts';
+import type { Platform, TaskStep } from '../src/shared/types.ts';
+
+/** Tests that use real temporary folders follow this computer's rules. */
+const here: Platform =
+  process.platform === 'win32' ? 'windows' : process.platform === 'darwin' ? 'mac' : 'linux';
+
+async function put(file: string, text: string): Promise<void> {
+  await mkdir(dirname(file), { recursive: true });
+  await writeFile(file, text);
+}
+
+async function has(path: string): Promise<boolean> {
+  return (await lstat(path).catch(() => null)) !== null;
+}
+
+/** A stand-in computer on any system: nothing runs, unless the game holds `gameLog`. */
+function fakeProbe(gameLog: string | null = null): SystemProbe {
+  return {
+    run: (file) =>
+      Promise.resolve({
+        code: 0,
+        stdout: gameLog !== null && file.endsWith('lsof') ? 'p4321\ncjava\n' : '',
+      }),
+    proc: {
+      readdir: (path) =>
+        Promise.resolve(
+          path === '/proc' && gameLog !== null ? ['4321'] : path.endsWith('/fd') ? ['0'] : [],
+        ),
+      readFile: () => Promise.resolve('java\n'),
+      readlink: (path) => Promise.resolve(path.endsWith('/fd/0') ? (gameLog ?? '') : '/bin/java'),
+    },
+    heldElsewhere: (file) => Promise.resolve(gameLog !== null && basename(file) === 'latest.log'),
+    wait: () => Promise.resolve(),
+    ownPid: 999,
+    systemRoot: 'C:\\Windows',
+  };
+}
+
+function fakeTrash(bin: string) {
+  const trashed: string[] = [];
+  const trash = async (path: string) => {
+    await mkdir(bin, { recursive: true });
+    await rename(path, join(bin, String(trashed.length)));
+    trashed.push(path);
+  };
+  return { trash, trashed };
+}
+
+interface Rig {
+  root: string;
+  dirs: UserDirs;
+  mc: string;
+  profiles: string;
+  documents: string;
+  bin: string;
+}
+
+async function rig(): Promise<Rig> {
+  const root = await tempFolder();
+  const dirs = userDirs(here, root, { APPDATA: join(root, 'AppData', 'Roaming') });
+  const mc = join(root, '.minecraft');
+  const profiles = join(mc, 'launcher_profiles.json');
+  await put(
+    profiles,
+    JSON.stringify({ profiles: { cosmiocraft: { gameDir: 'x' }, mine: { name: 'Mine' } } }),
+  );
+  return { root, dirs, mc, profiles, documents: join(root, 'Documents'), bin: join(root, 'Trash') };
+}
+
+/** The app's own game folder, with a world, the pack's mods and its record. */
+async function ownFolder(r: Rig): Promise<string> {
+  const game = packInstanceDir(here, r.mc);
+  await put(join(game, 'saves', 'W', 'level.dat'), 'w');
+  await put(join(game, 'mods', 'a.jar'), 'a');
+  await put(join(game, 'mods', 'mine.jar'), 'm');
+  await put(join(game, 'logs', 'latest.log'), 'log');
+  await put(join(game, STATE_FILE), JSON.stringify({ version: '1.0.2', installed: ['a.jar'] }));
+  return game;
+}
+
+const none: UninstallChoices = {
+  removeProfile: false,
+  removeMods: false,
+  removeGameFolder: false,
+  keepPlayersThings: false,
+};
+
+function options(
+  r: Rig,
+  gameDir: string | null,
+  choices: Partial<UninstallChoices>,
+  extra: Partial<UninstallOptions> = {},
+): UninstallOptions & { steps: TaskStep[] } {
+  const steps: TaskStep[] = [];
+  return {
+    dirs: r.dirs,
+    minecraftDir: r.mc,
+    gameDir,
+    choices: { ...none, ...choices },
+    packMods: ['a.jar'],
+    documentsDir: r.documents,
+    probe: fakeProbe(),
+    trash: () => Promise.reject(new Error("The test didn't expect the Trash")),
+    report: (step) => steps.push(step),
+    steps,
+    ...extra,
+  };
+}
+
+describe('uninstalling', () => {
+  it("sends the app's own folder to the Trash after keeping the player's things", async () => {
+    const r = await rig();
+    const game = await ownFolder(r);
+    const { trash, trashed } = fakeTrash(r.bin);
+    const o = options(
+      r,
+      game,
+      { removeProfile: true, removeGameFolder: true, keepPlayersThings: true },
+      { trash },
+    );
+
+    const result = await uninstall(o);
+
+    expect(result.removedProfile).toBe(true);
+    const profiles = await readFile(r.profiles, 'utf8');
+    expect(profiles).not.toContain('cosmiocraft');
+    expect(profiles).toContain('"mine"');
+    const kept = join(r.documents, 'CosmioCraft (kept)');
+    expect(result).toMatchObject({
+      keptIn: kept,
+      kept: ['saves'],
+      gameFolderRemoved: true,
+      gameFolderLeft: null,
+      forget: true,
+    });
+    expect(await has(join(kept, 'saves', 'W', 'level.dat'))).toBe(true);
+    expect(await readFile(join(kept, 'launcher_profiles.json-before-uninstall'), 'utf8')).toContain(
+      'cosmiocraft',
+    );
+    expect(trashed).toEqual([game]);
+    expect(o.steps).toEqual(['profile', 'moving', 'removing']);
+  });
+
+  it('keeps the worlds in the game folder when only the pack goes', async () => {
+    const r = await rig();
+    const game = await ownFolder(r);
+    const { trash, trashed } = fakeTrash(r.bin);
+
+    const result = await uninstall(
+      options(r, game, { removeProfile: true, removeMods: true }, { trash }),
+    );
+
+    expect(result).toMatchObject({ removedProfile: true, modsRemoved: 1, forget: true });
+    expect(trashed).toEqual([join(game, 'CosmioCraft mods (uninstalled)')]);
+    expect(await has(join(game, 'saves', 'W', 'level.dat'))).toBe(true);
+    expect(await readdir(join(game, 'mods'))).toEqual(['mine.jar']);
+    expect(await has(join(game, STATE_FILE))).toBe(false);
+    expect(
+      await readFile(join(game, 'backups', 'launcher_profiles.json-before-uninstall'), 'utf8'),
+    ).toContain('cosmiocraft');
+  });
+
+  it("takes only the pack's mods out of another launcher's instance", async () => {
+    const r = await rig();
+    const game = join(r.root, 'prism', 'minecraft');
+    await put(join(game, STATE_FILE), JSON.stringify({ installed: ['a.jar', 'b.jar'] }));
+    await put(join(game, 'mods', 'a.jar'), 'a');
+    await put(join(game, 'mods', 'b.jar'), 'b');
+    await put(join(game, 'mods', 'mine.jar'), 'm');
+    await put(join(game, 'escape.jar'), 'e');
+    // A folder by that name from an earlier uninstall is left as it is.
+    await mkdir(join(game, 'CosmioCraft mods (uninstalled)'));
+    const bin = join(r.root, 'Trash');
+    const { trash, trashed } = fakeTrash(bin);
+    expect(isOwnFolder(here, game, r.mc)).toBe(false);
+
+    const result = await uninstall(
+      options(
+        r,
+        game,
+        { removeMods: true, removeGameFolder: true },
+        // A damaged record can't send the app outside the mods folder.
+        { trash, packMods: ['a.jar', 'b.jar', '../escape.jar', '..\\escape.jar'] },
+      ),
+    );
+
+    expect(result).toMatchObject({ modsRemoved: 2, gameFolderRemoved: false, forget: true });
+    expect(await readdir(join(game, 'mods'))).toEqual(['mine.jar']);
+    expect(await has(join(game, 'escape.jar'))).toBe(true);
+    expect(trashed).toEqual([join(game, 'CosmioCraft mods (uninstalled) (2)')]);
+    expect((await readdir(join(bin, '0'))).sort()).toEqual(['a.jar', 'b.jar', STATE_FILE]);
+    // The launcher's profiles file isn't touched.
+    expect(await readFile(r.profiles, 'utf8')).toContain('cosmiocraft');
+  });
+
+  it('leaves the game folder when something in it could not be kept', async () => {
+    const r = await rig();
+    const game = await ownFolder(r);
+    await put(join(game, 'config', 'jei', 'world', 'x.ini'), 'j');
+    await put(join(r.documents, 'CosmioCraft (kept)', 'config'), 'in the way');
+    const { trash, trashed } = fakeTrash(r.bin);
+
+    const result = await uninstall(
+      options(r, game, { removeGameFolder: true, keepPlayersThings: true }, { trash }),
+    );
+
+    expect(result).toMatchObject({ kept: ['saves'], gameFolderLeft: game, forget: false });
+    expect(trashed).toEqual([]);
+    expect(await has(join(game, 'config', 'jei', 'world', 'x.ini'))).toBe(true);
+  });
+
+  it('leaves the game folder when the Trash refuses it', async () => {
+    const r = await rig();
+    const game = await ownFolder(r);
+
+    const result = await uninstall(
+      options(
+        r,
+        game,
+        { removeGameFolder: true },
+        { trash: () => Promise.reject(new Error('too big')) },
+      ),
+    );
+
+    expect(result).toMatchObject({ gameFolderRemoved: false, gameFolderLeft: game, forget: false });
+    expect(await has(join(game, 'saves', 'W', 'level.dat'))).toBe(true);
+  });
+
+  it('leaves the mods gathered in one folder when the Trash refuses them', async () => {
+    const r = await rig();
+    const game = await ownFolder(r);
+
+    const result = await uninstall(
+      options(r, game, { removeMods: true }, { trash: () => Promise.reject(new Error('no')) }),
+    );
+
+    const out = join(game, 'CosmioCraft mods (uninstalled)');
+    expect(result).toMatchObject({ modsRemoved: 0, modsLeftIn: out, forget: true });
+    expect(await has(join(out, 'a.jar'))).toBe(true);
+  });
+
+  it('removes the installation even without a game folder', async () => {
+    const r = await rig();
+    const result = await uninstall(options(r, null, { removeProfile: true }));
+    expect(result).toMatchObject({ removedProfile: true, forget: true });
+  });
+
+  it('waits for the game to close and changes nothing meanwhile', async () => {
+    const r = await rig();
+    const game = await ownFolder(r);
+    const log = await realpath(join(game, 'logs', 'latest.log'));
+
+    await expect(
+      uninstall(
+        options(
+          r,
+          game,
+          { removeProfile: true, removeGameFolder: true },
+          { probe: fakeProbe(log) },
+        ),
+      ),
+    ).rejects.toBeInstanceOf(GameOpenError);
+    expect(await readFile(r.profiles, 'utf8')).toContain('cosmiocraft');
+    expect(await has(join(game, 'mods', 'a.jar'))).toBe(true);
+  });
+});

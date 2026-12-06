@@ -1,0 +1,750 @@
+// Installs, updates and repairs the pack in one game folder, in two steps. planInstall reads and checks, changes
+// nothing, and says what will happen and what to ask the player; runInstall does it with the player's answers.
+// Every download is fetched and checked into a staging folder first, and nothing in the game or the launcher changes
+// until all of them are in. Old pack files go to a backup folder, never deleted, and the player's own mods stay.
+import { mkdir, rm, stat } from 'node:fs/promises';
+import { join } from 'node:path';
+import { renameWithRetry } from '../files.ts';
+import { applyClientSettings, type SettingsReport } from '../game/client-settings.ts';
+import type { UserDirs } from '../game/folders.ts';
+import {
+  applyGraphicsLevel,
+  suggestGraphicsLevel,
+  type ComputerSize,
+  type GraphicsLevel,
+} from '../game/graphics.ts';
+import { clampGb, suggestGb, totalGb } from '../game/memory.ts';
+import { BACKUPS_FOLDER, backupStamp, fileStep, optionsPath } from '../game/options.ts';
+import { LauncherProfiles } from '../game/profiles.ts';
+import { ensureClosed, type SystemProbe } from '../game/running.ts';
+import type { Http } from '../http.ts';
+import { applyKeyLayout, type KeysReport } from '../keys/layout.ts';
+import type { Log } from '../log.ts';
+import {
+  extraMods,
+  missingRequirements,
+  wantedMods,
+  type ModEntry,
+  type PackData,
+} from '../pack/data.ts';
+import { hasModList, readInstallerState, type InstallerState } from '../pack/installed.ts';
+import type { Report } from '../tasks.ts';
+import { compareVersions, parseVersion } from '../versions.ts';
+import { freeBytes } from './disk.ts';
+import {
+  asInstallError,
+  InstallError,
+  type MissingRequirement,
+  type SpaceNeeded,
+} from './errors.ts';
+import { fileSize } from './hash.ts';
+import {
+  createJavaFinder,
+  type JavaEnvironment,
+  type JavaFinder,
+  type JavaInstall,
+} from './java.ts';
+import {
+  createNeoForgeRunner,
+  getNeoForgeInstaller,
+  isNeoForgeInstalled,
+  neoForgeVersionId,
+  type NeoForgeJob,
+  type NeoForgeRun,
+  type NeoForgeRunner,
+} from './neoforge.ts';
+import {
+  downloadBytes,
+  extraChoices,
+  intactFiles,
+  listModFiles,
+  makeModPlan,
+  MODS_FOLDER,
+  packExtras,
+  packModsForPlayers,
+  withForeign,
+  type ExtraChoice,
+  type ModPlan,
+} from './plan.ts';
+import { saveInstallRecord } from './state.ts';
+import type { LauncherId } from '../../shared/types.ts';
+
+/** Downloads wait here, inside the game folder, until all of them are in. */
+export const STAGING_FOLDER = '.cosmiocraft-staging';
+
+const MB = 1024 * 1024;
+/** Room NeoForge's installer needs in the Minecraft folder for its libraries. */
+const NEOFORGE_BYTES = 400 * MB;
+/** Room a downloaded Java needs: the archive and the unpacked runtime. */
+const JAVA_BYTES = 250 * MB;
+const SPARE_BYTES = 64 * MB;
+/** Mods are downloaded a few at a time. */
+const PARALLEL_DOWNLOADS = 4;
+
+/** How the screens word it: a first install, an update to a new version, or a repair of the same version. */
+export type InstallKind = 'install' | 'update' | 'repair';
+
+/** What the player asked for. */
+export interface InstallRequest {
+  pack: PackData;
+  launcher: LauncherId;
+  dirs: UserDirs;
+  minecraftDir: string;
+  /** The game folder: instances/CosmioCraft in the Minecraft folder, or another launcher's instance. */
+  gameDir: string;
+  /**
+   * The extras chosen, by slug. null keeps the ones the game has (none on a first install) and asks about the
+   * extras the player has never been offered.
+   */
+  extras: readonly string[] | null;
+  /** The launcher installation's memory in GB; left out, it keeps what it has, or a new one gets a suggestion. */
+  memoryGb?: number;
+}
+
+/** What the install uses from the computer. Tests replace all of it. */
+export interface InstallEnv {
+  http: Http;
+  log: Log;
+  /** How the app looks at running programs, to leave a running game alone. */
+  probe: SystemProbe;
+  java: JavaFinder;
+  neoForge: NeoForgeRunner;
+  /** The app's cache folder; the NeoForge installer is kept in its "neoforge" folder. */
+  cacheDir: string;
+  computer: ComputerSize;
+  now: () => Date;
+  freeBytes: (path: string) => Promise<number | null>;
+}
+
+export interface InstallEnvParts {
+  http: Http;
+  log: Log;
+  probe: SystemProbe;
+  dirs: UserDirs;
+  /** The app's own folders: a downloaded Java, the cache, its logs, and the system's temporary folder. */
+  folders: { java: string; cache: string; logs: string; temp: string };
+  /** process.env, for JAVA_HOME, PATH and the system's folders. */
+  environment: JavaEnvironment;
+  /** process.arch. */
+  arch: string;
+  /** os.totalmem() and os.availableParallelism(). */
+  computer: ComputerSize;
+  now?: () => Date;
+}
+
+/** The real computer's parts. */
+export function createInstallEnv(parts: InstallEnvParts): InstallEnv {
+  const now = parts.now ?? (() => new Date());
+  return {
+    http: parts.http,
+    log: parts.log,
+    probe: parts.probe,
+    java: createJavaFinder({
+      dirs: parts.dirs,
+      env: parts.environment,
+      folder: parts.folders.java,
+      http: parts.http,
+      arch: parts.arch,
+      log: parts.log,
+    }),
+    neoForge: createNeoForgeRunner({
+      logsDir: parts.folders.logs,
+      tempDir: parts.folders.temp,
+      log: parts.log,
+      now,
+    }),
+    cacheDir: parts.folders.cache,
+    computer: parts.computer,
+    now,
+    freeBytes,
+  };
+}
+
+/** What the player is asked before the install. Empty lists and false mean nothing to ask. */
+export interface InstallQuestions {
+  /**
+   * Extras to ask about: on a first install every one, on an update those never offered before. Each one's
+   * `chosenBefore` is the answer to start from. Answered with InstallAnswers.extras.
+   */
+  extras: ExtraChoice[];
+  /**
+   * On a first install into another launcher's folder: the mod files already there. Move them to a backup folder,
+   * or leave them? Answered with InstallAnswers.moveForeign.
+   */
+  foreign: string[];
+  /** NeoForge needs Java 21 and there is none: may the app download it (about 50 MB)? InstallAnswers.downloadJava. */
+  downloadJava: boolean;
+}
+
+export interface InstallAnswers {
+  /** The extras the player chose, by slug. Left out, the plan's extras stay. */
+  extras?: readonly string[];
+  /** Move the files already in another launcher's folder; left out, they stay where they are. */
+  moveForeign?: boolean;
+  /** The player agreed to download Java 21. */
+  downloadJava?: boolean;
+  /** The player says the game and the launchers are closed, after the app couldn't tell ('cant-tell'). */
+  closedConfirmed?: boolean;
+}
+
+/** Something that stops the install as planned. runInstall refuses with the same problem. */
+export type PlanProblem =
+  | { problem: 'no-minecraft-folder'; folder: string }
+  | { problem: 'launcher-not-set-up' }
+  | { problem: 'missing-requirement'; missing: MissingRequirement[] }
+  | { problem: 'not-enough-space'; space: SpaceNeeded };
+
+export interface InstallPlan {
+  readonly request: InstallRequest;
+  readonly kind: InstallKind;
+  /** The pack version it installs. */
+  readonly version: string;
+  /** The version installed now, or null. */
+  readonly installedVersion: string | null;
+  /** cosmiocraft-installer.json as it was, or null. */
+  readonly state: InstallerState | null;
+  /** The extras the mods below are worked out for, by slug. */
+  readonly extras: readonly string[];
+  readonly mods: ModPlan;
+  /** The bytes the mods to download add up to. */
+  readonly downloadBytes: number;
+  /** NeoForge's installer runs: the launcher has no NeoForge of the pack's version yet. */
+  readonly needNeoForge: boolean;
+  /** The Java 21 NeoForge's installer runs with, when it runs and the computer has one. */
+  readonly java: JavaInstall | null;
+  /** The memory the launcher installation gets, in GB; null for another launcher. */
+  readonly memoryGb: number | null;
+  readonly questions: InstallQuestions;
+  readonly problems: readonly PlanProblem[];
+  /** The .jar files in the mods folder, and those that are the pack's own files intact. */
+  readonly present: readonly string[];
+  readonly intact: ReadonlySet<string>;
+}
+
+export interface InstallResult {
+  kind: InstallKind;
+  version: string;
+  launcher: LauncherId;
+  gameDir: string;
+  /** Mod files downloaded and put in place. */
+  added: string[];
+  /** Mod files that were already right. */
+  alreadyRight: number;
+  /** Old pack files moved to `movedTo`. */
+  moved: string[];
+  movedTo: string | null;
+  /** The player's own files, left where they are. */
+  theirs: string[];
+  installedNeoForge: boolean;
+  downloadedJava: boolean;
+  /** The launcher's CosmioCraft installation was added or updated. */
+  updatedLauncher: boolean;
+  memoryGb: number | null;
+  keys: KeysReport;
+  settings: SettingsReport;
+  /** The graphics level a first install started the game with, or null. */
+  graphics: GraphicsLevel | null;
+}
+
+function sameVersion(a: string | null, b: string): boolean {
+  if (a === b) return true;
+  return parseVersion(a) !== null && parseVersion(b) !== null && compareVersions(a, b) === 0;
+}
+
+async function isFolder(path: string): Promise<boolean> {
+  return (await stat(path).catch(() => null))?.isDirectory() === true;
+}
+
+function stopped(signal: AbortSignal | undefined): void {
+  if (signal?.aborted === true)
+    throw new InstallError('cancelled', 'Stopped before anything changed');
+}
+
+function requirements(wanted: readonly ModEntry[]): MissingRequirement[] {
+  return missingRequirements(wanted).map(({ mod, needs }) => ({ mod: mod.name, needs }));
+}
+
+/** The memory the installation gets: the player's choice, else what it has, else the suggestion. */
+function memoryFor(chosen: number | undefined, current: number | null, env: InstallEnv): number {
+  if (chosen !== undefined) return clampGb(chosen);
+  if (current !== null) return clampGb(current);
+  return suggestGb(totalGb(env.computer.totalMemoryBytes));
+}
+
+function neededBytes(mods: ModPlan, needNeoForge: boolean): number {
+  return downloadBytes(mods) + (needNeoForge ? NEOFORGE_BYTES : 0) + SPARE_BYTES;
+}
+
+/**
+ * Works out what an install would do. It reads the mods folder and checks every pack file there by SHA-512 (a few
+ * seconds), looks for Java when NeoForge's installer has to run, and changes nothing.
+ */
+export async function planInstall(
+  env: InstallEnv,
+  request: InstallRequest,
+  report: Report = () => undefined,
+  signal?: AbortSignal,
+): Promise<InstallPlan> {
+  const { pack, launcher, dirs, minecraftDir, gameDir } = request;
+  const { log } = env;
+  const usesLauncher = launcher !== 'other';
+  const version = pack.release.version;
+  report('checking');
+
+  const state = await readInstallerState(gameDir, log);
+  const installedVersion = hasModList(state) ? state.version : null;
+  const kind: InstallKind = !hasModList(state)
+    ? 'install'
+    : sameVersion(state.version, version)
+      ? 'repair'
+      : 'update';
+
+  const choices = extraChoices(extraMods(pack), state, false);
+  const extras =
+    request.extras === null
+      ? choices.filter((c) => c.chosenBefore).map((c) => c.mod.slug)
+      : packExtras(pack, request.extras);
+  const wanted = wantedMods(pack, extras);
+
+  const present = await listModFiles(gameDir);
+  const intact = await intactFiles(gameDir, present, packModsForPlayers(pack), {
+    hashes: true,
+    report,
+    log,
+    ...(signal === undefined ? {} : { signal }),
+  });
+  const mods = makeModPlan({ wanted, present, intact, state, launcher });
+
+  const problems: PlanProblem[] = [];
+  const missing = requirements(wanted);
+  if (missing.length > 0) problems.push({ problem: 'missing-requirement', missing });
+
+  let needNeoForge = false;
+  let java: JavaInstall | null = null;
+  let profileMemoryGb: number | null = null;
+  if (usesLauncher) {
+    if (await isFolder(minecraftDir)) {
+      const profiles = new LauncherProfiles(dirs.platform, minecraftDir);
+      if (launcher === 'official' && !(await profiles.anyExists())) {
+        problems.push({ problem: 'launcher-not-set-up' });
+      }
+      profileMemoryGb = await profiles.readMemoryGb().catch((error: unknown) => {
+        log.warn("Can't read the launcher installation's memory", error);
+        return null;
+      });
+    } else {
+      problems.push({ problem: 'no-minecraft-folder', folder: minecraftDir });
+    }
+    needNeoForge = !(await isNeoForgeInstalled(minecraftDir, pack.release.neoForge.version));
+    if (needNeoForge) {
+      report('java');
+      java = await env.java.find(minecraftDir);
+    }
+  }
+  stopped(signal);
+
+  const needBytes = neededBytes(mods, needNeoForge);
+  const free = await env.freeBytes(gameDir);
+  if (free !== null && free < needBytes) {
+    problems.push({
+      problem: 'not-enough-space',
+      space: { folder: gameDir, needBytes, freeBytes: free },
+    });
+  }
+
+  const plan: InstallPlan = {
+    request,
+    kind,
+    version,
+    installedVersion,
+    state,
+    extras,
+    mods,
+    downloadBytes: downloadBytes(mods),
+    needNeoForge,
+    java,
+    memoryGb: usesLauncher ? memoryFor(request.memoryGb, profileMemoryGb, env) : null,
+    questions: {
+      extras: request.extras === null ? choices.filter((c) => c.ask) : [],
+      foreign: mods.foreign,
+      downloadJava: needNeoForge && java === null,
+    },
+    problems,
+    present,
+    intact,
+  };
+  log.info(
+    `Plan (${kind}) for pack ${version} in ${gameDir} (${launcher}): ${mods.toGet.length} to download, ` +
+      `${mods.keep.length} already right, ${mods.toMove.length} to move aside, ${mods.theirs.length} the ` +
+      `player's, ${mods.foreign.length} to ask about; NeoForge ${needNeoForge ? 'to install' : 'ready'}` +
+      `${problems.length > 0 ? `; problems: ${problems.map((p) => p.problem).join(', ')}` : ''}.`,
+  );
+  return plan;
+}
+
+/**
+ * Installs, updates or repairs as planned, with the player's answers. It stops with an InstallError, and nothing
+ * changed, when the game or a launcher is open, the drive is too full, a download fails, there is no Java and no
+ * agreement to download it, or the player stops it during the downloads. Once everything is in, it runs to the end.
+ */
+export async function runInstall(
+  env: InstallEnv,
+  plan: InstallPlan,
+  answers: InstallAnswers = {},
+  report: Report = () => undefined,
+  signal?: AbortSignal,
+): Promise<InstallResult> {
+  try {
+    return await install(env, plan, answers, report, signal);
+  } catch (error) {
+    throw asInstallError(error);
+  }
+}
+
+async function install(
+  env: InstallEnv,
+  plan: InstallPlan,
+  answers: InstallAnswers,
+  report: Report,
+  signal: AbortSignal | undefined,
+): Promise<InstallResult> {
+  const { request } = plan;
+  const { pack, launcher, dirs, minecraftDir, gameDir } = request;
+  const { log } = env;
+  const usesLauncher = launcher !== 'other';
+  const neoForgeVersion = pack.release.neoForge.version;
+  const now = env.now();
+  const stamp = backupStamp(now);
+  stopped(signal);
+  report('checking');
+
+  // The player's answers.
+  const extras = answers.extras === undefined ? plan.extras : packExtras(pack, answers.extras);
+  const wanted = wantedMods(pack, extras);
+  const missing = requirements(wanted);
+  if (missing.length > 0) {
+    const list = missing.map((m) => `${m.mod} needs ${m.needs}`).join('; ');
+    throw new InstallError('missing-requirement', `A mod it needs isn't chosen: ${list}`, {
+      missing,
+    });
+  }
+  let mods =
+    extras.join('\n') === plan.extras.join('\n')
+      ? plan.mods
+      : makeModPlan({
+          wanted,
+          present: plan.present,
+          intact: plan.intact,
+          state: plan.state,
+          launcher,
+        });
+  mods = withForeign(mods, answers.moveForeign === true);
+
+  const profiles = new LauncherProfiles(dirs.platform, minecraftDir);
+  if (usesLauncher && !(await isFolder(minecraftDir))) {
+    throw new InstallError(
+      'no-minecraft-folder',
+      `There's no Minecraft folder at ${minecraftDir}`,
+      {
+        path: minecraftDir,
+      },
+    );
+  }
+  if (launcher === 'official' && !(await profiles.anyExists())) {
+    throw new InstallError(
+      'launcher-not-set-up',
+      "The Minecraft Launcher hasn't been set up on this computer yet",
+      { path: minecraftDir },
+    );
+  }
+  const closed = {
+    gameDir,
+    launchers: usesLauncher,
+    acceptUnknown: answers.closedConfirmed === true,
+  };
+  await ensureClosed(dirs, closed, env.probe);
+
+  // NeoForge's installer needs Java 21. Without one, and without the player's yes to download it, nothing starts.
+  const needNeoForge = usesLauncher && !(await isNeoForgeInstalled(minecraftDir, neoForgeVersion));
+  let java: JavaInstall | null = null;
+  if (needNeoForge) {
+    java = plan.java !== null && (await fileSize(plan.java.exe)) !== null ? plan.java : null;
+    java ??= await env.java.find(minecraftDir);
+    if (java === null && answers.downloadJava !== true) {
+      throw new InstallError('no-java', `Java 21 wasn't found, and NeoForge's installer needs it`);
+    }
+  }
+
+  await fileStep(gameDir, () => mkdir(gameDir, { recursive: true }));
+  await checkSpace(env, gameDir, neededBytes(mods, needNeoForge));
+  if (needNeoForge && java === null) await checkSpace(env, env.java.folder, JAVA_BYTES);
+
+  log.info(
+    `Installing pack ${pack.release.version} in ${gameDir} (${launcher}): ${mods.toGet.length} to ` +
+      `download, ${mods.toMove.length} to move aside.`,
+  );
+  const staging = join(gameDir, STAGING_FOLDER);
+  await removeFolder(staging, log);
+  try {
+    // 1. Every download, checked, into the staging folder.
+    await downloadMods(env.http, mods.toGet, staging, report, signal);
+    let installer: string | null = null;
+    let downloadedJava = false;
+    if (needNeoForge) {
+      report('neoforge');
+      installer = await getNeoForgeInstaller(env.http, pack.release.neoForge, env.cacheDir, {
+        ...(signal === undefined ? {} : { signal }),
+      });
+      if (java === null) {
+        java = await downloadJava(env, report, signal);
+        downloadedJava = true;
+      }
+      log.info(`Java for NeoForge's installer: ${java.home} (${java.source})`);
+    }
+    stopped(signal);
+    await ensureClosed(dirs, closed, env.probe);
+
+    // From here on the install runs to the end: stopping half-way would leave the game half-updated.
+    // 2. The launcher's installation, and NeoForge.
+    let installedNeoForge = false;
+    let memoryGb: number | null = null;
+    if (usesLauncher) {
+      report(needNeoForge ? 'neoforge' : 'profile');
+      if (launcher === 'sklauncher') await profiles.ensureExists();
+      await profiles.backup(gameDir);
+      if (installer !== null && java !== null) {
+        await runNeoForge(env, profiles, {
+          java: java.exe,
+          installer,
+          minecraftDir,
+          version: neoForgeVersion,
+        });
+        installedNeoForge = true;
+      }
+      report('profile');
+      memoryGb = plan.memoryGb ?? memoryFor(request.memoryGb, null, env);
+      await profiles.setPackProfile({
+        name: pack.release.name,
+        versionId: neoForgeVersionId(neoForgeVersion),
+        gameDir,
+        memoryGb,
+        now,
+      });
+    }
+
+    // 3. The mods.
+    report('moving');
+    const { moved, movedTo } = await placeMods(gameDir, staging, mods, stamp);
+
+    // 4. The record, then keys and settings. A new game starts with graphics that suit the computer.
+    report('settings');
+    await saveInstallRecord(
+      gameDir,
+      {
+        pack: pack.release.name,
+        version: pack.release.version,
+        launcher,
+        installed: wanted.map((m) => m.fileName),
+        extras,
+        extrasOffered: offeredExtras(plan, answers, extras),
+        now,
+      },
+      log,
+    );
+    const newOptions = plan.kind === 'install' && (await fileSize(optionsPath(gameDir))) === null;
+    const keys = await applyKeyLayout(gameDir, pack.keybinds, { stamp });
+    const settings = await applyClientSettings(gameDir, pack.settings.client, stamp);
+    let graphics: GraphicsLevel | null = null;
+    if (newOptions) {
+      graphics = suggestGraphicsLevel(env.computer);
+      await applyGraphicsLevel(gameDir, graphics, pack.keybinds.optionsVersion);
+    }
+
+    log.info(
+      `Installed pack ${pack.release.version}: ${mods.toGet.length} added or updated, ` +
+        `${mods.keep.length} already right, ${moved.length} moved aside` +
+        `${graphics === null ? '' : `, graphics ${graphics}`}.`,
+    );
+    return {
+      kind: plan.kind,
+      version: pack.release.version,
+      launcher,
+      gameDir,
+      added: mods.toGet.map((m) => m.fileName),
+      alreadyRight: mods.keep.length,
+      moved,
+      movedTo,
+      theirs: mods.theirs,
+      installedNeoForge,
+      downloadedJava,
+      updatedLauncher: usesLauncher,
+      memoryGb,
+      keys,
+      settings,
+      graphics,
+    };
+  } finally {
+    await removeFolder(staging, log);
+  }
+}
+
+/**
+ * The extras the player has now been asked about: every one when they answered or chose the extras themselves;
+ * otherwise only those asked before, so the question comes again next time.
+ */
+function offeredExtras(
+  plan: InstallPlan,
+  answers: InstallAnswers,
+  chosen: readonly string[],
+): string[] {
+  const all = extraMods(plan.request.pack).map((m) => m.slug);
+  if (answers.extras !== undefined || plan.questions.extras.length === 0) return all;
+  const asked = new Set(plan.questions.extras.map((c) => c.mod.slug.toLowerCase()));
+  const keep = new Set(chosen.map((s) => s.toLowerCase()));
+  return all.filter((slug) => !asked.has(slug.toLowerCase()) || keep.has(slug.toLowerCase()));
+}
+
+async function checkSpace(env: InstallEnv, folder: string, needBytes: number): Promise<void> {
+  const free = await env.freeBytes(folder);
+  if (free !== null && free < needBytes) {
+    throw new InstallError(
+      'not-enough-space',
+      `The drive with ${folder} needs ${needBytes} bytes free but has ${free}`,
+      { space: { folder, needBytes, freeBytes: free }, path: folder },
+    );
+  }
+}
+
+/** Downloads mods into the staging folder, a few at a time. One failure stops the rest. */
+async function downloadMods(
+  http: Http,
+  mods: readonly ModEntry[],
+  staging: string,
+  report: Report,
+  signal: AbortSignal | undefined,
+): Promise<void> {
+  const total = mods.reduce((sum, mod) => sum + mod.size, 0);
+  report('mods', 0, total);
+  stopped(signal);
+  if (mods.length === 0) return;
+  const stop = new AbortController();
+  const both = signal === undefined ? stop.signal : AbortSignal.any([signal, stop.signal]);
+  let done = 0;
+  let next = 0;
+  const failures: unknown[] = [];
+  const worker = async () => {
+    for (let mod = mods[next++]; mod !== undefined && failures.length === 0; mod = mods[next++]) {
+      let last = 0;
+      try {
+        await http.download(mod.url, join(staging, mod.fileName), {
+          hash: { algorithm: 'sha512', hex: mod.sha512 },
+          size: mod.size,
+          signal: both,
+          onProgress: (received) => {
+            // A download that starts again counts from 0 again.
+            done += received - last;
+            last = received;
+            report('mods', done, total);
+          },
+        });
+        done += mod.size - last;
+        report('mods', done, total);
+      } catch (error) {
+        failures.push(error);
+        stop.abort();
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(PARALLEL_DOWNLOADS, mods.length) }, worker));
+  stopped(signal);
+  // The first failure is the real one; the others were stopped because of it.
+  if (failures.length > 0) throw failures[0];
+}
+
+async function downloadJava(
+  env: InstallEnv,
+  report: Report,
+  signal: AbortSignal | undefined,
+): Promise<JavaInstall> {
+  report('java', 0, null);
+  try {
+    return await env.java.download({
+      onProgress: (received, total) => {
+        report('java', received, total);
+      },
+      ...(signal === undefined ? {} : { signal }),
+    });
+  } catch (error) {
+    stopped(signal);
+    const converted = asInstallError(error);
+    if (converted instanceof InstallError && converted.problem === 'cancelled') throw converted;
+    const message = error instanceof Error ? error.message : String(error);
+    throw new InstallError('java-download', `Java couldn't be downloaded: ${message}`, {
+      cause: error,
+    });
+  }
+}
+
+/**
+ * Runs NeoForge's installer. Whatever it does to the player's other installations is undone afterwards, whether it
+ * worked or not.
+ */
+async function runNeoForge(
+  env: InstallEnv,
+  profiles: LauncherProfiles,
+  job: NeoForgeJob,
+): Promise<void> {
+  const before = await profiles.snapshot();
+  let run: NeoForgeRun;
+  try {
+    run = await env.neoForge(job);
+  } finally {
+    await profiles.ensureExists();
+    await profiles.revertOthers(before, neoForgeVersionId(job.version));
+  }
+  if (!run.ok) {
+    const why = run.timedOut ? 'it took too long' : `exit code ${run.exitCode ?? 'none'}`;
+    throw new InstallError('neoforge', `NeoForge didn't install (${why})`, {
+      neoForge: run,
+      path: run.logFile,
+    });
+  }
+}
+
+/** Moves old pack files to backups/mods-<stamp>, then puts the downloads in the mods folder. */
+async function placeMods(
+  gameDir: string,
+  staging: string,
+  mods: ModPlan,
+  stamp: string,
+): Promise<{ moved: string[]; movedTo: string | null }> {
+  const modsDir = join(gameDir, MODS_FOLDER);
+  await fileStep(modsDir, () => mkdir(modsDir, { recursive: true }));
+  const aside = join(gameDir, BACKUPS_FOLDER, `mods-${stamp}`);
+  const moved: string[] = [];
+  for (const file of mods.toMove) {
+    const from = join(modsDir, file);
+    if ((await fileSize(from)) === null) continue;
+    const to = join(aside, file);
+    await fileStep(from, async () => {
+      await mkdir(aside, { recursive: true });
+      await rm(to, { force: true });
+      await renameWithRetry(from, to);
+    });
+    moved.push(file);
+  }
+  for (const mod of mods.toGet) {
+    const to = join(modsDir, mod.fileName);
+    await fileStep(to, async () => {
+      await rm(to, { force: true });
+      await renameWithRetry(join(staging, mod.fileName), to);
+    });
+  }
+  return { moved, movedTo: moved.length > 0 ? aside : null };
+}
+
+async function removeFolder(folder: string, log: Log): Promise<void> {
+  await rm(folder, { recursive: true, force: true }).catch((error: unknown) => {
+    log.warn(`Couldn't remove ${folder}`, error);
+  });
+}

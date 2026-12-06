@@ -7,8 +7,16 @@ Versions of the CosmioCraft app (tags `app-vX.Y.Z`). The pack's own versions are
 
 The app is being rebuilt to run on Windows, macOS and Linux. So far it:
 
-- shows whether the pack is installed and up to date, with what's new in the newest release;
+- sets the pack up on a first run: it finds the Minecraft Launcher, SKlauncher or another launcher's instance folder,
+  asks for the server's address, and shows what the install will do before it starts;
+- installs, updates and repairs the pack, downloading Java 21 for NeoForge's installer when the computer has none;
+- shows whether the pack is installed and up to date, with what's new in the newest release, and updates it from Home;
 - shows whether the player's server is online and who is playing, from an address the player types once;
+- turns the optional mods on and off, and sets the game's graphics to Low, Medium or High;
+- lists every key the pack sets, with search, groups, clashes and a reset;
+- explains why the last game crashed, makes a problem report without personal details, and answers common problems;
+- sets the game's memory, opens the game folder, and offers a clean-up of what earlier installs left behind, a clean
+  reinstall that keeps worlds, settings and keys, and an uninstall;
 - starts from the earlier Windows app's settings, so a player who used it sets nothing up again;
 - is in English and Spanish.
 

@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
   fetchLatestPackRelease,
+  findNewestPackRelease,
   parseReleaseNotes,
   pickLatestPackRelease,
   plainText,
   RELEASE_LIST_URL,
 } from '../src/core/pack/releases.ts';
-import type { Http } from '../src/core/http.ts';
+import { fakeHttp } from './helpers.ts';
 
 /** Notes in the shape of a CHANGELOG.md section, as the release workflow publishes them. */
 const NOTES = `Fixes for the menu, the server installer and the server updater. The mods are the same as
@@ -81,14 +82,23 @@ describe('the newest pack release', () => {
     expect(pickLatestPackRelease({ message: 'Not Found' })).toBeNull();
   });
 
+  it('keeps the notes as Markdown, and makes up the page when GitHub gives none', () => {
+    expect(findNewestPackRelease([release('v1.0.2', { html_url: null, body: null })])).toEqual({
+      version: '1.0.2',
+      page: 'https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.0.2',
+      notes: '',
+    });
+    expect(findNewestPackRelease([release('v1.0.2')])?.notes).toBe(NOTES);
+  });
+
   it("asks GitHub's release list", async () => {
     const asked: string[] = [];
-    const http: Http = {
+    const http = fakeHttp({
       getText: (url) => {
         asked.push(url);
         return Promise.resolve(JSON.stringify([release('v1.0.2')]));
       },
-    };
+    });
     expect((await fetchLatestPackRelease(http))?.version).toBe('1.0.2');
     expect(asked).toEqual([RELEASE_LIST_URL]);
   });

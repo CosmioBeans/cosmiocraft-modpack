@@ -2,18 +2,15 @@ import styles from './Sidebar.module.css';
 import { Logo } from './Logo.tsx';
 import { setLanguage } from '../api.ts';
 import { useAppData } from '../AppData.ts';
-import { PAGE_ORDER, PAGES, type PageId } from '../pages/index.ts';
+import { useNavigation } from './navigation.ts';
+import { PAGE_ORDER, PAGES } from '../pages/index.ts';
 import { TEXTS, useTexts } from '../texts/index.tsx';
 import { APP_NAME } from '../../shared/app.ts';
 import { LANGUAGES } from '../../shared/types.ts';
 
-interface SidebarProps {
-  current: PageId;
-  onOpen: (page: PageId) => void;
-}
-
-export function Sidebar({ current, onOpen }: SidebarProps) {
+export function Sidebar() {
   const t = useTexts();
+  const { current, open } = useNavigation();
   const { info, language, pack, updateSettings } = useAppData();
   const installed = pack.value?.installed ?? null;
 
@@ -31,10 +28,9 @@ export function Sidebar({ current, onOpen }: SidebarProps) {
               <button
                 type="button"
                 className={styles.navItem}
-                // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- always true while Home is the only page
                 aria-current={id === current ? 'page' : undefined}
                 onClick={() => {
-                  onOpen(id);
+                  open(id);
                 }}
               >
                 <span className={styles.navMark} aria-hidden="true" />

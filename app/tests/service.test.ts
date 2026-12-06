@@ -1,7 +1,11 @@
 import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
-import { tempFolder } from './helpers.ts';
+import { fakeHttp, tempFolder } from './helpers.ts';
+import { userDirs } from '../src/core/game/folders.ts';
+import type { SystemProbe } from '../src/core/game/running.ts';
+import type { PackSource } from '../src/core/pack/source.ts';
 import type { Http } from '../src/core/http.ts';
+import type { InstallEnv } from '../src/core/install/installer.ts';
 import { createService, type ServiceParts } from '../src/core/service.ts';
 import { SettingsStore } from '../src/core/settings.ts';
 import { CHANNELS } from '../src/shared/ipc.ts';
@@ -9,13 +13,27 @@ import { CHANNELS } from '../src/shared/ipc.ts';
 async function service(overrides: Partial<ServiceParts> = {}) {
   const settings = await SettingsStore.open(join(await tempFolder(), 'settings.json'));
   const getText = vi.fn<Http['getText']>(() => Promise.resolve('[]'));
-  const http: Http = { getText };
+  const http = fakeHttp({ getText });
   const openLink = vi.fn(() => Promise.resolve());
+  const home = await tempFolder();
   const parts: ServiceParts = {
     appInfo: { version: '0.2.0', platform: 'windows', systemLanguage: 'en' },
     settings,
     http,
     log: { info: vi.fn(), warn: vi.fn() },
+    packSource: {} as PackSource,
+    dirs: userDirs('windows', home, { APPDATA: join(home, 'AppData', 'Roaming') }),
+    probe: {} as SystemProbe,
+    emit: vi.fn(),
+    showItem: vi.fn(),
+    openFolder: vi.fn(() => Promise.resolve()),
+    installEnv: {} as InstallEnv,
+    pickFolder: vi.fn(() => Promise.resolve(null)),
+    trash: vi.fn(() => Promise.resolve()),
+    places: { documents: join(home, 'Documents'), userFolders: [], temp: null, localAppData: null },
+    logFolder: join(home, 'logs'),
+    reportFolders: { desktop: join(home, 'Desktop'), downloads: join(home, 'Downloads') },
+    computer: { totalMemoryBytes: 16 * 1024 ** 3, cpuCores: 8, system: 'Windows_NT 10.0' },
     openLink,
     ...overrides,
   };

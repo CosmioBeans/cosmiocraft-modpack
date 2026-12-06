@@ -30,7 +30,18 @@ export function Button({
   );
 }
 
+interface TextButtonProps extends NativeProps {
+  /** danger: the start of something that can't be undone, such as Uninstall. */
+  tone?: 'link' | 'danger';
+}
+
 /** A small action that reads as a link, next to the thing it acts on: "Change", "Check again". */
-export function TextButton(props: NativeProps) {
-  return <button type="button" className={styles.text} {...props} />;
+export function TextButton({ tone = 'link', ...rest }: TextButtonProps) {
+  return (
+    <button
+      type="button"
+      className={cx(styles.text, tone === 'danger' && styles.textDanger)}
+      {...rest}
+    />
+  );
 }

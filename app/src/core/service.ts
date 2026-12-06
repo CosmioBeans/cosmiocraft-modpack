@@ -1,23 +1,68 @@
 // The core's answers to the screens' requests (see src/shared/ipc.ts). Every argument is checked here, because the
-// screens are never trusted.
+// screens are never trusted. Each page's requests are answered in its own file under service/.
+import { isFolder } from './files.ts';
+import type { UserDirs } from './game/folders.ts';
+import type { SystemProbe } from './game/running.ts';
 import type { Http } from './http.ts';
 import type { Log } from './log.ts';
 import { fetchLatestPackRelease } from './pack/releases.ts';
+import type { PackSource } from './pack/source.ts';
 import { getPackStatus } from './pack/status.ts';
+import { RequestError } from './request-error.ts';
 import { checkServer } from './server/status.ts';
+import { controlsHandlers } from './service/controls.ts';
+import { fixHandlers, type FixPlaces } from './service/fix.ts';
+import { createGameAccess } from './service/game.ts';
+import { graphicsHandlers } from './service/graphics.ts';
+import { helpHandlers } from './service/help.ts';
+import { installHandlers } from './service/install.ts';
+import { reinstallHandlers } from './service/reinstall.ts';
+import { createMemoryAccess, memoryHandlers } from './service/memory.ts';
+import { createPackDataAccess } from './service/pack-data.ts';
+import { ActionError, attempt } from './service/problems.ts';
+import type { InstallEnv } from './install/installer.ts';
+import type { Trash } from './install/keep.ts';
 import type { SettingsStore } from './settings.ts';
+import { createTasks } from './tasks.ts';
 import { isAllowedLink } from '../shared/app.ts';
-import type { Handlers } from '../shared/ipc.ts';
+import type { Emit, Handlers } from '../shared/ipc.ts';
 import { parseServerAddress } from '../shared/server-address.ts';
 import { LANGUAGES, type AppInfo, type Release } from '../shared/types.ts';
+
+export { RequestError } from './request-error.ts';
 
 export interface ServiceParts {
   appInfo: AppInfo;
   settings: SettingsStore;
   http: Http;
   log: Log;
+  /** The pack's data from GitHub releases, kept in the app's cache. */
+  packSource: PackSource;
+  /** The player's home and data folders. */
+  dirs: UserDirs;
+  /** How the app looks at running programs, to leave a running game alone. */
+  probe: SystemProbe;
+  /** Sends progress to the screens. */
+  emit: Emit;
   /** Opens a page in the player's browser. */
   openLink: (url: string) => Promise<void>;
+  /** Shows a file in the computer's file manager. */
+  showItem: (path: string) => void;
+  /** Opens a folder in the computer's file manager. Rejects if it can't. */
+  openFolder: (path: string) => Promise<void>;
+  /** What installs use from the computer: Java, NeoForge's installer, free space. */
+  installEnv: InstallEnv;
+  /** Asks the player for a folder; null when they close the dialog. */
+  pickFolder: () => Promise<string | null>;
+  /** Moves a file or folder to the Trash (the Recycle Bin on Windows). */
+  trash: Trash;
+  places: FixPlaces;
+  /** The app's own logs folder. */
+  logFolder: string;
+  /** Where problem reports are saved: the desktop when there is one, else downloads. */
+  reportFolders: { desktop: string | null; downloads: string };
+  /** The computer, for suggestions that suit it. */
+  computer: { totalMemoryBytes: number; cpuCores: number; system: string };
   checkServer?: typeof checkServer;
   now?: () => number;
 }
@@ -25,14 +70,14 @@ export interface ServiceParts {
 /** GitHub allows 60 requests an hour without signing in, so the newest release is asked for at most this often. */
 const RELEASE_CHECK_INTERVAL_MS = 10 * 60 * 1000;
 
-export class RequestError extends Error {
-  override name = 'RequestError';
-}
-
 export function createService(parts: ServiceParts): Handlers {
   const { appInfo, settings, http, log, openLink } = parts;
   const now = parts.now ?? Date.now;
   const check = parts.checkServer ?? checkServer;
+  const tasks = createTasks(parts.emit);
+  const packData = createPackDataAccess(parts.packSource, log);
+  const game = createGameAccess(settings, packData, parts.dirs, parts.probe);
+  const memory = createMemoryAccess(settings, parts.dirs, parts.computer.totalMemoryBytes, log);
   let latestCache: { at: number; release: Release | null } | null = null;
 
   async function latestRelease(): Promise<Release | null> {
@@ -79,5 +124,63 @@ export function createService(parts: ServiceParts): Handlers {
       await openLink(url);
       return undefined;
     },
+
+    ...controlsHandlers(game, tasks, log),
+    ...memoryHandlers(memory, settings, parts.dirs, game, tasks, log),
+    ...graphicsHandlers(game, parts.computer, tasks, log),
+    ...installHandlers({
+      settings,
+      dirs: parts.dirs,
+      packSource: parts.packSource,
+      game,
+      tasks,
+      env: parts.installEnv,
+      pickFolder: parts.pickFolder,
+      log,
+    }),
+    ...reinstallHandlers({
+      settings,
+      dirs: parts.dirs,
+      game,
+      packSource: parts.packSource,
+      tasks,
+      env: parts.installEnv,
+      trash: parts.trash,
+      showItem: parts.showItem,
+      log,
+      now: () => new Date(now()),
+    }),
+    ...fixHandlers({
+      settings,
+      dirs: parts.dirs,
+      game,
+      probe: parts.probe,
+      tasks,
+      trash: parts.trash,
+      places: parts.places,
+      log,
+    }),
+
+    'game:open-folder': () =>
+      attempt(log, 'Opening the game folder', async () => {
+        const { gameDir } = settings.current;
+        if (gameDir === null || !(await isFolder(gameDir))) {
+          throw new ActionError('not-installed', 'No game folder');
+        }
+        await parts.openFolder(gameDir);
+        return null;
+      }),
+    ...helpHandlers({
+      appInfo,
+      settings,
+      dirs: parts.dirs,
+      memory,
+      log,
+      logFolder: parts.logFolder,
+      reportFolders: parts.reportFolders,
+      computer: parts.computer,
+      showItem: parts.showItem,
+      now,
+    }),
   };
 }

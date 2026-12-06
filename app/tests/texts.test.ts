@@ -3,14 +3,26 @@ import { describe, expect, it } from 'vitest';
 import { en } from '../src/renderer/texts/en.ts';
 import { es } from '../src/renderer/texts/es.ts';
 
-/** Every text, with functions called on sample values. */
+/** Sample values for the texts that take some: versions and names, counts, and lists of names. */
+const SAMPLES: unknown[] = ['1.0.2', 0, 1, 7, ['Alpha', 'Beta']];
+
+/** Every text, with functions called on each sample value they accept. */
 function allTexts(value: unknown, path = ''): [string, string][] {
   if (typeof value === 'string') return [[path, value]];
   if (typeof value === 'function') {
     const call = value as (...args: unknown[]) => unknown;
-    return [0, 1, 7].flatMap((n) =>
-      allTexts(call(n === 0 ? '1.0.2' : n, 'official'), `${path}(${String(n)})`),
-    );
+    const texts = SAMPLES.flatMap((sample) => {
+      let text: unknown;
+      try {
+        text = call(sample, 'official');
+      } catch {
+        // A count can't be joined like a list: this sample isn't one this text takes.
+        return [];
+      }
+      return allTexts(text, `${path}(${JSON.stringify(sample)})`);
+    });
+    // A text that took none of the samples would go unchecked.
+    return texts.length > 0 ? texts : [[path, '']];
   }
   if (typeof value === 'object' && value !== null) {
     return Object.entries(value).flatMap(([k, v]) => allTexts(v, path === '' ? k : `${path}.${k}`));

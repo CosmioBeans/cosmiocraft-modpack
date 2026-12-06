@@ -95,6 +95,14 @@
   color: var(--link-hover);
 }
 
+.textDanger {
+  color: var(--danger);
+}
+
+.textDanger:hover:not(:disabled) {
+  color: var(--danger-hover);
+}
+
 .text:disabled {
   color: var(--text-3);
   text-decoration: none;

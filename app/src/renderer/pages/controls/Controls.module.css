@@ -1,0 +1,141 @@
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.summary {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.statusLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 24px;
+}
+
+/* The groups run down the left; the keys take the rest. On a narrow window the groups go on top. */
+.columns {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 32px 48px;
+  margin-top: 36px;
+}
+
+.groups {
+  display: flex;
+  flex: 1 1 210px;
+  flex-direction: column;
+  max-width: 260px;
+}
+
+.group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--text-2);
+  font: 400 16px/1.2 var(--font-body);
+  text-align: left;
+  cursor: pointer;
+}
+
+.group:hover {
+  color: var(--text);
+}
+
+.group[aria-pressed='true'] {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.groupMark {
+  flex: none;
+  width: 8px;
+  height: 8px;
+}
+
+.group[aria-pressed='true'] .groupMark {
+  background: var(--accent);
+}
+
+.groupName {
+  flex: 1;
+}
+
+.groupCount {
+  color: var(--text-3);
+  font: 500 13px/1 var(--font-mono);
+}
+
+.keys {
+  display: flex;
+  flex: 999 1 420px;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.count {
+  margin: 20px 0 6px;
+  color: var(--text-2);
+  font-size: 14px;
+}
+
+.noMatch {
+  margin-top: 12px;
+}
+
+.rows {
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 20px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+
+.rowText {
+  display: flex;
+  flex: 1 1 260px;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.note {
+  color: var(--text-2);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.keyCaps {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  min-width: 140px;
+}
+
+.plus {
+  color: var(--text-3);
+  font-size: 14px;
+}
+
+.notSet {
+  color: var(--text-3);
+  font-size: 14px;
+}

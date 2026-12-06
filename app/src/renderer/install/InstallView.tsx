@@ -1,0 +1,284 @@
+import { useState } from 'react';
+import styles from './InstallView.module.css';
+import type { Install } from './useInstall.ts';
+import { stopTask } from '../api.ts';
+import { Button, TextButton } from '../design/Button.tsx';
+import { Progress } from '../design/Progress.tsx';
+import { Status } from '../design/Status.tsx';
+import { Switch } from '../design/Switch.tsx';
+import type { Texts } from '../texts/en.ts';
+import { useTexts } from '../texts/index.tsx';
+import type {
+  ExtraView,
+  InstallPreview,
+  InstallSummary,
+  PlanProblemView,
+  TaskProgress,
+} from '../../shared/types.ts';
+
+interface InstallViewProps {
+  install: Install;
+  /** Back from the preview without installing. */
+  onCancel: () => void;
+  /** Starts again after a problem. */
+  onRetry: () => void;
+}
+
+/** Whatever the install is doing now: its progress, its questions, its result or its problem. */
+export function InstallView({ install, onCancel, onRetry }: InstallViewProps) {
+  const t = useTexts();
+  const { phase, progress } = install;
+  switch (phase.name) {
+    case 'idle':
+      return null;
+    case 'preparing':
+      return (
+        <div className={styles.flow}>
+          <Working t={t} progress={progress} fallback={t.install.preparing} />
+        </div>
+      );
+    case 'running':
+      return (
+        <div className={styles.flow}>
+          <Working t={t} progress={progress} fallback={t.install.steps.checking} />
+          <div>
+            <TextButton
+              onClick={() => {
+                void stopTask();
+              }}
+            >
+              {t.install.stop}
+            </TextButton>
+          </div>
+        </div>
+      );
+    case 'preview':
+      return (
+        <Preview
+          key={phase.preview.version}
+          preview={phase.preview}
+          onStart={install.run}
+          onCancel={onCancel}
+        />
+      );
+    case 'done':
+      return (
+        <div className={styles.flow}>
+          <Done t={t} summary={phase.summary} extrasOnly={phase.extrasOnly} />
+        </div>
+      );
+    case 'failed':
+      return (
+        <div className={styles.flow}>
+          <div role="alert">
+            <Status tone="danger" size="large">
+              {t.problems[phase.problem]}
+            </Status>
+          </div>
+          <div className={styles.actions}>
+            <Button onClick={onRetry}>{t.install.tryAgain}</Button>
+            <TextButton onClick={onCancel}>{t.install.cancel}</TextButton>
+          </div>
+        </div>
+      );
+  }
+}
+
+/** A running job's step and how far it is. */
+export function Working({
+  t,
+  progress,
+  fallback,
+}: {
+  t: Texts;
+  progress: TaskProgress | null;
+  fallback: string;
+}) {
+  if (progress === null) return <Progress label={fallback} value={null} />;
+  const { step, done, total } = progress;
+  const known = done !== null && total !== null && total > 0;
+  const amount = !known
+    ? undefined
+    : step === 'checking' || step === 'removing'
+      ? t.install.filesDone(done, total)
+      : step === 'mods' || step === 'java'
+        ? t.install.bytesDone(done, total)
+        : undefined;
+  return (
+    <Progress
+      label={t.install.steps[step]}
+      value={known ? done / total : null}
+      {...(amount === undefined ? {} : { amount })}
+    />
+  );
+}
+
+function Done({
+  t,
+  summary,
+  extrasOnly,
+}: {
+  t: Texts;
+  summary: InstallSummary;
+  extrasOnly: boolean;
+}) {
+  const text = extrasOnly
+    ? t.install.extrasDone
+    : summary.kind === 'install'
+      ? t.install.installed(summary.version)
+      : summary.kind === 'update'
+        ? t.install.updated(summary.version)
+        : t.install.repaired(summary.added);
+  return (
+    <>
+      <Status tone="good" size="large" live>
+        {text}
+      </Status>
+      {summary.theirs > 0 && <p>{t.install.theirs(summary.theirs)}</p>}
+    </>
+  );
+}
+
+interface PreviewProps {
+  preview: InstallPreview;
+  onStart: (answers: { extras?: string[]; moveForeign?: boolean }) => void;
+  onCancel: () => void;
+}
+
+/** What will happen, the questions to answer first, and the button that starts it. */
+function Preview({ preview, onStart, onCancel }: PreviewProps) {
+  const t = useTexts();
+  const [extras, setExtras] = useState<ReadonlySet<string>>(new Set(preview.extras));
+  const [moveForeign, setMoveForeign] = useState(true);
+  const shown = preview.extraChoices.filter((extra) => extra.ask);
+  const changedExtras =
+    extras.size !== preview.extras.length || preview.extras.some((slug) => !extras.has(slug));
+  const missing = missingNeeds(preview.extraChoices, extras);
+
+  return (
+    <div className={styles.flow}>
+      <ul className={styles.facts}>
+        {changedExtras ? null : (
+          <li>
+            {preview.files === 0
+              ? t.install.nothingToDownload
+              : t.install.download(preview.files, preview.downloadBytes)}
+          </li>
+        )}
+        {preview.neoForge && <li>{t.install.neoForgeToo}</li>}
+        {preview.downloadJava && <li>{t.install.javaToo}</li>}
+        {preview.move > 0 && !changedExtras && <li>{t.install.moveOld(preview.move)}</li>}
+      </ul>
+
+      {preview.problems.map((problem) => (
+        <Status key={problem.problem} tone="warning">
+          {problemText(t, problem)}
+        </Status>
+      ))}
+
+      {shown.length > 0 && (
+        <section className={styles.extras} aria-labelledby="install-extras">
+          <h3 id="install-extras" className={styles.extrasHeading}>
+            {preview.kind === 'install' ? t.install.extras : t.install.newExtras}
+          </h3>
+          {shown.map((extra) => (
+            <ExtraLine
+              key={extra.slug}
+              extra={extra}
+              all={preview.extraChoices}
+              on={extras.has(extra.slug)}
+              onChange={(on) => {
+                const next = new Set(extras);
+                if (on) next.add(extra.slug);
+                else next.delete(extra.slug);
+                setExtras(next);
+              }}
+            />
+          ))}
+        </section>
+      )}
+      {missing.length > 0 && <Status tone="warning">{t.install.missing(missing)}</Status>}
+
+      {preview.foreign > 0 && (
+        <label className={styles.switchLine}>
+          <Switch
+            label={t.install.foreign(preview.foreign)}
+            on={moveForeign}
+            onChange={setMoveForeign}
+          />
+          <span>{t.install.foreign(preview.foreign)}</span>
+        </label>
+      )}
+
+      <div className={styles.actions}>
+        <Button
+          tone="primary"
+          size="large"
+          disabled={preview.problems.length > 0 || missing.length > 0}
+          onClick={() => {
+            onStart({ extras: [...extras], moveForeign });
+          }}
+        >
+          {t.install.start[preview.kind]}
+        </Button>
+        <TextButton onClick={onCancel}>{t.install.cancel}</TextButton>
+      </div>
+    </div>
+  );
+}
+
+export function ExtraLine({
+  extra,
+  all,
+  on,
+  disabled = false,
+  onChange,
+}: {
+  extra: ExtraView;
+  all: readonly ExtraView[];
+  on: boolean;
+  disabled?: boolean;
+  onChange: (on: boolean) => void;
+}) {
+  const t = useTexts();
+  const needs = extra.requires
+    .map((slug) => all.find((other) => other.slug.toLowerCase() === slug.toLowerCase())?.name)
+    .filter((name): name is string => name !== undefined);
+  return (
+    <div className={styles.extra}>
+      <div className={styles.extraText}>
+        <span className={styles.extraName}>{extra.name}</span>
+        {extra.note !== '' && <span className={styles.extraNote}>{extra.note}</span>}
+        {needs.length > 0 && <span className={styles.extraNote}>{t.install.needs(needs)}</span>}
+      </div>
+      <Switch label={extra.name} on={on} onChange={onChange} disabled={disabled} />
+    </div>
+  );
+}
+
+/** The names of chosen extras that need another extra that isn't chosen. Core mods are always there. */
+export function missingNeeds(all: readonly ExtraView[], chosen: ReadonlySet<string>): string[] {
+  const slugs = new Set([...chosen].map((slug) => slug.toLowerCase()));
+  const extraSlugs = new Set(all.map((extra) => extra.slug.toLowerCase()));
+  return all
+    .filter((extra) => slugs.has(extra.slug.toLowerCase()))
+    .filter((extra) =>
+      extra.requires.some(
+        (need) => extraSlugs.has(need.toLowerCase()) && !slugs.has(need.toLowerCase()),
+      ),
+    )
+    .map((extra) => extra.name);
+}
+
+function problemText(t: Texts, problem: PlanProblemView): string {
+  switch (problem.problem) {
+    case 'no-minecraft-folder':
+      return t.install.noLauncherFolder;
+    case 'launcher-not-set-up':
+      return t.install.launcherNotSetUp;
+    case 'missing-requirement':
+      return t.install.missing(problem.missing.map((m) => m.mod));
+    case 'not-enough-space':
+      return t.install.space(problem.needBytes, problem.freeBytes);
+  }
+}

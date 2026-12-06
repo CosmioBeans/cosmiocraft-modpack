@@ -6,8 +6,8 @@ import { compareVersions } from '../versions.ts';
 import { REPOSITORY } from '../../shared/app.ts';
 import type { Release } from '../../shared/types.ts';
 
-/** Pack tags are "v1.2.3" or "v1.2.3-beta.1". */
-const PACK_TAG = /^v(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)$/;
+/** Pack tags are "v1.2.3" or "v1.2.3-beta.1"; the version is the part after the "v". */
+export const PACK_TAG = /^v(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)$/;
 
 export const RELEASE_LIST_URL = `https://api.github.com/repos/${REPOSITORY}/releases?per_page=50`;
 
@@ -25,23 +25,42 @@ export async function fetchLatestPackRelease(http: Http): Promise<Release | null
 
 /** The newest published pack release in GitHub's release list. Drafts and pre-releases are skipped. */
 export function pickLatestPackRelease(list: unknown): Release | null {
+  const newest = findNewestPackRelease(list);
+  if (newest === null) return null;
+  return { version: newest.version, page: newest.page, ...parseReleaseNotes(newest.notes) };
+}
+
+/** A pack release in GitHub's release list, with its notes as Markdown. */
+export interface PackReleaseEntry {
+  version: string;
+  /** The release's page on GitHub. */
+  page: string;
+  /** The release notes: the release's section of CHANGELOG.md, or "". */
+  notes: string;
+}
+
+/** The newest published pack release in GitHub's release list, before its notes are read. */
+export function findNewestPackRelease(list: unknown): PackReleaseEntry | null {
   if (!Array.isArray(list)) return null;
-  let best: Release | null = null;
+  let best: PackReleaseEntry | null = null;
   for (const entry of list) {
     if (!isObject(entry) || entry.draft === true || entry.prerelease === true) continue;
     const match = PACK_TAG.exec(stringOrNull(entry.tag_name) ?? '');
     const version = match?.[1];
     if (version === undefined) continue;
     if (best !== null && compareVersions(version, best.version) <= 0) continue;
-    const notes = parseReleaseNotes(stringOrNull(entry.body) ?? '');
     best = {
       version,
-      page:
-        stringOrNull(entry.html_url) ?? `https://github.com/${REPOSITORY}/releases/tag/v${version}`,
-      ...notes,
+      page: stringOrNull(entry.html_url) ?? releasePage(version),
+      notes: stringOrNull(entry.body) ?? '',
     };
   }
   return best;
+}
+
+/** The GitHub page of a pack version's release. */
+export function releasePage(version: string): string {
+  return `https://github.com/${REPOSITORY}/releases/tag/v${version}`;
 }
 
 /**

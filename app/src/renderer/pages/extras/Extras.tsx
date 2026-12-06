@@ -1,0 +1,262 @@
+import { useState } from 'react';
+import styles from './Extras.module.css';
+import { getExtras, getGraphics, setGraphics } from '../../api.ts';
+import { ExtraLine, InstallView, missingNeeds } from '../../install/InstallView.tsx';
+import { useInstall } from '../../install/useInstall.ts';
+import { Button, TextButton } from '../../design/Button.tsx';
+import { Choice } from '../../design/Choice.tsx';
+import { Page } from '../../design/Page.tsx';
+import { Status } from '../../design/Status.tsx';
+import { useNavigation } from '../../shell/navigation.ts';
+import { useTexts } from '../../texts/index.tsx';
+import { useRequest } from '../../useRequest.ts';
+import {
+  GRAPHICS_LEVELS,
+  type ActionProblem,
+  type GraphicsLevel,
+  type GraphicsState,
+} from '../../../shared/types.ts';
+
+export function Extras() {
+  const t = useTexts();
+  const request = useRequest(getGraphics);
+  // What the core answered after Apply replaces the first answer.
+  const [after, setAfter] = useState<GraphicsState | null>(null);
+  const state = after ?? request.value;
+
+  if (state === undefined) {
+    return (
+      <Page title={t.extras.title}>
+        <div className={styles.stack}>
+          {request.status === 'failed' ? (
+            <>
+              <Status tone="danger">{t.extras.failed}</Status>
+              <div>
+                <TextButton onClick={request.reload}>{t.extras.tryAgain}</TextButton>
+              </div>
+            </>
+          ) : (
+            <Status tone="idle">{t.extras.loading}</Status>
+          )}
+        </div>
+      </Page>
+    );
+  }
+
+  if (state.state === 'not-installed') {
+    return (
+      <Page title={t.extras.title}>
+        <NotInstalled />
+      </Page>
+    );
+  }
+
+  return (
+    <Page title={t.extras.title}>
+      <Graphics saved={state.level} suggested={state.suggested} onSaved={setAfter} />
+      <OptionalMods />
+    </Page>
+  );
+}
+
+/** The extras: switched here, then applied together, which adds or takes out their files. */
+function OptionalMods() {
+  const t = useTexts();
+  const request = useRequest(getExtras);
+  const [picked, setPicked] = useState<ReadonlySet<string> | null>(null);
+  const install = useInstall(() => {
+    request.reload();
+    setPicked(null);
+  });
+  const state = request.value;
+
+  if (state === undefined) {
+    return request.status === 'failed' ? (
+      <section className={styles.mods}>
+        <h2 className={styles.heading}>{t.extras.mods}</h2>
+        <Status tone="danger">{t.extras.modsFailed}</Status>
+      </section>
+    ) : null;
+  }
+  if (state.state === 'not-installed') return null;
+  if (state.state === 'no-pack-data') {
+    return (
+      <section className={styles.mods}>
+        <h2 className={styles.heading}>{t.extras.mods}</h2>
+        <Status tone="warning">{t.extras.modsOffline}</Status>
+      </section>
+    );
+  }
+
+  const saved = new Set(state.extras.filter((e) => e.chosen).map((e) => e.slug));
+  const chosen = picked ?? saved;
+  const changes = state.extras.filter((e) => chosen.has(e.slug) !== saved.has(e.slug)).length;
+  const missing = missingNeeds(state.extras, chosen);
+  const working = install.phase.name === 'preparing' || install.phase.name === 'running';
+
+  return (
+    <section aria-labelledby="mods-heading" className={styles.mods}>
+      <h2 id="mods-heading" className={styles.heading}>
+        {t.extras.mods}
+      </h2>
+      <div>
+        {state.extras.map((extra) => (
+          <ExtraLine
+            key={extra.slug}
+            extra={extra}
+            all={state.extras}
+            on={chosen.has(extra.slug)}
+            disabled={working}
+            onChange={(on) => {
+              const next = new Set(chosen);
+              if (on) next.add(extra.slug);
+              else next.delete(extra.slug);
+              setPicked(next);
+              if (install.phase.name === 'done' || install.phase.name === 'failed') install.reset();
+            }}
+          />
+        ))}
+      </div>
+      {missing.length > 0 && <Status tone="warning">{t.install.missing(missing)}</Status>}
+      {changes > 0 && install.phase.name === 'idle' && (
+        <div className={styles.actions}>
+          <Button
+            tone="primary"
+            size="large"
+            disabled={missing.length > 0}
+            onClick={() => {
+              install.begin({ kind: 'extras', extras: [...chosen] }, true);
+            }}
+          >
+            {t.extras.applyMods(changes)}
+          </Button>
+          <TextButton
+            onClick={() => {
+              setPicked(null);
+            }}
+          >
+            {t.extras.undo}
+          </TextButton>
+        </div>
+      )}
+      <InstallView
+        install={install}
+        onCancel={install.reset}
+        onRetry={() => {
+          install.begin({ kind: 'extras', extras: [...chosen] }, true);
+        }}
+      />
+    </section>
+  );
+}
+
+function NotInstalled() {
+  const t = useTexts();
+  const { open } = useNavigation();
+  return (
+    <div className={styles.stack}>
+      <Status tone="idle">{t.extras.notInstalled}</Status>
+      <div>
+        <TextButton
+          onClick={() => {
+            open('home');
+          }}
+        >
+          {t.nav.home}
+        </TextButton>
+      </div>
+    </div>
+  );
+}
+
+interface GraphicsProps {
+  /** The level the game is at now, or null for the player's own mix. */
+  saved: GraphicsLevel | null;
+  suggested: GraphicsLevel;
+  onSaved: (state: GraphicsState) => void;
+}
+
+/** The three levels. A pick is only a choice until Apply, so trying the notes out changes nothing. */
+function Graphics({ saved, suggested, onSaved }: GraphicsProps) {
+  const t = useTexts();
+  const [picked, setPicked] = useState<GraphicsLevel | null>(saved);
+  const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState(false);
+  const [problem, setProblem] = useState<ActionProblem | null>(null);
+  const changed = picked !== null && picked !== saved;
+
+  const apply = async (level: GraphicsLevel) => {
+    setBusy(true);
+    setProblem(null);
+    try {
+      const outcome = await setGraphics(level);
+      if (outcome.ok) {
+        setDone(true);
+        onSaved(outcome.value);
+      } else {
+        setProblem(outcome.problem);
+      }
+    } catch {
+      setProblem('unknown');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <section aria-labelledby="graphics-heading" className={styles.graphics}>
+      <h2 id="graphics-heading" className={styles.heading}>
+        {t.extras.graphics}
+      </h2>
+      <Choice
+        label={t.extras.level}
+        options={GRAPHICS_LEVELS.map((level) => ({ value: level, label: t.extras.levels[level] }))}
+        value={picked}
+        onChange={(level) => {
+          setPicked(level);
+          setDone(false);
+        }}
+      />
+      <p className={styles.note}>
+        {picked === null ? t.extras.ownMix : t.extras.levelNotes[picked]}
+      </p>
+      <p className={styles.aside}>{t.extras.suits(t.extras.levels[suggested])}</p>
+
+      {changed && (
+        <div className={styles.actions}>
+          <Button
+            tone="primary"
+            size="large"
+            disabled={busy}
+            onClick={() => {
+              void apply(picked);
+            }}
+          >
+            {busy ? t.extras.saving : t.extras.apply}
+          </Button>
+          <TextButton
+            disabled={busy}
+            onClick={() => {
+              setPicked(saved);
+              setProblem(null);
+            }}
+          >
+            {t.extras.undo}
+          </TextButton>
+        </div>
+      )}
+      {done && !changed && (
+        <div className={styles.result}>
+          <Status tone="good" size="large" live>
+            {t.extras.saved}
+          </Status>
+        </div>
+      )}
+      {problem !== null && (
+        <div role="alert" className={styles.result}>
+          <Status tone="danger">{t.problems[problem]}</Status>
+        </div>
+      )}
+    </section>
+  );
+}

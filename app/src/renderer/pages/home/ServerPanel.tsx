@@ -60,7 +60,7 @@ interface AddressFormProps {
   onDone: () => void;
 }
 
-function AddressForm({ initial, canCancel, onDone }: AddressFormProps) {
+export function AddressForm({ initial, canCancel, onDone }: AddressFormProps) {
   const t = useTexts();
   const { updateSettings } = useAppData();
   const [text, setText] = useState(initial);

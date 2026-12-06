@@ -1,6 +1,12 @@
 // The screens' only way to the computer: the requests in src/shared/ipc.ts, through the preload.
 import type { CosmioApi } from '../shared/ipc.ts';
-import type { Language } from '../shared/types.ts';
+import type {
+  GraphicsLevel,
+  InstallAnswers,
+  InstallChoice,
+  Language,
+  TaskProgress,
+} from '../shared/types.ts';
 
 declare global {
   interface Window {
@@ -17,3 +23,34 @@ export const setServerAddress = (address: string | null) =>
 export const getPackStatus = () => window.cosmio.invoke('pack:status');
 export const getServerStatus = () => window.cosmio.invoke('server:status');
 export const openLink = (url: string) => window.cosmio.invoke('link:open', url);
+export const getControls = () => window.cosmio.invoke('keys:get');
+export const restorePackKey = (name: string) => window.cosmio.invoke('keys:use-pack-key', name);
+export const resetKeys = () => window.cosmio.invoke('keys:reset');
+export const getHelp = () => window.cosmio.invoke('help:get');
+export const makeReport = () => window.cosmio.invoke('help:make-report');
+export const showReport = () => window.cosmio.invoke('help:show-report');
+export const getMemory = () => window.cosmio.invoke('memory:get');
+export const getGraphics = () => window.cosmio.invoke('graphics:get');
+export const openGameFolder = () => window.cosmio.invoke('game:open-folder');
+export const getExtras = () => window.cosmio.invoke('extras:get');
+export const findLaunchers = () => window.cosmio.invoke('setup:launchers');
+export const pickGameFolder = () => window.cosmio.invoke('setup:pick-folder');
+export const prepareInstall = (choice: InstallChoice) =>
+  window.cosmio.invoke('install:prepare', choice);
+export const runInstall = (answers: InstallAnswers) => window.cosmio.invoke('install:run', answers);
+export const stopTask = () => window.cosmio.invoke('task:stop');
+export const scanLeftovers = () => window.cosmio.invoke('cleanup:scan');
+export const removeLeftovers = (ids: string[]) => window.cosmio.invoke('cleanup:remove', ids);
+export const getReinstallInfo = () => window.cosmio.invoke('reinstall:info');
+export const reinstallPack = () => window.cosmio.invoke('reinstall:run');
+export const removeOldGameFolder = (folder: string) =>
+  window.cosmio.invoke('reinstall:remove-old', folder);
+export const showOldGameFolder = (folder: string) =>
+  window.cosmio.invoke('reinstall:show-old', folder);
+export const getUninstallInfo = () => window.cosmio.invoke('uninstall:info');
+export const uninstallPack = (removeGameFolder: boolean) =>
+  window.cosmio.invoke('uninstall:run', { removeGameFolder });
+export const setGraphics = (level: GraphicsLevel) => window.cosmio.invoke('graphics:set', level);
+export const setMemory = (gb: number) => window.cosmio.invoke('memory:set', gb);
+export const onTaskProgress = (listener: (progress: TaskProgress) => void) =>
+  window.cosmio.on('task:progress', listener);

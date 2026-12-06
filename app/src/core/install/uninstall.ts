@@ -1,0 +1,211 @@
+// Takes the pack off the game side: its launcher installation, then the pack's mods or, for the app's own game
+// folder when the player asks, the whole folder. Minecraft, other installations and NeoForge stay. Everything that
+// goes, goes to the Trash; the player's worlds and settings stay in the game folder, or are moved to
+// Documents/CosmioCraft (kept) first when the whole folder goes. The app itself is removed the system's own way.
+import { copyFile, mkdir, stat } from 'node:fs/promises';
+import { basename, join, resolve } from 'node:path';
+import { renameWithRetry } from '../files.ts';
+import { packInstanceDir, samePath, type UserDirs } from '../game/folders.ts';
+import { LauncherProfiles } from '../game/profiles.ts';
+import { ensureClosed, type SystemProbe } from '../game/running.ts';
+import type { Log } from '../log.ts';
+import { isSafeFileName } from '../pack/data.ts';
+import { STATE_FILE } from '../pack/installed.ts';
+import type { Report } from '../tasks.ts';
+import { PACK_NAME } from '../../shared/app.ts';
+import type { Platform } from '../../shared/types.ts';
+import { exists, freePath, keptFolder, moveToKept, sendToTrash, type Trash } from './keep.ts';
+
+/** What the player chose. The screens offer each one only where it applies (see isOwnFolder). */
+export interface UninstallChoices {
+  /** Remove the pack's installation from the launcher's profiles files. */
+  removeProfile: boolean;
+  /** Take the pack's mods out of the game folder, to the Trash. The player's own mods stay. */
+  removeMods: boolean;
+  /** Only for the app's own game folder: send the whole folder to the Trash. */
+  removeGameFolder: boolean;
+  /** With removeGameFolder: first move the player's worlds, screenshots and settings to the kept folder. */
+  keepPlayersThings: boolean;
+}
+
+export interface UninstallOptions {
+  dirs: UserDirs;
+  minecraftDir: string;
+  /** The game folder the pack is installed in, or null if the app doesn't know one. */
+  gameDir: string | null;
+  choices: UninstallChoices;
+  /** The mod file names the pack's record (cosmiocraft-installer.json, "installed") says it put in mods. */
+  packMods: readonly string[];
+  /** The player's Documents folder, for the kept folder. */
+  documentsDir: string;
+  probe: SystemProbe;
+  /** The player has said everything is closed, after the app couldn't tell. */
+  acceptUnknown?: boolean;
+  trash: Trash;
+  report: Report;
+  log?: Log;
+}
+
+export interface UninstallResult {
+  /** The pack's installation was in a profiles file, and is gone. */
+  removedProfile: boolean;
+  /** Where the player's things were moved, or null if nothing was. */
+  keptIn: string | null;
+  /** The items of KEEP_ITEMS moved there. */
+  kept: string[];
+  gameFolderRemoved: boolean;
+  /** The game folder had to stay: something in it couldn't be moved out, or the Trash refused it. */
+  gameFolderLeft: string | null;
+  /** How many of the pack's mods went to the Trash. */
+  modsRemoved: number;
+  /** Where the pack's mods are when the Trash refused them. */
+  modsLeftIn: string | null;
+  /** The pack is gone from the game folder (or there is none), so the app forgets its game folder and launcher. */
+  forget: boolean;
+}
+
+/** The game folder is instances/CosmioCraft in the Minecraft folder, which the app made and may remove whole. */
+export function isOwnFolder(platform: Platform, gameDir: string, minecraftDir: string): boolean {
+  return samePath(platform, gameDir, packInstanceDir(platform, minecraftDir));
+}
+
+/** The folder the pack's mods are gathered in before they go to the Trash together, so they are easy to restore. */
+export const UNINSTALLED_MODS_FOLDER = `${PACK_NAME} mods (uninstalled)`;
+
+/**
+ * Uninstalls the pack on the game side. Throws a GameOpenError before anything changes if the game runs from the
+ * game folder, or a launcher is open when its profiles file or the app's own folder is about to change.
+ */
+export async function uninstall(options: UninstallOptions): Promise<UninstallResult> {
+  const { dirs, minecraftDir, choices, trash, report, log } = options;
+  const { platform } = dirs;
+  const gameDir = options.gameDir === null ? null : resolve(options.gameDir);
+  const own = gameDir !== null && isOwnFolder(platform, gameDir, minecraftDir);
+  await ensureClosed(
+    dirs,
+    {
+      gameDir,
+      launchers: choices.removeProfile || gameDir === null || own,
+      acceptUnknown: options.acceptUnknown === true,
+    },
+    options.probe,
+  );
+
+  const result: UninstallResult = {
+    removedProfile: false,
+    keptIn: null,
+    kept: [],
+    gameFolderRemoved: false,
+    gameFolderLeft: null,
+    modsRemoved: 0,
+    modsLeftIn: null,
+    forget: false,
+  };
+  const present = gameDir !== null && (await isFolder(gameDir));
+  const profileCopies: string[] = [];
+
+  if (choices.removeProfile) {
+    report('profile');
+    const profiles = new LauncherProfiles(platform, minecraftDir);
+    if (present) {
+      // The profiles files as they were, in case the player wants the installation back.
+      const backups = join(gameDir, 'backups');
+      await mkdir(backups, { recursive: true });
+      for (const file of await profiles.existingFiles()) {
+        const copy = join(backups, `${basename(file)}-before-uninstall`);
+        await copyFile(file, copy);
+        profileCopies.push(copy);
+      }
+    }
+    result.removedProfile = await profiles.removePackProfile();
+  }
+
+  if (!present) {
+    result.forget = true;
+    return finish(result, log);
+  }
+
+  if (own && choices.removeGameFolder) {
+    if (choices.keepPlayersThings) {
+      report('moving');
+      const moved = await moveToKept(gameDir, keptFolder(options.documentsDir), (item, error) => {
+        log?.warn(`Couldn't move ${item} to the kept folder`, error);
+      });
+      for (const copy of profileCopies) {
+        await copyFile(copy, join(moved.folder, basename(copy)));
+      }
+      result.keptIn = moved.folder;
+      result.kept = moved.kept;
+      if (moved.failed.length > 0) {
+        result.gameFolderLeft = gameDir;
+        return finish(result, log);
+      }
+    }
+    report('removing');
+    try {
+      await sendToTrash(gameDir, trash);
+      result.gameFolderRemoved = true;
+      result.forget = true;
+    } catch (error) {
+      log?.warn(`Couldn't move the game folder to the Trash`, error);
+      result.gameFolderLeft = gameDir;
+    }
+    return finish(result, log);
+  }
+
+  const mods = options.packMods.filter(isSafeFileName);
+  if (choices.removeMods && mods.length > 0) {
+    report('removing');
+    await removePackMods(gameDir, mods, trash, result, log);
+  }
+  return finish(result, log);
+}
+
+/**
+ * The pack's mods and its record go into one folder in the game folder, and that folder to the Trash. The player's
+ * own mods stay. If the Trash refuses it, the folder stays where it is, and the pack still counts as gone.
+ */
+async function removePackMods(
+  gameDir: string,
+  mods: readonly string[],
+  trash: Trash,
+  result: UninstallResult,
+  log: Log | undefined,
+): Promise<void> {
+  const out = await freePath(gameDir, UNINSTALLED_MODS_FOLDER);
+  await mkdir(out, { recursive: true });
+  let moved = 0;
+  for (const file of mods) {
+    const from = join(gameDir, 'mods', file);
+    if (!(await exists(from))) continue;
+    try {
+      await renameWithRetry(from, join(out, file));
+      moved++;
+    } catch (error) {
+      log?.warn(`Couldn't move ${from}`, error);
+    }
+  }
+  const record = join(gameDir, STATE_FILE);
+  if (await exists(record)) await renameWithRetry(record, join(out, STATE_FILE));
+  result.forget = true;
+  try {
+    await sendToTrash(out, trash);
+    result.modsRemoved = moved;
+  } catch (error) {
+    log?.warn(`Couldn't move ${out} to the Trash`, error);
+    result.modsLeftIn = out;
+  }
+}
+
+function finish(result: UninstallResult, log: Log | undefined): UninstallResult {
+  log?.info(
+    `Uninstalled: installation ${result.removedProfile ? 'removed' : 'not there'}, game folder ${
+      result.gameFolderRemoved ? 'removed' : 'kept'
+    }, ${String(result.modsRemoved)} mods removed.`,
+  );
+  return result;
+}
+
+async function isFolder(path: string): Promise<boolean> {
+  return (await stat(path).catch(() => null))?.isDirectory() === true;
+}

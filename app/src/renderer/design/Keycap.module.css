@@ -1,0 +1,15 @@
+.key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid var(--line-strong);
+  border-bottom: 3px solid var(--button-edge);
+  border-radius: var(--radius);
+  background: var(--button);
+  color: var(--text);
+  font: 500 14px/1 var(--font-mono);
+  white-space: nowrap;
+}

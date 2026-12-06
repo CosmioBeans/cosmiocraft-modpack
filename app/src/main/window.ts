@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 /** Set by `npm run dev` to Vite's address. A packaged app never uses it. */
-function devServerUrl(): string | null {
+export function devServerUrl(): string | null {
   const url = process.env.COSMIOCRAFT_DEV_URL;
   return !app.isPackaged && url?.startsWith('http://localhost:') === true ? url : null;
 }
