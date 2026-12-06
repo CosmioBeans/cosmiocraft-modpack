@@ -70,7 +70,7 @@ jobs:
           EOF
 
   powershell:
-    # Windows PowerShell 5.1, which players' PCs and Windows servers run: PowerShell 7 accepts syntax it doesn't.
+    # Windows PowerShell 5.1, which Windows servers run: PowerShell 7 accepts syntax it doesn't.
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7
@@ -82,7 +82,7 @@ jobs:
         run: |
           Write-Host "Windows PowerShell $($PSVersionTable.PSVersion)"
           $failed = $false
-          foreach ($f in Get-ChildItem client, server -Filter *.ps1) {
+          foreach ($f in Get-ChildItem server -Filter *.ps1) {
             $rel = Resolve-Path -Relative $f.FullName
             $errors = $null
             [void][System.Management.Automation.Language.Parser]::ParseFile($f.FullName, [ref]$null, [ref]$errors)
@@ -98,7 +98,7 @@ jobs:
           if ($failed) { exit 1 }
 
   app:
-    # The Windows app in app/ (docs/windows-app/plan.md section 8): its tests, a Release build and the installer.
+    # The CosmioCraft app in app/: its tests, a Release build and the installer.
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7
@@ -146,8 +146,9 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Get-ChildItem artifacts\installer | Format-Table Name, Length
 
-      # On this clean runner: lay out what the PowerShell menu leaves on a player's PC, install over it silently, check
-      # what Setup put where and what it removed, then uninstall and check that nothing is left.
+      # On this clean runner: lay out what an older CosmioCraft install (the PowerShell menu) leaves on a player's PC,
+      # install over it silently, check what Setup put where and what it removed, then uninstall and check that
+      # nothing is left.
       - name: Installer install and uninstall
         shell: pwsh
         run: |

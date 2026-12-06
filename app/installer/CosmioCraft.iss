@@ -1,4 +1,4 @@
-; Inno Setup script for CosmioCraft-Setup.exe (Inno Setup 7). Plan: docs/windows-app/plan.md sections 2, 5 and 8.
+; Inno Setup script for CosmioCraft-Setup.exe (Inno Setup 6.7 or 7).
 ;
 ; A per-user install: no administrator prompt. The app goes to %LOCALAPPDATA%\Programs\CosmioCraft, the folder the
 ; PowerShell menu used, with the same Start menu shortcut name, so installing it replaces the menu in place.
@@ -7,7 +7,7 @@
 ;   dotnet build app/src/CosmioCraft -c Release -p:Version=<x.y.z> -o artifacts/app
 ;   ISCC /DAppVersion=<x.y.z> /DAppBin=<repo>\artifacts\app /O<repo>\artifacts\installer app\installer\CosmioCraft.iss
 ;
-; Not signed yet. Signing (SignTool= and SignedUninstaller=yes) comes in phase 2, with the app icon (SetupIconFile=).
+; Not signed: no SignTool= or SignedUninstaller=yes, and no app icon (SetupIconFile=).
 ; This file is plain ASCII: the Spanish wizard texts come from Inno's own Spanish.isl.
 
 #ifndef AppVersion
@@ -63,7 +63,7 @@ en.ShortcutComment=Install, update and set up the CosmioCraft modpack
 es.ShortcutComment=Instala, actualiza y configura el modpack CosmioCraft
 
 [InstallDelete]
-; What the PowerShell menu kept in the same folder (plan section 5.2). Windows servers are not affected: each
+; What the PowerShell menu kept in the same folder. Windows servers are not affected: each
 ; server folder runs its own copy of the server scripts.
 Type: filesandordirs; Name: "{app}\client"
 Type: filesandordirs; Name: "{app}\server"

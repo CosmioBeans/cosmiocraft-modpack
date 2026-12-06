@@ -5,9 +5,9 @@ using System.Text.RegularExpressions;
 namespace CosmioCraft.Text;
 
 /// <summary>
-/// Reads and sets one key in one [section] of a TOML file, line by line, leaving everything else as it is.
-/// Ported from the PowerShell menu's Set-PackDefaults, with three fixes: an inline "# comment" is kept and is not
-/// part of the value, "[[array]]" headers end a section, and a top-level key goes before the first header.
+/// Reads and sets one key in one [section] of a TOML file, line by line, leaving everything else as it is. An
+/// inline "# comment" is kept and is not part of the value, "[[array]]" headers end a section, and a top-level key
+/// goes before the first header.
 /// </summary>
 internal static class Toml
 {

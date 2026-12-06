@@ -26,7 +26,7 @@ internal sealed class OtherInstance
     public string GameDir { get; }
 }
 
-/// <summary>Where Minecraft and the pack's game folders are. Ported from the menu's Common.ps1.</summary>
+/// <summary>Where Minecraft and the pack's game folders are.</summary>
 internal static class GameFolders
 {
     /// <summary>Key names only the pack's mods add. options.txt with 4 or more of them is a folder the pack was played in.</summary>
@@ -43,7 +43,7 @@ internal static class GameFolders
     /// <summary>%APPDATA%\.minecraft, which both the Minecraft Launcher and SKlauncher use.</summary>
     public static string MinecraftDir => Path.Combine(AppData, ".minecraft");
 
-    /// <summary>The pack's game folder for the Minecraft Launcher and SKlauncher (the same as the menu's).</summary>
+    /// <summary>The pack's game folder for the Minecraft Launcher and SKlauncher: .minecraft/instances/CosmioCraft.</summary>
     public static string PackInstance(string minecraftDir) => Path.Combine(minecraftDir, "instances", AppInfo.PackName);
 
     /// <summary>A full path without a trailing backslash; a "mods" folder means the game folder above it.</summary>
@@ -75,7 +75,7 @@ internal static class GameFolders
         }
     }
 
-    /// <summary>Every folder on this PC where the pack has been played (the menu's Find-GameDirs).</summary>
+    /// <summary>Every folder on this PC where the pack has been played.</summary>
     public static IReadOnlyList<string> FindPlayedFolders(string minecraftDir)
     {
         var candidates = new List<string> { minecraftDir, PackInstance(minecraftDir) };
@@ -116,7 +116,7 @@ internal static class GameFolders
         return found;
     }
 
-    /// <summary>Instances of Prism Launcher, CurseForge and the Modrinth App (the menu's Find-Instances).</summary>
+    /// <summary>Instances of Prism Launcher, CurseForge and the Modrinth App.</summary>
     public static IReadOnlyList<OtherInstance> FindOtherInstances()
     {
         var list = new List<OtherInstance>();

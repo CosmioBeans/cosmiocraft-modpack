@@ -4,7 +4,7 @@ using System.Text.RegularExpressions;
 
 namespace CosmioCraft.Install;
 
-/// <summary>How much memory the game gets (-Xmx in the launcher profile). Rules from Install-Pack.</summary>
+/// <summary>How much memory the game gets (-Xmx in the launcher profile).</summary>
 internal static class Memory
 {
     public const int Min = 2;
@@ -16,7 +16,7 @@ internal static class Memory
 
     private static readonly Regex Xmx = new(@"-Xmx(\d+)([KkMmGg]?)(?![0-9A-Za-z])", RegexOptions.CultureInvariant);
 
-    /// <summary>The PC's memory in whole GB, rounded the way the menu did.</summary>
+    /// <summary>The PC's memory in whole GB, rounded to the nearest (a 15.9 GB PC counts as 16).</summary>
     public static int TotalGB(ulong bytes) => (int)Math.Round(bytes / 1073741824.0, MidpointRounding.ToEven);
 
     /// <summary>6, 5, 4 or 3 GB for PCs with at least 16, 12, 8 or less GB.</summary>
@@ -30,7 +30,7 @@ internal static class Memory
     /// <summary>What the memory question starts at.</summary>
     public static int DefaultChoice(int? currentGB, int totalGB) => Math.Min(MaxGB(totalGB), Math.Max(Min, currentGB ?? SuggestGB(totalGB)));
 
-    /// <summary>The -Xmx value in GB (G, M, K or bytes), or null if there is none. The menu only understood G.</summary>
+    /// <summary>The -Xmx value in GB (G, M, K or bytes), or null if there is none.</summary>
     public static int? ReadGB(string? javaArgs)
     {
         if (string.IsNullOrEmpty(javaArgs)) return null;

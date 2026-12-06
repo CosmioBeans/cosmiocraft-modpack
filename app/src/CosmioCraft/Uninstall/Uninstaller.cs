@@ -44,7 +44,7 @@ internal sealed class UninstallResult
 }
 
 /// <summary>
-/// Removes the pack from the game side, as the menu's Uninstall did: the launcher installation, then the game
+/// Removes the pack from the game side: the launcher installation, then the game
 /// folder (its own) or the pack's mods (another launcher's). Minecraft, other installations and NeoForge stay.
 /// The app itself is removed from Apps &amp; features.
 /// </summary>

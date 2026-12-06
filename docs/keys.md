@@ -6,9 +6,9 @@ CosmioCraft gives the mods' keys a layout where nothing clashes: the common acti
 rarer ones are Alt + a key, and a few are left unbound on purpose (each with the reason). Everything not
 listed keeps its usual key (WASD, E, F, Q, T, Tab, F5 and so on).
 
-The CosmioCraft menu sets these keys when it installs or updates the pack. A key a player changed in game
-is kept; the menu's option 3, **Reset keys**, puts the whole layout back. The release's `KEYBINDS.txt` has
-the same list. Alt+X means hold Alt and press X.
+The CosmioCraft app sets these keys when it installs or updates the pack. A key a player changed in game
+is kept. **Reset all keys to the pack's layout**, on the app's **Controls** page, puts the whole layout
+back. Alt+X means hold Alt and press X.
 
 ## Vanilla
 

@@ -1,6 +1,8 @@
 {
-  "about": "The pack's key layout. The menu writes these into each player's options.txt (a key the player changed is kept); docs/keys.md and the release's KEYBINDS.txt are made from it. Keys not listed keep the player's own binding.",
+  "about": "The pack's key layout. The CosmioCraft app writes these into each player's options.txt (a key the player changed is kept), and docs/keys.md is made from it. Keys not listed keep the player's own binding. not_clashes matches keys that only work in their own screens, so sharing a key with an in-game action is fine; shared_keys are keys the layout shares on purpose. Both are used when looking for keys that do more than one thing.",
   "options_version": 3955,
+  "not_clashes": "^(key\\.)?(jei|sophisticatedcore|ponder|simplytooltips|ftbquests\\.gui)|xaero_quick_confirm|quark\\.keybind\\.back",
+  "shared_keys": ["key.keyboard.c", "key.keyboard.left.alt", "key.keyboard.left.control", "key.keyboard.left.shift", "key.keyboard.space"],
   "keys": [
     {
       "name": "key.saveToolbarActivator",

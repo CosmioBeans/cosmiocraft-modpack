@@ -25,10 +25,6 @@ tar xzf CosmioCraft-<version>.tar.gz
 bash CosmioCraft/server/install.sh
 ```
 
-From a Windows PC, the CosmioCraft menu can do this for you: choose **8, Install a server**, then *On a Linux
-machine, over SSH*. It signs in with your own SSH password or key, downloads and checks the release on that machine,
-and runs the installer there.
-
 The installer asks for:
 
 1. **A folder** for the server (by default `~/cosmiocraft-server`, or `/srv/cosmiocraft-server` as root). A folder
@@ -48,7 +44,9 @@ If the install stops part-way (a lost connection, for example), run it again: it
 
 ### Windows
 
-In the CosmioCraft menu, choose **8, Install a server**, then *On this PC*. Or, from an unzipped release, run:
+Download `CosmioCraft-<version>.zip` from the
+[latest release](https://github.com/CosmioBeans/cosmiocraft-modpack/releases/latest) and unzip it. Open a command
+prompt in the unzipped `CosmioCraft` folder, then run:
 
 ```bat
 powershell -ExecutionPolicy Bypass -File server\update.ps1 -Install
@@ -168,7 +166,7 @@ A new major version (2.0.0, for example) can need a new world, so the updater as
 `--yes` never does. Read its release notes, then update with `--version`.
 
 Players need the same release as the server. When you update the server, tell them to update too: the CosmioCraft
-menu offers the update when they open it.
+app offers the update when they open it.
 
 ### Undoing an update
 

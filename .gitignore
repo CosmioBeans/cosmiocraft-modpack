@@ -11,6 +11,3 @@ app/**/obj/
 artifacts/
 *.user
 .vs/
-
-# Machine-specific notes
-AGENTS.local.md

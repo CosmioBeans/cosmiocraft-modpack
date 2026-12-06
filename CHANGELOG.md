@@ -3,6 +3,21 @@
 All notable changes to CosmioCraft are recorded here. Versions follow [Semantic Versioning](https://semver.org/) as
 described in [CONTRIBUTING.md](CONTRIBUTING.md#releases).
 
+## [Unreleased]
+
+### For players
+
+- Players install and update the pack with the CosmioCraft app (`CosmioCraft-Setup.exe`, from the app's own
+  releases). The release downloads no longer include the PowerShell menu.
+
+### For servers
+
+- On Windows, a new server is installed from the unzipped release with `server\update.ps1 -Install`.
+
+### For contributors
+
+- The key layout's clash rules (`not_clashes` and `shared_keys`) are part of `pack/keybinds.json`.
+
 ## [1.0.2] - 2026-12-05
 
 Fixes for the menu, the server installer and the server updater, found in a full review. The mods are the same as

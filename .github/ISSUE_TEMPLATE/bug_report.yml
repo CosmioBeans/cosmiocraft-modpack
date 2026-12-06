@@ -1,5 +1,5 @@
 name: Bug report
-description: The game crashes or won't start, the menu or a server script fails, or something in the pack is broken.
+description: The game crashes or won't start, the CosmioCraft app or a server script fails, or something in the pack is broken.
 labels: [bug]
 body:
   - type: textarea
@@ -13,18 +13,23 @@ body:
     id: version
     attributes:
       label: Pack version
-      description: Shown at the top of the CosmioCraft menu. For a server, `./update.sh --check` (or `update.bat -Check`) shows it.
-      placeholder: "1.0.1"
+      description: Shown as "Installed version" on the app's Home page. For a server, `./update.sh --check` (or `update.bat -Check`) shows it.
+      placeholder: "1.0.2"
     validations:
       required: true
+  - type: input
+    id: app
+    attributes:
+      label: App version
+      description: For a problem with the app, its version from the app's About page.
   - type: dropdown
     id: where
     attributes:
       label: Where
       options:
         - Player's game
-        - The CosmioCraft menu
-        - Server (Linux)
+        - The CosmioCraft app
+        - Server (Linux or macOS)
         - Server (Windows)
     validations:
       required: true
@@ -36,7 +41,9 @@ body:
   - type: textarea
     id: report
     attributes:
-      label: Problem report or log
+      label: Details and logs
       description: >
-        For a player's game, make a problem report in the CosmioCraft menu (option 6) and drag the zip here. For a server, attach
-        logs/latest.log and the updater's output. Look through anything you attach first: logs show player names.
+        For the app: press Copy details on its error message and paste them here, and attach the newest file from
+        Settings > Open the logs folder. For a game crash: logs/latest.log and the newest file in crash-reports, from
+        the game folder. For a server: logs/latest.log and the updater's output. Look through anything you attach
+        first: logs show player names and folder paths.

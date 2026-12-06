@@ -8,7 +8,7 @@ In the server folder, update.bat runs this:
   update.bat -Yes               don't ask anything
   update.bat -Rollback          undo the last update
   update.bat -From <file.zip>   use a release zip that is already on this PC
-A new server: CosmioCraft.cmd > "Install a server", or
+A new server, from the unzipped release folder:
   powershell -ExecutionPolicy Bypass -File server\update.ps1 -Install [-ServerDir <folder>]
 Settings: <server folder>\cosmiocraft\settings.conf. The pack's server guide explains them:
 
@@ -33,7 +33,7 @@ param(
                            # when START_COMMAND is empty)
 )
 $ReleaseDir = Split-Path -Parent $PSScriptRoot
-. (Join-Path $ReleaseDir 'client\Common.ps1')
+. (Join-Path $PSScriptRoot 'Common.ps1')
 $Release = Read-Json (Join-Path $ReleaseDir 'pack\release.json')
 $PackName = $Release.name
 $NeoForge = $Release.neoforge
@@ -241,7 +241,7 @@ function Remove-OldBackups {
 }
 
 # ---------------------------------------------------------------- mods' TOML config files (one key in one [section])
-# The same rules the players' menu uses (client\Set-PackDefaults.ps1).
+# A value someone changed themselves is kept: only a missing value, or one the pack set last time, is changed.
 
 function Find-TomlKey($Lines, [string]$Section, [string]$Key) {
     $result = @{ Header = -1; Line = -1; End = $Lines.Count }

@@ -50,18 +50,18 @@ internal sealed class DefaultsReport
 
 /// <summary>
 /// Puts the pack's key layout in options.txt and its settings in mods' TOML files, in one game folder.
-/// Ported from Set-PackDefaults: a key or setting the player changed themselves is kept (keys only until they
+/// A key or setting the player changed themselves is kept (keys only until they
 /// choose "Reset keys"), and the values set are recorded in cosmiocraft-installer.json for next time.
 /// </summary>
 internal static class PackDefaults
 {
     /// <summary>
     /// Menu keys (JEI's, the quest book's...) only work inside their own screens, so sharing a key with an in-game
-    /// action is fine. Must match $NotClashes in client/Set-PackDefaults.ps1 (a test checks).
+    /// action is fine. Must match "not_clashes" in pack/keybinds.json (a test checks).
     /// </summary>
     public const string NotClashesPattern = @"^(key\.)?(jei|sophisticatedcore|ponder|simplytooltips|ftbquests\.gui)|xaero_quick_confirm|quark\.keybind\.back";
 
-    /// <summary>Keys every player knows, shared on purpose by the layout. Must match $SharedKeys in the script.</summary>
+    /// <summary>Keys every player knows, shared on purpose by the layout. Must match "shared_keys" in pack/keybinds.json.</summary>
     public static readonly IReadOnlyList<string> SharedKeys = new[]
     {
         "key.keyboard.c", "key.keyboard.left.alt", "key.keyboard.left.control", "key.keyboard.left.shift", "key.keyboard.space",

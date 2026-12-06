@@ -85,7 +85,7 @@ internal sealed class InstallerState
     }
 
     /// <summary>
-    /// Records an install, as the menu did: the old key and setting record is kept only if this was an update
+    /// Records an install: the old key and setting record is kept only if this was an update
     /// (a state with a mod list); a first install starts it again.
     /// </summary>
     public void RecordInstall(string pack, string version, string launcher, IEnumerable<string> installed, IEnumerable<string> extras, IEnumerable<string> extrasOffered, DateTime localNow)

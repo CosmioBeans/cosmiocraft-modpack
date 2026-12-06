@@ -16,7 +16,7 @@ using CosmioCraft.Pack;
 namespace CosmioCraft.Install;
 
 /// <summary>
-/// Installs, updates and repairs the pack in one game folder. Ported from Install-Pack, in two steps:
+/// Installs, updates and repairs the pack in one game folder, in two steps:
 /// <see cref="PlanAsync"/> works out what will happen (the window shows it and asks its questions), then
 /// <see cref="ExecuteAsync"/> does it. Every download is fetched and checked into a staging folder first;
 /// nothing in the game or the launcher changes until all of them are in.

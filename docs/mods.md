@@ -159,7 +159,7 @@ World generation, server tools and libraries players don't need.
 
 ## Optional extras (3)
 
-Players choose these in the CosmioCraft menu (option 2, Optional extras). Iris adds shaders and Distant Horizons adds far terrain; both need a capable graphics card.
+Players choose these on the CosmioCraft app's **Extras** page. Iris adds shaders and Distant Horizons adds far terrain; both need a capable graphics card.
 
 | Mod | Version | Size | License |
 |---|---|---:|---|

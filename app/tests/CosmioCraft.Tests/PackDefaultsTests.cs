@@ -1,8 +1,8 @@
 using System.IO;
 using System.Linq;
-using System.Text.RegularExpressions;
 using CosmioCraft.Defaults;
 using CosmioCraft.Install;
+using CosmioCraft.Json;
 using CosmioCraft.Pack;
 using Xunit;
 
@@ -139,14 +139,11 @@ public class PackDefaultsTests
     }
 
     [Fact]
-    public void TheClashRulesMatchThePowerShellMenus()
+    public void TheClashRulesMatchThePackData()
     {
-        var script = File.ReadAllText(Path.Combine(Fixtures.Folder, "client", "Set-PackDefaults.ps1"));
-        var notClashes = Regex.Match(script, @"^\$NotClashes\s*=\s*'((?:[^']|'')*)'[ \t]*\r?$", RegexOptions.Multiline);
-        var shared = Regex.Match(script, @"^\$SharedKeys\s*=\s*@\(([^)]*)\)[ \t]*\r?$", RegexOptions.Multiline);
-        Assert.True(notClashes.Success && shared.Success);
-        Assert.Equal(PackDefaults.NotClashesPattern, notClashes.Groups[1].Value.Replace("''", "'"));
-        var sharedKeys = Regex.Matches(shared.Groups[1].Value, "'([^']*)'").Cast<Match>().Select(m => m.Groups[1].Value);
-        Assert.Equal(PackDefaults.SharedKeys, sharedKeys);
+        var keybinds = (JsonObject)JsonNode.Parse(File.ReadAllText(Path.Combine(Fixtures.Folder, "pack", "keybinds.json")));
+        Assert.Equal(PackDefaults.NotClashesPattern, keybinds.GetString("not_clashes"));
+        var shared = keybinds.GetArray("shared_keys") ?? throw new InvalidDataException("keybinds.json has no shared_keys");
+        Assert.Equal(PackDefaults.SharedKeys, shared.Select(k => ((JsonString)k).Value));
     }
 }

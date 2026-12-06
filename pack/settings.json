@@ -1,5 +1,5 @@
 {
-  "about": "Settings the pack puts in mods' TOML config files. Each one sets one key in one [section]. The menu sets the client ones in every player's game, and the server updater sets the server ones in the server folder. A value someone changed themselves is kept: only a value that is missing, or still what the pack last set, is changed.",
+  "about": "Settings the pack puts in mods' TOML config files. Each one sets one key in one [section]. The CosmioCraft app sets the client ones in every player's game, and the server updater sets the server ones in the server folder. A value someone changed themselves is kept: only a value that is missing, or still what the pack last set, is changed.",
   "client": [
     {
       "file": "config/advancementplaques.toml",

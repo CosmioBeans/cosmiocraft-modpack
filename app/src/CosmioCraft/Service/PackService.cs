@@ -153,7 +153,7 @@ internal sealed class PackService
     }
 
     /// <summary>
-    /// The first start: where the pack is already installed (section 5.1 of the plan). The old menu's state.json
+    /// The first start: where the pack is already installed. The old menu's state.json
     /// is read, imported into the settings and removed. Nothing else changes.
     /// </summary>
     public ExistingInstall FindExisting()
@@ -279,7 +279,7 @@ internal sealed class PackService
         return result;
     }
 
-    /// <summary>Sets every key to the pack's layout (the menu's "Reset keys"). The game must be closed.</summary>
+    /// <summary>Sets every key to the pack's layout. The game must be closed.</summary>
     public DefaultsReport ResetKeys(PackData pack)
     {
         var dir = RequireGameDir();
@@ -407,7 +407,7 @@ internal sealed class PackService
         return (removed, failed);
     }
 
-    /// <summary>The menu's Uninstall, on the game side. The game and launchers must be closed.</summary>
+    /// <summary>Uninstalls the pack on the game side. The game and launchers must be closed.</summary>
     public UninstallResult Uninstall(UninstallChoices choices, string keptRoot, Func<string, bool> recycle)
     {
         var dir = Settings.GameDir;

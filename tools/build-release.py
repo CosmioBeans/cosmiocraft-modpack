@@ -3,24 +3,24 @@
 
     tools/build-release.py VERSION [--repository OWNER/NAME]
 
-VERSION is the release's version without the "v" (1.2.0), or "dev" for a local test build. Every build checks that
-the top section of CHANGELOG.md starts "## [x.y.z] - YYYY-MM-DD" and has its link reference at the end of the file
-("[x.y.z]: https://github.com/OWNER/NAME/releases/tag/vx.y.z"); for a real version, x.y.z must be VERSION. The
-repository (where the menu and the server updater look for new releases) comes from --repository, else
-$GITHUB_REPOSITORY (set in GitHub Actions), else the git remote "origin".
+VERSION is the release's version without the "v" (1.2.0), or "dev" for a local test build. Every build checks
+CHANGELOG.md: its newest dated section starts "## [x.y.z] - YYYY-MM-DD" and has its link reference at the end of the
+file ("[x.y.z]: https://github.com/OWNER/NAME/releases/tag/vx.y.z"). For a real version, that section is the top one
+and x.y.z is VERSION; a dev build skips an "## [Unreleased]" section above it. The repository (where the app and the
+server updaters look for releases) comes from --repository, else $GITHUB_REPOSITORY (set in GitHub Actions), else the
+git remote "origin".
 
 It checks pack/ (mods.json, keybinds.json, settings.json), builds the quest book, and writes to dist/:
 
-    <Name>-<VERSION>.zip       for Windows: players' menu (CosmioCraft.cmd) and the Windows server updater
-    <Name>-<VERSION>.tar.gz    the same files, for Linux servers (scripts keep their execute bit)
-    SHA256SUMS                 checksums of both; the menu and the updaters refuse a download that doesn't match
+    <Name>-<VERSION>.zip       for Windows: the pack data the CosmioCraft app reads, and the Windows server installer
+    <Name>-<VERSION>.tar.gz    the same files, for Linux and macOS servers (scripts keep their execute bit)
+    SHA256SUMS                 checksums of both; the app and the updaters refuse a download that doesn't match
     release-notes.md           this version's section of CHANGELOG.md, for the GitHub release page
 
 Both archives hold one folder, <Name>/:
 
-    CosmioCraft.cmd, README.txt, KEYBINDS.txt, LICENSE.txt
-    client/     the menu and its scripts (PowerShell 5.1)
-    server/     install.sh, update.sh, lib.sh (Linux) and update.ps1 (Windows)
+    README.txt, LICENSE.txt
+    server/     install.sh, update.sh, lib.sh (Linux and macOS) and update.ps1, Common.ps1 (Windows)
     pack/       mods.json, keybinds.json, settings.json, server.properties, and, made here:
                 release.json / release.env   name, version, repository, Minecraft, NeoForge and Java versions
                 server-mods.tsv              the server's mods: file, SHA-512, size, URL, name
@@ -41,9 +41,9 @@ DIST = os.path.join(ROOT, "dist")
 STATUSES = {"included", "optional", "proposed", "rejected"}
 SIDES = {"client", "server", "both"}
 MIRRORS = ["config/ftbquests/quests"]
-CRLF = (".ps1", ".cmd", ".txt")
-# release.json fields the Windows app reads (docs/windows-app/plan.md section 4.1). FORMAT goes up when release.json
-# changes in a way older apps would misread; APP_MIN is the oldest app version that can install this pack version.
+CRLF = (".ps1", ".txt")
+# release.json fields the CosmioCraft app reads. FORMAT goes up when release.json changes in a way older apps would
+# misread; APP_MIN is the oldest app version that can install this pack version.
 RELEASE_FORMAT = 2
 APP_MIN = "0.1.0"
 # settings.json: one key in one [section] of a TOML file ("" is the top of the file), and what each entry holds.
@@ -80,12 +80,19 @@ def repository(args):
     return m.group(1)
 
 
-def changelog_top():
-    """The newest section of CHANGELOG.md: (its version, its text for the release page). Its heading must be
-    "## [x.y.z] - YYYY-MM-DD", and the file must end with its link reference, as CONTRIBUTING.md describes."""
+def changelog_top(dev=False):
+    """The newest dated section of CHANGELOG.md: (its version, its text for the release page). Its heading must be
+    "## [x.y.z] - YYYY-MM-DD", and the file must end with its link reference, as CONTRIBUTING.md describes. Only a dev
+    build may have an "## [Unreleased]" section above it."""
     with open(os.path.join(ROOT, "CHANGELOG.md"), encoding="utf-8") as f:
         text = f.read()
     heads = list(re.finditer(r"^## .*$", text, re.M))
+    unreleased = bool(heads) and heads[0].group(0).rstrip() == "## [Unreleased]"
+    if unreleased and not dev:
+        sys.exit("CHANGELOG.md starts with '## [Unreleased]': rename it '## [x.y.z] - YYYY-MM-DD' for this release, and "
+                 "add its link reference at the end.")
+    if unreleased:
+        heads = heads[1:]
     if not heads:
         sys.exit("CHANGELOG.md has no '## [x.y.z] - YYYY-MM-DD' sections.")
     m = re.fullmatch(r"## \[(\d+\.\d+\.\d+)\] - (\d{4}-\d{2}-\d{2})", heads[0].group(0).rstrip())
@@ -137,7 +144,7 @@ def check_pack(manifest, keybinds, settings):
         if any(c in str(m.get(f, "")) for f in ("name", "filename", "url") for c in "\t\r\n"):
             problems.append(f"{where}: a tab or line break in name, filename or url")
         if m.get("status") in ("included", "optional"):
-            # What the menu (client/Install-Pack.ps1) and check-mods.py accept: https on an allowed site, *.jar
+            # What the app, the server updaters and check-mods.py accept: https on an allowed site, *.jar
             problems += [f"{where}: {p}" for p in check_mods.source_problems(m)]
             if m.get("project_id") in projects:
                 problems.append(f"{where}: the same project ({m['project_id']}) as {projects[m['project_id']]}")
@@ -153,8 +160,8 @@ def check_pack(manifest, keybinds, settings):
             if not d:
                 problems.append(f"mods.json: {m['slug']} requires {dep}, which has no entry")
             elif m["status"] == "optional" or m.get("side") in ("client", "both"):
-                # Players' games get the included client and both mods, and the extras they pick; the menu stops
-                # when a mod it installs needs one they don't get.
+                # Players' games get the included client and both mods, and the extras they pick, so whatever
+                # those need has to be among them.
                 if d.get("status") != "included" or d.get("side") not in ("client", "both"):
                     problems.append(f"mods.json: {m['slug']} ({m['status']}, {m.get('side')}) requires {dep}, which "
                                     f"is {d.get('status')} and {d.get('side')}: players' games only get included "
@@ -181,33 +188,32 @@ def check_pack(manifest, keybinds, settings):
                 problems.append(f"keybinds.json: {k.get('name')}: no '{field}'")
         if str(k.get("key", "")).startswith("key.keyboard.unknown") and not str(k.get("note", "")).strip():
             problems.append(f"keybinds.json: {k.get('name')}: left unbound, so its note must say why")
-    problems += key_clashes(keybinds.get("keys", []))
+    problems += key_clashes(keybinds)
     problems += settings_problems(settings)
     return problems
 
 
-def key_clashes(keys):
-    """Two in-game actions on the same key (and modifier), with the exemptions client/Set-PackDefaults.ps1 uses when
-    it warns a player about clashes in their own keys: $NotClashes (keys that only work in their own screens) and
-    $SharedKeys (keys shared on purpose)."""
-    with open(os.path.join(ROOT, "client", "Set-PackDefaults.ps1"), encoding="utf-8") as f:
-        script = f.read()
-    not_clashes = re.search(r"^\$NotClashes\s*=\s*'((?:[^']|'')*)'[ \t]*$", script, re.M)
-    shared = re.search(r"^\$SharedKeys\s*=\s*@\(([^)]*)\)[ \t]*$", script, re.M)
-    if not not_clashes or not shared:
-        return ["client/Set-PackDefaults.ps1: can't find $NotClashes = '...' and $SharedKeys = @(...), which the "
-                "key layout is checked with"]
-    not_clashes = re.compile(not_clashes.group(1).replace("''", "'"), re.IGNORECASE)   # PowerShell's -match
-    shared = {s.lower() for s in re.findall(r"'([^']*)'", shared.group(1))}
+def key_clashes(keybinds):
+    """Two in-game actions on the same key (and modifier), with keybinds.json's exemptions, which the app also uses
+    when it lists clashes in a player's own keys: "not_clashes" (a pattern for keys that only work in their own
+    screens) and "shared_keys" (keys shared on purpose)."""
+    pattern, shared = keybinds.get("not_clashes"), keybinds.get("shared_keys")
+    if not isinstance(pattern, str) or not isinstance(shared, list) or not all(isinstance(s, str) for s in shared):
+        return ["keybinds.json: \"not_clashes\" must be a pattern (text) and \"shared_keys\" a list of keys"]
+    try:
+        not_clashes = re.compile(pattern, re.IGNORECASE)
+    except re.error as e:
+        return [f"keybinds.json: \"not_clashes\" isn't a valid pattern ({e})"]
+    shared = {s.lower() for s in shared}
     by_key = {}
-    for k in keys:
+    for k in keybinds.get("keys", []):
         name, key = str(k.get("name", "")), str(k.get("key", ""))
         if not_clashes.search(name) or key.startswith("key.keyboard.unknown"):
             continue
         value = key + (":" + str(k["modifier"]) if k.get("modifier") else "")
         by_key.setdefault(value.lower(), (value, []))[1].append(name)
     return [f"keybinds.json: {', '.join(names)} are all on {value}; give each its own key (or, if sharing it is "
-            f"meant, add the key to $SharedKeys in client/Set-PackDefaults.ps1)"
+            f"meant, add the key to \"shared_keys\")"
             for lower, (value, names) in sorted(by_key.items()) if len(names) > 1 and lower not in shared]
 
 
@@ -265,7 +271,6 @@ def crlf(data):
 
 
 def build_folder(version, repo, manifest, keybinds, settings, stage):
-    docs = load_module("make_docs", "make-docs.py")
     quests = load_module("build_quests", "build-quests.py")
     name = manifest["name"]
     loader = manifest["loader"]
@@ -275,12 +280,10 @@ def build_folder(version, repo, manifest, keybinds, settings, stage):
         with open(os.path.join(ROOT, src), "rb") as f:
             files[rel] = f.read()
 
-    add_file("CosmioCraft.cmd", os.path.join("client", "CosmioCraft.cmd"))
     add_file("LICENSE.txt", "LICENSE")
-    for folder in ("client", "server"):
-        for f in sorted(os.listdir(os.path.join(ROOT, folder))):
-            if f.endswith((".ps1", ".sh")):
-                add_file(f"{folder}/{f}", os.path.join(folder, f))
+    for f in sorted(os.listdir(os.path.join(ROOT, "server"))):
+        if f.endswith((".ps1", ".sh")):
+            add_file(f"server/{f}", os.path.join("server", f))
     for f in ("mods.json", "keybinds.json", "settings.json", "server.properties"):
         add_file(f"pack/{f}", os.path.join("pack", f))
 
@@ -304,7 +307,6 @@ def build_folder(version, repo, manifest, keybinds, settings, stage):
     files["pack/server-settings.tsv"] = "".join(
         "\t".join(s[f] for f in SETTING_FIELDS) + "\n" for s in settings.get("server", [])).encode()
     files["pack/server-mirror.txt"] = "".join(p + "\n" for p in MIRRORS).encode()
-    files["KEYBINDS.txt"] = docs.keybinds_text(keybinds, name).encode("ascii")
     files["README.txt"] = readme_text(release, repo).encode("ascii")
 
     book, problems = quests.load_book(os.path.join(ROOT, "pack", "quests"))
@@ -325,7 +327,7 @@ def build_folder(version, repo, manifest, keybinds, settings, stage):
             data = crlf(data)
         elif rel.endswith(".sh"):
             data = data.replace(b"\r\n", b"\n")
-        if rel.endswith((".ps1", ".cmd", ".txt", ".sh")):
+        if rel.endswith((".ps1", ".txt", ".sh")):
             try:
                 data.decode("ascii")
             except UnicodeDecodeError:
@@ -340,21 +342,14 @@ def readme_text(release, repo):
 https://github.com/{repo}
 
 PLAYERS (Windows)
-  Double-click CosmioCraft.cmd. The first time, the {name} menu adds itself to the Start menu as
-  "{name}" (you can delete this folder afterwards). Choose 1 to install the pack. From then on,
-  open {name} from the Start menu: it tells you when a new release is out, and updates the pack.
-
-  The menu also has optional extras (shaders, distant terrain), Reset keys (the layout is in
-  KEYBINDS.txt), Settings for a low-end PC, a problem report and a benchmark to send to whoever
-  helps you, and Uninstall.
-
-  Use a launcher with a Minecraft account you own: the Minecraft Launcher or SKlauncher (other
-  launchers work too; see the players' guide). The menu never asks for a password.
+  Players don't need this archive. The CosmioCraft app installs and updates the pack: download
+  CosmioCraft-Setup.exe from the newest "CosmioCraft app" release on
+  https://github.com/{repo}/releases
+  and run it.
 
 SERVERS (Java {release['server_java']} or newer)
-  Linux:   bash server/install.sh
-  Windows: the menu's option 8 (Install a server), or
-           powershell -ExecutionPolicy Bypass -File server\\update.ps1 -Install
+  Linux and macOS: bash server/install.sh
+  Windows:         powershell -ExecutionPolicy Bypass -File server\\update.ps1 -Install
   Then keep it up to date with update.sh (update.bat on Windows) in the server folder or, if the
   installer set up a system service, with <service>-update as root.
 
@@ -412,7 +407,7 @@ def main():
     repo = repository(args)
     if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repo):
         sys.exit(f"'{repo}' doesn't look like OWNER/NAME")
-    newest, notes = changelog_top()
+    newest, notes = changelog_top(dev=version == "dev")
     if version == "dev":
         notes = "A test build.\n"
     elif newest != version:

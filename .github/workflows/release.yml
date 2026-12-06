@@ -39,7 +39,7 @@ jobs:
           export SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)"
           python tools/build-release.py "${GITHUB_REF_NAME#v}"
 
-      # --latest: the menu and the server updaters ask for /releases/latest, which must always be the newest pack
+      # --latest: the server updaters ask for /releases/latest, which must always be the newest pack
       # release, never an app release (app-release.yml).
       - name: Publish
         env:

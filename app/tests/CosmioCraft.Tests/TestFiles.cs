@@ -75,7 +75,7 @@ internal static class Fixtures
     public static void WriteReleaseZip(string zipPath, IDictionary<string, string> texts, string packName = "CosmioCraft")
     {
         using var zip = ZipFile.Open(zipPath, ZipArchiveMode.Create);
-        zip.CreateEntry(packName + "/CosmioCraft.cmd");
+        zip.CreateEntry(packName + "/README.txt");
         foreach (var pair in texts)
         {
             var entry = zip.CreateEntry(packName + "/pack/" + pair.Key);

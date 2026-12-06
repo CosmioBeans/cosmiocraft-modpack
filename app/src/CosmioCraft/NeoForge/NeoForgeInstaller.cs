@@ -35,7 +35,7 @@ internal sealed class NeoForgeRun
     public IReadOnlyList<string> LastLines { get; }
 }
 
-/// <summary>Installs NeoForge into .minecraft with NeoForge's own installer, as the menu did.</summary>
+/// <summary>Installs NeoForge into .minecraft with NeoForge's own installer.</summary>
 internal static class NeoForgeInstaller
 {
     public static string VersionId(string version) => "neoforge-" + version;

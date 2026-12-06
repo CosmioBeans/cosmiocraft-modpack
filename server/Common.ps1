@@ -1,6 +1,5 @@
-# Helpers shared by the CosmioCraft scripts. Each script loads it first:  . (Join-Path $PSScriptRoot 'Common.ps1')
-# Rules for every script here: Windows PowerShell 5.1 (built into Windows 10 and 11), plain ASCII (5.1 misreads
-# UTF-8 scripts without a BOM), CRLF line endings. Nothing here asks for or stores a password.
+# Helpers for server/update.ps1, which loads it first. Windows PowerShell 5.1 (built into Windows 10 and 11), plain
+# ASCII (5.1 misreads UTF-8 scripts without a BOM), CRLF line endings. Nothing here asks for or stores a password.
 
 Set-StrictMode -Version 2.0
 $ErrorActionPreference = 'Stop'
@@ -12,10 +11,6 @@ $Utf8 = New-Object System.Text.UTF8Encoding($false)
 $UserAgent = 'cosmiocraft-tool'
 # The only sites anything is downloaded from: GitHub (the pack's own releases) and the mods' and NeoForge's hosts.
 $AllowedHosts = @('github.com', 'api.github.com', 'cdn.modrinth.com', 'maven.neoforged.net', 'maven.ftb.dev')
-# Names of keys that only this pack's mods write into options.txt: a game folder whose options.txt has several of
-# them is one where the pack has been played.
-$PackMarkers = @('key_key.pingwheel.', 'key_gui.xaero_pac_', 'key_key.sophisticatedbackpacks.', 'key_key.cataclysm.',
-                 'key_key.simplyswords.', 'key_key.deeperdarker.', 'key_key.aether.')
 
 # ---------------------------------------------------------------- output and questions
 
@@ -26,17 +21,6 @@ function Stop-Script([string]$Text) {
     Write-Host ''
     Write-Host "STOPPED: $Text" -ForegroundColor Red
     exit 1
-}
-
-function Read-Choice([string]$Question, [string[]]$Options) {
-    Write-Host ''
-    Write-Host $Question -ForegroundColor Cyan
-    for ($i = 0; $i -lt $Options.Count; $i++) { Write-Host ('  {0}) {1}' -f ($i + 1), $Options[$i]) }
-    while ($true) {
-        $answer = Read-Host "Type a number from 1 to $($Options.Count)"
-        $n = 0
-        if ([int]::TryParse("$answer".Trim(), [ref]$n) -and $n -ge 1 -and $n -le $Options.Count) { return $n }
-    }
 }
 
 function Read-YesNo([string]$Question, [bool]$Default) {
@@ -60,28 +44,11 @@ function Read-Number([string]$Question, [int]$Default, [int]$Min, [int]$Max) {
     }
 }
 
-function Select-Folder([string]$Description) {
-    try {
-        Add-Type -AssemblyName System.Windows.Forms
-        $dialog = New-Object System.Windows.Forms.FolderBrowserDialog
-        $dialog.Description = $Description
-        $owner = New-Object System.Windows.Forms.Form -Property @{ TopMost = $true }   # else it can open behind this window
-        try { $ok = $dialog.ShowDialog($owner) -eq [System.Windows.Forms.DialogResult]::OK } finally { $owner.Dispose() }
-        if ($ok) { return $dialog.SelectedPath }
-        return $null
-    } catch {
-        $typed = "$(Read-Host 'Paste the folder path')".Trim().Trim('"').Trim()
-        if ($typed.Length -gt 3) { $typed = $typed.TrimEnd('\', '/') }
-        return $typed
-    }
-}
-
 # ---------------------------------------------------------------- files
 
 function Read-Text([string]$Path) { [IO.File]::ReadAllText($Path, $Utf8) }   # also reads files with a BOM
 function Write-Text([string]$Path, [string]$Text) { [IO.File]::WriteAllText($Path, $Text, $Utf8) }
 function Read-Json([string]$Path) { Read-Text $Path | ConvertFrom-Json }
-function Save-Json([string]$Path, $Data) { Write-Text $Path ($Data | ConvertTo-Json -Depth 32) }
 
 # A text file as a list of lines, remembering its line endings and its original text.
 function Read-Lines([string]$Path) {
@@ -154,13 +121,6 @@ function Get-CheckedFile([string]$Url, [string]$Dest, [string]$Hash, [string]$Al
     Stop-Script "Couldn't download $Url ($problem). Nothing was changed. Check the internet connection and run this again."
 }
 
-# Login details a log or crash file can hold: the values after --accessToken, --uuid, --xuid and --clientId (as on a
-# command line or in a [--name, value, ...] list) and any accessToken: / "accessToken": / accessToken= value.
-function Hide-Secrets([string]$Text) {
-    $Text = [regex]::Replace($Text, '(?i)(--(?:accessToken|uuid|xuid|clientId)["'']?[\s,=:"'']+)[^\s,\]"'']+', '${1}<hidden>')
-    return [regex]::Replace($Text, '(?i)(["'']?access_?token["'']?\s*[:=]\s*["'']?)[^\s,}\]"'']+', '${1}<hidden>')
-}
-
 # The pack's newest release on GitHub (or the one asked for): version, the zip's address and its SHA-256.
 # Returns $null when GitHub can't be reached.
 function Get-PackRelease([string]$Repository, [string]$PackName, [string]$Version) {
@@ -187,16 +147,6 @@ function Get-PackRelease([string]$Repository, [string]$PackName, [string]$Versio
     } catch {
         return $null
     }
-}
-
-function Compare-Version([string]$A, [string]$B) {   # -1, 0 or 1; "dev" builds count as older than any release
-    $va = $null; $vb = $null
-    $okA = [Version]::TryParse(($A -replace '[-+].*$', ''), [ref]$va)
-    $okB = [Version]::TryParse(($B -replace '[-+].*$', ''), [ref]$vb)
-    if (-not $okA -and -not $okB) { return 0 }
-    if (-not $okA) { return -1 }
-    if (-not $okB) { return 1 }
-    return $va.CompareTo($vb)
 }
 
 # ---------------------------------------------------------------- Java
@@ -237,109 +187,4 @@ function Find-Java([int]$Min, [string]$MinecraftDir) {
         if ($major -ge $Min -and $major -gt $bestMajor) { $best = $java; $bestMajor = $major }
     }
     return $best
-}
-
-# ---------------------------------------------------------------- the game
-
-# The Javas running the game: a Minecraft window, or the game's graphics libraries (LWJGL, GLFW) loaded, which a server
-# never loads. (A server started without nogui has a window called "Minecraft server".) The game's command line is
-# never read: it holds the player's login token.
-function Get-GameJava {
-    @(Get-Process -Name java, javaw -ErrorAction SilentlyContinue | Where-Object {
-        if ($_.MainWindowTitle -match '(?i)minecraft' -and $_.MainWindowTitle -notmatch '(?i)^minecraft server$') { return $true }
-        try { return @($_.Modules | Where-Object { $_.ModuleName -match '(?i)^(lwjgl|glfw)' }).Count -gt 0 } catch { return $false }
-    })
-}
-function Test-GameOpen { return @(Get-GameJava).Count -gt 0 }
-
-# The game, or a launcher that could start it or rewrite its settings. SKlauncher is a Java program: found by its
-# window, its Java's folder, or (for one hidden in the system tray) the words in its command line. Only the Javas
-# that aren't the game are looked at, and only a yes/no is kept.
-function Test-LauncherOpen {
-    if (Test-GameOpen) { return $true }
-    if (@(Get-Process -ErrorAction SilentlyContinue | Where-Object { @('MinecraftLauncher', 'Minecraft', 'SKlauncher') -contains $_.ProcessName }).Count) { return $true }
-    $javas = @(Get-Process -Name java, javaw -ErrorAction SilentlyContinue)
-    foreach ($p in $javas) {
-        $path = ''; try { $path = [string]$p.Path } catch { }
-        if ("$($p.MainWindowTitle) $path" -match '(?i)sklauncher') { return $true }
-    }
-    if (-not $javas.Count) { return $false }
-    $hits = @(Get-CimInstance Win32_Process -Filter "Name='java.exe' OR Name='javaw.exe'" -Property ProcessId, CommandLine -ErrorAction SilentlyContinue |
-        ForEach-Object { [bool]("$($_.CommandLine)" -match '(?i)sklauncher') })
-    return $hits -contains $true
-}
-
-function Wait-GameClosed([switch]$Launchers) {
-    while ($true) {
-        $open = if ($Launchers) { Test-LauncherOpen } else { Test-GameOpen }
-        if (-not $open) { return }
-        if ($Launchers) { Write-Warn 'Minecraft or a launcher is still open. Close the game and the launcher completely (check the system tray too).' }
-        else { Write-Warn 'Minecraft is still running. Quit the game first: it saves its own settings over the new ones.' }
-        if ("$(Read-Host 'Press Enter once they are closed (or type skip if they really are)')".Trim() -eq 'skip') { return }
-    }
-}
-
-function Test-PackOptions([string]$Dir) {
-    $opt = Join-Path $Dir 'options.txt'
-    if (-not (Test-Path -LiteralPath $opt -PathType Leaf)) { return $false }
-    $text = Read-Text $opt
-    return @($PackMarkers | Where-Object { $text.Contains($_) }).Count -ge 4
-}
-
-# Every folder on this PC where the pack has been played: the installer's folder, every launcher installation's
-# game folder (SKlauncher can run one from another folder, or from .minecraft itself), and the usual instance folders.
-function Find-GameDirs([string]$MinecraftDir) {
-    $try = @($MinecraftDir, (Join-Path $MinecraftDir 'instances\CosmioCraft'))
-    foreach ($f in 'launcher_profiles.json', 'launcher_profiles_microsoft_store.json') {
-        $path = Join-Path $MinecraftDir $f
-        if (-not (Test-Path -LiteralPath $path)) { continue }
-        try { $data = Read-Json $path } catch { continue }
-        if (-not $data.PSObject.Properties['profiles']) { continue }
-        foreach ($p in $data.profiles.PSObject.Properties) {
-            if ($p.Value -and $p.Value.PSObject.Properties['gameDir'] -and $p.Value.gameDir) { $try += [string]$p.Value.gameDir }
-        }
-    }
-    foreach ($root in @($MinecraftDir, (Join-Path $MinecraftDir 'instances'), (Join-Path $env:USERPROFILE 'curseforge\minecraft\Instances'),
-                        (Join-Path $env:APPDATA 'ModrinthApp\profiles'))) {
-        if (Test-Path -LiteralPath $root) { $try += @(Get-ChildItem -LiteralPath $root -Directory -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName }) }
-    }
-    $prism = Join-Path $env:APPDATA 'PrismLauncher\instances'
-    if (Test-Path -LiteralPath $prism) {
-        foreach ($d in Get-ChildItem -LiteralPath $prism -Directory) { $try += (Join-Path $d.FullName 'minecraft'), (Join-Path $d.FullName '.minecraft') }
-    }
-    $found = @()
-    foreach ($d in $try) {
-        try {
-            if (-not (Test-PackOptions $d)) { continue }
-            $full = Get-FullPath $d
-            if ($found -notcontains $full) { $found += $full }
-        } catch { }   # a launcher entry pointing at a folder that's gone or unreadable
-    }
-    return $found
-}
-
-# A folder's full path as Windows writes it: no "Microsoft.PowerShell.Core\FileSystem::" in front of a \\server path,
-# no \ at the end (except for a drive, D:\).
-function Get-FullPath([string]$Path) {
-    $full = (Resolve-Path -LiteralPath $Path).ProviderPath
-    if ($full.Length -gt 3) { $full = $full.TrimEnd('\') }
-    return $full
-}
-
-# The game folder to work on: the one given, the one the pack was installed into, the only one found, or the
-# player's pick. Returns $null if there is none.
-function Resolve-GameDir([string]$GameDir, [string]$MinecraftDir, [string]$Known) {
-    if ($GameDir) {
-        $dir = Get-FullPath $GameDir
-        if ((Split-Path -Leaf $dir) -eq 'mods') { $dir = Split-Path -Parent $dir }
-        return $dir
-    }
-    if ($Known -and (Test-Path -LiteralPath (Join-Path $Known 'mods'))) { return $Known }
-    $found = @(Find-GameDirs $MinecraftDir)
-    if ($found.Count -eq 1) { return $found[0] }
-    if ($found.Count -gt 1) {
-        $n = Read-Choice 'The pack has been played from more than one folder on this PC. Which one do you play from now?' $found
-        return $found[$n - 1]
-    }
-    return $null
 }

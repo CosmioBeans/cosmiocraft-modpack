@@ -7,7 +7,8 @@ pack.
 ## Setting up
 
 You need Git and Python 3.11 or newer. The tools use only Python's standard library. (On Linux and macOS, the
-command may be `python3`.)
+command may be `python3`.) Working on the app also needs Windows and the .NET SDK 8 or later (see
+[The CosmioCraft app](#the-cosmiocraft-app)).
 
 ```sh
 python tools/check-mods.py           # reads every mod jar's own metadata: conflicts, missing or wrong-version dependencies
@@ -30,9 +31,9 @@ Every mod is an entry in [`pack/mods.json`](pack/mods.json):
 | `source`, `project_id`, `version_id`, `version`, `version_type` | Where the file comes from (`modrinth` or `ftb-maven`), its ids there, and its version |
 | `filename`, `url`, `sha512`, `size` | The exact file. Players' games and servers download exactly this, and refuse anything whose SHA-512 doesn't match |
 | `side` | `both` (the server and every player's game), `client` (players' games only) or `server` (the server only) |
-| `status` | `included` (in the pack), `optional` (players choose it in the menu), `proposed` (suggested, not decided yet) or `rejected` (left out; the reason is in `notes`) |
+| `status` | `included` (in the pack), `optional` (players choose it on the app's Extras page), `proposed` (suggested, not decided yet) or `rejected` (left out; the reason is in `notes`) |
 | `requires` | Slugs of other entries it needs |
-| `license`, `notes` | The mod's license, and anything worth knowing about it. Players see an optional mod's `notes` when the menu asks whether to install it |
+| `license`, `notes` | The mod's license, and anything worth knowing about it. Players see an optional mod's `notes` on the app's Extras page |
 
 Rules:
 
@@ -42,8 +43,8 @@ Rules:
 3. **Modrinth first.** Mods come from Modrinth, whose links are permanent and checksummed. The only exceptions are
    FTB Library, FTB Teams and FTB Quests, which aren't on Modrinth: they come straight from FTB's own Maven
    (`maven.ftb.dev`), checked against the Maven's own SHA-512. Nothing is ever re-hosted. A new download site also
-   has to be added to `MOD_HOSTS` in `tools/check-mods.py` and `server/lib.sh`, and to `$AllowedHosts` in
-   `client/Common.ps1`.
+   goes in `MOD_HOSTS` in `tools/check-mods.py` and `server/lib.sh`, in `$AllowedHosts` in `server/Common.ps1`, in
+   the app's `Downloader` (`app/src/CosmioCraft/Net/Downloader.cs`), and in [docs/privacy.md](docs/privacy.md).
 4. **Get `side` right.** Content mods (blocks, items, mobs, dimensions) are `both`: the server refuses players who
    don't have them.
 5. **Every content mod gets quests,** in the same change. Libraries and mods with nothing to quest on go in
@@ -59,27 +60,30 @@ server (see [Testing a build](#testing-a-build)) before it goes into a release.
 
 [`pack/keybinds.json`](pack/keybinds.json) lists every key the pack sets. Each entry has the key's `name` in
 `options.txt` (without `key_`), the `key` itself (`key.keyboard.unknown` for *not bound*), an optional `modifier`
-(`ALT`), the `group` and `label` it is listed under in [docs/keys.md](docs/keys.md), and a `note`.
+(`ALT`), the `group` and `label` it is listed under in [docs/keys.md](docs/keys.md), and a `note`. Two more fields
+decide what counts as a clash, both in the release checks and on the app's Controls page: `not_clashes`, a pattern
+for keys that only work inside their own screens (JEI's, the quest book's), and `shared_keys`, keys the layout shares
+on purpose. The app keeps a copy of both, which its tests compare with this file.
 
 [`pack/settings.json`](pack/settings.json) lists the settings the pack changes in mods' TOML config files: under
-`client`, the ones the menu sets in players' games, and under `server`, the ones the server updater sets in the server
+`client`, the ones the app sets in players' games, and under `server`, the ones the server updater sets in the server
 folder. Each entry has the `file` (relative to the game or server folder), the `[section]`, the `key`, the `value` as
 it is written in TOML (a string in quotes: `"\"ftb_teams\""`), and `why`, which is shown when it is set. A value
 someone changed themselves is kept: only a value that is missing, or still what the pack last set, is changed.
 
-## Scripts
+## Server scripts
 
-- `client/` runs on players' PCs, on Windows PowerShell 5.1: plain ASCII only (5.1 misreads other files), and no
-  PowerShell 7 syntax. It must never ask for or store a password, must check every download's hash, and must copy
-  anything it changes in a player's game into the game folder's `backups` first.
-- `server/*.sh` must run on bash 3.2 and with both GNU and BSD tools; `server/update.ps1` follows the client's rules.
-  They must check every download, back up before replacing anything, and leave alone files the pack doesn't own.
-- `.gitattributes` fixes the line endings: CRLF for `.ps1` and `.cmd`, LF for everything else.
+- `server/*.sh` must run on bash 3.2 and with both GNU and BSD tools.
+- `server/*.ps1` run on Windows PowerShell 5.1: plain ASCII only (5.1 misreads other files), and no PowerShell 7
+  syntax. CI parses them with Windows PowerShell 5.1.
+- They must never ask for or store a password, must check every download, must back up before replacing anything, and
+  must leave alone files the pack doesn't own.
+- `.gitattributes` fixes the line endings: CRLF for `.ps1`, LF for everything else.
 
-## The Windows app
+## The CosmioCraft app
 
-[`app/`](app/README.md) is the Windows program that replaces the PowerShell menu. It needs Windows and the .NET SDK 8
-or later; `dotnet test app/tests/CosmioCraft.Tests` builds it and runs its tests. Its rules:
+[`app/`](app/README.md) is the Windows program players use to install and update the pack. It needs Windows and the
+.NET SDK 8 or later; `dotnet test app/tests/CosmioCraft.Tests` builds it and runs its tests. Its rules:
 
 - **.NET Framework 4.8 (`net48`) and nothing else.** It is part of Windows 10 1903 and later. No runtime NuGet
   packages: the app ships as `CosmioCraft.exe` and `CosmioCraft.exe.config` only. Compile-time packages (PolySharp)
@@ -102,29 +106,31 @@ or later; `dotnet test app/tests/CosmioCraft.Tests` builds it and runs its tests
 
 `python tools/build-release.py dev` builds `dist/CosmioCraft-dev.zip` and `dist/CosmioCraft-dev.tar.gz`.
 
-- **The menu:** unzip the zip and run `CosmioCraft.cmd -Portable` from a command prompt in that folder. The menu
-  then runs from there, keeps what it remembers in its `data\` folder, and doesn't look for updates (a plain
-  double-click would start the installed release's menu instead). `client\Install-Pack.ps1 -DryRun` shows what an
-  install would do, and changes nothing.
 - **A server:** unpack the tar.gz and run `bash CosmioCraft/server/install.sh <test folder>`. To test an update on a
-  server that is already installed, run `./update.sh --from <path to CosmioCraft-dev.tar.gz>` in its folder.
+  server that is already installed, run `./update.sh --from <path to CosmioCraft-dev.tar.gz>` in its folder. On
+  Windows, unzip the zip and run `powershell -ExecutionPolicy Bypass -File server\update.ps1 -Install` in the
+  `CosmioCraft` folder; `update.bat -From <path to CosmioCraft-dev.zip>` tests an update.
+- **The app:** `dotnet test app/tests/CosmioCraft.Tests` runs its tests against stand-in game folders, a stand-in
+  GitHub and the real data in `pack/`. Every CI run also builds `CosmioCraft-Setup.exe`, installs and uninstalls it,
+  and keeps it for 14 days under the run's *Artifacts*, so a change can be tried on a real PC before it is released.
 
 ## Releases
 
-1. Add a `## [x.y.z] - YYYY-MM-DD` section at the top of [CHANGELOG.md](CHANGELOG.md), and its link
+1. Rename the `## [Unreleased]` section at the top of [CHANGELOG.md](CHANGELOG.md) to `## [x.y.z] - YYYY-MM-DD` (or
+   add that section), and add its link
    (`[x.y.z]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/vx.y.z`) at the bottom.
 2. Commit, then tag and push: `git tag vx.y.z && git push origin main vx.y.z`.
 3. The release workflow runs every check, builds the zip, the tar.gz and `SHA256SUMS`, and publishes them as the
    GitHub release, with the changelog section as its notes.
 
-The Windows app has its own versions, separate from the pack's:
+The CosmioCraft app has its own versions, separate from the pack's:
 
 1. Set `<Version>` in `app/src/CosmioCraft/CosmioCraft.csproj`, and add a dated `## [x.y.z] - YYYY-MM-DD` section at
    the top of [app/CHANGELOG.md](app/CHANGELOG.md).
 2. Commit, then tag and push: `git tag app-vx.y.z && git push origin main app-vx.y.z`.
 3. The app release workflow runs every check, builds `CosmioCraft-Setup.exe` and its `SHA256SUMS`, and publishes them
    as a separate release that is never marked "latest" (0.x versions are pre-releases). The newest pack release
-   stays "latest", because the menu and the server updaters look for that one.
+   stays "latest", because the server updaters look for that one.
 
 Versions follow [Semantic Versioning](https://semver.org/) as it applies to a modpack: a new major version for a
 change that needs a new world (new world generation everywhere, a new Minecraft version), a minor version for added

@@ -33,7 +33,6 @@ internal sealed class ExistingInstall
 
 /// <summary>
 /// Takes over a pack installed by the PowerShell menu (or by hand) in place: nothing is uninstalled first.
-/// See docs/windows-app/plan.md section 5.
 /// </summary>
 internal static class TakeOver
 {

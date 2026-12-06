@@ -55,7 +55,7 @@ fetch() {
 }
 
 # The sites the pack's mods and NeoForge come from. A release that names any other is refused. (The same list is in
-# client/Common.ps1, which server/update.ps1 uses too, and in tools/check-mods.py.)
+# server/Common.ps1 for the Windows updater, in the app's Downloader, and in tools/check-mods.py.)
 MOD_HOSTS="cdn.modrinth.com maven.ftb.dev maven.neoforged.net"
 allowed_url() {
   local host
@@ -170,7 +170,7 @@ property() {
   sed -n "s/^$2=//p" "$1" | tail -n 1 | tr -d '\r'
 }
 
-# One key in one [section] of a mod's TOML config file, the way the players' menu does it (client/Set-PackDefaults.ps1).
+# One key in one [section] of a mod's TOML config file, the way the app does it in players' games.
 # Values are TOML as written ("text" with its quotes, true, 16). The arguments reach awk through the environment, so
 # backslashes stay as they are.
 TOML_AWK='

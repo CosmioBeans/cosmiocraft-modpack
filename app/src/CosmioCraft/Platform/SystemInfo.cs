@@ -9,7 +9,7 @@ namespace CosmioCraft.Platform;
 
 internal static class SystemInfo
 {
-    /// <summary>The memory Windows can use, in bytes (what the menu read from Win32_ComputerSystem), or 0 if unknown.</summary>
+    /// <summary>The memory Windows can use, in bytes, or 0 if unknown.</summary>
     public static ulong TotalMemoryBytes()
     {
         var status = new NativeMethods.MemoryStatusEx();

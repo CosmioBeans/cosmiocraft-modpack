@@ -35,7 +35,7 @@ internal static class LauncherKinds
 }
 
 /// <summary>
-/// What an install or update does in a mods folder. Ported from Install-Pack: the pack's own old files go to a
+/// What an install or update does in a mods folder: the pack's own old files go to a
 /// backup folder, files the player added are left alone, and nothing is ever deleted.
 /// </summary>
 internal sealed class ModPlan

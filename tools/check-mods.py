@@ -26,8 +26,9 @@ TOOLS = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(TOOLS)
 CACHE = os.path.join(ROOT, "downloads")
 # Where the pack's files may come from, and what a mod file may be called. tools/build-release.py checks mods.json
-# against these same rules, and the menu and the updaters refuse anything else too (client/Common.ps1, whose
-# $AllowedHosts also needs a new site, and client/Install-Pack.ps1).
+# against these same rules, and the app and the server updaters refuse anything else too: a new site also goes in the
+# app's Downloader (app/src/CosmioCraft/Net/Downloader.cs), MOD_HOSTS in server/lib.sh and $AllowedHosts in
+# server/Common.ps1.
 MOD_HOSTS = {"cdn.modrinth.com", "maven.ftb.dev"}
 LOADER_HOST = "maven.neoforged.net"
 JAR_NAME = re.compile(r'[^\\/:*?"<>|\x00-\x1f]+\.jar', re.IGNORECASE)
@@ -42,7 +43,7 @@ SCAN_SECONDS = [0.0]
 
 
 def source_problems(m):
-    """What's wrong with a mods.json entry's url and filename, by the rules the menu and the updaters apply."""
+    """What's wrong with a mods.json entry's url and filename, by the rules the app and the updaters apply."""
     problems = []
     url = urlparse(str(m.get("url", "")))
     if url.scheme != "https" or url.hostname not in MOD_HOSTS:
@@ -105,7 +106,7 @@ def installer_filename(manifest):
 
 
 def installer(manifest):
-    """NeoForge's installer in downloads/, SHA-256 checked as the menu and the updaters check it."""
+    """NeoForge's installer in downloads/, SHA-256 checked as the app and the updaters check it."""
     problems = loader_problems(manifest)
     if problems:
         sys.exit("mods.json: " + "; ".join(problems))
