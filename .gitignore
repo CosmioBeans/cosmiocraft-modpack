@@ -6,6 +6,11 @@ dist/
 *.tar.gz
 *.mrpack
 __pycache__/
+app/**/bin/
+app/**/obj/
+artifacts/
+*.user
+.vs/
 
 # Machine-specific notes
 AGENTS.local.md
