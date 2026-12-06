@@ -137,8 +137,8 @@ Section numbers in brackets point into [research/powershell-client.md](research/
 ### 4.6 Is the game or a launcher open?
 
 - **The game:** the Windows Restart Manager is asked which processes have the game folder's files open: a few `mods\*.jar` files plus `logs\latest.log`.
-  - NeoForge keeps the jars open for the whole session. The Restart Manager lists every program with a file open, whatever its sharing, so a running game shows up.
-  - If the Restart Manager fails, the app tries to open those files with no sharing, which fails while anything has them open.
+  - NeoForge keeps the jars open for the whole session. The Restart Manager names the program when it can see it, but it can't see a game started by the Microsoft Store launcher (section 12).
+  - So unless the Restart Manager names a program, the app also tries to open those files with no sharing, which fails while anything has them open. A file must stay held for three tries, so a virus scan doesn't count.
   - It checks again right before any step that changes files. This check is the only guard: Java shares the jars for delete, so Windows would let the app replace them under a running game (section 12).
 - **Launchers:**
   - by process name: `MinecraftLauncher`, the Store launcher's `Minecraft`, `SKlauncher`;
@@ -445,16 +445,25 @@ Numbers are from [research/powershell-client.md](research/powershell-client.md) 
     4.0 players to make a NeoForge instance in SKlauncher and choose "Another launcher" with that instance's folder,
     like Prism. This is untested: a tester with 4.0 should try it.
 - **Locked files:** does NeoForge keep `mods\*.jar` open for the whole session, so the Restart Manager check sees the game? Test with the game running.
-  *Answer (December 2026, from the loader's source and a local test; one look with the real game during the beta):*
+  *Answer (December 2026, from the loader's source, a local test, and the real game on the owner's PC):*
   - **Yes, the jars stay open.** NeoForge 1.21.1's loader (FancyModLoader with securejarhandler 3.0.7) opens each mod
     jar as a Java zip file system and keeps it open for the session. Mod resources are read through it too.
   - **They aren't locked against replacement.** On Windows, Java's newer file API shares files for delete by default
     (JDK 21 `WindowsChannelFactory`). So a jar can be deleted or replaced while the game runs, and the game keeps the
     old contents until it quits. The older `java.util.zip.ZipFile` would block it. A test holding a jar the way the
     loader does confirmed both.
-  - **The check still sees the game.** The Restart Manager lists every holder whatever the sharing, and the
-    no-sharing fallback still fails (`LauncherTests.AModJarTheGameHoldsIsSeenThoughItCouldBeReplaced`). But a failing
-    move can't stand in for the check, which runs right before every step that changes files (section 4.6).
+  - **The Restart Manager alone missed the real game.** Run with the real game started from the Microsoft Store launcher
+    (package 2.6.2.0, December 2026), the Restart Manager named no program for `latest.log` or the jars, and neither
+    did Windows' own list of processes using a file. Yet the files were held: an open with no sharing failed, and the
+    game was writing the real `latest.log`, not a virtual copy. The game's `javaw.exe` runs from the launcher's
+    package folder (`LocalCache\Local\runtime`), so the files may be held through the package's file-system layer
+    instead of by the process. The app used the no-sharing open only when the Restart Manager failed outright, so
+    it took "nobody" as "the game is closed".
+  - **Fixed:** unless the Restart Manager names a program, the app now also opens the files with no sharing, and a
+    file counts as held if it stays held for three tries (a virus scan holds one only for a moment). With the same
+    running game, the fixed check reported Minecraft (`LauncherTests.AGameTheRestartManagerCantSeeIsStillFound`).
+  - A failing move can't stand in for the check, which runs right before every step that changes files
+    (section 4.6).
 - **The Store launcher's process name(s)** on current Windows 11.
   *Answer (December 2026, package 2.6.2.0):* the package starts `GameLaunchHelper.exe`, which runs `Minecraft.exe`, so
   the process is "Minecraft". Bedrock is `Minecraft.Windows.exe`, so it isn't mistaken for the launcher.

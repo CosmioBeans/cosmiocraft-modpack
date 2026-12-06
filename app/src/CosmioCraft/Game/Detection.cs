@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Threading;
 using CosmioCraft.Platform;
 
 namespace CosmioCraft.Game;
@@ -27,7 +28,16 @@ internal static class Detection
     /// file system, which shares them for delete, so a jar could be replaced under a running game: this check, not
     /// a failing move, is what keeps the game folder safe.
     /// </summary>
-    public static IReadOnlyList<string> GameUsing(string gameDir)
+    public static IReadOnlyList<string> GameUsing(string gameDir) => GameUsing(gameDir, RestartManager.WhoHasOpen);
+
+    /// <summary>
+    /// <see cref="GameUsing(string)"/> with the Restart Manager query passed in, for tests. The Restart Manager
+    /// names the program when it can see it. It can't see a game started by the Microsoft Store launcher (package
+    /// 2.6.2.0, December 2026): Windows lists no process at all for the game's files, though they are held. So
+    /// unless the Restart Manager names a program, the files are also opened with no sharing, which fails while
+    /// anything holds them.
+    /// </summary>
+    internal static IReadOnlyList<string> GameUsing(string gameDir, Func<IReadOnlyCollection<string>, IReadOnlyList<(int Id, string Name)>?> whoHasOpen)
     {
         var files = new List<string>();
         var log = Path.Combine(gameDir, "logs", "latest.log");
@@ -39,33 +49,48 @@ internal static class Detection
         }
 
         if (files.Count == 0) return Array.Empty<string>();
-        var holders = RestartManager.WhoHasOpen(files);
-        if (holders != null)
+        var holders = whoHasOpen(files);
+        if (holders != null && holders.Count > 0)
         {
+            // The app's own handles never count as the game.
             var me = Process.GetCurrentProcess().Id;
             return holders.Where(h => h.Id != me).Select(h => h.Name.Length > 0 ? h.Name : "process " + h.Id).Distinct().ToList();
         }
 
-        // The Restart Manager didn't answer: a file someone else has open can't be opened with no sharing.
-        foreach (var file in files)
+        return files.Any(IsHeld) ? new[] { "Minecraft" } : Array.Empty<string>();
+    }
+
+    /// <summary>
+    /// Whether something holds the file open, so that an open with no sharing fails. A virus scanner can hold a
+    /// file for a moment, so it counts only if it is still held after two more tries.
+    /// </summary>
+    private static bool IsHeld(string file)
+    {
+        for (var attempt = 1; ; attempt++)
         {
             try
             {
                 using (new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.None))
                 {
                 }
+
+                return false;
             }
-            catch (IOException)
+            catch (IOException e) when (IsSharingViolation(e))
             {
-                return new[] { "Minecraft" };
+                if (attempt == 3) return true;
+                Thread.Sleep(200);
             }
-            catch (UnauthorizedAccessException)
+            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
             {
+                // Gone since it was listed, or not readable: nothing the game holds.
+                return false;
             }
         }
-
-        return Array.Empty<string>();
     }
+
+    /// <summary>ERROR_SHARING_VIOLATION (32) or ERROR_LOCK_VIOLATION (33).</summary>
+    private static bool IsSharingViolation(IOException e) => (e.HResult & 0xFFFF) is 32 or 33;
 
     /// <summary>The launchers that are open, including SKlauncher hidden in the system tray.</summary>
     public static IReadOnlyList<string> OpenLaunchers()

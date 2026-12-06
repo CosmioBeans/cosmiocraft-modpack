@@ -11,6 +11,7 @@ using CosmioCraft.Logging;
 using CosmioCraft.Migration;
 using CosmioCraft.Platform;
 using CosmioCraft.Service;
+using CosmioCraft.Text;
 using CosmioCraft.Uninstall;
 
 namespace CosmioCraft.Ui;
@@ -542,6 +543,6 @@ internal sealed class AboutPage : Page
         if (version is null) return;
         whatsNew.Text = T.WhatsNew(version);
         var text = s?.Latest?.Notes;
-        notes.Text = string.IsNullOrWhiteSpace(text) ? T.NoNotes : text!.Replace("\r\n", "\n").Replace("\n", "\r\n");
+        notes.Text = string.IsNullOrWhiteSpace(text) ? T.NoNotes : PlainNotes.FromMarkdown(text!);
     }
 }

@@ -84,6 +84,20 @@ public class RedactTests
     }
 }
 
+public class PlainNotesTests
+{
+    [Fact]
+    public void ReleaseNotesReadAsPlainText()
+    {
+        // The shape of the pack's release notes, as GitHub returns them (CRLF line ends).
+        var markdown = "Fixes for the menu.\r\n\r\n### For players\r\n\r\n- One **fix**, in `options.txt`.\r\n"
+            + "  It goes on.\r\n* Another, see [the guide](https://example.com/guide.md).\r\n\r\n---\r\n\r\n## Next\r\n";
+        var expected = "Fixes for the menu.\r\n\r\nFor players\r\n\r\n\u2022 One fix, in options.txt.\r\n"
+            + "  It goes on.\r\n\u2022 Another, see the guide.\r\n\r\n\r\n\r\nNext";
+        Assert.Equal(expected, PlainNotes.FromMarkdown(markdown));
+    }
+}
+
 public class AtomicFileTests
 {
     [Fact]

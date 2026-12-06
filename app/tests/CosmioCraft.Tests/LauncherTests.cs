@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
@@ -308,9 +309,33 @@ public class PlatformTests
             var holders = RestartManager.WhoHasOpen(new[] { jar })!;
             Assert.Contains(holders, h => h.Id == System.Diagnostics.Process.GetCurrentProcess().Id);
 
-            // The fallback when the Restart Manager doesn't answer: an open with no sharing fails.
+            // The other check: an open with no sharing fails.
             Assert.Throws<IOException>(() => new FileStream(jar, FileMode.Open, FileAccess.Read, FileShare.None).Dispose());
         }
+    }
+
+    [Fact]
+    public void AGameTheRestartManagerCantSeeIsStillFound()
+    {
+        // With the Microsoft Store launcher, Windows lists no process for the game's files, though the game holds
+        // them (seen with package 2.6.2.0). The Restart Manager answering "nobody" or not answering must not be
+        // taken as "the game is closed".
+        using var temp = new TempFolder();
+        var jar = temp.Write(Path.Combine("mods", "a.jar"), "x");
+        temp.Write(Path.Combine("logs", "latest.log"), "x");
+        IReadOnlyList<(int Id, string Name)>? Nobody(IReadOnlyCollection<string> files) => Array.Empty<(int Id, string Name)>();
+        IReadOnlyList<(int Id, string Name)>? NoAnswer(IReadOnlyCollection<string> files) => null;
+
+        Assert.Empty(Detection.GameUsing(temp.Path, Nobody));
+        Assert.Empty(Detection.GameUsing(temp.Path, NoAnswer));
+        using (new FileStream(jar, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
+        {
+            Assert.Equal(new[] { "Minecraft" }, Detection.GameUsing(temp.Path, Nobody));
+            Assert.Equal(new[] { "Minecraft" }, Detection.GameUsing(temp.Path, NoAnswer));
+        }
+
+        // Closed again: nothing holds the files.
+        Assert.Empty(Detection.GameUsing(temp.Path, Nobody));
     }
 
     [Fact]
