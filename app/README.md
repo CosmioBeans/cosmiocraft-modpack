@@ -9,8 +9,9 @@ and the research behind it are in [docs/windows-app](../docs/windows-app/plan.md
 | Path | What it is |
 | --- | --- |
 | `src/CosmioCraft/` | The app: one WinForms program on .NET Framework 4.8 |
-| `tests/CosmioCraft.Tests/` | xUnit tests for everything that is not UI |
+| `tests/CosmioCraft.Tests/` | xUnit tests: the core against stand-in game folders and a stand-in GitHub, and every page and dialog drawn in both languages |
 | `installer/` | The Inno Setup script that makes `CosmioCraft-Setup.exe` |
+| `CHANGELOG.md` | The app's own versions (tags `app-vX.Y.Z`) |
 
 ## Building
 
@@ -18,11 +19,22 @@ You need Windows and the .NET SDK (8 or later). No Visual Studio is needed.
 
 ```powershell
 dotnet test app/tests/CosmioCraft.Tests
-dotnet build app/src/CosmioCraft -c Release
+dotnet build app/src/CosmioCraft -c Release -o artifacts/app
 ```
 
 To keep build output out of the source tree (for example on a network
-share), add `--artifacts-path <some local folder>`.
+share), add `--artifacts-path <some local folder>`. With the environment
+variable `COSMIOCRAFT_SCREENSHOTS` set to a folder, the UI tests save a
+picture of every page and dialog there.
+
+The installer needs [Inno Setup](https://jrsoftware.org/isinfo.php) 7:
+
+```powershell
+ISCC /DAppVersion=0.1.0 /DAppBin=$PWD\artifacts\app /O$PWD\artifacts\installer app\installer\CosmioCraft.iss
+```
+
+CI does all of this on every push (`.github/workflows/check.yml`), and
+`app-vX.Y.Z` tags publish the installer (`app-release.yml`).
 
 ## Rules for this project
 
@@ -38,7 +50,10 @@ share), add `--artifacts-path <some local folder>`.
   against its hash before it is moved into place.
 - **Never reads other programs' command lines.** Antivirus programs treat that
   as suspicious. The app finds a running game by its locked files.
-- **English and Spanish.** Every string the player sees comes from `Strings`.
+- **English and Spanish.** Every text the player sees comes from `Ui/Texts.cs`,
+  with both languages in `Texts.English.cs` and `Texts.Spanish.cs`.
+- **No telemetry.** [docs/privacy.md](../docs/privacy.md) lists every site the
+  app talks to.
 - **No UI code in the core.** The window collects the player's choices first.
   The core then runs with no questions and reports progress.
 - Warnings are errors. Nullable reference types are on.

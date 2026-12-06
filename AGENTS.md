@@ -9,6 +9,9 @@ every change. In short:
 - Changing a mod's status (`proposed` to `included` or `rejected`) is the maintainer's decision.
 - Every content mod gets quests and every key a place in the layout, in the same change that adds the mod.
 - `client/` and `server/update.ps1`: Windows PowerShell 5.1, ASCII only. `server/*.sh`: bash 3.2, GNU and BSD tools.
+- `app/` (the Windows app): see "The Windows app" in CONTRIBUTING.md. `net48`, no runtime dependencies, every
+  player-facing text in English and Spanish, nothing an antivirus would flag. Run
+  `dotnet test app/tests/CosmioCraft.Tests` before finishing.
 - Never rename a released chapter or quest key: players' quest progress is stored by ids made from those keys.
 - Before finishing, run `python tools/build-quests.py --check` and `python tools/make-docs.py --check`, and, when
   mods or quests changed, `python tools/check-mods.py` and `python tools/check-quests.py`.

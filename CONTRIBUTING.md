@@ -76,6 +76,28 @@ someone changed themselves is kept: only a value that is missing, or still what 
   They must check every download, back up before replacing anything, and leave alone files the pack doesn't own.
 - `.gitattributes` fixes the line endings: CRLF for `.ps1` and `.cmd`, LF for everything else.
 
+## The Windows app
+
+[`app/`](app/README.md) is the Windows program that replaces the PowerShell menu. It needs Windows and the .NET SDK 8
+or later; `dotnet test app/tests/CosmioCraft.Tests` builds it and runs its tests. Its rules:
+
+- **.NET Framework 4.8 (`net48`) and nothing else.** It is part of Windows 10 1903 and later. No runtime NuGet
+  packages: the app ships as `CosmioCraft.exe` and `CosmioCraft.exe.config` only. Compile-time packages (PolySharp)
+  are fine.
+- **Never needs administrator rights.** It touches only the player's own folders.
+- **Every text a player sees is in both languages:** English in `app/src/CosmioCraft/Ui/Texts.English.cs`, Spanish
+  (Argentina, with *vos*) in `Texts.Spanish.cs`. A new text is a `required` member of `Texts`, so a missing
+  translation doesn't compile. `Texts.Spanish.cs` is UTF-8; every other source file is plain ASCII, which CI checks.
+- **Nothing an antivirus would flag.** The app never starts PowerShell, `cmd`, `reg.exe` or a script host, never
+  hides a window, never reads other programs' command lines, never copies itself or renames its own folder, never
+  runs anything from `%TEMP%`, and is never packed or obfuscated. The only program it starts is `java.exe`, for the
+  NeoForge installer.
+- **Every download is checked** against its hash before it is used, and comes only from the sites in
+  [docs/privacy.md](docs/privacy.md). A new site goes in that page and in `Downloader`'s list.
+- **No telemetry.** Nothing about the player leaves their PC.
+- **Tests never touch a real game folder.** They build stand-in folders and a stand-in GitHub in a temp folder.
+- Warnings are errors, and nullable reference types are on.
+
 ## Testing a build
 
 `python tools/build-release.py dev` builds `dist/CosmioCraft-dev.zip` and `dist/CosmioCraft-dev.tar.gz`.
@@ -94,6 +116,15 @@ someone changed themselves is kept: only a value that is missing, or still what 
 2. Commit, then tag and push: `git tag vx.y.z && git push origin main vx.y.z`.
 3. The release workflow runs every check, builds the zip, the tar.gz and `SHA256SUMS`, and publishes them as the
    GitHub release, with the changelog section as its notes.
+
+The Windows app has its own versions, separate from the pack's:
+
+1. Set `<Version>` in `app/src/CosmioCraft/CosmioCraft.csproj`, and add a dated `## [x.y.z] - YYYY-MM-DD` section at
+   the top of [app/CHANGELOG.md](app/CHANGELOG.md).
+2. Commit, then tag and push: `git tag app-vx.y.z && git push origin main app-vx.y.z`.
+3. The app release workflow runs every check, builds `CosmioCraft-Setup.exe` and its `SHA256SUMS`, and publishes them
+   as a separate release that is never marked "latest" (0.x versions are pre-releases). The newest pack release
+   stays "latest", because the menu and the server updaters look for that one.
 
 Versions follow [Semantic Versioning](https://semver.org/) as it applies to a modpack: a new major version for a
 change that needs a new world (new world generation everywhere, a new Minecraft version), a minor version for added

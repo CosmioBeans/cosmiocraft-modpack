@@ -96,3 +96,50 @@ jobs:
             }
           }
           if ($failed) { exit 1 }
+
+  app:
+    # The Windows app in app/ (docs/windows-app/plan.md section 8): its tests, a Release build and the installer.
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Plain ASCII sources (only the Spanish texts may hold other characters; that file is UTF-8)
+        shell: pwsh
+        run: |
+          $failed = $false
+          $files = Get-ChildItem app -Recurse -File -Include *.cs, *.csproj, *.props, *.config, *.manifest, *.iss |
+            Where-Object { $_.FullName -notmatch '\\(bin|obj)\\' -and $_.Name -ne 'Texts.Spanish.cs' }
+          foreach ($f in $files) {
+            if ([IO.File]::ReadAllBytes($f.FullName) | Where-Object { $_ -gt 127 } | Select-Object -First 1) {
+              Write-Host "::error file=$(Resolve-Path -Relative $f.FullName)::not plain ASCII"
+              $failed = $true
+            }
+          }
+          if ($failed) { exit 1 }
+
+      - name: Tests
+        run: dotnet test app/tests/CosmioCraft.Tests -c Release --nologo
+
+      - name: Build
+        run: dotnet build app/src/CosmioCraft -c Release --nologo -o artifacts/app
+
+      # Inno Setup is installed here because not every runner image has it.
+      - name: Installer
+        shell: pwsh
+        run: |
+          choco install innosetup --yes --no-progress
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $iscc = Get-ChildItem "$env:ProgramFiles\Inno Setup*\ISCC.exe", "${env:ProgramFiles(x86)}\Inno Setup*\ISCC.exe" -ErrorAction SilentlyContinue |
+            Sort-Object { [version]$_.VersionInfo.FileVersion } -Descending | Select-Object -First 1
+          if (-not $iscc) { Write-Host "::error::ISCC.exe not found after installing Inno Setup"; exit 1 }
+          Write-Host "Inno Setup $($iscc.VersionInfo.FileVersion): $($iscc.FullName)"
+          $version = (Select-Xml -Path app/src/CosmioCraft/CosmioCraft.csproj -XPath '//Version').Node.InnerText
+          & $iscc.FullName /Q "/DAppVersion=$version" "/DAppBin=$PWD\artifacts\app" "/O$PWD\artifacts\installer" app\installer\CosmioCraft.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Get-ChildItem artifacts\installer | Format-Table Name, Length

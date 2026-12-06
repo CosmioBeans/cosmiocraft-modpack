@@ -431,6 +431,8 @@ Numbers are from [research/powershell-client.md](research/powershell-client.md) 
 - **The Store launcher's process name(s)** on current Windows 11.
 - **Config file names** marked unverified in minecraft-launchers.md section 6, before the clean-reinstall keep list ships.
 - **Inno on CI:** is Inno Setup preinstalled on GitHub's Windows runners, or does the workflow install it?
+  *Answer:* not on every image, so `check.yml` and `app-release.yml` install it with Chocolatey and use the newest
+  `ISCC.exe` they find.
 - **SignPath:** will they accept a young project, and Inno's uninstaller stub? Ask when applying.
 
 ## 13. Decisions needed from the owner

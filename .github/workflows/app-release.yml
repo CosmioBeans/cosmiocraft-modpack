@@ -1,0 +1,103 @@
+name: App release
+
+# The Windows app has its own versions, separate from the pack's (docs/windows-app/plan.md section 2).
+# Tag app-vX.Y.Z on main, where app/src/CosmioCraft/CosmioCraft.csproj's <Version> is X.Y.Z and app/CHANGELOG.md
+# has a dated "## [X.Y.Z] - YYYY-MM-DD" section. Pack tags (vX.Y.Z) are release.yml's.
+
+on:
+  push:
+    tags: ["app-v*.*.*"]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    # Every check in check.yml on the tagged commit, the app's tests and installer build included.
+    uses: ./.github/workflows/check.yml
+
+  release:
+    needs: check
+    runs-on: windows-latest
+    permissions:
+      contents: write   # gh release create; only this job has it
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: The tagged commit is on main, and the tag matches the app's version and changelog
+        shell: bash
+        run: |
+          if ! git merge-base --is-ancestor HEAD origin/main; then
+            echo "::error::$GITHUB_REF_NAME is on $(git rev-parse --short HEAD), which isn't on main. Push main first, then tag a commit on it."
+            exit 1
+          fi
+          version="${GITHUB_REF_NAME#app-v}"
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::$GITHUB_REF_NAME isn't app-vX.Y.Z"
+            exit 1
+          fi
+          project=$(sed -n 's|.*<Version>\(.*\)</Version>.*|\1|p' app/src/CosmioCraft/CosmioCraft.csproj)
+          if [ "$project" != "$version" ]; then
+            echo "::error::CosmioCraft.csproj says <Version>$project</Version>, but the tag is $GITHUB_REF_NAME"
+            exit 1
+          fi
+          if ! grep -Eq "^## \[${version//./\\.}\] - [0-9]{4}-[0-9]{2}-[0-9]{2}\$" app/CHANGELOG.md; then
+            echo "::error::app/CHANGELOG.md has no '## [$version] - YYYY-MM-DD' section"
+            exit 1
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Build
+        run: dotnet build app/src/CosmioCraft -c Release --nologo -o artifacts/app
+
+      # Not signed yet: signing (SignPath) comes in phase 2, and with it the app's own update check.
+      - name: Installer
+        shell: pwsh
+        run: |
+          choco install innosetup --yes --no-progress
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $iscc = Get-ChildItem "$env:ProgramFiles\Inno Setup*\ISCC.exe", "${env:ProgramFiles(x86)}\Inno Setup*\ISCC.exe" -ErrorAction SilentlyContinue |
+            Sort-Object { [version]$_.VersionInfo.FileVersion } -Descending | Select-Object -First 1
+          if (-not $iscc) { Write-Host "::error::ISCC.exe not found after installing Inno Setup"; exit 1 }
+          Write-Host "Inno Setup $($iscc.VersionInfo.FileVersion): $($iscc.FullName)"
+          & $iscc.FullName /Q "/DAppVersion=$env:VERSION" "/DAppBin=$PWD\artifacts\app" "/O$PWD\artifacts\installer" app\installer\CosmioCraft.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Checksums and release notes
+        shell: bash
+        run: |
+          cd artifacts/installer || exit 1
+          # "<hash>  <name>" like the pack's SHA256SUMS (on Windows, sha256sum itself writes "<hash> *<name>").
+          printf '%s  %s\n' "$(sha256sum < CosmioCraft-Setup.exe | cut -d' ' -f1)" CosmioCraft-Setup.exe > SHA256SUMS
+          cat SHA256SUMS
+          awk -v head="## [$VERSION] - " 'index($0, head) == 1 { on = 1; next } on && /^## \[/ { exit } on' \
+            ../../app/CHANGELOG.md > notes.md
+          cat >> notes.md <<'EOF'
+
+          ---
+
+          **Install:** download `CosmioCraft-Setup.exe` below and run it. It needs no administrator rights, and it
+          replaces the old CosmioCraft menu if you have it. It isn't signed yet, so Windows may say it "protected your
+          PC": choose *More info*, then *Run anyway*. The app then downloads the pack itself.
+          EOF
+          cat notes.md
+
+      # --latest=false: /releases/latest must stay the newest pack release (the menu and the server updaters use it).
+      - name: Publish
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          extra=()
+          case "$VERSION" in 0.*) extra+=(--prerelease) ;; esac
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
+            artifacts/installer/CosmioCraft-Setup.exe artifacts/installer/SHA256SUMS \
+            --title "CosmioCraft app $VERSION" --notes-file artifacts/installer/notes.md \
+            --verify-tag --latest=false "${extra[@]}"
