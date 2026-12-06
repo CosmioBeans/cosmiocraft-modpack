@@ -3,7 +3,7 @@
 Versions of the Windows app (tags `app-vX.Y.Z`). The pack's own versions are in [the main changelog](../CHANGELOG.md).
 A version's section gets its date when it is released.
 
-## [0.1.0] - unreleased
+## [0.1.0] - 2026-12-05
 
 The first beta, for a few players. It does what the PowerShell menu does on a player's PC, without PowerShell:
 
