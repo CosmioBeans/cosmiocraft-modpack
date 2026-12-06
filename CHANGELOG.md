@@ -1,7 +1,9 @@
 # Changelog
 
 All notable changes to CosmioCraft are recorded here. Versions follow [Semantic Versioning](https://semver.org/) as
-described in [CONTRIBUTING.md](CONTRIBUTING.md#releases).
+it applies to a modpack: a new major version for a change that needs a new world (new world generation everywhere, a
+new Minecraft version), a minor version for added or removed mods and quests, and a patch version for fixes and
+updated mod versions.
 
 ## [Unreleased]
 

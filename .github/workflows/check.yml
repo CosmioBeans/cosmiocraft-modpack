@@ -24,9 +24,6 @@ jobs:
       - name: Quest book source
         run: python tools/build-quests.py --check
 
-      - name: Generated docs are current
-        run: python tools/make-docs.py --check
-
       - name: Test release build (also checks CHANGELOG.md's newest section and its link reference)
         run: python tools/build-release.py dev --repository "$GITHUB_REPOSITORY"
 

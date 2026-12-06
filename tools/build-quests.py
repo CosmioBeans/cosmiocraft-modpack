@@ -5,8 +5,8 @@
     tools/build-quests.py --check    only read pack/quests/ and report problems in its shape
 
 tools/build-release.py builds it into the release, and the server updater installs it in config/ftbquests/quests/;
-the server sends the book to every player. docs/quests.md explains the source format. Run tools/check-quests.py
-too: it also checks every id against the jars.
+the server sends the book to every player. Run tools/check-quests.py too: it also checks every id against the
+jars.
 
 Every object gets a fixed 64-bit id made from its keys (chapter key, quest key, what a task asks), so building again
 gives the same ids, and a team's progress, which FTB Quests keeps by id in the world, carries over. Renaming a

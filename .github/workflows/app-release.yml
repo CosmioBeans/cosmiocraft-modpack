@@ -87,9 +87,6 @@ jobs:
           **Install:** download `CosmioCraft-Setup.exe` below and run it. It needs no administrator rights. It isn't
           signed, so Windows may say it "protected your PC": choose *More info*, then *Run anyway*. The app then
           downloads the pack itself.
-
-          Step by step, with help for browser and antivirus warnings:
-          [the players' guide](https://github.com/CosmioBeans/cosmiocraft-modpack/blob/main/docs/players.md).
           EOF
           cat notes.md
 

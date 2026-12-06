@@ -1,5 +1,5 @@
 <Project>
-  <!-- Shared by the app and its tests. See app/README.md for the rules this project keeps. -->
+  <!-- Shared by the app and its tests. -->
   <PropertyGroup>
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>

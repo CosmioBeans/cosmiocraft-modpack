@@ -9,8 +9,7 @@
 #   ./update.sh --from FILE      use a release .tar.gz that is already on this machine
 #
 # With a system service made by install.sh, run <service>-update as root instead (same options). Settings (how to
-# stop and start the server, backups) are in cosmiocraft/settings.conf; the pack's server guide (docs/server.md on its
-# GitHub page) explains each one.
+# stop and start the server, backups) are in cosmiocraft/settings.conf, which explains each one.
 #
 # An update downloads the release and every changed mod and checks each file's checksum, warns the players, stops
 # the server, keeps everything it replaces (and a copy of the world) in a backup folder, and puts the new files in.
@@ -204,7 +203,7 @@ if [ "$PHASE" = rollback ]; then
   restore_backup "$BK"
   if [ "$from" = none ]; then note "Done: the server's files are as they were before the install. ./update.sh installs the pack again."
   else note "Done: the server has $from's files again."; fi
-  [ ! -f "$BK/world.tar.gz" ] || note "The world as it was before is in $BK/world.tar.gz (not put back; the server guide says how to restore it: https://github.com/$PACK_REPOSITORY/blob/main/docs/server.md)."
+  [ ! -f "$BK/world.tar.gz" ] || note "The world as it was before is in $BK/world.tar.gz (not put back: to restore it, stop the server, rename the world folder, and unpack this in the server folder)."
   if [ $running = 1 ] && [ -n "$CFG_START_COMMAND" ]; then start_and_watch || exit 1
   elif [ $running = 1 ]; then note "Start the server again now."; fi
   exit 0
@@ -225,7 +224,7 @@ if [ "$PHASE" = fetch ]; then
     if [ "$version" = "$PACK_VERSION" ]; then
       PHASE=apply   # already this release: check that the server matches it
     else
-      # A new major version can need a new world (CONTRIBUTING.md), so it's never installed without asking.
+      # A new major version can need a new world, so it's never installed without asking.
       if [ -z "$WANT" ] && [ "$CHECK" = 0 ] && [ "${version%%.*}" != "${PACK_VERSION%%.*}" ]; then
         notes="https://github.com/$PACK_REPOSITORY/releases/tag/v$version"
         [ "$YES" = 0 ] || die "$PACK_NAME $version is a new major version, which may need a new world, so it isn't
@@ -386,7 +385,7 @@ if [ "$gets" != 0 ]; then
   done < "$WORK/get"
 fi
 if [ "$need_neoforge" = 1 ]; then
-  JAVA=$(find_java "${PACK_SERVER_JAVA:-21}") || die "NeoForge needs Java ${PACK_SERVER_JAVA:-21} or newer, and none was found. Install it (see https://github.com/$PACK_REPOSITORY/blob/main/docs/server.md) and run this again."
+  JAVA=$(find_java "${PACK_SERVER_JAVA:-21}") || die "NeoForge needs Java ${PACK_SERVER_JAVA:-21} or newer, and none was found. Install it (Eclipse Temurin from adoptium.net, for example) and run this again."
   allowed_url "$PACK_NEOFORGE_INSTALLER_URL" || die "this release downloads NeoForge from a site the pack doesn't use: $PACK_NEOFORGE_INSTALLER_URL"
   note "NeoForge $PACK_NEOFORGE_VERSION installer"
   fetch_checked "$PACK_NEOFORGE_INSTALLER_URL" "$TOOL/staging/neoforge-installer.jar" 256 "$PACK_NEOFORGE_INSTALLER_SHA256"

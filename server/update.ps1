@@ -10,7 +10,7 @@ In the server folder, update.bat runs this:
   update.bat -From <file.zip>   use a release zip that is already on this PC
 A new server, from the unzipped release folder:
   powershell -ExecutionPolicy Bypass -File server\update.ps1 -Install [-ServerDir <folder>]
-Settings: <server folder>\cosmiocraft\settings.conf. The pack's server guide explains them:
+Settings: <server folder>\cosmiocraft\settings.conf, which explains each one.
 
 An update downloads the release and every changed mod and checks each file's checksum, warns the players, stops the
 server, keeps everything it replaces (and a copy of the world) in a backup folder, and puts the new files in. When it
@@ -37,8 +37,7 @@ $ReleaseDir = Split-Path -Parent $PSScriptRoot
 $Release = Read-Json (Join-Path $ReleaseDir 'pack\release.json')
 $PackName = $Release.name
 $NeoForge = $Release.neoforge
-$GuideUrl = "https://github.com/$($Release.repository)/blob/main/docs/server.md"
-if ($Help) { (Get-Content -LiteralPath $PSCommandPath -TotalCount 13 | Select-Object -Skip 1) | ForEach-Object { Write-Host $_ }; Write-Host "  $GuideUrl"; exit 0 }
+if ($Help) { (Get-Content -LiteralPath $PSCommandPath -TotalCount 13 | Select-Object -Skip 1) | ForEach-Object { Write-Host $_ }; exit 0 }
 $SettingNames = @('STOP_COMMAND', 'START_COMMAND', 'CONSOLE_COMMAND', 'WARN_SECONDS', 'BACKUP_DIR', 'KEEP_BACKUPS', 'BACKUP_WORLD', 'START_TIMEOUT')
 
 function Read-Settings([string]$Path) {
@@ -550,7 +549,7 @@ if ($Rollback) {
     if ($isInstall) { Write-Note 'Done: what the install put in is taken out. update.bat puts the pack back in.' }
     else { Write-Note "Done: the server has $fromV's files again." }
     foreach ($w in 'world.tar.gz', 'world.zip') {
-        if (Test-Path -LiteralPath (Join-Path $bk $w)) { Write-Note "The world as it was before that update is in $bk\$w (not put back; the server guide says how to restore it: $GuideUrl)." }
+        if (Test-Path -LiteralPath (Join-Path $bk $w)) { Write-Note "The world as it was before that update is in $bk\$w (not put back: to restore it, stop the server, rename the world folder, and unpack this in the server folder)." }
     }
     if ($running -and $Cfg.START_COMMAND) { if (-not (Start-AndWatch)) { $code = 1 } }
     elseif ($running) { Write-Note 'Start the server again now.' }
@@ -565,7 +564,7 @@ if (-not $Apply) {
         $info = Get-PackRelease $Release.repository $PackName $Version
         if (-not $info) { Stop-Script "Couldn't get the release from GitHub$(if ($Version) { " (is there a release $Version?)" }). Check the internet connection." }
         if ($info.Version -ne $Release.version) {
-            # A new major version can need a new world (CONTRIBUTING.md), so it's never installed without asking.
+            # A new major version can need a new world, so it's never installed without asking.
             if (-not $Version -and -not $Check -and ($info.Version -split '\.')[0] -ne ($Release.version -split '\.')[0]) {
                 $notes = "https://github.com/$($Release.repository)/releases/tag/v$($info.Version)"
                 if ($Yes) { Stop-Script "$PackName $($info.Version) is a new major version, which may need a new world, so it isn't installed without asking. Read its release notes ($notes), then update with -Version $($info.Version)." }
@@ -703,7 +702,7 @@ if ($get.Count) {
 $java = $null
 if ($needNeoForge) {
     $java = Find-Java ([int]$Release.server_java) ''
-    if (-not $java) { Stop-Script "NeoForge needs Java $($Release.server_java) or newer, and none was found. Install it (see $GuideUrl) and run this again." }
+    if (-not $java) { Stop-Script "NeoForge needs Java $($Release.server_java) or newer, and none was found. Install it (Eclipse Temurin from adoptium.net, for example) and run this again." }
     Write-Note "NeoForge $($NeoForge.version) installer"
     Get-CheckedFile $NeoForge.installer_url (Join-Path $staging 'neoforge-installer.jar') $NeoForge.installer_sha256 'SHA256'
 }

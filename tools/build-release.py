@@ -82,7 +82,7 @@ def repository(args):
 
 def changelog_top(dev=False):
     """The newest dated section of CHANGELOG.md: (its version, its text for the release page). Its heading must be
-    "## [x.y.z] - YYYY-MM-DD", and the file must end with its link reference, as CONTRIBUTING.md describes. Only a dev
+    "## [x.y.z] - YYYY-MM-DD", and the file must end with its link reference. Only a dev
     build may have an "## [Unreleased]" section above it."""
     with open(os.path.join(ROOT, "CHANGELOG.md"), encoding="utf-8") as f:
         text = f.read()
@@ -352,9 +352,6 @@ SERVERS (Java {release['server_java']} or newer)
   Windows:         powershell -ExecutionPolicy Bypass -File server\\update.ps1 -Install
   Then keep it up to date with update.sh (update.bat on Windows) in the server folder or, if the
   installer set up a system service, with <service>-update as root.
-
-Players' guide: https://github.com/{repo}/blob/main/docs/players.md
-Server guide:   https://github.com/{repo}/blob/main/docs/server.md
 """.replace("\r\n", "\n")
 
 

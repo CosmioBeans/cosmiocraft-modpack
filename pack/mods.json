@@ -2266,7 +2266,7 @@
       ],
       "license": "All Rights Reserved",
       "page": "https://github.com/FTBTeam/FTB-Library",
-      "notes": "Library for FTB Teams and FTB Quests (their config screens and the buttons on the inventory screen). Not on Modrinth: only on CurseForge and FTB's own Maven (maven.ftb.dev). An exception to the Modrinth-first rule (see CONTRIBUTING.md): every copy is downloaded straight from FTB's Maven (nothing is re-hosted), and the SHA-512 here matches the Maven's own .sha512 file. Its metadata needs NeoForge 21.1+, Minecraft 1.21.1 and Architectury 13.0.11+ (the pack has 13.0.12)."
+      "notes": "Library for FTB Teams and FTB Quests (their config screens and the buttons on the inventory screen). Not on Modrinth: only on CurseForge and FTB's own Maven (maven.ftb.dev). An exception to the Modrinth-first rule: every copy is downloaded straight from FTB's Maven (nothing is re-hosted), and the SHA-512 here matches the Maven's own .sha512 file. Its metadata needs NeoForge 21.1+, Minecraft 1.21.1 and Architectury 13.0.11+ (the pack has 13.0.12)."
     },
     {
       "name": "FTB Teams",
@@ -2288,7 +2288,7 @@
       ],
       "license": "All Rights Reserved",
       "page": "https://github.com/FTBTeam/FTB-Teams",
-      "notes": "Parties for FTB Quests: party members share quest progress. Open Parties and Claims uses these parties too (primaryPartySystem = ftb_teams on the server). Players make a party with the inventory button or /ftbteams party create <name>. Not on Modrinth: only on CurseForge and FTB's own Maven (maven.ftb.dev). An exception to the Modrinth-first rule (see CONTRIBUTING.md): every copy is downloaded straight from FTB's Maven (nothing is re-hosted), and the SHA-512 here matches the Maven's own .sha512 file. Its metadata needs NeoForge 21.1+, Minecraft 1.21.1 and Architectury 13.0.11+ (the pack has 13.0.12)."
+      "notes": "Parties for FTB Quests: party members share quest progress. Open Parties and Claims uses these parties too (primaryPartySystem = ftb_teams on the server). Players make a party with the inventory button or /ftbteams party create <name>. Not on Modrinth: only on CurseForge and FTB's own Maven (maven.ftb.dev). An exception to the Modrinth-first rule: every copy is downloaded straight from FTB's Maven (nothing is re-hosted), and the SHA-512 here matches the Maven's own .sha512 file. Its metadata needs NeoForge 21.1+, Minecraft 1.21.1 and Architectury 13.0.11+ (the pack has 13.0.12)."
     },
     {
       "name": "FTB Quests",
@@ -2311,7 +2311,7 @@
       ],
       "license": "All Rights Reserved",
       "page": "https://github.com/FTBTeam/FTB-Quests",
-      "notes": "The quest book (chosen over Questlog and Odyssey Quests 2.0.3, which crashes players on a dedicated server). The quests are written in pack/quests/ and built by tools/build-quests.py; the server updater installs them in config/ftbquests/quests/, and the server sends them to players. Open with Alt+J or the button on the inventory screen. Not on Modrinth: only on CurseForge and FTB's own Maven (maven.ftb.dev). An exception to the Modrinth-first rule (see CONTRIBUTING.md): every copy is downloaded straight from FTB's Maven (nothing is re-hosted), and the SHA-512 here matches the Maven's own .sha512 file. Its metadata needs NeoForge 21.1+, Minecraft 1.21.1 and Architectury 13.0.11+ (the pack has 13.0.12)."
+      "notes": "The quest book (chosen over Questlog and Odyssey Quests 2.0.3, which crashes players on a dedicated server). The quests are written in pack/quests/ and built by tools/build-quests.py; the server updater installs them in config/ftbquests/quests/, and the server sends them to players. Open with Alt+J or the button on the inventory screen. Not on Modrinth: only on CurseForge and FTB's own Maven (maven.ftb.dev). An exception to the Modrinth-first rule: every copy is downloaded straight from FTB's Maven (nothing is re-hosted), and the SHA-512 here matches the Maven's own .sha512 file. Its metadata needs NeoForge 21.1+, Minecraft 1.21.1 and Architectury 13.0.11+ (the pack has 13.0.12)."
     },
     {
       "name": "Handcrafted",
