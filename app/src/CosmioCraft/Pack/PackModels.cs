@@ -137,6 +137,9 @@ internal sealed class PackSetting
 
     /// <summary>The value as TOML text, for example "true" or "\"ftb_teams\"".</summary>
     public string Value { get; init; } = string.Empty;
+
+    /// <summary>Why the pack sets it, in a sentence the player can read.</summary>
+    public string Why { get; init; } = string.Empty;
 }
 
 /// <summary>settings.json.</summary>

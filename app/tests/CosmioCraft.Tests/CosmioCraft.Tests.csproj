@@ -36,5 +36,7 @@
     <None Include="..\..\..\pack\mods.json" Link="Fixtures\pack\mods.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\..\pack\keybinds.json" Link="Fixtures\pack\keybinds.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\..\pack\settings.json" Link="Fixtures\pack\settings.json" CopyToOutputDirectory="PreserveNewest" />
+    <!-- The PowerShell menu's clash rules, which build-release.py also reads; the app must use the same ones. -->
+    <None Include="..\..\..\client\Set-PackDefaults.ps1" Link="Fixtures\client\Set-PackDefaults.ps1" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

@@ -210,6 +210,7 @@ internal static class PackReader
                 Section = Str(s, "section", file, where, allowEmpty: true),
                 Key = Str(s, "key", file, where),
                 Value = Str(s, "value", file, where),
+                Why = s.GetString("why") ?? string.Empty,
             };
             if (!IsSafeRelativePath(setting.File) || !setting.File.EndsWith(".toml", StringComparison.OrdinalIgnoreCase))
             {
