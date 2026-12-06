@@ -25,6 +25,9 @@ internal static class NativeMethods
     [return: MarshalAs(UnmanagedType.Bool)]
     public static extern bool CloseHandle(IntPtr handle);
 
+    [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
+    public static extern int SHGetKnownFolderPath([MarshalAs(UnmanagedType.LPStruct)] Guid folderId, uint flags, IntPtr token, out IntPtr path);
+
     [DllImport("rstrtmgr.dll", CharSet = CharSet.Unicode)]
     public static extern int RmStartSession(out uint sessionHandle, int sessionFlags, StringBuilder sessionKey);
 

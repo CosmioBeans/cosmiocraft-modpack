@@ -188,6 +188,42 @@ internal sealed class LauncherProfiles
         return removed;
     }
 
+    /// <summary>Other installations on a given version, as (file, key, name): a "NeoForge" one the installer left.</summary>
+    public IReadOnlyList<(string File, string Key, string Name)> ProfilesOnVersion(string versionId)
+    {
+        var found = new List<(string, string, string)>();
+        foreach (var file in ExistingFiles)
+        {
+            JsonObject? profiles;
+            try
+            {
+                profiles = Read(file).GetObject("profiles");
+            }
+            catch (LauncherFileException)
+            {
+                continue;
+            }
+
+            if (profiles is null) continue;
+            foreach (var pair in profiles)
+            {
+                if (string.Equals(pair.Key, ProfileKey, StringComparison.OrdinalIgnoreCase)) continue;
+                if (pair.Value is JsonObject p && p.GetString("lastVersionId") == versionId) found.Add((file, pair.Key, p.GetString("name") ?? pair.Key));
+            }
+        }
+
+        return found;
+    }
+
+    /// <summary>Removes one installation from one profiles file.</summary>
+    public static bool RemoveProfile(string file, string key)
+    {
+        var root = Read(file);
+        if (root.GetObject("profiles")?.Remove(key) != true) return false;
+        Write(file, root);
+        return true;
+    }
+
     private static JsonObject Read(string file)
     {
         string text;

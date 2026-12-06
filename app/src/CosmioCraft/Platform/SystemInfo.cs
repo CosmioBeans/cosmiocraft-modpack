@@ -51,6 +51,26 @@ internal static class SystemInfo
         return found;
     }
 
+    /// <summary>The player's Downloads folder (wherever they moved it).</summary>
+    public static string DownloadsFolder()
+    {
+        var downloads = new Guid("374DE290-123F-4565-9164-39C4925E467B");
+        if (NativeMethods.SHGetKnownFolderPath(downloads, 0, IntPtr.Zero, out var pointer) == 0)
+        {
+            try
+            {
+                var path = System.Runtime.InteropServices.Marshal.PtrToStringUni(pointer);
+                if (!string.IsNullOrEmpty(path)) return path!;
+            }
+            finally
+            {
+                System.Runtime.InteropServices.Marshal.FreeCoTaskMem(pointer);
+            }
+        }
+
+        return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
+    }
+
     /// <summary>True if <paramref name="path"/> is <paramref name="folder"/> or inside it.</summary>
     public static bool IsInside(string path, string folder)
     {
