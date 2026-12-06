@@ -32,5 +32,9 @@
 
   <ItemGroup>
     <None Include="Fixtures\**\*" CopyToOutputDirectory="PreserveNewest" />
+    <!-- The real pack data, so the tests check what players will actually get. -->
+    <None Include="..\..\..\pack\mods.json" Link="Fixtures\pack\mods.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\..\pack\keybinds.json" Link="Fixtures\pack\keybinds.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\..\pack\settings.json" Link="Fixtures\pack\settings.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
