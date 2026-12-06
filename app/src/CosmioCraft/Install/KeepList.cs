@@ -25,10 +25,13 @@ internal static class KeepList
         // Files
         "options.txt", "servers.dat", "hotbar.nbt", "command_history.txt",
 
-        // Settings that belong to the player, not the pack
-        "config/voicechat", "config/jei/world", "config/jei/jei-client.ini", "config/iris.properties", "config/sodium-options.json",
-        "config/sodium-extra-options.json", "config/xaero", "config/pingwheel.json", "config/MouseTweaks.cfg",
-        "config/ftbquests-client.snbt", "config/jade",
+        // Settings that belong to the player, not the pack. Checked in December 2026 against the pack's jars and a real
+        // install: JEI 19 keeps its settings in config/jei/client and bookmarks under config/jei/world; Xaero's maps
+        // keep theirs in config/xaero, plus the HUD layout in xaerohud.txt; emotecraft_emote_map.json is the emote wheel.
+        "config/voicechat", "config/jei/client", "config/jei/world", "config/iris.properties", "config/sodium-options.json",
+        "config/sodium-extra-options.json", "config/xaero", "config/xaerohud.txt", "config/pingwheel.json",
+        "config/MouseTweaks.cfg", "config/ftbquests-client.snbt", "config/jade", "config/emotecraft.json",
+        "config/emotecraft_emote_map.json",
     };
 
     /// <summary>The items that exist in <paramref name="gameDir"/> and aren't empty.</summary>

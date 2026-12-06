@@ -14,7 +14,11 @@ namespace CosmioCraft.Game;
 /// </summary>
 internal static class Detection
 {
-    /// <summary>Process names of the Minecraft Launcher (old and Microsoft Store) and SKlauncher.</summary>
+    /// <summary>
+    /// Process names of the launchers: MinecraftLauncher.exe (the old standalone launcher), Minecraft.exe (the
+    /// Microsoft Store launcher, which GameLaunchHelper.exe starts; seen in package 2.6.2.0) and SKlauncher.
+    /// GameLaunchHelper itself isn't listed: every Xbox PC game, Bedrock included, has one.
+    /// </summary>
     public static readonly IReadOnlyList<string> LauncherProcessNames = new[] { "MinecraftLauncher", "Minecraft", "SKlauncher" };
 
     /// <summary>

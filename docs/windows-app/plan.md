@@ -283,12 +283,12 @@ For an install that Repair can't fix, such as a folder full of unknown files aft
 4. Copy the player's things back from the old folder. The list:
    - **Whole folders:** `saves`, `screenshots`, `schematics`, `resourcepacks` (only packs the pack doesn't ship), `shaderpacks` (with their `.txt` settings), `xaero` (and the older `XaeroWaypoints`, `XaeroWorldMap`), `Distant_Horizons_server_data`, `exposures`, `emotes`, `paintings`.
    - **Files:** `options.txt`, `servers.dat`, `hotbar.nbt`, `command_history.txt`.
-   - **Player-owned config:** `config/voicechat/`, `config/jei/world/`, `config/jei/jei-client.ini`, `config/iris.properties`, `config/sodium-options.json`, `config/sodium-extra-options.json`, `config/xaero/`, `config/pingwheel.json`, `config/MouseTweaks.cfg`, `config/ftbquests-client.snbt`, `config/jade/`.
+   - **Player-owned config:** `config/voicechat/`, `config/jei/client/`, `config/jei/world/`, `config/iris.properties`, `config/sodium-options.json`, `config/sodium-extra-options.json`, `config/xaero/`, `config/xaerohud.txt`, `config/pingwheel.json`, `config/MouseTweaks.cfg`, `config/ftbquests-client.snbt`, `config/jade/`, `config/emotecraft.json`, `config/emotecraft_emote_map.json`.
    - **The records:** `cosmiocraft-installer.json`'s key and setting records, so the player's key changes stay theirs.
 5. The player starts the game and checks it.
 6. Only then, on their OK, does the old folder go to the Recycle Bin. Until then it stays, and the app shows where.
 
-The config names marked unverified in the research are checked on a real install before this ships (section 12).
+The config names were checked in December 2026 against the pack's jars and a real install (section 12).
 
 ## 6. Servers
 
@@ -429,10 +429,16 @@ Numbers are from [research/powershell-client.md](research/powershell-client.md) 
 - **SKlauncher:** does it list installations from `launcher_profiles.json`? Its docs imply it, but nobody has confirmed it. Test on a PC with SKlauncher: the owner's PC only has the Store launcher.
 - **Locked files:** does NeoForge keep `mods\*.jar` open for the whole session, so the Restart Manager check sees the game? Test with the game running.
 - **The Store launcher's process name(s)** on current Windows 11.
+  *Answer (December 2026, package 2.6.2.0):* the package starts `GameLaunchHelper.exe`, which runs `Minecraft.exe`, so
+  the process is "Minecraft". Bedrock is `Minecraft.Windows.exe`, so it isn't mistaken for the launcher.
+  `GameLaunchHelper` isn't checked: every Xbox PC game has one.
 - **Config file names** marked unverified in minecraft-launchers.md section 6, before the clean-reinstall keep list ships.
+  *Answer:* checked against the pack's jars and a real install. JEI 19 keeps its settings in `config/jei/client/`, not
+  `config/jei/jei-client.ini`. The keep list also gained `config/xaerohud.txt` and Emotecraft's two files (section 5.3).
 - **Inno on CI:** is Inno Setup preinstalled on GitHub's Windows runners, or does the workflow install it?
-  *Answer:* not on every image, so `check.yml` and `app-release.yml` install it with Chocolatey and use the newest
-  `ISCC.exe` they find.
+  *Answer:* `windows-latest` has Inno Setup 6.7.1 (seen on CI in December 2026). The workflows still run
+  `choco install innosetup`, which does nothing there and installs it on an image without it, and use the newest
+  `Inno Setup N` folder. The script works with 6.7 and 7.x. CI also installs and uninstalls the built setup.
 - **SignPath:** will they accept a young project, and Inno's uninstaller stub? Ask when applying.
 
 ## 13. Decisions needed from the owner

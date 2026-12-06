@@ -63,11 +63,12 @@ jobs:
         run: |
           choco install innosetup --yes --no-progress
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          # The same choice as check.yml: the newest "Inno Setup N" folder. ISCC's output names the exact version.
           $iscc = Get-ChildItem "$env:ProgramFiles\Inno Setup*\ISCC.exe", "${env:ProgramFiles(x86)}\Inno Setup*\ISCC.exe" -ErrorAction SilentlyContinue |
-            Sort-Object { [version]$_.VersionInfo.FileVersion } -Descending | Select-Object -First 1
+            Sort-Object { $_.Directory.Name } -Descending | Select-Object -First 1
           if (-not $iscc) { Write-Host "::error::ISCC.exe not found after installing Inno Setup"; exit 1 }
-          Write-Host "Inno Setup $($iscc.VersionInfo.FileVersion): $($iscc.FullName)"
-          & $iscc.FullName /Q "/DAppVersion=$env:VERSION" "/DAppBin=$PWD\artifacts\app" "/O$PWD\artifacts\installer" app\installer\CosmioCraft.iss
+          Write-Host "Using $($iscc.FullName)"
+          & $iscc.FullName "/DAppVersion=$env:VERSION" "/DAppBin=$PWD\artifacts\app" "/O$PWD\artifacts\installer" app\installer\CosmioCraft.iss
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Checksums and release notes

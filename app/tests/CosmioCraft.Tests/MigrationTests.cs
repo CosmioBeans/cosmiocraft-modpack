@@ -92,6 +92,11 @@ public class KeepListTests
         temp.Write(Path.Combine("CosmioCraft", "saves", "World 1", "level.dat"), "w");
         temp.Write(Path.Combine("CosmioCraft", "servers.dat"), "s");
         temp.Write(Path.Combine("CosmioCraft", "config", "jei", "world", "x.ini"), "j");
+        // Where JEI 19, Xaero's maps and Emotecraft keep the player's settings (seen on a real install).
+        temp.Write(Path.Combine("CosmioCraft", "config", "jei", "client", "default", "jei-client.ini"), "c");
+        temp.Write(Path.Combine("CosmioCraft", "config", "xaero", "minimap", "client.cfg"), "m");
+        temp.Write(Path.Combine("CosmioCraft", "config", "xaerohud.txt"), "h");
+        temp.Write(Path.Combine("CosmioCraft", "config", "emotecraft_emote_map.json"), "e");
         temp.Write(Path.Combine("CosmioCraft", "config", "pack-owned.toml"), "p");
         temp.Write(Path.Combine("CosmioCraft", "mods", "junk.jar"), "junk");
         Directory.CreateDirectory(Path.Combine(game, "screenshots"));
@@ -114,6 +119,10 @@ public class KeepListTests
         Assert.Contains("config/jei/world", copied);
         Assert.DoesNotContain("screenshots", copied);
         Assert.True(File.Exists(Path.Combine(game, "saves", "World 1", "level.dat")));
+        Assert.True(File.Exists(Path.Combine(game, "config", "jei", "client", "default", "jei-client.ini")));
+        Assert.True(File.Exists(Path.Combine(game, "config", "xaero", "minimap", "client.cfg")));
+        Assert.True(File.Exists(Path.Combine(game, "config", "xaerohud.txt")));
+        Assert.True(File.Exists(Path.Combine(game, "config", "emotecraft_emote_map.json")));
         Assert.False(File.Exists(Path.Combine(game, "config", "pack-owned.toml")));
         Assert.False(File.Exists(Path.Combine(game, "mods", "junk.jar")));
         Assert.Contains("key_" + key.Name + ":key.keyboard.f9\n", File.ReadAllText(Path.Combine(game, "options.txt")));

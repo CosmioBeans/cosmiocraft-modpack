@@ -9,7 +9,7 @@ and the research behind it are in [docs/windows-app](../docs/windows-app/plan.md
 | Path | What it is |
 | --- | --- |
 | `src/CosmioCraft/` | The app: one WinForms program on .NET Framework 4.8 |
-| `tests/CosmioCraft.Tests/` | xUnit tests: the core against stand-in game folders and a stand-in GitHub, and every page and dialog drawn in both languages |
+| `tests/CosmioCraft.Tests/` | xUnit tests: the core against stand-in game folders and a stand-in GitHub, every page and dialog drawn in both languages, and the PowerShell menu's scripts run next to the app on the same folders (keys, settings and the mods plan must come out the same) |
 | `installer/` | The Inno Setup script that makes `CosmioCraft-Setup.exe` |
 | `CHANGELOG.md` | The app's own versions (tags `app-vX.Y.Z`) |
 
