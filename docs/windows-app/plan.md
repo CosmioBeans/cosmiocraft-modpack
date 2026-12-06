@@ -137,9 +137,9 @@ Section numbers in brackets point into [research/powershell-client.md](research/
 ### 4.6 Is the game or a launcher open?
 
 - **The game:** the Windows Restart Manager is asked which processes have the game folder's files open: a few `mods\*.jar` files plus `logs\latest.log`.
-  - Java holds jars open without delete sharing, so a running game shows up.
-  - If the Restart Manager fails, the app tries to open those files with no sharing.
-  - It checks again right before any step that changes files.
+  - NeoForge keeps the jars open for the whole session. The Restart Manager lists every program with a file open, whatever its sharing, so a running game shows up.
+  - If the Restart Manager fails, the app tries to open those files with no sharing, which fails while anything has them open.
+  - It checks again right before any step that changes files. This check is the only guard: Java shares the jars for delete, so Windows would let the app replace them under a running game (section 12).
 - **Launchers:**
   - by process name: `MinecraftLauncher`, the Store launcher's `Minecraft`, `SKlauncher`;
   - SKlauncher's `javaw.exe` is recognised by its file path under `%APPDATA%\sklauncher`.
@@ -427,7 +427,34 @@ Numbers are from [research/powershell-client.md](research/powershell-client.md) 
 ## 12. To check before or during phase 1
 
 - **SKlauncher:** does it list installations from `launcher_profiles.json`? Its docs imply it, but nobody has confirmed it. Test on a PC with SKlauncher: the owner's PC only has the Store launcher.
+  *Answer (December 2026, from SKlauncher's own docs; still to see on a beta tester's PC):*
+  - SKlauncher 3.2, the stable version, reads and writes the official launcher's `launcher_profiles.json` in
+    `%APPDATA%\.minecraft` ([docs.skmedix.pl/virus](https://docs.skmedix.pl/virus)).
+  - For NeoForge, its docs say to run the NeoForge installer, then pick the NeoForge installation in SKlauncher
+    ([modding/mod-loaders/neoforge](https://docs.skmedix.pl/modding/mod-loaders/neoforge)).
+  - The same page warns that SKlauncher reads the installations only when it starts, and can drop one added while it
+    is open. The app already refuses to change launcher files while SKlauncher is open (section 4.6).
+  - The Setup build keeps only `SKlauncher.jar` and its Java in `%APPDATA%\sklauncher`
+    ([faq/launcher-related](https://docs.skmedix.pl/faq/launcher-related)). That's where the app looks for its
+    `javaw.exe`. SKlauncher's own settings and login are in `.minecraft\sklauncher`. A player who runs the bare jar
+    with their own Java isn't seen. The scripts found it by reading command lines, which the app doesn't do.
+  - SKlauncher 4.0 is in open beta. It keeps its own instances in `%APPDATA%\.sklauncher\instances` and copies
+    installations in, once, from the official launcher's file: Library, Import, From launcher, Official launcher
+    ([4.0/getting-started/migrating](https://docs.skmedix.pl/4.0/getting-started/migrating)). The docs say
+    importing copies the files, so the app's later updates wouldn't reach the copy. The beta guide therefore tells
+    4.0 players to make a NeoForge instance in SKlauncher and choose "Another launcher" with that instance's folder,
+    like Prism. This is untested: a tester with 4.0 should try it.
 - **Locked files:** does NeoForge keep `mods\*.jar` open for the whole session, so the Restart Manager check sees the game? Test with the game running.
+  *Answer (December 2026, from the loader's source and a local test; one look with the real game during the beta):*
+  - **Yes, the jars stay open.** NeoForge 1.21.1's loader (FancyModLoader with securejarhandler 3.0.7) opens each mod
+    jar as a Java zip file system and keeps it open for the session. Mod resources are read through it too.
+  - **They aren't locked against replacement.** On Windows, Java's newer file API shares files for delete by default
+    (JDK 21 `WindowsChannelFactory`). So a jar can be deleted or replaced while the game runs, and the game keeps the
+    old contents until it quits. The older `java.util.zip.ZipFile` would block it. A test holding a jar the way the
+    loader does confirmed both.
+  - **The check still sees the game.** The Restart Manager lists every holder whatever the sharing, and the
+    no-sharing fallback still fails (`LauncherTests.AModJarTheGameHoldsIsSeenThoughItCouldBeReplaced`). But a failing
+    move can't stand in for the check, which runs right before every step that changes files (section 4.6).
 - **The Store launcher's process name(s)** on current Windows 11.
   *Answer (December 2026, package 2.6.2.0):* the package starts `GameLaunchHelper.exe`, which runs `Minecraft.exe`, so
   the process is "Minecraft". Bedrock is `Minecraft.Windows.exe`, so it isn't mistaken for the launcher.

@@ -315,6 +315,10 @@ public class ScriptComparisonTests
             RedirectStandardOutput = true,
             RedirectStandardError = true,
         };
+
+        // Started from PowerShell 7 (as on CI), the module path lists PowerShell 7's own modules first, and Windows
+        // PowerShell then can't load Get-FileHash. Without the variable it uses its own default path, as players' PCs do.
+        info.EnvironmentVariables.Remove("PSModulePath");
         using var process = Process.Start(info)!;
         var stdout = process.StandardOutput.ReadToEndAsync();
         var stderr = process.StandardError.ReadToEnd();

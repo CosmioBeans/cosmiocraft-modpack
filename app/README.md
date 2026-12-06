@@ -3,6 +3,8 @@
 A Windows program for players. It installs, updates, repairs and removes the
 CosmioCraft pack, and replaces the PowerShell menu in `client/`. The plan
 and the research behind it are in [docs/windows-app](../docs/windows-app/plan.md).
+Players testing the beta follow [docs/app-beta.md](../docs/app-beta.md)
+([en español](../docs/app-beta.es.md)).
 
 ## Layout
 

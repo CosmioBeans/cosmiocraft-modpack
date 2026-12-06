@@ -296,6 +296,24 @@ public class PlatformTests
     }
 
     [Fact]
+    public void AModJarTheGameHoldsIsSeenThoughItCouldBeReplaced()
+    {
+        // NeoForge 1.21.1 keeps each mod jar open through Java's zip file system, which on Windows shares it for
+        // delete too: the jar could be replaced while the game runs, so the app can't count on a failing move.
+        // Both of the app's checks must still see the open jar.
+        using var temp = new TempFolder();
+        var jar = temp.Write(Path.Combine("mods", "a.jar"), "x");
+        using (new FileStream(jar, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
+        {
+            var holders = RestartManager.WhoHasOpen(new[] { jar })!;
+            Assert.Contains(holders, h => h.Id == System.Diagnostics.Process.GetCurrentProcess().Id);
+
+            // The fallback when the Restart Manager doesn't answer: an open with no sharing fails.
+            Assert.Throws<IOException>(() => new FileStream(jar, FileMode.Open, FileAccess.Read, FileShare.None).Dispose());
+        }
+    }
+
+    [Fact]
     public void MemoryIsKnown()
     {
         Assert.True(SystemInfo.TotalMemoryBytes() > 1UL << 30);

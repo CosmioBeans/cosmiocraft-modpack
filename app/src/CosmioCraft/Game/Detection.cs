@@ -23,7 +23,9 @@ internal static class Detection
 
     /// <summary>
     /// The names of programs that have the game folder's files open (Minecraft keeps logs\latest.log and its mod
-    /// jars open while it runs). Empty if the game isn't running there.
+    /// jars open while it runs). Empty if the game isn't running there. NeoForge opens the jars through Java's zip
+    /// file system, which shares them for delete, so a jar could be replaced under a running game: this check, not
+    /// a failing move, is what keeps the game folder safe.
     /// </summary>
     public static IReadOnlyList<string> GameUsing(string gameDir)
     {
