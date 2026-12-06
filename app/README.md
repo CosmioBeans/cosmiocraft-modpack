@@ -36,7 +36,9 @@ ISCC /DAppVersion=0.1.0 /DAppBin=$PWD\artifacts\app /O$PWD\artifacts\installer a
 ```
 
 CI does all of this on every push (`.github/workflows/check.yml`), and
-`app-vX.Y.Z` tags publish the installer (`app-release.yml`).
+`app-vX.Y.Z` tags publish the installer (`app-release.yml`). Each CI run also
+installs and uninstalls the setup it built, then keeps it for 14 days under the
+run's *Artifacts*, so a branch can be tried before a release.
 
 ## Rules for this project
 

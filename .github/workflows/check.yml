@@ -198,3 +198,13 @@ jobs:
           Test-That (-not (Test-Path -LiteralPath $data)) "uninstall removed $data"
           Test-That (-not (Test-Path -LiteralPath $key)) "uninstall removed the Apps & features entry"
           if ($failed) { Get-Content artifacts\install.log -Tail 60; exit 1 }
+
+      # The setup that just passed the checks above, for trying a branch's build before it is released (the run's
+      # page on GitHub, under Artifacts; or gh run download).
+      - name: Keep the setup
+        uses: actions/upload-artifact@v7
+        with:
+          name: CosmioCraft-Setup
+          path: artifacts/installer/CosmioCraft-Setup.exe
+          retention-days: 14
+          if-no-files-found: error
