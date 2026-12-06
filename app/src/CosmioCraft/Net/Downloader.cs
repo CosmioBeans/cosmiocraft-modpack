@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Net;
@@ -47,6 +48,9 @@ internal sealed class DownloadException : Exception
 
     /// <summary>Trying again can't help (for example the site isn't allowed).</summary>
     public bool Permanent { get; }
+
+    /// <summary>Set when GitHub's hourly request limit for this network is used up: when it starts again.</summary>
+    public DateTimeOffset? RateLimitResets { get; init; }
 }
 
 /// <summary>
@@ -306,6 +310,12 @@ internal sealed class Downloader : IDisposable
                 continue;
             }
 
+            if ((code == 403 || code == 429) && RateLimitReset(response) is DateTimeOffset resets)
+            {
+                response.Dispose();
+                throw new DownloadException(url.ToString(), "GitHub's hourly request limit for this network is used up", permanent: true) { RateLimitResets = resets };
+            }
+
             if (!response.IsSuccessStatusCode)
             {
                 var problem = $"the site answered {code} {response.ReasonPhrase}";
@@ -317,6 +327,18 @@ internal sealed class Downloader : IDisposable
         }
 
         throw new DownloadException(url.ToString(), "too many redirects", permanent: true);
+    }
+
+    /// <summary>GitHub's "X-RateLimit-Remaining: 0" plus "X-RateLimit-Reset: unix seconds", or null.</summary>
+    private static DateTimeOffset? RateLimitReset(HttpResponseMessage response)
+    {
+        static string? Header(HttpResponseMessage r, string name) =>
+            r.Headers.TryGetValues(name, out var values) ? values.FirstOrDefault() : null;
+
+        if (Header(response, "X-RateLimit-Remaining") != "0") return null;
+        return long.TryParse(Header(response, "X-RateLimit-Reset"), NumberStyles.None, CultureInfo.InvariantCulture, out var seconds)
+            ? DateTimeOffset.FromUnixTimeSeconds(seconds)
+            : DateTimeOffset.UtcNow.AddHours(1);
     }
 
     private static string Describe(Exception e) => e switch

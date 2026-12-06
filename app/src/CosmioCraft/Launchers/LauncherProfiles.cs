@@ -170,6 +170,27 @@ internal sealed class LauncherProfiles
         }
     }
 
+    /// <summary>True if some profiles file has the pack's installation.</summary>
+    public bool HasPackProfile => ExistingFiles.Any(file => Read(file).GetObject("profiles")?.FindKeyIgnoreCase(ProfileKey) != null);
+
+    /// <summary>Changes only the memory of the pack's installation, in every file that has it. True if one was there.</summary>
+    public bool SetPackMemory(int memoryGB)
+    {
+        var changed = false;
+        foreach (var file in ExistingFiles)
+        {
+            var root = Read(file);
+            var profiles = root.GetObject("profiles");
+            var key = profiles?.FindKeyIgnoreCase(ProfileKey);
+            if (key is null || profiles![key] is not JsonObject profile) continue;
+            profile.Set("javaArgs", Memory.WithGB(profile.GetString("javaArgs"), memoryGB));
+            Write(file, root);
+            changed = true;
+        }
+
+        return changed;
+    }
+
     /// <summary>Removes the pack's installation from every profiles file. True if one was there.</summary>
     public bool RemovePackProfile()
     {

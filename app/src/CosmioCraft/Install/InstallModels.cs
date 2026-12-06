@@ -29,7 +29,7 @@ internal sealed class InstallOptions
     public IReadOnlyCollection<string> Extras { get; init; } = Array.Empty<string>();
 
     /// <summary>The player agreed to download Java 21 if the PC has none.</summary>
-    public bool AllowJavaDownload { get; init; }
+    public bool AllowJavaDownload { get; set; }
 }
 
 /// <summary>What an install will do, worked out before anything changes.</summary>

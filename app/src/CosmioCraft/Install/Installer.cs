@@ -64,7 +64,7 @@ internal sealed class Installer
         progress?.Report(new InstallStatus(InstallStage.Checking));
         if (usesLauncher && !Directory.Exists(o.MinecraftDir))
         {
-            throw new InstallProblem(InstallProblemKind.NoMinecraftFolder, "There's no Minecraft folder at " + o.MinecraftDir + ".");
+            throw new InstallProblem(InstallProblemKind.NoMinecraftFolder, "There's no Minecraft folder at " + o.MinecraftDir + ".", o.MinecraftDir);
         }
 
         var profiles = new LauncherProfiles(o.MinecraftDir);
@@ -237,14 +237,21 @@ internal sealed class Installer
         return new InstallPlan(pack, options, state, mods, needNeoForge, memory);
     }
 
-    private void EnsureClosed(InstallOptions o)
+    /// <summary>Throws <see cref="GameOpenException"/> if the game uses the folder, or (if asked) a launcher is open.</summary>
+    public void EnsureClosed(string? gameDir, bool launchers)
     {
-        var game = env.GameUsing(o.GameDir);
-        if (game.Count > 0) throw new GameOpenException(game, game: true);
-        if (o.Launcher == LauncherKind.Other) return;
-        var launchers = env.OpenLaunchers();
-        if (launchers.Count > 0) throw new GameOpenException(launchers, game: false);
+        if (gameDir != null && Directory.Exists(gameDir))
+        {
+            var game = env.GameUsing(gameDir);
+            if (game.Count > 0) throw new GameOpenException(game, game: true);
+        }
+
+        if (!launchers) return;
+        var open = env.OpenLaunchers();
+        if (open.Count > 0) throw new GameOpenException(open, game: false);
     }
+
+    private void EnsureClosed(InstallOptions o) => EnsureClosed(o.GameDir, o.Launcher != LauncherKind.Other);
 
     private static void PlaceMods(InstallPlan plan, string staging, string stamp, InstallResult result)
     {

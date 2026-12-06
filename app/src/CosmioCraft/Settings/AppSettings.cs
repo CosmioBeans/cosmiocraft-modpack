@@ -33,6 +33,20 @@ internal sealed class AppSettings
         set => SetOrRemove("gameDir", value);
     }
 
+    /// <summary>A Minecraft folder other than %APPDATA%\.minecraft, or null for that one.</summary>
+    public string? MinecraftDir
+    {
+        get => root.GetString("minecraftDir");
+        set => SetOrRemove("minecraftDir", value);
+    }
+
+    /// <summary>After a clean reinstall: the old game folder, kept until the player says the new one works.</summary>
+    public string? ReinstallBackup
+    {
+        get => root.GetString("reinstallBackup");
+        set => SetOrRemove("reinstallBackup", value);
+    }
+
     /// <summary>"en" or "es", or null to follow Windows.</summary>
     public string? Language
     {
@@ -70,6 +84,11 @@ internal sealed class AppSettings
                 if (Launcher is null && LauncherKinds.FromId(old.GetString("launcher")) is LauncherKind kind) Launcher = kind;
                 var dir = old.GetString("gameDir");
                 if (GameDir is null && !string.IsNullOrWhiteSpace(dir)) GameDir = dir;
+                var minecraft = old.GetString("minecraftDir");
+                if (MinecraftDir is null && !string.IsNullOrWhiteSpace(minecraft) && !SameFolder(minecraft!, Game.GameFolders.MinecraftDir))
+                {
+                    MinecraftDir = minecraft;
+                }
             }
         }
         catch (JsonException e)
@@ -81,6 +100,18 @@ internal sealed class AppSettings
         File.Delete(stateFile);
         Log.Info("Imported and removed the old menu's state.json.");
         return true;
+    }
+
+    private static bool SameFolder(string a, string b)
+    {
+        try
+        {
+            return string.Equals(Path.GetFullPath(a).TrimEnd('\\'), Path.GetFullPath(b).TrimEnd('\\'), StringComparison.OrdinalIgnoreCase);
+        }
+        catch (Exception e) when (e is ArgumentException || e is NotSupportedException || e is PathTooLongException)
+        {
+            return false;
+        }
     }
 
     private void SetOrRemove(string key, string? value)
