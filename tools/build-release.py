@@ -42,6 +42,10 @@ STATUSES = {"included", "optional", "proposed", "rejected"}
 SIDES = {"client", "server", "both"}
 MIRRORS = ["config/ftbquests/quests"]
 CRLF = (".ps1", ".cmd", ".txt")
+# release.json fields the Windows app reads (docs/windows-app/plan.md section 4.1). FORMAT goes up when release.json
+# changes in a way older apps would misread; APP_MIN is the oldest app version that can install this pack version.
+RELEASE_FORMAT = 2
+APP_MIN = "0.1.0"
 # settings.json: one key in one [section] of a TOML file ("" is the top of the file), and what each entry holds.
 SETTING_FIELDS = ("file", "section", "key", "value", "why")
 TOML_SECTION = re.compile(r"(?:[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*)?")
@@ -285,6 +289,7 @@ def build_folder(version, repo, manifest, keybinds, settings, stage):
         "neoforge": {"version": loader["version"], "installer_url": loader["installer_url"],
                      "installer_sha256": loader["installer_sha256"]},
         "client_java": manifest["java"]["client"], "server_java": manifest["java"]["server"],
+        "format": RELEASE_FORMAT, "app_min": APP_MIN,
     }
     files["pack/release.json"] = (json.dumps(release, indent=2) + "\n").encode()
     env = {"NAME": name, "VERSION": version, "REPOSITORY": repo, "MINECRAFT": manifest["minecraft"],

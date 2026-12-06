@@ -39,6 +39,8 @@ jobs:
           export SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)"
           python tools/build-release.py "${GITHUB_REF_NAME#v}"
 
+      # --latest: the menu and the server updaters ask for /releases/latest, which must always be the newest pack
+      # release, never an app release (app-release.yml).
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
@@ -46,4 +48,4 @@ jobs:
           version="${GITHUB_REF_NAME#v}"
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
             "dist/CosmioCraft-$version.zip" "dist/CosmioCraft-$version.tar.gz" dist/SHA256SUMS \
-            --title "CosmioCraft $version" --notes-file dist/release-notes.md --verify-tag
+            --title "CosmioCraft $version" --notes-file dist/release-notes.md --verify-tag --latest
