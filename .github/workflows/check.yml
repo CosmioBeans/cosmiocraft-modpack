@@ -197,6 +197,7 @@ jobs:
           Test-That (-not (Test-Path -LiteralPath $link)) "uninstall removed the Start menu shortcut"
           Test-That (-not (Test-Path -LiteralPath $data)) "uninstall removed $data"
           Test-That (-not (Test-Path -LiteralPath $key)) "uninstall removed the Apps & features entry"
+          if (Test-Path -LiteralPath $app) { Get-ChildItem -LiteralPath $app -Force -Recurse | ForEach-Object { "left: $($_.FullName)" } }
           if ($failed) { Get-Content artifacts\install.log -Tail 60; exit 1 }
 
       # The setup that just passed the checks above, for trying a branch's build before it is released (the run's

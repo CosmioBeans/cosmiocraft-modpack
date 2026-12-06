@@ -46,7 +46,8 @@ AppMutex=Local\CosmioCraftApp
 CloseApplications=yes
 RestartApplications=no
 
-; Spanish Windows gets the Spanish wizard; anything else gets English. No language question.
+; Spanish Windows gets the Spanish wizard and English Windows the English one, with no question; any other
+; language is asked which of the two it wants.
 ShowLanguageDialog=auto
 WizardStyle=modern dynamic
 OutputBaseFilename=CosmioCraft-Setup
@@ -74,6 +75,11 @@ Type: files; Name: "{app}\KEYBINDS.txt"
 Type: filesandordirs; Name: "{app}.new"
 Type: filesandordirs; Name: "{app}.old"
 Type: filesandordirs; Name: "{app}.old-*"
+
+[Dirs]
+; The uninstaller only removes folders that Setup created. For players who had the menu, the folder was already
+; there, so without this an empty folder would stay behind (CI's install and uninstall check caught it).
+Name: "{app}"; Flags: uninsalwaysuninstall
 
 [Files]
 Source: "{#AppBin}\CosmioCraft.exe"; DestDir: "{app}"; Flags: ignoreversion
