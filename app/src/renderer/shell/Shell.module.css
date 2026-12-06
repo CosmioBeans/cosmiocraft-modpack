@@ -1,0 +1,10 @@
+.shell {
+  display: grid;
+  grid-template-columns: 232px minmax(0, 1fr);
+  height: 100%;
+}
+
+.main {
+  overflow-y: auto;
+  padding: 56px 56px 48px;
+}

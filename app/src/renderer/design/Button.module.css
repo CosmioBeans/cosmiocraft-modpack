@@ -1,0 +1,102 @@
+.button {
+  --face: var(--button);
+  --face-hover: var(--button-hover);
+  --edge-color: var(--button-edge);
+  --ink: var(--text);
+  --ring: inset 0 0 0 1px var(--line-strong);
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 20px var(--edge);
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--face);
+  box-shadow:
+    var(--ring),
+    inset 0 calc(-1 * var(--edge)) 0 var(--edge-color);
+  color: var(--ink);
+  font: 700 16px/1.2 var(--font-body);
+  cursor: pointer;
+  transition:
+    padding var(--press),
+    box-shadow var(--press);
+}
+
+.large {
+  min-height: 56px;
+  padding-inline: 28px;
+  font-size: 17px;
+}
+
+.button:hover:not(:disabled) {
+  background: var(--face-hover);
+}
+
+/* The edge halves and the label sinks by the same amount, so nothing around the button moves. */
+.button:active:not(:disabled) {
+  padding-top: 2px;
+  padding-bottom: 2px;
+  box-shadow:
+    var(--ring),
+    inset 0 -2px 0 var(--edge-color);
+}
+
+.primary,
+.warning,
+.danger {
+  --ring: 0 0 0 0 transparent;
+}
+
+.primary {
+  --face: var(--accent);
+  --face-hover: var(--accent-hover);
+  --edge-color: var(--accent-edge);
+  --ink: var(--accent-ink);
+}
+
+.warning {
+  --face: var(--warn);
+  --face-hover: var(--warn-hover);
+  --edge-color: var(--warn-edge);
+  --ink: var(--warn-ink);
+}
+
+.danger {
+  --face: var(--danger);
+  --face-hover: var(--danger-hover);
+  --edge-color: var(--danger-edge);
+  --ink: var(--danger-ink);
+}
+
+.button:disabled {
+  --face: var(--disabled);
+  --edge-color: var(--disabled-edge);
+  --ink: var(--text-3);
+  --ring: 0 0 0 0 transparent;
+  cursor: not-allowed;
+}
+
+.text {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--link);
+  font: 600 16px/1.2 var(--font-body);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.text:hover:not(:disabled) {
+  color: var(--link-hover);
+}
+
+.text:disabled {
+  color: var(--text-3);
+  text-decoration: none;
+  cursor: default;
+}

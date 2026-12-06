@@ -3,6 +3,15 @@
 Versions of the CosmioCraft app (tags `app-vX.Y.Z`). The pack's own versions are in
 [the main changelog](../CHANGELOG.md). A version's section gets its date when it is released.
 
+## [Unreleased]
+
+The app is being rebuilt to run on Windows, macOS and Linux. So far it:
+
+- shows whether the pack is installed and up to date, with what's new in the newest release;
+- shows whether the player's server is online and who is playing, from an address the player types once;
+- starts from the earlier Windows app's settings, so a player who used it sets nothing up again;
+- is in English and Spanish.
+
 ## [0.1.0] - 2026-12-05
 
 The first beta, for a few players. The app:

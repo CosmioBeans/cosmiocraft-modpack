@@ -1,0 +1,22 @@
+.marker {
+  display: inline-block;
+  flex: none;
+  width: 8px;
+  height: 8px;
+}
+
+.good {
+  background: var(--accent);
+}
+
+.warning {
+  background: var(--warn);
+}
+
+.danger {
+  background: var(--danger);
+}
+
+.idle {
+  border: 1px solid var(--text-3);
+}
