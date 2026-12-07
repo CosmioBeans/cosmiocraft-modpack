@@ -7,6 +7,43 @@ import { createHttp, isAllowedUrl, type FetchLike } from '../src/core/http.ts';
 
 const ok = (text: string) => Promise.resolve(new Response(text, { status: 200 }));
 
+/**
+ * An answer that sends `pieces` one at a time, `gapMs` apart. Like a real fetch, it breaks off when the request's
+ * signal fires, even after the answer has started.
+ */
+function trickle(pieces: string[], gapMs: number): FetchLike {
+  return (_url, init) => {
+    const signal = init.signal ?? undefined;
+    let stopped = false;
+    const body = new ReadableStream<Uint8Array>({
+      async start(controller) {
+        signal?.addEventListener(
+          'abort',
+          () => {
+            stopped = true;
+            try {
+              controller.error(signal.reason);
+            } catch {
+              // Already finished.
+            }
+          },
+          { once: true },
+        );
+        for (const piece of pieces) {
+          await new Promise((resolve) => setTimeout(resolve, gapMs));
+          if (stopped) return;
+          controller.enqueue(new TextEncoder().encode(piece));
+        }
+        controller.close();
+      },
+      cancel() {
+        stopped = true;
+      },
+    });
+    return Promise.resolve(new Response(body, { status: 200 }));
+  };
+}
+
 describe('web requests', () => {
   it('go only to the listed sites, over HTTPS, on the usual port', () => {
     expect(isAllowedUrl('https://api.github.com/repos/x/y/releases')).toBe(true);
@@ -77,6 +114,27 @@ describe('web requests', () => {
     });
     expect(await fine.getText('https://github.com/a')).toBe('moved');
   });
+
+  it('read a slow answer to the end while it keeps arriving, and give up on one that stops', async () => {
+    // Six pieces 30 ms apart take longer than the 50 ms the answer has to start.
+    const slow = createHttp({
+      userAgent: 'x',
+      fetch: trickle(['a', 'b', 'c', 'd', 'e', 'f'], 30),
+      timeoutMs: 50,
+      stallMs: 500,
+    });
+    expect(await slow.getText('https://github.com/')).toBe('abcdef');
+
+    const stuck = createHttp({
+      userAgent: 'x',
+      fetch: trickle(['a', 'b'], 200),
+      timeoutMs: 1000,
+      stallMs: 50,
+    });
+    await expect(stuck.getText('https://github.com/')).rejects.toMatchObject({
+      problem: 'offline',
+    });
+  });
 });
 
 const sha512 = (data: string) => createHash('sha512').update(data).digest('hex');
@@ -133,6 +191,32 @@ describe('downloads', () => {
       }),
     ).rejects.toMatchObject({ problem: 'status', status: 404 });
     expect(missing).toHaveBeenCalledTimes(1);
+  });
+
+  it('let a big file take as long as it needs while it keeps arriving', async () => {
+    // A big mod on a slow connection: the whole download takes far longer than the answer had to start.
+    const dir = await tempFolder();
+    const pieces = Array.from({ length: 8 }, (_, i) => `piece ${i};`);
+    const fetch = vi.fn(trickle(pieces, 25));
+    const http = createHttp({ userAgent: 'x', fetch, timeoutMs: 50, stallMs: 500, ...noWait });
+    await http.download('https://cdn.modrinth.com/big.jar', join(dir, 'big.jar'), {
+      hash: { algorithm: 'sha512', hex: sha512(pieces.join('')) },
+    });
+    expect(await readFile(join(dir, 'big.jar'), 'utf8')).toBe(pieces.join(''));
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it('try again when a download stops arriving', async () => {
+    const dir = await tempFolder();
+    const fetch = vi.fn(trickle(['a', 'b'], 200));
+    const http = createHttp({ userAgent: 'x', fetch, timeoutMs: 1000, stallMs: 50, ...noWait });
+    await expect(
+      http.download('https://cdn.modrinth.com/a.jar', join(dir, 'a.jar'), {
+        hash: { algorithm: 'sha512', hex: sha512('ab') },
+      }),
+    ).rejects.toMatchObject({ problem: 'offline' });
+    expect(fetch).toHaveBeenCalledTimes(3);
+    expect(await readdir(dir)).toEqual([]);
   });
 
   it('refuse a file larger than it should be', async () => {

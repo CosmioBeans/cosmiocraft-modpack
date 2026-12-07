@@ -70,9 +70,9 @@ export interface HttpOptions {
   userAgent: string;
   /** Electron's net.fetch in the app, so the computer's proxy settings apply; a stand-in in tests. */
   fetch: FetchLike;
-  /** How long to wait for an answer to start. */
+  /** How long to wait for an answer to start. Once it has, it may take as long as it needs. */
   timeoutMs?: number;
-  /** How long a download may receive nothing before it is tried again. */
+  /** How long an answer may send nothing before it counts as broken off (and a download is tried again). */
   stallMs?: number;
   /** How many times a download is tried before giving up. */
   attempts?: number;
@@ -107,17 +107,25 @@ export function createHttp({
     if (!isAllowedUrl(url)) throw new HttpError('not-allowed', `Not a site the app uses: ${url}`);
     const headers: Record<string, string> = { 'User-Agent': userAgent };
     if (accept !== undefined) headers.Accept = accept;
-    const timeout = AbortSignal.timeout(timeoutMs);
+    // The time limit is only for the answer to start. A fetch's signal also cuts off the answer's body, so the limit
+    // ends once the answer is here: after that, an answer takes as long as it needs while something keeps arriving
+    // (stallMs), as a big mod on a slow connection does.
+    const deadline = new AbortController();
+    const timer = setTimeout(() => {
+      deadline.abort();
+    }, timeoutMs);
     let response: Response;
     try {
       response = await fetch(url, {
         headers,
         redirect: 'follow',
-        signal: signal === undefined ? timeout : AbortSignal.any([signal, timeout]),
+        signal: signal === undefined ? deadline.signal : AbortSignal.any([signal, deadline.signal]),
       });
     } catch (error) {
       if (signal?.aborted === true) throw new HttpError('cancelled', 'Stopped', { cause: error });
       throw new HttpError('offline', `No answer from ${host(url)}`, { cause: error });
+    } finally {
+      clearTimeout(timer);
     }
     // Electron's fetch leaves the final address empty; there the main process checks every hop instead.
     if (response.url !== '' && !isAllowedUrl(response.url)) {
@@ -138,7 +146,7 @@ export function createHttp({
     { accept, maxBytes = 4 * 1024 * 1024 }: { accept?: string; maxBytes?: number } = {},
   ): Promise<Uint8Array> {
     const response = await open(url, accept);
-    return await readLimited(response, maxBytes, url);
+    return await readLimited(response, maxBytes, url, stallMs);
   }
 
   async function downloadOnce(url: string, file: string, options: DownloadOptions): Promise<void> {
@@ -168,23 +176,10 @@ export function createHttp({
     let failure: unknown = null;
     if (response.body !== null) {
       const reader = (response.body as ReadableStream<Uint8Array>).getReader();
-      let stall: ReturnType<typeof setTimeout> | undefined;
-      let giveUp: (error: HttpError) => void = () => undefined;
-      const stalled = new Promise<never>((_, reject) => {
-        giveUp = reject;
-      });
-      stalled.catch(() => undefined);
-      const arm = () => {
-        clearTimeout(stall);
-        stall = setTimeout(() => {
-          giveUp(new HttpError('offline', `${host(url)} stopped sending`));
-        }, stallMs);
-      };
       try {
         for (;;) {
           if (signal?.aborted === true) throw new HttpError('cancelled', 'Stopped');
-          arm();
-          const { done, value } = await Promise.race([reader.read(), stalled]);
+          const { done, value } = await nextPiece(reader, stallMs, url);
           if (done) break;
           received += value.byteLength;
           if (received > maxBytes) {
@@ -199,8 +194,6 @@ export function createHttp({
       } catch (error) {
         failure = error;
         await reader.cancel().catch(() => undefined);
-      } finally {
-        clearTimeout(stall);
       }
     }
     out.end();
@@ -278,23 +271,47 @@ function wait(ms: number, signal?: AbortSignal): Promise<void> {
   });
 }
 
-async function readLimited(response: Response, maxBytes: number, url: string): Promise<Uint8Array> {
+/** The next piece of an answer. Fails when nothing arrives for `stallMs`. */
+async function nextPiece(
+  reader: ReadableStreamDefaultReader<Uint8Array>,
+  stallMs: number,
+  url: string,
+): ReturnType<ReadableStreamDefaultReader<Uint8Array>['read']> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const stalled = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => {
+      reject(new HttpError('offline', `${host(url)} stopped sending`));
+    }, stallMs);
+  });
+  try {
+    return await Promise.race([reader.read(), stalled]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function readLimited(
+  response: Response,
+  maxBytes: number,
+  url: string,
+  stallMs: number,
+): Promise<Uint8Array> {
   if (response.body === null) return new Uint8Array(0);
   const reader = (response.body as ReadableStream<Uint8Array>).getReader();
   const chunks: Uint8Array[] = [];
   let size = 0;
   try {
     for (;;) {
-      const { done, value } = await reader.read();
+      const { done, value } = await nextPiece(reader, stallMs, url);
       if (done) break;
       size += value.byteLength;
       if (size > maxBytes) {
-        await reader.cancel();
         throw new HttpError('too-big', `${url} is larger than ${maxBytes} bytes`);
       }
       chunks.push(value);
     }
   } catch (error) {
+    await reader.cancel().catch(() => undefined);
     if (error instanceof HttpError) throw error;
     throw new HttpError('offline', `The answer from ${host(url)} broke off`, { cause: error });
   }
