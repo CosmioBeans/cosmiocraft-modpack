@@ -1,7 +1,10 @@
+import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import { fakeHttp, tempFolder } from './helpers.ts';
 import { userDirs } from '../src/core/game/folders.ts';
+import { readNbt } from '../src/core/game/nbt.ts';
+import { SERVERS_FILE } from '../src/core/game/server-list.ts';
 import type { SystemProbe } from '../src/core/game/running.ts';
 import type { PackSource } from '../src/core/pack/source.ts';
 import type { Http } from '../src/core/http.ts';
@@ -37,7 +40,7 @@ async function service(overrides: Partial<ServiceParts> = {}) {
     openLink,
     ...overrides,
   };
-  return { handlers: createService(parts), getText, openLink };
+  return { handlers: createService(parts), getText, openLink, settings };
 }
 
 describe('the service', () => {
@@ -63,6 +66,27 @@ describe('the service', () => {
     const saved = await handlers['settings:set-server-address']('  play.example.com ');
     expect(saved.serverAddress).toBe('play.example.com');
     expect((await handlers['settings:set-server-address'](null)).serverAddress).toBeNull();
+  });
+
+  it("puts the server in the installed game's Multiplayer list, and corrects it there", async () => {
+    const { handlers, settings } = await service();
+    const game = await tempFolder();
+    // Before the pack is installed there is no game to list it in; the install adds it.
+    await handlers['settings:set-server-address']('first.example.com');
+    expect(await readdir(game)).toEqual([]);
+
+    await settings.update({ gameDir: game });
+    await handlers['settings:set-server-address']('wrong.example.com');
+    await handlers['settings:set-server-address']('play.example.com');
+    const list = readNbt(await readFile(join(game, SERVERS_FILE))).get('servers');
+    const ips =
+      list?.type === 'list'
+        ? list.value.map((entry) => {
+            const ip = entry.type === 'compound' ? entry.value.get('ip') : undefined;
+            return ip?.type === 'string' ? ip.value : '';
+          })
+        : [];
+    expect(ips).toEqual(['play.example.com']);
   });
 
   it("opens the pack's pages", async () => {
