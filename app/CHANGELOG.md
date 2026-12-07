@@ -5,7 +5,9 @@ Versions of the CosmioCraft app (tags `app-vX.Y.Z`). The pack's own versions are
 
 ## [Unreleased]
 
-The app is being rebuilt to run on Windows, macOS and Linux. So far it:
+## [0.2.0] - 2026-12-06
+
+The app, rebuilt to run on Windows, macOS and Linux. It:
 
 - sets the pack up on a first run: it finds the Minecraft Launcher, SKlauncher or another launcher's instance folder,
   asks for the server's address, and shows what the install will do before it starts;
@@ -25,6 +27,8 @@ The app is being rebuilt to run on Windows, macOS and Linux. So far it:
 - comes as a Windows setup, a Mac app (Apple Silicon and Intel) and a Linux AppImage;
 - is in English, German, French, Spanish (neutral Latin American), Brazilian Portuguese, Italian, Polish, Turkish,
   Russian, Simplified Chinese, Japanese and Korean: it follows the computer's language, and Settings lists the others.
+
+It isn't signed, so Windows and macOS ask before running it the first time. After that it updates itself.
 
 ## [0.1.0] - 2026-12-05
 

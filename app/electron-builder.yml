@@ -5,6 +5,8 @@ appId: io.github.cosmiobeans.cosmiocraft
 productName: CosmioCraft
 copyright: Copyright (c) CosmioBeans
 directories:
+  # build/icon.png and build/icon-mac.png, drawn by `npm run icons`.
+  buildResources: build
   output: release
 files:
   - out/**/*
@@ -35,6 +37,7 @@ mac:
     - target: zip
       arch: [arm64, x64]
   category: public.app-category.games
+  icon: build/icon-mac.png
   # Signed by the build itself (no paid certificate); Apple Silicon Macs need at least that to start an app.
   identity: '-'
   hardenedRuntime: false

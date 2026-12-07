@@ -16,6 +16,7 @@
     "dev": "node scripts/dev.ts",
     "build": "node scripts/build.ts",
     "dist": "npm run build && electron-builder --publish never",
+    "icons": "electron scripts/icons.ts",
     "start": "npm run build && electron .",
     "typecheck": "tsc -p tsconfig.node.json && tsc -p tsconfig.web.json",
     "lint": "eslint --max-warnings 0 .",
