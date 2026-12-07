@@ -5,6 +5,8 @@ Versions of the CosmioCraft app (tags `app-vX.Y.Z`). The pack's own versions are
 
 ## [Unreleased]
 
+## [0.2.3] - 2026-12-07
+
 - Lists, tables and logs sit in framed panels that scroll inside the frame, and pages fit the window: only the area
   under the pointer scrolls.
 - The texts in every language are reworded in a neutral, technical register. The Spanish translation is Argentine
