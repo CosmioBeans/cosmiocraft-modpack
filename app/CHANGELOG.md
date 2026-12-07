@@ -5,6 +5,13 @@ Versions of the CosmioCraft app (tags `app-vX.Y.Z`). The pack's own versions are
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-06
+
+- Big downloads finish on a slow connection. Each download had 20 seconds in all, so a large mod or an update of
+  the app could break off partway, and the install stopped with "GitHub couldn't be reached". Now only the start of a
+  download has a time limit; after that it takes as long as it needs, and one that stops arriving for a minute is
+  tried again.
+
 ## [0.2.0] - 2026-12-06
 
 The app, rebuilt to run on Windows, macOS and Linux. It:
