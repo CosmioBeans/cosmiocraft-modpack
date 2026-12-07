@@ -258,11 +258,13 @@ code {
 
 /* ---- pages ---------------------------------------------------------------------------------------------------- */
 
+/* A page takes the width of the window; on very wide screens it stops at 1760px and is centered. */
 .page {
   display: flex;
   flex-direction: column;
   gap: 20px;
-  max-width: 1180px;
+  max-width: 1760px;
+  margin-inline: auto;
 }
 
 /* A page that fits the window: its growing panel takes the height that is left, and scrolls inside. */
