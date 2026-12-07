@@ -96,6 +96,13 @@ export const ja: Texts = {
     appVersion: (version) => `アプリ ${version}`,
   },
 
+  appUpdate: {
+    ready: (version) => `アプリ ${version} の準備ができました。`,
+    restart: '再起動してアップデート',
+    out: (version) => `アプリ ${version} が公開されました。`,
+    download: 'ダウンロード',
+  },
+
   launcher,
 
   keyNames: {

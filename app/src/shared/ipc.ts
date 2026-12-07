@@ -28,9 +28,14 @@ import type {
   UninstallInfo,
   UninstallSummary,
 } from './types.ts';
+import type { AppUpdateState } from './update.ts';
 
 export interface Requests {
   'app:info': { args: []; result: AppInfo };
+  /** Where the app's own update stands. Changes arrive as app-update:state. */
+  'app-update:get': { args: []; result: AppUpdateState };
+  /** Closes the app and puts the ready update in; the new version starts once it's in. */
+  'app-update:restart': { args: []; result: Outcome<null> };
   'settings:get': { args: []; result: Settings };
   'settings:set-language': { args: [language: Language]; result: Settings };
   /** null forgets the address. */
@@ -93,6 +98,8 @@ export type Channel = keyof Requests;
 /** A Record, so that a request missing here doesn't compile. */
 const CHANNEL_SET: Record<Channel, true> = {
   'app:info': true,
+  'app-update:get': true,
+  'app-update:restart': true,
   'settings:get': true,
   'settings:set-language': true,
   'settings:set-server-address': true,
@@ -132,15 +139,17 @@ export function isChannel(value: unknown): value is Channel {
   return typeof value === 'string' && Object.hasOwn(CHANNEL_SET, value);
 }
 
-/** What the core tells the screens without being asked: progress while a long task runs. */
+/** What the core tells the screens without being asked: progress while a long task runs, and the app's update. */
 export interface Events {
   'task:progress': TaskProgress;
+  'app-update:state': AppUpdateState;
 }
 
 export type EventName = keyof Events;
 
 const EVENT_SET: Record<EventName, true> = {
   'task:progress': true,
+  'app-update:state': true,
 };
 
 export const EVENT_NAMES = Object.keys(EVENT_SET) as readonly EventName[];

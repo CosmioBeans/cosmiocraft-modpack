@@ -87,6 +87,15 @@ export const en = {
     appVersion: (version: string) => `App ${version}`,
   },
 
+  /** The app's own update, at the foot of the sidebar. */
+  appUpdate: {
+    ready: (version: string) => `App ${version} is ready.`,
+    restart: 'Restart to update',
+    /** A Mac app that wasn't moved to Applications can't replace itself. */
+    out: (version: string) => `App ${version} is out.`,
+    download: 'Download it',
+  },
+
   launcher,
 
   /** Keys and mouse buttons, as the keys are labelled and the game's Controls screen names them. */

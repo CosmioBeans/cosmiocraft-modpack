@@ -90,6 +90,13 @@ export const ko: Texts = {
     appVersion: (version) => `앱 ${version}`,
   },
 
+  appUpdate: {
+    ready: (version) => `앱 ${version} 버전이 준비되었습니다.`,
+    restart: '다시 시작하여 업데이트',
+    out: (version) => `앱 ${version} 버전이 출시되었습니다.`,
+    download: '다운로드',
+  },
+
   launcher,
 
   keyNames: {

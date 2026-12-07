@@ -95,6 +95,13 @@ export const ru: Texts = {
     appVersion: (version) => `Приложение ${version}`,
   },
 
+  appUpdate: {
+    ready: (version) => `Версия приложения ${version} готова.`,
+    restart: 'Перезапустить и обновить',
+    out: (version) => `Вышла версия приложения ${version}.`,
+    download: 'Скачать',
+  },
+
   launcher,
 
   keyNames: {

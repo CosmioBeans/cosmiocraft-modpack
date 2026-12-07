@@ -94,6 +94,13 @@ export const ptBR: Texts = {
     appVersion: (version) => `Aplicativo ${version}`,
   },
 
+  appUpdate: {
+    ready: (version) => `A versão ${version} do aplicativo está pronta.`,
+    restart: 'Reiniciar para atualizar',
+    out: (version) => `A versão ${version} do aplicativo já está disponível.`,
+    download: 'Baixar',
+  },
+
   launcher,
 
   keyNames: {

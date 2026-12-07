@@ -120,6 +120,21 @@ function options(
   };
 }
 
+/** The launcher's Quick Play shortcuts as it writes them: CRLF, numbers such as 1.0 as written. */
+const QUICK_PLAY = [
+  '{',
+  '  "quickPlayData": {',
+  '    "account-1": [',
+  '      { "javaInstance": { "configId": "cosmiocraft" }, "type": "multiplayer" },',
+  '      { "javaInstance": { "configId": "NeoForge" } },',
+  '      { "javaInstance": { "configId": "latest-release" }, "type": "multiplayer" }',
+  '    ],',
+  '    "account-2": [{ "javaInstance": { "configId": "CosmioCraft" } }]',
+  '  },',
+  '  "version": 1.0',
+  '}',
+].join('\r\n');
+
 describe('uninstalling', () => {
   it("sends the app's own folder to the Trash after keeping the player's things", async () => {
     const r = await rig();
@@ -256,6 +271,24 @@ describe('uninstalling', () => {
     const r = await rig();
     const result = await uninstall(options(r, null, { removeProfile: true }));
     expect(result).toMatchObject({ removedProfile: true, forget: true });
+  });
+
+  it("removes the launcher's Quick Play shortcuts to the pack, and keeps a copy", async () => {
+    const r = await rig();
+    const quickPlay = join(r.mc, 'launcher_quick_play.json');
+    await put(quickPlay, QUICK_PLAY);
+    const game = await ownFolder(r);
+
+    await uninstall(options(r, game, { removeProfile: true }));
+
+    const text = await readFile(quickPlay, 'utf8');
+    expect(text).not.toMatch(/"cosmiocraft"/i);
+    expect(text).toContain('"NeoForge"');
+    expect(text).toContain('"latest-release"');
+    expect(text).toContain('"version": 1.0');
+    expect(text).toContain('\r\n');
+    const copy = join(game, 'backups', 'launcher_quick_play.json-before-uninstall');
+    expect(await readFile(copy, 'utf8')).toBe(QUICK_PLAY);
   });
 
   it('waits for the game to close and changes nothing meanwhile', async () => {

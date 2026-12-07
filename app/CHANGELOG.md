@@ -18,6 +18,11 @@ The app is being rebuilt to run on Windows, macOS and Linux. So far it:
 - sets the game's memory, opens the game folder, and offers a clean-up of what earlier installs left behind, a clean
   reinstall that keeps worlds, settings and keys, and an uninstall;
 - starts from the earlier Windows app's settings, so a player who used it sets nothing up again;
+- updates itself: it downloads a new version in the background, checks it, and puts it in on a restart or when the
+  player closes it, on Windows, macOS and Linux alike;
+- takes the Minecraft Launcher's Quick Play shortcuts to the pack's installation out with it on uninstall and
+  clean-up, and doesn't keep a second copy of what an earlier uninstall already kept;
+- comes as a Windows setup, a Mac app (Apple Silicon and Intel) and a Linux AppImage;
 - is in English, German, French, Spanish (neutral Latin American), Brazilian Portuguese, Italian, Polish, Turkish,
   Russian, Simplified Chinese, Japanese and Korean: it follows the computer's language, and Settings lists the others.
 

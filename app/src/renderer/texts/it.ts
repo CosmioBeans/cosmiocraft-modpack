@@ -91,6 +91,13 @@ export const it: Texts = {
     appVersion: (version) => `App ${version}`,
   },
 
+  appUpdate: {
+    ready: (version) => `La versione ${version} dell'app è pronta.`,
+    restart: 'Riavvia per aggiornare',
+    out: (version) => `È uscita la versione ${version} dell'app.`,
+    download: 'Scaricala',
+  },
+
   launcher,
 
   keyNames: {

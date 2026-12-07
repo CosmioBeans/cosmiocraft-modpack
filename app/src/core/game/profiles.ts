@@ -13,6 +13,11 @@ import type { Platform } from '../../shared/types.ts';
 export const PACK_PROFILE_KEY = 'cosmiocraft';
 export const PROFILES_FILE = 'launcher_profiles.json';
 export const STORE_PROFILES_FILE = 'launcher_profiles_microsoft_store.json';
+/**
+ * The official launcher's Quick Play shortcuts, in its left sidebar: quickPlayData.<account>[], each pointing at an
+ * installation by javaInstance.configId. A shortcut whose installation is gone still shows, as an unnamed one.
+ */
+export const QUICK_PLAY_FILE = 'launcher_quick_play.json';
 
 /** The profiles files a launcher may keep. The Microsoft Store launcher exists only on Windows. */
 export function profileFileNames(platform: Platform): string[] {
@@ -266,6 +271,39 @@ export class LauncherProfiles {
       }
     }
     return dirs;
+  }
+
+  /**
+   * Removes the Quick Play shortcuts that start one of these installations, by key. Returns how many went. A file
+   * that isn't there, or can't be read, is left alone.
+   */
+  static async removeQuickPlay(minecraftDir: string, keys: readonly string[]): Promise<number> {
+    const file = join(minecraftDir, QUICK_PLAY_FILE);
+    if (!(await isFile(file))) return 0;
+    let contents: Contents;
+    try {
+      contents = await read(file);
+    } catch (error) {
+      if (error instanceof LauncherFileError) return 0;
+      throw error;
+    }
+    const accounts = contents.root.quickPlayData;
+    if (!isJsonObject(accounts)) return 0;
+    const gone = new Set(keys.map((key) => key.toLowerCase()));
+    let removed = 0;
+    for (const [account, shortcuts] of Object.entries(accounts)) {
+      if (!Array.isArray(shortcuts)) continue;
+      const kept = shortcuts.filter((shortcut: unknown) => {
+        const instance = isJsonObject(shortcut) ? shortcut.javaInstance : null;
+        const key = isJsonObject(instance) ? stringOf(instance.configId) : null;
+        return key === null || !gone.has(key.toLowerCase());
+      });
+      if (kept.length === shortcuts.length) continue;
+      removed += shortcuts.length - kept.length;
+      accounts[account] = kept;
+    }
+    if (removed > 0) await write(file, contents);
+    return removed;
   }
 
   /** Removes one installation from one profiles file. True if it was there. */

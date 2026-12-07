@@ -1,4 +1,5 @@
 import styles from './Sidebar.module.css';
+import { AppUpdateLine } from './AppUpdateLine.tsx';
 import { Logo } from './Logo.tsx';
 import { useAppData } from '../AppData.ts';
 import { useNavigation } from './navigation.ts';
@@ -43,6 +44,7 @@ export function Sidebar() {
         {installed !== null && (
           <p className={styles.version}>{t.sidebar.packVersion(installed.version)}</p>
         )}
+        <AppUpdateLine />
         <p className={styles.version}>{t.sidebar.appVersion(info.version)}</p>
       </div>
     </aside>

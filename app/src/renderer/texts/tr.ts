@@ -89,6 +89,13 @@ export const tr: Texts = {
     appVersion: (version) => `Uygulama ${version}`,
   },
 
+  appUpdate: {
+    ready: (version) => `Uygulamanın ${version} sürümü hazır.`,
+    restart: 'Güncellemek için yeniden başlat',
+    out: (version) => `Uygulamanın ${version} sürümü çıktı.`,
+    download: 'İndir',
+  },
+
   launcher,
 
   keyNames: {

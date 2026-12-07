@@ -247,6 +247,32 @@ describe('removing leftovers', () => {
     expect(await has(join(r.root, 'Programs', 'CosmioCraft', 'LICENSE.txt'))).toBe(true);
   });
 
+  it('takes the Quick Play shortcuts to a removed installation out too', async () => {
+    const r = await rig();
+    const quickPlay = join(dirname(r.profiles), 'launcher_quick_play.json');
+    const shortcuts = (...ids: string[]) =>
+      JSON.stringify({
+        quickPlayData: { a: ids.map((configId) => ({ javaInstance: { configId } })) },
+      });
+    await put(quickPlay, shortcuts('NeoForge', 'cosmiocraft', 'vanilla'));
+    const neoforge = (await scan(r)).filter((l) => l.kind === 'launcher-profile');
+    expect(neoforge).toHaveLength(1);
+
+    await removeLeftovers({
+      items: neoforge,
+      dirs: r.dirs,
+      probe: fakeProbe(),
+      gameDir: r.current,
+      trash: () => Promise.reject(new Error('nothing goes to the Trash')),
+      report: () => undefined,
+    });
+
+    const left = JSON.parse(await readFile(quickPlay, 'utf8')) as unknown;
+    expect(JSON.stringify(left)).toBe(shortcuts('cosmiocraft', 'vanilla'));
+    const copy = join(r.current, 'backups', 'launcher_quick_play.json-before-cleanup');
+    expect(await readFile(copy, 'utf8')).toContain('NeoForge');
+  });
+
   it('counts what the Trash refused, and goes on with the rest', async () => {
     const r = await rig();
     const files = (await scan(r)).filter((l) => l.kind === 'temp-files' || l.kind === 'old-menu');

@@ -7,12 +7,13 @@ import { copyFile, lstat, mkdir, readdir } from 'node:fs/promises';
 import { basename, dirname, join, resolve } from 'node:path';
 import { isInside, samePath, type UserDirs } from '../game/folders.ts';
 import { findPlayedFolders } from '../game/launchers.ts';
-import { LauncherProfiles } from '../game/profiles.ts';
+import { LauncherProfiles, QUICK_PLAY_FILE } from '../game/profiles.ts';
 import { ensureClosed, type SystemProbe } from '../game/running.ts';
 import type { Log } from '../log.ts';
 import type { Report } from '../tasks.ts';
 import { PACK_NAME } from '../../shared/app.ts';
 import { exists, findReinstallBackups, sendToTrash, type Trash } from './keep.ts';
+import { removeQuickPlay } from './uninstall.ts';
 
 export type FileLeftoverKind =
   /** A downloaded release zip, or an unzipped release folder. */
@@ -260,6 +261,7 @@ export async function removeLeftovers(
         }
         // An installation that is already gone counts as removed.
         await LauncherProfiles.removeProfile(item.path, item.key);
+        await removeQuickPlay(dirname(item.path), [item.key], log);
       } else if (await exists(item.path)) {
         await sendToTrash(item.path, trash);
       }
@@ -276,12 +278,18 @@ export async function removeLeftovers(
   return { removed, failed };
 }
 
-/** "launcher_profiles.json-before-cleanup" in the game folder's backups, as it was before the first change. */
+/**
+ * "launcher_profiles.json-before-cleanup" in the game folder's backups, as it was before the first change, and the
+ * launcher's Quick Play shortcuts next to it.
+ */
 async function backUpProfiles(file: string, gameDir: string): Promise<void> {
   if (!(await isFolder(gameDir))) return;
   const backups = join(gameDir, 'backups');
   await mkdir(backups, { recursive: true });
-  await copyFile(file, join(backups, `${basename(file)}-before-cleanup`));
+  const quickPlay = join(dirname(file), QUICK_PLAY_FILE);
+  for (const each of (await isFile(quickPlay)) ? [file, quickPlay] : [file]) {
+    await copyFile(each, join(backups, `${basename(each)}-before-cleanup`));
+  }
 }
 
 /** An unzipped release: the old menu's files, at the top or one folder down. */

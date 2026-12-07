@@ -100,6 +100,13 @@ export const fr: Texts = {
     appVersion: (version) => `Application ${version}`,
   },
 
+  appUpdate: {
+    ready: (version) => `La version ${version} de l'application est prête.`,
+    restart: 'Redémarrer pour mettre à jour',
+    out: (version) => `La version ${version} de l'application est disponible.`,
+    download: 'La télécharger',
+  },
+
   launcher,
 
   keyNames: {

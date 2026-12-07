@@ -7,6 +7,7 @@ import type {
   Language,
   TaskProgress,
 } from '../shared/types.ts';
+import type { AppUpdateState } from '../shared/update.ts';
 
 declare global {
   interface Window {
@@ -54,3 +55,7 @@ export const setGraphics = (level: GraphicsLevel) => window.cosmio.invoke('graph
 export const setMemory = (gb: number) => window.cosmio.invoke('memory:set', gb);
 export const onTaskProgress = (listener: (progress: TaskProgress) => void) =>
   window.cosmio.on('task:progress', listener);
+export const getAppUpdate = () => window.cosmio.invoke('app-update:get');
+export const restartToUpdate = () => window.cosmio.invoke('app-update:restart');
+export const onAppUpdate = (listener: (state: AppUpdateState) => void) =>
+  window.cosmio.on('app-update:state', listener);

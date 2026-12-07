@@ -5,6 +5,7 @@ import type { Dirent } from 'node:fs';
 import { cp, lstat, mkdir, readdir, stat } from 'node:fs/promises';
 import { basename, dirname, extname, join, resolve } from 'node:path';
 import { renameWithRetry } from '../files.ts';
+import { hashFile } from './hash.ts';
 import { fileStep } from '../game/options.ts';
 import { PACK_NAME } from '../../shared/app.ts';
 
@@ -154,7 +155,8 @@ export interface KeptResult {
 }
 
 /**
- * For an uninstall: moves the player's things into `keptDir`. An item whose name is taken there gets a free one.
+ * For an uninstall: moves the player's things into `keptDir`. An item whose name is taken there gets a free one,
+ * unless what is there is the same.
  * When `keptDir` is on another drive an item is copied instead, and the original goes to the Trash with the game
  * folder, so nothing is ever deleted for good.
  */
@@ -170,7 +172,14 @@ export async function moveToKept(
     try {
       let to = itemPath(keptDir, item);
       await mkdir(dirname(to), { recursive: true });
-      if (await exists(to)) to = await freePath(dirname(to), basename(to));
+      if (await exists(to)) {
+        // Kept the same by an earlier uninstall: nothing to add. The game folder's copy goes to the Trash with it.
+        if (await sameContent(itemPath(gameDir, item), to)) {
+          kept.push(item);
+          continue;
+        }
+        to = await freePath(dirname(to), basename(to));
+      }
       await moveItem(itemPath(gameDir, item), to);
       kept.push(item);
     } catch (error) {
@@ -216,6 +225,25 @@ async function hasContent(path: string): Promise<boolean> {
   if (info === null) return false;
   if (!info.isDirectory()) return true;
   return (await readdir(path).catch((): string[] => [])).length > 0;
+}
+
+/** True if two files, or two folders and everything in them, hold the same bytes. Links count by what they point at. */
+export async function sameContent(a: string, b: string): Promise<boolean> {
+  const [x, y] = await Promise.all([stat(a).catch(() => null), stat(b).catch(() => null)]);
+  if (x === null || y === null) return false;
+  if (x.isDirectory() !== y.isDirectory()) return false;
+  if (!x.isDirectory()) {
+    if (x.size !== y.size) return false;
+    const hashA = await hashFile(a, 'sha256');
+    return hashA !== null && hashA === (await hashFile(b, 'sha256'));
+  }
+  const [inA, inB] = await Promise.all([readdir(a), readdir(b)]);
+  if (inA.length !== inB.length) return false;
+  const names = new Set(inB);
+  for (const name of inA) {
+    if (!names.has(name) || !(await sameContent(join(a, name), join(b, name)))) return false;
+  }
+  return true;
 }
 
 /** True if something is at `path`, a broken link included. */

@@ -10,6 +10,7 @@ import type { PackSource } from './pack/source.ts';
 import { getPackStatus } from './pack/status.ts';
 import { RequestError } from './request-error.ts';
 import { checkServer } from './server/status.ts';
+import { appUpdateHandlers, type AppUpdateParts } from './service/app-update.ts';
 import { controlsHandlers } from './service/controls.ts';
 import { fixHandlers, type FixPlaces } from './service/fix.ts';
 import { createGameAccess } from './service/game.ts';
@@ -63,6 +64,8 @@ export interface ServiceParts {
   reportFolders: { desktop: string | null; downloads: string };
   /** The computer, for suggestions that suit it. */
   computer: { totalMemoryBytes: number; cpuCores: number; system: string };
+  /** The app's own updates; without them (in tests), the app never updates itself. */
+  appUpdate?: AppUpdateParts;
   checkServer?: typeof checkServer;
   now?: () => number;
 }
@@ -96,6 +99,7 @@ export function createService(parts: ServiceParts): Handlers {
 
   return {
     'app:info': () => Promise.resolve(appInfo),
+    ...appUpdateHandlers(parts.appUpdate, tasks, log),
 
     'settings:get': () => Promise.resolve(settings.current),
 

@@ -87,6 +87,13 @@ export const zhHans: Texts = {
     appVersion: (version) => `应用 ${version}`,
   },
 
+  appUpdate: {
+    ready: (version) => `应用 ${version} 已就绪。`,
+    restart: '重启以更新',
+    out: (version) => `应用 ${version} 已发布。`,
+    download: '下载',
+  },
+
   launcher,
 
   keyNames: {
