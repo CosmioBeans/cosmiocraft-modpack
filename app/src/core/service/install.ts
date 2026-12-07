@@ -14,6 +14,7 @@ import {
 } from '../install/installer.ts';
 import type { Log } from '../log.ts';
 import { extraMods, type PackData } from '../pack/data.ts';
+import { putServerInGame } from '../game/server-list.ts';
 import { readInstalledPack, readInstallerState } from '../pack/installed.ts';
 import type { PackSource } from '../pack/source.ts';
 import { RequestError } from '../request-error.ts';
@@ -198,6 +199,7 @@ export function installHandlers(parts: InstallParts): InstallHandlers {
           );
           prepared = null;
           await settings.update({ gameDir: result.gameDir, launcher: result.launcher });
+          await putServerInGame(result.gameDir, settings.current.serverAddress, log);
           log.info(
             `${result.kind} of ${result.version} done: ${String(result.added.length)} files added`,
           );

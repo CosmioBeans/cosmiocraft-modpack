@@ -3,6 +3,7 @@
 import { isFolder } from './files.ts';
 import type { UserDirs } from './game/folders.ts';
 import type { SystemProbe } from './game/running.ts';
+import { putServerInGame } from './game/server-list.ts';
 import type { Http } from './http.ts';
 import type { Log } from './log.ts';
 import { fetchLatestPackRelease } from './pack/releases.ts';
@@ -114,7 +115,11 @@ export function createService(parts: ServiceParts): Handlers {
       if (typeof address !== 'string' || parseServerAddress(address) === null) {
         throw new RequestError('Not a server address');
       }
-      return await settings.update({ serverAddress: address.trim() });
+      const before = settings.current.serverAddress;
+      const saved = await settings.update({ serverAddress: address.trim() });
+      // With the pack installed, the game lists the server under Multiplayer too. A first run adds it after the install.
+      await putServerInGame(saved.gameDir, saved.serverAddress, log, before);
+      return saved;
     },
 
     'pack:status': () => getPackStatus(settings.current, latestRelease),

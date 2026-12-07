@@ -5,6 +5,12 @@ Versions of the CosmioCraft app (tags `app-vX.Y.Z`). The pack's own versions are
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-06
+
+- The player's server is in the game's Multiplayer list, as "CosmioCraft", once the pack is installed or the
+  address is saved. A corrected address replaces the app's own entry. The player's other servers stay as they are,
+  and the old list is copied to the game folder's backups first.
+
 ## [0.2.1] - 2026-12-06
 
 - Big downloads finish on a slow connection. Each download had 20 seconds in all, so a large mod or an update of
