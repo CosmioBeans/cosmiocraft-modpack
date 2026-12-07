@@ -68,10 +68,23 @@ async function setUp({
   await writeFile(join(gameDir, 'mods', 'mine.jar'), "the player's mod");
   await mkdir(join(gameDir, 'saves', 'World'), { recursive: true });
   if (desktop) await mkdir(join(home, 'Desktop'));
+  // A running game, seen the way each system shows it: its log held open (Windows), lsof (Mac), /proc (Linux).
+  const gameLog = join(gameDir, 'logs', 'latest.log');
   const probe: SystemProbe = {
-    run: () => Promise.resolve({ code: 0, stdout: '' }),
-    proc: {} as SystemProbe['proc'],
-    heldElsewhere: () => Promise.resolve(gameHeld),
+    run: (file) =>
+      Promise.resolve({
+        code: 0,
+        stdout: gameHeld && file.endsWith('lsof') ? 'p4321\ncjava\n' : '',
+      }),
+    proc: {
+      readdir: (path) =>
+        Promise.resolve(
+          path === '/proc' && gameHeld ? ['4321'] : path.endsWith('/fd') ? ['0'] : [],
+        ),
+      readFile: () => Promise.resolve('java\n'),
+      readlink: (path) => Promise.resolve(path.endsWith('/fd/0') ? gameLog : '/bin/java'),
+    },
+    heldElsewhere: (file) => Promise.resolve(gameHeld && file === gameLog),
     wait: () => Promise.resolve(),
     ownPid: 1,
     systemRoot: 'C:/Windows',
