@@ -5,6 +5,11 @@ Versions of the CosmioCraft app (tags `app-vX.Y.Z`). The pack's own versions are
 
 ## [Unreleased]
 
+- Lists, tables and logs sit in framed panels that scroll inside the frame, and pages fit the window: only the area
+  under the pointer scrolls.
+- The texts in every language are reworded in a neutral, technical register. The Spanish translation is Argentine
+  Spanish, and its names for the game's controls match the game's own Argentine Spanish.
+
 ## [0.2.2] - 2026-12-06
 
 - The player's server is in the game's Multiplayer list, as "CosmioCraft", once the pack is installed or the

@@ -1,0 +1,120 @@
+// Times, durations, sizes and numbers in the page's locale, through Intl.
+import { t } from './i18n.js';
+
+const DAY = 86_400_000;
+const cache = new Map();
+
+function intl(kind, options) {
+  const key = `${t.locale}|${kind}|${JSON.stringify(options)}`;
+  if (!cache.has(key)) cache.set(key, new Intl[kind](t.locale, options));
+  return cache.get(key);
+}
+
+function startOfDay(time) {
+  const d = new Date(time);
+  d.setHours(0, 0, 0, 0);
+  return d.getTime();
+}
+
+/** Whole days between the day of time and today: 0 today, 1 yesterday, -1 tomorrow. */
+const daysAgo = (time) => Math.round((startOfDay(Date.now()) - startOfDay(time)) / DAY);
+
+const capitalize = (s) => s.charAt(0).toLocaleUpperCase(t.locale) + s.slice(1);
+
+export const number = (n) => intl('NumberFormat', {}).format(n);
+
+export const percent = (fraction) => intl('NumberFormat', { style: 'percent', maximumFractionDigits: 0 }).format(fraction);
+
+export const decimal = (n, digits = 1) =>
+  intl('NumberFormat', { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(n);
+
+/** 21:17, or 9:17 PM, by the locale's clock. */
+export const clock = (time) => intl('DateTimeFormat', { timeStyle: 'short' }).format(new Date(time));
+
+export const clockSeconds = (time) => intl('DateTimeFormat', { timeStyle: 'medium' }).format(new Date(time));
+
+/** A day heading: Today, Yesterday, a weekday within the week, else the date. */
+export function dayName(time) {
+  const days = daysAgo(time);
+  if (days === 0 || days === 1) return capitalize(intl('RelativeTimeFormat', { numeric: 'auto' }).format(-days, 'day'));
+  if (days > 1 && days < 7) return capitalize(intl('DateTimeFormat', { weekday: 'long' }).format(new Date(time)));
+  return capitalize(intl('DateTimeFormat', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(time)));
+}
+
+export const dayKey = (time) => startOfDay(time);
+
+/** A moment, as short as is clear: 21:17 today; Mon 21:17 within a week either way; 4 Dec 21:17 otherwise. */
+export function when(time) {
+  const days = daysAgo(time);
+  if (days === 0) return clock(time);
+  if (Math.abs(days) < 7) {
+    return intl('DateTimeFormat', { weekday: 'short', hour: 'numeric', minute: '2-digit' }).format(new Date(time));
+  }
+  return intl('DateTimeFormat', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(time));
+}
+
+/** 12 minutes ago, yesterday, 5 days ago. */
+export function ago(time) {
+  const ms = Date.now() - time;
+  const rel = intl('RelativeTimeFormat', { numeric: 'auto' });
+  if (ms < 60_000) return rel.format(0, 'second');
+  if (ms < 3_600_000) return rel.format(-Math.floor(ms / 60_000), 'minute');
+  if (ms < DAY) return rel.format(-Math.floor(ms / 3_600_000), 'hour');
+  const days = daysAgo(time);
+  if (days < 60) return rel.format(-Math.max(1, days), 'day');
+  return intl('DateTimeFormat', { dateStyle: 'medium' }).format(new Date(time));
+}
+
+/** A length of time in at most two units: 45 s, 12 min, 3 h 4 min, 2 d 3 h. */
+export function duration(ms) {
+  const s = Math.max(0, Math.round(ms / 1000));
+  let parts;
+  if (s < 60) parts = { seconds: s };
+  else if (s < 3600) parts = { minutes: Math.floor(s / 60) };
+  else if (s < 48 * 3600) parts = { hours: Math.floor(s / 3600), minutes: Math.floor((s % 3600) / 60) };
+  else parts = { days: Math.floor(s / 86400), hours: Math.floor((s % 86400) / 3600) };
+  for (const k of Object.keys(parts)) if (parts[k] === 0 && Object.keys(parts).length > 1) delete parts[k];
+  if (Intl.DurationFormat) return intl('DurationFormat', { style: 'narrow' }).format(parts);
+  const unit = { seconds: 'second', minutes: 'minute', hours: 'hour', days: 'day' };
+  return Object.entries(parts)
+    .map(([k, v]) => intl('NumberFormat', { style: 'unit', unit: unit[k], unitDisplay: 'narrow' }).format(v))
+    .join(' ');
+}
+
+export const played = (seconds) => duration(seconds * 1000);
+
+export function bytes(n) {
+  const units = ['byte', 'kilobyte', 'megabyte', 'gigabyte', 'terabyte'];
+  let v = n;
+  let i = 0;
+  while (v >= 1024 && i < units.length - 1) {
+    v /= 1024;
+    i++;
+  }
+  return intl('NumberFormat', {
+    style: 'unit',
+    unit: units[i],
+    unitDisplay: 'short',
+    maximumFractionDigits: i === 0 || v >= 100 ? 0 : 1,
+  }).format(v);
+}
+
+export function distance(metres) {
+  if (metres < 1000) return intl('NumberFormat', { style: 'unit', unit: 'meter', unitDisplay: 'short' }).format(metres);
+  return intl('NumberFormat', {
+    style: 'unit',
+    unit: 'kilometer',
+    unitDisplay: 'short',
+    maximumFractionDigits: metres < 100_000 ? 1 : 0,
+  }).format(metres / 1000);
+}
+
+/** Milliseconds per tick: 4.2 ms, 38 ms. */
+export const ms = (v) =>
+  intl('NumberFormat', { style: 'unit', unit: 'millisecond', unitDisplay: 'short', maximumFractionDigits: v < 10 ? 1 : 0 }).format(v);
+
+/** Ticks per second: 20.0, 18.4. */
+export const tps = (v) => decimal(Math.min(v, 20), 1);
+
+/** Seconds with one decimal: 2.4. */
+export const seconds = (msValue) => decimal(msValue / 1000, 1);

@@ -6,6 +6,7 @@ import { TextButton } from '../../design/Button.tsx';
 import { Confirm } from '../../design/Confirm.tsx';
 import { Keycap } from '../../design/Keycap.tsx';
 import { Page } from '../../design/Page.tsx';
+import { Panel } from '../../design/Panel.tsx';
 import { Status } from '../../design/Status.tsx';
 import { TextField } from '../../design/TextField.tsx';
 import { useNavigation } from '../../shell/navigation.ts';
@@ -81,7 +82,7 @@ export function Controls() {
   const clashing = state.rows.filter((row) => row.clashesWith.length > 0).length;
 
   return (
-    <Page title={t.controls.title} width="wide">
+    <Page title={t.controls.title} width="wide" fit>
       <div className={styles.summary}>
         <div className={styles.statusLine}>
           {!state.played ? (
@@ -214,55 +215,67 @@ function KeyList({ rows, busy, onUsePackKey }: KeyListProps) {
 
   return (
     <div className={styles.columns}>
-      <nav aria-label={t.controls.groups} className={styles.groups}>
-        <GroupButton
-          name={t.controls.allGroups}
-          count={rows.length}
-          pressed={group === null}
-          onPick={() => {
-            setGroup(null);
-          }}
-        />
-        {groups.map(([name, count]) => (
-          <GroupButton
-            key={name}
-            name={name}
-            count={count}
-            pressed={group === name}
-            onPick={() => {
-              setGroup(name);
-            }}
-          />
-        ))}
-      </nav>
-
-      <section aria-label={t.controls.title} className={styles.keys}>
-        <TextField
-          type="search"
-          label={t.controls.find}
-          placeholder={t.controls.findHint}
-          value={query}
-          onChange={setQuery}
-        />
-        <p className={styles.count} aria-live="polite">
-          {t.controls.count(shown.length)}
-        </p>
-        {shown.length === 0 && query.trim() !== '' && (
-          <p className={styles.noMatch}>{t.controls.noMatch(query.trim())}</p>
-        )}
-        <ul className={styles.rows}>
-          {shown.map((row) => (
-            <KeyLine
-              key={row.name}
-              row={row}
-              language={language}
-              layout={layout}
-              busy={busy}
-              onUsePackKey={onUsePackKey}
+      <div className={styles.groups}>
+        <Panel title={t.controls.groups} size="grow" flush>
+          <nav aria-label={t.controls.groups} className={styles.groupList}>
+            <GroupButton
+              name={t.controls.allGroups}
+              count={rows.length}
+              pressed={group === null}
+              onPick={() => {
+                setGroup(null);
+              }}
             />
-          ))}
-        </ul>
-      </section>
+            {groups.map(([name, count]) => (
+              <GroupButton
+                key={name}
+                name={name}
+                count={count}
+                pressed={group === name}
+                onPick={() => {
+                  setGroup(name);
+                }}
+              />
+            ))}
+          </nav>
+        </Panel>
+      </div>
+
+      <div className={styles.keys}>
+        <Panel
+          title={group ?? t.controls.allGroups}
+          count={<span aria-live="polite">{t.controls.count(shown.length)}</span>}
+          tools={
+            <div className={styles.find}>
+              <TextField
+                type="search"
+                label={t.controls.find}
+                placeholder={t.controls.findHint}
+                value={query}
+                onChange={setQuery}
+              />
+            </div>
+          }
+          size="grow"
+          flush
+        >
+          {shown.length === 0 && query.trim() !== '' && (
+            <p className="panel-empty">{t.controls.noMatch(query.trim())}</p>
+          )}
+          <ul className="panel-rows">
+            {shown.map((row) => (
+              <KeyLine
+                key={row.name}
+                row={row}
+                language={language}
+                layout={layout}
+                busy={busy}
+                onUsePackKey={onUsePackKey}
+              />
+            ))}
+          </ul>
+        </Panel>
+      </div>
     </div>
   );
 }

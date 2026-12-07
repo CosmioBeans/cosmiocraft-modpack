@@ -9,3 +9,6 @@ __pycache__/
 app/node_modules/
 app/out/
 app/release/
+server/dashboard/web/fonts/
+server/dashboard/web/shared/
+server/dashboard/build/

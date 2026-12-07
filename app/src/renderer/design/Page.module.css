@@ -11,6 +11,18 @@
   max-width: 1040px;
 }
 
+/* A page that fits the window: its growing panel takes the height left. Below these sizes the page scrolls. */
+.fit {
+  height: 100%;
+  min-height: 520px;
+}
+
+@media (max-width: 899px), (max-height: 599px) {
+  .fit {
+    height: auto;
+  }
+}
+
 .title {
   font: 600 44px/1.05 var(--font-display);
 }
@@ -20,23 +32,13 @@
 }
 
 .section {
-  display: flex;
-  flex-direction: column;
-  margin-top: 48px;
-}
-
-.heading {
-  margin-bottom: 6px;
-  font-size: 19px;
-  font-weight: 700;
+  margin-top: 36px;
 }
 
 .row {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding: 16px 0;
-  border-bottom: 1px solid var(--line);
 }
 
 .rowTop {

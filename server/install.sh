@@ -155,6 +155,23 @@ if [ -z "$SERVICE" ] && [ "$(id -u)" = 0 ] && [ "$OWNER" != root ]; then
   die "$SERVER_DIR belongs to $OWNER: run this as $OWNER (or as root with a system service). Nothing was changed."
 fi
 
+DASHBOARD=0; DASH_PORT=8443
+if [ -f "$RELEASE_DIR/server/dashboard.jar" ]; then
+  step "The dashboard"
+  note "A web page for running the server from any computer or phone on your network: what happened and who"
+  note "couldn't get in, who's playing and where, letting players in, the console, backups and health. You give it a"
+  note "password afterwards. It talks to the game through RCON (port 25575), which this turns on with a long random"
+  note "password. Keep both ports closed to the internet."
+  if ask_yes_no "Set up the dashboard?" y; then
+    DASHBOARD=1
+    DASH_PORT=$(ask_number "Port for it (https):" 8443 1024 65535)
+    if [ -n "$SERVICE" ] && [ -e "/etc/systemd/system/$SERVICE-dashboard.service" ] &&
+       ! grep -qs "made by $PACK_NAME's install.sh" "/etc/systemd/system/$SERVICE-dashboard.service"; then
+      die "/etc/systemd/system/$SERVICE-dashboard.service already exists, and this installer didn't make it. Nothing was changed."
+    fi
+  fi
+fi
+
 step "Ready to install"
 note "Folder:   $SERVER_DIR$([ $NEW_DIR = 0 ] || printf ' (new)')"
 [ -z "$MEMORY" ] || note "Memory:   $MEMORY GB"
@@ -163,6 +180,7 @@ if [ $NEW_SERVICE = 1 ]; then note "Service:  $SERVICE, running as $RUN_USER$([ 
 elif [ -n "$SERVICE" ]; then note "Service:  $SERVICE (already there), running as $RUN_USER"
 else note "Starting: by hand (./run.sh)"; fi
 [ -z "$SERVICE" ] || note "Updates:  $SBIN/$SERVICE-update, as root (the update itself runs as $RUN_USER)"
+[ $DASHBOARD = 0 ] || note "Dashboard: on port $DASH_PORT$([ -z "$SERVICE" ] || printf ', as the service %s' "$SERVICE-dashboard")"
 ask_yes_no "Install now?" y || die "nothing was changed."
 
 # ------------------------------------------------------------------ install
@@ -348,9 +366,15 @@ trap 'kill "$helper" 2> /dev/null; rm -rf "$ctl"' EXIT
 
 pty=
 if [ -t 0 ] && runuser --help 2>&1 | grep -q -- '--pty'; then pty=--pty; fi
+before=$(cat "$dir/cosmiocraft/state" 2>/dev/null)
 runuser ${pty:+"$pty"} -u "$user" -- env COSMIOCRAFT_CONTROL="$ctl" COSMIOCRAFT_SERVICE="$service" \
   bash "$dir/cosmiocraft/release/server/update.sh" --server-dir "$dir" "$@"
-exit $?
+status=$?
+# The dashboard runs from the release folder: after an update (or a rollback) it restarts with the new one.
+if [ "$(cat "$dir/cosmiocraft/state" 2>/dev/null)" != "$before" ]; then
+  systemctl try-restart "$service-dashboard.service" > /dev/null 2>&1
+fi
+exit $status
 EOF
   } > "$SBIN/$SERVICE-update"
   chmod 755 "$SBIN/$SERVICE-update"
@@ -361,6 +385,90 @@ as_owner mkdir -p "$TOOL/incoming/$PACK_NAME"
 tar -C "$RELEASE_DIR" -cf - . | as_owner tar -C "$TOOL/incoming/$PACK_NAME" -xf -
 (cd "$SERVER_DIR" && as_owner env JAVA="$JAVA" bash "$TOOL/incoming/$PACK_NAME/server/update.sh" \
   --apply --install --have-lock --yes --server-dir "$SERVER_DIR") || die "the install didn't finish (see above). Run this again to retry."
+
+# The dashboard: RCON and its settings file (its setup command), then a service, or a dashboard.sh to run it by hand.
+if [ $DASHBOARD = 1 ]; then
+  jar="$TOOL/release/server/dashboard.jar"
+  as_owner mkdir -p "$TOOL/dashboard"
+  if ! (cd "$TOOL/dashboard" && as_owner "$JAVA" -jar "$jar" setup --server "$SERVER_DIR" --port "$DASH_PORT" \
+        ${SERVICE:+--service "$SERVICE"}); then
+    warn "the dashboard's setup didn't finish. Nothing else of the install depends on it."
+    DASHBOARD=0
+  fi
+fi
+if [ $DASHBOARD = 1 ] && [ -n "$SERVICE" ]; then
+  group=$(id -gn "$RUN_USER")
+  cat > "/etc/systemd/system/$SERVICE-dashboard.service" <<EOF
+# Web dashboard of the $SERVICE Minecraft server in $SERVER_DIR, made by $PACK_NAME's install.sh.
+[Unit]
+Description=Web dashboard of the $SERVICE Minecraft server
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=$RUN_USER
+Group=$group
+# Not the server folder: the updater takes a Java program working there for the server itself.
+WorkingDirectory=$TOOL/dashboard
+ExecStart="$JAVA" -jar "$jar" run --server "$SERVER_DIR"
+Restart=on-failure
+RestartSec=10
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=full
+ProtectHome=read-only
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+
+[Install]
+WantedBy=multi-user.target
+EOF
+  # Lets the dashboard's account start, stop and restart the server's service, and nothing else.
+  if [ -d /etc/polkit-1 ]; then
+    mkdir -p /etc/polkit-1/rules.d
+    cat > "/etc/polkit-1/rules.d/50-$SERVICE-dashboard.rules" <<EOF
+// Made by $PACK_NAME's install.sh: the $SERVICE dashboard, running as $RUN_USER, may start, stop and restart
+// $SERVICE.service, and nothing else.
+polkit.addRule(function (action, subject) {
+  if (action.id === "org.freedesktop.systemd1.manage-units" && subject.user === "$RUN_USER" &&
+      action.lookup("unit") === "$SERVICE.service" &&
+      ["start", "stop", "restart"].indexOf(action.lookup("verb")) >= 0) {
+    return polkit.Result.YES;
+  }
+});
+EOF
+  else
+    warn "polkit isn't installed, so the dashboard can't start, stop or restart the server; everything else works."
+  fi
+  {
+    printf '#!/bin/sh\n'
+    printf "# Made by %s's install.sh: sets the password of the %s server's web dashboard. Run it as root.\n" "$PACK_NAME" "$SERVICE"
+    printf 'user=%q\ndir=%q\njava=%q\n' "$RUN_USER" "$SERVER_DIR" "$JAVA"
+    cat <<'EOF'
+[ "$(id -u)" = 0 ] || { echo "Run this as root." >&2; exit 1; }
+cd "$dir/cosmiocraft/dashboard" || exit 1
+pty=
+if [ -t 0 ] && runuser --help 2>&1 | grep -q -- '--pty'; then pty=--pty; fi
+exec runuser ${pty:+"$pty"} -u "$user" -- "$java" -jar "$dir/cosmiocraft/release/server/dashboard.jar" password --server "$dir"
+EOF
+  } > "$SBIN/$SERVICE-dashboard-password"
+  chmod 755 "$SBIN/$SERVICE-dashboard-password"
+  systemctl daemon-reload
+  systemctl enable --quiet --now "$SERVICE-dashboard.service"
+fi
+if [ $DASHBOARD = 1 ] && [ -z "$SERVICE" ]; then
+  write_file "$SERVER_DIR/dashboard.sh" <<'EOF'
+#!/bin/sh
+# Runs the server's web dashboard (Ctrl+C stops it). ./dashboard.sh --help lists what else it does.
+# Settings: cosmiocraft/dashboard.conf
+here=$(cd "$(dirname "$0")" && pwd -P)
+exec bash "$here/cosmiocraft/release/server/dashboard.sh" --server-dir "$here" "$@"
+EOF
+  chmod 755 "$SERVER_DIR/dashboard.sh"
+fi
 
 # The updater, for a server without a service. Made last, so a folder with an update.sh has a finished install.
 if [ -z "$SERVICE" ]; then
@@ -392,4 +500,15 @@ else
   note "Update it:     $SERVER_DIR/update.sh"
 fi
 [ "$WHITELIST" = no ] || note "Whitelist:     on. Let players in with the console command: whitelist add <name>"
+if [ $DASHBOARD = 1 ]; then
+  where="https://$(hostname 2>/dev/null || printf 'this-machine'):$DASH_PORT"
+  if [ -n "$SERVICE" ]; then
+    note "Dashboard:     $where, once you've given it a password with"
+    note "               $SERVICE-dashboard-password     (as root)"
+  else
+    note "Dashboard:     ./dashboard.sh password, then ./dashboard.sh, in the server folder; then $where"
+  fi
+  note "               Its certificate is its own, so the browser warns the first time; accept it for this address."
+  note "               RCON starts with the server's next start. Don't forward ports $DASH_PORT or 25575 on the router."
+fi
 note "Players connect on port ${port:-25565} (TCP). For voice chat, UDP port 24454 must be open as well."

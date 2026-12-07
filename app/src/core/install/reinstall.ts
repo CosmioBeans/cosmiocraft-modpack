@@ -240,7 +240,7 @@ function textEntries(value: unknown): [string, string][] {
 }
 
 /**
- * After a failed install: what it left goes to the Trash (a tree of empty folders is just removed), and the old
+ * After a failed install: what it left goes to the Trash (a tree of empty folders is deleted), and the old
  * folder takes its place again. False if that couldn't be done; the old folder then stays where it was set aside.
  */
 async function putOldFolderBack(

@@ -1,0 +1,514 @@
+// The dashboard's texts in Russian, as en.js has them in English. i18n.js loads one language file.
+// Dates, times, durations and "3 часа назад" come from the browser's Intl, in the page's locale.
+// Wording: short, neutral and technical. Instructions are impersonal ("нужно выполнить") or infinitives in steps;
+// no dashes, « » quotes. Arguments are fixed strings, so they stand in the nominative, after a colon, or after a
+// noun that takes the case ("игрока {name}", "командой {command}").
+// Glossary (Minecraft's ru_ru.json and the CosmioCraft app's ru.ts):
+//   whitelist: белый список; operator: оператор; ban/unban: заблокировать/разблокировать; kick: исключить
+//   advancement/challenge/goal: достижение/испытание/цель; tick: такт; mob: моб; crash: сбой
+//   Overworld/Nether/End: Обычный мир/Незер/Энд; Aether: Эфир and Otherside: Потусторонье (the mods' own ru_ru)
+//   quest/chapter/party: квест/глава/группа (FTB Quests and FTB Teams ru_ru)
+//   pack: сборка; the app: приложение CosmioCraft; its repair tool: «Проверить и восстановить»; profile: профиль
+//   backup: резервная копия; server folder: папка сервера; server log: лог сервера; dashboard: панель управления
+//   offline player: офлайн-игрок; release notes: примечания к выпуску; machine: компьютер
+// Counts arrive as numbers: plural() picks one (1, 21), few (2-4, 22) or many (0, 5-20, 25).
+
+const plural = (n, forms) => forms[new Intl.PluralRules('ru').select(n)] ?? forms.other;
+const num = (n) => new Intl.NumberFormat('ru').format(n);
+const list = (items) => new Intl.ListFormat('ru', { type: 'conjunction' }).format(items);
+
+export default {
+  languageName: 'Русский',
+  /** For numbers, dates and lists, by Intl. */
+  locale: 'ru',
+
+  app: {
+    title: 'Панель управления сервером',
+    loading: 'Загрузка…',
+    unreachable: 'Панель управления не отвечает. Возможно, она перезапускается.',
+    httpError: (status) => `Панель управления вернула ответ HTTP ${status}.`,
+  },
+
+  login: {
+    password: 'Пароль',
+    signIn: 'Войти',
+    noPassword: 'Пароль панели управления не задан. Чтобы задать его, на сервере в папке сервера нужно выполнить:',
+    noPasswordService: (command) =>
+      `Если сервер установлен как системная служба, вместо этого нужно выполнить ${command} от имени root.`,
+    reload: 'После этого страницу нужно перезагрузить.',
+  },
+
+  nav: {
+    label: 'Страницы',
+    logbook: 'Журнал',
+    players: 'Игроки',
+    console: 'Консоль',
+    backups: 'Резервные копии',
+    health: 'Состояние',
+    attention: (n) =>
+      `${num(n)} ${plural(n, {
+        one: 'пункт требует',
+        few: 'пункта требуют',
+        many: 'пунктов требуют',
+        other: 'пункта требуют',
+      })} внимания`,
+    language: 'Язык',
+    signOut: 'Выйти',
+  },
+
+  state: {
+    running: 'Работает',
+    starting: 'Запускается',
+    stopping: 'Останавливается',
+    stopped: 'Остановлен',
+    failed: 'Остановлен после сбоя',
+    checking: 'Проверка…',
+    unreachable: 'Панель управления не отвечает',
+  },
+
+  common: {
+    cancel: 'Отмена',
+    retry: 'Повторить',
+    refresh: 'Обновить',
+    viewReport: 'Показать отчёт',
+    hideReport: 'Скрыть отчёт',
+    reasonPlaceholder: 'Причина (необязательно)',
+    reason: 'Причина',
+    serverReply: 'Ответ сервера',
+    times: (n) => `${num(n)} ${plural(n, { one: 'раз', few: 'раза', many: 'раз', other: 'раза' })}`,
+    attempts: (n) => `${num(n)} ${plural(n, { one: 'попытка', few: 'попытки', many: 'попыток', other: 'попытки' })}`,
+    players: (n) => `${num(n)} ${plural(n, { one: 'игрок', few: 'игрока', many: 'игроков', other: 'игрока' })}`,
+    list,
+  },
+
+  dimensions: {
+    'minecraft:overworld': 'Обычный мир',
+    'minecraft:the_nether': 'Незер',
+    'minecraft:the_end': 'Энд',
+    'aether:the_aether': 'Эфир',
+    'deeperdarker:otherside': 'Потусторонье',
+  },
+
+  control: {
+    start: 'Запустить',
+    stop: 'Остановить',
+    restart: 'Перезапустить',
+    cancel: 'Отменить',
+    confirmStop: 'Остановить сервер?',
+    confirmRestart: 'Перезапустить сервер?',
+    warning: (seconds) => `Игроки получат предупреждение в чате за ${num(seconds)} с.`,
+    noStartAgain: 'Панель управления не сможет снова запустить этот сервер.',
+    stoppingIn: (seconds) => `Остановка через ${num(seconds)} с`,
+    restartingIn: (seconds) => `Перезапуск через ${num(seconds)} с`,
+    starting: 'Запуск…',
+    stopping: 'Остановка…',
+    restarting: 'Перезапуск…',
+    failed: 'Последняя операция запуска, остановки или перезапуска не удалась:',
+    // Sent to the game's chat before a stop or restart. {seconds} is replaced with the number.
+    notices: {
+      stopSoon: 'Сервер остановится через {seconds} с.',
+      restartSoon: 'Сервер перезапустится через {seconds} с.',
+      stopCancelled: 'Остановка сервера отменена.',
+      restartCancelled: 'Перезапуск сервера отменён.',
+    },
+  },
+
+  logbook: {
+    title: 'Журнал',
+    upSince: (when) => `Работает с ${when}`,
+    downSince: (when) => `Не работает с ${when}`,
+    slots: (count, max) => `Игроков онлайн: ${num(count)} из ${num(max)}`,
+    backingUp: 'Идёт резервное копирование',
+    nextBackup: (when) => `Следующая резервная копия: ${when}`,
+
+    needs: 'Требует внимания',
+    needsNone: 'Ничто не требует внимания.',
+    online: 'Онлайн',
+    onlineNone: 'Игроков онлайн нет.',
+    serverStopped: 'Сервер остановлен.',
+    events: 'События',
+    chat: 'Чат',
+    eventsNone:
+      'Событий пока нет. Здесь записываются запуски и остановки сервера, входы и выходы игроков, отклонённые подключения.',
+    earlier: 'Загрузить предыдущие дни',
+    noEarlier: 'Более ранних событий нет.',
+
+    // What needs attention: a title, then details.
+    refused: {
+      whitelist: (name) => `Отклонён вход игрока ${name}: нет в белом списке`,
+      neoforge: (name) => `Отклонён вход игрока ${name}: нет NeoForge`,
+      mods: (name) => `Отклонён вход игрока ${name}: моды не совпадают`,
+      version: (name) => `Отклонён вход игрока ${name}: версия Minecraft не совпадает`,
+      banned: (name) => `Отклонён вход игрока ${name}: игрок заблокирован`,
+      verify: (name) => `Отклонён вход игрока ${name}: аккаунт не подтверждён`,
+      other: (name) => `Отклонён вход игрока ${name}`,
+    },
+    from: (address) => `Адрес: ${address}.`,
+    neoforgeDetail:
+      'Игра запущена без NeoForge. Игроку нужно запускать профиль CosmioCraft; пропавший профиль восстанавливает инструмент «Проверить и восстановить» в приложении CosmioCraft.',
+    modsDetail: (message) =>
+      `Сообщение клиента: «${message}». Чтобы моды совпали, нужно обновить или восстановить сборку в приложении CosmioCraft.`,
+    serverMessage: (message) => `Сообщение сервера: «${message}»`,
+    verifyDetail:
+      'Серверы аутентификации Mojang не подтвердили аккаунт: либо они недоступны, либо офлайн-игрок использует имя аккаунта Microsoft. Такого игрока можно добавить как офлайн-игрока.',
+    addToWhitelist: (name) => `Добавить ${name} в белый список`,
+    unban: 'Разблокировать',
+    down: 'Сервер неожиданно остановился',
+    downDetail: 'Обычно причина в сбое или отключении питания. Последние строки лога есть на странице «Консоль».',
+    crash: (when, description) => `Сбой сервера (${when})${description ? `: ${description}` : ''}`,
+    crashMods: (mods) => `Моды, упомянутые в отчёте: ${list(mods)}.`,
+    lag: (times, seconds) => `За последний час сервер отставал ${times}, максимум на ${seconds} с`,
+    lagDetail: (start, stop) =>
+      `Отставание заметно по блокам, которые появляются снова, и по дёргающимся мобам. Чтобы найти причину, нужно выполнить ${start} на странице «Консоль», а через несколько минут ${stop}.`,
+    disk: (free, total) => `Мало места на диске: свободно ${free} из ${total}`,
+    diskDetail:
+      'Миру и его резервным копиям нужно место для роста. В первую очередь с сервера стоит перенести старые резервные копии и отчёты о сбоях.',
+    backupFailed: 'Последнее резервное копирование мира не удалось',
+    backupOld: (ago) => `Последняя резервная копия мира создана ${ago}`,
+    backupNone: 'Резервных копий мира пока нет',
+    backupDetail: 'Панель управления создаёт резервные копии мира по расписанию, пока сервер работает.',
+    backUpNow: 'Создать резервную копию',
+    backupStarted: 'Резервное копирование запущено. Готовая копия появится на странице «Резервные копии».',
+    update: (latest, installed) => `Доступна версия CosmioCraft ${latest} (установлена: ${installed})`,
+    updateDetail: (command) =>
+      `Сервер обновляется командой ${command}; затем игроки обновляют сборку в приложении CosmioCraft. Примечания к выпуску есть на странице «Состояние».`,
+    rcon: 'RCON отключён',
+    rconDetail: (command) =>
+      `Консоль и действия с игроками используют RCON. Чтобы включить его, нужно выполнить ${command} на сервере в папке сервера, затем перезапустить сервер.`,
+
+    // The events list.
+    joined: (name) => `Вход в игру: ${name}`,
+    left: (name) => `Выход из игры: ${name}`,
+    leftAfter: (name, duration) => `Выход из игры: ${name} (в игре ${duration})`,
+    advancement: (name, title) => `Получено достижение «${title}»: ${name}`,
+    challenge: (name, title) => `Завершено испытание «${title}»: ${name}`,
+    goal: (name, title) => `Достигнута цель «${title}»: ${name}`,
+    command: (name, command) => `Команда игрока ${name}: ${command}`,
+    refusedEvent: (name, reason) => `Отклонён вход игрока ${name}: ${reason}`,
+    reasons: {
+      whitelist: 'нет в белом списке',
+      neoforge: 'нет NeoForge',
+      mods: 'моды не совпадают',
+      version: 'версия Minecraft не совпадает',
+      banned: 'игрок заблокирован',
+      verify: 'аккаунт не подтверждён',
+    },
+    lagEvent: (seconds) => `Сервер отстал на ${seconds} с`,
+    started: 'Сервер запущен',
+    startedIn: (seconds) => `Сервер запущен за ${num(seconds)} с`,
+    stopped: 'Сервер остановлен',
+    stoppedUnexpectedly: 'Сервер неожиданно остановился',
+    crashed: 'Сбой сервера',
+    scanner: (count, addresses) =>
+      `${
+        count === 1
+          ? 'Подключение не по протоколу Minecraft'
+          : `${num(count)} ${plural(count, {
+            one: 'подключение',
+            few: 'подключения',
+            many: 'подключений',
+            other: 'подключения',
+          })} не по протоколу Minecraft`
+      }${addresses ? `, адреса: ${addresses}` : ''} (сетевое сканирование)`,
+    andMore: (n) => `ещё ${num(n)}`,
+    dashboard: {
+      added: (name) => `Игрок ${name} добавлен в белый список`,
+      addedOffline: (name) => `Игрок ${name} добавлен в белый список как офлайн-игрок`,
+      removed: (name) => `Игрок ${name} удалён из белого списка`,
+      op: (name) => `Игрок ${name} назначен оператором`,
+      deop: (name) => `Игрок ${name} больше не является оператором`,
+      kick: (name) => `Игрок ${name} исключён`,
+      ban: (name) => `Игрок ${name} заблокирован`,
+      pardon: (name) => `Игрок ${name} разблокирован`,
+      passwordCleared: (name) => `Пароль игрока ${name} сброшен`,
+      backup: (file) => `Создана резервная копия мира: ${file}`,
+      backupFailed: (problem) => `Не удалось создать резервную копию мира: ${problem}`,
+      started: 'Сервер запущен из панели управления',
+      stopped: 'Сервер остановлен из панели управления',
+      restarted: 'Сервер перезапущен из панели управления',
+    },
+  },
+
+  players: {
+    title: 'Игроки',
+    onWhitelist: (n) => `В белом списке: ${num(n)}`,
+    whitelistOff: 'Белый список отключён: войти может любой игрок, знающий адрес',
+    onlineNow: (n) => `Онлайн: ${num(n)}`,
+    serverStopped: 'Сервер остановлен',
+
+    add: 'Добавить в белый список',
+    name: 'Имя игрока',
+    account: 'Аккаунт',
+    microsoft: 'Аккаунт Microsoft',
+    offline: 'Офлайн (EasyAuth)',
+    addButton: 'Добавить',
+    nameRule: 'Имя в Minecraft: от 3 до 16 букв, цифр или знаков подчёркивания.',
+    offlineHint: (register, login) =>
+      `Офлайн-игроки задают пароль командой ${register} при первом входе, а затем входят командой ${login}.`,
+
+    whitelist: 'Белый список',
+    whitelistEmpty: 'Белый список пуст.',
+    columns: { name: 'Имя', status: 'Статус', played: 'Время в игре', account: 'Аккаунт', party: 'Группа' },
+    operator: 'оператор',
+    banned: 'заблокирован',
+    onlineIn: (place) => `Онлайн, ${place}`,
+    online: 'Онлайн',
+    neverJoined: 'Входов не было',
+    accountMicrosoft: 'Microsoft',
+    accountOffline: 'Офлайн',
+
+    stats: {
+      played: 'Время в игре',
+      distance: 'Расстояние',
+      mobKills: 'Убито мобов',
+      playerKills: 'Убито игроков',
+      deaths: 'Число смертей',
+    },
+    noStats: 'Статистики пока нет.',
+    position: 'Местоположение',
+    lastPosition: 'Последнее местоположение',
+    ban: 'Заблокировать',
+    banEntry: 'Блокировка',
+    banReason: (reason) => `Причина: ${reason}`,
+    banUntil: (until) => `До ${until}`,
+    kick: 'Исключить',
+    makeOperator: 'Назначить оператором',
+    removeOperator: 'Снять права оператора',
+    unban: 'Разблокировать',
+    clearPassword: 'Сбросить пароль',
+    remove: 'Удалить из белого списка',
+    confirmKick: (name) => `Исключить игрока ${name}?`,
+    confirmBan: (name) => `Заблокировать игрока ${name}?`,
+    confirmClear: (name) =>
+      `Сбросить пароль игрока ${name}? Новый пароль задаётся командой /register при следующем входе.`,
+    confirmRemove: (name) =>
+      `Удалить игрока ${name} из белого списка? Вход будет невозможен до повторного добавления.`,
+    clear: 'Сбросить',
+    removeConfirm: 'Удалить',
+    stoppedNote: 'Пока сервер остановлен, доступно только удаление из белого списка.',
+
+    done: {
+      'whitelist.added': (name) => `Игрок ${name} добавлен в белый список.`,
+      'whitelist.addedOnStart': (name) =>
+        `Игрок ${name} добавлен в белый список. Изменение вступит в силу при запуске сервера.`,
+      'whitelist.addedOffline': (name) =>
+        `Игрок ${name} добавлен в белый список как офлайн-игрок. При первом входе: /register <пароль> <пароль>.`,
+      'whitelist.addedOfflineMarked': (name) =>
+        `Игрок ${name} добавлен как офлайн-игрок. Аккаунт Microsoft с таким же именем существует, поэтому EasyAuth теперь считает этого игрока офлайн-игроком. При первом входе: /register <пароль> <пароль>.`,
+      'whitelist.addedOfflineOnStart': (name) =>
+        `Игрок ${name} добавлен в белый список как офлайн-игрок. Изменение вступит в силу при запуске сервера.`,
+      'whitelist.removed': (name) => `Игрок ${name} удалён из белого списка.`,
+      'player.op': (name) => `Игрок ${name} назначен оператором.`,
+      'player.deop': (name) => `Игрок ${name} больше не является оператором.`,
+      'player.kick': (name) => `Игрок ${name} исключён.`,
+      'player.ban': (name) => `Игрок ${name} заблокирован.`,
+      'player.pardon': (name) => `Игрок ${name} разблокирован.`,
+      'player.passwordCleared': (name) => `Пароль игрока ${name} сброшен. Новый пароль задаётся командой /register.`,
+    },
+
+    former: 'Бывшие игроки',
+    formerHint: 'Играли на этом сервере, но больше не в белом списке.',
+    lastSeen: (ago) => `Последний раз в игре: ${ago}`,
+    addAgain: 'Добавить снова',
+
+    quests: 'Прогресс квестов',
+    questsSize: (quests, chapters) =>
+      `${num(quests)} ${plural(quests, { one: 'квест', few: 'квеста', many: 'квестов', other: 'квеста' })} в ${num(chapters)} ${plural(chapters, { one: 'главе', few: 'главах', many: 'главах', other: 'главах' })}`,
+    questsShared: 'У группы общий прогресс.',
+    noQuestBook: 'На этом сервере нет книги квестов.',
+    noQuests: 'Выполненных квестов пока нет.',
+    solo: 'Без группы',
+    progress: (done, total) => `${num(done)} / ${num(total)}`,
+    percentDone: (percent) => `Выполнено: ${num(percent)}\u00a0%`,
+    byChapter: 'По главам',
+  },
+
+  console: {
+    title: 'Консоль',
+    filters: 'Показать',
+    all: 'Все',
+    problems: 'Предупреждения и ошибки',
+    chat: 'Чат',
+    find: 'Фильтр',
+    findLabel: 'Фильтр лога',
+    log: 'Лог сервера',
+    lines: (n) => `${num(n)} ${plural(n, { one: 'строка', few: 'строки', many: 'строк', other: 'строки' })}`,
+    empty: 'Лог пуст. Он заполняется после запуска сервера.',
+    noMatch: (count, query) =>
+      `Ни одна из последних ${num(count)} ${plural(count, { one: 'строки', few: 'строк', many: 'строк', other: 'строки' })} не содержит «${query}».`,
+    noProblems: 'С момента запуска сервера предупреждений и ошибок нет.',
+    noChat: 'С момента запуска сервера сообщений в чате нет.',
+    command: 'Команда',
+    placeholder: 'Команда без косой черты',
+    send: 'Отправить',
+    you: 'отправлено',
+    noAnswer: 'Вывода нет. Многие команды ничего здесь не выводят; их результат виден в логе.',
+    confirmStop:
+      'Команда stop сразу выключает сервер, не предупреждая игроков. Кнопка «Остановить» на странице «Журнал» сначала предупреждает их.',
+    stopNow: 'Остановить сейчас',
+    rconOff: (command) =>
+      `Для команд нужен RCON, а он отключён. Чтобы включить его, нужно выполнить ${command} на сервере в папке сервера, затем перезапустить сервер.`,
+    stopped: 'Сервер остановлен. Команды доступны, пока он работает.',
+  },
+
+  backups: {
+    title: 'Резервные копии',
+    backUpNow: 'Создать резервную копию',
+    backingUp: 'Создание копии…',
+    schedule: (hours, keep) =>
+      `Раз в ${num(hours)} ч, пока сервер работает; ${plural(keep, {
+        one: `хранится ${num(keep)} последняя копия`,
+        few: `хранятся ${num(keep)} последние копии`,
+        many: `хранятся ${num(keep)} последних копий`,
+        other: `хранятся ${num(keep)} последние копии`,
+      })}`,
+    next: (when) => `Следующая копия: ${when}`,
+    scheduleOff: (setting, file) => `Резервное копирование по расписанию отключено (${setting} в ${file}).`,
+    busy: 'Идёт резервное копирование. Сервер продолжает работать; сохранение мира приостановлено до завершения копирования.',
+    failed: (problem) => `Последнее резервное копирование не удалось: ${problem}`,
+
+    world: 'Резервные копии мира',
+    worldEmpty: 'Резервных копий мира пока нет.',
+    folder: (folder) => `Папка: ${folder}`,
+    inServerFolder: 'в папке сервера',
+    columns: { made: 'Создана', size: 'Размер', file: 'Файл', update: 'Обновление', folder: 'Папка' },
+    download: 'Скачать',
+
+    updates: 'Копии перед обновлениями',
+    updatesHint:
+      'Перед каждым обновлением программа обновления сохраняет все заменяемые файлы в папку, названную по времени обновления. Мир никогда не входит в обновление.',
+    updatesEmpty: 'Обновлений пока не было.',
+
+    restore: 'Восстановление из резервной копии',
+    stepStop: 'Остановить сервер: кнопка «Остановить» на странице «Журнал».',
+    stepStopService: (command) => `Остановить сервер: кнопка «Остановить» на странице «Журнал» или ${command}.`,
+    stepMove: (command) => `В папке сервера сохранить текущий мир под другим именем: ${command}`,
+    stepExtract: (command) =>
+      `Распаковать резервную копию в папке сервера: ${command}. Это восстанавливает мир, server.properties, белый список, операторов и блокировки.`,
+    stepStart: (folder) => `Запустить сервер и проверить мир, затем удалить ${folder}.`,
+    checksum: (file) => `Рядом с каждой резервной копией лежит файл ${file}.`,
+    checksumWindows: (command) => `Скачанная копия проверяется сравнением этого файла с выводом ${command}.`,
+    checksumUnix: (command) => `Для проверки копии нужно выполнить ${command} в её папке.`,
+  },
+
+  health: {
+    title: 'Состояние',
+    keepingUp: (tps, ms) => `${tps} TPS, ${ms} на такт`,
+    withinBudget: 'в пределах лимита 50 мс',
+    overBudget: 'выше лимита 50 мс',
+    noTicks: 'Нет данных о тактах: панель управления получает их командой neoforge tps, для которой нужен RCON.',
+    stopped: 'Сервер остановлен. Графики показывают последние 24 часа.',
+
+    dimensions: 'Время такта по измерениям',
+    columns: {
+      dimension: 'Измерение',
+      mspt: 'Время такта',
+      tps: 'TPS',
+      hour: 'Час',
+      peakPlayers: 'Пик игроков',
+      slowest: 'Самый долгий такт',
+      source: 'Источник',
+      warnings: 'Предупреждения',
+      errors: 'Ошибки',
+      latest: 'Последнее сообщение',
+    },
+
+    day: 'Последние 24 часа',
+    noLag: 'За последние 24 часа отставаний не было',
+    lagSummary: (times, seconds, when) => `Сервер отставал ${times}, максимум на ${seconds} с; последний раз: ${when}`,
+    playersChart: 'Игроки онлайн',
+    tickChart: 'Время такта',
+    budget: 'Лимит 50 мс',
+    chartEmpty: 'Данных пока нет. Панель управления записывает одно значение в минуту, пока сервер работает.',
+    chartKeys: 'Клавиши со стрелками переключают значения.',
+    perTick: (ms) => `${ms} на такт`,
+    hourly: 'Таблица по часам',
+
+    machine: 'Компьютер',
+    memory: 'Память',
+    memoryServer: (used, heap) => (heap ? `Сервер: ${used} (лимит кучи ${heap})` : `Сервер: ${used}`),
+    memoryMachine: (free, total) => `Компьютер: свободно ${free} из ${total}`,
+    processor: 'Процессор',
+    cores: (n) => `${num(n)} ${plural(n, { one: 'ядро', few: 'ядра', many: 'ядер', other: 'ядра' })}`,
+    cpuServer: (percent) => `сервер ${percent}`,
+    cpuMachine: (percent) => `компьютер ${percent}`,
+    disk: 'Диск',
+    diskFree: (free, total) => `Свободно ${free} из ${total} (папка сервера)`,
+    process: 'Процесс сервера',
+    processStarted: (when) => `Запущен: ${when}`,
+    system: 'Система',
+
+    crashes: 'Отчёты о сбоях',
+    crashesNone: 'Отчётов о сбоях нет.',
+    crashMods: (mods) => `Упомянутые моды: ${list(mods)}`,
+
+    problems: 'Предупреждения и ошибки по источникам',
+    problemsSince: 'С последнего запуска',
+    problemsNone: 'С момента запуска сервера их нет.',
+
+    pack: 'Сборка',
+    installed: (name, version) => `${name} ${version}`,
+    unknownVersion: (name) => `${name}, версия неизвестна`,
+    minecraft: (version) => `Minecraft ${version}`,
+    neoforge: (version) => `NeoForge ${version}`,
+    available: (version, ago) => `Доступна версия ${version}${ago ? `, выпущена ${ago}` : ''}.`,
+    updateHow: (command) =>
+      `Сервер обновляется командой ${command}; затем игроки обновляют сборку в приложении CosmioCraft.`,
+    notes: 'Примечания к выпуску',
+    upToDate: 'Установлена последняя версия.',
+    checkFailed: (problem) => `Не удалось проверить обновления: ${problem}`,
+  },
+
+  // Errors from the dashboard, by their code. args holds the values named in each.
+  problems: {
+    io: (a) => a.detail,
+    internal: (a) => `Внутренняя ошибка: ${a.detail}`,
+    interrupted: 'Прервано.',
+    'request.origin': 'Запрос отправлен не со страницы панели управления.',
+    'request.incomplete': 'В запросе должны быть имя и действие.',
+    'request.json': 'Запрос должен быть в формате JSON.',
+    'request.large': 'Запрос слишком большой.',
+    'request.route': (a) => `Неизвестный запрос: ${a.route}`,
+    'login.required': 'Сеанс истёк. Нужно войти снова.',
+    'login.wait': (a) => `Слишком много неудачных попыток. Повторить можно через ${a.seconds} с.`,
+    'login.noPassword': 'Пароль панели управления не задан.',
+    'login.wrong': 'Неверный пароль.',
+    'crash.missing': 'Отчёт о сбое не найден.',
+    'backup.missing': 'Резервная копия не найдена.',
+    'command.empty': 'Команда не введена.',
+    'command.tooLong': 'Команда превышает ограничение RCON в 1446 байт.',
+    'command.failed': (a) => `Команда не выполнена: ${a.detail}`,
+    'rcon.noAnswer': (a) => `RCON не отвечает: ${a.detail}`,
+    'rcon.off': 'RCON отключён в server.properties.',
+    'rcon.closed': 'RCON недоступен: сервер остановлен или ещё запускается.',
+    'rcon.password': 'Сервер отклонил пароль RCON из server.properties.',
+    'name.invalid': 'Имя в Minecraft: от 3 до 16 букв, цифр или знаков подчёркивания.',
+    'account.missing': (a) =>
+      `Аккаунта Microsoft с именем ${a.name} нет. Чтобы добавить игрока без такого аккаунта, нужно выбрать «Офлайн».`,
+    'lookup.status': (a) => `Поиск имени в Mojang вернул ответ HTTP ${a.status}. Повторить попытку можно позже.`,
+    'lookup.unreachable': (a) => `Поиск имени в Mojang недоступен: ${a.detail}`,
+    'easyauth.missing': 'EasyAuth не установлен на сервере.',
+    'name.taken': (a) =>
+      `Имя ${a.name} также принадлежит аккаунту Microsoft. Добавить такого игрока как офлайн-игрока можно только при запущенном сервере.`,
+    'whitelist.absent': (a) => `Игрока ${a.name} нет в белом списке.`,
+    'whitelist.present': (a) => `Игрок ${a.name} уже в белом списке.`,
+    'server.stopped': 'Сервер не запущен.',
+    'action.unknown': 'Неизвестное действие.',
+    'file.write': (a) => `Не удалось записать ${a.file}: ${a.detail}`,
+    'control.busy': 'Операция запуска, остановки или перезапуска уже выполняется.',
+    'control.running': 'Сервер уже работает.',
+    'control.noStart':
+      'Способ запуска этого сервера не настроен: системной службы нет, а START_COMMAND в cosmiocraft/settings.conf пуст.',
+    'control.noRestart':
+      'Способ повторного запуска этого сервера не настроен: системной службы нет, а START_COMMAND в cosmiocraft/settings.conf пуст.',
+    'systemd.denied': (a) =>
+      `systemd отклонил действие ${a.verb} для ${a.service}. Его разрешает правило polkit из установщика; подробнее в руководстве по серверу.`,
+    'systemd.failed': (a) => `Команда systemctl ${a.verb} ${a.service} не выполнена: ${a.detail}`,
+    'backup.busy': 'Резервное копирование уже выполняется.',
+    'backup.exists': 'Резервная копия за эту минуту уже существует.',
+    'backup.notSaved': (a) => `Сервер не подтвердил сохранение: ${a.detail}`,
+    'backup.noWorld': (a) => `Папки мира с именем ${a.name} нет.`,
+    'github.status': (a) => `GitHub вернул ответ HTTP ${a.status}.`,
+    'github.unreachable': 'GitHub недоступен.',
+  },
+};

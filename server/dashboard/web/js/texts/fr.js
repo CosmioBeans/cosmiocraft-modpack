@@ -1,0 +1,507 @@
+// The dashboard's texts in French (France). Every language file in this folder has the same keys and the same
+// functions; i18n.js loads one. Dates, times, durations and "3 hours ago" come from the browser's Intl, in the page's
+// locale.
+// Wording: short, neutral and technical, without addressing the reader; labels over sentences.
+// Counts arrive as numbers: each language formats them and picks its plural forms (0 and 1 are singular in French).
+// Typography, as the CosmioCraft app: a no-break space (U+00A0) before : ; ? and inside « », and between a number and
+// its unit. Player names come in as they are, so sentences avoid "de" right before a name (no "de Alex").
+// Glossary (game terms as Minecraft's fr_fr says them; the rest as the CosmioCraft app says them):
+//   whitelist: la liste blanche. operator: l'opérateur. ban: bannir, le bannissement; unban: lever le bannissement.
+//   kick: expulser. advancement, challenge, goal: le progrès (réalisé), le défi (accompli), l'objectif (atteint).
+//   chat: le tchat. mobs: créatures. Overworld, Nether, End: Surface, Nether, End. party: l'équipe (FTB Teams).
+//   backup: la sauvegarde, sauvegarder; the world's own save: l'enregistrement. crash: le plantage; crash report: le
+//   rapport de plantage. pack: le pack. update: mettre à jour, la mise à jour. server folder: le dossier du serveur.
+//   The repair tool: « Vérifier et réparer ». The CosmioCraft app: l'application CosmioCraft.
+//   Fell behind (lag): prendre du retard. Needs attention: À traiter. Logbook: Journal de bord. Health: État.
+//   Instructions use the infinitive ("exécuter"), never "vous".
+
+const plural = (n, forms) => forms[new Intl.PluralRules('fr').select(n)] ?? forms.other;
+const num = (n) => new Intl.NumberFormat('fr').format(n);
+const list = (items) => new Intl.ListFormat('fr', { type: 'conjunction' }).format(items);
+
+export default {
+  languageName: 'Français',
+  /** For numbers, dates and lists, by Intl. */
+  locale: 'fr',
+
+  app: {
+    title: 'Tableau de bord du serveur',
+    loading: 'Chargement…',
+    unreachable: 'Le tableau de bord ne répond pas. Il est peut-être en cours de redémarrage.',
+    httpError: (status) => `Le tableau de bord a renvoyé le code HTTP ${status}.`,
+  },
+
+  login: {
+    password: 'Mot de passe',
+    signIn: 'Se connecter',
+    noPassword:
+      "Aucun mot de passe n'est défini pour le tableau de bord. Sur le serveur, dans le dossier du serveur, exécuter\u00a0:",
+    noPasswordService: (command) =>
+      `Sur un serveur installé comme service système, exécuter plutôt ${command} en tant que root.`,
+    reload: 'Recharger ensuite cette page.',
+  },
+
+  nav: {
+    label: 'Pages',
+    logbook: 'Journal de bord',
+    players: 'Joueurs',
+    console: 'Console',
+    backups: 'Sauvegardes',
+    health: 'État',
+    attention: (n) => `${num(n)} ${plural(n, { one: 'point', other: 'points' })} à traiter`,
+    language: 'Langue',
+    signOut: 'Se déconnecter',
+  },
+
+  state: {
+    running: 'En marche',
+    starting: 'Démarrage',
+    stopping: 'Arrêt en cours',
+    stopped: 'Arrêté',
+    failed: 'Arrêté après un échec',
+    checking: 'Vérification…',
+    unreachable: 'Le tableau de bord ne répond pas',
+  },
+
+  common: {
+    cancel: 'Annuler',
+    retry: 'Réessayer',
+    refresh: 'Actualiser',
+    viewReport: 'Afficher le rapport',
+    hideReport: 'Masquer le rapport',
+    reasonPlaceholder: 'Raison (facultative)',
+    reason: 'Raison',
+    serverReply: 'Réponse du serveur',
+    times: (n) => `${num(n)}\u00a0fois`,
+    attempts: (n) => `${num(n)} ${plural(n, { one: 'tentative', other: 'tentatives' })}`,
+    players: (n) => `${num(n)} ${plural(n, { one: 'joueur', other: 'joueurs' })}`,
+    list,
+  },
+
+  dimensions: {
+    'minecraft:overworld': 'Surface',
+    'minecraft:the_nether': 'Nether',
+    'minecraft:the_end': 'End',
+    'aether:the_aether': 'Aether',
+    'deeperdarker:otherside': 'Otherside',
+  },
+
+  control: {
+    start: 'Démarrer',
+    stop: 'Arrêter',
+    restart: 'Redémarrer',
+    cancel: 'Annuler',
+    confirmStop: 'Arrêter le serveur\u00a0?',
+    confirmRestart: 'Redémarrer le serveur\u00a0?',
+    warning: (seconds) =>
+      `Les joueurs sont prévenus dans le tchat ${num(seconds)}\u00a0${plural(seconds, { one: 'seconde', other: 'secondes' })} avant.`,
+    noStartAgain: 'Le tableau de bord ne pourra pas relancer ce serveur.',
+    stoppingIn: (seconds) => `Arrêt dans ${num(seconds)}\u00a0s`,
+    restartingIn: (seconds) => `Redémarrage dans ${num(seconds)}\u00a0s`,
+    starting: 'Démarrage…',
+    stopping: 'Arrêt…',
+    restarting: 'Redémarrage…',
+    failed: 'Le dernier démarrage, arrêt ou redémarrage a échoué\u00a0:',
+    // Sent to the game's chat before a stop or restart. {seconds} is replaced with the number.
+    notices: {
+      stopSoon: 'Arrêt du serveur dans {seconds} secondes.',
+      restartSoon: 'Redémarrage du serveur dans {seconds} secondes.',
+      stopCancelled: 'Arrêt du serveur annulé.',
+      restartCancelled: 'Redémarrage du serveur annulé.',
+    },
+  },
+
+  logbook: {
+    title: 'Journal de bord',
+    upSince: (when) => `En marche depuis ${when}`,
+    downSince: (when) => `Arrêté depuis ${when}`,
+    slots: (count, max) => `${num(count)} ${plural(count, { one: 'joueur', other: 'joueurs' })} en ligne sur ${num(max)}`,
+    backingUp: 'Sauvegarde en cours',
+    nextBackup: (when) => `Prochaine sauvegarde\u00a0: ${when}`,
+
+    needs: 'À traiter',
+    needsNone: 'Rien à traiter.',
+    online: 'En ligne',
+    onlineNone: 'Aucun joueur en ligne.',
+    serverStopped: 'Le serveur est arrêté.',
+    events: 'Événements',
+    chat: 'Tchat',
+    eventsNone:
+      "Aucun événement pour l'instant. Les démarrages, arrêts, arrivées, départs et connexions refusées sont enregistrés ici.",
+    earlier: 'Charger les jours précédents',
+    noEarlier: 'Aucun événement antérieur.',
+
+    // What needs attention: a title, then details.
+    refused: {
+      whitelist: (name) => `Connexion refusée pour ${name}\u00a0: pas sur la liste blanche`,
+      neoforge: (name) => `Connexion refusée pour ${name}\u00a0: NeoForge manquant`,
+      mods: (name) => `Connexion refusée pour ${name}\u00a0: mods non concordants`,
+      version: (name) => `Connexion refusée pour ${name}\u00a0: version de Minecraft non concordante`,
+      banned: (name) => `Connexion refusée pour ${name}\u00a0: banni(e)`,
+      verify: (name) => `Connexion refusée pour ${name}\u00a0: compte non vérifié`,
+      other: (name) => `Connexion refusée pour ${name}`,
+    },
+    from: (address) => `Provenance\u00a0: ${address}.`,
+    neoforgeDetail:
+      "Le jeu a été lancé sans NeoForge. Il doit être lancé avec le profil CosmioCraft\u00a0; l'outil «\u00a0Vérifier et réparer\u00a0» de l'application CosmioCraft rétablit un profil manquant.",
+    modsDetail: (message) =>
+      `Message du client\u00a0: «\u00a0${message}\u00a0». Une mise à jour ou une réparation du pack dans l'application CosmioCraft aligne les mods sur ceux du serveur.`,
+    serverMessage: (message) => `Message du serveur\u00a0: «\u00a0${message}\u00a0»`,
+    verifyDetail:
+      "Les serveurs de session de Mojang n'ont pas vérifié le compte\u00a0: soit ils sont indisponibles, soit un joueur hors ligne utilise le nom d'un compte Microsoft. Un tel joueur peut être ajouté comme joueur hors ligne.",
+    addToWhitelist: (name) => `Ajouter ${name} à la liste blanche`,
+    unban: 'Lever le bannissement',
+    down: "Le serveur s'est arrêté de manière inattendue",
+    downDetail:
+      'Le plus souvent un plantage ou une coupure de courant. Les dernières lignes du journal sont sur la page Console.',
+    crash: (when, description) => `Plantage du serveur (${when})${description ? `\u00a0: ${description}` : ''}`,
+    crashMods: (mods) => `Mods cités dans le rapport\u00a0: ${list(mods)}.`,
+    lag: (times, seconds) =>
+      `Le serveur a pris du retard ${times} au cours de la dernière heure, jusqu'à ${seconds}\u00a0s`,
+    lagDetail: (start, stop) =>
+      `Le retard se voit en jeu\u00a0: des blocs réapparaissent, des créatures sautent. Pour en trouver la cause, exécuter ${start} sur la page Console, puis ${stop} quelques minutes plus tard.`,
+    disk: (free, total) => `Espace disque faible\u00a0: ${free} libres sur ${total}`,
+    diskDetail:
+      'Le monde et ses sauvegardes ont besoin de place pour grandir. Les anciennes sauvegardes et les rapports de plantage sont les premiers fichiers à déplacer hors du serveur.',
+    backupFailed: 'La dernière sauvegarde du monde a échoué',
+    backupOld: (ago) => `Dernière sauvegarde du monde\u00a0: ${ago}`,
+    backupNone: "Aucune sauvegarde du monde pour l'instant",
+    backupDetail: 'Le tableau de bord sauvegarde le monde à intervalles réguliers pendant que le serveur tourne.',
+    backUpNow: 'Sauvegarder maintenant',
+    backupStarted: 'Sauvegarde lancée. Elle apparaîtra sur la page Sauvegardes une fois terminée.',
+    update: (latest, installed) => `CosmioCraft ${latest} est disponible (version installée\u00a0: ${installed})`,
+    updateDetail: (command) =>
+      `Mettre à jour le serveur avec ${command}\u00a0; les joueurs mettent ensuite à jour dans l'application CosmioCraft. Les notes de version sont sur la page État.`,
+    rcon: 'RCON est désactivé',
+    rconDetail: (command) =>
+      `La console et les actions sur les joueurs utilisent RCON. Sur le serveur, dans le dossier du serveur, exécuter ${command}, puis redémarrer le serveur.`,
+
+    // The events list.
+    joined: (name) => `${name} a rejoint la partie`,
+    left: (name) => `${name} a quitté la partie`,
+    leftAfter: (name, duration) => `${name} a quitté la partie après ${duration}`,
+    advancement: (name, title) => `${name} a réalisé le progrès ${title}`,
+    challenge: (name, title) => `${name} a accompli le défi ${title}`,
+    goal: (name, title) => `${name} a atteint l'objectif ${title}`,
+    command: (name, command) => `${name} a exécuté ${command}`,
+    refusedEvent: (name, reason) => `Connexion refusée pour ${name}\u00a0: ${reason}`,
+    reasons: {
+      whitelist: 'pas sur la liste blanche',
+      neoforge: 'NeoForge manquant',
+      mods: 'mods non concordants',
+      version: 'version de Minecraft non concordante',
+      banned: 'banni(e)',
+      verify: 'compte non vérifié',
+    },
+    lagEvent: (seconds) => `Le serveur a pris ${seconds}\u00a0s de retard`,
+    started: 'Serveur démarré',
+    startedIn: (seconds) => `Serveur démarré en ${num(seconds)}\u00a0s`,
+    stopped: 'Serveur arrêté',
+    stoppedUnexpectedly: 'Arrêt inattendu du serveur',
+    crashed: 'Plantage du serveur',
+    scanner: (count, addresses) =>
+      `${count === 1 ? 'Connexion non Minecraft' : `${num(count)} connexions non Minecraft`}${addresses ? ` depuis ${addresses}` : ''} (scan d'Internet)`,
+    andMore: (n) => `${num(n)} ${plural(n, { one: 'autre', other: 'autres' })}`,
+    dashboard: {
+      added: (name) => `Ajout à la liste blanche\u00a0: ${name}`,
+      addedOffline: (name) => `Ajout à la liste blanche comme joueur hors ligne\u00a0: ${name}`,
+      removed: (name) => `Retrait de la liste blanche\u00a0: ${name}`,
+      op: (name) => `Droits d'opérateur accordés à ${name}`,
+      deop: (name) => `Droits d'opérateur retirés à ${name}`,
+      kick: (name) => `Expulsion\u00a0: ${name}`,
+      ban: (name) => `Bannissement\u00a0: ${name}`,
+      pardon: (name) => `Levée du bannissement\u00a0: ${name}`,
+      passwordCleared: (name) => `Mot de passe supprimé pour ${name}`,
+      backup: (file) => `Sauvegarde du monde créée\u00a0: ${file}`,
+      backupFailed: (problem) => `Échec de la sauvegarde du monde\u00a0: ${problem}`,
+      started: 'Serveur démarré depuis le tableau de bord',
+      stopped: 'Serveur arrêté depuis le tableau de bord',
+      restarted: 'Serveur redémarré depuis le tableau de bord',
+    },
+  },
+
+  players: {
+    title: 'Joueurs',
+    onWhitelist: (n) => `${num(n)} sur la liste blanche`,
+    whitelistOff: "Liste blanche désactivée\u00a0: tout joueur qui a l'adresse peut se connecter",
+    onlineNow: (n) => `${num(n)} en ligne`,
+    serverStopped: 'Serveur arrêté',
+
+    add: 'Ajouter à la liste blanche',
+    name: 'Nom du joueur',
+    account: 'Compte',
+    microsoft: 'Compte Microsoft',
+    offline: 'Hors ligne (EasyAuth)',
+    addButton: 'Ajouter',
+    nameRule: 'Un nom Minecraft compte de 3 à 16 lettres, chiffres ou tirets bas.',
+    offlineHint: (register, login) =>
+      `Les joueurs hors ligne définissent un mot de passe avec ${register} à leur première connexion, puis se connectent avec ${login}.`,
+
+    whitelist: 'Liste blanche',
+    whitelistEmpty: 'La liste blanche est vide.',
+    columns: { name: 'Nom', status: 'Statut', played: 'Temps de jeu', account: 'Compte', party: 'Équipe' },
+    operator: 'opérateur',
+    banned: 'banni(e)',
+    onlineIn: (place) => `En ligne, ${place}`,
+    online: 'En ligne',
+    neverJoined: 'Aucune connexion',
+    accountMicrosoft: 'Microsoft',
+    accountOffline: 'Hors ligne',
+
+    stats: {
+      played: 'Temps de jeu',
+      distance: 'Distance',
+      mobKills: 'Créatures tuées',
+      playerKills: 'Joueurs tués',
+      deaths: 'Morts',
+    },
+    noStats: "Aucune statistique pour l'instant.",
+    position: 'Position',
+    lastPosition: 'Dernière position',
+    ban: 'Bannir',
+    banEntry: 'Bannissement',
+    banReason: (reason) => `Raison\u00a0: ${reason}`,
+    banUntil: (until) => `Jusqu'au ${until}`,
+    kick: 'Expulser',
+    makeOperator: 'Nommer opérateur',
+    removeOperator: "Retirer les droits d'opérateur",
+    unban: 'Lever le bannissement',
+    clearPassword: 'Supprimer le mot de passe',
+    remove: 'Retirer de la liste blanche',
+    confirmKick: (name) => `Expulser ${name}\u00a0?`,
+    confirmBan: (name) => `Bannir ${name}\u00a0?`,
+    confirmClear: (name) =>
+      `Supprimer le mot de passe du compte ${name}\u00a0? Un nouveau mot de passe se définit avec /register à la prochaine connexion.`,
+    confirmRemove: (name) =>
+      `Retirer ${name} de la liste blanche\u00a0? La connexion sera impossible jusqu'à un nouvel ajout.`,
+    clear: 'Supprimer',
+    removeConfirm: 'Retirer',
+    stoppedNote: 'Serveur arrêté\u00a0: seul le retrait de la liste blanche est possible.',
+
+    done: {
+      'whitelist.added': (name) => `${name} est maintenant sur la liste blanche.`,
+      'whitelist.addedOnStart': (name) => `${name} sera sur la liste blanche au démarrage du serveur.`,
+      'whitelist.addedOffline': (name) =>
+        `${name} est maintenant sur la liste blanche comme joueur hors ligne. Première connexion\u00a0: /register <mot de passe> <mot de passe>.`,
+      'whitelist.addedOfflineMarked': (name) =>
+        `${name} est maintenant sur la liste blanche comme joueur hors ligne. Un compte Microsoft porte le même nom\u00a0; EasyAuth traite désormais ce nom comme hors ligne. Première connexion\u00a0: /register <mot de passe> <mot de passe>.`,
+      'whitelist.addedOfflineOnStart': (name) =>
+        `${name} sera sur la liste blanche comme joueur hors ligne au démarrage du serveur.`,
+      'whitelist.removed': (name) => `${name} n'est plus sur la liste blanche.`,
+      'player.op': (name) => `${name} est maintenant opérateur.`,
+      'player.deop': (name) => `${name} n'est plus opérateur.`,
+      'player.kick': (name) => `${name} a été expulsé(e).`,
+      'player.ban': (name) => `${name} a été banni(e).`,
+      'player.pardon': (name) => `${name} n'est plus banni(e).`,
+      'player.passwordCleared': (name) =>
+        `Mot de passe supprimé pour ${name}. Le nouveau mot de passe se définit avec /register.`,
+    },
+
+    former: 'Anciens joueurs',
+    formerHint: 'Ont joué sur ce serveur, ne sont plus sur la liste blanche.',
+    lastSeen: (ago) => `Dernière connexion\u00a0: ${ago}`,
+    addAgain: 'Ajouter à nouveau',
+
+    quests: 'Progression des quêtes',
+    questsSize: (quests, chapters) =>
+      `${num(quests)} ${plural(quests, { one: 'quête', other: 'quêtes' })} dans ${num(chapters)} ${plural(chapters, { one: 'chapitre', other: 'chapitres' })}`,
+    questsShared: 'Les équipes partagent leur progression.',
+    noQuestBook: "Ce serveur n'a pas de livre de quêtes.",
+    noQuests: "Aucune quête terminée pour l'instant.",
+    solo: 'Solo',
+    progress: (done, total) => `${num(done)} / ${num(total)}`,
+    percentDone: (percent) => `${num(percent)}\u00a0% terminé`,
+    byChapter: 'Par chapitre',
+  },
+
+  console: {
+    title: 'Console',
+    filters: 'Afficher',
+    all: 'Tout',
+    problems: 'Avertissements et erreurs',
+    chat: 'Tchat',
+    find: 'Filtrer',
+    findLabel: 'Filtrer le journal',
+    log: 'Journal du serveur',
+    lines: (n) => `${num(n)} ${plural(n, { one: 'ligne', other: 'lignes' })}`,
+    empty: 'Le journal est vide. Il se remplit au démarrage du serveur.',
+    noMatch: (count, query) =>
+      count === 1
+        ? `La dernière ligne ne contient pas «\u00a0${query}\u00a0».`
+        : `Aucune des ${num(count)} dernières lignes ne contient «\u00a0${query}\u00a0».`,
+    noProblems: 'Aucun avertissement ni erreur depuis le démarrage du serveur.',
+    noChat: 'Aucun message dans le tchat depuis le démarrage du serveur.',
+    command: 'Commande',
+    placeholder: 'Commande, sans la barre oblique',
+    send: 'Envoyer',
+    you: 'envoyé',
+    noAnswer:
+      "Aucune sortie. Beaucoup de commandes n'affichent rien ici\u00a0; leur effet apparaît dans le journal.",
+    confirmStop:
+      "La commande stop arrête le serveur immédiatement, sans prévenir les joueurs. Le bouton Arrêter de la page Journal de bord leur laisse un délai d'avertissement.",
+    stopNow: 'Arrêter maintenant',
+    rconOff: (command) =>
+      `Les commandes nécessitent RCON, qui est désactivé. Sur le serveur, dans le dossier du serveur, exécuter ${command}, puis redémarrer le serveur.`,
+    stopped: "Le serveur est arrêté. Les commandes sont disponibles pendant qu'il tourne.",
+  },
+
+  backups: {
+    title: 'Sauvegardes',
+    backUpNow: 'Sauvegarder maintenant',
+    backingUp: 'Sauvegarde en cours…',
+    schedule: (hours, keep) =>
+      `${hours === 1 ? 'Toutes les heures' : `Toutes les ${num(hours)}\u00a0h`} pendant que le serveur tourne, ${plural(keep, { one: `${num(keep)} sauvegarde conservée`, other: `les ${num(keep)} plus récentes conservées` })}`,
+    next: (when) => `Prochaine sauvegarde\u00a0: ${when}`,
+    scheduleOff: (setting, file) => `Les sauvegardes planifiées sont désactivées (${setting} dans ${file}).`,
+    busy: "Sauvegarde en cours. Le serveur continue de tourner\u00a0; l'enregistrement du monde est suspendu jusqu'à la fin de la copie.",
+    failed: (problem) => `La dernière sauvegarde a échoué\u00a0: ${problem}`,
+
+    world: 'Sauvegardes du monde',
+    worldEmpty: "Aucune sauvegarde du monde pour l'instant.",
+    folder: (folder) => `Dossier\u00a0: ${folder}`,
+    inServerFolder: 'dans le dossier du serveur',
+    columns: { made: 'Création', size: 'Taille', file: 'Fichier', update: 'Mise à jour', folder: 'Dossier' },
+    download: 'Télécharger',
+
+    updates: 'Sauvegardes des mises à jour',
+    updatesHint:
+      "Avant chaque mise à jour, le programme de mise à jour sauvegarde chaque fichier qu'il remplace, dans un dossier nommé d'après l'heure de la mise à jour. Le monde ne fait jamais partie d'une mise à jour.",
+    updatesEmpty: "Aucune mise à jour pour l'instant.",
+
+    restore: 'Restaurer une sauvegarde',
+    stepStop: 'Arrêter le serveur\u00a0: bouton Arrêter de la page Journal de bord.',
+    stepStopService: (command) => `Arrêter le serveur\u00a0: bouton Arrêter de la page Journal de bord, ou ${command}.`,
+    stepMove: (command) => `Dans le dossier du serveur, mettre le monde actuel de côté\u00a0: ${command}`,
+    stepExtract: (command) =>
+      `Extraire la sauvegarde dans le dossier du serveur\u00a0: ${command}. Cela restaure le monde, server.properties, la liste blanche, les opérateurs et les bannissements.`,
+    stepStart: (folder) => `Démarrer le serveur et vérifier le monde, puis supprimer ${folder}.`,
+    checksum: (file) => `Chaque sauvegarde est accompagnée d'un fichier ${file}.`,
+    checksumWindows: (command) => `Pour vérifier une copie téléchargée, la comparer avec ${command}.`,
+    checksumUnix: (command) => `Pour en vérifier une, exécuter ${command} dans son dossier.`,
+  },
+
+  health: {
+    title: 'État',
+    keepingUp: (tps, ms) => `${tps}\u00a0TPS, ${ms} par tick`,
+    withinBudget: 'dans le budget de 50\u00a0ms',
+    overBudget: 'au-delà du budget de 50\u00a0ms',
+    noTicks: 'Aucune donnée de tick\u00a0: le tableau de bord les lit avec neoforge tps, qui nécessite RCON.',
+    stopped: 'Serveur arrêté. Les graphiques montrent les 24 dernières heures.',
+
+    dimensions: 'Temps par tick selon la dimension',
+    columns: {
+      dimension: 'Dimension',
+      mspt: 'Temps par tick',
+      tps: 'TPS',
+      hour: 'Heure',
+      peakPlayers: 'Pic de joueurs',
+      slowest: 'Tick le plus lent',
+      source: 'Source',
+      warnings: 'Avertissements',
+      errors: 'Erreurs',
+      latest: 'Dernier message',
+    },
+
+    day: '24 dernières heures',
+    noLag: 'Aucun retard au cours des 24 dernières heures',
+    lagSummary: (times, seconds, when) =>
+      `${times} en retard, jusqu'à ${seconds}\u00a0s\u00a0; dernier retard\u00a0: ${when}`,
+    playersChart: 'Joueurs en ligne',
+    tickChart: 'Temps par tick',
+    budget: 'Budget de 50\u00a0ms',
+    chartEmpty:
+      "Aucune mesure pour l'instant. Le tableau de bord en enregistre une par minute pendant que le serveur tourne.",
+    chartKeys: 'Les touches fléchées parcourent les mesures.',
+    perTick: (ms) => `${ms} par tick`,
+    hourly: 'Tableau horaire',
+
+    machine: 'Machine',
+    memory: 'Mémoire',
+    memoryServer: (used, heap) =>
+      heap ? `Serveur\u00a0: ${used} (limite du tas Java\u00a0: ${heap})` : `Serveur\u00a0: ${used}`,
+    memoryMachine: (free, total) => `Machine\u00a0: ${free} libres sur ${total}`,
+    processor: 'Processeur',
+    cores: (n) => `${num(n)} ${plural(n, { one: 'cœur', other: 'cœurs' })}`,
+    cpuServer: (percent) => `serveur ${percent}`,
+    cpuMachine: (percent) => `machine ${percent}`,
+    disk: 'Disque',
+    diskFree: (free, total) => `${free} libres sur ${total} (dossier du serveur)`,
+    process: 'Processus du serveur',
+    processStarted: (when) => `Démarré\u00a0: ${when}`,
+    system: 'Système',
+
+    crashes: 'Rapports de plantage',
+    crashesNone: 'Aucun rapport de plantage.',
+    crashMods: (mods) => `Mods cités\u00a0: ${list(mods)}`,
+
+    problems: 'Avertissements et erreurs par source',
+    problemsSince: 'Depuis le dernier démarrage',
+    problemsNone: 'Aucun depuis le démarrage du serveur.',
+
+    pack: 'Pack',
+    installed: (name, version) => `${name} ${version}`,
+    unknownVersion: (name) => `${name}, version inconnue`,
+    minecraft: (version) => `Minecraft ${version}`,
+    neoforge: (version) => `NeoForge ${version}`,
+    available: (version, ago) => `La version ${version} est disponible${ago ? `, publiée ${ago}` : ''}.`,
+    updateHow: (command) =>
+      `Mettre à jour le serveur avec ${command}\u00a0; les joueurs mettent ensuite à jour dans l'application CosmioCraft.`,
+    notes: 'Notes de version',
+    upToDate: 'À jour.',
+    checkFailed: (problem) => `Échec de la vérification des mises à jour\u00a0: ${problem}`,
+  },
+
+  // Errors from the dashboard, by their code. args holds the values named in each.
+  problems: {
+    io: (a) => a.detail,
+    internal: (a) => `Erreur interne\u00a0: ${a.detail}`,
+    interrupted: 'Interrompu.',
+    'request.origin': 'La requête ne provient pas de la page du tableau de bord.',
+    'request.incomplete': 'La requête doit contenir un nom et une action.',
+    'request.json': 'La requête doit être au format JSON.',
+    'request.large': 'La requête est trop volumineuse.',
+    'request.route': (a) => `Requête inconnue\u00a0: ${a.route}`,
+    'login.required': 'Session expirée\u00a0: reconnexion nécessaire.',
+    'login.wait': (a) => `Trop de tentatives échouées. Nouvel essai possible dans ${a.seconds}\u00a0s.`,
+    'login.noPassword': "Aucun mot de passe n'est défini pour le tableau de bord.",
+    'login.wrong': 'Mot de passe incorrect.',
+    'crash.missing': 'Rapport de plantage introuvable.',
+    'backup.missing': 'Sauvegarde introuvable.',
+    'command.empty': 'Aucune commande saisie.',
+    'command.tooLong': 'La commande dépasse la limite RCON de 1446\u00a0octets.',
+    'command.failed': (a) => `La commande a échoué\u00a0: ${a.detail}`,
+    'rcon.noAnswer': (a) => `RCON ne répond pas\u00a0: ${a.detail}`,
+    'rcon.off': 'RCON est désactivé dans server.properties.',
+    'rcon.closed': 'RCON est indisponible\u00a0: le serveur est arrêté ou encore en cours de démarrage.',
+    'rcon.password': 'Le serveur a refusé le mot de passe RCON de server.properties.',
+    'name.invalid': 'Un nom Minecraft compte de 3 à 16 lettres, chiffres ou tirets bas.',
+    'account.missing': (a) =>
+      `Aucun compte Microsoft ne porte le nom ${a.name}. Pour ajouter un joueur sans compte Microsoft, choisir Hors ligne.`,
+    'lookup.status': (a) =>
+      `La recherche de nom chez Mojang a renvoyé le code HTTP ${a.status}. Réessayer plus tard.`,
+    'lookup.unreachable': (a) => `La recherche de nom chez Mojang est injoignable\u00a0: ${a.detail}`,
+    'easyauth.missing': "EasyAuth n'est pas installé sur le serveur.",
+    'name.taken': (a) =>
+      `${a.name} est aussi le nom d'un compte Microsoft. Démarrer le serveur pour l'ajouter comme joueur hors ligne.`,
+    'whitelist.absent': (a) => `${a.name} n'est pas sur la liste blanche.`,
+    'whitelist.present': (a) => `${a.name} est déjà sur la liste blanche.`,
+    'server.stopped': "Le serveur n'est pas en marche.",
+    'action.unknown': 'Action inconnue.',
+    'file.write': (a) => `Échec de l'écriture du fichier ${a.file}\u00a0: ${a.detail}`,
+    'control.busy': 'Un démarrage, un arrêt ou un redémarrage est déjà en cours.',
+    'control.running': 'Le serveur est déjà en marche.',
+    'control.noStart':
+      "Aucun moyen de démarrer ce serveur n'est configuré\u00a0: pas de service système, et START_COMMAND est vide dans cosmiocraft/settings.conf.",
+    'control.noRestart':
+      "Aucun moyen de relancer ce serveur n'est configuré\u00a0: pas de service système, et START_COMMAND est vide dans cosmiocraft/settings.conf.",
+    'systemd.denied': (a) =>
+      `systemd a refusé l'action ${a.verb} sur ${a.service}. La règle polkit de l'installateur l'autorise\u00a0; voir le guide du serveur.`,
+    'systemd.failed': (a) => `Échec de systemctl ${a.verb} ${a.service}\u00a0: ${a.detail}`,
+    'backup.busy': 'Une sauvegarde est déjà en cours.',
+    'backup.exists': 'Une sauvegarde de cette minute existe déjà.',
+    'backup.notSaved': (a) => `Le serveur n'a pas confirmé l'enregistrement du monde\u00a0: ${a.detail}`,
+    'backup.noWorld': (a) => `Aucun dossier de monde nommé ${a.name}.`,
+    'github.status': (a) => `GitHub a renvoyé le code HTTP ${a.status}.`,
+    'github.unreachable': 'GitHub est injoignable.',
+  },
+};

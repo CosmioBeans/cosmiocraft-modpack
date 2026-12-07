@@ -6,6 +6,7 @@ import { Button, TextButton } from '../../design/Button.tsx';
 import { ExternalLink } from '../../design/ExternalLink.tsx';
 import { Marker } from '../../design/Marker.tsx';
 import { Page } from '../../design/Page.tsx';
+import { Panel } from '../../design/Panel.tsx';
 import { Status } from '../../design/Status.tsx';
 import { useNavigation } from '../../shell/navigation.ts';
 import type { Linked, Texts } from '../../texts/en.ts';
@@ -56,10 +57,14 @@ export function Help() {
         <LastGameView state={state} onChanged={help.reload} />
       )}
 
-      <section aria-label={t.help.tools} className={styles.tools}>
-        <ReportRow />
-        {state?.lastGame ? <RepairRow onDone={help.reload} /> : null}
-      </section>
+      <div className={styles.tools}>
+        <Panel title={t.help.tools} flush>
+          <div className="panel-rows">
+            <ReportRow />
+            {state?.lastGame ? <RepairRow onDone={help.reload} /> : null}
+          </div>
+        </Panel>
+      </div>
 
       <CommonProblems suggestedGb={state?.memory.suggestedGb ?? null} />
     </Page>
@@ -319,7 +324,7 @@ function ReportRow() {
   return (
     <div className={styles.tool}>
       <div className={styles.toolText}>
-        <h2 className={styles.toolHeading}>{t.help.report.heading}</h2>
+        <h3 className={styles.toolHeading}>{t.help.report.heading}</h3>
         <p className={styles.toolAbout}>{t.help.report.about}</p>
         {saved !== null && (
           <p className={styles.saved} role="status">
@@ -361,7 +366,7 @@ function RepairRow({ onDone }: { onDone: () => void }) {
   return (
     <div className={styles.tool}>
       <div className={styles.toolText}>
-        <h2 className={styles.toolHeading}>{t.help.repair.heading}</h2>
+        <h3 className={styles.toolHeading}>{t.help.repair.heading}</h3>
         <p className={styles.toolAbout}>{t.help.repair.about}</p>
       </div>
       {install.phase.name === 'idle' || install.phase.name === 'done' ? (
@@ -409,34 +414,33 @@ function CommonProblems({ suggestedGb }: { suggestedGb: number | null }) {
   const shaderKey = keyFor('iris.keybind.toggleShaders');
 
   return (
-    <section aria-labelledby="common-heading" className={styles.common}>
-      <h2 id="common-heading" className={styles.commonHeading}>
-        {common.heading}
-      </h2>
-      <div>
-        <Problem question={common.wontStart.question}>{common.wontStart.answer}</Problem>
-        <Problem question={common.cantJoin.question}>
-          <LinkedText parts={common.cantJoin.answer} />
-        </Problem>
-        {suggestedGb !== null && (
-          <Problem question={common.slow.question}>
-            <LinkedText parts={common.slow.answer(suggestedGb)} />
+    <div className={styles.common}>
+      <Panel title={common.heading} flush>
+        <div className="panel-rows">
+          <Problem question={common.wontStart.question}>{common.wontStart.answer}</Problem>
+          <Problem question={common.cantJoin.question}>
+            <LinkedText parts={common.cantJoin.answer} />
           </Problem>
-        )}
-        {lockKey !== undefined && (
-          <Problem question={common.crosshair.question}>
-            {lockKey === null ? (
-              <LinkedText parts={common.crosshair.noKey} />
-            ) : (
-              common.crosshair.answer(lockKey)
-            )}
-          </Problem>
-        )}
-        {typeof shaderKey === 'string' && (
-          <Problem question={common.looks.question}>{common.looks.answer(shaderKey)}</Problem>
-        )}
-      </div>
-    </section>
+          {suggestedGb !== null && (
+            <Problem question={common.slow.question}>
+              <LinkedText parts={common.slow.answer(suggestedGb)} />
+            </Problem>
+          )}
+          {lockKey !== undefined && (
+            <Problem question={common.crosshair.question}>
+              {lockKey === null ? (
+                <LinkedText parts={common.crosshair.noKey} />
+              ) : (
+                common.crosshair.answer(lockKey)
+              )}
+            </Problem>
+          )}
+          {typeof shaderKey === 'string' && (
+            <Problem question={common.looks.question}>{common.looks.answer(shaderKey)}</Problem>
+          )}
+        </div>
+      </Panel>
+    </div>
   );
 }
 

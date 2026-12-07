@@ -1,0 +1,200 @@
+// The frame around every page: the server's name and state, the page list, the language, signing in and out, and
+// the live feed of log lines and logbook events.
+import { get, post, whenLoggedOut, LoggedOut } from './api.js';
+import { h, fill, sq, link, code, words, errorText } from './ui.js';
+import { t, loadTexts, chooseLanguage, LANGUAGES, NAMES, language } from './i18n.js';
+import * as logbook from './pages/logbook.js';
+import * as players from './pages/players.js';
+import * as consolePage from './pages/console.js';
+import * as backups from './pages/backups.js';
+import * as health from './pages/health.js';
+
+const PAGES = [
+  { path: '', key: 'logbook', page: logbook },
+  { path: 'players', key: 'players', page: players },
+  { path: 'console', key: 'console', page: consolePage },
+  { path: 'backups', key: 'backups', page: backups },
+  { path: 'health', key: 'health', page: health },
+];
+
+const MARKS = { running: 'good', starting: 'warn', stopping: 'warn', stopped: 'bad', failed: 'bad' };
+
+const root = document.getElementById('root');
+let leave = null;
+let stream = null;
+let stateTimer = null;
+const listeners = { line: new Set(), logbook: new Set(), state: new Set() };
+
+/** What every page gets: the server's state as last read, the live feed, and a way to read the state again. */
+const ctx = {
+  state: null,
+  on(kind, fn) {
+    listeners[kind].add(fn);
+    return () => listeners[kind].delete(fn);
+  },
+  refreshState: () => refreshState(),
+};
+
+start();
+
+async function start() {
+  await loadTexts();
+  whenLoggedOut(() => showLogin());
+  window.addEventListener('hashchange', () => route());
+  let session;
+  try {
+    session = await get('session');
+  } catch (err) {
+    fill(root, h('main', { class: 'login' }, h('h1', { class: 'page-title' }, t.app.title), h('p', { class: 'error-text' }, errorText(err))));
+    return;
+  }
+  if (session.loggedIn) showFrame(session.name);
+  else showLogin(session);
+}
+
+// ---- signing in -----------------------------------------------------------------------------------------------
+
+async function showLogin(session) {
+  stop();
+  if (!session) {
+    try {
+      session = await get('session');
+    } catch {
+      session = { hasPassword: true, name: t.app.title };
+    }
+  }
+  document.title = session.name;
+  if (!session.hasPassword) {
+    fill(root, h('main', { class: 'login' },
+      h('h1', { class: 'page-title' }, session.name),
+      h('div', { class: 'prose' },
+        h('p', null, t.login.noPassword),
+        h('p', null, code('java -jar cosmiocraft/release/server/dashboard.jar password')),
+        h('p', null, words(t.login.noPasswordService('{0}'), code('<service>-dashboard-password'))),
+        h('p', null, t.login.reload)),
+      languagePicker()));
+    return;
+  }
+  const input = h('input', { class: 'input', type: 'password', id: 'password', autocomplete: 'current-password', required: true });
+  const error = h('p', { class: 'error-text', role: 'alert' });
+  const submit = h('button', { type: 'submit', class: 'button primary' }, t.login.signIn);
+  const form = h('form', {
+    onsubmit: async (e) => {
+      e.preventDefault();
+      submit.disabled = true;
+      error.textContent = '';
+      try {
+        await post('login', { password: input.value });
+        showFrame(session.name);
+      } catch (err) {
+        error.textContent = errorText(err);
+        input.select();
+      } finally {
+        submit.disabled = false;
+      }
+    },
+  },
+    h('div', { class: 'field' }, h('label', { class: 'field-label', for: 'password' }, t.login.password), input),
+    submit,
+    error,
+  );
+  fill(root, h('main', { class: 'login' }, h('h1', { class: 'page-title' }, session.name), form, languagePicker()));
+  input.focus();
+}
+
+function languagePicker() {
+  const select = h('select', { class: 'input select', id: 'language', onchange: () => chooseLanguage(select.value) },
+    LANGUAGES.map((l) => h('option', { value: l, lang: l, selected: l === language }, NAMES[l])));
+  return h('div', { class: 'field language' }, h('label', { class: 'field-label', for: 'language' }, t.nav.language), select);
+}
+
+// ---- the frame ------------------------------------------------------------------------------------------------
+
+let nav;
+let sideName;
+let sideState;
+let main;
+
+function showFrame(name) {
+  sideName = h('p', { class: 'side-name' }, name);
+  sideState = h('p', { class: 'side-state', role: 'status' }, h('span', { class: 'faint' }, t.state.checking));
+  nav = h('nav', { class: 'nav', 'aria-label': t.nav.label },
+    PAGES.map((p) => h('a', { href: `#/${p.path}`, 'data-path': p.path }, h('span', { class: 'nav-mark', 'aria-hidden': 'true' }), t.nav[p.key])));
+  main = h('main', { class: 'main', id: 'main' });
+  const signOut = link(t.nav.signOut, async () => {
+    try {
+      await post('logout');
+    } catch {
+      // Signed out either way: the session cookie is cleared below by the login page.
+    }
+    showLogin();
+  });
+  fill(root, h('div', { class: 'frame' },
+    h('aside', { class: 'side' }, sideName, sideState, nav, h('div', { class: 'side-foot' }, languagePicker(), signOut)),
+    main,
+  ));
+  openStream();
+  refreshState();
+  stateTimer = setInterval(() => {
+    if (!document.hidden) refreshState();
+  }, 15_000);
+  route();
+}
+
+function stop() {
+  if (leave) leave();
+  leave = null;
+  stream?.close();
+  stream = null;
+  clearInterval(stateTimer);
+}
+
+async function refreshState() {
+  try {
+    const s = await get('state');
+    ctx.state = s;
+    document.title = s.name;
+    sideName.textContent = s.name;
+    const state = s.server.state;
+    fill(sideState, sq(MARKS[state] ?? ''), h('span', null, t.state[state] ?? state));
+    nav.querySelector('a[data-path=""] .nav-count')?.remove();
+    if (s.needs > 0) {
+      nav.querySelector('a[data-path=""]').append(
+        h('span', { class: 'nav-count', title: t.nav.attention(s.needs), 'aria-label': t.nav.attention(s.needs) }, String(s.needs)));
+    }
+    for (const fn of listeners.state) fn(s);
+  } catch (err) {
+    if (err instanceof LoggedOut) return;
+    fill(sideState, sq('bad'), h('span', null, t.state.unreachable));
+  }
+}
+
+function openStream() {
+  stream?.close();
+  stream = new EventSource('/api/stream');
+  stream.addEventListener('line', (e) => {
+    const line = JSON.parse(e.data);
+    for (const fn of listeners.line) fn(line);
+  });
+  stream.addEventListener('logbook', (e) => {
+    const event = JSON.parse(e.data);
+    for (const fn of listeners.logbook) fn(event);
+    if (['started', 'stopped', 'joined', 'left', 'refused', 'crash', 'dashboard'].includes(event.kind)) refreshState();
+  });
+}
+
+async function route() {
+  if (!main) return;
+  const path = location.hash.replace(/^#\/?/, '').split('/')[0];
+  const entry = PAGES.find((p) => p.path === path) ?? PAGES[0];
+  for (const a of nav.querySelectorAll('a')) {
+    if (a.dataset.path === entry.path) a.setAttribute('aria-current', 'page');
+    else a.removeAttribute('aria-current');
+  }
+  if (leave) leave();
+  leave = null;
+  for (const set of Object.values(listeners)) set.clear();
+  fill(main);
+  main.scrollTop = 0;
+  leave = (await entry.page.show(main, ctx)) ?? null;
+}

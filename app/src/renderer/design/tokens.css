@@ -1,6 +1,8 @@
 /*
- * The app's look, "deepslate and emerald": warm dark stone with one green. Amber means something needs doing, red is
- * for crashes and things that can't be undone. Every colour, font and size a screen uses comes from here.
+ * The CosmioCraft look, "deepslate and emerald": warm dark stone with one green. Amber marks something that needs
+ * action; red marks crashes and actions that can't be undone. Every colour, font and size used by the app and by the
+ * server dashboard comes from this file: tools/build-dashboard.py copies it, with base.css and panel.css, into the
+ * dashboard.
  */
 :root {
   --ground: #171614;
@@ -8,6 +10,19 @@
   --field: #121110;
   --line: #33302a;
   --line-strong: #45413a;
+
+  /* A panel frames one list, table, chart or log. A long one scrolls inside its frame, not the page. */
+  --panel: #1b1a17;
+  --panel-head: #211f1b;
+  --row-line: #2a2823;
+  --row-hover: #22201c;
+  --scroll-thumb: #4a463e;
+  --scroll-thumb-hover: #5f5a50;
+
+  /* Highlighting in logs: addresses, file paths and namespaced ids (blocks, items, entities, dimensions). */
+  --code-address: #86b6e8;
+  --code-path: #c4a7ec;
+  --code-id: #74cfc6;
 
   --text: #eee8dc;
   --text-2: #b9b2a3;

@@ -1,0 +1,71 @@
+{
+  "_comment": "The dashboard's typefaces: the same files the CosmioCraft app bundles (SIL Open Font License), with the latin-ext and cyrillic subsets its languages need, pinned by SHA-512. tools/build-dashboard.py downloads them into the jar; they are never committed.",
+  "fonts": [
+    {
+      "file": "pixelify-sans-latin-600-normal.woff2",
+      "url": "https://cdn.jsdelivr.net/npm/@fontsource/pixelify-sans@5.3.1/files/pixelify-sans-latin-600-normal.woff2",
+      "sha512": "aa024f56fd43aded073a3462a7057ca975c7cf622720fc18d018f62ea00777e72e3a9044f2e7b5834fde9bdaa156111c05079415aa3bf6865bc4bd85ffebaa34",
+      "size": 8216
+    },
+    {
+      "file": "atkinson-hyperlegible-next-latin-400-normal.woff2",
+      "url": "https://cdn.jsdelivr.net/npm/@fontsource/atkinson-hyperlegible-next@5.3.1/files/atkinson-hyperlegible-next-latin-400-normal.woff2",
+      "sha512": "fc459d74b0ba9c039abdab0e561709e9b8d648e751d483e2eadedbc59eb8a836ac1f646c8384d29438b25878e8fc0f90a121f0d5a05135d861b26714be70f5bd",
+      "size": 12096
+    },
+    {
+      "file": "atkinson-hyperlegible-next-latin-600-normal.woff2",
+      "url": "https://cdn.jsdelivr.net/npm/@fontsource/atkinson-hyperlegible-next@5.3.1/files/atkinson-hyperlegible-next-latin-600-normal.woff2",
+      "sha512": "ce45efc886183dbded76686d738b40b7994a89750dc75dd44dcee3df4f3789bd5a814794995f2d2e30f3b81733cc170f53cbe133133f67a777dde188c32494ea",
+      "size": 12672
+    },
+    {
+      "file": "atkinson-hyperlegible-next-latin-700-normal.woff2",
+      "url": "https://cdn.jsdelivr.net/npm/@fontsource/atkinson-hyperlegible-next@5.3.1/files/atkinson-hyperlegible-next-latin-700-normal.woff2",
+      "sha512": "0a5d92179be6554d8b69d1ca4e100b87dd2bd5e65c88132ef2ae40e37ec4b43b16492fb3eb2414865db26f547ce8b20590d662a9809d41fef1b70ca55d699790",
+      "size": 12732
+    },
+    {
+      "file": "atkinson-hyperlegible-mono-latin-500-normal.woff2",
+      "url": "https://cdn.jsdelivr.net/npm/@fontsource/atkinson-hyperlegible-mono@5.3.1/files/atkinson-hyperlegible-mono-latin-500-normal.woff2",
+      "sha512": "a124ee2f4d4f2b70f07a7c072599d7ab49d2769e6ad28f2f7f4229b0ea26d2cc962518b61de5c94a968cbe00441b0a79fad2a5542cbd4024657fe35b543807d7",
+      "size": 10088
+    },
+    {
+      "file": "pixelify-sans-latin-ext-600-normal.woff2",
+      "url": "https://cdn.jsdelivr.net/npm/@fontsource/pixelify-sans@5.3.1/files/pixelify-sans-latin-ext-600-normal.woff2",
+      "sha512": "a79d03847da389300f39559a6ae1a83dc42a23db20fda920172df86b9d3b061c87588767e106858c647e7c056995139e093b11db1a57d50ebd2493b64fd4290e",
+      "size": 5568
+    },
+    {
+      "file": "pixelify-sans-cyrillic-600-normal.woff2",
+      "url": "https://cdn.jsdelivr.net/npm/@fontsource/pixelify-sans@5.3.1/files/pixelify-sans-cyrillic-600-normal.woff2",
+      "sha512": "942df7c6c8be1c16bef8877c5351d3d7e9c88bf94ecf6d6ba89901c77058e39c69ecd8fb738ff52b0ee09ed9b219f333855c3a3247ea730518c610fe26a1f45b",
+      "size": 3264
+    },
+    {
+      "file": "atkinson-hyperlegible-next-latin-ext-400-normal.woff2",
+      "url": "https://cdn.jsdelivr.net/npm/@fontsource/atkinson-hyperlegible-next@5.3.1/files/atkinson-hyperlegible-next-latin-ext-400-normal.woff2",
+      "sha512": "cdb943e2b4c4db8b8ea8351553f177d87c9b2ec5885bfe5bc382daf0fce06e3780f0df726f5c92c9d84a38f7c0e16f072ff137ae7c614e9bd6ebd42d72142815",
+      "size": 7376
+    },
+    {
+      "file": "atkinson-hyperlegible-next-latin-ext-600-normal.woff2",
+      "url": "https://cdn.jsdelivr.net/npm/@fontsource/atkinson-hyperlegible-next@5.3.1/files/atkinson-hyperlegible-next-latin-ext-600-normal.woff2",
+      "sha512": "182e9bb26463da479735e5c2303db8ea9e34b9a71b697a9d568ab920aaaeef85fa7c00fd4711ed653ccf732591fc505ee64f97b7c8ca394616d7923bed396f39",
+      "size": 7544
+    },
+    {
+      "file": "atkinson-hyperlegible-next-latin-ext-700-normal.woff2",
+      "url": "https://cdn.jsdelivr.net/npm/@fontsource/atkinson-hyperlegible-next@5.3.1/files/atkinson-hyperlegible-next-latin-ext-700-normal.woff2",
+      "sha512": "016ff95fc4bbab8f9029fa67a11b3726c3624a41f0f0c034a050473a4538b6cc25d7685390bcc17116233710f2a4583915f5f0a38bf8c62fd62a51341f7135a8",
+      "size": 7556
+    },
+    {
+      "file": "atkinson-hyperlegible-mono-latin-ext-500-normal.woff2",
+      "url": "https://cdn.jsdelivr.net/npm/@fontsource/atkinson-hyperlegible-mono@5.3.1/files/atkinson-hyperlegible-mono-latin-ext-500-normal.woff2",
+      "sha512": "fcf5b99a9ce645e9c71ebac5f63abb381df8f3b0aa53e4122120687cfdfd0eda8151b22c1cb2241acde061b3a127c281177287035574e2469d8b5a21b3db8e01",
+      "size": 6504
+    }
+  ]
+}

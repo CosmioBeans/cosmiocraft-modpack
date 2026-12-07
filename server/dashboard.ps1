@@ -1,0 +1,40 @@
+<#
+Runs the server's web dashboard on Windows. In the server folder, dashboard.bat runs this:
+  dashboard.bat              runs it: https://<this PC>:8443 (settings: cosmiocraft\dashboard.conf); close the window to stop it
+  dashboard.bat password     sets its password (it asks in this window)
+  dashboard.bat setup        turns on the game's RCON, which the dashboard needs; restart the server after it
+It runs a copy of the dashboard kept in cosmiocraft\dashboard, so update.bat can replace the release while it runs.
+#>
+[CmdletBinding()]
+param(
+    [string]$ServerDir,
+    [switch]$Help,
+    [Parameter(ValueFromRemainingArguments = $true)][string[]]$Rest
+)
+$ReleaseDir = Split-Path -Parent $PSScriptRoot
+. (Join-Path $PSScriptRoot 'Common.ps1')
+if ($Help -or ($Rest -and ($Rest[0] -eq '--help' -or $Rest[0] -eq '-h'))) {
+    (Get-Content -LiteralPath $PSCommandPath -TotalCount 6 | Select-Object -Skip 1) | ForEach-Object { Write-Host $_ }
+    exit 0
+}
+if (-not $ServerDir) { Stop-Script 'Run this through the dashboard.bat in the server folder.' }
+$ServerDir = (Resolve-Path -LiteralPath $ServerDir).ProviderPath.TrimEnd('\')
+if (-not (Test-Path -LiteralPath (Join-Path $ServerDir 'server.properties'))) {
+    Stop-Script "$ServerDir has no server.properties: is it the server folder?"
+}
+$Release = Read-Json (Join-Path $ReleaseDir 'pack\release.json')
+$jar = Join-Path $PSScriptRoot 'dashboard.jar'
+if (-not (Test-Path -LiteralPath $jar)) { Stop-Script "This release of $($Release.name) has no dashboard.jar." }
+$java = Find-Java ([int]$Release.server_java) ''
+if (-not $java) { Stop-Script "The dashboard runs on the server's Java ($($Release.server_java) or newer), and none was found." }
+
+# Its own folder, not the server's, and its own copy of the jar: Java keeps a jar it runs locked.
+$work = Join-Path $ServerDir 'cosmiocraft\dashboard'
+New-Item -ItemType Directory -Force -Path $work | Out-Null
+$copy = Join-Path $work 'dashboard.jar'
+try { Copy-Item -LiteralPath $jar -Destination $copy -Force -ErrorAction Stop }
+catch { Stop-Script 'The dashboard is already running (its copy in cosmiocraft\dashboard is in use).' }
+$command = @($Rest | Where-Object { $_ })
+if (-not $command) { $command = @('run') }
+$list = @('-jar', (ConvertTo-Argument $copy)) + @($command | ForEach-Object { ConvertTo-Argument $_ }) + @('--server', (ConvertTo-Argument $ServerDir))
+exit (Invoke-Program $java ($list -join ' ') $work)

@@ -1,43 +1,45 @@
 // Every text a player sees, in Turkish, as en.ts has them in English.
-// Address: sen, as Minecraft's own Turkish does ("Öldün!", "Dikkatli ol!"). Game terms follow Minecraft's tr_tr.json;
-// UI conventions follow Microsoft's Turkish style guide (buttons as verb stems, sentence case, "%50", "12 MB").
+// Tone: neutral, technical and impersonal, as en.ts has it: no "sen" or "siz" address. Sentences use the passive or
+// -malı/-meli ("İnternet bağlantısı kontrol edilmeli"); buttons and toggles are verb stems, as Microsoft's Turkish
+// style guide has them (sentence case, "%50", "12 MB"). “ ” quotes; no dashes. Game terms follow Minecraft's tr_tr.json.
 // No case suffix ever sits on an inserted value: a noun goes between ("{path} klasöründe", "{version} sürümüne")
-// or the value comes after a colon. Fixed names take the apostrophe ("GitHub'dan", "Minecraft'ı", "NeoForge'un").
+// or the value comes after a colon. Fixed names take the apostrophe ("GitHub'dan", "Minecraft'ın", "NeoForge'un").
 // Glossary (keep later texts consistent with it):
 //   pack: paket (the modpack; "paket" alone, since the app only ever means this one)
-//   mod: mod, plural modlar; optional mods: isteğe bağlı modlar; extra (one optional mod): ekstra
+//   mod: mod, plural modlar; optional mods: isteğe bağlı modlar; mods not from the pack: paketin parçası olmayan modlar
 //   launcher: başlatıcı (a launcher in general); product names stay: Minecraft Launcher, SKlauncher
 //   install / installer: yükle, yükleme / yükleyici (Microsoft's words); uninstall: kaldır; reinstall: yeniden yükle
 //   installation (the Minecraft Launcher's entry): kurulum, to keep it apart from the act of installing
 //   profile (SKlauncher): profil; instance (Prism, MultiMC): örnek, as those launchers' Turkish has it
-//   game folder: oyun klasörü; world: dünya; screenshot: ekran görüntüsü (all as tr_tr.json)
-//   key: tuş; key layout: tuş düzeni; not set: Atanmamış (the game's own word for an unbound key)
+//   game folder: oyun klasörü; previous: önceki; world: dünya; screenshot: ekran görüntüsü (all as tr_tr.json)
+//   key: tuş; key bindings: tuş atamaları (tr_tr.json); key layout: tuş düzeni; pack default: paket varsayılanı
+//   not set: Atanmamış (the game's own word for an unbound key)
 //   Controls page: Kontroller (tr_tr.json "Kontroller"); Video Settings: Görüntü Ayarları (in-game name, Title Case)
-//   crash: çökmek, çökme (tr_tr.json: "oyunu çökert"); crash report: çökme raporu
+//   crash: çökmek, çökme (tr_tr.json: "oyunu çökert"); crash report: çökme raporu; game session: oyun oturumu
 //   memory: bellek (Microsoft; players also say RAM); graphics: grafikler; graphics level: grafik seviyesi
-//   shaders: gölgelendiriciler (tr_tr.json's word in the Fabulous tooltip)
-//   server: sunucu; online/offline: çevrim içi / çevrim dışı; whoever runs the server: sunucuyu yöneten kişi
-//   release (on GitHub): sürüm; version: sürüm
-//   Check and repair: "Kontrol et ve onar", in quotes inside sentences; page names inside sentences are bare and
+//   shaders: gölgelendiriciler (tr_tr.json's word in the Fabulous tooltip); crosshair: imleç (tr_tr.json)
+//   server: sunucu; online/offline: çevrim içi / çevrim dışı; the server operator: sunucu yöneticisi
+//   release (on GitHub): sürüm; version: sürüm; game log: oyun günlüğü
+//   Check and repair: “Kontrol et ve onar”, in quotes inside sentences; page names inside sentences are bare and
 //   followed by "sayfası" ("Yardım sayfasında"), except Ana sayfa, which takes its suffix directly ("Ana sayfadan").
-//   try again: Tekrar dene; sign in: giriş yap (friendlier than "oturum aç" for young players)
+//   retry: Tekrar dene (button), "tekrar denenmeli" (sentence); select: seç; sign in: giriş yap
 import type { Texts } from './en.ts';
 
 const list = (names: string[]) => new Intl.ListFormat('tr', { type: 'conjunction' }).format(names);
 /** Whole megabytes, at least 1: a size the screen can't read shows as 1 MB, never as NaN. */
 const mb = (bytes: number) => Math.max(1, Math.round(bytes / 1024 / 1024) || 1);
 
-// Only used in this file's own sentences, always followed by "uygulamasını" so no suffix lands on the name.
+// Only used in this file's own sentences, always followed by "uygulaması" so no suffix lands on the name.
 const launcher: Texts['launcher'] = {
   official: 'Minecraft Launcher',
   sklauncher: 'SKlauncher',
-  other: 'başlatıcın',
+  other: 'başlatıcı',
 };
 
 export const tr: Texts = {
   languageName: 'Türkçe',
   locale: 'tr',
-  startFailed: 'CosmioCraft açılamadı. Kapatıp yeniden aç.',
+  startFailed: 'CosmioCraft başlatılamadı. Uygulama kapatılıp yeniden açılmalı.',
 
   nav: {
     label: 'Sayfalar',
@@ -49,39 +51,38 @@ export const tr: Texts = {
   },
 
   problems: {
-    'game-running':
-      "Önce Minecraft'ı kapat. Oyun kapanırken kendi ayarlarını kaydeder ve her değişikliğin üzerine yazar.",
+    'game-running': 'Minecraft açık. Önce kapatılmalı: oyun kapanırken ayarlarının üzerine yazar.',
     'launcher-running':
-      'Önce başlatıcıyı kapat. Başlatıcı kapanırken kendi ayarlarını kaydeder ve her değişikliğin üzerine yazar.',
-    busy: 'Süren yükleme ya da güncelleme bitene kadar bekle.',
+      'Başlatıcı açık. Önce kapatılmalı: başlatıcı kapanırken ayarlarının üzerine yazar.',
+    busy: 'Bir yükleme ya da güncelleme sürüyor. Bitmesi beklenmeli.',
     'not-installed': 'Paket bu oyun klasöründe yüklü değil.',
-    offline: "GitHub'a ulaşılamadı. İnternet bağlantını kontrol edip tekrar dene.",
-    damaged: 'Bir indirme her seferinde bozuk geldi. Daha sonra tekrar dene.',
-    'read-only': 'Oyun klasörü değiştirilemiyor. Klasörün salt okunur olmadığından emin ol.',
-    'disk-full': 'Disk dolu. Biraz yer açıp tekrar dene.',
-    disk: 'Oyun klasöründeki bir dosya değiştirilemedi. Tekrar dene.',
-    cancelled: 'Durduruldu. Hiçbir şey değişmedi.',
+    offline: "GitHub'a ulaşılamıyor. İnternet bağlantısı kontrol edilip tekrar denenmeli.",
+    damaged: 'Bir indirme birkaç kez bozuk geldi. Daha sonra tekrar denenmeli.',
+    'read-only': 'Oyun klasörü değiştirilemiyor. Klasörün salt okunur olmadığı kontrol edilmeli.',
+    'disk-full': 'Disk dolu. Yer açılıp tekrar denenmeli.',
+    disk: 'Oyun klasöründeki bir dosya değiştirilemedi. Tekrar denenmeli.',
+    cancelled: 'Durduruldu. Hiçbir değişiklik yapılmadı.',
     'no-minecraft-folder':
-      'Minecraft bu bilgisayarda henüz hiç açılmamış. Başlatıcıyı bir kez açıp giriş yap, sonra tekrar dene.',
+      'Minecraft bu bilgisayarda henüz başlatılmamış. Başlatıcı bir kez açılıp giriş yapılmalı, ardından tekrar denenmeli.',
     'launcher-not-set-up':
-      'Minecraft Launcher henüz hazır değil. Bir kez aç, giriş yap ve kapat, sonra tekrar dene.',
+      'Minecraft Launcher kurulumu tamamlanmamış. Başlatıcı bir kez açılmalı, giriş yapılıp kapatılmalı, ardından tekrar denenmeli.',
     'launcher-file':
-      'Başlatıcının kurulum listesi okunamadı ya da değiştirilemedi. Başlatıcıyı kapatıp tekrar dene.',
+      'Başlatıcının kurulum listesi okunamadı ya da değiştirilemedi. Başlatıcı kapatılıp tekrar denenmeli.',
     'missing-requirement':
-      'Seçtiğin bir ekstra, başka bir ekstrayı da gerektiriyor. İkisini de seç ya da hiçbirini seçme.',
-    'not-enough-space': 'Diskte paket için yeterli yer yok. Biraz yer açıp tekrar dene.',
+      'Seçilen bir isteğe bağlı mod başka bir modu da gerektiriyor. İkisi birden seçilmeli ya da hiçbiri seçilmemeli.',
+    'not-enough-space': 'Diskte paket için yeterli yer yok. Yer açılıp tekrar denenmeli.',
     'java-download':
-      'NeoForge yükleyicisinin ihtiyaç duyduğu Java 21 indirilemedi. İnternet bağlantını kontrol edip tekrar dene.',
+      'NeoForge yükleyicisinin gerektirdiği Java 21 indirilemedi. İnternet bağlantısı kontrol edilip tekrar denenmeli.',
     neoforge:
-      'NeoForge yükleyicisi hata verdi. Tekrar dene, sorun sürerse Yardım sayfasından bir sorun raporu oluştur.',
+      'NeoForge yükleyicisi başarısız oldu. Tekrar denenmeli; yine başarısız olursa Yardım sayfasından bir sorun raporu oluşturulmalı.',
     'shared-folder':
-      'Oyun klasöründe Minecraft\'ın kendi dosyaları da var, bu yüzden kenara alınamıyor. Bunun yerine Yardım sayfasındaki "Kontrol et ve onar" aracını kullan.',
+      "Oyun klasörü Minecraft'ın kendi dosyalarını da içerdiği için kenara alınamıyor. Bunun yerine Yardım sayfasındaki “Kontrol et ve onar” aracı kullanılmalı.",
     'reinstall-stuck':
-      'Yeniden yükleme başarısız oldu ve eski oyun klasörü yerine geri konamadı. Hiçbir şey kaybolmadı: klasör aşağıda listeleniyor.',
+      'Yeniden yükleme başarısız oldu ve önceki oyun klasörü geri yüklenemedi. Veri kaybı yok: klasör aşağıda listeleniyor.',
     'reinstall-copy-back':
-      'Paket sıfırdan yüklendi ama bazı dosyaların geri kopyalanamadı. Hepsi hâlâ aşağıda listelenen eski oyun klasöründe.',
+      'Paket yeniden yüklendi ancak bazı dosyalar geri kopyalanamadı. Hepsi aşağıda listelenen önceki oyun klasöründe duruyor.',
     unknown:
-      'Bir şeyler ters gitti. Tekrar dene, sorun sürerse Yardım sayfasından bir sorun raporu oluştur.',
+      'Beklenmeyen bir hata oluştu. Tekrar denenmeli; sorun sürerse Yardım sayfasından bir sorun raporu oluşturulmalı.',
   },
 
   sidebar: {
@@ -90,9 +91,9 @@ export const tr: Texts = {
   },
 
   appUpdate: {
-    ready: (version) => `Uygulamanın ${version} sürümü hazır.`,
+    ready: (version) => `Uygulamanın ${version} sürümü yüklenmeye hazır.`,
     restart: 'Güncellemek için yeniden başlat',
-    out: (version) => `Uygulamanın ${version} sürümü çıktı.`,
+    out: (version) => `Uygulamanın ${version} sürümü kullanılabilir.`,
     download: 'İndir',
   },
 
@@ -189,100 +190,98 @@ export const tr: Texts = {
 
   home: {
     checking: 'Paket kontrol ediliyor',
-    failed: 'Paket kontrol edilemedi',
-    failedLead: 'Oyun klasörü okunurken bir şeyler ters gitti.',
+    failed: 'Paket kontrolü başarısız oldu',
+    failedLead: 'Oyun klasörü okunamadı.',
     tryAgain: 'Tekrar dene',
     title: {
       ready: 'Oynamaya hazır',
-      update: 'Önce güncelle',
-      'not-installed': 'Henüz yüklenmedi',
+      update: 'Güncelleme mevcut',
+      'not-installed': 'Yüklü değil',
     },
     readyLead: (version, name) =>
       name === 'other'
-        ? `CosmioCraft ${version} yüklü. Oynamak için başlatıcındaki CosmioCraft örneğini başlat.`
-        : `CosmioCraft ${version} yüklü. Oynamak için ${launcher[name ?? 'official']} uygulamasını aç, CosmioCraft'ı seç ve Oyna düğmesine bas.`,
+        ? `CosmioCraft ${version} yüklü. Oynamak için başlatıcıdaki CosmioCraft örneği başlatılmalı.`
+        : `CosmioCraft ${version} yüklü. Oynamak için ${launcher[name ?? 'official']} uygulaması açılmalı, CosmioCraft seçilip Oyna düğmesine basılmalı.`,
     updateLead: (installed, latest) =>
-      `CosmioCraft ${latest} çıktı, sendeki sürüm ${installed}. Sunucu eski bir paketi kabul etmeyebilir.`,
+      `CosmioCraft ${latest} kullanılabilir (yüklü sürüm: ${installed}). Sunucu eski bir paketi kabul etmeyebilir.`,
     notInstalledLead:
-      'Paket, zaten kullandığın başlatıcıya yüklenir. Birkaç dakika sürer, kendi dünyalarına ve ayarlarına dokunulmaz.',
-    setUp: 'Kurulumu başlat',
+      'Paket, mevcut Minecraft başlatıcısına yüklenir. Yükleme birkaç dakika sürer; mevcut dünyalar ve ayarlar değişmez.',
+    setUp: 'Kur',
     updateNow: 'Şimdi güncelle',
-    crashed: 'Son oyunun çöktü.',
-    seeWhy: 'Ne yapacağını gör',
-    offline: "GitHub'a ulaşılamadı, bu yüzden daha yeni bir paket olabilir.",
-    noRelease: "GitHub'da henüz bir paket sürümü yok.",
-    whatsNew: (version) => `${version} sürümündeki yenilikler`,
+    crashed: 'Son oyun oturumu çöktü.',
+    seeWhy: 'Ayrıntıları göster',
+    offline: "GitHub'a ulaşılamıyor; daha yeni bir paket olabilir.",
+    noRelease: "GitHub'da henüz paket sürümü yok.",
+    whatsNew: (version) => `${version} sürümündeki değişiklikler`,
     moreChanges: (n) => `Sürüm sayfasında ${n} değişiklik daha`,
     allReleases: 'Tüm sürümler',
   },
 
   controls: {
     title: 'Kontroller',
-    loading: 'Tuşlar okunuyor',
-    failed: 'Tuşlar okunamadı.',
+    loading: 'Tuş atamaları okunuyor',
+    failed: 'Tuş atamaları okunamadı.',
     tryAgain: 'Tekrar dene',
-    notInstalled: 'Paket kendi tuş düzeniyle gelir. Önce Ana sayfadan paketi yükle.',
+    notInstalled: 'Paket kendi tuş düzenini içerir. Önce paket Ana sayfadan yüklenmeli.',
     noPackData:
-      "Paketin tuş düzeni GitHub'dan alınamadı. İnternet bağlantını kontrol edip tekrar dene.",
-    notPlayed: 'Oyun henüz paketle hiç açılmadı. Oyun bu tuşlarla başlar.',
-    allPack: 'Bütün tuşlar paketin düzeninde.',
-    yours: (n) => `${n} tuşu kendin ayarladın. Diğerleri paketin düzeninde.`,
-    clashes: (n) => `${n} tuş aynı anda iki iş yapıyor.`,
+      "Paketin tuş düzeni GitHub'dan indirilemedi. İnternet bağlantısı kontrol edilip tekrar denenmeli.",
+    notPlayed: 'Oyun henüz paketle başlatılmadı. Bunlar varsayılan tuşlar.',
+    allPack: 'Tüm tuşlar paketin düzeniyle aynı.',
+    yours: (n) => `${n} tuş paketin düzeninden farklı.`,
+    clashes: (n) => `${n} tuş iki eyleme birden atanmış.`,
     reset: 'Tüm tuşları paketin düzenine sıfırla',
     resetQuestion:
-      'Değiştirdiklerin de dahil, bütün tuşlar paketin düzenine döner. Eski ayarlarının bir kopyası oyun klasöründeki yedeklere gider.',
+      'Değiştirilenler de dahil tüm tuşlar paketin düzenine döner. Mevcut ayarların bir kopyası oyun klasöründeki yedeklere kaydedilir.',
     resetConfirm: 'Tuşları sıfırla',
     cancel: 'İptal',
-    resetDone: 'Tamam. Oyun bir sonraki açılışta bütün tuşları paketin düzeniyle başlar.',
+    resetDone:
+      'Tuşlar paketin düzenine sıfırlandı. Değişiklik oyunun bir sonraki açılışında geçerli olur.',
     groups: 'Tuş grupları',
     allGroups: 'Tüm tuşlar',
     find: 'Tuş bul',
-    findHint: 'Bir ad ya da Alt+J gibi bir tuş',
+    findHint: 'Ad ya da tuş, örneğin Alt+J',
     count: (n) => `${n} tuş`,
-    noMatch: (query) =>
-      `"${query}" ile eşleşen tuş yok. Adın bir kısmını dene, örneğin "map" ya da "voice".`,
+    noMatch: (query) => `“${query}” ile eşleşen tuş yok.`,
     notSet: 'Atanmamış',
-    packKey: (name) => `Paketin tuşu: ${name}.`,
-    usePackKey: 'Paketin tuşunu kullan',
+    packKey: (name) => `Paket varsayılanı: ${name}.`,
+    usePackKey: 'Paket varsayılanını kullan',
     sameKeyAs: (labels) => `Bu tuş şunlar için de kullanılıyor: ${labels.join(', ')}.`,
   },
 
   install: {
-    preparing: 'Yapılacaklar kontrol ediliyor',
+    preparing: 'Gerekli değişiklikler kontrol ediliyor',
     steps: {
-      'pack-data': 'Paket alınıyor',
+      'pack-data': 'Paket verileri indiriliyor',
       checking: 'Dosyalar kontrol ediliyor',
       java: 'Java 21 indiriliyor',
       neoforge: 'NeoForge yükleniyor',
       mods: 'Modlar indiriliyor',
-      settings: 'Tuşlar ve ayarlar hazırlanıyor',
+      settings: 'Tuşlar ve ayarlar uygulanıyor',
       profile: 'CosmioCraft başlatıcıya ekleniyor',
-      moving: 'Eski dosyalar kenara alınıyor',
+      moving: 'Eski dosyalar taşınıyor',
       removing: 'Dosyalar kaldırılıyor',
     },
     filesDone: (done, total) => `${done}/${total} dosya`,
     bytesDone: (done, total) => `${mb(done)}/${mb(total)} MB`,
     stop: 'Durdur',
-    download: (files, bytes) => `İndirilecek ${files} dosya, ${mb(bytes)} MB.`,
-    nothingToDownload: 'Tüm dosyalar zaten burada.',
-    javaToo: 'NeoForge yükleyicisi Java 21 gerektirdiği için o da indirilir, yaklaşık 50 MB.',
-    neoForgeToo: 'NeoForge da başlatıcıya yüklenir.',
+    download: (files, bytes) => `İndirilecek ${files} dosya (${mb(bytes)} MB).`,
+    nothingToDownload: 'Tüm dosyalar mevcut.',
+    javaToo: 'NeoForge yükleyicisi Java 21 gerektirir; Java 21 de indirilir (yaklaşık 50 MB).',
+    neoForgeToo: 'NeoForge da başlatıcıya eklenir.',
     moveOld: (n) => `${n} eski paket dosyası bir yedek klasörüne taşınır.`,
     foreign: (n) =>
-      n === 1
-        ? 'Bu klasörde zaten 1 mod dosyası var. Oyunun yalnızca paketi yüklemesi için önce onu bir yedek klasörüne taşı.'
-        : `Bu klasörde zaten ${n} mod dosyası var. Oyunun yalnızca paketi yüklemesi için önce onları bir yedek klasörüne taşı.`,
-    newExtras: 'Pakette yeni isteğe bağlı modlar var. Eklemek istediğin var mı?',
+      `Bu klasördeki diğer ${n} mod dosyasını bir yedek klasörüne taşı; böylece oyun yalnızca paketi yükler.`,
+    newExtras: 'Yeni isteğe bağlı modlar',
     extras: 'İsteğe bağlı modlar',
     needs: (names) =>
       names.length === 1 ? `Gereken mod: ${list(names)}.` : `Gereken modlar: ${list(names)}.`,
     noLauncherFolder:
-      'Minecraft bu bilgisayarda henüz hiç açılmamış. Başlatıcıyı bir kez açıp giriş yap, sonra geri gel.',
+      'Minecraft bu bilgisayarda henüz başlatılmamış. Başlatıcı bir kez açılıp giriş yapılmalı, ardından buraya dönülmeli.',
     launcherNotSetUp:
-      'Minecraft Launcher henüz hazır değil. Bir kez aç, giriş yap ve kapat, sonra geri gel.',
+      'Minecraft Launcher kurulumu tamamlanmamış. Başlatıcı bir kez açılmalı, giriş yapılıp kapatılmalı, ardından buraya dönülmeli.',
     missing: (names) =>
-      `${list(names)} başka bir isteğe bağlı modu da gerektiriyor. İkisini de seç ya da hiçbirini seçme.`,
-    space: (need, free) => `Paket bu diskte ${mb(need)} MB yer istiyor, boş yer ${mb(free)} MB.`,
+      `${list(names)} başka bir isteğe bağlı modu da gerektiriyor. İkisi birden seçilmeli ya da hiçbiri seçilmemeli.`,
+    space: (need, free) => `Paket bu diskte ${mb(need)} MB gerektiriyor; boş alan ${mb(free)} MB.`,
     start: {
       install: 'Yükle',
       update: 'Güncelle',
@@ -294,19 +293,19 @@ export const tr: Texts = {
     updated: (version) => `CosmioCraft ${version} sürümüne güncellendi.`,
     repaired: (n) =>
       n === 0
-        ? 'Tüm paket dosyaları zaten doğruydu. Düzeltilecek bir şey yoktu.'
-        : `Eksik ya da bozuk ${n} dosya yerine kondu.`,
+        ? 'Tüm paket dosyaları sağlam. Onarım gerekmedi.'
+        : `Eksik ya da bozuk ${n} dosya geri yüklendi.`,
     extrasDone: 'Kaydedildi. İsteğe bağlı modlar oyunun bir sonraki açılışında değişir.',
-    theirs: (n) => `Kendi eklediğin ${n} mod yerinde bırakıldı.`,
+    theirs: (n) => `Paketin parçası olmayan ${n} mod yerinde bırakıldı.`,
   },
 
   setup: {
-    steps: { launcher: 'Başlatıcın', server: 'Sunucu', install: 'Yükleme' },
-    stepsLabel: 'Kurulum',
+    steps: { launcher: 'Başlatıcı', server: 'Sunucu', install: 'Yükleme' },
+    stepsLabel: 'Kurulum adımları',
     looking: 'Başlatıcılar aranıyor',
-    launcherTitle: "Minecraft'ı nerede oynuyorsun?",
+    launcherTitle: 'Minecraft başlatıcısı',
     launcherLead:
-      'CosmioCraft, paketi zaten kullandığın başlatıcıya ekler. Giriş yapıp Oyna düğmesine yine orada basarsın.',
+      'CosmioCraft, paketi mevcut bir başlatıcıya yükler. Giriş yapmak ve oyunu başlatmak yine o başlatıcıda yapılır.',
     launcherLabel: 'Başlatıcı',
     launchers: {
       official: 'Minecraft Launcher',
@@ -315,36 +314,38 @@ export const tr: Texts = {
     },
     foundAt: (folder) => `Bulundu. Oyun klasörü: ${folder}`,
     found: 'Bu bilgisayarda bulundu',
-    notFound: 'Bu bilgisayarda yok',
+    notFound: 'Bu bilgisayarda bulunamadı',
     otherDetail:
-      'Prism, CurseForge, MultiMC ya da başka biri: örnek klasörünü seç, CosmioCraft onu paketle doldurur.',
+      'Prism, CurseForge, MultiMC ya da başka bir başlatıcı: başlatıcının örnek klasörü seçilmeli; CosmioCraft paketi oraya yükler.',
     noneFound: {
-      before: "Bu bilgisayarda başlatıcı bulunamadı. Minecraft Launcher'ı ",
+      before: 'Bu bilgisayarda başlatıcı bulunamadı. Minecraft Launcher, ',
       link: 'minecraft.net',
-      after: ' adresinden yükleyip geri gel ya da başka bir başlatıcının klasörünü seç.',
+      after:
+        ' adresinden yüklenmeli, ardından buraya dönülmeli ya da başka bir başlatıcının klasörü seçilmeli.',
     },
-    notThere: (name) => `${name} bu bilgisayarda yok. Önce onu yükle ya da başka birini seç.`,
+    notThere: (name) =>
+      `${name} bu bilgisayarda yüklü değil. Önce yüklenmeli ya da başka bir başlatıcı seçilmeli.`,
     ownProfile:
-      'Paketin kendi profili ya da örneği olur. Diğer dünyaların, paketlerin ve ayarların olduğu gibi kalır.',
+      'Paketin kendi profili ya da örneği olur. Diğer dünyalar, paketler ve ayarlar değişmez.',
     pickFolder: 'Örnek klasörünü seç',
     pickAnother: 'Başka bir klasör seç',
-    picked: (folder) => `Paket şuraya yüklenir: ${folder}`,
-    instances: 'Ya da bu bilgisayarda bulunan bir örneği kullan:',
+    picked: (folder) => `Yükleme konumu: ${folder}`,
+    instances: 'Bu bilgisayarda bulunan örnekler:',
     folderProblems: {
-      'not-found': 'Bu klasör yok.',
-      'not-a-folder': 'Bu bir dosya, klasör değil.',
-      'not-absolute': 'Bu tam bir klasör yolu değil.',
+      'not-found': 'Klasör mevcut değil.',
+      'not-a-folder': 'Yol bir dosyayı gösteriyor, klasörü değil.',
+      'not-absolute': 'Yol tam bir klasör yolu değil.',
       empty: 'Klasör seçilmedi.',
     },
-    needFolder: 'Önce örnek klasörünü seç.',
+    needFolder: 'Önce örnek klasörü seçilmeli.',
     continue: 'Devam et',
     back: 'Geri',
     serverTitle: 'Sunucu',
-    serverSet: (address) =>
-      `Ana sayfa, ${address} sunucusunun çevrim içi olup olmadığını gösterir.`,
-    skip: 'Şimdilik atla',
+    serverSet: (address) => `Ana sayfa, ${address} sunucusunun durumunu gösterir.`,
+    skip: 'Atla',
     installTitle: 'Yükleme',
-    installLead: 'İstediğin isteğe bağlı modları seç, sonra yükle. Birkaç dakika sürer.',
+    installLead:
+      'İsteğe bağlı modlar seçilebilir, ardından yükleme başlatılır. Yükleme birkaç dakika sürer.',
     goHome: 'Ana sayfaya git',
   },
 
@@ -354,20 +355,19 @@ export const tr: Texts = {
     failed: 'Görüntü ayarları okunamadı.',
     tryAgain: 'Tekrar dene',
     notInstalled:
-      'Önce paketi Ana sayfadan yükle. Sonra oyunun ne kadar ayrıntı çizeceğini burada seç.',
+      'Önce paket Ana sayfadan yüklenmeli. Grafik seviyesi daha sonra burada ayarlanır.',
     graphics: 'Grafikler',
     level: 'Grafik seviyesi',
     levels: { low: 'Düşük', medium: 'Orta', high: 'Yüksek' },
     levelNotes: {
-      low: 'Eski dizüstü bilgisayarlar için: kısa görüş mesafesi, düz yapraklar, bulut ve gölge yok.',
-      medium:
-        'Çoğu bilgisayar için: sunucunun izin verdiği tüm görüş mesafesi, dengeli bir kare hızı.',
-      high: 'Oyun bilgisayarları için: uzak görüş, 3D bulutlar ve tüm efektler açık.',
+      low: 'Eski dizüstü bilgisayarlar için: kısa görüş mesafesi, basit yapraklar, bulut ve gölge yok.',
+      medium: 'Çoğu bilgisayar için: dengeli kare hızında sunucunun tam görüş mesafesi.',
+      high: 'Oyun bilgisayarları için: uzun görüş mesafesi, 3D bulutlar ve tüm efektler.',
     },
     ownMix:
-      'Görüntü ayarların sana özel bir karışım. Bir seviye seçmek görüş mesafesini, yaprakları, parçacıkları, gölgeleri, bulutları ve ışıklandırmayı değiştirir.',
+      'Özel görüntü ayarları kullanılıyor. Bir seviye seçmek görüş mesafesini, yaprakları, parçacıkları, gölgeleri, bulutları ve ışıklandırmayı değiştirir.',
     suits: (level) =>
-      `Bu bilgisayar için önerilen seviye: ${level}. Tek tek ayarları oyundaki Görüntü Ayarları menüsünden yine de değiştirebilirsin.`,
+      `Bu bilgisayar için önerilen: ${level}. Tek tek ayarlar oyundaki Görüntü Ayarları menüsünden yine değiştirilebilir.`,
     apply: 'Uygula',
     undo: 'Geri al',
     saving: 'Kaydediliyor',
@@ -375,7 +375,7 @@ export const tr: Texts = {
     mods: 'İsteğe bağlı modlar',
     modsFailed: 'İsteğe bağlı modlar okunamadı.',
     modsOffline:
-      "Paketin isteğe bağlı mod listesi GitHub'dan alınamadı. İnternet bağlantını kontrol et.",
+      "Paketin isteğe bağlı mod listesi GitHub'dan indirilemedi. İnternet bağlantısı kontrol edilmeli.",
     applyMods: (n) => `${n} değişikliği uygula`,
   },
 
@@ -384,13 +384,13 @@ export const tr: Texts = {
     game: 'Oyun',
     launcher: 'Başlatıcı',
     launcherNames: {
-      official: 'Minecraft Launcher, "CosmioCraft" kurulumu',
-      sklauncher: 'SKlauncher, "CosmioCraft" profili',
-      other: 'Başka bir başlatıcı, kendi CosmioCraft örneğiyle',
+      official: 'Minecraft Launcher, “CosmioCraft” kurulumu',
+      sklauncher: 'SKlauncher, “CosmioCraft” profili',
+      other: 'Başka bir başlatıcı, ayrı bir CosmioCraft örneğiyle',
     },
-    noLauncher: 'Henüz seçilmedi. Paketi yüklerken sorulur.',
+    noLauncher: 'Seçilmedi. Paket yüklenirken sorulur.',
     gameFolder: 'Oyun klasörü',
-    noGameFolder: 'Henüz yok. Paket yüklenince oluşur.',
+    noGameFolder: 'Yok. Paket yüklenirken oluşturulur.',
     openFolder: 'Klasörü aç',
     opened: {
       windows: "Dosya Gezgini'nde açıldı.",
@@ -398,35 +398,35 @@ export const tr: Texts = {
       linux: 'Dosya yöneticisinde açıldı.',
     },
     memory: 'Oyun belleği',
-    memoryLoading: 'Başlatıcı okunuyor',
+    memoryLoading: 'Başlatıcı ayarları okunuyor',
     gb: (gb) => `${gb} GB`,
     memoryRight: (computerGb) =>
-      `${computerGb} GB belleği olan bu bilgisayarda bu paket için doğru miktar.`,
-    memoryLow: 'Bu kadar mod için çok az: oyun takılabilir ya da çökebilir.',
-    memoryHigh: 'Paketin ihtiyacından fazla, bilgisayarın geri kalanına daha az kalır.',
+      `Bu bilgisayarda bu paket için önerilen miktar (bilgisayardaki bellek: ${computerGb} GB).`,
+    memoryLow: 'Bu paket için çok az: oyun takılabilir ya da çökebilir.',
+    memoryHigh: 'Paketin ihtiyacından fazla; diğer programlara daha az bellek kalır.',
     memoryElsewhere: (gb, computerGb) =>
-      `Bunu başlatıcında, CosmioCraft örneği için ayarla. ${computerGb} GB belleği olan bu bilgisayara ${gb} GB uygun.`,
-    memoryNoProfile: 'Başlatıcıda henüz CosmioCraft kurulumu yok. Paket yüklenince oluşur.',
+      `Başlatıcıda, CosmioCraft örneği için ayarlanır. Önerilen: ${gb} GB (bu bilgisayarda ${computerGb} GB var).`,
+    memoryNoProfile: 'Başlatıcıda henüz CosmioCraft kurulumu yok. Paket yüklenirken oluşturulur.',
     save: 'Kaydet',
     saving: 'Kaydediliyor',
     undo: 'Geri al',
     memorySaved: (gb) => `Kaydedildi. Oyun bir sonraki açılışından itibaren ${gb} GB kullanır.`,
     server: 'Sunucu',
     serverAddress: 'Sunucu adresi',
-    noServer: 'Henüz ayarlanmadı. Adresi sunucuyu yöneten kişi söyleyebilir.',
+    noServer: 'Ayarlanmadı. Adresi sunucu yöneticisi verir.',
     change: 'Değiştir',
     app: 'Uygulama',
     language: 'Dil',
     version: 'Sürüm',
-    fix: 'Onar ya da kaldır',
+    fix: 'Bakım',
     cleanup: {
       name: 'Eski dosyaları temizle',
       about:
-        'Önceki yüklemelerden kalanları arar: indirilmiş sürümler, yardımcı betikler, geçici dosyalar, eski PowerShell menüsü ve fazladan başlatıcı kurulumları.',
-      look: 'Dosyaları ara',
+        'Önceki yüklemelerden kalan dosyaları arar: indirilmiş sürümler, yardımcı betikler, geçici dosyalar, eski PowerShell menüsü ve fazladan başlatıcı kurulumları.',
+      look: 'Ara',
       looking: 'Aranıyor',
-      nothing: 'Geride hiçbir şey kalmamış.',
-      found: (n) => `Önceki yüklemelerden ${n} öğe kalmış.`,
+      nothing: 'Kalan dosya bulunamadı.',
+      found: (n) => `Kalan ${n} öğe bulundu.`,
       kinds: {
         'release-download': 'İndirilmiş sürüm',
         'helper-script': 'Yardımcı betik',
@@ -437,39 +437,40 @@ export const tr: Texts = {
       },
       worlds: (n) => `${n} dünya içeriyor`,
       folderWarning:
-        'İşaretlenen bir oyun klasörü, içindeki dünyalar ve ekran görüntüleriyle birlikte gider.',
+        'Seçilen bir oyun klasörü kaldırılırsa içindeki dünyalar ve ekran görüntüleri de kaldırılır.',
       move: {
-        windows: "İşaretlenenleri Geri Dönüşüm Kutusu'na taşı",
-        mac: "İşaretlenenleri Çöp Sepeti'ne taşı",
-        linux: 'İşaretlenenleri çöpe taşı',
+        windows: "Seçilenleri Geri Dönüşüm Kutusu'na taşı",
+        mac: "Seçilenleri Çöp Sepeti'ne taşı",
+        linux: 'Seçilenleri çöpe taşı',
       },
       moving: 'Kaldırılıyor',
       removed: (n) => `${n} öğe kaldırıldı.`,
       failed: (names) =>
         names.length === 1
-          ? `Şu öğe kaldırılamadı: ${list(names)}. Onu kullanan programı kapatıp tekrar dene.`
-          : `Şu öğeler kaldırılamadı: ${list(names)}. Onları kullanan programları kapatıp tekrar dene.`,
+          ? `Şu öğe kaldırılamadı: ${list(names)}. Onu kullanan program kapatılıp tekrar denenmeli.`
+          : `Şu öğeler kaldırılamadı: ${list(names)}. Onları kullanan programlar kapatılıp tekrar denenmeli.`,
     },
     reinstall: {
       name: 'Temiz yeniden yükleme',
       about:
-        '"Kontrol et ve onar" aracının düzeltemediği bir yükleme için. Oyun klasörü kenara alınır, paket sıfırdan yüklenir, dünyaların, ekran görüntülerin, ayarların ve tuşların geri gelir.',
-      notInstalled: 'Paket yüklü değil, yani yeniden yüklenecek bir şey yok.',
+        '“Kontrol et ve onar” aracının düzeltemediği bir yükleme için. Oyun klasörü kenara alınır, paket sıfırdan yüklenir; dünyalar, ekran görüntüleri, ayarlar ve tuşlar geri yüklenir.',
+      notInstalled: 'Paket yüklü değil.',
       sharedFolder:
-        'Oyun klasöründe Minecraft\'ın kendi dosyaları da var, bu yüzden kenara alınamıyor. Paketin dosyalarını Yardım sayfasındaki "Kontrol et ve onar" aracı düzeltir.',
+        "Oyun klasörü Minecraft'ın kendi dosyalarını da içerdiği için kenara alınamıyor. Paketin dosyalarını Yardım sayfasındaki “Kontrol et ve onar” aracı düzeltir.",
       start: 'Yeniden yükle',
       question:
-        "CosmioCraft sıfırdan yeniden yüklensin mi? Bütün modlar yeniden indirilir, bu birkaç dakika sürer. Önce Minecraft'ı ve başlatıcıyı kapat.",
+        'CosmioCraft sıfırdan yeniden yüklensin mi? Tüm modlar yeniden indirilir, bu birkaç dakika sürer. Önce Minecraft ve başlatıcı kapatılmalı.',
       confirm: 'Yeniden yükle',
       cancel: 'İptal',
       stop: 'Durdur',
-      done: (version) => `CosmioCraft ${version} sıfırdan yüklendi, dosyaların geri geldi.`,
+      done: (version) =>
+        `CosmioCraft ${version} yeniden yüklendi; dünyalar, ekran görüntüleri, ayarlar ve tuşlar geri yüklendi.`,
       checkFirst:
-        'Eski oyun klasörü, bir kez oynayıp bütün dünyalarının yerinde olduğunu görene kadar kalır.',
+        'Önceki oyun klasörü saklanır. Oyun bir kez başlatılıp dünyalar kontrol edildikten sonra kaldırılabilir.',
       oldFolders: (n) =>
         n === 1
-          ? 'Temiz yeniden yüklemeden kalan eski bir oyun klasörü hâlâ burada:'
-          : `Temiz yeniden yüklemelerden kalan ${n} eski oyun klasörü hâlâ burada:`,
+          ? 'Temiz yeniden yüklemeden kalan önceki bir oyun klasörü duruyor:'
+          : `Temiz yeniden yüklemelerden kalan ${n} önceki oyun klasörü duruyor:`,
       show: 'Klasörde göster',
       remove: {
         windows: "Geri Dönüşüm Kutusu'na taşı",
@@ -481,51 +482,50 @@ export const tr: Texts = {
     uninstall: {
       name: "CosmioCraft'ı kaldır",
       about:
-        'Paketi bu bilgisayardan kaldırır: modlarını ve başlatıcı kurulumunu. Minecraft, diğer kurulumların ve NeoForge yerinde kalır.',
-      notInstalled: 'Paket yüklü değil, yani kaldırılacak bir şey yok.',
+        'Paketi bu bilgisayardan kaldırır: modlarını ve başlatıcı kurulumunu. Minecraft, diğer kurulumlar ve NeoForge yerinde kalır.',
+      notInstalled: 'Paket yüklü değil.',
       start: 'Kaldır',
-      question:
-        'CosmioCraft kaldırılsın mı? Dünyaların, kendin silmediğin sürece oyun klasöründe kalır.',
+      question: 'CosmioCraft kaldırılsın mı? Elle silinmedikçe dünyalar oyun klasöründe kalır.',
       folderToo: {
         windows:
-          "Tüm oyun klasörünü de Geri Dönüşüm Kutusu'na gönder. Dünyaların, ekran görüntülerin ve ayarların önce Belgeler klasörüne taşınır.",
-        mac: "Tüm oyun klasörünü de Çöp Sepeti'ne gönder. Dünyaların, ekran görüntülerin ve ayarların önce Belgeler klasörüne taşınır.",
+          "Tüm oyun klasörünü de Geri Dönüşüm Kutusu'na taşı. Dünyalar, ekran görüntüleri ve ayarlar önce Belgeler klasörüne taşınır.",
+        mac: "Tüm oyun klasörünü de Çöp Sepeti'ne taşı. Dünyalar, ekran görüntüleri ve ayarlar önce Belgeler klasörüne taşınır.",
         linux:
-          'Tüm oyun klasörünü de çöpe gönder. Dünyaların, ekran görüntülerin ve ayarların önce Belgeler klasörüne taşınır.',
+          'Tüm oyun klasörünü de çöpe taşı. Dünyalar, ekran görüntüleri ve ayarlar önce Belgeler klasörüne taşınır.',
       },
       confirm: 'Kaldır',
       cancel: 'İptal',
       working: 'Kaldırılıyor',
       done: 'CosmioCraft kaldırıldı.',
-      worldsStay: 'Dünyaların hâlâ oyun klasöründe.',
-      keptIn: (path) => `Dünyaların, ekran görüntülerin ve ayarların ${path} klasöründe.`,
-      folderLeft: (path) => `Oyun klasörü kaldırılamadı, hâlâ ${path} konumunda.`,
-      modsLeft: (path) => `Paketin modları kaldırılamadı, ${path} klasöründeler.`,
+      worldsStay: 'Dünyalar oyun klasöründe kalıyor.',
+      keptIn: (path) => `Dünyalar, ekran görüntüleri ve ayarlar şuraya taşındı: ${path}.`,
+      folderLeft: (path) => `Oyun klasörü kaldırılamadı ve şu konumda duruyor: ${path}.`,
+      modsLeft: (path) => `Paketin modları kaldırılamadı; şu konumda duruyorlar: ${path}.`,
     },
   },
 
   help: {
     title: 'Yardım',
-    loading: 'Son oyunun kayıtları okunuyor',
-    failed: 'Son oyunun kayıtları okunamadı.',
+    loading: 'Son oyun oturumu okunuyor',
+    failed: 'Son oyun oturumu okunamadı.',
     tryAgain: 'Tekrar dene',
-    notInstalled: 'Paket yüklendiğinde, oyun çökerse bu sayfa nedenini hemen açıklar.',
-    neverPlayed: 'Oyun henüz paketle hiç açılmadı. Çökerse nedenini bu sayfa açıklar.',
-    normal: 'Son oyunun normal şekilde kapandı.',
+    notInstalled: 'Paket yüklendikten sonra bu sayfa her oyun çökmesinin nedenini gösterir.',
+    neverPlayed: 'Oyun henüz paketle başlatılmadı. Bu sayfa her çökmenin nedenini gösterir.',
+    normal: 'Son oyun oturumu normal şekilde sona erdi.',
     running: 'Oyun şu anda açık görünüyor.',
-    unfinished: 'Son oyunun kapanmadan durdu: donup kapatıldı ya da bilgisayar kapandı.',
-    crashed: 'Son oyunun çöktü',
+    unfinished:
+      'Son oyun oturumu kapanmadan sona erdi: oyun dondu ve sonlandırıldı ya da bilgisayar kapandı.',
+    crashed: 'Son oyun oturumu çöktü',
     today: (time) => `Bugün saat ${time}`,
     yesterday: (time) => `Dün saat ${time}`,
     cause: {
       outOfMemory: (gb) =>
-        `Minecraft'ın belleği yetmedi: oyunun ${gb} GB belleği vardı, paket daha fazlasını istiyor.`,
-      outOfMemoryUnknown:
-        "Minecraft'ın belleği yetmedi: paket, oyunun sahip olduğundan fazlasını istiyor.",
+        `Minecraft'ın belleği yetmedi: ayrılan bellek ${gb} GB, paket daha fazlasını gerektiriyor.`,
+      outOfMemoryUnknown: "Minecraft'ın belleği yetmedi: paket, ayrılandan fazlasını gerektiriyor.",
       computerOutOfMemory:
-        'Oyun açıkken bu bilgisayarın belleği tükendi. Oynamadan önce web tarayıcısı gibi diğer programları kapat.',
+        'Oyun çalışırken bilgisayarın belleği tükendi. Oynamadan önce web tarayıcıları gibi diğer programlar kapatılmalı.',
       modMissing: (names) =>
-        `Bazı modlar eksik ya da başka bir modun kabul etmediği bir sürümde: ${list(names)}.`,
+        `Bazı modlar eksik ya da başka bir modun reddettiği bir sürümde: ${list(names)}.`,
       modLoadingFailed: (names) =>
         names.length === 0
           ? 'NeoForge modları yükleyemedi.'
@@ -533,72 +533,73 @@ export const tr: Texts = {
             ? `NeoForge şu modu yükleyemedi: ${list(names)}.`
             : `NeoForge şu modları yükleyemedi: ${list(names)}.`,
       modFilesHint:
-        'Bunun nedeni bozuk bir dosya ya da elle eklenmiş, paketin sürümlerine uymayan bir mod olabilir.',
+        'Olası nedenler: bozuk bir dosya ya da elle eklenmiş, paketin sürümleriyle uyuşmayan bir mod.',
       wrongJava: (found, needed) =>
-        `Oyun Java ${found} ile açıldı ama paket Java ${needed} istiyor.`,
-      wrongJavaUnknown: (needed) => `Oyun yanlış Java ile açıldı. Paket Java ${needed} istiyor.`,
+        `Oyun Java ${found} ile başlatıldı; paket Java ${needed} gerektiriyor.`,
+      wrongJavaUnknown: (needed) =>
+        `Oyun uyumsuz bir Java sürümüyle başlatıldı. Paket Java ${needed} gerektiriyor.`,
       graphicsDriver: 'Oyun grafik sürücüsünde çöktü.',
-      graphicsDriverNamed: (driver) => `Oyun grafik sürücüsünde çöktü: ${driver}.`,
+      graphicsDriverNamed: (driver) => `Oyun grafik sürücüsünde çöktü (${driver}).`,
       modError: (names) =>
         names.length === 0
-          ? 'Bir mod hata verdi.'
+          ? 'Bir mod hatayla karşılaştı.'
           : names.length === 1
             ? `Oyun şu modda çöktü: ${list(names)}.`
             : `Oyun şu modlarda çöktü: ${list(names)}.`,
       modChangeFailed: (names) =>
         names.length === 0
-          ? 'Bir mod oyunun kodunu değiştiremedi. Bu, bir mod paketin sürümlerine uymadığında olur.'
-          : `${list(names)} oyunun kodunu değiştiremedi. Bu, bir mod paketin sürümlerine uymadığında olur.`,
-      unknown: 'Oyunun yazdıkları nedenini söylemiyor.',
+          ? 'Bir mod oyun kodunu değiştiremedi. Bu, bir mod paketin sürümleriyle uyuşmadığında olur.'
+          : `${list(names)} oyun kodunu değiştiremedi. Bu, bir mod paketin sürümleriyle uyuşmadığında olur.`,
+      unknown: 'Oyun günlüğü bir neden belirtmiyor.',
     },
     javaFix: {
       official:
-        "Minecraft Launcher'da CosmioCraft kurulumunu düzenle, Daha fazla seçenek bölümünü aç ve Java yürütülebilir dosyası alanını boşalt. Böylece başlatıcı kendi Java'sını kullanır.",
+        "Minecraft Launcher'da CosmioCraft kurulumu düzenlenmeli, Daha fazla seçenek bölümü açılıp Java yürütülebilir dosyası alanı boşaltılmalı. Böylece başlatıcı kendi Java'sını kullanır.",
       sklauncher:
-        "SKlauncher'da CosmioCraft profilinin ayarlarını aç ve Java'yı yeniden otomatiğe al.",
-      other: 'Başlatıcını, CosmioCraft örneği için Java 21 kullanacak şekilde ayarla.',
+        "SKlauncher'da CosmioCraft profilinin ayarları açılıp Java otomatik olarak ayarlanmalı.",
+      other: 'Başlatıcı, CosmioCraft örneği için Java 21 kullanacak şekilde ayarlanmalı.',
     },
     driverFix: {
-      nvidia: "NVIDIA'nın en yeni sürücüsünü yükle, sonra bilgisayarı yeniden başlat.",
-      amd: "AMD'nin en yeni sürücüsünü yükle, sonra bilgisayarı yeniden başlat.",
-      intel: "Intel'in en yeni sürücüsünü yükle, sonra bilgisayarı yeniden başlat.",
-      apple: "Sistem Ayarları'ndan en yeni macOS güncellemesini yükle.",
+      nvidia: "NVIDIA'nın en son sürücüsü yüklenmeli, ardından bilgisayar yeniden başlatılmalı.",
+      amd: "AMD'nin en son sürücüsü yüklenmeli, ardından bilgisayar yeniden başlatılmalı.",
+      intel: "Intel'in en son sürücüsü yüklenmeli, ardından bilgisayar yeniden başlatılmalı.",
+      apple: "Sistem Ayarları'ndan en son macOS güncellemesi yüklenmeli.",
     },
     driverFixUnknown:
-      'Ekran kartının en yeni sürücüsünü üreticisinin web sitesinden yükle, sonra bilgisayarı yeniden başlat.',
+      'En son grafik sürücüsü üreticinin web sitesinden yüklenmeli, ardından bilgisayar yeniden başlatılmalı.',
     driverPage: {
       nvidia: 'NVIDIA sürücü sayfası',
       amd: 'AMD sürücü sayfası',
       intel: 'Intel sürücü sayfası',
     },
     memorySuits: (computerGb, gb) =>
-      `Bu bilgisayarda ${computerGb} GB bellek var, yani oyuna güvenle ${gb} GB verilebilir.`,
-    memoryRaised: (gb) => `Oyunun şimdi ${gb} GB belleği var, çöktüğü zamankinden fazla.`,
+      `Bu bilgisayarda ${computerGb} GB bellek var; oyun ${gb} GB kullanabilir.`,
+    memoryRaised: (gb) => `Oyunun artık ${gb} GB belleği var; bu, çökme anındakinden fazla.`,
     memoryAtMost:
-      'Oyun zaten bu bilgisayarın ayırabileceği kadar belleğe sahipti. Oynamadan önce diğer programları kapat ya da daha düşük bir grafik seviyesi seç.',
-    memoryInLauncher: (gb) => `Başlatıcının ayarlarında CosmioCraft örneğine ${gb} GB ver.`,
+      'Oyuna bu bilgisayarın ayırabileceği en fazla bellek zaten verilmişti. Oynamadan önce diğer programlar kapatılmalı ya da daha düşük bir grafik seviyesi seçilmeli.',
+    memoryInLauncher: (gb) => `Başlatıcı ayarlarında CosmioCraft örneğine ${gb} GB ayrılmalı.`,
     memoryLess: (gb, computerGb) =>
-      `Oyun ayrıca bu bilgisayarın ${computerGb} GB belleğinden ${gb} GB alacak şekilde ayarlı.`,
-    giveMemory: (gb) => `Oyuna ${gb} GB ver`,
-    memoryDone: (gb) => `Tamam. Oyun bir sonraki açılışından itibaren ${gb} GB kullanır.`,
+      `Oyun ayrıca bu bilgisayarın ${computerGb} GB belleğinden ${gb} GB kullanacak şekilde ayarlı.`,
+    giveMemory: (gb) => `Oyuna ${gb} GB ayır`,
+    memoryDone: (gb) => `Kaydedildi. Oyun bir sonraki açılışından itibaren ${gb} GB kullanır.`,
     sendReport:
-      'Tekrar olursa aşağıdan bir sorun raporu oluştur ve sunucuyu yöneten kişiye gönder.',
-    showDetails: 'Oyunun yazdıklarını göster',
-    hideDetails: 'Oyunun yazdıklarını gizle',
+      'Sorun tekrarlanırsa aşağıdan bir sorun raporu oluşturulup sunucu yöneticisine gönderilmeli.',
+    showDetails: 'Oyun günlüğünden alıntıyı göster',
+    hideDetails: 'Oyun günlüğünden alıntıyı gizle',
     from: (file) => `Kaynak: ${file}`,
     tools: 'Araçlar',
     repairHint:
-      'Aşağıdaki "Kontrol et ve onar" aracı, eksik ya da bozuk her paket dosyasını yerine koyar.',
+      'Aşağıdaki “Kontrol et ve onar” aracı, eksik ya da bozuk her paket dosyasını geri yükler.',
     repair: {
       heading: 'Kontrol et ve onar',
       about:
-        'Her paket dosyasını ve başlatıcı kurulumunu kontrol eder, eksik ya da bozuk olanları yerine koyar.',
+        'Her paket dosyasını ve başlatıcı kurulumunu doğrular, eksik ya da bozuk olanları geri yükler.',
       start: 'Kontrol et ve onar',
     },
     report: {
       heading: 'Sorun raporu',
       about:
-        'Günlüklerini, çökme raporlarını ve paket bilgilerini içeren, sunucuyu yöneten kişiye gönderebileceğin tek bir dosya. Oturum belirtecin, kullanıcı adın ve klasör adların dosyadan çıkarılır.',
+        'Günlükleri, çökme raporlarını ve paket bilgilerini içeren, sunucu yöneticisi için tek bir dosya. Oturum belirteçleri, kullanıcı adları ve klasör adları dosyadan çıkarılır.',
       make: 'Rapor oluştur',
       making: 'Rapor oluşturuluyor',
       saved: {
@@ -612,62 +613,61 @@ export const tr: Texts = {
       wontStart: {
         question: 'Oyun açılmıyor',
         answer:
-          'Oyun yüklenirken çökerse bu sayfa nedenini hemen açıklar. Bir açıklama çıkmazsa yukarıdaki "Kontrol et ve onar" aracını kullan: eksik ya da bozuk her paket dosyasını yerine koyar. Bu da işe yaramazsa bir sorun raporu oluştur ve sunucuyu yöneten kişiye gönder.',
+          'Yükleme sırasındaki bir çökme, gerçekleştiği anda bu sayfada açıklanır. Açıklama yoksa yukarıdaki “Kontrol et ve onar” aracıyla eksik ya da bozuk paket dosyaları geri yüklenmeli. Sorun sürerse bir sorun raporu oluşturulup sunucu yöneticisine gönderilmeli.',
       },
       cantJoin: {
-        question: 'Sunucuya katılamıyorum',
+        question: 'Sunucuya katılınamıyor',
         answer: [
           { page: 'home', text: 'Ana sayfa' },
-          ', sunucunun çevrim içi olup olmadığını ve daha yeni bir paket çıkıp çıkmadığını gösterir. Oyunda modların ya da sürümlerin uyuşmadığını söyleyen bir mesaj, paketinin eski olduğu anlamına gelir. Sunucu yanıt vermiyorsa yeniden başlıyor olabilir.',
+          ', sunucunun durumunu ve daha yeni bir paket olup olmadığını gösterir. Oyunda modların ya da sürümlerin uyuşmadığını bildiren bir mesaj, paketin eski olduğunu gösterir. Yanıt vermeyen bir sunucu yeniden başlıyor olabilir.',
         ],
       },
       slow: {
-        question: 'Oyun yavaş ya da takılıyor',
+        question: 'Düşük kare hızı ya da takılma',
         answer: (gb) => [
           { page: 'extras', text: 'Ekstralar ve grafikler' },
-          ` sayfasında Düşük ya da Orta seviyeyi seç. Oyunun en az ${gb} GB belleği olmalı. Daha azsa `,
+          ` sayfasında Düşük ya da Orta seviye seçilmeli. Oyunun belleği en az ${gb} GB olmalı; daha azsa `,
           { page: 'settings', text: 'Ayarlar' },
-          ' sayfasından artır.',
+          ' sayfasından artırılmalı.',
         ],
       },
       crosshair: {
-        question: 'İmlecin yanında bir simge takılı kaldı',
+        question: 'İmlecin yanındaki simge',
         answer: (key) =>
-          `Bu, Quark'ın döndürme kilidi: açıkken koyduğun her blok aynı yöne bakar. ${key} tuşu onu açıp kapatır.`,
+          `Quark'ın döndürme kilidi açık: yerleştirilen her blok aynı yöne bakar. ${key} tuşu kilidi açıp kapatır.`,
         noKey: [
-          "Bu, Quark'ın döndürme kilidi: açıkken koyduğun her blok aynı yöne bakar. Şu anda bir tuşu yok. ",
+          "Quark'ın döndürme kilidi açık: yerleştirilen her blok aynı yöne bakar. Kilide atanmış bir tuş yok. ",
           { page: 'controls', text: 'Kontroller' },
-          ' sayfasında bunun için paketin tuşunu kullan, sonra o tuşa bas.',
+          ' sayfasında kilit için paket varsayılanı kullanılmalı, ardından o tuşa basılmalı.',
         ],
       },
       looks: {
-        question: 'Oyun birden farklı görünüyor',
+        question: 'Oyun farklı görünüyor',
         answer: (key) =>
-          `${key} tuşu Iris gölgelendiricilerini açıp kapatır. Eski haline dönmek için ${key} tuşuna yeniden bas.`,
+          `${key} tuşu Iris gölgelendiricilerini açıp kapatır. Önceki görünüme dönmek için ${key} tuşuna yeniden basılmalı.`,
       },
     },
   },
 
   server: {
     heading: 'Sunucu',
-    askAddress: 'Adresini bir kez yazman yeterli. Adresi sunucuyu yöneten kişi söyleyebilir.',
+    askAddress: 'Sunucu adresi girilmeli. Adresi sunucu yöneticisi verir.',
     addressLabel: 'Sunucu adresi',
     save: 'Kaydet',
     cancel: 'İptal',
     change: 'Değiştir',
     checkAgain: 'Yeniden kontrol et',
     checking: 'Kontrol ediliyor',
-    invalid:
-      'Bu bir sunucu adresi değil. Adresler play.example.com ya da 203.0.113.5:25565 gibi görünür.',
-    saveFailed: 'Adres kaydedilemedi. Tekrar dene.',
-    checkFailed: 'Sunucu kontrol edilemedi. Tekrar dene.',
-    online: (n) => (n === 0 ? 'Çevrim içi, kimse oynamıyor' : `Çevrim içi, ${n} kişi oynuyor`),
-    morePlayers: (n) => `ve ${n} kişi daha`,
+    invalid: 'Geçerli bir sunucu adresi değil. Örnekler: play.example.com, 203.0.113.5:25565.',
+    saveFailed: 'Adres kaydedilemedi. Tekrar denenmeli.',
+    checkFailed: 'Sunucunun durumu kontrol edilemedi. Tekrar denenmeli.',
+    online: (n) => (n === 0 ? 'Çevrim içi, oyuncu yok' : `Çevrim içi, ${n} oyuncu`),
+    morePlayers: (n) => `ve ${n} oyuncu daha`,
     problem: {
-      'not-found': 'Bu adreste bir sunucu yok. Yazım hatası olup olmadığını kontrol et.',
-      'no-answer': 'Yanıt vermiyor. Yeniden başlıyor olabilir.',
-      refused: 'Çevrim dışı. Bilgisayar açık ama sunucu çalışmıyor.',
-      'bad-reply': 'Bir şey yanıt verdi ama bu bir Minecraft sunucusu değil.',
+      'not-found': 'Bu adreste bir sunucu yok. Adres yazım hatalarına karşı kontrol edilmeli.',
+      'no-answer': 'Yanıt yok. Sunucu yeniden başlıyor olabilir.',
+      refused: 'Çevrim dışı. Ana makineye ulaşılabiliyor ama sunucu çalışmıyor.',
+      'bad-reply': 'Adres yanıt verdi ama bir Minecraft sunucusu olarak değil.',
     },
   },
 };

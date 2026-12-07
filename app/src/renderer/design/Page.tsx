@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import styles from './Page.module.css';
+import { Panel } from './Panel.tsx';
 import { cx } from './cx.ts';
 
 interface PageProps {
@@ -8,13 +9,18 @@ interface PageProps {
   width?: 'narrow' | 'wide';
   /** Next to the title, on the same line when there is room: a status the whole page is about. */
   aside?: ReactNode;
+  /**
+   * The page fills the window and does not scroll: its panel with size "grow" takes the height left and scrolls
+   * inside. On a short or narrow window the page scrolls as usual.
+   */
+  fit?: boolean;
   children: ReactNode;
 }
 
 /** A page: its title in the display face, then its sections. */
-export function Page({ title, width = 'narrow', aside, children }: PageProps) {
+export function Page({ title, width = 'narrow', aside, fit = false, children }: PageProps) {
   return (
-    <div className={cx(styles.page, styles[width])}>
+    <div className={cx(styles.page, styles[width], fit && styles.fit)}>
       <h1 className={styles.title}>{title}</h1>
       {aside !== undefined && <div className={styles.aside}>{aside}</div>}
       {children}
@@ -27,13 +33,14 @@ interface SectionProps {
   children: ReactNode;
 }
 
-/** A part of a page under its own heading. The space above it is what separates it, not a box. */
+/** A part of a page that lists settings or tools: a framed list of rows under its heading. */
 export function Section({ title, children }: SectionProps) {
   return (
-    <section className={styles.section}>
-      <h2 className={styles.heading}>{title}</h2>
-      {children}
-    </section>
+    <div className={styles.section}>
+      <Panel title={title} flush>
+        <div className="panel-rows">{children}</div>
+      </Panel>
+    </div>
   );
 }
 
@@ -49,7 +56,7 @@ interface RowProps {
   children?: ReactNode;
 }
 
-/** One setting or tool in a list, with a line under it. */
+/** One setting or tool in a section's list. */
 export function Row({ label, detail, mono = false, action, children }: RowProps) {
   return (
     <div className={styles.row}>

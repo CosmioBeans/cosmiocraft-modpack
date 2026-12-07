@@ -1,32 +1,36 @@
-// Every text a player sees, in neutral Latin American Spanish (es-419), as en.ts has them in English.
-// Address: tú, never vos or vosotros, as Minecraft's own Spanish and Microsoft's Spanish (Neutral) style guide do.
-// Words every Spanish speaker reads the same way, following that guide: "equipo" for the computer (never
-// computadora or ordenador), "selecciona" for pressing a button, "aplicación" (not "app"), "aquí", "dentro".
+// Every text a player sees, in Argentine Spanish (es-AR), as en.ts has them in English.
+// Register: neutral and technical, as en.ts. Instructions in the infinitive ("Cerrar el launcher y volver a
+// intentar"), descriptions with impersonal "se"; where a direct instruction can't be avoided, vos (cerrá, abrí,
+// elegí), never tú or usted. No "tu" or "tus": "la configuración", not "tu configuración".
+// Game terms follow Minecraft's es_ar.json: the Controls screen names below, "Opciones de gráficos",
+// "distancia de renderizado". Argentine words: "computadora", "placa de video", "acá".
 // Glossary (keep later texts consistent with it):
 //   pack: el pack (the modpack; players say it so) ... mod: el mod, los mods ... launcher: el launcher
 //   world: el mundo ... server: el servidor ... game folder: la carpeta del juego ... key: la tecla
-//   key layout: la distribución de teclas ... optional mods: los mods opcionales ... extras: los extras
-//   crash: el juego se cierra inesperadamente (not "falla": the guide avoids "fallo/falló")
-//   graphics card: la tarjeta gráfica; driver: el controlador ... video settings: la configuración de video
-//   to start (the game): iniciar; to press (a key): presionar ... problem report: el informe de problemas
-//   whoever runs the server: quien administra el servidor ... Recycle Bin: la Papelera de reciclaje
+//   key layout: la distribución de teclas ... optional mods: los mods opcionales ... computer: la computadora
+//   game session: la sesión de juego ... crash: cierre inesperado ("se cerró inesperadamente")
+//   graphics driver: el controlador de video ... Video Settings: Opciones de gráficos (the game's screen)
+//   to start (the game): iniciar; to press (a key): presionar ... Retry: Reintentar (button), volver a intentar
+//   problem report: el informe de problemas ... Check and repair: Revisar y reparar
+//   the server operator: el administrador del servidor ... Recycle Bin: la Papelera de reciclaje
 import type { Texts } from './en.ts';
 
 const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
-const list = (names: string[]) => new Intl.ListFormat('es', { type: 'conjunction' }).format(names);
+const list = (names: string[]) =>
+  new Intl.ListFormat('es-AR', { type: 'conjunction' }).format(names);
 /** Whole megabytes, at least 1: a size the screen can't read shows as 1 MB, never as NaN. */
 const mb = (bytes: number) => Math.max(1, Math.round(bytes / 1024 / 1024) || 1);
 
 const launcher: Texts['launcher'] = {
   official: 'el Minecraft Launcher',
   sklauncher: 'SKlauncher',
-  other: 'tu launcher',
+  other: 'el launcher',
 };
 
 export const es: Texts = {
   languageName: 'Español',
-  locale: 'es-419',
-  startFailed: 'CosmioCraft no pudo iniciarse. Ciérralo y vuelve a abrirlo.',
+  locale: 'es-AR',
+  startFailed: 'CosmioCraft no pudo iniciarse. Cerrar la aplicación y volver a abrirla.',
 
   nav: {
     label: 'Páginas',
@@ -39,38 +43,39 @@ export const es: Texts = {
 
   problems: {
     'game-running':
-      'Primero cierra Minecraft. El juego guarda su propia configuración al cerrarse, encima de cualquier cambio.',
+      'Minecraft está abierto. Cerrarlo primero: el juego sobrescribe su configuración al cerrarse.',
     'launcher-running':
-      'Primero cierra el launcher. Guarda su propia configuración al cerrarse, encima de cualquier cambio.',
-    busy: 'Espera a que termine la instalación o actualización que está en curso.',
+      'El launcher está abierto. Cerrarlo primero: sobrescribe su configuración al cerrarse.',
+    busy: 'Hay una instalación o actualización en curso. Esperar a que termine.',
     'not-installed': 'El pack no está instalado en esta carpeta del juego.',
-    offline: 'No se pudo conectar con GitHub. Revisa la conexión a internet e inténtalo de nuevo.',
-    damaged: 'Una descarga llegó dañada todas las veces. Inténtalo de nuevo más tarde.',
-    'read-only': 'No se puede cambiar la carpeta del juego. Revisa que no sea de solo lectura.',
-    'disk-full': 'El disco está lleno. Libera espacio e inténtalo de nuevo.',
-    disk: 'No se pudo cambiar un archivo de la carpeta del juego. Inténtalo de nuevo.',
-    cancelled: 'Se detuvo. No se cambió nada.',
+    offline: 'No se puede acceder a GitHub. Revisar la conexión a internet y volver a intentar.',
+    damaged: 'Una descarga llegó dañada varias veces. Volver a intentar más tarde.',
+    'read-only': 'No se puede modificar la carpeta del juego. Revisar que no sea de solo lectura.',
+    'disk-full': 'El disco está lleno. Liberar espacio y volver a intentar.',
+    disk: 'No se pudo modificar un archivo de la carpeta del juego. Volver a intentar.',
+    cancelled: 'Detenido. No se hicieron cambios.',
     'no-minecraft-folder':
-      'Minecraft todavía no se abrió en este equipo. Abre el launcher una vez, inicia sesión e inténtalo de nuevo.',
+      'Minecraft todavía no se inició en esta computadora. Abrir el launcher una vez e iniciar sesión; después, volver a intentar.',
     'launcher-not-set-up':
-      'El Minecraft Launcher todavía no terminó de prepararse. Ábrelo una vez, inicia sesión, ciérralo e inténtalo de nuevo.',
+      'La configuración inicial del Minecraft Launcher está incompleta. Abrirlo una vez, iniciar sesión y cerrarlo; después, volver a intentar.',
     'launcher-file':
-      'No se pudo leer ni cambiar la lista de instalaciones del launcher. Cierra el launcher e inténtalo de nuevo.',
-    'missing-requirement': 'Un extra que elegiste necesita otro. Elige los dos, o ninguno.',
+      'No se pudo leer ni modificar la lista de instalaciones del launcher. Cerrar el launcher y volver a intentar.',
+    'missing-requirement':
+      'Un mod opcional seleccionado requiere otro. Seleccionar los dos, o ninguno.',
     'not-enough-space':
-      'El disco no tiene espacio suficiente para el pack. Libera espacio e inténtalo de nuevo.',
+      'No hay espacio suficiente en el disco para el pack. Liberar espacio y volver a intentar.',
     'java-download':
-      'No se pudo descargar Java 21, que necesita el instalador de NeoForge. Revisa la conexión a internet e inténtalo de nuevo.',
+      'No se pudo descargar Java 21, que requiere el instalador de NeoForge. Revisar la conexión a internet y volver a intentar.',
     neoforge:
-      'El instalador de NeoForge no terminó bien. Inténtalo de nuevo y, si vuelve a pasar, crea un informe de problemas en Ayuda.',
+      'El instalador de NeoForge falló. Volver a intentar; si vuelve a fallar, crear un informe de problemas en la página Ayuda.',
     'shared-folder':
-      'La carpeta del juego también contiene los archivos propios de Minecraft, así que no se puede apartar. Usa Revisar y reparar en Ayuda.',
+      'La carpeta del juego también contiene archivos propios de Minecraft y no se puede apartar. En su lugar, usar Revisar y reparar, en la página Ayuda.',
     'reinstall-stuck':
-      'La reinstalación no terminó y la carpeta anterior del juego no pudo volver a su lugar. No se perdió nada: está en la lista de abajo.',
+      'La reinstalación falló y no se pudo restaurar la carpeta anterior del juego. No se perdieron datos: la carpeta figura abajo.',
     'reinstall-copy-back':
-      'El pack se instaló desde cero, pero algunas de tus cosas no se pudieron copiar de vuelta. Siguen todas en la carpeta anterior del juego, en la lista de abajo.',
+      'El pack está reinstalado, pero algunos archivos no se pudieron copiar de vuelta. Todos siguen en la carpeta anterior del juego, que figura abajo.',
     unknown:
-      'Algo salió mal. Inténtalo de nuevo y, si vuelve a pasar, crea un informe de problemas en Ayuda.',
+      'Ocurrió un error inesperado. Volver a intentar; si persiste, crear un informe de problemas en la página Ayuda.',
   },
 
   sidebar: {
@@ -79,10 +84,10 @@ export const es: Texts = {
   },
 
   appUpdate: {
-    ready: (version) => `La versión ${version} de la aplicación está lista.`,
+    ready: (version) => `La aplicación ${version} está lista para instalarse.`,
     restart: 'Reiniciar para actualizar',
-    out: (version) => `Ya está disponible la versión ${version} de la aplicación.`,
-    download: 'Descargarla',
+    out: (version) => `La aplicación ${version} está disponible.`,
+    download: 'Descargar',
   },
 
   launcher,
@@ -145,62 +150,63 @@ export const es: Texts = {
     modifiers: { alt: 'Alt', control: 'Ctrl', shift: 'Mayús' },
   },
 
+  // As Minecraft's es_ar.json names them on the Controls screen.
   gameActions: {
     names: {
-      'key.forward': 'Avanzar',
-      'key.back': 'Retroceder',
-      'key.left': 'Moverse a la izquierda',
-      'key.right': 'Moverse a la derecha',
+      'key.forward': 'Caminar hacia delante',
+      'key.back': 'Caminar hacia atrás',
+      'key.left': 'Caminar para la izquierda',
+      'key.right': 'Caminar para la derecha',
       'key.jump': 'Saltar',
       'key.sneak': 'Agacharse',
       'key.sprint': 'Correr',
-      'key.attack': 'Atacar/destruir',
-      'key.use': 'Usar objeto/colocar bloque',
-      'key.pickItem': 'Elegir bloque',
-      'key.inventory': 'Abrir/cerrar inventario',
-      'key.drop': 'Soltar el objeto seleccionado',
-      'key.swapOffhand': 'Pasar el objeto a la otra mano',
-      'key.chat': 'Abrir el chat',
-      'key.command': 'Abrir un comando',
+      'key.attack': 'Atacar/Romper',
+      'key.use': 'Usar ítem/Poner bloque',
+      'key.pickItem': 'Copiar bloque',
+      'key.inventory': 'Abrir/Cerrar inventario',
+      'key.drop': 'Tirar ítem seleccionado',
+      'key.swapOffhand': 'Cambiar ítem a la mano secundaria',
+      'key.chat': 'Abrir chat',
+      'key.command': 'Abrir comando',
       'key.playerlist': 'Lista de jugadores',
-      'key.screenshot': 'Captura de pantalla',
-      'key.togglePerspective': 'Cambiar perspectiva',
+      'key.screenshot': 'Sacar captura de pantalla',
+      'key.togglePerspective': 'Cambiar de perspectiva',
       'key.smoothCamera': 'Cámara cinemática',
       'key.fullscreen': 'Pantalla completa',
-      'key.spectatorOutlines': 'Resaltar jugadores (espectador)',
+      'key.spectatorOutlines': 'Destacar jugadores (espectadores)',
       'key.advancements': 'Progresos',
-      'key.socialInteractions': 'Interacciones sociales',
-      'key.saveToolbarActivator': 'Guardar la barra rápida',
-      'key.loadToolbarActivator': 'Cargar la barra rápida',
+      'key.socialInteractions': 'Pantalla de interacciones sociales',
+      'key.saveToolbarActivator': 'Guardar barra de ítems',
+      'key.loadToolbarActivator': 'Cargar barra de ítems',
     },
-    hotbar: (slot) => `Casilla ${slot}`,
+    hotbar: (slot) => `Acceso ${slot} de la barra de ítems`,
   },
 
   home: {
-    checking: 'Revisando tu pack',
-    failed: 'No se pudo revisar tu pack',
-    failedLead: 'Algo salió mal al leer la carpeta del juego.',
-    tryAgain: 'Intentar de nuevo',
+    checking: 'Revisando el pack',
+    failed: 'Falló la revisión del pack',
+    failedLead: 'No se pudo leer la carpeta del juego.',
+    tryAgain: 'Reintentar',
     title: {
       ready: 'Listo para jugar',
-      update: 'Primero actualiza',
-      'not-installed': 'Todavía no está instalado',
+      update: 'Actualización disponible',
+      'not-installed': 'No instalado',
     },
     readyLead: (version, name) =>
       name === 'other'
-        ? `CosmioCraft ${version} está instalado. Para jugar, inicia su instancia en tu launcher.`
-        : `CosmioCraft ${version} está instalado. Para jugar, abre ${launcher[name ?? 'official']}, elige CosmioCraft y selecciona Jugar.`,
+        ? `CosmioCraft ${version} está instalado. Para jugar, iniciar su instancia en el launcher.`
+        : `CosmioCraft ${version} está instalado. Para jugar, abrir ${launcher[name ?? 'official']}, seleccionar CosmioCraft y presionar Jugar.`,
     updateLead: (installed, latest) =>
-      `Ya está disponible CosmioCraft ${latest} y tienes la ${installed}. El servidor puede rechazar un pack anterior.`,
+      `Está disponible CosmioCraft ${latest} (versión instalada: ${installed}). El servidor puede rechazar un pack anterior.`,
     notInstalledLead:
-      'El pack se instala en el launcher que ya usas. Tarda unos minutos, y tus mundos y tu configuración no se tocan.',
-    setUp: 'Instalarlo',
+      'El pack se instala en el launcher de Minecraft existente. La instalación tarda unos minutos; los mundos y la configuración existentes no se modifican.',
+    setUp: 'Configurar',
     updateNow: 'Actualizar ahora',
-    crashed: 'Tu última partida se cerró inesperadamente.',
-    seeWhy: 'Ver qué hacer',
-    offline: 'No se pudo conectar con GitHub, así que puede haber un pack más reciente.',
-    noRelease: 'GitHub todavía no tiene ninguna versión del pack.',
-    whatsNew: (version) => `Novedades de la versión ${version}`,
+    crashed: 'La última sesión de juego se cerró inesperadamente.',
+    seeWhy: 'Ver detalles',
+    offline: 'No se puede acceder a GitHub; puede haber un pack más reciente.',
+    noRelease: 'Todavía no hay versiones del pack en GitHub.',
+    whatsNew: (version) => `Cambios en ${version}`,
     moreChanges: (n) =>
       plural(
         n,
@@ -212,54 +218,57 @@ export const es: Texts = {
 
   controls: {
     title: 'Controles',
-    loading: 'Leyendo tus teclas',
-    failed: 'No se pudieron leer tus teclas.',
-    tryAgain: 'Intentar de nuevo',
-    notInstalled: 'El pack trae su propia distribución de teclas. Primero instálalo desde Inicio.',
+    loading: 'Leyendo las asignaciones de teclas',
+    failed: 'No se pudieron leer las asignaciones de teclas.',
+    tryAgain: 'Reintentar',
+    notInstalled:
+      'El pack incluye su propia distribución de teclas. Primero, instalar el pack desde Inicio.',
     noPackData:
-      'No se pudo obtener de GitHub la distribución de teclas del pack. Revisa la conexión a internet e inténtalo de nuevo.',
-    notPlayed:
-      'El juego todavía no se inició con el pack. Estas son las teclas con las que empieza.',
-    allPack: 'Todas las teclas son las del pack.',
+      'No se pudo descargar de GitHub la distribución de teclas del pack. Revisar la conexión a internet y volver a intentar.',
+    notPlayed: 'El juego todavía no se inició con el pack. Estas son las teclas predeterminadas.',
+    allPack: 'Todas las teclas coinciden con la distribución del pack.',
     yours: (n) =>
       plural(
         n,
-        '1 tecla es tuya. El resto son las del pack.',
-        `${n} teclas son tuyas. El resto son las del pack.`,
+        '1 tecla difiere de la distribución del pack.',
+        `${n} teclas difieren de la distribución del pack.`,
       ),
     clashes: (n) =>
-      plural(n, '1 tecla hace dos cosas a la vez.', `${n} teclas hacen dos cosas a la vez.`),
-    reset: 'Volver todas las teclas a las del pack',
+      plural(
+        n,
+        '1 tecla está asignada a dos acciones.',
+        `${n} teclas están asignadas a dos acciones cada una.`,
+      ),
+    reset: 'Restablecer todas las teclas a la distribución del pack',
     resetQuestion:
-      'Todas las teclas vuelven a las del pack, también las que cambiaste. Se guarda una copia de tu configuración anterior en la carpeta backups del juego.',
-    resetConfirm: 'Volver a las del pack',
+      'Todas las teclas vuelven a la distribución del pack, incluidas las modificadas. Se guarda una copia de la configuración actual en la carpeta backups del juego.',
+    resetConfirm: 'Restablecer teclas',
     cancel: 'Cancelar',
     resetDone:
-      'Listo. Todas las teclas vuelven a ser las del pack a partir de la próxima vez que se inicie el juego.',
+      'Teclas restablecidas a la distribución del pack. El cambio se aplica la próxima vez que se inicie el juego.',
     groups: 'Grupos de teclas',
     allGroups: 'Todas las teclas',
     find: 'Buscar una tecla',
-    findHint: 'Un nombre, o una tecla como Alt+J',
+    findHint: 'Nombre o tecla, p. ej. Alt+J',
     count: (n) => plural(n, '1 tecla', `${n} teclas`),
-    noMatch: (query) =>
-      `Ninguna tecla coincide con “${query}”. Prueba con parte de un nombre, como “map” o “voice”.`,
+    noMatch: (query) => `Ninguna tecla coincide con “${query}”.`,
     notSet: 'Sin asignar',
-    packKey: (name) => `La tecla del pack es ${name}.`,
-    usePackKey: 'Usar la tecla del pack',
+    packKey: (name) => `Predeterminada del pack: ${name}.`,
+    usePackKey: 'Usar la predeterminada del pack',
     sameKeyAs: (labels) => `Misma tecla que ${labels.join(', ')}.`,
   },
 
   install: {
-    preparing: 'Viendo qué hay que hacer',
+    preparing: 'Revisando los cambios necesarios',
     steps: {
-      'pack-data': 'Obteniendo el pack',
-      checking: 'Revisando los archivos',
+      'pack-data': 'Descargando los datos del pack',
+      checking: 'Revisando archivos',
       java: 'Descargando Java 21',
       neoforge: 'Instalando NeoForge',
       mods: 'Descargando mods',
-      settings: 'Preparando las teclas y la configuración',
+      settings: 'Aplicando teclas y configuración',
       profile: 'Agregando CosmioCraft al launcher',
-      moving: 'Apartando archivos antiguos',
+      moving: 'Moviendo archivos antiguos',
       removing: 'Quitando archivos',
     },
     filesDone: (done, total) => `${done} de ${total} archivos`,
@@ -268,12 +277,12 @@ export const es: Texts = {
     download: (files, bytes) =>
       plural(
         files,
-        `1 archivo para descargar, ${mb(bytes)} MB.`,
-        `${files} archivos para descargar, ${mb(bytes)} MB.`,
+        `1 archivo para descargar (${mb(bytes)} MB).`,
+        `${files} archivos para descargar (${mb(bytes)} MB).`,
       ),
-    nothingToDownload: 'Ya están todos los archivos.',
-    javaToo: 'El instalador de NeoForge necesita Java 21, así que también se descarga, unos 50 MB.',
-    neoForgeToo: 'NeoForge también se instala en el launcher.',
+    nothingToDownload: 'Todos los archivos están presentes.',
+    javaToo: 'El instalador de NeoForge requiere Java 21, que también se descarga (unos 50 MB).',
+    neoForgeToo: 'NeoForge también se agrega al launcher.',
     moveOld: (n) =>
       plural(
         n,
@@ -283,48 +292,53 @@ export const es: Texts = {
     foreign: (n) =>
       plural(
         n,
-        'Esta carpeta ya tiene 1 archivo de mod. Muévelo primero a una carpeta de copia de seguridad para que el juego cargue solo el pack.',
-        `Esta carpeta ya tiene ${n} archivos de mods. Muévelos primero a una carpeta de copia de seguridad para que el juego cargue solo el pack.`,
+        'Mover a una carpeta de copia de seguridad el archivo de mod ajeno al pack que hay en esta carpeta, para que el juego cargue solo el pack.',
+        `Mover a una carpeta de copia de seguridad los ${n} archivos de mods ajenos al pack que hay en esta carpeta, para que el juego cargue solo el pack.`,
       ),
-    newExtras: 'El pack tiene mods opcionales nuevos. ¿Quieres agregar alguno?',
+    newExtras: 'Mods opcionales nuevos',
     extras: 'Mods opcionales',
-    needs: (names) => `Necesita ${list(names)}.`,
+    needs: (names) => `Requiere ${list(names)}.`,
     noLauncherFolder:
-      'Minecraft todavía no se abrió en este equipo. Abre el launcher una vez, inicia sesión y después vuelve aquí.',
+      'Minecraft todavía no se inició en esta computadora. Abrir el launcher una vez e iniciar sesión; después, volver acá.',
     launcherNotSetUp:
-      'El Minecraft Launcher todavía no terminó de prepararse. Ábrelo una vez, inicia sesión, ciérralo y después vuelve aquí.',
-    missing: (names) => `${list(names)} necesita otro mod opcional. Elige los dos, o ninguno.`,
+      'La configuración inicial del Minecraft Launcher está incompleta. Abrirlo una vez, iniciar sesión y cerrarlo; después, volver acá.',
+    missing: (names) =>
+      `${list(names)} requiere otro mod opcional. Seleccionar los dos, o ninguno.`,
     space: (need, free) =>
-      `El pack necesita ${mb(need)} MB en este disco, y hay ${mb(free)} MB libres.`,
+      `El pack requiere ${mb(need)} MB en este disco; hay ${mb(free)} MB libres.`,
     start: {
       install: 'Instalar',
       update: 'Actualizar',
       repair: 'Reparar',
     },
     cancel: 'Cancelar',
-    tryAgain: 'Intentar de nuevo',
+    tryAgain: 'Reintentar',
     installed: (version) => `CosmioCraft ${version} está instalado.`,
-    updated: (version) => `Se actualizó a CosmioCraft ${version}.`,
+    updated: (version) => `Actualizado a CosmioCraft ${version}.`,
     repaired: (n) =>
       n === 0
-        ? 'Todos los archivos del pack ya estaban bien. No hubo que arreglar nada.'
+        ? 'Todos los archivos del pack están intactos. No hizo falta reparar nada.'
         : plural(
             n,
-            'Se repuso 1 archivo que faltaba o estaba dañado.',
-            `Se repusieron ${n} archivos que faltaban o estaban dañados.`,
+            'Se restauró 1 archivo que faltaba o estaba dañado.',
+            `Se restauraron ${n} archivos que faltaban o estaban dañados.`,
           ),
     extrasDone: 'Guardado. Los mods opcionales cambian la próxima vez que se inicie el juego.',
     theirs: (n) =>
-      plural(n, '1 mod tuyo se quedó en su lugar.', `${n} mods tuyos se quedaron en su lugar.`),
+      plural(
+        n,
+        '1 mod que no forma parte del pack quedó en su lugar.',
+        `${n} mods que no forman parte del pack quedaron en su lugar.`,
+      ),
   },
 
   setup: {
-    steps: { launcher: 'Tu launcher', server: 'El servidor', install: 'Instalar' },
-    stepsLabel: 'Preparación',
+    steps: { launcher: 'Launcher', server: 'Servidor', install: 'Instalación' },
+    stepsLabel: 'Pasos de la configuración',
     looking: 'Buscando launchers',
-    launcherTitle: '¿Dónde juegas Minecraft?',
+    launcherTitle: 'Launcher de Minecraft',
     launcherLead:
-      'CosmioCraft instala el pack en el launcher que ya usas. Ahí sigues iniciando sesión y seleccionando Jugar.',
+      'CosmioCraft instala el pack en un launcher existente. Para iniciar sesión y jugar se sigue usando ese launcher.',
     launcherLabel: 'Launcher',
     launchers: {
       official: 'Minecraft Launcher',
@@ -332,59 +346,62 @@ export const es: Texts = {
       other: 'Otro launcher',
     },
     foundAt: (folder) => `Encontrado. Carpeta del juego: ${folder}`,
-    found: 'Está en este equipo',
-    notFound: 'No está en este equipo',
+    found: 'Encontrado en esta computadora',
+    notFound: 'No se encontró en esta computadora',
     otherDetail:
-      'Prism, CurseForge, MultiMC u otro: elige la carpeta de su instancia y CosmioCraft la llena con el pack.',
+      'Prism, CurseForge, MultiMC u otro launcher: seleccionar la carpeta de su instancia y CosmioCraft instala el pack ahí.',
     noneFound: {
-      before: 'No se encontró ningún launcher en este equipo. Instala el Minecraft Launcher desde ',
+      before:
+        'No se encontró ningún launcher en esta computadora. Instalar el Minecraft Launcher desde ',
       link: 'minecraft.net',
-      after: ' y vuelve aquí, o elige la carpeta de otro launcher.',
+      after: ' y volver acá, o seleccionar la carpeta de otro launcher.',
     },
-    notThere: (name) => `${name} no está en este equipo. Instálalo primero o elige otro.`,
+    notThere: (name) =>
+      `${name} no está instalado en esta computadora. Instalarlo primero o seleccionar otro launcher.`,
     ownProfile:
-      'El pack tiene su propio perfil o instancia. Tus otros mundos, packs y configuración se quedan como están.',
-    pickFolder: 'Elegir la carpeta de la instancia',
-    pickAnother: 'Elegir otra carpeta',
-    picked: (folder) => `El pack se instala en ${folder}`,
-    instances: 'O usa una instancia que está en este equipo:',
+      'El pack tiene su propio perfil o instancia. Los demás mundos, packs y configuraciones no se modifican.',
+    pickFolder: 'Seleccionar la carpeta de la instancia',
+    pickAnother: 'Seleccionar otra carpeta',
+    picked: (folder) => `Ubicación de la instalación: ${folder}`,
+    instances: 'Instancias encontradas en esta computadora:',
     folderProblems: {
-      'not-found': 'Esa carpeta no existe.',
-      'not-a-folder': 'Eso es un archivo, no una carpeta.',
-      'not-absolute': 'Esa no es la ruta completa de una carpeta.',
-      empty: 'No se eligió ninguna carpeta.',
+      'not-found': 'La carpeta no existe.',
+      'not-a-folder': 'La ruta es un archivo, no una carpeta.',
+      'not-absolute': 'La ruta no es la ruta completa de una carpeta.',
+      empty: 'No se seleccionó ninguna carpeta.',
     },
-    needFolder: 'Primero elige la carpeta de la instancia.',
+    needFolder: 'Primero, seleccionar la carpeta de la instancia.',
     continue: 'Continuar',
     back: 'Atrás',
-    serverTitle: 'El servidor',
-    serverSet: (address) => `Inicio muestra si ${address} está en línea.`,
-    skip: 'Omitir por ahora',
-    installTitle: 'Instalar',
-    installLead: 'Elige los mods opcionales que quieras y después instala. Tarda unos minutos.',
+    serverTitle: 'Servidor',
+    serverSet: (address) => `Inicio muestra el estado de ${address}.`,
+    skip: 'Omitir',
+    installTitle: 'Instalación',
+    installLead:
+      'Seleccionar los mods opcionales y después instalar. La instalación tarda unos minutos.',
     goHome: 'Ir a Inicio',
   },
 
   extras: {
     title: 'Extras y gráficos',
-    loading: 'Leyendo tu configuración de video',
-    failed: 'No se pudo leer tu configuración de video.',
-    tryAgain: 'Intentar de nuevo',
+    loading: 'Leyendo las opciones de gráficos',
+    failed: 'No se pudieron leer las opciones de gráficos.',
+    tryAgain: 'Reintentar',
     notInstalled:
-      'Primero instala el pack desde Inicio. Después elige aquí cuánto dibuja el juego.',
+      'Primero, instalar el pack desde Inicio. Después, el nivel de gráficos se configura acá.',
     graphics: 'Gráficos',
     level: 'Nivel de gráficos',
     levels: { low: 'Bajo', medium: 'Medio', high: 'Alto' },
     levelNotes: {
-      low: 'Para equipos portátiles antiguos: poca distancia de visión, hojas planas, sin nubes ni sombras.',
+      low: 'Para notebooks antiguas: poca distancia de renderizado, hojas rápidas, sin nubes ni sombras.',
       medium:
-        'Para la mayoría de los equipos: todo lo que muestra el servidor, con una tasa de fotogramas estable.',
-      high: 'Para equipos para juegos: mucha distancia de visión, nubes en 3D y todos los efectos.',
+        'Para la mayoría de las computadoras: la distancia de renderizado completa del servidor, con una tasa de fotogramas estable.',
+      high: 'Para computadoras para juegos: mucha distancia de renderizado, nubes 3D y todos los efectos.',
     },
     ownMix:
-      'Tu configuración de video es una combinación propia. Elegir un nivel reemplaza la distancia de renderizado, las hojas, las partículas, las sombras, las nubes y la iluminación.',
+      'Hay una configuración de gráficos personalizada en uso. Al seleccionar un nivel se reemplazan la distancia de renderizado, las hojas, las partículas, las sombras, las nubes y la iluminación.',
     suits: (level) =>
-      `${level} es adecuado para este equipo. Cada opción se puede seguir cambiando en la configuración de video del juego.`,
+      `Recomendado para esta computadora: ${level}. Cada opción se puede seguir ajustando en Opciones de gráficos, dentro del juego.`,
     apply: 'Aplicar',
     undo: 'Deshacer',
     saving: 'Guardando',
@@ -392,7 +409,7 @@ export const es: Texts = {
     mods: 'Mods opcionales',
     modsFailed: 'No se pudieron leer los mods opcionales.',
     modsOffline:
-      'No se pudo obtener de GitHub la lista de mods opcionales del pack. Revisa la conexión a internet.',
+      'No se pudo descargar de GitHub la lista de mods opcionales del pack. Revisar la conexión a internet.',
     applyMods: (n) => plural(n, 'Aplicar 1 cambio', `Aplicar ${n} cambios`),
   },
 
@@ -403,95 +420,92 @@ export const es: Texts = {
     launcherNames: {
       official: 'Minecraft Launcher, instalación “CosmioCraft”',
       sklauncher: 'SKlauncher, perfil “CosmioCraft”',
-      other: 'Otro launcher, con su propia instancia de CosmioCraft',
+      other: 'Otro launcher, con una instancia propia de CosmioCraft',
     },
-    noLauncher: 'Todavía no se eligió. Al instalar el pack se pregunta.',
+    noLauncher: 'Sin seleccionar. La instalación del pack lo pide.',
     gameFolder: 'Carpeta del juego',
-    noGameFolder: 'Todavía no hay ninguna. Al instalar el pack se crea una.',
+    noGameFolder: 'Ninguna. La instalación del pack crea una.',
     openFolder: 'Abrir carpeta',
     opened: {
-      windows: 'Se abrió en el Explorador de archivos.',
-      mac: 'Se abrió en el Finder.',
-      linux: 'Se abrió en el administrador de archivos.',
+      windows: 'Abierta en el Explorador de archivos.',
+      mac: 'Abierta en el Finder.',
+      linux: 'Abierta en el administrador de archivos.',
     },
-    memory: 'Memoria para el juego',
-    memoryLoading: 'Leyendo el launcher',
+    memory: 'Memoria del juego',
+    memoryLoading: 'Leyendo la configuración del launcher',
     gb: (gb) => `${gb} GB`,
     memoryRight: (computerGb) =>
-      `Adecuada para este pack en este equipo, que tiene ${computerGb} GB.`,
-    memoryLow: 'Muy poca para tantos mods: el juego puede trabarse o cerrarse inesperadamente.',
-    memoryHigh: 'Más de la que necesita el pack, y le queda menos al resto del equipo.',
+      `Recomendada para este pack en esta computadora (${computerGb} GB instalados).`,
+    memoryLow: 'Muy poca para este pack: el juego puede trabarse o cerrarse inesperadamente.',
+    memoryHigh: 'Más de lo que necesita el pack; queda menos memoria para otros programas.',
     memoryElsewhere: (gb, computerGb) =>
-      `Configúrala en tu launcher, para la instancia de CosmioCraft. ${gb} GB es adecuado para este equipo, que tiene ${computerGb} GB.`,
+      `Se configura en el launcher, para la instancia de CosmioCraft. Recomendado: ${gb} GB (esta computadora tiene ${computerGb} GB).`,
     memoryNoProfile:
-      'El launcher todavía no tiene una instalación de CosmioCraft. Al instalar el pack se crea una.',
+      'El launcher todavía no tiene una instalación de CosmioCraft. La instalación del pack crea una.',
     save: 'Guardar',
     saving: 'Guardando',
     undo: 'Deshacer',
-    memorySaved: (gb) =>
-      `Guardado. El juego tendrá ${gb} GB a partir de la próxima vez que se inicie.`,
+    memorySaved: (gb) => `Guardado. El juego usa ${gb} GB a partir del próximo inicio.`,
     server: 'Servidor',
     serverAddress: 'Dirección del servidor',
-    noServer: 'Todavía no hay ninguna. Quien administra el servidor te la puede dar.',
+    noServer: 'Sin configurar. El administrador del servidor proporciona la dirección.',
     change: 'Cambiar',
     app: 'Aplicación',
     language: 'Idioma',
     version: 'Versión',
-    fix: 'Arreglar o quitar',
+    fix: 'Mantenimiento',
     cleanup: {
       name: 'Limpiar archivos antiguos',
       about:
-        'Busca lo que dejaron las instalaciones anteriores: versiones descargadas, scripts de ayuda, archivos temporales, el antiguo menú de PowerShell e instalaciones de más en el launcher.',
-      look: 'Buscar archivos',
+        'Busca archivos que dejaron instalaciones anteriores: versiones descargadas, scripts auxiliares, archivos temporales, el antiguo menú de PowerShell e instalaciones de más en el launcher.',
+      look: 'Buscar',
       looking: 'Buscando',
-      nothing: 'No quedó nada de antes.',
+      nothing: 'No se encontraron archivos sobrantes.',
       found: (n) =>
-        plural(
-          n,
-          'Las instalaciones anteriores dejaron 1 cosa.',
-          `Las instalaciones anteriores dejaron ${n} cosas.`,
-        ),
+        plural(n, 'Se encontró 1 elemento sobrante.', `Se encontraron ${n} elementos sobrantes.`),
       kinds: {
         'release-download': 'Versión descargada',
-        'helper-script': 'Script de ayuda',
+        'helper-script': 'Script auxiliar',
         'temp-files': 'Archivos temporales',
         'old-menu': 'Antiguo menú de PowerShell',
         'launcher-profile': 'Instalación del launcher',
         'other-game-folder': 'Otra carpeta del juego',
       },
       worlds: (n) => plural(n, 'contiene 1 mundo', `contiene ${n} mundos`),
-      folderWarning: 'Si marcas una carpeta del juego, se van con ella sus mundos y capturas.',
+      folderWarning:
+        'Quitar una carpeta del juego seleccionada también quita sus mundos y capturas de pantalla.',
       move: {
-        windows: 'Mover lo marcado a la Papelera de reciclaje',
-        mac: 'Mover lo marcado a la Papelera',
-        linux: 'Mover lo marcado a la Papelera',
+        windows: 'Mover lo seleccionado a la Papelera de reciclaje',
+        mac: 'Mover lo seleccionado a la Papelera',
+        linux: 'Mover lo seleccionado a la Papelera',
       },
       moving: 'Quitando',
       removed: (n) => plural(n, 'Se quitó 1 elemento.', `Se quitaron ${n} elementos.`),
       failed: (names) =>
-        `No se pudo quitar ${list(names)}. Cierra cualquier programa que lo esté usando e inténtalo de nuevo.`,
+        `No se pudo quitar ${list(names)}. Cerrar cualquier programa que lo esté usando y volver a intentar.`,
     },
     reinstall: {
       name: 'Reinstalación limpia',
       about:
-        'Para una instalación que Revisar y reparar no arregla. La carpeta del juego se aparta, el pack se instala desde cero y vuelven tus mundos, capturas, configuración y teclas.',
-      notInstalled: 'El pack no está instalado, así que no hay nada que reinstalar.',
+        'Para una instalación que Revisar y reparar no puede arreglar. La carpeta del juego se aparta, el pack se instala desde cero y se restauran los mundos, las capturas, la configuración y las teclas.',
+      notInstalled: 'El pack no está instalado.',
       sharedFolder:
-        'La carpeta del juego también contiene los archivos propios de Minecraft, así que no se puede apartar. Revisar y reparar, en Ayuda, arregla los archivos del pack.',
+        'La carpeta del juego también contiene archivos propios de Minecraft y no se puede apartar. Revisar y reparar, en la página Ayuda, arregla los archivos del pack.',
       start: 'Reinstalar',
       question:
-        '¿Reinstalar CosmioCraft desde cero? Se vuelven a descargar todos los mods, lo que tarda unos minutos. Primero cierra Minecraft y el launcher.',
+        '¿Reinstalar CosmioCraft desde cero? Todos los mods se vuelven a descargar, lo que tarda unos minutos. Primero, cerrar Minecraft y el launcher.',
       confirm: 'Reinstalar',
       cancel: 'Cancelar',
       stop: 'Detener',
-      done: (version) => `CosmioCraft ${version} se instaló desde cero, con tus cosas de vuelta.`,
+      done: (version) =>
+        `CosmioCraft ${version} está reinstalado; se restauraron los mundos, las capturas, la configuración y las teclas.`,
       checkFirst:
-        'La carpeta anterior del juego se queda hasta que juegues una vez y compruebes que están todos tus mundos.',
+        'La carpeta anterior del juego se conserva. Quitarla después de iniciar el juego una vez y revisar los mundos.',
       oldFolders: (n) =>
         plural(
           n,
-          'Todavía hay una carpeta anterior del juego, de una reinstalación limpia:',
-          `Todavía hay ${n} carpetas anteriores del juego, de reinstalaciones limpias:`,
+          'Queda una carpeta anterior del juego, de una reinstalación limpia:',
+          `Quedan ${n} carpetas anteriores del juego, de reinstalaciones limpias:`,
         ),
       show: 'Mostrar en la carpeta',
       remove: {
@@ -504,130 +518,130 @@ export const es: Texts = {
     uninstall: {
       name: 'Desinstalar CosmioCraft',
       about:
-        'Quita el pack de este equipo: sus mods y su instalación en el launcher. Minecraft, tus otras instalaciones y NeoForge se quedan.',
-      notInstalled: 'El pack no está instalado, así que no hay nada que desinstalar.',
+        'Quita el pack de esta computadora: sus mods y su instalación en el launcher. Minecraft, las demás instalaciones y NeoForge se conservan.',
+      notInstalled: 'El pack no está instalado.',
       start: 'Desinstalar',
       question:
-        '¿Desinstalar CosmioCraft? Tus mundos se quedan en la carpeta del juego, a menos que los borres tú.',
+        '¿Desinstalar CosmioCraft? Los mundos se conservan en la carpeta del juego, salvo que se borren a mano.',
       folderToo: {
         windows:
-          'Mover también toda la carpeta del juego a la Papelera de reciclaje. Antes, tus mundos, capturas y configuración se mueven a Documentos.',
-        mac: 'Mover también toda la carpeta del juego a la Papelera. Antes, tus mundos, capturas y configuración se mueven a Documentos.',
+          'Mover también toda la carpeta del juego a la Papelera de reciclaje. Antes, los mundos, las capturas y la configuración se mueven a Documentos.',
+        mac: 'Mover también toda la carpeta del juego a la Papelera. Antes, los mundos, las capturas y la configuración se mueven a Documentos.',
         linux:
-          'Mover también toda la carpeta del juego a la Papelera. Antes, tus mundos, capturas y configuración se mueven a Documentos.',
+          'Mover también toda la carpeta del juego a la Papelera. Antes, los mundos, las capturas y la configuración se mueven a Documentos.',
       },
       confirm: 'Desinstalar',
       cancel: 'Cancelar',
       working: 'Desinstalando',
       done: 'CosmioCraft está desinstalado.',
-      worldsStay: 'Tus mundos siguen en la carpeta del juego.',
-      keptIn: (path) => `Tus mundos, capturas y configuración están en ${path}.`,
-      folderLeft: (path) => `No se pudo quitar la carpeta del juego, así que sigue en ${path}.`,
-      modsLeft: (path) => `No se pudieron quitar los mods del pack; están en ${path}.`,
+      worldsStay: 'Los mundos siguen en la carpeta del juego.',
+      keptIn: (path) => `Los mundos, las capturas y la configuración se movieron a ${path}.`,
+      folderLeft: (path) => `No se pudo quitar la carpeta del juego; sigue en ${path}.`,
+      modsLeft: (path) => `No se pudieron quitar los mods del pack; siguen en ${path}.`,
     },
   },
 
   help: {
     title: 'Ayuda',
-    loading: 'Leyendo tu última partida',
-    failed: 'No se pudo leer tu última partida.',
-    tryAgain: 'Intentar de nuevo',
+    loading: 'Leyendo la última sesión de juego',
+    failed: 'No se pudo leer la última sesión de juego.',
+    tryAgain: 'Reintentar',
     notInstalled:
-      'Cuando el pack esté instalado, esta página explica por qué se cerró el juego en cuanto ocurre.',
+      'Una vez instalado el pack, esta página muestra la causa de cualquier cierre inesperado del juego.',
     neverPlayed:
-      'El juego todavía no se inició con el pack. Si se cierra inesperadamente, esta página explica por qué.',
-    normal: 'Tu última partida se cerró con normalidad.',
-    running: 'Parece que el juego está abierto ahora.',
+      'El juego todavía no se inició con el pack. Esta página muestra la causa de cualquier cierre inesperado.',
+    normal: 'La última sesión de juego terminó con normalidad.',
+    running: 'El juego parece estar abierto.',
     unfinished:
-      'Tu última partida terminó sin cerrarse: se congeló y se cerró a la fuerza, o el equipo se apagó.',
-    crashed: 'Tu última partida se cerró inesperadamente',
+      'La última sesión de juego terminó sin cerrarse: el juego se congeló y se forzó su cierre, o la computadora se apagó.',
+    crashed: 'La última sesión de juego se cerró inesperadamente',
     today: (time) => `Hoy a las ${time}`,
     yesterday: (time) => `Ayer a las ${time}`,
     cause: {
       outOfMemory: (gb) =>
-        `Minecraft se quedó sin memoria: el pack necesita más de los ${gb} GB que tenía.`,
-      outOfMemoryUnknown: 'Minecraft se quedó sin memoria: el pack necesita más de la que tenía.',
+        `Minecraft se quedó sin memoria: el pack necesita más de los ${gb} GB asignados.`,
+      outOfMemoryUnknown: 'Minecraft se quedó sin memoria: el pack necesita más de la asignada.',
       computerOutOfMemory:
-        'El equipo se quedó sin memoria mientras el juego estaba abierto. Antes de jugar, cierra otros programas, como el navegador web.',
+        'La computadora se quedó sin memoria mientras el juego estaba abierto. Antes de jugar, cerrar otros programas, como los navegadores web.',
       modMissing: (names) =>
-        `Faltan mods, o tienen una versión que otro mod no acepta: ${list(names)}.`,
+        `Faltan mods, o tienen una versión que otro mod rechaza: ${list(names)}.`,
       modLoadingFailed: (names) =>
         names.length === 0
           ? 'NeoForge no pudo cargar los mods.'
           : `NeoForge no pudo cargar ${list(names)}.`,
       modFilesHint:
-        'Esto pasa con un archivo dañado, o con un mod agregado a mano que no corresponde a las versiones del pack.',
+        'Causas habituales: un archivo dañado, o un mod agregado a mano que no corresponde a las versiones del pack.',
       wrongJava: (found, needed) =>
-        `El juego se inició con Java ${found}, pero el pack necesita Java ${needed}.`,
+        `El juego se inició con Java ${found}; el pack requiere Java ${needed}.`,
       wrongJavaUnknown: (needed) =>
-        `El juego se inició con una versión incorrecta de Java. El pack necesita Java ${needed}.`,
-      graphicsDriver: 'El juego se cerró en el controlador de la tarjeta gráfica.',
+        `El juego se inició con una versión de Java incompatible. El pack requiere Java ${needed}.`,
+      graphicsDriver: 'El juego se cerró inesperadamente en el controlador de video.',
       graphicsDriverNamed: (driver) =>
-        `El juego se cerró en el controlador de la tarjeta gráfica, en ${driver}.`,
+        `El juego se cerró inesperadamente en el controlador de video (${driver}).`,
       modError: (names) =>
         names.length === 0
           ? 'Un mod tuvo un error.'
           : `El juego se cerró inesperadamente en ${list(names)}.`,
       modChangeFailed: (names) =>
         names.length === 0
-          ? 'Un mod no pudo cambiar el código del juego. Esto pasa cuando un mod no corresponde a las versiones del pack.'
-          : `${list(names)} no pudo cambiar el código del juego. Esto pasa cuando un mod no corresponde a las versiones del pack.`,
-      unknown: 'Lo que escribió el juego no dice por qué.',
+          ? 'Un mod no pudo modificar el código del juego. Esto ocurre cuando un mod no corresponde a las versiones del pack.'
+          : `${list(names)} no pudo modificar el código del juego. Esto ocurre cuando un mod no corresponde a las versiones del pack.`,
+      unknown: 'El registro del juego no indica una causa.',
     },
     javaFix: {
       official:
-        'En el Minecraft Launcher, edita la instalación CosmioCraft, abre Más opciones y vacía el campo del ejecutable de Java, para que el launcher use su propio Java.',
+        'En el Minecraft Launcher, editar la instalación CosmioCraft, abrir Más opciones y vaciar el campo del ejecutable de Java, para que el launcher use su Java incluido.',
       sklauncher:
-        'En SKlauncher, abre la configuración del perfil CosmioCraft y vuelve a poner Java en automático.',
-      other: 'Configura tu launcher para que use Java 21 en la instancia de CosmioCraft.',
+        'En SKlauncher, abrir la configuración del perfil CosmioCraft y poner Java en automático.',
+      other: 'Configurar el launcher para que use Java 21 en la instancia de CosmioCraft.',
     },
     driverFix: {
-      nvidia: 'Instala el controlador más reciente de NVIDIA y reinicia el equipo.',
-      amd: 'Instala el controlador más reciente de AMD y reinicia el equipo.',
-      intel: 'Instala el controlador más reciente de Intel y reinicia el equipo.',
-      apple: 'Instala la actualización más reciente de macOS desde Configuración del Sistema.',
+      nvidia: 'Instalar el controlador más reciente de NVIDIA y después reiniciar la computadora.',
+      amd: 'Instalar el controlador más reciente de AMD y después reiniciar la computadora.',
+      intel: 'Instalar el controlador más reciente de Intel y después reiniciar la computadora.',
+      apple: 'Instalar la actualización más reciente de macOS desde Configuración del Sistema.',
     },
     driverFixUnknown:
-      'Instala el controlador más reciente de la tarjeta gráfica desde el sitio web de su fabricante y reinicia el equipo.',
+      'Instalar el controlador de video más reciente desde el sitio web del fabricante y después reiniciar la computadora.',
     driverPage: {
       nvidia: 'Página de controladores de NVIDIA',
       amd: 'Página de controladores de AMD',
       intel: 'Página de controladores de Intel',
     },
     memorySuits: (computerGb, gb) =>
-      `Este equipo tiene ${computerGb} GB, así que el juego puede usar ${gb} GB sin problemas.`,
-    memoryRaised: (gb) => `Ahora el juego tiene ${gb} GB, más que cuando se cerró.`,
+      `Esta computadora tiene ${computerGb} GB; el juego puede usar ${gb} GB.`,
+    memoryRaised: (gb) => `El juego ahora tiene ${gb} GB, más que en el momento del cierre.`,
     memoryAtMost:
-      'Ya tenía toda la memoria que este equipo puede darle. Cierra otros programas antes de jugar o elige un nivel de gráficos más bajo.',
+      'El juego ya tenía el máximo que esta computadora puede ceder. Antes de jugar, cerrar otros programas o seleccionar un nivel de gráficos más bajo.',
     memoryInLauncher: (gb) =>
-      `Asígnale ${gb} GB en la configuración de tu launcher para la instancia de CosmioCraft.`,
+      `Asignar ${gb} GB en la configuración del launcher para la instancia de CosmioCraft.`,
     memoryLess: (gb, computerGb) =>
-      `Además, el juego está configurado para usar ${gb} GB de los ${computerGb} GB de este equipo.`,
+      `Además, el juego está configurado para usar ${gb} GB de los ${computerGb} GB de esta computadora.`,
     giveMemory: (gb) => `Asignar ${gb} GB al juego`,
-    memoryDone: (gb) => `Listo. El juego tendrá ${gb} GB a partir de la próxima vez que se inicie.`,
+    memoryDone: (gb) => `Guardado. El juego usa ${gb} GB a partir del próximo inicio.`,
     sendReport:
-      'Si vuelve a pasar, crea un informe de problemas aquí abajo y envíaselo a quien administra el servidor.',
-    showDetails: 'Ver lo que escribió el juego',
-    hideDetails: 'Ocultar lo que escribió el juego',
+      'Si el problema se repite, crear un informe de problemas acá abajo y enviarlo al administrador del servidor.',
+    showDetails: 'Mostrar extracto del registro del juego',
+    hideDetails: 'Ocultar extracto del registro del juego',
     from: (file) => `De ${file}`,
     tools: 'Herramientas',
     repairHint:
-      'Revisar y reparar, aquí abajo, repone cualquier archivo del pack que falte o esté dañado.',
+      'Revisar y reparar, acá abajo, restaura cualquier archivo del pack que falte o esté dañado.',
     repair: {
       heading: 'Revisar y reparar',
       about:
-        'Revisa cada archivo del pack y la instalación del launcher, y repone lo que falte o esté dañado.',
+        'Verifica cada archivo del pack y la instalación del launcher, y restaura lo que falte o esté dañado.',
       start: 'Revisar y reparar',
     },
     report: {
       heading: 'Informe de problemas',
       about:
-        'Un archivo con tus registros, informes de errores y datos del pack, para enviárselo a quien administra el servidor. Se quitan tu token de inicio de sesión, tu nombre de usuario y los nombres de tus carpetas.',
-      make: 'Crear un informe',
+        'Un único archivo con registros, informes de errores y datos del pack, para el administrador del servidor. Se quitan los tokens de inicio de sesión, los nombres de usuario y los nombres de carpetas.',
+      make: 'Crear informe',
       making: 'Creando el informe',
       saved: {
-        desktop: 'Se guardó en tu Escritorio como',
-        downloads: 'Se guardó en tu carpeta Descargas como',
+        desktop: 'Guardado en el Escritorio como',
+        downloads: 'Guardado en la carpeta Descargas como',
       },
       show: 'Mostrar en la carpeta',
     },
@@ -636,46 +650,46 @@ export const es: Texts = {
       wontStart: {
         question: 'El juego no se inicia',
         answer:
-          'Si se cierra mientras carga, esta página explica por qué en cuanto ocurre. Si no explica nada, usa Revisar y reparar, más arriba: repone cualquier archivo del pack que falte o esté dañado. Si eso no ayuda, crea un informe de problemas y envíaselo a quien administra el servidor.',
+          'Un cierre inesperado durante la carga se explica en esta página en cuanto ocurre. Si no hay explicación, usar Revisar y reparar, más arriba, para restaurar los archivos del pack que falten o estén dañados. Si el problema persiste, crear un informe de problemas y enviarlo al administrador del servidor.',
       },
       cantJoin: {
-        question: 'No puedo entrar al servidor',
+        question: 'No se puede entrar al servidor',
         answer: [
           { page: 'home', text: 'Inicio' },
-          ' muestra si el servidor está en línea y si hay un pack más reciente. Si un mensaje del juego habla de mods o versiones que no coinciden, tu pack está desactualizado. Si el servidor no responde, puede estar reiniciándose.',
+          ' muestra el estado del servidor y si hay un pack más reciente. Un mensaje del juego sobre mods o versiones que no coinciden indica un pack desactualizado. Un servidor que no responde puede estar reiniciándose.',
         ],
       },
       slow: {
-        question: 'Va lento o se congela',
+        question: 'Baja tasa de fotogramas o trabas',
         answer: (gb) => [
-          'Elige Bajo o Medio en ',
+          'Seleccionar Bajo o Medio en ',
           { page: 'extras', text: 'Extras y gráficos' },
-          `. Si el juego tiene menos de ${gb} GB de memoria, asígnale más en `,
+          `. Si el juego tiene menos de ${gb} GB de memoria, aumentarla en `,
           { page: 'settings', text: 'Configuración' },
           '.',
         ],
       },
       crosshair: {
-        question: 'Hay un símbolo fijo junto a la mira',
+        question: 'Símbolo junto a la mira',
         answer: (key) =>
-          `Es el bloqueo de rotación de Quark: mientras está activo, cada bloque que colocas queda orientado hacia el mismo lado. ${key} lo activa y lo desactiva.`,
+          `El bloqueo de rotación de Quark está activado: cada bloque colocado queda orientado hacia el mismo lado. ${key} lo activa y lo desactiva.`,
         noKey: [
-          'Es el bloqueo de rotación de Quark: mientras está activo, cada bloque que colocas queda orientado hacia el mismo lado. Ahora no tiene ninguna tecla. En ',
+          'El bloqueo de rotación de Quark está activado: cada bloque colocado queda orientado hacia el mismo lado. No tiene ninguna tecla asignada. En ',
           { page: 'controls', text: 'Controles' },
-          ', usa la tecla del pack para esa acción y después presiónala.',
+          ', usar la tecla predeterminada del pack para esa acción y después presionarla.',
         ],
       },
       looks: {
-        question: 'El juego de repente se ve diferente',
+        question: 'El juego se ve diferente',
         answer: (key) =>
-          `${key} activa y desactiva los shaders de Iris. Presiona ${key} otra vez para volver.`,
+          `${key} activa y desactiva los shaders de Iris. Presionar ${key} otra vez para volver.`,
       },
     },
   },
 
   server: {
-    heading: 'El servidor',
-    askAddress: 'Escribe su dirección una sola vez. Quien administra el servidor te la puede dar.',
+    heading: 'Servidor',
+    askAddress: 'Escribir la dirección del servidor. La proporciona el administrador del servidor.',
     addressLabel: 'Dirección del servidor',
     save: 'Guardar',
     cancel: 'Cancelar',
@@ -683,19 +697,20 @@ export const es: Texts = {
     checkAgain: 'Volver a revisar',
     checking: 'Revisando',
     invalid:
-      'Eso no es una dirección de servidor. Una dirección se parece a play.example.com o 203.0.113.5:25565.',
-    saveFailed: 'No se pudo guardar la dirección. Inténtalo de nuevo.',
-    checkFailed: 'No se pudo revisar el servidor. Inténtalo de nuevo.',
+      'No es una dirección de servidor válida. Ejemplos: play.example.com, 203.0.113.5:25565.',
+    saveFailed: 'No se pudo guardar la dirección. Volver a intentar.',
+    checkFailed: 'No se pudo revisar el estado del servidor. Volver a intentar.',
     online: (n) =>
       n === 0
-        ? 'En línea, no hay nadie jugando'
-        : plural(n, 'En línea, 1 jugando', `En línea, ${n} jugando`),
+        ? 'En línea, sin jugadores'
+        : plural(n, 'En línea, 1 jugador', `En línea, ${n} jugadores`),
     morePlayers: (n) => `y ${n} más`,
     problem: {
-      'not-found': 'Esa dirección no lleva a ningún servidor. Revisa que esté bien escrita.',
-      'no-answer': 'No responde. Puede estar reiniciándose.',
-      refused: 'Sin conexión. El equipo responde, pero el servidor no está en marcha.',
-      'bad-reply': 'Algo respondió, pero no es un servidor de Minecraft.',
+      'not-found':
+        'La dirección no lleva a ningún servidor. Revisar que no tenga errores de tipeo.',
+      'no-answer': 'Sin respuesta. El servidor puede estar reiniciándose.',
+      refused: 'Sin conexión. El host responde, pero el servidor no está en ejecución.',
+      'bad-reply': 'La dirección respondió, pero no como un servidor de Minecraft.',
     },
   },
 };

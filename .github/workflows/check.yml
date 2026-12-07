@@ -21,10 +21,16 @@ jobs:
         with:
           python-version: "3.12"
 
+      # The server dashboard is Java: build-release.py compiles it, runs its tests and packs it (build-dashboard.py).
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+
       - name: Quest book source
         run: python tools/build-quests.py --check
 
-      - name: Test release build (also checks CHANGELOG.md's newest section and its link reference)
+      - name: Test release build (also checks CHANGELOG.md, and builds and tests the server dashboard)
         run: python tools/build-release.py dev --repository "$GITHUB_REPOSITORY"
 
       - name: Shell scripts
@@ -60,6 +66,8 @@ jobs:
           keep = {m["filename"] for m in manifest["mods"] if m["status"] in ("included", "optional")}
           keep.add(load("check_mods", "tools/check-mods.py").installer_filename(manifest))
           keep.add(load("check_quests", "tools/check-quests.py").VANILLA["filename"])
+          with open("server/dashboard/fonts.json", encoding="utf-8") as f:
+              keep.update(font["file"] for font in json.load(f)["fonts"])
           for name in sorted(os.listdir("downloads")):
               if name not in keep:
                   print("removing", name)

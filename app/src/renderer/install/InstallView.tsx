@@ -3,6 +3,7 @@ import styles from './InstallView.module.css';
 import type { Install } from './useInstall.ts';
 import { stopTask } from '../api.ts';
 import { Button, TextButton } from '../design/Button.tsx';
+import { Panel } from '../design/Panel.tsx';
 import { Progress } from '../design/Progress.tsx';
 import { Status } from '../design/Status.tsx';
 import { Switch } from '../design/Switch.tsx';
@@ -177,25 +178,28 @@ function Preview({ preview, onStart, onCancel }: PreviewProps) {
       ))}
 
       {shown.length > 0 && (
-        <section className={styles.extras} aria-labelledby="install-extras">
-          <h3 id="install-extras" className={styles.extrasHeading}>
-            {preview.kind === 'install' ? t.install.extras : t.install.newExtras}
-          </h3>
-          {shown.map((extra) => (
-            <ExtraLine
-              key={extra.slug}
-              extra={extra}
-              all={preview.extraChoices}
-              on={extras.has(extra.slug)}
-              onChange={(on) => {
-                const next = new Set(extras);
-                if (on) next.add(extra.slug);
-                else next.delete(extra.slug);
-                setExtras(next);
-              }}
-            />
-          ))}
-        </section>
+        <Panel
+          title={preview.kind === 'install' ? t.install.extras : t.install.newExtras}
+          size="medium"
+          flush
+        >
+          <div className="panel-rows">
+            {shown.map((extra) => (
+              <ExtraLine
+                key={extra.slug}
+                extra={extra}
+                all={preview.extraChoices}
+                on={extras.has(extra.slug)}
+                onChange={(on) => {
+                  const next = new Set(extras);
+                  if (on) next.add(extra.slug);
+                  else next.delete(extra.slug);
+                  setExtras(next);
+                }}
+              />
+            ))}
+          </div>
+        </Panel>
       )}
       {missing.length > 0 && <Status tone="warning">{t.install.missing(missing)}</Status>}
 

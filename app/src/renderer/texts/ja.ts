@@ -1,10 +1,13 @@
 // Every text a player sees, in Japanese, as en.ts has them in English.
-// Style: です/ます, plain and polite like Minecraft's ja_jp.json, no keigo, no あなた, one ください per sentence at
-// most. Game terms follow Minecraft's ja_jp.json; UI conventions follow Microsoft's Japanese style guide.
+// Style: neutral and technical, impersonal: labels (体言止め) where English has a label or heading, です/ます in full
+// sentences, no keigo, no あなた, no 自分で. ください only in instructions the player must carry out (recovering
+// from an error), at most once per sentence; steps, advice and help procedures end in します, and a
+// required step elsewhere is a statement (先に閉じる必要があります).
+// Game terms follow Minecraft's ja_jp.json; UI conventions follow Microsoft's Japanese style guide.
 // Punctuation is full-width (。、：？（）／) as in Minecraft's ja_jp.json, with a half-width space between Japanese
 // and Latin words or numbers ("Java 21 を", "Mod パック", "3 個", "12 MB"). Long vowels: サーバー, フォルダー,
 // コンピューター, but メモリ as Windows writes it.
-// Glossary (keep later texts consistent with it):
+// Glossary (keep later texts consistent with it; the server dashboard's texts use the same words):
 //   pack: Mod パック (the modpack; パック alone would read as a resource pack)
 //   mod: Mod (as Minecraft's ja_jp.json writes it); optional mods, the "extras": 追加 Mod
 //   launcher: ランチャー (Minecraft Launcher and SKlauncher stay in Latin script)
@@ -12,15 +15,18 @@
 //   profile (SKlauncher): プロファイル; instance (Prism, MultiMC): インスタンス
 //   game folder: ゲームフォルダー; the backups folder keeps its real name: backups フォルダー
 //   world: ワールド; server: サーバー; server address: サーバーアドレス; screenshot: スクリーンショット (Minecraft)
-//   key: キー; not set: 未割り当て (Minecraft's word for an unbound key)
+//   game session: ゲームセッション; game log excerpt: ゲームのログの抜粋
+//   key: キー; key bindings: キー割り当て; not set: 未割り当て (Minecraft's word for an unbound key)
+//   pack default (key): Mod パックの初期設定
 //   Controls page: 操作設定 (Minecraft's name for its own Controls screen)
 //   Video Settings: ビデオ設定; render distance: 描画距離 (Minecraft)
 //   graphics level: 画質 (低/中/高), the app's own preset; Minecraft's グラフィックス is a single game option
 //   crash: クラッシュ; memory: メモリ; computer: コンピューター; shaders: シェーダー
 //   install / update / repair / uninstall / reinstall: インストール / アップデート / 修復 / アンインストール / 再インストール
 //   Check and repair: チェックと修復; Clean reinstall: クリーン再インストール; Problem report: 問題レポート
-//   whoever runs the server: サーバーの管理者; sign in: サインイン (Microsoft's word)
-//   Try again (button): 再試行; Stop: 中止; Play (the launcher's button): プレイ
+//   Create report: レポートを作成; Maintenance (settings section): メンテナンス
+//   the server operator: サーバー管理者 (the person who runs the server); sign in: サインイン (Microsoft's word)
+//   Retry (button and sentence): 再試行; Select: 選択; Stop: 中止; Play (the launcher's button): プレイ
 //   Counters: キー、ファイル、Mod、フォルダー、ワールドは 個; changes and found items 件; players 人.
 //   Names of pages, buttons and sections inside a sentence go in 「」, exactly as the page or button says:
 //   「ヘルプ」の「チェックと修復」.
@@ -41,7 +47,7 @@ const launcher: Texts['launcher'] = {
 export const ja: Texts = {
   languageName: '日本語',
   locale: 'ja',
-  startFailed: 'CosmioCraft を起動できませんでした。いったん閉じて、もう一度開いてください。',
+  startFailed: 'CosmioCraft を起動できませんでした。アプリを閉じて、もう一度開いてください。',
 
   nav: {
     label: 'ページ',
@@ -54,41 +60,40 @@ export const ja: Texts = {
 
   problems: {
     'game-running':
-      '先に Minecraft を閉じてください。ゲームは終了するときに自分の設定を書き込むため、ここでの変更が上書きされます。',
+      'Minecraft が実行中です。ゲームは終了時に設定を上書きするため、先に閉じる必要があります。',
     'launcher-running':
-      '先にランチャーを閉じてください。ランチャーは終了するときに自分の設定を書き込むため、ここでの変更が上書きされます。',
-    busy: '実行中のインストールまたはアップデートが終わるまで待ってください。',
+      'ランチャーが実行中です。ランチャーは終了時に設定を上書きするため、先に閉じる必要があります。',
+    busy: 'インストールまたはアップデートを実行中です。完了するまで待つ必要があります。',
     'not-installed': 'このゲームフォルダーには Mod パックがインストールされていません。',
-    offline:
-      'GitHub に接続できませんでした。インターネット接続を確認して、もう一度試してください。',
+    offline: 'GitHub に接続できません。インターネット接続を確認して、再試行してください。',
     damaged:
-      'ダウンロードしたファイルが何度も壊れていました。しばらくしてから、もう一度試してください。',
+      'ダウンロードしたファイルが繰り返し破損していました。しばらくしてから再試行してください。',
     'read-only': 'ゲームフォルダーを変更できません。読み取り専用になっていないか確認してください。',
-    'disk-full': 'ディスクがいっぱいです。空き容量を増やして、もう一度試してください。',
-    disk: 'ゲームフォルダー内のファイルを変更できませんでした。もう一度試してください。',
-    cancelled: '中止しました。何も変更していません。',
+    'disk-full': 'ディスクがいっぱいです。空き容量を確保して、再試行してください。',
+    disk: 'ゲームフォルダー内のファイルを変更できませんでした。再試行してください。',
+    cancelled: '中止しました。変更はありません。',
     'no-minecraft-folder':
-      'このコンピューターでは、まだ Minecraft が起動されていません。ランチャーを一度開いてサインインしてから、もう一度試してください。',
+      'このコンピューターでは、まだ Minecraft が起動されていません。ランチャーを一度開いてサインインしてから、再試行してください。',
     'launcher-not-set-up':
-      'Minecraft Launcher の初期設定がまだ終わっていません。一度開いてサインインし、閉じてから、もう一度試してください。',
+      'Minecraft Launcher の初期設定が完了していません。一度開いてサインインし、閉じてから再試行してください。',
     'launcher-file':
-      'ランチャーの起動構成の一覧を読み込めないか、変更できませんでした。ランチャーを閉じて、もう一度試してください。',
+      'ランチャーの起動構成の一覧を読み込めないか、変更できませんでした。ランチャーを閉じて、再試行してください。',
     'missing-requirement':
-      '選んだ追加 Mod には、別の追加 Mod も必要です。両方選ぶか、どちらも選ばないでください。',
+      '選択した追加 Mod には、別の追加 Mod が必要です。両方を選択するか、両方の選択を解除します。',
     'not-enough-space':
-      'ディスクの空き容量が足りないため、Mod パックを入れられません。空き容量を増やして、もう一度試してください。',
+      'Mod パックに必要なディスク容量が足りません。空き容量を確保して、再試行してください。',
     'java-download':
-      'NeoForge のインストーラーに必要な Java 21 をダウンロードできませんでした。インターネット接続を確認して、もう一度試してください。',
+      'NeoForge のインストーラーに必要な Java 21 をダウンロードできませんでした。インターネット接続を確認して、再試行してください。',
     neoforge:
-      'NeoForge のインストーラーが失敗しました。もう一度試して、それでも失敗する場合は「ヘルプ」で問題レポートを作成してください。',
+      'NeoForge のインストーラーが失敗しました。再試行し、再び失敗する場合は「ヘルプ」で問題レポートを作成してください。',
     'shared-folder':
-      'ゲームフォルダーには Minecraft 自体のファイルも入っているため、別の場所に移せません。代わりに「ヘルプ」の「チェックと修復」を使ってください。',
+      'ゲームフォルダーには Minecraft 自体のファイルも含まれるため、別の場所に移せません。代わりに「ヘルプ」の「チェックと修復」を使用してください。',
     'reinstall-stuck':
-      '再インストールに失敗し、古いゲームフォルダーを元の場所に戻せませんでした。何も失われていません。下の一覧にあります。',
+      '再インストールに失敗し、以前のゲームフォルダーを元に戻せませんでした。データは失われていません。フォルダーは下の一覧にあります。',
     'reinstall-copy-back':
-      'Mod パックは新しくインストールされましたが、一部のファイルを元に戻せませんでした。すべて、下の一覧にある古いゲームフォルダーに残っています。',
+      'Mod パックは再インストールされましたが、一部のファイルを元に戻せませんでした。それらはすべて、下の一覧にある以前のゲームフォルダーに残っています。',
     unknown:
-      '問題が発生しました。もう一度試して、それでも失敗する場合は「ヘルプ」で問題レポートを作成してください。',
+      '予期しないエラーが発生しました。再試行し、解決しない場合は「ヘルプ」で問題レポートを作成してください。',
   },
 
   sidebar: {
@@ -97,9 +102,9 @@ export const ja: Texts = {
   },
 
   appUpdate: {
-    ready: (version) => `アプリ ${version} の準備ができました。`,
+    ready: (version) => `アプリ ${version} をインストールできます。`,
     restart: '再起動してアップデート',
-    out: (version) => `アプリ ${version} が公開されました。`,
+    out: (version) => `アプリ ${version} が利用可能です。`,
     download: 'ダウンロード',
   },
 
@@ -198,75 +203,73 @@ export const ja: Texts = {
 
   home: {
     checking: 'Mod パックを確認中',
-    failed: 'Mod パックを確認できませんでした',
-    failedLead: 'ゲームフォルダーの読み込み中に問題が発生しました。',
+    failed: 'Mod パックの確認に失敗',
+    failedLead: 'ゲームフォルダーを読み込めませんでした。',
     tryAgain: '再試行',
     title: {
       ready: '準備完了',
-      update: 'アップデートが必要',
+      update: 'アップデートあり',
       'not-installed': '未インストール',
     },
     readyLead: (version, name) =>
       name === 'other'
-        ? `CosmioCraft ${version} はインストール済みです。ランチャーで CosmioCraft のインスタンスを起動すると遊べます。`
-        : `CosmioCraft ${version} はインストール済みです。${launcher[name ?? 'official']} を開いて CosmioCraft を選び、「プレイ」を押すと遊べます。`,
+        ? `CosmioCraft ${version} はインストール済みです。プレイするには、ランチャーで CosmioCraft のインスタンスを起動します。`
+        : `CosmioCraft ${version} はインストール済みです。プレイするには、${launcher[name ?? 'official']} を開いて CosmioCraft を選択し、「プレイ」を押します。`,
     updateLead: (installed, latest) =>
-      `CosmioCraft ${latest} が公開されています。インストール済みのバージョンは ${installed} です。古い Mod パックでは、サーバーに入れないことがあります。`,
+      `CosmioCraft ${latest} が利用可能です（インストール済み：${installed}）。古い Mod パックはサーバーに拒否される場合があります。`,
     notInstalledLead:
-      'Mod パックは、いつも使っているランチャーに入ります。数分かかりますが、今あるワールドや設定はそのままです。',
+      'Mod パックは既存の Minecraft ランチャーにインストールされます。インストールには数分かかります。既存のワールドと設定は変更されません。',
     setUp: 'セットアップ',
     updateNow: '今すぐアップデート',
-    crashed: '前回のゲームはクラッシュしました。',
-    seeWhy: '対処法を見る',
-    offline: 'GitHub に接続できなかったため、新しい Mod パックが出ている可能性があります。',
-    noRelease: 'GitHub には、まだ Mod パックのリリースがありません。',
+    crashed: '前回のゲームセッションはクラッシュしました。',
+    seeWhy: '詳細を表示',
+    offline: 'GitHub に接続できません。新しい Mod パックが公開されている可能性があります。',
+    noRelease: 'GitHub に Mod パックのリリースはまだありません。',
     whatsNew: (version) => `${version} の変更点`,
-    moreChanges: (n) => `ほか ${n} 件の変更をリリースページで見る`,
+    moreChanges: (n) => `リリースページにほか ${n} 件の変更`,
     allReleases: 'すべてのリリース',
   },
 
   controls: {
     title: '操作設定',
-    loading: 'キーを読み込み中',
-    failed: 'キーを読み込めませんでした。',
+    loading: 'キー割り当てを読み込み中',
+    failed: 'キー割り当てを読み込めませんでした。',
     tryAgain: '再試行',
     notInstalled:
-      'Mod パックには専用のキー配置があります。先に「ホーム」からインストールしてください。',
+      'Mod パックには専用のキー配置があります。先に「ホーム」から Mod パックをインストールする必要があります。',
     noPackData:
-      'Mod パックのキー配置を GitHub から取得できませんでした。インターネット接続を確認して、もう一度試してください。',
-    notPlayed: 'まだ Mod パックでゲームを起動していません。以下は最初に起動したときのキーです。',
-    allPack: 'すべてのキーが Mod パックの設定です。',
-    yours: (n) => `自分で変えたキーが ${n} 個あります。残りは Mod パックの設定です。`,
+      'Mod パックのキー配置を GitHub からダウンロードできませんでした。インターネット接続を確認して、再試行してください。',
+    notPlayed: 'Mod パックでゲームがまだ起動されていません。以下は初期設定のキーです。',
+    allPack: 'すべてのキーが Mod パックの配置と一致しています。',
+    yours: (n) => `${n} 個のキーが Mod パックの配置と異なります。`,
     clashes: (n) => `${n} 個のキーに、2 つの操作が割り当てられています。`,
     reset: 'すべてのキーを Mod パックの配置にリセット',
     resetQuestion:
-      '変更したキーも含めて、すべてのキーが Mod パックの配置に戻ります。今の設定のコピーは、ゲームフォルダー内の backups フォルダーに保存されます。',
+      '変更したキーも含め、すべてのキーが Mod パックの配置に戻ります。現在の設定のコピーは、ゲームフォルダーの backups フォルダーに保存されます。',
     resetConfirm: 'キーをリセット',
     cancel: 'キャンセル',
-    resetDone:
-      '完了しました。次にゲームを起動したときから、すべてのキーが Mod パックの配置に戻ります。',
+    resetDone: 'キーを Mod パックの配置にリセットしました。次回のゲーム起動時に反映されます。',
     groups: 'キーのグループ',
     allGroups: 'すべてのキー',
     find: 'キーを検索',
-    findHint: '名前、または Alt+J のようなキー',
+    findHint: '名前またはキー（例：Alt+J）',
     count: (n) => `キー ${n} 個`,
-    noMatch: (query) =>
-      `「${query}」に一致するキーはありません。「map」や「voice」のように、名前の一部で探してみてください。`,
+    noMatch: (query) => `「${query}」に一致するキーはありません。`,
     notSet: '未割り当て',
-    packKey: (name) => `Mod パックのキーは ${name} です。`,
-    usePackKey: 'Mod パックのキーを使う',
+    packKey: (name) => `Mod パックの初期設定：${name}`,
+    usePackKey: 'Mod パックの初期設定を使用',
     sameKeyAs: (labels) => `${quoted(labels)}と同じキーです。`,
   },
 
   install: {
-    preparing: '必要な作業を確認中',
+    preparing: '必要な変更を確認中',
     steps: {
-      'pack-data': 'Mod パックを取得中',
+      'pack-data': 'Mod パックのデータをダウンロード中',
       checking: 'ファイルを確認中',
       java: 'Java 21 をダウンロード中',
       neoforge: 'NeoForge をインストール中',
       mods: 'Mod をダウンロード中',
-      settings: 'キーと設定を準備中',
+      settings: 'キーと設定を適用中',
       profile: 'CosmioCraft をランチャーに追加中',
       moving: '古いファイルを移動中',
       removing: 'ファイルを削除中',
@@ -274,25 +277,25 @@ export const ja: Texts = {
     filesDone: (done, total) => `${done}/${total} ファイル`,
     bytesDone: (done, total) => `${mb(done)}/${mb(total)} MB`,
     stop: '中止',
-    download: (files, bytes) => `${files} 個のファイル（${mb(bytes)} MB）をダウンロードします。`,
+    download: (files, bytes) => `ダウンロードするファイル：${files} 個（${mb(bytes)} MB）`,
     nothingToDownload: 'すべてのファイルがそろっています。',
     javaToo:
       'NeoForge のインストーラーには Java 21 が必要なため、これもダウンロードします（約 50 MB）。',
-    neoForgeToo: 'NeoForge もランチャーにインストールします。',
+    neoForgeToo: 'NeoForge もランチャーに追加します。',
     moveOld: (n) => `古い Mod パックのファイル ${n} 個を、バックアップフォルダーに移動します。`,
     foreign: (n) =>
-      `このフォルダーには、すでに Mod ファイルが ${n} 個あります。ゲームが Mod パックだけを読み込むように、先にバックアップフォルダーへ移動してください。`,
-    newExtras: 'Mod パックに新しい追加 Mod があります。入れますか？',
+      `このフォルダーにあるほかの Mod ファイル ${n} 個をバックアップフォルダーに移動し、ゲームが Mod パックだけを読み込むようにする`,
+    newExtras: '新しい追加 Mod',
     extras: '追加 Mod',
     needs: (names) => `${list(names)} が必要です。`,
     noLauncherFolder:
-      'このコンピューターでは、まだ Minecraft が起動されていません。ランチャーを一度開いてサインインしてから、ここに戻ってください。',
+      'このコンピューターでは、まだ Minecraft が起動されていません。ランチャーを一度開いてサインインしてから、ここに戻ります。',
     launcherNotSetUp:
-      'Minecraft Launcher の初期設定がまだ終わっていません。一度開いてサインインし、閉じてから、ここに戻ってください。',
+      'Minecraft Launcher の初期設定が完了していません。一度開いてサインインし、閉じてから、ここに戻ります。',
     missing: (names) =>
-      `${list(names)} には、別の追加 Mod も必要です。両方選ぶか、どちらも選ばないでください。`,
+      `${list(names)} には、別の追加 Mod が必要です。両方を選択するか、両方の選択を解除します。`,
     space: (need, free) =>
-      `Mod パックには、このディスクに ${mb(need)} MB の空き容量が必要です。今の空き容量は ${mb(free)} MB です。`,
+      `Mod パックには、このディスクに ${mb(need)} MB が必要です。空き容量は ${mb(free)} MB です。`,
     start: {
       install: 'インストール',
       update: 'アップデート',
@@ -304,58 +307,58 @@ export const ja: Texts = {
     updated: (version) => `CosmioCraft ${version} にアップデートしました。`,
     repaired: (n) =>
       n === 0
-        ? 'Mod パックのファイルはすべて正常でした。修復するものはありません。'
-        : `見つからないファイルや壊れたファイルを ${n} 個、元に戻しました。`,
-    extrasDone: '保存しました。追加 Mod の変更は、次にゲームを起動したときに反映されます。',
-    theirs: (n) => `自分で入れた Mod ${n} 個は、そのまま残しました。`,
+        ? 'Mod パックのファイルはすべて正常です。修復は不要でした。'
+        : `見つからないファイルまたは破損したファイル ${n} 個を復元しました。`,
+    extrasDone: '保存しました。追加 Mod の変更は次回のゲーム起動時に反映されます。',
+    theirs: (n) => `Mod パックに含まれない Mod ${n} 個は、そのまま残しました。`,
   },
 
   setup: {
     steps: { launcher: 'ランチャー', server: 'サーバー', install: 'インストール' },
     stepsLabel: 'セットアップの手順',
     looking: 'ランチャーを検索中',
-    launcherTitle: 'どのランチャーで Minecraft を遊んでいますか？',
+    launcherTitle: 'Minecraft のランチャー',
     launcherLead:
-      'CosmioCraft は、いつも使っているランチャーに Mod パックを入れます。サインインと「プレイ」は、これまでどおりランチャーで行います。',
+      'CosmioCraft は既存のランチャーに Mod パックをインストールします。サインインとゲームの起動は、引き続きそのランチャーで行います。',
     launcherLabel: 'ランチャー',
     launchers: {
       official: 'Minecraft Launcher',
       sklauncher: 'SKlauncher',
       other: 'その他のランチャー',
     },
-    foundAt: (folder) => `見つかりました。ゲームフォルダー：${folder}`,
-    found: 'このコンピューターにあります',
-    notFound: 'このコンピューターにはありません',
+    foundAt: (folder) => `検出されました。ゲームフォルダー：${folder}`,
+    found: 'このコンピューターで検出',
+    notFound: 'このコンピューターでは未検出',
     otherDetail:
-      'Prism、CurseForge、MultiMC など：インスタンスのフォルダーを選ぶと、CosmioCraft がそこに Mod パックを入れます。',
+      'Prism、CurseForge、MultiMC などのランチャー：インスタンスのフォルダーを選択すると、CosmioCraft がそこに Mod パックをインストールします。',
     noneFound: {
       before: 'このコンピューターにランチャーが見つかりませんでした。',
       link: 'minecraft.net',
       after:
-        ' から Minecraft Launcher をインストールして、ここに戻ってください。別のランチャーのフォルダーを選ぶこともできます。',
+        ' から Minecraft Launcher をインストールしてここに戻るか、別のランチャーのフォルダーを選択します。',
     },
     notThere: (name) =>
-      `${name} はこのコンピューターにありません。先にインストールするか、別のランチャーを選んでください。`,
+      `${name} はこのコンピューターにインストールされていません。先にインストールするか、別のランチャーを選択します。`,
     ownProfile:
-      'Mod パックには専用の起動構成かインスタンスが作られます。ほかのワールド、パック、設定はそのままです。',
+      'Mod パックには専用の起動構成またはインスタンスが作成されます。ほかのワールド、パック、設定は変更されません。',
     pickFolder: 'インスタンスのフォルダーを選択',
     pickAnother: '別のフォルダーを選択',
-    picked: (folder) => `Mod パックは ${folder} に入ります`,
-    instances: 'または、このコンピューターで見つかったインスタンスを使います：',
+    picked: (folder) => `インストール先：${folder}`,
+    instances: 'このコンピューターで見つかったインスタンス：',
     folderProblems: {
-      'not-found': 'そのフォルダーはありません。',
-      'not-a-folder': 'それはフォルダーではなく、ファイルです。',
+      'not-found': 'そのフォルダーは存在しません。',
+      'not-a-folder': 'このパスはフォルダーではなく、ファイルです。',
       'not-absolute': 'フォルダーの完全なパスではありません。',
-      empty: 'フォルダーが選ばれていません。',
+      empty: 'フォルダーが選択されていません。',
     },
-    needFolder: '先にインスタンスのフォルダーを選んでください。',
+    needFolder: '先にインスタンスのフォルダーを選択する必要があります。',
     continue: '次へ',
     back: '戻る',
     serverTitle: 'サーバー',
-    serverSet: (address) => `${address} がオンラインかどうかは「ホーム」に表示されます。`,
-    skip: '今はスキップ',
+    serverSet: (address) => `${address} の状態は「ホーム」に表示されます。`,
+    skip: 'スキップ',
     installTitle: 'インストール',
-    installLead: '入れたい追加 Mod を選んで、インストールしてください。数分かかります。',
+    installLead: '追加 Mod の選択後にインストールします。所要時間は数分です。',
     goHome: 'ホームへ',
   },
 
@@ -365,27 +368,28 @@ export const ja: Texts = {
     failed: 'ビデオ設定を読み込めませんでした。',
     tryAgain: '再試行',
     notInstalled:
-      '先に「ホーム」から Mod パックをインストールしてください。そのあと、ここで画質を選べます。',
+      '先に「ホーム」から Mod パックをインストールする必要があります。画質レベルは、その後ここで設定できます。',
     graphics: '画質',
     level: '画質レベル',
     levels: { low: '低', medium: '中', high: '高' },
     levelNotes: {
-      low: '古いノートパソコン向け：描画距離は短め、葉はシンプル、雲と影はなし。',
-      medium: '多くのコンピューター向け：サーバーの描画範囲をすべて表示し、フレームレートも安定。',
-      high: 'ゲーミング PC 向け：遠くまで描画し、3D の雲とすべての効果をオン。',
+      low: '古いノートパソコン向け：描画距離は短め、葉は軽量表示、雲と影はなし。',
+      medium:
+        '一般的なコンピューター向け：サーバーの描画距離をすべて表示し、フレームレートも安定。',
+      high: 'ゲーミング PC 向け：遠距離描画、3D の雲、すべての効果。',
     },
     ownMix:
-      'ビデオ設定は自分で調整した状態です。画質レベルを選ぶと、描画距離、葉、パーティクル、影、雲、ライティングの設定が置き換わります。',
+      'カスタムのビデオ設定が使用されています。レベルを選択すると、描画距離、葉、パーティクル、影、雲、ライティングの設定が置き換わります。',
     suits: (level) =>
-      `このコンピューターには「${level}」が合っています。個々の設定は、ゲームの「ビデオ設定」で変更できます。`,
+      `このコンピューターの推奨：「${level}」。個々の設定は、ゲームの「ビデオ設定」で引き続き変更できます。`,
     apply: '適用',
     undo: '元に戻す',
     saving: '保存中',
-    saved: '保存しました。次にゲームを起動したときに反映されます。',
+    saved: '保存しました。次回のゲーム起動時に反映されます。',
     mods: '追加 Mod',
     modsFailed: '追加 Mod を読み込めませんでした。',
     modsOffline:
-      'Mod パックの追加 Mod の一覧を GitHub から取得できませんでした。インターネット接続を確認してください。',
+      'Mod パックの追加 Mod の一覧を GitHub からダウンロードできませんでした。インターネット接続を確認してください。',
     applyMods: (n) => `${n} 件の変更を適用`,
   },
 
@@ -398,9 +402,9 @@ export const ja: Texts = {
       sklauncher: 'SKlauncher、プロファイル「CosmioCraft」',
       other: 'その他のランチャー、CosmioCraft 専用のインスタンス',
     },
-    noLauncher: 'まだ選ばれていません。Mod パックをインストールするときに選びます。',
+    noLauncher: '未選択。Mod パックのインストール時に選択します。',
     gameFolder: 'ゲームフォルダー',
-    noGameFolder: 'まだありません。Mod パックをインストールすると作成されます。',
+    noGameFolder: 'なし。Mod パックのインストール時に作成されます。',
     openFolder: 'フォルダーを開く',
     opened: {
       windows: 'エクスプローラーで開きました。',
@@ -408,38 +412,37 @@ export const ja: Texts = {
       linux: 'ファイルマネージャーで開きました。',
     },
     memory: 'ゲームのメモリ',
-    memoryLoading: 'ランチャーを読み込み中',
+    memoryLoading: 'ランチャーの設定を読み込み中',
     gb: (gb) => `${gb} GB`,
     memoryRight: (computerGb) =>
-      `この Mod パックとこのコンピューター（${computerGb} GB）に合った量です。`,
+      `このコンピューター（${computerGb} GB）でこの Mod パックに推奨される量です。`,
     memoryLow:
-      'これだけ多くの Mod には少なすぎます。ゲームがカクついたり、クラッシュしたりすることがあります。',
-    memoryHigh:
-      'Mod パックに必要な量より多く、コンピューターのほかの処理に使えるメモリが減ります。',
+      'この Mod パックには少なすぎます。ゲームがカクついたり、クラッシュしたりする場合があります。',
+    memoryHigh: 'Mod パックに必要な量より多く、ほかのプログラムが使えるメモリが減ります。',
     memoryElsewhere: (gb, computerGb) =>
-      `ランチャーで、CosmioCraft のインスタンスに設定してください。このコンピューター（${computerGb} GB）には ${gb} GB が合っています。`,
+      `ランチャーで、CosmioCraft のインスタンスに設定します。推奨：${gb} GB（このコンピューターは ${computerGb} GB）。`,
     memoryNoProfile:
-      'ランチャーには、まだ CosmioCraft の起動構成がありません。Mod パックをインストールすると作成されます。',
+      'ランチャーに CosmioCraft の起動構成がまだありません。Mod パックのインストール時に作成されます。',
     save: '保存',
     saving: '保存中',
     undo: '元に戻す',
-    memorySaved: (gb) => `保存しました。次の起動から、ゲームは ${gb} GB を使います。`,
+    memorySaved: (gb) => `保存しました。次回の起動から、ゲームは ${gb} GB を使用します。`,
     server: 'サーバー',
     serverAddress: 'サーバーアドレス',
-    noServer: 'まだ設定されていません。アドレスはサーバーの管理者に聞いてください。',
+    noServer: '未設定。アドレスはサーバー管理者から提供されます。',
     change: '変更',
     app: 'アプリ',
     language: '言語',
     version: 'バージョン',
-    fix: '修復と削除',
+    fix: 'メンテナンス',
     cleanup: {
       name: '古いファイルの整理',
       about:
-        '以前のインストールで残ったものを探します。対象は、ダウンロードしたリリース、補助スクリプト、一時ファイル、古い PowerShell メニュー、余分なランチャーの起動構成です。',
-      look: 'ファイルを探す',
+        '以前のインストールで残ったファイルを検索します。対象は、ダウンロードしたリリース、補助スクリプト、一時ファイル、古い PowerShell メニュー、余分なランチャーの起動構成です。',
+      look: '検索',
       looking: '検索中',
-      nothing: '残っているものはありませんでした。',
-      found: (n) => `以前のインストールで残ったものが ${n} 件あります。`,
+      nothing: '残っているファイルはありません。',
+      found: (n) => `残っている項目が ${n} 件見つかりました。`,
       kinds: {
         'release-download': 'ダウンロードしたリリース',
         'helper-script': '補助スクリプト',
@@ -450,36 +453,35 @@ export const ja: Texts = {
       },
       worlds: (n) => `ワールド ${n} 個を含む`,
       folderWarning:
-        'チェックを入れたゲームフォルダーは、中のワールドやスクリーンショットも一緒に削除されます。',
+        '選択したゲームフォルダーを削除すると、中のワールドとスクリーンショットも削除されます。',
       move: {
-        windows: 'チェックした項目をごみ箱へ移動',
-        mac: 'チェックした項目をゴミ箱へ移動',
-        linux: 'チェックした項目をゴミ箱へ移動',
+        windows: '選択した項目をごみ箱へ移動',
+        mac: '選択した項目をゴミ箱へ移動',
+        linux: '選択した項目をゴミ箱へ移動',
       },
       moving: '削除中',
       removed: (n) => `${n} 件を削除しました。`,
       failed: (names) =>
-        `${list(names)} を削除できませんでした。使用中のプログラムを閉じて、もう一度試してください。`,
+        `${list(names)} を削除できませんでした。使用中のプログラムを閉じて、再試行してください。`,
     },
     reinstall: {
       name: 'クリーン再インストール',
       about:
-        '「チェックと修復」で直らないときに使います。ゲームフォルダーをいったん別の場所に移し、Mod パックを新しく入れてから、ワールド、スクリーンショット、設定、キーを戻します。',
-      notInstalled:
-        'Mod パックがインストールされていないため、再インストールするものはありません。',
+        '「チェックと修復」で直らないインストールに使用します。ゲームフォルダーを別の場所に移し、Mod パックを新しくインストールしてから、ワールド、スクリーンショット、設定、キーを復元します。',
+      notInstalled: 'Mod パックはインストールされていません。',
       sharedFolder:
-        'ゲームフォルダーには Minecraft 自体のファイルも入っているため、別の場所に移せません。Mod パックのファイルは「ヘルプ」の「チェックと修復」で直せます。',
+        'ゲームフォルダーには Minecraft 自体のファイルも含まれるため、別の場所に移せません。Mod パックのファイルは「ヘルプ」の「チェックと修復」で修復できます。',
       start: '再インストール',
       question:
-        'すべての Mod をもう一度ダウンロードするため、数分かかります。先に Minecraft とランチャーを閉じてください。CosmioCraft を最初から再インストールしますか？',
+        'CosmioCraft を最初から再インストールしますか？すべての Mod を再ダウンロードするため、数分かかります。先に Minecraft とランチャーを閉じる必要があります。',
       confirm: '再インストール',
       cancel: 'キャンセル',
       stop: '中止',
       done: (version) =>
-        `CosmioCraft ${version} を新しくインストールし、ワールドや設定も元に戻しました。`,
+        `CosmioCraft ${version} を再インストールしました。ワールド、スクリーンショット、設定、キーは復元済みです。`,
       checkFirst:
-        '一度プレイして、ワールドがすべてそろっていることを確認するまで、古いゲームフォルダーは残しておきます。',
-      oldFolders: (n) => `クリーン再インストールで残った古いゲームフォルダーが ${n} 個あります：`,
+        '以前のゲームフォルダーは残してあります。削除は、ゲームを一度起動してワールドを確認した後に行います。',
+      oldFolders: (n) => `クリーン再インストールで残った以前のゲームフォルダー（${n} 個）：`,
       show: 'フォルダーで表示',
       remove: {
         windows: 'ごみ箱へ移動',
@@ -491,126 +493,124 @@ export const ja: Texts = {
     uninstall: {
       name: 'CosmioCraft のアンインストール',
       about:
-        'このコンピューターから Mod パックを取り除きます。対象は Mod パックの Mod と、ランチャーの起動構成です。Minecraft、ほかの起動構成、NeoForge は残ります。',
-      notInstalled:
-        'Mod パックがインストールされていないため、アンインストールするものはありません。',
+        'このコンピューターから Mod パック（Mod とランチャーの起動構成）を削除します。Minecraft、ほかの起動構成、NeoForge は残ります。',
+      notInstalled: 'Mod パックはインストールされていません。',
       start: 'アンインストール',
       question:
-        'ワールドは、自分で削除しない限りゲームフォルダーに残ります。CosmioCraft をアンインストールしますか？',
+        'CosmioCraft をアンインストールしますか？ワールドは、手動で削除しない限りゲームフォルダーに残ります。',
       folderToo: {
         windows:
-          'ゲームフォルダー全体もごみ箱へ移動します。ワールド、スクリーンショット、設定は、先に「ドキュメント」へ移します。',
-        mac: 'ゲームフォルダー全体もゴミ箱へ移動します。ワールド、スクリーンショット、設定は、先に「ドキュメント」へ移します。',
+          'ゲームフォルダー全体もごみ箱へ移動する。ワールド、スクリーンショット、設定は、先に「ドキュメント」へ移動されます。',
+        mac: 'ゲームフォルダー全体もゴミ箱へ移動する。ワールド、スクリーンショット、設定は、先に「ドキュメント」へ移動されます。',
         linux:
-          'ゲームフォルダー全体もゴミ箱へ移動します。ワールド、スクリーンショット、設定は、先に「ドキュメント」へ移します。',
+          'ゲームフォルダー全体もゴミ箱へ移動する。ワールド、スクリーンショット、設定は、先に「ドキュメント」へ移動されます。',
       },
       confirm: 'アンインストール',
       cancel: 'キャンセル',
       working: 'アンインストール中',
       done: 'CosmioCraft をアンインストールしました。',
       worldsStay: 'ワールドはゲームフォルダーに残っています。',
-      keptIn: (path) => `ワールド、スクリーンショット、設定は ${path} にあります。`,
-      folderLeft: (path) => `ゲームフォルダーを削除できなかったため、${path} に残っています。`,
-      modsLeft: (path) => `Mod パックの Mod を削除できませんでした。${path} にあります。`,
+      keptIn: (path) => `ワールド、スクリーンショット、設定は ${path} に移動されました。`,
+      folderLeft: (path) => `ゲームフォルダーを削除できませんでした。${path} に残っています。`,
+      modsLeft: (path) => `Mod パックの Mod を削除できませんでした。${path} に残っています。`,
     },
   },
 
   help: {
     title: 'ヘルプ',
-    loading: '前回のゲームの記録を読み込み中',
-    failed: '前回のゲームの記録を読み込めませんでした。',
+    loading: '前回のゲームセッションを読み込み中',
+    failed: '前回のゲームセッションを読み込めませんでした。',
     tryAgain: '再試行',
     notInstalled:
-      'Mod パックをインストールすると、ゲームがクラッシュしたとき、このページですぐに理由を説明します。',
+      'Mod パックのインストール後、ゲームがクラッシュした場合は、このページに原因が表示されます。',
     neverPlayed:
-      'まだ Mod パックでゲームを起動していません。クラッシュした場合は、このページで理由を説明します。',
-    normal: '前回のゲームは正常に終了しました。',
-    running: 'ゲームは今、実行中のようです。',
+      'Mod パックでゲームがまだ起動されていません。クラッシュした場合は、このページに原因が表示されます。',
+    normal: '前回のゲームセッションは正常に終了しました。',
+    running: 'ゲームは実行中のようです。',
     unfinished:
-      '前回のゲームは正しく終了しませんでした。フリーズして強制終了されたか、コンピューターの電源が切れたようです。',
-    crashed: '前回のゲームはクラッシュしました',
+      '前回のゲームセッションは正常に終了していません。ゲームがフリーズして強制終了されたか、コンピューターの電源が切れました。',
+    crashed: '前回のゲームセッションはクラッシュしました',
     today: (time) => `今日 ${time}`,
     yesterday: (time) => `昨日 ${time}`,
     cause: {
       outOfMemory: (gb) =>
-        `Minecraft のメモリが足りなくなりました。Mod パックには、割り当てられた ${gb} GB より多くのメモリが必要です。`,
+        `Minecraft のメモリが不足しました。Mod パックには、割り当てられた ${gb} GB より多くのメモリが必要です。`,
       outOfMemoryUnknown:
-        'Minecraft のメモリが足りなくなりました。Mod パックには、もっと多くのメモリが必要です。',
+        'Minecraft のメモリが不足しました。Mod パックには、割り当て量より多くのメモリが必要です。',
       computerOutOfMemory:
-        'ゲームの実行中に、このコンピューターのメモリが足りなくなりました。プレイする前に、Web ブラウザーなどほかのプログラムを閉じてください。',
+        'ゲームの実行中に、コンピューターのメモリが不足しました。プレイ前に、Web ブラウザーなどほかのプログラムを閉じます。',
       modMissing: (names) =>
-        `見つからない Mod か、ほかの Mod が受け付けないバージョンの Mod があります：${list(names)}。`,
+        `見つからない Mod、またはほかの Mod が受け付けないバージョンの Mod があります：${list(names)}。`,
       modLoadingFailed: (names) =>
         names.length === 0
           ? 'NeoForge が Mod を読み込めませんでした。'
           : `NeoForge が ${list(names)} を読み込めませんでした。`,
       modFilesHint:
-        '壊れたファイルや、手動で追加した Mod が Mod パックのバージョンに合わないと、こうなります。',
+        '主な原因：破損したファイル、または Mod パックのバージョンに合わない手動追加の Mod。',
       wrongJava: (found, needed) =>
-        `ゲームは Java ${found} で起動しましたが、Mod パックには Java ${needed} が必要です。`,
+        `ゲームは Java ${found} で起動しました。Mod パックには Java ${needed} が必要です。`,
       wrongJavaUnknown: (needed) =>
-        `ゲームが違うバージョンの Java で起動しました。Mod パックには Java ${needed} が必要です。`,
-      graphicsDriver: 'グラフィックドライバーの中でゲームがクラッシュしました。',
+        `ゲームが互換性のないバージョンの Java で起動しました。Mod パックには Java ${needed} が必要です。`,
+      graphicsDriver: 'グラフィックドライバー内でゲームがクラッシュしました。',
       graphicsDriverNamed: (driver) =>
-        `グラフィックドライバー（${driver}）の中でゲームがクラッシュしました。`,
+        `グラフィックドライバー（${driver}）内でゲームがクラッシュしました。`,
       modError: (names) =>
         names.length === 0
           ? 'Mod でエラーが発生しました。'
           : `${list(names)} でゲームがクラッシュしました。`,
       modChangeFailed: (names) =>
         names.length === 0
-          ? 'Mod がゲームのコードを変更できませんでした。Mod が Mod パックのバージョンに合わないときに起こります。'
-          : `${list(names)} がゲームのコードを変更できませんでした。Mod が Mod パックのバージョンに合わないときに起こります。`,
-      unknown: 'ゲームのログには、理由が書かれていません。',
+          ? 'Mod がゲームのコードを変更できませんでした。Mod が Mod パックのバージョンに合わない場合に発生します。'
+          : `${list(names)} がゲームのコードを変更できませんでした。Mod が Mod パックのバージョンに合わない場合に発生します。`,
+      unknown: 'ゲームのログには原因が記載されていません。',
     },
     javaFix: {
       official:
-        'Minecraft Launcher で「CosmioCraft」の起動構成を編集し、「その他のオプション」を開いて「Java 実行ファイル」の欄を空にしてください。ランチャー付属の Java が使われるようになります。',
-      sklauncher:
-        'SKlauncher で「CosmioCraft」プロファイルの設定を開き、Java を自動に戻してください。',
-      other: 'CosmioCraft のインスタンスで Java 21 を使うように、ランチャーを設定してください。',
+        'Minecraft Launcher で「CosmioCraft」の起動構成を編集し、「その他のオプション」を開いて「Java 実行ファイル」の欄を空にします。これで、ランチャー付属の Java が使用されます。',
+      sklauncher: 'SKlauncher で「CosmioCraft」プロファイルの設定を開き、Java を自動に設定します。',
+      other: 'CosmioCraft のインスタンスで Java 21 を使用するように、ランチャーを設定します。',
     },
     driverFix: {
-      nvidia: 'NVIDIA から最新のドライバーをインストールして、コンピューターを再起動してください。',
-      amd: 'AMD から最新のドライバーをインストールして、コンピューターを再起動してください。',
-      intel: 'Intel から最新のドライバーをインストールして、コンピューターを再起動してください。',
-      apple: '「システム設定」から最新の macOS アップデートをインストールしてください。',
+      nvidia: 'NVIDIA から最新のドライバーをインストールし、コンピューターを再起動します。',
+      amd: 'AMD から最新のドライバーをインストールし、コンピューターを再起動します。',
+      intel: 'Intel から最新のドライバーをインストールし、コンピューターを再起動します。',
+      apple: '「システム設定」から最新の macOS アップデートをインストールします。',
     },
     driverFixUnknown:
-      'グラフィックカードのメーカーの Web サイトから最新のドライバーをインストールして、コンピューターを再起動してください。',
+      'グラフィックカードのメーカーの Web サイトから最新のドライバーをインストールし、コンピューターを再起動します。',
     driverPage: {
       nvidia: 'NVIDIA のドライバーページ',
       amd: 'AMD のドライバーページ',
       intel: 'Intel のドライバーページ',
     },
     memorySuits: (computerGb, gb) =>
-      `このコンピューターには ${computerGb} GB あるので、ゲームに ${gb} GB を割り当てても大丈夫です。`,
-    memoryRaised: (gb) => `ゲームのメモリは今 ${gb} GB で、クラッシュしたときより増えています。`,
+      `このコンピューターのメモリは ${computerGb} GB です。ゲームには ${gb} GB を割り当てられます。`,
+    memoryRaised: (gb) => `ゲームのメモリは現在 ${gb} GB で、クラッシュ時より多くなっています。`,
     memoryAtMost:
-      'ゲームには、すでにこのコンピューターで割り当てられる最大量のメモリがありました。プレイする前にほかのプログラムを閉じるか、画質レベルを下げてください。',
+      'ゲームには、このコンピューターで割り当て可能な最大量のメモリがすでにありました。プレイ前にほかのプログラムを閉じるか、より低い画質レベルを選択します。',
     memoryInLauncher: (gb) =>
-      `ランチャーの設定で、CosmioCraft のインスタンスに ${gb} GB を割り当ててください。`,
+      `ランチャーの設定で、CosmioCraft のインスタンスに ${gb} GB を割り当てます。`,
     memoryLess: (gb, computerGb) =>
-      `また、ゲームは、このコンピューターの ${computerGb} GB のうち ${gb} GB を使う設定になっています。`,
+      `また、ゲームは、このコンピューターの ${computerGb} GB のうち ${gb} GB を使用する設定です。`,
     giveMemory: (gb) => `ゲームに ${gb} GB を割り当て`,
-    memoryDone: (gb) => `完了しました。次の起動から、ゲームは ${gb} GB を使います。`,
-    sendReport: 'また起きた場合は、下で問題レポートを作成して、サーバーの管理者に送ってください。',
-    showDetails: 'ゲームのログを表示',
-    hideDetails: 'ゲームのログを非表示',
+    memoryDone: (gb) => `保存しました。次回の起動から、ゲームは ${gb} GB を使用します。`,
+    sendReport: '問題が再発する場合は、下で問題レポートを作成し、サーバー管理者に送ります。',
+    showDetails: 'ゲームのログの抜粋を表示',
+    hideDetails: 'ゲームのログの抜粋を非表示',
     from: (file) => `${file} より`,
     tools: 'ツール',
     repairHint:
-      'Mod パックのファイルが見つからないときや壊れているときは、下の「チェックと修復」で元に戻せます。',
+      '見つからない、または破損した Mod パックのファイルは、下の「チェックと修復」で復元できます。',
     repair: {
       heading: 'チェックと修復',
       about:
-        'Mod パックのすべてのファイルとランチャーの起動構成をチェックし、見つからないものや壊れているものを元に戻します。',
+        'Mod パックのすべてのファイルとランチャーの起動構成を検証し、見つからないものや破損したものを復元します。',
       start: 'チェックと修復',
     },
     report: {
       heading: '問題レポート',
       about:
-        'ログ、クラッシュレポート、Mod パックの情報をまとめた 1 つのファイルで、サーバーの管理者に送るためのものです。サインイン用のトークン、ユーザー名、フォルダー名は取り除かれます。',
+        'ログ、クラッシュレポート、Mod パックの情報をまとめた 1 つのファイルで、サーバー管理者に送るためのものです。サインイン用のトークン、ユーザー名、フォルダー名は削除されます。',
       make: 'レポートを作成',
       making: 'レポートを作成中',
       saved: {
@@ -624,66 +624,63 @@ export const ja: Texts = {
       wontStart: {
         question: 'ゲームが起動しない',
         answer:
-          '読み込み中にクラッシュした場合は、このページですぐに理由を説明します。何も説明がない場合は、上の「チェックと修復」を使ってください。見つからない、または壊れた Mod パックのファイルを元に戻します。それでも直らない場合は、問題レポートを作成して、サーバーの管理者に送ってください。',
+          '読み込み中にクラッシュした場合、その原因はこのページにすぐ表示されます。原因が表示されない場合は、上の「チェックと修復」で、見つからない、または破損した Mod パックのファイルを復元します。解決しない場合は、問題レポートを作成してサーバー管理者に送ります。',
       },
       cantJoin: {
-        question: 'サーバーに入れない',
+        question: 'サーバーに参加できない',
         answer: [
           '「',
           { page: 'home', text: 'ホーム' },
-          '」には、サーバーがオンラインかどうかと、新しい Mod パックが出ているかどうかが表示されます。ゲーム内で Mod やバージョンが合わないというメッセージが出た場合は、Mod パックが古くなっています。サーバーが応答しない場合は、再起動中かもしれません。',
+          '」には、サーバーの状態と、新しい Mod パックの有無が表示されます。ゲーム内で Mod やバージョンの不一致に関するメッセージが出る場合は、Mod パックが古くなっています。サーバーが応答しない場合は、再起動中の可能性があります。',
         ],
       },
       slow: {
-        question: '動作が重い、カクつく',
+        question: 'フレームレートが低い、カクつく',
         answer: (gb) => [
           '「',
           { page: 'extras', text: '追加 Mod と画質' },
-          `」で「低」か「中」を選んでください。ゲームのメモリが ${gb} GB 未満なら、「`,
+          `」で「低」または「中」を選択します。ゲームのメモリが ${gb} GB 未満の場合は、「`,
           { page: 'settings', text: '設定' },
-          '」で増やしてください。',
+          '」で増やします。',
         ],
       },
       crosshair: {
-        question: 'クロスヘアの横に記号が出たままになる',
+        question: 'クロスヘアの横に記号が表示される',
         answer: (key) =>
-          `Quark の回転ロックです。オンの間は、置くブロックがすべて同じ向きになります。${key} でオン／オフを切り替えます。`,
+          `Quark の回転ロックがオンになっています。置くブロックはすべて同じ向きになります。${key} でオン／オフを切り替えます。`,
         noKey: [
-          'Quark の回転ロックです。オンの間は、置くブロックがすべて同じ向きになります。今はキーが割り当てられていません。「',
+          'Quark の回転ロックがオンになっています。置くブロックはすべて同じ向きになります。この機能にはキーが割り当てられていません。「',
           { page: 'controls', text: '操作設定' },
-          '」で Mod パックのキーを使うように設定してから、そのキーを押してください。',
+          '」で Mod パックの初期設定のキーを使用し、そのキーを押します。',
         ],
       },
       looks: {
-        question: 'ゲームの見た目が急に変わった',
+        question: 'ゲームの見た目が変わった',
         answer: (key) =>
-          `${key} で Iris のシェーダーのオン／オフが切り替わります。もう一度 ${key} を押すと元に戻ります。`,
+          `${key} で Iris のシェーダーのオン／オフを切り替えます。もう一度 ${key} を押すと元に戻ります。`,
       },
     },
   },
 
   server: {
     heading: 'サーバー',
-    askAddress:
-      'サーバーアドレスは一度入力するだけです。アドレスはサーバーの管理者に聞いてください。',
+    askAddress: 'サーバーアドレスを入力します。アドレスはサーバー管理者から提供されます。',
     addressLabel: 'サーバーアドレス',
     save: '保存',
     cancel: 'キャンセル',
     change: '変更',
     checkAgain: '再確認',
     checking: '確認中',
-    invalid:
-      'サーバーアドレスではありません。play.example.com や 203.0.113.5:25565 のような形になります。',
-    saveFailed: 'アドレスを保存できませんでした。もう一度試してください。',
-    checkFailed: 'サーバーを確認できませんでした。もう一度試してください。',
-    online: (n) =>
-      n === 0 ? 'オンライン、プレイ中の人はいません' : `オンライン、${n} 人がプレイ中`,
+    invalid: '有効なサーバーアドレスではありません。例：play.example.com、203.0.113.5:25565',
+    saveFailed: 'アドレスを保存できませんでした。再試行してください。',
+    checkFailed: 'サーバーの状態を確認できませんでした。再試行してください。',
+    online: (n) => (n === 0 ? 'オンライン、プレイヤーなし' : `オンライン、プレイヤー ${n} 人`),
     morePlayers: (n) => `ほか ${n} 人`,
     problem: {
       'not-found': 'このアドレスにはサーバーがありません。入力ミスがないか確認してください。',
-      'no-answer': '応答がありません。再起動中かもしれません。',
-      refused: 'オフラインです。コンピューターには届きますが、サーバーが動いていません。',
-      'bad-reply': '応答はありましたが、Minecraft サーバーではありません。',
+      'no-answer': '応答がありません。サーバーが再起動中の可能性があります。',
+      refused: 'オフラインです。ホストには接続できますが、サーバーが実行されていません。',
+      'bad-reply': 'アドレスから応答はありましたが、Minecraft サーバーとしての応答ではありません。',
     },
   },
 };

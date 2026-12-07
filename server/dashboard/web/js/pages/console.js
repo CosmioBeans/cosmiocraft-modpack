@@ -1,0 +1,233 @@
+// The console: the server log as it is written, with highlighting and filters, and a command line that sends
+// commands through RCON. The log scrolls inside its frame; the page itself does not scroll.
+import { get, post } from '../api.js';
+import { h, fill, sq, button, link, code, words, pageHead, panel, scrollArea, errorText } from '../ui.js';
+import { t } from '../i18n.js';
+import { clockSeconds } from '../format.js';
+import { highlight } from '../highlight.js';
+
+const KEEP = 4000;
+const HISTORY = 'dashboard.commands';
+const CHAT = /^(<\S+> |\[[^\]]+\] )/;
+const RCON_SETUP = 'java -jar cosmiocraft/release/server/dashboard.jar setup';
+const LEVEL = { WARN: 'warn', ERROR: 'bad', FATAL: 'bad' };
+
+export async function show(main, ctx) {
+  const C = t.console;
+  let filter = 'all';
+  let search = '';
+  let lines = [];
+  let last = 0;
+  let info = null;
+  let players = [];
+  const history = JSON.parse(localStorage.getItem(HISTORY) ?? '[]');
+  let back = -1;
+
+  const head = pageHead(C.title);
+  const filterButtons = [['all', C.all], ['problems', C.problems], ['chat', C.chat]].map(([key, label]) =>
+    h('button', {
+      type: 'button',
+      class: 'segment',
+      'data-key': key,
+      'aria-pressed': key === filter ? 'true' : 'false',
+      onclick: () => {
+        filter = key;
+        for (const b of filterButtons) b.setAttribute('aria-pressed', b.dataset.key === filter ? 'true' : 'false');
+        render();
+      },
+    }, label));
+  const find = h('input', {
+    class: 'input small',
+    type: 'search',
+    placeholder: C.find,
+    'aria-label': C.findLabel,
+    oninput: () => {
+      search = find.value.trim().toLowerCase();
+      render();
+    },
+  });
+  fill(head.actions, h('div', { class: 'segments', role: 'group', 'aria-label': C.filters }, filterButtons), find);
+
+  const log = scrollArea(h('div', { class: 'log', tabindex: '0', role: 'log', 'aria-label': C.log, 'aria-live': 'off' }));
+  const promptBox = h('div', { class: 'prompt-box' });
+  const frame = panel(C.log, { size: 'grow', flush: true });
+  fill(frame.body, log);
+  frame.append(promptBox);
+  fill(main, h('div', { class: 'page fit console-page' }, head.el, frame));
+  fill(log, h('p', { class: 'log-empty' }, t.app.loading));
+
+  function shows(line) {
+    if (filter === 'problems' && !LEVEL[line.level]) return false;
+    if (filter === 'chat' && !(line.source === 'MinecraftServer' && CHAT.test(line.text))) return false;
+    if (search && !line.text.toLowerCase().includes(search) && !line.source.toLowerCase().includes(search)) return false;
+    return true;
+  }
+
+  function lineEl(line) {
+    return h('div', { class: `log-line ${LEVEL[line.level] ?? ''}`.trim() },
+      h('time', null, clockSeconds(line.time)),
+      sq(LEVEL[line.level] ?? 'none', LEVEL[line.level] ? line.level : null),
+      h('span', { class: 'src', title: line.source }, line.source),
+      h('span', { class: 'msg' }, highlight(line.text, players)));
+  }
+
+  function atBottom() {
+    return log.scrollHeight - log.scrollTop - log.clientHeight < 40;
+  }
+
+  function counted() {
+    frame.count(C.lines(lines.length));
+  }
+
+  function render() {
+    const shown = lines.filter(shows);
+    counted();
+    if (shown.length === 0) {
+      let empty;
+      if (lines.length === 0) empty = C.empty;
+      else if (search) empty = C.noMatch(lines.length, find.value.trim());
+      else if (filter === 'problems') empty = C.noProblems;
+      else empty = C.noChat;
+      fill(log, h('p', { class: 'log-empty' }, empty));
+      return;
+    }
+    fill(log, shown.map(lineEl));
+    log.scrollTop = log.scrollHeight;
+  }
+
+  function addLine(line) {
+    if (line.seq <= last) return;
+    last = line.seq;
+    lines.push(line);
+    if (lines.length > KEEP) lines = lines.slice(-KEEP);
+    counted();
+    if (!shows(line)) return;
+    const stick = atBottom();
+    log.querySelector(':scope > .log-empty')?.remove();
+    log.append(lineEl(line));
+    while (log.childElementCount > KEEP) log.firstElementChild.remove();
+    if (stick) log.scrollTop = log.scrollHeight;
+  }
+
+  // ---- the command line ---------------------------------------------------------------------------------------
+
+  function drawPrompt() {
+    if (!info.rcon) {
+      fill(promptBox, h('p', { class: 'prompt-note' }, words(C.rconOff('{0}'), code(RCON_SETUP))));
+      return;
+    }
+    if (!info.running) {
+      fill(promptBox, h('p', { class: 'prompt-note' }, C.stopped));
+      return;
+    }
+    const input = h('input', {
+      class: 'prompt-input',
+      autocomplete: 'off',
+      spellcheck: 'false',
+      maxlength: '1400',
+      placeholder: C.placeholder,
+      'aria-label': C.command,
+      onkeydown: (e) => {
+        if (e.key === 'ArrowUp' && history.length) {
+          back = Math.min(back + 1, history.length - 1);
+          input.value = history[history.length - 1 - back];
+          e.preventDefault();
+        } else if (e.key === 'ArrowDown') {
+          back = Math.max(back - 1, -1);
+          input.value = back < 0 ? '' : history[history.length - 1 - back];
+          e.preventDefault();
+        }
+      },
+    });
+    const warning = h('div', { class: 'prompt-warning' });
+    const form = h('form', {
+      class: 'prompt',
+      onsubmit: (e) => {
+        e.preventDefault();
+        const command = input.value.trim().replace(/^\//, '');
+        if (!command) return;
+        if (/^stop\s*$/i.test(command) && !warning.firstChild) {
+          fill(warning, h('div', { class: 'confirm' },
+            h('span', null, C.confirmStop),
+            button(C.stopNow, () => {
+              fill(warning);
+              run(command, input);
+            }, 'danger'),
+            link(t.common.cancel, () => {
+              fill(warning);
+              input.focus();
+            })));
+          return;
+        }
+        fill(warning);
+        run(command, input);
+      },
+    }, h('span', { class: 'prompt-mark', 'aria-hidden': 'true' }, '/'), input, h('button', { type: 'submit', class: 'button small' }, C.send));
+    fill(promptBox, warning, form);
+    input.focus({ preventScroll: true });
+  }
+
+  function special(cls, source, text) {
+    return h('div', { class: `log-line ${cls}` }, h('time', null, clockSeconds(Date.now())), sq('none'), h('span', { class: 'src' }, source), h('span', { class: 'msg' }, text));
+  }
+
+  async function run(command, input) {
+    if (history[history.length - 1] !== command) history.push(command);
+    while (history.length > 100) history.shift();
+    localStorage.setItem(HISTORY, JSON.stringify(history));
+    back = -1;
+    input.value = '';
+    log.querySelector(':scope > .log-empty')?.remove();
+    log.append(special('sent', C.you, `/${command}`));
+    log.scrollTop = log.scrollHeight;
+    try {
+      const r = await post('console', { command });
+      const answer = r.answer.trim();
+      log.append(special('answer', 'RCON', answer ? highlight(answer, players) : C.noAnswer));
+    } catch (err) {
+      log.append(special('answer bad', 'RCON', errorText(err)));
+    }
+    log.scrollTop = log.scrollHeight;
+    input.focus({ preventScroll: true });
+  }
+
+  // ---- loading and following ----------------------------------------------------------------------------------
+
+  async function load() {
+    try {
+      info = await get(`console?after=${last}`);
+      players = info.players ?? [];
+      for (const line of info.lines) {
+        if (line.seq > last) {
+          lines.push(line);
+          last = line.seq;
+        }
+      }
+      if (lines.length > KEEP) lines = lines.slice(-KEEP);
+      render();
+      drawPrompt();
+    } catch (err) {
+      fill(log, h('p', { class: 'log-empty error-text' }, errorText(err)));
+    }
+  }
+
+  const offLine = ctx.on('line', (line) => {
+    if (info) addLine(line);
+  });
+  let wasRunning = null;
+  const offState = ctx.on('state', (s) => {
+    const running = s.server.state === 'running';
+    if (info && running !== wasRunning) {
+      info.running = running;
+      drawPrompt();
+    }
+    wasRunning = running;
+  });
+
+  await load();
+  wasRunning = info?.running ?? null;
+  return () => {
+    offLine();
+    offState();
+  };
+}

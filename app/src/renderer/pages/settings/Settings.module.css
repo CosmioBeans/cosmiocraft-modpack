@@ -1,9 +1,8 @@
+/* Rows in a section's panel: panel.css gives them their spacing and the lines between them. */
 .memory {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding: 18px 0;
-  border-bottom: 1px solid var(--line);
 }
 
 .actions {
@@ -11,11 +10,6 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 12px 20px;
-}
-
-.server {
-  padding: 16px 0;
-  border-bottom: 1px solid var(--line);
 }
 
 .mono {
@@ -28,13 +22,21 @@
   gap: 12px;
 }
 
+/* Found files: a list with a line between items inside the section's frame; a long one scrolls. */
 .leftovers {
+  max-height: 280px;
   padding: 0;
+  overflow-y: auto;
+  border-block: 1px solid var(--row-line);
   list-style: none;
 }
 
 .leftover {
   padding: 8px 0;
+}
+
+.leftover + .leftover {
+  border-top: 1px solid var(--row-line);
 }
 
 .oldFolder {

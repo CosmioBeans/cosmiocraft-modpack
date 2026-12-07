@@ -4,7 +4,10 @@
   height: 100%;
 }
 
+/* The window never scrolls: the sidebar stays, and the page scrolls in its own area (or fits it, see Page). */
 .main {
-  overflow-y: auto;
+  min-height: 0;
   padding: 56px 56px 48px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
