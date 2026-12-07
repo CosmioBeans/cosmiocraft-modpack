@@ -1,0 +1,73 @@
+// Writes the record of an install into cosmiocraft-installer.json (read with pack/installed.ts). The fields keep the
+// order and format the PowerShell menu and the earlier Windows app wrote, and every field the app doesn't know is
+// kept. The keys and settings the pack set ("defaults") are kept on an update; a first install starts them again,
+// so a record left from keys alone doesn't decide which keys the player changed.
+import { writeFileAtomic, type JsonObject } from '../files.ts';
+import { fileStep } from '../game/options.ts';
+import type { Log } from '../log.ts';
+import { readStateObject, stateFile } from '../pack/installed.ts';
+import type { LauncherId } from '../../shared/types.ts';
+
+/** What an install records. */
+export interface InstallRecord {
+  pack: string;
+  version: string;
+  launcher: LauncherId;
+  /** Every mod file the pack put in the mods folder. */
+  installed: readonly string[];
+  /** The extras chosen, by slug. */
+  extras: readonly string[];
+  /** Every extra the player has been asked about, by slug. */
+  extrasOffered: readonly string[];
+  now: Date;
+}
+
+const KNOWN_FIELDS = new Set([
+  'pack',
+  'version',
+  'launcher',
+  'updated',
+  'installed',
+  'extras',
+  'extras_offered',
+  'defaults',
+]);
+
+/** "2026-12-05T13:04:05" in the computer's own time, as the earlier apps wrote it. */
+export function localTimestamp(now: Date): string {
+  const two = (n: number) => String(n).padStart(2, '0');
+  const day = `${String(now.getFullYear())}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
+  return `${day}T${two(now.getHours())}:${two(now.getMinutes())}:${two(now.getSeconds())}`;
+}
+
+/** The file's new contents after an install, from what it held before (null for none). */
+export function recordInstall(before: JsonObject | null, record: InstallRecord): JsonObject {
+  const next: JsonObject = {
+    pack: record.pack,
+    version: record.version,
+    launcher: record.launcher,
+    updated: localTimestamp(record.now),
+    installed: [...record.installed],
+    extras: [...record.extras],
+    extras_offered: [...record.extrasOffered],
+  };
+  // A list of one written as a plain string still counts as a mod list.
+  const wasInstall =
+    before !== null && (Array.isArray(before.installed) || typeof before.installed === 'string');
+  if (wasInstall && before.defaults !== undefined) next.defaults = before.defaults;
+  for (const [key, value] of Object.entries(before ?? {})) {
+    if (!KNOWN_FIELDS.has(key)) next[key] = value;
+  }
+  return next;
+}
+
+/** Records an install in a game folder. Throws GameFileError when the file can't be written. */
+export async function saveInstallRecord(
+  gameDir: string,
+  record: InstallRecord,
+  log?: Log,
+): Promise<void> {
+  const file = stateFile(gameDir);
+  const next = recordInstall(await readStateObject(gameDir, log), record);
+  await fileStep(file, () => writeFileAtomic(file, JSON.stringify(next, null, 2) + '\n'));
+}

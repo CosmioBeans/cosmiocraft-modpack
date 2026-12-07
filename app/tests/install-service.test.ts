@@ -1,0 +1,237 @@
+// Installing and reinstalling through the service, as the screens do: prepare, then run, with another launcher's
+// folder (so neither Java nor NeoForge's installer is needed).
+import { createHash } from 'node:crypto';
+import { mkdir, readdir, rm, writeFile } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
+import { describe, expect, it, vi } from 'vitest';
+import { fakeHttp, tempFolder } from './helpers.ts';
+import { packFile, releaseJson } from './pack-fixtures.ts';
+import { userDirs } from '../src/core/game/folders.ts';
+import type { SystemProbe } from '../src/core/game/running.ts';
+import type { DownloadOptions } from '../src/core/http.ts';
+import type { InstallEnv } from '../src/core/install/installer.ts';
+import type { JavaFinder } from '../src/core/install/java.ts';
+import { packDataFromTexts } from '../src/core/pack/data.ts';
+import type { PackSource } from '../src/core/pack/source.ts';
+import { createService } from '../src/core/service.ts';
+import { SettingsStore } from '../src/core/settings.ts';
+
+const GB = 1024 ** 3;
+// The folder checks follow the system's own paths, so the test runs as this computer's system.
+const PLATFORM =
+  process.platform === 'win32' ? 'windows' : process.platform === 'darwin' ? 'mac' : 'linux';
+
+function makePack() {
+  const files = new Map<string, Buffer>();
+  const mods = [
+    { slug: 'alpha', extra: false, requires: [] as string[] },
+    { slug: 'beta', extra: false, requires: [] },
+    { slug: 'gamma', extra: true, requires: [] },
+  ].map((m) => {
+    const bytes = Buffer.from(`${m.slug} v1`);
+    const url = `https://cdn.modrinth.com/data/${m.slug}/${m.slug}.jar`;
+    files.set(url, bytes);
+    return {
+      name: m.slug.toUpperCase(),
+      slug: m.slug,
+      version: '1',
+      filename: `${m.slug}.jar`,
+      url,
+      sha512: createHash('sha512').update(bytes).digest('hex'),
+      size: bytes.length,
+      side: 'both',
+      status: m.extra ? 'optional' : 'included',
+      requires: m.requires,
+      notes: m.extra ? 'An extra.' : '',
+    };
+  });
+  const data = packDataFromTexts(
+    {
+      'release.json': releaseJson('1.0.0'),
+      'mods.json': JSON.stringify({ name: 'CosmioCraft', minecraft: '1.21.1', mods }),
+      'keybinds.json': packFile('keybinds.json'),
+      'settings.json': packFile('settings.json'),
+    },
+    '99.0.0',
+  );
+  return { data, files };
+}
+
+async function setUp() {
+  const home = await tempFolder();
+  const instance = join(home, 'PrismLauncher', 'instances', 'Pack', 'minecraft');
+  await mkdir(instance, { recursive: true });
+  const settings = await SettingsStore.open(join(home, 'settings.json'));
+  const pack = makePack();
+  const http = fakeHttp({
+    download: async (url: string, file: string, options: DownloadOptions) => {
+      const bytes = pack.files.get(url);
+      if (bytes === undefined) throw new Error(`No ${url}`);
+      options.onProgress?.(bytes.length, bytes.length);
+      await mkdir(dirname(file), { recursive: true });
+      await writeFile(file, bytes);
+    },
+  });
+  const probe: SystemProbe = {
+    run: () => Promise.resolve({ code: 1, stdout: '' }),
+    proc: {
+      readdir: () => Promise.resolve([]),
+      readFile: () => Promise.reject(new Error('none')),
+      readlink: () => Promise.reject(new Error('none')),
+    },
+    heldElsewhere: () => Promise.resolve(false),
+    wait: () => Promise.resolve(),
+    ownPid: 1,
+    systemRoot: 'C:/Windows',
+  };
+  const installEnv: InstallEnv = {
+    http,
+    log: { info: vi.fn(), warn: vi.fn() },
+    probe,
+    java: {} as JavaFinder,
+    neoForge: () => Promise.reject(new Error('NeoForge only runs for the two launchers')),
+    cacheDir: join(home, 'cache'),
+    computer: { totalMemoryBytes: 16 * GB, cpuCores: 8 },
+    now: () => new Date(2026, 11, 6, 12, 0, 0),
+    freeBytes: () => Promise.resolve(null),
+  };
+  const emit = vi.fn();
+  const showItem = vi.fn();
+  const trash = vi.fn((path: string) => rm(path, { recursive: true, force: true }));
+  const handlers = createService({
+    appInfo: { version: '0.2.0', platform: PLATFORM, systemLanguage: 'en' },
+    settings,
+    http,
+    log: { info: vi.fn(), warn: vi.fn() },
+    packSource: {
+      loadLatest: () =>
+        Promise.resolve({ data: pack.data, release: null, problem: null, appMin: null }),
+      findVersion: () => Promise.resolve({ version: '1.0.0' }),
+      load: () => Promise.resolve(pack.data),
+      loadNewestCached: () => Promise.resolve(null),
+    } as unknown as PackSource,
+    dirs: userDirs(PLATFORM, home, { APPDATA: join(home, 'AppData', 'Roaming') }),
+    probe,
+    emit,
+    installEnv,
+    pickFolder: () => Promise.resolve(instance),
+    showItem,
+    openFolder: vi.fn(() => Promise.resolve()),
+    trash,
+    places: { documents: join(home, 'Documents'), userFolders: [], temp: null, localAppData: null },
+    logFolder: join(home, 'logs'),
+    reportFolders: { desktop: null, downloads: join(home, 'Downloads') },
+    computer: { totalMemoryBytes: 16 * GB, cpuCores: 8, system: 'Linux' },
+    openLink: vi.fn(),
+  });
+  return { handlers, instance, settings, emit, showItem, trash };
+}
+
+describe('installing from the screens', () => {
+  it('previews, installs with the chosen extra, and remembers the game folder', async () => {
+    const { handlers, instance, settings, emit } = await setUp();
+    expect(await handlers['setup:pick-folder']()).toEqual({ ok: true, gameDir: instance });
+
+    const preview = await handlers['install:prepare']({
+      kind: 'install',
+      launcher: 'other',
+      gameDir: instance,
+      extras: [],
+    });
+    if (!preview.ok) throw new Error(preview.problem);
+    expect(preview.value).toMatchObject({
+      kind: 'install',
+      version: '1.0.0',
+      installedVersion: null,
+      files: 2,
+      neoForge: false,
+      problems: [],
+    });
+    expect(preview.value.extraChoices).toEqual([
+      expect.objectContaining({ slug: 'gamma', note: 'An extra.', chosen: false }),
+    ]);
+
+    const result = await handlers['install:run']({ extras: ['gamma'] });
+    expect(result).toMatchObject({ ok: true, value: { kind: 'install', added: 3 } });
+    expect((await readdir(join(instance, 'mods'))).sort()).toEqual([
+      'alpha.jar',
+      'beta.jar',
+      'gamma.jar',
+    ]);
+    expect(settings.current).toMatchObject({ gameDir: instance, launcher: 'other' });
+    expect(emit).toHaveBeenCalledWith(
+      'task:progress',
+      expect.objectContaining({ task: 'install' }),
+    );
+
+    // Installed, the same version is a repair, and a change of extras takes one out.
+    const repair = await handlers['install:prepare']({ kind: 'repair' });
+    expect(repair).toMatchObject({ ok: true, value: { kind: 'repair', files: 0, keep: 3 } });
+    const fewer = await handlers['install:prepare']({ kind: 'extras', extras: [] });
+    expect(fewer).toMatchObject({ ok: true, value: { move: 1 } });
+    expect(await handlers['install:run']({})).toMatchObject({ ok: true });
+    expect((await readdir(join(instance, 'mods'))).sort()).toEqual(['alpha.jar', 'beta.jar']);
+  });
+
+  it('reinstalls from scratch, brings the worlds and extras back, and removes the old folder later', async () => {
+    const { handlers, instance, showItem, trash } = await setUp();
+    expect(await handlers['reinstall:info']()).toEqual({
+      ok: true,
+      value: { state: 'not-installed', oldFolders: [] },
+    });
+    await handlers['install:prepare']({
+      kind: 'install',
+      launcher: 'other',
+      gameDir: instance,
+      extras: [],
+    });
+    await handlers['install:run']({ extras: ['gamma'] });
+    await mkdir(join(instance, 'saves', 'World'), { recursive: true });
+    await writeFile(join(instance, 'saves', 'World', 'level.dat'), 'my world');
+    // A damaged mod, which the fresh install replaces.
+    await writeFile(join(instance, 'mods', 'beta.jar'), 'broken');
+    expect(await handlers['reinstall:info']()).toEqual({
+      ok: true,
+      value: { state: 'ready', oldFolders: [] },
+    });
+
+    const outcome = await handlers['reinstall:run']();
+    if (!outcome.ok) throw new Error(outcome.problem);
+    expect(outcome.value.version).toBe('1.0.0');
+    expect((await readdir(join(instance, 'mods'))).sort()).toEqual([
+      'alpha.jar',
+      'beta.jar',
+      'gamma.jar',
+    ]);
+    expect(await readdir(join(instance, 'saves'))).toEqual(['World']);
+
+    const info = await handlers['reinstall:info']();
+    if (!info.ok) throw new Error(info.problem);
+    expect(info.value.oldFolders).toEqual([outcome.value.oldFolder]);
+    await handlers['reinstall:show-old'](outcome.value.oldFolder);
+    expect(showItem).toHaveBeenCalledWith(outcome.value.oldFolder);
+    // Only a folder a reinstall set aside: never one the screens make up.
+    await expect(handlers['reinstall:show-old'](instance)).rejects.toThrow();
+    await expect(handlers['reinstall:remove-old'](instance)).rejects.toThrow();
+    expect(trash).not.toHaveBeenCalled();
+
+    expect(await handlers['reinstall:remove-old'](outcome.value.oldFolder)).toEqual({
+      ok: true,
+      value: [],
+    });
+    expect(trash).toHaveBeenCalledWith(outcome.value.oldFolder);
+  });
+
+  it('runs only what was prepared, and refuses a folder the player never picked', async () => {
+    const { handlers } = await setUp();
+    expect(await handlers['install:run']({})).toEqual({ ok: false, problem: 'unknown' });
+    await expect(
+      handlers['install:prepare']({
+        kind: 'install',
+        launcher: 'other',
+        gameDir: '/no/such/folder',
+        extras: [],
+      }),
+    ).rejects.toThrow();
+  });
+});

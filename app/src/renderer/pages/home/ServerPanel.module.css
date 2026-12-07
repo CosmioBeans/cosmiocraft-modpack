@@ -1,0 +1,66 @@
+.server {
+  display: flex;
+  flex: 2 1 280px;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  max-width: 420px;
+  padding-top: 12px;
+}
+
+.heading {
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+}
+
+.addressRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 16px;
+}
+
+.address {
+  font: 500 16px/1.4 var(--font-mono);
+  overflow-wrap: anywhere;
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.players {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 0 0 0 18px;
+  list-style: none;
+  overflow-wrap: anywhere;
+}
+
+.more {
+  color: var(--text-2);
+}
+
+.motd {
+  color: var(--text-2);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}

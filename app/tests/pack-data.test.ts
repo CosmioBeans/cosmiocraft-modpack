@@ -1,0 +1,274 @@
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { readZip } from '../src/core/archive/zip.ts';
+import { isAllowedUrl } from '../src/core/http.ts';
+import {
+  coreMods,
+  extraMods,
+  isSafeRelativePath,
+  missingRequirements,
+  PACK_FILES,
+  packDataFromTexts,
+  packDataFromZip,
+  PackDataError,
+  readKeybinds,
+  readMods,
+  readPackData,
+  readRelease,
+  readSettings,
+  savePackData,
+  wantedMods,
+  type PackFileName,
+} from '../src/core/pack/data.ts';
+import { tempFolder } from './helpers.ts';
+import { packTexts, releaseJson, releaseZip } from './pack-fixtures.ts';
+
+const APP = '0.2.0';
+
+const mod = (fields: Record<string, unknown>) =>
+  JSON.stringify({
+    name: 'CosmioCraft',
+    minecraft: '1.21.1',
+    mods: [
+      {
+        name: 'Plain',
+        slug: 'plain',
+        filename: 'plain.jar',
+        url: 'https://cdn.modrinth.com/plain.jar',
+        sha512: 'a'.repeat(128),
+        size: 1,
+        side: 'both',
+        status: 'included',
+        ...fields,
+      },
+    ],
+  });
+
+const problemOf = (run: () => unknown): string | null => {
+  try {
+    run();
+    return null;
+  } catch (error) {
+    if (error instanceof PackDataError) return error.problem;
+    throw error;
+  }
+};
+
+describe('the pack data', () => {
+  it('reads the real pack files', () => {
+    const data = packDataFromTexts(packTexts(), APP);
+    expect(data.release.version).toBe('1.0.2');
+    expect(data.release.format).toBe(1);
+    expect(data.release.clientJava).toBe('21');
+    expect(data.mods.name).toBe('CosmioCraft');
+    expect(data.mods.minecraft).toBe(data.release.minecraft);
+    expect(coreMods(data).length).toBeGreaterThan(50);
+    expect(extraMods(data).length).toBeGreaterThan(0);
+    expect(data.keybinds.keys.length).toBeGreaterThan(0);
+    expect(data.keybinds.optionsVersion).toBeGreaterThan(0);
+    expect(data.keybinds.sharedKeys).toContain('key.keyboard.space');
+    expect(new RegExp(data.keybinds.notClashes ?? '', 'i').test('key.jei.showRecipe')).toBe(true);
+    expect(data.settings.client.length).toBeGreaterThan(0);
+  });
+
+  it('has every player mod from a site the app may use', () => {
+    const data = packDataFromTexts(packTexts(), APP);
+    for (const m of [...coreMods(data), ...extraMods(data)]) {
+      expect(isAllowedUrl(m.url), `${m.name} ${m.url}`).toBe(true);
+      expect(m.size, m.name).toBeGreaterThan(0);
+    }
+  });
+
+  it('gives a game the core mods and the chosen extras, with what they need', () => {
+    const data = packDataFromTexts(packTexts(), APP);
+    const slugs = new Set(data.mods.mods.map((m) => m.slug));
+    for (const extra of extraMods(data)) {
+      for (const needed of extra.requires) expect(slugs, extra.slug).toContain(needed);
+    }
+    const extra = extraMods(data)[0];
+    expect(extra).toBeDefined();
+    const without = wantedMods(data, []);
+    const withExtra = wantedMods(data, [extra?.slug.toUpperCase() ?? '']);
+    expect(without).toEqual(coreMods(data));
+    expect(withExtra.length).toBe(without.length + 1);
+    expect(missingRequirements(withExtra)).toEqual([]);
+
+    const first = without[0];
+    if (first === undefined) throw new Error('No core mods');
+    const lonely = { ...first, slug: 'lonely', requires: ['nowhere'] };
+    expect(missingRequirements([lonely])).toEqual([{ mod: lonely, needs: 'nowhere' }]);
+  });
+
+  it('asks for a newer app when the release says so', () => {
+    for (const [extra, appMin] of [
+      [{ format: 3 }, null],
+      [{ format: 2, app_min: '99.0.0' }, '99.0.0'],
+    ] as const) {
+      try {
+        packDataFromTexts(packTexts(releaseJson('2.0.0', extra)), APP);
+        expect.unreachable();
+      } catch (error) {
+        expect(error).toMatchObject({ problem: 'needs-newer-app', packVersion: '2.0.0', appMin });
+      }
+    }
+    // A newer format is noticed even when the rest of release.json reads differently.
+    const strange = JSON.stringify({ version: '3.0.0', format: 9 });
+    expect(problemOf(() => packDataFromTexts(packTexts(strange), APP))).toBe('needs-newer-app');
+  });
+
+  it('reads format 2 when the app is new enough', () => {
+    const data = packDataFromTexts(
+      packTexts(releaseJson('1.1.0', { format: 2, app_min: '0.0.1' })),
+      APP,
+    );
+    expect(data.release).toMatchObject({ format: 2, appMin: '0.0.1' });
+  });
+
+  it('needs all four files', () => {
+    const texts: Partial<Record<PackFileName, string>> = packTexts();
+    delete texts['keybinds.json'];
+    expect(problemOf(() => packDataFromTexts(texts, APP))).toBe('missing');
+  });
+
+  it('refuses a release.json without what the app needs', () => {
+    expect(problemOf(() => readRelease('not json'))).toBe('bad-data');
+    expect(problemOf(() => readRelease('[]'))).toBe('bad-data');
+    expect(problemOf(() => readRelease(releaseJson('1.0.0', { neoforge: null })))).toBe('bad-data');
+    expect(problemOf(() => readRelease(releaseJson('1.0.0', { format: 1.5 })))).toBe('bad-data');
+    expect(problemOf(() => readRelease(releaseJson('1.0.0', { repository: 'x' })))).toBe(
+      'bad-data',
+    );
+    expect(readRelease(String.fromCharCode(0xfeff) + releaseJson()).version).toBe('1.0.2');
+  });
+
+  it('refuses mod file names the app would not write', () => {
+    for (const fileName of [
+      '../evil.jar',
+      'sub\\evil.jar',
+      'sub/evil.jar',
+      'CON.jar',
+      'readme.txt',
+      'trailing.jar.',
+      'a:b.jar',
+    ]) {
+      expect(
+        problemOf(() => readMods(mod({ filename: fileName }))),
+        fileName,
+      ).toBe('bad-data');
+    }
+    expect(readMods(mod({})).mods[0]?.fileName).toBe('plain.jar');
+  });
+
+  it('refuses mods that are not https, have no checksum or size, or share a file name', () => {
+    expect(problemOf(() => readMods(mod({ url: 'http://cdn.modrinth.com/plain.jar' })))).toBe(
+      'bad-data',
+    );
+    expect(problemOf(() => readMods(mod({ sha512: 'abc' })))).toBe('bad-data');
+    expect(problemOf(() => readMods(mod({ size: -1 })))).toBe('bad-data');
+    expect(problemOf(() => readMods(mod({ size: '1' })))).toBe('bad-data');
+    const twice = JSON.parse(mod({})) as { mods: Record<string, unknown>[] };
+    twice.mods.push({ ...twice.mods[0], slug: 'other', filename: 'PLAIN.jar' });
+    expect(problemOf(() => readMods(JSON.stringify(twice)))).toBe('bad-data');
+    // A server-only mod may share a name with a player mod: they never meet in one folder.
+    twice.mods[1] = { ...twice.mods[1], side: 'server' };
+    expect(readMods(JSON.stringify(twice)).mods).toHaveLength(2);
+  });
+
+  it('reads sides and statuses it does not know as unknown', () => {
+    const read = readMods(mod({ side: 'Everywhere', status: 'Maybe', requires: ['a', '', 3] }));
+    expect(read.mods[0]).toMatchObject({ side: 'unknown', status: 'unknown', requires: ['a'] });
+  });
+
+  it('refuses setting files outside the game folder', () => {
+    for (const file of [
+      '../options.toml',
+      'C:/Windows/x.toml',
+      '/etc/x.toml',
+      'config/x.txt',
+      'config//x.toml',
+    ]) {
+      const settings = JSON.stringify({
+        client: [{ file, section: 'a', key: 'b', value: 'true' }],
+      });
+      expect(
+        problemOf(() => readSettings(settings)),
+        file,
+      ).toBe('bad-data');
+    }
+    const lineBreak = JSON.stringify({
+      server: [{ file: 'config/x.toml', section: '', key: 'b', value: 'true\nevil = 1' }],
+    });
+    expect(problemOf(() => readSettings(lineBreak))).toBe('bad-data');
+    expect(readSettings('{}')).toEqual({ client: [], server: [] });
+  });
+
+  it('tells safe relative paths', () => {
+    expect(isSafeRelativePath('config/x.toml')).toBe(true);
+    expect(isSafeRelativePath('config/sub/x.toml')).toBe(true);
+    expect(isSafeRelativePath('x.toml')).toBe(true);
+    expect(isSafeRelativePath('config/../x.toml')).toBe(false);
+    expect(isSafeRelativePath('config/./x.toml')).toBe(false);
+  });
+
+  it('refuses bad keys', () => {
+    const keys = (key: Record<string, unknown>, extra: Record<string, unknown> = {}) =>
+      JSON.stringify({
+        options_version: 1,
+        keys: [{ name: 'key.jump', key: 'key.keyboard.space', modifier: '', ...key }],
+        ...extra,
+      });
+    expect(problemOf(() => readKeybinds(keys({ modifier: 'META' })))).toBe('bad-data');
+    expect(problemOf(() => readKeybinds(keys({ name: 'key.jump:x' })))).toBe('bad-data');
+    expect(problemOf(() => readKeybinds(keys({ key: 'space' })))).toBe('bad-data');
+    expect(problemOf(() => readKeybinds(keys({}, { not_clashes: '(' })))).toBe('bad-data');
+    expect(problemOf(() => readKeybinds(keys({}, { shared_keys: [1] })))).toBe('bad-data');
+  });
+
+  it("gives older releases, which lack the clash rules, the rules of today's layout", () => {
+    const today = readKeybinds(packTexts()['keybinds.json']);
+    const older = readKeybinds(
+      JSON.stringify({
+        options_version: 3955,
+        keys: [{ name: 'key.jump', key: 'key.keyboard.space' }],
+      }),
+    );
+    expect(older.notClashes).toBe(today.notClashes);
+    expect(older.sharedKeys).toEqual(today.sharedKeys);
+  });
+});
+
+describe('pack data in files', () => {
+  it('is read from a release zip and kept in a folder', async () => {
+    const dir = await tempFolder();
+    const data = packDataFromZip(readZip(releaseZip(packTexts())), APP);
+    expect(data.release.version).toBe('1.0.2');
+
+    await savePackData(data, join(dir, 'cache'));
+    const again = await readPackData(join(dir, 'cache'), APP);
+    expect(again.mods.mods.length).toBe(data.mods.mods.length);
+    expect(again.texts['mods.json']).toBe(data.texts['mods.json']);
+    for (const name of PACK_FILES) {
+      expect(await readFile(join(dir, 'cache', name), 'utf8')).toBe(packTexts()[name]);
+    }
+  });
+
+  it('is missing from a zip with another pack name', () => {
+    const zip = readZip(releaseZip(packTexts(), 'SomethingElse'));
+    expect(problemOf(() => packDataFromZip(zip, APP))).toBe('missing');
+  });
+
+  it('is missing from a folder without the files', async () => {
+    const dir = await tempFolder();
+    await expect(readPackData(dir, APP)).rejects.toMatchObject({ problem: 'missing' });
+    await mkdir(join(dir, 'x'));
+    for (const [name, content] of Object.entries(packTexts())) {
+      await writeFile(join(dir, 'x', name), content);
+    }
+    await rm(join(dir, 'x', 'settings.json'));
+    await expect(readPackData(join(dir, 'x'), APP)).rejects.toMatchObject({
+      problem: 'missing',
+      file: 'settings.json',
+    });
+  });
+});

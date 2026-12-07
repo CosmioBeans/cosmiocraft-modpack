@@ -27,8 +27,7 @@ ROOT = os.path.dirname(TOOLS)
 CACHE = os.path.join(ROOT, "downloads")
 # Where the pack's files may come from, and what a mod file may be called. tools/build-release.py checks mods.json
 # against these same rules, and the app and the server updaters refuse anything else too: a new site also goes in the
-# app's Downloader (app/src/CosmioCraft/Net/Downloader.cs), MOD_HOSTS in server/lib.sh and $AllowedHosts in
-# server/Common.ps1.
+# app's ALLOWED_HOSTS (app/src/core/http.ts), MOD_HOSTS in server/lib.sh and $AllowedHosts in server/Common.ps1.
 MOD_HOSTS = {"cdn.modrinth.com", "maven.ftb.dev"}
 LOADER_HOST = "maven.neoforged.net"
 JAR_NAME = re.compile(r'[^\\/:*?"<>|\x00-\x1f]+\.jar', re.IGNORECASE)

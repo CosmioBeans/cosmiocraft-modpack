@@ -6,8 +6,6 @@ dist/
 *.tar.gz
 *.mrpack
 __pycache__/
-app/**/bin/
-app/**/obj/
-artifacts/
-*.user
-.vs/
+app/node_modules/
+app/out/
+app/release/

@@ -1,0 +1,82 @@
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  min-height: 100%;
+  padding: 28px 24px 24px;
+  background: var(--sidebar);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.wordmark {
+  font: 600 24px/1 var(--font-display);
+}
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0;
+  list-style: none;
+}
+
+.navItem {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 40px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-2);
+  font: 400 16px/1.2 var(--font-body);
+  text-align: left;
+  cursor: pointer;
+}
+
+.navItem:hover {
+  color: var(--text);
+}
+
+.navMark {
+  flex: none;
+  width: 8px;
+  height: 8px;
+}
+
+.navItem[aria-current='page'] {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.navItem[aria-current='page'] .navMark {
+  background: var(--accent);
+}
+
+.foot {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: auto;
+}
+
+.version {
+  color: var(--text-3);
+  font: 500 14px/1.4 var(--font-mono);
+}
+
+/* A ready update of the app: one line and the restart, in the sidebar's own type. */
+.update {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  color: var(--text);
+  font: 500 14px/1.4 var(--font-body);
+}

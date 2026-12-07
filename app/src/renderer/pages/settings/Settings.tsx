@@ -1,0 +1,280 @@
+import { useState } from 'react';
+import { CleanupRow, ReinstallRow, UninstallRow } from './Fix.tsx';
+import styles from './Settings.module.css';
+import { getMemory, openGameFolder, setLanguage, setMemory } from '../../api.ts';
+import { useAppData } from '../../AppData.ts';
+import { Button, TextButton } from '../../design/Button.tsx';
+import { Choice } from '../../design/Choice.tsx';
+import { Page, Row, Section } from '../../design/Page.tsx';
+import { Slider } from '../../design/Slider.tsx';
+import { Status } from '../../design/Status.tsx';
+import { TEXTS, useTexts } from '../../texts/index.tsx';
+import { useRequest } from '../../useRequest.ts';
+import { AddressForm } from '../home/ServerPanel.tsx';
+import { LANGUAGES, type ActionProblem, type MemoryInfo } from '../../../shared/types.ts';
+
+export function Settings() {
+  const t = useTexts();
+  const { info, settings } = useAppData();
+
+  return (
+    <Page title={t.settings.title}>
+      <Section title={t.settings.game}>
+        <Row
+          label={t.settings.launcher}
+          detail={
+            settings.launcher === null
+              ? t.settings.noLauncher
+              : t.settings.launcherNames[settings.launcher]
+          }
+        />
+        <GameFolderRow />
+        <MemoryRow />
+      </Section>
+
+      <Section title={t.settings.server}>
+        <ServerRow />
+      </Section>
+
+      <Section title={t.settings.app}>
+        <LanguageRow />
+        <Row label={t.settings.version} detail={info.version} mono />
+      </Section>
+
+      <Section title={t.settings.fix}>
+        <CleanupRow />
+        <ReinstallRow />
+        <UninstallRow />
+      </Section>
+    </Page>
+  );
+}
+
+/** Every language by its own name; the app starts in the computer's language until one is picked here. */
+function LanguageRow() {
+  const t = useTexts();
+  const { language, updateSettings } = useAppData();
+
+  return (
+    <Row label={t.settings.language}>
+      <Choice
+        label={t.settings.language}
+        layout="grid"
+        value={language}
+        options={LANGUAGES.map((l) => ({ value: l, label: TEXTS[l].languageName, lang: l }))}
+        onChange={(l) => {
+          void setLanguage(l).then(updateSettings);
+        }}
+      />
+    </Row>
+  );
+}
+
+function GameFolderRow() {
+  const t = useTexts();
+  const { info, settings } = useAppData();
+  const [opened, setOpened] = useState(false);
+  const [problem, setProblem] = useState<ActionProblem | null>(null);
+  const folder = settings.gameDir;
+
+  const open = async () => {
+    setProblem(null);
+    setOpened(false);
+    try {
+      const outcome = await openGameFolder();
+      if (outcome.ok) setOpened(true);
+      else setProblem(outcome.problem);
+    } catch {
+      setProblem('unknown');
+    }
+  };
+
+  return (
+    <Row
+      label={t.settings.gameFolder}
+      detail={folder ?? t.settings.noGameFolder}
+      mono={folder !== null}
+      action={
+        folder === null ? undefined : (
+          <TextButton
+            onClick={() => {
+              void open();
+            }}
+          >
+            {t.settings.openFolder}
+          </TextButton>
+        )
+      }
+    >
+      {opened && (
+        <Status tone="good" live>
+          {t.settings.opened[info.platform]}
+        </Status>
+      )}
+      {problem !== null && (
+        <div role="alert">
+          <Status tone="danger">{t.problems[problem]}</Status>
+        </div>
+      )}
+    </Row>
+  );
+}
+
+function MemoryRow() {
+  const t = useTexts();
+  const request = useRequest(getMemory);
+  const [after, setAfter] = useState<MemoryInfo | null>(null);
+  const memory = after ?? request.value;
+
+  if (memory === undefined) {
+    return (
+      <Row
+        label={t.settings.memory}
+        detail={request.status === 'failed' ? t.problems.unknown : t.settings.memoryLoading}
+      />
+    );
+  }
+  if (!memory.canSet) {
+    return (
+      <Row
+        label={t.settings.memory}
+        detail={t.settings.memoryElsewhere(memory.suggestedGb, memory.computerGb)}
+      />
+    );
+  }
+  if (memory.gameGb === null) {
+    return <Row label={t.settings.memory} detail={t.settings.memoryNoProfile} />;
+  }
+  return (
+    <MemorySlider key={memory.gameGb} memory={memory} gameGb={memory.gameGb} onSaved={setAfter} />
+  );
+}
+
+interface MemorySliderProps {
+  memory: MemoryInfo;
+  /** What the launcher gives the game now. */
+  gameGb: number;
+  onSaved: (memory: MemoryInfo) => void;
+}
+
+/** The memory, slid to a size, then saved: a slide alone changes nothing. */
+function MemorySlider({ memory, gameGb, onSaved }: MemorySliderProps) {
+  const t = useTexts();
+  const [gb, setGb] = useState(Math.min(memory.maxGb, Math.max(memory.minGb, gameGb)));
+  const [busy, setBusy] = useState(false);
+  const [saved, setSaved] = useState<number | null>(null);
+  const [problem, setProblem] = useState<ActionProblem | null>(null);
+  const changed = gb !== gameGb;
+
+  const verdict =
+    gb < memory.suggestedGb - 1
+      ? { tone: 'warning' as const, text: t.settings.memoryLow }
+      : gb > memory.suggestedGb + 2
+        ? { tone: 'warning' as const, text: t.settings.memoryHigh }
+        : { tone: 'good' as const, text: t.settings.memoryRight(memory.computerGb) };
+
+  const save = async () => {
+    setBusy(true);
+    setProblem(null);
+    try {
+      const outcome = await setMemory(gb);
+      if (outcome.ok) {
+        setSaved(gb);
+        onSaved(outcome.value);
+      } else {
+        setProblem(outcome.problem);
+      }
+    } catch {
+      setProblem('unknown');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className={styles.memory}>
+      <Slider
+        label={t.settings.memory}
+        value={gb}
+        min={memory.minGb}
+        max={memory.maxGb}
+        shown={t.settings.gb(gb)}
+        disabled={busy}
+        onChange={(value) => {
+          setGb(value);
+          setSaved(null);
+        }}
+        note={<Status tone={verdict.tone}>{verdict.text}</Status>}
+      />
+      {changed && (
+        <div className={styles.actions}>
+          <Button
+            tone="primary"
+            disabled={busy}
+            onClick={() => {
+              void save();
+            }}
+          >
+            {busy ? t.settings.saving : t.settings.save}
+          </Button>
+          <TextButton
+            disabled={busy}
+            onClick={() => {
+              setGb(gameGb);
+              setProblem(null);
+            }}
+          >
+            {t.settings.undo}
+          </TextButton>
+        </div>
+      )}
+      {saved !== null && !changed && (
+        <Status tone="good" live>
+          {t.settings.memorySaved(saved)}
+        </Status>
+      )}
+      {problem !== null && (
+        <div role="alert">
+          <Status tone="danger">{t.problems[problem]}</Status>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function ServerRow() {
+  const t = useTexts();
+  const { settings } = useAppData();
+  const [editing, setEditing] = useState(false);
+  const address = settings.serverAddress;
+
+  if (editing || address === null) {
+    return (
+      <div className={styles.server}>
+        <AddressForm
+          initial={address ?? ''}
+          canCancel={address !== null}
+          onDone={() => {
+            setEditing(false);
+          }}
+        />
+      </div>
+    );
+  }
+  return (
+    <Row
+      label={t.settings.serverAddress}
+      detail={address}
+      mono
+      action={
+        <TextButton
+          onClick={() => {
+            setEditing(true);
+          }}
+        >
+          {t.settings.change}
+        </TextButton>
+      }
+    />
+  );
+}

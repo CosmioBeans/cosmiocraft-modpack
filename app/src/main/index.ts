@@ -1,0 +1,207 @@
+// The app's main process: starts the core, connects it to the screens, and opens the window.
+import { app, BrowserWindow, dialog, Menu, net, session, shell } from 'electron';
+import { availableParallelism, homedir, release, totalmem, type as osType } from 'node:os';
+import { join, resolve } from 'node:path';
+import { createAppUpdater, type AppInstall } from '../core/app-update/updater.ts';
+import { earlierAppSettingsFile, readEarlierAppSettings } from '../core/earlier-app.ts';
+import { userDirs } from '../core/game/folders.ts';
+import { createSystemProbe } from '../core/game/running.ts';
+import { createHttp } from '../core/http.ts';
+import { createInstallEnv } from '../core/install/installer.ts';
+import { createFileLog } from '../core/log.ts';
+import { createPackSource } from '../core/pack/source.ts';
+import { createService } from '../core/service.ts';
+import { SettingsStore } from '../core/settings.ts';
+import { APP_NAME } from '../shared/app.ts';
+import type { Emit } from '../shared/ipc.ts';
+import { matchLanguage, type AppInfo, type Platform } from '../shared/types.ts';
+import { connectRequests } from './ipc.ts';
+import { lockDown } from './security.ts';
+import { appPageUrl, createMainWindow, devServerUrl } from './window.ts';
+
+// The same data folder in development and in the installed app.
+app.setName(APP_NAME);
+
+function platform(): Platform {
+  if (process.platform === 'win32') return 'windows';
+  if (process.platform === 'darwin') return 'mac';
+  return 'linux';
+}
+
+async function start(): Promise<void> {
+  const log = createFileLog(app.getPath('logs'));
+  log.info(`${APP_NAME} ${app.getVersion()} on ${process.platform} ${process.arch}`);
+  lockDown(session.defaultSession, devServerUrl());
+
+  const localAppData = process.env.LOCALAPPDATA;
+  const settings = await SettingsStore.open(
+    join(app.getPath('userData'), 'settings.json'),
+    async () =>
+      platform() === 'windows' && localAppData !== undefined
+        ? await readEarlierAppSettings(earlierAppSettingsFile(localAppData))
+        : null,
+  );
+
+  const appInfo: AppInfo = {
+    version: app.getVersion(),
+    platform: platform(),
+    systemLanguage: matchLanguage(app.getPreferredSystemLanguages()),
+  };
+  const http = createHttp({
+    userAgent: `CosmioCraft-App/${appInfo.version}`,
+    fetch: (url, init) => net.fetch(url, init),
+  });
+  // Electron's own appData is ~/.config on Linux, but launchers keep their files in the XDG data folder, which
+  // userDirs works out the same way they do.
+  const dirs = userDirs(appInfo.platform, homedir(), process.env);
+  const computer = { totalMemoryBytes: totalmem(), cpuCores: availableParallelism() };
+  const probe = createSystemProbe(process.env.SystemRoot);
+  const emit: Emit = (event, payload) => {
+    for (const window of BrowserWindow.getAllWindows()) window.webContents.send(event, payload);
+  };
+  const updater = createAppUpdater({
+    http,
+    log,
+    current: appInfo.version,
+    platform: appInfo.platform,
+    arch: process.arch,
+    install: appInstall(),
+    folder: join(app.getPath('userData'), 'updates'),
+    pid: process.pid,
+    onChange: (state) => {
+      emit('app-update:state', state);
+    },
+  });
+  const handlers = createService({
+    appInfo,
+    settings,
+    log,
+    http,
+    packSource: createPackSource({
+      http,
+      cacheDir: join(app.getPath('userData'), 'cache', 'packs'),
+      appVersion: appInfo.version,
+      log,
+    }),
+    dirs,
+    probe,
+    emit,
+    installEnv: createInstallEnv({
+      http,
+      log,
+      probe,
+      dirs,
+      folders: {
+        java: join(app.getPath('userData'), 'java'),
+        cache: join(app.getPath('userData'), 'cache'),
+        logs: app.getPath('logs'),
+        temp: app.getPath('temp'),
+      },
+      environment: process.env,
+      arch: process.arch,
+      computer,
+    }),
+    pickFolder: async () => {
+      const window = BrowserWindow.getFocusedWindow();
+      const options = { properties: ['openDirectory' as const] };
+      const answer =
+        window === null
+          ? await dialog.showOpenDialog(options)
+          : await dialog.showOpenDialog(window, options);
+      return answer.canceled ? null : (answer.filePaths[0] ?? null);
+    },
+    openLink: (url) => shell.openExternal(url),
+    showItem: (path) => {
+      shell.showItemInFolder(path);
+    },
+    trash: (path) => shell.trashItem(path),
+    places: {
+      documents: app.getPath('documents'),
+      userFolders: [app.getPath('downloads'), desktopFolder(), app.getPath('documents')].filter(
+        (folder): folder is string => folder !== null,
+      ),
+      temp: app.getPath('temp'),
+      localAppData: appInfo.platform === 'windows' ? (process.env.LOCALAPPDATA ?? null) : null,
+    },
+    openFolder: async (path) => {
+      // Electron answers with an error message, or an empty one when the folder opened.
+      const error = await shell.openPath(path);
+      if (error !== '') throw new Error(error);
+    },
+    logFolder: app.getPath('logs'),
+    reportFolders: { desktop: desktopFolder(), downloads: app.getPath('downloads') },
+    computer: { ...computer, system: `${osType()} ${release()}` },
+    appUpdate: {
+      updater,
+      restart: (relaunch) => {
+        if (relaunch !== null) app.relaunch({ execPath: relaunch, args: [] });
+        app.quit();
+      },
+    },
+  });
+  connectRequests(handlers, appPageUrl(), log);
+
+  // Windows and Linux need no menu. A Mac app needs one for Quit, Hide and copy and paste.
+  Menu.setApplicationMenu(platform() === 'mac' ? Menu.buildFromTemplate(macMenu()) : null);
+  createMainWindow();
+
+  // A ready update also goes in when the player closes the app, so the next start is the new version.
+  app.on('will-quit', () => {
+    updater.install(false);
+  });
+  setTimeout(() => void updater.check(), UPDATE_FIRST_LOOK_MS);
+  setInterval(() => void updater.check(), UPDATE_LOOK_EVERY_MS);
+}
+
+/** The first look for a newer app waits until the app has settled; after that it looks every six hours. */
+const UPDATE_FIRST_LOOK_MS = 10_000;
+const UPDATE_LOOK_EVERY_MS = 6 * 60 * 60 * 1000;
+
+/** How this copy was installed; null for a development build, which never updates itself. */
+function appInstall(): AppInstall | null {
+  if (!app.isPackaged) return null;
+  switch (platform()) {
+    case 'windows':
+      return { kind: 'windows' };
+    case 'mac': {
+      // The app runs from CosmioCraft.app/Contents/MacOS/CosmioCraft.
+      const bundle = resolve(process.execPath, '..', '..', '..');
+      return bundle.endsWith('.app') ? { kind: 'mac', bundle } : null;
+    }
+    case 'linux': {
+      const file = process.env.APPIMAGE;
+      return file === undefined || file === '' ? null : { kind: 'appimage', file };
+    }
+  }
+}
+
+/** Some Linux systems have no desktop folder; Electron then throws. */
+function desktopFolder(): string | null {
+  try {
+    return app.getPath('desktop');
+  } catch {
+    return null;
+  }
+}
+
+function macMenu(): Electron.MenuItemConstructorOptions[] {
+  return [{ role: 'appMenu' }, { role: 'editMenu' }, { role: 'windowMenu' }];
+}
+
+if (!app.requestSingleInstanceLock()) {
+  app.quit();
+} else {
+  app.on('second-instance', () => {
+    const window = BrowserWindow.getAllWindows()[0];
+    if (window === undefined) return;
+    if (window.isMinimized()) window.restore();
+    window.focus();
+  });
+  app.on('window-all-closed', () => {
+    if (process.platform !== 'darwin') app.quit();
+  });
+  app.on('activate', () => {
+    if (BrowserWindow.getAllWindows().length === 0) createMainWindow();
+  });
+  void app.whenReady().then(start);
+}

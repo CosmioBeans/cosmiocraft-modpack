@@ -1,0 +1,51 @@
+# The app's installers, into release/: `npm run dist` builds the app, then the installer for the system it runs on.
+# The file names are fixed, because the app finds its own updates by them (src/core/app-update/release.ts).
+# Nothing is signed with a paid certificate: Windows and the Mac ask once, at the first install.
+appId: io.github.cosmiobeans.cosmiocraft
+productName: CosmioCraft
+copyright: Copyright (c) CosmioBeans
+directories:
+  # build/icon.png and build/icon-mac.png, drawn by `npm run icons`.
+  buildResources: build
+  output: release
+files:
+  - out/**/*
+  - package.json
+asar: true
+npmRebuild: false
+# Releases are made by .github/workflows/app-release.yml, not by electron-builder.
+publish: null
+
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+
+# One click, for this user only: no administrator rights, like the app's own updates.
+nsis:
+  oneClick: true
+  perMachine: false
+  artifactName: CosmioCraft-Setup.exe
+  shortcutName: CosmioCraft
+  deleteAppDataOnUninstall: false
+
+mac:
+  target:
+    # The .dmg is for the first install; the app updates itself from the .zip.
+    - target: dmg
+      arch: [arm64, x64]
+    - target: zip
+      arch: [arm64, x64]
+  category: public.app-category.games
+  icon: build/icon-mac.png
+  # Signed by the build itself (no paid certificate); Apple Silicon Macs need at least that to start an app.
+  identity: '-'
+  hardenedRuntime: false
+  artifactName: CosmioCraft-mac-${arch}.${ext}
+
+linux:
+  target:
+    - target: AppImage
+      arch: [x64]
+  category: Game
+  artifactName: CosmioCraft-linux-x86_64.AppImage

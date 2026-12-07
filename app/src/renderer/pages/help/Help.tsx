@@ -1,0 +1,478 @@
+import { useState, type ReactNode } from 'react';
+import styles from './Help.module.css';
+import { getControls, getHelp, makeReport, setMemory, showReport } from '../../api.ts';
+import { useAppData } from '../../AppData.ts';
+import { Button, TextButton } from '../../design/Button.tsx';
+import { ExternalLink } from '../../design/ExternalLink.tsx';
+import { Marker } from '../../design/Marker.tsx';
+import { Page } from '../../design/Page.tsx';
+import { Status } from '../../design/Status.tsx';
+import { useNavigation } from '../../shell/navigation.ts';
+import type { Linked, Texts } from '../../texts/en.ts';
+import { useTexts } from '../../texts/index.tsx';
+import { bindingName } from '../../texts/keys.ts';
+import { whenText } from '../../texts/time.ts';
+import { InstallView } from '../../install/InstallView.tsx';
+import { useInstall } from '../../install/useInstall.ts';
+import { useKeyboardLayout } from '../../useKeyboardLayout.ts';
+import { useRequest } from '../../useRequest.ts';
+import { DRIVER_PAGES } from '../../../shared/app.ts';
+import type {
+  ActionProblem,
+  CrashCause,
+  GpuVendor,
+  HelpState,
+  LastGame,
+  MemoryInfo,
+  ModRef,
+  SavedReport,
+} from '../../../shared/types.ts';
+
+type Crash = Extract<LastGame, { state: 'crashed' }>;
+
+export function Help() {
+  const t = useTexts();
+  const help = useRequest(getHelp);
+  const state = help.value;
+
+  return (
+    <Page title={t.help.title}>
+      {state === undefined ? (
+        help.status === 'failed' ? (
+          <div className={styles.stack}>
+            <Status tone="danger">{t.help.failed}</Status>
+            <div>
+              <TextButton onClick={help.reload}>{t.help.tryAgain}</TextButton>
+            </div>
+          </div>
+        ) : (
+          <div className={styles.lastGame}>
+            <Status tone="idle" size="large">
+              {t.help.loading}
+            </Status>
+          </div>
+        )
+      ) : (
+        <LastGameView state={state} onChanged={help.reload} />
+      )}
+
+      <section aria-label={t.help.tools} className={styles.tools}>
+        <ReportRow />
+        {state?.lastGame ? <RepairRow onDone={help.reload} /> : null}
+      </section>
+
+      <CommonProblems suggestedGb={state?.memory.suggestedGb ?? null} />
+    </Page>
+  );
+}
+
+function LastGameView({ state, onChanged }: { state: HelpState; onChanged: () => void }) {
+  const t = useTexts();
+  const game = state.lastGame;
+  if (game?.state === 'crashed') {
+    return <CrashView crash={game} memory={state.memory} onChanged={onChanged} />;
+  }
+  let line: { tone: 'good' | 'idle' | 'warning'; text: string };
+  if (game === null) line = { tone: 'idle', text: t.help.notInstalled };
+  else if (game.state === 'normal') line = { tone: 'good', text: t.help.normal };
+  else if (game.reason === 'never-played') line = { tone: 'idle', text: t.help.neverPlayed };
+  else if (game.maybeRunning) line = { tone: 'idle', text: t.help.running };
+  else line = { tone: 'warning', text: t.help.unfinished };
+  return (
+    <div className={styles.lastGame}>
+      <Status tone={line.tone} size="large">
+        {line.text}
+      </Status>
+    </div>
+  );
+}
+
+function CrashView({
+  crash,
+  memory,
+  onChanged,
+}: {
+  crash: Crash;
+  memory: MemoryInfo;
+  onChanged: () => void;
+}) {
+  const t = useTexts();
+  const { settings } = useAppData();
+  const [details, setDetails] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState<number | null>(null);
+  const [problem, setProblem] = useState<ActionProblem | null>(null);
+  // "Today" and "yesterday" count from when the page opened.
+  const [now] = useState(() => Date.now());
+  const offer = memoryOffer(crash.cause, memory);
+
+  const giveMemory = async (gb: number) => {
+    setBusy(true);
+    setProblem(null);
+    try {
+      const outcome = await setMemory(gb);
+      if (outcome.ok) {
+        setDone(gb);
+        onChanged();
+      } else {
+        setProblem(outcome.problem);
+      }
+    } catch {
+      setProblem('unknown');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const fileName = crash.file.split(/[\\/]/).pop() ?? crash.file;
+
+  return (
+    <section aria-labelledby="crash-heading" className={styles.crash}>
+      <div className={styles.crashHeading}>
+        <Marker tone="danger" />
+        <h2 id="crash-heading" className={styles.crashTitle}>
+          {t.help.crashed}
+        </h2>
+        <span className={styles.when}>{whenText(crash.at, now, t)}</span>
+      </div>
+
+      <div className={styles.reason}>
+        {explain(t, crash.cause, memory, settings.launcher, offer).map((part, i) => (
+          <p key={i}>{part}</p>
+        ))}
+      </div>
+
+      {(offer !== null && done === null) || crash.excerpt.length > 0 ? (
+        <div className={styles.actions}>
+          {offer !== null && done === null && (
+            <Button
+              tone="primary"
+              size="large"
+              disabled={busy}
+              onClick={() => {
+                void giveMemory(offer);
+              }}
+            >
+              {t.help.giveMemory(offer)}
+            </Button>
+          )}
+          {crash.excerpt.length > 0 && (
+            <TextButton
+              aria-expanded={details}
+              onClick={() => {
+                setDetails(!details);
+              }}
+            >
+              {details ? t.help.hideDetails : t.help.showDetails}
+            </TextButton>
+          )}
+        </div>
+      ) : null}
+
+      {done !== null && (
+        <Status tone="good" size="large" live>
+          {t.help.memoryDone(done)}
+        </Status>
+      )}
+      {problem !== null && (
+        <div role="alert">
+          <Status tone="danger">{t.problems[problem]}</Status>
+        </div>
+      )}
+
+      {details && (
+        <div className={styles.excerpt}>
+          <pre>{crash.excerpt.join('\n')}</pre>
+          <span className={styles.file}>{t.help.from(fileName)}</span>
+        </div>
+      )}
+    </section>
+  );
+}
+
+/** The memory to offer after a crash, when the app can set it and more (or less) would help. */
+function memoryOffer(cause: CrashCause, memory: MemoryInfo): number | null {
+  if (!memory.canSet || memory.gameGb === null) return null;
+  if (cause.code === 'out-of-memory') {
+    const target = memoryTarget(cause, memory);
+    return target !== null && target > memory.gameGb ? target : null;
+  }
+  if (cause.code === 'computer-out-of-memory' && memory.gameGb > memory.suggestedGb) {
+    return memory.suggestedGb;
+  }
+  return null;
+}
+
+/** For a game that ran out of memory: what suits this computer, or 2 GB more than it had, up to what it can spare. */
+function memoryTarget(
+  cause: Extract<CrashCause, { code: 'out-of-memory' }>,
+  memory: MemoryInfo,
+): number | null {
+  const had = hadGb(cause) ?? memory.gameGb;
+  if (had === null) return memory.suggestedGb;
+  const target = Math.min(memory.maxGb, Math.max(memory.suggestedGb, had + 2));
+  return target > had ? target : null;
+}
+
+function hadGb(cause: { memoryMB: number | null }): number | null {
+  return cause.memoryMB === null ? null : Math.round((cause.memoryMB / 1024) * 10) / 10;
+}
+
+const modName = (mod: ModRef) => mod.name ?? mod.id;
+
+/** The crash's cause and what to do, a paragraph each. */
+function explain(
+  t: Texts,
+  cause: CrashCause,
+  memory: MemoryInfo,
+  launcher: keyof Texts['help']['javaFix'] | null,
+  offer: number | null,
+): ReactNode[] {
+  const c = t.help.cause;
+  switch (cause.code) {
+    case 'out-of-memory': {
+      const had = hadGb(cause);
+      const first = had === null ? c.outOfMemoryUnknown : c.outOfMemory(had);
+      const target = memoryTarget(cause, memory);
+      if (target === null) return [first, t.help.memoryAtMost];
+      if (offer !== null) return [first, t.help.memorySuits(memory.computerGb, offer)];
+      if (!memory.canSet) return [first, t.help.memoryInLauncher(target)];
+      if (memory.gameGb !== null && had !== null && memory.gameGb > had) {
+        return [first, t.help.memoryRaised(memory.gameGb)];
+      }
+      return [first, t.help.sendReport];
+    }
+    case 'computer-out-of-memory':
+      return offer !== null && memory.gameGb !== null
+        ? [c.computerOutOfMemory, t.help.memoryLess(memory.gameGb, memory.computerGb)]
+        : [c.computerOutOfMemory];
+    case 'mod-missing':
+      return [
+        c.modMissing(cause.mods.map((missing) => modName(missing.mod))),
+        c.modFilesHint,
+        t.help.repairHint,
+      ];
+    case 'mod-loading-failed':
+      return [
+        c.modLoadingFailed(
+          cause.mods.length > 0 ? cause.mods.map(modName) : cause.files.slice(0, 3),
+        ),
+        c.modFilesHint,
+        t.help.repairHint,
+      ];
+    case 'wrong-java':
+      return [
+        cause.found === null
+          ? c.wrongJavaUnknown(cause.needed)
+          : c.wrongJava(cause.found, cause.needed),
+        t.help.javaFix[launcher ?? 'other'],
+      ];
+    case 'graphics-driver':
+      return [
+        cause.driver === null ? c.graphicsDriver : c.graphicsDriverNamed(cause.driver),
+        <DriverFix key="fix" vendor={cause.vendor} />,
+      ];
+    case 'mod-error':
+      return [
+        cause.mixin
+          ? c.modChangeFailed(cause.mods.map(modName))
+          : c.modError(cause.mods.map(modName)),
+        t.help.sendReport,
+      ];
+    case 'unknown':
+      return [c.unknown, t.help.sendReport];
+  }
+}
+
+function DriverFix({ vendor }: { vendor: GpuVendor | null }) {
+  const t = useTexts();
+  if (vendor === null) return <>{t.help.driverFixUnknown}</>;
+  if (vendor === 'apple') return <>{t.help.driverFix.apple}</>;
+  return (
+    <>
+      {t.help.driverFix[vendor]}{' '}
+      <ExternalLink href={DRIVER_PAGES[vendor]}>{t.help.driverPage[vendor]}</ExternalLink>
+    </>
+  );
+}
+
+function ReportRow() {
+  const t = useTexts();
+  const [busy, setBusy] = useState(false);
+  const [saved, setSaved] = useState<SavedReport | null>(null);
+  const [problem, setProblem] = useState<ActionProblem | null>(null);
+
+  const make = async () => {
+    setBusy(true);
+    setProblem(null);
+    try {
+      const outcome = await makeReport();
+      if (outcome.ok) setSaved(outcome.value);
+      else setProblem(outcome.problem);
+    } catch {
+      setProblem('unknown');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className={styles.tool}>
+      <div className={styles.toolText}>
+        <h2 className={styles.toolHeading}>{t.help.report.heading}</h2>
+        <p className={styles.toolAbout}>{t.help.report.about}</p>
+        {saved !== null && (
+          <p className={styles.saved} role="status">
+            <span>
+              {t.help.report.saved[saved.folder]}{' '}
+              <span className={styles.mono}>{saved.fileName}</span>
+            </span>
+            <TextButton
+              onClick={() => {
+                void showReport();
+              }}
+            >
+              {t.help.report.show}
+            </TextButton>
+          </p>
+        )}
+        {problem !== null && (
+          <div role="alert">
+            <Status tone="danger">{t.problems[problem]}</Status>
+          </div>
+        )}
+      </div>
+      <Button
+        disabled={busy}
+        onClick={() => {
+          void make();
+        }}
+      >
+        {busy ? t.help.report.making : t.help.report.make}
+      </Button>
+    </div>
+  );
+}
+
+function RepairRow({ onDone }: { onDone: () => void }) {
+  const t = useTexts();
+  const install = useInstall(onDone);
+  const working = install.phase.name === 'preparing' || install.phase.name === 'running';
+  return (
+    <div className={styles.tool}>
+      <div className={styles.toolText}>
+        <h2 className={styles.toolHeading}>{t.help.repair.heading}</h2>
+        <p className={styles.toolAbout}>{t.help.repair.about}</p>
+      </div>
+      {install.phase.name === 'idle' || install.phase.name === 'done' ? (
+        <Button
+          onClick={() => {
+            install.begin({ kind: 'repair' }, true);
+          }}
+        >
+          {t.help.repair.start}
+        </Button>
+      ) : null}
+      {install.phase.name !== 'idle' && (
+        <div className={styles.toolResult} aria-busy={working}>
+          <InstallView
+            install={install}
+            onCancel={install.reset}
+            onRetry={() => {
+              install.begin({ kind: 'repair' }, true);
+            }}
+          />
+        </div>
+      )}
+    </div>
+  );
+}
+
+function CommonProblems({ suggestedGb }: { suggestedGb: number | null }) {
+  const t = useTexts();
+  const { language } = useAppData();
+  const layout = useKeyboardLayout();
+  const controls = useRequest(getControls);
+  const common = t.help.common;
+
+  /** The key the player has for an action now, by name, or null when it has none. */
+  const keyFor = (name: string): string | null | undefined => {
+    const state = controls.value;
+    if (state?.state !== 'ready') return undefined;
+    const row = state.rows.find((r) => r.name === name);
+    if (row === undefined) return undefined;
+    const binding = row.current ?? row.pack;
+    if (binding.key.toLowerCase() === 'key.keyboard.unknown') return null;
+    return bindingName(binding.key, binding.modifier, language, layout);
+  };
+  const lockKey = keyFor('quark.keybind.lock_rotation');
+  const shaderKey = keyFor('iris.keybind.toggleShaders');
+
+  return (
+    <section aria-labelledby="common-heading" className={styles.common}>
+      <h2 id="common-heading" className={styles.commonHeading}>
+        {common.heading}
+      </h2>
+      <div>
+        <Problem question={common.wontStart.question}>{common.wontStart.answer}</Problem>
+        <Problem question={common.cantJoin.question}>
+          <LinkedText parts={common.cantJoin.answer} />
+        </Problem>
+        {suggestedGb !== null && (
+          <Problem question={common.slow.question}>
+            <LinkedText parts={common.slow.answer(suggestedGb)} />
+          </Problem>
+        )}
+        {lockKey !== undefined && (
+          <Problem question={common.crosshair.question}>
+            {lockKey === null ? (
+              <LinkedText parts={common.crosshair.noKey} />
+            ) : (
+              common.crosshair.answer(lockKey)
+            )}
+          </Problem>
+        )}
+        {typeof shaderKey === 'string' && (
+          <Problem question={common.looks.question}>{common.looks.answer(shaderKey)}</Problem>
+        )}
+      </div>
+    </section>
+  );
+}
+
+function Problem({ question, children }: { question: string; children: ReactNode }) {
+  return (
+    <details className={styles.problem}>
+      <summary>
+        <span className={styles.sign} aria-hidden="true" />
+        {question}
+      </summary>
+      <p className={styles.answer}>{children}</p>
+    </details>
+  );
+}
+
+/** A sentence whose links open other pages of the app. */
+function LinkedText({ parts }: { parts: Linked }) {
+  const { open } = useNavigation();
+  return (
+    <>
+      {parts.map((part, i) =>
+        typeof part === 'string' ? (
+          part
+        ) : (
+          <a
+            key={i}
+            href={`#${part.page}`}
+            onClick={(event) => {
+              event.preventDefault();
+              open(part.page);
+            }}
+          >
+            {part.text}
+          </a>
+        ),
+      )}
+    </>
+  );
+}

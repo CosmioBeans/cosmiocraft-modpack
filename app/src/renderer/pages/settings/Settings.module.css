@@ -1,0 +1,87 @@
+.memory {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+}
+
+.server {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.mono {
+  font: 500 14px/1.5 var(--font-mono);
+}
+
+.found {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.leftovers {
+  padding: 0;
+  list-style: none;
+}
+
+.leftover {
+  padding: 8px 0;
+}
+
+.oldFolder {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 0;
+}
+
+.tick {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  cursor: pointer;
+}
+
+.tick input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  accent-color: var(--accent);
+}
+
+.leftoverText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.size {
+  color: var(--text-2);
+}
+
+.path {
+  color: var(--text-2);
+  font: 500 13px/1.5 var(--font-mono);
+  overflow-wrap: anywhere;
+}
+
+.switchLine {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  max-width: 40em;
+  font-size: 15px;
+  line-height: 1.5;
+  cursor: pointer;
+}

@@ -1,0 +1,602 @@
+// The pack's data: release.json, mods.json, keybinds.json and settings.json, as a release carries them. The files
+// come from a checked download, but they still decide file names and paths on the player's computer, so anything
+// odd is refused here.
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { ArchiveError, type Archive } from '../archive/common.ts';
+import { isObject, writeFileAtomic, type JsonObject } from '../files.ts';
+import { compareVersions } from '../versions.ts';
+import { PACK_NAME } from '../../shared/app.ts';
+
+export type PackDataProblem =
+  /** A file isn't in the release or the folder. */
+  | 'missing'
+  /** A file is larger than any pack file should be. */
+  | 'too-big'
+  /** A file isn't JSON, or holds something the app won't use. */
+  | 'bad-data'
+  /** The release was made for a newer version of the app. */
+  | 'needs-newer-app'
+  /** release.json names another version than the release it came in. */
+  | 'wrong-version'
+  /** GitHub lists no pack release. */
+  | 'no-release'
+  /** The release's SHA256SUMS has no line for its zip. */
+  | 'no-checksum'
+  /** The files can't be read or written. */
+  | 'disk';
+
+export class PackDataError extends Error {
+  readonly problem: PackDataProblem;
+  /** The file at fault, such as "mods.json" or "SHA256SUMS", when there is one. */
+  readonly file: string | null;
+  /** For 'needs-newer-app': the pack version. */
+  readonly packVersion: string | null;
+  /** For 'needs-newer-app': the oldest app version that reads the release, if it says. */
+  readonly appMin: string | null;
+
+  constructor(
+    problem: PackDataProblem,
+    message: string,
+    options?: ErrorOptions & { file?: string; packVersion?: string; appMin?: string | null },
+  ) {
+    super(message, options);
+    this.name = 'PackDataError';
+    this.problem = problem;
+    this.file = options?.file ?? null;
+    this.packVersion = options?.packVersion ?? null;
+    this.appMin = options?.appMin ?? null;
+  }
+}
+
+export type ModSide = 'client' | 'server' | 'both' | 'unknown';
+export type ModStatus = 'included' | 'optional' | 'proposed' | 'rejected' | 'unknown';
+
+/** One entry of mods.json. */
+export interface ModEntry {
+  name: string;
+  slug: string;
+  /** The mod's own version, or "" when mods.json doesn't say. */
+  version: string;
+  /** A plain file name ending in ".jar". */
+  fileName: string;
+  /** An https address. */
+  url: string;
+  /** 128 lowercase hex characters. */
+  sha512: string;
+  size: number;
+  side: ModSide;
+  status: ModStatus;
+  /** Slugs of the mods this one needs. */
+  requires: string[];
+  notes: string;
+}
+
+export interface ModsManifest {
+  name: string;
+  minecraft: string;
+  mods: ModEntry[];
+}
+
+/** The NeoForge version a release uses, and where its installer comes from. */
+export interface NeoForgeInfo {
+  version: string;
+  installerUrl: string;
+  /** 64 lowercase hex characters. */
+  installerSha256: string;
+}
+
+/** release.json, which the release build writes. */
+export interface ReleaseInfo {
+  name: string;
+  /** The pack version, for example "1.0.2". A build from a working copy says "dev". */
+  version: string;
+  /** Where the pack is released, as GitHub OWNER/NAME. */
+  repository: string;
+  minecraft: string;
+  neoForge: NeoForgeInfo;
+  /** The Java version players' games need, for example "21". */
+  clientJava: string;
+  /** The release's data format. Releases from before the app have none, which counts as 1. */
+  format: number;
+  /** The oldest app version that understands this release, if the release says. */
+  appMin: string | null;
+}
+
+export type KeyModifier = '' | 'ALT' | 'CONTROL' | 'SHIFT';
+const KEY_MODIFIERS: readonly KeyModifier[] = ['', 'ALT', 'CONTROL', 'SHIFT'];
+
+/** One key of keybinds.json. */
+export interface KeyBinding {
+  /** The options.txt name without "key_", for example "key.jump". */
+  name: string;
+  /** "key.keyboard.*" or "key.mouse.*"; "key.keyboard.unknown" means not bound. */
+  key: string;
+  modifier: KeyModifier;
+  group: string;
+  label: string;
+  /** Why the key is where it is, when the layout says. */
+  note: string;
+}
+
+/** The clash rules the first app carried for releases whose keybinds.json doesn't have them. */
+const EARLIER_NOT_CLASHES = String.raw`^(key\.)?(jei|sophisticatedcore|ponder|simplytooltips|ftbquests\.gui)|xaero_quick_confirm|quark\.keybind\.back`;
+const EARLIER_SHARED_KEYS = [
+  'key.keyboard.c',
+  'key.keyboard.left.alt',
+  'key.keyboard.left.control',
+  'key.keyboard.left.shift',
+  'key.keyboard.space',
+];
+
+export interface KeybindsFile {
+  optionsVersion: number;
+  keys: KeyBinding[];
+  /**
+   * A pattern, to match ignoring case, for keys that only work in their own screens, so sharing a key with an
+   * in-game action is fine. null when the file has none.
+   */
+  notClashes: string | null;
+  /** Keys the layout shares on purpose, such as "key.keyboard.space". */
+  sharedKeys: string[];
+}
+
+/** One entry of settings.json: one key in one [section] of a TOML file. */
+export interface PackSetting {
+  /** A path inside the game (or server) folder, with "/", for example "config/foo.toml". */
+  file: string;
+  /** "" is the top of the file. */
+  section: string;
+  key: string;
+  /** The value as TOML text, for example "true" or "\"ftb_teams\"". */
+  value: string;
+  /** Why the pack sets it, in a sentence the player can read. */
+  why: string;
+}
+
+export interface SettingsFile {
+  client: PackSetting[];
+  server: PackSetting[];
+}
+
+/** Everything the app knows about one pack release. */
+export interface PackData {
+  release: ReleaseInfo;
+  mods: ModsManifest;
+  keybinds: KeybindsFile;
+  settings: SettingsFile;
+  /** The files' text as released, so a saved copy holds the same text. */
+  texts: Readonly<Record<PackFileName, string>>;
+}
+
+export const PACK_FILES = ['release.json', 'mods.json', 'keybinds.json', 'settings.json'] as const;
+export type PackFileName = (typeof PACK_FILES)[number];
+
+/** The newest release format this app understands. */
+export const SUPPORTED_FORMAT = 2;
+
+/** Far more than any pack file needs. */
+export const MAX_PACK_FILE_BYTES = 8 * 1024 * 1024;
+
+const REPOSITORY_PATTERN = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
+const KEY_PATTERN = /^key\.[a-z]+\.[A-Za-z0-9._-]+$/;
+const KEY_NAME_PATTERN = /^[A-Za-z0-9._-]+$/;
+const WINDOWS_DEVICE = /^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])$/i;
+
+// ---------------------------------------------------------------- reading the files
+
+function bad(file: string, problem: string, cause?: unknown): PackDataError {
+  return new PackDataError('bad-data', `${file}: ${problem}`, {
+    file,
+    ...(cause === undefined ? {} : { cause }),
+  });
+}
+
+function parseRoot(text: string, file: string): JsonObject {
+  let value: unknown;
+  try {
+    value = JSON.parse(text.replace(/^\uFEFF/, ''));
+  } catch (error) {
+    throw bad(file, "isn't JSON", error);
+  }
+  if (!isObject(value)) throw bad(file, 'is not a JSON object');
+  return value;
+}
+
+/** A text field; it must be there and, unless `allowEmpty`, hold more than spaces. */
+function text(o: JsonObject, key: string, file: string, where: string, allowEmpty = false): string {
+  const value = o[key];
+  if (typeof value !== 'string') throw bad(file, `${where} has no "${key}"`);
+  if (!allowEmpty && value.trim() === '') throw bad(file, `${where} has an empty "${key}"`);
+  return value;
+}
+
+const optionalText = (value: unknown): string => (typeof value === 'string' ? value : '');
+
+function httpsUrl(value: string, file: string, where: string): string {
+  if (!URL.canParse(value) || new URL(value).protocol !== 'https:') {
+    throw bad(file, `${where} has a download address that isn't https: ${value}`);
+  }
+  return value;
+}
+
+export function readRelease(content: string): ReleaseInfo {
+  const F = 'release.json';
+  const root = parseRoot(content, F);
+  const neoforge = root.neoforge;
+  if (!isObject(neoforge)) throw bad(F, 'has no "neoforge" section');
+  let format = 1;
+  if (root.format !== undefined) {
+    const value = root.format;
+    if (typeof value !== 'number' || !Number.isInteger(value) || value < 1 || value > 1000) {
+      throw bad(F, `has a "format" that isn't a whole number`);
+    }
+    format = value;
+  }
+  const repository = text(root, 'repository', F, 'the release');
+  if (!REPOSITORY_PATTERN.test(repository)) throw bad(F, "has a repository that isn't OWNER/NAME");
+  const installerSha256 = text(neoforge, 'installer_sha256', F, 'neoforge').toLowerCase();
+  if (!/^[0-9a-f]{64}$/.test(installerSha256)) {
+    throw bad(F, 'has a bad NeoForge installer checksum');
+  }
+  const neoForgeVersion = text(neoforge, 'version', F, 'neoforge');
+  if (!KEY_NAME_PATTERN.test(neoForgeVersion)) {
+    throw bad(F, `has a NeoForge version with odd characters: ${neoForgeVersion}`);
+  }
+  return {
+    name: text(root, 'name', F, 'the release'),
+    version: text(root, 'version', F, 'the release'),
+    repository,
+    minecraft: text(root, 'minecraft', F, 'the release'),
+    neoForge: {
+      version: neoForgeVersion,
+      installerUrl: httpsUrl(text(neoforge, 'installer_url', F, 'neoforge'), F, 'neoforge'),
+      installerSha256,
+    },
+    clientJava: typeof root.client_java === 'string' ? root.client_java : '21',
+    format,
+    appMin: typeof root.app_min === 'string' ? root.app_min : null,
+  };
+}
+
+function readSide(value: unknown): ModSide {
+  const side = typeof value === 'string' ? value.toLowerCase() : '';
+  return side === 'client' || side === 'server' || side === 'both' ? side : 'unknown';
+}
+
+function readStatus(value: unknown): ModStatus {
+  const status = typeof value === 'string' ? value.toLowerCase() : '';
+  return status === 'included' ||
+    status === 'optional' ||
+    status === 'proposed' ||
+    status === 'rejected'
+    ? status
+    : 'unknown';
+}
+
+export function readMods(content: string): ModsManifest {
+  const F = 'mods.json';
+  const root = parseRoot(content, F);
+  const list = root.mods;
+  if (!Array.isArray(list)) throw bad(F, 'has no "mods" list');
+  const mods: ModEntry[] = [];
+  const fileNames = new Set<string>();
+  list.forEach((item: unknown, index) => {
+    if (!isObject(item)) throw bad(F, `entry ${index + 1} is not an object`);
+    const name = text(item, 'name', F, `entry ${index + 1}`);
+    const where = `mod "${name}"`;
+    const fileName = text(item, 'filename', F, where);
+    if (!isSafeFileName(fileName) || !fileName.toLowerCase().endsWith('.jar')) {
+      throw bad(F, `${where} has a file name the app won't use: ${fileName}`);
+    }
+    const sha512 = text(item, 'sha512', F, where).toLowerCase();
+    if (!/^[0-9a-f]{128}$/.test(sha512)) throw bad(F, `${where} has a bad sha512`);
+    const size = item.size;
+    if (typeof size !== 'number' || !Number.isSafeInteger(size)) {
+      throw bad(F, `${where} has no size`);
+    }
+    if (size < 0) throw bad(F, `${where} has a negative size`);
+    const requires = Array.isArray(item.requires)
+      ? item.requires.filter((r: unknown): r is string => typeof r === 'string' && r !== '')
+      : [];
+    const mod: ModEntry = {
+      name,
+      slug: text(item, 'slug', F, where),
+      version: optionalText(item.version),
+      fileName,
+      url: httpsUrl(text(item, 'url', F, where), F, where),
+      sha512,
+      size,
+      side: readSide(item.side),
+      status: readStatus(item.status),
+      requires,
+      notes: optionalText(item.notes),
+    };
+    // Two mods in a player's game can't share a file name. Windows ignores case, so neither does this.
+    if (isCoreMod(mod) || isExtraMod(mod)) {
+      const key = fileName.toLowerCase();
+      if (fileNames.has(key)) throw bad(F, `two mods use the file name ${fileName}`);
+      fileNames.add(key);
+    }
+    mods.push(mod);
+  });
+  return {
+    name: text(root, 'name', F, 'the pack'),
+    minecraft: text(root, 'minecraft', F, 'the pack'),
+    mods,
+  };
+}
+
+export function readKeybinds(content: string): KeybindsFile {
+  const F = 'keybinds.json';
+  const root = parseRoot(content, F);
+  const optionsVersion = root.options_version;
+  if (typeof optionsVersion !== 'number' || !Number.isSafeInteger(optionsVersion)) {
+    throw bad(F, 'has no options_version');
+  }
+  const list = root.keys;
+  if (!Array.isArray(list)) throw bad(F, 'has no "keys" list');
+  const keys: KeyBinding[] = [];
+  const names = new Set<string>();
+  list.forEach((item: unknown, index) => {
+    if (!isObject(item)) throw bad(F, `entry ${index + 1} is not an object`);
+    const name = text(item, 'name', F, `entry ${index + 1}`);
+    if (!KEY_NAME_PATTERN.test(name)) throw bad(F, `key ${index + 1} has a bad name: ${name}`);
+    if (names.has(name.toLowerCase())) throw bad(F, `key ${name} is listed twice`);
+    names.add(name.toLowerCase());
+    const key = text(item, 'key', F, name);
+    if (!KEY_PATTERN.test(key)) throw bad(F, `key ${name} has a bad value: ${key}`);
+    const modifier = KEY_MODIFIERS.find((m) => m === optionalText(item.modifier));
+    if (modifier === undefined) {
+      throw bad(F, `key ${name} has a bad modifier: ${optionalText(item.modifier)}`);
+    }
+    keys.push({
+      name,
+      key,
+      modifier,
+      group: optionalText(item.group),
+      label: optionalText(item.label),
+      note: optionalText(item.note),
+    });
+  });
+
+  // Both are used when the app looks for keys that do more than one thing. Releases up to 1.0.2 have neither,
+  // and the app that installed them knew these rules itself: the same rules stand in for them here.
+  let notClashes: string | null = root.not_clashes === undefined ? EARLIER_NOT_CLASHES : null;
+  if (root.not_clashes !== undefined) {
+    if (typeof root.not_clashes !== 'string') throw bad(F, '"not_clashes" must be a pattern');
+    try {
+      new RegExp(root.not_clashes, 'i');
+    } catch (error) {
+      throw bad(F, `"not_clashes" isn't a valid pattern`, error);
+    }
+    notClashes = root.not_clashes;
+  }
+  const shared: unknown = root.shared_keys ?? EARLIER_SHARED_KEYS;
+  const sharedKeys = Array.isArray(shared)
+    ? shared.filter((s: unknown): s is string => typeof s === 'string')
+    : [];
+  if (!Array.isArray(shared) || sharedKeys.length !== shared.length) {
+    throw bad(F, '"shared_keys" must be a list of keys');
+  }
+  return { optionsVersion, keys, notClashes, sharedKeys };
+}
+
+function readSettingList(value: unknown, file: string, side: string): PackSetting[] {
+  if (value === undefined) return [];
+  if (!Array.isArray(value)) throw bad(file, `"${side}" is not a list`);
+  return value.map((item: unknown, index) => {
+    const where = `${side} entry ${index + 1}`;
+    if (!isObject(item)) throw bad(file, `${where} is not an object`);
+    const setting: PackSetting = {
+      file: text(item, 'file', file, where),
+      section: text(item, 'section', file, where, true),
+      key: text(item, 'key', file, where),
+      value: text(item, 'value', file, where),
+      why: optionalText(item.why),
+    };
+    if (!isSafeRelativePath(setting.file) || !setting.file.toLowerCase().endsWith('.toml')) {
+      throw bad(file, `${where} names a file the app won't touch: ${setting.file}`);
+    }
+    // Each setting is written as one line of a TOML file.
+    if ([setting.section, setting.key, setting.value].some((t) => /[\r\n]/.test(t))) {
+      throw bad(file, `${where} has a line break in it`);
+    }
+    return setting;
+  });
+}
+
+export function readSettings(content: string): SettingsFile {
+  const F = 'settings.json';
+  const root = parseRoot(content, F);
+  return {
+    client: readSettingList(root.client, F, 'client'),
+    server: readSettingList(root.server, F, 'server'),
+  };
+}
+
+/** A plain file name that works on Windows, macOS and Linux: no folders, nothing Windows treats specially. */
+export function isSafeFileName(name: string): boolean {
+  if (name === '' || name.length > 200 || name === '.' || name === '..') return false;
+  if (name.endsWith('.') || name.endsWith(' ')) return false;
+  for (let k = 0; k < name.length; k++) {
+    if (name.charCodeAt(k) < 0x20) return false;
+  }
+  if (/[<>:"/\\|?*]/.test(name)) return false;
+  return !WINDOWS_DEVICE.test((name.split('.')[0] ?? '').trimEnd());
+}
+
+/** A relative path that stays inside the folder it is joined to, such as "config/foo.toml". */
+export function isSafeRelativePath(path: string): boolean {
+  if (path === '' || path.length > 260) return false;
+  if (path.startsWith('/') || path.startsWith('\\') || path.includes(':')) return false;
+  return path.split(/[/\\]/).every(isSafeFileName);
+}
+
+// ---------------------------------------------------------------- the four files together
+
+/**
+ * Reads the four files' text. Throws PackDataError: 'needs-newer-app' for a release made for a newer app than
+ * `appVersion`, else 'missing' or 'bad-data'.
+ */
+export function packDataFromTexts(
+  texts: Partial<Record<PackFileName, string>>,
+  appVersion: string,
+): PackData {
+  const all = {} as Record<PackFileName, string>;
+  for (const name of PACK_FILES) {
+    const content = texts[name];
+    if (content === undefined) {
+      throw new PackDataError('missing', `${name}: is missing from the release`, { file: name });
+    }
+    all[name] = content;
+  }
+  // The format comes first: a newer format may not even read the way this app expects.
+  checkAppVersion(all['release.json'], appVersion);
+  return {
+    release: readRelease(all['release.json']),
+    mods: readMods(all['mods.json']),
+    keybinds: readKeybinds(all['keybinds.json']),
+    settings: readSettings(all['settings.json']),
+    texts: all,
+  };
+}
+
+function checkAppVersion(releaseText: string, appVersion: string): void {
+  const root = parseRoot(releaseText, 'release.json');
+  const format = root.format;
+  const appMin = typeof root.app_min === 'string' ? root.app_min : null;
+  const tooNew =
+    typeof format === 'number' && Number.isInteger(format) && format > SUPPORTED_FORMAT;
+  if (tooNew || (appMin !== null && compareVersions(appVersion, appMin) < 0)) {
+    const packVersion = typeof root.version === 'string' ? root.version : '?';
+    throw new PackDataError(
+      'needs-newer-app',
+      `Pack ${packVersion} needs a newer version of the CosmioCraft app` +
+        (appMin === null ? '.' : ` (${appMin} or later).`),
+      { file: 'release.json', packVersion, appMin },
+    );
+  }
+}
+
+function decode(bytes: Uint8Array, file: string): string {
+  if (bytes.length > MAX_PACK_FILE_BYTES) {
+    throw new PackDataError('too-big', `${file}: is too big`, { file });
+  }
+  try {
+    // A byte order mark is dropped.
+    return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+  } catch (error) {
+    throw bad(file, "isn't UTF-8 text", error);
+  }
+}
+
+/** Reads the files from a folder, such as the app's cache of a release. */
+export async function readPackData(folder: string, appVersion: string): Promise<PackData> {
+  const texts: Partial<Record<PackFileName, string>> = {};
+  for (const name of PACK_FILES) {
+    let bytes: Uint8Array;
+    try {
+      bytes = await readFile(join(folder, name));
+    } catch (error) {
+      const missing = error instanceof Error && 'code' in error && error.code === 'ENOENT';
+      throw new PackDataError(
+        missing ? 'missing' : 'disk',
+        `${name}: ${missing ? 'is missing from' : "can't be read in"} ${folder}`,
+        { file: name, cause: error },
+      );
+    }
+    texts[name] = decode(bytes, name);
+  }
+  return packDataFromTexts(texts, appVersion);
+}
+
+/** Reads the files from a release zip, where they are "<packName>/pack/<file>". */
+export function packDataFromZip(
+  zip: Archive,
+  appVersion: string,
+  packName: string = PACK_NAME,
+): PackData {
+  const texts: Partial<Record<PackFileName, string>> = {};
+  for (const name of PACK_FILES) {
+    const entry = zip.find(`${packName}/pack/${name}`);
+    if (entry?.type !== 'file') {
+      throw new PackDataError('missing', `${name}: is missing from the release zip`, {
+        file: name,
+      });
+    }
+    if (entry.size > MAX_PACK_FILE_BYTES) {
+      throw new PackDataError('too-big', `${name}: is too big`, { file: name });
+    }
+    let bytes: Uint8Array;
+    try {
+      bytes = zip.read(entry);
+    } catch (error) {
+      if (error instanceof ArchiveError) throw bad(name, error.message, error);
+      throw error;
+    }
+    texts[name] = decode(bytes, name);
+  }
+  return packDataFromTexts(texts, appVersion);
+}
+
+/** Writes the four files to a folder, each replaced whole. */
+export async function savePackData(data: PackData, folder: string): Promise<void> {
+  for (const name of PACK_FILES) {
+    try {
+      await writeFileAtomic(join(folder, name), data.texts[name]);
+    } catch (error) {
+      throw new PackDataError('disk', `${name}: can't be written in ${folder}`, {
+        file: name,
+        cause: error,
+      });
+    }
+  }
+}
+
+// ---------------------------------------------------------------- the mods a game gets
+
+/** Players have it in their game: it is not a server-only mod. */
+export function isForPlayers(mod: ModEntry): boolean {
+  return mod.side === 'client' || mod.side === 'both';
+}
+
+/** Every player's game gets it. */
+export function isCoreMod(mod: ModEntry): boolean {
+  return isForPlayers(mod) && mod.status === 'included';
+}
+
+/** An extra the player may choose. */
+export function isExtraMod(mod: ModEntry): boolean {
+  return isForPlayers(mod) && mod.status === 'optional';
+}
+
+/** The mods every player's game gets, in mods.json order. */
+export function coreMods(data: PackData): ModEntry[] {
+  return data.mods.mods.filter(isCoreMod);
+}
+
+/** The extras a player may choose, in mods.json order. Each lists in `requires` the slugs it needs. */
+export function extraMods(data: PackData): ModEntry[] {
+  return data.mods.mods.filter(isExtraMod);
+}
+
+/** The mods a game gets: every core mod and the chosen extras (by slug, ignoring case), in mods.json order. */
+export function wantedMods(data: PackData, extras: Iterable<string>): ModEntry[] {
+  const chosen = new Set([...extras].map((slug) => slug.toLowerCase()));
+  return data.mods.mods.filter(
+    (mod) => isCoreMod(mod) || (isExtraMod(mod) && chosen.has(mod.slug.toLowerCase())),
+  );
+}
+
+/** Every mod in `wanted` that needs a slug that isn't in `wanted`, with that slug. */
+export function missingRequirements(
+  wanted: readonly ModEntry[],
+): { mod: ModEntry; needs: string }[] {
+  const slugs = new Set(wanted.map((mod) => mod.slug.toLowerCase()));
+  return wanted.flatMap((mod) =>
+    mod.requires
+      .filter((needs) => !slugs.has(needs.toLowerCase()))
+      .map((needs) => ({ mod, needs })),
+  );
+}

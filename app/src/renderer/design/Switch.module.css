@@ -1,0 +1,32 @@
+.switch {
+  display: flex;
+  flex: none;
+  justify-content: flex-start;
+  width: 52px;
+  height: 30px;
+  padding: 3px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--line-strong);
+  cursor: pointer;
+}
+
+.switch[aria-checked='true'] {
+  justify-content: flex-end;
+  background: var(--accent);
+}
+
+.thumb {
+  width: 24px;
+  height: 24px;
+  background: var(--text);
+}
+
+.switch:disabled {
+  background: var(--disabled);
+  cursor: not-allowed;
+}
+
+.switch:disabled .thumb {
+  background: var(--text-3);
+}

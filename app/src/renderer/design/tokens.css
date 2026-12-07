@@ -1,0 +1,56 @@
+/*
+ * The app's look, "deepslate and emerald": warm dark stone with one green. Amber means something needs doing, red is
+ * for crashes and things that can't be undone. Every colour, font and size a screen uses comes from here.
+ */
+:root {
+  --ground: #171614;
+  --sidebar: #1d1b18;
+  --field: #121110;
+  --line: #33302a;
+  --line-strong: #45413a;
+
+  --text: #eee8dc;
+  --text-2: #b9b2a3;
+  --text-3: #948d7f;
+
+  --accent: #3fcb7e;
+  --accent-hover: #55d68e;
+  --accent-edge: #24834f;
+  --accent-ink: #0c1a11;
+  --link: #5ad892;
+  --link-hover: #8be8b3;
+
+  --warn: #e9b44c;
+  --warn-hover: #efc265;
+  --warn-edge: #9c7425;
+  --warn-ink: #1e1606;
+
+  --danger: #ee7b6b;
+  --danger-hover: #f28f81;
+  --danger-edge: #a8483b;
+  --danger-ink: #230e0a;
+
+  --button: #2b2823;
+  --button-hover: #35312b;
+  --button-edge: #0f0e0c;
+  --disabled: #33302a;
+  --disabled-edge: #2a2824;
+
+  --font-display: 'Pixelify Sans', monospace;
+  --font-body: 'Atkinson Hyperlegible Next', 'Segoe UI', sans-serif;
+  --font-mono: 'Atkinson Hyperlegible Mono', Consolas, monospace;
+
+  --radius: 2px;
+  --edge: 4px;
+  /* A press is quick and physical. Nothing else in the app moves. */
+  --press: 50ms ease-out;
+}
+
+/* The pixel face has no Chinese, Japanese or Korean letters, and a monospace fallback would pick an old
+   bitmap-style font for them. Titles fall back to the system's own sans-serif instead, which the page's lang
+   picks for the language. */
+:root:lang(zh),
+:root:lang(ja),
+:root:lang(ko) {
+  --font-display: 'Pixelify Sans', sans-serif;
+}

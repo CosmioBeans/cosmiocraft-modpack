@@ -1,0 +1,434 @@
+import { useEffect, useState } from 'react';
+import styles from './Settings.module.css';
+import {
+  getReinstallInfo,
+  getSettings,
+  getUninstallInfo,
+  onTaskProgress,
+  reinstallPack,
+  removeLeftovers,
+  removeOldGameFolder,
+  scanLeftovers,
+  showOldGameFolder,
+  stopTask,
+  uninstallPack,
+} from '../../api.ts';
+import { useAppData } from '../../AppData.ts';
+import { Button, TextButton } from '../../design/Button.tsx';
+import { Confirm } from '../../design/Confirm.tsx';
+import { Row } from '../../design/Page.tsx';
+import { Status } from '../../design/Status.tsx';
+import { Switch } from '../../design/Switch.tsx';
+import { Working } from '../../install/InstallView.tsx';
+import { useTexts } from '../../texts/index.tsx';
+import { useRequest } from '../../useRequest.ts';
+import type {
+  ActionProblem,
+  CleanupResult,
+  LeftoverView,
+  Platform,
+  ReinstallSummary,
+  TaskProgress,
+  UninstallSummary,
+} from '../../../shared/types.ts';
+
+/** Runs an action that answers with an Outcome, keeping its problem for the screen. */
+function useAction() {
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState<ActionProblem | null>(null);
+  const run = async <T,>(
+    action: () => Promise<{ ok: true; value: T } | { ok: false; problem: ActionProblem }>,
+  ): Promise<T | null> => {
+    setBusy(true);
+    setProblem(null);
+    try {
+      const outcome = await action();
+      if (outcome.ok) return outcome.value;
+      setProblem(outcome.problem);
+      return null;
+    } catch {
+      setProblem('unknown');
+      return null;
+    } finally {
+      setBusy(false);
+    }
+  };
+  return { busy, problem, run };
+}
+
+function ProblemLine({ problem }: { problem: ActionProblem | null }) {
+  const t = useTexts();
+  if (problem === null) return null;
+  return (
+    <div role="alert">
+      <Status tone="danger">{t.problems[problem]}</Status>
+    </div>
+  );
+}
+
+export function CleanupRow() {
+  const t = useTexts();
+  const c = t.settings.cleanup;
+  const { info } = useAppData();
+  const { busy, problem, run } = useAction();
+  const [found, setFound] = useState<LeftoverView[] | null>(null);
+  const [ticked, setTicked] = useState<ReadonlySet<string>>(new Set());
+  const [result, setResult] = useState<CleanupResult | null>(null);
+
+  const look = async () => {
+    setResult(null);
+    const items = await run(scanLeftovers);
+    if (items === null) return;
+    setFound(items);
+    setTicked(new Set(items.filter((item) => item.ticked).map((item) => item.id)));
+  };
+
+  const remove = async () => {
+    const done = await run(() => removeLeftovers([...ticked]));
+    if (done === null) return;
+    setResult(done);
+    setFound(null);
+  };
+
+  const folderTicked = found?.some(
+    (item) => item.kind === 'other-game-folder' && ticked.has(item.id),
+  );
+
+  return (
+    <Row
+      label={c.name}
+      detail={c.about}
+      action={
+        found === null ? (
+          <TextButton
+            disabled={busy}
+            onClick={() => {
+              void look();
+            }}
+          >
+            {busy ? c.looking : c.look}
+          </TextButton>
+        ) : undefined
+      }
+    >
+      {found !== null && found.length === 0 && (
+        <Status tone="good" live>
+          {c.nothing}
+        </Status>
+      )}
+      {found !== null && found.length > 0 && (
+        <div className={styles.found}>
+          <Status tone="idle" live>
+            {c.found(found.length)}
+          </Status>
+          <ul className={styles.leftovers}>
+            {found.map((item) => (
+              <li key={item.id} className={styles.leftover}>
+                <label className={styles.tick}>
+                  <input
+                    type="checkbox"
+                    checked={ticked.has(item.id)}
+                    disabled={busy}
+                    onChange={(event) => {
+                      const next = new Set(ticked);
+                      if (event.target.checked) next.add(item.id);
+                      else next.delete(item.id);
+                      setTicked(next);
+                    }}
+                  />
+                  <span className={styles.leftoverText}>
+                    <span>
+                      {c.kinds[item.kind]}: {item.name}
+                      {item.size !== null && (
+                        <span className={styles.size}> {sizeText(item.size)}</span>
+                      )}
+                      {item.worlds !== null && (
+                        <span className={styles.size}>, {c.worlds(item.worlds)}</span>
+                      )}
+                    </span>
+                    <span className={styles.path}>{item.path}</span>
+                  </span>
+                </label>
+              </li>
+            ))}
+          </ul>
+          {folderTicked === true && <Status tone="warning">{c.folderWarning}</Status>}
+          <div className={styles.actions}>
+            <Button
+              disabled={busy || ticked.size === 0}
+              onClick={() => {
+                void remove();
+              }}
+            >
+              {busy ? c.moving : c.move[info.platform]}
+            </Button>
+            <TextButton
+              disabled={busy}
+              onClick={() => {
+                setFound(null);
+              }}
+            >
+              {t.settings.uninstall.cancel}
+            </TextButton>
+          </div>
+        </div>
+      )}
+      {result !== null && (
+        <>
+          <Status tone="good" live>
+            {c.removed(result.removed)}
+          </Status>
+          {result.failed.length > 0 && <Status tone="warning">{c.failed(result.failed)}</Status>}
+        </>
+      )}
+      <ProblemLine problem={problem} />
+    </Row>
+  );
+}
+
+export function ReinstallRow() {
+  const t = useTexts();
+  const r = t.settings.reinstall;
+  const { info: app, updateSettings, pack } = useAppData();
+  const info = useRequest(getReinstallInfo);
+  const { busy, problem, run } = useAction();
+  const [asking, setAsking] = useState(false);
+  const [summary, setSummary] = useState<ReinstallSummary | null>(null);
+  const [progress, setProgress] = useState<TaskProgress | null>(null);
+
+  useEffect(() => onTaskProgress(setProgress), []);
+
+  const go = async () => {
+    setProgress(null);
+    setSummary(null);
+    const done = await run(reinstallPack);
+    setAsking(false);
+    info.reload();
+    if (done === null) return;
+    setSummary(done);
+    updateSettings(await getSettings());
+    pack.reload();
+  };
+
+  const state = info.value?.ok === true ? info.value.value : null;
+  const oldFolders = state?.oldFolders ?? [];
+  const detail =
+    state === null || state.state === 'ready'
+      ? r.about
+      : state.state === 'shared-folder'
+        ? r.sharedFolder
+        : r.notInstalled;
+  const canStart = state?.state === 'ready' && !asking && !busy;
+
+  return (
+    <Row
+      label={r.name}
+      detail={detail}
+      action={
+        canStart ? (
+          <TextButton
+            onClick={() => {
+              setSummary(null);
+              setAsking(true);
+            }}
+          >
+            {r.start}
+          </TextButton>
+        ) : undefined
+      }
+    >
+      {asking && !busy && (
+        <Confirm
+          question={r.question}
+          confirm={r.confirm}
+          cancel={r.cancel}
+          busy={busy}
+          onConfirm={() => {
+            void go();
+          }}
+          onCancel={() => {
+            setAsking(false);
+          }}
+        />
+      )}
+      {busy && (
+        <div className={styles.found} aria-busy="true">
+          <Working t={t} progress={progress} fallback={t.install.steps.moving} />
+          <div>
+            <TextButton
+              onClick={() => {
+                void stopTask();
+              }}
+            >
+              {r.stop}
+            </TextButton>
+          </div>
+        </div>
+      )}
+      {summary !== null && (
+        <>
+          <Status tone="good" size="large" live>
+            {r.done(summary.version)}
+          </Status>
+          <p>{r.checkFirst}</p>
+        </>
+      )}
+      <ProblemLine problem={problem} />
+      {oldFolders.length > 0 && !busy && (
+        <OldFolders folders={oldFolders} platform={app.platform} onRemoved={info.reload} />
+      )}
+    </Row>
+  );
+}
+
+function OldFolders({
+  folders,
+  platform,
+  onRemoved,
+}: {
+  folders: string[];
+  platform: Platform;
+  onRemoved: () => void;
+}) {
+  const t = useTexts();
+  const r = t.settings.reinstall;
+  const { busy, problem, run } = useAction();
+  const [removing, setRemoving] = useState<string | null>(null);
+
+  const remove = async (folder: string) => {
+    setRemoving(folder);
+    const done = await run(() => removeOldGameFolder(folder));
+    setRemoving(null);
+    if (done !== null) onRemoved();
+  };
+
+  return (
+    <div className={styles.found}>
+      <p>{r.oldFolders(folders.length)}</p>
+      <ul className={styles.leftovers}>
+        {folders.map((folder) => (
+          <li key={folder} className={styles.oldFolder}>
+            <span className={styles.path}>{folder}</span>
+            <span className={styles.actions}>
+              <TextButton
+                onClick={() => {
+                  void showOldGameFolder(folder);
+                }}
+              >
+                {r.show}
+              </TextButton>
+              <TextButton
+                tone="danger"
+                disabled={busy}
+                onClick={() => {
+                  void remove(folder);
+                }}
+              >
+                {removing === folder ? r.removing : r.remove[platform]}
+              </TextButton>
+            </span>
+          </li>
+        ))}
+      </ul>
+      <ProblemLine problem={problem} />
+    </div>
+  );
+}
+
+export function UninstallRow() {
+  const t = useTexts();
+  const u = t.settings.uninstall;
+  const { info: app, updateSettings, pack } = useAppData();
+  const info = useRequest(getUninstallInfo);
+  const { busy, problem, run } = useAction();
+  const [asking, setAsking] = useState(false);
+  const [folderToo, setFolderToo] = useState(false);
+  const [summary, setSummary] = useState<UninstallSummary | null>(null);
+
+  const go = async () => {
+    const done = await run(() => uninstallPack(folderToo));
+    if (done === null) return;
+    setSummary(done);
+    setAsking(false);
+    // The app has forgotten the game folder: the other screens show it.
+    updateSettings(await getSettings());
+    pack.reload();
+  };
+
+  if (summary !== null) {
+    return (
+      <Row label={u.name}>
+        <Status tone="good" size="large" live>
+          {u.done}
+        </Status>
+        {summary.keptIn !== null && <p>{u.keptIn(summary.keptIn)}</p>}
+        {summary.keptIn === null && !summary.gameFolderRemoved && <p>{u.worldsStay}</p>}
+        {summary.gameFolderLeft !== null && (
+          <Status tone="warning">{u.folderLeft(summary.gameFolderLeft)}</Status>
+        )}
+        {summary.modsLeftIn !== null && (
+          <Status tone="warning">{u.modsLeft(summary.modsLeftIn)}</Status>
+        )}
+      </Row>
+    );
+  }
+
+  if (info.value?.installed !== true) {
+    return <Row label={u.name} detail={info.value === undefined ? u.about : u.notInstalled} />;
+  }
+
+  return (
+    <Row
+      label={u.name}
+      detail={u.about}
+      action={
+        asking ? undefined : (
+          <TextButton
+            tone="danger"
+            onClick={() => {
+              setAsking(true);
+            }}
+          >
+            {u.start}
+          </TextButton>
+        )
+      }
+    >
+      {asking && (
+        <>
+          {info.value.ownFolder && (
+            <label className={styles.switchLine}>
+              <Switch
+                label={u.folderToo[app.platform]}
+                on={folderToo}
+                onChange={setFolderToo}
+                disabled={busy}
+              />
+              <span>{u.folderToo[app.platform]}</span>
+            </label>
+          )}
+          <Confirm
+            question={u.question}
+            confirm={busy ? u.working : u.confirm}
+            cancel={u.cancel}
+            tone="danger"
+            busy={busy}
+            onConfirm={() => {
+              void go();
+            }}
+            onCancel={() => {
+              setAsking(false);
+            }}
+          />
+        </>
+      )}
+      <ProblemLine problem={problem} />
+    </Row>
+  );
+}
+
+function sizeText(bytes: number): string {
+  if (bytes < 1024 * 1024) return `${String(Math.max(1, Math.round(bytes / 1024)))} KB`;
+  if (bytes < 1024 ** 3) return `${String(Math.round(bytes / 1024 / 1024))} MB`;
+  return `${(bytes / 1024 ** 3).toFixed(1)} GB`;
+}

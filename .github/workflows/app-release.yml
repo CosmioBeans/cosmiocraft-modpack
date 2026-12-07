@@ -1,8 +1,10 @@
 name: App release
 
 # The CosmioCraft app has its own versions, separate from the pack's.
-# Tag app-vX.Y.Z on main, where app/src/CosmioCraft/CosmioCraft.csproj's <Version> is X.Y.Z and app/CHANGELOG.md
-# has a dated "## [X.Y.Z] - YYYY-MM-DD" section. Pack tags (vX.Y.Z) are release.yml's.
+# Tag app-vX.Y.Z on main, where app/package.json's "version" is X.Y.Z and app/CHANGELOG.md has a dated
+# "## [X.Y.Z] - YYYY-MM-DD" section. Pack tags (vX.Y.Z) are release.yml's.
+# Installed apps find their updates in these releases (app/src/core/app-update/release.ts): keep the file names and
+# SHA256SUMS, and never make an app release GitHub's "latest".
 
 on:
   push:
@@ -13,12 +15,12 @@ permissions:
 
 jobs:
   check:
-    # Every check in check.yml on the tagged commit, the app's tests and installer build included.
+    # Every check in check.yml on the tagged commit. Its app job builds the installers this workflow publishes.
     uses: ./.github/workflows/check.yml
 
   release:
     needs: check
-    runs-on: windows-latest
+    runs-on: ubuntu-latest
     permissions:
       contents: write   # gh release create; only this job has it
     steps:
@@ -28,7 +30,6 @@ jobs:
           persist-credentials: false
 
       - name: The tagged commit is on main, and the tag matches the app's version and changelog
-        shell: bash
         run: |
           if ! git merge-base --is-ancestor HEAD origin/main; then
             echo "::error::$GITHUB_REF_NAME is on $(git rev-parse --short HEAD), which isn't on main. Push main first, then tag a commit on it."
@@ -39,9 +40,9 @@ jobs:
             echo "::error::$GITHUB_REF_NAME isn't app-vX.Y.Z"
             exit 1
           fi
-          project=$(sed -n 's|.*<Version>\(.*\)</Version>.*|\1|p' app/src/CosmioCraft/CosmioCraft.csproj)
+          project=$(jq -r .version app/package.json)
           if [ "$project" != "$version" ]; then
-            echo "::error::CosmioCraft.csproj says <Version>$project</Version>, but the tag is $GITHUB_REF_NAME"
+            echo "::error::app/package.json says version $project, but the tag is $GITHUB_REF_NAME"
             exit 1
           fi
           if ! grep -Eq "^## \[${version//./\\.}\] - [0-9]{4}-[0-9]{2}-[0-9]{2}\$" app/CHANGELOG.md; then
@@ -50,33 +51,27 @@ jobs:
           fi
           echo "VERSION=$version" >> "$GITHUB_ENV"
 
-      - uses: actions/setup-dotnet@v6
+      - uses: actions/download-artifact@v8
         with:
-          dotnet-version: "10.0.x"
-
-      - name: Build
-        run: dotnet build app/src/CosmioCraft -c Release --nologo -o artifacts/app
-
-      # The setup and the app aren't signed.
-      - name: Installer
-        shell: pwsh
-        run: |
-          choco install innosetup --yes --no-progress
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          # The same choice as check.yml: the newest "Inno Setup N" folder. ISCC's output names the exact version.
-          $iscc = Get-ChildItem "$env:ProgramFiles\Inno Setup*\ISCC.exe", "${env:ProgramFiles(x86)}\Inno Setup*\ISCC.exe" -ErrorAction SilentlyContinue |
-            Sort-Object { $_.Directory.Name } -Descending | Select-Object -First 1
-          if (-not $iscc) { Write-Host "::error::ISCC.exe not found after installing Inno Setup"; exit 1 }
-          Write-Host "Using $($iscc.FullName)"
-          & $iscc.FullName "/DAppVersion=$env:VERSION" "/DAppBin=$PWD\artifacts\app" "/O$PWD\artifacts\installer" app\installer\CosmioCraft.iss
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          pattern: app-*
+          path: artifacts/installer
+          merge-multiple: true
 
       - name: Checksums and release notes
-        shell: bash
         run: |
           cd artifacts/installer || exit 1
-          # "<hash>  <name>" like the pack's SHA256SUMS (on Windows, sha256sum itself writes "<hash> *<name>").
-          printf '%s  %s\n' "$(sha256sum < CosmioCraft-Setup.exe | cut -d' ' -f1)" CosmioCraft-Setup.exe > SHA256SUMS
+          files=(
+            CosmioCraft-Setup.exe
+            CosmioCraft-mac-arm64.dmg CosmioCraft-mac-x64.dmg
+            CosmioCraft-mac-arm64.zip CosmioCraft-mac-x64.zip
+            CosmioCraft-linux-x86_64.AppImage
+          )
+          for f in "${files[@]}"; do
+            if [ ! -f "$f" ]; then echo "::error::$f wasn't built"; exit 1; fi
+          done
+          echo "FILES=${files[*]}" >> "$GITHUB_ENV"
+          # "<hash>  <name>", like the pack's SHA256SUMS.
+          sha256sum "${files[@]}" > SHA256SUMS
           cat SHA256SUMS
           awk -v head="## [$VERSION] - " 'index($0, head) == 1 { on = 1; next } on && /^## \[/ { exit } on' \
             ../../app/CHANGELOG.md > notes.md
@@ -84,21 +79,28 @@ jobs:
 
           ---
 
-          **Install:** download `CosmioCraft-Setup.exe` below and run it. It needs no administrator rights. It isn't
-          signed, so Windows may say it "protected your PC": choose *More info*, then *Run anyway*. The app then
-          downloads the pack itself.
+          **Install** (once; the app updates itself after that, and downloads the pack itself):
+
+          - **Windows:** download `CosmioCraft-Setup.exe` and run it. It needs no administrator rights. It isn't
+            signed, so Windows may say it "protected your PC": choose *More info*, then *Run anyway*.
+          - **Mac:** download `CosmioCraft-mac-arm64.dmg` (Apple M1 and newer) or `CosmioCraft-mac-x64.dmg` (Intel),
+            open it and drag CosmioCraft into Applications. It isn't signed by Apple, so the first time you open it,
+            go to System Settings, Privacy & Security, and choose *Open Anyway*.
+          - **Linux:** download `CosmioCraft-linux-x86_64.AppImage`, allow it to run as a program
+            (`chmod +x CosmioCraft-linux-x86_64.AppImage`), and open it.
           EOF
           cat notes.md
 
       # --latest=false: /releases/latest must stay the newest pack release (the server updaters use it).
       - name: Publish
-        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          cd artifacts/installer || exit 1
           extra=()
           case "$VERSION" in 0.*) extra+=(--prerelease) ;; esac
+          read -r -a files <<< "$FILES"
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
-            artifacts/installer/CosmioCraft-Setup.exe artifacts/installer/SHA256SUMS \
-            --title "CosmioCraft app $VERSION" --notes-file artifacts/installer/notes.md \
+            "${files[@]}" SHA256SUMS \
+            --title "CosmioCraft app $VERSION" --notes-file notes.md \
             --verify-tag --latest=false "${extra[@]}"

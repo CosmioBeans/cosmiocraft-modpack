@@ -1,0 +1,68 @@
+// The Controls page: the pack's key layout next to the player's keys, and putting keys back to the pack's.
+import type { GameAccess } from './game.ts';
+import { ActionError, attempt } from './problems.ts';
+import { applyClientSettings } from '../game/client-settings.ts';
+import { backupStamp, readOptions } from '../game/options.ts';
+import { keyRows, resetKey, resetKeys } from '../keys/layout.ts';
+import type { Log } from '../log.ts';
+import { RequestError } from '../request-error.ts';
+import type { Tasks } from '../tasks.ts';
+import type { Handlers } from '../../shared/ipc.ts';
+import type { ControlsState } from '../../shared/types.ts';
+
+type ControlsHandlers = Pick<Handlers, 'keys:get' | 'keys:use-pack-key' | 'keys:reset'>;
+
+export function controlsHandlers(game: GameAccess, tasks: Tasks, log: Log): ControlsHandlers {
+  async function state(): Promise<ControlsState> {
+    const found = await game.find();
+    if (found.state !== 'ready') return { state: found.state };
+    const options = await readOptions(found.gameDir);
+    const rows = keyRows(found.pack.keybinds, options.lines).map((row) => ({
+      name: row.name,
+      group: row.group,
+      label: row.label,
+      note: row.note,
+      pack: row.pack,
+      current: row.current,
+      changed: row.changed,
+      clashesWith: row.clashesWith,
+    }));
+    return { state: 'ready', rows, played: options.existed };
+  }
+
+  /** Changes keys in the installed game, with the game closed, then answers with the keys as they are. */
+  const change = (what: string, apply: (gameDir: string, found: ReadyGame) => Promise<void>) =>
+    attempt(log, what, () =>
+      tasks.run('settings', async () => {
+        const found = await game.find();
+        if (found.state === 'not-installed') throw new ActionError('not-installed', what);
+        if (found.state === 'no-pack-data') throw new ActionError('offline', what);
+        await game.ensureClosed(found.gameDir);
+        await apply(found.gameDir, found);
+        return await state();
+      }),
+    );
+
+  return {
+    'keys:get': state,
+
+    'keys:use-pack-key': async (name) => {
+      if (typeof name !== 'string' || name === '') {
+        throw new RequestError(`Not a key name: ${JSON.stringify(name)}`);
+      }
+      return await change(`Setting ${name} to the pack's key`, async (gameDir, found) => {
+        await resetKey(gameDir, found.pack.keybinds, name);
+      });
+    },
+
+    'keys:reset': () =>
+      change("Resetting every key to the pack's layout", async (gameDir, found) => {
+        // As an install does: keys first, then the pack's settings, with one stamp for the backups.
+        const stamp = backupStamp();
+        await resetKeys(gameDir, found.pack.keybinds, stamp);
+        await applyClientSettings(gameDir, found.pack.settings.client, stamp);
+      }),
+  };
+}
+
+type ReadyGame = Extract<Awaited<ReturnType<GameAccess['find']>>, { state: 'ready' }>;

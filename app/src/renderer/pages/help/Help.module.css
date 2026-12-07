@@ -1,0 +1,189 @@
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.lastGame {
+  margin-top: 36px;
+}
+
+/* The crash is the page's one loud thing: a larger heading, its time beside it, the reason in reading size. */
+.crash {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 36px;
+}
+
+.crashHeading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+}
+
+.crashTitle {
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.when {
+  color: var(--text-2);
+  font-size: 15px;
+}
+
+.reason {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 36em;
+  font-size: 18px;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+  margin-top: 6px;
+}
+
+.excerpt {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.excerpt pre {
+  padding: 16px 18px;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--sidebar);
+  color: var(--text);
+  font: 500 13px/1.6 var(--font-mono);
+  white-space: pre;
+}
+
+.file {
+  color: var(--text-2);
+  font: 500 13px/1.5 var(--font-mono);
+  overflow-wrap: anywhere;
+}
+
+.tools {
+  margin-top: 52px;
+  border-top: 1px solid var(--line);
+}
+
+.tool {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 28px;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.toolText {
+  display: flex;
+  flex: 1 1 340px;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.toolResult {
+  flex: 1 1 100%;
+}
+
+.toolHeading {
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.toolAbout {
+  color: var(--text-2);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.saved {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin-top: 6px;
+  color: var(--text);
+  font-size: 15px;
+}
+
+.mono {
+  font: 500 14px/1.5 var(--font-mono);
+}
+
+.common {
+  display: flex;
+  flex-direction: column;
+  margin-top: 52px;
+}
+
+.commonHeading {
+  margin-bottom: 10px;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.problem {
+  border-top: 1px solid var(--line);
+}
+
+.problem:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.problem summary {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 52px;
+  font-size: 17px;
+  list-style: none;
+  cursor: pointer;
+}
+
+.problem summary::-webkit-details-marker {
+  display: none;
+}
+
+.problem summary:hover {
+  color: var(--link-hover);
+}
+
+.sign {
+  flex: none;
+  width: 14px;
+  color: var(--link);
+  font: 500 17px/1 var(--font-mono);
+}
+
+.sign::before {
+  content: '+';
+}
+
+.problem[open] .sign::before {
+  content: '-';
+}
+
+.answer {
+  max-width: 36em;
+  margin: 0 0 18px 30px;
+  font-size: 16px;
+  line-height: 1.55;
+  text-wrap: pretty;
+}

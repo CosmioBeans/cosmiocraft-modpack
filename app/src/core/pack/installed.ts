@@ -1,0 +1,101 @@
+// cosmiocraft-installer.json in a game folder: which mod files the pack put there, which extras the player chose and
+// was asked about, and under "defaults" the keys and settings the pack set (see keys/record.ts). The PowerShell menu
+// and the earlier Windows app wrote the same file, so its format never changes. This side only reads it; an install
+// writes it with install/state.ts.
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { isObject, stringOrNull, type JsonObject } from '../files.ts';
+import type { Log } from '../log.ts';
+import { LAUNCHER_IDS, type InstalledPack, type LauncherId } from '../../shared/types.ts';
+
+export const STATE_FILE = 'cosmiocraft-installer.json';
+
+/** The record as read. Every field is null when the file doesn't say. */
+export interface InstallerState {
+  pack: string | null;
+  version: string | null;
+  /** The launcher the pack was installed for, when it is one the app knows. */
+  launcher: LauncherId | null;
+  /** When the pack was last installed, in the computer's own time, as "2026-12-05T13:04:05". */
+  updated: string | null;
+  /** The mod files the pack put in the mods folder; null when the file has no mod list. */
+  installed: string[] | null;
+  /** The extras chosen last time, by slug. */
+  extras: string[] | null;
+  /** Every extra the player has been asked about, by slug. */
+  extrasOffered: string[] | null;
+}
+
+/** A record of an install. One without a mod list was written only for keys and settings. */
+export type InstalledState = InstallerState & { installed: string[] };
+
+export function hasModList(state: InstallerState | null): state is InstalledState {
+  return state !== null && state.installed !== null;
+}
+
+export function stateFile(gameDir: string): string {
+  return join(gameDir, STATE_FILE);
+}
+
+/** The file's JSON object, or null if there is none or it can't be read; a damaged file is logged. */
+export async function readStateObject(gameDir: string, log?: Log): Promise<JsonObject | null> {
+  const file = stateFile(gameDir);
+  let text: string;
+  try {
+    text = await readFile(file, 'utf8');
+  } catch (error) {
+    if (!isObject(error) || error.code !== 'ENOENT') {
+      log?.warn(`${file} can't be read; it is treated as missing`, error);
+    }
+    return null;
+  }
+  try {
+    // Windows PowerShell wrote it with a byte order mark.
+    const value: unknown = JSON.parse(text.replace(/^\uFEFF/, ''));
+    if (isObject(value)) return value;
+    log?.warn(`${file} isn't a JSON object; it is treated as missing`);
+  } catch (error) {
+    log?.warn(`${file} isn't JSON; it is treated as missing`, error);
+  }
+  return null;
+}
+
+/** A list of text, or null. Windows PowerShell could write a list of one as a plain string. */
+function strings(value: unknown): string[] | null {
+  if (typeof value === 'string') return [value];
+  if (!Array.isArray(value)) return null;
+  return value.filter((item: unknown): item is string => typeof item === 'string');
+}
+
+function launcherId(value: unknown): LauncherId | null {
+  const id = typeof value === 'string' ? value.toLowerCase() : '';
+  return LAUNCHER_IDS.find((l) => l === id) ?? null;
+}
+
+export function parseInstallerState(root: JsonObject): InstallerState {
+  return {
+    pack: stringOrNull(root.pack),
+    version: stringOrNull(root.version),
+    launcher: launcherId(root.launcher),
+    updated: stringOrNull(root.updated),
+    installed: strings(root.installed),
+    extras: strings(root.extras),
+    extrasOffered: strings(root.extras_offered),
+  };
+}
+
+/** The record in a game folder, or null if there is none or it can't be read. */
+export async function readInstallerState(
+  gameDir: string,
+  log?: Log,
+): Promise<InstallerState | null> {
+  const root = await readStateObject(gameDir, log);
+  return root === null ? null : parseInstallerState(root);
+}
+
+/** The pack installed in a game folder, or null if it isn't: a record without a mod list doesn't count. */
+export async function readInstalledPack(gameDir: string): Promise<InstalledPack | null> {
+  const state = await readInstallerState(gameDir);
+  if (!hasModList(state) || state.version === null) return null;
+  return { version: state.version, gameDir, launcher: state.launcher };
+}

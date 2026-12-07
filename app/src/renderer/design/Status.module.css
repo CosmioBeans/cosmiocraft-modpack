@@ -1,0 +1,16 @@
+.status {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+/* The square sits on the first line of text, however many lines there are. */
+.status > span:first-child {
+  transform: translateY(-1px);
+}
+
+.large {
+  font-size: 17px;
+}

@@ -1,0 +1,193 @@
+import { useEffect, useState, type SubmitEvent } from 'react';
+import styles from './ServerPanel.module.css';
+import { getServerStatus, setServerAddress } from '../../api.ts';
+import { useAppData } from '../../AppData.ts';
+import { Button, TextButton } from '../../design/Button.tsx';
+import { Marker, type MarkerTone } from '../../design/Marker.tsx';
+import { TextField } from '../../design/TextField.tsx';
+import { useTexts } from '../../texts/index.tsx';
+import { useRequest } from '../../useRequest.ts';
+import { parseServerAddress } from '../../../shared/server-address.ts';
+import type { ServerProblem } from '../../../shared/types.ts';
+
+/** How often the status is asked again while Home is open. */
+const RECHECK_MS = 60_000;
+/** Names listed before "and N more". */
+const SHOWN_PLAYERS = 8;
+
+const PROBLEM_TONE: Record<ServerProblem, MarkerTone> = {
+  'not-found': 'warning',
+  'bad-reply': 'warning',
+  'no-answer': 'idle',
+  refused: 'idle',
+};
+
+export function ServerPanel() {
+  const t = useTexts();
+  const { settings } = useAppData();
+  const [editing, setEditing] = useState(false);
+  const address = settings.serverAddress;
+
+  return (
+    <aside className={styles.server} aria-labelledby="server-heading">
+      <h2 id="server-heading" className={styles.heading}>
+        {t.server.heading}
+      </h2>
+      {address === null || editing ? (
+        <AddressForm
+          initial={address ?? ''}
+          canCancel={address !== null}
+          onDone={() => {
+            setEditing(false);
+          }}
+        />
+      ) : (
+        <ServerStatusView
+          address={address}
+          onChange={() => {
+            setEditing(true);
+          }}
+        />
+      )}
+    </aside>
+  );
+}
+
+interface AddressFormProps {
+  initial: string;
+  /** False the first time, when there is no address to go back to. */
+  canCancel: boolean;
+  onDone: () => void;
+}
+
+export function AddressForm({ initial, canCancel, onDone }: AddressFormProps) {
+  const t = useTexts();
+  const { updateSettings } = useAppData();
+  const [text, setText] = useState(initial);
+  const [error, setError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+
+  const save = (event: SubmitEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (parseServerAddress(text) === null) {
+      setError(t.server.invalid);
+      return;
+    }
+    setSaving(true);
+    setServerAddress(text).then(
+      (next) => {
+        updateSettings(next);
+        onDone();
+      },
+      () => {
+        setSaving(false);
+        setError(t.server.saveFailed);
+      },
+    );
+  };
+
+  return (
+    <form className={styles.form} onSubmit={save} noValidate>
+      {!canCancel && <p>{t.server.askAddress}</p>}
+      <TextField
+        label={t.server.addressLabel}
+        value={text}
+        onChange={(value) => {
+          setText(value);
+          setError(null);
+        }}
+        error={error}
+        mono
+        placeholder="play.example.com"
+        inputMode="url"
+        autoFocus={canCancel}
+      />
+      <div className={styles.actions}>
+        <Button type="submit" disabled={saving}>
+          {t.server.save}
+        </Button>
+        {canCancel && <TextButton onClick={onDone}>{t.server.cancel}</TextButton>}
+      </div>
+    </form>
+  );
+}
+
+function ServerStatusView({ address, onChange }: { address: string; onChange: () => void }) {
+  const t = useTexts();
+  const server = useRequest(getServerStatus, address);
+  const { reload } = server;
+
+  useEffect(() => {
+    const timer = setInterval(reload, RECHECK_MS);
+    return () => {
+      clearInterval(timer);
+    };
+  }, [reload]);
+
+  // An answer about an address the player has since changed doesn't count.
+  const answer =
+    server.value !== undefined &&
+    server.value.state !== 'no-address' &&
+    server.value.address === address
+      ? server.value
+      : null;
+  const checking = server.status === 'loading';
+
+  return (
+    <>
+      <div className={styles.addressRow}>
+        <span className={styles.address}>{address}</span>
+        <TextButton onClick={onChange}>{t.server.change}</TextButton>
+      </div>
+
+      {answer === null ? (
+        server.status === 'failed' ? (
+          <StatusLine tone="warning" text={t.server.checkFailed} />
+        ) : (
+          <StatusLine tone="idle" text={t.server.checking} />
+        )
+      ) : answer.state === 'online' ? (
+        <>
+          <StatusLine tone="good" text={t.server.online(answer.playersOnline)} />
+          <PlayerList names={answer.players} online={answer.playersOnline} />
+          {answer.motd !== '' && <p className={styles.motd}>{answer.motd}</p>}
+        </>
+      ) : (
+        <StatusLine tone={PROBLEM_TONE[answer.problem]} text={t.server.problem[answer.problem]} />
+      )}
+
+      {(answer !== null || server.status === 'failed') && (
+        <div>
+          <TextButton onClick={reload} disabled={checking}>
+            {checking ? t.server.checking : t.server.checkAgain}
+          </TextButton>
+        </div>
+      )}
+    </>
+  );
+}
+
+function StatusLine({ tone, text }: { tone: MarkerTone; text: string }) {
+  return (
+    <p className={styles.status} role="status">
+      <Marker tone={tone} />
+      <span>{text}</span>
+    </p>
+  );
+}
+
+/** A server may share some of its players' names, or none: then only the count shows. */
+function PlayerList({ names, online }: { names: string[]; online: number }) {
+  const t = useTexts();
+  if (names.length === 0) return null;
+  const shown = names.slice(0, SHOWN_PLAYERS);
+  const more = Math.max(online, names.length) - shown.length;
+  return (
+    <ul className={styles.players}>
+      {shown.map((name) => (
+        <li key={name}>{name}</li>
+      ))}
+      {more > 0 && <li className={styles.more}>{t.server.morePlayers(more)}</li>}
+    </ul>
+  );
+}

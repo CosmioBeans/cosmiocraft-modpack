@@ -95,115 +95,47 @@ jobs:
           if ($failed) { exit 1 }
 
   app:
-    # The CosmioCraft app in app/: its tests, a Release build and the installer.
-    runs-on: windows-latest
+    # The CosmioCraft app in app/: type checks, style checks, formatting, tests, a build and the installers, on every
+    # system it runs on.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: app
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
 
-      - uses: actions/setup-dotnet@v6
+      - uses: actions/setup-node@v7
         with:
-          dotnet-version: "10.0.x"
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: app/package-lock.json
 
-      - name: Plain ASCII sources (only the Spanish texts may hold other characters; that file is UTF-8)
-        shell: pwsh
-        run: |
-          $failed = $false
-          $files = Get-ChildItem app -Recurse -File -Include *.cs, *.csproj, *.props, *.config, *.manifest, *.iss |
-            Where-Object { $_.FullName -notmatch '\\(bin|obj)\\' -and $_.Name -ne 'Texts.Spanish.cs' }
-          foreach ($f in $files) {
-            if ([IO.File]::ReadAllBytes($f.FullName) | Where-Object { $_ -gt 127 } | Select-Object -First 1) {
-              Write-Host "::error file=$(Resolve-Path -Relative $f.FullName)::not plain ASCII"
-              $failed = $true
-            }
-          }
-          if ($failed) { exit 1 }
+      - name: Install the build tools
+        run: npm ci --no-fund --no-audit
 
-      - name: Tests
-        run: dotnet test app/tests/CosmioCraft.Tests -c Release --nologo
+      - name: Types, style, formatting and tests
+        run: npm run check
 
       - name: Build
-        run: dotnet build app/src/CosmioCraft -c Release --nologo -o artifacts/app
+        run: npm run build
 
-      # windows-latest has Inno Setup 6.7 (December 2026); choco installs it on an image that doesn't. The script works
-      # with 6.7 and 7.x. ISCC.exe carries no file version, so the folder name picks the newest ("Inno Setup 7" over
-      # "Inno Setup 6"), and ISCC's own output names the exact version ("Compiler engine version").
-      - name: Installer
-        shell: pwsh
-        run: |
-          choco install innosetup --yes --no-progress
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          $iscc = Get-ChildItem "$env:ProgramFiles\Inno Setup*\ISCC.exe", "${env:ProgramFiles(x86)}\Inno Setup*\ISCC.exe" -ErrorAction SilentlyContinue |
-            Sort-Object { $_.Directory.Name } -Descending | Select-Object -First 1
-          if (-not $iscc) { Write-Host "::error::ISCC.exe not found after installing Inno Setup"; exit 1 }
-          Write-Host "Using $($iscc.FullName)"
-          $version = (Select-Xml -Path app/src/CosmioCraft/CosmioCraft.csproj -XPath '//Version').Node.InnerText
-          & $iscc.FullName "/DAppVersion=$version" "/DAppBin=$PWD\artifacts\app" "/O$PWD\artifacts\installer" app\installer\CosmioCraft.iss
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          Get-ChildItem artifacts\installer | Format-Table Name, Length
+      # The installers for this system. The release workflow publishes these same files.
+      - name: Installers
+        run: npx electron-builder --publish never
 
-      # On this clean runner: lay out what an older CosmioCraft install (the PowerShell menu) leaves on a player's PC,
-      # install over it silently, check what Setup put where and what it removed, then uninstall and check that
-      # nothing is left.
-      - name: Installer install and uninstall
-        shell: pwsh
-        run: |
-          $failed = $false
-          function Test-That([bool]$ok, [string]$what) {
-            if ($ok) { Write-Host "ok: $what" } else { Write-Host "::error::$what"; $script:failed = $true }
-          }
-          $version = (Select-Xml -Path app/src/CosmioCraft/CosmioCraft.csproj -XPath '//Version').Node.InnerText
-          $app = Join-Path $env:LOCALAPPDATA 'Programs\CosmioCraft'
-          $data = Join-Path $env:LOCALAPPDATA 'CosmioCraft'
-          $link = Join-Path ([Environment]::GetFolderPath('Programs')) 'CosmioCraft.lnk'
-          $key = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\{33CF77A6-D819-4EBE-8C32-CEDB456BB620}_is1'
-          $menu = "$app\client", "$app\server", "$app\pack", "$app\CosmioCraft.cmd", "$app\README.txt", "$app\KEYBINDS.txt",
-            "$app.new", "$app.old", "$app.old-20260101-120000"
-
-          foreach ($d in "$app\client", "$app\server", "$app\pack", "$app.new", "$app.old", "$app.old-20260101-120000", $data) {
-            New-Item -ItemType Directory -Force -Path $d | Out-Null
-          }
-          foreach ($f in "$app\client\CosmioCraft.ps1", "$app\server\update.ps1", "$app\pack\mods.json", "$app\CosmioCraft.cmd",
-            "$app\README.txt", "$app\KEYBINDS.txt", "$app\LICENSE.txt", "$app.new\x.txt", "$app.old\x.txt", "$data\state.json") {
-            Set-Content -LiteralPath $f -Value 'from the menu'
-          }
-          $shell = New-Object -ComObject WScript.Shell
-          $old = $shell.CreateShortcut($link)
-          $old.TargetPath = "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe"
-          $old.Save()
-
-          $setup = Start-Process -FilePath artifacts\installer\CosmioCraft-Setup.exe -Wait -PassThru `
-            -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/LOG=$PWD\artifacts\install.log"
-          Test-That ($setup.ExitCode -eq 0) "Setup exit code $($setup.ExitCode)"
-          foreach ($f in 'CosmioCraft.exe', 'CosmioCraft.exe.config', 'LICENSE.txt', 'unins000.exe') {
-            Test-That (Test-Path -LiteralPath "$app\$f") "installed $f"
-          }
-          Test-That ((Get-Content -LiteralPath "$app\LICENSE.txt" -Raw) -match 'MIT License') "LICENSE.txt is the pack's license"
-          foreach ($f in $menu) { Test-That (-not (Test-Path -LiteralPath $f)) "removed the menu's $f" }
-          Test-That ($shell.CreateShortcut($link).TargetPath -ieq "$app\CosmioCraft.exe") "the Start menu shortcut starts the app"
-          $entry = Get-ItemProperty -LiteralPath $key -ErrorAction SilentlyContinue
-          Test-That ($entry.DisplayName -eq 'CosmioCraft' -and $entry.DisplayVersion -eq $version) "Apps & features lists CosmioCraft $version"
-          Test-That (Test-Path -LiteralPath "$data\state.json") "Setup leaves the app's data alone (the app imports state.json)"
-
-          $uninstall = Start-Process -FilePath "$app\unins000.exe" -Wait -PassThru -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART'
-          Test-That ($uninstall.ExitCode -eq 0) "uninstaller exit code $($uninstall.ExitCode)"
-          # The uninstaller runs a copy of itself from %TEMP%, which may still be working when the first one returns.
-          $deadline = (Get-Date).AddSeconds(60)
-          while (((Test-Path -LiteralPath $key) -or (Test-Path -LiteralPath $app)) -and (Get-Date) -lt $deadline) { Start-Sleep -Milliseconds 500 }
-          Test-That (-not (Test-Path -LiteralPath $app)) "uninstall removed $app"
-          Test-That (-not (Test-Path -LiteralPath $link)) "uninstall removed the Start menu shortcut"
-          Test-That (-not (Test-Path -LiteralPath $data)) "uninstall removed $data"
-          Test-That (-not (Test-Path -LiteralPath $key)) "uninstall removed the Apps & features entry"
-          if (Test-Path -LiteralPath $app) { Get-ChildItem -LiteralPath $app -Force -Recurse | ForEach-Object { "left: $($_.FullName)" } }
-          if ($failed) { Get-Content artifacts\install.log -Tail 60; exit 1 }
-
-      # The setup that just passed the checks above, for trying a branch's build before it is released (the run's
-      # page on GitHub, under Artifacts; or gh run download).
-      - name: Keep the setup
-        uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@v7
         with:
-          name: CosmioCraft-Setup
-          path: artifacts/installer/CosmioCraft-Setup.exe
-          retention-days: 14
+          name: app-${{ runner.os }}
+          path: |
+            app/release/CosmioCraft-Setup.exe
+            app/release/CosmioCraft-mac-*.zip
+            app/release/CosmioCraft-mac-*.dmg
+            app/release/CosmioCraft-linux-x86_64.AppImage
           if-no-files-found: error
+          retention-days: 7
