@@ -1,17 +1,15 @@
 import styles from './Sidebar.module.css';
 import { Logo } from './Logo.tsx';
-import { setLanguage } from '../api.ts';
 import { useAppData } from '../AppData.ts';
 import { useNavigation } from './navigation.ts';
 import { PAGE_ORDER, PAGES } from '../pages/index.ts';
-import { TEXTS, useTexts } from '../texts/index.tsx';
+import { useTexts } from '../texts/index.tsx';
 import { APP_NAME } from '../../shared/app.ts';
-import { LANGUAGES } from '../../shared/types.ts';
 
 export function Sidebar() {
   const t = useTexts();
   const { current, open } = useNavigation();
-  const { info, language, pack, updateSettings } = useAppData();
+  const { info, pack } = useAppData();
   const installed = pack.value?.installed ?? null;
 
   return (
@@ -45,22 +43,6 @@ export function Sidebar() {
         {installed !== null && (
           <p className={styles.version}>{t.sidebar.packVersion(installed.version)}</p>
         )}
-        <div role="group" aria-label={t.sidebar.language} className={styles.languages}>
-          {LANGUAGES.map((l) => (
-            <button
-              key={l}
-              type="button"
-              lang={l}
-              className={styles.language}
-              aria-pressed={l === language}
-              onClick={() => {
-                void setLanguage(l).then(updateSettings);
-              }}
-            >
-              {TEXTS[l].languageName}
-            </button>
-          ))}
-        </div>
         <p className={styles.version}>{t.sidebar.appVersion(info.version)}</p>
       </div>
     </aside>

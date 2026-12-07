@@ -1,4 +1,5 @@
-// Every text a player sees, in English. es.ts has the same texts in Spanish; a missing one doesn't compile.
+// Every text a player sees, in English. Each other language has a file with the same texts, which all.ts lists;
+// a text missing in one doesn't compile.
 import type {
   ActionProblem,
   GpuVendor,
@@ -33,6 +34,8 @@ const launcher = {
 
 export const en = {
   languageName: 'English',
+  /** For numbers, dates and lists, by Intl. */
+  locale: 'en',
   startFailed: "CosmioCraft couldn't start. Close it and open it again.",
 
   nav: {
@@ -80,12 +83,106 @@ export const en = {
   } satisfies Record<ActionProblem, string>,
 
   sidebar: {
-    language: 'Language',
     packVersion: (version: string) => `Pack ${version}`,
     appVersion: (version: string) => `App ${version}`,
   },
 
   launcher,
+
+  /** Keys and mouse buttons, as the keys are labelled and the game's Controls screen names them. */
+  keyNames: {
+    notSet: 'Not set',
+    words: {
+      space: 'Space',
+      tab: 'Tab',
+      enter: 'Enter',
+      escape: 'Esc',
+      backspace: 'Backspace',
+      insert: 'Insert',
+      delete: 'Delete',
+      home: 'Home',
+      end: 'End',
+      'page.up': 'Page Up',
+      'page.down': 'Page Down',
+      up: 'Up arrow',
+      down: 'Down arrow',
+      left: 'Left arrow',
+      right: 'Right arrow',
+      'caps.lock': 'Caps Lock',
+      'num.lock': 'Num Lock',
+      'scroll.lock': 'Scroll Lock',
+      'print.screen': 'Print Screen',
+      pause: 'Pause',
+      menu: 'Menu',
+      'left.shift': 'Left Shift',
+      'right.shift': 'Right Shift',
+      'left.control': 'Left Ctrl',
+      'right.control': 'Right Ctrl',
+      'left.alt': 'Left Alt',
+      'right.alt': 'Right Alt',
+      // The Windows key, which is Command on a Mac and Super on Linux.
+      'left.win': 'Left Win/Cmd',
+      'right.win': 'Right Win/Cmd',
+      // Keys some keyboards have beyond a US one; the game calls them this too.
+      'world.1': 'World 1',
+      'world.2': 'World 2',
+      'keypad.add': 'Keypad +',
+      'keypad.subtract': 'Keypad -',
+      'keypad.multiply': 'Keypad *',
+      'keypad.divide': 'Keypad /',
+      'keypad.decimal': 'Keypad .',
+      'keypad.enter': 'Keypad Enter',
+      'keypad.equal': 'Keypad =',
+    },
+    mouse: {
+      left: 'Left click',
+      right: 'Right click',
+      middle: 'Middle click',
+      '4': 'Mouse 4 (back)',
+      '5': 'Mouse 5 (forward)',
+      '6': 'Mouse 6',
+      '7': 'Mouse 7',
+      '8': 'Mouse 8',
+    },
+    keypad: (key: string) => `Keypad ${key}`,
+    /** A key the game knows only by its number. */
+    numbered: (n: string) => `Key ${n}`,
+    mouseButton: (n: string) => `Mouse ${n}`,
+    /** NeoForge's modifier keys, as a keyboard prints them, before a key: "Ctrl+Z". */
+    modifiers: { alt: 'Alt', control: 'Ctrl', shift: 'Shift' },
+  },
+
+  /** Minecraft's own controls, by the names its Controls screen uses, for when a pack key shares its key. */
+  gameActions: {
+    names: {
+      'key.forward': 'Walk forwards',
+      'key.back': 'Walk backwards',
+      'key.left': 'Strafe left',
+      'key.right': 'Strafe right',
+      'key.jump': 'Jump',
+      'key.sneak': 'Sneak',
+      'key.sprint': 'Sprint',
+      'key.attack': 'Attack/destroy',
+      'key.use': 'Use item/place block',
+      'key.pickItem': 'Pick block',
+      'key.inventory': 'Open/close inventory',
+      'key.drop': 'Drop selected item',
+      'key.swapOffhand': 'Swap item with offhand',
+      'key.chat': 'Open chat',
+      'key.command': 'Open command',
+      'key.playerlist': 'List players',
+      'key.screenshot': 'Take screenshot',
+      'key.togglePerspective': 'Toggle perspective',
+      'key.smoothCamera': 'Toggle cinematic camera',
+      'key.fullscreen': 'Toggle fullscreen',
+      'key.spectatorOutlines': 'Highlight players (spectators)',
+      'key.advancements': 'Advancements',
+      'key.socialInteractions': 'Social interactions screen',
+      'key.saveToolbarActivator': 'Save hotbar activator',
+      'key.loadToolbarActivator': 'Load hotbar activator',
+    },
+    hotbar: (slot: string) => `Hotbar slot ${slot}`,
+  },
 
   home: {
     checking: 'Checking your pack',
@@ -343,6 +440,7 @@ export const en = {
     noServer: 'Not set yet. Whoever runs the server can tell you what it is.',
     change: 'Change',
     app: 'App',
+    language: 'Language',
     version: 'Version',
     fix: 'Fix or remove',
     cleanup: {

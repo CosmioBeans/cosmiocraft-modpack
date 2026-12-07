@@ -49,7 +49,7 @@ describe('the service', () => {
   it('checks every argument, because the screens are not trusted', async () => {
     const { handlers, openLink } = await service();
     const anyArgs = handlers as unknown as Record<string, (...a: unknown[]) => Promise<unknown>>;
-    await expect(anyArgs['settings:set-language']?.('fr')).rejects.toThrow();
+    await expect(anyArgs['settings:set-language']?.('nl')).rejects.toThrow();
     await expect(anyArgs['settings:set-server-address']?.(42)).rejects.toThrow();
     await expect(handlers['settings:set-server-address']('not an address')).rejects.toThrow();
     await expect(handlers['link:open']('https://example.com/phish')).rejects.toThrow();

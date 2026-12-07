@@ -1,7 +1,42 @@
 // What the core tells the screens. Problems are codes, never sentences: the screens word them in each language.
 
-export type Language = 'en' | 'es';
-export const LANGUAGES: readonly Language[] = ['en', 'es'];
+/**
+ * The app's languages, as BCP 47 tags: they also set the page's lang, which picks the right Chinese, Japanese or
+ * Korean font. Spanish is neutral Latin American Spanish; Portuguese is Brazil's; Chinese is Simplified.
+ */
+export type Language =
+  'de' | 'en' | 'es' | 'fr' | 'it' | 'pl' | 'pt-BR' | 'tr' | 'ru' | 'zh-Hans' | 'ja' | 'ko';
+
+/** In the order the Settings list shows them: by their own names, Latin scripts first, then Cyrillic, then CJK. */
+export const LANGUAGES: readonly Language[] = [
+  'de',
+  'en',
+  'es',
+  'fr',
+  'it',
+  'pl',
+  'pt-BR',
+  'tr',
+  'ru',
+  'zh-Hans',
+  'ja',
+  'ko',
+];
+
+/**
+ * The first of the computer's preferred languages ("de-AT", "pt-PT", "zh-TW") the app has, or English. Any Portuguese
+ * gets Brazil's and any Chinese gets Simplified, as the nearest the app has.
+ */
+export function matchLanguage(preferred: readonly string[]): Language {
+  for (const tag of preferred) {
+    const base = tag.toLowerCase().split(/[-_]/)[0] ?? '';
+    if (base === 'pt') return 'pt-BR';
+    if (base === 'zh') return 'zh-Hans';
+    const found = LANGUAGES.find((l) => l === base);
+    if (found !== undefined) return found;
+  }
+  return 'en';
+}
 
 /** The launcher the pack is played with, by the ids cosmiocraft-installer.json uses. */
 export type LauncherId = 'official' | 'sklauncher' | 'other';

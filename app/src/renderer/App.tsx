@@ -4,7 +4,7 @@ import { AppDataContext } from './AppData.ts';
 import { Shell } from './shell/Shell.tsx';
 import { TEXTS, TextsProvider } from './texts/index.tsx';
 import { useRequest } from './useRequest.ts';
-import type { Settings } from '../shared/types.ts';
+import { matchLanguage, type Settings } from '../shared/types.ts';
 
 const loadStart = () => Promise.all([getAppInfo(), getSettings()]);
 
@@ -15,8 +15,12 @@ export function App() {
 
   if (start.value === undefined) {
     if (start.status !== 'failed') return null;
-    const texts = TEXTS[navigator.language.startsWith('es') ? 'es' : 'en'];
-    return <p role="alert">{texts.startFailed}</p>;
+    const language = matchLanguage(navigator.languages);
+    return (
+      <p role="alert" lang={language}>
+        {TEXTS[language].startFailed}
+      </p>
+    );
   }
 
   const [info, savedSettings] = start.value;

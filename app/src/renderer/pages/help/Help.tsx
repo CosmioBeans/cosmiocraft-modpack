@@ -97,7 +97,7 @@ function CrashView({
   onChanged: () => void;
 }) {
   const t = useTexts();
-  const { language, settings } = useAppData();
+  const { settings } = useAppData();
   const [details, setDetails] = useState(false);
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<number | null>(null);
@@ -133,7 +133,7 @@ function CrashView({
         <h2 id="crash-heading" className={styles.crashTitle}>
           {t.help.crashed}
         </h2>
-        <span className={styles.when}>{whenText(crash.at, now, language, t)}</span>
+        <span className={styles.when}>{whenText(crash.at, now, t)}</span>
       </div>
 
       <div className={styles.reason}>

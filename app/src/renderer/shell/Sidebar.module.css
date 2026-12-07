@@ -70,28 +70,3 @@
   color: var(--text-3);
   font: 500 14px/1.4 var(--font-mono);
 }
-
-.languages {
-  display: flex;
-  gap: 16px;
-}
-
-.language {
-  min-height: 40px;
-  padding: 0;
-  border: 0;
-  border-bottom: 2px solid transparent;
-  background: none;
-  color: var(--text-2);
-  font: 600 14px/1 var(--font-body);
-  cursor: pointer;
-}
-
-.language:hover {
-  color: var(--text);
-}
-
-.language[aria-pressed='true'] {
-  border-bottom-color: var(--accent);
-  color: var(--text);
-}

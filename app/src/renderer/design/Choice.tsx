@@ -7,6 +7,8 @@ export interface ChoiceOption<T extends string> {
   /** A line under the label, for choices that need one. */
   detail?: ReactNode;
   disabled?: boolean;
+  /** The option's own language, when it differs from the page's: a language's name in its own words. */
+  lang?: string;
 }
 
 interface ChoiceProps<T extends string> {
@@ -14,8 +16,11 @@ interface ChoiceProps<T extends string> {
   options: readonly ChoiceOption<T>[];
   value: T | null;
   onChange: (value: T) => void;
-  /** row: a short strip of words (Low, Medium, High). list: one option per line with its detail. */
-  layout?: 'row' | 'list';
+  /**
+   * row: a short strip of words (Low, Medium, High). list: one option per line with its detail. grid: many short
+   * options in columns, such as languages.
+   */
+  layout?: 'row' | 'list' | 'grid';
 }
 
 /** One of a few options. Arrow keys move between them, as in any radio group. */
@@ -59,6 +64,7 @@ export function Choice<T extends string>({
           aria-checked={option.value === value}
           tabIndex={option.value === focusable ? 0 : -1}
           disabled={option.disabled}
+          lang={option.lang}
           className={styles.option}
           onClick={() => {
             onChange(option.value);

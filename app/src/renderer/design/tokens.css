@@ -45,3 +45,12 @@
   /* A press is quick and physical. Nothing else in the app moves. */
   --press: 50ms ease-out;
 }
+
+/* The pixel face has no Chinese, Japanese or Korean letters, and a monospace fallback would pick an old
+   bitmap-style font for them. Titles fall back to the system's own sans-serif instead, which the page's lang
+   picks for the language. */
+:root:lang(zh),
+:root:lang(ja),
+:root:lang(ko) {
+  --font-display: 'Pixelify Sans', sans-serif;
+}

@@ -1,16 +1,17 @@
 import { useState } from 'react';
 import { CleanupRow, ReinstallRow, UninstallRow } from './Fix.tsx';
 import styles from './Settings.module.css';
-import { getMemory, openGameFolder, setMemory } from '../../api.ts';
+import { getMemory, openGameFolder, setLanguage, setMemory } from '../../api.ts';
 import { useAppData } from '../../AppData.ts';
 import { Button, TextButton } from '../../design/Button.tsx';
+import { Choice } from '../../design/Choice.tsx';
 import { Page, Row, Section } from '../../design/Page.tsx';
 import { Slider } from '../../design/Slider.tsx';
 import { Status } from '../../design/Status.tsx';
-import { useTexts } from '../../texts/index.tsx';
+import { TEXTS, useTexts } from '../../texts/index.tsx';
 import { useRequest } from '../../useRequest.ts';
 import { AddressForm } from '../home/ServerPanel.tsx';
-import type { ActionProblem, MemoryInfo } from '../../../shared/types.ts';
+import { LANGUAGES, type ActionProblem, type MemoryInfo } from '../../../shared/types.ts';
 
 export function Settings() {
   const t = useTexts();
@@ -36,6 +37,7 @@ export function Settings() {
       </Section>
 
       <Section title={t.settings.app}>
+        <LanguageRow />
         <Row label={t.settings.version} detail={info.version} mono />
       </Section>
 
@@ -45,6 +47,26 @@ export function Settings() {
         <UninstallRow />
       </Section>
     </Page>
+  );
+}
+
+/** Every language by its own name; the app starts in the computer's language until one is picked here. */
+function LanguageRow() {
+  const t = useTexts();
+  const { language, updateSettings } = useAppData();
+
+  return (
+    <Row label={t.settings.language}>
+      <Choice
+        label={t.settings.language}
+        layout="grid"
+        value={language}
+        options={LANGUAGES.map((l) => ({ value: l, label: TEXTS[l].languageName, lang: l }))}
+        onChange={(l) => {
+          void setLanguage(l).then(updateSettings);
+        }}
+      />
+    </Row>
   );
 }
 

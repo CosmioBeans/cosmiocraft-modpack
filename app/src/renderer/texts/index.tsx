@@ -1,9 +1,9 @@
 import { createContext, use, useEffect, type ReactNode } from 'react';
+import { TEXTS } from './all.ts';
 import { en, type Texts } from './en.ts';
-import { es } from './es.ts';
 import type { Language } from '../../shared/types.ts';
 
-export const TEXTS: Record<Language, Texts> = { en, es };
+export { TEXTS };
 
 const TextsContext = createContext<Texts>(en);
 

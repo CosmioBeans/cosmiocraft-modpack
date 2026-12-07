@@ -18,7 +18,8 @@ The app is being rebuilt to run on Windows, macOS and Linux. So far it:
 - sets the game's memory, opens the game folder, and offers a clean-up of what earlier installs left behind, a clean
   reinstall that keeps worlds, settings and keys, and an uninstall;
 - starts from the earlier Windows app's settings, so a player who used it sets nothing up again;
-- is in English and Spanish.
+- is in English, German, French, Spanish (neutral Latin American), Brazilian Portuguese, Italian, Polish, Turkish,
+  Russian, Simplified Chinese, Japanese and Korean: it follows the computer's language, and Settings lists the others.
 
 ## [0.1.0] - 2026-12-05
 

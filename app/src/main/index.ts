@@ -13,7 +13,7 @@ import { createService } from '../core/service.ts';
 import { SettingsStore } from '../core/settings.ts';
 import { APP_NAME } from '../shared/app.ts';
 import type { Emit } from '../shared/ipc.ts';
-import type { AppInfo, Platform } from '../shared/types.ts';
+import { matchLanguage, type AppInfo, type Platform } from '../shared/types.ts';
 import { connectRequests } from './ipc.ts';
 import { lockDown } from './security.ts';
 import { appPageUrl, createMainWindow, devServerUrl } from './window.ts';
@@ -44,7 +44,7 @@ async function start(): Promise<void> {
   const appInfo: AppInfo = {
     version: app.getVersion(),
     platform: platform(),
-    systemLanguage: app.getPreferredSystemLanguages()[0]?.startsWith('es') === true ? 'es' : 'en',
+    systemLanguage: matchLanguage(app.getPreferredSystemLanguages()),
   };
   const http = createHttp({
     userAgent: `CosmioCraft-App/${appInfo.version}`,

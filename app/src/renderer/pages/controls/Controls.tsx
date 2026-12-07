@@ -345,7 +345,7 @@ function Keys({
       </span>
     );
   }
-  const modifier = modifierName(binding.modifier);
+  const modifier = modifierName(binding.modifier, language);
   return (
     <span className={styles.keyCaps}>
       {modifier !== null && (

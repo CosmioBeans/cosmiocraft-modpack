@@ -33,7 +33,7 @@ describe('settings', () => {
     const file = join(await tempFolder(), 'settings.json');
     await writeFile(
       file,
-      JSON.stringify({ language: 'fr', launcher: 'curseforge', gameDir: '  ' }),
+      JSON.stringify({ language: 'nl', launcher: 'curseforge', gameDir: '  ' }),
     );
     const store = await SettingsStore.open(file);
     expect(store.current).toMatchObject({ language: null, launcher: null, gameDir: null });

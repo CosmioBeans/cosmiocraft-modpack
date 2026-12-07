@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { bindingName, isKnownKeyCode, keyName, modifierName } from '../src/renderer/texts/keys.ts';
+import { LANGUAGES } from '../src/shared/types.ts';
 
 const PACK_KEYBINDS = fileURLToPath(new URL('../../pack/keybinds.json', import.meta.url));
 
@@ -66,13 +67,13 @@ const MINECRAFT_CODES = [
 ];
 
 describe('key names', () => {
-  it('cover every key code in the pack, in both languages', async () => {
+  it('cover every key code in the pack, in every language', async () => {
     const layout = JSON.parse(await readFile(PACK_KEYBINDS, 'utf8')) as {
       keys: { key: string }[];
     };
     for (const { key } of layout.keys) {
       expect(isKnownKeyCode(key), key).toBe(true);
-      for (const language of ['en', 'es'] as const) {
+      for (const language of LANGUAGES) {
         expect(keyName(key, language).trim(), key).not.toBe('');
       }
     }
@@ -87,7 +88,7 @@ describe('key names', () => {
   it('follow the writing rules', () => {
     // En and em dashes and the ellipsis, by code so the test itself holds none.
     const dashes = new RegExp(`[${String.fromCodePoint(0x2013, 0x2014, 0x2026)}]`);
-    const words = MINECRAFT_CODES.flatMap((code) => [keyName(code, 'en'), keyName(code, 'es')]);
+    const words = MINECRAFT_CODES.flatMap((code) => LANGUAGES.map((l) => keyName(code, l)));
     for (const word of words) {
       expect(word).not.toMatch(dashes);
       expect(word).not.toMatch(/undefined|null|NaN|^key\./);
@@ -132,11 +133,13 @@ describe('key names', () => {
   });
 
   it('put a modifier before its key', () => {
-    expect(modifierName('ALT')).toBe('Alt');
-    expect(modifierName('NONE')).toBeNull();
-    expect(modifierName('')).toBeNull();
+    expect(modifierName('ALT', 'en')).toBe('Alt');
+    expect(modifierName('NONE', 'en')).toBeNull();
+    expect(modifierName('', 'de')).toBeNull();
     expect(bindingName('key.keyboard.z', 'ALT', 'en')).toBe('Alt+Z');
     expect(bindingName('key.keyboard.z', 'CONTROL', 'es')).toBe('Ctrl+Z');
+    expect(bindingName('key.keyboard.z', 'CONTROL', 'de')).toBe('Strg+Z');
+    expect(bindingName('key.keyboard.z', 'SHIFT', 'fr')).toBe('Maj+Z');
     expect(bindingName('key.mouse.middle', '', 'en')).toBe('Middle click');
     expect(bindingName('key.keyboard.unknown', 'ALT', 'es')).toBe('Sin asignar');
   });
