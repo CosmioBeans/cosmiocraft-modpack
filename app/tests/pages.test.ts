@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import { fakeHttp, tempFolder } from './helpers.ts';
 import { readZip } from '../src/core/archive/zip.ts';
-import { userDirs } from '../src/core/game/folders.ts';
+import { defaultMinecraftDir, userDirs } from '../src/core/game/folders.ts';
 import type { SystemProbe } from '../src/core/game/running.ts';
 import { packTexts } from './pack-fixtures.ts';
 import { packDataFromTexts } from '../src/core/pack/data.ts';
@@ -13,6 +13,11 @@ import type { PackReleaseRef, PackSource } from '../src/core/pack/source.ts';
 import type { InstallEnv } from '../src/core/install/installer.ts';
 import { createService } from '../src/core/service.ts';
 import { SettingsStore } from '../src/core/settings.ts';
+import type { Platform } from '../src/shared/types.ts';
+
+/** Tests that use real temporary folders follow this computer's rules. */
+const here: Platform =
+  process.platform === 'win32' ? 'windows' : process.platform === 'darwin' ? 'mac' : 'linux';
 
 const GB = 1024 ** 3;
 
@@ -39,7 +44,9 @@ async function setUp({
   launcher = 'official',
 }: SetUp = {}) {
   const home = await tempFolder();
-  const minecraft = join(home, 'AppData', 'Roaming', '.minecraft');
+  // The folders follow this computer's rules, as the files are real.
+  const dirs = userDirs(here, home, { APPDATA: join(home, 'AppData', 'Roaming') });
+  const minecraft = defaultMinecraftDir(dirs);
   const gameDir = join(minecraft, 'instances', 'CosmioCraft');
   const settings = await SettingsStore.open(join(home, 'settings.json'));
   await settings.update({ gameDir, launcher });
@@ -71,12 +78,12 @@ async function setUp({
   };
   const showItem = vi.fn();
   const handlers = createService({
-    appInfo: { version: '0.2.0', platform: 'windows', systemLanguage: 'en' },
+    appInfo: { version: '0.2.0', platform: here, systemLanguage: 'en' },
     settings,
     http: fakeHttp({}),
     log: { info: vi.fn(), warn: vi.fn() },
     packSource,
-    dirs: userDirs('windows', home, { APPDATA: join(home, 'AppData', 'Roaming') }),
+    dirs,
     probe,
     emit: vi.fn(),
     showItem,
