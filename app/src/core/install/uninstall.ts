@@ -6,7 +6,7 @@ import { copyFile, mkdir, stat } from 'node:fs/promises';
 import { basename, join, resolve } from 'node:path';
 import { renameWithRetry } from '../files.ts';
 import { packInstanceDir, samePath, type UserDirs } from '../game/folders.ts';
-import { LauncherProfiles } from '../game/profiles.ts';
+import { LauncherProfiles, QUICK_PLAY_FILE, PACK_PROFILE_KEY } from '../game/profiles.ts';
 import { ensureClosed, type SystemProbe } from '../game/running.ts';
 import type { Log } from '../log.ts';
 import { isSafeFileName } from '../pack/data.ts';
@@ -111,13 +111,17 @@ export async function uninstall(options: UninstallOptions): Promise<UninstallRes
       // The profiles files as they were, in case the player wants the installation back.
       const backups = join(gameDir, 'backups');
       await mkdir(backups, { recursive: true });
-      for (const file of await profiles.existingFiles()) {
+      const quickPlay = join(minecraftDir, QUICK_PLAY_FILE);
+      const files = await profiles.existingFiles();
+      if (await exists(quickPlay)) files.push(quickPlay);
+      for (const file of files) {
         const copy = join(backups, `${basename(file)}-before-uninstall`);
         await copyFile(file, copy);
         profileCopies.push(copy);
       }
     }
     result.removedProfile = await profiles.removePackProfile();
+    await removeQuickPlay(minecraftDir, [PACK_PROFILE_KEY], log);
   }
 
   if (!present) {
@@ -194,6 +198,24 @@ async function removePackMods(
   } catch (error) {
     log?.warn(`Couldn't move ${out} to the Trash`, error);
     result.modsLeftIn = out;
+  }
+}
+
+/**
+ * The launcher's Quick Play shortcuts to removed installations go too, or its sidebar keeps listing them as unnamed
+ * installations. A file the app can't change doesn't stop the rest.
+ */
+export async function removeQuickPlay(
+  minecraftDir: string,
+  keys: readonly string[],
+  log: Log | undefined,
+): Promise<void> {
+  try {
+    const removed = await LauncherProfiles.removeQuickPlay(minecraftDir, keys);
+    if (removed > 0)
+      log?.info(`Removed ${String(removed)} Quick Play shortcuts to ${keys.join(', ')}`);
+  } catch (error) {
+    log?.warn(`Couldn't remove the Quick Play shortcuts to ${keys.join(', ')}`, error);
   }
 }
 

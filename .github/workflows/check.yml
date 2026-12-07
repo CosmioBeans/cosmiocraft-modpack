@@ -95,8 +95,8 @@ jobs:
           if ($failed) { exit 1 }
 
   app:
-    # The CosmioCraft app in app/: type checks, style checks, formatting, tests and a build, on every system it
-    # runs on.
+    # The CosmioCraft app in app/: type checks, style checks, formatting, tests, a build and the installers, on every
+    # system it runs on.
     strategy:
       fail-fast: false
       matrix:
@@ -124,3 +124,18 @@ jobs:
 
       - name: Build
         run: npm run build
+
+      # The installers for this system. The release workflow publishes these same files.
+      - name: Installers
+        run: npx electron-builder --publish never
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: app-${{ runner.os }}
+          path: |
+            app/release/CosmioCraft-Setup.exe
+            app/release/CosmioCraft-mac-*.zip
+            app/release/CosmioCraft-mac-*.dmg
+            app/release/CosmioCraft-linux-x86_64.AppImage
+          if-no-files-found: error
+          retention-days: 7

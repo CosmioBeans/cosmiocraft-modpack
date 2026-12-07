@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { BusyError, createTasks } from '../src/core/tasks.ts';
 import type { Emit } from '../src/shared/ipc.ts';
+import type { TaskProgress } from '../src/shared/types.ts';
 
 describe('long jobs', () => {
   it('run one at a time', async () => {
@@ -35,7 +36,8 @@ describe('long jobs', () => {
       report('settings');
       return Promise.resolve();
     });
-    expect(emit.mock.calls.map(([, p]) => [p.step, p.done])).toEqual([
+    const progress = emit.mock.calls.map(([, p]) => p as TaskProgress);
+    expect(progress.map((p) => [p.step, p.done])).toEqual([
       ['mods', 0],
       ['mods', 50],
       ['mods', 100],

@@ -1,7 +1,8 @@
 // The app's main process: starts the core, connects it to the screens, and opens the window.
 import { app, BrowserWindow, dialog, Menu, net, session, shell } from 'electron';
 import { availableParallelism, homedir, release, totalmem, type as osType } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
+import { createAppUpdater, type AppInstall } from '../core/app-update/updater.ts';
 import { earlierAppSettingsFile, readEarlierAppSettings } from '../core/earlier-app.ts';
 import { userDirs } from '../core/game/folders.ts';
 import { createSystemProbe } from '../core/game/running.ts';
@@ -58,6 +59,19 @@ async function start(): Promise<void> {
   const emit: Emit = (event, payload) => {
     for (const window of BrowserWindow.getAllWindows()) window.webContents.send(event, payload);
   };
+  const updater = createAppUpdater({
+    http,
+    log,
+    current: appInfo.version,
+    platform: appInfo.platform,
+    arch: process.arch,
+    install: appInstall(),
+    folder: join(app.getPath('userData'), 'updates'),
+    pid: process.pid,
+    onChange: (state) => {
+      emit('app-update:state', state);
+    },
+  });
   const handlers = createService({
     appInfo,
     settings,
@@ -117,12 +131,48 @@ async function start(): Promise<void> {
     logFolder: app.getPath('logs'),
     reportFolders: { desktop: desktopFolder(), downloads: app.getPath('downloads') },
     computer: { ...computer, system: `${osType()} ${release()}` },
+    appUpdate: {
+      updater,
+      restart: (relaunch) => {
+        if (relaunch !== null) app.relaunch({ execPath: relaunch, args: [] });
+        app.quit();
+      },
+    },
   });
   connectRequests(handlers, appPageUrl(), log);
 
   // Windows and Linux need no menu. A Mac app needs one for Quit, Hide and copy and paste.
   Menu.setApplicationMenu(platform() === 'mac' ? Menu.buildFromTemplate(macMenu()) : null);
   createMainWindow();
+
+  // A ready update also goes in when the player closes the app, so the next start is the new version.
+  app.on('will-quit', () => {
+    updater.install(false);
+  });
+  setTimeout(() => void updater.check(), UPDATE_FIRST_LOOK_MS);
+  setInterval(() => void updater.check(), UPDATE_LOOK_EVERY_MS);
+}
+
+/** The first look for a newer app waits until the app has settled; after that it looks every six hours. */
+const UPDATE_FIRST_LOOK_MS = 10_000;
+const UPDATE_LOOK_EVERY_MS = 6 * 60 * 60 * 1000;
+
+/** How this copy was installed; null for a development build, which never updates itself. */
+function appInstall(): AppInstall | null {
+  if (!app.isPackaged) return null;
+  switch (platform()) {
+    case 'windows':
+      return { kind: 'windows' };
+    case 'mac': {
+      // The app runs from CosmioCraft.app/Contents/MacOS/CosmioCraft.
+      const bundle = resolve(process.execPath, '..', '..', '..');
+      return bundle.endsWith('.app') ? { kind: 'mac', bundle } : null;
+    }
+    case 'linux': {
+      const file = process.env.APPIMAGE;
+      return file === undefined || file === '' ? null : { kind: 'appimage', file };
+    }
+  }
 }
 
 /** Some Linux systems have no desktop folder; Electron then throws. */

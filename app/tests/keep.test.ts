@@ -152,6 +152,22 @@ describe("keeping the player's things on uninstall", () => {
     expect(await has(join(game, 'config', 'pack-owned.toml'))).toBe(true);
   });
 
+  it("doesn't make a second copy of what an earlier uninstall kept the same", async () => {
+    const root = await tempFolder();
+    const game = await gameFolder(root);
+    const kept = keptFolder(join(root, 'Documents'));
+    await put(join(kept, 'config', 'xaero', 'minimap', 'client.cfg'), 'm');
+    await put(join(kept, 'servers.dat'), 'different');
+
+    const result = await moveToKept(game, kept);
+
+    expect(result.kept).toContain('config/xaero');
+    expect(await readdir(join(kept, 'config'))).not.toContain('xaero (2)');
+    // What is the same stays in the game folder, which goes to the Trash after.
+    expect(await has(join(game, 'config', 'xaero', 'minimap', 'client.cfg'))).toBe(true);
+    expect(await readFile(join(kept, 'servers (2).dat'), 'utf8')).toBe('s');
+  });
+
   it("says which items couldn't be moved, and leaves them in the game folder", async () => {
     const root = await tempFolder();
     const game = await gameFolder(root);

@@ -66,6 +66,13 @@ export const es: Texts = {
     appVersion: (version) => `App ${version}`,
   },
 
+  appUpdate: {
+    ready: (version) => `La app ${version} está lista.`,
+    restart: 'Reiniciar para actualizar',
+    out: (version) => `La app ${version} ya está disponible.`,
+    download: 'Descargarla',
+  },
+
   launcher,
 
   home: {
