@@ -20,7 +20,9 @@ It checks pack/ (mods.json, keybinds.json, settings.json), builds the quest book
 Both archives hold one folder, <Name>/:
 
     README.txt, LICENSE.txt
-    server/     install.sh, update.sh, lib.sh (Linux and macOS) and update.ps1, Common.ps1 (Windows)
+    server/     install.sh, update.sh, lib.sh (Linux and macOS) and update.ps1, Common.ps1 (Windows), and
+                dashboard.jar, the server's web dashboard (built by tools/build-dashboard.py; a dev build without a
+                JDK leaves it out)
     pack/       mods.json, keybinds.json, settings.json, server.properties, and, made here:
                 release.json / release.env   name, version, repository, Minecraft, NeoForge and Java versions
                 server-mods.tsv              the server's mods: file, SHA-512, size, URL, name
@@ -272,6 +274,7 @@ def crlf(data):
 
 def build_folder(version, repo, manifest, keybinds, settings, stage):
     quests = load_module("build_quests", "build-quests.py")
+    dashboard = load_module("build_dashboard", "build-dashboard.py")
     name = manifest["name"]
     loader = manifest["loader"]
     files = {}   # path inside the release folder -> bytes
@@ -286,6 +289,9 @@ def build_folder(version, repo, manifest, keybinds, settings, stage):
             add_file(f"server/{f}", os.path.join("server", f))
     for f in ("mods.json", "keybinds.json", "settings.json", "server.properties"):
         add_file(f"pack/{f}", os.path.join("pack", f))
+    jar = dashboard.build(required=version != "dev")
+    if jar:
+        files["server/dashboard.jar"] = jar
 
     release = {
         "name": name, "version": version, "repository": repo, "minecraft": manifest["minecraft"],

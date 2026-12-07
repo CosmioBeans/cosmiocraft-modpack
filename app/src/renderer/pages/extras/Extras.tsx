@@ -6,6 +6,7 @@ import { useInstall } from '../../install/useInstall.ts';
 import { Button, TextButton } from '../../design/Button.tsx';
 import { Choice } from '../../design/Choice.tsx';
 import { Page } from '../../design/Page.tsx';
+import { Panel } from '../../design/Panel.tsx';
 import { Status } from '../../design/Status.tsx';
 import { useNavigation } from '../../shell/navigation.ts';
 import { useTexts } from '../../texts/index.tsx';
@@ -72,19 +73,21 @@ function OptionalMods() {
 
   if (state === undefined) {
     return request.status === 'failed' ? (
-      <section className={styles.mods}>
-        <h2 className={styles.heading}>{t.extras.mods}</h2>
-        <Status tone="danger">{t.extras.modsFailed}</Status>
-      </section>
+      <div className={styles.mods}>
+        <Panel title={t.extras.mods}>
+          <Status tone="danger">{t.extras.modsFailed}</Status>
+        </Panel>
+      </div>
     ) : null;
   }
   if (state.state === 'not-installed') return null;
   if (state.state === 'no-pack-data') {
     return (
-      <section className={styles.mods}>
-        <h2 className={styles.heading}>{t.extras.mods}</h2>
-        <Status tone="warning">{t.extras.modsOffline}</Status>
-      </section>
+      <div className={styles.mods}>
+        <Panel title={t.extras.mods}>
+          <Status tone="warning">{t.extras.modsOffline}</Status>
+        </Panel>
+      </div>
     );
   }
 
@@ -95,28 +98,28 @@ function OptionalMods() {
   const working = install.phase.name === 'preparing' || install.phase.name === 'running';
 
   return (
-    <section aria-labelledby="mods-heading" className={styles.mods}>
-      <h2 id="mods-heading" className={styles.heading}>
-        {t.extras.mods}
-      </h2>
-      <div>
-        {state.extras.map((extra) => (
-          <ExtraLine
-            key={extra.slug}
-            extra={extra}
-            all={state.extras}
-            on={chosen.has(extra.slug)}
-            disabled={working}
-            onChange={(on) => {
-              const next = new Set(chosen);
-              if (on) next.add(extra.slug);
-              else next.delete(extra.slug);
-              setPicked(next);
-              if (install.phase.name === 'done' || install.phase.name === 'failed') install.reset();
-            }}
-          />
-        ))}
-      </div>
+    <div className={styles.mods}>
+      <Panel title={t.extras.mods} size="tall" flush>
+        <div className="panel-rows">
+          {state.extras.map((extra) => (
+            <ExtraLine
+              key={extra.slug}
+              extra={extra}
+              all={state.extras}
+              on={chosen.has(extra.slug)}
+              disabled={working}
+              onChange={(on) => {
+                const next = new Set(chosen);
+                if (on) next.add(extra.slug);
+                else next.delete(extra.slug);
+                setPicked(next);
+                if (install.phase.name === 'done' || install.phase.name === 'failed')
+                  install.reset();
+              }}
+            />
+          ))}
+        </div>
+      </Panel>
       {missing.length > 0 && <Status tone="warning">{t.install.missing(missing)}</Status>}
       {changes > 0 && install.phase.name === 'idle' && (
         <div className={styles.actions}>
@@ -146,7 +149,7 @@ function OptionalMods() {
           install.begin({ kind: 'extras', extras: [...chosen] }, true);
         }}
       />
-    </section>
+    </div>
   );
 }
 

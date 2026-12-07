@@ -417,10 +417,21 @@ function Install-Server {
     if (-not $resume) { $autoStart = Read-YesNo 'Let update.bat start the server again after an update?' $true }
     $startNow = Read-YesNo 'Start the server when the install is done? (The first start makes the world: a few minutes.)' $true
 
+    $dashboard = $false
+    if (Test-Path -LiteralPath (Join-Path $PSScriptRoot 'dashboard.jar')) {
+        Write-Step 'The dashboard'
+        Write-Note 'A web page for running the server from any computer or phone on your network: what happened and who'
+        Write-Note "couldn't get in, who's playing and where, letting players in, the console, backups and health. You give it"
+        Write-Note 'a password afterwards. It talks to the game through RCON (port 25575), which this turns on with a long'
+        Write-Note 'random password. Keep both ports closed to the internet.'
+        $dashboard = Read-YesNo 'Set up the dashboard?' $true
+    }
+
     Write-Step 'Ready to install'
     Write-Note "Folder: $ServerDir$(if ($isNew) { ' (a new folder)' })"
     if ($memory) { Write-Note "Memory: $memory GB" }
     if ($whitelist) { Write-Note 'Whitelist: on' }
+    if ($dashboard) { Write-Note 'Dashboard: on port 8443' }
     if (-not (Read-YesNo 'Install now?' $true)) { Stop-Script 'Nothing was changed.' }
 
     New-Item -ItemType Directory -Force -Path (Join-Path $Tool 'backups') | Out-Null
@@ -484,6 +495,23 @@ function Install-Server {
             'rem Double-clicked: keep the window open to read.',
             'echo %cmdcmdline% | findstr /i /c:"%~nx0" >nul && pause',
             'exit /b %result%') -join "`r`n") + "`r`n")
+        if ($dashboard) {
+            $tools = Join-Path $Tool 'release\server\dashboard.ps1'
+            if ((Invoke-PowerShellFile $tools @('-ServerDir', $ServerDir, 'setup')) -eq 0) {
+                Write-Text (Join-Path $ServerDir 'dashboard.bat') ((@(
+                    '@echo off',
+                    'rem Runs the server''s web dashboard; close the window to stop it. "dashboard.bat -Help" lists what else it does.',
+                    'rem Settings: cosmiocraft\dashboard.conf',
+                    'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0cosmiocraft\release\server\dashboard.ps1" -ServerDir "%~dp0." %*',
+                    'set result=%errorlevel%',
+                    'rem Double-clicked: keep the window open to read.',
+                    'echo %cmdcmdline% | findstr /i /c:"%~nx0" >nul && pause',
+                    'exit /b %result%') -join "`r`n") + "`r`n")
+            } else {
+                Write-Warn "The dashboard's setup didn't finish. Nothing else of the install depends on it."
+                $dashboard = $false
+            }
+        }
     }
     } finally { Remove-Item -LiteralPath $lockDir -Force -ErrorAction SilentlyContinue }
     if ($result -ne 0) { Stop-Script 'The install did not finish (see above). Run it again: it carries on where it stopped.' }
@@ -494,6 +522,12 @@ function Install-Server {
     Write-Note 'Update it:     update.bat in that folder'
     Write-Note 'Make yourself an operator: type op <your name> in the server window.'
     if ($whitelist) { Write-Note 'Whitelist:     on. Let players in by typing in the server window: whitelist add <name>' }
+    if ($dashboard) {
+        Write-Note 'Dashboard:     dashboard.bat password, then dashboard.bat, in that folder; then'
+        Write-Note "               https://$($env:COMPUTERNAME.ToLower()):8443 (the browser warns about its certificate the first time;"
+        Write-Note "               accept it for this address). RCON starts with the server's next start. Don't forward ports"
+        Write-Note '               8443 or 25575 on the router.'
+    }
     $port = Get-Property 'server-port'; if (-not $port) { $port = 25565 }
     Write-Note "Players connect on port $port (TCP); voice chat also needs UDP port 24454. When Windows asks whether Java"
     Write-Note 'may use the network, allow it. Players outside your home network need those ports forwarded on the router.'

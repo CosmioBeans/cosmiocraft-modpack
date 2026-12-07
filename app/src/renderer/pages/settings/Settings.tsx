@@ -250,7 +250,7 @@ function ServerRow() {
 
   if (editing || address === null) {
     return (
-      <div className={styles.server}>
+      <div>
         <AddressForm
           initial={address ?? ''}
           canCancel={address !== null}

@@ -1,16 +1,13 @@
 .server {
-  display: flex;
   flex: 2 1 280px;
-  flex-direction: column;
-  gap: 14px;
   min-width: 0;
   max-width: 420px;
-  padding-top: 12px;
 }
 
-.heading {
-  font-size: 19px;
-  font-weight: 700;
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
 }
 
 .form {
@@ -46,13 +43,23 @@
   font-weight: 600;
 }
 
+/* The names a server shares: a list with a line between names, inside the server's panel. */
 .players {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 0 0 0 18px;
+  max-height: 240px;
+  margin: 0 -16px;
+  padding: 0;
+  overflow-y: auto;
+  border-block: 1px solid var(--row-line);
   list-style: none;
   overflow-wrap: anywhere;
+}
+
+.players li {
+  padding: 6px 16px;
+}
+
+.players li + li {
+  border-top: 1px solid var(--row-line);
 }
 
 .more {

@@ -45,38 +45,11 @@
 }
 
 .whatsNew {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
   max-width: 38em;
   margin-top: 60px;
 }
 
-.heading {
-  font-size: 19px;
-  font-weight: 700;
-}
-
-.changes {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 0;
-  list-style: none;
-}
-
-.changes li {
-  position: relative;
-  padding-left: 20px;
-  text-wrap: pretty;
-}
-
-.changes li::before {
-  position: absolute;
-  top: 0.62em;
-  left: 0;
-  width: 6px;
-  height: 6px;
-  background: var(--text-3);
-  content: '';
+.summary {
+  padding: 14px 16px 12px;
+  border-bottom: 1px solid var(--row-line);
 }

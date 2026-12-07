@@ -15,23 +15,11 @@
   list-style: none;
 }
 
-.extras {
-  display: flex;
-  flex-direction: column;
-}
-
-.extrasHeading {
-  margin-bottom: 4px;
-  font-size: 17px;
-  font-weight: 700;
-}
-
+/* One optional mod in a panel's list (panel.css spaces and separates the rows). */
 .extra {
   display: flex;
   align-items: center;
   gap: 24px;
-  padding: 14px 0;
-  border-bottom: 1px solid var(--line);
 }
 
 .extraText {

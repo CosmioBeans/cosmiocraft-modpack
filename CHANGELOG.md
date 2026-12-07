@@ -15,6 +15,13 @@ updated mod versions.
 ### For servers
 
 - On Windows, a new server is installed from the unzipped release with `server\update.ps1 -Install`.
+- A web dashboard for operating the server from any computer or phone on the local network, in the same 12
+  languages as the app. Its home page is the server logbook: the players online and where they are, the items that
+  need attention (a player the whitelist refused, a player whose game has no NeoForge, a crash, a missed backup, a
+  new pack version) with a fix where one exists, and the server's history, one day at a time. It also manages the
+  whitelist, operators and bans, shows the live console with colored addresses, paths, players and entities, takes
+  commands, backs up the world on a schedule, shows tick times, memory use and crashes, and starts, stops and
+  restarts the server. The installers offer to set it up; it runs on the server's own Java, on port 8443 by default.
 
 ### For contributors
 

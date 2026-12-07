@@ -29,14 +29,14 @@ export type Linked = (string | PageLink)[];
 const launcher = {
   official: 'the Minecraft Launcher',
   sklauncher: 'SKlauncher',
-  other: 'your launcher',
+  other: 'the launcher',
 } satisfies Record<LauncherId, string>;
 
 export const en = {
   languageName: 'English',
   /** For numbers, dates and lists, by Intl. */
   locale: 'en',
-  startFailed: "CosmioCraft couldn't start. Close it and open it again.",
+  startFailed: 'CosmioCraft could not start. Close the app and open it again.',
 
   nav: {
     label: 'Pages',
@@ -49,37 +49,37 @@ export const en = {
 
   problems: {
     'game-running':
-      'Close Minecraft first. The game writes its own settings when it closes, over any change.',
+      'Minecraft is running. Close it first: the game overwrites its settings when it closes.',
     'launcher-running':
-      'Close the launcher first. It writes its own settings when it closes, over any change.',
-    busy: 'Wait until the install or update that is running has finished.',
-    'not-installed': "The pack isn't installed in this game folder.",
-    offline: "GitHub couldn't be reached. Check the internet connection and try again.",
-    damaged: 'A download kept arriving damaged. Try again later.',
-    'read-only': "The game folder can't be changed. Check that it isn't read-only.",
-    'disk-full': 'The disk is full. Free some space and try again.',
-    disk: "A file in the game folder couldn't be changed. Try again.",
-    cancelled: 'Stopped. Nothing was changed.',
+      'The launcher is running. Close it first: it overwrites its settings when it closes.',
+    busy: 'An install or update is in progress. Wait until it finishes.',
+    'not-installed': 'The pack is not installed in this game folder.',
+    offline: 'GitHub is unreachable. Check the internet connection and retry.',
+    damaged: 'A download arrived damaged several times. Retry later.',
+    'read-only': 'The game folder cannot be modified. Check that it is not read-only.',
+    'disk-full': 'The disk is full. Free some space and retry.',
+    disk: 'A file in the game folder could not be modified. Retry.',
+    cancelled: 'Stopped. No changes were made.',
     'no-minecraft-folder':
-      "Minecraft hasn't been started on this computer yet. Open the launcher once, sign in, then try again.",
+      'Minecraft has not been started on this computer yet. Open the launcher once and sign in, then retry.',
     'launcher-not-set-up':
-      "The Minecraft Launcher hasn't finished setting up. Open it once, sign in, close it, then try again.",
+      'The Minecraft Launcher setup is incomplete. Open it once, sign in and close it, then retry.',
     'launcher-file':
-      "The launcher's list of installations couldn't be read or changed. Close the launcher and try again.",
-    'missing-requirement': 'An extra you picked needs another one. Pick both, or neither.',
-    'not-enough-space': 'The disk is too full for the pack. Free some space and try again.',
+      "The launcher's installation list could not be read or modified. Close the launcher and retry.",
+    'missing-requirement': 'A selected optional mod requires another one. Select both, or neither.',
+    'not-enough-space': 'Not enough disk space for the pack. Free some space and retry.',
     'java-download':
-      "Java 21, which NeoForge's installer needs, couldn't be downloaded. Check the internet connection and try again.",
+      'Java 21, required by the NeoForge installer, could not be downloaded. Check the internet connection and retry.',
     neoforge:
-      "NeoForge's installer failed. Try again, and if it keeps happening, make a problem report on Help.",
+      'The NeoForge installer failed. Retry; if it fails again, create a problem report on the Help page.',
     'shared-folder':
-      "The game folder also holds Minecraft's own files, so it can't be set aside. Use Check and repair on Help instead.",
+      "The game folder also contains Minecraft's own files and cannot be set aside. Use Check and repair on the Help page instead.",
     'reinstall-stuck':
-      "The reinstall failed, and the old game folder couldn't go back in its place. Nothing is lost: it's listed below.",
+      'The reinstall failed, and the previous game folder could not be restored. No data is lost: the folder is listed below.',
     'reinstall-copy-back':
-      "The pack is installed fresh, but some of your things couldn't be copied back. They're all still in the old game folder listed below.",
+      'The pack is reinstalled, but some files could not be copied back. All of them remain in the previous game folder listed below.',
     unknown:
-      'Something went wrong. Try again, and if it keeps happening, make a problem report on Help.',
+      'An unexpected error occurred. Retry; if it persists, create a problem report on the Help page.',
   } satisfies Record<ActionProblem, string>,
 
   sidebar: {
@@ -89,11 +89,11 @@ export const en = {
 
   /** The app's own update, at the foot of the sidebar. */
   appUpdate: {
-    ready: (version: string) => `App ${version} is ready.`,
+    ready: (version: string) => `App ${version} is ready to install.`,
     restart: 'Restart to update',
     /** A Mac app that wasn't moved to Applications can't replace itself. */
-    out: (version: string) => `App ${version} is out.`,
-    download: 'Download it',
+    out: (version: string) => `App ${version} is available.`,
+    download: 'Download',
   },
 
   launcher,
@@ -194,30 +194,30 @@ export const en = {
   },
 
   home: {
-    checking: 'Checking your pack',
-    failed: "Your pack couldn't be checked",
-    failedLead: 'Something went wrong while reading the game folder.',
-    tryAgain: 'Try again',
+    checking: 'Checking the pack',
+    failed: 'Pack check failed',
+    failedLead: 'The game folder could not be read.',
+    tryAgain: 'Retry',
     title: {
       ready: 'Ready to play',
-      update: 'Update first',
-      'not-installed': 'Not installed yet',
+      update: 'Update available',
+      'not-installed': 'Not installed',
     } satisfies Record<PackState, string>,
     readyLead: (version: string, name: LauncherId | null) =>
       name === 'other'
-        ? `CosmioCraft ${version} is installed. To play, start its instance in your launcher.`
-        : `CosmioCraft ${version} is installed. To play, open ${launcher[name ?? 'official']}, pick CosmioCraft and press Play.`,
+        ? `CosmioCraft ${version} is installed. To play, start its instance in the launcher.`
+        : `CosmioCraft ${version} is installed. To play, open ${launcher[name ?? 'official']}, select CosmioCraft and press Play.`,
     updateLead: (installed: string, latest: string) =>
-      `CosmioCraft ${latest} is out, and you have ${installed}. The server may turn away an older pack.`,
+      `CosmioCraft ${latest} is available (installed: ${installed}). The server may refuse an older pack.`,
     notInstalledLead:
-      "The pack goes into the launcher you already use. It takes a few minutes, and your own worlds and settings aren't touched.",
-    setUp: 'Set it up',
+      'The pack installs into the existing Minecraft launcher. Installation takes a few minutes; existing worlds and settings are not changed.',
+    setUp: 'Set up',
     updateNow: 'Update now',
-    crashed: 'Your last game crashed.',
-    seeWhy: 'See what to do',
-    offline: "GitHub couldn't be reached, so there may be a newer pack.",
-    noRelease: 'GitHub has no pack release yet.',
-    whatsNew: (version: string) => `What's new in ${version}`,
+    crashed: 'The last game session crashed.',
+    seeWhy: 'View details',
+    offline: 'GitHub is unreachable; a newer pack may be available.',
+    noRelease: 'No pack release on GitHub yet.',
+    whatsNew: (version: string) => `Changes in ${version}`,
     moreChanges: (n: number) =>
       plural(n, '1 more change on the release page', `${n} more changes on the release page`),
     allReleases: 'All releases',
@@ -225,52 +225,47 @@ export const en = {
 
   controls: {
     title: 'Controls',
-    loading: 'Reading your keys',
-    failed: "Your keys couldn't be read.",
-    tryAgain: 'Try again',
-    notInstalled: 'The pack comes with its own key layout. Install it from Home first.',
+    loading: 'Reading key bindings',
+    failed: 'Key bindings could not be read.',
+    tryAgain: 'Retry',
+    notInstalled: 'The pack includes its own key layout. Install the pack from Home first.',
     noPackData:
-      "The pack's key layout couldn't be fetched from GitHub. Check the internet connection and try again.",
-    notPlayed: "The game hasn't started with the pack yet. These are the keys it starts with.",
-    allPack: "Every key is the pack's.",
+      "The pack's key layout could not be downloaded from GitHub. Check the internet connection and retry.",
+    notPlayed: 'The game has not been started with the pack yet. These are the default keys.',
+    allPack: 'All keys match the pack layout.',
     yours: (n: number) =>
-      plural(
-        n,
-        "1 key is your own. The rest are the pack's.",
-        `${n} keys are your own. The rest are the pack's.`,
-      ),
+      plural(n, '1 key differs from the pack layout.', `${n} keys differ from the pack layout.`),
     clashes: (n: number) =>
-      plural(n, '1 key does two things at once.', `${n} keys do two things at once.`),
-    reset: "Reset all keys to the pack's layout",
+      plural(n, '1 key is bound to two actions.', `${n} keys are bound to two actions each.`),
+    reset: 'Reset all keys to the pack layout',
     resetQuestion:
-      "Every key goes back to the pack's layout, including the ones you changed. A copy of your old settings goes to the game folder's backups.",
+      'All keys return to the pack layout, including changed ones. A copy of the current settings is saved in the game folder backups.',
     resetConfirm: 'Reset keys',
     cancel: 'Cancel',
-    resetDone: "Done. Every key is the pack's again, from the next time the game starts.",
+    resetDone: 'Keys reset to the pack layout. The change takes effect at the next game start.',
     groups: 'Key groups',
     allGroups: 'All keys',
     find: 'Find a key',
-    findHint: 'A name, or a key like Alt+J',
+    findHint: 'Name or key, e.g. Alt+J',
     count: (n: number) => plural(n, '1 key', `${n} keys`),
-    noMatch: (query: string) =>
-      `No key matches "${query}". Try part of a name, like "map" or "voice".`,
+    noMatch: (query: string) => `No key matches "${query}".`,
     notSet: 'Not set',
-    packKey: (name: string) => `The pack's key is ${name}.`,
-    usePackKey: "Use the pack's key",
+    packKey: (name: string) => `Pack default: ${name}.`,
+    usePackKey: 'Use pack default',
     sameKeyAs: (labels: string[]) => `Same key as ${labels.join(', ')}.`,
   },
 
   install: {
-    preparing: 'Checking what needs doing',
+    preparing: 'Checking required changes',
     steps: {
-      'pack-data': 'Fetching the pack',
-      checking: 'Checking the files',
+      'pack-data': 'Downloading pack data',
+      checking: 'Checking files',
       java: 'Downloading Java 21',
       neoforge: 'Installing NeoForge',
       mods: 'Downloading mods',
-      settings: 'Setting up keys and settings',
+      settings: 'Applying keys and settings',
       profile: 'Adding CosmioCraft to the launcher',
-      moving: 'Moving old files aside',
+      moving: 'Moving old files',
       removing: 'Removing files',
     } satisfies Record<TaskStep, string>,
     filesDone: (done: number, total: number) => `${done} of ${total} files`,
@@ -279,68 +274,68 @@ export const en = {
     download: (files: number, bytes: number) =>
       plural(
         files,
-        `1 file to download, ${mb(bytes)} MB.`,
-        `${files} files to download, ${mb(bytes)} MB.`,
+        `1 file to download (${mb(bytes)} MB).`,
+        `${files} files to download (${mb(bytes)} MB).`,
       ),
-    nothingToDownload: 'Every file is already here.',
-    javaToo: "NeoForge's installer needs Java 21, so it is downloaded too, about 50 MB.",
-    neoForgeToo: 'NeoForge goes into the launcher as well.',
+    nothingToDownload: 'All files are present.',
+    javaToo: 'The NeoForge installer requires Java 21, which is downloaded as well (about 50 MB).',
+    neoForgeToo: 'NeoForge is added to the launcher as well.',
     moveOld: (n: number) =>
       plural(
         n,
-        '1 old pack file moves to a backup folder.',
-        `${n} old pack files move to a backup folder.`,
+        '1 old pack file is moved to a backup folder.',
+        `${n} old pack files are moved to a backup folder.`,
       ),
     foreign: (n: number) =>
       plural(
         n,
-        'This folder already has 1 mod file. Move it to a backup folder first, so the game loads only the pack.',
-        `This folder already has ${n} mod files. Move them to a backup folder first, so the game loads only the pack.`,
+        'Move the 1 other mod file in this folder to a backup folder, so the game loads only the pack.',
+        `Move the ${n} other mod files in this folder to a backup folder, so the game loads only the pack.`,
       ),
-    newExtras: 'The pack has new optional mods. Add any?',
+    newExtras: 'New optional mods',
     extras: 'Optional mods',
-    needs: (names: string[]) => `Needs ${list(names)}.`,
+    needs: (names: string[]) => `Requires ${list(names)}.`,
     noLauncherFolder:
-      "Minecraft hasn't been started on this computer yet. Open the launcher once and sign in, then come back.",
+      'Minecraft has not been started on this computer yet. Open the launcher once and sign in, then return here.',
     launcherNotSetUp:
-      "The Minecraft Launcher hasn't finished setting up. Open it once, sign in and close it, then come back.",
+      'The Minecraft Launcher setup is incomplete. Open it once, sign in and close it, then return here.',
     missing: (names: string[]) =>
-      `${list(names)} needs another optional mod. Pick both, or neither.`,
+      `${list(names)} requires another optional mod. Select both, or neither.`,
     space: (need: number, free: number) =>
-      `The pack needs ${mb(need)} MB on this disk, and ${mb(free)} MB is free.`,
+      `The pack requires ${mb(need)} MB on this disk; ${mb(free)} MB is free.`,
     start: {
       install: 'Install',
       update: 'Update',
       repair: 'Repair',
     },
     cancel: 'Cancel',
-    tryAgain: 'Try again',
+    tryAgain: 'Retry',
     installed: (version: string) => `CosmioCraft ${version} is installed.`,
     updated: (version: string) => `Updated to CosmioCraft ${version}.`,
     repaired: (n: number) =>
       n === 0
-        ? 'Every pack file was already right. Nothing needed fixing.'
+        ? 'All pack files are intact. No repair was needed.'
         : plural(
             n,
-            'Put back 1 file that was missing or damaged.',
-            `Put back ${n} files that were missing or damaged.`,
+            'Restored 1 missing or damaged file.',
+            `Restored ${n} missing or damaged files.`,
           ),
-    extrasDone: 'Saved. The optional mods change the next time the game starts.',
+    extrasDone: 'Saved. The optional mods change at the next game start.',
     theirs: (n: number) =>
       plural(
         n,
-        '1 mod of your own was left in place.',
-        `${n} mods of your own were left in place.`,
+        '1 mod that is not part of the pack was left in place.',
+        `${n} mods that are not part of the pack were left in place.`,
       ),
   },
 
   setup: {
-    steps: { launcher: 'Your launcher', server: 'The server', install: 'Install' },
-    stepsLabel: 'Setting up',
-    looking: 'Looking for launchers',
-    launcherTitle: 'Where do you play Minecraft?',
+    steps: { launcher: 'Launcher', server: 'Server', install: 'Install' },
+    stepsLabel: 'Setup steps',
+    looking: 'Searching for launchers',
+    launcherTitle: 'Minecraft launcher',
     launcherLead:
-      'CosmioCraft puts the pack into the launcher you already use. You still sign in and press Play there.',
+      'CosmioCraft installs the pack into an existing launcher. Signing in and starting the game stay in that launcher.',
     launcherLabel: 'Launcher',
     launchers: {
       official: 'Minecraft Launcher',
@@ -349,65 +344,65 @@ export const en = {
     } satisfies Record<LauncherId, string>,
     foundAt: (folder: string) => `Found. Game folder: ${folder}`,
     found: 'Found on this computer',
-    notFound: 'Not on this computer',
+    notFound: 'Not found on this computer',
     otherDetail:
-      'Prism, CurseForge, MultiMC or another: pick its instance folder, and CosmioCraft fills it with the pack.',
+      'Prism, CurseForge, MultiMC or another launcher: select its instance folder, and CosmioCraft installs the pack there.',
     noneFound: {
       before: 'No launcher was found on this computer. Install the Minecraft Launcher from ',
       link: 'minecraft.net',
-      after: ", then come back, or pick another launcher's folder.",
+      after: ', then return here, or select the folder of another launcher.',
     },
     notThere: (name: string) =>
-      `${name} isn't on this computer. Install it first, or pick another.`,
+      `${name} is not installed on this computer. Install it first, or select another launcher.`,
     ownProfile:
-      'The pack gets its own profile or instance. Your other worlds, packs and settings stay as they are.',
-    pickFolder: 'Pick the instance folder',
-    pickAnother: 'Pick another folder',
-    picked: (folder: string) => `The pack goes into ${folder}`,
-    instances: 'Or use an instance found on this computer:',
+      'The pack gets its own profile or instance. Other worlds, packs and settings are not changed.',
+    pickFolder: 'Select the instance folder',
+    pickAnother: 'Select another folder',
+    picked: (folder: string) => `Install location: ${folder}`,
+    instances: 'Instances found on this computer:',
     folderProblems: {
-      'not-found': "That folder isn't there.",
-      'not-a-folder': "That's a file, not a folder.",
-      'not-absolute': "That isn't a full folder path.",
-      empty: 'No folder was picked.',
+      'not-found': 'The folder does not exist.',
+      'not-a-folder': 'The path is a file, not a folder.',
+      'not-absolute': 'The path is not a full folder path.',
+      empty: 'No folder selected.',
     },
-    needFolder: 'Pick the instance folder first.',
+    needFolder: 'Select the instance folder first.',
     continue: 'Continue',
     back: 'Back',
-    serverTitle: 'The server',
-    serverSet: (address: string) => `Home shows whether ${address} is online.`,
-    skip: 'Skip for now',
+    serverTitle: 'Server',
+    serverSet: (address: string) => `Home shows the status of ${address}.`,
+    skip: 'Skip',
     installTitle: 'Install',
-    installLead: 'Pick any optional mods, then install. It takes a few minutes.',
+    installLead: 'Select optional mods, then install. Installation takes a few minutes.',
     goHome: 'Go to Home',
   },
 
   extras: {
     title: 'Extras & graphics',
-    loading: 'Reading your video settings',
-    failed: "Your video settings couldn't be read.",
-    tryAgain: 'Try again',
-    notInstalled: 'Install the pack from Home first. Then pick here how much the game draws.',
+    loading: 'Reading video settings',
+    failed: 'Video settings could not be read.',
+    tryAgain: 'Retry',
+    notInstalled: 'Install the pack from Home first. Graphics levels are set here afterwards.',
     graphics: 'Graphics',
     level: 'Graphics level',
     levels: { low: 'Low', medium: 'Medium', high: 'High' } satisfies Record<GraphicsLevel, string>,
     levelNotes: {
-      low: 'For older laptops: a short view, flat leaves, no clouds or shadows.',
-      medium: "For most computers: the whole of the server's view at a steady frame rate.",
-      high: 'For gaming computers: a far view, 3D clouds and every effect on.',
+      low: 'For older laptops: short view distance, fast leaves, no clouds or shadows.',
+      medium: "For most computers: the server's full view distance at a stable frame rate.",
+      high: 'For gaming computers: long view distance, 3D clouds and all effects.',
     } satisfies Record<GraphicsLevel, string>,
     ownMix:
-      'Your video settings are your own mix. Picking a level replaces the view distance, leaves, particles, shadows, clouds and lighting.',
+      'Custom video settings are in use. Selecting a level replaces view distance, leaves, particles, shadows, clouds and lighting.',
     suits: (level: string) =>
-      `${level} suits this computer. Single settings can still be changed in the game's Video Settings.`,
+      `Recommended for this computer: ${level}. Individual settings remain adjustable in the game's Video Settings.`,
     apply: 'Apply',
     undo: 'Undo',
     saving: 'Saving',
-    saved: 'Saved. It takes effect the next time the game starts.',
+    saved: 'Saved. Takes effect at the next game start.',
     mods: 'Optional mods',
-    modsFailed: "The optional mods couldn't be read.",
+    modsFailed: 'Optional mods could not be read.',
     modsOffline:
-      "The pack's list of optional mods couldn't be fetched from GitHub. Check the internet connection.",
+      "The pack's optional mod list could not be downloaded from GitHub. Check the internet connection.",
     applyMods: (n: number) => plural(n, 'Apply 1 change', `Apply ${n} changes`),
   },
 
@@ -418,53 +413,48 @@ export const en = {
     launcherNames: {
       official: 'Minecraft Launcher, installation "CosmioCraft"',
       sklauncher: 'SKlauncher, profile "CosmioCraft"',
-      other: 'Another launcher, with a CosmioCraft instance of its own',
+      other: 'Another launcher, with a dedicated CosmioCraft instance',
     } satisfies Record<LauncherId, string>,
-    noLauncher: 'Not chosen yet. Installing the pack asks for it.',
+    noLauncher: 'Not selected. The pack installation asks for it.',
     gameFolder: 'Game folder',
-    noGameFolder: 'None yet. Installing the pack makes one.',
+    noGameFolder: 'None. The pack installation creates one.',
     openFolder: 'Open folder',
     opened: {
       windows: 'Opened in File Explorer.',
       mac: 'Opened in Finder.',
       linux: 'Opened in the file manager.',
     } satisfies Record<Platform, string>,
-    memory: 'Memory for the game',
-    memoryLoading: 'Reading the launcher',
+    memory: 'Game memory',
+    memoryLoading: 'Reading launcher settings',
     gb: (gb: number) => `${gb} GB`,
     memoryRight: (computerGb: number) =>
-      `Right for this pack on this computer, which has ${computerGb} GB.`,
-    memoryLow: 'Too little for this many mods: the game may stutter or crash.',
-    memoryHigh: 'More than the pack needs, and less is left for the rest of the computer.',
+      `Recommended for this pack on this computer (${computerGb} GB installed).`,
+    memoryLow: 'Too little for this pack: the game may stutter or crash.',
+    memoryHigh: 'More than the pack needs; less memory remains for other programs.',
     memoryElsewhere: (gb: number, computerGb: number) =>
-      `Set it in your launcher, for the CosmioCraft instance. ${gb} GB suits this computer, which has ${computerGb} GB.`,
+      `Set in the launcher, for the CosmioCraft instance. Recommended: ${gb} GB (this computer has ${computerGb} GB).`,
     memoryNoProfile:
-      'The launcher has no CosmioCraft installation yet. Installing the pack makes one.',
+      'The launcher has no CosmioCraft installation yet. The pack installation creates one.',
     save: 'Save',
     saving: 'Saving',
     undo: 'Undo',
-    memorySaved: (gb: number) => `Saved. The game gets ${gb} GB from its next start.`,
+    memorySaved: (gb: number) => `Saved. The game uses ${gb} GB from its next start.`,
     server: 'Server',
     serverAddress: 'Server address',
-    noServer: 'Not set yet. Whoever runs the server can tell you what it is.',
+    noServer: 'Not set. The server operator provides the address.',
     change: 'Change',
     app: 'App',
     language: 'Language',
     version: 'Version',
-    fix: 'Fix or remove',
+    fix: 'Maintenance',
     cleanup: {
       name: 'Clean up old files',
       about:
-        'Looks for what earlier installs left behind: downloaded releases, helper scripts, temporary files, the old PowerShell menu and extra launcher installations.',
-      look: 'Look for files',
-      looking: 'Looking',
-      nothing: 'Nothing was left behind.',
-      found: (n: number) =>
-        plural(
-          n,
-          'Earlier installs left 1 thing behind.',
-          `Earlier installs left ${n} things behind.`,
-        ),
+        'Searches for files left by earlier installs: downloaded releases, helper scripts, temporary files, the old PowerShell menu and extra launcher installations.',
+      look: 'Search',
+      looking: 'Searching',
+      nothing: 'No leftover files found.',
+      found: (n: number) => plural(n, '1 leftover item found.', `${n} leftover items found.`),
       kinds: {
         'release-download': 'Downloaded release',
         'helper-script': 'Helper script',
@@ -473,40 +463,40 @@ export const en = {
         'launcher-profile': 'Launcher installation',
         'other-game-folder': 'Another game folder',
       } satisfies Record<LeftoverKind, string>,
-      worlds: (n: number) => plural(n, 'holds 1 world', `holds ${n} worlds`),
-      folderWarning: 'A ticked game folder goes with its worlds and screenshots.',
+      worlds: (n: number) => plural(n, 'contains 1 world', `contains ${n} worlds`),
+      folderWarning: 'Removing a selected game folder also removes its worlds and screenshots.',
       move: {
-        windows: 'Move ticked to the Recycle Bin',
-        mac: 'Move ticked to the Trash',
-        linux: 'Move ticked to the Trash',
+        windows: 'Move selected to the Recycle Bin',
+        mac: 'Move selected to the Trash',
+        linux: 'Move selected to the Trash',
       } satisfies Record<Platform, string>,
       moving: 'Removing',
       removed: (n: number) => plural(n, '1 item removed.', `${n} items removed.`),
       failed: (names: string[]) =>
-        `${list(names)} couldn't be removed. Close any program using it and try again.`,
+        `${list(names)} could not be removed. Close any program using it and retry.`,
     },
     reinstall: {
       name: 'Clean reinstall',
       about:
-        "For an install that Check and repair can't fix. The game folder is set aside, the pack goes in fresh, and your worlds, screenshots, settings and keys come back.",
-      notInstalled: "The pack isn't installed, so there's nothing to reinstall.",
+        'For an installation that Check and repair cannot fix. The game folder is set aside, the pack is installed fresh, and worlds, screenshots, settings and keys are restored.',
+      notInstalled: 'The pack is not installed.',
       sharedFolder:
-        "The game folder also holds Minecraft's own files, so it can't be set aside. Check and repair on Help fixes the pack's files.",
+        "The game folder also contains Minecraft's own files and cannot be set aside. Check and repair on the Help page fixes the pack's files.",
       start: 'Reinstall',
       question:
-        'Reinstall CosmioCraft from scratch? Every mod downloads again, which takes a few minutes. Close Minecraft and the launcher first.',
+        'Reinstall CosmioCraft from scratch? All mods are downloaded again, which takes a few minutes. Close Minecraft and the launcher first.',
       confirm: 'Reinstall',
       cancel: 'Cancel',
       stop: 'Stop',
       done: (version: string) =>
-        `CosmioCraft ${version} is installed fresh, with your things back.`,
+        `CosmioCraft ${version} is reinstalled; worlds, screenshots, settings and keys are restored.`,
       checkFirst:
-        'The old game folder stays until you have played once and checked that your worlds are all there.',
+        'The previous game folder is kept. Remove it after starting the game once and checking the worlds.',
       oldFolders: (n: number) =>
         plural(
           n,
-          'An old game folder from a clean reinstall is still here:',
-          `${n} old game folders from clean reinstalls are still here:`,
+          'A previous game folder from a clean reinstall remains:',
+          `${n} previous game folders from clean reinstalls remain:`,
         ),
       show: 'Show in folder',
       remove: {
@@ -519,192 +509,188 @@ export const en = {
     uninstall: {
       name: 'Uninstall CosmioCraft',
       about:
-        'Takes the pack off this computer: its mods and its launcher installation. Minecraft, your other installations and NeoForge stay.',
-      notInstalled: "The pack isn't installed, so there's nothing to uninstall.",
+        'Removes the pack from this computer: its mods and its launcher installation. Minecraft, other installations and NeoForge remain.',
+      notInstalled: 'The pack is not installed.',
       start: 'Uninstall',
-      question:
-        'Uninstall CosmioCraft? Your worlds stay in the game folder unless you delete them yourself.',
+      question: 'Uninstall CosmioCraft? Worlds remain in the game folder unless deleted manually.',
       folderToo: {
         windows:
-          'Send the whole game folder to the Recycle Bin too. Your worlds, screenshots and settings move to Documents first.',
-        mac: 'Send the whole game folder to the Trash too. Your worlds, screenshots and settings move to Documents first.',
+          'Also move the whole game folder to the Recycle Bin. Worlds, screenshots and settings are moved to Documents first.',
+        mac: 'Also move the whole game folder to the Trash. Worlds, screenshots and settings are moved to Documents first.',
         linux:
-          'Send the whole game folder to the Trash too. Your worlds, screenshots and settings move to Documents first.',
+          'Also move the whole game folder to the Trash. Worlds, screenshots and settings are moved to Documents first.',
       } satisfies Record<Platform, string>,
       confirm: 'Uninstall',
       cancel: 'Cancel',
       working: 'Uninstalling',
       done: 'CosmioCraft is uninstalled.',
-      worldsStay: 'Your worlds are still in the game folder.',
-      keptIn: (path: string) => `Your worlds, screenshots and settings are in ${path}.`,
-      folderLeft: (path: string) => `The game folder couldn't go, so it's still at ${path}.`,
-      modsLeft: (path: string) => `The pack's mods couldn't be removed; they're in ${path}.`,
+      worldsStay: 'Worlds remain in the game folder.',
+      keptIn: (path: string) => `Worlds, screenshots and settings were moved to ${path}.`,
+      folderLeft: (path: string) => `The game folder could not be removed and remains at ${path}.`,
+      modsLeft: (path: string) => `The pack's mods could not be removed; they remain in ${path}.`,
     },
   },
 
   help: {
     title: 'Help',
-    loading: 'Reading your last game',
-    failed: "Your last game couldn't be read.",
-    tryAgain: 'Try again',
-    notInstalled:
-      'Once the pack is installed, this page explains why the game crashed as soon as it happens.',
+    loading: 'Reading the last game session',
+    failed: 'The last game session could not be read.',
+    tryAgain: 'Retry',
+    notInstalled: 'After the pack is installed, this page shows the cause of any game crash.',
     neverPlayed:
-      "The game hasn't started with the pack yet. If it crashes, this page explains why.",
-    normal: 'Your last game closed normally.',
-    running: 'The game seems to be running now.',
+      'The game has not been started with the pack yet. This page shows the cause of any crash.',
+    normal: 'The last game session ended normally.',
+    running: 'The game appears to be running.',
     unfinished:
-      'Your last game stopped without closing: it froze and was closed, or the computer turned off.',
-    crashed: 'Your last game crashed',
+      'The last game session ended without closing: the game froze and was terminated, or the computer shut down.',
+    crashed: 'The last game session crashed',
     today: (time: string) => `Today at ${time}`,
     yesterday: (time: string) => `Yesterday at ${time}`,
     cause: {
       outOfMemory: (gb: number) =>
-        `Minecraft ran out of memory: the pack needs more than the ${gb} GB it had.`,
-      outOfMemoryUnknown: 'Minecraft ran out of memory: the pack needs more than it had.',
+        `Minecraft ran out of memory: the pack needs more than the ${gb} GB assigned.`,
+      outOfMemoryUnknown: 'Minecraft ran out of memory: the pack needs more than was assigned.',
       computerOutOfMemory:
-        'This computer ran out of memory while the game was running. Close other programs, such as a web browser, before playing.',
+        'The computer ran out of memory while the game was running. Close other programs, such as web browsers, before playing.',
       modMissing: (names: string[]) =>
-        `Some mods are missing or have a version another mod refuses: ${list(names)}.`,
+        `Mods are missing or have a version another mod rejects: ${list(names)}.`,
       modLoadingFailed: (names: string[]) =>
         names.length === 0
-          ? "NeoForge couldn't load the mods."
-          : `NeoForge couldn't load ${list(names)}.`,
+          ? 'NeoForge could not load the mods.'
+          : `NeoForge could not load ${list(names)}.`,
       modFilesHint:
-        "A damaged file, or a mod added by hand that doesn't fit the pack's versions, does this.",
+        "Typical causes: a damaged file, or a manually added mod that does not match the pack's versions.",
       wrongJava: (found: number, needed: number) =>
-        `The game started with Java ${found}, but the pack needs Java ${needed}.`,
+        `The game started with Java ${found}; the pack requires Java ${needed}.`,
       wrongJavaUnknown: (needed: number) =>
-        `The game started with the wrong Java. The pack needs Java ${needed}.`,
-      graphicsDriver: 'The game crashed inside the graphics driver.',
+        `The game started with an incompatible Java version. The pack requires Java ${needed}.`,
+      graphicsDriver: 'The game crashed in the graphics driver.',
       graphicsDriverNamed: (driver: string) =>
-        `The game crashed inside the graphics driver, in ${driver}.`,
+        `The game crashed in the graphics driver (${driver}).`,
       modError: (names: string[]) =>
-        names.length === 0 ? 'A mod hit an error.' : `The game crashed in ${list(names)}.`,
+        names.length === 0 ? 'A mod encountered an error.' : `The game crashed in ${list(names)}.`,
       modChangeFailed: (names: string[]) =>
         names.length === 0
-          ? "A mod couldn't change the game's code. This happens when a mod doesn't fit the pack's versions."
-          : `${list(names)} couldn't change the game's code. This happens when a mod doesn't fit the pack's versions.`,
-      unknown: "What the game wrote doesn't say why.",
+          ? "A mod could not modify the game code. This occurs when a mod does not match the pack's versions."
+          : `${list(names)} could not modify the game code. This occurs when a mod does not match the pack's versions.`,
+      unknown: 'The game log does not state a cause.',
     },
     javaFix: {
       official:
-        'In the Minecraft Launcher, edit the CosmioCraft installation, open More options and empty the Java executable field, so the launcher uses its own Java.',
-      sklauncher:
-        "In SKlauncher, open the CosmioCraft profile's settings and set Java back to automatic.",
-      other: 'Set your launcher to use Java 21 for the CosmioCraft instance.',
+        'In the Minecraft Launcher, edit the CosmioCraft installation, open More options and clear the Java executable field, so the launcher uses its bundled Java.',
+      sklauncher: 'In SKlauncher, open the CosmioCraft profile settings and set Java to automatic.',
+      other: 'Configure the launcher to use Java 21 for the CosmioCraft instance.',
     } satisfies Record<LauncherId, string>,
     driverFix: {
-      nvidia: 'Install the newest driver from NVIDIA, then restart the computer.',
-      amd: 'Install the newest driver from AMD, then restart the computer.',
-      intel: 'Install the newest driver from Intel, then restart the computer.',
-      apple: 'Install the newest macOS update from System Settings.',
+      nvidia: 'Install the latest driver from NVIDIA, then restart the computer.',
+      amd: 'Install the latest driver from AMD, then restart the computer.',
+      intel: 'Install the latest driver from Intel, then restart the computer.',
+      apple: 'Install the latest macOS update from System Settings.',
     } satisfies Record<GpuVendor, string>,
     driverFixUnknown:
-      "Install the newest driver for the graphics card from its maker's website, then restart the computer.",
+      "Install the latest graphics driver from the manufacturer's website, then restart the computer.",
     driverPage: {
       nvidia: "NVIDIA's driver page",
       amd: "AMD's driver page",
       intel: "Intel's driver page",
     },
     memorySuits: (computerGb: number, gb: number) =>
-      `This computer has ${computerGb} GB, so the game can safely have ${gb} GB.`,
-    memoryRaised: (gb: number) => `The game has ${gb} GB now, more than when it crashed.`,
+      `This computer has ${computerGb} GB; the game can use ${gb} GB.`,
+    memoryRaised: (gb: number) => `The game now has ${gb} GB, more than at the time of the crash.`,
     memoryAtMost:
-      'It already had as much as this computer can spare. Close other programs before playing, or pick a lower graphics level.',
+      'The game already had the maximum this computer can spare. Close other programs before playing, or select a lower graphics level.',
     memoryInLauncher: (gb: number) =>
-      `Give it ${gb} GB in your launcher's settings for the CosmioCraft instance.`,
+      `Assign ${gb} GB in the launcher settings for the CosmioCraft instance.`,
     memoryLess: (gb: number, computerGb: number) =>
-      `The game is also set to take ${gb} GB of this computer's ${computerGb} GB.`,
-    giveMemory: (gb: number) => `Give the game ${gb} GB`,
-    memoryDone: (gb: number) => `Done. The game gets ${gb} GB from its next start.`,
+      `The game is also set to use ${gb} GB of this computer's ${computerGb} GB.`,
+    giveMemory: (gb: number) => `Assign ${gb} GB to the game`,
+    memoryDone: (gb: number) => `Saved. The game uses ${gb} GB from its next start.`,
     sendReport:
-      'If it happens again, make a problem report below and send it to whoever runs the server.',
-    showDetails: 'Show what the game wrote',
-    hideDetails: 'Hide what the game wrote',
+      'If the problem recurs, create a problem report below and send it to the server operator.',
+    showDetails: 'Show game log excerpt',
+    hideDetails: 'Hide game log excerpt',
     from: (file: string) => `From ${file}`,
     tools: 'Tools',
-    repairHint: 'Check and repair below puts back any pack file that is missing or damaged.',
+    repairHint: 'Check and repair below restores any missing or damaged pack file.',
     repair: {
       heading: 'Check and repair',
       about:
-        'Checks every pack file and the launcher installation, and puts back anything missing or damaged.',
+        'Verifies every pack file and the launcher installation, and restores anything missing or damaged.',
       start: 'Check and repair',
     },
     report: {
       heading: 'Problem report',
       about:
-        'One file with your logs, crash reports and pack details, to send to whoever runs the server. Your sign-in token, user name and folder names are taken out.',
-      make: 'Make a report',
-      making: 'Making the report',
+        'A single file with logs, crash reports and pack details, for the server operator. Sign-in tokens, user names and folder names are removed.',
+      make: 'Create report',
+      making: 'Creating report',
       saved: {
-        desktop: 'Saved to your Desktop as',
-        downloads: 'Saved to your Downloads folder as',
+        desktop: 'Saved to the Desktop as',
+        downloads: 'Saved to the Downloads folder as',
       },
       show: 'Show in folder',
     },
     common: {
       heading: 'Common problems',
       wontStart: {
-        question: "The game won't start",
+        question: 'Game does not start',
         answer:
-          "If it crashes while loading, this page explains why as soon as it happens. If nothing is explained, use Check and repair above: it puts back any pack file that's missing or damaged. If that doesn't help, make a problem report and send it to whoever runs the server.",
+          'A crash during loading is explained on this page as soon as it occurs. Without an explanation, use Check and repair above to restore missing or damaged pack files. If the problem persists, create a problem report and send it to the server operator.',
       },
       cantJoin: {
-        question: "I can't join the server",
+        question: 'Cannot join the server',
         answer: [
           { page: 'home', text: 'Home' },
-          " shows whether the server is online and whether there's a newer pack. A message in the game about mods or versions that don't match means your pack is out of date. If the server isn't answering, it may be restarting.",
+          ' shows the server status and whether a newer pack is available. An in-game message about mismatched mods or versions indicates an outdated pack. A server that does not respond may be restarting.',
         ] satisfies Linked,
       },
       slow: {
-        question: "It's slow or it stutters",
+        question: 'Low frame rate or stuttering',
         answer: (gb: number): Linked => [
-          'Pick Low or Medium on ',
+          'Select Low or Medium on ',
           { page: 'extras', text: 'Extras & graphics' },
-          `. If the game has less than ${gb} GB of memory, give it more in `,
+          `. If the game has less than ${gb} GB of memory, increase it in `,
           { page: 'settings', text: 'Settings' },
           '.',
         ],
       },
       crosshair: {
-        question: 'A symbol is stuck next to my crosshair',
+        question: 'Symbol next to the crosshair',
         answer: (key: string) =>
-          `That's Quark's rotation lock: while it's on, every block you place faces the same way. ${key} turns it on and off.`,
+          `Quark's rotation lock is on: every placed block faces the same direction. ${key} toggles it.`,
         noKey: [
-          "That's Quark's rotation lock: while it's on, every block you place faces the same way. It has no key now. On ",
+          "Quark's rotation lock is on: every placed block faces the same direction. It has no key assigned. On ",
           { page: 'controls', text: 'Controls' },
-          ", use the pack's key for it, then press that key.",
+          ', use the pack default for it, then press that key.',
         ] satisfies Linked,
       },
       looks: {
-        question: 'The game suddenly looks different',
-        answer: (key: string) =>
-          `${key} turns Iris shaders on and off. Press ${key} again to switch back.`,
+        question: 'Game looks different',
+        answer: (key: string) => `${key} toggles Iris shaders. Press ${key} again to switch back.`,
       },
     },
   },
 
   server: {
-    heading: 'The server',
-    askAddress: 'Type its address once. Whoever runs the server can tell you what it is.',
+    heading: 'Server',
+    askAddress: 'Enter the server address. The server operator provides it.',
     addressLabel: 'Server address',
     save: 'Save',
     cancel: 'Cancel',
     change: 'Change',
     checkAgain: 'Check again',
     checking: 'Checking',
-    invalid: "That isn't a server address. One looks like play.example.com or 203.0.113.5:25565.",
-    saveFailed: "The address couldn't be saved. Try again.",
-    checkFailed: "The server couldn't be checked. Try again.",
+    invalid: 'Not a valid server address. Examples: play.example.com, 203.0.113.5:25565.',
+    saveFailed: 'The address could not be saved. Retry.',
+    checkFailed: 'The server status could not be checked. Retry.',
     online: (n: number) =>
-      n === 0 ? 'Online, nobody playing' : plural(n, 'Online, 1 playing', `Online, ${n} playing`),
+      n === 0 ? 'Online, no players' : plural(n, 'Online, 1 player', `Online, ${n} players`),
     morePlayers: (n: number) => `and ${n} more`,
     problem: {
-      'not-found': "That address doesn't lead to a server. Check it for typos.",
-      'no-answer': 'Not answering. It may be restarting.',
-      refused: "Offline. The computer is there, but the server isn't running.",
-      'bad-reply': 'Something answered, but not a Minecraft server.',
+      'not-found': 'The address does not lead to a server. Check it for typos.',
+      'no-answer': 'No response. The server may be restarting.',
+      refused: 'Offline. The host is reachable, but the server is not running.',
+      'bad-reply': 'The address answered, but not as a Minecraft server.',
     } satisfies Record<ServerProblem, string>,
   },
 };

@@ -4,6 +4,7 @@ import { getServerStatus, setServerAddress } from '../../api.ts';
 import { useAppData } from '../../AppData.ts';
 import { Button, TextButton } from '../../design/Button.tsx';
 import { Marker, type MarkerTone } from '../../design/Marker.tsx';
+import { Panel } from '../../design/Panel.tsx';
 import { TextField } from '../../design/TextField.tsx';
 import { useTexts } from '../../texts/index.tsx';
 import { useRequest } from '../../useRequest.ts';
@@ -29,26 +30,27 @@ export function ServerPanel() {
   const address = settings.serverAddress;
 
   return (
-    <aside className={styles.server} aria-labelledby="server-heading">
-      <h2 id="server-heading" className={styles.heading}>
-        {t.server.heading}
-      </h2>
-      {address === null || editing ? (
-        <AddressForm
-          initial={address ?? ''}
-          canCancel={address !== null}
-          onDone={() => {
-            setEditing(false);
-          }}
-        />
-      ) : (
-        <ServerStatusView
-          address={address}
-          onChange={() => {
-            setEditing(true);
-          }}
-        />
-      )}
+    <aside className={styles.server}>
+      <Panel title={t.server.heading}>
+        <div className={styles.body}>
+          {address === null || editing ? (
+            <AddressForm
+              initial={address ?? ''}
+              canCancel={address !== null}
+              onDone={() => {
+                setEditing(false);
+              }}
+            />
+          ) : (
+            <ServerStatusView
+              address={address}
+              onChange={() => {
+                setEditing(true);
+              }}
+            />
+          )}
+        </div>
+      </Panel>
     </aside>
   );
 }

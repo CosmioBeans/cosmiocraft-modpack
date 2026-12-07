@@ -69,12 +69,21 @@
   overflow-wrap: anywhere;
 }
 
+/* The launcher's instances: a list with a line between them; a long one scrolls. */
 .instances {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+  max-height: 240px;
   padding: 0;
+  overflow-y: auto;
+  border-block: 1px solid var(--row-line);
   list-style: none;
+}
+
+.instances li {
+  padding: 6px 0;
+}
+
+.instances li + li {
+  border-top: 1px solid var(--row-line);
 }
 
 .actions {

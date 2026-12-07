@@ -7,6 +7,7 @@
 
 .summary {
   display: flex;
+  flex: none;
   flex-direction: column;
   gap: 12px;
   margin-top: 20px;
@@ -19,28 +20,49 @@
   gap: 4px 24px;
 }
 
-/* The groups run down the left; the keys take the rest. On a narrow window the groups go on top. */
+/*
+ * The groups run down the left; the keys take the rest. Both are framed lists that fill the window's height and
+ * scroll inside. On a narrow window the groups go on top and each list has a fixed height.
+ */
 .columns {
   display: flex;
+  flex: 1 1 0;
   flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 32px 48px;
-  margin-top: 36px;
+  gap: 20px;
+  min-height: 0;
+  margin-top: 28px;
+}
+
+.groups,
+.keys {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-height: 100%;
 }
 
 .groups {
+  flex: 1 1 220px;
+  max-width: 280px;
+}
+
+.keys {
+  flex: 999 1 420px;
+  min-width: 0;
+}
+
+.groupList {
   display: flex;
-  flex: 1 1 210px;
   flex-direction: column;
-  max-width: 260px;
+  padding: 6px 0;
 }
 
 .group {
   display: flex;
   align-items: center;
   gap: 10px;
-  min-height: 40px;
-  padding: 0 4px;
+  min-height: 38px;
+  padding: 0 16px;
   border: 0;
   background: none;
   color: var(--text-2);
@@ -50,6 +72,7 @@
 }
 
 .group:hover {
+  background: var(--row-hover);
   color: var(--text);
 }
 
@@ -77,26 +100,23 @@
   font: 500 13px/1 var(--font-mono);
 }
 
-.keys {
-  display: flex;
-  flex: 999 1 420px;
-  flex-direction: column;
-  min-width: 0;
+/* The search field sits in the list's head: its label is for screen readers only, the hint says what it does. */
+.find {
+  width: min(320px, 100%);
 }
 
-.count {
-  margin: 20px 0 6px;
-  color: var(--text-2);
-  font-size: 14px;
+.find label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
-.noMatch {
-  margin-top: 12px;
-}
-
-.rows {
-  padding: 0;
-  list-style: none;
+.find input {
+  min-height: 36px;
+  font-size: 15px;
 }
 
 .row {
@@ -104,8 +124,6 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 6px 20px;
-  padding: 12px 0;
-  border-top: 1px solid var(--line);
 }
 
 .rowText {
@@ -138,4 +156,24 @@
 .notSet {
   color: var(--text-3);
   font-size: 14px;
+}
+
+@media (max-width: 899px), (max-height: 599px) {
+  .columns {
+    flex: none;
+  }
+
+  .groups,
+  .keys {
+    max-width: none;
+    height: auto;
+  }
+
+  .groups :global(.panel-body) {
+    max-height: 240px;
+  }
+
+  .keys :global(.panel-body) {
+    max-height: 70vh;
+  }
 }
