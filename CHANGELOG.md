@@ -5,6 +5,21 @@ it applies to a modpack: a new major version for a change that needs a new world
 new Minecraft version), a minor version for added or removed mods and quests, and a patch version for fixes and
 updated mod versions.
 
+## [1.1.1] - 2026-12-08
+
+Fixes for the server dashboard, found on a real server. The mods and the quest book are the same as in 1.1.0.
+
+### For servers
+
+- Everything the dashboard does through RCON works on a real server: the console, the players online and where
+  they are, the whitelist, operators, kicks and bans, tick times, restart warnings and world backups. The game's RCON
+  takes one read from the connection as one packet and hangs up when the read holds two; the dashboard sent each
+  command with an end marker right behind it, so about half of all commands failed with "RCON is not responding",
+  and so did scheduled backups. The marker now goes out once the answer has started.
+- The dashboard answers other machines at once. Java's HTTPS server looked up the name of every visitor's address
+  before the handshake, so on a server whose DNS leaves those lookups unanswered (a VPN on the server, for example)
+  every new connection waited 10 seconds, and browsers often gave up. The dashboard no longer does reverse lookups.
+
 ## [1.1.0] - 2026-12-07
 
 ### For players
@@ -114,6 +129,7 @@ The first public release.
 - An updater that backs up what it replaces, warns players, restarts the server, and undoes an update that doesn't
   start; `--rollback` undoes the last update.
 
+[1.1.1]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.1.1
 [1.1.0]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.1.0
 [1.0.2]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.0.2
 [1.0.1]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.0.1

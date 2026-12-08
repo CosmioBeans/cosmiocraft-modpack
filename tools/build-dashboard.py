@@ -19,6 +19,9 @@ HERE = os.path.join(ROOT, "server", "dashboard")
 CACHE = os.path.join(ROOT, "downloads")
 JAVA_RELEASE = 21
 MAIN_CLASS = "cosmiocraft.dashboard.Main"
+# Services the jar registers (META-INF/services): Java's HTTPS server looks up every visitor's address by name before
+# the handshake, which hangs where DNS leaves those lookups unanswered; NoReverseLookups turns them off.
+SERVICES = {"java.net.spi.InetAddressResolverProvider": "cosmiocraft.dashboard.NoReverseLookups"}
 WEB_NAME = re.compile(r"[a-z0-9-]+(/[a-z0-9-]+)*\.[a-z0-9]+")   # what the dashboard serves (Web.java)
 DESIGN = os.path.join(ROOT, "app", "src", "renderer", "design")
 SHARED = {name: os.path.join(DESIGN, name) for name in ("tokens.css", "base.css", "panel.css")}
@@ -115,14 +118,18 @@ def shared():
 
 
 def pack(classes, font_files, mtime):
-    """The jar: the manifest first, then the classes, the page, the shared styles and the fonts, in a fixed order
-    with fixed times."""
+    """The jar: the manifest first, then the classes, the services they register, the page, the shared styles and
+    the fonts, in a fixed order with fixed times."""
     stamp = time.gmtime(max(mtime, 315532800))[:6]
     entries = {}
     for dirpath, _, names in os.walk(classes):
         for n in names:
             p = os.path.join(dirpath, n)
             entries[os.path.relpath(p, classes).replace(os.sep, "/")] = p
+    for service, name in SERVICES.items():
+        if name.replace(".", "/") + ".class" not in entries:
+            sys.exit(f"{service}: {name} isn't among the compiled classes")
+        entries["META-INF/services/" + service] = (name + "\n").encode()
     web = os.path.join(HERE, "web")
     for dirpath, dirs, names in os.walk(web):
         if dirpath == web:

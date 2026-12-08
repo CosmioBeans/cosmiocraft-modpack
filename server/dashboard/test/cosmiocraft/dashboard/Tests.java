@@ -1,7 +1,6 @@
 package cosmiocraft.dashboard;
 
 import java.io.ByteArrayOutputStream;
-import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -9,6 +8,9 @@ import java.io.OutputStream;
 import java.net.InetAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.net.UnknownHostException;
+import java.net.spi.InetAddressResolver;
+import java.net.spi.InetAddressResolver.LookupPolicy;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.charset.StandardCharsets;
@@ -54,6 +56,7 @@ public final class Tests {
             test("A world backup is a tar.gz with a checksum, and old ones go", () -> backups(root.resolve("backup")));
             test("Passwords and sessions", () -> auth(root.resolve("auth")));
             test("server.properties lines are changed in place", Tests::properties);
+            test("Names are looked up, addresses never are", Tests::noReverseLookups);
         } finally {
             remove(root);
         }
@@ -193,20 +196,28 @@ public final class Tests {
         }
     }
 
-    /** Answers like the game: a login, commands (the list answer in two packets), and 200 as "Unknown request". */
+    /**
+     * Answers like the game: a login, commands (the list answer in two packets), and 200 as "Unknown request". Like
+     * the game's RconClient, it takes one read of at most 1460 bytes as one packet and hangs up when the read holds
+     * more than that. The pause before each read lets packets sent back to back arrive together, as they often do on
+     * a real server.
+     */
     private static void standInConsole(ServerSocket listener, String password) {
+        byte[] buf = new byte[1460];
         while (!listener.isClosed()) {
             try (Socket s = listener.accept()) {
-                DataInputStream in = new DataInputStream(s.getInputStream());
+                InputStream in = s.getInputStream();
                 OutputStream out = s.getOutputStream();
                 while (true) {
-                    int length = Integer.reverseBytes(in.readInt());
-                    byte[] rest = new byte[length];
-                    in.readFully(rest);
-                    ByteBuffer b = ByteBuffer.wrap(rest).order(ByteOrder.LITTLE_ENDIAN);
+                    Thread.sleep(20);
+                    int read = in.read(buf, 0, buf.length);
+                    if (read < 10) break;
+                    ByteBuffer b = ByteBuffer.wrap(buf, 0, read).order(ByteOrder.LITTLE_ENDIAN);
+                    int length = b.getInt();
+                    if (length != read - 4) break;   // more than one packet in the read: the game hangs up
                     int id = b.getInt();
                     int type = b.getInt();
-                    String body = new String(rest, 8, length - 10, StandardCharsets.UTF_8);
+                    String body = new String(buf, 12, length - 10, StandardCharsets.UTF_8);
                     if (type == 3) {
                         packet(out, body.equals(password) ? id : -1, 2, "");
                     } else if (type == 2 && body.equals("list")) {
@@ -220,6 +231,8 @@ public final class Tests {
                 }
             } catch (IOException e) {
                 // the client hung up: wait for the next
+            } catch (InterruptedException e) {
+                return;
             }
         }
     }
@@ -420,5 +433,28 @@ public final class Tests {
         yes(!Main.setProperty(lines, "enable-rcon", "true"), "the same value again changes nothing");
         yes(Main.setProperty(lines, "rcon.port", "25575"), "a new value");
         same(List.of("#Minecraft server properties", "enable-rcon=true", "motd=Hi", "rcon.port=25575"), lines);
+    }
+
+    private static void noReverseLookups() throws IOException {
+        InetAddress found = InetAddress.getByAddress("server.test", new byte[] {127, 0, 0, 1});
+        InetAddressResolver names = new InetAddressResolver() {
+            @Override
+            public Stream<InetAddress> lookupByName(String host, LookupPolicy policy) {
+                return Stream.of(found);
+            }
+
+            @Override
+            public String lookupByAddress(byte[] address) {
+                throw new AssertionError("the reverse lookup reached the resolver");
+            }
+        };
+        InetAddressResolver r = NoReverseLookups.around(names);
+        same(List.of(found), r.lookupByName("server.test", LookupPolicy.of(LookupPolicy.IPV4)).toList());
+        try {
+            r.lookupByAddress(new byte[] {(byte) 192, (byte) 168, 8, 10});
+            throw new AssertionError("a reverse lookup answered");
+        } catch (UnknownHostException expected) {
+            // the address stays an address
+        }
     }
 }
