@@ -8,6 +8,8 @@
 # as root, which can also set it up as a system service that starts with the machine and runs as its own account.
 # It asks before every choice. A folder that already holds a NeoForge server can be used: its world and settings
 # are kept, and the pack takes over its mods folder (mods that aren't part of the pack stay).
+# On a server it installed, the installer of that server's release (cosmiocraft/release/server/install.sh) runs
+# again: it sets up the dashboard and brings the commands it made, such as <service>-update, up to date.
 set -Eeuo pipefail
 SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd -P)
 RELEASE_DIR=$(dirname "$SCRIPT_DIR")
@@ -16,7 +18,7 @@ RELEASE_DIR=$(dirname "$SCRIPT_DIR")
 read_env "$RELEASE_DIR/pack/release.env" PACK
 : "${PACK_NAME:?}" "${PACK_VERSION:?}" "${PACK_MINECRAFT:?}" "${PACK_NEOFORGE_VERSION:?}" "${PACK_SERVER_JAVA:?}"
 
-case ${1:-} in -h|--help) sed -n '2,10p' "$SCRIPT_DIR/install.sh" | sed 's/^# \{0,1\}//'; exit 0 ;; esac
+case ${1:-} in -h|--help) sed -n '2,12p' "$SCRIPT_DIR/install.sh" | sed 's/^# \{0,1\}//'; exit 0 ;; esac
 LOWER=$(printf '%s' "$PACK_NAME" | tr '[:upper:]' '[:lower:]')
 SBIN=/usr/local/sbin
 
@@ -31,7 +33,9 @@ note "Java $(java_major "$JAVA"): $JAVA"
 # ------------------------------------------------------------------ questions (nothing changes until the end)
 
 DIR=${1:-}
-if [ "$(id -u)" = 0 ]; then default_dir="/srv/$LOWER-server"; else default_dir="$HOME/$LOWER-server"; fi
+if [ "${RELEASE_DIR##*/}" = release ] && [ -f "${RELEASE_DIR%/*}/state" ]; then
+  default_dir=${RELEASE_DIR%/*}; default_dir=${default_dir%/*}   # the server this release is installed in
+elif [ "$(id -u)" = 0 ]; then default_dir="/srv/$LOWER-server"; else default_dir="$HOME/$LOWER-server"; fi
 [ -n "$DIR" ] || DIR=$(ask "Folder for the server (made if it doesn't exist):" "$default_dir")
 case $DIR in "~") DIR=$HOME ;; "~"/*) DIR="$HOME/${DIR#"~/"}" ;; esac
 case $DIR in /*) ;; *) DIR="$(pwd -P)/$DIR" ;; esac
@@ -48,14 +52,26 @@ SERVER_DIR="$(cd "$parent" && pwd -P)"; SERVER_DIR="${SERVER_DIR%/}$rest"
 TOOL="$SERVER_DIR/cosmiocraft"
 if [ -n "$rest" ]; then NEW_DIR=1; OWNER=$(id -un)
 else NEW_DIR=0; OWNER=$(folder_owner "$SERVER_DIR"); OWNER=${OWNER%%:*}; fi
+# A finished install (EXISTING=1) keeps its server, world and settings: only the dashboard and the commands the
+# installer made are set up or brought up to date, and the server may keep running.
+EXISTING=0
 if [ -f "$TOOL/settings.conf" ]; then
   if [ -f "$TOOL/state" ] && [ -d "$TOOL/release" ]; then
-    die "$SERVER_DIR already has a $PACK_NAME server. Update it instead: ./update.sh in that folder, or, if it runs as a
-   system service, <service>-update as root."
+    installed=$(sed -n 's/^version=//p' "$TOOL/state" | tail -n 1)
+    if [ "$installed" != "$PACK_VERSION" ]; then
+      die "$SERVER_DIR already has $PACK_NAME ${installed:-(no version)}, and this installer comes with $PACK_VERSION.
+   To update the server: ./update.sh in that folder, or, if it runs as a system service, <service>-update as root.
+   To change its setup, run the installer of its own release: bash \"$TOOL/release/server/install.sh\""
+    fi
+    EXISTING=1
+    note "$SERVER_DIR already has $PACK_NAME $PACK_VERSION."
+    note "Its server, world and settings stay as they are: this sets up the dashboard and brings the commands the"
+    note "installer made up to date."
+  else
+    note "An earlier install into $SERVER_DIR didn't finish. This one picks up where it stopped."
   fi
-  note "An earlier install into $SERVER_DIR didn't finish. This one picks up where it stopped."
 fi
-! server_running || die "a server is running in $SERVER_DIR. Stop it first."
+[ $EXISTING = 1 ] || ! server_running || die "a server is running in $SERVER_DIR. Stop it first."
 if [ $NEW_DIR = 0 ] && [ -n "$(ls -A "$SERVER_DIR")" ] && [ ! -f "$TOOL/settings.conf" ]; then
   if [ -f "$SERVER_DIR/server.properties" ] || [ -d "$SERVER_DIR/mods" ]; then
     note "$SERVER_DIR already holds a server. Its world and settings are kept; the pack takes over its mods"
@@ -67,7 +83,7 @@ if [ $NEW_DIR = 0 ] && [ -n "$(ls -A "$SERVER_DIR")" ] && [ ! -f "$TOOL/settings
 fi
 
 EULA=0
-if ! grep -qs '^eula=true' "$SERVER_DIR/eula.txt"; then
+if [ $EXISTING = 0 ] && ! grep -qs '^eula=true' "$SERVER_DIR/eula.txt"; then
   step "Minecraft's EULA"
   note "Running a Minecraft server means agreeing to Mojang's End User License Agreement:"
   note "https://aka.ms/MinecraftEULA"
@@ -76,7 +92,7 @@ if ! grep -qs '^eula=true' "$SERVER_DIR/eula.txt"; then
 fi
 
 MEMORY=
-if ! grep -qs '^-Xmx' "$SERVER_DIR/user_jvm_args.txt"; then
+if [ $EXISTING = 0 ] && ! grep -qs '^-Xmx' "$SERVER_DIR/user_jvm_args.txt"; then
   total=0
   if [ -r /proc/meminfo ]; then total=$(( ($(sed -n 's/^MemTotal: *\([0-9]*\) kB.*/\1/p' /proc/meminfo) + 524288) / 1048576 ))
   elif sysctl -n hw.memsize >/dev/null 2>&1; then total=$(( ($(sysctl -n hw.memsize) + 536870912) / 1073741824 )); fi
@@ -92,7 +108,7 @@ if ! grep -qs '^-Xmx' "$SERVER_DIR/user_jvm_args.txt"; then
 fi
 
 WHITELIST=no
-if [ ! -f "$SERVER_DIR/server.properties" ]; then
+if [ $EXISTING = 0 ] && [ ! -f "$SERVER_DIR/server.properties" ]; then
   step "Who can join"
   note "Bots scan the internet for Minecraft servers all day long. With the whitelist on, only players you add"
   note "can join (add them with the console command: whitelist add <name>)."
@@ -102,7 +118,32 @@ fi
 SERVICE=; RUN_USER=; MAKE_USER=0; NEW_SERVICE=0; START_NOW=0
 # unit_exists NAME: whether systemd knows a unit of that name, wherever its file is. (Unsure counts as yes.)
 unit_exists() { [ "$(systemctl show -p LoadState --value "$1" 2>/dev/null || true)" != not-found ]; }
-if [ "$(id -u)" = 0 ] && [ -d /run/systemd/system ] && command -v systemctl >/dev/null 2>&1; then
+# made_here FILE: whether this installer made FILE, which says so in its first lines.
+made_here() { head -n 3 "$1" 2>/dev/null | grep -iF -- "made by $PACK_NAME's install.sh" > /dev/null; }
+# line_value FILE NAME: the value of the first NAME=value line in FILE.
+line_value() {
+  local line
+  while IFS= read -r line; do case $line in "$2="*) printf '%s' "${line#"$2="}"; return ;; esac; done < "$1"
+}
+if [ $EXISTING = 1 ]; then
+  # Its system service, if the installer made one: the <service>-update it made for this folder names it.
+  for f in "$SBIN"/*-update; do
+    if ! { [ -f "$f" ] && made_here "$f" && grep -qxF -- "dir=$(printf '%q' "$SERVER_DIR")" "$f"; }; then continue; fi
+    SERVICE=$(line_value "$f" service); RUN_USER=$(line_value "$f" user)
+    case $SERVICE in ''|*[!A-Za-z0-9_-]*) die "$f names the service '$SERVICE', which can't be right." ;; esac
+    case $RUN_USER in ''|root|*[!a-z0-9_-]*) die "$f names the account '$RUN_USER', which can't be right." ;; esac
+    [ "$(id -u)" = 0 ] || die "the server in $SERVER_DIR runs as the system service $SERVICE: run this as root."
+    unit_exists "$SERVICE.service" || die "$f is for the service $SERVICE, which isn't on this machine anymore."
+    [ "$RUN_USER" = "$OWNER" ] ||
+      die "$SERVER_DIR belongs to $OWNER, but its service $SERVICE runs as $RUN_USER. Nothing was changed."
+    note "It runs as the system service $SERVICE, as $RUN_USER."
+    break
+  done
+  if [ -z "$SERVICE" ] && [ "$(id -un)" != "$OWNER" ]; then
+    die "$SERVER_DIR belongs to $OWNER, and no system service made by this installer runs it: run this as $OWNER.
+   Nothing was changed."
+  fi
+elif [ "$(id -u)" = 0 ] && [ -d /run/systemd/system ] && command -v systemctl >/dev/null 2>&1; then
   step "Starting and stopping"
   note "As a system service the server starts with the machine, restarts after a crash and runs as its own account,"
   note "and updates stop and start it by themselves. Without one, you start it yourself with ./run.sh."
@@ -145,7 +186,7 @@ if [ "$(id -u)" = 0 ] && [ -d /run/systemd/system ] && command -v systemctl >/de
         MAKE_USER=1
       fi
     fi
-    if [ -e "$SBIN/$SERVICE-update" ] && ! grep -qs "^# Made by $PACK_NAME's install.sh" "$SBIN/$SERVICE-update"; then
+    if [ -e "$SBIN/$SERVICE-update" ] && ! made_here "$SBIN/$SERVICE-update"; then
       die "$SBIN/$SERVICE-update already exists, and this installer didn't make it. Nothing was changed."
     fi
     if ask_yes_no "Start the server when the install is done? (The first start makes the world: a few minutes.)" y; then START_NOW=1; fi
@@ -155,33 +196,59 @@ if [ -z "$SERVICE" ] && [ "$(id -u)" = 0 ] && [ "$OWNER" != root ]; then
   die "$SERVER_DIR belongs to $OWNER: run this as $OWNER (or as root with a system service). Nothing was changed."
 fi
 
-DASHBOARD=0; DASH_PORT=8443
+# DASH_NEW=0: the dashboard was set up before (it has its dashboard.conf), and only its files are brought up to date.
+DASHBOARD=0; DASH_PORT=8443; DASH_NEW=1
 if [ -f "$RELEASE_DIR/server/dashboard.jar" ]; then
-  step "The dashboard"
-  note "A web page for running the server from any computer or phone on your network: what happened and who"
-  note "couldn't get in, who's playing and where, letting players in, the console, backups and health. You give it a"
-  note "password afterwards. It talks to the game through RCON (port 25575), which this turns on with a long random"
-  note "password. Keep both ports closed to the internet."
-  if ask_yes_no "Set up the dashboard?" y; then
-    DASHBOARD=1
-    DASH_PORT=$(ask_number "Port for it (https):" 8443 1024 65535)
-    if [ -n "$SERVICE" ] && [ -e "/etc/systemd/system/$SERVICE-dashboard.service" ] &&
-       ! grep -qs "made by $PACK_NAME's install.sh" "/etc/systemd/system/$SERVICE-dashboard.service"; then
-      die "/etc/systemd/system/$SERVICE-dashboard.service already exists, and this installer didn't make it. Nothing was changed."
+  if [ $EXISTING = 1 ] && [ -f "$TOOL/dashboard.conf" ]; then
+    DASHBOARD=1; DASH_NEW=0
+    DASH_PORT=$(sed -n 's/^[[:space:]]*PORT[[:space:]]*=//p' "$TOOL/dashboard.conf" | tail -n 1 | tr -d ' \t\r')
+    case $DASH_PORT in ''|*[!0-9]*) DASH_PORT=8443 ;; esac
+  else
+    step "The dashboard"
+    note "A web page for running the server from any computer or phone on your network: what happened and who"
+    note "couldn't get in, who's playing and where, letting players in, the console, backups and health. You give it a"
+    note "password afterwards. It talks to the game through RCON (port 25575), which this turns on with a long random"
+    note "password. Keep both ports closed to the internet."
+    if ask_yes_no "Set up the dashboard?" y; then
+      DASHBOARD=1
+      DASH_PORT=$(ask_number "Port for it (https):" 8443 1024 65535)
     fi
   fi
+  if [ $DASHBOARD = 1 ] && [ -n "$SERVICE" ]; then
+    for f in "/etc/systemd/system/$SERVICE-dashboard.service" "/etc/polkit-1/rules.d/50-$SERVICE-dashboard.rules" \
+             "$SBIN/$SERVICE-dashboard-password"; do
+      [ ! -e "$f" ] || made_here "$f" || die "$f already exists, and this installer didn't make it. Nothing was changed."
+    done
+  fi
 fi
+# Whether the game's RCON, which the dashboard needs, was on before: the dashboard's setup turns it on.
+RCON_WAS_ON=0
+if [ "$(property "$SERVER_DIR/server.properties" enable-rcon)" = true ] &&
+   [ -n "$(property "$SERVER_DIR/server.properties" rcon.password)" ]; then RCON_WAS_ON=1; fi
 
-step "Ready to install"
-note "Folder:   $SERVER_DIR$([ $NEW_DIR = 0 ] || printf ' (new)')"
-[ -z "$MEMORY" ] || note "Memory:   $MEMORY GB"
-[ "$WHITELIST" = no ] || note "Whitelist: on"
-if [ $NEW_SERVICE = 1 ]; then note "Service:  $SERVICE, running as $RUN_USER$([ $MAKE_USER = 0 ] || printf ' (new account)')"
-elif [ -n "$SERVICE" ]; then note "Service:  $SERVICE (already there), running as $RUN_USER"
-else note "Starting: by hand (./run.sh)"; fi
-[ -z "$SERVICE" ] || note "Updates:  $SBIN/$SERVICE-update, as root (the update itself runs as $RUN_USER)"
-[ $DASHBOARD = 0 ] || note "Dashboard: on port $DASH_PORT$([ -z "$SERVICE" ] || printf ', as the service %s' "$SERVICE-dashboard")"
-ask_yes_no "Install now?" y || die "nothing was changed."
+if [ $EXISTING = 1 ]; then
+  step "Ready"
+  note "Folder:    $SERVER_DIR ($PACK_NAME $PACK_VERSION)"
+  if [ -n "$SERVICE" ]; then note "Updates:   $SBIN/$SERVICE-update, brought up to date"
+  else note "Updates:   update.sh in the server folder, brought up to date"; fi
+  as=$([ -z "$SERVICE" ] || printf ', as the service %s' "$SERVICE-dashboard")
+  if [ $DASHBOARD = 0 ]; then note "Dashboard: not set up"
+  elif [ $DASH_NEW = 1 ]; then note "Dashboard: set up on port $DASH_PORT$as"
+  else note "Dashboard: on port $DASH_PORT$as, its files brought up to date"; fi
+  note "A file that changes is copied to the updater's backup folder first."
+  ask_yes_no "Go ahead?" y || die "nothing was changed."
+else
+  step "Ready to install"
+  note "Folder:   $SERVER_DIR$([ $NEW_DIR = 0 ] || printf ' (new)')"
+  [ -z "$MEMORY" ] || note "Memory:   $MEMORY GB"
+  [ "$WHITELIST" = no ] || note "Whitelist: on"
+  if [ $NEW_SERVICE = 1 ]; then note "Service:  $SERVICE, running as $RUN_USER$([ $MAKE_USER = 0 ] || printf ' (new account)')"
+  elif [ -n "$SERVICE" ]; then note "Service:  $SERVICE (already there), running as $RUN_USER"
+  else note "Starting: by hand (./run.sh)"; fi
+  [ -z "$SERVICE" ] || note "Updates:  $SBIN/$SERVICE-update, as root (the update itself runs as $RUN_USER)"
+  [ $DASHBOARD = 0 ] || note "Dashboard: on port $DASH_PORT$([ -z "$SERVICE" ] || printf ', as the service %s' "$SERVICE-dashboard")"
+  ask_yes_no "Install now?" y || die "nothing was changed."
+fi
 
 # ------------------------------------------------------------------ install
 
@@ -193,6 +260,32 @@ as_owner() {
   else runuser -u "$RUN_USER" -- "$@"; fi
 }
 write_file() { as_owner tee "$1" > /dev/null; }   # write_file FILE < CONTENT
+
+# The files the installer makes are rewritten only when they change, and the ones they replace are copied to the
+# updater's backup folder first (as <file name>-<date and time>), like every file the updater replaces.
+STAMP=$(date '+%Y-%m-%d_%H-%M-%S')
+said() { if [ -f "$1" ]; then note "Updated $1"; else note "Made $1"; fi; }
+# put_root FILE MODE < CONTENT: a file outside the server folder, written by root. CHANGED says whether it changed.
+put_root() {
+  local new="$1.new.$$"
+  cat > "$new"
+  if [ -f "$1" ] && cmp -s "$new" "$1"; then rm -f "$new"; CHANGED=0; note "Up to date: $1"; return 0; fi
+  if [ -f "$1" ]; then
+    as_owner mkdir -p "$CFG_BACKUP_DIR"
+    as_owner tee "$CFG_BACKUP_DIR/${1##*/}-$STAMP" < "$1" > /dev/null
+  fi
+  chmod "$2" "$new"; said "$1"; mv -f "$new" "$1"; CHANGED=1
+}
+# put_owned FILE MODE < CONTENT: the same for a file in the server folder, written as the account that owns it.
+put_owned() {
+  local new="$TOOL/${1##*/}.new"
+  write_file "$new"
+  if [ -f "$1" ] && as_owner cmp -s "$new" "$1" < /dev/null; then
+    as_owner rm -f "$new"; CHANGED=0; note "Up to date: $1"; return 0
+  fi
+  if [ -f "$1" ]; then as_owner mkdir -p "$CFG_BACKUP_DIR"; as_owner cp -p "$1" "$CFG_BACKUP_DIR/${1##*/}-$STAMP"; fi
+  as_owner chmod "$2" "$new"; said "$1"; as_owner mv -f "$new" "$1"; CHANGED=1
+}
 
 if [ $MAKE_USER = 1 ]; then
   useradd --system --user-group --home-dir "$SERVER_DIR" --no-create-home --shell /usr/sbin/nologin "$RUN_USER"
@@ -208,7 +301,7 @@ if [ $EULA = 1 ]; then
   printf '# Agreed to by %s on %s, through install.sh (https://aka.ms/MinecraftEULA)\neula=true\n' \
     "$(id -un)" "$(date '+%Y-%m-%d %H:%M')" | write_file "$SERVER_DIR/eula.txt"
 fi
-if [ ! -f "$SERVER_DIR/server.properties" ]; then
+if [ $EXISTING = 0 ] && [ ! -f "$SERVER_DIR/server.properties" ]; then
   { cat "$RELEASE_DIR/pack/server.properties"; [ "$WHITELIST" = no ] || printf 'white-list=true\nenforce-whitelist=true\n'; } |
     write_file "$SERVER_DIR/server.properties"
 fi
@@ -230,7 +323,7 @@ if [ -n "$MEMORY" ]; then
 EOF
 fi
 
-[ ! -f "$TOOL/settings.conf" ] || note "Kept the settings from the earlier install: $TOOL/settings.conf"
+[ $EXISTING = 1 ] || [ ! -f "$TOOL/settings.conf" ] || note "Kept the settings from the earlier install: $TOOL/settings.conf"
 [ -f "$TOOL/settings.conf" ] || {
   printf '# Settings for the updater, which keeps this %s server up to date. One NAME=value per line.\n\n' "$PACK_NAME"
   if [ -n "$SERVICE" ]; then
@@ -257,6 +350,7 @@ BACKUP_WORLD=yes
 START_TIMEOUT=900
 EOF
 } | write_file "$TOOL/settings.conf"
+load_settings "$TOOL/settings.conf"   # for BACKUP_DIR
 
 # The service, and the two commands root runs for it. They live outside the server folder, where only root can
 # change them.
@@ -376,15 +470,16 @@ if [ "$(cat "$dir/cosmiocraft/state" 2>/dev/null)" != "$before" ]; then
 fi
 exit $status
 EOF
-  } > "$SBIN/$SERVICE-update"
-  chmod 755 "$SBIN/$SERVICE-update"
+  } | put_root "$SBIN/$SERVICE-update" 755
 fi
 
-as_owner rm -rf "$TOOL/incoming"
-as_owner mkdir -p "$TOOL/incoming/$PACK_NAME"
-tar -C "$RELEASE_DIR" -cf - . | as_owner tar -C "$TOOL/incoming/$PACK_NAME" -xf -
-(cd "$SERVER_DIR" && as_owner env JAVA="$JAVA" bash "$TOOL/incoming/$PACK_NAME/server/update.sh" \
-  --apply --install --have-lock --yes --server-dir "$SERVER_DIR") || die "the install didn't finish (see above). Run this again to retry."
+if [ $EXISTING = 0 ]; then
+  as_owner rm -rf "$TOOL/incoming"
+  as_owner mkdir -p "$TOOL/incoming/$PACK_NAME"
+  tar -C "$RELEASE_DIR" -cf - . | as_owner tar -C "$TOOL/incoming/$PACK_NAME" -xf -
+  (cd "$SERVER_DIR" && as_owner env JAVA="$JAVA" bash "$TOOL/incoming/$PACK_NAME/server/update.sh" \
+    --apply --install --have-lock --yes --server-dir "$SERVER_DIR") || die "the install didn't finish (see above). Run this again to retry."
+fi
 
 # The dashboard: RCON and its settings file (its setup command), then a service, or a dashboard.sh to run it by hand.
 if [ $DASHBOARD = 1 ]; then
@@ -398,7 +493,7 @@ if [ $DASHBOARD = 1 ]; then
 fi
 if [ $DASHBOARD = 1 ] && [ -n "$SERVICE" ]; then
   group=$(id -gn "$RUN_USER")
-  cat > "/etc/systemd/system/$SERVICE-dashboard.service" <<EOF
+  put_root "/etc/systemd/system/$SERVICE-dashboard.service" 644 <<EOF
 # Web dashboard of the $SERVICE Minecraft server in $SERVER_DIR, made by $PACK_NAME's install.sh.
 [Unit]
 Description=Web dashboard of the $SERVICE Minecraft server
@@ -426,10 +521,11 @@ ProtectControlGroups=true
 [Install]
 WantedBy=multi-user.target
 EOF
+  unit_changed=$CHANGED
   # Lets the dashboard's account start, stop and restart the server's service, and nothing else.
   if [ -d /etc/polkit-1 ]; then
     mkdir -p /etc/polkit-1/rules.d
-    cat > "/etc/polkit-1/rules.d/50-$SERVICE-dashboard.rules" <<EOF
+    put_root "/etc/polkit-1/rules.d/50-$SERVICE-dashboard.rules" 644 <<EOF
 // Made by $PACK_NAME's install.sh: the $SERVICE dashboard, running as $RUN_USER, may start, stop and restart
 // $SERVICE.service, and nothing else.
 polkit.addRule(function (action, subject) {
@@ -454,38 +550,42 @@ pty=
 if [ -t 0 ] && runuser --help 2>&1 | grep -q -- '--pty'; then pty=--pty; fi
 exec runuser ${pty:+"$pty"} -u "$user" -- "$java" -jar "$dir/cosmiocraft/release/server/dashboard.jar" password --server "$dir"
 EOF
-  } > "$SBIN/$SERVICE-dashboard-password"
-  chmod 755 "$SBIN/$SERVICE-dashboard-password"
+  } | put_root "$SBIN/$SERVICE-dashboard-password" 755
   systemctl daemon-reload
+  # A dashboard that is running restarts when its service changed.
+  [ "$unit_changed" = 0 ] || systemctl try-restart "$SERVICE-dashboard.service"
   systemctl enable --quiet --now "$SERVICE-dashboard.service"
 fi
 if [ $DASHBOARD = 1 ] && [ -z "$SERVICE" ]; then
-  write_file "$SERVER_DIR/dashboard.sh" <<'EOF'
+  put_owned "$SERVER_DIR/dashboard.sh" 755 <<'EOF'
 #!/bin/sh
 # Runs the server's web dashboard (Ctrl+C stops it). ./dashboard.sh --help lists what else it does.
 # Settings: cosmiocraft/dashboard.conf
 here=$(cd "$(dirname "$0")" && pwd -P)
 exec bash "$here/cosmiocraft/release/server/dashboard.sh" --server-dir "$here" "$@"
 EOF
-  chmod 755 "$SERVER_DIR/dashboard.sh"
 fi
 
 # The updater, for a server without a service. Made last, so a folder with an update.sh has a finished install.
 if [ -z "$SERVICE" ]; then
-  write_file "$SERVER_DIR/update.sh" <<'EOF'
+  put_owned "$SERVER_DIR/update.sh" 755 <<'EOF'
 #!/bin/sh
 # Updates this server to the newest release of the pack. ./update.sh --help lists the options.
 # Settings: cosmiocraft/settings.conf
 here=$(cd "$(dirname "$0")" && pwd -P)
 exec bash "$here/cosmiocraft/release/server/update.sh" --server-dir "$here" "$@"
 EOF
-  chmod 755 "$SERVER_DIR/update.sh"
 fi
 
 port=$(property "$SERVER_DIR/server.properties" server-port)
-step "Installed"
-note "Server folder: $SERVER_DIR"
-if [ -n "$SERVICE" ]; then
+if [ $EXISTING = 1 ]; then
+  step "Done"
+  note "Server folder: $SERVER_DIR ($PACK_NAME $PACK_VERSION)"
+  if [ -n "$SERVICE" ]; then note "Update it:     $SERVICE-update     (as root)"
+  else note "Update it:     $SERVER_DIR/update.sh"; fi
+elif [ -n "$SERVICE" ]; then
+  step "Installed"
+  note "Server folder: $SERVER_DIR"
   if [ $START_NOW = 1 ]; then
     systemctl start "$SERVICE"
     note "Started:       the first start makes the world, which takes a few minutes."
@@ -495,6 +595,8 @@ if [ -n "$SERVICE" ]; then
   [ ! -x "$SBIN/$SERVICE-console" ] || note "Console:       $SERVICE-console <command>     (for example: op <your name>)"
   note "Update it:     $SERVICE-update     (as root)"
 else
+  step "Installed"
+  note "Server folder: $SERVER_DIR"
   note "Start it:      cd \"$SERVER_DIR\" && ./run.sh nogui      (stop it by typing stop)"
   note "The first start makes the world, which takes a few minutes."
   note "Update it:     $SERVER_DIR/update.sh"
@@ -502,13 +604,26 @@ fi
 [ "$WHITELIST" = no ] || note "Whitelist:     on. Let players in with the console command: whitelist add <name>"
 if [ $DASHBOARD = 1 ]; then
   where="https://$(hostname 2>/dev/null || printf 'this-machine'):$DASH_PORT"
-  if [ -n "$SERVICE" ]; then
+  if [ -f "$TOOL/dashboard/password" ]; then
+    if [ -n "$SERVICE" ]; then note "Dashboard:     $where"
+    else note "Dashboard:     ./dashboard.sh in the server folder runs it; then $where"; fi
+  elif [ -n "$SERVICE" ]; then
     note "Dashboard:     $where, once you've given it a password with"
     note "               $SERVICE-dashboard-password     (as root)"
   else
     note "Dashboard:     ./dashboard.sh password, then ./dashboard.sh, in the server folder; then $where"
   fi
-  note "               Its certificate is its own, so the browser warns the first time; accept it for this address."
-  note "               RCON starts with the server's next start. Don't forward ports $DASH_PORT or 25575 on the router."
+  [ $DASH_NEW = 0 ] ||
+    note "               Its certificate is its own, so the browser warns the first time; accept it for this address."
+  if [ $RCON_WAS_ON = 1 ]; then :
+  elif [ $EXISTING = 1 ] && [ -n "$SERVICE" ] && systemctl is-active --quiet "$SERVICE"; then
+    note "               RCON, which it talks to the game through, starts with the server's next start:"
+    note "               systemctl restart $SERVICE"
+  elif [ $EXISTING = 1 ] && server_running; then
+    note "               RCON, which it talks to the game through, starts with the server's next start: restart it."
+  else
+    note "               RCON starts with the server's next start."
+  fi
+  note "               Don't forward ports $DASH_PORT or 25575 on the router."
 fi
-note "Players connect on port ${port:-25565} (TCP). For voice chat, UDP port 24454 must be open as well."
+[ $EXISTING = 1 ] || note "Players connect on port ${port:-25565} (TCP). For voice chat, UDP port 24454 must be open as well."
