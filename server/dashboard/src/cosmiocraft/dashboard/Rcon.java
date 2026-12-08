@@ -92,14 +92,22 @@ public final class Rcon implements AutoCloseable {
         }
     }
 
+    /**
+     * Sends a command and collects its answer, which the game splits into packets of 4096 characters. A second packet
+     * with an unknown type marks the end: the game answers it after the last packet of the command's answer. The
+     * game takes one read from the socket as one packet and hangs up when the read holds two, so the marker goes out
+     * only once the answer has started, when the game has the command and nothing else waiting.
+     */
     private String exchange(String command) throws IOException {
         int id = id();
-        int marker = id();
         send(id, COMMAND, command);
+        Packet p = receive();
+        while (p.id != id) p = receive();
+        StringBuilder text = new StringBuilder(p.body);
+        int marker = id();
         send(marker, MARKER, "");
-        StringBuilder text = new StringBuilder();
         while (true) {
-            Packet p = receive();
+            p = receive();
             if (p.id == marker) return text.toString();
             if (p.id == id) text.append(p.body);
         }
