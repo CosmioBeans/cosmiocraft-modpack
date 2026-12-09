@@ -5,6 +5,21 @@ it applies to a modpack: a new major version for a change that needs a new world
 new Minecraft version), a minor version for added or removed mods and quests, and a patch version for fixes and
 updated mod versions.
 
+## [Unreleased]
+
+### For servers
+
+- The Linux and macOS installer works on a server it installed before. Run from that server's own release
+  (`bash <server folder>/cosmiocraft/release/server/install.sh`, as root for a system service), it offers the
+  dashboard to a server that doesn't have it yet, and brings the commands it made for root up to date with the
+  release: `<service>-update`, the dashboard's service, its polkit rule and `<service>-dashboard-password`. The
+  server, its world and its settings stay as they are, the server may keep running, and every file it replaces is
+  copied to the updater's backup folder first. Until now it refused such a folder, so a server installed before
+  1.1.0 kept a `<service>-update` that doesn't restart the dashboard after an update, and had no dashboard service.
+- The dashboard's system service counts Java's exit code 143, which is how Java ends when systemd stops it, as a
+  normal stop. Until now every stop or restart of the dashboard, including the one after each update, was logged as
+  "Failed with result 'exit-code'". Running the installer again as above updates the service.
+
 ## [1.1.1] - 2026-12-08
 
 Fixes for the server dashboard, found on a real server. The mods and the quest book are the same as in 1.1.0.
