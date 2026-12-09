@@ -19,8 +19,10 @@
 //   game session: die Spielsitzung. game log: das Spiellog.
 //   update: aktualisieren (verb and buttons), das Update (noun). GitHub release: das Release.
 //   Retry: "Wiederholen" on buttons, "erneut versuchen" inside a sentence. Select: auswählen.
-//   Pages, as the nav names them inside sentences: Startseite, Steuerung, Extras & Grafik, Einstellungen, Hilfe;
-//     "auf der Seite Hilfe".
+//   Pages, as the nav names them inside sentences: Startseite, Pack-Übersicht, Screenshots, Steuerung,
+//     Extras & Grafik, Leistung, Einstellungen, Hilfe; "auf der Seite Hilfe".
+//   performance check: die Messung (Leistungsmessung); readings: die Messwerte. thread: der Thread. chunks: Chunks
+//     (Minecraft). quest: die Quest; quest book: das Questbuch; quest chapter: das Kapitel.
 //   The repair tool: „Prüfen und reparieren“, quoted when a sentence names it.
 //   Recycle Bin and Trash: der Papierkorb (the German name on Windows and macOS). File Explorer: Datei-Explorer.
 //   The launcher's Play button: „Spielen“. server operator: der Serverbetreiber.
@@ -49,8 +51,11 @@ export const de: Texts = {
   nav: {
     label: 'Seiten',
     home: 'Startseite',
+    guide: 'Pack-Übersicht',
+    screenshots: 'Screenshots',
     controls: 'Steuerung',
     extras: 'Extras & Grafik',
+    performance: 'Leistung',
     settings: 'Einstellungen',
     help: 'Hilfe',
   },
@@ -681,7 +686,9 @@ export const de: Texts = {
       slow: {
         question: 'Niedrige Bildrate oder Ruckeln',
         answer: (gb) => [
-          'Unter ',
+          'Eine Messung auf der Seite ',
+          { page: 'performance', text: 'Leistung' },
+          ' nennt die Komponente, die die Bildrate begrenzt. Unter ',
           { page: 'extras', text: 'Extras & Grafik' },
           ` Niedrig oder Mittel auswählen. Hat das Spiel weniger als ${gb} GB Arbeitsspeicher, diesen unter `,
           { page: 'settings', text: 'Einstellungen' },
@@ -704,6 +711,194 @@ export const de: Texts = {
           `${key} schaltet die Shader von Iris ein und aus. Erneut ${key} drücken, um zurückzuschalten.`,
       },
     },
+  },
+
+  guide: {
+    title: 'Pack-Übersicht',
+    loading: 'Pack-Daten werden gelesen',
+    offline:
+      'Die Pack-Daten konnten nicht von GitHub heruntergeladen werden. Internetverbindung prüfen und erneut versuchen.',
+    tryAgain: 'Wiederholen',
+    installed: (version) => `CosmioCraft ${version}, die installierte Version.`,
+    latest: (version) =>
+      `CosmioCraft ${version}, das neueste Release. Das Pack ist noch nicht installiert.`,
+    view: 'Ansicht',
+    views: { mods: 'Mods', chapters: 'Quest-Kapitel' },
+    mods: 'Mods',
+    modCount: (n) => plural(n, '1 Mod', `${n} Mods`),
+    libraries: 'Bibliotheken',
+    find: 'Mod suchen',
+    // The mods' descriptions are in English, so the example is an English word.
+    findHint: 'Name oder was er hinzufügt, z. B. backpack',
+    noMatch: (words) => `Kein Mod passt zu „${words}“.`,
+    newIn: (version) => `Neu in ${version}`,
+    otherMods: 'Weitere Mods',
+    optional: 'Optional: wird auf der Seite Extras & Grafik ein- und ausgeschaltet.',
+    library: 'Bibliothek: Andere Mods benötigen sie; sie fügt selbst nichts hinzu.',
+    page: 'Mod-Seite',
+    chapters: 'Quest-Kapitel',
+    chapterCount: (chapters, quests) =>
+      `${plural(chapters, '1 Kapitel', `${chapters} Kapitel`)}, ${plural(quests, '1 Quest', `${quests} Quests`)}`,
+    questCount: (n) => plural(n, '1 Quest', `${n} Quests`),
+    bookNote: [
+      'Das Questbuch wird im Spiel mit seiner Taste geöffnet; sie steht unter ',
+      { page: 'controls', text: 'Steuerung' },
+      '. Der Server speichert den Quest-Fortschritt.',
+    ],
+    noBook: 'Diese Pack-Version hat kein Questbuch.',
+    ungrouped: 'Kapitel',
+  },
+
+  screenshots: {
+    title: 'Screenshots',
+    loading: 'Screenshots werden gelesen',
+    failed: 'Die Screenshots konnten nicht gelesen werden.',
+    tryAgain: 'Wiederholen',
+    notInstalled:
+      'Zuerst das Pack auf der Startseite installieren. Danach werden hier die Screenshots des Spiels aufgeführt.',
+    count: (n) => plural(n, '1 Bild', `${n} Bilder`),
+    openFolder: 'Ordner öffnen',
+    empty: 'Noch keine Screenshots. F2 nimmt im Spiel einen auf.',
+    emptyKey: (key) => `Noch keine Screenshots. ${key} nimmt im Spiel einen auf.`,
+    picture: (when) => `Screenshot vom ${when}`,
+    position: (n, total) => `${n} von ${total}`,
+    previous: 'Vorheriges',
+    next: 'Nächstes',
+    all: 'Alle Screenshots',
+    copy: 'Bild kopieren',
+    copied: 'In die Zwischenablage kopiert.',
+    open: 'Öffnen',
+    show: 'Im Ordner anzeigen',
+    trash: {
+      windows: 'In den Papierkorb verschieben',
+      mac: 'In den Papierkorb verschieben',
+      linux: 'In den Papierkorb verschieben',
+    },
+    trashed: {
+      windows: 'In den Papierkorb verschoben.',
+      mac: 'In den Papierkorb verschoben.',
+      linux: 'In den Papierkorb verschoben.',
+    },
+    unreadable: 'Dieses Bild konnte nicht gelesen werden.',
+    megabytes: (amount) => `${amount} MB`,
+    kilobytes: (amount) => `${amount} KB`,
+    keys: 'Die Pfeiltasten wechseln zum vorherigen und nächsten Bild; Esc kehrt zu allen Bildern zurück.',
+  },
+
+  performance: {
+    title: 'Leistung',
+    loading: 'Spielstatus wird gelesen',
+    failed: 'Die Leistungsmessung konnte nicht gelesen werden.',
+    tryAgain: 'Wiederholen',
+    notInstalled:
+      'Zuerst das Pack auf der Startseite installieren. Eine Leistungsmessung zeichnet das Spiel auf, während es läuft.',
+    lead: 'Eine Leistungsmessung zeichnet Prozessor, Grafikkarte und Arbeitsspeicher auf, während wie gewohnt gespielt wird, und nennt dann, was die Bildrate begrenzt und welche Änderung hilft.',
+    length: 'Dauer',
+    minutes: (n) => plural(n, '1 Minute', `${n} Minuten`),
+    gameRunning:
+      'Das Spiel läuft. Während der Messung wie gewohnt an einem belebten Ort spielen, etwa in einer Basis, einem Dorf oder einem Kampf. Die App kann im Hintergrund bleiben.',
+    gameClosed: 'Zuerst das Spiel starten: Die Messung zeichnet es auf, während es läuft.',
+    gameUnknown:
+      'Die App kann nicht feststellen, ob das Spiel läuft. Falls nicht, zuerst das Spiel starten.',
+    start: 'Messung starten',
+    starting: 'Wird gestartet',
+    problems: {
+      'game-not-running':
+        'Das Spiel läuft nicht mit dem Pack. Zuerst das Spiel starten, dann die Messung.',
+      'cant-measure':
+        'Dieser Computer hat nicht gemeldet, wie das Spiel läuft, daher konnte die Messung nichts aufzeichnen. Das Log der App enthält die Details.',
+      'not-installed': 'Das Pack ist in diesem Spielordner nicht installiert.',
+      busy: 'Eine Messung läuft bereits.',
+      'too-short':
+        'Die Messung endete, bevor eine halbe Minute an Messwerten vorlag, und hat daher kein Ergebnis.',
+    },
+    recording: 'Wird aufgezeichnet',
+    elapsed: (done, total) => `${done} von ${total}`,
+    recordingNote:
+      'Das Ergebnis erscheint am Ende der Messung. Wird das Spiel geschlossen, endet sie vorzeitig mit dem bis dahin Aufgezeichneten.',
+    now: 'Aktuell',
+    stop: 'Messung stoppen',
+    stopping: 'Wird gestoppt',
+    thread: 'Prozessor (der am stärksten ausgelastete Thread des Spiels)',
+    graphics: 'Grafikkarte',
+    gameMemory: 'Vom Spiel belegter Arbeitsspeicher',
+    computerMemory: 'Belegter Arbeitsspeicher des Computers',
+    notRead: 'Von diesem Computer nicht gemeldet',
+    waiting: 'Erster Messwert in Kürze',
+    gb: (amount) => `${amount} GB`,
+    gbOf: (used, total) => `${used} von ${total} GB`,
+    limits: {
+      processor: 'Der Prozessor begrenzt die Bildrate',
+      graphics: 'Die Grafikkarte begrenzt die Bildrate',
+      'processor-or-graphics': 'Der Prozessor oder die Grafikkarte begrenzt die Bildrate',
+      'computer-memory': 'Dem Computer wird der Arbeitsspeicher knapp',
+      none: 'Keine Komponente lief an ihrer Grenze',
+    },
+    why: {
+      processor: (share) =>
+        `Während ${share} der Messdauer hat der am stärksten ausgelastete Thread des Spiels einen Prozessorkern voll ausgelastet: Das Spiel hat auf den Prozessor gewartet.`,
+      graphicsAverage: (average) =>
+        `Die Grafikkarte war im Durchschnitt zu ${average} ausgelastet.`,
+      graphics: (share) =>
+        `Während ${share} der Messdauer war die Grafikkarte zu 90\u00a0% oder mehr ausgelastet: Das Spiel hat auf sie gewartet.`,
+      threadAverage: (average) =>
+        `Der am stärksten ausgelastete Thread des Spiels hat einen Prozessorkern im Durchschnitt zu ${average} ausgelastet.`,
+      processorOrGraphics: (share) =>
+        `Während ${share} der Messdauer hat der am stärksten ausgelastete Thread des Spiels einen Prozessorkern voll ausgelastet. Dieser Computer meldet nicht, wie stark seine Grafikkarte ausgelastet ist, und aus Sicht des Prozessors sieht eine ausgelastete Grafikkarte genauso aus.`,
+      memory: (share) =>
+        `Während ${share} der Messdauer hatte der Computer kaum noch freien Arbeitsspeicher. Er lagert dann Arbeitsspeicher auf die Festplatte aus, wodurch das Spiel ruckelt.`,
+      none: 'Keine Komponente blieb lange an ihrer Grenze. Die Bildrate wurde durch die maximale Bildrate oder VSync in den Grafikeinstellungen bestimmt, oder der Computer hatte Leistung übrig.',
+    },
+    fixLevel: {
+      low: 'Die Grafikstufe Niedrig verkürzt die Sichtweite auf 6 Chunks und schaltet Wolken, Schatten und weiche Beleuchtung aus, sodass pro Bild weniger zu tun ist.',
+      medium:
+        'Die Grafikstufe Mittel verkürzt die Sichtweite auf 10 Chunks und zeichnet flache Wolken, sodass pro Bild weniger zu tun ist.',
+      high: 'Die Grafikstufe Hoch zeichnet pro Bild mehr.',
+    },
+    fixClose: 'Zuerst das Spiel schließen: Die Änderung wirkt ab dem nächsten Spielstart.',
+    alreadyLow:
+      'Die Grafikstufe ist bereits Niedrig. Werden andere Programme geschlossen, die Prozessor oder Grafikkarte nutzen, bleibt mehr für das Spiel.',
+    shaders: [
+      'Sind Shader aktiv, hilft es am meisten, sie im Spiel auszuschalten. Die Taste steht unter ',
+      { page: 'controls', text: 'Steuerung' },
+      '.',
+    ],
+    memoryHas: (gameGb, computerGb) =>
+      `Das Spiel hat ${gameGb} GB der ${computerGb} GB dieses Computers.`,
+    memoryLeaves: (gb) => `Mit ${gb} GB bleibt mehr für das System und andere Programme.`,
+    closePrograms:
+      'Werden andere Programme geschlossen, etwa ein Webbrowser, bleibt mehr Arbeitsspeicher für das Spiel.',
+    apply: (level) => `Stufe ${level} übernehmen`,
+    giveMemory: (gb) => `Dem Spiel ${gb} GB zuweisen`,
+    applied: 'Gespeichert. Wirksam ab dem nächsten Spielstart.',
+    newCheck: 'Neue Messung',
+    readings: 'Messwerte',
+    readingsCount: (minutes, seconds) =>
+      plural(seconds, `${minutes}, jede Sekunde`, `${minutes}, alle ${seconds} Sekunden`),
+    lengthSeconds: (minutes, seconds) => `${minutes} min ${seconds} s`,
+    average: (average, peak) => `Durchschnitt ${average}, Spitze ${peak}`,
+    at: (time, value) => `bei ${time}: ${value}`,
+    saveReport: 'Bericht speichern',
+    saving: 'Wird gespeichert',
+    saved: {
+      desktop: 'Auf dem Desktop gespeichert:',
+      downloads: 'Im Ordner „Downloads“ gespeichert:',
+    },
+    showReport: 'Im Ordner anzeigen',
+    separator: ', ',
+    sentences: (parts) => parts.join(' '),
+    foot: (span, facts) => `${span}. ${facts}.`,
+    span: (from, to) => `${from} bis ${to}`,
+    pack: (version) => `CosmioCraft ${version}`,
+    level: (level) => `Grafikstufe ${level}`,
+    customLevel: 'eigene Grafikeinstellungen',
+    memoryOf: (gameGb, computerGb) => `${gameGb} GB von ${computerGb} GB`,
+    computerMemoryOnly: (gb) => `${gb} GB Arbeitsspeicher`,
+    threads: (n) => plural(n, '1 Prozessor-Thread', `${n} Prozessor-Threads`),
+    endedEarly: 'vorzeitig beendet',
+    earlier: 'Frühere Messungen',
+    show: 'Anzeigen',
+    back: 'Zurück',
   },
 
   server: {

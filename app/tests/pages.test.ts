@@ -3,7 +3,7 @@
 import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
-import { fakeHttp, tempFolder } from './helpers.ts';
+import { fakeHttp, quietParts, tempFolder } from './helpers.ts';
 import { readZip } from '../src/core/archive/zip.ts';
 import { defaultMinecraftDir, userDirs } from '../src/core/game/folders.ts';
 import type { SystemProbe } from '../src/core/game/running.ts';
@@ -114,6 +114,7 @@ async function setUp({
     reportFolders: { desktop: join(home, 'Desktop'), downloads: join(home, 'Downloads') },
     computer: { totalMemoryBytes: 16 * GB, cpuCores: 8, system: 'Windows_NT 10.0' },
     openLink: vi.fn(),
+    ...quietParts(home),
     now: () => new Date(2026, 11, 6, 12, 0, 0).getTime(),
   });
   return { handlers, home, gameDir, minecraft, showItem };

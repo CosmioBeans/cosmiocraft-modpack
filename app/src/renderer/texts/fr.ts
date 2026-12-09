@@ -20,8 +20,10 @@
 //   update: mettre à jour, la mise à jour. GitHub release: la version ("Toutes les versions").
 //   Retry: Réessayer. Select: sélectionner.
 //   settings in general: les réglages (Minecraft's word); the app's page: Paramètres (Microsoft's word for it).
-//   Pages, as the nav names them inside sentences: Accueil, Contrôles, Extras et graphismes, Paramètres, Aide.
-//     Sentences name a page as "la page Aide", "depuis la page Accueil".
+//   Pages, as the nav names them inside sentences: Accueil, Guide du pack, Captures d'écran, Contrôles, Extras et
+//     graphismes, Performances, Paramètres, Aide. Sentences name a page as "la page Aide", "depuis la page Accueil".
+//   performance check: l'analyse (des performances); readings: les relevés. thread: le thread. chunks: tronçons
+//     (Minecraft). quest: la quête; quest book: le livre de quêtes; quest chapter: le chapitre.
 //   The repair tool: « Vérifier et réparer », quoted when a sentence names it.
 //   Recycle Bin and Trash: la Corbeille (the French name on Windows and macOS). File Explorer: l'Explorateur de
 //     fichiers. System Settings: Réglages Système.
@@ -55,8 +57,11 @@ export const fr: Texts = {
   nav: {
     label: 'Pages',
     home: 'Accueil',
+    guide: 'Guide du pack',
+    screenshots: "Captures d'écran",
     controls: 'Contrôles',
     extras: 'Extras et graphismes',
+    performance: 'Performances',
     settings: 'Paramètres',
     help: 'Aide',
   },
@@ -687,7 +692,9 @@ export const fr: Texts = {
       slow: {
         question: "Fréquence d'images basse ou saccades",
         answer: (gb) => [
-          'Sélectionner Bas ou Moyen dans ',
+          'Une analyse sur la page ',
+          { page: 'performance', text: 'Performances' },
+          " indique le composant qui limite la fréquence d'images. Sélectionner Bas ou Moyen dans ",
           { page: 'extras', text: 'Extras et graphismes' },
           `. Si le jeu dispose de moins de ${go(gb)} de mémoire, l'augmenter dans `,
           { page: 'settings', text: 'Paramètres' },
@@ -710,6 +717,194 @@ export const fr: Texts = {
           `${key} active et désactive les shaders d'Iris. Appuyer de nouveau sur ${key} pour revenir à l'affichage précédent.`,
       },
     },
+  },
+
+  guide: {
+    title: 'Guide du pack',
+    loading: 'Lecture des données du pack',
+    offline:
+      "Les données du pack n'ont pas pu être téléchargées depuis GitHub. Vérifier la connexion Internet et réessayer.",
+    tryAgain: 'Réessayer',
+    installed: (version) => `CosmioCraft ${version}, version installée.`,
+    latest: (version) =>
+      `CosmioCraft ${version}, dernière version. Le pack n'est pas encore installé.`,
+    view: 'Affichage',
+    views: { mods: 'Mods', chapters: 'Chapitres de quêtes' },
+    mods: 'Mods',
+    modCount: (n) => plural(n, `${n} mod`, `${n} mods`),
+    libraries: 'Bibliothèques',
+    find: 'Chercher un mod',
+    // The mods' descriptions are in English, so the example is an English word.
+    findHint: "Nom ou ce qu'il ajoute, par ex. backpack",
+    noMatch: (words) => `Aucun mod ne correspond à «\u00a0${words}\u00a0».`,
+    newIn: (version) => `Nouveau dans la version ${version}`,
+    otherMods: 'Autres mods',
+    optional: "Optionnel\u00a0: s'active et se désactive sur la page Extras et graphismes.",
+    library:
+      "Bibliothèque\u00a0: d'autres mods en ont besoin\u00a0; elle n'ajoute rien par elle-même.",
+    page: 'Page du mod',
+    chapters: 'Chapitres de quêtes',
+    chapterCount: (chapters, quests) =>
+      `${plural(chapters, `${chapters} chapitre`, `${chapters} chapitres`)}, ${plural(quests, `${quests} quête`, `${quests} quêtes`)}`,
+    questCount: (n) => plural(n, `${n} quête`, `${n} quêtes`),
+    bookNote: [
+      "Le livre de quêtes s'ouvre en jeu avec sa touche, indiquée sur la page ",
+      { page: 'controls', text: 'Contrôles' },
+      '. Le serveur conserve la progression des quêtes.',
+    ],
+    noBook: "Cette version du pack n'a pas de livre de quêtes.",
+    ungrouped: 'Chapitres',
+  },
+
+  screenshots: {
+    title: "Captures d'écran",
+    loading: "Lecture des captures d'écran",
+    failed: "Les captures d'écran n'ont pas pu être lues.",
+    tryAgain: 'Réessayer',
+    notInstalled:
+      "Installer d'abord le pack depuis la page Accueil. Les captures d'écran du jeu sont ensuite listées ici.",
+    count: (n) => plural(n, `${n} image`, `${n} images`),
+    openFolder: 'Ouvrir le dossier',
+    empty: "Aucune capture d'écran pour l'instant. F2 en jeu en enregistre une.",
+    emptyKey: (key) => `Aucune capture d'écran pour l'instant. ${key} en jeu en enregistre une.`,
+    picture: (when) => `Capture d'écran du ${when}`,
+    position: (n, total) => `${n} sur ${total}`,
+    previous: 'Précédent',
+    next: 'Suivant',
+    all: "Toutes les captures d'écran",
+    copy: "Copier l'image",
+    copied: 'Image copiée dans le Presse-papiers.',
+    open: 'Ouvrir',
+    show: 'Afficher dans le dossier',
+    trash: {
+      windows: 'Mettre à la Corbeille',
+      mac: 'Mettre à la Corbeille',
+      linux: 'Mettre à la Corbeille',
+    },
+    trashed: {
+      windows: 'Déplacée dans la Corbeille.',
+      mac: 'Déplacée dans la Corbeille.',
+      linux: 'Déplacée dans la Corbeille.',
+    },
+    unreadable: "Cette image n'a pas pu être lue.",
+    megabytes: (amount) => `${amount}\u00a0Mo`,
+    kilobytes: (amount) => `${amount}\u00a0Ko`,
+    keys: "Les touches fléchées passent à l'image précédente ou suivante\u00a0; Échap revient à toutes les images.",
+  },
+
+  performance: {
+    title: 'Performances',
+    loading: "Lecture de l'état du jeu",
+    failed: "L'analyse des performances n'a pas pu être lue.",
+    tryAgain: 'Réessayer',
+    notInstalled:
+      "Installer d'abord le pack depuis la page Accueil. Une analyse des performances enregistre le jeu pendant qu'il tourne.",
+    lead: "Une analyse des performances enregistre l'activité du processeur, de la carte graphique et de la mémoire pendant une partie normale, puis indique ce qui limite la fréquence d'images et le changement qui l'améliore.",
+    length: 'Durée',
+    minutes: (n) => plural(n, `${n} minute`, `${n} minutes`),
+    gameRunning:
+      "Le jeu est en cours d'exécution. Pendant l'analyse, jouer normalement dans un lieu animé\u00a0: une base, un village, un combat. L'application peut rester en arrière-plan.",
+    gameClosed: "Lancer d'abord le jeu00a0: l'analyse l'enregistre pendant qu'il tourne.",
+    gameUnknown:
+      "L'application ne peut pas déterminer si le jeu est en cours d'exécution. Le lancer d'abord si ce n'est pas le cas.",
+    start: "Lancer l'analyse",
+    starting: 'Démarrage',
+    problems: {
+      'game-not-running': "Le jeu n'est pas lancé avec le pack. Le lancer, puis lancer l'analyse.",
+      'cant-measure':
+        "Cet ordinateur n'a pas indiqué comment tourne le jeu00a0; l'analyse n'a donc pas pu l'enregistrer. Le journal de l'application contient les détails.",
+      'not-installed': "Le pack n'est pas installé dans ce dossier du jeu.",
+      busy: 'Une analyse est déjà en cours.',
+      'too-short':
+        "L'analyse s'est arrêtée avant d'avoir une demi-minute de relevés\u00a0; elle n'a donc pas de résultat.",
+    },
+    recording: 'Enregistrement',
+    elapsed: (done, total) => `${done} sur ${total}`,
+    recordingNote:
+      "Le résultat s'affiche à la fin de l'analyse. La fermeture du jeu y met fin plus tôt, avec ce qui a déjà été enregistré.",
+    now: 'Maintenant',
+    stop: "Arrêter l'analyse",
+    stopping: 'Arrêt',
+    thread: 'Processeur (le thread le plus actif du jeu)',
+    graphics: 'Carte graphique',
+    gameMemory: 'Mémoire utilisée par le jeu',
+    computerMemory: "Mémoire utilisée sur l'ordinateur",
+    notRead: 'Non indiqué par cet ordinateur',
+    waiting: 'Premier relevé dans un instant',
+    gb: (amount) => `${amount}\u00a0Go`,
+    gbOf: (used, total) => `${used} sur ${total}\u00a0Go`,
+    limits: {
+      processor: "Le processeur limite la fréquence d'images",
+      graphics: "La carte graphique limite la fréquence d'images",
+      'processor-or-graphics': "Le processeur ou la carte graphique limite la fréquence d'images",
+      'computer-memory': "L'ordinateur manque de mémoire",
+      none: "Aucun composant n'a atteint sa limite",
+    },
+    why: {
+      processor: (share) =>
+        `Pendant ${share} de l'analyse, le thread le plus actif du jeu a occupé un cœur du processeur à plein\u00a0: le jeu attendait le processeur.`,
+      graphicsAverage: (average) => `La carte graphique a été sollicitée en moyenne à ${average}.`,
+      graphics: (share) =>
+        `Pendant ${share} de l'analyse, la carte graphique était sollicitée à 90\u00a0% ou plus\u00a0: le jeu l'attendait.`,
+      threadAverage: (average) =>
+        `Le thread le plus actif du jeu a occupé en moyenne ${average} d'un cœur du processeur.`,
+      processorOrGraphics: (share) =>
+        `Pendant ${share} de l'analyse, le thread le plus actif du jeu a occupé un cœur du processeur à plein. Cet ordinateur n'indique pas la charge de sa carte graphique, et une carte graphique très sollicitée produit le même effet du point de vue du processeur.`,
+      memory: (share) =>
+        `Pendant ${share} de l'analyse, l'ordinateur avait peu de mémoire libre. Il déplace alors de la mémoire vers le disque, ce qui fait saccader le jeu.`,
+      none: "Aucun composant n'est resté longtemps à sa limite. La fréquence d'images était fixée par la limite d'images par seconde ou la synchronisation verticale des options graphiques, ou l'ordinateur avait de la marge.",
+    },
+    fixLevel: {
+      low: "Le niveau graphique Bas réduit la distance d'affichage à 6 tronçons et désactive les nuages, les ombres et l'éclairage doux, ce qui allège le travail de chaque image.",
+      medium:
+        "Le niveau graphique Moyen réduit la distance d'affichage à 10 tronçons et affiche des nuages plats, ce qui allège le travail de chaque image.",
+      high: 'Le niveau graphique Élevé affiche davantage à chaque image.',
+    },
+    fixClose: "Fermer d'abord le jeu00a0: le changement prend effet à son prochain lancement.",
+    alreadyLow:
+      'Le niveau graphique est déjà Bas. Fermer les autres programmes qui utilisent le processeur ou la carte graphique laisse davantage de ressources au jeu.',
+    shaders: [
+      'Si les shaders sont activés, les désactiver en jeu est le plus efficace. La touche figure sur la page ',
+      { page: 'controls', text: 'Contrôles' },
+      '.',
+    ],
+    memoryHas: (gameGb, computerGb) =>
+      `Le jeu dispose de ${go(gameGb)} sur les ${go(computerGb)} de cet ordinateur.`,
+    memoryLeaves: (gb) =>
+      `Avec ${go(gb)}, il reste davantage de mémoire pour le système et les autres programmes.`,
+    closePrograms:
+      'Fermer les autres programmes, comme un navigateur web, laisse plus de mémoire au jeu.',
+    apply: (level) => `Appliquer le niveau ${level}`,
+    giveMemory: (gb) => `Attribuer ${go(gb)} au jeu`,
+    applied: 'Enregistré. Prend effet au prochain lancement du jeu.',
+    newCheck: 'Nouvelle analyse',
+    readings: 'Relevés',
+    readingsCount: (minutes, seconds) =>
+      plural(seconds, `${minutes}, chaque seconde`, `${minutes}, toutes les ${seconds} secondes`),
+    lengthSeconds: (minutes, seconds) => `${minutes}\u00a0min ${seconds}\u00a0s`,
+    average: (average, peak) => `moyenne ${average}, pic ${peak}`,
+    at: (time, value) => `à ${time}\u00a0: ${value}`,
+    saveReport: 'Enregistrer le rapport',
+    saving: 'Enregistrement',
+    saved: {
+      desktop: 'Enregistré sur le Bureau00a0:',
+      downloads: 'Enregistré dans Téléchargements\u00a0:',
+    },
+    showReport: 'Afficher dans le dossier',
+    separator: ', ',
+    sentences: (parts) => parts.join(' '),
+    foot: (span, facts) => `${span}. ${facts}.`,
+    span: (from, to) => `${from} jusqu'à ${to}`,
+    pack: (version) => `CosmioCraft ${version}`,
+    level: (level) => `niveau graphique ${level}`,
+    customLevel: 'options graphiques personnalisées',
+    memoryOf: (gameGb, computerGb) => `${go(gameGb)} sur ${go(computerGb)}`,
+    computerMemoryOnly: (gb) => `${go(gb)} de mémoire`,
+    threads: (n) => plural(n, `${n} thread de processeur`, `${n} threads de processeur`),
+    endedEarly: 'arrêtée avant la fin',
+    earlier: 'Analyses précédentes',
+    show: 'Afficher',
+    back: 'Retour',
   },
 
   server: {

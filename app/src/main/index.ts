@@ -1,5 +1,16 @@
 // The app's main process: starts the core, connects it to the screens, and opens the window.
-import { app, BrowserWindow, dialog, Menu, net, session, shell } from 'electron';
+import {
+  app,
+  BrowserWindow,
+  clipboard,
+  ClipboardItem,
+  dialog,
+  Menu,
+  nativeImage,
+  net,
+  session,
+  shell,
+} from 'electron';
 import { availableParallelism, homedir, release, totalmem, type as osType } from 'node:os';
 import { join, resolve } from 'node:path';
 import { createAppUpdater, type AppInstall } from '../core/app-update/updater.ts';
@@ -10,6 +21,7 @@ import { createHttp } from '../core/http.ts';
 import { createInstallEnv } from '../core/install/installer.ts';
 import { createFileLog } from '../core/log.ts';
 import { createPackSource } from '../core/pack/source.ts';
+import { createPerfSystem } from '../core/perf/sampler.ts';
 import { createService } from '../core/service.ts';
 import { SettingsStore } from '../core/settings.ts';
 import { APP_NAME } from '../shared/app.ts';
@@ -123,11 +135,25 @@ async function start(): Promise<void> {
       temp: app.getPath('temp'),
       localAppData: appInfo.platform === 'windows' ? (process.env.LOCALAPPDATA ?? null) : null,
     },
-    openFolder: async (path) => {
-      // Electron answers with an error message, or an empty one when the folder opened.
-      const error = await shell.openPath(path);
-      if (error !== '') throw new Error(error);
+    openFolder: openPath,
+    openFile: openPath,
+    pictures: {
+      thumbnail,
+      copy: async (path) => {
+        const image = nativeImage.createFromPath(path);
+        if (image.isEmpty()) return false;
+        const png = new Blob([new Uint8Array(image.toPNG())], { type: 'image/png' });
+        await clipboard.write([new ClipboardItem({ 'image/png': png })]);
+        return true;
+      },
     },
+    perf: createPerfSystem({
+      platform: appInfo.platform,
+      run: probe.run,
+      scriptFolder: join(app.getPath('userData'), 'performance'),
+      systemRoot: probe.systemRoot,
+    }),
+    checksFolder: join(app.getPath('userData'), 'performance', 'checks'),
     logFolder: app.getPath('logs'),
     reportFolders: { desktop: desktopFolder(), downloads: app.getPath('downloads') },
     computer: { ...computer, system: `${osType()} ${release()}` },
@@ -173,6 +199,30 @@ function appInstall(): AppInstall | null {
       return file === undefined || file === '' ? null : { kind: 'appimage', file };
     }
   }
+}
+
+/** Opens a file or folder with the computer's own program for it. */
+async function openPath(path: string): Promise<void> {
+  // Electron answers with an error message, or an empty one when it opened.
+  const error = await shell.openPath(path);
+  if (error !== '') throw new Error(error);
+}
+
+/**
+ * A small JPEG copy of a picture as a data: address. Windows and macOS make it from their own thumbnail caches,
+ * without reading the whole picture; Linux has no such cache, so the picture is read and shrunk.
+ */
+async function thumbnail(path: string, width: number): Promise<string | null> {
+  let image: Electron.NativeImage | null = null;
+  if (process.platform !== 'linux') {
+    image = await nativeImage
+      .createThumbnailFromPath(path, { width, height: Math.round((width * 9) / 16) })
+      .catch(() => null);
+  }
+  if (image === null || image.isEmpty()) image = nativeImage.createFromPath(path);
+  if (image.isEmpty()) return null;
+  const small = image.getSize().width > width ? image.resize({ width, quality: 'good' }) : image;
+  return `data:image/jpeg;base64,${small.toJPEG(82).toString('base64')}`;
 }
 
 /** Some Linux systems have no desktop folder; Electron then throws. */

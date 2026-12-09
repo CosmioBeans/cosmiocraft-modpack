@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   fetchLatestPackRelease,
   findNewestPackRelease,
+  findPackReleaseBefore,
   parseReleaseNotes,
   pickLatestPackRelease,
   plainText,
@@ -101,5 +102,22 @@ describe('the newest pack release', () => {
     });
     expect((await fetchLatestPackRelease(http))?.version).toBe('1.0.2');
     expect(asked).toEqual([RELEASE_LIST_URL]);
+  });
+});
+
+describe('the pack release before a version', () => {
+  it('is the newest published pack release older than it', () => {
+    const list = [
+      release('v1.1.1'),
+      release('v1.0.10'),
+      release('v1.1.0'),
+      release('v1.0.9'),
+      release('app-v0.1.0'),
+      release('v1.0.11', { draft: true }),
+    ];
+    expect(findPackReleaseBefore(list, '1.1.1')).toBe('1.1.0');
+    expect(findPackReleaseBefore(list, '1.1.0')).toBe('1.0.10');
+    expect(findPackReleaseBefore(list, '1.0.9')).toBeNull();
+    expect(findPackReleaseBefore({ message: 'rate limited' }, '1.1.1')).toBeNull();
   });
 });

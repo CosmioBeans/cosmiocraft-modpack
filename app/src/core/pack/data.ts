@@ -6,6 +6,13 @@ import { join } from 'node:path';
 import { ArchiveError, type Archive } from '../archive/common.ts';
 import { isObject, writeFileAtomic, type JsonObject } from '../files.ts';
 import { compareVersions } from '../versions.ts';
+import {
+  QUEST_BOOK_FOLDER,
+  readQuestBook,
+  readQuestBookJson,
+  SnbtError,
+  type QuestBookInfo,
+} from './quests.ts';
 import { PACK_NAME } from '../../shared/app.ts';
 
 export type PackDataProblem =
@@ -69,7 +76,14 @@ export interface ModEntry {
   status: ModStatus;
   /** Slugs of the mods this one needs. */
   requires: string[];
+  /** For the pack's maintainers. */
   notes: string;
+  /** The mod's page (an https address), or "". */
+  page: string;
+  /** What the mod adds, written for players: in English and in Spanish, or "" where mods.json has no line. */
+  about: { en: string; es: string };
+  /** A library other mods need, which adds nothing of its own. */
+  library: boolean;
 }
 
 export interface ModsManifest {
@@ -167,10 +181,18 @@ export interface PackData {
   settings: SettingsFile;
   /** The files' text as released, so a saved copy holds the same text. */
   texts: Readonly<Record<PackFileName, string>>;
+  /**
+   * The quest book's chapters, from the release zip; null when they weren't read, as in a cache an older app made.
+   * A release without a quest book has none.
+   */
+  quests: QuestBookInfo | null;
 }
 
 export const PACK_FILES = ['release.json', 'mods.json', 'keybinds.json', 'settings.json'] as const;
 export type PackFileName = (typeof PACK_FILES)[number];
+
+/** The quest book's chapters, as the app keeps them in its cache beside the pack files. */
+export const QUESTS_FILE = 'quests.json';
 
 /** The newest release format this app understands. */
 export const SUPPORTED_FORMAT = 2;
@@ -299,6 +321,8 @@ export function readMods(content: string): ModsManifest {
     const requires = Array.isArray(item.requires)
       ? item.requires.filter((r: unknown): r is string => typeof r === 'string' && r !== '')
       : [];
+    const notes = optionalText(item.notes);
+    const page = optionalText(item.page);
     const mod: ModEntry = {
       name,
       slug: text(item, 'slug', F, where),
@@ -310,7 +334,11 @@ export function readMods(content: string): ModsManifest {
       side: readSide(item.side),
       status: readStatus(item.status),
       requires,
-      notes: optionalText(item.notes),
+      notes,
+      page: URL.canParse(page) && new URL(page).protocol === 'https:' ? page : '',
+      about: { en: optionalText(item.about).trim(), es: optionalText(item.about_es).trim() },
+      // Releases before "library" was in mods.json say so in the notes.
+      library: typeof item.library === 'boolean' ? item.library : /^library\b/i.test(notes.trim()),
     };
     // Two mods in a player's game can't share a file name. Windows ignores case, so neither does this.
     if (isCoreMod(mod) || isExtraMod(mod)) {
@@ -459,6 +487,7 @@ export function packDataFromTexts(
     keybinds: readKeybinds(all['keybinds.json']),
     settings: readSettings(all['settings.json']),
     texts: all,
+    quests: null,
   };
 }
 
@@ -508,7 +537,10 @@ export async function readPackData(folder: string, appVersion: string): Promise<
     }
     texts[name] = decode(bytes, name);
   }
-  return packDataFromTexts(texts, appVersion);
+  const data = packDataFromTexts(texts, appVersion);
+  // Kept by an app that reads the quest book; an older one's cache has none, and the release is read again.
+  const quests = await readFile(join(folder, QUESTS_FILE), 'utf8').catch(() => null);
+  return { ...data, quests: quests === null ? null : readQuestBookJson(quests) };
 }
 
 /** Reads the files from a release zip, where they are "<packName>/pack/<file>". */
@@ -537,14 +569,52 @@ export function packDataFromZip(
     }
     texts[name] = decode(bytes, name);
   }
-  return packDataFromTexts(texts, appVersion);
+  return { ...packDataFromTexts(texts, appVersion), quests: questBookFromZip(zip, packName) };
 }
 
-/** Writes the four files to a folder, each replaced whole. */
-export async function savePackData(data: PackData, folder: string): Promise<void> {
-  for (const name of PACK_FILES) {
+/**
+ * The quest book a release zip carries for servers. A book that can't be read leaves the guide without chapters,
+ * not the player without the pack: it is logged by the caller as missing.
+ */
+export function questBookFromZip(zip: Archive, packName: string = PACK_NAME): QuestBookInfo {
+  const base = `${packName}/${QUEST_BOOK_FOLDER}/`;
+  const text = (name: string): string | null => {
+    const entry = zip.find(base + name);
+    if (entry?.type !== 'file' || entry.size > MAX_PACK_FILE_BYTES) return null;
     try {
-      await writeFileAtomic(join(folder, name), data.texts[name]);
+      return new TextDecoder('utf-8', { fatal: true }).decode(zip.read(entry));
+    } catch {
+      return null;
+    }
+  };
+  const chapters = new Map<string, string>();
+  for (const entry of zip.entries) {
+    if (entry.type !== 'file' || !entry.name.startsWith(`${base}chapters/`)) continue;
+    const fileName = entry.name.slice(base.length + 'chapters/'.length);
+    if (fileName.includes('/') || !fileName.toLowerCase().endsWith('.snbt')) continue;
+    const content = text(`chapters/${fileName}`);
+    if (content !== null) chapters.set(fileName, content);
+  }
+  if (chapters.size === 0) return { groups: [] };
+  try {
+    return readQuestBook({
+      groups: text('chapter_groups.snbt'),
+      chapters,
+      lang: text('lang/en_us.snbt'),
+    });
+  } catch (error) {
+    if (error instanceof SnbtError) return { groups: [] };
+    throw error;
+  }
+}
+
+/** Writes the four files, and the quest book's chapters when they were read, to a folder, each replaced whole. */
+export async function savePackData(data: PackData, folder: string): Promise<void> {
+  const files: [string, string][] = PACK_FILES.map((name) => [name, data.texts[name]]);
+  if (data.quests !== null) files.push([QUESTS_FILE, JSON.stringify(data.quests)]);
+  for (const [name, text] of files) {
+    try {
+      await writeFileAtomic(join(folder, name), text);
     } catch (error) {
       throw new PackDataError('disk', `${name}: can't be written in ${folder}`, {
         file: name,

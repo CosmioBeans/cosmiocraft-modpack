@@ -5,6 +5,17 @@ Versions of the CosmioCraft app (tags `app-vX.Y.Z`). The pack's own versions are
 
 ## [Unreleased]
 
+- Pack guide: every mod in the installed version (or the newest release, before an install), with a line on what it
+  adds, a search, and a link to its page; libraries are hidden until asked for. The quest book's chapters are listed
+  by group, with their quest counts. Mods and chapters the release before did not have are marked new.
+- Screenshots: the game's screenshots in a grid, newest first. One opens large, with the arrow keys for the previous
+  and next; it can be copied to the clipboard, opened, shown in its folder or moved to the Recycle Bin or Trash.
+- Performance: a check records the processor, the graphics card and memory for 2, 5 or 10 minutes while the game is
+  played, then names what limits the frame rate (the processor, the graphics card or the computer's memory) and
+  the change that helps, applied with one button. The readings are drawn as charts, and a check saves as a text
+  report for whoever runs the server. The last 12 checks are kept.
+- Help's answer on a low frame rate starts with the performance check.
+
 ## [0.2.3] - 2026-12-07
 
 - Lists, tables and logs sit in framed panels that scroll inside the frame, and pages fit the window: only the area

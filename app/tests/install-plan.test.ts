@@ -37,6 +37,9 @@ function mod(slug: string, options: { extra?: boolean; requires?: string[] } = {
     status: options.extra === true ? 'optional' : 'included',
     requires: options.requires ?? [],
     notes: '',
+    page: '',
+    about: { en: '', es: '' },
+    library: false,
   };
 }
 

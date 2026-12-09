@@ -13,6 +13,8 @@
 //   to start (the game): iniciar; to press (a key): presionar ... Retry: Reintentar (button), volver a intentar
 //   problem report: el informe de problemas ... Check and repair: Revisar y reparar
 //   the server operator: el administrador del servidor ... Recycle Bin: la Papelera de reciclaje
+//   quest: la misión ... quest book: el libro de misiones ... screenshot: la captura (de pantalla)
+//   performance check: el análisis (de rendimiento) ... readings: las lecturas ... frame rate: tasa de fotogramas
 import type { Texts } from './en.ts';
 
 const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
@@ -35,8 +37,11 @@ export const es: Texts = {
   nav: {
     label: 'Páginas',
     home: 'Inicio',
+    guide: 'Guía del pack',
+    screenshots: 'Capturas de pantalla',
     controls: 'Controles',
     extras: 'Extras y gráficos',
+    performance: 'Rendimiento',
     settings: 'Configuración',
     help: 'Ayuda',
   },
@@ -662,7 +667,9 @@ export const es: Texts = {
       slow: {
         question: 'Baja tasa de fotogramas o trabas',
         answer: (gb) => [
-          'Seleccionar Bajo o Medio en ',
+          'Un análisis en ',
+          { page: 'performance', text: 'Rendimiento' },
+          ' indica qué parte limita la tasa de fotogramas. Seleccionar Bajo o Medio en ',
           { page: 'extras', text: 'Extras y gráficos' },
           `. Si el juego tiene menos de ${gb} GB de memoria, aumentarla en `,
           { page: 'settings', text: 'Configuración' },
@@ -685,6 +692,191 @@ export const es: Texts = {
           `${key} activa y desactiva los shaders de Iris. Presionar ${key} otra vez para volver.`,
       },
     },
+  },
+
+  guide: {
+    title: 'Guía del pack',
+    loading: 'Leyendo los datos del pack',
+    offline:
+      'No se pudieron descargar de GitHub los datos del pack. Revisar la conexión a internet y volver a intentar.',
+    tryAgain: 'Reintentar',
+    installed: (version) => `CosmioCraft ${version}, la versión instalada.`,
+    latest: (version) =>
+      `CosmioCraft ${version}, la versión más reciente. El pack todavía no está instalado.`,
+    view: 'Mostrar',
+    views: { mods: 'Mods', chapters: 'Capítulos de misiones' },
+    mods: 'Mods',
+    modCount: (n) => plural(n, '1 mod', `${n} mods`),
+    libraries: 'Bibliotecas',
+    find: 'Buscar un mod',
+    findHint: 'Nombre o lo que agrega, p. ej. mochila',
+    noMatch: (words) => `Ningún mod coincide con “${words}”.`,
+    newIn: (version) => `Nuevo en ${version}`,
+    otherMods: 'Otros mods',
+    optional: 'Opcional: se activa y se desactiva en Extras y gráficos.',
+    library: 'Biblioteca: otros mods la requieren; no agrega nada por sí sola.',
+    page: 'Página del mod',
+    chapters: 'Capítulos de misiones',
+    chapterCount: (chapters, quests) =>
+      `${plural(chapters, '1 capítulo', `${chapters} capítulos`)}, ${plural(quests, '1 misión', `${quests} misiones`)}`,
+    questCount: (n) => plural(n, '1 misión', `${n} misiones`),
+    bookNote: [
+      'En el juego, el libro de misiones se abre con su tecla, que figura en ',
+      { page: 'controls', text: 'Controles' },
+      '. El servidor guarda el progreso de las misiones.',
+    ],
+    noBook: 'Esta versión del pack no tiene libro de misiones.',
+    ungrouped: 'Capítulos',
+  },
+
+  screenshots: {
+    title: 'Capturas de pantalla',
+    loading: 'Leyendo las capturas',
+    failed: 'No se pudieron leer las capturas.',
+    tryAgain: 'Reintentar',
+    notInstalled:
+      'Primero, instalar el pack desde Inicio. Después, las capturas del juego se muestran acá.',
+    count: (n) => plural(n, '1 imagen', `${n} imágenes`),
+    openFolder: 'Abrir carpeta',
+    empty: 'Todavía no hay capturas. En el juego, F2 saca una.',
+    emptyKey: (key) => `Todavía no hay capturas. En el juego, ${key} saca una.`,
+    picture: (when) => `Captura del ${when}`,
+    position: (n, total) => `${n} de ${total}`,
+    previous: 'Anterior',
+    next: 'Siguiente',
+    all: 'Todas las capturas',
+    copy: 'Copiar imagen',
+    copied: 'Se copió al portapapeles.',
+    open: 'Abrir',
+    show: 'Mostrar en la carpeta',
+    trash: {
+      windows: 'Mover a la Papelera de reciclaje',
+      mac: 'Mover a la Papelera',
+      linux: 'Mover a la Papelera',
+    },
+    trashed: {
+      windows: 'Se movió a la Papelera de reciclaje.',
+      mac: 'Se movió a la Papelera.',
+      linux: 'Se movió a la Papelera.',
+    },
+    unreadable: 'No se pudo leer esta imagen.',
+    megabytes: (amount) => `${amount} MB`,
+    kilobytes: (amount) => `${amount} KB`,
+    keys: 'Las teclas de flecha pasan a la imagen anterior o a la siguiente; Esc vuelve a todas las capturas.',
+  },
+
+  performance: {
+    title: 'Rendimiento',
+    loading: 'Leyendo los datos del juego',
+    failed: 'No se pudo leer el análisis de rendimiento.',
+    tryAgain: 'Reintentar',
+    notInstalled:
+      'Primero, instalar el pack desde Inicio. Un análisis de rendimiento registra el juego mientras está abierto.',
+    lead: 'Un análisis de rendimiento registra el procesador, la placa de video y la memoria mientras se juega como de costumbre, y después indica qué limita la tasa de fotogramas y qué cambio ayuda.',
+    length: 'Duración',
+    minutes: (n) => plural(n, '1 minuto', `${n} minutos`),
+    gameRunning:
+      'El juego está abierto. Durante el análisis, jugar como de costumbre en un lugar con mucha actividad: una base, una aldea, un combate. La aplicación puede quedar detrás del juego.',
+    gameClosed: 'Primero, iniciar el juego: el análisis lo registra mientras está abierto.',
+    gameUnknown:
+      'La aplicación no puede determinar si el juego está abierto. Si no lo está, iniciarlo primero.',
+    start: 'Iniciar análisis',
+    starting: 'Iniciando',
+    problems: {
+      'game-not-running':
+        'El juego no está abierto con el pack. Iniciarlo y después iniciar el análisis.',
+      'cant-measure':
+        'Esta computadora no informó datos sobre el funcionamiento del juego, así que el análisis no pudo registrarlo. Los detalles están en el registro de la aplicación.',
+      'not-installed': 'El pack no está instalado en esta carpeta del juego.',
+      busy: 'Ya hay un análisis en curso.',
+      'too-short':
+        'El análisis terminó antes de reunir medio minuto de lecturas, así que no tiene resultado.',
+    },
+    recording: 'Registrando',
+    elapsed: (done, total) => `${done} de ${total}`,
+    recordingNote:
+      'El resultado aparece cuando termina el análisis. Cerrar el juego lo termina antes, con lo registrado hasta ese momento.',
+    now: 'Ahora',
+    stop: 'Detener análisis',
+    stopping: 'Deteniendo',
+    thread: 'Procesador (el hilo del juego con más carga)',
+    graphics: 'Placa de video',
+    gameMemory: 'Memoria del juego en uso',
+    computerMemory: 'Memoria de la computadora en uso',
+    notRead: 'Esta computadora no lo informa',
+    waiting: 'Primera lectura en un momento',
+    gb: (amount) => `${amount} GB`,
+    gbOf: (used, total) => `${used} de ${total} GB`,
+    limits: {
+      processor: 'El procesador limita la tasa de fotogramas',
+      graphics: 'La placa de video limita la tasa de fotogramas',
+      'processor-or-graphics': 'El procesador o la placa de video limita la tasa de fotogramas',
+      'computer-memory': 'A la computadora le falta memoria',
+      none: 'Ninguna parte funcionó al límite',
+    },
+    why: {
+      processor: (share) =>
+        `Durante el ${share} del análisis, el hilo del juego con más carga mantuvo un núcleo del procesador ocupado por completo: el juego tuvo que esperar al procesador.`,
+      graphicsAverage: (average) => `El uso promedio de la placa de video fue del ${average}.`,
+      graphics: (share) =>
+        `Durante el ${share} del análisis, la placa de video estuvo al 90% o más: el juego tuvo que esperarla.`,
+      threadAverage: (average) =>
+        `El hilo del juego con más carga usó en promedio el ${average} de un núcleo del procesador.`,
+      processorOrGraphics: (share) =>
+        `Durante el ${share} del análisis, el hilo del juego con más carga mantuvo un núcleo del procesador ocupado por completo. Esta computadora no informa el uso de su placa de video, y una placa de video exigida al máximo se ve igual desde el lado del procesador.`,
+      memory: (share) =>
+        `Durante el ${share} del análisis, a la computadora le quedó poca memoria libre. En ese caso pasa memoria al disco, lo que hace que el juego se trabe.`,
+      none: 'Ninguna parte se mantuvo al límite por mucho tiempo. La tasa de fotogramas la fijó el límite de fotogramas o la sincronización vertical de Opciones de gráficos, o a la computadora le sobraba capacidad.',
+    },
+    fixLevel: {
+      low: 'El nivel de gráficos Bajo reduce la distancia de renderizado a 6 chunks y desactiva las nubes, las sombras y la iluminación suave, lo que deja menos trabajo en cada fotograma.',
+      medium:
+        'El nivel de gráficos Medio reduce la distancia de renderizado a 10 chunks y muestra nubes planas, lo que deja menos trabajo en cada fotograma.',
+      high: 'El nivel de gráficos Alto muestra más elementos en cada fotograma.',
+    },
+    fixClose: 'Primero, cerrar el juego: el cambio se aplica la próxima vez que se inicie.',
+    alreadyLow:
+      'El nivel de gráficos ya es Bajo. Cerrar otros programas que usen el procesador o la placa de video deja más recursos para el juego.',
+    shaders: [
+      'Si los shaders están activados, desactivarlos en el juego es lo que más ayuda. La tecla figura en ',
+      { page: 'controls', text: 'Controles' },
+      '.',
+    ],
+    memoryHas: (gameGb, computerGb) =>
+      `El juego tiene ${gameGb} GB de los ${computerGb} GB de esta computadora.`,
+    memoryLeaves: (gb) => `Con ${gb} GB queda más memoria para el sistema y otros programas.`,
+    closePrograms: 'Cerrar otros programas, como el navegador web, deja más memoria para el juego.',
+    apply: (level) => `Aplicar nivel ${level}`,
+    giveMemory: (gb) => `Asignar ${gb} GB al juego`,
+    applied: 'Guardado. Se aplica la próxima vez que se inicie el juego.',
+    newCheck: 'Nuevo análisis',
+    readings: 'Lecturas',
+    readingsCount: (minutes, seconds) =>
+      plural(seconds, `${minutes}, una por segundo`, `${minutes}, una cada ${seconds} segundos`),
+    lengthSeconds: (minutes, seconds) => `${minutes} min ${seconds} s`,
+    average: (average, peak) => `promedio ${average}, máximo ${peak}`,
+    at: (time, value) => `a los ${time}: ${value}`,
+    saveReport: 'Guardar informe',
+    saving: 'Guardando',
+    saved: {
+      desktop: 'Guardado en el Escritorio como',
+      downloads: 'Guardado en la carpeta Descargas como',
+    },
+    showReport: 'Mostrar en la carpeta',
+    separator: ', ',
+    sentences: (parts) => parts.join(' '),
+    foot: (span, facts) => `${span}. ${facts}.`,
+    span: (from, to) => `${from} hasta ${to}`,
+    pack: (version) => `CosmioCraft ${version}`,
+    level: (level) => `nivel de gráficos ${level}`,
+    customLevel: 'opciones de gráficos personalizadas',
+    memoryOf: (gameGb, computerGb) => `${gameGb} GB de ${computerGb} GB`,
+    computerMemoryOnly: (gb) => `${gb} GB de memoria`,
+    threads: (n) => plural(n, '1 hilo de procesador', `${n} hilos de procesador`),
+    endedEarly: 'terminado antes de tiempo',
+    earlier: 'Análisis anteriores',
+    show: 'Ver',
+    back: 'Atrás',
   },
 
   server: {

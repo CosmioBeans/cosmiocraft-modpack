@@ -7,6 +7,11 @@ updated mod versions.
 
 ## [Unreleased]
 
+### For players
+
+- Every mod players see has a one-line description in English and Spanish, and the libraries are marked as
+  libraries. The CosmioCraft app's Pack guide shows them.
+
 ### For servers
 
 - The Linux and macOS installer works on a server it installed before. Run from that server's own release
@@ -19,6 +24,11 @@ updated mod versions.
 - The dashboard's system service counts Java's exit code 143, which is how Java ends when systemd stops it, as a
   normal stop. Until now every stop or restart of the dashboard, including the one after each update, was logged as
   "Failed with result 'exit-code'". Running the installer again as above updates the service.
+
+### For contributors
+
+- `pack/mods.json` has `about` and `about_es`, a one-line description in English and Spanish, for every mod players
+  see, and `"library": true` for libraries. The release build refuses a client or both mod that has neither.
 
 ## [1.1.1] - 2026-12-08
 

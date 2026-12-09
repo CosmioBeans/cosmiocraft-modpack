@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { mkdir, readdir, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
-import { fakeHttp, tempFolder } from './helpers.ts';
+import { fakeHttp, quietParts, tempFolder } from './helpers.ts';
 import { packFile, releaseJson } from './pack-fixtures.ts';
 import { userDirs } from '../src/core/game/folders.ts';
 import type { SystemProbe } from '../src/core/game/running.ts';
@@ -123,6 +123,7 @@ async function setUp() {
     reportFolders: { desktop: null, downloads: join(home, 'Downloads') },
     computer: { totalMemoryBytes: 16 * GB, cpuCores: 8, system: 'Linux' },
     openLink: vi.fn(),
+    ...quietParts(home),
   });
   return { handlers, instance, settings, emit, showItem, trash };
 }
