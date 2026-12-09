@@ -509,6 +509,8 @@ WorkingDirectory=$TOOL/dashboard
 ExecStart="$JAVA" -jar "$jar" run --server "$SERVER_DIR"
 Restart=on-failure
 RestartSec=10
+# Java ends with 143 when systemd stops it: a normal stop, not a failure.
+SuccessExitStatus=0 143
 NoNewPrivileges=true
 PrivateTmp=true
 PrivateDevices=true

@@ -16,6 +16,9 @@ updated mod versions.
   server, its world and its settings stay as they are, the server may keep running, and every file it replaces is
   copied to the updater's backup folder first. Until now it refused such a folder, so a server installed before
   1.1.0 kept a `<service>-update` that doesn't restart the dashboard after an update, and had no dashboard service.
+- The dashboard's system service counts Java's exit code 143, which is how Java ends when systemd stops it, as a
+  normal stop. Until now every stop or restart of the dashboard, including the one after each update, was logged as
+  "Failed with result 'exit-code'". Running the installer again as above updates the service.
 
 ## [1.1.1] - 2026-12-08
 
