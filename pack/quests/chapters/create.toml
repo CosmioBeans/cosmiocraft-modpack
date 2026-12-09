@@ -263,3 +263,218 @@ needs = "frogport"
 text = "See and order from every linked storage at once."
 advancement = "create:stock_ticker"
 xp_levels = 10
+
+# ---- Crafts & Additions: electricity ------------------------------------------------------------------------------
+
+[[quest]]
+key = "rolling_mill"
+title = "Rolling mill"
+needs = "press"
+text = [
+  "Create Crafts & Additions brings electricity to Create, and its wire starts at the rolling mill.",
+  "With rotation, the mill rolls an ingot into two rods, or a sheet into two wires. Ingots or sheets dropped on top go in; a right click takes out what it made. A belt and two funnels automate it.",
+]
+item = "createaddition:rolling_mill"
+
+[[quest]]
+key = "copper_spool"
+title = "Copper spool"
+needs = "rolling_mill"
+text = "Four copper wires around an empty spool. Two iron sheets and an iron rod make 24 empty spools."
+item = "createaddition:copper_spool"
+
+[[quest]]
+key = "alternator"
+title = "Alternator"
+needs = ["copper_spool", "crafter"]
+text = "Turns rotation into electricity. It needs at least 32 RPM, and the faster it turns, the more it makes. Made in a mechanical crafter."
+item = "createaddition:alternator"
+
+[[quest]]
+key = "connectors"
+title = "Connectors and wire"
+needs = "alternator"
+text = [
+  "Small connectors carry electricity along wires. Right click two connectors with a copper spool to string a wire between them; each one links to up to 4 others.",
+  "A wrench sets a connector's mode: pull takes energy out of the block it sits on, such as an alternator; push puts it into a machine; none only passes it along.",
+  "An empty spool on both ends of a wire takes it down and winds it back up.",
+]
+item = "createaddition:connector"
+
+[[quest]]
+key = "electric_motor"
+title = "Electric motor"
+needs = "connectors"
+shape = "gear"
+text = [
+  "Turns electricity back into rotation. Scrolling on its back panel sets the speed; the faster it turns, the more energy it uses.",
+  "Its capacitor is a zinc sheet, a copper sheet and a redstone torch. Made in a mechanical crafter.",
+]
+item = "createaddition:electric_motor"
+xp = 150
+
+[[quest]]
+key = "tesla_coil"
+title = "Tesla coil"
+needs = "connectors"
+text = [
+  "Charges what sits under it: items that store energy, and the recipes in JEI's Charging category.",
+  "A redstone signal makes it shock players and mobs nearby.",
+]
+item = "createaddition:tesla_coil"
+
+[[quest]]
+key = "electrum"
+title = "High current"
+needs = "tesla_coil"
+text = [
+  "A gold ingot charged under a tesla coil becomes electrum. Pressed into a sheet and rolled, it gives electrum wire.",
+  "Gold and electrum wire carry high current. Large connectors take only high current wire, and each links to up to 6 others.",
+]
+item = "createaddition:electrum_spool"
+
+[[quest]]
+key = "accumulator"
+title = "Accumulator"
+needs = "electrum"
+text = [
+  "Stores electricity. Accumulators placed together form one bigger block.",
+  "Set one connector on it to input and another to output. It also pushes energy into blocks on its top and bottom.",
+]
+item = "createaddition:modular_accumulator"
+
+[[quest]]
+key = "liquid_fuel"
+title = "Liquid fuel"
+needs = ["rolling_mill", "blaze_burner"]
+optional = true
+text = [
+  "The rolling mill turns bamboo or paper into a straw. Used on a blaze burner, a straw lets it burn liquid fuel from buckets or pipes.",
+  "Lava and seed oil heat it; biofuel superheats it. Seeds compacted in a basin give seed oil.",
+]
+item = "createaddition:straw"
+
+# ---- Create: Connected ----------------------------------------------------------------------------------------------
+
+[[quest]]
+key = "six_way_gearbox"
+title = "More gearboxes"
+needs = "andesite_casing"
+text = [
+  "Create: Connected adds more kinetic and logistics parts. The 6-way gearbox has shafts on all six sides; its top and bottom turn at half speed.",
+  "A parallel gearbox keeps the direction around corners and reverses it straight through. A cross connector carries two separate lines of rotation through one block.",
+]
+item = "create_connected:six_way_gearbox"
+
+[[quest]]
+key = "brass_gearbox"
+title = "Brass gearbox"
+needs = ["six_way_gearbox", "precision"]
+optional = true
+text = "A rotation speed controller and four cogwheels. A wrench sets the turning direction of each of its four sides on its own."
+advancement = "create_connected:brass_gearbox"
+
+[[quest]]
+key = "shear_pin"
+title = "Shear pin"
+needs = ["six_way_gearbox", "press"]
+optional = true
+text = [
+  "A mechanical saw cuts a shaft into a shear pin: a connector that breaks when the network is overstressed.",
+  "An overstress clutch uncouples instead, after a set delay; a wrench or a redstone pulse couples it again.",
+]
+item = "create_connected:shear_pin"
+
+[[quest]]
+key = "kinetic_battery"
+title = "Kinetic battery"
+needs = ["six_way_gearbox", "precision"]
+text = [
+  "Stores rotation for later. Without a redstone signal it charges from the rotation at its front; with one, it gives stress capacity back at a fixed speed.",
+  "A broken battery keeps its charge. A precision mechanism, brass casing, iron sheets and redstone make 8.",
+]
+advancement = "create_connected:kinetic_battery"
+
+[[quest]]
+key = "pulse_generator"
+title = "Sequenced pulse generator"
+needs = ["six_way_gearbox", "precision"]
+text = [
+  "Its control chip is a sequenced assembly on a golden sheet: an electron tube, redstone, then a press, three times over.",
+  "It sends redstone signals from a timed list of instructions, set in its screen. A signal at its back starts the list; a signal at its side stops and resets it.",
+]
+advancement = "create_connected:sequenced_pulse_generator"
+
+[[quest]]
+key = "fan_catalyst"
+title = "Fan catalysts"
+needs = ["six_way_gearbox", "fan_processing", "spout"]
+optional = true
+text = [
+  "Brass ingots and iron bars make an empty fan catalyst. A spout fills it with lava for bulk blasting, or with water for bulk washing.",
+  "An encased fan blows through it as through the real thing, and what it holds does not affect the world around it.",
+]
+item = "create_connected:fan_blasting_catalyst"
+
+# ---- Central Kitchen and Slice & Dice: the kitchen, automated -----------------------------------------------------
+
+[[quest]]
+key = "central_kitchen"
+title = "Central kitchen"
+needs = ["farming_food:cooking_pot", "farming_food:cutting_board", "arm"]
+mods = ["create-central-kitchen"]
+text = [
+  "Create: Central Kitchen lets Create machines work the Farmer's Delight kitchen.",
+  "A blaze burner heats a cooking pot. Packagers can deliver its ingredients, and mechanical arms bring it bowls and take out the meals; a funnel can take them out too.",
+  "A mechanical arm puts ingredients on a cutting board, and a deployer holding a knife, in use mode, cuts them. A mechanical saw does cutting board recipes as well.",
+  "Mechanical arms also take servings from feasts and slices from pies; the last serving stays in place.",
+]
+check = "Our kitchen runs on Create"
+
+[[quest]]
+key = "slicer"
+title = "Slicer"
+needs = ["press", "farming_food:cutting_board"]
+text = [
+  "Create Slice & Dice's slicer does cutting board recipes with rotation. Right click it with a knife or an axe to give it the tool.",
+  "Like a press, it works on items on a belt or depot under it, and over a basin.",
+]
+item = "sliceanddice:slicer"
+
+[[quest]]
+key = "sprinkler"
+title = "Sprinkler"
+needs = ["slicer", "pump"]
+optional = true
+text = "Placed under a fluid pipe, it sprays the fluid: water acts as rain, liquid fertilizer feeds crops, a potion gives its effect, and lava burns."
+item = "sliceanddice:sprinkler"
+
+[[quest]]
+key = "liquid_fertilizer"
+title = "Liquid fertilizer"
+needs = ["sprinkler", "mixer"]
+optional = true
+text = [
+  "Tree fertilizer or organic compost, mixed with water. Sprinklers spread it over crops.",
+  "A spout fills organic compost with it to make rich soil.",
+]
+item = "sliceanddice:fertilizer_bucket"
+
+# ---- Create: Dragons Plus -------------------------------------------------------------------------------------------
+
+[[quest]]
+key = "fluid_hatch"
+title = "Fluid hatch"
+needs = "spout"
+optional = true
+text = "A copper ingot and an item drain. Placed on a fluid tank, it empties a held bucket or bottle into the tank with a right click, or fills it from the tank."
+item = "create_dragons_plus:fluid_hatch"
+
+[[quest]]
+key = "bulk_freezing"
+title = "Bulk freezing"
+needs = "fan_processing"
+optional = true
+mods = ["create-dragons-plus"]
+text = "An encased fan blowing through powder snow freezes items: ice into packed ice, packed ice into blue ice, magma cream into slime balls and blaze rods into breeze rods."
+item = "minecraft:blue_ice"

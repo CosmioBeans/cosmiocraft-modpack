@@ -605,6 +605,30 @@
       "note": "same key as jump, as designed"
     },
     {
+      "name": "key.deep_aether.stratus_dash_ability.desc",
+      "key": "key.keyboard.r",
+      "modifier": "ALT",
+      "group": "Combat & abilities",
+      "label": "Deep Aether: stratus armor dash",
+      "note": "default R, which the layout already uses"
+    },
+    {
+      "name": "key.deep_aether.slider_eye_ability",
+      "key": "key.keyboard.x",
+      "modifier": "ALT",
+      "group": "Combat & abilities",
+      "label": "Deep Aether: Slider eye slam",
+      "note": "default Left Alt, the layout's modifier key"
+    },
+    {
+      "name": "key.deep_aether.toggle_skyjade_transparency",
+      "key": "key.keyboard.o",
+      "modifier": "ALT",
+      "group": "Combat & abilities",
+      "label": "Deep Aether: skyjade armor see-through on/off",
+      "note": "default V, which the layout already uses"
+    },
+    {
       "name": "key.deeperdarker.boost",
       "key": "key.keyboard.j",
       "modifier": "",

@@ -151,3 +151,31 @@ optional = true
 text = "Eat everything edible. Yes, even the spider eye."
 advancement = "minecraft:husbandry/balanced_diet"
 xp_levels = 15
+
+# Rustic Delight
+[[quest]]
+key = "rd_cotton"
+title = "Cotton"
+needs = "wild_crops"
+text = [
+  "Rustic Delight adds cotton, bell peppers and coffee.",
+  "Wild cotton grows in forests. One cotton crafts into string, three into paper and four into canvas.",
+]
+advancement = "rusticdelight:main/cotton"
+
+[[quest]]
+key = "rd_peppers"
+title = "Bell peppers"
+needs = "wild_crops"
+text = [
+  "Wild bell peppers grow in jungles, in three kinds.",
+  "Bell pepper seeds grow green, yellow and red peppers; pale seeds orange, pink and white; dark seeds black, blue and purple.",
+]
+advancement = "rusticdelight:main/bell_pepper"
+
+[[quest]]
+key = "rd_coffee_beans"
+title = "Coffee beans"
+needs = "wild_crops"
+text = "Wild coffee grows in jungles. Coffee beans are planted as they are."
+advancement = "rusticdelight:main/coffee_beans"

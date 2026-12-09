@@ -1,5 +1,5 @@
 title = "Kitchen and vineyard"
-subtitle = "New crops and dishes, a kitchen that cooks for you, and a vineyard"
+subtitle = "New crops and dishes, drinks, Nether and End cooking, a cooking table and a vineyard"
 icon = "cookingforblockheads:cooking_table"
 xp = 50
 
@@ -210,3 +210,219 @@ optional = true
 text = "Collect every kind of grape, red and white, from every biome they grow in."
 advancement = "vinery:main/vineyard_visionary"
 xp_levels = 10
+
+# Brewin' and Chewin'
+[[quest]]
+key = "bnc_keg"
+title = "Keg"
+needs = "farming_food:honey"
+text = [
+  "Brewin' and Chewin': a keg ferments water, milk or honey with up to four ingredients into drinks, cheeses and fermented foods.",
+  "Iron ingots, planks and a honeycomb.",
+]
+advancement = "brewinandchewin:main/place_keg"
+
+[[quest]]
+key = "bnc_beer"
+title = "Beer"
+needs = "bnc_keg"
+text = "Wheat, wheat seeds and a brown mushroom in a keg of water. A bucket's worth fills four tankards."
+item = "brewinandchewin:beer"
+
+[[quest]]
+key = "bnc_temperature"
+title = "Cask and crate"
+needs = "bnc_keg"
+text = [
+  "A keg's temperature runs from cold to hot. Heat sources near it, like a heating cask, warm it; ice and ice crates cool it.",
+  "Each keg recipe shows the temperature it needs.",
+]
+advancement = "brewinandchewin:main/place_temperature_block_near_keg"
+
+[[quest]]
+key = "bnc_cheese"
+title = "Flaxen cheese"
+needs = "bnc_temperature"
+text = [
+  "Milk, a brown mushroom, pumpkin seeds and sugar ferment into flaxen cheese in a warm keg.",
+  "The keg pours it onto a honeycomb as an unripe wheel, which ripens once placed. A knife cuts a ripe wheel into four wedges.",
+]
+item = "brewinandchewin:flaxen_cheese_wheel"
+
+[[quest]]
+key = "bnc_fondue"
+title = "Fiery fondue"
+needs = ["bnc_cheese", "nether:enter", "farming_food:cooking_pot"]
+text = [
+  "Scarlet cheese ferments from milk, crimson fungus, nether wart and sugar in a hot keg.",
+  "A ripe scarlet wheel, tomato sauce, a potato, milk, ham and bread go into the cooking pot, with a cauldron in place of a bowl.",
+]
+advancement = "brewinandchewin:main/cook_fiery_fondue"
+
+[[quest]]
+key = "bnc_chef"
+title = "Chef of the ages"
+needs = "bnc_fondue"
+shape = "hexagon"
+text = "Eat every Brewin' and Chewin' meal: the preserves, the fermented foods, the cheese dishes, pizza and fondue."
+advancement = "brewinandchewin:main/chef_of_the_ages"
+xp = 200
+
+[[quest]]
+key = "bnc_drinks"
+title = "Crafting problem"
+needs = "bnc_beer"
+optional = true
+text = "Drink all fourteen fermented drinks a keg makes. Some need Nether or ocean ingredients."
+advancement = "brewinandchewin:main/crafting_problem"
+
+# Rustic Delight
+[[quest]]
+key = "rd_coffee"
+title = "But first, coffee"
+needs = ["farming_food:rd_coffee_beans", "farming_food:cooking_pot"]
+text = [
+  "Coffee beans roast in a furnace, a smoker or on a campfire. Three roasted beans in the cooking pot, with a glass bottle, make coffee.",
+  "Coffee with milk, honey, syrup or pumpkin clears one effect.",
+]
+item = "rusticdelight:coffee"
+
+[[quest]]
+key = "rd_fried"
+title = "Fried chicken"
+needs = ["farming_food:rd_cotton", "farming_food:cooking_pot"]
+text = [
+  "In the cooking pot, six cotton or pumpkin seeds make cooking oil, and milk, an egg and two wheat make batter.",
+  "Cooking oil, batter, raw chicken and an onion make fried chicken.",
+]
+item = "rusticdelight:fried_chicken"
+
+[[quest]]
+key = "rd_pancakes"
+title = "Pancakes"
+needs = "rd_fried"
+optional = true
+text = "Batter, syrup and four sugar in the cooking pot make a stack of pancakes. Syrup is an apple or a beetroot cooked with sugar."
+advancement = "rusticdelight:main/pancakes"
+
+[[quest]]
+key = "rd_medley"
+title = "Bell pepper medley"
+needs = ["farming_food:rd_peppers", "farming_food:rice", "farming_food:cooking_pot"]
+shape = "hexagon"
+text = [
+  "A bell pepper, rice and a filling (meat, fish, an egg or a vegetable) cook into a stuffed pepper.",
+  "Green, yellow and red stuffed peppers in a bowl make a medley; the pale and the dark colors make their own.",
+]
+advancement = "rusticdelight:main/bell_pepper_medley"
+xp = 150
+
+# My Nether's Delight
+[[quest]]
+key = "mnd_hoglin"
+title = "Hoglin loin"
+needs = "nether:enter"
+text = "My Nether's Delight: hoglins drop hoglin loins instead of porkchops. Killed with a knife, a hoglin can also drop its hide."
+item = "mynethersdelight:hoglin_loin"
+
+[[quest]]
+key = "mnd_pepper"
+title = "Bullet peppers"
+needs = "nether:enter"
+text = "Powdery cane grows in crimson forests and drops bullet peppers. A knife on a cutting board grinds them into pepper powder."
+item = "mynethersdelight:bullet_pepper"
+
+[[quest]]
+key = "mnd_stew"
+title = "Spicy hoglin stew"
+needs = ["mnd_hoglin", "mnd_pepper", "farming_food:cooking_pot"]
+text = "Hoglin loin, a potato, a carrot and a bullet pepper or pepper powder, in the cooking pot."
+item = "mynethersdelight:spicy_hoglin_stew"
+
+[[quest]]
+key = "mnd_strider"
+title = "Strider stew"
+needs = ["nether:enter", "farming_food:cooking_pot"]
+optional = true
+text = "Striders drop strider slices. A slice, a crimson or warped fungus, a fungus or mushroom, and roots or straw, in the cooking pot."
+item = "mynethersdelight:strider_stew"
+
+[[quest]]
+key = "mnd_soil"
+title = "Resurgent soil"
+needs = "nether:enter"
+text = [
+  "Leteos compost (soul sand or soul soil, rotten flesh, roots and bone meal) turns into resurgent soil, but only in the Nether. Lava or flames beside it speed it up.",
+  "Crimson and warped fungi planted on resurgent soil grow into colonies. Shears harvest a grown colony whole.",
+]
+item = "mynethersdelight:resurgent_soil"
+
+[[quest]]
+key = "mnd_feast"
+title = "Stuffed hoglin"
+needs = ["mnd_stew", "mnd_soil"]
+shape = "hexagon"
+text = [
+  "Raw stuffed hoglin: a hoglin hide, two hoglin loins, four hams, a crimson and a warped fungus colony.",
+  "Cooked with a hot spice, a crimson fungus and two nether salads, it is a feast for the party.",
+]
+item = "mynethersdelight:roast_stuffed_hoglin"
+xp = 150
+
+# End's Delight
+[[quest]]
+key = "ed_knife"
+title = "A knife of the End"
+needs = "the_end:enter"
+text = [
+  "End's Delight: end stone or purpur over popped chorus fruit makes a knife.",
+  "Killed with a knife, endermen can drop enderman gristle and shulkers shulker meat.",
+]
+advancement = "ends_delight:get_knife"
+
+[[quest]]
+key = "ed_succulent"
+title = "Chorus succulent"
+needs = "the_end:gateway"
+text = "Chorus succulent grows in the End highlands, on the outer islands."
+item = "ends_delight:chorus_succulent"
+
+[[quest]]
+key = "ed_stove"
+title = "End stove"
+needs = "ed_knife"
+optional = true
+text = "End stone bricks, popped chorus fruit and a campfire. It heats a cooking pot."
+advancement = "ends_delight:the_end_chef"
+
+[[quest]]
+key = "ed_shulker"
+title = "Shulker dishes"
+needs = ["ed_knife", "ed_succulent", "the_end:end_city", "farming_food:cooking_pot"]
+text = [
+  "Shulker meat dishes give levitation; stir-fried shulker meat is an onion, a tomato, chorus fruit and shulker meat in the cooking pot.",
+  "Chorus flower tea clears levitation.",
+]
+advancement = "ends_delight:get_levitation_buff_by_consuming_dish"
+
+[[quest]]
+key = "ed_dragon_leg"
+title = "Dragon leg"
+needs = ["the_end:dragon", "ed_succulent"]
+text = [
+  "The ender dragon drops a dragon leg, dragon meat and dragon teeth. Smoke the leg in a smoker.",
+  "With chorus sauce (chorus succulent and chorus fruit in the cooking pot), tomatoes, crimson and warped fungi and chorus fruit, it becomes a feast.",
+]
+advancement = "ends_delight:get_dragon_leg_with_sauce"
+
+[[quest]]
+key = "ed_egg_feast"
+title = "Dragon egg shell feast"
+needs = ["ed_dragon_leg", "nether:kill_wither"]
+shape = "hexagon"
+text = [
+  "Obsidian, four end crystals and a dragon tooth make a non-hatchable dragon egg. Cut on a cutting board with a nether star, it gives liquid dragon egg and a shell.",
+  "Dragon meat stew and steamed dragon egg cook in the pot and are served in the shell.",
+]
+advancement = "ends_delight:dragon_egg_shell_feast"
+xp = 200

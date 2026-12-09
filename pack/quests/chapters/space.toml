@@ -312,3 +312,31 @@ title = "Tungsten"
 needs = "mercury"
 text = "Tungsten ore is found only on Mercury."
 item = "northstar:tungsten_ingot"
+
+# ---- Northstar Structures ---------------------------------------------------------------------------------------
+
+[[quest]]
+key = "luna_chamber"
+title = "Luna chamber"
+needs = "moon"
+optional = true
+text = [
+  "Luna chambers are trial chambers deep under the Moon, around y -40 to -20: trial spawners, and vaults opened with trial keys.",
+  "A lunar compass, polished lunar sapphire around a targeting computer, searches the Moon for craters and other structures.",
+]
+structure = "northstar_structures:luna_chamber"
+loot = "northstar_structures:chests/luna_chamber/reward"
+loot_title = "Luna chamber reward"
+
+[[quest]]
+key = "martian_chamber"
+title = "Martian chamber"
+needs = "mars"
+optional = true
+text = [
+  "Mars has trial chambers of its own, at the same depth.",
+  "The martian compass, martian steel around a targeting computer, searches Mars.",
+]
+structure = "northstar_structures:martian_chamber"
+loot = "northstar_structures:chests/martian_chamber/reward"
+loot_title = "Martian chamber reward"

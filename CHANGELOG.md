@@ -11,7 +11,19 @@ updated mod versions.
 
 - Create: Northstar Redux (0.6.6, a beta): rockets built as Create contraptions, oxygen and space suits, and the
   Moon, Mars, Venus and Mercury, each with its orbit. A new quest chapter, Space, goes from the first telescope to
-  Mercury, and Monster hunts has a repeatable hunt on each planet.
+  Mercury, and Monster hunts has a repeatable hunt on each planet. Create: Northstar Structures adds more places to
+  explore on the planets.
+- Create add-ons: Crafts & Additions (electricity: alternators, electric motors, wires, accumulators and a rolling
+  mill), Create: Connected (more kinetic and logistics parts), and Create: Central Kitchen with Create Slice & Dice
+  (Create machines cook Farmer's Delight food), with the library Create: Dragons Plus.
+- Farmer's Delight add-ons: Brewin' And Chewin' (kegs, drinks and cheeses), Rustic Delight (cotton, bell peppers,
+  coffee and their dishes), My Nether's Delight and End's Delight (a beta).
+- Deep Aether: new Aether biomes, skyjade and stratus gear, and the brass dungeon with its boss, the Eye of the
+  Storm, which also gets a rematch.
+- Sophisticated Storage: upgradable chests, barrels and shulker boxes, and a storage controller.
+- Every new mod has quests in the chapter it fits. Deep Aether's three abilities are on Alt+R (stratus dash), Alt+X
+  (Slider eye slam) and Alt+O (skyjade armor see-through).
+- Updated: Sophisticated Core 1.5.46 and Sophisticated Backpacks 3.26.25, which Sophisticated Storage needs.
 - Every mod players see has a one-line description in English and Spanish, and the libraries are marked as
   libraries. The CosmioCraft app's Pack guide shows them.
 

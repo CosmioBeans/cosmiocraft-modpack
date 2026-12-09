@@ -297,3 +297,14 @@ cooldown = "1d"
 kill = "northstar:mercury_raptor*6"
 xp = 400
 give = "minecraft:emerald*12"
+
+[[quest]]
+key = "venomites"
+title = "Swamp swarm"
+needs = ["board", "aether:yagroot_swamp"]
+repeat = true
+cooldown = "12h"
+text = "Venomites swarm over yagroot swamps. They are neutral until attacked."
+kill = "deep_aether:venomite*10"
+xp = 200
+give = "minecraft:emerald*5"

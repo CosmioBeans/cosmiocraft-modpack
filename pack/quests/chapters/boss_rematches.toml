@@ -225,3 +225,15 @@ kill = "cataclysm:scylla"
 loot = "cataclysm:chests/acropolis_treasure"
 loot_title = "Acropolis treasure"
 xp_levels = 20
+
+[[quest]]
+key = "eye_of_the_storm"
+title = "Eye of the Storm, again"
+needs = ["hall", "aether:brass_dungeon"]
+repeat = true
+cooldown = "2d"
+text = "Every brass dungeon has its own Eye of the Storm."
+kill = "deep_aether:eots_controller"
+loot = "deep_aether:chests/dungeon/brass/brass_dungeon_reward"
+loot_title = "Brass dungeon reward"
+xp_levels = 12
