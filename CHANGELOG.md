@@ -5,7 +5,10 @@ it applies to a modpack: a new major version for a change that needs a new world
 new Minecraft version), a minor version for added or removed mods and quests, and a patch version for fixes and
 updated mod versions.
 
-## [Unreleased]
+## [1.2.0] - 2026-12-08
+
+Space travel with Create: Northstar Redux, and add-ons for Create, Farmer's Delight and the Aether. An existing
+world keeps working: the new biomes and structures appear in places no one has been to yet.
 
 ### For players
 
@@ -169,6 +172,7 @@ The first public release.
 - An updater that backs up what it replaces, warns players, restarts the server, and undoes an update that doesn't
   start; `--rollback` undoes the last update.
 
+[1.2.0]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.2.0
 [1.1.1]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.1.1
 [1.1.0]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.1.0
 [1.0.2]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.0.2
