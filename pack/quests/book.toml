@@ -31,7 +31,7 @@ chapters = ["biomes", "structures", "dungeons", "wildlife"]
 [[group]]
 key = "dimensions"
 title = "Other worlds"
-chapters = ["nether", "the_end", "aether", "otherside"]
+chapters = ["nether", "the_end", "aether", "otherside", "space"]
 
 [[group]]
 key = "mods"

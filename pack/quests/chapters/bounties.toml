@@ -257,3 +257,43 @@ text = "Friends & Foes' maulers hide in deserts, savannas and badlands."
 kill = "friendsandfoes:mauler*3"
 xp = 150
 give = "minecraft:emerald*4"
+
+[[quest]]
+key = "lunargrades"
+title = "Moon patrol"
+needs = ["board", "space:moon"]
+repeat = true
+cooldown = "1d"
+kill = "northstar:moon_lunargrade*8"
+xp = 300
+give = "minecraft:emerald*8"
+
+[[quest]]
+key = "mars_cobras"
+title = "Red planet cobras"
+needs = ["board", "space:mars"]
+repeat = true
+cooldown = "1d"
+kill = "northstar:mars_cobra*8"
+xp = 350
+give = "minecraft:emerald*10"
+
+[[quest]]
+key = "venus_scorpions"
+title = "Venus stings"
+needs = ["board", "space:venus"]
+repeat = true
+cooldown = "1d"
+kill = "northstar:venus_scorpion*6"
+xp = 400
+give = "minecraft:emerald*12"
+
+[[quest]]
+key = "mercury_raptors"
+title = "Raptors in the heat"
+needs = ["board", "space:mercury"]
+repeat = true
+cooldown = "1d"
+kill = "northstar:mercury_raptor*6"
+xp = 400
+give = "minecraft:emerald*12"

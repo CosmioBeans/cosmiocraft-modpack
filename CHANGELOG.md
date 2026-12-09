@@ -9,6 +9,9 @@ updated mod versions.
 
 ### For players
 
+- Create: Northstar Redux (0.6.6, a beta): rockets built as Create contraptions, oxygen and space suits, and the
+  Moon, Mars, Venus and Mercury, each with its orbit. A new quest chapter, Space, goes from the first telescope to
+  Mercury, and Monster hunts has a repeatable hunt on each planet.
 - Every mod players see has a one-line description in English and Spanish, and the libraries are marked as
   libraries. The CosmioCraft app's Pack guide shows them.
 
