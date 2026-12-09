@@ -204,13 +204,32 @@ export function createPackSource({
     }
     const folder = join(cacheDir, release.version);
     const cached = await tryCached(folder, release.zipSha256);
-    if (cached !== null) return cached;
+    if (cached !== null && cached.quests !== null) return cached;
+    // A cache an older app made has no quest chapters: the release is read again for them, and the cached copy
+    // still serves if it can't be.
+    if (cached !== null) {
+      try {
+        return await download(release, folder, options, true);
+      } catch (error) {
+        log?.warn(`Pack ${release.version}'s quest chapters couldn't be read`, error);
+        return cached;
+      }
+    }
+    return await download(release, folder, options, false);
+  }
 
+  /** `complete`: the folder already holds this zip's files, which stay usable if the download fails. */
+  async function download(
+    release: PackReleaseRef,
+    folder: string,
+    options: LoadOptions,
+    complete: boolean,
+  ): Promise<PackData> {
     const marker = join(folder, COMPLETE_MARKER);
     const zipFile = join(folder, release.zipName);
     try {
       await mkdir(folder, { recursive: true });
-      await rm(marker, { force: true });
+      if (!complete) await rm(marker, { force: true });
     } catch (error) {
       throw new PackDataError('disk', `Can't use the cache folder ${folder}`, { cause: error });
     }

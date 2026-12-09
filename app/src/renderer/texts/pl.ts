@@ -24,8 +24,11 @@
 //   the server operator: administrator serwera
 //   Retry: "Ponów próbę" (button), "spróbuj ponownie" (sentence); Select: wybierz
 //   Recycle Bin and Mac Trash: Kosz; File Explorer: Eksplorator plików
-//   pages, used word for word inside sentences as „Start”, „Sterowanie”, „Dodatki i grafika”, „Ustawienia”,
-//   „Pomoc”; the tool „Sprawdź i napraw” has that one name as heading and button.
+//   pages, used word for word inside sentences as „Start”, „Przewodnik po paczce”, „Zrzuty ekranu”, „Sterowanie”,
+//   „Dodatki i grafika”, „Wydajność”, „Ustawienia”, „Pomoc”; the tool „Sprawdź i napraw” has that one name as
+//   heading and button.
+//   performance check: pomiar (wydajności); readings: odczyty; thread: wątek; part of the computer: podzespół;
+//   chunks: chunki (Minecraft); quest: zadanie; quest book: księga zadań; quest chapter: rozdział
 //   No gendered past tense about the player ("Klawisze różnią się od układu paczki", not "Zmieniłeś").
 //   Counts: whole sentences per one/few/many form; "Pliki: 3 z 10" style where a sentence gets awkward.
 import type { Texts } from './en.ts';
@@ -56,8 +59,11 @@ export const pl: Texts = {
   nav: {
     label: 'Strony',
     home: 'Start',
+    guide: 'Przewodnik po paczce',
+    screenshots: 'Zrzuty ekranu',
     controls: 'Sterowanie',
     extras: 'Dodatki i grafika',
+    performance: 'Wydajność',
     settings: 'Ustawienia',
     help: 'Pomoc',
   },
@@ -706,7 +712,9 @@ export const pl: Texts = {
       slow: {
         question: 'Niska liczba klatek na sekundę lub przycinanie',
         answer: (gb) => [
-          'Wybierz „Niski” lub „Średni” na stronie „',
+          'Pomiar na stronie „',
+          { page: 'performance', text: 'Wydajność' },
+          '” wskazuje podzespół, który ogranicza liczbę klatek na sekundę. Wybierz „Niski” lub „Średni” na stronie „',
           { page: 'extras', text: 'Dodatki i grafika' },
           `”. Jeśli gra ma mniej niż ${gb}\u00a0GB pamięci, zwiększ ją na stronie „`,
           { page: 'settings', text: 'Ustawienia' },
@@ -729,6 +737,199 @@ export const pl: Texts = {
           `Klawisz ${key} włącza i wyłącza shadery Iris. Naciśnij ${key} ponownie, aby wrócić do poprzedniego wyglądu.`,
       },
     },
+  },
+
+  guide: {
+    title: 'Przewodnik po paczce',
+    loading: 'Odczytywanie danych paczki',
+    offline:
+      'Nie udało się pobrać danych paczki z serwisu GitHub. Sprawdź połączenie z internetem i spróbuj ponownie.',
+    tryAgain: 'Ponów próbę',
+    installed: (version) => `CosmioCraft ${version}, zainstalowana wersja.`,
+    latest: (version) =>
+      `CosmioCraft ${version}, najnowsze wydanie. Paczka nie jest jeszcze zainstalowana.`,
+    view: 'Widok',
+    views: { mods: 'Mody', chapters: 'Rozdziały zadań' },
+    mods: 'Mody',
+    modCount: (n) => plural(n, `${n} mod`, `${n} mody`, `${n} modów`),
+    libraries: 'Biblioteki',
+    find: 'Znajdź mod',
+    // The mods' descriptions are in English, so the example is an English word.
+    findHint: 'Nazwa lub to, co dodaje, np. backpack',
+    noMatch: (words) => `Żaden mod nie pasuje do „${words}”.`,
+    newIn: (version) => `Nowe w wersji ${version}`,
+    otherMods: 'Pozostałe mody',
+    optional: 'Dodatkowy mod: włączany i wyłączany na stronie „Dodatki i grafika”.',
+    library: 'Biblioteka: potrzebują jej inne mody; sama niczego nie dodaje.',
+    page: 'Strona modu',
+    chapters: 'Rozdziały zadań',
+    chapterCount: (chapters, quests) =>
+      `${plural(chapters, `${chapters} rozdział`, `${chapters} rozdziały`, `${chapters} rozdziałów`)}, ${plural(quests, `${quests} zadanie`, `${quests} zadania`, `${quests} zadań`)}`,
+    questCount: (n) => plural(n, `${n} zadanie`, `${n} zadania`, `${n} zadań`),
+    bookNote: [
+      'Księgę zadań otwiera się w grze klawiszem podanym na stronie „',
+      { page: 'controls', text: 'Sterowanie' },
+      '”. Postępy w zadaniach przechowuje serwer.',
+    ],
+    noBook: 'Ta wersja paczki nie ma księgi zadań.',
+    ungrouped: 'Rozdziały',
+  },
+
+  screenshots: {
+    title: 'Zrzuty ekranu',
+    loading: 'Odczytywanie zrzutów ekranu',
+    failed: 'Nie udało się odczytać zrzutów ekranu.',
+    tryAgain: 'Ponów próbę',
+    notInstalled:
+      'Najpierw zainstaluj paczkę na stronie „Start”. Potem pojawią się tutaj zrzuty ekranu z gry.',
+    count: (n) => plural(n, `${n} obraz`, `${n} obrazy`, `${n} obrazów`),
+    openFolder: 'Otwórz folder',
+    empty: 'Nie ma jeszcze zrzutów ekranu. Klawisz F2 w grze zapisuje zrzut ekranu.',
+    emptyKey: (key) =>
+      `Nie ma jeszcze zrzutów ekranu. Klawisz ${key} w grze zapisuje zrzut ekranu.`,
+    picture: (when) => `Zrzut ekranu z ${when}`,
+    position: (n, total) => `${n} z ${total}`,
+    previous: 'Poprzedni',
+    next: 'Następny',
+    all: 'Wszystkie zrzuty ekranu',
+    copy: 'Kopiuj obraz',
+    copied: 'Skopiowano do schowka.',
+    open: 'Otwórz',
+    show: 'Pokaż w folderze',
+    trash: {
+      windows: 'Przenieś do Kosza',
+      mac: 'Przenieś do Kosza',
+      linux: 'Przenieś do Kosza',
+    },
+    trashed: {
+      windows: 'Przeniesiono do Kosza.',
+      mac: 'Przeniesiono do Kosza.',
+      linux: 'Przeniesiono do Kosza.',
+    },
+    unreadable: 'Nie udało się odczytać tego obrazu.',
+    megabytes: (amount) => `${amount}\u00a0MB`,
+    kilobytes: (amount) => `${amount}\u00a0KB`,
+    keys: 'Klawisze strzałek przechodzą do poprzedniego i następnego obrazu; Esc wraca do wszystkich.',
+  },
+
+  performance: {
+    title: 'Wydajność',
+    loading: 'Odczytywanie stanu gry',
+    failed: 'Nie udało się odczytać pomiaru wydajności.',
+    tryAgain: 'Ponów próbę',
+    notInstalled:
+      'Najpierw zainstaluj paczkę na stronie „Start”. Pomiar wydajności rejestruje grę podczas jej działania.',
+    lead: 'Pomiar wydajności rejestruje pracę procesora, karty graficznej i pamięci podczas zwykłej gry, a potem wskazuje, co ogranicza liczbę klatek na sekundę i jaka zmiana pomoże.',
+    length: 'Czas trwania',
+    minutes: (n) => plural(n, `${n} minuta`, `${n} minuty`, `${n} minut`),
+    gameRunning:
+      'Gra jest uruchomiona. Podczas pomiaru graj jak zwykle w ruchliwym miejscu: w bazie, w wiosce, w czasie walki. Aplikacja może pozostać za oknem gry.',
+    gameClosed: 'Najpierw uruchom grę: pomiar rejestruje ją podczas działania.',
+    gameUnknown:
+      'Aplikacja nie może ustalić, czy gra jest uruchomiona. Jeśli nie jest, najpierw ją uruchom.',
+    start: 'Rozpocznij pomiar',
+    starting: 'Uruchamianie',
+    problems: {
+      'game-not-running': 'Gra nie jest uruchomiona z paczką. Uruchom ją, a potem pomiar.',
+      'cant-measure':
+        'Ten komputer nie podał, jak działa gra, więc pomiar nie mógł jej zarejestrować. Szczegóły są w logu aplikacji.',
+      'not-installed': 'Paczka nie jest zainstalowana w tym folderze gry.',
+      busy: 'Pomiar już trwa.',
+      'too-short': 'Pomiar zakończył się, zanim zebrano pół minuty odczytów, więc nie ma wyniku.',
+    },
+    recording: 'Rejestrowanie',
+    elapsed: (done, total) => `${done} z ${total}`,
+    recordingNote:
+      'Wynik pojawi się po zakończeniu pomiaru. Zamknięcie gry kończy go wcześniej, z tym, co zostało już zarejestrowane.',
+    now: 'Teraz',
+    stop: 'Zatrzymaj pomiar',
+    stopping: 'Zatrzymywanie',
+    thread: 'Procesor (najbardziej obciążony wątek gry)',
+    graphics: 'Karta graficzna',
+    gameMemory: 'Pamięć używana przez grę',
+    computerMemory: 'Pamięć używana na komputerze',
+    notRead: 'Ten komputer tego nie podaje',
+    waiting: 'Pierwszy odczyt za chwilę',
+    gb: (amount) => `${amount}\u00a0GB`,
+    gbOf: (used, total) => `${used} z ${total}\u00a0GB`,
+    limits: {
+      processor: 'Procesor ogranicza liczbę klatek na sekundę',
+      graphics: 'Karta graficzna ogranicza liczbę klatek na sekundę',
+      'processor-or-graphics': 'Procesor lub karta graficzna ogranicza liczbę klatek na sekundę',
+      'computer-memory': 'Komputerowi brakuje pamięci',
+      none: 'Żaden podzespół nie pracował na granicy możliwości',
+    },
+    why: {
+      processor: (share) =>
+        `Przez ${share} czasu pomiaru najbardziej obciążony wątek gry w pełni zajmował jeden rdzeń procesora: gra czekała na procesor.`,
+      graphicsAverage: (average) => `Średnie obciążenie karty graficznej wyniosło ${average}.`,
+      graphics: (share) =>
+        `Przez ${share} czasu pomiaru karta graficzna była obciążona w 90% lub więcej: gra czekała na nią.`,
+      threadAverage: (average) =>
+        `Najbardziej obciążony wątek gry zajmował średnio ${average} rdzenia procesora.`,
+      processorOrGraphics: (share) =>
+        `Przez ${share} czasu pomiaru najbardziej obciążony wątek gry w pełni zajmował jeden rdzeń procesora. Ten komputer nie podaje obciążenia karty graficznej, a z perspektywy procesora obciążona karta graficzna wygląda tak samo.`,
+      memory: (share) =>
+        `Przez ${share} czasu pomiaru komputerowi zostawało mało wolnej pamięci. Przenosi on wtedy część pamięci na dysk, przez co gra się przycina.`,
+      none: 'Żaden podzespół nie pozostawał długo na granicy możliwości. Liczbę klatek na sekundę wyznaczał jej limit lub synchronizacja pionowa w menu „Ustawienia graficzne” albo komputer miał zapas mocy.',
+    },
+    fixLevel: {
+      low: 'Poziom grafiki „Niski” zmniejsza zasięg renderowania do 6 chunków i wyłącza chmury, cienie oraz gładkie oświetlenie, dzięki czemu każda klatka wymaga mniej pracy.',
+      medium:
+        'Poziom grafiki „Średni” zmniejsza zasięg renderowania do 10 chunków i rysuje płaskie chmury, dzięki czemu każda klatka wymaga mniej pracy.',
+      high: 'Poziom grafiki „Wysoki” rysuje więcej w każdej klatce.',
+    },
+    fixClose: 'Najpierw zamknij grę: zmiana zadziała od jej następnego uruchomienia.',
+    alreadyLow:
+      'Poziom grafiki to już „Niski”. Zamknięcie innych programów, które używają procesora lub karty graficznej, zostawi grze więcej mocy.',
+    shaders: [
+      'Jeśli shadery są włączone, najbardziej pomoże wyłączenie ich w grze. Klawisz jest podany na stronie „',
+      { page: 'controls', text: 'Sterowanie' },
+      '”.',
+    ],
+    memoryHas: (gameGb, computerGb) =>
+      `Gra ma ${gameGb}\u00a0GB z ${computerGb}\u00a0GB pamięci tego komputera.`,
+    memoryLeaves: (gb) =>
+      `Przy ${gb}\u00a0GB zostanie więcej pamięci dla systemu i innych programów.`,
+    closePrograms:
+      'Zamknięcie innych programów, na przykład przeglądarki internetowej, zostawi grze więcej pamięci.',
+    apply: (level) => `Zastosuj poziom „${level}”`,
+    giveMemory: (gb) => `Przydziel grze ${gb}\u00a0GB`,
+    applied: 'Zapisano. Zmiana zadziała od następnego uruchomienia gry.',
+    newCheck: 'Nowy pomiar',
+    readings: 'Odczyty',
+    readingsCount: (minutes, seconds) =>
+      plural(
+        seconds,
+        `${minutes}, co sekundę`,
+        `${minutes}, co ${seconds} sekundy`,
+        `${minutes}, co ${seconds} sekund`,
+      ),
+    lengthSeconds: (minutes, seconds) => `${minutes}\u00a0min ${seconds}\u00a0s`,
+    average: (average, peak) => `średnio ${average}, maksymalnie ${peak}`,
+    at: (time, value) => `w chwili ${time}: ${value}`,
+    saveReport: 'Zapisz raport',
+    saving: 'Zapisywanie',
+    saved: {
+      desktop: 'Zapisano na Pulpicie jako',
+      downloads: 'Zapisano w folderze Pobrane jako',
+    },
+    showReport: 'Pokaż w folderze',
+    separator: ', ',
+    sentences: (parts) => parts.join(' '),
+    foot: (span, facts) => `${span}. ${facts}.`,
+    span: (from, to) => `Od ${from} do ${to}`,
+    pack: (version) => `CosmioCraft ${version}`,
+    level: (level) => `poziom grafiki „${level}”`,
+    customLevel: 'niestandardowe ustawienia graficzne',
+    memoryOf: (gameGb, computerGb) => `${gameGb}\u00a0GB z ${computerGb}\u00a0GB`,
+    computerMemoryOnly: (gb) => `${gb}\u00a0GB pamięci`,
+    threads: (n) =>
+      plural(n, `${n} wątek procesora`, `${n} wątki procesora`, `${n} wątków procesora`),
+    endedEarly: 'zakończony przedwcześnie',
+    earlier: 'Wcześniejsze pomiary',
+    show: 'Pokaż',
+    back: 'Wstecz',
   },
 
   server: {

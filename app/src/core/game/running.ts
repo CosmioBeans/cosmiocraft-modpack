@@ -100,6 +100,30 @@ export async function checkGame(
   }
 }
 
+/**
+ * The process id of the game running from this game folder, on macOS and Linux, which name the processes that have
+ * its files open. null on Windows, and when the game isn't running or the system won't say.
+ */
+export async function findGamePid(
+  platform: Platform,
+  gameDir: string,
+  probe: SystemProbe,
+): Promise<number | null> {
+  const files = await gameFiles(gameDir);
+  if (files.length === 0 || platform === 'windows') return null;
+  const targets = await Promise.all(files.map((f) => realpath(f).catch(() => f)));
+  if (platform === 'mac') {
+    const result = await probe
+      .run('/usr/sbin/lsof', ['-w', '-F', 'pc', '--', ...targets])
+      .catch(() => null);
+    const found = parseLsof(result?.stdout ?? '').find((p) => p.pid !== probe.ownPid);
+    return found?.pid ?? null;
+  }
+  const wanted = new Set(targets);
+  const processes = await scanProc(probe);
+  return processes?.find((p) => p.files.some((file) => wanted.has(file)))?.pid ?? null;
+}
+
 /** The launchers that are open, including SKlauncher hidden in the system tray. */
 export async function checkLaunchers(dirs: UserDirs, probe: SystemProbe): Promise<LauncherCheck> {
   switch (dirs.platform) {

@@ -17,7 +17,10 @@
 //   game session: a sessão de jogo. game log: o registro do jogo.
 //   sign in: entrar na conta. download: baixar (verb), o download (noun). damaged: corrompido.
 //   release (on GitHub): a versão. problem report: o relatório de problema, made with "gerar".
-//   Check and repair: Verificar e reparar. Pages: Início, Controles, Extras e gráficos, Configurações, Ajuda.
+//   Check and repair: Verificar e reparar. Pages: Início, Guia do modpack, Capturas de tela, Controles, Extras e
+//     gráficos, Desempenho, Configurações, Ajuda.
+//   quest: a missão. quest book: o livro de missões. performance check: a análise (de desempenho). readings: as
+//     leituras. frame rate: a taxa de quadros. thread: a thread.
 //   the server operator: o administrador do servidor. Retry: Tentar novamente (button), tente novamente (sentence).
 //   Select: Selecionar. online, offline: as Brazilian players write them.
 //   CosmioCraft takes "o" inside a sentence (o CosmioCraft), as Brazilian Portuguese does with app names.
@@ -46,8 +49,11 @@ export const ptBR: Texts = {
   nav: {
     label: 'Páginas',
     home: 'Início',
+    guide: 'Guia do modpack',
+    screenshots: 'Capturas de tela',
     controls: 'Controles',
     extras: 'Extras e gráficos',
+    performance: 'Desempenho',
     settings: 'Configurações',
     help: 'Ajuda',
   },
@@ -674,7 +680,9 @@ export const ptBR: Texts = {
       slow: {
         question: 'Taxa de quadros baixa ou travamentos',
         answer: (gb) => [
-          'Selecione Baixo ou Médio em ',
+          'Uma análise em ',
+          { page: 'performance', text: 'Desempenho' },
+          ' indica qual parte limita a taxa de quadros. Selecione Baixo ou Médio em ',
           { page: 'extras', text: 'Extras e gráficos' },
           `. Se o jogo tiver menos de ${gb} GB de memória, aumente a memória em `,
           { page: 'settings', text: 'Configurações' },
@@ -697,6 +705,191 @@ export const ptBR: Texts = {
           `${key} ativa e desativa os shaders do Iris. Pressione ${key} novamente para voltar.`,
       },
     },
+  },
+
+  guide: {
+    title: 'Guia do modpack',
+    loading: 'Lendo os dados do modpack',
+    offline:
+      'Não foi possível baixar do GitHub os dados do modpack. Verifique a conexão com a internet e tente novamente.',
+    tryAgain: 'Tentar novamente',
+    installed: (version) => `CosmioCraft ${version}, a versão instalada.`,
+    latest: (version) =>
+      `CosmioCraft ${version}, a versão mais recente. O modpack ainda não está instalado.`,
+    view: 'Mostrar',
+    views: { mods: 'Mods', chapters: 'Capítulos de missões' },
+    mods: 'Mods',
+    modCount: (n) => plural(n, '1 mod', `${n} mods`),
+    libraries: 'Bibliotecas',
+    find: 'Procurar um mod',
+    findHint: 'Nome ou o que adiciona, por exemplo mochila',
+    noMatch: (words) => `Nenhum mod corresponde a “${words}”.`,
+    newIn: (version) => `Novo na versão ${version}`,
+    otherMods: 'Outros mods',
+    optional: 'Opcional: ativado e desativado em Extras e gráficos.',
+    library: 'Biblioteca: outros mods precisam dela; não adiciona nada por conta própria.',
+    page: 'Página do mod',
+    chapters: 'Capítulos de missões',
+    chapterCount: (chapters, quests) =>
+      `${plural(chapters, '1 capítulo', `${chapters} capítulos`)}, ${plural(quests, '1 missão', `${quests} missões`)}`,
+    questCount: (n) => plural(n, '1 missão', `${n} missões`),
+    bookNote: [
+      'No jogo, o livro de missões é aberto com a tecla indicada em ',
+      { page: 'controls', text: 'Controles' },
+      '. O servidor guarda o progresso das missões.',
+    ],
+    noBook: 'Esta versão do modpack não tem livro de missões.',
+    ungrouped: 'Capítulos',
+  },
+
+  screenshots: {
+    title: 'Capturas de tela',
+    loading: 'Lendo as capturas de tela',
+    failed: 'Não foi possível ler as capturas de tela.',
+    tryAgain: 'Tentar novamente',
+    notInstalled:
+      'Primeiro, instale o modpack em Início. Depois, as capturas de tela do jogo aparecem aqui.',
+    count: (n) => plural(n, '1 imagem', `${n} imagens`),
+    openFolder: 'Abrir pasta',
+    empty: 'Ainda não há capturas de tela. No jogo, F2 salva uma.',
+    emptyKey: (key) => `Ainda não há capturas de tela. No jogo, ${key} salva uma.`,
+    picture: (when) => `Captura de tela de ${when}`,
+    position: (n, total) => `${n} de ${total}`,
+    previous: 'Anterior',
+    next: 'Próxima',
+    all: 'Todas as capturas de tela',
+    copy: 'Copiar imagem',
+    copied: 'Copiada para a área de transferência.',
+    open: 'Abrir',
+    show: 'Mostrar na pasta',
+    trash: {
+      windows: 'Mover para a Lixeira',
+      mac: 'Mover para o Lixo',
+      linux: 'Mover para a Lixeira',
+    },
+    trashed: {
+      windows: 'Movida para a Lixeira.',
+      mac: 'Movida para o Lixo.',
+      linux: 'Movida para a Lixeira.',
+    },
+    unreadable: 'Não foi possível ler esta imagem.',
+    megabytes: (amount) => `${amount} MB`,
+    kilobytes: (amount) => `${amount} KB`,
+    keys: 'As teclas de seta passam para a imagem anterior ou a próxima; Esc volta para todas as capturas de tela.',
+  },
+
+  performance: {
+    title: 'Desempenho',
+    loading: 'Lendo os dados do jogo',
+    failed: 'Não foi possível ler a análise de desempenho.',
+    tryAgain: 'Tentar novamente',
+    notInstalled:
+      'Primeiro, instale o modpack em Início. Uma análise de desempenho registra o jogo enquanto ele está em execução.',
+    lead: 'Uma análise de desempenho registra o processador, a placa de vídeo e a memória enquanto se joga normalmente e, depois, indica o que limita a taxa de quadros e qual alteração ajuda.',
+    length: 'Duração',
+    minutes: (n) => plural(n, '1 minuto', `${n} minutos`),
+    gameRunning:
+      'O jogo está em execução. Durante a análise, jogue normalmente em um lugar movimentado: uma base, uma vila, um combate. O aplicativo pode ficar atrás do jogo.',
+    gameClosed: 'Inicie o jogo primeiro: a análise registra o jogo enquanto ele está em execução.',
+    gameUnknown:
+      'O aplicativo não consegue saber se o jogo está em execução. Se não estiver, inicie o jogo primeiro.',
+    start: 'Iniciar análise',
+    starting: 'Iniciando',
+    problems: {
+      'game-not-running':
+        'O jogo não está em execução com o modpack. Inicie o jogo e depois a análise.',
+      'cant-measure':
+        'Este computador não informou dados sobre a execução do jogo, por isso a análise não conseguiu registrá-lo. Os detalhes estão no registro do aplicativo.',
+      'not-installed': 'O modpack não está instalado nesta pasta do jogo.',
+      busy: 'Já há uma análise em andamento.',
+      'too-short':
+        'A análise terminou antes de reunir meio minuto de leituras, por isso não tem resultado.',
+    },
+    recording: 'Registrando',
+    elapsed: (done, total) => `${done} de ${total}`,
+    recordingNote:
+      'O resultado aparece quando a análise termina. Fechar o jogo encerra a análise antes, com o que foi registrado até então.',
+    now: 'Agora',
+    stop: 'Parar análise',
+    stopping: 'Parando',
+    thread: 'Processador (a thread do jogo com mais carga)',
+    graphics: 'Placa de vídeo',
+    gameMemory: 'Memória do jogo em uso',
+    computerMemory: 'Memória do computador em uso',
+    notRead: 'Não informado por este computador',
+    waiting: 'Primeira leitura em instantes',
+    gb: (amount) => `${amount} GB`,
+    gbOf: (used, total) => `${used} de ${total} GB`,
+    limits: {
+      processor: 'O processador limita a taxa de quadros',
+      graphics: 'A placa de vídeo limita a taxa de quadros',
+      'processor-or-graphics': 'O processador ou a placa de vídeo limita a taxa de quadros',
+      'computer-memory': 'O computador fica com pouca memória',
+      none: 'Nenhuma parte funcionou no limite',
+    },
+    why: {
+      processor: (share) =>
+        `Durante ${share} da análise, a thread do jogo com mais carga manteve um núcleo do processador totalmente ocupado: o jogo teve que esperar pelo processador.`,
+      graphicsAverage: (average) => `O uso médio da placa de vídeo foi de ${average}.`,
+      graphics: (share) =>
+        `Durante ${share} da análise, a placa de vídeo ficou em 90% ou mais: o jogo teve que esperar por ela.`,
+      threadAverage: (average) =>
+        `A thread do jogo com mais carga usou em média ${average} de um núcleo do processador.`,
+      processorOrGraphics: (share) =>
+        `Durante ${share} da análise, a thread do jogo com mais carga manteve um núcleo do processador totalmente ocupado. Este computador não informa o uso da placa de vídeo, e uma placa de vídeo sobrecarregada parece igual do ponto de vista do processador.`,
+      memory: (share) =>
+        `Durante ${share} da análise, o computador ficou com pouca memória livre. Nesse caso, ele passa memória para o disco, o que causa travamentos no jogo.`,
+      none: 'Nenhuma parte ficou no limite por muito tempo. A taxa de quadros foi definida pelo limite de quadros ou pela sincronização vertical nos Ajustes gráficos, ou o computador tinha capacidade de sobra.',
+    },
+    fixLevel: {
+      low: 'O nível gráfico Baixo reduz a distância de renderização para 6 chunks e desativa nuvens, sombras e iluminação suave, o que deixa menos trabalho para cada quadro.',
+      medium:
+        'O nível gráfico Médio reduz a distância de renderização para 10 chunks e desenha nuvens planas, o que deixa menos trabalho para cada quadro.',
+      high: 'O nível gráfico Alto desenha mais elementos em cada quadro.',
+    },
+    fixClose: 'Feche o jogo primeiro: a alteração vale a partir do próximo início.',
+    alreadyLow:
+      'O nível gráfico já está em Baixo. Fechar outros programas que usam o processador ou a placa de vídeo deixa mais recursos para o jogo.',
+    shaders: [
+      'Se os shaders estiverem ativados, desativá-los no jogo é o que mais ajuda. A tecla está em ',
+      { page: 'controls', text: 'Controles' },
+      '.',
+    ],
+    memoryHas: (gameGb, computerGb) =>
+      `O jogo tem ${gameGb} GB dos ${computerGb} GB deste computador.`,
+    memoryLeaves: (gb) => `Com ${gb} GB, sobra mais memória para o sistema e outros programas.`,
+    closePrograms: 'Fechar outros programas, como o navegador, deixa mais memória para o jogo.',
+    apply: (level) => `Aplicar nível ${level}`,
+    giveMemory: (gb) => `Atribuir ${gb} GB ao jogo`,
+    applied: 'Salvo. Vale a partir do próximo início do jogo.',
+    newCheck: 'Nova análise',
+    readings: 'Leituras',
+    readingsCount: (minutes, seconds) =>
+      plural(seconds, `${minutes}, uma por segundo`, `${minutes}, uma a cada ${seconds} segundos`),
+    lengthSeconds: (minutes, seconds) => `${minutes} min ${seconds} s`,
+    average: (average, peak) => `média ${average}, pico ${peak}`,
+    at: (time, value) => `aos ${time}: ${value}`,
+    saveReport: 'Salvar relatório',
+    saving: 'Salvando',
+    saved: {
+      desktop: 'Salvo na Área de Trabalho como',
+      downloads: 'Salvo na pasta Downloads como',
+    },
+    showReport: 'Mostrar na pasta',
+    separator: ', ',
+    sentences: (parts) => parts.join(' '),
+    foot: (span, facts) => `${span}. ${facts}.`,
+    span: (from, to) => `${from} até ${to}`,
+    pack: (version) => `CosmioCraft ${version}`,
+    level: (level) => `nível gráfico ${level}`,
+    customLevel: 'ajustes gráficos personalizados',
+    memoryOf: (gameGb, computerGb) => `${gameGb} GB de ${computerGb} GB`,
+    computerMemoryOnly: (gb) => `${gb} GB de memória`,
+    threads: (n) => plural(n, '1 thread de processador', `${n} threads de processador`),
+    endedEarly: 'encerrada antes do fim',
+    earlier: 'Análises anteriores',
+    show: 'Ver',
+    back: 'Voltar',
   },
 
   server: {

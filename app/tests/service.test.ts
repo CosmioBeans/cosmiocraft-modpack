@@ -1,7 +1,7 @@
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
-import { fakeHttp, tempFolder } from './helpers.ts';
+import { fakeHttp, quietParts, tempFolder } from './helpers.ts';
 import { userDirs } from '../src/core/game/folders.ts';
 import { readNbt } from '../src/core/game/nbt.ts';
 import { SERVERS_FILE } from '../src/core/game/server-list.ts';
@@ -38,6 +38,7 @@ async function service(overrides: Partial<ServiceParts> = {}) {
     reportFolders: { desktop: join(home, 'Desktop'), downloads: join(home, 'Downloads') },
     computer: { totalMemoryBytes: 16 * 1024 ** 3, cpuCores: 8, system: 'Windows_NT 10.0' },
     openLink,
+    ...quietParts(home),
     ...overrides,
   };
   return { handlers: createService(parts), getText, openLink, settings };

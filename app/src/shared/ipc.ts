@@ -2,11 +2,14 @@
 // passes on only these, and the main process checks every argument again: the screens are never trusted.
 import type {
   AppInfo,
+  CheckLength,
+  CheckStart,
   CleanupResult,
   ControlsState,
   ExtrasState,
   GraphicsLevel,
   GraphicsState,
+  GuideState,
   HelpState,
   InstallAnswers,
   InstallChoice,
@@ -18,10 +21,13 @@ import type {
   MemoryInfo,
   Outcome,
   PackStatus,
+  PerformanceCheck,
+  PerformanceState,
   PickedFolder,
   ReinstallInfo,
   ReinstallSummary,
   SavedReport,
+  ScreenshotsState,
   ServerStatus,
   Settings,
   TaskProgress,
@@ -91,6 +97,39 @@ export interface Requests {
   'graphics:set': { args: [level: GraphicsLevel]; result: Outcome<GraphicsState> };
   /** Sets the memory the launcher gives the game, in GB. */
   'memory:set': { args: [gb: number]; result: Outcome<MemoryInfo> };
+  /** The game folder's screenshots. The screens ask for each picture by its file name. */
+  'shots:list': { args: []; result: ScreenshotsState };
+  /** A small copy of a screenshot, as a data: address; null when it can't be read. */
+  'shots:thumbnail': { args: [name: string]; result: string | null };
+  /** The whole picture, as a data: address; null when it can't be read. */
+  'shots:picture': { args: [name: string]; result: string | null };
+  /** Puts the picture on the clipboard. */
+  'shots:copy': { args: [name: string]; result: Outcome<null> };
+  /** Opens the picture in the computer's own picture viewer. */
+  'shots:open': { args: [name: string]; result: Outcome<null> };
+  /** Shows the picture in the computer's file manager. */
+  'shots:show': { args: [name: string]; result: undefined };
+  /** Moves the picture to the Trash (the Recycle Bin on Windows); answers with the pictures left. */
+  'shots:trash': { args: [name: string]; result: Outcome<ScreenshotsState> };
+  'shots:open-folder': { args: []; result: Outcome<null> };
+  /** The performance check: a recording, the last result, earlier checks. Changes arrive as performance:state. */
+  'performance:get': { args: []; result: PerformanceState };
+  /** Starts recording the running game for a number of minutes. */
+  'performance:start': { args: [length: CheckLength]; result: CheckStart };
+  /** Ends the recording now; what was recorded so far gives the result. */
+  'performance:stop': { args: []; result: PerformanceState };
+  /** A finished check by id, with its readings; null when it is gone. */
+  'performance:check': { args: [id: string]; result: PerformanceCheck | null };
+  /** Puts the last result away, back to starting a check. */
+  'performance:close': { args: []; result: PerformanceState };
+  /** Saves a check's readings as a text file for whoever runs the server. */
+  'performance:save-report': { args: [id: string]; result: Outcome<SavedReport> };
+  /** Shows the last saved check report in the computer's file manager. */
+  'performance:show-report': { args: []; result: undefined };
+  /** The pack guide: the mods players have and the quest chapters. */
+  'guide:get': { args: []; result: GuideState };
+  /** Opens a mod's page, from the pack's data, in the player's browser. */
+  'guide:open-page': { args: [slug: string]; result: undefined };
 }
 
 export type Channel = keyof Requests;
@@ -131,6 +170,23 @@ const CHANNEL_SET: Record<Channel, true> = {
   'uninstall:run': true,
   'graphics:set': true,
   'memory:set': true,
+  'shots:list': true,
+  'shots:thumbnail': true,
+  'shots:picture': true,
+  'shots:copy': true,
+  'shots:open': true,
+  'shots:show': true,
+  'shots:trash': true,
+  'shots:open-folder': true,
+  'performance:get': true,
+  'performance:start': true,
+  'performance:stop': true,
+  'performance:check': true,
+  'performance:close': true,
+  'performance:save-report': true,
+  'performance:show-report': true,
+  'guide:get': true,
+  'guide:open-page': true,
 };
 
 export const CHANNELS = Object.keys(CHANNEL_SET) as readonly Channel[];
@@ -139,10 +195,14 @@ export function isChannel(value: unknown): value is Channel {
   return typeof value === 'string' && Object.hasOwn(CHANNEL_SET, value);
 }
 
-/** What the core tells the screens without being asked: progress while a long task runs, and the app's update. */
+/**
+ * What the core tells the screens without being asked: progress while a long task runs, the app's update, and the
+ * performance check as it records.
+ */
 export interface Events {
   'task:progress': TaskProgress;
   'app-update:state': AppUpdateState;
+  'performance:state': PerformanceState;
 }
 
 export type EventName = keyof Events;
@@ -150,6 +210,7 @@ export type EventName = keyof Events;
 const EVENT_SET: Record<EventName, true> = {
   'task:progress': true,
   'app-update:state': true,
+  'performance:state': true,
 };
 
 export const EVENT_NAMES = Object.keys(EVENT_SET) as readonly EventName[];

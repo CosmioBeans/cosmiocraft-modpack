@@ -160,6 +160,35 @@ describe('the pack data', () => {
     expect(readMods(mod({})).mods[0]?.fileName).toBe('plain.jar');
   });
 
+  it("reads each mod's line for the Pack guide, and whether it is a library", () => {
+    const plain = readMods(
+      mod({ about: ' Machines. ', about_es: 'Máquinas.', page: 'https://modrinth.com/mod/x' }),
+    );
+    expect(plain.mods[0]).toMatchObject({
+      about: { en: 'Machines.', es: 'Máquinas.' },
+      library: false,
+      page: 'https://modrinth.com/mod/x',
+    });
+    expect(readMods(mod({ library: true })).mods[0]?.library).toBe(true);
+    // Releases from before "library" say so in the notes.
+    expect(readMods(mod({ notes: 'Library for Chipped.' })).mods[0]?.library).toBe(true);
+    const odd = readMods(mod({ about: 42, page: 'http://example.com' })).mods[0];
+    expect(odd?.about.en).toBe('');
+    expect(odd?.page).toBe('');
+  });
+
+  it("has a line or a library mark for every mod in the pack's own list", () => {
+    const players = readMods(packTexts()['mods.json']).mods.filter(
+      (m) =>
+        (m.side === 'client' || m.side === 'both') &&
+        (m.status === 'included' || m.status === 'optional'),
+    );
+    expect(players.length).toBeGreaterThan(50);
+    for (const m of players) {
+      expect(m.library || (m.about.en !== '' && m.about.es !== ''), m.slug).toBe(true);
+    }
+  });
+
   it('refuses mods that are not https, have no checksum or size, or share a file name', () => {
     expect(problemOf(() => readMods(mod({ url: 'http://cdn.modrinth.com/plain.jar' })))).toBe(
       'bad-data',

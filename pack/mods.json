@@ -40,7 +40,9 @@
       "requires": [],
       "license": "MIT",
       "page": "https://modrinth.com/mod/ferrite-core",
-      "notes": "Lower memory. Useful on server and client."
+      "notes": "Lower memory. Useful on server and client.",
+      "about": "Lowers the memory the game uses.",
+      "about_es": "Reduce la memoria que usa el juego."
     },
     {
       "name": "ModernFix",
@@ -59,7 +61,9 @@
       "requires": [],
       "license": "LGPL-3.0-only",
       "page": "https://modrinth.com/mod/modernfix",
-      "notes": "Faster loading, lower memory. Useful on server and client."
+      "notes": "Faster loading, lower memory. Useful on server and client.",
+      "about": "Makes the game start faster and use less memory.",
+      "about_es": "Hace que el juego inicie más rápido y use menos memoria."
     },
     {
       "name": "Alternate Current",
@@ -249,7 +253,9 @@
       "requires": [],
       "license": "Unlicense",
       "page": "https://modrinth.com/mod/appleskin",
-      "notes": "Food values; on the server it keeps saturation display accurate."
+      "notes": "Food values; on the server it keeps saturation display accurate.",
+      "about": "Shows how much hunger and saturation each food restores.",
+      "about_es": "Muestra cuánta hambre y saturación recupera cada comida."
     },
     {
       "name": "Architectury API",
@@ -268,7 +274,8 @@
       "requires": [],
       "license": "LGPL-3.0-only",
       "page": "https://modrinth.com/mod/architectury-api",
-      "notes": "Library."
+      "notes": "Library.",
+      "library": true
     },
     {
       "name": "Artifacts",
@@ -287,7 +294,9 @@
       "requires": [],
       "license": "MIT",
       "page": "https://modrinth.com/mod/artifacts",
-      "notes": "Relics found while exploring."
+      "notes": "Relics found while exploring.",
+      "about": "Magic relics found while exploring, such as running shoes and a cloud in a bottle.",
+      "about_es": "Reliquias mágicas que se encuentran al explorar, como zapatillas para correr y una nube en una botella."
     },
     {
       "name": "Balm",
@@ -306,7 +315,8 @@
       "requires": [],
       "license": "LicenseRef-All-Rights-Reserved",
       "page": "https://modrinth.com/mod/balm",
-      "notes": "Library."
+      "notes": "Library.",
+      "library": true
     },
     {
       "name": "Better Combat",
@@ -328,7 +338,9 @@
       ],
       "license": "LicenseRef-All-Rights-Reserved",
       "page": "https://modrinth.com/mod/better-combat",
-      "notes": "Weapon swings and combos."
+      "notes": "Weapon swings and combos.",
+      "about": "Weapon attacks with swing animations, combos and a reach that depends on the weapon.",
+      "about_es": "Ataques con animaciones de golpe, combos y un alcance que depende del arma."
     },
     {
       "name": "Biomes O' Plenty",
@@ -350,7 +362,9 @@
       ],
       "license": "LicenseRef-All-Rights-Reserved",
       "page": "https://modrinth.com/mod/biomes-o-plenty",
-      "notes": "Biome overhaul (the only biome mod in the pack). Beta-labelled builds for 1.21.1."
+      "notes": "Biome overhaul (the only biome mod in the pack). Beta-labelled builds for 1.21.1.",
+      "about": "Dozens of new biomes, in the Nether too.",
+      "about_es": "Decenas de biomas nuevos, también en el Nether."
     },
     {
       "name": "Carry On",
@@ -369,7 +383,9 @@
       "requires": [],
       "license": "LGPL-3.0-only",
       "page": "https://modrinth.com/mod/carry-on",
-      "notes": "Pick up chests and animals."
+      "notes": "Pick up chests and animals.",
+      "about": "Picks up chests, blocks and animals to carry them elsewhere.",
+      "about_es": "Permite levantar cofres, bloques y animales para llevarlos a otro lugar."
     },
     {
       "name": "Cloth Config API",
@@ -388,7 +404,8 @@
       "requires": [],
       "license": "LGPL-3.0-only",
       "page": "https://modrinth.com/mod/cloth-config",
-      "notes": "Library required by More Culling."
+      "notes": "Library required by More Culling.",
+      "library": true
     },
     {
       "name": "Create",
@@ -407,7 +424,9 @@
       "requires": [],
       "license": "LicenseRef-Create-Mod-License",
       "page": "https://modrinth.com/mod/create",
-      "notes": "Machines and contraptions. Modrinth lists the client as optional, but it adds blocks, so every player needs it."
+      "notes": "Machines and contraptions. Modrinth lists the client as optional, but it adds blocks, so every player needs it.",
+      "about": "Machines, gears and moving contraptions that automate building, farming and crafting.",
+      "about_es": "Máquinas, engranajes y mecanismos móviles que automatizan la construcción, la agricultura y la fabricación."
     },
     {
       "name": "Curios API",
@@ -426,7 +445,8 @@
       "requires": [],
       "license": "LGPL-3.0-or-later",
       "page": "https://modrinth.com/mod/curios",
-      "notes": "Library."
+      "notes": "Library.",
+      "library": true
     },
     {
       "name": "Deeper and Darker",
@@ -445,7 +465,9 @@
       "requires": [],
       "license": "AGPL-3.0-only",
       "page": "https://modrinth.com/mod/deeperdarker",
-      "notes": "The Otherside dimension behind ancient cities."
+      "notes": "The Otherside dimension behind ancient cities.",
+      "about": "The Otherside, a dark dimension reached through the portal in ancient cities.",
+      "about_es": "El Otherside, una dimensión oscura a la que se llega por el portal de las ciudades antiguas."
     },
     {
       "name": "Farmer's Delight",
@@ -464,7 +486,9 @@
       "requires": [],
       "license": "MIT",
       "page": "https://modrinth.com/mod/farmers-delight",
-      "notes": "Cooking and farming."
+      "notes": "Cooking and farming.",
+      "about": "Cooking pots, cutting boards, new crops and many meals.",
+      "about_es": "Ollas, tablas de cortar, cultivos nuevos y muchas comidas."
     },
     {
       "name": "Friends&Foes (Forge/NeoForge)",
@@ -485,7 +509,9 @@
       ],
       "license": "CC-BY-NC-ND-4.0",
       "page": "https://modrinth.com/mod/friends-and-foes-forge",
-      "notes": "Mob-vote mobs (Neo/Forge build)."
+      "notes": "Mob-vote mobs (Neo/Forge build).",
+      "about": "The mobs from Minecraft's mob votes, such as the copper golem, the moobloom and the glare.",
+      "about_es": "Los mobs de las votaciones de Minecraft, como el gólem de cobre, el moobloom y el glare."
     },
     {
       "name": "Fzzy Config",
@@ -506,7 +532,8 @@
       ],
       "license": "LicenseRef-TDL-M",
       "page": "https://modrinth.com/mod/fzzy-config",
-      "notes": "Library."
+      "notes": "Library.",
+      "library": true
     },
     {
       "name": "Geckolib",
@@ -525,7 +552,8 @@
       "requires": [],
       "license": "MIT",
       "page": "https://modrinth.com/mod/geckolib",
-      "notes": "Library."
+      "notes": "Library.",
+      "library": true
     },
     {
       "name": "GlitchCore",
@@ -544,7 +572,8 @@
       "requires": [],
       "license": "LicenseRef-All-Rights-Reserved",
       "page": "https://modrinth.com/mod/glitchcore",
-      "notes": "Library."
+      "notes": "Library.",
+      "library": true
     },
     {
       "name": "Jade",
@@ -563,7 +592,9 @@
       "requires": [],
       "license": "CC-BY-NC-SA-4.0",
       "page": "https://modrinth.com/mod/jade",
-      "notes": "Shows what you're looking at; server part adds extra info."
+      "notes": "Shows what you're looking at; server part adds extra info.",
+      "about": "Shows the name and details of the block or mob under the crosshair.",
+      "about_es": "Muestra el nombre y los datos del bloque o mob al que apunta la mira."
     },
     {
       "name": "Kotlin for Forge",
@@ -582,7 +613,8 @@
       "requires": [],
       "license": "LGPL-2.1-only",
       "page": "https://modrinth.com/mod/kotlin-for-forge",
-      "notes": "Library."
+      "notes": "Library.",
+      "library": true
     },
     {
       "name": "KotlinLangForge",
@@ -601,7 +633,8 @@
       "requires": [],
       "license": "GPL-3.0-only",
       "page": "https://modrinth.com/mod/kotlin-lang-forge",
-      "notes": "Library."
+      "notes": "Library.",
+      "library": true
     },
     {
       "name": "L_Ender's Cataclysm",
@@ -623,7 +656,9 @@
       ],
       "license": "CC-BY-NC-ND-4.0",
       "page": "https://modrinth.com/mod/l_enders-cataclysm",
-      "notes": "Boss fights with real loot."
+      "notes": "Boss fights with real loot.",
+      "about": "Hard bosses in new structures, with unique weapons as loot.",
+      "about_es": "Jefes difíciles en estructuras nuevas, con armas únicas como botín."
     },
     {
       "name": "Lionfish-API",
@@ -642,7 +677,8 @@
       "requires": [],
       "license": "LGPL-3.0-only",
       "page": "https://modrinth.com/mod/lionfish-api",
-      "notes": "Library."
+      "notes": "Library.",
+      "library": true
     },
     {
       "name": "Lootr",
@@ -661,7 +697,9 @@
       "requires": [],
       "license": "LicenseRef-All-Rights-Reserved",
       "page": "https://modrinth.com/mod/lootr",
-      "notes": "Per-player loot chests, ideal for multiplayer exploring."
+      "notes": "Per-player loot chests, ideal for multiplayer exploring.",
+      "about": "Each player gets their own loot from every chest found while exploring.",
+      "about_es": "Cada jugador recibe su propio botín de cada cofre que se encuentra al explorar."
     },
     {
       "name": "Mowzie's Mobs",
@@ -682,7 +720,9 @@
       ],
       "license": "LicenseRef-Mowzies-Mobs-License",
       "page": "https://modrinth.com/mod/mowzies-mobs",
-      "notes": "Mini-bosses."
+      "notes": "Mini-bosses.",
+      "about": "Mini-bosses and creatures, such as the Ferrous Wroughtnaut and the Frostmaw.",
+      "about_es": "Minijefes y criaturas, como el Ferrous Wroughtnaut y el Frostmaw."
     },
     {
       "name": "Naturalist",
@@ -701,7 +741,9 @@
       "requires": [],
       "license": "LicenseRef-Custom",
       "page": "https://modrinth.com/mod/naturalist",
-      "notes": "Real-life animals."
+      "notes": "Real-life animals.",
+      "about": "Real-world animals, such as bears, deer, snakes and butterflies.",
+      "about_es": "Animales del mundo real, como osos, ciervos, serpientes y mariposas."
     },
     {
       "name": "owo-lib",
@@ -720,7 +762,8 @@
       "requires": [],
       "license": "MIT",
       "page": "https://modrinth.com/mod/owo-lib",
-      "notes": "Library."
+      "notes": "Library.",
+      "library": true
     },
     {
       "name": "playerAnimator",
@@ -739,7 +782,8 @@
       "requires": [],
       "license": "MIT",
       "page": "https://modrinth.com/mod/playeranimator",
-      "notes": "Library."
+      "notes": "Library.",
+      "library": true
     },
     {
       "name": "Quark",
@@ -760,7 +804,9 @@
       ],
       "license": "CC-BY-NC-SA-3.0",
       "page": "https://modrinth.com/mod/quark",
-      "notes": "Many vanilla-style additions."
+      "notes": "Many vanilla-style additions.",
+      "about": "Many small additions and tweaks in the style of the base game, for building, exploring and inventories.",
+      "about_es": "Muchos agregados y ajustes pequeños al estilo del juego base, para construir, explorar y manejar el inventario."
     },
     {
       "name": "Resourceful Lib",
@@ -779,7 +825,8 @@
       "requires": [],
       "license": "MIT",
       "page": "https://modrinth.com/mod/resourceful-lib",
-      "notes": "Library."
+      "notes": "Library.",
+      "library": true
     },
     {
       "name": "Simple Voice Chat",
@@ -798,7 +845,9 @@
       "requires": [],
       "license": "LicenseRef-All-Rights-Reserved",
       "page": "https://modrinth.com/mod/simple-voice-chat",
-      "notes": "Proximity voice chat. The server needs UDP port 24454 open (and forwarded, for players outside its network)."
+      "notes": "Proximity voice chat. The server needs UDP port 24454 open (and forwarded, for players outside its network).",
+      "about": "Voice chat with players nearby: voices get quieter with distance.",
+      "about_es": "Chat de voz con los jugadores cercanos: las voces se escuchan más bajo con la distancia."
     },
     {
       "name": "Simply Swords",
@@ -821,7 +870,9 @@
       ],
       "license": "LicenseRef-Custom",
       "page": "https://modrinth.com/mod/simply-swords",
-      "notes": "Weapon variety for Better Combat."
+      "notes": "Weapon variety for Better Combat.",
+      "about": "New weapon types, such as katanas, rapiers and scythes, and unique weapons found in chests.",
+      "about_es": "Tipos de armas nuevos, como katanas, estoques y guadañas, y armas únicas que se encuentran en cofres."
     },
     {
       "name": "Simply Tooltips",
@@ -843,7 +894,8 @@
       ],
       "license": "LicenseRef-Timefall-Development-License-1.2",
       "page": "https://modrinth.com/mod/simply-tooltips",
-      "notes": "Library."
+      "notes": "Library.",
+      "library": true
     },
     {
       "name": "Sophisticated Backpacks",
@@ -864,7 +916,9 @@
       ],
       "license": "LicenseRef-All-Rights-Reserved",
       "page": "https://modrinth.com/mod/sophisticated-backpacks",
-      "notes": "Upgradeable backpacks."
+      "notes": "Upgradeable backpacks.",
+      "about": "Backpacks with upgrades that pick up, sort and craft items.",
+      "about_es": "Mochilas con mejoras que recogen, ordenan y fabrican objetos."
     },
     {
       "name": "Sophisticated Core",
@@ -883,7 +937,8 @@
       "requires": [],
       "license": "LicenseRef-All-Rights-Reserved",
       "page": "https://modrinth.com/mod/sophisticated-core",
-      "notes": "Library."
+      "notes": "Library.",
+      "library": true
     },
     {
       "name": "TerraBlender",
@@ -902,7 +957,8 @@
       "requires": [],
       "license": "LGPL-3.0-only",
       "page": "https://modrinth.com/mod/terrablender",
-      "notes": "Library."
+      "notes": "Library.",
+      "library": true
     },
     {
       "name": "The Aether",
@@ -923,7 +979,9 @@
       ],
       "license": "LicenseRef-Custom",
       "page": "https://modrinth.com/mod/aether",
-      "notes": "The Aether sky dimension."
+      "notes": "The Aether sky dimension.",
+      "about": "The Aether, a sky dimension of floating islands reached through a glowstone portal.",
+      "about_es": "El Aether, una dimensión en el cielo con islas flotantes, a la que se llega por un portal de piedra luminosa."
     },
     {
       "name": "VeinMiner",
@@ -944,7 +1002,9 @@
       ],
       "license": "AGPL-3.0-only",
       "page": "https://modrinth.com/mod/veinminer",
-      "notes": "Base mod for VeinMiner Enchantment; the client part gives the key binding."
+      "notes": "Base mod for VeinMiner Enchantment; the client part gives the key binding.",
+      "about": "With the Vein Miner enchantment on a pickaxe, breaking one ore breaks the whole vein.",
+      "about_es": "Con el encantamiento Vein Miner en un pico, romper un mineral rompe toda la veta."
     },
     {
       "name": "Waystones",
@@ -965,7 +1025,9 @@
       ],
       "license": "LicenseRef-All-Rights-Reserved",
       "page": "https://modrinth.com/mod/waystones",
-      "notes": "Teleport network."
+      "notes": "Teleport network.",
+      "about": "Waystones in villages and built by players, for teleporting between them.",
+      "about_es": "Piedras de teletransporte que aparecen en aldeas o que construyen los jugadores, para viajar entre ellas."
     },
     {
       "name": "Zeta",
@@ -984,7 +1046,8 @@
       "requires": [],
       "license": "CC-BY-NC-SA-3.0",
       "page": "https://modrinth.com/mod/zeta",
-      "notes": "Library."
+      "notes": "Library.",
+      "library": true
     },
     {
       "name": "3D Skin Layers",
@@ -1003,7 +1066,9 @@
       "requires": [],
       "license": "LicenseRef-tr7zw-Protective-License",
       "page": "https://modrinth.com/mod/3dskinlayers",
-      "notes": "3D outer skin layer."
+      "notes": "3D outer skin layer.",
+      "about": "Draws the outer layer of player skins in 3D.",
+      "about_es": "Dibuja en 3D la capa exterior de las skins de los jugadores."
     },
     {
       "name": "Advancement Plaques",
@@ -1024,7 +1089,9 @@
       ],
       "license": "CC-BY-NC-ND-4.0",
       "page": "https://modrinth.com/mod/advancement-plaques",
-      "notes": "Advancement pop-ups."
+      "notes": "Advancement pop-ups.",
+      "about": "Shows advancements as a plaque at the top of the screen.",
+      "about_es": "Muestra los progresos en una placa arriba de la pantalla."
     },
     {
       "name": "AmbientSounds",
@@ -1045,7 +1112,9 @@
       ],
       "license": "LGPL-3.0-only",
       "page": "https://modrinth.com/mod/ambientsounds",
-      "notes": "Ambient biome sounds."
+      "notes": "Ambient biome sounds.",
+      "about": "Ambient sounds for each biome, time of day and weather.",
+      "about_es": "Sonidos ambientales según el bioma, la hora del día y el clima."
     },
     {
       "name": "BadOptimizations",
@@ -1064,7 +1133,9 @@
       "requires": [],
       "license": "ISC",
       "page": "https://modrinth.com/mod/badoptimizations",
-      "notes": "Small CPU savings."
+      "notes": "Small CPU savings.",
+      "about": "Small optimizations that save processor time each frame.",
+      "about_es": "Optimizaciones pequeñas que ahorran tiempo de procesador en cada fotograma."
     },
     {
       "name": "Bookshelf",
@@ -1083,7 +1154,8 @@
       "requires": [],
       "license": "LGPL-2.1-only",
       "page": "https://modrinth.com/mod/bookshelf-lib",
-      "notes": "Library."
+      "notes": "Library.",
+      "library": true
     },
     {
       "name": "Chat Animation [Smooth Chat]",
@@ -1102,7 +1174,9 @@
       "requires": [],
       "license": "MIT",
       "page": "https://modrinth.com/mod/chatanimation",
-      "notes": "Smooth chat animation (cosmetic)."
+      "notes": "Smooth chat animation (cosmetic).",
+      "about": "Chat messages slide in smoothly.",
+      "about_es": "Los mensajes del chat aparecen con una animación suave."
     },
     {
       "name": "CreativeCore",
@@ -1121,7 +1195,8 @@
       "requires": [],
       "license": "LGPL-3.0-only",
       "page": "https://modrinth.com/mod/creativecore",
-      "notes": "Library."
+      "notes": "Library.",
+      "library": true
     },
     {
       "name": "Dynamic FPS",
@@ -1140,7 +1215,9 @@
       "requires": [],
       "license": "MIT",
       "page": "https://modrinth.com/mod/dynamic-fps",
-      "notes": "Lowers FPS when the game is in the background or idle."
+      "notes": "Lowers FPS when the game is in the background or idle.",
+      "about": "Lowers the frame rate while the game is in the background or idle, to save power.",
+      "about_es": "Baja la tasa de fotogramas cuando el juego está en segundo plano o inactivo, para ahorrar energía."
     },
     {
       "name": "Enchantment Descriptions",
@@ -1162,7 +1239,9 @@
       ],
       "license": "LGPL-2.1-only",
       "page": "https://modrinth.com/mod/enchantment-descriptions",
-      "notes": "Explains enchantments in tooltips."
+      "notes": "Explains enchantments in tooltips.",
+      "about": "Explains what each enchantment does, in its tooltip.",
+      "about_es": "Explica qué hace cada encantamiento, en su texto emergente."
     },
     {
       "name": "Entity Culling",
@@ -1181,7 +1260,9 @@
       "requires": [],
       "license": "LicenseRef-tr7zw-Protective-License",
       "page": "https://modrinth.com/mod/entityculling",
-      "notes": "Skips drawing mobs and block entities you can't see."
+      "notes": "Skips drawing mobs and block entities you can't see.",
+      "about": "Skips drawing mobs and block entities that are out of sight.",
+      "about_es": "Omite dibujar los mobs y las entidades de bloque que no están a la vista."
     },
     {
       "name": "Iceberg",
@@ -1200,7 +1281,8 @@
       "requires": [],
       "license": "CC-BY-NC-ND-4.0",
       "page": "https://modrinth.com/mod/iceberg",
-      "notes": "Library."
+      "notes": "Library.",
+      "library": true
     },
     {
       "name": "ImmediatelyFast",
@@ -1219,7 +1301,9 @@
       "requires": [],
       "license": "LGPL-3.0-or-later",
       "page": "https://modrinth.com/mod/immediatelyfast",
-      "notes": "Faster HUD, text, item and entity drawing."
+      "notes": "Faster HUD, text, item and entity drawing.",
+      "about": "Draws the HUD, text, items and entities faster.",
+      "about_es": "Dibuja más rápido la interfaz, el texto, los objetos y las entidades."
     },
     {
       "name": "Just Enough Items (JEI)",
@@ -1240,7 +1324,9 @@
       ],
       "license": "MIT",
       "page": "https://modrinth.com/mod/jei",
-      "notes": "Recipe viewer."
+      "notes": "Recipe viewer.",
+      "about": "Lists every item with its recipes and uses.",
+      "about_es": "Muestra todos los objetos con sus recetas y usos."
     },
     {
       "name": "MezzConfig",
@@ -1259,7 +1345,8 @@
       "requires": [],
       "license": "MIT",
       "page": "https://modrinth.com/mod/mezzconfig",
-      "notes": "Library."
+      "notes": "Library.",
+      "library": true
     },
     {
       "name": "More Culling",
@@ -1280,7 +1367,9 @@
       ],
       "license": "GPL-3.0-only",
       "page": "https://modrinth.com/mod/moreculling",
-      "notes": "Skips more hidden things (leaves, faces, item frames). Needs Cloth Config API."
+      "notes": "Skips more hidden things (leaves, faces, item frames). Needs Cloth Config API.",
+      "about": "Skips drawing more hidden things, such as leaf faces and item frames.",
+      "about_es": "Omite dibujar más cosas ocultas, como caras de hojas y marcos."
     },
     {
       "name": "Mouse Tweaks",
@@ -1299,7 +1388,9 @@
       "requires": [],
       "license": "BSD-3-Clause",
       "page": "https://modrinth.com/mod/mouse-tweaks",
-      "notes": "Inventory mouse shortcuts."
+      "notes": "Inventory mouse shortcuts.",
+      "about": "Mouse shortcuts for moving items in inventories.",
+      "about_es": "Atajos del mouse para mover objetos en los inventarios."
     },
     {
       "name": "MRU",
@@ -1318,7 +1409,8 @@
       "requires": [],
       "license": "LicenseRef-All-Rights-Reserved",
       "page": "https://modrinth.com/mod/mru",
-      "notes": "Library."
+      "notes": "Library.",
+      "library": true
     },
     {
       "name": "Prickle",
@@ -1337,7 +1429,8 @@
       "requires": [],
       "license": "LGPL-2.1-only",
       "page": "https://modrinth.com/mod/prickle",
-      "notes": "Library."
+      "notes": "Library.",
+      "library": true
     },
     {
       "name": "Sodium",
@@ -1356,7 +1449,9 @@
       "requires": [],
       "license": "LicenseRef-Polyform-Shield-1.0.0",
       "page": "https://modrinth.com/mod/sodium",
-      "notes": "Renderer rewrite: biggest FPS gain. Check content mods for Sodium compatibility."
+      "notes": "Renderer rewrite: biggest FPS gain. Check content mods for Sodium compatibility.",
+      "about": "A faster renderer: the biggest frame rate gain in the pack.",
+      "about_es": "Un motor de renderizado más rápido: la mayor mejora de tasa de fotogramas del pack."
     },
     {
       "name": "Sodium Dynamic Lights",
@@ -1420,7 +1515,9 @@
       ],
       "license": "LGPL-3.0-only",
       "page": "https://modrinth.com/mod/sodium-shadowy-path-blocks",
-      "notes": "Shaded path blocks (cosmetic)."
+      "notes": "Shaded path blocks (cosmetic).",
+      "about": "Gives dirt paths their shading back with Sodium.",
+      "about_es": "Devuelve la sombra a los caminos de tierra con Sodium."
     },
     {
       "name": "Sound Physics Remastered",
@@ -1439,7 +1536,9 @@
       "requires": [],
       "license": "GPL-3.0-only",
       "page": "https://modrinth.com/mod/sound-physics-remastered",
-      "notes": "Realistic reverb/occlusion; integrates with Simple Voice Chat. NeoForge 1.21.1 builds are beta-labelled."
+      "notes": "Realistic reverb/occlusion; integrates with Simple Voice Chat. NeoForge 1.21.1 builds are beta-labelled.",
+      "about": "Realistic echo, and sounds muffled by walls and caves.",
+      "about_es": "Eco realista y sonidos amortiguados por paredes y cuevas."
     },
     {
       "name": "Sounds",
@@ -1461,7 +1560,9 @@
       ],
       "license": "LicenseRef-All-Rights-Reserved",
       "page": "https://modrinth.com/mod/sound",
-      "notes": "'Sounds': UI and interaction sounds."
+      "notes": "'Sounds': UI and interaction sounds.",
+      "about": "New sounds for the interface, items and blocks.",
+      "about_es": "Sonidos nuevos para la interfaz, los objetos y los bloques."
     },
     {
       "name": "Xaero's Minimap",
@@ -1480,7 +1581,9 @@
       "requires": [],
       "license": "LicenseRef-All-Rights-Reserved",
       "page": "https://modrinth.com/mod/xaeros-minimap",
-      "notes": "Minimap."
+      "notes": "Minimap.",
+      "about": "A minimap in a corner of the screen, with waypoints.",
+      "about_es": "Un minimapa en una esquina de la pantalla, con puntos de ruta."
     },
     {
       "name": "Xaero's World Map",
@@ -1499,7 +1602,9 @@
       "requires": [],
       "license": "LicenseRef-All-Rights-Reserved",
       "page": "https://modrinth.com/mod/xaeros-world-map",
-      "notes": "Full-screen world map."
+      "notes": "Full-screen world map.",
+      "about": "A full-screen map of everything explored.",
+      "about_es": "Un mapa en pantalla completa de todo lo explorado."
     },
     {
       "name": "YetAnotherConfigLib (YACL)",
@@ -1518,7 +1623,8 @@
       "requires": [],
       "license": "LGPL-3.0-or-later",
       "page": "https://modrinth.com/mod/yacl",
-      "notes": "Library."
+      "notes": "Library.",
+      "library": true
     },
     {
       "name": "Cristel Lib",
@@ -1907,7 +2013,9 @@
       "requires": [],
       "license": "LGPL-3.0-only",
       "page": "https://modrinth.com/mod/distanthorizons",
-      "notes": "Shows terrain far past your render distance. Needs a capable graphics card and more memory."
+      "notes": "Shows terrain far past your render distance. Needs a capable graphics card and more memory.",
+      "about": "Shows terrain far past the render distance. Needs a capable graphics card and more memory.",
+      "about_es": "Muestra el terreno mucho más allá de la distancia de renderizado. Necesita una buena placa de video y más memoria."
     },
     {
       "name": "Iris Shaders",
@@ -1928,7 +2036,9 @@
       ],
       "license": "LGPL-3.0-only",
       "page": "https://modrinth.com/mod/iris",
-      "notes": "Shaders; K turns them on and off. Costs frame rate, so it needs a capable graphics card."
+      "notes": "Shaders; K turns them on and off. Costs frame rate, so it needs a capable graphics card.",
+      "about": "Shaders for lighting, shadows and reflections. They cost frame rate; a key turns them on and off.",
+      "about_es": "Shaders para la iluminación, las sombras y los reflejos. Bajan la tasa de fotogramas; una tecla los activa y desactiva."
     },
     {
       "name": "Reese's Sodium Options",
@@ -1970,7 +2080,9 @@
       ],
       "license": "LGPL-3.0-only",
       "page": "https://modrinth.com/mod/sodium-extra",
-      "notes": "More video settings."
+      "notes": "More video settings.",
+      "about": "More video settings, such as hiding fog, particles or animations.",
+      "about_es": "Más opciones de video, como ocultar la niebla, las partículas o las animaciones."
     },
     {
       "name": "LambDynamicLights - Dynamic Lights",
@@ -2008,7 +2120,9 @@
       "requires": [],
       "license": "LGPL-3.0-only",
       "page": "https://modrinth.com/mod/open-parties-and-claims",
-      "notes": "Land claims, protection and parties; claim chunks right on Xaero's World Map. Modrinth says the client part is optional; on both so map claiming and the party screen work. Every NeoForge build is beta."
+      "notes": "Land claims, protection and parties; claim chunks right on Xaero's World Map. Modrinth says the client part is optional; on both so map claiming and the party screen work. Every NeoForge build is beta.",
+      "about": "Land claims that protect builds, shared with a party; chunks are claimed on the world map.",
+      "about_es": "Reclamo de terrenos que protege las construcciones y se comparte con el grupo; los chunks se reclaman en el mapa del mundo."
     },
     {
       "name": "Explorer's Compass",
@@ -2027,7 +2141,9 @@
       "requires": [],
       "license": "CC-BY-NC-SA-4.0",
       "page": "https://modrinth.com/mod/explorers-compass",
-      "notes": "A compass that finds structures (searches run on the server)."
+      "notes": "A compass that finds structures (searches run on the server).",
+      "about": "A compass that finds the nearest structure of a chosen kind.",
+      "about_es": "Una brújula que encuentra la estructura más cercana del tipo elegido."
     },
     {
       "name": "Nature's Compass",
@@ -2046,7 +2162,9 @@
       "requires": [],
       "license": "CC-BY-NC-SA-4.0",
       "page": "https://modrinth.com/mod/natures-compass",
-      "notes": "A compass that finds biomes (searches run on the server)."
+      "notes": "A compass that finds biomes (searches run on the server).",
+      "about": "A compass that finds the nearest biome of a chosen kind.",
+      "about_es": "Una brújula que encuentra el bioma más cercano del tipo elegido."
     },
     {
       "name": "CorgiLib",
@@ -2065,7 +2183,8 @@
       "requires": [],
       "license": "LGPL-3.0-only",
       "page": "https://modrinth.com/mod/corgilib",
-      "notes": "Library for Enhanced Celestials 2."
+      "notes": "Library for Enhanced Celestials 2.",
+      "library": true
     },
     {
       "name": "Data Anchor",
@@ -2084,7 +2203,8 @@
       "requires": [],
       "license": "MPL-2.0",
       "page": "https://modrinth.com/mod/data-anchor",
-      "notes": "Library for Enhanced Celestials 2."
+      "notes": "Library for Enhanced Celestials 2.",
+      "library": true
     },
     {
       "name": "Enhanced Celestials 2: Core",
@@ -2106,7 +2226,9 @@
       ],
       "license": "LicenseRef-All-Rights-Reserved",
       "page": "https://modrinth.com/mod/enhanced-celestials-2-core",
-      "notes": "Lunar events (blood moon, harvest moon...); the events themselves come from Default Lunar Events."
+      "notes": "Lunar events (blood moon, harvest moon...); the events themselves come from Default Lunar Events.",
+      "about": "Lunar events, such as blood moons and harvest moons, that change the night.",
+      "about_es": "Eventos lunares, como la luna de sangre y la luna de cosecha, que cambian la noche."
     },
     {
       "name": "Enhanced Celestials 2: Default Lunar Events",
@@ -2129,7 +2251,9 @@
       ],
       "license": "LicenseRef-All-Rights-Reserved",
       "page": "https://modrinth.com/mod/enhanced-celestials-2-default-lunar-events",
-      "notes": "The standard lunar events for Enhanced Celestials 2."
+      "notes": "The standard lunar events for Enhanced Celestials 2.",
+      "about": "The standard set of lunar events for Enhanced Celestials.",
+      "about_es": "El conjunto estándar de eventos lunares de Enhanced Celestials."
     },
     {
       "name": "Structory",
@@ -2186,7 +2310,8 @@
       "requires": [],
       "license": "LicenseRef-LGPL-with-additional-dependency-clause",
       "page": "https://modrinth.com/mod/moonlight",
-      "notes": "Library for Supplementaries."
+      "notes": "Library for Supplementaries.",
+      "library": true
     },
     {
       "name": "Supplementaries",
@@ -2207,7 +2332,9 @@
       ],
       "license": "LicenseRef-Supplementaries-Team-License",
       "page": "https://modrinth.com/mod/supplementaries",
-      "notes": "Decoration and gadgets: jars, signposts, notice boards, flags, slingshots and more. About 16 MB with Moonlight."
+      "notes": "Decoration and gadgets: jars, signposts, notice boards, flags, slingshots and more. About 16 MB with Moonlight.",
+      "about": "Decorations and gadgets: jars, signposts, notice boards, flags, slingshots and more.",
+      "about_es": "Decoración y artefactos: frascos, carteles indicadores, tablones de anuncios, banderas, hondas y más."
     },
     {
       "name": "FallingTree",
@@ -2245,7 +2372,9 @@
       "requires": [],
       "license": "MIT",
       "page": "https://modrinth.com/mod/ping-wheel",
-      "notes": "Ping a spot or mob for everyone to see (hold the ping key, default mouse wheel / middle button; check Controls). Only beta builds exist for NeoForge 1.21.1."
+      "notes": "Ping a spot or mob for everyone to see (hold the ping key, default mouse wheel / middle button; check Controls). Only beta builds exist for NeoForge 1.21.1.",
+      "about": "Marks a spot or mob with a ping that other players see.",
+      "about_es": "Marca un lugar o un mob con un aviso que ven los demás jugadores."
     },
     {
       "name": "FTB Library",
@@ -2266,7 +2395,8 @@
       ],
       "license": "All Rights Reserved",
       "page": "https://github.com/FTBTeam/FTB-Library",
-      "notes": "Library for FTB Teams and FTB Quests (their config screens and the buttons on the inventory screen). Not on Modrinth: only on CurseForge and FTB's own Maven (maven.ftb.dev). An exception to the Modrinth-first rule: every copy is downloaded straight from FTB's Maven (nothing is re-hosted), and the SHA-512 here matches the Maven's own .sha512 file. Its metadata needs NeoForge 21.1+, Minecraft 1.21.1 and Architectury 13.0.11+ (the pack has 13.0.12)."
+      "notes": "Library for FTB Teams and FTB Quests (their config screens and the buttons on the inventory screen). Not on Modrinth: only on CurseForge and FTB's own Maven (maven.ftb.dev). An exception to the Modrinth-first rule: every copy is downloaded straight from FTB's Maven (nothing is re-hosted), and the SHA-512 here matches the Maven's own .sha512 file. Its metadata needs NeoForge 21.1+, Minecraft 1.21.1 and Architectury 13.0.11+ (the pack has 13.0.12).",
+      "library": true
     },
     {
       "name": "FTB Teams",
@@ -2288,7 +2418,9 @@
       ],
       "license": "All Rights Reserved",
       "page": "https://github.com/FTBTeam/FTB-Teams",
-      "notes": "Parties for FTB Quests: party members share quest progress. Open Parties and Claims uses these parties too (primaryPartySystem = ftb_teams on the server). Players make a party with the inventory button or /ftbteams party create <name>. Not on Modrinth: only on CurseForge and FTB's own Maven (maven.ftb.dev). An exception to the Modrinth-first rule: every copy is downloaded straight from FTB's Maven (nothing is re-hosted), and the SHA-512 here matches the Maven's own .sha512 file. Its metadata needs NeoForge 21.1+, Minecraft 1.21.1 and Architectury 13.0.11+ (the pack has 13.0.12)."
+      "notes": "Parties for FTB Quests: party members share quest progress. Open Parties and Claims uses these parties too (primaryPartySystem = ftb_teams on the server). Players make a party with the inventory button or /ftbteams party create <name>. Not on Modrinth: only on CurseForge and FTB's own Maven (maven.ftb.dev). An exception to the Modrinth-first rule: every copy is downloaded straight from FTB's Maven (nothing is re-hosted), and the SHA-512 here matches the Maven's own .sha512 file. Its metadata needs NeoForge 21.1+, Minecraft 1.21.1 and Architectury 13.0.11+ (the pack has 13.0.12).",
+      "about": "Teams whose members share quest progress and land claims.",
+      "about_es": "Equipos cuyos miembros comparten el progreso de las misiones y los terrenos reclamados."
     },
     {
       "name": "FTB Quests",
@@ -2311,7 +2443,9 @@
       ],
       "license": "All Rights Reserved",
       "page": "https://github.com/FTBTeam/FTB-Quests",
-      "notes": "The quest book (chosen over Questlog and Odyssey Quests 2.0.3, which crashes players on a dedicated server). The quests are written in pack/quests/ and built by tools/build-quests.py; the server updater installs them in config/ftbquests/quests/, and the server sends them to players. Open with Alt+J or the button on the inventory screen. Not on Modrinth: only on CurseForge and FTB's own Maven (maven.ftb.dev). An exception to the Modrinth-first rule: every copy is downloaded straight from FTB's Maven (nothing is re-hosted), and the SHA-512 here matches the Maven's own .sha512 file. Its metadata needs NeoForge 21.1+, Minecraft 1.21.1 and Architectury 13.0.11+ (the pack has 13.0.12)."
+      "notes": "The quest book (chosen over Questlog and Odyssey Quests 2.0.3, which crashes players on a dedicated server). The quests are written in pack/quests/ and built by tools/build-quests.py; the server updater installs them in config/ftbquests/quests/, and the server sends them to players. Open with Alt+J or the button on the inventory screen. Not on Modrinth: only on CurseForge and FTB's own Maven (maven.ftb.dev). An exception to the Modrinth-first rule: every copy is downloaded straight from FTB's Maven (nothing is re-hosted), and the SHA-512 here matches the Maven's own .sha512 file. Its metadata needs NeoForge 21.1+, Minecraft 1.21.1 and Architectury 13.0.11+ (the pack has 13.0.12).",
+      "about": "The quest book, with the pack's chapters and rewards.",
+      "about_es": "El libro de misiones, con los capítulos y las recompensas del pack."
     },
     {
       "name": "Handcrafted",
@@ -2332,7 +2466,9 @@
       ],
       "license": "LicenseRef-Terrarium-Licence",
       "page": "https://modrinth.com/mod/handcrafted",
-      "notes": "Furniture: chairs, tables, couches, beds, shelves, counters and more. About 7 MB."
+      "notes": "Furniture: chairs, tables, couches, beds, shelves, counters and more. About 7 MB.",
+      "about": "Furniture: chairs, tables, couches, beds, shelves, counters and more.",
+      "about_es": "Muebles: sillas, mesas, sillones, camas, estantes, mesadas y más."
     },
     {
       "name": "Macaw's Furniture",
@@ -2351,7 +2487,9 @@
       "requires": [],
       "license": "LicenseRef-All-Rights-Reserved",
       "page": "https://modrinth.com/mod/macaws-furniture",
-      "notes": "Furniture in every wood type: desks, wardrobes, kitchens."
+      "notes": "Furniture in every wood type: desks, wardrobes, kitchens.",
+      "about": "Furniture in every wood type: desks, wardrobes and kitchens.",
+      "about_es": "Muebles en todos los tipos de madera: escritorios, roperos y cocinas."
     },
     {
       "name": "Macaw's Windows",
@@ -2370,7 +2508,9 @@
       "requires": [],
       "license": "LicenseRef-All-Rights-Reserved",
       "page": "https://modrinth.com/mod/macaws-windows",
-      "notes": "Windows, shutters, curtains and blinds."
+      "notes": "Windows, shutters, curtains and blinds.",
+      "about": "Windows, shutters, curtains and blinds.",
+      "about_es": "Ventanas, postigos, cortinas y persianas."
     },
     {
       "name": "Macaw's Roofs",
@@ -2389,7 +2529,9 @@
       "requires": [],
       "license": "LicenseRef-All-Rights-Reserved",
       "page": "https://modrinth.com/mod/macaws-roofs",
-      "notes": "Roof blocks in many shapes and materials."
+      "notes": "Roof blocks in many shapes and materials.",
+      "about": "Roof blocks in many shapes and materials.",
+      "about_es": "Bloques de techo en muchas formas y materiales."
     },
     {
       "name": "Another Furniture",
@@ -2408,7 +2550,9 @@
       "requires": [],
       "license": "LicenseRef-Custom",
       "page": "https://modrinth.com/mod/another-furniture",
-      "notes": "More furniture: chairs, benches, shelves, planter boxes, lamps."
+      "notes": "More furniture: chairs, benches, shelves, planter boxes, lamps.",
+      "about": "More furniture: chairs, benches, shelves, planter boxes and lamps.",
+      "about_es": "Más muebles: sillas, bancos, estantes, maceteros y lámparas."
     },
     {
       "name": "Amendments",
@@ -2429,7 +2573,9 @@
       ],
       "license": "LicenseRef-Supplementaries-Team-License-1.1",
       "page": "https://modrinth.com/mod/amendments",
-      "notes": "From the Supplementaries team: tweaks to vanilla blocks (lanterns on walls, candles on skulls, mixing in cauldrons and more). Its features can be switched off one by one in its config."
+      "notes": "From the Supplementaries team: tweaks to vanilla blocks (lanterns on walls, candles on skulls, mixing in cauldrons and more). Its features can be switched off one by one in its config.",
+      "about": "Tweaks to blocks of the base game, such as lanterns on walls, candles on skulls and mixing in cauldrons.",
+      "about_es": "Cambios a bloques del juego base, como faroles en las paredes, velas sobre calaveras y mezclas en calderos."
     },
     {
       "name": "Athena",
@@ -2448,7 +2594,8 @@
       "requires": [],
       "license": "MIT",
       "page": "https://modrinth.com/mod/athena-ctm",
-      "notes": "Library for Chipped: connected textures. Its own file says it is needed on the client only."
+      "notes": "Library for Chipped: connected textures. Its own file says it is needed on the client only.",
+      "library": true
     },
     {
       "name": "Chipped",
@@ -2470,7 +2617,9 @@
       ],
       "license": "LicenseRef-All-Rights-Reserved",
       "page": "https://modrinth.com/mod/chipped",
-      "notes": "Hundreds of decorative variants of vanilla blocks, made at its workbenches. The biggest of the new mods (about 15 MB) and the one to drop first if 8 GB PCs struggle."
+      "notes": "Hundreds of decorative variants of vanilla blocks, made at its workbenches. The biggest of the new mods (about 15 MB) and the one to drop first if 8 GB PCs struggle.",
+      "about": "Hundreds of decorative variants of the base game's blocks, made at its workbenches.",
+      "about_es": "Cientos de variantes decorativas de los bloques del juego base, que se hacen en sus mesas de trabajo."
     },
     {
       "name": "Cultural Delights",
@@ -2491,7 +2640,9 @@
       ],
       "license": "LicenseRef-All-Rights-Reserved",
       "page": "https://modrinth.com/mod/cultural-delights",
-      "notes": "Farmer's Delight add-on: new crops (avocados, cucumbers, eggplants, corn) and dishes."
+      "notes": "Farmer's Delight add-on: new crops (avocados, cucumbers, eggplants, corn) and dishes.",
+      "about": "New crops, such as avocados, cucumbers, eggplants and corn, and dishes made from them.",
+      "about_es": "Cultivos nuevos, como paltas, pepinos, berenjenas y choclo, y platos hechos con ellos."
     },
     {
       "name": "Ocean's Delight",
@@ -2510,7 +2661,9 @@
       "requires": [],
       "license": "MIT",
       "page": "https://modrinth.com/mod/oceans-delight",
-      "notes": "Farmer's Delight add-on: seafood dishes from squid and guardians."
+      "notes": "Farmer's Delight add-on: seafood dishes from squid and guardians.",
+      "about": "Seafood dishes made from squid and guardians.",
+      "about_es": "Platos de mar hechos con calamares y guardianes."
     },
     {
       "name": "[Let's Do] Vinery",
@@ -2531,7 +2684,9 @@
       ],
       "license": "LicenseRef-custom",
       "page": "https://modrinth.com/mod/lets-do-vinery",
-      "notes": "Grapes, vineyards and wine making. Its Let's Do Foundation library is inside the jar (1.0.7)."
+      "notes": "Grapes, vineyards and wine making. Its Let's Do Foundation library is inside the jar (1.0.7).",
+      "about": "Grapes, vineyards and wine making.",
+      "about_es": "Uvas, viñedos y elaboración de vino."
     },
     {
       "name": "Cooking for Blockheads",
@@ -2552,7 +2707,9 @@
       ],
       "license": "LicenseRef-All-Rights-Reserved",
       "page": "https://modrinth.com/mod/cooking-for-blockheads",
-      "notes": "A kitchen whose recipe book cooks from the ingredients in nearby fridges and counters."
+      "notes": "A kitchen whose recipe book cooks from the ingredients in nearby fridges and counters.",
+      "about": "A kitchen whose recipe book cooks from the ingredients in nearby fridges and counters.",
+      "about_es": "Una cocina cuyo libro de recetas cocina con los ingredientes de las heladeras y mesadas cercanas."
     },
     {
       "name": "Joy of Painting",
@@ -2571,7 +2728,9 @@
       "requires": [],
       "license": "GPL-3.0-or-later",
       "page": "https://modrinth.com/mod/joy-of-painting",
-      "notes": "Paint your own pictures on canvases with an easel and palette."
+      "notes": "Paint your own pictures on canvases with an easel and palette.",
+      "about": "Paintings drawn by hand on canvases, with an easel and a palette.",
+      "about_es": "Cuadros pintados a mano en lienzos, con un caballete y una paleta."
     },
     {
       "name": "Exposure",
@@ -2590,7 +2749,9 @@
       "requires": [],
       "license": "MIT",
       "page": "https://modrinth.com/mod/exposure",
-      "notes": "Cameras, film and photographs you develop and hang on walls."
+      "notes": "Cameras, film and photographs you develop and hang on walls.",
+      "about": "Cameras and film, with photographs that are developed and hung on walls.",
+      "about_es": "Cámaras y rollos de fotos, con fotografías que se revelan y se cuelgan en las paredes."
     },
     {
       "name": "Immersive Melodies",
@@ -2609,7 +2770,9 @@
       "requires": [],
       "license": "GPL-3.0-only",
       "page": "https://modrinth.com/mod/immersive-melodies",
-      "notes": "Playable instruments (lute, flute, piano, drums...). About 5.6 MB."
+      "notes": "Playable instruments (lute, flute, piano, drums...). About 5.6 MB.",
+      "about": "Playable instruments, such as a lute, a flute, a piano and drums.",
+      "about_es": "Instrumentos para tocar, como laúd, flauta, piano y batería."
     },
     {
       "name": "Etched",
@@ -2628,7 +2791,9 @@
       "requires": [],
       "license": "GPL-3.0-only",
       "page": "https://modrinth.com/mod/etched",
-      "notes": "Make your own music discs and play music from a link at an etching table."
+      "notes": "Make your own music discs and play music from a link at an etching table.",
+      "about": "Custom music discs, and music from a link, made at an etching table.",
+      "about_es": "Discos de música propios, y música desde un enlace, hechos en una mesa de grabado."
     },
     {
       "name": "Emotecraft",
@@ -2647,7 +2812,9 @@
       "requires": [],
       "license": "GPL-3.0-or-later",
       "page": "https://modrinth.com/mod/emotecraft",
-      "notes": "Emotes. On the server it passes emotes between players. It bundles Player Animator 2.0.1; the pack's own 2.0.4 is newer, so NeoForge loads that one. The pack moves its emote wheel from B (the backpack's key) to Alt+P."
+      "notes": "Emotes. On the server it passes emotes between players. It bundles Player Animator 2.0.1; the pack's own 2.0.4 is newer, so NeoForge loads that one. The pack moves its emote wheel from B (the backpack's key) to Alt+P.",
+      "about": "Emotes that other players see.",
+      "about_es": "Emotes que ven los demás jugadores."
     },
     {
       "name": "Doggy Talents Next",
@@ -2666,7 +2833,9 @@
       "requires": [],
       "license": "LGPL-3.0-only",
       "page": "https://modrinth.com/mod/doggy-talents-next",
-      "notes": "Tame dogs that level up and learn talents. About 11 MB."
+      "notes": "Tame dogs that level up and learn talents. About 11 MB.",
+      "about": "Tamed dogs that level up and learn talents.",
+      "about_es": "Perros domesticados que suben de nivel y aprenden talentos."
     },
     {
       "name": "Comforts",
@@ -2685,7 +2854,9 @@
       "requires": [],
       "license": "LGPL-3.0-or-later",
       "page": "https://modrinth.com/mod/comforts",
-      "notes": "Sleeping bags and hammocks: sleep through the night, or the day, away from home."
+      "notes": "Sleeping bags and hammocks: sleep through the night, or the day, away from home.",
+      "about": "Sleeping bags and hammocks for sleeping through the night, or the day, away from home.",
+      "about_es": "Bolsas de dormir y hamacas para pasar la noche, o el día, lejos de casa."
     },
     {
       "name": "Aquaculture 2",
@@ -2704,7 +2875,9 @@
       "requires": [],
       "license": "LicenseRef-All-Rights-Reserved",
       "page": "https://modrinth.com/mod/aquaculture",
-      "notes": "Fishing: new fish, rods with hooks and bait, fillets and treasure."
+      "notes": "Fishing: new fish, rods with hooks and bait, fillets and treasure.",
+      "about": "Fishing: new fish, rods with hooks and bait, fillets and treasure.",
+      "about_es": "Pesca: peces nuevos, cañas con anzuelos y carnadas, filetes y tesoros."
     },
     {
       "name": "Kambrik",
@@ -2725,7 +2898,8 @@
       ],
       "license": "MPL-2.0",
       "page": "https://modrinth.com/mod/kambrik",
-      "notes": "Library for Bountiful (the same 8.0.0-beta.2 build Bountiful asks for). Written in Kotlin."
+      "notes": "Library for Bountiful (the same 8.0.0-beta.2 build Bountiful asks for). Written in Kotlin.",
+      "library": true
     },
     {
       "name": "Bountiful",
@@ -2747,7 +2921,9 @@
       ],
       "license": "LGPL-3.0-only",
       "page": "https://modrinth.com/mod/bountiful",
-      "notes": "Bounty boards: hand in items or kill mobs for rewards. Beta: 8.0.0-beta.2 is the only NeoForge 1.21.1 build."
+      "notes": "Bounty boards: hand in items or kill mobs for rewards. Beta: 8.0.0-beta.2 is the only NeoForge 1.21.1 build.",
+      "about": "Bounty boards: items to hand in and mobs to defeat, for rewards.",
+      "about_es": "Tableros de recompensas: objetos para entregar y mobs para derrotar, a cambio de premios."
     }
   ]
 }

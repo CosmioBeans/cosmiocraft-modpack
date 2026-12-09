@@ -2,6 +2,8 @@
 // a text missing in one doesn't compile.
 import type {
   ActionProblem,
+  CheckLimit,
+  CheckProblem,
   GpuVendor,
   GraphicsLevel,
   LauncherId,
@@ -19,7 +21,7 @@ const mb = (bytes: number) => Math.max(1, Math.round(bytes / 1024 / 1024) || 1);
 
 /** A link to another page of the app, inside a sentence. */
 export interface PageLink {
-  page: 'home' | 'controls' | 'extras' | 'settings';
+  page: 'home' | 'controls' | 'extras' | 'settings' | 'performance';
   text: string;
 }
 
@@ -41,8 +43,11 @@ export const en = {
   nav: {
     label: 'Pages',
     home: 'Home',
+    guide: 'Pack guide',
+    screenshots: 'Screenshots',
     controls: 'Controls',
     extras: 'Extras & graphics',
+    performance: 'Performance',
     settings: 'Settings',
     help: 'Help',
   },
@@ -647,7 +652,9 @@ export const en = {
       slow: {
         question: 'Low frame rate or stuttering',
         answer: (gb: number): Linked => [
-          'Select Low or Medium on ',
+          'A check on ',
+          { page: 'performance', text: 'Performance' },
+          ' names the part that limits the frame rate. Select Low or Medium on ',
           { page: 'extras', text: 'Extras & graphics' },
           `. If the game has less than ${gb} GB of memory, increase it in `,
           { page: 'settings', text: 'Settings' },
@@ -669,6 +676,191 @@ export const en = {
         answer: (key: string) => `${key} toggles Iris shaders. Press ${key} again to switch back.`,
       },
     },
+  },
+
+  guide: {
+    title: 'Pack guide',
+    loading: "Reading the pack's data",
+    offline:
+      "The pack's data could not be downloaded from GitHub. Check the internet connection and retry.",
+    tryAgain: 'Retry',
+    installed: (version: string) => `CosmioCraft ${version}, as installed.`,
+    latest: (version: string) =>
+      `CosmioCraft ${version}, the newest release. The pack is not installed yet.`,
+    view: 'Show',
+    views: { mods: 'Mods', chapters: 'Quest chapters' },
+    mods: 'Mods',
+    modCount: (n: number) => plural(n, '1 mod', `${n} mods`),
+    libraries: 'Libraries',
+    find: 'Find a mod',
+    findHint: 'Name or what it adds, e.g. backpack',
+    noMatch: (words: string) => `No mod matches "${words}".`,
+    newIn: (version: string) => `New in ${version}`,
+    otherMods: 'Other mods',
+    optional: 'Optional: switched on and off on Extras & graphics.',
+    library: 'Library: other mods need it; it adds nothing of its own.',
+    page: 'Mod page',
+    chapters: 'Quest chapters',
+    chapterCount: (chapters: number, quests: number) =>
+      `${plural(chapters, '1 chapter', `${chapters} chapters`)}, ${plural(quests, '1 quest', `${quests} quests`)}`,
+    questCount: (n: number) => plural(n, '1 quest', `${n} quests`),
+    bookNote: [
+      'The quest book opens in the game with its key on ',
+      { page: 'controls', text: 'Controls' },
+      '. The server keeps quest progress.',
+    ] satisfies Linked,
+    noBook: 'This pack version has no quest book.',
+    ungrouped: 'Chapters',
+  },
+
+  screenshots: {
+    title: 'Screenshots',
+    loading: 'Reading screenshots',
+    failed: 'The screenshots could not be read.',
+    tryAgain: 'Retry',
+    notInstalled:
+      "Install the pack from Home first. The game's screenshots are listed here afterwards.",
+    count: (n: number) => plural(n, '1 picture', `${n} pictures`),
+    openFolder: 'Open folder',
+    empty: 'No screenshots yet. F2 in the game saves one.',
+    emptyKey: (key: string) => `No screenshots yet. ${key} in the game saves one.`,
+    picture: (when: string) => `Screenshot, ${when}`,
+    position: (n: number, total: number) => `${n} of ${total}`,
+    previous: 'Previous',
+    next: 'Next',
+    all: 'All screenshots',
+    copy: 'Copy picture',
+    copied: 'Copied to the clipboard.',
+    open: 'Open',
+    show: 'Show in folder',
+    trash: {
+      windows: 'Move to the Recycle Bin',
+      mac: 'Move to the Trash',
+      linux: 'Move to the Trash',
+    } satisfies Record<Platform, string>,
+    trashed: {
+      windows: 'Moved to the Recycle Bin.',
+      mac: 'Moved to the Trash.',
+      linux: 'Moved to the Trash.',
+    } satisfies Record<Platform, string>,
+    unreadable: 'This picture could not be read.',
+    megabytes: (amount: string) => `${amount} MB`,
+    kilobytes: (amount: string) => `${amount} KB`,
+    keys: 'The arrow keys go to the previous and next picture; Esc goes back to all of them.',
+  },
+
+  performance: {
+    title: 'Performance',
+    loading: 'Reading the game',
+    failed: 'The performance check could not be read.',
+    tryAgain: 'Retry',
+    notInstalled:
+      'Install the pack from Home first. A performance check records the game while it runs.',
+    lead: 'A performance check records the processor, graphics card and memory while the game is played as usual, then names what limits the frame rate and the change that helps.',
+    length: 'Length',
+    minutes: (n: number) => plural(n, '1 minute', `${n} minutes`),
+    gameRunning:
+      'The game is running. During the check, play as usual in a busy place: a base, a village, a fight. The app can stay behind the game.',
+    gameClosed: 'Start the game first: the check records it while it runs.',
+    gameUnknown: 'The app cannot tell whether the game is running. Start it first if it is not.',
+    start: 'Start check',
+    starting: 'Starting',
+    problems: {
+      'game-not-running': 'The game is not running from the pack. Start it, then the check.',
+      'cant-measure':
+        "This computer did not report how the game is running, so the check could not record it. The app's log has the details.",
+      'not-installed': 'The pack is not installed in this game folder.',
+      busy: 'A check is already recording.',
+      'too-short': 'The check ended before it had half a minute of readings, so it has no result.',
+    } satisfies Record<CheckProblem, string>,
+    recording: 'Recording',
+    elapsed: (done: string, total: string) => `${done} of ${total}`,
+    recordingNote:
+      'The result appears when the check ends. Closing the game ends it early, with what was recorded.',
+    now: 'Now',
+    stop: 'Stop check',
+    stopping: 'Stopping',
+    thread: "Processor (the game's busiest thread)",
+    graphics: 'Graphics card',
+    gameMemory: 'Game memory in use',
+    computerMemory: 'Computer memory in use',
+    notRead: 'Not reported by this computer',
+    waiting: 'First reading in a moment',
+    gb: (amount: string) => `${amount} GB`,
+    gbOf: (used: string, total: string) => `${used} of ${total} GB`,
+    limits: {
+      processor: 'The processor limits the frame rate',
+      graphics: 'The graphics card limits the frame rate',
+      'processor-or-graphics': 'The processor or the graphics card limits the frame rate',
+      'computer-memory': 'The computer runs short of memory',
+      none: 'Nothing ran at its limit',
+    } satisfies Record<CheckLimit, string>,
+    why: {
+      processor: (share: string) =>
+        `For ${share} of the check, the game's busiest thread kept a processor core fully busy: the game waited on the processor.`,
+      graphicsAverage: (average: string) => `The graphics card averaged ${average}.`,
+      graphics: (share: string) =>
+        `For ${share} of the check, the graphics card was at 90% or more: the game waited on it.`,
+      threadAverage: (average: string) =>
+        `The game's busiest thread averaged ${average} of a processor core.`,
+      processorOrGraphics: (share: string) =>
+        `For ${share} of the check, the game's busiest thread kept a processor core fully busy. This computer does not report how busy its graphics card is, and a busy graphics card looks the same from the processor's side.`,
+      memory: (share: string) =>
+        `For ${share} of the check, the computer had little memory left. It then moves memory to the disk, which makes the game stutter.`,
+      none: 'No part stayed at its limit for long. The frame rate was set by the frame rate limit or vertical sync in the Video Settings, or the computer had frames to spare.',
+    },
+    fixLevel: {
+      low: 'The Low graphics level shortens the view distance to 6 chunks and turns off clouds, shadows and smooth lighting, which leaves less to do each frame.',
+      medium:
+        'The Medium graphics level shortens the view distance to 10 chunks and draws flat clouds, which leaves less to do each frame.',
+      high: 'The High graphics level draws more each frame.',
+    } satisfies Record<GraphicsLevel, string>,
+    fixClose: 'Close the game first: the change takes effect at its next start.',
+    alreadyLow:
+      'The graphics level is already Low. Closing other programs that use the processor or the graphics card leaves more for the game.',
+    shaders: [
+      'If shaders are on, turning them off in the game helps most. The key is on ',
+      { page: 'controls', text: 'Controls' },
+      '.',
+    ] satisfies Linked,
+    memoryHas: (gameGb: number, computerGb: number) =>
+      `The game has ${gameGb} GB of this computer's ${computerGb} GB.`,
+    memoryLeaves: (gb: number) => `${gb} GB leaves more for the system and other programs.`,
+    closePrograms:
+      'Closing other programs, such as a web browser, leaves more memory for the game.',
+    apply: (level: string) => `Apply ${level}`,
+    giveMemory: (gb: number) => `Give the game ${gb} GB`,
+    applied: 'Saved. Takes effect at the next game start.',
+    newCheck: 'New check',
+    readings: 'Readings',
+    readingsCount: (minutes: string, seconds: number) => `${minutes}, every ${seconds} seconds`,
+    lengthSeconds: (minutes: number, seconds: number) => `${minutes} min ${seconds} s`,
+    average: (average: string, peak: string) => `average ${average}, peak ${peak}`,
+    at: (time: string, value: string) => `at ${time}: ${value}`,
+    saveReport: 'Save report',
+    saving: 'Saving',
+    saved: {
+      desktop: 'Saved on the desktop as',
+      downloads: 'Saved in Downloads as',
+    },
+    showReport: 'Show in folder',
+    /** Joins the facts of a check into one line. */
+    separator: ', ',
+    /** Joins whole sentences into one paragraph. */
+    sentences: (parts: string[]) => parts.join(' '),
+    /** The line under the readings: when the check ran, then its facts. */
+    foot: (span: string, facts: string) => `${span}. ${facts}.`,
+    span: (from: string, to: string) => `${from} to ${to}`,
+    pack: (version: string) => `CosmioCraft ${version}`,
+    level: (level: string) => `graphics level ${level}`,
+    customLevel: 'custom video settings',
+    memoryOf: (gameGb: number, computerGb: number) => `${gameGb} GB of ${computerGb} GB`,
+    computerMemoryOnly: (gb: number) => `${gb} GB of memory`,
+    threads: (n: number) => plural(n, '1 processor thread', `${n} processor threads`),
+    endedEarly: 'ended early',
+    earlier: 'Earlier checks',
+    show: 'Show',
+    back: 'Back',
   },
 
   server: {

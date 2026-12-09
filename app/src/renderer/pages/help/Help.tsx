@@ -8,8 +8,8 @@ import { Marker } from '../../design/Marker.tsx';
 import { Page } from '../../design/Page.tsx';
 import { Panel } from '../../design/Panel.tsx';
 import { Status } from '../../design/Status.tsx';
-import { useNavigation } from '../../shell/navigation.ts';
-import type { Linked, Texts } from '../../texts/en.ts';
+import { LinkedText } from '../../shell/LinkedText.tsx';
+import type { Texts } from '../../texts/en.ts';
 import { useTexts } from '../../texts/index.tsx';
 import { bindingName } from '../../texts/keys.ts';
 import { whenText } from '../../texts/time.ts';
@@ -453,30 +453,5 @@ function Problem({ question, children }: { question: string; children: ReactNode
       </summary>
       <p className={styles.answer}>{children}</p>
     </details>
-  );
-}
-
-/** A sentence whose links open other pages of the app. */
-function LinkedText({ parts }: { parts: Linked }) {
-  const { open } = useNavigation();
-  return (
-    <>
-      {parts.map((part, i) =>
-        typeof part === 'string' ? (
-          part
-        ) : (
-          <a
-            key={i}
-            href={`#${part.page}`}
-            onClick={(event) => {
-              event.preventDefault();
-              open(part.page);
-            }}
-          >
-            {part.text}
-          </a>
-        ),
-      )}
-    </>
   );
 }

@@ -1,7 +1,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
-import { fakeHttp, tempFolder } from './helpers.ts';
+import { fakeHttp, quietParts, tempFolder } from './helpers.ts';
 import { packTexts } from './pack-fixtures.ts';
 import { userDirs } from '../src/core/game/folders.ts';
 import type { SystemProbe } from '../src/core/game/running.ts';
@@ -60,6 +60,7 @@ async function setUp({ options, gameHeld = false }: { options?: string[]; gameHe
     reportFolders: { desktop: join(home, 'Desktop'), downloads: join(home, 'Downloads') },
     computer: { totalMemoryBytes: 16 * 1024 ** 3, cpuCores: 8, system: 'Windows_NT 10.0' },
     openLink: vi.fn(),
+    ...quietParts(home),
   });
   return { handlers, gameDir };
 }

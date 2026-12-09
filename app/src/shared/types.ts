@@ -454,3 +454,184 @@ export interface InstallSummary {
 /** The optional mods on Extras & graphics. */
 export type ExtrasState =
   { state: 'not-installed' } | { state: 'no-pack-data' } | { state: 'ready'; extras: ExtraView[] };
+
+// ---------------------------------------------------------------- Screenshots
+
+/** A picture in the game folder's screenshots folder. */
+export interface Screenshot {
+  /** The file's name, such as "2026-12-08_16.41.22.png". It is how the screens ask for the picture. */
+  name: string;
+  /** When it was taken: the file's time, in milliseconds. */
+  at: number;
+  /** In bytes. */
+  size: number;
+}
+
+/** The game's screenshots, newest first. */
+export type ScreenshotsState = { state: 'not-installed' } | { state: 'ready'; shots: Screenshot[] };
+
+// ---------------------------------------------------------------- Performance
+
+/** How long a performance check records, in minutes. */
+export type CheckLength = 2 | 5 | 10;
+export const CHECK_LENGTHS: readonly CheckLength[] = [2, 5, 10];
+
+/** Seconds between two readings. */
+export const CHECK_INTERVAL_S = 2;
+
+/**
+ * What held the frame rate back. processor-or-graphics: the game's busiest thread was at its limit on a computer
+ * whose graphics card can't be read, so either one may be.
+ */
+export type CheckLimit =
+  'processor' | 'graphics' | 'processor-or-graphics' | 'computer-memory' | 'none';
+
+/** One moment of a check. Percentages run from 0 to 100; null when the computer couldn't say. */
+export interface CheckReading {
+  /** The game's busiest thread, as a share of one processor core. */
+  thread: number | null;
+  /** The graphics card. */
+  graphics: number | null;
+  /** The memory the game's process uses, in bytes. */
+  gameMemory: number | null;
+  /** The computer's memory in use, in bytes. */
+  computerMemory: number;
+}
+
+/** The average and the highest of one kind of reading. */
+export interface CheckStat {
+  average: number;
+  peak: number;
+}
+
+/** The change a check suggests: a lower graphics level, or less memory for the game. */
+export type CheckFix =
+  { kind: 'graphics'; level: GraphicsLevel } | { kind: 'memory'; gb: number } | null;
+
+export interface CheckResult {
+  limit: CheckLimit;
+  /** The share of the check, 0 to 1, that the part named by limit was at its limit. */
+  share: number;
+  thread: CheckStat | null;
+  graphics: CheckStat | null;
+  gameMemory: CheckStat | null;
+  computerMemory: CheckStat;
+  fix: CheckFix;
+}
+
+/** A finished check, as the app keeps it. */
+export interface PerformanceCheck {
+  /** Unique: made from the time it started. */
+  id: string;
+  startedAt: number;
+  endedAt: number;
+  /** The length the player chose; the check may have ended earlier. */
+  length: CheckLength;
+  /** The game closed before the time was up. */
+  endedEarly: boolean;
+  packVersion: string | null;
+  graphicsLevel: GraphicsLevel | null;
+  /** What the launcher gave the game, when it says. */
+  gameMemoryGb: number | null;
+  computerMemoryBytes: number;
+  cpuCores: number;
+  /** Iris shaders, an optional mod, are installed. */
+  shaders: boolean;
+  /** One reading every CHECK_INTERVAL_S seconds. */
+  readings: CheckReading[];
+  result: CheckResult;
+}
+
+/** A check in the list of earlier ones. */
+export interface CheckSummary {
+  id: string;
+  startedAt: number;
+  length: CheckLength;
+  limit: CheckLimit;
+  graphicsLevel: GraphicsLevel | null;
+  gameMemoryGb: number | null;
+}
+
+/** A check that is recording now. */
+export interface CheckRecording {
+  length: CheckLength;
+  startedAt: number;
+  /** Seconds recorded so far. */
+  elapsed: number;
+  /** The newest reading, once there is one. */
+  now: CheckReading | null;
+  computerMemoryBytes: number;
+  gameMemoryGb: number | null;
+}
+
+/** Why a check couldn't start or stopped without a result. */
+export type CheckProblem =
+  /** Minecraft isn't running from the pack's game folder. */
+  | 'game-not-running'
+  /** The game is running, but the computer won't say how its process is doing. */
+  | 'cant-measure'
+  | 'not-installed'
+  /** A check is already recording. */
+  | 'busy'
+  /** The check ended before it had half a minute of readings. */
+  | 'too-short';
+
+export interface PerformanceState {
+  installed: boolean;
+  /** Whether Minecraft runs from the pack's game folder now; unknown when the computer can't tell. */
+  game: 'running' | 'closed' | 'unknown';
+  recording: CheckRecording | null;
+  /** The check that finished last, until the player starts a new one or closes its result. */
+  finished: string | null;
+  /** Why the last check stopped without a result, until the next one starts. */
+  problem: CheckProblem | null;
+  /** Earlier checks, newest first. */
+  checks: CheckSummary[];
+}
+
+export type CheckStart = { ok: true } | { ok: false; problem: CheckProblem };
+
+// ---------------------------------------------------------------- Pack guide
+
+/** A mod players have in their game, as the pack guide lists it. */
+export interface GuideMod {
+  slug: string;
+  name: string;
+  /** What it adds, in English and in Spanish; "" where the pack's data has no line. */
+  about: { en: string; es: string };
+  /** A library other mods need; it adds nothing of its own. */
+  library: boolean;
+  /** One of the extras on Extras & graphics. */
+  optional: boolean;
+  /** The mod has a page the guide can open. */
+  hasPage: boolean;
+  /** Added in this pack version. */
+  isNew: boolean;
+}
+
+export interface GuideChapter {
+  key: string;
+  title: string;
+  subtitle: string;
+  quests: number;
+  isNew: boolean;
+}
+
+export interface GuideGroup {
+  title: string;
+  chapters: GuideChapter[];
+}
+
+export type GuideState =
+  | { state: 'no-pack-data' }
+  | {
+      state: 'ready';
+      /** The pack version the guide is about: the installed one, else the newest release. */
+      version: string;
+      installed: boolean;
+      mods: GuideMod[];
+      /** The quest book's groups in order; empty when the release carries no quest book. */
+      groups: GuideGroup[];
+      /** Whether "new" marks could be worked out: false without the release before this one. */
+      marksNew: boolean;
+    };

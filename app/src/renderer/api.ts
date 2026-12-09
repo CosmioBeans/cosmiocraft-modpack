@@ -1,7 +1,9 @@
 // The screens' only way to the computer: the requests in src/shared/ipc.ts, through the preload.
 import type { CosmioApi } from '../shared/ipc.ts';
 import type {
+  CheckLength,
   GraphicsLevel,
+  PerformanceState,
   InstallAnswers,
   InstallChoice,
   Language,
@@ -59,3 +61,23 @@ export const getAppUpdate = () => window.cosmio.invoke('app-update:get');
 export const restartToUpdate = () => window.cosmio.invoke('app-update:restart');
 export const onAppUpdate = (listener: (state: AppUpdateState) => void) =>
   window.cosmio.on('app-update:state', listener);
+export const getScreenshots = () => window.cosmio.invoke('shots:list');
+export const getThumbnail = (name: string) => window.cosmio.invoke('shots:thumbnail', name);
+export const getPicture = (name: string) => window.cosmio.invoke('shots:picture', name);
+export const copyPicture = (name: string) => window.cosmio.invoke('shots:copy', name);
+export const openPicture = (name: string) => window.cosmio.invoke('shots:open', name);
+export const showPicture = (name: string) => window.cosmio.invoke('shots:show', name);
+export const trashPicture = (name: string) => window.cosmio.invoke('shots:trash', name);
+export const openScreenshotsFolder = () => window.cosmio.invoke('shots:open-folder');
+export const getPerformance = () => window.cosmio.invoke('performance:get');
+export const startCheck = (length: CheckLength) =>
+  window.cosmio.invoke('performance:start', length);
+export const stopCheck = () => window.cosmio.invoke('performance:stop');
+export const getCheck = (id: string) => window.cosmio.invoke('performance:check', id);
+export const closeCheck = () => window.cosmio.invoke('performance:close');
+export const saveCheckReport = (id: string) => window.cosmio.invoke('performance:save-report', id);
+export const showCheckReport = () => window.cosmio.invoke('performance:show-report');
+export const onPerformance = (listener: (state: PerformanceState) => void) =>
+  window.cosmio.on('performance:state', listener);
+export const getGuide = () => window.cosmio.invoke('guide:get');
+export const openModPage = (slug: string) => window.cosmio.invoke('guide:open-page', slug);

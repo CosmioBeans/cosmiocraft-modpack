@@ -152,6 +152,16 @@ def check_pack(manifest, keybinds, settings):
                 problems.append(f"{where}: the same project ({m['project_id']}) as {projects[m['project_id']]}")
             elif m.get("project_id"):
                 projects[m["project_id"]] = m.get("slug")
+            # The app's Pack guide shows each mod players get with a line on what it adds, or marks it a library
+            if "library" in m and not isinstance(m["library"], bool):
+                problems.append(f"{where}: 'library' isn't true or false")
+            if m.get("side") in ("client", "both") and m.get("library") is not True:
+                for field in ("about", "about_es"):
+                    text = m.get(field)
+                    if not isinstance(text, str) or not text.strip():
+                        problems.append(f"{where}: no '{field}' (a line on what it adds) and not a library")
+                    elif any(c in text for c in "\t\r\n"):
+                        problems.append(f"{where}: a tab or line break in '{field}'")
         elif m.get("filename") and os.path.basename(m["filename"]) != m["filename"]:
             problems.append(f"{where}: filename must be a plain file name")
     for m in mods:

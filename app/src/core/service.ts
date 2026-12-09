@@ -16,12 +16,16 @@ import { controlsHandlers } from './service/controls.ts';
 import { fixHandlers, type FixPlaces } from './service/fix.ts';
 import { createGameAccess } from './service/game.ts';
 import { graphicsHandlers } from './service/graphics.ts';
+import { guideHandlers } from './service/guide.ts';
 import { helpHandlers } from './service/help.ts';
 import { installHandlers } from './service/install.ts';
 import { reinstallHandlers } from './service/reinstall.ts';
 import { createMemoryAccess, memoryHandlers } from './service/memory.ts';
 import { createPackDataAccess } from './service/pack-data.ts';
+import { performanceHandlers } from './service/performance.ts';
 import { ActionError, attempt } from './service/problems.ts';
+import { screenshotHandlers, type Pictures } from './service/screenshots.ts';
+import type { PerfSystem } from './perf/sampler.ts';
 import type { InstallEnv } from './install/installer.ts';
 import type { Trash } from './install/keep.ts';
 import type { SettingsStore } from './settings.ts';
@@ -52,6 +56,14 @@ export interface ServiceParts {
   showItem: (path: string) => void;
   /** Opens a folder in the computer's file manager. Rejects if it can't. */
   openFolder: (path: string) => Promise<void>;
+  /** Opens a file with the computer's own program for it, such as a picture viewer. Rejects if it can't. */
+  openFile: (path: string) => Promise<void>;
+  /** Small copies of pictures and the clipboard, for the screenshots. */
+  pictures: Pictures;
+  /** How the performance check reads the running game. */
+  perf: PerfSystem;
+  /** Where finished performance checks are kept. */
+  checksFolder: string;
   /** What installs use from the computer: Java, NeoForge's installer, free space. */
   installEnv: InstallEnv;
   /** Asks the player for a folder; null when they close the dialog. */
@@ -179,6 +191,36 @@ export function createService(parts: ServiceParts): Handlers {
         await parts.openFolder(gameDir);
         return null;
       }),
+    ...screenshotHandlers({
+      settings,
+      pictures: parts.pictures,
+      trash: parts.trash,
+      openPath: parts.openFile,
+      showItem: parts.showItem,
+      log,
+    }),
+    ...performanceHandlers({
+      platform: appInfo.platform,
+      settings,
+      probe: parts.probe,
+      perf: parts.perf,
+      memory,
+      folder: parts.checksFolder,
+      reportFolders: parts.reportFolders,
+      computer: parts.computer,
+      showItem: parts.showItem,
+      emit: parts.emit,
+      log,
+      now,
+    }),
+    ...guideHandlers({
+      settings,
+      packData,
+      packSource: parts.packSource,
+      http,
+      openLink,
+      log,
+    }),
     ...helpHandlers({
       appInfo,
       settings,

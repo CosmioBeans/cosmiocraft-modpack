@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { HttpError, type Http } from '../src/core/http.ts';
@@ -170,6 +170,7 @@ describe('the pack source', () => {
     expect((await readdir(join(cache, '1.1.0'))).sort()).toEqual([
       'keybinds.json',
       'mods.json',
+      'quests.json',
       'release.json',
       'settings.json',
       'zip.sha256',
@@ -181,6 +182,37 @@ describe('the pack source', () => {
     expect((await (await sourceWith(http, cache)).load(latest)).release.version).toBe('1.1.0');
     expect(downloads).toHaveLength(1);
     expect((await source.loadNewestCached())?.release.version).toBe('1.1.0');
+  });
+
+  it('reads the quest book from the zip, and refreshes an older copy without one once', async () => {
+    const cache = join(await tempFolder(), 'cache');
+    const quests = 'server-files/config/ftbquests/quests';
+    const zip = releaseZip({
+      ...packTexts(releaseJson('1.1.0')),
+      [`${quests}/chapter_groups.snbt`]: '{ chapter_groups: [{ id: "A" }] }',
+      [`${quests}/chapters/welcome.snbt`]:
+        '{ id: "C", group: "A", order_index: 0, filename: "welcome", quests: [{ id: "Q" }] }',
+      [`${quests}/lang/en_us.snbt`]:
+        '{ "chapter_group.A.title": "Getting started", "chapter.C.title": "Welcome" }',
+    });
+    const { http, downloads } = fakeGitHub({ '1.1.0': zip });
+    const source = await sourceWith(http, cache);
+    const latest = await source.findLatest();
+    expect((await source.load(latest)).quests).toEqual({
+      groups: [
+        {
+          title: 'Getting started',
+          chapters: [{ key: 'welcome', title: 'Welcome', subtitle: '', quests: 1 }],
+        },
+      ],
+    });
+
+    // A copy an older app cached has no quests.json: it is downloaded again once, and used as it is offline.
+    await rm(join(cache, '1.1.0', 'quests.json'));
+    expect((await (await sourceWith(offline, cache)).load(latest)).quests).toBeNull();
+    expect(downloads).toHaveLength(1);
+    expect((await (await sourceWith(http, cache)).load(latest)).quests?.groups).toHaveLength(1);
+    expect(downloads).toHaveLength(2);
   });
 
   it('shares one download between two loads of the same version', async () => {

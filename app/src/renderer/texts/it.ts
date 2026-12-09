@@ -14,8 +14,12 @@
 //   game folder: la cartella del gioco. backup folder: la cartella di backup. previous: precedente.
 //   key: il tasto, i tasti. key layout: l'assegnazione dei tasti (game's "Assegnazione dei tasti"). pack default:
 //     il tasto predefinito del modpack.
-//   Controls page: Comandi (the game's Options button is "Comandi"). Pages: Home, Comandi, Extra e grafica,
-//     Impostazioni, Aiuto. Sentences name a page as "la pagina Aiuto", "dalla pagina Home".
+//   Controls page: Comandi (the game's Options button is "Comandi"). Pages: Home, Guida al modpack, Schermate,
+//     Comandi, Extra e grafica, Prestazioni, Impostazioni, Aiuto. Sentences name a page as "la pagina Aiuto",
+//     "dalla pagina Home".
+//   quest: la missione. quest book: il libro delle missioni. performance check: l'analisi (delle prestazioni).
+//     readings: le misurazioni (as the dashboard). frame rate: il frame rate. thread: il thread.
+//   Percentages take their article through il() and del(): "il 71%", "l'80%".
 //   Video Settings: le impostazioni grafiche (game's screen title). graphics level: il livello grafico (Basso, Medio,
 //     Alto). render distance: la visibilità (game).
 //   crash: l'arresto anomalo, "si è arrestato in modo anomalo" (Microsoft's term, as in the dashboard); crash report:
@@ -35,6 +39,17 @@ const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
 const list = (names: string[]) => new Intl.ListFormat('it', { type: 'conjunction' }).format(names);
 /** Whole megabytes, at least 1: a size the screen can't read shows as 1 MB, never as NaN. */
 const mb = (bytes: number) => Math.max(1, Math.round(bytes / 1024 / 1024) || 1);
+/** A percentage takes its article by how it's read: "il 71%", "l'80%" (uno, otto, undici, ottanta), "lo 0%". */
+const ZERO = /^0(?!\d)/;
+const VOWEL = /^(?:1|8|11|8\d)(?!\d)/;
+const il = (percent: string) =>
+  ZERO.test(percent) ? `lo ${percent}` : VOWEL.test(percent) ? `l'${percent}` : `il ${percent}`;
+const del = (percent: string) =>
+  ZERO.test(percent)
+    ? `dello ${percent}`
+    : VOWEL.test(percent)
+      ? `dell'${percent}`
+      : `del ${percent}`;
 
 const launcher: Texts['launcher'] = {
   official: 'il Minecraft Launcher',
@@ -50,8 +65,11 @@ export const it: Texts = {
   nav: {
     label: 'Pagine',
     home: 'Home',
+    guide: 'Guida al modpack',
+    screenshots: 'Schermate',
     controls: 'Comandi',
     extras: 'Extra e grafica',
+    performance: 'Prestazioni',
     settings: 'Impostazioni',
     help: 'Aiuto',
   },
@@ -690,7 +708,9 @@ export const it: Texts = {
       slow: {
         question: 'Frame rate basso o scatti',
         answer: (gb) => [
-          'Selezionare Basso o Medio in ',
+          "Un'analisi nella pagina ",
+          { page: 'performance', text: 'Prestazioni' },
+          ' indica quale componente limita il frame rate. Selezionare Basso o Medio in ',
           { page: 'extras', text: 'Extra e grafica' },
           `. Se il gioco ha meno di ${gb} GB di memoria, aumentarla in `,
           { page: 'settings', text: 'Impostazioni' },
@@ -713,6 +733,192 @@ export const it: Texts = {
           `${key} attiva e disattiva gli shader di Iris. Premere di nuovo ${key} per tornare alla visualizzazione precedente.`,
       },
     },
+  },
+
+  guide: {
+    title: 'Guida al modpack',
+    loading: 'Lettura dei dati del modpack',
+    offline:
+      'Non è stato possibile scaricare da GitHub i dati del modpack. Controllare la connessione a Internet e riprovare.',
+    tryAgain: 'Riprova',
+    installed: (version) => `CosmioCraft ${version}, la versione installata.`,
+    latest: (version) =>
+      `CosmioCraft ${version}, la versione più recente. Il modpack non è ancora installato.`,
+    view: 'Mostra',
+    views: { mods: 'Mod', chapters: 'Capitoli delle missioni' },
+    mods: 'Mod',
+    modCount: (n) => plural(n, '1 mod', `${n} mod`),
+    libraries: 'Librerie',
+    find: 'Cerca un mod',
+    findHint: 'Nome o ciò che aggiunge, ad es. backpack',
+    noMatch: (words) => `Nessun mod corrisponde a “${words}”.`,
+    newIn: (version) => `Novità della versione ${version}`,
+    otherMods: 'Altri mod',
+    optional: 'Opzionale: si attiva e si disattiva nella pagina Extra e grafica.',
+    library: 'Libreria: serve ad altri mod e non aggiunge nulla di suo.',
+    page: 'Pagina del mod',
+    chapters: 'Capitoli delle missioni',
+    chapterCount: (chapters, quests) =>
+      `${plural(chapters, '1 capitolo', `${chapters} capitoli`)}, ${plural(quests, '1 missione', `${quests} missioni`)}`,
+    questCount: (n) => plural(n, '1 missione', `${n} missioni`),
+    bookNote: [
+      'Nel gioco, il libro delle missioni si apre con il tasto indicato nella pagina ',
+      { page: 'controls', text: 'Comandi' },
+      '. Il server conserva i progressi delle missioni.',
+    ],
+    noBook: 'Questa versione del modpack non ha un libro delle missioni.',
+    ungrouped: 'Capitoli',
+  },
+
+  screenshots: {
+    title: 'Schermate',
+    loading: 'Lettura delle schermate',
+    failed: 'Non è stato possibile leggere le schermate.',
+    tryAgain: 'Riprova',
+    notInstalled:
+      'Installare prima il modpack dalla pagina Home. Le schermate del gioco compaiono poi qui.',
+    count: (n) => plural(n, '1 immagine', `${n} immagini`),
+    openFolder: 'Apri la cartella',
+    empty: 'Ancora nessuna schermata. Nel gioco, F2 ne scatta una.',
+    emptyKey: (key) => `Ancora nessuna schermata. Nel gioco, ${key} ne scatta una.`,
+    picture: (when) => `Schermata, ${when}`,
+    position: (n, total) => `${n} di ${total}`,
+    previous: 'Precedente',
+    next: 'Successiva',
+    all: 'Tutte le schermate',
+    copy: "Copia l'immagine",
+    copied: 'Copiata negli appunti.',
+    open: 'Apri',
+    show: 'Mostra nella cartella',
+    trash: {
+      windows: 'Sposta nel Cestino',
+      mac: 'Sposta nel Cestino',
+      linux: 'Sposta nel Cestino',
+    },
+    trashed: {
+      windows: 'Spostata nel Cestino.',
+      mac: 'Spostata nel Cestino.',
+      linux: 'Spostata nel Cestino.',
+    },
+    unreadable: 'Non è stato possibile leggere questa immagine.',
+    megabytes: (amount) => `${amount} MB`,
+    kilobytes: (amount) => `${amount} KB`,
+    keys: "I tasti freccia passano all'immagine precedente o successiva; Esc torna a tutte le schermate.",
+  },
+
+  performance: {
+    title: 'Prestazioni',
+    loading: 'Lettura dei dati del gioco',
+    failed: "Non è stato possibile leggere l'analisi delle prestazioni.",
+    tryAgain: 'Riprova',
+    notInstalled:
+      "Installare prima il modpack dalla pagina Home. Un'analisi delle prestazioni registra il gioco mentre è in esecuzione.",
+    lead: "Un'analisi delle prestazioni registra processore, scheda grafica e memoria mentre si gioca normalmente, poi indica cosa limita il frame rate e quale modifica aiuta.",
+    length: 'Durata',
+    minutes: (n) => plural(n, '1 minuto', `${n} minuti`),
+    gameRunning:
+      "Il gioco è in esecuzione. Durante l'analisi, giocare normalmente in un luogo movimentato: una base, un villaggio, un combattimento. L'app può restare dietro al gioco.",
+    gameClosed: "Avviare prima il gioco: l'analisi lo registra mentre è in esecuzione.",
+    gameUnknown:
+      "L'app non riesce a determinare se il gioco è in esecuzione. In caso contrario, avviarlo prima.",
+    start: "Avvia l'analisi",
+    starting: 'Avvio in corso',
+    problems: {
+      'game-not-running':
+        "Il gioco non è in esecuzione con il modpack. Avviare il gioco, poi l'analisi.",
+      'cant-measure':
+        "Questo computer non ha fornito dati sull'esecuzione del gioco, quindi l'analisi non ha potuto registrarlo. I dettagli sono nel log dell'app.",
+      'not-installed': 'Il modpack non è installato in questa cartella del gioco.',
+      busy: "È già in corso un'analisi.",
+      'too-short':
+        "L'analisi si è conclusa prima di raccogliere mezzo minuto di misurazioni, quindi non ha un risultato.",
+    },
+    recording: 'Registrazione in corso',
+    elapsed: (done, total) => `${done} di ${total}`,
+    recordingNote:
+      "Il risultato compare al termine dell'analisi. La chiusura del gioco la conclude in anticipo, con i dati registrati fino a quel momento.",
+    now: 'Ora',
+    stop: "Interrompi l'analisi",
+    stopping: 'Interruzione in corso',
+    thread: 'Processore (il thread del gioco con più carico)',
+    graphics: 'Scheda grafica',
+    gameMemory: 'Memoria del gioco in uso',
+    computerMemory: 'Memoria del computer in uso',
+    notRead: 'Dato non fornito da questo computer',
+    waiting: 'Prima misurazione tra un istante',
+    gb: (amount) => `${amount} GB`,
+    gbOf: (used, total) => `${used} GB su ${total} GB`,
+    limits: {
+      processor: 'Il processore limita il frame rate',
+      graphics: 'La scheda grafica limita il frame rate',
+      'processor-or-graphics': 'Il processore o la scheda grafica limita il frame rate',
+      'computer-memory': 'Il computer resta a corto di memoria',
+      none: 'Nessun componente ha lavorato al limite',
+    },
+    why: {
+      processor: (share) =>
+        `Per ${il(share)} dell'analisi, il thread del gioco con più carico ha tenuto un core del processore completamente occupato: il gioco ha dovuto attendere il processore.`,
+      graphicsAverage: (average) => `La scheda grafica ha avuto un utilizzo medio ${del(average)}.`,
+      graphics: (share) =>
+        `Per ${il(share)} dell'analisi, la scheda grafica è stata al 90% o più: il gioco ha dovuto attenderla.`,
+      threadAverage: (average) =>
+        `Il thread del gioco con più carico ha usato in media ${il(average)} di un core del processore.`,
+      processorOrGraphics: (share) =>
+        `Per ${il(share)} dell'analisi, il thread del gioco con più carico ha tenuto un core del processore completamente occupato. Questo computer non indica l'utilizzo della sua scheda grafica, e una scheda grafica sotto pieno carico appare allo stesso modo dal lato del processore.`,
+      memory: (share) =>
+        `Per ${il(share)} dell'analisi, il computer aveva poca memoria libera. In questi casi sposta parte della memoria sul disco, e questo provoca scatti nel gioco.`,
+      none: 'Nessun componente è rimasto al limite a lungo. Il frame rate era determinato dal limite del frame rate o dalla sincronizzazione verticale nelle Impostazioni grafiche, oppure il computer aveva risorse in eccesso.',
+    },
+    fixLevel: {
+      low: 'Il livello grafico Basso riduce la visibilità a 6 chunk e disattiva nuvole, ombre e illuminazione uniforme, così resta meno lavoro per ogni frame.',
+      medium:
+        'Il livello grafico Medio riduce la visibilità a 10 chunk e mostra nuvole piatte, così resta meno lavoro per ogni frame.',
+      high: 'Il livello grafico Alto disegna più elementi in ogni frame.',
+    },
+    fixClose: 'Chiudere prima il gioco: la modifica ha effetto al prossimo avvio.',
+    alreadyLow:
+      'Il livello grafico è già Basso. Chiudere gli altri programmi che usano il processore o la scheda grafica lascia più risorse al gioco.',
+    shaders: [
+      'Se gli shader sono attivi, disattivarli nel gioco è ciò che aiuta di più. Il tasto è indicato nella pagina ',
+      { page: 'controls', text: 'Comandi' },
+      '.',
+    ],
+    memoryHas: (gameGb, computerGb) =>
+      `Il gioco ha ${gameGb} GB dei ${computerGb} GB di questo computer.`,
+    memoryLeaves: (gb) => `Con ${gb} GB resta più memoria per il sistema e gli altri programmi.`,
+    closePrograms:
+      'Chiudere gli altri programmi, come il browser web, lascia più memoria al gioco.',
+    apply: (level) => `Applica il livello ${level}`,
+    giveMemory: (gb) => `Assegna ${gb} GB al gioco`,
+    applied: 'Salvato. Le modifiche hanno effetto al prossimo avvio del gioco.',
+    newCheck: 'Nuova analisi',
+    readings: 'Misurazioni',
+    readingsCount: (minutes, seconds) =>
+      plural(seconds, `${minutes}, una al secondo`, `${minutes}, una ogni ${seconds} secondi`),
+    lengthSeconds: (minutes, seconds) => `${minutes} min ${seconds} s`,
+    average: (average, peak) => `media ${average}, picco ${peak}`,
+    at: (time, value) => `al minuto ${time}: ${value}`,
+    saveReport: 'Salva il report',
+    saving: 'Salvataggio',
+    saved: {
+      desktop: 'Salvato sul Desktop come',
+      downloads: 'Salvato nella cartella Download come',
+    },
+    showReport: 'Mostra nella cartella',
+    separator: ', ',
+    sentences: (parts) => parts.join(' '),
+    foot: (span, facts) => `${span}. ${facts}.`,
+    span: (from, to) => `${from} fino alle ${to}`,
+    pack: (version) => `CosmioCraft ${version}`,
+    level: (level) => `livello grafico ${level}`,
+    customLevel: 'impostazioni grafiche personalizzate',
+    memoryOf: (gameGb, computerGb) => `${gameGb} GB su ${computerGb} GB`,
+    computerMemoryOnly: (gb) => `${gb} GB di memoria`,
+    threads: (n) => plural(n, '1 thread del processore', `${n} thread del processore`),
+    endedEarly: 'conclusa in anticipo',
+    earlier: 'Analisi precedenti',
+    show: 'Mostra',
+    back: 'Indietro',
   },
 
   server: {

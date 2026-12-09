@@ -58,6 +58,29 @@ export function findNewestPackRelease(list: unknown): PackReleaseEntry | null {
   return best;
 }
 
+/** The newest published pack release older than `version`, or null when there is none. */
+export function findPackReleaseBefore(list: unknown, version: string): string | null {
+  if (!Array.isArray(list)) return null;
+  let best: string | null = null;
+  for (const entry of list) {
+    if (!isObject(entry) || entry.draft === true || entry.prerelease === true) continue;
+    const found = PACK_TAG.exec(stringOrNull(entry.tag_name) ?? '')?.[1];
+    if (found === undefined || compareVersions(found, version) >= 0) continue;
+    if (best === null || compareVersions(found, best) > 0) best = found;
+  }
+  return best;
+}
+
+/** The pack release before `version`, from GitHub's list. Throws HttpError when GitHub can't be reached. */
+export async function fetchPackReleaseBefore(http: Http, version: string): Promise<string | null> {
+  const text = await http.getText(RELEASE_LIST_URL, { accept: 'application/vnd.github+json' });
+  try {
+    return findPackReleaseBefore(JSON.parse(text), version);
+  } catch {
+    return null;
+  }
+}
+
 /** The GitHub page of a pack version's release. */
 export function releasePage(version: string): string {
   return `https://github.com/${REPOSITORY}/releases/tag/v${version}`;
