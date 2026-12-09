@@ -176,3 +176,53 @@ title = "Whatever floats your goat"
 needs = "saddle"
 optional = true
 advancement = "minecraft:husbandry/ride_a_boat_with_a_goat"
+
+# ---- Sophisticated Storage ----------------------------------------------------------------------------------------
+
+[[quest]]
+key = "storage_chest"
+title = "Sophisticated chest"
+needs = "chests"
+text = [
+  "Planks around a lever make a Sophisticated Storage chest; with slabs above and below the lever, a barrel. Upgrades go in their slots, as in a backpack.",
+  "A basic tier upgrade turns a vanilla chest or barrel into its sophisticated version.",
+]
+item = "sophisticatedstorage:chest"
+
+[[quest]]
+key = "storage_tiers"
+title = "Storage tiers"
+needs = "storage_chest"
+text = [
+  "Tier upgrades raise a placed chest or barrel to a better tier: copper, iron, gold, diamond and netherite.",
+  "A chest or barrel also upgrades in a crafting grid: ringed with eight iron ingots, then gold, then diamonds; netherite takes one ingot.",
+]
+item = "sophisticatedstorage:basic_to_iron_tier_upgrade"
+
+[[quest]]
+key = "storage_stack"
+title = "Stack upgrade"
+needs = ["storage_chest", "upgrade_base"]
+text = [
+  "Storage upgrades use Sophisticated Storage's own upgrade base. Most convert to the backpack version in a crafting grid, and back.",
+  "A tier 1 stack upgrade doubles how much each slot holds.",
+]
+item = "sophisticatedstorage:stack_upgrade_tier_1"
+
+[[quest]]
+key = "storage_hopper"
+title = "Hopper upgrade"
+needs = "storage_stack"
+optional = true
+text = "Pulls items from the block above and pushes them into the block below."
+item = "sophisticatedstorage:hopper_upgrade"
+
+[[quest]]
+key = "storage_controller"
+title = "Storage controller"
+needs = "storage_chest"
+text = [
+  "A controller joins a connected group of chests and barrels into one storage: deposit into it, or pipe items in and out.",
+  "Storage connectors bridge gaps in the group. A storage link, set with the storage tool, connects a separate group.",
+]
+item = "sophisticatedstorage:controller"

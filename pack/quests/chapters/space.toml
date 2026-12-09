@@ -1,0 +1,342 @@
+title = "Space"
+subtitle = "Rockets, the Moon, Mars, Venus and Mercury"
+icon = "northstar:rocket_thruster"
+xp = 100
+
+# ---- charting the sky -------------------------------------------------------------------------------------------
+
+[[quest]]
+key = "telescope"
+title = "Telescope"
+needs = "create:brass"
+shape = "gear"
+text = [
+  "Northstar builds rockets as Create contraptions and flies them to the Moon, Mars, Venus and Mercury.",
+  "A telescope takes astronomical readings with paper, and only at night.",
+]
+item = "northstar:telescope"
+
+[[quest]]
+key = "reading"
+title = "Astronomical reading"
+needs = "telescope"
+text = [
+  "An astronomy table adds readings to a Space Atlas. Each planet gives one reading per day.",
+  "Science needed in the atlas: the Moon 2, Mars 5, Venus and Mercury 6.",
+]
+item = "northstar:astronomical_reading"
+
+# ---- titanium on Earth ------------------------------------------------------------------------------------------
+
+[[quest]]
+key = "rutile"
+title = "Rutile"
+needs = "create:crushing_wheels"
+text = "Crushing limestone or sand sometimes yields rutile concentrate, the source of titanium on Earth."
+item = "northstar:rutile_concentrate"
+
+[[quest]]
+key = "sodium_catalyst"
+title = "Sodium catalyst"
+needs = ["create:crushing_wheels", "create:spout"]
+text = "Crushed basalt gives salt. A spout fills salt with lava to make a sodium catalyst."
+item = "northstar:sodium_catalyst"
+
+[[quest]]
+key = "titanium"
+title = "Titanium"
+needs = ["rutile", "sodium_catalyst"]
+text = [
+  "Titanium tetrachloride: three rutile, a sodium catalyst, a zinc ingot and carbon (coal compacted over heat), mixed over a superheated blaze burner.",
+  "A sturdy sheet filled with lava, pressed, filled with titanium tetrachloride, pressed again and filled with water becomes a titanium ingot.",
+  "Every planet also has titanium ore.",
+]
+item = "northstar:titanium_ingot"
+
+[[quest]]
+key = "atlas"
+title = "Space Atlas"
+needs = ["reading", "titanium"]
+text = "A book and a titanium ingot. Readings go in at the astronomy table; in the rocket station, the atlas sets the destination."
+items = ["northstar:space_atlas", "northstar:astronomy_table"]
+
+# ---- rocket parts -----------------------------------------------------------------------------------------------
+
+[[quest]]
+key = "circuit"
+title = "Circuits"
+needs = ["titanium", "create:crafter", "create:deployer"]
+text = [
+  "The circuit engraver is made in a mechanical crafter.",
+  "A circuit is a sequenced assembly on an iron sheet: polished amethyst (sandpaper), a copper sheet, a gold sheet, then the engraver.",
+]
+item = "northstar:circuit"
+
+[[quest]]
+key = "hardened"
+title = "Hardened precision mechanism"
+needs = ["titanium", "create:precision"]
+text = "A precision mechanism with a titanium nugget, an iron cogwheel and a large iron cogwheel. Iron cogwheels are shafts and industrial iron blocks."
+item = "northstar:hardened_precision_mechanism"
+
+[[quest]]
+key = "targeting"
+title = "Targeting computer"
+needs = ["circuit", "hardened"]
+text = "Targeting computers in computer racks plot better trajectories, so a trip burns less fuel."
+item = "northstar:targeting_computer"
+
+[[quest]]
+key = "station"
+title = "Rocket station"
+needs = "targeting"
+text = "The station assembles the rocket, holds the Space Atlas, and shows the rocket's fuel, thrusters and heat shielding."
+item = "northstar:rocket_station"
+
+[[quest]]
+key = "controls"
+title = "Rocket controls"
+needs = "circuit"
+text = "The controls must be glued to the rocket with super glue, or it does not assemble."
+item = "northstar:rocket_controls"
+
+[[quest]]
+key = "thruster"
+title = "Thrusters"
+needs = "hardened"
+text = [
+  "Each thruster holds a combustion chamber: titanium sheets, a hardened precision mechanism, a propeller and an oxygen separator.",
+  "A heavier rocket, or stronger gravity at either end, needs more thrusters.",
+]
+item = "northstar:rocket_thruster"
+
+[[quest]]
+key = "fuel"
+title = "Rocket fuel"
+needs = "create:blaze_burner"
+text = [
+  "Biofuel: dried kelp and bone meal, compacted over heat. Hydrogen, liquid hydrogen, hydrocarbon and methane burn too; methane holds the most energy.",
+  "The fuel a trip takes depends on the distance and on the gravity at both ends.",
+]
+item = "northstar:biofuel_bucket"
+
+# ---- breathing ----------------------------------------------------------------------------------------------------
+
+[[quest]]
+key = "suit"
+title = "Space suit"
+needs = "create:diving"
+text = [
+  "Iron sheets, tinted glass and durable fabric over iron armor; the chestpiece holds a copper backtank.",
+  "Where there is no air, a player without a suit suffocates.",
+]
+items = [
+  "northstar:iron_space_suit_helmet",
+  "northstar:iron_space_suit_chestpiece",
+  "northstar:iron_space_suit_leggings",
+  "northstar:iron_space_suit_boots",
+]
+
+[[quest]]
+key = "oxygen"
+title = "Oxygen"
+needs = ["suit", "circuit"]
+text = "The atmospheric concentrator collects oxygen from the air, and the oxygen filler pumps it into the suit."
+items = ["northstar:atmospheric_concentrator", "northstar:oxygen_filler"]
+
+[[quest]]
+key = "sealer"
+title = "Air indoors"
+needs = "oxygen"
+optional = true
+text = "With oxygen from behind and rotation from below, an oxygen sealer fills the space around it with air. A wrench on its side closes the cap."
+item = "northstar:oxygen_sealer"
+
+# ---- the first flights ------------------------------------------------------------------------------------------
+
+[[quest]]
+key = "launch"
+title = "Liftoff"
+needs = ["station", "controls", "thruster", "fuel", "atlas", "oxygen"]
+shape = "gear"
+size = 1.25
+text = [
+  "Glue the controls, thrusters and fuel tanks to the rocket, assemble it at the station and choose a destination from the atlas.",
+  "Metal blocks on the hull add heat shielding.",
+]
+stat = "northstar:rocket_launches"
+value = 1
+xp = 300
+
+[[quest]]
+key = "orbit"
+title = "Earth orbit"
+needs = "launch"
+text = "Every planet has an orbit above it: no gravity and no air."
+dimension = "northstar:earth_orbit"
+
+[[quest]]
+key = "moon"
+title = "One small step"
+needs = "launch"
+shape = "gear"
+text = "The Moon: low gravity, no air, and lunar sapphire in its caves."
+advancement = "northstar:one_small_step"
+loot = "northstar:chests/lunar_base_chest"
+loot_title = "Lunar base supplies"
+xp = 300
+
+[[quest]]
+key = "sapphire"
+title = "Lunar sapphire"
+needs = "moon"
+text = "Lunar sapphire grows in Moon caves the way amethyst does. Polished, it goes into advanced circuits, the auto lander and the interplanetary navigator."
+item = "northstar:lunar_sapphire_shard"
+
+[[quest]]
+key = "lunar_base"
+title = "Lunar base"
+needs = "moon"
+optional = true
+text = "Abandoned bases on the Moon still hold supplies."
+structure = "northstar:lunar_base"
+
+[[quest]]
+key = "auto_lander"
+title = "Auto lander"
+needs = "sapphire"
+optional = true
+text = "Lands the rocket safely on its own."
+item = "northstar:auto_lander"
+
+[[quest]]
+key = "navigator"
+title = "Interplanetary navigator"
+needs = ["sapphire", "targeting"]
+text = "The rocket station shows when a destination requires a navigator on board."
+item = "northstar:interplanetary_navigator"
+
+# ---- Mars -----------------------------------------------------------------------------------------------------------
+
+[[quest]]
+key = "mars"
+title = "One giant leap"
+needs = "navigator"
+shape = "gear"
+text = "Mars needs 5 science in the atlas."
+advancement = "northstar:one_giant_leap"
+loot = "northstar:chests/martian_base_chest"
+loot_title = "Martian base supplies"
+xp = 400
+
+[[quest]]
+key = "martian_steel"
+title = "Martian steel"
+needs = "mars"
+text = "Titanium, raw martian iron and volcanic ash, compacted over heat."
+item = "northstar:martian_steel_ingot"
+
+[[quest]]
+key = "martian_base"
+title = "Martian base"
+needs = "mars"
+optional = true
+text = "Abandoned bases on Mars still hold supplies, and seeds."
+structure = "northstar:martian_base"
+
+[[quest]]
+key = "strawberry"
+title = "Martian strawberries"
+needs = "mars"
+optional = true
+text = "Martian crops grow on Mars farmland."
+item = "northstar:martian_strawberry"
+
+[[quest]]
+key = "martian_suit"
+title = "Martian steel suit"
+needs = "martian_steel"
+optional = true
+text = "A sturdier space suit, from martian steel."
+items = [
+  "northstar:martian_steel_space_suit_helmet",
+  "northstar:martian_steel_space_suit_chestpiece",
+  "northstar:martian_steel_space_suit_leggings",
+  "northstar:martian_steel_space_suit_boots",
+]
+
+[[quest]]
+key = "electrolysis"
+title = "Electrolysis"
+needs = "martian_steel"
+text = "Splits water into hydrogen and oxygen, and brine into chlorine and sodium."
+item = "northstar:electrolysis_machine"
+
+[[quest]]
+key = "advanced_circuit"
+title = "Advanced circuit"
+needs = ["sapphire", "martian_steel"]
+text = "A circuit with polished lunar sapphire, a martian steel sheet and a gold sheet, engraved again."
+item = "northstar:advanced_circuit"
+
+[[quest]]
+key = "regulator"
+title = "Temperature regulator"
+needs = "advanced_circuit"
+text = "Venus averages 464 degrees Celsius; Mercury swings between -200 and 434. The regulator is set from its own screen."
+item = "northstar:temperature_regulator"
+
+# ---- Venus and Mercury ------------------------------------------------------------------------------------------
+
+[[quest]]
+key = "venus"
+title = "Venus"
+needs = "mars"
+shape = "gear"
+text = "Venus needs 6 science in the atlas. Its air is dense and searing."
+dimension = "northstar:venus"
+xp = 400
+
+[[quest]]
+key = "mercury"
+title = "Mercury"
+needs = "mars"
+shape = "gear"
+text = "Mercury needs 6 science in the atlas. Scorching by day, frozen by night."
+dimension = "northstar:mercury"
+xp = 400
+
+[[quest]]
+key = "tungsten"
+title = "Tungsten"
+needs = "mercury"
+text = "Tungsten ore is found only on Mercury."
+item = "northstar:tungsten_ingot"
+
+# ---- Northstar Structures ---------------------------------------------------------------------------------------
+
+[[quest]]
+key = "luna_chamber"
+title = "Luna chamber"
+needs = "moon"
+optional = true
+text = [
+  "Luna chambers are trial chambers deep under the Moon, around y -40 to -20: trial spawners, and vaults opened with trial keys.",
+  "A lunar compass, polished lunar sapphire around a targeting computer, searches the Moon for craters and other structures.",
+]
+structure = "northstar_structures:luna_chamber"
+loot = "northstar_structures:chests/luna_chamber/reward"
+loot_title = "Luna chamber reward"
+
+[[quest]]
+key = "martian_chamber"
+title = "Martian chamber"
+needs = "mars"
+optional = true
+text = [
+  "Mars has trial chambers of its own, at the same depth.",
+  "The martian compass, martian steel around a targeting computer, searches Mars.",
+]
+structure = "northstar_structures:martian_chamber"
+loot = "northstar_structures:chests/martian_chamber/reward"
+loot_title = "Martian chamber reward"

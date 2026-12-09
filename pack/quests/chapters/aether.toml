@@ -164,3 +164,114 @@ title = "Regeneration stone"
 needs = "silver_dungeon"
 optional = true
 advancement = "aether:regen_stone"
+
+# ---- Deep Aether: biomes ----------------------------------------------------------------------------------------
+
+[[quest]]
+key = "aerglow_forest"
+title = "Aerglow forest"
+needs = "enter"
+text = "Deep Aether adds new biomes to the Aether. Aerglow forests grow roseroot trees, whose flowering leaves give light."
+biome = "deep_aether:aerglow_forest"
+
+[[quest]]
+key = "yagroot_swamp"
+title = "Yagroot swamp"
+needs = "enter"
+text = [
+  "Pools of poison and suffocating virulent quicksand lie among the yagroot trees.",
+  "Venomites swarm here; they are neutral until attacked.",
+]
+biome = "deep_aether:yagroot_swamp"
+
+[[quest]]
+key = "poison"
+title = "Poison"
+needs = "yagroot_swamp"
+optional = true
+text = "Poison undoes the altar's enchanting. Thrown in, enchanted gravitite turns back into gravitite ore, and a healing stone into holystone."
+advancement = "deep_aether:transform_poison"
+
+[[quest]]
+key = "explorer"
+title = "Aether explorer"
+needs = ["aerglow_forest", "yagroot_swamp"]
+optional = true
+text = "Visit the four skyroot biomes and Deep Aether's six: three aerglow forests, the aerlavender fields, the yagroot swamp and the golden heights."
+advancement = "deep_aether:explore_aether"
+
+# ---- Deep Aether: skyjade ---------------------------------------------------------------------------------------
+
+[[quest]]
+key = "skyjade"
+title = "Skyjade"
+needs = "zanite"
+text = "Skyjade ore lies in holystone below y 60 and needs a zanite pickaxe or better. Smelting the ore gives the gem."
+item = "deep_aether:skyjade"
+
+[[quest]]
+key = "skyjade_tools"
+title = "Skyjade tools"
+needs = "skyjade"
+text = "Skyjade tools and armor start out stronger than diamond and weaken as they wear down: the reverse of zanite."
+item = "deep_aether:skyjade_pickaxe"
+
+[[quest]]
+key = "combiner"
+title = "Combiner"
+needs = "skyjade"
+optional = true
+text = [
+  "The combiner joins golden amber, frozen goldenleaf berries and a third item: a bio crystal makes an antidote; a quail egg, icestone or blue berry, moa fodder.",
+  "Goldenleaf berries grow on golden vines in the golden heights, and the freezer freezes them.",
+]
+item = "deep_aether:combiner"
+
+# ---- Deep Aether: the brass dungeon and stratus ---------------------------------------------------------------
+
+[[quest]]
+key = "brass_dungeon"
+title = "The Eye of the Storm"
+needs = "bronze_dungeon"
+text = [
+  "The brass dungeon stands high in the Aether's cloud biomes. Its boss, the Eye of the Storm, drops the brass key to the treasure chest.",
+  "The brass dungeon reward always holds a piece of stormforged armor, which resists most knockback and knocks attackers back.",
+]
+kill = "deep_aether:eots_controller"
+loot = "deep_aether:chests/dungeon/brass/brass_dungeon_reward"
+loot_title = "Brass dungeon reward"
+xp_levels = 12
+
+[[quest]]
+key = "stratus"
+title = "Stratus"
+needs = ["gravitite", "skyjade"]
+optional = true
+text = [
+  "A stratus ingot takes five chromatic aerclouds, enchanted gravitite, zanite, ambrosium and skyjade.",
+  "Chromatic aerclouds are sterling aerclouds enchanted at the altar. Sterling aerclouds are rare clouds between y 200 and 255.",
+]
+item = "deep_aether:stratus_ingot"
+
+[[quest]]
+key = "stratus_armor"
+title = "Stratus armor"
+needs = ["stratus", "gravitite_armor"]
+optional = true
+text = [
+  "A stratus smithing template, found in gold dungeon rewards, upgrades gravitite gear with a stratus ingot at a smithing table.",
+  "The full set gives a high jump and a dash.",
+]
+advancement = "deep_aether:stratus_armor"
+
+[[quest]]
+key = "champion"
+title = "Champion of the Aether"
+needs = ["brass_dungeon", "gold_dungeon"]
+optional = true
+text = [
+  "Defeat the Slider, the Eye of the Storm, the Valkyrie Queen and the Sun Spirit without taking a hit.",
+  "Flawless wins also drop the slider eye, the medal of honor and the sun core.",
+]
+advancement = "deep_aether:aether_champion"
+xp_levels = 15

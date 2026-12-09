@@ -5,6 +5,8 @@ Versions of the CosmioCraft app (tags `app-vX.Y.Z`). The pack's own versions are
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-08
+
 - Pack guide: every mod in the installed version (or the newest release, before an install), with a line on what it
   adds, a search, and a link to its page; libraries are hidden until asked for. The quest book's chapters are listed
   by group, with their quest counts. Mods and chapters the release before did not have are marked new.
