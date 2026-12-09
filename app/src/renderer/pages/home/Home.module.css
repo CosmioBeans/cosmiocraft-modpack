@@ -1,14 +1,19 @@
+/* The pack on the left, the server's panel at the column's right edge; one column below on a narrow window. */
 .home {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 360px);
+  align-items: start;
   gap: 56px 64px;
-  max-width: 1180px;
+}
+
+@media (max-width: 1099px) {
+  .home {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .pack {
   display: flex;
-  flex: 3 1 400px;
   flex-direction: column;
   min-width: 0;
 }
@@ -44,8 +49,8 @@
   margin-top: 32px;
 }
 
+/* As wide as the pack's column, so its edge and the server's panel keep the columns' gap between them. */
 .whatsNew {
-  max-width: 38em;
   margin-top: 60px;
 }
 

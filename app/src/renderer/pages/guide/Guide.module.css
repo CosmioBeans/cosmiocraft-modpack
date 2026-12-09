@@ -26,8 +26,10 @@
 }
 
 /* The search field sits in the list's head: its label is for screen readers only, the hint says what it does. */
+/* A set width: a share of the head's tools would shrink it to its hint, as the tools take only the room they need. */
 .find {
-  width: min(320px, 100%);
+  width: 320px;
+  max-width: 100%;
 }
 
 .find label {
@@ -150,4 +152,101 @@
   color: var(--text-2);
   font: 500 14px/1.5 var(--font-mono);
   white-space: nowrap;
+}
+
+/* A chapter: its head opens and closes the list of its quests under it. */
+:global(.panel-rows) > .chapter {
+  padding: 0;
+}
+
+.chapterHead {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 12px 16px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+}
+
+button.chapterHead {
+  cursor: pointer;
+}
+
+button.chapterHead:hover {
+  background: var(--row-hover);
+}
+
+.sign {
+  flex: none;
+  width: 14px;
+  color: var(--link);
+  font: 500 17px/1 var(--font-mono);
+}
+
+.sign::before {
+  content: '+';
+}
+
+.chapterHead[aria-expanded='true'] .sign::before,
+.chapterHead[data-open] .sign::before {
+  content: '-';
+}
+
+/* The quests, indented to the chapter's title, one under the other in the book's order. */
+.questList {
+  margin: 0;
+  padding: 0 16px 8px 46px;
+  list-style: none;
+}
+
+.quest {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 0;
+  border-top: 1px solid var(--row-line);
+}
+
+.questTitle {
+  font-weight: 600;
+}
+
+.questSubtitle,
+.questText {
+  max-width: 46em;
+  margin: 0;
+  color: var(--text-2);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+/* What the quest asks for: a line each, after a small square. */
+.tasks {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 4px 0 0;
+  padding: 0;
+  font-size: 15px;
+  line-height: 1.5;
+  list-style: none;
+}
+
+.tasks li {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.tasks li::before {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  background: var(--text-3);
+  content: '';
+  transform: translateY(-2px);
 }

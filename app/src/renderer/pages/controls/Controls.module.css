@@ -101,8 +101,10 @@
 }
 
 /* The search field sits in the list's head: its label is for screen readers only, the hint says what it does. */
+/* A set width: a share of the head's tools would shrink it to its hint, as the tools take only the room they need. */
 .find {
-  width: min(320px, 100%);
+  width: 320px;
+  max-width: 100%;
 }
 
 .find label {
@@ -134,6 +136,14 @@
   min-width: 0;
 }
 
+/* What the key does, under its name. */
+.about {
+  max-width: 46em;
+  color: var(--text-2);
+  font-size: 15px;
+  line-height: 1.45;
+}
+
 .note {
   color: var(--text-2);
   font-size: 14px;
@@ -156,6 +166,51 @@
 .notSet {
   color: var(--text-3);
   font-size: 14px;
+}
+
+/* A key's caps are the button that records a new key for it. */
+.keyButton {
+  padding: 4px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: none;
+  cursor: pointer;
+}
+
+.keyButton:hover:not(:disabled) {
+  border-color: var(--line-strong);
+}
+
+.keyButton:disabled {
+  cursor: wait;
+}
+
+/* Recording: the box that listens, then the ways out. */
+.recorder {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px 16px;
+}
+
+.recordBox {
+  min-width: 180px;
+  min-height: 38px;
+  padding: 0 14px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--field);
+  color: var(--text);
+  font: 600 15px/1.2 var(--font-body);
+  cursor: pointer;
+}
+
+.recordProblem {
+  flex-basis: 100%;
+  color: var(--warn);
+  font-size: 14px;
+  text-align: right;
 }
 
 @media (max-width: 899px), (max-height: 599px) {

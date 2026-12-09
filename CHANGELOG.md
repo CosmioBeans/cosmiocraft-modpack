@@ -5,6 +5,21 @@ it applies to a modpack: a new major version for a change that needs a new world
 new Minecraft version), a minor version for added or removed mods and quests, and a patch version for fixes and
 updated mod versions.
 
+## [1.2.1] - 2026-12-09
+
+A line on what each key does, and a fix for the dashboard's sign-in page. The mods and the quest book are the
+same as in 1.2.0.
+
+### For players
+
+- Every key in the pack's layout has a line on what it does, in English and in Spanish, which app 0.4.0 and later show
+  on the Controls page, under the key.
+
+### For servers
+
+- The dashboard's sign-in page is one centred column, as wide as the name and password need, on wide and narrow
+  windows alike.
+
 ## [1.2.0] - 2026-12-08
 
 Space travel with Create: Northstar Redux, and add-ons for Create, Farmer's Delight and the Aether. An existing
@@ -172,6 +187,7 @@ The first public release.
 - An updater that backs up what it replaces, warns players, restarts the server, and undoes an update that doesn't
   start; `--rollback` undoes the last update.
 
+[1.2.1]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.2.1
 [1.2.0]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.2.0
 [1.1.1]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.1.1
 [1.1.0]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.1.0

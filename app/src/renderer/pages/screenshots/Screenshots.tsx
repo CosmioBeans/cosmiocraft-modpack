@@ -74,7 +74,7 @@ export function Screenshots() {
 
   const index = viewing === null ? -1 : state.shots.findIndex((s) => s.name === viewing);
   return (
-    <Page title={t.screenshots.title} width="wide" fit>
+    <Page title={t.screenshots.title} fit>
       <div className={styles.frame}>
         {index >= 0 ? (
           <Viewer

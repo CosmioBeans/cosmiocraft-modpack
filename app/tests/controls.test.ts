@@ -99,6 +99,28 @@ describe('the Controls page', () => {
     );
   });
 
+  it("sets a key to the player's choice", async () => {
+    const { handlers, gameDir } = await setUp({ options: ['version:3955'] });
+    const outcome = await handlers['keys:set']('key.push_to_talk', 'key.keyboard.v', 'CONTROL');
+    expect(outcome.ok).toBe(true);
+    expect(await readFile(join(gameDir, 'options.txt'), 'utf8')).toContain(
+      'key_key.push_to_talk:key.keyboard.v:CONTROL',
+    );
+    if (!outcome.ok || outcome.value.state !== 'ready') throw new Error('not ready');
+    expect(outcome.value.rows.find((row) => row.name === 'key.push_to_talk')).toMatchObject({
+      changed: true,
+      current: { key: 'key.keyboard.v', modifier: 'CONTROL' },
+    });
+  });
+
+  it('refuses a binding the game cannot read', async () => {
+    const { handlers } = await setUp({});
+    await expect(handlers['keys:set']('key.push_to_talk', 'v', '')).rejects.toThrow();
+    await expect(
+      handlers['keys:set']('key.push_to_talk', 'key.keyboard.v', 'WINDOWS'),
+    ).rejects.toThrow();
+  });
+
   it('changes nothing while the game is running', async () => {
     const { handlers, gameDir } = await setUp({
       options: ['version:3955', 'key_key.push_to_talk:key.keyboard.b'],

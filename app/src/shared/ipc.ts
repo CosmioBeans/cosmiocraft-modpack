@@ -51,6 +51,11 @@ export interface Requests {
   /** Opens a page from isAllowedLink in the player's browser. */
   'link:open': { args: [url: string]; result: undefined };
   'keys:get': { args: []; result: ControlsState };
+  /** Sets one key of the layout to the player's choice: a key code and "", "ALT", "CONTROL" or "SHIFT". */
+  'keys:set': {
+    args: [name: string, key: string, modifier: string];
+    result: Outcome<ControlsState>;
+  };
   /** Sets one key back to the pack's. */
   'keys:use-pack-key': { args: [name: string]; result: Outcome<ControlsState> };
   /** Sets every key back to the pack's layout. */
@@ -146,6 +151,7 @@ const CHANNEL_SET: Record<Channel, true> = {
   'server:status': true,
   'link:open': true,
   'keys:get': true,
+  'keys:set': true,
   'keys:use-pack-key': true,
   'keys:reset': true,
   'help:get': true,

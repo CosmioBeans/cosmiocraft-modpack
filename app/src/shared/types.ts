@@ -191,6 +191,8 @@ export interface KeyRowView {
   /** The group, label and note come from the pack's key list, which is in English. */
   group: string;
   label: string;
+  /** What the key does, in English and in Spanish; "" when the release has no line for it. */
+  about: { en: string; es: string };
   note: string;
   pack: Binding;
   /** null when the game has no setting for it yet: it starts with the pack's. */
@@ -601,6 +603,8 @@ export interface GuideMod {
   about: { en: string; es: string };
   /** A library other mods need; it adds nothing of its own. */
   library: boolean;
+  /** For a library: the names of the pack's mods that need it. */
+  neededBy: string[];
   /** One of the extras on Extras & graphics. */
   optional: boolean;
   /** The mod has a page the guide can open. */
@@ -609,11 +613,39 @@ export interface GuideMod {
   isNew: boolean;
 }
 
+/** One thing a quest asks for. */
+export interface GuideQuestTask {
+  /**
+   * FTB Quests' task type: "item", "kill", "advancement", "structure", "biome", "dimension", "stat" or "checkmark";
+   * another type as the book names it.
+   */
+  kind: string;
+  /** The ID of the item, mob, advancement, place or statistic ("aether:skyroot_pickaxe"); a checkmark's words. */
+  what: string;
+  /** How many items, kills or the statistic's value; 1 for the rest. */
+  count: number;
+}
+
+/** A quest as the book has it, in English, without the book's colour codes. */
+export interface GuideQuest {
+  /** "" when the book gives none: the game then names the quest after its first task. */
+  title: string;
+  subtitle: string;
+  /** The description, one paragraph each. */
+  text: string[];
+  optional: boolean;
+  repeatable: boolean;
+  tasks: GuideQuestTask[];
+  /** The titles of the quests it waits for, from any chapter. */
+  after: string[];
+}
+
 export interface GuideChapter {
   key: string;
   title: string;
   subtitle: string;
-  quests: number;
+  /** In the book's order. */
+  quests: GuideQuest[];
   isNew: boolean;
 }
 

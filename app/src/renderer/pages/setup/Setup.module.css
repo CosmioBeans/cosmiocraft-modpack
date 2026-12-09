@@ -1,6 +1,10 @@
+/* The page's column is every page's (Shell); the steps inside it keep a shorter measure. */
 .setup {
   display: flex;
   flex-direction: column;
+}
+
+.setup > * {
   max-width: 760px;
 }
 

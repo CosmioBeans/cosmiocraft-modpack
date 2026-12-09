@@ -1,16 +1,20 @@
-// The Controls page: the pack's key layout next to the player's keys, and putting keys back to the pack's.
+// The Controls page: the pack's key layout next to the player's keys, changing a key, and putting keys back to the
+// pack's.
 import type { GameAccess } from './game.ts';
 import { ActionError, attempt } from './problems.ts';
 import { applyClientSettings } from '../game/client-settings.ts';
 import { backupStamp, readOptions } from '../game/options.ts';
-import { keyRows, resetKey, resetKeys } from '../keys/layout.ts';
+import { isValidBinding, keyRows, resetKey, resetKeys, setKey } from '../keys/layout.ts';
 import type { Log } from '../log.ts';
 import { RequestError } from '../request-error.ts';
 import type { Tasks } from '../tasks.ts';
 import type { Handlers } from '../../shared/ipc.ts';
 import type { ControlsState } from '../../shared/types.ts';
 
-type ControlsHandlers = Pick<Handlers, 'keys:get' | 'keys:use-pack-key' | 'keys:reset'>;
+type ControlsHandlers = Pick<
+  Handlers,
+  'keys:get' | 'keys:set' | 'keys:use-pack-key' | 'keys:reset'
+>;
 
 export function controlsHandlers(game: GameAccess, tasks: Tasks, log: Log): ControlsHandlers {
   async function state(): Promise<ControlsState> {
@@ -21,6 +25,7 @@ export function controlsHandlers(game: GameAccess, tasks: Tasks, log: Log): Cont
       name: row.name,
       group: row.group,
       label: row.label,
+      about: row.about,
       note: row.note,
       pack: row.pack,
       current: row.current,
@@ -45,6 +50,22 @@ export function controlsHandlers(game: GameAccess, tasks: Tasks, log: Log): Cont
 
   return {
     'keys:get': state,
+
+    'keys:set': async (name, key, modifier) => {
+      if (typeof name !== 'string' || name === '') {
+        throw new RequestError(`Not a key name: ${JSON.stringify(name)}`);
+      }
+      const binding = { key, modifier };
+      if (typeof key !== 'string' || typeof modifier !== 'string' || !isValidBinding(binding)) {
+        throw new RequestError(`Not a binding: ${JSON.stringify([key, modifier])}`);
+      }
+      return await change(
+        `Setting ${name} to ${key}${modifier === '' ? '' : `:${modifier}`}`,
+        async (gameDir, found) => {
+          await setKey(gameDir, found.pack.keybinds, name, binding);
+        },
+      );
+    },
 
     'keys:use-pack-key': async (name) => {
       if (typeof name !== 'string' || name === '') {

@@ -10,6 +10,8 @@
       "modifier": "",
       "group": "Vanilla",
       "label": "Save Hotbar (creative only)",
+      "about": "Creative mode only: with a number key, saves the hotbar to use again later.",
+      "about_es": "Solo en modo creativo: con una tecla numérica, guarda la barra rápida para usarla después.",
       "note": "frees C on a survival server"
     },
     {
@@ -18,6 +20,8 @@
       "modifier": "",
       "group": "Vanilla",
       "label": "Load Hotbar (creative only)",
+      "about": "Creative mode only: with a number key, brings back a saved hotbar.",
+      "about_es": "Solo en modo creativo: con una tecla numérica, recupera una barra rápida guardada.",
       "note": "frees X on a survival server"
     },
     {
@@ -26,6 +30,8 @@
       "modifier": "",
       "group": "Talk & pings",
       "label": "Voice: push to talk (hold)",
+      "about": "Sends the microphone to nearby players while held.",
+      "about_es": "Transmite el micrófono a los jugadores cercanos mientras se mantiene presionada.",
       "note": ""
     },
     {
@@ -34,6 +40,8 @@
       "modifier": "ALT",
       "group": "Talk & pings",
       "label": "Voice: whisper (hold)",
+      "about": "Talks in a whisper while held: only players very close by hear it.",
+      "about_es": "Mientras se mantiene presionada, habla en susurro: solo la oyen los jugadores muy cerca.",
       "note": ""
     },
     {
@@ -42,6 +50,8 @@
       "modifier": "",
       "group": "Talk & pings",
       "label": "Voice chat menu",
+      "about": "Opens Simple Voice Chat's menu, with its settings, volumes and groups.",
+      "about_es": "Abre el menú de Simple Voice Chat, con sus ajustes, volúmenes y grupos.",
       "note": "settings, volumes and groups are in here"
     },
     {
@@ -50,6 +60,8 @@
       "modifier": "",
       "group": "Talk & pings",
       "label": "Voice: mute microphone",
+      "about": "Mutes or unmutes the microphone; other players are still heard.",
+      "about_es": "Silencia o activa el micrófono; a los demás jugadores se los sigue oyendo.",
       "note": ""
     },
     {
@@ -58,6 +70,8 @@
       "modifier": "ALT",
       "group": "Talk & pings",
       "label": "Voice: turn voice chat off (hear nobody)",
+      "about": "Turns voice chat off or on entirely: nothing is sent or heard while it is off.",
+      "about_es": "Apaga o prende el chat de voz por completo: apagado, no transmite ni se oye nada.",
       "note": ""
     },
     {
@@ -66,6 +80,8 @@
       "modifier": "ALT",
       "group": "Talk & pings",
       "label": "Voice: groups",
+      "about": "Opens the voice groups, where members hear each other at any distance.",
+      "about_es": "Abre los grupos de voz, donde los miembros se oyen a cualquier distancia.",
       "note": ""
     },
     {
@@ -74,6 +90,8 @@
       "modifier": "ALT",
       "group": "Talk & pings",
       "label": "Voice: hide icons",
+      "about": "Hides or shows voice chat's icons on screen and above players.",
+      "about_es": "Oculta o muestra los íconos del chat de voz en pantalla y sobre los jugadores.",
       "note": ""
     },
     {
@@ -82,6 +100,8 @@
       "modifier": "",
       "group": "Talk & pings",
       "label": "Voice: settings",
+      "about": "Opens voice chat's settings, such as the microphone and its volume.",
+      "about_es": "Abre los ajustes del chat de voz, como el micrófono y su volumen.",
       "note": "in the V menu"
     },
     {
@@ -90,6 +110,8 @@
       "modifier": "",
       "group": "Talk & pings",
       "label": "Voice: adjust volumes",
+      "about": "Sets how loud each player sounds in voice chat.",
+      "about_es": "Ajusta qué tan fuerte se oye a cada jugador en el chat de voz.",
       "note": "in the V menu"
     },
     {
@@ -98,6 +120,8 @@
       "modifier": "",
       "group": "Talk & pings",
       "label": "Voice: record",
+      "about": "Starts or stops recording voice chat to audio files.",
+      "about_es": "Empieza o detiene la grabación del chat de voz en archivos de audio.",
       "note": "rarely used"
     },
     {
@@ -106,6 +130,8 @@
       "modifier": "",
       "group": "Talk & pings",
       "label": "Ping (tap = ping the spot, hold = ping wheel)",
+      "about": "A tap marks the spot in view for other players; held, it opens a wheel of pings.",
+      "about_es": "Un toque marca el lugar a la vista para los demás jugadores; mantenida, abre una rueda de avisos.",
       "note": ""
     },
     {
@@ -114,6 +140,8 @@
       "modifier": "",
       "group": "Talk & pings",
       "label": "Ping Wheel settings",
+      "about": "Opens Ping Wheel's settings.",
+      "about_es": "Abre los ajustes de Ping Wheel.",
       "note": "Mods menu"
     },
     {
@@ -122,6 +150,8 @@
       "modifier": "",
       "group": "Maps & claims",
       "label": "World map",
+      "about": "Opens the full-screen world map.",
+      "about_es": "Abre el mapa del mundo en pantalla completa.",
       "note": ""
     },
     {
@@ -130,6 +160,8 @@
       "modifier": "ALT",
       "group": "Maps & claims",
       "label": "Enlarge minimap",
+      "about": "Shows a larger minimap while held.",
+      "about_es": "Agranda el minimapa mientras se mantiene presionada.",
       "note": ""
     },
     {
@@ -138,6 +170,8 @@
       "modifier": "",
       "group": "Maps & claims",
       "label": "Minimap settings",
+      "about": "Opens the minimap's settings.",
+      "about_es": "Abre los ajustes del minimapa.",
       "note": ""
     },
     {
@@ -146,6 +180,8 @@
       "modifier": "ALT",
       "group": "Maps & claims",
       "label": "Show/hide minimap",
+      "about": "Hides or shows the minimap.",
+      "about_es": "Oculta o muestra el minimapa.",
       "note": ""
     },
     {
@@ -154,6 +190,8 @@
       "modifier": "",
       "group": "Maps & claims",
       "label": "Waypoints list",
+      "about": "Opens the list of saved waypoints.",
+      "about_es": "Abre la lista de puntos de ruta guardados.",
       "note": ""
     },
     {
@@ -162,6 +200,8 @@
       "modifier": "ALT",
       "group": "Maps & claims",
       "label": "New waypoint",
+      "about": "Makes a waypoint here, with a name and color to choose.",
+      "about_es": "Crea un punto de ruta acá, con nombre y color a elegir.",
       "note": ""
     },
     {
@@ -170,6 +210,8 @@
       "modifier": "",
       "group": "Maps & claims",
       "label": "Instant waypoint where you stand",
+      "about": "Places a waypoint where the player stands, without asking for a name.",
+      "about_es": "Pone un punto de ruta donde está el jugador, sin pedir un nombre.",
       "note": "Xaero's default; laptops: Alt+U"
     },
     {
@@ -178,6 +220,8 @@
       "modifier": "",
       "group": "Maps & claims",
       "label": "Minimap zoom in",
+      "about": "Zooms the minimap in.",
+      "about_es": "Acerca el minimapa.",
       "note": ""
     },
     {
@@ -186,6 +230,8 @@
       "modifier": "",
       "group": "Maps & claims",
       "label": "Minimap zoom out",
+      "about": "Zooms the minimap out.",
+      "about_es": "Aleja el minimapa.",
       "note": ""
     },
     {
@@ -194,6 +240,8 @@
       "modifier": "",
       "group": "Maps & claims",
       "label": "Claims & parties menu (Open Parties and Claims)",
+      "about": "Opens the claims menu, to claim chunks and choose who may build in them.",
+      "about_es": "Abre el menú de reclamos, para reclamar chunks y elegir quién puede construir en ellos.",
       "note": ""
     },
     {
@@ -202,6 +250,8 @@
       "modifier": "ALT",
       "group": "Maps & claims",
       "label": "Party screen",
+      "about": "Opens the Open Parties and Claims party, whose members share claims.",
+      "about_es": "Abre el grupo de Open Parties and Claims, cuyos miembros comparten los reclamos.",
       "note": ""
     },
     {
@@ -210,6 +260,8 @@
       "modifier": "",
       "group": "Maps & claims",
       "label": "Quick confirm (map screens)",
+      "about": "Confirms the open dialog in the map screens.",
+      "about_es": "Confirma el cuadro de diálogo abierto en las pantallas del mapa.",
       "note": "Xaero's default"
     },
     {
@@ -218,6 +270,8 @@
       "modifier": "",
       "group": "Maps & claims",
       "label": "World map settings",
+      "about": "Opens the world map's settings.",
+      "about_es": "Abre los ajustes del mapa del mundo.",
       "note": "in the minimap/map settings"
     },
     {
@@ -226,6 +280,8 @@
       "modifier": "",
       "group": "Maps & claims",
       "label": "World map server settings",
+      "about": "Opens the world map's settings for this server.",
+      "about_es": "Abre los ajustes del mapa del mundo para este servidor.",
       "note": "in the minimap/map settings"
     },
     {
@@ -234,6 +290,8 @@
       "modifier": "",
       "group": "Maps & claims",
       "label": "World map zoom in",
+      "about": "Zooms the world map in.",
+      "about_es": "Acerca el mapa del mundo.",
       "note": "in the minimap/map settings"
     },
     {
@@ -242,6 +300,8 @@
       "modifier": "",
       "group": "Maps & claims",
       "label": "World map zoom out",
+      "about": "Zooms the world map out.",
+      "about_es": "Aleja el mapa del mundo.",
       "note": "in the minimap/map settings"
     },
     {
@@ -250,6 +310,8 @@
       "modifier": "",
       "group": "Maps & claims",
       "label": "World map: other dimension",
+      "about": "Shows the world map of another dimension.",
+      "about_es": "Muestra el mapa del mundo de otra dimensión.",
       "note": "in the minimap/map settings"
     },
     {
@@ -258,6 +320,8 @@
       "modifier": "",
       "group": "Maps & claims",
       "label": "Minimap server profiles",
+      "about": "Opens the minimap's settings profiles for this server.",
+      "about_es": "Abre los perfiles de ajustes del minimapa para este servidor.",
       "note": "in the minimap/map settings"
     },
     {
@@ -266,6 +330,8 @@
       "modifier": "",
       "group": "Maps & claims",
       "label": "Toggle waypoints",
+      "about": "Hides or shows waypoints in the world.",
+      "about_es": "Oculta o muestra los puntos de ruta en el mundo.",
       "note": "in the minimap/map settings"
     },
     {
@@ -274,6 +340,8 @@
       "modifier": "",
       "group": "Maps & claims",
       "label": "Toggle minimap waypoints",
+      "about": "Hides or shows waypoints on the minimap.",
+      "about_es": "Oculta o muestra los puntos de ruta en el minimapa.",
       "note": "in the minimap/map settings"
     },
     {
@@ -282,6 +350,8 @@
       "modifier": "",
       "group": "Maps & claims",
       "label": "Toggle slime chunks",
+      "about": "Marks slime chunks on the minimap, or stops marking them.",
+      "about_es": "Marca los chunks de slimes en el minimapa, o deja de marcarlos.",
       "note": "in the minimap/map settings"
     },
     {
@@ -290,6 +360,8 @@
       "modifier": "",
       "group": "Maps & claims",
       "label": "Toggle grid",
+      "about": "Shows or hides the chunk grid on the minimap.",
+      "about_es": "Muestra u oculta la cuadrícula de chunks en el minimapa.",
       "note": "in the minimap/map settings"
     },
     {
@@ -298,6 +370,8 @@
       "modifier": "",
       "group": "Maps & claims",
       "label": "Switch waypoint set",
+      "about": "Switches to the next set of waypoints.",
+      "about_es": "Pasa al siguiente conjunto de puntos de ruta.",
       "note": "in the minimap/map settings"
     },
     {
@@ -306,6 +380,8 @@
       "modifier": "",
       "group": "Maps & claims",
       "label": "Show all waypoint sets",
+      "about": "Shows the waypoints of every set at once.",
+      "about_es": "Muestra a la vez los puntos de ruta de todos los conjuntos.",
       "note": "in the minimap/map settings"
     },
     {
@@ -314,6 +390,8 @@
       "modifier": "",
       "group": "Maps & claims",
       "label": "Toggle light overlay",
+      "about": "Marks dark spots on the minimap, where mobs can spawn.",
+      "about_es": "Marca en el minimapa los lugares oscuros, donde pueden aparecer criaturas.",
       "note": "in the minimap/map settings"
     },
     {
@@ -322,6 +400,8 @@
       "modifier": "",
       "group": "Maps & claims",
       "label": "Toggle entity radar",
+      "about": "Shows or hides mobs and players on the minimap.",
+      "about_es": "Muestra u oculta criaturas y jugadores en el minimapa.",
       "note": "in the minimap/map settings"
     },
     {
@@ -330,6 +410,8 @@
       "modifier": "",
       "group": "Maps & claims",
       "label": "Reverse entity radar",
+      "about": "An advanced option of the minimap's radar of mobs and players.",
+      "about_es": "Una opción avanzada del radar de criaturas y jugadores del minimapa.",
       "note": "in the minimap/map settings"
     },
     {
@@ -338,6 +420,8 @@
       "modifier": "",
       "group": "Maps & claims",
       "label": "Toggle cave mode",
+      "about": "Switches the minimap to cave mode, which shows the layer the player is on.",
+      "about_es": "Pasa el minimapa al modo cueva, que muestra la capa donde está el jugador.",
       "note": "in the minimap/map settings"
     },
     {
@@ -346,6 +430,8 @@
       "modifier": "",
       "group": "Maps & claims",
       "label": "Alternative player list",
+      "about": "Shows the list of players on the server, as Tab does.",
+      "about_es": "Muestra la lista de jugadores del servidor, como Tab.",
       "note": "in the minimap/map settings"
     },
     {
@@ -354,6 +440,8 @@
       "modifier": "",
       "group": "Maps & claims",
       "label": "Tracked players on map",
+      "about": "Shows or hides tracked players on the world map.",
+      "about_es": "Muestra u oculta a los jugadores seguidos en el mapa del mundo.",
       "note": "in the minimap/map settings"
     },
     {
@@ -362,6 +450,8 @@
       "modifier": "",
       "group": "Maps & claims",
       "label": "Tracked players in world",
+      "about": "Shows or hides markers for tracked players in the world.",
+      "about_es": "Muestra u oculta las marcas de los jugadores seguidos en el mundo.",
       "note": "in the minimap/map settings"
     },
     {
@@ -370,6 +460,8 @@
       "modifier": "",
       "group": "Maps & claims",
       "label": "Show claims on the minimap",
+      "about": "Shows or hides claimed chunks on the minimap.",
+      "about_es": "Muestra u oculta los chunks reclamados en el minimapa.",
       "note": "in the minimap/map settings"
     },
     {
@@ -378,6 +470,8 @@
       "modifier": "ALT",
       "group": "Quests & teams",
       "label": "Quest book (FTB Quests)",
+      "about": "Opens the quest book, with the pack's chapters and quests.",
+      "about_es": "Abre el libro de misiones, con los capítulos y misiones del pack.",
       "note": "also the book button on the inventory screen"
     },
     {
@@ -386,6 +480,8 @@
       "modifier": "",
       "group": "Quests & teams",
       "label": "Show or hide the pinned-quest list",
+      "about": "Shows or hides the list of pinned quests on screen.",
+      "about_es": "Muestra u oculta en pantalla la lista de misiones fijadas.",
       "note": "pin quests in the book"
     },
     {
@@ -394,6 +490,8 @@
       "modifier": "",
       "group": "Quests & teams",
       "label": "Party screen (FTB Teams)",
+      "about": "Opens the party screen, to invite players and share quest progress.",
+      "about_es": "Abre la pantalla de grupo, para invitar jugadores y compartir el progreso de las misiones.",
       "note": "inventory button or /ftbteams"
     },
     {
@@ -402,6 +500,8 @@
       "modifier": "",
       "group": "Inventory",
       "label": "Open backpack",
+      "about": "Opens the backpack worn on the back or carried in the inventory.",
+      "about_es": "Abre la mochila que se lleva puesta o en el inventario.",
       "note": ""
     },
     {
@@ -410,6 +510,8 @@
       "modifier": "ALT",
       "group": "Inventory",
       "label": "Backpack: run inventory-interaction upgrades",
+      "about": "Runs the backpack's upgrades, such as deposit and restock, on the container in view.",
+      "about_es": "Usa las mejoras de la mochila, como depositar y reponer, en el contenedor a la vista.",
       "note": ""
     },
     {
@@ -418,6 +520,8 @@
       "modifier": "ALT",
       "group": "Inventory",
       "label": "Backpack: swap to the right tool",
+      "about": "Takes the right tool for the block in view out of the backpack, with its tool swapper upgrade.",
+      "about_es": "Saca de la mochila la herramienta adecuada para el bloque a la vista, con su mejora de cambio de herramientas.",
       "note": ""
     },
     {
@@ -426,6 +530,8 @@
       "modifier": "ALT",
       "group": "Inventory",
       "label": "Backpack: upgrade 1 on/off",
+      "about": "Turns the backpack's first upgrade on or off.",
+      "about_es": "Prende o apaga la primera mejora de la mochila.",
       "note": ""
     },
     {
@@ -434,6 +540,8 @@
       "modifier": "ALT",
       "group": "Inventory",
       "label": "Backpack: upgrade 2 on/off",
+      "about": "Turns the backpack's second upgrade on or off.",
+      "about_es": "Prende o apaga la segunda mejora de la mochila.",
       "note": ""
     },
     {
@@ -442,6 +550,8 @@
       "modifier": "ALT",
       "group": "Inventory",
       "label": "Backpack: upgrade 3 on/off",
+      "about": "Turns the backpack's third upgrade on or off.",
+      "about_es": "Prende o apaga la tercera mejora de la mochila.",
       "note": ""
     },
     {
@@ -450,6 +560,8 @@
       "modifier": "ALT",
       "group": "Inventory",
       "label": "Backpack: upgrade 4 on/off",
+      "about": "Turns the backpack's fourth upgrade on or off.",
+      "about_es": "Prende o apaga la cuarta mejora de la mochila.",
       "note": ""
     },
     {
@@ -458,6 +570,8 @@
       "modifier": "ALT",
       "group": "Inventory",
       "label": "Backpack: upgrade 5 on/off",
+      "about": "Turns the backpack's fifth upgrade on or off.",
+      "about_es": "Prende o apaga la quinta mejora de la mochila.",
       "note": ""
     },
     {
@@ -466,6 +580,8 @@
       "modifier": "",
       "group": "Inventory",
       "label": "Curios slots",
+      "about": "Opens the Curios slots for worn items such as charms and rings.",
+      "about_es": "Abre las ranuras de Curios para objetos que se llevan puestos, como amuletos y anillos.",
       "note": ""
     },
     {
@@ -474,6 +590,8 @@
       "modifier": "",
       "group": "Inventory",
       "label": "Accessories slots",
+      "about": "Opens the accessory slots for worn items.",
+      "about_es": "Abre las ranuras de accesorios para objetos que se llevan puestos.",
       "note": ""
     },
     {
@@ -482,6 +600,8 @@
       "modifier": "",
       "group": "Inventory",
       "label": "Aether accessories",
+      "about": "Opens the Aether's accessory slots: gloves, rings, pendants and capes.",
+      "about_es": "Abre las ranuras de accesorios del Aether: guantes, anillos, colgantes y capas.",
       "note": ""
     },
     {
@@ -490,6 +610,8 @@
       "modifier": "",
       "group": "Inventory",
       "label": "Hotbar swapper (hold ` then 1-3 or scroll)",
+      "about": "Held, with 1 to 3 or the mouse wheel, swaps the hotbar with a row of the inventory.",
+      "about_es": "Mantenida, con 1 a 3 o la rueda del mouse, cambia la barra rápida por una fila del inventario.",
       "note": ""
     },
     {
@@ -498,6 +620,8 @@
       "modifier": "ALT",
       "group": "Inventory",
       "label": "Quiver: choose arrow (hold)",
+      "about": "Held, chooses which arrow the quiver shoots.",
+      "about_es": "Mantenida, elige qué flecha dispara el carcaj.",
       "note": ""
     },
     {
@@ -506,6 +630,8 @@
       "modifier": "",
       "group": "Inventory",
       "label": "Quark: sort inventory",
+      "about": "Sorts the player's inventory.",
+      "about_es": "Ordena el inventario del jugador.",
       "note": "use the sort buttons, or middle-click in backpacks"
     },
     {
@@ -514,6 +640,8 @@
       "modifier": "",
       "group": "Inventory",
       "label": "Quark: sort container",
+      "about": "Sorts the open container.",
+      "about_es": "Ordena el contenedor abierto.",
       "note": "use the sort buttons"
     },
     {
@@ -522,6 +650,8 @@
       "modifier": "",
       "group": "Inventory",
       "label": "Quark: insert items",
+      "about": "Moves items into the open container when it already holds the same kind.",
+      "about_es": "Pasa objetos al contenedor abierto cuando ya tiene objetos del mismo tipo.",
       "note": "use the buttons"
     },
     {
@@ -530,6 +660,8 @@
       "modifier": "",
       "group": "Inventory",
       "label": "Quark: extract items",
+      "about": "Takes items out of the open container when the inventory already holds the same kind.",
+      "about_es": "Saca objetos del contenedor abierto cuando el inventario ya tiene objetos del mismo tipo.",
       "note": "use the buttons"
     },
     {
@@ -538,6 +670,8 @@
       "modifier": "",
       "group": "Inventory",
       "label": "Carry On: pick up",
+      "about": "Picks up a block or creature to carry; in this pack, sneak and right-click with empty hands.",
+      "about_es": "Levanta un bloque o una criatura para llevarla; en este pack, agacharse y clic derecho con las manos vacías.",
       "note": "sneak + right-click with empty hands, as designed"
     },
     {
@@ -546,6 +680,8 @@
       "modifier": "",
       "group": "Combat & abilities",
       "label": "Weapon ability (Cataclysm weapons)",
+      "about": "Uses the special ability of the Cataclysm weapon in hand.",
+      "about_es": "Usa la habilidad especial del arma de Cataclysm que se tiene en la mano.",
       "note": "shares C with Simply Swords on purpose: only the weapon in your hand reacts"
     },
     {
@@ -554,6 +690,8 @@
       "modifier": "",
       "group": "Combat & abilities",
       "label": "Weapon ability (Simply Swords, main hand)",
+      "about": "Uses the special ability of the Simply Swords weapon in the main hand.",
+      "about_es": "Usa la habilidad especial del arma de Simply Swords en la mano principal.",
       "note": "shares C with Cataclysm on purpose"
     },
     {
@@ -562,6 +700,8 @@
       "modifier": "ALT",
       "group": "Combat & abilities",
       "label": "Weapon ability (Simply Swords, off hand)",
+      "about": "Uses the special ability of the Simply Swords weapon in the off hand.",
+      "about_es": "Usa la habilidad especial del arma de Simply Swords en la mano secundaria.",
       "note": ""
     },
     {
@@ -570,6 +710,8 @@
       "modifier": "ALT",
       "group": "Combat & abilities",
       "label": "Cataclysm helmet ability",
+      "about": "Uses the special ability of the Cataclysm helmet being worn.",
+      "about_es": "Usa la habilidad especial del casco de Cataclysm que se lleva puesto.",
       "note": ""
     },
     {
@@ -578,6 +720,8 @@
       "modifier": "ALT",
       "group": "Combat & abilities",
       "label": "Cataclysm chestplate ability",
+      "about": "Uses the special ability of the Cataclysm chestplate being worn.",
+      "about_es": "Usa la habilidad especial de la pechera de Cataclysm que se lleva puesta.",
       "note": ""
     },
     {
@@ -586,6 +730,8 @@
       "modifier": "ALT",
       "group": "Combat & abilities",
       "label": "Cataclysm boots ability",
+      "about": "Uses the special ability of the Cataclysm boots being worn.",
+      "about_es": "Usa la habilidad especial de las botas de Cataclysm que se llevan puestas.",
       "note": ""
     },
     {
@@ -594,6 +740,8 @@
       "modifier": "ALT",
       "group": "Combat & abilities",
       "label": "Aether: invisibility cloak on/off",
+      "about": "Turns the invisibility cloak's effect on or off while it is worn.",
+      "about_es": "Prende o apaga el efecto de la capa de invisibilidad mientras se lleva puesta.",
       "note": ""
     },
     {
@@ -602,6 +750,8 @@
       "modifier": "",
       "group": "Combat & abilities",
       "label": "Aether: gravitite jump",
+      "about": "Jumps higher in gravitite armor; it is the jump key.",
+      "about_es": "Con armadura de gravitita, salta más alto; es la tecla de salto.",
       "note": "same key as jump, as designed"
     },
     {
@@ -610,6 +760,8 @@
       "modifier": "ALT",
       "group": "Combat & abilities",
       "label": "Deep Aether: stratus armor dash",
+      "about": "Dashes forward in a full set of stratus armor.",
+      "about_es": "Con la armadura de estrato completa, da un impulso hacia adelante.",
       "note": "default R, which the layout already uses"
     },
     {
@@ -618,6 +770,8 @@
       "modifier": "ALT",
       "group": "Combat & abilities",
       "label": "Deep Aether: Slider eye slam",
+      "about": "Uses the slam of the Slider's eye.",
+      "about_es": "Usa el golpe del ojo del Slider.",
       "note": "default Left Alt, the layout's modifier key"
     },
     {
@@ -626,6 +780,8 @@
       "modifier": "ALT",
       "group": "Combat & abilities",
       "label": "Deep Aether: skyjade armor see-through on/off",
+      "about": "Makes worn skyjade armor see-through, or solid again.",
+      "about_es": "Hace transparente la armadura de skyjade puesta, o la vuelve sólida.",
       "note": "default V, which the layout already uses"
     },
     {
@@ -634,6 +790,8 @@
       "modifier": "",
       "group": "Combat & abilities",
       "label": "Soul Elytra boost",
+      "about": "Boosts forward while flying with the Soul Elytra.",
+      "about_es": "Da un impulso hacia adelante al volar con la Soul Elytra.",
       "note": ""
     },
     {
@@ -642,6 +800,8 @@
       "modifier": "ALT",
       "group": "Combat & abilities",
       "label": "Sculk Transmitter",
+      "about": "Uses the Sculk Transmitter to open its linked container from afar.",
+      "about_es": "Usa el Sculk Transmitter para abrir de lejos el contenedor vinculado.",
       "note": ""
     },
     {
@@ -650,6 +810,8 @@
       "modifier": "ALT",
       "group": "Combat & abilities",
       "label": "Artifacts: night vision goggles on/off",
+      "about": "Turns the night vision goggles' effect on or off.",
+      "about_es": "Prende o apaga el efecto de las gafas de visión nocturna.",
       "note": ""
     },
     {
@@ -658,6 +820,8 @@
       "modifier": "ALT",
       "group": "Combat & abilities",
       "label": "Artifacts: universal attractor on/off",
+      "about": "Turns the universal attractor's pull on items on or off.",
+      "about_es": "Prende o apaga la atracción de objetos del atractor universal.",
       "note": ""
     },
     {
@@ -666,6 +830,8 @@
       "modifier": "ALT",
       "group": "Combat & abilities",
       "label": "Artifacts: charm of shrinking on/off",
+      "about": "Turns the charm of shrinking on or off.",
+      "about_es": "Prende o apaga el amuleto de encogimiento.",
       "note": ""
     },
     {
@@ -674,6 +840,8 @@
       "modifier": "ALT",
       "group": "Combat & abilities",
       "label": "Artifacts: charm of sinking on/off",
+      "about": "Turns the charm of sinking on or off: with it, the player sinks in water.",
+      "about_es": "Prende o apaga el amuleto de hundimiento: con él, el jugador se hunde en el agua.",
       "note": ""
     },
     {
@@ -682,6 +850,8 @@
       "modifier": "ALT",
       "group": "Combat & abilities",
       "label": "Artifacts: scarf of invisibility on/off",
+      "about": "Turns the scarf of invisibility on or off.",
+      "about_es": "Prende o apaga la bufanda de invisibilidad.",
       "note": ""
     },
     {
@@ -690,6 +860,8 @@
       "modifier": "ALT",
       "group": "Combat & abilities",
       "label": "Artifacts: helium flamingo",
+      "about": "Uses the helium flamingo to swim through the air.",
+      "about_es": "Usa el flamenco de helio para nadar por el aire.",
       "note": ""
     },
     {
@@ -698,6 +870,8 @@
       "modifier": "",
       "group": "Combat & abilities",
       "label": "Better Combat: feint",
+      "about": "Cancels an attack in the middle of the swing.",
+      "about_es": "Cancela un ataque en medio del golpe.",
       "note": "rarely needed"
     },
     {
@@ -706,6 +880,8 @@
       "modifier": "",
       "group": "Combat & abilities",
       "label": "Better Combat: mine with weapons",
+      "about": "Lets weapons break blocks instead of attacking, or stops it.",
+      "about_es": "Permite que las armas rompan bloques en vez de atacar, o lo desactiva.",
       "note": "rarely needed"
     },
     {
@@ -713,6 +889,8 @@
       "key": "key.keyboard.unknown",
       "modifier": "",
       "label": "Dog whistle, hotkey 1 (Doggy Talents)",
+      "about": "Uses mode 1 of the dog whistle.",
+      "about_es": "Usa el modo 1 del silbato para perros.",
       "note": "the Whistle item does the same",
       "group": "Combat & abilities"
     },
@@ -721,6 +899,8 @@
       "key": "key.keyboard.unknown",
       "modifier": "",
       "label": "Dog whistle, hotkey 2 (Doggy Talents)",
+      "about": "Uses mode 2 of the dog whistle.",
+      "about_es": "Usa el modo 2 del silbato para perros.",
       "note": "the Whistle item does the same",
       "group": "Combat & abilities"
     },
@@ -729,6 +909,8 @@
       "key": "key.keyboard.unknown",
       "modifier": "",
       "label": "Dog whistle, hotkey 3 (Doggy Talents)",
+      "about": "Uses mode 3 of the dog whistle.",
+      "about_es": "Usa el modo 3 del silbato para perros.",
       "note": "the Whistle item does the same",
       "group": "Combat & abilities"
     },
@@ -737,6 +919,8 @@
       "key": "key.keyboard.unknown",
       "modifier": "",
       "label": "Dog whistle, hotkey 4 (Doggy Talents)",
+      "about": "Uses mode 4 of the dog whistle.",
+      "about_es": "Usa el modo 4 del silbato para perros.",
       "note": "the Whistle item does the same",
       "group": "Combat & abilities"
     },
@@ -746,6 +930,8 @@
       "modifier": "",
       "group": "Building & moving",
       "label": "Block variant selector (hold)",
+      "about": "Held, chooses a variant of the block in hand, such as its stairs or slab.",
+      "about_es": "Mantenida, elige una variante del bloque en la mano, como su escalera o su losa.",
       "note": "Quark's default"
     },
     {
@@ -754,6 +940,8 @@
       "modifier": "ALT",
       "group": "Building & moving",
       "label": "Rotation lock",
+      "about": "Locks the way blocks face when placed, to build rows that all face the same way.",
+      "about_es": "Fija hacia dónde miran los bloques al colocarlos, para construir filas iguales.",
       "note": ""
     },
     {
@@ -762,6 +950,8 @@
       "modifier": "ALT",
       "group": "Building & moving",
       "label": "Walk automatically",
+      "about": "Walks forward without holding a key; any movement key stops it.",
+      "about_es": "Camina hacia adelante sin mantener ninguna tecla; cualquier tecla de movimiento lo detiene.",
       "note": ""
     },
     {
@@ -770,6 +960,8 @@
       "modifier": "",
       "group": "Building & moving",
       "label": "Shift lock",
+      "about": "Keeps the player sneaking without holding the key.",
+      "about_es": "Mantiene al jugador agachado sin sostener la tecla.",
       "note": "rarely needed"
     },
     {
@@ -778,6 +970,8 @@
       "modifier": "",
       "group": "Building & moving",
       "label": "Create: block rotation menu",
+      "about": "Opens Create's menu for turning the block in view.",
+      "about_es": "Abre el menú de Create para girar el bloque a la vista.",
       "note": "use the wrench"
     },
     {
@@ -786,6 +980,8 @@
       "modifier": "",
       "group": "Shaders (Iris)",
       "label": "Shaders on/off",
+      "about": "Turns the shader pack on or off.",
+      "about_es": "Prende o apaga el paquete de shaders.",
       "note": ""
     },
     {
@@ -794,6 +990,8 @@
       "modifier": "",
       "group": "Shaders (Iris)",
       "label": "Shader pack screen",
+      "about": "Opens the screen for choosing a shader pack.",
+      "about_es": "Abre la pantalla para elegir un paquete de shaders.",
       "note": ""
     },
     {
@@ -802,6 +1000,8 @@
       "modifier": "",
       "group": "Shaders (Iris)",
       "label": "Reload shaders",
+      "about": "Reloads the shader pack after its files change.",
+      "about_es": "Recarga el paquete de shaders después de un cambio en sus archivos.",
       "note": "for shader authors"
     },
     {
@@ -810,6 +1010,8 @@
       "modifier": "",
       "group": "Shaders (Iris)",
       "label": "Wireframe",
+      "about": "Draws the world as lines, in single-player only.",
+      "about_es": "Dibuja el mundo con líneas, solo en un jugador.",
       "note": "single-player debug"
     },
     {
@@ -818,6 +1020,8 @@
       "modifier": "",
       "group": "Screens & info",
       "label": "Next tooltip tab (in item tooltips)",
+      "about": "Shows the next tab of an item's tooltip.",
+      "about_es": "Muestra la siguiente pestaña de la descripción de un objeto.",
       "note": ""
     },
     {
@@ -826,6 +1030,8 @@
       "modifier": "",
       "group": "Screens & info",
       "label": "Capture tooltip GIF",
+      "about": "Records the item tooltip on screen as a GIF.",
+      "about_es": "Graba como GIF la descripción del objeto que está en pantalla.",
       "note": "debug"
     },
     {
@@ -834,6 +1040,8 @@
       "modifier": "",
       "group": "Screens & info",
       "label": "Dynamic FPS: force unfocused mode",
+      "about": "Makes the game run as if its window were in the background, at a low frame rate.",
+      "about_es": "Hace que el juego corra como si su ventana estuviera en segundo plano, con pocos FPS.",
       "note": "automatic"
     },
     {
@@ -842,6 +1050,8 @@
       "modifier": "",
       "group": "Screens & info",
       "label": "Dynamic FPS: off",
+      "about": "Turns Dynamic FPS off, so the game runs at full speed in the background too.",
+      "about_es": "Desactiva Dynamic FPS, para que el juego corra a toda velocidad también en segundo plano.",
       "note": "automatic"
     },
     {
@@ -850,6 +1060,8 @@
       "modifier": "",
       "group": "Screens & info",
       "label": "ModernFix config",
+      "about": "Opens ModernFix's settings.",
+      "about_es": "Abre los ajustes de ModernFix.",
       "note": "Mods menu"
     },
     {
@@ -858,6 +1070,8 @@
       "modifier": "",
       "group": "Screens & info",
       "label": "Entity Culling debug toggle",
+      "about": "Turns Entity Culling on or off, to compare frame rates.",
+      "about_es": "Activa o desactiva Entity Culling, para comparar los FPS.",
       "note": "debug"
     },
     {
@@ -866,6 +1080,8 @@
       "modifier": "",
       "group": "Screens & info",
       "label": "Quark narrator readout",
+      "about": "Has the narrator read out what is under the pointer.",
+      "about_es": "Hace que el narrador lea lo que está bajo el puntero.",
       "note": "reads the screen aloud; for narrator users"
     },
     {
@@ -874,6 +1090,8 @@
       "modifier": "",
       "group": "Screens & info",
       "label": "Quark narrator full readout",
+      "about": "Has the narrator read out everything about what is under the pointer.",
+      "about_es": "Hace que el narrador lea todo sobre lo que está bajo el puntero.",
       "note": "reads the screen aloud; for narrator users"
     },
     {
@@ -881,6 +1099,8 @@
       "key": "key.keyboard.unknown",
       "modifier": "",
       "label": "Camera controls (Exposure)",
+      "about": "Opens the controls of the camera in hand.",
+      "about_es": "Abre los controles de la cámara que se tiene en la mano.",
       "note": "Sneak opens them while holding a camera",
       "group": "Screens & info"
     },
@@ -890,6 +1110,8 @@
       "modifier": "",
       "group": "Screens & info",
       "label": "Jade: more details (hold)",
+      "about": "Shows more details in Jade's tooltip while held.",
+      "about_es": "Mientras se mantiene presionada, muestra más detalles en la descripción de Jade.",
       "note": "Jade's default; shared with sneak on purpose"
     },
     {
@@ -898,6 +1120,8 @@
       "modifier": "",
       "group": "Screens & info",
       "label": "Jade: show or hide the tooltip",
+      "about": "Hides or shows Jade's tooltip for the block in view.",
+      "about_es": "Oculta o muestra la descripción de Jade del bloque a la vista.",
       "note": "Jade's default"
     },
     {
@@ -906,6 +1130,8 @@
       "modifier": "",
       "group": "Screens & info",
       "label": "Jade: show liquids",
+      "about": "Makes Jade describe liquids too, or stop describing them.",
+      "about_es": "Hace que Jade también describa los líquidos, o que deje de hacerlo.",
       "note": "Jade's default"
     },
     {
@@ -914,6 +1140,8 @@
       "modifier": "",
       "group": "Screens & info",
       "label": "Jade: recipes for the block in view",
+      "about": "Shows the recipes for the block in view, in JEI.",
+      "about_es": "Muestra en JEI las recetas del bloque a la vista.",
       "note": "Jade's default"
     },
     {
@@ -922,6 +1150,8 @@
       "modifier": "",
       "group": "Screens & info",
       "label": "Jade: uses of the block in view",
+      "about": "Shows what the block in view is used for, in JEI.",
+      "about_es": "Muestra en JEI para qué sirve el bloque a la vista.",
       "note": "Jade's default"
     },
     {
@@ -930,6 +1160,8 @@
       "modifier": "",
       "group": "Screens & info",
       "label": "Jade: read the tooltip aloud",
+      "about": "Has the narrator read Jade's tooltip aloud.",
+      "about_es": "Hace que el narrador lea en voz alta la descripción de Jade.",
       "note": "Jade's default"
     },
     {
@@ -938,6 +1170,8 @@
       "modifier": "",
       "group": "Screens & info",
       "label": "Jade: settings",
+      "about": "Opens Jade's settings.",
+      "about_es": "Abre los ajustes de Jade.",
       "note": "Jade's default"
     },
     {
@@ -946,6 +1180,8 @@
       "modifier": "",
       "group": "Screens & info",
       "label": "Quark camera mode (for screenshots)",
+      "about": "Hides the interface and adds camera tools, for screenshots.",
+      "about_es": "Oculta la interfaz y agrega herramientas de cámara, para capturas.",
       "note": "Quark's default"
     },
     {
@@ -954,6 +1190,8 @@
       "modifier": "",
       "group": "Emotes",
       "label": "Emote: no",
+      "about": "Plays Quark's “no” emote, which nearby players see.",
+      "about_es": "Hace el emote “no” de Quark, que ven los jugadores cercanos.",
       "note": "Quark emote buttons are in the chat screen"
     },
     {
@@ -962,6 +1200,8 @@
       "modifier": "",
       "group": "Emotes",
       "label": "Emote: yes",
+      "about": "Plays Quark's “yes” emote, which nearby players see.",
+      "about_es": "Hace el emote “sí” de Quark, que ven los jugadores cercanos.",
       "note": "Quark emote buttons are in the chat screen"
     },
     {
@@ -970,6 +1210,8 @@
       "modifier": "",
       "group": "Emotes",
       "label": "Emote: wave",
+      "about": "Plays Quark's “wave” emote, which nearby players see.",
+      "about_es": "Hace el emote “saludar” de Quark, que ven los jugadores cercanos.",
       "note": "Quark emote buttons are in the chat screen"
     },
     {
@@ -978,6 +1220,8 @@
       "modifier": "",
       "group": "Emotes",
       "label": "Emote: salute",
+      "about": "Plays Quark's “salute” emote, which nearby players see.",
+      "about_es": "Hace el emote “saludo militar” de Quark, que ven los jugadores cercanos.",
       "note": "Quark emote buttons are in the chat screen"
     },
     {
@@ -986,6 +1230,8 @@
       "modifier": "",
       "group": "Emotes",
       "label": "Emote: cheer",
+      "about": "Plays Quark's “cheer” emote, which nearby players see.",
+      "about_es": "Hace el emote “festejar” de Quark, que ven los jugadores cercanos.",
       "note": "Quark emote buttons are in the chat screen"
     },
     {
@@ -994,6 +1240,8 @@
       "modifier": "",
       "group": "Emotes",
       "label": "Emote: clap",
+      "about": "Plays Quark's “clap” emote, which nearby players see.",
+      "about_es": "Hace el emote “aplaudir” de Quark, que ven los jugadores cercanos.",
       "note": "Quark emote buttons are in the chat screen"
     },
     {
@@ -1002,6 +1250,8 @@
       "modifier": "",
       "group": "Emotes",
       "label": "Emote: think",
+      "about": "Plays Quark's “think” emote, which nearby players see.",
+      "about_es": "Hace el emote “pensar” de Quark, que ven los jugadores cercanos.",
       "note": "Quark emote buttons are in the chat screen"
     },
     {
@@ -1010,6 +1260,8 @@
       "modifier": "",
       "group": "Emotes",
       "label": "Emote: point",
+      "about": "Plays Quark's “point” emote, which nearby players see.",
+      "about_es": "Hace el emote “señalar” de Quark, que ven los jugadores cercanos.",
       "note": "Quark emote buttons are in the chat screen"
     },
     {
@@ -1018,6 +1270,8 @@
       "modifier": "",
       "group": "Emotes",
       "label": "Emote: shrug",
+      "about": "Plays Quark's “shrug” emote, which nearby players see.",
+      "about_es": "Hace el emote “encogerse de hombros” de Quark, que ven los jugadores cercanos.",
       "note": "Quark emote buttons are in the chat screen"
     },
     {
@@ -1026,6 +1280,8 @@
       "modifier": "",
       "group": "Emotes",
       "label": "Emote: headbang",
+      "about": "Plays Quark's “headbang” emote, which nearby players see.",
+      "about_es": "Hace el emote “headbang” de Quark, que ven los jugadores cercanos.",
       "note": "Quark emote buttons are in the chat screen"
     },
     {
@@ -1034,6 +1290,8 @@
       "modifier": "",
       "group": "Emotes",
       "label": "Emote: weep",
+      "about": "Plays Quark's “weep” emote, which nearby players see.",
+      "about_es": "Hace el emote “llorar” de Quark, que ven los jugadores cercanos.",
       "note": "Quark emote buttons are in the chat screen"
     },
     {
@@ -1042,6 +1300,8 @@
       "modifier": "",
       "group": "Emotes",
       "label": "Emote: facepalm",
+      "about": "Plays Quark's “facepalm” emote, which nearby players see.",
+      "about_es": "Hace el emote “facepalm” de Quark, que ven los jugadores cercanos.",
       "note": "Quark emote buttons are in the chat screen"
     },
     {
@@ -1050,6 +1310,8 @@
       "modifier": "",
       "group": "Emotes",
       "label": "Emote: dance (Patreon)",
+      "about": "Plays Quark's “dance” emote, which only Quark's Patreon supporters can use.",
+      "about_es": "Hace el emote “dance” de Quark, que solo pueden usar quienes apoyan a Quark en Patreon.",
       "note": "Quark emote buttons are in the chat screen"
     },
     {
@@ -1058,6 +1320,8 @@
       "modifier": "",
       "group": "Emotes",
       "label": "Emote: tpose (Patreon)",
+      "about": "Plays Quark's “tpose” emote, which only Quark's Patreon supporters can use.",
+      "about_es": "Hace el emote “tpose” de Quark, que solo pueden usar quienes apoyan a Quark en Patreon.",
       "note": "Quark emote buttons are in the chat screen"
     },
     {
@@ -1066,6 +1330,8 @@
       "modifier": "",
       "group": "Emotes",
       "label": "Emote: dab (Patreon)",
+      "about": "Plays Quark's “dab” emote, which only Quark's Patreon supporters can use.",
+      "about_es": "Hace el emote “dab” de Quark, que solo pueden usar quienes apoyan a Quark en Patreon.",
       "note": "Quark emote buttons are in the chat screen"
     },
     {
@@ -1074,6 +1340,8 @@
       "modifier": "",
       "group": "Emotes",
       "label": "Emote: jet (Patreon)",
+      "about": "Plays Quark's “jet” emote, which only Quark's Patreon supporters can use.",
+      "about_es": "Hace el emote “jet” de Quark, que solo pueden usar quienes apoyan a Quark en Patreon.",
       "note": "Quark emote buttons are in the chat screen"
     },
     {
@@ -1082,6 +1350,8 @@
       "modifier": "",
       "group": "Emotes",
       "label": "Emote: exorcist (Patreon)",
+      "about": "Plays Quark's “exorcist” emote, which only Quark's Patreon supporters can use.",
+      "about_es": "Hace el emote “exorcist” de Quark, que solo pueden usar quienes apoyan a Quark en Patreon.",
       "note": "Quark emote buttons are in the chat screen"
     },
     {
@@ -1090,6 +1360,8 @@
       "modifier": "",
       "group": "Emotes",
       "label": "Emote: zombie (Patreon)",
+      "about": "Plays Quark's “zombie” emote, which only Quark's Patreon supporters can use.",
+      "about_es": "Hace el emote “zombie” de Quark, que solo pueden usar quienes apoyan a Quark en Patreon.",
       "note": "Quark emote buttons are in the chat screen"
     },
     {
@@ -1097,6 +1369,8 @@
       "key": "key.keyboard.p",
       "modifier": "ALT",
       "label": "Emote wheel (Emotecraft)",
+      "about": "Opens Emotecraft's wheel of emotes.",
+      "about_es": "Abre la rueda de emotes de Emotecraft.",
       "note": "Emotecraft's own default, B, is the backpack",
       "group": "Emotes"
     },
@@ -1105,6 +1379,8 @@
       "key": "key.keyboard.unknown",
       "modifier": "",
       "label": "Stop the emote (Emotecraft)",
+      "about": "Stops the emote being played.",
+      "about_es": "Detiene el emote que se está haciendo.",
       "note": "moving stops an emote too",
       "group": "Emotes"
     },
@@ -1113,6 +1389,8 @@
       "key": "key.keyboard.unknown",
       "modifier": "",
       "label": "Emotecraft debug",
+      "about": "Shows debug tools for people who make emotes.",
+      "about_es": "Muestra herramientas de depuración para quienes crean emotes.",
       "note": "for emote makers",
       "group": "Emotes"
     }

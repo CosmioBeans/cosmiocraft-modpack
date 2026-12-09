@@ -25,6 +25,8 @@ export interface LayoutKey {
   modifier: string;
   group: string;
   label: string;
+  /** What the key does, in English and in Spanish. */
+  about: { en: string; es: string };
   note: string;
 }
 
@@ -259,11 +261,50 @@ export async function resetKey(gameDir: string, layout: KeyLayout, name: string)
   return true;
 }
 
+/** NeoForge's modifiers, as options.txt writes them after a key. */
+export const MODIFIERS = ['', 'ALT', 'CONTROL', 'SHIFT'] as const;
+
+/** A key code the game can read: "key.keyboard.<name>" or "key.mouse.<name>", in lowercase. */
+const KEY_CODE = /^key\.(keyboard|mouse)\.[a-z0-9]+(\.[a-z0-9]+)*$/;
+
+/** Whether a binding is one options.txt can hold: a key code and one of NeoForge's modifiers. */
+export function isValidBinding(binding: Binding): boolean {
+  return KEY_CODE.test(binding.key) && (MODIFIERS as readonly string[]).includes(binding.modifier);
+}
+
+/**
+ * Sets one key of the layout to the player's own binding, as the game's Controls screen would. The record of what
+ * the pack set stays, so an update keeps this key as the player's. True if options.txt changed.
+ */
+export async function setKey(
+  gameDir: string,
+  layout: KeyLayout,
+  name: string,
+  binding: Binding,
+): Promise<boolean> {
+  const key = layout.keys.find((k) => recordName(k.name) === recordName(name));
+  if (key === undefined)
+    throw new KeyLayoutError('unknown-key', `Not a key of the layout: ${name}`);
+  if (!isValidBinding(binding)) {
+    throw new KeyLayoutError('unknown-key', `Not a binding: ${keyValue(binding)}`);
+  }
+  const file = await readOptions(gameDir);
+  addVersionIfNew(file, layout.optionsVersion);
+  const now = readKeyLines(file.lines).get(recordName(key.name));
+  const line = `key_${key.name}:${keyValue(binding)}`;
+  if (now !== undefined && sameBinding(now, binding)) return false;
+  if (now === undefined) file.lines.push(line);
+  else file.lines[now.index] = line;
+  await saveLinesFile(file);
+  return true;
+}
+
 /** One key of the layout as the Controls page shows it. */
 export interface KeyRow {
   name: string;
   group: string;
   label: string;
+  about: { en: string; es: string };
   note: string;
   /** The pack's binding. */
   pack: Binding;
@@ -290,6 +331,7 @@ export function keyRows(layout: KeyLayout, optionLines: readonly string[]): KeyR
       name: k.name,
       group: k.group,
       label: k.label,
+      about: k.about,
       note: k.note,
       pack: pick(k),
       current: now === undefined ? null : pick(now),

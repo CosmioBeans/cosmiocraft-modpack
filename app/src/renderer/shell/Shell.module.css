@@ -11,3 +11,9 @@
   overflow-y: auto;
   overscroll-behavior: contain;
 }
+
+/* Every page has one column, centred: on a wide window the space is the same on both sides. */
+.main > * {
+  max-width: 1080px;
+  margin-inline: auto;
+}

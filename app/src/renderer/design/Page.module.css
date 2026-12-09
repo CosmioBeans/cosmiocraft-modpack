@@ -3,14 +3,6 @@
   flex-direction: column;
 }
 
-.narrow {
-  max-width: 760px;
-}
-
-.wide {
-  max-width: 1040px;
-}
-
 /* A page that fits the window: its growing panel takes the height left. Below these sizes the page scrolls. */
 .fit {
   height: 100%;
@@ -61,6 +53,7 @@
 }
 
 .rowDetail {
+  max-width: 46em;
   color: var(--text-2);
   font-size: 15px;
   line-height: 1.5;

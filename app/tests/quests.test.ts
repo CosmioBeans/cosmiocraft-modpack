@@ -52,6 +52,39 @@ const LANG = `{
 \t"chapter.2222222222222222.title": "Farming"
 \t"chapter.3333333333333333.title": "Odds and ends"
 \t"quest.5204ECA27F297210.title": "Say \\"hello\\""
+\t"quest.AAAAAAAAAAAAAAA1.title": "Wood and stone"
+\t"quest.AAAAAAAAAAAAAAA1.quest_subtitle": "&aThe basics"
+\t"quest.AAAAAAAAAAAAAAA1.quest_desc": ["First line.", "", "{@pagebreak}", "Second line."]
+\t"task.BBBBBBBBBBBBBBB5.title": "Read the rules"
+\t"quest.AAAAAAAAAAAAAAA2.title": "Again"
+}
+`;
+
+// A chapter in no group with every kind of task the guide words, and a quest that waits for two others.
+const DETAILS = `{
+\tid: "4444444444444444"
+\tgroup: ""
+\torder_index: 1
+\tfilename: "details"
+\tquests: [
+\t\t{
+\t\t\tid: "AAAAAAAAAAAAAAA1"
+\t\t\ttasks: [
+\t\t\t\t{ id: "BBBBBBBBBBBBBBB1", type: "item", item: { id: "minecraft:oak_log", count: 1 }, count: 16L }
+\t\t\t\t{ id: "BBBBBBBBBBBBBBB2", type: "kill", entity: "minecraft:zombie", value: 5L }
+\t\t\t\t{ id: "BBBBBBBBBBBBBBB3", type: "advancement", advancement: "minecraft:story/mine_stone" }
+\t\t\t\t{ id: "BBBBBBBBBBBBBBB4", type: "structure", structure: "#minecraft:village" }
+\t\t\t\t{ id: "BBBBBBBBBBBBBBB5", type: "checkmark" }
+\t\t\t]
+\t\t}
+\t\t{
+\t\t\tid: "AAAAAAAAAAAAAAA2"
+\t\t\tdependencies: ["AAAAAAAAAAAAAAA1", "5204ECA27F297210"]
+\t\t\toptional: true
+\t\t\tcan_repeat: true
+\t\t\ttasks: [ ]
+\t\t}
+\t]
 }
 `;
 
@@ -88,6 +121,7 @@ describe('the quest book', () => {
       ['food.snbt', chapter('1111111111111111', '4637C8721A869E69', 0, 'food', 2)],
       ['welcome.snbt', chapter('7BD79E4A71B62C6E', '03BCDE58824A8DEC', 0, 'welcome', 4)],
       ['odds.snbt', chapter('3333333333333333', '', 0, 'odds', 1)],
+      ['details.snbt', DETAILS],
     ]),
     lang: LANG,
   };
@@ -100,12 +134,43 @@ describe('the quest book', () => {
 
   it('takes titles and subtitles from the language file, without formatting codes', () => {
     const book = readQuestBook(files);
-    expect(book.groups[1]?.chapters[0]).toEqual({
-      key: 'welcome',
-      title: 'Welcome',
-      subtitle: 'First steps on the server',
-      quests: 4,
-    });
+    const welcome = book.groups[1]?.chapters[0];
+    expect(welcome?.key).toBe('welcome');
+    expect(welcome?.title).toBe('Welcome');
+    expect(welcome?.subtitle).toBe('First steps on the server');
+    expect(welcome?.quests).toHaveLength(4);
+  });
+
+  it('reads each quest: its texts, marks, tasks and the quests it waits for', () => {
+    const book = readQuestBook(files);
+    const details = book.groups[0]?.chapters.find((c) => c.key === 'details');
+    expect(details?.quests).toEqual([
+      {
+        title: 'Wood and stone',
+        subtitle: 'The basics',
+        text: ['First line.', 'Second line.'],
+        optional: false,
+        repeatable: false,
+        tasks: [
+          { kind: 'item', what: 'minecraft:oak_log', count: 16 },
+          { kind: 'kill', what: 'minecraft:zombie', count: 5 },
+          { kind: 'advancement', what: 'minecraft:story/mine_stone', count: 1 },
+          { kind: 'structure', what: '#minecraft:village', count: 1 },
+          { kind: 'checkmark', what: 'Read the rules', count: 1 },
+        ],
+        after: [],
+      },
+      {
+        title: 'Again',
+        subtitle: '',
+        text: [],
+        optional: true,
+        repeatable: true,
+        tasks: [],
+        // One of them is in another chapter: both are named by their titles.
+        after: ['Wood and stone', 'Say "hello"'],
+      },
+    ]);
   });
 
   it('falls back on the chapter file, then the key, without a language file', () => {
@@ -116,13 +181,19 @@ describe('the quest book', () => {
 
   it('keeps a chapter whose group the group list lacks', () => {
     const book = readQuestBook({ ...files, groups: null });
-    expect(book.groups.flatMap((g) => g.chapters).length).toBe(4);
+    expect(book.groups.flatMap((g) => g.chapters).length).toBe(5);
   });
 
   it('reads back what the app saved, and refuses anything else', () => {
     const book = readQuestBook(files);
     expect(readQuestBookJson(JSON.stringify(book))).toEqual(book);
     expect(readQuestBookJson('{"groups": [{"title": 1}]}')).toBeNull();
+    // What an older app saved: the number of quests in each chapter.
+    expect(
+      readQuestBookJson(
+        '{"groups": [{"title": "", "chapters": [{"key": "a", "title": "A", "subtitle": "", "quests": 3}]}]}',
+      ),
+    ).toBeNull();
     expect(readQuestBookJson('not json')).toBeNull();
   });
 });

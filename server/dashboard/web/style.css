@@ -1403,14 +1403,20 @@ details[open] summary {
 
 /* ---- signing in ----------------------------------------------------------------------------------------------- */
 
+/* One column in the middle of the window, as wide as a name and a password need: the page takes the whole window and
+ * scrolls when short, and the column keeps its width however wide the window is. */
 .login {
   display: flex;
   flex-direction: column;
   gap: 32px;
-  max-width: 28rem;
   height: 100%;
-  padding: 12vh 32px 64px 12vw;
+  padding: 14vh 32px 64px;
   overflow-y: auto;
+}
+
+.login > * {
+  width: min(100%, 24rem);
+  margin-inline: auto;
 }
 
 .login form {
@@ -1430,7 +1436,7 @@ details[open] summary {
   color: var(--text-2);
 }
 
-.login .language {
+.login .language .input {
   max-width: 16rem;
 }
 

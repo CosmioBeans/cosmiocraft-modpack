@@ -63,11 +63,12 @@ def keys_markdown(keybinds, pack_name):
            "back. Alt+X means hold Alt and press X.", ""]
     for g in groups(keys):
         members = [k for k in keys if k["group"] == g]
-        out += [f"## {g}", "", "| Key | Action | Note |", "|---|---|---|"]
+        out += [f"## {g}", "", "| Key | Action | What it does | Note |", "|---|---|---|---|"]
         for k in members:
             name = key_name(k["key"], k["modifier"])
-            note = k["note"].replace("|", "\\|")
-            out.append(f"| {name or '*not bound*'} | {k['label'].replace('|', chr(92) + '|')} | {note} |")
+            cells = [k["label"], k.get("about", ""), k["note"]]
+            label, about, note = (c.replace("|", "\\|") for c in cells)
+            out.append(f"| {name or '*not bound*'} | {label} | {about} | {note} |")
         out.append("")
     return "\n".join(out)
 

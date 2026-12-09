@@ -198,6 +198,10 @@ def check_pack(manifest, keybinds, settings):
         for field in ("group", "label", "note"):
             if field not in k:
                 problems.append(f"keybinds.json: {k.get('name')}: no '{field}'")
+        # What the key does, for the app's Controls page: one plain sentence in English and in Spanish.
+        for field in ("about", "about_es"):
+            if not str(k.get(field, "")).strip():
+                problems.append(f"keybinds.json: {k.get('name')}: no '{field}' (what the key does)")
         if str(k.get("key", "")).startswith("key.keyboard.unknown") and not str(k.get("note", "")).strip():
             problems.append(f"keybinds.json: {k.get('name')}: left unbound, so its note must say why")
     problems += key_clashes(keybinds)

@@ -129,6 +129,8 @@ export interface KeyBinding {
   modifier: KeyModifier;
   group: string;
   label: string;
+  /** What the key does, in English and in Spanish; "" in releases without the line. */
+  about: { en: string; es: string };
   /** Why the key is where it is, when the layout says. */
   note: string;
 }
@@ -384,6 +386,8 @@ export function readKeybinds(content: string): KeybindsFile {
       modifier,
       group: optionalText(item.group),
       label: optionalText(item.label),
+      // What the key does. Releases up to 1.2.0 have no such line.
+      about: { en: optionalText(item.about).trim(), es: optionalText(item.about_es).trim() },
       note: optionalText(item.note),
     });
   });
