@@ -11,7 +11,13 @@ import { TextField } from '../../design/TextField.tsx';
 import { LinkedText } from '../../shell/LinkedText.tsx';
 import { useTexts } from '../../texts/index.tsx';
 import { useRequest } from '../../useRequest.ts';
-import type { GuideGroup, GuideMod, Language } from '../../../shared/types.ts';
+import type {
+  GuideGroup,
+  GuideMod,
+  GuideQuest,
+  GuideQuestTask,
+  Language,
+} from '../../../shared/types.ts';
 
 type View = 'mods' | 'chapters';
 
@@ -42,7 +48,7 @@ export function Guide() {
   }
 
   return (
-    <Page title={t.guide.title} width="wide" fit>
+    <Page title={t.guide.title} fit>
       <p className={styles.version}>
         {state.installed ? t.guide.installed(state.version) : t.guide.latest(state.version)}
       </p>
@@ -92,7 +98,10 @@ function ModList({
     return mods.filter(
       (mod) =>
         (libraries || !mod.library) &&
-        (words === '' || normalise(`${mod.name} ${mod.about.en} ${mod.about.es}`).includes(words)),
+        (words === '' ||
+          normalise(
+            `${mod.name} ${mod.about.en} ${mod.about.es} ${mod.neededBy.join(' ')}`,
+          ).includes(words)),
     );
   }, [mods, libraries, deferred]);
 
@@ -162,6 +171,9 @@ function ModRow({ mod }: { mod: GuideMod }) {
         )}
         {mod.optional && <span className={styles.rowMeta}>{t.guide.optional}</span>}
         {mod.library && <span className={styles.rowMeta}>{t.guide.library}</span>}
+        {mod.neededBy.length > 0 && (
+          <span className={styles.rowDetail}>{t.guide.neededBy(mod.neededBy)}</span>
+        )}
       </div>
       {mod.hasPage && (
         <button
@@ -204,14 +216,115 @@ function Tick({
   );
 }
 
+/** "aether:ambrosium_shard" as "Ambrosium shard": the book names things by ID, and the guide has no game texts. */
+function idName(id: string): string {
+  const path = id.replace(/^#/, '').split(':').pop() ?? id;
+  const words = (path.split('/').pop() ?? path).replace(/[_.]+/g, ' ').trim();
+  return words === '' ? id : words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+type Texts = ReturnType<typeof useTexts>;
+
+/** What a task asks for, in a line. */
+function taskLine(t: Texts, task: GuideQuestTask): string {
+  const what = task.kind === 'checkmark' ? task.what : idName(task.what);
+  const words = t.guide.task;
+  switch (task.kind) {
+    case 'item':
+      return words.item(what, task.count);
+    case 'kill':
+      return words.kill(what, task.count);
+    case 'advancement':
+      return words.advancement(what);
+    case 'structure':
+      return words.structure(what);
+    case 'biome':
+      return words.biome(what);
+    case 'dimension':
+      return words.dimension(what);
+    case 'stat':
+      return words.stat(what, task.count);
+    case 'checkmark':
+      return what === '' ? words.tick : words.checkmark(what);
+    default:
+      return words.other;
+  }
+}
+
+/** The words a search can find in a quest: its title, texts and tasks, in English as the book is. */
+function questText(t: Texts, quest: GuideQuest): string {
+  return normalise(
+    [
+      quest.title,
+      quest.subtitle,
+      ...quest.text,
+      ...quest.tasks.map((task) => taskLine(t, task)),
+    ].join(' '),
+  );
+}
+
 function ChapterList({ groups, version }: { groups: GuideGroup[]; version: string }) {
   const t = useTexts();
+  const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
+  const [query, setQuery] = useState('');
+  const deferred = useDeferredValue(query);
   const chapters = groups.reduce((n, g) => n + g.chapters.length, 0);
-  const quests = groups.reduce((n, g) => n + g.chapters.reduce((m, c) => m + c.quests, 0), 0);
+  const quests = groups.reduce(
+    (n, g) => n + g.chapters.reduce((m, c) => m + c.quests.length, 0),
+    0,
+  );
+
+  // While searching, each chapter shows the quests that match: all of them when its own title does.
+  const found = useMemo(() => {
+    const words = normalise(deferred);
+    if (words === '') return null;
+    const shown = new Map<string, GuideQuest[]>();
+    for (const group of groups) {
+      for (const chapter of group.chapters) {
+        const titleMatches = normalise(`${chapter.title} ${chapter.subtitle}`).includes(words);
+        const matches = titleMatches
+          ? chapter.quests
+          : chapter.quests.filter((quest) => questText(t, quest).includes(words));
+        if (matches.length > 0) shown.set(chapter.key, matches);
+      }
+    }
+    return shown;
+  }, [groups, deferred, t]);
+
+  const matchCount =
+    found === null ? 0 : [...found.values()].reduce((n, list) => n + list.length, 0);
+  const toggle = (key: string) => {
+    const next = new Set(open);
+    if (next.has(key)) next.delete(key);
+    else next.add(key);
+    setOpen(next);
+  };
+
   return (
     <Panel
       title={t.guide.chapters}
-      count={chapters === 0 ? undefined : t.guide.chapterCount(chapters, quests)}
+      count={
+        chapters === 0 ? undefined : (
+          <span aria-live="polite">
+            {found === null
+              ? t.guide.chapterCount(chapters, quests)
+              : t.guide.questMatches(matchCount)}
+          </span>
+        )
+      }
+      tools={
+        chapters === 0 ? undefined : (
+          <div className={styles.find}>
+            <TextField
+              type="search"
+              label={t.guide.findQuest}
+              placeholder={t.guide.findQuestHint}
+              value={query}
+              onChange={setQuery}
+            />
+          </div>
+        )
+      }
       size="grow"
       flush
     >
@@ -222,9 +335,19 @@ function ChapterList({ groups, version }: { groups: GuideGroup[]; version: strin
           <p className="panel-note">
             <LinkedText parts={t.guide.bookNote} />
           </p>
+          {found !== null && found.size === 0 && (
+            <p className="panel-empty">{t.guide.noQuestMatch(query.trim())}</p>
+          )}
           <ul className="panel-rows">
             {groups.map((group, g) => (
-              <GroupRows key={g} group={group} version={version} />
+              <GroupRows
+                key={g}
+                group={group}
+                version={version}
+                open={open}
+                found={found}
+                onToggle={toggle}
+              />
             ))}
           </ul>
         </>
@@ -233,10 +356,26 @@ function ChapterList({ groups, version }: { groups: GuideGroup[]; version: strin
   );
 }
 
-function GroupRows({ group, version }: { group: GuideGroup; version: string }) {
+function GroupRows({
+  group,
+  version,
+  open,
+  found,
+  onToggle,
+}: {
+  group: GuideGroup;
+  version: string;
+  open: ReadonlySet<string>;
+  /** While searching: the quests to show in each chapter that has any. */
+  found: ReadonlyMap<string, GuideQuest[]> | null;
+  onToggle: (key: string) => void;
+}) {
   const t = useTexts();
   // The quest book is written in English.
   const english = t.locale === 'en' ? undefined : 'en';
+  const chapters =
+    found === null ? group.chapters : group.chapters.filter((chapter) => found.has(chapter.key));
+  if (chapters.length === 0) return null;
   return (
     <>
       {group.title === '' ? (
@@ -246,22 +385,105 @@ function GroupRows({ group, version }: { group: GuideGroup; version: string }) {
           {group.title}
         </li>
       )}
-      {group.chapters.map((chapter) => (
-        <li key={chapter.key} className={styles.row}>
-          <div className={styles.rowText}>
-            <span className={styles.rowLabel} lang={english}>
-              {chapter.title}
+      {chapters.map((chapter) => {
+        const listId = `quests-${chapter.key}`;
+        const head = (
+          <>
+            <span className={styles.sign} aria-hidden="true" />
+            <span className={styles.rowText}>
+              <span className={styles.rowLabel} lang={english}>
+                {chapter.title}
+              </span>
+              {chapter.subtitle !== '' && (
+                <span className={styles.rowDetail} lang={english}>
+                  {chapter.subtitle}
+                </span>
+              )}
+              {chapter.isNew && <span className={styles.newMark}>{t.guide.newIn(version)}</span>}
             </span>
-            {chapter.subtitle !== '' && (
-              <span className={styles.rowDetail} lang={english}>
-                {chapter.subtitle}
+            <span className={styles.quests}>{t.guide.questCount(chapter.quests.length)}</span>
+          </>
+        );
+        // While searching, every chapter with a match is open and shows only what matches.
+        if (found !== null) {
+          return (
+            <li key={chapter.key} className={styles.chapter}>
+              <div className={styles.chapterHead} data-open="">
+                {head}
+              </div>
+              <QuestList id={listId} quests={found.get(chapter.key) ?? []} english={english} />
+            </li>
+          );
+        }
+        const expanded = open.has(chapter.key);
+        return (
+          <li key={chapter.key} className={styles.chapter}>
+            <button
+              type="button"
+              className={styles.chapterHead}
+              aria-expanded={expanded}
+              aria-controls={expanded ? listId : undefined}
+              onClick={() => {
+                onToggle(chapter.key);
+              }}
+            >
+              {head}
+            </button>
+            {expanded && <QuestList id={listId} quests={chapter.quests} english={english} />}
+          </li>
+        );
+      })}
+    </>
+  );
+}
+
+function QuestList({
+  id,
+  quests,
+  english,
+}: {
+  id: string;
+  quests: GuideQuest[];
+  english: string | undefined;
+}) {
+  const t = useTexts();
+  return (
+    <ol id={id} className={styles.questList}>
+      {quests.map((quest, index) => {
+        const tasks = quest.tasks.map((task) => taskLine(t, task));
+        const marks = [
+          quest.optional ? t.guide.questOptional : null,
+          quest.repeatable ? t.guide.questRepeatable : null,
+        ].filter((mark): mark is string => mark !== null);
+        return (
+          <li key={index} className={styles.quest}>
+            <span className={styles.questTitle} lang={english}>
+              {quest.title === '' ? (tasks[0] ?? '') : quest.title}
+            </span>
+            {quest.subtitle !== '' && (
+              <span className={styles.questSubtitle} lang={english}>
+                {quest.subtitle}
               </span>
             )}
-            {chapter.isNew && <span className={styles.newMark}>{t.guide.newIn(version)}</span>}
-          </div>
-          <span className={styles.quests}>{t.guide.questCount(chapter.quests)}</span>
-        </li>
-      ))}
-    </>
+            {marks.length > 0 && <span className={styles.rowMeta}>{marks.join(', ')}</span>}
+            {quest.text.map((paragraph, p) => (
+              <p key={p} className={styles.questText} lang={english}>
+                {paragraph}
+              </p>
+            ))}
+            {tasks.length > 0 && (
+              <ul className={styles.tasks} aria-label={t.guide.questTasks}>
+                {tasks.map((line, n) => (
+                  <li key={n}>{line}</li>
+                ))}
+              </ul>
+            )}
+            {quest.after.length > 0 && (
+              <span className={styles.rowMeta}>{t.guide.questAfter(quest.after)}</span>
+            )}
+          </li>
+        );
+      })}
+    </ol>
   );
 }

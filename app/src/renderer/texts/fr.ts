@@ -283,6 +283,13 @@ export const fr: Texts = {
     packKey: (name) => `Touche par défaut du pack\u00a0: ${name}`,
     usePackKey: 'Utiliser la touche par défaut du pack',
     sameKeyAs: (labels) => `Même touche que ${labels.join(', ')}.`,
+    changeHint: 'Sélectionner une touche pour la modifier. Le jeu doit être fermé.',
+    changeKey: (label, key) => `${label}\u00a0: ${key}. Modifier`,
+    recording: (label) => `Nouvelle touche pour ${label}`,
+    pressKey: 'Appuyer sur une touche ou cliquer ici',
+    noKey: 'Aucune touche',
+    keyUnusable: 'Le jeu ne peut pas utiliser cette touche.',
+    keySet: 'Touche modifiée. La modification prend effet au prochain lancement du jeu.',
   },
 
   install: {
@@ -754,6 +761,28 @@ export const fr: Texts = {
     ],
     noBook: "Cette version du pack n'a pas de livre de quêtes.",
     ungrouped: 'Chapitres',
+    neededBy: (names) => `Nécessaire pour ${names.join(', ')}.`,
+    findQuest: 'Chercher une quête',
+    findQuestHint: 'Titre ou tâche, p. ex. Moon',
+    questMatches: (n) => plural(n, `${n} quête correspond`, `${n} quêtes correspondent`),
+    noQuestMatch: (words) => `Aucune quête ne correspond à «\u00a0${words}\u00a0».`,
+    questOptional: 'Facultative',
+    questRepeatable: 'Répétable',
+    questTasks: 'Tâches',
+    questAfter: (titles) =>
+      `Nécessite ${titles.map((title) => `«\u00a0${title}\u00a0»`).join(', ')}`,
+    task: {
+      item: (what, count) => (count > 1 ? `Obtenir ${what} × ${count}` : `Obtenir ${what}`),
+      kill: (what, count) => (count > 1 ? `Vaincre ${what} × ${count}` : `Vaincre ${what}`),
+      advancement: (what) => `Progrès\u00a0: ${what}`,
+      structure: (what) => `Trouver\u00a0: ${what}`,
+      biome: (what) => `Visiter le biome\u00a0: ${what}`,
+      dimension: (what) => `Se rendre dans\u00a0: ${what}`,
+      stat: (what, count) => `Statistique ${what}\u00a0: ${count}`,
+      checkmark: (what) => `Cocher dans le livre\u00a0: ${what}`,
+      tick: 'Cocher dans le livre',
+      other: 'Une tâche que le guide ne décrit pas',
+    },
   },
 
   screenshots: {

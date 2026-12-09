@@ -23,6 +23,29 @@
   background: var(--button);
 }
 
+/* As wide as the square and its gap, after the label: the label sits in the middle whether the square shows or not. */
+.row .option::after {
+  flex: none;
+  width: 8px;
+  content: '';
+}
+
+/* The label keeps the width of its bold form, so choosing an option doesn't move the others. */
+.row .label {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.row .label::after {
+  height: 0;
+  overflow: hidden;
+  font-weight: 700;
+  visibility: hidden;
+  content: attr(data-text);
+  user-select: none;
+}
+
 /* One option per line: a square ring that fills when chosen, the name, and a line about it. */
 .list {
   display: flex;

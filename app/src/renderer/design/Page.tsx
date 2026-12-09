@@ -5,8 +5,6 @@ import { cx } from './cx.ts';
 
 interface PageProps {
   title: string;
-  /** How wide the page's text may run: narrow for settings-like pages, wide for lists. */
-  width?: 'narrow' | 'wide';
   /** Next to the title, on the same line when there is room: a status the whole page is about. */
   aside?: ReactNode;
   /**
@@ -17,10 +15,13 @@ interface PageProps {
   children: ReactNode;
 }
 
-/** A page: its title in the display face, then its sections. */
-export function Page({ title, width = 'narrow', aside, fit = false, children }: PageProps) {
+/**
+ * A page: its title in the display face, then its sections. Every page has the same column, centred in the area
+ * beside the sidebar (Shell), so the title stays in one place from page to page.
+ */
+export function Page({ title, aside, fit = false, children }: PageProps) {
   return (
-    <div className={cx(styles.page, styles[width], fit && styles.fit)}>
+    <div className={cx(styles.page, fit && styles.fit)}>
       <h1 className={styles.title}>{title}</h1>
       {aside !== undefined && <div className={styles.aside}>{aside}</div>}
       {children}

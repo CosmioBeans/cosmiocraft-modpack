@@ -109,7 +109,7 @@ export function Performance() {
   const showing = opened ?? state.finished;
   if (showing !== null) {
     return (
-      <Page title={t.performance.title} width="wide" fit>
+      <Page title={t.performance.title} fit>
         <ResultView
           key={showing}
           id={showing}

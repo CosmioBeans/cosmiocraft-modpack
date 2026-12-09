@@ -17,7 +17,7 @@ const book = (...keys: string[]): QuestBookInfo => ({
   groups: [
     {
       title: 'Getting started',
-      chapters: keys.map((key) => ({ key, title: key, subtitle: '', quests: 3 })),
+      chapters: keys.map((key) => ({ key, title: key, subtitle: '', quests: [] })),
     },
   ],
 });
@@ -91,6 +91,9 @@ describe('the pack guide', () => {
     const create = state.mods.find((m) => m.slug === 'create');
     expect(create?.about.en).not.toBe('');
     expect(state.mods.find((m) => m.slug === 'zeta')?.library).toBe(true);
+    // A library names the mods that need it.
+    expect(state.mods.find((m) => m.slug === 'zeta')?.neededBy).toEqual(['Quark']);
+    expect(state.mods.find((m) => m.slug === 'quark')?.neededBy).toEqual([]);
     expect(state.mods.find((m) => m.slug === 'iris')?.optional).toBe(true);
   });
 

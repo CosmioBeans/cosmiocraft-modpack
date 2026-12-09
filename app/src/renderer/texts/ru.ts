@@ -279,6 +279,13 @@ export const ru: Texts = {
     packKey: (name) => `По умолчанию в сборке: ${name}.`,
     usePackKey: 'Вернуть клавишу по умолчанию',
     sameKeyAs: (labels) => `Эту клавишу также используют: ${labels.join(', ')}.`,
+    changeHint: 'Клавишу можно изменить, выбрав её. Игра должна быть закрыта.',
+    changeKey: (label, key) => `${label}: ${key}. Изменить`,
+    recording: (label) => `Новая клавиша: ${label}`,
+    pressKey: 'Нажать клавишу или щёлкнуть здесь',
+    noKey: 'Без клавиши',
+    keyUnusable: 'Эту клавишу игра использовать не может.',
+    keySet: 'Клавиша изменена. Изменение вступит в силу при следующем запуске игры.',
   },
 
   install: {
@@ -765,6 +772,28 @@ export const ru: Texts = {
     ],
     noBook: 'В этой версии сборки нет книги квестов.',
     ungrouped: 'Главы',
+    neededBy: (names) => `Нужна для: ${names.join(', ')}.`,
+    findQuest: 'Найти квест',
+    findQuestHint: 'Название или задача, например Moon',
+    questMatches: (n) =>
+      plural(n, `Найден ${n} квест`, `Найдено ${n} квеста`, `Найдено ${n} квестов`),
+    noQuestMatch: (words) => `Ни один квест не подходит под «${words}».`,
+    questOptional: 'Необязательный',
+    questRepeatable: 'Повторяемый',
+    questTasks: 'Задачи',
+    questAfter: (titles) => `Требуется: ${titles.map((title) => `«${title}»`).join(', ')}`,
+    task: {
+      item: (what, count) => (count > 1 ? `Получить: ${what} × ${count}` : `Получить: ${what}`),
+      kill: (what, count) => (count > 1 ? `Победить: ${what} × ${count}` : `Победить: ${what}`),
+      advancement: (what) => `Достижение: ${what}`,
+      structure: (what) => `Найти: ${what}`,
+      biome: (what) => `Посетить биом: ${what}`,
+      dimension: (what) => `Попасть в измерение: ${what}`,
+      stat: (what, count) => `Статистика ${what}: ${count}`,
+      checkmark: (what) => `Отметить в книге: ${what}`,
+      tick: 'Отметить в книге',
+      other: 'Задача, которую справочник не описывает',
+    },
   },
 
   screenshots: {

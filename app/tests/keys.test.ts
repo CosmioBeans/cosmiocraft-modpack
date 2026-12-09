@@ -14,6 +14,7 @@ import {
   readKeyRows,
   resetKey,
   resetKeys,
+  setKey,
   type ClashRules,
   type KeyLayout,
   type LayoutKey,
@@ -39,7 +40,7 @@ async function packLayout(): Promise<KeyLayout> {
 }
 
 function key(name: string, code: string, modifier = '', label = name): LayoutKey {
-  return { name, key: code, modifier, group: 'Test', label, note: '' };
+  return { name, key: code, modifier, group: 'Test', label, about: { en: '', es: '' }, note: '' };
 }
 
 const RULES: ClashRules = {
@@ -211,6 +212,43 @@ describe('the key layout', () => {
     expect((error as KeyLayoutError).problem).toBe('unknown-key');
   });
 
+  it("set one key to the player's choice, which an update then keeps", async () => {
+    const dir = await tempFolder();
+    await applyKeyLayout(dir, LAYOUT, { stamp: 's1' });
+
+    expect(
+      await setKey(dir, LAYOUT, 'KEY.PUSH_TO_TALK', { key: 'key.mouse.4', modifier: 'SHIFT' }),
+    ).toBe(true);
+    expect(
+      await setKey(dir, LAYOUT, 'key.push_to_talk', { key: 'key.mouse.4', modifier: 'SHIFT' }),
+    ).toBe(false);
+    expect(await options(dir)).toContain('key_key.push_to_talk:key.mouse.4:SHIFT\n');
+    // The record keeps what the pack set, so the key reads as the player's own.
+    expect((await readPackRecord(dir)).keys.get('key.push_to_talk')).toBe('key.keyboard.z');
+
+    await applyKeyLayout(
+      dir,
+      { ...LAYOUT, keys: LAYOUT.keys.map((k) => ({ ...k, key: 'key.keyboard.y' })) },
+      { stamp: 's2' },
+    );
+    const after = await options(dir);
+    expect(after).toContain('key_key.push_to_talk:key.mouse.4:SHIFT\n');
+    expect(after).toContain('key_key.ftbquests.open:key.keyboard.y\n');
+  });
+
+  it('refuse to set a key the layout lacks, or a binding the game cannot read', async () => {
+    const dir = await tempFolder();
+    for (const [name, binding] of [
+      ['key.nothing', { key: 'key.keyboard.b', modifier: '' }],
+      ['key.push_to_talk', { key: 'key.keyboard.B', modifier: '' }],
+      ['key.push_to_talk', { key: 'keyboard.b', modifier: '' }],
+      ['key.push_to_talk', { key: 'key.keyboard.b', modifier: 'META' }],
+    ] as const) {
+      const error = await setKey(dir, LAYOUT, name, binding).catch((e: unknown) => e);
+      expect(error).toBeInstanceOf(KeyLayoutError);
+    }
+  });
+
   it('save keys and settings to the record at the same time without losing either', async () => {
     const dir = await tempFolder();
     await Promise.all([
@@ -293,6 +331,7 @@ describe('the Controls page rows', () => {
       name: 'key.push_to_talk',
       group: 'Test',
       label: 'Voice: push to talk',
+      about: { en: '', es: '' },
       note: '',
       pack: { key: 'key.keyboard.z', modifier: '' },
       current: { key: 'key.keyboard.b', modifier: '' },

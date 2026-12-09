@@ -75,7 +75,9 @@ export function Choice<T extends string>({
         >
           <span className={styles.mark} aria-hidden="true" />
           <span className={styles.text}>
-            <span className={styles.label}>{option.label}</span>
+            <span className={styles.label} data-text={option.label}>
+              {option.label}
+            </span>
             {option.detail !== undefined && <span className={styles.detail}>{option.detail}</span>}
           </span>
         </button>

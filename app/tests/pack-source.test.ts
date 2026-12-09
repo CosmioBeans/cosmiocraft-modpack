@@ -202,7 +202,24 @@ describe('the pack source', () => {
       groups: [
         {
           title: 'Getting started',
-          chapters: [{ key: 'welcome', title: 'Welcome', subtitle: '', quests: 1 }],
+          chapters: [
+            {
+              key: 'welcome',
+              title: 'Welcome',
+              subtitle: '',
+              quests: [
+                {
+                  title: '',
+                  subtitle: '',
+                  text: [],
+                  optional: false,
+                  repeatable: false,
+                  tasks: [],
+                  after: [],
+                },
+              ],
+            },
+          ],
         },
       ],
     });

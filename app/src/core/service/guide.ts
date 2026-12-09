@@ -81,12 +81,19 @@ export function guideHandlers(parts: GuideParts): GuideHandlers {
           ? null
           : new Set(oldBook.groups.flatMap((g) => g.chapters.map((c) => c.key)));
 
-      const mods: GuideMod[] = playerMods(data)
+      const players = playerMods(data);
+      const mods: GuideMod[] = players
         .map((mod) => ({
           slug: mod.slug,
           name: mod.name,
           about: mod.about,
           library: mod.library,
+          neededBy: mod.library
+            ? players
+                .filter((other) => other.requires.includes(mod.slug))
+                .map((other) => other.name)
+                .sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' }))
+            : [],
           optional: isExtraMod(mod),
           hasPage: mod.page !== '',
           isNew: oldMods !== null && !oldMods.has(mod.slug.toLowerCase()),

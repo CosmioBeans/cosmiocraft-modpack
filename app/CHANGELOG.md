@@ -5,6 +5,20 @@ Versions of the CosmioCraft app (tags `app-vX.Y.Z`). The pack's own versions are
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-09
+
+- Pack guide: a quest chapter opens to its quests in the book's order, each with its text, what it asks for, whether
+  it is optional or repeatable, and the quests it needs first. A search finds quests by title, text or task.
+- Controls: a key changes from its row. The next key or mouse button pressed, with Ctrl, Shift or Alt held or not,
+  becomes the key; Esc cancels, and "No key" leaves the action without one. A changed key stays the player's through
+  pack updates.
+- Controls: every key has a line on what it does under its name (in Spanish when the app is), and the search finds
+  keys by it. Pack guide: a library names the mods that need it.
+- Every page has one column, centred beside the sidebar, so the title stays in place from page to page. On Home the
+  server panel sits beside the pack, at the column's right edge.
+- The labels in a row of options sit in the middle of their box whether the green square shows or not, and the
+  search fields in Controls and the Pack guide are wide enough for their hints.
+
 ## [0.3.0] - 2026-12-08
 
 - Pack guide: every mod in the installed version (or the newest release, before an install), with a line on what it

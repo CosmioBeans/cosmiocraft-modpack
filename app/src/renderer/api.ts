@@ -27,6 +27,8 @@ export const getPackStatus = () => window.cosmio.invoke('pack:status');
 export const getServerStatus = () => window.cosmio.invoke('server:status');
 export const openLink = (url: string) => window.cosmio.invoke('link:open', url);
 export const getControls = () => window.cosmio.invoke('keys:get');
+export const setKey = (name: string, key: string, modifier: string) =>
+  window.cosmio.invoke('keys:set', name, key, modifier);
 export const restorePackKey = (name: string) => window.cosmio.invoke('keys:use-pack-key', name);
 export const resetKeys = () => window.cosmio.invoke('keys:reset');
 export const getHelp = () => window.cosmio.invoke('help:get');

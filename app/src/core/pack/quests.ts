@@ -1,14 +1,20 @@
-// The quest book's chapters, for the pack guide. A release carries the built book for servers, in FTB Quests' own
-// files (SNBT, Minecraft's text form of NBT): chapter_groups.snbt gives the groups' order, chapters/*.snbt one
-// chapter each with its quests, and lang/en_us.snbt the titles. Only titles and counts are read.
+// The quest book's chapters and quests, for the pack guide. A release carries the built book for servers, in FTB
+// Quests' own files (SNBT, Minecraft's text form of NBT): chapter_groups.snbt gives the groups' order,
+// chapters/*.snbt one chapter each with its quests and their tasks, and lang/en_us.snbt the titles and texts.
+// Positions, icons and rewards are not read.
 import { isObject } from '../files.ts';
+import type { GuideQuest, GuideQuestTask } from '../../shared/types.ts';
+
+export type QuestInfo = GuideQuest;
+export type QuestTaskInfo = GuideQuestTask;
 
 export interface QuestChapterInfo {
   /** The chapter's file name without ".snbt", which is its key in pack/quests/. */
   key: string;
   title: string;
   subtitle: string;
-  quests: number;
+  /** In the book's order. */
+  quests: QuestInfo[];
 }
 
 export interface QuestGroupInfo {
@@ -132,6 +138,85 @@ function plain(text: string): string {
   return text.replace(/&[0-9a-fk-or]/gi, '').trim();
 }
 
+/** A description's paragraphs: a list of lines, or one text. Empty lines and page breaks only space the book out. */
+function paragraphs(value: Snbt | undefined): string[] {
+  const lines = typeof value === 'string' ? [value] : Array.isArray(value) ? value : [];
+  return lines
+    .filter((line): line is string => typeof line === 'string')
+    .map(plain)
+    .filter((line) => line !== '' && line !== '{@pagebreak}');
+}
+
+type SnbtObject = Record<string, Snbt>;
+
+function field(object: SnbtObject, name: string): string {
+  const value = object[name];
+  return typeof value === 'string' ? value : '';
+}
+
+function amount(value: Snbt | undefined): number {
+  return typeof value === 'number' && Number.isFinite(value) && value >= 1 ? Math.floor(value) : 1;
+}
+
+/** What one task asks for. An item is an ID or, as newer books write it, an object with one. */
+function readTask(task: SnbtObject, titles: SnbtObject): QuestTaskInfo {
+  const kind = field(task, 'type');
+  const id = field(task, 'id');
+  switch (kind) {
+    case 'item': {
+      const item = task.item;
+      const what = typeof item === 'string' ? item : isObject(item) ? field(item, 'id') : '';
+      return { kind, what, count: amount(task.count) };
+    }
+    case 'kill':
+      return { kind, what: field(task, 'entity'), count: amount(task.value) };
+    case 'advancement':
+      return { kind, what: field(task, 'advancement'), count: 1 };
+    case 'structure':
+    case 'biome':
+    case 'dimension':
+      return { kind, what: field(task, kind), count: 1 };
+    case 'stat':
+      return { kind, what: field(task, 'stat'), count: amount(task.value) };
+    case 'checkmark':
+      return {
+        kind,
+        what: plain(langText(titles[`task.${id}.title`]) || field(task, 'title')),
+        count: 1,
+      };
+    default:
+      return {
+        kind,
+        what: plain(langText(titles[`task.${id}.title`]) || field(task, 'title')),
+        count: 1,
+      };
+  }
+}
+
+interface QuestRead {
+  info: QuestInfo;
+  /** The IDs of the quests it waits for, made into titles once every chapter is read. */
+  dependencies: string[];
+}
+
+function readQuest(quest: SnbtObject, titles: SnbtObject): QuestRead {
+  const id = field(quest, 'id');
+  const tasks = Array.isArray(quest.tasks) ? quest.tasks : [];
+  const dependencies = Array.isArray(quest.dependencies) ? quest.dependencies : [];
+  return {
+    info: {
+      title: plain(langText(titles[`quest.${id}.title`]) || field(quest, 'title')),
+      subtitle: plain(langText(titles[`quest.${id}.quest_subtitle`]) || field(quest, 'subtitle')),
+      text: paragraphs(titles[`quest.${id}.quest_desc`] ?? quest.description),
+      optional: quest.optional === true,
+      repeatable: quest.can_repeat === true,
+      tasks: tasks.filter(isObject).map((task) => readTask(task as SnbtObject, titles)),
+      after: [],
+    },
+    dependencies: dependencies.filter((d): d is string => typeof d === 'string'),
+  };
+}
+
 export interface QuestBookFiles {
   /** chapter_groups.snbt, or null when the release has none. */
   groups: string | null;
@@ -159,6 +244,8 @@ export function readQuestBook(files: QuestBookFiles): QuestBookInfo {
   }
 
   const chapters: { group: string; order: number; info: QuestChapterInfo }[] = [];
+  const questTitles = new Map<string, string>();
+  const waiting: QuestRead[] = [];
   for (const [fileName, text] of files.chapters) {
     const root = parseSnbt(text);
     if (!isObject(root)) continue;
@@ -170,16 +257,26 @@ export function readQuestBook(files: QuestBookFiles): QuestBookInfo {
       langText(titles[`chapter.${id}.title`]) || langText(chapter.title) || key.replace(/_/g, ' ');
     const subtitle =
       langText(titles[`chapter.${id}.chapter_subtitle`]) || langText(chapter.subtitle);
+    const quests: QuestInfo[] = [];
+    for (const quest of Array.isArray(chapter.quests) ? chapter.quests : []) {
+      if (!isObject(quest)) continue;
+      const read = readQuest(quest, titles);
+      const questId = field(quest, 'id');
+      if (questId !== '') questTitles.set(questId, read.info.title);
+      if (read.dependencies.length > 0) waiting.push(read);
+      quests.push(read.info);
+    }
     chapters.push({
       group: typeof chapter.group === 'string' ? chapter.group : '',
       order: typeof chapter.order_index === 'number' ? chapter.order_index : 0,
-      info: {
-        key,
-        title: plain(title),
-        subtitle: plain(subtitle),
-        quests: Array.isArray(chapter.quests) ? chapter.quests.length : 0,
-      },
+      info: { key, title: plain(title), subtitle: plain(subtitle), quests },
     });
+  }
+  // A quest may wait for one in another chapter, so the titles are filled in once every chapter is read.
+  for (const read of waiting) {
+    read.info.after = read.dependencies
+      .map((id) => questTitles.get(id))
+      .filter((title): title is string => title !== undefined && title !== '');
   }
 
   // Chapters in no group come first, as in the book; then each group in its order.
@@ -198,7 +295,41 @@ export function readQuestBook(files: QuestBookFiles): QuestBookInfo {
   };
 }
 
-/** Checks a quests.json the app wrote earlier; null when it isn't one. */
+const isString = (value: unknown): value is string => typeof value === 'string';
+const isStrings = (value: unknown): value is string[] =>
+  Array.isArray(value) && value.every(isString);
+
+function readTaskJson(value: unknown): QuestTaskInfo | null {
+  if (!isObject(value) || !isString(value.kind) || !isString(value.what)) return null;
+  if (typeof value.count !== 'number') return null;
+  return { kind: value.kind, what: value.what, count: value.count };
+}
+
+function readQuestJson(value: unknown): QuestInfo | null {
+  if (!isObject(value) || !isString(value.title) || !isString(value.subtitle)) return null;
+  if (!isStrings(value.text) || !isStrings(value.after) || !Array.isArray(value.tasks)) return null;
+  if (typeof value.optional !== 'boolean' || typeof value.repeatable !== 'boolean') return null;
+  const tasks: QuestTaskInfo[] = [];
+  for (const task of value.tasks as unknown[]) {
+    const read = readTaskJson(task);
+    if (read === null) return null;
+    tasks.push(read);
+  }
+  return {
+    title: value.title,
+    subtitle: value.subtitle,
+    text: value.text,
+    optional: value.optional,
+    repeatable: value.repeatable,
+    tasks,
+    after: value.after,
+  };
+}
+
+/**
+ * Checks a quests.json the app wrote earlier; null when it isn't one, or when an older app wrote it with only each
+ * chapter's number of quests: the release is then read again.
+ */
 export function readQuestBookJson(text: string): QuestBookInfo | null {
   let value: unknown;
   try {
@@ -216,14 +347,20 @@ export function readQuestBookJson(text: string): QuestBookInfo | null {
     for (const c of group.chapters as unknown[]) {
       if (
         !isObject(c) ||
-        typeof c.key !== 'string' ||
-        typeof c.title !== 'string' ||
-        typeof c.subtitle !== 'string' ||
-        typeof c.quests !== 'number'
+        !isString(c.key) ||
+        !isString(c.title) ||
+        !isString(c.subtitle) ||
+        !Array.isArray(c.quests)
       ) {
         return null;
       }
-      chapters.push({ key: c.key, title: c.title, subtitle: c.subtitle, quests: c.quests });
+      const quests: QuestInfo[] = [];
+      for (const quest of c.quests as unknown[]) {
+        const read = readQuestJson(quest);
+        if (read === null) return null;
+        quests.push(read);
+      }
+      chapters.push({ key: c.key, title: c.title, subtitle: c.subtitle, quests });
     }
     groups.push({ title: group.title, chapters });
   }

@@ -72,6 +72,20 @@ describe('the pack data', () => {
     expect(data.settings.client.length).toBeGreaterThan(0);
   });
 
+  it('says what every key of the layout does, in English and in Spanish', () => {
+    const { keys } = packDataFromTexts(packTexts(), APP).keybinds;
+    for (const k of keys) {
+      expect(k.about.en !== '' && k.about.es !== '', k.name).toBe(true);
+    }
+    const older = readKeybinds(
+      JSON.stringify({
+        options_version: 3955,
+        keys: [{ name: 'key.jump', key: 'key.keyboard.space' }],
+      }),
+    );
+    expect(older.keys[0]?.about).toEqual({ en: '', es: '' });
+  });
+
   it('has every player mod from a site the app may use', () => {
     const data = packDataFromTexts(packTexts(), APP);
     for (const m of [...coreMods(data), ...extraMods(data)]) {

@@ -258,6 +258,14 @@ export const en = {
     packKey: (name: string) => `Pack default: ${name}.`,
     usePackKey: 'Use pack default',
     sameKeyAs: (labels: string[]) => `Same key as ${labels.join(', ')}.`,
+    changeHint: 'Select a key to change it. The game must be closed.',
+    /** The key's button, for screen readers: the action and its key now. */
+    changeKey: (label: string, key: string) => `${label}: ${key}. Change`,
+    recording: (label: string) => `New key for ${label}`,
+    pressKey: 'Press a key or click here',
+    noKey: 'No key',
+    keyUnusable: 'The game cannot use that key.',
+    keySet: 'Key changed. The change takes effect at the next game start.',
   },
 
   install: {
@@ -711,6 +719,29 @@ export const en = {
     ] satisfies Linked,
     noBook: 'This pack version has no quest book.',
     ungrouped: 'Chapters',
+    neededBy: (names: string[]) => `Needed by ${names.join(', ')}.`,
+    findQuest: 'Find a quest',
+    findQuestHint: 'Title or task, e.g. Moon',
+    questMatches: (n: number) => plural(n, '1 quest matches', `${n} quests match`),
+    noQuestMatch: (words: string) => `No quest matches "${words}".`,
+    questOptional: 'Optional',
+    questRepeatable: 'Repeatable',
+    questTasks: 'Tasks',
+    questAfter: (titles: string[]) => `Requires ${titles.map((title) => `"${title}"`).join(', ')}`,
+    /** What a task asks for. The names come from the quest book, in English. */
+    task: {
+      item: (what: string, count: number) => (count > 1 ? `Get ${what} × ${count}` : `Get ${what}`),
+      kill: (what: string, count: number) =>
+        count > 1 ? `Defeat ${what} × ${count}` : `Defeat ${what}`,
+      advancement: (what: string) => `Advancement: ${what}`,
+      structure: (what: string) => `Find: ${what}`,
+      biome: (what: string) => `Visit the biome: ${what}`,
+      dimension: (what: string) => `Travel to: ${what}`,
+      stat: (what: string, count: number) => `Statistic ${what}: ${count}`,
+      checkmark: (what: string) => `Tick off in the book: ${what}`,
+      tick: 'Tick off in the book',
+      other: 'A task the guide does not describe',
+    },
   },
 
   screenshots: {

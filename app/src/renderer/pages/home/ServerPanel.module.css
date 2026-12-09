@@ -1,7 +1,12 @@
 .server {
-  flex: 2 1 280px;
   min-width: 0;
-  max-width: 420px;
+}
+
+/* Below the pack on a narrow window, it keeps a panel's width instead of the page's. */
+@media (max-width: 1099px) {
+  .server {
+    max-width: 420px;
+  }
 }
 
 .body {
