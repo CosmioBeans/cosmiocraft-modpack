@@ -2,7 +2,9 @@ package cosmiocraft.dashboard;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -14,8 +16,14 @@ import java.util.Set;
  * it by.
  *
  * <p>A refused item is one player name and reason over the last three days: {"kind": "refused", "player", "why",
- * "count", "time" (the latest), "message", "addresses": [{"address", "count", "last", "joined"}]}, every address an
- * attempt came from, newest first; joined says whether that name has ever got in from that address.
+ * "count", "time" (the latest), "message", "account", "addresses": [{"address", "count", "last", "joined"}]}, every
+ * address an attempt came from, newest first; joined says whether that name has ever got in from that address.
+ * account is the name's profile on this server ("microsoft", "none" for offline, "unknown"), or null without one.
+ *
+ * <p>A new-address item is one player name that has joined before and, over the last three days, came from addresses
+ * it had never joined from (see {@link Attempts}): {"kind": "new-address", "player", "account", "count", "time",
+ * "joins", "reasons": [why, ...], "addresses": [{"address", "count", "last"}]}. Attempts from an address that is
+ * banned now are left out: they are dealt with. Refusals of such attempts are counted here, not as refused items.
  */
 public final class Attention {
     private static final long DAY = 24L * 3_600_000;
@@ -55,7 +63,12 @@ public final class Attention {
             out.add(m);
         }
 
-        out.addAll(refusals(log.eventsSince(now - 3 * DAY), players.whitelistedNames(), log.attempts()));
+        Map<String, String> accounts = players.accountsByName();
+        out.addAll(newAddresses(log.attempts().flaggedSince(now - 3 * DAY), players.bannedAddressSet(), accounts));
+        for (Map<String, Object> r : refusals(log.eventsSince(now - 3 * DAY), players.whitelistedNames(), log.attempts())) {
+            r.put("account", accounts.get(((String) r.get("player")).toLowerCase(Locale.ROOT)));
+            out.add(r);
+        }
 
         for (Map<String, Object> c : crashes.list()) {
             if ((long) c.get("time") > now - 3 * DAY) {
@@ -116,11 +129,17 @@ public final class Attention {
         for (LogBook.Event e : recent) {
             if (e.kind().equals(LogBook.JOINED)) joinedAt.put(e.player().toLowerCase(Locale.ROOT), e.time());
         }
+        // Refusals from an address new for their name belong to the new-address item.
+        Set<String> flagged = new HashSet<>();
+        for (Attempts.Attempt a : attempts.flaggedSince(recent.isEmpty() ? 0 : recent.get(0).time())) {
+            if (a.outcome().equals(Attempts.REFUSED)) flagged.add(a.time() + "/" + a.name().toLowerCase(Locale.ROOT));
+        }
         Map<String, Map<String, Object>> byNameWhy = new LinkedHashMap<>();
         Map<String, Map<String, Map<String, Object>>> addresses = new HashMap<>();
         for (LogBook.Event e : recent) {
             if (!e.kind().equals(LogBook.REFUSED)) continue;
             String who = e.player().toLowerCase(Locale.ROOT);
+            if (flagged.contains(e.time() + "/" + who)) continue;
             String why = (String) e.detail().get("why");
             Long joined = joinedAt.get(who);
             if (joined != null && joined > e.time()) continue;
@@ -158,6 +177,56 @@ public final class Attention {
             e.getValue().put("addresses", list);
             out.add(e.getValue());
         }
+        return out;
+    }
+
+    /**
+     * Names that have joined before and came from addresses they never joined from: one item per name, newest
+     * first, with each such address and what became of the attempts. flagged: the flagged attempts, oldest first.
+     */
+    static List<Map<String, Object>> newAddresses(List<Attempts.Attempt> flagged, Set<String> banned,
+                                                  Map<String, String> accounts) {
+        Map<String, Map<String, Object>> byName = new LinkedHashMap<>();
+        Map<String, Map<String, Map<String, Object>>> addresses = new HashMap<>();
+        Map<String, Set<String>> reasons = new HashMap<>();
+        for (Attempts.Attempt a : flagged) {
+            if (banned.contains(a.address())) continue;
+            String who = a.name().toLowerCase(Locale.ROOT);
+            Map<String, Object> item = byName.computeIfAbsent(who, k -> {
+                Map<String, Object> x = new LinkedHashMap<>();
+                x.put("kind", "new-address");
+                x.put("player", a.name());
+                x.put("account", accounts.get(k));
+                x.put("count", 0);
+                x.put("joins", 0);
+                return x;
+            });
+            item.put("player", a.name());
+            item.put("count", (int) item.get("count") + 1);
+            item.put("time", a.time());
+            if (a.outcome().equals(Attempts.JOINED)) item.put("joins", (int) item.get("joins") + 1);
+            if (a.outcome().equals(Attempts.REFUSED) && a.why() != null) {
+                reasons.computeIfAbsent(who, k -> new LinkedHashSet<>()).add(a.why());
+            }
+            Map<String, Object> at = addresses.computeIfAbsent(who, k -> new LinkedHashMap<>())
+                .computeIfAbsent(a.address(), k -> {
+                    Map<String, Object> x = new LinkedHashMap<>();
+                    x.put("address", k);
+                    x.put("count", 0);
+                    return x;
+                });
+            at.put("count", (int) at.get("count") + 1);
+            at.put("last", a.time());
+        }
+        List<Map<String, Object>> out = new ArrayList<>();
+        for (Map.Entry<String, Map<String, Object>> e : byName.entrySet()) {
+            List<Map<String, Object>> list = new ArrayList<>(addresses.get(e.getKey()).values());
+            list.sort((a, b) -> Long.compare((long) b.get("last"), (long) a.get("last")));
+            e.getValue().put("reasons", new ArrayList<>(reasons.getOrDefault(e.getKey(), Set.of())));
+            e.getValue().put("addresses", list);
+            out.add(e.getValue());
+        }
+        out.sort((a, b) -> Long.compare((long) b.get("time"), (long) a.get("time")));
         return out;
     }
 }

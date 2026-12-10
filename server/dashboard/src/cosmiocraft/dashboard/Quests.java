@@ -19,11 +19,22 @@ import java.util.function.Supplier;
  * FTB Teams parties and their FTB Quests progress: the quest book from config/ftbquests/quests/, the parties from
  * world/ftbteams/, and each team's completed quests from world/ftbquests/. Every file is optional: a server without
  * these mods has no parties.
+ *
+ * <p>The book's titles come from its language files, config/ftbquests/quests/lang/&lt;locale&gt;.snbt: en_us has
+ * every text, and each other locale only the texts translated into it. A title is the page's language's where that
+ * file has it, else the English one.
  */
 public final class Quests {
     record Chapter(String id, String title, String group, int groupOrder, int order, Set<String> quests) {}
 
     public record Team(String id, String name, String color, boolean party, List<String> members) {}
+
+    /** The book's locale for each of the dashboard's languages (as the page names them, in lower case). */
+    private static final Map<String, String> LOCALES = Map.ofEntries(
+        Map.entry("de", "de_de"), Map.entry("es", "es_es"), Map.entry("fr", "fr_fr"), Map.entry("it", "it_it"),
+        Map.entry("ja", "ja_jp"), Map.entry("ko", "ko_kr"), Map.entry("pl", "pl_pl"), Map.entry("pt-br", "pt_br"),
+        Map.entry("ru", "ru_ru"), Map.entry("tr", "tr_tr"), Map.entry("zh-hans", "zh_cn"));
+    private static final String ENGLISH = "en_us";
 
     private final Path server;
     /** The world's folder, by server.properties' level-name as it is now. */
@@ -34,9 +45,20 @@ public final class Quests {
         this.world = world;
     }
 
-    /** The parties, with their members (UUIDs) and progress, and everyone else's own progress. */
+    /** The book's locale for a dashboard language (de, pt-BR, zh-Hans, ...): en_us for English or one it lacks. */
+    static String locale(String language) {
+        if (language == null) return ENGLISH;
+        return LOCALES.getOrDefault(language.strip().toLowerCase(java.util.Locale.ROOT), ENGLISH);
+    }
+
+    /** The parties, with their members (UUIDs) and progress, and everyone else's own progress, titles in English. */
     public Map<String, Object> summary(Map<String, String> namesByUuid) {
-        List<Chapter> book = book();
+        return summary(namesByUuid, null);
+    }
+
+    /** The same, with the book's titles in a dashboard language where the book has them (see the class). */
+    public Map<String, Object> summary(Map<String, String> namesByUuid, String language) {
+        List<Chapter> book = book(lang(locale(language)));
         int total = 0;
         Set<String> allQuests = new LinkedHashSet<>();
         for (Chapter c : book) allQuests.addAll(c.quests());
@@ -126,15 +148,35 @@ public final class Quests {
         return out;
     }
 
-    /** The quest book's chapters in the book's own order, each with its quests' ids. */
+    private Path questsFolder() {
+        return server.resolve("config").resolve("ftbquests").resolve("quests");
+    }
+
+    /**
+     * The book's texts by lang key (chapter.&lt;id&gt;.title, chapter_group.&lt;id&gt;.title, quest.&lt;id&gt;.title,
+     * ...): en_us, with the locale's texts over it key by key. Texts of several lines (lists) are left out.
+     */
+    Map<String, String> lang(String locale) {
+        Path folder = questsFolder().resolve("lang");
+        Map<String, String> out = new HashMap<>();
+        for (String l : locale.equals(ENGLISH) ? List.of(ENGLISH) : List.of(ENGLISH, locale)) {
+            for (Map.Entry<String, Object> e : Json.object(readSnbt(folder.resolve(l + ".snbt"))).entrySet()) {
+                if (e.getValue() instanceof String s && !s.isBlank()) out.put(e.getKey(), s);
+            }
+        }
+        return out;
+    }
+
+    /** The quest book's chapters in the book's own order, each with its quests' ids, titled in English. */
     List<Chapter> book() {
-        Path quests = server.resolve("config").resolve("ftbquests").resolve("quests");
+        return book(lang(ENGLISH));
+    }
+
+    /** The same, titled from lang (see {@link #lang}). */
+    List<Chapter> book(Map<String, String> lang) {
+        Path quests = questsFolder();
         Path chaptersDir = quests.resolve("chapters");
         if (!Files.isDirectory(chaptersDir)) return List.of();
-        Map<String, String> lang = new HashMap<>();
-        for (Map.Entry<String, Object> e : Json.object(readSnbt(quests.resolve("lang").resolve("en_us.snbt"))).entrySet()) {
-            if (e.getValue() instanceof String s) lang.put(e.getKey(), s);
-        }
         Map<String, Integer> groupOrder = new HashMap<>();
         Map<String, String> groupTitle = new HashMap<>();
         List<Object> groups = Json.array(Json.object(readSnbt(quests.resolve("chapter_groups.snbt"))).get("chapter_groups"));

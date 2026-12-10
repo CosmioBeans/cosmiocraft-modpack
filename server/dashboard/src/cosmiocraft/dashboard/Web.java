@@ -179,7 +179,8 @@ public final class Web {
                     Map<String, String> q = query(x);
                     send(x, 200, d.attempts(blankless(q.get("address")), blankless(q.get("name"))));
                 }
-                case "GET players" -> send(x, 200, d.playersPage());
+                case "GET players" -> send(x, 200, d.playersPage(blankless(query(x).get("lang"))));
+                case "GET bans" -> send(x, 200, d.bansPage());
                 case "GET console" -> {
                     Map<String, String> q = query(x);
                     send(x, 200, d.consolePage(number(q.get("after")), number(q.get("run"))));
@@ -206,6 +207,15 @@ public final class Web {
                         default -> d.act(name.strip(), action, Json.string(b.get("reason")), address);
                     };
                     send(x, 200, done.toJson());
+                }
+                case "POST addresses" -> {
+                    Map<String, Object> b = body(x);
+                    String target = Json.string(b.get("address"));
+                    String action = Json.string(b.get("action"));
+                    if (target == null || action == null) {
+                        throw new RequestError("request.incomplete", "The request needs an address and an action.");
+                    }
+                    send(x, 200, d.address(target.strip(), action, Json.string(b.get("reason")), address).toJson());
                 }
                 case "POST console" -> {
                     String command = Json.string(body(x).get("command"));

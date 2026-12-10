@@ -119,6 +119,79 @@ public final class Players {
         return new LinkedHashSet<>(namesByUuid().values());
     }
 
+    /**
+     * Each name's profile on this server, by name in lower case: "microsoft", "none" (offline) or "unknown", from the
+     * UUID the game's lists hold for it. The whitelist's wins, then the operators', the bans' and the name cache's.
+     */
+    public Map<String, String> accountsByName() {
+        Map<String, String> out = new HashMap<>();
+        for (String file : new String[] {"whitelist.json", "ops.json", "banned-players.json", "usercache.json"}) {
+            for (Object o : list(file)) {
+                Map<String, Object> e = Json.object(o);
+                String uuid = Json.string(e.get("uuid"));
+                String name = Json.string(e.get("name"));
+                if (uuid != null && name != null) out.putIfAbsent(name.toLowerCase(Locale.ROOT), account(uuid));
+            }
+        }
+        return out;
+    }
+
+    /**
+     * The game's bans, from banned-players.json and banned-ips.json: {"players": [{"name", "uuid", "account",
+     * "reason", "source", "created", "expires"}], "addresses": [{"address", "reason", "source", "created",
+     * "expires"}]}, newest first. created and expires are times (ms); expires is null for a ban without an end, and
+     * created null when the file's date can't be read.
+     */
+    public Map<String, Object> bans() {
+        List<Map<String, Object>> people = new ArrayList<>();
+        for (Object o : list("banned-players.json")) {
+            Map<String, Object> e = Json.object(o);
+            String uuid = Json.string(e.get("uuid"));
+            String name = Json.string(e.get("name"));
+            if (uuid == null && name == null) continue;
+            Map<String, Object> b = new LinkedHashMap<>();
+            b.put("name", name == null ? uuid : name);
+            b.put("uuid", uuid);
+            b.put("account", uuid == null ? "unknown" : account(uuid));
+            ban(b, e);
+            people.add(b);
+        }
+        List<Map<String, Object>> addresses = new ArrayList<>();
+        for (Object o : list("banned-ips.json")) {
+            Map<String, Object> e = Json.object(o);
+            String ip = Json.string(e.get("ip"));
+            if (ip == null) continue;
+            Map<String, Object> b = new LinkedHashMap<>();
+            b.put("address", ip);
+            ban(b, e);
+            addresses.add(b);
+        }
+        Comparator<Map<String, Object>> newest = Comparator.comparingLong(b -> -(b.get("created") instanceof Long t ? t : 0L));
+        people.sort(newest);
+        addresses.sort(newest);
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("players", people);
+        m.put("addresses", addresses);
+        return m;
+    }
+
+    private static void ban(Map<String, Object> into, Map<String, Object> entry) {
+        into.put("reason", Json.string(entry.get("reason")));
+        into.put("source", Json.string(entry.get("source")));
+        into.put("created", banTime(Json.string(entry.get("created"))));
+        into.put("expires", banEnd(Json.string(entry.get("expires"))));
+    }
+
+    /** The addresses banned now, as banned-ips.json writes them. */
+    public Set<String> bannedAddressSet() {
+        Set<String> out = new LinkedHashSet<>();
+        for (Object o : list("banned-ips.json")) {
+            String ip = Json.string(Json.object(o).get("ip"));
+            if (ip != null) out.add(ip);
+        }
+        return out;
+    }
+
     /** Who is playing, from the game itself. */
     public Online online() throws IOException {
         return parseOnline(rcon.run("list"));
@@ -275,11 +348,43 @@ public final class Players {
 
     /** When a ban ends, from banned-players.json's "expires" ("2026-12-31 18:00:00 +0000"); null for "forever". */
     static Long banEnd(String expires) {
-        if (expires == null || expires.isBlank() || expires.equalsIgnoreCase("forever")) return null;
+        if (expires == null || expires.equalsIgnoreCase("forever")) return null;
+        return banTime(expires);
+    }
+
+    /** A date as the game writes it in its ban lists ("2026-12-04 21:17:00 +0000"); null when it isn't one. */
+    static Long banTime(String date) {
+        if (date == null || date.isBlank()) return null;
         try {
-            return ZonedDateTime.parse(expires.strip(), BAN_DATE).toInstant().toEpochMilli();
+            return ZonedDateTime.parse(date.strip(), BAN_DATE).toInstant().toEpochMilli();
         } catch (DateTimeParseException e) {
             return null;
+        }
+    }
+
+    /** Four numbers without leading zeros, as Java writes an address (and as the game's check for an IP accepts it). */
+    private static final Pattern IPV4 = Pattern.compile("(0|[1-9]\\d{0,2})\\.(0|[1-9]\\d{0,2})\\.(0|[1-9]\\d{0,2})\\.(0|[1-9]\\d{0,2})");
+    /** Hex digits, colons and dots, starting with a digit or a colon (which Java reads as a literal), with a colon. */
+    private static final Pattern IPV6 = Pattern.compile("(?=[^:]*:)[0-9A-Fa-f:][0-9A-Fa-f:.]*");
+
+    /** An IPv4 address written out in full, as the game's ban-ip takes it: 203.0.113.7. */
+    static boolean isIpv4(String address) {
+        if (address == null) return false;
+        Matcher m = IPV4.matcher(address);
+        if (!m.matches()) return false;
+        for (int i = 1; i <= 4; i++) if (Integer.parseInt(m.group(i)) > 255) return false;
+        return true;
+    }
+
+    /** An IPv4 or IPv6 address, never a name: only the characters of an address, and one Java reads as such. */
+    static boolean isAddress(String address) {
+        if (isIpv4(address)) return true;
+        if (address == null || address.length() > 45 || !IPV6.matcher(address).matches()) return false;
+        try {
+            // With a colon in it, this is read as an IPv6 literal and never looked up.
+            return java.net.InetAddress.getByName(address) instanceof java.net.Inet6Address;
+        } catch (java.net.UnknownHostException e) {
+            return false;
         }
     }
 
@@ -416,6 +521,30 @@ public final class Players {
 
     static RequestError unknownAction() {
         return new RequestError("action.unknown", "Unknown action.");
+    }
+
+    /**
+     * Bans or unbans an address through the game's console: ban-ip refuses every connection from it (and disconnects
+     * players connected from it), pardon-ip lifts that. Only an address is ever sent, never a name: ban-ip would take a
+     * player's name and ban the address they play from. The game matches its address bans against IPv4 addresses
+     * only, so a ban takes an IPv4 address; an unban takes any address on the list.
+     */
+    public Done address(String address, String action, String reason, boolean running) throws RequestError {
+        boolean ban = action.equals("ban");
+        if (!ban && !action.equals("pardon")) throw unknownAction();
+        if (ban ? !isIpv4(address) : !isAddress(address)) {
+            throw new RequestError(ban && isAddress(address) ? "address.ipv6" : "address.invalid",
+                ban && isAddress(address) ? "The game's address bans apply to IPv4 addresses only."
+                    : "Not an IP address: " + address, "address", address);
+        }
+        if (!running) throw new RequestError("server.stopped", "The server is not running.");
+        String why = reason == null ? "" : Rcon.cleanCommand(reason);
+        String answer = command(ban ? "ban-ip " + address + (why.isEmpty() ? "" : " " + why) : "pardon-ip " + address);
+        if (answer.startsWith("Nothing changed")) {
+            throw ban ? new RequestError("address.alreadyBanned", address + " is already banned.", "address", address)
+                : new RequestError("address.notBanned", address + " is not banned.", "address", address);
+        }
+        return new Done(ban ? "address.banned" : "address.pardoned", address, answer);
     }
 
     private String command(String command) throws RequestError {
