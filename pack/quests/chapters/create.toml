@@ -10,7 +10,7 @@ needs = "stone_age:iron"
 shape = "gear"
 text = [
   "Create runs on rotation. Everything starts with andesite alloy: andesite and iron nuggets (or zinc).",
-  "Hold W over a Create block in JEI's ponder scenes to see how it works.",
+  "Holding W over a Create block in JEI opens ponder scenes that show how it works.",
 ]
 advancement = "create:andesite_alloy"
 give = "create:andesite_alloy*16"
@@ -19,7 +19,7 @@ give = "create:andesite_alloy*16"
 key = "water_wheel"
 title = "Water power"
 needs = "andesite_alloy"
-text = "A water wheel turns in flowing water. Your first source of rotation."
+text = "A water wheel turns in flowing water. The first source of rotation."
 advancement = "create:water_wheel"
 
 [[quest]]
@@ -106,7 +106,7 @@ advancement = "create:mechanical_mixer"
 key = "blaze_burner"
 title = "Blaze burner"
 needs = ["mixer", "nether:blaze_rod"]
-text = "Catch a blaze in an empty blaze burner."
+text = "A blaze, caught in an empty blaze burner."
 advancement = "create:burner"
 
 [[quest]]
@@ -126,7 +126,7 @@ advancement = "create:brass_casing"
 key = "precision"
 title = "Precision mechanism"
 needs = "brass_casing"
-text = "Made in a sequence: a deployer and press on a belt. Ponder it in JEI."
+text = "Made in a sequence: a deployer and press on a belt. JEI's ponder scenes show it."
 advancement = "create:precision_mechanism"
 
 [[quest]]
@@ -160,7 +160,7 @@ key = "steam_maxed"
 title = "Max steam"
 needs = "steam_engine"
 optional = true
-text = "Run a boiler at its highest level."
+text = "A boiler running at its highest level."
 advancement = "create:steam_engine_maxed"
 xp_levels = 10
 
@@ -181,7 +181,7 @@ advancement = "create:spout"
 key = "contraption"
 title = "Moving parts"
 needs = "andesite_casing"
-text = "Glue blocks to a piston, bearing or gantry and they move as one."
+text = "Blocks glued to a piston, bearing or gantry move as one."
 advancement = "create:super_glue"
 
 [[quest]]
@@ -217,7 +217,7 @@ title = "All aboard the train"
 needs = ["track", "precision"]
 shape = "hexagon"
 size = 1.25
-text = "Build a train: bogeys, a controls block and a station."
+text = "A train: bogeys, a controls block and a station."
 advancement = "create:train"
 xp_levels = 15
 
@@ -231,7 +231,7 @@ advancement = "create:track_signal"
 key = "long_travel"
 title = "Long distance"
 needs = "train"
-text = "Travel far by train."
+text = "A long trip by train."
 advancement = "create:long_travel"
 xp_levels = 10
 
@@ -240,7 +240,7 @@ key = "display"
 title = "Display link"
 needs = "brass_casing"
 optional = true
-text = "Show machine information on signs and boards."
+text = "Shows machine information on signs and boards."
 advancement = "create:display_link"
 
 [[quest]]
@@ -260,7 +260,7 @@ advancement = "create:frogport"
 key = "stock_ticker"
 title = "Stock ticker"
 needs = "frogport"
-text = "See and order from every linked storage at once."
+text = "Shows every linked storage at once, and orders from it."
 advancement = "create:stock_ticker"
 xp_levels = 10
 
@@ -295,7 +295,7 @@ key = "connectors"
 title = "Connectors and wire"
 needs = "alternator"
 text = [
-  "Small connectors carry electricity along wires. Right click two connectors with a copper spool to string a wire between them; each one links to up to 4 others.",
+  "Small connectors carry electricity along wires. A copper spool used on two connectors strings a wire between them; each one links to up to 4 others.",
   "A wrench sets a connector's mode: pull takes energy out of the block it sits on, such as an alternator; push puts it into a machine; none only passes it along.",
   "An empty spool on both ends of a wire takes it down and winds it back up.",
 ]
@@ -339,7 +339,7 @@ title = "Accumulator"
 needs = "electrum"
 text = [
   "Stores electricity. Accumulators placed together form one bigger block.",
-  "Set one connector on it to input and another to output. It also pushes energy into blocks on its top and bottom.",
+  "One connector on it is set to input and another to output. It also pushes energy into blocks on its top and bottom.",
 ]
 item = "createaddition:modular_accumulator"
 
@@ -436,7 +436,7 @@ key = "slicer"
 title = "Slicer"
 needs = ["press", "farming_food:cutting_board"]
 text = [
-  "Create Slice & Dice's slicer does cutting board recipes with rotation. Right click it with a knife or an axe to give it the tool.",
+  "Create Slice & Dice's slicer does cutting board recipes with rotation. A right click with a knife or an axe gives it the tool.",
   "Like a press, it works on items on a belt or depot under it, and over a basin.",
 ]
 item = "sliceanddice:slicer"

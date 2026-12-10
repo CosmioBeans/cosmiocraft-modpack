@@ -11,8 +11,8 @@ title = "The hunting list"
 needs = "welcome:welcome"
 shape = "gear"
 text = [
-  "Every hunt here can be done again: it resets a few hours after you claim it.",
-  "Kills count for your whole party. For village jobs, see the Bounty boards chapter.",
+  "Every hunt here can be done again: it resets a few hours after it is claimed.",
+  "Kills count for the whole party. Village jobs are in the Bounty boards chapter.",
 ]
 check = "Show me the bounties"
 reward = false
@@ -49,7 +49,7 @@ give = "minecraft:emerald*2"
 
 [[quest]]
 key = "creepers"
-title = "That's a nice base you have"
+title = "That's a nice base there"
 needs = "board"
 repeat = true
 cooldown = "6h"
@@ -69,7 +69,7 @@ give = "minecraft:emerald*3"
 
 [[quest]]
 key = "endermen"
-title = "Don't look"
+title = "No eye contact"
 needs = "board"
 repeat = true
 cooldown = "12h"
@@ -99,7 +99,7 @@ give = "minecraft:emerald*4"
 
 [[quest]]
 key = "phantoms"
-title = "Sleep, people"
+title = "Lost sleep"
 needs = "board"
 repeat = true
 cooldown = "12h"

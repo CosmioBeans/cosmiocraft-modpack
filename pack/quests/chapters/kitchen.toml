@@ -10,7 +10,7 @@ title = "More wild crops"
 needs = "farming_food:wild_crops"
 text = [
   "Cultural Delights adds wild corn, cucumbers, eggplants and beans to the world.",
-  "Find them growing wild, then farm them.",
+  "They turn up growing wild, and farm like any other crop.",
 ]
 items = ["culturaldelights:corn_cob", "culturaldelights:cucumber", "culturaldelights:eggplant"]
 
@@ -41,7 +41,7 @@ key = "cd_salt"
 title = "Why so salty?"
 needs = "cd_pickle"
 optional = true
-text = "Set up a salt farm: water, a salt block and pointed dripstone grow salt spikes again and again."
+text = "A salt farm: water, a salt block and pointed dripstone grow salt spikes again and again."
 advancement = "culturaldelights:main/salt"
 
 [[quest]]
@@ -49,7 +49,7 @@ key = "cd_beanstalk"
 title = "Fee-fi-fo-fum"
 needs = "cd_crops"
 optional = true
-text = "Grow a beanstalk all the way to the top of the world."
+text = "A beanstalk, grown all the way to the top of the world."
 advancement = "culturaldelights:main/beanstalk"
 xp_levels = 10
 
@@ -58,7 +58,7 @@ xp_levels = 10
 key = "od_squid"
 title = "Squid rings"
 needs = "farming_food:cooking_pot"
-text = "With Ocean's Delight, squid drop tentacles. Cook them into squid rings in the cooking pot."
+text = "With Ocean's Delight, squid drop tentacles. The cooking pot turns them into squid rings."
 item = "oceansdelight:squid_rings*4"
 
 [[quest]]
@@ -82,7 +82,7 @@ xp_levels = 5
 key = "cfb_book"
 title = "What's for dinner?"
 needs = "farming_food:bread"
-text = "Cooking for Blockheads I: shows the food you can make right now from what you carry."
+text = "Cooking for Blockheads I: shows the food the ingredients on hand can make right now."
 item = "cookingforblockheads:recipe_book"
 
 [[quest]]
@@ -137,35 +137,35 @@ xp_levels = 5
 key = "vin_seeds"
 title = "Wild harvest"
 needs = "farming_food:seeds"
-text = "Wild grape bushes grow in several biomes. Pick one for grape seeds."
+text = "Wild grape bushes grow in several biomes. Picking one gives grape seeds."
 advancement = "vinery:main/wild_harvest"
 
 [[quest]]
 key = "vin_stem"
 title = "Sowing the future"
 needs = "vin_seeds"
-text = "Plant grape seeds on grapevine stems for a bigger harvest."
+text = "Grape seeds planted on grapevine stems give a bigger harvest."
 advancement = "vinery:main/sowing_the_future"
 
 [[quest]]
 key = "vin_pot"
-title = "Juice it up"
+title = "Juiced up"
 needs = "vin_stem"
-text = "Grapes go into a grapevine pot to make juice. Place one."
+text = "Grapes go into a grapevine pot to make juice. This quest wants one placed."
 advancement = "vinery:main/juice_it_up"
 
 [[quest]]
 key = "vin_juice"
 title = "Juicy success"
 needs = "vin_pot"
-text = "Make any grape juice."
+text = "Any grape juice will do."
 advancement = "vinery:main/juicy_success"
 
 [[quest]]
 key = "vin_barrel"
 title = "The magic of the barrel"
 needs = "vin_juice"
-text = "Juice becomes wine in a fermentation barrel. Place one."
+text = "Juice becomes wine in a fermentation barrel. This quest wants one placed."
 advancement = "vinery:main/the_magic_of_the_barrel"
 
 [[quest]]
@@ -173,7 +173,7 @@ key = "vin_wine"
 title = "The noble drop"
 needs = "vin_barrel"
 shape = "hexagon"
-text = "Your first wine."
+text = "The first wine."
 advancement = "vinery:main/the_noble_drop"
 loot = "minecraft:chests/village/village_savanna_house"
 loot_title = "Vineyard picnic"
@@ -183,7 +183,7 @@ xp = 150
 key = "vin_press"
 title = "Apple press"
 needs = "vin_seeds"
-text = "Press apples into apple mash in an apple press."
+text = "An apple press turns apples into apple mash."
 advancement = "vinery:main/mashy_success"
 
 [[quest]]
@@ -191,7 +191,7 @@ key = "vin_lattice"
 title = "Overgrown lattices"
 needs = "vin_stem"
 optional = true
-text = "Jungle grapes climb lattices. Grow some on an oak lattice."
+text = "Jungle grapes climb lattices. This quest wants some grown on an oak lattice."
 advancement = "vinery:main/overgrown_lattices"
 
 [[quest]]
@@ -199,7 +199,7 @@ key = "vin_cherry"
 title = "Cherry picker"
 needs = "vin_seeds"
 optional = true
-text = "Harvest a cherry."
+text = "A harvested cherry."
 advancement = "vinery:main/cherry_picker"
 
 [[quest]]
@@ -207,7 +207,7 @@ key = "vin_all_grapes"
 title = "Vineyard visionary"
 needs = "vin_stem"
 optional = true
-text = "Collect every kind of grape, red and white, from every biome they grow in."
+text = "Every kind of grape, red and white, from every biome they grow in."
 advancement = "vinery:main/vineyard_visionary"
 xp_levels = 10
 
@@ -264,7 +264,7 @@ key = "bnc_chef"
 title = "Chef of the ages"
 needs = "bnc_fondue"
 shape = "hexagon"
-text = "Eat every Brewin' and Chewin' meal: the preserves, the fermented foods, the cheese dishes, pizza and fondue."
+text = "Every Brewin' and Chewin' meal, eaten: the preserves, the fermented foods, the cheese dishes, pizza and fondue."
 advancement = "brewinandchewin:main/chef_of_the_ages"
 xp = 200
 
@@ -273,7 +273,7 @@ key = "bnc_drinks"
 title = "Crafting problem"
 needs = "bnc_beer"
 optional = true
-text = "Drink all fourteen fermented drinks a keg makes. Some need Nether or ocean ingredients."
+text = "A taste of all fourteen fermented drinks a keg makes. Some need Nether or ocean ingredients."
 advancement = "brewinandchewin:main/crafting_problem"
 
 # Rustic Delight
@@ -410,7 +410,7 @@ key = "ed_dragon_leg"
 title = "Dragon leg"
 needs = ["the_end:dragon", "ed_succulent"]
 text = [
-  "The ender dragon drops a dragon leg, dragon meat and dragon teeth. Smoke the leg in a smoker.",
+  "The ender dragon drops a dragon leg, dragon meat and dragon teeth. The leg goes in a smoker.",
   "With chorus sauce (chorus succulent and chorus fruit in the cooking pot), tomatoes, crimson and warped fungi and chorus fruit, it becomes a feast.",
 ]
 advancement = "ends_delight:get_dragon_leg_with_sauce"

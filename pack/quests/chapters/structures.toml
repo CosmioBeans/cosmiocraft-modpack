@@ -8,7 +8,7 @@ key = "explorers_compass"
 title = "Explorer's Compass"
 needs = "welcome:welcome"
 text = [
-  "Craft an Explorer's Compass, right-click it and pick a structure: it points the way.",
+  "Right-clicking an Explorer's Compass opens a list of structures to pick from, and the needle points the way.",
   "Every structure in this book can be found with it.",
 ]
 advancement = "explorerscompass:explorers_compass"
@@ -30,23 +30,23 @@ structure = "#towns_and_towers:town"
 
 [[quest]]
 key = "trade"
-title = "What a deal!"
+title = "What a deal"
 needs = "village"
-text = "Trade with a villager."
+text = "Any trade with a villager."
 advancement = "minecraft:adventure/trade"
 
 [[quest]]
 key = "tavern"
-title = "Pull up a chair"
+title = "Pulling up a chair"
 needs = "village"
-text = "Dungeons and Taverns builds taverns out in the wild. The barkeep has jobs for you."
+text = "Dungeons and Taverns builds taverns out in the wild. The barkeep has jobs to hand out."
 advancement = "nova_structures:adventure/find_tavern"
 
 [[quest]]
 key = "tavern_quest"
 title = "On the house"
 needs = "tavern"
-text = "Finish one of the tavern's quests."
+text = "One of the tavern's quests, finished."
 advancement = "nova_structures:adventure/tavern_quest"
 loot = "minecraft:chests/village/village_weaponsmith"
 loot_title = "The barkeep's thanks"
@@ -55,14 +55,14 @@ loot_title = "The barkeep's thanks"
 key = "outpost"
 title = "Bad neighbors"
 needs = "village"
-text = "Pillager outposts come in many styles too. Watch for the banner carrier."
+text = "Pillager outposts come in many styles too. The banner carrier is the one to watch."
 structure = "#minecraft:pillager_outpost"
 
 [[quest]]
 key = "voluntary_exile"
 title = "Voluntary exile"
 needs = "outpost"
-text = "Kill a raid captain. Careful: drinking the ominous bottle starts a raid at the next village."
+text = "A raid captain, killed. The catch: drinking the ominous bottle starts a raid at the next village."
 advancement = "minecraft:adventure/voluntary_exile"
 
 [[quest]]
@@ -70,7 +70,7 @@ key = "hero"
 title = "Hero of the village"
 needs = "voluntary_exile"
 shape = "hexagon"
-text = "Defend a village from a raid, start to finish."
+text = "A village defended from a raid, start to finish."
 advancement = "minecraft:adventure/hero_of_the_village"
 loot = "minecraft:chests/pillager_outpost"
 loot_title = "Pillager plunder"
@@ -94,7 +94,7 @@ structure = "betterdeserttemples:desert_temple"
 key = "desert_temple_clear"
 title = "Tomb raider"
 needs = "desert_temple"
-text = "Clear the temple."
+text = "The temple, cleared."
 advancement = "betterdeserttemples:temple_clear"
 loot = "minecraft:chests/desert_pyramid"
 loot_title = "Pharaoh's gold"
@@ -103,7 +103,7 @@ loot_title = "Pharaoh's gold"
 key = "jungle_temple"
 title = "Jungle temple"
 needs = "explorers_compass"
-text = "YUNG's Better Jungle Temples: mind the traps."
+text = "YUNG's Better Jungle Temples, traps and all."
 structure = "betterjungletemples:jungle_temple"
 loot = "minecraft:chests/jungle_temple"
 loot_title = "Jungle treasure"
@@ -118,7 +118,7 @@ structure = "betterwitchhuts:witch_hut"
 key = "monument"
 title = "Ocean monument"
 needs = "explorers_compass"
-text = "YUNG's Better Ocean Monuments. Bring water breathing; the guardians hit hard."
+text = "YUNG's Better Ocean Monuments. Water breathing helps; the guardians hit hard."
 structure = "betteroceanmonuments:ocean_monument"
 
 [[quest]]
@@ -208,7 +208,7 @@ key = "all_illager"
 title = "Illager hunter"
 needs = ["mansion", "illager_manor", "outpost"]
 optional = true
-text = "Find every kind of illager structure Dungeons and Taverns knows of."
+text = "Every kind of illager structure Dungeons and Taverns knows of, found."
 advancement = "nova_structures:adventure/find_all_illager_structures"
 xp_levels = 15
 
@@ -216,7 +216,7 @@ xp_levels = 15
 key = "trail_ruins"
 title = "Trail ruins"
 needs = "explorers_compass"
-text = "Brush the suspicious gravel for sherds and trims."
+text = "Brushing the suspicious gravel turns up sherds and trims."
 advancement = "minecraft:adventure/salvage_sherd"
 
 [[quest]]
@@ -237,7 +237,7 @@ key = "igloo"
 title = "Igloo"
 needs = "explorers_compass"
 optional = true
-text = "Check under the carpet."
+text = "Something hides under the carpet."
 structure = "minecraft:igloo"
 
 [[quest]]
@@ -247,7 +247,7 @@ needs = "explorers_compass"
 mods = ["lootr"]
 text = [
   "Lootr gives every player their own copy of each structure chest, so nobody misses out.",
-  "Open your first one.",
+  "The first one opened counts.",
 ]
 advancement = "lootr:1chest"
 
@@ -262,8 +262,8 @@ key = "loot_100"
 title = "Treasure hoarder"
 needs = "loot_25"
 shape = "hexagon"
-text = "Open a hundred loot containers."
+text = "A hundred loot containers, opened."
 advancement = "lootr:100loot"
 loot = "minecraft:chests/buried_treasure"
-loot_title = "A treasure chest of your own"
+loot_title = "A private treasure chest"
 xp_levels = 15

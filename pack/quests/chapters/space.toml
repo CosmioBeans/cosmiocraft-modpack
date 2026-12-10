@@ -161,7 +161,7 @@ needs = ["station", "controls", "thruster", "fuel", "atlas", "oxygen"]
 shape = "gear"
 size = 1.25
 text = [
-  "Glue the controls, thrusters and fuel tanks to the rocket, assemble it at the station and choose a destination from the atlas.",
+  "With the controls, thrusters and fuel tanks glued on, the rocket is assembled at the station and given a destination from the atlas.",
   "Metal blocks on the hull add heat shielding.",
 ]
 stat = "northstar:rocket_launches"

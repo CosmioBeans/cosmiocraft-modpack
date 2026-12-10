@@ -9,8 +9,8 @@ title = "Hostile paradise"
 needs = "stone_age:iron"
 shape = "gear"
 text = [
-  "Build a portal frame of glowstone, the same shape as a Nether portal, and pour water into it.",
-  "Watch your step up there: it's a long way down.",
+  "A portal frame of glowstone, the same shape as a Nether portal, with water poured into it.",
+  "Up there, one wrong step is a long way down.",
 ]
 advancement = "aether:enter_aether"
 
@@ -25,7 +25,7 @@ item = "aether:skyroot_pickaxe"
 key = "holystone"
 title = "Holystone"
 needs = "skyroot"
-text = "Holystone tools sometimes drop ambrosium as you mine."
+text = "Holystone tools sometimes drop ambrosium while mining."
 item = "aether:holystone_pickaxe"
 
 [[quest]]
@@ -58,31 +58,31 @@ advancement = "aether:icestone"
 
 [[quest]]
 key = "accessories"
-title = "Accessorise"
+title = "Accessorised"
 needs = "zanite"
 text = "I opens the Aether's accessory slots: rings, pendants, gloves and capes."
 advancement = "aether:ice_accessory"
 
 [[quest]]
 key = "lore"
-title = "Read the lore"
+title = "Reading the lore"
 needs = "enter"
 optional = true
-text = "The Book of Lore describes any item you put in it."
+text = "The Book of Lore describes any item put in it."
 advancement = "aether:read_lore"
 
 [[quest]]
 key = "phyg"
 title = "When phygs fly"
 needs = "enter"
-text = "Saddle a phyg and take to the air."
+text = "A saddled phyg takes to the air."
 advancement = "aether:mount_phyg"
 
 [[quest]]
 key = "moa_egg"
 title = "Moa egg"
 needs = "enter"
-text = "Moas hatch from eggs in an incubator. Their feathers don't hold you up, but they do glide."
+text = "Moas hatch from eggs in an incubator. Their feathers can't carry a rider up, but they do glide."
 advancement = "aether:incubate_moa"
 
 [[quest]]
@@ -113,7 +113,7 @@ advancement = "aether:hammer_loot"
 key = "silver_dungeon"
 title = "The Valkyrie Queen"
 needs = "bronze_dungeon"
-text = "The silver dungeon floats on its own cloud. Beat the valkyries, then their queen."
+text = "The silver dungeon floats on its own cloud. The valkyries fall first, then their queen."
 kill = "aether:valkyrie_queen"
 loot = "aether:chests/dungeon/silver/silver_dungeon_reward"
 loot_title = "Silver dungeon reward"
@@ -130,7 +130,7 @@ advancement = "aether:lance_loot"
 key = "gravitite"
 title = "Gravitite"
 needs = "silver_dungeon"
-text = "Enchant gravitite ore at the altar. Gravitite gear lets you leap like nothing else."
+text = "Gravitite ore is enchanted at the altar. Gravitite gear lets its wearer leap like nothing else."
 advancement = "aether:enchanted_gravitite"
 
 [[quest]]
@@ -155,7 +155,7 @@ xp_levels = 25
 key = "phoenix"
 title = "Phoenix armor"
 needs = "gold_dungeon"
-text = "Phoenix armor makes you immune to fire, and turns to obsidian armor in water."
+text = "Phoenix armor makes its wearer immune to fire, and turns to obsidian armor in water."
 advancement = "aether:phoenix_armor"
 
 [[quest]]
@@ -197,7 +197,7 @@ key = "explorer"
 title = "Aether explorer"
 needs = ["aerglow_forest", "yagroot_swamp"]
 optional = true
-text = "Visit the four skyroot biomes and Deep Aether's six: three aerglow forests, the aerlavender fields, the yagroot swamp and the golden heights."
+text = "A visit to the four skyroot biomes and Deep Aether's six: three aerglow forests, the aerlavender fields, the yagroot swamp and the golden heights."
 advancement = "deep_aether:explore_aether"
 
 # ---- Deep Aether: skyjade ---------------------------------------------------------------------------------------
@@ -270,7 +270,7 @@ title = "Champion of the Aether"
 needs = ["brass_dungeon", "gold_dungeon"]
 optional = true
 text = [
-  "Defeat the Slider, the Eye of the Storm, the Valkyrie Queen and the Sun Spirit without taking a hit.",
+  "The Slider, the Eye of the Storm, the Valkyrie Queen and the Sun Spirit, each defeated without taking a hit.",
   "Flawless wins also drop the slider eye, the medal of honor and the sun core.",
 ]
 advancement = "deep_aether:aether_champion"

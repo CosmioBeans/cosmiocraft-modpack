@@ -17,7 +17,7 @@ key = "all_better_dungeons"
 title = "Dungeon crawler"
 needs = "better_dungeon"
 optional = true
-text = "Find every kind of YUNG's dungeon."
+text = "Every kind of YUNG's dungeon, found."
 advancement = "betterdungeons:all_dungeons"
 xp_levels = 10
 
@@ -25,7 +25,7 @@ xp_levels = 10
 key = "trial_chambers"
 title = "Trial chambers"
 needs = "structures:explorers_compass"
-text = "Underground copper halls full of trial spawners. Beat a spawner for a trial key."
+text = "Underground copper halls full of trial spawners. A beaten spawner gives a trial key."
 structure = "minecraft:trial_chambers"
 
 [[quest]]
@@ -38,7 +38,7 @@ kill = "minecraft:breeze"
 key = "vault"
 title = "Under lock and key"
 needs = "trial_chambers"
-text = "Open a vault with a trial key."
+text = "A vault, opened with a trial key."
 advancement = "minecraft:adventure/under_lock_and_key"
 loot = "minecraft:chests/trial_chambers/reward"
 loot_title = "Vault reward"
@@ -48,7 +48,7 @@ key = "ominous_vault"
 title = "Revaulting"
 needs = "vault"
 optional = true
-text = "Drink an ominous bottle near a trial spawner, then open an ominous vault."
+text = "An ominous vault, opened after drinking an ominous bottle near a trial spawner."
 advancement = "minecraft:adventure/revaulting"
 xp_levels = 10
 
@@ -56,7 +56,7 @@ xp_levels = 10
 key = "illager_fort"
 title = "Illager fort"
 needs = "structures:explorers_compass"
-text = "When Dungeons Arise builds huge dungeons all over the world. Start with an illager fort."
+text = "When Dungeons Arise builds huge dungeons all over the world. An illager fort is the place to start."
 structure = "dungeons_arise:illager_fort"
 
 [[quest]]
@@ -187,7 +187,7 @@ key = "miner_outpost"
 title = "Miner outpost"
 needs = "creeping_crypt"
 optional = true
-text = "Take back the badlands miner outpost."
+text = "The badlands miner outpost, taken back."
 advancement = "nova_structures:adventure/conquer_miner_outpost"
 
 [[quest]]
@@ -196,7 +196,7 @@ title = "Boss hunter"
 needs = ["spider_boss", "guardian_boss", "breeze_boss"]
 shape = "hexagon"
 size = 1.25
-text = "Kill every Dungeons and Taverns miniboss."
+text = "Every Dungeons and Taverns miniboss, killed."
 advancement = "nova_structures:adventure/kill_all_minibosses"
 loot = "minecraft:chests/ancient_city"
 loot_title = "A hunter's prize"
@@ -206,7 +206,7 @@ xp_levels = 20
 key = "illusioner"
 title = "The magician"
 needs = "structures:explorers_compass"
-text = "Friends & Foes brings back the illusioner. Look for its shack and training grounds."
+text = "Friends & Foes brings back the illusioner. Its shack and training grounds are the places to look."
 structure = "friendsandfoes:illusioner_shack"
 
 [[quest]]

@@ -1,5 +1,5 @@
 title = "Building"
-subtitle = "Blocks, palettes and making the place your own"
+subtitle = "Blocks, palettes and making the place feel like home"
 icon = "minecraft:bricks"
 xp = 40
 
@@ -7,12 +7,12 @@ xp = 40
 key = "stone_bricks"
 title = "Proper walls"
 needs = "welcome:welcome"
-text = "Smelt cobblestone into stone, then craft stone bricks."
+text = "Cobblestone smelts into stone, and stone crafts into stone bricks."
 item = "minecraft:stone_bricks*64"
 
 [[quest]]
 key = "glass"
-title = "Let the light in"
+title = "Letting the light in"
 needs = "welcome:welcome"
 item = "minecraft:glass*32"
 
@@ -33,14 +33,14 @@ item = "minecraft:lantern*8"
 key = "scaffolding"
 title = "Up we go"
 needs = "stone_bricks"
-text = "Scaffolding from bamboo and string. Build high, then break the bottom piece to take it all down."
+text = "Scaffolding from bamboo and string. It builds high, and breaking the bottom piece takes it all down."
 item = "minecraft:scaffolding*32"
 
 [[quest]]
 key = "copper"
 title = "Copper roof"
 needs = "bricks"
-text = "Copper turns green with age. Wax it with honeycomb to keep its color."
+text = "Copper turns green with age. Honeycomb wax keeps its color."
 advancement = "minecraft:husbandry/wax_on"
 
 [[quest]]
@@ -78,7 +78,7 @@ key = "sherds"
 title = "Careful restoration"
 needs = "bricks"
 optional = true
-text = "Brush suspicious sand or gravel for pottery sherds, then make a pot from four sherds."
+text = "Brushing suspicious sand or gravel turns up pottery sherds, and four sherds make a pot."
 advancement = "minecraft:adventure/craft_decorated_pot_using_only_sherds"
 
 [[quest]]
@@ -86,7 +86,7 @@ key = "chiselled_books"
 title = "The power of books"
 needs = "glass"
 optional = true
-text = "Read a chiseled bookshelf's signal with a comparator."
+text = "A comparator reads a chiseled bookshelf's signal."
 advancement = "minecraft:adventure/read_power_of_chiseled_bookshelf"
 
 [[quest]]
@@ -96,8 +96,8 @@ needs = ["lanterns", "scaffolding", "copper", "kitchen"]
 shape = "hexagon"
 size = 1.25
 text = [
-  "Build a home your whole party agrees is finished: beds, storage, a kitchen, a farm.",
-  "Then tick this off together.",
+  "A home the whole party agrees is finished: beds, storage, a kitchen, a farm.",
+  "The party ticks this off together.",
 ]
 check = "Our party's home is built"
 give = "minecraft:bell"

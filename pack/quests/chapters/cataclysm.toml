@@ -10,7 +10,7 @@ needs = "stone_age:diamond_gear"
 shape = "gear"
 size = 1.25
 text = [
-  "Cataclysm's bosses live in their own arenas around the worlds. Go in a group, and go in with your best gear.",
+  "Cataclysm's bosses live in their own arenas around the worlds. They are fights for a group, with the best gear it has.",
   "Each arena has an eye that flies toward it, like an eye of ender. JEI shows how to make them.",
 ]
 advancement = "cataclysm:root"
@@ -107,7 +107,7 @@ xp_levels = 20
 key = "find_sunken_city"
 title = "Sunken city"
 needs = "start"
-text = "A city at the bottom of the ocean. Bring water breathing, and a lot of it."
+text = "A city at the bottom of the ocean. Water breathing is a must, and a lot of it."
 advancement = "cataclysm:find_sunken_city"
 
 [[quest]]
@@ -188,7 +188,7 @@ title = "Cataclysm survivor"
 needs = ["ender_guardian", "monstrosity", "ignis", "harbinger", "leviathan", "remnant", "maledictus", "scylla"]
 shape = "heart"
 size = 2.0
-text = "Every Cataclysm boss, defeated. Nothing in this world should scare you now."
+text = "Every Cataclysm boss, defeated. Nothing in this world should be scary now."
 advancement = "cataclysm:kill_all_bosses"
 loot = "minecraft:chests/ancient_city"
 loot_title = "A champion's reward"

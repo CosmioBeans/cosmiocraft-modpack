@@ -17,7 +17,7 @@ item = "aquaculture:iron_fishing_rod"
 key = "tackle_box"
 title = "Tackle box"
 needs = "rod"
-text = "Put a rod in a tackle box to fit its hook, bait, line and bobber."
+text = "A rod in a tackle box takes its hook, bait, line and bobber."
 item = "aquaculture:tackle_box"
 
 [[quest]]
@@ -44,14 +44,14 @@ item = "aquaculture:worm*8"
 key = "fillet"
 title = "Fish fillets"
 needs = "rod"
-text = "A fillet knife cuts fish into fillets in a crafting grid. Cook them."
+text = "A fillet knife cuts fish into fillets in a crafting grid. This quest wants them cooked."
 items = ["aquaculture:iron_fillet_knife", "aquaculture:fish_fillet_cooked*8"]
 
 [[quest]]
 key = "river"
 title = "River catch"
 needs = "rod"
-text = "Four freshwater fish. Each biome has its own, so try rivers, lakes and swamps in different places."
+text = "Four freshwater fish. Each biome has its own, so rivers, lakes and swamps in different places are worth a try."
 items = ["aquaculture:smallmouth_bass", "aquaculture:bluegill", "aquaculture:brown_trout", "aquaculture:perch"]
 xp = 100
 
@@ -59,7 +59,7 @@ xp = 100
 key = "sea"
 title = "Sea catch"
 needs = "rod"
-text = "Four sea fish. Try warm and cold oceans."
+text = "Four sea fish, from warm and cold oceans."
 items = ["aquaculture:atlantic_cod", "aquaculture:pollock", "aquaculture:atlantic_herring", "aquaculture:tuna"]
 xp = 100
 
@@ -68,7 +68,7 @@ key = "mount"
 title = "The one that didn't get away"
 needs = ["river", "sea"]
 optional = true
-text = "Mount your best catch on the wall."
+text = "The best catch, mounted on the wall."
 item = "aquaculture:oak_fish_mount"
 
 [[quest]]

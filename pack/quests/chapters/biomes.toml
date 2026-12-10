@@ -9,7 +9,7 @@ key = "natures_compass"
 title = "Nature's Compass"
 needs = "welcome:welcome"
 text = [
-  "Craft a Nature's Compass, right-click it and pick a biome. The needle points to the nearest one.",
+  "Right-clicking a Nature's Compass opens a list of biomes to pick from. The needle then points to the nearest one.",
   "Every quest in this chapter is easier with it.",
 ]
 advancement = "naturescompass:natures_compass"
@@ -44,7 +44,7 @@ biome = "minecraft:badlands"
 key = "lush_caves"
 title = "Lush caves"
 needs = "natures_compass"
-text = "Look for azalea trees on the surface: the cave is right below."
+text = "Azalea trees on the surface give it away: the cave is right below."
 biome = "minecraft:lush_caves"
 
 [[quest]]
@@ -95,7 +95,7 @@ biome = "biomesoplenty:tundra"
 key = "wasteland"
 title = "Wasteland"
 needs = "natures_compass"
-text = "Dead trees and dried mud. Bring water."
+text = "Dead trees and dried mud. Water is worth packing."
 biome = "biomesoplenty:wasteland"
 
 [[quest]]
@@ -122,7 +122,7 @@ key = "adventuring_time"
 title = "Adventuring time"
 needs = ["cherry_grove", "mushroom_fields", "ice_spikes", "badlands", "lush_caves"]
 optional = true
-text = "Visit every vanilla overworld biome."
+text = "A visit to every vanilla overworld biome."
 advancement = "minecraft:adventure/adventuring_time"
 xp_levels = 20
 
@@ -133,6 +133,6 @@ needs = ["redwood_forest", "lavender_field", "mystic_grove", "origin_valley", "r
 optional = true
 shape = "hexagon"
 size = 1.25
-text = "Visit every Biomes O' Plenty biome, Nether and End ones included."
+text = "A visit to every Biomes O' Plenty biome, Nether and End ones included."
 advancement = "biomesoplenty:biomesoplenty/all_biomes"
 xp_levels = 30

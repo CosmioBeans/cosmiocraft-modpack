@@ -6,26 +6,26 @@ mods = ["enhanced-celestials-2-core", "enhanced-celestials-2-default-lunar-event
 
 [[quest]]
 key = "moon_watch"
-title = "Watch the moon"
+title = "Moon watch"
 needs = "welcome:welcome"
 shape = "gear"
 text = [
-  "Some nights the moon changes, and chat tells you when it rises.",
-  "Blood Moon: the undead swarm and you can't sleep. Harvest Moon: crops give more.",
-  "Blue Moon: you feel lucky; enchanting and anvils cost less, and XP comes faster.",
+  "Some nights the moon changes, and chat announces it when it rises.",
+  "Blood Moon: the undead swarm and nobody can sleep. Harvest Moon: crops give more.",
+  "Blue Moon: luck is up; enchanting and anvils cost less, and XP comes faster.",
   "Super Moon: slimes everywhere. And each has a rarer \"super\" version.",
-  "These quests come back: tick one off each time it happens.",
+  "These quests come back: each is ticked off every time it happens.",
 ]
 check = "I'll keep an eye on the sky"
 reward = false
 
 [[quest]]
 key = "blood_moon"
-title = "Survive a Blood Moon"
+title = "Surviving a Blood Moon"
 needs = "moon_watch"
 repeat = true
 cooldown = "1d"
-text = "Make it to morning. Stay inside, or go out and fight for the loot."
+text = "Morning is the goal. Staying inside works, and so does going out to fight for the loot."
 check = "We survived a Blood Moon"
 loot = "minecraft:chests/simple_dungeon"
 loot_title = "Blood Moon spoils"
@@ -37,7 +37,7 @@ title = "Blood Moon hunt"
 needs = "blood_moon"
 repeat = true
 cooldown = "1d"
-text = "Zombies pour out during a Blood Moon. Make the most of it."
+text = "Zombies pour out during a Blood Moon: a chance worth taking."
 kill = "minecraft:zombie*40"
 loot = "minecraft:chests/pillager_outpost"
 loot_title = "Hunter's spoils"
@@ -49,7 +49,7 @@ title = "Super Blood Moon"
 needs = "blood_moon"
 repeat = true
 cooldown = "2d"
-text = "Even worse than a Blood Moon. Survive the night."
+text = "Even worse than a Blood Moon. The whole night, survived."
 check = "We survived a Super Blood Moon"
 loot = "minecraft:chests/ancient_city"
 loot_title = "Super Blood Moon spoils"
@@ -61,7 +61,7 @@ title = "Harvest Moon"
 needs = "moon_watch"
 repeat = true
 cooldown = "1d"
-text = "Bring in a harvest under the Harvest Moon: hand in 64 wheat."
+text = "A harvest brought in under the Harvest Moon: 64 wheat, handed in."
 item = "minecraft:wheat*64"
 consume = true
 loot = "minecraft:chests/village/village_plains_house"
@@ -84,7 +84,7 @@ title = "Blue Moon"
 needs = "moon_watch"
 repeat = true
 cooldown = "1d"
-text = "Enchant something while the Blue Moon is up: it's cheaper."
+text = "Anything enchanted while the Blue Moon is up: it's cheaper."
 check = "I enchanted under a Blue Moon"
 give = "minecraft:lapis_lazuli*16"
 xp_levels = 5
@@ -106,7 +106,7 @@ title = "Super Moon"
 needs = "moon_watch"
 repeat = true
 cooldown = "1d"
-text = "Slimes spawn everywhere under a Super Moon. Collect slimeballs while you can."
+text = "Slimes spawn everywhere under a Super Moon. Slimeballs are there for the taking while it lasts."
 item = "minecraft:slime_ball*32"
 consume = true
 give = "minecraft:emerald*6"

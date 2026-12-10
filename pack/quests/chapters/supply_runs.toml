@@ -1,5 +1,5 @@
 title = "Supply runs"
-subtitle = "Hand in goods for loot bags, again and again"
+subtitle = "Goods handed in for loot bags, again and again"
 icon = "minecraft:barrel"
 xp = 100
 
@@ -9,8 +9,8 @@ title = "The supply depot"
 needs = "welcome:welcome"
 shape = "gear"
 text = [
-  "Each run takes the items you hand in and gives a bag of loot back.",
-  "Press Submit on the task to hand items over. Every run can be done again after its cooldown.",
+  "Each run takes the items handed in and gives a bag of loot back.",
+  "The Submit button on the task hands items over. Every run can be done again after its cooldown.",
 ]
 check = "Open the depot"
 reward = false

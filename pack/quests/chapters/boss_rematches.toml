@@ -1,5 +1,5 @@
 title = "Boss rematches"
-subtitle = "Beat them again for more loot"
+subtitle = "Old bosses, beaten again for more loot"
 icon = "minecraft:wither_skeleton_skull"
 xp = 300
 
@@ -9,8 +9,8 @@ title = "Hall of champions"
 needs = "welcome:welcome"
 shape = "gear"
 text = [
-  "Every boss here can be fought again. Each fight unlocks after you've beaten it once in its own chapter,",
-  "and resets a day or two after you claim the reward.",
+  "Every boss here can be fought again. Each fight unlocks once the boss is beaten in its own chapter,",
+  "and resets a day or two after the reward is claimed.",
   "The dragon comes back with four end crystals on the exit portal. Most Cataclysm bosses can be summoned again at their altar.",
 ]
 check = "Bring them on"
