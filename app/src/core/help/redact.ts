@@ -20,6 +20,8 @@ export interface RedactOptions {
   homeDir?: string | undefined;
   /** The player's Minecraft name. */
   userName?: string | undefined;
+  /** More Minecraft names to take out: every account the logs show signing in. */
+  userNames?: readonly string[] | undefined;
   /** The player's Minecraft account id, with or without dashes. */
   userUuid?: string | undefined;
 }
@@ -76,9 +78,31 @@ export function redact(text: string, options: RedactOptions = {}): string {
   // The player last, so a player named like the computer's user doesn't change how paths read.
   const uuid = uuidPattern(options.userUuid);
   if (uuid !== null) result = result.replace(uuid, MARKERS.playerUuid);
-  const player = wordPattern(options.userName);
-  if (player !== null) result = result.replace(player, MARKERS.player);
+  for (const name of [options.userName, ...(options.userNames ?? [])]) {
+    const player = wordPattern(name);
+    // A marker already in the text stays as it is, even when the name is one of its words.
+    if (player !== null)
+      result = result.replace(player, (_found, marker?: string) => marker ?? MARKERS.player);
+  }
   return result;
+}
+
+// The name in Minecraft's sign-in line and in the launcher's arguments: 3 to 16 letters, digits and underscores.
+const SIGNED_IN =
+  /(?:Setting user:\s*|--username["']?[\s,=:"']+)([A-Za-z0-9_]{3,16})(?![A-Za-z0-9_])/g;
+
+/**
+ * The Minecraft names a text shows signing in: Minecraft's "Setting user: <name>" line and the launcher's
+ * --username argument. The app never asks the player for their name, so a report finds it here and hides it
+ * wherever else it shows, as in chat lines.
+ */
+export function findPlayerNames(text: string): string[] {
+  const names = new Set<string>();
+  for (const match of text.matchAll(SIGNED_IN)) {
+    const name = match[1];
+    if (name !== undefined) names.add(name);
+  }
+  return [...names];
 }
 
 /**
@@ -110,13 +134,14 @@ function uuidPattern(uuid: string | undefined): RegExp | null {
 }
 
 /**
- * A name as a whole word, in any case. Minecraft names are 3 to 16 letters, digits and underscores, so a name
- * next to "<", ">" or "-" is part of a marker ("<player-uuid>") and stays.
+ * A name as a whole word, in any case, also in a chat line's "<Name>". Minecraft names are 3 to 16 letters, digits
+ * and underscores. The markers are matched too (group 1), so a name such as "user" leaves "<user>" alone.
  */
 function wordPattern(word: string | undefined): RegExp | null {
   const trimmed = word?.trim() ?? '';
   if (trimmed.length < 3) return null;
-  return new RegExp(`(?<![\\w<-])${escapeRegExp(trimmed)}(?![\\w>-])`, 'gi');
+  const markers = Object.values(MARKERS).map(escapeRegExp).join('|');
+  return new RegExp(`(${markers})|(?<![\\w])${escapeRegExp(trimmed)}(?![\\w])`, 'gi');
 }
 
 function escapeRegExp(text: string): string {
