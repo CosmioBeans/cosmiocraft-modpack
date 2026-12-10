@@ -8,7 +8,7 @@ key = "enter"
 title = "We need to go deeper"
 needs = "stone_age:obsidian"
 shape = "gear"
-text = "Build a 4 by 5 obsidian frame and light it."
+text = "A 4 by 5 obsidian frame, lit."
 advancement = "minecraft:story/enter_the_nether"
 loot = "minecraft:chests/ruined_portal"
 loot_title = "Ruined portal stash"
@@ -43,14 +43,14 @@ advancement = "minecraft:nether/get_wither_skull"
 key = "bastion"
 title = "Those were the days"
 needs = "enter"
-text = "Bastion remnants are piglin strongholds. Wear something gold."
+text = "Bastion remnants are piglin strongholds, where something gold is worth wearing."
 advancement = "minecraft:nether/find_bastion"
 
 [[quest]]
 key = "barter"
 title = "Oh shiny"
 needs = "bastion"
-text = "Distract a piglin with gold."
+text = "A piglin, distracted with gold."
 advancement = "minecraft:nether/distract_piglin"
 
 [[quest]]
@@ -64,7 +64,7 @@ key = "strider"
 title = "This boat has legs"
 needs = "enter"
 optional = true
-text = "Ride a strider, steering it with a warped fungus on a stick."
+text = "A strider ride, steered with a warped fungus on a stick."
 advancement = "minecraft:nether/ride_strider"
 
 [[quest]]
@@ -76,7 +76,7 @@ advancement = "minecraft:nether/obtain_ancient_debris"
 
 [[quest]]
 key = "netherite"
-title = "Cover me in debris"
+title = "Covered in debris"
 needs = "debris"
 shape = "hexagon"
 text = "A full set of netherite armor."
@@ -90,7 +90,7 @@ key = "anchor"
 title = "Not quite nine lives"
 needs = "enter"
 optional = true
-text = "Charge a respawn anchor with glowstone to respawn in the Nether."
+text = "A respawn anchor charged with glowstone sets the respawn point in the Nether."
 advancement = "minecraft:nether/charge_respawn_anchor"
 
 [[quest]]
@@ -143,7 +143,7 @@ advancement = "friendsandfoes:nether/kill_wildfire"
 key = "wildfire_crown"
 title = "Crowned"
 needs = "wildfire"
-text = "Put the crown fragments back together."
+text = "The crown fragments, put back together."
 advancement = "friendsandfoes:nether/obtain_wildfire_crown"
 xp_levels = 10
 
@@ -159,14 +159,14 @@ key = "explore_nether"
 title = "Hot tourist destinations"
 needs = ["bastion", "fortress", "bop_nether"]
 optional = true
-text = "Visit every vanilla Nether biome."
+text = "A visit to every vanilla Nether biome."
 advancement = "minecraft:nether/explore_nether"
 
 [[quest]]
 key = "summon_wither"
 title = "Withering heights"
 needs = "wither_skull"
-text = "Three wither skulls on soul sand. Do this far from home, ideally underground."
+text = "Three wither skulls on soul sand. Best done far from home, ideally underground."
 advancement = "minecraft:nether/summon_wither"
 
 [[quest]]
@@ -182,7 +182,7 @@ xp_levels = 20
 
 [[quest]]
 key = "beacon"
-title = "Bring home the beacon"
+title = "Bringing home the beacon"
 needs = "kill_wither"
 advancement = "minecraft:nether/create_beacon"
 

@@ -7,14 +7,14 @@ xp = 100
 key = "deep_dark"
 title = "The deep dark"
 needs = "stone_age:diamonds"
-text = "The deep dark lies far underground, usually below mountains. Sneak: the sculk is listening."
+text = "The deep dark lies far underground, usually below mountains. Sneaking pays off: the sculk is listening."
 biome = "minecraft:deep_dark"
 
 [[quest]]
 key = "ancient_city"
 title = "Ancient city"
 needs = "deep_dark"
-text = "Ancient cities hold the best loot in the overworld, and a warden if you're loud."
+text = "Ancient cities hold the best loot in the overworld, and a warden for anyone loud."
 advancement = "deeperdarker:main/find_ancient_city"
 
 [[quest]]
@@ -22,7 +22,7 @@ key = "sneaky"
 title = "Sneak 100"
 needs = "deep_dark"
 optional = true
-text = "Sneak past a sculk sensor or shrieker without setting it off."
+text = "A sculk sensor or shrieker, sneaked past without setting it off."
 advancement = "minecraft:adventure/avoid_vibration"
 
 [[quest]]
@@ -37,7 +37,7 @@ title = "The Warden"
 needs = "ancient_city"
 shape = "hexagon"
 size = 1.25
-text = "Fight it together, and bring a lot of arrows. It drops the Heart of the Deep."
+text = "It takes the whole party and a lot of arrows. It drops the Heart of the Deep."
 advancement = "deeperdarker:main/kill_warden"
 xp_levels = 20
 
@@ -52,7 +52,7 @@ key = "enter"
 title = "The Otherside"
 needs = "heart"
 shape = "gear"
-text = "Use the Heart of the Deep on the portal frame in the middle of the ancient city."
+text = "The Heart of the Deep, used on the portal frame in the middle of the ancient city, opens the way."
 advancement = "deeperdarker:main/enter_otherside"
 loot = "minecraft:chests/ancient_city"
 loot_title = "Ancient city loot"
@@ -100,7 +100,7 @@ loot_title = "Temple treasure"
 key = "sculk_mobs"
 title = "Sculk hunter"
 needs = "enter"
-text = "Kill one of every sculk creature: stalkers, snappers, leeches, centipedes and more."
+text = "One of every sculk creature, killed: stalkers, snappers, leeches, centipedes and more."
 advancement = "deeperdarker:main/kill_all_sculk_mobs"
 xp_levels = 10
 
@@ -144,7 +144,7 @@ key = "soul_elytra"
 title = "Soul elytra"
 needs = "sculk_mobs"
 optional = true
-text = "An elytra with a boost of its own: J to use it."
+text = "An elytra with a boost of its own, on J."
 item = "deeperdarker:soul_elytra"
 
 [[quest]]

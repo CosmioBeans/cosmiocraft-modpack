@@ -8,14 +8,14 @@ mods = ["yungs-better-end-island"]
 key = "eyes"
 title = "Eyes of ender"
 needs = "nether:blaze_rod"
-text = "Ender pearls and blaze powder. Throw one: it flies toward the nearest stronghold."
+text = "Ender pearls and blaze powder. A thrown eye flies toward the nearest stronghold."
 item = "minecraft:ender_eye*12"
 
 [[quest]]
 key = "stronghold"
-title = "Find the portal"
+title = "Finding the portal"
 needs = ["eyes", "structures:stronghold"]
-text = "Fill the portal frame in the stronghold's portal room with eyes."
+text = "Eyes fill the portal frame in the stronghold's portal room."
 check = "We found the End portal"
 
 [[quest]]
@@ -24,18 +24,18 @@ title = "The End?"
 needs = "stronghold"
 shape = "gear"
 text = [
-  "Step through. YUNG's Better End Island rebuilt the dragon's island, towers and all.",
-  "Bring blocks, a bow and slow falling.",
+  "Through the portal: YUNG's Better End Island rebuilt the dragon's island, towers and all.",
+  "Blocks, a bow and slow falling are worth bringing.",
 ]
 advancement = "minecraft:story/enter_the_end"
 
 [[quest]]
 key = "dragon"
-title = "Free the End"
+title = "Freeing the End"
 needs = "enter"
 shape = "hexagon"
 size = 1.5
-text = "Break the crystals on the towers, then take the dragon down together."
+text = "The crystals on the towers come down first, then the dragon, together."
 kill = "minecraft:ender_dragon"
 loot = "minecraft:chests/end_city_treasure"
 loot_title = "Dragon's hoard"
@@ -46,22 +46,22 @@ key = "egg"
 title = "The next generation"
 needs = "dragon"
 optional = true
-text = "The egg teleports when hit. Use a piston, or a torch under it."
+text = "The egg teleports when hit. A piston, or a torch under it, does the trick."
 advancement = "minecraft:end/dragon_egg"
 
 [[quest]]
 key = "breath"
-title = "You need a mint"
+title = "In need of a mint"
 needs = "dragon"
 optional = true
-text = "Catch dragon's breath in a glass bottle."
+text = "Dragon's breath, caught in a glass bottle."
 advancement = "minecraft:end/dragon_breath"
 
 [[quest]]
 key = "gateway"
 title = "Remote getaway"
 needs = "dragon"
-text = "Throw an ender pearl into the small gateway the dragon leaves behind."
+text = "An ender pearl, thrown into the small gateway the dragon leaves behind."
 advancement = "minecraft:end/enter_end_gateway"
 
 [[quest]]
@@ -74,7 +74,7 @@ advancement = "minecraft:end/find_end_city"
 key = "levitate"
 title = "Great view from up here"
 needs = "end_city"
-text = "Shulker bullets make you float. Don't look down."
+text = "Shulker bullets make their targets float. Best not to look down."
 advancement = "minecraft:end/levitate"
 
 [[quest]]
@@ -88,7 +88,7 @@ key = "elytra"
 title = "Sky's the limit"
 needs = "end_city"
 shape = "hexagon"
-text = "Find an elytra on an End ship."
+text = "An elytra, found on an End ship."
 advancement = "minecraft:end/elytra"
 give = "minecraft:firework_rocket*64"
 

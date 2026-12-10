@@ -8,7 +8,7 @@ mods = ["farmers-delight"]
 key = "seeds"
 title = "A seedy place"
 needs = "welcome:welcome"
-text = "Plant any seed. Hoe the dirt next to water first."
+text = "Any seed, planted in dirt hoed next to water."
 advancement = "minecraft:husbandry/plant_seed"
 
 [[quest]]
@@ -21,21 +21,21 @@ item = "minecraft:bread*16"
 key = "breed"
 title = "The parrots and the bats"
 needs = "seeds"
-text = "Breed two animals with their favorite food."
+text = "Two animals, bred with their favorite food."
 advancement = "minecraft:husbandry/breed_an_animal"
 
 [[quest]]
 key = "fish"
 title = "Fishy business"
 needs = "seeds"
-text = "Catch a fish with a rod."
+text = "A fish, caught with a rod."
 advancement = "minecraft:husbandry/fishy_business"
 
 [[quest]]
 key = "honey"
 title = "Bee our guest"
 needs = "breed"
-text = "Use a campfire under a hive to calm the bees, then collect honey or honeycomb."
+text = "A campfire under a hive calms the bees, so honey or honeycomb can be collected."
 advancement = "minecraft:husbandry/safely_harvest_honey"
 
 [[quest]]
@@ -44,7 +44,7 @@ title = "Wild crops"
 needs = "seeds"
 text = [
   "Farmer's Delight hides wild cabbages, tomatoes, onions and rice around the world.",
-  "Break one for seeds you can plant.",
+  "Breaking one gives seeds to plant.",
 ]
 advancement = "farmersdelight:main/get_fd_seed"
 
@@ -59,21 +59,21 @@ advancement = "farmersdelight:main/craft_knife"
 key = "cutting_board"
 title = "Mise en place"
 needs = "knife"
-text = "Place food on a cutting board and use a knife on it."
+text = "Food placed on a cutting board is cut with a knife."
 advancement = "farmersdelight:main/use_cutting_board"
 
 [[quest]]
 key = "straw"
 title = "Straw harvest"
 needs = "knife"
-text = "Cut tall grass or wheat with a knife for straw."
+text = "A knife cuts straw from tall grass or wheat."
 advancement = "farmersdelight:main/harvest_straw"
 
 [[quest]]
 key = "cooking_pot"
 title = "Something's cooking"
 needs = "cutting_board"
-text = "The cooking pot makes soups, stews and meals. Put it over a heat source like a campfire or stove."
+text = "The cooking pot makes soups, stews and meals. It sits over a heat source like a campfire or stove."
 advancement = "farmersdelight:main/place_cooking_pot"
 
 [[quest]]
@@ -94,7 +94,7 @@ advancement = "farmersdelight:main/plant_rice"
 key = "tomato_rope"
 title = "Up the rope"
 needs = "wild_crops"
-text = "Tomatoes climb ropes placed above them. Harvest one grown on a rope."
+text = "Tomatoes climb ropes placed above them. This quest wants one harvested from a rope."
 advancement = "farmersdelight:main/harvest_ropelogged_tomato"
 
 [[quest]]
@@ -108,28 +108,28 @@ advancement = "farmersdelight:main/get_rich_soil"
 key = "colonies"
 title = "Mushroom colonies"
 needs = "compost"
-text = "Plant mushrooms on rich soil and they grow into colonies you can harvest."
+text = "Mushrooms planted on rich soil grow into colonies that can be harvested."
 advancement = "farmersdelight:main/get_mushroom_colony"
 
 [[quest]]
 key = "nourishing"
 title = "Comfort food"
 needs = "cooking_pot"
-text = "Eat a meal that gives the Nourishment effect."
+text = "Any meal that gives the Nourishment effect, eaten."
 advancement = "farmersdelight:main/eat_nourishing_food"
 
 [[quest]]
 key = "feast"
 title = "Feast for the party"
 needs = "cooking_pot"
-text = "Place a feast (like a roast chicken or a honey-glazed ham) and share it out."
+text = "A feast (like a roast chicken or a honey-glazed ham), placed and shared out."
 advancement = "farmersdelight:main/place_feast"
 
 [[quest]]
 key = "all_crops"
 title = "Green fingers"
 needs = ["rice", "tomato_rope"]
-text = "Plant every crop Farmer's Delight knows about."
+text = "Every crop Farmer's Delight knows about, planted."
 advancement = "farmersdelight:main/plant_all_crops"
 xp = 150
 
@@ -138,7 +138,7 @@ key = "master_chef"
 title = "Master chef"
 needs = ["nourishing", "feast", "skillet"]
 shape = "hexagon"
-text = "Eat every meal Farmer's Delight has to offer."
+text = "Every meal Farmer's Delight has to offer, eaten."
 advancement = "farmersdelight:main/master_chef"
 give = "minecraft:golden_carrot*32"
 xp_levels = 10
@@ -148,7 +148,7 @@ key = "balanced_diet"
 title = "A balanced diet"
 needs = "master_chef"
 optional = true
-text = "Eat everything edible. Yes, even the spider eye."
+text = "Everything edible, eaten. Yes, even the spider eye."
 advancement = "minecraft:husbandry/balanced_diet"
 xp_levels = 15
 

@@ -8,16 +8,16 @@ key = "treat"
 title = "Training treat"
 needs = "wildlife:tame"
 text = [
-  "Doggy Talents: tame a wolf, then give it a training treat.",
+  "Doggy Talents: a tamed wolf gets a training treat.",
   "It becomes a dog that levels up, learns talents and can be given a name, a bed and a bowl.",
 ]
 item = "doggytalents:training_treat"
 
 [[quest]]
 key = "train"
-title = "Hajimemashite, buddy!"
+title = "Hajimemashite, buddy"
 needs = "treat"
-text = "Give a training treat to a tamed wolf."
+text = "A training treat, given to a tamed wolf."
 advancement = "doggytalents:dtn_core/train_dog"
 xp = 100
 
@@ -31,14 +31,14 @@ item = "doggytalents:dog_bed"
 key = "bowl"
 title = "Dinner time"
 needs = "train"
-text = "Put food in the bowl and your dogs eat from it."
+text = "Dogs eat from the bowl once there is food in it."
 item = "doggytalents:food_bowl"
 
 [[quest]]
 key = "whistle"
-title = "Here, boy!"
+title = "Here, boy"
 needs = "train"
-text = "A whistle to call your dogs and give them orders."
+text = "A whistle calls the dogs and gives them orders."
 item = "doggytalents:whistle"
 
 [[quest]]
@@ -58,14 +58,14 @@ xp_levels = 10
 
 [[quest]]
 key = "charm"
-title = "Ah, you scared me!"
+title = "Ah, what a fright"
 needs = "train"
-text = "Summon your dog with a doggy charm."
+text = "A dog, summoned with a doggy charm."
 advancement = "doggytalents:dtn_core/summon_dog"
 
 [[quest]]
 key = "fetch"
-title = "Fetch!"
+title = "Fetch"
 needs = "train"
 optional = true
 item = "doggytalents:throw_bone"

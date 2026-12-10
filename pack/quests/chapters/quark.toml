@@ -9,7 +9,7 @@ title = "Variant selector"
 needs = "welcome:welcome"
 text = [
   "Quark adds vertical slabs, posts, hedges, new stones and more building blocks.",
-  "Hold R while holding a block to pick one of its variants.",
+  "Holding R with a block in hand picks one of its variants.",
 ]
 item = "quark:oak_vertical_slab*16"
 
@@ -17,21 +17,21 @@ item = "quark:oak_vertical_slab*16"
 key = "trowel"
 title = "Trowel"
 needs = "variants"
-text = "Places a random block from your hotbar. Great for natural-looking walls."
+text = "Places a random block from the hotbar. Great for natural-looking walls."
 item = "quark:trowel"
 
 [[quest]]
 key = "hollow_log"
 title = "Hollow logs"
 needs = "welcome:welcome"
-text = "Crawl through a hollow log."
+text = "A crawl through a hollow log."
 advancement = "quark:content/crawl_in_hollow_log"
 
 [[quest]]
 key = "pickarang"
 title = "Pickarang"
 needs = "welcome:welcome"
-text = "A pickaxe you throw. It comes back with whatever it broke."
+text = "A pickaxe for throwing. It comes back with whatever it broke."
 advancement = "quark:content/throw_pickarang"
 
 [[quest]]
@@ -52,7 +52,7 @@ item = "quark:seed_pouch"
 key = "bottled_cloud"
 title = "Bottled cloud"
 needs = "welcome:welcome"
-text = "Use a glass bottle high in the clouds. Then you can place a block in mid air."
+text = "A glass bottle, used high in the clouds, catches a cloud. It places a block in mid air."
 advancement = "quark:content/get_bottled_cloud"
 
 [[quest]]
@@ -81,7 +81,7 @@ item = "quark:backpack"
 key = "matrix"
 title = "Matrix enchanting"
 needs = "stone_age:enchant"
-text = "Quark's enchanting table: put items in to pick and steer your enchantments."
+text = "Quark's enchanting table: items put in it pick and steer the enchantments."
 item = "quark:matrix_enchanter"
 
 [[quest]]
@@ -97,21 +97,21 @@ key = "runes"
 title = "Color runes"
 needs = "matrix"
 optional = true
-text = "Change the color of an item's enchantment glint."
+text = "They change the color of an item's enchantment glint."
 advancement = "quark:content/apply_color_rune"
 
 [[quest]]
 key = "shiba"
 title = "Shiba"
 needs = "welcome:welcome"
-text = "Shibas live in the mountains. A tamed shiba fetches arrows for you."
+text = "Shibas live in the mountains. A tamed shiba fetches arrows back."
 advancement = "quark:content/shiba_help"
 
 [[quest]]
 key = "foxhound"
 title = "Foxhound"
 needs = "nether:enter"
-text = "Foxhounds roam the Nether. Tame one with coal; it keeps furnaces warm."
+text = "Foxhounds roam the Nether. Coal tames one, and it keeps furnaces warm."
 advancement = "quark:content/tame_foxhound"
 
 [[quest]]
@@ -124,14 +124,14 @@ advancement = "quark:content/crab_in_a_bucket"
 key = "toretoise"
 title = "Toretoise"
 needs = "welcome:welcome"
-text = "A tortoise covered in ore, deep underground. Feed it glow berries, then mine its shell."
+text = "A tortoise covered in ore, deep underground. This quest wants one fed glow berries, then its shell mined."
 advancement = "quark:content/mine_fed_toretoise"
 
 [[quest]]
 key = "stoneling"
 title = "Stoneling"
 needs = "welcome:welcome"
-text = "Shy little stone creatures in caves. Get a diamond heart (JEI shows where it comes from)."
+text = "Shy little stone creatures in caves. This quest wants a diamond heart (JEI shows where it comes from)."
 advancement = "quark:content/get_diamond_heart"
 
 [[quest]]
@@ -152,7 +152,7 @@ advancement = "quark:content/get_forgotten_hat"
 key = "corundum"
 title = "Corundum"
 needs = "welcome:welcome"
-text = "Colored crystals grow in caves. Collect every color."
+text = "Colored crystals grow in caves. This quest wants every color."
 advancement = "quark:content/get_all_corundum"
 
 [[quest]]
@@ -160,22 +160,22 @@ key = "blossom"
 title = "Blossom trees"
 needs = "welcome:welcome"
 optional = true
-text = "Get a sapling of every blossom tree color."
+text = "A sapling of every blossom tree color."
 advancement = "quark:content/get_all_blossom_saplings"
 
 [[quest]]
 key = "tiny_potato"
 title = "Tiny potato"
 needs = "welcome:welcome"
-text = "It believes in you."
+text = "It believes in everyone."
 advancement = "quark:content/pat_potato"
 
 [[quest]]
 key = "beacon_redirect"
-title = "Bend the light"
+title = "Bending the light"
 needs = "nether:beacon"
 optional = true
-text = "Redirect a beacon beam with colored glass at an angle."
+text = "A beacon beam, redirected with colored glass at an angle."
 advancement = "quark:content/redirect_beacon"
 
 [[quest]]

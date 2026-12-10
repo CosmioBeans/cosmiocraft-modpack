@@ -5,15 +5,15 @@ xp = 50
 
 [[quest]]
 key = "start"
-title = "Make it a home"
+title = "Making it a home"
 needs = "welcome:welcome"
 shape = "gear"
 text = [
   "Four furniture mods (Handcrafted, Macaw's Furniture, Windows and Roofs, Another Furniture), Chipped's",
   "workbenches for new looks for vanilla blocks, and Amendments' small touches.",
   "",
-  "Most furniture comes in every kind of wood. These quests ask for oak; build with whatever you like.",
-  "To see everything one mod makes, type @ and its name in JEI's search box: @handcrafted, @macaw, @another.",
+  "Most furniture comes in every kind of wood. These quests ask for oak, but any wood does for building.",
+  "Everything one mod makes shows up with @ and its name in JEI's search box: @handcrafted, @macaw, @another.",
 ]
 check = "Let's decorate"
 reward = false
@@ -21,9 +21,9 @@ reward = false
 # Handcrafted
 [[quest]]
 key = "hc_seat"
-title = "Have a seat"
+title = "A seat at the table"
 needs = "start"
-text = "Handcrafted's chairs and tables. Right-click a chair to sit on it."
+text = "Handcrafted's chairs and tables. Chairs are sat on with a right-click."
 items = ["handcrafted:oak_chair*2", "handcrafted:oak_table"]
 
 [[quest]]
@@ -47,7 +47,7 @@ items = ["handcrafted:oak_counter*4", "handcrafted:oak_cupboard*2"]
 
 [[quest]]
 key = "hc_crockery"
-title = "Set the table"
+title = "Setting the table"
 needs = "hc_kitchen"
 text = "Plates and cups go on tables and counters."
 items = ["handcrafted:white_plate*4", "handcrafted:white_cup*4"]
@@ -140,8 +140,8 @@ key = "chipped_bench"
 title = "A new look"
 needs = "start"
 text = [
-  "Chipped's workbenches turn a block into one of its many variants: put the block in and pick a look.",
-  "Each workbench takes different blocks. Press U on a workbench in JEI to see which.",
+  "Chipped's workbenches turn a block into one of its many variants: the block goes in, and a look is picked.",
+  "Each workbench takes different blocks. U on a workbench in JEI shows which.",
 ]
 item = "chipped:mason_table"
 
@@ -162,7 +162,7 @@ needs = "start"
 mods = ["amendments"]
 text = [
   "Amendments lets vanilla blocks do a little more: lanterns hang on walls, candles sit on skulls,",
-  "banners hang from ceilings and flower pots hang from above. Try one.",
+  "banners hang from ceilings and flower pots hang from above. Any one of them counts.",
 ]
 check = "I tried one"
 

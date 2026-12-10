@@ -9,8 +9,8 @@ title = "Collector"
 needs = "welcome:welcome"
 shape = "gear"
 text = [
-  "These take a long time and a lot of exploring. Chip away at them together.",
-  "Anything you collect for a quest stays yours: nothing here takes items.",
+  "These take a long time and a lot of exploring, best chipped away at together.",
+  "Anything collected for a quest stays with its collector: nothing here takes items.",
 ]
 check = "Let's collect"
 reward = false
@@ -19,7 +19,7 @@ reward = false
 key = "discs_classic"
 title = "Classic records"
 needs = "start"
-text = "Creepers killed by skeletons drop these. Or find them in dungeons."
+text = "Creepers killed by skeletons drop these. Dungeons have them too."
 items = ["minecraft:music_disc_13", "minecraft:music_disc_cat", "minecraft:music_disc_blocks", "minecraft:music_disc_chirp",
          "minecraft:music_disc_far", "minecraft:music_disc_mall", "minecraft:music_disc_mellohi", "minecraft:music_disc_stal",
          "minecraft:music_disc_strad", "minecraft:music_disc_ward", "minecraft:music_disc_11", "minecraft:music_disc_wait"]
@@ -110,7 +110,7 @@ key = "unique_fire"
 title = "Unique: fire"
 needs = ["start", "gear_combat:unique"]
 optional = true
-text = "Find these unique Simply Swords weapons."
+text = "These unique Simply Swords weapons, found."
 advancement = ["simplyswords:emberblade", "simplyswords:brimstone", "simplyswords:hearthflame", "simplyswords:molten_edge"]
 xp_levels = 10
 
@@ -143,7 +143,7 @@ key = "trims_all"
 title = "Smithing with style"
 needs = ["start", "gear_combat:trim"]
 optional = true
-text = "Use every rare armor trim at least once: spire, snout, rib, ward, silence, vex, tide and wayfinder."
+text = "Every rare armor trim, used at least once: spire, snout, rib, ward, silence, vex, tide and wayfinder."
 advancement = "minecraft:adventure/trim_with_all_exclusive_armor_patterns"
 xp_levels = 20
 
@@ -152,7 +152,7 @@ key = "cats"
 title = "A complete catalogue"
 needs = "start"
 optional = true
-text = "Tame one of every cat."
+text = "One of every cat, tamed."
 advancement = "minecraft:husbandry/complete_catalogue"
 xp_levels = 15
 
@@ -161,7 +161,7 @@ key = "wolves"
 title = "The whole pack"
 needs = "start"
 optional = true
-text = "Tame one of every kind of wolf."
+text = "One of every kind of wolf, tamed."
 advancement = "minecraft:husbandry/whole_pack"
 xp_levels = 15
 
@@ -170,7 +170,7 @@ key = "potions"
 title = "A furious cocktail"
 needs = ["start", "nether:brew"]
 optional = true
-text = "Have every potion effect on you at once."
+text = "Every potion effect active at once."
 advancement = "minecraft:nether/all_potions"
 xp_levels = 20
 
@@ -179,7 +179,7 @@ key = "fish_world"
 title = "Fish of the world"
 needs = ["start", "fishing:rod"]
 optional = true
-text = "Every biome has its own fish. Catch these from rivers, swamps, jungles, deserts and seas."
+text = "Every biome has its own fish. These come from rivers, swamps, jungles, deserts and seas."
 items = ["aquaculture:smallmouth_bass", "aquaculture:bluegill", "aquaculture:brown_trout", "aquaculture:carp",
          "aquaculture:catfish", "aquaculture:gar", "aquaculture:piranha", "aquaculture:arapaima",
          "aquaculture:tambaqui", "aquaculture:atlantic_cod", "aquaculture:tuna", "aquaculture:red_grouper"]
@@ -191,6 +191,6 @@ key = "wildlife_photos"
 title = "Wildlife archivist"
 needs = ["start", "arts_music:photo"]
 optional = true
-text = "Photograph every wild animal with an Exposure camera."
+text = "Every wild animal, photographed with an Exposure camera."
 advancement = "exposure:adventure/wildlife_archivist"
 xp_levels = 20

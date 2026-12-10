@@ -15,7 +15,7 @@ key = "backpack"
 title = "Backpack"
 needs = "chests"
 text = [
-  "A Sophisticated Backpack: wear it on your back or carry it. B opens it.",
+  "A Sophisticated Backpack: worn on the back or carried. B opens it.",
   "Upgrades go in the slots down its side.",
 ]
 item = "sophisticatedbackpacks:backpack"
@@ -29,7 +29,7 @@ item = "sophisticatedbackpacks:upgrade_base*2"
 
 [[quest]]
 key = "pickup"
-title = "Pick it all up"
+title = "Picking it all up"
 needs = "upgrade_base"
 text = "The pickup upgrade puts items straight into the backpack."
 item = "sophisticatedbackpacks:pickup_upgrade"
@@ -45,12 +45,12 @@ item = "sophisticatedbackpacks:magnet_upgrade"
 key = "feeding"
 title = "Snack time"
 needs = "upgrade_base"
-text = "Feeds you from the backpack when you're hungry."
+text = "Hands out food from the backpack when hunger strikes."
 item = "sophisticatedbackpacks:feeding_upgrade"
 
 [[quest]]
 key = "crafting"
-title = "Craft on the go"
+title = "Crafting on the go"
 needs = "upgrade_base"
 item = "sophisticatedbackpacks:crafting_upgrade"
 
@@ -58,7 +58,7 @@ item = "sophisticatedbackpacks:crafting_upgrade"
 key = "iron_backpack"
 title = "Iron backpack"
 needs = "backpack"
-text = "Upgrade the backpack in a crafting grid: more slots, more upgrade slots."
+text = "The backpack upgrades in a crafting grid: more slots, more upgrade slots."
 item = "sophisticatedbackpacks:iron_backpack"
 
 [[quest]]
@@ -92,7 +92,7 @@ item = "sophisticatedbackpacks:stack_upgrade_tier_1"
 key = "ender_chest"
 title = "Pocket dimension"
 needs = "chests"
-text = "An ender chest opens the same inventory wherever you place it."
+text = "An ender chest opens the same inventory wherever it is placed."
 item = "minecraft:ender_chest"
 
 [[quest]]
@@ -100,8 +100,8 @@ key = "waystone"
 title = "Waystones"
 needs = "welcome:welcome"
 text = [
-  "Waystones stand in many villages. Right-click one to activate it.",
-  "From any waystone you can then travel to every waystone you've activated.",
+  "Waystones stand in many villages. A right-click activates one.",
+  "Then any waystone can reach every waystone activated so far.",
 ]
 check = "I activated a waystone"
 mods = ["waystones"]
@@ -110,14 +110,14 @@ mods = ["waystones"]
 key = "warp_stone"
 title = "Warp stone"
 needs = "waystone"
-text = "A warp stone takes you to any activated waystone from wherever you stand."
+text = "A warp stone teleports to any activated waystone, from anywhere."
 item = "waystones:warp_stone"
 
 [[quest]]
 key = "own_waystone"
 title = "A waystone of our own"
 needs = "waystone"
-text = "Craft a waystone and put it at your base."
+text = "A crafted waystone, set up at the base."
 item = "waystones:waystone"
 
 [[quest]]
@@ -133,7 +133,7 @@ key = "return_scroll"
 title = "Recall"
 needs = "waystone"
 optional = true
-text = "A return scroll takes you back to your last waystone."
+text = "A return scroll teleports back to the last waystone."
 item = "waystones:return_scroll*4"
 
 [[quest]]
@@ -148,8 +148,8 @@ key = "sleeping_bag"
 title = "Sleeping bag"
 needs = "welcome:welcome"
 text = [
-  "Comforts: a bed for the road. Crouch and use it to put it down, sleep, then pick it up again.",
-  "Any color works for sleeping; this quest wants a white one. Blood moons still keep you awake.",
+  "Comforts: a bed for the road. Using it while crouching puts it down, and after a night's sleep it can be picked up again.",
+  "Any color works for sleeping; this quest wants a white one. Blood moons still keep everyone awake.",
 ]
 item = "comforts:sleeping_bag_white"
 
@@ -159,20 +159,20 @@ title = "Hammock"
 needs = "sleeping_bag"
 text = [
   "A hammock is for sleeping through the day.",
-  "Hang it on a pair of rope and nails, one at each end.",
+  "It hangs on a pair of rope and nails, one at each end.",
 ]
 items = ["comforts:hammock_white", "comforts:rope_and_nail*2"]
 
 [[quest]]
 key = "saddle"
-title = "Saddle up"
+title = "Saddled up"
 needs = "welcome:welcome"
 text = "Saddles turn up in dungeon and village chests, or from fishing and trading."
 item = "minecraft:saddle"
 
 [[quest]]
 key = "boat_goat"
-title = "Whatever floats your goat"
+title = "Whatever floats a goat"
 needs = "saddle"
 optional = true
 advancement = "minecraft:husbandry/ride_a_boat_with_a_goat"
@@ -222,7 +222,7 @@ key = "storage_controller"
 title = "Storage controller"
 needs = "storage_chest"
 text = [
-  "A controller joins a connected group of chests and barrels into one storage: deposit into it, or pipe items in and out.",
+  "A controller joins a connected group of chests and barrels into one storage, for depositing by hand or piping items in and out.",
   "Storage connectors bridge gaps in the group. A storage link, set with the storage tool, connects a separate group.",
 ]
 item = "sophisticatedstorage:controller"

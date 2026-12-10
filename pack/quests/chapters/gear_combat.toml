@@ -1,26 +1,26 @@
 title = "Gear and combat"
-subtitle = "Better Combat, Simply Swords, Artifacts and the rest of your kit"
+subtitle = "Better Combat, Simply Swords, Artifacts and the rest of the kit"
 icon = "simplyswords:iron_longsword"
 xp = 60
 mods = ["better-combat", "curios"]
 
 [[quest]]
 key = "swing"
-title = "Swing it"
+title = "In full swing"
 needs = "stone_age:iron"
 text = [
-  "Better Combat gives every weapon its own swings and combos. Keep clicking to chain them.",
-  "Two-handed weapons sweep everything in front of you.",
+  "Better Combat gives every weapon its own swings and combos. Clicking again and again chains them.",
+  "Two-handed weapons sweep everything in their path.",
 ]
 item = "simplyswords:iron_longsword"
 
 [[quest]]
 key = "pick_a_weapon"
-title = "Pick your weapon"
+title = "Weapon of choice"
 needs = "swing"
 text = [
   "Simply Swords has katanas, spears, glaives, scythes, greathammers, twinblades and more.",
-  "Try a few. This one asks for an iron katana and an iron spear.",
+  "A few are worth a try. This one asks for an iron katana and an iron spear.",
 ]
 items = ["simplyswords:iron_katana", "simplyswords:iron_spear"]
 
@@ -34,7 +34,7 @@ item = "simplyswords:diamond_greathammer"
 key = "netherite_weapon"
 title = "Netherite edge"
 needs = "diamond_weapon"
-text = "Upgrade a diamond weapon at a smithing table with a netherite upgrade template."
+text = "A diamond weapon upgrades at a smithing table with a netherite upgrade template."
 item = "simplyswords:netherite_claymore"
 xp_levels = 10
 
@@ -52,7 +52,7 @@ title = "A weapon with a name"
 needs = "swing"
 text = [
   "Unique weapons (gold names) hide in dungeon and structure chests, each with its own ability.",
-  "C uses a weapon's ability. The Collections chapter tracks every one you find.",
+  "C uses a weapon's ability. The Collections chapter tracks every one found.",
 ]
 advancement = "simplyswords:simplyswords"
 loot = "minecraft:chests/simple_dungeon"
@@ -60,7 +60,7 @@ loot_title = "A dungeon chest's worth"
 
 [[quest]]
 key = "bow"
-title = "Take aim"
+title = "Taking aim"
 needs = "stone_age:wood"
 advancement = "minecraft:adventure/shoot_arrow"
 
@@ -76,7 +76,7 @@ title = "Artifacts"
 needs = "swing"
 text = [
   "Artifacts are magic trinkets from chests: running shoes, a lucky scarf, night vision goggles...",
-  "Some chests bite back: mimics hide among them. G opens your accessory slots.",
+  "Some chests bite back: mimics hide among them. G opens the accessory slots.",
 ]
 kill = "artifacts:mimic"
 loot = "minecraft:chests/abandoned_mineshaft"
@@ -107,7 +107,7 @@ advancement = "minecraft:adventure/trim_with_any_armor_pattern"
 key = "totem"
 title = "Postmortal"
 needs = "pick_a_weapon"
-text = "Evokers drop totems of undying. Hold one and it saves you from death once."
+text = "Evokers drop totems of undying. One held in hand cheats death once."
 advancement = "minecraft:adventure/totem_of_undying"
 
 [[quest]]
@@ -124,6 +124,6 @@ title = "Monsters hunted"
 needs = "totem"
 optional = true
 shape = "hexagon"
-text = "Kill one of every hostile vanilla monster."
+text = "One of every hostile vanilla monster, killed."
 advancement = "minecraft:adventure/kill_all_mobs"
 xp_levels = 20

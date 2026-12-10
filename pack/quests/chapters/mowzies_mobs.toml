@@ -9,7 +9,7 @@ title = "Mowzie's Mobs"
 needs = "gear_combat:swing"
 shape = "gear"
 text = [
-  "Mowzie's Mobs are big, clever fights. Each has a tell: watch it before you swing.",
+  "Mowzie's Mobs are big, clever fights. Each has a tell worth watching before swinging.",
   "This chapter walks through them, from the easy ones to the bosses.",
 ]
 advancement = "mowziesmobs:root"
@@ -18,14 +18,14 @@ advancement = "mowziesmobs:root"
 key = "foliaath"
 title = "Foliaath"
 needs = "start"
-text = "A carnivorous plant in jungles. It hides as a bush until you're close."
+text = "A carnivorous plant in jungles. It hides as a bush until someone comes close."
 advancement = "mowziesmobs:kill_foliaath"
 
 [[quest]]
 key = "grottol"
 title = "Grottol"
 needs = "start"
-text = "A shy little crystal creature in deep caves. It runs, so be quick."
+text = "A shy little crystal creature in deep caves. It runs, so it takes a quick hand."
 advancement = "mowziesmobs:kill_grottol"
 
 [[quest]]
@@ -33,7 +33,7 @@ key = "grottol_tricks"
 title = "Lucky grottol"
 needs = "grottol"
 optional = true
-text = "Kill a grottol with a Fortune pickaxe."
+text = "A grottol, killed with a Fortune pickaxe."
 advancement = "mowziesmobs:kill_grottol_fortune"
 
 [[quest]]
@@ -48,7 +48,7 @@ key = "wroughtnaut"
 title = "Ferrous Wroughtnaut"
 needs = "wrought_chamber"
 shape = "hexagon"
-text = "Dodge its axe, then hit it in the back while the axe is stuck."
+text = "Its axe can be dodged, and while the axe is stuck, its back is open."
 advancement = "mowziesmobs:kill_ferrous_wroughtnaut"
 xp_levels = 10
 
@@ -62,7 +62,7 @@ item = "mowziesmobs:wrought_axe"
 key = "grove"
 title = "Umvuthana grove"
 needs = "start"
-text = "Masked Umvuthana live in groves in the savanna. Sneak in."
+text = "Masked Umvuthana live in groves in the savanna. This quest wants one entered while sneaking."
 advancement = "mowziesmobs:sneak_grove"
 
 [[quest]]
@@ -92,9 +92,9 @@ xp_levels = 15
 
 [[quest]]
 key = "ice_crystal"
-title = "Steal the ice crystal"
+title = "Stealing the ice crystal"
 needs = "start"
-text = "The Frostmaw sleeps in the snow with a crystal beside it. Take it without waking it."
+text = "The Frostmaw sleeps in the snow with a crystal beside it. The crystal has to be taken without waking it."
 advancement = "mowziesmobs:steal_ice_crystal"
 
 [[quest]]
@@ -102,7 +102,7 @@ key = "frostmaw"
 title = "Frostmaw"
 needs = "start"
 shape = "hexagon"
-text = "A huge ice ape. Keep moving, and stay out of its breath."
+text = "A huge ice ape. Standing still is a mistake, and so is standing in its breath."
 advancement = "mowziesmobs:kill_frostmaw"
 xp_levels = 15
 
@@ -110,7 +110,7 @@ xp_levels = 15
 key = "naga"
 title = "Naga"
 needs = "start"
-text = "Flying sea serpents nest in coastal cliffs. Shoot them down or hit them when they land."
+text = "Flying sea serpents nest in coastal cliffs. Arrows bring them down, or they can be hit when they land."
 advancement = "mowziesmobs:kill_naga"
 
 [[quest]]
@@ -134,7 +134,7 @@ advancement = "mowziesmobs:kill_elokosa_howler"
 
 [[quest]]
 key = "monastery"
-title = "The sculptor's monastery"
+title = "The Sculptor's monastery"
 needs = "start"
 text = "High in the mountains. The Sculptor sets a climbing challenge."
 structure = "mowziesmobs:monastery"

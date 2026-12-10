@@ -43,9 +43,11 @@ it, ja, ko, pl, pt-br, ru, tr, zh-hans). Each file holds that language's texts b
 
 Any text can be left out: FTB Quests shows the English one instead (fallback_locale en_us). A text the English book
 doesn't have (a quest key that doesn't exist, a subtitle the English quest lacks, more checks than it has) is a
-problem, and so are exclamation marks and em dashes (the pack's wording rules). The build writes each language for
-every Minecraft locale of it (es for es_es, es_mx, es_ar and the rest): FTB Quests looks a player's texts up by the
-game's own language code, with no family fallback of its own.
+problem. So is what the pack's wording rules leave out: exclamation marks and em dashes in every language, and in
+English "you", "your", "yours" and "yourself" (the book never addresses the reader). A check task's text is part of
+its id, so an English check text that breaks the rules stays, listed in ENGLISH_CHECKS_KEPT, until its progress may
+start over. The build writes each language for every Minecraft locale of it (es for es_es, es_mx, es_ar and the
+rest): FTB Quests looks a player's texts up by the game's own language code, with no family fallback of its own.
 
 Command rewards, stages and party rewards
 -----------------------------------------
@@ -129,9 +131,16 @@ LANGUAGES = {
     "tr": ["tr_tr"],
     "zh-hans": ["zh_cn"],
 }
-# The pack's wording rules, checked in translations: no exclamation marks, no em dashes.
+# The pack's wording rules: no exclamation marks and no em dashes in any language (translated_text checks the
+# translations, check_english the English book), and the English never addresses the reader.
 FORBIDDEN = {"!": "an exclamation mark", "¡": "an exclamation mark", "！": "an exclamation mark",
              "—": "an em dash"}
+SECOND_PERSON = re.compile(r"\b(?:you|your|yours|yourself|yourselves)\b", re.IGNORECASE)
+# English check texts that break the wording rules but can't change yet: a check task's text is part of its id
+# (Task.signature), so new wording starts every party's progress on that task over. Each entry is (chapter key,
+# quest key, check text). An entry that matches no check in the book is a problem: once a text is reworded, its
+# entry goes too.
+ENGLISH_CHECKS_KEPT = set()
 
 
 class Problems(list):
@@ -540,8 +549,9 @@ def read_quest(chapter, data, problems):
     return q
 
 
-def load_book(folder):
-    """Reads quests/ into a Book. Returns (book or None, problems)."""
+def load_book(folder, kept_checks=None):
+    """Reads quests/ into a Book. Returns (book or None, problems). kept_checks: the English check texts the wording
+    rules leave alone (ENGLISH_CHECKS_KEPT unless given)."""
     problems = Problems()
     book = Book()
     data = read_toml(os.path.join(folder, "book.toml"), problems)
@@ -601,6 +611,7 @@ def load_book(folder):
             problems.add("quests/no-quests.toml", f"{slug} needs a reason")
         book.no_quests[slug] = reason
     resolve(book, problems)
+    check_english(book, problems, ENGLISH_CHECKS_KEPT if kept_checks is None else kept_checks)
     load_translations(folder, book, problems)
     return book, problems
 
@@ -671,6 +682,41 @@ def resolve(book, problems):
                 problems.add(q.where, f"checks the {'party' if t.team else 'player'} stage {t.value}, but the book "
                              f"only gives it as a {'player' if t.team else 'party'} stage (team = "
                              f"{'false' if t.team else 'true'} on its [[quest.stage]])")
+
+
+def english_where(path):
+    """Where a text of the English book (a path as in Book.texts) is written."""
+    if path[0] == "title":
+        return "quests/book.toml title"
+    if path[0] == "group":
+        return f"quests/book.toml group {path[1]}"
+    if path[0] == "chapter":
+        return f"quests/chapters/{path[1]}.toml {path[2]}"
+    return f"quests/chapters/{path[1]}.toml quest {path[2]} {path[3]}" + (f" {path[4] + 1}" if len(path) > 4 else "")
+
+
+def check_english(book, problems, kept_checks):
+    """Every English title and text against the wording rules: no exclamation marks, no em dashes (FORBIDDEN) and
+    no "you" or "your" (SECOND_PERSON). Check texts in kept_checks are left alone (see ENGLISH_CHECKS_KEPT)."""
+    matched = set()
+    for path, text in book.english().items():
+        joined = "\n".join(text) if isinstance(text, list) else text
+        if path[0] == "quest" and path[3] == "check":
+            entry = (path[1], path[2], joined)
+            if entry in kept_checks:
+                matched.add(entry)
+                continue
+        where = english_where(path)
+        for mark, what in FORBIDDEN.items():
+            if mark in joined:
+                problems.add(where, f"has {what} ({mark}), which the pack's wording rules leave out")
+        word = SECOND_PERSON.search(joined)
+        if word:
+            problems.add(where, f"says {word.group(0)!r}: the book never addresses the reader (the pack's wording "
+                         f"rules)")
+    for chapter, quest, text in sorted(set(kept_checks) - matched):
+        problems.add("tools/build-quests.py ENGLISH_CHECKS_KEPT", f"({chapter!r}, {quest!r}, {text!r}) matches no "
+                     f"check text in the book: take it out of the list")
 
 
 # --- Translations (pack/quests/lang/<code>.toml) --------------------------------------------------------------------
@@ -1101,6 +1147,11 @@ TEST_BROKEN = [
     ("lang", 'title = "Obras"', 'title = "Obras — más"', "an em dash"),
     ("lang", 'title = "Obras"', 'title = " "', "is empty"),
     ("lang", "[group]", "[groups]", "unknown setting groups"),
+    ("chapter", 'title = "Works"', 'title = "Your works"', "never addresses the reader"),
+    ("chapter", 'text = ["One.", "Two."]', 'text = ["One.", "Two!"]', "an exclamation mark"),
+    ("chapter", 'subtitle = "Sub"', 'subtitle = "Sub — more"', "an em dash"),
+    ("chapter", 'check = ["First", "Second"]', 'check = ["First", "You next"]', "never addresses the reader"),
+    ("chapter", 'loot_title = "Spoils"', 'loot_title = "Spoils!"', "an exclamation mark"),
 ]
 
 
@@ -1109,7 +1160,7 @@ def self_test():
     import tempfile
     failures = []
 
-    def build(chapter=TEST_CHAPTER, lang=TEST_LANG, lang_name="es.toml"):
+    def build(chapter=TEST_CHAPTER, lang=TEST_LANG, lang_name="es.toml", kept=frozenset()):
         folder = tempfile.mkdtemp(prefix="cosmiocraft-quests-test-")
         try:
             os.makedirs(os.path.join(folder, "chapters"))
@@ -1118,7 +1169,7 @@ def self_test():
                                ("lang/" + lang_name, lang), ("no-quests.toml", "")):
                 with open(os.path.join(folder, name), "w", encoding="utf-8") as f:
                     f.write(text)
-            return load_book(folder)
+            return load_book(folder, kept)
         finally:
             shutil.rmtree(folder, ignore_errors=True)
 
@@ -1171,6 +1222,12 @@ def self_test():
                f"got {problems}")
     _, problems = build(lang_name="en.toml")
     expect(any("is not a language file" in p for p in problems), f"en.toml was taken: {problems}")
+    # A check text that can't change yet is let through when it is listed, and a listed text the book no longer
+    # has is reported.
+    _, problems = build(chapter=TEST_CHAPTER.replace('"Second"', '"You next"', 1), kept={("c", "works", "You next")})
+    expect(not problems, f"a listed check text was reported: {problems}")
+    _, problems = build(kept={("c", "works", "You next")})
+    expect(any("matches no check text" in p for p in problems), f"a stale listed check text was taken: {problems}")
     return failures
 
 
@@ -1184,7 +1241,7 @@ def main():
             print("  TEST FAILED:", f)
         if failures:
             sys.exit(f"build-quests.py's self-test: {len(failures)} failures")
-        print(f"build-quests.py's self-test: {len(TEST_BROKEN) + 1} broken books caught, the test book built right")
+        print(f"build-quests.py's self-test: {len(TEST_BROKEN) + 2} broken books caught, the test book built right")
         if args == ["--test"]:
             return
     book, problems = load_book(os.path.join(ROOT, "pack", "quests"))

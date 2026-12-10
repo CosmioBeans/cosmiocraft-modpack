@@ -15,7 +15,7 @@ item = "supplementaries:flax*16"
 key = "rope"
 title = "Rope"
 needs = "flax"
-text = "Climb it, pull things up with it, or tie up a mob."
+text = "For climbing, pulling things up, or tying up a mob."
 item = "supplementaries:rope*32"
 
 [[quest]]
@@ -29,14 +29,14 @@ item = "supplementaries:jar"
 key = "cage"
 title = "Cage"
 needs = "jar"
-text = "Carry a small mob around in a cage."
+text = "A cage carries a small mob around."
 item = "supplementaries:cage"
 
 [[quest]]
 key = "sack"
 title = "Sack"
 needs = "flax"
-text = "A sack holds items and keeps them when you break it."
+text = "A sack holds items and keeps them when broken."
 item = "supplementaries:sack"
 
 [[quest]]
@@ -50,14 +50,14 @@ item = "supplementaries:safe"
 key = "way_sign"
 title = "This way"
 needs = "welcome:welcome"
-text = "Way signs point the way, and you can write on both arms."
+text = "Way signs point the way, and both arms take writing."
 item = "supplementaries:way_sign_oak"
 
 [[quest]]
 key = "notice_board"
 title = "Notice board"
 needs = "way_sign"
-text = "Pin a book or map to it for everyone to read."
+text = "A book or map pinned to it is there for everyone to read."
 item = "supplementaries:notice_board"
 
 [[quest]]
@@ -68,7 +68,7 @@ advancement = "supplementaries:adventure/globe"
 
 [[quest]]
 key = "flag"
-title = "Raise the flag"
+title = "Raising the flag"
 needs = "flax"
 text = "Flags wave in the wind, and take banner patterns."
 item = "supplementaries:flag_red"
@@ -77,7 +77,7 @@ item = "supplementaries:flag_red"
 key = "slingshot"
 title = "Slingshot"
 needs = "welcome:welcome"
-text = "Fire almost any block or item."
+text = "Fires almost any block or item."
 item = "supplementaries:slingshot"
 
 [[quest]]
@@ -97,14 +97,14 @@ item = "supplementaries:bomb*4"
 key = "quiver"
 title = "Quiver"
 needs = "gear_combat:bow"
-text = "Holds several kinds of arrow. Hold Alt+Q to choose which one to fire."
+text = "Holds several kinds of arrow. Holding Alt+Q chooses which one to fire."
 item = "supplementaries:quiver"
 
 [[quest]]
 key = "cannon"
-title = "Fire!"
+title = "Fire"
 needs = "bomb"
-text = "A cannon fires cannonballs, or almost anything else you load."
+text = "A cannon fires cannonballs, or almost anything else loaded into it."
 advancement = "supplementaries:adventure/cannon"
 
 [[quest]]
@@ -145,5 +145,5 @@ item = "supplementaries:hourglass"
 key = "pedestal"
 title = "On display"
 needs = "welcome:welcome"
-text = "Pedestals and item shelves show off your best finds."
+text = "Pedestals and item shelves show off the best finds."
 items = ["supplementaries:pedestal", "supplementaries:item_shelf*4"]

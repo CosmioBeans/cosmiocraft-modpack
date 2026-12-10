@@ -7,7 +7,7 @@ xp = 40
 key = "tame"
 title = "Best friends forever"
 needs = "welcome:welcome"
-text = "Tame any animal: a wolf with bones, a cat with fish, a horse by riding it."
+text = "Any animal, tamed: a wolf with bones, a cat with fish, a horse by riding it."
 advancement = "minecraft:husbandry/tame_an_animal"
 
 [[quest]]
@@ -48,14 +48,14 @@ item = "naturalist:antler"
 key = "bear_honey"
 title = "Sweet tooth"
 needs = "tame"
-text = "Feed a bear a honeycomb. Brown bears aren't always this friendly."
+text = "A bear, fed a honeycomb. Brown bears aren't always this friendly."
 advancement = "naturalist:husbandry/feed_bear_honeycomb"
 
 [[quest]]
 key = "hippo"
 title = "Hungry hippo"
 needs = "tame"
-text = "Feed a hippo a melon."
+text = "A hippo, fed a melon."
 advancement = "naturalist:husbandry/feed_hippo_melon"
 
 [[quest]]
@@ -63,7 +63,7 @@ key = "giraffe"
 title = "Look-out"
 needs = "tame"
 optional = true
-text = "Ride a giraffe while holding a map."
+text = "A giraffe ride, with a map in hand."
 advancement = "naturalist:husbandry/ride_giraffe_with_map"
 
 [[quest]]
@@ -84,7 +84,7 @@ item = "naturalist:duck_egg"
 key = "moobloom"
 title = "Moobloom"
 needs = "tame"
-text = "Friends & Foes' moobloom grows buttercups on its back. Shear it."
+text = "Friends & Foes' moobloom grows buttercups on its back, and shears harvest them."
 advancement = "friendsandfoes:husbandry/shear_a_moobloom"
 
 [[quest]]
@@ -105,28 +105,28 @@ advancement = "friendsandfoes:husbandry/beehive"
 key = "copper_golem"
 title = "Copper golem"
 needs = "welcome:welcome"
-text = "A carved pumpkin on a copper block, with a lightning rod on top. It presses copper buttons for you."
+text = "A carved pumpkin on a copper block, with a lightning rod on top. It goes around pressing copper buttons."
 advancement = "friendsandfoes:adventure/summon_copper_golem"
 
 [[quest]]
 key = "glare"
 title = "Glare"
 needs = "tame"
-text = "Glares live in lush caves and point out dark spots. Tame one with glow berries."
+text = "Glares live in lush caves and point out dark spots. Glow berries tame one."
 advancement = "friendsandfoes:husbandry/tame_a_glare"
 
 [[quest]]
 key = "rascal"
 title = "Hide and seek"
 needs = "welcome:welcome"
-text = "A rascal hides in mineshafts and wants to play. Find it three times."
+text = "A rascal hides in mineshafts and wants to play. It has to be found three times."
 advancement = "friendsandfoes:adventure/complete_hide_and_seek_game"
 
 [[quest]]
 key = "crab_claw"
 title = "Long reach"
 needs = "welcome:welcome"
-text = "Crabs on the beach drop claws that let you reach further."
+text = "Crabs on the beach drop claws that extend reach."
 item = "friendsandfoes:crab_claw"
 
 [[quest]]
@@ -141,7 +141,7 @@ key = "barnacle"
 title = "Barnacle"
 needs = "welcome:welcome"
 optional = true
-text = "Barnacles lurk in the ocean and pull you in."
+text = "Barnacles lurk in the ocean and pull swimmers in."
 advancement = "friendsandfoes:adventure/kill_barnacle"
 
 [[quest]]
@@ -161,7 +161,7 @@ key = "froglights"
 title = "With our powers combined"
 needs = "tadpole"
 optional = true
-text = "Get all three froglights: frogs eat small magma cubes."
+text = "All three froglights: frogs eat small magma cubes."
 advancement = "minecraft:husbandry/froglights"
 
 [[quest]]
@@ -173,9 +173,9 @@ advancement = "minecraft:husbandry/obtain_sniffer_egg"
 
 [[quest]]
 key = "allay"
-title = "You've got a friend in me"
+title = "There's a friend in me"
 needs = "welcome:welcome"
-text = "Free an allay from a pillager outpost or woodland mansion and give it an item."
+text = "An allay, freed from a pillager outpost or woodland mansion and given an item."
 advancement = "minecraft:husbandry/allay_deliver_item_to_player"
 
 [[quest]]
@@ -184,6 +184,6 @@ title = "Two by two"
 needs = ["tame", "bear_honey", "hippo"]
 optional = true
 shape = "hexagon"
-text = "Breed every vanilla animal."
+text = "Every vanilla animal, bred."
 advancement = "minecraft:husbandry/bred_all_animals"
 xp_levels = 15

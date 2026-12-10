@@ -1,5 +1,5 @@
 title = "Arts and music"
-subtitle = "Paintings, photographs, instruments and records of your own"
+subtitle = "Paintings, photographs, instruments and homemade records"
 icon = "immersive_melodies:lute"
 xp = 50
 
@@ -8,14 +8,14 @@ xp = 50
 key = "paint_kit"
 title = "Easel and palette"
 needs = "welcome:welcome"
-text = "Joy of Painting: put a canvas on the easel, hold the palette and paint."
+text = "Joy of Painting: a canvas goes on the easel, and with the palette in hand, the painting starts."
 items = ["xercapaint:item_easel", "xercapaint:item_palette", "xercapaint:item_canvas"]
 
 [[quest]]
 key = "painting"
 title = "Masterpiece"
 needs = "paint_kit"
-text = "Paint something and hang it on a wall. Canvases also come long, tall and large."
+text = "A painting, hung on a wall. Canvases also come long, tall and large."
 check = "I painted a picture"
 xp = 100
 
@@ -31,21 +31,21 @@ item = "xercapaint:item_canvas_large"
 key = "camera"
 title = "Camera"
 needs = "welcome:welcome"
-text = "Exposure: load a roll of film into a camera and take pictures."
+text = "Exposure: a camera loaded with a roll of film takes pictures."
 items = ["exposure:camera", "exposure:black_and_white_film"]
 
 [[quest]]
 key = "photo"
 title = "Exposure"
 needs = "camera"
-text = "Take a picture."
+text = "Any picture."
 advancement = "exposure:adventure/exposure"
 
 [[quest]]
 key = "print"
 title = "A moment in time"
 needs = "photo"
-text = "Develop the film (JEI shows how), then print a photograph in a lightroom."
+text = "The film is developed (JEI shows how), then a lightroom prints the photograph."
 advancement = "exposure:adventure/moment_in_time"
 xp = 100
 
@@ -53,7 +53,7 @@ xp = 100
 key = "frame"
 title = "Framed"
 needs = "print"
-text = "Hang your photographs in a frame."
+text = "Photographs, hung in a frame."
 item = "exposure:photograph_frame"
 
 [[quest]]
@@ -65,10 +65,10 @@ item = "exposure:album"
 
 [[quest]]
 key = "flash"
-title = "Lights up!"
+title = "Lights up"
 needs = "photo"
 optional = true
-text = "Use a flash to take a picture in the dark."
+text = "A picture in the dark, taken with a flash."
 advancement = "exposure:adventure/lights_up"
 
 [[quest]]
@@ -76,7 +76,7 @@ key = "selfie"
 title = "Spotlight"
 needs = "photo"
 optional = true
-text = "Take a selfie."
+text = "A selfie."
 advancement = "exposure:adventure/spotlight"
 
 [[quest]]
@@ -84,16 +84,16 @@ key = "family_portrait"
 title = "Family portrait"
 needs = "photo"
 optional = true
-text = "With a camera stand, photograph a player with a tamed cat and a tamed wolf."
+text = "A photograph, taken with a camera stand, of a player with a tamed cat and a tamed wolf."
 advancement = "exposure:adventure/family_portrait"
 xp_levels = 5
 
 # Immersive Melodies
 [[quest]]
 key = "instrument"
-title = "Strike up the band"
+title = "Striking up the band"
 needs = "welcome:welcome"
-text = "Immersive Melodies: use an instrument to pick a melody and play it for everyone nearby."
+text = "Immersive Melodies: using an instrument picks a melody and plays it for everyone nearby."
 item = "immersive_melodies:lute"
 
 [[quest]]
@@ -110,14 +110,14 @@ xp = 150
 key = "etching_table"
 title = "Etching table"
 needs = "welcome:welcome"
-text = "Etched: at an etching table, put a link to a song onto a blank disc and give it a label."
+text = "Etched: an etching table puts a link to a song onto a blank disc and gives it a label."
 items = ["etched:etching_table", "etched:blank_music_disc", "etched:music_label"]
 
 [[quest]]
 key = "own_record"
 title = "A record of our own"
 needs = "etching_table"
-text = "Etch a disc and play it in any jukebox."
+text = "An etched disc plays in any jukebox."
 item = "etched:etched_music_disc"
 xp = 100
 
@@ -141,7 +141,7 @@ key = "show"
 title = "Opening night"
 needs = ["painting", "frame", "band", "own_record"]
 shape = "hexagon"
-text = "Paintings and photos on the walls, a band and a record of your own: put on a show."
+text = "Paintings and photos on the walls, a band and a record of the party's own: time for a show."
 check = "We put on a show"
 loot = "minecraft:chests/woodland_mansion"
 loot_title = "The takings"
