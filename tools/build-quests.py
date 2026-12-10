@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Builds FTB Quests' files from the quest book's readable source in pack/quests/.
 
-    tools/build-quests.py            write dist/quests/ (data.snbt, chapter_groups.snbt, chapters/, lang/en_us.snbt)
-    tools/build-quests.py --check    only read pack/quests/ and report problems in its shape
+    tools/build-quests.py            write dist/quests/ (data.snbt, chapter_groups.snbt, chapters/, lang/*.snbt)
+    tools/build-quests.py --check    only read pack/quests/ and report problems in its shape, and each language's
+                                     missing texts (after the self-test below)
+    tools/build-quests.py --test     only the self-test: builds a small book with every feature, and breaks it
 
 tools/build-release.py builds it into the release, and the server updater installs it in config/ftbquests/quests/;
 the server sends the book to every player. Run tools/check-quests.py too: it also checks every id against the
@@ -11,6 +13,68 @@ jars.
 Every object gets a fixed 64-bit id made from its keys (chapter key, quest key, what a task asks), so building again
 gives the same ids, and a team's progress, which FTB Quests keeps by id in the world, carries over. Renaming a
 chapter or quest key, or changing what a task asks, makes a new quest or task (progress on it starts over).
+
+Languages
+---------
+English is the chapter files themselves (pack/quests/book.toml and chapters/*.toml). Every other language is one file,
+pack/quests/lang/<code>.toml, with the codes of the dashboard's and the app's languages (LANGUAGES below: de, es, fr,
+it, ja, ko, pl, pt-br, ru, tr, zh-hans). Each file holds that language's texts by chapter key and quest key:
+
+    title = "CosmioCraft"                       # the book's title
+
+    [group]                                     # chapter group titles, by their key in book.toml
+    start = "Primeros pasos"
+
+    [chapter.welcome]                           # a chapter: title and subtitle
+    title = "Bienvenida"
+    subtitle = "Para empezar: cómo funcionan el libro, los grupos y las ayudas del pack"
+
+    [quest.welcome.party]                       # a quest, by chapter key and quest key
+    title = "Unirse a un grupo"
+    subtitle = "..."                            # only where the English quest has one
+    text = [                                    # a string or a list of lines, as in the chapter
+      "En la pantalla de grupos, Alt+' (o /ftbteams), se puede crear un grupo o unirse a uno.",
+      "Un grupo comparte el progreso de las misiones, y sus terrenos reclamados protegen las construcciones de todos.",
+    ]
+    check = "En un grupo (o jugando en solitario)"   # check tasks: a string, or a list in the chapter's order
+    loot_title = "Botín de la fortaleza"        # the title of the quest's loot rolls
+    command = ["..."]                           # the titles of its [[quest.command]] rewards, in order
+    stage = ["..."]                             # the titles of its [[quest.stage]] rewards, in order
+
+Any text can be left out: FTB Quests shows the English one instead (fallback_locale en_us). A text the English book
+doesn't have (a quest key that doesn't exist, a subtitle the English quest lacks, more checks than it has) is a
+problem, and so are exclamation marks and em dashes (the pack's wording rules). The build writes each language for
+every Minecraft locale of it (es for es_es, es_mx, es_ar and the rest): FTB Quests looks a player's texts up by the
+game's own language code, with no family fallback of its own.
+
+Command rewards, stages and party rewards
+-----------------------------------------
+    [[quest]]
+    key = "andesite_casings"
+    title = "Casings for the common works"
+    item = "create:andesite_casing*32"
+    consume = true
+    repeat = true
+    has_stage = "works_open"          # task: the player has the stage (a list for several)
+    team_stage = true                 #   ... or, with this, the party has it (FTB Teams' party stages)
+
+    [[quest.command]]                 # a command reward; any number of them, after the quest's own settings
+    run = "/scoreboard players add #casings common_works 32"
+    title = "32 casings for the common works"   # required: what it does, in words (translated like any text)
+    team = true                       # one claim for the whole party (default: each player claims their own)
+    elevate_perms = true              # run with permission level 2, which /scoreboard, /function, /give and most
+                                      #   commands need (players have 0; without it the command fails)
+    silent = true                     # hide the command's own chat output
+
+    [[quest.stage]]                   # a stage reward
+    add = "works_casings"             # or remove = "..."
+    title = "The casing crew"         # required
+    team = true                       # a party stage (FTB Teams); without it, a player stage (a vanilla /tag)
+
+The command runs as the player who claims the reward. FTB Quests fills in {p} (that player's name), {team} (the
+party's name, which may have spaces), {team_id} (the party's short name, no spaces), {long_team_id} (its UUID),
+{member_count}, {online_member_count}, {x}, {y}, {z}, {chapter} and {quest}; any other {word} is a problem. A
+command that adds to a shared score wants team = true, or every member's claim runs it again.
 """
 import hashlib, os, re, shutil, sys, tomllib
 
@@ -22,14 +86,52 @@ RID = re.compile(r"^#?[a-z0-9_.-]+:[a-z0-9_./-]+$")
 COUNTED = re.compile(r"^(#?[a-z0-9_.-]+:[a-z0-9_./-]+)(?:\*(\d+))?$")
 DURATION = re.compile(r"^(\d+)\s*(s|m|h|d)$")
 SHAPES = {"circle", "square", "rsquare", "diamond", "pentagon", "hexagon", "octagon", "heart", "gear"}
+STAGE = re.compile(r"^[a-z0-9_.-]+$")   # stage names: a vanilla /tag takes letters, digits and _ . - +
 
 # Quest keys in chapter files, and what they become. Anything else is a typo and is reported.
 TASK_KEYS = {"item", "items", "count", "consume", "kill", "kills", "advancement", "structure", "biome", "dimension",
-             "check", "stat", "value"}
-REWARD_KEYS = {"xp", "xp_levels", "give", "loot", "loot_title", "reward"}
+             "check", "stat", "value", "has_stage", "team_stage"}
+REWARD_KEYS = {"xp", "xp_levels", "give", "loot", "loot_title", "reward", "command", "stage"}
 OTHER_KEYS = {"key", "title", "subtitle", "text", "needs", "needs_any", "icon", "shape", "size", "optional",
               "repeat", "cooldown", "mods", "x", "y"}
 CHAPTER_KEYS = {"title", "subtitle", "icon", "mods", "xp", "quest", "shape"}
+COMMAND_KEYS = {"run", "title", "team", "elevate_perms", "silent"}
+STAGE_KEYS = {"add", "remove", "title", "team"}
+
+# What FTB Quests 2101.1.39 fills into a command reward (CommandReward.claim); it leaves any other {word} as it is.
+PLACEHOLDERS = {"p", "x", "y", "z", "chapter", "quest", "team", "team_id", "long_team_id", "member_count",
+                "online_member_count"}
+PLACEHOLDER = re.compile(r"[{](\w+)}")
+# Vanilla commands a player (permission level 0) can't run: a reward that runs one needs elevate_perms = true.
+OP_COMMANDS = {"advancement", "attribute", "bossbar", "clear", "clone", "damage", "data", "datapack",
+               "defaultgamemode", "difficulty", "effect", "enchant", "execute", "experience", "fill", "fillbiome",
+               "forceload", "function", "gamemode", "gamerule", "give", "item", "kill", "locate", "loot", "particle",
+               "place", "playsound", "recipe", "return", "ride", "say", "schedule", "scoreboard", "setblock",
+               "setworldspawn", "spawnpoint", "spectate", "spreadplayers", "stopsound", "summon", "tag", "team",
+               "teleport", "tellraw", "time", "title", "tp", "weather", "worldborder", "xp"}
+
+# The book's languages: the dashboard's and the app's codes (pack/quests/lang/<code>.toml), each with the Minecraft
+# locales it serves. FTB Quests picks a player's texts by the game's language code alone, so a language is written
+# once per locale. English is the chapter files (en_us, FTB Quests' fallback_locale); any locale not listed here
+# (en_gb, zh_tw, ...) shows English. German and French serve their regional locales, Portuguese both Portugal and
+# Brazil; Simplified Chinese serves zh_cn only (zh_tw and zh_hk are Traditional script).
+FALLBACK_LOCALE = "en_us"
+LANGUAGES = {
+    "de": ["de_de", "de_at", "de_ch"],
+    "es": ["es_es", "es_mx", "es_ar", "es_cl", "es_uy", "es_ve", "es_ec"],
+    "fr": ["fr_fr", "fr_ca", "fr_ch"],
+    "it": ["it_it"],
+    "ja": ["ja_jp"],
+    "ko": ["ko_kr"],
+    "pl": ["pl_pl"],
+    "pt-br": ["pt_br", "pt_pt"],
+    "ru": ["ru_ru"],
+    "tr": ["tr_tr"],
+    "zh-hans": ["zh_cn"],
+}
+# The pack's wording rules, checked in translations: no exclamation marks, no em dashes.
+FORBIDDEN = {"!": "an exclamation mark", "¡": "an exclamation mark", "！": "an exclamation mark",
+             "—": "an em dash"}
 
 
 class Problems(list):
@@ -62,19 +164,27 @@ def seconds(text):
 
 
 class Task:
-    def __init__(self, kind, value, count=1, title=None, consume=False):
+    def __init__(self, kind, value, count=1, title=None, consume=False, team=False):
         self.kind, self.value, self.count, self.title, self.consume = kind, value, count, title, consume
+        self.team = team    # a stage task: the party's stage rather than the player's
 
     def signature(self):
-        return f"{self.kind}:{self.value}:{self.count}"
+        return f"{self.kind}:{self.value}:{self.count}" + (":team" if self.team else "")
 
 
 class Reward:
-    def __init__(self, kind, value, count=1, title=None):
+    def __init__(self, kind, value, count=1, title=None, team=False, elevate=False, silent=False, remove=False):
         self.kind, self.value, self.count, self.title = kind, value, count, title
+        self.team = team            # one claim for the whole party
+        self.elevate = elevate      # a command run with permission level 2
+        self.silent = silent        # a command whose own output is hidden
+        self.remove = remove        # a stage taken away rather than given
 
     def signature(self):
-        return f"{self.kind}:{self.value}:{self.count}"
+        sig = f"{self.kind}:{self.value}:{self.count}"
+        if self.kind == "stage":
+            sig += ":remove" if self.remove else ":add"
+        return sig + (":team" if self.team else "")
 
 
 class Quest:
@@ -113,6 +223,7 @@ class Book:
         self.progression = "flexible"
         self.default_xp = 50
         self.groups, self.chapters, self.no_quests = [], [], {}
+        self.translations = {}      # language code -> {text path: text}, from pack/quests/lang/
 
     def quests(self):
         for chapter in self.chapters:
@@ -142,6 +253,49 @@ class Book:
             for q in chapter.quests:
                 for slug in q.mods:
                     yield q.where, slug
+
+    def texts(self):
+        """(path, FTB Quests' lang key, English) for every text the book shows, in the book's order. The path is where
+        a translation file keeps the text: ("title",), ("group", key), ("chapter", chapter, field) or
+        ("quest", chapter, quest, field), with the entry's number added for check, command and stage. One path can
+        stand for several lang keys: loot_title titles all of a quest's loot rolls."""
+        yield ("title",), "file.0000000000000001.title", self.title
+        for g in self.groups:
+            yield ("group", g.key), f"chapter_group.{hexid(g.id)}.title", g.title
+        for chapter in self.chapters:
+            cid = hexid(chapter.id)
+            yield ("chapter", chapter.key, "title"), f"chapter.{cid}.title", chapter.title
+            if chapter.subtitle:
+                yield ("chapter", chapter.key, "subtitle"), f"chapter.{cid}.chapter_subtitle", chapter.subtitle
+            for q in chapter.quests:
+                qid, base = hexid(q.id), ("quest", chapter.key, q.key)
+                yield base + ("title",), f"quest.{qid}.title", q.title
+                if q.subtitle:
+                    yield base + ("subtitle",), f"quest.{qid}.quest_subtitle", q.subtitle
+                if q.text:
+                    yield base + ("text",), f"quest.{qid}.quest_desc", q.text
+                checks = 0
+                for t, tid in zip(q.tasks, q.task_ids):
+                    if t.title:
+                        yield base + ("check", checks), f"task.{hexid(tid)}.title", t.title
+                        checks += 1
+                numbers = {}
+                for r, rid in zip(q.rewards, q.reward_ids):
+                    if not r.title:
+                        continue
+                    if r.kind == "loot":
+                        path = base + ("loot_title",)
+                    else:
+                        numbers[r.kind] = numbers.get(r.kind, -1) + 1
+                        path = base + (r.kind, numbers[r.kind])
+                    yield path, f"reward.{hexid(rid)}.title", r.title
+
+    def english(self):
+        """{path: English} for every translatable text (see texts)."""
+        out = {}
+        for path, _, text in self.texts():
+            out.setdefault(path, text)
+        return out
 
 
 def read_toml(path, problems):
@@ -182,6 +336,77 @@ def positive_int(value, where, problems, what):
         problems.add(where, f"{what} must be a whole number of 1 or more, not {value!r}")
         return 1
     return value
+
+
+def reward_tables(data, name, where, problems):
+    """The [[quest.<name>]] tables of a quest (a list of tables in TOML)."""
+    raw = data.get(name)
+    if raw is None:
+        return []
+    if not isinstance(raw, list) or not all(isinstance(t, dict) for t in raw):
+        problems.add(where, f"{name} must be [[quest.{name}]] tables (see tools/build-quests.py), not {raw!r}")
+        return []
+    return raw
+
+
+def flag(table, key, where, problems):
+    value = table.get(key, False)
+    if not isinstance(value, bool):
+        problems.add(where, f"{key} must be true or false, not {value!r}")
+        return False
+    return value
+
+
+def reward_title(table, where, problems):
+    title = table.get("title")
+    if not isinstance(title, str) or not title.strip():
+        problems.add(where, "needs a title: what the reward does, in words (players see it in the book)")
+        return None
+    return title.strip()
+
+
+def read_command(table, where, problems):
+    """A [[quest.command]] table -> a command Reward, or None."""
+    unknown = set(table) - COMMAND_KEYS
+    if unknown:
+        problems.add(where, f"unknown setting(s) {', '.join(sorted(unknown))}")
+    run = table.get("run")
+    title = reward_title(table, where, problems)
+    team, elevate = flag(table, "team", where, problems), flag(table, "elevate_perms", where, problems)
+    silent = flag(table, "silent", where, problems)
+    if not isinstance(run, str) or not run.strip() or "\n" in run:
+        problems.add(where, "run must be the command, on one line, like \"/scoreboard players add ...\"")
+        return None
+    run = run.strip()
+    for name in PLACEHOLDER.findall(run):
+        if name not in PLACEHOLDERS:
+            problems.add(where, f"{{{name}}} is not a placeholder FTB Quests fills in "
+                         f"(it has {', '.join('{' + p + '}' for p in sorted(PLACEHOLDERS))})")
+    root = run.lstrip("/").split(" ", 1)[0]
+    if root in OP_COMMANDS and not elevate:
+        problems.add(where, f"/{root} needs permission level 2, which players don't have: add elevate_perms = true")
+    if title is None:
+        return None
+    return Reward("command", run, title=title, team=team, elevate=elevate, silent=silent)
+
+
+def read_stage(table, where, problems):
+    """A [[quest.stage]] table -> a stage Reward, or None."""
+    unknown = set(table) - STAGE_KEYS
+    if unknown:
+        problems.add(where, f"unknown setting(s) {', '.join(sorted(unknown))}")
+    title = reward_title(table, where, problems)
+    team = flag(table, "team", where, problems)
+    if ("add" in table) == ("remove" in table):
+        problems.add(where, "give either add = \"stage\" or remove = \"stage\"")
+        return None
+    name = table.get("add", table.get("remove"))
+    if not isinstance(name, str) or not STAGE.match(name):
+        problems.add(where, f"stage {name!r} is not a stage name of lowercase letters, digits and _ . -")
+        return None
+    if title is None:
+        return None
+    return Reward("stage", name, title=title, team=team, remove="remove" in table)
 
 
 def read_quest(chapter, data, problems):
@@ -265,8 +490,19 @@ def read_quest(chapter, data, problems):
             q.tasks.append(Task("stat", data["stat"], positive_int(data.get("value", 1), w, problems, "value")))
     elif "value" in data:
         problems.add(w, "value without stat")
+    team_stage = data.get("team_stage", False)
+    if not isinstance(team_stage, bool):
+        problems.add(w, "team_stage must be true or false")
+        team_stage = False
+    for raw in as_list(data.get("has_stage")):
+        if not isinstance(raw, str) or not STAGE.match(raw):
+            problems.add(w, f"has_stage {raw!r} is not a stage name of lowercase letters, digits and _ . -")
+            continue
+        q.tasks.append(Task("gamestage", raw, team=team_stage))
+    if "team_stage" in data and "has_stage" not in data:
+        problems.add(w, "team_stage without has_stage")
     if not q.tasks:
-        problems.add(w, "has no task (item, kill, advancement, structure, biome, dimension, check or stat)")
+        problems.add(w, "has no task (item, kill, advancement, structure, biome, dimension, check, stat or has_stage)")
     if q.repeat and not any(t.kind in ("item", "kill", "checkmark", "stat") for t in q.tasks):
         problems.add(w, "a repeatable quest needs a task that can be done again (item, kill, check or stat)")
 
@@ -288,6 +524,14 @@ def read_quest(chapter, data, problems):
         q.rewards.append(Reward("loot", raw, title=loot_title or "A bag of loot"))
     if loot_title and "loot" not in data:
         problems.add(w, "loot_title without loot")
+    for i, raw in enumerate(reward_tables(data, "command", w, problems)):
+        r = read_command(raw, f"{w} command {i + 1}", problems)
+        if r:
+            q.rewards.append(r)
+    for i, raw in enumerate(reward_tables(data, "stage", w, problems)):
+        r = read_stage(raw, f"{w} stage {i + 1}", problems)
+        if r:
+            q.rewards.append(r)
     if data.get("reward", True) is False:
         if q.rewards:
             problems.add(w, "reward = false, but it also names rewards")
@@ -357,6 +601,7 @@ def load_book(folder):
             problems.add("quests/no-quests.toml", f"{slug} needs a reason")
         book.no_quests[slug] = reason
     resolve(book, problems)
+    load_translations(folder, book, problems)
     return book, problems
 
 
@@ -414,6 +659,137 @@ def resolve(book, problems):
             n = used.get(r.signature(), 0)
             used[r.signature()] = n + 1
             q.reward_ids.append(stable_id("reward", q.chapter.key, q.key, r.signature(), str(n)))
+    # A stage some quest checks for, and some quest gives, must be given the same way (a party's or a player's).
+    given = {}
+    for q in book.quests():
+        for r in q.rewards:
+            if r.kind == "stage" and not r.remove:
+                given.setdefault(r.value, set()).add(r.team)
+    for q in book.quests():
+        for t in q.tasks:
+            if t.kind == "gamestage" and t.value in given and t.team not in given[t.value]:
+                problems.add(q.where, f"checks the {'party' if t.team else 'player'} stage {t.value}, but the book "
+                             f"only gives it as a {'player' if t.team else 'party'} stage (team = "
+                             f"{'false' if t.team else 'true'} on its [[quest.stage]])")
+
+
+# --- Translations (pack/quests/lang/<code>.toml) --------------------------------------------------------------------
+
+CHAPTER_TEXTS = {"title", "subtitle"}
+QUEST_TEXTS = {"title", "subtitle", "text", "check", "loot_title", "command", "stage"}
+NUMBERED = {"check", "command", "stage"}     # one text per check task, command reward or stage reward, in order
+
+
+def load_translations(folder, book, problems):
+    """Reads every pack/quests/lang/<code>.toml into book.translations[code] = {path: text} (paths as in
+    Book.texts). Texts the English book doesn't have are problems; missing ones aren't (English shows instead)."""
+    lang_dir = os.path.join(folder, "lang")
+    if not os.path.isdir(lang_dir):
+        return
+    english = book.english()
+    for name in sorted(os.listdir(lang_dir)):
+        where = f"quests/lang/{name}"
+        code = name[:-5] if name.endswith(".toml") else None
+        if code not in LANGUAGES:
+            problems.add(where, f"is not a language file: name it <code>.toml, with a code of "
+                         f"{', '.join(sorted(LANGUAGES))} (English is the chapter files themselves)")
+            continue
+        data = read_toml(os.path.join(lang_dir, name), problems)
+        if data is not None:
+            book.translations[code] = read_translation(data, english, book, where, problems)
+
+
+def read_translation(data, english, book, where, problems):
+    table = {}
+
+    def put(path, value, label):
+        text = translated_text(value, english[path], f"{where} {label}", problems)
+        if text is not None:
+            table[path] = text
+
+    def section(value, label):
+        if not isinstance(value, dict):
+            problems.add(where, f"{label} must be a table ([{label}]), not {value!r}")
+            return {}
+        return value
+
+    chapters = {c.key: c for c in book.chapters}
+    for key, value in data.items():
+        if key == "title":
+            put(("title",), value, "title")
+        elif key == "group":
+            for gkey, text in section(value, "group").items():
+                if ("group", gkey) not in english:
+                    problems.add(where, f"group.{gkey}: no group {gkey} in quests/book.toml")
+                else:
+                    put(("group", gkey), text, f"group.{gkey}")
+        elif key == "chapter":
+            for ckey, fields in section(value, "chapter").items():
+                if ckey not in chapters:
+                    problems.add(where, f"chapter.{ckey}: no chapter {ckey} in the book")
+                    continue
+                for field, text in section(fields, f"chapter.{ckey}").items():
+                    label = f"chapter.{ckey}.{field}"
+                    if field not in CHAPTER_TEXTS:
+                        problems.add(where, f"{label}: a chapter's texts are {', '.join(sorted(CHAPTER_TEXTS))}")
+                    elif ("chapter", ckey, field) not in english:
+                        problems.add(where, f"{label}: the English chapter has no {field}")
+                    else:
+                        put(("chapter", ckey, field), text, label)
+        elif key == "quest":
+            for ckey, quests in section(value, "quest").items():
+                if ckey not in chapters:
+                    problems.add(where, f"quest.{ckey}: no chapter {ckey} in the book")
+                    continue
+                keys = {q.key for q in chapters[ckey].quests}
+                for qkey, fields in section(quests, f"quest.{ckey}").items():
+                    if qkey not in keys:
+                        problems.add(where, f"quest.{ckey}.{qkey}: no quest {qkey} in chapter {ckey}")
+                        continue
+                    base = ("quest", ckey, qkey)
+                    for field, text in section(fields, f"quest.{ckey}.{qkey}").items():
+                        label = f"quest.{ckey}.{qkey}.{field}"
+                        if field not in QUEST_TEXTS:
+                            problems.add(where, f"{label}: a quest's texts are {', '.join(sorted(QUEST_TEXTS))}")
+                        elif field in NUMBERED:
+                            have = sum(1 for p in english if p[:4] == base + (field,))
+                            entries = [text] if isinstance(text, str) else text
+                            if not isinstance(entries, list):
+                                problems.add(where, f"{label} must be a string or a list of strings")
+                            elif len(entries) != have:
+                                problems.add(where, f"{label}: {len(entries)} given, but the English quest has "
+                                             f"{have} {field} {'text' if have == 1 else 'texts'}")
+                            else:
+                                for i, entry in enumerate(entries):
+                                    put(base + (field, i), entry, f"{label}[{i}]" if have > 1 else label)
+                        elif base + (field,) not in english:
+                            problems.add(where, f"{label}: the English quest has no {field}")
+                        else:
+                            put(base + (field,), text, label)
+        else:
+            problems.add(where, f"unknown setting {key} (a language file has title, [group], [chapter.<key>] "
+                         f"and [quest.<chapter>.<quest>])")
+    return table
+
+
+def translated_text(value, english, where, problems):
+    """A translation in the English text's shape: a list of lines where the English is one, else one string."""
+    if isinstance(english, list):
+        lines = text_lines(value, where, problems)
+        text = "\n".join(lines)
+    elif isinstance(value, str):
+        lines, text = [value], value
+    else:
+        problems.add(where, "must be a string")
+        return None
+    if not text.strip():
+        problems.add(where, "is empty (leave a text out to show the English one)")
+        return None
+    for mark, what in FORBIDDEN.items():
+        if mark in text:
+            problems.add(where, f"has {what} ({mark}), which the pack's wording rules leave out")
+            return None
+    return lines if isinstance(english, list) else value
 
 
 MAX_ROWS = 8      # a column taller than this wraps into a second column beside it
@@ -525,6 +901,10 @@ def task_nbt(t, tid):
     elif t.kind == "stat":
         n["stat"] = t.value
         n["value"] = t.count
+    elif t.kind == "gamestage":
+        n["stage"] = t.value
+        if t.team:
+            n["team_stage"] = True
     return n
 
 
@@ -538,7 +918,20 @@ def reward_nbt(r, rid):
     if r.kind == "loot":
         return {"id": hexid(rid), "type": "command", "command": f"/loot give @s loot {r.value}",
                 "permission_level": 2, "silent": True}
-    raise ValueError(r.kind)
+    if r.kind == "command":
+        # FTB Quests passes the command through Java's String.format (after turning {p} and the rest into %s),
+        # so a literal % must be doubled.
+        n = {"id": hexid(rid), "type": "command", "command": r.value.replace("%", "%%"),
+             "permission_level": 2 if r.elevate else 0, "silent": r.silent}
+    elif r.kind == "stage":
+        n = {"id": hexid(rid), "type": "gamestage", "stage": r.value}
+        if r.remove:
+            n["remove"] = True
+    else:
+        raise ValueError(r.kind)
+    if r.team:
+        n["team_reward"] = True
+    return n
 
 
 def write_book(book, out):
@@ -547,29 +940,24 @@ def write_book(book, out):
         shutil.rmtree(out)
     os.makedirs(os.path.join(out, "chapters"))
     os.makedirs(os.path.join(out, "lang"))
-    lang = {"file.0000000000000001.title": book.title}
     data = {
         "version": FILE_VERSION, "default_reward_team": False, "default_consume_items": False,
         "default_autoclaim_rewards": "disabled", "default_quest_shape": "circle", "default_quest_disable_jei": False,
         "emergency_items_cooldown": 300, "drop_loot_crates": False, "disable_gui": False, "grid_scale": D(0.5),
         "pause_game": False, "lock_message": "", "progression_mode": book.progression, "detection_delay": 20,
         "show_lock_icons": True, "drop_book_on_death": False, "hide_excluded_quests": False,
-        "fallback_locale": "en_us", "icon": {"id": "ftbquests:book"},
+        "fallback_locale": FALLBACK_LOCALE, "icon": {"id": "ftbquests:book"},
     }
     write(out, "data.snbt", data)
     groups = []
     for g in book.groups:
         groups.append({"id": hexid(g.id)})
-        lang[f"chapter_group.{hexid(g.id)}.title"] = g.title
     write(out, "chapter_groups.snbt", {"chapter_groups": groups})
     order = {}
     for chapter in book.chapters:
         order[chapter.group.key] = order.get(chapter.group.key, -1) + 1
         pos = layout(chapter)
         cid = hexid(chapter.id)
-        lang[f"chapter.{cid}.title"] = chapter.title
-        if chapter.subtitle:
-            lang[f"chapter.{cid}.chapter_subtitle"] = chapter.subtitle
         quests = []
         for q in chapter.quests:
             qid = hexid(q.id)
@@ -593,24 +981,29 @@ def write_book(book, out):
             n["tasks"] = [task_nbt(t, tid) for t, tid in zip(q.tasks, q.task_ids)]
             n["rewards"] = [reward_nbt(r, rid) for r, rid in zip(q.rewards, q.reward_ids)]
             quests.append(n)
-            lang[f"quest.{qid}.title"] = q.title
-            if q.subtitle:
-                lang[f"quest.{qid}.quest_subtitle"] = q.subtitle
-            if q.text:
-                lang[f"quest.{qid}.quest_desc"] = q.text
-            for t, tid in zip(q.tasks, q.task_ids):
-                if t.title:
-                    lang[f"task.{hexid(tid)}.title"] = t.title
-            for r, rid in zip(q.rewards, q.reward_ids):
-                if r.title:
-                    lang[f"reward.{hexid(rid)}.title"] = r.title
         c = {"id": cid, "group": hexid(chapter.group.id), "order_index": order[chapter.group.key],
              "filename": chapter.key, "default_quest_shape": chapter.shape or "",
              "default_hide_dependency_lines": False, "quests": quests, "quest_links": [], "images": []}
         if chapter.icon:
             c["icon"] = {"id": chapter.icon}
         write(os.path.join(out, "chapters"), chapter.key + ".snbt", c)
-    write(os.path.join(out, "lang"), "en_us.snbt", lang)
+    for locale, lang in lang_files(book).items():
+        write(os.path.join(out, "lang"), locale + ".snbt", lang)
+
+
+def lang_files(book):
+    """{Minecraft locale: {lang key: text}}: the English book as en_us, and each language's translated texts once
+    for every locale it serves. A language file holds only what is translated; FTB Quests shows the English for
+    the rest (fallback_locale)."""
+    texts = list(book.texts())
+    files = {FALLBACK_LOCALE: {key: text for _, key, text in texts}}
+    for code in sorted(book.translations):
+        table = book.translations[code]
+        lang = {key: table[path] for path, key, _ in texts if path in table}
+        if lang:
+            for locale in LANGUAGES[code]:
+                files[locale] = lang
+    return files
 
 
 def write(folder, name, value):
@@ -618,10 +1011,182 @@ def write(folder, name, value):
         f.write(snbt(value) + "\n")
 
 
+def word_count(text):
+    return len(" ".join(text if isinstance(text, list) else [text]).split())
+
+
+def translation_report(book):
+    """Lines on the book's texts and each language's missing translations (information, not problems)."""
+    english = book.english()
+    words = sum(word_count(t) for t in english.values())
+    lines = [f"texts to translate: {len(english)} ({words} words of English)"]
+    for code in sorted(LANGUAGES):
+        table = book.translations.get(code)
+        if table is None:
+            lines.append(f"  {code}: no pack/quests/lang/{code}.toml yet (every text shows in English)")
+            continue
+        missing = [p for p in english if p not in table]
+        left = sum(word_count(english[p]) for p in missing)
+        lines.append(f"  {code}: {len(missing)} of {len(english)} texts missing ({left} words)" if missing
+                     else f"  {code}: complete")
+    return lines
+
+
+# --- Self-test: a small book in a temporary folder, through every feature above -------------------------------------
+
+TEST_BOOK = '''title = "Test"
+[[group]]
+key = "g"
+title = "Group"
+chapters = ["c"]
+'''
+TEST_CHAPTER = '''title = "Chapter"
+subtitle = "Sub"
+
+[[quest]]
+key = "works"
+title = "Works"
+text = ["One.", "Two."]
+check = ["First", "Second"]
+
+[[quest.command]]
+run = "/scoreboard players add {team_id} works 100%"
+title = "Adds to the works"
+team = true
+elevate_perms = true
+silent = true
+
+[[quest.stage]]
+add = "works_open"
+title = "Opens the works"
+team = true
+
+[[quest]]
+key = "after"
+title = "After"
+needs = "works"
+has_stage = "works_open"
+team_stage = true
+loot = "minecraft:chests/simple_dungeon"
+loot_title = "Spoils"
+'''
+TEST_LANG = '''title = "Prueba"
+[group]
+g = "Grupo"
+[chapter.c]
+title = "Capítulo"
+[quest.c.works]
+title = "Obras"
+text = "Uno.\\nDos."
+check = ["Primero", "Segundo"]
+command = "Suma a las obras"
+stage = ["Abre las obras"]
+[quest.c.after]
+loot_title = "Botín"
+'''
+# Each broken piece, and a part of the problem it must cause.
+TEST_BROKEN = [
+    ("chapter", 'run = "/scoreboard', 'run = "/say {player}', "{player} is not a placeholder"),
+    ("chapter", "elevate_perms = true\n", "", "/scoreboard needs permission level 2"),
+    ("chapter", 'title = "Adds to the works"\n', "", "needs a title"),
+    ("chapter", 'add = "works_open"', 'add = "works_open"\nremove = "x"', "either add"),
+    ("chapter", "team_stage = true", "team_stage = false", "only gives it as a party stage"),
+    ("chapter", 'has_stage = "works_open"', 'has_stage = "Works Open"', "is not a stage name"),
+    ("chapter", "[[quest.command]]", "command = \"/say hi\"\n[[quest.x]]", "must be [[quest.command]] tables"),
+    ("lang", "[quest.c.after]", "[quest.c.nope]", "no quest nope in chapter c"),
+    ("lang", "[chapter.c]", "[chapter.nope]", "no chapter nope in the book"),
+    ("lang", 'check = ["Primero", "Segundo"]', 'check = "Primero"', "1 given, but the English quest has 2"),
+    ("lang", 'loot_title = "Botín"', 'subtitle = "Sub"', "the English quest has no subtitle"),
+    ("lang", 'g = "Grupo"', 'g = "¡Grupo!"', "an exclamation mark"),
+    ("lang", 'title = "Obras"', 'title = "Obras — más"', "an em dash"),
+    ("lang", 'title = "Obras"', 'title = " "', "is empty"),
+    ("lang", "[group]", "[groups]", "unknown setting groups"),
+]
+
+
+def self_test():
+    """Builds the test book, checks what it writes, then breaks it piece by piece. Returns a list of failures."""
+    import tempfile
+    failures = []
+
+    def build(chapter=TEST_CHAPTER, lang=TEST_LANG, lang_name="es.toml"):
+        folder = tempfile.mkdtemp(prefix="cosmiocraft-quests-test-")
+        try:
+            os.makedirs(os.path.join(folder, "chapters"))
+            os.makedirs(os.path.join(folder, "lang"))
+            for name, text in (("book.toml", TEST_BOOK), ("chapters/c.toml", chapter),
+                               ("lang/" + lang_name, lang), ("no-quests.toml", "")):
+                with open(os.path.join(folder, name), "w", encoding="utf-8") as f:
+                    f.write(text)
+            return load_book(folder)
+        finally:
+            shutil.rmtree(folder, ignore_errors=True)
+
+    def expect(ok, what):
+        if not ok:
+            failures.append(what)
+
+    book, problems = build()
+    expect(not problems, f"the test book has problems: {problems}")
+    if problems:
+        return failures
+    works, after = book.chapters[0].quests
+    nbt = [reward_nbt(r, rid) for r, rid in zip(works.rewards, works.reward_ids)]
+    command = next(n for n in nbt if n["type"] == "command")
+    expect(command["command"] == "/scoreboard players add {team_id} works 100%%", f"command written as {command}")
+    expect(command["permission_level"] == 2 and command["silent"] is True and command.get("team_reward") is True,
+           f"command settings written as {command}")
+    stage = next(n for n in nbt if n["type"] == "gamestage")
+    expect(stage["stage"] == "works_open" and stage.get("team_reward") is True and "remove" not in stage,
+           f"stage reward written as {stage}")
+    task = next(task_nbt(t, tid) for t, tid in zip(after.tasks, after.task_ids) if t.kind == "gamestage")
+    expect(task == {"id": task["id"], "type": "gamestage", "stage": "works_open", "team_stage": True},
+           f"stage task written as {task}")
+    expect(Task("item", "minecraft:stone").signature() == "item:minecraft:stone:1" and
+           Reward("xp", None, 50).signature() == "xp:None:50", "the ids of existing tasks and rewards changed")
+    files = lang_files(book)
+    expect(sorted(files) == sorted([FALLBACK_LOCALE] + LANGUAGES["es"]), f"lang files {sorted(files)}")
+    en, es = files[FALLBACK_LOCALE], files["es_ar"]
+    expect(all(files[loc] == es for loc in LANGUAGES["es"]), "the Spanish locales differ")
+    expect(len(en) == 12 and set(es) <= set(en), f"{len(en)} English texts (12 wanted), or Spanish has others")
+    qid, cid = hexid(works.id), hexid(book.chapters[0].id)
+    expect(es.get(f"quest.{qid}.quest_desc") == ["Uno.", "Dos."], f"text: {es.get(f'quest.{qid}.quest_desc')}")
+    expect(es.get(f"chapter.{cid}.title") == "Capítulo" and f"chapter.{cid}.chapter_subtitle" not in es,
+           "chapter texts (a missing subtitle must be left to the English)")
+    expect(f"quest.{hexid(after.id)}.title" not in es, "an untranslated title was written")
+    titles = {es.get(f"reward.{hexid(rid)}.title") for rid in works.reward_ids + after.reward_ids}
+    expect({"Suma a las obras", "Abre las obras", "Botín"} <= titles, f"reward titles {titles}")
+    checks = [es.get(f"task.{hexid(tid)}.title") for tid in works.task_ids]
+    expect(checks == ["Primero", "Segundo"], f"check titles {checks}")
+    report = "\n".join(translation_report(book))
+    expect("es: 2 of 12 texts missing" in report, f"report: {report}")
+    for where, old, new, want in TEST_BROKEN:
+        source = TEST_CHAPTER if where == "chapter" else TEST_LANG
+        if old not in source:
+            failures.append(f"test case {want!r}: {old!r} is not in the test {where}")
+            continue
+        broken = source.replace(old, new, 1)
+        _, problems = build(**{where: broken})
+        expect(any(want in p for p in problems), f"breaking the {where} with {new!r} should report {want!r}, "
+               f"got {problems}")
+    _, problems = build(lang_name="en.toml")
+    expect(any("is not a language file" in p for p in problems), f"en.toml was taken: {problems}")
+    return failures
+
+
 def main():
     args = sys.argv[1:]
-    if args not in ([], ["--check"]):
-        sys.exit("usage: tools/build-quests.py [--check]")
+    if args not in ([], ["--check"], ["--test"]):
+        sys.exit("usage: tools/build-quests.py [--check | --test]")
+    if args:
+        failures = self_test()
+        for f in failures:
+            print("  TEST FAILED:", f)
+        if failures:
+            sys.exit(f"build-quests.py's self-test: {len(failures)} failures")
+        print(f"build-quests.py's self-test: {len(TEST_BROKEN) + 1} broken books caught, the test book built right")
+        if args == ["--test"]:
+            return
     book, problems = load_book(os.path.join(ROOT, "pack", "quests"))
     if problems:
         for p in problems:
@@ -630,10 +1195,14 @@ def main():
     quests = sum(len(c.quests) for c in book.chapters)
     if args == ["--check"]:
         print(f"pack/quests/: {len(book.chapters)} chapters, {quests} quests, 0 problems")
+        for line in translation_report(book):
+            print(line)
         return
     out = os.path.join(ROOT, "dist", "quests")
     write_book(book, out)
-    print(f"{os.path.relpath(out, ROOT)}/: {len(book.chapters)} chapters in {len(book.groups)} groups, {quests} quests")
+    written = sorted(set(lang_files(book)) - {FALLBACK_LOCALE})
+    print(f"{os.path.relpath(out, ROOT)}/: {len(book.chapters)} chapters in {len(book.groups)} groups, "
+          f"{quests} quests; lang/: en_us" + "".join(f", {locale}" for locale in written))
 
 
 if __name__ == "__main__":

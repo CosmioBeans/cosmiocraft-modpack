@@ -7,8 +7,10 @@
                                          (SLUG is the mod's slug in mods.json, or "minecraft")
 
 What it reads:
-  - pack/quests/ (book.toml, chapters/*.toml, no-quests.toml), through build-quests.py, which also checks the book's own
-    shape: unknown or looping dependencies, duplicate keys, quests without tasks, bad rewards.
+  - pack/quests/ (book.toml, chapters/*.toml, no-quests.toml, lang/*.toml), through build-quests.py, which also checks
+    the book's own shape: unknown or looping dependencies, duplicate keys, quests without tasks, bad rewards (command
+    rewards with unknown placeholders, or a command players can't run without elevate_perms; stage rewards and tasks
+    that disagree on party or player), and texts in the language files that the English book doesn't have.
   - every jar of the server's set in mods.json (side server/both, status included), downloaded and SHA-512
     checked by check-mods.py's own code, with the jars nested inside them;
   - vanilla Minecraft's server.jar (pinned below by Mojang's SHA-1), for vanilla ids.
@@ -20,7 +22,9 @@ It fails (exit 1) when:
     reason, or a mod in no-quests.toml adds items, blocks, mobs, structures or biomes of its own (content mods get
     quests);
   - a quest's `mods` or no-quests.toml names a mod that isn't in the pack (not in mods.json, or proposed or rejected);
-  - pack/quests/ itself is broken (see build-quests.py).
+  - pack/quests/ itself is broken (see build-quests.py), a language file included.
+
+It also lists, for information, how many texts each language in pack/quests/lang/ still lacks (they show in English).
 
 A quest covers a mod when it names one of that mod's own ids, or lists the mod's slug in `mods` (for mods that add a
 mechanic but no ids, like Better Combat or FallingTree).
@@ -265,6 +269,9 @@ def main():
     print(f"quest book: {len(book.chapters) if book else 0} chapters, {quests} quests, {len(problems)} problems")
     for p in problems:
         print("  PROBLEM:", p)
+    if book:
+        for line in build.translation_report(book):
+            print(line)
     sys.exit(1 if problems else 0)
 
 
