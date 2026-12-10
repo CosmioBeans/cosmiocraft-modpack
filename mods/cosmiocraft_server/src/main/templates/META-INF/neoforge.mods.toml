@@ -1,0 +1,50 @@
+# The build fills in the dollar-brace values from gradle.properties (src/main/templates).
+modLoader="javafml"
+loaderVersion="${loader_version_range}"
+license="${mod_license}"
+
+[[mods]]
+modId="${mod_id}"
+version="${mod_version}"
+displayName="${mod_name}"
+authors="${mod_authors}"
+description='''${mod_description}'''
+
+# NeoForge 1.21.1 has no "server only" setting here. The mod is server-only because its main class has
+# dist = DEDICATED_SERVER and it adds no network channels and no content, so a player's game never needs it.
+
+[[dependencies.${mod_id}]]
+modId="neoforge"
+type="required"
+versionRange="${neo_version_range}"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.${mod_id}]]
+modId="minecraft"
+type="required"
+versionRange="${minecraft_version_range}"
+ordering="NONE"
+side="BOTH"
+
+# Optional mods: used only when installed, and then they must be at least the versions the pack pins.
+[[dependencies.${mod_id}]]
+modId="ftbquests"
+type="optional"
+versionRange="[${ftb_quests_version},)"
+ordering="NONE"
+side="SERVER"
+
+[[dependencies.${mod_id}]]
+modId="ftbteams"
+type="optional"
+versionRange="[${ftb_teams_version},)"
+ordering="NONE"
+side="SERVER"
+
+[[dependencies.${mod_id}]]
+modId="chunky"
+type="optional"
+versionRange="[${chunky_version},)"
+ordering="NONE"
+side="SERVER"

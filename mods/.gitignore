@@ -1,0 +1,41 @@
+# Gradle
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+!**/src/**/build/
+.kotlin/
+
+# Game folders made by the run tasks (runClient, runServer, runGameTestServer)
+run/
+runs/
+!**/src/**/run/
+!**/src/**/runs/
+
+# IntelliJ IDEA
+.idea/
+*.iws
+*.iml
+*.ipr
+out/
+!**/src/**/out/
+.run/
+
+# Eclipse and VS Code
+.apt_generated/
+.classpath
+.eclipse/
+.factorypath
+.project
+.settings/
+bin/
+!**/src/**/bin/
+.vscode/
+
+# Operating systems
+.DS_Store
+Thumbs.db
+
+# Logs and local files
+*.log
+logs/
+local.properties

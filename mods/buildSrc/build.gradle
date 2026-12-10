@@ -1,0 +1,29 @@
+// Build logic shared by both mods: the cosmiocraft.mod convention plugin and the check tasks.
+plugins {
+    id 'groovy-gradle-plugin'
+    id 'java'
+}
+
+// buildSrc does not see the root gradle.properties, so the plugin versions are read from it here:
+// every version stays in that one file.
+def rootProperties = new Properties()
+file('../gradle.properties').withInputStream { rootProperties.load(it) }
+
+repositories {
+    gradlePluginPortal()
+    mavenCentral()
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(21)
+}
+
+dependencies {
+    implementation "net.neoforged.moddev:net.neoforged.moddev.gradle.plugin:${rootProperties.moddev_version}"
+    implementation "com.modrinth.minotaur:com.modrinth.minotaur.gradle.plugin:${rootProperties.minotaur_version}"
+    implementation "com.google.code.gson:gson:${rootProperties.gson_version}"
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}

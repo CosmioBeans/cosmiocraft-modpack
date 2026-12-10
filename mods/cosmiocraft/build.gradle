@@ -1,0 +1,13 @@
+plugins {
+    id 'cosmiocraft.mod'
+}
+
+// Optional mods, for compiling only: the jar never bundles them, and code that uses them runs only when
+// ModList.get().isLoaded(...) finds them. Versions are in the root gradle.properties.
+dependencies {
+    compileOnly("dev.ftb.mods:ftb-quests-neoforge:${ftb_quests_version}") { transitive = false }
+    compileOnly("dev.ftb.mods:ftb-teams-neoforge:${ftb_teams_version}") { transitive = false }
+    compileOnly("dev.ftb.mods:ftb-library-neoforge:${ftb_library_version}") { transitive = false }
+    compileOnly("dev.architectury:architectury-neoforge:${architectury_version}") { transitive = false }
+    compileOnly("de.maxhenkel.voicechat:voicechat-api:${voicechat_api_version}") { transitive = false }
+}
