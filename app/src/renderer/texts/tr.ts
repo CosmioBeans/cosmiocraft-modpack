@@ -124,6 +124,31 @@ export const tr: Texts = {
   },
 
   launcher,
+  jobs: {
+    kinds: {
+      install: 'Paket kuruluyor',
+      update: 'Paket güncelleniyor',
+      repair: 'Paket onarılıyor',
+      reinstall: 'Paket yeniden kuruluyor',
+      extras: 'Ekstralar değiştiriliyor',
+      uninstall: 'Paket kaldırılıyor',
+      cleanup: 'Eski dosyalar temizleniyor',
+      settings: 'Oyundaki bir değişiklik kaydediliyor',
+    },
+    withPercent: (name, percent) => `${name}, %${percent}`,
+    closeStops: (job) => `${job}. Uygulama şimdi kapatılırsa işlem durur.`,
+    closeWaits: (job) => `${job}. Artık durdurulamaz, bu yüzden uygulama işlem bitince kapanır.`,
+    stopAndClose: 'Durdur ve kapat',
+    closeWhenDone: 'Bitince kapat',
+    keepOpen: 'Uygulamayı açık tut',
+    closing: 'Uygulama bu işlem biter bitmez kapanır.',
+  },
+  broken: {
+    title: 'Bu sayfa çalışmayı durdurdu',
+    about: 'Gösterilirken bir sorun oluştu. Uygulamanın geri kalanı çalışmaya devam ediyor.',
+    home: 'Ana sayfaya git',
+    again: 'Yeniden göster',
+  },
   gameCheck: {
     closed: 'Minecraft kapalı',
     retryNow: 'Değişiklik şimdi tekrar denenmeli.',

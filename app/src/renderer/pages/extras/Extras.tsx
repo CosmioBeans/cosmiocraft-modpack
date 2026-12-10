@@ -66,7 +66,7 @@ function OptionalMods() {
   const t = useTexts();
   const request = useRequest(getExtras);
   const [picked, setPicked] = useState<ReadonlySet<string> | null>(null);
-  const install = useInstall(() => {
+  const install = useInstall('extras', () => {
     request.reload();
     setPicked(null);
   });

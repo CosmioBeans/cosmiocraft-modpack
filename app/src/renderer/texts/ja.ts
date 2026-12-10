@@ -136,6 +136,31 @@ export const ja: Texts = {
   },
 
   launcher,
+  jobs: {
+    kinds: {
+      install: 'パックをインストール中',
+      update: 'パックをアップデート中',
+      repair: 'パックを修復中',
+      reinstall: 'パックを再インストール中',
+      extras: '追加 Mod を変更中',
+      uninstall: 'パックをアンインストール中',
+      cleanup: '古いファイルを整理中',
+      settings: 'ゲームの変更を保存中',
+    },
+    withPercent: (name, percent) => `${name}、${percent}%`,
+    closeStops: (job) => `${job}。今アプリを閉じると中止されます。`,
+    closeWaits: (job) => `${job}。もう中止できないため、完了後にアプリが閉じます。`,
+    stopAndClose: '中止して閉じる',
+    closeWhenDone: '完了後に閉じる',
+    keepOpen: 'アプリを開いたままにする',
+    closing: '完了したらすぐにアプリが閉じます。',
+  },
+  broken: {
+    title: 'このページは動作を停止しました',
+    about: '表示中に問題が発生しました。アプリの他の部分は引き続き使えます。',
+    home: 'ホームへ',
+    again: 'もう一度表示',
+  },
   gameCheck: {
     closed: 'Minecraft は閉じています',
     retryNow: 'もう一度変更を実行してください。',

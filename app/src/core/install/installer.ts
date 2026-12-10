@@ -16,6 +16,7 @@ import {
 import { clampGb, suggestGb, totalGb } from '../game/memory.ts';
 import { BACKUPS_FOLDER, backupStamp, fileStep, optionsPath } from '../game/options.ts';
 import { pruneModBackups } from './backups.ts';
+import { markCommitted } from '../tasks.ts';
 import type { Trash } from './keep.ts';
 import { LauncherProfiles } from '../game/profiles.ts';
 import { ensureClosed, type SystemProbe } from '../game/running.ts';
@@ -513,6 +514,7 @@ async function install(
     await ensureClosed(dirs, closed, env.probe);
 
     // From here on the install runs to the end: stopping half-way would leave the game half-updated.
+    markCommitted(signal);
     // 2. The launcher's installation, and NeoForge.
     let installedNeoForge = false;
     let memoryGb: number | null = null;

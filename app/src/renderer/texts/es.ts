@@ -122,6 +122,31 @@ export const es: Texts = {
   },
 
   launcher,
+  jobs: {
+    kinds: {
+      install: 'Instalando el pack',
+      update: 'Actualizando el pack',
+      repair: 'Reparando el pack',
+      reinstall: 'Reinstalando el pack',
+      extras: 'Cambiando los extras',
+      uninstall: 'Desinstalando el pack',
+      cleanup: 'Limpiando archivos viejos',
+      settings: 'Guardando un cambio en el juego',
+    },
+    withPercent: (name, percent) => `${name}, ${percent}\u00a0%`,
+    closeStops: (job) => `${job}. Si cerrás la app ahora, se detiene.`,
+    closeWaits: (job) => `${job}. Ya no se puede detener, así que la app se cierra cuando termine.`,
+    stopAndClose: 'Detener y cerrar',
+    closeWhenDone: 'Cerrar cuando termine',
+    keepOpen: 'Dejar la app abierta',
+    closing: 'La app se cierra apenas termine esto.',
+  },
+  broken: {
+    title: 'Esta página dejó de funcionar',
+    about: 'Algo salió mal al mostrarla. El resto de la app sigue funcionando.',
+    home: 'Ir a Inicio',
+    again: 'Mostrarla de nuevo',
+  },
   gameCheck: {
     closed: 'Minecraft está cerrado',
     retryNow: 'Volver a intentar el cambio ahora.',

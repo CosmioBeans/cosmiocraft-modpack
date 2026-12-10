@@ -44,15 +44,18 @@ export function InstallView({ install, onCancel, onRetry }: InstallViewProps) {
       return (
         <div className={styles.flow}>
           <Working t={t} progress={progress} fallback={t.install.steps.checking} />
-          <div>
-            <TextButton
-              onClick={() => {
-                void stopTask();
-              }}
-            >
-              {t.install.stop}
-            </TextButton>
-          </div>
+          {/* Past its point of no return, the install runs to the end: Stop would do nothing. */}
+          {progress?.stoppable !== false && (
+            <div>
+              <TextButton
+                onClick={() => {
+                  void stopTask();
+                }}
+              >
+                {t.install.stop}
+              </TextButton>
+            </div>
+          )}
         </div>
       );
     case 'preview':

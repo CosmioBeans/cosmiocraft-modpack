@@ -88,7 +88,7 @@ function lead(t: ReturnType<typeof useTexts>, status: PackStatus): string {
 function PackAction({ status, onChanged }: { status: PackStatus; onChanged: () => void }) {
   const t = useTexts();
   const { open } = useNavigation();
-  const install = useInstall(onChanged);
+  const install = useInstall('home', onChanged);
 
   if (status.state === 'not-installed') {
     return (

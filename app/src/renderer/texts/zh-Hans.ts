@@ -118,6 +118,31 @@ export const zhHans: Texts = {
   },
 
   launcher,
+  jobs: {
+    kinds: {
+      install: '正在安装整合包',
+      update: '正在更新整合包',
+      repair: '正在修复整合包',
+      reinstall: '正在重新安装整合包',
+      extras: '正在更改可选模组',
+      uninstall: '正在卸载整合包',
+      cleanup: '正在清理旧文件',
+      settings: '正在保存对游戏的更改',
+    },
+    withPercent: (name, percent) => `${name}，${percent}%`,
+    closeStops: (job) => `${job}。现在关闭应用会中止此操作。`,
+    closeWaits: (job) => `${job}。此操作已无法中止，应用会在完成后关闭。`,
+    stopAndClose: '中止并关闭',
+    closeWhenDone: '完成后关闭',
+    keepOpen: '保持应用打开',
+    closing: '此操作完成后应用会立即关闭。',
+  },
+  broken: {
+    title: '此页面已停止工作',
+    about: '显示此页面时出错。应用的其余部分仍可正常使用。',
+    home: '前往主页',
+    again: '重新显示',
+  },
   gameCheck: {
     closed: 'Minecraft 已关闭',
     retryNow: '现在重试此更改。',

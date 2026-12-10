@@ -77,6 +77,8 @@ export interface ServiceParts {
   computer: { totalMemoryBytes: number; cpuCores: number; system: string };
   /** The app's own updates; without them (in tests), the app never updates itself. */
   appUpdate?: AppUpdateParts;
+  /** Closes the window the player asked to close while a job ran (see app:close). */
+  closeWindows?: () => void;
   checkServer?: typeof checkServer;
   now?: () => number;
 }
@@ -158,6 +160,17 @@ export function createService(parts: ServiceParts): Handlers {
           retryAt: latest.retryAt,
         };
       });
+    },
+
+    'task:current': () => Promise.resolve(tasks.state),
+
+    'app:close': async (stop) => {
+      if (typeof stop !== 'boolean') throw new RequestError('Not a yes or no');
+      if (stop) tasks.stop();
+      // A job past its point of no return, or one the player lets finish, runs to its end first.
+      await tasks.idle();
+      parts.closeWindows?.();
+      return null;
     },
 
     'game:confirm-closed': () => {

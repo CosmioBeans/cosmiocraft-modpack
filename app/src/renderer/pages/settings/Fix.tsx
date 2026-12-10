@@ -20,6 +20,7 @@ import { Row } from '../../design/Page.tsx';
 import { Status } from '../../design/Status.tsx';
 import { Switch } from '../../design/Switch.tsx';
 import { Working } from '../../install/InstallView.tsx';
+import { useJobs } from '../../jobs/context.ts';
 import { ProblemNote } from '../../shell/ProblemNote.tsx';
 import { useTexts } from '../../texts/index.tsx';
 import { useRequest } from '../../useRequest.ts';
@@ -191,6 +192,24 @@ export function ReinstallRow() {
   const [asking, setAsking] = useState(false);
   const [summary, setSummary] = useState<ReinstallSummary | null>(null);
   const [progress, setProgress] = useState<TaskProgress | null>(null);
+  // A reinstall started before the player left this page and came back: the core still runs it.
+  const { running } = useJobs();
+  const elsewhere = !busy && running?.task === 'reinstall';
+  const [followed, setFollowed] = useState(false);
+  if (elsewhere !== followed) {
+    setFollowed(elsewhere);
+    // It ended while the page followed it from the core: show the game as it is now.
+    if (!elsewhere) {
+      info.reload();
+      pack.reload();
+      void getSettings().then(updateSettings);
+    }
+  }
+  const shown: TaskProgress | null =
+    progress ??
+    (running?.task === 'reinstall' && running.step !== null
+      ? { ...running, step: running.step }
+      : null);
 
   useEffect(() => onTaskProgress(setProgress), []);
 
@@ -214,7 +233,7 @@ export function ReinstallRow() {
       : state.state === 'shared-folder'
         ? r.sharedFolder
         : r.notInstalled;
-  const canStart = state?.state === 'ready' && !asking && !busy;
+  const canStart = state?.state === 'ready' && !asking && !busy && !elsewhere;
 
   return (
     <Row
@@ -247,18 +266,20 @@ export function ReinstallRow() {
           }}
         />
       )}
-      {busy && (
+      {(busy || elsewhere) && (
         <div className={styles.found} aria-busy="true">
-          <Working t={t} progress={progress} fallback={t.install.steps.moving} />
-          <div>
-            <TextButton
-              onClick={() => {
-                void stopTask();
-              }}
-            >
-              {r.stop}
-            </TextButton>
-          </div>
+          <Working t={t} progress={shown} fallback={t.install.steps.moving} />
+          {shown?.stoppable !== false && (
+            <div>
+              <TextButton
+                onClick={() => {
+                  void stopTask();
+                }}
+              >
+                {r.stop}
+              </TextButton>
+            </div>
+          )}
         </div>
       )}
       {summary !== null && (

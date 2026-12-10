@@ -126,6 +126,32 @@ export const en = {
   },
 
   launcher,
+  jobs: {
+    kinds: {
+      install: 'Installing the pack',
+      update: 'Updating the pack',
+      repair: 'Repairing the pack',
+      reinstall: 'Reinstalling the pack',
+      extras: 'Changing the extras',
+      uninstall: 'Uninstalling the pack',
+      cleanup: 'Cleaning up old files',
+      settings: 'Saving a change to the game',
+    },
+    withPercent: (name: string, percent: number) => `${name}, ${percent}%`,
+    closeStops: (job: string) => `${job}. Closing the app now stops it.`,
+    closeWaits: (job: string) =>
+      `${job}. It can no longer stop, so the app closes once it is done.`,
+    stopAndClose: 'Stop and close',
+    closeWhenDone: 'Close when it is done',
+    keepOpen: 'Keep the app open',
+    closing: 'The app closes as soon as this is done.',
+  },
+  broken: {
+    title: 'This page stopped working',
+    about: 'Something went wrong while showing it. The rest of the app still works.',
+    home: 'Go to Home',
+    again: 'Show it again',
+  },
   gameCheck: {
     closed: 'Minecraft is closed',
     retryNow: 'Retry the change now.',

@@ -7,6 +7,7 @@ import type {
   InstallAnswers,
   InstallChoice,
   Language,
+  RunningTask,
   TaskProgress,
 } from '../shared/types.ts';
 import type { AppUpdateState } from '../shared/update.ts';
@@ -44,6 +45,12 @@ export const prepareInstall = (choice: InstallChoice) =>
   window.cosmio.invoke('install:prepare', choice);
 export const runInstall = (answers: InstallAnswers) => window.cosmio.invoke('install:run', answers);
 export const stopTask = () => window.cosmio.invoke('task:stop');
+export const getRunningTask = () => window.cosmio.invoke('task:current');
+export const onTaskState = (listener: (task: RunningTask | null) => void) =>
+  window.cosmio.on('task:state', listener);
+export const onCloseAsked = (listener: (task: RunningTask) => void) =>
+  window.cosmio.on('app:close-asked', listener);
+export const closeApp = (stop: boolean) => window.cosmio.invoke('app:close', stop);
 export const confirmClosed = () => window.cosmio.invoke('game:confirm-closed');
 export const scanLeftovers = () => window.cosmio.invoke('cleanup:scan');
 export const removeLeftovers = (ids: string[]) => window.cosmio.invoke('cleanup:remove', ids);

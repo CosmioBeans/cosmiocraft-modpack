@@ -134,6 +134,31 @@ export const ptBR: Texts = {
   },
 
   launcher,
+  jobs: {
+    kinds: {
+      install: 'Instalando o modpack',
+      update: 'Atualizando o modpack',
+      repair: 'Reparando o modpack',
+      reinstall: 'Reinstalando o modpack',
+      extras: 'Alterando os extras',
+      uninstall: 'Desinstalando o modpack',
+      cleanup: 'Limpando arquivos antigos',
+      settings: 'Salvando uma alteração no jogo',
+    },
+    withPercent: (name, percent) => `${name}, ${percent}%`,
+    closeStops: (job) => `${job}. Fechar o app agora interrompe a operação.`,
+    closeWaits: (job) => `${job}. Não dá mais para interromper, então o app fecha quando terminar.`,
+    stopAndClose: 'Interromper e fechar',
+    closeWhenDone: 'Fechar quando terminar',
+    keepOpen: 'Manter o app aberto',
+    closing: 'O app fecha assim que isso terminar.',
+  },
+  broken: {
+    title: 'Esta página parou de funcionar',
+    about: 'Algo deu errado ao mostrá-la. O resto do app continua funcionando.',
+    home: 'Ir para o Início',
+    again: 'Mostrar de novo',
+  },
   gameCheck: {
     closed: 'O Minecraft está fechado',
     retryNow: 'Tente a alteração de novo agora.',

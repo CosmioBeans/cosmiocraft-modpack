@@ -28,7 +28,7 @@ import { createService } from '../core/service.ts';
 import { SettingsStore } from '../core/settings.ts';
 import { APP_NAME } from '../shared/app.ts';
 import type { Emit } from '../shared/ipc.ts';
-import { matchLanguage, type AppInfo, type Platform } from '../shared/types.ts';
+import { matchLanguage, type AppInfo, type Platform, type RunningTask } from '../shared/types.ts';
 import { connectRequests } from './ipc.ts';
 import { lockDown } from './security.ts';
 import { appPageUrl, createMainWindow, devServerUrl } from './window.ts';
@@ -79,9 +79,22 @@ async function start(): Promise<void> {
   const dirs = userDirs(appInfo.platform, homedir(), process.env);
   const computer = { totalMemoryBytes: totalmem(), cpuCores: availableParallelism() };
   const probe = createSystemProbe(process.env.SystemRoot);
+  // The job running now, as the core tells the screens: the window doesn't close under it without asking.
+  let job: RunningTask | null = null;
+  let closeAllowed = false;
   const emit: Emit = (event, payload) => {
+    if (event === 'task:state') job = payload as RunningTask | null;
     for (const window of BrowserWindow.getAllWindows()) window.webContents.send(event, payload);
   };
+  // Every window, also one a Mac opens again from the Dock after the last one closed.
+  app.on('browser-window-created', (_, window) => {
+    closeAllowed = false;
+    window.on('close', (event) => {
+      if (job === null || closeAllowed) return;
+      event.preventDefault();
+      window.webContents.send('app:close-asked', job);
+    });
+  });
   const updater = createAppUpdater({
     http,
     log,
@@ -169,6 +182,10 @@ async function start(): Promise<void> {
     logFolder: app.getPath('logs'),
     reportFolders: { desktop: desktopFolder(), downloads: app.getPath('downloads') },
     computer: { ...computer, system: `${osType()} ${release()}` },
+    closeWindows: () => {
+      closeAllowed = true;
+      for (const window of BrowserWindow.getAllWindows()) window.close();
+    },
     appUpdate: {
       updater,
       restart: (relaunch) => {

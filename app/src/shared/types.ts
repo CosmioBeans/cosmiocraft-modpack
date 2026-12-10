@@ -141,6 +141,18 @@ export interface TaskProgress {
   /** How far the step is, in its own unit (files or bytes), when it can be counted. */
   done: number | null;
   total: number | null;
+  /** Stop still works: false once the job is past its point of no return, and for quick jobs. */
+  stoppable: boolean;
+}
+
+/** The job running now, as the sidebar and the window's close question show it. */
+export interface RunningTask {
+  task: TaskKind;
+  /** null until the job reports its first step. */
+  step: TaskStep | null;
+  done: number | null;
+  total: number | null;
+  stoppable: boolean;
 }
 
 /** Why something the player asked for couldn't be done. The screens explain each one. */

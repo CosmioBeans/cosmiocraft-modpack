@@ -142,6 +142,32 @@ export const fr: Texts = {
   },
 
   launcher,
+  jobs: {
+    kinds: {
+      install: 'Installation du pack',
+      update: 'Mise à jour du pack',
+      repair: 'Réparation du pack',
+      reinstall: 'Réinstallation du pack',
+      extras: 'Modification des extras',
+      uninstall: 'Désinstallation du pack',
+      cleanup: 'Nettoyage des anciens fichiers',
+      settings: "Enregistrement d'une modification du jeu",
+    },
+    withPercent: (name, percent) => `${name}, ${percent}\u00a0%`,
+    closeStops: (job) => `${job}. Fermer l'application maintenant l'arrête.`,
+    closeWaits: (job) =>
+      `${job}. Ce n'est plus possible de l'arrêter\u00a0: l'application se ferme une fois terminé.`,
+    stopAndClose: 'Arrêter et fermer',
+    closeWhenDone: 'Fermer une fois terminé',
+    keepOpen: "Garder l'application ouverte",
+    closing: "L'application se ferme dès que c'est terminé.",
+  },
+  broken: {
+    title: 'Cette page ne fonctionne plus',
+    about: "Un problème est survenu en l'affichant. Le reste de l'application fonctionne toujours.",
+    home: "Aller à l'accueil",
+    again: "L'afficher à nouveau",
+  },
   gameCheck: {
     closed: 'Minecraft est fermé',
     retryNow: 'Réessayer la modification maintenant.',

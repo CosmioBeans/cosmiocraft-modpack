@@ -4,8 +4,17 @@
   height: 100%;
 }
 
+/* The page's column: the question about closing, when there is one, then the page. */
+.column {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
 /* The window never scrolls: the sidebar stays, and the page scrolls in its own area (or fits it, see Page). */
 .main {
+  flex: 1 1 auto;
   min-height: 0;
   padding: 56px 56px 48px;
   overflow-y: auto;
@@ -16,4 +25,39 @@
 .main > * {
   max-width: 1080px;
   margin-inline: auto;
+}
+
+/* Asked when the player closes the window while a job runs: above the page, wherever the player is. */
+.closeQuestion {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+  padding: 16px 56px;
+  border-bottom: 1px solid var(--line-strong);
+  background: var(--panel);
+}
+
+.closeText {
+  flex: 1 1 360px;
+  font-weight: 600;
+}
+
+.closeActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+}
+
+/* A page that failed: the note in its place and the way back. */
+.broken {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.brokenTitle {
+  font: 600 44px/1.05 var(--font-display);
 }

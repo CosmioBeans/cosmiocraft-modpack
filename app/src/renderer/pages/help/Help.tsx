@@ -358,7 +358,7 @@ function ReportRow() {
 
 function RepairRow({ onDone }: { onDone: () => void }) {
   const t = useTexts();
-  const install = useInstall(onDone);
+  const install = useInstall('help', onDone);
   const working = install.phase.name === 'preparing' || install.phase.name === 'running';
   return (
     <div className={styles.tool}>

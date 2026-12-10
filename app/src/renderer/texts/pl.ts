@@ -142,6 +142,32 @@ export const pl: Texts = {
   },
 
   launcher,
+  jobs: {
+    kinds: {
+      install: 'Instalowanie paczki',
+      update: 'Aktualizowanie paczki',
+      repair: 'Naprawianie paczki',
+      reinstall: 'Ponowne instalowanie paczki',
+      extras: 'Zmienianie dodatków',
+      uninstall: 'Odinstalowywanie paczki',
+      cleanup: 'Porządkowanie starych plików',
+      settings: 'Zapisywanie zmiany w grze',
+    },
+    withPercent: (name, percent) => `${name}, ${percent}%`,
+    closeStops: (job) => `${job}. Zamknięcie aplikacji teraz przerwie tę operację.`,
+    closeWaits: (job) =>
+      `${job}. Tej operacji nie da się już przerwać, więc aplikacja zamknie się po jej zakończeniu.`,
+    stopAndClose: 'Przerwij i zamknij',
+    closeWhenDone: 'Zamknij po zakończeniu',
+    keepOpen: 'Zostaw aplikację otwartą',
+    closing: 'Aplikacja zamknie się zaraz po zakończeniu.',
+  },
+  broken: {
+    title: 'Ta strona przestała działać',
+    about: 'Podczas jej wyświetlania coś poszło nie tak. Reszta aplikacji nadal działa.',
+    home: 'Przejdź do strony Start',
+    again: 'Pokaż ją ponownie',
+  },
   gameCheck: {
     closed: 'Minecraft jest zamknięty',
     retryNow: 'Spróbuj teraz ponownie wprowadzić zmianę.',

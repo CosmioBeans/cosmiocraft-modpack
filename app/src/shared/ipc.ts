@@ -25,6 +25,7 @@ import type {
   PerformanceState,
   PickedFolder,
   ReinstallInfo,
+  RunningTask,
   ReinstallSummary,
   SavedReport,
   ScreenshotsState,
@@ -86,6 +87,13 @@ export interface Requests {
   'install:run': { args: [answers: InstallAnswers]; result: Outcome<InstallSummary> };
   /** Stops the running job where it can still stop without leaving things half done. */
   'task:stop': { args: []; result: undefined };
+  /** The job running now, or null. Changes arrive as task:state. */
+  'task:current': { args: []; result: RunningTask | null };
+  /**
+   * Closes the window the player asked to close while a job ran (app:close-asked): with stop, after stopping the
+   * job; otherwise once the job is done. Answers once the window is closing.
+   */
+  'app:close': { args: [stop: boolean]; result: null };
   /** Looks for what older installs left behind. */
   'cleanup:scan': { args: []; result: Outcome<LeftoverView[]> };
   /** Sends the ticked leftovers of the last look to the Trash, by id. */
@@ -175,6 +183,8 @@ const CHANNEL_SET: Record<Channel, true> = {
   'install:prepare': true,
   'install:run': true,
   'task:stop': true,
+  'task:current': true,
+  'app:close': true,
   'cleanup:scan': true,
   'cleanup:remove': true,
   'reinstall:info': true,
@@ -216,6 +226,10 @@ export function isChannel(value: unknown): value is Channel {
  */
 export interface Events {
   'task:progress': TaskProgress;
+  /** The running job: when it starts, as it goes, when it can no longer stop, and null when it ends. */
+  'task:state': RunningTask | null;
+  /** The player closed the window while a job runs: the screens ask what to do. */
+  'app:close-asked': RunningTask;
   'app-update:state': AppUpdateState;
   'performance:state': PerformanceState;
 }
@@ -224,6 +238,8 @@ export type EventName = keyof Events;
 
 const EVENT_SET: Record<EventName, true> = {
   'task:progress': true,
+  'task:state': true,
+  'app:close-asked': true,
   'app-update:state': true,
   'performance:state': true,
 };

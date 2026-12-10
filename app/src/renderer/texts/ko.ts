@@ -129,6 +129,31 @@ export const ko: Texts = {
   },
 
   launcher,
+  jobs: {
+    kinds: {
+      install: '팩 설치 중',
+      update: '팩 업데이트 중',
+      repair: '팩 복구 중',
+      reinstall: '팩 재설치 중',
+      extras: '추가 기능 변경 중',
+      uninstall: '팩 제거 중',
+      cleanup: '오래된 파일 정리 중',
+      settings: '게임 변경 사항 저장 중',
+    },
+    withPercent: (name, percent) => `${name}, ${percent}%`,
+    closeStops: (job) => `${job}. 지금 앱을 닫으면 작업이 중지됩니다.`,
+    closeWaits: (job) => `${job}. 더 이상 중지할 수 없으므로 작업이 끝나면 앱이 닫힙니다.`,
+    stopAndClose: '중지하고 닫기',
+    closeWhenDone: '끝나면 닫기',
+    keepOpen: '앱 열어 두기',
+    closing: '작업이 끝나는 대로 앱이 닫힙니다.',
+  },
+  broken: {
+    title: '이 페이지가 작동을 멈췄습니다',
+    about: '페이지를 표시하는 중에 문제가 생겼습니다. 앱의 나머지 부분은 계속 작동합니다.',
+    home: '홈으로 이동',
+    again: '다시 표시',
+  },
   gameCheck: {
     closed: 'Minecraft가 닫혀 있습니다',
     retryNow: '지금 다시 변경해 보세요.',

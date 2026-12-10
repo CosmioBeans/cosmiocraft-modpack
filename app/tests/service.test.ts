@@ -44,6 +44,17 @@ async function service(overrides: Partial<ServiceParts> = {}) {
   return { handlers: createService(parts), getText, openLink, settings };
 }
 
+describe('closing while a job runs', () => {
+  it('closes at once when no job runs, and says which job runs', async () => {
+    const closeWindows = vi.fn();
+    const { handlers } = await service({ closeWindows });
+    await expect(handlers['task:current']()).resolves.toBeNull();
+    await expect(handlers['app:close'](false)).resolves.toBeNull();
+    expect(closeWindows).toHaveBeenCalledTimes(1);
+    await expect(handlers['app:close']('yes' as unknown as boolean)).rejects.toThrow();
+  });
+});
+
 describe('the service', () => {
   it('answers every request the screens can send', async () => {
     const { handlers } = await service();

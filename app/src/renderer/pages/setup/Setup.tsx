@@ -28,12 +28,16 @@ export function Setup() {
   const t = useTexts();
   const { open } = useNavigation();
   const { settings, updateSettings, pack } = useAppData();
-  const [step, setStep] = useState<Step>('launcher');
-  const [where, setWhere] = useState<Where | null>(null);
-  const install = useInstall(() => {
+  const install = useInstall('setup', () => {
     pack.reload();
     void getSettings().then(updateSettings);
   });
+  // An install started here goes on while the player is on other pages; back here, it shows as it is.
+  const started = install.choice?.kind === 'install' ? install.choice : null;
+  const [step, setStep] = useState<Step>(started === null ? 'launcher' : 'install');
+  const [where, setWhere] = useState<Where | null>(
+    started === null ? null : { launcher: started.launcher, gameDir: started.gameDir },
+  );
 
   const startInstall = (to: Where) => {
     setStep('install');
