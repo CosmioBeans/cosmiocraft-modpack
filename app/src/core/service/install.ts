@@ -1,9 +1,25 @@
 // Installing, updating and repairing the pack, and changing its extras: the first run's questions, a preview of what
 // will happen, and the install itself as a task the screens follow.
 import type { GameAccess } from './game.ts';
+import { packToInstall } from './pack-data.ts';
 import { ActionError, attempt } from './problems.ts';
-import { checkOtherFolder, minecraftDir, packGameDir, type UserDirs } from '../game/folders.ts';
-import { findLaunchers, findOtherInstances } from '../game/launchers.ts';
+import {
+  checkOtherFolder,
+  minecraftDir,
+  normalizeFolder,
+  packGameDir,
+  readMmcInstance,
+  samePath,
+  type UserDirs,
+} from '../game/folders.ts';
+import {
+  findExistingInstall,
+  findLaunchers,
+  findOtherInstances,
+  guessLauncher,
+  oldMenuStateFile,
+  readOldMenuState,
+} from '../game/launchers.ts';
 import { currentExtras } from '../install/plan.ts';
 import {
   planInstall,
@@ -13,18 +29,20 @@ import {
   type InstallRequest,
 } from '../install/installer.ts';
 import type { Log } from '../log.ts';
-import { extraMods, type PackData } from '../pack/data.ts';
-import { putServerInGame } from '../game/server-list.ts';
+import { extraMods } from '../pack/data.ts';
 import { readInstalledPack, readInstallerState } from '../pack/installed.ts';
-import type { PackSource } from '../pack/source.ts';
+import type { LatestPack, PackSource } from '../pack/source.ts';
 import { RequestError } from '../request-error.ts';
 import type { SettingsStore } from '../settings.ts';
 import type { Tasks } from '../tasks.ts';
 import type { Handlers } from '../../shared/ipc.ts';
 import {
   LAUNCHER_IDS,
+  type ExistingInstallView,
   type InstallChoice,
   type InstallPreview,
+  type InstanceView,
+  type PackNeeds,
   type PlanProblemView,
 } from '../../shared/types.ts';
 
@@ -37,6 +55,10 @@ export interface InstallParts {
   env: InstallEnv;
   /** Asks the player for a folder; null when they close the dialog. */
   pickFolder: () => Promise<string | null>;
+  /** The newest pack as the service last looked it up, for what another launcher's instance needs. */
+  newest: () => Promise<LatestPack>;
+  /** Windows: %LOCALAPPDATA%, where the PowerShell menu kept its state. Null elsewhere. */
+  localAppData: string | null;
   log: Log;
 }
 
@@ -45,10 +67,31 @@ type InstallHandlers = Pick<
   | 'extras:get'
   | 'setup:launchers'
   | 'setup:pick-folder'
+  | 'setup:use-existing'
   | 'install:prepare'
   | 'install:run'
   | 'task:stop'
 >;
+
+/** Other launchers' instances, with what Prism Launcher's and MultiMC's say about NeoForge. */
+async function findInstanceViews(dirs: UserDirs): Promise<InstanceView[]> {
+  const instances = await findOtherInstances(dirs);
+  return await Promise.all(
+    instances.map(async (instance) => ({
+      ...instance,
+      loader: await readMmcInstance(dirs.platform, instance.gameDir),
+    })),
+  );
+}
+
+/** The Minecraft and NeoForge versions of the newest pack, or of the newest one cached. */
+async function packNeeds(newest: () => Promise<LatestPack>): Promise<PackNeeds | null> {
+  const latest = await newest().catch(() => null);
+  const data = latest?.data ?? latest?.cached ?? null;
+  return data === null
+    ? null
+    : { minecraft: data.release.minecraft, neoForge: data.release.neoForge.version };
+}
 
 export function installHandlers(parts: InstallParts): InstallHandlers {
   const { settings, dirs, packSource, game, tasks, env, log } = parts;
@@ -57,11 +100,45 @@ export function installHandlers(parts: InstallParts): InstallHandlers {
 
   const minecraft = () => minecraftDir(dirs, settings.current.minecraftDir);
 
-  /** The newest pack, or the newest cached one when GitHub can't be reached. */
-  async function latestPack(): Promise<PackData> {
-    const latest = await packSource.loadLatest();
-    if (latest.data === null) throw new ActionError('offline', 'No pack data at all');
-    return latest.data;
+  /** What the PowerShell menu remembered, on Windows. */
+  const oldMenuState = () =>
+    parts.localAppData === null
+      ? Promise.resolve(null)
+      : readOldMenuState(oldMenuStateFile(parts.localAppData));
+
+  /** Where the pack already is, for Setup to offer. */
+  async function findExisting(): Promise<ExistingInstallView> {
+    const folder = minecraft();
+    const found = await findExistingInstall({
+      dirs,
+      minecraftDir: folder,
+      settingsGameDir: settings.current.gameDir,
+      oldMenu: await oldMenuState(),
+    });
+    switch (found.found) {
+      case 'one':
+        log.info(`Found the pack in ${found.gameDir} (${found.foundBy})`);
+        return found.packVersion === null
+          ? { found: 'played', folders: [{ gameDir: found.gameDir, launcher: found.launcher }] }
+          : {
+              found: 'installed',
+              gameDir: found.gameDir,
+              launcher: found.launcher,
+              version: found.packVersion,
+            };
+      case 'several':
+        return {
+          found: 'played',
+          folders: await Promise.all(
+            found.choices.map(async (gameDir) => ({
+              gameDir,
+              launcher: await guessLauncher(dirs.platform, gameDir, folder, null),
+            })),
+          ),
+        };
+      case 'none':
+        return { found: 'none' };
+    }
   }
 
   /** The installed game, for an update, a repair or a change of extras. */
@@ -73,7 +150,7 @@ export function installHandlers(parts: InstallParts): InstallHandlers {
     return { gameDir, launcher: launcher ?? pack.launcher ?? 'official' };
   }
 
-  async function request(choice: InstallChoice): Promise<InstallRequest> {
+  async function request(choice: InstallChoice, signal: AbortSignal): Promise<InstallRequest> {
     const base = { dirs, minecraftDir: minecraft() };
     switch (choice.kind) {
       case 'install': {
@@ -91,7 +168,7 @@ export function installHandlers(parts: InstallParts): InstallHandlers {
         }
         return {
           ...base,
-          pack: await latestPack(),
+          pack: await packToInstall(packSource, choice.version, signal),
           launcher: choice.launcher,
           gameDir,
           extras: stringList(choice.extras),
@@ -99,7 +176,13 @@ export function installHandlers(parts: InstallParts): InstallHandlers {
       }
       case 'update': {
         const { gameDir, launcher } = await installed();
-        return { ...base, pack: await latestPack(), launcher, gameDir, extras: null };
+        return {
+          ...base,
+          pack: await packToInstall(packSource, choice.version, signal),
+          launcher,
+          gameDir,
+          extras: null,
+        };
       }
       case 'repair':
       case 'extras': {
@@ -132,7 +215,7 @@ export function installHandlers(parts: InstallParts): InstallHandlers {
         extras: extraMods(found.pack).map((mod) => ({
           slug: mod.slug,
           name: mod.name,
-          note: mod.notes,
+          about: mod.about,
           chosen: now.has(mod.slug.toLowerCase()),
           ask: true,
           requires: mod.requires,
@@ -142,11 +225,13 @@ export function installHandlers(parts: InstallParts): InstallHandlers {
 
     'setup:launchers': async () => {
       const folder = minecraft();
-      const [found, instances] = await Promise.all([
+      const [found, instances, existing, needs] = await Promise.all([
         findLaunchers(dirs, folder),
-        findOtherInstances(dirs),
+        findInstanceViews(dirs),
+        findExisting(),
+        packNeeds(parts.newest),
       ]);
-      return { minecraftDir: folder, ...found, instances };
+      return { minecraftDir: folder, ...found, instances, existing, needs };
     },
 
     'setup:pick-folder': async () => {
@@ -154,8 +239,28 @@ export function installHandlers(parts: InstallParts): InstallHandlers {
       if (picked === null) return null;
       const check = await checkOtherFolder(dirs.platform, picked);
       return check.ok
-        ? { ok: true, gameDir: check.gameDir }
+        ? { ok: true, gameDir: check.gameDir, loader: check.instance }
         : { ok: false, problem: check.problem };
+    },
+
+    'setup:use-existing': (gameDir) => {
+      if (typeof gameDir !== 'string' || gameDir.trim() === '') {
+        throw new RequestError('Not a folder');
+      }
+      return attempt(log, 'Using the existing install', async () => {
+        const full = normalizeFolder(dirs.platform, gameDir);
+        const record = await readInstalledPack(full);
+        if (record === null) throw new ActionError('not-installed', `No pack record in ${full}`);
+        const oldMenu = await oldMenuState();
+        const menuDir = oldMenu?.gameDir ?? null;
+        const fromOldMenu =
+          menuDir !== null && samePath(dirs.platform, menuDir, full)
+            ? (oldMenu?.launcher ?? null)
+            : null;
+        const launcher = await guessLauncher(dirs.platform, full, minecraft(), fromOldMenu);
+        log.info(`Looking after the pack ${record.version} in ${full} (${launcher})`);
+        return await settings.update({ gameDir: full, launcher });
+      });
     },
 
     'install:prepare': (choice) => {
@@ -167,7 +272,7 @@ export function installHandlers(parts: InstallParts): InstallHandlers {
       }
       return attempt(log, `Preparing to ${choice.kind}`, () =>
         tasks.run(choice.kind === 'extras' ? 'extras' : choice.kind, async (report, signal) => {
-          const plan = await planInstall(env, await request(choice), report, signal);
+          const plan = await planInstall(env, await request(choice, signal), report, signal);
           prepared = { plan, extrasOnly: choice.kind === 'extras' };
           return preview(plan);
         }),
@@ -190,16 +295,17 @@ export function installHandlers(parts: InstallParts): InstallHandlers {
             {
               ...(extras === undefined ? {} : { extras }),
               moveForeign,
-              // The preview said Java would be downloaded; the app couldn't tell means closed, as elsewhere.
+              // The preview said Java would be downloaded. When the app can't tell whether the game is closed,
+              // the player's word counts (game:confirm-closed).
               downloadJava: true,
-              closedConfirmed: true,
+              closedConfirmed: game.closedConfirmed(),
             },
             report,
             signal,
           );
           prepared = null;
           await settings.update({ gameDir: result.gameDir, launcher: result.launcher });
-          await putServerInGame(result.gameDir, settings.current.serverAddress, log);
+          await game.putServer();
           log.info(
             `${result.kind} of ${result.version} done: ${String(result.added.length)} files added`,
           );
@@ -209,6 +315,7 @@ export function installHandlers(parts: InstallParts): InstallHandlers {
             added: result.added.length,
             alreadyRight: result.alreadyRight,
             moved: result.moved.length,
+            removedBackups: result.removedBackups,
             theirs: result.theirs.length,
             installedNeoForge: result.installedNeoForge,
             downloadedJava: result.downloadedJava,
@@ -240,7 +347,7 @@ function preview(plan: InstallPlan): InstallPreview {
     return {
       slug: mod.slug,
       name: mod.name,
-      note: mod.notes,
+      about: mod.about,
       chosen: question?.chosenBefore ?? chosen.has(mod.slug.toLowerCase()),
       ask: question?.ask ?? false,
       requires: mod.requires,

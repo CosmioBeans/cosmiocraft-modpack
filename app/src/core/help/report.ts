@@ -16,7 +16,7 @@ import {
   type LastGame,
   type ReadText,
 } from './crashes.ts';
-import { redact, type RedactOptions } from './redact.ts';
+import { findPlayerNames, redact, type RedactOptions } from './redact.ts';
 
 export interface ReportAbout {
   appVersion: string;
@@ -71,16 +71,12 @@ export const REPORT_LIMITS = {
 /** The files for a problem report, about.txt first. */
 export async function gatherReport(request: ReportRequest): Promise<ReportFile[]> {
   const { gameDir, appLogFolder, now } = request;
-  const options: RedactOptions = {
-    homeDir: request.homeDir,
-    userName: request.userName,
-    userUuid: request.userUuid,
-  };
-  const files: ReportFile[] = [];
+  // Every text is read first, so the names it shows signing in are hidden in all of them, not only in the log
+  // that names them.
+  const read: { name: string; text: string }[] = [];
   const contents: string[] = [];
-  const utf8 = new TextEncoder();
   const add = (name: string, text: string, note: string): void => {
-    files.push({ name, data: utf8.encode(redact(text, options)) });
+    read.push({ name, text });
     contents.push(`${name} (${note})`);
   };
   const addRead = (name: string, read: ReadText | null): void => {
@@ -135,8 +131,18 @@ export async function gatherReport(request: ReportRequest): Promise<ReportFile[]
     );
   }
 
+  const options: RedactOptions = {
+    homeDir: request.homeDir,
+    userName: request.userName,
+    userNames: [...new Set(read.flatMap((file) => findPlayerNames(file.text)))],
+    userUuid: request.userUuid,
+  };
+  const utf8 = new TextEncoder();
   const about = aboutText(request, game, packVersion, contents);
-  return [{ name: 'about.txt', data: utf8.encode(redact(about, options)) }, ...files];
+  return [
+    { name: 'about.txt', data: utf8.encode(redact(about, options)) },
+    ...read.map((file) => ({ name: file.name, data: utf8.encode(redact(file.text, options)) })),
+  ];
 }
 
 /** The name to save a report under, with the local date: cosmiocraft-report-2026-12-06.zip. */

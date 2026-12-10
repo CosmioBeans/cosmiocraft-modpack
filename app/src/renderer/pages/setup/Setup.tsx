@@ -1,18 +1,31 @@
 import { useState } from 'react';
 import styles from './Setup.module.css';
-import { findLaunchers, getSettings, pickGameFolder } from '../../api.ts';
+import { findLaunchers, getSettings, pickGameFolder, adoptExistingInstall } from '../../api.ts';
 import { useAppData } from '../../AppData.ts';
 import { Button, TextButton } from '../../design/Button.tsx';
 import { Choice } from '../../design/Choice.tsx';
 import { ExternalLink } from '../../design/ExternalLink.tsx';
+import { Panel } from '../../design/Panel.tsx';
 import { Status } from '../../design/Status.tsx';
 import { InstallView } from '../../install/InstallView.tsx';
 import { useInstall } from '../../install/useInstall.ts';
 import { useNavigation } from '../../shell/navigation.ts';
+import { ProblemNote } from '../../shell/ProblemNote.tsx';
+import type { Texts } from '../../texts/en.ts';
 import { useTexts } from '../../texts/index.tsx';
 import { useRequest } from '../../useRequest.ts';
 import { AddressForm } from '../home/ServerPanel.tsx';
-import { LAUNCHER_IDS, type LauncherId, type LauncherScan } from '../../../shared/types.ts';
+import {
+  LAUNCHER_IDS,
+  type ActionProblem,
+  type ExistingInstallView,
+  type InstanceLoader,
+  type InstanceView,
+  type LauncherId,
+  type LauncherScan,
+  type PackNeeds,
+  type Settings,
+} from '../../../shared/types.ts';
 
 type Step = 'launcher' | 'server' | 'install';
 const STEPS: readonly Step[] = ['launcher', 'server', 'install'];
@@ -28,12 +41,16 @@ export function Setup() {
   const t = useTexts();
   const { open } = useNavigation();
   const { settings, updateSettings, pack } = useAppData();
-  const [step, setStep] = useState<Step>('launcher');
-  const [where, setWhere] = useState<Where | null>(null);
-  const install = useInstall(() => {
+  const install = useInstall('setup', () => {
     pack.reload();
     void getSettings().then(updateSettings);
   });
+  // An install started here goes on while the player is on other pages; back here, it shows as it is.
+  const started = install.choice?.kind === 'install' ? install.choice : null;
+  const [step, setStep] = useState<Step>(started === null ? 'launcher' : 'install');
+  const [where, setWhere] = useState<Where | null>(
+    started === null ? null : { launcher: started.launcher, gameDir: started.gameDir },
+  );
 
   const startInstall = (to: Where) => {
     setStep('install');
@@ -60,6 +77,11 @@ export function Setup() {
           onContinue={(picked) => {
             setWhere(picked);
             setStep('server');
+          }}
+          onUsed={(saved) => {
+            updateSettings(saved);
+            pack.reload();
+            open('home');
           }}
         />
       )}
@@ -153,14 +175,19 @@ export function Setup() {
 function LauncherStep({
   initial,
   onContinue,
+  onUsed,
 }: {
   initial: Where | null;
   onContinue: (where: Where) => void;
+  /** The player chose the install the app found: its settings now point there. */
+  onUsed: (settings: Settings) => void;
 }) {
   const t = useTexts();
   const scan = useRequest(findLaunchers);
   const [picked, setPicked] = useState<LauncherId | null>(initial?.launcher ?? null);
   const [folder, setFolder] = useState<string | null>(initial?.gameDir ?? null);
+  // What the picked folder's instance says about NeoForge; null when the app can't tell.
+  const [loader, setLoader] = useState<InstanceLoader | null>(null);
   const [folderProblem, setFolderProblem] = useState<string | null>(null);
   const found = scan.value;
 
@@ -189,8 +216,25 @@ function LauncherStep({
     setFolderProblem(null);
     const answer = await pickGameFolder();
     if (answer === null) return;
-    if (answer.ok) setFolder(answer.gameDir);
-    else setFolderProblem(t.setup.folderProblems[answer.problem]);
+    if (answer.ok) {
+      setFolder(answer.gameDir);
+      setLoader(answer.loader);
+    } else {
+      setFolderProblem(t.setup.folderProblems[answer.problem]);
+    }
+  };
+
+  const takeFolder = (to: {
+    launcher: LauncherId;
+    gameDir: string;
+    loader: InstanceLoader | null;
+  }) => {
+    setPicked(to.launcher);
+    setFolderProblem(null);
+    if (to.launcher === 'other') {
+      setFolder(to.gameDir);
+      setLoader(to.loader);
+    }
   };
 
   return (
@@ -198,6 +242,17 @@ function LauncherStep({
       <h1 className={styles.title}>{t.setup.launcherTitle}</h1>
       <p className={styles.lead}>{t.setup.launcherLead}</p>
       <div className={styles.body}>
+        {found.existing.found === 'installed' && (
+          <Existing existing={found.existing} onUsed={onUsed} />
+        )}
+        {found.existing.found === 'played' && (
+          <Played
+            folders={found.existing.folders}
+            onPick={(to) => {
+              takeFolder({ ...to, loader: null });
+            }}
+          />
+        )}
         {noneFound && (
           <Status tone="warning">
             {t.setup.noneFound.before}
@@ -232,24 +287,26 @@ function LauncherStep({
               </Button>
             </div>
             {folderProblem !== null && <Status tone="warning">{folderProblem}</Status>}
+            {folder !== null && found.needs !== null && (
+              <LoaderCheck loader={loader} needs={found.needs} />
+            )}
             {found.instances.length > 0 && (
-              <>
-                <p className={styles.note}>{t.setup.instances}</p>
-                <ul className={styles.instances}>
+              <Panel title={t.setup.instances} count={found.instances.length} size="short" flush>
+                <ul className="panel-rows">
                   {found.instances.map((instance) => (
-                    <li key={instance.gameDir}>
+                    <li key={instance.gameDir} className={styles.instance}>
                       <TextButton
                         onClick={() => {
-                          setFolder(instance.gameDir);
-                          setFolderProblem(null);
+                          takeFolder({ ...instance, launcher: 'other' });
                         }}
                       >
                         {instance.name}
                       </TextButton>
+                      <span className={styles.instanceDetail}>{instanceDetail(t, instance)}</span>
                     </li>
                   ))}
                 </ul>
-              </>
+              </Panel>
             )}
           </div>
         )}
@@ -274,6 +331,115 @@ function LauncherStep({
       </div>
     </>
   );
+}
+
+/** The install the app found: the way to look after it where it is, instead of installing again. */
+function Existing({
+  existing,
+  onUsed,
+}: {
+  existing: Extract<ExistingInstallView, { found: 'installed' }>;
+  onUsed: (settings: Settings) => void;
+}) {
+  const t = useTexts();
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState<ActionProblem | null>(null);
+
+  const adopt = async () => {
+    setBusy(true);
+    setProblem(null);
+    try {
+      const outcome = await adoptExistingInstall(existing.gameDir);
+      if (outcome.ok) onUsed(outcome.value);
+      else setProblem(outcome.problem);
+    } catch {
+      setProblem('unknown');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <section aria-labelledby="existing-heading" className={styles.existing}>
+      <h2 id="existing-heading" className={styles.existingHeading}>
+        {t.setup.existing.installed(existing.version)}
+      </h2>
+      <span className={styles.mono}>{t.setup.existing.folder(existing.gameDir)}</span>
+      <span className={styles.note}>
+        {t.setup.existing.launcher(t.setup.launchers[existing.launcher])}
+      </span>
+      <div className={styles.actions}>
+        <Button
+          tone="primary"
+          disabled={busy}
+          onClick={() => {
+            void adopt();
+          }}
+        >
+          {t.setup.existing.use}
+        </Button>
+        <span className={styles.note}>{t.setup.existing.orAgain}</span>
+      </div>
+      {problem !== null && <ProblemNote problem={problem} />}
+    </section>
+  );
+}
+
+/** Folders the pack was played in, without the pack's record: installing into one keeps what it holds. */
+function Played({
+  folders,
+  onPick,
+}: {
+  folders: { gameDir: string; launcher: LauncherId }[];
+  onPick: (to: { gameDir: string; launcher: LauncherId }) => void;
+}) {
+  const t = useTexts();
+  return (
+    <Panel title={t.setup.existing.played} count={folders.length} size="short" flush>
+      <p className="panel-note">{t.setup.existing.playedNote}</p>
+      <ul className="panel-rows">
+        {folders.map((folder) => (
+          <li key={folder.gameDir} className={styles.instance}>
+            <TextButton
+              onClick={() => {
+                onPick(folder);
+              }}
+            >
+              <span className={styles.mono}>{folder.gameDir}</span>
+            </TextButton>
+            <span className={styles.instanceDetail}>{t.setup.launchers[folder.launcher]}</span>
+          </li>
+        ))}
+      </ul>
+    </Panel>
+  );
+}
+
+/** Whether the picked instance has the NeoForge the pack needs, or what it must have when the app can't tell. */
+function LoaderCheck({ loader, needs }: { loader: InstanceLoader | null; needs: PackNeeds }) {
+  const t = useTexts();
+  const c = t.setup.loader;
+  if (loader === null)
+    return <p className={styles.note}>{c.needs(needs.neoForge, needs.minecraft)}</p>;
+  if (loader.neoForge === needs.neoForge) {
+    return <Status tone="good">{c.right(needs.neoForge)}</Status>;
+  }
+  return (
+    <Status tone="warning">
+      {loader.neoForge === null
+        ? c.missing(needs.neoForge, needs.minecraft)
+        : c.wrong(loader.neoForge, needs.neoForge)}
+    </Status>
+  );
+}
+
+/** Which launcher an instance belongs to, and its NeoForge when the launcher says. */
+function instanceDetail(t: Texts, instance: InstanceView): string {
+  const launcher = t.setup.instanceLaunchers[instance.launcher];
+  if (instance.loader === null) return launcher;
+  return instance.loader.neoForge === null
+    ? t.setup.loader.listNone(launcher)
+    : t.setup.loader.listVersion(launcher, instance.loader.neoForge);
 }
 
 function launcherDetail(

@@ -9,7 +9,7 @@ import { execFile, spawn } from 'node:child_process';
 import { access, chmod, constants, copyFile, mkdir, readdir, rename, rm } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { promisify } from 'node:util';
-import type { Http } from '../http.ts';
+import { HttpError, type Http } from '../http.ts';
 import { fileMatches } from '../install/hash.ts';
 import type { Log } from '../log.ts';
 import { RELEASE_LIST_URL } from '../pack/releases.ts';
@@ -21,7 +21,7 @@ import {
   type AppRelease,
 } from './release.ts';
 import type { Platform } from '../../shared/types.ts';
-import type { AppUpdateState } from '../../shared/update.ts';
+import type { AppUpdateProblem, AppUpdateState } from '../../shared/update.ts';
 
 /** How this copy of the app was installed, which decides how a new version replaces it. */
 export type AppInstall =
@@ -59,7 +59,10 @@ export interface AppUpdaterOptions {
 
 export interface AppUpdater {
   readonly state: AppUpdateState;
-  /** Looks for a newer version and gets it ready. Never throws: a look that fails is tried again at the next. */
+  /**
+   * Looks for a newer version and gets it ready. Never throws: a look that fails ends in the 'failed' state, and
+   * is tried again at the next.
+   */
   check(): Promise<AppUpdateState>;
   /**
    * Starts putting the ready version in; the app must close right after. With `restart`, the new version starts
@@ -120,7 +123,7 @@ export function createAppUpdater(options: AppUpdaterOptions): AppUpdater {
     const release = findNewestAppRelease(list, current);
     if (release === null) {
       await clearDownloads(folder, null);
-      set({ state: 'idle' });
+      set({ state: 'current' });
       return;
     }
     const manual = () => {
@@ -139,9 +142,9 @@ export function createAppUpdater(options: AppUpdaterOptions): AppUpdater {
       manual();
       return;
     }
-    const hex = parseChecksums(await http.getText(sums.url, { maxBytes: 64 * 1024 })).get(
-      file.name,
-    );
+    const hex = parseChecksums(
+      await http.getText(sums.url, { maxBytes: 64 * 1024, retry: true }),
+    ).get(file.name);
     if (hex === undefined) {
       log.warn(`${CHECKSUMS_FILE} of app ${release.version} doesn't list ${file.name}`);
       manual();
@@ -220,10 +223,15 @@ export function createAppUpdater(options: AppUpdaterOptions): AppUpdater {
 
     check() {
       if (install === null || ready !== null) return Promise.resolve(state);
+      if (looking === null) set({ state: 'checking' });
       looking ??= look(install)
         .catch((error: unknown) => {
           log.warn("Couldn't update the app", error);
-          set({ state: 'idle' });
+          set({
+            state: 'failed',
+            problem: updateProblem(error),
+            retryAt: error instanceof HttpError ? error.retryAt : null,
+          });
         })
         .then(() => state)
         .finally(() => {
@@ -263,6 +271,29 @@ export function createAppUpdater(options: AppUpdaterOptions): AppUpdater {
       }
     },
   };
+}
+
+/** What a failed look or download means for the player. */
+function updateProblem(error: unknown): AppUpdateProblem {
+  if (error instanceof HttpError) {
+    switch (error.problem) {
+      case 'offline':
+      case 'status':
+        return 'offline';
+      case 'rate-limited':
+        return 'rate-limited';
+      case 'damaged':
+      case 'too-big':
+        return 'damaged';
+      case 'disk':
+        return 'disk';
+      default:
+        return 'unknown';
+    }
+  }
+  const code = error instanceof Error && 'code' in error ? error.code : null;
+  if (code === 'ENOSPC' || code === 'EACCES' || code === 'EPERM' || code === 'EROFS') return 'disk';
+  return 'unknown';
 }
 
 /** Whether a new version can take this copy's place. */

@@ -62,6 +62,14 @@ export const ja: Texts = {
   },
 
   problems: {
+    'rate-limited':
+      'GitHub がこの接続からのリクエストを一時的に制限しています。しばらくしてから再試行してください。制限は 1 時間以内に解除されます。',
+    'needs-newer-app':
+      'この Mod パックのバージョンには、より新しいアプリが必要です。先にアプリを更新してから、再試行してください。',
+    'bad-release':
+      'GitHub 上の Mod パックのリリースが不完全または破損しているため、インストールできません。しばらくしてから再試行してください。',
+    'cant-tell':
+      'Minecraft が実行中かどうかをアプリで判別できません。ゲームを閉じてから、閉じたことを確認してください。',
     'game-running':
       'Minecraft が実行中です。ゲームは終了時に設定を上書きするため、先に閉じる必要があります。',
     'launcher-running':
@@ -105,6 +113,22 @@ export const ja: Texts = {
   },
 
   appUpdate: {
+    check: 'アプリの更新を確認',
+    checkAgain: 'もう一度確認',
+    checking: 'アプリの更新を確認しています',
+    current: 'アプリは最新です。',
+    downloading: (version, percent) => `アプリ ${version} をダウンロードしています: ${percent}%`,
+    downloadingAny: (version) => `アプリ ${version} をダウンロードしています`,
+    failed: {
+      offline: 'アプリの更新を確認できませんでした。GitHub に接続できません。',
+      'rate-limited':
+        'アプリの更新を確認できませんでした。GitHub がリクエストを一時的に制限しています。',
+      damaged: 'アプリの更新ファイルが破損していました。次回の確認時にもう一度ダウンロードします。',
+      disk: 'アプリの更新を保存できませんでした。ディスクの空き容量を確認してください。',
+      unknown: 'アプリの更新に失敗しました。アプリは後でもう一度試します。',
+    },
+    limitedUntil: (time) =>
+      `アプリの更新を確認できませんでした。GitHub が ${time} までリクエストを制限しています。`,
     ready: (version) => `アプリ ${version} をインストールできます。`,
     restart: '再起動してアップデート',
     out: (version) => `アプリ ${version} が利用可能です。`,
@@ -112,6 +136,37 @@ export const ja: Texts = {
   },
 
   launcher,
+  /** The window's title: the page, then the app. */
+  windowTitle: (page) => `${page} - CosmioCraft`,
+  jobs: {
+    kinds: {
+      install: 'パックをインストール中',
+      update: 'パックをアップデート中',
+      repair: 'パックを修復中',
+      reinstall: 'パックを再インストール中',
+      extras: '追加 Mod を変更中',
+      uninstall: 'パックをアンインストール中',
+      cleanup: '古いファイルを整理中',
+      settings: 'ゲームの変更を保存中',
+    },
+    withPercent: (name, percent) => `${name}、${percent}%`,
+    closeStops: (job) => `${job}。今アプリを閉じると中止されます。`,
+    closeWaits: (job) => `${job}。もう中止できないため、完了後にアプリが閉じます。`,
+    stopAndClose: '中止して閉じる',
+    closeWhenDone: '完了後に閉じる',
+    keepOpen: 'アプリを開いたままにする',
+    closing: '完了したらすぐにアプリが閉じます。',
+  },
+  broken: {
+    title: 'このページは動作を停止しました',
+    about: '表示中に問題が発生しました。アプリの他の部分は引き続き使えます。',
+    home: 'ホームへ',
+    again: 'もう一度表示',
+  },
+  gameCheck: {
+    closed: 'Minecraft は閉じています',
+    retryNow: 'もう一度変更を実行してください。',
+  },
 
   keyNames: {
     notSet: '未割り当て',
@@ -205,6 +260,20 @@ export const ja: Texts = {
   },
 
   home: {
+    rateLimited:
+      'GitHub がこの接続からのリクエストを一時的に制限しています。新しい Mod パックが公開されている可能性があります。アプリは後でもう一度確認します。',
+    rateLimitedUntil: (time) =>
+      `GitHub がこの接続からのリクエストを ${time} まで制限しています。新しい Mod パックが公開されている可能性があります。`,
+    needsNewerApp: (version, app) =>
+      `CosmioCraft ${version} にはアプリ ${app} 以降が必要です。先にアプリを更新してください。更新の準備ができるとサイドバーに表示されます。`,
+    needsNewerAppAny: (version) =>
+      `CosmioCraft ${version} には、より新しいアプリが必要です。先にアプリを更新してください。更新の準備ができるとサイドバーに表示されます。`,
+    badRelease: (version) =>
+      `CosmioCraft ${version} は GitHub にありますが、ファイルが不完全または破損しているため、まだインストールできません。`,
+    badReleaseAny:
+      'GitHub 上の最新の Mod パックのリリースが不完全または破損しているため、まだインストールできません。',
+    cacheDisk:
+      'アプリのキャッシュフォルダーに書き込めないため、最新の Mod パックを読み込めません。ディスクの空き容量を確認してください。',
     checking: 'Mod パックを確認中',
     failed: 'Mod パックの確認に失敗',
     failedLead: 'ゲームフォルダーを読み込めませんでした。',
@@ -272,6 +341,11 @@ export const ja: Texts = {
   },
 
   install: {
+    removedBackups: {
+      windows: (names) => `mods フォルダーの古いバックアップをごみ箱に移動しました: ${list(names)}`,
+      mac: (names) => `mods フォルダーの古いバックアップをゴミ箱に移動しました: ${list(names)}`,
+      linux: (names) => `mods フォルダーの古いバックアップをゴミ箱に移動しました: ${list(names)}`,
+    },
     preparing: '必要な変更を確認中',
     steps: {
       'pack-data': 'Mod パックのデータをダウンロード中',
@@ -324,6 +398,35 @@ export const ja: Texts = {
   },
 
   setup: {
+    existing: {
+      installed: (version) =>
+        `CosmioCraft ${version} はこのコンピューターにすでにインストールされています。`,
+      folder: (folder) => `ゲームフォルダー: ${folder}`,
+      launcher: (name) => `ランチャー: ${name}`,
+      use: 'このインストールを使う',
+      orAgain:
+        'アプリはその場所のまま管理します。もう一度セットアップする場合は下から選んでください。',
+      played: 'パックがプレイされたフォルダー',
+      playedNote: 'このいずれかにインストールすると、ワールドと設定はそのまま残ります。',
+    },
+    instanceLaunchers: {
+      prism: 'Prism Launcher',
+      curseforge: 'CurseForge',
+      modrinth: 'Modrinth App',
+      sklauncher4: 'SKlauncher 4',
+    },
+    loader: {
+      right: (version) =>
+        `このインスタンスには、パックに必要な NeoForge ${version} が入っています。`,
+      missing: (neoForge, minecraft) =>
+        `このインスタンスには NeoForge がありません。先にランチャーで Minecraft ${minecraft} 用の NeoForge ${neoForge} を追加してください。`,
+      wrong: (has, neoForge) =>
+        `このインスタンスの NeoForge は ${has} ですが、パックには NeoForge ${neoForge} が必要です。先にランチャーで変更してください。`,
+      needs: (neoForge, minecraft) =>
+        `インスタンスには Minecraft ${minecraft} と NeoForge ${neoForge} が必要です。`,
+      listVersion: (launcher, version) => `${launcher}、NeoForge ${version}`,
+      listNone: (launcher) => `${launcher}、NeoForge なし`,
+    },
     steps: { launcher: 'ランチャー', server: 'サーバー', install: 'インストール' },
     stepsLabel: 'セットアップの手順',
     looking: 'ランチャーを検索中',
@@ -354,7 +457,7 @@ export const ja: Texts = {
     pickFolder: 'インスタンスのフォルダーを選択',
     pickAnother: '別のフォルダーを選択',
     picked: (folder) => `インストール先：${folder}`,
-    instances: 'このコンピューターで見つかったインスタンス：',
+    instances: 'このコンピューターで見つかったインスタンス',
     folderProblems: {
       'not-found': 'そのフォルダーは存在しません。',
       'not-a-folder': 'このパスはフォルダーではなく、ファイルです。',
@@ -446,6 +549,7 @@ export const ja: Texts = {
     version: 'バージョン',
     fix: 'メンテナンス',
     cleanup: {
+      listTitle: '見つかった残りファイル',
       name: '古いファイルの整理',
       about:
         '以前のインストールで残ったファイルを検索します。対象は、ダウンロードしたリリース、補助スクリプト、一時ファイル、古い PowerShell メニュー、余分なランチャーの起動構成です。',
@@ -675,6 +779,7 @@ export const ja: Texts = {
   },
 
   guide: {
+    cached: (version) => `アプリが最後にダウンロードした CosmioCraft ${version} の内容です。`,
     title: 'Mod パックガイド',
     loading: 'Mod パックのデータを読み込み中',
     offline:

@@ -42,7 +42,9 @@ function makePack() {
       side: 'both',
       status: m.extra ? 'optional' : 'included',
       requires: m.requires,
-      notes: m.extra ? 'An extra.' : '',
+      notes: m.extra ? 'A maintainer note, never shown.' : '',
+      about: m.extra ? 'Adds a thing to try.' : '',
+      about_es: m.extra ? 'Agrega algo para probar.' : '',
     };
   });
   const data = packDataFromTexts(
@@ -94,6 +96,7 @@ async function setUp() {
     computer: { totalMemoryBytes: 16 * GB, cpuCores: 8 },
     now: () => new Date(2026, 11, 6, 12, 0, 0),
     freeBytes: () => Promise.resolve(null),
+    trash: (path) => rm(path, { recursive: true, force: true }),
   };
   const emit = vi.fn();
   const showItem = vi.fn();
@@ -131,7 +134,12 @@ async function setUp() {
 describe('installing from the screens', () => {
   it('previews, installs with the chosen extra, and remembers the game folder', async () => {
     const { handlers, instance, settings, emit } = await setUp();
-    expect(await handlers['setup:pick-folder']()).toEqual({ ok: true, gameDir: instance });
+    // A Prism Launcher instance without mmc-pack.json: the app can't tell its NeoForge.
+    expect(await handlers['setup:pick-folder']()).toEqual({
+      ok: true,
+      gameDir: instance,
+      loader: null,
+    });
 
     const preview = await handlers['install:prepare']({
       kind: 'install',
@@ -149,7 +157,11 @@ describe('installing from the screens', () => {
       problems: [],
     });
     expect(preview.value.extraChoices).toEqual([
-      expect.objectContaining({ slug: 'gamma', note: 'An extra.', chosen: false }),
+      expect.objectContaining({
+        slug: 'gamma',
+        about: { en: 'Adds a thing to try.', es: 'Agrega algo para probar.' },
+        chosen: false,
+      }),
     ]);
 
     const result = await handlers['install:run']({ extras: ['gamma'] });
@@ -172,6 +184,42 @@ describe('installing from the screens', () => {
     expect(fewer).toMatchObject({ ok: true, value: { move: 1 } });
     expect(await handlers['install:run']({})).toMatchObject({ ok: true });
     expect((await readdir(join(instance, 'mods'))).sort()).toEqual(['alpha.jar', 'beta.jar']);
+  });
+
+  it('finds the pack where it is already installed, and looks after it there', async () => {
+    const { handlers, instance, settings } = await setUp();
+    const before = await handlers['setup:launchers']();
+    expect(before.existing).toEqual({ found: 'none' });
+    expect(before.needs).toEqual({ minecraft: '1.21.1', neoForge: '21.1.267' });
+
+    await handlers['install:prepare']({
+      kind: 'install',
+      launcher: 'other',
+      gameDir: instance,
+      extras: [],
+    });
+    await handlers['install:run']({});
+    expect((await handlers['setup:launchers']()).existing).toEqual({
+      found: 'installed',
+      gameDir: instance,
+      launcher: 'other',
+      version: '1.0.0',
+    });
+
+    // As if the app had never installed it: the folder is taken as it is, with the launcher its record names.
+    await settings.update({ gameDir: null, launcher: null });
+    const used = await handlers['setup:use-existing'](instance);
+    expect(used).toMatchObject({ ok: true, value: { gameDir: instance, launcher: 'other' } });
+    expect(settings.current).toMatchObject({ gameDir: instance, launcher: 'other' });
+
+    // A folder without the pack's record is never taken.
+    const empty = join(instance, '..', 'empty');
+    await mkdir(empty, { recursive: true });
+    expect(await handlers['setup:use-existing'](empty)).toEqual({
+      ok: false,
+      problem: 'not-installed',
+    });
+    expect(() => handlers['setup:use-existing'](42 as unknown as string)).toThrow('Not a folder');
   });
 
   it('reinstalls from scratch, brings the worlds and extras back, and removes the old folder later', async () => {

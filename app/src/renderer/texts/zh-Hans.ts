@@ -62,6 +62,10 @@ export const zhHans: Texts = {
   },
 
   problems: {
+    'rate-limited': 'GitHub 暂时限制了来自此连接的请求。稍后重试；限制会在一小时内解除。',
+    'needs-newer-app': '此整合包版本需要更新版本的应用。先更新应用，然后重试。',
+    'bad-release': 'GitHub 上的整合包发布版本不完整或已损坏，无法安装。稍后重试。',
+    'cant-tell': '应用无法判断 Minecraft 是否正在运行。关闭游戏，然后确认游戏已关闭。',
     'game-running': 'Minecraft 正在运行。先关闭游戏：游戏关闭时会覆盖自身设置。',
     'launcher-running': '启动器正在运行。先关闭启动器：启动器关闭时会覆盖自身设置。',
     busy: '安装或更新正在进行，需等待其完成。',
@@ -93,6 +97,20 @@ export const zhHans: Texts = {
   },
 
   appUpdate: {
+    check: '检查应用更新',
+    checkAgain: '再次检查',
+    checking: '正在检查应用更新',
+    current: '应用已是最新版本。',
+    downloading: (version, percent) => `正在下载应用 ${version}：${percent}%`,
+    downloadingAny: (version) => `正在下载应用 ${version}`,
+    failed: {
+      offline: '无法检查应用更新：无法连接 GitHub。',
+      'rate-limited': '无法检查应用更新：GitHub 暂时限制了请求。',
+      damaged: '下载的应用更新已损坏。下次检查时会重新下载。',
+      disk: '无法保存应用更新。检查磁盘可用空间。',
+      unknown: '应用更新失败。应用稍后会再试。',
+    },
+    limitedUntil: (time) => `无法检查应用更新：GitHub 在 ${time} 之前限制请求。`,
     ready: (version) => `应用 ${version} 已可安装。`,
     restart: '重启以更新',
     out: (version) => `应用 ${version} 已发布。`,
@@ -100,6 +118,37 @@ export const zhHans: Texts = {
   },
 
   launcher,
+  /** The window's title: the page, then the app. */
+  windowTitle: (page) => `${page} - CosmioCraft`,
+  jobs: {
+    kinds: {
+      install: '正在安装整合包',
+      update: '正在更新整合包',
+      repair: '正在修复整合包',
+      reinstall: '正在重新安装整合包',
+      extras: '正在更改可选模组',
+      uninstall: '正在卸载整合包',
+      cleanup: '正在清理旧文件',
+      settings: '正在保存对游戏的更改',
+    },
+    withPercent: (name, percent) => `${name}，${percent}%`,
+    closeStops: (job) => `${job}。现在关闭应用会中止此操作。`,
+    closeWaits: (job) => `${job}。此操作已无法中止，应用会在完成后关闭。`,
+    stopAndClose: '中止并关闭',
+    closeWhenDone: '完成后关闭',
+    keepOpen: '保持应用打开',
+    closing: '此操作完成后应用会立即关闭。',
+  },
+  broken: {
+    title: '此页面已停止工作',
+    about: '显示此页面时出错。应用的其余部分仍可正常使用。',
+    home: '前往主页',
+    again: '重新显示',
+  },
+  gameCheck: {
+    closed: 'Minecraft 已关闭',
+    retryNow: '现在重试此更改。',
+  },
 
   keyNames: {
     notSet: '未指定',
@@ -193,6 +242,16 @@ export const zhHans: Texts = {
   },
 
   home: {
+    rateLimited: 'GitHub 暂时限制了来自此连接的请求；可能有更新的整合包。应用稍后会再次检查。',
+    rateLimitedUntil: (time) => `GitHub 在 ${time} 之前限制来自此连接的请求；可能有更新的整合包。`,
+    needsNewerApp: (version, app) =>
+      `CosmioCraft ${version} 需要 ${app} 或更高版本的应用。先更新应用；更新就绪时侧边栏会显示。`,
+    needsNewerAppAny: (version) =>
+      `CosmioCraft ${version} 需要更新版本的应用。先更新应用；更新就绪时侧边栏会显示。`,
+    badRelease: (version) =>
+      `GitHub 上有 CosmioCraft ${version}，但其文件不完整或已损坏，暂时无法安装。`,
+    badReleaseAny: 'GitHub 上最新的整合包发布版本不完整或已损坏，暂时无法安装。',
+    cacheDisk: '无法写入应用的缓存文件夹，因此无法读取最新的整合包。检查磁盘可用空间。',
     checking: '正在检查整合包',
     failed: '整合包检查失败',
     failedLead: '无法读取游戏文件夹。',
@@ -258,6 +317,11 @@ export const zhHans: Texts = {
   },
 
   install: {
+    removedBackups: {
+      windows: (names) => `mods 文件夹的旧备份已移至回收站：${list(names)}。`,
+      mac: (names) => `mods 文件夹的旧备份已移至废纸篓：${list(names)}。`,
+      linux: (names) => `mods 文件夹的旧备份已移至废纸篓：${list(names)}。`,
+    },
     preparing: '正在检查所需更改',
     steps: {
       'pack-data': '正在下载整合包数据',
@@ -302,6 +366,31 @@ export const zhHans: Texts = {
   },
 
   setup: {
+    existing: {
+      installed: (version) => `此电脑上已安装 CosmioCraft ${version}。`,
+      folder: (folder) => `游戏文件夹：${folder}`,
+      launcher: (name) => `启动器：${name}`,
+      use: '使用此安装',
+      orAgain: '应用会在原位置管理它。也可以在下方重新设置。',
+      played: '玩过此整合包的文件夹',
+      playedNote: '安装到其中一个文件夹会保留其中的世界和设置。',
+    },
+    instanceLaunchers: {
+      prism: 'Prism Launcher',
+      curseforge: 'CurseForge',
+      modrinth: 'Modrinth App',
+      sklauncher4: 'SKlauncher 4',
+    },
+    loader: {
+      right: (version) => `此实例已有整合包所需的 NeoForge ${version}。`,
+      missing: (neoForge, minecraft) =>
+        `此实例没有 NeoForge。请先在启动器中为它添加适用于 Minecraft ${minecraft} 的 NeoForge ${neoForge}。`,
+      wrong: (has, neoForge) =>
+        `此实例的 NeoForge 版本为 ${has}，但整合包需要 NeoForge ${neoForge}。请先在启动器中更改。`,
+      needs: (neoForge, minecraft) => `此实例需要 Minecraft ${minecraft} 和 NeoForge ${neoForge}。`,
+      listVersion: (launcher, version) => `${launcher}，NeoForge ${version}`,
+      listNone: (launcher) => `${launcher}，无 NeoForge`,
+    },
     steps: { launcher: '启动器', server: '服务器', install: '安装' },
     stepsLabel: '设置步骤',
     looking: '正在查找启动器',
@@ -328,7 +417,7 @@ export const zhHans: Texts = {
     pickFolder: '选择实例文件夹',
     pickAnother: '选择其他文件夹',
     picked: (folder) => `安装位置：${folder}`,
-    instances: '在此电脑上找到的实例：',
+    instances: '在此电脑上找到的实例',
     folderProblems: {
       'not-found': '该文件夹不存在。',
       'not-a-folder': '该路径是文件，不是文件夹。',
@@ -413,6 +502,7 @@ export const zhHans: Texts = {
     version: '版本',
     fix: '维护',
     cleanup: {
+      listTitle: '找到的残留文件',
       name: '清理旧文件',
       about:
         '查找以前安装留下的文件：下载过的发布文件、辅助脚本、临时文件、旧的 PowerShell 菜单，以及启动器中多余的启动配置。',
@@ -612,6 +702,7 @@ export const zhHans: Texts = {
   },
 
   guide: {
+    cached: (version) => `应用上次下载的 CosmioCraft ${version}。`,
     title: '整合包指南',
     loading: '正在读取整合包数据',
     offline: '无法从 GitHub 下载整合包数据。检查网络连接后重试。',

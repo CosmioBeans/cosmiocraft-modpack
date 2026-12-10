@@ -15,7 +15,7 @@ import {
   type AppUpdaterOptions,
   type UpdateProcesses,
 } from '../src/core/app-update/updater.ts';
-import type { Http } from '../src/core/http.ts';
+import { HttpError, type Http } from '../src/core/http.ts';
 import { RELEASE_LIST_URL } from '../src/core/pack/releases.ts';
 import { appUpdateHandlers } from '../src/core/service/app-update.ts';
 import { createTasks } from '../src/core/tasks.ts';
@@ -127,7 +127,7 @@ async function updater(setup: Setup) {
   });
   const download = vi.fn<Http['download']>(async (_url, file, options) => {
     // Like the real download: the file arrives only when its checksum matches.
-    if (sha256(content) !== options.hash.hex) throw new Error('damaged');
+    if (sha256(content) !== options.hash.hex) throw new HttpError('damaged', 'damaged');
     await mkdir(join(file, '..'), { recursive: true });
     await writeFile(file, content);
     options.onProgress?.(content.length, content.length);
@@ -172,7 +172,7 @@ describe('the app updating itself', () => {
     expect(await app.check()).toEqual({ state: 'ready', version: '0.2.1' });
     expect(download).toHaveBeenCalledTimes(1);
     expect(download.mock.calls[0]?.[0]).toBe(`${DOWNLOAD}/app-v0.2.1/CosmioCraft-Setup.exe`);
-    expect(states.map((s) => s.state)).toEqual(['downloading', 'downloading', 'ready']);
+    expect(states.map((s) => s.state)).toEqual(['checking', 'downloading', 'downloading', 'ready']);
 
     // A ready version waits for the restart; it isn't looked for again.
     await app.check();
@@ -209,7 +209,7 @@ describe('the app updating itself', () => {
       install: { kind: 'windows' },
       sums: `${'0'.repeat(64)}  CosmioCraft-Setup.exe\n`,
     });
-    expect(await app.check()).toEqual({ state: 'idle' });
+    expect(await app.check()).toEqual({ state: 'failed', problem: 'damaged', retryAt: null });
     expect(app.install(true)).toBeNull();
     expect(log.warn).toHaveBeenCalled();
   });
@@ -220,7 +220,7 @@ describe('the app updating itself', () => {
       list: [release('0.2.0')],
     });
     await mkdir(join(folder, '0.2.0'), { recursive: true });
-    expect(await app.check()).toEqual({ state: 'idle' });
+    expect(await app.check()).toEqual({ state: 'current' });
     expect(download).not.toHaveBeenCalled();
     expect(await readdir(folder)).toEqual([]);
   });
@@ -286,6 +286,40 @@ describe('the app updating itself', () => {
     expect(await readdir(join(file, '..'))).toEqual(['CosmioCraft.AppImage']);
     expect(await readdir(folder)).toEqual([]);
     expect(app.install(true)).toEqual({ relaunch: file });
+  });
+
+  it('says why a look failed, and looks again when asked', async () => {
+    const { app, getText, states } = await updater({ install: { kind: 'windows' } });
+    getText.mockImplementationOnce(() => Promise.reject(new HttpError('offline', 'no answer')));
+    expect(await app.check()).toEqual({ state: 'failed', problem: 'offline', retryAt: null });
+    getText.mockImplementationOnce(() =>
+      Promise.reject(new HttpError('rate-limited', 'limited', { status: 403, retryAt: 1_800_000 })),
+    );
+    expect(await app.check()).toEqual({
+      state: 'failed',
+      problem: 'rate-limited',
+      retryAt: 1_800_000,
+    });
+    expect(await app.check()).toEqual({ state: 'ready', version: '0.2.1' });
+    expect(states.map((s) => s.state)).toEqual([
+      'checking',
+      'failed',
+      'checking',
+      'failed',
+      'checking',
+      'downloading',
+      'downloading',
+      'ready',
+    ]);
+  });
+
+  it('looks when the player asks, through the service', async () => {
+    const { app } = await updater({ install: { kind: 'windows' }, list: [release('0.2.0')] });
+    const handlers = appUpdateHandlers({ updater: app, restart: vi.fn() }, createTasks(vi.fn()), {
+      info: vi.fn(),
+      warn: vi.fn(),
+    });
+    expect(await handlers['app-update:check']()).toEqual({ state: 'current' });
   });
 
   it('never runs two looks at once', async () => {

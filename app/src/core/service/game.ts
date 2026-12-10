@@ -2,7 +2,9 @@
 // and a way to make sure Minecraft isn't running from it.
 import type { PackDataAccess } from './pack-data.ts';
 import type { UserDirs } from '../game/folders.ts';
-import { ensureClosed, type SystemProbe } from '../game/running.ts';
+import { checkGame, ensureClosed, type SystemProbe } from '../game/running.ts';
+import { putServerInGame } from '../game/server-list.ts';
+import type { Log } from '../log.ts';
 import type { PackData } from '../pack/data.ts';
 import { readInstalledPack } from '../pack/installed.ts';
 import type { SettingsStore } from '../settings.ts';
@@ -23,17 +25,60 @@ export interface GameAccess {
   find(): Promise<GameLookup>;
   /**
    * Throws GameOpenError if Minecraft runs from the folder (or, with launchers, a launcher is open). When the
-   * computer can't tell, the change goes ahead: the old app did the same where it couldn't look.
+   * computer can't tell, it throws GameOpenError 'cant-tell' unless the player said a moment ago that the game is
+   * closed (confirmClosed).
    */
   ensureClosed(gameDir: string, launchers?: boolean): Promise<void>;
+  /** The player says Minecraft and the launchers are closed, after the app couldn't tell. It holds for a while. */
+  confirmClosed(): void;
+  /** Whether the player said so recently enough to count for the change about to start. */
+  closedConfirmed(): boolean;
+  /**
+   * Lists the saved server in the game's server list (servers.dat), once the game is closed: Minecraft writes that
+   * file over when it closes. While it runs, or when the app can't tell, the change waits for the next call; each
+   * look at the pack's status makes one.
+   */
+  putServer(replacing?: string | null): Promise<void>;
+  /** Makes the server list change that waits for the game to close, if one does. */
+  putWaitingServer(): Promise<void>;
 }
+
+/** How long the player's word that the game is closed counts: long enough to press the button again. */
+export const CLOSED_CONFIRMATION_MS = 2 * 60 * 1000;
 
 export function createGameAccess(
   settings: SettingsStore,
   packData: PackDataAccess,
   dirs: UserDirs,
   probe: SystemProbe,
+  log: Log,
+  now: () => number = Date.now,
 ): GameAccess {
+  let confirmedAt: number | null = null;
+  /** A server list change that waits for the game to close: the address it replaces. */
+  let waiting: { replacing: string | null } | null = null;
+
+  const closedConfirmed = () =>
+    confirmedAt !== null && now() - confirmedAt < CLOSED_CONFIRMATION_MS;
+
+  async function putServer(replacing: string | null = null): Promise<void> {
+    const { gameDir, serverAddress } = settings.current;
+    // The first address a change replaced is the one in the file.
+    const change = { replacing: waiting === null ? replacing : waiting.replacing };
+    if (gameDir === null || serverAddress === null) {
+      waiting = null;
+      return;
+    }
+    const game = await checkGame(dirs.platform, gameDir, probe).catch(() => null);
+    if (game?.state !== 'closed') {
+      if (waiting === null) log.info('The server list changes once Minecraft is closed');
+      waiting = change;
+      return;
+    }
+    waiting = null;
+    await putServerInGame(gameDir, serverAddress, log, change.replacing);
+  }
+
   return {
     async find() {
       const { gameDir } = settings.current;
@@ -46,6 +91,18 @@ export function createGameAccess(
     },
 
     ensureClosed: (gameDir, launchers = false) =>
-      ensureClosed(dirs, { gameDir, launchers, acceptUnknown: true }, probe),
+      ensureClosed(dirs, { gameDir, launchers, acceptUnknown: closedConfirmed() }, probe),
+
+    confirmClosed() {
+      confirmedAt = now();
+    },
+
+    closedConfirmed,
+
+    putServer,
+
+    async putWaitingServer() {
+      if (waiting !== null) await putServer();
+    },
   };
 }

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import styles from './Sidebar.module.css';
-import { getAppUpdate, onAppUpdate, restartToUpdate } from '../api.ts';
+import { checkAppUpdate, getAppUpdate, onAppUpdate, restartToUpdate } from '../api.ts';
 import { TextButton } from '../design/Button.tsx';
 import { ExternalLink } from '../design/ExternalLink.tsx';
 import { Status } from '../design/Status.tsx';
@@ -9,8 +9,9 @@ import type { ActionProblem } from '../../shared/types.ts';
 import type { AppUpdateState } from '../../shared/update.ts';
 
 /**
- * The app's own update, at the foot of the sidebar. A download says nothing; a version that is ready offers the
- * restart that puts it in. Closing the app puts it in too, so the line never insists.
+ * The app's own update, at the foot of the sidebar: the look the player can ask for, a download as it goes, a
+ * version that is ready with the restart that puts it in, and a look that failed with why. Closing the app puts a
+ * ready version in too, so the line never insists.
  */
 export function AppUpdateLine() {
   const t = useTexts();
@@ -41,7 +42,49 @@ export function AppUpdateLine() {
     }
   };
 
+  const check = (label: string) => (
+    <TextButton
+      onClick={() => {
+        void checkAppUpdate().then(setUpdate);
+      }}
+    >
+      {label}
+    </TextButton>
+  );
+
   switch (update.state) {
+    case 'off':
+      return null;
+    case 'idle':
+      return <div className={styles.update}>{check(t.appUpdate.check)}</div>;
+    case 'checking':
+      return (
+        <div className={styles.update} role="status">
+          <p className={styles.quiet}>{t.appUpdate.checking}</p>
+        </div>
+      );
+    case 'current':
+      return (
+        <div className={styles.update} role="status">
+          <p className={styles.quiet}>{t.appUpdate.current}</p>
+          {check(t.appUpdate.checkAgain)}
+        </div>
+      );
+    case 'downloading': {
+      const percent =
+        update.total === null || update.total <= 0
+          ? null
+          : Math.min(100, Math.floor((update.done / update.total) * 100));
+      return (
+        <div className={styles.update} role="status">
+          <p>
+            {percent === null
+              ? t.appUpdate.downloadingAny(update.version)
+              : t.appUpdate.downloading(update.version, percent)}
+          </p>
+        </div>
+      );
+    }
     case 'ready':
       return (
         <div className={styles.update} role="status">
@@ -64,9 +107,18 @@ export function AppUpdateLine() {
           <ExternalLink href={update.page}>{t.appUpdate.download}</ExternalLink>
         </div>
       );
-    case 'off':
-    case 'idle':
-    case 'downloading':
-      return null;
+    case 'failed':
+      return (
+        <div className={styles.update} role="status">
+          <Status tone="warning">
+            {update.problem === 'rate-limited' && update.retryAt !== null
+              ? t.appUpdate.limitedUntil(
+                  new Intl.DateTimeFormat(t.locale, { timeStyle: 'short' }).format(update.retryAt),
+                )
+              : t.appUpdate.failed[update.problem]}
+          </Status>
+          {check(t.appUpdate.checkAgain)}
+        </div>
+      );
   }
 }

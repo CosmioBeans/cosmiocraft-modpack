@@ -69,6 +69,14 @@ export const pl: Texts = {
   },
 
   problems: {
+    'rate-limited':
+      'GitHub chwilowo ogranicza zapytania z tego połączenia. Spróbuj ponownie później; limit znika w ciągu godziny.',
+    'needs-newer-app':
+      'Ta wersja paczki wymaga nowszej wersji aplikacji. Najpierw zaktualizuj aplikację, a potem spróbuj ponownie.',
+    'bad-release':
+      'Wydanie paczki w serwisie GitHub jest niekompletne lub uszkodzone, więc nie da się go zainstalować. Spróbuj ponownie później.',
+    'cant-tell':
+      'Aplikacja nie może ustalić, czy gra Minecraft jest uruchomiona. Zamknij grę, a potem potwierdź, że jest zamknięta.',
     'game-running':
       'Gra Minecraft jest uruchomiona. Najpierw ją zamknij: przy zamykaniu gra nadpisuje swoje ustawienia.',
     'launcher-running':
@@ -111,6 +119,22 @@ export const pl: Texts = {
   },
 
   appUpdate: {
+    check: 'Sprawdź aktualizacje aplikacji',
+    checkAgain: 'Sprawdź ponownie',
+    checking: 'Sprawdzanie aktualizacji aplikacji',
+    current: 'Aplikacja jest aktualna.',
+    downloading: (version, percent) => `Pobieranie aplikacji w wersji ${version}: ${percent}%`,
+    downloadingAny: (version) => `Pobieranie aplikacji w wersji ${version}`,
+    failed: {
+      offline: 'Nie udało się sprawdzić aktualizacji: nie można połączyć się z serwisem GitHub.',
+      'rate-limited': 'Nie udało się sprawdzić aktualizacji: GitHub chwilowo ogranicza zapytania.',
+      damaged:
+        'Aktualizacja aplikacji dotarła uszkodzona. Zostanie pobrana ponownie przy następnym sprawdzeniu.',
+      disk: 'Nie udało się zapisać aktualizacji aplikacji. Sprawdź wolne miejsce na dysku.',
+      unknown: 'Aktualizacja aplikacji nie powiodła się. Aplikacja spróbuje ponownie później.',
+    },
+    limitedUntil: (time) =>
+      `Nie udało się sprawdzić aktualizacji: GitHub ogranicza zapytania do ${time}.`,
     ready: (version) => `Wersja ${version} aplikacji jest gotowa do instalacji.`,
     restart: 'Uruchom ponownie, aby zaktualizować',
     out: (version) => `Dostępna jest wersja ${version} aplikacji.`,
@@ -118,6 +142,38 @@ export const pl: Texts = {
   },
 
   launcher,
+  /** The window's title: the page, then the app. */
+  windowTitle: (page) => `${page} - CosmioCraft`,
+  jobs: {
+    kinds: {
+      install: 'Instalowanie paczki',
+      update: 'Aktualizowanie paczki',
+      repair: 'Naprawianie paczki',
+      reinstall: 'Ponowne instalowanie paczki',
+      extras: 'Zmienianie dodatków',
+      uninstall: 'Odinstalowywanie paczki',
+      cleanup: 'Porządkowanie starych plików',
+      settings: 'Zapisywanie zmiany w grze',
+    },
+    withPercent: (name, percent) => `${name}, ${percent}%`,
+    closeStops: (job) => `${job}. Zamknięcie aplikacji teraz przerwie tę operację.`,
+    closeWaits: (job) =>
+      `${job}. Tej operacji nie da się już przerwać, więc aplikacja zamknie się po jej zakończeniu.`,
+    stopAndClose: 'Przerwij i zamknij',
+    closeWhenDone: 'Zamknij po zakończeniu',
+    keepOpen: 'Zostaw aplikację otwartą',
+    closing: 'Aplikacja zamknie się zaraz po zakończeniu.',
+  },
+  broken: {
+    title: 'Ta strona przestała działać',
+    about: 'Podczas jej wyświetlania coś poszło nie tak. Reszta aplikacji nadal działa.',
+    home: 'Przejdź do strony Start',
+    again: 'Pokaż ją ponownie',
+  },
+  gameCheck: {
+    closed: 'Minecraft jest zamknięty',
+    retryNow: 'Spróbuj teraz ponownie wprowadzić zmianę.',
+  },
 
   keyNames: {
     notSet: 'Nieprzypisany',
@@ -210,6 +266,20 @@ export const pl: Texts = {
   },
 
   home: {
+    rateLimited:
+      'GitHub chwilowo ogranicza zapytania z tego połączenia; może być dostępna nowsza wersja paczki. Aplikacja sprawdzi to ponownie później.',
+    rateLimitedUntil: (time) =>
+      `GitHub ogranicza zapytania z tego połączenia do ${time}; może być dostępna nowsza wersja paczki.`,
+    needsNewerApp: (version, app) =>
+      `CosmioCraft ${version} wymaga aplikacji w wersji ${app} lub nowszej. Najpierw zaktualizuj aplikację; pasek boczny pokaże, kiedy aktualizacja będzie gotowa.`,
+    needsNewerAppAny: (version) =>
+      `CosmioCraft ${version} wymaga nowszej wersji tej aplikacji. Najpierw zaktualizuj aplikację; pasek boczny pokaże, kiedy aktualizacja będzie gotowa.`,
+    badRelease: (version) =>
+      `CosmioCraft ${version} jest w serwisie GitHub, ale jego pliki są niekompletne lub uszkodzone, więc nie da się go jeszcze zainstalować.`,
+    badReleaseAny:
+      'Najnowsze wydanie paczki w serwisie GitHub jest niekompletne lub uszkodzone, więc nie da się go jeszcze zainstalować.',
+    cacheDisk:
+      'Nie można zapisać w folderze pamięci podręcznej aplikacji, więc nie da się odczytać najnowszej paczki. Sprawdź wolne miejsce na dysku.',
     checking: 'Sprawdzanie paczki',
     failed: 'Nie udało się sprawdzić paczki',
     failedLead: 'Nie udało się odczytać folderu gry.',
@@ -294,6 +364,13 @@ export const pl: Texts = {
   },
 
   install: {
+    removedBackups: {
+      windows: (names) =>
+        `Starsze kopie zapasowe folderu modów przeniesiono do Kosza: ${list(names)}.`,
+      mac: (names) => `Starsze kopie zapasowe folderu modów przeniesiono do Kosza: ${list(names)}.`,
+      linux: (names) =>
+        `Starsze kopie zapasowe folderu modów przeniesiono do Kosza: ${list(names)}.`,
+    },
     preparing: 'Sprawdzanie wymaganych zmian',
     steps: {
       'pack-data': 'Pobieranie danych paczki',
@@ -377,6 +454,33 @@ export const pl: Texts = {
   },
 
   setup: {
+    existing: {
+      installed: (version) => `CosmioCraft ${version} jest już zainstalowany na tym komputerze.`,
+      folder: (folder) => `Folder gry: ${folder}`,
+      launcher: (name) => `Launcher: ${name}`,
+      use: 'Użyj tej instalacji',
+      orAgain:
+        'Aplikacja zajmie się nią tam, gdzie jest. Albo skonfiguruj wszystko od nowa poniżej.',
+      played: 'Foldery, w których grano w paczkę',
+      playedNote: 'Instalacja w jednym z nich zachowuje jego światy i ustawienia.',
+    },
+    instanceLaunchers: {
+      prism: 'Prism Launcher',
+      curseforge: 'CurseForge',
+      modrinth: 'Modrinth App',
+      sklauncher4: 'SKlauncher 4',
+    },
+    loader: {
+      right: (version) => `Ta instancja ma NeoForge ${version}, którego potrzebuje paczka.`,
+      missing: (neoForge, minecraft) =>
+        `Ta instancja nie ma NeoForge. Najpierw dodaj w launcherze NeoForge ${neoForge} dla Minecrafta ${minecraft}.`,
+      wrong: (has, neoForge) =>
+        `Ta instancja ma NeoForge ${has}, ale paczka potrzebuje NeoForge ${neoForge}. Najpierw zmień to w launcherze.`,
+      needs: (neoForge, minecraft) =>
+        `Instancja potrzebuje Minecrafta ${minecraft} z NeoForge ${neoForge}.`,
+      listVersion: (launcher, version) => `${launcher}, NeoForge ${version}`,
+      listNone: (launcher) => `${launcher}, bez NeoForge`,
+    },
     steps: { launcher: 'Launcher', server: 'Serwer', install: 'Instalacja' },
     stepsLabel: 'Kroki konfiguracji',
     looking: 'Szukanie launcherów',
@@ -407,7 +511,7 @@ export const pl: Texts = {
     pickFolder: 'Wybierz folder instancji',
     pickAnother: 'Wybierz inny folder',
     picked: (folder) => `Miejsce instalacji: ${folder}`,
-    instances: 'Instancje znalezione na tym komputerze:',
+    instances: 'Instancje znalezione na tym komputerze',
     folderProblems: {
       'not-found': 'Folder nie istnieje.',
       'not-a-folder': 'Ścieżka wskazuje plik, a nie folder.',
@@ -499,6 +603,7 @@ export const pl: Texts = {
     version: 'Wersja',
     fix: 'Konserwacja',
     cleanup: {
+      listTitle: 'Znalezione pozostałości',
       name: 'Sprzątanie starych plików',
       about:
         'Wyszukuje pliki pozostawione przez wcześniejsze instalacje: pobrane wydania, skrypty pomocnicze, pliki tymczasowe, stare menu PowerShell i zbędne instalacje w launcherze.',
@@ -747,6 +852,7 @@ export const pl: Texts = {
   },
 
   guide: {
+    cached: (version) => `CosmioCraft ${version}, w postaci ostatnio pobranej przez aplikację.`,
     title: 'Przewodnik po paczce',
     loading: 'Odczytywanie danych paczki',
     offline:

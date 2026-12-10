@@ -6,7 +6,7 @@ import { userDirs } from '../src/core/game/folders.ts';
 import { readNbt } from '../src/core/game/nbt.ts';
 import { SERVERS_FILE } from '../src/core/game/server-list.ts';
 import type { SystemProbe } from '../src/core/game/running.ts';
-import type { PackSource } from '../src/core/pack/source.ts';
+import type { LatestPack, PackSource } from '../src/core/pack/source.ts';
 import type { Http } from '../src/core/http.ts';
 import type { InstallEnv } from '../src/core/install/installer.ts';
 import { createService, type ServiceParts } from '../src/core/service.ts';
@@ -43,6 +43,17 @@ async function service(overrides: Partial<ServiceParts> = {}) {
   };
   return { handlers: createService(parts), getText, openLink, settings };
 }
+
+describe('closing while a job runs', () => {
+  it('closes at once when no job runs, and says which job runs', async () => {
+    const closeWindows = vi.fn();
+    const { handlers } = await service({ closeWindows });
+    await expect(handlers['task:current']()).resolves.toBeNull();
+    await expect(handlers['app:close'](false)).resolves.toBeNull();
+    expect(closeWindows).toHaveBeenCalledTimes(1);
+    await expect(handlers['app:close']('yes' as unknown as boolean)).rejects.toThrow();
+  });
+});
 
 describe('the service', () => {
   it('answers every request the screens can send', async () => {
@@ -97,15 +108,58 @@ describe('the service', () => {
     expect(openLink).toHaveBeenCalledWith(page + '/tag/v1.0.2');
   });
 
-  it('asks GitHub at most every ten minutes', async () => {
+  it('asks GitHub at most every ten minutes, and after a failure again a minute later', async () => {
     let now = 0;
-    const { handlers, getText } = await service({ now: () => now });
+    let latest: LatestPack = {
+      data: null,
+      release: null,
+      problem: null,
+      appMin: null,
+      retryAt: null,
+      cached: null,
+    };
+    const loadLatest = vi.fn(() => Promise.resolve(latest));
+    const packSource = { loadLatest } as unknown as PackSource;
+    const { handlers } = await service({ now: () => now, packSource });
     await handlers['pack:status']();
     await handlers['pack:status']();
-    expect(getText).toHaveBeenCalledTimes(1);
+    expect(loadLatest).toHaveBeenCalledTimes(1);
+    now = 5 * 60 * 1000;
+    await handlers['pack:status']();
+    expect(loadLatest).toHaveBeenCalledTimes(1);
     now = 11 * 60 * 1000;
+    latest = { ...latest, problem: 'offline' };
+    expect((await handlers['pack:status']()).latestProblem).toBe('offline');
+    expect(loadLatest).toHaveBeenCalledTimes(2);
+    now += 61 * 1000;
     await handlers['pack:status']();
-    expect(getText).toHaveBeenCalledTimes(2);
+    expect(loadLatest).toHaveBeenCalledTimes(3);
+  });
+
+  it("waits for GitHub's limit to end before asking again", async () => {
+    let now = 0;
+    const loadLatest = vi.fn(() =>
+      Promise.resolve({
+        data: null,
+        release: null,
+        problem: 'rate-limited',
+        appMin: null,
+        retryAt: 30 * 60 * 1000,
+        cached: null,
+      } satisfies LatestPack),
+    );
+    const packSource = { loadLatest } as unknown as PackSource;
+    const { handlers } = await service({ now: () => now, packSource });
+    expect(await handlers['pack:status']()).toMatchObject({
+      latestProblem: 'rate-limited',
+      retryAt: 30 * 60 * 1000,
+    });
+    now = 20 * 60 * 1000;
+    await handlers['pack:status']();
+    expect(loadLatest).toHaveBeenCalledTimes(1);
+    now = 31 * 60 * 1000;
+    await handlers['pack:status']();
+    expect(loadLatest).toHaveBeenCalledTimes(2);
   });
 
   it('checks the saved server address', async () => {

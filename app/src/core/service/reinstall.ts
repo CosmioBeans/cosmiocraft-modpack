@@ -3,9 +3,9 @@
 // stays, listed here, until the player removes it.
 import { resolve } from 'node:path';
 import type { GameAccess } from './game.ts';
+import { packToInstall } from './pack-data.ts';
 import { ActionError, attempt } from './problems.ts';
 import { minecraftDir, samePath, type UserDirs } from '../game/folders.ts';
-import { putServerInGame } from '../game/server-list.ts';
 import { planInstall, runInstall, type InstallEnv } from '../install/installer.ts';
 import { findReinstallBackups, type Trash } from '../install/keep.ts';
 import { currentExtras } from '../install/plan.ts';
@@ -83,7 +83,11 @@ export function reinstallHandlers(parts: ReinstallParts): ReinstallHandlers {
           const chosenLauncher = launcher ?? record.launcher ?? 'official';
           const found = await game.find();
           // The version the game has; the newest when its own data is gone, which is what a broken install needs.
-          const pack: PackData = found.state === 'ready' ? found.pack : await latestPack();
+          // Never an older cached copy in the newest one's place: then the reinstall fails with the reason.
+          const pack: PackData =
+            found.state === 'ready' && found.pack.release.version === record.version
+              ? found.pack
+              : await packToInstall(packSource, undefined, signal);
           // Which extras the game has, read before its folder moves.
           const extras = currentExtras(await readInstallerState(gameDir, log), pack);
           const folder = minecraft();
@@ -109,14 +113,19 @@ export function reinstallHandlers(parts: ReinstallParts): ReinstallHandlers {
               return await runInstall(
                 env,
                 plan,
-                { extras, moveForeign: false, downloadJava: true, closedConfirmed: true },
+                {
+                  extras,
+                  moveForeign: false,
+                  downloadJava: true,
+                  closedConfirmed: game.closedConfirmed(),
+                },
                 report,
                 signal,
               );
             },
             launchers: chosenLauncher !== 'other',
             probe: env.probe,
-            acceptUnknown: true,
+            acceptUnknown: game.closedConfirmed(),
             trash,
             now: now(),
             report,
@@ -126,7 +135,7 @@ export function reinstallHandlers(parts: ReinstallParts): ReinstallHandlers {
             gameDir: result.installed.gameDir,
             launcher: result.installed.launcher,
           });
-          await putServerInGame(result.installed.gameDir, settings.current.serverAddress, log);
+          await game.putServer();
           return {
             version: result.installed.version,
             oldFolder: result.oldFolder,
@@ -153,10 +162,4 @@ export function reinstallHandlers(parts: ReinstallParts): ReinstallHandlers {
       return undefined;
     },
   };
-
-  async function latestPack(): Promise<PackData> {
-    const latest = await packSource.loadLatest();
-    if (latest.data === null) throw new ActionError('offline', 'No pack data at all');
-    return latest.data;
-  }
 }

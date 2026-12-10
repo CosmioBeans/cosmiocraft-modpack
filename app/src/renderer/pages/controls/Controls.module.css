@@ -66,7 +66,7 @@
   border: 0;
   background: none;
   color: var(--text-2);
-  font: 400 16px/1.2 var(--font-body);
+  font: 400 var(--size-body)/1.2 var(--font-body);
   text-align: left;
   cursor: pointer;
 }
@@ -97,7 +97,7 @@
 
 .groupCount {
   color: var(--text-3);
-  font: 500 13px/1 var(--font-mono);
+  font: 500 var(--size-small)/1 var(--font-mono);
 }
 
 /* The search field sits in the list's head: its label is for screen readers only, the hint says what it does. */
@@ -118,7 +118,7 @@
 
 .find input {
   min-height: 36px;
-  font-size: 15px;
+  font-size: var(--size-detail);
 }
 
 .row {
@@ -140,13 +140,13 @@
 .about {
   max-width: 46em;
   color: var(--text-2);
-  font-size: 15px;
+  font-size: var(--size-detail);
   line-height: 1.45;
 }
 
 .note {
   color: var(--text-2);
-  font-size: 14px;
+  font-size: var(--size-note);
   line-height: 1.4;
 }
 
@@ -160,12 +160,12 @@
 
 .plus {
   color: var(--text-3);
-  font-size: 14px;
+  font-size: var(--size-note);
 }
 
 .notSet {
   color: var(--text-3);
-  font-size: 14px;
+  font-size: var(--size-note);
 }
 
 /* A key's caps are the button that records a new key for it. */
@@ -202,14 +202,14 @@
   border-radius: var(--radius);
   background: var(--field);
   color: var(--text);
-  font: 600 15px/1.2 var(--font-body);
+  font: 600 var(--size-detail)/1.2 var(--font-body);
   cursor: pointer;
 }
 
 .recordProblem {
   flex-basis: 100%;
   color: var(--warn);
-  font-size: 14px;
+  font-size: var(--size-note);
   text-align: right;
 }
 

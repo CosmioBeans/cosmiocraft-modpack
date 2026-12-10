@@ -61,6 +61,14 @@ export const de: Texts = {
   },
 
   problems: {
+    'rate-limited':
+      'GitHub begrenzt gerade die Anfragen von dieser Verbindung. Später erneut versuchen; die Grenze fällt innerhalb einer Stunde weg.',
+    'needs-newer-app':
+      'Diese Pack-Version braucht eine neuere Version der App. Zuerst die App aktualisieren, dann erneut versuchen.',
+    'bad-release':
+      'Das Release des Packs auf GitHub ist unvollständig oder beschädigt und lässt sich nicht installieren. Später erneut versuchen.',
+    'cant-tell':
+      'Die App kann nicht erkennen, ob Minecraft läuft. Das Spiel schließen und dann bestätigen, dass es geschlossen ist.',
     'game-running':
       'Minecraft läuft. Zuerst das Spiel schließen: Es überschreibt beim Schließen seine Einstellungen.',
     'launcher-running':
@@ -103,6 +111,22 @@ export const de: Texts = {
   },
 
   appUpdate: {
+    check: 'Nach App-Updates suchen',
+    checkAgain: 'Erneut suchen',
+    checking: 'Suche nach App-Updates',
+    current: 'Die App ist auf dem neuesten Stand.',
+    downloading: (version, percent) => `App ${version} wird heruntergeladen: ${percent} %`,
+    downloadingAny: (version) => `App ${version} wird heruntergeladen`,
+    failed: {
+      offline: 'Suche nach App-Updates fehlgeschlagen: GitHub ist nicht erreichbar.',
+      'rate-limited': 'Suche nach App-Updates fehlgeschlagen: GitHub begrenzt gerade die Anfragen.',
+      damaged:
+        'Das App-Update kam beschädigt an. Bei der nächsten Suche wird es erneut heruntergeladen.',
+      disk: 'Das App-Update konnte nicht gespeichert werden. Freien Speicherplatz prüfen.',
+      unknown: 'Das App-Update ist fehlgeschlagen. Die App versucht es später erneut.',
+    },
+    limitedUntil: (time) =>
+      `Suche nach App-Updates fehlgeschlagen: GitHub begrenzt die Anfragen bis ${time}.`,
     ready: (version) => `App ${version} ist bereit zur Installation.`,
     restart: 'Zum Aktualisieren neu starten',
     out: (version) => `App ${version} ist verfügbar.`,
@@ -110,6 +134,38 @@ export const de: Texts = {
   },
 
   launcher,
+  /** The window's title: the page, then the app. */
+  windowTitle: (page) => `${page} - CosmioCraft`,
+  jobs: {
+    kinds: {
+      install: 'Das Pack wird installiert',
+      update: 'Das Pack wird aktualisiert',
+      repair: 'Das Pack wird repariert',
+      reinstall: 'Das Pack wird neu installiert',
+      extras: 'Die Extras werden geändert',
+      uninstall: 'Das Pack wird deinstalliert',
+      cleanup: 'Alte Dateien werden aufgeräumt',
+      settings: 'Eine Änderung am Spiel wird gespeichert',
+    },
+    withPercent: (name, percent) => `${name}, ${percent}\u00a0%`,
+    closeStops: (job) => `${job}. Wird die App jetzt geschlossen, bricht der Vorgang ab.`,
+    closeWaits: (job) =>
+      `${job}. Der Vorgang lässt sich nicht mehr abbrechen, die App schließt sich, sobald er fertig ist.`,
+    stopAndClose: 'Abbrechen und schließen',
+    closeWhenDone: 'Schließen, wenn fertig',
+    keepOpen: 'App offen lassen',
+    closing: 'Die App schließt sich, sobald der Vorgang fertig ist.',
+  },
+  broken: {
+    title: 'Diese Seite funktioniert nicht mehr',
+    about: 'Beim Anzeigen ist ein Fehler aufgetreten. Der Rest der App funktioniert weiter.',
+    home: 'Zur Startseite',
+    again: 'Erneut anzeigen',
+  },
+  gameCheck: {
+    closed: 'Minecraft ist geschlossen',
+    retryNow: 'Die Änderung jetzt erneut versuchen.',
+  },
 
   keyNames: {
     notSet: 'Nicht belegt',
@@ -205,6 +261,20 @@ export const de: Texts = {
   },
 
   home: {
+    rateLimited:
+      'GitHub begrenzt gerade die Anfragen von dieser Verbindung; möglicherweise ist ein neueres Pack verfügbar. Die App prüft später erneut.',
+    rateLimitedUntil: (time) =>
+      `GitHub begrenzt die Anfragen von dieser Verbindung bis ${time}; möglicherweise ist ein neueres Pack verfügbar.`,
+    needsNewerApp: (version, app) =>
+      `CosmioCraft ${version} braucht App ${app} oder neuer. Zuerst die App aktualisieren; die Seitenleiste zeigt, wann das Update bereit ist.`,
+    needsNewerAppAny: (version) =>
+      `CosmioCraft ${version} braucht eine neuere Version dieser App. Zuerst die App aktualisieren; die Seitenleiste zeigt, wann das Update bereit ist.`,
+    badRelease: (version) =>
+      `CosmioCraft ${version} ist auf GitHub, aber seine Dateien sind unvollständig oder beschädigt und lassen sich noch nicht installieren.`,
+    badReleaseAny:
+      'Das neueste Release des Packs auf GitHub ist unvollständig oder beschädigt und lässt sich noch nicht installieren.',
+    cacheDisk:
+      'Der Cache-Ordner der App lässt sich nicht beschreiben, daher kann das neueste Pack nicht gelesen werden. Freien Speicherplatz prüfen.',
     checking: 'Pack wird geprüft',
     failed: 'Prüfung des Packs fehlgeschlagen',
     failedLead: 'Der Spielordner konnte nicht gelesen werden.',
@@ -283,6 +353,14 @@ export const de: Texts = {
   },
 
   install: {
+    removedBackups: {
+      windows: (names) =>
+        `Ältere Sicherungen des Mods-Ordners wurden in den Papierkorb verschoben: ${list(names)}.`,
+      mac: (names) =>
+        `Ältere Sicherungen des Mods-Ordners wurden in den Papierkorb verschoben: ${list(names)}.`,
+      linux: (names) =>
+        `Ältere Sicherungen des Mods-Ordners wurden in den Papierkorb verschoben: ${list(names)}.`,
+    },
     preparing: 'Erforderliche Änderungen werden geprüft',
     steps: {
       'pack-data': 'Pack-Daten werden heruntergeladen',
@@ -358,6 +436,33 @@ export const de: Texts = {
   },
 
   setup: {
+    existing: {
+      installed: (version) => `CosmioCraft ${version} ist auf diesem Computer bereits installiert.`,
+      folder: (folder) => `Spielordner: ${folder}`,
+      launcher: (name) => `Launcher: ${name}`,
+      use: 'Diese Installation verwenden',
+      orAgain: 'Die App kümmert sich dann dort darum, wo sie ist. Oder unten neu einrichten.',
+      played: 'Ordner, in denen das Pack gespielt wurde',
+      playedNote:
+        'Bei einer Installation in einen davon bleiben seine Welten und Einstellungen erhalten.',
+    },
+    instanceLaunchers: {
+      prism: 'Prism Launcher',
+      curseforge: 'CurseForge',
+      modrinth: 'Modrinth App',
+      sklauncher4: 'SKlauncher 4',
+    },
+    loader: {
+      right: (version) => `Diese Instanz hat NeoForge ${version}, das das Pack braucht.`,
+      missing: (neoForge, minecraft) =>
+        `Diese Instanz hat kein NeoForge. Zuerst im Launcher NeoForge ${neoForge} für Minecraft ${minecraft} hinzufügen.`,
+      wrong: (has, neoForge) =>
+        `Diese Instanz hat NeoForge ${has}, das Pack braucht aber NeoForge ${neoForge}. Zuerst im Launcher ändern.`,
+      needs: (neoForge, minecraft) =>
+        `Die Instanz braucht Minecraft ${minecraft} mit NeoForge ${neoForge}.`,
+      listVersion: (launcher, version) => `${launcher}, NeoForge ${version}`,
+      listNone: (launcher) => `${launcher}, ohne NeoForge`,
+    },
     steps: { launcher: 'Launcher', server: 'Server', install: 'Installation' },
     stepsLabel: 'Einrichtungsschritte',
     looking: 'Launcher werden gesucht',
@@ -388,7 +493,7 @@ export const de: Texts = {
     pickFolder: 'Instanzordner auswählen',
     pickAnother: 'Anderen Ordner auswählen',
     picked: (folder) => `Installationsort: ${folder}`,
-    instances: 'Auf diesem Computer gefundene Instanzen:',
+    instances: 'Auf diesem Computer gefundene Instanzen',
     folderProblems: {
       'not-found': 'Der Ordner existiert nicht.',
       'not-a-folder': 'Der Pfad ist eine Datei, kein Ordner.',
@@ -479,6 +584,7 @@ export const de: Texts = {
     version: 'Version',
     fix: 'Wartung',
     cleanup: {
+      listTitle: 'Gefundene Reste',
       name: 'Alte Dateien aufräumen',
       about:
         'Sucht nach Dateien früherer Installationen: heruntergeladene Releases, Hilfsskripte, temporäre Dateien, das alte PowerShell-Menü und zusätzliche Launcher-Installationen.',
@@ -721,6 +827,7 @@ export const de: Texts = {
   },
 
   guide: {
+    cached: (version) => `CosmioCraft ${version}, wie die App es zuletzt heruntergeladen hat.`,
     title: 'Pack-Übersicht',
     loading: 'Pack-Daten werden gelesen',
     offline:

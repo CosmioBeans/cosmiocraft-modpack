@@ -20,6 +20,9 @@ import { Row } from '../../design/Page.tsx';
 import { Status } from '../../design/Status.tsx';
 import { Switch } from '../../design/Switch.tsx';
 import { Working } from '../../install/InstallView.tsx';
+import { useJobs } from '../../jobs/context.ts';
+import { Panel } from '../../design/Panel.tsx';
+import { ProblemNote } from '../../shell/ProblemNote.tsx';
 import { useTexts } from '../../texts/index.tsx';
 import { useRequest } from '../../useRequest.ts';
 import type {
@@ -57,13 +60,8 @@ function useAction() {
 }
 
 function ProblemLine({ problem }: { problem: ActionProblem | null }) {
-  const t = useTexts();
   if (problem === null) return null;
-  return (
-    <div role="alert">
-      <Status tone="danger">{t.problems[problem]}</Status>
-    </div>
-  );
+  return <ProblemNote problem={problem} />;
 }
 
 export function CleanupRow() {
@@ -121,37 +119,39 @@ export function CleanupRow() {
           <Status tone="idle" live>
             {c.found(found.length)}
           </Status>
-          <ul className={styles.leftovers}>
-            {found.map((item) => (
-              <li key={item.id} className={styles.leftover}>
-                <label className={styles.tick}>
-                  <input
-                    type="checkbox"
-                    checked={ticked.has(item.id)}
-                    disabled={busy}
-                    onChange={(event) => {
-                      const next = new Set(ticked);
-                      if (event.target.checked) next.add(item.id);
-                      else next.delete(item.id);
-                      setTicked(next);
-                    }}
-                  />
-                  <span className={styles.leftoverText}>
-                    <span>
-                      {c.kinds[item.kind]}: {item.name}
-                      {item.size !== null && (
-                        <span className={styles.size}> {sizeText(item.size)}</span>
-                      )}
-                      {item.worlds !== null && (
-                        <span className={styles.size}>, {c.worlds(item.worlds)}</span>
-                      )}
+          <Panel title={c.listTitle} count={found.length} size="short" flush>
+            <ul className="panel-rows">
+              {found.map((item) => (
+                <li key={item.id}>
+                  <label className={styles.tick}>
+                    <input
+                      type="checkbox"
+                      checked={ticked.has(item.id)}
+                      disabled={busy}
+                      onChange={(event) => {
+                        const next = new Set(ticked);
+                        if (event.target.checked) next.add(item.id);
+                        else next.delete(item.id);
+                        setTicked(next);
+                      }}
+                    />
+                    <span className={styles.leftoverText}>
+                      <span>
+                        {c.kinds[item.kind]}: {item.name}
+                        {item.size !== null && (
+                          <span className={styles.size}> {sizeText(item.size)}</span>
+                        )}
+                        {item.worlds !== null && (
+                          <span className={styles.size}>, {c.worlds(item.worlds)}</span>
+                        )}
+                      </span>
+                      <span className={styles.path}>{item.path}</span>
                     </span>
-                    <span className={styles.path}>{item.path}</span>
-                  </span>
-                </label>
-              </li>
-            ))}
-          </ul>
+                  </label>
+                </li>
+              ))}
+            </ul>
+          </Panel>
           {folderTicked === true && <Status tone="warning">{c.folderWarning}</Status>}
           <div className={styles.actions}>
             <Button
@@ -195,6 +195,24 @@ export function ReinstallRow() {
   const [asking, setAsking] = useState(false);
   const [summary, setSummary] = useState<ReinstallSummary | null>(null);
   const [progress, setProgress] = useState<TaskProgress | null>(null);
+  // A reinstall started before the player left this page and came back: the core still runs it.
+  const { running } = useJobs();
+  const elsewhere = !busy && running?.task === 'reinstall';
+  const [followed, setFollowed] = useState(false);
+  if (elsewhere !== followed) {
+    setFollowed(elsewhere);
+    // It ended while the page followed it from the core: show the game as it is now.
+    if (!elsewhere) {
+      info.reload();
+      pack.reload();
+      void getSettings().then(updateSettings);
+    }
+  }
+  const shown: TaskProgress | null =
+    progress ??
+    (running?.task === 'reinstall' && running.step !== null
+      ? { ...running, step: running.step }
+      : null);
 
   useEffect(() => onTaskProgress(setProgress), []);
 
@@ -218,7 +236,7 @@ export function ReinstallRow() {
       : state.state === 'shared-folder'
         ? r.sharedFolder
         : r.notInstalled;
-  const canStart = state?.state === 'ready' && !asking && !busy;
+  const canStart = state?.state === 'ready' && !asking && !busy && !elsewhere;
 
   return (
     <Row
@@ -251,18 +269,20 @@ export function ReinstallRow() {
           }}
         />
       )}
-      {busy && (
+      {(busy || elsewhere) && (
         <div className={styles.found} aria-busy="true">
-          <Working t={t} progress={progress} fallback={t.install.steps.moving} />
-          <div>
-            <TextButton
-              onClick={() => {
-                void stopTask();
-              }}
-            >
-              {r.stop}
-            </TextButton>
-          </div>
+          <Working t={t} progress={shown} fallback={t.install.steps.moving} />
+          {shown?.stoppable !== false && (
+            <div>
+              <TextButton
+                onClick={() => {
+                  void stopTask();
+                }}
+              >
+                {r.stop}
+              </TextButton>
+            </div>
+          )}
         </div>
       )}
       {summary !== null && (

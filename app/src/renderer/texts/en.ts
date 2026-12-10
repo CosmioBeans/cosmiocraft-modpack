@@ -13,6 +13,7 @@ import type {
   ServerProblem,
   TaskStep,
 } from '../../shared/types.ts';
+import type { AppUpdateProblem } from '../../shared/update.ts';
 
 const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
 const list = (names: string[]) => new Intl.ListFormat('en', { type: 'conjunction' }).format(names);
@@ -60,6 +61,14 @@ export const en = {
     busy: 'An install or update is in progress. Wait until it finishes.',
     'not-installed': 'The pack is not installed in this game folder.',
     offline: 'GitHub is unreachable. Check the internet connection and retry.',
+    'rate-limited':
+      'GitHub is limiting requests from this connection for now. Retry later; the limit lifts within an hour.',
+    'needs-newer-app':
+      'This pack version needs a newer version of the app. Update the app first, then retry.',
+    'bad-release':
+      'The pack release on GitHub is incomplete or damaged, so it cannot be installed. Retry later.',
+    'cant-tell':
+      'The app cannot tell whether Minecraft is running. Close the game, then confirm that it is closed.',
     damaged: 'A download arrived damaged several times. Retry later.',
     'read-only': 'The game folder cannot be modified. Check that it is not read-only.',
     'disk-full': 'The disk is full. Free some space and retry.',
@@ -94,6 +103,21 @@ export const en = {
 
   /** The app's own update, at the foot of the sidebar. */
   appUpdate: {
+    check: 'Check for app updates',
+    checkAgain: 'Check again',
+    checking: 'Checking for app updates',
+    current: 'The app is up to date.',
+    downloading: (version: string, percent: number) => `Downloading app ${version}: ${percent}%`,
+    downloadingAny: (version: string) => `Downloading app ${version}`,
+    failed: {
+      offline: 'App update check failed: GitHub is unreachable.',
+      'rate-limited': 'App update check failed: GitHub is limiting requests for now.',
+      damaged: 'The app update arrived damaged. It is downloaded again at the next check.',
+      disk: 'The app update could not be saved. Check the free disk space.',
+      unknown: 'The app update failed. The app tries again later.',
+    } satisfies Record<AppUpdateProblem, string>,
+    limitedUntil: (time: string) =>
+      `App update check failed: GitHub is limiting requests until ${time}.`,
     ready: (version: string) => `App ${version} is ready to install.`,
     restart: 'Restart to update',
     /** A Mac app that wasn't moved to Applications can't replace itself. */
@@ -102,6 +126,38 @@ export const en = {
   },
 
   launcher,
+  /** The window's title: the page, then the app. */
+  windowTitle: (page: string) => `${page} - CosmioCraft`,
+  jobs: {
+    kinds: {
+      install: 'Installing the pack',
+      update: 'Updating the pack',
+      repair: 'Repairing the pack',
+      reinstall: 'Reinstalling the pack',
+      extras: 'Changing the extras',
+      uninstall: 'Uninstalling the pack',
+      cleanup: 'Cleaning up old files',
+      settings: 'Saving a change to the game',
+    },
+    withPercent: (name: string, percent: number) => `${name}, ${percent}%`,
+    closeStops: (job: string) => `${job}. Closing the app now stops it.`,
+    closeWaits: (job: string) =>
+      `${job}. It can no longer stop, so the app closes once it is done.`,
+    stopAndClose: 'Stop and close',
+    closeWhenDone: 'Close when it is done',
+    keepOpen: 'Keep the app open',
+    closing: 'The app closes as soon as this is done.',
+  },
+  broken: {
+    title: 'This page stopped working',
+    about: 'Something went wrong while showing it. The rest of the app still works.',
+    home: 'Go to Home',
+    again: 'Show it again',
+  },
+  gameCheck: {
+    closed: 'Minecraft is closed',
+    retryNow: 'Retry the change now.',
+  },
 
   /** Keys and mouse buttons, as the keys are labelled and the game's Controls screen names them. */
   keyNames: {
@@ -222,6 +278,20 @@ export const en = {
     seeWhy: 'View details',
     offline: 'GitHub is unreachable; a newer pack may be available.',
     noRelease: 'No pack release on GitHub yet.',
+    rateLimited:
+      'GitHub is limiting requests from this connection for now; a newer pack may be available. The app checks again later.',
+    rateLimitedUntil: (time: string) =>
+      `GitHub is limiting requests from this connection until ${time}; a newer pack may be available.`,
+    needsNewerApp: (version: string, app: string) =>
+      `CosmioCraft ${version} needs app ${app} or later. Update the app first; the sidebar shows when the update is ready.`,
+    needsNewerAppAny: (version: string) =>
+      `CosmioCraft ${version} needs a newer version of this app. Update the app first; the sidebar shows when the update is ready.`,
+    badRelease: (version: string) =>
+      `CosmioCraft ${version} is on GitHub, but its files are incomplete or damaged, so it cannot be installed yet.`,
+    badReleaseAny:
+      'The newest pack release on GitHub is incomplete or damaged, so it cannot be installed yet.',
+    cacheDisk:
+      "The app's cache folder cannot be written, so the newest pack cannot be read. Check the free disk space.",
     whatsNew: (version: string) => `Changes in ${version}`,
     moreChanges: (n: number) =>
       plural(n, '1 more change on the release page', `${n} more changes on the release page`),
@@ -269,6 +339,14 @@ export const en = {
   },
 
   install: {
+    removedBackups: {
+      windows: (names: string[]) =>
+        `Older backups of the mods folder were moved to the Recycle Bin: ${list(names)}.`,
+      mac: (names: string[]) =>
+        `Older backups of the mods folder were moved to the Trash: ${list(names)}.`,
+      linux: (names: string[]) =>
+        `Older backups of the mods folder were moved to the Trash: ${list(names)}.`,
+    },
     preparing: 'Checking required changes',
     steps: {
       'pack-data': 'Downloading pack data',
@@ -343,6 +421,33 @@ export const en = {
   },
 
   setup: {
+    existing: {
+      installed: (version: string) =>
+        `CosmioCraft ${version} is already installed on this computer.`,
+      folder: (folder: string) => `Game folder: ${folder}`,
+      launcher: (name: string) => `Launcher: ${name}`,
+      use: 'Use this installation',
+      orAgain: 'The app then looks after it where it is. Or set it up again below.',
+      played: 'Folders the pack was played in',
+      playedNote: 'Installing into one of them keeps its worlds and settings.',
+    },
+    instanceLaunchers: {
+      prism: 'Prism Launcher',
+      curseforge: 'CurseForge',
+      modrinth: 'Modrinth App',
+      sklauncher4: 'SKlauncher 4',
+    },
+    loader: {
+      right: (version: string) => `This instance has NeoForge ${version}, which the pack needs.`,
+      missing: (neoForge: string, minecraft: string) =>
+        `This instance has no NeoForge. In the launcher, add NeoForge ${neoForge} for Minecraft ${minecraft} to it first.`,
+      wrong: (has: string, neoForge: string) =>
+        `This instance has NeoForge ${has}, but the pack needs NeoForge ${neoForge}. Change it in the launcher first.`,
+      needs: (neoForge: string, minecraft: string) =>
+        `The instance needs Minecraft ${minecraft} with NeoForge ${neoForge}.`,
+      listVersion: (launcher: string, version: string) => `${launcher}, NeoForge ${version}`,
+      listNone: (launcher: string) => `${launcher}, without NeoForge`,
+    },
     steps: { launcher: 'Launcher', server: 'Server', install: 'Install' },
     stepsLabel: 'Setup steps',
     looking: 'Searching for launchers',
@@ -372,7 +477,7 @@ export const en = {
     pickFolder: 'Select the instance folder',
     pickAnother: 'Select another folder',
     picked: (folder: string) => `Install location: ${folder}`,
-    instances: 'Instances found on this computer:',
+    instances: 'Instances found on this computer',
     folderProblems: {
       'not-found': 'The folder does not exist.',
       'not-a-folder': 'The path is a file, not a folder.',
@@ -461,6 +566,7 @@ export const en = {
     version: 'Version',
     fix: 'Maintenance',
     cleanup: {
+      listTitle: 'Leftovers found',
       name: 'Clean up old files',
       about:
         'Searches for files left by earlier installs: downloaded releases, helper scripts, temporary files, the old PowerShell menu and extra launcher installations.',
@@ -695,6 +801,7 @@ export const en = {
     installed: (version: string) => `CosmioCraft ${version}, as installed.`,
     latest: (version: string) =>
       `CosmioCraft ${version}, the newest release. The pack is not installed yet.`,
+    cached: (version: string) => `CosmioCraft ${version}, as the app last downloaded it.`,
     view: 'Show',
     views: { mods: 'Mods', chapters: 'Quest chapters' },
     mods: 'Mods',

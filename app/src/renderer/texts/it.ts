@@ -75,6 +75,14 @@ export const it: Texts = {
   },
 
   problems: {
+    'rate-limited':
+      "GitHub sta limitando per ora le richieste da questa connessione. Riprovare più tardi; il limite si toglie entro un'ora.",
+    'needs-newer-app':
+      "Questa versione del modpack richiede una versione più recente dell'app. Aggiornare prima l'app, poi riprovare.",
+    'bad-release':
+      'La versione del modpack su GitHub è incompleta o danneggiata, quindi non può essere installata. Riprovare più tardi.',
+    'cant-tell':
+      "L'app non riesce a capire se Minecraft è in esecuzione. Chiudere il gioco, poi confermare che è chiuso.",
     'game-running':
       'Minecraft è in esecuzione. Chiudere prima il gioco: alla chiusura sovrascrive le proprie impostazioni.',
     'launcher-running':
@@ -118,6 +126,23 @@ export const it: Texts = {
   },
 
   appUpdate: {
+    check: "Cerca aggiornamenti dell'app",
+    checkAgain: 'Cerca di nuovo',
+    checking: "Ricerca di aggiornamenti dell'app",
+    current: "L'app è aggiornata.",
+    downloading: (version, percent) => `Download della versione ${version} dell'app: ${percent}%`,
+    downloadingAny: (version) => `Download della versione ${version} dell'app`,
+    failed: {
+      offline: 'Ricerca degli aggiornamenti non riuscita: GitHub non è raggiungibile.',
+      'rate-limited':
+        'Ricerca degli aggiornamenti non riuscita: GitHub sta limitando le richieste per ora.',
+      damaged:
+        "L'aggiornamento dell'app è arrivato danneggiato. Verrà scaricato di nuovo alla prossima ricerca.",
+      disk: "Non è stato possibile salvare l'aggiornamento dell'app. Controllare lo spazio libero su disco.",
+      unknown: "L'aggiornamento dell'app non è riuscito. L'app riproverà più tardi.",
+    },
+    limitedUntil: (time) =>
+      `Ricerca degli aggiornamenti non riuscita: GitHub limita le richieste fino alle ${time}.`,
     ready: (version) => `La versione ${version} dell'app è pronta per l'installazione.`,
     restart: 'Riavvia per aggiornare',
     out: (version) => `È disponibile la versione ${version} dell'app.`,
@@ -125,6 +150,37 @@ export const it: Texts = {
   },
 
   launcher,
+  /** The window's title: the page, then the app. */
+  windowTitle: (page) => `${page} - CosmioCraft`,
+  jobs: {
+    kinds: {
+      install: 'Installazione del pack',
+      update: 'Aggiornamento del pack',
+      repair: 'Riparazione del pack',
+      reinstall: 'Reinstallazione del pack',
+      extras: 'Modifica degli extra',
+      uninstall: 'Disinstallazione del pack',
+      cleanup: 'Pulizia dei vecchi file',
+      settings: 'Salvataggio di una modifica al gioco',
+    },
+    withPercent: (name, percent) => `${name}, ${percent}%`,
+    closeStops: (job) => `${job}. Chiudendo ora l'app, l'operazione si interrompe.`,
+    closeWaits: (job) => `${job}. Non si può più interrompere, quindi l'app si chiude al termine.`,
+    stopAndClose: 'Interrompi e chiudi',
+    closeWhenDone: 'Chiudi al termine',
+    keepOpen: "Lascia aperta l'app",
+    closing: "L'app si chiude appena l'operazione è terminata.",
+  },
+  broken: {
+    title: 'Questa pagina ha smesso di funzionare',
+    about: "Qualcosa è andato storto nel mostrarla. Il resto dell'app funziona ancora.",
+    home: 'Vai alla Home',
+    again: 'Mostrala di nuovo',
+  },
+  gameCheck: {
+    closed: 'Minecraft è chiuso',
+    retryNow: 'Riprovare ora la modifica.',
+  },
 
   keyNames: {
     notSet: 'Non assegnato',
@@ -219,6 +275,20 @@ export const it: Texts = {
   },
 
   home: {
+    rateLimited:
+      "GitHub sta limitando per ora le richieste da questa connessione; potrebbe essere disponibile un modpack più recente. L'app controlla di nuovo più tardi.",
+    rateLimitedUntil: (time) =>
+      `GitHub limita le richieste da questa connessione fino alle ${time}; potrebbe essere disponibile un modpack più recente.`,
+    needsNewerApp: (version, app) =>
+      `CosmioCraft ${version} richiede l'app ${app} o successiva. Aggiornare prima l'app; la barra laterale indica quando l'aggiornamento è pronto.`,
+    needsNewerAppAny: (version) =>
+      `CosmioCraft ${version} richiede una versione più recente di questa app. Aggiornare prima l'app; la barra laterale indica quando l'aggiornamento è pronto.`,
+    badRelease: (version) =>
+      `CosmioCraft ${version} è su GitHub, ma i suoi file sono incompleti o danneggiati, quindi non può ancora essere installato.`,
+    badReleaseAny:
+      'La versione più recente del modpack su GitHub è incompleta o danneggiata, quindi non può ancora essere installata.',
+    cacheDisk:
+      "Non è possibile scrivere nella cartella della cache dell'app, quindi il modpack più recente non può essere letto. Controllare lo spazio libero su disco.",
     checking: 'Controllo del modpack in corso',
     failed: 'Controllo del modpack non riuscito',
     failedLead: 'Non è stato possibile leggere la cartella del gioco.',
@@ -303,6 +373,14 @@ export const it: Texts = {
   },
 
   install: {
+    removedBackups: {
+      windows: (names) =>
+        `I backup più vecchi della cartella delle mod sono stati spostati nel Cestino: ${list(names)}.`,
+      mac: (names) =>
+        `I backup più vecchi della cartella delle mod sono stati spostati nel Cestino: ${list(names)}.`,
+      linux: (names) =>
+        `I backup più vecchi della cartella delle mod sono stati spostati nel Cestino: ${list(names)}.`,
+    },
     preparing: 'Verifica delle modifiche necessarie',
     steps: {
       'pack-data': 'Download dei dati del modpack',
@@ -378,6 +456,32 @@ export const it: Texts = {
   },
 
   setup: {
+    existing: {
+      installed: (version) => `CosmioCraft ${version} è già installato su questo computer.`,
+      folder: (folder) => `Cartella del gioco: ${folder}`,
+      launcher: (name) => `Launcher: ${name}`,
+      use: 'Usa questa installazione',
+      orAgain: "L'app se ne occupa dove si trova. Oppure configurarlo di nuovo qui sotto.",
+      played: 'Cartelle in cui è stato giocato il pack',
+      playedNote: 'Installando in una di esse se ne conservano mondi e impostazioni.',
+    },
+    instanceLaunchers: {
+      prism: 'Prism Launcher',
+      curseforge: 'CurseForge',
+      modrinth: 'Modrinth App',
+      sklauncher4: 'SKlauncher 4',
+    },
+    loader: {
+      right: (version) => `Questa istanza ha NeoForge ${version}, quello che serve al pack.`,
+      missing: (neoForge, minecraft) =>
+        `Questa istanza non ha NeoForge. Prima aggiungere NeoForge ${neoForge} per Minecraft ${minecraft} nel launcher.`,
+      wrong: (has, neoForge) =>
+        `Questa istanza ha NeoForge ${has}, ma il pack richiede NeoForge ${neoForge}. Prima cambiarlo nel launcher.`,
+      needs: (neoForge, minecraft) =>
+        `L'istanza richiede Minecraft ${minecraft} con NeoForge ${neoForge}.`,
+      listVersion: (launcher, version) => `${launcher}, NeoForge ${version}`,
+      listNone: (launcher) => `${launcher}, senza NeoForge`,
+    },
     steps: { launcher: 'Launcher', server: 'Server', install: 'Installazione' },
     stepsLabel: 'Passaggi della configurazione',
     looking: 'Ricerca dei launcher in corso',
@@ -408,7 +512,7 @@ export const it: Texts = {
     pickFolder: "Seleziona la cartella dell'istanza",
     pickAnother: "Seleziona un'altra cartella",
     picked: (folder) => `Percorso di installazione: ${folder}`,
-    instances: 'Istanze trovate su questo computer:',
+    instances: 'Istanze trovate su questo computer',
     folderProblems: {
       'not-found': 'La cartella non esiste.',
       'not-a-folder': 'Il percorso indica un file, non una cartella.',
@@ -501,6 +605,7 @@ export const it: Texts = {
     version: 'Versione',
     fix: 'Manutenzione',
     cleanup: {
+      listTitle: 'Residui trovati',
       name: 'Pulisci i vecchi file',
       about:
         'Cerca i file lasciati dalle installazioni precedenti: versioni scaricate, script di supporto, file temporanei, il vecchio menu di PowerShell e installazioni in più nel launcher.',
@@ -743,6 +848,7 @@ export const it: Texts = {
   },
 
   guide: {
+    cached: (version) => `CosmioCraft ${version}, come l'app l'ha scaricato l'ultima volta.`,
     title: 'Guida al modpack',
     loading: 'Lettura dei dati del modpack',
     offline:

@@ -10,6 +10,7 @@ import { Status } from '../../design/Status.tsx';
 import { TextField } from '../../design/TextField.tsx';
 import { LinkedText } from '../../shell/LinkedText.tsx';
 import { useTexts } from '../../texts/index.tsx';
+import { releaseTroubleText } from '../../texts/release.ts';
 import { useRequest } from '../../useRequest.ts';
 import type {
   GuideGroup,
@@ -34,7 +35,11 @@ export function Guide() {
         <div className={styles.stack}>
           {failed ? (
             <>
-              <Status tone="warning">{t.guide.offline}</Status>
+              <Status tone="warning">
+                {state?.state === 'no-pack-data' && state.trouble !== null
+                  ? releaseTroubleText(state.trouble, t)
+                  : t.guide.offline}
+              </Status>
               <div>
                 <TextButton onClick={request.reload}>{t.guide.tryAgain}</TextButton>
               </div>
@@ -50,7 +55,11 @@ export function Guide() {
   return (
     <Page title={t.guide.title} fit>
       <p className={styles.version}>
-        {state.installed ? t.guide.installed(state.version) : t.guide.latest(state.version)}
+        {state.installed
+          ? t.guide.installed(state.version)
+          : state.trouble === null
+            ? t.guide.latest(state.version)
+            : `${t.guide.cached(state.version)} ${releaseTroubleText(state.trouble, t)}`}
       </p>
       <div className={styles.views}>
         <Choice

@@ -1,4 +1,4 @@
-import { useId, type CSSProperties, type ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 import styles from './Slider.module.css';
 
 interface SliderProps {
@@ -28,7 +28,6 @@ export function Slider({
   onChange,
 }: SliderProps) {
   const id = useId();
-  const filled = max === min ? 0 : ((value - min) / (max - min)) * 100;
   return (
     <div className={styles.slider}>
       <div className={styles.top}>
@@ -49,7 +48,6 @@ export function Slider({
         value={value}
         disabled={disabled}
         aria-valuetext={shown}
-        style={{ '--filled': `${String(filled)}%` } as CSSProperties}
         onChange={(event) => {
           onChange(Number(event.target.value));
         }}

@@ -1,9 +1,9 @@
 import { createHash } from 'node:crypto';
-import { mkdir, utimes, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, utimes, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { tempFolder } from './helpers.ts';
-import { MARKERS } from '../src/core/help/redact.ts';
+import { findPlayerNames, MARKERS } from '../src/core/help/redact.ts';
 import {
   gatherReport,
   REPORT_LIMITS,
@@ -232,6 +232,40 @@ describe('the problem report', () => {
     expect(text(files.find((f) => f.name === 'game/hs_err_pid1.log'))).toContain(
       `--accessToken ${MARKERS.hidden}`,
     );
+  });
+
+  it("finds the player's name in the sign-in line and hides it everywhere, without being told it", async () => {
+    const { home, gameDir, appLogFolder } = await playedGame();
+    // A chat line names the player, and the app's own log too.
+    const latest = join(gameDir, 'logs', 'latest.log');
+    await writeFile(
+      latest,
+      `${await readFile(latest, 'utf8')}[21:40:00] [Render thread/INFO] [minecraft/ChatComponent]: [CHAT] <Tester> hello\n`,
+    );
+    await writeFile(join(appLogFolder, 'cosmiocraft.log'), 'INFO Server list: Tester is online\n');
+    const files = await gatherReport({
+      gameDir,
+      appLogFolder,
+      homeDir: home,
+      now: at(30).getTime(),
+      about: ABOUT,
+    });
+    const all = files.map(text).join('\n');
+    expect(all).not.toMatch(/tester/i);
+    expect(all).toContain(`Setting user: ${MARKERS.player}`);
+    expect(all).toContain(`<${MARKERS.player}> hello`);
+    expect(text(files.find((f) => f.name === 'app/cosmiocraft.log'))).toContain(
+      `${MARKERS.player} is online`,
+    );
+  });
+
+  it('finds every name a log shows signing in', () => {
+    expect(
+      findPlayerNames(
+        'Setting user: Alpha_1\nModLauncher running: args [--username, Beta22, --gameDir, x]\nSetting user: Alpha_1',
+      ),
+    ).toEqual(['Alpha_1', 'Beta22']);
+    expect(findPlayerNames('Setting user: ab\nnothing here')).toEqual([]);
   });
 
   it('leaves out the debug log when the last game closed normally', async () => {

@@ -55,6 +55,21 @@
   --font-body: 'Atkinson Hyperlegible Next', 'Segoe UI', sans-serif;
   --font-mono: 'Atkinson Hyperlegible Mono', Consolas, monospace;
 
+  /* The type scale: every font size is one of these. */
+  --size-small: 13px;
+  --size-note: 14px;
+  --size-detail: 15px;
+  --size-body: 16px;
+  --size-large: 17px;
+  --size-lead: 19px;
+  --size-subhead: 20px;
+  --size-heading: 24px;
+  --size-title: 44px;
+  --size-hero: 64px;
+
+  /* A text field's edge: at least 3:1 against the field and every surface a field sits on. */
+  --field-edge: #736d62;
+
   --radius: 2px;
   --edge: 4px;
   /* A press is quick and physical. Nothing else in the app moves. */

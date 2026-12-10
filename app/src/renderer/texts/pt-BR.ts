@@ -59,6 +59,14 @@ export const ptBR: Texts = {
   },
 
   problems: {
+    'rate-limited':
+      'O GitHub está limitando as solicitações desta conexão por enquanto. Tente novamente mais tarde; o limite acaba em até uma hora.',
+    'needs-newer-app':
+      'Esta versão do modpack precisa de uma versão mais nova do aplicativo. Atualize o aplicativo primeiro e tente novamente.',
+    'bad-release':
+      'A versão do modpack no GitHub está incompleta ou danificada, então não pode ser instalada. Tente novamente mais tarde.',
+    'cant-tell':
+      'O aplicativo não consegue saber se o Minecraft está em execução. Feche o jogo e depois confirme que ele está fechado.',
     'game-running':
       'O Minecraft está em execução. Feche o jogo primeiro: ao fechar, ele sobrescreve as próprias configurações.',
     'launcher-running':
@@ -102,6 +110,23 @@ export const ptBR: Texts = {
   },
 
   appUpdate: {
+    check: 'Procurar atualizações do aplicativo',
+    checkAgain: 'Procurar de novo',
+    checking: 'Procurando atualizações do aplicativo',
+    current: 'O aplicativo está atualizado.',
+    downloading: (version, percent) => `Baixando o aplicativo ${version}: ${percent}%`,
+    downloadingAny: (version) => `Baixando o aplicativo ${version}`,
+    failed: {
+      offline: 'Não foi possível procurar atualizações: o GitHub está inacessível.',
+      'rate-limited':
+        'Não foi possível procurar atualizações: o GitHub está limitando as solicitações por enquanto.',
+      damaged:
+        'A atualização do aplicativo chegou danificada. Ela será baixada de novo na próxima busca.',
+      disk: 'Não foi possível salvar a atualização do aplicativo. Verifique o espaço livre no disco.',
+      unknown: 'A atualização do aplicativo falhou. O aplicativo tenta de novo mais tarde.',
+    },
+    limitedUntil: (time) =>
+      `Não foi possível procurar atualizações: o GitHub está limitando as solicitações até ${time}.`,
     ready: (version) => `A versão ${version} do aplicativo está pronta para instalar.`,
     restart: 'Reiniciar para atualizar',
     out: (version) => `A versão ${version} do aplicativo está disponível.`,
@@ -109,6 +134,37 @@ export const ptBR: Texts = {
   },
 
   launcher,
+  /** The window's title: the page, then the app. */
+  windowTitle: (page) => `${page} - CosmioCraft`,
+  jobs: {
+    kinds: {
+      install: 'Instalando o modpack',
+      update: 'Atualizando o modpack',
+      repair: 'Reparando o modpack',
+      reinstall: 'Reinstalando o modpack',
+      extras: 'Alterando os extras',
+      uninstall: 'Desinstalando o modpack',
+      cleanup: 'Limpando arquivos antigos',
+      settings: 'Salvando uma alteração no jogo',
+    },
+    withPercent: (name, percent) => `${name}, ${percent}%`,
+    closeStops: (job) => `${job}. Fechar o app agora interrompe a operação.`,
+    closeWaits: (job) => `${job}. Não dá mais para interromper, então o app fecha quando terminar.`,
+    stopAndClose: 'Interromper e fechar',
+    closeWhenDone: 'Fechar quando terminar',
+    keepOpen: 'Manter o app aberto',
+    closing: 'O app fecha assim que isso terminar.',
+  },
+  broken: {
+    title: 'Esta página parou de funcionar',
+    about: 'Algo deu errado ao mostrá-la. O resto do app continua funcionando.',
+    home: 'Ir para o Início',
+    again: 'Mostrar de novo',
+  },
+  gameCheck: {
+    closed: 'O Minecraft está fechado',
+    retryNow: 'Tente a alteração de novo agora.',
+  },
 
   keyNames: {
     notSet: 'Não definida',
@@ -201,6 +257,20 @@ export const ptBR: Texts = {
   },
 
   home: {
+    rateLimited:
+      'O GitHub está limitando as solicitações desta conexão por enquanto; pode haver uma versão mais nova do modpack. O aplicativo verifica de novo mais tarde.',
+    rateLimitedUntil: (time) =>
+      `O GitHub está limitando as solicitações desta conexão até ${time}; pode haver uma versão mais nova do modpack.`,
+    needsNewerApp: (version, app) =>
+      `O CosmioCraft ${version} precisa do aplicativo ${app} ou mais recente. Atualize o aplicativo primeiro; a barra lateral avisa quando a atualização estiver pronta.`,
+    needsNewerAppAny: (version) =>
+      `O CosmioCraft ${version} precisa de uma versão mais nova deste aplicativo. Atualize o aplicativo primeiro; a barra lateral avisa quando a atualização estiver pronta.`,
+    badRelease: (version) =>
+      `O CosmioCraft ${version} está no GitHub, mas os arquivos estão incompletos ou danificados, então ainda não pode ser instalado.`,
+    badReleaseAny:
+      'A versão mais recente do modpack no GitHub está incompleta ou danificada, então ainda não pode ser instalada.',
+    cacheDisk:
+      'Não foi possível gravar na pasta de cache do aplicativo, então o modpack mais recente não pode ser lido. Verifique o espaço livre no disco.',
     checking: 'Verificando o modpack',
     failed: 'Falha na verificação do modpack',
     failedLead: 'Não foi possível ler a pasta do jogo.',
@@ -280,6 +350,14 @@ export const ptBR: Texts = {
   },
 
   install: {
+    removedBackups: {
+      windows: (names) =>
+        `Os backups mais antigos da pasta de mods foram movidos para a Lixeira: ${list(names)}.`,
+      mac: (names) =>
+        `Os backups mais antigos da pasta de mods foram movidos para o Lixo: ${list(names)}.`,
+      linux: (names) =>
+        `Os backups mais antigos da pasta de mods foram movidos para o Lixo: ${list(names)}.`,
+    },
     preparing: 'Verificando as alterações necessárias',
     steps: {
       'pack-data': 'Baixando os dados do modpack',
@@ -355,6 +433,33 @@ export const ptBR: Texts = {
   },
 
   setup: {
+    existing: {
+      installed: (version) => `O CosmioCraft ${version} já está instalado neste computador.`,
+      folder: (folder) => `Pasta do jogo: ${folder}`,
+      launcher: (name) => `Launcher: ${name}`,
+      use: 'Usar esta instalação',
+      orAgain: 'O app cuida dela onde ela está. Ou configure de novo abaixo.',
+      played: 'Pastas em que o modpack foi jogado',
+      playedNote: 'Instalar em uma delas mantém os mundos e as configurações dela.',
+    },
+    instanceLaunchers: {
+      prism: 'Prism Launcher',
+      curseforge: 'CurseForge',
+      modrinth: 'Modrinth App',
+      sklauncher4: 'SKlauncher 4',
+    },
+    loader: {
+      right: (version) =>
+        `Esta instância tem o NeoForge ${version}, que é o que o modpack precisa.`,
+      missing: (neoForge, minecraft) =>
+        `Esta instância não tem NeoForge. No launcher, adicione primeiro o NeoForge ${neoForge} para o Minecraft ${minecraft}.`,
+      wrong: (has, neoForge) =>
+        `Esta instância tem o NeoForge ${has}, mas o modpack precisa do NeoForge ${neoForge}. Mude isso primeiro no launcher.`,
+      needs: (neoForge, minecraft) =>
+        `A instância precisa do Minecraft ${minecraft} com o NeoForge ${neoForge}.`,
+      listVersion: (launcher, version) => `${launcher}, NeoForge ${version}`,
+      listNone: (launcher) => `${launcher}, sem NeoForge`,
+    },
     steps: { launcher: 'Launcher', server: 'Servidor', install: 'Instalação' },
     stepsLabel: 'Etapas da configuração',
     looking: 'Procurando launchers',
@@ -385,7 +490,7 @@ export const ptBR: Texts = {
     pickFolder: 'Selecionar a pasta da instância',
     pickAnother: 'Selecionar outra pasta',
     picked: (folder) => `Local de instalação: ${folder}`,
-    instances: 'Instâncias encontradas neste computador:',
+    instances: 'Instâncias encontradas neste computador',
     folderProblems: {
       'not-found': 'A pasta não existe.',
       'not-a-folder': 'O caminho é um arquivo, não uma pasta.',
@@ -475,6 +580,7 @@ export const ptBR: Texts = {
     version: 'Versão',
     fix: 'Manutenção',
     cleanup: {
+      listTitle: 'Restos encontrados',
       name: 'Limpar arquivos antigos',
       about:
         'Procura arquivos deixados por instalações anteriores: versões baixadas, scripts auxiliares, arquivos temporários, o antigo menu do PowerShell e instalações extras no launcher.',
@@ -715,6 +821,7 @@ export const ptBR: Texts = {
   },
 
   guide: {
+    cached: (version) => `CosmioCraft ${version}, como o aplicativo baixou pela última vez.`,
     title: 'Guia do modpack',
     loading: 'Lendo os dados do modpack',
     offline:

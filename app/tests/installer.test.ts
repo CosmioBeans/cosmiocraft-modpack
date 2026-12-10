@@ -8,6 +8,7 @@ import { userDirs } from '../src/core/game/folders.ts';
 import { getOption, readOptions } from '../src/core/game/options.ts';
 import type { ProcReader, SystemProbe } from '../src/core/game/running.ts';
 import { HttpError, type DownloadOptions, type Http } from '../src/core/http.ts';
+import { findModBackups, pruneModBackups } from '../src/core/install/backups.ts';
 import { asInstallError, InstallError } from '../src/core/install/errors.ts';
 import {
   planInstall,
@@ -246,6 +247,7 @@ class Rig {
       computer: { totalMemoryBytes: 16 * GB, cpuCores: 8 },
       now: () => this.now,
       freeBytes: () => Promise.resolve(this.free),
+      trash: (path) => rm(path, { recursive: true, force: true }),
     };
   }
 
@@ -460,6 +462,40 @@ describe('an update and a repair', () => {
     expect(await readFile(join(rig.game, 'options.txt'), 'utf8')).toBe(optionsBefore);
     expect(await readInstallerState(rig.game)).toMatchObject({ version: '1.1.0' });
     expect((await readPackRecord(rig.game)).keys.size).toBeGreaterThan(0);
+    expect(result.removedBackups).toEqual([]);
+
+    // 1.2.0: the newest backup of the mods folder stays, the one before goes to the Trash.
+    rig.pack = makePack('1.2.0', [
+      { slug: 'alpha', text: 'alpha v3' },
+      { slug: 'delta', text: 'delta v1' },
+      { slug: 'gamma', text: 'gamma v1', extra: true },
+    ]);
+    rig.now = new Date(2026, 11, 7, 9, 0, 0);
+    // A backup folder of another kind, and a file, are never touched.
+    await rig.write(join(rig.game, 'backups', 'options-2026-12-01_09-00-00.txt'), 'options');
+    const again = await rig.install(rig.request('official', { extras: null }));
+    expect(again.result.removedBackups).toEqual(['mods-2026-12-06_09-00-00']);
+    expect(await findModBackups(rig.game)).toEqual(['mods-2026-12-07_09-00-00']);
+    expect(await list(join(rig.game, 'backups'))).toContain('options-2026-12-01_09-00-00.txt');
+  });
+
+  it('keeps older mod backups the Trash refuses, for the next install to try again', async () => {
+    const game = await tempFolder();
+    for (const name of ['mods-2026-12-01_09-00-00', 'mods-2026-12-02_09-00-00']) {
+      await mkdir(join(game, 'backups', name), { recursive: true });
+    }
+    await mkdir(join(game, 'backups', 'mods-old-by-hand'), { recursive: true });
+    const refused = await pruneModBackups(
+      game,
+      () => Promise.reject(new Error('the Trash said no')),
+      { info: () => undefined, warn: () => undefined },
+    );
+    expect(refused).toEqual({ removed: [], failed: ['mods-2026-12-01_09-00-00'] });
+    expect(await list(join(game, 'backups'))).toEqual([
+      'mods-2026-12-01_09-00-00',
+      'mods-2026-12-02_09-00-00',
+      'mods-old-by-hand',
+    ]);
   });
 
   it('asks an update only about extras never offered', async () => {

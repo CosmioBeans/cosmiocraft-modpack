@@ -7,10 +7,15 @@ import { readJsonObject, stringOrNull } from '../files.ts';
 import { readInstalledPack } from '../pack/installed.ts';
 import { normalizeFolder, packInstanceDir, pathFor, samePath, type UserDirs } from './folders.ts';
 import { LauncherProfiles } from './profiles.ts';
-import { LAUNCHER_IDS, type LauncherId, type Platform } from '../../shared/types.ts';
+import {
+  LAUNCHER_IDS,
+  type InstanceLauncher,
+  type LauncherId,
+  type Platform,
+} from '../../shared/types.ts';
 
 /** Launchers with instances of their own, which the player may pick from for "another launcher". */
-export type OtherLauncher = 'prism' | 'curseforge' | 'modrinth' | 'sklauncher4';
+export type OtherLauncher = InstanceLauncher;
 
 /** Where a launcher with instances of its own keeps them. */
 export interface InstanceRoot {

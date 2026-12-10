@@ -81,12 +81,26 @@ export interface InstalledPack {
 
 export type PackState = 'not-installed' | 'update' | 'ready';
 
+/**
+ * Why the newest pack release can't be used: GitHub can't be reached, or limits this address for now; it has no
+ * pack release; the release needs a newer app; its files are missing or damaged; or the app's cache can't be
+ * written.
+ */
+export type ReleaseProblem =
+  'offline' | 'rate-limited' | 'no-release' | 'needs-newer-app' | 'bad-release' | 'disk';
+
 export interface PackStatus {
+  /** 'update' only when the newest release can be installed: Update now installs `latest`, never another. */
   state: PackState;
   installed: InstalledPack | null;
-  /** The newest pack release, or null with the reason in latestProblem. */
+  /** The newest pack release, when GitHub told; it may be one that can't be used (latestProblem says why). */
   latest: Release | null;
-  latestProblem: 'offline' | 'no-release' | null;
+  /** null when `latest` can be installed. */
+  latestProblem: ReleaseProblem | null;
+  /** For 'needs-newer-app': the oldest app version that reads the newest release, if it says. */
+  appMin: string | null;
+  /** For 'rate-limited': when GitHub takes requests again (ms since 1970), if it says. */
+  retryAt: number | null;
 }
 
 export type ServerProblem = 'not-found' | 'no-answer' | 'refused' | 'bad-reply';
@@ -127,6 +141,18 @@ export interface TaskProgress {
   /** How far the step is, in its own unit (files or bytes), when it can be counted. */
   done: number | null;
   total: number | null;
+  /** Stop still works: false once the job is past its point of no return, and for quick jobs. */
+  stoppable: boolean;
+}
+
+/** The job running now, as the sidebar and the window's close question show it. */
+export interface RunningTask {
+  task: TaskKind;
+  /** null until the job reports its first step. */
+  step: TaskStep | null;
+  done: number | null;
+  total: number | null;
+  stoppable: boolean;
 }
 
 /** Why something the player asked for couldn't be done. The screens explain each one. */
@@ -140,6 +166,14 @@ export type ActionProblem =
   | 'not-installed'
   /** GitHub or a mod's site couldn't be reached. */
   | 'offline'
+  /** GitHub limits how often this address may ask, for now. */
+  | 'rate-limited'
+  /** The pack release needs a newer version of the app. */
+  | 'needs-newer-app'
+  /** The pack release's files on GitHub are missing or damaged. */
+  | 'bad-release'
+  /** The app can't tell whether Minecraft is running; the player may confirm it is closed (game:confirm-closed). */
+  | 'cant-tell'
   /** A download arrived damaged every time. */
   | 'damaged'
   | 'read-only'
@@ -368,33 +402,76 @@ export interface UninstallSummary {
 }
 
 /** The launchers on this computer, for the first-run question. */
+/** Launchers with instances of their own, which the player may pick from for "another launcher". */
+export type InstanceLauncher = 'prism' | 'curseforge' | 'modrinth' | 'sklauncher4';
+
+/** What a Prism Launcher or MultiMC instance's mmc-pack.json says about NeoForge: null when it has none. */
+export interface InstanceLoader {
+  neoForge: string | null;
+}
+
+/** An instance another launcher made, which the pack could go in. */
+export interface InstanceView {
+  launcher: InstanceLauncher;
+  name: string;
+  gameDir: string;
+  /** null when the instance isn't Prism Launcher's or MultiMC's, so the app can't tell. */
+  loader: InstanceLoader | null;
+}
+
+/**
+ * Where the pack already is before the first install: installed (by the PowerShell menu, the earlier app or by
+ * hand), only played in some folders, or nowhere.
+ */
+export type ExistingInstallView =
+  | { found: 'installed'; gameDir: string; launcher: LauncherId; version: string }
+  | { found: 'played'; folders: { gameDir: string; launcher: LauncherId }[] }
+  | { found: 'none' };
+
+/** The Minecraft and NeoForge versions the pack needs, which another launcher's instance must have. */
+export interface PackNeeds {
+  minecraft: string;
+  neoForge: string;
+}
+
 export interface LauncherScan {
   /** The Minecraft folder the two launchers the app sets up share. */
   minecraftDir: string;
   official: boolean;
   sklauncher: boolean;
   /** Instances other launchers made, which the pack could go in. */
-  instances: { launcher: string; name: string; gameDir: string }[];
+  instances: InstanceView[];
+  existing: ExistingInstallView;
+  /** null when no pack data is at hand (offline, nothing cached). */
+  needs: PackNeeds | null;
 }
 
 export type PickedFolder =
-  | { ok: true; gameDir: string }
+  | { ok: true; gameDir: string; loader: InstanceLoader | null }
   | { ok: false; problem: 'not-found' | 'not-a-folder' | 'not-absolute' | 'empty' }
   /** The player closed the dialog. */
   | null;
 
 /** What the player asked for: a first install, an update, a repair, or other extras. */
 export type InstallChoice =
-  | { kind: 'install'; launcher: LauncherId; gameDir: string | null; extras: string[] }
-  | { kind: 'update' }
+  | {
+      kind: 'install';
+      launcher: LauncherId;
+      gameDir: string | null;
+      extras: string[];
+      /** The pack version to install; the newest when left out. */
+      version?: string;
+    }
+  /** version: the one the screen announced (Home's "Update now"); the newest when left out. */
+  | { kind: 'update'; version?: string }
   | { kind: 'repair' }
   | { kind: 'extras'; extras: string[] };
 
 export interface ExtraView {
   slug: string;
   name: string;
-  /** What it does, from the pack's mods.json (in English). */
-  note: string;
+  /** What it does for players, from the pack's mods.json (about and about_es); empty when the pack has none. */
+  about: { en: string; es: string };
   /** Installed now, or chosen before. */
   chosen: boolean;
   /** Ask about it now: on a first install every one, on an update the new ones. */
@@ -447,6 +524,8 @@ export interface InstallSummary {
   added: number;
   alreadyRight: number;
   moved: number;
+  /** Older backups of the mods folder that went to the Trash, by name ("mods-2026-12-06_12-00-00"). */
+  removedBackups: string[];
   theirs: number;
   installedNeoForge: boolean;
   downloadedJava: boolean;
@@ -654,13 +733,33 @@ export interface GuideGroup {
   chapters: GuideChapter[];
 }
 
+/** Why the newest pack release can't be used, as Home and the guide explain it. */
+export interface ReleaseTrouble {
+  problem: ReleaseProblem;
+  /** The newest release's version, when GitHub told. */
+  version: string | null;
+  /** For 'needs-newer-app': the oldest app version that reads it, if it says. */
+  appMin: string | null;
+  /** For 'rate-limited': when GitHub takes requests again (ms since 1970), if it says. */
+  retryAt: number | null;
+}
+
 export type GuideState =
-  | { state: 'no-pack-data' }
+  | {
+      state: 'no-pack-data';
+      /** Why, when the pack isn't installed and the newest release can't be read. */
+      trouble: ReleaseTrouble | null;
+    }
   | {
       state: 'ready';
       /** The pack version the guide is about: the installed one, else the newest release. */
       version: string;
       installed: boolean;
+      /**
+       * Before an install, when the newest release can't be used: why. The guide is then about the newest copy
+       * in the app's cache.
+       */
+      trouble: ReleaseTrouble | null;
       mods: GuideMod[];
       /** The quest book's groups in order; empty when the release carries no quest book. */
       groups: GuideGroup[];

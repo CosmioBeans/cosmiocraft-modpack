@@ -54,6 +54,14 @@ export const tr: Texts = {
   },
 
   problems: {
+    'rate-limited':
+      'GitHub şu anda bu bağlantıdan gelen istekleri sınırlıyor. Daha sonra tekrar denenmeli; sınır bir saat içinde kalkar.',
+    'needs-newer-app':
+      'Bu paket sürümü uygulamanın daha yeni bir sürümünü gerektiriyor. Önce uygulama güncellenmeli, sonra tekrar denenmeli.',
+    'bad-release':
+      "GitHub'daki paket sürümü eksik ya da bozuk, bu yüzden yüklenemiyor. Daha sonra tekrar denenmeli.",
+    'cant-tell':
+      "Uygulama Minecraft'ın açık olup olmadığını anlayamıyor. Oyun kapatılmalı, sonra kapalı olduğu onaylanmalı.",
     'game-running': 'Minecraft açık. Önce kapatılmalı: oyun kapanırken ayarlarının üzerine yazar.',
     'launcher-running':
       'Başlatıcı açık. Önce kapatılmalı: başlatıcı kapanırken ayarlarının üzerine yazar.',
@@ -94,6 +102,21 @@ export const tr: Texts = {
   },
 
   appUpdate: {
+    check: 'Uygulama güncellemelerini denetle',
+    checkAgain: 'Tekrar denetle',
+    checking: 'Uygulama güncellemeleri denetleniyor',
+    current: 'Uygulama güncel.',
+    downloading: (version, percent) => `Uygulamanın ${version} sürümü indiriliyor: %${percent}`,
+    downloadingAny: (version) => `Uygulamanın ${version} sürümü indiriliyor`,
+    failed: {
+      offline: "Güncelleme denetlenemedi: GitHub'a ulaşılamıyor.",
+      'rate-limited': 'Güncelleme denetlenemedi: GitHub şu anda istekleri sınırlıyor.',
+      damaged: 'Uygulama güncellemesi bozuk geldi. Bir sonraki denetimde yeniden indirilir.',
+      disk: 'Uygulama güncellemesi kaydedilemedi. Diskteki boş alan kontrol edilmeli.',
+      unknown: 'Uygulama güncellenemedi. Uygulama daha sonra tekrar dener.',
+    },
+    limitedUntil: (time) =>
+      `Güncelleme denetlenemedi: GitHub istekleri ${time} saatine kadar sınırlıyor.`,
     ready: (version) => `Uygulamanın ${version} sürümü yüklenmeye hazır.`,
     restart: 'Güncellemek için yeniden başlat',
     out: (version) => `Uygulamanın ${version} sürümü kullanılabilir.`,
@@ -101,6 +124,37 @@ export const tr: Texts = {
   },
 
   launcher,
+  /** The window's title: the page, then the app. */
+  windowTitle: (page) => `${page} - CosmioCraft`,
+  jobs: {
+    kinds: {
+      install: 'Paket kuruluyor',
+      update: 'Paket güncelleniyor',
+      repair: 'Paket onarılıyor',
+      reinstall: 'Paket yeniden kuruluyor',
+      extras: 'Ekstralar değiştiriliyor',
+      uninstall: 'Paket kaldırılıyor',
+      cleanup: 'Eski dosyalar temizleniyor',
+      settings: 'Oyundaki bir değişiklik kaydediliyor',
+    },
+    withPercent: (name, percent) => `${name}, %${percent}`,
+    closeStops: (job) => `${job}. Uygulama şimdi kapatılırsa işlem durur.`,
+    closeWaits: (job) => `${job}. Artık durdurulamaz, bu yüzden uygulama işlem bitince kapanır.`,
+    stopAndClose: 'Durdur ve kapat',
+    closeWhenDone: 'Bitince kapat',
+    keepOpen: 'Uygulamayı açık tut',
+    closing: 'Uygulama bu işlem biter bitmez kapanır.',
+  },
+  broken: {
+    title: 'Bu sayfa çalışmayı durdurdu',
+    about: 'Gösterilirken bir sorun oluştu. Uygulamanın geri kalanı çalışmaya devam ediyor.',
+    home: 'Ana sayfaya git',
+    again: 'Yeniden göster',
+  },
+  gameCheck: {
+    closed: 'Minecraft kapalı',
+    retryNow: 'Değişiklik şimdi tekrar denenmeli.',
+  },
 
   keyNames: {
     notSet: 'Atanmamış',
@@ -192,6 +246,20 @@ export const tr: Texts = {
   },
 
   home: {
+    rateLimited:
+      'GitHub şu anda bu bağlantıdan gelen istekleri sınırlıyor; daha yeni bir paket olabilir. Uygulama daha sonra tekrar bakar.',
+    rateLimitedUntil: (time) =>
+      `GitHub bu bağlantıdan gelen istekleri ${time} saatine kadar sınırlıyor; daha yeni bir paket olabilir.`,
+    needsNewerApp: (version, app) =>
+      `CosmioCraft ${version}, uygulamanın ${app} veya daha yeni bir sürümünü gerektiriyor. Önce uygulama güncellenmeli; güncelleme hazır olduğunda kenar çubuğunda görünür.`,
+    needsNewerAppAny: (version) =>
+      `CosmioCraft ${version}, bu uygulamanın daha yeni bir sürümünü gerektiriyor. Önce uygulama güncellenmeli; güncelleme hazır olduğunda kenar çubuğunda görünür.`,
+    badRelease: (version) =>
+      `CosmioCraft ${version} GitHub'da var, ancak dosyaları eksik ya da bozuk, bu yüzden henüz yüklenemiyor.`,
+    badReleaseAny:
+      "GitHub'daki en yeni paket sürümü eksik ya da bozuk, bu yüzden henüz yüklenemiyor.",
+    cacheDisk:
+      'Uygulamanın önbellek klasörüne yazılamıyor, bu yüzden en yeni paket okunamıyor. Diskteki boş alan kontrol edilmeli.',
     checking: 'Paket kontrol ediliyor',
     failed: 'Paket kontrolü başarısız oldu',
     failedLead: 'Oyun klasörü okunamadı.',
@@ -259,6 +327,12 @@ export const tr: Texts = {
   },
 
   install: {
+    removedBackups: {
+      windows: (names) =>
+        `Mod klasörünün eski yedekleri Geri Dönüşüm Kutusu'na taşındı: ${list(names)}.`,
+      mac: (names) => `Mod klasörünün eski yedekleri Çöp Kutusu'na taşındı: ${list(names)}.`,
+      linux: (names) => `Mod klasörünün eski yedekleri Çöp Kutusu'na taşındı: ${list(names)}.`,
+    },
     preparing: 'Gerekli değişiklikler kontrol ediliyor',
     steps: {
       'pack-data': 'Paket verileri indiriliyor',
@@ -310,6 +384,32 @@ export const tr: Texts = {
   },
 
   setup: {
+    existing: {
+      installed: (version) => `CosmioCraft ${version} bu bilgisayarda zaten kurulu.`,
+      folder: (folder) => `Oyun klasörü: ${folder}`,
+      launcher: (name) => `Başlatıcı: ${name}`,
+      use: 'Bu kurulumu kullan',
+      orAgain: 'Uygulama onu olduğu yerde yönetir. Ya da aşağıdan yeniden kurulabilir.',
+      played: 'Paketin oynandığı klasörler',
+      playedNote: 'Bunlardan birine kurmak, içindeki dünyaları ve ayarları korur.',
+    },
+    instanceLaunchers: {
+      prism: 'Prism Launcher',
+      curseforge: 'CurseForge',
+      modrinth: 'Modrinth App',
+      sklauncher4: 'SKlauncher 4',
+    },
+    loader: {
+      right: (version) => `Bu örnekte paketin ihtiyaç duyduğu NeoForge ${version} var.`,
+      missing: (neoForge, minecraft) =>
+        `Bu örnekte NeoForge yok. Önce başlatıcıda Minecraft ${minecraft} için NeoForge ${neoForge} eklenmeli.`,
+      wrong: (has, neoForge) =>
+        `Bu örnekte NeoForge ${has} var, ama paketin NeoForge ${neoForge} sürümüne ihtiyacı var. Önce başlatıcıda değiştirilmeli.`,
+      needs: (neoForge, minecraft) =>
+        `Örneğin Minecraft ${minecraft} ve NeoForge ${neoForge} gerektirir.`,
+      listVersion: (launcher, version) => `${launcher}, NeoForge ${version}`,
+      listNone: (launcher) => `${launcher}, NeoForge yok`,
+    },
     steps: { launcher: 'Başlatıcı', server: 'Sunucu', install: 'Yükleme' },
     stepsLabel: 'Kurulum adımları',
     looking: 'Başlatıcılar aranıyor',
@@ -340,7 +440,7 @@ export const tr: Texts = {
     pickFolder: 'Örnek klasörünü seç',
     pickAnother: 'Başka bir klasör seç',
     picked: (folder) => `Yükleme konumu: ${folder}`,
-    instances: 'Bu bilgisayarda bulunan örnekler:',
+    instances: 'Bu bilgisayarda bulunan örnekler',
     folderProblems: {
       'not-found': 'Klasör mevcut değil.',
       'not-a-folder': 'Yol bir dosyayı gösteriyor, klasörü değil.',
@@ -430,6 +530,7 @@ export const tr: Texts = {
     version: 'Sürüm',
     fix: 'Bakım',
     cleanup: {
+      listTitle: 'Bulunan kalıntılar',
       name: 'Eski dosyaları temizle',
       about:
         'Önceki yüklemelerden kalan dosyaları arar: indirilmiş sürümler, yardımcı betikler, geçici dosyalar, eski PowerShell menüsü ve fazladan başlatıcı kurulumları.',
@@ -662,6 +763,7 @@ export const tr: Texts = {
   },
 
   guide: {
+    cached: (version) => `CosmioCraft ${version}, uygulamanın en son indirdiği haliyle.`,
     title: 'Paket rehberi',
     loading: 'Paket verileri okunuyor',
     offline:

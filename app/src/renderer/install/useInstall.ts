@@ -1,6 +1,8 @@
-// An install, update, repair or change of extras as the screens follow it: prepare, maybe ask, run, finish.
-import { useEffect, useState } from 'react';
-import { onTaskProgress, prepareInstall, runInstall } from '../api.ts';
+// An install, update, repair or change of extras as a page follows it: prepare, maybe ask, run, finish. The state
+// lives above the pages (jobs/Jobs.tsx), so a page the player leaves and opens again finds its install as it is.
+import { useEffect, useRef, useState } from 'react';
+import { useJobs } from '../jobs/context.ts';
+import type { PageId } from '../pages/index.ts';
 import type {
   ActionProblem,
   InstallAnswers,
@@ -22,76 +24,56 @@ export interface Install {
   phase: InstallPhase;
   /** The last progress the core sent, while preparing or running. */
   progress: TaskProgress | null;
+  /** What this page's install was asked to do, while it has one. */
+  choice: InstallChoice | null;
   /** Prepares; with autoRun, goes straight on when there is nothing to ask. */
   begin: (choice: InstallChoice, autoRun: boolean) => void;
   run: (answers: InstallAnswers) => void;
   reset: () => void;
 }
 
-/** Nothing for the player to decide: no problems, no folder to clear, no new extras. */
-function nothingToAsk(preview: InstallPreview): boolean {
-  return (
-    preview.problems.length === 0 &&
-    preview.foreign === 0 &&
-    !preview.extraChoices.some((extra) => extra.ask)
+const IDLE: InstallPhase = { name: 'idle' };
+const BUSY: InstallPhase = { name: 'failed', problem: 'busy' };
+
+/** The install of the page `owner`; onFinished runs when it is done while the page is open. */
+export function useInstall(owner: PageId, onFinished?: (summary: InstallSummary) => void): Install {
+  const store = useJobs().install;
+  const finish = useRef(onFinished);
+  // Another page's install is preparing or running: this page's begin waits for it.
+  const [refused, setRefused] = useState(false);
+  const { listen } = store;
+
+  useEffect(() => {
+    finish.current = onFinished;
+  });
+  useEffect(
+    () =>
+      listen(owner, (summary) => {
+        finish.current?.(summary);
+      }),
+    [listen, owner],
   );
-}
 
-export function useInstall(onFinished?: (summary: InstallSummary) => void): Install {
-  const [phase, setPhase] = useState<InstallPhase>({ name: 'idle' });
-  const [progress, setProgress] = useState<TaskProgress | null>(null);
-  const [extrasOnly, setExtrasOnly] = useState(false);
-
-  useEffect(() => onTaskProgress(setProgress), []);
-
-  const run = (preview: InstallPreview, answers: InstallAnswers, onlyExtras: boolean) => {
-    setPhase({ name: 'running', preview });
-    setProgress(null);
-    runInstall(answers).then(
-      (outcome) => {
-        if (outcome.ok) {
-          setPhase({ name: 'done', summary: outcome.value, extrasOnly: onlyExtras });
-          onFinished?.(outcome.value);
-        } else {
-          setPhase({ name: 'failed', problem: outcome.problem });
-        }
-      },
-      () => {
-        setPhase({ name: 'failed', problem: 'unknown' });
-      },
-    );
-  };
-
-  const begin = (choice: InstallChoice, autoRun: boolean) => {
-    const onlyExtras = choice.kind === 'extras';
-    setExtrasOnly(onlyExtras);
-    setPhase({ name: 'preparing' });
-    setProgress(null);
-    prepareInstall(choice).then(
-      (outcome) => {
-        if (!outcome.ok) {
-          setPhase({ name: 'failed', problem: outcome.problem });
-        } else if (autoRun && nothingToAsk(outcome.value)) {
-          run(outcome.value, {}, onlyExtras);
-        } else {
-          setPhase({ name: 'preview', preview: outcome.value });
-        }
-      },
-      () => {
-        setPhase({ name: 'failed', problem: 'unknown' });
-      },
-    );
-  };
-
+  const mine = store.owner === owner;
+  const othersBusy = !mine && (store.phase.name === 'preparing' || store.phase.name === 'running');
   return {
-    phase,
-    progress,
-    begin,
+    phase: mine ? store.phase : refused ? BUSY : IDLE,
+    progress: mine ? store.progress : null,
+    choice: mine ? store.choice : null,
+    begin: (choice, autoRun) => {
+      if (othersBusy) {
+        setRefused(true);
+        return;
+      }
+      setRefused(false);
+      store.begin(owner, choice, autoRun);
+    },
     run: (answers) => {
-      if (phase.name === 'preview') run(phase.preview, answers, extrasOnly);
+      if (mine) store.run(answers);
     },
     reset: () => {
-      setPhase({ name: 'idle' });
+      setRefused(false);
+      if (mine) store.reset();
     },
   };
 }

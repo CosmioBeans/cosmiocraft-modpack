@@ -18,18 +18,20 @@ import { earlierAppSettingsFile, readEarlierAppSettings } from '../core/earlier-
 import { userDirs } from '../core/game/folders.ts';
 import { createSystemProbe } from '../core/game/running.ts';
 import { createHttp } from '../core/http.ts';
+import { withRevalidation } from '../core/http-cache.ts';
 import { createInstallEnv } from '../core/install/installer.ts';
 import { createFileLog } from '../core/log.ts';
+import { RELEASE_LIST_URL } from '../core/pack/releases.ts';
 import { createPackSource } from '../core/pack/source.ts';
 import { createPerfSystem } from '../core/perf/sampler.ts';
 import { createService } from '../core/service.ts';
 import { SettingsStore } from '../core/settings.ts';
 import { APP_NAME } from '../shared/app.ts';
 import type { Emit } from '../shared/ipc.ts';
-import { matchLanguage, type AppInfo, type Platform } from '../shared/types.ts';
+import { matchLanguage, type AppInfo, type Platform, type RunningTask } from '../shared/types.ts';
 import { connectRequests } from './ipc.ts';
 import { lockDown } from './security.ts';
-import { appPageUrl, createMainWindow, devServerUrl } from './window.ts';
+import { appPageUrl, createMainWindow, devServerUrl, loadWindowState } from './window.ts';
 
 // The same data folder in development and in the installed app.
 app.setName(APP_NAME);
@@ -59,18 +61,40 @@ async function start(): Promise<void> {
     platform: platform(),
     systemLanguage: matchLanguage(app.getPreferredSystemLanguages()),
   };
-  const http = createHttp({
-    userAgent: `CosmioCraft-App/${appInfo.version}`,
-    fetch: (url, init) => net.fetch(url, init),
-  });
+  // GitHub's release list is asked for by the pack status, the guide and the app's own updates: it is kept with
+  // its ETag, so asking again costs a short "not changed" that GitHub doesn't count against its hourly limit.
+  const http = withRevalidation(
+    createHttp({
+      userAgent: `CosmioCraft-App/${appInfo.version}`,
+      fetch: (url, init) => net.fetch(url, init),
+    }),
+    {
+      folder: join(app.getPath('userData'), 'cache', 'http'),
+      keeps: (url) => url === RELEASE_LIST_URL,
+      log,
+    },
+  );
   // Electron's own appData is ~/.config on Linux, but launchers keep their files in the XDG data folder, which
   // userDirs works out the same way they do.
   const dirs = userDirs(appInfo.platform, homedir(), process.env);
   const computer = { totalMemoryBytes: totalmem(), cpuCores: availableParallelism() };
   const probe = createSystemProbe(process.env.SystemRoot);
+  // The job running now, as the core tells the screens: the window doesn't close under it without asking.
+  let job: RunningTask | null = null;
+  let closeAllowed = false;
   const emit: Emit = (event, payload) => {
+    if (event === 'task:state') job = payload as RunningTask | null;
     for (const window of BrowserWindow.getAllWindows()) window.webContents.send(event, payload);
   };
+  // Every window, also one a Mac opens again from the Dock after the last one closed.
+  app.on('browser-window-created', (_, window) => {
+    closeAllowed = false;
+    window.on('close', (event) => {
+      if (job === null || closeAllowed) return;
+      event.preventDefault();
+      window.webContents.send('app:close-asked', job);
+    });
+  });
   const updater = createAppUpdater({
     http,
     log,
@@ -112,6 +136,7 @@ async function start(): Promise<void> {
       environment: process.env,
       arch: process.arch,
       computer,
+      trash: (path) => shell.trashItem(path),
     }),
     pickFolder: async () => {
       const window = BrowserWindow.getFocusedWindow();
@@ -157,6 +182,10 @@ async function start(): Promise<void> {
     logFolder: app.getPath('logs'),
     reportFolders: { desktop: desktopFolder(), downloads: app.getPath('downloads') },
     computer: { ...computer, system: `${osType()} ${release()}` },
+    closeWindows: () => {
+      closeAllowed = true;
+      for (const window of BrowserWindow.getAllWindows()) window.close();
+    },
     appUpdate: {
       updater,
       restart: (relaunch) => {
@@ -169,6 +198,7 @@ async function start(): Promise<void> {
 
   // Windows and Linux need no menu. A Mac app needs one for Quit, Hide and copy and paste.
   Menu.setApplicationMenu(platform() === 'mac' ? Menu.buildFromTemplate(macMenu()) : null);
+  await loadWindowState();
   createMainWindow();
 
   // A ready update also goes in when the player closes the app, so the next start is the new version.

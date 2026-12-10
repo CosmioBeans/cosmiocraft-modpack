@@ -56,6 +56,14 @@ export const ko: Texts = {
   },
 
   problems: {
+    'rate-limited':
+      'GitHub에서 이 연결의 요청을 잠시 제한하고 있습니다. 나중에 다시 시도하세요. 제한은 1시간 안에 풀립니다.',
+    'needs-newer-app':
+      '이 팩 버전에는 더 새로운 버전의 앱이 필요합니다. 먼저 앱을 업데이트한 다음 다시 시도하세요.',
+    'bad-release':
+      'GitHub의 팩 릴리스가 불완전하거나 손상되어 설치할 수 없습니다. 나중에 다시 시도하세요.',
+    'cant-tell':
+      '앱에서 Minecraft가 실행 중인지 확인할 수 없습니다. 게임을 닫은 다음 닫혔다고 확인하세요.',
     'game-running':
       'Minecraft가 실행 중입니다. 먼저 종료하세요. 게임은 종료될 때 설정을 덮어씁니다.',
     'launcher-running':
@@ -98,6 +106,22 @@ export const ko: Texts = {
   },
 
   appUpdate: {
+    check: '앱 업데이트 확인',
+    checkAgain: '다시 확인',
+    checking: '앱 업데이트를 확인하는 중',
+    current: '앱이 최신 버전입니다.',
+    downloading: (version, percent) => `앱 ${version} 버전 다운로드 중: ${percent}%`,
+    downloadingAny: (version) => `앱 ${version} 버전 다운로드 중`,
+    failed: {
+      offline: '앱 업데이트를 확인하지 못했습니다. GitHub에 연결할 수 없습니다.',
+      'rate-limited':
+        '앱 업데이트를 확인하지 못했습니다. GitHub에서 요청을 잠시 제한하고 있습니다.',
+      damaged: '앱 업데이트 파일이 손상되었습니다. 다음 확인 때 다시 다운로드합니다.',
+      disk: '앱 업데이트를 저장하지 못했습니다. 디스크 여유 공간을 확인하세요.',
+      unknown: '앱 업데이트에 실패했습니다. 앱이 나중에 다시 시도합니다.',
+    },
+    limitedUntil: (time) =>
+      `앱 업데이트를 확인하지 못했습니다. GitHub에서 ${time}까지 요청을 제한합니다.`,
     ready: (version) => `앱 ${version} 버전을 설치할 수 있습니다.`,
     restart: '다시 시작하여 업데이트',
     out: (version) => `앱 ${version} 버전을 사용할 수 있습니다.`,
@@ -105,6 +129,37 @@ export const ko: Texts = {
   },
 
   launcher,
+  /** The window's title: the page, then the app. */
+  windowTitle: (page) => `${page} - CosmioCraft`,
+  jobs: {
+    kinds: {
+      install: '팩 설치 중',
+      update: '팩 업데이트 중',
+      repair: '팩 복구 중',
+      reinstall: '팩 재설치 중',
+      extras: '추가 기능 변경 중',
+      uninstall: '팩 제거 중',
+      cleanup: '오래된 파일 정리 중',
+      settings: '게임 변경 사항 저장 중',
+    },
+    withPercent: (name, percent) => `${name}, ${percent}%`,
+    closeStops: (job) => `${job}. 지금 앱을 닫으면 작업이 중지됩니다.`,
+    closeWaits: (job) => `${job}. 더 이상 중지할 수 없으므로 작업이 끝나면 앱이 닫힙니다.`,
+    stopAndClose: '중지하고 닫기',
+    closeWhenDone: '끝나면 닫기',
+    keepOpen: '앱 열어 두기',
+    closing: '작업이 끝나는 대로 앱이 닫힙니다.',
+  },
+  broken: {
+    title: '이 페이지가 작동을 멈췄습니다',
+    about: '페이지를 표시하는 중에 문제가 생겼습니다. 앱의 나머지 부분은 계속 작동합니다.',
+    home: '홈으로 이동',
+    again: '다시 표시',
+  },
+  gameCheck: {
+    closed: 'Minecraft가 닫혀 있습니다',
+    retryNow: '지금 다시 변경해 보세요.',
+  },
 
   keyNames: {
     notSet: '지정되지 않음',
@@ -196,6 +251,19 @@ export const ko: Texts = {
   },
 
   home: {
+    rateLimited:
+      'GitHub에서 이 연결의 요청을 잠시 제한하고 있습니다. 더 새로운 팩이 있을 수 있습니다. 앱이 나중에 다시 확인합니다.',
+    rateLimitedUntil: (time) =>
+      `GitHub에서 ${time}까지 이 연결의 요청을 제한합니다. 더 새로운 팩이 있을 수 있습니다.`,
+    needsNewerApp: (version, app) =>
+      `CosmioCraft ${version} 버전에는 앱 ${app} 이상이 필요합니다. 먼저 앱을 업데이트하세요. 업데이트가 준비되면 사이드바에 표시됩니다.`,
+    needsNewerAppAny: (version) =>
+      `CosmioCraft ${version} 버전에는 더 새로운 버전의 앱이 필요합니다. 먼저 앱을 업데이트하세요. 업데이트가 준비되면 사이드바에 표시됩니다.`,
+    badRelease: (version) =>
+      `CosmioCraft ${version} 버전이 GitHub에 있지만 파일이 불완전하거나 손상되어 아직 설치할 수 없습니다.`,
+    badReleaseAny: 'GitHub의 최신 팩 릴리스가 불완전하거나 손상되어 아직 설치할 수 없습니다.',
+    cacheDisk:
+      '앱의 캐시 폴더에 쓸 수 없어 최신 팩을 읽을 수 없습니다. 디스크 여유 공간을 확인하세요.',
     checking: '팩 확인 중',
     failed: '팩 확인 실패',
     failedLead: '게임 폴더를 읽을 수 없습니다.',
@@ -262,6 +330,11 @@ export const ko: Texts = {
   },
 
   install: {
+    removedBackups: {
+      windows: (names) => `mods 폴더의 오래된 백업을 휴지통으로 옮겼습니다: ${list(names)}`,
+      mac: (names) => `mods 폴더의 오래된 백업을 휴지통으로 옮겼습니다: ${list(names)}`,
+      linux: (names) => `mods 폴더의 오래된 백업을 휴지통으로 옮겼습니다: ${list(names)}`,
+    },
     preparing: '필요한 변경 사항 확인 중',
     steps: {
       'pack-data': '팩 데이터 다운로드 중',
@@ -313,6 +386,32 @@ export const ko: Texts = {
   },
 
   setup: {
+    existing: {
+      installed: (version) => `CosmioCraft ${version}이(가) 이 컴퓨터에 이미 설치되어 있습니다.`,
+      folder: (folder) => `게임 폴더: ${folder}`,
+      launcher: (name) => `런처: ${name}`,
+      use: '이 설치 사용',
+      orAgain: '앱이 지금 위치 그대로 관리합니다. 다시 설정하려면 아래에서 고르세요.',
+      played: '팩을 플레이한 폴더',
+      playedNote: '이 중 하나에 설치하면 월드와 설정이 그대로 유지됩니다.',
+    },
+    instanceLaunchers: {
+      prism: 'Prism Launcher',
+      curseforge: 'CurseForge',
+      modrinth: 'Modrinth App',
+      sklauncher4: 'SKlauncher 4',
+    },
+    loader: {
+      right: (version) => `이 인스턴스에는 팩에 필요한 NeoForge ${version}이(가) 있습니다.`,
+      missing: (neoForge, minecraft) =>
+        `이 인스턴스에는 NeoForge가 없습니다. 먼저 런처에서 Minecraft ${minecraft}용 NeoForge ${neoForge}를 추가하세요.`,
+      wrong: (has, neoForge) =>
+        `이 인스턴스의 NeoForge는 ${has}이지만 팩에는 NeoForge ${neoForge}가 필요합니다. 먼저 런처에서 바꾸세요.`,
+      needs: (neoForge, minecraft) =>
+        `인스턴스에는 Minecraft ${minecraft}와 NeoForge ${neoForge}가 필요합니다.`,
+      listVersion: (launcher, version) => `${launcher}, NeoForge ${version}`,
+      listNone: (launcher) => `${launcher}, NeoForge 없음`,
+    },
     steps: { launcher: '런처', server: '서버', install: '설치' },
     stepsLabel: '설정 단계',
     looking: '런처 찾는 중',
@@ -343,7 +442,7 @@ export const ko: Texts = {
     pickFolder: '인스턴스 폴더 선택',
     pickAnother: '다른 폴더 선택',
     picked: (folder) => `설치 위치: ${folder}`,
-    instances: '이 컴퓨터에서 찾은 인스턴스:',
+    instances: '이 컴퓨터에서 찾은 인스턴스',
     folderProblems: {
       'not-found': '폴더가 존재하지 않습니다.',
       'not-a-folder': '경로가 폴더가 아니라 파일입니다.',
@@ -430,6 +529,7 @@ export const ko: Texts = {
     version: '버전',
     fix: '유지 관리',
     cleanup: {
+      listTitle: '찾은 남은 파일',
       name: '오래된 파일 정리',
       about:
         '이전 설치에서 남은 파일을 찾습니다. 다운로드한 릴리스, 도우미 스크립트, 임시 파일, 이전 PowerShell 메뉴, 불필요한 런처 설치 항목이 대상입니다.',
@@ -649,6 +749,7 @@ export const ko: Texts = {
   },
 
   guide: {
+    cached: (version) => `앱이 마지막으로 다운로드한 CosmioCraft ${version} 버전의 내용입니다.`,
     title: '팩 가이드',
     loading: '팩 데이터 읽는 중',
     offline:

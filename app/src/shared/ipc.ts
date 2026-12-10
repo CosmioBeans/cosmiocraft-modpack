@@ -25,6 +25,7 @@ import type {
   PerformanceState,
   PickedFolder,
   ReinstallInfo,
+  RunningTask,
   ReinstallSummary,
   SavedReport,
   ScreenshotsState,
@@ -40,8 +41,15 @@ export interface Requests {
   'app:info': { args: []; result: AppInfo };
   /** Where the app's own update stands. Changes arrive as app-update:state. */
   'app-update:get': { args: []; result: AppUpdateState };
+  /** Looks for a newer app now; the answer and later changes also arrive as app-update:state. */
+  'app-update:check': { args: []; result: AppUpdateState };
   /** Closes the app and puts the ready update in; the new version starts once it's in. */
   'app-update:restart': { args: []; result: Outcome<null> };
+  /**
+   * The player says Minecraft and the launchers are closed, after an action answered 'cant-tell'. It counts for
+   * the changes started in the next two minutes.
+   */
+  'game:confirm-closed': { args: []; result: null };
   'settings:get': { args: []; result: Settings };
   'settings:set-language': { args: [language: Language]; result: Settings };
   /** null forgets the address. */
@@ -73,12 +81,24 @@ export interface Requests {
   'setup:launchers': { args: []; result: LauncherScan };
   /** Asks the player for another launcher's instance folder, and checks it. */
   'setup:pick-folder': { args: []; result: PickedFolder };
+  /**
+   * Looks after the pack where it is already installed (Setup's existing install): the folder must hold the pack's
+   * record. Answers with the settings after it.
+   */
+  'setup:use-existing': { args: [gameDir: string]; result: Outcome<Settings> };
   /** Works out an install, update, repair or change of extras, changing nothing. */
   'install:prepare': { args: [choice: InstallChoice]; result: Outcome<InstallPreview> };
   /** Runs the last prepared install, with the player's answers. Progress arrives as task:progress. */
   'install:run': { args: [answers: InstallAnswers]; result: Outcome<InstallSummary> };
   /** Stops the running job where it can still stop without leaving things half done. */
   'task:stop': { args: []; result: undefined };
+  /** The job running now, or null. Changes arrive as task:state. */
+  'task:current': { args: []; result: RunningTask | null };
+  /**
+   * Closes the window the player asked to close while a job ran (app:close-asked): with stop, after stopping the
+   * job; otherwise once the job is done. Answers once the window is closing.
+   */
+  'app:close': { args: [stop: boolean]; result: null };
   /** Looks for what older installs left behind. */
   'cleanup:scan': { args: []; result: Outcome<LeftoverView[]> };
   /** Sends the ticked leftovers of the last look to the Trash, by id. */
@@ -143,6 +163,8 @@ export type Channel = keyof Requests;
 const CHANNEL_SET: Record<Channel, true> = {
   'app:info': true,
   'app-update:get': true,
+  'game:confirm-closed': true,
+  'app-update:check': true,
   'app-update:restart': true,
   'settings:get': true,
   'settings:set-language': true,
@@ -163,9 +185,12 @@ const CHANNEL_SET: Record<Channel, true> = {
   'extras:get': true,
   'setup:launchers': true,
   'setup:pick-folder': true,
+  'setup:use-existing': true,
   'install:prepare': true,
   'install:run': true,
   'task:stop': true,
+  'task:current': true,
+  'app:close': true,
   'cleanup:scan': true,
   'cleanup:remove': true,
   'reinstall:info': true,
@@ -207,6 +232,10 @@ export function isChannel(value: unknown): value is Channel {
  */
 export interface Events {
   'task:progress': TaskProgress;
+  /** The running job: when it starts, as it goes, when it can no longer stop, and null when it ends. */
+  'task:state': RunningTask | null;
+  /** The player closed the window while a job runs: the screens ask what to do. */
+  'app:close-asked': RunningTask;
   'app-update:state': AppUpdateState;
   'performance:state': PerformanceState;
 }
@@ -215,6 +244,8 @@ export type EventName = keyof Events;
 
 const EVENT_SET: Record<EventName, true> = {
   'task:progress': true,
+  'task:state': true,
+  'app:close-asked': true,
   'app-update:state': true,
   'performance:state': true,
 };

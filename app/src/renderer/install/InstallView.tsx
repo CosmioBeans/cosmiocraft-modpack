@@ -2,17 +2,20 @@ import { useState } from 'react';
 import styles from './InstallView.module.css';
 import type { Install } from './useInstall.ts';
 import { stopTask } from '../api.ts';
+import { useAppData } from '../AppData.ts';
 import { Button, TextButton } from '../design/Button.tsx';
 import { Panel } from '../design/Panel.tsx';
 import { Progress } from '../design/Progress.tsx';
 import { Status } from '../design/Status.tsx';
 import { Switch } from '../design/Switch.tsx';
 import type { Texts } from '../texts/en.ts';
+import { ProblemNote } from '../shell/ProblemNote.tsx';
 import { useTexts } from '../texts/index.tsx';
 import type {
   ExtraView,
   InstallPreview,
   InstallSummary,
+  Language,
   PlanProblemView,
   TaskProgress,
 } from '../../shared/types.ts';
@@ -42,15 +45,18 @@ export function InstallView({ install, onCancel, onRetry }: InstallViewProps) {
       return (
         <div className={styles.flow}>
           <Working t={t} progress={progress} fallback={t.install.steps.checking} />
-          <div>
-            <TextButton
-              onClick={() => {
-                void stopTask();
-              }}
-            >
-              {t.install.stop}
-            </TextButton>
-          </div>
+          {/* Past its point of no return, the install runs to the end: Stop would do nothing. */}
+          {progress?.stoppable !== false && (
+            <div>
+              <TextButton
+                onClick={() => {
+                  void stopTask();
+                }}
+              >
+                {t.install.stop}
+              </TextButton>
+            </div>
+          )}
         </div>
       );
     case 'preview':
@@ -71,11 +77,7 @@ export function InstallView({ install, onCancel, onRetry }: InstallViewProps) {
     case 'failed':
       return (
         <div className={styles.flow}>
-          <div role="alert">
-            <Status tone="danger" size="large">
-              {t.problems[phase.problem]}
-            </Status>
-          </div>
+          <ProblemNote problem={phase.problem} onRetry={onRetry} size="large" />
           <div className={styles.actions}>
             <Button onClick={onRetry}>{t.install.tryAgain}</Button>
             <TextButton onClick={onCancel}>{t.install.cancel}</TextButton>
@@ -123,6 +125,7 @@ function Done({
   summary: InstallSummary;
   extrasOnly: boolean;
 }) {
+  const { platform } = useAppData().info;
   const text = extrasOnly
     ? t.install.extrasDone
     : summary.kind === 'install'
@@ -136,6 +139,9 @@ function Done({
         {text}
       </Status>
       {summary.theirs > 0 && <p>{t.install.theirs(summary.theirs)}</p>}
+      {summary.removedBackups.length > 0 && (
+        <p>{t.install.removedBackups[platform](summary.removedBackups)}</p>
+      )}
     </>
   );
 }
@@ -231,6 +237,15 @@ function Preview({ preview, onStart, onCancel }: PreviewProps) {
   );
 }
 
+/** What an extra does, in the player's language: Spanish where the pack has it, else English. */
+function aboutLine(
+  extra: ExtraView,
+  language: Language,
+): { text: string; lang: string | undefined } {
+  if (language === 'es' && extra.about.es !== '') return { text: extra.about.es, lang: undefined };
+  return { text: extra.about.en, lang: language === 'en' ? undefined : 'en' };
+}
+
 export function ExtraLine({
   extra,
   all,
@@ -245,6 +260,8 @@ export function ExtraLine({
   onChange: (on: boolean) => void;
 }) {
   const t = useTexts();
+  const { language } = useAppData();
+  const about = aboutLine(extra, language);
   const needs = extra.requires
     .map((slug) => all.find((other) => other.slug.toLowerCase() === slug.toLowerCase())?.name)
     .filter((name): name is string => name !== undefined);
@@ -252,7 +269,11 @@ export function ExtraLine({
     <div className={styles.extra}>
       <div className={styles.extraText}>
         <span className={styles.extraName}>{extra.name}</span>
-        {extra.note !== '' && <span className={styles.extraNote}>{extra.note}</span>}
+        {about.text !== '' && (
+          <span className={styles.extraNote} lang={about.lang}>
+            {about.text}
+          </span>
+        )}
         {needs.length > 0 && <span className={styles.extraNote}>{t.install.needs(needs)}</span>}
       </div>
       <Switch label={extra.name} on={on} onChange={onChange} disabled={disabled} />
