@@ -123,6 +123,7 @@ async function start(): Promise<void> {
       environment: process.env,
       arch: process.arch,
       computer,
+      trash: (path) => shell.trashItem(path),
     }),
     pickFolder: async () => {
       const window = BrowserWindow.getFocusedWindow();

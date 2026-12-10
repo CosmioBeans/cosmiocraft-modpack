@@ -20,6 +20,7 @@ import { Row } from '../../design/Page.tsx';
 import { Status } from '../../design/Status.tsx';
 import { Switch } from '../../design/Switch.tsx';
 import { Working } from '../../install/InstallView.tsx';
+import { ProblemNote } from '../../shell/ProblemNote.tsx';
 import { useTexts } from '../../texts/index.tsx';
 import { useRequest } from '../../useRequest.ts';
 import type {
@@ -57,13 +58,8 @@ function useAction() {
 }
 
 function ProblemLine({ problem }: { problem: ActionProblem | null }) {
-  const t = useTexts();
   if (problem === null) return null;
-  return (
-    <div role="alert">
-      <Status tone="danger">{t.problems[problem]}</Status>
-    </div>
-  );
+  return <ProblemNote problem={problem} />;
 }
 
 export function CleanupRow() {

@@ -44,6 +44,7 @@ export const prepareInstall = (choice: InstallChoice) =>
   window.cosmio.invoke('install:prepare', choice);
 export const runInstall = (answers: InstallAnswers) => window.cosmio.invoke('install:run', answers);
 export const stopTask = () => window.cosmio.invoke('task:stop');
+export const confirmClosed = () => window.cosmio.invoke('game:confirm-closed');
 export const scanLeftovers = () => window.cosmio.invoke('cleanup:scan');
 export const removeLeftovers = (ids: string[]) => window.cosmio.invoke('cleanup:remove', ids);
 export const getReinstallInfo = () => window.cosmio.invoke('reinstall:info');

@@ -3,7 +3,6 @@
 import { isFolder } from './files.ts';
 import type { UserDirs } from './game/folders.ts';
 import type { SystemProbe } from './game/running.ts';
-import { putServerInGame } from './game/server-list.ts';
 import type { Http } from './http.ts';
 import type { Log } from './log.ts';
 import { toRelease, type LatestPack, type PackSource } from './pack/source.ts';
@@ -93,7 +92,7 @@ export function createService(parts: ServiceParts): Handlers {
   const check = parts.checkServer ?? checkServer;
   const tasks = createTasks(parts.emit);
   const packData = createPackDataAccess(parts.packSource, log);
-  const game = createGameAccess(settings, packData, parts.dirs, parts.probe);
+  const game = createGameAccess(settings, packData, parts.dirs, parts.probe, log, now);
   const memory = createMemoryAccess(settings, parts.dirs, parts.computer.totalMemoryBytes, log);
   let newestLook: { until: number; running: Promise<LatestPack> } | null = null;
 
@@ -141,13 +140,16 @@ export function createService(parts: ServiceParts): Handlers {
       }
       const before = settings.current.serverAddress;
       const saved = await settings.update({ serverAddress: address.trim() });
-      // With the pack installed, the game lists the server under Multiplayer too. A first run adds it after the install.
-      await putServerInGame(saved.gameDir, saved.serverAddress, log, before);
+      // With the pack installed, the game lists the server under Multiplayer too, once the game is closed. A first
+      // run adds it after the install.
+      await game.putServer(before);
       return saved;
     },
 
-    'pack:status': () =>
-      getPackStatus(settings.current, async () => {
+    'pack:status': async () => {
+      // A server list change that waited for the game to close goes in now, if it can.
+      await game.putWaitingServer();
+      return await getPackStatus(settings.current, async () => {
         const latest = await newestPack();
         return {
           release: latest.release === null ? null : toRelease(latest.release),
@@ -155,7 +157,13 @@ export function createService(parts: ServiceParts): Handlers {
           appMin: latest.appMin,
           retryAt: latest.retryAt,
         };
-      }),
+      });
+    },
+
+    'game:confirm-closed': () => {
+      game.confirmClosed();
+      return Promise.resolve(null);
+    },
 
     'server:status': () => check(settings.current.serverAddress),
 

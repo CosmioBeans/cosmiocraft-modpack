@@ -129,6 +129,10 @@ export const ko: Texts = {
   },
 
   launcher,
+  gameCheck: {
+    closed: 'Minecraft가 닫혀 있습니다',
+    retryNow: '지금 다시 변경해 보세요.',
+  },
 
   keyNames: {
     notSet: '지정되지 않음',
@@ -299,6 +303,11 @@ export const ko: Texts = {
   },
 
   install: {
+    removedBackups: {
+      windows: (names) => `mods 폴더의 오래된 백업을 휴지통으로 옮겼습니다: ${list(names)}`,
+      mac: (names) => `mods 폴더의 오래된 백업을 휴지통으로 옮겼습니다: ${list(names)}`,
+      linux: (names) => `mods 폴더의 오래된 백업을 휴지통으로 옮겼습니다: ${list(names)}`,
+    },
     preparing: '필요한 변경 사항 확인 중',
     steps: {
       'pack-data': '팩 데이터 다운로드 중',

@@ -21,6 +21,7 @@ import { TextField } from '../../design/TextField.tsx';
 import { useNavigation } from '../../shell/navigation.ts';
 import { actionName } from '../../texts/actions.ts';
 import { bindingName, keyName, modifierName, type KeyboardLayout } from '../../texts/keys.ts';
+import { ProblemNote } from '../../shell/ProblemNote.tsx';
 import { useTexts } from '../../texts/index.tsx';
 import { useKeyboardLayout } from '../../useKeyboardLayout.ts';
 import { useRequest } from '../../useRequest.ts';
@@ -147,11 +148,7 @@ export function Controls() {
             {t.controls.keySet}
           </Status>
         )}
-        {problem !== null && (
-          <div role="alert">
-            <Status tone="danger">{t.problems[problem]}</Status>
-          </div>
-        )}
+        {problem !== null && <ProblemNote problem={problem} />}
       </div>
 
       <KeyList

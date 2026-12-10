@@ -8,6 +8,7 @@ import { Choice } from '../../design/Choice.tsx';
 import { Page, Row, Section } from '../../design/Page.tsx';
 import { Slider } from '../../design/Slider.tsx';
 import { Status } from '../../design/Status.tsx';
+import { ProblemNote } from '../../shell/ProblemNote.tsx';
 import { TEXTS, useTexts } from '../../texts/index.tsx';
 import { useRequest } from '../../useRequest.ts';
 import { AddressForm } from '../home/ServerPanel.tsx';
@@ -234,9 +235,12 @@ function MemorySlider({ memory, gameGb, onSaved }: MemorySliderProps) {
         </Status>
       )}
       {problem !== null && (
-        <div role="alert">
-          <Status tone="danger">{t.problems[problem]}</Status>
-        </div>
+        <ProblemNote
+          problem={problem}
+          onRetry={() => {
+            void save();
+          }}
+        />
       )}
     </div>
   );

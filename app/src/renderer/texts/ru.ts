@@ -135,6 +135,10 @@ export const ru: Texts = {
   },
 
   launcher,
+  gameCheck: {
+    closed: 'Minecraft закрыт',
+    retryNow: 'Теперь можно повторить изменение.',
+  },
 
   keyNames: {
     notSet: 'Не назначена',
@@ -327,6 +331,12 @@ export const ru: Texts = {
   },
 
   install: {
+    removedBackups: {
+      windows: (names) =>
+        `Старые резервные копии папки модов перемещены в корзину: ${list(names)}.`,
+      mac: (names) => `Старые резервные копии папки модов перемещены в корзину: ${list(names)}.`,
+      linux: (names) => `Старые резервные копии папки модов перемещены в корзину: ${list(names)}.`,
+    },
     preparing: 'Проверка необходимых изменений',
     steps: {
       'pack-data': 'Загрузка данных сборки',

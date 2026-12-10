@@ -6,7 +6,6 @@ import type { GameAccess } from './game.ts';
 import { packToInstall } from './pack-data.ts';
 import { ActionError, attempt } from './problems.ts';
 import { minecraftDir, samePath, type UserDirs } from '../game/folders.ts';
-import { putServerInGame } from '../game/server-list.ts';
 import { planInstall, runInstall, type InstallEnv } from '../install/installer.ts';
 import { findReinstallBackups, type Trash } from '../install/keep.ts';
 import { currentExtras } from '../install/plan.ts';
@@ -114,14 +113,19 @@ export function reinstallHandlers(parts: ReinstallParts): ReinstallHandlers {
               return await runInstall(
                 env,
                 plan,
-                { extras, moveForeign: false, downloadJava: true, closedConfirmed: true },
+                {
+                  extras,
+                  moveForeign: false,
+                  downloadJava: true,
+                  closedConfirmed: game.closedConfirmed(),
+                },
                 report,
                 signal,
               );
             },
             launchers: chosenLauncher !== 'other',
             probe: env.probe,
-            acceptUnknown: true,
+            acceptUnknown: game.closedConfirmed(),
             trash,
             now: now(),
             report,
@@ -131,7 +135,7 @@ export function reinstallHandlers(parts: ReinstallParts): ReinstallHandlers {
             gameDir: result.installed.gameDir,
             launcher: result.installed.launcher,
           });
-          await putServerInGame(result.installed.gameDir, settings.current.serverAddress, log);
+          await game.putServer();
           return {
             version: result.installed.version,
             oldFolder: result.oldFolder,

@@ -477,6 +477,8 @@ export interface InstallSummary {
   added: number;
   alreadyRight: number;
   moved: number;
+  /** Older backups of the mods folder that went to the Trash, by name ("mods-2026-12-06_12-00-00"). */
+  removedBackups: string[];
   theirs: number;
   installedNeoForge: boolean;
   downloadedJava: boolean;

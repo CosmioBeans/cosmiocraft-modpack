@@ -9,6 +9,7 @@ import { Page } from '../../design/Page.tsx';
 import { Panel } from '../../design/Panel.tsx';
 import { Status } from '../../design/Status.tsx';
 import { useNavigation } from '../../shell/navigation.ts';
+import { ProblemNote } from '../../shell/ProblemNote.tsx';
 import { useTexts } from '../../texts/index.tsx';
 import { useRequest } from '../../useRequest.ts';
 import {
@@ -256,8 +257,13 @@ function Graphics({ saved, suggested, onSaved }: GraphicsProps) {
         </div>
       )}
       {problem !== null && (
-        <div role="alert" className={styles.result}>
-          <Status tone="danger">{t.problems[problem]}</Status>
+        <div className={styles.result}>
+          <ProblemNote
+            problem={problem}
+            onRetry={() => {
+              if (picked !== null) void apply(picked);
+            }}
+          />
         </div>
       )}
     </section>

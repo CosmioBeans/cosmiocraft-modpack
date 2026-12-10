@@ -44,6 +44,11 @@ export interface Requests {
   'app-update:check': { args: []; result: AppUpdateState };
   /** Closes the app and puts the ready update in; the new version starts once it's in. */
   'app-update:restart': { args: []; result: Outcome<null> };
+  /**
+   * The player says Minecraft and the launchers are closed, after an action answered 'cant-tell'. It counts for
+   * the changes started in the next two minutes.
+   */
+  'game:confirm-closed': { args: []; result: null };
   'settings:get': { args: []; result: Settings };
   'settings:set-language': { args: [language: Language]; result: Settings };
   /** null forgets the address. */
@@ -145,6 +150,7 @@ export type Channel = keyof Requests;
 const CHANNEL_SET: Record<Channel, true> = {
   'app:info': true,
   'app-update:get': true,
+  'game:confirm-closed': true,
   'app-update:check': true,
   'app-update:restart': true,
   'settings:get': true,

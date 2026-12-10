@@ -126,6 +126,10 @@ export const en = {
   },
 
   launcher,
+  gameCheck: {
+    closed: 'Minecraft is closed',
+    retryNow: 'Retry the change now.',
+  },
 
   /** Keys and mouse buttons, as the keys are labelled and the game's Controls screen names them. */
   keyNames: {
@@ -307,6 +311,14 @@ export const en = {
   },
 
   install: {
+    removedBackups: {
+      windows: (names: string[]) =>
+        `Older backups of the mods folder were moved to the Recycle Bin: ${list(names)}.`,
+      mac: (names: string[]) =>
+        `Older backups of the mods folder were moved to the Trash: ${list(names)}.`,
+      linux: (names: string[]) =>
+        `Older backups of the mods folder were moved to the Trash: ${list(names)}.`,
+    },
     preparing: 'Checking required changes',
     steps: {
       'pack-data': 'Downloading pack data',

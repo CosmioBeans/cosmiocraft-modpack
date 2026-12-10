@@ -134,6 +134,10 @@ export const ptBR: Texts = {
   },
 
   launcher,
+  gameCheck: {
+    closed: 'O Minecraft está fechado',
+    retryNow: 'Tente a alteração de novo agora.',
+  },
 
   keyNames: {
     notSet: 'Não definida',
@@ -319,6 +323,14 @@ export const ptBR: Texts = {
   },
 
   install: {
+    removedBackups: {
+      windows: (names) =>
+        `Os backups mais antigos da pasta de mods foram movidos para a Lixeira: ${list(names)}.`,
+      mac: (names) =>
+        `Os backups mais antigos da pasta de mods foram movidos para o Lixo: ${list(names)}.`,
+      linux: (names) =>
+        `Os backups mais antigos da pasta de mods foram movidos para o Lixo: ${list(names)}.`,
+    },
     preparing: 'Verificando as alterações necessárias',
     steps: {
       'pack-data': 'Baixando os dados do modpack',

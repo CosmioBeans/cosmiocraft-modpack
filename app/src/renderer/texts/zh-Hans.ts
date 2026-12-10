@@ -118,6 +118,10 @@ export const zhHans: Texts = {
   },
 
   launcher,
+  gameCheck: {
+    closed: 'Minecraft 已关闭',
+    retryNow: '现在重试此更改。',
+  },
 
   keyNames: {
     notSet: '未指定',
@@ -286,6 +290,11 @@ export const zhHans: Texts = {
   },
 
   install: {
+    removedBackups: {
+      windows: (names) => `mods 文件夹的旧备份已移至回收站：${list(names)}。`,
+      mac: (names) => `mods 文件夹的旧备份已移至废纸篓：${list(names)}。`,
+      linux: (names) => `mods 文件夹的旧备份已移至废纸篓：${list(names)}。`,
+    },
     preparing: '正在检查所需更改',
     steps: {
       'pack-data': '正在下载整合包数据',

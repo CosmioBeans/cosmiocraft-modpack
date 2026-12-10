@@ -150,6 +150,10 @@ export const it: Texts = {
   },
 
   launcher,
+  gameCheck: {
+    closed: 'Minecraft è chiuso',
+    retryNow: 'Riprovare ora la modifica.',
+  },
 
   keyNames: {
     notSet: 'Non assegnato',
@@ -342,6 +346,14 @@ export const it: Texts = {
   },
 
   install: {
+    removedBackups: {
+      windows: (names) =>
+        `I backup più vecchi della cartella delle mod sono stati spostati nel Cestino: ${list(names)}.`,
+      mac: (names) =>
+        `I backup più vecchi della cartella delle mod sono stati spostati nel Cestino: ${list(names)}.`,
+      linux: (names) =>
+        `I backup più vecchi della cartella delle mod sono stati spostati nel Cestino: ${list(names)}.`,
+    },
     preparing: 'Verifica delle modifiche necessarie',
     steps: {
       'pack-data': 'Download dei dati del modpack',

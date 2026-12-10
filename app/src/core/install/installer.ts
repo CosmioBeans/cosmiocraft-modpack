@@ -15,6 +15,8 @@ import {
 } from '../game/graphics.ts';
 import { clampGb, suggestGb, totalGb } from '../game/memory.ts';
 import { BACKUPS_FOLDER, backupStamp, fileStep, optionsPath } from '../game/options.ts';
+import { pruneModBackups } from './backups.ts';
+import type { Trash } from './keep.ts';
 import { LauncherProfiles } from '../game/profiles.ts';
 import { ensureClosed, type SystemProbe } from '../game/running.ts';
 import type { Http } from '../http.ts';
@@ -114,6 +116,8 @@ export interface InstallEnv {
   computer: ComputerSize;
   now: () => Date;
   freeBytes: (path: string) => Promise<number | null>;
+  /** Moves a file or folder to the Trash: older mod backups go there. */
+  trash: Trash;
 }
 
 export interface InstallEnvParts {
@@ -129,6 +133,7 @@ export interface InstallEnvParts {
   arch: string;
   /** os.totalmem() and os.availableParallelism(). */
   computer: ComputerSize;
+  trash: Trash;
   now?: () => Date;
 }
 
@@ -157,6 +162,7 @@ export function createInstallEnv(parts: InstallEnvParts): InstallEnv {
     computer: parts.computer,
     now,
     freeBytes,
+    trash: parts.trash,
   };
 }
 
@@ -233,6 +239,8 @@ export interface InstallResult {
   /** Old pack files moved to `movedTo`. */
   moved: string[];
   movedTo: string | null;
+  /** Older mod backup folders moved to the Trash, by name: only the newest is kept. */
+  removedBackups: string[];
   /** The player's own files, left where they are. */
   theirs: string[];
   installedNeoForge: boolean;
@@ -535,6 +543,7 @@ async function install(
     // 3. The mods.
     report('moving');
     const { moved, movedTo } = await placeMods(gameDir, staging, mods, stamp);
+    const { removed: removedBackups } = await pruneModBackups(gameDir, env.trash, log);
 
     // 4. The record, then keys and settings. A new game starts with graphics that suit the computer.
     report('settings');
@@ -574,6 +583,7 @@ async function install(
       alreadyRight: mods.keep.length,
       moved,
       movedTo,
+      removedBackups,
       theirs: mods.theirs,
       installedNeoForge,
       downloadedJava,

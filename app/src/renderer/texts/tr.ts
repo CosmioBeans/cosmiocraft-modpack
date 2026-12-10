@@ -124,6 +124,10 @@ export const tr: Texts = {
   },
 
   launcher,
+  gameCheck: {
+    closed: 'Minecraft kapalı',
+    retryNow: 'Değişiklik şimdi tekrar denenmeli.',
+  },
 
   keyNames: {
     notSet: 'Atanmamış',
@@ -296,6 +300,12 @@ export const tr: Texts = {
   },
 
   install: {
+    removedBackups: {
+      windows: (names) =>
+        `Mod klasörünün eski yedekleri Geri Dönüşüm Kutusu'na taşındı: ${list(names)}.`,
+      mac: (names) => `Mod klasörünün eski yedekleri Çöp Kutusu'na taşındı: ${list(names)}.`,
+      linux: (names) => `Mod klasörünün eski yedekleri Çöp Kutusu'na taşındı: ${list(names)}.`,
+    },
     preparing: 'Gerekli değişiklikler kontrol ediliyor',
     steps: {
       'pack-data': 'Paket verileri indiriliyor',

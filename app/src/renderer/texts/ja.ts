@@ -136,6 +136,10 @@ export const ja: Texts = {
   },
 
   launcher,
+  gameCheck: {
+    closed: 'Minecraft は閉じています',
+    retryNow: 'もう一度変更を実行してください。',
+  },
 
   keyNames: {
     notSet: '未割り当て',
@@ -310,6 +314,11 @@ export const ja: Texts = {
   },
 
   install: {
+    removedBackups: {
+      windows: (names) => `mods フォルダーの古いバックアップをごみ箱に移動しました: ${list(names)}`,
+      mac: (names) => `mods フォルダーの古いバックアップをゴミ箱に移動しました: ${list(names)}`,
+      linux: (names) => `mods フォルダーの古いバックアップをゴミ箱に移動しました: ${list(names)}`,
+    },
     preparing: '必要な変更を確認中',
     steps: {
       'pack-data': 'Mod パックのデータをダウンロード中',

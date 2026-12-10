@@ -134,6 +134,10 @@ export const de: Texts = {
   },
 
   launcher,
+  gameCheck: {
+    closed: 'Minecraft ist geschlossen',
+    retryNow: 'Die Änderung jetzt erneut versuchen.',
+  },
 
   keyNames: {
     notSet: 'Nicht belegt',
@@ -321,6 +325,14 @@ export const de: Texts = {
   },
 
   install: {
+    removedBackups: {
+      windows: (names) =>
+        `Ältere Sicherungen des Mods-Ordners wurden in den Papierkorb verschoben: ${list(names)}.`,
+      mac: (names) =>
+        `Ältere Sicherungen des Mods-Ordners wurden in den Papierkorb verschoben: ${list(names)}.`,
+      linux: (names) =>
+        `Ältere Sicherungen des Mods-Ordners wurden in den Papierkorb verschoben: ${list(names)}.`,
+    },
     preparing: 'Erforderliche Änderungen werden geprüft',
     steps: {
       'pack-data': 'Pack-Daten werden heruntergeladen',

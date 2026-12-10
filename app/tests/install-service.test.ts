@@ -94,6 +94,7 @@ async function setUp() {
     computer: { totalMemoryBytes: 16 * GB, cpuCores: 8 },
     now: () => new Date(2026, 11, 6, 12, 0, 0),
     freeBytes: () => Promise.resolve(null),
+    trash: (path) => rm(path, { recursive: true, force: true }),
   };
   const emit = vi.fn();
   const showItem = vi.fn();

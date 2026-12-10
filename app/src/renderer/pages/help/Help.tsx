@@ -10,6 +10,7 @@ import { Panel } from '../../design/Panel.tsx';
 import { Status } from '../../design/Status.tsx';
 import { LinkedText } from '../../shell/LinkedText.tsx';
 import type { Texts } from '../../texts/en.ts';
+import { ProblemNote } from '../../shell/ProblemNote.tsx';
 import { useTexts } from '../../texts/index.tsx';
 import { bindingName } from '../../texts/keys.ts';
 import { whenText } from '../../texts/time.ts';
@@ -179,11 +180,7 @@ function CrashView({
           {t.help.memoryDone(done)}
         </Status>
       )}
-      {problem !== null && (
-        <div role="alert">
-          <Status tone="danger">{t.problems[problem]}</Status>
-        </div>
-      )}
+      {problem !== null && <ProblemNote problem={problem} />}
 
       {details && (
         <div className={styles.excerpt}>

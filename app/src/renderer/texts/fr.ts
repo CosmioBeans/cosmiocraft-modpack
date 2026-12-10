@@ -142,6 +142,10 @@ export const fr: Texts = {
   },
 
   launcher,
+  gameCheck: {
+    closed: 'Minecraft est fermé',
+    retryNow: 'Réessayer la modification maintenant.',
+  },
 
   keyNames: {
     notSet: 'Non assignée',
@@ -333,6 +337,14 @@ export const fr: Texts = {
   },
 
   install: {
+    removedBackups: {
+      windows: (names) =>
+        `Les anciennes sauvegardes du dossier des mods ont été placées dans la Corbeille\u00a0: ${list(names)}.`,
+      mac: (names) =>
+        `Les anciennes sauvegardes du dossier des mods ont été placées dans la Corbeille\u00a0: ${list(names)}.`,
+      linux: (names) =>
+        `Les anciennes sauvegardes du dossier des mods ont été placées dans la Corbeille\u00a0: ${list(names)}.`,
+    },
     preparing: 'Vérification des changements nécessaires',
     steps: {
       'pack-data': 'Téléchargement des données du pack',

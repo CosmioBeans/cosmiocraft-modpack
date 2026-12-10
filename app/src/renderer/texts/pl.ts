@@ -142,6 +142,10 @@ export const pl: Texts = {
   },
 
   launcher,
+  gameCheck: {
+    closed: 'Minecraft jest zamknięty',
+    retryNow: 'Spróbuj teraz ponownie wprowadzić zmianę.',
+  },
 
   keyNames: {
     notSet: 'Nieprzypisany',
@@ -332,6 +336,13 @@ export const pl: Texts = {
   },
 
   install: {
+    removedBackups: {
+      windows: (names) =>
+        `Starsze kopie zapasowe folderu modów przeniesiono do Kosza: ${list(names)}.`,
+      mac: (names) => `Starsze kopie zapasowe folderu modów przeniesiono do Kosza: ${list(names)}.`,
+      linux: (names) =>
+        `Starsze kopie zapasowe folderu modów przeniesiono do Kosza: ${list(names)}.`,
+    },
     preparing: 'Sprawdzanie wymaganych zmian',
     steps: {
       'pack-data': 'Pobieranie danych paczki',

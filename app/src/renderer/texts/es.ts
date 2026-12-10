@@ -122,6 +122,10 @@ export const es: Texts = {
   },
 
   launcher,
+  gameCheck: {
+    closed: 'Minecraft está cerrado',
+    retryNow: 'Volver a intentar el cambio ahora.',
+  },
 
   keyNames: {
     notSet: 'Sin asignar',
@@ -311,6 +315,14 @@ export const es: Texts = {
   },
 
   install: {
+    removedBackups: {
+      windows: (names) =>
+        `Las copias de seguridad más viejas de la carpeta de mods se movieron a la Papelera de reciclaje: ${list(names)}.`,
+      mac: (names) =>
+        `Las copias de seguridad más viejas de la carpeta de mods se movieron a la Papelera: ${list(names)}.`,
+      linux: (names) =>
+        `Las copias de seguridad más viejas de la carpeta de mods se movieron a la Papelera: ${list(names)}.`,
+    },
     preparing: 'Revisando los cambios necesarios',
     steps: {
       'pack-data': 'Descargando los datos del pack',

@@ -15,7 +15,6 @@ import {
 } from '../install/installer.ts';
 import type { Log } from '../log.ts';
 import { extraMods } from '../pack/data.ts';
-import { putServerInGame } from '../game/server-list.ts';
 import { readInstalledPack, readInstallerState } from '../pack/installed.ts';
 import type { PackSource } from '../pack/source.ts';
 import { RequestError } from '../request-error.ts';
@@ -190,16 +189,17 @@ export function installHandlers(parts: InstallParts): InstallHandlers {
             {
               ...(extras === undefined ? {} : { extras }),
               moveForeign,
-              // The preview said Java would be downloaded; the app couldn't tell means closed, as elsewhere.
+              // The preview said Java would be downloaded. When the app can't tell whether the game is closed,
+              // the player's word counts (game:confirm-closed).
               downloadJava: true,
-              closedConfirmed: true,
+              closedConfirmed: game.closedConfirmed(),
             },
             report,
             signal,
           );
           prepared = null;
           await settings.update({ gameDir: result.gameDir, launcher: result.launcher });
-          await putServerInGame(result.gameDir, settings.current.serverAddress, log);
+          await game.putServer();
           log.info(
             `${result.kind} of ${result.version} done: ${String(result.added.length)} files added`,
           );
@@ -209,6 +209,7 @@ export function installHandlers(parts: InstallParts): InstallHandlers {
             added: result.added.length,
             alreadyRight: result.alreadyRight,
             moved: result.moved.length,
+            removedBackups: result.removedBackups,
             theirs: result.theirs.length,
             installedNeoForge: result.installedNeoForge,
             downloadedJava: result.downloadedJava,

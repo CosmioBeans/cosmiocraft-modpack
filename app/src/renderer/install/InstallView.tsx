@@ -2,12 +2,14 @@ import { useState } from 'react';
 import styles from './InstallView.module.css';
 import type { Install } from './useInstall.ts';
 import { stopTask } from '../api.ts';
+import { useAppData } from '../AppData.ts';
 import { Button, TextButton } from '../design/Button.tsx';
 import { Panel } from '../design/Panel.tsx';
 import { Progress } from '../design/Progress.tsx';
 import { Status } from '../design/Status.tsx';
 import { Switch } from '../design/Switch.tsx';
 import type { Texts } from '../texts/en.ts';
+import { ProblemNote } from '../shell/ProblemNote.tsx';
 import { useTexts } from '../texts/index.tsx';
 import type {
   ExtraView,
@@ -71,11 +73,7 @@ export function InstallView({ install, onCancel, onRetry }: InstallViewProps) {
     case 'failed':
       return (
         <div className={styles.flow}>
-          <div role="alert">
-            <Status tone="danger" size="large">
-              {t.problems[phase.problem]}
-            </Status>
-          </div>
+          <ProblemNote problem={phase.problem} onRetry={onRetry} size="large" />
           <div className={styles.actions}>
             <Button onClick={onRetry}>{t.install.tryAgain}</Button>
             <TextButton onClick={onCancel}>{t.install.cancel}</TextButton>
@@ -123,6 +121,7 @@ function Done({
   summary: InstallSummary;
   extrasOnly: boolean;
 }) {
+  const { platform } = useAppData().info;
   const text = extrasOnly
     ? t.install.extrasDone
     : summary.kind === 'install'
@@ -136,6 +135,9 @@ function Done({
         {text}
       </Status>
       {summary.theirs > 0 && <p>{t.install.theirs(summary.theirs)}</p>}
+      {summary.removedBackups.length > 0 && (
+        <p>{t.install.removedBackups[platform](summary.removedBackups)}</p>
+      )}
     </>
   );
 }
