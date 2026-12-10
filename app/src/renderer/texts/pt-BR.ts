@@ -59,6 +59,14 @@ export const ptBR: Texts = {
   },
 
   problems: {
+    'rate-limited':
+      'O GitHub está limitando as solicitações desta conexão por enquanto. Tente novamente mais tarde; o limite acaba em até uma hora.',
+    'needs-newer-app':
+      'Esta versão do modpack precisa de uma versão mais nova do aplicativo. Atualize o aplicativo primeiro e tente novamente.',
+    'bad-release':
+      'A versão do modpack no GitHub está incompleta ou danificada, então não pode ser instalada. Tente novamente mais tarde.',
+    'cant-tell':
+      'O aplicativo não consegue saber se o Minecraft está em execução. Feche o jogo e depois confirme que ele está fechado.',
     'game-running':
       'O Minecraft está em execução. Feche o jogo primeiro: ao fechar, ele sobrescreve as próprias configurações.',
     'launcher-running':
@@ -201,6 +209,20 @@ export const ptBR: Texts = {
   },
 
   home: {
+    rateLimited:
+      'O GitHub está limitando as solicitações desta conexão por enquanto; pode haver uma versão mais nova do modpack. O aplicativo verifica de novo mais tarde.',
+    rateLimitedUntil: (time) =>
+      `O GitHub está limitando as solicitações desta conexão até ${time}; pode haver uma versão mais nova do modpack.`,
+    needsNewerApp: (version, app) =>
+      `O CosmioCraft ${version} precisa do aplicativo ${app} ou mais recente. Atualize o aplicativo primeiro; a barra lateral avisa quando a atualização estiver pronta.`,
+    needsNewerAppAny: (version) =>
+      `O CosmioCraft ${version} precisa de uma versão mais nova deste aplicativo. Atualize o aplicativo primeiro; a barra lateral avisa quando a atualização estiver pronta.`,
+    badRelease: (version) =>
+      `O CosmioCraft ${version} está no GitHub, mas os arquivos estão incompletos ou danificados, então ainda não pode ser instalado.`,
+    badReleaseAny:
+      'A versão mais recente do modpack no GitHub está incompleta ou danificada, então ainda não pode ser instalada.',
+    cacheDisk:
+      'Não foi possível gravar na pasta de cache do aplicativo, então o modpack mais recente não pode ser lido. Verifique o espaço livre no disco.',
     checking: 'Verificando o modpack',
     failed: 'Falha na verificação do modpack',
     failedLead: 'Não foi possível ler a pasta do jogo.',
@@ -715,6 +737,7 @@ export const ptBR: Texts = {
   },
 
   guide: {
+    cached: (version) => `CosmioCraft ${version}, como o aplicativo baixou pela última vez.`,
     title: 'Guia do modpack',
     loading: 'Lendo os dados do modpack',
     offline:

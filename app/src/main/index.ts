@@ -18,8 +18,10 @@ import { earlierAppSettingsFile, readEarlierAppSettings } from '../core/earlier-
 import { userDirs } from '../core/game/folders.ts';
 import { createSystemProbe } from '../core/game/running.ts';
 import { createHttp } from '../core/http.ts';
+import { withRevalidation } from '../core/http-cache.ts';
 import { createInstallEnv } from '../core/install/installer.ts';
 import { createFileLog } from '../core/log.ts';
+import { RELEASE_LIST_URL } from '../core/pack/releases.ts';
 import { createPackSource } from '../core/pack/source.ts';
 import { createPerfSystem } from '../core/perf/sampler.ts';
 import { createService } from '../core/service.ts';
@@ -59,10 +61,19 @@ async function start(): Promise<void> {
     platform: platform(),
     systemLanguage: matchLanguage(app.getPreferredSystemLanguages()),
   };
-  const http = createHttp({
-    userAgent: `CosmioCraft-App/${appInfo.version}`,
-    fetch: (url, init) => net.fetch(url, init),
-  });
+  // GitHub's release list is asked for by the pack status, the guide and the app's own updates: it is kept with
+  // its ETag, so asking again costs a short "not changed" that GitHub doesn't count against its hourly limit.
+  const http = withRevalidation(
+    createHttp({
+      userAgent: `CosmioCraft-App/${appInfo.version}`,
+      fetch: (url, init) => net.fetch(url, init),
+    }),
+    {
+      folder: join(app.getPath('userData'), 'cache', 'http'),
+      keeps: (url) => url === RELEASE_LIST_URL,
+      log,
+    },
+  );
   // Electron's own appData is ~/.config on Linux, but launchers keep their files in the XDG data folder, which
   // userDirs works out the same way they do.
   const dirs = userDirs(appInfo.platform, homedir(), process.env);

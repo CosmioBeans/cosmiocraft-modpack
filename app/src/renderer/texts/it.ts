@@ -75,6 +75,14 @@ export const it: Texts = {
   },
 
   problems: {
+    'rate-limited':
+      "GitHub sta limitando per ora le richieste da questa connessione. Riprovare più tardi; il limite si toglie entro un'ora.",
+    'needs-newer-app':
+      "Questa versione del modpack richiede una versione più recente dell'app. Aggiornare prima l'app, poi riprovare.",
+    'bad-release':
+      'La versione del modpack su GitHub è incompleta o danneggiata, quindi non può essere installata. Riprovare più tardi.',
+    'cant-tell':
+      "L'app non riesce a capire se Minecraft è in esecuzione. Chiudere il gioco, poi confermare che è chiuso.",
     'game-running':
       'Minecraft è in esecuzione. Chiudere prima il gioco: alla chiusura sovrascrive le proprie impostazioni.',
     'launcher-running':
@@ -219,6 +227,20 @@ export const it: Texts = {
   },
 
   home: {
+    rateLimited:
+      "GitHub sta limitando per ora le richieste da questa connessione; potrebbe essere disponibile un modpack più recente. L'app controlla di nuovo più tardi.",
+    rateLimitedUntil: (time) =>
+      `GitHub limita le richieste da questa connessione fino alle ${time}; potrebbe essere disponibile un modpack più recente.`,
+    needsNewerApp: (version, app) =>
+      `CosmioCraft ${version} richiede l'app ${app} o successiva. Aggiornare prima l'app; la barra laterale indica quando l'aggiornamento è pronto.`,
+    needsNewerAppAny: (version) =>
+      `CosmioCraft ${version} richiede una versione più recente di questa app. Aggiornare prima l'app; la barra laterale indica quando l'aggiornamento è pronto.`,
+    badRelease: (version) =>
+      `CosmioCraft ${version} è su GitHub, ma i suoi file sono incompleti o danneggiati, quindi non può ancora essere installato.`,
+    badReleaseAny:
+      'La versione più recente del modpack su GitHub è incompleta o danneggiata, quindi non può ancora essere installata.',
+    cacheDisk:
+      "Non è possibile scrivere nella cartella della cache dell'app, quindi il modpack più recente non può essere letto. Controllare lo spazio libero su disco.",
     checking: 'Controllo del modpack in corso',
     failed: 'Controllo del modpack non riuscito',
     failedLead: 'Non è stato possibile leggere la cartella del gioco.',
@@ -743,6 +765,7 @@ export const it: Texts = {
   },
 
   guide: {
+    cached: (version) => `CosmioCraft ${version}, come l'app l'ha scaricato l'ultima volta.`,
     title: 'Guida al modpack',
     loading: 'Lettura dei dati del modpack',
     offline:

@@ -1,6 +1,7 @@
 // Installing, updating and repairing the pack, and changing its extras: the first run's questions, a preview of what
 // will happen, and the install itself as a task the screens follow.
 import type { GameAccess } from './game.ts';
+import { packToInstall } from './pack-data.ts';
 import { ActionError, attempt } from './problems.ts';
 import { checkOtherFolder, minecraftDir, packGameDir, type UserDirs } from '../game/folders.ts';
 import { findLaunchers, findOtherInstances } from '../game/launchers.ts';
@@ -13,7 +14,7 @@ import {
   type InstallRequest,
 } from '../install/installer.ts';
 import type { Log } from '../log.ts';
-import { extraMods, type PackData } from '../pack/data.ts';
+import { extraMods } from '../pack/data.ts';
 import { putServerInGame } from '../game/server-list.ts';
 import { readInstalledPack, readInstallerState } from '../pack/installed.ts';
 import type { PackSource } from '../pack/source.ts';
@@ -57,13 +58,6 @@ export function installHandlers(parts: InstallParts): InstallHandlers {
 
   const minecraft = () => minecraftDir(dirs, settings.current.minecraftDir);
 
-  /** The newest pack, or the newest cached one when GitHub can't be reached. */
-  async function latestPack(): Promise<PackData> {
-    const latest = await packSource.loadLatest();
-    if (latest.data === null) throw new ActionError('offline', 'No pack data at all');
-    return latest.data;
-  }
-
   /** The installed game, for an update, a repair or a change of extras. */
   async function installed() {
     const { gameDir, launcher } = settings.current;
@@ -73,7 +67,7 @@ export function installHandlers(parts: InstallParts): InstallHandlers {
     return { gameDir, launcher: launcher ?? pack.launcher ?? 'official' };
   }
 
-  async function request(choice: InstallChoice): Promise<InstallRequest> {
+  async function request(choice: InstallChoice, signal: AbortSignal): Promise<InstallRequest> {
     const base = { dirs, minecraftDir: minecraft() };
     switch (choice.kind) {
       case 'install': {
@@ -91,7 +85,7 @@ export function installHandlers(parts: InstallParts): InstallHandlers {
         }
         return {
           ...base,
-          pack: await latestPack(),
+          pack: await packToInstall(packSource, choice.version, signal),
           launcher: choice.launcher,
           gameDir,
           extras: stringList(choice.extras),
@@ -99,7 +93,13 @@ export function installHandlers(parts: InstallParts): InstallHandlers {
       }
       case 'update': {
         const { gameDir, launcher } = await installed();
-        return { ...base, pack: await latestPack(), launcher, gameDir, extras: null };
+        return {
+          ...base,
+          pack: await packToInstall(packSource, choice.version, signal),
+          launcher,
+          gameDir,
+          extras: null,
+        };
       }
       case 'repair':
       case 'extras': {
@@ -167,7 +167,7 @@ export function installHandlers(parts: InstallParts): InstallHandlers {
       }
       return attempt(log, `Preparing to ${choice.kind}`, () =>
         tasks.run(choice.kind === 'extras' ? 'extras' : choice.kind, async (report, signal) => {
-          const plan = await planInstall(env, await request(choice), report, signal);
+          const plan = await planInstall(env, await request(choice, signal), report, signal);
           prepared = { plan, extrasOnly: choice.kind === 'extras' };
           return preview(plan);
         }),

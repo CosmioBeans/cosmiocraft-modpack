@@ -2,9 +2,8 @@ import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { tempFolder } from './helpers.ts';
-import { HttpError } from '../src/core/http.ts';
 import { readInstalledPack, STATE_FILE } from '../src/core/pack/installed.ts';
-import { getPackStatus } from '../src/core/pack/status.ts';
+import { getPackStatus, type NewestRelease } from '../src/core/pack/status.ts';
 import type { Release, Settings } from '../src/shared/types.ts';
 
 const NO_SETTINGS: Settings = {
@@ -62,44 +61,83 @@ describe('the installed pack', () => {
   });
 });
 
+/** The newest release as the service passes it on: usable, or with what is wrong with it. */
+const newest =
+  (version: string | null, problem: NewestRelease['problem'] = null, extra = {}) =>
+  (): Promise<NewestRelease> =>
+    Promise.resolve({
+      release: version === null ? null : latest(version),
+      problem,
+      appMin: null,
+      retryAt: null,
+      ...extra,
+    });
+
 describe('the pack status', () => {
   it('is "not installed" without a game folder', async () => {
-    const status = await getPackStatus(NO_SETTINGS, () => Promise.resolve(latest('1.0.2')));
+    const status = await getPackStatus(NO_SETTINGS, newest('1.0.2'));
     expect(status).toMatchObject({ state: 'not-installed', installed: null, latestProblem: null });
   });
 
   it('asks for an update when GitHub has a newer pack', async () => {
     const gameDir = await gameFolder({ version: '1.0.1', installed: [] });
-    const status = await getPackStatus({ ...NO_SETTINGS, gameDir, launcher: 'official' }, () =>
-      Promise.resolve(latest('1.0.2')),
+    const status = await getPackStatus(
+      { ...NO_SETTINGS, gameDir, launcher: 'official' },
+      newest('1.0.2'),
     );
     expect(status).toMatchObject({
       state: 'update',
       installed: { version: '1.0.1', launcher: 'official' },
+      latest: { version: '1.0.2' },
     });
   });
 
   it('is ready when the newest pack is installed, or when GitHub has an older one', async () => {
     const gameDir = await gameFolder({ version: '1.0.2', installed: [] });
     const settings = { ...NO_SETTINGS, gameDir };
-    expect((await getPackStatus(settings, () => Promise.resolve(latest('1.0.2')))).state).toBe(
-      'ready',
-    );
-    expect((await getPackStatus(settings, () => Promise.resolve(latest('1.0.1')))).state).toBe(
-      'ready',
-    );
+    expect((await getPackStatus(settings, newest('1.0.2'))).state).toBe('ready');
+    expect((await getPackStatus(settings, newest('1.0.1'))).state).toBe('ready');
   });
 
   it('says when GitHub could not be reached, and still shows the installed pack', async () => {
     const gameDir = await gameFolder({ version: '1.0.2', installed: [] });
-    const status = await getPackStatus({ ...NO_SETTINGS, gameDir }, () =>
-      Promise.reject(new HttpError('offline', 'no')),
-    );
+    const status = await getPackStatus({ ...NO_SETTINGS, gameDir }, newest(null, 'offline'));
     expect(status).toMatchObject({ state: 'ready', latest: null, latestProblem: 'offline' });
   });
 
+  it("tells GitHub's limit apart from being offline, with when it ends", async () => {
+    const status = await getPackStatus(
+      NO_SETTINGS,
+      newest(null, 'rate-limited', { retryAt: 1_800_000 }),
+    );
+    expect(status).toMatchObject({ latestProblem: 'rate-limited', retryAt: 1_800_000 });
+  });
+
+  it('never offers an update to a release that cannot be used, and says why', async () => {
+    const gameDir = await gameFolder({ version: '1.0.1', installed: [] });
+    const settings = { ...NO_SETTINGS, gameDir };
+    const tooNew = await getPackStatus(
+      settings,
+      newest('1.0.2', 'needs-newer-app', { appMin: '0.9.0' }),
+    );
+    expect(tooNew).toMatchObject({
+      state: 'ready',
+      latest: { version: '1.0.2' },
+      latestProblem: 'needs-newer-app',
+      appMin: '0.9.0',
+    });
+    const damaged = await getPackStatus(settings, newest('1.0.2', 'bad-release'));
+    expect(damaged).toMatchObject({ state: 'ready', latestProblem: 'bad-release' });
+  });
+
+  it('says nothing about a release no newer than the installed pack', async () => {
+    const gameDir = await gameFolder({ version: '1.0.2', installed: [] });
+    const status = await getPackStatus({ ...NO_SETTINGS, gameDir }, newest('1.0.2', 'bad-release'));
+    expect(status).toMatchObject({ state: 'ready', latestProblem: null });
+  });
+
   it('says when GitHub has no pack release', async () => {
-    const status = await getPackStatus(NO_SETTINGS, () => Promise.resolve(null));
+    const status = await getPackStatus(NO_SETTINGS, newest(null, 'no-release'));
     expect(status.latestProblem).toBe('no-release');
   });
 

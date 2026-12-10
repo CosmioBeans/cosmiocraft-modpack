@@ -10,6 +10,7 @@ import { InstallView } from '../../install/InstallView.tsx';
 import { useInstall } from '../../install/useInstall.ts';
 import { useNavigation } from '../../shell/navigation.ts';
 import { useTexts } from '../../texts/index.tsx';
+import { releaseTroubleText } from '../../texts/release.ts';
 import { useRequest } from '../../useRequest.ts';
 import type { PackStatus } from '../../../shared/types.ts';
 
@@ -56,7 +57,17 @@ function PackPanel() {
       {status.latestProblem !== null && (
         <p className={styles.note}>
           <Marker tone="warning" />
-          <span>{status.latestProblem === 'offline' ? t.home.offline : t.home.noRelease}</span>
+          <span>
+            {releaseTroubleText(
+              {
+                problem: status.latestProblem,
+                version: status.latest?.version ?? null,
+                appMin: status.appMin,
+                retryAt: status.retryAt,
+              },
+              t,
+            )}
+          </span>
         </p>
       )}
       {status.latest !== null && <WhatsNew release={status.latest} />}
@@ -95,26 +106,19 @@ function PackAction({ status, onChanged }: { status: PackStatus; onChanged: () =
     );
   }
   if (status.state !== 'update' && install.phase.name !== 'done') return null;
+  // Exactly the version this page announces: never another one the core finds meanwhile.
+  const version = status.latest?.version;
+  const update = () => {
+    install.begin(version === undefined ? { kind: 'update' } : { kind: 'update', version }, true);
+  };
   return (
     <div className={styles.actions}>
       {install.phase.name === 'idle' ? (
-        <Button
-          tone="warning"
-          size="large"
-          onClick={() => {
-            install.begin({ kind: 'update' }, true);
-          }}
-        >
+        <Button tone="warning" size="large" onClick={update}>
           {t.home.updateNow}
         </Button>
       ) : (
-        <InstallView
-          install={install}
-          onCancel={install.reset}
-          onRetry={() => {
-            install.begin({ kind: 'update' }, true);
-          }}
-        />
+        <InstallView install={install} onCancel={install.reset} onRetry={update} />
       )}
     </div>
   );

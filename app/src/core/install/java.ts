@@ -369,7 +369,11 @@ export async function downloadTemurin(options: DownloadJavaOptions): Promise<Jav
   let found: TemurinPackage | null = null;
   for (const a of tries) {
     const url = temurinListUrl(platform, a);
-    const text = await http.getText(url, { accept: 'application/json', maxBytes: 1024 * 1024 });
+    const text = await http.getText(url, {
+      accept: 'application/json',
+      maxBytes: 1024 * 1024,
+      retry: true,
+    });
     let answer: unknown;
     try {
       answer = JSON.parse(text);

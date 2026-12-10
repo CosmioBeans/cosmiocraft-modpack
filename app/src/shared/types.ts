@@ -81,12 +81,26 @@ export interface InstalledPack {
 
 export type PackState = 'not-installed' | 'update' | 'ready';
 
+/**
+ * Why the newest pack release can't be used: GitHub can't be reached, or limits this address for now; it has no
+ * pack release; the release needs a newer app; its files are missing or damaged; or the app's cache can't be
+ * written.
+ */
+export type ReleaseProblem =
+  'offline' | 'rate-limited' | 'no-release' | 'needs-newer-app' | 'bad-release' | 'disk';
+
 export interface PackStatus {
+  /** 'update' only when the newest release can be installed: Update now installs `latest`, never another. */
   state: PackState;
   installed: InstalledPack | null;
-  /** The newest pack release, or null with the reason in latestProblem. */
+  /** The newest pack release, when GitHub told; it may be one that can't be used (latestProblem says why). */
   latest: Release | null;
-  latestProblem: 'offline' | 'no-release' | null;
+  /** null when `latest` can be installed. */
+  latestProblem: ReleaseProblem | null;
+  /** For 'needs-newer-app': the oldest app version that reads the newest release, if it says. */
+  appMin: string | null;
+  /** For 'rate-limited': when GitHub takes requests again (ms since 1970), if it says. */
+  retryAt: number | null;
 }
 
 export type ServerProblem = 'not-found' | 'no-answer' | 'refused' | 'bad-reply';
@@ -140,6 +154,14 @@ export type ActionProblem =
   | 'not-installed'
   /** GitHub or a mod's site couldn't be reached. */
   | 'offline'
+  /** GitHub limits how often this address may ask, for now. */
+  | 'rate-limited'
+  /** The pack release needs a newer version of the app. */
+  | 'needs-newer-app'
+  /** The pack release's files on GitHub are missing or damaged. */
+  | 'bad-release'
+  /** The app can't tell whether Minecraft is running; the player may confirm it is closed (game:confirm-closed). */
+  | 'cant-tell'
   /** A download arrived damaged every time. */
   | 'damaged'
   | 'read-only'
@@ -385,8 +407,16 @@ export type PickedFolder =
 
 /** What the player asked for: a first install, an update, a repair, or other extras. */
 export type InstallChoice =
-  | { kind: 'install'; launcher: LauncherId; gameDir: string | null; extras: string[] }
-  | { kind: 'update' }
+  | {
+      kind: 'install';
+      launcher: LauncherId;
+      gameDir: string | null;
+      extras: string[];
+      /** The pack version to install; the newest when left out. */
+      version?: string;
+    }
+  /** version: the one the screen announced (Home's "Update now"); the newest when left out. */
+  | { kind: 'update'; version?: string }
   | { kind: 'repair' }
   | { kind: 'extras'; extras: string[] };
 
@@ -654,13 +684,33 @@ export interface GuideGroup {
   chapters: GuideChapter[];
 }
 
+/** Why the newest pack release can't be used, as Home and the guide explain it. */
+export interface ReleaseTrouble {
+  problem: ReleaseProblem;
+  /** The newest release's version, when GitHub told. */
+  version: string | null;
+  /** For 'needs-newer-app': the oldest app version that reads it, if it says. */
+  appMin: string | null;
+  /** For 'rate-limited': when GitHub takes requests again (ms since 1970), if it says. */
+  retryAt: number | null;
+}
+
 export type GuideState =
-  | { state: 'no-pack-data' }
+  | {
+      state: 'no-pack-data';
+      /** Why, when the pack isn't installed and the newest release can't be read. */
+      trouble: ReleaseTrouble | null;
+    }
   | {
       state: 'ready';
       /** The pack version the guide is about: the installed one, else the newest release. */
       version: string;
       installed: boolean;
+      /**
+       * Before an install, when the newest release can't be used: why. The guide is then about the newest copy
+       * in the app's cache.
+       */
+      trouble: ReleaseTrouble | null;
       mods: GuideMod[];
       /** The quest book's groups in order; empty when the release carries no quest book. */
       groups: GuideGroup[];

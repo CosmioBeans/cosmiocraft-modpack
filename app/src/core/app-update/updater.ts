@@ -139,9 +139,9 @@ export function createAppUpdater(options: AppUpdaterOptions): AppUpdater {
       manual();
       return;
     }
-    const hex = parseChecksums(await http.getText(sums.url, { maxBytes: 64 * 1024 })).get(
-      file.name,
-    );
+    const hex = parseChecksums(
+      await http.getText(sums.url, { maxBytes: 64 * 1024, retry: true }),
+    ).get(file.name);
     if (hex === undefined) {
       log.warn(`${CHECKSUMS_FILE} of app ${release.version} doesn't list ${file.name}`);
       manual();

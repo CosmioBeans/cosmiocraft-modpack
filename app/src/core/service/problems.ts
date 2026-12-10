@@ -29,7 +29,14 @@ export function toProblem(error: unknown): ActionProblem {
   if (error instanceof BusyError) return 'busy';
   if (error instanceof ReinstallError) return reinstallProblem(error);
   if (error instanceof GameOpenError) {
-    return error.problem === 'launcher-open' ? 'launcher-running' : 'game-running';
+    switch (error.problem) {
+      case 'launcher-open':
+        return 'launcher-running';
+      case 'cant-tell':
+        return 'cant-tell';
+      default:
+        return 'game-running';
+    }
   }
   if (error instanceof GameFileError) {
     switch (error.problem) {
@@ -49,6 +56,8 @@ export function toProblem(error: unknown): ActionProblem {
         return 'damaged';
       case 'disk':
         return 'disk';
+      case 'rate-limited':
+        return 'rate-limited';
       case 'offline':
       case 'status':
       case 'too-big':
@@ -57,7 +66,16 @@ export function toProblem(error: unknown): ActionProblem {
         return 'unknown';
     }
   }
-  if (error instanceof PackDataError) return error.problem === 'disk' ? 'disk' : 'offline';
+  if (error instanceof PackDataError) {
+    switch (error.problem) {
+      case 'disk':
+        return 'disk';
+      case 'needs-newer-app':
+        return 'needs-newer-app';
+      default:
+        return 'bad-release';
+    }
+  }
   return fileProblem(error) ?? 'unknown';
 }
 
@@ -84,8 +102,8 @@ function reinstallProblem(error: ReinstallError): ActionProblem {
 const INSTALL_PROBLEMS: Record<InstallProblem, ActionProblem> = {
   'game-running': 'game-running',
   'launcher-open': 'launcher-running',
-  // The app passes on that it couldn't tell, so this means a launcher it can't see.
-  'cant-tell': 'game-running',
+  // The player hasn't said the game is closed: the screens ask, then try again.
+  'cant-tell': 'cant-tell',
   'no-minecraft-folder': 'no-minecraft-folder',
   'launcher-not-set-up': 'launcher-not-set-up',
   'launcher-file': 'launcher-file',

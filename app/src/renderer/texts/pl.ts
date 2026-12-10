@@ -69,6 +69,14 @@ export const pl: Texts = {
   },
 
   problems: {
+    'rate-limited':
+      'GitHub chwilowo ogranicza zapytania z tego połączenia. Spróbuj ponownie później; limit znika w ciągu godziny.',
+    'needs-newer-app':
+      'Ta wersja paczki wymaga nowszej wersji aplikacji. Najpierw zaktualizuj aplikację, a potem spróbuj ponownie.',
+    'bad-release':
+      'Wydanie paczki w serwisie GitHub jest niekompletne lub uszkodzone, więc nie da się go zainstalować. Spróbuj ponownie później.',
+    'cant-tell':
+      'Aplikacja nie może ustalić, czy gra Minecraft jest uruchomiona. Zamknij grę, a potem potwierdź, że jest zamknięta.',
     'game-running':
       'Gra Minecraft jest uruchomiona. Najpierw ją zamknij: przy zamykaniu gra nadpisuje swoje ustawienia.',
     'launcher-running':
@@ -210,6 +218,20 @@ export const pl: Texts = {
   },
 
   home: {
+    rateLimited:
+      'GitHub chwilowo ogranicza zapytania z tego połączenia; może być dostępna nowsza wersja paczki. Aplikacja sprawdzi to ponownie później.',
+    rateLimitedUntil: (time) =>
+      `GitHub ogranicza zapytania z tego połączenia do ${time}; może być dostępna nowsza wersja paczki.`,
+    needsNewerApp: (version, app) =>
+      `CosmioCraft ${version} wymaga aplikacji w wersji ${app} lub nowszej. Najpierw zaktualizuj aplikację; pasek boczny pokaże, kiedy aktualizacja będzie gotowa.`,
+    needsNewerAppAny: (version) =>
+      `CosmioCraft ${version} wymaga nowszej wersji tej aplikacji. Najpierw zaktualizuj aplikację; pasek boczny pokaże, kiedy aktualizacja będzie gotowa.`,
+    badRelease: (version) =>
+      `CosmioCraft ${version} jest w serwisie GitHub, ale jego pliki są niekompletne lub uszkodzone, więc nie da się go jeszcze zainstalować.`,
+    badReleaseAny:
+      'Najnowsze wydanie paczki w serwisie GitHub jest niekompletne lub uszkodzone, więc nie da się go jeszcze zainstalować.',
+    cacheDisk:
+      'Nie można zapisać w folderze pamięci podręcznej aplikacji, więc nie da się odczytać najnowszej paczki. Sprawdź wolne miejsce na dysku.',
     checking: 'Sprawdzanie paczki',
     failed: 'Nie udało się sprawdzić paczki',
     failedLead: 'Nie udało się odczytać folderu gry.',
@@ -747,6 +769,7 @@ export const pl: Texts = {
   },
 
   guide: {
+    cached: (version) => `CosmioCraft ${version}, w postaci ostatnio pobranej przez aplikację.`,
     title: 'Przewodnik po paczce',
     loading: 'Odczytywanie danych paczki',
     offline:

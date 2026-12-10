@@ -60,6 +60,14 @@ export const en = {
     busy: 'An install or update is in progress. Wait until it finishes.',
     'not-installed': 'The pack is not installed in this game folder.',
     offline: 'GitHub is unreachable. Check the internet connection and retry.',
+    'rate-limited':
+      'GitHub is limiting requests from this connection for now. Retry later; the limit lifts within an hour.',
+    'needs-newer-app':
+      'This pack version needs a newer version of the app. Update the app first, then retry.',
+    'bad-release':
+      'The pack release on GitHub is incomplete or damaged, so it cannot be installed. Retry later.',
+    'cant-tell':
+      'The app cannot tell whether Minecraft is running. Close the game, then confirm that it is closed.',
     damaged: 'A download arrived damaged several times. Retry later.',
     'read-only': 'The game folder cannot be modified. Check that it is not read-only.',
     'disk-full': 'The disk is full. Free some space and retry.',
@@ -222,6 +230,20 @@ export const en = {
     seeWhy: 'View details',
     offline: 'GitHub is unreachable; a newer pack may be available.',
     noRelease: 'No pack release on GitHub yet.',
+    rateLimited:
+      'GitHub is limiting requests from this connection for now; a newer pack may be available. The app checks again later.',
+    rateLimitedUntil: (time: string) =>
+      `GitHub is limiting requests from this connection until ${time}; a newer pack may be available.`,
+    needsNewerApp: (version: string, app: string) =>
+      `CosmioCraft ${version} needs app ${app} or later. Update the app first; the sidebar shows when the update is ready.`,
+    needsNewerAppAny: (version: string) =>
+      `CosmioCraft ${version} needs a newer version of this app. Update the app first; the sidebar shows when the update is ready.`,
+    badRelease: (version: string) =>
+      `CosmioCraft ${version} is on GitHub, but its files are incomplete or damaged, so it cannot be installed yet.`,
+    badReleaseAny:
+      'The newest pack release on GitHub is incomplete or damaged, so it cannot be installed yet.',
+    cacheDisk:
+      "The app's cache folder cannot be written, so the newest pack cannot be read. Check the free disk space.",
     whatsNew: (version: string) => `Changes in ${version}`,
     moreChanges: (n: number) =>
       plural(n, '1 more change on the release page', `${n} more changes on the release page`),
@@ -695,6 +717,7 @@ export const en = {
     installed: (version: string) => `CosmioCraft ${version}, as installed.`,
     latest: (version: string) =>
       `CosmioCraft ${version}, the newest release. The pack is not installed yet.`,
+    cached: (version: string) => `CosmioCraft ${version}, as the app last downloaded it.`,
     view: 'Show',
     views: { mods: 'Mods', chapters: 'Quest chapters' },
     mods: 'Mods',

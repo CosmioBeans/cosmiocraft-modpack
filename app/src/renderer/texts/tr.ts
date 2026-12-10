@@ -54,6 +54,14 @@ export const tr: Texts = {
   },
 
   problems: {
+    'rate-limited':
+      'GitHub şu anda bu bağlantıdan gelen istekleri sınırlıyor. Daha sonra tekrar denenmeli; sınır bir saat içinde kalkar.',
+    'needs-newer-app':
+      'Bu paket sürümü uygulamanın daha yeni bir sürümünü gerektiriyor. Önce uygulama güncellenmeli, sonra tekrar denenmeli.',
+    'bad-release':
+      "GitHub'daki paket sürümü eksik ya da bozuk, bu yüzden yüklenemiyor. Daha sonra tekrar denenmeli.",
+    'cant-tell':
+      "Uygulama Minecraft'ın açık olup olmadığını anlayamıyor. Oyun kapatılmalı, sonra kapalı olduğu onaylanmalı.",
     'game-running': 'Minecraft açık. Önce kapatılmalı: oyun kapanırken ayarlarının üzerine yazar.',
     'launcher-running':
       'Başlatıcı açık. Önce kapatılmalı: başlatıcı kapanırken ayarlarının üzerine yazar.',
@@ -192,6 +200,20 @@ export const tr: Texts = {
   },
 
   home: {
+    rateLimited:
+      'GitHub şu anda bu bağlantıdan gelen istekleri sınırlıyor; daha yeni bir paket olabilir. Uygulama daha sonra tekrar bakar.',
+    rateLimitedUntil: (time) =>
+      `GitHub bu bağlantıdan gelen istekleri ${time} saatine kadar sınırlıyor; daha yeni bir paket olabilir.`,
+    needsNewerApp: (version, app) =>
+      `CosmioCraft ${version}, uygulamanın ${app} veya daha yeni bir sürümünü gerektiriyor. Önce uygulama güncellenmeli; güncelleme hazır olduğunda kenar çubuğunda görünür.`,
+    needsNewerAppAny: (version) =>
+      `CosmioCraft ${version}, bu uygulamanın daha yeni bir sürümünü gerektiriyor. Önce uygulama güncellenmeli; güncelleme hazır olduğunda kenar çubuğunda görünür.`,
+    badRelease: (version) =>
+      `CosmioCraft ${version} GitHub'da var, ancak dosyaları eksik ya da bozuk, bu yüzden henüz yüklenemiyor.`,
+    badReleaseAny:
+      "GitHub'daki en yeni paket sürümü eksik ya da bozuk, bu yüzden henüz yüklenemiyor.",
+    cacheDisk:
+      'Uygulamanın önbellek klasörüne yazılamıyor, bu yüzden en yeni paket okunamıyor. Diskteki boş alan kontrol edilmeli.',
     checking: 'Paket kontrol ediliyor',
     failed: 'Paket kontrolü başarısız oldu',
     failedLead: 'Oyun klasörü okunamadı.',
@@ -662,6 +684,7 @@ export const tr: Texts = {
   },
 
   guide: {
+    cached: (version) => `CosmioCraft ${version}, uygulamanın en son indirdiği haliyle.`,
     title: 'Paket rehberi',
     loading: 'Paket verileri okunuyor',
     offline:

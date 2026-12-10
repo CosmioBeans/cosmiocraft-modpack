@@ -91,6 +91,87 @@ describe('web requests', () => {
     });
   });
 
+  it("tell GitHub's rate limit from being offline or refused", async () => {
+    const answer = (status: number, headers: Record<string, string>) =>
+      createHttp({
+        userAgent: 'x',
+        fetch: () => Promise.resolve(new Response('{}', { status, headers })),
+        now: () => 1_000_000,
+      });
+    // The hourly limit: 403 with no requests left, until the reset time.
+    await expect(
+      answer(403, {
+        'x-ratelimit-remaining': '0',
+        'x-ratelimit-reset': '1800',
+      }).getText('https://api.github.com/x'),
+    ).rejects.toMatchObject({ problem: 'rate-limited', status: 403, retryAt: 1_800_000 });
+    // The secondary limit: retry-after in seconds.
+    await expect(
+      answer(429, { 'retry-after': '60' }).getText('https://api.github.com/x'),
+    ).rejects.toMatchObject({ problem: 'rate-limited', status: 429, retryAt: 1_060_000 });
+    await expect(answer(429, {}).getText('https://api.github.com/x')).rejects.toMatchObject({
+      problem: 'rate-limited',
+      retryAt: null,
+    });
+    // A 403 with requests left is a refusal, not a limit.
+    await expect(
+      answer(403, { 'x-ratelimit-remaining': '42' }).getText('https://api.github.com/x'),
+    ).rejects.toMatchObject({ problem: 'status', status: 403 });
+  });
+
+  it('try a small file again after a network failure or a server error, when asked', async () => {
+    let calls = 0;
+    const flaky = vi.fn<FetchLike>(() => {
+      calls++;
+      if (calls === 1) return Promise.reject(new TypeError('reset'));
+      if (calls === 2) return Promise.resolve(new Response('', { status: 502 }));
+      return ok('sums');
+    });
+    const http = createHttp({ userAgent: 'x', fetch: flaky, backoffMs: () => 0 });
+    expect(await http.getText('https://github.com/SHA256SUMS', { retry: true })).toBe('sums');
+    expect(flaky).toHaveBeenCalledTimes(3);
+
+    // Without asking, one failure is the answer; a rate limit is never tried again.
+    calls = 0;
+    await expect(http.getText('https://github.com/SHA256SUMS')).rejects.toMatchObject({
+      problem: 'offline',
+    });
+    const limited = vi.fn<FetchLike>(() =>
+      Promise.resolve(new Response('', { status: 429, headers: { 'retry-after': '5' } })),
+    );
+    const strict = createHttp({ userAgent: 'x', fetch: limited, backoffMs: () => 0 });
+    await expect(strict.getText('https://github.com/x', { retry: true })).rejects.toMatchObject({
+      problem: 'rate-limited',
+    });
+    expect(limited).toHaveBeenCalledTimes(1);
+  });
+
+  it('ask whether a text changed since the copy the app has', async () => {
+    const fetch = vi.fn<FetchLike>((_url, init) => {
+      const headers = init.headers as Record<string, string>;
+      return Promise.resolve(
+        headers['If-None-Match'] === '"v1"'
+          ? new Response(null, { status: 304 })
+          : new Response('[1]', { status: 200, headers: { etag: '"v1"' } }),
+      );
+    });
+    const http = createHttp({ userAgent: 'x', fetch });
+    expect(await http.getTextIfChanged('https://api.github.com/x', { etag: null })).toEqual({
+      changed: true,
+      text: '[1]',
+      etag: '"v1"',
+    });
+    expect(fetch.mock.calls[0]?.[1].headers).not.toHaveProperty('If-None-Match');
+    expect(await http.getTextIfChanged('https://api.github.com/x', { etag: '"v1"' })).toEqual({
+      changed: false,
+    });
+    expect(await http.getTextIfChanged('https://api.github.com/x', { etag: '"v0"' })).toEqual({
+      changed: true,
+      text: '[1]',
+      etag: '"v1"',
+    });
+  });
+
   it('stop reading an answer that is too large', async () => {
     const http = createHttp({ userAgent: 'x', fetch: () => ok('x'.repeat(5000)) });
     await expect(http.getText('https://github.com/', { maxBytes: 1000 })).rejects.toMatchObject({
@@ -138,10 +219,24 @@ describe('web requests', () => {
 });
 
 const sha512 = (data: string) => createHash('sha512').update(data).digest('hex');
+const noWait = { attempts: 3, backoffMs: () => 0 };
+
+/** An answer body that sends `text`, then breaks off as a dropped connection does. */
+function brokenOff(text: string): ReadableStream<Uint8Array> {
+  let sent = false;
+  return new ReadableStream<Uint8Array>({
+    pull(controller) {
+      if (sent) {
+        controller.error(new TypeError('connection reset'));
+        return;
+      }
+      sent = true;
+      controller.enqueue(new TextEncoder().encode(text));
+    },
+  });
+}
 
 describe('downloads', () => {
-  const noWait = { attempts: 3, backoffMs: () => 0 };
-
   it('put a file in place only once its checksum matches', async () => {
     const dir = await tempFolder();
     const file = join(dir, 'mods', 'a.jar');
@@ -229,6 +324,95 @@ describe('downloads', () => {
       }),
     ).rejects.toMatchObject({ problem: 'too-big' });
     expect(await readdir(dir)).toEqual([]);
+  });
+
+  it('continue a broken-off download from where it stopped, and check the whole file', async () => {
+    const dir = await tempFolder();
+    const whole = 'abcdefghijklmnopqrstuvwxyz';
+    const ranges: (string | undefined)[] = [];
+    let calls = 0;
+    const fetch = vi.fn<FetchLike>((_url, init) => {
+      calls++;
+      const range = (init.headers as Record<string, string>).Range;
+      ranges.push(range);
+      if (calls === 1) {
+        // Ten bytes, then the connection drops.
+        const body = brokenOff(whole.slice(0, 10));
+        return Promise.resolve(new Response(body, { status: 200 }));
+      }
+      const from = Number(/bytes=(\d+)-/.exec(range ?? '')?.[1] ?? 0);
+      return Promise.resolve(
+        new Response(whole.slice(from), {
+          status: 206,
+          headers: { 'content-range': `bytes ${from}-${whole.length - 1}/${whole.length}` },
+        }),
+      );
+    });
+    const progress: number[] = [];
+    const http = createHttp({ userAgent: 'x', fetch, ...noWait });
+    await http.download('https://cdn.modrinth.com/a.jar', join(dir, 'a.jar'), {
+      hash: { algorithm: 'sha512', hex: sha512(whole) },
+      size: whole.length,
+      onProgress: (received) => progress.push(received),
+    });
+    expect(await readFile(join(dir, 'a.jar'), 'utf8')).toBe(whole);
+    expect(ranges).toEqual([undefined, 'bytes=10-']);
+    expect(progress.at(-1)).toBe(whole.length);
+    expect(await readdir(dir)).toEqual(['a.jar']);
+  });
+
+  it('download the whole file again when the server sends no ranges', async () => {
+    const dir = await tempFolder();
+    const whole = 'abcdefghijklmnopqrstuvwxyz';
+    let calls = 0;
+    const fetch = vi.fn<FetchLike>(() => {
+      calls++;
+      if (calls === 1) {
+        const body = brokenOff(whole.slice(0, 10));
+        return Promise.resolve(new Response(body, { status: 200 }));
+      }
+      // Asked for a range, the server sends the whole file again.
+      return ok(whole);
+    });
+    const http = createHttp({ userAgent: 'x', fetch, ...noWait });
+    await http.download('https://cdn.modrinth.com/a.jar', join(dir, 'a.jar'), {
+      hash: { algorithm: 'sha512', hex: sha512(whole) },
+    });
+    expect(await readFile(join(dir, 'a.jar'), 'utf8')).toBe(whole);
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
+  it('start again when a continued download turns out damaged', async () => {
+    const dir = await tempFolder();
+    const whole = 'abcdefghijklmnopqrstuvwxyz';
+    const ranges: (string | undefined)[] = [];
+    let calls = 0;
+    const fetch = vi.fn<FetchLike>((_url, init) => {
+      calls++;
+      const range = (init.headers as Record<string, string>).Range;
+      ranges.push(range);
+      if (calls === 1) {
+        // The first bytes arrive wrong, then the connection drops.
+        const body = brokenOff('XXXXXXXXXX');
+        return Promise.resolve(new Response(body, { status: 200 }));
+      }
+      const from = Number(/bytes=(\d+)-/.exec(range ?? '')?.[1] ?? 0);
+      return Promise.resolve(
+        from === 0
+          ? new Response(whole, { status: 200 })
+          : new Response(whole.slice(from), {
+              status: 206,
+              headers: { 'content-range': `bytes ${from}-${whole.length - 1}/${whole.length}` },
+            }),
+      );
+    });
+    const http = createHttp({ userAgent: 'x', fetch, ...noWait });
+    await http.download('https://cdn.modrinth.com/a.jar', join(dir, 'a.jar'), {
+      hash: { algorithm: 'sha512', hex: sha512(whole) },
+    });
+    expect(await readFile(join(dir, 'a.jar'), 'utf8')).toBe(whole);
+    // The continued file failed its checksum, so the last try fetched it whole.
+    expect(ranges).toEqual([undefined, 'bytes=10-', undefined]);
   });
 
   it('stop when asked', async () => {

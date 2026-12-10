@@ -61,6 +61,14 @@ export const de: Texts = {
   },
 
   problems: {
+    'rate-limited':
+      'GitHub begrenzt gerade die Anfragen von dieser Verbindung. Später erneut versuchen; die Grenze fällt innerhalb einer Stunde weg.',
+    'needs-newer-app':
+      'Diese Pack-Version braucht eine neuere Version der App. Zuerst die App aktualisieren, dann erneut versuchen.',
+    'bad-release':
+      'Das Release des Packs auf GitHub ist unvollständig oder beschädigt und lässt sich nicht installieren. Später erneut versuchen.',
+    'cant-tell':
+      'Die App kann nicht erkennen, ob Minecraft läuft. Das Spiel schließen und dann bestätigen, dass es geschlossen ist.',
     'game-running':
       'Minecraft läuft. Zuerst das Spiel schließen: Es überschreibt beim Schließen seine Einstellungen.',
     'launcher-running':
@@ -205,6 +213,20 @@ export const de: Texts = {
   },
 
   home: {
+    rateLimited:
+      'GitHub begrenzt gerade die Anfragen von dieser Verbindung; möglicherweise ist ein neueres Pack verfügbar. Die App prüft später erneut.',
+    rateLimitedUntil: (time) =>
+      `GitHub begrenzt die Anfragen von dieser Verbindung bis ${time}; möglicherweise ist ein neueres Pack verfügbar.`,
+    needsNewerApp: (version, app) =>
+      `CosmioCraft ${version} braucht App ${app} oder neuer. Zuerst die App aktualisieren; die Seitenleiste zeigt, wann das Update bereit ist.`,
+    needsNewerAppAny: (version) =>
+      `CosmioCraft ${version} braucht eine neuere Version dieser App. Zuerst die App aktualisieren; die Seitenleiste zeigt, wann das Update bereit ist.`,
+    badRelease: (version) =>
+      `CosmioCraft ${version} ist auf GitHub, aber seine Dateien sind unvollständig oder beschädigt und lassen sich noch nicht installieren.`,
+    badReleaseAny:
+      'Das neueste Release des Packs auf GitHub ist unvollständig oder beschädigt und lässt sich noch nicht installieren.',
+    cacheDisk:
+      'Der Cache-Ordner der App lässt sich nicht beschreiben, daher kann das neueste Pack nicht gelesen werden. Freien Speicherplatz prüfen.',
     checking: 'Pack wird geprüft',
     failed: 'Prüfung des Packs fehlgeschlagen',
     failedLead: 'Der Spielordner konnte nicht gelesen werden.',
@@ -721,6 +743,7 @@ export const de: Texts = {
   },
 
   guide: {
+    cached: (version) => `CosmioCraft ${version}, wie die App es zuletzt heruntergeladen hat.`,
     title: 'Pack-Übersicht',
     loading: 'Pack-Daten werden gelesen',
     offline:

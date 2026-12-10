@@ -56,6 +56,14 @@ export const ko: Texts = {
   },
 
   problems: {
+    'rate-limited':
+      'GitHub에서 이 연결의 요청을 잠시 제한하고 있습니다. 나중에 다시 시도하세요. 제한은 1시간 안에 풀립니다.',
+    'needs-newer-app':
+      '이 팩 버전에는 더 새로운 버전의 앱이 필요합니다. 먼저 앱을 업데이트한 다음 다시 시도하세요.',
+    'bad-release':
+      'GitHub의 팩 릴리스가 불완전하거나 손상되어 설치할 수 없습니다. 나중에 다시 시도하세요.',
+    'cant-tell':
+      '앱에서 Minecraft가 실행 중인지 확인할 수 없습니다. 게임을 닫은 다음 닫혔다고 확인하세요.',
     'game-running':
       'Minecraft가 실행 중입니다. 먼저 종료하세요. 게임은 종료될 때 설정을 덮어씁니다.',
     'launcher-running':
@@ -196,6 +204,19 @@ export const ko: Texts = {
   },
 
   home: {
+    rateLimited:
+      'GitHub에서 이 연결의 요청을 잠시 제한하고 있습니다. 더 새로운 팩이 있을 수 있습니다. 앱이 나중에 다시 확인합니다.',
+    rateLimitedUntil: (time) =>
+      `GitHub에서 ${time}까지 이 연결의 요청을 제한합니다. 더 새로운 팩이 있을 수 있습니다.`,
+    needsNewerApp: (version, app) =>
+      `CosmioCraft ${version} 버전에는 앱 ${app} 이상이 필요합니다. 먼저 앱을 업데이트하세요. 업데이트가 준비되면 사이드바에 표시됩니다.`,
+    needsNewerAppAny: (version) =>
+      `CosmioCraft ${version} 버전에는 더 새로운 버전의 앱이 필요합니다. 먼저 앱을 업데이트하세요. 업데이트가 준비되면 사이드바에 표시됩니다.`,
+    badRelease: (version) =>
+      `CosmioCraft ${version} 버전이 GitHub에 있지만 파일이 불완전하거나 손상되어 아직 설치할 수 없습니다.`,
+    badReleaseAny: 'GitHub의 최신 팩 릴리스가 불완전하거나 손상되어 아직 설치할 수 없습니다.',
+    cacheDisk:
+      '앱의 캐시 폴더에 쓸 수 없어 최신 팩을 읽을 수 없습니다. 디스크 여유 공간을 확인하세요.',
     checking: '팩 확인 중',
     failed: '팩 확인 실패',
     failedLead: '게임 폴더를 읽을 수 없습니다.',
@@ -649,6 +670,7 @@ export const ko: Texts = {
   },
 
   guide: {
+    cached: (version) => `앱이 마지막으로 다운로드한 CosmioCraft ${version} 버전의 내용입니다.`,
     title: '팩 가이드',
     loading: '팩 데이터 읽는 중',
     offline:

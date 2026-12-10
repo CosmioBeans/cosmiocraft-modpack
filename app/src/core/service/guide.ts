@@ -11,7 +11,7 @@ import type { PackSource } from '../pack/source.ts';
 import { RequestError } from '../request-error.ts';
 import type { SettingsStore } from '../settings.ts';
 import type { Handlers } from '../../shared/ipc.ts';
-import type { GuideGroup, GuideMod, GuideState } from '../../shared/types.ts';
+import type { GuideGroup, GuideMod, GuideState, ReleaseTrouble } from '../../shared/types.ts';
 
 export interface GuideParts {
   settings: SettingsStore;
@@ -32,15 +32,32 @@ export function guideHandlers(parts: GuideParts): GuideHandlers {
   /** The data the guide showed last, whose pages it may open. */
   let shown: PackData | null = null;
 
-  async function current(): Promise<{ data: PackData; installed: boolean } | null> {
+  interface Shown {
+    data: PackData | null;
+    installed: boolean;
+    trouble: ReleaseTrouble | null;
+  }
+
+  async function current(): Promise<Shown> {
     const { gameDir } = settings.current;
     const installed = gameDir === null ? null : await readInstalledPack(gameDir);
     if (installed !== null) {
       const data = await parts.packData.forVersion(installed.version);
-      return data === null ? null : { data, installed: true };
+      return { data, installed: true, trouble: null };
     }
     const latest = await parts.packSource.loadLatest();
-    return latest.data === null ? null : { data: latest.data, installed: false };
+    if (latest.problem === null) return { data: latest.data, installed: false, trouble: null };
+    return {
+      // What the app knows meanwhile: the newest copy in its cache.
+      data: latest.cached,
+      installed: false,
+      trouble: {
+        problem: latest.problem,
+        version: latest.release?.version ?? null,
+        appMin: latest.appMin,
+        retryAt: latest.retryAt,
+      },
+    };
   }
 
   function before(version: string): Promise<PackData | null> {
@@ -66,8 +83,8 @@ export function guideHandlers(parts: GuideParts): GuideHandlers {
   return {
     'guide:get': async (): Promise<GuideState> => {
       const found = await current();
-      if (found === null) return { state: 'no-pack-data' };
       const { data } = found;
+      if (data === null) return { state: 'no-pack-data', trouble: found.trouble };
       shown = data;
       const version = data.release.version;
       const previous = await before(version);
@@ -110,6 +127,7 @@ export function guideHandlers(parts: GuideParts): GuideHandlers {
         state: 'ready',
         version,
         installed: found.installed,
+        trouble: found.trouble,
         mods,
         groups,
         marksNew: previous !== null,

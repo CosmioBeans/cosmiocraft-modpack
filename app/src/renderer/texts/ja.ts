@@ -62,6 +62,14 @@ export const ja: Texts = {
   },
 
   problems: {
+    'rate-limited':
+      'GitHub がこの接続からのリクエストを一時的に制限しています。しばらくしてから再試行してください。制限は 1 時間以内に解除されます。',
+    'needs-newer-app':
+      'この Mod パックのバージョンには、より新しいアプリが必要です。先にアプリを更新してから、再試行してください。',
+    'bad-release':
+      'GitHub 上の Mod パックのリリースが不完全または破損しているため、インストールできません。しばらくしてから再試行してください。',
+    'cant-tell':
+      'Minecraft が実行中かどうかをアプリで判別できません。ゲームを閉じてから、閉じたことを確認してください。',
     'game-running':
       'Minecraft が実行中です。ゲームは終了時に設定を上書きするため、先に閉じる必要があります。',
     'launcher-running':
@@ -205,6 +213,20 @@ export const ja: Texts = {
   },
 
   home: {
+    rateLimited:
+      'GitHub がこの接続からのリクエストを一時的に制限しています。新しい Mod パックが公開されている可能性があります。アプリは後でもう一度確認します。',
+    rateLimitedUntil: (time) =>
+      `GitHub がこの接続からのリクエストを ${time} まで制限しています。新しい Mod パックが公開されている可能性があります。`,
+    needsNewerApp: (version, app) =>
+      `CosmioCraft ${version} にはアプリ ${app} 以降が必要です。先にアプリを更新してください。更新の準備ができるとサイドバーに表示されます。`,
+    needsNewerAppAny: (version) =>
+      `CosmioCraft ${version} には、より新しいアプリが必要です。先にアプリを更新してください。更新の準備ができるとサイドバーに表示されます。`,
+    badRelease: (version) =>
+      `CosmioCraft ${version} は GitHub にありますが、ファイルが不完全または破損しているため、まだインストールできません。`,
+    badReleaseAny:
+      'GitHub 上の最新の Mod パックのリリースが不完全または破損しているため、まだインストールできません。',
+    cacheDisk:
+      'アプリのキャッシュフォルダーに書き込めないため、最新の Mod パックを読み込めません。ディスクの空き容量を確認してください。',
     checking: 'Mod パックを確認中',
     failed: 'Mod パックの確認に失敗',
     failedLead: 'ゲームフォルダーを読み込めませんでした。',
@@ -675,6 +697,7 @@ export const ja: Texts = {
   },
 
   guide: {
+    cached: (version) => `アプリが最後にダウンロードした CosmioCraft ${version} の内容です。`,
     title: 'Mod パックガイド',
     loading: 'Mod パックのデータを読み込み中',
     offline:

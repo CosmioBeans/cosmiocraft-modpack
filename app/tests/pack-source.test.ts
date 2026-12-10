@@ -286,7 +286,7 @@ describe('the pack source', () => {
     expect(fallback?.release.version).toBe('1.0.2');
   });
 
-  it('falls back to the newest cached copy when GitHub cannot be reached', async () => {
+  it('says GitHub cannot be reached, and offers the newest cached copy only to show', async () => {
     const cache = join(await tempFolder(), 'cache');
     const { http } = fakeGitHub({ '1.0.2': zipFor('1.0.2'), '1.1.0': zipFor('1.1.0') });
     const online = await sourceWith(http, cache);
@@ -295,10 +295,12 @@ describe('the pack source', () => {
       data: { release: { version: '1.1.0' } },
       release: { version: '1.1.0' },
       problem: null,
+      cached: null,
     });
 
     expect(await (await sourceWith(offline, cache)).loadLatest()).toMatchObject({
-      data: { release: { version: '1.1.0' } },
+      data: null,
+      cached: { release: { version: '1.1.0' } },
       release: null,
       problem: 'offline',
     });
@@ -307,10 +309,58 @@ describe('the pack source', () => {
       release: null,
       problem: 'offline',
       appMin: null,
+      retryAt: null,
+      cached: null,
     });
   });
 
-  it('asks for a newer app when the newest release needs one, and uses the cached copy', async () => {
+  it("tells GitHub's rate limit apart from being offline", async () => {
+    const limited = fakeHttp({
+      getText: () =>
+        Promise.reject(
+          new HttpError('rate-limited', 'api.github.com limits requests', {
+            status: 403,
+            retryAt: 1_800_000,
+          }),
+        ),
+    });
+    expect(await (await sourceWith(limited)).loadLatest()).toMatchObject({
+      data: null,
+      problem: 'rate-limited',
+      retryAt: 1_800_000,
+    });
+  });
+
+  it("reads one version's cached copy, and none it doesn't have", async () => {
+    const cache = join(await tempFolder(), 'cache');
+    const { http } = fakeGitHub({ '1.0.2': zipFor('1.0.2'), '1.1.0': zipFor('1.1.0') });
+    const online = await sourceWith(http, cache);
+    await online.load(await online.findVersion('1.0.2'));
+    await online.load(await online.findVersion('1.1.0'));
+    const away = await sourceWith(offline, cache);
+    expect((await away.loadCached('1.0.2'))?.release.version).toBe('1.0.2');
+    expect(await away.loadCached('1.0.9')).toBeNull();
+    expect(await away.loadCached('../1.0.2')).toBeNull();
+  });
+
+  it('reads each release checksum once, trying again when it fails to arrive', async () => {
+    const { http } = fakeGitHub({ '1.1.0': zipFor('1.1.0') });
+    const asked: { url: string; retry: boolean | undefined }[] = [];
+    const counting = fakeHttp({
+      ...http,
+      getText: (url, options) => {
+        asked.push({ url, retry: options?.retry });
+        return http.getText(url, options);
+      },
+    });
+    const source = await sourceWith(counting);
+    await source.findVersion('1.1.0');
+    await source.findVersion('1.1.0');
+    const sums = asked.filter((a) => a.url.endsWith('/SHA256SUMS'));
+    expect(sums).toEqual([{ url: `${DOWNLOADS}/v1.1.0/SHA256SUMS`, retry: true }]);
+  });
+
+  it('never uses an older release in place of the newest that needs a newer app', async () => {
     const cache = join(await tempFolder(), 'cache');
     const zips = {
       '1.1.0': zipFor('1.1.0'),
@@ -321,7 +371,8 @@ describe('the pack source', () => {
     await source.load(await source.findVersion('1.1.0'));
     const latest = await source.loadLatest();
     expect(latest).toMatchObject({
-      data: { release: { version: '1.1.0' } },
+      data: null,
+      cached: { release: { version: '1.1.0' } },
       release: { version: '2.0.0' },
       problem: 'needs-newer-app',
       appMin: '9.0.0',
@@ -330,9 +381,20 @@ describe('the pack source', () => {
     expect(await readdir(join(cache, '2.0.0'))).toEqual([]);
   });
 
-  it('calls a damaged release a bad release, and passes stopping on', async () => {
+  it('calls a damaged or incomplete release a bad release, and passes stopping on', async () => {
     const { http } = fakeGitHub({ '1.1.0': zipFor('1.0.9') });
     expect((await (await sourceWith(http)).loadLatest()).problem).toBe('bad-release');
+    // A release without SHA256SUMS.
+    const missing = fakeGitHub({}, { list: [release('v1.2.0')] });
+    expect(await (await sourceWith(missing.http)).loadLatest()).toMatchObject({
+      problem: 'bad-release',
+      release: null,
+    });
+    // GitHub's own trouble is being offline, not a bad release.
+    const down = fakeHttp({
+      getText: () => Promise.reject(new HttpError('status', '502', { status: 502 })),
+    });
+    expect((await (await sourceWith(down)).loadLatest()).problem).toBe('offline');
 
     const stopped = fakeGitHub({ '1.1.0': zipFor('1.1.0') });
     stopped.http.download = () => Promise.reject(new HttpError('cancelled', 'Stopped'));

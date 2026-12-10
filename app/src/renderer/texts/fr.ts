@@ -67,6 +67,14 @@ export const fr: Texts = {
   },
 
   problems: {
+    'rate-limited':
+      "GitHub limite pour le moment les requêtes de cette connexion. Réessayer plus tard\u00a0; la limite est levée en moins d'une heure.",
+    'needs-newer-app':
+      "Cette version du pack nécessite une version plus récente de l'application. Mettre d'abord l'application à jour, puis réessayer.",
+    'bad-release':
+      'La version du pack sur GitHub est incomplète ou endommagée et ne peut pas être installée. Réessayer plus tard.',
+    'cant-tell':
+      "L'application ne peut pas savoir si Minecraft est en cours d'exécution. Fermer le jeu, puis confirmer qu'il est fermé.",
     'game-running':
       "Minecraft est en cours d'exécution. Le fermer d'abord\u00a0: le jeu écrase ses réglages en se fermant.",
     'launcher-running':
@@ -209,6 +217,20 @@ export const fr: Texts = {
   },
 
   home: {
+    rateLimited:
+      "GitHub limite pour le moment les requêtes de cette connexion\u00a0; un pack plus récent est peut-être disponible. L'application vérifiera plus tard.",
+    rateLimitedUntil: (time) =>
+      `GitHub limite les requêtes de cette connexion jusqu'à ${time}\u00a0; un pack plus récent est peut-être disponible.`,
+    needsNewerApp: (version, app) =>
+      `CosmioCraft ${version} nécessite l'application ${app} ou plus récente. Mettre d'abord l'application à jour\u00a0; la barre latérale indique quand la mise à jour est prête.`,
+    needsNewerAppAny: (version) =>
+      `CosmioCraft ${version} nécessite une version plus récente de cette application. Mettre d'abord l'application à jour\u00a0; la barre latérale indique quand la mise à jour est prête.`,
+    badRelease: (version) =>
+      `CosmioCraft ${version} est sur GitHub, mais ses fichiers sont incomplets ou endommagés\u00a0: il ne peut pas encore être installé.`,
+    badReleaseAny:
+      'La dernière version du pack sur GitHub est incomplète ou endommagée et ne peut pas encore être installée.',
+    cacheDisk:
+      "Impossible d'écrire dans le dossier de cache de l'application\u00a0: le pack le plus récent ne peut pas être lu. Vérifier l'espace disque libre.",
     checking: 'Vérification du pack',
     failed: 'Échec de la vérification du pack',
     failedLead: "Le dossier du jeu n'a pas pu être lu.",
@@ -727,6 +749,8 @@ export const fr: Texts = {
   },
 
   guide: {
+    cached: (version) =>
+      `CosmioCraft ${version}, tel que l'application l'a téléchargé la dernière fois.`,
     title: 'Guide du pack',
     loading: 'Lecture des données du pack',
     offline:

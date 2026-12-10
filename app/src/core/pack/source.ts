@@ -25,7 +25,7 @@ import {
   releasePage,
 } from './releases.ts';
 import { PACK_NAME, REPOSITORY } from '../../shared/app.ts';
-import type { Release } from '../../shared/types.ts';
+import type { Release, ReleaseProblem } from '../../shared/types.ts';
 
 /** A pack release on GitHub, with the checksum its zip must match. */
 export interface PackReleaseRef {
@@ -43,19 +43,33 @@ export interface PackReleaseRef {
   notes: string | null;
 }
 
-/** Why the data isn't the newest release's: see loadLatest. */
-export type LatestPackProblem =
-  'offline' | 'no-release' | 'needs-newer-app' | 'bad-release' | 'disk';
+export type { ReleaseProblem };
+
+/** Why a release can't be used, with what the player needs to know about it. */
+export interface ReleaseFailure {
+  problem: ReleaseProblem;
+  /** For 'needs-newer-app': the oldest app version that reads the release, if it says. */
+  appMin: string | null;
+  /** For 'rate-limited': when GitHub takes requests again (ms since 1970), if it says. */
+  retryAt: number | null;
+}
 
 export interface LatestPack {
-  /** The newest pack data the app can use, or null when there is none at all. */
+  /** The newest release's data, or null when it can't be used: `problem` says why. */
   data: PackData | null;
   /** The newest pack release, or null when GitHub couldn't tell. */
   release: PackReleaseRef | null;
-  /** null when `data` is the newest release's; otherwise why not, and `data` is the newest cached copy. */
-  problem: LatestPackProblem | null;
+  /** null when `data` is the newest release's. */
+  problem: ReleaseProblem | null;
   /** For 'needs-newer-app': the oldest app version that reads the newest release, if it says. */
   appMin: string | null;
+  /** For 'rate-limited': when GitHub takes requests again, if it says. */
+  retryAt: number | null;
+  /**
+   * When the newest can't be used: the newest complete copy in the cache, to show what the app knows. Nothing
+   * installs it in the newest one's place.
+   */
+  cached: PackData | null;
 }
 
 export interface LoadOptions {
@@ -79,7 +93,9 @@ export interface PackSource {
   load(release: PackReleaseRef, options?: LoadOptions): Promise<PackData>;
   /** The newest complete copy in the cache that this app can read, for when GitHub can't be reached. */
   loadNewestCached(): Promise<PackData | null>;
-  /** The newest release's data; when that fails, the newest cached data and the reason. */
+  /** The cache's complete copy of one version, or null when it has none this app can read. */
+  loadCached(version: string): Promise<PackData | null>;
+  /** The newest release's data; when that fails, the reason, and the newest cached data to show meanwhile. */
   loadLatest(options?: LoadOptions): Promise<LatestPack>;
 }
 
@@ -128,6 +144,9 @@ export function createPackSource({
   appVersion,
   log,
 }: PackSourceOptions): PackSource {
+  /** Each version's zip checksum, once read: a published release's files don't change. */
+  const checksums = new Map<string, string>();
+
   async function resolveRelease(
     version: string,
     page: string | null,
@@ -135,13 +154,19 @@ export function createPackSource({
   ): Promise<PackReleaseRef> {
     const tag = `v${version}`;
     const base = `https://github.com/${REPOSITORY}/releases/download/${tag}/`;
-    const sums = parseSha256Sums(await http.getText(`${base}SHA256SUMS`, { maxBytes: 64 * 1024 }));
     const zipName = `${PACK_NAME}-${version}.zip`;
-    const zipSha256 = sums.get(zipName.toLowerCase());
+    let zipSha256 = checksums.get(version);
     if (zipSha256 === undefined) {
-      throw new PackDataError('no-checksum', `SHA256SUMS: has no line for ${zipName}`, {
-        file: 'SHA256SUMS',
-      });
+      const sums = parseSha256Sums(
+        await http.getText(`${base}SHA256SUMS`, { maxBytes: 64 * 1024, retry: true }),
+      );
+      zipSha256 = sums.get(zipName.toLowerCase());
+      if (zipSha256 === undefined) {
+        throw new PackDataError('no-checksum', `SHA256SUMS: has no line for ${zipName}`, {
+          file: 'SHA256SUMS',
+        });
+      }
+      checksums.set(version, zipSha256);
     }
     return {
       version,
@@ -306,40 +331,66 @@ export function createPackSource({
     return null;
   }
 
+  async function loadCached(version: string): Promise<PackData | null> {
+    if (!PACK_TAG.test(`v${version}`) || !isSafeFileName(version)) return null;
+    return await tryCached(join(cacheDir, version), null);
+  }
+
   async function loadLatest(options: LoadOptions = {}): Promise<LatestPack> {
     let release: PackReleaseRef | null = null;
     try {
       release = await findLatest();
-      return { data: await load(release, options), release, problem: null, appMin: null };
+      const data = await load(release, options);
+      return { data, release, problem: null, appMin: null, retryAt: null, cached: null };
     } catch (error) {
-      const problem = latestProblem(error);
+      const failure = releaseFailure(error);
       log?.warn("Couldn't get the newest pack data", error);
-      return {
-        data: await loadNewestCached(),
-        release,
-        problem,
-        appMin: error instanceof PackDataError ? error.appMin : null,
-      };
+      return { data: null, release, ...failure, cached: await loadNewestCached() };
     }
   }
 
-  return { findLatest, findVersion, load, loadNewestCached, loadLatest };
+  return { findLatest, findVersion, load, loadNewestCached, loadCached, loadLatest };
 }
 
-/** What a failed load means for the player. Stopping, and errors that are bugs, are thrown on. */
-function latestProblem(error: unknown): LatestPackProblem {
+/**
+ * What a failed look for, or load of, a release means for the player. Stopping, and errors that are bugs, are
+ * thrown on.
+ */
+export function releaseFailure(error: unknown): ReleaseFailure {
+  const failure = (problem: ReleaseProblem, extra: Partial<ReleaseFailure> = {}) => ({
+    problem,
+    appMin: null,
+    retryAt: null,
+    ...extra,
+  });
   if (error instanceof HttpError) {
-    if (error.problem === 'cancelled') throw error;
-    return error.problem === 'disk' ? 'disk' : 'offline';
+    switch (error.problem) {
+      case 'cancelled':
+        throw error;
+      case 'disk':
+        return failure('disk');
+      case 'rate-limited':
+        return failure('rate-limited', { retryAt: error.retryAt });
+      case 'offline':
+        return failure('offline');
+      case 'status':
+        // A missing file is a release that isn't whole; a server error is GitHub being down.
+        return failure(error.status === 404 || error.status === 410 ? 'bad-release' : 'offline');
+      case 'damaged':
+      case 'too-big':
+      case 'not-allowed':
+        return failure('bad-release');
+    }
   }
   if (error instanceof PackDataError) {
     switch (error.problem) {
       case 'needs-newer-app':
+        return failure('needs-newer-app', { appMin: error.appMin });
       case 'no-release':
       case 'disk':
-        return error.problem;
+        return failure(error.problem);
       default:
-        return 'bad-release';
+        return failure('bad-release');
     }
   }
   throw error;

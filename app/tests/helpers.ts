@@ -52,9 +52,18 @@ export function quietPerf(overrides: Partial<PerfSystem> = {}): PerfSystem {
 export function fakeHttp(parts: Partial<Http>): Http {
   const missing = (name: string) => () =>
     Promise.reject(new Error(`The test didn't expect ${name}`));
+  const getText = parts.getText ?? missing('getText');
   return {
-    getText: parts.getText ?? missing('getText'),
+    getText,
     getBytes: parts.getBytes ?? missing('getBytes'),
+    // A stand-in that has never seen an ETag: every answer is new, from getText.
+    getTextIfChanged:
+      parts.getTextIfChanged ??
+      (async (url, options) => ({
+        changed: true,
+        text: await getText(url, options),
+        etag: null,
+      })),
     download: parts.download ?? missing('download'),
   };
 }

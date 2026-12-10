@@ -6,8 +6,7 @@ import type { SystemProbe } from './game/running.ts';
 import { putServerInGame } from './game/server-list.ts';
 import type { Http } from './http.ts';
 import type { Log } from './log.ts';
-import { fetchLatestPackRelease } from './pack/releases.ts';
-import type { PackSource } from './pack/source.ts';
+import { toRelease, type LatestPack, type PackSource } from './pack/source.ts';
 import { getPackStatus } from './pack/status.ts';
 import { RequestError } from './request-error.ts';
 import { checkServer } from './server/status.ts';
@@ -33,7 +32,7 @@ import { createTasks } from './tasks.ts';
 import { isAllowedLink } from '../shared/app.ts';
 import type { Emit, Handlers } from '../shared/ipc.ts';
 import { parseServerAddress } from '../shared/server-address.ts';
-import { LANGUAGES, type AppInfo, type Release } from '../shared/types.ts';
+import { LANGUAGES, type AppInfo } from '../shared/types.ts';
 
 export { RequestError } from './request-error.ts';
 
@@ -85,6 +84,8 @@ export interface ServiceParts {
 
 /** GitHub allows 60 requests an hour without signing in, so the newest release is asked for at most this often. */
 const RELEASE_CHECK_INTERVAL_MS = 10 * 60 * 1000;
+/** After a failed look, the next one waits this long, or until GitHub's limit ends (an hour at most). */
+const FAILED_CHECK_INTERVAL_MS = 60 * 1000;
 
 export function createService(parts: ServiceParts): Handlers {
   const { appInfo, settings, http, log, openLink } = parts;
@@ -94,20 +95,31 @@ export function createService(parts: ServiceParts): Handlers {
   const packData = createPackDataAccess(parts.packSource, log);
   const game = createGameAccess(settings, packData, parts.dirs, parts.probe);
   const memory = createMemoryAccess(settings, parts.dirs, parts.computer.totalMemoryBytes, log);
-  let latestCache: { at: number; release: Release | null } | null = null;
+  let newestLook: { until: number; running: Promise<LatestPack> } | null = null;
 
-  async function latestRelease(): Promise<Release | null> {
-    if (latestCache !== null && now() - latestCache.at < RELEASE_CHECK_INTERVAL_MS) {
-      return latestCache.release;
-    }
-    try {
-      const release = await fetchLatestPackRelease(http);
-      latestCache = { at: now(), release };
-      return release;
-    } catch (error) {
-      log.warn("Couldn't get the newest pack release", error);
-      throw error;
-    }
+  /**
+   * The newest pack release, loaded, and why it can't be used if it can't. Home asks often, so one look serves
+   * for a while; GitHub only sends the release list again when it changed (see http-cache.ts).
+   */
+  function newestPack(): Promise<LatestPack> {
+    if (newestLook !== null && now() < newestLook.until) return newestLook.running;
+    const running = parts.packSource.loadLatest();
+    const look = { until: Number.POSITIVE_INFINITY, running };
+    newestLook = look;
+    running.then(
+      (latest) => {
+        let wait = RELEASE_CHECK_INTERVAL_MS;
+        if (latest.problem !== null) {
+          const limit = latest.retryAt === null ? 0 : Math.min(latest.retryAt - now(), 3_600_000);
+          wait = Math.max(FAILED_CHECK_INTERVAL_MS, limit);
+        }
+        look.until = now() + wait;
+      },
+      () => {
+        if (newestLook === look) newestLook = null;
+      },
+    );
+    return running;
   }
 
   return {
@@ -134,7 +146,16 @@ export function createService(parts: ServiceParts): Handlers {
       return saved;
     },
 
-    'pack:status': () => getPackStatus(settings.current, latestRelease),
+    'pack:status': () =>
+      getPackStatus(settings.current, async () => {
+        const latest = await newestPack();
+        return {
+          release: latest.release === null ? null : toRelease(latest.release),
+          problem: latest.problem,
+          appMin: latest.appMin,
+          retryAt: latest.retryAt,
+        };
+      }),
 
     'server:status': () => check(settings.current.serverAddress),
 
