@@ -32,8 +32,7 @@ export default {
     password: 'Hasło',
     signIn: 'Zaloguj się',
     noPassword: 'Nie ustawiono hasła panelu. Na serwerze, w folderze serwera, wykonaj:',
-    noPasswordService: (command) =>
-      `Na serwerze zainstalowanym jako usługa systemowa wykonaj zamiast tego ${command} jako root.`,
+    noPasswordRoot: 'Nie ustawiono hasła panelu. Na serwerze, jako root, wykonaj:',
     reload: 'Następnie odśwież tę stronę.',
   },
 
@@ -86,6 +85,14 @@ export default {
     'minecraft:the_end': 'End',
     'aether:the_aether': 'Aether',
     'deeperdarker:otherside': 'Druga Strona',
+    'northstar:earth_orbit': 'Orbita Ziemi',
+    'northstar:moon': 'Księżyc',
+    'northstar:mars': 'Mars',
+    'northstar:mars_orbit': 'Orbita Marsa',
+    'northstar:mercury': 'Merkury',
+    'northstar:mercury_orbit': 'Orbita Merkurego',
+    'northstar:venus': 'Wenus',
+    'northstar:venus_orbit': 'Orbita Wenus',
   },
 
   control: {
@@ -102,6 +109,7 @@ export default {
     starting: 'Uruchamianie…',
     stopping: 'Zatrzymywanie…',
     restarting: 'Ponowne uruchamianie…',
+    updating: 'Trwa aktualizacja serwera. Uruchamianie, zatrzymywanie, ponowne uruchamianie i kopie zapasowe czekają na jej zakończenie.',
     failed: 'Ostatnie uruchomienie, zatrzymanie lub ponowne uruchomienie nie powiodło się:',
     // Sent to the game's chat before a stop or restart. {seconds} is replaced with the number.
     notices: {
@@ -134,15 +142,17 @@ export default {
 
     // What needs attention: a title, then details.
     refused: {
-      whitelist: (name) => `Odrzucono połączenie gracza ${name}: brak na białej liście`,
-      neoforge: (name) => `Odrzucono połączenie gracza ${name}: brak NeoForge`,
-      mods: (name) => `Odrzucono połączenie gracza ${name}: niezgodne mody`,
-      version: (name) => `Odrzucono połączenie gracza ${name}: niezgodna wersja gry Minecraft`,
-      banned: (name) => `Odrzucono połączenie gracza ${name}: gracz zablokowany`,
-      verify: (name) => `Odrzucono połączenie gracza ${name}: konto niezweryfikowane`,
-      other: (name) => `Odrzucono połączenie gracza ${name}`,
+      whitelist: (name) => `Klient użył nazwy ${name}, której nie ma na białej liście`,
+      neoforge: (name) => `Klient bez NeoForge użył nazwy ${name}`,
+      mods: (name) => `Klient z innymi modami użył nazwy ${name}`,
+      version: (name) => `Klient z inną wersją Minecrafta użył nazwy ${name}`,
+      banned: (name) => `Klient użył zablokowanej nazwy ${name}`,
+      verify: (name) => `Klient użył nazwy ${name} bez zweryfikowanego konta`,
+      other: (name) => `Odrzucono klienta używającego nazwy ${name}`,
     },
-    from: (address) => `Z adresu ${address}.`,
+    from: (addresses) => `Połączenia z ${addresses}.`,
+    address: (address, notes) => (notes.length ? `${address} (${notes.join(', ')})` : address),
+    joinedFrom: 'ta nazwa już z niego dołączała',
     neoforgeDetail:
       'Gra została uruchomiona bez NeoForge. Gracz musi uruchomić profil CosmioCraft; brakujący profil przywraca opcja „Sprawdź i napraw” w aplikacji CosmioCraft.',
     modsDetail: (message) =>
@@ -185,7 +195,7 @@ export default {
     challenge: (name, title) => `Gracz ${name} ukończył wyzwanie ${title}`,
     goal: (name, title) => `Gracz ${name} osiągnął cel ${title}`,
     command: (name, command) => `Gracz ${name} wykonał polecenie ${command}`,
-    refusedEvent: (name, reason) => `Odrzucono połączenie gracza ${name}: ${reason}`,
+    refusedEvent: (name, reason, address) => `Odrzucono klienta używającego nazwy ${name}: ${reason}${address ? ` (${address})` : ''}`,
     reasons: {
       whitelist: 'brak na białej liście',
       neoforge: 'brak NeoForge',
@@ -222,6 +232,15 @@ export default {
       started: 'Serwer uruchomiony z panelu',
       stopped: 'Serwer zatrzymany z panelu',
       restarted: 'Serwer uruchomiony ponownie z panelu',
+      signIn: (address) => `Logowanie do panelu z ${address}`,
+      signInFailed: (address) => `Błędne hasło panelu z ${address}`,
+      lockout: (address) => `Logowanie z ${address} zablokowane po wielu błędnych hasłach`,
+      console: (command) => `Polecenie konsoli: ${command}`,
+      startFailed: (problem) => `Uruchomienie z panelu nie powiodło się: ${problem}`,
+      stopFailed: (problem) => `Zatrzymanie z panelu nie powiodło się: ${problem}`,
+      restartFailed: (problem) => `Ponowne uruchomienie z panelu nie powiodło się: ${problem}`,
+      stopCancelled: 'Zatrzymanie anulowane z panelu',
+      restartCancelled: 'Ponowne uruchomienie anulowane z panelu',
     },
   },
 
@@ -372,7 +391,7 @@ export default {
 
     updates: 'Kopie zapasowe aktualizacji',
     updatesHint:
-      'Przed każdą aktualizacją aktualizator zapisuje każdy zastępowany plik w folderze nazwanym datą i godziną aktualizacji. Świat nigdy nie jest częścią aktualizacji.',
+      'Przed każdą aktualizacją program aktualizujący zapisuje każdy zastępowany plik w folderze nazwanym od czasu aktualizacji. Jeśli w cosmiocraft/settings.conf nie ustawiono BACKUP_WORLD=no, ten folder zawiera też kopię świata.',
     updatesEmpty: 'Nie było jeszcze aktualizacji.',
 
     restore: 'Przywracanie kopii zapasowej',
@@ -471,12 +490,14 @@ export default {
     'login.wait': (a) => `Zbyt wiele nieudanych prób. Spróbuj ponownie za ${a.seconds}\u00a0s.`,
     'login.noPassword': 'Nie ustawiono hasła panelu.',
     'login.wrong': 'Nieprawidłowe hasło.',
+    'login.busy': 'Inna próba logowania jest jeszcze sprawdzana. Ponowna próba będzie możliwa za chwilę.',
     'crash.missing': 'Nie znaleziono raportu awarii.',
     'backup.missing': 'Nie znaleziono kopii zapasowej.',
     'command.empty': 'Wpisz polecenie.',
     'command.tooLong': 'Polecenie przekracza limit RCON wynoszący 1446 bajtów.',
     'command.failed': (a) => `Polecenie nie powiodło się: ${a.detail}`,
     'rcon.noAnswer': (a) => `RCON nie odpowiada: ${a.detail}`,
+    'rcon.unknown': (a) => `RCON przestał odpowiadać po wysłaniu polecenia: ${a.detail}. Polecenie mogło zostać wykonane.`,
     'rcon.off': 'RCON jest wyłączony w pliku server.properties.',
     'rcon.closed': 'RCON jest niedostępny: serwer jest zatrzymany lub jeszcze się uruchamia.',
     'rcon.password': 'Serwer odrzucił hasło RCON z pliku server.properties.',
@@ -495,6 +516,8 @@ export default {
     'action.unknown': 'Nieznana akcja.',
     'file.write': (a) => `Nie udało się zapisać pliku ${a.file}: ${a.detail}`,
     'control.busy': 'Trwa już uruchamianie, zatrzymywanie lub ponowne uruchamianie.',
+    'control.stopTimeout': 'Serwer nadal działał dziesięć minut po zatrzymaniu.',
+    'update.running': 'Trwa aktualizacja serwera. Uruchamianie, zatrzymywanie, ponowne uruchamianie i kopie zapasowe czekają na jej zakończenie.',
     'control.running': 'Serwer już działa.',
     'control.noStart':
       'Nie skonfigurowano sposobu uruchamiania tego serwera: brak usługi systemowej, a ustawienie START_COMMAND w pliku cosmiocraft/settings.conf jest puste.',

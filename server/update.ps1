@@ -436,7 +436,7 @@ function Install-Server {
 
     New-Item -ItemType Directory -Force -Path (Join-Path $Tool 'backups') | Out-Null
     $lockDir = Join-Path $Tool 'lock'
-    try { New-Item -ItemType Directory -Path $lockDir -ErrorAction Stop | Out-Null } catch { Stop-Script "Another install or update is running in $ServerDir." }
+    if (-not (Enter-UpdateLock $lockDir)) { Stop-Script "Another install or update is running in $ServerDir." }
     $result = 1
     try {
     if ($eula) { Write-Text $eulaPath ("# Agreed to by $env:USERNAME on $(Get-Date -Format 'yyyy-MM-dd HH:mm'), through update.ps1 (https://aka.ms/MinecraftEULA)`r`neula=true`r`n") }
@@ -513,7 +513,7 @@ function Install-Server {
             }
         }
     }
-    } finally { Remove-Item -LiteralPath $lockDir -Force -ErrorAction SilentlyContinue }
+    } finally { Exit-UpdateLock $lockDir }
     if ($result -ne 0) { Stop-Script 'The install did not finish (see above). Run it again: it carries on where it stopped.' }
 
     Write-Step 'Installed'
@@ -543,10 +543,11 @@ if (-not (Test-Path -LiteralPath $Tool)) { Stop-Script "$ServerDir has no cosmio
 $Cfg = Read-Settings (Join-Path $Tool 'settings.conf')
 if ($StartAfter -and -not $Cfg.START_COMMAND) { $Cfg.START_COMMAND = Get-StartCommand }
 
+# Only one update at a time. The copy of this script from the next release runs with -HaveLock while this one waits for
+# it, so the process id in the lock stays right. The dashboard starts, stops and backs up nothing while it is there.
 $lock = Join-Path $Tool 'lock'
-if (-not $HaveLock) {
-    try { New-Item -ItemType Directory -Path $lock -ErrorAction Stop | Out-Null }
-    catch { Stop-Script "Another update is running. (If one was interrupted, delete the folder $lock and run this again.)" }
+if (-not $HaveLock -and -not (Enter-UpdateLock $lock)) {
+    Stop-Script "Another update is running. (If one was interrupted and this message stays, delete the folder $lock and run this again.)"
 }
 $work = Join-Path $env:TEMP ('cosmiocraft-' + [Guid]::NewGuid().ToString('N').Substring(0, 8))
 New-Item -ItemType Directory -Path $work | Out-Null
@@ -706,8 +707,34 @@ function Complete-Release {   # the release that was just applied becomes the se
     Write-Text $statePath (($lines -join "`n") + "`n")
 }
 
+# The server list's message names the release when the owner put "CosmioCraft 1.2.3" in it: that version becomes this
+# one. It is never added. Every other byte of server.properties stays as it was: the file is read and written as
+# ISO-8859-1, which turns each byte into one character and back, so \u escapes and line endings come through. The game
+# reads the file when it starts, so a running server shows it from its next start.
+function Set-MotdVersion {
+    $props = Join-Path $ServerDir 'server.properties'
+    $version = [string]$Release.version
+    if (-not (Test-Path -LiteralPath $props) -or $version -notmatch '^[0-9]+\.[0-9]+\.[0-9]+$' -or $PackName -notmatch '^[A-Za-z0-9]+$') { return }
+    $latin1 = [Text.Encoding]::GetEncoding(28591)
+    $lines = $latin1.GetString([IO.File]::ReadAllBytes($props)).Split([char]10)
+    $changed = $false
+    for ($i = 0; $i -lt $lines.Length; $i++) {
+        if (-not $lines[$i].StartsWith('motd=')) { continue }
+        $new = [regex]::Replace($lines[$i], $PackName + ' [0-9]+\.[0-9]+\.[0-9]+', "$PackName $version")
+        if ($new -cne $lines[$i]) { $lines[$i] = $new; $changed = $true }
+    }
+    if (-not $changed) { return }
+    if ($bk -and -not $SavedFiles['server.properties']) {
+        New-Item -ItemType Directory -Force -Path (Join-Path $bk 'files') | Out-Null
+        Copy-Item -LiteralPath $props -Destination (Join-Path $bk 'files\server.properties')
+        Add-Manifest 'file=server.properties'; $SavedFiles['server.properties'] = $true
+    }
+    [IO.File]::WriteAllBytes($props, $latin1.GetBytes($lines -join [string][char]10))
+    Write-Note "Server list message: now names $PackName $version"
+}
+
 if (-not ($get.Count + $remove.Count + $mirrors.Count + $settingChanges.Count) -and -not $needNeoForge) {
-    if (-not $Check) { Complete-Release }
+    if (-not $Check) { Complete-Release; Set-MotdVersion }
     Write-Note "Nothing to change: the server already matches $PackName $($Release.version)."
     break
 }
@@ -826,6 +853,7 @@ try {
         Write-Note "Replaced $path"
     }
     Set-PackSettings $settingChanges
+    Set-MotdVersion
     Complete-Release
     $applied = $true
 } finally {
@@ -875,6 +903,6 @@ Stop-Script "The update to $($Release.version) didn't start, so it was undone. I
     Remove-Item -LiteralPath $work -Recurse -Force -ErrorAction SilentlyContinue
     Remove-Item -LiteralPath $staging -Recurse -Force -ErrorAction SilentlyContinue
     if (Test-Path -LiteralPath $incoming) { Remove-Item -LiteralPath $incoming -Recurse -Force -ErrorAction SilentlyContinue }
-    if (-not $HaveLock) { Remove-Item -LiteralPath $lock -Force -ErrorAction SilentlyContinue }
+    if (-not $HaveLock) { Exit-UpdateLock $lock }
 }
 exit $code

@@ -33,8 +33,7 @@ export default {
     password: 'Пароль',
     signIn: 'Войти',
     noPassword: 'Пароль панели управления не задан. Чтобы задать его, на сервере в папке сервера нужно выполнить:',
-    noPasswordService: (command) =>
-      `Если сервер установлен как системная служба, вместо этого нужно выполнить ${command} от имени root.`,
+    noPasswordRoot: 'Пароль панели управления не задан. Чтобы задать его, на сервере от имени root нужно выполнить:',
     reload: 'После этого страницу нужно перезагрузить.',
   },
 
@@ -87,6 +86,14 @@ export default {
     'minecraft:the_end': 'Энд',
     'aether:the_aether': 'Эфир',
     'deeperdarker:otherside': 'Потусторонье',
+    'northstar:earth_orbit': 'Орбита Земли',
+    'northstar:moon': 'Луна',
+    'northstar:mars': 'Марс',
+    'northstar:mars_orbit': 'Орбита Марса',
+    'northstar:mercury': 'Меркурий',
+    'northstar:mercury_orbit': 'Орбита Меркурия',
+    'northstar:venus': 'Венера',
+    'northstar:venus_orbit': 'Орбита Венеры',
   },
 
   control: {
@@ -103,6 +110,7 @@ export default {
     starting: 'Запуск…',
     stopping: 'Остановка…',
     restarting: 'Перезапуск…',
+    updating: 'Идёт обновление сервера. Запуск, остановка, перезапуск и резервные копии ждут его завершения.',
     failed: 'Последняя операция запуска, остановки или перезапуска не удалась:',
     // Sent to the game's chat before a stop or restart. {seconds} is replaced with the number.
     notices: {
@@ -135,15 +143,17 @@ export default {
 
     // What needs attention: a title, then details.
     refused: {
-      whitelist: (name) => `Отклонён вход игрока ${name}: нет в белом списке`,
-      neoforge: (name) => `Отклонён вход игрока ${name}: нет NeoForge`,
-      mods: (name) => `Отклонён вход игрока ${name}: моды не совпадают`,
-      version: (name) => `Отклонён вход игрока ${name}: версия Minecraft не совпадает`,
-      banned: (name) => `Отклонён вход игрока ${name}: игрок заблокирован`,
-      verify: (name) => `Отклонён вход игрока ${name}: аккаунт не подтверждён`,
-      other: (name) => `Отклонён вход игрока ${name}`,
+      whitelist: (name) => `Клиент использовал имя ${name}, которого нет в белом списке`,
+      neoforge: (name) => `Клиент без NeoForge использовал имя ${name}`,
+      mods: (name) => `Клиент с другими модами использовал имя ${name}`,
+      version: (name) => `Клиент с другой версией Minecraft использовал имя ${name}`,
+      banned: (name) => `Клиент использовал заблокированное имя ${name}`,
+      verify: (name) => `Клиент использовал имя ${name} без подтверждённой учётной записи`,
+      other: (name) => `Отклонён клиент с именем ${name}`,
     },
-    from: (address) => `Адрес: ${address}.`,
+    from: (addresses) => `Подключения с ${addresses}.`,
+    address: (address, notes) => (notes.length ? `${address} (${notes.join(', ')})` : address),
+    joinedFrom: 'с него уже входили под этим именем',
     neoforgeDetail:
       'Игра запущена без NeoForge. Игроку нужно запускать профиль CosmioCraft; пропавший профиль восстанавливает инструмент «Проверить и восстановить» в приложении CosmioCraft.',
     modsDetail: (message) =>
@@ -184,7 +194,7 @@ export default {
     challenge: (name, title) => `Завершено испытание «${title}»: ${name}`,
     goal: (name, title) => `Достигнута цель «${title}»: ${name}`,
     command: (name, command) => `Команда игрока ${name}: ${command}`,
-    refusedEvent: (name, reason) => `Отклонён вход игрока ${name}: ${reason}`,
+    refusedEvent: (name, reason, address) => `Отклонён клиент с именем ${name}: ${reason}${address ? ` (${address})` : ''}`,
     reasons: {
       whitelist: 'нет в белом списке',
       neoforge: 'нет NeoForge',
@@ -226,6 +236,15 @@ export default {
       started: 'Сервер запущен из панели управления',
       stopped: 'Сервер остановлен из панели управления',
       restarted: 'Сервер перезапущен из панели управления',
+      signIn: (address) => `Вход в панель управления с ${address}`,
+      signInFailed: (address) => `Неверный пароль панели управления с ${address}`,
+      lockout: (address) => `Вход с ${address} заблокирован после нескольких неверных паролей`,
+      console: (command) => `Команда консоли: ${command}`,
+      startFailed: (problem) => `Не удалось запустить сервер из панели управления: ${problem}`,
+      stopFailed: (problem) => `Не удалось остановить сервер из панели управления: ${problem}`,
+      restartFailed: (problem) => `Не удалось перезапустить сервер из панели управления: ${problem}`,
+      stopCancelled: 'Остановка отменена из панели управления',
+      restartCancelled: 'Перезапуск отменён из панели управления',
     },
   },
 
@@ -376,7 +395,7 @@ export default {
 
     updates: 'Копии перед обновлениями',
     updatesHint:
-      'Перед каждым обновлением программа обновления сохраняет все заменяемые файлы в папку, названную по времени обновления. Мир никогда не входит в обновление.',
+      'Перед каждым обновлением программа обновления сохраняет каждый заменяемый файл в папку, названную по времени обновления. Если в cosmiocraft/settings.conf не задано BACKUP_WORLD=no, в этой папке есть и копия мира.',
     updatesEmpty: 'Обновлений пока не было.',
 
     restore: 'Восстановление из резервной копии',
@@ -473,12 +492,14 @@ export default {
     'login.wait': (a) => `Слишком много неудачных попыток. Повторить можно через ${a.seconds} с.`,
     'login.noPassword': 'Пароль панели управления не задан.',
     'login.wrong': 'Неверный пароль.',
+    'login.busy': 'Другая попытка входа ещё проверяется. Повторить можно через мгновение.',
     'crash.missing': 'Отчёт о сбое не найден.',
     'backup.missing': 'Резервная копия не найдена.',
     'command.empty': 'Команда не введена.',
     'command.tooLong': 'Команда превышает ограничение RCON в 1446 байт.',
     'command.failed': (a) => `Команда не выполнена: ${a.detail}`,
     'rcon.noAnswer': (a) => `RCON не отвечает: ${a.detail}`,
+    'rcon.unknown': (a) => `RCON перестал отвечать после отправки команды: ${a.detail}. Команда могла выполниться.`,
     'rcon.off': 'RCON отключён в server.properties.',
     'rcon.closed': 'RCON недоступен: сервер остановлен или ещё запускается.',
     'rcon.password': 'Сервер отклонил пароль RCON из server.properties.',
@@ -496,6 +517,8 @@ export default {
     'action.unknown': 'Неизвестное действие.',
     'file.write': (a) => `Не удалось записать ${a.file}: ${a.detail}`,
     'control.busy': 'Операция запуска, остановки или перезапуска уже выполняется.',
+    'control.stopTimeout': 'Через десять минут после остановки сервер всё ещё работал.',
+    'update.running': 'Идёт обновление сервера. Запуск, остановка, перезапуск и резервные копии ждут его завершения.',
     'control.running': 'Сервер уже работает.',
     'control.noStart':
       'Способ запуска этого сервера не настроен: системной службы нет, а START_COMMAND в cosmiocraft/settings.conf пуст.',

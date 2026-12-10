@@ -16,7 +16,6 @@ import java.util.Base64;
 import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
 import javax.net.ssl.KeyManagerFactory;
@@ -56,8 +55,7 @@ public final class Tls {
         Auth.writePrivate(pass, password + "\n");
 
         String home = System.getProperty("java.home");
-        boolean windows = System.getProperty("os.name").toLowerCase(Locale.ROOT).startsWith("windows");
-        Path keytool = Path.of(home, "bin", windows ? "keytool.exe" : "keytool");
+        Path keytool = Path.of(home, "bin", Machine.WINDOWS ? "keytool.exe" : "keytool");
         if (!Files.isRegularFile(keytool)) {
             throw new IOException("This Java has no keytool, so the dashboard can't make its certificate. Put a "
                 + "PKCS#12 certificate at " + store + " and its password in " + pass + ".");

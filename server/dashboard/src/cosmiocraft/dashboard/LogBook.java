@@ -37,6 +37,10 @@ import java.util.zip.GZIPInputStream;
  * The server's log, read as a logbook: who joined and left, who couldn't get in and why, deaths, advancements, chat,
  * lag, starts, stops and crashes. It reads the dated .log.gz files the game keeps in logs/ for the history, then
  * follows logs/latest.log as the game writes it. The newest lines are also kept as they are, for the console.
+ *
+ * <p>The game starts a new latest.log (and archives the old one) when it starts, and also when the date changes while
+ * it runs. A file whose first line comes from the launcher's main thread is a new run of the server; any other file
+ * carries on the run before it, with its players and its start time.
  */
 public final class LogBook {
     /** One line of the log as the console shows it. */
@@ -77,6 +81,12 @@ public final class LogBook {
     private static final int KEEP_LINES = 4000;
     private static final int KEEP_EVENTS = 30_000;
     private static final int HISTORY_DAYS = 60;
+    /**
+     * How far apart a refusal and the line with its address may be. A client refused after the login (a game without
+     * NeoForge) is logged by its profile, without an address; the address is on a "Name (/address) lost connection"
+     * line of its own.
+     */
+    static final long LINK_MS = 60_000;
 
     private static final DateTimeFormatter STAMP = DateTimeFormatter.ofPattern("ddMMMyyyy HH:mm:ss.SSS", Locale.ENGLISH);
     private static final Pattern PREFIX =
@@ -89,8 +99,9 @@ public final class LogBook {
     private static final Pattern ADVANCE =
         Pattern.compile("^(\\S+) has (made the advancement|completed the challenge|reached the goal) \\[(.+)\\]$");
     private static final Pattern DONE = Pattern.compile("^Done \\(([\\d.,]+)s\\)! For help");
+    // The address may be IPv6 in brackets: Name[/[2001:db8:0:0:0:0:0:1]:51234] logged in ...
     private static final Pattern LOGGED_IN =
-        Pattern.compile("^(\\S+)\\[/?([^\\]]*)\\] logged in with entity id \\d+ at \\(([-\\d.E]+), ([-\\d.E]+), ([-\\d.E]+)\\)");
+        Pattern.compile("^([^\\[\\s]+)\\[(.*?)\\] logged in with entity id \\d+ at \\(([-\\d.E]+), ([-\\d.E]+), ([-\\d.E]+)\\)");
     private static final Pattern LOST = Pattern.compile("^(.+?) lost connection: (.*)$");
     private static final Pattern PROFILE = Pattern.compile("^com\\.mojang\\.authlib\\.GameProfile@\\w+\\[id=([^,]*),name=([^,\\]]*)");
     private static final Pattern NAME_ADDRESS = Pattern.compile("^(\\S+) \\(/([^)]*)\\)$");
@@ -111,13 +122,22 @@ public final class LogBook {
         "was stung to death", "went off with a bang", "went up in flames", "withered away",
     };
 
+    /** An address seen on a login that ended without a refusal, kept a minute for a refusal of the same name. */
+    private record Seen(long time, String name, String address) {}
+
     private final Path logs;
     private final ZoneId zone;
+    /** This run of the dashboard: line numbers start again with each run, and pages tell runs apart by this. */
+    private final long run = System.currentTimeMillis();
+    private final Attempts attempts = new Attempts();
     private final Set<String> knownNames = ConcurrentHashMap.newKeySet();
     private final ArrayDeque<Line> lines = new ArrayDeque<>();
     private final ArrayDeque<Event> events = new ArrayDeque<>();
     private final Map<String, Long> onlineSince = new LinkedHashMap<>();
     private final Map<String, String[]> pendingLogin = new HashMap<>();
+    /** By name in lower case: addresses waiting for a refusal, and refusals waiting for an address. */
+    private final Map<String, Seen> recentAddress = new HashMap<>();
+    private final Map<String, Event> waitingRefusal = new HashMap<>();
     private final List<Consumer<Object>> listeners = new CopyOnWriteArrayList<>();
     /** Lines and events read while following the log, handed to the listeners once the lock is let go. */
     private final List<Object> outbox = new ArrayList<>();
@@ -125,6 +145,8 @@ public final class LogBook {
     private boolean live;
     private Long startedAt;
     private Line last;
+    /** The next line read is the first of a file: it says whether the file starts a new run. */
+    private boolean fileStart = true;
 
     // Following latest.log
     private Object fileKey;
@@ -134,6 +156,15 @@ public final class LogBook {
     public LogBook(Path serverFolder, ZoneId zone) {
         this.logs = serverFolder.resolve("logs");
         this.zone = zone;
+    }
+
+    public long run() {
+        return run;
+    }
+
+    /** The connection attempts the log has shown, by address and by name. */
+    public Attempts attempts() {
+        return attempts;
     }
 
     /** The player names seen in the log or on the server's lists, for highlighting in the console. */
@@ -185,6 +216,7 @@ public final class LogBook {
             return c != 0 ? c : Integer.compare(Integer.parseInt(x.group(2)), Integer.parseInt(y.group(2)));
         });
         for (Path p : archives) {
+            fileStart = true;
             try (InputStream in = new GZIPInputStream(Files.newInputStream(p));
                  BufferedReader r = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8))) {
                 String raw;
@@ -192,8 +224,6 @@ public final class LogBook {
             } catch (IOException ignored) {
                 // a damaged archive: skip it
             }
-            // Each archive is one run of the server; a run that ended without "Stopping server" crashed or was killed.
-            closeSessions(last == null ? 0 : last.time());
         }
         lines.clear();
         poll();
@@ -210,11 +240,11 @@ public final class LogBook {
                 BasicFileAttributes attrs = Files.readAttributes(file, BasicFileAttributes.class);
                 Object key = attrs.fileKey() != null ? attrs.fileKey() : attrs.creationTime();
                 if (!Objects.equals(key, fileKey) || attrs.size() < position) {
-                    // The game started again and began a new latest.log.
-                    if (fileKey != null) closeSessions(last == null ? System.currentTimeMillis() : last.time());
+                    // A new latest.log: the game started again, or the date changed. Its first line tells which.
                     fileKey = key;
                     position = 0;
                     partial.setLength(0);
+                    fileStart = true;
                 }
                 if (attrs.size() > position) {
                 try (RandomAccessFile f = new RandomAccessFile(file.toFile(), "r")) {
@@ -266,6 +296,12 @@ public final class LogBook {
         String level = m.group(3);
         String logger = m.group(4);
         String text = Rcon.strip(m.group(5));
+        if (fileStart) {
+            fileStart = false;
+            // A run that ended without "Stopping server" crashed or was killed.
+            if (startsRun(m.group(2), text)) closeSessions(last == null ? time : last.time());
+        }
+        expire(time);
         Line line = new Line(++seq, time, level, shortSource(logger), text);
         last = line;
         if (keepLine) {
@@ -277,10 +313,48 @@ public final class LogBook {
         if (e != null) add(e);
     }
 
+    /**
+     * Whether a file's first line starts a run of the server: the launcher logs from the main thread before anything
+     * else. A file the game began because the date changed starts with whatever it logged next.
+     */
+    static boolean startsRun(String thread, String text) {
+        return thread.equals("main") || text.startsWith("ModLauncher running")
+            || text.startsWith("Starting minecraft server version");
+    }
+
     private void add(Event e) {
         events.addLast(e);
         while (events.size() > KEEP_EVENTS) events.pollFirst();
         if (live) outbox.add(e);
+    }
+
+    /**
+     * Puts a changed copy of a recent event in its place. A page that has the event already gets the copy, with the
+     * same seq, to put in its place.
+     */
+    private void replace(Event old, Event updated) {
+        ArrayDeque<Event> after = new ArrayDeque<>();
+        while (!events.isEmpty() && events.peekLast() != old && after.size() < 5000) after.push(events.pollLast());
+        if (events.peekLast() == old) {
+            events.pollLast();
+            events.addLast(updated);
+            if (live) outbox.add(updated);
+        }
+        while (!after.isEmpty()) events.addLast(after.pop());
+    }
+
+    /** Addresses and refusals that waited longer than a minute for each other: they belong to nothing else. */
+    private void expire(long now) {
+        if (!recentAddress.isEmpty()) {
+            for (var it = recentAddress.values().iterator(); it.hasNext(); ) {
+                Seen s = it.next();
+                if (now - s.time() > LINK_MS) {
+                    attempts.add(s.time(), s.name(), s.address(), Attempts.DISCONNECTED, null, null);
+                    it.remove();
+                }
+            }
+        }
+        if (!waitingRefusal.isEmpty()) waitingRefusal.values().removeIf(e -> now - e.time() > LINK_MS);
     }
 
     private static String shortSource(String logger) {
@@ -328,12 +402,9 @@ public final class LogBook {
             onlineSince.put(name, time);
             Map<String, Object> detail = new LinkedHashMap<>();
             String[] login = pendingLogin.remove(name);
-            if (login != null) {
-                String address = login[0];
-                int colon = address.lastIndexOf(':');
-                if (colon > 0 && address.indexOf(':') == colon) address = address.substring(0, colon);
-                detail.put("address", address);
-            }
+            String address = login == null ? null : Net.withoutPort(login[0]);
+            if (address != null) detail.put("address", address);
+            attempts.add(time, name, address, Attempts.JOINED, null, null);
             return event(time, JOINED, name, text, detail);
         }
         if ((m = LEAVE.matcher(text)).matches()) {
@@ -376,23 +447,46 @@ public final class LogBook {
         } else if (!who.contains(" ")) {
             name = who;
         }
-        if (address != null) {
-            int colon = address.lastIndexOf(':');
-            if (colon > 0 && address.indexOf(':') == colon) address = address.substring(0, colon);
-        }
+        address = Net.withoutPort(address);
+        if (name != null && (name.isEmpty() || name.equals("null"))) name = null;
         String why = why(reason);
-        // A player who closes the game while it's still connecting, or a time-out, isn't news.
+        // A player who closes the game while it's still connecting, or a time-out, isn't news. Its address may be
+        // the one a refusal of the same name, logged by profile only, lacks.
         if (why.equals(OTHER) && (reason.equals("Disconnected") || reason.startsWith("Timed out")) && name != null) {
+            if (address != null) {
+                String key = name.toLowerCase(Locale.ROOT);
+                Event waiting = waitingRefusal.remove(key);
+                if (waiting != null && time - waiting.time() <= LINK_MS) {
+                    Map<String, Object> d = new LinkedHashMap<>(waiting.detail());
+                    d.put("address", address);
+                    replace(waiting, new Event(waiting.seq(), waiting.time(), waiting.kind(), waiting.player(), waiting.text(), d));
+                    attempts.addressFound(waiting.time(), waiting.player(), address);
+                } else {
+                    Seen before = recentAddress.put(key, new Seen(time, name, address));
+                    if (before != null) attempts.add(before.time(), before.name(), before.address(), Attempts.DISCONNECTED, null, null);
+                }
+            }
             return null;
         }
         Map<String, Object> detail = new LinkedHashMap<>();
         detail.put("why", why);
         detail.put("message", reason);
-        if (address != null) detail.put("address", address);
-        if (name == null || name.isEmpty() || name.equals("null")) {
+        if (name == null) {
+            if (address != null) detail.put("address", address);
+            attempts.add(time, null, address, Attempts.SCANNED, why, reason);
             return event(time, SCANNER, null, reason, detail);
         }
-        return event(time, REFUSED, name, reason, detail);
+        String key = name.toLowerCase(Locale.ROOT);
+        if (address == null) {
+            Seen seen = recentAddress.remove(key);
+            if (seen != null && time - seen.time() <= LINK_MS) address = seen.address();
+            else if (seen != null) attempts.add(seen.time(), seen.name(), seen.address(), Attempts.DISCONNECTED, null, null);
+        }
+        if (address != null) detail.put("address", address);
+        Event e = event(time, REFUSED, name, reason, detail);
+        attempts.add(time, name, address, Attempts.REFUSED, why, reason);
+        if (address == null) waitingRefusal.put(key, e);
+        return e;
     }
 
     static String why(String reason) {
@@ -410,7 +504,7 @@ public final class LogBook {
         return OTHER;
     }
 
-    /** The server stopped (a new log, or the end of an archive): nobody is playing any more. */
+    /** The server started again: nobody from the run before is playing any more. */
     private void closeSessions(long time) {
         onlineSince.clear();
         pendingLogin.clear();
@@ -437,6 +531,7 @@ public final class LogBook {
     public synchronized void addPast(Collection<Event> past) {
         List<Event> all = new ArrayList<>(events);
         for (Event e : past) all.add(new Event(++seq, e.time(), e.kind(), e.player(), e.text(), e.detail()));
+        // Stable: of events at the same moment, the log's come first.
         all.sort((a, b) -> Long.compare(a.time(), b.time()));
         events.clear();
         events.addAll(all.size() > KEEP_EVENTS ? all.subList(all.size() - KEEP_EVENTS, all.size()) : all);
@@ -458,13 +553,37 @@ public final class LogBook {
         return out.size() > max ? out.subList(out.size() - max, out.size()) : out;
     }
 
-    /** Events from newest to oldest, older than {@code before} (0: the newest), at most {@code max}. */
-    public synchronized List<Event> eventsBefore(long beforeTime, int max) {
+    /** The newest events, newest first, at most {@code max}. */
+    public List<Event> newest(int max) {
+        return eventsBefore(0, 0, max);
+    }
+
+    /**
+     * Events from newest to oldest that come before the event {@code beforeSeq} (the oldest one a page shows), at most
+     * {@code max}: a page of the logbook, which events at the same moment can't split. When that event is no longer
+     * kept, those older than {@code beforeTime}. Both 0: the newest.
+     */
+    public synchronized List<Event> eventsBefore(long beforeTime, long beforeSeq, int max) {
+        boolean byPlace = false;
+        if (beforeSeq > 0) {
+            for (Event e : events) {
+                if (e.seq() == beforeSeq) {
+                    byPlace = true;
+                    break;
+                }
+            }
+        }
         List<Event> out = new ArrayList<>();
+        boolean past = !byPlace;
         var it = events.descendingIterator();
         while (it.hasNext() && out.size() < max) {
             Event e = it.next();
-            if (beforeTime <= 0 || e.time() < beforeTime) out.add(e);
+            if (byPlace) {
+                if (past) out.add(e);
+                else if (e.seq() == beforeSeq) past = true;
+            } else if (beforeTime <= 0 || e.time() < beforeTime) {
+                out.add(e);
+            }
         }
         return out;
     }

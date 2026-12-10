@@ -30,8 +30,7 @@ export default {
     password: 'パスワード',
     signIn: 'サインイン',
     noPassword: 'ダッシュボードのパスワードが設定されていません。サーバー上のサーバーフォルダーで、次のコマンドを実行します：',
-    noPasswordService: (command) =>
-      `システムサービスとしてインストールしたサーバーでは、代わりに root で ${command} を実行します。`,
+    noPasswordRoot: 'ダッシュボードのパスワードが設定されていません。サーバー上で root として、次のコマンドを実行します：',
     reload: 'その後、このページを再読み込みします。',
   },
 
@@ -78,6 +77,14 @@ export default {
     'minecraft:the_end': 'ジ・エンド',
     'aether:the_aether': 'エーテル界',
     'deeperdarker:otherside': '向こう側',
+    'northstar:earth_orbit': '地球軌道',
+    'northstar:moon': '月',
+    'northstar:mars': '火星',
+    'northstar:mars_orbit': '火星軌道',
+    'northstar:mercury': '水星',
+    'northstar:mercury_orbit': '水星軌道',
+    'northstar:venus': '金星',
+    'northstar:venus_orbit': '金星軌道',
   },
 
   control: {
@@ -94,6 +101,7 @@ export default {
     starting: '起動中…',
     stopping: '停止処理中…',
     restarting: '再起動中…',
+    updating: 'サーバーの更新中です。起動、停止、再起動、バックアップは更新が終わるまで待機します。',
     failed: '前回の起動、停止または再起動に失敗しました：',
     // Sent to the game's chat before a stop or restart. {seconds} is replaced with the number.
     notices: {
@@ -125,15 +133,17 @@ export default {
 
     // What needs attention: a title, then details.
     refused: {
-      whitelist: (name) => `${name} の接続を拒否：ホワイトリスト未登録`,
-      neoforge: (name) => `${name} の接続を拒否：NeoForge なし`,
-      mods: (name) => `${name} の接続を拒否：Mod の不一致`,
-      version: (name) => `${name} の接続を拒否：Minecraft のバージョン不一致`,
-      banned: (name) => `${name} の接続を拒否：アクセス禁止`,
-      verify: (name) => `${name} の接続を拒否：アカウント未検証`,
-      other: (name) => `${name} の接続を拒否`,
+      whitelist: (name) => `ホワイトリストにない名前 ${name} をクライアントが使用`,
+      neoforge: (name) => `NeoForge のないクライアントが名前 ${name} を使用`,
+      mods: (name) => `Mod が異なるクライアントが名前 ${name} を使用`,
+      version: (name) => `Minecraft のバージョンが異なるクライアントが名前 ${name} を使用`,
+      banned: (name) => `アクセス禁止の名前 ${name} をクライアントが使用`,
+      verify: (name) => `アカウント未検証のクライアントが名前 ${name} を使用`,
+      other: (name) => `名前 ${name} を使用したクライアントの接続を拒否`,
     },
-    from: (address) => `接続元：${address}`,
+    from: (addresses) => `接続元：${addresses}`,
+    address: (address, notes) => (notes.length ? `${address}（${notes.join('、')}）` : address),
+    joinedFrom: 'この名前で参加したことのあるアドレス',
     neoforgeDetail:
       'ゲームが NeoForge なしで起動されました。プレイヤーは CosmioCraft の起動構成で起動する必要があります。起動構成がない場合は、CosmioCraft アプリの「チェックと修復」で復元できます。',
     modsDetail: (message) =>
@@ -174,7 +184,7 @@ export default {
     challenge: (name, title) => `${name} が挑戦「${title}」を完了しました`,
     goal: (name, title) => `${name} が目標「${title}」を達成しました`,
     command: (name, command) => `${name} が ${command} を実行しました`,
-    refusedEvent: (name, reason) => `${name} の接続を拒否：${reason}`,
+    refusedEvent: (name, reason, address) => `名前 ${name} を使用したクライアントの接続を拒否：${reason}${address ? `（${address}）` : ''}`,
     reasons: {
       whitelist: 'ホワイトリスト未登録',
       neoforge: 'NeoForge なし',
@@ -207,6 +217,15 @@ export default {
       started: 'ダッシュボードからサーバーを起動しました',
       stopped: 'ダッシュボードからサーバーを停止しました',
       restarted: 'ダッシュボードからサーバーを再起動しました',
+      signIn: (address) => `${address} からダッシュボードにサインイン`,
+      signInFailed: (address) => `${address} からのダッシュボードのパスワードが不正`,
+      lockout: (address) => `パスワードの誤りが続いたため ${address} からのサインインをロック`,
+      console: (command) => `コンソールコマンド：${command}`,
+      startFailed: (problem) => `ダッシュボードからの起動に失敗しました：${problem}`,
+      stopFailed: (problem) => `ダッシュボードからの停止に失敗しました：${problem}`,
+      restartFailed: (problem) => `ダッシュボードからの再起動に失敗しました：${problem}`,
+      stopCancelled: 'ダッシュボードから停止を取り消しました',
+      restartCancelled: 'ダッシュボードから再起動を取り消しました',
     },
   },
 
@@ -349,7 +368,7 @@ export default {
 
     updates: 'アップデートのバックアップ',
     updatesHint:
-      'アップデートの前に、アップデーターは置き換えるすべてのファイルを、アップデート日時を名前とするフォルダーに保存します。ワールドはアップデートの対象になりません。',
+      '更新のたびに、アップデーターは置き換えるすべてのファイルを、更新時刻の名前が付いたフォルダーに保存します。cosmiocraft/settings.conf で BACKUP_WORLD=no が設定されていない限り、このフォルダーにはワールドのコピーも入ります。',
     updatesEmpty: 'アップデートはまだありません。',
 
     restore: 'バックアップの復元',
@@ -446,12 +465,14 @@ export default {
     'login.wait': (a) => `失敗した試行が多すぎます。${a.seconds} 秒後に再試行できます。`,
     'login.noPassword': 'ダッシュボードのパスワードが設定されていません。',
     'login.wrong': 'パスワードが正しくありません。',
+    'login.busy': '別のサインイン試行を確認中です。少し待ってから再試行できます。',
     'crash.missing': 'クラッシュレポートが見つかりません。',
     'backup.missing': 'バックアップが見つかりません。',
     'command.empty': 'コマンドが入力されていません。',
     'command.tooLong': 'コマンドが RCON の上限（1446 バイト）を超えています。',
     'command.failed': (a) => `コマンドが失敗しました：${a.detail}`,
     'rcon.noAnswer': (a) => `RCON が応答しません：${a.detail}`,
+    'rcon.unknown': (a) => `コマンドの送信後に RCON が応答しなくなりました：${a.detail}。コマンドは実行された可能性があります。`,
     'rcon.off': 'server.properties で RCON が無効になっています。',
     'rcon.closed': 'RCON を使用できません：サーバーが停止しているか、まだ起動中です。',
     'rcon.password': 'サーバーが server.properties の RCON パスワードを拒否しました。',
@@ -470,6 +491,8 @@ export default {
     'action.unknown': '不明な操作です。',
     'file.write': (a) => `${a.file} の書き込みに失敗しました：${a.detail}`,
     'control.busy': '起動、停止、再起動のいずれかがすでに実行中です。',
+    'control.stopTimeout': '停止から 10 分経ってもサーバーが実行中でした。',
+    'update.running': 'サーバーの更新中です。起動、停止、再起動、バックアップは更新が終わるまで待機します。',
     'control.running': 'サーバーはすでに実行中です。',
     'control.noStart':
       'このサーバーの起動方法が設定されていません：システムサービスがなく、cosmiocraft/settings.conf の START_COMMAND が空です。',

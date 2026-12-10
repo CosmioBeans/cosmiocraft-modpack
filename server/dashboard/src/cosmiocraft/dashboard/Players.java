@@ -10,6 +10,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.time.Duration;
+import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -20,6 +23,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Supplier;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -33,28 +37,6 @@ public final class Players {
     private static final Pattern LIST = Pattern.compile("There are (\\d+) of a max of (\\d+) players online:?(.*)", Pattern.DOTALL);
     private static final Pattern POS = Pattern.compile("\\[(-?[\\d.E-]+)d, (-?[\\d.E-]+)d, (-?[\\d.E-]+)d\\]");
     private static final Pattern DIMENSION = Pattern.compile("\"([a-z0-9_.-]+:[a-z0-9_./-]+)\"");
-
-    /** A change the dashboard refused or couldn't make, with its problem for the page. */
-    public static final class ActionException extends Exception {
-        private final Problem problem;
-
-        public ActionException(String code, String english, Object... values) {
-            this(new Problem(code, english, values));
-        }
-
-        public ActionException(Problem problem) {
-            super(problem.getMessage(), problem);
-            this.problem = problem;
-        }
-
-        public static ActionException of(IOException e) {
-            return new ActionException(Problem.of(e));
-        }
-
-        public Problem problem() {
-            return problem;
-        }
-    }
 
     /** A change that was made: a code for the page's text, the player, and the game's own reply, if any. */
     public record Done(String code, String name, String answer) {
@@ -82,11 +64,12 @@ public final class Players {
     }
 
     private final Path server;
-    private final Path world;
+    /** The world's folder, by server.properties' level-name as it is now. */
+    private final Supplier<Path> world;
     private final Rcon rcon;
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
 
-    public Players(Path server, Path world, Rcon rcon) {
+    public Players(Path server, Supplier<Path> world, Rcon rcon) {
         this.server = server;
         this.world = world;
         this.rcon = rcon;
@@ -138,7 +121,11 @@ public final class Players {
 
     /** Who is playing, from the game itself. */
     public Online online() throws IOException {
-        String answer = rcon.run("list");
+        return parseOnline(rcon.run("list"));
+    }
+
+    /** The game's answer to "list". */
+    static Online parseOnline(String answer) throws IOException {
         Matcher m = LIST.matcher(answer.strip());
         if (!m.find()) throw new IOException("An answer the dashboard doesn't understand: " + answer);
         List<String> names = new ArrayList<>();
@@ -164,7 +151,7 @@ public final class Players {
 
     /** Where a player was when the game last saved them. */
     Place savedPlace(String uuid) {
-        Path file = world.resolve("playerdata").resolve(uuid + ".dat");
+        Path file = world.get().resolve("playerdata").resolve(uuid + ".dat");
         if (!Files.isRegularFile(file)) return null;
         try {
             Map<String, Object> data = Nbt.readGzipped(file);
@@ -180,7 +167,7 @@ public final class Players {
 
     /** The game's statistics for one player: play time, deaths, mobs killed, distance travelled. */
     Map<String, Object> stats(String uuid) {
-        Path file = world.resolve("stats").resolve(uuid + ".json");
+        Path file = world.get().resolve("stats").resolve(uuid + ".json");
         Map<String, Object> out = new LinkedHashMap<>();
         if (!Files.isRegularFile(file)) return out;
         try {
@@ -236,7 +223,7 @@ public final class Players {
         }
         for (String n : lastSeen.keySet()) {
             String uuid = uuidByName.get(n.toLowerCase(Locale.ROOT));
-            if (uuid != null && Files.isRegularFile(world.resolve("stats").resolve(uuid + ".json"))) people.add(uuid);
+            if (uuid != null && Files.isRegularFile(world.get().resolve("stats").resolve(uuid + ".json"))) people.add(uuid);
         }
 
         List<Map<String, Object>> out = new ArrayList<>();
@@ -252,7 +239,10 @@ public final class Players {
             if (ban != null) {
                 Map<String, Object> b = new LinkedHashMap<>();
                 b.put("reason", Json.string(ban.get("reason")));
-                b.put("expires", Json.string(ban.get("expires")));
+                String expires = Json.string(ban.get("expires"));
+                b.put("expires", expires);
+                Long until = banEnd(expires);
+                if (until != null) b.put("expiresAt", until);
                 p.put("banned", b);
             }
             boolean playing = onlineNames.stream().anyMatch(n -> n.equalsIgnoreCase(name));
@@ -281,6 +271,18 @@ public final class Players {
         return out;
     }
 
+    private static final DateTimeFormatter BAN_DATE = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss Z", Locale.ROOT);
+
+    /** When a ban ends, from banned-players.json's "expires" ("2026-12-31 18:00:00 +0000"); null for "forever". */
+    static Long banEnd(String expires) {
+        if (expires == null || expires.isBlank() || expires.equalsIgnoreCase("forever")) return null;
+        try {
+            return ZonedDateTime.parse(expires.strip(), BAN_DATE).toInstant().toEpochMilli();
+        } catch (DateTimeParseException e) {
+            return null;
+        }
+    }
+
     /** "microsoft" for a Minecraft account's UUID, "none" for the offline UUID the game makes from a name. */
     public static String account(String uuid) {
         try {
@@ -302,6 +304,14 @@ public final class Players {
             case "minecraft:the_end" -> "End";
             case "aether:the_aether" -> "Aether";
             case "deeperdarker:otherside" -> "Otherside";
+            case "northstar:earth_orbit" -> "Earth orbit";
+            case "northstar:moon" -> "Moon";
+            case "northstar:mars" -> "Mars";
+            case "northstar:mars_orbit" -> "Mars orbit";
+            case "northstar:mercury" -> "Mercury";
+            case "northstar:mercury_orbit" -> "Mercury orbit";
+            case "northstar:venus" -> "Venus";
+            case "northstar:venus_orbit" -> "Venus orbit";
             default -> {
                 String path = dimension.substring(dimension.indexOf(':') + 1).replace('_', ' ').replace('/', ' ');
                 yield path.isEmpty() ? dimension : Character.toUpperCase(path.charAt(0)) + path.substring(1);
@@ -312,25 +322,25 @@ public final class Players {
     // ---- changes ------------------------------------------------------------------------------------------------
 
     /** Whether a Minecraft account has this name: the account's UUID, or null. Throws when Mojang can't be asked. */
-    String accountUuid(String name) throws ActionException {
+    String accountUuid(String name) throws RequestError {
         HttpRequest req = HttpRequest.newBuilder(URI.create("https://api.mojang.com/users/profiles/minecraft/" + name))
             .timeout(Duration.ofSeconds(8)).header("Accept", "application/json").GET().build();
         try {
             HttpResponse<String> res = http.send(req, HttpResponse.BodyHandlers.ofString());
             if (res.statusCode() == 404 || res.statusCode() == 204) return null;
             if (res.statusCode() != 200) {
-                throw new ActionException("lookup.status", "The Mojang name lookup returned HTTP " + res.statusCode() + ".",
+                throw new RequestError("lookup.status", "The Mojang name lookup returned HTTP " + res.statusCode() + ".",
                     "status", res.statusCode());
             }
             String id = Json.string(Json.object(Json.parse(res.body())).get("id"));
             if (id == null || id.length() != 32) return null;
             return id.replaceFirst("(\\w{8})(\\w{4})(\\w{4})(\\w{4})(\\w{12})", "$1-$2-$3-$4-$5");
         } catch (IOException e) {
-            throw new ActionException("lookup.unreachable", "The Mojang name lookup is unreachable: " + e.getMessage(),
+            throw new RequestError("lookup.unreachable", "The Mojang name lookup is unreachable: " + e.getMessage(),
                 "detail", String.valueOf(e.getMessage()));
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            throw new ActionException("interrupted", "Interrupted.");
+            throw new RequestError("interrupted", "Interrupted.");
         }
     }
 
@@ -339,7 +349,7 @@ public final class Players {
      * player goes on the whitelist with their offline UUID; when a Minecraft account has the same name, EasyAuth is
      * told to treat the name as one without an account, so they log in with a password.
      */
-    public Done add(String name, boolean hasAccount, boolean running) throws ActionException {
+    public Done add(String name, boolean hasAccount, boolean running) throws RequestError {
         if (!NAME.matcher(name).matches()) throw invalidName();
         if (hasAccount) {
             if (running) {
@@ -352,10 +362,10 @@ public final class Players {
             writeWhitelist(name, uuid);
             return new Done("whitelist.addedOnStart", name, null);
         }
-        if (!hasEasyAuth()) throw new ActionException("easyauth.missing", "EasyAuth is not installed on the server.");
+        if (!hasEasyAuth()) throw new RequestError("easyauth.missing", "EasyAuth is not installed on the server.");
         boolean taken = accountUuid(name) != null;
         if (taken && !running) {
-            throw new ActionException("name.taken", name + " is also the name of a Microsoft account. Start the server "
+            throw new RequestError("name.taken", name + " is also the name of a Microsoft account. Start the server "
                 + "to add it as an offline player.", "name", name);
         }
         writeWhitelist(name, offlineUuid(name).toString());
@@ -366,19 +376,19 @@ public final class Players {
         return new Done("whitelist.addedOfflineMarked", name, null);
     }
 
-    private static ActionException invalidName() {
-        return new ActionException("name.invalid", "A Minecraft name has 3 to 16 letters, digits or underscores.");
+    private static RequestError invalidName() {
+        return new RequestError("name.invalid", "A Minecraft name has 3 to 16 letters, digits or underscores.");
     }
 
-    private static ActionException noAccount(String name) {
-        return new ActionException("account.missing", "No Microsoft account has the name " + name + ".", "name", name);
+    private static RequestError noAccount(String name) {
+        return new RequestError("account.missing", "No Microsoft account has the name " + name + ".", "name", name);
     }
 
-    public Done remove(String name, boolean running) throws ActionException {
+    public Done remove(String name, boolean running) throws RequestError {
         Path file = server.resolve("whitelist.json");
         List<Object> entries = new ArrayList<>(list("whitelist.json"));
         boolean removed = entries.removeIf(o -> name.equalsIgnoreCase(Json.string(Json.object(o).get("name"))));
-        if (!removed) throw new ActionException("whitelist.absent", name + " is not on the whitelist.", "name", name);
+        if (!removed) throw new RequestError("whitelist.absent", name + " is not on the whitelist.", "name", name);
         writeJson(file, entries);
         // With the whitelist enforced, the reload sends them out of a game they're in.
         if (running) command("whitelist reload");
@@ -386,9 +396,9 @@ public final class Players {
     }
 
     /** The other changes, through the game's console. */
-    public Done act(String name, String action, String reason, boolean running) throws ActionException {
+    public Done act(String name, String action, String reason, boolean running) throws RequestError {
         if (!NAME.matcher(name).matches()) throw invalidName();
-        if (!running) throw new ActionException("server.stopped", "The server is not running.");
+        if (!running) throw new RequestError("server.stopped", "The server is not running.");
         String why = reason == null ? "" : Rcon.cleanCommand(reason);
         return switch (action) {
             case "op" -> new Done("player.op", name, command("op " + name));
@@ -397,31 +407,31 @@ public final class Players {
             case "ban" -> new Done("player.ban", name, command("ban " + name + (why.isEmpty() ? "" : " " + why)));
             case "pardon" -> new Done("player.pardon", name, command("pardon " + name));
             case "reset-password" -> {
-                if (!hasEasyAuth()) throw new ActionException("easyauth.missing", "EasyAuth is not installed on the server.");
+                if (!hasEasyAuth()) throw new RequestError("easyauth.missing", "EasyAuth is not installed on the server.");
                 yield new Done("player.passwordCleared", name, command("auth remove " + name));
             }
             default -> throw unknownAction();
         };
     }
 
-    static ActionException unknownAction() {
-        return new ActionException("action.unknown", "Unknown action.");
+    static RequestError unknownAction() {
+        return new RequestError("action.unknown", "Unknown action.");
     }
 
-    private String command(String command) throws ActionException {
+    private String command(String command) throws RequestError {
         try {
             return rcon.run(command).strip();
         } catch (IOException e) {
-            throw ActionException.of(e);
+            throw RequestError.of(e);
         }
     }
 
-    private void writeWhitelist(String name, String uuid) throws ActionException {
+    private void writeWhitelist(String name, String uuid) throws RequestError {
         List<Object> entries = new ArrayList<>(list("whitelist.json"));
         for (Object o : entries) {
             Map<String, Object> e = Json.object(o);
             if (uuid.equalsIgnoreCase(Json.string(e.get("uuid")))) {
-                throw new ActionException("whitelist.present", name + " is already on the whitelist.", "name", name);
+                throw new RequestError("whitelist.present", name + " is already on the whitelist.", "name", name);
             }
         }
         Map<String, Object> entry = new LinkedHashMap<>();
@@ -431,13 +441,13 @@ public final class Players {
         writeJson(server.resolve("whitelist.json"), entries);
     }
 
-    private static void writeJson(Path file, Object value) throws ActionException {
+    private static void writeJson(Path file, Object value) throws RequestError {
         try {
             Path temp = file.resolveSibling(file.getFileName() + ".dashboard");
             Files.writeString(temp, Json.pretty(value), StandardCharsets.UTF_8);
             Files.move(temp, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
         } catch (IOException e) {
-            throw new ActionException("file.write", "Writing " + file.getFileName() + " failed: " + e.getMessage(),
+            throw new RequestError("file.write", "Writing " + file.getFileName() + " failed: " + e.getMessage(),
                 "file", file.getFileName().toString(), "detail", String.valueOf(e.getMessage()));
         }
     }

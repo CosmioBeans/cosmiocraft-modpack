@@ -26,4 +26,6 @@ JAVA=$(find_java "$PACK_SERVER_JAVA") || die "the dashboard runs on the server's
 mkdir -p "$SERVER_DIR/cosmiocraft/dashboard"
 cd "$SERVER_DIR/cosmiocraft/dashboard"
 [ $# -gt 0 ] || set -- run
-exec "$JAVA" -jar "$SCRIPT_DIR/dashboard.jar" "$@" --server "$SERVER_DIR"
+# A cap on its memory: without one, Java may take up to a quarter of the machine's memory, which belongs to the game.
+# The dashboard keeps two months of the logbook and the newest few thousand log lines; 256 MB holds that with room.
+exec "$JAVA" -Xmx256m -jar "$SCRIPT_DIR/dashboard.jar" "$@" --server "$SERVER_DIR"

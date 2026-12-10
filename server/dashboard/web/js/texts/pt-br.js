@@ -32,8 +32,7 @@ export default {
     password: 'Senha',
     signIn: 'Entrar',
     noPassword: 'Nenhuma senha do painel foi definida. No servidor, na pasta do servidor, execute:',
-    noPasswordService: (command) =>
-      `Em um servidor instalado como serviço do sistema, execute ${command} como root em vez disso.`,
+    noPasswordRoot: 'Nenhuma senha do painel foi definida. No servidor, como root, execute:',
     reload: 'Depois, recarregue esta página.',
   },
 
@@ -80,6 +79,14 @@ export default {
     'minecraft:the_end': 'End',
     'aether:the_aether': 'Aether',
     'deeperdarker:otherside': 'Otherside',
+    'northstar:earth_orbit': 'Órbita da Terra',
+    'northstar:moon': 'Lua',
+    'northstar:mars': 'Marte',
+    'northstar:mars_orbit': 'Órbita de Marte',
+    'northstar:mercury': 'Mercúrio',
+    'northstar:mercury_orbit': 'Órbita de Mercúrio',
+    'northstar:venus': 'Vênus',
+    'northstar:venus_orbit': 'Órbita de Vênus',
   },
 
   control: {
@@ -97,6 +104,7 @@ export default {
     starting: 'Iniciando…',
     stopping: 'Parando…',
     restarting: 'Reiniciando…',
+    updating: 'Uma atualização do servidor está em andamento. Inicialização, parada, reinicialização e backups aguardam o fim dela.',
     failed: 'A última inicialização, parada ou reinicialização falhou:',
     // Sent to the game's chat before a stop or restart. {seconds} is replaced with the number.
     notices: {
@@ -129,15 +137,17 @@ export default {
 
     // What needs attention: a title, then details.
     refused: {
-      whitelist: (name) => `Conexão de ${name} recusada: fora da lista-branca`,
-      neoforge: (name) => `Conexão de ${name} recusada: NeoForge ausente`,
-      mods: (name) => `Conexão de ${name} recusada: mods incompatíveis`,
-      version: (name) => `Conexão de ${name} recusada: versão do Minecraft incompatível`,
-      banned: (name) => `Conexão de ${name} recusada: jogador banido`,
-      verify: (name) => `Conexão de ${name} recusada: conta não verificada`,
-      other: (name) => `Conexão de ${name} recusada`,
+      whitelist: (name) => `Um cliente usou o nome ${name}, que não está na lista-branca`,
+      neoforge: (name) => `Um cliente sem NeoForge usou o nome ${name}`,
+      mods: (name) => `Um cliente com outros mods usou o nome ${name}`,
+      version: (name) => `Um cliente com outra versão do Minecraft usou o nome ${name}`,
+      banned: (name) => `Um cliente usou o nome banido ${name}`,
+      verify: (name) => `Um cliente usou o nome ${name} sem uma conta verificada`,
+      other: (name) => `Conexão recusada para um cliente com o nome ${name}`,
     },
-    from: (address) => `Do endereço ${address}.`,
+    from: (addresses) => `De ${addresses}.`,
+    address: (address, notes) => (notes.length ? `${address} (${notes.join(', ')})` : address),
+    joinedFrom: 'este nome já entrou deste endereço',
     neoforgeDetail:
       'O jogo foi iniciado sem o NeoForge. O jogador precisa abrir o perfil CosmioCraft; Verificar e reparar, no aplicativo CosmioCraft, restaura um perfil ausente.',
     modsDetail: (message) =>
@@ -179,7 +189,7 @@ export default {
     challenge: (name, title) => `${name} concluiu o desafio ${title}`,
     goal: (name, title) => `${name} atingiu o objetivo ${title}`,
     command: (name, command) => `${name} executou ${command}`,
-    refusedEvent: (name, reason) => `Conexão de ${name} recusada: ${reason}`,
+    refusedEvent: (name, reason, address) => `Conexão recusada para um cliente com o nome ${name}: ${reason}${address ? ` (${address})` : ''}`,
     reasons: {
       whitelist: 'fora da lista-branca',
       neoforge: 'NeoForge ausente',
@@ -212,6 +222,15 @@ export default {
       started: 'Servidor iniciado pelo painel',
       stopped: 'Servidor parado pelo painel',
       restarted: 'Servidor reiniciado pelo painel',
+      signIn: (address) => `Login no painel de ${address}`,
+      signInFailed: (address) => `Senha do painel incorreta de ${address}`,
+      lockout: (address) => `Login de ${address} bloqueado após várias senhas incorretas`,
+      console: (command) => `Comando do console: ${command}`,
+      startFailed: (problem) => `Falha ao iniciar pelo painel: ${problem}`,
+      stopFailed: (problem) => `Falha ao parar pelo painel: ${problem}`,
+      restartFailed: (problem) => `Falha ao reiniciar pelo painel: ${problem}`,
+      stopCancelled: 'Parada cancelada pelo painel',
+      restartCancelled: 'Reinicialização cancelada pelo painel',
     },
   },
 
@@ -359,7 +378,7 @@ export default {
 
     updates: 'Backups de atualização',
     updatesHint:
-      'Antes de cada atualização, o atualizador guarda todos os arquivos que substitui em uma pasta com o horário da atualização no nome. O mundo nunca faz parte de uma atualização.',
+      'Antes de cada atualização, o atualizador salva cada arquivo que substitui em uma pasta com o horário da atualização como nome. A menos que BACKUP_WORLD=no esteja definido em cosmiocraft/settings.conf, essa pasta também guarda uma cópia do mundo.',
     updatesEmpty: 'Nenhuma atualização ainda.',
 
     restore: 'Restaurar um backup',
@@ -456,12 +475,14 @@ export default {
     'login.wait': (a) => `Muitas tentativas sem sucesso. Tente novamente em ${a.seconds} s.`,
     'login.noPassword': 'Nenhuma senha do painel foi definida.',
     'login.wrong': 'Senha incorreta.',
+    'login.busy': 'Outra tentativa de login ainda está sendo verificada. Nova tentativa possível em instantes.',
     'crash.missing': 'Relatório de erro não encontrado.',
     'backup.missing': 'Backup não encontrado.',
     'command.empty': 'Digite um comando.',
     'command.tooLong': 'O comando excede o limite de 1446 bytes do RCON.',
     'command.failed': (a) => `O comando falhou: ${a.detail}`,
     'rcon.noAnswer': (a) => `O RCON não está respondendo: ${a.detail}`,
+    'rcon.unknown': (a) => `O RCON parou de responder depois do envio do comando: ${a.detail}. O comando pode ter sido executado.`,
     'rcon.off': 'O RCON está desativado no server.properties.',
     'rcon.closed': 'O RCON não está disponível: o servidor está parado ou ainda iniciando.',
     'rcon.password': 'O servidor recusou a senha do RCON definida no server.properties.',
@@ -480,6 +501,8 @@ export default {
     'action.unknown': 'Ação desconhecida.',
     'file.write': (a) => `Falha ao gravar ${a.file}: ${a.detail}`,
     'control.busy': 'Já há uma inicialização, parada ou reinicialização em andamento.',
+    'control.stopTimeout': 'O servidor ainda estava em execução dez minutos após a parada.',
+    'update.running': 'Uma atualização do servidor está em andamento. Inicialização, parada, reinicialização e backups aguardam o fim dela.',
     'control.running': 'O servidor já está em execução.',
     'control.noStart':
       'Não há nenhuma forma configurada de iniciar este servidor: não há serviço do sistema, e START_COMMAND em cosmiocraft/settings.conf está vazio.',

@@ -34,8 +34,7 @@ export default {
     password: 'Password',
     signIn: 'Accedi',
     noPassword: 'Non è impostata nessuna password per la dashboard. Sul server, nella cartella del server, eseguire:',
-    noPasswordService: (command) =>
-      `Su un server installato come servizio di sistema, eseguire invece ${command} come root.`,
+    noPasswordRoot: 'Non è impostata nessuna password per la dashboard. Sul server, come root, eseguire:',
     reload: 'Poi ricaricare questa pagina.',
   },
 
@@ -82,6 +81,14 @@ export default {
     'minecraft:the_end': 'End',
     'aether:the_aether': 'Aether',
     'deeperdarker:otherside': 'Otherside',
+    'northstar:earth_orbit': 'Orbita terrestre',
+    'northstar:moon': 'Luna',
+    'northstar:mars': 'Marte',
+    'northstar:mars_orbit': 'Orbita di Marte',
+    'northstar:mercury': 'Mercurio',
+    'northstar:mercury_orbit': 'Orbita di Mercurio',
+    'northstar:venus': 'Venere',
+    'northstar:venus_orbit': 'Orbita di Venere',
   },
 
   control: {
@@ -99,6 +106,7 @@ export default {
     starting: 'Avvio in corso…',
     stopping: 'Arresto in corso…',
     restarting: 'Riavvio in corso…',
+    updating: 'È in corso un aggiornamento del server. Avvio, arresto, riavvio e backup attendono che finisca.',
     failed: "L'ultimo avvio, arresto o riavvio non è riuscito:",
     // Sent to the game's chat before a stop or restart. {seconds} is replaced with the number.
     notices: {
@@ -131,15 +139,17 @@ export default {
 
     // What needs attention: a title, then details.
     refused: {
-      whitelist: (name) => `Connessione di ${name} rifiutata: non è nella lista consentita`,
-      neoforge: (name) => `Connessione di ${name} rifiutata: NeoForge mancante`,
-      mods: (name) => `Connessione di ${name} rifiutata: mod non corrispondenti`,
-      version: (name) => `Connessione di ${name} rifiutata: versione di Minecraft non corrispondente`,
-      banned: (name) => `Connessione di ${name} rifiutata: bannato`,
-      verify: (name) => `Connessione di ${name} rifiutata: account non verificato`,
-      other: (name) => `Connessione di ${name} rifiutata`,
+      whitelist: (name) => `Un client ha usato il nome ${name}, che non è nella lista consentita`,
+      neoforge: (name) => `Un client senza NeoForge ha usato il nome ${name}`,
+      mods: (name) => `Un client con mod diverse ha usato il nome ${name}`,
+      version: (name) => `Un client con un'altra versione di Minecraft ha usato il nome ${name}`,
+      banned: (name) => `Un client ha usato il nome bannato ${name}`,
+      verify: (name) => `Un client ha usato il nome ${name} senza un account verificato`,
+      other: (name) => `Connessione rifiutata per un client con il nome ${name}`,
     },
-    from: (address) => `Origine: ${address}.`,
+    from: (addresses) => `Origine: ${addresses}.`,
+    address: (address, notes) => (notes.length ? `${address} (${notes.join(', ')})` : address),
+    joinedFrom: 'questo nome è già entrato da qui',
     neoforgeDetail:
       "Il gioco è stato avviato senza NeoForge. Va avviato con il profilo CosmioCraft; “Controlla e ripara” nell'app CosmioCraft ripristina un profilo mancante.",
     modsDetail: (message) =>
@@ -181,7 +191,7 @@ export default {
     challenge: (name, title) => `${name} ha completato l'impresa ${title}`,
     goal: (name, title) => `${name} ha raggiunto l'obiettivo ${title}`,
     command: (name, command) => `${name} ha eseguito ${command}`,
-    refusedEvent: (name, reason) => `Connessione di ${name} rifiutata: ${reason}`,
+    refusedEvent: (name, reason, address) => `Connessione rifiutata per un client con il nome ${name}: ${reason}${address ? ` (${address})` : ''}`,
     reasons: {
       whitelist: 'non è nella lista consentita',
       neoforge: 'NeoForge mancante',
@@ -214,6 +224,15 @@ export default {
       started: 'Server avviato dalla dashboard',
       stopped: 'Server arrestato dalla dashboard',
       restarted: 'Server riavviato dalla dashboard',
+      signIn: (address) => `Accesso alla dashboard da ${address}`,
+      signInFailed: (address) => `Password della dashboard errata da ${address}`,
+      lockout: (address) => `Accesso da ${address} bloccato dopo ripetute password errate`,
+      console: (command) => `Comando della console: ${command}`,
+      startFailed: (problem) => `Avvio dalla dashboard non riuscito: ${problem}`,
+      stopFailed: (problem) => `Arresto dalla dashboard non riuscito: ${problem}`,
+      restartFailed: (problem) => `Riavvio dalla dashboard non riuscito: ${problem}`,
+      stopCancelled: 'Arresto annullato dalla dashboard',
+      restartCancelled: 'Riavvio annullato dalla dashboard',
     },
   },
 
@@ -362,7 +381,7 @@ export default {
 
     updates: 'Backup degli aggiornamenti',
     updatesHint:
-      "Prima di ogni aggiornamento, il programma di aggiornamento salva ogni file che sostituisce in una cartella che prende il nome dall'ora dell'aggiornamento. Il mondo non fa mai parte di un aggiornamento.",
+      "Prima di ogni aggiornamento, il programma di aggiornamento salva ogni file che sostituisce in una cartella che prende il nome dall'ora dell'aggiornamento. Salvo BACKUP_WORLD=no in cosmiocraft/settings.conf, la cartella contiene anche una copia del mondo.",
     updatesEmpty: 'Ancora nessun aggiornamento.',
 
     restore: 'Ripristino di un backup',
@@ -460,12 +479,14 @@ export default {
     'login.wait': (a) => `Troppi tentativi non riusciti. Nuovo tentativo possibile tra ${a.seconds} s.`,
     'login.noPassword': 'Non è impostata nessuna password per la dashboard.',
     'login.wrong': 'Password errata.',
+    'login.busy': 'Un altro tentativo di accesso è ancora in verifica. Nuovo tentativo possibile tra un momento.',
     'crash.missing': 'Report di arresto anomalo non trovato.',
     'backup.missing': 'Backup non trovato.',
     'command.empty': 'Nessun comando inserito.',
     'command.tooLong': 'Il comando supera il limite RCON di 1446 byte.',
     'command.failed': (a) => `Il comando non è riuscito: ${a.detail}`,
     'rcon.noAnswer': (a) => `RCON non risponde: ${a.detail}`,
+    'rcon.unknown': (a) => `RCON ha smesso di rispondere dopo l'invio del comando: ${a.detail}. Il comando potrebbe essere stato eseguito.`,
     'rcon.off': 'RCON è disattivato in server.properties.',
     'rcon.closed': 'RCON non è disponibile: il server è fermo o ancora in fase di avvio.',
     'rcon.password': 'Il server ha rifiutato la password RCON di server.properties.',
@@ -484,6 +505,8 @@ export default {
     'action.unknown': 'Azione sconosciuta.',
     'file.write': (a) => `Scrittura di ${a.file} non riuscita: ${a.detail}`,
     'control.busy': 'Un avvio, un arresto o un riavvio è già in corso.',
+    'control.stopTimeout': "Il server era ancora in esecuzione dieci minuti dopo l'arresto.",
+    'update.running': 'È in corso un aggiornamento del server. Avvio, arresto, riavvio e backup attendono che finisca.',
     'control.running': 'Il server è già in esecuzione.',
     'control.noStart':
       'Non è configurato alcun modo per avviare questo server: nessun servizio di sistema, e START_COMMAND in cosmiocraft/settings.conf è vuoto.',

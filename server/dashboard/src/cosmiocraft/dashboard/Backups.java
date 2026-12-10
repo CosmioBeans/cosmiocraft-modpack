@@ -27,6 +27,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.Supplier;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.zip.GZIPOutputStream;
@@ -57,17 +58,14 @@ public final class Backups {
         }
     }
 
-    public interface Console {
-        String run(String command) throws IOException;
-    }
-
     private final Config config;
     private final ZoneId zone;
-    private final String worldName;
+    /** The world's folder name, by server.properties' level-name as it is now. */
+    private final Supplier<String> worldName;
     private final AtomicBoolean busy = new AtomicBoolean();
     private volatile Problem lastError;
 
-    public Backups(Config config, ZoneId zone, String worldName) {
+    public Backups(Config config, ZoneId zone, Supplier<String> worldName) {
         this.config = config;
         this.zone = zone;
         this.worldName = worldName;
@@ -145,8 +143,18 @@ public final class Backups {
      * Makes a world backup. With the server running, saving is paused and the world written out first, and saving is
      * turned back on whatever happens. Returns the new backup.
      */
-    public Backup make(Console console, boolean running) throws IOException {
-        if (!busy.compareAndSet(false, true)) throw new Problem("backup.busy", "A backup is already in progress.");
+    public Backup make(Rcon.Console console, boolean running) throws IOException {
+        if (!claim()) throw new Problem("backup.busy", "A backup is already in progress.");
+        return makeClaimed(console, running);
+    }
+
+    /** Takes the one backup that may run at a time; false when one already runs. */
+    public boolean claim() {
+        return busy.compareAndSet(false, true);
+    }
+
+    /** Makes a backup after {@link #claim()} succeeded, and lets the claim go when done. */
+    public Backup makeClaimed(Rcon.Console console, boolean running) throws IOException {
         try {
             Backup b = makeNow(console, running);
             lastError = null;
@@ -160,7 +168,7 @@ public final class Backups {
         }
     }
 
-    private Backup makeNow(Console console, boolean running) throws IOException {
+    private Backup makeNow(Rcon.Console console, boolean running) throws IOException {
         Path folder = config.worldBackups;
         Files.createDirectories(folder);
         LocalDateTime now = LocalDateTime.now(zone).withSecond(0).withNano(0);
@@ -189,9 +197,10 @@ public final class Backups {
                  OutputStream hashed = new java.security.DigestOutputStream(new BufferedOutputStream(file, 1 << 16), sha);
                  GZIPOutputStream gz = new GZIPOutputStream(hashed, 1 << 16);
                  Tar tar = new Tar(gz)) {
-                Path worldDir = config.server.resolve(worldName);
+                String world = worldName.get();
+                Path worldDir = config.server.resolve(world);
                 if (!Files.isDirectory(worldDir)) {
-                    throw new Problem("backup.noWorld", "No world folder named " + worldName + ".", "name", worldName);
+                    throw new Problem("backup.noWorld", "No world folder named " + world + ".", "name", world);
                 }
                 tar.addTree(config.server, worldDir);
                 for (String extra : EXTRAS) {

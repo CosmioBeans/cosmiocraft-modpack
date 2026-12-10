@@ -1,6 +1,7 @@
 // Building the page. Text always goes in as text, never as HTML: player names, chat and log lines come from players
 // and mods and must never become markup.
 import { t, problemText } from './i18n.js';
+import { LoggedOut } from './api.js';
 
 /**
  * h('p', { class: 'quiet', onclick }, 'text', child, ...): an element with attributes, event handlers and children.
@@ -140,6 +141,80 @@ export function note(where, text, bad = false) {
 
 /** The text of a failed request, in the page's language. */
 export const errorText = (err) => (err?.problem ? problemText(err.problem) : err?.message ?? String(err));
+
+// ---- a panel's states: loading, empty, failed ------------------------------------------------------------------
+
+/** A panel body whose content is loading: one quiet line. */
+export function showLoading(body) {
+  fill(body, h('p', { class: 'panel-empty', role: 'status' }, t.app.loading));
+}
+
+/** A panel body with nothing to show: one quiet line that says so. */
+export function showEmpty(body, text) {
+  fill(body, h('p', { class: 'panel-empty' }, text));
+}
+
+/** A panel body whose content could not be loaded: what failed, and Retry. */
+export function showFailed(body, err, retry) {
+  fill(body, failedLine('panel-empty', err, retry));
+}
+
+function failedLine(cls, err, retry) {
+  return h('p', { class: `${cls} failed`, role: 'alert' },
+    h('span', { class: 'error-text' }, errorText(err)),
+    retry ? [' ', link(t.common.retry, retry)] : null);
+}
+
+/**
+ * Loads a page's data into its panels and keeps their states. Until the first load ends, each panel in `panels` says
+ * it is loading; when the first load fails, each shows the error and Retry. A later load that fails leaves the panels
+ * as they are, and `status` (a line under the page's head) says what failed, with Retry, until a load works.
+ * source: async () => data. draw(data) fills the panels, with showEmpty() for an empty one. When loads overlap, only
+ * the newest draws. Returns load(), which resolves to true when it drew.
+ */
+export function loader({ source, draw, panels = [], status = null }) {
+  let newest = 0;
+  let drawn = false;
+  for (const p of panels) showLoading(p.body);
+  async function load() {
+    const mine = ++newest;
+    let data;
+    try {
+      data = await source();
+    } catch (err) {
+      if (mine !== newest || err instanceof LoggedOut) return false;
+      if (!drawn) for (const p of panels) showFailed(p.body, err, load);
+      if (status && (drawn || panels.length === 0)) fill(status, failedLine('message', err, load));
+      return false;
+    }
+    if (mine !== newest) return false;
+    drawn = true;
+    if (status) fill(status);
+    draw(data);
+    return true;
+  }
+  return load;
+}
+
+/**
+ * Calls fn once, ms after the first of a run of calls: a burst of calls (log events arriving together) makes one
+ * call, and a steady stream of them one call every ms. Returns the trigger, with .cancel().
+ */
+export function coalesce(fn, ms) {
+  let timer = null;
+  const soon = () => {
+    if (timer !== null) return;
+    timer = setTimeout(() => {
+      timer = null;
+      fn();
+    }, ms);
+  };
+  soon.cancel = () => {
+    clearTimeout(timer);
+    timer = null;
+  };
+  return soon;
+}
 
 /**
  * A button that changes something on the server: disabled while it runs, then the result (or the error) shown in

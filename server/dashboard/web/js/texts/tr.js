@@ -33,8 +33,7 @@ export default {
     password: 'Parola',
     signIn: 'Giriş yap',
     noPassword: 'Panel parolası ayarlanmamış. Sunucuda, sunucu klasöründe şu komut çalıştırılmalı:',
-    noPasswordService: (command) =>
-      `Sistem hizmeti olarak kurulmuş bir sunucuda bunun yerine ${command} komutu root olarak çalıştırılmalı.`,
+    noPasswordRoot: 'Panel parolası ayarlanmamış. Sunucuda root olarak şu komut çalıştırılmalı:',
     reload: 'Ardından bu sayfa yeniden yüklenmeli.',
   },
 
@@ -81,6 +80,14 @@ export default {
     'minecraft:the_end': 'End',
     'aether:the_aether': 'Aether',
     'deeperdarker:otherside': 'Otherside',
+    'northstar:earth_orbit': 'Dünya yörüngesi',
+    'northstar:moon': 'Ay',
+    'northstar:mars': 'Mars',
+    'northstar:mars_orbit': 'Mars yörüngesi',
+    'northstar:mercury': 'Merkür',
+    'northstar:mercury_orbit': 'Merkür yörüngesi',
+    'northstar:venus': 'Venüs',
+    'northstar:venus_orbit': 'Venüs yörüngesi',
   },
 
   control: {
@@ -97,6 +104,7 @@ export default {
     starting: 'Başlatılıyor…',
     stopping: 'Durduruluyor…',
     restarting: 'Yeniden başlatılıyor…',
+    updating: 'Sunucu güncelleniyor. Başlatma, durdurma, yeniden başlatma ve yedekler güncelleme bitene kadar bekler.',
     failed: 'Son başlatma, durdurma ya da yeniden başlatma başarısız oldu:',
     // Sent to the game's chat before a stop or restart. {seconds} is replaced with the number.
     notices: {
@@ -129,15 +137,17 @@ export default {
 
     // What needs attention: a title, then details.
     refused: {
-      whitelist: (name) => `${name} reddedildi: beyaz listede değil`,
-      neoforge: (name) => `${name} reddedildi: NeoForge yok`,
-      mods: (name) => `${name} reddedildi: modlar uyuşmuyor`,
-      version: (name) => `${name} reddedildi: Minecraft sürümü uyuşmuyor`,
-      banned: (name) => `${name} reddedildi: yasaklı`,
-      verify: (name) => `${name} reddedildi: hesap doğrulanmadı`,
-      other: (name) => `${name} reddedildi`,
+      whitelist: (name) => `Bir istemci beyaz listede olmayan ${name} adını kullandı`,
+      neoforge: (name) => `NeoForge olmayan bir istemci ${name} adını kullandı`,
+      mods: (name) => `Farklı modlara sahip bir istemci ${name} adını kullandı`,
+      version: (name) => `Farklı bir Minecraft sürümüne sahip bir istemci ${name} adını kullandı`,
+      banned: (name) => `Bir istemci yasaklı ${name} adını kullandı`,
+      verify: (name) => `Bir istemci ${name} adını doğrulanmış bir hesap olmadan kullandı`,
+      other: (name) => `${name} adını kullanan bir istemci reddedildi`,
     },
-    from: (address) => `Adres: ${address}.`,
+    from: (addresses) => `Adresler: ${addresses}.`,
+    address: (address, notes) => (notes.length ? `${address} (${notes.join(', ')})` : address),
+    joinedFrom: 'bu ad daha önce buradan katıldı',
     neoforgeDetail:
       'Oyun NeoForge olmadan başlatıldı. Oyuncunun CosmioCraft profilini başlatması gerekir; eksik bir profili CosmioCraft uygulamasındaki “Kontrol et ve onar” aracı yerine koyar.',
     modsDetail: (message) =>
@@ -178,7 +188,7 @@ export default {
     challenge: (name, title) => `${name}, ${title} meydan okumasını tamamladı`,
     goal: (name, title) => `${name}, ${title} hedefine ulaştı`,
     command: (name, command) => `${name} komut çalıştırdı: ${command}`,
-    refusedEvent: (name, reason) => `${name} reddedildi: ${reason}`,
+    refusedEvent: (name, reason, address) => `${name} adını kullanan bir istemci reddedildi: ${reason}${address ? ` (${address})` : ''}`,
     reasons: {
       whitelist: 'beyaz listede değil',
       neoforge: 'NeoForge yok',
@@ -211,6 +221,15 @@ export default {
       started: 'Sunucu panelden başlatıldı',
       stopped: 'Sunucu panelden durduruldu',
       restarted: 'Sunucu panelden yeniden başlatıldı',
+      signIn: (address) => `${address} adresinden panele giriş yapıldı`,
+      signInFailed: (address) => `${address} adresinden yanlış panel parolası`,
+      lockout: (address) => `Tekrarlanan yanlış parolalardan sonra ${address} adresinden giriş kilitlendi`,
+      console: (command) => `Konsol komutu: ${command}`,
+      startFailed: (problem) => `Panelden başlatma başarısız oldu: ${problem}`,
+      stopFailed: (problem) => `Panelden durdurma başarısız oldu: ${problem}`,
+      restartFailed: (problem) => `Panelden yeniden başlatma başarısız oldu: ${problem}`,
+      stopCancelled: 'Durdurma panelden iptal edildi',
+      restartCancelled: 'Yeniden başlatma panelden iptal edildi',
     },
   },
 
@@ -352,7 +371,7 @@ export default {
 
     updates: 'Güncelleme yedekleri',
     updatesHint:
-      'Güncelleyici her güncellemeden önce değiştireceği tüm dosyaları, adını güncelleme zamanından alan bir klasöre kaydeder. Dünya hiçbir zaman güncellemenin parçası değildir.',
+      'Güncelleme programı her güncellemeden önce değiştirdiği her dosyayı, güncelleme zamanıyla adlandırılan bir klasöre kaydeder. cosmiocraft/settings.conf içinde BACKUP_WORLD=no ayarlı değilse bu klasörde dünyanın bir kopyası da bulunur.',
     updatesEmpty: 'Henüz güncelleme yok.',
 
     restore: 'Yedeği geri yükleme',
@@ -449,12 +468,14 @@ export default {
     'login.wait': (a) => `Çok fazla başarısız deneme. ${a.seconds} sn sonra tekrar denenebilir.`,
     'login.noPassword': 'Panel parolası ayarlanmamış.',
     'login.wrong': 'Parola yanlış.',
+    'login.busy': 'Başka bir giriş denemesi hâlâ kontrol ediliyor. Biraz sonra yeniden denenebilir.',
     'crash.missing': 'Çökme raporu bulunamadı.',
     'backup.missing': 'Yedek bulunamadı.',
     'command.empty': 'Komut girilmedi.',
     'command.tooLong': "Komut, RCON'un 1446 baytlık sınırını aşıyor.",
     'command.failed': (a) => `Komut başarısız oldu: ${a.detail}`,
     'rcon.noAnswer': (a) => `RCON yanıt vermiyor: ${a.detail}`,
+    'rcon.unknown': (a) => `Komut gönderildikten sonra RCON yanıt vermeyi bıraktı: ${a.detail}. Komut çalışmış olabilir.`,
     'rcon.off': 'server.properties dosyasında RCON kapalı.',
     'rcon.closed': 'RCON kullanılamıyor: sunucu durdurulmuş ya da hâlâ başlıyor.',
     'rcon.password': 'Sunucu, server.properties dosyasındaki RCON parolasını reddetti.',
@@ -472,6 +493,8 @@ export default {
     'action.unknown': 'Bilinmeyen işlem.',
     'file.write': (a) => `${a.file} dosyasına yazılamadı: ${a.detail}`,
     'control.busy': 'Bir başlatma, durdurma ya da yeniden başlatma zaten sürüyor.',
+    'control.stopTimeout': 'Sunucu, durdurmadan on dakika sonra hâlâ çalışıyordu.',
+    'update.running': 'Sunucu güncelleniyor. Başlatma, durdurma, yeniden başlatma ve yedekler güncelleme bitene kadar bekler.',
     'control.running': 'Sunucu zaten çalışıyor.',
     'control.noStart':
       'Bu sunucuyu başlatmanın bir yolu yapılandırılmamış: sistem hizmeti yok ve cosmiocraft/settings.conf dosyasındaki START_COMMAND boş.',

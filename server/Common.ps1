@@ -63,6 +63,30 @@ function Save-Lines([string]$Path, $File) { Write-Text $Path (($File.Lines -join
 
 function Get-Stamp { Get-Date -Format 'yyyy-MM-dd_HH-mm-ss' }
 
+# One install or update at a time: the folder cosmiocraft\lock, with this process's id in lock\pid so that the
+# dashboard knows an update is at work. A lock whose process has gone (an update that was killed) is taken over; one
+# without a pid (an older updater) stands. Returns whether the lock is now this process's.
+function Enter-UpdateLock([string]$Path) {
+    try { New-Item -ItemType Directory -Path $Path -ErrorAction Stop | Out-Null }
+    catch {
+        $pidFile = Join-Path $Path 'pid'
+        if (-not (Test-Path -LiteralPath $pidFile)) { return $false }
+        $old = [string](Get-Content -LiteralPath $pidFile -TotalCount 1) -replace '[^0-9]', ''
+        $holder = 0
+        if (-not [int]::TryParse($old, [ref]$holder)) { return $false }
+        if (Get-Process -Id $holder -ErrorAction SilentlyContinue) { return $false }
+        Write-Warn "Took over the lock of an update that was stopped part-way (process $holder is gone)."
+        Exit-UpdateLock $Path
+        try { New-Item -ItemType Directory -Path $Path -ErrorAction Stop | Out-Null } catch { return $false }
+    }
+    [IO.File]::WriteAllText((Join-Path $Path 'pid'), "$PID`n")
+    return $true
+}
+function Exit-UpdateLock([string]$Path) {
+    Remove-Item -LiteralPath (Join-Path $Path 'pid') -Force -ErrorAction SilentlyContinue
+    Remove-Item -LiteralPath $Path -Force -ErrorAction SilentlyContinue
+}
+
 # Runs a program in this window, waits for it and returns its exit code. It doesn't wait for programs it leaves
 # running, as Start-Process -Wait would: a server started that way would hold everything up until it stopped.
 function Invoke-Program([string]$File, [string]$Arguments, [string]$WorkingDirectory) {

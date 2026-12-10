@@ -43,13 +43,14 @@ export async function show(main, ctx) {
         note(status, errorText(err), true);
         now.disabled = false;
       }
-    }, 'primary', { disabled: data.busy });
+    }, 'primary', { disabled: data.busy || data.updating });
     fill(head.actions, now);
     fill(head.meta, data.every > 0
       ? [h('span', { class: 'fact' }, B.schedule(data.every, data.keep)),
         data.next ? h('span', { class: 'fact' }, B.next(when(data.next))) : null]
       : h('span', { class: 'fact' }, words(B.scheduleOff('{0}', '{1}'), code('BACKUP_EVERY_HOURS=0'), code('cosmiocraft/dashboard.conf'))));
     fill(status,
+      data.updating ? h('p', { class: 'message done-text', role: 'status' }, t.control.updating) : null,
       data.busy ? h('p', { class: 'message done-text', role: 'status' }, B.busy) : null,
       data.error ? h('p', { class: 'message error-text', role: 'alert' }, B.failed(errorText({ problem: data.error }))) : null);
 

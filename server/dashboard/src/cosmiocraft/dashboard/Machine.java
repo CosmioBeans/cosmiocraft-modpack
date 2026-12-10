@@ -20,6 +20,9 @@ import java.util.regex.Pattern;
  * with the server's user_jvm_args.txt.
  */
 public final class Machine {
+    /** Whether the dashboard runs on Windows: the commands it names and runs differ there. */
+    public static final boolean WINDOWS = System.getProperty("os.name").toLowerCase(Locale.ROOT).startsWith("windows");
+
     private static final Pattern XMX = Pattern.compile("-Xmx(\\d+)([kKmMgGtT]?)");
 
     private final Path server;
@@ -134,12 +137,28 @@ public final class Machine {
         }
     }
 
+    /** MemAvailable from /proc/meminfo, in bytes; -1 without it (not Linux, or a kernel older than 3.14). */
+    static long memAvailable(Path meminfo) {
+        try {
+            for (String line : Files.readAllLines(meminfo, StandardCharsets.US_ASCII)) {
+                if (line.startsWith("MemAvailable:")) {
+                    return Long.parseLong(line.substring(13).replace("kB", "").strip()) * 1024;
+                }
+            }
+        } catch (IOException | NumberFormatException ignored) {
+            // not Linux
+        }
+        return -1;
+    }
+
     public Map<String, Object> snapshot() {
         Map<String, Object> m = new LinkedHashMap<>();
         var os = ManagementFactory.getOperatingSystemMXBean();
         if (os instanceof com.sun.management.OperatingSystemMXBean sun) {
             m.put("memoryTotal", sun.getTotalMemorySize());
-            m.put("memoryFree", sun.getFreeMemorySize());
+            // On Linux, free memory leaves out the file cache the system hands back when asked: MemAvailable counts it.
+            long available = memAvailable(Path.of("/proc/meminfo"));
+            m.put("memoryFree", available >= 0 ? available : sun.getFreeMemorySize());
             m.put("cpu", sun.getCpuLoad());
         }
         m.put("cores", Runtime.getRuntime().availableProcessors());
@@ -161,22 +180,5 @@ public final class Machine {
         long heap = maxHeap();
         if (heap > 0) m.put("serverMaxHeap", heap);
         return m;
-    }
-
-    /** Bytes in a folder and everything under it. */
-    public static long size(Path folder) {
-        long[] total = {0};
-        try (var walk = Files.walk(folder)) {
-            walk.forEach(p -> {
-                try {
-                    if (Files.isRegularFile(p)) total[0] += Files.size(p);
-                } catch (IOException ignored) {
-                    // skipped
-                }
-            });
-        } catch (IOException | RuntimeException ignored) {
-            // what was counted
-        }
-        return total[0];
     }
 }

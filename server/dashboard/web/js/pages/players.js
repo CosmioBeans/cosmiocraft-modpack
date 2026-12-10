@@ -1,9 +1,12 @@
 // Players: adding players to the whitelist, the whitelist with each player's status and actions, former players, and
-// quest progress by party.
+// quest progress by party. The page fits the window: the whitelist and the quest progress take the height left and
+// scroll inside their frames.
 import { get, post } from '../api.js';
-import { h, fill, sq, button, link, code, words, action, confirmInPlace, pageHead, panel, note, errorText } from '../ui.js';
+import {
+  h, fill, sq, button, link, code, words, action, confirmInPlace, pageHead, panel, note, errorText, showEmpty, loader, coalesce,
+} from '../ui.js';
 import { t } from '../i18n.js';
-import { ago, played, distance, number } from '../format.js';
+import { ago, when, played, distance, number } from '../format.js';
 import { placeName, doneText } from './logbook.js';
 
 const NAME = /^[A-Za-z0-9_]{3,16}$/;
@@ -12,26 +15,29 @@ export async function show(main, ctx) {
   const P = t.players;
   const head = pageHead(P.title);
   const add = panel(P.add);
-  const list = panel(P.whitelist, { size: 'tall', flush: true });
+  const list = panel(P.whitelist, { size: 'grow', flush: true });
   const others = panel(P.former, { size: 'short', flush: true });
-  const quests = panel(P.quests, { size: 'tall', flush: true });
+  const quests = panel(P.quests, { size: 'grow', flush: true });
   const status = h('div', { class: 'page-status' });
-  fill(main, h('div', { class: 'page' }, head.el, status, add, list, others, quests));
-  fill(list.body, h('p', { class: 'panel-empty' }, t.app.loading));
+  others.hidden = true;
+  fill(main, h('div', { class: 'page fit' }, head.el, status,
+    h('div', { class: 'columns' },
+      h('div', { class: 'column' }, add, list),
+      h('div', { class: 'column' }, others, quests))));
 
   let data = null;
   const open = new Set();
-  let timer = null;
 
-  async function load() {
-    try {
-      data = await get('players');
-      fill(status);
+  const load = loader({
+    source: () => get('players'),
+    draw: (d) => {
+      data = d;
       draw();
-    } catch (err) {
-      fill(status, h('p', { class: 'message error-text', role: 'alert' }, errorText(err)));
-    }
-  }
+    },
+    panels: [add, list, quests],
+    status,
+  });
+  const soon = coalesce(load, 700);
 
   function draw() {
     const allowed = data.players.filter((p) => p.whitelisted || p.operator);
@@ -106,7 +112,7 @@ export async function show(main, ctx) {
   function drawList(players) {
     list.count(number(players.length));
     if (players.length === 0) {
-      fill(list.body, h('p', { class: 'panel-empty' }, P.whitelistEmpty));
+      showEmpty(list.body, P.whitelistEmpty);
       return;
     }
     const party = partyOf();
@@ -170,7 +176,7 @@ export async function show(main, ctx) {
     if (p.banned) {
       const ban = [];
       if (p.banned.reason && p.banned.reason !== 'Banned by an operator.') ban.push(P.banReason(p.banned.reason));
-      if (p.banned.expires && p.banned.expires !== 'forever') ban.push(P.banUntil(p.banned.expires));
+      if (p.banned.expiresAt) ban.push(P.banUntil(when(p.banned.expiresAt)));
       stats.push([P.banEntry, ban.length ? ban.join('. ') : P.banned]);
     }
     box.append(stats.length
@@ -264,7 +270,7 @@ export async function show(main, ctx) {
     const q = data.quests;
     if (!q || q.total === 0) {
       quests.count('');
-      fill(quests.body, h('p', { class: 'panel-empty' }, P.noQuestBook));
+      showEmpty(quests.body, P.noQuestBook);
       return;
     }
     quests.count(P.questsSize(q.total, q.chapters.length));
@@ -304,16 +310,13 @@ export async function show(main, ctx) {
   // ---- live ---------------------------------------------------------------------------------------------------
 
   const off = ctx.on('logbook', (e) => {
-    if (['joined', 'left', 'dashboard'].includes(e.kind)) {
-      clearTimeout(timer);
-      timer = setTimeout(load, 700);
-    }
+    if (['joined', 'left', 'dashboard'].includes(e.kind)) soon();
   });
 
   await load();
   return () => {
     off();
-    clearTimeout(timer);
+    soon.cancel();
   };
 }
 
