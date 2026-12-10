@@ -10,7 +10,7 @@
   flex-direction: column;
   gap: 6px;
   padding: 0;
-  font-size: 16px;
+  font-size: var(--size-body);
   line-height: 1.5;
   list-style: none;
 }
@@ -36,7 +36,7 @@
 
 .extraNote {
   color: var(--text-2);
-  font-size: 15px;
+  font-size: var(--size-detail);
   line-height: 1.5;
 }
 
@@ -44,7 +44,7 @@
   display: flex;
   align-items: center;
   gap: 14px;
-  font-size: 15px;
+  font-size: var(--size-detail);
   line-height: 1.5;
   cursor: pointer;
 }

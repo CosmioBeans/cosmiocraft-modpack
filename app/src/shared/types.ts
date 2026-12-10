@@ -470,8 +470,8 @@ export type InstallChoice =
 export interface ExtraView {
   slug: string;
   name: string;
-  /** What it does, from the pack's mods.json (in English). */
-  note: string;
+  /** What it does for players, from the pack's mods.json (about and about_es); empty when the pack has none. */
+  about: { en: string; es: string };
   /** Installed now, or chosen before. */
   chosen: boolean;
   /** Ask about it now: on a first install every one, on an update the new ones. */

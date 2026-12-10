@@ -135,6 +135,8 @@ export const ru: Texts = {
   },
 
   launcher,
+  /** The window's title: the page, then the app. */
+  windowTitle: (page) => `${page} - CosmioCraft`,
   jobs: {
     kinds: {
       install: 'Установка сборки',
@@ -596,6 +598,7 @@ export const ru: Texts = {
     version: 'Версия',
     fix: 'Обслуживание',
     cleanup: {
+      listTitle: 'Найденные остатки',
       name: 'Очистка старых файлов',
       about:
         'Ищет файлы, оставшиеся от прошлых установок: скачанные выпуски, вспомогательные скрипты, временные файлы, старое меню PowerShell и лишние установки в лаунчере.',

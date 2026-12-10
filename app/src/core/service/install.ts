@@ -215,7 +215,7 @@ export function installHandlers(parts: InstallParts): InstallHandlers {
         extras: extraMods(found.pack).map((mod) => ({
           slug: mod.slug,
           name: mod.name,
-          note: mod.notes,
+          about: mod.about,
           chosen: now.has(mod.slug.toLowerCase()),
           ask: true,
           requires: mod.requires,
@@ -347,7 +347,7 @@ function preview(plan: InstallPlan): InstallPreview {
     return {
       slug: mod.slug,
       name: mod.name,
-      note: mod.notes,
+      about: mod.about,
       chosen: question?.chosenBefore ?? chosen.has(mod.slug.toLowerCase()),
       ask: question?.ask ?? false,
       requires: mod.requires,

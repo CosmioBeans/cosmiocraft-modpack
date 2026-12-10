@@ -21,6 +21,7 @@ import { Status } from '../../design/Status.tsx';
 import { Switch } from '../../design/Switch.tsx';
 import { Working } from '../../install/InstallView.tsx';
 import { useJobs } from '../../jobs/context.ts';
+import { Panel } from '../../design/Panel.tsx';
 import { ProblemNote } from '../../shell/ProblemNote.tsx';
 import { useTexts } from '../../texts/index.tsx';
 import { useRequest } from '../../useRequest.ts';
@@ -118,37 +119,39 @@ export function CleanupRow() {
           <Status tone="idle" live>
             {c.found(found.length)}
           </Status>
-          <ul className={styles.leftovers}>
-            {found.map((item) => (
-              <li key={item.id} className={styles.leftover}>
-                <label className={styles.tick}>
-                  <input
-                    type="checkbox"
-                    checked={ticked.has(item.id)}
-                    disabled={busy}
-                    onChange={(event) => {
-                      const next = new Set(ticked);
-                      if (event.target.checked) next.add(item.id);
-                      else next.delete(item.id);
-                      setTicked(next);
-                    }}
-                  />
-                  <span className={styles.leftoverText}>
-                    <span>
-                      {c.kinds[item.kind]}: {item.name}
-                      {item.size !== null && (
-                        <span className={styles.size}> {sizeText(item.size)}</span>
-                      )}
-                      {item.worlds !== null && (
-                        <span className={styles.size}>, {c.worlds(item.worlds)}</span>
-                      )}
+          <Panel title={c.listTitle} count={found.length} size="short" flush>
+            <ul className="panel-rows">
+              {found.map((item) => (
+                <li key={item.id}>
+                  <label className={styles.tick}>
+                    <input
+                      type="checkbox"
+                      checked={ticked.has(item.id)}
+                      disabled={busy}
+                      onChange={(event) => {
+                        const next = new Set(ticked);
+                        if (event.target.checked) next.add(item.id);
+                        else next.delete(item.id);
+                        setTicked(next);
+                      }}
+                    />
+                    <span className={styles.leftoverText}>
+                      <span>
+                        {c.kinds[item.kind]}: {item.name}
+                        {item.size !== null && (
+                          <span className={styles.size}> {sizeText(item.size)}</span>
+                        )}
+                        {item.worlds !== null && (
+                          <span className={styles.size}>, {c.worlds(item.worlds)}</span>
+                        )}
+                      </span>
+                      <span className={styles.path}>{item.path}</span>
                     </span>
-                    <span className={styles.path}>{item.path}</span>
-                  </span>
-                </label>
-              </li>
-            ))}
-          </ul>
+                  </label>
+                </li>
+              ))}
+            </ul>
+          </Panel>
           {folderTicked === true && <Status tone="warning">{c.folderWarning}</Status>}
           <div className={styles.actions}>
             <Button

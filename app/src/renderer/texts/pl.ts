@@ -142,6 +142,8 @@ export const pl: Texts = {
   },
 
   launcher,
+  /** The window's title: the page, then the app. */
+  windowTitle: (page) => `${page} - CosmioCraft`,
   jobs: {
     kinds: {
       install: 'Instalowanie paczki',
@@ -601,6 +603,7 @@ export const pl: Texts = {
     version: 'Wersja',
     fix: 'Konserwacja',
     cleanup: {
+      listTitle: 'Znalezione pozostałości',
       name: 'Sprzątanie starych plików',
       about:
         'Wyszukuje pliki pozostawione przez wcześniejsze instalacje: pobrane wydania, skrypty pomocnicze, pliki tymczasowe, stare menu PowerShell i zbędne instalacje w launcherze.',

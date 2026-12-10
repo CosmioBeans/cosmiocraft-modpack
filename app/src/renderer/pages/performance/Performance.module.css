@@ -65,7 +65,7 @@
 
 .checkFacts {
   color: var(--text-2);
-  font: 500 14px/1.5 var(--font-mono);
+  font: 500 var(--size-note)/1.5 var(--font-mono);
 }
 
 /* Recording */
@@ -86,12 +86,12 @@
 }
 
 .nowValue {
-  font: 500 15px/1.5 var(--font-mono);
+  font: 500 var(--size-detail)/1.5 var(--font-mono);
 }
 
 .nowMissing {
   color: var(--text-3);
-  font-size: 15px;
+  font-size: var(--size-detail);
 }
 
 /* The result: the verdict is the page's one loud line. */
@@ -109,7 +109,7 @@
 }
 
 .verdictTitle {
-  font-size: 24px;
+  font-size: var(--size-heading);
   font-weight: 700;
   line-height: 1.3;
 }
@@ -119,7 +119,7 @@
   max-width: 44em;
   margin-top: 12px;
   color: var(--text-2);
-  font-size: 17px;
+  font-size: var(--size-large);
   line-height: 1.55;
   text-wrap: pretty;
 }
@@ -173,7 +173,7 @@
 
 .figures {
   color: var(--text-2);
-  font: 500 14px/1.5 var(--font-mono);
+  font: 500 var(--size-note)/1.5 var(--font-mono);
 }
 
 .chart {
@@ -222,7 +222,7 @@
   justify-content: space-between;
   margin-top: 4px;
   color: var(--text-3);
-  font: 500 12px/1 var(--font-mono);
+  font: 500 var(--size-small)/1 var(--font-mono);
 }
 
 .save {
@@ -234,9 +234,9 @@
 
 .saved {
   color: var(--text-2);
-  font-size: 14px;
+  font-size: var(--size-note);
 }
 
 .fileName {
-  font: 500 13px/1.4 var(--font-mono);
+  font: 500 var(--size-small)/1.4 var(--font-mono);
 }

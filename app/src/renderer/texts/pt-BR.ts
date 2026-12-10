@@ -134,6 +134,8 @@ export const ptBR: Texts = {
   },
 
   launcher,
+  /** The window's title: the page, then the app. */
+  windowTitle: (page) => `${page} - CosmioCraft`,
   jobs: {
     kinds: {
       install: 'Instalando o modpack',
@@ -578,6 +580,7 @@ export const ptBR: Texts = {
     version: 'Versão',
     fix: 'Manutenção',
     cleanup: {
+      listTitle: 'Restos encontrados',
       name: 'Limpar arquivos antigos',
       about:
         'Procura arquivos deixados por instalações anteriores: versões baixadas, scripts auxiliares, arquivos temporários, o antigo menu do PowerShell e instalações extras no launcher.',

@@ -19,7 +19,7 @@
 }
 
 .title {
-  font: 600 64px/1 var(--font-display);
+  font: 600 var(--size-hero)/1 var(--font-display);
 }
 
 .pending {
@@ -29,7 +29,7 @@
 .lead {
   max-width: 34em;
   margin-top: 22px;
-  font-size: 19px;
+  font-size: var(--size-lead);
   line-height: 1.5;
   text-wrap: pretty;
 }

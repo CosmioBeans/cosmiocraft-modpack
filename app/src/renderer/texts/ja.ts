@@ -136,6 +136,8 @@ export const ja: Texts = {
   },
 
   launcher,
+  /** The window's title: the page, then the app. */
+  windowTitle: (page) => `${page} - CosmioCraft`,
   jobs: {
     kinds: {
       install: 'パックをインストール中',
@@ -547,6 +549,7 @@ export const ja: Texts = {
     version: 'バージョン',
     fix: 'メンテナンス',
     cleanup: {
+      listTitle: '見つかった残りファイル',
       name: '古いファイルの整理',
       about:
         '以前のインストールで残ったファイルを検索します。対象は、ダウンロードしたリリース、補助スクリプト、一時ファイル、古い PowerShell メニュー、余分なランチャーの起動構成です。',

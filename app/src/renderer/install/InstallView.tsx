@@ -15,6 +15,7 @@ import type {
   ExtraView,
   InstallPreview,
   InstallSummary,
+  Language,
   PlanProblemView,
   TaskProgress,
 } from '../../shared/types.ts';
@@ -236,6 +237,15 @@ function Preview({ preview, onStart, onCancel }: PreviewProps) {
   );
 }
 
+/** What an extra does, in the player's language: Spanish where the pack has it, else English. */
+function aboutLine(
+  extra: ExtraView,
+  language: Language,
+): { text: string; lang: string | undefined } {
+  if (language === 'es' && extra.about.es !== '') return { text: extra.about.es, lang: undefined };
+  return { text: extra.about.en, lang: language === 'en' ? undefined : 'en' };
+}
+
 export function ExtraLine({
   extra,
   all,
@@ -250,6 +260,8 @@ export function ExtraLine({
   onChange: (on: boolean) => void;
 }) {
   const t = useTexts();
+  const { language } = useAppData();
+  const about = aboutLine(extra, language);
   const needs = extra.requires
     .map((slug) => all.find((other) => other.slug.toLowerCase() === slug.toLowerCase())?.name)
     .filter((name): name is string => name !== undefined);
@@ -257,7 +269,11 @@ export function ExtraLine({
     <div className={styles.extra}>
       <div className={styles.extraText}>
         <span className={styles.extraName}>{extra.name}</span>
-        {extra.note !== '' && <span className={styles.extraNote}>{extra.note}</span>}
+        {about.text !== '' && (
+          <span className={styles.extraNote} lang={about.lang}>
+            {about.text}
+          </span>
+        )}
         {needs.length > 0 && <span className={styles.extraNote}>{t.install.needs(needs)}</span>}
       </div>
       <Switch label={extra.name} on={on} onChange={onChange} disabled={disabled} />

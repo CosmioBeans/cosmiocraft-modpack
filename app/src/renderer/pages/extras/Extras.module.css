@@ -13,20 +13,20 @@
 }
 
 .heading {
-  font-size: 19px;
+  font-size: var(--size-lead);
   font-weight: 700;
 }
 
 .note {
   max-width: 36em;
-  font-size: 16px;
+  font-size: var(--size-body);
   line-height: 1.5;
 }
 
 .aside {
   max-width: 36em;
   color: var(--text-2);
-  font-size: 15px;
+  font-size: var(--size-detail);
   line-height: 1.5;
 }
 

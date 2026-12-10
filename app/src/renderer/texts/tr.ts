@@ -124,6 +124,8 @@ export const tr: Texts = {
   },
 
   launcher,
+  /** The window's title: the page, then the app. */
+  windowTitle: (page) => `${page} - CosmioCraft`,
   jobs: {
     kinds: {
       install: 'Paket kuruluyor',
@@ -528,6 +530,7 @@ export const tr: Texts = {
     version: 'Sürüm',
     fix: 'Bakım',
     cleanup: {
+      listTitle: 'Bulunan kalıntılar',
       name: 'Eski dosyaları temizle',
       about:
         'Önceki yüklemelerden kalan dosyaları arar: indirilmiş sürümler, yardımcı betikler, geçici dosyalar, eski PowerShell menüsü ve fazladan başlatıcı kurulumları.',

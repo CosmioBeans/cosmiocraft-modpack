@@ -21,6 +21,12 @@
   overscroll-behavior: contain;
 }
 
+/* A heading the focus moves to when its page opens is not a control: no ring around it. */
+.main h1:focus,
+.main:focus {
+  outline: none;
+}
+
 /* Every page has one column, centred: on a wide window the space is the same on both sides. */
 .main > * {
   max-width: 1080px;
@@ -59,5 +65,5 @@
 }
 
 .brokenTitle {
-  font: 600 44px/1.05 var(--font-display);
+  font: 600 var(--size-title)/1.05 var(--font-display);
 }

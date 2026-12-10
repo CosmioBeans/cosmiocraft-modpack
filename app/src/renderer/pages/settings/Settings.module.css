@@ -13,7 +13,7 @@
 }
 
 .mono {
-  font: 500 14px/1.5 var(--font-mono);
+  font: 500 var(--size-note)/1.5 var(--font-mono);
 }
 
 .found {
@@ -30,15 +30,6 @@
   border-block: 1px solid var(--row-line);
   list-style: none;
 }
-
-.leftover {
-  padding: 8px 0;
-}
-
-.leftover + .leftover {
-  border-top: 1px solid var(--row-line);
-}
-
 .oldFolder {
   display: flex;
   flex-direction: column;
@@ -74,7 +65,7 @@
 
 .path {
   color: var(--text-2);
-  font: 500 13px/1.5 var(--font-mono);
+  font: 500 var(--size-small)/1.5 var(--font-mono);
   overflow-wrap: anywhere;
 }
 
@@ -83,7 +74,7 @@
   align-items: center;
   gap: 14px;
   max-width: 40em;
-  font-size: 15px;
+  font-size: var(--size-detail);
   line-height: 1.5;
   cursor: pointer;
 }

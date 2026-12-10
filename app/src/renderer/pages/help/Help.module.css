@@ -25,13 +25,13 @@
 }
 
 .crashTitle {
-  font-size: 26px;
+  font-size: var(--size-heading);
   font-weight: 700;
 }
 
 .when {
   color: var(--text-2);
-  font-size: 15px;
+  font-size: var(--size-detail);
 }
 
 .reason {
@@ -39,7 +39,7 @@
   flex-direction: column;
   gap: 10px;
   max-width: 36em;
-  font-size: 18px;
+  font-size: var(--size-lead);
   line-height: 1.55;
   text-wrap: pretty;
 }
@@ -66,13 +66,13 @@
   border-radius: var(--radius);
   background: var(--sidebar);
   color: var(--text);
-  font: 500 13px/1.6 var(--font-mono);
+  font: 500 var(--size-small)/1.6 var(--font-mono);
   white-space: pre;
 }
 
 .file {
   color: var(--text-2);
-  font: 500 13px/1.5 var(--font-mono);
+  font: 500 var(--size-small)/1.5 var(--font-mono);
   overflow-wrap: anywhere;
 }
 
@@ -101,13 +101,13 @@
 }
 
 .toolHeading {
-  font-size: 17px;
+  font-size: var(--size-large);
   font-weight: 700;
 }
 
 .toolAbout {
   color: var(--text-2);
-  font-size: 15px;
+  font-size: var(--size-detail);
   line-height: 1.5;
 }
 
@@ -118,11 +118,11 @@
   gap: 4px 12px;
   margin-top: 6px;
   color: var(--text);
-  font-size: 15px;
+  font-size: var(--size-detail);
 }
 
 .mono {
-  font: 500 14px/1.5 var(--font-mono);
+  font: 500 var(--size-note)/1.5 var(--font-mono);
 }
 
 .common {
@@ -138,7 +138,7 @@
   align-items: center;
   gap: 16px;
   min-height: 52px;
-  font-size: 17px;
+  font-size: var(--size-large);
   list-style: none;
   cursor: pointer;
 }
@@ -155,7 +155,7 @@
   flex: none;
   width: 14px;
   color: var(--link);
-  font: 500 17px/1 var(--font-mono);
+  font: 500 var(--size-large)/1 var(--font-mono);
 }
 
 .sign::before {
@@ -169,7 +169,7 @@
 .answer {
   max-width: 36em;
   margin: 0 0 18px 30px;
-  font-size: 16px;
+  font-size: var(--size-body);
   line-height: 1.55;
   text-wrap: pretty;
 }

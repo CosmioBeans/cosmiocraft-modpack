@@ -31,7 +31,7 @@ import type { Emit } from '../shared/ipc.ts';
 import { matchLanguage, type AppInfo, type Platform, type RunningTask } from '../shared/types.ts';
 import { connectRequests } from './ipc.ts';
 import { lockDown } from './security.ts';
-import { appPageUrl, createMainWindow, devServerUrl } from './window.ts';
+import { appPageUrl, createMainWindow, devServerUrl, loadWindowState } from './window.ts';
 
 // The same data folder in development and in the installed app.
 app.setName(APP_NAME);
@@ -198,6 +198,7 @@ async function start(): Promise<void> {
 
   // Windows and Linux need no menu. A Mac app needs one for Quit, Hide and copy and paste.
   Menu.setApplicationMenu(platform() === 'mac' ? Menu.buildFromTemplate(macMenu()) : null);
+  await loadWindowState();
   createMainWindow();
 
   // A ready update also goes in when the player closes the app, so the next start is the new version.

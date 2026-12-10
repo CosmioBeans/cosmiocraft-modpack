@@ -118,6 +118,8 @@ export const zhHans: Texts = {
   },
 
   launcher,
+  /** The window's title: the page, then the app. */
+  windowTitle: (page) => `${page} - CosmioCraft`,
   jobs: {
     kinds: {
       install: '正在安装整合包',
@@ -500,6 +502,7 @@ export const zhHans: Texts = {
     version: '版本',
     fix: '维护',
     cleanup: {
+      listTitle: '找到的残留文件',
       name: '清理旧文件',
       about:
         '查找以前安装留下的文件：下载过的发布文件、辅助脚本、临时文件、旧的 PowerShell 菜单，以及启动器中多余的启动配置。',

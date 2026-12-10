@@ -37,7 +37,7 @@ export const PAGES: Record<PageId, PageEntry> = {
   settings: { title: (t) => t.nav.settings, Page: Settings },
   help: { title: (t) => t.nav.help, Page: Help },
   // Opened from Home's "Set it up", not from the sidebar.
-  setup: { title: (t) => t.setup.steps.launcher, Page: Setup },
+  setup: { title: (t) => t.home.setUp, Page: Setup },
 };
 
 /** The sidebar's order. Setup isn't listed: Home opens it. */

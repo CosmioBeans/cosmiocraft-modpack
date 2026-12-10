@@ -15,7 +15,7 @@
 }
 
 .wordmark {
-  font: 600 24px/1 var(--font-display);
+  font: 600 var(--size-heading)/1 var(--font-display);
 }
 
 .nav {
@@ -36,7 +36,7 @@
   border: 0;
   background: none;
   color: var(--text-2);
-  font: 400 16px/1.2 var(--font-body);
+  font: 400 var(--size-body)/1.2 var(--font-body);
   text-align: left;
   cursor: pointer;
 }
@@ -69,7 +69,7 @@
 
 .version {
   color: var(--text-3);
-  font: 500 14px/1.4 var(--font-mono);
+  font: 500 var(--size-note)/1.4 var(--font-mono);
 }
 
 /* A ready update of the app: one line and the restart, in the sidebar's own type. */
@@ -79,7 +79,7 @@
   align-items: flex-start;
   gap: 4px;
   color: var(--text);
-  font: 500 14px/1.4 var(--font-body);
+  font: 500 var(--size-note)/1.4 var(--font-body);
 }
 
 /* A line about the app's update that needs nothing from the player. */

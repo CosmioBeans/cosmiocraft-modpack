@@ -36,7 +36,7 @@
 }
 
 .address {
-  font: 500 16px/1.4 var(--font-mono);
+  font: 500 var(--size-body)/1.4 var(--font-mono);
   overflow-wrap: anywhere;
 }
 
@@ -44,7 +44,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 17px;
+  font-size: var(--size-large);
   font-weight: 600;
 }
 

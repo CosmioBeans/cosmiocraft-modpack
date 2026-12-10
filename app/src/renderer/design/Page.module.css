@@ -16,7 +16,7 @@
 }
 
 .title {
-  font: 600 44px/1.05 var(--font-display);
+  font: 600 var(--size-title)/1.05 var(--font-display);
 }
 
 .aside {
@@ -55,13 +55,13 @@
 .rowDetail {
   max-width: 46em;
   color: var(--text-2);
-  font-size: 15px;
+  font-size: var(--size-detail);
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
 
 .mono {
-  font: 500 14px/1.5 var(--font-mono);
+  font: 500 var(--size-note)/1.5 var(--font-mono);
 }
 
 .rowAction {

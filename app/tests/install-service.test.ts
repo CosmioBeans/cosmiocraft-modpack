@@ -42,7 +42,9 @@ function makePack() {
       side: 'both',
       status: m.extra ? 'optional' : 'included',
       requires: m.requires,
-      notes: m.extra ? 'An extra.' : '',
+      notes: m.extra ? 'A maintainer note, never shown.' : '',
+      about: m.extra ? 'Adds a thing to try.' : '',
+      about_es: m.extra ? 'Agrega algo para probar.' : '',
     };
   });
   const data = packDataFromTexts(
@@ -155,7 +157,11 @@ describe('installing from the screens', () => {
       problems: [],
     });
     expect(preview.value.extraChoices).toEqual([
-      expect.objectContaining({ slug: 'gamma', note: 'An extra.', chosen: false }),
+      expect.objectContaining({
+        slug: 'gamma',
+        about: { en: 'Adds a thing to try.', es: 'Agrega algo para probar.' },
+        chosen: false,
+      }),
     ]);
 
     const result = await handlers['install:run']({ extras: ['gamma'] });

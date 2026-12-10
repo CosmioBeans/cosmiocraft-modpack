@@ -129,6 +129,8 @@ export const ko: Texts = {
   },
 
   launcher,
+  /** The window's title: the page, then the app. */
+  windowTitle: (page) => `${page} - CosmioCraft`,
   jobs: {
     kinds: {
       install: '팩 설치 중',
@@ -527,6 +529,7 @@ export const ko: Texts = {
     version: '버전',
     fix: '유지 관리',
     cleanup: {
+      listTitle: '찾은 남은 파일',
       name: '오래된 파일 정리',
       about:
         '이전 설치에서 남은 파일을 찾습니다. 다운로드한 릴리스, 도우미 스크립트, 임시 파일, 이전 PowerShell 메뉴, 불필요한 런처 설치 항목이 대상입니다.',
