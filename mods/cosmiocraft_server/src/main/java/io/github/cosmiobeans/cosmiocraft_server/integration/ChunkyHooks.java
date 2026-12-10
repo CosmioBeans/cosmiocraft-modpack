@@ -9,6 +9,10 @@ import org.slf4j.Logger;
 /**
  * Chunky's API. Load this class only when Chunky is installed, and only once the server has started: Chunky creates
  * its API while the server starts and drops it when the server stops.
+ *
+ * <p>Chunky 1.4.23's API is older than Chunky's current source: it has no start event, and its complete event carries
+ * only the world. That event comes whenever a task ends, finished, paused or cancelled alike; the progress event's
+ * {@code complete()} tells a finished task apart.
  */
 public final class ChunkyHooks {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -20,7 +24,7 @@ public final class ChunkyHooks {
         ChunkyAPI api = ChunkyProvider.get().getApi();
         api.onGenerationComplete(event -> {
             if (ServerToolsConfig.LOG_OPTIONAL_MOD_EVENTS.get()) {
-                LOGGER.info("Chunky: finished pregenerating {}", event.world());
+                LOGGER.info("Chunky: the task in {} ended", event.world());
             }
         });
         LOGGER.debug("Chunky API version {}", api.version());
