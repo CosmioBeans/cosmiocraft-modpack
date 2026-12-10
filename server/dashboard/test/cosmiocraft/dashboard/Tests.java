@@ -16,10 +16,16 @@ import java.nio.ByteOrder;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.time.ZoneId;
+import java.time.ZoneOffset;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
@@ -49,12 +55,27 @@ public final class Tests {
             test("Where a player left the game, from their .dat file", () -> savedPlace(root.resolve("place")));
             test("Commands lose control characters and the slash", Tests::cleanCommand);
             test("RCON: log in, an answer in two packets, and a refused password", Tests::rcon);
+            test("RCON: an answer of 4096 three-byte characters, and no larger", Tests::rconLimit);
+            test("RCON: who is online doesn't wait for a slow command", Tests::rconBusy);
+            test("RCON: only commands that read are sent again", Tests::rconNoResend);
             test("The log becomes a logbook", () -> logbook(root.resolve("log")));
+            test("A log begun at midnight carries on the run", () -> midnight(root.resolve("midnight")));
+            test("A log begun by the launcher is a new run", () -> restart(root.resolve("restart")));
+            test("Midnight and a restart while the log is followed", () -> liveRoll(root.resolve("live")));
+            test("Refusals keep the address of every attempt", () -> refusalAddresses(root.resolve("refusals")));
+            test("Paging through events at the same moment", () -> paging(root.resolve("paging")));
+            test("Addresses without their port, IPv4 and IPv6", Tests::addresses);
             test("Why a join was refused", Tests::why);
             test("Accounts from UUIDs, and offline UUIDs", Tests::accounts);
             test("neoforge tps answers", Tests::ticks);
             test("A world backup is a tar.gz with a checksum, and old ones go", () -> backups(root.resolve("backup")));
             test("Passwords and sessions", () -> auth(root.resolve("auth")));
+            test("Sign-in attempts at once from one address", () -> signInRace(root.resolve("race")));
+            test("Changes come only from the dashboard's page", Tests::sameSite);
+            test("server.properties is read as the game reads it", () -> serverProperties(root.resolve("properties")));
+            test("Free memory, ban ends and place names", () -> smallFixes(root.resolve("small")));
+            test("The updater's lock", () -> updateLock(root.resolve("lock")));
+            test("A restart waits for the old game to exit", () -> controlRestart(root.resolve("control")));
             test("server.properties lines are changed in place", Tests::properties);
             test("Names are looked up, addresses never are", Tests::noReverseLookups);
         } finally {
@@ -155,7 +176,7 @@ public final class Tests {
             out.writeByte(0);
         }
         Files.write(world.resolve("playerdata").resolve(uuid + ".dat"), bytes.toByteArray());
-        Players players = new Players(server, world, null);
+        Players players = new Players(server, () -> world, null);
         same(new Players.Place("minecraft:the_nether", 11, 64, -3), players.savedPlace(uuid));
         same("Nether", Players.placeName("minecraft:the_nether"));
         same(null, players.savedPlace(UUID.randomUUID().toString()));
@@ -223,6 +244,14 @@ public final class Tests {
                     } else if (type == 2 && body.equals("list")) {
                         packet(out, id, 0, "There are 0 of a max ");
                         packet(out, id, 0, "of 20 players online: ");
+                    } else if (type == 2 && body.equals("data get big")) {
+                        // The game's largest packet: 4096 characters, of three bytes each in UTF-8.
+                        packet(out, id, 0, "€".repeat(4096));
+                    } else if (type == 2 && body.equals("data get toobig")) {
+                        packet(out, id, 0, "€".repeat(4097));
+                    } else if (type == 2 && body.equals("data get slow")) {
+                        Thread.sleep(1500);
+                        packet(out, id, 0, "slow");
                     } else if (type == 2) {
                         packet(out, id, 0, "\u00a7fSet the time to 1000");
                     } else {
@@ -235,6 +264,103 @@ public final class Tests {
                 return;
             }
         }
+    }
+
+    /** RCON's limits: an answer of 4096 three-byte characters is read, a larger packet is refused. */
+    private static void rconLimit() throws Exception {
+        try (ServerSocket listener = new ServerSocket(0, 5, InetAddress.getLoopbackAddress())) {
+            Thread console = Thread.ofVirtual().start(() -> standInConsole(listener, "right"));
+            int port = listener.getLocalPort();
+            Rcon rcon = new Rcon(() -> new Rcon.Login("127.0.0.1", port, "right"));
+            same("€".repeat(4096), rcon.run("data get big"));
+            try {
+                rcon.run("data get toobig");
+                throw new AssertionError("a packet over the game's limit was read");
+            } catch (Rcon.RconException e) {
+                same("rcon.noAnswer", e.code());
+            }
+            same("There are 0 of a max of 20 players online: ", rcon.run("list"));
+            rcon.close();
+            console.interrupt();
+        }
+    }
+
+    /** While a slow command runs, the question of who is online doesn't wait for it. */
+    private static void rconBusy() throws Exception {
+        try (ServerSocket listener = new ServerSocket(0, 5, InetAddress.getLoopbackAddress())) {
+            Thread console = Thread.ofVirtual().start(() -> standInConsole(listener, "right"));
+            int port = listener.getLocalPort();
+            Rcon rcon = new Rcon(() -> new Rcon.Login("127.0.0.1", port, "right"));
+            same("There are 0 of a max of 20 players online: ", rcon.runIfFree("list", 50));
+            String[] slow = new String[1];
+            Thread t = Thread.ofPlatform().start(() -> {
+                try {
+                    slow[0] = rcon.run("data get slow");
+                } catch (IOException e) {
+                    slow[0] = e.toString();
+                }
+            });
+            Thread.sleep(300);
+            long before = System.nanoTime();
+            same(null, rcon.runIfFree("list", 50));
+            yes(System.nanoTime() - before < 1_000_000_000L, "it didn't wait for the slow command");
+            t.join();
+            same("slow", slow[0]);
+            same("There are 0 of a max of 20 players online: ", rcon.runIfFree("list", 50));
+            rcon.close();
+            console.interrupt();
+        }
+    }
+
+    /**
+     * A console that takes the command and hangs up without an answer: a command that only reads is sent again on a
+     * new connection, one that changes something is not.
+     */
+    private static void rconNoResend() throws Exception {
+        List<String> received = java.util.Collections.synchronizedList(new ArrayList<>());
+        try (ServerSocket listener = new ServerSocket(0, 5, InetAddress.getLoopbackAddress())) {
+            Thread console = Thread.ofVirtual().start(() -> {
+                byte[] buf = new byte[1460];
+                while (!listener.isClosed()) {
+                    try (Socket s = listener.accept()) {
+                        InputStream in = s.getInputStream();
+                        OutputStream out = s.getOutputStream();
+                        int read = in.read(buf, 0, buf.length);
+                        if (read < 12) continue;
+                        int id = ByteBuffer.wrap(buf, 4, 4).order(ByteOrder.LITTLE_ENDIAN).getInt();
+                        packet(out, id, 2, "");
+                        read = in.read(buf, 0, buf.length);
+                        if (read >= 14) received.add(new String(buf, 12, read - 14, StandardCharsets.UTF_8));
+                    } catch (IOException e) {
+                        // next
+                    }
+                }
+            });
+            int port = listener.getLocalPort();
+            Rcon rcon = new Rcon(() -> new Rcon.Login("127.0.0.1", port, "right"));
+            try {
+                rcon.run("kick Tomasz_W");
+                throw new AssertionError("an unanswered kick passed");
+            } catch (Rcon.RconException e) {
+                same("rcon.unknown", e.code());
+            }
+            same(List.of("kick Tomasz_W"), new ArrayList<>(received));
+            received.clear();
+            try {
+                rcon.run("list");
+                throw new AssertionError("an unanswered list passed");
+            } catch (Rcon.RconException e) {
+                same("rcon.noAnswer", e.code());
+            }
+            same(List.of("list", "list"), new ArrayList<>(received));
+            console.interrupt();
+        }
+        yes(Rcon.readOnly("/list"), "list reads");
+        yes(Rcon.readOnly("data get entity Tomasz_W Pos"), "data get reads");
+        yes(Rcon.readOnly("neoforge tps"), "neoforge tps reads");
+        yes(!Rcon.readOnly("ban Tomasz_W"), "ban changes something");
+        yes(!Rcon.readOnly("data merge entity Tomasz_W {}"), "data merge changes something");
+        yes(!Rcon.readOnly("list; stop"), "nothing rides along");
     }
 
     private static void packet(OutputStream out, int id, int type, String body) throws IOException {
@@ -270,7 +396,7 @@ public final class Tests {
         LogBook log = new LogBook(server, ZoneId.of("UTC"));
         log.loadHistory();
         List<String> kinds = new ArrayList<>();
-        List<LogBook.Event> events = log.eventsBefore(0, 100);
+        List<LogBook.Event> events = log.newest(100);
         for (LogBook.Event e : events) kinds.add(e.kind());
         same(List.of("stopped", "left", "death", "advancement", "lag", "scanner", "refused", "refused", "chat", "joined", "started"), kinds);
         same("203.0.113.5", events.get(9).detail().get("address"));
@@ -283,6 +409,301 @@ public final class Tests {
         same(12, log.linesAfter(0, 100).size());
         yes(log.online().isEmpty(), "nobody is online after the server stopped");
         same(null, log.startedAt());
+    }
+
+    private static final String MAIN = "[Server thread/INFO] [net.minecraft.server.MinecraftServer/]: ";
+    private static final String LIST = "[Server thread/INFO] [net.minecraft.server.players.PlayerList/]: ";
+    private static final String LOGIN = "[Server thread/INFO] [net.minecraft.server.network.ServerLoginPacketListenerImpl/]: ";
+    private static final String LAUNCH = "[main/INFO] [cpw.mods.modlauncher.Launcher/MODLAUNCHER]: ModLauncher running: args [--launchTarget, forgeserver]";
+    private static final String DONE = "[Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: Done (48.123s)! For help, type \"help\"";
+    private static final String NEOFORGE = "You are trying to connect to a server that is running NeoForge, but you are not. Please install NeoForge Version: 21.1.267 to connect to this server.";
+
+    /** A line's date and time as the game writes them, some days ago. */
+    private static String at(int daysAgo, String time) {
+        LocalDate day = LocalDate.now(ZoneId.of("UTC")).minusDays(daysAgo);
+        return "[" + day.format(DateTimeFormatter.ofPattern("ddMMMyyyy", Locale.ENGLISH)) + " " + time + "] ";
+    }
+
+    private static long millis(int daysAgo, String time) {
+        return LocalDateTime.of(LocalDate.now(ZoneId.of("UTC")).minusDays(daysAgo), LocalTime.parse(time))
+            .toInstant(ZoneOffset.UTC).toEpochMilli();
+    }
+
+    /** One of the game's dated archives of the log. */
+    private static void archive(Path logs, int daysAgo, int n, List<String> lines) throws IOException {
+        Files.createDirectories(logs);
+        String name = LocalDate.now(ZoneId.of("UTC")).minusDays(daysAgo) + "-" + n + ".log.gz";
+        try (OutputStream out = new GZIPOutputStream(Files.newOutputStream(logs.resolve(name)))) {
+            out.write((String.join("\n", lines) + "\n").getBytes(StandardCharsets.UTF_8));
+        }
+    }
+
+    private static List<String> kinds(List<LogBook.Event> events) {
+        List<String> out = new ArrayList<>();
+        for (LogBook.Event e : events) out.add(e.kind());
+        return out;
+    }
+
+    /**
+     * The game starts a new log at midnight while it runs. Two archives split at midnight and a latest.log are one
+     * run: nobody's session ends and the server didn't stop.
+     */
+    private static void midnight(Path server) throws IOException {
+        Path logs = server.resolve("logs");
+        archive(logs, 3, 1, List.of(
+            at(3, "22:00:00.000") + LAUNCH,
+            at(3, "22:01:00.000") + DONE,
+            at(3, "23:30:00.000") + LIST + "Kim_Lee[/203.0.113.7:50000] logged in with entity id 1 at (1.0, 64.0, 2.0)",
+            at(3, "23:30:00.100") + MAIN + "Kim_Lee joined the game",
+            at(3, "23:40:00.000") + MAIN + "Ana_Souza joined the game"));
+        archive(logs, 2, 1, List.of(
+            at(2, "00:00:01.000") + MAIN + "<Kim_Lee> still here",
+            at(2, "12:00:00.000") + MAIN + "Kim_Lee has made the advancement [Stone Age]"));
+        Files.write(logs.resolve("latest.log"), List.of(
+            at(1, "00:00:02.000") + MAIN + "<Kim_Lee> past midnight again",
+            at(1, "01:00:00.000") + MAIN + "Kim_Lee left the game"), StandardCharsets.UTF_8);
+        LogBook log = new LogBook(server, ZoneId.of("UTC"));
+        log.loadHistory();
+        List<LogBook.Event> events = log.newest(100);
+        same(List.of("left", "chat", "advancement", "chat", "joined", "joined", "started"), kinds(events));
+        same(millis(3, "23:30:00.100"), events.get(0).detail().get("since"));
+        same(millis(3, "22:01:00.000"), log.startedAt());
+        same(Map.of("Ana_Souza", millis(3, "23:40:00.000")), log.online());
+    }
+
+    /** A new log that starts with the launcher is a new run: the run before it ended without a stop. */
+    private static void restart(Path server) throws IOException {
+        Path logs = server.resolve("logs");
+        archive(logs, 3, 1, List.of(
+            at(3, "22:00:00.000") + LAUNCH,
+            at(3, "22:01:00.000") + DONE,
+            at(3, "23:30:00.000") + MAIN + "Kim_Lee joined the game"));
+        Files.write(logs.resolve("latest.log"), List.of(
+            at(2, "08:00:00.000") + LAUNCH,
+            at(2, "08:01:00.000") + DONE), StandardCharsets.UTF_8);
+        LogBook log = new LogBook(server, ZoneId.of("UTC"));
+        log.loadHistory();
+        List<LogBook.Event> events = log.newest(100);
+        same(List.of("started", "stopped", "joined", "started"), kinds(events));
+        same(true, events.get(1).detail().get("unexpected"));
+        same(millis(3, "23:30:00.000"), events.get(1).time());
+        yes(log.online().isEmpty(), "nobody from the old run is online");
+        same(millis(2, "08:01:00.000"), log.startedAt());
+    }
+
+    /** The same, while the dashboard follows latest.log: at midnight sessions go on; at a new run they end. */
+    private static void liveRoll(Path server) throws IOException {
+        Path logs = server.resolve("logs");
+        Files.createDirectories(logs);
+        Path latest = logs.resolve("latest.log");
+        Files.write(latest, List.of(
+            at(2, "22:00:00.000") + LAUNCH,
+            at(2, "22:01:00.000") + DONE,
+            at(2, "23:30:00.000") + MAIN + "Ana_Souza joined the game"), StandardCharsets.UTF_8);
+        LogBook log = new LogBook(server, ZoneId.of("UTC"));
+        log.loadHistory();
+        List<Object> heard = java.util.Collections.synchronizedList(new ArrayList<>());
+        log.listen(heard::add);
+        // Midnight: the game archives the log and begins a shorter one.
+        // (Each file is shorter than the one before, as a new file is when the dashboard next looks.)
+        Files.write(latest, List.of(
+            at(1, "00:00:01.000") + MAIN + "<Ana_Souza> hi there, it is midnight",
+            at(1, "00:00:02.000") + MAIN + "<Ana_Souza> and the log has begun again",
+            at(1, "00:00:03.000") + MAIN + "<Ana_Souza> but the server has not"), StandardCharsets.UTF_8);
+        log.poll();
+        same(List.of("chat", "chat", "chat", "joined", "started"), kinds(log.newest(100)));
+        same(Map.of("Ana_Souza", millis(2, "23:30:00.000")), log.online());
+        // A new run.
+        Files.write(latest, List.of(at(1, "09:00:00.000") + LAUNCH), StandardCharsets.UTF_8);
+        log.poll();
+        same(List.of("stopped", "chat", "chat", "chat", "joined", "started"), kinds(log.newest(100)));
+        yes(log.online().isEmpty(), "the new run has nobody online");
+        yes(heard.stream().anyMatch(o -> o instanceof LogBook.Event e && e.kind().equals("stopped")), "the stop reached the page");
+    }
+
+    /**
+     * Refusals keep the address of each attempt: a client without NeoForge is refused by its profile, with no
+     * address, and the address is on its own "lost connection" line just before or after.
+     */
+    private static void refusalAddresses(Path server) throws IOException {
+        Path logs = server.resolve("logs");
+        Files.createDirectories(logs);
+        String profile = "com.mojang.authlib.GameProfile@1a2b3c[id=0b0e9a6a-53b8-3ad5-9d0d-1b2a6e3f0c11,name=Tomasz_W,properties={}] lost connection: ";
+        Files.write(logs.resolve("latest.log"), List.of(
+            at(1, "09:00:00.000") + DONE,
+            at(1, "10:00:00.000") + LOGIN + profile + NEOFORGE,
+            at(1, "10:00:00.500") + LOGIN + "Tomasz_W (/198.51.100.9:5555) lost connection: Disconnected",
+            at(1, "10:05:00.000") + LOGIN + "Tomasz_W (/198.51.100.10:5555) lost connection: Disconnected",
+            at(1, "10:05:00.400") + LOGIN + profile + NEOFORGE,
+            at(1, "10:10:00.000") + LOGIN + profile + NEOFORGE,
+            at(1, "10:20:00.000") + LIST + "Kim_Lee[/[2001:db8:0:0:0:0:0:1]:5000] logged in with entity id 7 at (1.0, 64.0, 2.0)",
+            at(1, "10:20:00.100") + MAIN + "Kim_Lee joined the game",
+            at(1, "10:30:00.000") + LOGIN + "Wanderer (/192.0.2.50:4000) lost connection: Disconnected",
+            at(1, "10:40:00.000") + LOGIN + "Ferret_99 (/198.51.100.2:1234) lost connection: You are not white-listed on this server!",
+            at(1, "10:41:00.000") + LOGIN + "Ferret_99 (/198.51.100.3:1234) lost connection: You are not white-listed on this server!"),
+            StandardCharsets.UTF_8);
+        LogBook log = new LogBook(server, ZoneId.of("UTC"));
+        log.loadHistory();
+        List<LogBook.Event> events = log.newest(100);
+        same(List.of("refused", "refused", "joined", "refused", "refused", "refused", "started"), kinds(events));
+        same(null, events.get(3).detail().get("address"));
+        same("198.51.100.10", events.get(4).detail().get("address"));
+        same("198.51.100.9", events.get(5).detail().get("address"));
+        same("2001:db8:0:0:0:0:0:1", events.get(2).detail().get("address"));
+
+        Attempts attempts = log.attempts();
+        Map<String, Object> tomasz = attempts.name("tomasz_w");
+        same(3, tomasz.get("refusedCount"));
+        List<String> from = new ArrayList<>();
+        for (Object o : Json.array(tomasz.get("refused"))) from.add((String) Json.object(o).get("address"));
+        same(java.util.Arrays.asList(null, "198.51.100.10", "198.51.100.9"), from);
+        Map<String, Object> nine = attempts.address("198.51.100.9");
+        same(1, nine.get("refused"));
+        same("Tomasz_W", Json.object(Json.array(nine.get("names")).get(0)).get("name"));
+        Map<String, Object> kim = attempts.name("Kim_Lee");
+        same("2001:db8:0:0:0:0:0:1", Json.object(Json.array(kim.get("joinedFrom")).get(0)).get("address"));
+        yes(attempts.joinedFrom("Kim_Lee", "2001:db8:0:0:0:0:0:1"), "Kim joined from there");
+        // A login that ended without a refusal counts once nothing claims it.
+        same(1, attempts.address("192.0.2.50").get("disconnected"));
+        same(null, attempts.address("203.0.113.99"));
+        Json.write(attempts.toJson(10));
+
+        // Needs attention: one item per name and reason, with every address.
+        List<Map<String, Object>> needs = Attention.refusals(log.eventsSince(0), java.util.Set.of(), attempts);
+        same(2, needs.size());
+        Map<String, Object> neo = needs.get(0);
+        same("Tomasz_W", neo.get("player"));
+        same(3, neo.get("count"));
+        List<String> addresses = new ArrayList<>();
+        for (Object o : Json.array(neo.get("addresses"))) addresses.add((String) Json.object(o).get("address"));
+        same(List.of("198.51.100.10", "198.51.100.9"), addresses);
+        same(2, Json.array(needs.get(1).get("addresses")).size());
+        yes(Attention.refusals(log.eventsSince(0), java.util.Set.of("ferret_99"), attempts).stream()
+            .noneMatch(r -> r.get("player").equals("Ferret_99")), "a name on the whitelist now is no longer listed");
+    }
+
+    /** Paging through the logbook never skips events that happened at the same moment. */
+    private static void paging(Path server) {
+        LogBook log = new LogBook(server, ZoneId.of("UTC"));
+        List<LogBook.Event> past = new ArrayList<>();
+        for (int i = 0; i < 5; i++) past.add(new LogBook.Event(0, 1000, LogBook.DASHBOARD, null, "a" + i, Map.of()));
+        for (int i = 0; i < 2; i++) past.add(new LogBook.Event(0, 2000, LogBook.DASHBOARD, null, "b" + i, Map.of()));
+        log.addPast(past);
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        List<LogBook.Event> page = log.newest(3);
+        int pages = 0;
+        while (!page.isEmpty() && pages++ < 10) {
+            for (LogBook.Event e : page) yes(seen.add(e.text()), "seen twice: " + e.text());
+            LogBook.Event oldest = page.get(page.size() - 1);
+            page = log.eventsBefore(oldest.time(), oldest.seq(), 3);
+        }
+        same(7, seen.size());
+        // An event the dashboard no longer keeps: by time, then.
+        same(5, log.eventsBefore(2000, 999_999, 10).size());
+    }
+
+    private static void addresses() {
+        same("203.0.113.7", Net.withoutPort("/203.0.113.7:51234"));
+        same("203.0.113.7", Net.withoutPort("203.0.113.7"));
+        same("2001:db8:0:0:0:0:0:1", Net.withoutPort("/[2001:db8:0:0:0:0:0:1]:51234"));
+        same("2001:db8::1", Net.withoutPort("2001:db8::1"));
+        same(null, Net.withoutPort(null));
+        same(null, Net.withoutPort(" "));
+    }
+
+    /** server.properties is read as the game reads it: UTF-8, or ISO-8859-1 when it isn't valid UTF-8. */
+    private static void serverProperties(Path folder) throws IOException {
+        Files.createDirectories(folder);
+        Path file = folder.resolve("server.properties");
+        Files.write(file, "motd=Café Nord\nlevel-name=../elsewhere\n".getBytes(StandardCharsets.UTF_8));
+        same("Café Nord", ServerProperties.read(file).getProperty("motd"));
+        Files.write(file, "motd=Café Nord\n".getBytes(StandardCharsets.ISO_8859_1));
+        same("Café Nord", ServerProperties.read(file).getProperty("motd"));
+        Files.write(file, "motd=Caf\\u00e9 Nord\n".getBytes(StandardCharsets.US_ASCII));
+        same("Café Nord", ServerProperties.read(file).getProperty("motd"));
+        Files.write(file, "level-name=../elsewhere\n".getBytes(StandardCharsets.US_ASCII));
+        same("world", new ServerProperties(folder).worldName());
+        same(0, ServerProperties.read(folder.resolve("missing")).size());
+    }
+
+    private static void smallFixes(Path folder) throws IOException {
+        Files.createDirectories(folder);
+        Path meminfo = folder.resolve("meminfo");
+        Files.writeString(meminfo, "MemTotal:       16000000 kB\nMemFree:          100000 kB\nMemAvailable:    8000000 kB\n");
+        same(8000000L * 1024, Machine.memAvailable(meminfo));
+        same(-1L, Machine.memAvailable(folder.resolve("none")));
+        same(LocalDateTime.of(2026, 12, 31, 18, 0).toInstant(ZoneOffset.UTC).toEpochMilli(),
+            Players.banEnd("2026-12-31 18:00:00 +0000"));
+        same(null, Players.banEnd("forever"));
+        same(null, Players.banEnd("soon"));
+        same("Mars orbit", Players.placeName("northstar:mars_orbit"));
+    }
+
+    /** The updater's lock: nothing starts, stops or backs up while it holds it, and a stale one doesn't count. */
+    private static void updateLock(Path server) throws IOException {
+        Files.createDirectories(server);
+        UpdateLock lock = new UpdateLock(server);
+        yes(!lock.running(), "no lock, no update");
+        Path folder = server.resolve("cosmiocraft").resolve("lock");
+        Files.createDirectories(folder);
+        yes(lock.running(), "a lock without a pid counts while it is new");
+        Files.writeString(folder.resolve("pid"), ProcessHandle.current().pid() + "\n");
+        yes(lock.running(), "a lock whose process runs");
+        try {
+            lock.refuse();
+            throw new AssertionError("an action went ahead during an update");
+        } catch (RequestError e) {
+            same("update.running", e.problem().code());
+        }
+        long gone = 4_000_000_000L;
+        while (ProcessHandle.of(gone).isPresent()) gone++;
+        Files.writeString(folder.resolve("pid"), gone + "\n");
+        yes(!lock.running(), "a lock whose process has gone is stale");
+    }
+
+    /**
+     * A restart without systemd waits until the old game has exited before it starts the new one, and is recorded
+     * with the address it came from.
+     */
+    private static void controlRestart(Path server) throws Exception {
+        Files.createDirectories(server.resolve("cosmiocraft"));
+        Files.writeString(server.resolve("server.properties"), "level-name=world\n");
+        Files.writeString(server.resolve("cosmiocraft").resolve("settings.conf"),
+            "WARN_SECONDS=0\nSTART_COMMAND=echo started> started.txt\n");
+        Config config = new Config(server);
+        Files.createDirectories(config.data);
+        LogBook log = new LogBook(server, ZoneId.of("UTC"));
+        ActionNotes notes = new ActionNotes(config.data, log);
+        List<String> commands = java.util.Collections.synchronizedList(new ArrayList<>());
+        int[] checks = {0};
+        boolean[] overlap = {false};
+        Control control = new Control(config, c -> {
+            commands.add(c);
+            return "";
+        }, notes, new UpdateLock(server), () -> {
+            if (Files.exists(server.resolve("started.txt"))) overlap[0] = true;
+            return ++checks[0] < 3;
+        });
+        control.begin("restart", true, null, "203.0.113.7");
+        for (int i = 0; i < 100 && control.status().containsKey("doing"); i++) Thread.sleep(100);
+        yes(!control.status().containsKey("doing"), "the restart finished: " + control.status());
+        same(List.of("stop"), commands);
+        yes(!overlap[0], "the new game started only after the old one had exited");
+        same(3, checks[0]);
+        for (int i = 0; i < 50 && !Files.exists(server.resolve("started.txt")); i++) Thread.sleep(100);
+        yes(Files.exists(server.resolve("started.txt")), "the start command ran");
+        List<LogBook.Event> saved = ActionNotes.read(config.data.resolve("actions.tsv"), 0);
+        same(1, saved.size());
+        same("restarted", saved.get(0).detail().get("what"));
+        same("203.0.113.7", saved.get(0).detail().get("from"));
+
+        Files.createDirectories(server.resolve("cosmiocraft").resolve("lock"));
+        try {
+            control.begin("start", false, null, null);
+            throw new AssertionError("a start went ahead during an update");
+        } catch (RequestError e) {
+            same("update.running", e.problem().code());
+        }
     }
 
     private static void why() {
@@ -329,7 +750,7 @@ public final class Tests {
         Files.createDirectories(server.resolve("cosmiocraft"));
         Files.writeString(server.resolve("cosmiocraft").resolve("dashboard.conf"), "KEEP_WORLD_BACKUPS=2\n");
         Config config = new Config(server);
-        Backups backups = new Backups(config, ZoneId.of("UTC"), "world");
+        Backups backups = new Backups(config, ZoneId.of("UTC"), () -> "world");
         Files.createDirectories(config.worldBackups);
         Files.writeString(config.worldBackups.resolve("world-2020-01-01-0000.tar.gz"), "old");
         Files.writeString(config.worldBackups.resolve("world-2020-01-02-0000.tar.gz"), "old");
@@ -401,7 +822,7 @@ public final class Tests {
 
     // ---- logging in ----------------------------------------------------------------------------------------------
 
-    private static void auth(Path data) throws IOException {
+    private static void auth(Path data) throws Exception {
         Files.createDirectories(data);
         Auth auth = new Auth(data);
         yes(!auth.hasPassword(), "no password at first");
@@ -420,11 +841,76 @@ public final class Tests {
         auth.setPassword("another long password".toCharArray());
         yes(!auth.valid(again), "a new password ends every session");
 
-        for (int i = 0; i < 5; i++) auth.failed("192.0.2.1");
-        yes(auth.waitFor("192.0.2.1") > 0, "five wrong passwords mean a wait");
-        same(0L, auth.waitFor("192.0.2.2"));
-        auth.succeeded("192.0.2.1");
-        same(0L, auth.waitFor("192.0.2.1"));
+        // Signing in, with a cheap hash so the test is quick (the iterations are read from the file).
+        quickPassword(data, "right password here");
+        same(Auth.Outcome.WRONG, auth.signIn("192.0.2.1", "wrong".toCharArray()).outcome());
+        same(Auth.Outcome.OK, auth.signIn("192.0.2.1", "right password here".toCharArray()).outcome());
+        for (int i = 0; i < 4; i++) same(Auth.Outcome.WRONG, auth.signIn("192.0.2.1", "wrong".toCharArray()).outcome());
+        same(Auth.Outcome.LOCKED, auth.signIn("192.0.2.1", "wrong".toCharArray()).outcome());
+        Auth.SignIn waiting = auth.signIn("192.0.2.1", "right password here".toCharArray());
+        same(Auth.Outcome.WAIT, waiting.outcome());
+        yes(waiting.waitMs() > 0, "the wait has a length");
+        same(Auth.Outcome.OK, auth.signIn("192.0.2.2", "right password here".toCharArray()).outcome());
+        same(Auth.Outcome.WRONG, auth.signIn("192.0.2.3", null).outcome());
+    }
+
+    /** Twenty wrong passwords at once from one address: no more than five are checked before the wait begins. */
+    private static void signInRace(Path data) throws Exception {
+        Files.createDirectories(data);
+        quickPassword(data, "right password here");
+        Auth auth = new Auth(data);
+        List<Auth.Outcome> outcomes = java.util.Collections.synchronizedList(new ArrayList<>());
+        java.util.concurrent.CountDownLatch go = new java.util.concurrent.CountDownLatch(1);
+        List<Thread> threads = new ArrayList<>();
+        for (int i = 0; i < 20; i++) {
+            threads.add(Thread.ofPlatform().start(() -> {
+                try {
+                    go.await();
+                } catch (InterruptedException e) {
+                    return;
+                }
+                outcomes.add(auth.signIn("198.51.100.4", "wrong guess".toCharArray()).outcome());
+            }));
+        }
+        go.countDown();
+        for (Thread t : threads) t.join();
+        long checked = outcomes.stream().filter(o -> o == Auth.Outcome.WRONG || o == Auth.Outcome.LOCKED).count();
+        yes(checked <= 5, "at most five passwords checked: " + outcomes);
+        yes(outcomes.stream().filter(o -> o == Auth.Outcome.LOCKED).count() <= 1, "one lockout: " + outcomes);
+        same(20, outcomes.size());
+        // The rest were turned away without a check.
+        yes(outcomes.stream().allMatch(o -> o != Auth.Outcome.OK), "no wrong password got in");
+    }
+
+    private static void quickPassword(Path data, String password) throws Exception {
+        byte[] salt = "0123456789abcdef".getBytes(StandardCharsets.US_ASCII);
+        Files.writeString(data.resolve("password"), "pbkdf2-sha256$1000$" + java.util.Base64.getEncoder().encodeToString(salt)
+            + "$" + Auth.hash(password.toCharArray(), salt, 1000) + "\n");
+    }
+
+    /** A change must carry the page's header and come from the same site. */
+    private static void sameSite() {
+        com.sun.net.httpserver.Headers h = new com.sun.net.httpserver.Headers();
+        h.add("X-Dashboard", "1");
+        h.add("Sec-Fetch-Site", "same-origin");
+        h.add("Origin", "https://dashboard.test:8443");
+        h.add("Host", "dashboard.test:8443");
+        yes(Web.sameSite(h), "the page's own request");
+        com.sun.net.httpserver.Headers noHeader = new com.sun.net.httpserver.Headers();
+        noHeader.putAll(h);
+        noHeader.remove("X-Dashboard");
+        yes(!Web.sameSite(noHeader), "without the page's header");
+        com.sun.net.httpserver.Headers cross = new com.sun.net.httpserver.Headers();
+        cross.putAll(h);
+        cross.set("Sec-Fetch-Site", "cross-site");
+        yes(!Web.sameSite(cross), "from another site");
+        com.sun.net.httpserver.Headers origin = new com.sun.net.httpserver.Headers();
+        origin.putAll(h);
+        origin.set("Origin", "https://elsewhere.test");
+        yes(!Web.sameSite(origin), "from another origin");
+        com.sun.net.httpserver.Headers old = new com.sun.net.httpserver.Headers();
+        old.add("X-Dashboard", "1");
+        yes(Web.sameSite(old), "a browser that sends neither Origin nor Sec-Fetch-Site, with the header");
     }
 
     private static void properties() {

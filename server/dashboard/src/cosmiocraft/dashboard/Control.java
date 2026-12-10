@@ -7,27 +7,32 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
+import java.util.function.BooleanSupplier;
 
 /**
  * Starting, stopping and restarting the server. With a system service (SERVICE in dashboard.conf) it asks systemd,
  * which the installer allows for the server's account and this one service only. Without one it uses the updater's
  * START_COMMAND and STOP_COMMAND, and the game's own "stop" when there's no stop command. A stop or restart warns the
- * players first, for the updater's WARN_SECONDS.
+ * players first, for the updater's WARN_SECONDS. Nothing starts or stops while the updater runs. Every start, stop and
+ * restart is recorded, with the address it was asked from, whether it worked or not.
  */
 public final class Control {
-    public interface Console {
-        String run(String command) throws IOException;
-    }
+    /** How long a stop may take before a restart gives up on starting the server again. */
+    private static final long STOP_WAIT_MS = 600_000;
 
     private final Config config;
-    private final Console console;
-    private final LogBook log;
+    private final Rcon.Console console;
+    private final ActionNotes notes;
+    private final UpdateLock update;
+    private final BooleanSupplier gameUp;
     private volatile String doing;
     private volatile long doingSince;
     private volatile long due;
     private volatile Problem lastError;
     private volatile Notices notices = Notices.ENGLISH;
     private Thread worker;
+    private String from;
+    private String cancelledFrom;
 
     /**
      * What the players read in the chat before a stop or restart, in the language of the page that asked for it.
@@ -47,10 +52,13 @@ public final class Control {
         }
     }
 
-    public Control(Config config, Console console, LogBook log) {
+    /** gameUp: whether the game's process is still there or its console still answers. */
+    public Control(Config config, Rcon.Console console, ActionNotes notes, UpdateLock update, BooleanSupplier gameUp) {
         this.config = config;
         this.console = console;
-        this.log = log;
+        this.notes = notes;
+        this.update = update;
+        this.gameUp = gameUp;
     }
 
     public boolean canStart() {
@@ -79,30 +87,35 @@ public final class Control {
         return m;
     }
 
-    /** Starts one of start, stop or restart in the background. Throws when it can't start that now. */
-    public synchronized void begin(String action, boolean running, Notices notices) throws Players.ActionException {
+    /**
+     * Starts one of start, stop or restart in the background. Throws when it can't start that now. from: the address
+     * the request came from, for the record.
+     */
+    public synchronized void begin(String action, boolean running, Notices notices, String from) throws RequestError {
         if (doing != null) {
-            throw new Players.ActionException("control.busy", "Another start, stop or restart is in progress.",
-                "doing", doing);
+            throw new RequestError("control.busy", "Another start, stop or restart is in progress.", "doing", doing);
         }
         switch (action) {
             case "start" -> {
-                if (running) throw new Players.ActionException("control.running", "The server is already running.");
+                if (running) throw new RequestError("control.running", "The server is already running.");
                 if (!canStart()) {
-                    throw new Players.ActionException("control.noStart", "No way to start this server is configured: "
+                    throw new RequestError("control.noStart", "No way to start this server is configured: "
                         + "no system service, and START_COMMAND in cosmiocraft/settings.conf is empty.");
                 }
             }
             case "stop", "restart" -> {
-                if (!running) throw new Players.ActionException("server.stopped", "The server is not running.");
+                if (!running) throw new RequestError("server.stopped", "The server is not running.");
                 if (action.equals("restart") && !canStart()) {
-                    throw new Players.ActionException("control.noRestart", "No way to start this server again is "
+                    throw new RequestError("control.noRestart", "No way to start this server again is "
                         + "configured: no system service, and START_COMMAND in cosmiocraft/settings.conf is empty.");
                 }
             }
             default -> throw Players.unknownAction();
         }
+        update.refuse();
         this.notices = notices == null ? Notices.ENGLISH : notices;
+        this.from = from;
+        this.cancelledFrom = null;
         doing = switch (action) {
             case "start" -> "starting";
             case "stop" -> "stopping";
@@ -113,14 +126,17 @@ public final class Control {
         worker = Thread.ofVirtual().name("control").start(() -> work(action));
     }
 
-    /** Calls off a stop or restart that is still warning the players. */
-    public synchronized boolean cancel() {
+    /** Calls off a stop or restart that is still warning the players. from: the address that asked. */
+    public synchronized boolean cancel(String from) {
         if (doing == null || due == 0 || System.currentTimeMillis() >= due || worker == null) return false;
+        cancelledFrom = from;
         worker.interrupt();
         return true;
     }
 
     private void work(String action) {
+        Map<String, Object> detail = new LinkedHashMap<>();
+        if (from != null) detail.put("from", from);
         try {
             if (!action.equals("start")) {
                 warn(action);
@@ -128,12 +144,17 @@ public final class Control {
             }
             switch (action) {
                 case "start" -> start();
-                case "stop" -> stop();
+                case "stop" -> {
+                    stop();
+                    waitUntilDown();
+                }
                 default -> {
                     if (!config.service.isEmpty()) {
                         systemctl("restart");
                     } else {
+                        // The old game must be gone before the new one starts: two on one world damage it.
                         stop();
+                        waitUntilDown();
                         start();
                     }
                 }
@@ -143,11 +164,17 @@ public final class Control {
                 case "stop" -> "stopped";
                 default -> "restarted";
             };
-            log.note(LogBook.DASHBOARD, null, "Server " + what + " from the dashboard", Map.of("what", what));
+            notes.note(null, what, "Server " + what + " from the dashboard", detail);
         } catch (InterruptedException e) {
             say(english(notices.cancelled(), action));
+            Map<String, Object> d = new LinkedHashMap<>();
+            if (cancelledFrom != null) d.put("from", cancelledFrom);
+            notes.note(null, action + "Cancelled", "Server " + action + " cancelled from the dashboard", d);
         } catch (IOException e) {
             lastError = Problem.of(e);
+            detail.put("problem", lastError.toJson());
+            notes.note(null, action + "Failed", "Server " + action + " from the dashboard failed: " + e.getMessage(),
+                detail);
         } finally {
             synchronized (this) {
                 doing = null;
@@ -200,7 +227,24 @@ public final class Control {
         } else if (!config.stopCommand.isEmpty()) {
             shell(config.stopCommand, true);
         } else {
-            console.run("stop");
+            try {
+                console.run("stop");
+            } catch (Problem p) {
+                // The game may close the console before it answers "stop".
+                if (!p.code().equals("rcon.unknown")) throw p;
+            }
+        }
+    }
+
+    /** Without systemd, which waits itself: waits until the game has exited, ten minutes at most. */
+    private void waitUntilDown() throws IOException, InterruptedException {
+        if (!config.service.isEmpty()) return;
+        long until = System.currentTimeMillis() + STOP_WAIT_MS;
+        while (gameUp.getAsBoolean()) {
+            if (System.currentTimeMillis() > until) {
+                throw new Problem("control.stopTimeout", "The server was still running ten minutes after the stop.");
+            }
+            Thread.sleep(1000);
         }
     }
 
@@ -220,8 +264,7 @@ public final class Control {
 
     /** Runs one of the updater's commands in the server folder, the way the updater does. */
     private void shell(String command, boolean wait) throws IOException {
-        boolean windows = System.getProperty("os.name").toLowerCase(Locale.ROOT).startsWith("windows");
-        List<String> cmd = windows ? List.of("cmd.exe", "/c", command) : List.of("/bin/sh", "-c", command);
+        List<String> cmd = Machine.WINDOWS ? List.of("cmd.exe", "/c", command) : List.of("/bin/sh", "-c", command);
         ProcessBuilder pb = new ProcessBuilder(cmd).directory(config.server.toFile());
         pb.redirectErrorStream(true);
         if (!wait) {

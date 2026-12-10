@@ -81,6 +81,24 @@ public final class Config {
         keepWorldBackups = whole(conf, "KEEP_WORLD_BACKUPS", 1, 1000);
     }
 
+    /**
+     * How the owner runs one of the dashboard's own commands (password, setup) on this server: with a system service,
+     * the installer's password command (as root) or the release's dashboard.sh; on Windows, dashboard.bat; otherwise
+     * the server folder's dashboard.sh. Never "java -jar": the launchers pick the right Java and working folder.
+     */
+    public String dashboardCommand(String what) {
+        if (!service.isEmpty() && what.equals("password")) return service + "-dashboard-password";
+        if (Machine.WINDOWS) return "dashboard.bat " + what;
+        if (!service.isEmpty()) return "bash cosmiocraft/release/server/dashboard.sh --server-dir . " + what;
+        return "./dashboard.sh " + what;
+    }
+
+    /** How the owner updates this server. */
+    public String updateCommand() {
+        if (!service.isEmpty()) return service + "-update";
+        return Machine.WINDOWS ? "update.bat" : "./update.sh";
+    }
+
     private Path folder(String value) {
         Path p = Path.of(value.trim());
         return (p.isAbsolute() ? p : server.resolve(p)).normalize();

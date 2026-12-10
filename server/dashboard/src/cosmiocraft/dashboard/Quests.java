@@ -13,6 +13,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Supplier;
 
 /**
  * FTB Teams parties and their FTB Quests progress: the quest book from config/ftbquests/quests/, the parties from
@@ -25,9 +26,10 @@ public final class Quests {
     public record Team(String id, String name, String color, boolean party, List<String> members) {}
 
     private final Path server;
-    private final Path world;
+    /** The world's folder, by server.properties' level-name as it is now. */
+    private final Supplier<Path> world;
 
-    public Quests(Path server, Path world) {
+    public Quests(Path server, Supplier<Path> world) {
         this.server = server;
         this.world = world;
     }
@@ -91,7 +93,7 @@ public final class Quests {
     }
 
     private Set<String> completed(String teamId) {
-        Path file = world.resolve("ftbquests").resolve(teamId + ".snbt");
+        Path file = world.get().resolve("ftbquests").resolve(teamId + ".snbt");
         Set<String> out = new LinkedHashSet<>();
         Object data = readSnbt(file);
         for (String id : Json.object(Json.object(data).get("completed")).keySet()) out.add(id.toUpperCase());
@@ -100,7 +102,7 @@ public final class Quests {
 
     List<Team> teams() {
         List<Team> out = new ArrayList<>();
-        Path dir = world.resolve("ftbteams").resolve("party");
+        Path dir = world.get().resolve("ftbteams").resolve("party");
         if (!Files.isDirectory(dir)) return out;
         try (DirectoryStream<Path> files = Files.newDirectoryStream(dir, "*.snbt")) {
             for (Path f : files) {

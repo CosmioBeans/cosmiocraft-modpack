@@ -8,18 +8,39 @@ import java.net.Socket;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.charset.StandardCharsets;
+import java.util.Locale;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.Supplier;
+import java.util.regex.Pattern;
 
 /**
  * The game's remote console (RCON), on this machine only. One connection, one command at a time; it reconnects when
  * the server has restarted. The password comes from server.properties each time it connects.
+ *
+ * <p>A command whose exchange fails is sent again on a new connection only when it just reads (list, data get,
+ * neoforge tps and the like): any other may already have run, and running a kick or a ban twice is worse than an
+ * error. So that a connection left from before a restart of the server doesn't fail such a command, one that has been
+ * idle a while is replaced before a command that changes something.
  */
 public final class Rcon implements AutoCloseable {
     private static final int LOGIN = 3;
     private static final int COMMAND = 2;
     /** The game answers a request type it doesn't know with one packet, which marks the end of a long answer. */
     private static final int MARKER = 200;
-    private static final int MAX_PACKET = 4096 + 14;
+    /**
+     * The game splits an answer into packets of 4096 characters and sends each as UTF-8: up to three bytes a
+     * character (a character outside the BMP is two Java characters of four bytes in all).
+     */
+    static final int MAX_BODY = 4096 * 3;
+    /** A packet's length field counts the id, the type, the body and two zero bytes. */
+    static final int MAX_PACKET = MAX_BODY + 10;
+    /** A connection idle longer than this is replaced before a command that changes something. */
+    private static final long IDLE_MS = 5_000;
+    /** Commands that only read: sent again on a new connection when their exchange fails. */
+    private static final Pattern READ_ONLY = Pattern.compile(
+        "(list|list uuids|seed|banlist|banlist (players|ips)|whitelist list|data get .*|neoforge tps.*|forge tps.*"
+            + "|time query \\w+|help.*|spark tps|spark health.*)");
 
     public record Login(String host, int port, String password) {}
 
@@ -32,29 +53,78 @@ public final class Rcon implements AutoCloseable {
         }
     }
 
+    /** Something that runs a console command: RCON, or a stand-in in the tests. */
+    public interface Console {
+        String run(String command) throws IOException;
+    }
+
     private final Supplier<Login> login;
+    private final ReentrantLock lock = new ReentrantLock();
     private Socket socket;
     private DataInputStream in;
     private OutputStream out;
     private int nextId = 1;
+    private long usedAt;
 
     public Rcon(Supplier<Login> login) {
         this.login = login;
     }
 
-    /** Runs one command and returns what it printed, without the game's colour codes. */
-    public synchronized String run(String command) throws IOException {
+    /** Whether a command only reads, so that sending it twice does no harm. */
+    static boolean readOnly(String command) {
+        return READ_ONLY.matcher(cleanCommand(command).toLowerCase(Locale.ROOT).replaceAll("\\s+", " ")).matches();
+    }
+
+    /** Runs one command and returns what it printed, without the game's colour codes. Waits while another runs. */
+    public String run(String command) throws IOException {
+        lock.lock();
+        try {
+            return runLocked(command);
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    /**
+     * Runs one command unless another is still running after {@code waitMs}: then null, at once. For the questions
+     * every page asks (who is online), which can do with the last answer rather than wait for a slow command.
+     */
+    public String runIfFree(String command, long waitMs) throws IOException {
+        try {
+            if (!lock.tryLock(waitMs, TimeUnit.MILLISECONDS)) return null;
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return null;
+        }
+        try {
+            return runLocked(command);
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    private String runLocked(String command) throws IOException {
         String clean = cleanCommand(command);
         if (clean.isEmpty()) throw new RconException("command.empty", "Empty command.", false);
+        boolean again = readOnly(clean);
+        if (!again && socket != null && System.currentTimeMillis() - usedAt > IDLE_MS) close();
         for (int attempt = 0; ; attempt++) {
+            boolean sent = false;
             try {
                 if (socket == null) connect();
-                return strip(exchange(clean));
+                sent = true;
+                String answer = strip(exchange(clean));
+                usedAt = System.currentTimeMillis();
+                return answer;
             } catch (RconException e) {
                 close();
                 throw e;
             } catch (IOException e) {
                 close();
+                if (sent && !again) {
+                    throw new RconException("rcon.unknown", "RCON stopped responding after the command was sent: "
+                        + e.getMessage() + ". The command may have run.", true, "detail", String.valueOf(e.getMessage()));
+                }
                 // A connection left over from before a restart fails once; a new one works.
                 if (attempt == 1) {
                     throw new RconException("rcon.noAnswer", "RCON is not responding: " + e.getMessage(), true,
@@ -62,10 +132,6 @@ public final class Rcon implements AutoCloseable {
                 }
             }
         }
-    }
-
-    public synchronized boolean connected() {
-        return socket != null;
     }
 
     private void connect() throws IOException {
@@ -143,17 +209,22 @@ public final class Rcon implements AutoCloseable {
     }
 
     @Override
-    public synchronized void close() {
-        if (socket != null) {
-            try {
-                socket.close();
-            } catch (IOException ignored) {
-                // already gone
+    public void close() {
+        lock.lock();
+        try {
+            if (socket != null) {
+                try {
+                    socket.close();
+                } catch (IOException ignored) {
+                    // already gone
+                }
             }
+            socket = null;
+            in = null;
+            out = null;
+        } finally {
+            lock.unlock();
         }
-        socket = null;
-        in = null;
-        out = null;
     }
 
     /** One line, without control characters (a new line would be a second command), and without a leading slash. */

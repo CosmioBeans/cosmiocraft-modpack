@@ -13,9 +13,12 @@ import java.security.SecureRandom;
 import java.util.Arrays;
 import java.util.Base64;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.Semaphore;
 import javax.crypto.SecretKeyFactory;
 import javax.crypto.spec.PBEKeySpec;
 
@@ -24,17 +27,30 @@ import javax.crypto.spec.PBEKeySpec;
  * (cosmiocraft/dashboard/password, readable by the server's account only); the owner sets it on the server with the
  * dashboard's "password" command. A session is a random token in a cookie; the dashboard keeps only its SHA-256, so
  * the sessions file can't be used to log in.
+ *
+ * <p>Signing in takes one attempt at a time from each address: a second one while the first is still being checked
+ * is turned away, so the wait after five wrong passwords can't be outrun by sending many at once. Only a few checks
+ * run at the same time in all, as each takes the processor for a moment.
  */
 public final class Auth {
     private static final int ITERATIONS = 600_000;
     private static final long SESSION_MS = 30L * 24 * 3_600_000;
+    private static final int FREE_TRIES = 5;
     private static final SecureRandom RANDOM = new SecureRandom();
+
+    /** How a sign-in went. LOCKED: wrong, and the address must now wait before it tries again. */
+    public enum Outcome { OK, WRONG, LOCKED, WAIT, BUSY, NO_PASSWORD }
+
+    /** An outcome, and for WAIT how long, in milliseconds. */
+    public record SignIn(Outcome outcome, long waitMs) {}
 
     private final Path passwordFile;
     private final Path sessionsFile;
     /** SHA-256 of the token (base64) to when the session ends. */
     private final Map<String, Long> sessions = new ConcurrentHashMap<>();
     private final Map<String, long[]> failures = new HashMap<>();
+    private final Set<String> checking = new HashSet<>();
+    private final Semaphore checks = new Semaphore(4);
 
     public Auth(Path data) {
         this.passwordFile = data.resolve("password");
@@ -130,24 +146,50 @@ public final class Auth {
 
     // ---- logging in ---------------------------------------------------------------------------------------------
 
+    /** One sign-in attempt from an address. */
+    public SignIn signIn(String address, char[] password) {
+        synchronized (this) {
+            long wait = waitFor(address);
+            if (wait > 0) return new SignIn(Outcome.WAIT, wait);
+            if (checking.contains(address) || !checks.tryAcquire()) return new SignIn(Outcome.BUSY, 0);
+            checking.add(address);
+        }
+        try {
+            if (!hasPassword()) return new SignIn(Outcome.NO_PASSWORD, 0);
+            boolean right = password != null && check(password);
+            synchronized (this) {
+                if (right) {
+                    failures.remove(address);
+                    return new SignIn(Outcome.OK, 0);
+                }
+                return new SignIn(failed(address) ? Outcome.LOCKED : Outcome.WRONG, 0);
+            }
+        } finally {
+            synchronized (this) {
+                checking.remove(address);
+                checks.release();
+            }
+        }
+    }
+
     /** How long someone at this address must wait before trying again, in milliseconds; 0 when they can try now. */
-    public synchronized long waitFor(String address) {
+    synchronized long waitFor(String address) {
         long[] f = failures.get(address);
         if (f == null) return 0;
         return Math.max(0, f[1] - System.currentTimeMillis());
     }
 
-    /** Counts a wrong password: after five, each further try waits longer, up to fifteen minutes. */
-    public synchronized void failed(String address) {
+    /**
+     * Counts a wrong password: after five, each further try waits longer, up to fifteen minutes. Returns whether this
+     * one began the wait.
+     */
+    private boolean failed(String address) {
         long now = System.currentTimeMillis();
         long[] f = failures.computeIfAbsent(address, a -> new long[2]);
         f[0]++;
-        if (f[0] >= 5) f[1] = now + Math.min(15 * 60_000L, 1000L << Math.min(20, f[0] - 4));
+        if (f[0] >= FREE_TRIES) f[1] = now + Math.min(15 * 60_000L, 1000L << Math.min(20, f[0] - FREE_TRIES + 1));
         if (failures.size() > 10_000) failures.clear();
-    }
-
-    public synchronized void succeeded(String address) {
-        failures.remove(address);
+        return f[0] == FREE_TRIES;
     }
 
     /** Opens a session and returns its token, for the cookie. */

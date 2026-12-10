@@ -1,5 +1,6 @@
 package cosmiocraft.dashboard;
 
+import com.sun.net.httpserver.Headers;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 import com.sun.net.httpserver.HttpsConfigurator;
@@ -14,6 +15,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -142,14 +144,14 @@ public final class Web {
     private void api(HttpExchange x, String route) throws IOException {
         x.getResponseHeaders().set("Cache-Control", "no-store");
         String method = x.getRequestMethod();
-        if (method.equals("POST") && !sameSite(x)) {
+        if (method.equals("POST") && !sameSite(x.getRequestHeaders())) {
             send(x, 403, new Problem("request.origin", "The request did not come from the dashboard's page.").toJson());
             return;
         }
         String address = x.getRemoteAddress().getAddress().getHostAddress();
 
         if (route.equals("session") && method.equals("GET")) {
-            send(x, 200, Map.of("loggedIn", loggedIn(x), "hasPassword", d.auth.hasPassword(), "name", d.serverName()));
+            send(x, 200, d.session(loggedIn(x)));
             return;
         }
         if (route.equals("login") && method.equals("POST")) {
@@ -169,9 +171,19 @@ public final class Web {
                 }
                 case "GET state" -> send(x, 200, d.sidebar());
                 case "GET overview" -> send(x, 200, d.overview());
-                case "GET events" -> send(x, 200, d.events(number(query(x).get("before"))));
+                case "GET events" -> {
+                    Map<String, String> q = query(x);
+                    send(x, 200, d.events(number(q.get("before")), number(q.get("seq"))));
+                }
+                case "GET attempts" -> {
+                    Map<String, String> q = query(x);
+                    send(x, 200, d.attempts(blankless(q.get("address")), blankless(q.get("name"))));
+                }
                 case "GET players" -> send(x, 200, d.playersPage());
-                case "GET console" -> send(x, 200, d.consolePage(number(query(x).get("after"))));
+                case "GET console" -> {
+                    Map<String, String> q = query(x);
+                    send(x, 200, d.consolePage(number(q.get("after")), number(q.get("run"))));
+                }
                 case "GET backups" -> send(x, 200, d.backupsPage());
                 case "GET health" -> send(x, 200, d.healthPage("1".equals(query(x).get("fresh"))));
                 case "GET stream" -> stream(x);
@@ -186,56 +198,50 @@ public final class Web {
                     String name = Json.string(b.get("name"));
                     String action = Json.string(b.get("action"));
                     if (name == null || action == null) {
-                        throw new Players.ActionException("request.incomplete", "The request needs a name and an action.");
+                        throw new RequestError("request.incomplete", "The request needs a name and an action.");
                     }
                     Players.Done done = switch (action) {
-                        case "add" -> d.addPlayer(name.strip(), !"none".equals(Json.string(b.get("account"))));
-                        case "remove" -> d.removePlayer(name.strip());
-                        default -> d.act(name.strip(), action, Json.string(b.get("reason")));
+                        case "add" -> d.addPlayer(name.strip(), !"none".equals(Json.string(b.get("account"))), address);
+                        case "remove" -> d.removePlayer(name.strip(), address);
+                        default -> d.act(name.strip(), action, Json.string(b.get("reason")), address);
                     };
                     send(x, 200, done.toJson());
                 }
                 case "POST console" -> {
                     String command = Json.string(body(x).get("command"));
                     if (command == null || Rcon.cleanCommand(command).isEmpty()) {
-                        throw new Players.ActionException("command.empty", "Empty command.");
+                        throw new RequestError("command.empty", "Empty command.");
                     }
                     try {
-                        send(x, 200, Map.of("answer", d.command(command)));
+                        send(x, 200, Map.of("answer", d.command(command, address)));
                     } catch (IOException e) {
-                        throw Players.ActionException.of(e);
+                        throw RequestError.of(e);
                     }
                 }
                 case "POST server" -> {
                     Map<String, Object> b = body(x);
                     String action = Json.string(b.get("action"));
                     if ("cancel".equals(action)) {
-                        send(x, 200, Map.of("done", d.control.cancel()));
+                        send(x, 200, Map.of("done", d.cancel(address)));
                     } else {
-                        d.control.begin(action == null ? "" : action, d.running(),
-                            Control.Notices.of(Json.string(b.get("soon")), Json.string(b.get("cancelled"))));
+                        d.control(action == null ? "" : action,
+                            Control.Notices.of(Json.string(b.get("soon")), Json.string(b.get("cancelled"))), address);
                         send(x, 200, Map.of("done", true));
                     }
                 }
                 case "POST backups" -> {
-                    d.backupNow();
+                    d.backupNow(address);
                     send(x, 200, Map.of("done", true));
                 }
                 default -> send(x, 404, new Problem("request.route", "Unknown request: " + route, "route", route).toJson());
             }
-        } catch (Players.ActionException e) {
+        } catch (RequestError e) {
             send(x, 400, e.problem().toJson());
         }
     }
 
+    /** Signing in; every attempt that gets as far as the password check is recorded, with its address. */
     private void login(HttpExchange x, String address) throws IOException {
-        long wait = d.auth.waitFor(address);
-        if (wait > 0) {
-            long seconds = Math.max(1, wait / 1000);
-            send(x, 429, new Problem("login.wait", "Too many failed attempts. Retry in " + seconds + " s.",
-                "seconds", seconds).toJson());
-            return;
-        }
         if (!d.auth.hasPassword()) {
             send(x, 403, new Problem("login.noPassword", "No dashboard password is set.").toJson());
             return;
@@ -243,20 +249,38 @@ public final class Web {
         String password;
         try {
             password = Json.string(body(x).get("password"));
-        } catch (Players.ActionException e) {
+        } catch (RequestError e) {
             send(x, 400, e.problem().toJson());
             return;
         }
-        if (password == null || !d.auth.check(password.toCharArray())) {
-            d.auth.failed(address);
-            send(x, 403, new Problem("login.wrong", "Incorrect password.").toJson());
-            return;
+        Auth.SignIn result = d.auth.signIn(address, password == null ? null : password.toCharArray());
+        Map<String, Object> from = new LinkedHashMap<>();
+        from.put("from", address);
+        switch (result.outcome()) {
+            case OK -> {
+                d.notes.note(null, "signIn", "Signed in from " + address, from);
+                String token = d.auth.open();
+                x.getResponseHeaders().add("Set-Cookie",
+                    COOKIE + "=" + token + "; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=2592000");
+                send(x, 200, Map.of("loggedIn", true));
+            }
+            case WAIT -> {
+                long seconds = Math.max(1, result.waitMs() / 1000);
+                send(x, 429, new Problem("login.wait", "Too many failed attempts. Retry in " + seconds + " s.",
+                    "seconds", seconds).toJson());
+            }
+            case BUSY -> send(x, 429, new Problem("login.busy",
+                "Another sign-in attempt is still being checked. Retry in a moment.").toJson());
+            case NO_PASSWORD -> send(x, 403, new Problem("login.noPassword", "No dashboard password is set.").toJson());
+            case WRONG, LOCKED -> {
+                if (result.outcome() == Auth.Outcome.LOCKED) {
+                    d.notes.note(null, "lockout", "Sign-in locked for " + address + " after repeated wrong passwords", from);
+                } else {
+                    d.notes.note(null, "signInFailed", "Wrong password from " + address, from);
+                }
+                send(x, 403, new Problem("login.wrong", "Incorrect password.").toJson());
+            }
         }
-        d.auth.succeeded(address);
-        String token = d.auth.open();
-        x.getResponseHeaders().add("Set-Cookie",
-            COOKIE + "=" + token + "; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=2592000");
-        send(x, 200, Map.of("loggedIn", true));
     }
 
     private boolean loggedIn(HttpExchange x) {
@@ -274,8 +298,7 @@ public final class Web {
     }
 
     /** A change must come from the dashboard's own page: its script sends this header, and the browser says where it came from. */
-    private static boolean sameSite(HttpExchange x) {
-        var h = x.getRequestHeaders();
+    static boolean sameSite(Headers h) {
         if (!"1".equals(h.getFirst("X-Dashboard"))) return false;
         String site = h.getFirst("Sec-Fetch-Site");
         if (site != null && !site.equals("same-origin")) return false;
@@ -298,6 +321,9 @@ public final class Web {
         d.log.listen(listener);
         OutputStream out = x.getResponseBody();
         try {
+            // Which run of the dashboard this is: a page that saw another run reads its lines again.
+            out.write(("event: hello\ndata: " + Json.write(Map.of("run", d.log.run())) + "\n\n").getBytes(StandardCharsets.UTF_8));
+            out.flush();
             long until = System.currentTimeMillis() + 30 * 60_000;
             while (System.currentTimeMillis() < until) {
                 Object o = queue.poll(15, TimeUnit.SECONDS);
@@ -340,18 +366,22 @@ public final class Web {
 
     // ---- plumbing -----------------------------------------------------------------------------------------------
 
-    private static Map<String, Object> body(HttpExchange x) throws IOException, Players.ActionException {
+    private static Map<String, Object> body(HttpExchange x) throws IOException, RequestError {
         String type = x.getRequestHeaders().getFirst("Content-Type");
         if (type == null || !type.toLowerCase(Locale.ROOT).startsWith("application/json")) {
-            throw new Players.ActionException("request.json", "The request must be JSON.");
+            throw new RequestError("request.json", "The request must be JSON.");
         }
         byte[] bytes = x.getRequestBody().readNBytes(MAX_BODY + 1);
-        if (bytes.length > MAX_BODY) throw new Players.ActionException("request.large", "The request is too large.");
+        if (bytes.length > MAX_BODY) throw new RequestError("request.large", "The request is too large.");
         try {
             return Json.object(Json.parse(new String(bytes, StandardCharsets.UTF_8)));
         } catch (Json.JsonException e) {
-            throw new Players.ActionException("request.json", "The request must be JSON.");
+            throw new RequestError("request.json", "The request must be JSON.");
         }
+    }
+
+    private static String blankless(String s) {
+        return s == null || s.isBlank() ? null : s.strip();
     }
 
     private static Map<String, String> query(HttpExchange x) {

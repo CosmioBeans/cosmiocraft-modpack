@@ -112,7 +112,7 @@ public final class Main {
                     System.out.println("Dashboard listening on https://<host>:" + config.port);
                 }
                 if (!d.auth.hasPassword()) {
-                    System.out.println("No password is set. To set one: java -jar dashboard.jar password");
+                    System.out.println("No password is set. To set one: " + config.dashboardCommand("password"));
                 }
                 Thread.currentThread().join();
                 return 0;
@@ -160,12 +160,8 @@ public final class Main {
         Path props = config.server.resolve("server.properties");
         List<String> lines = Files.isRegularFile(props)
             ? new ArrayList<>(Files.readAllLines(props, StandardCharsets.ISO_8859_1)) : new ArrayList<>();
-        java.util.Properties p = new java.util.Properties();
-        if (Files.isRegularFile(props)) {
-            try (var in = Files.newInputStream(props)) {
-                p.load(in);
-            }
-        }
+        // Read as the game reads it; the lines are kept as ISO-8859-1, which writes every byte back as it was.
+        java.util.Properties p = ServerProperties.read(props);
         boolean changed = false;
         if (Rcon.loginFrom(p) == null) {
             byte[] random = new byte[32];

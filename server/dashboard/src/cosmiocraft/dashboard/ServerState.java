@@ -1,0 +1,110 @@
+package cosmiocraft.dashboard;
+
+import java.io.IOException;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Optional;
+
+/**
+ * Whether the game runs, and who is playing: asked of the game's console at most every few seconds. While the console
+ * is busy with a slow command, the last answer stands rather than every page waiting for it.
+ */
+public final class ServerState {
+    private static final long FRESH_MS = 3000;
+    /** How long a question about who is online waits for a command that is running before it takes the last answer. */
+    private static final long WAIT_MS = 250;
+
+    private final Rcon rcon;
+    private final ServerProperties properties;
+    private final Machine machine;
+    private final Control control;
+    private final LogBook log;
+    private final UpdateLock update;
+
+    private volatile Players.Online online;
+    private volatile boolean reachable;
+    private volatile boolean answered;
+    private volatile long askedAt;
+
+    public ServerState(Rcon rcon, ServerProperties properties, Machine machine, Control control, LogBook log,
+                       UpdateLock update) {
+        this.rcon = rcon;
+        this.properties = properties;
+        this.machine = machine;
+        this.control = control;
+        this.log = log;
+        this.update = update;
+    }
+
+    /** Who is playing; null when the game doesn't answer. */
+    public Players.Online online() {
+        if (System.currentTimeMillis() - askedAt < FRESH_MS) return online;
+        try {
+            String answer = answered ? rcon.runIfFree("list", WAIT_MS) : rcon.run("list");
+            if (answer == null) return online;
+            online = Players.parseOnline(answer);
+            reachable = true;
+        } catch (IOException e) {
+            online = null;
+            reachable = false;
+        }
+        answered = true;
+        askedAt = System.currentTimeMillis();
+        return online;
+    }
+
+    /** Whether the game answers on its console. */
+    public boolean running() {
+        online();
+        return reachable;
+    }
+
+    /** Asks the game again next time: something has just changed who is online. */
+    public void forget() {
+        askedAt = 0;
+    }
+
+    /** Whether the game is still there at all: its process, or its console. For waiting until it has exited. */
+    public boolean gameUp() {
+        if (machine.serverProcess().isPresent()) return true;
+        forget();
+        return running();
+    }
+
+    /**
+     * The server's state for the pages: state (running, starting, stopping, stopped, failed), rcon (whether it's set
+     * up), serviceState, since (when this run started), stoppedAt and unexpected (how the last run ended), updating
+     * (the updater is at work), and control (a start, stop or restart under way).
+     */
+    public Map<String, Object> toJson() {
+        Map<String, Object> m = new LinkedHashMap<>();
+        Players.Online o = online();
+        String service = control.serviceState();
+        Optional<ProcessHandle> process = o == null ? machine.serverProcess() : Optional.empty();
+        String state;
+        if (o != null) state = "running";
+        else if ("activating".equals(service) || (process.isPresent() && service == null)) state = "starting";
+        else if ("deactivating".equals(service)) state = "stopping";
+        else if (process.isPresent() && "active".equals(service)) state = "starting";
+        else if ("failed".equals(service)) state = "failed";
+        else state = "stopped";
+        m.put("state", state);
+        m.put("rcon", Rcon.loginFrom(properties.get()) != null);
+        if (service != null) m.put("serviceState", service);
+        Long started = log.startedAt();
+        if (o != null && started != null) m.put("since", started);
+        if (!state.equals("running")) {
+            for (LogBook.Event e : log.newest(200)) {
+                if (e.kind().equals(LogBook.STOPPED)) {
+                    m.put("stoppedAt", e.time());
+                    m.put("unexpected", e.detail().containsKey("unexpected"));
+                    break;
+                }
+                if (e.kind().equals(LogBook.STARTED)) break;
+            }
+        }
+        m.put("updating", update.running());
+        m.put("control", control.status());
+        return m;
+    }
+}
