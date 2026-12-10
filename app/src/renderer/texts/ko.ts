@@ -106,6 +106,22 @@ export const ko: Texts = {
   },
 
   appUpdate: {
+    check: '앱 업데이트 확인',
+    checkAgain: '다시 확인',
+    checking: '앱 업데이트를 확인하는 중',
+    current: '앱이 최신 버전입니다.',
+    downloading: (version, percent) => `앱 ${version} 버전 다운로드 중: ${percent}%`,
+    downloadingAny: (version) => `앱 ${version} 버전 다운로드 중`,
+    failed: {
+      offline: '앱 업데이트를 확인하지 못했습니다. GitHub에 연결할 수 없습니다.',
+      'rate-limited':
+        '앱 업데이트를 확인하지 못했습니다. GitHub에서 요청을 잠시 제한하고 있습니다.',
+      damaged: '앱 업데이트 파일이 손상되었습니다. 다음 확인 때 다시 다운로드합니다.',
+      disk: '앱 업데이트를 저장하지 못했습니다. 디스크 여유 공간을 확인하세요.',
+      unknown: '앱 업데이트에 실패했습니다. 앱이 나중에 다시 시도합니다.',
+    },
+    limitedUntil: (time) =>
+      `앱 업데이트를 확인하지 못했습니다. GitHub에서 ${time}까지 요청을 제한합니다.`,
     ready: (version) => `앱 ${version} 버전을 설치할 수 있습니다.`,
     restart: '다시 시작하여 업데이트',
     out: (version) => `앱 ${version} 버전을 사용할 수 있습니다.`,

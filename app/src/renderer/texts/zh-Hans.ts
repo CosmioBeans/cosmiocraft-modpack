@@ -97,6 +97,20 @@ export const zhHans: Texts = {
   },
 
   appUpdate: {
+    check: '检查应用更新',
+    checkAgain: '再次检查',
+    checking: '正在检查应用更新',
+    current: '应用已是最新版本。',
+    downloading: (version, percent) => `正在下载应用 ${version}：${percent}%`,
+    downloadingAny: (version) => `正在下载应用 ${version}`,
+    failed: {
+      offline: '无法检查应用更新：无法连接 GitHub。',
+      'rate-limited': '无法检查应用更新：GitHub 暂时限制了请求。',
+      damaged: '下载的应用更新已损坏。下次检查时会重新下载。',
+      disk: '无法保存应用更新。检查磁盘可用空间。',
+      unknown: '应用更新失败。应用稍后会再试。',
+    },
+    limitedUntil: (time) => `无法检查应用更新：GitHub 在 ${time} 之前限制请求。`,
     ready: (version) => `应用 ${version} 已可安装。`,
     restart: '重启以更新',
     out: (version) => `应用 ${version} 已发布。`,

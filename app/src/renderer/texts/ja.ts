@@ -113,6 +113,22 @@ export const ja: Texts = {
   },
 
   appUpdate: {
+    check: 'アプリの更新を確認',
+    checkAgain: 'もう一度確認',
+    checking: 'アプリの更新を確認しています',
+    current: 'アプリは最新です。',
+    downloading: (version, percent) => `アプリ ${version} をダウンロードしています: ${percent}%`,
+    downloadingAny: (version) => `アプリ ${version} をダウンロードしています`,
+    failed: {
+      offline: 'アプリの更新を確認できませんでした。GitHub に接続できません。',
+      'rate-limited':
+        'アプリの更新を確認できませんでした。GitHub がリクエストを一時的に制限しています。',
+      damaged: 'アプリの更新ファイルが破損していました。次回の確認時にもう一度ダウンロードします。',
+      disk: 'アプリの更新を保存できませんでした。ディスクの空き容量を確認してください。',
+      unknown: 'アプリの更新に失敗しました。アプリは後でもう一度試します。',
+    },
+    limitedUntil: (time) =>
+      `アプリの更新を確認できませんでした。GitHub が ${time} までリクエストを制限しています。`,
     ready: (version) => `アプリ ${version} をインストールできます。`,
     restart: '再起動してアップデート',
     out: (version) => `アプリ ${version} が利用可能です。`,

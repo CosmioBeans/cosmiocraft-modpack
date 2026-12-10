@@ -111,6 +111,22 @@ export const de: Texts = {
   },
 
   appUpdate: {
+    check: 'Nach App-Updates suchen',
+    checkAgain: 'Erneut suchen',
+    checking: 'Suche nach App-Updates',
+    current: 'Die App ist auf dem neuesten Stand.',
+    downloading: (version, percent) => `App ${version} wird heruntergeladen: ${percent} %`,
+    downloadingAny: (version) => `App ${version} wird heruntergeladen`,
+    failed: {
+      offline: 'Suche nach App-Updates fehlgeschlagen: GitHub ist nicht erreichbar.',
+      'rate-limited': 'Suche nach App-Updates fehlgeschlagen: GitHub begrenzt gerade die Anfragen.',
+      damaged:
+        'Das App-Update kam beschädigt an. Bei der nächsten Suche wird es erneut heruntergeladen.',
+      disk: 'Das App-Update konnte nicht gespeichert werden. Freien Speicherplatz prüfen.',
+      unknown: 'Das App-Update ist fehlgeschlagen. Die App versucht es später erneut.',
+    },
+    limitedUntil: (time) =>
+      `Suche nach App-Updates fehlgeschlagen: GitHub begrenzt die Anfragen bis ${time}.`,
     ready: (version) => `App ${version} ist bereit zur Installation.`,
     restart: 'Zum Aktualisieren neu starten',
     out: (version) => `App ${version} ist verfügbar.`,

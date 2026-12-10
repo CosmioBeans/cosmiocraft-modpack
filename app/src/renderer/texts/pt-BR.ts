@@ -110,6 +110,23 @@ export const ptBR: Texts = {
   },
 
   appUpdate: {
+    check: 'Procurar atualizações do aplicativo',
+    checkAgain: 'Procurar de novo',
+    checking: 'Procurando atualizações do aplicativo',
+    current: 'O aplicativo está atualizado.',
+    downloading: (version, percent) => `Baixando o aplicativo ${version}: ${percent}%`,
+    downloadingAny: (version) => `Baixando o aplicativo ${version}`,
+    failed: {
+      offline: 'Não foi possível procurar atualizações: o GitHub está inacessível.',
+      'rate-limited':
+        'Não foi possível procurar atualizações: o GitHub está limitando as solicitações por enquanto.',
+      damaged:
+        'A atualização do aplicativo chegou danificada. Ela será baixada de novo na próxima busca.',
+      disk: 'Não foi possível salvar a atualização do aplicativo. Verifique o espaço livre no disco.',
+      unknown: 'A atualização do aplicativo falhou. O aplicativo tenta de novo mais tarde.',
+    },
+    limitedUntil: (time) =>
+      `Não foi possível procurar atualizações: o GitHub está limitando as solicitações até ${time}.`,
     ready: (version) => `A versão ${version} do aplicativo está pronta para instalar.`,
     restart: 'Reiniciar para atualizar',
     out: (version) => `A versão ${version} do aplicativo está disponível.`,

@@ -60,6 +60,7 @@ export const setMemory = (gb: number) => window.cosmio.invoke('memory:set', gb);
 export const onTaskProgress = (listener: (progress: TaskProgress) => void) =>
   window.cosmio.on('task:progress', listener);
 export const getAppUpdate = () => window.cosmio.invoke('app-update:get');
+export const checkAppUpdate = () => window.cosmio.invoke('app-update:check');
 export const restartToUpdate = () => window.cosmio.invoke('app-update:restart');
 export const onAppUpdate = (listener: (state: AppUpdateState) => void) =>
   window.cosmio.on('app-update:state', listener);

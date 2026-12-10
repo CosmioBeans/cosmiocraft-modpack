@@ -126,6 +126,23 @@ export const it: Texts = {
   },
 
   appUpdate: {
+    check: "Cerca aggiornamenti dell'app",
+    checkAgain: 'Cerca di nuovo',
+    checking: "Ricerca di aggiornamenti dell'app",
+    current: "L'app è aggiornata.",
+    downloading: (version, percent) => `Download della versione ${version} dell'app: ${percent}%`,
+    downloadingAny: (version) => `Download della versione ${version} dell'app`,
+    failed: {
+      offline: 'Ricerca degli aggiornamenti non riuscita: GitHub non è raggiungibile.',
+      'rate-limited':
+        'Ricerca degli aggiornamenti non riuscita: GitHub sta limitando le richieste per ora.',
+      damaged:
+        "L'aggiornamento dell'app è arrivato danneggiato. Verrà scaricato di nuovo alla prossima ricerca.",
+      disk: "Non è stato possibile salvare l'aggiornamento dell'app. Controllare lo spazio libero su disco.",
+      unknown: "L'aggiornamento dell'app non è riuscito. L'app riproverà più tardi.",
+    },
+    limitedUntil: (time) =>
+      `Ricerca degli aggiornamenti non riuscita: GitHub limita le richieste fino alle ${time}.`,
     ready: (version) => `La versione ${version} dell'app è pronta per l'installazione.`,
     restart: 'Riavvia per aggiornare',
     out: (version) => `È disponibile la versione ${version} dell'app.`,

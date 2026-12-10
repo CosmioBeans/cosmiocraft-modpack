@@ -40,6 +40,8 @@ export interface Requests {
   'app:info': { args: []; result: AppInfo };
   /** Where the app's own update stands. Changes arrive as app-update:state. */
   'app-update:get': { args: []; result: AppUpdateState };
+  /** Looks for a newer app now; the answer and later changes also arrive as app-update:state. */
+  'app-update:check': { args: []; result: AppUpdateState };
   /** Closes the app and puts the ready update in; the new version starts once it's in. */
   'app-update:restart': { args: []; result: Outcome<null> };
   'settings:get': { args: []; result: Settings };
@@ -143,6 +145,7 @@ export type Channel = keyof Requests;
 const CHANNEL_SET: Record<Channel, true> = {
   'app:info': true,
   'app-update:get': true,
+  'app-update:check': true,
   'app-update:restart': true,
   'settings:get': true,
   'settings:set-language': true,

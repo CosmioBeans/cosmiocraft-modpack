@@ -102,6 +102,21 @@ export const tr: Texts = {
   },
 
   appUpdate: {
+    check: 'Uygulama güncellemelerini denetle',
+    checkAgain: 'Tekrar denetle',
+    checking: 'Uygulama güncellemeleri denetleniyor',
+    current: 'Uygulama güncel.',
+    downloading: (version, percent) => `Uygulamanın ${version} sürümü indiriliyor: %${percent}`,
+    downloadingAny: (version) => `Uygulamanın ${version} sürümü indiriliyor`,
+    failed: {
+      offline: "Güncelleme denetlenemedi: GitHub'a ulaşılamıyor.",
+      'rate-limited': 'Güncelleme denetlenemedi: GitHub şu anda istekleri sınırlıyor.',
+      damaged: 'Uygulama güncellemesi bozuk geldi. Bir sonraki denetimde yeniden indirilir.',
+      disk: 'Uygulama güncellemesi kaydedilemedi. Diskteki boş alan kontrol edilmeli.',
+      unknown: 'Uygulama güncellenemedi. Uygulama daha sonra tekrar dener.',
+    },
+    limitedUntil: (time) =>
+      `Güncelleme denetlenemedi: GitHub istekleri ${time} saatine kadar sınırlıyor.`,
     ready: (version) => `Uygulamanın ${version} sürümü yüklenmeye hazır.`,
     restart: 'Güncellemek için yeniden başlat',
     out: (version) => `Uygulamanın ${version} sürümü kullanılabilir.`,

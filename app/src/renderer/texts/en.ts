@@ -13,6 +13,7 @@ import type {
   ServerProblem,
   TaskStep,
 } from '../../shared/types.ts';
+import type { AppUpdateProblem } from '../../shared/update.ts';
 
 const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
 const list = (names: string[]) => new Intl.ListFormat('en', { type: 'conjunction' }).format(names);
@@ -102,6 +103,21 @@ export const en = {
 
   /** The app's own update, at the foot of the sidebar. */
   appUpdate: {
+    check: 'Check for app updates',
+    checkAgain: 'Check again',
+    checking: 'Checking for app updates',
+    current: 'The app is up to date.',
+    downloading: (version: string, percent: number) => `Downloading app ${version}: ${percent}%`,
+    downloadingAny: (version: string) => `Downloading app ${version}`,
+    failed: {
+      offline: 'App update check failed: GitHub is unreachable.',
+      'rate-limited': 'App update check failed: GitHub is limiting requests for now.',
+      damaged: 'The app update arrived damaged. It is downloaded again at the next check.',
+      disk: 'The app update could not be saved. Check the free disk space.',
+      unknown: 'The app update failed. The app tries again later.',
+    } satisfies Record<AppUpdateProblem, string>,
+    limitedUntil: (time: string) =>
+      `App update check failed: GitHub is limiting requests until ${time}.`,
     ready: (version: string) => `App ${version} is ready to install.`,
     restart: 'Restart to update',
     /** A Mac app that wasn't moved to Applications can't replace itself. */

@@ -11,7 +11,10 @@ export interface AppUpdateParts {
   restart: (relaunch: string | null) => void;
 }
 
-type AppUpdateHandlers = Pick<Handlers, 'app-update:get' | 'app-update:restart'>;
+type AppUpdateHandlers = Pick<
+  Handlers,
+  'app-update:get' | 'app-update:check' | 'app-update:restart'
+>;
 
 export function appUpdateHandlers(
   parts: AppUpdateParts | undefined,
@@ -20,6 +23,9 @@ export function appUpdateHandlers(
 ): AppUpdateHandlers {
   return {
     'app-update:get': () => Promise.resolve(parts?.updater.state ?? { state: 'off' }),
+
+    // The player's "Check now": the same look the app takes every few hours. It never throws; a failure is a state.
+    'app-update:check': () => parts?.updater.check() ?? Promise.resolve({ state: 'off' }),
 
     'app-update:restart': () =>
       attempt(log, 'Restarting to update the app', () => {

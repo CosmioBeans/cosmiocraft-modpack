@@ -117,6 +117,24 @@ export const fr: Texts = {
   },
 
   appUpdate: {
+    check: "Rechercher des mises à jour de l'application",
+    checkAgain: 'Rechercher à nouveau',
+    checking: "Recherche de mises à jour de l'application",
+    current: "L'application est à jour.",
+    downloading: (version, percent) =>
+      `Téléchargement de la version ${version} de l'application\u00a0: ${percent}\u00a0%`,
+    downloadingAny: (version) => `Téléchargement de la version ${version} de l'application`,
+    failed: {
+      offline: 'Échec de la recherche de mise à jour\u00a0: GitHub est injoignable.',
+      'rate-limited':
+        'Échec de la recherche de mise à jour\u00a0: GitHub limite les requêtes pour le moment.',
+      damaged:
+        "La mise à jour de l'application est arrivée endommagée. Elle sera téléchargée à nouveau à la prochaine recherche.",
+      disk: "La mise à jour de l'application n'a pas pu être enregistrée. Vérifier l'espace disque libre.",
+      unknown: "La mise à jour de l'application a échoué. L'application réessaiera plus tard.",
+    },
+    limitedUntil: (time) =>
+      `Échec de la recherche de mise à jour\u00a0: GitHub limite les requêtes jusqu'à ${time}.`,
     ready: (version) => `La version ${version} de l'application est prête à être installée.`,
     restart: 'Redémarrer pour mettre à jour',
     out: (version) => `La version ${version} de l'application est disponible.`,

@@ -119,6 +119,22 @@ export const pl: Texts = {
   },
 
   appUpdate: {
+    check: 'Sprawdź aktualizacje aplikacji',
+    checkAgain: 'Sprawdź ponownie',
+    checking: 'Sprawdzanie aktualizacji aplikacji',
+    current: 'Aplikacja jest aktualna.',
+    downloading: (version, percent) => `Pobieranie aplikacji w wersji ${version}: ${percent}%`,
+    downloadingAny: (version) => `Pobieranie aplikacji w wersji ${version}`,
+    failed: {
+      offline: 'Nie udało się sprawdzić aktualizacji: nie można połączyć się z serwisem GitHub.',
+      'rate-limited': 'Nie udało się sprawdzić aktualizacji: GitHub chwilowo ogranicza zapytania.',
+      damaged:
+        'Aktualizacja aplikacji dotarła uszkodzona. Zostanie pobrana ponownie przy następnym sprawdzeniu.',
+      disk: 'Nie udało się zapisać aktualizacji aplikacji. Sprawdź wolne miejsce na dysku.',
+      unknown: 'Aktualizacja aplikacji nie powiodła się. Aplikacja spróbuje ponownie później.',
+    },
+    limitedUntil: (time) =>
+      `Nie udało się sprawdzić aktualizacji: GitHub ogranicza zapytania do ${time}.`,
     ready: (version) => `Wersja ${version} aplikacji jest gotowa do instalacji.`,
     restart: 'Uruchom ponownie, aby zaktualizować',
     out: (version) => `Dostępna jest wersja ${version} aplikacji.`,

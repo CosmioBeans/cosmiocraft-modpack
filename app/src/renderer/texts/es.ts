@@ -97,6 +97,24 @@ export const es: Texts = {
   },
 
   appUpdate: {
+    check: 'Buscar actualizaciones de la aplicación',
+    checkAgain: 'Volver a buscar',
+    checking: 'Buscando actualizaciones de la aplicación',
+    current: 'La aplicación está actualizada.',
+    downloading: (version, percent) => `Descargando la aplicación ${version}: ${percent} %`,
+    downloadingAny: (version) => `Descargando la aplicación ${version}`,
+    failed: {
+      offline: 'No se pudo buscar actualizaciones de la aplicación: no se puede acceder a GitHub.',
+      'rate-limited':
+        'No se pudo buscar actualizaciones de la aplicación: GitHub está limitando las solicitudes por ahora.',
+      damaged:
+        'La actualización de la aplicación llegó dañada. Se vuelve a descargar en la próxima búsqueda.',
+      disk: 'No se pudo guardar la actualización de la aplicación. Revisar el espacio libre en el disco.',
+      unknown:
+        'La actualización de la aplicación falló. La aplicación vuelve a intentar más tarde.',
+    },
+    limitedUntil: (time) =>
+      `No se pudo buscar actualizaciones de la aplicación: GitHub limita las solicitudes hasta las ${time}.`,
     ready: (version) => `La aplicación ${version} está lista para instalarse.`,
     restart: 'Reiniciar para actualizar',
     out: (version) => `La aplicación ${version} está disponible.`,
