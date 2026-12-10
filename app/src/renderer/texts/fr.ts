@@ -446,6 +446,32 @@ export const fr: Texts = {
   },
 
   setup: {
+    existing: {
+      installed: (version) => `CosmioCraft ${version} est déjà installé sur cet ordinateur.`,
+      folder: (folder) => `Dossier du jeu\u00a0: ${folder}`,
+      launcher: (name) => `Launcher\u00a0: ${name}`,
+      use: 'Utiliser cette installation',
+      orAgain: "L'application s'en occupe là où elle est. Ou refaire la configuration ci-dessous.",
+      played: 'Dossiers où le pack a été joué',
+      playedNote: "Installer dans l'un d'eux conserve ses mondes et ses réglages.",
+    },
+    instanceLaunchers: {
+      prism: 'Prism Launcher',
+      curseforge: 'CurseForge',
+      modrinth: 'Modrinth App',
+      sklauncher4: 'SKlauncher 4',
+    },
+    loader: {
+      right: (version) => `Cette instance a NeoForge ${version}, celui dont le pack a besoin.`,
+      missing: (neoForge, minecraft) =>
+        `Cette instance n'a pas NeoForge. Dans le launcher, lui ajouter d'abord NeoForge ${neoForge} pour Minecraft ${minecraft}.`,
+      wrong: (has, neoForge) =>
+        `Cette instance a NeoForge ${has}, mais le pack a besoin de NeoForge ${neoForge}. Le changer d'abord dans le launcher.`,
+      needs: (neoForge, minecraft) =>
+        `L'instance a besoin de Minecraft ${minecraft} avec NeoForge ${neoForge}.`,
+      listVersion: (launcher, version) => `${launcher}, NeoForge ${version}`,
+      listNone: (launcher) => `${launcher}, sans NeoForge`,
+    },
     steps: { launcher: 'Launcher', server: 'Serveur', install: 'Installation' },
     stepsLabel: 'Étapes de configuration',
     looking: 'Recherche des launchers',
@@ -476,7 +502,7 @@ export const fr: Texts = {
     pickFolder: "Sélectionner le dossier de l'instance",
     pickAnother: 'Sélectionner un autre dossier',
     picked: (folder) => `Emplacement d'installation\u00a0: ${folder}`,
-    instances: 'Instances trouvées sur cet ordinateur\u00a0:',
+    instances: 'Instances trouvées sur cet ordinateur',
     folderProblems: {
       'not-found': "Le dossier n'existe pas.",
       'not-a-folder': 'Le chemin désigne un fichier, pas un dossier.',

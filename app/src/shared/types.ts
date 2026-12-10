@@ -402,17 +402,52 @@ export interface UninstallSummary {
 }
 
 /** The launchers on this computer, for the first-run question. */
+/** Launchers with instances of their own, which the player may pick from for "another launcher". */
+export type InstanceLauncher = 'prism' | 'curseforge' | 'modrinth' | 'sklauncher4';
+
+/** What a Prism Launcher or MultiMC instance's mmc-pack.json says about NeoForge: null when it has none. */
+export interface InstanceLoader {
+  neoForge: string | null;
+}
+
+/** An instance another launcher made, which the pack could go in. */
+export interface InstanceView {
+  launcher: InstanceLauncher;
+  name: string;
+  gameDir: string;
+  /** null when the instance isn't Prism Launcher's or MultiMC's, so the app can't tell. */
+  loader: InstanceLoader | null;
+}
+
+/**
+ * Where the pack already is before the first install: installed (by the PowerShell menu, the earlier app or by
+ * hand), only played in some folders, or nowhere.
+ */
+export type ExistingInstallView =
+  | { found: 'installed'; gameDir: string; launcher: LauncherId; version: string }
+  | { found: 'played'; folders: { gameDir: string; launcher: LauncherId }[] }
+  | { found: 'none' };
+
+/** The Minecraft and NeoForge versions the pack needs, which another launcher's instance must have. */
+export interface PackNeeds {
+  minecraft: string;
+  neoForge: string;
+}
+
 export interface LauncherScan {
   /** The Minecraft folder the two launchers the app sets up share. */
   minecraftDir: string;
   official: boolean;
   sklauncher: boolean;
   /** Instances other launchers made, which the pack could go in. */
-  instances: { launcher: string; name: string; gameDir: string }[];
+  instances: InstanceView[];
+  existing: ExistingInstallView;
+  /** null when no pack data is at hand (offline, nothing cached). */
+  needs: PackNeeds | null;
 }
 
 export type PickedFolder =
-  | { ok: true; gameDir: string }
+  | { ok: true; gameDir: string; loader: InstanceLoader | null }
   | { ok: false; problem: 'not-found' | 'not-a-folder' | 'not-absolute' | 'empty' }
   /** The player closed the dialog. */
   | null;

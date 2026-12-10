@@ -419,6 +419,33 @@ export const en = {
   },
 
   setup: {
+    existing: {
+      installed: (version: string) =>
+        `CosmioCraft ${version} is already installed on this computer.`,
+      folder: (folder: string) => `Game folder: ${folder}`,
+      launcher: (name: string) => `Launcher: ${name}`,
+      use: 'Use this installation',
+      orAgain: 'The app then looks after it where it is. Or set it up again below.',
+      played: 'Folders the pack was played in',
+      playedNote: 'Installing into one of them keeps its worlds and settings.',
+    },
+    instanceLaunchers: {
+      prism: 'Prism Launcher',
+      curseforge: 'CurseForge',
+      modrinth: 'Modrinth App',
+      sklauncher4: 'SKlauncher 4',
+    },
+    loader: {
+      right: (version: string) => `This instance has NeoForge ${version}, which the pack needs.`,
+      missing: (neoForge: string, minecraft: string) =>
+        `This instance has no NeoForge. In the launcher, add NeoForge ${neoForge} for Minecraft ${minecraft} to it first.`,
+      wrong: (has: string, neoForge: string) =>
+        `This instance has NeoForge ${has}, but the pack needs NeoForge ${neoForge}. Change it in the launcher first.`,
+      needs: (neoForge: string, minecraft: string) =>
+        `The instance needs Minecraft ${minecraft} with NeoForge ${neoForge}.`,
+      listVersion: (launcher: string, version: string) => `${launcher}, NeoForge ${version}`,
+      listNone: (launcher: string) => `${launcher}, without NeoForge`,
+    },
     steps: { launcher: 'Launcher', server: 'Server', install: 'Install' },
     stepsLabel: 'Setup steps',
     looking: 'Searching for launchers',
@@ -448,7 +475,7 @@ export const en = {
     pickFolder: 'Select the instance folder',
     pickAnother: 'Select another folder',
     picked: (folder: string) => `Install location: ${folder}`,
-    instances: 'Instances found on this computer:',
+    instances: 'Instances found on this computer',
     folderProblems: {
       'not-found': 'The folder does not exist.',
       'not-a-folder': 'The path is a file, not a folder.',

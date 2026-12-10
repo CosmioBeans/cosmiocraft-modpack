@@ -396,6 +396,35 @@ export const ja: Texts = {
   },
 
   setup: {
+    existing: {
+      installed: (version) =>
+        `CosmioCraft ${version} はこのコンピューターにすでにインストールされています。`,
+      folder: (folder) => `ゲームフォルダー: ${folder}`,
+      launcher: (name) => `ランチャー: ${name}`,
+      use: 'このインストールを使う',
+      orAgain:
+        'アプリはその場所のまま管理します。もう一度セットアップする場合は下から選んでください。',
+      played: 'パックがプレイされたフォルダー',
+      playedNote: 'このいずれかにインストールすると、ワールドと設定はそのまま残ります。',
+    },
+    instanceLaunchers: {
+      prism: 'Prism Launcher',
+      curseforge: 'CurseForge',
+      modrinth: 'Modrinth App',
+      sklauncher4: 'SKlauncher 4',
+    },
+    loader: {
+      right: (version) =>
+        `このインスタンスには、パックに必要な NeoForge ${version} が入っています。`,
+      missing: (neoForge, minecraft) =>
+        `このインスタンスには NeoForge がありません。先にランチャーで Minecraft ${minecraft} 用の NeoForge ${neoForge} を追加してください。`,
+      wrong: (has, neoForge) =>
+        `このインスタンスの NeoForge は ${has} ですが、パックには NeoForge ${neoForge} が必要です。先にランチャーで変更してください。`,
+      needs: (neoForge, minecraft) =>
+        `インスタンスには Minecraft ${minecraft} と NeoForge ${neoForge} が必要です。`,
+      listVersion: (launcher, version) => `${launcher}、NeoForge ${version}`,
+      listNone: (launcher) => `${launcher}、NeoForge なし`,
+    },
     steps: { launcher: 'ランチャー', server: 'サーバー', install: 'インストール' },
     stepsLabel: 'セットアップの手順',
     looking: 'ランチャーを検索中',
@@ -426,7 +455,7 @@ export const ja: Texts = {
     pickFolder: 'インスタンスのフォルダーを選択',
     pickAnother: '別のフォルダーを選択',
     picked: (folder) => `インストール先：${folder}`,
-    instances: 'このコンピューターで見つかったインスタンス：',
+    instances: 'このコンピューターで見つかったインスタンス',
     folderProblems: {
       'not-found': 'そのフォルダーは存在しません。',
       'not-a-folder': 'このパスはフォルダーではなく、ファイルです。',

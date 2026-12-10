@@ -454,6 +454,32 @@ export const it: Texts = {
   },
 
   setup: {
+    existing: {
+      installed: (version) => `CosmioCraft ${version} è già installato su questo computer.`,
+      folder: (folder) => `Cartella del gioco: ${folder}`,
+      launcher: (name) => `Launcher: ${name}`,
+      use: 'Usa questa installazione',
+      orAgain: "L'app se ne occupa dove si trova. Oppure configurarlo di nuovo qui sotto.",
+      played: 'Cartelle in cui è stato giocato il pack',
+      playedNote: 'Installando in una di esse se ne conservano mondi e impostazioni.',
+    },
+    instanceLaunchers: {
+      prism: 'Prism Launcher',
+      curseforge: 'CurseForge',
+      modrinth: 'Modrinth App',
+      sklauncher4: 'SKlauncher 4',
+    },
+    loader: {
+      right: (version) => `Questa istanza ha NeoForge ${version}, quello che serve al pack.`,
+      missing: (neoForge, minecraft) =>
+        `Questa istanza non ha NeoForge. Prima aggiungere NeoForge ${neoForge} per Minecraft ${minecraft} nel launcher.`,
+      wrong: (has, neoForge) =>
+        `Questa istanza ha NeoForge ${has}, ma il pack richiede NeoForge ${neoForge}. Prima cambiarlo nel launcher.`,
+      needs: (neoForge, minecraft) =>
+        `L'istanza richiede Minecraft ${minecraft} con NeoForge ${neoForge}.`,
+      listVersion: (launcher, version) => `${launcher}, NeoForge ${version}`,
+      listNone: (launcher) => `${launcher}, senza NeoForge`,
+    },
     steps: { launcher: 'Launcher', server: 'Server', install: 'Installazione' },
     stepsLabel: 'Passaggi della configurazione',
     looking: 'Ricerca dei launcher in corso',
@@ -484,7 +510,7 @@ export const it: Texts = {
     pickFolder: "Seleziona la cartella dell'istanza",
     pickAnother: "Seleziona un'altra cartella",
     picked: (folder) => `Percorso di installazione: ${folder}`,
-    instances: 'Istanze trovate su questo computer:',
+    instances: 'Istanze trovate su questo computer',
     folderProblems: {
       'not-found': 'La cartella non esiste.',
       'not-a-folder': 'Il percorso indica un file, non una cartella.',

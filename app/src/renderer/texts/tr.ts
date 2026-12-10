@@ -382,6 +382,32 @@ export const tr: Texts = {
   },
 
   setup: {
+    existing: {
+      installed: (version) => `CosmioCraft ${version} bu bilgisayarda zaten kurulu.`,
+      folder: (folder) => `Oyun klasörü: ${folder}`,
+      launcher: (name) => `Başlatıcı: ${name}`,
+      use: 'Bu kurulumu kullan',
+      orAgain: 'Uygulama onu olduğu yerde yönetir. Ya da aşağıdan yeniden kurulabilir.',
+      played: 'Paketin oynandığı klasörler',
+      playedNote: 'Bunlardan birine kurmak, içindeki dünyaları ve ayarları korur.',
+    },
+    instanceLaunchers: {
+      prism: 'Prism Launcher',
+      curseforge: 'CurseForge',
+      modrinth: 'Modrinth App',
+      sklauncher4: 'SKlauncher 4',
+    },
+    loader: {
+      right: (version) => `Bu örnekte paketin ihtiyaç duyduğu NeoForge ${version} var.`,
+      missing: (neoForge, minecraft) =>
+        `Bu örnekte NeoForge yok. Önce başlatıcıda Minecraft ${minecraft} için NeoForge ${neoForge} eklenmeli.`,
+      wrong: (has, neoForge) =>
+        `Bu örnekte NeoForge ${has} var, ama paketin NeoForge ${neoForge} sürümüne ihtiyacı var. Önce başlatıcıda değiştirilmeli.`,
+      needs: (neoForge, minecraft) =>
+        `Örneğin Minecraft ${minecraft} ve NeoForge ${neoForge} gerektirir.`,
+      listVersion: (launcher, version) => `${launcher}, NeoForge ${version}`,
+      listNone: (launcher) => `${launcher}, NeoForge yok`,
+    },
     steps: { launcher: 'Başlatıcı', server: 'Sunucu', install: 'Yükleme' },
     stepsLabel: 'Kurulum adımları',
     looking: 'Başlatıcılar aranıyor',
@@ -412,7 +438,7 @@ export const tr: Texts = {
     pickFolder: 'Örnek klasörünü seç',
     pickAnother: 'Başka bir klasör seç',
     picked: (folder) => `Yükleme konumu: ${folder}`,
-    instances: 'Bu bilgisayarda bulunan örnekler:',
+    instances: 'Bu bilgisayarda bulunan örnekler',
     folderProblems: {
       'not-found': 'Klasör mevcut değil.',
       'not-a-folder': 'Yol bir dosyayı gösteriyor, klasörü değil.',

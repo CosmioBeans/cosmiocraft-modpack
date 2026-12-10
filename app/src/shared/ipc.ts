@@ -81,6 +81,11 @@ export interface Requests {
   'setup:launchers': { args: []; result: LauncherScan };
   /** Asks the player for another launcher's instance folder, and checks it. */
   'setup:pick-folder': { args: []; result: PickedFolder };
+  /**
+   * Looks after the pack where it is already installed (Setup's existing install): the folder must hold the pack's
+   * record. Answers with the settings after it.
+   */
+  'setup:use-existing': { args: [gameDir: string]; result: Outcome<Settings> };
   /** Works out an install, update, repair or change of extras, changing nothing. */
   'install:prepare': { args: [choice: InstallChoice]; result: Outcome<InstallPreview> };
   /** Runs the last prepared install, with the player's answers. Progress arrives as task:progress. */
@@ -180,6 +185,7 @@ const CHANNEL_SET: Record<Channel, true> = {
   'extras:get': true,
   'setup:launchers': true,
   'setup:pick-folder': true,
+  'setup:use-existing': true,
   'install:prepare': true,
   'install:run': true,
   'task:stop': true,

@@ -431,6 +431,33 @@ export const ptBR: Texts = {
   },
 
   setup: {
+    existing: {
+      installed: (version) => `O CosmioCraft ${version} já está instalado neste computador.`,
+      folder: (folder) => `Pasta do jogo: ${folder}`,
+      launcher: (name) => `Launcher: ${name}`,
+      use: 'Usar esta instalação',
+      orAgain: 'O app cuida dela onde ela está. Ou configure de novo abaixo.',
+      played: 'Pastas em que o modpack foi jogado',
+      playedNote: 'Instalar em uma delas mantém os mundos e as configurações dela.',
+    },
+    instanceLaunchers: {
+      prism: 'Prism Launcher',
+      curseforge: 'CurseForge',
+      modrinth: 'Modrinth App',
+      sklauncher4: 'SKlauncher 4',
+    },
+    loader: {
+      right: (version) =>
+        `Esta instância tem o NeoForge ${version}, que é o que o modpack precisa.`,
+      missing: (neoForge, minecraft) =>
+        `Esta instância não tem NeoForge. No launcher, adicione primeiro o NeoForge ${neoForge} para o Minecraft ${minecraft}.`,
+      wrong: (has, neoForge) =>
+        `Esta instância tem o NeoForge ${has}, mas o modpack precisa do NeoForge ${neoForge}. Mude isso primeiro no launcher.`,
+      needs: (neoForge, minecraft) =>
+        `A instância precisa do Minecraft ${minecraft} com o NeoForge ${neoForge}.`,
+      listVersion: (launcher, version) => `${launcher}, NeoForge ${version}`,
+      listNone: (launcher) => `${launcher}, sem NeoForge`,
+    },
     steps: { launcher: 'Launcher', server: 'Servidor', install: 'Instalação' },
     stepsLabel: 'Etapas da configuração',
     looking: 'Procurando launchers',
@@ -461,7 +488,7 @@ export const ptBR: Texts = {
     pickFolder: 'Selecionar a pasta da instância',
     pickAnother: 'Selecionar outra pasta',
     picked: (folder) => `Local de instalação: ${folder}`,
-    instances: 'Instâncias encontradas neste computador:',
+    instances: 'Instâncias encontradas neste computador',
     folderProblems: {
       'not-found': 'A pasta não existe.',
       'not-a-folder': 'O caminho é um arquivo, não uma pasta.',

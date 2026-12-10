@@ -384,6 +384,32 @@ export const ko: Texts = {
   },
 
   setup: {
+    existing: {
+      installed: (version) => `CosmioCraft ${version}이(가) 이 컴퓨터에 이미 설치되어 있습니다.`,
+      folder: (folder) => `게임 폴더: ${folder}`,
+      launcher: (name) => `런처: ${name}`,
+      use: '이 설치 사용',
+      orAgain: '앱이 지금 위치 그대로 관리합니다. 다시 설정하려면 아래에서 고르세요.',
+      played: '팩을 플레이한 폴더',
+      playedNote: '이 중 하나에 설치하면 월드와 설정이 그대로 유지됩니다.',
+    },
+    instanceLaunchers: {
+      prism: 'Prism Launcher',
+      curseforge: 'CurseForge',
+      modrinth: 'Modrinth App',
+      sklauncher4: 'SKlauncher 4',
+    },
+    loader: {
+      right: (version) => `이 인스턴스에는 팩에 필요한 NeoForge ${version}이(가) 있습니다.`,
+      missing: (neoForge, minecraft) =>
+        `이 인스턴스에는 NeoForge가 없습니다. 먼저 런처에서 Minecraft ${minecraft}용 NeoForge ${neoForge}를 추가하세요.`,
+      wrong: (has, neoForge) =>
+        `이 인스턴스의 NeoForge는 ${has}이지만 팩에는 NeoForge ${neoForge}가 필요합니다. 먼저 런처에서 바꾸세요.`,
+      needs: (neoForge, minecraft) =>
+        `인스턴스에는 Minecraft ${minecraft}와 NeoForge ${neoForge}가 필요합니다.`,
+      listVersion: (launcher, version) => `${launcher}, NeoForge ${version}`,
+      listNone: (launcher) => `${launcher}, NeoForge 없음`,
+    },
     steps: { launcher: '런처', server: '서버', install: '설치' },
     stepsLabel: '설정 단계',
     looking: '런처 찾는 중',
@@ -414,7 +440,7 @@ export const ko: Texts = {
     pickFolder: '인스턴스 폴더 선택',
     pickAnother: '다른 폴더 선택',
     picked: (folder) => `설치 위치: ${folder}`,
-    instances: '이 컴퓨터에서 찾은 인스턴스:',
+    instances: '이 컴퓨터에서 찾은 인스턴스',
     folderProblems: {
       'not-found': '폴더가 존재하지 않습니다.',
       'not-a-folder': '경로가 폴더가 아니라 파일입니다.',

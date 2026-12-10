@@ -199,6 +199,8 @@ export function createService(parts: ServiceParts): Handlers {
       tasks,
       env: parts.installEnv,
       pickFolder: parts.pickFolder,
+      newest: newestPack,
+      localAppData: parts.places.localAppData,
       log,
     }),
     ...reinstallHandlers({

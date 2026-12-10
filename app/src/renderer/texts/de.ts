@@ -434,6 +434,33 @@ export const de: Texts = {
   },
 
   setup: {
+    existing: {
+      installed: (version) => `CosmioCraft ${version} ist auf diesem Computer bereits installiert.`,
+      folder: (folder) => `Spielordner: ${folder}`,
+      launcher: (name) => `Launcher: ${name}`,
+      use: 'Diese Installation verwenden',
+      orAgain: 'Die App kümmert sich dann dort darum, wo sie ist. Oder unten neu einrichten.',
+      played: 'Ordner, in denen das Pack gespielt wurde',
+      playedNote:
+        'Bei einer Installation in einen davon bleiben seine Welten und Einstellungen erhalten.',
+    },
+    instanceLaunchers: {
+      prism: 'Prism Launcher',
+      curseforge: 'CurseForge',
+      modrinth: 'Modrinth App',
+      sklauncher4: 'SKlauncher 4',
+    },
+    loader: {
+      right: (version) => `Diese Instanz hat NeoForge ${version}, das das Pack braucht.`,
+      missing: (neoForge, minecraft) =>
+        `Diese Instanz hat kein NeoForge. Zuerst im Launcher NeoForge ${neoForge} für Minecraft ${minecraft} hinzufügen.`,
+      wrong: (has, neoForge) =>
+        `Diese Instanz hat NeoForge ${has}, das Pack braucht aber NeoForge ${neoForge}. Zuerst im Launcher ändern.`,
+      needs: (neoForge, minecraft) =>
+        `Die Instanz braucht Minecraft ${minecraft} mit NeoForge ${neoForge}.`,
+      listVersion: (launcher, version) => `${launcher}, NeoForge ${version}`,
+      listNone: (launcher) => `${launcher}, ohne NeoForge`,
+    },
     steps: { launcher: 'Launcher', server: 'Server', install: 'Installation' },
     stepsLabel: 'Einrichtungsschritte',
     looking: 'Launcher werden gesucht',
@@ -464,7 +491,7 @@ export const de: Texts = {
     pickFolder: 'Instanzordner auswählen',
     pickAnother: 'Anderen Ordner auswählen',
     picked: (folder) => `Installationsort: ${folder}`,
-    instances: 'Auf diesem Computer gefundene Instanzen:',
+    instances: 'Auf diesem Computer gefundene Instanzen',
     folderProblems: {
       'not-found': 'Der Ordner existiert nicht.',
       'not-a-folder': 'Der Pfad ist eine Datei, kein Ordner.',

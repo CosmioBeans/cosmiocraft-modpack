@@ -452,6 +452,33 @@ export const pl: Texts = {
   },
 
   setup: {
+    existing: {
+      installed: (version) => `CosmioCraft ${version} jest już zainstalowany na tym komputerze.`,
+      folder: (folder) => `Folder gry: ${folder}`,
+      launcher: (name) => `Launcher: ${name}`,
+      use: 'Użyj tej instalacji',
+      orAgain:
+        'Aplikacja zajmie się nią tam, gdzie jest. Albo skonfiguruj wszystko od nowa poniżej.',
+      played: 'Foldery, w których grano w paczkę',
+      playedNote: 'Instalacja w jednym z nich zachowuje jego światy i ustawienia.',
+    },
+    instanceLaunchers: {
+      prism: 'Prism Launcher',
+      curseforge: 'CurseForge',
+      modrinth: 'Modrinth App',
+      sklauncher4: 'SKlauncher 4',
+    },
+    loader: {
+      right: (version) => `Ta instancja ma NeoForge ${version}, którego potrzebuje paczka.`,
+      missing: (neoForge, minecraft) =>
+        `Ta instancja nie ma NeoForge. Najpierw dodaj w launcherze NeoForge ${neoForge} dla Minecrafta ${minecraft}.`,
+      wrong: (has, neoForge) =>
+        `Ta instancja ma NeoForge ${has}, ale paczka potrzebuje NeoForge ${neoForge}. Najpierw zmień to w launcherze.`,
+      needs: (neoForge, minecraft) =>
+        `Instancja potrzebuje Minecrafta ${minecraft} z NeoForge ${neoForge}.`,
+      listVersion: (launcher, version) => `${launcher}, NeoForge ${version}`,
+      listNone: (launcher) => `${launcher}, bez NeoForge`,
+    },
     steps: { launcher: 'Launcher', server: 'Serwer', install: 'Instalacja' },
     stepsLabel: 'Kroki konfiguracji',
     looking: 'Szukanie launcherów',
@@ -482,7 +509,7 @@ export const pl: Texts = {
     pickFolder: 'Wybierz folder instancji',
     pickAnother: 'Wybierz inny folder',
     picked: (folder) => `Miejsce instalacji: ${folder}`,
-    instances: 'Instancje znalezione na tym komputerze:',
+    instances: 'Instancje znalezione na tym komputerze',
     folderProblems: {
       'not-found': 'Folder nie istnieje.',
       'not-a-folder': 'Ścieżka wskazuje plik, a nie folder.',

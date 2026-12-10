@@ -41,6 +41,8 @@ export const openGameFolder = () => window.cosmio.invoke('game:open-folder');
 export const getExtras = () => window.cosmio.invoke('extras:get');
 export const findLaunchers = () => window.cosmio.invoke('setup:launchers');
 export const pickGameFolder = () => window.cosmio.invoke('setup:pick-folder');
+export const adoptExistingInstall = (gameDir: string) =>
+  window.cosmio.invoke('setup:use-existing', gameDir);
 export const prepareInstall = (choice: InstallChoice) =>
   window.cosmio.invoke('install:prepare', choice);
 export const runInstall = (answers: InstallAnswers) => window.cosmio.invoke('install:run', answers);

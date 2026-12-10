@@ -422,6 +422,33 @@ export const es: Texts = {
   },
 
   setup: {
+    existing: {
+      installed: (version) => `CosmioCraft ${version} ya está instalado en esta computadora.`,
+      folder: (folder) => `Carpeta del juego: ${folder}`,
+      launcher: (name) => `Launcher: ${name}`,
+      use: 'Usar esta instalación',
+      orAgain: 'La app se ocupa de ella donde está. O configuralo de nuevo abajo.',
+      played: 'Carpetas donde se jugó el pack',
+      playedNote: 'Si instalás en una de ellas, se conservan sus mundos y su configuración.',
+    },
+    instanceLaunchers: {
+      prism: 'Prism Launcher',
+      curseforge: 'CurseForge',
+      modrinth: 'Modrinth App',
+      sklauncher4: 'SKlauncher 4',
+    },
+    loader: {
+      right: (version) =>
+        `Esta instancia tiene NeoForge ${version}, que es el que necesita el pack.`,
+      missing: (neoForge, minecraft) =>
+        `Esta instancia no tiene NeoForge. Primero agregale NeoForge ${neoForge} para Minecraft ${minecraft} en el launcher.`,
+      wrong: (has, neoForge) =>
+        `Esta instancia tiene NeoForge ${has}, pero el pack necesita NeoForge ${neoForge}. Cambialo primero en el launcher.`,
+      needs: (neoForge, minecraft) =>
+        `La instancia necesita Minecraft ${minecraft} con NeoForge ${neoForge}.`,
+      listVersion: (launcher, version) => `${launcher}, NeoForge ${version}`,
+      listNone: (launcher) => `${launcher}, sin NeoForge`,
+    },
     steps: { launcher: 'Launcher', server: 'Servidor', install: 'Instalación' },
     stepsLabel: 'Pasos de la configuración',
     looking: 'Buscando launchers',
@@ -452,7 +479,7 @@ export const es: Texts = {
     pickFolder: 'Seleccionar la carpeta de la instancia',
     pickAnother: 'Seleccionar otra carpeta',
     picked: (folder) => `Ubicación de la instalación: ${folder}`,
-    instances: 'Instancias encontradas en esta computadora:',
+    instances: 'Instancias encontradas en esta computadora',
     folderProblems: {
       'not-found': 'La carpeta no existe.',
       'not-a-folder': 'La ruta es un archivo, no una carpeta.',

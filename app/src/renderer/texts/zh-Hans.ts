@@ -364,6 +364,31 @@ export const zhHans: Texts = {
   },
 
   setup: {
+    existing: {
+      installed: (version) => `此电脑上已安装 CosmioCraft ${version}。`,
+      folder: (folder) => `游戏文件夹：${folder}`,
+      launcher: (name) => `启动器：${name}`,
+      use: '使用此安装',
+      orAgain: '应用会在原位置管理它。也可以在下方重新设置。',
+      played: '玩过此整合包的文件夹',
+      playedNote: '安装到其中一个文件夹会保留其中的世界和设置。',
+    },
+    instanceLaunchers: {
+      prism: 'Prism Launcher',
+      curseforge: 'CurseForge',
+      modrinth: 'Modrinth App',
+      sklauncher4: 'SKlauncher 4',
+    },
+    loader: {
+      right: (version) => `此实例已有整合包所需的 NeoForge ${version}。`,
+      missing: (neoForge, minecraft) =>
+        `此实例没有 NeoForge。请先在启动器中为它添加适用于 Minecraft ${minecraft} 的 NeoForge ${neoForge}。`,
+      wrong: (has, neoForge) =>
+        `此实例的 NeoForge 版本为 ${has}，但整合包需要 NeoForge ${neoForge}。请先在启动器中更改。`,
+      needs: (neoForge, minecraft) => `此实例需要 Minecraft ${minecraft} 和 NeoForge ${neoForge}。`,
+      listVersion: (launcher, version) => `${launcher}，NeoForge ${version}`,
+      listNone: (launcher) => `${launcher}，无 NeoForge`,
+    },
     steps: { launcher: '启动器', server: '服务器', install: '安装' },
     stepsLabel: '设置步骤',
     looking: '正在查找启动器',
@@ -390,7 +415,7 @@ export const zhHans: Texts = {
     pickFolder: '选择实例文件夹',
     pickAnother: '选择其他文件夹',
     picked: (folder) => `安装位置：${folder}`,
-    instances: '在此电脑上找到的实例：',
+    instances: '在此电脑上找到的实例',
     folderProblems: {
       'not-found': '该文件夹不存在。',
       'not-a-folder': '该路径是文件，不是文件夹。',
