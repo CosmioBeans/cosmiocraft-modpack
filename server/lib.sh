@@ -170,6 +170,39 @@ property() {
   sed -n "s/^$2=//p" "$1" | tail -n 1 | tr -d '\r'
 }
 
+# motd_stamp FILE NAME VERSION OUT: when the motd line of server.properties FILE names the pack with a version
+# ("CosmioCraft 1.1.0", colour codes and other words around it allowed), writes the file to OUT with that version
+# made VERSION, and succeeds. Fails, writing nothing, when the motd has no such version or has this one already: the
+# version is never added. Every other byte stays as it was (LC_ALL=C: no character set is assumed, so \u escapes and
+# line endings come through untouched).
+motd_stamp() {
+  [ -f "$1" ] || return 1
+  case $2 in ''|*[!A-Za-z0-9]*) return 1 ;; esac
+  printf '%s\n' "$3" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' || return 1
+  LC_ALL=C sed -E "/^motd=/s/$2 [0-9]+\.[0-9]+\.[0-9]+/$2 $3/g" "$1" > "$4" || return 1
+  if LC_ALL=C cmp -s "$1" "$4"; then rm -f "$4"; return 1; fi
+}
+
+# take_lock FOLDER: one update at a time. Makes FOLDER, with this process's id in FOLDER/pid, so that the dashboard
+# knows an update is at work. A lock whose process has gone (an update that was killed) is taken over.
+take_lock() {
+  local pid
+  if mkdir "$1" 2>/dev/null; then printf '%s\n' "$$" > "$1/pid"; return 0; fi
+  pid=$(head -n 1 "$1/pid" 2>/dev/null | tr -cd '0-9') || pid=
+  # Without a pid (an older updater, or one that has just made the folder), or without ps, the lock stands.
+  [ -n "$pid" ] && command -v ps >/dev/null 2>&1 || return 1
+  ! ps -p "$pid" >/dev/null 2>&1 || return 1
+  warn "Took over the lock of an update that was stopped part-way (process $pid is gone)."
+  rm -f "$1/pid"; rmdir "$1" 2>/dev/null || return 1
+  mkdir "$1" 2>/dev/null || return 1
+  printf '%s\n' "$$" > "$1/pid"
+}
+
+# drop_lock FOLDER: lets the lock go.
+drop_lock() {
+  rm -f "$1/pid"; rmdir "$1" 2>/dev/null || true
+}
+
 # One key in one [section] of a mod's TOML config file, the way the app does it in players' games.
 # Values are TOML as written ("text" with its quotes, true, 16). The arguments reach awk through the environment, so
 # backslashes stay as they are.

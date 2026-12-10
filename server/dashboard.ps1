@@ -36,5 +36,7 @@ try { Copy-Item -LiteralPath $jar -Destination $copy -Force -ErrorAction Stop }
 catch { Stop-Script 'The dashboard is already running (its copy in cosmiocraft\dashboard is in use).' }
 $command = @($Rest | Where-Object { $_ })
 if (-not $command) { $command = @('run') }
-$list = @('-jar', (ConvertTo-Argument $copy)) + @($command | ForEach-Object { ConvertTo-Argument $_ }) + @('--server', (ConvertTo-Argument $ServerDir))
+# A cap on its memory: without one, Java may take up to a quarter of the machine's memory, which belongs to the game.
+# The dashboard keeps two months of the logbook and the newest few thousand log lines; 256 MB holds that with room.
+$list = @('-Xmx256m', '-jar', (ConvertTo-Argument $copy)) + @($command | ForEach-Object { ConvertTo-Argument $_ }) + @('--server', (ConvertTo-Argument $ServerDir))
 exit (Invoke-Program $java ($list -join ' ') $work)

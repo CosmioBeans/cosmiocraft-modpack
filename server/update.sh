@@ -80,16 +80,18 @@ server_command() {   # server_command stop|start|say [TEXT]
 read_env "$RELEASE_DIR/pack/release.env" PACK
 : "${PACK_NAME:?}" "${PACK_VERSION:?}" "${PACK_REPOSITORY:?}" "${PACK_NEOFORGE_VERSION:?}"
 
-# Only one update at a time. The lock is handed on when this script runs the next release's copy of itself.
-if [ "$HAVE_LOCK" = 0 ] && ! mkdir "$TOOL/lock" 2>/dev/null; then
-  die "another update is running. (If one was interrupted, remove the folder $TOOL/lock and run this again.)"
+# Only one update at a time. The lock is handed on when this script runs the next release's copy of itself (exec: the
+# same process, so the process id in the lock stays right). The dashboard starts, stops and backs up nothing while
+# the lock is there.
+if [ "$HAVE_LOCK" = 0 ] && ! take_lock "$TOOL/lock"; then
+  die "another update is running. (If one was interrupted and this message stays, remove the folder $TOOL/lock and run this again.)"
 fi
 
 WORK=$(mktemp -d "${TMPDIR:-/tmp}/cosmiocraft.XXXXXX")
 # shellcheck disable=SC2329  # run by the EXIT trap below
 cleanup() {
   rm -rf "$WORK" "$TOOL/staging" "$TOOL/incoming"   # incoming is gone already when an update finished
-  rmdir "$TOOL/lock" 2>/dev/null || true
+  drop_lock "$TOOL/lock"
 }
 trap cleanup EXIT
 
@@ -352,8 +354,21 @@ finish_release() {  # the release that was just applied becomes the server's cur
   mv -f "$TOOL/state.new" "$TOOL/state"
 }
 
+# The server list's message names the release when the owner put "CosmioCraft 1.2.3" in it (see motd_stamp). The
+# game reads server.properties when it starts, so a running server shows it from its next start (and writes its own
+# copy back over it if /whitelist on or off is used before then).
+stamp_motd() {
+  motd_stamp "$SERVER_DIR/server.properties" "$PACK_NAME" "$PACK_VERSION" "$WORK/server.properties" || return 0
+  if [ -n "${BK:-}" ] && ! grep -Fxq -- "file=server.properties" "$BK/manifest"; then
+    mkdir -p "$BK/files"; cp -p "$SERVER_DIR/server.properties" "$BK/files/server.properties"
+    printf 'file=%s\n' server.properties >> "$BK/manifest"
+  fi
+  cat "$WORK/server.properties" > "$SERVER_DIR/server.properties"   # in place: the owner and permissions stay
+  note "Server list message: now names $PACK_NAME $PACK_VERSION"
+}
+
 if [ "$gets$removes$mirrors$settings$need_neoforge" = 00000 ]; then
-  [ "$CHECK" = 1 ] || finish_release
+  if [ "$CHECK" = 0 ]; then finish_release; stamp_motd; fi
   note "Nothing to change: the server already matches $PACK_NAME $PACK_VERSION."
   exit 0
 fi
@@ -493,6 +508,7 @@ while IFS=$'\t' read -r file section key value why; do
   toml_set "$SERVER_DIR/$file" "$section" "$key" "$value"
   note "Setting: $why"
 done < "$WORK/settings"
+stamp_motd
 finish_release
 trap - ERR INT TERM HUP
 
