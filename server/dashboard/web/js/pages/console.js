@@ -1,7 +1,7 @@
 // The console: the server log as it is written, with highlighting and filters, and a command line that sends
 // commands through RCON. The log scrolls inside its frame; the page itself does not scroll.
 import { get, post } from '../api.js';
-import { h, fill, sq, button, link, code, words, pageHead, panel, scrollArea, errorText } from '../ui.js';
+import { h, fill, sq, button, link, code, words, pageHead, panel, scrollArea, errorText, showEmpty, showLoading, loader } from '../ui.js';
 import { t } from '../i18n.js';
 import { clockSeconds } from '../format.js';
 import { highlight } from '../highlight.js';
@@ -9,7 +9,6 @@ import { highlight } from '../highlight.js';
 const KEEP = 4000;
 const HISTORY = 'dashboard.commands';
 const CHAT = /^(<\S+> |\[[^\]]+\] )/;
-const RCON_SETUP = 'java -jar cosmiocraft/release/server/dashboard.jar setup';
 const LEVEL = { WARN: 'warn', ERROR: 'bad', FATAL: 'bad' };
 
 export async function show(main, ctx) {
@@ -18,6 +17,8 @@ export async function show(main, ctx) {
   let search = '';
   let lines = [];
   let last = 0;
+  /** The dashboard's run the lines are from: a restarted dashboard numbers its lines anew. */
+  let dashboardRun = 0;
   let info = null;
   let players = [];
   const history = JSON.parse(localStorage.getItem(HISTORY) ?? '[]');
@@ -53,8 +54,8 @@ export async function show(main, ctx) {
   const frame = panel(C.log, { size: 'grow', flush: true });
   fill(frame.body, log);
   frame.append(promptBox);
-  fill(main, h('div', { class: 'page fit console-page' }, head.el, frame));
-  fill(log, h('p', { class: 'log-empty' }, t.app.loading));
+  const status = h('div', { class: 'page-status' });
+  fill(main, h('div', { class: 'page fit console-page' }, head.el, status, frame));
 
   function shows(line) {
     if (filter === 'problems' && !LEVEL[line.level]) return false;
@@ -88,7 +89,7 @@ export async function show(main, ctx) {
       else if (search) empty = C.noMatch(lines.length, find.value.trim());
       else if (filter === 'problems') empty = C.noProblems;
       else empty = C.noChat;
-      fill(log, h('p', { class: 'log-empty' }, empty));
+      showEmpty(log, empty);
       return;
     }
     fill(log, shown.map(lineEl));
@@ -103,7 +104,7 @@ export async function show(main, ctx) {
     counted();
     if (!shows(line)) return;
     const stick = atBottom();
-    log.querySelector(':scope > .log-empty')?.remove();
+    log.querySelector(':scope > .panel-empty')?.remove();
     log.append(lineEl(line));
     while (log.childElementCount > KEEP) log.firstElementChild.remove();
     if (stick) log.scrollTop = log.scrollHeight;
@@ -113,7 +114,7 @@ export async function show(main, ctx) {
 
   function drawPrompt() {
     if (!info.rcon) {
-      fill(promptBox, h('p', { class: 'prompt-note' }, words(C.rconOff('{0}'), code(RCON_SETUP))));
+      fill(promptBox, h('p', { class: 'prompt-note' }, words(C.rconOff('{0}'), code(info.setupCommand))));
       return;
     }
     if (!info.running) {
@@ -177,7 +178,7 @@ export async function show(main, ctx) {
     localStorage.setItem(HISTORY, JSON.stringify(history));
     back = -1;
     input.value = '';
-    log.querySelector(':scope > .log-empty')?.remove();
+    log.querySelector(':scope > .panel-empty')?.remove();
     log.append(special('sent', C.you, `/${command}`));
     log.scrollTop = log.scrollHeight;
     try {
@@ -193,26 +194,38 @@ export async function show(main, ctx) {
 
   // ---- loading and following ----------------------------------------------------------------------------------
 
-  async function load() {
-    try {
-      info = await get(`console?after=${last}`);
-      players = info.players ?? [];
-      for (const line of info.lines) {
-        if (line.seq > last) {
-          lines.push(line);
-          last = line.seq;
-        }
-      }
-      if (lines.length > KEEP) lines = lines.slice(-KEEP);
+  const load = loader({
+    source: () => get(`console?after=${last}&run=${dashboardRun}`),
+    draw: (data) => {
+      info = data;
+      players = data.players ?? [];
+      // Lines of another run are numbered anew: the answer holds the newest lines of the dashboard's run instead.
+      if (data.run !== dashboardRun) lines = [];
+      dashboardRun = data.run;
+      // By number: lines from the live feed that came in while the request ran are neither lost nor shown twice.
+      const bySeq = new Map(lines.map((l) => [l.seq, l]));
+      for (const line of data.lines) bySeq.set(line.seq, line);
+      lines = [...bySeq.values()].sort((a, b) => a.seq - b.seq).slice(-KEEP);
+      last = lines.length ? lines[lines.length - 1].seq : 0;
       render();
       drawPrompt();
-    } catch (err) {
-      fill(log, h('p', { class: 'log-empty error-text' }, errorText(err)));
-    }
-  }
+    },
+    panels: [{ body: log }],
+    status,
+  });
 
   const offLine = ctx.on('line', (line) => {
     if (info) addLine(line);
+  });
+  // The dashboard restarted: its lines start again from 1, and the page reads them anew.
+  const offHello = ctx.on('hello', (newRun) => {
+    if (!info || newRun === dashboardRun) return;
+    dashboardRun = newRun;
+    lines = [];
+    last = 0;
+    counted();
+    showLoading(log);
+    load();
   });
   let wasRunning = null;
   const offState = ctx.on('state', (s) => {
@@ -228,6 +241,7 @@ export async function show(main, ctx) {
   wasRunning = info?.running ?? null;
   return () => {
     offLine();
+    offHello();
     offState();
   };
 }

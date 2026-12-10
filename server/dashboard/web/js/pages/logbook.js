@@ -1,11 +1,15 @@
 // The logbook: the server's state and controls, what needs attention, who is online, and the event history by day.
 import { get, post, getText } from '../api.js';
-import { h, fill, sq, button, link, code, words, action, confirmInPlace, pageHead, panel, note, errorText, reportToggle } from '../ui.js';
+import {
+  h, fill, sq, button, link, code, words, action, confirmInPlace, pageHead, panel, note, errorText, reportToggle,
+  showEmpty, loader, coalesce,
+} from '../ui.js';
 import { t } from '../i18n.js';
 import { clock, dayName, dayKey, duration, ago, when, seconds, bytes } from '../format.js';
 
 const SHOW_CHAT = 'dashboard.showChat';
-const RCON_SETUP = 'java -jar cosmiocraft/release/server/dashboard.jar setup';
+/** Addresses shown with a refusal; the rest are counted. */
+const ADDRESSES = 3;
 
 export async function show(main, ctx) {
   const head = pageHead(t.logbook.title);
@@ -19,13 +23,11 @@ export async function show(main, ctx) {
     status,
     h('div', { class: 'split' }, needs, online),
     book));
-  fill(needs.body, h('p', { class: 'panel-empty' }, t.app.loading));
 
   let overview = null;
   let events = [];
   let older = [];
   let noMore = false;
-  let timer = null;
   let tick = null;
 
   chat.addEventListener('change', () => {
@@ -33,16 +35,20 @@ export async function show(main, ctx) {
     drawBook();
   });
 
-  async function load() {
-    try {
-      overview = await get('overview');
-      events = overview.events;
-      fill(status);
+  const load = loader({
+    source: () => get('overview'),
+    draw: (data) => {
+      overview = data;
+      events = data.events;
       draw();
-    } catch (err) {
-      fill(status, h('p', { class: 'message error-text', role: 'alert' }, errorText(err)));
-    }
-  }
+    },
+    panels: [needs, online, book],
+    status,
+  });
+  // Joins, departures, starts and stops change what the page shows: it reloads soon after them. Refused and scanning
+  // connections can come in floods: for them it reloads at most every few seconds.
+  const soon = coalesce(load, 700);
+  const later = coalesce(load, 5000);
 
   function draw() {
     drawHead();
@@ -66,9 +72,10 @@ export async function show(main, ctx) {
     if (overview.backups.busy) facts.push(h('span', { class: 'fact' }, t.logbook.backingUp));
     else if (overview.backups.next && s.state === 'running') facts.push(h('span', { class: 'fact' }, t.logbook.nextBackup(when(overview.backups.next))));
     fill(head.meta, facts);
-    fill(head.actions, controls(s));
+    fill(head.actions, s.updating ? [] : controls(s));
     head.el.querySelector(':scope > .message')?.remove();
-    if (s.control.error) note(head.el, `${t.control.failed} ${errorText({ problem: s.control.error })}`, true);
+    if (s.updating) note(head.el, t.control.updating);
+    else if (s.control.error) note(head.el, `${t.control.failed} ${errorText({ problem: s.control.error })}`, true);
   }
 
   function controls(s) {
@@ -85,7 +92,7 @@ export async function show(main, ctx) {
       tick = setInterval(update, 1000);
       const out = [label];
       if (c.due && c.due > Date.now()) {
-        out.push(action(button, t.control.cancel, () => post('server', { action: 'cancel' }).then(() => ''), { where: head.el, after: load }));
+        out.push(action(button, t.control.cancel, () => post('server', { action: 'cancel' }).then(() => ''), { where: head.el, after: afterControl }));
       }
       return out;
     }
@@ -99,15 +106,15 @@ export async function show(main, ctx) {
     if (s.state === 'running') {
       if (c.canStart) {
         const restart = button(t.control.restart, () => confirmInPlace(restart, `${t.control.confirmRestart}${warning}`, t.control.restart,
-          () => send('restart').then(soon, failed), 'warning'));
+          () => send('restart').then(afterControl, failed), 'warning'));
         out.push(restart);
       }
       const stopButton = button(t.control.stop, () => confirmInPlace(stopButton,
         `${t.control.confirmStop}${warning}${c.canStart ? '' : ` ${t.control.noStartAgain}`}`, t.control.stop,
-        () => send('stop').then(soon, failed)));
+        () => send('stop').then(afterControl, failed)));
       out.push(stopButton);
     } else if ((s.state === 'stopped' || s.state === 'failed') && c.canStart) {
-      out.push(action(button, t.control.start, () => send('start').then(() => ''), { kind: 'primary', where: head.el, after: soon }));
+      out.push(action(button, t.control.start, () => send('start').then(() => ''), { kind: 'primary', where: head.el, after: afterControl }));
     }
     return out;
   }
@@ -116,8 +123,8 @@ export async function show(main, ctx) {
     note(head.el, errorText(err), true);
   }
 
-  function soon() {
-    setTimeout(load, 800);
+  function afterControl() {
+    soon();
     ctx.refreshState();
   }
 
@@ -127,7 +134,7 @@ export async function show(main, ctx) {
     const items = overview.needs;
     needs.count(items.length ? String(items.length) : '');
     if (items.length === 0) {
-      fill(needs.body, h('p', { class: 'panel-empty' }, t.logbook.needsNone));
+      showEmpty(needs.body, t.logbook.needsNone);
       return;
     }
     fill(needs.body, h('ul', { class: 'panel-rows needs' }, items.map(need)));
@@ -145,14 +152,16 @@ export async function show(main, ctx) {
       ].filter(Boolean));
     };
     const L = t.logbook;
+    // While the server is being updated, the dashboard refuses starts and backups: no buttons for them.
+    const updating = overview.server.updating;
     switch (n.kind) {
       case 'refused':
         refused(n, add, li);
         break;
       case 'down':
         add('bad', L.down, n.time ? ago(n.time) : '', L.downDetail,
-          overview.server.control.canStart
-            ? [action(button, t.control.start, () => post('server', { action: 'start' }).then(() => ''), { kind: 'primary', where: li, after: soon })]
+          overview.server.control.canStart && !updating
+            ? [action(button, t.control.start, () => post('server', { action: 'start' }).then(() => ''), { kind: 'primary', where: li, after: afterControl })]
             : []);
         break;
       case 'crash': {
@@ -172,17 +181,17 @@ export async function show(main, ctx) {
         break;
       case 'backup-failed':
         add('bad', L.backupFailed, '', errorText({ problem: n.problem }),
-          [action(button, t.common.retry, () => post('backups').then(() => L.backupStarted), { where: li })]);
+          updating ? [] : [action(button, t.common.retry, () => post('backups').then(() => L.backupStarted), { where: li })]);
         break;
       case 'backup-old':
         add('warn', n.time ? L.backupOld(ago(n.time)) : L.backupNone, '', L.backupDetail,
-          [action(button, L.backUpNow, () => post('backups').then(() => L.backupStarted), { where: li })]);
+          updating ? [] : [action(button, L.backUpNow, () => post('backups').then(() => L.backupStarted), { where: li })]);
         break;
       case 'update':
         add('warn', L.update(n.latest, n.installed), '', words(L.updateDetail('{0}'), code(n.command)));
         break;
       case 'rcon':
-        add('bad', L.rcon, '', words(L.rconDetail('{0}'), code(RCON_SETUP)));
+        add('bad', L.rcon, '', words(L.rconDetail('{0}'), code(n.command)));
         break;
       default:
         add('warn', n.kind, '', '');
@@ -190,33 +199,50 @@ export async function show(main, ctx) {
     return li;
   }
 
+  /**
+   * A refused name: what the client lacked, where its attempts came from, and what helps. The log only shows the
+   * name a client gave, so the texts say what the client did, not who it was.
+   */
   function refused(n, add, li) {
     const name = n.player;
     const L = t.logbook;
     const meta = n.count > 1 ? `${ago(n.time)}, ${t.common.attempts(n.count)}` : ago(n.time);
+    const from = addresses(n.addresses ?? []);
+    const detail = (text) => [text, text && from ? ' ' : '', from];
     switch (n.why) {
       case 'whitelist':
-        add('warn', L.refused.whitelist(name), meta, n.address ? L.from(n.address) : '', [letIn(name, li)]);
+        add('warn', L.refused.whitelist(name), meta, detail(''), [letIn(name, li)]);
         break;
       case 'neoforge':
-        add('warn', L.refused.neoforge(name), meta, L.neoforgeDetail);
+        add('warn', L.refused.neoforge(name), meta, detail(L.neoforgeDetail));
         break;
       case 'mods':
-        add('warn', L.refused.mods(name), meta, L.modsDetail(n.message));
+        add('warn', L.refused.mods(name), meta, detail(L.modsDetail(n.message)));
         break;
       case 'version':
-        add('warn', L.refused.version(name), meta, L.serverMessage(n.message));
+        add('warn', L.refused.version(name), meta, detail(L.serverMessage(n.message)));
         break;
       case 'banned':
-        add('warn', L.refused.banned(name), meta, '',
+        add('warn', L.refused.banned(name), meta, detail(''),
           [action(button, L.unban, () => post('players', { name, action: 'pardon' }).then(doneText), { where: li, after: load })]);
         break;
       case 'verify':
-        add('warn', L.refused.verify(name), meta, L.verifyDetail);
+        add('warn', L.refused.verify(name), meta, detail(L.verifyDetail));
         break;
       default:
-        add('warn', L.refused.other(name), meta, L.serverMessage(n.message));
+        add('warn', L.refused.other(name), meta, detail(n.message ? L.serverMessage(n.message) : ''));
     }
+  }
+
+  /** Where a refused name's attempts came from: the most recent addresses, with their counts; the rest counted. */
+  function addresses(list) {
+    if (list.length === 0) return '';
+    const shown = list.slice(0, ADDRESSES).map((a) => t.logbook.address(a.address, [
+      a.count > 1 ? t.common.attempts(a.count) : null,
+      a.joined ? t.logbook.joinedFrom : null,
+    ].filter(Boolean)));
+    if (list.length > ADDRESSES) shown.push(t.logbook.andMore(list.length - ADDRESSES));
+    return t.logbook.from(t.common.list(shown));
   }
 
   /** "Add to the whitelist": asks for the account type, then adds the player. */
@@ -230,7 +256,7 @@ export async function show(main, ctx) {
         h('label', { class: 'choice' }, offline, t.players.offline),
         action(button, t.players.addButton, async () => {
           const r = await post('players', { name, action: 'add', account: offline.checked ? 'none' : 'microsoft' });
-          setTimeout(load, 600);
+          soon();
           return doneText(r);
         }, { kind: 'primary', where }),
         link(t.common.cancel, () => form.replaceWith(trigger)),
@@ -247,11 +273,11 @@ export async function show(main, ctx) {
     const list = overview.playing.list ?? [];
     online.count(list.length ? String(list.length) : '');
     if (overview.server.state !== 'running') {
-      fill(online.body, h('p', { class: 'panel-empty' }, t.logbook.serverStopped));
+      showEmpty(online.body, t.logbook.serverStopped);
       return;
     }
     if (list.length === 0) {
-      fill(online.body, h('p', { class: 'panel-empty' }, t.logbook.onlineNone));
+      showEmpty(online.body, t.logbook.onlineNone);
       return;
     }
     fill(online.body, h('ul', { class: 'panel-rows online' }, list.map((p) => h('li', null,
@@ -281,9 +307,10 @@ export async function show(main, ctx) {
       ? h('p', { class: 'panel-empty' }, t.logbook.noEarlier)
       : h('p', { class: 'more' }, link(t.logbook.earlier, async (e) => {
         e.target.disabled = true;
-        const oldest = all.length ? all[all.length - 1].time : Date.now();
+        // The oldest event shown, by its number: events of one millisecond are neither skipped nor shown twice.
+        const oldest = all[all.length - 1];
         try {
-          const r = await get(`events?before=${oldest}`);
+          const r = await get(`events?before=${oldest.time}&seq=${oldest.seq}`);
           if (r.events.length === 0) noMore = true;
           older = older.concat(r.events);
           drawBook();
@@ -341,7 +368,7 @@ export async function show(main, ctx) {
       case 'command':
         return row('', L.command(e.player, e.text.startsWith('/') ? e.text : `/${e.text}`), 'minor');
       case 'refused':
-        return row('warn', L.refusedEvent(e.player, L.reasons[d.why] ?? d.message ?? ''));
+        return row('warn', L.refusedEvent(e.player, L.reasons[d.why] ?? d.message ?? '', d.address ?? ''));
       case 'lag':
         return row('warn', L.lagEvent(seconds(d.ms)));
       case 'started':
@@ -362,21 +389,43 @@ export async function show(main, ctx) {
     const text = t.logbook.dashboard[d.what];
     if (typeof text === 'string') return text;
     if (typeof text !== 'function') return e.text;
-    if (d.what === 'backup') return text(d.file);
-    if (d.what === 'backupFailed') return text(errorText({ problem: d.problem }));
-    return text(e.player);
+    switch (d.what) {
+      case 'backup':
+        return text(d.file);
+      case 'backupFailed':
+      case 'startFailed':
+      case 'stopFailed':
+      case 'restartFailed':
+        return text(errorText({ problem: d.problem }));
+      case 'console':
+        return text(d.command ?? '');
+      case 'signIn':
+      case 'signInFailed':
+      case 'lockout':
+        return text(d.from ?? '');
+      default:
+        return text(e.player);
+    }
   }
 
   // ---- live ---------------------------------------------------------------------------------------------------
 
   const off = ctx.on('logbook', (e) => {
     if (!overview) return;
-    events = [e, ...events];
+    // An event sent again, such as a refusal once its address is known, takes the place of the first copy.
+    const at = events.findIndex((x) => x.seq === e.seq);
+    if (at >= 0) events[at] = e;
+    else events = [e, ...events];
     drawBook();
-    if (['joined', 'left', 'refused', 'started', 'stopped', 'crash', 'dashboard'].includes(e.kind)) {
-      clearTimeout(timer);
-      timer = setTimeout(load, 700);
-    }
+    if (['joined', 'left', 'started', 'stopped', 'crash', 'dashboard'].includes(e.kind)) soon();
+    else if (['refused', 'scanner'].includes(e.kind)) later();
+  });
+  // A restarted dashboard numbers its events anew: the earlier days loaded so far are read again.
+  const offHello = ctx.on('hello', (run, restarted) => {
+    if (!restarted) return;
+    older = [];
+    noMore = false;
+    load();
   });
   const every = setInterval(() => {
     if (!document.hidden) load();
@@ -385,9 +434,11 @@ export async function show(main, ctx) {
   await load();
   return () => {
     off();
+    offHello();
     clearInterval(every);
     clearInterval(tick);
-    clearTimeout(timer);
+    soon.cancel();
+    later.cancel();
   };
 }
 

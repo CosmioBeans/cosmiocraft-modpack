@@ -23,7 +23,7 @@ export default {
     password: 'Password',
     signIn: 'Sign in',
     noPassword: 'No dashboard password is set. On the server, in the server folder, run:',
-    noPasswordService: (command) => `On a server installed as a system service, run ${command} as root instead.`,
+    noPasswordRoot: 'No dashboard password is set. On the server, as root, run:',
     reload: 'Then reload this page.',
   },
 
@@ -70,6 +70,14 @@ export default {
     'minecraft:the_end': 'End',
     'aether:the_aether': 'Aether',
     'deeperdarker:otherside': 'Otherside',
+    'northstar:earth_orbit': 'Earth orbit',
+    'northstar:moon': 'Moon',
+    'northstar:mars': 'Mars',
+    'northstar:mars_orbit': 'Mars orbit',
+    'northstar:mercury': 'Mercury',
+    'northstar:mercury_orbit': 'Mercury orbit',
+    'northstar:venus': 'Venus',
+    'northstar:venus_orbit': 'Venus orbit',
   },
 
   control: {
@@ -86,6 +94,7 @@ export default {
     starting: 'Starting…',
     stopping: 'Stopping…',
     restarting: 'Restarting…',
+    updating: 'An update of the server is running. Start, stop, restart and backups wait until it finishes.',
     failed: 'The last start, stop or restart failed:',
     // Sent to the game's chat before a stop or restart. {seconds} is replaced with the number.
     notices: {
@@ -117,15 +126,17 @@ export default {
 
     // What needs attention: a title, then details.
     refused: {
-      whitelist: (name) => `${name} was refused: not on the whitelist`,
-      neoforge: (name) => `${name} was refused: NeoForge missing`,
-      mods: (name) => `${name} was refused: mod mismatch`,
-      version: (name) => `${name} was refused: Minecraft version mismatch`,
-      banned: (name) => `${name} was refused: banned`,
-      verify: (name) => `${name} was refused: account not verified`,
-      other: (name) => `${name} was refused`,
+      whitelist: (name) => `A client used the name ${name}, which is not on the whitelist`,
+      neoforge: (name) => `A client without NeoForge used the name ${name}`,
+      mods: (name) => `A client with different mods used the name ${name}`,
+      version: (name) => `A client with another Minecraft version used the name ${name}`,
+      banned: (name) => `A client used the banned name ${name}`,
+      verify: (name) => `A client used the name ${name} without a verified account`,
+      other: (name) => `A client using the name ${name} was refused`,
     },
-    from: (address) => `From ${address}.`,
+    from: (addresses) => `From ${addresses}.`,
+    address: (address, notes) => (notes.length ? `${address} (${notes.join(', ')})` : address),
+    joinedFrom: 'this name has joined from it',
     neoforgeDetail:
       'The game was started without NeoForge. The player needs to launch the CosmioCraft profile; the Repair tool in the CosmioCraft app restores a missing profile.',
     modsDetail: (message) =>
@@ -165,7 +176,7 @@ export default {
     challenge: (name, title) => `${name} completed the challenge ${title}`,
     goal: (name, title) => `${name} reached the goal ${title}`,
     command: (name, command) => `${name} ran ${command}`,
-    refusedEvent: (name, reason) => `${name} was refused: ${reason}`,
+    refusedEvent: (name, reason, address) => `Refused a client using the name ${name}: ${reason}${address ? ` (${address})` : ''}`,
     reasons: {
       whitelist: 'not on the whitelist',
       neoforge: 'NeoForge missing',
@@ -198,6 +209,15 @@ export default {
       started: 'Server started from the dashboard',
       stopped: 'Server stopped from the dashboard',
       restarted: 'Server restarted from the dashboard',
+      signIn: (address) => `Signed in from ${address}`,
+      signInFailed: (address) => `Wrong dashboard password from ${address}`,
+      lockout: (address) => `Sign-in from ${address} locked after repeated wrong passwords`,
+      console: (command) => `Console command: ${command}`,
+      startFailed: (problem) => `Start from the dashboard failed: ${problem}`,
+      stopFailed: (problem) => `Stop from the dashboard failed: ${problem}`,
+      restartFailed: (problem) => `Restart from the dashboard failed: ${problem}`,
+      stopCancelled: 'Stop cancelled from the dashboard',
+      restartCancelled: 'Restart cancelled from the dashboard',
     },
   },
 
@@ -335,7 +355,8 @@ export default {
     download: 'Download',
 
     updates: 'Update backups',
-    updatesHint: 'Before each update, the updater saves every file it replaces, in a folder named after the update time. The world is never part of an update.',
+    updatesHint:
+      'Before each update, the updater saves every file it replaces in a folder named after the update time. Unless BACKUP_WORLD=no is set in cosmiocraft/settings.conf, that folder also holds a copy of the world.',
     updatesEmpty: 'No updates yet.',
 
     restore: 'Restoring a backup',
@@ -431,12 +452,14 @@ export default {
     'login.wait': (a) => `Too many failed attempts. Retry in ${a.seconds} s.`,
     'login.noPassword': 'No dashboard password is set.',
     'login.wrong': 'Incorrect password.',
+    'login.busy': 'Another sign-in attempt is still being checked. Retry in a moment.',
     'crash.missing': 'Crash report not found.',
     'backup.missing': 'Backup not found.',
     'command.empty': 'Enter a command.',
     'command.tooLong': 'The command exceeds the RCON limit of 1446 bytes.',
     'command.failed': (a) => `The command failed: ${a.detail}`,
     'rcon.noAnswer': (a) => `RCON is not responding: ${a.detail}`,
+    'rcon.unknown': (a) => `RCON stopped responding after the command was sent: ${a.detail}. The command may have run.`,
     'rcon.off': 'RCON is disabled in server.properties.',
     'rcon.closed': 'RCON is unavailable: the server is stopped or still starting.',
     'rcon.password': 'The server rejected the RCON password in server.properties.',
@@ -452,6 +475,8 @@ export default {
     'action.unknown': 'Unknown action.',
     'file.write': (a) => `Writing ${a.file} failed: ${a.detail}`,
     'control.busy': 'A start, stop or restart is already in progress.',
+    'control.stopTimeout': 'The server was still running ten minutes after the stop.',
+    'update.running': 'An update of the server is running. Start, stop, restart and backups wait until it finishes.',
     'control.running': 'The server is already running.',
     'control.noStart':
       'No way to start this server is configured: no system service, and START_COMMAND in cosmiocraft/settings.conf is empty.',

@@ -1,7 +1,7 @@
 // The frame around every page: the server's name and state, the page list, the language, signing in and out, and
 // the live feed of log lines and logbook events.
 import { get, post, whenLoggedOut, LoggedOut } from './api.js';
-import { h, fill, sq, link, code, words, errorText } from './ui.js';
+import { h, fill, sq, link, code, errorText, coalesce } from './ui.js';
 import { t, loadTexts, chooseLanguage, LANGUAGES, NAMES, language } from './i18n.js';
 import * as logbook from './pages/logbook.js';
 import * as players from './pages/players.js';
@@ -23,17 +23,29 @@ const root = document.getElementById('root');
 let leave = null;
 let stream = null;
 let stateTimer = null;
-const listeners = { line: new Set(), logbook: new Set(), state: new Set() };
+const listeners = { line: new Set(), logbook: new Set(), state: new Set(), hello: new Set() };
 
-/** What every page gets: the server's state as last read, the live feed, and a way to read the state again. */
+/**
+ * What every page gets: the server's state as last read, the live feed, and a way to read the state again.
+ * on(kind, fn) listens to the feed and returns the way to stop: 'line' (a log line), 'logbook' (an event; one sent
+ * again with the same seq replaces the first copy), 'state' (the state as read again), and 'hello' (fn(run,
+ * restarted): the feed opened; restarted when the dashboard restarted since the last one, which numbers its lines
+ * and events anew). run: the dashboard's run the feed is from.
+ */
 const ctx = {
   state: null,
+  run: null,
   on(kind, fn) {
     listeners[kind].add(fn);
     return () => listeners[kind].delete(fn);
   },
   refreshState: () => refreshState(),
 };
+
+// The state is read again soon after events that change it; after refused connections, which can come in floods, at
+// most every few seconds.
+const stateSoon = coalesce(() => refreshState(), 500);
+const stateLater = coalesce(() => refreshState(), 5000);
 
 start();
 
@@ -68,9 +80,8 @@ async function showLogin(session) {
     fill(root, h('main', { class: 'login' },
       h('h1', { class: 'page-title' }, session.name),
       h('div', { class: 'prose' },
-        h('p', null, t.login.noPassword),
-        h('p', null, code('java -jar cosmiocraft/release/server/dashboard.jar password')),
-        h('p', null, words(t.login.noPasswordService('{0}'), code('<service>-dashboard-password'))),
+        h('p', null, session.asRoot ? t.login.noPasswordRoot : t.login.noPassword),
+        h('p', null, code(session.passwordCommand ?? '')),
         h('p', null, t.login.reload)),
       languagePicker()));
     return;
@@ -146,7 +157,10 @@ function stop() {
   leave = null;
   stream?.close();
   stream = null;
+  ctx.run = null;
   clearInterval(stateTimer);
+  stateSoon.cancel();
+  stateLater.cancel();
 }
 
 async function refreshState() {
@@ -172,6 +186,13 @@ async function refreshState() {
 function openStream() {
   stream?.close();
   stream = new EventSource('/api/stream');
+  stream.addEventListener('hello', (e) => {
+    const { run } = JSON.parse(e.data);
+    const restarted = ctx.run !== null && run !== ctx.run;
+    ctx.run = run;
+    for (const fn of listeners.hello) fn(run, restarted);
+    if (restarted) stateSoon();
+  });
   stream.addEventListener('line', (e) => {
     const line = JSON.parse(e.data);
     for (const fn of listeners.line) fn(line);
@@ -179,7 +200,8 @@ function openStream() {
   stream.addEventListener('logbook', (e) => {
     const event = JSON.parse(e.data);
     for (const fn of listeners.logbook) fn(event);
-    if (['started', 'stopped', 'joined', 'left', 'refused', 'crash', 'dashboard'].includes(event.kind)) refreshState();
+    if (['started', 'stopped', 'joined', 'left', 'crash', 'dashboard'].includes(event.kind)) stateSoon();
+    else if (event.kind === 'refused') stateLater();
   });
 }
 

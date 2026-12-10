@@ -36,8 +36,8 @@ export default {
     signIn: 'Se connecter',
     noPassword:
       "Aucun mot de passe n'est défini pour le tableau de bord. Sur le serveur, dans le dossier du serveur, exécuter\u00a0:",
-    noPasswordService: (command) =>
-      `Sur un serveur installé comme service système, exécuter plutôt ${command} en tant que root.`,
+    noPasswordRoot:
+      "Aucun mot de passe n'est défini pour le tableau de bord. Sur le serveur, en tant que root, exécuter\u00a0:",
     reload: 'Recharger ensuite cette page.',
   },
 
@@ -84,6 +84,14 @@ export default {
     'minecraft:the_end': 'End',
     'aether:the_aether': 'Aether',
     'deeperdarker:otherside': 'Otherside',
+    'northstar:earth_orbit': 'Orbite terrestre',
+    'northstar:moon': 'Lune',
+    'northstar:mars': 'Mars',
+    'northstar:mars_orbit': 'Orbite de Mars',
+    'northstar:mercury': 'Mercure',
+    'northstar:mercury_orbit': 'Orbite de Mercure',
+    'northstar:venus': 'Vénus',
+    'northstar:venus_orbit': 'Orbite de Vénus',
   },
 
   control: {
@@ -101,6 +109,7 @@ export default {
     starting: 'Démarrage…',
     stopping: 'Arrêt…',
     restarting: 'Redémarrage…',
+    updating: "Une mise à jour du serveur est en cours. Le démarrage, l'arrêt, le redémarrage et les sauvegardes attendent qu'elle soit terminée.",
     failed: 'Le dernier démarrage, arrêt ou redémarrage a échoué\u00a0:',
     // Sent to the game's chat before a stop or restart. {seconds} is replaced with the number.
     notices: {
@@ -133,15 +142,17 @@ export default {
 
     // What needs attention: a title, then details.
     refused: {
-      whitelist: (name) => `Connexion refusée pour ${name}\u00a0: pas sur la liste blanche`,
-      neoforge: (name) => `Connexion refusée pour ${name}\u00a0: NeoForge manquant`,
-      mods: (name) => `Connexion refusée pour ${name}\u00a0: mods non concordants`,
-      version: (name) => `Connexion refusée pour ${name}\u00a0: version de Minecraft non concordante`,
-      banned: (name) => `Connexion refusée pour ${name}\u00a0: banni(e)`,
-      verify: (name) => `Connexion refusée pour ${name}\u00a0: compte non vérifié`,
-      other: (name) => `Connexion refusée pour ${name}`,
+      whitelist: (name) => `Un client a utilisé le nom ${name}, qui n'est pas sur la liste blanche`,
+      neoforge: (name) => `Un client sans NeoForge a utilisé le nom ${name}`,
+      mods: (name) => `Un client avec d'autres mods a utilisé le nom ${name}`,
+      version: (name) => `Un client avec une autre version de Minecraft a utilisé le nom ${name}`,
+      banned: (name) => `Un client a utilisé le nom banni ${name}`,
+      verify: (name) => `Un client a utilisé le nom ${name} sans compte vérifié`,
+      other: (name) => `Connexion refusée pour un client utilisant le nom ${name}`,
     },
-    from: (address) => `Provenance\u00a0: ${address}.`,
+    from: (addresses) => `Provenance\u00a0: ${addresses}.`,
+    address: (address, notes) => (notes.length ? `${address} (${notes.join(', ')})` : address),
+    joinedFrom: "ce nom s'est déjà connecté depuis cette adresse",
     neoforgeDetail:
       "Le jeu a été lancé sans NeoForge. Il doit être lancé avec le profil CosmioCraft\u00a0; l'outil «\u00a0Vérifier et réparer\u00a0» de l'application CosmioCraft rétablit un profil manquant.",
     modsDetail: (message) =>
@@ -184,7 +195,8 @@ export default {
     challenge: (name, title) => `${name} a accompli le défi ${title}`,
     goal: (name, title) => `${name} a atteint l'objectif ${title}`,
     command: (name, command) => `${name} a exécuté ${command}`,
-    refusedEvent: (name, reason) => `Connexion refusée pour ${name}\u00a0: ${reason}`,
+    refusedEvent: (name, reason, address) =>
+      `Connexion refusée pour un client utilisant le nom ${name}\u00a0: ${reason}${address ? ` (${address})` : ''}`,
     reasons: {
       whitelist: 'pas sur la liste blanche',
       neoforge: 'NeoForge manquant',
@@ -217,6 +229,15 @@ export default {
       started: 'Serveur démarré depuis le tableau de bord',
       stopped: 'Serveur arrêté depuis le tableau de bord',
       restarted: 'Serveur redémarré depuis le tableau de bord',
+      signIn: (address) => `Connexion au tableau de bord depuis ${address}`,
+      signInFailed: (address) => `Mot de passe du tableau de bord incorrect depuis ${address}`,
+      lockout: (address) => `Connexion depuis ${address} bloquée après plusieurs mots de passe incorrects`,
+      console: (command) => `Commande de console\u00a0: ${command}`,
+      startFailed: (problem) => `Échec du démarrage depuis le tableau de bord\u00a0: ${problem}`,
+      stopFailed: (problem) => `Échec de l'arrêt depuis le tableau de bord\u00a0: ${problem}`,
+      restartFailed: (problem) => `Échec du redémarrage depuis le tableau de bord\u00a0: ${problem}`,
+      stopCancelled: 'Arrêt annulé depuis le tableau de bord',
+      restartCancelled: 'Redémarrage annulé depuis le tableau de bord',
     },
   },
 
@@ -365,7 +386,7 @@ export default {
 
     updates: 'Sauvegardes des mises à jour',
     updatesHint:
-      "Avant chaque mise à jour, le programme de mise à jour sauvegarde chaque fichier qu'il remplace, dans un dossier nommé d'après l'heure de la mise à jour. Le monde ne fait jamais partie d'une mise à jour.",
+      "Avant chaque mise à jour, le programme de mise à jour sauvegarde chaque fichier qu'il remplace, dans un dossier nommé d'après l'heure de la mise à jour. Sauf si BACKUP_WORLD=no est défini dans cosmiocraft/settings.conf, ce dossier contient aussi une copie du monde.",
     updatesEmpty: "Aucune mise à jour pour l'instant.",
 
     restore: 'Restaurer une sauvegarde',
@@ -465,12 +486,14 @@ export default {
     'login.wait': (a) => `Trop de tentatives échouées. Nouvel essai possible dans ${a.seconds}\u00a0s.`,
     'login.noPassword': "Aucun mot de passe n'est défini pour le tableau de bord.",
     'login.wrong': 'Mot de passe incorrect.',
+    'login.busy': 'Une autre tentative de connexion est encore en cours de vérification. Nouvel essai possible dans un instant.',
     'crash.missing': 'Rapport de plantage introuvable.',
     'backup.missing': 'Sauvegarde introuvable.',
     'command.empty': 'Aucune commande saisie.',
     'command.tooLong': 'La commande dépasse la limite RCON de 1446\u00a0octets.',
     'command.failed': (a) => `La commande a échoué\u00a0: ${a.detail}`,
     'rcon.noAnswer': (a) => `RCON ne répond pas\u00a0: ${a.detail}`,
+    'rcon.unknown': (a) => `RCON ne répond plus après l'envoi de la commande\u00a0: ${a.detail}. La commande a peut-être été exécutée.`,
     'rcon.off': 'RCON est désactivé dans server.properties.',
     'rcon.closed': 'RCON est indisponible\u00a0: le serveur est arrêté ou encore en cours de démarrage.',
     'rcon.password': 'Le serveur a refusé le mot de passe RCON de server.properties.',
@@ -489,6 +512,9 @@ export default {
     'action.unknown': 'Action inconnue.',
     'file.write': (a) => `Échec de l'écriture du fichier ${a.file}\u00a0: ${a.detail}`,
     'control.busy': 'Un démarrage, un arrêt ou un redémarrage est déjà en cours.',
+    'control.stopTimeout': "Le serveur était encore en marche dix minutes après l'arrêt.",
+    'update.running':
+      "Une mise à jour du serveur est en cours. Le démarrage, l'arrêt, le redémarrage et les sauvegardes attendent qu'elle soit terminée.",
     'control.running': 'Le serveur est déjà en marche.',
     'control.noStart':
       "Aucun moyen de démarrer ce serveur n'est configuré\u00a0: pas de service système, et START_COMMAND est vide dans cosmiocraft/settings.conf.",

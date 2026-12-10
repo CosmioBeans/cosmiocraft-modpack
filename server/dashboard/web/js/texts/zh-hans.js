@@ -38,7 +38,7 @@ export default {
     password: '密码',
     signIn: '登录',
     noPassword: '未设置管理面板密码。在服务器上的服务器文件夹中运行：',
-    noPasswordService: (command) => `如果服务器以系统服务方式安装，改为以 root 身份运行 ${command}。`,
+    noPasswordRoot: '未设置管理面板密码。在服务器上以 root 身份运行：',
     reload: '然后刷新此页面。',
   },
 
@@ -85,6 +85,14 @@ export default {
     'minecraft:the_end': '末地',
     'aether:the_aether': '天境',
     'deeperdarker:otherside': '幽冥',
+    'northstar:earth_orbit': '地球轨道',
+    'northstar:moon': '月球',
+    'northstar:mars': '火星',
+    'northstar:mars_orbit': '火星轨道',
+    'northstar:mercury': '水星',
+    'northstar:mercury_orbit': '水星轨道',
+    'northstar:venus': '金星',
+    'northstar:venus_orbit': '金星轨道',
   },
 
   control: {
@@ -101,6 +109,7 @@ export default {
     starting: '正在启动…',
     stopping: '正在停止…',
     restarting: '正在重启…',
+    updating: '服务器正在更新。启动、停止、重启和备份将等待更新完成。',
     failed: '上次启动、停止或重启失败：',
     // Sent to the game's chat before a stop or restart. {seconds} is replaced with the number.
     notices: {
@@ -132,15 +141,17 @@ export default {
 
     // What needs attention: a title, then details.
     refused: {
-      whitelist: (name) => `${name} 被拒绝加入：不在白名单中`,
-      neoforge: (name) => `${name} 被拒绝加入：缺少 NeoForge`,
-      mods: (name) => `${name} 被拒绝加入：模组不匹配`,
-      version: (name) => `${name} 被拒绝加入：Minecraft 版本不匹配`,
-      banned: (name) => `${name} 被拒绝加入：已被封禁`,
-      verify: (name) => `${name} 被拒绝加入：账户未通过验证`,
-      other: (name) => `${name} 被拒绝加入`,
+      whitelist: (name) => `某客户端使用了不在白名单中的名称 ${name}`,
+      neoforge: (name) => `某未安装 NeoForge 的客户端使用了名称 ${name}`,
+      mods: (name) => `某模组不同的客户端使用了名称 ${name}`,
+      version: (name) => `某 Minecraft 版本不同的客户端使用了名称 ${name}`,
+      banned: (name) => `某客户端使用了已封禁的名称 ${name}`,
+      verify: (name) => `某客户端在账户未通过验证的情况下使用了名称 ${name}`,
+      other: (name) => `使用名称 ${name} 的客户端被拒绝`,
     },
-    from: (address) => `来自 ${address}。`,
+    from: (addresses) => `来自 ${addresses}。`,
+    address: (address, notes) => (notes.length ? `${address}（${notes.join('，')}）` : address),
+    joinedFrom: '此名称曾从该地址加入',
     neoforgeDetail:
       '游戏启动时未加载 NeoForge。玩家需要使用 CosmioCraft 启动配置启动游戏；启动配置缺失时，可用 CosmioCraft 应用中的“检查并修复”恢复。',
     modsDetail: (message) =>
@@ -180,7 +191,7 @@ export default {
     challenge: (name, title) => `${name} 完成了挑战“${title}”`,
     goal: (name, title) => `${name} 达成了目标“${title}”`,
     command: (name, command) => `${name} 执行了 ${command}`,
-    refusedEvent: (name, reason) => `${name} 被拒绝加入：${reason}`,
+    refusedEvent: (name, reason, address) => `使用名称 ${name} 的客户端被拒绝：${reason}${address ? `（${address}）` : ''}`,
     reasons: {
       whitelist: '不在白名单中',
       neoforge: '缺少 NeoForge',
@@ -213,6 +224,15 @@ export default {
       started: '已从管理面板启动服务器',
       stopped: '已从管理面板停止服务器',
       restarted: '已从管理面板重启服务器',
+      signIn: (address) => `从 ${address} 登录管理面板`,
+      signInFailed: (address) => `来自 ${address} 的管理面板密码错误`,
+      lockout: (address) => `多次密码错误后已锁定来自 ${address} 的登录`,
+      console: (command) => `控制台命令：${command}`,
+      startFailed: (problem) => `从管理面板启动失败：${problem}`,
+      stopFailed: (problem) => `从管理面板停止失败：${problem}`,
+      restartFailed: (problem) => `从管理面板重启失败：${problem}`,
+      stopCancelled: '已从管理面板取消停止',
+      restartCancelled: '已从管理面板取消重启',
     },
   },
 
@@ -350,7 +370,8 @@ export default {
     download: '下载',
 
     updates: '更新备份',
-    updatesHint: '每次更新前，更新程序会把要替换的所有文件保存到以更新时间命名的文件夹中。更新从不涉及世界。',
+    updatesHint:
+      '每次更新前，更新程序会把要替换的每个文件保存到以更新时间命名的文件夹中。除非 cosmiocraft/settings.conf 中设置了 BACKUP_WORLD=no，该文件夹中还会有一份世界副本。',
     updatesEmpty: '尚无更新。',
 
     restore: '恢复备份',
@@ -446,12 +467,14 @@ export default {
     'login.wait': (a) => `失败次数过多。${a.seconds} 秒后可重试。`,
     'login.noPassword': '未设置管理面板密码。',
     'login.wrong': '密码错误。',
+    'login.busy': '另一次登录尝试仍在检查中，稍后可重试。',
     'crash.missing': '未找到崩溃报告。',
     'backup.missing': '未找到备份。',
     'command.empty': '未输入命令。',
     'command.tooLong': '命令超过了 RCON 的 1446 字节上限。',
     'command.failed': (a) => `命令执行失败：${a.detail}`,
     'rcon.noAnswer': (a) => `RCON 无响应：${a.detail}`,
+    'rcon.unknown': (a) => `发送命令后 RCON 停止响应：${a.detail}。命令可能已执行。`,
     'rcon.off': 'server.properties 中已禁用 RCON。',
     'rcon.closed': 'RCON 不可用：服务器已停止或仍在启动中。',
     'rcon.password': '服务器拒绝了 server.properties 中的 RCON 密码。',
@@ -467,6 +490,8 @@ export default {
     'action.unknown': '未知操作。',
     'file.write': (a) => `写入 ${a.file} 失败：${a.detail}`,
     'control.busy': '已有启动、停止或重启操作正在进行。',
+    'control.stopTimeout': '停止十分钟后服务器仍在运行。',
+    'update.running': '服务器正在更新。启动、停止、重启和备份将等待更新完成。',
     'control.running': '服务器已在运行。',
     'control.noStart':
       '未配置此服务器的启动方式：没有系统服务，且 cosmiocraft/settings.conf 中的 START_COMMAND 为空。',

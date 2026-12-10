@@ -32,8 +32,7 @@ export default {
     password: '비밀번호',
     signIn: '로그인',
     noPassword: '대시보드 비밀번호가 설정되어 있지 않습니다. 서버의 서버 폴더에서 다음 명령을 실행하세요:',
-    noPasswordService: (command) =>
-      `시스템 서비스로 설치된 서버에서는 대신 root 권한으로 ${command} 명령을 실행하세요.`,
+    noPasswordRoot: '대시보드 비밀번호가 설정되어 있지 않습니다. 서버에서 root 권한으로 다음 명령을 실행하세요:',
     reload: '그런 다음 이 페이지를 새로 고치세요.',
   },
 
@@ -78,8 +77,16 @@ export default {
     'minecraft:overworld': '오버월드',
     'minecraft:the_nether': '네더',
     'minecraft:the_end': '엔드',
-    'aether:the_aether': 'Aether',
+    'aether:the_aether': '에테르',
     'deeperdarker:otherside': '이면세계',
+    'northstar:earth_orbit': '지구 궤도',
+    'northstar:moon': '달',
+    'northstar:mars': '화성',
+    'northstar:mars_orbit': '화성 궤도',
+    'northstar:mercury': '수성',
+    'northstar:mercury_orbit': '수성 궤도',
+    'northstar:venus': '금성',
+    'northstar:venus_orbit': '금성 궤도',
   },
 
   control: {
@@ -96,6 +103,7 @@ export default {
     starting: '시작 중…',
     stopping: '중지 중…',
     restarting: '다시 시작 중…',
+    updating: '서버 업데이트가 진행 중입니다. 시작, 중지, 다시 시작과 백업은 업데이트가 끝날 때까지 기다립니다.',
     failed: '마지막 시작, 중지 또는 다시 시작 작업 실패:',
     // Sent to the game's chat before a stop or restart. {seconds} is replaced with the number.
     notices: {
@@ -127,15 +135,17 @@ export default {
 
     // What needs attention: a title, then details.
     refused: {
-      whitelist: (name) => `${name} 접속 거부: 화이트리스트에 없음`,
-      neoforge: (name) => `${name} 접속 거부: NeoForge 없음`,
-      mods: (name) => `${name} 접속 거부: 모드 불일치`,
-      version: (name) => `${name} 접속 거부: Minecraft 버전 불일치`,
-      banned: (name) => `${name} 접속 거부: 차단됨`,
-      verify: (name) => `${name} 접속 거부: 계정 인증 실패`,
-      other: (name) => `${name} 접속 거부`,
+      whitelist: (name) => `클라이언트가 화이트리스트에 없는 이름 ${name}을(를) 사용함`,
+      neoforge: (name) => `NeoForge가 없는 클라이언트가 이름 ${name}을(를) 사용함`,
+      mods: (name) => `모드가 다른 클라이언트가 이름 ${name}을(를) 사용함`,
+      version: (name) => `Minecraft 버전이 다른 클라이언트가 이름 ${name}을(를) 사용함`,
+      banned: (name) => `클라이언트가 차단된 이름 ${name}을(를) 사용함`,
+      verify: (name) => `인증되지 않은 계정의 클라이언트가 이름 ${name}을(를) 사용함`,
+      other: (name) => `이름 ${name}을(를) 사용한 클라이언트 접속 거부`,
     },
-    from: (address) => `접속 주소: ${address}`,
+    from: (addresses) => `접속 주소: ${addresses}`,
+    address: (address, notes) => (notes.length ? `${address} (${notes.join(', ')})` : address),
+    joinedFrom: '이 이름으로 접속한 적 있음',
     neoforgeDetail:
       '게임이 NeoForge 없이 시작되었습니다. 플레이어는 CosmioCraft 설치 항목으로 게임을 시작해야 합니다. 설치 항목이 없으면 CosmioCraft 앱의 [검사 및 복구]로 복원할 수 있습니다.',
     modsDetail: (message) =>
@@ -175,7 +185,7 @@ export default {
     challenge: (name, title) => `${name} 도전 완료: ${title}`,
     goal: (name, title) => `${name} 목표 달성: ${title}`,
     command: (name, command) => `${name} 명령어 실행: ${command}`,
-    refusedEvent: (name, reason) => `${name} 접속 거부: ${reason}`,
+    refusedEvent: (name, reason, address) => `이름 ${name}을(를) 사용한 클라이언트 접속 거부: ${reason}${address ? ` (${address})` : ''}`,
     reasons: {
       whitelist: '화이트리스트에 없음',
       neoforge: 'NeoForge 없음',
@@ -208,6 +218,15 @@ export default {
       started: '대시보드에서 서버 시작',
       stopped: '대시보드에서 서버 중지',
       restarted: '대시보드에서 서버 다시 시작',
+      signIn: (address) => `${address}에서 대시보드 로그인`,
+      signInFailed: (address) => `${address}에서 대시보드 비밀번호 오류`,
+      lockout: (address) => `비밀번호 오류가 반복되어 ${address}의 로그인 잠김`,
+      console: (command) => `콘솔 명령: ${command}`,
+      startFailed: (problem) => `대시보드에서 시작 실패: ${problem}`,
+      stopFailed: (problem) => `대시보드에서 중지 실패: ${problem}`,
+      restartFailed: (problem) => `대시보드에서 다시 시작 실패: ${problem}`,
+      stopCancelled: '대시보드에서 중지 취소',
+      restartCancelled: '대시보드에서 다시 시작 취소',
     },
   },
 
@@ -351,7 +370,7 @@ export default {
 
     updates: '업데이트 백업',
     updatesHint:
-      '업데이트할 때마다 업데이트 프로그램이 교체하는 모든 파일을 업데이트 시각을 이름으로 한 폴더에 먼저 저장합니다. 세계는 업데이트 대상이 아닙니다.',
+      '업데이트할 때마다 업데이트 프로그램은 교체하는 모든 파일을 업데이트 시각으로 이름 붙인 폴더에 저장합니다. cosmiocraft/settings.conf에 BACKUP_WORLD=no가 설정되어 있지 않으면 이 폴더에 세계 사본도 저장됩니다.',
     updatesEmpty: '아직 업데이트가 없습니다.',
 
     restore: '백업 복원',
@@ -448,12 +467,14 @@ export default {
     'login.wait': (a) => `실패한 시도가 너무 많습니다. ${a.seconds}초 후 다시 시도하세요.`,
     'login.noPassword': '대시보드 비밀번호가 설정되어 있지 않습니다.',
     'login.wrong': '비밀번호가 올바르지 않습니다.',
+    'login.busy': '다른 로그인 시도를 아직 확인하는 중입니다. 잠시 후 다시 시도할 수 있습니다.',
     'crash.missing': '크래시 보고서를 찾을 수 없습니다.',
     'backup.missing': '백업을 찾을 수 없습니다.',
     'command.empty': '명령어를 입력하세요.',
     'command.tooLong': '명령어가 RCON 한도인 1446바이트를 초과합니다.',
     'command.failed': (a) => `명령어 실행 실패: ${a.detail}`,
     'rcon.noAnswer': (a) => `RCON 응답 없음: ${a.detail}`,
+    'rcon.unknown': (a) => `명령을 보낸 후 RCON이 응답하지 않습니다: ${a.detail}. 명령이 실행되었을 수 있습니다.`,
     'rcon.off': 'server.properties에서 RCON이 비활성화되어 있습니다.',
     'rcon.closed': 'RCON을 사용할 수 없습니다. 서버가 중지되었거나 아직 시작 중입니다.',
     'rcon.password': '서버가 server.properties의 RCON 비밀번호를 거부했습니다.',
@@ -471,6 +492,8 @@ export default {
     'action.unknown': '알 수 없는 작업입니다.',
     'file.write': (a) => `${a.file} 파일 쓰기 실패: ${a.detail}`,
     'control.busy': '시작, 중지 또는 다시 시작 작업이 이미 진행 중입니다.',
+    'control.stopTimeout': '중지 후 10분이 지나도 서버가 실행 중이었습니다.',
+    'update.running': '서버 업데이트가 진행 중입니다. 시작, 중지, 다시 시작과 백업은 업데이트가 끝날 때까지 기다립니다.',
     'control.running': '서버가 이미 실행 중입니다.',
     'control.noStart':
       '이 서버를 시작하는 방법이 설정되어 있지 않습니다. 시스템 서비스가 없고 cosmiocraft/settings.conf의 START_COMMAND 값이 비어 있습니다.',

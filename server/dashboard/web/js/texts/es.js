@@ -30,8 +30,7 @@ export default {
     password: 'Contraseña',
     signIn: 'Iniciar sesión',
     noPassword: 'El panel no tiene contraseña. En el servidor, en la carpeta del servidor, ejecutar:',
-    noPasswordService: (command) =>
-      `En un servidor instalado como servicio del sistema, ejecutar en cambio ${command} como root.`,
+    noPasswordRoot: 'El panel no tiene contraseña. En el servidor, como root, ejecutar:',
     reload: 'Después, volver a cargar esta página.',
   },
 
@@ -79,6 +78,14 @@ export default {
     'minecraft:the_end': 'End',
     'aether:the_aether': 'Aether',
     'deeperdarker:otherside': 'Más Allá',
+    'northstar:earth_orbit': 'Órbita terrestre',
+    'northstar:moon': 'Luna',
+    'northstar:mars': 'Marte',
+    'northstar:mars_orbit': 'Órbita de Marte',
+    'northstar:mercury': 'Mercurio',
+    'northstar:mercury_orbit': 'Órbita de Mercurio',
+    'northstar:venus': 'Venus',
+    'northstar:venus_orbit': 'Órbita de Venus',
   },
 
   control: {
@@ -96,6 +103,7 @@ export default {
     starting: 'Iniciando…',
     stopping: 'Deteniendo…',
     restarting: 'Reiniciando…',
+    updating: 'Hay una actualización del servidor en curso. El inicio, la detención, el reinicio y las copias de seguridad esperan a que termine.',
     failed: 'Falló el último inicio, detención o reinicio:',
     // Sent to the game's chat before a stop or restart. {seconds} is replaced with the number.
     notices: {
@@ -128,15 +136,17 @@ export default {
 
     // What needs attention: a title, then details.
     refused: {
-      whitelist: (name) => `Se rechazó a ${name}: no está en la lista blanca`,
-      neoforge: (name) => `Se rechazó a ${name}: falta NeoForge`,
-      mods: (name) => `Se rechazó a ${name}: los mods no coinciden`,
-      version: (name) => `Se rechazó a ${name}: la versión de Minecraft no coincide`,
-      banned: (name) => `Se rechazó a ${name}: jugador bloqueado`,
-      verify: (name) => `Se rechazó a ${name}: cuenta no verificada`,
-      other: (name) => `Se rechazó a ${name}`,
+      whitelist: (name) => `Un cliente usó el nombre ${name}, que no está en la lista blanca`,
+      neoforge: (name) => `Un cliente sin NeoForge usó el nombre ${name}`,
+      mods: (name) => `Un cliente con otros mods usó el nombre ${name}`,
+      version: (name) => `Un cliente con otra versión de Minecraft usó el nombre ${name}`,
+      banned: (name) => `Un cliente usó el nombre bloqueado ${name}`,
+      verify: (name) => `Un cliente usó el nombre ${name} sin una cuenta verificada`,
+      other: (name) => `Se rechazó a un cliente que usó el nombre ${name}`,
     },
-    from: (address) => `Desde ${address}.`,
+    from: (addresses) => `Desde ${addresses}.`,
+    address: (address, notes) => (notes.length ? `${address} (${notes.join(', ')})` : address),
+    joinedFrom: 'este nombre ya entró desde ahí',
     neoforgeDetail:
       'El juego se inició sin NeoForge. Hay que iniciar el perfil CosmioCraft; Revisar y reparar, en la aplicación CosmioCraft, restaura un perfil que falta.',
     modsDetail: (message) =>
@@ -178,7 +188,7 @@ export default {
     challenge: (name, title) => `${name} completó el desafío ${title}`,
     goal: (name, title) => `${name} alcanzó el objetivo ${title}`,
     command: (name, command) => `${name} ejecutó ${command}`,
-    refusedEvent: (name, reason) => `Se rechazó a ${name}: ${reason}`,
+    refusedEvent: (name, reason, address) => `Se rechazó a un cliente con el nombre ${name}: ${reason}${address ? ` (${address})` : ''}`,
     reasons: {
       whitelist: 'no está en la lista blanca',
       neoforge: 'falta NeoForge',
@@ -211,6 +221,15 @@ export default {
       started: 'Servidor iniciado desde el panel',
       stopped: 'Servidor detenido desde el panel',
       restarted: 'Servidor reiniciado desde el panel',
+      signIn: (address) => `Inicio de sesión en el panel desde ${address}`,
+      signInFailed: (address) => `Contraseña del panel incorrecta desde ${address}`,
+      lockout: (address) => `Inicio de sesión desde ${address} bloqueado tras varias contraseñas incorrectas`,
+      console: (command) => `Comando de consola: ${command}`,
+      startFailed: (problem) => `Falló el inicio desde el panel: ${problem}`,
+      stopFailed: (problem) => `Falló la detención desde el panel: ${problem}`,
+      restartFailed: (problem) => `Falló el reinicio desde el panel: ${problem}`,
+      stopCancelled: 'Detención cancelada desde el panel',
+      restartCancelled: 'Reinicio cancelado desde el panel',
     },
   },
 
@@ -358,7 +377,7 @@ export default {
 
     updates: 'Copias de seguridad de actualizaciones',
     updatesHint:
-      'Antes de cada actualización, el actualizador guarda todos los archivos que reemplaza en una carpeta con la hora de la actualización como nombre. El mundo nunca forma parte de una actualización.',
+      'Antes de cada actualización, el actualizador guarda todos los archivos que reemplaza en una carpeta con la hora de la actualización como nombre. Salvo que cosmiocraft/settings.conf tenga BACKUP_WORLD=no, esa carpeta también guarda una copia del mundo.',
     updatesEmpty: 'Todavía no hubo actualizaciones.',
 
     restore: 'Restaurar una copia de seguridad',
@@ -455,12 +474,14 @@ export default {
     'login.wait': (a) => `Demasiados intentos fallidos. Volver a intentar en ${a.seconds} s.`,
     'login.noPassword': 'El panel no tiene contraseña.',
     'login.wrong': 'Contraseña incorrecta.',
+    'login.busy': 'Todavía se está comprobando otro intento de inicio de sesión. Volver a intentar en un momento.',
     'crash.missing': 'No se encontró el informe de errores.',
     'backup.missing': 'No se encontró la copia de seguridad.',
     'command.empty': 'Falta el comando.',
     'command.tooLong': 'El comando supera el límite de RCON de 1446 bytes.',
     'command.failed': (a) => `El comando falló: ${a.detail}`,
     'rcon.noAnswer': (a) => `RCON no responde: ${a.detail}`,
+    'rcon.unknown': (a) => `RCON dejó de responder después de enviar el comando: ${a.detail}. Puede que el comando se haya ejecutado.`,
     'rcon.off': 'RCON está desactivado en server.properties.',
     'rcon.closed': 'RCON no está disponible: el servidor está detenido o todavía se está iniciando.',
     'rcon.password': 'El servidor rechazó la contraseña de RCON de server.properties.',
@@ -479,6 +500,8 @@ export default {
     'action.unknown': 'Acción desconocida.',
     'file.write': (a) => `No se pudo escribir ${a.file}: ${a.detail}`,
     'control.busy': 'Ya hay un inicio, una detención o un reinicio en curso.',
+    'control.stopTimeout': 'El servidor seguía en ejecución diez minutos después de la detención.',
+    'update.running': 'Hay una actualización del servidor en curso. El inicio, la detención, el reinicio y las copias de seguridad esperan a que termine.',
     'control.running': 'El servidor ya está en ejecución.',
     'control.noStart':
       'No hay ninguna forma configurada de iniciar este servidor: no hay servicio del sistema y START_COMMAND en cosmiocraft/settings.conf está vacío.',
