@@ -137,7 +137,9 @@ public final class Tls {
             }
         }
         boolean ownFiles = Files.isRegularFile(ownStore) && Files.isRegularFile(ownPass);
-        m.put("own", own || ownFiles);
+        m.put("own", own);
+        // The owner's file is read when the dashboard starts: one put in place since then waits for the next start.
+        if (!own && ownFiles) m.put("ownPending", true);
         m.put("file", "cosmiocraft/dashboard/tls.p12");
         if (problem != null) m.put("problem", problem);
         if (chain != null && chain.length > 0) {
@@ -149,7 +151,7 @@ public final class Tls {
             m.put("names", names(c));
             if (!own) m.put("renewsAt", c.getNotAfter().getTime() - RENEW_BEFORE_MS);
         }
-        if (!own && !ownFiles && authority != null) {
+        if (!own && authority != null) {
             Map<String, Object> a = new LinkedHashMap<>();
             X509Certificate c = authority.certificate();
             a.put("name", commonName(c.getSubjectX500Principal()));

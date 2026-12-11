@@ -421,6 +421,9 @@ public final class Dashboard {
             .thenComparingDouble(r -> -number(r.get("worst"))));
         m.put("dimensions", dims);
         m.put("hourFrom", hourFrom);
+        double worstAll = -1;
+        for (Metrics.Sample s : metrics.since(now - HOUR)) worstAll = Math.max(worstAll, s.mspt());
+        if (worstAll >= 0) m.put("worstOverall", worstAll);
 
         // The chart: the last day of the series, overall or one dimension's.
         String key = series == null || series.isBlank() ? null : series;
