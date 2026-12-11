@@ -1389,7 +1389,83 @@ details[open] summary {
   font-size: 15px;
 }
 
-/* ---- backups -------------------------------------------------------------------------------------------------- */
+/* ---- world ---------------------------------------------------------------------------------------------------- */
+
+/* The world's facts: its name large, then seed and spawn, then the rest smaller and quieter. A list, not a box. */
+.world-facts {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.world-name {
+  font: 600 24px/1.2 var(--font-display);
+  overflow-wrap: anywhere;
+}
+
+.world-key,
+.world-more,
+.world-dims {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 24px;
+}
+
+.world-key .mono {
+  font-size: 15px;
+}
+
+.world-more {
+  color: var(--text-2);
+  font-size: 15px;
+}
+
+.world-dims {
+  color: var(--text-3);
+  font-size: 14px;
+}
+
+.world-dims .mono {
+  font-size: 13px;
+}
+
+.warn-text {
+  color: var(--warn);
+}
+
+.backups .row-toggle {
+  font-weight: 400;
+}
+
+.backup-detail .restore {
+  padding: 16px;
+  border-top: 1px solid var(--row-line);
+}
+
+.restore {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 76ch;
+}
+
+.restore .input.small {
+  width: 18rem;
+}
+
+.restore .actions .mono {
+  font-size: 13px;
+}
+
+.by-hand summary {
+  color: var(--link);
+  cursor: pointer;
+}
+
+.by-hand > * + * {
+  margin-top: 10px;
+}
 
 .steps {
   max-width: 80ch;
@@ -1405,6 +1481,135 @@ details[open] summary {
 .steps li::marker {
   color: var(--text-3);
   font: 500 14px var(--font-mono);
+}
+
+.job-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0;
+  list-style: none;
+}
+
+.job-steps li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+}
+
+.spawn-check {
+  margin-top: 14px;
+}
+
+.check-points {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  gap: 4px 16px;
+  margin-top: 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.check-points li {
+  display: contents;
+}
+
+.trial {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--row-line);
+}
+
+.new-world {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 60ch;
+}
+
+.rule-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  grid-auto-flow: dense;
+  gap: 2px 16px;
+}
+
+.rule-grid .choice.mono {
+  font-size: 14px;
+}
+
+/* Number rules have long names: each takes a whole row. */
+.rule-number {
+  grid-column: 1 / -1;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+}
+
+.rule-number .input.small {
+  width: 5.5rem;
+}
+
+.pregen-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 16px;
+}
+
+.pregen-dim {
+  min-width: 7rem;
+  font-weight: 600;
+}
+
+.pregen-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
+  color: var(--text-2);
+}
+
+.pregen-state {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  color: var(--text);
+}
+
+.pregen-line .actions {
+  margin-left: auto;
+}
+
+.pregen-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px 14px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--row-line);
+}
+
+.pregen-form .select {
+  min-width: 10rem;
+}
+
+.pregen-form .input.small {
+  width: 8rem;
+}
+
+.pregen-form + .form-result .message {
+  margin: 0 16px 12px;
+}
+
+.strong-value {
+  color: var(--text);
+  font-weight: 600;
 }
 
 /* ---- health --------------------------------------------------------------------------------------------------- */
@@ -1891,6 +2096,12 @@ details[open] summary {
   .panel.grow .panel-body {
     flex: none;
     height: 60vh;
+  }
+
+  /* Lists of backups are often short: their frames end with them. */
+  .world-page .panel.grow .panel-body {
+    height: auto;
+    max-height: 60vh;
   }
 }
 
