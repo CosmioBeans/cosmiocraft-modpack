@@ -134,6 +134,62 @@ public final class Control {
         return true;
     }
 
+    /**
+     * Stops the server for the World page (a restore, a new world) and returns once the game has exited. No warning:
+     * those run only while no one is online. Recorded like any stop.
+     */
+    public void stopForWorld(String from) throws IOException, InterruptedException, RequestError {
+        hold("stopping");
+        try {
+            stop();
+            waitUntilDown();
+            notes.note(null, "stopped", "Server stopped from the dashboard", fromDetail(from));
+        } catch (IOException e) {
+            lastError = Problem.of(e);
+            throw e;
+        } finally {
+            letGo();
+        }
+    }
+
+    /** Starts the server for the World page; returns once it is starting. Recorded like any start. */
+    public void startForWorld(String from) throws IOException, RequestError {
+        if (!canStart()) {
+            throw new RequestError("control.noStart", "No way to start this server is configured: "
+                + "no system service, and START_COMMAND in cosmiocraft/settings.conf is empty.");
+        }
+        hold("starting");
+        try {
+            start();
+            notes.note(null, "started", "Server started from the dashboard", fromDetail(from));
+        } catch (IOException e) {
+            lastError = Problem.of(e);
+            throw e;
+        } finally {
+            letGo();
+        }
+    }
+
+    private synchronized void hold(String what) throws RequestError {
+        if (doing != null) {
+            throw new RequestError("control.busy", "Another start, stop or restart is in progress.", "doing", doing);
+        }
+        doing = what;
+        doingSince = System.currentTimeMillis();
+        lastError = null;
+    }
+
+    private synchronized void letGo() {
+        doing = null;
+        due = 0;
+    }
+
+    private static Map<String, Object> fromDetail(String from) {
+        Map<String, Object> d = new LinkedHashMap<>();
+        if (from != null) d.put("from", from);
+        return d;
+    }
+
     private void work(String action) {
         Map<String, Object> detail = new LinkedHashMap<>();
         if (from != null) detail.put("from", from);

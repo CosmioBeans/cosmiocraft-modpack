@@ -32,6 +32,8 @@ public final class Dashboard {
     final Players players;
     final Quests quests;
     final Backups backups;
+    final WorldLabels labels;
+    final World world;
     final Machine machine;
     final Metrics metrics;
     final Control control;
@@ -64,7 +66,8 @@ public final class Dashboard {
         this.notes = new ActionNotes(config.data, log);
         this.players = new Players(config.server, properties::world, rcon);
         this.quests = new Quests(config.server, properties::world);
-        this.backups = new Backups(config, zone, properties::worldName);
+        this.labels = new WorldLabels(config.data);
+        this.backups = new Backups(config, zone, properties::worldName, labels);
         this.machine = new Machine(config.server);
         this.metrics = new Metrics(config.data);
         this.update = new UpdateLock(config.server);
@@ -82,6 +85,47 @@ public final class Dashboard {
         metrics.historyStart(history.get());
         tls.onIssue(reason -> notes.note(null, "certificate", "Dashboard certificate issued (" + reason + ")",
             Map.of("reason", reason)));
+        WorldJobs jobs = new WorldJobs(config.server, config.data, backups, labels, notes, new WorldJobs.Server() {
+            @Override
+            public boolean up() {
+                return state.gameUp();
+            }
+
+            @Override
+            public Integer online() {
+                state.forget();
+                Players.Online o = state.online();
+                return o == null ? null : o.count();
+            }
+
+            @Override
+            public boolean canStart() {
+                return control.canStart();
+            }
+
+            @Override
+            public void stop(String from) throws IOException, InterruptedException, RequestError {
+                control.stopForWorld(from);
+                state.forget();
+            }
+
+            @Override
+            public void start(String from) throws IOException, RequestError {
+                control.startForWorld(from);
+                state.forget();
+            }
+
+            @Override
+            public String run(String command) throws IOException {
+                return rcon.run(command);
+            }
+
+            @Override
+            public Long startedAt() {
+                return log.startedAt();
+            }
+        }, properties::worldName);
+        this.world = new World(config, properties, backups, labels, jobs, new Pregen(config.server), notes, update);
     }
 
     private boolean gameUp() {
@@ -92,6 +136,7 @@ public final class Dashboard {
         log.addKnownNames(players.knownNames());
         log.loadHistory();
         notes.load();
+        world.start(log);
         timers.scheduleWithFixedDelay(safely(log::poll), 0, 500, TimeUnit.MILLISECONDS);
         timers.scheduleWithFixedDelay(safely(this::sample), 5, 60, TimeUnit.SECONDS);
         timers.scheduleWithFixedDelay(safely(this::scheduledBackup), 90, 60, TimeUnit.SECONDS);
@@ -339,25 +384,37 @@ public final class Dashboard {
         return m;
     }
 
-    public Map<String, Object> backupsPage() {
-        Map<String, Object> m = new LinkedHashMap<>();
-        List<Map<String, Object>> list = new ArrayList<>();
-        for (Backups.Backup b : backups.list()) list.add(b.toJson());
-        m.put("backups", list);
-        m.put("every", config.backupEveryHours);
-        m.put("keep", config.keepWorldBackups);
-        m.put("next", backups.nextDue(System.currentTimeMillis()));
-        m.put("busy", backups.busy());
+    /**
+     * The World page: the world and its facts, its backups by the world they hold, the job under way, pregeneration;
+     * with the server's state, the backup schedule and how to restore by hand.
+     */
+    public Map<String, Object> worldPage() {
+        boolean running = running();
+        Map<String, Object> m = world.page(running);
+        m.put("running", running);
+        Players.Online o = state.online();
+        m.put("online", o == null ? null : o.count());
         m.put("updating", update.running());
+        m.put("busy", backups.busy());
+        m.put("canStart", control.canStart());
+        Map<String, Object> schedule = new LinkedHashMap<>();
+        schedule.put("every", config.backupEveryHours);
+        schedule.put("keep", config.keepWorldBackups);
+        schedule.put("next", backups.nextDue(System.currentTimeMillis()));
+        m.put("schedule", schedule);
         m.put("error", backups.lastError() == null ? null : backups.lastError().toJson());
-        m.put("worldFolder", shown(config.worldBackups));
-        m.put("updateFolder", shown(config.updateBackups));
-        m.put("worldName", properties.worldName());
-        m.put("service", config.service.isEmpty() ? null : config.service);
-        m.put("windows", Machine.WINDOWS);
+        Map<String, Object> folders = new LinkedHashMap<>();
+        folders.put("world", shown(config.worldBackups));
+        folders.put("update", shown(config.updateBackups));
+        m.put("folders", folders);
+        Map<String, Object> shell = new LinkedHashMap<>();
+        shell.put("service", config.service.isEmpty() ? null : config.service);
+        shell.put("account", System.getProperty("user.name"));
+        shell.put("windows", Machine.WINDOWS);
+        shell.put("server", config.server.toAbsolutePath().normalize().toString());
+        m.put("shell", shell);
         return m;
     }
-
     /** A folder as the pages show it: from the server folder when it's inside it, else in full. */
     private String shown(Path folder) {
         Path a = folder.toAbsolutePath().normalize();
@@ -579,6 +636,7 @@ public final class Dashboard {
     }
 
     public void control(String action, Control.Notices notices, String from) throws RequestError {
+        world.jobs().refuseControl();
         control.begin(action, running(), notices, from);
     }
 
@@ -602,6 +660,52 @@ public final class Dashboard {
                 notes.note(null, "backupFailed", "World backup failed: " + e.getMessage(), d);
             }
         });
+    }
+
+    /**
+     * What the World page asks for: action keep (name, keep), restore (kind, name, confirm, settings), new (seed,
+     * levelName, rules, keepSpawn, unwanted), retry (seed), keepNew, check (unwanted), pregen (what, dimension, radius).
+     */
+    public Map<String, Object> worldAction(Map<String, Object> b, String from) throws RequestError {
+        String action = Json.string(b.get("action"));
+        WorldJobs.Job job;
+        switch (action == null ? "" : action) {
+            case "keep" -> {
+                world.keep(Json.string(b.get("name")), Boolean.TRUE.equals(b.get("keep")), from);
+                return Map.of("done", true);
+            }
+            case "restore" -> job = world.restore(Json.string(b.get("kind")), Json.string(b.get("name")),
+                Json.string(b.get("confirm")), Boolean.TRUE.equals(b.get("settings")), from);
+            case "new" -> {
+                Map<String, String> rules = new LinkedHashMap<>();
+                for (Map.Entry<String, Object> e : Json.object(b.get("rules")).entrySet()) {
+                    rules.put(e.getKey(), e.getValue() == null ? null : String.valueOf(e.getValue()));
+                }
+                job = world.newWorld(Json.string(b.get("seed")), Json.string(b.get("levelName")), rules,
+                    Boolean.TRUE.equals(b.get("keepSpawn")), strings(b.get("unwanted")), from);
+            }
+            case "retry" -> job = world.retry(Json.string(b.get("seed")), from);
+            case "keepNew" -> {
+                world.keepNew(from);
+                return Map.of("done", true);
+            }
+            case "check" -> job = world.check(strings(b.get("unwanted")), from);
+            case "pregen" -> {
+                long radius = b.get("radius") instanceof Number n ? n.longValue() : 0;
+                String answer = world.pregen(Json.string(b.get("what")), Json.string(b.get("dimension")),
+                    (int) Math.max(0, Math.min(radius, Integer.MAX_VALUE)), rcon::run, running(), from);
+                return Map.of("answer", answer);
+            }
+            default -> throw new RequestError("request.incomplete", "Unknown World page action.");
+        }
+        state.forget();
+        return job.toJson();
+    }
+
+    private static List<String> strings(Object value) {
+        List<String> out = new ArrayList<>();
+        for (Object o : Json.array(value)) if (o instanceof String s) out.add(s);
+        return out;
     }
 
     private void scheduledBackup() {

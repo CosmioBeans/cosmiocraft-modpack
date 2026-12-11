@@ -6,7 +6,7 @@ import { t, loadTexts, chooseLanguage, LANGUAGES, NAMES, language } from './i18n
 import * as logbook from './pages/logbook.js';
 import * as players from './pages/players.js';
 import * as consolePage from './pages/console.js';
-import * as backups from './pages/backups.js';
+import * as world from './pages/world.js';
 import * as health from './pages/health.js';
 import * as server from './pages/server.js';
 
@@ -14,7 +14,7 @@ const PAGES = [
   { path: '', key: 'logbook', page: logbook },
   { path: 'players', key: 'players', page: players },
   { path: 'console', key: 'console', page: consolePage },
-  { path: 'backups', key: 'backups', page: backups },
+  { path: 'world', key: 'world', page: world },
   { path: 'health', key: 'health', page: health },
   { path: 'server', key: 'server', page: server },
 ];

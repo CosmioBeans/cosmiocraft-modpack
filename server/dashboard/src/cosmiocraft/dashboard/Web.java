@@ -186,7 +186,7 @@ public final class Web {
                     Map<String, String> q = query(x);
                     send(x, 200, d.consolePage(number(q.get("after")), number(q.get("run"))));
                 }
-                case "GET backups" -> send(x, 200, d.backupsPage());
+                case "GET world" -> send(x, 200, d.worldPage());
                 case "GET health" -> {
                     Map<String, String> q = query(x);
                     send(x, 200, d.healthPage("1".equals(q.get("fresh")), blankless(q.get("series"))));
@@ -281,6 +281,7 @@ public final class Web {
                     d.backupNow(address);
                     send(x, 200, Map.of("done", true));
                 }
+                case "POST world" -> send(x, 200, d.worldAction(body(x), address));
                 default -> send(x, 404, new Problem("request.route", "Unknown request: " + route, "route", route).toJson());
             }
         } catch (RequestError e) {

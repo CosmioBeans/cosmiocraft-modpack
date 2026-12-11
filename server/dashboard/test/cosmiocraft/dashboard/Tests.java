@@ -72,6 +72,14 @@ public final class Tests {
             test("Accounts from UUIDs, and offline UUIDs", Tests::accounts);
             test("neoforge tps answers", Tests::ticks);
             test("A world backup is a tar.gz with a checksum, and old ones go", () -> backups(root.resolve("backup")));
+            test("level.dat: name, seed, spawn, game rules and version", WorldTests::level);
+            test("Backups are labelled with their world, without unpacking", () -> WorldTests.labels(root.resolve("labels")));
+            test("Backups marked to keep outlast pruning", () -> WorldTests.keep(root.resolve("keep")));
+            test("A restore backs up first, and changes nothing when it fails", () -> WorldTests.restore(root.resolve("restore")));
+            test("A new world, the biomes around its spawn, and another seed", () -> WorldTests.newWorld(root.resolve("new-world")));
+            test("What the World page sends is checked", WorldTests::checks);
+            test("A seed and a level name go into server.properties", () -> WorldTests.properties(root.resolve("seed")));
+            test("Chunky's progress lines and answers", () -> WorldTests.chunky(root.resolve("chunky")));
             test("Passwords and sessions", () -> auth(root.resolve("auth")));
             test("Sign-in attempts at once from one address", () -> signInRace(root.resolve("race")));
             test("Changes come only from the dashboard's page", Tests::sameSite);
