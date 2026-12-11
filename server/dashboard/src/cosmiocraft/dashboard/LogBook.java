@@ -142,6 +142,7 @@ public final class LogBook {
     /** Lines and events read while following the log, handed to the listeners once the lock is let go. */
     private final List<Object> outbox = new ArrayList<>();
     private long seq;
+    private volatile long historyStart;
     private boolean live;
     private Long startedAt;
     private Line last;
@@ -564,6 +565,7 @@ public final class LogBook {
      * kept, those older than {@code beforeTime}. Both 0: the newest.
      */
     public synchronized List<Event> eventsBefore(long beforeTime, long beforeSeq, int max) {
+        long start = historyStart;
         boolean byPlace = false;
         if (beforeSeq > 0) {
             for (Event e : events) {
@@ -578,6 +580,7 @@ public final class LogBook {
         var it = events.descendingIterator();
         while (it.hasNext() && out.size() < max) {
             Event e = it.next();
+            if (e.time() < start) continue;
             if (byPlace) {
                 if (past) out.add(e);
                 else if (e.seq() == beforeSeq) past = true;
@@ -589,9 +592,18 @@ public final class LogBook {
     }
 
     public synchronized List<Event> eventsSince(long time) {
+        long from = Math.max(time, historyStart);
         List<Event> out = new ArrayList<>();
-        for (Event e : events) if (e.time() >= time) out.add(e);
+        for (Event e : events) if (e.time() >= from) out.add(e);
         return out;
+    }
+
+    /**
+     * Leaves events from before this time out of what the pages get ({@link HistoryStart}); 0: none. They stay in
+     * memory, so a start moved back shows them again.
+     */
+    public void historyStart(long time) {
+        historyStart = time;
     }
 
     /** Who the log says is playing, and since when. */

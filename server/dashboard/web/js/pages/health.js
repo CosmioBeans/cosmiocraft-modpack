@@ -1,112 +1,156 @@
-// Health: tick rate and time per tick, the last 24 hours of players and tick times, the machine, crash reports,
-// warnings and errors by source, and the pack version.
-import { get, getText } from '../api.js';
-import { h, fill, sq, button, code, words, pageHead, panel, scrollArea, errorText, reportToggle } from '../ui.js';
+// Health: how long the game's ticks take, overall and in each dimension, now and over the last day; on request, the
+// entities and block entities that cost the most; memory and processor in a line; crash reports, warnings and errors
+// by source, and the pack version. The page fits the window: the dimensions, the tracking results and the warnings
+// take the height left and scroll inside their frames.
+import { get, post, getText } from '../api.js';
+import {
+  h, fill, sq, button, code, words, action, pageHead, panel, scrollArea, errorText, reportToggle, showEmpty, loader,
+} from '../ui.js';
 import { t } from '../i18n.js';
 import { lineChart } from '../chart.js';
-import { clock, when, bytes, ago, dayName, number, percent, ms, tps, seconds } from '../format.js';
+import { clock, clockSeconds, when, bytes, ago, dayName, number, percent, ms, micros, tps, seconds } from '../format.js';
 
 const BUDGET = 50;
+const HOUR = 3_600_000;
+const DAY = 24 * HOUR;
+/** A history that begins later than its window's start by more than this says since when it is recorded. */
+const SLACK = 2 * 60_000;
 
 export async function show(main, ctx) {
   const H = t.health;
   const head = pageHead(H.title);
-  const dims = panel(H.dimensions, { flush: true });
+  const machine = h('p', { class: 'page-meta' });
+  head.el.append(machine);
+  const dims = panel(H.dimensions, { size: 'grow', flush: true });
   const day = panel(H.day, { flush: true });
-  const machine = panel(H.machine, { flush: true });
-  const crashes = panel(H.crashes, { size: 'medium', flush: true });
-  const problems = panel(H.problems, { size: 'medium', flush: true });
   const pack = panel(H.pack);
+  const tracking = panel(H.tracking, { size: 'grow', flush: true });
+  const crashes = panel(H.crashes, { size: 'short', flush: true });
+  const problems = panel(H.problems, { size: 'grow', flush: true });
   const status = h('div', { class: 'page-status' });
-  fill(main, h('div', { class: 'page' }, head.el, status, dims, day, h('div', { class: 'split even' }, machine, pack), crashes, problems));
-  fill(day.body, h('p', { class: 'panel-empty' }, t.app.loading));
+  fill(main, h('div', { class: 'page fit' }, head.el, status,
+    h('div', { class: 'columns' },
+      h('div', { class: 'column' }, dims, day, pack),
+      h('div', { class: 'column' }, tracking, crashes, problems))));
 
   let data = null;
-  let figures = [];
+  /** The chart's series: a dimension's key, or null for the overall tick time. */
+  let series = null;
+  let fresh = true;
+  let figure = null;
+  let poll = null;
   const openReports = new Set();
 
-  async function load(fresh = false) {
-    try {
-      data = await get(`health${fresh ? '?fresh=1' : ''}`);
-      fill(status);
+  const load = loader({
+    source: () => {
+      const q = new URLSearchParams();
+      if (fresh) q.set('fresh', '1');
+      if (series) q.set('series', series);
+      fresh = false;
+      return get(`health?${q}`);
+    },
+    draw: (d) => {
+      data = d;
       draw();
-    } catch (err) {
-      fill(status, h('p', { class: 'message error-text', role: 'alert' }, errorText(err)));
-    }
-  }
+    },
+    panels: [dims, day, pack, tracking, crashes, problems],
+    status,
+  });
 
   function draw() {
     drawHead();
     drawDimensions();
     drawDay();
-    drawMachine();
+    drawTracking();
     drawCrashes();
     drawProblems();
     drawPack();
   }
 
-  // ---- tick rate ----------------------------------------------------------------------------------------------
-
-  function drawHead() {
-    const overall = data.ticks.find((x) => x.where.toLowerCase() === 'overall');
-    const refresh = button(t.common.refresh, async () => {
-      refresh.disabled = true;
-      await load(true);
-    });
-    fill(head.actions, data.running ? refresh : null);
-    if (!data.running) fill(head.meta, h('span', { class: 'fact' }, sq('bad'), H.stopped));
-    else if (!overall) fill(head.meta, h('span', { class: 'fact' }, sq('warn'), H.noTicks));
-    else {
-      const within = overall.mspt <= BUDGET;
-      fill(head.meta,
-        h('span', { class: 'fact strong' }, sq(within ? 'good' : 'warn'), H.keepingUp(tps(overall.tps), ms(overall.mspt))),
-        h('span', { class: 'fact' }, within ? H.withinBudget : H.overBudget));
-    }
+  /** A dimension's name in the page's language, or the server's name for it. */
+  function dimensionName(key) {
+    const row = data.dimensions.find((r) => r.key === key);
+    return t.dimensions[row?.id ?? key] ?? row?.name ?? key;
   }
 
+  // ---- the tick time now, and the machine ---------------------------------------------------------------------
+
+  function drawHead() {
+    const refresh = button(t.common.refresh, async () => {
+      refresh.disabled = true;
+      fresh = true;
+      await load();
+      refresh.disabled = false;
+    });
+    fill(head.actions, data.running ? refresh : null);
+    const o = data.overall;
+    if (!data.running) fill(head.meta, h('span', { class: 'fact' }, sq('bad'), H.stopped));
+    else if (!o) fill(head.meta, h('span', { class: 'fact' }, sq('warn'), H.noTicks));
+    else {
+      const within = o.mspt <= BUDGET;
+      fill(head.meta,
+        h('span', { class: 'fact strong' }, sq(within ? 'good' : 'warn'), H.keepingUp(tps(o.tps), ms(o.mspt))),
+        h('span', { class: 'fact' }, within ? H.withinBudget : H.overBudget));
+    }
+
+    const m = data.machine;
+    const memory = [];
+    if (data.running && m.serverMemory) memory.push(H.memoryServer(bytes(m.serverMemory), m.serverMaxHeap ? bytes(m.serverMaxHeap) : ''));
+    if (m.memoryTotal) memory.push(H.memoryMachine(bytes(m.memoryFree), bytes(m.memoryTotal)));
+    const cpu = [H.cores(m.cores)];
+    if (data.running && m.serverCpu >= 0) cpu.push(H.cpuServer(percent(m.serverCpu)));
+    if (m.cpu >= 0) cpu.push(H.cpuMachine(percent(m.cpu)));
+    fill(machine,
+      memory.length ? h('span', { class: 'fact' }, H.memoryLine(t.common.list(memory))) : null,
+      h('span', { class: 'fact' }, H.processorLine(t.common.list(cpu))));
+  }
+
+  // ---- by dimension ---------------------------------------------------------------------------------------------
+
   function drawDimensions() {
-    const worlds = data.ticks.filter((x) => x.where.toLowerCase() !== 'overall');
-    dims.hidden = !data.running || worlds.length === 0;
-    if (dims.hidden) return;
+    const rows = data.dimensions;
+    dims.count(rows.length ? number(rows.length) : '');
+    if (rows.length === 0 && !data.overall && data.worstOverall === undefined) {
+      showEmpty(dims.body, H.dimensionsEmpty);
+      return;
+    }
+    const worstLabel = data.hourFrom > Date.now() - HOUR + SLACK ? H.columns.worstSince(clock(data.hourFrom)) : H.columns.worst;
+    const row = (key, name, id, now, worst) => {
+      const chosen = key === series;
+      return h('tr', { class: chosen ? 'open' : null },
+        h('td', null,
+          h('button', { type: 'button', class: 'row-toggle', 'aria-pressed': chosen ? 'true' : 'false', onclick: () => choose(key) }, name),
+          id && id !== name ? [' ', h('span', { class: 'mono faint hide-small' }, id)] : null),
+        h('td', { class: `num${now > BUDGET ? ' over' : ''}` }, now >= 0 ? ms(now) : ''),
+        h('td', { class: `num${worst > BUDGET ? ' over' : ''}` }, worst >= 0 ? ms(worst) : ''));
+    };
     fill(dims.body, h('table', { class: 'table' },
       h('thead', null, h('tr', null,
         h('th', { scope: 'col' }, H.columns.dimension),
-        h('th', { scope: 'col', class: 'num' }, H.columns.mspt),
-        h('th', { scope: 'col', class: 'num' }, H.columns.tps))),
-      h('tbody', null, worlds.map((w) => h('tr', null,
-        h('td', null, t.dimensions[w.where] ?? w.where, ' ', h('span', { class: 'mono faint hide-small' }, w.where)),
-        h('td', { class: `num${w.mspt > BUDGET ? ' over' : ''}` }, ms(w.mspt)),
-        h('td', { class: 'num' }, tps(w.tps)))))));
+        h('th', { scope: 'col', class: 'num' }, H.columns.now),
+        h('th', { scope: 'col', class: 'num' }, worstLabel))),
+      h('tbody', null,
+        row(null, H.overall, null, data.overall?.mspt ?? -1, data.worstOverall ?? -1),
+        rows.map((r) => row(r.key, t.dimensions[r.id] ?? r.name, r.id, r.mspt ?? -1, r.worst ?? -1)))));
   }
 
-  // ---- the last 24 hours --------------------------------------------------------------------------------------
+  async function choose(key) {
+    if (key === series) return;
+    series = key;
+    drawDimensions();
+    await load();
+  }
+
+  // ---- the last 24 hours ----------------------------------------------------------------------------------------
 
   function drawDay() {
-    for (const f of figures) f.stop();
+    figure?.stop();
     const to = Date.now();
-    const from = to - 24 * 3_600_000;
-    const samples = data.history;
-    const tip = (x) => [
-      h('strong', null, t.common.players(x.players)),
-      x.mspt >= 0 ? h('span', null, H.perTick(ms(x.mspt))) : null,
-    ];
-    const playersChart = lineChart({
-      title: H.playersChart,
-      samples,
-      value: (x) => x.players,
-      from,
-      to,
-      step: true,
-      kind: 'plain',
-      top: (vs) => Math.max(4, ...vs),
-      ticks: (top) => [0, Math.round(top / 2), top],
-      unit: (v) => number(v),
-      empty: H.chartEmpty,
-      tip,
-    });
-    const tickChart = lineChart({
-      title: H.tickChart,
-      samples,
+    const from = to - DAY;
+    figure = lineChart({
+      title: series ? H.tickChartOf(dimensionName(series)) : H.tickChart,
+      note: data.chartFrom > from + SLACK ? H.since(when(data.chartFrom)) : null,
+      samples: data.history,
       value: (x) => (x.mspt >= 0 ? x.mspt : null),
       from,
       to,
@@ -116,73 +160,75 @@ export async function show(main, ctx) {
       unit: (v) => ms(v),
       limit: { value: BUDGET, label: H.budget },
       empty: H.chartEmpty,
-      tip,
+      tip: (x) => [
+        x.mspt >= 0 ? h('strong', null, H.perTick(ms(x.mspt))) : null,
+        h('span', null, t.common.players(x.players)),
+      ],
     });
-    figures = [playersChart, tickChart];
-
     const lag = data.lag;
     if (lag.length === 0) day.count(H.noLag);
     else {
       const worst = Math.max(...lag.map((e) => e.detail?.ms ?? 0));
       day.count(H.lagSummary(t.common.times(lag.length), seconds(worst), when(lag[lag.length - 1].time)));
     }
-    fill(day.body, playersChart, tickChart, hourTable(samples, from));
+    fill(day.body, figure);
   }
 
-  /** The charts as a table: each hour's peak players and slowest tick. */
-  function hourTable(samples, from) {
-    const hours = [];
-    for (let i = 23; i >= 0; i--) {
-      const start = from + i * 3_600_000;
-      const inHour = samples.filter((x) => x.time >= start && x.time < start + 3_600_000);
-      if (inHour.length === 0) continue;
-      const known = inHour.filter((x) => x.mspt >= 0);
-      hours.push(h('tr', null,
-        h('td', null, `${dayName(start)}, ${clock(start)}`),
-        h('td', { class: 'num' }, number(Math.max(...inHour.map((x) => x.players)))),
-        h('td', { class: 'num' }, known.length ? ms(Math.max(...known.map((x) => x.mspt))) : ''),
-      ));
+  // ---- tracking -------------------------------------------------------------------------------------------------
+
+  function drawTracking() {
+    const tr = data.tracking;
+    const running = tr.state === 'running';
+    const run = action(button, H.track(tr.seconds), async () => {
+      await post('tracking');
+      await load();
+    }, { where: tracking.body });
+    run.disabled = !data.running || running;
+    fill(tracking.tools, run);
+    clearTimeout(poll);
+    if (running) {
+      tracking.count('');
+      showEmpty(tracking.body, H.trackingRunning(clockSeconds(tr.until)));
+      poll = setTimeout(load, Math.max(1500, tr.until + 2500 - Date.now()));
+      return;
     }
-    if (hours.length === 0) return null;
-    return h('details', { class: 'hours' },
-      h('summary', null, H.hourly),
-      scrollArea(h('div', { class: 'hours-body' },
-        h('table', { class: 'table' },
-          h('thead', null, h('tr', null,
-            h('th', { scope: 'col' }, H.columns.hour),
-            h('th', { scope: 'col', class: 'num' }, H.columns.peakPlayers),
-            h('th', { scope: 'col', class: 'num' }, H.columns.slowest))),
-          h('tbody', null, hours)))));
+    if (tr.state === 'idle') {
+      tracking.count('');
+      if (!data.running) showEmpty(tracking.body, H.trackingStopped);
+      else fill(tracking.body, h('p', { class: 'panel-empty' }, H.trackingAbout(tr.seconds)), h('p', { class: 'panel-note' }, H.trackingOps));
+      return;
+    }
+    tracking.count(H.trackingFrom(when(tr.until)));
+    if (tr.state === 'failed') {
+      fill(tracking.body, h('p', { class: 'panel-empty failed' }, h('span', { class: 'error-text' }, H.trackingFailed(errorText({ problem: tr.problem })))));
+      return;
+    }
+    if (tr.entities.length === 0 && tr.blockEntities.length === 0) {
+      showEmpty(tracking.body, H.trackingNone);
+      return;
+    }
+    const table = (title, list) => [
+      h('h3', { class: 'panel-subhead' }, title),
+      list.length === 0 ? h('p', { class: 'panel-empty' }, H.trackingNone) : h('table', { class: 'table' },
+        h('thead', null, h('tr', null,
+          h('th', { scope: 'col' }, H.columns.type),
+          h('th', { scope: 'col' }, H.columns.where),
+          h('th', { scope: 'col', class: 'num' }, H.columns.time))),
+        h('tbody', null, list.map((e) => h('tr', null,
+          h('td', { class: 'mono' }, e.type),
+          h('td', null, t.dimensions[e.dimension] ?? e.dimension, ' ', h('span', { class: 'mono faint' }, `${e.x} ${e.y} ${e.z}`)),
+          h('td', { class: 'num' }, micros(e.micros)))))),
+    ];
+    fill(tracking.body, table(H.entities, tr.entities), table(H.blockEntities, tr.blockEntities));
   }
 
-  // ---- the machine --------------------------------------------------------------------------------------------
-
-  function drawMachine() {
-    const m = data.machine;
-    const last = data.history[data.history.length - 1];
-    const rows = [];
-    const memory = [];
-    if (m.serverMemory) memory.push(H.memoryServer(bytes(m.serverMemory), m.serverMaxHeap ? bytes(m.serverMaxHeap) : ''));
-    if (m.memoryTotal) memory.push(H.memoryMachine(bytes(m.memoryFree), bytes(m.memoryTotal)));
-    if (memory.length) rows.push([H.memory, memory]);
-    const cpu = [H.cores(m.cores)];
-    if (data.running && last && last.cpu >= 0 && Date.now() - last.time < 5 * 60_000) cpu.push(H.cpuServer(percent(last.cpu)));
-    if (m.cpu >= 0) cpu.push(H.cpuMachine(percent(m.cpu)));
-    rows.push([H.processor, [cpu.join(', ')]]);
-    if (m.diskTotal) rows.push([H.disk, [H.diskFree(bytes(m.diskFree), bytes(m.diskTotal))]]);
-    if (data.running && m.serverStarted) rows.push([H.process, [H.processStarted(when(m.serverStarted))]]);
-    rows.push([H.system, [m.system]]);
-    fill(machine.body, h('dl', { class: 'facts' }, rows.map(([k, v]) =>
-      h('div', null, h('dt', null, k), h('dd', null, v.map((line) => h('span', { class: 'line' }, line)))))));
-  }
-
-  // ---- crash reports ------------------------------------------------------------------------------------------
+  // ---- crash reports ----------------------------------------------------------------------------------------------
 
   function drawCrashes() {
     const list = data.crashes;
     crashes.count(list.length ? number(list.length) : '');
     if (list.length === 0) {
-      fill(crashes.body, h('p', { class: 'panel-empty' }, H.crashesNone));
+      showEmpty(crashes.body, H.crashesNone);
       return;
     }
     fill(crashes.body, h('ul', { class: 'panel-rows crashes' }, list.map((c) => {
@@ -200,27 +246,29 @@ export async function show(main, ctx) {
     })));
   }
 
-  // ---- warnings and errors ------------------------------------------------------------------------------------
+  // ---- warnings and errors ----------------------------------------------------------------------------------------
 
   function drawProblems() {
     const list = data.problems;
     problems.count(H.problemsSince);
-    fill(problems.body, list.length === 0
-      ? h('p', { class: 'panel-empty' }, H.problemsNone)
-      : h('table', { class: 'table' },
-        h('thead', null, h('tr', null,
-          h('th', { scope: 'col' }, H.columns.source),
-          h('th', { scope: 'col', class: 'num' }, H.columns.warnings),
-          h('th', { scope: 'col', class: 'num' }, H.columns.errors),
-          h('th', { scope: 'col', class: 'hide-small' }, H.columns.latest))),
-        h('tbody', null, list.map((p) => h('tr', null,
-          h('td', { class: 'name' }, p.source),
-          h('td', { class: 'num' }, p.warnings ? number(p.warnings) : ''),
-          h('td', { class: 'num' }, p.errors ? number(p.errors) : ''),
-          h('td', { class: 'hide-small quiet clip', title: p.last }, h('span', { class: 'faint' }, `${ago(p.time)} `), p.last))))));
+    if (list.length === 0) {
+      showEmpty(problems.body, H.problemsNone);
+      return;
+    }
+    fill(problems.body, h('table', { class: 'table' },
+      h('thead', null, h('tr', null,
+        h('th', { scope: 'col' }, H.columns.source),
+        h('th', { scope: 'col', class: 'num' }, H.columns.warnings),
+        h('th', { scope: 'col', class: 'num' }, H.columns.errors),
+        h('th', { scope: 'col', class: 'hide-small' }, H.columns.latest))),
+      h('tbody', null, list.map((p) => h('tr', null,
+        h('td', { class: 'name' }, p.source),
+        h('td', { class: 'num' }, p.warnings ? number(p.warnings) : ''),
+        h('td', { class: 'num' }, p.errors ? number(p.errors) : ''),
+        h('td', { class: 'hide-small quiet clip', title: p.last }, h('span', { class: 'faint' }, `${ago(p.time)} `), p.last))))));
   }
 
-  // ---- the pack -----------------------------------------------------------------------------------------------
+  // ---- the pack ---------------------------------------------------------------------------------------------------
 
   function drawPack() {
     const p = data.pack;
@@ -243,10 +291,11 @@ export async function show(main, ctx) {
   const every = setInterval(() => {
     if (!document.hidden) load();
   }, 30_000);
-  await load(true);
+  await load();
   return () => {
     clearInterval(every);
-    for (const f of figures) f.stop();
+    clearTimeout(poll);
+    figure?.stop();
   };
 }
 

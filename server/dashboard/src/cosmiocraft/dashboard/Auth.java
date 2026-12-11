@@ -10,11 +10,14 @@ import java.nio.file.attribute.PosixFilePermissions;
 import java.security.GeneralSecurityException;
 import java.security.MessageDigest;
 import java.security.SecureRandom;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Base64;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -44,10 +47,16 @@ public final class Auth {
     /** An outcome, and for WAIT how long, in milliseconds. */
     public record SignIn(Outcome outcome, long waitMs) {}
 
+    /** How often a session's last use is written to the file. */
+    private static final long USE_SAVED_MS = 10 * 60_000;
+
+    /** A session: when it ends, when it began and was last used (0: not known), and the address of its last use. */
+    record Session(long until, long created, long lastUsed, String address) {}
+
     private final Path passwordFile;
     private final Path sessionsFile;
-    /** SHA-256 of the token (base64) to when the session ends. */
-    private final Map<String, Long> sessions = new ConcurrentHashMap<>();
+    /** SHA-256 of the token (base64) to its session. */
+    private final Map<String, Session> sessions = new ConcurrentHashMap<>();
     private final Map<String, long[]> failures = new HashMap<>();
     private final Set<String> checking = new HashSet<>();
     private final Semaphore checks = new Semaphore(4);
@@ -194,23 +203,40 @@ public final class Auth {
 
     /** Opens a session and returns its token, for the cookie. */
     public String open() {
+        return open(null);
+    }
+
+    /** Opens a session for someone at an address and returns its token, for the cookie. */
+    public String open(String address) {
         byte[] bytes = new byte[32];
         RANDOM.nextBytes(bytes);
         String token = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
-        sessions.put(digest(token), System.currentTimeMillis() + SESSION_MS);
+        long now = System.currentTimeMillis();
+        sessions.put(digest(token), new Session(now + SESSION_MS, now, now, clean(address)));
         saveSessions();
         return token;
     }
 
     public boolean valid(String token) {
+        return valid(token, null);
+    }
+
+    /** Whether a token is a session's; a valid one is marked as used now, from this address. */
+    public boolean valid(String token, String address) {
         if (token == null || token.isEmpty() || token.length() > 100) return false;
         String key = digest(token);
-        Long until = sessions.get(key);
-        if (until == null) return false;
-        if (until < System.currentTimeMillis()) {
+        Session s = sessions.get(key);
+        if (s == null) return false;
+        long now = System.currentTimeMillis();
+        if (s.until() < now) {
             sessions.remove(key);
             return false;
         }
+        String from = address == null ? s.address() : clean(address);
+        Session used = new Session(s.until(), s.created(), now, from);
+        sessions.replace(key, s, used);
+        // Kept in the file now and then: the last use need not be exact to the minute.
+        if (now - s.lastUsed() > USE_SAVED_MS || !from.equals(s.address())) saveSessions();
         return true;
     }
 
@@ -218,7 +244,66 @@ public final class Auth {
         if (token != null && sessions.remove(digest(token)) != null) saveSessions();
     }
 
-    private static String digest(String token) {
+    /**
+     * The open sessions, most recently used first: an id for each (not its token, nor what the file keeps), when it
+     * began, when and from where it was last used, when it ends, and whether it is the one with this token.
+     */
+    public List<Map<String, Object>> list(String token) {
+        String mine = token == null ? null : digest(token);
+        long now = System.currentTimeMillis();
+        List<Map.Entry<String, Session>> open = new ArrayList<>();
+        for (Map.Entry<String, Session> e : sessions.entrySet()) if (e.getValue().until() >= now) open.add(e);
+        open.sort((a, b) -> Long.compare(b.getValue().lastUsed(), a.getValue().lastUsed()));
+        List<Map<String, Object>> out = new ArrayList<>();
+        for (Map.Entry<String, Session> e : open) {
+            Session s = e.getValue();
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("id", id(e.getKey()));
+            if (s.created() > 0) m.put("created", s.created());
+            if (s.lastUsed() > 0) m.put("lastUsed", s.lastUsed());
+            if (!s.address().isEmpty()) m.put("address", s.address());
+            m.put("until", s.until());
+            m.put("current", e.getKey().equals(mine));
+            out.add(m);
+        }
+        return out;
+    }
+
+    /** Ends the session with this id, unless it is the one with this token (that one signs out). */
+    public boolean end(String id, String token) throws RequestError {
+        String mine = token == null ? null : digest(token);
+        for (String key : sessions.keySet()) {
+            if (!id(key).equals(id)) continue;
+            if (key.equals(mine)) throw new RequestError("session.current", "This session ends with Sign out.");
+            sessions.remove(key);
+            saveSessions();
+            return true;
+        }
+        throw new RequestError("session.missing", "No such session: it has ended already.");
+    }
+
+    /** Ends every session but the one with this token. Returns how many ended. */
+    public int endOthers(String token) {
+        String mine = token == null ? null : digest(token);
+        int ended = 0;
+        for (String key : List.copyOf(sessions.keySet())) {
+            if (key.equals(mine)) continue;
+            if (sessions.remove(key) != null) ended++;
+        }
+        if (ended > 0) saveSessions();
+        return ended;
+    }
+
+    /** A session's id for the page: from its digest, so the page never holds what the file keeps. */
+    private static String id(String key) {
+        return digest("session-id:" + key).substring(0, 16).replace('+', '-').replace('/', '_');
+    }
+
+    private static String clean(String address) {
+        return address == null ? "" : address.replaceAll("[^0-9A-Za-z.:%_-]", "");
+    }
+
+    static String digest(String token) {
         try {
             return Base64.getEncoder().encodeToString(
                 MessageDigest.getInstance("SHA-256").digest(token.getBytes(StandardCharsets.UTF_8)));
@@ -227,15 +312,25 @@ public final class Auth {
         }
     }
 
+    /**
+     * The sessions file: a line per session, "digest until created lastUsed address". A line from earlier dashboards,
+     * "digest until", is a session whose start and last use aren't known.
+     */
     private void loadSessions() {
         if (!Files.isRegularFile(sessionsFile)) return;
         try {
             long now = System.currentTimeMillis();
             for (String line : Files.readAllLines(sessionsFile, StandardCharsets.UTF_8)) {
                 String[] p = line.split(" ");
-                if (p.length != 2) continue;
-                long until = Long.parseLong(p[1]);
-                if (until > now) sessions.put(p[0], until);
+                if (p.length != 2 && p.length != 4 && p.length != 5) continue;
+                try {
+                    long until = Long.parseLong(p[1]);
+                    long created = p.length >= 4 ? Long.parseLong(p[2]) : 0;
+                    long used = p.length >= 4 ? Long.parseLong(p[3]) : 0;
+                    if (until > now) sessions.put(p[0], new Session(until, created, used, p.length == 5 ? clean(p[4]) : ""));
+                } catch (NumberFormatException ignored) {
+                    // a damaged line
+                }
             }
         } catch (IOException | RuntimeException ignored) {
             // everyone logs in again
@@ -245,13 +340,17 @@ public final class Auth {
     private synchronized void saveSessions() {
         StringBuilder out = new StringBuilder();
         long now = System.currentTimeMillis();
-        for (Iterator<Map.Entry<String, Long>> it = sessions.entrySet().iterator(); it.hasNext(); ) {
-            Map.Entry<String, Long> e = it.next();
-            if (e.getValue() < now) {
+        for (Iterator<Map.Entry<String, Session>> it = sessions.entrySet().iterator(); it.hasNext(); ) {
+            Map.Entry<String, Session> e = it.next();
+            Session s = e.getValue();
+            if (s.until() < now) {
                 it.remove();
                 continue;
             }
-            out.append(e.getKey()).append(' ').append(e.getValue()).append('\n');
+            out.append(e.getKey()).append(' ').append(s.until()).append(' ').append(s.created()).append(' ')
+                .append(s.lastUsed());
+            if (!s.address().isEmpty()) out.append(' ').append(s.address());
+            out.append('\n');
         }
         try {
             writePrivate(sessionsFile, out.toString());

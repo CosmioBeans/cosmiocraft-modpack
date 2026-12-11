@@ -52,3 +52,11 @@ export const post = (path, data = {}) =>
     headers: { 'Content-Type': 'application/json', 'X-Dashboard': '1' },
     body: JSON.stringify(data),
   });
+
+/** Sends a file as it is, as the request's body. */
+export const postFile = (path, file, type) =>
+  request(path, {
+    method: 'POST',
+    headers: { 'Content-Type': type, 'X-Dashboard': '1' },
+    body: file,
+  });

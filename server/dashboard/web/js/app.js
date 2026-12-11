@@ -8,6 +8,7 @@ import * as players from './pages/players.js';
 import * as consolePage from './pages/console.js';
 import * as backups from './pages/backups.js';
 import * as health from './pages/health.js';
+import * as server from './pages/server.js';
 
 const PAGES = [
   { path: '', key: 'logbook', page: logbook },
@@ -15,6 +16,7 @@ const PAGES = [
   { path: 'console', key: 'console', page: consolePage },
   { path: 'backups', key: 'backups', page: backups },
   { path: 'health', key: 'health', page: health },
+  { path: 'server', key: 'server', page: server },
 ];
 
 const MARKS = { running: 'good', starting: 'warn', stopping: 'warn', stopped: 'bad', failed: 'bad' };

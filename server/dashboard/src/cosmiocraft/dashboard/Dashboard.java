@@ -20,7 +20,8 @@ import java.util.concurrent.TimeUnit;
  * calls here and the answers into JSON. Each page's answer is one method here; a new page adds one.
  */
 public final class Dashboard {
-    private static final long DAY = 24L * 3_600_000;
+    private static final long HOUR = 3_600_000;
+    private static final long DAY = 24 * HOUR;
 
     final Config config;
     final ZoneId zone = ZoneId.systemDefault();
@@ -40,6 +41,11 @@ public final class Dashboard {
     final CrashReports crashes;
     final ServerState state;
     final Attention attention;
+    final HistoryStart history;
+    final Dimensions dimensions;
+    final Tracking tracking = new Tracking();
+    final ServerList serverList;
+    final Tls tls;
     private final ScheduledExecutorService timers = Executors.newScheduledThreadPool(3, Thread.ofPlatform().daemon().factory());
 
     private final Map<String, Players.Place> places = new HashMap<>();
@@ -47,6 +53,7 @@ public final class Dashboard {
     private volatile List<Metrics.Tick> ticks = List.of();
     private volatile long ticksAt;
     private volatile long lastScheduledTry;
+    private volatile long extraSampleAt;
 
     public Dashboard(Config config) throws IOException {
         this.config = config;
@@ -67,6 +74,14 @@ public final class Dashboard {
         this.crashes = new CrashReports(config.server);
         this.state = new ServerState(rcon, properties, machine, control, log, update);
         this.attention = new Attention(config, log, players, crashes, machine, backups, pack);
+        this.history = new HistoryStart(config.data);
+        this.dimensions = new Dimensions(config.server);
+        this.serverList = new ServerList(config, properties);
+        this.tls = new Tls(config.data);
+        log.historyStart(history.get());
+        metrics.historyStart(history.get());
+        tls.onIssue(reason -> notes.note(null, "certificate", "Dashboard certificate issued (" + reason + ")",
+            Map.of("reason", reason)));
     }
 
     private boolean gameUp() {
@@ -82,6 +97,18 @@ public final class Dashboard {
         timers.scheduleWithFixedDelay(safely(this::scheduledBackup), 90, 60, TimeUnit.SECONDS);
         timers.scheduleWithFixedDelay(safely(() -> log.addKnownNames(players.knownNames())), 60, 60, TimeUnit.SECONDS);
         timers.scheduleWithFixedDelay(safely(() -> pack.status(true)), 20, 3600, TimeUnit.SECONDS);
+        timers.scheduleWithFixedDelay(safely(tls::check), 10, 10, TimeUnit.MINUTES);
+        // A lag line is followed by a sample soon after, whose tick times cover the ticks it was about.
+        log.listen(o -> {
+            if (o instanceof LogBook.Event e && e.kind().equals(LogBook.LAG)) sampleSoon();
+        });
+    }
+
+    private void sampleSoon() {
+        long now = System.currentTimeMillis();
+        if (now - extraSampleAt < 30_000) return;
+        extraSampleAt = now;
+        timers.schedule(safely(this::sample), 2, TimeUnit.SECONDS);
     }
 
     private Runnable safely(Runnable r) {
@@ -170,10 +197,24 @@ public final class Dashboard {
         return m;
     }
 
-    private static List<Map<String, Object>> json(List<LogBook.Event> events) {
+    private List<Map<String, Object>> json(List<LogBook.Event> events) {
         List<Map<String, Object>> out = new ArrayList<>();
-        for (LogBook.Event e : events) out.add(e.toJson());
+        for (LogBook.Event e : events) out.add(eventJson(e));
         return out;
+    }
+
+    /** An event for the pages; a lag entry with the dimension that took most of the tick time then, when known. */
+    private Map<String, Object> eventJson(LogBook.Event e) {
+        Map<String, Object> m = e.toJson();
+        if (e.kind().equals(LogBook.LAG)) {
+            String where = metrics.costliestAround(e.time());
+            if (where != null) {
+                Map<String, Object> d = new LinkedHashMap<>(e.detail());
+                d.put("dimension", where);
+                m.put("detail", d);
+            }
+        }
+        return m;
     }
 
     private synchronized Map<String, Players.Place> places(List<String> names) {
@@ -324,39 +365,94 @@ public final class Dashboard {
         return a.startsWith(s) && !a.equals(s) ? s.relativize(a).toString() : a.toString();
     }
 
-    public Map<String, Object> healthPage(boolean fresh) {
+    /**
+     * The Health page: the tick time overall and in each dimension now (read again when fresh, or when the last
+     * reading is older than 15 seconds), each dimension's worst sample in the last hour, the last day of one series
+     * (series: a dimension's key; null: overall), lag, the machine, tracking, crash reports, warnings and the pack.
+     * Every history in it starts at the history start at the earliest, and "from" times say where each one begins.
+     */
+    public Map<String, Object> healthPage(boolean fresh, String series) {
+        long now = System.currentTimeMillis();
+        long start = history.get();
         Map<String, Object> m = new LinkedHashMap<>();
         boolean running = running();
         m.put("running", running);
-        if (running && (fresh || System.currentTimeMillis() - ticksAt > 15_000)) {
-            try {
-                ticks = Metrics.parseTps(rcon.run("neoforge tps"));
-            } catch (IOException e) {
-                ticks = List.of();
-            }
-            ticksAt = System.currentTimeMillis();
-        }
-        List<Map<String, Object>> t = new ArrayList<>();
+        List<Metrics.Tick> current = List.of();
         if (running) {
-            for (Metrics.Tick k : ticks) {
-                Map<String, Object> x = new LinkedHashMap<>();
-                x.put("where", k.where());
-                x.put("tps", k.tps());
-                x.put("mspt", k.mspt());
-                t.add(x);
+            if (fresh || now - ticksAt > 15_000) {
+                try {
+                    ticks = Metrics.parseTps(rcon.run("neoforge tps"));
+                } catch (IOException e) {
+                    ticks = List.of();
+                }
+                ticksAt = System.currentTimeMillis();
             }
+            current = ticks;
+            if (!current.isEmpty()) m.put("at", ticksAt);
         }
-        m.put("ticks", t);
-        List<Map<String, Object>> history = new ArrayList<>();
-        for (Metrics.Sample s : metrics.since(System.currentTimeMillis() - DAY)) history.add(Metrics.json(s));
-        m.put("history", history);
+        Metrics.Tick all = Metrics.overall(current);
+        if (all != null) {
+            Map<String, Object> o = new LinkedHashMap<>();
+            o.put("tps", all.tps());
+            o.put("mspt", all.mspt());
+            m.put("overall", o);
+        }
+
+        // One row per dimension: those in the reading now, then those only in the last hour's samples.
+        long hourFrom = Math.max(now - HOUR, Math.max(start, metrics.recordedFrom(true)));
+        Map<String, Double> worst = metrics.worst(now - HOUR);
+        Map<String, Map<String, Object>> rows = new LinkedHashMap<>();
+        for (Metrics.Tick t : current) {
+            if (t == all) continue;
+            String key = dimensions.key(t.where());
+            if (rows.containsKey(key)) continue;
+            Map<String, Object> r = row(key, t.where());
+            r.put("mspt", t.mspt());
+            r.put("tps", t.tps());
+            rows.put(key, r);
+        }
+        for (String key : worst.keySet()) rows.computeIfAbsent(key, k -> row(k, k));
+        for (Map.Entry<String, Map<String, Object>> e : rows.entrySet()) {
+            Double w = worst.get(e.getKey());
+            if (w != null) e.getValue().put("worst", w);
+        }
+        List<Map<String, Object>> dims = new ArrayList<>(rows.values());
+        dims.sort(Comparator.comparingDouble((Map<String, Object> r) -> -number(r.get("mspt")))
+            .thenComparingDouble(r -> -number(r.get("worst"))));
+        m.put("dimensions", dims);
+        m.put("hourFrom", hourFrom);
+        double worstAll = -1;
+        for (Metrics.Sample s : metrics.since(now - HOUR)) worstAll = Math.max(worstAll, s.mspt());
+        if (worstAll >= 0) m.put("worstOverall", worstAll);
+
+        // The chart: the last day of the series, overall or one dimension's.
+        String key = series == null || series.isBlank() ? null : series;
+        m.put("series", key);
+        m.put("chartFrom", Math.max(now - DAY, Math.max(start, metrics.recordedFrom(key != null))));
+        List<Map<String, Object>> points = new ArrayList<>();
+        for (Metrics.Sample s : metrics.since(now - DAY)) {
+            Map<String, Object> p = new LinkedHashMap<>();
+            p.put("time", s.time());
+            p.put("players", s.players());
+            p.put("mspt", key == null ? s.mspt() : s.dim(key));
+            points.add(p);
+        }
+        m.put("history", points);
+
         List<Map<String, Object>> lag = new ArrayList<>();
-        for (LogBook.Event e : log.eventsSince(System.currentTimeMillis() - DAY)) {
-            if (e.kind().equals(LogBook.LAG)) lag.add(e.toJson());
+        for (LogBook.Event e : log.eventsSince(now - DAY)) {
+            if (e.kind().equals(LogBook.LAG)) lag.add(eventJson(e));
         }
         m.put("lag", lag);
-        m.put("machine", machine.snapshot());
-        m.put("crashes", crashes.list());
+
+        Map<String, Object> machineNow = machine.snapshot();
+        Metrics.Sample last = metrics.latest();
+        if (running && last != null && last.cpu() >= 0 && now - last.time() < 5 * 60_000) machineNow.put("serverCpu", last.cpu());
+        m.put("machine", machineNow);
+        m.put("tracking", tracking.toJson());
+        List<Map<String, Object>> crashList = new ArrayList<>();
+        for (Map<String, Object> c : crashes.list()) if (Json.number(c.get("time")) >= start) crashList.add(c);
+        m.put("crashes", crashList);
         m.put("problems", problems());
         Map<String, Object> p = pack.status(true);
         p.put("command", config.updateCommand());
@@ -364,11 +460,34 @@ public final class Dashboard {
         return m;
     }
 
-    /** Warnings and errors in the current log, by where they came from, most first. */
+    private Map<String, Object> row(String key, String name) {
+        Map<String, Object> r = new LinkedHashMap<>();
+        r.put("key", key);
+        String id = dimensions.id(name);
+        if (id == null && Dimensions.ID.matcher(key).matches()) id = key;
+        if (id != null) r.put("id", id);
+        r.put("name", name);
+        return r;
+    }
+
+    private static double number(Object o) {
+        return o instanceof Number n ? n.doubleValue() : -1;
+    }
+
+    /** Starts a short NeoForge tracking run of entities and block entities, and records it. */
+    public void track(String from) throws RequestError {
+        if (!running()) throw new RequestError("server.stopped", "The server is not running.");
+        tracking.begin(rcon::run, null);
+        notes.note(null, "tracking", "Entity tracking run of " + Tracking.SECONDS + " s", from(from));
+    }
+
+    /** Warnings and errors in the current log (from the history start on), by where they came from, most first. */
     List<Map<String, Object>> problems() {
         Map<String, Map<String, Object>> by = new LinkedHashMap<>();
+        long start = history.get();
         for (LogBook.Line l : log.linesAfter(0, 4000)) {
             if (!l.level().equals("WARN") && !l.level().equals("ERROR")) continue;
+            if (l.time() < start) continue;
             Map<String, Object> p = by.computeIfAbsent(l.source(), k -> {
                 Map<String, Object> x = new LinkedHashMap<>();
                 x.put("source", k);
@@ -507,15 +626,11 @@ public final class Dashboard {
     private void sample() {
         Players.Online o = state.online();
         if (o == null) return;
-        double tps = -1;
-        double mspt = -1;
+        List<Metrics.Tick> read = List.of();
         try {
-            for (Metrics.Tick t : Metrics.parseTps(rcon.run("neoforge tps"))) {
-                if (t.where().equalsIgnoreCase("Overall")) {
-                    tps = t.tps();
-                    mspt = t.mspt();
-                }
-            }
+            read = Metrics.parseTps(rcon.run("neoforge tps"));
+            ticks = read;
+            ticksAt = System.currentTimeMillis();
         } catch (IOException ignored) {
             // not known this minute
         }
@@ -527,6 +642,69 @@ public final class Dashboard {
             if (rss > 0) memory = rss;
             cpu = machine.serverCpu(process.get().pid());
         }
-        metrics.add(new Metrics.Sample(System.currentTimeMillis(), o.count(), tps, mspt, memory, cpu));
+        metrics.add(Metrics.sample(System.currentTimeMillis(), o.count(), read, dimensions::key, memory, cpu));
+    }
+
+    // ---- the Server page ----------------------------------------------------------------------------------------
+
+    /** The Server page: the server-list line, the certificate, the history start and the sessions. */
+    public Map<String, Object> serverPage(String token) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        Map<String, Object> listing = serverList.toJson();
+        Map<String, Object> release = pack.release();
+        listing.put("packName", Json.string(release.getOrDefault("name", "CosmioCraft")));
+        String version = Json.string(release.get("version"));
+        if (!version.isEmpty()) listing.put("version", version);
+        m.put("listing", listing);
+        m.put("certificate", tls.status());
+        Map<String, Object> h = new LinkedHashMap<>();
+        long start = history.get();
+        if (start > 0) h.put("start", start);
+        m.put("history", h);
+        m.put("sessions", auth.list(token));
+        return m;
+    }
+
+    public void setMotd(String motd, String from) throws RequestError {
+        String before = serverList.motd();
+        serverList.setMotd(motd);
+        Map<String, Object> d = from(from);
+        d.put("before", before);
+        d.put("after", serverList.motd());
+        notes.note(null, "motd", "Server list message changed", d);
+    }
+
+    public void setIcon(byte[] png, String from) throws RequestError {
+        serverList.setIcon(png);
+        notes.note(null, "icon", "Server list icon replaced", from(from));
+    }
+
+    /** Sets the history start (0: none) for every history the pages show. Nothing is deleted. */
+    public void setHistoryStart(long time, String from) throws RequestError {
+        try {
+            history.set(time);
+        } catch (IOException e) {
+            throw new RequestError("file.write", "Writing the history start failed: " + e.getMessage(),
+                "file", "history-start", "detail", String.valueOf(e.getMessage()));
+        }
+        log.historyStart(time);
+        metrics.historyStart(time);
+        Map<String, Object> d = from(from);
+        if (time > 0) d.put("start", time);
+        if (time > 0) notes.note(null, "historyStart", "History start set", d);
+        else notes.note(null, "historyCleared", "History start cleared", d);
+    }
+
+    public void endSession(String id, String token, String from) throws RequestError {
+        auth.end(id, token);
+        notes.note(null, "sessionEnded", "Signed-in session ended", from(from));
+    }
+
+    public int endOtherSessions(String token, String from) {
+        int ended = auth.endOthers(token);
+        Map<String, Object> d = from(from);
+        d.put("count", ended);
+        notes.note(null, "sessionsEnded", "Other signed-in sessions ended (" + ended + ")", d);
+        return ended;
     }
 }
