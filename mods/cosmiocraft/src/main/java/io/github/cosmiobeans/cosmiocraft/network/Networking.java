@@ -1,0 +1,91 @@
+package io.github.cosmiobeans.cosmiocraft.network;
+
+import io.github.cosmiobeans.cosmiocraft.CosmioCraft;
+import io.github.cosmiobeans.cosmiocraft.integration.VoiceChatServerPort;
+import io.github.cosmiobeans.cosmiocraft.pack.PackIdentity;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+
+/** The mod's two channels, and the server's side of them. */
+public final class Networking {
+    /**
+     * Not a channel: the id under which the server adds its pack version to NeoForge's list of failed channels when it
+     * refuses a join (see {@code NetworkRegistryMixin}). Its entry is information, never a failure of its own.
+     */
+    public static final ResourceLocation SERVER_PACK_INFO = ResourceLocation.fromNamespaceAndPath(CosmioCraft.MOD_ID, "server_pack");
+    private static final long TICK_REPORT_NANOS = 5_000_000_000L;
+    private static volatile ClientReceiver receiver = ClientReceiver.NONE;
+    private static long nextTickReport;
+    private static int voicePort = -1;
+
+    private Networking() {
+    }
+
+    public static void register(IEventBus modBus) {
+        modBus.addListener(Networking::onRegisterPayloads);
+        NeoForge.EVENT_BUS.addListener(Networking::onServerStarted);
+        NeoForge.EVENT_BUS.addListener(Networking::onLoggedIn);
+        NeoForge.EVENT_BUS.addListener(Networking::onServerTick);
+    }
+
+    /** Called once by the client part of the mod. */
+    public static void setClientReceiver(ClientReceiver clientReceiver) {
+        receiver = clientReceiver;
+    }
+
+    private static void onRegisterPayloads(RegisterPayloadHandlersEvent event) {
+        PackIdentity identity = CosmioCraft.identity();
+        event.registrar(identity.fingerprint())
+                .playToClient(PackPayload.TYPE, PackPayload.CODEC, (payload, context) -> receiver.onPack(payload));
+        event.registrar(ServerTickPayload.VERSION)
+                .optional()
+                .playToClient(ServerTickPayload.TYPE, ServerTickPayload.CODEC, (payload, context) -> receiver.onServerTick(payload));
+    }
+
+    private static void onServerStarted(ServerStartedEvent event) {
+        voicePort = VoiceChatServerPort.read(event.getServer());
+        nextTickReport = System.nanoTime() + TICK_REPORT_NANOS;
+    }
+
+    private static void onLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player && player.connection.hasChannel(PackPayload.TYPE)) {
+            PackIdentity identity = CosmioCraft.identity();
+            PacketDistributor.sendToPlayer(player, PackPayload.of(identity.version(), identity.fingerprint(), voicePort));
+        }
+    }
+
+    private static void onServerTick(ServerTickEvent.Post event) {
+        long now = System.nanoTime();
+        if (now - nextTickReport < 0) {
+            return;
+        }
+        nextTickReport = now + TICK_REPORT_NANOS;
+        MinecraftServer server = event.getServer();
+        ServerTickPayload payload = null;
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            if (player.connection.hasChannel(ServerTickPayload.TYPE)) {
+                if (payload == null) {
+                    payload = tickPayload(server);
+                }
+                PacketDistributor.sendToPlayer(player, payload);
+            }
+        }
+    }
+
+    /** The server's tick times over its last 100 ticks. */
+    public static ServerTickPayload tickPayload(MinecraftServer server) {
+        long worst = 0;
+        for (long nanos : server.getTickTimesNanos()) {
+            worst = Math.max(worst, nanos);
+        }
+        return ServerTickPayload.of(server.getAverageTickTimeNanos() / 1_000_000.0, worst / 1_000_000.0);
+    }
+}

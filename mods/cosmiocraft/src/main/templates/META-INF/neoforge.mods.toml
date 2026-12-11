@@ -10,6 +10,11 @@ displayName="${mod_name}"
 authors="${mod_authors}"
 description='''${mod_description}'''
 
+# Small injections into NeoForge and the game, listed in the mixins file; each class in src/main/java/.../mixin says
+# what it does.
+[[mixins]]
+config="${mod_id}.mixins.json"
+
 [[dependencies.${mod_id}]]
 modId="neoforge"
 type="required"

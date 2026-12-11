@@ -1,10 +1,14 @@
 package io.github.cosmiobeans.cosmiocraft;
 
 import com.mojang.logging.LogUtils;
+import io.github.cosmiobeans.cosmiocraft.network.Networking;
+import io.github.cosmiobeans.cosmiocraft.pack.PackIdentity;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.loading.FMLEnvironment;
+import net.neoforged.fml.loading.FMLPaths;
 import org.slf4j.Logger;
 
 /**
@@ -18,8 +22,34 @@ import org.slf4j.Logger;
 public final class CosmioCraft {
     public static final String MOD_ID = "cosmiocraft";
     private static final Logger LOGGER = LogUtils.getLogger();
+    private static volatile PackIdentity identity;
+    private static String modVersion = "";
 
     public CosmioCraft(IEventBus modBus, ModContainer container) {
-        LOGGER.info("CosmioCraft {} loaded ({})", container.getModInfo().getVersion(), FMLEnvironment.dist);
+        modVersion = container.getModInfo().getVersion().toString();
+        identity = PackIdentity.resolve(FMLPaths.GAMEDIR.get(), PackIdentity.loadedModFiles(), FMLEnvironment.dist.isClient(),
+                versionOf("minecraft"), versionOf("neoforge"), modVersion);
+        LOGGER.info("CosmioCraft {} loaded ({}): pack {} ({}), fingerprint {}", modVersion, FMLEnvironment.dist,
+                identity.version().orElse("unknown"), identity.versionSource(), identity.fingerprint());
+        identity.differences().forEach(d -> LOGGER.warn("CosmioCraft: a mod both sides need differs from the release data: {}", d));
+        Networking.register(modBus);
+    }
+
+    /** This side's pack version and fingerprint, worked out as the mod loads. */
+    public static PackIdentity identity() {
+        PackIdentity known = identity;
+        if (known == null) {
+            throw new IllegalStateException("CosmioCraft has not loaded yet");
+        }
+        return known;
+    }
+
+    public static String modVersion() {
+        return modVersion;
+    }
+
+    /** A loaded mod's version ("minecraft" and "neoforge" count as mods), or "unknown". */
+    public static String versionOf(String modId) {
+        return ModList.get().getModContainerById(modId).map(c -> c.getModInfo().getVersion().toString()).orElse("unknown");
     }
 }
