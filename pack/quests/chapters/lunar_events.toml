@@ -13,7 +13,7 @@ text = [
   "Some nights the moon changes, and chat announces it when it rises.",
   "Blood Moon: the undead swarm and nobody can sleep. Harvest Moon: crops give more.",
   "Blue Moon: luck is up; enchanting and anvils cost less, and XP comes faster.",
-  "Super Moon: slimes everywhere. And each has a rarer \"super\" version.",
+  "Super Moon: slimes everywhere. Blood, Harvest and Blue Moons each have a rarer \"super\" version too.",
   "These quests come back: each is ticked off every time it happens.",
 ]
 check = "I'll keep an eye on the sky"

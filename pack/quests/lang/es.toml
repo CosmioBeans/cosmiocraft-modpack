@@ -30,7 +30,7 @@ text = [
   "Este libro recorre todo el pack: cada mod tiene un capítulo o algunas misiones.",
   "Se abre con Alt+J o con el botón del libro en el inventario.",
   "",
-  "Las misiones se marcan solas al hacer lo que piden. Luego, el botón Reclamar da la recompensa.",
+  "Las misiones se marcan solas al hacer lo que piden. Luego, cada recompensa se reclama con un clic.",
   "El progreso se comparte con el grupo, y cada jugador reclama sus propias recompensas.",
   "Los capítulos de \"Siempre hay algo que hacer\" vuelven una y otra vez.",
 ]
@@ -103,10 +103,10 @@ text = [
 [quest.welcome.veinmine]
 title = "Vetas enteras"
 text = [
-  "Poner el encantamiento Vein Miner en un pico: sale de la mesa de encantamientos, de los bibliotecarios o del botín.",
+  "Poner el encantamiento Veinmine en un pico: sale de la mesa de encantamientos, de los bibliotecarios o del botín.",
   "Después, romper una mena rompe toda la veta.",
 ]
-check = "Pico con Vein Miner"
+check = "Pico con Veinmine"
 
 [chapter.stone_age]
 title = "Primeros días"
@@ -442,7 +442,7 @@ text = [
 title = "Niveles de almacenamiento"
 text = [
   "Las mejoras de nivel suben un cofre o barril ya colocado a un nivel mejor: cobre, hierro, oro, diamante y netherita.",
-  "Un cofre o barril también se mejora en una cuadrícula de fabricación: rodeado de ocho lingotes de hierro, luego de oro, luego de diamantes; la netherita lleva un solo lingote.",
+  "Un cofre o barril también se mejora en una cuadrícula de fabricación: ocho lingotes de cobre alrededor, luego cuatro de hierro, luego ocho de oro, luego ocho diamantes; la netherita lleva un solo lingote. Con ocho lingotes de hierro se salta el nivel de cobre.",
 ]
 
 [quest.storage_travel.storage_stack]
@@ -545,8 +545,7 @@ subtitle = "Sillas, cocinas, ventanas, techos y nuevos aspectos para los bloques
 [quest.decoration.start]
 title = "Hacer un hogar"
 text = [
-  "Cuatro mods de muebles (Handcrafted, Macaw's Furniture, Windows y Roofs, Another Furniture), los bancos de trabajo de Chipped",
-  "para dar nuevos aspectos a los bloques vanilla y los pequeños detalles de Amendments.",
+  "Cinco mods de muebles (Handcrafted, Another Furniture y Macaw's Furniture, Windows y Roofs), los bancos de trabajo de Chipped para dar nuevos aspectos a los bloques vanilla y los pequeños detalles de Amendments.",
   "",
   "La mayoría de los muebles existen en todos los tipos de madera. Estas misiones piden roble, pero se puede construir con cualquiera.",
   "Para ver todo lo que añade un mod, escribir @ y su nombre en el buscador de JEI: @handcrafted, @macaw, @another.",
@@ -591,10 +590,7 @@ text = "Ventanas de piedra en arco, para un castillo o una iglesia."
 
 [quest.decoration.mcw_roof]
 title = "Un techo como es debido"
-text = [
-  "Macaw's Roofs: bloques de techo en muchos materiales y formas (normal, empinado, inferior, superior y de ático)",
-  "que encajan entre sí para formar un techo de verdad.",
-]
+text = "Macaw's Roofs: bloques de techo en muchos materiales y formas (normal, empinado, inferior, superior y de ático) que encajan entre sí para formar un techo de verdad."
 
 [quest.decoration.mcw_thatch]
 title = "Cabaña con techo de paja"
@@ -626,10 +622,7 @@ text = "Los siete bancos de trabajo de Chipped."
 
 [quest.decoration.amendments]
 title = "Pequeños detalles"
-text = [
-  "Amendments permite que los bloques vanilla hagan un poco más: los faroles se cuelgan en las paredes, las velas se ponen sobre calaveras,",
-  "los estandartes cuelgan del techo y las macetas cuelgan desde arriba. Probar uno.",
-]
+text = "Amendments permite que los bloques vanilla hagan un poco más: los faroles se cuelgan en las paredes, las velas se ponen sobre calaveras, los estandartes cuelgan del techo y las macetas cuelgan desde arriba. Probar uno."
 check = "Probado"
 
 [quest.decoration.furnished]
@@ -678,7 +671,7 @@ title = "Sopa de Guardián"
 text = "Los guardianes de los monumentos oceánicos sueltan su Cola de Guardián. Una olla entera de Sopa de Guardián alimenta a todo el grupo."
 
 [quest.kitchen.od_elder]
-title = "Rollo de Guardián Anciano"
+title = "Roll of Elder Guardian"
 
 [quest.kitchen.cfb_book]
 title = "¿Qué hay de cena?"
@@ -686,10 +679,7 @@ text = "Cooking for Blockheads I: muestra la comida que se puede preparar ahora 
 
 [quest.kitchen.cfb_table]
 title = "Mesa de cocina"
-text = [
-  "La mesa de cocina es el corazón de la cocina: prepara platos con los ingredientes de cada Fridge, encimera de cocina",
-  "y armario de cocina conectado a ella.",
-]
+text = "La mesa de cocina es el corazón de la cocina: prepara platos con los ingredientes de cada Fridge, encimera de cocina y armario de cocina conectado a ella."
 
 [quest.kitchen.cfb_fridge]
 title = "Fridge"
@@ -788,7 +778,7 @@ text = "Comer todas las comidas de Brewin' and Chewin': las conservas, los alime
 
 [quest.kitchen.bnc_drinks]
 title = "Un problema artesanal"
-text = "Beber las catorce bebidas fermentadas que hace un Keg. Algunas necesitan ingredientes del Nether o del océano."
+text = "Beber catorce de las bebidas fermentadas que hace un Keg: todas menos Rice Wine y Kombucha. Algunas necesitan ingredientes del Nether o del océano."
 
 [quest.kitchen.rd_coffee]
 title = "Pero primero, café"
@@ -842,7 +832,7 @@ text = [
 title = "Hoglin relleno"
 text = [
   "Hoglin relleno crudo: una Piel de Hoglin, dos Lomo de Hoglin, cuatro jamones, una colonia de hongo carmesí y una de hongo distorsionado.",
-  "Cocinado con una especia picante, un hongo carmesí y dos ensaladas del Nether, es un festín para el grupo.",
+  "Cocinado en la olla con una especia picante (pimiento bala, polvo de pimienta o polvo de blaze), un hongo carmesí y dos ensaladas del Nether, es un festín para el grupo.",
 ]
 
 [quest.kitchen.ed_knife]
@@ -918,7 +908,7 @@ title = "Álbum de fotos"
 
 [quest.arts_music.flash]
 title = "Luces"
-text = "Sacar una foto en la oscuridad con flash."
+text = "Sacar una foto en la oscuridad con una lámpara de redstone en la ranura del flash de la cámara."
 
 [quest.arts_music.selfie]
 title = "Bajo el foco"
@@ -1255,7 +1245,7 @@ text = "Dungeons and Taverns construye tabernas en plena naturaleza. El taberner
 
 [quest.structures.tavern_quest]
 title = "Invita la casa"
-text = "Completar una de las misiones de la taberna."
+text = "Comerciar con el cartógrafo de la taberna para conseguir un mapa de misión."
 loot_title = "El agradecimiento del tabernero"
 
 [quest.structures.outpost]
@@ -1345,7 +1335,7 @@ loot_title = "El secreto de la mansión"
 
 [quest.structures.all_illager]
 title = "Cazador de illagers"
-text = "Encontrar todos los tipos de estructura illager que tiene Dungeons and Taverns."
+text = "Encontrar todos los tipos de estructura illager y de bruja que tiene Dungeons and Taverns."
 
 [quest.structures.trail_ruins]
 title = "Ruinas de senderos"
@@ -1716,7 +1706,7 @@ check = "Portal del End encontrado"
 title = "¿Se acabó?"
 text = [
   "Cruzar el portal. YUNG's Better End Island rehízo la isla del dragón, torres incluidas.",
-  "Llevar bloques, un arco y algo de caída lenta.",
+  "Llevar bloques, un arco y pociones de caída lenta.",
 ]
 
 [quest.the_end.dragon]
@@ -1777,7 +1767,7 @@ text = "Cuatro cristales del End sobre el portal de salida reviven al dragón. E
 
 [chapter.aether]
 title = "El Aether"
-subtitle = "Islas flotantes, Moas y tres mazmorras en el cielo"
+subtitle = "Islas flotantes, Moas y cuatro mazmorras en el cielo"
 
 [quest.aether.enter]
 title = "Paraíso hostil"
@@ -1796,7 +1786,7 @@ text = "Las herramientas de piedra sagrada a veces sueltan ambrosium al minar."
 
 [quest.aether.ambrosium]
 title = "Ambrosium"
-text = "Combustible para el altar y el congelador, y una curación rápida."
+text = "Combustible para el altar, y una curación rápida."
 
 [quest.aether.altar]
 title = "Altar"
@@ -1811,7 +1801,7 @@ title = "Piedra helada"
 
 [quest.aether.accessories]
 title = "Accesorios"
-text = "La tecla I abre las ranuras de accesorios del Aether: anillos, colgantes, guantes y capas."
+text = "La tecla I abre las ranuras de accesorios del Aether: anillos, colgantes, guantes y capas. Conseguir un anillo de hielo o un colgante de hielo, que se hace congelando un anillo o un colgante en el congelador."
 
 [quest.aether.lore]
 title = "Leer la historia"
@@ -1823,7 +1813,7 @@ text = "Ponerle una montura a un Phyg y alzar el vuelo."
 
 [quest.aether.moa_egg]
 title = "Huevo de Moa"
-text = "Los Moas nacen de huevos en una incubadora. Sus plumas no bastan para volar, pero sí para planear."
+text = "Los Moas nacen de huevos en una incubadora. Montado, un Moa salta varias veces en el aire y luego baja planeando."
 
 [quest.aether.black_moa]
 title = "El Moa más raro"
@@ -2039,9 +2029,9 @@ text = "El basalto triturado da Salt. Un surtidor llena la Salt con lava para ha
 [quest.space.titanium]
 title = "Titanio"
 text = [
-  "Tetracloruro de titanio: tres Rutile Concentrate, un Sodium Catalyst, un lingote de cinc y carbono (carbón compactado con calor), mezclados sobre un quemador de blaze súper-calentado.",
+  "Tetracloruro de titanio: tres Rutile Concentrate, un Sodium Catalyst, un lingote de cinc y Carbon Gas (carbón compactado con calor), mezclados sobre un quemador de blaze súper-calentado.",
   "Una lámina robusta llenada con lava, prensada, llenada con tetracloruro de titanio, prensada otra vez y llenada con agua se convierte en un Titanium Ingot.",
-  "Todos los planetas tienen también mena de titanio.",
+  "La Luna, Marte, Venus y Mercurio también tienen mena de titanio.",
 ]
 
 [quest.space.atlas]
@@ -2265,7 +2255,7 @@ title = "Revestimiento de Latón"
 
 [quest.create.precision]
 title = "Mecanismo de precisión"
-text = "Se fabrica en secuencia: un desplegador y una prensa sobre una cinta. JEI muestra su escena explicativa."
+text = "Se fabrica sobre una cinta: los desplegadores añaden un engranaje, un engranaje grande y una pepita de hierro a una lámina de oro, cinco veces seguidas. JEI muestra la secuencia completa."
 
 [quest.create.deployer]
 title = "Desplegador"
@@ -2278,7 +2268,7 @@ title = "Brazo mecánico"
 title = "Ensambladores mecánicos"
 
 [quest.create.steam_engine]
-title = "A todo vapor"
+title = "Motor de vapor"
 text = "Una caldera de depósitos de fluidos, agua y calor. El motor va sobre el depósito."
 
 [quest.create.steam_maxed]
@@ -2496,7 +2486,7 @@ text = "La versión del Nether, hecha con netherita."
 
 [quest.quark.seed_pouch]
 title = "Bolsa de semillas"
-text = "Guarda muchas semillas de un mismo tipo y planta una fila entera de una vez."
+text = "Guarda muchas semillas de un mismo tipo y planta un área de 3x3 de una vez."
 
 [quest.quark.bottled_cloud]
 title = "Nube en un frasco"
@@ -2524,7 +2514,7 @@ text = "Los tomos ancestrales de los cofres de las mazmorras suben un encantamie
 
 [quest.quark.runes]
 title = "Runas de color"
-text = "Cambiar el color del brillo de encantamiento de un objeto."
+text = "En una mesa de herrería, un molde de herrería de Runic Etching y un tinte cambian el color del brillo de un objeto encantado."
 
 [quest.quark.shiba]
 title = "Shiba"
@@ -2532,7 +2522,7 @@ text = "Los shibas viven en las montañas. Un shiba domesticado trae de vuelta l
 
 [quest.quark.foxhound]
 title = "Sabueso"
-text = "Los sabuesos recorren el Nether. Se domestican con carbón y mantienen calientes los hornos."
+text = "Los sabuesos recorren el Nether. Se domestican con carbón, pero solo bajo el efecto de cuerpo ignífugo, y mantienen calientes los hornos."
 
 [quest.quark.crab]
 title = "Cangrejo en un cubo"
@@ -2567,7 +2557,7 @@ text = "Cree en quien la tenga."
 
 [quest.quark.beacon_redirect]
 title = "Doblar la luz"
-text = "Desviar el rayo de un faro con cristal de color puesto en ángulo."
+text = "Desviar el rayo de un faro con un cúmulo de corindón puesto en su camino."
 
 [quest.quark.rainbow]
 title = "Vestido de todos los colores"
@@ -2642,7 +2632,7 @@ title = "Mesa giratoria"
 
 [quest.supplementaries.soap]
 title = "Limpio y reluciente"
-text = "El jabón quita el tinte de los objetos, y de las ovejas."
+text = "El jabón quita el tinte de los objetos, y de las ovejas. Esta misión pide comer un trozo."
 
 [quest.supplementaries.goblet]
 title = "Cáliz"
@@ -2989,8 +2979,7 @@ subtitle = "Vencerlos de nuevo para conseguir más botín"
 [quest.boss_rematches.hall]
 title = "Salón de campeones"
 text = [
-  "Todos los jefes de aquí se pueden volver a combatir. Cada combate se desbloquea tras vencer al jefe una vez en su propio capítulo,",
-  "y se reinicia un día o dos después de reclamar la recompensa.",
+  "Todos los jefes de aquí se pueden volver a combatir. Cada combate se desbloquea tras vencer al jefe una vez en su propio capítulo, y se reinicia un día o dos después de reclamar la recompensa.",
   "El dragón vuelve con cuatro cristales del End sobre el portal de salida. La mayoría de los jefes de Cataclysm se pueden invocar otra vez en su altar.",
 ]
 check = "Que vengan"
@@ -3087,7 +3076,7 @@ text = [
   "Algunas noches la luna cambia, y el chat avisa cuando sale.",
   "Blood Moon: los no muertos aparecen en masa y no se puede dormir. Harvest Moon: los cultivos dan más.",
   "Blue Moon: trae suerte; encantar y usar el yunque cuesta menos, y la experiencia llega más rápido.",
-  "Super Moon: slimes por todas partes. Y cada una tiene una versión \"super\" más rara.",
+  "Super Moon: slimes por todas partes. Blood Moon, Harvest Moon y Blue Moon tienen además una versión \"super\" más rara.",
   "Estas misiones se repiten: marcar una cada vez que ocurra.",
 ]
 check = "Vigilando el cielo"
@@ -3210,7 +3199,7 @@ text = "Tener todos los efectos de pociones a la vez."
 
 [quest.collections.fish_world]
 title = "Peces del mundo"
-text = "Cada bioma tiene sus propios peces. Estos se pescan en ríos, pantanos, junglas, desiertos y mares."
+text = "Cada bioma tiene sus propios peces. Estos se pescan en ríos, pantanos, junglas y mares."
 
 [quest.collections.wildlife_photos]
 title = "Archivista de la vida salvaje"

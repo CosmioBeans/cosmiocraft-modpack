@@ -124,7 +124,7 @@ advancement = "supplementaries:husbandry/turn_table"
 key = "soap"
 title = "Squeaky clean"
 needs = "welcome:welcome"
-text = "Soap washes the dye off items, and off sheep."
+text = "Soap washes the dye off items, and off sheep. This quest wants a piece eaten."
 advancement = "supplementaries:husbandry/soap"
 
 [[quest]]

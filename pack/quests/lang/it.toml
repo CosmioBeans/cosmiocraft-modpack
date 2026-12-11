@@ -30,7 +30,7 @@ text = [
   "Questo libro guida attraverso tutto il modpack: ogni mod ha un capitolo o qualche missione.",
   "Si apre con Alt+J o con il pulsante del libro nell'inventario.",
   "",
-  "Le missioni si completano da sole quando si fa ciò che chiedono. Poi si preme Claim per riscuotere la ricompensa.",
+  "Le missioni si completano da sole quando si fa ciò che chiedono. Poi si fa clic su ogni ricompensa per riscuoterla.",
   "L'avanzamento è condiviso con il gruppo, mentre ogni giocatore riscuote le proprie ricompense.",
   "I capitoli di «C'è sempre qualcosa da fare» si ripetono più e più volte.",
 ]
@@ -442,7 +442,7 @@ text = [
 title = "Livelli dei contenitori"
 text = [
   "I potenziamenti di livello portano un baule o un barile già piazzato a un livello superiore: rame, ferro, oro, diamante e netherite.",
-  "Un baule o un barile si migliora anche nella griglia di fabbricazione: circondato da otto lingotti di ferro, poi d'oro, poi da diamanti; per la netherite basta un lingotto.",
+  "Un baule o un barile si migliora anche nella griglia di fabbricazione: circondato da otto lingotti di rame, poi da quattro di ferro, poi da otto d'oro, poi da otto diamanti; per la netherite basta un lingotto. Con otto lingotti di ferro si salta il livello di rame.",
 ]
 
 [quest.storage_travel.storage_stack]
@@ -545,8 +545,7 @@ subtitle = "Sedie, cucine, finestre, tetti e nuovi aspetti per i blocchi vanilla
 [quest.decoration.start]
 title = "Farne una casa"
 text = [
-  "Quattro mod di mobili (Handcrafted, Macaw's Furniture, Windows e Roofs, Another Furniture), i banchi da lavoro di Chipped",
-  "per dare nuovi aspetti ai blocchi vanilla e i piccoli tocchi di Amendments.",
+  "Cinque mod di mobili (Handcrafted, Another Furniture e Macaw's Furniture, Windows e Roofs), i banchi da lavoro di Chipped per dare nuovi aspetti ai blocchi vanilla e i piccoli tocchi di Amendments.",
   "",
   "Quasi tutti i mobili esistono in ogni tipo di legno. Queste missioni chiedono la quercia, ma si può costruire con quello che si preferisce.",
   "Per vedere tutto ciò che aggiunge una mod, scrivere @ e il suo nome nella barra di ricerca di JEI: @handcrafted, @macaw, @another.",
@@ -591,10 +590,7 @@ text = "Finestre di pietra ad arco, per un castello o una chiesa."
 
 [quest.decoration.mcw_roof]
 title = "Un tetto come si deve"
-text = [
-  "Macaw's Roofs: blocchi da tetto in molti materiali e forme (semplice, ripido, basso, di colmo e mansarda)",
-  "che si incastrano tra loro in un vero tetto.",
-]
+text = "Macaw's Roofs: blocchi da tetto in molti materiali e forme (semplice, ripido, basso, di colmo e mansarda) che si incastrano tra loro in un vero tetto."
 
 [quest.decoration.mcw_thatch]
 title = "Casetta col tetto di paglia"
@@ -626,10 +622,7 @@ text = "Tutti e sette i banchi da lavoro di Chipped."
 
 [quest.decoration.amendments]
 title = "Piccoli tocchi"
-text = [
-  "Amendments fa fare un po' di più ai blocchi vanilla: le lanterne si appendono ai muri, le candele si posano sui teschi,",
-  "gli stendardi pendono dai soffitti e i vasi da fiori si appendono dall'alto. Provarne uno.",
-]
+text = "Amendments fa fare un po' di più ai blocchi vanilla: le lanterne si appendono ai muri, le candele si posano sui teschi, gli stendardi pendono dai soffitti e i vasi da fiori si appendono dall'alto. Provarne uno."
 check = "Provato"
 
 [quest.decoration.furnished]
@@ -686,10 +679,7 @@ text = "Cucina per Testequadrate I: mostra i piatti che si possono preparare sub
 
 [quest.kitchen.cfb_table]
 title = "Tavolo da Cucina"
-text = [
-  "Il Tavolo da Cucina è il cuore di ogni cucina: prepara i piatti con gli ingredienti di ogni frigorifero, bancone",
-  "e mobile collegato a esso.",
-]
+text = "Il Tavolo da Cucina è il cuore di ogni cucina: prepara i piatti con gli ingredienti di ogni frigorifero, bancone e mobile collegato a esso."
 
 [quest.kitchen.cfb_fridge]
 title = "Fridge"
@@ -788,7 +778,7 @@ text = "Mangiare tutti i pasti di Brewin' and Chewin': le conserve, i cibi ferme
 
 [quest.kitchen.bnc_drinks]
 title = "Alzare il gomito"
-text = "Bere tutte e quattordici le bevande fermentate che prepara un Keg. Alcune richiedono ingredienti del Nether o dell'oceano."
+text = "Bere quattordici delle bevande fermentate che prepara un Keg: tutte tranne Rice Wine e Kombucha. Alcune richiedono ingredienti del Nether o dell'oceano."
 
 [quest.kitchen.rd_coffee]
 title = "Prima di tutto, un caffè"
@@ -842,7 +832,7 @@ text = [
 title = "Stuffed Hoglin"
 text = [
   "Raw Stuffed Hoglin: una Hoglin Hide, due Hoglin Loin, quattro prosciutti, una Crimson Fungus Colony e una Warped Fungus Colony.",
-  "Cotto con una spezia piccante, un fungo cremisi e due insalate del Nether, diventa un banchetto per il gruppo.",
+  "Cotto nella pentola con una spezia piccante (Bullet Pepper, Pepper Powder o polvere di blaze), un fungo cremisi e due insalate del Nether, diventa un banchetto per il gruppo.",
 ]
 
 [quest.kitchen.ed_knife]
@@ -918,7 +908,7 @@ title = "Photo Album"
 
 [quest.arts_music.flash]
 title = "Luci accese"
-text = "Scattare una foto al buio con il flash."
+text = "Scattare una foto al buio con una lampada a redstone nello slot del flash della fotocamera."
 
 [quest.arts_music.selfie]
 title = "Sotto i riflettori"
@@ -1156,7 +1146,7 @@ text = "Dungeons and Taverns costruisce taverne in mezzo alla natura. Il taverni
 
 [quest.structures.tavern_quest]
 title = "Offre la casa"
-text = "Completare una delle missioni della taverna."
+text = "Commerciare con il cartografo della taverna per avere una mappa della missione."
 loot_title = "Il grazie del taverniere"
 
 [quest.structures.outpost]
@@ -1246,7 +1236,7 @@ loot_title = "Il segreto della magione"
 
 [quest.structures.all_illager]
 title = "Cacciatore di illager"
-text = "Trovare ogni tipo di struttura degli illager che Dungeons and Taverns conosce."
+text = "Trovare ogni tipo di struttura degli illager e delle streghe che Dungeons and Taverns conosce."
 
 [quest.structures.trail_ruins]
 title = "Rovine di sentieri"
@@ -1617,7 +1607,7 @@ check = "Portale dell'End trovato"
 title = "Fine?"
 text = [
   "Attraversare il portale. YUNG's Better End Island ricostruisce l'isola del drago, torri comprese.",
-  "Meglio avere con sé blocchi, un arco e la caduta lenta.",
+  "Meglio avere con sé blocchi, un arco e pozioni di caduta lenta.",
 ]
 
 [quest.the_end.dragon]
@@ -1678,7 +1668,7 @@ text = "Quattro cristalli dell'End sul portale d'uscita riportano in vita il dra
 
 [chapter.aether]
 title = "L'Aether"
-subtitle = "Isole fluttuanti, moa e tre dungeon nel cielo"
+subtitle = "Isole fluttuanti, moa e quattro dungeon nel cielo"
 
 [quest.aether.enter]
 title = "Paradiso ostile"
@@ -1697,7 +1687,7 @@ text = "Gli attrezzi di Pietrasacra a volte fanno cadere Ambrosium Shard durante
 
 [quest.aether.ambrosium]
 title = "Ambrosium"
-text = "Combustibile per l'altare e il Freezer, e una cura rapida."
+text = "Combustibile per l'altare, e una cura rapida."
 
 [quest.aether.altar]
 title = "Altare degli incantesimi"
@@ -1712,7 +1702,7 @@ title = "Pietrafredda"
 
 [quest.aether.accessories]
 title = "Accessori"
-text = "Il tasto I apre gli slot degli accessori dell'Aether: anelli, collane, guanti e mantelli."
+text = "Il tasto I apre gli slot degli accessori dell'Aether: anelli, collane, guanti e mantelli. Serve un Anello di Ghiaccio o una Collana di Ghiaccio: un anello o una collana congelati nel Freezer."
 
 [quest.aether.lore]
 title = "Saperne di più"
@@ -1724,7 +1714,7 @@ text = "Sellare un mahyale e prendere il volo."
 
 [quest.aether.moa_egg]
 title = "Uovo di moa"
-text = "I moa nascono dalle uova in un incubatore. Le loro piume non bastano a tenere in volo chi li cavalca, ma permettono di planare."
+text = "I moa nascono dalle uova in un incubatore. Quando è cavalcato, un moa salta più volte a mezz'aria e poi scende planando."
 
 [quest.aether.black_moa]
 title = "Il moa più raro"
@@ -1942,7 +1932,7 @@ title = "Titanio"
 text = [
   "Titanium Tetrachloride: tre Rutile Concentrate, un Sodium Catalyst, un lingotto di zinco e Carbon Gas (carbone compattato a caldo), mescolati sopra un inceneritore a blaze super riscaldato.",
   "Una lamiera rinforzata riempita di lava, pressata, riempita di Titanium Tetrachloride, pressata di nuovo e riempita d'acqua diventa un Titanium Ingot.",
-  "Ogni pianeta ha anche il suo minerale di titanio.",
+  "Anche la Luna, Marte, Venere e Mercurio hanno minerale di titanio.",
 ]
 
 [quest.space.atlas]
@@ -1982,7 +1972,7 @@ text = [
 [quest.space.fuel]
 title = "Carburante per razzi"
 text = [
-  "Biofuel: alga essiccata e farina d'ossa, compattate a caldo. Bruciano anche Hydrogen Gas, Liquid Hydrogen, Hydrocarbon e Methane; il Methane è quello con più energia.",
+  "Biofuel: alga essiccata e farina d'ossa, compattate a caldo. Bruciano anche Hydrogen Gas, Liquid Hydrogen, Liquid Hydrocarbons e Methane; il Methane è quello con più energia.",
   "Il carburante necessario per un viaggio dipende dalla distanza e dalla gravità alla partenza e all'arrivo.",
 ]
 
@@ -2166,7 +2156,7 @@ title = "Rivestimento di ottone"
 
 [quest.create.precision]
 title = "Meccanismo di precisione"
-text = "Si fabbrica in sequenza: un utilizzatore e una pressa su un nastro. JEI ne mostra la scena di riflessione."
+text = "Si fabbrica su un nastro: gli utilizzatori aggiungono a una lamiera d'oro un ingranaggio, un ingranaggio grande e una pepita di ferro, per cinque volte. JEI mostra l'intera sequenza."
 
 [quest.create.deployer]
 title = "Utilizzatore"
@@ -2179,7 +2169,7 @@ title = "Braccio meccanico"
 title = "Fabbricatori meccanici"
 
 [quest.create.steam_engine]
-title = "A tutto vapore"
+title = "Motore a vapore"
 text = "Una caldaia fatta di serbatoi per fluidi, acqua e calore. Il motore va sopra il serbatoio."
 
 [quest.create.steam_maxed]
@@ -2229,7 +2219,7 @@ title = "Pacchi"
 text = "La logistica di Create: gli imballatori avvolgono gli oggetti nel cartone per spedirli in giro per la base."
 
 [quest.create.frogport]
-title = "Ranaporto"
+title = "Ranaporto per pacchi"
 
 [quest.create.stock_ticker]
 title = "Gestore merci"
@@ -2397,7 +2387,7 @@ text = "La versione del Nether, fatta con la netherite."
 
 [quest.quark.seed_pouch]
 title = "Sacchetto per semi"
-text = "Contiene molti semi di un solo tipo e pianta un'intera fila in una volta."
+text = "Contiene molti semi di un solo tipo e pianta un'area 3x3 in una volta."
 
 [quest.quark.bottled_cloud]
 title = "Nuvola imbottigliata"
@@ -2425,7 +2415,7 @@ text = "I tomi antichi dei bauli dei dungeon portano un incantesimo oltre il suo
 
 [quest.quark.runes]
 title = "Incisioni runiche"
-text = "Cambiare il colore del bagliore d'incantesimo di un oggetto."
+text = "Su un banco da forgiatura, uno schema di forgiatura per l'incisione runica e un colorante cambiano il colore del bagliore di un oggetto incantato."
 
 [quest.quark.shiba]
 title = "Shiba"
@@ -2433,7 +2423,7 @@ text = "Gli shiba vivono in montagna. Uno shiba addomesticato riporta le frecce 
 
 [quest.quark.foxhound]
 title = "Volpe infernale"
-text = "Le volpi infernali vagano per il Nether. Si addomesticano con il carbone e tengono calde le fornaci."
+text = "Le volpi infernali vagano per il Nether. Si addomesticano con il carbone, ma solo sotto l'effetto di Resistenza ignea, e tengono calde le fornaci."
 
 [quest.quark.crab]
 title = "Granchio nel secchio"
@@ -2468,7 +2458,7 @@ text = "Crede in chi la accarezza."
 
 [quest.quark.beacon_redirect]
 title = "Piegare la luce"
-text = "Deviare il raggio di un faro con vetro colorato messo ad angolo."
+text = "Deviare il raggio di un faro con un aggregato di corindone messo sul suo percorso."
 
 [quest.quark.rainbow]
 title = "Vestiti di tutti i colori"
@@ -2543,7 +2533,7 @@ title = "Piattaforma girevole"
 
 [quest.supplementaries.soap]
 title = "Pulito e splendente"
-text = "Il sapone toglie la tinta dagli oggetti, e dalle pecore."
+text = "Il sapone toglie la tinta dagli oggetti, e dalle pecore. Per questa missione, mangiarne un pezzo."
 
 [quest.supplementaries.goblet]
 title = "Calice"
@@ -2890,8 +2880,7 @@ subtitle = "Sconfiggerli di nuovo per altro bottino"
 [quest.boss_rematches.hall]
 title = "Sala dei campioni"
 text = [
-  "Ogni boss di questo capitolo si può affrontare di nuovo. Ogni scontro si sblocca dopo aver battuto il boss una volta nel suo capitolo,",
-  "e si azzera un giorno o due dopo aver riscosso la ricompensa.",
+  "Ogni boss di questo capitolo si può affrontare di nuovo. Ogni scontro si sblocca dopo aver battuto il boss una volta nel suo capitolo, e si azzera un giorno o due dopo aver riscosso la ricompensa.",
   "Il drago torna con quattro cristalli dell'End sul portale d'uscita. La maggior parte dei boss di Cataclysm si può evocare di nuovo al proprio altare.",
 ]
 check = "Pronti per la rivincita"
@@ -2988,7 +2977,7 @@ text = [
   "Alcune notti la luna cambia, e la chat avvisa quando sorge.",
   "Blood Moon: i non morti arrivano a frotte e non si può dormire. Harvest Moon: i raccolti rendono di più.",
   "Blue Moon: si ha più fortuna; incantare e usare l'incudine costa meno, e l'esperienza arriva più in fretta.",
-  "Super Moon: gelatine ovunque. E ognuna ha una versione «super», più rara.",
+  "Super Moon: gelatine ovunque. Blood Moon, Harvest Moon e Blue Moon hanno anche una versione «super», più rara.",
   "Queste missioni si ripetono: se ne spunta una ogni volta che l'evento si verifica.",
 ]
 check = "Cielo sotto osservazione"
@@ -3111,7 +3100,7 @@ text = "Avere addosso tutti gli effetti delle pozioni nello stesso momento."
 
 [quest.collections.fish_world]
 title = "Pesci del mondo"
-text = "Ogni bioma ha i suoi pesci. Questi si pescano in fiumi, paludi, giungle, deserti e mari."
+text = "Ogni bioma ha i suoi pesci. Questi si pescano in fiumi, paludi, giungle e mari."
 
 [quest.collections.wildlife_photos]
 title = "Archivista della fauna selvatica"

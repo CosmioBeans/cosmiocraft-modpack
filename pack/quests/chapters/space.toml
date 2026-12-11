@@ -47,9 +47,9 @@ key = "titanium"
 title = "Titanium"
 needs = ["rutile", "sodium_catalyst"]
 text = [
-  "Titanium tetrachloride: three rutile, a sodium catalyst, a zinc ingot and carbon (coal compacted over heat), mixed over a superheated blaze burner.",
+  "Titanium tetrachloride: three rutile, a sodium catalyst, a zinc ingot and carbon gas (coal compacted over heat), mixed over a superheated blaze burner.",
   "A sturdy sheet filled with lava, pressed, filled with titanium tetrachloride, pressed again and filled with water becomes a titanium ingot.",
-  "Every planet also has titanium ore.",
+  "The Moon, Mars, Venus and Mercury also have titanium ore.",
 ]
 item = "northstar:titanium_ingot"
 
@@ -76,7 +76,7 @@ item = "northstar:circuit"
 key = "hardened"
 title = "Hardened precision mechanism"
 needs = ["titanium", "create:precision"]
-text = "A precision mechanism with a titanium nugget, an iron cogwheel and a large iron cogwheel. Iron cogwheels are shafts and industrial iron blocks."
+text = "A precision mechanism with a titanium nugget, an iron cogwheel and a large iron cogwheel. Iron cogwheels are made from shafts and blocks of industrial iron."
 item = "northstar:hardened_precision_mechanism"
 
 [[quest]]
@@ -115,7 +115,7 @@ key = "fuel"
 title = "Rocket fuel"
 needs = "create:blaze_burner"
 text = [
-  "Biofuel: dried kelp and bone meal, compacted over heat. Hydrogen, liquid hydrogen, hydrocarbon and methane burn too; methane holds the most energy.",
+  "Biofuel: dried kelp and bone meal, compacted over heat. Hydrogen gas, liquid hydrogen, liquid hydrocarbons and methane burn too; methane holds the most energy.",
   "The fuel a trip takes depends on the distance and on the gravity at both ends.",
 ]
 item = "northstar:biofuel_bucket"
@@ -190,7 +190,7 @@ xp = 300
 key = "sapphire"
 title = "Lunar sapphire"
 needs = "moon"
-text = "Lunar sapphire grows in Moon caves the way amethyst does. Polished, it goes into advanced circuits, the auto lander and the interplanetary navigator."
+text = "Lunar sapphire grows in Moon caves the way amethyst does. Polished, it goes into advanced circuits, the auto-landing station and the interplanetary navigator."
 item = "northstar:lunar_sapphire_shard"
 
 [[quest]]
@@ -203,7 +203,7 @@ structure = "northstar:lunar_base"
 
 [[quest]]
 key = "auto_lander"
-title = "Auto lander"
+title = "Auto-landing station"
 needs = "sapphire"
 optional = true
 text = "Lands the rocket safely on its own."

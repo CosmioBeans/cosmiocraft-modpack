@@ -195,7 +195,7 @@ title = "Storage tiers"
 needs = "storage_chest"
 text = [
   "Tier upgrades raise a placed chest or barrel to a better tier: copper, iron, gold, diamond and netherite.",
-  "A chest or barrel also upgrades in a crafting grid: ringed with eight iron ingots, then gold, then diamonds; netherite takes one ingot.",
+  "A chest or barrel also upgrades in a crafting grid: eight copper ingots around it, then four iron ingots, then eight gold ingots, then eight diamonds; netherite takes one ingot. Eight iron ingots skip the copper tier.",
 ]
 item = "sophisticatedstorage:basic_to_iron_tier_upgrade"
 

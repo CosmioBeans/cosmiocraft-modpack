@@ -443,7 +443,7 @@ text = [
 title = "Lagerstufen"
 text = [
   "Stufen-Upgrades heben eine platzierte Truhe oder ein platziertes Fass auf eine bessere Stufe: Kupfer, Eisen, Gold, Diamant und Netherit.",
-  "Truhe oder Fass lassen sich auch im Handwerksfeld aufwerten: umringt von acht Eisenbarren, dann Gold, dann Diamanten; für Netherit reicht ein Barren.",
+  "Truhe oder Fass lassen sich auch im Handwerksfeld aufwerten: umringt von acht Kupferbarren, dann vier Eisenbarren, dann acht Goldbarren, dann acht Diamanten; für Netherit reicht ein Barren. Mit acht Eisenbarren wird die Kupferstufe übersprungen.",
 ]
 
 [quest.storage_travel.storage_stack]
@@ -546,8 +546,7 @@ subtitle = "Stühle, Küchen, Fenster, Dächer und ein neues Aussehen für Vanil
 [quest.decoration.start]
 title = "Ein echtes Zuhause"
 text = [
-  "Vier Möbel-Mods (Handcrafted, Macaw's Furniture, Windows und Roofs, Another Furniture), die Arbeitstische von Chipped",
-  "für ein neues Aussehen von Vanilla-Blöcken und die kleinen Extras von Amendments.",
+  "Fünf Möbel-Mods (Handcrafted, Another Furniture und Macaw's Furniture, Windows und Roofs), die Arbeitstische von Chipped für ein neues Aussehen von Vanilla-Blöcken und die kleinen Extras von Amendments.",
   "",
   "Die meisten Möbel gibt es in jeder Holzart. Diese Quests verlangen Eiche; gebaut wird mit jedem beliebigen Holz.",
   "Um alles zu sehen, was ein Mod hinzufügt, @ und seinen Namen ins Suchfeld von JEI tippen: @handcrafted, @macaw, @another.",
@@ -592,10 +591,7 @@ text = "Bogenfenster aus Stein, für eine Burg oder eine Kirche."
 
 [quest.decoration.mcw_roof]
 title = "Ein richtiges Dach"
-text = [
-  "Macaw's Roofs: Dachblöcke in vielen Materialien und Formen (einfaches Dach, Steildach, Flachdach, Satteldach und Dachfenster),",
-  "die sich zu einem echten Dach zusammenfügen.",
-]
+text = "Macaw's Roofs: Dachblöcke in vielen Materialien und Formen (einfaches Dach, Steildach, Flachdach, Satteldach und Dachfenster), die sich zu einem echten Dach zusammenfügen."
 
 [quest.decoration.mcw_thatch]
 title = "Reetdachhaus"
@@ -627,10 +623,7 @@ text = "Alle sieben Arbeitstische von Chipped."
 
 [quest.decoration.amendments]
 title = "Kleine Extras"
-text = [
-  "Amendments lässt Vanilla-Blöcke ein bisschen mehr können: Laternen hängen an Wänden, Kerzen stehen auf Schädeln,",
-  "Banner hängen von der Decke und Blumentöpfe hängen von oben herab. Eins davon ausprobieren.",
-]
+text = "Amendments lässt Vanilla-Blöcke ein bisschen mehr können: Laternen hängen an Wänden, Kerzen stehen auf Schädeln, Banner hängen von der Decke und Blumentöpfe hängen von oben herab. Eins davon ausprobieren."
 check = "Ausprobiert"
 
 [quest.decoration.furnished]
@@ -687,10 +680,7 @@ text = "Cooking for Blockheads I: zeigt, welche Gerichte sich gerade aus den mit
 
 [quest.kitchen.cfb_table]
 title = "Kochtisch"
-text = [
-  "Der Kochtisch ist das Herz einer Küche: Er kocht mit den Zutaten aus jedem Fridge, jeder Küchentheke",
-  "und jedem Küchenschrank, die mit ihm verbunden sind.",
-]
+text = "Der Kochtisch ist das Herz einer Küche: Er kocht mit den Zutaten aus jedem Fridge, jeder Küchentheke und jedem Küchenschrank, die mit ihm verbunden sind."
 
 [quest.kitchen.cfb_fridge]
 title = "Fridge"
@@ -789,7 +779,7 @@ text = "Jedes Gericht aus Brewin' and Chewin' essen: Eingemachtes, fermentierte 
 
 [quest.kitchen.bnc_drinks]
 title = "Ein Trinkproblem"
-text = "Alle vierzehn fermentierten Getränke trinken, die ein Keg herstellt. Für manche braucht es Zutaten aus dem Nether oder dem Ozean."
+text = "Vierzehn der fermentierten Getränke trinken, die ein Keg herstellt: alle außer Rice Wine und Kombucha. Für manche braucht es Zutaten aus dem Nether oder dem Ozean."
 
 [quest.kitchen.rd_coffee]
 title = "Aber zuerst: Kaffee"
@@ -843,7 +833,7 @@ text = [
 title = "Stuffed Hoglin"
 text = [
   "Raw Stuffed Hoglin: eine Hoglin Hide, zwei Hoglin Loins, vier Schinken, eine Crimson Fungus Colony und eine Warped Fungus Colony.",
-  "Mit einem scharfen Gewürz, einem Karmesinpilz und zwei Nether Salaten gekocht, wird daraus ein Festmahl für das Team.",
+  "Im Kochtopf mit einem scharfen Gewürz (Bullet Pepper, Pepper Powder oder Lohenstaub), einem Karmesinpilz und zwei Nether Salaten gekocht, wird daraus ein Festmahl für das Team.",
 ]
 
 [quest.kitchen.ed_knife]
@@ -919,7 +909,7 @@ title = "Fotoalbum"
 
 [quest.arts_music.flash]
 title = "Lichter an"
-text = "Mit Blitz ein Foto im Dunkeln machen."
+text = "Ein Foto im Dunkeln machen, mit einer Redstone-Lampe im Blitz-Platz der Kamera."
 
 [quest.arts_music.selfie]
 title = "Im Rampenlicht"
@@ -1157,7 +1147,7 @@ text = "Dungeons and Taverns baut Tavernen mitten in die Wildnis. Der Wirt hat A
 
 [quest.structures.tavern_quest]
 title = "Geht aufs Haus"
-text = "Eine der Quests der Taverne abschließen."
+text = "Mit einem Tavernenkartographen handeln, um eine Abenteuerkarte zu bekommen."
 loot_title = "Der Dank des Wirts"
 
 [quest.structures.outpost]
@@ -1247,7 +1237,7 @@ loot_title = "Das Geheimnis des Anwesens"
 
 [quest.structures.all_illager]
 title = "Illagerjäger"
-text = "Jede Art von Illager-Bauwerk finden, die Dungeons and Taverns kennt."
+text = "Jede Art von Illager- und Hexen-Bauwerk finden, die Dungeons and Taverns kennt."
 
 [quest.structures.trail_ruins]
 title = "Pfadruinen"
@@ -1679,7 +1669,7 @@ text = "Vier Enderkristalle auf dem Ausgangsportal holen den Drachen zurück. Da
 
 [chapter.aether]
 title = "Der Aether"
-subtitle = "Schwebende Inseln, Moas und drei Dungeons im Himmel"
+subtitle = "Schwebende Inseln, Moas und vier Dungeons im Himmel"
 
 [quest.aether.enter]
 title = "Feindliches Paradies"
@@ -1698,7 +1688,7 @@ text = "Holystone-Werkzeuge lassen beim Abbauen manchmal Ambrosium fallen."
 
 [quest.aether.ambrosium]
 title = "Ambrosium"
-text = "Brennstoff für Altar und Freezer, außerdem eine schnelle Heilung."
+text = "Brennstoff für den Altar, außerdem eine schnelle Heilung."
 
 [quest.aether.altar]
 title = "Altar des Verzauberers"
@@ -1713,7 +1703,7 @@ title = "Icestone"
 
 [quest.aether.accessories]
 title = "Accessoires"
-text = "Die Taste I öffnet die Accessoire-Slots des Aethers: Ringe, Anhänger, Handschuhe und Umhänge."
+text = "Die Taste I öffnet die Accessoire-Slots des Aethers: Ringe, Anhänger, Handschuhe und Umhänge. Gefragt ist ein Ice Ring oder ein Ice Pendant: ein Ring oder Anhänger, im Freezer eingefroren."
 
 [quest.aether.lore]
 title = "Nachgelesen"
@@ -1725,7 +1715,7 @@ text = "Einen Phyg satteln und in die Lüfte steigen."
 
 [quest.aether.moa_egg]
 title = "Moa-Ei"
-text = "Moas schlüpfen im Incubator aus Eiern. Zum Fliegen reichen ihre Federn nicht, zum Gleiten aber schon."
+text = "Moas schlüpfen im Incubator aus Eiern. Mit Reiter springt ein Moa mehrmals in der Luft und gleitet dann nach unten."
 
 [quest.aether.black_moa]
 title = "Der seltenste Moa"
@@ -1941,9 +1931,9 @@ text = "Zermahlener Basalt ergibt Salt. Ein Ausguss füllt Salt mit Lava und mac
 [quest.space.titanium]
 title = "Titan"
 text = [
-  "Titanium Tetrachloride: drei Rutile Concentrate, ein Sodium Catalyst, ein Zinkbarren und Kohlenstoff (unter Hitze komprimierte Kohle), gemischt über einem überhitzten Lohenbrenner.",
+  "Titanium Tetrachloride: drei Rutile Concentrate, ein Sodium Catalyst, ein Zinkbarren und Carbon Gas (unter Hitze komprimierte Kohle), gemischt über einem überhitzten Lohenbrenner.",
   "Ein robustes Blech, mit Lava befüllt, gepresst, mit Titanium Tetrachloride befüllt, erneut gepresst und mit Wasser befüllt, wird zu einem Titanium Ingot.",
-  "Außerdem gibt es auf jedem Planeten Titanerz.",
+  "Außerdem gibt es auf Mond, Mars, Venus und Merkur Titanerz.",
 ]
 
 [quest.space.atlas]
@@ -1983,7 +1973,7 @@ text = [
 [quest.space.fuel]
 title = "Raketentreibstoff"
 text = [
-  "Biofuel: getrockneter Seetang und Knochenmehl, unter Hitze komprimiert. Auch Hydrogen Gas, Liquid Hydrogen, Hydrocarbon und Methane brennen; Methane enthält die meiste Energie.",
+  "Biofuel: getrockneter Seetang und Knochenmehl, unter Hitze komprimiert. Auch Hydrogen Gas, Liquid Hydrogen, Liquid Hydrocarbons und Methane brennen; Methane enthält die meiste Energie.",
   "Wie viel Treibstoff eine Reise braucht, hängt von der Entfernung und von der Schwerkraft an Start und Ziel ab.",
 ]
 
@@ -2167,7 +2157,7 @@ title = "Messingrahmen"
 
 [quest.create.precision]
 title = "Präzisionsgetriebe"
-text = "Entsteht in einer Sequenz: Einsatzgerät und Presse an einem Förderband. In JEI gibt es die Vorschau dazu."
+text = "Entsteht auf einem Förderband: Einsatzgeräte fügen einem Goldblech fünfmal hintereinander ein Zahnrad, ein großes Zahnrad und einen Eisenklumpen hinzu. JEI zeigt die ganze Abfolge."
 
 [quest.create.deployer]
 title = "Einsatzgerät"
@@ -2180,7 +2170,7 @@ title = "Mechanischer Arm"
 title = "Mechanische Handwerkseinheiten"
 
 [quest.create.steam_engine]
-title = "Volldampf"
+title = "Dampfmaschine"
 text = "Ein Kessel aus Flüssigkeitstanks, dazu Wasser und Hitze. Die Dampfmaschine sitzt auf dem Tank."
 
 [quest.create.steam_maxed]
@@ -2230,7 +2220,7 @@ title = "Pakete"
 text = "Die Logistik von Create: Verpacker packen Gegenstände in Karton, um sie durch die Basis zu schicken."
 
 [quest.create.frogport]
-title = "Frosch-Anschluss"
+title = "Frosch-Anschluss für Pakete"
 
 [quest.create.stock_ticker]
 title = "Lagerticker"
@@ -2398,7 +2388,7 @@ text = "Die Nether-Version, mit Netherit hergestellt."
 
 [quest.quark.seed_pouch]
 title = "Saatbeutel"
-text = "Fasst viel Saatgut einer Sorte und pflanzt eine ganze Reihe auf einmal."
+text = "Fasst viel Saatgut einer Sorte und pflanzt eine 3x3-Fläche auf einmal."
 
 [quest.quark.bottled_cloud]
 title = "Flaschenwolke"
@@ -2426,7 +2416,7 @@ text = "Alte Schinken aus Dungeon-Truhen heben eine Verzauberung über ihre übl
 
 [quest.quark.runes]
 title = "Farbrunen"
-text = "Die Farbe des Verzauberungsglanzes eines Gegenstands ändern."
+text = "Am Schmiedetisch ändern eine Schmiedevorlage für Runengravur und ein Farbstoff die Farbe des Verzauberungsglanzes eines Gegenstands."
 
 [quest.quark.shiba]
 title = "Shiba Inu"
@@ -2434,7 +2424,7 @@ text = "Shiba Inus leben in den Bergen. Ein gezähmter Shiba Inu bringt Pfeile z
 
 [quest.quark.foxhound]
 title = "Foxhound"
-text = "Foxhounds streifen durch den Nether. Mit Kohle lässt sich einer zähmen; er hält Öfen warm."
+text = "Foxhounds streifen durch den Nether. Mit Kohle lässt sich einer zähmen, aber nur unter Feuerresistenz; ein gezähmter hält Öfen warm."
 
 [quest.quark.crab]
 title = "Krabbe im Eimer"
@@ -2469,7 +2459,7 @@ text = "Sie glaubt an jeden."
 
 [quest.quark.beacon_redirect]
 title = "Licht umlenken"
-text = "Einen Leuchtfeuerstrahl mit schräg gesetztem farbigem Glas umlenken."
+text = "Einen Leuchtfeuerstrahl mit einem Korundhaufen in seinem Weg umlenken."
 
 [quest.quark.rainbow]
 title = "In allen Farben gekleidet"
@@ -2544,7 +2534,7 @@ title = "Drehscheibe"
 
 [quest.supplementaries.soap]
 title = "Blitzsauber"
-text = "Soap wäscht Farbstoff von Gegenständen ab, und auch von Schafen."
+text = "Soap wäscht Farbstoff von Gegenständen ab, und auch von Schafen. Für diese Quest ein Stück davon essen."
 
 [quest.supplementaries.goblet]
 title = "Kelch"
@@ -2588,7 +2578,7 @@ title = "Eisener Wroughtnaut"
 text = "Seiner Axt ausweichen und ihm dann in den Rücken schlagen, solange die Axt feststeckt."
 
 [quest.mowzies_mobs.wrought_axe]
-title = "Die geschmiedete Axt"
+title = "Axt der Tausend Metalle"
 
 [quest.mowzies_mobs.grove]
 title = "Umvuthana-Hain"
@@ -2665,7 +2655,7 @@ title = "Ender Guardian"
 loot_title = "Beute der Zitadelle"
 
 [quest.cataclysm.find_blacksmith]
-title = "Seelenschmiede"
+title = "Soul Forge"
 text = "Eine Schmiede im Nether, und etwas Riesiges arbeitet darin."
 
 [quest.cataclysm.monstrosity]
@@ -2891,8 +2881,7 @@ subtitle = "Noch einmal besiegen, für mehr Beute"
 [quest.boss_rematches.hall]
 title = "Halle der Champions"
 text = [
-  "Jeder Boss hier lässt sich erneut bekämpfen. Jeder Kampf wird freigeschaltet, sobald der Boss einmal in seinem eigenen Kapitel besiegt wurde,",
-  "und wird ein bis zwei Tage nach dem Einfordern der Belohnung zurückgesetzt.",
+  "Jeder Boss hier lässt sich erneut bekämpfen. Jeder Kampf wird freigeschaltet, sobald der Boss einmal in seinem eigenen Kapitel besiegt wurde, und wird ein bis zwei Tage nach dem Einfordern der Belohnung zurückgesetzt.",
   "Der Drache kehrt mit vier Enderkristallen auf dem Ausgangsportal zurück. Die meisten Bosse aus Cataclysm lassen sich an ihrem Altar erneut beschwören.",
 ]
 check = "Nur her damit"
@@ -2989,7 +2978,7 @@ text = [
   "In manchen Nächten verändert sich der Mond, und der Chat meldet, wenn er aufgeht.",
   "Blood Moon: Untote schwärmen aus, und Schlafen ist nicht möglich. Harvest Moon: Feldfrüchte bringen mehr Ertrag.",
   "Blue Moon: Glück liegt in der Luft; Verzaubern und Ambosse kosten weniger, und XP gibt es schneller.",
-  "Super Moon: Schleime überall. Und jeder dieser Monde hat eine seltenere „Super“-Version.",
+  "Super Moon: Schleime überall. Blood Moon, Harvest Moon und Blue Moon haben außerdem je eine seltenere „Super“-Version.",
   "Diese Quests kommen wieder: Jedes Mal, wenn es so weit ist, die passende abhaken.",
 ]
 check = "Den Himmel im Blick"
@@ -3112,7 +3101,7 @@ text = "Alle Trankeffekte gleichzeitig auf sich haben."
 
 [quest.collections.fish_world]
 title = "Fische der Welt"
-text = "Jedes Biom hat seine eigenen Fische. Diese hier in Flüssen, Sümpfen, Dschungeln, Wüsten und Meeren fangen."
+text = "Jedes Biom hat seine eigenen Fische. Diese hier in Flüssen, Sümpfen, Dschungeln und Meeren fangen."
 
 [quest.collections.wildlife_photos]
 title = "Wildtier-Archivar"

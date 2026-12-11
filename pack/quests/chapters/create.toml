@@ -9,8 +9,8 @@ title = "Andesite alloy"
 needs = "stone_age:iron"
 shape = "gear"
 text = [
-  "Create runs on rotation. Everything starts with andesite alloy: andesite and iron nuggets (or zinc).",
-  "Holding W over a Create block in JEI opens ponder scenes that show how it works.",
+  "Create runs on rotation. Everything starts with andesite alloy: andesite and iron nuggets (or zinc nuggets).",
+  "Holding W over a Create block in JEI opens its Ponder scenes, which show how it works.",
 ]
 advancement = "create:andesite_alloy"
 give = "create:andesite_alloy*16"
@@ -126,7 +126,7 @@ advancement = "create:brass_casing"
 key = "precision"
 title = "Precision mechanism"
 needs = "brass_casing"
-text = "Made in a sequence: a deployer and press on a belt. JEI's ponder scenes show it."
+text = "Made on a belt: deployers add a cogwheel, a large cogwheel and an iron nugget to a golden sheet, five times over. JEI shows the whole sequence."
 advancement = "create:precision_mechanism"
 
 [[quest]]
@@ -150,7 +150,7 @@ advancement = "create:mechanical_crafter"
 
 [[quest]]
 key = "steam_engine"
-title = "Full steam"
+title = "Steam engine"
 needs = ["brass", "fan"]
 text = "A fluid tank boiler, water and heat. The engine sits on the tank."
 advancement = "create:steam_engine"
@@ -252,7 +252,7 @@ advancement = "create:packager"
 
 [[quest]]
 key = "frogport"
-title = "Frogport"
+title = "Package frogport"
 needs = "packager"
 advancement = "create:frogport"
 

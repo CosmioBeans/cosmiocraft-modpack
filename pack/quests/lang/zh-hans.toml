@@ -442,7 +442,7 @@ text = [
 title = "存储等级"
 text = [
   "等级升级能把已放置的箱子或木桶提升到更高的等级：铜、铁、金、钻石和下界合金。",
-  "箱子或木桶也能在合成方格中升级：外圈围上八个铁锭，然后是金锭，再然后是钻石；下界合金只需一个下界合金锭。",
+  "箱子或木桶也能在合成方格中升级：外圈围上八个铜锭，然后是四个铁锭，再然后是八个金锭、八颗钻石；下界合金只需一个下界合金锭。用八个铁锭围一圈可以跳过铜等级。",
 ]
 
 [quest.storage_travel.storage_stack]
@@ -545,8 +545,7 @@ subtitle = "椅子、厨房、窗户、屋顶，以及原版方块的新样式"
 [quest.decoration.start]
 title = "布置成家"
 text = [
-  "四个家具模组（Handcrafted、Macaw's Furniture、Windows 和 Roofs、Another Furniture），Chipped 的",
-  "工作台为原版方块提供新样式，还有 Amendments 的各种小细节。",
+  "五个家具模组（Handcrafted、Another Furniture 以及 Macaw's Furniture、Windows 和 Roofs），Chipped 的工作台为原版方块提供新样式，还有 Amendments 的各种小细节。",
   "",
   "大多数家具都有各种木材的版本。这些任务要求橡木的；建造时用什么木材都可以。",
   "要查看某个模组的全部物品，可在 JEI 的搜索框里输入 @ 加模组名：@handcrafted、@macaw、@another。",
@@ -591,10 +590,7 @@ text = "拱形石窗，适合城堡或教堂。"
 
 [quest.decoration.mcw_roof]
 title = "像样的屋顶"
-text = [
-  "Macaw's Roofs：多种材料和形状的屋顶方块（普通、陡坡、低矮、屋脊和阁楼），",
-  "可以拼成一个真正的屋顶。",
-]
+text = "Macaw's Roofs：多种材料和形状的屋顶方块（普通、陡坡、低矮、屋脊和阁楼），可以拼成一个真正的屋顶。"
 
 [quest.decoration.mcw_thatch]
 title = "茅草小屋"
@@ -626,10 +622,7 @@ text = "全部七种 Chipped 工作台。"
 
 [quest.decoration.amendments]
 title = "小细节"
-text = [
-  "Amendments 让原版方块多了些用法：灯笼可以挂在墙上，蜡烛可以放在头颅上，",
-  "旗帜可以从天花板垂下，花盆可以从上方吊挂。试用其中一种。",
-]
+text = "Amendments 让原版方块多了些用法：灯笼可以挂在墙上，蜡烛可以放在头颅上，旗帜可以从天花板垂下，花盆可以从上方吊挂。试用其中一种。"
 check = "已试过一种"
 
 [quest.decoration.furnished]
@@ -686,10 +679,7 @@ text = "傻瓜烹饪手册I：显示用身上携带的材料现在就能做出�
 
 [quest.kitchen.cfb_table]
 title = "烹饪桌"
-text = [
-  "烹饪桌是厨房的核心：它能使用与之相连的每个冰箱、厨柜",
-  "和厨房橱柜里的食材烹饪。",
-]
+text = "烹饪桌是厨房的核心：它能使用与之相连的每个冰箱、厨柜和厨房橱柜里的食材烹饪。"
 
 [quest.kitchen.cfb_fridge]
 title = "冰箱"
@@ -788,7 +778,7 @@ text = "吃遍 Brewin' and Chewin' 的每道菜肴：果酱、发酵食品、奶
 
 [quest.kitchen.bnc_drinks]
 title = "贪杯"
-text = "喝遍发酵桶能酿出的全部十四种发酵饮品。有些需要下界或海洋的材料。"
+text = "喝遍发酵桶能酿出的发酵饮品中除米酒和康普茶以外的十四种。有些需要下界或海洋的材料。"
 
 [quest.kitchen.rd_coffee]
 title = "先来杯咖啡"
@@ -800,7 +790,7 @@ text = [
 [quest.kitchen.rd_fried]
 title = "炸鸡"
 text = [
-  "在厨锅里，六个棉花或南瓜种子能做成食用油；牛奶、一个鸡蛋和两份小麦能做成面糊。",
+  "在厨锅里，六个棉花种子或南瓜种子能做成食用油；牛奶、一个鸡蛋和两份小麦能做成面糊。",
   "食用油、面糊、生鸡肉和一个洋葱能做成炸鸡。",
 ]
 
@@ -842,7 +832,7 @@ text = [
 title = "填馅疣猪兽"
 text = [
   "生填馅疣猪兽：一张疣猪兽皮、两块疣猪兽腰肉、四个火腿、一个绯红菌菌落和一个诡异菌菌落。",
-  "再加一份辛辣调料、一个绯红菌和两份下界沙拉烹饪，就成了一份供全队享用的盛宴。",
+  "再在厨锅里加一份辛辣调料（爆弹椒、Pepper Powder 或烈焰粉）、一个绯红菌和两份下界沙拉烹饪，就成了一份供全队享用的盛宴。",
 ]
 
 [quest.kitchen.ed_knife]
@@ -918,7 +908,7 @@ title = "相册"
 
 [quest.arts_music.flash]
 title = "星星点灯"
-text = "在黑暗中用闪光灯拍一张照片。"
+text = "在相机的闪光灯槽里装上红石灯，在黑暗中拍一张照片。"
 
 [quest.arts_music.selfie]
 title = "聚光灯"
@@ -1156,7 +1146,7 @@ text = "Dungeons and Taverns 会在野外建起酒馆。酒馆老板手头有活
 
 [quest.structures.tavern_quest]
 title = "本店做东"
-text = "完成酒馆的一项任务。"
+text = "与酒馆的制图师交易，获得一张任务地图。"
 loot_title = "酒馆老板的谢礼"
 
 [quest.structures.outpost]
@@ -1246,7 +1236,7 @@ loot_title = "府邸的秘密"
 
 [quest.structures.all_illager]
 title = "灾厄猎人"
-text = "找到 Dungeons and Taverns 中的每一种灾厄村民结构。"
+text = "找到 Dungeons and Taverns 中的每一种灾厄村民结构和女巫结构。"
 
 [quest.structures.trail_ruins]
 title = "古迹废墟"
@@ -1678,7 +1668,7 @@ text = "在返回传送门上放四个末地水晶，末影龙就会复活。“
 
 [chapter.aether]
 title = "天境"
-subtitle = "浮空岛、恐鸟与三座天空地牢"
+subtitle = "浮空岛、恐鸟与四座天空地牢"
 
 [quest.aether.enter]
 title = "危机四伏的天域"
@@ -1697,7 +1687,7 @@ text = "圣石工具在挖掘时偶尔会掉落神能晶片。"
 
 [quest.aether.ambrosium]
 title = "神能晶"
-text = "神能炉和冷冻器的燃料，也能快速恢复生命值。"
+text = "神能炉的燃料，也能快速恢复生命值。"
 
 [quest.aether.altar]
 title = "附魔祭坛"
@@ -1712,7 +1702,7 @@ title = "冰石"
 
 [quest.aether.accessories]
 title = "佩戴饰品"
-text = "按 I 打开天境的饰品栏：戒指、吊坠、手套和披风。"
+text = "按 I 打开天境的饰品栏：戒指、吊坠、手套和披风。本任务需要寒冰戒指或寒冰吊坠：把戒指或吊坠放进冷冻器冻结即可。"
 
 [quest.aether.lore]
 title = "阅读传说"
@@ -1724,7 +1714,7 @@ text = "给飞天猪装上鞍，飞上天空。"
 
 [quest.aether.moa_egg]
 title = "恐鸟蛋"
-text = "恐鸟由孵化器中的恐鸟蛋孵化而出。恐鸟的羽翼载不动人飞行，但能够滑翔。"
+text = "恐鸟由孵化器中的恐鸟蛋孵化而出。有人骑乘时，恐鸟能在半空中连跳数次，然后滑翔落下。"
 
 [quest.aether.black_moa]
 title = "最稀有的恐鸟"
@@ -1942,7 +1932,7 @@ title = "钛"
 text = [
   "四氯化钛：三个金红石精矿、一个钠催化剂、一个锌锭和碳（煤炭在加热的工作盆中压缩而成），在超级加热的烈焰人燃烧室上方混合搅拌。",
   "坚固板依次注入熔岩、冲压、注入四氯化钛、再次冲压、注入水，就会变成钛锭。",
-  "每颗星球上也都有钛矿石。",
+  "月球、火星、金星和水星上也都有钛矿石。",
 ]
 
 [quest.space.atlas]
@@ -1982,7 +1972,7 @@ text = [
 [quest.space.fuel]
 title = "火箭燃料"
 text = [
-  "生物燃料：干海带和骨粉，在加热的工作盆中压缩而成。氢气、液态氢、碳氢化合物和甲烷也能燃烧；甲烷蕴含的能量最多。",
+  "生物燃料：干海带和骨粉，在加热的工作盆中压缩而成。氢气、液态氢、液态碳氢化合物和甲烷也能燃烧；甲烷蕴含的能量最多。",
   "一趟旅程消耗的燃料取决于距离，以及出发地和目的地的重力。",
 ]
 
@@ -2101,7 +2091,7 @@ subtitle = "旋转动力、动态结构、工厂与列车"
 [quest.create.andesite_alloy]
 title = "安山合金"
 text = [
-  "Create 以旋转动力为核心。一切从安山合金开始：用安山岩和铁粒（或锌）制作。",
+  "Create 以旋转动力为核心。一切从安山合金开始：用安山岩和铁粒（或锌粒）制作。",
   "在 JEI 中把鼠标停在 Create 方块上并按住 W，即可打开思索场景，了解它的工作原理。",
 ]
 
@@ -2166,7 +2156,7 @@ title = "黄铜机壳"
 
 [quest.create.precision]
 title = "精密构件"
-text = "通过序列装配制作：传送带上的机械手和动力冲压机。可以在 JEI 中思索查看。"
+text = "在传送带上制作：机械手往金板上依次加入齿轮、大齿轮和铁粒，重复五次。JEI 中可以查看完整的序列。"
 
 [quest.create.deployer]
 title = "机械手"
@@ -2179,7 +2169,7 @@ title = "动力臂"
 title = "动力合成器"
 
 [quest.create.steam_engine]
-title = "全速前进"
+title = "蒸汽引擎"
 text = "用流体储罐做锅炉，再加上水和热量。蒸汽引擎装在储罐上。"
 
 [quest.create.steam_maxed]
@@ -2397,7 +2387,7 @@ text = "下界版本，用下界合金制作。"
 
 [quest.quark.seed_pouch]
 title = "种子袋"
-text = "能装大量同一种种子，一次种下一整排。"
+text = "能装大量同一种种子，一次种满 3x3 的范围。"
 
 [quest.quark.bottled_cloud]
 title = "瓶中云"
@@ -2425,7 +2415,7 @@ text = "地牢箱子里的古卷能让魔咒超过通常的最高等级。"
 
 [quest.quark.runes]
 title = "彩色符文"
-text = "改变物品附魔光效的颜色。"
+text = "在锻造台上用锻造模板（符文蚀刻）和染料，改变附魔物品光效的颜色。"
 
 [quest.quark.shiba]
 title = "柴犬"
@@ -2433,7 +2423,7 @@ text = "柴犬生活在山地。驯服的柴犬会帮忙捡回箭矢。"
 
 [quest.quark.foxhound]
 title = "猎狐犬"
-text = "猎狐犬在下界游荡。用煤炭驯服它；它能让熔炉保持温暖。"
+text = "猎狐犬在下界游荡。只有在抗火效果下才能用煤炭驯服它；驯服后它能让熔炉保持温暖。"
 
 [quest.quark.crab]
 title = "螃蟹桶"
@@ -2468,7 +2458,7 @@ text = "它对玩家充满信心。"
 
 [quest.quark.beacon_redirect]
 title = "让光拐弯"
-text = "用斜放的染色玻璃改变信标光柱的方向。"
+text = "在信标光柱的路径上放置刚玉簇，改变光柱的方向。"
 
 [quest.quark.rainbow]
 title = "一身七彩"
@@ -2543,7 +2533,7 @@ title = "转台"
 
 [quest.supplementaries.soap]
 title = "洗得干干净净"
-text = "肥皂可以洗掉物品和绵羊身上的染色。"
+text = "肥皂可以洗掉物品和绵羊身上的染色。本任务要求吃下一块肥皂。"
 
 [quest.supplementaries.goblet]
 title = "酒杯"
@@ -2890,8 +2880,7 @@ subtitle = "再次击败它们，赢取更多战利品"
 [quest.boss_rematches.hall]
 title = "冠军殿堂"
 text = [
-  "这里的每个 Boss 都可以再次挑战。每场战斗要在对应章节中首次击败该 Boss 后才会解锁，",
-  "并在领取奖励一到两天后重置。",
+  "这里的每个 Boss 都可以再次挑战。每场战斗要在对应章节中首次击败该 Boss 后才会解锁，并在领取奖励一到两天后重置。",
   "在返回传送门上放置四颗末地水晶，末影龙就会重新出现。大多数 Cataclysm Boss 可以在各自的祭坛重新召唤。",
 ]
 check = "已准备好迎战"
@@ -2988,7 +2977,7 @@ text = [
   "有些夜晚月亮会发生变化，月亮升起时聊天栏会发出提示。",
   "血月：亡灵生物成群出现，而且无法睡觉。丰收之月：作物产量更高。",
   "蓝月：运气变好；附魔和铁砧的花费更少，经验获取更快。",
-  "超级月亮：遍地都是史莱姆。而且每种月亮都有更稀有的“超级”版本。",
+  "超级月亮：遍地都是史莱姆。另外，血月、丰收之月和蓝月都有更稀有的“超级”版本。",
   "这些任务会重复出现：每次事件发生时勾选一次。",
 ]
 check = "会留意夜空"
@@ -3111,7 +3100,7 @@ text = "同时拥有所有药水效果。"
 
 [quest.collections.fish_world]
 title = "世界之鱼"
-text = "每个生物群系都有自己的鱼。从河流、沼泽、丛林、沙漠和海洋中钓到这些鱼。"
+text = "每个生物群系都有自己的鱼。从河流、沼泽、丛林和海洋中钓到这些鱼。"
 
 [quest.collections.wildlife_photos]
 title = "野生动物档案员"

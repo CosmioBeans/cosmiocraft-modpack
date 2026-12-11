@@ -443,7 +443,7 @@ text = [
 title = "Niveaux de stockage"
 text = [
   "Les améliorations de niveau font passer un coffre ou un tonneau déjà posé à un meilleur niveau : cuivre, fer, or, diamant et netherite.",
-  "Un coffre ou un tonneau s'améliore aussi dans une grille de fabrication : entouré de huit lingots de fer, puis d'or, puis de diamants ; la netherite demande un seul lingot.",
+  "Un coffre ou un tonneau s'améliore aussi dans une grille de fabrication : entouré de huit lingots de cuivre, puis de quatre lingots de fer, puis de huit lingots d'or, puis de huit diamants ; la netherite demande un seul lingot. Huit lingots de fer permettent de sauter le niveau cuivre.",
 ]
 
 [quest.storage_travel.storage_stack]
@@ -546,8 +546,7 @@ subtitle = "Chaises, cuisines, fenêtres, toits et nouvelles apparences pour les
 [quest.decoration.start]
 title = "Un vrai chez-soi"
 text = [
-  "Quatre mods de meubles (Handcrafted, Macaw's Furniture, Windows et Roofs, Another Furniture), les ateliers de Chipped",
-  "pour donner une nouvelle apparence aux blocs vanilla, et les petites touches d'Amendments.",
+  "Cinq mods de meubles (Handcrafted, Another Furniture et Macaw's Furniture, Windows et Roofs), les ateliers de Chipped pour donner une nouvelle apparence aux blocs vanilla, et les petites touches d'Amendments.",
   "",
   "La plupart des meubles existent dans toutes les essences de bois. Ces quêtes demandent du chêne ; pour construire, n'importe quel bois fait l'affaire.",
   "Pour voir tout ce qu'ajoute un mod, taper @ suivi de son nom dans la barre de recherche de JEI : @handcrafted, @macaw, @another.",
@@ -592,10 +591,7 @@ text = "Des fenêtres cintrées en pierre, pour un château ou une église."
 
 [quest.decoration.mcw_roof]
 title = "Un vrai toit"
-text = [
-  "Macaw's Roofs : des blocs de toit en de nombreux matériaux et formes (simple, raide, inférieur, faîte et grenier)",
-  "qui s'assemblent en un vrai toit.",
-]
+text = "Macaw's Roofs : des blocs de toit en de nombreux matériaux et formes (simple, raide, inférieur, faîte et grenier) qui s'assemblent en un vrai toit."
 
 [quest.decoration.mcw_thatch]
 title = "Chaumière"
@@ -627,10 +623,7 @@ text = "Les sept ateliers de Chipped."
 
 [quest.decoration.amendments]
 title = "Petites touches"
-text = [
-  "Amendments permet aux blocs vanilla d'en faire un peu plus : les lanternes s'accrochent aux murs, les bougies se posent sur les crânes,",
-  "les bannières pendent des plafonds et les pots de fleurs se suspendent par le haut. En essayer un.",
-]
+text = "Amendments permet aux blocs vanilla d'en faire un peu plus : les lanternes s'accrochent aux murs, les bougies se posent sur les crânes, les bannières pendent des plafonds et les pots de fleurs se suspendent par le haut. En essayer un."
 check = "Essayé"
 
 [quest.decoration.furnished]
@@ -687,10 +680,7 @@ text = "La Cuisine pour les Nuls I : affiche les plats qu'on peut préparer tout
 
 [quest.kitchen.cfb_table]
 title = "Établis culinaire"
-text = [
-  "L'établis culinaire est le cœur d'une cuisine : il cuisine avec les ingrédients de chaque Fridge, meuble bas",
-  "et meuble haut qui lui est relié.",
-]
+text = "L'établis culinaire est le cœur d'une cuisine : il cuisine avec les ingrédients de chaque Fridge, meuble bas et meuble haut qui lui est relié."
 
 [quest.kitchen.cfb_fridge]
 title = "Fridge"
@@ -789,7 +779,7 @@ text = "Manger chaque plat de Brewin' and Chewin' : les conserves, les aliments 
 
 [quest.kitchen.bnc_drinks]
 title = "Un petit problème de boisson"
-text = "Boire les quatorze boissons fermentées que produit un Keg. Certaines demandent des ingrédients du Nether ou de l'océan."
+text = "Boire quatorze des boissons fermentées que produit un Keg : toutes sauf le Rice Wine et le Kombucha. Certaines demandent des ingrédients du Nether ou de l'océan."
 
 [quest.kitchen.rd_coffee]
 title = "Mais d'abord, un café"
@@ -843,7 +833,7 @@ text = [
 title = "Stuffed Hoglin"
 text = [
   "Raw Stuffed Hoglin : une Hoglin Hide, deux Hoglin Loins, quatre jambons, une Crimson Fungus Colony et une Warped Fungus Colony.",
-  "Cuit avec une épice forte, un champignon carmin et deux salades du Nether, c'est un festin pour l'équipe.",
+  "Cuit dans la marmite avec une épice forte (Bullet Pepper, Pepper Powder ou poudre de blaze), un champignon carmin et deux salades du Nether, c'est un festin pour l'équipe.",
 ]
 
 [quest.kitchen.ed_knife]
@@ -919,7 +909,7 @@ title = "Album photo"
 
 [quest.arts_music.flash]
 title = "Illumination"
-text = "Prendre une photo dans le noir avec un flash."
+text = "Prendre une photo dans le noir avec une lampe à redstone dans l'emplacement du flash de l'appareil."
 
 [quest.arts_music.selfie]
 title = "Sous les projecteurs"
@@ -1157,7 +1147,7 @@ text = "Dungeons and Taverns construit des tavernes en pleine nature. Le taverni
 
 [quest.structures.tavern_quest]
 title = "Offert par la maison"
-text = "Terminer une des quêtes de la taverne."
+text = "Faire un échange avec un cartographe tavernier pour obtenir une carte de quête."
 loot_title = "Les remerciements du tavernier"
 
 [quest.structures.outpost]
@@ -1247,7 +1237,7 @@ loot_title = "Le secret du manoir"
 
 [quest.structures.all_illager]
 title = "Chasseur d'illageois"
-text = "Trouver chaque type de structure d'illageois que connaît Dungeons and Taverns."
+text = "Trouver chaque type de structure d'illageois et de sorcière que connaît Dungeons and Taverns."
 
 [quest.structures.trail_ruins]
 title = "Ruines de sentier"
@@ -1679,7 +1669,7 @@ text = "Quatre cristaux de l'End sur le portail de sortie font revenir le dragon
 
 [chapter.aether]
 title = "L'Aether"
-subtitle = "Îles flottantes, moas et trois donjons dans le ciel"
+subtitle = "Îles flottantes, moas et quatre donjons dans le ciel"
 
 [quest.aether.enter]
 title = "Paradis hostile"
@@ -1698,7 +1688,7 @@ text = "Les outils en pierre sacrée font parfois tomber de l'ambrosium pendant 
 
 [quest.aether.ambrosium]
 title = "Ambrosium"
-text = "Du combustible pour l'altar et le congélateur, et un soin rapide."
+text = "Du combustible pour l'altar, et un soin rapide."
 
 [quest.aether.altar]
 title = "L'altar de l'enchanteur"
@@ -1713,7 +1703,7 @@ title = "Pierre glaciale"
 
 [quest.aether.accessories]
 title = "Accessoires"
-text = "La touche I ouvre les emplacements d'accessoires de l'Aether : anneaux, pendentifs, gants et capes."
+text = "La touche I ouvre les emplacements d'accessoires de l'Aether : anneaux, pendentifs, gants et capes. Il faut un anneau de glace ou un pendentif de glace : un anneau ou un pendentif gelé dans le congélateur."
 
 [quest.aether.lore]
 title = "Culture générale"
@@ -1725,7 +1715,7 @@ text = "Seller un phyg et s'envoler."
 
 [quest.aether.moa_egg]
 title = "Œuf de moa"
-text = "Les moas éclosent d'œufs placés dans un incubateur. Leurs plumes ne suffisent pas pour voler, mais les moas planent."
+text = "Les moas éclosent d'œufs placés dans un incubateur. Monté, un moa saute plusieurs fois en l'air, puis redescend en planant."
 
 [quest.aether.black_moa]
 title = "Le plus rare des moas"
@@ -1941,9 +1931,9 @@ text = "Le basalte broyé donne du Salt. Un bec verseur remplit le Salt de lave 
 [quest.space.titanium]
 title = "Titane"
 text = [
-  "Titanium Tetrachloride : trois Rutile Concentrate, un Sodium Catalyst, un lingot de zinc et du carbone (du charbon compacté à chaud), mélangés au-dessus d'un brûleur à Blaze surchauffé.",
+  "Titanium Tetrachloride : trois Rutile Concentrate, un Sodium Catalyst, un lingot de zinc et du Carbon Gas (du charbon compacté à chaud), mélangés au-dessus d'un brûleur à Blaze surchauffé.",
   "Une plaque renforcée remplie de lave, pressée, remplie de Titanium Tetrachloride, pressée à nouveau puis remplie d'eau devient un Titanium Ingot.",
-  "Chaque planète possède aussi du minerai de titane.",
+  "La Lune, Mars, Vénus et Mercure possèdent aussi du minerai de titane.",
 ]
 
 [quest.space.atlas]
@@ -1983,7 +1973,7 @@ text = [
 [quest.space.fuel]
 title = "Carburant de fusée"
 text = [
-  "Biofuel : de l'algue séchée et de la poudre d'os, compactées à chaud. L'Hydrogen Gas, le Liquid Hydrogen, l'Hydrocarbon et le Methane brûlent aussi ; le Methane contient le plus d'énergie.",
+  "Biofuel : de l'algue séchée et de la poudre d'os, compactées à chaud. L'Hydrogen Gas, le Liquid Hydrogen, les Liquid Hydrocarbons et le Methane brûlent aussi ; le Methane contient le plus d'énergie.",
   "La quantité de carburant d'un voyage dépend de la distance et de la gravité au départ et à l'arrivée.",
 ]
 
@@ -2167,7 +2157,7 @@ title = "Boitier de laiton"
 
 [quest.create.precision]
 title = "Mécanisme de précision"
-text = "Se fabrique en séquence : un déployeur et une presse sur un tapis roulant. JEI en montre la scène de réflexion."
+text = "Se fabrique sur un tapis roulant : des déployeurs ajoutent une roue dentée, une grande roue dentée et une pépite de fer à une plaque d'or, cinq fois de suite. JEI montre toute la séquence."
 
 [quest.create.deployer]
 title = "Déployeur"
@@ -2180,7 +2170,7 @@ title = "Bras mécanique"
 title = "Établis mécaniques"
 
 [quest.create.steam_engine]
-title = "À toute vapeur"
+title = "Moteur à vapeur"
 text = "Une chaudière faite de réservoirs à fluide, avec de l'eau et de la chaleur. Le moteur se pose sur le réservoir."
 
 [quest.create.steam_maxed]
@@ -2230,7 +2220,7 @@ title = "Colis"
 text = "La logistique de Create : les emballeurs enveloppent les objets dans du carton pour les envoyer à travers la base."
 
 [quest.create.frogport]
-title = "Crapauport"
+title = "Crapauport à colis"
 
 [quest.create.stock_ticker]
 title = "Téléscripteur de stock"
@@ -2398,7 +2388,7 @@ text = "La version du Nether, fabriquée avec de la netherite."
 
 [quest.quark.seed_pouch]
 title = "Sac de graines"
-text = "Contient beaucoup de graines d'une même sorte et plante une rangée entière d'un coup."
+text = "Contient beaucoup de graines d'une même sorte et plante une zone de 3x3 d'un coup."
 
 [quest.quark.bottled_cloud]
 title = "Nuage en bouteille"
@@ -2426,7 +2416,7 @@ text = "Les tomes anciens des coffres de donjon élèvent un enchantement au-del
 
 [quest.quark.runes]
 title = "Runes de couleur"
-text = "Changer la couleur de l'éclat d'enchantement d'un objet."
+text = "Sur une table de forge, un modèle de forge Runic Etching et une teinture changent la couleur de l'éclat d'un objet enchanté."
 
 [quest.quark.shiba]
 title = "Shiba"
@@ -2434,7 +2424,7 @@ text = "Les shibas vivent dans les montagnes. Un shiba apprivoisé rapporte les 
 
 [quest.quark.foxhound]
 title = "Renard de feu"
-text = "Les renards de feu parcourent le Nether. On les apprivoise avec du charbon ; ils gardent les fourneaux chauds."
+text = "Les renards de feu parcourent le Nether. On les apprivoise avec du charbon, mais seulement sous l'effet Résistance au feu ; ils gardent alors les fourneaux chauds."
 
 [quest.quark.crab]
 title = "Crabe en seau"
@@ -2460,8 +2450,8 @@ title = "Corindon"
 text = "Des cristaux colorés poussent dans les grottes. Récolter toutes les couleurs."
 
 [quest.quark.blossom]
-title = "Arbres en fleurs"
-text = "Obtenir une pousse de chaque couleur d'arbre en fleurs."
+title = "Cerisiers"
+text = "Obtenir une pousse de cerisier de chaque couleur."
 
 [quest.quark.tiny_potato]
 title = "Petite patate"
@@ -2469,7 +2459,7 @@ text = "Elle croit en tout le monde."
 
 [quest.quark.beacon_redirect]
 title = "Dévier la lumière"
-text = "Dévier le faisceau d'une balise avec du verre coloré placé en biais."
+text = "Dévier le faisceau d'une balise avec un amas de corindon placé sur son chemin."
 
 [quest.quark.rainbow]
 title = "Vêtu de toutes les couleurs"
@@ -2544,7 +2534,7 @@ title = "Plaque tournante"
 
 [quest.supplementaries.soap]
 title = "Propre comme un sou neuf"
-text = "Le savon retire la teinture des objets, et même des moutons."
+text = "Le savon retire la teinture des objets, et même des moutons. Pour cette quête, en manger un morceau."
 
 [quest.supplementaries.goblet]
 title = "Calice"
@@ -2588,7 +2578,7 @@ title = "Ferrous Wroughtnaut"
 text = "Esquiver sa hache, puis le frapper dans le dos tant que la hache est coincée."
 
 [quest.mowzies_mobs.wrought_axe]
-title = "La hache forgée"
+title = "Hache des milles métaux"
 
 [quest.mowzies_mobs.grove]
 title = "Bosquet des Umvuthana"
@@ -2665,7 +2655,7 @@ title = "Ender Guardian"
 loot_title = "Butin de la citadelle"
 
 [quest.cataclysm.find_blacksmith]
-title = "Forge des âmes"
+title = "Soul Forge"
 text = "Une forge dans le Nether, et quelque chose d'énorme y travaille."
 
 [quest.cataclysm.monstrosity]
@@ -2891,8 +2881,7 @@ subtitle = "Les vaincre à nouveau pour plus de butin"
 [quest.boss_rematches.hall]
 title = "Salle des champions"
 text = [
-  "Chaque boss ici peut être combattu de nouveau. Chaque combat se débloque une fois le boss vaincu dans son propre chapitre,",
-  "et se réinitialise un ou deux jours après la récupération de la récompense.",
+  "Chaque boss ici peut être combattu de nouveau. Chaque combat se débloque une fois le boss vaincu dans son propre chapitre, et se réinitialise un ou deux jours après la récupération de la récompense.",
   "Le dragon revient avec quatre cristaux de l'End sur le portail de sortie. La plupart des boss de Cataclysm peuvent être invoqués à nouveau à leur autel.",
 ]
 check = "Qu'ils viennent"
@@ -2989,7 +2978,7 @@ text = [
   "Certaines nuits, la lune change, et le tchat annonce son lever.",
   "Lune de Sang : les morts-vivants déferlent et il est impossible de dormir. Lune de Récolte : les cultures rapportent plus.",
   "Lune Bleue : la chance est de la partie ; l'enchantement et les enclumes coûtent moins cher, et l'XP arrive plus vite.",
-  "Super Moon : des slimes partout. Et chacune a une version « super » plus rare.",
+  "Super Moon : des slimes partout. La Lune de Sang, la Lune de Récolte et la Lune Bleue ont aussi chacune une version « super » plus rare.",
   "Ces quêtes reviennent : en cocher une à chaque fois que l'événement se produit.",
 ]
 check = "Un œil sur le ciel"
@@ -3112,7 +3101,7 @@ text = "Avoir tous les effets de potion en même temps."
 
 [quest.collections.fish_world]
 title = "Poissons du monde"
-text = "Chaque biome a ses propres poissons. Pêcher ceux-ci dans les rivières, les marais, les jungles, les déserts et les mers."
+text = "Chaque biome a ses propres poissons. Pêcher ceux-ci dans les rivières, les marais, les jungles et les mers."
 
 [quest.collections.wildlife_photos]
 title = "Inventaire de la faune"

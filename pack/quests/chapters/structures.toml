@@ -17,7 +17,7 @@ advancement = "explorerscompass:explorers_compass"
 key = "village"
 title = "Village life"
 needs = "welcome:welcome"
-text = "Towns and Towers rebuilt the villages in many new styles, from Tudor to Mediterranean."
+text = "Towns and Towers rebuilds the villages in many new styles, from Tudor to Mediterranean."
 structure = "#minecraft:village"
 
 [[quest]]
@@ -46,7 +46,7 @@ advancement = "nova_structures:adventure/find_tavern"
 key = "tavern_quest"
 title = "On the house"
 needs = "tavern"
-text = "One of the tavern's quests, finished."
+text = "A trade with the tavern's cartographer, for a quest map."
 advancement = "nova_structures:adventure/tavern_quest"
 loot = "minecraft:chests/village/village_weaponsmith"
 loot_title = "The barkeep's thanks"
@@ -208,7 +208,7 @@ key = "all_illager"
 title = "Illager hunter"
 needs = ["mansion", "illager_manor", "outpost"]
 optional = true
-text = "Every kind of illager structure Dungeons and Taverns knows of, found."
+text = "Every kind of illager and witch structure Dungeons and Taverns knows of, found."
 advancement = "nova_structures:adventure/find_all_illager_structures"
 xp_levels = 15
 
