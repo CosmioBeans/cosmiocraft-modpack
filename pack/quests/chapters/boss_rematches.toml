@@ -9,8 +9,7 @@ title = "Hall of champions"
 needs = "welcome:welcome"
 shape = "gear"
 text = [
-  "Every boss here can be fought again. Each fight unlocks once the boss is beaten in its own chapter,",
-  "and resets a day or two after the reward is claimed.",
+  "Every boss here can be fought again. Each fight unlocks once the boss is beaten in its own chapter, and resets a day or two after the reward is claimed.",
   "The dragon comes back with four end crystals on the exit portal. Most Cataclysm bosses can be summoned again at their altar.",
 ]
 check = "Bring them on"

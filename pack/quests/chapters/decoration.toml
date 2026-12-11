@@ -9,8 +9,7 @@ title = "Making it a home"
 needs = "welcome:welcome"
 shape = "gear"
 text = [
-  "Four furniture mods (Handcrafted, Macaw's Furniture, Windows and Roofs, Another Furniture), Chipped's",
-  "workbenches for new looks for vanilla blocks, and Amendments' small touches.",
+  "Five furniture mods (Handcrafted, Another Furniture and Macaw's Furniture, Windows and Roofs), Chipped's workbenches for new looks for vanilla blocks, and Amendments' small touches.",
   "",
   "Most furniture comes in every kind of wood. These quests ask for oak, but any wood does for building.",
   "Everything one mod makes shows up with @ and its name in JEI's search box: @handcrafted, @macaw, @another.",
@@ -92,10 +91,7 @@ item = "mcwwindows:stone_brick_gothic*4"
 key = "mcw_roof"
 title = "A proper roof"
 needs = "start"
-text = [
-  "Macaw's Roofs: roof blocks in many materials and shapes (plain, steep, lower, top and attic)",
-  "that fit together into a real roof.",
-]
+text = "Macaw's Roofs: roof blocks in many materials and shapes (plain, steep, lower, top and attic) that fit together into a real roof."
 item = "mcwroofs:oak_planks_roof*32"
 
 [[quest]]
@@ -160,10 +156,7 @@ key = "amendments"
 title = "Small touches"
 needs = "start"
 mods = ["amendments"]
-text = [
-  "Amendments lets vanilla blocks do a little more: lanterns hang on walls, candles sit on skulls,",
-  "banners hang from ceilings and flower pots hang from above. Any one of them counts.",
-]
+text = "Amendments lets vanilla blocks do a little more: lanterns hang on walls, candles sit on skulls, banners hang from ceilings and flower pots hang from above. Any one of them counts."
 check = "I tried one"
 
 [[quest]]

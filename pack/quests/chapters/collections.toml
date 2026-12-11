@@ -57,7 +57,7 @@ xp_levels = 25
 key = "discs_quark"
 title = "Ambient sounds"
 needs = "start"
-text = "Quark's ambient discs: skeletons shooting creepers can drop these too."
+text = "Quark's ambient discs: a creeper killed by a skeleton can drop these too."
 items = ["quark:music_disc_drips", "quark:music_disc_ocean", "quark:music_disc_rain", "quark:music_disc_wind",
          "quark:music_disc_fire", "quark:music_disc_clock", "quark:music_disc_crickets", "quark:music_disc_chatter"]
 xp_levels = 10
@@ -179,7 +179,7 @@ key = "fish_world"
 title = "Fish of the world"
 needs = ["start", "fishing:rod"]
 optional = true
-text = "Every biome has its own fish. These come from rivers, swamps, jungles, deserts and seas."
+text = "Every biome has its own fish. These come from rivers, swamps, jungles and seas."
 items = ["aquaculture:smallmouth_bass", "aquaculture:bluegill", "aquaculture:brown_trout", "aquaculture:carp",
          "aquaculture:catfish", "aquaculture:gar", "aquaculture:piranha", "aquaculture:arapaima",
          "aquaculture:tambaqui", "aquaculture:atlantic_cod", "aquaculture:tuna", "aquaculture:red_grouper"]

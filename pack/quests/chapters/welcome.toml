@@ -14,7 +14,7 @@ text = [
   "This book walks through the whole pack: every mod has a chapter or a few quests.",
   "Alt+J opens it, and so does the book button in the inventory.",
   "",
-  "Quests tick off by themselves once the thing is done. Then the Claim button gives the reward.",
+  "Quests tick off by themselves once the thing is done. Then a click on each reward claims it.",
   "Progress is shared with the party, and rewards are claimed by each player.",
   "The chapters under \"Always something to do\" come back again and again.",
 ]
@@ -115,7 +115,7 @@ title = "Vein mining"
 needs = "welcome"
 mods = ["veinminer", "veinminer-enchantment"]
 text = [
-  "The Vein Miner enchantment goes on a pickaxe. It comes from the enchanting table, librarians or loot.",
+  "The Veinmine enchantment goes on a pickaxe. It comes from the enchanting table, librarians or loot.",
   "Then breaking one ore breaks the whole vein.",
 ]
 check = "My pickaxe has Vein Miner"

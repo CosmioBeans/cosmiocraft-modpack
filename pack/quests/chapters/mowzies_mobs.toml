@@ -54,7 +54,7 @@ xp_levels = 10
 
 [[quest]]
 key = "wrought_axe"
-title = "The wrought axe"
+title = "Axe of a Thousand Metals"
 needs = "wroughtnaut"
 item = "mowziesmobs:wrought_axe"
 

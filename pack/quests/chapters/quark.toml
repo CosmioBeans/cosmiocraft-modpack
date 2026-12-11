@@ -36,7 +36,7 @@ advancement = "quark:content/throw_pickarang"
 
 [[quest]]
 key = "flamerang"
-title = "Flamerang"
+title = "Flamarang"
 needs = ["pickarang", "nether:enter"]
 text = "The Nether version, made with netherite."
 advancement = "quark:content/retreive_flamerang"
@@ -45,21 +45,21 @@ advancement = "quark:content/retreive_flamerang"
 key = "seed_pouch"
 title = "Seed pouch"
 needs = "welcome:welcome"
-text = "Holds a lot of one kind of seed and plants a whole row at once."
+text = "Holds a lot of one kind of seed and plants a 3x3 patch at once."
 item = "quark:seed_pouch"
 
 [[quest]]
 key = "bottled_cloud"
-title = "Bottled cloud"
+title = "Cloud in a bottle"
 needs = "welcome:welcome"
 text = "A glass bottle, used high in the clouds, catches a cloud. It places a block in mid air."
 advancement = "quark:content/get_bottled_cloud"
 
 [[quest]]
 key = "crate"
-title = "Crate"
+title = "Storage crate"
 needs = "welcome:welcome"
-text = "A crate holds a lot of different items in one block."
+text = "A storage crate holds a lot of different items in one block."
 item = "quark:crate"
 
 [[quest]]
@@ -97,7 +97,7 @@ key = "runes"
 title = "Color runes"
 needs = "matrix"
 optional = true
-text = "They change the color of an item's enchantment glint."
+text = "At a smithing table, a runic etching smithing template and a dye change the color of an enchanted item's glint."
 advancement = "quark:content/apply_color_rune"
 
 [[quest]]
@@ -111,7 +111,7 @@ advancement = "quark:content/shiba_help"
 key = "foxhound"
 title = "Foxhound"
 needs = "nether:enter"
-text = "Foxhounds roam the Nether. Coal tames one, and it keeps furnaces warm."
+text = "Foxhounds roam the Nether. Coal tames one, but only while under fire resistance, and a tamed one keeps furnaces warm."
 advancement = "quark:content/tame_foxhound"
 
 [[quest]]
@@ -122,7 +122,7 @@ advancement = "quark:content/crab_in_a_bucket"
 
 [[quest]]
 key = "toretoise"
-title = "Toretoise"
+title = "Oretoise"
 needs = "welcome:welcome"
 text = "A tortoise covered in ore, deep underground. This quest wants one fed glow berries, then its shell mined."
 advancement = "quark:content/mine_fed_toretoise"
@@ -131,7 +131,7 @@ advancement = "quark:content/mine_fed_toretoise"
 key = "stoneling"
 title = "Stoneling"
 needs = "welcome:welcome"
-text = "Shy little stone creatures in caves. This quest wants a diamond heart (JEI shows where it comes from)."
+text = "Shy little stone creatures in caves. This quest wants a heart of diamond (JEI shows where it comes from)."
 advancement = "quark:content/get_diamond_heart"
 
 [[quest]]
@@ -157,10 +157,10 @@ advancement = "quark:content/get_all_corundum"
 
 [[quest]]
 key = "blossom"
-title = "Blossom trees"
+title = "Trumpet trees"
 needs = "welcome:welcome"
 optional = true
-text = "A sapling of every blossom tree color."
+text = "A sapling of every trumpet tree color."
 advancement = "quark:content/get_all_blossom_saplings"
 
 [[quest]]
@@ -175,7 +175,7 @@ key = "beacon_redirect"
 title = "Bending the light"
 needs = "nether:beacon"
 optional = true
-text = "A beacon beam, redirected with colored glass at an angle."
+text = "A beacon beam, redirected by a corundum cluster placed in its path."
 advancement = "quark:content/redirect_beacon"
 
 [[quest]]

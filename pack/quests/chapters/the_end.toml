@@ -24,8 +24,8 @@ title = "The End?"
 needs = "stronghold"
 shape = "gear"
 text = [
-  "Through the portal: YUNG's Better End Island rebuilt the dragon's island, towers and all.",
-  "Blocks, a bow and slow falling are worth bringing.",
+  "Through the portal: YUNG's Better End Island rebuilds the dragon's island, towers and all.",
+  "Blocks, a bow and potions of slow falling are worth bringing.",
 ]
 advancement = "minecraft:story/enter_the_end"
 

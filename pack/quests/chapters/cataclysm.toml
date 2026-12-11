@@ -47,7 +47,7 @@ xp_levels = 20
 
 [[quest]]
 key = "find_blacksmith"
-title = "Soul black smith"
+title = "The Soul Forge"
 needs = ["start", "nether:enter"]
 text = "A forge in the Nether, and something huge working it."
 advancement = "cataclysm:find_soul_black_smith"

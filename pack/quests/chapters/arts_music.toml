@@ -68,7 +68,7 @@ key = "flash"
 title = "Lights up"
 needs = "photo"
 optional = true
-text = "A picture in the dark, taken with a flash."
+text = "A picture in the dark, taken with a redstone lamp in the camera's flash slot."
 advancement = "exposure:adventure/lights_up"
 
 [[quest]]

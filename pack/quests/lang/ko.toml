@@ -30,7 +30,7 @@ text = [
   "이 책은 모드팩 전체를 안내한다. 모든 모드에 챕터나 퀘스트 몇 개가 있다.",
   "Alt+J나 보관함의 책 버튼으로 연다.",
   "",
-  "퀘스트는 해당하는 일을 하면 저절로 완료된다. 그다음 수령(Claim) 버튼을 눌러 보상을 받는다.",
+  "퀘스트는 해당하는 일을 하면 저절로 완료된다. 그다음 보상을 하나씩 클릭해 수령한다.",
   "진행 상황은 파티와 공유되고, 보상은 플레이어마다 따로 수령한다.",
   "“언제나 할 일” 아래의 챕터는 몇 번이고 다시 돌아온다.",
 ]
@@ -442,7 +442,7 @@ text = [
 title = "저장소 등급"
 text = [
   "등급 강화 아이템은 설치된 상자나 통을 더 높은 등급으로 올린다. 등급은 구리, 철, 금, 다이아몬드, 네더라이트 순이다.",
-  "상자나 통은 제작 칸에서도 강화된다. 철 주괴 여덟 개로 둘러싸고, 그다음은 금, 그다음은 다이아몬드로 둘러싼다. 네더라이트는 주괴 하나면 된다.",
+  "상자나 통은 제작 칸에서도 강화된다. 구리 주괴 여덟 개로 둘러싸고, 그다음은 철 주괴 네 개, 금 주괴 여덟 개, 다이아몬드 여덟 개로 차례로 둘러싼다. 네더라이트는 주괴 하나면 된다. 철 주괴 여덟 개로 둘러싸면 구리 등급을 건너뛴다.",
 ]
 
 [quest.storage_travel.storage_stack]
@@ -545,8 +545,7 @@ subtitle = "의자, 부엌, 창문, 지붕, 바닐라 블록의 새로운 모양
 [quest.decoration.start]
 title = "집답게 꾸미기"
 text = [
-  "가구 모드 네 개(Handcrafted, Macaw's Furniture, Windows, Roofs, Another Furniture), 바닐라 블록에 새로운 모양을 주는 Chipped의",
-  "작업대, 그리고 Amendments의 소소한 손질이 들어 있다.",
+  "가구 모드 다섯 개(Handcrafted, Another Furniture, Macaw's Furniture·Windows·Roofs), 바닐라 블록에 새로운 모양을 주는 Chipped의 작업대, 그리고 Amendments의 소소한 손질이 들어 있다.",
   "",
   "대부분의 가구는 모든 종류의 나무로 만들 수 있다. 이 퀘스트들은 참나무를 요구하지만, 건축에는 아무 나무나 써도 된다.",
   "JEI 검색창에 @ 뒤에 모드 이름을 붙여 입력하면 그 모드가 만드는 것이 모두 나온다: @handcrafted, @macaw, @another.",
@@ -591,10 +590,7 @@ text = "성이나 교회에 어울리는 아치형 돌 창문."
 
 [quest.decoration.mcw_roof]
 title = "제대로 된 지붕"
-text = [
-  "Macaw's Roofs: 여러 재료와 모양(기본, 가파른, 낮은, 꼭대기, 다락)의 지붕 블록으로,",
-  "서로 맞물려 진짜 지붕이 된다.",
-]
+text = "Macaw's Roofs: 여러 재료와 모양(기본, 가파른, 낮은, 꼭대기, 다락)의 지붕 블록으로, 서로 맞물려 진짜 지붕이 된다."
 
 [quest.decoration.mcw_thatch]
 title = "초가집"
@@ -626,10 +622,7 @@ text = "Chipped 작업대 일곱 개 전부."
 
 [quest.decoration.amendments]
 title = "소소한 손질"
-text = [
-  "Amendments는 바닐라 블록이 조금 더 많은 일을 하게 한다. 랜턴은 벽에 걸리고, 초는 해골 위에 놓이고,",
-  "현수막은 천장에 매달리고, 화분은 위에서 매달린다. 아무거나 하나 해 본다.",
-]
+text = "Amendments는 바닐라 블록이 조금 더 많은 일을 하게 한다. 랜턴은 벽에 걸리고, 초는 해골 위에 놓이고, 현수막은 천장에 매달리고, 화분은 위에서 매달린다. 아무거나 하나 해 본다."
 check = "하나 해 봄"
 
 [quest.decoration.furnished]
@@ -686,10 +679,7 @@ text = "멍청이도 가능한 요리 I: 지금 가진 재료로 바로 만들 �
 
 [quest.kitchen.cfb_table]
 title = "요리 테이블"
-text = [
-  "요리 테이블은 주방의 중심이다. 이어 붙은 모든 냉장고, 주방 카운터,",
-  "주방 캐비닛 속 재료로 요리한다.",
-]
+text = "요리 테이블은 주방의 중심이다. 이어 붙은 모든 냉장고, 주방 카운터, 주방 캐비닛 속 재료로 요리한다."
 
 [quest.kitchen.cfb_fridge]
 title = "냉장고"
@@ -788,7 +778,7 @@ text = "Brewin' and Chewin'의 모든 식사를 먹는다. 저장 식품, 발효
 
 [quest.kitchen.bnc_drinks]
 title = "알딸딸한 제조 과정"
-text = "배럴로 만드는 발효 음료 열네 가지를 모두 마신다. 일부는 네더나 바다의 재료가 필요하다."
+text = "배럴로 만드는 발효 음료 가운데 막걸리와 콤부차를 뺀 열네 가지를 모두 마신다. 일부는 네더나 바다의 재료가 필요하다."
 
 [quest.kitchen.rd_coffee]
 title = "하지만 먼저, 커피"
@@ -842,7 +832,7 @@ text = [
 title = "Stuffed Hoglin"
 text = [
   "Raw Stuffed Hoglin: Hoglin Hide 한 개, Hoglin Loin 두 개, 햄 네 개, Crimson Fungus Colony와 Warped Fungus Colony 하나씩.",
-  "매운 향신료, 진홍빛 균, 네더 샐러드 두 개와 함께 조리하면 파티를 위한 잔치 요리가 된다.",
+  "조리용 냄비에서 매운 향신료(Bullet Pepper, Pepper Powder, 블레이즈 가루 중 하나), 진홍빛 균, 네더 샐러드 두 개와 함께 조리하면 파티를 위한 잔치 요리가 된다.",
 ]
 
 [quest.kitchen.ed_knife]
@@ -918,7 +908,7 @@ title = "사진 앨범"
 
 [quest.arts_music.flash]
 title = "번쩍"
-text = "어두운 곳에서 플래시를 써서 사진을 찍는다."
+text = "카메라의 플래시 칸에 레드스톤 조명을 끼우고 어두운 곳에서 사진을 찍는다."
 
 [quest.arts_music.selfie]
 title = "스포트라이트"
@@ -1255,7 +1245,7 @@ text = "Dungeons and Taverns는 야생 곳곳에 선술집을 짓는다. 선술�
 
 [quest.structures.tavern_quest]
 title = "서비스 한 잔"
-text = "선술집의 퀘스트 하나를 끝낸다."
+text = "선술집의 지도 제작자와 거래해 퀘스트 지도를 얻는다."
 loot_title = "선술집 주인의 감사 인사"
 
 [quest.structures.outpost]
@@ -1345,7 +1335,7 @@ loot_title = "대저택의 비밀"
 
 [quest.structures.all_illager]
 title = "일리저 사냥꾼"
-text = "Dungeons and Taverns에 있는 모든 종류의 일리저 구조물을 찾는다."
+text = "Dungeons and Taverns에 있는 모든 종류의 일리저 구조물과 마녀 구조물을 찾는다."
 
 [quest.structures.trail_ruins]
 title = "오솔길 유적"
@@ -1777,7 +1767,7 @@ text = "출구 차원문 위에 엔드 수정 네 개를 놓으면 드래곤이 
 
 [chapter.aether]
 title = "The Aether"
-subtitle = "떠 있는 섬, Moa, 하늘의 던전 세 곳"
+subtitle = "떠 있는 섬, Moa, 하늘의 던전 네 곳"
 
 [quest.aether.enter]
 title = "적대적인 낙원"
@@ -1796,7 +1786,7 @@ text = "Holystone 도구로 채굴하면 가끔 Ambrosium Shard가 나온다."
 
 [quest.aether.ambrosium]
 title = "Ambrosium"
-text = "Altar와 Freezer의 연료이며, 체력을 빠르게 회복하는 데도 쓴다."
+text = "Altar의 연료이며, 체력을 빠르게 회복하는 데도 쓴다."
 
 [quest.aether.altar]
 title = "마법 부여용 Altar"
@@ -1811,7 +1801,7 @@ title = "Icestone"
 
 [quest.aether.accessories]
 title = "장신구 갖추기"
-text = "I를 누르면 The Aether의 장신구 칸이 열린다. 반지, 펜던트, 장갑, 망토 칸이 있다."
+text = "I를 누르면 The Aether의 장신구 칸이 열린다. 반지, 펜던트, 장갑, 망토 칸이 있다. 이 퀘스트에는 Ice Ring이나 Ice Pendant가 필요하며, 반지나 펜던트를 Freezer로 얼려 만든다."
 
 [quest.aether.lore]
 title = "Book of Lore 읽기"
@@ -1823,7 +1813,7 @@ text = "Phyg에 안장을 얹고 하늘로 날아오른다."
 
 [quest.aether.moa_egg]
 title = "Moa 알"
-text = "Moa는 Incubator에 넣은 알에서 부화한다. Moa의 깃털로는 공중에 떠 있을 수 없지만, 활공은 할 수 있다."
+text = "Moa는 Incubator에 넣은 알에서 부화한다. 사람을 태운 Moa는 공중에서 여러 번 뛰어오른 뒤 활공하며 내려온다."
 
 [quest.aether.black_moa]
 title = "가장 희귀한 Moa"
@@ -2041,7 +2031,7 @@ title = "Titanium"
 text = [
   "Titanium Tetrachloride: Rutile Concentrate 세 개, Sodium Catalyst, 아연 주괴, Carbon Gas(석탄을 가열하며 압축해 얻는다)를 초고온 가열된 블레이즈 버너 위에서 혼합한다.",
   "강판에 용암을 채우고, 압착하고, Titanium Tetrachloride를 채우고, 다시 압착한 뒤 물을 채우면 Titanium Ingot이 된다.",
-  "모든 행성에는 Titanium 광석도 있다.",
+  "달, 화성, 금성, 수성에는 Titanium 광석도 있다.",
 ]
 
 [quest.space.atlas]
@@ -2081,7 +2071,7 @@ text = [
 [quest.space.fuel]
 title = "로켓 연료"
 text = [
-  "Biofuel: 말린 켈프와 뼛가루를 가열하며 압축한다. Hydrogen Gas, Liquid Hydrogen, Hydrocarbon, Methane도 연료로 쓸 수 있으며, 에너지는 Methane이 가장 크다.",
+  "Biofuel: 말린 켈프와 뼛가루를 가열하며 압축한다. Hydrogen Gas, Liquid Hydrogen, Liquid Hydrocarbons, Methane도 연료로 쓸 수 있으며, 에너지는 Methane이 가장 크다.",
   "비행에 드는 연료는 거리와 출발지, 도착지의 중력에 따라 달라진다.",
 ]
 
@@ -2265,7 +2255,7 @@ title = "황동 케이스"
 
 [quest.create.precision]
 title = "정밀 기계장치"
-text = "순서 조립으로 만든다: 벨트 위의 기계 손과 압착기. JEI의 분석 장면에서 볼 수 있다."
+text = "벨트 위에서 만든다. 기계 손이 금 판에 톱니바퀴, 큰 톱니바퀴, 철 조각을 더하는 과정을 다섯 번 반복한다. 전체 순서는 JEI에서 볼 수 있다."
 
 [quest.create.deployer]
 title = "기계 손"
@@ -2278,7 +2268,7 @@ title = "기계 팔"
 title = "조합기"
 
 [quest.create.steam_engine]
-title = "증기 엔진 가동"
+title = "증기 엔진"
 text = "유체 탱크로 만든 보일러와 물, 열이 필요하다. 엔진은 탱크에 붙여 둔다."
 
 [quest.create.steam_maxed]
@@ -2496,7 +2486,7 @@ text = "네더라이트로 만드는 네더 버전이다."
 
 [quest.quark.seed_pouch]
 title = "씨앗 주머니"
-text = "한 종류의 씨앗을 많이 담아 두고, 한 줄을 한 번에 심는다."
+text = "한 종류의 씨앗을 많이 담아 두고, 3x3 범위를 한 번에 심는다."
 
 [quest.quark.bottled_cloud]
 title = "병에 담긴 구름"
@@ -2524,7 +2514,7 @@ text = "던전 상자에서 나오는 고대 서적은 마법의 레벨을 원�
 
 [quest.quark.runes]
 title = "색깔 룬"
-text = "아이템에 부여된 마법의 광택 색을 바꾼다."
+text = "대장장이 작업대에서 Runic Etching 대장장이 형판과 염료로 마법이 부여된 아이템의 광택 색을 바꾼다."
 
 [quest.quark.shiba]
 title = "시바"
@@ -2532,7 +2522,7 @@ text = "시바는 산에 산다. 길들인 시바는 화살을 물어 온다."
 
 [quest.quark.foxhound]
 title = "폭스하운드"
-text = "폭스하운드는 네더를 돌아다닌다. 석탄으로 길들이며, 길들인 폭스하운드는 화로를 따뜻하게 유지한다."
+text = "폭스하운드는 네더를 돌아다닌다. 화염 저항 효과를 받은 상태에서만 석탄으로 길들일 수 있으며, 길들인 폭스하운드는 화로를 따뜻하게 유지한다."
 
 [quest.quark.crab]
 title = "양동이에 게 담기"
@@ -2567,7 +2557,7 @@ text = "Tiny Potato는 플레이어를 믿는다."
 
 [quest.quark.beacon_redirect]
 title = "빛 꺾기"
-text = "색유리를 비스듬히 놓아 신호기 광선의 방향을 바꾼다."
+text = "광선이 지나는 자리에 수정 무리를 놓아 신호기 광선의 방향을 바꾼다."
 
 [quest.quark.rainbow]
 title = "온갖 색으로 차려입기"
@@ -2642,7 +2632,7 @@ title = "전차대"
 
 [quest.supplementaries.soap]
 title = "뽀득뽀득"
-text = "비누는 아이템과 양에 물든 염료를 지운다."
+text = "비누는 아이템과 양에 물든 염료를 지운다. 이 퀘스트에서는 비누를 하나 먹는다."
 
 [quest.supplementaries.goblet]
 title = "잔"
@@ -2989,8 +2979,7 @@ subtitle = "다시 쓰러뜨리고 전리품을 더 얻는다"
 [quest.boss_rematches.hall]
 title = "챔피언의 전당"
 text = [
-  "이곳의 보스는 모두 다시 싸울 수 있다. 각 전투는 해당 챕터에서 그 보스를 한 번 쓰러뜨린 뒤에 열리며,",
-  "보상을 수령하고 하루나 이틀이 지나면 초기화된다.",
+  "이곳의 보스는 모두 다시 싸울 수 있다. 각 전투는 해당 챕터에서 그 보스를 한 번 쓰러뜨린 뒤에 열리며, 보상을 수령하고 하루나 이틀이 지나면 초기화된다.",
   "출구 차원문 위에 엔드 수정 네 개를 놓으면 드래곤이 다시 나타난다. Cataclysm 보스는 대부분 각자의 제단에서 다시 소환할 수 있다.",
 ]
 check = "재대결 준비 완료"
@@ -3087,7 +3076,7 @@ text = [
   "어떤 밤에는 달이 바뀌며, 그런 달이 뜨면 채팅에 알림이 나온다.",
   "Blood Moon: 언데드가 떼로 몰려오고 잠을 잘 수 없다. Harvest Moon: 작물을 더 많이 거둔다.",
   "Blue Moon: 운이 좋아진다. 마법 부여와 모루 비용이 줄고, 경험치가 더 빨리 쌓인다.",
-  "Super Moon: 어디에나 슬라임이 나타난다. 그리고 각 달에는 더 드물게 찾아오는 “Super” 버전이 있다.",
+  "Super Moon: 어디에나 슬라임이 나타난다. 그리고 Blood Moon, Harvest Moon, Blue Moon에는 더 드물게 찾아오는 “Super” 버전이 있다.",
   "이 퀘스트들은 다시 돌아온다. 이벤트가 일어날 때마다 하나씩 완료한다.",
 ]
 check = "하늘을 지켜보는 중"
@@ -3210,7 +3199,7 @@ text = "모든 물약 효과를 동시에 받는다."
 
 [quest.collections.fish_world]
 title = "세계의 물고기"
-text = "생물 군계마다 고유한 물고기가 있다. 강, 늪, 정글, 사막, 바다에서 이 물고기들을 낚는다."
+text = "생물 군계마다 고유한 물고기가 있다. 강, 늪, 정글, 바다에서 이 물고기들을 낚는다."
 
 [quest.collections.wildlife_photos]
 title = "야생 동물 기록가"

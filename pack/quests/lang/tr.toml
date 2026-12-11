@@ -442,7 +442,7 @@ text = [
 title = "Depo kademeleri"
 text = [
   "Kademe yükseltmeleri, yere konmuş bir sandığı ya da fıçıyı daha iyi bir kademeye çıkarır: bakır, demir, altın, elmas ve netherit.",
-  "Sandık ya da fıçı üretim ızgarasında da yükseltilir: çevresine sekiz demir külçesi, sonra altın, sonra elmas dizilir; netherit için tek bir külçe yeter.",
+  "Sandık ya da fıçı üretim ızgarasında da yükseltilir: çevresine sekiz bakır külçesi, sonra dört demir külçesi, sonra sekiz altın külçesi, sonra sekiz elmas dizilir; netherit için tek bir külçe yeter. Sekiz demir külçesiyle bakır kademesi atlanır.",
 ]
 
 [quest.storage_travel.storage_stack]
@@ -545,8 +545,7 @@ subtitle = "Sandalyeler, mutfaklar, pencereler, çatılar ve vanilla bloklara ye
 [quest.decoration.start]
 title = "Burayı yuva yapmak"
 text = [
-  "Dört mobilya modu (Handcrafted, Macaw's Furniture, Windows ve Roofs, Another Furniture), vanilla bloklara",
-  "yeni görünümler veren Chipped tezgâhları ve Amendments'ın küçük dokunuşları.",
+  "Beş mobilya modu (Handcrafted, Another Furniture ve Macaw's Furniture, Windows ve Roofs), vanilla bloklara yeni görünümler veren Chipped tezgâhları ve Amendments'ın küçük dokunuşları.",
   "",
   "Mobilyaların çoğu her ağaç türünde yapılabilir. Bu görevler meşe ister, ama inşaatta her ağaç kullanılabilir.",
   "Bir modun yaptığı her şeyi görmek için JEI'nin arama kutusuna @ ve modun adı yazılır: @handcrafted, @macaw, @another.",
@@ -591,10 +590,7 @@ text = "Bir şato ya da kilise için kemerli taş pencereler."
 
 [quest.decoration.mcw_roof]
 title = "Sağlam bir çatı"
-text = [
-  "Macaw's Roofs: birçok malzeme ve biçimde (düz, yüksek, alçak, üst ve tavan arası),",
-  "birbirine uyarak gerçek bir çatı oluşturan çatı blokları.",
-]
+text = "Macaw's Roofs: birçok malzeme ve biçimde (düz, yüksek, alçak, üst ve tavan arası), birbirine uyarak gerçek bir çatı oluşturan çatı blokları."
 
 [quest.decoration.mcw_thatch]
 title = "Saz çatılı kulübe"
@@ -626,10 +622,7 @@ text = "Yedi Chipped tezgâhının hepsi."
 
 [quest.decoration.amendments]
 title = "Küçük dokunuşlar"
-text = [
-  "Amendments vanilla bloklara biraz daha fazlasını yaptırır: fenerler duvarlara asılır, mumlar kafaların üstüne konur,",
-  "sancaklar tavandan sarkar, saksılar da yukarıdan asılır. Bunlardan biri denenir.",
-]
+text = "Amendments vanilla bloklara biraz daha fazlasını yaptırır: fenerler duvarlara asılır, mumlar kafaların üstüne konur, sancaklar tavandan sarkar, saksılar da yukarıdan asılır. Bunlardan biri denenir."
 check = "Biri denendi"
 
 [quest.decoration.furnished]
@@ -686,10 +679,7 @@ text = "Cooking for Blockheads I: envanterdeki malzemelerle o anda yapılabilece
 
 [quest.kitchen.cfb_table]
 title = "Pişirme masası"
-text = [
-  "Pişirme masası mutfağın kalbidir.",
-  "Ona bağlı her Fridge, mutfak tezgahı ve mutfak dolabındaki malzemelerle yemek yapar.",
-]
+text = "Pişirme masası mutfağın kalbidir. Ona bağlı her Fridge, mutfak tezgahı ve mutfak dolabındaki malzemelerle yemek yapar."
 
 [quest.kitchen.cfb_fridge]
 title = "Fridge"
@@ -788,7 +778,7 @@ text = "Brewin' and Chewin' yemeklerinin hepsi yenir: konserveler, fermente yiye
 
 [quest.kitchen.bnc_drinks]
 title = "Bir kadeh daha"
-text = "Fıçının yaptığı on dört fermente içeceğin hepsi içilir. Bazıları için Nether'dan ya da okyanustan malzeme gerekir."
+text = "Fıçının yaptığı fermente içeceklerden on dördü içilir: Pirinç Şarabı ve Kombu Çayı dışında hepsi. Bazıları için Nether'dan ya da okyanustan malzeme gerekir."
 
 [quest.kitchen.rd_coffee]
 title = "Ama önce kahve"
@@ -842,7 +832,7 @@ text = [
 title = "Stuffed Hoglin"
 text = [
   "Raw Stuffed Hoglin: bir Hoglin Hide, iki Hoglin Loin, dört jambon, bir Crimson Fungus Colony ve bir Warped Fungus Colony.",
-  "Acı bir baharat, bir kızıl mantar ve iki Nether salatasıyla pişirilince bütün gruba yetecek bir ziyafet olur.",
+  "Tencerede acı bir baharat (Bullet Pepper, Pepper Powder ya da Blaze tozu), bir kızıl mantar ve iki Nether salatasıyla pişirilince bütün gruba yetecek bir ziyafet olur.",
 ]
 
 [quest.kitchen.ed_knife]
@@ -918,7 +908,7 @@ title = "Fotoğraf albümü"
 
 [quest.arts_music.flash]
 title = "Işıklar açık"
-text = "Karanlıkta flaş kullanılarak fotoğraf çekilir."
+text = "Karanlıkta, kameranın flaş yuvasına takılan bir Redstone lambasıyla fotoğraf çekilir."
 
 [quest.arts_music.selfie]
 title = "Spot ışığı"
@@ -1255,7 +1245,7 @@ text = "Dungeons and Taverns, vahşi doğaya hanlar kurar. Hancının verecek i�
 
 [quest.structures.tavern_quest]
 title = "Müesseseden"
-text = "Hanın görevlerinden biri tamamlanır."
+text = "Bir görev haritası için hanın haritacısıyla takas yapılır."
 loot_title = "Hancının teşekkürü"
 
 [quest.structures.outpost]
@@ -1345,7 +1335,7 @@ loot_title = "Malikanenin sırrı"
 
 [quest.structures.all_illager]
 title = "Illager avcısı"
-text = "Dungeons and Taverns modunun bildiği her tür illager yapısı bulunur."
+text = "Dungeons and Taverns modunun bildiği her tür illager ve cadı yapısı bulunur."
 
 [quest.structures.trail_ruins]
 title = "Trail Ruins"
@@ -1777,7 +1767,7 @@ text = "Çıkış geçidine konan dört End kristali ejderhayı geri getirir. Bo
 
 [chapter.aether]
 title = "Aether"
-subtitle = "Yüzen adalar, Moa'lar ve gökyüzünde üç zindan"
+subtitle = "Yüzen adalar, Moa'lar ve gökyüzünde dört zindan"
 
 [quest.aether.enter]
 title = "Düşmanca bir cennet"
@@ -1796,7 +1786,7 @@ text = "Holystone aletleriyle kazı yapılırken ara sıra Ambrosium düşer."
 
 [quest.aether.ambrosium]
 title = "Ambrosium"
-text = "Altar ve Freezer'ın yakıtıdır; çabucak can da yeniler."
+text = "Altar'ın yakıtıdır; çabucak can da yeniler."
 
 [quest.aether.altar]
 title = "Altar"
@@ -1811,7 +1801,7 @@ title = "Icestone"
 
 [quest.aether.accessories]
 title = "Takıp takıştırmak"
-text = "I tuşu, Aether'ın aksesuar yuvalarını açar: yüzükler, kolyeler, eldivenler ve pelerinler."
+text = "I tuşu, Aether'ın aksesuar yuvalarını açar: yüzükler, kolyeler, eldivenler ve pelerinler. Bu görev bir Ice Ring ya da Ice Pendant ister: Freezer'da dondurulmuş bir yüzük ya da kolye."
 
 [quest.aether.lore]
 title = "Bilgi güçtür"
@@ -1823,7 +1813,7 @@ text = "Bir Phyg eyerlenir ve gökyüzüne çıkılır."
 
 [quest.aether.moa_egg]
 title = "Moa yumurtası"
-text = "Moa'lar, Incubator'daki yumurtalardan çıkar. Tüyleri binicisini havada tutmaz ama süzülmeye yeter."
+text = "Moa'lar, Incubator'daki yumurtalardan çıkar. Binicisi olan bir Moa havada birkaç kez zıplar, sonra süzülerek iner."
 
 [quest.aether.black_moa]
 title = "En nadir Moa"
@@ -2039,9 +2029,9 @@ text = "Ezilen bazalt tuz verir. Musluk, tuzu lavla doldurarak sodyum katalizör
 [quest.space.titanium]
 title = "Titanyum"
 text = [
-  "Titanyum tetraklorür: üç rutil, bir sodyum katalizörü, bir çinko külçesi ve karbon (ısı üzerinde sıkıştırılmış kömür), süper ısıtılmış bir blaze ocağı üzerinde karıştırılır.",
+  "Titanyum tetraklorür: üç rutil, bir sodyum katalizörü, bir çinko külçesi ve karbon gazı (ısı üzerinde sıkıştırılmış kömür), süper ısıtılmış bir blaze ocağı üzerinde karıştırılır.",
   "Lavla doldurulup preslenen, ardından titanyum tetraklorürle doldurulup yeniden preslenen ve en son suyla doldurulan sağlam levha, titanyum külçesine dönüşür.",
-  "Her gezegende titanyum cevheri de bulunur.",
+  "Ay'da, Mars'ta, Venüs'te ve Merkür'de titanyum cevheri de bulunur.",
 ]
 
 [quest.space.atlas]
@@ -2081,7 +2071,7 @@ text = [
 [quest.space.fuel]
 title = "Roket yakıtı"
 text = [
-  "Biyo-yakıt: kurutulmuş su yosunu ve kemik tozu, ısı üzerinde sıkıştırılır. Hidrojen, sıvı hidrojen, hidrokarbon ve metan da yanar; en çok enerjiyi metan taşır.",
+  "Biyo-yakıt: kurutulmuş su yosunu ve kemik tozu, ısı üzerinde sıkıştırılır. Hidrojen gazı, sıvı hidrojen, sıvı hidrokarbon ve metan da yanar; en çok enerjiyi metan taşır.",
   "Bir yolculuğun harcadığı yakıt, mesafeye ve iki uçtaki yer çekimine bağlıdır.",
 ]
 
@@ -2265,7 +2255,7 @@ title = "Pirinç kasa"
 
 [quest.create.precision]
 title = "Hassas mekanizma"
-text = "Sıralı bir işlemle yapılır: bir kayış üzerinde konuşlandırıcı ve pres. JEI'deki inceleme sahnesi bunu adım adım gösterir."
+text = "Bir kayış üzerinde yapılır: konuşlandırıcılar bir altın levhaya beş kez üst üste bir dişli, bir büyük dişli ve bir demir parçası ekler. JEI bütün sırayı gösterir."
 
 [quest.create.deployer]
 title = "Konuşlandırıcı"
@@ -2278,7 +2268,7 @@ title = "Mekanik kol"
 title = "Mekanik imalatçılar"
 
 [quest.create.steam_engine]
-title = "Tam yol ileri"
+title = "Buhar motoru"
 text = "Akışkan tankından bir kazan, su ve ısı. Motor tankın üzerine oturur."
 
 [quest.create.steam_maxed]
@@ -2328,7 +2318,7 @@ title = "Paketler"
 text = "Create'in lojistiği: paketleyiciler, üs içinde gönderilecek eşyaları kartona sarar."
 
 [quest.create.frogport]
-title = "Vırakport"
+title = "Paketçi Vırakport"
 
 [quest.create.stock_ticker]
 title = "Stok gösterici"
@@ -2491,12 +2481,12 @@ title = "Pickarang"
 text = "Fırlatılan bir kazma. Kırdığı şeyle birlikte geri döner."
 
 [quest.quark.flamerang]
-title = "Flamerang"
+title = "Flamarang"
 text = "Nether sürümü, netheritle yapılır."
 
 [quest.quark.seed_pouch]
 title = "Seed Pouch"
-text = "Tek bir türden çok sayıda tohum taşır ve koca bir sırayı tek seferde eker."
+text = "Tek bir türden çok sayıda tohum taşır ve 3x3'lük bir alanı tek seferde eker."
 
 [quest.quark.bottled_cloud]
 title = "Cloud in a Bottle"
@@ -2524,7 +2514,7 @@ text = "Zindan sandıklarından çıkan Ancient Tome'lar bir büyüyü olağan e
 
 [quest.quark.runes]
 title = "Renkli Runic Etching'ler"
-text = "Bir eşyanın büyü parıltısının rengi değiştirilir."
+text = "Demirci masasında bir Runic Etching demirci şablonu ve bir boya, büyülü bir eşyanın parıltısının rengini değiştirir."
 
 [quest.quark.shiba]
 title = "Shiba"
@@ -2532,7 +2522,7 @@ text = "Shiba'lar dağlarda yaşar. Evcilleştirilmiş bir Shiba, okları sahibi
 
 [quest.quark.foxhound]
 title = "Foxhound"
-text = "Foxhound'lar Nether'da dolaşır. Kömürle evcilleştirilir ve ocakları sıcak tutar."
+text = "Foxhound'lar Nether'da dolaşır. Yalnızca Ateş Direnci etkisi altındayken kömürle evcilleştirilir ve ocakları sıcak tutar."
 
 [quest.quark.crab]
 title = "Kovada Crab"
@@ -2567,7 +2557,7 @@ text = "Kendisini taşıyana inanır."
 
 [quest.quark.beacon_redirect]
 title = "Işığı bükmek"
-text = "Bir fener ışını, açılı yerleştirilmiş renkli camla başka yöne çevrilir."
+text = "Bir fener ışını, yoluna konan bir Corundum Cluster ile başka yöne çevrilir."
 
 [quest.quark.rainbow]
 title = "Rengârenk giyinmek"
@@ -2642,7 +2632,7 @@ title = "Döner tabla"
 
 [quest.supplementaries.soap]
 title = "Pırıl pırıl"
-text = "Soap, eşyaların ve koyunların boyasını çıkarır."
+text = "Soap, eşyaların ve koyunların boyasını çıkarır. Bu görev için bir parçası yenir."
 
 [quest.supplementaries.goblet]
 title = "Kadeh"
@@ -2686,7 +2676,7 @@ title = "Ferrous Wroughtnaut"
 text = "Baltasından kaçınılır, balta saplanıp kaldığında da sırtına vurulur."
 
 [quest.mowzies_mobs.wrought_axe]
-title = "Dövme demir balta"
+title = "Axe of a Thousand Metals"
 
 [quest.mowzies_mobs.grove]
 title = "Umvuthana korusu"
@@ -2989,8 +2979,7 @@ subtitle = "Daha fazla ganimet için bosslar yeniden yenilir"
 [quest.boss_rematches.hall]
 title = "Şampiyonlar salonu"
 text = [
-  "Buradaki her boss ile yeniden dövüşülebilir. Her dövüş, boss kendi bölümünde bir kez yenildikten sonra açılır,",
-  "ödül talep edildikten bir iki gün sonra da yenilenir.",
+  "Buradaki her boss ile yeniden dövüşülebilir. Her dövüş, boss kendi bölümünde bir kez yenildikten sonra açılır, ödül talep edildikten bir iki gün sonra da yenilenir.",
   "Ejderha, çıkış geçidine dört End kristali konunca geri gelir. Cataclysm bosslarının çoğu kendi sunaklarında yeniden çağrılabilir.",
 ]
 check = "Gelsinler bakalım"
@@ -3087,7 +3076,7 @@ text = [
   "Bazı geceler ay değişir; ay doğarken bu, sohbette duyurulur.",
   "Blood Moon: ölümsüzler akın eder ve uyumak mümkün olmaz. Harvest Moon: ekinler daha fazla ürün verir.",
   "Blue Moon: şans yaver gider; büyüleme ve örs daha ucuza gelir, tecrübe de daha hızlı kazanılır.",
-  "Super Moon: her yer balçık dolar. Ayrıca her ayın daha nadir görülen bir \"Super\" sürümü vardır.",
+  "Super Moon: her yer balçık dolar. Blood Moon, Harvest Moon ve Blue Moon'un ayrıca daha nadir görülen birer \"Super\" sürümü vardır.",
   "Bu görevler tekrar tekrar gelir: olay her yaşandığında ilgili görev işaretlenir.",
 ]
 check = "Gözler gökyüzünde"
@@ -3210,7 +3199,7 @@ text = "Aynı anda bütün iksir etkilerine sahip olmak gerekir."
 
 [quest.collections.fish_world]
 title = "Dünyanın balıkları"
-text = "Her biyomun kendine özgü balıkları vardır. Bunlar nehirlerde, bataklıklarda, yağmur ormanlarında, çöllerde ve denizlerde tutulur."
+text = "Her biyomun kendine özgü balıkları vardır. Bunlar nehirlerde, bataklıklarda, yağmur ormanlarında ve denizlerde tutulur."
 
 [quest.collections.wildlife_photos]
 title = "Yaban hayatı arşivcisi"

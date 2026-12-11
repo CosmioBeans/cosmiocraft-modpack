@@ -1,5 +1,5 @@
 title = "The Aether"
-subtitle = "Floating islands, moas and three sky dungeons"
+subtitle = "Floating islands, moas and four sky dungeons"
 icon = "aether:blue_aercloud"
 xp = 75
 
@@ -32,7 +32,7 @@ item = "aether:holystone_pickaxe"
 key = "ambrosium"
 title = "Ambrosium"
 needs = "holystone"
-text = "Fuel for the altar and freezer, and a quick heal."
+text = "Fuel for the altar, and a quick heal."
 item = "aether:ambrosium_shard*16"
 
 [[quest]]
@@ -60,7 +60,7 @@ advancement = "aether:icestone"
 key = "accessories"
 title = "Accessorised"
 needs = "zanite"
-text = "I opens the Aether's accessory slots: rings, pendants, gloves and capes."
+text = "The I key opens the Aether's accessory slots: rings, pendants, gloves and capes. This quest wants an ice ring or ice pendant, made by freezing a ring or pendant in a freezer."
 advancement = "aether:ice_accessory"
 
 [[quest]]
@@ -82,7 +82,7 @@ advancement = "aether:mount_phyg"
 key = "moa_egg"
 title = "Moa egg"
 needs = "enter"
-text = "Moas hatch from eggs in an incubator. Their feathers can't carry a rider up, but they do glide."
+text = "Moas hatch from eggs in an incubator. A moa with a rider jumps several times in mid air, then glides down."
 advancement = "aether:incubate_moa"
 
 [[quest]]
@@ -271,7 +271,7 @@ needs = ["brass_dungeon", "gold_dungeon"]
 optional = true
 text = [
   "The Slider, the Eye of the Storm, the Valkyrie Queen and the Sun Spirit, each defeated without taking a hit.",
-  "Flawless wins also drop the slider eye, the medal of honor and the sun core.",
+  "Flawless wins also drop the Eye Of The Slider, the Medal of Honor and the Sun Core.",
 ]
 advancement = "deep_aether:aether_champion"
 xp_levels = 15

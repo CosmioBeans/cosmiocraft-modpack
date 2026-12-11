@@ -31,7 +31,7 @@ text = [
   "Ta księga prowadzi przez cały modpack: każdy mod ma swój rozdział albo kilka zadań.",
   "Otwiera się ją skrótem Alt+J albo przyciskiem z książką w ekwipunku.",
   "",
-  "Zadania zaliczają się same, gdy zrobi się to, czego wymagają. Potem przyciskiem Claim odbiera się nagrodę.",
+  "Zadania zaliczają się same, gdy zrobi się to, czego wymagają. Potem każdą nagrodę odbiera się kliknięciem.",
   "Postęp w zadaniach jest wspólny dla całej drużyny, a nagrody każdy gracz odbiera osobno.",
   "Rozdziały z grupy „Zawsze jest coś do zrobienia” wracają raz po raz.",
 ]
@@ -443,7 +443,7 @@ text = [
 title = "Poziomy magazynów"
 text = [
   "Ulepszenia poziomu podnoszą postawioną skrzynię lub beczkę na wyższy poziom: miedziany, żelazny, złoty, diamentowy i netherytowy.",
-  "Skrzynię lub beczkę można też ulepszyć w siatce wytwarzania, otaczając ją ośmioma sztabkami żelaza, potem złota, potem diamentami; na poziom netherytowy wystarczy jedna sztabka netherytu.",
+  "Skrzynię lub beczkę można też ulepszyć w siatce wytwarzania, otaczając ją ośmioma sztabkami miedzi, potem czterema sztabkami żelaza, potem ośmioma sztabkami złota, a potem ośmioma diamentami; na poziom netherytowy wystarczy jedna sztabka netherytu. Osiem sztabek żelaza pozwala pominąć poziom miedziany.",
 ]
 
 [quest.storage_travel.storage_stack]
@@ -546,8 +546,7 @@ subtitle = "Krzesła, kuchnie, okna, dachy i nowy wygląd bloków z podstawowej 
 [quest.decoration.start]
 title = "Urządzić się"
 text = [
-  "Cztery mody z meblami (Handcrafted, Macaw's Furniture, Windows i Roofs, Another Furniture), warsztaty z Chipped,",
-  "które dają blokom z podstawowej gry nowy wygląd, oraz drobne usprawnienia z Amendments.",
+  "Pięć modów z meblami (Handcrafted, Another Furniture oraz Macaw's Furniture, Windows i Roofs), warsztaty z Chipped, które dają blokom z podstawowej gry nowy wygląd, oraz drobne usprawnienia z Amendments.",
   "",
   "Większość mebli występuje we wszystkich rodzajach drewna. Te zadania wymagają dębu, ale budować można z dowolnego drewna.",
   "Żeby zobaczyć wszystko, co dodaje dany mod, wystarczy wpisać @ i jego nazwę w wyszukiwarce JEI: @handcrafted, @macaw, @another.",
@@ -592,10 +591,7 @@ text = "Kamienne okna zwieńczone łukiem, do zamku albo kościoła."
 
 [quest.decoration.mcw_roof]
 title = "Porządny dach"
-text = [
-  "Macaw's Roofs: bloki dachowe z wielu materiałów i w wielu kształtach (zwykłe, strome, niższe, szczytowe i poddaszowe),",
-  "które łączą się w prawdziwy dach.",
-]
+text = "Macaw's Roofs: bloki dachowe z wielu materiałów i w wielu kształtach (zwykłe, strome, niższe, szczytowe i poddaszowe), które łączą się w prawdziwy dach."
 
 [quest.decoration.mcw_thatch]
 title = "Chata pod strzechą"
@@ -627,10 +623,7 @@ text = "Komplet siedmiu warsztatów z Chipped."
 
 [quest.decoration.amendments]
 title = "Drobne szczegóły"
-text = [
-  "Amendments pozwala blokom z podstawowej gry na trochę więcej: latarnie wiszą na ścianach, świece stoją na czaszkach,",
-  "sztandary zwisają z sufitów, a doniczki można podwieszać. Warto wypróbować któreś z nich.",
-]
+text = "Amendments pozwala blokom z podstawowej gry na trochę więcej: latarnie wiszą na ścianach, świece stoją na czaszkach, sztandary zwisają z sufitów, a doniczki można podwieszać. Warto wypróbować któreś z nich."
 check = "Wypróbowane"
 
 [quest.decoration.furnished]
@@ -687,10 +680,7 @@ text = "Cooking for Blockheads I: pokazuje jedzenie, które da się przyrządzi�
 
 [quest.kitchen.cfb_table]
 title = "Cooking Table"
-text = [
-  "Cooking Table to serce kuchni: gotuje ze składników zgromadzonych w każdym podłączonym do niego bloku Fridge, Kitchen Counter",
-  "i Kitchen Cabinet.",
-]
+text = "Cooking Table to serce kuchni: gotuje ze składników zgromadzonych w każdym podłączonym do niego bloku Fridge, Kitchen Counter i Kitchen Cabinet."
 
 [quest.kitchen.cfb_fridge]
 title = "Fridge"
@@ -789,7 +779,7 @@ text = "Zjeść każde danie z Brewin' and Chewin': przetwory, potrawy fermentow
 
 [quest.kitchen.bnc_drinks]
 title = "Problem z procentami"
-text = "Wypić każdy z czternastu fermentowanych napojów z Keg. Niektóre wymagają składników z Netheru albo z oceanu."
+text = "Wypić czternaście fermentowanych napojów z Keg: wszystkie oprócz Rice Wine i Kombucha. Niektóre wymagają składników z Netheru albo z oceanu."
 
 [quest.kitchen.rd_coffee]
 title = "Ale najpierw kawa"
@@ -843,7 +833,7 @@ text = [
 title = "Stuffed Hoglin"
 text = [
   "Raw Stuffed Hoglin: Hoglin Hide, dwa Hoglin Loin, cztery szynki, Crimson Fungus Colony i Warped Fungus Colony.",
-  "Przyrządzony z ostrą przyprawą, szkarłatnym grzybem i dwiema netherowymi sałatkami staje się ucztą dla drużyny.",
+  "Przyrządzony w garnku z ostrą przyprawą (Bullet Pepper, Pepper Powder lub płomiennym proszkiem), szkarłatnym grzybem i dwiema netherowymi sałatkami staje się ucztą dla drużyny.",
 ]
 
 [quest.kitchen.ed_knife]
@@ -919,7 +909,7 @@ title = "Album fotograficzny"
 
 [quest.arts_music.flash]
 title = "Czas rzucić na to nowe światło"
-text = "Zrobić zdjęcie w ciemności z lampą błyskową."
+text = "Zrobić zdjęcie w ciemności z lampą redstone w gnieździe lampy błyskowej aparatu."
 
 [quest.arts_music.selfie]
 title = "W świetle reflektorów"
@@ -1256,7 +1246,7 @@ text = "Dungeons and Taverns stawia karczmy na odludziu. Karczmarz ma robotę dl
 
 [quest.structures.tavern_quest]
 title = "Na koszt firmy"
-text = "Wykonać jedno z zadań karczmy."
+text = "Pohandlować z kartografem z karczmy, żeby dostać mapę zadania."
 loot_title = "Wdzięczność karczmarza"
 
 [quest.structures.outpost]
@@ -1346,7 +1336,7 @@ loot_title = "Sekret rezydencji"
 
 [quest.structures.all_illager]
 title = "Łowca złosadników"
-text = "Znaleźć każdy rodzaj budowli złosadników, jaki zna Dungeons and Taverns."
+text = "Znaleźć każdy rodzaj budowli złosadników i wiedźm, jaki zna Dungeons and Taverns."
 
 [quest.structures.trail_ruins]
 title = "Ruiny szlaku"
@@ -1717,7 +1707,7 @@ check = "Portal do Endu znaleziony"
 title = "To już jest koniec?"
 text = [
   "Przejść przez portal. YUNG's Better End Island przebudowuje wyspę smoka, razem z wieżami.",
-  "Przydadzą się bloki, łuk i powolne opadanie.",
+  "Przydadzą się bloki, łuk i mikstury powolnego opadania.",
 ]
 
 [quest.the_end.dragon]
@@ -1778,7 +1768,7 @@ text = "Cztery kryształy Endu na portalu wyjściowym przywołują smoka z powro
 
 [chapter.aether]
 title = "Aether"
-subtitle = "Latające wyspy, moa i trzy podniebne lochy"
+subtitle = "Latające wyspy, moa i cztery podniebne lochy"
 
 [quest.aether.enter]
 title = "Wrogi raj"
@@ -1797,7 +1787,7 @@ text = "Przy kopaniu świętokamiennymi narzędziami czasem wypada ambrozjum."
 
 [quest.aether.ambrosium]
 title = "Ambrozjum"
-text = "Paliwo do ołtarza i zamrażarki (Freezer), a do tego szybkie leczenie."
+text = "Paliwo do ołtarza, a do tego szybkie leczenie."
 
 [quest.aether.altar]
 title = "Ołtarz do zaklinania"
@@ -1812,7 +1802,7 @@ title = "Lodokamień"
 
 [quest.aether.accessories]
 title = "Akcesoria"
-text = "Klawisz I otwiera sloty na akcesoria z Aetheru: pierścienie, wisiory, rękawice i peleryny."
+text = "Klawisz I otwiera sloty na akcesoria z Aetheru: pierścienie, wisiory, rękawice i peleryny. Potrzebny jest lodowy pierścień albo lodowy wisior, czyli pierścień albo wisior zamrożony w zamrażarce (Freezer)."
 
 [quest.aether.lore]
 title = "Lektura obowiązkowa"
@@ -1824,7 +1814,7 @@ text = "Osiodłać śwynię i wzbić się w powietrze."
 
 [quest.aether.moa_egg]
 title = "Jajo moa"
-text = "Moa wykluwają się z jaj w inkubatorze. Ich pióra nie utrzymają jeźdźca w powietrzu, ale pozwalają szybować."
+text = "Moa wykluwają się z jaj w inkubatorze. Moa z jeźdźcem skacze kilka razy w powietrzu, a potem szybuje w dół."
 
 [quest.aether.black_moa]
 title = "Najrzadszy moa"
@@ -2042,7 +2032,7 @@ title = "Tytan"
 text = [
   "Titanium Tetrachloride: trzy Rutile Concentrate, Sodium Catalyst, sztabka cynku i Carbon Gas (węgiel prasowany z podgrzewaniem), zmieszane nad silnie podgrzanym płomiennym palnikiem.",
   "Twardy arkusz napełniony lawą, wytłoczony, napełniony Titanium Tetrachloride, wytłoczony ponownie i napełniony wodą staje się Titanium Ingot.",
-  "Każda planeta ma też rudę tytanu.",
+  "Księżyc, Mars, Wenus i Merkury mają też rudę tytanu.",
 ]
 
 [quest.space.atlas]
@@ -2082,7 +2072,7 @@ text = [
 [quest.space.fuel]
 title = "Paliwo rakietowe"
 text = [
-  "Biofuel: suszony wodorost i mączka kostna, prasowane z podgrzewaniem. Palą się też wodór, ciekły wodór (Liquid Hydrogen), węglowodory (Hydrocarbon) i metan (Methane); najwięcej energii ma metan.",
+  "Biofuel: suszony wodorost i mączka kostna, prasowane z podgrzewaniem. Palą się też wodór (Hydrogen Gas), ciekły wodór (Liquid Hydrogen), ciekłe węglowodory (Liquid Hydrocarbons) i metan (Methane); najwięcej energii ma metan.",
   "Ilość paliwa na podróż zależy od odległości i od grawitacji na obu końcach trasy.",
 ]
 
@@ -2266,7 +2256,7 @@ title = "Mosiężna obudowa"
 
 [quest.create.precision]
 title = "Precyzyjny mechanizm"
-text = "Powstaje sekwencyjnie: aplikator i prasa nad taśmociągiem. Szczegóły pokazuje analiza w JEI."
+text = "Powstaje na taśmociągu: aplikatory dodają do arkusza złota koło zębate, duże koło zębate i bryłkę żelaza, pięć razy z rzędu. Całą sekwencję pokazuje JEI."
 
 [quest.create.deployer]
 title = "Aplikator"
@@ -2279,7 +2269,7 @@ title = "Mechaniczne ramię"
 title = "Mechaniczne stoły rzemieślnicze"
 
 [quest.create.steam_engine]
-title = "Cała para naprzód"
+title = "Silnik parowy"
 text = "Kocioł ze zbiorników, woda i ciepło. Silnik stoi na zbiorniku."
 
 [quest.create.steam_maxed]
@@ -2497,7 +2487,7 @@ text = "Wersja z Netheru, zrobiona z netherytu."
 
 [quest.quark.seed_pouch]
 title = "Sakiewka nasion"
-text = "Mieści dużo nasion jednego rodzaju i sadzi cały rząd naraz."
+text = "Mieści dużo nasion jednego rodzaju i sadzi naraz obszar 3x3."
 
 [quest.quark.bottled_cloud]
 title = "Chmura w butelce"
@@ -2525,7 +2515,7 @@ text = "Starożytne księgi ze skrzyń w lochach podnoszą zaklęcie ponad jego 
 
 [quest.quark.runes]
 title = "Kolorowe runy"
-text = "Zmienić kolor poświaty zaklęcia na przedmiocie."
+text = "Na stole kowalskim szablon kowalski Runic Etching i barwnik zmieniają kolor poświaty zaklętego przedmiotu."
 
 [quest.quark.shiba]
 title = "Shiba inu"
@@ -2533,7 +2523,7 @@ text = "Shiba inu żyją w górach. Oswojony shiba inu przynosi wystrzelone strz
 
 [quest.quark.foxhound]
 title = "Lisi ogar"
-text = "Lisie ogary przemierzają Nether. Oswaja się je węglem; utrzymują ciepło w piecach."
+text = "Lisie ogary przemierzają Nether. Oswaja się je węglem, ale tylko pod wpływem Ognioodporności; oswojone utrzymują ciepło w piecach."
 
 [quest.quark.crab]
 title = "Krab w wiadrze"
@@ -2568,7 +2558,7 @@ text = "Wierzy w każdego."
 
 [quest.quark.beacon_redirect]
 title = "Zagiąć światło"
-text = "Zmienić kierunek promienia magicznej latarni kolorowym szkłem ustawionym pod kątem."
+text = "Zmienić kierunek promienia magicznej latarni skupiskiem korundu postawionym na jego drodze."
 
 [quest.quark.rainbow]
 title = "We wszystkich kolorach"
@@ -2643,7 +2633,7 @@ title = "Stół obrotowy"
 
 [quest.supplementaries.soap]
 title = "Czyste jak łza"
-text = "Mydło zmywa barwnik z przedmiotów, a także z owiec."
+text = "Mydło zmywa barwnik z przedmiotów, a także z owiec. To zadanie wymaga zjedzenia kawałka."
 
 [quest.supplementaries.goblet]
 title = "Kielich"
@@ -2764,7 +2754,7 @@ title = "Ender Guardian"
 loot_title = "Łupy z cytadeli"
 
 [quest.cataclysm.find_blacksmith]
-title = "Kuźnia dusz"
+title = "Soul Forge"
 text = "Kuźnia w Netherze, a przy niej pracuje coś ogromnego."
 
 [quest.cataclysm.monstrosity]
@@ -2990,8 +2980,7 @@ subtitle = "Ponowne walki o kolejne łupy"
 [quest.boss_rematches.hall]
 title = "Sala mistrzów"
 text = [
-  "Z każdym bossem z tego rozdziału można walczyć ponownie. Każda walka odblokowuje się po pierwszym zwycięstwie nad bossem w jego własnym rozdziale,",
-  "a odnawia się dzień lub dwa po odebraniu nagrody.",
+  "Z każdym bossem z tego rozdziału można walczyć ponownie. Każda walka odblokowuje się po pierwszym zwycięstwie nad bossem w jego własnym rozdziale, a odnawia się dzień lub dwa po odebraniu nagrody.",
   "Smok wraca po ustawieniu czterech kryształów Endu na portalu wyjściowym. Większość bossów z Cataclysm można ponownie przywołać przy ich ołtarzu.",
 ]
 check = "Czas na rewanż"
@@ -3088,7 +3077,7 @@ text = [
   "Niektórych nocy księżyc się zmienia, a czat informuje, kiedy wschodzi.",
   "Blood Moon: roi się od nieumarłych i nie da się spać. Harvest Moon: uprawy dają więcej plonów.",
   "Blue Moon: przynosi szczęście; zaklinanie i kowadła kosztują mniej, a doświadczenia przybywa szybciej.",
-  "Super Moon: wszędzie szlamy. Każde z tych wydarzeń ma też rzadszą wersję „super”.",
+  "Super Moon: wszędzie szlamy. Blood Moon, Harvest Moon i Blue Moon mają też rzadszą wersję „super”.",
   "Te zadania wracają: odpowiednie zadanie odhacza się za każdym razem, gdy dane wydarzenie nastąpi.",
 ]
 check = "Niebo pod obserwacją"
@@ -3211,7 +3200,7 @@ text = "Znaleźć się naraz pod działaniem wszystkich efektów mikstur."
 
 [quest.collections.fish_world]
 title = "Ryby świata"
-text = "Każdy biom ma własne ryby. Te łowi się w rzekach, na bagnach, w dżungli, na pustyniach i w morzach."
+text = "Każdy biom ma własne ryby. Te łowi się w rzekach, na bagnach, w dżungli i w morzach."
 
 [quest.collections.wildlife_photos]
 title = "Archiwista dzikiej przyrody"
