@@ -1,0 +1,127 @@
+# The common works: one server-wide goal, made of a few goals that each keep a shared total.
+#
+# Every hand-in quest adds its count to a fake score holder on the scoreboard objective cc_works, which the CosmioCraft
+# server mod creates at start and watches to announce milestones in chat. The quests never create the objective.
+# The contract with the server mod: one holder per goal, #<goal> (lowercase letters and _), and a
+# [[quest.command]] running /scoreboard players add #<goal> cc_works <n>, with team, elevate_perms and silent set.
+# Renaming a holder splits its total: keep these names.
+#
+#   #casings     andesite casings          32 per hand-in
+#   #titanium    titanium ingots            8 per hand-in
+#   #meals       Delight meals             12 per hand-in (4 of each of 3)
+#   #holystone   holystone bricks          64 per hand-in
+#   #echo_logs   echo logs                 32 per hand-in
+
+title = "Common works"
+subtitle = "One goal shared by everyone on the server"
+icon = "minecraft:bell"
+xp = 50
+
+[[quest]]
+key = "works"
+title = "The common works"
+needs = "welcome:welcome"
+shape = "gear"
+size = 1.5
+text = [
+  "The common works are one goal for everyone on the server, whatever their party and whenever they play.",
+  "Each quest here takes its goods with the Submit button and adds them to its goal's shared total. Every hand-in counts toward the same total, from any player.",
+  "The server announces each milestone in chat.",
+  "A hand-in can be done again 30 minutes after its reward is claimed. Besides adding to the total, each one gives a little XP and a few fireworks.",
+]
+check = "I've read this"
+
+[[quest]]
+key = "casings"
+title = "Andesite casings"
+needs = ["works", "create:andesite_casing"]
+repeat = true
+cooldown = "30m"
+text = "Andesite alloy used on a stripped log or stripped wood makes andesite casing. Each hand-in of 32 adds 32 to the casings total."
+item = "create:andesite_casing*32"
+consume = true
+xp = 50
+give = "minecraft:firework_rocket*3"
+
+[[quest.command]]
+run = "/scoreboard players add #casings cc_works 32"
+title = "Adds 32 to the casings total"
+team = true
+elevate_perms = true
+silent = true
+
+[[quest]]
+key = "titanium"
+title = "Titanium"
+needs = ["works", "space:titanium"]
+repeat = true
+cooldown = "30m"
+text = "Titanium ingots, made from rutile on Earth or from the titanium ore every planet has. Each hand-in of 8 adds 8 to the titanium total."
+item = "northstar:titanium_ingot*8"
+consume = true
+xp = 50
+give = "minecraft:firework_rocket*3"
+
+[[quest.command]]
+run = "/scoreboard players add #titanium cc_works 8"
+title = "Adds 8 to the titanium total"
+team = true
+elevate_perms = true
+silent = true
+
+[[quest]]
+key = "meals"
+title = "Meals for the crew"
+needs = ["works", "farming_food:cooking_pot"]
+repeat = true
+cooldown = "30m"
+text = "Four each of pasta with meatballs (Farmer's Delight), fish and chips (Cultural Delights) and fried chicken (Rustic Delight). Each hand-in adds 12 to the meals total."
+items = ["farmersdelight:pasta_with_meatballs*4", "culturaldelights:fish_and_chips*4", "rusticdelight:fried_chicken*4"]
+consume = true
+xp = 50
+give = "minecraft:firework_rocket*3"
+
+[[quest.command]]
+run = "/scoreboard players add #meals cc_works 12"
+title = "Adds 12 to the meals total"
+team = true
+elevate_perms = true
+silent = true
+
+[[quest]]
+key = "holystone"
+title = "Holystone bricks"
+needs = ["works", "aether:holystone"]
+repeat = true
+cooldown = "30m"
+text = "Four holystone make four holystone bricks. Each hand-in of 64 adds 64 to the holystone bricks total."
+item = "aether:holystone_bricks*64"
+consume = true
+xp = 50
+give = "minecraft:firework_rocket*3"
+
+[[quest.command]]
+run = "/scoreboard players add #holystone cc_works 64"
+title = "Adds 64 to the holystone bricks total"
+team = true
+elevate_perms = true
+silent = true
+
+[[quest]]
+key = "echo_logs"
+title = "Echo logs"
+needs = ["works", "otherside:echoing_forest"]
+repeat = true
+cooldown = "30m"
+text = "Echo trees grow in the Otherside's echoing forest. Each hand-in of 32 adds 32 to the echo logs total."
+item = "deeperdarker:echo_log*32"
+consume = true
+xp = 50
+give = "minecraft:firework_rocket*3"
+
+[[quest.command]]
+run = "/scoreboard players add #echo_logs cc_works 32"
+title = "Adds 32 to the echo logs total"
+team = true
+elevate_perms = true
+silent = true

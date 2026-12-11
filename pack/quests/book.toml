@@ -21,7 +21,7 @@ chapters = ["stone_age", "farming_food", "building", "storage_travel", "gear_com
 [[group]]
 key = "home"
 title = "Home life"
-chapters = ["decoration", "kitchen", "arts_music", "dogs", "fishing"]
+chapters = ["decoration", "kitchen", "arts_music", "dogs", "fishing", "neighbors"]
 
 [[group]]
 key = "exploration"
@@ -41,4 +41,4 @@ chapters = ["create", "quark", "supplementaries", "mowzies_mobs", "cataclysm"]
 [[group]]
 key = "ongoing"
 title = "Always something to do"
-chapters = ["bounties", "bounty_boards", "boss_rematches", "lunar_events", "collections", "supply_runs"]
+chapters = ["bounties", "bounty_boards", "boss_rematches", "lunar_events", "collections", "supply_runs", "common_works"]
