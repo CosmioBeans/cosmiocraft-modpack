@@ -1,0 +1,3187 @@
+# The quest book in Turkish (tr_tr). Text that never addresses the reader (no sen or siz, no imperatives): the
+# impersonal passive (-ılır, -ilir), verbal nouns. Item, block and mob names as the game shows them in Turkish; names
+# the game has only in English stay in English. tools/build-quests.py explains the format; a text left out shows in
+# English.
+#
+# Terms: quest: görev ... quest book: görev kitabı ... chapter: bölüm ... party: grup ... reward: ödül
+#   claim (a reward): talep etmek ... submit: göndermek ... loot: ganimet ... boss: boss ... mob: yaratık
+#   advancement: başarım ... dungeon: zindan ... bounty (Bountiful): ödül görevi ... bounty board: ödül panosu
+#   supply run: tedarik seferi ... land claims: sahiplenilmiş chunk'lar
+
+title = "CosmioCraft"
+
+[group]
+start = "İlk adımlar"
+survival = "Hayatta kalma"
+home = "Ev hayatı"
+exploration = "Keşif"
+dimensions = "Diğer dünyalar"
+mods = "Büyük modlar"
+ongoing = "Her zaman yapacak bir şey var"
+
+[chapter.welcome]
+title = "Giriş"
+subtitle = "Başlangıç noktası: kitap, gruplar ve mod paketinin yardımcıları nasıl çalışır"
+
+[quest.welcome.welcome]
+title = "Burası CosmioCraft"
+subtitle = "Önce bu okunur"
+text = [
+  "Bu kitap bütün mod paketini baştan sona gezer: her modun bir bölümü ya da birkaç görevi vardır.",
+  "Kitap Alt+J ile ya da envanterdeki kitap düğmesiyle açılır.",
+  "",
+  "Görevler, istenen şey yapılınca kendiliğinden tamamlanır. Ardından ödül talep edilir.",
+  "İlerleme grupla paylaşılır; her oyuncu kendi ödülünü talep eder.",
+  "\"Her zaman yapacak bir şey var\" grubundaki bölümler tekrar tekrar geri gelir.",
+]
+check = "Okundu"
+
+[quest.welcome.party]
+title = "Bir gruba katılmak"
+text = [
+  "Grup ekranından (Alt+' ya da /ftbteams) bir grup kurulur ya da bir gruba katılınır.",
+  "Grup görev ilerlemesini paylaşır; grubun sahiplenilmiş chunk'ları da herkesin yapılarını korur.",
+]
+check = "Bir grupta (ya da tek başına oynanıyor)"
+
+[quest.welcome.claim]
+title = "Üssü sahiplenmek"
+text = [
+  "' tuşu sahiplenme menüsünü açar; chunk'lar doğrudan dünya haritasında (M) da sahiplenilebilir.",
+  "Sahiplenilmiş chunk'larda yalnızca sahiplenen oyuncu ve grubu inşa edebilir ya da sandık açabilir.",
+]
+check = "Üssün çevresindeki chunk'lar sahiplenildi"
+
+[quest.welcome.map]
+title = "Yön bulmak"
+text = [
+  "M dünya haritasını açar. U işaretleri listeler, Alt+U ise yeni bir işaret oluşturur.",
+  "Üsse konan bir işaretle eve giden yol her zaman bulunur.",
+]
+check = "Evde bir işaret kondu"
+
+[quest.welcome.look_it_up]
+title = "Bakıp öğrenmek"
+text = [
+  "Envanterin yanındaki eşya listesi JEI'dir: bir eşyanın üzerinde R tarifini, U ise nerede kullanıldığını gösterir.",
+  "Jade, bakılan bloğun ya da yaratığın adını gösterir. AppleSkin bir yiyeceğin ne kadar doyurduğunu gösterir.",
+  "İmleç bir büyülü kitabın üzerine getirilince her büyünün ne işe yaradığı okunur.",
+]
+check = "Bir tarife bakıldı"
+
+[quest.welcome.talk]
+title = "Merhaba demek"
+text = [
+  "Yakındakilerle sesli sohbet: konuşmak için Z basılı tutulur, V ses menüsünü açar, N mikrofonu susturur.",
+  "X'e kısaca basılınca arkadaşlar için bir nokta işaretlenir; X basılı tutulunca ping çarkı açılır.",
+]
+check = "Bir arkadaşla konuşuldu ya da ona ping atıldı"
+
+[quest.welcome.emotes]
+title = "El sallamak"
+text = [
+  "Emotecraft'ın ifade çarkı, çevredeki herkesin görebildiği ifadeler oynatır. Tuşu Ayarlar > Kontroller menüsündedir.",
+  "Quark, sohbet ekranındaki bir düğmenin ardında birkaç ifade daha sunar.",
+]
+check = "Birine el sallandı"
+
+[quest.welcome.carry]
+title = "Carry On"
+text = [
+  "İki el boşken eğilip bir sandığa (ya da küçük bir hayvana) sağ tıklanır: içindekilerle birlikte kucağa alınır.",
+  "Tekrar sağ tıklanınca yere bırakılır. Ev taşımak artık çok daha kolay.",
+]
+check = "Dolu bir sandık taşındı"
+
+[quest.welcome.timber]
+title = "Ağaç devriliyor"
+text = [
+  "Bir ağacın en alttaki kütüğü kesilince bütün ağaç birden yıkılır.",
+  "Eğilerek kesilirse yalnızca tek bir kütük düşer.",
+]
+
+[quest.welcome.veinmine]
+title = "Damar madenciliği"
+text = [
+  "Veinmine büyüsü bir kazmaya eklenir; büyü masasından, kütüphanecilerden ya da ganimetten elde edilir.",
+  "Ardından tek bir cevher kırılınca bütün damar kırılır.",
+]
+check = "Kazmada Veinmine var"
+
+[chapter.stone_age]
+title = "İlk günler"
+subtitle = "Ağaç yumruklamaktan elmaslara"
+
+[quest.stone_age.wood]
+title = "Odun ve bir çalışma masası"
+text = "Kütüklerden tahta, tahtalardan çalışma masası yapılır. Her şey burada başlar."
+
+[quest.stone_age.stone_tools]
+title = "Taş devri"
+text = "Tahta kazma, taştan bir kazmayla değiştirilir."
+
+[quest.stone_age.bed]
+title = "Bir güzel uyumak"
+text = "Üç yün ve üç tahtadan bir yatak yapılır. Yatakta uyununca yeniden canlanma noktası belirlenir ve gece atlanır."
+
+[quest.stone_age.torches]
+title = "Yolu aydınlatmak"
+text = "Canavarlar karanlıkta doğar. Kömür (ya da odun kömürü) ve çubuklardan meşale yapılır."
+
+[quest.stone_age.iron]
+title = "İşleyen demir ışıldar"
+text = "Ham demir ocakta eritilir."
+
+[quest.stone_age.iron_tools]
+title = "Demir kazma değil mi?"
+
+[quest.stone_age.armor]
+title = "Zırhı kuşanmak"
+text = "Herhangi bir demir zırh parçası."
+
+[quest.stone_age.shield]
+title = "Geri adım yok"
+text = "Kalkan okları, creeper patlamalarını ve kılıç darbelerinin büyük kısmını savuşturur."
+
+[quest.stone_age.bucket]
+title = "Ateşle oynamak"
+text = "Bir kova lavla doldurulur. Günlerce yetecek yakıt ya da bir hendek."
+
+[quest.stone_age.obsidian]
+title = "Buzlu kova meydan okuması"
+text = "Durgun lavın üzerine dökülen su obsidiyen oluşturur. Bir Nether geçidi için on tane gerekir."
+
+[quest.stone_age.diamonds]
+title = "Elmaslar"
+text = "Derinlere kazılır. Elmaslar deniz seviyesinin çok altında daha sık bulunur."
+
+[quest.stone_age.enchant]
+title = "Büyücü"
+text = "Büyü masası için bir kitap, elmas ve obsidiyen gerekir. Çevresine kitaplıklar dizilirse daha iyi büyüler çıkar."
+
+[quest.stone_age.diamond_gear]
+title = "Tepeden tırnağa elmas"
+text = "Herhangi bir elmas zırh parçası. Artık dışarıdakilere karşı hazırlık tamam."
+loot_title = "Bir demirci kasası"
+
+[chapter.farming_food]
+title = "Tarım ve yemek"
+subtitle = "Ekinler, hayvanlar ve Farmer's Delight mutfağı"
+
+[quest.farming_food.seeds]
+title = "Tohumlu bir yer"
+text = "Herhangi bir tohum ekilir. Önce suyun yanındaki toprak çapalanır."
+
+[quest.farming_food.bread]
+title = "Günlük ekmek"
+
+[quest.farming_food.breed]
+title = "Nüfus artışı"
+text = "İki hayvan en sevdikleri yiyecekle çiftleştirilir."
+
+[quest.farming_food.fish]
+title = "Haydi rastgele"
+text = "Oltayla bir balık tutulur."
+
+[quest.farming_food.honey]
+title = "Bal tutan parmağını yalar"
+text = "Kovanın altındaki kamp ateşi arıları sakinleştirir; ardından bal ya da bal peteği toplanır."
+
+[quest.farming_food.wild_crops]
+title = "Yabani ekinler"
+text = [
+  "Farmer's Delight dünyanın dört bir yanına yabani lahana, domates çalısı, yabani soğan ve yabani pirinç gizler.",
+  "Biri kırılınca ekilebilecek tohumlar düşer.",
+]
+
+[quest.farming_food.knife]
+title = "Keskin bıçak"
+text = "Bıçaklar çimenden hasır toplar ve yiyecekleri dilimler."
+
+[quest.farming_food.cutting_board]
+title = "Tezgâh başında"
+text = "Kesme tahtasına bir yiyecek konur ve üstünde bıçak kullanılır."
+
+[quest.farming_food.straw]
+title = "Hasır hasadı"
+text = "Hasır için uzun çimen ya da buğday bıçakla kesilir."
+
+[quest.farming_food.cooking_pot]
+title = "Bir şeyler pişiyor"
+text = "Tencerede çorbalar, yahniler ve yemekler pişer. Tencere, kamp ateşi ya da ocak gibi bir ısı kaynağının üstüne konur."
+
+[quest.farming_food.skillet]
+title = "Cızır cızır"
+text = "Tava bir ısı kaynağının üstünde yemek pişirir; üstelik fena olmayan bir silahtır."
+
+[quest.farming_food.rice]
+title = "Çeltik tarlası"
+text = "Pirinç sığ suda yetişir."
+
+[quest.farming_food.tomato_rope]
+title = "Halata tırmanan domates"
+text = "Domatesler üstlerine konan halatlara tırmanır. Halatta büyümüş bir domates hasat edilir."
+
+[quest.farming_food.compost]
+title = "Zengin toprak"
+text = "Organik gübre yavaş yavaş zengin toprağa dönüşür; bu toprak üstündeki her ekini güçlendirir."
+
+[quest.farming_food.colonies]
+title = "Mantar kolonileri"
+text = "Zengin toprağa ekilen mantarlar, hasat edilebilen kolonilere dönüşür."
+
+[quest.farming_food.nourishing]
+title = "İçi ısıtan yemek"
+text = "Beslenme etkisi veren bir yemek yenir."
+
+[quest.farming_food.feast]
+title = "Herkese ziyafet"
+text = "Bir ziyafet yemeği (kızarmış tavuk ya da bal kaplı jambon gibi) yere konur ve paylaşılır."
+
+[quest.farming_food.all_crops]
+title = "Toprağa eli yatkın"
+text = "Farmer's Delight'ın bildiği her ekin ekilir."
+
+[quest.farming_food.master_chef]
+title = "Usta aşçı"
+text = "Farmer's Delight'ın sunduğu her yemek yenir."
+
+[quest.farming_food.balanced_diet]
+title = "Dengeli beslenme"
+text = "Yenebilen her şey yenir. Evet, örümcek gözü de."
+
+[quest.farming_food.rd_cotton]
+title = "Cotton"
+text = [
+  "Rustic Delight oyuna Cotton, Bell Pepper ve Coffee Beans ekler.",
+  "Wild Cotton ormanlarda yetişir. Bir Cotton'dan ip, üçünden kâğıt, dördünden kanvas üretilir.",
+]
+
+[quest.farming_food.rd_peppers]
+title = "Bell Pepper'lar"
+text = [
+  "Wild Bell Peppers yağmur ormanlarında, üç türde yetişir.",
+  "Bell Pepper Seeds yeşil, sarı ve kırmızı; Pale Bell Pepper Seeds turuncu, pembe ve beyaz; Dark Bell Pepper Seeds siyah, mavi ve mor biber verir.",
+]
+
+[quest.farming_food.rd_coffee_beans]
+title = "Coffee Beans"
+text = "Wild Coffee yağmur ormanlarında yetişir. Coffee Beans olduğu gibi ekilir."
+
+[chapter.building]
+title = "İnşaat"
+subtitle = "Bloklar, paletler ve bir yeri yuvaya çevirmek"
+
+[quest.building.stone_bricks]
+title = "Adam gibi duvarlar"
+text = "Kırık taş eritilip taşa dönüştürülür, ardından taş tuğlası üretilir."
+
+[quest.building.glass]
+title = "İçeri ışık dolsun"
+
+[quest.building.bricks]
+title = "Tuğla işi"
+text = "Nehirlerden ve bataklıklardan çıkan kil pişirilip tuğlaya dönüşür."
+
+[quest.building.lanterns]
+title = "Fenerler"
+
+[quest.building.scaffolding]
+title = "Yukarılara"
+text = "Bambu ve ipten iskele yapılır. İskele yükseğe kadar kurulur; en alttaki parça kırılınca hepsi birden sökülür."
+
+[quest.building.copper]
+title = "Bakır çatı"
+text = "Bakır zamanla yeşillenir. Rengini koruması için bal peteğiyle cilalanır."
+
+[quest.building.terracotta]
+title = "Sırlı çiniler"
+
+[quest.building.exotic_wood]
+title = "Egzotik ağaçlar"
+text = [
+  "Biomes O' Plenty ağaçları yeni ahşap türleri getirir: göknar, sekoya, akçaağaç, jakaranda, söğüt, maun ve daha fazlası.",
+  "En kolay bulunanı, iğne yapraklılar ormanlarında yetişen göknardır.",
+]
+
+[quest.building.bop_flowers]
+title = "Çiçek kutuları"
+text = "Biomes O' Plenty çiçeklerinde vanilla Minecraft'ta olmayan renkler vardır."
+
+[quest.building.kitchen]
+title = "Derli toplu bir mutfak"
+text = "Farmer's Delight kilerleri, bir ocak ve bir kanvas kilim."
+
+[quest.building.sherds]
+title = "Özenli onarım"
+text = "Şüpheli kum ya da çakıl fırçalanarak çömlek parçaları bulunur; sonra dört parçadan bir süslü çömlek yapılır."
+
+[quest.building.chiselled_books]
+title = "Kitapların gücü"
+text = "Yontulmuş kitaplığın sinyali bir karşılaştırıcıyla okunur."
+
+[quest.building.home]
+title = "Evim evim güzel evim"
+text = [
+  "Bütün grubun bitti diye onayladığı bir ev kurulur: yataklar, depo, mutfak, çiftlik.",
+  "Ardından bu görev birlikte işaretlenir.",
+]
+check = "Grubun evi kuruldu"
+
+[chapter.storage_travel]
+title = "Depolama ve yolculuk"
+subtitle = "Sırt çantaları, yoltaşları ve bir yerden bir yere gitmek"
+
+[quest.storage_travel.chests]
+title = "Koyacak bir yer"
+
+[quest.storage_travel.backpack]
+title = "Sırt çantası"
+text = [
+  "Bir Sophisticated Backpacks sırt çantası sırta takılır ya da elde taşınır. B ile açılır.",
+  "Yükseltmeler yan taraftaki yuvalara takılır.",
+]
+
+[quest.storage_travel.upgrade_base]
+title = "Yükseltme temeli"
+text = "Her sırt çantası yükseltmesi bir yükseltme temelinden yapılır."
+
+[quest.storage_travel.pickup]
+title = "Yerde bir şey kalmasın"
+text = "Alma yükseltmesi eşyaları doğrudan sırt çantasına koyar."
+
+[quest.storage_travel.magnet]
+title = "Mıknatıs"
+text = "Yakındaki eşyaları (ve tecrübe kürelerini) kendine çeker."
+
+[quest.storage_travel.feeding]
+title = "Atıştırma vakti"
+text = "Oyuncu acıkınca onu sırt çantasındaki yiyeceklerle besler."
+
+[quest.storage_travel.crafting]
+title = "Ayaküstü üretim"
+
+[quest.storage_travel.iron_backpack]
+title = "Demir sırt çantası"
+text = "Sırt çantası üretim ızgarasında yükseltilir: daha çok yuva, daha çok yükseltme yuvası."
+
+[quest.storage_travel.gold_backpack]
+title = "Altın sırt çantası"
+
+[quest.storage_travel.diamond_backpack]
+title = "Elmas sırt çantası"
+
+[quest.storage_travel.netherite_backpack]
+title = "Netherit sırt çantası"
+text = "Ateşe dayanıklı ve hepsinin en büyüğü."
+
+[quest.storage_travel.stack_upgrade]
+title = "Daha büyük istifler"
+
+[quest.storage_travel.ender_chest]
+title = "Cep boyutu"
+text = "Ender sandığı nereye konursa konsun aynı envanteri açar."
+
+[quest.storage_travel.waystone]
+title = "Yoltaşları"
+text = [
+  "Birçok köyde yoltaşı bulunur. Bir yoltaşına sağ tıklanınca etkinleşir.",
+  "Ardından herhangi bir yoltaşından, etkinleştirilmiş bütün yoltaşlarına gidilebilir.",
+]
+check = "Bir yoltaşı etkinleştirildi"
+
+[quest.storage_travel.warp_stone]
+title = "Işınlanma taşı"
+text = "Işınlanma taşı, bulunulan her yerden etkinleştirilmiş herhangi bir yoltaşına götürür."
+
+[quest.storage_travel.own_waystone]
+title = "Bize ait bir yoltaşı"
+text = "Bir yoltaşı üretilir ve üsse konur."
+
+[quest.storage_travel.sharestone]
+title = "Grup ağı"
+text = "Aynı renkteki paylaşımtaşları birbirine bağlanır ve herkes tarafından kullanılabilir."
+
+[quest.storage_travel.return_scroll]
+title = "Geri dönüş"
+text = "Dönüş parşömeni en son yoltaşına geri götürür."
+
+[quest.storage_travel.rails]
+title = "Herkes vagona"
+text = "Elektrikli raylar vagonu hareket halinde tutar."
+
+[quest.storage_travel.sleeping_bag]
+title = "Uyku tulumu"
+text = [
+  "Comforts: yolda kullanılacak bir yatak. Eğilerek kullanılınca yere serilir, içinde uyunur, sonra yeniden toplanır.",
+  "Uyumak için her renk olur; bu görev beyaz olanı ister. Blood Moon gecelerinde yine de uyunamaz.",
+]
+
+[quest.storage_travel.hammock]
+title = "Hamak"
+text = [
+  "Hamak gündüzü uyuyarak geçirmek içindir.",
+  "İki halat ve çivinin arasına asılır, her uca bir tane.",
+]
+
+[quest.storage_travel.saddle]
+title = "Eyer vurmak"
+text = "Eyerler zindan ve köy sandıklarından, balık tutarak ya da ticaretle elde edilir."
+
+[quest.storage_travel.boat_goat]
+title = "Keçileri kaçırmak"
+
+[quest.storage_travel.storage_chest]
+title = "Sophisticated Storage sandığı"
+text = [
+  "Bir şalterin çevresine dizilen tahtalar bir Sophisticated Storage sandığı yapar; şalterin üstüne ve altına basamak konursa fıçı çıkar. Yükseltmeler, sırt çantasındaki gibi yuvalarına takılır.",
+  "Temel kademe yükseltmesi, vanilla bir sandığı ya da fıçıyı Sophisticated Storage sürümüne çevirir.",
+]
+
+[quest.storage_travel.storage_tiers]
+title = "Depo kademeleri"
+text = [
+  "Kademe yükseltmeleri, yere konmuş bir sandığı ya da fıçıyı daha iyi bir kademeye çıkarır: bakır, demir, altın, elmas ve netherit.",
+  "Sandık ya da fıçı üretim ızgarasında da yükseltilir: çevresine sekiz demir külçesi, sonra altın, sonra elmas dizilir; netherit için tek bir külçe yeter.",
+]
+
+[quest.storage_travel.storage_stack]
+title = "İstif yükseltmesi"
+text = [
+  "Depo yükseltmeleri Sophisticated Storage'ın kendi yükseltme temelini kullanır. Çoğu, üretim ızgarasında sırt çantası sürümüne ve oradan geri çevrilebilir.",
+  "Kademe 1 istif yükseltmesi her yuvanın alabileceği miktarı ikiye katlar.",
+]
+
+[quest.storage_travel.storage_hopper]
+title = "Huni yükseltmesi"
+text = "Eşyaları üstteki bloktan çeker ve alttaki bloğa iter."
+
+[quest.storage_travel.storage_controller]
+title = "Depo denetleyicisi"
+text = [
+  "Denetleyici, birbirine bağlı sandık ve fıçılardan oluşan bir grubu tek bir depoda birleştirir: eşyalar ona bırakılabilir ya da borularla içeri alınıp dışarı çıkarılabilir.",
+  "Depo bağlayıcıları gruptaki boşlukları kapatır. Depo aletiyle ayarlanan bir depo bağlantısı ayrı bir grubu da bağlar.",
+]
+
+[chapter.gear_combat]
+title = "Teçhizat ve savaş"
+subtitle = "Better Combat, Simply Swords, Artifacts ve donanımın geri kalanı"
+
+[quest.gear_combat.swing]
+title = "Kılıcı savurmak"
+text = [
+  "Better Combat her silaha kendine özgü savuruşlar ve kombolar verir. Tıklamaya devam edilince bunlar birbirine bağlanır.",
+  "İki elli silahlar öndeki her şeyi süpürür.",
+]
+
+[quest.gear_combat.pick_a_weapon]
+title = "Silah seçimi"
+text = [
+  "Simply Swords'ta Katana, Spear, Glaive, Scythe, Greathammer, Twinblade ve daha fazlası vardır.",
+  "Birkaçı denenebilir. Bu görev bir Iron Katana ve bir Iron Spear ister.",
+]
+
+[quest.gear_combat.diamond_weapon]
+title = "Ağır darbe"
+
+[quest.gear_combat.netherite_weapon]
+title = "Netherit keskinliği"
+text = "Elmas bir silah, demirci masasında netherit yükseltmesi şablonuyla geliştirilir."
+
+[quest.gear_combat.runic]
+title = "Rün gücü"
+text = "Runic Tablet'ler, demirci masasında bir silaha rastgele bir büyülü güç verir."
+
+[quest.gear_combat.unique]
+title = "Adı sanı belli bir silah"
+text = [
+  "Benzersiz silahlar (adı altın renkli olanlar) zindan ve yapı sandıklarında saklanır; her birinin kendine özgü bir yeteneği vardır.",
+  "C, silahın yeteneğini kullanır. Koleksiyonlar bölümü bulunan her birini kaydeder.",
+]
+loot_title = "Bir zindan sandığı dolusu"
+
+[quest.gear_combat.bow]
+title = "Nişan almak"
+
+[quest.gear_combat.crossbow]
+title = "Gez göz arpacık"
+
+[quest.gear_combat.artifact]
+title = "Artifacts"
+text = [
+  "Artifacts eşyaları sandıklardan çıkan büyülü takılardır: koşu ayakkabıları, şanslı atkı, gece görüş gözlüğü...",
+  "Bazı sandıklar ısırır: aralarında taklitçiler saklanır. G aksesuar yuvalarını açar.",
+]
+loot_title = "Bir maden sandığı dolusu"
+
+[quest.gear_combat.bookshelves]
+title = "Kütüphane"
+text = "Büyü masasının çevresindeki on beş kitaplık en iyi büyüleri açar."
+
+[quest.gear_combat.anvil]
+title = "Tamirat"
+text = "Örs, teçhizatı onarır ve büyülü kitapları birleştirir."
+
+[quest.gear_combat.trim]
+title = "Zırha yeni bir tarz"
+text = "Zırh süslemesi şablonları dünyanın dört bir yanındaki yapılardan çıkar."
+
+[quest.gear_combat.totem]
+title = "Öleyazmak"
+text = "Uyandırıcılar ölümsüzlük totemi düşürür. Elde tutulan totem ölümden bir kez kurtarır."
+
+[quest.gear_combat.trident]
+title = "Kullan-at bir şaka"
+text = "Boğuklar bazen üçlü mızrak taşır."
+
+[quest.gear_combat.monsters_hunted]
+title = "Canavar bükücü"
+text = "Vanilla Minecraft'taki her saldırgan canavardan biri öldürülür."
+
+[chapter.decoration]
+title = "Mobilya ve dekorasyon"
+subtitle = "Sandalyeler, mutfaklar, pencereler, çatılar ve vanilla bloklara yeni görünümler"
+
+[quest.decoration.start]
+title = "Burayı yuva yapmak"
+text = [
+  "Dört mobilya modu (Handcrafted, Macaw's Furniture, Windows ve Roofs, Another Furniture), vanilla bloklara",
+  "yeni görünümler veren Chipped tezgâhları ve Amendments'ın küçük dokunuşları.",
+  "",
+  "Mobilyaların çoğu her ağaç türünde yapılabilir. Bu görevler meşe ister, ama inşaatta her ağaç kullanılabilir.",
+  "Bir modun yaptığı her şeyi görmek için JEI'nin arama kutusuna @ ve modun adı yazılır: @handcrafted, @macaw, @another.",
+]
+check = "Dekorasyona hazır"
+
+[quest.decoration.hc_seat]
+title = "Oturacak yer"
+text = "Handcrafted sandalyeleri ve sehpaları. Sandalyeye sağ tıklanınca üstüne oturulur."
+
+[quest.decoration.hc_couch]
+title = "Oturma odası"
+
+[quest.decoration.hc_bedroom]
+title = "Yatak odası"
+text = "Şık bir yatak ve ona yakışan bir komodin."
+
+[quest.decoration.hc_kitchen]
+title = "Tezgâh alanı"
+
+[quest.decoration.hc_crockery]
+title = "Sofrayı kurmak"
+text = "Tabaklar ve fincanlar sehpalara ve tezgâhlara konur."
+
+[quest.decoration.mcw_furniture]
+title = "Çalışma odası"
+text = "Macaw's Furniture: her ağaçtan gardıroplar, masalar, çekmeceler ve kitaplıklar."
+
+[quest.decoration.mcw_kitchen]
+title = "Ankastre mutfak"
+
+[quest.decoration.mcw_windows]
+title = "Pencereler ve perdeler"
+text = "Macaw's Windows: pencereler, perdeler, panjurlar ve storlar."
+
+[quest.decoration.mcw_shutters]
+title = "Panjurlar"
+
+[quest.decoration.mcw_gothic]
+title = "Gotik"
+text = "Bir şato ya da kilise için kemerli taş pencereler."
+
+[quest.decoration.mcw_roof]
+title = "Sağlam bir çatı"
+text = [
+  "Macaw's Roofs: birçok malzeme ve biçimde (düz, yüksek, alçak, üst ve tavan arası),",
+  "birbirine uyarak gerçek bir çatı oluşturan çatı blokları.",
+]
+
+[quest.decoration.mcw_thatch]
+title = "Saz çatılı kulübe"
+
+[quest.decoration.mcw_gutters]
+title = "Yağmur olukları"
+
+[quest.decoration.af_shelves]
+title = "Raflar ve Flower Box'lar"
+text = "Another Furniture: raflar, Flower Box'lar, kanepeler, lambalar, tabureler ve daha fazlası."
+
+[quest.decoration.af_sofa]
+title = "Kanepe ve lamba"
+
+[quest.decoration.af_shop]
+title = "Siftah"
+text = "Tezgâhın önünde yüksek tabureler ve hizmet istemek için çalınan bir servis zili."
+
+[quest.decoration.chipped_bench]
+title = "Yeni bir görünüm"
+text = [
+  "Chipped tezgâhları bir bloğu birçok varyantından birine dönüştürür: blok içine konur ve bir görünüm seçilir.",
+  "Her tezgâh farklı blokları kabul eder. Hangileri olduğunu görmek için JEI'de tezgâhın üzerinde U'ya basılır.",
+]
+
+[quest.decoration.chipped_all]
+title = "Eksiksiz atölye"
+text = "Yedi Chipped tezgâhının hepsi."
+
+[quest.decoration.amendments]
+title = "Küçük dokunuşlar"
+text = [
+  "Amendments vanilla bloklara biraz daha fazlasını yaptırır: fenerler duvarlara asılır, mumlar kafaların üstüne konur,",
+  "sancaklar tavandan sarkar, saksılar da yukarıdan asılır. Bunlardan biri denenir.",
+]
+check = "Biri denendi"
+
+[quest.decoration.furnished]
+title = "Tam döşenmiş"
+text = "Her odada mobilya var, pencerelerde perde var, çatı da yerinde. Artık ev hayırlısı vakti."
+loot_title = "Ev hayırlısı hediyesi"
+check = "Ev döşendi"
+
+[chapter.kitchen]
+title = "Mutfak ve bağ"
+subtitle = "Yeni ekinler ve yemekler, içecekler, Nether ve End mutfağı, pişirme masası ve bir bağ"
+
+[quest.kitchen.cd_crops]
+title = "Daha fazla yabani ekin"
+text = [
+  "Cultural Delights dünyaya yabani mısır, yabani salatalıklar, yabani patlıcanlar ve Wild Beans ekler.",
+  "Önce doğada kendiliğinden yetişenler bulunur, sonra tarlada yetiştirilir.",
+]
+
+[quest.kitchen.cd_avocado]
+title = "Avokadolu tost"
+text = "Avokado ağaçta yetişir. JEI'de tostun üzerinde R'ye basılınca tarifi görünür."
+
+[quest.kitchen.cd_dishes]
+title = "Dünya mutfağı"
+text = "Tencerede yapılan elote, bir balıklı taco ve bir patlıcanlı burger. Her birinin nasıl yapıldığını JEI gösterir."
+
+[quest.kitchen.cd_pickle]
+title = "Turşu kurmak"
+text = "Salatalık mayalanarak turşu olur. Nasıl yapıldığını JEI gösterir."
+
+[quest.kitchen.cd_salt]
+title = "Neden bu kadar tuzlu?"
+text = "Bir tuz çiftliği kurulur: su, bir tuz bloğu ve sivri damla taş durmadan yeni tuz sarkıtları oluşturur."
+
+[quest.kitchen.cd_beanstalk]
+title = "Devler diyarına"
+text = "Bir Beanstalk dünyanın en tepesine kadar büyütülür."
+
+[quest.kitchen.od_squid]
+title = "Squid Rings"
+text = "Ocean's Delight ile mürekkep balıkları Tentacles düşürür. Bunlar tencerede pişirilerek Squid Rings yapılır."
+
+[quest.kitchen.od_guardian]
+title = "Guardian Soup"
+text = "Okyanus anıtlarındaki gardiyanlar Guardian Tail düşürür. Bir tencere dolusu Guardian Soup bütün grubu doyurur."
+
+[quest.kitchen.od_elder]
+title = "Roll of Elder Guardian"
+
+[quest.kitchen.cfb_book]
+title = "Akşam yemeğinde ne var?"
+text = "Cooking for Blockheads I: envanterdeki malzemelerle o anda yapılabilecek yemekleri gösterir."
+
+[quest.kitchen.cfb_table]
+title = "Pişirme masası"
+text = [
+  "Pişirme masası mutfağın kalbidir.",
+  "Ona bağlı her Fridge, mutfak tezgahı ve mutfak dolabındaki malzemelerle yemek yapar.",
+]
+
+[quest.kitchen.cfb_fridge]
+title = "Fridge"
+
+[quest.kitchen.cfb_oven]
+title = "Oven"
+
+[quest.kitchen.cfb_sink]
+title = "Mutfak lavabosu"
+
+[quest.kitchen.cfb_cow]
+title = "İnekli kavanoz"
+text = "Her an taze süt."
+
+[quest.kitchen.cfb_kitchen]
+title = "Hayallerin mutfağı"
+text = "Bir pişirme masasının çevresinde Fridge, Oven, lavabo ve mutfak tezgahları: bütün grup için yemek yapan bir mutfak."
+check = "Mutfak tamamlandı"
+
+[quest.kitchen.vin_seeds]
+title = "Yabani hasat"
+text = "Yabani üzüm asmaları birçok biyomda yetişir. Biri toplanınca üzüm tohumu verir."
+
+[quest.kitchen.vin_stem]
+title = "Geleceği ekmek"
+text = "Daha bol bir hasat için üzüm tohumları asma saplarına ekilir."
+
+[quest.kitchen.vin_pot]
+title = "Suyunu çıkarmak"
+text = "Üzümlerin suyu bir asma saksısında çıkarılır. Bir tane yerleştirilir."
+
+[quest.kitchen.vin_juice]
+title = "Taze sıkılmış başarı"
+text = "Herhangi bir üzüm suyu yapılır."
+
+[quest.kitchen.vin_barrel]
+title = "Fıçının büyüsü"
+text = "Üzüm suyu fermantasyon fıçısında şaraba dönüşür. Bir tane yerleştirilir."
+
+[quest.kitchen.vin_wine]
+title = "Soylu damla"
+text = "İlk şarap."
+loot_title = "Bağ pikniği"
+
+[quest.kitchen.vin_press]
+title = "Şarap sıkacağı"
+text = "Elmalar şarap sıkacağında ezilerek elma püresine dönüştürülür."
+
+[quest.kitchen.vin_lattice]
+title = "Asma çardağı"
+text = "Orman üzümleri Lattice bloklarına tırmanır. Bir Oak Lattice üzerinde biraz yetiştirilir."
+
+[quest.kitchen.vin_cherry]
+title = "Kiraz mevsimi"
+text = "Bir kiraz toplanır."
+
+[quest.kitchen.vin_all_grapes]
+title = "Vizyoner bağcı"
+text = "Yetiştikleri her biyomdan, kırmızı ve beyaz, her çeşit üzüm toplanır."
+
+[quest.kitchen.bnc_keg]
+title = "Fıçı"
+text = [
+  "Brewin' and Chewin': bir fıçıda su, süt ya da bal, en fazla dört malzemeyle mayalanarak içeceklere, peynirlere ve fermente yiyeceklere dönüşür.",
+  "Demir külçeleri, tahtalar ve bir bal peteği.",
+]
+
+[quest.kitchen.bnc_beer]
+title = "Bira"
+text = "Su dolu bir fıçıda buğday, buğday tohumu ve bir kahverengi mantar. Bir kova dolusu bira dört kupayı doldurur."
+
+[quest.kitchen.bnc_temperature]
+title = "Bir soğuk, bir sıcak"
+text = [
+  "Fıçının sıcaklığı soğuktan sıcağa değişir. Yakındaki ısı kaynakları, örneğin bir ısıtma kasası, onu ısıtır; buz ve buz kasaları soğutur.",
+  "Her fıçı tarifi, gereken sıcaklığı gösterir.",
+]
+
+[quest.kitchen.bnc_cheese]
+title = "Sarı peynir"
+text = [
+  "Ilık bir fıçıda süt, bir kahverengi mantar, bal kabağı tohumu ve şeker mayalanarak sarı peynire dönüşür.",
+  "Fıçı peyniri bir bal peteğinin üzerine olgunlaşmamış bir teker olarak döker; teker yerleştirilince olgunlaşır. Bıçak, olgun bir tekeri dört sarı peynir dilimine böler.",
+]
+
+[quest.kitchen.bnc_fondue]
+title = "Ateşli fondü"
+text = [
+  "Sıcak bir fıçıda süt, kızıl mantar, Nether yumrusu ve şeker mayalanarak kızıl peynire dönüşür.",
+  "Olgun bir kızıl peynir tekeri, domates sosu, bir patates, süt, jambon ve ekmek tencereye konur; kâse yerine kazan kullanılır.",
+]
+
+[quest.kitchen.bnc_chef]
+title = "Çağların şefi"
+text = "Brewin' and Chewin' yemeklerinin hepsi yenir: konserveler, fermente yiyecekler, peynirli yemekler, pizza ve fondü."
+
+[quest.kitchen.bnc_drinks]
+title = "Bir kadeh daha"
+text = "Fıçının yaptığı on dört fermente içeceğin hepsi içilir. Bazıları için Nether'dan ya da okyanustan malzeme gerekir."
+
+[quest.kitchen.rd_coffee]
+title = "Ama önce kahve"
+text = [
+  "Coffee Beans ocakta, duman fırınında ya da kamp ateşinde kavrulur. Tencerede üç Roasted Coffee Beans ve bir cam şişe Coffee yapar.",
+  "Süt, bal, Syrup ya da bal kabağıyla yapılan Coffee bir etkiyi giderir.",
+]
+
+[quest.kitchen.rd_fried]
+title = "Fried Chicken"
+text = [
+  "Tencerede altı Cotton Seeds ya da bal kabağı tohumu Cooking Oil yapar; süt, bir yumurta ve iki buğday da Batter yapar.",
+  "Cooking Oil, Batter, çiğ tavuk eti ve bir soğan Fried Chicken yapar.",
+]
+
+[quest.kitchen.rd_pancakes]
+title = "Pancakes"
+text = "Tencerede Batter, Syrup ve dört şeker bir yığın Pancakes yapar. Syrup, şekerle pişirilen bir elma ya da pancardır."
+
+[quest.kitchen.rd_medley]
+title = "Bell Pepper Medley"
+text = [
+  "Bir Bell Pepper, pirinç ve bir dolgu (et, balık, yumurta ya da sebze) pişirilince bir Stuffed Bell Pepper olur.",
+  "Kâsede yeşil, sarı ve kırmızı birer Stuffed Bell Pepper bir Bell Pepper Medley yapar; açık renkliler Pale Bell Pepper Medley, koyu renkliler de Dark Bell Pepper Medley yapar.",
+]
+
+[quest.kitchen.mnd_hoglin]
+title = "Hoglin Loin"
+text = "My Nether's Delight: hoglinler çiğ domuz pirzolası yerine Hoglin Loin düşürür. Bıçakla öldürülen bir hoglin, Hoglin Hide da düşürebilir."
+
+[quest.kitchen.mnd_pepper]
+title = "Bullet Pepper"
+text = "Powdery Cane kızıl ormanlarda yetişir ve Bullet Pepper düşürür. Kesme tahtasında bıçakla öğütülen biberler Pepper Powder olur."
+
+[quest.kitchen.mnd_stew]
+title = "Spicy Hoglin Stew"
+text = "Tencerede Hoglin Loin, bir patates, bir havuç ve bir Bullet Pepper ya da Pepper Powder."
+
+[quest.kitchen.mnd_strider]
+title = "Strider Stew"
+text = "Lavgezerler Strider Slice düşürür. Tencerede bir dilim, bir kızıl ya da çarpık mantar, herhangi bir mantar daha ve kökler ya da hasır."
+
+[quest.kitchen.mnd_soil]
+title = "Resurgent Soil"
+text = [
+  "Leteos Compost (ruh kumu ya da ruh toprağı, çürük et, kökler ve kemik tozu) zamanla Resurgent Soil hâline gelir, ama yalnızca Nether'da. Yanındaki lav ya da alevler bunu hızlandırır.",
+  "Resurgent Soil üzerine dikilen kızıl ve çarpık mantarlar koloni oluşturur. Büyümüş bir koloni makasla bütün hâlinde toplanır.",
+]
+
+[quest.kitchen.mnd_feast]
+title = "Stuffed Hoglin"
+text = [
+  "Raw Stuffed Hoglin: bir Hoglin Hide, iki Hoglin Loin, dört jambon, bir Crimson Fungus Colony ve bir Warped Fungus Colony.",
+  "Acı bir baharat, bir kızıl mantar ve iki Nether salatasıyla pişirilince bütün gruba yetecek bir ziyafet olur.",
+]
+
+[quest.kitchen.ed_knife]
+title = "End'den bir bıçak"
+text = [
+  "End's Delight: patlamış nakarat meyvesinin üstüne End taşı ya da purpur konarak bir bıçak üretilir.",
+  "Bıçakla öldürülen endermanlar Enderman Gristle, shulkerler de Shulker Meat düşürebilir.",
+]
+
+[quest.kitchen.ed_succulent]
+title = "Chorus Succulent"
+text = "Chorus Succulent, dış adalardaki End dağlıklarında yetişir."
+
+[quest.kitchen.ed_stove]
+title = "End Stove"
+text = "End taşı tuğlası, patlamış nakarat meyvesi ve bir kamp ateşi. Bir tencereyi ısıtır."
+
+[quest.kitchen.ed_shulker]
+title = "Shulker yemekleri"
+text = [
+  "Shulker Meat yemekleri yükselme etkisi verir; Stir Fried Shulker Meat, tencerede bir soğan, bir domates, nakarat meyvesi ve Shulker Meat ile yapılır.",
+  "Chorus Flower Tea yükselmeyi giderir.",
+]
+
+[quest.kitchen.ed_dragon_leg]
+title = "Dragon Leg"
+text = [
+  "Ender ejderhası Dragon Leg, Raw Dragon Meat ve Dragon Tooth düşürür. Dragon Leg duman fırınında tütsülenir.",
+  "Tütsülenen Dragon Leg, Chorus Sauce (tencerede Chorus Succulent ve nakarat meyvesi), domatesler, kızıl ve çarpık mantarlar ve nakarat meyvesiyle bir ziyafete dönüşür.",
+]
+
+[quest.kitchen.ed_egg_feast]
+title = "Yumurta kabuğunda ziyafet"
+text = [
+  "Obsidiyen, dört End kristali ve bir Dragon Tooth'tan bir Non Hatchable Dragon Egg yapılır. Kesme tahtasında bir Nether yıldızıyla kesilince Liquid Dragon Egg ve bir Dragon Egg Shell verir.",
+  "Dragon Meat Stew ve Steamed Dragon Egg tencerede pişer ve kabuğun içinde sunulur.",
+]
+
+[chapter.arts_music]
+title = "Sanat ve müzik"
+subtitle = "Tablolar, fotoğraflar, enstrümanlar ve kişiye özel plaklar"
+
+[quest.arts_music.paint_kit]
+title = "Şövale ve palet"
+text = "Joy of Painting: şövaleye bir tuval konur, palet elde tutulur ve resim yapılır."
+
+[quest.arts_music.painting]
+title = "Başyapıt"
+text = "Bir resim yapılır ve duvara asılır. Geniş, uzun ve büyük tuvaller de vardır."
+check = "Bir resim yapıldı"
+
+[quest.arts_music.big_canvas]
+title = "Daha büyük bir tuval"
+
+[quest.arts_music.camera]
+title = "Kamera"
+text = "Exposure: kameraya bir rulo film takılır ve fotoğraf çekilir."
+
+[quest.arts_music.photo]
+title = "Pozlama"
+text = "Bir fotoğraf çekilir."
+
+[quest.arts_music.print]
+title = "Zamanda bir an"
+text = "Film banyo edilir (nasıl yapıldığını JEI gösterir), sonra bir ışık odasında fotoğraf basılır."
+
+[quest.arts_music.frame]
+title = "Çerçevelik"
+text = "Çekilen fotoğraflar fotoğraf karelerine asılır."
+
+[quest.arts_music.album]
+title = "Fotoğraf albümü"
+
+[quest.arts_music.flash]
+title = "Işıklar açık"
+text = "Karanlıkta flaş kullanılarak fotoğraf çekilir."
+
+[quest.arts_music.selfie]
+title = "Spot ışığı"
+text = "Bir özçekim yapılır."
+
+[quest.arts_music.family_portrait]
+title = "Aile portresi"
+text = "Bir Camera Stand ile, evcilleştirilmiş bir kedi ve evcilleştirilmiş bir kurtla birlikte bir oyuncunun fotoğrafı çekilir."
+
+[quest.arts_music.instrument]
+title = "Çalsın sazlar"
+text = "Immersive Melodies: bir enstrümanla bir melodi seçilir ve yakındaki herkes için çalınır."
+
+[quest.arts_music.band]
+title = "Orkestra"
+text = "Dört enstrüman daha: gruptaki herkese bir tane."
+
+[quest.arts_music.etching_table]
+title = "Kazıma masası"
+text = "Etched: kazıma masasında boş bir müzik diskine bir şarkının bağlantısı kazınır ve diske bir müzik etiketi yapıştırılır."
+
+[quest.arts_music.own_record]
+title = "Kendi plağımız"
+text = "Bir disk kazınır ve herhangi bir müzik kutusunda çalınır."
+
+[quest.arts_music.boombox]
+title = "Taşınabilir teyp"
+text = "Yolda da müzik."
+
+[quest.arts_music.album_jukebox]
+title = "Albüm müzik kutusu"
+
+[quest.arts_music.show]
+title = "Gala gecesi"
+text = "Duvarlarda tablolar ve fotoğraflar, bir orkestra ve kişiye özel bir plak: bir gösteri sahnelenir."
+loot_title = "Hasılat"
+check = "Gösteri sahnelendi"
+
+[chapter.dogs]
+title = "Köpekler"
+subtitle = "Doggy Talents: seviye atlayan ve yetenek öğrenen köpekler"
+
+[quest.dogs.treat]
+title = "Training Treat"
+text = [
+  "Doggy Talents: bir kurt evcilleştirilir, sonra ona bir Training Treat verilir.",
+  "Kurt, seviye atlayan ve yetenek öğrenen bir köpeğe dönüşür; ona bir isim, bir yatak ve bir mama kabı verilebilir.",
+]
+
+[quest.dogs.train]
+title = "Hajimemashite, dostum"
+text = "Evcilleştirilmiş bir kurda bir Training Treat verilir."
+
+[quest.dogs.bed]
+title = "Kendine ait bir yatak"
+
+[quest.dogs.bowl]
+title = "Yemek vakti"
+text = "Food Bowl'a yiyecek konur ve köpekler oradan yer."
+
+[quest.dogs.whistle]
+title = "Kuçu kuçu"
+text = "Köpekleri çağırmaya ve onlara komut vermeye yarayan bir Whistle."
+
+[quest.dogs.super_treat]
+title = "Akıllı köpek"
+text = "Köpekler ödül mamalarıyla seviye atlar. Daha yüksek seviyeler için daha iyi mamalar gerekir."
+
+[quest.dogs.master_treat]
+title = "Çok akıllı köpek"
+
+[quest.dogs.charm]
+title = "Ah, ödüm koptu"
+text = "Köpek bir Doggy Charm ile çağrılır."
+
+[quest.dogs.fetch]
+title = "Kemik peşinde"
+
+[quest.dogs.pack]
+title = "Şampiyon köpek"
+text = "Kendi yatağı, mama kabı ve düdüğü olan eğitimli bir köpek."
+check = "Köpek için her şey tamam"
+
+[chapter.fishing]
+title = "Balıkçılık"
+subtitle = "Aquaculture: yeni balıklar, daha iyi oltalar, filetolar ve hazineler"
+
+[quest.fishing.rod]
+title = "Daha iyi bir olta"
+text = [
+  "Aquaculture her biyoma kendi balıklarını ve kanca, yem, misina ve olta şamandırası takılabilen oltalar ekler.",
+  "Demir olta iyi bir başlangıçtır.",
+]
+
+[quest.fishing.tackle_box]
+title = "Olta takımı kutusu"
+text = "Kanca, yem, misina ve olta şamandırası takmak için olta, olta takımı kutusuna konur."
+
+[quest.fishing.hook]
+title = "Oltaya takıldı"
+text = "Her kanca türü, oltanın balık tutma biçimini değiştirir."
+
+[quest.fishing.worm_farm]
+title = "Solucan çiftliği"
+text = "Yem sayesinde balıklar oltaya daha çabuk gelir. Solucan çiftliği artıkları solucana dönüştürür."
+
+[quest.fishing.bait]
+title = "Bir kutu solucan"
+
+[quest.fishing.fillet]
+title = "Balık filetosu"
+text = "Fileto bıçağı, üretim ızgarasında balıkları filetolara ayırır. Filetolar sonra pişirilir."
+
+[quest.fishing.river]
+title = "Nehir avı"
+text = "Dört tatlı su balığı. Her biyomun kendi balıkları vardır; farklı yerlerdeki nehirler, göller ve bataklıklar denenmeye değer."
+
+[quest.fishing.sea]
+title = "Deniz avı"
+text = "Dört deniz balığı. Sıcak ve soğuk okyanuslar denenmeye değer."
+
+[quest.fishing.mount]
+title = "Bu sefer kaçmadı"
+text = "Tutulan en iyi balık duvara asılır."
+
+[quest.fishing.bottle]
+title = "Şişe içinde mesaj"
+text = "Deniz arada bir mesaj gönderir."
+
+[quest.fishing.neptunium]
+title = "Neptün'ün ödülü"
+text = "Tüm avların en nadiri olan Neptün'ün Ödülü neptünyum içerir: deniz için yapılmış aletler ve zırhlar."
+loot_title = "Batık hazine"
+
+[chapter.biomes]
+title = "Biyomlar"
+subtitle = "Biomes O' Plenty ve haritanın en uzak köşeleri"
+
+[quest.biomes.natures_compass]
+title = "Doğa'nın Pusulası"
+text = [
+  "Bir Doğa'nın Pusulası üretilir, sağ tıklanır ve bir biyom seçilir. İbre en yakın olanı gösterir.",
+  "Bu bölümdeki tüm görevler onunla daha kolaydır.",
+]
+
+[quest.biomes.cherry_grove]
+title = "Her yer pembe"
+
+[quest.biomes.mushroom_fields]
+title = "Mooshroom adası"
+text = "Denizin çok açıklarında. Burada hiç canavar doğmaz."
+
+[quest.biomes.ice_spikes]
+title = "Buz dikitleri"
+
+[quest.biomes.badlands]
+title = "Kırgıbayır"
+text = "Kırmızı kum, terakota katmanları ve maden kuyularında altın."
+
+[quest.biomes.lush_caves]
+title = "Yemyeşil mağaralar"
+text = "Yüzeyde açelya ağaçları aranır: mağara hemen altlarındadır."
+
+[quest.biomes.redwood_forest]
+title = "Devler"
+
+[quest.biomes.lavender_field]
+title = "Lavanta tarlaları"
+
+[quest.biomes.mystic_grove]
+title = "Mistik koru"
+text = "Büyülü ağaçlar, parlayan çiçekler ve tuhaf bir sükûnet."
+
+[quest.biomes.origin_valley]
+title = "Başa dönüş"
+text = "Orijin vadileri, Minecraft'ın çok eski hâline benzer."
+
+[quest.biomes.rainforest]
+title = "Yağmur ormanları"
+
+[quest.biomes.volcano]
+title = "Yanardağ"
+
+[quest.biomes.tundra]
+title = "Tundra"
+
+[quest.biomes.wasteland]
+title = "Çorak arazi"
+text = "Ölü ağaçlar ve kurumuş çamur. Su götürmekte fayda var."
+
+[quest.biomes.jacaranda]
+title = "Jakaranda alanı"
+
+[quest.biomes.snowblossom]
+title = "Kar çiçeği korusu"
+
+[quest.biomes.glimmering_weald]
+title = "Glimmering Weald"
+text = "Quark'ın yüzeyin çok altındaki, parlayan yeraltı biyomu."
+
+[quest.biomes.adventuring_time]
+title = "Macera zamanı"
+text = "Ana Dünya'nın tüm vanilla biyomları ziyaret edilir."
+
+[quest.biomes.globetrotter]
+title = "Bol bol biyom"
+text = "Nether ve End'dekiler dahil, Biomes O' Plenty'nin tüm biyomları ziyaret edilir."
+
+[chapter.structures]
+title = "Yapılar"
+subtitle = "Köyler, harabeler, kuleler ve tapınaklar"
+
+[quest.structures.explorers_compass]
+title = "Kaşif'in Pusulası"
+text = [
+  "Bir Kaşif'in Pusulası üretilir, sağ tıklanır ve bir yapı seçilir: pusula yolu gösterir.",
+  "Bu kitaptaki tüm yapılar onunla bulunabilir.",
+]
+
+[quest.structures.village]
+title = "Köy hayatı"
+text = "Towns and Towers, köyleri Tudor'dan Akdeniz'e kadar pek çok yeni tarzda yeniden inşa eder."
+
+[quest.structures.town]
+title = "Gerçek bir kasaba"
+text = "Towns and Towers modunun en büyük köyleri."
+
+[quest.structures.trade]
+title = "Anlaştık"
+text = "Bir köylüyle ticaret yapılır."
+
+[quest.structures.tavern]
+title = "Masada yer var"
+text = "Dungeons and Taverns, vahşi doğaya hanlar kurar. Hancının verecek işleri var."
+
+[quest.structures.tavern_quest]
+title = "Müesseseden"
+text = "Hanın görevlerinden biri tamamlanır."
+loot_title = "Hancının teşekkürü"
+
+[quest.structures.outpost]
+title = "Kötü komşular"
+text = "Yağmacı karakollarının da pek çok tarzı vardır. Sancak taşıyana dikkat etmek gerekir."
+
+[quest.structures.voluntary_exile]
+title = "Gönüllü sürgün"
+text = "Bir baskın kaptanı öldürülür. Dikkat: uğursuz şişe içilirse bir sonraki köyde baskın başlar."
+
+[quest.structures.hero]
+title = "Köyün kahramanı"
+text = "Bir köy, baskının başından sonuna kadar savunulur."
+loot_title = "Yağmacı ganimeti"
+
+[quest.structures.mineshaft]
+title = "Madenin derinliklerine"
+text = "YUNG's Better Mineshafts: sağlam ahşap destekler, vagonlar ve cevher yatakları."
+
+[quest.structures.desert_temple]
+title = "Çöl tapınağı"
+text = "YUNG's Better Desert Temples: bulmacalar, tuzaklar ve bir firavun mezarı."
+
+[quest.structures.desert_temple_clear]
+title = "Mezar soyguncusu"
+text = "Tapınak temizlenir."
+loot_title = "Firavunun altını"
+
+[quest.structures.jungle_temple]
+title = "Orman tapınağı"
+text = "YUNG's Better Jungle Temples: tuzaklara dikkat."
+loot_title = "Orman hazinesi"
+
+[quest.structures.witch_hut]
+title = "Cadı kulübesi"
+
+[quest.structures.monument]
+title = "Okyanus anıtı"
+text = "YUNG's Better Ocean Monuments. Su altında nefes alma şart: gardiyanlar sert vurur."
+
+[quest.structures.elder_guardian]
+title = "Yaşlı gardiyan"
+loot_title = "Batık hazine"
+
+[quest.structures.stronghold]
+title = "End geçidi kalesi"
+text = [
+  "YUNG's Better Strongholds, End geçidini saklar. Ender gözleri yolu gösterir.",
+  "End bölümü burada başlar.",
+]
+loot_title = "Unutulmuş kitaplar"
+
+[quest.structures.bridges]
+title = "Nehrin üstünden"
+text = [
+  "YUNG's Bridges, nehirlerin üzerine taş ve ahşap köprüler kurar.",
+  "YUNG's Extras dünyanın dört bir yanına küçük şeyler serpiştirir: kuyular, harabeler, çöl süslemeleri.",
+]
+check = "Bir YUNG's köprüsünden geçildi"
+
+[quest.structures.structory]
+title = "Harabeler ve dışlanmışlar"
+text = "Structory harabeler, mezarlıklar, eski malikaneler ve dışlanmış köylülerin kamplarını ekler."
+
+[quest.structures.graveyard]
+title = "Mezarlık"
+
+[quest.structures.wizard_tower]
+title = "Büyücü kulesi"
+text = "Structory: Towers dünyanın her yerine kuleler yerleştirir. Bu kule bir büyücüye ait."
+
+[quest.structures.lighthouse]
+title = "Deniz feneri"
+
+[quest.structures.firewatch]
+title = "Yangın gözcüsü"
+text = "Dungeons and Taverns ile gelen yangın kuleleri her türden ormanda yükselir."
+
+[quest.structures.illager_manor]
+title = "Illager malikanesi"
+text = "Dungeons and Taverns ile gelen illager malikaneleri, orman malikanelerinden küçüktür ama en az onlar kadar belalıdır."
+
+[quest.structures.mansion]
+title = "Orman malikanesi"
+text = "Bir kara ormanın derinliklerinde. Haritacılar oraya giden haritalar satar."
+loot_title = "Malikanenin sırrı"
+
+[quest.structures.all_illager]
+title = "Illager avcısı"
+text = "Dungeons and Taverns modunun bildiği her tür illager yapısı bulunur."
+
+[quest.structures.trail_ruins]
+title = "Trail Ruins"
+text = "Şüpheli çakıl fırçalanarak çömlek parçaları ve demirci şablonları bulunur."
+
+[quest.structures.shipwreck]
+title = "Kazazede"
+
+[quest.structures.buried_treasure]
+title = "X işaretli yer"
+text = "Gemi enkazlarından çıkan haritalar gömülü hazineye ve bir denizin kalbine götürür."
+
+[quest.structures.igloo]
+title = "İglo"
+text = "Halının altına bakmakta fayda var."
+
+[quest.structures.own_loot]
+title = "Herkese ganimet"
+text = [
+  "Lootr, her yapı sandığının her oyuncuya ayrı bir kopyasını verir; böylece kimse eli boş kalmaz.",
+  "İlk Lootr sandığı açılır.",
+]
+
+[quest.structures.loot_25]
+title = "Hazine avcısı"
+
+[quest.structures.loot_100]
+title = "Hazine istifçisi"
+text = "Yüz ganimet kabı açılır."
+loot_title = "Kendine ait bir hazine sandığı"
+
+[chapter.dungeons]
+title = "Zindanlar"
+subtitle = "When Dungeons Arise, Dungeons and Taverns, Trial Chambers ve daha fazlası"
+
+[quest.dungeons.better_dungeon]
+title = "Karanlığın derinliklerinde"
+text = "YUNG's Better Dungeons: vanilla zindanlardan çok daha büyük iskelet, zombi ve örümcek zindanları."
+loot_title = "Zindan ganimeti"
+
+[quest.dungeons.all_better_dungeons]
+title = "Zindan kaşifi"
+text = "YUNG's zindanlarının her türü bulunur."
+
+[quest.dungeons.trial_chambers]
+title = "Trial Chambers"
+text = "Sınama çağırıcılarıyla dolu yeraltı bakır salonları. Bir çağırıcı yenilince sınama anahtarı düşer."
+
+[quest.dungeons.breeze]
+title = "Ters rüzgâr"
+
+[quest.dungeons.vault]
+title = "Kilit altında"
+text = "Bir kasa, sınama anahtarıyla açılır."
+loot_title = "Kasa ödülü"
+
+[quest.dungeons.ominous_vault]
+title = "Kasabada başkaldırı"
+text = "Bir sınama çağırıcısının yakınında uğursuz şişe içilir, sonra bir uğursuz kasa açılır."
+
+[quest.dungeons.illager_fort]
+title = "Illager kalesi"
+text = "When Dungeons Arise dünyanın her yerine dev zindanlar kurar. İlk durak bir illager kalesi."
+
+[quest.dungeons.bandit_towers]
+title = "Haydut kuleleri"
+loot_title = "Haydut zulası"
+
+[quest.dungeons.mining_complex]
+title = "Maden kompleksi"
+
+[quest.dungeons.foundry]
+title = "Dökümhane"
+text = "Yerin çok altında bir illager demirhanesi."
+loot_title = "Dökümhane hazinesi"
+
+[quest.dungeons.monastery]
+title = "Manastır"
+
+[quest.dungeons.plague_asylum]
+title = "Veba tımarhanesi"
+
+[quest.dungeons.mushroom_village]
+title = "Mantar köyü"
+
+[quest.dungeons.pirate_ship]
+title = "Ölümsüz korsanlar"
+text = "Açık okyanusta bir hayalet gemi."
+
+[quest.dungeons.heavenly_rider]
+title = "Bulutların arasında"
+text = "When Dungeons Arise kalelerinin bazıları gökyüzünde, çok yükseklerde süzülür."
+
+[quest.dungeons.keep_kayra]
+title = "Kayra kalesi"
+
+[quest.dungeons.shiraz_palace]
+title = "Şiraz sarayı"
+text = "Bir çöl sarayı ve tüm zindanların en büyüklerinden biri."
+loot_title = "Saray hazinesi"
+
+[quest.dungeons.creeping_crypt]
+title = "Creeper mahzeni"
+text = "Dungeons and Taverns zindanlarında anahtarlar, kasalar ve mini bosslar bulunur. Bu mahzen creeper dolu."
+
+[quest.dungeons.toxic_lair]
+title = "Zehirli yuva"
+
+[quest.dungeons.trident_trial]
+title = "Üçlü mızrak sınavı"
+text = "Denizin altında, kendi gardiyanı olan bir anıt."
+
+[quest.dungeons.lone_citadel]
+title = "Yalnız hisar"
+
+[quest.dungeons.shrine]
+title = "Savaş sunağı"
+text = "Sunaklar, her biri bir öncekinden zor beş kademeli dövüşlerdir."
+
+[quest.dungeons.spider_boss]
+title = "Koca örümcek"
+
+[quest.dungeons.guardian_boss]
+title = "Sınavın gardiyanı"
+
+[quest.dungeons.breeze_boss]
+title = "Şişedeki fırtına"
+
+[quest.dungeons.miner_outpost]
+title = "Madenci karakolu"
+text = "Kırgıbayırdaki madenci karakolu geri alınır."
+
+[quest.dungeons.all_minibosses]
+title = "Boss avcısı"
+text = "Dungeons and Taverns modunun tüm mini bossları öldürülür."
+loot_title = "Avcının ödülü"
+
+[quest.dungeons.illusioner]
+title = "Sihirbaz"
+text = "Friends & Foes, Illusioner'ı geri getirir. Kulübesi ve eğitim alanı aranır."
+
+[quest.dungeons.kill_illusioner]
+title = "Numaralar bitti"
+
+[quest.dungeons.iceologer]
+title = "Buzbilimci"
+text = "Karlar içindeki bir kulübede yaşayan, kayıp bir illager daha."
+
+[quest.dungeons.kill_iceologer]
+title = "Buzlar çözüldü"
+
+[chapter.wildlife]
+title = "Yaban hayatı"
+subtitle = "Naturalist, Friends & Foes ve dünyanın hayvanları"
+
+[quest.wildlife.tame]
+title = "Sadık dost"
+text = "Herhangi bir hayvan evcilleştirilir: kurt kemikle, kedi balıkla, at da binilerek."
+
+[quest.wildlife.net]
+title = "Capture Net"
+text = "Naturalist'in Capture Net'i Butterfly, Firefly ve diğer küçük canlıları yakalar."
+
+[quest.wildlife.butterfly]
+title = "Butterfly koleksiyoncusu"
+
+[quest.wildlife.firefly]
+title = "Firefly"
+text = "Firefly geceleri bataklıklarda ve ormanlarda ortaya çıkar."
+
+[quest.wildlife.snail]
+title = "Yavaş ama emin adımlarla"
+text = "Snail yağmurda ortaya çıkar. İşi bitince kabuğunu geride bırakır."
+
+[quest.wildlife.deer]
+title = "Antler"
+text = "Deer, boynuzlarını ormanda döker."
+
+[quest.wildlife.bear_honey]
+title = "Tatlı düşkünü"
+text = "Bir Bear, bal peteğiyle beslenir. Boz ayılar her zaman bu kadar uysal olmaz."
+
+[quest.wildlife.hippo]
+title = "Obur Hippo"
+text = "Bir Hippo karpuzla beslenir."
+
+[quest.wildlife.giraffe]
+title = "Gözcü"
+text = "Elde harita tutarken bir Giraffe'a binilir."
+
+[quest.wildlife.tortoise]
+title = "Tortoise Egg"
+
+[quest.wildlife.duck]
+title = "Duck Egg"
+
+[quest.wildlife.moobloom]
+title = "Moobloom"
+text = "Friends & Foes ile gelen moobloom, sırtında düğün çiçeği yetiştirir. Makasla kırkılır."
+
+[quest.wildlife.buttercup]
+title = "Sarı boya"
+
+[quest.wildlife.beehive]
+title = "Çeşit çeşit kovan"
+text = "Friends & Foes, her ağaç türünden arı kovanı ekler."
+
+[quest.wildlife.copper_golem]
+title = "Bakır golem"
+text = "Bakır bloğunun üstünde yontulmuş bal kabağı, en üstte de paratoner. Golem, bakır düğmelere oyuncunun yerine basar."
+
+[quest.wildlife.glare]
+title = "Glare"
+text = "Glare, yemyeşil mağaralarda yaşar ve karanlık noktaları gösterir. Parlayan meyvelerle evcilleştirilir."
+
+[quest.wildlife.rascal]
+title = "Saklambaç"
+text = "Afacan maden kuyularında saklanır ve oyun oynamak ister. Üç kez bulunması gerekir."
+
+[quest.wildlife.crab_claw]
+title = "Uzun kol"
+text = "Sahilde yaşayan Crab, daha uzağa erişmeyi sağlayan kıskaçlar düşürür."
+
+[quest.wildlife.penguin]
+title = "Penguin"
+
+[quest.wildlife.barnacle]
+title = "Barnacle"
+text = "Barnacle okyanusta pusuda bekler ve yaklaşanı kendine çeker."
+
+[quest.wildlife.tadpole]
+title = "Vırak vırak"
+
+[quest.wildlife.axolotl]
+title = "En tatlı yırtıcı"
+
+[quest.wildlife.froglights]
+title = "Güçlerimiz birleşince"
+text = "Üç kurbağa ışığının hepsi toplanır: kurbağalar küçük magma küplerini yer."
+
+[quest.wildlife.sniffer]
+title = "İlginç kokuyor"
+text = "Koklarca yumurtaları sıcak okyanus harabelerinden çıkar."
+
+[quest.wildlife.allay]
+title = "Can dostu"
+text = "Bir huzurveren, yağmacı karakolundan ya da orman malikanesinden kurtarılır ve ona bir eşya verilir."
+
+[quest.wildlife.breed_all]
+title = "İkişer ikişer"
+text = "Tüm vanilla hayvanlar çiftleştirilir."
+
+[chapter.nether]
+title = "Nether"
+subtitle = "Kaleler, burçlar, şatolar ve Wither"
+
+[quest.nether.enter]
+title = "Daha derine inmemiz gerek"
+text = "4'e 5'lik bir obsidiyen çerçeve kurulur ve yakılır."
+loot_title = "Yıkık portal zulası"
+
+[quest.nether.fortress]
+title = "Korkunç bir kale"
+text = "YUNG's Better Nether Fortresses: daha büyük, daha karanlık, blaze ve Wither iskeletleriyle dolu."
+
+[quest.nether.blaze_rod]
+title = "Alevlerin içine"
+
+[quest.nether.brew]
+title = "Yerel iksirevi"
+text = "İksir tezgâhı için blaze çubuğu gerekir; yakıtı da blaze tozudur."
+
+[quest.nether.wither_skull]
+title = "Korkunç ve ürkütücü iskelet"
+
+[quest.nether.bastion]
+title = "Hey gidi günler"
+text = "Burç kalıntıları piglinlerin kalesidir. Altın bir parça giymekte fayda var."
+
+[quest.nether.barter]
+title = "Oo, ışıl ışıl"
+text = "Bir piglinin dikkati altınla dağıtılır."
+
+[quest.nether.loot_bastion]
+title = "Domuzdan kıl koparmak"
+
+[quest.nether.strider]
+title = "Bu teknenin ayakları var"
+text = "Bir lavgezere binilir ve çarpık mantarlı oltayla yönlendirilir."
+
+[quest.nether.debris]
+title = "Derinlerde saklı"
+text = "Antik kalıntı, Nether'ın derinlerinde, Y 15 civarında bulunur. Yataklar burada patlar; bu işe yarayabilir."
+
+[quest.nether.netherite]
+title = "Kalıntılara bürünmek"
+text = "Eksiksiz bir netherit zırh takımı."
+loot_title = "Burç hazinesi"
+
+[quest.nether.anchor]
+title = "Pek de dokuz can değil"
+text = "Nether'da yeniden doğabilmek için diriltici, ışık taşıyla şarj edilir."
+
+[quest.nether.keep]
+title = "Nether şatosu"
+text = "Dungeons and Taverns, Nether'a şatolar, limanlar, baş kuleler ve iskelet kuleleri kurar."
+
+[quest.nether.port]
+title = "Nether limanı"
+
+[quest.nether.donjon]
+title = "Piglin baş kulesi"
+
+[quest.nether.skeleton_tower]
+title = "İskelet kulesi"
+
+[quest.nether.hamlet]
+title = "Nether mezrası"
+
+[quest.nether.citadel]
+title = "Cehennem Ateşi'nin hisarı"
+text = "Friends & Foes: Nether'da, Cehennem Ateşi ve kalkanlarının koruduğu bir hisar."
+
+[quest.nether.wildfire]
+title = "Cehennem Ateşi"
+
+[quest.nether.wildfire_crown]
+title = "Taç giyme"
+text = "Taç parçaları yeniden birleştirilir."
+
+[quest.nether.bop_nether]
+title = "Tuhaf Nether"
+text = "Biomes O' Plenty, Visceral Heap ve kristal gedik gibi yeni Nether biyomları da ekler."
+
+[quest.nether.explore_nether]
+title = "Sıcak turistik yerler"
+text = "Tüm vanilla Nether biyomları ziyaret edilir."
+
+[quest.nether.summon_wither]
+title = "Wither'lı tepeler"
+text = "Ruh kumu üzerine üç Wither iskeleti kafatası. Bu iş evden uzakta, tercihen yeraltında yapılmalı."
+
+[quest.nether.kill_wither]
+title = "Wither"
+loot_title = "Kale ganimeti"
+
+[quest.nether.beacon]
+title = "Fener eve geldi"
+
+[quest.nether.full_beacon]
+title = "Işıkların gücü adına"
+text = "Dört katlı, eksiksiz bir piramit."
+
+[chapter.the_end]
+title = "End"
+subtitle = "Ejderha, şehirler ve Dungeons and Taverns şatoları"
+
+[quest.the_end.eyes]
+title = "Ender gözleri"
+text = "Ender incisi ve blaze tozu. Fırlatılan göz en yakın End geçidi kalesine doğru uçar."
+
+[quest.the_end.stronghold]
+title = "Geçidi bulmak"
+text = "Kalenin geçit odasındaki çerçeve Ender gözleriyle doldurulur."
+check = "End geçidi bulundu"
+
+[quest.the_end.enter]
+title = "Son mu?"
+text = [
+  "Geçitten geçilir. YUNG's Better End Island, ejderhanın adasını kuleleriyle birlikte yeniden inşa eder.",
+  "Blok, yay ve yavaş düşüş iksiri götürülmeli.",
+]
+
+[quest.the_end.dragon]
+title = "End'i özgür bırakmak"
+text = "Önce kulelerin tepesindeki kristaller kırılır, sonra ejderha hep birlikte alaşağı edilir."
+loot_title = "Ejderhanın hazinesi"
+
+[quest.the_end.egg]
+title = "Yeni nesil"
+text = "Yumurta vurulunca ışınlanır. Bir piston ya da altına konan bir meşale işe yarar."
+
+[quest.the_end.breath]
+title = "Nane şekeri lazım"
+text = "Ejderha nefesi bir cam şişeye doldurulur."
+
+[quest.the_end.gateway]
+title = "Uzak kaçış"
+text = "Ejderhanın geride bıraktığı küçük geçide bir Ender incisi fırlatılır."
+
+[quest.the_end.end_city]
+title = "Oyunun sonundaki şehir"
+
+[quest.the_end.levitate]
+title = "Buradan manzara harika"
+text = "Shulker mermileri isabet ettiğini havaya kaldırır. Aşağı bakmamakta fayda var."
+
+[quest.the_end.shulker_box]
+title = "Taşınabilir depo"
+
+[quest.the_end.elytra]
+title = "İstikbal göklerdedir"
+text = "Bir End gemisinde elitra bulunur."
+
+[quest.the_end.end_castle]
+title = "End şatosu"
+text = "Dungeons and Taverns, End'in dış adalarında şatolar, deniz fenerleri ve gemiler saklar."
+loot_title = "Şato hazinesi"
+
+[quest.the_end.end_lighthouse]
+title = "End deniz feneri"
+
+[quest.the_end.end_ship]
+title = "Bir gemi daha"
+
+[quest.the_end.phantom_boss]
+title = "End'in kâbusu"
+
+[quest.the_end.end_tower]
+title = "End kulesi"
+
+[quest.the_end.end_wilds]
+title = "End tenha bölge"
+text = "Biomes O' Plenty, End'e yeni biyomlar ekler: End tenha bölge, End resifi ve End bozulması."
+
+[quest.the_end.respawn]
+title = "End... bir kez daha"
+text = "Çıkış geçidine konan dört End kristali ejderhayı geri getirir. Boss rövanşları bölümü bunu ödüllendirir."
+
+[chapter.aether]
+title = "Aether"
+subtitle = "Yüzen adalar, Moa'lar ve gökyüzünde üç zindan"
+
+[quest.aether.enter]
+title = "Düşmanca bir cennet"
+text = [
+  "Işık taşından, Nether geçidiyle aynı biçimde bir geçit çerçevesi kurulur ve içine su dökülür.",
+  "Yukarıda her adıma dikkat etmek gerekir: aşağısı çok uzak.",
+]
+
+[quest.aether.skyroot]
+title = "Skyroot"
+text = "Skyroot aletleri zayıftır ama Aether bloklarından iki kat eşya düşmesini sağlar."
+
+[quest.aether.holystone]
+title = "Holystone"
+text = "Holystone aletleriyle kazı yapılırken ara sıra Ambrosium düşer."
+
+[quest.aether.ambrosium]
+title = "Ambrosium"
+text = "Altar ve Freezer'ın yakıtıdır; çabucak can da yeniler."
+
+[quest.aether.altar]
+title = "Altar"
+text = "Altar, Aether teçhizatını Ambrosium ile büyüler ve onarır."
+
+[quest.aether.zanite]
+title = "Zanite"
+text = "Zanite aletleri yıprandıkça güçlenir."
+
+[quest.aether.freezer]
+title = "Icestone"
+
+[quest.aether.accessories]
+title = "Takıp takıştırmak"
+text = "I tuşu, Aether'ın aksesuar yuvalarını açar: yüzükler, kolyeler, eldivenler ve pelerinler."
+
+[quest.aether.lore]
+title = "Bilgi güçtür"
+text = "Book of Lore, içine konan her eşyayı anlatır."
+
+[quest.aether.phyg]
+title = "Phyg kavağa çıkınca"
+text = "Bir Phyg eyerlenir ve gökyüzüne çıkılır."
+
+[quest.aether.moa_egg]
+title = "Moa yumurtası"
+text = "Moa'lar, Incubator'daki yumurtalardan çıkar. Tüyleri binicisini havada tutmaz ama süzülmeye yeter."
+
+[quest.aether.black_moa]
+title = "En nadir Moa"
+
+[quest.aether.bronze_dungeon]
+title = "Slider"
+text = "Bronz zindan bir adanın içinde saklıdır. Zindanın bossu Slider, yalnızca kazmalardan hasar alır."
+loot_title = "Bronz zindan ödülü"
+
+[quest.aether.hammer]
+title = "Hammer of Kingbdogz"
+
+[quest.aether.silver_dungeon]
+title = "Valkyrie Queen"
+text = "Gümüş zindan kendi bulutunun üzerinde süzülür. Önce Valkyrie'ler, sonra kraliçeleri yenilir."
+loot_title = "Gümüş zindan ödülü"
+
+[quest.aether.valkyrie_lance]
+title = "Valkyrie Lance"
+
+[quest.aether.gravitite]
+title = "Gravitite"
+text = "Gravitite Ore, Altar'da büyülenir. Gravitite teçhizatı eşi benzeri olmayan sıçrayışlar sağlar."
+
+[quest.aether.gravitite_armor]
+title = "Yer çekimine meydan okumak"
+
+[quest.aether.gold_dungeon]
+title = "Sun Spirit"
+text = "Altın zindan en büyük adanın içindedir. Sun Spirit, Aether'ın son bossudur."
+loot_title = "Altın zindan ödülü"
+
+[quest.aether.phoenix]
+title = "Phoenix zırhı"
+text = "Phoenix zırhı, giyeni ateşe karşı bağışık kılar; suda ise Obsidian zırha dönüşür."
+
+[quest.aether.regen_stone]
+title = "Regeneration Stone"
+
+[quest.aether.aerglow_forest]
+title = "Aerglow Forest"
+text = "Deep Aether, Aether'a yeni biyomlar ekler. Aerglow Forest biyomlarında, çiçekli yaprakları ışık saçan Roseroot ağaçları yetişir."
+
+[quest.aether.yagroot_swamp]
+title = "Yagroot Swamp"
+text = [
+  "Yagroot ağaçlarının arasında Poison gölcükleri ve boğucu Virulent Quicksand bulunur.",
+  "Burada sürüyle Venomite dolaşır; saldırıya uğramadıkça tarafsızdır.",
+]
+
+[quest.aether.poison]
+title = "Poison"
+text = "Poison, Altar'ın büyüsünü bozar. İçine atılan Enchanted Gravitite yeniden Gravitite Ore'a, Healing Stone da Holystone'a dönüşür."
+
+[quest.aether.explorer]
+title = "Aether kaşifi"
+text = "Dört Skyroot biyomu ve Deep Aether'ın altı biyomu ziyaret edilir: üç Aerglow Forest türü, Aerlavender Fields, Yagroot Swamp ve Golden Heights."
+
+[quest.aether.skyjade]
+title = "Skyjade"
+text = "Skyjade Ore, y 60'ın altında Holystone içinde bulunur ve en az Zanite Pickaxe gerektirir. Cevher eritilince değerli taş elde edilir."
+
+[quest.aether.skyjade_tools]
+title = "Skyjade aletleri"
+text = "Skyjade aletleri ve zırhı ilk başta elmastan güçlüdür, yıprandıkça zayıflar: Zanite'ın tam tersi."
+
+[quest.aether.combiner]
+title = "Combiner"
+text = [
+  "Combiner, Golden Amber ve Frozen Goldenleaf Berries'i üçüncü bir eşyayla birleştirir: Bio Crystal'dan Antidote çıkar; Quail Egg, Icestone ya da Blue Berry'den ise Moa Fodder.",
+  "Goldenleaf Berries, Golden Heights'taki Golden Vines üzerinde yetişir; Freezer da onları dondurur.",
+]
+
+[quest.aether.brass_dungeon]
+title = "Eye of the Storm"
+text = [
+  "Pirinç zindan, Aether'ın bulut biyomlarında yükseklerde durur. Zindanın bossu Eye of the Storm, hazine sandığını açan Brass Key'i düşürür.",
+  "Pirinç zindan ödülünde her zaman bir Stormforged zırh parçası bulunur: savurmanın çoğuna direnir ve saldıranları geri savurur.",
+]
+loot_title = "Pirinç zindan ödülü"
+
+[quest.aether.stratus]
+title = "Stratus"
+text = [
+  "Bir Stratus Ingot için beş Chromatic Aercloud, Enchanted Gravitite, Zanite, Ambrosium ve Skyjade gerekir.",
+  "Chromatic Aercloud, Altar'da büyülenmiş Sterling Aercloud'dur. Sterling Aercloud, y 200 ile 255 arasında bulunan nadir bir buluttur.",
+]
+
+[quest.aether.stratus_armor]
+title = "Stratus zırhı"
+text = [
+  "Altın zindan ödüllerinden çıkan Stratus demirci şablonu, demirci masasında bir Stratus Ingot ile Gravitite teçhizatını yükseltir.",
+  "Takımın tamamı yüksek zıplama ve hızlı atılma yeteneği kazandırır.",
+]
+
+[quest.aether.champion]
+title = "Aether şampiyonu"
+text = [
+  "Slider, Eye of the Storm, Valkyrie Queen ve Sun Spirit tek bir darbe alınmadan yenilir.",
+  "Kusursuz zaferlerde ayrıca Eye Of The Slider, Medal of Honor ve Sun Core düşer.",
+]
+
+[chapter.otherside]
+title = "Otherside"
+subtitle = "Deeper and Darker: antik şehrin geçidinden öteye"
+
+[quest.otherside.deep_dark]
+title = "Karanlık derinlikler"
+text = "Karanlık derinlikler yerin çok aşağısında, genellikle dağların altında bulunur. Eğilerek ilerlemekte fayda var: sculk her şeyi duyar."
+
+[quest.otherside.ancient_city]
+title = "Antik şehir"
+text = "Antik şehirlerde Ana Dünya'nın en iyi ganimeti bulunur; fazla gürültü yapılırsa bir de muhafız."
+
+[quest.otherside.sneaky]
+title = "Sinsilik: 100"
+text = "Bir sculk sensörünün ya da sculk çığırtkanının yanından, onu tetiklemeden eğilerek geçilir."
+
+[quest.otherside.echo_shards]
+title = "Yankı parçacıkları"
+
+[quest.otherside.warden]
+title = "Muhafız"
+text = "Muhafıza karşı hep birlikte savaşılır ve bolca ok götürülür. Derinin Kalbi'ni o düşürür."
+
+[quest.otherside.heart]
+title = "Derinin Kalbi"
+
+[quest.otherside.enter]
+title = "Otherside"
+text = "Derinin Kalbi, antik şehrin ortasındaki geçit çerçevesinde kullanılır."
+loot_title = "Antik şehir ganimeti"
+
+[quest.otherside.echoing_forest]
+title = "Yankılanan orman"
+
+[quest.otherside.overcast_columns]
+title = "Bulutlu sütunlar"
+
+[quest.otherside.blooming_caverns]
+title = "Blooming Caverns"
+
+[quest.otherside.deeplands]
+title = "Derin yer altı toprakları"
+
+[quest.otherside.explore]
+title = "Otherside kaşifi"
+
+[quest.otherside.temple]
+title = "Antik tapınak"
+text = "Otherside'ın derinliklerinde, tuzaklarla dolu bir sculk tapınağı."
+loot_title = "Tapınak hazinesi"
+
+[quest.otherside.sculk_mobs]
+title = "Sculk avcısı"
+text = "Her sculk yaratığından biri öldürülür: takipçiler, ısırganlar, sülükler, çiyanlar ve daha fazlası."
+
+[quest.otherside.resonarium]
+title = "Resonarium"
+text = "Resonarium aletleri ve zırhı, tüm diğerlerinden daha sessizdir."
+
+[quest.otherside.reinforced_shard]
+title = "Güçlendirilmiş yankı parçası"
+
+[quest.otherside.transmitter]
+title = "Sculk vericisi"
+text = "Bir depolama bloğuna bağlanır ve onu uzaktan açar: Alt+L."
+
+[quest.otherside.staff]
+title = "Sonorous Staff"
+
+[quest.otherside.warden_armor]
+title = "Muhafız zırhı"
+text = "Netherit zırhın, muhafız yükseltme şablonuyla yükseltilmiş hali."
+
+[quest.otherside.soul_elytra]
+title = "Ruh elitrası"
+text = "Kendi hızlandırması olan bir elitra: J ile kullanılır."
+
+[quest.otherside.anglerfish]
+title = "Tuhaf av"
+
+[quest.otherside.soundproof]
+title = "Ses yalıtımı"
+text = "Soundproof Glass, sesin ve titreşimlerin geçmesini engeller."
+
+[chapter.space]
+title = "Uzay"
+subtitle = "Roketler, Ay, Mars, Venüs ve Merkür"
+
+[quest.space.telescope]
+title = "Teleskop"
+text = [
+  "Northstar, roketleri Create mekanizması olarak kurar ve onları Ay'a, Mars'a, Venüs'e ve Merkür'e uçurur.",
+  "Teleskop, kâğıtla ve yalnızca geceleri astronomi okuması yapar.",
+]
+
+[quest.space.reading]
+title = "Astronomi okuması"
+text = [
+  "Astronomi masası, okumaları bir uzay atlasına ekler. Her gezegen günde bir okuma verir.",
+  "Atlasta gereken bilim: Ay için 2, Mars için 5, Venüs ve Merkür için 6.",
+]
+
+[quest.space.rutile]
+title = "Rutil"
+text = "Kalker ya da kum ezildiğinde bazen rutil konsantresi çıkar: Dünya'daki titanyumun kaynağı budur."
+
+[quest.space.sodium_catalyst]
+title = "Sodyum katalizörü"
+text = "Ezilen bazalt tuz verir. Musluk, tuzu lavla doldurarak sodyum katalizörü yapar."
+
+[quest.space.titanium]
+title = "Titanyum"
+text = [
+  "Titanyum tetraklorür: üç rutil, bir sodyum katalizörü, bir çinko külçesi ve karbon (ısı üzerinde sıkıştırılmış kömür), süper ısıtılmış bir blaze ocağı üzerinde karıştırılır.",
+  "Lavla doldurulup preslenen, ardından titanyum tetraklorürle doldurulup yeniden preslenen ve en son suyla doldurulan sağlam levha, titanyum külçesine dönüşür.",
+  "Her gezegende titanyum cevheri de bulunur.",
+]
+
+[quest.space.atlas]
+title = "Uzay atlası"
+text = "Bir kitap ve bir titanyum külçesi. Okumalar astronomi masasında eklenir; roket istasyonunda ise varış noktasını atlas belirler."
+
+[quest.space.circuit]
+title = "Devreler"
+text = [
+  "Devre kazıyıcı mekanik imalatçıda üretilir.",
+  "Devre, bir demir levha üzerinde sıralı montajla yapılır: cilalı ametist (zımpara), bir bakır levha, bir altın levha, ardından kazıyıcı.",
+]
+
+[quest.space.hardened]
+title = "Sertleştirilmiş hassas mekanizma"
+text = "Bir titanyum parçacığı, bir demir çark ve bir büyük demir çark eklenmiş hassas mekanizma. Demir çarklar şaft ve endüstriyel demir bloğundan yapılır."
+
+[quest.space.targeting]
+title = "Hedefleme bilgisayarı"
+text = "Bilgisayar raflarına takılan hedefleme bilgisayarları daha iyi yörüngeler çizer; böylece yolculukta daha az yakıt harcanır."
+
+[quest.space.station]
+title = "Roket istasyonu"
+text = "İstasyon roketi birleştirir, uzay atlasını tutar; roketin yakıtını, iticilerini ve ısı kalkanını gösterir."
+
+[quest.space.controls]
+title = "Roket kontrolleri"
+text = "Kontroller rokete tutkalla yapıştırılmalıdır, yoksa roket birleştirilemez."
+
+[quest.space.thruster]
+title = "İticiler"
+text = [
+  "Her iticinin içinde bir roket yanma odası bulunur: titanyum levhalar, bir sertleştirilmiş hassas mekanizma, bir pervane ve bir oksijen ayırıcı.",
+  "Daha ağır bir roket ya da iki uçtan birinde daha güçlü yer çekimi, daha çok itici gerektirir.",
+]
+
+[quest.space.fuel]
+title = "Roket yakıtı"
+text = [
+  "Biyo-yakıt: kurutulmuş su yosunu ve kemik tozu, ısı üzerinde sıkıştırılır. Hidrojen, sıvı hidrojen, hidrokarbon ve metan da yanar; en çok enerjiyi metan taşır.",
+  "Bir yolculuğun harcadığı yakıt, mesafeye ve iki uçtaki yer çekimine bağlıdır.",
+]
+
+[quest.space.suit]
+title = "Uzay giysisi"
+text = [
+  "Demir zırhın üzerine demir levhalar, gölgeli cam ve dayanıklı kumaş; göğüslükte bir bakır sırt tüpü bulunur.",
+  "Havanın olmadığı yerde, giysisi olmayan oyuncu boğulur.",
+]
+
+[quest.space.oxygen]
+title = "Oksijen"
+text = "Atmosferik yoğunlaştırıcı havadaki oksijeni toplar, oksijen doldurucu da onu giysiye pompalar."
+
+[quest.space.sealer]
+title = "Kapalı alanda hava"
+text = "Arkasından oksijen, altından dönüş gücü alan oksijen yalıtıcısı çevresindeki alanı havayla doldurur. Yan yüzüne ayarlı anahtarla sağ tıklanınca kapağı kapanır."
+
+[quest.space.launch]
+title = "Kalkış"
+text = [
+  "Kontroller, iticiler ve yakıt tankları rokete tutkalla yapıştırılır, roket istasyonda birleştirilir ve atlastan bir varış noktası seçilir.",
+  "Gövdeye eklenen metal bloklar ısı kalkanını artırır.",
+]
+
+[quest.space.orbit]
+title = "Dünya yörüngesi"
+text = "Her gezegenin üstünde bir yörünge vardır: yer çekimi de hava da yoktur."
+
+[quest.space.moon]
+title = "Küçük bir adım"
+text = "Ay: düşük yer çekimi, hava yok, mağaralarında da Ay safiri."
+loot_title = "Ay üssü erzakı"
+
+[quest.space.sapphire]
+title = "Ay safiri"
+text = "Ay safiri, Ay mağaralarında ametist gibi büyür. Cilalanınca gelişmiş devrelerde, otomatik iniş istasyonunda ve gezegenler arası navigatörde kullanılır."
+
+[quest.space.lunar_base]
+title = "Ay üssü"
+text = "Ay'daki terk edilmiş üslerde hâlâ erzak bulunur."
+
+[quest.space.auto_lander]
+title = "Otomatik iniş istasyonu"
+text = "Roketi kendi kendine güvenle indirir."
+
+[quest.space.navigator]
+title = "Gezegenler arası navigatör"
+text = "Bir varış noktası için rokette navigatör gerekip gerekmediğini roket istasyonu gösterir."
+
+[quest.space.mars]
+title = "Dev bir adım"
+text = "Mars için atlasta 5 bilim gerekir."
+loot_title = "Mars üssü erzakı"
+
+[quest.space.martian_steel]
+title = "Mars çeliği"
+text = "Titanyum, ham Mars demiri ve volkanik kül, ısı üzerinde sıkıştırılır."
+
+[quest.space.martian_base]
+title = "Mars üssü"
+text = "Mars'taki terk edilmiş üslerde hâlâ erzak, bir de tohum bulunur."
+
+[quest.space.strawberry]
+title = "Mars çilekleri"
+text = "Mars ekinleri Mars tarım arazisinde yetişir."
+
+[quest.space.martian_suit]
+title = "Mars çeliği uzay giysisi"
+text = "Mars çeliğinden, daha sağlam bir uzay giysisi."
+
+[quest.space.electrolysis]
+title = "Elektroliz"
+text = "Suyu hidrojen ve oksijene, tuzlu suyu da klor ve sodyuma ayırır."
+
+[quest.space.advanced_circuit]
+title = "Gelişmiş devre"
+text = "Cilalı Ay safiri, bir Mars çeliği levha ve bir altın levhayla yeniden kazınan bir devre."
+
+[quest.space.regulator]
+title = "Sıcaklık düzenleyici"
+text = "Venüs'te sıcaklık ortalama 464 santigrat derecedir; Merkür'de -200 ile 434 arasında gidip gelir. Düzenleyici kendi ekranından ayarlanır."
+
+[quest.space.venus]
+title = "Venüs"
+text = "Venüs için atlasta 6 bilim gerekir. Havası yoğun ve kavurucudur."
+
+[quest.space.mercury]
+title = "Merkür"
+text = "Merkür için atlasta 6 bilim gerekir. Gündüzleri kavurucu, geceleri dondurucu."
+
+[quest.space.tungsten]
+title = "Volfram"
+text = "Volfram cevheri yalnızca Merkür'de bulunur."
+
+[quest.space.luna_chamber]
+title = "Luna Chamber"
+text = [
+  "Luna Chamber, Ay'ın derinliklerinde, y -40 ile -20 arasında yer alan bir Trial Chambers türüdür: sınama çağırıcıları ve sınama anahtarlarıyla açılan kasalar.",
+  "Lunar Compass, bir hedefleme bilgisayarının çevresine dizilen cilalı Ay safirlerinden yapılır ve Ay'da kraterleri ve diğer yapıları arar.",
+]
+loot_title = "Luna Chamber ödülü"
+
+[quest.space.martian_chamber]
+title = "Martian Chamber"
+text = [
+  "Mars'ın da aynı derinlikte kendi Trial Chambers yapıları vardır.",
+  "Martian Compass, bir hedefleme bilgisayarının çevresine dizilen Mars çeliğinden yapılır ve Mars'ı tarar.",
+]
+loot_title = "Martian Chamber ödülü"
+
+[chapter.create]
+title = "Create"
+subtitle = "Dönüş gücü, mekanizmalar, fabrikalar ve trenler"
+
+[quest.create.andesite_alloy]
+title = "Andezit alaşımı"
+text = [
+  "Create dönüş gücüyle çalışır. Her şey andezit alaşımıyla başlar: andezit ve demir parçaları (ya da çinko parçaları).",
+  "JEI'de bir Create bloğunun üzerinde W basılı tutulunca inceleme sahneleri açılır ve bloğun nasıl çalıştığı görülür.",
+]
+
+[quest.create.water_wheel]
+title = "Su gücü"
+text = "Su çarkı akan suda döner. İlk dönüş kaynağı budur."
+
+[quest.create.goggles]
+title = "Mühendis gözlüğü"
+text = "Ayarlı anahtar blokları döndürür; gözlük hızı ve gerilimi gösterir."
+
+[quest.create.shifting_gears]
+title = "Vites değiştirmek"
+text = "Küçük bir dişliye yaslanan büyük dişli hızı değiştirir."
+
+[quest.create.andesite_casing]
+title = "Andezit kasa"
+
+[quest.create.millstone]
+title = "Değirmen taşı"
+text = "Malzemeleri öğütür: buğdayı una, çakılı çakmak taşına."
+
+[quest.create.press]
+title = "Mekanik pres"
+text = "Külçeleri presleyip levha yapar."
+
+[quest.create.fan]
+title = "Muhafazalı fan"
+text = "Lavdan geçen hava eritir, ateşten geçen hava tütsüler, sudan geçen hava yıkar."
+
+[quest.create.fan_processing]
+title = "Toplu işleme"
+
+[quest.create.belt]
+title = "Mekanik kayış"
+
+[quest.create.funnel]
+title = "Huniler"
+
+[quest.create.crushing_wheels]
+title = "Ezici tekerler"
+text = "Ezilmiş cevher, cevheri doğrudan eritmekten daha çok külçe verir."
+
+[quest.create.windmill]
+title = "Yel değirmeni"
+text = "Yel değirmeni rulmanına takılan yelkenler. Yelken sayısı arttıkça kaldırabildiği gerilim de artar."
+
+[quest.create.mixer]
+title = "Mekanik mikser"
+text = "Altında bir hazne olunca karıştırır. Pirinç için blaze ocağının ısısı gerekir."
+
+[quest.create.blaze_burner]
+title = "Blaze ocağı"
+text = "Boş bir blaze ocağıyla bir blaze yakalanır."
+
+[quest.create.brass]
+title = "Pirinç"
+text = "Bakır ve çinko, ısı üzerinde karıştırılır."
+
+[quest.create.brass_casing]
+title = "Pirinç kasa"
+
+[quest.create.precision]
+title = "Hassas mekanizma"
+text = "Sıralı bir işlemle yapılır: bir kayış üzerinde konuşlandırıcı ve pres. JEI'deki inceleme sahnesi bunu adım adım gösterir."
+
+[quest.create.deployer]
+title = "Konuşlandırıcı"
+text = "Tuttuğu şeyi kullanan, yerleştiren ya da onunla vuran bir robot el."
+
+[quest.create.arm]
+title = "Mekanik kol"
+
+[quest.create.crafter]
+title = "Mekanik imalatçılar"
+
+[quest.create.steam_engine]
+title = "Tam yol ileri"
+text = "Akışkan tankından bir kazan, su ve ısı. Motor tankın üzerine oturur."
+
+[quest.create.steam_maxed]
+title = "Tam gaz"
+text = "Bir buhar kazanı en yüksek seviyesinde çalıştırılır."
+
+[quest.create.pump]
+title = "Pompa devrede"
+
+[quest.create.spout]
+title = "Musluk"
+text = "Altındaki şişeleri, kovaları ve başka her şeyi doldurur."
+
+[quest.create.contraption]
+title = "Hareketli parçalar"
+text = "Tutkalla bir pistona, rulmana ya da vince yapıştırılan bloklar tek parça hâlinde hareket eder."
+
+[quest.create.diving]
+title = "Dalış kıyafeti"
+
+[quest.create.potato_cannon]
+title = "Patates fırlatıcı"
+
+[quest.create.extendo_grip]
+title = "Uzatma kolu"
+
+[quest.create.track]
+title = "Tren rayları"
+
+[quest.create.train]
+title = "Yolcu kalmasın"
+text = "Bir tren kurulur: bojiler, tren kontrolleri ve bir istasyon."
+
+[quest.create.signals]
+title = "Sinyaller"
+
+[quest.create.long_travel]
+title = "Uzun yol"
+text = "Trenle çok uzağa gidilir."
+
+[quest.create.display]
+title = "Ekran bağlantısı"
+text = "Makine bilgilerini tabelalarda ve tabela ekranlarda gösterir."
+
+[quest.create.packager]
+title = "Paketler"
+text = "Create'in lojistiği: paketleyiciler, üs içinde gönderilecek eşyaları kartona sarar."
+
+[quest.create.frogport]
+title = "Vırakport"
+
+[quest.create.stock_ticker]
+title = "Stok gösterici"
+text = "Bağlı bütün depolar aynı anda görülür ve hepsinden sipariş verilebilir."
+
+[quest.create.rolling_mill]
+title = "Haddehane"
+text = [
+  "Create Crafts & Additions, Create'e elektriği getirir; tel üretimi de haddehaneyle başlar.",
+  "Dönüş gücüyle çalışan haddehane bir külçeyi iki çubuğa, bir levhayı iki tele çevirir. Üstüne bırakılan külçeler ya da levhalar içine girer; ürettikleri sağ tıklanarak alınır. Bir kayış ve iki huniyle iş otomatikleşir.",
+]
+
+[quest.create.copper_spool]
+title = "Bakır makara"
+text = "Boş bir makaraya sarılmış dört bakır tel. İki demir levha ve bir demir çubuk 24 boş makara verir."
+
+[quest.create.alternator]
+title = "Alternatör"
+text = "Dönüşü elektriğe çevirir. En az 32 RPM gerekir; ne kadar hızlı dönerse o kadar çok üretir. Mekanik imalatçıda üretilir."
+
+[quest.create.connectors]
+title = "Konnektörler ve tel"
+text = [
+  "Küçük konnektörler elektriği teller boyunca taşır. Elde bakır makarayla iki konnektöre sağ tıklanınca aralarına tel çekilir; her biri en fazla 4 başka konnektöre bağlanır.",
+  "Ayarlı anahtar bir konnektörün modunu belirler: Çekiş, üzerinde durduğu bloktan (örneğin bir alternatörden) enerji alır; İtiş enerjiyi bir makineye verir; Hiçbiri enerjiyi yalnızca iletir.",
+  "Bir telin iki ucunda da boş makara kullanılınca tel sökülür ve makaraya geri sarılır.",
+]
+
+[quest.create.electric_motor]
+title = "Elektrik motoru"
+text = [
+  "Elektriği yeniden dönüşe çevirir. Hız, arka panelinin üzerinde fare tekerleği çevrilerek ayarlanır; ne kadar hızlı dönerse o kadar çok enerji harcar.",
+  "Kapasitörü bir çinko levha, bir bakır levha ve bir redstone meşalesinden yapılır. Motor mekanik imalatçıda üretilir.",
+]
+
+[quest.create.tesla_coil]
+title = "Tesla bobini"
+text = [
+  "Altındakini şarj eder: enerji depolayan eşyaları ve JEI'deki Şarj Etme kategorisinin tariflerini.",
+  "Redstone sinyali alınca yakındaki oyunculara ve yaratıklara elektrik çarptırır.",
+]
+
+[quest.create.electrum]
+title = "Yüksek akım"
+text = [
+  "Tesla bobininin altında şarj edilen altın külçesi elektruma dönüşür. Preslenip levha yapılan elektrum, haddehaneden geçince elektrum tel verir.",
+  "Altın ve elektrum teller yüksek akım taşır. Büyük konnektörler yalnızca yüksek akım tellerini kabul eder ve her biri en fazla 6 başka konnektöre bağlanır.",
+]
+
+[quest.create.accumulator]
+title = "Akümülatör"
+text = [
+  "Elektrik depolar. Yan yana yerleştirilen akümülatörler tek ve daha büyük bir blok oluşturur.",
+  "Üzerindeki bir konnektör girişe, bir başkası çıkışa ayarlanır. Akümülatör, üstündeki ve altındaki bloklara da enerji verir.",
+]
+
+[quest.create.liquid_fuel]
+title = "Sıvı yakıt"
+text = [
+  "Haddehane bambuyu ya da kâğıdı pipete çevirir. Blaze ocağında kullanılan pipet, ocağın kovalardan ya da borulardan gelen sıvı yakıtı yakmasını sağlar.",
+  "Lav ve tohum yağı ocağı ısıtır; biyoyakıt ise süper ısıtır. Haznede sıkıştırılan tohumlar tohum yağı verir.",
+]
+
+[quest.create.six_way_gearbox]
+title = "Daha fazla şanzıman"
+text = [
+  "Create: Connected daha fazla kinetik ve lojistik parça ekler. 6 yönlü şanzımanın altı yüzünün hepsinde şaft vardır; üst ve alt yüzleri yarım hızda döner.",
+  "Paralel şanzıman köşelerde dönüş yönünü korur, düz geçişte ise tersine çevirir. Çapraz bağlayıcı iki ayrı dönüş hattını tek bir bloktan geçirir.",
+]
+
+[quest.create.brass_gearbox]
+title = "Pirinç şanzıman"
+text = "Bir dönüş hızı denetleyici ve dört dişliden yapılır. Dört yüzünün her birinin dönüş yönü ayarlı anahtarla ayrı ayrı ayarlanır."
+
+[quest.create.shear_pin]
+title = "Makas pimi"
+text = [
+  "Mekanik testere bir şaftı keserek makas pimi yapar: ağ aşırı gerildiğinde kopan bir bağlantı parçası.",
+  "Aşırı stres debriyajı ise kopmaz, ayarlanan bir gecikmeden sonra bağlantıyı ayırır; ayarlı anahtar ya da bir redstone darbesi onu yeniden bağlar.",
+]
+
+[quest.create.kinetic_battery]
+title = "Kinetik pil"
+text = [
+  "Dönüşü sonrası için depolar. Redstone sinyali yokken önündeki dönüşle şarj olur; sinyal varken gerilim kapasitesini sabit bir hızda geri verir.",
+  "Kırılan pil şarjını korur. Bir hassas mekanizma, pirinç kasa, demir levhalar ve redstone 8 pil verir.",
+]
+
+[quest.create.pulse_generator]
+title = "Sıralı darbe jeneratörü"
+text = [
+  "Gereken Control Chip, bir altın levha üzerinde sıralı montajla yapılır: bir elektron tüpü, redstone, ardından pres; bu adımlar üç kez tekrarlanır.",
+  "Ekranında ayarlanan zamanlı bir komut listesine göre redstone sinyalleri gönderir. Arkasına gelen sinyal listeyi başlatır; yanına gelen sinyal listeyi durdurup sıfırlar.",
+]
+
+[quest.create.fan_catalyst]
+title = "Fan katalizörleri"
+text = [
+  "Pirinç külçeleri ve demir parmaklıklar boş bir fan katalizörü yapar. Musluk onu fanla eritme için lavla, fanla yıkama için suyla doldurur.",
+  "Muhafazalı fan içinden, gerçek lavdan ya da sudan geçer gibi üfler; içindeki sıvı da çevresindeki dünyayı etkilemez.",
+]
+
+[quest.create.central_kitchen]
+title = "Merkezi mutfak"
+text = [
+  "Create: Central Kitchen, Create makinelerinin Farmer's Delight mutfağında çalışmasını sağlar.",
+  "Blaze ocağı bir tencereyi ısıtır. Malzemeleri paketleyiciler getirebilir; mekanik kollar kâseleri getirir ve yemekleri alır. Yemekleri bir huni de alabilir.",
+  "Mekanik kol malzemeleri kesme tahtasına koyar, Kullan modunda elinde bıçak tutan bir konuşlandırıcı da onları keser. Mekanik testere de kesme tahtası tariflerini yapar.",
+  "Mekanik kollar ziyafetlerden porsiyon, turtalardan dilim de alır; son porsiyon yerinde kalır.",
+]
+check = "Mutfak Create ile çalışıyor"
+
+[quest.create.slicer]
+title = "Slicer"
+text = [
+  "Create Slice & Dice ile gelen Slicer, kesme tahtası tariflerini dönüş gücüyle yapar. Alet, Slicer'a bıçak ya da baltayla sağ tıklanarak verilir.",
+  "Pres gibi, altındaki kayış ya da tezgâh üzerindeki eşyalarla ve bir haznenin üstünde çalışır.",
+]
+
+[quest.create.sprinkler]
+title = "Sprinkler"
+text = "Bir akışkan borusunun altına yerleştirilince sıvıyı püskürtür: su yağmur gibi davranır, Liquid Fertilizer ekinleri besler, iksir etkisini verir, lav ise yakar."
+
+[quest.create.liquid_fertilizer]
+title = "Liquid Fertilizer"
+text = [
+  "Ağaç gübresi ya da organik gübre suyla karıştırılarak yapılır. Sprinkler'lar onu ekinlerin üzerine yayar.",
+  "Musluk bu sıvıyı organik gübreye doldurarak zengin toprak yapar.",
+]
+
+[quest.create.fluid_hatch]
+title = "Fluid Hatch"
+text = "Bir bakır külçesi ve bir eşya süzgecinden yapılır. Akışkan tankının üzerine yerleştirilince sağ tıklamayla eldeki kova ya da şişe tanka boşaltılır veya tanktan doldurulur."
+
+[quest.create.bulk_freezing]
+title = "Toplu dondurma"
+text = "Tozlaşmış kardan geçerek üfleyen muhafazalı fan eşyaları dondurur: buzu sert buza, sert buzu mavi buza, magma kremini balçık topuna, blaze çubuklarını esinti çubuklarına çevirir."
+
+[chapter.quark]
+title = "Quark"
+subtitle = "Minecraft'ı güzelleştiren küçük şeyler"
+
+[quest.quark.variants]
+title = "Varyant seçici"
+text = [
+  "Quark; Vertical Slab, Post ve Hedge gibi bloklar, yeni taşlar ve daha birçok yapı bloğu ekler.",
+  "Elde bir blok varken R basılı tutularak bloğun varyantlarından biri seçilir.",
+]
+
+[quest.quark.trowel]
+title = "Trowel"
+text = "Araç çubuğundan rastgele bir blok yerleştirir. Doğal görünen duvarlar için birebirdir."
+
+[quest.quark.hollow_log]
+title = "Hollow Log'lar"
+text = "Bir Hollow Log'un içinden sürünerek geçilir."
+
+[quest.quark.pickarang]
+title = "Pickarang"
+text = "Fırlatılan bir kazma. Kırdığı şeyle birlikte geri döner."
+
+[quest.quark.flamerang]
+title = "Flamerang"
+text = "Nether sürümü, netheritle yapılır."
+
+[quest.quark.seed_pouch]
+title = "Seed Pouch"
+text = "Tek bir türden çok sayıda tohum taşır ve koca bir sırayı tek seferde eker."
+
+[quest.quark.bottled_cloud]
+title = "Cloud in a Bottle"
+text = "Yükseklerde, bulutların arasında bir cam şişe kullanılır. Böylece havada bir blok yerleştirilebilir."
+
+[quest.quark.crate]
+title = "Storage Crate"
+text = "Storage Crate tek bir blokta çok sayıda farklı eşya tutar."
+
+[quest.quark.pipes]
+title = "Copper Pipe'lar"
+text = "Copper Pipe'lar eşyaları kaplar arasında taşır; güç gerekmez."
+
+[quest.quark.backpack]
+title = "Ravager Hide'dan Backpack"
+text = "Quark'ın Backpack'i, baskınlardaki yıkıcılardan düşen Ravager Hide ile yapılır."
+
+[quest.quark.matrix]
+title = "Matrix ile büyüleme"
+text = "Quark'ın büyü masası: içine konan eşyalarla büyüler seçilir ve yönlendirilir."
+
+[quest.quark.ancient_tome]
+title = "Ancient Tome'lar"
+text = "Zindan sandıklarından çıkan Ancient Tome'lar bir büyüyü olağan en yüksek seviyesinin üstüne çıkarır."
+
+[quest.quark.runes]
+title = "Renkli Runic Etching'ler"
+text = "Bir eşyanın büyü parıltısının rengi değiştirilir."
+
+[quest.quark.shiba]
+title = "Shiba"
+text = "Shiba'lar dağlarda yaşar. Evcilleştirilmiş bir Shiba, okları sahibine geri getirir."
+
+[quest.quark.foxhound]
+title = "Foxhound"
+text = "Foxhound'lar Nether'da dolaşır. Kömürle evcilleştirilir ve ocakları sıcak tutar."
+
+[quest.quark.crab]
+title = "Kovada Crab"
+
+[quest.quark.toretoise]
+title = "Oretoise"
+text = "Yerin derinliklerinde yaşayan, cevherle kaplı bir kaplumbağa. Parlayan meyvelerle beslendikten sonra kabuğu kazılır."
+
+[quest.quark.stoneling]
+title = "Stoneling"
+text = "Mağaralarda yaşayan utangaç, küçük taş yaratıklar. Bir Heart of Diamond elde edilir (JEI nereden çıktığını gösterir)."
+
+[quest.quark.wraith]
+title = "Wraith'ler"
+text = "Wraith'ler ruh kumu vadilerinde dolaşır. Düşürdükleri Soul Bead'ler bir kalenin yönünü gösterir."
+
+[quest.quark.forgotten]
+title = "Forgotten"
+text = "Yerin derinliklerinde yaşayan, yay ile kılıç arasında geçiş yapan nadir bir iskelet. Şapkasını düşürür."
+
+[quest.quark.corundum]
+title = "Corundum"
+text = "Mağaralarda renkli kristaller büyür. Her renkten biri toplanır."
+
+[quest.quark.blossom]
+title = "Trumpet ağaçları"
+text = "Her renkten bir Trumpet Sapling elde edilir."
+
+[quest.quark.tiny_potato]
+title = "Tiny Potato"
+text = "Kendisini taşıyana inanır."
+
+[quest.quark.beacon_redirect]
+title = "Işığı bükmek"
+text = "Bir fener ışını, açılı yerleştirilmiş renkli camla başka yöne çevrilir."
+
+[quest.quark.rainbow]
+title = "Rengârenk giyinmek"
+
+[chapter.supplementaries]
+title = "Supplementaries"
+subtitle = "Kavanozlar, çuvallar, tabelalar, Cannon'lar ve başka kullanışlı şeyler"
+
+[quest.supplementaries.flax]
+title = "Keten"
+text = "Wild Flax ovalarda kendiliğinden yetişir. Ketenden ip yapılır."
+
+[quest.supplementaries.rope]
+title = "İp"
+text = "İpe tırmanılabilir, onunla bir şeyler yukarı çekilebilir ya da bir yaratık bağlanabilir."
+
+[quest.supplementaries.jar]
+title = "Kavanoz"
+text = "Kavanozlar sıvıları, kurabiyeleri, Firefly'ları ya da küçük bir yaratığı tutar."
+
+[quest.supplementaries.cage]
+title = "Yaratık kafesi"
+text = "Küçük bir yaratık kafes içinde her yere taşınabilir."
+
+[quest.supplementaries.sack]
+title = "Çuval"
+text = "Çuval eşya tutar ve kırılınca içindekileri kaybetmez."
+
+[quest.supplementaries.safe]
+title = "Kasa"
+text = "Bir kasayı yalnızca sahibi açabilir."
+
+[quest.supplementaries.way_sign]
+title = "Bu taraftan"
+text = "Way Sign'lar yolu gösterir; iki kolunun da üzerine yazı yazılabilir."
+
+[quest.supplementaries.notice_board]
+title = "Not panosu"
+text = "Herkesin okuması için üzerine bir kitap ya da harita iğnelenir."
+
+[quest.supplementaries.globe]
+title = "Dünya dönüyor"
+
+[quest.supplementaries.flag]
+title = "Bayrağı göndere çekmek"
+text = "Bayraklar rüzgârda dalgalanır ve sancak desenleri alabilir."
+
+[quest.supplementaries.slingshot]
+title = "Slingshot"
+text = "Neredeyse her bloğu ya da eşyayı fırlatır."
+
+[quest.supplementaries.angry_birds]
+title = "Kızgın kuşlar"
+
+[quest.supplementaries.bomb]
+title = "Bombalar"
+
+[quest.supplementaries.quiver]
+title = "Quiver"
+text = "Birkaç çeşit ok tutar. Hangisinin atılacağı Alt+Q basılı tutularak seçilir."
+
+[quest.supplementaries.cannon]
+title = "Ateş"
+text = "Cannon, Cannonball'ları ya da içine doldurulan neredeyse her şeyi ateşler."
+
+[quest.supplementaries.wrench]
+title = "Wrench"
+text = "Çoğu bloğu döndürür."
+
+[quest.supplementaries.turn_table]
+title = "Döner tabla"
+
+[quest.supplementaries.soap]
+title = "Pırıl pırıl"
+text = "Soap, eşyaların ve koyunların boyasını çıkarır."
+
+[quest.supplementaries.goblet]
+title = "Kadeh"
+
+[quest.supplementaries.hourglass]
+title = "Kum saati"
+
+[quest.supplementaries.pedestal]
+title = "Sergide"
+text = "Kaideler ve eşya rafları en değerli buluntuları gözler önüne serer."
+
+[chapter.mowzies_mobs]
+title = "Mowzie's Mobs"
+subtitle = "Ana Dünya'nın dört bir yanında kendine has bosslar"
+
+[quest.mowzies_mobs.start]
+title = "Mowzie's Mobs"
+text = [
+  "Mowzie's Mobs büyük ve zekice dövüşler sunar. Her rakibin kendini ele veren bir hareketi vardır: vurmadan önce bu hareket izlenir.",
+  "Bu bölüm, en kolaylarından bosslara kadar hepsini sırayla ele alır.",
+]
+
+[quest.mowzies_mobs.foliaath]
+title = "Foliaath"
+text = "Yağmur ormanlarında yaşayan etçil bir bitki. Yaklaşılana kadar çalı kılığında saklanır."
+
+[quest.mowzies_mobs.grottol]
+title = "Grottol"
+text = "Derin mağaralarda yaşayan, ürkek, küçük bir kristal yaratık. Kaçar, bu yüzden çabuk davranmak gerekir."
+
+[quest.mowzies_mobs.grottol_tricks]
+title = "Şanslı Grottol"
+text = "Servet büyülü bir kazmayla bir Grottol öldürülür."
+
+[quest.mowzies_mobs.wrought_chamber]
+title = "Dövme demirden oda"
+text = "Yerin çok altında, içinde bir zırh duran mühürlü bir oda. Zırhın içi boş değil."
+
+[quest.mowzies_mobs.wroughtnaut]
+title = "Ferrous Wroughtnaut"
+text = "Baltasından kaçınılır, balta saplanıp kaldığında da sırtına vurulur."
+
+[quest.mowzies_mobs.wrought_axe]
+title = "Dövme demir balta"
+
+[quest.mowzies_mobs.grove]
+title = "Umvuthana korusu"
+text = "Maskeli Umvuthana'lar savandaki korularda yaşar. Koruya gizlice sızılır."
+
+[quest.mowzies_mobs.raptor]
+title = "Umvuthana Raptor"
+text = "Her sürünün başında bir Umvuthana Raptor bulunur."
+
+[quest.mowzies_mobs.suns_blessing]
+title = "Sun's Blessing"
+
+[quest.mowzies_mobs.umvuthi]
+title = "Umvuthi"
+text = "Korunun şefi; güneşin gücünü taşır."
+loot_title = "Koru hazinesi"
+
+[quest.mowzies_mobs.ice_crystal]
+title = "Ice Crystal'ı çalmak"
+text = "Frostmaw, yanında bir kristalle karların içinde uyur. Kristal, Frostmaw uyandırılmadan alınır."
+
+[quest.mowzies_mobs.frostmaw]
+title = "Frostmaw"
+text = "Dev bir buz maymunu. Sürekli hareket etmek ve nefesinden uzak durmak gerekir."
+
+[quest.mowzies_mobs.naga]
+title = "Naga"
+text = "Uçan deniz yılanları kıyıdaki uçurumlarda yuva yapar. Ok atılarak düşürülürler ya da yere indiklerinde vurulurlar."
+
+[quest.mowzies_mobs.naga_fang]
+title = "Naga Fang"
+
+[quest.mowzies_mobs.bluff]
+title = "Bluff"
+
+[quest.mowzies_mobs.elokosa]
+title = "Elokosa Howler"
+
+[quest.mowzies_mobs.monastery]
+title = "Sculptor'ın manastırı"
+text = "Dağların yükseklerinde. Sculptor burada bir tırmanma sınavı düzenler."
+
+[quest.mowzies_mobs.sculptor]
+title = "Sculptor'ın sınavı"
+loot_title = "Manastır hazinesi"
+
+[quest.mowzies_mobs.blowgun]
+title = "Blowgun"
+
+[chapter.cataclysm]
+title = "L_Ender's Cataclysm"
+subtitle = "Mod paketinin en zorlu bossları"
+
+[quest.cataclysm.start]
+title = "Cataclysm"
+text = [
+  "Cataclysm'ın bossları, dünyaların dört bir yanında kendi arenalarında yaşar. Bu arenalara grup hâlinde ve en iyi teçhizatla girmek gerekir.",
+  "Her arenanın, tıpkı Ender gözü gibi ona doğru uçan bir gözü vardır. Bu gözlerin nasıl yapıldığı JEI'de görülebilir.",
+]
+
+[quest.cataclysm.black_steel]
+title = "Kara çelik"
+text = "Cataclysm'ın ilk metali; aletler ve bir kalkan için."
+
+[quest.cataclysm.ender_golem]
+title = "Ender golem"
+
+[quest.cataclysm.find_citadel]
+title = "Harap hisar"
+text = "End'in dış adalarında harap bir hisar."
+
+[quest.cataclysm.ender_guardian]
+title = "Ender Gardiyan"
+loot_title = "Hisar ganimeti"
+
+[quest.cataclysm.find_blacksmith]
+title = "Ruh demirhanesi"
+text = "Nether'da bir demirhane ve orada çalışan devasa bir şey."
+
+[quest.cataclysm.monstrosity]
+title = "Netherit Canavarı"
+loot_title = "Demirhane ganimeti"
+
+[quest.cataclysm.find_arena]
+title = "Yanan arena"
+
+[quest.cataclysm.revenant]
+title = "Yanan hortlak"
+
+[quest.cataclysm.ignis]
+title = "Ignis"
+text = "Alevler içinde bir şövalye. Ignis, ignitium düşürür."
+
+[quest.cataclysm.ignitium]
+title = "Ignitium külçesi"
+
+[quest.cataclysm.find_factory]
+title = "Antik fabrika"
+
+[quest.cataclysm.harbinger]
+title = "Müjdeci"
+
+[quest.cataclysm.find_sunken_city]
+title = "Batık şehir"
+text = "Okyanusun dibinde bir şehir. Bolca su altında nefes alma iksiri gerekir."
+
+[quest.cataclysm.clawdian]
+title = "Clawdian"
+
+[quest.cataclysm.leviathan]
+title = "Leviathan"
+
+[quest.cataclysm.find_pyramid]
+title = "Lanetli piramit"
+
+[quest.cataclysm.remnant]
+title = "Antik Kalıntı"
+loot_title = "Çöl hazinesi"
+
+[quest.cataclysm.find_prison]
+title = "Buzlu zindan"
+
+[quest.cataclysm.maledictus]
+title = "Maledictus"
+loot_title = "Zindan hazinesi"
+
+[quest.cataclysm.find_acropolis]
+title = "Akropolis"
+
+[quest.cataclysm.scylla]
+title = "Scylla"
+loot_title = "Akropolis hazinesi"
+
+[quest.cataclysm.amethyst_crab]
+title = "Ametist yengeç"
+text = "Ametist yuvalarını koruyan iri bir yengeç."
+loot_title = "Yuva hazinesi"
+
+[quest.cataclysm.all_bosses]
+title = "Cataclysm'dan sağ çıkmak"
+text = "Cataclysm'ın bütün bossları yenildi. Artık bu dünyada korkulacak hiçbir şey olmamalı."
+loot_title = "Şampiyonun ödülü"
+
+[chapter.bounties]
+title = "Canavar avları"
+subtitle = "Birkaç saatte bir yenilenen av listeleri"
+
+[quest.bounties.board]
+title = "Av listesi"
+text = [
+  "Buradaki her av tekrarlanabilir: ödülü talep edildikten birkaç saat sonra yenilenir.",
+  "Öldürülen yaratıklar bütün grup için sayılır. Köylerdeki işler için Ödül panoları bölümüne bakılabilir.",
+]
+check = "Av listesine göz atıldı"
+
+[quest.bounties.zombies]
+title = "Zombi temizliği"
+
+[quest.bounties.skeletons]
+title = "Kemik toplayıcıları"
+
+[quest.bounties.spiders]
+title = "Sekiz bacak fazla"
+
+[quest.bounties.creepers]
+title = "Ne güzel bir üs"
+
+[quest.bounties.drowned]
+title = "Sular çekilince"
+
+[quest.bounties.endermen]
+title = "Göz göze gelmemek"
+
+[quest.bounties.witches]
+title = "Cadı avı"
+
+[quest.bounties.pillagers]
+title = "Aranıyor: yağmacılar"
+
+[quest.bounties.phantoms]
+title = "Biraz uyumak lazım"
+
+[quest.bounties.slimes]
+title = "Balçık zamanı"
+
+[quest.bounties.blazes]
+title = "Blaze devriyesi"
+
+[quest.bounties.wither_skeletons]
+title = "Kafatası avcıları"
+
+[quest.bounties.ghasts]
+title = "Karanlıkta ağlayanlar"
+
+[quest.bounties.hoglins]
+title = "Pirzola pazarı"
+
+[quest.bounties.wraiths]
+title = "Hayalet avcıları"
+
+[quest.bounties.shulkers]
+title = "Kutu kıranlar"
+
+[quest.bounties.zephyrs]
+title = "Uğursuz rüzgâr"
+
+[quest.bounties.cockatrices]
+title = "Cockatrice avı"
+
+[quest.bounties.stalkers]
+title = "Takip altında"
+
+[quest.bounties.sculk_snappers]
+title = "Isırana ısırık"
+
+[quest.bounties.draugr]
+title = "Huzursuz ölüler"
+
+[quest.bounties.deeplings]
+title = "Derinlerden"
+
+[quest.bounties.koboletons]
+title = "Çöl kemikleri"
+
+[quest.bounties.mauler]
+title = "Hırpalanmak"
+text = "Friends & Foes modunun Mauler'ı çöllerde, savanlarda ve kırgıbayırlarda saklanır."
+
+[quest.bounties.lunargrades]
+title = "Ay devriyesi"
+
+[quest.bounties.mars_cobras]
+title = "Kızıl gezegenin kobraları"
+
+[quest.bounties.venus_scorpions]
+title = "Venüs'ün iğneleri"
+
+[quest.bounties.mercury_raptors]
+title = "Kavurucu sıcakta raptorlar"
+
+[quest.bounties.venomites]
+title = "Bataklık sürüsü"
+text = "Venomite'lar Yagroot Swamp biyomlarında sürüler hâlinde dolaşır. Kendilerine saldırılmadıkça saldırmazlar."
+
+[chapter.bounty_boards]
+title = "Ödül panoları"
+subtitle = "Bountiful: köy panolarına asılan ödüllü işler"
+
+[quest.bounty_boards.board]
+title = "Ödül panosu"
+text = [
+  "Bountiful köylere ödül panoları yerleştirir; bir pano üretmek de mümkündür (bir elmas gerekir).",
+  "Panodan bir ödül görevi alınır: süre dolmadan istenen eşyalar getirilir ya da istenen yaratıklar öldürülür.",
+]
+
+[quest.bounty_boards.first]
+title = "Alın terinin karşılığı"
+text = "Ödülü talep etmek için tamamlanan ödül göreviyle bir ödül panosuna sağ tıklanır."
+
+[quest.bounty_boards.ten]
+title = "Müdavim"
+text = "On ödül görevi tamamlanır."
+
+[quest.bounty_boards.fifty]
+title = "Köyün efsanesi"
+text = "Elli ödül görevi tamamlanır."
+loot_title = "Köyün teşekkürü"
+
+[quest.bounty_boards.decree]
+title = "Tellal"
+text = [
+  "Kararnameler, bir panonun ne tür ödül görevleri asacağını belirler: tarım, balıkçılık, yaratık avı, taş işçiliği ve daha fazlası.",
+  "Bir kararname üretilir ve bir panoya konur.",
+]
+
+[quest.bounty_boards.printing_press]
+title = "Matbaa"
+text = "İki kararname bir örste birleştirilir."
+
+[quest.bounty_boards.all_decrees]
+title = "95 tez"
+text = "Her türden kararname aynı anda tek bir ödül panosuna konur."
+
+[quest.bounty_boards.rush]
+title = "Acil sipariş"
+text = "Bir ödül görevi bir dakikadan kısa sürede tamamlanır."
+
+[quest.bounty_boards.procrastinator]
+title = "Erteleme ustası"
+text = "Bir ödül görevi, süresinin bitmesine on saniyeden az kala tamamlanır."
+
+[quest.bounty_boards.fetch]
+title = "Alt tarafı bir 'getir' görevi"
+text = "Bir ödül görevindeki yaratık bir evcil hayvana öldürtülür."
+
+[chapter.boss_rematches]
+title = "Boss rövanşları"
+subtitle = "Daha fazla ganimet için bosslar yeniden yenilir"
+
+[quest.boss_rematches.hall]
+title = "Şampiyonlar salonu"
+text = [
+  "Buradaki her boss ile yeniden dövüşülebilir. Her dövüş, boss kendi bölümünde bir kez yenildikten sonra açılır,",
+  "ödül talep edildikten bir iki gün sonra da yenilenir.",
+  "Ejderha, çıkış geçidine dört End kristali konunca geri gelir. Cataclysm bosslarının çoğu kendi sunaklarında yeniden çağrılabilir.",
+]
+check = "Gelsinler bakalım"
+
+[quest.boss_rematches.dragon]
+title = "Yine ejderha"
+loot_title = "Ejderhanın hazinesi"
+
+[quest.boss_rematches.wither]
+title = "Yine Wither"
+loot_title = "Kale ganimeti"
+
+[quest.boss_rematches.warden]
+title = "Yine muhafız"
+loot_title = "Antik şehir ganimeti"
+
+[quest.boss_rematches.elder_guardian]
+title = "Yine yaşlı gardiyan"
+loot_title = "Batık hazine"
+
+[quest.boss_rematches.slider]
+title = "Yine Slider"
+text = "Her bronz zindanın kendi Slider'ı vardır."
+loot_title = "Bronz zindan ödülü"
+
+[quest.boss_rematches.valkyrie_queen]
+title = "Yine Valkyrie Queen"
+loot_title = "Gümüş zindan ödülü"
+
+[quest.boss_rematches.sun_spirit]
+title = "Yine Sun Spirit"
+loot_title = "Altın zindan ödülü"
+
+[quest.boss_rematches.frostmaw]
+title = "Yine Frostmaw"
+loot_title = "Donmuş zula"
+
+[quest.boss_rematches.wroughtnaut]
+title = "Yine Wroughtnaut"
+loot_title = "Cephanelik sandığı"
+
+[quest.boss_rematches.umvuthi]
+title = "Yine Umvuthi"
+loot_title = "Koru hazinesi"
+
+[quest.boss_rematches.naga]
+title = "Naga avı"
+loot_title = "Kıyı hazinesi"
+
+[quest.boss_rematches.ignis]
+title = "Yine Ignis"
+loot_title = "Yanan arena ganimeti"
+
+[quest.boss_rematches.monstrosity]
+title = "Yine Netherit Canavarı"
+loot_title = "Demirhane ganimeti"
+
+[quest.boss_rematches.ender_guardian]
+title = "Yine Ender Gardiyan"
+loot_title = "Hisar ganimeti"
+
+[quest.boss_rematches.harbinger]
+title = "Yine Müjdeci"
+loot_title = "Fabrika ganimeti"
+
+[quest.boss_rematches.leviathan]
+title = "Yine Leviathan"
+loot_title = "Derin deniz hazinesi"
+
+[quest.boss_rematches.remnant]
+title = "Yine Antik Kalıntı"
+loot_title = "Çöl hazinesi"
+
+[quest.boss_rematches.maledictus]
+title = "Yine Maledictus"
+loot_title = "Zindan hazinesi"
+
+[quest.boss_rematches.scylla]
+title = "Yine Scylla"
+loot_title = "Akropolis hazinesi"
+
+[quest.boss_rematches.eye_of_the_storm]
+title = "Yine Eye of the Storm"
+text = "Her pirinç zindanın kendi Eye of the Storm'u vardır."
+loot_title = "Pirinç zindan ödülü"
+
+[chapter.lunar_events]
+title = "Ay olayları"
+subtitle = "Enhanced Celestials: Blood Moon, Harvest Moon ve Blue Moon"
+
+[quest.lunar_events.moon_watch]
+title = "Ayı izlemek"
+text = [
+  "Bazı geceler ay değişir; ay doğarken bu, sohbette duyurulur.",
+  "Blood Moon: ölümsüzler akın eder ve uyumak mümkün olmaz. Harvest Moon: ekinler daha fazla ürün verir.",
+  "Blue Moon: şans yaver gider; büyüleme ve örs daha ucuza gelir, tecrübe de daha hızlı kazanılır.",
+  "Super Moon: her yer balçık dolar. Ayrıca her ayın daha nadir görülen bir \"Super\" sürümü vardır.",
+  "Bu görevler tekrar tekrar gelir: olay her yaşandığında ilgili görev işaretlenir.",
+]
+check = "Gözler gökyüzünde"
+
+[quest.lunar_events.blood_moon]
+title = "Bir Blood Moon'u atlatmak"
+text = "Sabaha kadar dayanmak gerekir. İçeride kalınabilir ya da ganimet için dışarı çıkılıp savaşılabilir."
+loot_title = "Blood Moon ganimeti"
+check = "Bir Blood Moon atlatıldı"
+
+[quest.lunar_events.blood_moon_hunt]
+title = "Blood Moon avı"
+text = "Blood Moon sırasında zombiler akın akın gelir. Bu fırsat iyi değerlendirilmeli."
+loot_title = "Avcının ganimeti"
+
+[quest.lunar_events.super_blood_moon]
+title = "Super Blood Moon"
+text = "Blood Moon'dan bile beter. Geceyi atlatmak gerekir."
+loot_title = "Super Blood Moon ganimeti"
+check = "Bir Super Blood Moon atlatıldı"
+
+[quest.lunar_events.harvest_moon]
+title = "Harvest Moon"
+text = "Harvest Moon altında hasat yapılır: 64 buğday gönderilir."
+loot_title = "Hasat şenliği sepeti"
+
+[quest.lunar_events.super_harvest_moon]
+title = "Super Harvest Moon"
+check = "Bir Super Harvest Moon boyunca hasat yapıldı"
+
+[quest.lunar_events.blue_moon]
+title = "Blue Moon"
+text = "Blue Moon gökteyken bir şey büyülenir: daha ucuza gelir."
+check = "Blue Moon altında büyüleme yapıldı"
+
+[quest.lunar_events.super_blue_moon]
+title = "Super Blue Moon"
+loot_title = "Şanslı kitaplar"
+check = "Bir Super Blue Moon iyi değerlendirildi"
+
+[quest.lunar_events.super_moon]
+title = "Super Moon"
+text = "Super Moon altında her yerde balçıklar ortaya çıkar. Fırsat varken balçık topları toplanır."
+
+[chapter.collections]
+title = "Koleksiyonlar"
+subtitle = "Uzun vadeli hedefler: müzik diskleri, Artifacts eşyaları, eşsiz silahlar"
+
+[quest.collections.start]
+title = "Koleksiyoncu"
+text = [
+  "Bunlar uzun zaman ve bolca keşif ister. Hep birlikte, parça parça tamamlanır.",
+  "Bir görev için toplanan her şey oyuncuda kalır: buradaki hiçbir görev eşya almaz.",
+]
+check = "Koleksiyon başlasın"
+
+[quest.collections.discs_classic]
+title = "Klasik plaklar"
+text = "İskeletlerin öldürdüğü creeperlar bunları düşürür. Zindanlarda da bulunabilirler."
+
+[quest.collections.discs_rare]
+title = "Nadir plaklar"
+text = "Burç kalıntıları, antik şehirler, End geçidi kaleleri, Trial Chambers ve Trail Ruins."
+
+[quest.collections.discs_aether]
+title = "Gökyüzünün şarkıları"
+
+[quest.collections.discs_cataclysm]
+title = "Boss müzikleri"
+text = "Her Cataclysm bossu kendi müziğini düşürür."
+
+[quest.collections.discs_quark]
+title = "Ortam sesleri"
+text = "Quark'ın ortam diskleri: iskeletlerin vurduğu creeperlar bunları da düşürebilir."
+
+[quest.collections.discs_misc]
+title = "Ivır zıvır"
+text = "Naturalist, Friends & Foes, Mowzie's Mobs ve Supplementaries modlarından birer disk."
+
+[quest.collections.artifacts_movement]
+title = "Artifacts: hareket hâlinde"
+
+[quest.collections.artifacts_combat]
+title = "Artifacts: dövüşte"
+
+[quest.collections.artifacts_utility]
+title = "Artifacts: kullanışlı"
+
+[quest.collections.artifacts_rare]
+title = "Artifacts: nadir buluntular"
+
+[quest.collections.unique_fire]
+title = "Eşsiz silahlar: ateş"
+text = "Simply Swords modunun bu eşsiz silahları bulunur."
+
+[quest.collections.unique_storm]
+title = "Eşsiz silahlar: fırtına"
+
+[quest.collections.unique_frost]
+title = "Eşsiz silahlar: ayaz ve rüzgâr"
+
+[quest.collections.unique_soul]
+title = "Eşsiz silahlar: ruhlar"
+
+[quest.collections.trims_all]
+title = "Özgün tarzlı demircilik"
+text = "Her nadir zırh süslemesi en az bir kez kullanılır: sarmal, domuz burnu, kaburga, koğuş, sessizlik, sinirbozan, gelgit ve yol bulucu."
+
+[quest.collections.cats]
+title = "Eksiksiz bir katalog"
+text = "Her kedi türünden biri evcilleştirilir."
+
+[quest.collections.wolves]
+title = "Bütün sürü"
+text = "Her kurt türünden biri evcilleştirilir."
+
+[quest.collections.potions]
+title = "Öfkeli bir kokteyl"
+text = "Aynı anda bütün iksir etkilerine sahip olmak gerekir."
+
+[quest.collections.fish_world]
+title = "Dünyanın balıkları"
+text = "Her biyomun kendine özgü balıkları vardır. Bunlar nehirlerde, bataklıklarda, yağmur ormanlarında, çöllerde ve denizlerde tutulur."
+
+[quest.collections.wildlife_photos]
+title = "Yaban hayatı arşivcisi"
+text = "Exposure kamerasıyla her yabani hayvanın fotoğrafı çekilir."
+
+[chapter.supply_runs]
+title = "Tedarik seferleri"
+subtitle = "Ganimet kesesi karşılığında mal göndermek, tekrar tekrar"
+
+[quest.supply_runs.depot]
+title = "Tedarik deposu"
+text = [
+  "Her sefer, gönderilen eşyaları alır ve karşılığında bir ganimet kesesi verir.",
+  "Eşyalar, görevin hedefindeki gönderme düğmesine basılarak gönderilir. Her sefer, bekleme süresi dolunca tekrarlanabilir.",
+]
+check = "Depo açıldı"
+
+[quest.supply_runs.bread]
+title = "Fırın seferi"
+loot_title = "Köylünün teşekkürü"
+
+[quest.supply_runs.kitchen]
+title = "Mutfak seferi"
+text = "Tencereden yeni çıkmış dört kâse biftekli güveç ve dört kâse sebzeli çorba."
+loot_title = "Kasabın teşekkürü"
+
+[quest.supply_runs.lumber]
+title = "Kereste seferi"
+loot_title = "Alet ustasının teşekkürü"
+
+[quest.supply_runs.iron]
+title = "Demir seferi"
+loot_title = "Madencinin kesesi"
+
+[quest.supply_runs.monster_parts]
+title = "Canavar parçaları"
+loot_title = "Zindan ganimeti"
+
+[quest.supply_runs.gold]
+title = "Altın seferi"
+loot_title = "Piglinin kesesi"
+
+[quest.supply_runs.nether_goods]
+title = "Nether malları"
+loot_title = "Kale ganimeti"
+
+[quest.supply_runs.diamonds]
+title = "Elmas vergisi"
+loot_title = "Büyülü kitaplar"
+
+[quest.supply_runs.end_goods]
+title = "End malları"
+loot_title = "End şatosu malzemeleri"
+
+[quest.supply_runs.ambrosium]
+title = "Aether malları"
+loot_title = "Gökyüzü malzemeleri"
+
+[quest.supply_runs.sculk]
+title = "Sculk örnekleri"
+loot_title = "Tapınak malzemeleri"
+
+[quest.supply_runs.create_parts]
+title = "Makine parçaları"
+loot_title = "Dökümhane sandığı"
+
+[quest.supply_runs.fish]
+title = "Günün avı"
+loot_title = "Balıkçının teşekkürü"
+
+[quest.supply_runs.vineyard]
+title = "Bağ bozumu"
+loot_title = "Şarapçının teşekkürü"
