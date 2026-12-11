@@ -7,7 +7,9 @@
     "NetworkComponentNegotiatorMixin",
     "NetworkRegistryMixin"
   ],
-  "client": [],
+  "client": [
+    "ClientboundStatusResponsePacketMixin"
+  ],
   "injectors": {
     "defaultRequire": 1
   }
