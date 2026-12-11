@@ -1053,6 +1053,105 @@ title = "Recompensa de Netuno"
 text = "A Recompensa de Netuno, a captura mais rara de todas, guarda netúnio: ferramentas e armaduras feitas para o mar."
 loot_title = "Tesouro afundado"
 
+[chapter.neighbors]
+title = "Vizinhos"
+subtitle = "Lojas, correio, presentes e waypoints compartilhados entre bases"
+
+[quest.neighbors.start]
+title = "Boa vizinhança"
+text = [
+  "O pack tem ferramentas para negociar, enviar e compartilhar entre bases, e a maioria delas funciona mesmo com o outro jogador offline.",
+  "Uma loja vende sozinha, o correio viaja por transportador de corrente ou de trem, e um presente espera pelo jogador a quem foi endereçado.",
+]
+check = "Lido"
+
+[quest.neighbors.waypoint]
+title = "Compartilhar um waypoint"
+text = [
+  "Na lista de waypoints (U), o botão Share publica no chat o waypoint escolhido.",
+  "Os outros jogadores o adicionam ao próprio mapa com o link [Add] da mensagem.",
+]
+check = "Waypoint compartilhado"
+
+[quest.neighbors.voice_group]
+title = "Grupos de voz"
+text = [
+  "Alt+G abre os grupos de voz. Os membros de um grupo se ouvem a qualquer distância, e um grupo pode ter senha.",
+  "Os jogadores de fora de um grupo normal não ouvem os membros dele, mas os membros ainda os ouvem. Um grupo aberto também é ouvido pelos jogadores por perto; um grupo isolado não ouve mais ninguém.",
+]
+check = "Membro de um grupo de voz"
+
+[quest.neighbors.present]
+title = "Embrulho de presente"
+text = [
+  "Oito papéis fazem um presente, e um corante o colore. Os itens vão dentro, a linha Para: recebe o nome de um jogador, e o botão Embrulhar embrulha o presente.",
+  "Um presente endereçado a um jogador só abre para esse jogador, e mostra quem o enviou. Embrulhado sem nome, abre para qualquer um.",
+  "Os filtros de atributo do Create podem separar os presentes pelo nome a que estão endereçados.",
+]
+
+[quest.neighbors.addresses]
+title = "Endereços"
+text = [
+  "Uma placa em uma empacotadora dá um endereço a cada pacote que ela faz: as linhas escritas na placa.",
+  "Filtros de pacote (lã entre duas pepitas de zinco), no espaço de filtro de um funil, de um túnel de latão ou de uma calha inteligente, encaminham os pacotes pelo endereço. As rãs-porto e as caixas de correio também os encaminham.",
+  "Uma prancheta usada em uma rã-porto anota o endereço dela, e depois o sugere onde quer que se digite um endereço.",
+]
+
+[quest.neighbors.chain_mail]
+title = "Correio para o vizinho"
+text = [
+  "Os transportadores de corrente (quatro revestimentos de andesito em volta de uma engrenagem grande) se ligam com correntes, e levam rotação e pacotes entre bases próximas.",
+  "Uma rã-porto é vinculada com um clique com o botão direito em um transportador de corrente, colocada por perto e recebe um endereço na própria tela. Um pacote posto nela percorre as correntes até a rã-porto com o endereço correspondente.",
+  "Sobre um baú ou uma empacotadora, a rã-porto trabalha diretamente com o bloco de baixo: os pacotes que chegam entram nele, e os pacotes novos da empacotadora são despachados.",
+]
+
+[quest.neighbors.postbox]
+title = "Caixas de correio"
+text = [
+  "Entre bases distantes, o correio vai de trem. Uma caixa de correio é vinculada com um clique com o botão direito em uma estação de trem, colocada por perto e recebe um endereço na própria tela.",
+  "Os trens que param na estação recolhem os pacotes endereçados a outros lugares e deixam os que são para o endereço dela. As caixas de correio continuam funcionando em chunks não carregados.",
+  "Qualquer cor serve; esta missão pede uma vermelha.",
+]
+
+[quest.neighbors.mail_train]
+title = "O trem postal"
+text = [
+  "Na programação do trem, a instrução Obter caixote manda o trem a qualquer caixa de correio que guarde um pacote para o endereço indicado (* vale por qualquer texto). Entregar Caixote o leva depois até a estação cuja caixa de correio corresponde ao pacote.",
+  "Com as duas em loop, um só trem leva o correio de todos.",
+]
+check = "Trem postal circulando entre as bases"
+
+[quest.neighbors.shop]
+title = "Loja aberta"
+text = [
+  "Uma loja guarda as mercadorias em um baú com uma empacotadora e um conector de estoque. Um telégrafo de estoque, vinculado ao conector de estoque com um clique com o botão direito antes de ser colocado, fica na loja com uma criatura sentada ou um queimador de blaze na frente dele: o balconista.",
+  "Uma toalha de mesa (lã e liga de andesito) usada no balconista vira uma oferta. Colocada, ela mostra a mercadoria, e o espaço na lateral recebe o preço.",
+  "As mercadorias compradas saem da empacotadora da loja em um pacote, para uma esteira ou uma rã-porto levar até o balcão. Com a rede trancada na tela do balconista, os outros jogadores ficam só com a lista de compras.",
+]
+
+[quest.neighbors.buying]
+title = "Pagar com itens"
+text = [
+  "Um clique com o botão direito em uma toalha de mesa, com a mão vazia, começa uma lista de compras; cliques com o botão direito em outras toalhas da mesma loja acrescentam itens a ela.",
+  "Entregue ao balconista, a lista é paga com os itens do preço, tirados do inventário de quem compra, e a mercadoria sai em um pacote. Clicar agachado com a lista a descarta.",
+  "Os pagamentos esperam dentro do telégrafo de estoque até que o dono da loja os retire.",
+]
+
+[quest.neighbors.speaker]
+title = "Alto-falante"
+text = [
+  "Um sinal de redstone faz o alto-falante enviar a mensagem dele aos jogadores dentro do alcance: como uma linha no chat, uma linha de status ou um título, ou lida em voz alta pela narração.",
+  "Uma placa de pressão na porta de uma loja serve para cumprimentar.",
+]
+
+[quest.neighbors.warehouse]
+title = "Um só armazém"
+text = [
+  "O sinal de um conector de estoque chega a qualquer distância; só os pacotes precisam ser transportados.",
+  "Um telégrafo de estoque em cada base, vinculado a um dos conectores de estoque do armazém, faz pedidos do estoque compartilhado, com a rã-porto ou a caixa de correio da própria base como endereço. A rede fica destrancada para que todos possam fazer pedidos.",
+]
+check = "Bases fazendo pedidos a um só armazém"
+
 [chapter.biomes]
 title = "Biomas"
 subtitle = "Biomes O' Plenty e os cantos mais distantes do mapa"
@@ -3185,3 +3284,42 @@ loot_title = "O agradecimento do pescador"
 [quest.supply_runs.vineyard]
 title = "Colheita de uvas"
 loot_title = "O agradecimento do vinicultor"
+
+[chapter.common_works]
+title = "Mutirão"
+subtitle = "Uma meta compartilhada por todos no servidor"
+
+[quest.common_works.works]
+title = "O mutirão"
+text = [
+  "O mutirão é uma meta única para todos no servidor, seja qual for o grupo de cada um e a hora em que jogam.",
+  "Cada missão deste capítulo recebe as mercadorias pelo botão de enviar e as soma ao total compartilhado da própria meta. Toda entrega conta para o mesmo total, venha de qual jogador vier.",
+  "O servidor anuncia cada marco no chat.",
+  "Uma entrega pode ser feita de novo 30 minutos depois que a recompensa dela é resgatada. Além de somar ao total, cada uma dá um pouco de XP e alguns fogos de artifício.",
+]
+check = "Lido"
+
+[quest.common_works.casings]
+title = "Revestimentos de andesito"
+text = "Liga de andesito usada em um tronco descascado ou em uma madeira descascada faz revestimento de andesito. Cada entrega de 32 soma 32 ao total de revestimentos."
+command = "Soma 32 ao total de revestimentos"
+
+[quest.common_works.titanium]
+title = "Titânio"
+text = "Lingotes de titânio, feitos de concentrado de rutilo na Terra ou do minério de titânio que todo planeta tem. Cada entrega de 8 soma 8 ao total de titânio."
+command = "Soma 8 ao total de titânio"
+
+[quest.common_works.meals]
+title = "Refeições para a turma"
+text = "Quatro de cada: macarrão com almôndegas (Farmer's Delight), Fish and Chips (Cultural Delights) e Fried Chicken (Rustic Delight). Cada entrega soma 12 ao total de refeições."
+command = "Soma 12 ao total de refeições"
+
+[quest.common_works.holystone]
+title = "Holystone Bricks"
+text = "Quatro Holystone fazem quatro Holystone Bricks. Cada entrega de 64 soma 64 ao total de Holystone Bricks."
+command = "Soma 64 ao total de Holystone Bricks"
+
+[quest.common_works.echo_logs]
+title = "Troncos de eco"
+text = "As árvores de eco crescem na floresta ecoante do Otherside. Cada entrega de 32 soma 32 ao total de troncos de eco."
+command = "Soma 32 ao total de troncos de eco"

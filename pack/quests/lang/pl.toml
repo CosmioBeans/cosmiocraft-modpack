@@ -1054,6 +1054,105 @@ title = "Neptune's Bounty"
 text = "Neptune's Bounty, najrzadsza zdobycz ze wszystkich, skrywa Neptunium: materiał na narzędzia i zbroje stworzone do morza."
 loot_title = "Zatopiony skarb"
 
+[chapter.neighbors]
+title = "Sąsiedzi"
+subtitle = "Sklepy, poczta, prezenty i wspólne waypointy między bazami"
+
+[quest.neighbors.start]
+title = "Dobrzy sąsiedzi"
+text = [
+  "Modpack ma narzędzia do handlu, wysyłania i dzielenia się między bazami, a większość z nich działa także wtedy, gdy drugiego gracza nie ma w grze.",
+  "Sklep sprzedaje sam, poczta wędruje przenośnikiem łańcuchowym albo pociągiem, a prezent czeka na gracza, do którego jest zaadresowany.",
+]
+check = "Przeczytane"
+
+[quest.neighbors.waypoint]
+title = "Udostępnić waypoint"
+text = [
+  "Na liście waypointów (U) przycisk „Udostępnij” publikuje wybrany waypoint na czacie.",
+  "Pozostali gracze dodają go do własnej mapy linkiem [Add] w tej wiadomości.",
+]
+check = "Waypoint udostępniony"
+
+[quest.neighbors.voice_group]
+title = "Grupy głosowe"
+text = [
+  "Alt+G otwiera grupy czatu głosowego. Członkowie grupy słyszą się nawzajem z dowolnej odległości, a grupa może mieć hasło.",
+  "Gracze spoza grupy normalnej nie słyszą jej członków, ale członkowie nadal słyszą ich. Grupę otwartą słyszą też gracze w pobliżu; grupa odizolowana nie słyszy nikogo innego.",
+]
+check = "Dołączono do grupy głosowej"
+
+[quest.neighbors.present]
+title = "Zapakować prezent"
+text = [
+  "Z ośmiu sztuk papieru powstaje prezent, a barwnik nadaje mu kolor. Przedmioty wkłada się do środka, w wierszu „Adresat:” wpisuje się nazwę gracza, a przycisk „Zapakuj” go pakuje.",
+  "Prezent zaadresowany do gracza otwiera się tylko dla tego gracza i pokazuje, od kogo jest. Zapakowany bez nazwy otwiera się dla każdego.",
+  "Filtry atrybutowe z Create potrafią sortować prezenty według nazwy adresata.",
+]
+
+[quest.neighbors.addresses]
+title = "Adresy"
+text = [
+  "Tabliczka na pakowaczu nadaje każdej tworzonej przez niego przesyłce adres: wiersze napisane na tabliczce.",
+  "Filtry przesyłek (wełna między dwiema bryłkami cynku), w slocie filtra lejka, mosiężnego tunelu albo inteligentnego zsypu, kierują przesyłki według ich adresu. Żabołapy i skrzynki pocztowe też je kierują.",
+  "Notatnik użyty na żabołapie zapisuje jego adres, a później podpowiada go wszędzie tam, gdzie wpisuje się adres.",
+]
+
+[quest.neighbors.chain_mail]
+title = "Poczta do sąsiada"
+text = [
+  "Przenośniki łańcuchowe (cztery andezytowe obudowy wokół dużego koła zębatego) łączy się łańcuchami; przenoszą obrót i przesyłki między pobliskimi bazami.",
+  "Żabołapem klika się prawym przyciskiem myszy przenośnik łańcuchowy, żeby je połączyć, potem stawia się go w pobliżu i w jego oknie ustawia adres. Przesyłka włożona do żabołapu wędruje po łańcuchach do żabołapu o pasującym adresie.",
+  "Postawiony na skrzyni albo pakowaczu żabołap współpracuje z nim bezpośrednio: przychodzące przesyłki trafiają do środka, a nowe przesyłki z pakowacza zostają wysłane.",
+]
+
+[quest.neighbors.postbox]
+title = "Skrzynki pocztowe"
+text = [
+  "Między odległymi bazami poczta jedzie pociągiem. Skrzynką pocztową klika się prawym przyciskiem myszy stację kolejową, żeby je połączyć, potem stawia się ją w pobliżu i w jej oknie ustawia adres.",
+  "Pociągi zatrzymujące się na stacji zabierają przesyłki zaadresowane gdzie indziej i zostawiają te przeznaczone na jej adres. Skrzynki pocztowe działają dalej w niezaładowanych chunkach.",
+  "Pasuje dowolny kolor; to zadanie wymaga czerwonej.",
+]
+
+[quest.neighbors.mail_train]
+title = "Pociąg pocztowy"
+text = [
+  "W harmonogramie kolejowym instrukcja „Odbierz paczkę” wysyła pociąg do dowolnej skrzynki pocztowej z przesyłką na podany adres (* oznacza dowolny tekst). „Dostarcz paczkę” prowadzi go dalej, do stacji, której skrzynka pocztowa pasuje do przesyłki.",
+  "Z obiema instrukcjami w pętli jeden pociąg wozi pocztę wszystkich.",
+]
+check = "Pociąg pocztowy kursuje między bazami"
+
+[quest.neighbors.shop]
+title = "Otwarte dla klientów"
+text = [
+  "Sklep trzyma towar w skrzyni z pakowaczem i łącznikiem magazynowym. Licznikiem magazynowym, jeszcze przed postawieniem, klika się prawym przyciskiem myszy łącznik, żeby je połączyć; licznik stoi w sklepie, a przed nim siedzi stworzenie albo stoi płomienny palnik: sprzedawca.",
+  "Obrus (wełna i stop andezytu) użyty na sprzedawcy staje się ofertą. Postawiony pokazuje towar, a slot z jego boku przyjmuje cenę.",
+  "Kupiony towar opuszcza pakowacz sklepu w przesyłce, którą taśmociąg albo żabołap dowozi do lady. Zablokowanie sieci w oknie sprzedawcy zostawia innym graczom tylko listę zakupów.",
+]
+
+[quest.neighbors.buying]
+title = "Zapłacić przedmiotami"
+text = [
+  "Kliknięcie prawym przyciskiem myszy obrusu pustą ręką zaczyna listę zakupów; kliknięcia prawym przyciskiem myszy innych obrusów tego samego sklepu ją uzupełniają.",
+  "Lista podana sprzedawcy zostaje opłacona przedmiotami wymienionymi w cenie, pobranymi z ekwipunku kupującego, a towar wychodzi w przesyłce. Kliknięcie listą podczas skradania się wyrzuca ją.",
+  "Płatności czekają w liczniku magazynowym, aż właściciel sklepu je wyjmie.",
+]
+
+[quest.neighbors.speaker]
+title = "Głośnik"
+text = [
+  "Sygnał redstone sprawia, że głośnik wysyła swoją wiadomość do graczy w swoim zasięgu: jako wiersz na czacie, napis na pasku stanu albo tytuł; może ją też odczytać narrator.",
+  "Płytka naciskowa przy drzwiach sklepu służy do powitania.",
+]
+
+[quest.neighbors.warehouse]
+title = "Jeden magazyn"
+text = [
+  "Sygnał łącznika magazynowego sięga na dowolną odległość; przewozić trzeba tylko przesyłki.",
+  "Licznik magazynowy w każdej bazie, połączony z jednym z łączników magazynowych w magazynie, zamawia ze wspólnych zapasów, a jako adres służy żabołap albo skrzynka pocztowa tej bazy. Sieć pozostaje odblokowana, żeby każdy mógł zamawiać.",
+]
+check = "Bazy zamawiają z jednego magazynu"
+
 [chapter.biomes]
 title = "Biomy"
 subtitle = "Biomes O' Plenty i najdalsze zakątki mapy"
@@ -3186,3 +3285,42 @@ loot_title = "Podziękowania od rybaka"
 [quest.supply_runs.vineyard]
 title = "Winobranie"
 loot_title = "Podziękowania od winiarza"
+
+[chapter.common_works]
+title = "Wspólne dzieło"
+subtitle = "Jeden cel wspólny dla wszystkich na serwerze"
+
+[quest.common_works.works]
+title = "Wspólne dzieło"
+text = [
+  "Wspólne dzieło to jeden cel dla wszystkich na serwerze, niezależnie od drużyny i od tego, kiedy kto gra.",
+  "Każde zadanie z tego rozdziału zabiera swoje towary przyciskiem Submit i dodaje je do wspólnej sumy swojego celu. Każda dostawa liczy się do tej samej sumy, bez względu na to, który gracz ją oddał.",
+  "Serwer ogłasza na czacie każdy kamień milowy.",
+  "Dostawę można powtórzyć 30 minut po odebraniu nagrody za nią. Poza dodaniem do sumy każda daje trochę doświadczenia i kilka fajerwerków.",
+]
+check = "Przeczytane"
+
+[quest.common_works.casings]
+title = "Andezytowe obudowy"
+text = "Stop andezytu użyty na ociosanym pniu albo ociosanym drewnie daje andezytową obudowę. Każda dostawa 32 sztuk dodaje 32 do sumy obudów."
+command = "Dodaje 32 do sumy obudów"
+
+[quest.common_works.titanium]
+title = "Tytan"
+text = "Titanium Ingot z rutylu na Ziemi albo z rudy tytanu, którą ma każda planeta. Każda dostawa 8 sztuk dodaje 8 do sumy tytanu."
+command = "Dodaje 8 do sumy tytanu"
+
+[quest.common_works.meals]
+title = "Posiłki dla załogi"
+text = "Po cztery porcje makaronu z klopsikami (Farmer's Delight), Fish and Chips (Cultural Delights) i Fried Chicken (Rustic Delight). Każda dostawa dodaje 12 do sumy posiłków."
+command = "Dodaje 12 do sumy posiłków"
+
+[quest.common_works.holystone]
+title = "Świętokamienne cegły"
+text = "Z czterech bloków świętokamienia powstają cztery świętokamienne cegły. Każda dostawa 64 sztuk dodaje 64 do sumy świętokamiennych cegieł."
+command = "Dodaje 64 do sumy świętokamiennych cegieł"
+
+[quest.common_works.echo_logs]
+title = "Pogłosowe pnie"
+text = "Pogłosowe drzewa rosną w Echoing Forest na Drugiej Stronie. Każda dostawa 32 sztuk dodaje 32 do sumy pogłosowych pni."
+command = "Dodaje 32 do sumy pogłosowych pni"

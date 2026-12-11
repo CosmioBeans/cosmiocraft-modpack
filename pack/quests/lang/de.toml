@@ -1054,6 +1054,105 @@ title = "Neptune's Kopfgeld"
 text = "Neptune's Kopfgeld, der seltenste Fang von allen, enthält Neptunium: Werkzeuge und Rüstung, gemacht für das Meer."
 loot_title = "Versunkener Schatz"
 
+[chapter.neighbors]
+title = "Nachbarn"
+subtitle = "Läden, Post, Presents und geteilte Wegpunkte zwischen Basen"
+
+[quest.neighbors.start]
+title = "Gute Nachbarn"
+text = [
+  "Das Pack bietet Werkzeuge zum Handeln, Verschicken und Teilen zwischen Basen, und die meisten davon funktionieren auch, während der andere Spieler offline ist.",
+  "Ein Laden verkauft von selbst, Post reist per Kettenförderer oder per Zug, und ein Present wartet auf den Spieler, an den es adressiert ist.",
+]
+check = "Gelesen"
+
+[quest.neighbors.waypoint]
+title = "Einen Wegpunkt teilen"
+text = [
+  "In der Wegpunktliste (U) postet die Schaltfläche „Teilen“ den gewählten Wegpunkt im Chat.",
+  "Andere Spieler fügen ihn mit dem Link [Add] in der Nachricht ihrer eigenen Karte hinzu.",
+]
+check = "Wegpunkt geteilt"
+
+[quest.neighbors.voice_group]
+title = "Sprachgruppen"
+text = [
+  "Alt+G öffnet die Sprachgruppen. Die Mitglieder einer Gruppe hören einander auf jede Entfernung, und eine Gruppe kann ein Passwort haben.",
+  "Spieler außerhalb einer normalen Gruppe hören deren Mitglieder nicht, die Mitglieder hören diese Spieler aber trotzdem. Eine offene Gruppe wird auch von Spielern in der Nähe gehört; eine isolierte Gruppe hört niemanden sonst.",
+]
+check = "Einer Sprachgruppe beigetreten"
+
+[quest.neighbors.present]
+title = "Geschenkverpackung"
+text = [
+  "Acht Papier ergeben ein Present, und ein Farbstoff färbt es. Die Gegenstände kommen hinein, die Zeile „To:“ nimmt den Namen eines Spielers auf, und die Schaltfläche „Pack“ verpackt es.",
+  "Ein an einen Spieler adressiertes Present öffnet sich nur für diesen Spieler und zeigt, von wem es stammt. Ohne Namen verpackt, öffnet es sich für jeden.",
+  "Die Attribut Filter von Create können Presents nach dem Namen sortieren, an den sie adressiert sind.",
+]
+
+[quest.neighbors.addresses]
+title = "Adressen"
+text = [
+  "Ein Schild an einem Verpacker gibt jedem Paket, das er herstellt, eine Adresse: die Zeilen, die auf dem Schild stehen.",
+  "Paketfilter (Wolle zwischen zwei Zinkklumpen) im Filterslot einer Schleuse, eines Messingtunnels oder eines schlauen Schachts leiten Pakete anhand ihrer Adresse weiter. Auch Frosch-Anschlüsse und Briefkästen leiten sie so weiter.",
+  "Ein an einem Frosch-Anschluss benutztes Klemmbrett merkt sich dessen Adresse und schlägt sie später überall vor, wo eine Adresse eingegeben wird.",
+]
+
+[quest.neighbors.chain_mail]
+title = "Post nach nebenan"
+text = [
+  "Kettenförderer (vier Andesitgehäuse um ein großes Zahnrad) werden mit Ketten verbunden und übertragen Rotation und Pakete zwischen nahe gelegenen Basen.",
+  "Ein Frosch-Anschluss wird per Rechtsklick auf einen Kettenförderer verknüpft, in der Nähe platziert und bekommt in seinem Menü eine Adresse. Ein hineingelegtes Paket reist über die Ketten zum Frosch-Anschluss mit der passenden Adresse.",
+  "Auf einer Truhe oder einem Verpacker arbeitet ein Frosch-Anschluss direkt mit dem Block darunter zusammen: Ankommende Pakete kommen hinein, und die neuen Pakete des Verpackers werden verschickt.",
+]
+
+[quest.neighbors.postbox]
+title = "Briefkästen"
+text = [
+  "Zwischen weit entfernten Basen reist die Post per Zug. Ein Briefkasten wird per Rechtsklick auf einen Bahnhof verknüpft, in der Nähe platziert und bekommt in seinem Menü eine Adresse.",
+  "Züge, die an diesem Bahnhof halten, nehmen die anderswohin adressierten Pakete mit und laden die für die Adresse des Briefkastens ab. Briefkästen arbeiten auch in nicht geladenen Chunks weiter.",
+  "Jede Farbe funktioniert; diese Quest verlangt einen roten.",
+]
+
+[quest.neighbors.mail_train]
+title = "Der Postzug"
+text = [
+  "In einem Zugfahrplan schickt die Anweisung „Paket holen“ den Zug zu jedem Briefkasten, der ein Paket für die angegebene Adresse enthält (* steht für beliebigen Text). „Paket liefern“ bringt ihn dann weiter zum Bahnhof, dessen Briefkasten zum Paket passt.",
+  "Mit beiden Anweisungen in einer Schleife befördert ein einziger Zug die Post von allen.",
+]
+check = "Ein Postzug fährt zwischen den Basen"
+
+[quest.neighbors.shop]
+title = "Geöffnet"
+text = [
+  "Ein Laden lagert seine Waren in einer Truhe mit einem Verpacker und einer Lagerverbindung. Ein Lagerticker, vor dem Platzieren per Rechtsklick an die Lagerverbindung gebunden, steht im Laden, davor eine sitzende Kreatur oder ein Lohenbrenner: der Lagerhalter.",
+  "Eine Tischdecke (Wolle und Andesitlegierung), am Lagerhalter benutzt, wird zu einem Angebot. Platziert zeigt sie die Waren, und der Slot an ihrer Seite nimmt den Preis auf.",
+  "Gekaufte Waren verlassen den Verpacker des Ladens in einem Paket, das ein Förderband oder ein Frosch-Anschluss zur Theke bringt. Wird das Netzwerk im Menü des Lagerhalters gesperrt, bleibt anderen Spielern nur die Einkaufsliste.",
+]
+
+[quest.neighbors.buying]
+title = "Mit Gegenständen bezahlen"
+text = [
+  "Ein Rechtsklick mit leerer Hand auf eine Tischdecke beginnt eine Einkaufsliste; Rechtsklicks auf weitere Tischdecken desselben Ladens ergänzen sie.",
+  "Dem Lagerhalter übergeben, wird die Liste mit den als Preis verlangten Gegenständen aus dem Inventar des Käufers bezahlt, und die Waren kommen in einem Paket heraus. Ein Klick mit der Liste beim Schleichen verwirft sie.",
+  "Die Bezahlungen warten im Lagerticker, bis der Ladenbesitzer sie herausnimmt.",
+]
+
+[quest.neighbors.speaker]
+title = "Lautsprecher"
+text = [
+  "Ein Redstone-Signal lässt einen Lautsprecher seine Nachricht an die Spieler in seiner Reichweite senden: als Chatzeile, als Statuszeile oder als Titel, oder vorgelesen von der Sprachausgabe.",
+  "Eine Druckplatte an der Tür eines Ladens sorgt für eine Begrüßung.",
+]
+
+[quest.neighbors.warehouse]
+title = "Ein einziges Lagerhaus"
+text = [
+  "Das Signal einer Lagerverbindung reicht beliebig weit; nur die Pakete müssen transportiert werden.",
+  "Ein Lagerticker in jeder Basis, an eine der Lagerverbindungen des Lagerhauses gebunden, bestellt aus dem gemeinsamen Bestand, mit dem eigenen Frosch-Anschluss oder Briefkasten der Basis als Adresse. Das Netzwerk bleibt offen, damit alle bestellen können.",
+]
+check = "Die Basen bestellen aus einem Lagerhaus"
+
 [chapter.biomes]
 title = "Biome"
 subtitle = "Biomes O' Plenty und die entlegensten Winkel der Karte"
@@ -3186,3 +3285,42 @@ loot_title = "Dank des Fischers"
 [quest.supply_runs.vineyard]
 title = "Weinlese"
 loot_title = "Dank des Winzers"
+
+[chapter.common_works]
+title = "Gemeinschaftswerk"
+subtitle = "Ein gemeinsames Ziel für alle auf dem Server"
+
+[quest.common_works.works]
+title = "Das Gemeinschaftswerk"
+text = [
+  "Das Gemeinschaftswerk ist ein Ziel für alle auf dem Server, egal in welchem Team sie sind und wann sie spielen.",
+  "Jede Quest in diesem Kapitel nimmt ihre Waren über die Schaltfläche Submit entgegen und rechnet sie der gemeinsamen Summe ihres Ziels zu. Jede Abgabe zählt zur selben Summe, egal von welchem Spieler sie kommt.",
+  "Der Server verkündet jeden Meilenstein im Chat.",
+  "Eine Abgabe ist 30 Minuten nach dem Einfordern ihrer Belohnung wiederholbar. Neben dem Beitrag zur Summe gibt jede ein wenig XP und ein paar Feuerwerksraketen.",
+]
+check = "Gelesen"
+
+[quest.common_works.casings]
+title = "Andesitgehäuse"
+text = "Andesitlegierung, an einem entrindeten Stamm oder entrindetem Holz benutzt, ergibt Andesitgehäuse. Jede Abgabe von 32 erhöht die Summe für Gehäuse um 32."
+command = "Erhöht die Summe für Gehäuse um 32"
+
+[quest.common_works.titanium]
+title = "Titan"
+text = "Titanium Ingots, auf der Erde aus Rutile Concentrate hergestellt oder aus dem Titanerz, das es auf jedem Planeten gibt. Jede Abgabe von 8 erhöht die Summe für Titan um 8."
+command = "Erhöht die Summe für Titan um 8"
+
+[quest.common_works.meals]
+title = "Verpflegung für die Mannschaft"
+text = "Je vier Nudeln mit Fleischbällchen (Farmer's Delight), Fish and Chips (Cultural Delights) und Frittiertes Hähnchen (Rustic Delight). Jede Abgabe erhöht die Summe für Mahlzeiten um 12."
+command = "Erhöht die Summe für Mahlzeiten um 12"
+
+[quest.common_works.holystone]
+title = "Holystone Bricks"
+text = "Vier Holystone ergeben vier Holystone Bricks. Jede Abgabe von 64 erhöht die Summe für Holystone Bricks um 64."
+command = "Erhöht die Summe für Holystone Bricks um 64"
+
+[quest.common_works.echo_logs]
+title = "Echostämme"
+text = "Echobäume wachsen im Hallenden Wald der Anderwelt. Jede Abgabe von 32 erhöht die Summe für Echostämme um 32."
+command = "Erhöht die Summe für Echostämme um 32"

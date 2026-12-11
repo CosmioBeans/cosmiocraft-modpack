@@ -1054,6 +1054,105 @@ title = "Don de Neptune"
 text = "Le don de Neptune, la prise la plus rare de toutes, renferme du neptunium : des outils et une armure faits pour la mer."
 loot_title = "Trésor englouti"
 
+[chapter.neighbors]
+title = "Voisins"
+subtitle = "Boutiques, courrier, cadeaux et points de navigation partagés entre bases"
+
+[quest.neighbors.start]
+title = "Bons voisins"
+text = [
+  "Le pack propose des outils pour commercer, envoyer et partager entre bases, et la plupart fonctionnent même quand l'autre joueur est hors ligne.",
+  "Une boutique vend toute seule, le courrier voyage par roue à chaîne roulante ou par train, et un cadeau attend le joueur à qui il est adressé.",
+]
+check = "Lu"
+
+[quest.neighbors.waypoint]
+title = "Partager un point de navigation"
+text = [
+  "Dans la liste des points de navigation (U), le bouton Share publie dans le chat le point de navigation choisi.",
+  "Les autres joueurs l'ajoutent à leur propre carte avec le lien [Add] du message.",
+]
+check = "Point de navigation partagé"
+
+[quest.neighbors.voice_group]
+title = "Groupes vocaux"
+text = [
+  "Alt+G ouvre les groupes vocaux. Les membres d'un groupe s'entendent à n'importe quelle distance, et un groupe peut avoir un mot de passe.",
+  "Les joueurs extérieurs à un groupe normal n'entendent pas ses membres, mais les membres les entendent quand même. Un groupe ouvert est aussi entendu par les joueurs proches ; un groupe isolé n'entend personne d'autre.",
+]
+check = "Groupe vocal rejoint"
+
+[quest.neighbors.present]
+title = "Emballage cadeau"
+text = [
+  "Huit papiers font un cadeau, et une teinture le colore. Les objets vont à l'intérieur, la ligne « Pour : » reçoit le nom d'un joueur, et le bouton « Fermer » l'emballe.",
+  "Un cadeau adressé à un joueur ne s'ouvre que pour ce joueur, et indique de qui il vient. Emballé sans nom, il s'ouvre pour n'importe qui.",
+  "Les filtres d'attribut de Create peuvent trier les cadeaux selon le nom de leur destinataire.",
+]
+
+[quest.neighbors.addresses]
+title = "Adresses"
+text = [
+  "Une pancarte sur un emballeur donne une adresse à chaque colis qu'il fabrique : les lignes écrites sur la pancarte.",
+  "Les filtres de colis (de la laine entre deux pépites de zinc), dans l'emplacement de filtre d'un entonnoir, d'un tunnel de laiton ou d'une chute intelligente, aiguillent les colis selon leur adresse. Les crapauports et les boîtes aux lettres les aiguillent aussi.",
+  "Un presse-papiers utilisé sur un crapauport note son adresse, et la propose ensuite partout où l'on saisit une adresse.",
+]
+
+[quest.neighbors.chain_mail]
+title = "Courrier chez le voisin"
+text = [
+  "Les roues à chaîne roulante (quatre boitiers d'andésite autour d'une grande roue dentée) se relient avec des chaînes, et transportent la rotation et les colis entre bases proches.",
+  "Un crapauport se relie d'un clic droit sur une roue à chaîne roulante, se pose à proximité et reçoit une adresse dans son interface. Un colis qu'on y dépose parcourt les chaînes jusqu'au crapauport dont l'adresse correspond.",
+  "Posé sur un coffre ou un emballeur, un crapauport travaille directement avec lui : les colis qui arrivent y entrent, et les nouveaux colis de l'emballeur sont expédiés.",
+]
+
+[quest.neighbors.postbox]
+title = "Boîtes aux lettres"
+text = [
+  "Entre des bases éloignées, le courrier voyage en train. Une boîte aux lettres se relie d'un clic droit sur une station de train, se pose à proximité et reçoit une adresse dans son interface.",
+  "Les trains qui s'arrêtent à cette station prennent les colis adressés ailleurs et déposent ceux destinés à l'adresse de la boîte. Les boîtes aux lettres continuent de fonctionner dans les chunks non chargés.",
+  "N'importe quelle couleur convient ; cette quête en demande une rouge.",
+]
+
+[quest.neighbors.mail_train]
+title = "Le train postal"
+text = [
+  "Dans un planning de train, l'instruction « Récupérer le colis » envoie le train vers toute boîte aux lettres contenant un colis pour l'adresse indiquée (* remplace n'importe quel texte). « Livrer le colis » l'emmène ensuite jusqu'à la station dont la boîte aux lettres correspond au colis.",
+  "Avec les deux en boucle, un seul train transporte le courrier de tout le monde.",
+]
+check = "Un train postal circule entre les bases"
+
+[quest.neighbors.shop]
+title = "Boutique ouverte"
+text = [
+  "Une boutique garde ses marchandises dans un coffre avec un emballeur et une liaison de stock. Un téléscripteur de stock, lié d'un clic droit sur la liaison de stock avant d'être posé, se tient dans la boutique avec devant lui une créature assise ou un brûleur à Blaze : le magasinier.",
+  "Une nappe (laine et alliage d'andésite) utilisée sur le magasinier devient une offre. Une fois posée, elle montre les marchandises, et l'emplacement sur son côté reçoit le prix.",
+  "Les marchandises achetées quittent l'emballeur de la boutique dans un colis, qu'un tapis roulant ou un crapauport porte jusqu'au comptoir. Verrouiller le réseau dans l'interface du magasinier ne laisse aux autres joueurs que la liste de courses.",
+]
+
+[quest.neighbors.buying]
+title = "Payer en objets"
+text = [
+  "Un clic droit sur une nappe, la main vide, commence une liste de courses ; des clics droits sur d'autres nappes de la même boutique la complètent.",
+  "Donnée au magasinier, la liste est payée avec les objets du prix, pris dans l'inventaire de l'acheteur, et les marchandises sortent dans un colis. Un clic accroupi, la liste en main, la jette.",
+  "Les paiements attendent dans le téléscripteur de stock jusqu'à ce que le propriétaire de la boutique les retire.",
+]
+
+[quest.neighbors.speaker]
+title = "Haut-parleur"
+text = [
+  "Sur un signal de redstone, un haut-parleur envoie son message aux joueurs à sa portée : sous forme de ligne dans le chat, de ligne d'état ou de titre, ou lu à voix haute par le narrateur.",
+  "Une plaque de pression à la porte d'une boutique en fait un message d'accueil.",
+]
+
+[quest.neighbors.warehouse]
+title = "Un seul entrepôt"
+text = [
+  "Le signal d'une liaison de stock porte à n'importe quelle distance ; seuls les colis doivent être transportés.",
+  "Un téléscripteur de stock dans chaque base, lié à l'une des liaisons de stock de l'entrepôt, commande dans le stock partagé, avec le crapauport ou la boîte aux lettres de la base comme adresse. Le réseau reste ouvert pour que tout le monde puisse commander.",
+]
+check = "Les bases commandent à un seul entrepôt"
+
 [chapter.biomes]
 title = "Biomes"
 subtitle = "Biomes O' Plenty et les confins de la carte"
@@ -3186,3 +3285,42 @@ loot_title = "Remerciements du pêcheur"
 [quest.supply_runs.vineyard]
 title = "Vendanges"
 loot_title = "Remerciements du vigneron"
+
+[chapter.common_works]
+title = "Chantiers communs"
+subtitle = "Un objectif partagé par tous les joueurs du serveur"
+
+[quest.common_works.works]
+title = "Les chantiers communs"
+text = [
+  "Les chantiers communs forment un seul objectif pour tous les joueurs du serveur, quelle que soit leur équipe et quel que soit le moment où ils jouent.",
+  "Chaque quête de ce chapitre prend ses marchandises avec le bouton Submit et les ajoute au total partagé de son objectif. Chaque remise compte pour le même total, quel que soit le joueur.",
+  "Le serveur annonce chaque palier dans le chat.",
+  "Une remise peut être refaite 30 minutes après la récupération de sa récompense. En plus d'augmenter le total, chacune donne un peu d'XP et quelques fusées de feu d'artifice.",
+]
+check = "Lu"
+
+[quest.common_works.casings]
+title = "Boitiers d'andésite"
+text = "De l'alliage d'andésite utilisé sur une bûche écorcée ou du bois écorcé donne des boitiers d'andésite. Chaque remise de 32 ajoute 32 au total des boitiers."
+command = "Ajoute 32 au total des boitiers"
+
+[quest.common_works.titanium]
+title = "Titane"
+text = "Des Titanium Ingot, obtenus à partir de Rutile Concentrate sur Terre ou du minerai de titane que possède chaque planète. Chaque remise de 8 ajoute 8 au total de titane."
+command = "Ajoute 8 au total de titane"
+
+[quest.common_works.meals]
+title = "Repas pour les ouvriers"
+text = "Quatre de chaque : spaghettis bolognaise (Farmer's Delight), Fish and Chips (Cultural Delights) et Fried Chicken (Rustic Delight). Chaque remise ajoute 12 au total des repas."
+command = "Ajoute 12 au total des repas"
+
+[quest.common_works.holystone]
+title = "Pierre sacrée taillée"
+text = "Quatre pierres sacrées donnent quatre pierres sacrées taillées. Chaque remise de 64 ajoute 64 au total de pierre sacrée taillée."
+command = "Ajoute 64 au total de pierre sacrée taillée"
+
+[quest.common_works.echo_logs]
+title = "Bûches d'écho"
+text = "Les arbres d'écho poussent dans la forêt d'écho de l'Otherside. Chaque remise de 32 ajoute 32 au total des bûches d'écho."
+command = "Ajoute 32 au total des bûches d'écho"
