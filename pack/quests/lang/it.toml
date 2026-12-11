@@ -1,0 +1,3187 @@
+# The quest book in Italian (it_it). Italian that never addresses the reader: steps in the infinitive, descriptions
+# with an impersonal "si". Item, block and mob names as the game shows them in Italian; names the game has only in
+# English stay in English. tools/build-quests.py explains the format; a text left out shows in English.
+#
+# Terms: quest: missione ... quest book: libro delle missioni ... chapter: capitolo ... party: gruppo ... reward: ricompensa
+#   Claim, Submit (buttons): in English, as FTB Quests shows them (it ships no Italian) ... claim (chunks): rivendicare
+#   loot: bottino ... boss: boss ... mob: creatura ... advancement: progresso ... dungeon: dungeon
+#   bounty (Bountiful): annuncio ... decree: incarico ... supply run: consegna di rifornimenti
+
+title = "CosmioCraft"
+
+[group]
+start = "Primi passi"
+survival = "Sopravvivenza"
+home = "Vita domestica"
+exploration = "Esplorazione"
+dimensions = "Altri mondi"
+mods = "Grandi mod"
+ongoing = "C'è sempre qualcosa da fare"
+
+
+[chapter.welcome]
+title = "Introduzione"
+subtitle = "Si comincia da qui: come funzionano il libro, i gruppi e gli aiuti del modpack"
+
+[quest.welcome.welcome]
+title = "Questo è CosmioCraft"
+subtitle = "Da leggere per primo"
+text = [
+  "Questo libro guida attraverso tutto il modpack: ogni mod ha un capitolo o qualche missione.",
+  "Si apre con Alt+J o con il pulsante del libro nell'inventario.",
+  "",
+  "Le missioni si completano da sole quando si fa ciò che chiedono. Poi si preme Claim per riscuotere la ricompensa.",
+  "L'avanzamento è condiviso con il gruppo, mentre ogni giocatore riscuote le proprie ricompense.",
+  "I capitoli di «C'è sempre qualcosa da fare» si ripetono più e più volte.",
+]
+check = "Letto"
+
+[quest.welcome.party]
+title = "Entrare in un gruppo"
+text = [
+  "Nella schermata dei gruppi, Alt+' (o /ftbteams), si crea un gruppo o si entra in uno esistente.",
+  "Un gruppo condivide l'avanzamento delle missioni, e i suoi chunk rivendicati proteggono le costruzioni di tutti.",
+]
+check = "In un gruppo (o in solitario)"
+
+[quest.welcome.claim]
+title = "Rivendicare la base"
+text = [
+  "Il tasto ' apre il menu delle rivendicazioni; i chunk si possono rivendicare anche direttamente sulla mappa del mondo (M).",
+  "Nei chunk rivendicati, solo chi li ha rivendicati e il suo gruppo possono costruire o aprire i bauli.",
+]
+check = "Chunk intorno alla base rivendicati"
+
+[quest.welcome.map]
+title = "Orientarsi"
+text = [
+  "M apre la mappa del mondo. U elenca i waypoint e Alt+U ne crea uno nuovo.",
+  "Con un waypoint sulla base, la strada di casa si ritrova sempre.",
+]
+check = "Waypoint di casa impostato"
+
+[quest.welcome.look_it_up]
+title = "Consultare"
+text = [
+  "L'elenco di oggetti accanto all'inventario è JEI: R su un oggetto ne mostra la ricetta, U mostra in cosa si usa.",
+  "Jade dice il nome del blocco o della creatura che si sta guardando. AppleSkin mostra quanto sazia ogni cibo.",
+  "Passando il cursore su un libro incantato si legge cosa fa ogni incantesimo.",
+]
+check = "Ricetta consultata"
+
+[quest.welcome.talk]
+title = "Salutare"
+text = [
+  "Chat vocale di prossimità: tenendo premuto Z si parla, V apre il menu della voce e N disattiva il microfono.",
+  "Premendo brevemente X si segnala un punto agli amici; tenendolo premuto si apre la ruota dei segnali.",
+]
+check = "Amico salutato a voce o con un segnale"
+
+[quest.welcome.emotes]
+title = "Un saluto con la mano"
+text = [
+  "La ruota delle emote di Emotecraft esegue emote che tutti i giocatori vicini possono vedere. Il suo tasto si trova in Opzioni > Comandi.",
+  "Quark aggiunge qualche altra emote dietro un pulsante nella schermata della chat.",
+]
+check = "Saluto fatto"
+
+[quest.welcome.carry]
+title = "Carry On"
+text = [
+  "A mani vuote, un clic destro da accovacciati su un baule (o su un piccolo animale) lo solleva, con tutto il contenuto.",
+  "Un altro clic destro lo rimette giù. Traslocare ora è molto più facile.",
+]
+check = "Baule pieno spostato"
+
+[quest.welcome.timber]
+title = "Giù l'albero"
+text = [
+  "Tagliando il tronco più basso di un albero, l'albero intero cade in un colpo solo.",
+  "Tagliando da accovacciati si prende un solo tronco.",
+]
+
+[quest.welcome.veinmine]
+title = "Filoni interi"
+text = [
+  "Mettere l'incantesimo Veinmine su un piccone: si ottiene dal tavolo per incantesimi, dai bibliotecari o dai bottini.",
+  "Poi, rompendo un minerale si rompe tutto il filone.",
+]
+check = "Piccone con Veinmine"
+
+[chapter.stone_age]
+title = "I primi giorni"
+subtitle = "Dai pugni agli alberi fino ai diamanti"
+
+[quest.stone_age.wood]
+title = "Legno e banco da fabbricazione"
+text = "Dai tronchi si ricavano le assi, dalle assi un banco da fabbricazione. Tutto comincia da qui."
+
+[quest.stone_age.stone_tools]
+title = "L'età della pietra"
+text = "Sostituire il piccone di legno con uno di pietra."
+
+[quest.stone_age.bed]
+title = "Dormirci su"
+text = "Tre blocchi di lana e tre assi fanno un letto. Dormire imposta il punto di rinascita e fa saltare la notte."
+
+[quest.stone_age.torches]
+title = "Illuminare la strada"
+text = "I mostri compaiono al buio. Con carbone (o carbonella) e bastoni si fanno le torce."
+
+[quest.stone_age.iron]
+title = "Ferri del mestiere"
+text = "Fondere il ferro grezzo in una fornace."
+
+[quest.stone_age.iron_tools]
+title = "Scintillante piccone metallico"
+
+[quest.stone_age.armor]
+title = "Fisico d'acciaio"
+text = "Un pezzo qualsiasi di armatura di ferro."
+
+[quest.stone_age.shield]
+title = "Tenere la posizione"
+text = "Uno scudo para frecce, esplosioni di creeper e il grosso di un fendente di spada."
+
+[quest.stone_age.bucket]
+title = "A qualcuno piace caldo"
+text = "Riempire un secchio di lava. Combustibile per giorni, o un fossato."
+
+[quest.stone_age.obsidian]
+title = "Vetro di drago"
+text = "L'acqua sulla lava ferma crea l'ossidiana. Per un portale del Nether ne servono dieci."
+
+[quest.stone_age.diamonds]
+title = "Diamanti"
+text = "Scavare in profondità. I diamanti sono più comuni molto al di sotto del livello del mare."
+
+[quest.stone_age.enchant]
+title = "L'apprendista stregone"
+text = "Un tavolo per incantesimi richiede un libro, diamanti e ossidiana. Circondato da librerie, offre incantesimi migliori."
+
+[quest.stone_age.diamond_gear]
+title = "Ricoperti di diamanti"
+text = "Un pezzo qualsiasi di armatura di diamante. Ora si è pronti per ciò che c'è là fuori."
+loot_title = "Una cassa da fabbro"
+
+[chapter.farming_food]
+title = "Agricoltura e cibo"
+subtitle = "Colture, animali e la cucina di Farmer's Delight"
+
+[quest.farming_food.seeds]
+title = "Un posto al sole"
+text = "Piantare un seme qualsiasi. Prima, zappare la terra vicino all'acqua."
+
+[quest.farming_food.bread]
+title = "Il pane quotidiano"
+
+[quest.farming_food.breed]
+title = "L'amore è nell'aria stasera"
+text = "Far accoppiare due animali con il loro cibo preferito."
+
+[quest.farming_food.fish]
+title = "Grazie per tutto il pesce"
+text = "Pescare un pesce con una canna."
+
+[quest.farming_food.honey]
+title = "Zzzei il benvenuto"
+text = "Mettere un fuoco da campo sotto un alveare per calmare le api, poi raccogliere miele o favi."
+
+[quest.farming_food.wild_crops]
+title = "Colture selvatiche"
+text = [
+  "Farmer's Delight nasconde cavoli, pomodori, cipolle e riso selvatici in giro per il mondo.",
+  "Rompendone uno si ottengono semi da piantare.",
+]
+
+[quest.farming_food.knife]
+title = "Coltello affilato"
+text = "I coltelli raccolgono paglia dall'erba e tagliano il cibo a fette."
+
+[quest.farming_food.cutting_board]
+title = "Tutto al suo posto"
+text = "Mettere del cibo su un tagliere e usarci sopra un coltello."
+
+[quest.farming_food.straw]
+title = "Raccolta della paglia"
+text = "Tagliare erba alta o grano con un coltello per ottenere paglia."
+
+[quest.farming_food.cooking_pot]
+title = "Bolle qualcosa in pentola"
+text = "La pentola prepara zuppe, stufati e pasti. Va messa sopra una fonte di calore, come un fuoco da campo o un fornello."
+
+[quest.farming_food.skillet]
+title = "Sfrigolio"
+text = "Una padella cuoce su una fonte di calore, ed è anche un'arma discreta."
+
+[quest.farming_food.rice]
+title = "Risaia"
+text = "Il riso cresce in acqua bassa."
+
+[quest.farming_food.tomato_rope]
+title = "Su per la corda"
+text = "I pomodori si arrampicano sulle corde messe sopra di loro. Raccoglierne uno cresciuto su una corda."
+
+[quest.farming_food.compost]
+title = "Terra fertile"
+text = "Il composto organico si trasforma lentamente in terra fertile, che dà una spinta a qualsiasi coltura piantata sopra."
+
+[quest.farming_food.colonies]
+title = "Colonie di funghi"
+text = "I funghi piantati sulla terra fertile crescono in colonie che si possono raccogliere."
+
+[quest.farming_food.nourishing]
+title = "Cibo consolatorio"
+text = "Mangiare un pasto che dà l'effetto Nutrimento."
+
+[quest.farming_food.feast]
+title = "Banchetto per il gruppo"
+text = "Piazzare un banchetto (come un pollo arrosto o un prosciutto glassato al miele) e dividerlo con gli altri."
+
+[quest.farming_food.all_crops]
+title = "Pollice verde"
+text = "Piantare tutte le colture che Farmer's Delight conosce."
+
+[quest.farming_food.master_chef]
+title = "Master chef"
+text = "Mangiare tutti i pasti che Farmer's Delight ha da offrire."
+
+[quest.farming_food.balanced_diet]
+title = "Una dieta equilibrata"
+text = "Mangiare tutto ciò che è commestibile. Sì, anche l'occhio di ragno."
+
+[quest.farming_food.rd_cotton]
+title = "Cotton"
+text = [
+  "Rustic Delight aggiunge cotone (Cotton), peperoni (Bell Pepper) e caffè (Coffee).",
+  "Il Wild Cotton cresce nelle foreste. Con un Cotton si fabbrica cordicella, con tre carta e con quattro tela.",
+]
+
+[quest.farming_food.rd_peppers]
+title = "Bell Peppers"
+text = [
+  "I Wild Bell Peppers crescono nelle giungle, in tre tipi.",
+  "I Bell Pepper Seeds danno peperoni verdi, gialli e rossi; i Pale Bell Pepper Seeds arancioni, rosa e bianchi; i Dark Bell Pepper Seeds neri, blu e viola.",
+]
+
+[quest.farming_food.rd_coffee_beans]
+title = "Coffee Beans"
+text = "Il Wild Coffee cresce nelle giungle. I Coffee Beans si piantano così come sono."
+
+[chapter.building]
+title = "Costruzioni"
+subtitle = "Blocchi, palette di colori e un posto a propria immagine"
+
+[quest.building.stone_bricks]
+title = "Muri come si deve"
+text = "Fondere il pietrisco per ottenere pietra, poi fabbricare mattoni di pietra."
+
+[quest.building.glass]
+title = "Far entrare la luce"
+
+[quest.building.bricks]
+title = "Mattone su mattone"
+text = "Argilla di fiumi e paludi, cotta fino a diventare mattoni."
+
+[quest.building.lanterns]
+title = "Lanterne"
+
+[quest.building.scaffolding]
+title = "Si sale"
+text = "Impalcature con bambù e cordicella. Si costruisce in alto, poi rompendo il pezzo più basso si smonta tutto."
+
+[quest.building.copper]
+title = "Tetto di rame"
+text = "Il rame diventa verde col tempo. Cerato con un favo, mantiene il suo colore."
+
+[quest.building.terracotta]
+title = "Piastrelle smaltate"
+
+[quest.building.exotic_wood]
+title = "Legni esotici"
+text = [
+  "Gli alberi di Biomes O' Plenty portano legni nuovi: pino, sequoia, Maple, jacaranda, salice, mogano e altri.",
+  "Il pino è il più facile da trovare, nella Foresta di Conifere.",
+]
+
+[quest.building.bop_flowers]
+title = "Fioriere"
+text = "I fiori di Biomes O' Plenty hanno colori che in vanilla non esistono."
+
+[quest.building.kitchen]
+title = "Una cucina come si deve"
+text = "Dispense di Farmer's Delight, un fornello e un tappeto di tela."
+
+[quest.building.sherds]
+title = "Restauro meticoloso"
+text = "Spazzolare sabbia o ghiaia sospetta per trovare cocci, poi fare un vaso decorato con quattro cocci."
+
+[quest.building.chiselled_books]
+title = "La potenza della conoscenza"
+text = "Leggere il segnale di una libreria cesellata con un comparatore."
+
+[quest.building.home]
+title = "Casa dolce casa"
+text = [
+  "Costruire una casa che tutto il gruppo consideri finita: letti, magazzino, una cucina, una fattoria.",
+  "Poi spuntare questa missione insieme.",
+]
+check = "Casa del gruppo costruita"
+
+[chapter.storage_travel]
+title = "Magazzini e viaggi"
+subtitle = "Zaini, pietre miliari e spostamenti"
+
+[quest.storage_travel.chests]
+title = "Dove mettere le cose"
+
+[quest.storage_travel.backpack]
+title = "Backpack"
+text = [
+  "Un Backpack di Sophisticated Backpacks: si indossa sulla schiena o si porta con sé. Si apre con B.",
+  "I potenziamenti vanno negli slot lungo il suo fianco.",
+]
+
+[quest.storage_travel.upgrade_base]
+title = "Upgrade Base"
+text = "Ogni potenziamento dello zaino parte da un Upgrade Base."
+
+[quest.storage_travel.pickup]
+title = "Raccogliere tutto"
+text = "Il Pickup Upgrade mette gli oggetti direttamente nello zaino."
+
+[quest.storage_travel.magnet]
+title = "Calamita"
+text = "Attira gli oggetti vicini (e l'esperienza)."
+
+[quest.storage_travel.feeding]
+title = "Ora della merenda"
+text = "Dà da mangiare con il cibo dello zaino quando viene fame."
+
+[quest.storage_travel.crafting]
+title = "Fabbricare in viaggio"
+
+[quest.storage_travel.iron_backpack]
+title = "Iron Backpack"
+text = "Migliorare lo zaino nella griglia di fabbricazione: più slot e più slot per i potenziamenti."
+
+[quest.storage_travel.gold_backpack]
+title = "Gold Backpack"
+
+[quest.storage_travel.diamond_backpack]
+title = "Diamond Backpack"
+
+[quest.storage_travel.netherite_backpack]
+title = "Netherite Backpack"
+text = "Resiste al fuoco, ed è il più grande di tutti."
+
+[quest.storage_travel.stack_upgrade]
+title = "Stack più grandi"
+
+[quest.storage_travel.ender_chest]
+title = "Dimensione tascabile"
+text = "Un baule di ender apre lo stesso inventario ovunque lo si piazzi."
+
+[quest.storage_travel.waystone]
+title = "Pietre miliari"
+text = [
+  "In molti villaggi si trova una pietra miliare. Un clic destro la attiva.",
+  "Poi, da qualsiasi pietra miliare si può viaggiare verso tutte quelle già attivate.",
+]
+check = "Pietra miliare attivata"
+
+[quest.storage_travel.warp_stone]
+title = "Pietra del viaggio rapido"
+text = "Una pietra del viaggio rapido porta a qualsiasi pietra miliare attivata, da qualunque punto."
+
+[quest.storage_travel.own_waystone]
+title = "Una pietra miliare tutta nostra"
+text = "Fabbricare una pietra miliare e metterla alla base."
+
+[quest.storage_travel.sharestone]
+title = "Rete del gruppo"
+text = "Le pietre miliari condivise dello stesso colore sono collegate tra loro, per tutti."
+
+[quest.storage_travel.return_scroll]
+title = "Ritorno"
+text = "Una pergamena del ritorno riporta all'ultima pietra miliare usata."
+
+[quest.storage_travel.rails]
+title = "Tutti a bordo"
+text = "I binari alimentati mantengono in movimento un vagonetto."
+
+[quest.storage_travel.sleeping_bag]
+title = "Sacco a pelo"
+text = [
+  "Comforts: un letto da viaggio. Si piazza usandolo da accovacciati, ci si dorme e poi si raccoglie di nuovo.",
+  "Per dormire va bene qualsiasi colore; questa missione ne chiede uno bianco. Durante una Blood Moon non si dorme comunque.",
+]
+
+[quest.storage_travel.hammock]
+title = "Amaca"
+text = [
+  "L'amaca serve per dormire di giorno.",
+  "Si appende a una coppia di Rope and Nail, uno per estremità.",
+]
+
+[quest.storage_travel.saddle]
+title = "In sella"
+text = "Le selle si trovano nei bauli dei dungeon e dei villaggi, oppure pescando e commerciando."
+
+[quest.storage_travel.boat_goat]
+title = "Sopra la barca la capra campa"
+
+[quest.storage_travel.storage_chest]
+title = "Baule sofisticato"
+text = [
+  "Assi intorno a una leva formano un baule di Sophisticated Storage; con lastre sopra e sotto la leva, un barile. I potenziamenti vanno nei loro slot, come in uno zaino.",
+  "Un Basic Tier Upgrade trasforma un baule o un barile vanilla nella sua versione sofisticata.",
+]
+
+[quest.storage_travel.storage_tiers]
+title = "Livelli dei contenitori"
+text = [
+  "I potenziamenti di livello portano un baule o un barile già piazzato a un livello superiore: rame, ferro, oro, diamante e netherite.",
+  "Un baule o un barile si migliora anche nella griglia di fabbricazione: circondato da otto lingotti di ferro, poi d'oro, poi da diamanti; per la netherite basta un lingotto.",
+]
+
+[quest.storage_travel.storage_stack]
+title = "Potenziamento degli stack"
+text = [
+  "I potenziamenti dei contenitori usano l'Upgrade Base di Sophisticated Storage. Quasi tutti si convertono nella versione per zaino nella griglia di fabbricazione, e viceversa.",
+  "Uno Stack Upgrade Tier 1 raddoppia quanto contiene ogni slot.",
+]
+
+[quest.storage_travel.storage_hopper]
+title = "Hopper Upgrade"
+text = "Prende gli oggetti dal blocco sopra e li spinge nel blocco sotto."
+
+[quest.storage_travel.storage_controller]
+title = "Storage Controller"
+text = [
+  "Uno Storage Controller unisce un gruppo collegato di bauli e barili in un unico magazzino: ci si depositano oggetti, o li si fa entrare e uscire con dei tubi.",
+  "Gli Storage Connector colmano i vuoti nel gruppo. Uno Storage Link, impostato con lo Storage Tool, collega un gruppo separato.",
+]
+
+[chapter.gear_combat]
+title = "Equipaggiamento e combattimento"
+subtitle = "Better Combat, Simply Swords, Artifacts e il resto dell'equipaggiamento"
+
+[quest.gear_combat.swing]
+title = "Fendenti"
+text = [
+  "Better Combat dà a ogni arma i suoi colpi e le sue combo. Continuando a cliccare si concatenano.",
+  "Le armi a due mani spazzano via tutto ciò che si ha davanti.",
+]
+
+[quest.gear_combat.pick_a_weapon]
+title = "Scegliere l'arma"
+text = [
+  "Simply Swords ha katane, lance, falcioni, falci, grandi martelli, doppie lame e altro ancora.",
+  "Conviene provarne qualcuna. Questa missione chiede una Iron Katana e una Iron Spear.",
+]
+
+[quest.gear_combat.diamond_weapon]
+title = "Colpi pesanti"
+
+[quest.gear_combat.netherite_weapon]
+title = "Filo di netherite"
+text = "Migliorare un'arma di diamante al banco da forgiatura con uno schema di forgiatura per il miglioramento di netherite."
+
+[quest.gear_combat.runic]
+title = "Potere runico"
+text = "Le Runic Tablet danno a un'arma un potere magico casuale al banco da forgiatura."
+
+[quest.gear_combat.unique]
+title = "Un'arma con un nome"
+text = [
+  "Le armi uniche (dal nome dorato) si nascondono nei bauli dei dungeon e delle strutture, ognuna con la sua abilità.",
+  "C usa l'abilità di un'arma. Il capitolo Collezioni tiene traccia di tutte quelle trovate.",
+]
+loot_title = "Il contenuto di un baule di dungeon"
+
+[quest.gear_combat.bow]
+title = "Ottima mira"
+
+[quest.gear_combat.crossbow]
+title = "La vecchia Betsy"
+
+[quest.gear_combat.artifact]
+title = "Artefatti"
+text = [
+  "Gli artefatti sono ninnoli magici che si trovano nei bauli: scarpe da corsa, una sciarpa fortunata, un visore notturno...",
+  "Alcuni bauli mordono: tra loro si nascondono i mimic. G apre gli slot degli accessori.",
+]
+loot_title = "Il contenuto di un baule di miniera"
+
+[quest.gear_combat.bookshelves]
+title = "Biblioteca"
+text = "Quindici librerie intorno a un tavolo per incantesimi sbloccano gli incantesimi migliori."
+
+[quest.gear_combat.anvil]
+title = "Riparazioni"
+text = "Un'incudine ripara l'equipaggiamento e combina i libri incantati."
+
+[quest.gear_combat.trim]
+title = "Alla moda"
+text = "Gli schemi di forgiatura per gli ornamenti d'armatura vengono da strutture di tutto il mondo."
+
+[quest.gear_combat.totem]
+title = "Ciò che è morto non muoia mai"
+text = "Gli evocatori lasciano cadere totem dell'immortalità. Tenuto in mano, un totem salva dalla morte una volta."
+
+[quest.gear_combat.trident]
+title = "Usa e getta"
+text = "Gli annegati a volte portano tridenti."
+
+[quest.gear_combat.monsters_hunted]
+title = "Nessuna pietà"
+text = "Uccidere un esemplare di ogni mostro ostile vanilla."
+
+[chapter.decoration]
+title = "Mobili e decorazioni"
+subtitle = "Sedie, cucine, finestre, tetti e nuovi aspetti per i blocchi vanilla"
+
+[quest.decoration.start]
+title = "Farne una casa"
+text = [
+  "Quattro mod di mobili (Handcrafted, Macaw's Furniture, Windows e Roofs, Another Furniture), i banchi da lavoro di Chipped",
+  "per dare nuovi aspetti ai blocchi vanilla e i piccoli tocchi di Amendments.",
+  "",
+  "Quasi tutti i mobili esistono in ogni tipo di legno. Queste missioni chiedono la quercia, ma si può costruire con quello che si preferisce.",
+  "Per vedere tutto ciò che aggiunge una mod, scrivere @ e il suo nome nella barra di ricerca di JEI: @handcrafted, @macaw, @another.",
+]
+check = "Si comincia a decorare"
+
+[quest.decoration.hc_seat]
+title = "Accomodarsi"
+text = "Sedie e tavoli di Handcrafted. Con un clic destro su una sedia ci si siede."
+
+[quest.decoration.hc_couch]
+title = "Soggiorno"
+
+[quest.decoration.hc_bedroom]
+title = "Camera da letto"
+text = "Un Letto Fantasia e un comodino da abbinare."
+
+[quest.decoration.hc_kitchen]
+title = "Piano di lavoro"
+
+[quest.decoration.hc_crockery]
+title = "Apparecchiare la tavola"
+text = "Piatti e calici si posano su tavoli e banconi."
+
+[quest.decoration.mcw_furniture]
+title = "Studio"
+text = "Macaw's Furniture: armadi, scrivanie, cassettiere e librerie in ogni legno."
+
+[quest.decoration.mcw_kitchen]
+title = "Cucina componibile"
+
+[quest.decoration.mcw_windows]
+title = "Finestre e tende"
+text = "Macaw's Windows: finestre, tende, imposte e persiane."
+
+[quest.decoration.mcw_shutters]
+title = "Imposte"
+
+[quest.decoration.mcw_gothic]
+title = "Gotico"
+text = "Finestre di pietra ad arco, per un castello o una chiesa."
+
+[quest.decoration.mcw_roof]
+title = "Un tetto come si deve"
+text = [
+  "Macaw's Roofs: blocchi da tetto in molti materiali e forme (semplice, ripido, basso, di colmo e mansarda)",
+  "che si incastrano tra loro in un vero tetto.",
+]
+
+[quest.decoration.mcw_thatch]
+title = "Casetta col tetto di paglia"
+
+[quest.decoration.mcw_gutters]
+title = "Grondaie"
+
+[quest.decoration.af_shelves]
+title = "Scaffali e fioriere"
+text = "Another Furniture: scaffali, fioriere, sofà, lampade, sgabelli e altro."
+
+[quest.decoration.af_sofa]
+title = "Sofà e lampada"
+
+[quest.decoration.af_shop]
+title = "Aperto al pubblico"
+text = "Sgabelli alti al bancone e un campanello da suonare per farsi servire."
+
+[quest.decoration.chipped_bench]
+title = "Un aspetto nuovo"
+text = [
+  "I banchi da lavoro di Chipped trasformano un blocco in una delle sue tante varianti: si inserisce il blocco e si sceglie un aspetto.",
+  "Ogni banco da lavoro accetta blocchi diversi. Premendo U su un banco da lavoro in JEI si vede quali.",
+]
+
+[quest.decoration.chipped_all]
+title = "Il laboratorio completo"
+text = "Tutti e sette i banchi da lavoro di Chipped."
+
+[quest.decoration.amendments]
+title = "Piccoli tocchi"
+text = [
+  "Amendments fa fare un po' di più ai blocchi vanilla: le lanterne si appendono ai muri, le candele si posano sui teschi,",
+  "gli stendardi pendono dai soffitti e i vasi da fiori si appendono dall'alto. Provarne uno.",
+]
+check = "Provato"
+
+[quest.decoration.furnished]
+title = "Completamente arredata"
+text = "Ogni stanza ha i suoi mobili, le finestre hanno le tende e il tetto è al suo posto. È ora di inaugurare la casa."
+check = "Casa arredata"
+loot_title = "Un regalo per la casa nuova"
+
+[chapter.kitchen]
+title = "Cucina e vigneto"
+subtitle = "Nuove colture e nuovi piatti, bevande, cucina del Nether e dell'End, un tavolo da cucina e un vigneto"
+
+[quest.kitchen.cd_crops]
+title = "Altre colture selvatiche"
+text = [
+  "Cultural Delights aggiunge al mondo nuove colture selvatiche: Wild Corn, Wild Cucumbers, Wild Eggplants e Wild Beans.",
+  "Si trovano allo stato selvatico, poi si coltivano.",
+]
+
+[quest.kitchen.cd_avocado]
+title = "Avocado Toast"
+text = "Gli avocado crescono sugli alberi. R sull'Avocado Toast in JEI ne mostra la ricetta."
+
+[quest.kitchen.cd_dishes]
+title = "Cucina dal mondo"
+text = "Elote dalla pentola, un Fish Taco e un Eggplant Burger. JEI mostra come preparare ciascuno."
+
+[quest.kitchen.cd_pickle]
+title = "Sott'aceto"
+text = "I Cucumber fermentano e diventano Pickle. JEI mostra come."
+
+[quest.kitchen.cd_salt]
+title = "Sale in zucca"
+text = "Allestire una farm di sale: acqua, un Salt Block e uno speleotema fanno crescere Salt Spike di continuo."
+
+[quest.kitchen.cd_beanstalk]
+title = "Ucci ucci"
+text = "Far crescere un Beanstalk fino in cima al mondo."
+
+[quest.kitchen.od_squid]
+title = "Squid Rings"
+text = "Con Ocean's Delight, i calamari lasciano cadere Tentacles. Nella pentola si cucinano in Squid Rings."
+
+[quest.kitchen.od_guardian]
+title = "Guardian Soup"
+text = "I guardiani dei monumenti oceanici lasciano cadere la loro Guardian Tail. Una pentola intera di Guardian Soup sfama tutto il gruppo."
+
+[quest.kitchen.od_elder]
+title = "Roll of Elder Guardian"
+
+[quest.kitchen.cfb_book]
+title = "Cosa c'è per cena?"
+text = "Cucina per Testequadrate I: mostra i piatti che si possono preparare subito con ciò che si ha addosso."
+
+[quest.kitchen.cfb_table]
+title = "Tavolo da Cucina"
+text = [
+  "Il Tavolo da Cucina è il cuore di ogni cucina: prepara i piatti con gli ingredienti di ogni frigorifero, bancone",
+  "e mobile collegato a esso.",
+]
+
+[quest.kitchen.cfb_fridge]
+title = "Fridge"
+
+[quest.kitchen.cfb_oven]
+title = "Oven"
+
+[quest.kitchen.cfb_sink]
+title = "Lavello"
+
+[quest.kitchen.cfb_cow]
+title = "Mucca nel barattolo"
+text = "Latte fresco alla spina."
+
+[quest.kitchen.cfb_kitchen]
+title = "La cucina dei sogni"
+text = "Frigorifero, forno, lavello e banconi intorno a un Tavolo da Cucina: una cucina che prepara da mangiare per tutto il gruppo."
+check = "Cucina finita"
+
+[quest.kitchen.vin_seeds]
+title = "Frutti spontanei"
+text = "I cespugli d'uva selvatica crescono in diversi biomi. Raccogliendone uno si ottengono semi d'uva."
+
+[quest.kitchen.vin_stem]
+title = "Chi ben semina..."
+text = "Piantare i semi d'uva sui tutori per viti per un raccolto più abbondante."
+
+[quest.kitchen.vin_pot]
+title = "Ora della vendemmia"
+text = "L'uva si mette in un mastello per uva per fare il mosto. Piazzarne uno."
+
+[quest.kitchen.vin_juice]
+title = "Un dolce traguardo"
+text = "Fare un mosto d'uva qualsiasi."
+
+[quest.kitchen.vin_barrel]
+title = "Nella botte piccola c'è il vino buono"
+text = "Il mosto diventa vino in una botte di invecchiamento. Piazzarne una."
+
+[quest.kitchen.vin_wine]
+title = "Una nobile goccia"
+text = "Il primo vino."
+loot_title = "Picnic nel vigneto"
+
+[quest.kitchen.vin_press]
+title = "Torchio per mele"
+text = "Spremere le mele in un torchio per mele per ottenere polpa di mela."
+
+[quest.kitchen.vin_lattice]
+title = "Avvolto dal verde"
+text = "L'uva della giungla si arrampica sui pergolati. Farne crescere un po' su un pergolato di quercia."
+
+[quest.kitchen.vin_cherry]
+title = "Una tira l'altra"
+text = "Raccogliere una ciliegia."
+
+[quest.kitchen.vin_all_grapes]
+title = "Mastro viticoltore"
+text = "Raccogliere ogni tipo d'uva, rossa e bianca, da tutti i biomi in cui cresce."
+
+[quest.kitchen.bnc_keg]
+title = "Keg"
+text = [
+  "Brewin' and Chewin': un Keg fa fermentare acqua, latte o miele con fino a quattro ingredienti, ricavandone bevande, formaggi e cibi fermentati.",
+  "Lingotti di ferro, assi e un favo.",
+]
+
+[quest.kitchen.bnc_beer]
+title = "Beer"
+text = "Grano, semi di grano e un fungo marrone in un Keg d'acqua. Un secchio basta per riempire quattro Tankard."
+
+[quest.kitchen.bnc_temperature]
+title = "Botte e cassa"
+text = [
+  "La temperatura di un Keg va dal freddo al caldo. Le fonti di calore vicine, come un Heating Cask, lo scaldano; il ghiaccio e le Ice Crate lo raffreddano.",
+  "Ogni ricetta del Keg indica la temperatura che richiede.",
+]
+
+[quest.kitchen.bnc_cheese]
+title = "Formaggio Flaxen"
+text = [
+  "Latte, un fungo marrone, semi di zucca e zucchero fermentano in un Keg tiepido e diventano Flaxen Cheese.",
+  "Il Keg lo versa su un favo come forma non stagionata (Unripe Flaxen Cheese Wheel), che stagiona una volta piazzata. Un coltello taglia una forma stagionata in quattro spicchi.",
+]
+
+[quest.kitchen.bnc_fondue]
+title = "Fiery Fondue"
+text = [
+  "Lo Scarlet Cheese fermenta da latte, fungo cremisi, verruca del Nether e zucchero in un Keg caldo.",
+  "Una Scarlet Cheese Wheel stagionata, salsa di pomodoro, una patata, latte, prosciutto e pane vanno nella pentola, con un calderone al posto della ciotola.",
+]
+
+[quest.kitchen.bnc_chef]
+title = "Chef di tutti i tempi"
+text = "Mangiare tutti i pasti di Brewin' and Chewin': le conserve, i cibi fermentati, i piatti al formaggio, la pizza e la fonduta."
+
+[quest.kitchen.bnc_drinks]
+title = "Alzare il gomito"
+text = "Bere tutte e quattordici le bevande fermentate che prepara un Keg. Alcune richiedono ingredienti del Nether o dell'oceano."
+
+[quest.kitchen.rd_coffee]
+title = "Prima di tutto, un caffè"
+text = [
+  "I Coffee Beans si tostano in una fornace, in un affumicatore o su un fuoco da campo. Tre chicchi tostati nella pentola, con un'ampolla, danno un Coffee.",
+  "Il Coffee con latte, miele, Syrup o zucca rimuove un effetto.",
+]
+
+[quest.kitchen.rd_fried]
+title = "Fried Chicken"
+text = [
+  "Nella pentola, sei Cotton Seeds o semi di zucca danno il Cooking Oil, mentre latte, un uovo e due unità di grano danno la Batter.",
+  "Cooking Oil, Batter, pollo crudo e una cipolla danno il Fried Chicken.",
+]
+
+[quest.kitchen.rd_pancakes]
+title = "Pancakes"
+text = "Batter, Syrup e quattro unità di zucchero nella pentola danno una pila di Pancakes. Il Syrup è una mela o una barbabietola cotta con lo zucchero."
+
+[quest.kitchen.rd_medley]
+title = "Bell Pepper Medley"
+text = [
+  "Un Bell Pepper, riso e un ripieno (carne, pesce, un uovo o una verdura) si cucinano in un peperone ripieno.",
+  "Peperoni ripieni verdi, gialli e rossi in una ciotola danno un Bell Pepper Medley; quelli dei colori Pale e Dark danno ciascuno il proprio.",
+]
+
+[quest.kitchen.mnd_hoglin]
+title = "Hoglin Loin"
+text = "My Nether's Delight: gli hoglin lasciano cadere Hoglin Loin invece delle costolette di maiale. Se ucciso con un coltello, un hoglin può lasciare anche la sua Hoglin Hide."
+
+[quest.kitchen.mnd_pepper]
+title = "Bullet Pepper"
+text = "La Powdery Cane cresce nelle foreste cremisi e lascia cadere Bullet Pepper. Un coltello su un tagliere li macina in Pepper Powder."
+
+[quest.kitchen.mnd_stew]
+title = "Spicy Hoglin Stew"
+text = "Hoglin Loin, una patata, una carota e un Bullet Pepper o del Pepper Powder, nella pentola."
+
+[quest.kitchen.mnd_strider]
+title = "Strider Stew"
+text = "Gli strider lasciano cadere Strider Slice. Una fetta, un fungo cremisi o distorto, un altro fungo qualsiasi, e radici o paglia, nella pentola."
+
+[quest.kitchen.mnd_soil]
+title = "Resurgent Soil"
+text = [
+  "Il Leteos Compost (sabbia o terra delle anime, carne marcia, radici e farina d'ossa) si trasforma in Resurgent Soil, ma solo nel Nether. Lava o fiamme accanto accelerano il processo.",
+  "I funghi cremisi e distorti piantati sul Resurgent Soil crescono in colonie. Le cesoie raccolgono intera una colonia cresciuta.",
+]
+
+[quest.kitchen.mnd_feast]
+title = "Stuffed Hoglin"
+text = [
+  "Raw Stuffed Hoglin: una Hoglin Hide, due Hoglin Loin, quattro prosciutti, una Crimson Fungus Colony e una Warped Fungus Colony.",
+  "Cotto con una spezia piccante, un fungo cremisi e due insalate del Nether, diventa un banchetto per il gruppo.",
+]
+
+[quest.kitchen.ed_knife]
+title = "Un coltello dell'End"
+text = [
+  "End's Delight: con pietra dell'End o purpura sopra un coro scoppiato si fabbrica un coltello.",
+  "Uccisi con un coltello, gli enderman possono lasciare Enderman Gristle e gli shulker carne di Shulker.",
+]
+
+[quest.kitchen.ed_succulent]
+title = "Chorus Succulento"
+text = "Il Chorus Succulento cresce nella zona elevata dell'End, sulle isole esterne."
+
+[quest.kitchen.ed_stove]
+title = "Stufa dell'End"
+text = "Mattoni di pietra dell'End, coro scoppiato e un fuoco da campo. Scalda una pentola."
+
+[quest.kitchen.ed_shulker]
+title = "Piatti di shulker"
+text = [
+  "I piatti di carne di Shulker danno levitazione; «Mescolare la carne di Shulker fritta» si prepara con una cipolla, un pomodoro, un coro e carne di Shulker nella pentola.",
+  "Il tè ai fiori di Chorus elimina la levitazione.",
+]
+
+[quest.kitchen.ed_dragon_leg]
+title = "Gamba del Drago"
+text = [
+  "L'Enderdrago lascia cadere una Gamba del Drago, carne di drago e denti di drago. Affumicare la gamba in un affumicatore.",
+  "Con la Salsa Ender (Chorus Succulento e coro nella pentola), pomodori, funghi cremisi e distorti e coro, diventa un banchetto.",
+]
+
+[quest.kitchen.ed_egg_feast]
+title = "Festa del guscio d'uovo di drago"
+text = [
+  "Ossidiana, quattro cristalli dell'End e un dente di drago danno un uovo di drago non covabile. Tagliato su un tagliere con una stella del Nether, dà uovo di drago liquido e un guscio.",
+  "Lo stufato di carne di drago e l'uovo di drago al vapore si cuociono nella pentola e si servono nel guscio.",
+]
+
+[chapter.arts_music]
+title = "Arte e musica"
+subtitle = "Quadri, fotografie, strumenti e dischi fatti in casa"
+
+[quest.arts_music.paint_kit]
+title = "Cavalletto e tavolozza"
+text = "Joy of Painting: mettere una tela sul cavalletto, tenere in mano la tavolozza e dipingere."
+
+[quest.arts_music.painting]
+title = "Capolavoro"
+text = "Dipingere qualcosa e appenderlo a una parete. Le tele esistono anche lunghe, alte e grandi."
+check = "Quadro dipinto"
+
+[quest.arts_music.big_canvas]
+title = "Una tela più grande"
+
+[quest.arts_music.camera]
+title = "Camera"
+text = "Exposure: caricare un rullino in una Camera e scattare fotografie."
+
+[quest.arts_music.photo]
+title = "Exposure"
+text = "Scattare una foto."
+
+[quest.arts_music.print]
+title = "Un attimo immortalato"
+text = "Sviluppare il rullino (JEI mostra come), poi stampare una fotografia in un Lightroom."
+
+[quest.arts_music.frame]
+title = "In cornice"
+text = "Appendere le fotografie in una cornice."
+
+[quest.arts_music.album]
+title = "Photo Album"
+
+[quest.arts_music.flash]
+title = "Luci accese"
+text = "Scattare una foto al buio con il flash."
+
+[quest.arts_music.selfie]
+title = "Sotto i riflettori"
+text = "Scattare un selfie."
+
+[quest.arts_music.family_portrait]
+title = "Ritratto di famiglia"
+text = "Con un Camera Stand, fotografare un giocatore insieme a un gatto e a un lupo addomesticati."
+
+[quest.arts_music.instrument]
+title = "Musica, maestro"
+text = "Immersive Melodies: usare uno strumento per scegliere una melodia e suonarla per tutti quelli vicini."
+
+[quest.arts_music.band]
+title = "La band"
+text = "Altri quattro strumenti: uno per ogni membro del gruppo."
+
+[quest.arts_music.etching_table]
+title = "Tavolo da incisione"
+text = "Etched: al tavolo da incisione, mettere il link di una canzone su un disco vuoto e dargli un'etichetta."
+
+[quest.arts_music.own_record]
+title = "Un disco tutto nostro"
+text = "Incidere un disco e suonarlo in un giradischi qualsiasi."
+
+[quest.arts_music.boombox]
+title = "Stereo Portatile"
+text = "Musica in movimento."
+
+[quest.arts_music.album_jukebox]
+title = "Giradischi con album"
+
+[quest.arts_music.show]
+title = "Serata inaugurale"
+text = "Quadri e foto alle pareti, una band e un disco fatto in casa: allestire uno spettacolo."
+check = "Spettacolo allestito"
+loot_title = "L'incasso"
+
+[chapter.dogs]
+title = "Cani"
+subtitle = "Doggy Talents: cani che salgono di livello e imparano talenti"
+
+[quest.dogs.treat]
+title = "Training Treat"
+text = [
+  "Doggy Talents: addomesticare un lupo, poi dargli un Training Treat.",
+  "Diventa un cane che sale di livello, impara talenti e può ricevere un nome, una cuccia e una ciotola.",
+]
+
+[quest.dogs.train]
+title = "Hajimemashite, amico"
+text = "Dare un Training Treat a un lupo addomesticato."
+
+[quest.dogs.bed]
+title = "Una cuccia tutta sua"
+
+[quest.dogs.bowl]
+title = "Ora di cena"
+text = "Mettere del cibo nella ciotola: i cani mangiano da lì."
+
+[quest.dogs.whistle]
+title = "Qui, bello"
+text = "Un fischietto per chiamare i cani e dare loro ordini."
+
+[quest.dogs.super_treat]
+title = "Bravo cane"
+text = "I premi fanno salire di livello i cani. I livelli più alti richiedono premi migliori."
+
+[quest.dogs.master_treat]
+title = "Bravissimo"
+
+[quest.dogs.charm]
+title = "Ah, che spavento"
+text = "Evocare il proprio cane con un Doggy Charm."
+
+[quest.dogs.fetch]
+title = "Gioco del riporto"
+
+[quest.dogs.pack]
+title = "Campione di bellezza"
+text = "Un cane addestrato con la sua cuccia, la sua ciotola e il suo fischietto."
+check = "Al cane non manca niente"
+
+[chapter.fishing]
+title = "Pesca"
+subtitle = "Aquaculture: nuovi pesci, canne migliori, filetti e tesori"
+
+[quest.fishing.rod]
+title = "Una canna migliore"
+text = [
+  "Aquaculture aggiunge pesci per ogni bioma e canne che montano un amo, un'esca, una lenza e un galleggiante.",
+  "Quella di ferro è un buon inizio.",
+]
+
+[quest.fishing.tackle_box]
+title = "Cassetta degli attrezzi"
+text = "Mettere una canna in una cassetta degli attrezzi per montarle amo, esca, lenza e galleggiante."
+
+[quest.fishing.hook]
+title = "All'amo"
+text = "Ogni tipo di amo cambia il modo in cui pesca la canna."
+
+[quest.fishing.worm_farm]
+title = "Farm di vermi"
+text = "L'esca fa abboccare i pesci prima. Una farm di vermi trasforma gli avanzi in vermi."
+
+[quest.fishing.bait]
+title = "Un barattolo di vermi"
+
+[quest.fishing.fillet]
+title = "Filetti di pesce"
+text = "Un coltello da filetto taglia il pesce in filetti nella griglia di fabbricazione. Poi si cuociono."
+
+[quest.fishing.river]
+title = "Pesca di fiume"
+text = "Quattro pesci d'acqua dolce. Ogni bioma ha i suoi, quindi conviene provare fiumi, laghi e paludi in posti diversi."
+
+[quest.fishing.sea]
+title = "Pesca in mare"
+text = "Quattro pesci di mare. Conviene provare negli oceani caldi e freddi."
+
+[quest.fishing.mount]
+title = "Quello che non è scappato"
+text = "Esporre sul muro la cattura migliore."
+
+[quest.fishing.bottle]
+title = "Messaggio in bottiglia"
+text = "Ogni tanto il mare manda un messaggio."
+
+[quest.fishing.neptunium]
+title = "Premio di Nettuno"
+text = "Il Premio di Nettuno, la cattura più rara di tutte, contiene nettunio: strumenti e armature fatti per il mare."
+loot_title = "Tesoro sommerso"
+
+[chapter.biomes]
+title = "Biomi"
+subtitle = "Biomes O' Plenty e gli angoli più remoti della mappa"
+
+[quest.biomes.natures_compass]
+title = "Bussola della Natura"
+text = [
+  "Fabbricare una Bussola della Natura, fare clic destro tenendola in mano e scegliere un bioma. L'ago punta verso quello più vicino.",
+  "Con questa bussola ogni missione del capitolo diventa più facile.",
+]
+
+[quest.biomes.cherry_grove]
+title = "Rosa ovunque"
+
+[quest.biomes.mushroom_fields]
+title = "L'isola dei mooshroom"
+text = "Lontano, in mare aperto. Qui non compaiono mostri."
+
+[quest.biomes.ice_spikes]
+title = "Spuntoni di ghiaccio"
+
+[quest.biomes.badlands]
+title = "Calanchi"
+text = "Sabbia rossa, strati di terracotta e oro nelle miniere abbandonate."
+
+[quest.biomes.lush_caves]
+title = "Caverne rigogliose"
+text = "Cercare gli alberi di azalea in superficie: la caverna è proprio sotto."
+
+[quest.biomes.redwood_forest]
+title = "Giganti"
+
+[quest.biomes.lavender_field]
+title = "Campi di lavanda"
+
+[quest.biomes.mystic_grove]
+title = "Boschetto Mistico"
+text = "Alberi magici, fiori luminosi e una strana calma."
+
+[quest.biomes.origin_valley]
+title = "Ritorno alle origini"
+text = "Le Origin Valley somigliano al Minecraft di tanto tempo fa."
+
+[quest.biomes.rainforest]
+title = "Foresta Pluviale"
+
+[quest.biomes.volcano]
+title = "Vulcano"
+
+[quest.biomes.tundra]
+title = "Tundra"
+
+[quest.biomes.wasteland]
+title = "Deserto"
+text = "Alberi morti e fango secco. Meglio portarsi dell'acqua."
+
+[quest.biomes.jacaranda]
+title = "Jacaranda Glade"
+
+[quest.biomes.snowblossom]
+title = "Snowblossom Grove"
+
+[quest.biomes.glimmering_weald]
+title = "Selva scintillante"
+text = "Il bioma sotterraneo luminoso di Quark, molto al di sotto della superficie."
+
+[quest.biomes.adventuring_time]
+title = "All'avventura"
+text = "Visitare ogni bioma vanilla dell'Overworld."
+
+[quest.biomes.globetrotter]
+title = "Biomes O' Plenty a volontà"
+text = "Visitare ogni bioma di Biomes O' Plenty, compresi quelli del Nether e dell'End."
+
+[chapter.structures]
+title = "Strutture"
+subtitle = "Villaggi, rovine, torri e templi"
+
+[quest.structures.explorers_compass]
+title = "Explorer's Compass"
+text = [
+  "Fabbricare una Explorer's Compass, fare clic destro tenendola in mano e scegliere una struttura: indica la strada.",
+  "Ogni struttura di questo libro si trova con questa bussola.",
+]
+
+[quest.structures.village]
+title = "Vita di villaggio"
+text = "Towns and Towers ricostruisce i villaggi in molti stili nuovi, dal Tudor al mediterraneo."
+
+[quest.structures.town]
+title = "Una vera città"
+text = "I villaggi più grandi di Towns and Towers."
+
+[quest.structures.trade]
+title = "L'uomo chiamato contratto"
+text = "Commerciare con un villico."
+
+[quest.structures.tavern]
+title = "Prendere posto"
+text = "Dungeons and Taverns costruisce taverne in mezzo alla natura. Il taverniere ha dei lavori da affidare."
+
+[quest.structures.tavern_quest]
+title = "Offre la casa"
+text = "Completare una delle missioni della taverna."
+loot_title = "Il grazie del taverniere"
+
+[quest.structures.outpost]
+title = "Cattivi vicini"
+text = "Anche gli avamposti dei predoni hanno molti stili. Attenzione al portastendardo."
+
+[quest.structures.voluntary_exile]
+title = "Esilio volontario"
+text = "Uccidere un capitano dei predoni. Attenzione: bere l'ampolla infausta scatena un'incursione al villaggio successivo."
+
+[quest.structures.hero]
+title = "Eroe del villaggio"
+text = "Difendere un villaggio da un'incursione, dall'inizio alla fine."
+loot_title = "Bottino dei predoni"
+
+[quest.structures.mineshaft]
+title = "Giù in miniera"
+text = "YUNG's Better Mineshafts: veri puntelli di legno, vagonetti e giacimenti di minerali."
+
+[quest.structures.desert_temple]
+title = "Tempio del deserto"
+text = "YUNG's Better Desert Temples: enigmi, trappole e la tomba di un faraone."
+
+[quest.structures.desert_temple_clear]
+title = "Tombarolo"
+text = "Ripulire il tempio."
+loot_title = "L'oro del faraone"
+
+[quest.structures.jungle_temple]
+title = "Tempio della giungla"
+text = "YUNG's Better Jungle Temples: occhio alle trappole."
+loot_title = "Tesoro della giungla"
+
+[quest.structures.witch_hut]
+title = "Capanna della strega"
+
+[quest.structures.monument]
+title = "Monumento oceanico"
+text = "YUNG's Better Ocean Monuments. Serve l'apnea; i guardiani colpiscono duro."
+
+[quest.structures.elder_guardian]
+title = "Il guardiano antico"
+loot_title = "Tesoro sommerso"
+
+[quest.structures.stronghold]
+title = "Roccaforte"
+text = [
+  "Le roccaforti di YUNG's Better Strongholds nascondono il portale dell'End. Gli occhi di ender indicano la strada.",
+  "Qui inizia il capitolo L'End.",
+]
+loot_title = "Libri dimenticati"
+
+[quest.structures.bridges]
+title = "Oltre il fiume"
+text = [
+  "YUNG's Bridges getta sui fiumi ponti di pietra e di legno.",
+  "YUNG's Extras sparge piccoli dettagli per il mondo: pozzi, rovine, decorazioni del deserto.",
+]
+check = "Ponte di YUNG's attraversato"
+
+[quest.structures.structory]
+title = "Rovine e reietti"
+text = "Structory aggiunge rovine, cimiteri, vecchi manieri e gli accampamenti dei villici reietti."
+
+[quest.structures.graveyard]
+title = "Cimitero"
+
+[quest.structures.wizard_tower]
+title = "Torre del mago"
+text = "Structory: Towers mette torri in tutto il mondo. Questa appartiene a un mago."
+
+[quest.structures.lighthouse]
+title = "Faro"
+
+[quest.structures.firewatch]
+title = "Torre antincendio"
+text = "Le torri di avvistamento antincendio di Dungeons and Taverns sorgono in foreste di ogni tipo."
+
+[quest.structures.illager_manor]
+title = "Maniero degli illager"
+text = "I manieri degli illager di Dungeons and Taverns sono più piccoli delle magioni, ma altrettanto pericolosi."
+
+[quest.structures.mansion]
+title = "Magione della foresta"
+text = "Nel cuore di una selva oscura. I cartografi vendono mappe che portano fin lì."
+loot_title = "Il segreto della magione"
+
+[quest.structures.all_illager]
+title = "Cacciatore di illager"
+text = "Trovare ogni tipo di struttura degli illager che Dungeons and Taverns conosce."
+
+[quest.structures.trail_ruins]
+title = "Rovine di sentieri"
+text = "Spazzolare la ghiaia sospetta per trovare cocci e ornamenti."
+
+[quest.structures.shipwreck]
+title = "Naufraghi"
+
+[quest.structures.buried_treasure]
+title = "La X indica il punto"
+text = "Le mappe dei relitti portano a un tesoro sepolto, e a un cuore del mare."
+
+[quest.structures.igloo]
+title = "Igloo"
+text = "Guardare sotto il tappeto."
+
+[quest.structures.own_loot]
+title = "Bottino per tutti"
+text = [
+  "Lootr dà a ogni giocatore la propria copia di ogni baule delle strutture, così nessuno resta a mani vuote.",
+  "Aprire il primo.",
+]
+
+[quest.structures.loot_25]
+title = "Cacciatore di tesori"
+
+[quest.structures.loot_100]
+title = "Collezionista di tesori"
+text = "Aprire cento contenitori di bottino."
+loot_title = "Un forziere tutto per sé"
+
+[chapter.dungeons]
+title = "Dungeon"
+subtitle = "When Dungeons Arise, Dungeons and Taverns, camere della sfida e altro"
+
+[quest.dungeons.better_dungeon]
+title = "Giù nel buio"
+text = "YUNG's Better Dungeons: dungeon di scheletri, zombi e ragni, molto più grandi di quelli vanilla."
+loot_title = "Bottino del dungeon"
+
+[quest.dungeons.all_better_dungeons]
+title = "Esploratore di dungeon"
+text = "Trovare ogni tipo di dungeon di YUNG's."
+
+[quest.dungeons.trial_chambers]
+title = "Camere della sfida"
+text = "Sale sotterranee di rame piene di generatori della sfida. Sconfiggendo un generatore si ottiene una chiave della sfida."
+
+[quest.dungeons.breeze]
+title = "Colpo di vento"
+
+[quest.dungeons.vault]
+title = "Sottochiave"
+text = "Aprire una cassaforte con una chiave della sfida."
+loot_title = "Ricompensa della cassaforte"
+
+[quest.dungeons.ominous_vault]
+title = "Scassaforte"
+text = "Bere un'ampolla infausta vicino a un generatore della sfida, poi aprire una cassaforte infausta."
+
+[quest.dungeons.illager_fort]
+title = "Forte degli illager"
+text = "When Dungeons Arise costruisce enormi dungeon in tutto il mondo. Si comincia da un forte degli illager."
+
+[quest.dungeons.bandit_towers]
+title = "Torri dei banditi"
+loot_title = "La refurtiva dei banditi"
+
+[quest.dungeons.mining_complex]
+title = "Complesso minerario"
+
+[quest.dungeons.foundry]
+title = "La fonderia"
+text = "Una forgia degli illager, nelle profondità della terra."
+loot_title = "Tesoro della fonderia"
+
+[quest.dungeons.monastery]
+title = "Monastero"
+
+[quest.dungeons.plague_asylum]
+title = "Lazzaretto"
+
+[quest.dungeons.mushroom_village]
+title = "Villaggio dei funghi"
+
+[quest.dungeons.pirate_ship]
+title = "Pirati non morti"
+text = "Una nave fantasma, in mare aperto."
+
+[quest.dungeons.heavenly_rider]
+title = "Tra le nuvole"
+text = "Alcune fortezze di When Dungeons Arise fluttuano alte nel cielo."
+
+[quest.dungeons.keep_kayra]
+title = "Keep Kayra"
+
+[quest.dungeons.shiraz_palace]
+title = "Palazzo di Shiraz"
+text = "Un palazzo nel deserto, e uno dei dungeon più grandi in assoluto."
+loot_title = "Il tesoro del palazzo"
+
+[quest.dungeons.creeping_crypt]
+title = "Cripta strisciante"
+text = "I dungeon di Dungeons and Taverns hanno chiavi, casseforti e miniboss. Questa cripta è piena di creeper."
+
+[quest.dungeons.toxic_lair]
+title = "Covo tossico"
+
+[quest.dungeons.trident_trial]
+title = "Prova del tridente"
+text = "Un monumento sotto il mare, con un guardiano tutto suo."
+
+[quest.dungeons.lone_citadel]
+title = "Cittadella solitaria"
+
+[quest.dungeons.shrine]
+title = "Santuario del combattimento"
+text = "I santuari sono combattimenti in cinque livelli, ognuno più difficile del precedente."
+
+[quest.dungeons.spider_boss]
+title = "Ragno gigante"
+
+[quest.dungeons.guardian_boss]
+title = "Guardiano della prova"
+
+[quest.dungeons.breeze_boss]
+title = "Tempesta in bottiglia"
+
+[quest.dungeons.miner_outpost]
+title = "Avamposto minerario"
+text = "Riconquistare l'avamposto minerario dei calanchi."
+
+[quest.dungeons.all_minibosses]
+title = "Cacciatore di boss"
+text = "Uccidere ogni miniboss di Dungeons and Taverns."
+loot_title = "Il premio del cacciatore"
+
+[quest.dungeons.illusioner]
+title = "Il prestigiatore"
+text = "Friends & Foes riporta in gioco l'Illusioner. Cercare la sua baracca e il suo campo di addestramento."
+
+[quest.dungeons.kill_illusioner]
+title = "Basta trucchi"
+
+[quest.dungeons.iceologer]
+title = "L'iceologo"
+text = "Un altro illager smarrito, che vive in una baita nella neve."
+
+[quest.dungeons.kill_iceologer]
+title = "Disgelo"
+
+[chapter.wildlife]
+title = "Fauna selvatica"
+subtitle = "Naturalist, Friends & Foes e gli animali del mondo"
+
+[quest.wildlife.tame]
+title = "Amici per la pelle"
+text = "Addomesticare un animale qualsiasi: un lupo con le ossa, un gatto con il pesce, un cavallo cavalcandolo."
+
+[quest.wildlife.net]
+title = "Capture Net"
+text = "La Capture Net di Naturalist cattura farfalle, lucciole e altre piccole creature."
+
+[quest.wildlife.butterfly]
+title = "Collezionista di farfalle"
+
+[quest.wildlife.firefly]
+title = "Lucciole"
+text = "Le lucciole escono di notte nelle paludi e nelle foreste."
+
+[quest.wildlife.snail]
+title = "Chi va piano"
+text = "Le chiocciole escono quando piove. Abbandonano i gusci quando non servono più."
+
+[quest.wildlife.deer]
+title = "Corna"
+text = "I cervi perdono le corna nella foresta."
+
+[quest.wildlife.bear_honey]
+title = "Goloso"
+text = "Dare un favo a un orso. Gli orsi bruni non sono sempre così amichevoli."
+
+[quest.wildlife.hippo]
+title = "Hippo affamato"
+text = "Dare un'anguria a un Hippo."
+
+[quest.wildlife.giraffe]
+title = "Vedetta"
+text = "Cavalcare una Giraffe tenendo in mano una mappa."
+
+[quest.wildlife.tortoise]
+title = "Tortoise Egg"
+
+[quest.wildlife.duck]
+title = "Duck Egg"
+
+[quest.wildlife.moobloom]
+title = "Moobloom"
+text = "Al moobloom di Friends & Foes crescono ranuncoli sulla schiena. Tosarlo."
+
+[quest.wildlife.buttercup]
+title = "Colorante giallo"
+
+[quest.wildlife.beehive]
+title = "Alveari per tutti i gusti"
+text = "Friends & Foes aggiunge alveari di ogni tipo di legno."
+
+[quest.wildlife.copper_golem]
+title = "Golem di rame"
+text = "Una zucca intagliata su un blocco di rame, con un parafulmine in cima. Preme da solo i pulsanti di rame."
+
+[quest.wildlife.glare]
+title = "Glare"
+text = "I glare vivono nelle caverne rigogliose e segnalano i punti bui. Si addomesticano con le bacche luminose."
+
+[quest.wildlife.rascal]
+title = "Nascondino"
+text = "Un Rascal si nasconde nelle miniere abbandonate e vuole giocare. Trovarlo tre volte."
+
+[quest.wildlife.crab_claw]
+title = "Braccio lungo"
+text = "I Crab sulla spiaggia lasciano cadere Crab Claw, che permettono di arrivare più lontano."
+
+[quest.wildlife.penguin]
+title = "Pinguini"
+
+[quest.wildlife.barnacle]
+title = "Barnacle"
+text = "I Barnacle si appostano nell'oceano e trascinano a sé chi passa."
+
+[quest.wildlife.tadpole]
+title = "Come un girino fuor d'acqua"
+
+[quest.wildlife.axolotl]
+title = "Il predatore più adorabile"
+
+[quest.wildlife.froglights]
+title = "L'unione fa la forza"
+text = "Ottenere tutte e tre le lanterane: le rane mangiano i cubi di magma piccoli."
+
+[quest.wildlife.sniffer]
+title = "Odore interessante"
+text = "Le uova di fiutatore si trovano nelle rovine dell'oceano caldo."
+
+[quest.wildlife.allay]
+title = "Un amico fidato"
+text = "Liberare un alleviante da un avamposto dei predoni o da una magione della foresta e dargli un oggetto."
+
+[quest.wildlife.breed_all]
+title = "A due a due"
+text = "Far riprodurre ogni animale vanilla."
+
+[chapter.nether]
+title = "Il Nether"
+subtitle = "Fortezze, bastioni, mastii e il Wither"
+
+[quest.nether.enter]
+title = "Lasciate ogni speranza"
+text = "Costruire una cornice di ossidiana 4 per 5 e accenderla."
+loot_title = "Scorta del portale in rovina"
+
+[quest.nether.fortress]
+title = "Una fortezza terribile"
+text = "YUNG's Better Nether Fortresses: più grandi, più buie e piene di blaze e scheletri di Wither."
+
+[quest.nether.blaze_rod]
+title = "Non si scherza col fuoco"
+
+[quest.nether.brew]
+title = "Distilleria artigianale"
+text = "Un alambicco richiede una verga di blaze; la polvere di blaze lo alimenta."
+
+[quest.nether.wither_skull]
+title = "Scheletri nell'armadio"
+
+[quest.nether.bastion]
+title = "Reame caduto"
+text = "I resti di bastione sono le fortificazioni dei piglin. Meglio indossare qualcosa d'oro."
+
+[quest.nether.barter]
+title = "Il mio tesssoro"
+text = "Distrarre un piglin con l'oro."
+
+[quest.nether.loot_bastion]
+title = "Al ladro"
+
+[quest.nether.strider]
+title = "Questa barca ha le gambe"
+text = "Cavalcare uno strider, guidandolo con un bastone e fungo distorto."
+
+[quest.nether.debris]
+title = "Celati in profondità"
+text = "I detriti antichi si trovano in basso nel Nether, intorno a Y 15. Qui i letti esplodono, e la cosa può tornare utile."
+
+[quest.nether.netherite]
+title = "Ricoperti di detriti"
+text = "Un set completo di armatura di netherite."
+loot_title = "Tesoro del bastione"
+
+[quest.nether.anchor]
+title = "Sette vite o quasi"
+text = "Caricare un'ancora della rinascita con la luminite per rinascere nel Nether."
+
+[quest.nether.keep]
+title = "Mastio del Nether"
+text = "Dungeons and Taverns costruisce mastii, porti, torrioni e torri degli scheletri nel Nether."
+
+[quest.nether.port]
+title = "Porto del Nether"
+
+[quest.nether.donjon]
+title = "Torrione dei piglin"
+
+[quest.nether.skeleton_tower]
+title = "Torre degli scheletri"
+
+[quest.nether.hamlet]
+title = "Borgo del Nether"
+
+[quest.nether.citadel]
+title = "La cittadella del Wildfire"
+text = "Friends & Foes: una cittadella nel Nether, sorvegliata dal Wildfire e dai suoi scudi."
+
+[quest.nether.wildfire]
+title = "Wildfire"
+
+[quest.nether.wildfire_crown]
+title = "Incoronato"
+text = "Rimettere insieme i frammenti di corona di Wildfire."
+
+[quest.nether.bop_nether]
+title = "Uno strano Nether"
+text = "Anche Biomes O' Plenty aggiunge nuovi biomi al Nether, come il Mucchio Viscerale e l'Abisso Cristallino."
+
+[quest.nether.explore_nether]
+title = "Destinazione scottante"
+text = "Visitare ogni bioma vanilla del Nether."
+
+[quest.nether.summon_wither]
+title = "Dottor Witherstein"
+text = "Tre teschi di scheletro di Wither sulla sabbia delle anime. Da fare lontano da casa, meglio se sottoterra."
+
+[quest.nether.kill_wither]
+title = "Il Wither"
+loot_title = "Bottino della fortezza"
+
+[quest.nether.beacon]
+title = "Sia fatta la luce"
+
+[quest.nether.full_beacon]
+title = "Guardiano del faro"
+text = "Una piramide completa a quattro livelli."
+
+[chapter.the_end]
+title = "L'End"
+subtitle = "Il drago, le città e i castelli di Dungeons and Taverns"
+
+[quest.the_end.eyes]
+title = "Occhi di ender"
+text = "Perle di ender e polvere di blaze. Un occhio lanciato vola verso la roccaforte più vicina."
+
+[quest.the_end.stronghold]
+title = "Trovare il portale"
+text = "Riempire di occhi il telaio del portale nella sala del portale della roccaforte."
+check = "Portale dell'End trovato"
+
+[quest.the_end.enter]
+title = "Fine?"
+text = [
+  "Attraversare il portale. YUNG's Better End Island ricostruisce l'isola del drago, torri comprese.",
+  "Meglio avere con sé blocchi, un arco e la caduta lenta.",
+]
+
+[quest.the_end.dragon]
+title = "L'End liberato"
+text = "Distruggere i cristalli sulle torri, poi abbattere il drago insieme."
+loot_title = "Il tesoro del drago"
+
+[quest.the_end.egg]
+title = "La nuova generazione"
+text = "L'uovo si teletrasporta quando viene colpito. Serve un pistone, oppure una torcia sotto l'uovo."
+
+[quest.the_end.breath]
+title = "Serve una mentina?"
+text = "Raccogliere il soffio di drago in un'ampolla."
+
+[quest.the_end.gateway]
+title = "Il varco è qui?"
+text = "Lanciare una perla di ender nel piccolo varco che il drago si lascia dietro."
+
+[quest.the_end.end_city]
+title = "Città al termine del gioco"
+
+[quest.the_end.levitate]
+title = "Che bel panorama da quassù"
+text = "I proiettili di shulker fanno fluttuare. Meglio non guardare giù."
+
+[quest.the_end.shulker_box]
+title = "Magazzino portatile"
+
+[quest.the_end.elytra]
+title = "Nel blu, dipinto di blu"
+text = "Trovare delle elitre su una nave dell'End."
+
+[quest.the_end.end_castle]
+title = "Castello dell'End"
+text = "Dungeons and Taverns nasconde castelli, fari e navi nell'End esterno."
+loot_title = "Tesoro del castello"
+
+[quest.the_end.end_lighthouse]
+title = "Faro dell'End"
+
+[quest.the_end.end_ship]
+title = "Un'altra nave"
+
+[quest.the_end.phantom_boss]
+title = "Il fantasma dell'End"
+
+[quest.the_end.end_tower]
+title = "Torre dell'End"
+
+[quest.the_end.end_wilds]
+title = "End Wilds"
+text = "Biomes O' Plenty aggiunge nuovi biomi all'End: End Wilds, End Reef ed End Corruption."
+
+[quest.the_end.respawn]
+title = "A volte ritornano"
+text = "Quattro cristalli dell'End sul portale d'uscita riportano in vita il drago. Il capitolo Rivincite contro i boss lo premia."
+
+[chapter.aether]
+title = "L'Aether"
+subtitle = "Isole fluttuanti, moa e tre dungeon nel cielo"
+
+[quest.aether.enter]
+title = "Paradiso ostile"
+text = [
+  "Costruire una cornice di luminite, della stessa forma di un portale del Nether, e versarci dentro dell'acqua.",
+  "Lassù bisogna guardare dove si mettono i piedi: la caduta è lunga.",
+]
+
+[quest.aether.skyroot]
+title = "Cielradice"
+text = "Gli attrezzi di Cielradice sono deboli, ma raddoppiano i materiali ottenuti dai blocchi dell'Aether."
+
+[quest.aether.holystone]
+title = "Pietrasacra"
+text = "Gli attrezzi di Pietrasacra a volte fanno cadere Ambrosium Shard durante gli scavi."
+
+[quest.aether.ambrosium]
+title = "Ambrosium"
+text = "Combustibile per l'altare e il Freezer, e una cura rapida."
+
+[quest.aether.altar]
+title = "Altare degli incantesimi"
+text = "L'altare incanta e ripara l'equipaggiamento dell'Aether con gli Ambrosium Shard."
+
+[quest.aether.zanite]
+title = "Zanite"
+text = "Gli attrezzi di zanite diventano più forti quanto più sono usurati."
+
+[quest.aether.freezer]
+title = "Pietrafredda"
+
+[quest.aether.accessories]
+title = "Accessori"
+text = "Il tasto I apre gli slot degli accessori dell'Aether: anelli, collane, guanti e mantelli."
+
+[quest.aether.lore]
+title = "Saperne di più"
+text = "Il Libro della Conoscenza descrive qualsiasi oggetto ci si metta dentro."
+
+[quest.aether.phyg]
+title = "Quando i mahyali volano"
+text = "Sellare un mahyale e prendere il volo."
+
+[quest.aether.moa_egg]
+title = "Uovo di moa"
+text = "I moa nascono dalle uova in un incubatore. Le loro piume non bastano a tenere in volo chi li cavalca, ma permettono di planare."
+
+[quest.aether.black_moa]
+title = "Il moa più raro"
+
+[quest.aether.bronze_dungeon]
+title = "Lo Slider"
+text = "Il dungeon di bronzo si nasconde dentro un'isola. Il suo boss, lo Slider, subisce danni solo dai picconi."
+loot_title = "Ricompensa del dungeon di bronzo"
+
+[quest.aether.hammer]
+title = "Martello di Kingbdogz"
+
+[quest.aether.silver_dungeon]
+title = "La Regina delle Valchirie"
+text = "Il dungeon d'argento fluttua su una nuvola tutta sua. Sconfiggere le valchirie, poi la loro regina."
+loot_title = "Ricompensa del dungeon d'argento"
+
+[quest.aether.valkyrie_lance]
+title = "Valkyrie Lance"
+
+[quest.aether.gravitite]
+title = "Gravitite"
+text = "Incantare il Minerale di Gravitite all'altare. Con l'equipaggiamento di gravitite si salta come con nient'altro."
+
+[quest.aether.gravitite_armor]
+title = "Sfidando la gravità"
+
+[quest.aether.gold_dungeon]
+title = "Lo Spirito del Sole"
+text = "Il dungeon d'oro è dentro l'isola più grande. Lo Spirito del Sole è il boss finale dell'Aether."
+loot_title = "Ricompensa del dungeon d'oro"
+
+[quest.aether.phoenix]
+title = "Armatura della fenice"
+text = "L'armatura della fenice rende immuni al fuoco, e nell'acqua diventa armatura di ossidiana."
+
+[quest.aether.regen_stone]
+title = "Pietra della Rigenerazione"
+
+[quest.aether.aerglow_forest]
+title = "Aerglow Forest"
+text = "Deep Aether aggiunge nuovi biomi all'Aether. Nelle Aerglow Forest crescono alberi di rosadice, le cui foglie fiorite fanno luce."
+
+[quest.aether.yagroot_swamp]
+title = "Yagroot Swamp"
+text = [
+  "Tra gli alberi di Yagroot ci sono pozze di veleno e sabbie mobili che soffocano.",
+  "Qui sciamano i Venomite; sono neutrali finché non vengono attaccati.",
+]
+
+[quest.aether.poison]
+title = "Veleno"
+text = "Il veleno annulla l'incantamento dell'altare. Gettata dentro, l'Enchanted Gravitite torna Minerale di Gravitite, e una Pietra Curativa torna Pietrasacra."
+
+[quest.aether.explorer]
+title = "Esploratore dell'Aether"
+text = "Visitare i quattro biomi di Cielradice e i sei di Deep Aether: le tre Aerglow Forest, le Aerlavender Fields, lo Yagroot Swamp e le Golden Heights."
+
+[quest.aether.skyjade]
+title = "Skyjade"
+text = "Il Minerale di Skyjade si trova nella Pietrasacra sotto y 60 e richiede un piccone di zanite o migliore. Fondendo il minerale si ottiene la gemma."
+
+[quest.aether.skyjade_tools]
+title = "Attrezzi di Skyjade"
+text = "Gli attrezzi e l'armatura di Skyjade partono più forti di quelli di diamante e si indeboliscono con l'usura: il contrario della zanite."
+
+[quest.aether.combiner]
+title = "Combiner"
+text = [
+  "Il Combiner unisce Ambra Dorata, Frozen Goldenleaf Berries e un terzo oggetto: con un Bio Crystal si ottiene un Antidote; con un Quail Egg, la Pietrafredda o una Blue Berry, il Moa Fodder.",
+  "Le Goldenleaf Berries crescono sui rampicanti dorati delle Golden Heights, e il Freezer le congela.",
+]
+
+[quest.aether.brass_dungeon]
+title = "L'Eye of the Storm"
+text = [
+  "Il dungeon di ottone si erge in alto, nei biomi di nuvole dell'Aether. Il suo boss, l'Eye of the Storm, lascia cadere la Brass Key del Forziere.",
+  "La ricompensa del dungeon di ottone contiene sempre un pezzo di armatura Stormforged, che resiste a gran parte del contraccolpo e respinge chi attacca.",
+]
+loot_title = "Ricompensa del dungeon di ottone"
+
+[quest.aether.stratus]
+title = "Stratus"
+text = [
+  "Uno Stratus Ingot richiede cinque Chromatic Aercloud, Enchanted Gravitite, zanite, Ambrosium Shard e Skyjade.",
+  "Le Chromatic Aercloud sono Sterling Aercloud incantate all'altare. Le Sterling Aercloud sono nuvole rare tra y 200 e 255.",
+]
+
+[quest.aether.stratus_armor]
+title = "Armatura di Stratus"
+text = [
+  "Uno Smithing Template di Stratus, che si trova nelle ricompense del dungeon d'oro, potenzia l'equipaggiamento di gravitite con uno Stratus Ingot su un banco da forgiatura.",
+  "Il set completo dà un salto alto e uno scatto.",
+]
+
+[quest.aether.champion]
+title = "Campione dell'Aether"
+text = [
+  "Sconfiggere lo Slider, l'Eye of the Storm, la Regina delle Valchirie e lo Spirito del Sole senza subire colpi.",
+  "Le vittorie senza danni fanno cadere anche l'Eye Of The Slider, la Medal of Honor e il Sun Core.",
+]
+
+[chapter.otherside]
+title = "L'Otherside"
+subtitle = "Deeper and Darker: attraverso il portale della città antica"
+
+[quest.otherside.deep_dark]
+title = "L'abisso oscuro"
+text = "L'abisso oscuro si trova molto in profondità, di solito sotto le montagne. Meglio procedere accovacciati: lo sculk ascolta."
+
+[quest.otherside.ancient_city]
+title = "Città antica"
+text = "Le città antiche custodiscono il bottino migliore dell'Overworld, e un sorvegliante se si fa rumore."
+
+[quest.otherside.sneaky]
+title = "Furtività 100"
+text = "Passare da accovacciati accanto a un sensore di sculk o a uno sculk urlatore senza attivarlo."
+
+[quest.otherside.echo_shards]
+title = "Schegge di risonanza"
+
+[quest.otherside.warden]
+title = "Il sorvegliante"
+text = "Va affrontato in gruppo, con molte frecce. Lascia cadere l'Heart of the Deep."
+
+[quest.otherside.heart]
+title = "Heart of the Deep"
+
+[quest.otherside.enter]
+title = "L'Otherside"
+text = "Usare l'Heart of the Deep sul telaio del portale al centro della città antica."
+loot_title = "Bottino della città antica"
+
+[quest.otherside.echoing_forest]
+title = "Echoing Forest"
+
+[quest.otherside.overcast_columns]
+title = "Overcast Columns"
+
+[quest.otherside.blooming_caverns]
+title = "Blooming Caverns"
+
+[quest.otherside.deeplands]
+title = "Deeplands"
+
+[quest.otherside.explore]
+title = "Esploratore dell'Otherside"
+
+[quest.otherside.temple]
+title = "Tempio antico"
+text = "Un tempio di sculk, nelle profondità dell'Otherside, pieno di trappole."
+loot_title = "Tesoro del tempio"
+
+[quest.otherside.sculk_mobs]
+title = "Cacciatore di sculk"
+text = "Uccidere una creatura di sculk di ogni tipo: persecutori, Sculk Snapper, Sculk Leech, centopiedi di sculk e altre ancora."
+
+[quest.otherside.resonarium]
+title = "Resonarium"
+text = "Gli attrezzi e l'armatura di Resonarium sono i più silenziosi di tutti."
+
+[quest.otherside.reinforced_shard]
+title = "Reinforced Echo Shard"
+
+[quest.otherside.transmitter]
+title = "Sculk Transmitter"
+text = "Si collega a un contenitore e lo apre a distanza: Alt+L."
+
+[quest.otherside.staff]
+title = "Sonorous Staff"
+
+[quest.otherside.warden_armor]
+title = "Armatura Warden"
+text = "Armatura Warden, ottenuta da quella di netherite con uno Smithing Template di potenziamento Warden."
+
+[quest.otherside.soul_elytra]
+title = "Elitre delle anime"
+text = "Elitre con una spinta tutta loro: si attiva con J."
+
+[quest.otherside.anglerfish]
+title = "Una pesca strana"
+
+[quest.otherside.soundproof]
+title = "Insonorizzazione"
+text = "Il Soundproof Glass blocca il passaggio di suoni e vibrazioni."
+
+[chapter.space]
+title = "Lo spazio"
+subtitle = "Razzi, la Luna, Marte, Venere e Mercurio"
+
+[quest.space.telescope]
+title = "Telescope"
+text = [
+  "Northstar costruisce razzi come macchinari di Create e li fa volare verso la Luna, Marte, Venere e Mercurio.",
+  "Il Telescope produce Astronomical Reading consumando carta, e solo di notte.",
+]
+
+[quest.space.reading]
+title = "Astronomical Reading"
+text = [
+  "Un Astronomy Table aggiunge le letture a uno Space Atlas. Ogni pianeta dà una lettura al giorno.",
+  "Scienza necessaria nell'atlante: la Luna 2, Marte 5, Venere e Mercurio 6.",
+]
+
+[quest.space.rutile]
+title = "Rutilo"
+text = "Frantumando calcare o sabbia a volte si ottiene Rutile Concentrate, la fonte di titanio sulla Terra."
+
+[quest.space.sodium_catalyst]
+title = "Sodium Catalyst"
+text = "Il basalto frantumato dà Salt. Uno spruzzatore riempie il Salt di lava per fare un Sodium Catalyst."
+
+[quest.space.titanium]
+title = "Titanio"
+text = [
+  "Titanium Tetrachloride: tre Rutile Concentrate, un Sodium Catalyst, un lingotto di zinco e Carbon Gas (carbone compattato a caldo), mescolati sopra un inceneritore a blaze super riscaldato.",
+  "Una lamiera rinforzata riempita di lava, pressata, riempita di Titanium Tetrachloride, pressata di nuovo e riempita d'acqua diventa un Titanium Ingot.",
+  "Ogni pianeta ha anche il suo minerale di titanio.",
+]
+
+[quest.space.atlas]
+title = "Space Atlas"
+text = "Un libro e un Titanium Ingot. Le letture si aggiungono all'Astronomy Table; nella Rocket Station, l'atlante imposta la destinazione."
+
+[quest.space.circuit]
+title = "Circuiti"
+text = [
+  "Il Circuit Engraver si fabbrica in un fabbricatore meccanico.",
+  "Un Circuit è una ricetta sequenziale su una lamiera di ferro: Polished Amethyst (con la carta abrasiva), una lamiera di rame, una lamiera d'oro e infine il Circuit Engraver.",
+]
+
+[quest.space.hardened]
+title = "Hardened Precision Mechanism"
+text = "Un meccanismo di precisione con un Titanium Nugget, un Iron Cogwheel e un Large Iron Cogwheel. Gli Iron Cogwheel si fanno con aste e blocchi di ferro industriale."
+
+[quest.space.targeting]
+title = "Targeting Computer"
+text = "I Targeting Computer nei Computer Rack calcolano traiettorie migliori, così un viaggio consuma meno carburante."
+
+[quest.space.station]
+title = "Rocket Station"
+text = "La stazione assembla il razzo, contiene lo Space Atlas e mostra carburante, propulsori e scudo termico del razzo."
+
+[quest.space.controls]
+title = "Rocket Controls"
+text = "I comandi vanno incollati al razzo con la super colla, altrimenti il razzo non si assembla."
+
+[quest.space.thruster]
+title = "Propulsori"
+text = [
+  "Ogni Rocket Thruster contiene una Rocket Combustion Chamber: Titanium Sheet, un Hardened Precision Mechanism, un'elica e un Oxygen Separator.",
+  "Un razzo più pesante, o una gravità più forte alla partenza o all'arrivo, richiede più propulsori.",
+]
+
+[quest.space.fuel]
+title = "Carburante per razzi"
+text = [
+  "Biofuel: alga essiccata e farina d'ossa, compattate a caldo. Bruciano anche Hydrogen Gas, Liquid Hydrogen, Hydrocarbon e Methane; il Methane è quello con più energia.",
+  "Il carburante necessario per un viaggio dipende dalla distanza e dalla gravità alla partenza e all'arrivo.",
+]
+
+[quest.space.suit]
+title = "Tuta spaziale"
+text = [
+  "Lamiere di ferro, vetro oscurato e Durable Fabric sopra un'armatura di ferro; la corazza contiene uno zaino serbatoio di rame.",
+  "Dove non c'è aria, un giocatore senza tuta soffoca.",
+]
+
+[quest.space.oxygen]
+title = "Ossigeno"
+text = "L'Atmospheric Concentrator raccoglie l'ossigeno dall'aria e l'Oxygen Filler lo pompa nella tuta."
+
+[quest.space.sealer]
+title = "Aria al chiuso"
+text = "Con ossigeno dal retro e rotazione dal basso, un Oxygen Sealer riempie d'aria lo spazio intorno a sé. Una chiave a pappagallo usata sul lato chiude il coperchio."
+
+[quest.space.launch]
+title = "Decollo"
+text = [
+  "Incollare al razzo i comandi, i propulsori e i serbatoi di carburante, assemblarlo alla stazione e scegliere una destinazione dall'atlante.",
+  "I blocchi di metallo sullo scafo aggiungono scudo termico.",
+]
+
+[quest.space.orbit]
+title = "Orbita terrestre"
+text = "Ogni pianeta ha un'orbita sopra di sé: niente gravità e niente aria."
+
+[quest.space.moon]
+title = "Un piccolo passo"
+text = "La Luna: gravità bassa, niente aria e Lunar Sapphire nelle sue grotte."
+loot_title = "Provviste della base lunare"
+
+[quest.space.sapphire]
+title = "Lunar Sapphire"
+text = "Il Lunar Sapphire cresce nelle grotte della Luna come l'ametista. Levigato, serve per gli Advanced Circuit, l'Auto-Landing Station e l'Interplanetary Navigator."
+
+[quest.space.lunar_base]
+title = "Base lunare"
+text = "Le basi abbandonate sulla Luna contengono ancora provviste."
+
+[quest.space.auto_lander]
+title = "Auto-Landing Station"
+text = "Fa atterrare il razzo in sicurezza da sola."
+
+[quest.space.navigator]
+title = "Interplanetary Navigator"
+text = "La Rocket Station indica quando una destinazione richiede un navigatore a bordo."
+
+[quest.space.mars]
+title = "Un grande balzo"
+text = "Per Marte servono 5 di scienza nell'atlante."
+loot_title = "Provviste della base marziana"
+
+[quest.space.martian_steel]
+title = "Martian Steel"
+text = "Titanio, Raw Martian Iron e Volcanic Ash, compattati a caldo."
+
+[quest.space.martian_base]
+title = "Base marziana"
+text = "Le basi abbandonate su Marte contengono ancora provviste, e semi."
+
+[quest.space.strawberry]
+title = "Martian Strawberry"
+text = "Le colture marziane crescono sulla Mars Farmland."
+
+[quest.space.martian_suit]
+title = "Tuta di Martian Steel"
+text = "Una tuta spaziale più robusta, di Martian Steel."
+
+[quest.space.electrolysis]
+title = "Elettrolisi"
+text = "Separa l'acqua in Hydrogen Gas e Oxygen Gas, e la Brine in Chlorine Gas e Sodium."
+
+[quest.space.advanced_circuit]
+title = "Advanced Circuit"
+text = "Un Circuit con Polished Lunar Sapphire, una Martian Steel Sheet e una lamiera d'oro, inciso di nuovo."
+
+[quest.space.regulator]
+title = "Temperature Regulator"
+text = "Venere ha una media di 464 gradi Celsius; Mercurio oscilla tra -200 e 434. Il regolatore si imposta dalla sua schermata."
+
+[quest.space.venus]
+title = "Venere"
+text = "Per Venere servono 6 di scienza nell'atlante. La sua aria è densa e rovente."
+
+[quest.space.mercury]
+title = "Mercurio"
+text = "Per Mercurio servono 6 di scienza nell'atlante. Rovente di giorno, gelido di notte."
+
+[quest.space.tungsten]
+title = "Tungsteno"
+text = "Il minerale di tungsteno si trova solo su Mercurio."
+
+[quest.space.luna_chamber]
+title = "Luna Chamber"
+text = [
+  "Le Luna Chamber sono camere della sfida nelle profondità della Luna, tra y -40 e -20: generatori della sfida e casseforti che si aprono con le chiavi della sfida.",
+  "Una Lunar Compass, Polished Lunar Sapphire intorno a un Targeting Computer, cerca crateri e altre strutture sulla Luna.",
+]
+loot_title = "Ricompensa della Luna Chamber"
+
+[quest.space.martian_chamber]
+title = "Martian Chamber"
+text = [
+  "Anche Marte ha le sue camere della sfida, alla stessa profondità.",
+  "La Martian Compass, Martian Steel intorno a un Targeting Computer, esplora Marte.",
+]
+loot_title = "Ricompensa della Martian Chamber"
+
+[chapter.create]
+title = "Create"
+subtitle = "Rotazione, macchinari, fabbriche e treni"
+
+[quest.create.andesite_alloy]
+title = "Lega di andesite"
+text = [
+  "Create funziona a rotazione. Tutto comincia dalla lega di andesite: andesite e pepite di ferro (o di zinco).",
+  "Tenendo premuto W su un blocco di Create in JEI si aprono le sue scene di riflessione, che ne mostrano il funzionamento.",
+]
+
+[quest.create.water_wheel]
+title = "Energia idraulica"
+text = "Un mulino ad acqua gira nell'acqua corrente. È la prima fonte di rotazione."
+
+[quest.create.goggles]
+title = "Occhiali da ingegnere"
+text = "La chiave a pappagallo ruota i blocchi; gli occhiali mostrano velocità e stress."
+
+[quest.create.shifting_gears]
+title = "Cambiare marcia"
+text = "Un ingranaggio grande accanto a uno piccolo cambia la velocità."
+
+[quest.create.andesite_casing]
+title = "Rivestimento di andesite"
+
+[quest.create.millstone]
+title = "Macina"
+text = "Macina le cose: il grano in farina, la ghiaia in selce."
+
+[quest.create.press]
+title = "Pressa meccanica"
+text = "Pressa i lingotti in lamiere."
+
+[quest.create.fan]
+title = "Ventilatore rivestito"
+text = "L'aria che passa attraverso la lava fonde, attraverso il fuoco affumica, attraverso l'acqua lava."
+
+[quest.create.fan_processing]
+title = "Lavorazione di massa"
+
+[quest.create.belt]
+title = "Nastro trasportatore"
+
+[quest.create.funnel]
+title = "Imbuti"
+
+[quest.create.crushing_wheels]
+title = "Ruote frantumatrici"
+text = "Il minerale frantumato dà più lingotti che fondere direttamente il minerale."
+
+[quest.create.windmill]
+title = "Mulino a vento"
+text = "Vele su un supporto per mulino a vento. Più vele ci sono, più stress può sostenere."
+
+[quest.create.mixer]
+title = "Miscelatore meccanico"
+text = "Con una vasca sotto, mescola. L'ottone richiede il calore di un inceneritore a blaze."
+
+[quest.create.blaze_burner]
+title = "Inceneritore a blaze"
+text = "Catturare un blaze in un inceneritore vuoto."
+
+[quest.create.brass]
+title = "Ottone"
+text = "Rame e zinco, mescolati a caldo."
+
+[quest.create.brass_casing]
+title = "Rivestimento di ottone"
+
+[quest.create.precision]
+title = "Meccanismo di precisione"
+text = "Si fabbrica in sequenza: un utilizzatore e una pressa su un nastro. JEI ne mostra la scena di riflessione."
+
+[quest.create.deployer]
+title = "Utilizzatore"
+text = "Una mano robotica che usa, piazza o colpisce con ciò che tiene."
+
+[quest.create.arm]
+title = "Braccio meccanico"
+
+[quest.create.crafter]
+title = "Fabbricatori meccanici"
+
+[quest.create.steam_engine]
+title = "A tutto vapore"
+text = "Una caldaia fatta di serbatoi per fluidi, acqua e calore. Il motore va sopra il serbatoio."
+
+[quest.create.steam_maxed]
+title = "Vapore al massimo"
+text = "Far funzionare una caldaia al livello massimo."
+
+[quest.create.pump]
+title = "Pompaggio"
+
+[quest.create.spout]
+title = "Spruzzatore"
+text = "Riempie ampolle, secchi e qualsiasi altra cosa si trovi sotto."
+
+[quest.create.contraption]
+title = "Parti in movimento"
+text = "I blocchi incollati a un pistone, un supporto o una gru si muovono come un tutt'uno."
+
+[quest.create.diving]
+title = "Tuta da immersione"
+
+[quest.create.potato_cannon]
+title = "Cannone a patate"
+
+[quest.create.extendo_grip]
+title = "Braccio allungabile"
+
+[quest.create.track]
+title = "Rotaie"
+
+[quest.create.train]
+title = "Tutti a bordo"
+text = "Costruire un treno: carrelli, i comandi del treno e una stazione."
+
+[quest.create.signals]
+title = "Semafori"
+
+[quest.create.long_travel]
+title = "Lunga distanza"
+text = "Viaggiare lontano in treno."
+
+[quest.create.display]
+title = "Lettore di dati"
+text = "Mostrare le informazioni delle macchine su cartelli e tabelloni."
+
+[quest.create.packager]
+title = "Pacchi"
+text = "La logistica di Create: gli imballatori avvolgono gli oggetti nel cartone per spedirli in giro per la base."
+
+[quest.create.frogport]
+title = "Ranaporto"
+
+[quest.create.stock_ticker]
+title = "Gestore merci"
+text = "Vedere tutti i magazzini collegati e ordinare da tutti in una volta."
+
+[quest.create.rolling_mill]
+title = "Molino a Cilindri"
+text = [
+  "Create Crafts & Additions porta l'elettricità in Create, e i suoi cavi nascono dal Molino a Cilindri.",
+  "Con la rotazione, il molino trasforma un lingotto in due aste, o una lamiera in due cavi. I lingotti o le lamiere lasciati cadere sopra entrano; un clic destro estrae ciò che ha prodotto. Un nastro e due imbuti lo automatizzano.",
+]
+
+[quest.create.copper_spool]
+title = "Bobina di rame"
+text = "Quattro cavi di rame attorno a una bobina vuota. Due lamiere di ferro e un'asta di ferro danno 24 bobine vuote."
+
+[quest.create.alternator]
+title = "Alternatore"
+text = "Trasforma la rotazione in elettricità. Richiede almeno 32 RPM, e più gira veloce, più produce. Si fabbrica in un fabbricatore meccanico."
+
+[quest.create.connectors]
+title = "Connettori e cavi"
+text = [
+  "I connettori trasportano l'elettricità lungo i cavi. Un clic destro su due connettori con una bobina di rame tende un cavo tra loro; ognuno si collega a un massimo di altri 4.",
+  "La chiave a pappagallo imposta la modalità di un connettore: Ricezione preleva energia dal blocco su cui si trova, come un alternatore; Invio la immette in una macchina; Nessuna si limita a farla passare.",
+  "Una bobina vuota usata su entrambe le estremità di un cavo lo stacca e lo riavvolge.",
+]
+
+[quest.create.electric_motor]
+title = "Motore elettrico"
+text = [
+  "Ritrasforma l'elettricità in rotazione. Scorrendo la rotellina sul suo pannello posteriore si imposta la velocità; più gira veloce, più energia consuma.",
+  "Il suo condensatore si fa con una lamina di zinco, una lamiera di rame e una torcia di redstone. Si fabbrica in un fabbricatore meccanico.",
+]
+
+[quest.create.tesla_coil]
+title = "Bobina di Tesla"
+text = [
+  "Carica ciò che si trova sotto: gli oggetti che immagazzinano energia e le ricette della categoria Ricarica di JEI.",
+  "Un segnale di redstone le fa folgorare i giocatori e le creature nelle vicinanze.",
+]
+
+[quest.create.electrum]
+title = "Alta corrente"
+text = [
+  "Un lingotto d'oro caricato sotto una bobina di Tesla diventa un Electrum Ingot. Pressato in un Electrum Sheet e passato nel Molino a Cilindri, dà l'Electrum Wire.",
+  "I cavi d'oro e l'Electrum Wire portano alta corrente. I Large Connector accettano solo cavi ad alta corrente, e ognuno si collega a un massimo di altri 6.",
+]
+
+[quest.create.accumulator]
+title = "Accumulatore"
+text = [
+  "Immagazzina elettricità. Più accumulatori piazzati insieme formano un unico blocco più grande.",
+  "Su di esso si imposta un connettore in ingresso e un altro in uscita. Spinge energia anche nei blocchi sopra e sotto di esso.",
+]
+
+[quest.create.liquid_fuel]
+title = "Combustibile liquido"
+text = [
+  "Il Molino a Cilindri trasforma bambù o carta in una cannuccia. Usata su un inceneritore a blaze, la cannuccia gli permette di bruciare combustibile liquido da secchi o tubi.",
+  "La lava e l'olio di semi lo riscaldano; il bioetanolo lo surriscalda. I semi compattati in una vasca danno olio di semi.",
+]
+
+[quest.create.six_way_gearbox]
+title = "Altre trasmissioni"
+text = [
+  "Create: Connected aggiunge altri componenti cinetici e logistici. Il Cambio A 6 Varie ha aste su tutti e sei i lati; quelle sopra e sotto girano a metà velocità.",
+  "Un Cambio Parallelo mantiene il senso di rotazione negli angoli e lo inverte in linea retta. Un Cross Connector porta due linee di rotazione separate attraverso un solo blocco.",
+]
+
+[quest.create.brass_gearbox]
+title = "Cambio In Ottone"
+text = "Un regolatore di velocità di rotazione e quattro ingranaggi. La chiave a pappagallo imposta separatamente il senso di rotazione di ciascuno dei suoi quattro lati."
+
+[quest.create.shear_pin]
+title = "Perno Di Inclinazione"
+text = [
+  "Una sega meccanica taglia un'asta in un Perno Di Inclinazione: un raccordo che si rompe quando la rete va in sovraccarico.",
+  "Una Frizione Sovraccarico invece si disaccoppia, dopo un ritardo impostato; la chiave a pappagallo o un impulso di redstone la riaccoppiano.",
+]
+
+[quest.create.kinetic_battery]
+title = "Batteria Cinetica"
+text = [
+  "Conserva la rotazione per dopo. Senza segnale di redstone si carica con la rotazione che riceve sul davanti; con il segnale, restituisce capacità di stress a velocità fissa.",
+  "Una batteria rotta conserva la carica. Un meccanismo di precisione, un rivestimento di ottone, lamiere di ferro e redstone ne danno 8.",
+]
+
+[quest.create.pulse_generator]
+title = "Generatore Di Pulse Sequenziato"
+text = [
+  "Il suo Chip Di Controllo è un assemblaggio in sequenza su una lamiera d'oro: una valvola termoionica, redstone, poi una pressa, per tre volte.",
+  "Invia segnali di redstone seguendo un elenco di istruzioni temporizzate, impostato nella sua schermata. Un segnale sul retro avvia l'elenco; un segnale su un lato lo ferma e lo azzera.",
+]
+
+[quest.create.fan_catalyst]
+title = "Catalizzatori per ventilatore"
+text = [
+  "Lingotti di ottone e sbarre di ferro danno un Catalizzatore Di Ventilatori Vuoto. Uno spruzzatore lo riempie di lava per la fusione di massa, o d'acqua per il lavaggio di massa.",
+  "Un ventilatore rivestito soffia attraverso di esso come attraverso lava o acqua vere, e ciò che contiene non ha effetti sul mondo circostante.",
+]
+
+[quest.create.central_kitchen]
+title = "Cucina centrale"
+text = [
+  "Create: Central Kitchen permette alle macchine di Create di lavorare nella cucina di Farmer's Delight.",
+  "Un inceneritore a blaze scalda una pentola. Gli imballatori possono portarle gli ingredienti, e i bracci meccanici le portano le ciotole e ne estraggono i piatti pronti; anche un imbuto può estrarli.",
+  "Un braccio meccanico mette gli ingredienti su un tagliere, e un utilizzatore con un coltello, in modalità Utilizzo, li taglia. Anche una sega meccanica esegue le ricette del tagliere.",
+  "I bracci meccanici prendono anche le porzioni dai banchetti e le fette dalle torte; l'ultima porzione resta al suo posto.",
+]
+check = "Cucina automatizzata con Create"
+
+[quest.create.slicer]
+title = "Slicer"
+text = [
+  "Lo Slicer di Create Slice & Dice esegue le ricette del tagliere con la rotazione. Un clic destro con un coltello o un'ascia gli assegna l'attrezzo.",
+  "Come una pressa, lavora sugli oggetti che stanno su un nastro o un deposito sotto di esso, e sopra una vasca.",
+]
+
+[quest.create.sprinkler]
+title = "Sprinkler"
+text = "Piazzato sotto un tubo per fluidi, spruzza il fluido: l'acqua fa da pioggia, il Liquid Fertilizer nutre le colture, una pozione dà il suo effetto e la lava brucia."
+
+[quest.create.liquid_fertilizer]
+title = "Liquid Fertilizer"
+text = [
+  "Fertilizzante per alberi o composto organico, mescolati con acqua. Gli Sprinkler lo spargono sulle colture.",
+  "Uno spruzzatore lo versa sul composto organico per ottenere terra fertile.",
+]
+
+[quest.create.fluid_hatch]
+title = "Fluid Hatch"
+text = "Un lingotto di rame e uno scolo per oggetti. Piazzato su un serbatoio per fluidi, con un clic destro svuota nel serbatoio il secchio o l'ampolla tenuti in mano, oppure li riempie dal serbatoio."
+
+[quest.create.bulk_freezing]
+title = "Congelamento di massa"
+text = "Un ventilatore rivestito che soffia attraverso la neve polverosa congela gli oggetti: il ghiaccio in ghiaccio compatto, il ghiaccio compatto in ghiaccio azzurro, la crema di magma in palle di gelatina e le verghe di blaze in verghe di brezza."
+
+[chapter.quark]
+title = "Quark"
+subtitle = "Piccole cose che migliorano Minecraft"
+
+[quest.quark.variants]
+title = "Selettore di varianti"
+text = [
+  "Quark aggiunge lastre verticali, pali, siepi, nuove pietre e altri blocchi da costruzione.",
+  "Tenendo premuto R con un blocco in mano se ne sceglie una delle varianti.",
+]
+
+[quest.quark.trowel]
+title = "Cazzuola"
+text = "Piazza un blocco a caso preso dalla barra rapida. Ottima per muri dall'aspetto naturale."
+
+[quest.quark.hollow_log]
+title = "Tronchi cavi"
+text = "Strisciare attraverso un tronco cavo."
+
+[quest.quark.pickarang]
+title = "Piccorang"
+text = "Un piccone da lanciare. Torna indietro con ciò che ha rotto."
+
+[quest.quark.flamerang]
+title = "Fiammarang"
+text = "La versione del Nether, fatta con la netherite."
+
+[quest.quark.seed_pouch]
+title = "Sacchetto per semi"
+text = "Contiene molti semi di un solo tipo e pianta un'intera fila in una volta."
+
+[quest.quark.bottled_cloud]
+title = "Nuvola imbottigliata"
+text = "Usare un'ampolla in alto, tra le nuvole. La nuvola imbottigliata permette poi di piazzare un blocco a mezz'aria."
+
+[quest.quark.crate]
+title = "Cassa di stoccaggio"
+text = "Una cassa di stoccaggio contiene molti oggetti diversi in un solo blocco."
+
+[quest.quark.pipes]
+title = "Tubi"
+text = "I tubi spostano oggetti tra contenitori, senza bisogno di energia."
+
+[quest.quark.backpack]
+title = "Zaino di pelle di devastatore"
+text = "Lo zaino di Quark, fatto con la pelle di devastatore delle incursioni."
+
+[quest.quark.matrix]
+title = "Incantesimi matrix"
+text = "Il tavolo per incantesimi di Quark: inserendo oggetti si scelgono e si orientano gli incantesimi."
+
+[quest.quark.ancient_tome]
+title = "Tomi antichi"
+text = "I tomi antichi dei bauli dei dungeon portano un incantesimo oltre il suo massimo abituale."
+
+[quest.quark.runes]
+title = "Incisioni runiche"
+text = "Cambiare il colore del bagliore d'incantesimo di un oggetto."
+
+[quest.quark.shiba]
+title = "Shiba"
+text = "Gli shiba vivono in montagna. Uno shiba addomesticato riporta le frecce al padrone."
+
+[quest.quark.foxhound]
+title = "Volpe infernale"
+text = "Le volpi infernali vagano per il Nether. Si addomesticano con il carbone e tengono calde le fornaci."
+
+[quest.quark.crab]
+title = "Granchio nel secchio"
+
+[quest.quark.toretoise]
+title = "Mineruga"
+text = "Una tartaruga coperta di minerali, nelle profondità. Nutrirla con bacche luminose, poi scavarne il guscio."
+
+[quest.quark.stoneling]
+title = "Stoneling"
+text = "Piccole e timide creature di pietra che vivono nelle grotte. Ottenere un cuore di diamante (JEI mostra da dove viene)."
+
+[quest.quark.wraith]
+title = "Spettri"
+text = "Gli spettri infestano le valli delle anime. Le loro perle delle anime indicano la direzione di una fortezza."
+
+[quest.quark.forgotten]
+title = "Il Dimenticato"
+text = "Un raro scheletro delle profondità che alterna arco e spada. Lascia cadere il suo cappello."
+
+[quest.quark.corundum]
+title = "Corindone"
+text = "Nelle grotte crescono cristalli colorati. Raccoglierne ogni colore."
+
+[quest.quark.blossom]
+title = "Alberi in fiore"
+text = "Ottenere un arboscello di ogni colore di albero in fiore."
+
+[quest.quark.tiny_potato]
+title = "Patata piccola"
+text = "Crede in chi la accarezza."
+
+[quest.quark.beacon_redirect]
+title = "Piegare la luce"
+text = "Deviare il raggio di un faro con vetro colorato messo ad angolo."
+
+[quest.quark.rainbow]
+title = "Vestiti di tutti i colori"
+
+[chapter.supplementaries]
+title = "Supplementaries"
+subtitle = "Barattoli, sacchi, cartelli, cannoni e altre cose utili"
+
+[quest.supplementaries.flax]
+title = "Lino"
+text = "Il lino selvatico cresce nelle pianure. Serve a fare la corda."
+
+[quest.supplementaries.rope]
+title = "Corda"
+text = "Serve per arrampicarsi, per tirare su le cose o per legare una creatura."
+
+[quest.supplementaries.jar]
+title = "Barattolo"
+text = "I barattoli contengono liquidi, biscotti, lucciole o una piccola creatura."
+
+[quest.supplementaries.cage]
+title = "Gabbia"
+text = "Trasportare una piccola creatura in una gabbia."
+
+[quest.supplementaries.sack]
+title = "Sacco"
+text = "Un sacco contiene oggetti e li conserva anche quando viene rotto."
+
+[quest.supplementaries.safe]
+title = "Cassaforte"
+text = "Solo il proprietario può aprire una cassaforte."
+
+[quest.supplementaries.way_sign]
+title = "Da questa parte"
+text = "I Way Sign indicano la strada, e si può scrivere su entrambi i bracci."
+
+[quest.supplementaries.notice_board]
+title = "Bacheca"
+text = "Ci si appende un libro o una mappa che tutti possono leggere."
+
+[quest.supplementaries.globe]
+title = "Il giro del mondo"
+
+[quest.supplementaries.flag]
+title = "Issare la bandiera"
+text = "Le bandiere sventolano al vento e accettano i motivi per stendardo."
+
+[quest.supplementaries.slingshot]
+title = "Fionda"
+text = "Lancia quasi qualsiasi blocco od oggetto."
+
+[quest.supplementaries.angry_birds]
+title = "Angry Birds"
+
+[quest.supplementaries.bomb]
+title = "Bombe"
+
+[quest.supplementaries.quiver]
+title = "Quiver"
+text = "Contiene diversi tipi di freccia. Tenendo premuto Alt+Q si sceglie quale scoccare."
+
+[quest.supplementaries.cannon]
+title = "Fuoco"
+text = "Un Cannon spara Cannonball, o quasi qualsiasi altra cosa ci si carichi dentro."
+
+[quest.supplementaries.wrench]
+title = "Chiave inglese"
+text = "Ruota la maggior parte dei blocchi."
+
+[quest.supplementaries.turn_table]
+title = "Piattaforma girevole"
+
+[quest.supplementaries.soap]
+title = "Pulito e splendente"
+text = "Il sapone toglie la tinta dagli oggetti, e dalle pecore."
+
+[quest.supplementaries.goblet]
+title = "Calice"
+
+[quest.supplementaries.hourglass]
+title = "Clessidra"
+
+[quest.supplementaries.pedestal]
+title = "In mostra"
+text = "Piedistalli e scaffali per oggetti mettono in mostra le scoperte migliori."
+
+[chapter.mowzies_mobs]
+title = "Mowzie's Mobs"
+subtitle = "Boss con personalità, sparsi per tutto l'Overworld"
+
+[quest.mowzies_mobs.start]
+title = "Mowzie's Mobs"
+text = [
+  "Gli scontri di Mowzie's Mobs sono grandi e astuti. Ogni creatura ha un segnale che la tradisce: conviene studiarlo prima di colpire.",
+  "Questo capitolo le passa in rassegna, dalle più facili ai boss.",
+]
+
+[quest.mowzies_mobs.foliaath]
+title = "Foliaath"
+text = "Una pianta carnivora delle giungle. Si finge un cespuglio finché qualcuno non le si avvicina."
+
+[quest.mowzies_mobs.grottol]
+title = "Grottol"
+text = "Una piccola e timida creatura di cristallo delle grotte profonde. Scappa, quindi bisogna essere rapidi."
+
+[quest.mowzies_mobs.grottol_tricks]
+title = "Grottol fortunato"
+text = "Uccidere un grottol con un piccone con Fortuna."
+
+[quest.mowzies_mobs.wrought_chamber]
+title = "La sala di ferro battuto"
+text = "Nelle profondità, una stanza sigillata con dentro un'armatura. Non è vuota."
+
+[quest.mowzies_mobs.wroughtnaut]
+title = "Ferrous Wroughtnaut"
+text = "Schivarne l'ascia, poi colpirlo alle spalle mentre l'ascia è incastrata."
+
+[quest.mowzies_mobs.wrought_axe]
+title = "L'ascia dei mille metalli"
+
+[quest.mowzies_mobs.grove]
+title = "Boschetto degli Umvuthana"
+text = "Gli Umvuthana mascherati vivono in boschetti nella savana. Entrare di nascosto."
+
+[quest.mowzies_mobs.raptor]
+title = "Umvuthana Raptor"
+text = "Il Raptor guida ogni branco."
+
+[quest.mowzies_mobs.suns_blessing]
+title = "Benedizione del Sole"
+
+[quest.mowzies_mobs.umvuthi]
+title = "Umvuthi"
+text = "Il capo del boschetto, con il potere del sole."
+loot_title = "Tesoro del boschetto"
+
+[quest.mowzies_mobs.ice_crystal]
+title = "Rubare il cristallo di ghiaccio"
+text = "Il Frostmaw dorme nella neve con un cristallo accanto. Prenderlo senza svegliarlo."
+
+[quest.mowzies_mobs.frostmaw]
+title = "Frostmaw"
+text = "Un'enorme scimmia di ghiaccio. Restare sempre in movimento e stare lontani dal suo soffio."
+
+[quest.mowzies_mobs.naga]
+title = "Naga"
+text = "Serpenti marini volanti che nidificano sulle scogliere costiere. Abbatterli con le frecce o colpirli quando atterrano."
+
+[quest.mowzies_mobs.naga_fang]
+title = "Zanna di Naga"
+
+[quest.mowzies_mobs.bluff]
+title = "Bluff"
+
+[quest.mowzies_mobs.elokosa]
+title = "Elokosa Howler"
+
+[quest.mowzies_mobs.monastery]
+title = "Il monastero dello Scultore"
+text = "In alto sulle montagne. Lo Scultore propone una sfida di arrampicata."
+
+[quest.mowzies_mobs.sculptor]
+title = "La sfida dello Scultore"
+loot_title = "Tesoro del monastero"
+
+[quest.mowzies_mobs.blowgun]
+title = "Cerbottana"
+
+[chapter.cataclysm]
+title = "L_Ender's Cataclysm"
+subtitle = "I boss più difficili del modpack"
+
+[quest.cataclysm.start]
+title = "Cataclisma"
+text = [
+  "I boss di Cataclysm vivono nelle proprie arene sparse per i mondi. Conviene andarci in gruppo, e con l'equipaggiamento migliore.",
+  "Ogni arena ha un occhio che vola verso di essa, come un occhio di ender. JEI mostra come fabbricarli.",
+]
+
+[quest.cataclysm.black_steel]
+title = "Acciaio Nero"
+text = "Il primo metallo di Cataclysm, per attrezzi e uno scudo."
+
+[quest.cataclysm.ender_golem]
+title = "Golem di Ender"
+
+[quest.cataclysm.find_citadel]
+title = "Cittadella rovinata"
+text = "Una cittadella in rovina nell'End esterno."
+
+[quest.cataclysm.ender_guardian]
+title = "Guardiano di Ender"
+loot_title = "Bottino della cittadella"
+
+[quest.cataclysm.find_blacksmith]
+title = "Fabbro dell'anima"
+text = "Una forgia nel Nether, e qualcosa di enorme che ci lavora."
+
+[quest.cataclysm.monstrosity]
+title = "Mostro di Netherite"
+loot_title = "Bottino della forgia"
+
+[quest.cataclysm.find_arena]
+title = "Arena bruciante"
+
+[quest.cataclysm.revenant]
+title = "Revenant Fiammeggiante"
+
+[quest.cataclysm.ignis]
+title = "Ignis"
+text = "Un cavaliere in fiamme. Ignis rilascia ignitium."
+
+[quest.cataclysm.ignitium]
+title = "Ignitium"
+
+[quest.cataclysm.find_factory]
+title = "Fabbrica antica"
+
+[quest.cataclysm.harbinger]
+title = "L'Araldo"
+
+[quest.cataclysm.find_sunken_city]
+title = "Città sommersa"
+text = "Una città sul fondo dell'oceano. Serve l'apnea, e in grande quantità."
+
+[quest.cataclysm.clawdian]
+title = "Clawdian"
+
+[quest.cataclysm.leviathan]
+title = "Il Leviatano"
+
+[quest.cataclysm.find_pyramid]
+title = "Piramide maledetta"
+
+[quest.cataclysm.remnant]
+title = "Antico Rimasuglio"
+loot_title = "Tesoro del deserto"
+
+[quest.cataclysm.find_prison]
+title = "Prigione congelata"
+
+[quest.cataclysm.maledictus]
+title = "Maledictus"
+loot_title = "Tesoro della prigione"
+
+[quest.cataclysm.find_acropolis]
+title = "Acropoli"
+
+[quest.cataclysm.scylla]
+title = "Scylla"
+loot_title = "Tesoro dell'Acropoli"
+
+[quest.cataclysm.amethyst_crab]
+title = "Granchio di Ametista"
+text = "Un grosso granchio che sorveglia i nidi di ametista."
+loot_title = "Tesoro del nido"
+
+[quest.cataclysm.all_bosses]
+title = "Superstite di Cataclysm"
+text = "Ogni boss di Cataclysm, sconfitto. Ormai niente in questo mondo dovrebbe fare paura."
+loot_title = "La ricompensa di un campione"
+
+[chapter.bounties]
+title = "Cacce ai mostri"
+subtitle = "Liste di caccia che tornano ogni poche ore"
+
+[quest.bounties.board]
+title = "La lista di caccia"
+text = [
+  "Ogni caccia di questo capitolo si può ripetere: si azzera qualche ora dopo averne riscosso la ricompensa.",
+  "Le uccisioni contano per tutto il gruppo. Per gli annunci dei villaggi c'è il capitolo Bacheche degli annunci.",
+]
+check = "Caccia aperta"
+
+[quest.bounties.zombies]
+title = "Sfoltire gli zombi"
+
+[quest.bounties.skeletons]
+title = "Collezionisti di ossa"
+
+[quest.bounties.spiders]
+title = "Otto zampe di troppo"
+
+[quest.bounties.creepers]
+title = "Proprio una bella base"
+
+[quest.bounties.drowned]
+title = "Bassa marea"
+
+[quest.bounties.endermen]
+title = "Occhi bassi"
+
+[quest.bounties.witches]
+title = "Caccia alle streghe"
+
+[quest.bounties.pillagers]
+title = "Ricercati: predoni"
+
+[quest.bounties.phantoms]
+title = "Bisogna dormire"
+
+[quest.bounties.slimes]
+title = "L'ora delle gelatine"
+
+[quest.bounties.blazes]
+title = "Pattuglia anti-blaze"
+
+[quest.bounties.wither_skeletons]
+title = "Cacciatori di teschi"
+
+[quest.bounties.ghasts]
+title = "Pianti nel buio"
+
+[quest.bounties.hoglins]
+title = "Braciole a volontà"
+
+[quest.bounties.wraiths]
+title = "Acchiappafantasmi"
+
+[quest.bounties.shulkers]
+title = "Spaccascatole"
+
+[quest.bounties.zephyrs]
+title = "Vento cattivo"
+
+[quest.bounties.cockatrices]
+title = "Caccia alle cocatrici"
+
+[quest.bounties.stalkers]
+title = "Braccati"
+
+[quest.bounties.sculk_snappers]
+title = "Pan per focaccia"
+
+[quest.bounties.draugr]
+title = "Morti senza pace"
+
+[quest.bounties.deeplings]
+title = "Dagli abissi"
+
+[quest.bounties.koboletons]
+title = "Ossa del deserto"
+
+[quest.bounties.mauler]
+title = "Sbranati"
+text = "I mauler di Friends & Foes si nascondono in deserti, savane e calanchi."
+
+[quest.bounties.lunargrades]
+title = "Pattuglia lunare"
+
+[quest.bounties.mars_cobras]
+title = "Cobra del pianeta rosso"
+
+[quest.bounties.venus_scorpions]
+title = "Punture di Venere"
+
+[quest.bounties.mercury_raptors]
+title = "Raptor nella calura"
+
+[quest.bounties.venomites]
+title = "Sciame della palude"
+text = "I Venomite sciamano sopra il bioma Yagroot Swamp. Sono neutrali finché non vengono attaccati."
+
+[chapter.bounty_boards]
+title = "Bacheche degli annunci"
+subtitle = "Bountiful: annunci affissi sulle bacheche dei villaggi, con ricompense"
+
+[quest.bounty_boards.board]
+title = "La bacheca degli annunci"
+text = [
+  "Bountiful mette bacheche degli annunci nei villaggi, e se ne può anche fabbricare una (serve un diamante).",
+  "Prendere un annuncio dalla bacheca: portare gli oggetti o uccidere le creature richieste prima che scada il tempo.",
+]
+
+[quest.bounty_boards.first]
+title = "Paga onesta per un lavoro onesto"
+text = "Per riscuotere la ricompensa, fare clic destro su una bacheca degli annunci con il Bounty completato."
+
+[quest.bounty_boards.ten]
+title = "Cliente abituale"
+text = "Completare dieci annunci."
+
+[quest.bounty_boards.fifty]
+title = "Leggenda locale"
+text = "Completare cinquanta annunci."
+loot_title = "Il grazie del villaggio"
+
+[quest.bounty_boards.decree]
+title = "Strillone"
+text = [
+  "Gli incarichi decidono che tipo di annunci espone una bacheca: agricoltura, pesca, caccia, muratura e altro.",
+  "Fabbricarne uno e metterlo su una bacheca.",
+]
+
+[quest.bounty_boards.printing_press]
+title = "Macchina da stampa"
+text = "Combinare due incarichi su un'incudine."
+
+[quest.bounty_boards.all_decrees]
+title = "95 tesi"
+text = "Mettere contemporaneamente ogni tipo di incarico su una sola bacheca degli annunci."
+
+[quest.bounty_boards.rush]
+title = "Ordine urgente"
+text = "Completare un annuncio in meno di un minuto."
+
+[quest.bounty_boards.procrastinator]
+title = "Procrastinatore nato"
+text = "Completare un annuncio quando mancano meno di dieci secondi."
+
+[quest.bounty_boards.fetch]
+title = "Solo una missione di «riporto»"
+text = "Far uccidere una creatura a un animale domestico per un annuncio."
+
+[chapter.boss_rematches]
+title = "Rivincite contro i boss"
+subtitle = "Sconfiggerli di nuovo per altro bottino"
+
+[quest.boss_rematches.hall]
+title = "Sala dei campioni"
+text = [
+  "Ogni boss di questo capitolo si può affrontare di nuovo. Ogni scontro si sblocca dopo aver battuto il boss una volta nel suo capitolo,",
+  "e si azzera un giorno o due dopo aver riscosso la ricompensa.",
+  "Il drago torna con quattro cristalli dell'End sul portale d'uscita. La maggior parte dei boss di Cataclysm si può evocare di nuovo al proprio altare.",
+]
+check = "Pronti per la rivincita"
+
+[quest.boss_rematches.dragon]
+title = "Ancora il drago"
+loot_title = "Il tesoro del drago"
+
+[quest.boss_rematches.wither]
+title = "Ancora il Wither"
+loot_title = "Bottino della fortezza"
+
+[quest.boss_rematches.warden]
+title = "Ancora il sorvegliante"
+loot_title = "Bottino della città antica"
+
+[quest.boss_rematches.elder_guardian]
+title = "Ancora il guardiano antico"
+loot_title = "Tesoro sommerso"
+
+[quest.boss_rematches.slider]
+title = "Ancora lo Slider"
+text = "Ogni dungeon di bronzo ha il suo Slider."
+loot_title = "Ricompensa del dungeon di bronzo"
+
+[quest.boss_rematches.valkyrie_queen]
+title = "Ancora la Regina delle Valchirie"
+loot_title = "Ricompensa del dungeon d'argento"
+
+[quest.boss_rematches.sun_spirit]
+title = "Ancora lo Spirito del Sole"
+loot_title = "Ricompensa del dungeon d'oro"
+
+[quest.boss_rematches.frostmaw]
+title = "Ancora il Frostmaw"
+loot_title = "Scorta congelata"
+
+[quest.boss_rematches.wroughtnaut]
+title = "Ancora il Wroughtnaut"
+loot_title = "Cassa dell'armeria"
+
+[quest.boss_rematches.umvuthi]
+title = "Ancora Umvuthi"
+loot_title = "Tesoro del boschetto"
+
+[quest.boss_rematches.naga]
+title = "Caccia ai Naga"
+loot_title = "Tesoro costiero"
+
+[quest.boss_rematches.ignis]
+title = "Ancora Ignis"
+loot_title = "Bottino dell'arena bruciante"
+
+[quest.boss_rematches.monstrosity]
+title = "Ancora il Mostro di Netherite"
+loot_title = "Bottino della forgia"
+
+[quest.boss_rematches.ender_guardian]
+title = "Ancora il Guardiano di Ender"
+loot_title = "Bottino della cittadella"
+
+[quest.boss_rematches.harbinger]
+title = "Ancora l'Araldo"
+loot_title = "Bottino della fabbrica"
+
+[quest.boss_rematches.leviathan]
+title = "Ancora il Leviatano"
+loot_title = "Tesoro degli abissi"
+
+[quest.boss_rematches.remnant]
+title = "Ancora l'Antico Rimasuglio"
+loot_title = "Tesoro del deserto"
+
+[quest.boss_rematches.maledictus]
+title = "Ancora Maledictus"
+loot_title = "Tesoro della prigione"
+
+[quest.boss_rematches.scylla]
+title = "Ancora Scylla"
+loot_title = "Tesoro dell'Acropoli"
+
+[quest.boss_rematches.eye_of_the_storm]
+title = "Ancora l'Eye of the Storm"
+text = "Ogni dungeon di ottone ha il suo Eye of the Storm."
+loot_title = "Ricompensa del dungeon di ottone"
+
+[chapter.lunar_events]
+title = "Eventi lunari"
+subtitle = "Enhanced Celestials: Blood Moon, Harvest Moon e Blue Moon"
+
+[quest.lunar_events.moon_watch]
+title = "Occhio alla luna"
+text = [
+  "Alcune notti la luna cambia, e la chat avvisa quando sorge.",
+  "Blood Moon: i non morti arrivano a frotte e non si può dormire. Harvest Moon: i raccolti rendono di più.",
+  "Blue Moon: si ha più fortuna; incantare e usare l'incudine costa meno, e l'esperienza arriva più in fretta.",
+  "Super Moon: gelatine ovunque. E ognuna ha una versione «super», più rara.",
+  "Queste missioni si ripetono: se ne spunta una ogni volta che l'evento si verifica.",
+]
+check = "Cielo sotto osservazione"
+
+[quest.lunar_events.blood_moon]
+title = "Sopravvivere a una Blood Moon"
+text = "Arrivare al mattino. Restare al chiuso, oppure uscire a combattere per il bottino."
+check = "Blood Moon superata"
+loot_title = "Bottino della Blood Moon"
+
+[quest.lunar_events.blood_moon_hunt]
+title = "Caccia sotto la Blood Moon"
+text = "Durante una Blood Moon gli zombi arrivano a ondate. Conviene approfittarne."
+loot_title = "Bottino del cacciatore"
+
+[quest.lunar_events.super_blood_moon]
+title = "Super Blood Moon"
+text = "Ancora peggio di una Blood Moon. Sopravvivere alla notte."
+check = "Super Blood Moon superata"
+loot_title = "Bottino della Super Blood Moon"
+
+[quest.lunar_events.harvest_moon]
+title = "Harvest Moon"
+text = "Fare un raccolto sotto la Harvest Moon: consegnare 64 unità di grano."
+loot_title = "Cesto della festa del raccolto"
+
+[quest.lunar_events.super_harvest_moon]
+title = "Super Harvest Moon"
+check = "Raccolto fatto durante una Super Harvest Moon"
+
+[quest.lunar_events.blue_moon]
+title = "Blue Moon"
+text = "Incantare qualcosa mentre c'è la Blue Moon: costa meno."
+check = "Incantesimo fatto sotto una Blue Moon"
+
+[quest.lunar_events.super_blue_moon]
+title = "Super Blue Moon"
+check = "Super Blue Moon sfruttata al massimo"
+loot_title = "Libri fortunati"
+
+[quest.lunar_events.super_moon]
+title = "Super Moon"
+text = "Sotto una Super Moon le gelatine compaiono ovunque. Raccogliere palle di gelatina finché si può."
+
+[chapter.collections]
+title = "Collezioni"
+subtitle = "Obiettivi a lungo termine: dischi musicali, artefatti, armi uniche"
+
+[quest.collections.start]
+title = "Collezionista"
+text = [
+  "Queste missioni richiedono molto tempo e molta esplorazione. Conviene portarle avanti un po' alla volta, insieme.",
+  "Gli oggetti raccolti per una missione restano a chi li ha: qui nessuna missione li ritira.",
+]
+check = "Collezione avviata"
+
+[quest.collections.discs_classic]
+title = "Dischi classici"
+text = "Li rilasciano i creeper uccisi dagli scheletri. Si trovano anche nei dungeon."
+
+[quest.collections.discs_rare]
+title = "Dischi rari"
+text = "Resti di bastione, città antiche, roccaforti, camere della sfida e rovine di sentieri."
+
+[quest.collections.discs_aether]
+title = "Canzoni del cielo"
+
+[quest.collections.discs_cataclysm]
+title = "Temi dei boss"
+text = "Ogni boss di Cataclysm rilascia il proprio tema."
+
+[quest.collections.discs_quark]
+title = "Suoni ambientali"
+text = "I dischi ambientali di Quark: anche questi cadono dai creeper colpiti dagli scheletri."
+
+[quest.collections.discs_misc]
+title = "Un po' di tutto"
+text = "Un disco ciascuno da Naturalist, Friends & Foes, Mowzie's Mobs e Supplementaries."
+
+[quest.collections.artifacts_movement]
+title = "Artefatti: in movimento"
+
+[quest.collections.artifacts_combat]
+title = "Artefatti: in battaglia"
+
+[quest.collections.artifacts_utility]
+title = "Artefatti: utili"
+
+[quest.collections.artifacts_rare]
+title = "Artefatti: rarità"
+
+[quest.collections.unique_fire]
+title = "Armi uniche: fuoco"
+text = "Trovare queste armi uniche di Simply Swords."
+
+[quest.collections.unique_storm]
+title = "Armi uniche: tempesta"
+
+[quest.collections.unique_frost]
+title = "Armi uniche: gelo e vento"
+
+[quest.collections.unique_soul]
+title = "Armi uniche: anime"
+
+[quest.collections.trims_all]
+title = "Vesti vezzose"
+text = "Applicare almeno una volta ogni ornamento raro per armatura: guglie, grugno, costole, sorvegliante, silenzio, vessante, marea e ricognitore."
+
+[quest.collections.cats]
+title = "Un gattalogo completo"
+text = "Addomesticare un gatto di ogni tipo."
+
+[quest.collections.wolves]
+title = "Branco al completo"
+text = "Addomesticare un lupo di ogni tipo."
+
+[quest.collections.potions]
+title = "Un'esplosiva miscela"
+text = "Avere addosso tutti gli effetti delle pozioni nello stesso momento."
+
+[quest.collections.fish_world]
+title = "Pesci del mondo"
+text = "Ogni bioma ha i suoi pesci. Questi si pescano in fiumi, paludi, giungle, deserti e mari."
+
+[quest.collections.wildlife_photos]
+title = "Archivista della fauna selvatica"
+text = "Fotografare ogni animale selvatico con una Camera di Exposure."
+
+[chapter.supply_runs]
+title = "Consegne di rifornimenti"
+subtitle = "Consegnare merci in cambio di sacchi di bottino, ancora e ancora"
+
+[quest.supply_runs.depot]
+title = "Il deposito dei rifornimenti"
+text = [
+  "Ogni consegna trattiene gli oggetti ricevuti e dà in cambio un sacco di bottino.",
+  "Gli oggetti si consegnano premendo Submit sul compito. Ogni consegna si può ripetere dopo il suo tempo di attesa.",
+]
+check = "Deposito aperto"
+
+[quest.supply_runs.bread]
+title = "Consegna al forno"
+loot_title = "Il grazie del villico"
+
+[quest.supply_runs.kitchen]
+title = "Consegna in cucina"
+text = "Quattro ciotole di stufato di manzo e quattro di zuppa di verdure, appena uscite dalla pentola."
+loot_title = "Il grazie del macellaio"
+
+[quest.supply_runs.lumber]
+title = "Consegna di legname"
+loot_title = "Il grazie del ferraio"
+
+[quest.supply_runs.iron]
+title = "Consegna di ferro"
+loot_title = "Sacco del minatore"
+
+[quest.supply_runs.monster_parts]
+title = "Pezzi di mostro"
+loot_title = "Bottino del dungeon"
+
+[quest.supply_runs.gold]
+title = "Consegna d'oro"
+loot_title = "Sacco del piglin"
+
+[quest.supply_runs.nether_goods]
+title = "Merci del Nether"
+loot_title = "Bottino della fortezza"
+
+[quest.supply_runs.diamonds]
+title = "Decima di diamanti"
+loot_title = "Libri incantati"
+
+[quest.supply_runs.end_goods]
+title = "Merci dell'End"
+loot_title = "Provviste del castello dell'End"
+
+[quest.supply_runs.ambrosium]
+title = "Merci dell'Aether"
+loot_title = "Provviste del cielo"
+
+[quest.supply_runs.sculk]
+title = "Campioni di sculk"
+loot_title = "Provviste del tempio"
+
+[quest.supply_runs.create_parts]
+title = "Pezzi di macchine"
+loot_title = "Cassa della fonderia"
+
+[quest.supply_runs.fish]
+title = "Pescato del giorno"
+loot_title = "Il grazie del pescatore"
+
+[quest.supply_runs.vineyard]
+title = "Vendemmia"
+loot_title = "Il grazie del vignaiolo"
