@@ -1053,6 +1053,105 @@ title = "Neptün'ün ödülü"
 text = "Tüm avların en nadiri olan Neptün'ün Ödülü neptünyum içerir: deniz için yapılmış aletler ve zırhlar."
 loot_title = "Batık hazine"
 
+[chapter.neighbors]
+title = "Komşular"
+subtitle = "Üsler arasında dükkânlar, posta, hediyeler ve paylaşılan işaretler"
+
+[quest.neighbors.start]
+title = "İyi komşuluk"
+text = [
+  "Mod paketinde üsler arasında ticaret yapmak, bir şeyler göndermek ve paylaşmak için araçlar vardır; çoğu, diğer oyuncu çevrim dışıyken de çalışır.",
+  "Dükkân kendi kendine satış yapar, posta zincirli taşıyıcıyla ya da trenle gider, hediye de kime gönderildiyse o oyuncuyu bekler.",
+]
+check = "Okundu"
+
+[quest.neighbors.waypoint]
+title = "İşaret paylaşmak"
+text = [
+  "İşaret listesinde (U), Share düğmesi seçilen işareti sohbete gönderir.",
+  "Diğer oyuncular, mesajdaki [Add] bağlantısıyla işareti kendi haritalarına ekler.",
+]
+check = "Bir işaret paylaşıldı"
+
+[quest.neighbors.voice_group]
+title = "Sesli sohbet grupları"
+text = [
+  "Alt+G sesli sohbet gruplarını açar. Bir grubun üyeleri birbirini her mesafeden duyar; bir grubun şifresi de olabilir.",
+  "Normal bir grubun dışındaki oyuncular grubun üyelerini duyamaz, ama üyeler onları yine de duyar. Açık bir grubu yakındaki oyuncular da duyar; izole bir grup ise başka kimseyi duymaz.",
+]
+check = "Bir sesli sohbet grubuna katılındı"
+
+[quest.neighbors.present]
+title = "Hediye paketi"
+text = [
+  "Sekiz kâğıt bir hediye yapar, bir boya da onu renklendirir. Eşyalar içine konur, To: satırına bir oyuncunun adı yazılır ve Pack düğmesi hediyeyi paketler.",
+  "Bir oyuncuya gönderilen hediye yalnızca o oyuncu için açılır ve kimden geldiğini gösterir. İsimsiz paketlenen hediye herkes için açılır.",
+  "Create'in özellik filtreleri hediyeleri alıcı adına göre ayırabilir.",
+]
+
+[quest.neighbors.addresses]
+title = "Adresler"
+text = [
+  "Bir paketleyicinin üzerine konan tabela, paketleyicinin yaptığı her pakete bir adres verir: tabelaya yazılan satırlar.",
+  "Paket filtreleri (iki çinko parçası arasında yün), bir huninin, pirinç tünelin ya da akıllı oluğun filtre yuvasına takılınca paketleri adreslerine göre yönlendirir. Vırakportlar ve posta kutuları da paketleri yönlendirir.",
+  "Bir vırakportta kullanılan pano, vırakportun adresini not eder ve sonra adres yazılan her yerde bu adresi önerir.",
+]
+
+[quest.neighbors.chain_mail]
+title = "Komşuya posta"
+text = [
+  "Zincirli taşıyıcılar (büyük bir dişlinin çevresinde dört andezit kasa) zincirlerle birbirine bağlanır ve yakın üsler arasında dönüş gücü ile paket taşır.",
+  "Vırakport, bir zincirli taşıyıcıya sağ tıklanarak bağlanır, yakınına yerleştirilir ve ekranında ona bir adres verilir. İçine konan paket, zincirler boyunca adresi eşleşen vırakporta gider.",
+  "Bir sandığın ya da paketleyicinin üstüne konan vırakport onunla doğrudan çalışır: gelen paketler içine girer, paketleyicinin yeni paketleri de gönderilir.",
+]
+
+[quest.neighbors.postbox]
+title = "Posta kutuları"
+text = [
+  "Birbirinden uzak üsler arasında posta trenle gider. Posta kutusu, bir tren istasyonuna sağ tıklanarak bağlanır, yakınına yerleştirilir ve ekranında ona bir adres verilir.",
+  "İstasyonda duran trenler başka adreslere giden paketleri alır, bu istasyonun adresine gelenleri de bırakır. Posta kutuları yüklenmemiş chunk'larda da çalışmaya devam eder.",
+  "Her renk olur; bu görev kırmızı bir tane ister.",
+]
+
+[quest.neighbors.mail_train]
+title = "Posta treni"
+text = [
+  "Bir tren tarifesinde Paketi Teslim Al talimatı, treni içinde verilen adrese gidecek bir paket olan herhangi bir posta kutusuna gönderir (* herhangi bir metin yerine geçer). Paket Teslim Et ise treni, posta kutusu paketle eşleşen istasyona götürür.",
+  "İkisi bir döngüye konunca tek bir tren herkesin postasını taşır.",
+]
+check = "Üsler arasında bir posta treni çalışıyor"
+
+[quest.neighbors.shop]
+title = "Dükkân açık"
+text = [
+  "Dükkân mallarını, bir paketleyicisi ve bir stok bağlantısı olan bir sandıkta tutar. Yerleştirilmeden önce stok bağlantısına sağ tıklanarak bağlanan bir stok gösterici dükkânda durur; önünde oturan bir yaratık ya da bir blaze ocağı bulunur: dükkân sahibi.",
+  "Dükkân sahibinin üzerinde kullanılan bir masa örtüsü (yün ve andezit alaşımı) bir satışa dönüşür. Yerleştirilince malı gösterir, yanındaki yuvaya da fiyat konur.",
+  "Satın alınan mallar dükkânın paketleyicisinden bir paket içinde çıkar ve tezgâha bir kayış ya da bir vırakport tarafından taşınır. Dükkân sahibinin ekranında ağ kilitlenince diğer oyunculara yalnızca alışveriş listesi kalır.",
+]
+
+[quest.neighbors.buying]
+title = "Eşyayla ödemek"
+text = [
+  "Boş elle bir masa örtüsüne sağ tıklanınca bir alışveriş listesi başlar; aynı dükkânın diğer örtülerine sağ tıklandıkça listeye eklenir.",
+  "Liste dükkân sahibine verilince bedeli, alıcının envanterindeki fiyat eşyalarıyla ödenir ve mallar bir paket içinde çıkar. Liste elde eğilerek tıklanınca iptal edilir.",
+  "Ödemeler, dükkânı kuran oyuncu onları alana kadar stok göstericinin içinde bekler.",
+]
+
+[quest.neighbors.speaker]
+title = "Hoparlör bloğu"
+text = [
+  "Redstone sinyali alan hoparlör bloğu, mesajını menzilindeki oyunculara gönderir: sohbette bir satır, durum satırı ya da başlık olarak veya metin okuyucu tarafından sesli okunarak.",
+  "Dükkân kapısına bir basınç plakası konunca gelenler selamlanır.",
+]
+
+[quest.neighbors.warehouse]
+title = "Tek depo"
+text = [
+  "Stok bağlantısının sinyali her mesafeye ulaşır; yalnızca paketlerin taşınması gerekir.",
+  "Her üsteki bir stok gösterici, deponun stok bağlantılarından birine bağlanır ve adres olarak üssün kendi vırakportunu ya da posta kutusunu kullanarak ortak stoktan sipariş verir. Herkesin sipariş verebilmesi için ağ kilitsiz kalır.",
+]
+check = "Üsler tek bir depodan sipariş veriyor"
+
 [chapter.biomes]
 title = "Biyomlar"
 subtitle = "Biomes O' Plenty ve haritanın en uzak köşeleri"
@@ -3185,3 +3284,42 @@ loot_title = "Balıkçının teşekkürü"
 [quest.supply_runs.vineyard]
 title = "Bağ bozumu"
 loot_title = "Şarapçının teşekkürü"
+
+[chapter.common_works]
+title = "İmece"
+subtitle = "Sunucudaki herkesin paylaştığı tek bir hedef"
+
+[quest.common_works.works]
+title = "İmece usulü"
+text = [
+  "İmece, sunucudaki herkes için tek bir hedeftir: grubu ne olursa olsun, ne zaman oynarsa oynasın.",
+  "Buradaki her görev, mallarını gönderme düğmesiyle alır ve onları hedefinin ortak toplamına ekler. Hangi oyuncudan gelirse gelsin, her teslim aynı toplama sayılır.",
+  "Sunucu her kilometre taşını sohbette duyurur.",
+  "Bir teslim, ödülü talep edildikten 30 dakika sonra yeniden yapılabilir. Her teslim, toplamı artırmanın yanı sıra biraz XP ve birkaç havai fişek roketi de verir.",
+]
+check = "Okundu"
+
+[quest.common_works.casings]
+title = "Andezit kasalar"
+text = "Soyulmuş bir kütükte ya da soyulmuş odunda kullanılan andezit alaşımı andezit kasa yapar. 32'lik her teslim, kasa toplamına 32 ekler."
+command = "Kasa toplamına 32 ekler"
+
+[quest.common_works.titanium]
+title = "Titanyum"
+text = "Dünya'da rutilden ya da her gezegende bulunan titanyum cevherinden yapılan titanyum külçeleri. 8'lik her teslim, titanyum toplamına 8 ekler."
+command = "Titanyum toplamına 8 ekler"
+
+[quest.common_works.meals]
+title = "Tayfaya yemek"
+text = "Köfteli makarna (Farmer's Delight), balık ve patates kızartması (Cultural Delights) ve Fried Chicken (Rustic Delight), her birinden dört tane. Her teslim, yemek toplamına 12 ekler."
+command = "Yemek toplamına 12 ekler"
+
+[quest.common_works.holystone]
+title = "Holystone Bricks"
+text = "Dört Holystone dört Holystone Bricks yapar. 64'lük her teslim, Holystone Bricks toplamına 64 ekler."
+command = "Holystone Bricks toplamına 64 ekler"
+
+[quest.common_works.echo_logs]
+title = "Yankı odunları"
+text = "Yankı ağaçları Otherside'ın yankılanan ormanında yetişir. 32'lik her teslim, yankı odunu toplamına 32 ekler."
+command = "Yankı odunu toplamına 32 ekler"

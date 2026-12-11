@@ -1053,6 +1053,105 @@ title = "Premio di Nettuno"
 text = "Il Premio di Nettuno, la cattura più rara di tutte, contiene nettunio: strumenti e armature fatti per il mare."
 loot_title = "Tesoro sommerso"
 
+[chapter.neighbors]
+title = "Vicini"
+subtitle = "Negozi, posta, regali e waypoint condivisi tra le basi"
+
+[quest.neighbors.start]
+title = "Buon vicinato"
+text = [
+  "Il modpack ha strumenti per commerciare, spedire e condividere tra le basi, e la maggior parte funziona anche mentre l'altro giocatore è offline.",
+  "Un negozio vende da solo, la posta viaggia su trasportatore a catena o in treno, e un regalo aspetta il giocatore a cui è indirizzato.",
+]
+check = "Letto"
+
+[quest.neighbors.waypoint]
+title = "Condividere un waypoint"
+text = [
+  "Nell'elenco dei waypoint (U), il pulsante Share pubblica in chat il waypoint scelto.",
+  "Gli altri giocatori lo aggiungono alla propria mappa con il link [Add] nel messaggio.",
+]
+check = "Waypoint condiviso"
+
+[quest.neighbors.voice_group]
+title = "Gruppi vocali"
+text = [
+  "Alt+G apre i gruppi vocali. I membri di un gruppo si sentono tra loro a qualsiasi distanza, e un gruppo può avere una password.",
+  "I giocatori fuori da un gruppo normale non ne sentono i membri, ma i membri li sentono comunque. Anche i giocatori vicini sentono un gruppo aperto; un gruppo isolato non sente nessun altro.",
+]
+check = "In un gruppo vocale"
+
+[quest.neighbors.present]
+title = "Incartare un regalo"
+text = [
+  "Otto fogli di carta fanno un regalo, e un colorante lo tinge. Gli oggetti si mettono dentro, nella riga «Per:» va il nome di un giocatore e il pulsante Pacchetto lo incarta.",
+  "Un regalo indirizzato a un giocatore si apre solo per quel giocatore, e mostra da chi viene. Incartato senza nome, si apre per chiunque.",
+  "I filtri di caratteristiche di Create possono smistare i regali in base al nome a cui sono indirizzati.",
+]
+
+[quest.neighbors.addresses]
+title = "Indirizzi"
+text = [
+  "Un cartello su un imballatore dà un indirizzo a ogni pacco che produce: le righe scritte sul cartello.",
+  "I filtri per pacchi (lana tra due pepite di zinco), nello slot del filtro di un imbuto, di un tunnel di ottone o di uno scivolo intelligente, instradano i pacchi in base al loro indirizzo. Anche i ranaporti e le cassette postali li instradano.",
+  "Un blocco note usato su un ranaporto ne annota l'indirizzo, e poi lo suggerisce ovunque si debba scrivere un indirizzo.",
+]
+
+[quest.neighbors.chain_mail]
+title = "Posta per il vicino"
+text = [
+  "I trasportatori a catena (quattro rivestimenti di andesite intorno a un ingranaggio grande) si collegano con delle catene, e portano rotazione e pacchi tra basi vicine.",
+  "Un ranaporto si collega con un clic destro su un trasportatore a catena, si piazza lì vicino e riceve un indirizzo nella sua schermata. Un pacco messo al suo interno viaggia lungo le catene fino al ranaporto con l'indirizzo corrispondente.",
+  "Sopra un baule o un imballatore, un ranaporto lavora direttamente con esso: i pacchi in arrivo entrano, e i nuovi pacchi dell'imballatore vengono spediti.",
+]
+
+[quest.neighbors.postbox]
+title = "Cassette postali"
+text = [
+  "Tra basi lontane, la posta va in treno. Una cassetta postale si collega con un clic destro su una stazione ferroviaria, si piazza lì vicino e riceve un indirizzo nella sua schermata.",
+  "I treni che si fermano alla stazione raccolgono i pacchi indirizzati altrove e lasciano quelli per il suo indirizzo. Le cassette postali continuano a funzionare nei chunk non caricati.",
+  "Va bene qualsiasi colore; questa missione ne chiede una rossa.",
+]
+
+[quest.neighbors.mail_train]
+title = "Il treno postale"
+text = [
+  "In una tabella di marcia, l'istruzione «Raccogli pacco» manda il treno a qualsiasi cassetta postale che contenga un pacco per l'indirizzo indicato (* sta per qualsiasi testo). «Consegna pacco» lo porta poi alla stazione la cui cassetta postale corrisponde al pacco.",
+  "Con entrambe le istruzioni in ciclo, un solo treno porta la posta di tutti.",
+]
+check = "Treno postale in servizio tra le basi"
+
+[quest.neighbors.shop]
+title = "Aperto al pubblico"
+text = [
+  "Un negozio tiene la sua merce in un baule con un imballatore e un connettore merci. Un gestore merci, collegato con un clic destro sul connettore merci prima di essere piazzato, sta nel negozio con una creatura seduta o un inceneritore a blaze davanti: il negoziante.",
+  "Una tovaglia (lana e lega di andesite) usata sul negoziante diventa un'offerta. Una volta piazzata, mostra la merce, e lo slot sul suo fianco riceve il prezzo.",
+  "La merce comprata esce dall'imballatore del negozio in un pacco, perché un nastro o un ranaporto la porti al bancone. Bloccando il sistema nella schermata del negoziante, agli altri giocatori resta solo la lista della spesa.",
+]
+
+[quest.neighbors.buying]
+title = "Pagare con oggetti"
+text = [
+  "A mani vuote, un clic destro su una tovaglia avvia una lista della spesa; i clic destri su altre tovaglie dello stesso negozio la ampliano.",
+  "Consegnata al negoziante, la lista si paga con gli oggetti del prezzo presi dall'inventario di chi compra, e la merce esce in un pacco. Un clic da accovacciati con la lista in mano la scarta.",
+  "I pagamenti restano dentro il gestore merci finché il proprietario del negozio non li ritira.",
+]
+
+[quest.neighbors.speaker]
+title = "Altoparlante"
+text = [
+  "Un segnale di redstone fa inviare a un altoparlante il suo messaggio ai giocatori nel suo raggio: come riga della chat, riga di stato o titolo, oppure letto ad alta voce dall'assistente vocale.",
+  "Una pedana a pressione alla porta di un negozio fa da benvenuto.",
+]
+
+[quest.neighbors.warehouse]
+title = "Un solo magazzino"
+text = [
+  "Il segnale di un connettore merci arriva a qualsiasi distanza; solo i pacchi vanno trasportati.",
+  "Un gestore merci in ogni base, collegato a uno dei connettori merci del magazzino, ordina dalle scorte condivise, con il ranaporto o la cassetta postale della base come indirizzo. Il sistema resta sbloccato perché tutti possano ordinare.",
+]
+check = "Basi rifornite da un solo magazzino"
+
 [chapter.biomes]
 title = "Biomi"
 subtitle = "Biomes O' Plenty e gli angoli più remoti della mappa"
@@ -3185,3 +3284,42 @@ loot_title = "Il grazie del pescatore"
 [quest.supply_runs.vineyard]
 title = "Vendemmia"
 loot_title = "Il grazie del vignaiolo"
+
+[chapter.common_works]
+title = "Opere comuni"
+subtitle = "Un obiettivo condiviso da tutti sul server"
+
+[quest.common_works.works]
+title = "Le opere comuni"
+text = [
+  "Le opere comuni sono un unico obiettivo per tutti sul server, di qualunque gruppo siano e in qualunque momento giochino.",
+  "Ogni missione di questo capitolo ritira le sue merci con il pulsante Submit e le aggiunge al totale condiviso del suo obiettivo. Ogni consegna conta per lo stesso totale, da qualunque giocatore arrivi.",
+  "Il server annuncia in chat ogni traguardo.",
+  "Una consegna si può ripetere 30 minuti dopo averne riscosso la ricompensa. Oltre ad aumentare il totale, ognuna dà un po' di esperienza e qualche razzo pirotecnico.",
+]
+check = "Letto"
+
+[quest.common_works.casings]
+title = "Rivestimenti di andesite"
+text = "La lega di andesite usata su un tronco scortecciato o su un legno scortecciato dà il rivestimento di andesite. Ogni consegna di 32 aggiunge 32 al totale dei rivestimenti."
+command = "Aggiunge 32 al totale dei rivestimenti"
+
+[quest.common_works.titanium]
+title = "Titanio"
+text = "Titanium Ingot, ricavati dal rutilo sulla Terra o dal minerale di titanio presente su ogni pianeta. Ogni consegna di 8 aggiunge 8 al totale del titanio."
+command = "Aggiunge 8 al totale del titanio"
+
+[quest.common_works.meals]
+title = "Pasti per la squadra"
+text = "Quattro di ciascuno: spaghetti con polpette (Farmer's Delight), Fish and Chips (Cultural Delights) e Fried Chicken (Rustic Delight). Ogni consegna aggiunge 12 al totale dei pasti."
+command = "Aggiunge 12 al totale dei pasti"
+
+[quest.common_works.holystone]
+title = "Mattoni di Pietrasacra"
+text = "Quattro blocchi di Pietrasacra fanno quattro mattoni di Pietrasacra. Ogni consegna di 64 aggiunge 64 al totale dei mattoni di Pietrasacra."
+command = "Aggiunge 64 al totale dei mattoni di Pietrasacra"
+
+[quest.common_works.echo_logs]
+title = "Echo Log"
+text = "Gli alberi Echo crescono nella Echoing Forest dell'Otherside. Ogni consegna di 32 aggiunge 32 al totale degli Echo Log."
+command = "Aggiunge 32 al totale degli Echo Log"
