@@ -299,6 +299,20 @@ export const ko: Texts = {
     serverReason: (version) => `서버는 ${version} 버전을 사용합니다.`,
     serverNotPublished: (version) =>
       `서버가 알린 CosmioCraft ${version} 버전은 공개된 릴리스가 아니므로 아무것도 설치하지 않습니다.`,
+    back: (version) => `${version}(으)로 되돌리기`,
+    backReason: (version) => `${version}은(는) 마지막 업데이트 전의 버전입니다.`,
+    cancel: '취소',
+    changes: {
+      heading: (from, to) => `${from}에서 ${to}(으)로`,
+      added: (names) => `추가되는 모드: ${list(names)}`,
+      removed: (names) => `제거되는 모드: ${list(names)}`,
+      updated: (names) => `업데이트되는 모드: ${list(names)}`,
+      chaptersAdded: (titles) => `새 퀘스트 장: ${list(titles)}`,
+      chaptersRemoved: (titles) => `제거되는 퀘스트 장: ${list(titles)}`,
+      keysAdded: (labels) => `새 키: ${list(labels)}`,
+      more: (n) => `외 ${n}개`,
+      none: '모드, 퀘스트 장, 키는 그대로입니다.',
+    },
   },
 
   controls: {

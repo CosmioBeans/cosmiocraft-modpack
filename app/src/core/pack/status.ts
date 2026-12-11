@@ -14,6 +14,8 @@ export interface NewestRelease {
 export async function getPackStatus(
   settings: Settings,
   newest: () => Promise<NewestRelease>,
+  /** Whether the app's cache has a version's data, so the way back to it works offline. */
+  cached: (version: string) => Promise<boolean> = () => Promise.resolve(false),
 ): Promise<PackStatus> {
   const [installedPack, latest] = await Promise.all([
     settings.gameDir === null ? null : readInstalledPack(settings.gameDir),
@@ -36,6 +38,15 @@ export async function getPackStatus(
   const state =
     installed === null ? 'not-installed' : newer && problem === null ? 'update' : 'ready';
 
+  const previous = installed?.previous ?? null;
+  const back =
+    installed !== null &&
+    previous !== null &&
+    isNewer(installed.version, previous) &&
+    (await cached(previous))
+      ? previous
+      : null;
+
   return {
     state,
     installed,
@@ -43,5 +54,6 @@ export async function getPackStatus(
     latestProblem: problem,
     appMin: problem === 'needs-newer-app' ? latest.appMin : null,
     retryAt: problem === 'rate-limited' ? latest.retryAt : null,
+    back,
   };
 }

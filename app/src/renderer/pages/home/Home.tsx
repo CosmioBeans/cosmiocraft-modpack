@@ -1,8 +1,8 @@
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
 import styles from './Home.module.css';
 import { ServerPanel, useServerStatus } from './ServerPanel.tsx';
 import { WhatsNew } from './WhatsNew.tsx';
-import { checkRelease, getHelp } from '../../api.ts';
+import { checkRelease, getHelp, getPackChanges } from '../../api.ts';
 import { useAppData } from '../../AppData.ts';
 import { Button, TextButton } from '../../design/Button.tsx';
 import { cx } from '../../design/cx.ts';
@@ -13,7 +13,7 @@ import { useNavigation } from '../../shell/navigation.ts';
 import { useTexts } from '../../texts/index.tsx';
 import { releaseTroubleText } from '../../texts/release.ts';
 import { useRequest } from '../../useRequest.ts';
-import type { PackStatus, ReleaseCheck } from '../../../shared/types.ts';
+import type { PackChanges, PackStatus, ReleaseCheck } from '../../../shared/types.ts';
 
 /** The pack on the left, the server on the right. The server's answer also says which pack version it runs. */
 export function Home() {
@@ -30,10 +30,13 @@ export function Home() {
   );
 }
 
-/** The version the pack's one action installs, and why: the newest release, or the one the server runs. */
+/**
+ * The version the pack's one action installs, and why: the newest release, the one the server runs, or the one
+ * before the last update.
+ */
 interface Target {
   version: string;
-  reason: 'newest' | 'server';
+  reason: 'newest' | 'server' | 'back';
 }
 
 /** Whether a version is a published release; null until the core has said. */
@@ -57,6 +60,8 @@ function PackPanel({ serverPack }: { serverPack: string | null }) {
       ? serverPack
       : null;
   const release = useReleaseCheck(differs);
+  // The way back is offered, then asked for: the player sees what changes before it starts.
+  const [goingBack, setGoingBack] = useState(false);
 
   if (status === undefined) {
     if (pack.status === 'failed') {
@@ -81,9 +86,13 @@ function PackPanel({ serverPack }: { serverPack: string | null }) {
   const target: Target | null =
     forServer !== null
       ? { version: forServer, reason: 'server' }
-      : status.state === 'update' && status.latest !== null
-        ? { version: status.latest.version, reason: 'newest' }
-        : null;
+      : goingBack && status.back !== null
+        ? { version: status.back, reason: 'back' }
+        : status.state === 'update' && status.latest !== null
+          ? { version: status.latest.version, reason: 'newest' }
+          : null;
+  const offerBack =
+    status.back !== null && status.state === 'ready' && forServer === null && !goingBack;
 
   return (
     <section className={styles.pack}>
@@ -115,7 +124,29 @@ function PackPanel({ serverPack }: { serverPack: string | null }) {
           )}
         </dl>
       )}
-      <PackAction status={status} target={target} onChanged={pack.reload} />
+      <PackAction
+        status={status}
+        target={target}
+        onChanged={() => {
+          setGoingBack(false);
+          pack.reload();
+        }}
+        onCancel={() => {
+          setGoingBack(false);
+        }}
+      />
+      {target !== null && <Changes version={target.version} />}
+      {offerBack && status.back !== null && (
+        <div className={styles.back}>
+          <TextButton
+            onClick={() => {
+              setGoingBack(true);
+            }}
+          >
+            {t.home.back(status.back)}
+          </TextButton>
+        </div>
+      )}
       {differs !== null && release?.state === 'not-published' && (
         <p className={styles.note}>
           <Marker tone="warning" />
@@ -161,10 +192,13 @@ function PackAction({
   status,
   target,
   onChanged,
+  onCancel,
 }: {
   status: PackStatus;
   target: Target | null;
   onChanged: () => void;
+  /** Back from the way back, before it started. */
+  onCancel: () => void;
 }) {
   const t = useTexts();
   const { open } = useNavigation();
@@ -200,6 +234,12 @@ function PackAction({
           {target.reason === 'server' && (
             <span className={styles.reason}>{t.home.serverReason(target.version)}</span>
           )}
+          {target.reason === 'back' && (
+            <>
+              <span className={styles.reason}>{t.home.backReason(target.version)}</span>
+              <TextButton onClick={onCancel}>{t.home.cancel}</TextButton>
+            </>
+          )}
         </>
       ) : (
         <InstallView install={install} onCancel={install.reset} onRetry={update} />
@@ -227,4 +267,52 @@ function CrashNotice() {
       </TextButton>
     </p>
   );
+}
+
+/** Names listed before "and N more". */
+const SHOWN_NAMES = 12;
+
+/** What the target version changes, by name, from the cached data of both versions. */
+function Changes({ version }: { version: string }) {
+  const t = useTexts();
+  const load = useCallback(() => getPackChanges(version), [version]);
+  const request = useRequest(load, version);
+  const changes = request.status === 'ready' ? (request.value ?? null) : null;
+  if (changes?.to !== version) return null;
+  const c = t.home.changes;
+  const names = (all: string[]) =>
+    all.length > SHOWN_NAMES
+      ? [...all.slice(0, SHOWN_NAMES), c.more(all.length - SHOWN_NAMES)]
+      : all;
+  const lines = changeLines(changes)
+    .filter(([, list]) => list.length > 0)
+    .map(([kind, list]) => c[kind](names(list)));
+  return (
+    <div className={styles.changes}>
+      <h2 className={styles.changesHeading}>{c.heading(changes.from, changes.to)}</h2>
+      {lines.length === 0 ? (
+        <p className={styles.reason}>{c.none}</p>
+      ) : (
+        <ul>
+          {lines.map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+type ChangeKind =
+  'added' | 'removed' | 'updated' | 'chaptersAdded' | 'chaptersRemoved' | 'keysAdded';
+
+function changeLines(changes: PackChanges): [ChangeKind, string[]][] {
+  return [
+    ['added', changes.added],
+    ['removed', changes.removed],
+    ['updated', changes.updated.map((mod) => mod.name)],
+    ['chaptersAdded', changes.chaptersAdded],
+    ['chaptersRemoved', changes.chaptersRemoved],
+    ['keysAdded', changes.keysAdded],
+  ];
 }

@@ -309,6 +309,20 @@ export const ja: Texts = {
     serverReason: (version) => `サーバーは ${version} です。`,
     serverNotPublished: (version) =>
       `サーバーが示す CosmioCraft ${version} は公開されたリリースではないため、何もインストールしません。`,
+    back: (version) => `${version} に戻す`,
+    backReason: (version) => `${version} は前回の更新より前のバージョンです。`,
+    cancel: 'キャンセル',
+    changes: {
+      heading: (from, to) => `${from} から ${to} へ`,
+      added: (names) => `追加される Mod: ${list(names)}`,
+      removed: (names) => `削除される Mod: ${list(names)}`,
+      updated: (names) => `更新される Mod: ${list(names)}`,
+      chaptersAdded: (titles) => `新しいクエストの章: ${quoted(titles)}`,
+      chaptersRemoved: (titles) => `削除されるクエストの章: ${quoted(titles)}`,
+      keysAdded: (labels) => `新しいキー: ${quoted(labels)}`,
+      more: (n) => `ほか ${n} 件`,
+      none: 'Mod、クエストの章、キーは変わりません。',
+    },
   },
 
   controls: {

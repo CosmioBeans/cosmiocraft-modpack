@@ -393,7 +393,7 @@ function preview(plan: InstallPlan): InstallPreview {
     installedVersion: plan.installedVersion,
     extras: [...plan.extras],
     extraChoices,
-    files: plan.mods.toGet.length,
+    files: plan.mods.toGet.length - plan.reuse.size,
     downloadBytes: plan.downloadBytes,
     keep: plan.mods.keep.length,
     move: plan.mods.toMove.length,

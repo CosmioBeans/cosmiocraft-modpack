@@ -21,6 +21,7 @@ import type {
   LeftoverView,
   MemoryInfo,
   Outcome,
+  PackChanges,
   PackStatus,
   PerformanceCheck,
   PerformanceState,
@@ -57,6 +58,8 @@ export interface Requests {
   /** null forgets the address. */
   'settings:set-server-address': { args: [address: string | null]; result: Settings };
   'pack:status': { args: []; result: PackStatus };
+  /** What changes from the installed version to another; null when either one's data can't be had. */
+  'pack:changes': { args: [version: string]; result: PackChanges | null };
   /** Whether a pack version, such as the one the server runs, is a published release. */
   'pack:release': { args: [version: string]; result: ReleaseCheck };
   'server:status': { args: []; result: ServerStatus };
@@ -177,6 +180,7 @@ const CHANNEL_SET: Record<Channel, true> = {
   'settings:set-server-address': true,
   'pack:status': true,
   'pack:release': true,
+  'pack:changes': true,
   'server:status': true,
   'link:open': true,
   'keys:get': true,

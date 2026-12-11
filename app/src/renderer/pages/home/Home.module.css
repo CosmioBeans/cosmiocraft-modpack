@@ -61,6 +61,34 @@
   color: var(--text-2);
 }
 
+.back {
+  margin-top: 18px;
+}
+
+/* What an update changes, by name: a short heading and one line per kind of change. */
+.changes {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 40em;
+  margin-top: 24px;
+}
+
+.changesHeading {
+  font-size: var(--size-body);
+  font-weight: 700;
+}
+
+.changes ul {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  line-height: 1.5;
+}
+
 .note {
   display: flex;
   align-items: center;

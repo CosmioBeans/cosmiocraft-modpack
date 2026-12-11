@@ -5,6 +5,10 @@ import type { UserDirs } from './game/folders.ts';
 import type { SystemProbe } from './game/running.ts';
 import type { Http } from './http.ts';
 import type { Log } from './log.ts';
+import { packChanges } from './pack/changes.ts';
+import type { PackData } from './pack/data.ts';
+import { readInstalledPack } from './pack/installed.ts';
+import { PACK_TAG } from './pack/releases.ts';
 import { toRelease, type LatestPack, type PackSource } from './pack/source.ts';
 import { getPackStatus } from './pack/status.ts';
 import { RequestError } from './request-error.ts';
@@ -123,6 +127,17 @@ export function createService(parts: ServiceParts): Handlers {
     return running;
   }
 
+  /** A version's data: the cache's copy first, then the newest release's, then GitHub. Null when none can be had. */
+  async function versionData(version: string): Promise<PackData | null> {
+    const cached = await parts.packSource.loadCached(version);
+    if (cached !== null) return cached;
+    const newest = (await newestPack()).data;
+    if (newest?.release.version === version) return newest;
+    // forVersion may answer with the newest cached version instead, which is no use here.
+    const data = await packData.forVersion(version);
+    return data?.release.version === version ? data : null;
+  }
+
   return {
     'app:info': () => Promise.resolve(appInfo),
     ...appUpdateHandlers(parts.appUpdate, tasks, log),
@@ -151,15 +166,33 @@ export function createService(parts: ServiceParts): Handlers {
     'pack:status': async () => {
       // A server list change that waited for the game to close goes in now, if it can.
       await game.putWaitingServer();
-      return await getPackStatus(settings.current, async () => {
-        const latest = await newestPack();
-        return {
-          release: latest.release === null ? null : toRelease(latest.release),
-          problem: latest.problem,
-          appMin: latest.appMin,
-          retryAt: latest.retryAt,
-        };
-      });
+      return await getPackStatus(
+        settings.current,
+        async () => {
+          const latest = await newestPack();
+          return {
+            release: latest.release === null ? null : toRelease(latest.release),
+            problem: latest.problem,
+            appMin: latest.appMin,
+            retryAt: latest.retryAt,
+          };
+        },
+        async (version) => (await parts.packSource.loadCached(version)) !== null,
+      );
+    },
+
+    'pack:changes': async (version) => {
+      if (typeof version !== 'string' || !PACK_TAG.test(`v${version}`)) {
+        throw new RequestError(`Not a pack version: ${JSON.stringify(version)}`);
+      }
+      const { gameDir } = settings.current;
+      const installed = gameDir === null ? null : await readInstalledPack(gameDir);
+      if (installed === null || installed.version === version) return null;
+      const [before, after] = await Promise.all([
+        versionData(installed.version),
+        versionData(version),
+      ]);
+      return before === null || after === null ? null : packChanges(before, after);
     },
 
     'pack:release': (version) => checkRelease(parts.packSource, version),

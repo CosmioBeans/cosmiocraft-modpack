@@ -314,6 +314,20 @@ export const ru: Texts = {
     serverReason: (version) => `На сервере ${version}.`,
     serverNotPublished: (version) =>
       `Сервер сообщает о CosmioCraft ${version}, но такой выпуск не опубликован, поэтому ничего не устанавливается.`,
+    back: (version) => `Вернуться к ${version}`,
+    backReason: (version) => `Версия ${version} стояла до последнего обновления.`,
+    cancel: 'Отмена',
+    changes: {
+      heading: (from, to) => `С ${from} на ${to}`,
+      added: (names) => `Добавленные моды: ${list(names)}`,
+      removed: (names) => `Удалённые моды: ${list(names)}`,
+      updated: (names) => `Обновлённые моды: ${list(names)}`,
+      chaptersAdded: (titles) => `Новые главы заданий: ${list(titles)}`,
+      chaptersRemoved: (titles) => `Удалённые главы заданий: ${list(titles)}`,
+      keysAdded: (labels) => `Новые клавиши: ${list(labels)}`,
+      more: (n) => `ещё ${n}`,
+      none: 'Моды, главы заданий и клавиши остаются прежними.',
+    },
   },
 
   controls: {

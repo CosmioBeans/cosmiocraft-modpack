@@ -305,6 +305,20 @@ export const en = {
     serverReason: (version: string) => `The server runs ${version}.`,
     serverNotPublished: (version: string) =>
       `The server reports CosmioCraft ${version}, which is not a published release, so nothing is installed for it.`,
+    back: (version: string) => `Back to ${version}`,
+    backReason: (version: string) => `${version} is the version before the last update.`,
+    cancel: 'Cancel',
+    changes: {
+      heading: (from: string, to: string) => `From ${from} to ${to}`,
+      added: (names: string[]) => `Mods added: ${list(names)}`,
+      removed: (names: string[]) => `Mods removed: ${list(names)}`,
+      updated: (names: string[]) => `Mods updated: ${list(names)}`,
+      chaptersAdded: (titles: string[]) => `New quest chapters: ${list(titles)}`,
+      chaptersRemoved: (titles: string[]) => `Quest chapters removed: ${list(titles)}`,
+      keysAdded: (labels: string[]) => `New keys: ${list(labels)}`,
+      more: (n: number) => `${n} more`,
+      none: 'The mods, quest chapters and keys stay the same.',
+    },
   },
 
   controls: {

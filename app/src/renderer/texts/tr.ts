@@ -295,6 +295,20 @@ export const tr: Texts = {
     serverReason: (version) => `Sunucu ${version} kullanıyor.`,
     serverNotPublished: (version) =>
       `Sunucu CosmioCraft ${version} bildiriyor; bu yayımlanmış bir sürüm değil, bu yüzden onun için hiçbir şey yüklenmiyor.`,
+    back: (version) => `${version} sürümüne dön`,
+    backReason: (version) => `${version}, son güncellemeden önceki sürüm.`,
+    cancel: 'İptal',
+    changes: {
+      heading: (from, to) => `${from} sürümünden ${to} sürümüne`,
+      added: (names) => `Eklenen modlar: ${list(names)}`,
+      removed: (names) => `Kaldırılan modlar: ${list(names)}`,
+      updated: (names) => `Güncellenen modlar: ${list(names)}`,
+      chaptersAdded: (titles) => `Yeni görev bölümleri: ${list(titles)}`,
+      chaptersRemoved: (titles) => `Kaldırılan görev bölümleri: ${list(titles)}`,
+      keysAdded: (labels) => `Yeni tuşlar: ${list(labels)}`,
+      more: (n) => `${n} tane daha`,
+      none: 'Modlar, görev bölümleri ve tuşlar aynı kalıyor.',
+    },
   },
 
   controls: {

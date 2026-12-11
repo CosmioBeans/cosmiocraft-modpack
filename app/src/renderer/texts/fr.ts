@@ -321,6 +321,20 @@ export const fr: Texts = {
     serverReason: (version) => `Le serveur utilise la ${version}.`,
     serverNotPublished: (version) =>
       `Le serveur indique CosmioCraft ${version}, qui n'est pas une version publiée\u00a0: rien n'est installé pour elle.`,
+    back: (version) => `Revenir à la ${version}`,
+    backReason: (version) => `La ${version} est la version d'avant la dernière mise à jour.`,
+    cancel: 'Annuler',
+    changes: {
+      heading: (from, to) => `De la ${from} à la ${to}`,
+      added: (names) => `Mods ajoutés\u00a0: ${list(names)}`,
+      removed: (names) => `Mods retirés\u00a0: ${list(names)}`,
+      updated: (names) => `Mods mis à jour\u00a0: ${list(names)}`,
+      chaptersAdded: (titles) => `Nouveaux chapitres de quêtes\u00a0: ${list(titles)}`,
+      chaptersRemoved: (titles) => `Chapitres de quêtes retirés\u00a0: ${list(titles)}`,
+      keysAdded: (labels) => `Nouvelles touches\u00a0: ${list(labels)}`,
+      more: (n) => plural(n, `${n} autre`, `${n} autres`),
+      none: 'Les mods, les chapitres de quêtes et les touches restent les mêmes.',
+    },
   },
 
   controls: {

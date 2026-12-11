@@ -315,6 +315,20 @@ export const de: Texts = {
     serverReason: (version) => `Der Server läuft mit ${version}.`,
     serverNotPublished: (version) =>
       `Der Server meldet CosmioCraft ${version}. Diese Version ist kein veröffentlichtes Release, daher wird nichts dafür installiert.`,
+    back: (version) => `Zurück zu ${version}`,
+    backReason: (version) => `${version} ist die Version vor dem letzten Update.`,
+    cancel: 'Abbrechen',
+    changes: {
+      heading: (from, to) => `Von ${from} zu ${to}`,
+      added: (names) => `Neue Mods: ${list(names)}`,
+      removed: (names) => `Entfernte Mods: ${list(names)}`,
+      updated: (names) => `Aktualisierte Mods: ${list(names)}`,
+      chaptersAdded: (titles) => `Neue Quest-Kapitel: ${list(titles)}`,
+      chaptersRemoved: (titles) => `Entfernte Quest-Kapitel: ${list(titles)}`,
+      keysAdded: (labels) => `Neue Tasten: ${list(labels)}`,
+      more: (n) => `${n} weitere`,
+      none: 'Mods, Quest-Kapitel und Tasten bleiben gleich.',
+    },
   },
 
   controls: {

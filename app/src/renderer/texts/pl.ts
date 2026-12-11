@@ -321,6 +321,20 @@ export const pl: Texts = {
     serverReason: (version) => `Serwer działa na ${version}.`,
     serverNotPublished: (version) =>
       `Serwer podaje CosmioCraft ${version}, a ta wersja nie jest opublikowanym wydaniem, więc nic nie zostanie zainstalowane.`,
+    back: (version) => `Wróć do ${version}`,
+    backReason: (version) => `${version} to wersja sprzed ostatniej aktualizacji.`,
+    cancel: 'Anuluj',
+    changes: {
+      heading: (from, to) => `Z ${from} na ${to}`,
+      added: (names) => `Dodane mody: ${list(names)}`,
+      removed: (names) => `Usunięte mody: ${list(names)}`,
+      updated: (names) => `Zaktualizowane mody: ${list(names)}`,
+      chaptersAdded: (titles) => `Nowe rozdziały zadań: ${list(titles)}`,
+      chaptersRemoved: (titles) => `Usunięte rozdziały zadań: ${list(titles)}`,
+      keysAdded: (labels) => `Nowe klawisze: ${list(labels)}`,
+      more: (n) => `jeszcze ${n}`,
+      none: 'Mody, rozdziały zadań i klawisze pozostają bez zmian.',
+    },
   },
 
   controls: {

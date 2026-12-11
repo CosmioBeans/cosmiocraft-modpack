@@ -287,6 +287,20 @@ export const zhHans: Texts = {
     serverReason: (version) => `服务器运行 ${version}。`,
     serverNotPublished: (version) =>
       `服务器报告的 CosmioCraft ${version} 不是已发布的版本，因此不会为它安装任何内容。`,
+    back: (version) => `回到 ${version}`,
+    backReason: (version) => `${version} 是上次更新之前的版本。`,
+    cancel: '取消',
+    changes: {
+      heading: (from, to) => `从 ${from} 到 ${to}`,
+      added: (names) => `新增模组：${list(names)}`,
+      removed: (names) => `移除的模组：${list(names)}`,
+      updated: (names) => `更新的模组：${list(names)}`,
+      chaptersAdded: (titles) => `新任务章节：${quoted(titles)}`,
+      chaptersRemoved: (titles) => `移除的任务章节：${quoted(titles)}`,
+      keysAdded: (labels) => `新按键：${quoted(labels)}`,
+      more: (n) => `还有 ${n} 个`,
+      none: '模组、任务章节和按键都保持不变。',
+    },
   },
 
   controls: {

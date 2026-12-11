@@ -103,6 +103,11 @@ export interface PackStatus {
   appMin: string | null;
   /** For 'rate-limited': when GitHub takes requests again (ms since 1970), if it says. */
   retryAt: number | null;
+  /**
+   * The version the last update replaced, when it is older than the installed one and the app's cache has its
+   * data: the way back to it.
+   */
+  back: string | null;
 }
 
 export type ServerProblem = 'not-found' | 'no-answer' | 'refused' | 'bad-reply';
@@ -129,6 +134,21 @@ export type ServerStatus =
       day: number | null;
     }
   | { state: 'offline'; address: string; problem: ServerProblem };
+
+/** What changes from the installed version to another, by name, for Home to show before it is installed. */
+export interface PackChanges {
+  from: string;
+  to: string;
+  /** Mods players have, by name. */
+  added: string[];
+  removed: string[];
+  updated: { name: string; from: string; to: string }[];
+  /** Quest chapters by title; empty when either version's chapters aren't known. */
+  chaptersAdded: string[];
+  chaptersRemoved: string[];
+  /** Keys in the layout that the installed version doesn't have, by label. */
+  keysAdded: string[];
+}
 
 /** Whether a pack version is a published release: the server may run one that isn't. */
 export type ReleaseCheck =

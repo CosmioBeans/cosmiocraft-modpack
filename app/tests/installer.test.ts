@@ -505,6 +505,40 @@ describe('an update and a repair', () => {
     expect(await findModBackups(rig.game)).toEqual(['mods-2026-12-07_09-00-00']);
   });
 
+  it('goes back to the previous version with the mods from the newest backup', async () => {
+    const rig = await Rig.make();
+    await rig.write(rig.profilesFile, '{"profiles":{}}');
+    const first = rig.pack;
+    await rig.install(rig.request('official', { extras: [] }));
+    rig.pack = makePack('1.1.0', [
+      { slug: 'alpha', text: 'alpha v2' },
+      { slug: 'beta', text: 'beta v1' },
+    ]);
+    rig.now = new Date(2026, 11, 6, 9, 0, 0);
+    await rig.install(rig.request('official', { extras: null }));
+    expect(await list(join(rig.game, 'backups', 'mods-2026-12-06_09-00-00'))).toEqual([
+      'alpha.jar',
+    ]);
+
+    // Back to 1.0.0: alpha v1 comes from the backup, without a download; the backup keeps its copy.
+    rig.pack = first;
+    rig.now = new Date(2026, 11, 7, 9, 0, 0);
+    const before = rig.web.requests.length;
+    const env = rig.env();
+    const plan = await planInstall(env, rig.request('official', { extras: null }));
+    expect(plan.kind).toBe('update');
+    expect([...plan.reuse.keys()]).toEqual(['alpha.jar']);
+    expect(plan.downloadBytes).toBe(0);
+    const result = await runInstall(env, plan);
+    expect(rig.web.requests.slice(before).filter((url) => url.endsWith('.jar'))).toEqual([]);
+    expect(await readFile(join(rig.mods, 'alpha.jar'), 'utf8')).toBe('alpha v1');
+    expect(result.check.missing).toEqual([]);
+    expect(await readInstallerState(rig.game)).toMatchObject({
+      version: '1.0.0',
+      previous: '1.1.0',
+    });
+  });
+
   it('keeps older mod backups the Trash refuses, for the next install to try again', async () => {
     const game = await tempFolder();
     for (const name of ['mods-2026-12-01_09-00-00', 'mods-2026-12-02_09-00-00']) {
