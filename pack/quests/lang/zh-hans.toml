@@ -1,0 +1,3187 @@
+# The quest book in Simplified Chinese (zh_cn). Neutral written Chinese that never addresses the reader (no 你, 您,
+# 我们 or 请): steps as plain task statements, descriptions as plain statements. Item, block and mob names as the game
+# shows them in Chinese; names the game has only in English stay in English, as the game spells them.
+# tools/build-quests.py explains the format; a text left out shows in English.
+#
+# Terms: quest: 任务 ... quest book: 任务书 ... chapter: 章节 ... party: 队伍 ... reward: 奖励 ... claim a reward: 领取
+#   submit: 提交 ... claim land: 认领 ... loot: 战利品 ... boss: Boss ... mob: 生物 ... advancement: 进度
+#   dungeon: 地牢 ... bounty (Bountiful): 悬赏 ... supply run: 物资交付
+
+title = "CosmioCraft"
+
+[group]
+start = "新手入门"
+survival = "生存"
+home = "居家生活"
+exploration = "探索"
+dimensions = "其他世界"
+mods = "大型模组"
+ongoing = "总有事可做"
+
+
+[chapter.welcome]
+title = "欢迎"
+subtitle = "从这里开始：任务书、队伍和整合包各种辅助功能的用法"
+
+[quest.welcome.welcome]
+title = "欢迎来到 CosmioCraft"
+subtitle = "先读这一篇"
+text = [
+  "本书介绍整个整合包：每个模组都有一个章节或几个任务。",
+  "按 Alt+J，或点击物品栏里的任务书按钮即可打开。",
+  "",
+  "做到任务要求的事，任务就会自动完成。然后领取奖励。",
+  "进度在队伍内共享，奖励则由每位玩家各自领取。",
+  "“总有事可做”下的章节会一次又一次地重新开放。",
+]
+check = "已阅读"
+
+[quest.welcome.party]
+title = "加入队伍"
+text = [
+  "在队伍界面创建或加入队伍：Alt+'（或 /ftbteams）。",
+  "队伍共享任务进度，队伍认领的土地能保护每位成员的建筑。",
+]
+check = "已加入队伍（或单人游戏）"
+
+[quest.welcome.claim]
+title = "认领基地"
+text = [
+  "按 ' 打开认领菜单，或直接在世界地图（M）上认领区块。",
+  "在已认领的区块里，只有认领者和其队伍能建造或打开箱子。",
+]
+check = "已认领基地周围的区块"
+
+[quest.welcome.map]
+title = "认路"
+text = [
+  "M 打开世界地图。U 列出所有路径点，Alt+U 新建一个路径点。",
+  "在基地设一个路径点，就总能找到回家的路。",
+]
+check = "已在家设好路径点"
+
+[quest.welcome.look_it_up]
+title = "查一查"
+text = [
+  "物品栏旁边的物品列表是 JEI：对物品按 R 查看配方，按 U 查看用途。",
+  "Jade 会显示准星所指方块或生物的名称。AppleSkin 会显示一种食物能恢复多少饥饿值。",
+  "鼠标悬停在附魔书上，可以看到每种附魔的作用。",
+]
+check = "已查过一个配方"
+
+[quest.welcome.talk]
+title = "打个招呼"
+text = [
+  "近距离语音聊天：按住 Z 说话，V 打开语音菜单，N 静音麦克风。",
+  "轻按 X 可为朋友标记一个位置；按住 X 打开标记轮盘。",
+]
+check = "已和朋友说过话或给朋友标记过位置"
+
+[quest.welcome.emotes]
+title = "挥手致意"
+text = [
+  "Emotecraft 的表情轮盘能播放周围所有人都看得到的表情动作。它的按键在“选项 > 按键控制”里。",
+  "Quark 在聊天界面的一个按钮后面还藏着几个表情动作。",
+]
+check = "已向别人挥过手"
+
+[quest.welcome.carry]
+title = "Carry On"
+text = [
+  "双手空着时，潜行并右键点击箱子（或小动物），即可把它连同里面的东西一起抱起。",
+  "再次右键点击即可放下。搬家从此轻松多了。",
+]
+check = "已搬过一个装满东西的箱子"
+
+[quest.welcome.timber]
+title = "顺山倒"
+text = [
+  "砍掉树最底下的原木，整棵树就会一下子倒下。",
+  "潜行时砍伐则只取一块原木。",
+]
+
+[quest.welcome.veinmine]
+title = "连锁采矿"
+text = [
+  "给镐附上连锁采矿魔咒：可从附魔台、图书管理员或战利品中获得。",
+  "之后挖掉一块矿石，整条矿脉都会一起被挖掉。",
+]
+check = "镐上已有连锁采矿"
+
+[chapter.stone_age]
+title = "最初的日子"
+subtitle = "从徒手撸树到挖到钻石"
+
+[quest.stone_age.wood]
+title = "木头与工作台"
+text = "原木可以合成木板，木板可以合成工作台。一切从这里开始。"
+
+[quest.stone_age.stone_tools]
+title = "石器时代"
+text = "把木镐换成石镐。"
+
+[quest.stone_age.bed]
+title = "睡上一觉"
+text = "三块羊毛和三块木板可以合成一张床。在床上睡觉会设置重生点，并跳过夜晚。"
+
+[quest.stone_age.torches]
+title = "照亮道路"
+text = "怪物会在黑暗中生成。煤炭（或木炭）和木棍可以合成火把。"
+
+[quest.stone_age.iron]
+title = "来硬的"
+text = "在熔炉里冶炼粗铁。"
+
+[quest.stone_age.iron_tools]
+title = "这不是铁镐么？"
+
+[quest.stone_age.armor]
+title = "整装上阵"
+text = "任意一件铁盔甲。"
+
+[quest.stone_age.shield]
+title = "坚守阵线"
+text = "盾牌能挡住箭矢、苦力怕的爆炸，以及剑击的大部分伤害。"
+
+[quest.stone_age.bucket]
+title = "热腾腾的"
+text = "用铁桶装满熔岩。既能当好几天的燃料，也能做成护城河。"
+
+[quest.stone_age.obsidian]
+title = "冰桶挑战"
+text = "水浇在静止的熔岩上会形成黑曜石。一座下界传送门需要十块。"
+
+[quest.stone_age.diamonds]
+title = "钻石"
+text = "往深处挖。钻石在远低于海平面的地方最常见。"
+
+[quest.stone_age.enchant]
+title = "附魔师"
+text = "附魔台需要书、钻石和黑曜石。周围摆上书架，能得到更好的附魔。"
+
+[quest.stone_age.diamond_gear]
+title = "钻石护体"
+text = "任意一件钻石盔甲。面对外面的世界，已经准备就绪。"
+loot_title = "铁匠的箱子"
+
+[chapter.farming_food]
+title = "农业与食物"
+subtitle = "作物、动物和 Farmer's Delight 烹饪"
+
+[quest.farming_food.seeds]
+title = "开荒垦地"
+text = "种下任意一种种子。先用锄把水边的泥土耕好。"
+
+[quest.farming_food.bread]
+title = "每日面包"
+
+[quest.farming_food.breed]
+title = "孩子从哪儿来？"
+text = "用两只动物爱吃的食物让它们繁殖。"
+
+[quest.farming_food.fish]
+title = "腥味十足的生意"
+text = "用钓鱼竿钓上一条鱼。"
+
+[quest.farming_food.honey]
+title = "与蜂共舞"
+text = "在蜂巢或蜂箱下方放一堆营火让蜜蜂平静下来，然后收集蜂蜜或蜜脾。"
+
+[quest.farming_food.wild_crops]
+title = "野生作物"
+text = [
+  "Farmer's Delight 在世界各地藏有野生卷心菜、番茄灌木、野生洋葱和野生稻米。",
+  "破坏一株即可获得能种植的种子。",
+]
+
+[quest.farming_food.knife]
+title = "锋利的刀"
+text = "刀可以从草丛中收获草秆，还能把食物切成片。"
+
+[quest.farming_food.cutting_board]
+title = "备料就位"
+text = "把食物放在砧板上，再对它使用刀。"
+
+[quest.farming_food.straw]
+title = "收割草秆"
+text = "用刀割高草丛或小麦即可获得草秆。"
+
+[quest.farming_food.cooking_pot]
+title = "锅里有好东西"
+text = "厨锅能做汤、炖菜和各种菜肴。要把它放在营火或炉灶之类的热源上。"
+
+[quest.farming_food.skillet]
+title = "滋滋作响"
+text = "煎锅放在热源上就能烹饪，拿来当武器也不错。"
+
+[quest.farming_food.rice]
+title = "水田"
+text = "稻米生长在浅水中。"
+
+[quest.farming_food.tomato_rope]
+title = "顺绳而上"
+text = "番茄会沿着上方放置的绳子向上攀爬。收获一株长在绳子上的番茄。"
+
+[quest.farming_food.compost]
+title = "沃土"
+text = "有机堆肥会慢慢变成沃土，沃土能促进其上任何作物的生长。"
+
+[quest.farming_food.colonies]
+title = "蘑菇菌落"
+text = "在沃土上种下蘑菇，它们会长成可以收获的菌落。"
+
+[quest.farming_food.nourishing]
+title = "暖心饭菜"
+text = "吃一份能提供滋养效果的菜肴。"
+
+[quest.farming_food.feast]
+title = "队伍盛宴"
+text = "放置一份盛宴（比如烤鸡或蜜汁火腿），然后分给众人。"
+
+[quest.farming_food.all_crops]
+title = "园艺好手"
+text = "种遍 Farmer's Delight 认得的每一种作物。"
+
+[quest.farming_food.master_chef]
+title = "大厨"
+text = "吃遍 Farmer's Delight 提供的每一道菜肴。"
+
+[quest.farming_food.balanced_diet]
+title = "均衡饮食"
+text = "吃遍所有能吃的东西。没错，连蜘蛛眼也算。"
+
+[quest.farming_food.rd_cotton]
+title = "棉花"
+text = [
+  "Rustic Delight 加入了棉花、甜椒和咖啡。",
+  "野生棉花生长在森林中。一个棉花可以合成线，三个合成纸，四个合成粗布。",
+]
+
+[quest.farming_food.rd_peppers]
+title = "甜椒"
+text = [
+  "野生甜椒生长在丛林中，共有三种。",
+  "甜椒种子长出绿、黄、红甜椒；淡色甜椒种子长出橙、粉、白甜椒；暗色甜椒种子长出黑、蓝、紫甜椒。",
+]
+
+[quest.farming_food.rd_coffee_beans]
+title = "咖啡豆"
+text = "野生咖啡生长在丛林中。咖啡豆可以直接种下。"
+
+[chapter.building]
+title = "建筑"
+subtitle = "方块、配色，以及打造出自己的风格"
+
+[quest.building.stone_bricks]
+title = "像样的墙"
+text = "把圆石冶炼成石头，再合成石砖。"
+
+[quest.building.glass]
+title = "让光照进来"
+
+[quest.building.bricks]
+title = "砌砖"
+text = "河流和沼泽里的黏土，烧制成红砖。"
+
+[quest.building.lanterns]
+title = "灯笼"
+
+[quest.building.scaffolding]
+title = "步步高升"
+text = "用竹子和线做成脚手架。往高处搭，再打掉最底下的那块，就能把整座拆下来。"
+
+[quest.building.copper]
+title = "铜屋顶"
+text = "铜会随着时间慢慢变绿。用蜜脾给它涂蜡即可保持原来的颜色。"
+
+[quest.building.terracotta]
+title = "釉面花砖"
+
+[quest.building.exotic_wood]
+title = "异域木材"
+text = [
+  "Biomes O' Plenty 的树木带来了新木材：冷杉、红木、Maple、蓝花楹、柳木、桃花心木等等。",
+  "冷杉最容易找到，生长在冷杉针叶林中。",
+]
+
+[quest.building.bop_flowers]
+title = "花箱"
+text = "Biomes O' Plenty 的花有原版没有的颜色。"
+
+[quest.building.kitchen]
+title = "像样的厨房"
+text = "Farmer's Delight 的橱柜、炉灶和粗布毯。"
+
+[quest.building.sherds]
+title = "精修细补"
+text = "用刷子刷可疑的沙子或可疑的沙砾获得陶片，再用四块陶片合成一个饰纹陶罐。"
+
+[quest.building.chiselled_books]
+title = "书的力量"
+text = "用红石比较器读取雕纹书架发出的信号。"
+
+[quest.building.home]
+title = "温馨的家"
+text = [
+  "建造一个全队都认为已经完工的家：床、储物、厨房、农田。",
+  "然后一起勾选完成。",
+]
+check = "队伍的家已建成"
+
+[chapter.storage_travel]
+title = "存储与旅行"
+subtitle = "背包、传送石碑和四处移动"
+
+[quest.storage_travel.chests]
+title = "找个地方放东西"
+
+[quest.storage_travel.backpack]
+title = "背包"
+text = [
+  "Sophisticated Backpacks 的背包：可以背在背上，也可以拿在手里。按 B 打开。",
+  "升级放在背包侧边的槽位里。",
+]
+
+[quest.storage_travel.upgrade_base]
+title = "空白升级"
+text = "所有背包升级都从空白升级做起。"
+
+[quest.storage_travel.pickup]
+title = "统统捡起"
+text = "拾取升级会把物品直接收进背包。"
+
+[quest.storage_travel.magnet]
+title = "磁铁"
+text = "把附近的物品（和经验）吸过来。"
+
+[quest.storage_travel.feeding]
+title = "零食时间"
+text = "饥饿时会自动吃背包里的食物。"
+
+[quest.storage_travel.crafting]
+title = "随身合成"
+
+[quest.storage_travel.iron_backpack]
+title = "铁制背包"
+text = "在合成方格中升级背包：更多槽位，更多升级槽。"
+
+[quest.storage_travel.gold_backpack]
+title = "金制背包"
+
+[quest.storage_travel.diamond_backpack]
+title = "钻石背包"
+
+[quest.storage_travel.netherite_backpack]
+title = "下界合金背包"
+text = "不怕火烧，而且是所有背包中最大的。"
+
+[quest.storage_travel.stack_upgrade]
+title = "更大的堆叠"
+
+[quest.storage_travel.ender_chest]
+title = "口袋维度"
+text = "末影箱无论放在哪里，打开的都是同一个物品栏。"
+
+[quest.storage_travel.waystone]
+title = "传送石碑"
+text = [
+  "许多村庄里都立着传送石碑。右键点击即可激活。",
+  "之后从任意一座传送石碑都能前往每一座已激活的传送石碑。",
+]
+check = "已激活一座传送石碑"
+
+[quest.storage_travel.warp_stone]
+title = "传送石"
+text = "传送石能从任何地方前往任意一座已激活的传送石碑。"
+
+[quest.storage_travel.own_waystone]
+title = "自家的传送石碑"
+text = "合成一座传送石碑，放在基地里。"
+
+[quest.storage_travel.sharestone]
+title = "队伍网络"
+text = "同色的共享石碑彼此相连，所有人都能使用。"
+
+[quest.storage_travel.return_scroll]
+title = "回城"
+text = "返回卷轴会把持有者送回上一座传送石碑。"
+
+[quest.storage_travel.rails]
+title = "全体上车"
+text = "动力铁轨让矿车保持前进。"
+
+[quest.storage_travel.sleeping_bag]
+title = "睡袋"
+text = [
+  "Comforts：路上用的床。潜行时使用即可放下，睡一觉后再收起来。",
+  "任何颜色都能用来睡觉；这个任务要的是白色的。血月期间依然无法入睡。",
+]
+
+[quest.storage_travel.hammock]
+title = "吊床"
+text = [
+  "吊床用来在白天睡觉。",
+  "把它挂在一对绳与钉之间，两端各一个。",
+]
+
+[quest.storage_travel.saddle]
+title = "备好鞍"
+text = "鞍可以在地牢和村庄的箱子里找到，也能通过钓鱼和交易获得。"
+
+[quest.storage_travel.boat_goat]
+title = "羊帆起航"
+
+[quest.storage_travel.storage_chest]
+title = "Sophisticated Storage 箱子"
+text = [
+  "用木板围住拉杆即可合成 Sophisticated Storage 箱子；若拉杆上下两格换成台阶，则得到木桶。升级放进它们的升级槽，和背包一样。",
+  "基础升级能把原版箱子或木桶变成对应的 Sophisticated Storage 版本。",
+]
+
+[quest.storage_travel.storage_tiers]
+title = "存储等级"
+text = [
+  "等级升级能把已放置的箱子或木桶提升到更高的等级：铜、铁、金、钻石和下界合金。",
+  "箱子或木桶也能在合成方格中升级：外圈围上八个铁锭，然后是金锭，再然后是钻石；下界合金只需一个下界合金锭。",
+]
+
+[quest.storage_travel.storage_stack]
+title = "堆叠升级"
+text = [
+  "存储升级使用 Sophisticated Storage 自己的升级基板。大多数升级可以在合成方格中转换成背包版本，也能再转换回来。",
+  "堆叠升级T1 能让每个槽位的容量翻倍。",
+]
+
+[quest.storage_travel.storage_hopper]
+title = "漏斗升级"
+text = "从上方的方块抽取物品，并推入下方的方块。"
+
+[quest.storage_travel.storage_controller]
+title = "存储控制器"
+text = [
+  "控制器把一组相连的箱子和木桶合并成一个存储：可以直接往里存放，也可以用管道输入和输出物品。",
+  "存储连接器能填补这组箱子之间的空隙。存储链接用存储工具设置后，能连接另一组独立的箱子。",
+]
+
+[chapter.gear_combat]
+title = "装备与战斗"
+subtitle = "Better Combat、Simply Swords、Artifacts 以及其余随身装备"
+
+[quest.gear_combat.swing]
+title = "挥起来"
+text = [
+  "Better Combat 让每种武器都有自己的挥砍动作和连招。持续点击即可串成连招。",
+  "双手武器能横扫前方的一切。",
+]
+
+[quest.gear_combat.pick_a_weapon]
+title = "挑选武器"
+text = [
+  "Simply Swords 有武士刀、矛、长柄刀、长柄镰、巨锤、双头剑等等。",
+  "多试几把。这个任务需要一把铁武士刀和一把铁矛。",
+]
+
+[quest.gear_combat.diamond_weapon]
+title = "重击手"
+
+[quest.gear_combat.netherite_weapon]
+title = "下界合金之刃"
+text = "在锻造台上用下界合金升级锻造模板升级钻石武器。"
+
+[quest.gear_combat.runic]
+title = "符文之力"
+text = "符文石板能在锻造台上为武器附上一种随机的魔法能力。"
+
+[quest.gear_combat.unique]
+title = "有名字的武器"
+text = [
+  "独特武器（金色名称）藏在地牢和结构的箱子里，每把都有自己的能力。",
+  "按 C 使用武器能力。“收藏”章节会记录找到的每一把。",
+]
+loot_title = "一个地牢箱子的战利品"
+
+[quest.gear_combat.bow]
+title = "瞄准目标"
+
+[quest.gear_combat.crossbow]
+title = "扣下悬刀"
+
+[quest.gear_combat.artifact]
+title = "Artifacts"
+text = [
+  "Artifacts 是箱子里的魔法饰品：跑鞋、幸运围巾、夜视仪……",
+  "有些箱子会反咬一口：宝箱怪就藏在其中。按 G 打开饰品栏。",
+]
+loot_title = "一个废弃矿井箱子的战利品"
+
+[quest.gear_combat.bookshelves]
+title = "图书馆"
+text = "附魔台周围放上十五个书架，就能解锁最好的附魔。"
+
+[quest.gear_combat.anvil]
+title = "修理"
+text = "铁砧可以修理装备，也能合并附魔书。"
+
+[quest.gear_combat.trim]
+title = "旧貌锻新颜"
+text = "盔甲纹饰锻造模板来自世界各地的结构。"
+
+[quest.gear_combat.totem]
+title = "超越生死"
+text = "唤魔者会掉落不死图腾。手持一个，就能抵挡一次死亡。"
+
+[quest.gear_combat.trident]
+title = "抖包袱"
+text = "溺尸有时会拿着三叉戟。"
+
+[quest.gear_combat.monsters_hunted]
+title = "资深怪物猎人"
+text = "击杀每一种原版敌对怪物各一只。"
+
+[chapter.decoration]
+title = "家具与装饰"
+subtitle = "椅子、厨房、窗户、屋顶，以及原版方块的新样式"
+
+[quest.decoration.start]
+title = "布置成家"
+text = [
+  "四个家具模组（Handcrafted、Macaw's Furniture、Windows 和 Roofs、Another Furniture），Chipped 的",
+  "工作台为原版方块提供新样式，还有 Amendments 的各种小细节。",
+  "",
+  "大多数家具都有各种木材的版本。这些任务要求橡木的；建造时用什么木材都可以。",
+  "要查看某个模组的全部物品，可在 JEI 的搜索框里输入 @ 加模组名：@handcrafted、@macaw、@another。",
+]
+check = "开始装饰"
+
+[quest.decoration.hc_seat]
+title = "入座"
+text = "Handcrafted 的椅子和桌子。右键点击椅子即可坐下。"
+
+[quest.decoration.hc_couch]
+title = "客厅"
+
+[quest.decoration.hc_bedroom]
+title = "卧室"
+text = "一张精致床，再配一个床头柜。"
+
+[quest.decoration.hc_kitchen]
+title = "厨台空间"
+
+[quest.decoration.hc_crockery]
+title = "摆好餐桌"
+text = "盘子和杯子可以摆在桌子和厨台上。"
+
+[quest.decoration.mcw_furniture]
+title = "书房"
+text = "Macaw's Furniture：各种木材的衣柜、书桌、抽屉和书架。"
+
+[quest.decoration.mcw_kitchen]
+title = "整体厨房"
+
+[quest.decoration.mcw_windows]
+title = "窗户与窗帘"
+text = "Macaw's Windows：窗户、窗帘、护窗板和百叶帘。"
+
+[quest.decoration.mcw_shutters]
+title = "护窗板"
+
+[quest.decoration.mcw_gothic]
+title = "哥特式"
+text = "拱形石窗，适合城堡或教堂。"
+
+[quest.decoration.mcw_roof]
+title = "像样的屋顶"
+text = [
+  "Macaw's Roofs：多种材料和形状的屋顶方块（普通、陡坡、低矮、屋脊和阁楼），",
+  "可以拼成一个真正的屋顶。",
+]
+
+[quest.decoration.mcw_thatch]
+title = "茅草小屋"
+
+[quest.decoration.mcw_gutters]
+title = "雨水槽"
+
+[quest.decoration.af_shelves]
+title = "架板与花箱"
+text = "Another Furniture：架板、花箱、沙发、灯、凳子等等。"
+
+[quest.decoration.af_sofa]
+title = "沙发与灯"
+
+[quest.decoration.af_shop]
+title = "开门营业"
+text = "柜台边的高脚凳，加上一个叫服务用的服务铃。"
+
+[quest.decoration.chipped_bench]
+title = "焕然一新"
+text = [
+  "Chipped 的工作台能把一个方块变成它众多变体中的一种：放入方块，再挑一个样式。",
+  "每种工作台接受的方块不同。在 JEI 中对工作台按 U 即可查看。",
+]
+
+[quest.decoration.chipped_all]
+title = "全套工坊"
+text = "全部七种 Chipped 工作台。"
+
+[quest.decoration.amendments]
+title = "小细节"
+text = [
+  "Amendments 让原版方块多了些用法：灯笼可以挂在墙上，蜡烛可以放在头颅上，",
+  "旗帜可以从天花板垂下，花盆可以从上方吊挂。试用其中一种。",
+]
+check = "已试过一种"
+
+[quest.decoration.furnished]
+title = "家具齐全"
+text = "每个房间都有家具，窗户挂上了窗帘，屋顶也盖好了。是时候办一场乔迁宴了。"
+check = "家已布置完毕"
+loot_title = "乔迁礼物"
+
+[chapter.kitchen]
+title = "厨房与葡萄园"
+subtitle = "新作物和新菜肴、饮品、下界与末地烹饪、烹饪桌和葡萄园"
+
+[quest.kitchen.cd_crops]
+title = "更多野生作物"
+text = [
+  "Cultural Delights 在世界中加入了野生玉米、野生黄瓜、野生茄子和 Wild Beans。",
+  "先找到野外生长的植株，再拿来种植。",
+]
+
+[quest.kitchen.cd_avocado]
+title = "牛油果土司"
+text = "牛油果长在树上。在 JEI 中对土司按 R 即可查看配方。"
+
+[quest.kitchen.cd_dishes]
+title = "世界美食"
+text = "用厨锅做的烤玉米、Fish Taco 和茄子汉堡。JEI 中可以查到每道菜的做法。"
+
+[quest.kitchen.cd_pickle]
+title = "腌制时间"
+text = "黄瓜发酵后变成腌黄瓜。JEI 中可以查到做法。"
+
+[quest.kitchen.cd_salt]
+title = "怎么这么咸？"
+text = "建一座盐场：水、Salt Block 和滴水石锥能让 Salt Spike 一次又一次地长出来。"
+
+[quest.kitchen.cd_beanstalk]
+title = "杰克与魔豆"
+text = "种一株 Beanstalk，让它一直长到世界顶端。"
+
+[quest.kitchen.od_squid]
+title = "鱿鱼圈"
+text = "有了 Ocean's Delight，鱿鱼会掉落鱿鱼须。在厨锅里把它们做成鱿鱼圈。"
+
+[quest.kitchen.od_guardian]
+title = "守卫者浓汤"
+text = "海底神殿的守卫者会掉落守卫者尾。一整锅守卫者浓汤足够喂饱整个队伍。"
+
+[quest.kitchen.od_elder]
+title = "远古守卫者寿司"
+
+[quest.kitchen.cfb_book]
+title = "晚饭吃什么？"
+text = "傻瓜烹饪手册I：显示用身上携带的材料现在就能做出的食物。"
+
+[quest.kitchen.cfb_table]
+title = "烹饪桌"
+text = [
+  "烹饪桌是厨房的核心：它能使用与之相连的每个冰箱、厨柜",
+  "和厨房橱柜里的食材烹饪。",
+]
+
+[quest.kitchen.cfb_fridge]
+title = "冰箱"
+
+[quest.kitchen.cfb_oven]
+title = "烤箱"
+
+[quest.kitchen.cfb_sink]
+title = "厨房水槽"
+
+[quest.kitchen.cfb_cow]
+title = "罐中牛"
+text = "新鲜牛奶随取随用。"
+
+[quest.kitchen.cfb_kitchen]
+title = "梦想厨房"
+text = "冰箱、烤箱、水槽和厨柜围绕着烹饪桌：一间为整个队伍做饭的厨房。"
+check = "厨房已完工"
+
+[quest.kitchen.vin_seeds]
+title = "野外收获"
+text = "野生葡萄丛生长在多个生物群系中。采摘一丛即可获得葡萄种子。"
+
+[quest.kitchen.vin_stem]
+title = "播种未来"
+text = "把葡萄种子种在葡萄藤杆上，收成更多。"
+
+[quest.kitchen.vin_pot]
+title = "榨汁"
+text = "把葡萄放进葡萄藤盆里榨成果汁。放置一个。"
+
+[quest.kitchen.vin_juice]
+title = "汁足常乐"
+text = "做出任意一种葡萄汁。"
+
+[quest.kitchen.vin_barrel]
+title = "木桶的魔法"
+text = "果汁在陈酿桶中会变成葡萄酒。放置一个。"
+
+[quest.kitchen.vin_wine]
+title = "琼浆玉液"
+text = "酿出的第一瓶葡萄酒。"
+loot_title = "葡萄园野餐"
+
+[quest.kitchen.vin_press]
+title = "苹果压榨器"
+text = "在苹果压榨器里把苹果压成苹果泥。"
+
+[quest.kitchen.vin_lattice]
+title = "爬满藤的格架"
+text = "丛林葡萄会顺着格架攀爬。在橡木格架上种一些。"
+
+[quest.kitchen.vin_cherry]
+title = "摘樱桃"
+text = "收获一颗樱桃。"
+
+[quest.kitchen.vin_all_grapes]
+title = "葡萄园大师"
+text = "收集每一种葡萄，红葡萄和白葡萄都要，来自它们生长的每个生物群系。"
+
+[quest.kitchen.bnc_keg]
+title = "发酵桶"
+text = [
+  "Brewin' and Chewin'：发酵桶能把水、牛奶或蜂蜜与最多四种材料一起发酵成饮品、奶酪和发酵食品。",
+  "铁锭、木板和一个蜜脾。",
+]
+
+[quest.kitchen.bnc_beer]
+title = "啤酒"
+text = "在装水的发酵桶里放入小麦、小麦种子和一个棕色蘑菇。一铁桶的量能装满四个酒杯。"
+
+[quest.kitchen.bnc_temperature]
+title = "加热桶与箱装冰"
+text = [
+  "发酵桶的温度从寒冷到炎热不等。附近的热源（比如加热桶）会让它升温；冰和箱装冰会让它降温。",
+  "每个发酵桶配方都会标明所需的温度。",
+]
+
+[quest.kitchen.bnc_cheese]
+title = "淡黄奶酪"
+text = [
+  "牛奶、一个棕色蘑菇、南瓜种子和糖在温暖的发酵桶中发酵成淡黄奶酪。",
+  "发酵桶会把它倒在一个蜜脾上，成为未熟成的奶酪轮，放置后才会熟成。用刀可以把熟成的奶酪轮切成四块。",
+]
+
+[quest.kitchen.bnc_fondue]
+title = "火辣奶酪火锅"
+text = [
+  "绯红奶酪由牛奶、绯红菌、下界疣和糖在炎热的发酵桶中发酵而成。",
+  "熟成的绯红奶酪轮、番茄酱、一个马铃薯、牛奶、火腿和面包放进厨锅，用炼药锅代替碗来盛。",
+]
+
+[quest.kitchen.bnc_chef]
+title = "千古名厨"
+text = "吃遍 Brewin' and Chewin' 的每道菜肴：果酱、发酵食品、奶酪菜品、披萨和奶酪火锅。"
+
+[quest.kitchen.bnc_drinks]
+title = "贪杯"
+text = "喝遍发酵桶能酿出的全部十四种发酵饮品。有些需要下界或海洋的材料。"
+
+[quest.kitchen.rd_coffee]
+title = "先来杯咖啡"
+text = [
+  "咖啡豆可以在熔炉、烟熏炉里或营火上烘焙。三颗烘焙咖啡豆加一个玻璃瓶，在厨锅里煮成咖啡。",
+  "加了牛奶、蜂蜜、糖浆或南瓜的咖啡能清除一种效果。",
+]
+
+[quest.kitchen.rd_fried]
+title = "炸鸡"
+text = [
+  "在厨锅里，六个棉花或南瓜种子能做成食用油；牛奶、一个鸡蛋和两份小麦能做成面糊。",
+  "食用油、面糊、生鸡肉和一个洋葱能做成炸鸡。",
+]
+
+[quest.kitchen.rd_pancakes]
+title = "煎饼"
+text = "面糊、糖浆和四份糖在厨锅里做成一叠煎饼。糖浆由一个苹果或甜菜根加糖煮成。"
+
+[quest.kitchen.rd_medley]
+title = "甜椒拼盘"
+text = [
+  "一个甜椒、稻米和一份馅料（肉、鱼、鸡蛋或蔬菜）能煮成填馅甜椒。",
+  "绿、黄、红三色填馅甜椒放进碗里就是一份甜椒拼盘；淡色和暗色的也各有自己的拼盘。",
+]
+
+[quest.kitchen.mnd_hoglin]
+title = "疣猪兽腰肉"
+text = "My Nether's Delight：疣猪兽掉落的是疣猪兽腰肉，而不是生猪排。用刀击杀时，疣猪兽还可能掉落疣猪兽皮。"
+
+[quest.kitchen.mnd_pepper]
+title = "爆弹椒"
+text = "烟药秆生长在绯红森林中，会掉落爆弹椒。在砧板上用刀可以把它磨成 Pepper Powder。"
+
+[quest.kitchen.mnd_stew]
+title = "辛辣疣猪兽肉炖"
+text = "疣猪兽腰肉、一个马铃薯、一根胡萝卜，再加一个爆弹椒或 Pepper Powder，放进厨锅。"
+
+[quest.kitchen.mnd_strider]
+title = "炽足兽肉炖"
+text = "炽足兽会掉落炽足兽肉片。一片肉片、一个绯红菌或诡异菌、一个菌类或蘑菇，再加菌索或草秆，放进厨锅。"
+
+[quest.kitchen.mnd_soil]
+title = "复生土"
+text = [
+  "忘魂肥料（灵魂沙或灵魂土、腐肉、菌索和骨粉）会变成复生土，但只在下界才会。旁边有熔岩或火焰能加快这个过程。",
+  "种在复生土上的绯红菌和诡异菌会长成菌落。用剪刀可以把长成的菌落整个收获。",
+]
+
+[quest.kitchen.mnd_feast]
+title = "填馅疣猪兽"
+text = [
+  "生填馅疣猪兽：一张疣猪兽皮、两块疣猪兽腰肉、四个火腿、一个绯红菌菌落和一个诡异菌菌落。",
+  "再加一份辛辣调料、一个绯红菌和两份下界沙拉烹饪，就成了一份供全队享用的盛宴。",
+]
+
+[quest.kitchen.ed_knife]
+title = "末地之刀"
+text = [
+  "End's Delight：末地石或紫珀块放在爆裂紫颂果上方即可合成一把刀。",
+  "用刀击杀时，末影人可能掉落末影人脆骨，潜影贝可能掉落潜影贝肉。",
+]
+
+[quest.kitchen.ed_succulent]
+title = "紫颂多肉植物"
+text = "紫颂多肉植物生长在外围岛屿的末地高地上。"
+
+[quest.kitchen.ed_stove]
+title = "末地炉灶"
+text = "末地石砖、爆裂紫颂果和一个营火。它能给厨锅加热。"
+
+[quest.kitchen.ed_shulker]
+title = "潜影贝料理"
+text = [
+  "潜影贝肉做的菜会带来飘浮效果；爆炒潜影贝由一个洋葱、一个番茄、紫颂果和潜影贝肉在厨锅里做成。",
+  "紫颂花茶能清除飘浮效果。",
+]
+
+[quest.kitchen.ed_dragon_leg]
+title = "龙腿"
+text = [
+  "末影龙会掉落龙腿、龙肉和龙齿。把龙腿放进烟熏炉里熏制。",
+  "再加上紫颂酱（紫颂多肉植物和紫颂果在厨锅里做成）、番茄、绯红菌、诡异菌和紫颂果，它就成了一份盛宴。",
+]
+
+[quest.kitchen.ed_egg_feast]
+title = "龙蛋壳盛宴"
+text = [
+  "黑曜石、四个末地水晶和一颗龙齿能合成一个无法孵化的龙蛋。在砧板上用下界之星切开，可得到龙蛋液和一个龙蛋壳。",
+  "龙肉炖和龙蛋羹在锅里做好后，盛在龙蛋壳里上桌。",
+]
+
+[chapter.arts_music]
+title = "艺术与音乐"
+subtitle = "画作、照片、乐器，还有自己的唱片"
+
+[quest.arts_music.paint_kit]
+title = "画架与调色板"
+text = "Joy of Painting：把画布放到画架上，手持调色板作画。"
+
+[quest.arts_music.painting]
+title = "杰作"
+text = "画点什么，然后挂到墙上。画布还有横向、竖向和大号的。"
+check = "已画好一幅画"
+
+[quest.arts_music.big_canvas]
+title = "更大的画布"
+
+[quest.arts_music.camera]
+title = "相机"
+text = "Exposure：把一卷胶卷装进相机，就能拍照。"
+
+[quest.arts_music.photo]
+title = "拾光定影"
+text = "拍一张照片。"
+
+[quest.arts_music.print]
+title = "刹那光阴"
+text = "冲洗胶卷（JEI 里有做法），然后在暗房里冲印照片。"
+
+[quest.arts_music.frame]
+title = "装进相框"
+text = "把照片装进相框挂起来。"
+
+[quest.arts_music.album]
+title = "相册"
+
+[quest.arts_music.flash]
+title = "星星点灯"
+text = "在黑暗中用闪光灯拍一张照片。"
+
+[quest.arts_music.selfie]
+title = "聚光灯"
+text = "自拍一张。"
+
+[quest.arts_music.family_portrait]
+title = "全家福"
+text = "用相机支架给一名玩家和一只驯服的猫、一只驯服的狼拍照。"
+
+[quest.arts_music.instrument]
+title = "奏乐"
+text = "Immersive Melodies：用乐器选一首曲子，演奏给附近的所有人听。"
+
+[quest.arts_music.band]
+title = "乐队"
+text = "再来四件乐器：队伍里每人一件。"
+
+[quest.arts_music.etching_table]
+title = "蚀刻台"
+text = "Etched：在蚀刻台上把一首歌的链接刻进空白唱片，再给它贴上标签。"
+
+[quest.arts_music.own_record]
+title = "自己的唱片"
+text = "蚀刻一张唱片，放进任意唱片机播放。"
+
+[quest.arts_music.boombox]
+title = "单放音响"
+text = "走到哪里，音乐就跟到哪里。"
+
+[quest.arts_music.album_jukebox]
+title = "专辑唱片机"
+
+[quest.arts_music.show]
+title = "首演之夜"
+text = "墙上挂着画作和照片，有乐队，还有自己的唱片：办一场演出。"
+check = "已办过一场演出"
+loot_title = "演出收入"
+
+[chapter.dogs]
+title = "狗"
+subtitle = "Doggy Talents：会升级、会学技能的狗"
+
+[quest.dogs.treat]
+title = "训练零食"
+text = [
+  "Doggy Talents：驯服一只狼，再给它一块训练零食。",
+  "它会变成一只能升级、能学习技能的狗，还可以给它取名字，配上狗窝和食盆。",
+]
+
+[quest.dogs.train]
+title = "初次见面"
+text = "给一只驯服的狼喂训练零食。"
+
+[quest.dogs.bed]
+title = "它自己的窝"
+
+[quest.dogs.bowl]
+title = "开饭了"
+text = "往食盆里放上食物，狗会自己过去吃。"
+
+[quest.dogs.whistle]
+title = "过来，乖狗狗"
+text = "哨子可以召唤狗，并向它们下达命令。"
+
+[quest.dogs.super_treat]
+title = "好狗狗"
+text = "零食能让狗升级。等级越高，需要的零食越好。"
+
+[quest.dogs.master_treat]
+title = "超级好狗狗"
+
+[quest.dogs.charm]
+title = "吓了一跳"
+text = "用狗狗护符召唤狗。"
+
+[quest.dogs.fetch]
+title = "叼回来"
+
+[quest.dogs.pack]
+title = "全场最佳"
+text = "一只训练过的狗，配上它自己的狗窝、食盆和哨子。"
+check = "狗狗的东西已一应俱全"
+
+[chapter.fishing]
+title = "钓鱼"
+subtitle = "Aquaculture：新的鱼、更好的鱼竿、鱼排和宝藏"
+
+[quest.fishing.rod]
+title = "更好的鱼竿"
+text = [
+  "Aquaculture 为每个生物群系都加入了鱼，还加入了可以装上鱼钩、鱼饵、鱼线和浮标的鱼竿。",
+  "铁鱼竿是个不错的开始。",
+]
+
+[quest.fishing.tackle_box]
+title = "钓具箱"
+text = "把鱼竿放进钓具箱，就能给它装上鱼钩、鱼饵、鱼线和浮标。"
+
+[quest.fishing.hook]
+title = "上钩"
+text = "每种鱼钩都会改变鱼竿钓鱼的方式。"
+
+[quest.fishing.worm_farm]
+title = "蚯蚓农场"
+text = "鱼饵能让鱼更快上钩。蚯蚓农场能把残渣变成蚯蚓。"
+
+[quest.fishing.bait]
+title = "一罐蚯蚓"
+
+[quest.fishing.fillet]
+title = "鱼排"
+text = "片鱼刀能在合成格里把鱼切成鱼排。把鱼排烤熟。"
+
+[quest.fishing.river]
+title = "河中渔获"
+text = "四种淡水鱼。每个生物群系都有自己的鱼，可以到不同地方的河流、湖泊和沼泽去试试。"
+
+[quest.fishing.sea]
+title = "海中渔获"
+text = "四种海鱼。暖水海洋和冷水海洋都值得一试。"
+
+[quest.fishing.mount]
+title = "没能溜走的那条"
+text = "把最好的渔获挂到墙上。"
+
+[quest.fishing.bottle]
+title = "漂流瓶"
+text = "大海时不时会送来一封信。"
+
+[quest.fishing.neptunium]
+title = "海王恩惠"
+text = "海王恩惠是最稀有的渔获，里面装着海王材料：专为大海打造的工具和盔甲。"
+loot_title = "沉没的宝藏"
+
+[chapter.biomes]
+title = "生物群系"
+subtitle = "Biomes O' Plenty 与地图上的天涯海角"
+
+[quest.biomes.natures_compass]
+title = "自然罗盘"
+text = [
+  "合成自然罗盘，右键点击它并选择一个生物群系。指针会指向最近的那一处。",
+  "有了它，本章节的每个任务都会更容易。",
+]
+
+[quest.biomes.cherry_grove]
+title = "满眼粉色"
+
+[quest.biomes.mushroom_fields]
+title = "哞菇岛"
+text = "远在海上。这里不会生成怪物。"
+
+[quest.biomes.ice_spikes]
+title = "冰刺之地"
+
+[quest.biomes.badlands]
+title = "恶地"
+text = "红沙、层层陶瓦，还有废弃矿井里的金子。"
+
+[quest.biomes.lush_caves]
+title = "繁茂洞穴"
+text = "在地表寻找杜鹃树：洞穴就在正下方。"
+
+[quest.biomes.redwood_forest]
+title = "参天巨木"
+
+[quest.biomes.lavender_field]
+title = "薰衣草花田"
+
+[quest.biomes.mystic_grove]
+title = "神秘森林"
+text = "魔法树、发光的花朵，还有一种奇异的宁静。"
+
+[quest.biomes.origin_valley]
+title = "回到起点"
+text = "根源山谷看起来就像很久以前的 Minecraft。"
+
+[quest.biomes.rainforest]
+title = "雨林"
+
+[quest.biomes.volcano]
+title = "火山"
+
+[quest.biomes.tundra]
+title = "苔原"
+
+[quest.biomes.wasteland]
+title = "荒地"
+text = "枯树和干裂的泥土。最好带上水。"
+
+[quest.biomes.jacaranda]
+title = "Jacaranda Glade"
+
+[quest.biomes.snowblossom]
+title = "Snowblossom Grove"
+
+[quest.biomes.glimmering_weald]
+title = "微光荒野"
+text = "Quark 的发光地下生物群系，位于地表下方深处。"
+
+[quest.biomes.adventuring_time]
+title = "探索的时光"
+text = "到访每一个原版主世界生物群系。"
+
+[quest.biomes.globetrotter]
+title = "群系大观"
+text = "到访每一个 Biomes O' Plenty 生物群系，下界和末地的也包括在内。"
+
+[chapter.structures]
+title = "结构"
+subtitle = "村庄、废墟、高塔与神殿"
+
+[quest.structures.explorers_compass]
+title = "结构罗盘"
+text = [
+  "合成结构罗盘，右键点击它并选择一个结构：它会指明方向。",
+  "本书中的每一个结构都能用它找到。",
+]
+
+[quest.structures.village]
+title = "村庄生活"
+text = "Towns and Towers 用许多新风格重建了村庄，从都铎式到地中海式应有尽有。"
+
+[quest.structures.town]
+title = "像样的城镇"
+text = "Towns and Towers 中最大的村庄。"
+
+[quest.structures.trade]
+title = "成交"
+text = "与村民交易。"
+
+[quest.structures.tavern]
+title = "拉把椅子坐下"
+text = "Dungeons and Taverns 会在野外建起酒馆。酒馆老板手头有活儿可接。"
+
+[quest.structures.tavern_quest]
+title = "本店做东"
+text = "完成酒馆的一项任务。"
+loot_title = "酒馆老板的谢礼"
+
+[quest.structures.outpost]
+title = "恶邻"
+text = "掠夺者前哨站也有许多种风格。留意那个举着旗帜的。"
+
+[quest.structures.voluntary_exile]
+title = "自我放逐"
+text = "击杀一名袭击队长。注意：喝下不祥之瓶后，到达下一个村庄时会触发袭击。"
+
+[quest.structures.hero]
+title = "村庄英雄"
+text = "从头到尾保卫一个村庄，打退一场袭击。"
+loot_title = "掠夺者的赃物"
+
+[quest.structures.mineshaft]
+title = "下矿去"
+text = "YUNG's Better Mineshafts：像样的木支架、矿车和矿藏。"
+
+[quest.structures.desert_temple]
+title = "沙漠神殿"
+text = "YUNG's Better Desert Temples：谜题、陷阱，还有一座法老的陵墓。"
+
+[quest.structures.desert_temple_clear]
+title = "盗墓者"
+text = "肃清神殿。"
+loot_title = "法老的黄金"
+
+[quest.structures.jungle_temple]
+title = "丛林神庙"
+text = "YUNG's Better Jungle Temples：小心陷阱。"
+loot_title = "丛林宝藏"
+
+[quest.structures.witch_hut]
+title = "女巫小屋"
+
+[quest.structures.monument]
+title = "海底神殿"
+text = "YUNG's Better Ocean Monuments。最好备好水下呼吸效果：守卫者下手很重。"
+
+[quest.structures.elder_guardian]
+title = "远古守卫者"
+loot_title = "沉没的宝藏"
+
+[quest.structures.stronghold]
+title = "要塞"
+text = [
+  "YUNG's Better Strongholds 里藏着末地传送门。末影之眼会指明方向。",
+  "末地章节从这里开始。",
+]
+loot_title = "被遗忘的书"
+
+[quest.structures.bridges]
+title = "跨过河流"
+text = [
+  "YUNG's Bridges 会在河上架起石桥和木桥。",
+  "YUNG's Extras 在世界各处散布一些小东西：水井、废墟、沙漠装饰。",
+]
+check = "已走过一座 YUNG's Bridges 的桥"
+
+[quest.structures.structory]
+title = "废墟与流放者"
+text = "Structory 加入了废墟、墓地、古老的庄园，以及被流放村民的营地。"
+
+[quest.structures.graveyard]
+title = "墓地"
+
+[quest.structures.wizard_tower]
+title = "巫师塔"
+text = "Structory: Towers 在世界各地建起高塔。这一座属于一位巫师。"
+
+[quest.structures.lighthouse]
+title = "灯塔"
+
+[quest.structures.firewatch]
+title = "防火瞭望塔"
+text = "Dungeons and Taverns 的防火瞭望塔矗立在各种森林之中。"
+
+[quest.structures.illager_manor]
+title = "灾厄庄园"
+text = "Dungeons and Taverns 的灾厄庄园比林地府邸小，但同样凶险。"
+
+[quest.structures.mansion]
+title = "林地府邸"
+text = "位于黑森林深处。制图师出售通往那里的地图。"
+loot_title = "府邸的秘密"
+
+[quest.structures.all_illager]
+title = "灾厄猎人"
+text = "找到 Dungeons and Taverns 中的每一种灾厄村民结构。"
+
+[quest.structures.trail_ruins]
+title = "古迹废墟"
+text = "刷扫可疑的沙砾，获取陶片和盔甲纹饰。"
+
+[quest.structures.shipwreck]
+title = "沉船"
+
+[quest.structures.buried_treasure]
+title = "X 标记藏宝点"
+text = "沉船里的地图通向埋藏的宝藏，还有一颗海洋之心。"
+
+[quest.structures.igloo]
+title = "雪屋"
+text = "看看地毯下面。"
+
+[quest.structures.own_loot]
+title = "人人有份"
+text = [
+  "Lootr 让每名玩家在每个结构箱子里都有自己的一份战利品，谁也不会错过。",
+  "打开第一个。",
+]
+
+[quest.structures.loot_25]
+title = "寻宝人"
+
+[quest.structures.loot_100]
+title = "宝藏囤积者"
+text = "打开一百个战利品容器。"
+loot_title = "专属宝箱"
+
+[chapter.dungeons]
+title = "地牢"
+subtitle = "When Dungeons Arise、Dungeons and Taverns、试炼密室等等"
+
+[quest.dungeons.better_dungeon]
+title = "深入黑暗"
+text = "YUNG's Better Dungeons：骷髅、僵尸和蜘蛛地牢，比原版的大得多。"
+loot_title = "地牢战利品"
+
+[quest.dungeons.all_better_dungeons]
+title = "地牢探险家"
+text = "找到每一种 YUNG's 地牢。"
+
+[quest.dungeons.trial_chambers]
+title = "试炼密室"
+text = "满是试炼刷怪笼的地下铜质大厅。击败一个刷怪笼可以得到试炼钥匙。"
+
+[quest.dungeons.breeze]
+title = "逆风翻盘"
+
+[quest.dungeons.vault]
+title = "珍藏密敛"
+text = "用试炼钥匙打开宝库。"
+loot_title = "宝库奖励"
+
+[quest.dungeons.ominous_vault]
+title = "宝经磨炼"
+text = "在试炼刷怪笼附近喝下不祥之瓶，然后打开不祥宝库。"
+
+[quest.dungeons.illager_fort]
+title = "灾厄要塞"
+text = "When Dungeons Arise 在世界各地建起巨大的地牢。先从灾厄要塞开始。"
+
+[quest.dungeons.bandit_towers]
+title = "疆盗塔楼"
+loot_title = "疆盗的私藏"
+
+[quest.dungeons.mining_complex]
+title = "矿业综合体"
+
+[quest.dungeons.foundry]
+title = "铸造厂"
+text = "地下深处的一座灾厄村民锻造工坊。"
+loot_title = "铸造厂宝藏"
+
+[quest.dungeons.monastery]
+title = "修道院"
+
+[quest.dungeons.plague_asylum]
+title = "瘟疫疯人院"
+
+[quest.dungeons.mushroom_village]
+title = "蘑菇村落"
+
+[quest.dungeons.pirate_ship]
+title = "亡灵海盗"
+text = "一艘幽灵船，漂在茫茫大海上。"
+
+[quest.dungeons.heavenly_rider]
+title = "云端之上"
+text = "When Dungeons Arise 的一些堡垒高高漂浮在天空中。"
+
+[quest.dungeons.keep_kayra]
+title = "创世神殿"
+
+[quest.dungeons.shiraz_palace]
+title = "繁花之宫"
+text = "一座沙漠宫殿，也是最大的地牢之一。"
+loot_title = "宫殿宝库"
+
+[quest.dungeons.creeping_crypt]
+title = "苦力怕墓穴"
+text = "Dungeons and Taverns 的地牢里有钥匙、宝库和小 Boss。这座墓穴里满是苦力怕。"
+
+[quest.dungeons.toxic_lair]
+title = "剧毒巢穴"
+
+[quest.dungeons.trident_trial]
+title = "三叉戟试炼"
+text = "海底的一座神殿，有自己的守卫者。"
+
+[quest.dungeons.lone_citadel]
+title = "孤城"
+
+[quest.dungeons.shrine]
+title = "战斗神龛"
+text = "神龛是分为五个阶段的战斗，一阶比一阶难。"
+
+[quest.dungeons.spider_boss]
+title = "大蜘蛛"
+
+[quest.dungeons.guardian_boss]
+title = "试炼守卫者"
+
+[quest.dungeons.breeze_boss]
+title = "瓶中风暴"
+
+[quest.dungeons.miner_outpost]
+title = "矿工前哨站"
+text = "夺回恶地的矿工前哨站。"
+
+[quest.dungeons.all_minibosses]
+title = "Boss 猎人"
+text = "击杀 Dungeons and Taverns 的每一个小 Boss。"
+loot_title = "猎人的奖品"
+
+[quest.dungeons.illusioner]
+title = "魔术师"
+text = "Friends & Foes 让幻术师重新回归。寻找它的小屋和训练场。"
+
+[quest.dungeons.kill_illusioner]
+title = "把戏到此为止"
+
+[quest.dungeons.iceologer]
+title = "冰术师"
+text = "又一位失落的灾厄村民，住在雪地里的小木屋中。"
+
+[quest.dungeons.kill_iceologer]
+title = "解冻"
+
+[chapter.wildlife]
+title = "野生动物"
+subtitle = "Naturalist、Friends & Foes 与世界各地的动物"
+
+[quest.wildlife.tame]
+title = "永恒的伙伴"
+text = "驯服任意一种动物：用骨头驯服狼，用鱼驯服猫，骑上马来驯服马。"
+
+[quest.wildlife.net]
+title = "Capture Net"
+text = "Naturalist 的 Capture Net 可以捕捉蝴蝶、萤火虫和其他小动物。"
+
+[quest.wildlife.butterfly]
+title = "蝴蝶收藏家"
+
+[quest.wildlife.firefly]
+title = "萤火虫"
+text = "萤火虫会在夜晚出现在沼泽和森林中。"
+
+[quest.wildlife.snail]
+title = "慢慢来"
+text = "蜗牛会在下雨时出来。它们不再需要的壳会被留下来。"
+
+[quest.wildlife.deer]
+title = "鹿角"
+text = "鹿会在森林里脱落鹿角。"
+
+[quest.wildlife.bear_honey]
+title = "爱吃甜食"
+text = "给灰熊喂一块蜜脾。灰熊可不总是这么友善。"
+
+[quest.wildlife.hippo]
+title = "饥饿的河马"
+text = "给 Hippo 喂一个西瓜。"
+
+[quest.wildlife.giraffe]
+title = "瞭望"
+text = "手持地图骑上长颈鹿。"
+
+[quest.wildlife.tortoise]
+title = "Tortoise Egg"
+
+[quest.wildlife.duck]
+title = "Duck Egg"
+
+[quest.wildlife.moobloom]
+title = "哞花"
+text = "Friends & Foes 的哞花背上长着毛茛。用剪刀修剪它。"
+
+[quest.wildlife.buttercup]
+title = "黄色染料"
+
+[quest.wildlife.beehive]
+title = "蜂箱百态"
+text = "Friends & Foes 为每种木材都加入了蜂箱。"
+
+[quest.wildlife.copper_golem]
+title = "铜傀儡"
+text = "在铜块上放一个雕刻南瓜，顶上再放一根避雷针。它会帮忙按铜按钮。"
+
+[quest.wildlife.glare]
+title = "怒目怪"
+text = "怒目怪生活在繁茂洞穴中，会指出黑暗的地方。用发光浆果驯服一只。"
+
+[quest.wildlife.rascal]
+title = "捉迷藏"
+text = "淘气鬼躲在废弃矿井里，想要玩耍。找到它三次。"
+
+[quest.wildlife.crab_claw]
+title = "长臂"
+text = "沙滩上的螃蟹会掉落蟹钳，拿着它能够得更远。"
+
+[quest.wildlife.penguin]
+title = "Penguin"
+
+[quest.wildlife.barnacle]
+title = "Barnacle"
+text = "Barnacle 潜伏在海洋中，会把人拖过去。"
+
+[quest.wildlife.tadpole]
+title = "蚪到桶里来"
+
+[quest.wildlife.axolotl]
+title = "最萌捕食者"
+
+[quest.wildlife.froglights]
+title = "相映生辉"
+text = "集齐三种蛙明灯：青蛙会吃掉小型岩浆怪。"
+
+[quest.wildlife.sniffer]
+title = "怪味蛋"
+text = "嗅探兽蛋来自温水海底废墟。"
+
+[quest.wildlife.allay]
+title = "找到一个好朋友"
+text = "从掠夺者前哨站或林地府邸中解救一只悦灵，并给它一件物品。"
+
+[quest.wildlife.breed_all]
+title = "成双成对"
+text = "繁殖每一种原版动物。"
+
+[chapter.nether]
+title = "下界"
+subtitle = "要塞、堡垒、主堡与凋灵"
+
+[quest.nether.enter]
+title = "勇往直下"
+text = "用黑曜石搭一个 4×5 的框架，然后点燃它。"
+loot_title = "废弃传送门的储藏"
+
+[quest.nether.fortress]
+title = "阴森的要塞"
+text = "YUNG's Better Nether Fortresses：更大、更暗，到处是烈焰人和凋灵骷髅。"
+
+[quest.nether.blaze_rod]
+title = "与火共舞"
+
+[quest.nether.brew]
+title = "本地酿造厂"
+text = "酿造台需要一根烈焰棒，烈焰粉是它的燃料。"
+
+[quest.nether.wither_skull]
+title = "惊悚恐怖骷髅头"
+
+[quest.nether.bastion]
+title = "光辉岁月"
+text = "堡垒遗迹是猪灵的据点。最好穿戴一件金制装备。"
+
+[quest.nether.barter]
+title = "金光闪闪"
+text = "用金子吸引猪灵的注意。"
+
+[quest.nether.loot_bastion]
+title = "战猪"
+
+[quest.nether.strider]
+title = "画船添足"
+text = "骑上炽足兽，用诡异菌钓竿操控它。"
+
+[quest.nether.debris]
+title = "深藏不露"
+text = "远古残骸位于下界的低处，大约在 Y 15。床在这里会爆炸，这一点能派上用场。"
+
+[quest.nether.netherite]
+title = "残骸裹身"
+text = "一整套下界合金盔甲。"
+loot_title = "堡垒宝藏"
+
+[quest.nether.anchor]
+title = "锚没有九条命"
+text = "用荧石为重生锚充能，就能在下界重生。"
+
+[quest.nether.keep]
+title = "下界主堡"
+text = "Dungeons and Taverns 在下界建起主堡、港口、塔堡和骷髅塔。"
+
+[quest.nether.port]
+title = "下界港口"
+
+[quest.nether.donjon]
+title = "猪灵塔堡"
+
+[quest.nether.skeleton_tower]
+title = "骷髅塔"
+
+[quest.nether.hamlet]
+title = "下界小村"
+
+[quest.nether.citadel]
+title = "野火的城堡"
+text = "Friends & Foes：下界中的一座城堡，由野火和它的护盾守卫。"
+
+[quest.nether.wildfire]
+title = "野火"
+
+[quest.nether.wildfire_crown]
+title = "加冕"
+text = "把野火王冠碎片重新拼合起来。"
+
+[quest.nether.bop_nether]
+title = "奇异的下界"
+text = "Biomes O' Plenty 也加入了新的下界生物群系，比如内脏堆和结晶裂隙。"
+
+[quest.nether.explore_nether]
+title = "热门景点"
+text = "到访每一个原版下界生物群系。"
+
+[quest.nether.summon_wither]
+title = "凋零山庄"
+text = "在灵魂沙上放三个凋灵骷髅头颅。要在远离家的地方做，最好是在地下。"
+
+[quest.nether.kill_wither]
+title = "凋灵"
+loot_title = "要塞战利品"
+
+[quest.nether.beacon]
+title = "带信标回家"
+
+[quest.nether.full_beacon]
+title = "信标工程师"
+text = "一座完整的四层金字塔。"
+
+[chapter.the_end]
+title = "末地"
+subtitle = "末影龙、末地城，以及 Dungeons and Taverns 的城堡"
+
+[quest.the_end.eyes]
+title = "末影之眼"
+text = "末影珍珠加烈焰粉。扔出一个，它会飞向最近的要塞。"
+
+[quest.the_end.stronghold]
+title = "找到传送门"
+text = "用末影之眼填满要塞传送门房间里的传送门框架。"
+check = "已找到末地传送门"
+
+[quest.the_end.enter]
+title = "结束了？"
+text = [
+  "走进传送门。YUNG's Better End Island 重建了末影龙的岛屿，连同那些高塔。",
+  "带上方块、一把弓和缓降药水。",
+]
+
+[quest.the_end.dragon]
+title = "解放末地"
+text = "打碎高塔上的末地水晶，然后一起击败末影龙。"
+loot_title = "巨龙的宝藏"
+
+[quest.the_end.egg]
+title = "下一世代"
+text = "龙蛋被击打时会传送走。用活塞推动它，或者在它下方放一支火把。"
+
+[quest.the_end.breath]
+title = "来颗薄荷糖"
+text = "用玻璃瓶收集龙息。"
+
+[quest.the_end.gateway]
+title = "远程折跃"
+text = "把末影珍珠扔进末影龙留下的小型末地折跃门。"
+
+[quest.the_end.end_city]
+title = "在游戏尽头的城市"
+
+[quest.the_end.levitate]
+title = "这上面的风景不错"
+text = "潜影弹会让人飘浮起来。往下看可不是好主意。"
+
+[quest.the_end.shulker_box]
+title = "随身储物"
+
+[quest.the_end.elytra]
+title = "天空即为极限"
+text = "在末地船上找到鞘翅。"
+
+[quest.the_end.end_castle]
+title = "末地城堡"
+text = "Dungeons and Taverns 在末地外岛藏有城堡、灯塔和船。"
+loot_title = "城堡宝藏"
+
+[quest.the_end.end_lighthouse]
+title = "末地灯塔"
+
+[quest.the_end.end_ship]
+title = "另一艘船"
+
+[quest.the_end.phantom_boss]
+title = "末地魅影"
+
+[quest.the_end.end_tower]
+title = "末地高塔"
+
+[quest.the_end.end_wilds]
+title = "End Wilds"
+text = "Biomes O' Plenty 加入了新的末地生物群系：End Wilds、End Reef 和 End Corruption。"
+
+[quest.the_end.respawn]
+title = "结束了…再一次…"
+text = "在返回传送门上放四个末地水晶，末影龙就会复活。“Boss 再战”章节会为此给予奖励。"
+
+[chapter.aether]
+title = "天境"
+subtitle = "浮空岛、恐鸟与三座天空地牢"
+
+[quest.aether.enter]
+title = "危机四伏的天域"
+text = [
+  "用荧石搭一个传送门框架，形状与下界传送门相同，然后往里面倒水。",
+  "在上面要留意脚下：离地面可是很远。",
+]
+
+[quest.aether.skyroot]
+title = "天根木"
+text = "天根木工具很弱，但挖掘天境方块时掉落物会翻倍。"
+
+[quest.aether.holystone]
+title = "圣石"
+text = "圣石工具在挖掘时偶尔会掉落神能晶片。"
+
+[quest.aether.ambrosium]
+title = "神能晶"
+text = "神能炉和冷冻器的燃料，也能快速恢复生命值。"
+
+[quest.aether.altar]
+title = "附魔祭坛"
+text = "神能炉用神能晶片为天境装备附魔和修复。"
+
+[quest.aether.zanite]
+title = "紫晶"
+text = "紫晶工具磨损得越厉害，就越强。"
+
+[quest.aether.freezer]
+title = "冰石"
+
+[quest.aether.accessories]
+title = "佩戴饰品"
+text = "按 I 打开天境的饰品栏：戒指、吊坠、手套和披风。"
+
+[quest.aether.lore]
+title = "阅读传说"
+text = "天境传说可以介绍放入其中的任何物品。"
+
+[quest.aether.phyg]
+title = "猪飞起来了"
+text = "给飞天猪装上鞍，飞上天空。"
+
+[quest.aether.moa_egg]
+title = "恐鸟蛋"
+text = "恐鸟由孵化器中的恐鸟蛋孵化而出。恐鸟的羽翼载不动人飞行，但能够滑翔。"
+
+[quest.aether.black_moa]
+title = "最稀有的恐鸟"
+
+[quest.aether.bronze_dungeon]
+title = "滑行魔石"
+text = "青铜地牢藏在一座岛屿内部。它的 Boss 滑行魔石只会受到镐的伤害。"
+loot_title = "青铜地牢奖励"
+
+[quest.aether.hammer]
+title = "创世者飞锤"
+
+[quest.aether.silver_dungeon]
+title = "武神女王"
+text = "白银地牢漂浮在独属于它的云上。先击败女武神，再击败武神女王。"
+loot_title = "白银地牢奖励"
+
+[quest.aether.valkyrie_lance]
+title = "武神长枪"
+
+[quest.aether.gravitite]
+title = "重力晶"
+text = "在神能炉中为重力晶矿附魔。重力晶装备带来无与伦比的跳跃能力。"
+
+[quest.aether.gravitite_armor]
+title = "重力挑战"
+
+[quest.aether.gold_dungeon]
+title = "烈阳巨灵"
+text = "黄金地牢位于最大的岛屿内部。烈阳巨灵是天境的最终 Boss。"
+loot_title = "黄金地牢奖励"
+
+[quest.aether.phoenix]
+title = "凤凰盔甲"
+text = "凤凰盔甲让穿戴者免疫火焰，在水中会变成黑曜石盔甲。"
+
+[quest.aether.regen_stone]
+title = "再生之石"
+
+[quest.aether.aerglow_forest]
+title = "Aerglow Forest"
+text = "Deep Aether 为天境加入了新的生物群系。Aerglow Forest 里生长着瑰根树，它们盛开的树叶会发光。"
+
+[quest.aether.yagroot_swamp]
+title = "Yagroot Swamp"
+text = [
+  "榴根树之间散布着一池池深池毒素和令人窒息的致命速沙。",
+  "这里有成群的毒蜂；它们在受到攻击前保持中立。",
+]
+
+[quest.aether.poison]
+title = "深池毒素"
+text = "深池毒素能逆转神能炉的附魔。扔进去后，神炼重力晶矿会变回重力晶矿，治愈之石会变回圣石。"
+
+[quest.aether.explorer]
+title = "天穹探索者"
+text = "到访四个天根生物群系，以及 Deep Aether 的六个：三种 Aerglow Forest、Aerlavender Fields、Yagroot Swamp 和 Golden Heights。"
+
+[quest.aether.skyjade]
+title = "穹玉"
+text = "穹玉晶矿位于 y 60 以下的圣石中，需要紫晶镐或更好的镐才能开采。冶炼矿石可以得到穹玉晶石。"
+
+[quest.aether.skyjade_tools]
+title = "穹玉工具"
+text = "穹玉工具和盔甲起初比钻石更强，随着磨损逐渐变弱：与紫晶正好相反。"
+
+[quest.aether.combiner]
+title = "联结器"
+text = [
+  "联结器把金琥珀、寒叶浆果和第三种物品合在一起：加生物晶得到解毒剂；加鹌鹑蛋、冰石或蓝莓得到恐鸟饲料。",
+  "金叶浆果长在 Golden Heights 的金色藤蔓上，冷冻器可以把它们冻住。",
+]
+
+[quest.aether.brass_dungeon]
+title = "狂瞳龙卷"
+text = [
+  "黄铜地牢高高矗立在天境的云层生物群系中。它的 Boss 狂瞳龙卷会掉落打开藏宝箱的黄铜钥匙。",
+  "黄铜地牢奖励中必定有一件风锻盔甲，它能抵抗大部分击退，并把攻击者击退。",
+]
+loot_title = "黄铜地牢奖励"
+
+[quest.aether.stratus]
+title = "云母钢"
+text = [
+  "一个云母钢锭需要五块炫彩境云、神炼重力晶矿、紫晶、神能晶和穹玉。",
+  "炫彩境云是在神能炉中附魔过的银青境云。银青境云是一种稀有的云，位于 y 200 到 255 之间。",
+]
+
+[quest.aether.stratus_armor]
+title = "云母钢盔甲"
+text = [
+  "黄金地牢奖励中可以找到 Smithing Template（云母钢升级），在锻造台上用它和云母钢锭升级重力晶装备。",
+  "整套穿上后可以高跳和冲刺。",
+]
+
+[quest.aether.champion]
+title = "冠天之巅"
+text = [
+  "在不受任何伤害的情况下击败滑行魔石、狂瞳龙卷、武神女王和烈阳巨灵。",
+  "无伤获胜时还会掉落枢机魔眼、荣耀奖章和炎阳晶核。",
+]
+
+[chapter.otherside]
+title = "幽冥"
+subtitle = "Deeper and Darker：穿过远古城市的传送门"
+
+[quest.otherside.deep_dark]
+title = "深暗之域"
+text = "深暗之域位于地下深处，通常在山脉下方。潜行为上：幽匿正在聆听。"
+
+[quest.otherside.ancient_city]
+title = "远古城市"
+text = "远古城市里有主世界最好的战利品，动静一大还会招来监守者。"
+
+[quest.otherside.sneaky]
+title = "潜行100级"
+text = "从幽匿感测体或幽匿尖啸体旁边悄悄潜行经过，不触发它们。"
+
+[quest.otherside.echo_shards]
+title = "回响碎片"
+
+[quest.otherside.warden]
+title = "监守者"
+text = "一起挑战它，并带上大量的箭。它会掉落深渊之心。"
+
+[quest.otherside.heart]
+title = "深渊之心"
+
+[quest.otherside.enter]
+title = "幽冥"
+text = "对远古城市中央的传送门框架使用深渊之心。"
+loot_title = "远古城市战利品"
+
+[quest.otherside.echoing_forest]
+title = "回响森林"
+
+[quest.otherside.overcast_columns]
+title = "阴郁石柱群"
+
+[quest.otherside.blooming_caverns]
+title = "繁盛洞窟"
+
+[quest.otherside.deeplands]
+title = "深域"
+
+[quest.otherside.explore]
+title = "幽冥探险家"
+
+[quest.otherside.temple]
+title = "远古寺庙"
+text = "幽冥深处的一座幽匿寺庙，到处都是陷阱。"
+loot_title = "寺庙宝藏"
+
+[quest.otherside.sculk_mobs]
+title = "幽匿猎手"
+text = "击杀每一种幽匿生物各一只：潜行者、幽匿啃啮兽、幽匿水蛭、幽匿蜈蚣等等。"
+
+[quest.otherside.resonarium]
+title = "谐振素"
+text = "谐振素工具和盔甲比其他任何装备都安静。"
+
+[quest.otherside.reinforced_shard]
+title = "强化回响碎片"
+
+[quest.otherside.transmitter]
+title = "幽匿传讯器"
+text = "连接一个容器后即可远程打开它：Alt+L。"
+
+[quest.otherside.staff]
+title = "铿锵法杖"
+
+[quest.otherside.warden_armor]
+title = "监守者盔甲"
+text = "监守者盔甲，用监守者升级锻造模板从下界合金装备升级而来。"
+
+[quest.otherside.soul_elytra]
+title = "灵魂鞘翅"
+text = "自带推进功能的鞘翅：按 J 使用。"
+
+[quest.otherside.anglerfish]
+title = "奇怪的渔获"
+
+[quest.otherside.soundproof]
+title = "隔音"
+text = "隔音玻璃能阻挡声音和振动穿过。"
+
+[chapter.space]
+title = "太空"
+subtitle = "火箭、月球、火星、金星与水星"
+
+[quest.space.telescope]
+title = "望远镜"
+text = [
+  "Northstar 把火箭作为 Create 动态结构来建造，并让它们飞往月球、火星、金星和水星。",
+  "望远镜需要纸才能制作天文观测记录，而且只能在夜间使用。",
+]
+
+[quest.space.reading]
+title = "天文观测记录"
+text = [
+  "星图台把天文观测记录加入 Space Atlas。每颗星球每天只能提供一份观测记录。",
+  "Space Atlas 中所需的 Science：月球 2，火星 5，金星和水星 6。",
+]
+
+[quest.space.rutile]
+title = "金红石"
+text = "粉碎石灰岩或沙子时，有几率得到金红石精矿，它是地球上钛的来源。"
+
+[quest.space.sodium_catalyst]
+title = "钠催化剂"
+text = "粉碎玄武岩可以得到盐。注液器向盐注入熔岩，即可制成钠催化剂。"
+
+[quest.space.titanium]
+title = "钛"
+text = [
+  "四氯化钛：三个金红石精矿、一个钠催化剂、一个锌锭和碳（煤炭在加热的工作盆中压缩而成），在超级加热的烈焰人燃烧室上方混合搅拌。",
+  "坚固板依次注入熔岩、冲压、注入四氯化钛、再次冲压、注入水，就会变成钛锭。",
+  "每颗星球上也都有钛矿石。",
+]
+
+[quest.space.atlas]
+title = "Space Atlas"
+text = "一本书加一个钛锭。在星图台中放入天文观测记录；放进火箭核心后，Space Atlas 用来设定目的地。"
+
+[quest.space.circuit]
+title = "电路"
+text = [
+  "激光雕刻机在动力合成器中制作。",
+  "电路以铁板为基础，通过序列装配制作：磨制紫水晶（用砂纸打磨）、铜板、金板，最后经过激光雕刻机。",
+]
+
+[quest.space.hardened]
+title = "硬化精密构件"
+text = "精密构件加上钛粒、铁齿轮和大型铁齿轮。铁齿轮由传动杆和工业铁块制成。"
+
+[quest.space.targeting]
+title = "导航计算机"
+text = "装在计算机机架里的导航计算机能规划更好的航线，让一趟旅程消耗更少的燃料。"
+
+[quest.space.station]
+title = "火箭核心"
+text = "火箭核心负责组装火箭、存放 Space Atlas，并显示火箭的燃料、Rocket Thruster 和热防护。"
+
+[quest.space.controls]
+title = "火箭控制台"
+text = "火箭控制台必须用强力胶粘在火箭上，否则火箭无法组装。"
+
+[quest.space.thruster]
+title = "Rocket Thruster"
+text = [
+  "每个 Rocket Thruster 内含一个火箭燃烧室，由钛板、硬化精密构件、扇叶和氧气分离器制成。",
+  "火箭越重，或出发地、目的地的重力越强，需要的 Rocket Thruster 就越多。",
+]
+
+[quest.space.fuel]
+title = "火箭燃料"
+text = [
+  "生物燃料：干海带和骨粉，在加热的工作盆中压缩而成。氢气、液态氢、碳氢化合物和甲烷也能燃烧；甲烷蕴含的能量最多。",
+  "一趟旅程消耗的燃料取决于距离，以及出发地和目的地的重力。",
+]
+
+[quest.space.suit]
+title = "宇航服"
+text = [
+  "以铁盔甲为基础，加上铁板、遮光玻璃和耐用织物制成；胸甲内装有一个铜背罐。",
+  "在没有空气的地方，未穿宇航服的玩家会窒息。",
+]
+
+[quest.space.oxygen]
+title = "氧气"
+text = "大气收集器从空气中收集氧气，氧气填充机再把氧气充入宇航服。"
+
+[quest.space.sealer]
+title = "室内空气"
+text = "从背面输入氧气、从下方输入旋转动力后，氧气供给机会让周围的空间充满空气。用扳手点击它的侧面可以关上盖子。"
+
+[quest.space.launch]
+title = "点火升空"
+text = [
+  "用强力胶把火箭控制台、Rocket Thruster 和燃料储罐粘在火箭上，在火箭核心处组装火箭，再从 Space Atlas 中选择目的地。",
+  "船体上的金属方块能提供热防护。",
+]
+
+[quest.space.orbit]
+title = "地球轨道"
+text = "每颗星球上方都有一条轨道：没有重力，也没有空气。"
+
+[quest.space.moon]
+title = "一个人的一小步"
+text = "月球：重力低，没有空气，洞穴里有月球蓝宝石。"
+loot_title = "月球基地补给"
+
+[quest.space.sapphire]
+title = "月球蓝宝石"
+text = "月球蓝宝石像紫水晶一样在月球洞穴中生长。打磨后可用于高级电路、自动着陆器和星际导航仪。"
+
+[quest.space.lunar_base]
+title = "月球基地"
+text = "月球上废弃的基地里仍存有补给。"
+
+[quest.space.auto_lander]
+title = "自动着陆器"
+text = "让火箭自动安全着陆。"
+
+[quest.space.navigator]
+title = "星际导航仪"
+text = "目的地需要火箭上装有星际导航仪时，火箭核心会显示出来。"
+
+[quest.space.mars]
+title = "全人类的一大步"
+text = "前往火星需要 Space Atlas 中的 Science 达到 5。"
+loot_title = "火星基地补给"
+
+[quest.space.martian_steel]
+title = "火星钢"
+text = "钛、粗火星铁和火山灰，在加热的工作盆中压缩而成。"
+
+[quest.space.martian_base]
+title = "火星基地"
+text = "火星上废弃的基地里仍存有补给，还有种子。"
+
+[quest.space.strawberry]
+title = "火星草莓"
+text = "火星作物种在火星耕地上。"
+
+[quest.space.martian_suit]
+title = "火星钢宇航服"
+text = "用火星钢制成的更坚固的宇航服。"
+
+[quest.space.electrolysis]
+title = "电解"
+text = "把水分解为氢气和氧气，把盐水分解为氯气和钠。"
+
+[quest.space.advanced_circuit]
+title = "高级电路"
+text = "在电路上加入磨制月球蓝宝石、火星钢板和金板，再雕刻一次。"
+
+[quest.space.regulator]
+title = "温度调节器"
+text = "金星的平均温度为464摄氏度；水星的温度在-200摄氏度到434摄氏度之间变化。温度调节器通过自身的界面进行设置。"
+
+[quest.space.venus]
+title = "金星"
+text = "前往金星需要 Space Atlas 中的 Science 达到 6。那里的大气浓密而灼热。"
+
+[quest.space.mercury]
+title = "水星"
+text = "前往水星需要 Space Atlas 中的 Science 达到 6。白天酷热，夜晚冰冻。"
+
+[quest.space.tungsten]
+title = "钨"
+text = "钨矿石只出现在水星上。"
+
+[quest.space.luna_chamber]
+title = "Luna Chamber"
+text = [
+  "Luna Chamber 是月球地下深处的试炼密室，大约在 y -40 到 -20 之间：里面有试炼刷怪笼，以及用试炼钥匙开启的宝库。",
+  "Lunar Compass 由磨制月球蓝宝石围绕导航计算机合成，可以在月球上搜寻陨石坑和其他结构。",
+]
+loot_title = "Luna Chamber 奖励"
+
+[quest.space.martian_chamber]
+title = "Martian Chamber"
+text = [
+  "火星也有自己的试炼密室，深度相同。",
+  "Martian Compass 由火星钢围绕导航计算机合成，用来搜寻火星。",
+]
+loot_title = "Martian Chamber 奖励"
+
+[chapter.create]
+title = "Create"
+subtitle = "旋转动力、动态结构、工厂与列车"
+
+[quest.create.andesite_alloy]
+title = "安山合金"
+text = [
+  "Create 以旋转动力为核心。一切从安山合金开始：用安山岩和铁粒（或锌）制作。",
+  "在 JEI 中把鼠标停在 Create 方块上并按住 W，即可打开思索场景，了解它的工作原理。",
+]
+
+[quest.create.water_wheel]
+title = "水力"
+text = "水车在流动的水中转动。这是最早的旋转动力源。"
+
+[quest.create.goggles]
+title = "工程师护目镜"
+text = "扳手可以旋转方块；护目镜可以显示转速和应力。"
+
+[quest.create.shifting_gears]
+title = "换挡，加速，起飞"
+text = "大齿轮与小齿轮相接可以改变转速。"
+
+[quest.create.andesite_casing]
+title = "安山机壳"
+
+[quest.create.millstone]
+title = "石磨"
+text = "把东西磨碎：小麦磨成小麦面粉，沙砾磨成燧石。"
+
+[quest.create.press]
+title = "动力冲压机"
+text = "把锭冲压成板。"
+
+[quest.create.fan]
+title = "鼓风机"
+text = "气流吹过熔岩可以冶炼，吹过火可以烟熏，吹过水可以洗涤。"
+
+[quest.create.fan_processing]
+title = "批量加工"
+
+[quest.create.belt]
+title = "传送带"
+
+[quest.create.funnel]
+title = "漏斗"
+
+[quest.create.crushing_wheels]
+title = "粉碎轮"
+text = "矿石粉碎后得到的锭，比直接冶炼矿石更多。"
+
+[quest.create.windmill]
+title = "风车"
+text = "把风帆装在风车轴承上。风帆越多，能承受的应力越大。"
+
+[quest.create.mixer]
+title = "动力搅拌器"
+text = "下方放一个工作盆，它就会进行搅拌。黄铜需要烈焰人燃烧室提供热量。"
+
+[quest.create.blaze_burner]
+title = "烈焰人燃烧室"
+text = "用空的烈焰人燃烧室捕获一只烈焰人。"
+
+[quest.create.brass]
+title = "黄铜"
+text = "铜和锌在加热条件下搅拌而成。"
+
+[quest.create.brass_casing]
+title = "黄铜机壳"
+
+[quest.create.precision]
+title = "精密构件"
+text = "通过序列装配制作：传送带上的机械手和动力冲压机。可以在 JEI 中思索查看。"
+
+[quest.create.deployer]
+title = "机械手"
+text = "一只机器手，会使用或放置手中的东西，也会用它进行攻击。"
+
+[quest.create.arm]
+title = "动力臂"
+
+[quest.create.crafter]
+title = "动力合成器"
+
+[quest.create.steam_engine]
+title = "全速前进"
+text = "用流体储罐做锅炉，再加上水和热量。蒸汽引擎装在储罐上。"
+
+[quest.create.steam_maxed]
+title = "蒸汽满载"
+text = "让锅炉以最高等级运行。"
+
+[quest.create.pump]
+title = "泵送"
+
+[quest.create.spout]
+title = "注液器"
+text = "为下方的瓶子、桶以及其他任何物品注液。"
+
+[quest.create.contraption]
+title = "活动部件"
+text = "把方块粘在活塞、轴承或起重机上，它们就会作为一个整体移动。"
+
+[quest.create.diving]
+title = "潜水装备"
+
+[quest.create.potato_cannon]
+title = "土豆加农炮"
+
+[quest.create.extendo_grip]
+title = "伸缩机械手"
+
+[quest.create.track]
+title = "列车轨道"
+
+[quest.create.train]
+title = "全体上车"
+text = "组装一列列车：转向架、列车驾驶台和列车站点。"
+
+[quest.create.signals]
+title = "列车信号"
+
+[quest.create.long_travel]
+title = "长途旅行"
+text = "乘列车远行。"
+
+[quest.create.display]
+title = "显示链接器"
+text = "在告示牌和翻牌显示器上显示机器信息。"
+
+[quest.create.packager]
+title = "包裹"
+text = "Create 的物流：打包机用纸板把物品打包，发往基地各处。"
+
+[quest.create.frogport]
+title = "货物蛙港"
+
+[quest.create.stock_ticker]
+title = "仓储发报机"
+text = "一次查看所有已连接的存储，并从中下单。"
+
+[quest.create.rolling_mill]
+title = "轧机"
+text = [
+  "Create Crafts & Additions 为 Create 带来了电力，而电线要从轧机开始制作。",
+  "接入旋转动力后，轧机能把一个锭轧成两根棒，或把一块板轧成两根线。丢在顶部的锭或板会被放入轧机；右键点击可以取出产物。一条传送带加两个漏斗即可实现自动化。",
+]
+
+[quest.create.copper_spool]
+title = "铜线轴"
+text = "四根铜线缠在一个空线轴上。两块铁板和一根铁棒可以合成24个空线轴。"
+
+[quest.create.alternator]
+title = "交流发电机"
+text = "把旋转动力转化为电力。至少需要 32 RPM，转得越快，发电越多。在动力合成器中制作。"
+
+[quest.create.connectors]
+title = "接线器与电线"
+text = [
+  "小型接线器通过电线传输电力。手持铜线轴右键点击两个接线器，即可在它们之间架起电线；每个接线器最多连接4个其他接线器。",
+  "扳手可以设置接线器的模式：“输出”从所在的方块（例如交流发电机）取出能量；“输入”把能量送入机器；“无”只负责传递。",
+  "用空线轴点击电线的两端，即可拆下电线并重新缠回线轴。",
+]
+
+[quest.create.electric_motor]
+title = "电动马达"
+text = [
+  "把电力重新转化为旋转动力。在背面滚动鼠标滚轮可以设置转速；转得越快，耗能越多。",
+  "它的电容由锌板、铜板和红石火把制成。在动力合成器中制作。",
+]
+
+[quest.create.tesla_coil]
+title = "特斯拉线圈"
+text = [
+  "为下方的东西充能：能储存能量的物品，以及 JEI 中“充能”类别里的配方。",
+  "通入红石信号后，它会电击附近的玩家和生物。",
+]
+
+[quest.create.electrum]
+title = "高电流"
+text = [
+  "金锭在特斯拉线圈下充能后会变成琥珀金。冲压成板再经轧制，即可得到琥珀金线。",
+  "金线和琥珀金线可以传输高电流。大型接线器只接受高电流电线，每个最多连接6个其他接线器。",
+]
+
+[quest.create.accumulator]
+title = "蓄电池"
+text = [
+  "储存电力。相邻放置的蓄电池会组成一个更大的方块。",
+  "把其上的一个接线器设为输入，另一个设为输出。它还会向顶部和底部的方块输送能量。",
+]
+
+[quest.create.liquid_fuel]
+title = "液体燃料"
+text = [
+  "轧机能把竹子或纸轧成吸管。对烈焰人燃烧室使用吸管后，它就能燃烧来自桶或管道的液体燃料。",
+  "熔岩和种子油能使它加热；生物乙醇能使它超级加热。在工作盆中压缩种子可以得到种子油。",
+]
+
+[quest.create.six_way_gearbox]
+title = "更多齿轮箱"
+text = [
+  "Create: Connected 添加了更多动力与物流部件。六向齿轮箱的六个面都有传动杆；顶部和底部以半速旋转。",
+  "平行齿轮箱在转角处保持旋转方向，直线穿过时则反转方向。交叉传动节能让两条互不相干的旋转线路穿过同一个方块。",
+]
+
+[quest.create.brass_gearbox]
+title = "黄铜十字齿轮箱"
+text = "由一个转速控制器和四个齿轮制成。用扳手可以分别设置四个面各自的旋转方向。"
+
+[quest.create.shear_pin]
+title = "剪切销"
+text = [
+  "动力锯能把传动杆切成剪切销：一种在动力网络过载时会断裂的连接件。",
+  "过应力离合器则会在设定的延迟后断开；用扳手或红石脉冲可以让它重新耦合。",
+]
+
+[quest.create.kinetic_battery]
+title = "动力电池"
+text = [
+  "储存旋转动力留待以后使用。没有红石信号时，它从正面的旋转动力充能；有红石信号时，它以固定转速重新提供应力。",
+  "破坏后的电池会保留电量。精密构件、黄铜机壳、铁板和红石可以合成8个。",
+]
+
+[quest.create.pulse_generator]
+title = "可编程脉冲生成器"
+text = [
+  "它的控制芯片在金板上通过序列装配制作：电子管、红石，再冲压一次，重复三遍。",
+  "它按照界面中设置的时序指令表发出红石信号。背面接收到信号时开始执行指令表；侧面接收到信号时停止并重置。",
+]
+
+[quest.create.fan_catalyst]
+title = "鼓风机触媒"
+text = [
+  "黄铜锭和铁栏杆可以合成空鼓风机触媒。用注液器向其中注入熔岩可用于批量熔炼，注入水可用于批量洗涤。",
+  "鼓风机吹过它时，效果与吹过真正的熔岩或水相同，而其中的内容物不会影响周围的世界。",
+]
+
+[quest.create.central_kitchen]
+title = "中央厨房"
+text = [
+  "Create: Central Kitchen 让 Create 的机器能够操作 Farmer's Delight 的厨房。",
+  "烈焰人燃烧室可以给厨锅加热。打包机可以送来食材，动力臂可以放入碗并取出菜肴；漏斗也可以取出菜肴。",
+  "动力臂把食材放到砧板上，处于使用模式、手持刀的机械手会把它们切开。动力锯也能完成砧板配方。",
+  "动力臂还能从盛宴中取走一份，从派上切下一片；最后一份会留在原位。",
+]
+check = "厨房已由 Create 驱动"
+
+[quest.create.slicer]
+title = "切割器"
+text = [
+  "Create Slice & Dice 的切割器利用旋转动力完成砧板配方。手持刀或斧右键点击它，即可为它装上工具。",
+  "和动力冲压机一样，它可以处理下方传送带或置物台上的物品，也可以在工作盆上方工作。",
+]
+
+[quest.create.sprinkler]
+title = "洒水器"
+text = "放在流体管道下方时，它会喷洒流体：水相当于降雨，液体肥料能滋养作物，药水会给予其效果，熔岩则会引起燃烧。"
+
+[quest.create.liquid_fertilizer]
+title = "液体肥料"
+text = [
+  "由树木肥料或有机堆肥与水搅拌而成。洒水器可以把它喷洒到作物上。",
+  "注液器向有机堆肥注入液体肥料，即可制成沃土。",
+]
+
+[quest.create.fluid_hatch]
+title = "流体舱口"
+text = "由一个铜锭和一个分液池制成。放在流体储罐上后，右键点击即可把手中桶或瓶里的流体倒入储罐，或从储罐中装满。"
+
+[quest.create.bulk_freezing]
+title = "批量冷冻"
+text = "鼓风机吹过细雪时会冷冻物品：冰变成浮冰，浮冰变成蓝冰，岩浆膏变成黏液球，烈焰棒变成旋风棒。"
+
+[chapter.quark]
+title = "Quark"
+subtitle = "让 Minecraft 更好玩的小改动"
+
+[quest.quark.variants]
+title = "变种选择器"
+text = [
+  "Quark 添加了竖直台阶、杆、树叶篱、新石材等更多建筑方块。",
+  "手持方块时按住 R，可以选择它的一种变种。",
+]
+
+[quest.quark.trowel]
+title = "抹泥铲"
+text = "从快捷栏中随机放置一个方块。很适合砌出看起来自然的墙面。"
+
+[quest.quark.hollow_log]
+title = "空心原木"
+text = "在空心原木中爬行。"
+
+[quest.quark.pickarang]
+title = "皮卡镖"
+text = "一把可以投掷的镐。飞回来时会带回它破坏的东西。"
+
+[quest.quark.flamerang]
+title = "界炎镖"
+text = "下界版本，用下界合金制作。"
+
+[quest.quark.seed_pouch]
+title = "种子袋"
+text = "能装大量同一种种子，一次种下一整排。"
+
+[quest.quark.bottled_cloud]
+title = "瓶中云"
+text = "在高空的云层中使用玻璃瓶。之后就能在半空中放置方块。"
+
+[quest.quark.crate]
+title = "板条箱"
+text = "一个板条箱能在一格方块中存放大量不同的物品。"
+
+[quest.quark.pipes]
+title = "管道"
+text = "管道能在容器之间运送物品，无需动力。"
+
+[quest.quark.backpack]
+title = "劫掠兽皮背包"
+text = "Quark 的背包，用袭击中得到的劫掠兽皮制作。"
+
+[quest.quark.matrix]
+title = "矩阵附魔"
+text = "Quark 的附魔台：放入物品来挑选和引导魔咒。"
+
+[quest.quark.ancient_tome]
+title = "古卷"
+text = "地牢箱子里的古卷能让魔咒超过通常的最高等级。"
+
+[quest.quark.runes]
+title = "彩色符文"
+text = "改变物品附魔光效的颜色。"
+
+[quest.quark.shiba]
+title = "柴犬"
+text = "柴犬生活在山地。驯服的柴犬会帮忙捡回箭矢。"
+
+[quest.quark.foxhound]
+title = "猎狐犬"
+text = "猎狐犬在下界游荡。用煤炭驯服它；它能让熔炉保持温暖。"
+
+[quest.quark.crab]
+title = "螃蟹桶"
+
+[quest.quark.toretoise]
+title = "矿石陆龟"
+text = "地下深处一种背着矿石的陆龟。喂它发光浆果，然后开采它的背甲。"
+
+[quest.quark.stoneling]
+title = "石精灵"
+text = "洞穴里害羞的小石头生物。获取一颗钻石之心（JEI 中可以查看它的来源）。"
+
+[quest.quark.wraith]
+title = "游魂"
+text = "游魂出没于灵魂沙峡谷。它们的灵魂珠会指向下界要塞。"
+
+[quest.quark.forgotten]
+title = "遗忘者"
+text = "地下深处一种稀有的骷髅，会在弓和剑之间切换。它会掉落自己的帽子。"
+
+[quest.quark.corundum]
+title = "刚玉"
+text = "洞穴中生长着彩色水晶。收集所有颜色。"
+
+[quest.quark.blossom]
+title = "喇叭树"
+text = "收集每种颜色的喇叭树苗。"
+
+[quest.quark.tiny_potato]
+title = "小土豆"
+text = "它对玩家充满信心。"
+
+[quest.quark.beacon_redirect]
+title = "让光拐弯"
+text = "用斜放的染色玻璃改变信标光柱的方向。"
+
+[quest.quark.rainbow]
+title = "一身七彩"
+
+[chapter.supplementaries]
+title = "Supplementaries"
+subtitle = "玻璃罐、麻布袋、路标、大炮和其他实用小物件"
+
+[quest.supplementaries.flax]
+title = "亚麻"
+text = "野生亚麻生长在平原上。亚麻可以制成绳索。"
+
+[quest.supplementaries.rope]
+title = "绳索"
+text = "可以攀爬，可以用它把东西拉上来，也可以拴住生物。"
+
+[quest.supplementaries.jar]
+title = "玻璃罐"
+text = "玻璃罐可以装液体、曲奇、萤火虫或一只小型生物。"
+
+[quest.supplementaries.cage]
+title = "笼子"
+text = "用笼子带着小型生物四处走动。"
+
+[quest.supplementaries.sack]
+title = "麻布袋"
+text = "麻布袋可以装物品，被破坏后物品仍会留在袋中。"
+
+[quest.supplementaries.safe]
+title = "保险箱"
+text = "只有主人才能打开保险箱。"
+
+[quest.supplementaries.way_sign]
+title = "这边走"
+text = "路标可以指明方向，两块指示牌上都能写字。"
+
+[quest.supplementaries.notice_board]
+title = "布告栏"
+text = "可以把书或地图钉在上面，供所有人阅读。"
+
+[quest.supplementaries.globe]
+title = "环游世界"
+
+[quest.supplementaries.flag]
+title = "升起横旗"
+text = "横旗会随风飘动，也可以使用旗帜图案。"
+
+[quest.supplementaries.slingshot]
+title = "弹弓"
+text = "几乎可以发射任何方块或物品。"
+
+[quest.supplementaries.angry_birds]
+title = "愤怒的小鸟"
+
+[quest.supplementaries.bomb]
+title = "炸弹"
+
+[quest.supplementaries.quiver]
+title = "箭袋"
+text = "能装多种箭。按住 Alt+Q 选择要射出的箭。"
+
+[quest.supplementaries.cannon]
+title = "开炮"
+text = "大炮可以发射炮弹，或几乎任何装进去的东西。"
+
+[quest.supplementaries.wrench]
+title = "扳手"
+text = "可以旋转大多数方块。"
+
+[quest.supplementaries.turn_table]
+title = "转台"
+
+[quest.supplementaries.soap]
+title = "洗得干干净净"
+text = "肥皂可以洗掉物品和绵羊身上的染色。"
+
+[quest.supplementaries.goblet]
+title = "酒杯"
+
+[quest.supplementaries.hourglass]
+title = "沙漏"
+
+[quest.supplementaries.pedestal]
+title = "陈列展示"
+text = "展示台和物品架可以展示最得意的收获。"
+
+[chapter.mowzies_mobs]
+title = "Mowzie's Mobs"
+subtitle = "遍布主世界、各具个性的 Boss"
+
+[quest.mowzies_mobs.start]
+title = "Mowzie的生物"
+text = [
+  "Mowzie's Mobs 的生物都是大型而聪明的对手。每种都有出招前兆：先观察，再出手。",
+  "本章节从容易对付的生物开始，一路介绍到 Boss。",
+]
+
+[quest.mowzies_mobs.foliaath]
+title = "巨噬叶"
+text = "丛林中的食肉植物。在有人靠近之前，它会伪装成灌木丛。"
+
+[quest.mowzies_mobs.grottol]
+title = "岩壳居蟹"
+text = "深层洞穴中一种害羞的小型水晶生物。它会逃跑，动作要快。"
+
+[quest.mowzies_mobs.grottol_tricks]
+title = "幸运岩壳居蟹"
+text = "用带有时运的镐击杀岩壳居蟹。"
+
+[quest.mowzies_mobs.wrought_chamber]
+title = "锻铁密室"
+text = "地下深处有一间密封的房间，里面放着一套盔甲。那套盔甲并不是空的。"
+
+[quest.mowzies_mobs.wroughtnaut]
+title = "钢铁守护者"
+text = "躲开它的斧子，趁斧子卡住时攻击它的背部。"
+
+[quest.mowzies_mobs.wrought_axe]
+title = "千锻巨斧"
+
+[quest.mowzies_mobs.grove]
+title = "乌姆塔纳村落"
+text = "戴着面具的乌姆塔纳族人居住在热带草原的村落中。潜入其中。"
+
+[quest.mowzies_mobs.raptor]
+title = "乌姆塔纳猛禽"
+text = "每个族群都由一只猛禽率领。"
+
+[quest.mowzies_mobs.suns_blessing]
+title = "太阳祝福"
+
+[quest.mowzies_mobs.umvuthi]
+title = "乌姆武提"
+text = "村落的首领，掌握着太阳的力量。"
+loot_title = "村落宝藏"
+
+[quest.mowzies_mobs.ice_crystal]
+title = "偷取冰霜结晶"
+text = "霜冻巨兽睡在雪地里，身旁放着一颗结晶。在不惊醒它的情况下拿走结晶。"
+
+[quest.mowzies_mobs.frostmaw]
+title = "霜冻巨兽"
+text = "一头巨大的冰猿。保持移动，避开它的吐息。"
+
+[quest.mowzies_mobs.naga]
+title = "飞蛇"
+text = "会飞的海蛇在海岸悬崖上筑巢。可以把它们射下来，或趁它们落地时攻击。"
+
+[quest.mowzies_mobs.naga_fang]
+title = "飞蛇毒牙"
+
+[quest.mowzies_mobs.bluff]
+title = "泥峭人"
+
+[quest.mowzies_mobs.elokosa]
+title = "山魁"
+
+[quest.mowzies_mobs.monastery]
+title = "雕刻家的寺院"
+text = "位于高山之上。雕刻家会出一道攀爬挑战。"
+
+[quest.mowzies_mobs.sculptor]
+title = "雕刻家的挑战"
+loot_title = "寺院宝藏"
+
+[quest.mowzies_mobs.blowgun]
+title = "吹筒"
+
+[chapter.cataclysm]
+title = "L_Ender's Cataclysm"
+subtitle = "整合包中最难对付的 Boss"
+
+[quest.cataclysm.start]
+title = "灾变"
+text = [
+  "Cataclysm 的 Boss 分布在各个世界中各自的竞技场里。最好组队前往，并带上最好的装备。",
+  "每个竞技场都有对应的“眼”，会像末影之眼一样飞向它。JEI 中可以查看它们的制作方法。",
+]
+
+[quest.cataclysm.black_steel]
+title = "黑钢"
+text = "第一种 Cataclysm 金属，可以制作工具和一面盾牌。"
+
+[quest.cataclysm.ender_golem]
+title = "末影傀儡"
+
+[quest.cataclysm.find_citadel]
+title = "废弃堡垒"
+text = "位于末地外岛的一座废弃堡垒。"
+
+[quest.cataclysm.ender_guardian]
+title = "末影守卫"
+loot_title = "堡垒战利品"
+
+[quest.cataclysm.find_blacksmith]
+title = "灵魂锻造厂"
+text = "下界中的一座锻造厂，有个庞然大物在里面打铁。"
+
+[quest.cataclysm.monstrosity]
+title = "下界合金巨兽"
+loot_title = "锻造厂战利品"
+
+[quest.cataclysm.find_arena]
+title = "熔岩竞技场"
+
+[quest.cataclysm.revenant]
+title = "炽燃遗魂"
+
+[quest.cataclysm.ignis]
+title = "焰魔"
+text = "一名燃烧的骑士。焰魔会掉落腾炎锭。"
+
+[quest.cataclysm.ignitium]
+title = "腾炎"
+
+[quest.cataclysm.find_factory]
+title = "古代工厂"
+
+[quest.cataclysm.harbinger]
+title = "先驱者"
+
+[quest.cataclysm.find_sunken_city]
+title = "沉沦之城"
+text = "位于海底的一座城市。带上水下呼吸，而且要带足。"
+
+[quest.cataclysm.clawdian]
+title = "巨钳守卫"
+
+[quest.cataclysm.leviathan]
+title = "利维坦"
+
+[quest.cataclysm.find_pyramid]
+title = "被诅咒的金字塔"
+
+[quest.cataclysm.remnant]
+title = "远古遗魂"
+loot_title = "沙漠宝藏"
+
+[quest.cataclysm.find_prison]
+title = "苦寒监牢"
+
+[quest.cataclysm.maledictus]
+title = "咒翼灵骸"
+loot_title = "监牢宝藏"
+
+[quest.cataclysm.find_acropolis]
+title = "卫城"
+
+[quest.cataclysm.scylla]
+title = "斯库拉"
+loot_title = "卫城宝藏"
+
+[quest.cataclysm.amethyst_crab]
+title = "紫水晶巨蟹"
+text = "守护紫水晶巢穴的一只大螃蟹。"
+loot_title = "巢穴宝藏"
+
+[quest.cataclysm.all_bosses]
+title = "灾变幸存者"
+text = "所有 Cataclysm Boss 均已击败。这个世界上已经没有什么值得害怕的了。"
+loot_title = "冠军的奖励"
+
+[chapter.bounties]
+title = "怪物狩猎"
+subtitle = "每隔几小时就会刷新的击杀清单"
+
+[quest.bounties.board]
+title = "狩猎清单"
+text = [
+  "这里的每项狩猎都可以重复完成：领取奖励几小时后就会重置。",
+  "击杀数由整个队伍共同计算。村庄的委托见“悬赏板”章节。",
+]
+check = "已查看狩猎清单"
+
+[quest.bounties.zombies]
+title = "清剿僵尸"
+
+[quest.bounties.skeletons]
+title = "收骨人"
+
+[quest.bounties.spiders]
+title = "八条腿太多了"
+
+[quest.bounties.creepers]
+title = "这基地真不错啊"
+
+[quest.bounties.drowned]
+title = "退潮"
+
+[quest.bounties.endermen]
+title = "不可直视"
+
+[quest.bounties.witches]
+title = "猎巫行动"
+
+[quest.bounties.pillagers]
+title = "通缉：掠夺者"
+
+[quest.bounties.phantoms]
+title = "该睡觉了"
+
+[quest.bounties.slimes]
+title = "史莱姆时间"
+
+[quest.bounties.blazes]
+title = "烈焰人巡逻"
+
+[quest.bounties.wither_skeletons]
+title = "头颅猎人"
+
+[quest.bounties.ghasts]
+title = "黑暗中的哭泣"
+
+[quest.bounties.hoglins]
+title = "猪排铺子"
+
+[quest.bounties.wraiths]
+title = "捉鬼行动"
+
+[quest.bounties.shulkers]
+title = "拆箱者"
+
+[quest.bounties.zephyrs]
+title = "恶风"
+
+[quest.bounties.cockatrices]
+title = "猎杀鸡蛇"
+
+[quest.bounties.stalkers]
+title = "被跟踪了"
+
+[quest.bounties.sculk_snappers]
+title = "以牙还牙"
+
+[quest.bounties.draugr]
+title = "不得安息的亡者"
+
+[quest.bounties.deeplings]
+title = "来自深渊"
+
+[quest.bounties.koboletons]
+title = "沙漠枯骨"
+
+[quest.bounties.mauler]
+title = "撕咬"
+text = "Friends & Foes 的大胃怪藏身于沙漠、热带草原和恶地。"
+
+[quest.bounties.lunargrades]
+title = "月球巡逻"
+
+[quest.bounties.mars_cobras]
+title = "红色星球的眼镜蛇"
+
+[quest.bounties.venus_scorpions]
+title = "金星毒刺"
+
+[quest.bounties.mercury_raptors]
+title = "酷热中的猛禽"
+
+[quest.bounties.venomites]
+title = "沼泽蜂群"
+text = "毒蜂成群出没于 Yagroot Swamp。在受到攻击之前，它们保持中立。"
+
+[chapter.bounty_boards]
+title = "悬赏板"
+subtitle = "Bountiful：村庄悬赏板上发布的委托，完成后有奖励"
+
+[quest.bounty_boards.board]
+title = "悬赏板"
+text = [
+  "Bountiful 会在村庄里放置悬赏板，也可以自己合成一块（需要一颗钻石）。",
+  "从悬赏板上接取悬赏：在时限内带来所需的物品，或击杀指定的生物。",
+]
+
+[quest.bounty_boards.first]
+title = "坦诚付出，坦诚工作"
+text = "手持已完成的悬赏右键点击悬赏板，即可领取奖励。"
+
+[quest.bounty_boards.ten]
+title = "常客"
+text = "完成十个悬赏。"
+
+[quest.bounty_boards.fifty]
+title = "本地传奇"
+text = "完成五十个悬赏。"
+loot_title = "村庄的谢礼"
+
+[quest.bounty_boards.decree]
+title = "小镇布告"
+text = [
+  "悬赏令决定悬赏板发布哪类悬赏：农民悬赏、渔民悬赏、猎杀悬赏、建筑悬赏等。",
+  "合成一张悬赏令并放到悬赏板上。",
+]
+
+[quest.bounty_boards.printing_press]
+title = "印刷机"
+text = "在铁砧上合并两张悬赏令。"
+
+[quest.bounty_boards.all_decrees]
+title = "九十五条论纲"
+text = "在同一块悬赏板上同时放上每一种悬赏令。"
+
+[quest.bounty_boards.rush]
+title = "紧急交付"
+text = "在一分钟内完成一个悬赏。"
+
+[quest.bounty_boards.procrastinator]
+title = "拖延症患者"
+text = "在剩余时间不到十秒时完成一个悬赏。"
+
+[quest.bounty_boards.fetch]
+title = "不过是个跑腿任务"
+text = "让宠物为悬赏击杀一只生物。"
+
+[chapter.boss_rematches]
+title = "Boss 再战"
+subtitle = "再次击败它们，赢取更多战利品"
+
+[quest.boss_rematches.hall]
+title = "冠军殿堂"
+text = [
+  "这里的每个 Boss 都可以再次挑战。每场战斗要在对应章节中首次击败该 Boss 后才会解锁，",
+  "并在领取奖励一到两天后重置。",
+  "在返回传送门上放置四颗末地水晶，末影龙就会重新出现。大多数 Cataclysm Boss 可以在各自的祭坛重新召唤。",
+]
+check = "已准备好迎战"
+
+[quest.boss_rematches.dragon]
+title = "再战末影龙"
+loot_title = "巨龙的宝藏"
+
+[quest.boss_rematches.wither]
+title = "再战凋灵"
+loot_title = "要塞战利品"
+
+[quest.boss_rematches.warden]
+title = "再战监守者"
+loot_title = "远古城市战利品"
+
+[quest.boss_rematches.elder_guardian]
+title = "再战远古守卫者"
+loot_title = "沉没的宝藏"
+
+[quest.boss_rematches.slider]
+title = "再战滑行魔石"
+text = "每座青铜地牢都有自己的滑行魔石。"
+loot_title = "青铜地牢奖励"
+
+[quest.boss_rematches.valkyrie_queen]
+title = "再战武神女王"
+loot_title = "白银地牢奖励"
+
+[quest.boss_rematches.sun_spirit]
+title = "再战烈阳巨灵"
+loot_title = "黄金地牢奖励"
+
+[quest.boss_rematches.frostmaw]
+title = "再战霜冻巨兽"
+loot_title = "冰封宝藏"
+
+[quest.boss_rematches.wroughtnaut]
+title = "再战钢铁守护者"
+loot_title = "军械箱"
+
+[quest.boss_rematches.umvuthi]
+title = "再战乌姆武提"
+loot_title = "村落宝藏"
+
+[quest.boss_rematches.naga]
+title = "猎杀飞蛇"
+loot_title = "海岸宝藏"
+
+[quest.boss_rematches.ignis]
+title = "再战焰魔"
+loot_title = "熔岩竞技场战利品"
+
+[quest.boss_rematches.monstrosity]
+title = "再战下界合金巨兽"
+loot_title = "锻造厂战利品"
+
+[quest.boss_rematches.ender_guardian]
+title = "再战末影守卫"
+loot_title = "堡垒战利品"
+
+[quest.boss_rematches.harbinger]
+title = "再战先驱者"
+loot_title = "工厂战利品"
+
+[quest.boss_rematches.leviathan]
+title = "再战利维坦"
+loot_title = "深海宝藏"
+
+[quest.boss_rematches.remnant]
+title = "再战远古遗魂"
+loot_title = "沙漠宝藏"
+
+[quest.boss_rematches.maledictus]
+title = "再战咒翼灵骸"
+loot_title = "监牢宝藏"
+
+[quest.boss_rematches.scylla]
+title = "再战斯库拉"
+loot_title = "卫城宝藏"
+
+[quest.boss_rematches.eye_of_the_storm]
+title = "再战狂瞳龙卷"
+text = "每座黄铜地牢都有自己的狂瞳龙卷。"
+loot_title = "黄铜地牢奖励"
+
+[chapter.lunar_events]
+title = "月亮事件"
+subtitle = "Enhanced Celestials：血月、丰收之月和蓝月"
+
+[quest.lunar_events.moon_watch]
+title = "观月"
+text = [
+  "有些夜晚月亮会发生变化，月亮升起时聊天栏会发出提示。",
+  "血月：亡灵生物成群出现，而且无法睡觉。丰收之月：作物产量更高。",
+  "蓝月：运气变好；附魔和铁砧的花费更少，经验获取更快。",
+  "超级月亮：遍地都是史莱姆。而且每种月亮都有更稀有的“超级”版本。",
+  "这些任务会重复出现：每次事件发生时勾选一次。",
+]
+check = "会留意夜空"
+
+[quest.lunar_events.blood_moon]
+title = "熬过血月"
+text = "撑到早晨。可以待在室内，也可以出门战斗，争夺战利品。"
+check = "已熬过一次血月"
+loot_title = "血月战利品"
+
+[quest.lunar_events.blood_moon_hunt]
+title = "血月狩猎"
+text = "血月期间僵尸成群涌出。机不可失。"
+loot_title = "猎人的战利品"
+
+[quest.lunar_events.super_blood_moon]
+title = "超级血月"
+text = "比血月还要凶险。熬过这一夜。"
+check = "已熬过一次超级血月"
+loot_title = "超级血月战利品"
+
+[quest.lunar_events.harvest_moon]
+title = "丰收之月"
+text = "在丰收之月下收获庄稼：上交64个小麦。"
+loot_title = "丰收节篮子"
+
+[quest.lunar_events.super_harvest_moon]
+title = "超级丰收之月"
+check = "已在超级丰收之月期间耕作"
+
+[quest.lunar_events.blue_moon]
+title = "蓝月"
+text = "趁蓝月当空时附魔一件物品：花费更少。"
+check = "已在蓝月下附魔"
+
+[quest.lunar_events.super_blue_moon]
+title = "超级蓝月"
+check = "已充分利用一次超级蓝月"
+loot_title = "幸运之书"
+
+[quest.lunar_events.super_moon]
+title = "超级月亮"
+text = "超级月亮下到处都会生成史莱姆。趁机收集黏液球。"
+
+[chapter.collections]
+title = "收藏"
+subtitle = "长期目标：音乐唱片、Artifacts、独特武器"
+
+[quest.collections.start]
+title = "收藏家"
+text = [
+  "这些任务需要很长时间和大量探索。可以一起慢慢推进。",
+  "为任务收集的物品都会留在身上：这里的任务不会收走物品。",
+]
+check = "已准备开始收集"
+
+[quest.collections.discs_classic]
+title = "经典唱片"
+text = "被骷髅杀死的苦力怕会掉落这些唱片。也可以在地牢中找到。"
+
+[quest.collections.discs_rare]
+title = "稀有唱片"
+text = "堡垒遗迹、远古城市、要塞、试炼密室和古迹废墟。"
+
+[quest.collections.discs_aether]
+title = "天空之歌"
+
+[quest.collections.discs_cataclysm]
+title = "Boss 主题曲"
+text = "每个 Cataclysm Boss 都会掉落自己的主题曲。"
+
+[quest.collections.discs_quark]
+title = "环境音"
+text = "Quark 的环境唱片：被骷髅射杀的苦力怕也可能掉落这些唱片。"
+
+[quest.collections.discs_misc]
+title = "零零碎碎"
+text = "Naturalist、Friends & Foes、Mowzie's Mobs 和 Supplementaries 各一张唱片。"
+
+[quest.collections.artifacts_movement]
+title = "Artifacts：行动"
+
+[quest.collections.artifacts_combat]
+title = "Artifacts：战斗"
+
+[quest.collections.artifacts_utility]
+title = "Artifacts：实用"
+
+[quest.collections.artifacts_rare]
+title = "Artifacts：稀有珍品"
+
+[quest.collections.unique_fire]
+title = "独特武器：火焰"
+text = "找到这些 Simply Swords 独特武器。"
+
+[quest.collections.unique_storm]
+title = "独特武器：风暴"
+
+[quest.collections.unique_frost]
+title = "独特武器：冰霜与风"
+
+[quest.collections.unique_soul]
+title = "独特武器：灵魂"
+
+[quest.collections.trims_all]
+title = "匠心独具"
+text = "每种稀有盔甲纹饰至少使用一次：尖塔、猪鼻、肋骨、监守、幽静、恼鬼、潮汐和向导。"
+
+[quest.collections.cats]
+title = "百猫全书"
+text = "驯服每一种猫。"
+
+[quest.collections.wolves]
+title = "群狼聚首"
+text = "驯服每一种狼。"
+
+[quest.collections.potions]
+title = "狂乱的鸡尾酒"
+text = "同时拥有所有药水效果。"
+
+[quest.collections.fish_world]
+title = "世界之鱼"
+text = "每个生物群系都有自己的鱼。从河流、沼泽、丛林、沙漠和海洋中钓到这些鱼。"
+
+[quest.collections.wildlife_photos]
+title = "野生动物档案员"
+text = "用 Exposure 的相机拍下每一种野生动物。"
+
+[chapter.supply_runs]
+title = "物资交付"
+subtitle = "上交物资换取战利品袋，可以反复进行"
+
+[quest.supply_runs.depot]
+title = "物资交付站"
+text = [
+  "每次交付会收走上交的物品，并给出一袋战利品。",
+  "点击任务上的“提交”即可上交物品。每次交付在冷却时间结束后都可以再次进行。",
+]
+check = "交付站已开放"
+
+[quest.supply_runs.bread]
+title = "面包交付"
+loot_title = "村民的谢礼"
+
+[quest.supply_runs.kitchen]
+title = "厨房交付"
+text = "四碗牛肉炖和四碗蔬菜汤，刚从厨锅里盛出来。"
+loot_title = "屠夫的谢礼"
+
+[quest.supply_runs.lumber]
+title = "木材交付"
+loot_title = "工具匠的谢礼"
+
+[quest.supply_runs.iron]
+title = "铁锭交付"
+loot_title = "矿工的袋子"
+
+[quest.supply_runs.monster_parts]
+title = "怪物素材"
+loot_title = "地牢战利品"
+
+[quest.supply_runs.gold]
+title = "金锭交付"
+loot_title = "猪灵的袋子"
+
+[quest.supply_runs.nether_goods]
+title = "下界物资"
+loot_title = "要塞战利品"
+
+[quest.supply_runs.diamonds]
+title = "钻石什一税"
+loot_title = "附魔书"
+
+[quest.supply_runs.end_goods]
+title = "末地物资"
+loot_title = "末地城堡补给"
+
+[quest.supply_runs.ambrosium]
+title = "天境物资"
+loot_title = "天空补给"
+
+[quest.supply_runs.sculk]
+title = "幽匿样本"
+loot_title = "寺庙补给"
+
+[quest.supply_runs.create_parts]
+title = "机械零件"
+loot_title = "铸造厂货箱"
+
+[quest.supply_runs.fish]
+title = "今日渔获"
+loot_title = "渔夫的谢礼"
+
+[quest.supply_runs.vineyard]
+title = "葡萄收获"
+loot_title = "酿酒师的谢礼"

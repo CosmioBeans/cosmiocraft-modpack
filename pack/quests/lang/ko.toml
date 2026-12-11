@@ -1,0 +1,3187 @@
+# The quest book in Korean (ko_kr). A neutral written style in the plain declarative -다 that never addresses the
+# reader (no 당신 or 여러분, no -세요 or -십시오): steps are written like recipe steps, descriptions as plain statements.
+# Item, block and mob names as the game shows them in Korean; names the game has only in English stay in English, as
+# the game spells them. tools/build-quests.py explains the format; a text left out shows in English.
+#
+# Terms: quest: 퀘스트 ... quest book: 퀘스트 책 ... chapter: 챕터 ... party: 파티 ... reward: 보상
+#   claim a reward: 수령 (Claim) ... submit: 제출 (Submit) ... claim land: 클레임 ... loot: 전리품 ... boss: 보스
+#   mob: 몹 ... advancement: 발전 과제 ... dungeon: 던전 ... bounty (Bountiful): 의뢰 ... supply run: 보급 납품
+
+title = "CosmioCraft"
+
+[group]
+start = "시작하기"
+survival = "생존"
+home = "집과 생활"
+exploration = "탐험"
+dimensions = "다른 세계"
+mods = "대형 모드"
+ongoing = "언제나 할 일"
+
+
+[chapter.welcome]
+title = "들어가며"
+subtitle = "시작은 여기서: 퀘스트 책, 파티, 모드팩 도우미 기능의 사용법"
+
+[quest.welcome.welcome]
+title = "CosmioCraft 첫걸음"
+subtitle = "가장 먼저 읽을 것"
+text = [
+  "이 책은 모드팩 전체를 안내한다. 모든 모드에 챕터나 퀘스트 몇 개가 있다.",
+  "Alt+J나 보관함의 책 버튼으로 연다.",
+  "",
+  "퀘스트는 해당하는 일을 하면 저절로 완료된다. 그다음 수령(Claim) 버튼을 눌러 보상을 받는다.",
+  "진행 상황은 파티와 공유되고, 보상은 플레이어마다 따로 수령한다.",
+  "“언제나 할 일” 아래의 챕터는 몇 번이고 다시 돌아온다.",
+]
+check = "읽음"
+
+[quest.welcome.party]
+title = "파티 가입하기"
+text = [
+  "파티 화면(Alt+' 또는 /ftbteams)에서 파티를 만들거나 가입한다.",
+  "파티는 퀘스트 진행 상황을 공유하고, 파티가 클레임한 땅은 구성원 모두의 건축물을 보호한다.",
+]
+check = "파티 가입 완료 (또는 혼자 플레이)"
+
+[quest.welcome.claim]
+title = "기지 클레임하기"
+text = [
+  "' 키로 클레임 메뉴를 열거나, 월드 맵(M)에서 바로 청크를 클레임한다.",
+  "클레임한 청크에서는 그 주인과 파티만 건축하거나 상자를 열 수 있다.",
+]
+check = "기지 주변 청크 클레임 완료"
+
+[quest.welcome.map]
+title = "길 찾기"
+text = [
+  "M을 누르면 월드 맵이 열린다. U는 웨이포인트 목록을 열고, Alt+U는 새 웨이포인트를 만든다.",
+  "기지에 웨이포인트를 찍어 두면 언제든 집을 찾을 수 있다.",
+]
+check = "집에 웨이포인트 설정 완료"
+
+[quest.welcome.look_it_up]
+title = "찾아보기"
+text = [
+  "보관함 옆의 아이템 목록은 JEI다. 아이템 위에서 R을 누르면 레시피가, U를 누르면 그 아이템이 쓰이는 곳이 나온다.",
+  "Jade는 바라보는 블록이나 몹의 이름을 보여 준다. AppleSkin은 음식이 배고픔을 얼마나 채우는지 보여 준다.",
+  "마법이 부여된 책에 마우스를 올리면 각 마법의 효과를 읽을 수 있다.",
+]
+check = "레시피 찾아봄"
+
+[quest.welcome.talk]
+title = "인사하기"
+text = [
+  "근거리 음성 채팅: Z를 누르고 있으면 말하고, V는 음성 채팅 메뉴를 열고, N은 마이크를 음소거한다.",
+  "X를 짧게 누르면 친구들에게 한 지점을 핑으로 알리고, X를 누르고 있으면 핑 휠이 열린다.",
+]
+check = "친구와 대화하거나 핑을 보냄"
+
+[quest.welcome.emotes]
+title = "손 흔들기"
+text = [
+  "Emotecraft의 감정 표현 메뉴로 주변의 모두가 볼 수 있는 감정 표현을 한다. 키는 설정 > 조작에 있다.",
+  "Quark에는 감정 표현이 몇 가지 더 있으며, 대화 화면의 버튼으로 연다.",
+]
+check = "누군가에게 손을 흔듦"
+
+[quest.welcome.carry]
+title = "Carry On"
+text = [
+  "양손이 비어 있을 때 웅크린 채 상자(또는 작은 동물)를 우클릭하면 내용물째로 들어 올린다.",
+  "다시 우클릭하면 내려놓는다. 이사가 한결 쉬워진다.",
+]
+check = "가득 찬 상자를 옮김"
+
+[quest.welcome.timber]
+title = "나무 쓰러진다"
+text = [
+  "나무의 맨 아래 원목을 베면 나무 전체가 한 번에 쓰러진다.",
+  "웅크린 채 베면 원목 하나만 벤다.",
+]
+
+[quest.welcome.veinmine]
+title = "광맥 채굴"
+text = [
+  "곡괭이에 Veinmine 마법을 부여한다. 마법 부여대, 사서, 전리품에서 얻을 수 있다.",
+  "그러면 광석 하나를 캘 때 광맥 전체가 함께 캐진다.",
+]
+check = "곡괭이에 Veinmine 부여 완료"
+
+[chapter.stone_age]
+title = "첫 나날"
+subtitle = "주먹으로 나무를 캐는 것부터 다이아몬드까지"
+
+[quest.stone_age.wood]
+title = "나무와 제작대"
+text = "원목으로 판자를, 판자로 제작대를 만든다. 모든 것이 여기서 시작된다."
+
+[quest.stone_age.stone_tools]
+title = "석기 시대"
+text = "나무 곡괭이를 돌 곡괭이로 바꾼다."
+
+[quest.stone_age.bed]
+title = "한숨 자기"
+text = "양털 세 개와 판자 세 개로 침대를 만든다. 침대에서 자면 리스폰 지점이 정해지고 밤이 지나간다."
+
+[quest.stone_age.torches]
+title = "길 밝히기"
+text = "몬스터는 어두운 곳에서 생겨난다. 석탄(또는 숯)과 막대기로 횃불을 만든다."
+
+[quest.stone_age.iron]
+title = "철이 철철 넘쳐"
+text = "화로에서 철 원석을 제련한다."
+
+[quest.stone_age.iron_tools]
+title = "철두철미"
+
+[quest.stone_age.armor]
+title = "차려입기"
+text = "철 방어구라면 어느 부위든 된다."
+
+[quest.stone_age.shield]
+title = "버텨 내기"
+text = "방패는 화살과 크리퍼의 폭발, 그리고 검 공격의 가장 큰 피해를 막아 준다."
+
+[quest.stone_age.bucket]
+title = "화끈한 화제"
+text = "양동이에 용암을 담는다. 며칠은 쓸 연료가 되고, 해자로 쓸 수도 있다."
+
+[quest.stone_age.obsidian]
+title = "아이스 버킷 챌린지"
+text = "흐르지 않는 용암에 물이 닿으면 흑요석이 된다. 네더 차원문 하나에 열 개가 필요하다."
+
+[quest.stone_age.diamonds]
+title = "다이아몬드다"
+text = "깊이 파 내려간다. 다이아몬드는 해수면보다 한참 아래에서 가장 흔하다."
+
+[quest.stone_age.enchant]
+title = "마법 부여자"
+text = "마법 부여대에는 책, 다이아몬드, 흑요석이 필요하다. 주위를 책장으로 둘러싸면 더 좋은 마법이 부여된다."
+
+[quest.stone_age.diamond_gear]
+title = "다이아몬드 무장"
+text = "다이아몬드 방어구라면 어느 부위든 된다. 이제 바깥세상에 나설 준비가 끝났다."
+loot_title = "대장장이의 상자"
+
+[chapter.farming_food]
+title = "농사와 음식"
+subtitle = "작물, 동물, Farmer's Delight 요리"
+
+[quest.farming_food.seeds]
+title = "씨앗이 자라나는 곳"
+text = "아무 씨앗이나 심는다. 먼저 물 옆의 흙을 괭이로 간다."
+
+[quest.farming_food.bread]
+title = "일용할 빵"
+
+[quest.farming_food.breed]
+title = "아기는 어떻게 태어나?"
+text = "좋아하는 먹이로 동물 두 마리를 번식시킨다."
+
+[quest.farming_food.fish]
+title = "강태공이 세월을 낚듯"
+text = "낚싯대로 물고기를 낚는다."
+
+[quest.farming_food.honey]
+title = "벌집을 내 집처럼"
+text = "벌집이나 벌통 아래에 모닥불을 두어 꿀벌을 진정시킨 다음, 꿀이나 벌집 조각을 채취한다."
+
+[quest.farming_food.wild_crops]
+title = "야생 작물"
+text = [
+  "Farmer's Delight는 야생 양배추, 야생 토마토, 야생 양파, 야생 벼를 세계 곳곳에 숨겨 두었다.",
+  "부수면 심을 수 있는 씨앗이 나온다.",
+]
+
+[quest.farming_food.knife]
+title = "잘 드는 식칼"
+text = "식칼로 잔디에서 지푸라기를 얻고, 음식을 조각으로 썬다."
+
+[quest.farming_food.cutting_board]
+title = "미장플라스"
+text = "도마에 음식을 올리고 식칼을 사용한다."
+
+[quest.farming_food.straw]
+title = "지푸라기 수확"
+text = "식칼로 키 큰 잔디나 밀을 베면 지푸라기가 나온다."
+
+[quest.farming_food.cooking_pot]
+title = "뭔가 끓는 중"
+text = "조리용 냄비로 수프, 스튜, 식사를 만든다. 모닥불이나 난로 같은 열원 위에 놓는다."
+
+[quest.farming_food.skillet]
+title = "지글지글"
+text = "프라이팬은 열원 위에서 요리하며, 꽤 쓸 만한 무기도 된다."
+
+[quest.farming_food.rice]
+title = "논"
+text = "벼는 얕은 물에서 자란다."
+
+[quest.farming_food.tomato_rope]
+title = "밧줄 타고 위로"
+text = "토마토 덩굴은 위에 설치한 밧줄을 타고 올라간다. 밧줄에서 자란 토마토를 수확한다."
+
+[quest.farming_food.compost]
+title = "기름진 흙"
+text = "유기농 퇴비는 천천히 기름진 흙으로 바뀌고, 기름진 흙은 그 위의 모든 작물을 더 잘 자라게 한다."
+
+[quest.farming_food.colonies]
+title = "버섯 군집"
+text = "기름진 흙에 버섯을 심으면 수확할 수 있는 버섯 군집으로 자란다."
+
+[quest.farming_food.nourishing]
+title = "든든한 한 끼"
+text = "배부름 효과를 주는 식사를 먹는다."
+
+[quest.farming_food.feast]
+title = "파티를 위한 잔치"
+text = "잔치 요리(로스트 치킨이나 꿀 바른 햄 등)를 설치하고 나누어 먹는다."
+
+[quest.farming_food.all_crops]
+title = "타고난 농부"
+text = "Farmer's Delight의 모든 작물을 심는다."
+
+[quest.farming_food.master_chef]
+title = "마스터 셰프"
+text = "Farmer's Delight의 모든 식사를 먹는다."
+
+[quest.farming_food.balanced_diet]
+title = "균형 잡힌 식단"
+text = "먹을 수 있는 것은 전부 먹는다. 그렇다, 거미 눈까지도."
+
+[quest.farming_food.rd_cotton]
+title = "목화"
+text = [
+  "Rustic Delight는 목화, 피망, 커피를 추가한다.",
+  "야생 목화는 숲에서 자란다. 목화 한 개로 실을, 세 개로 종이를, 네 개로 질긴 천을 만든다.",
+]
+
+[quest.farming_food.rd_peppers]
+title = "피망"
+text = [
+  "야생 피망은 정글에서 자라며, 세 종류가 있다.",
+  "피망 씨앗에서는 초록, 노란, 빨간 피망이, 연한 피망 씨앗에서는 주황, 분홍, 흰 피망이, 어두운 피망 씨앗에서는 검은, 파란, 보라 피망이 자란다.",
+]
+
+[quest.farming_food.rd_coffee_beans]
+title = "커피 원두"
+text = "야생 커피는 정글에서 자란다. 커피 원두는 그대로 심는다."
+
+[chapter.building]
+title = "건축"
+subtitle = "블록, 팔레트, 자기만의 공간 만들기"
+
+[quest.building.stone_bricks]
+title = "제대로 된 벽"
+text = "조약돌을 제련해 돌을 만든 다음, 석재 벽돌을 제작한다."
+
+[quest.building.glass]
+title = "빛 들이기"
+
+[quest.building.bricks]
+title = "벽돌 쌓기"
+text = "강과 늪에서 얻은 점토를 구워 벽돌로 만든다."
+
+[quest.building.lanterns]
+title = "랜턴"
+
+[quest.building.scaffolding]
+title = "위로, 더 위로"
+text = "비계는 대나무와 실로 만든다. 높이 쌓은 뒤 맨 아래 칸을 부수면 전부 한꺼번에 무너진다."
+
+[quest.building.copper]
+title = "구리 지붕"
+text = "구리는 시간이 지나면 초록색으로 변한다. 벌집 조각으로 밀랍칠하면 색이 그대로 유지된다."
+
+[quest.building.terracotta]
+title = "유광 타일"
+
+[quest.building.exotic_wood]
+title = "이국의 나무"
+text = [
+  "Biomes O' Plenty의 나무에서 새로운 목재를 얻는다. 전나무, 삼나무, 단풍나무, 자카란다나무, 버드나무, 마호가니 등이 있다.",
+  "가장 찾기 쉬운 것은 침엽수림에서 자라는 전나무다.",
+]
+
+[quest.building.bop_flowers]
+title = "꽃 상자"
+text = "Biomes O' Plenty의 꽃에는 바닐라에 없는 색이 있다."
+
+[quest.building.kitchen]
+title = "제대로 된 부엌"
+text = "Farmer's Delight의 식료품 선반, 난로, 천 깔개."
+
+[quest.building.sherds]
+title = "세심한 복원"
+text = "수상한 모래나 수상한 자갈을 솔로 털어 도자기 조각을 얻은 다음, 조각 네 개로 장식된 도자기를 만든다."
+
+[quest.building.chiselled_books]
+title = "책의 힘"
+text = "레드스톤 비교기로 조각된 책장의 신호를 읽는다."
+
+[quest.building.home]
+title = "즐거운 나의 집"
+text = [
+  "파티 전원이 완성됐다고 인정하는 집을 짓는다. 침대, 보관 공간, 부엌, 농장을 갖춘다.",
+  "그다음 다 함께 이 퀘스트를 완료로 표시한다.",
+]
+check = "파티의 집 완성"
+
+[chapter.storage_travel]
+title = "보관과 이동"
+subtitle = "배낭, 전송석, 이곳저곳 다니기"
+
+[quest.storage_travel.chests]
+title = "넣어 둘 곳"
+
+[quest.storage_travel.backpack]
+title = "배낭"
+text = [
+  "Sophisticated Backpacks의 배낭은 등에 메거나 손에 들고 다닌다. B를 누르면 열린다.",
+  "기능은 배낭 옆쪽의 칸에 넣는다.",
+]
+
+[quest.storage_travel.upgrade_base]
+title = "기능 틀"
+text = "모든 배낭 기능은 기능 틀에서 시작한다."
+
+[quest.storage_travel.pickup]
+title = "전부 줍기"
+text = "줍기 기능은 아이템을 곧바로 배낭에 넣는다."
+
+[quest.storage_travel.magnet]
+title = "자석"
+text = "주변의 아이템(과 경험치)을 끌어당긴다."
+
+[quest.storage_travel.feeding]
+title = "간식 시간"
+text = "배가 고플 때 배낭 속 음식을 자동으로 먹는다."
+
+[quest.storage_travel.crafting]
+title = "어디서든 제작"
+
+[quest.storage_travel.iron_backpack]
+title = "철 배낭"
+text = "제작 칸에서 배낭을 강화한다. 보관 칸과 기능 칸이 늘어난다."
+
+[quest.storage_travel.gold_backpack]
+title = "금 배낭"
+
+[quest.storage_travel.diamond_backpack]
+title = "다이아몬드 배낭"
+
+[quest.storage_travel.netherite_backpack]
+title = "네더라이트 배낭"
+text = "불에 타지 않으며, 모든 배낭 중 가장 크다."
+
+[quest.storage_travel.stack_upgrade]
+title = "더 많이 쌓기"
+
+[quest.storage_travel.ender_chest]
+title = "주머니 차원"
+text = "엔더 상자는 어디에 설치하든 같은 보관함을 연다."
+
+[quest.storage_travel.waystone]
+title = "전송석"
+text = [
+  "전송석은 여러 마을에 서 있다. 우클릭하면 활성화된다.",
+  "그 뒤로는 어느 전송석에서든 활성화한 모든 전송석으로 이동할 수 있다.",
+]
+check = "전송석 활성화 완료"
+
+[quest.storage_travel.warp_stone]
+title = "휴대용 전송석"
+text = "휴대용 전송석을 쓰면 어디에 있든 활성화한 전송석으로 이동한다."
+
+[quest.storage_travel.own_waystone]
+title = "직접 만든 전송석"
+text = "전송석을 제작해 기지에 설치한다."
+
+[quest.storage_travel.sharestone]
+title = "파티 네트워크"
+text = "같은 색의 공명석끼리 서로 연결되며, 누구나 이용할 수 있다."
+
+[quest.storage_travel.return_scroll]
+title = "귀환"
+text = "귀환 주문서를 쓰면 마지막 전송석으로 돌아간다."
+
+[quest.storage_travel.rails]
+title = "모두 탑승"
+text = "동력 레일은 광산 수레가 계속 달리게 한다."
+
+[quest.storage_travel.sleeping_bag]
+title = "침낭"
+text = [
+  "Comforts: 여행용 침대. 웅크린 채 사용해 내려놓고, 잠을 잔 다음, 다시 집어 든다.",
+  "잠자는 데는 어떤 색이든 되지만, 이 퀘스트에는 하얀색 침낭이 필요하다. Blood Moon이 뜬 밤에는 여전히 잠들 수 없다.",
+]
+
+[quest.storage_travel.hammock]
+title = "해먹"
+text = [
+  "해먹은 낮을 자고 넘기는 데 쓴다.",
+  "밧줄과 못 두 개를 양 끝에 하나씩 박고 그 사이에 건다.",
+]
+
+[quest.storage_travel.saddle]
+title = "안장 얹기"
+text = "안장은 던전과 마을의 상자에서 나오거나, 낚시와 거래로 얻는다."
+
+[quest.storage_travel.boat_goat]
+title = "염소 떴소"
+
+[quest.storage_travel.storage_chest]
+title = "정교한 상자"
+text = [
+  "레버 둘레를 판자로 감싸면 Sophisticated Storage 상자가 되고, 레버 위아래에 반 블록을 넣으면 통이 된다. 기능은 배낭처럼 기능 칸에 넣는다.",
+  "기본 등급 강화는 바닐라 상자나 통을 Sophisticated Storage 버전으로 바꾼다.",
+]
+
+[quest.storage_travel.storage_tiers]
+title = "저장소 등급"
+text = [
+  "등급 강화 아이템은 설치된 상자나 통을 더 높은 등급으로 올린다. 등급은 구리, 철, 금, 다이아몬드, 네더라이트 순이다.",
+  "상자나 통은 제작 칸에서도 강화된다. 철 주괴 여덟 개로 둘러싸고, 그다음은 금, 그다음은 다이아몬드로 둘러싼다. 네더라이트는 주괴 하나면 된다.",
+]
+
+[quest.storage_travel.storage_stack]
+title = "쌓기 기능"
+text = [
+  "저장소용 기능은 Sophisticated Storage 전용 기능 틀로 만든다. 대부분은 제작 칸에서 배낭용으로 바꿀 수 있고, 다시 되돌릴 수도 있다.",
+  "1단계 쌓기 기능은 칸마다 담기는 양을 두 배로 늘린다.",
+]
+
+[quest.storage_travel.storage_hopper]
+title = "호퍼 기능"
+text = "위 블록에서 아이템을 끌어오고 아래 블록으로 밀어 넣는다."
+
+[quest.storage_travel.storage_controller]
+title = "저장소 제어기"
+text = [
+  "제어기는 연결된 상자와 통 무리를 하나의 저장소로 묶는다. 제어기에 아이템을 넣거나, 파이프로 아이템을 넣고 뺄 수 있다.",
+  "Storage Connector는 무리 사이의 빈틈을 잇는다. 저장소 도구로 설정한 저장소 연결기는 떨어져 있는 다른 무리를 연결한다.",
+]
+
+[chapter.gear_combat]
+title = "장비와 전투"
+subtitle = "Better Combat, Simply Swords, Artifacts, 그 밖의 장비"
+
+[quest.gear_combat.swing]
+title = "휘두르기"
+text = [
+  "Better Combat은 무기마다 고유한 휘두르기 동작과 연속 공격을 준다. 계속 클릭하면 공격이 이어진다.",
+  "양손 무기는 앞에 있는 모든 것을 쓸어 버린다.",
+]
+
+[quest.gear_combat.pick_a_weapon]
+title = "무기 고르기"
+text = [
+  "Simply Swords에는 카타나, 창, 글레이브, 사이드, 그레이트 해머, 쌍날검 등이 있다.",
+  "여러 종류를 써 볼 만하다. 이 퀘스트에는 철 카타나와 철 창이 필요하다.",
+]
+
+[quest.gear_combat.diamond_weapon]
+title = "강타자"
+
+[quest.gear_combat.netherite_weapon]
+title = "네더라이트 칼날"
+text = "대장장이 작업대에서 네더라이트 강화 대장장이 형판으로 다이아몬드 무기를 강화한다."
+
+[quest.gear_combat.runic]
+title = "룬의 힘"
+text = "Runic Tablet은 대장장이 작업대에서 무기에 무작위 마법 능력을 붙인다."
+
+[quest.gear_combat.unique]
+title = "이름 있는 무기"
+text = [
+  "고유 무기(이름이 금색)는 던전과 구조물의 상자에 숨어 있으며, 저마다 고유한 능력이 있다.",
+  "C를 누르면 무기의 능력을 쓴다. “수집” 챕터는 찾아낸 고유 무기를 하나하나 기록한다.",
+]
+loot_title = "던전 상자 한 개 분량"
+
+[quest.gear_combat.bow]
+title = "정조준"
+
+[quest.gear_combat.crossbow]
+title = "부러진 화살"
+
+[quest.gear_combat.artifact]
+title = "Artifacts"
+text = [
+  "아티팩트는 상자에서 나오는 마법 장신구다. 운동화, 행운의 목도리, 야간투시경...",
+  "물어뜯는 상자도 있다. 상자 사이에 미믹이 숨어 있다. G를 누르면 장신구 칸이 열린다.",
+]
+loot_title = "폐광 상자 한 개 분량"
+
+[quest.gear_combat.bookshelves]
+title = "서재"
+text = "마법 부여대 둘레에 책장 열다섯 개를 두면 가장 좋은 마법을 부여할 수 있다."
+
+[quest.gear_combat.anvil]
+title = "수리"
+text = "모루로 장비를 수리하고 마법이 부여된 책을 합친다."
+
+[quest.gear_combat.trim]
+title = "유행의 선도자"
+text = "갑옷 장식 대장장이 형판은 세계 곳곳의 구조물에서 나온다."
+
+[quest.gear_combat.totem]
+title = "죽음을 초월한 자"
+text = "소환사는 불사의 토템을 떨어뜨린다. 손에 들고 있으면 죽음을 한 번 막아 준다."
+
+[quest.gear_combat.trident]
+title = "농담 던지기"
+text = "드라운드는 가끔 삼지창을 들고 있다."
+
+[quest.gear_combat.monsters_hunted]
+title = "몬스터 도감"
+text = "바닐라의 모든 적대적 몬스터를 한 마리씩 처치한다."
+
+[chapter.decoration]
+title = "가구와 장식"
+subtitle = "의자, 부엌, 창문, 지붕, 바닐라 블록의 새로운 모양"
+
+[quest.decoration.start]
+title = "집답게 꾸미기"
+text = [
+  "가구 모드 네 개(Handcrafted, Macaw's Furniture, Windows, Roofs, Another Furniture), 바닐라 블록에 새로운 모양을 주는 Chipped의",
+  "작업대, 그리고 Amendments의 소소한 손질이 들어 있다.",
+  "",
+  "대부분의 가구는 모든 종류의 나무로 만들 수 있다. 이 퀘스트들은 참나무를 요구하지만, 건축에는 아무 나무나 써도 된다.",
+  "JEI 검색창에 @ 뒤에 모드 이름을 붙여 입력하면 그 모드가 만드는 것이 모두 나온다: @handcrafted, @macaw, @another.",
+]
+check = "꾸미기 시작"
+
+[quest.decoration.hc_seat]
+title = "앉을 자리"
+text = "Handcrafted의 의자와 탁자. 의자를 우클릭하면 앉는다."
+
+[quest.decoration.hc_couch]
+title = "거실"
+
+[quest.decoration.hc_bedroom]
+title = "침실"
+text = "화려한 침대와 그에 어울리는 협탁."
+
+[quest.decoration.hc_kitchen]
+title = "카운터 공간"
+
+[quest.decoration.hc_crockery]
+title = "상 차리기"
+text = "접시와 컵은 탁자와 카운터 위에 놓는다."
+
+[quest.decoration.mcw_furniture]
+title = "공부방"
+text = "Macaw's Furniture: 모든 나무 종류로 된 옷장, 책상, 서랍, 책장."
+
+[quest.decoration.mcw_kitchen]
+title = "붙박이 부엌"
+
+[quest.decoration.mcw_windows]
+title = "창문과 커튼"
+text = "Macaw's Windows: 창문, 커튼, 겉창, 블라인드."
+
+[quest.decoration.mcw_shutters]
+title = "겉창"
+
+[quest.decoration.mcw_gothic]
+title = "고딕풍"
+text = "성이나 교회에 어울리는 아치형 돌 창문."
+
+[quest.decoration.mcw_roof]
+title = "제대로 된 지붕"
+text = [
+  "Macaw's Roofs: 여러 재료와 모양(기본, 가파른, 낮은, 꼭대기, 다락)의 지붕 블록으로,",
+  "서로 맞물려 진짜 지붕이 된다.",
+]
+
+[quest.decoration.mcw_thatch]
+title = "초가집"
+
+[quest.decoration.mcw_gutters]
+title = "빗물받이"
+
+[quest.decoration.af_shelves]
+title = "선반과 꽃 상자"
+text = "Another Furniture: 선반, 꽃 상자, 소파, 전등, 스툴 등."
+
+[quest.decoration.af_sofa]
+title = "소파와 전등"
+
+[quest.decoration.af_shop]
+title = "영업 중"
+text = "카운터 앞의 높은 스툴, 그리고 점원을 부를 때 울리는 알림종."
+
+[quest.decoration.chipped_bench]
+title = "새로운 모양"
+text = [
+  "Chipped의 작업대는 블록을 여러 변형 중 하나로 바꾼다. 블록을 넣고 원하는 모양을 고른다.",
+  "작업대마다 받는 블록이 다르다. JEI에서 작업대에 U를 누르면 어떤 블록인지 나온다.",
+]
+
+[quest.decoration.chipped_all]
+title = "작업장 완비"
+text = "Chipped 작업대 일곱 개 전부."
+
+[quest.decoration.amendments]
+title = "소소한 손질"
+text = [
+  "Amendments는 바닐라 블록이 조금 더 많은 일을 하게 한다. 랜턴은 벽에 걸리고, 초는 해골 위에 놓이고,",
+  "현수막은 천장에 매달리고, 화분은 위에서 매달린다. 아무거나 하나 해 본다.",
+]
+check = "하나 해 봄"
+
+[quest.decoration.furnished]
+title = "가구 완비"
+text = "모든 방에 가구가 있고, 창문에는 커튼이 달렸고, 지붕도 올라갔다. 집들이할 때다."
+check = "집에 가구 배치 완료"
+loot_title = "집들이 선물"
+
+[chapter.kitchen]
+title = "주방과 포도밭"
+subtitle = "새 작물과 요리, 음료, 네더와 엔드 요리, 요리 테이블, 포도밭"
+
+[quest.kitchen.cd_crops]
+title = "더 많은 야생 작물"
+text = [
+  "Cultural Delights는 세계에 야생 옥수수, 야생 오이, 야생 가지, Wild Beans를 추가한다.",
+  "야생에서 자라는 것을 찾은 다음, 밭에서 기른다.",
+]
+
+[quest.kitchen.cd_avocado]
+title = "아보카도 토스트"
+text = "아보카도는 나무에서 자란다. JEI에서 토스트에 R을 누르면 레시피가 나온다."
+
+[quest.kitchen.cd_dishes]
+title = "세계의 부엌"
+text = "조리용 냄비로 만드는 엘로테, 생선 타코, 가지 버거. 각각 만드는 법은 JEI에 나온다."
+
+[quest.kitchen.cd_pickle]
+title = "피클 담그기"
+text = "오이를 발효하면 피클이 된다. 방법은 JEI에 나온다."
+
+[quest.kitchen.cd_salt]
+title = "짭짤한 수확"
+text = "소금 농장을 만든다. 물, Salt Block, 뾰족한 점적석이 있으면 Salt Spike가 계속해서 자란다."
+
+[quest.kitchen.cd_beanstalk]
+title = "피 파이 포 펌"
+text = "Beanstalk을 세계 꼭대기까지 키운다."
+
+[quest.kitchen.od_squid]
+title = "Squid Rings"
+text = "Ocean's Delight에서는 오징어가 Tentacles를 떨어뜨린다. 조리용 냄비에서 요리하면 Squid Rings가 된다."
+
+[quest.kitchen.od_guardian]
+title = "Guardian Soup"
+text = "해저 신전의 가디언은 Guardian Tail을 떨어뜨린다. Guardian Soup 한 솥이면 파티 전체가 먹을 수 있다."
+
+[quest.kitchen.od_elder]
+title = "Roll of Elder Guardian"
+
+[quest.kitchen.cfb_book]
+title = "저녁 메뉴는?"
+text = "멍청이도 가능한 요리 I: 지금 가진 재료로 바로 만들 수 있는 음식을 보여 준다."
+
+[quest.kitchen.cfb_table]
+title = "요리 테이블"
+text = [
+  "요리 테이블은 주방의 중심이다. 이어 붙은 모든 냉장고, 주방 카운터,",
+  "주방 캐비닛 속 재료로 요리한다.",
+]
+
+[quest.kitchen.cfb_fridge]
+title = "냉장고"
+
+[quest.kitchen.cfb_oven]
+title = "오븐"
+
+[quest.kitchen.cfb_sink]
+title = "주방 싱크대"
+
+[quest.kitchen.cfb_cow]
+title = "소가 든 병"
+text = "신선한 우유가 언제든 나온다."
+
+[quest.kitchen.cfb_kitchen]
+title = "꿈의 주방"
+text = "요리 테이블을 둘러싼 냉장고, 오븐, 싱크대, 카운터: 파티 전체를 위해 요리하는 주방."
+check = "주방 완성"
+
+[quest.kitchen.vin_seeds]
+title = "야생의 수확"
+text = "야생 포도 덤불은 여러 생물 군계에서 자란다. 하나를 따면 포도 씨앗이 나온다."
+
+[quest.kitchen.vin_stem]
+title = "미래 심기"
+text = "포도 덩굴 줄기에 포도 씨앗을 심으면 수확량이 늘어난다."
+
+[quest.kitchen.vin_pot]
+title = "즙 내기"
+text = "포도를 포도 덩굴 화분에 넣으면 주스가 된다. 하나 설치한다."
+
+[quest.kitchen.vin_juice]
+title = "달콤한 성공"
+text = "아무 포도 주스나 만든다."
+
+[quest.kitchen.vin_barrel]
+title = "배럴의 마법"
+text = "주스는 에이징 배럴 안에서 와인이 된다. 하나 설치한다."
+
+[quest.kitchen.vin_wine]
+title = "고귀한 한 방울"
+text = "첫 와인."
+loot_title = "포도밭 소풍"
+
+[quest.kitchen.vin_press]
+title = "사과 압착기"
+text = "사과 압착기에서 사과를 짜 사과 갈기를 만든다."
+
+[quest.kitchen.vin_lattice]
+title = "무성한 격자"
+text = "정글 포도는 격자를 타고 자란다. 참나무 격자에서 정글 포도를 기른다."
+
+[quest.kitchen.vin_cherry]
+title = "체리 따기"
+text = "체리를 수확한다."
+
+[quest.kitchen.vin_all_grapes]
+title = "포도밭의 선구자"
+text = "포도가 자라는 모든 생물 군계에서 붉은 포도와 하얀 포도를 종류별로 모은다."
+
+[quest.kitchen.bnc_keg]
+title = "배럴"
+text = [
+  "Brewin' and Chewin': 배럴은 물, 우유, 꿀에 재료를 네 개까지 넣고 발효해 음료, 치즈, 발효 식품을 만든다.",
+  "재료는 철 주괴, 판자, 벌집 조각.",
+]
+
+[quest.kitchen.bnc_beer]
+title = "맥주"
+text = "물이 든 배럴에 밀, 밀 씨앗, 갈색 버섯을 넣는다. 양동이 하나 분량으로 맥주 잔 네 개를 채운다."
+
+[quest.kitchen.bnc_temperature]
+title = "가열 상자와 얼음 상자"
+text = [
+  "배럴의 온도는 차가움에서 뜨거움까지 여러 단계가 있다. 가열 상자 같은 열원을 가까이 두면 따뜻해지고, 얼음과 얼음 상자를 두면 차가워진다.",
+  "배럴 레시피마다 필요한 온도가 표시된다.",
+]
+
+[quest.kitchen.bnc_cheese]
+title = "노란 치즈"
+text = [
+  "따뜻한 배럴에서 우유, 갈색 버섯, 호박씨, 설탕이 발효되어 노란 치즈가 된다.",
+  "배럴은 이것을 벌집 조각에 부어 숙성되지 않은 치즈 덩어리로 내놓고, 덩어리는 설치해 두면 숙성된다. 숙성된 덩어리는 식칼로 네 조각으로 자른다.",
+]
+
+[quest.kitchen.bnc_fondue]
+title = "작열의 퐁듀"
+text = [
+  "진홍빛 치즈는 뜨거운 배럴에서 우유, 진홍빛 균, 네더 사마귀, 설탕을 발효해 만든다.",
+  "숙성된 진홍빛 치즈 덩어리, 토마토 소스, 감자, 우유, 햄, 빵을 조리용 냄비에 넣고, 그릇 대신 가마솥을 쓴다.",
+]
+
+[quest.kitchen.bnc_chef]
+title = "셰프의 시대"
+text = "Brewin' and Chewin'의 모든 식사를 먹는다. 저장 식품, 발효 식품, 치즈 요리, 피자, 퐁듀."
+
+[quest.kitchen.bnc_drinks]
+title = "알딸딸한 제조 과정"
+text = "배럴로 만드는 발효 음료 열네 가지를 모두 마신다. 일부는 네더나 바다의 재료가 필요하다."
+
+[quest.kitchen.rd_coffee]
+title = "하지만 먼저, 커피"
+text = [
+  "커피 원두는 화로, 훈연기, 모닥불에서 볶는다. 볶은 커피 원두 세 개를 유리병과 함께 조리용 냄비에 넣으면 커피가 된다.",
+  "우유, 꿀, 시럽, 호박을 넣은 커피는 효과 하나를 없앤다.",
+]
+
+[quest.kitchen.rd_fried]
+title = "후라이드 치킨"
+text = [
+  "조리용 냄비에서 목화 씨앗이나 호박씨 여섯 개로 식용유를, 우유, 달걀 한 개, 밀 두 개로 반죽을 만든다.",
+  "식용유, 반죽, 익히지 않은 닭고기, 양파로 후라이드 치킨을 만든다.",
+]
+
+[quest.kitchen.rd_pancakes]
+title = "팬케이크"
+text = "조리용 냄비에 반죽, 시럽, 설탕 네 개를 넣으면 팬케이크 한 더미가 된다. 시럽은 사과나 비트를 설탕과 함께 조리해 만든다."
+
+[quest.kitchen.rd_medley]
+title = "피망 모둠"
+text = [
+  "피망, 쌀, 속 재료(고기, 생선, 달걀, 채소 중 하나)를 조리하면 속을 채운 피망이 된다.",
+  "속을 채운 초록, 노란, 빨간 피망을 그릇에 담으면 피망 모둠이 되고, 연한 색과 어두운 색으로는 연한 피망 모둠과 어두운 피망 모둠을 만든다.",
+]
+
+[quest.kitchen.mnd_hoglin]
+title = "Hoglin Loin"
+text = "My Nether's Delight: 호글린은 돼지고기 대신 Hoglin Loin을 떨어뜨린다. 식칼로 처치하면 Hoglin Hide도 떨어뜨릴 수 있다."
+
+[quest.kitchen.mnd_pepper]
+title = "Bullet Pepper"
+text = "Powdery Cane은 진홍빛 숲에서 자라며 Bullet Pepper를 떨어뜨린다. 도마 위에서 식칼로 갈면 Pepper Powder가 된다."
+
+[quest.kitchen.mnd_stew]
+title = "Spicy Hoglin Stew"
+text = "Hoglin Loin, 감자, 당근, 그리고 Bullet Pepper나 Pepper Powder를 조리용 냄비에 넣는다."
+
+[quest.kitchen.mnd_strider]
+title = "Strider Stew"
+text = "스트라이더는 Strider Slice를 떨어뜨린다. Strider Slice, 진홍빛 균이나 뒤틀린 균, 균이나 버섯, 뿌리나 지푸라기를 조리용 냄비에 넣는다."
+
+[quest.kitchen.mnd_soil]
+title = "Resurgent Soil"
+text = [
+  "Leteos Compost(영혼 모래나 영혼 흙, 썩은 살점, 뿌리, 뼛가루)는 Resurgent Soil로 바뀌지만, 네더에서만 바뀐다. 옆에 용암이나 불이 있으면 더 빨리 바뀐다.",
+  "Resurgent Soil에 심은 진홍빛 균과 뒤틀린 균은 군집으로 자란다. 다 자란 군집은 가위로 통째로 수확한다.",
+]
+
+[quest.kitchen.mnd_feast]
+title = "Stuffed Hoglin"
+text = [
+  "Raw Stuffed Hoglin: Hoglin Hide 한 개, Hoglin Loin 두 개, 햄 네 개, Crimson Fungus Colony와 Warped Fungus Colony 하나씩.",
+  "매운 향신료, 진홍빛 균, 네더 샐러드 두 개와 함께 조리하면 파티를 위한 잔치 요리가 된다.",
+]
+
+[quest.kitchen.ed_knife]
+title = "엔드의 식칼"
+text = [
+  "End's Delight: 튀긴 후렴과 위에 엔드 돌이나 퍼퍼 블록을 올리면 식칼이 된다.",
+  "식칼로 처치하면 엔더맨은 엔더맨 연골을, 셜커는 셜커 고기를 떨어뜨릴 수 있다.",
+]
+
+[quest.kitchen.ed_succulent]
+title = "후렴다육"
+text = "후렴다육은 바깥쪽 섬들의 엔드 고지에서 자란다."
+
+[quest.kitchen.ed_stove]
+title = "엔드 난로"
+text = "엔드 석재 벽돌, 튀긴 후렴과, 모닥불로 만든다. 조리용 냄비를 데운다."
+
+[quest.kitchen.ed_shulker]
+title = "셜커 요리"
+text = [
+  "셜커 고기 요리는 공중 부양 효과를 준다. 셜커 볶음은 양파, 토마토, 후렴과, 셜커 고기를 조리용 냄비에 넣어 만든다.",
+  "후렴화 꽃차는 공중 부양을 없앤다.",
+]
+
+[quest.kitchen.ed_dragon_leg]
+title = "드래곤 다리"
+text = [
+  "엔더 드래곤은 드래곤 다리, 드래곤 고기, 드래곤 이빨을 떨어뜨린다. 다리는 훈연기에서 훈제한다.",
+  "후렴 소스(후렴다육과 후렴과를 조리용 냄비에 넣어 만든다), 토마토, 진홍빛 균과 뒤틀린 균, 후렴과를 더하면 잔치 요리가 된다.",
+]
+
+[quest.kitchen.ed_egg_feast]
+title = "드래곤 알 껍질 잔치"
+text = [
+  "흑요석, 엔드 수정 네 개, 드래곤 이빨로 드래곤 무정란을 만든다. 도마 위에서 네더의 별로 자르면 액상 드래곤 알과 껍질이 나온다.",
+  "드래곤 고기 스튜와 드래곤 알 찜은 냄비에서 조리해 껍질에 담아 낸다.",
+]
+
+[chapter.arts_music]
+title = "미술과 음악"
+subtitle = "그림, 사진, 악기, 직접 만든 음반"
+
+[quest.arts_music.paint_kit]
+title = "Easel과 Palette"
+text = "Joy of Painting: Easel에 Canvas를 올리고, Palette를 손에 든 채 그림을 그린다."
+
+[quest.arts_music.painting]
+title = "걸작"
+text = "무언가를 그려 벽에 건다. Canvas에는 Long Canvas, Tall Canvas, Large Canvas도 있다."
+check = "그림 완성"
+
+[quest.arts_music.big_canvas]
+title = "더 큰 Canvas"
+
+[quest.arts_music.camera]
+title = "카메라"
+text = "Exposure: 카메라에 필름을 넣고 사진을 찍는다."
+
+[quest.arts_music.photo]
+title = "노출"
+text = "사진을 찍는다."
+
+[quest.arts_music.print]
+title = "순간 포착"
+text = "필름을 현상한 다음(방법은 JEI에 나온다) 라이트룸에서 사진을 인화한다."
+
+[quest.arts_music.frame]
+title = "액자에 담기"
+text = "찍은 사진을 사진 액자에 넣어 건다."
+
+[quest.arts_music.album]
+title = "사진 앨범"
+
+[quest.arts_music.flash]
+title = "번쩍"
+text = "어두운 곳에서 플래시를 써서 사진을 찍는다."
+
+[quest.arts_music.selfie]
+title = "스포트라이트"
+text = "셀카를 찍는다."
+
+[quest.arts_music.family_portrait]
+title = "가족 사진"
+text = "카메라 스탠드를 써서 플레이어 한 명과 길들인 고양이, 길들인 늑대를 함께 찍는다."
+
+[quest.arts_music.instrument]
+title = "연주 시작"
+text = "Immersive Melodies: 악기로 곡을 골라 근처에 있는 모두에게 들려준다."
+
+[quest.arts_music.band]
+title = "밴드"
+text = "악기 네 개를 더 갖춘다. 파티 구성원 모두에게 하나씩 돌아간다."
+
+[quest.arts_music.etching_table]
+title = "Etching Table"
+text = "Etched: Etching Table에서 Blank Music Disc에 노래 링크를 새기고 Music Label 한 장을 붙인다."
+
+[quest.arts_music.own_record]
+title = "직접 만든 음반"
+text = "음반을 새겨 아무 주크박스에서나 튼다."
+
+[quest.arts_music.boombox]
+title = "Boombox"
+text = "들고 다니는 음악."
+
+[quest.arts_music.album_jukebox]
+title = "Album Jukebox"
+
+[quest.arts_music.show]
+title = "개막 공연"
+text = "벽에 그림과 사진을 걸고, 밴드와 직접 만든 음반을 갖춰 공연을 연다."
+check = "공연 완료"
+loot_title = "공연 수익"
+
+[chapter.dogs]
+title = "개"
+subtitle = "Doggy Talents: 레벨이 오르고 재능을 배우는 개"
+
+[quest.dogs.treat]
+title = "훈련용 간식"
+text = [
+  "Doggy Talents: 늑대를 길들인 다음 훈련용 간식을 준다.",
+  "늑대는 개가 되어 레벨이 오르고 재능을 배우며, 이름과 침대와 밥그릇을 받을 수 있다.",
+]
+
+[quest.dogs.train]
+title = "첫 만남"
+text = "길들인 늑대에게 훈련용 간식을 준다."
+
+[quest.dogs.bed]
+title = "자기만의 침대"
+
+[quest.dogs.bowl]
+title = "밥시간"
+text = "밥그릇에 먹이를 넣어 두면 개들이 거기서 먹는다."
+
+[quest.dogs.whistle]
+title = "부르면 온다"
+text = "Whistle로 개를 부르고 명령을 내린다."
+
+[quest.dogs.super_treat]
+title = "착한 강아지"
+text = "간식을 먹이면 개의 레벨이 오른다. 레벨이 높을수록 더 좋은 간식이 필요하다."
+
+[quest.dogs.master_treat]
+title = "아주 착한 강아지"
+
+[quest.dogs.charm]
+title = "깜짝이야"
+text = "멍멍 부적으로 개를 소환한다."
+
+[quest.dogs.fetch]
+title = "물어 오기"
+
+[quest.dogs.pack]
+title = "최우수견"
+text = "자기 침대와 밥그릇, Whistle을 모두 갖춘 훈련된 개."
+check = "개에게 필요한 것 모두 갖춤"
+
+[chapter.fishing]
+title = "낚시"
+subtitle = "Aquaculture: 새로운 물고기, 더 좋은 낚싯대, 생선 살, 보물"
+
+[quest.fishing.rod]
+title = "더 좋은 낚싯대"
+text = [
+  "Aquaculture는 생물 군계마다 물고기를 추가하고, 갈고리, 미끼, 낚싯줄, 찌를 달 수 있는 낚싯대도 추가한다.",
+  "철 낚싯대로 시작하면 좋다.",
+]
+
+[quest.fishing.tackle_box]
+title = "낚시 도구 상자"
+text = "낚싯대를 낚시 도구 상자에 넣으면 갈고리, 미끼, 낚싯줄, 찌를 달 수 있다."
+
+[quest.fishing.hook]
+title = "낚였다"
+text = "갈고리의 종류에 따라 낚싯대의 낚시 방식이 달라진다."
+
+[quest.fishing.worm_farm]
+title = "지렁이통"
+text = "미끼를 쓰면 물고기가 더 빨리 문다. 지렁이통은 음식 찌꺼기를 지렁이로 바꾼다."
+
+[quest.fishing.bait]
+title = "지렁이 한 통"
+
+[quest.fishing.fillet]
+title = "생선 살"
+text = "제작 칸에서 회칼로 물고기를 생선 살로 손질한다. 그다음 익힌다."
+
+[quest.fishing.river]
+title = "강의 물고기"
+text = "민물고기 네 종류. 생물 군계마다 사는 물고기가 다르므로 여러 곳의 강, 호수, 늪에서 낚아 본다."
+
+[quest.fishing.sea]
+title = "바다의 물고기"
+text = "바닷물고기 네 종류. 따뜻한 바다와 차가운 바다에서 낚아 본다."
+
+[quest.fishing.mount]
+title = "놓치지 않은 대어"
+text = "가장 자랑할 만한 물고기를 벽에 걸어 둔다."
+
+[quest.fishing.bottle]
+title = "병 속의 편지"
+text = "바다는 이따금 편지를 보낸다."
+
+[quest.fishing.neptunium]
+title = "넵튠의 보상"
+text = "가장 드물게 낚이는 넵튠의 보상에는 넵투늄이 들어 있다. 넵투늄으로는 바다에 맞춘 도구와 방어구를 만든다."
+loot_title = "가라앉은 보물"
+
+[chapter.biomes]
+title = "생물 군계"
+subtitle = "Biomes O' Plenty, 그리고 지도의 머나먼 구석"
+
+[quest.biomes.natures_compass]
+title = "자연의 나침반"
+text = [
+  "자연의 나침반을 제작해 우클릭하고 생물 군계를 고른다. 바늘이 가장 가까운 그 생물 군계를 가리킨다.",
+  "이 챕터의 퀘스트는 모두 이 나침반이 있으면 더 쉬워진다.",
+]
+
+[quest.biomes.cherry_grove]
+title = "온통 분홍빛"
+
+[quest.biomes.mushroom_fields]
+title = "무시룸 섬"
+text = "먼 바다 한가운데에 있다. 이곳에는 몬스터가 생겨나지 않는다."
+
+[quest.biomes.ice_spikes]
+title = "역고드름"
+
+[quest.biomes.badlands]
+title = "악지"
+text = "붉은 모래, 층층이 쌓인 테라코타, 폐광 속의 금."
+
+[quest.biomes.lush_caves]
+title = "무성한 동굴"
+text = "지상에서 진달래 나무를 찾는다. 동굴은 바로 그 아래에 있다."
+
+[quest.biomes.redwood_forest]
+title = "거목"
+
+[quest.biomes.lavender_field]
+title = "라벤더 들판"
+
+[quest.biomes.mystic_grove]
+title = "신비한 작은 숲"
+text = "마법의 나무, 빛나는 꽃, 그리고 묘한 고요함."
+
+[quest.biomes.origin_valley]
+title = "처음으로"
+text = "원조 계곡은 오래전 마인크래프트의 모습을 하고 있다."
+
+[quest.biomes.rainforest]
+title = "우림"
+
+[quest.biomes.volcano]
+title = "화산"
+
+[quest.biomes.tundra]
+title = "툰드라"
+
+[quest.biomes.wasteland]
+title = "황무지"
+text = "죽은 나무와 마른 진흙뿐이다. 물을 챙겨 간다."
+
+[quest.biomes.jacaranda]
+title = "자라칸타 숲"
+
+[quest.biomes.snowblossom]
+title = "눈꽃 숲"
+
+[quest.biomes.glimmering_weald]
+title = "Glimmering Weald"
+text = "Quark의 빛나는 지하 생물 군계로, 지표면 한참 아래에 있다."
+
+[quest.biomes.adventuring_time]
+title = "모험의 시간"
+text = "오버월드의 바닐라 생물 군계를 모두 방문한다."
+
+[quest.biomes.globetrotter]
+title = "생물 군계 풍년"
+text = "네더와 엔드의 것까지 포함해 Biomes O' Plenty의 생물 군계를 모두 방문한다."
+
+[chapter.structures]
+title = "구조물"
+subtitle = "마을, 폐허, 탑, 사원"
+
+[quest.structures.explorers_compass]
+title = "Explorer's Compass"
+text = [
+  "Explorer's Compass를 제작해 우클릭하고 구조물을 고르면 그쪽으로 길을 가리킨다.",
+  "이 책에 나오는 구조물은 모두 이것으로 찾을 수 있다.",
+]
+
+[quest.structures.village]
+title = "마을 생활"
+text = "Towns and Towers는 마을을 튜더 양식부터 지중해 양식까지 여러 새로운 모습으로 다시 지었다."
+
+[quest.structures.town]
+title = "제대로 된 도시"
+text = "Towns and Towers에서 가장 큰 마을."
+
+[quest.structures.trade]
+title = "훌륭한 거래"
+text = "주민과 거래한다."
+
+[quest.structures.tavern]
+title = "자리 잡기"
+text = "Dungeons and Taverns는 야생 곳곳에 선술집을 짓는다. 선술집 주인이 일거리를 준다."
+
+[quest.structures.tavern_quest]
+title = "서비스 한 잔"
+text = "선술집의 퀘스트 하나를 끝낸다."
+loot_title = "선술집 주인의 감사 인사"
+
+[quest.structures.outpost]
+title = "나쁜 이웃"
+text = "약탈자 전초기지도 여러 양식으로 나타난다. 현수막을 든 약탈자를 잘 살핀다."
+
+[quest.structures.voluntary_exile]
+title = "자진 유배"
+text = "습격 대장을 처치한다. 주의: 불길한 병을 마시면 다음에 들르는 마을에서 습격이 시작된다."
+
+[quest.structures.hero]
+title = "마을의 영웅"
+text = "습격에서 마을을 처음부터 끝까지 지켜 낸다."
+loot_title = "약탈자의 노획물"
+
+[quest.structures.mineshaft]
+title = "광산 속으로"
+text = "YUNG's Better Mineshafts: 제대로 된 나무 버팀목, 광산 수레, 광맥이 있다."
+
+[quest.structures.desert_temple]
+title = "사막 사원"
+text = "YUNG's Better Desert Temples: 퍼즐, 함정, 파라오의 무덤."
+
+[quest.structures.desert_temple_clear]
+title = "툼 레이더"
+text = "사원을 공략한다."
+loot_title = "파라오의 황금"
+
+[quest.structures.jungle_temple]
+title = "정글 사원"
+text = "YUNG's Better Jungle Temples: 함정에 주의한다."
+loot_title = "정글의 보물"
+
+[quest.structures.witch_hut]
+title = "마녀의 오두막"
+
+[quest.structures.monument]
+title = "해저 신전"
+text = "YUNG's Better Ocean Monuments. 수중 호흡을 챙겨 간다. 가디언의 공격이 매섭다."
+
+[quest.structures.elder_guardian]
+title = "엘더 가디언"
+loot_title = "가라앉은 보물"
+
+[quest.structures.stronghold]
+title = "요새"
+text = [
+  "YUNG's Better Strongholds의 요새에는 엔드 차원문이 숨어 있다. 엔더의 눈이 길을 알려 준다.",
+  "“엔드” 챕터가 여기서 시작된다.",
+]
+loot_title = "잊힌 책들"
+
+[quest.structures.bridges]
+title = "강 건너기"
+text = [
+  "YUNG's Bridges는 강 위에 돌다리와 나무다리를 놓는다.",
+  "YUNG's Extras는 세계 곳곳에 소소한 것들을 흩어 놓는다: 우물, 폐허, 사막 장식.",
+]
+check = "YUNG's Bridges의 다리를 건넘"
+
+[quest.structures.structory]
+title = "폐허와 추방자"
+text = "Structory는 폐허, 묘지, 오래된 저택, 추방된 주민들의 야영지를 추가한다."
+
+[quest.structures.graveyard]
+title = "묘지"
+
+[quest.structures.wizard_tower]
+title = "마법사의 탑"
+text = "Structory: Towers는 세계 곳곳에 탑을 세운다. 이 탑의 주인은 마법사다."
+
+[quest.structures.lighthouse]
+title = "등대"
+
+[quest.structures.firewatch]
+title = "화재 감시탑"
+text = "Dungeons and Taverns의 화재 감시탑은 온갖 종류의 숲에 서 있다."
+
+[quest.structures.illager_manor]
+title = "일리저 저택"
+text = "Dungeons and Taverns의 일리저 저택은 삼림 대저택보다 작지만, 위험하기는 마찬가지다."
+
+[quest.structures.mansion]
+title = "삼림 대저택"
+text = "어두운 숲 깊은 곳에 있다. 지도 제작자가 이곳으로 가는 지도를 판다."
+loot_title = "대저택의 비밀"
+
+[quest.structures.all_illager]
+title = "일리저 사냥꾼"
+text = "Dungeons and Taverns에 있는 모든 종류의 일리저 구조물을 찾는다."
+
+[quest.structures.trail_ruins]
+title = "오솔길 유적"
+text = "수상한 자갈을 솔질해 도자기 조각과 갑옷 장식 대장장이 형판을 얻는다."
+
+[quest.structures.shipwreck]
+title = "난파"
+
+[quest.structures.buried_treasure]
+title = "X 표시가 있는 곳"
+text = "난파선의 지도를 따라가면 땅에 묻힌 보물과 바다의 심장이 나온다."
+
+[quest.structures.igloo]
+title = "이글루"
+text = "양탄자 밑을 살펴본다."
+
+[quest.structures.own_loot]
+title = "전리품은 모두에게"
+text = [
+  "Lootr는 구조물의 상자마다 플레이어별로 따로 내용물을 준다. 그래서 아무도 놓치지 않는다.",
+  "첫 전리품 상자를 연다.",
+]
+
+[quest.structures.loot_25]
+title = "보물 사냥꾼"
+
+[quest.structures.loot_100]
+title = "보물 수집광"
+text = "전리품 상자 100개를 연다."
+loot_title = "개인 보물 상자"
+
+[chapter.dungeons]
+title = "던전"
+subtitle = "When Dungeons Arise, Dungeons and Taverns, 시련의 회당 등"
+
+[quest.dungeons.better_dungeon]
+title = "어둠 속으로"
+text = "YUNG's Better Dungeons: 스켈레톤, 좀비, 거미 던전. 바닐라 던전보다 훨씬 크다."
+loot_title = "던전 전리품"
+
+[quest.dungeons.all_better_dungeons]
+title = "던전 탐험가"
+text = "YUNG's Better Dungeons의 던전을 종류별로 모두 찾는다."
+
+[quest.dungeons.trial_chambers]
+title = "시련의 회당"
+text = "시련 생성기로 가득한 지하의 구리 회당. 시련 생성기 하나를 이겨 내면 시련 열쇠가 나온다."
+
+[quest.dungeons.breeze]
+title = "역풍"
+
+[quest.dungeons.vault]
+title = "열쇠로 잠금 해제"
+text = "시련 열쇠로 금고를 연다."
+loot_title = "금고 보상"
+
+[quest.dungeons.ominous_vault]
+title = "불길한 금고 털이"
+text = "시련 생성기 근처에서 불길한 병을 마신 다음 불길한 금고를 연다."
+
+[quest.dungeons.illager_fort]
+title = "일리저 요새"
+text = "When Dungeons Arise는 세계 곳곳에 거대한 던전을 짓는다. 일리저 요새부터 시작한다."
+
+[quest.dungeons.bandit_towers]
+title = "산적 탑"
+loot_title = "산적의 장물"
+
+[quest.dungeons.mining_complex]
+title = "채굴 단지"
+
+[quest.dungeons.foundry]
+title = "주조소"
+text = "땅속 깊은 곳에 있는 일리저의 대장간."
+loot_title = "주조소의 보물"
+
+[quest.dungeons.monastery]
+title = "수도원"
+
+[quest.dungeons.plague_asylum]
+title = "역병 요양소"
+
+[quest.dungeons.mushroom_village]
+title = "버섯 마을"
+
+[quest.dungeons.pirate_ship]
+title = "언데드 해적"
+text = "넓은 바다 위의 유령선."
+
+[quest.dungeons.heavenly_rider]
+title = "구름 위"
+text = "When Dungeons Arise의 요새 가운데 일부는 하늘 높이 떠 있다."
+
+[quest.dungeons.keep_kayra]
+title = "카이라 성채"
+
+[quest.dungeons.shiraz_palace]
+title = "시라즈 궁전"
+text = "사막의 궁전으로, 가장 큰 던전 가운데 하나다."
+loot_title = "궁전의 보물고"
+
+[quest.dungeons.creeping_crypt]
+title = "크리퍼 납골당"
+text = "Dungeons and Taverns의 던전에는 열쇠, 금고, 미니 보스가 있다. 이 납골당은 크리퍼로 가득하다."
+
+[quest.dungeons.toxic_lair]
+title = "독성 소굴"
+
+[quest.dungeons.trident_trial]
+title = "삼지창의 시련"
+text = "바닷속의 신전으로, 이곳만의 가디언이 지키고 있다."
+
+[quest.dungeons.lone_citadel]
+title = "외딴 성채"
+
+[quest.dungeons.shrine]
+title = "전투 성소"
+text = "성소는 다섯 단계로 된 전투로, 단계가 오를 때마다 더 어려워진다."
+
+[quest.dungeons.spider_boss]
+title = "거대 거미"
+
+[quest.dungeons.guardian_boss]
+title = "시련의 가디언"
+
+[quest.dungeons.breeze_boss]
+title = "병 속의 폭풍"
+
+[quest.dungeons.miner_outpost]
+title = "광부 전초기지"
+text = "악지의 광부 전초기지를 되찾는다."
+
+[quest.dungeons.all_minibosses]
+title = "보스 사냥꾼"
+text = "Dungeons and Taverns의 미니 보스를 모두 처치한다."
+loot_title = "사냥꾼의 전리품"
+
+[quest.dungeons.illusioner]
+title = "마술사"
+text = "Friends & Foes는 환술사를 되살린다. 환술사의 오두막과 훈련장을 찾는다."
+
+[quest.dungeons.kill_illusioner]
+title = "속임수는 끝"
+
+[quest.dungeons.iceologer]
+title = "얼음술사"
+text = "사라졌던 또 하나의 일리저로, 눈 속의 오두막에 산다."
+
+[quest.dungeons.kill_iceologer]
+title = "해빙"
+
+[chapter.wildlife]
+title = "야생 동물"
+subtitle = "Naturalist, Friends & Foes, 그리고 세계의 동물들"
+
+[quest.wildlife.tame]
+title = "인생의 동반자"
+text = "아무 동물이나 길들인다. 늑대는 뼈다귀로, 고양이는 물고기로, 말은 올라타서 길들인다."
+
+[quest.wildlife.net]
+title = "Capture Net"
+text = "Naturalist의 Capture Net으로 나비, 반딧불이 같은 작은 생물을 잡는다."
+
+[quest.wildlife.butterfly]
+title = "나비 수집가"
+
+[quest.wildlife.firefly]
+title = "반딧불이"
+text = "반딧불이는 밤에 늪과 숲에 나타난다."
+
+[quest.wildlife.snail]
+title = "느려도 꾸준히"
+text = "달팽이는 비가 올 때 나온다. 달팽이가 다 쓴 껍질은 그 자리에 남는다."
+
+[quest.wildlife.deer]
+title = "사슴 뿔"
+text = "사슴은 숲에서 뿔을 떨군다."
+
+[quest.wildlife.bear_honey]
+title = "단것 사랑"
+text = "그리즐리 곰에게 벌집 조각을 먹인다. 곰이 늘 이렇게 순한 것은 아니다."
+
+[quest.wildlife.hippo]
+title = "배고픈 Hippo"
+text = "Hippo에게 수박을 먹인다."
+
+[quest.wildlife.giraffe]
+title = "전망대"
+text = "지도를 든 채 Giraffe를 탄다."
+
+[quest.wildlife.tortoise]
+title = "Tortoise Egg"
+
+[quest.wildlife.duck]
+title = "Duck Egg"
+
+[quest.wildlife.moobloom]
+title = "꽃소"
+text = "Friends & Foes의 꽃소는 등에 미나리아재비가 자란다. 꽃소에 가위를 사용한다."
+
+[quest.wildlife.buttercup]
+title = "노란색 염료"
+
+[quest.wildlife.beehive]
+title = "가지각색 벌통"
+text = "Friends & Foes는 나무 종류마다 벌통을 추가한다."
+
+[quest.wildlife.copper_golem]
+title = "구리 골렘"
+text = "구리 블록 위에 조각된 호박을 놓고, 그 위에 피뢰침을 올린다. 구리 골렘은 구리 버튼을 대신 눌러 준다."
+
+[quest.wildlife.glare]
+title = "글레어"
+text = "글레어는 무성한 동굴에 살며 어두운 곳을 알려 준다. 발광 열매로 길들인다."
+
+[quest.wildlife.rascal]
+title = "잡았다 요놈"
+text = "라스칼은 폐광에 숨어 놀자고 한다. 세 번 찾아낸다."
+
+[quest.wildlife.crab_claw]
+title = "긴 팔"
+text = "해변의 게는 집게발을 떨어뜨린다. 집게발을 들면 더 먼 곳까지 손이 닿는다."
+
+[quest.wildlife.penguin]
+title = "펭귄"
+
+[quest.wildlife.barnacle]
+title = "따개비"
+text = "따개비는 바다에 숨어 있다가 플레이어를 끌어당긴다."
+
+[quest.wildlife.tadpole]
+title = "양동이에 올챙이 한 마리"
+
+[quest.wildlife.axolotl]
+title = "귀여운 포식자"
+
+[quest.wildlife.froglights]
+title = "힘을 합친다면"
+text = "개구리불 세 가지를 모두 모은다: 개구리는 작은 마그마 큐브를 잡아먹는다."
+
+[quest.wildlife.sniffer]
+title = "흥미로운 냄새"
+text = "스니퍼 알은 따뜻한 바다의 해저 유적에서 나온다."
+
+[quest.wildlife.allay]
+title = "든든한 친구"
+text = "약탈자 전초기지나 삼림 대저택에서 알레이를 풀어 주고 아이템을 쥐여 준다."
+
+[quest.wildlife.breed_all]
+title = "둘씩 짝지어"
+text = "바닐라 동물을 모두 번식시킨다."
+
+[chapter.nether]
+title = "네더"
+subtitle = "요새, 보루, 아성, 그리고 위더"
+
+[quest.nether.enter]
+title = "더 깊은 곳으로"
+text = "흑요석으로 4×5 크기의 틀을 짓고 불을 붙인다."
+loot_title = "폐허가 된 차원문의 은닉품"
+
+[quest.nether.fortress]
+title = "끔찍한 요새"
+text = "YUNG's Better Nether Fortresses의 네더 요새는 더 크고 더 어두우며, 블레이즈와 위더 스켈레톤으로 가득하다."
+
+[quest.nether.blaze_rod]
+title = "포화 속으로"
+
+[quest.nether.brew]
+title = "물약 양조장"
+text = "양조기를 만들려면 블레이즈 막대기가 필요하고, 블레이즈 가루가 연료가 된다."
+
+[quest.nether.wither_skull]
+title = "으스스한 스켈레톤"
+
+[quest.nether.bastion]
+title = "그때가 좋았지"
+text = "보루 잔해는 피글린의 본거지다. 금으로 된 장비를 하나 착용한다."
+
+[quest.nether.barter]
+title = "반짝반짝 눈이 부셔"
+text = "금으로 피글린의 주의를 끈다."
+
+[quest.nether.loot_bastion]
+title = "돼지와 전쟁"
+
+[quest.nether.strider]
+title = "두 발 달린 보트"
+text = "뒤틀린 균 낚싯대로 방향을 잡으며 스트라이더를 탄다."
+
+[quest.nether.debris]
+title = "깊이 파묻힌 잔해"
+text = "고대 잔해는 네더의 낮은 곳, Y 15 근처에 있다. 네더에서는 침대가 폭발하는데, 이것이 도움이 될 수 있다."
+
+[quest.nether.netherite]
+title = "잔해로 무장"
+text = "네더라이트 방어구 한 벌을 모두 갖춘다."
+loot_title = "보루의 보물"
+
+[quest.nether.anchor]
+title = "목숨 충전"
+text = "발광석으로 리스폰 정박기를 충전하면 네더에서 리스폰할 수 있다."
+
+[quest.nether.keep]
+title = "네더 아성"
+text = "Dungeons and Taverns는 네더에 아성, 항구, 주탑, 스켈레톤 탑을 짓는다."
+
+[quest.nether.port]
+title = "네더 항구"
+
+[quest.nether.donjon]
+title = "피글린 주탑"
+
+[quest.nether.skeleton_tower]
+title = "스켈레톤 탑"
+
+[quest.nether.hamlet]
+title = "네더 촌락"
+
+[quest.nether.citadel]
+title = "와일드파이어의 성채"
+text = "Friends & Foes가 네더에 만드는 성채로, 와일드파이어와 그 방패들이 지키고 있다."
+
+[quest.nether.wildfire]
+title = "와일드파이어"
+
+[quest.nether.wildfire_crown]
+title = "대관식"
+text = "와일드파이어 왕관 조각을 다시 하나로 합친다."
+
+[quest.nether.bop_nether]
+title = "낯선 네더"
+text = "Biomes O' Plenty는 본능 더미나 수정 틈 같은 새로운 네더 생물 군계도 추가한다."
+
+[quest.nether.explore_nether]
+title = "화끈한 관광 명소"
+text = "바닐라의 모든 네더 생물 군계를 방문한다."
+
+[quest.nether.summon_wither]
+title = "시들어 버린 언덕"
+text = "영혼 모래 위에 위더 스켈레톤 해골 세 개를 올린다. 집에서 멀리 떨어진 곳, 되도록이면 지하에서 한다."
+
+[quest.nether.kill_wither]
+title = "위더"
+loot_title = "네더 요새의 전리품"
+
+[quest.nether.beacon]
+title = "신호기 꾸리기"
+
+[quest.nether.full_beacon]
+title = "신호자"
+text = "4층을 모두 채운 피라미드."
+
+[chapter.the_end]
+title = "엔드"
+subtitle = "드래곤과 도시, Dungeons and Taverns의 성"
+
+[quest.the_end.eyes]
+title = "엔더의 눈"
+text = "엔더 진주와 블레이즈 가루로 만든다. 던지면 가장 가까운 요새 쪽으로 날아간다."
+
+[quest.the_end.stronghold]
+title = "차원문 찾기"
+text = "요새의 차원문 방에 있는 엔드 차원문 틀을 엔더의 눈으로 채운다."
+check = "엔드 차원문 발견"
+
+[quest.the_end.enter]
+title = "이걸로 끝이야?"
+text = [
+  "차원문으로 들어간다. YUNG's Better End Island가 드래곤의 섬을 탑까지 모두 새로 만들어 놓았다.",
+  "블록, 활, 느린 낙하의 물약을 챙긴다.",
+]
+
+[quest.the_end.dragon]
+title = "엔드 해방"
+text = "탑 위의 엔드 수정을 부순 뒤, 다 함께 엔더 드래곤을 쓰러뜨린다."
+loot_title = "드래곤의 보물 더미"
+
+[quest.the_end.egg]
+title = "그다음 세대"
+text = "드래곤 알은 치면 순간이동한다. 피스톤을 쓰거나, 알 아래에 횃불을 둔다."
+
+[quest.the_end.breath]
+title = "민트가 필요한 숨결"
+text = "유리병에 드래곤의 숨결을 담는다."
+
+[quest.the_end.gateway]
+title = "머나먼 휴양지"
+text = "드래곤이 남기고 간 작은 엔드 관문에 엔더 진주를 던진다."
+
+[quest.the_end.end_city]
+title = "게임의 끝에서 만난 도시"
+
+[quest.the_end.levitate]
+title = "위쪽 공기 좋은데?"
+text = "셜커 탄환에 맞으면 공중 부양 상태가 되어 떠오른다. 아래는 내려다보지 않는 편이 좋다."
+
+[quest.the_end.shulker_box]
+title = "들고 다니는 창고"
+
+[quest.the_end.elytra]
+title = "불가능은 없다"
+text = "엔드 배에서 겉날개를 찾는다."
+
+[quest.the_end.end_castle]
+title = "엔드 성"
+text = "Dungeons and Taverns는 엔드 외곽에 성, 등대, 배를 숨겨 두었다."
+loot_title = "성의 보물"
+
+[quest.the_end.end_lighthouse]
+title = "엔드 등대"
+
+[quest.the_end.end_ship]
+title = "또 다른 배"
+
+[quest.the_end.phantom_boss]
+title = "엔드의 유령"
+
+[quest.the_end.end_tower]
+title = "엔드 탑"
+
+[quest.the_end.end_wilds]
+title = "엔드 황무지"
+text = "Biomes O' Plenty는 엔드에 새로운 생물 군계를 추가한다. 엔드 황무지, 엔드 암초, 충돌난 엔드가 있다."
+
+[quest.the_end.respawn]
+title = "끝 아녔어?"
+text = "출구 차원문 위에 엔드 수정 네 개를 놓으면 드래곤이 되살아난다. “보스 재대결” 챕터에 이에 대한 보상이 있다."
+
+[chapter.aether]
+title = "The Aether"
+subtitle = "떠 있는 섬, Moa, 하늘의 던전 세 곳"
+
+[quest.aether.enter]
+title = "적대적인 낙원"
+text = [
+  "네더 차원문과 같은 모양으로 발광석 틀을 만들고, 그 안에 물을 붓는다.",
+  "그곳에서는 발밑을 조심한다. 떨어지면 한참 아래까지 떨어진다.",
+]
+
+[quest.aether.skyroot]
+title = "Skyroot"
+text = "Skyroot 도구는 약하지만, The Aether의 블록을 캐면 나오는 아이템을 두 배로 늘린다."
+
+[quest.aether.holystone]
+title = "Holystone"
+text = "Holystone 도구로 채굴하면 가끔 Ambrosium Shard가 나온다."
+
+[quest.aether.ambrosium]
+title = "Ambrosium"
+text = "Altar와 Freezer의 연료이며, 체력을 빠르게 회복하는 데도 쓴다."
+
+[quest.aether.altar]
+title = "마법 부여용 Altar"
+text = "Altar는 Ambrosium Shard로 The Aether의 장비에 마법을 부여하고 수리한다."
+
+[quest.aether.zanite]
+title = "Zanite"
+text = "Zanite 도구는 많이 닳을수록 강해진다."
+
+[quest.aether.freezer]
+title = "Icestone"
+
+[quest.aether.accessories]
+title = "장신구 갖추기"
+text = "I를 누르면 The Aether의 장신구 칸이 열린다. 반지, 펜던트, 장갑, 망토 칸이 있다."
+
+[quest.aether.lore]
+title = "Book of Lore 읽기"
+text = "Book of Lore에 아이템을 넣으면 그 아이템에 대한 설명이 나온다."
+
+[quest.aether.phyg]
+title = "Phyg가 하늘을 나는 날"
+text = "Phyg에 안장을 얹고 하늘로 날아오른다."
+
+[quest.aether.moa_egg]
+title = "Moa 알"
+text = "Moa는 Incubator에 넣은 알에서 부화한다. Moa의 깃털로는 공중에 떠 있을 수 없지만, 활공은 할 수 있다."
+
+[quest.aether.black_moa]
+title = "가장 희귀한 Moa"
+
+[quest.aether.bronze_dungeon]
+title = "Slider"
+text = "청동 던전은 섬 안에 숨어 있다. 보스인 Slider는 곡괭이로만 피해를 입는다."
+loot_title = "청동 던전 보상"
+
+[quest.aether.hammer]
+title = "Hammer of Kingbdogz"
+
+[quest.aether.silver_dungeon]
+title = "Valkyrie Queen"
+text = "은 던전은 자기만의 구름 위에 떠 있다. Valkyrie를 모두 쓰러뜨린 뒤 그 여왕인 Valkyrie Queen을 쓰러뜨린다."
+loot_title = "은 던전 보상"
+
+[quest.aether.valkyrie_lance]
+title = "Valkyrie Lance"
+
+[quest.aether.gravitite]
+title = "Gravitite"
+text = "Altar에서 Gravitite Ore에 마법을 부여한다. Gravitite 장비를 갖추면 그 무엇보다 높이 뛰어오를 수 있다."
+
+[quest.aether.gravitite_armor]
+title = "중력을 거슬러"
+
+[quest.aether.gold_dungeon]
+title = "Sun Spirit"
+text = "황금 던전은 가장 큰 섬 안에 있다. Sun Spirit은 The Aether의 최종 보스다."
+loot_title = "황금 던전 보상"
+
+[quest.aether.phoenix]
+title = "Phoenix 방어구"
+text = "Phoenix 방어구를 입으면 불에 면역이 되며, 물에 닿으면 Obsidian 방어구로 바뀐다."
+
+[quest.aether.regen_stone]
+title = "Regeneration Stone"
+
+[quest.aether.aerglow_forest]
+title = "Aerglow Forest"
+text = "Deep Aether는 The Aether에 새로운 생물 군계를 추가한다. Aerglow Forest에는 Roseroot 나무가 자라는데, 꽃이 핀 잎(Flowering Roseroot Leaves)은 빛을 낸다."
+
+[quest.aether.yagroot_swamp]
+title = "Yagroot Swamp"
+text = [
+  "Yagroot 나무 사이에 Poison 웅덩이와 숨이 막히는 Virulent Quicksand가 있다.",
+  "이곳에는 Venomite가 떼 지어 다닌다. 공격받기 전까지는 중립이다.",
+]
+
+[quest.aether.poison]
+title = "Poison"
+text = "Poison은 Altar의 마법 부여를 되돌린다. Poison에 던져 넣으면 Enchanted Gravitite는 Gravitite Ore로, Healing Stone은 Holystone으로 돌아간다."
+
+[quest.aether.explorer]
+title = "The Aether 탐험가"
+text = "Skyroot 생물 군계 네 곳과 Deep Aether의 생물 군계 여섯 곳(Aerglow Forest 세 종류, Aerlavender Fields, Yagroot Swamp, Golden Heights)을 방문한다."
+
+[quest.aether.skyjade]
+title = "Skyjade"
+text = "Skyjade Ore는 y 60 아래의 Holystone 속에 있으며, Zanite Pickaxe 이상으로 캐야 한다. 이 광석을 제련하면 Skyjade Gemstone이 나온다."
+
+[quest.aether.skyjade_tools]
+title = "Skyjade 도구"
+text = "Skyjade 도구와 방어구는 처음에는 다이아몬드보다 강하지만, 닳을수록 약해진다. Zanite와는 반대다."
+
+[quest.aether.combiner]
+title = "Combiner"
+text = [
+  "Combiner는 Golden Amber, Frozen Goldenleaf Berries, 그리고 세 번째 아이템을 합친다. Bio Crystal을 넣으면 Antidote가, Quail Egg나 Icestone이나 Blue Berry를 넣으면 Moa Fodder가 된다.",
+  "Goldenleaf Berries는 Golden Heights의 Golden Vines에서 자라며, Freezer로 얼린다.",
+]
+
+[quest.aether.brass_dungeon]
+title = "Eye of the Storm"
+text = [
+  "황동 던전은 The Aether의 구름 생물 군계 높은 곳에 서 있다. 보스인 Eye of the Storm은 Treasure Chest를 여는 Brass Key를 떨어뜨린다.",
+  "황동 던전 보상에는 언제나 Stormforged 방어구가 한 부위 들어 있다. 이 방어구를 입으면 공격을 받아도 거의 밀려나지 않고, 공격한 상대를 밀쳐 낸다.",
+]
+loot_title = "황동 던전 보상"
+
+[quest.aether.stratus]
+title = "Stratus"
+text = [
+  "Stratus Ingot에는 Chromatic Aercloud 다섯 개, Enchanted Gravitite, Zanite Gemstone, Ambrosium Shard, Skyjade Gemstone이 들어간다.",
+  "Chromatic Aercloud는 Sterling Aercloud에 Altar에서 마법을 부여한 것이다. Sterling Aercloud는 y 200에서 255 사이에 있는 희귀한 구름이다.",
+]
+
+[quest.aether.stratus_armor]
+title = "Stratus 방어구"
+text = [
+  "황금 던전 보상에서 나오는 Stratus Upgrade Smithing Template을 쓰면, 대장장이 작업대에서 Stratus Ingot으로 Gravitite 장비를 강화할 수 있다.",
+  "한 벌을 모두 갖추면 높이 뛰기와 돌진을 쓸 수 있다.",
+]
+
+[quest.aether.champion]
+title = "The Aether의 챔피언"
+text = [
+  "Slider, Eye of the Storm, Valkyrie Queen, Sun Spirit을 한 대도 맞지 않고 쓰러뜨린다.",
+  "피해 없이 이기면 Eye Of The Slider, Medal of Honor, Sun Core도 떨어진다.",
+]
+
+[chapter.otherside]
+title = "The Otherside"
+subtitle = "Deeper and Darker: 고대 도시의 차원문 너머"
+
+[quest.otherside.deep_dark]
+title = "깊은 어둠"
+text = "깊은 어둠은 땅속 깊은 곳, 대개 산 아래에 있다. 웅크린 채 움직인다. 스컬크가 듣고 있다."
+
+[quest.otherside.ancient_city]
+title = "고대 도시"
+text = "고대 도시에는 오버월드 최고의 전리품이 있고, 시끄럽게 굴면 워든도 나타난다."
+
+[quest.otherside.sneaky]
+title = "은밀하게 위대하게"
+text = "스컬크 감지체나 스컬크 비명체를 작동시키지 않고 웅크린 채 옆을 지나간다."
+
+[quest.otherside.echo_shards]
+title = "메아리 조각"
+
+[quest.otherside.warden]
+title = "워든"
+text = "여럿이 함께 싸우고, 화살을 넉넉히 챙긴다. 처치하면 깊은 곳의 심장을 떨어뜨린다."
+
+[quest.otherside.heart]
+title = "깊은 곳의 심장"
+
+[quest.otherside.enter]
+title = "The Otherside"
+text = "고대 도시 한가운데의 차원문 틀에 깊은 곳의 심장을 사용한다."
+loot_title = "고대 도시의 전리품"
+
+[quest.otherside.echoing_forest]
+title = "메아리치는 숲"
+
+[quest.otherside.overcast_columns]
+title = "음침한 기둥"
+
+[quest.otherside.blooming_caverns]
+title = "Blooming Caverns"
+
+[quest.otherside.deeplands]
+title = "심연지대"
+
+[quest.otherside.explore]
+title = "Otherside 탐험가"
+
+[quest.otherside.temple]
+title = "고대 사원"
+text = "Otherside 깊숙한 곳에 있는, 함정으로 가득한 스컬크 사원."
+loot_title = "사원의 보물"
+
+[quest.otherside.sculk_mobs]
+title = "스컬크 사냥꾼"
+text = "모든 스컬크 생물을 한 마리씩 처치한다. 스토커, 스컬크 스내퍼, 스컬크 거머리, 스컬크 지네 등이 있다."
+
+[quest.otherside.resonarium]
+title = "Resonarium"
+text = "Resonarium 도구와 방어구는 다른 어떤 장비보다도 조용하다."
+
+[quest.otherside.reinforced_shard]
+title = "강화된 메아리 조각"
+
+[quest.otherside.transmitter]
+title = "스컬크 송신기"
+text = "보관 블록에 연결해 멀리서도 열 수 있다. 키는 Alt+L."
+
+[quest.otherside.staff]
+title = "Sonorous Staff"
+
+[quest.otherside.warden_armor]
+title = "워든 방어구"
+text = "네더라이트 장비를 워든 업그레이드 대장장이 형판으로 강화한 워든 방어구."
+
+[quest.otherside.soul_elytra]
+title = "스컬크 겉날개"
+text = "자체 가속 기능이 있는 겉날개. J를 누르면 쓴다."
+
+[quest.otherside.anglerfish]
+title = "기묘한 어획물"
+
+[quest.otherside.soundproof]
+title = "방음"
+text = "Soundproof Glass는 소리와 진동이 통과하지 못하게 막는다."
+
+[chapter.space]
+title = "우주"
+subtitle = "로켓, 달, 화성, 금성, 수성"
+
+[quest.space.telescope]
+title = "Telescope"
+text = [
+  "Northstar에서는 로켓을 Create의 움직이는 구조물로 만들어 달, 화성, 금성, 수성으로 날아간다.",
+  "Telescope는 종이를 써서 Astronomical Reading을 만든다. 밤에만 쓸 수 있다.",
+]
+
+[quest.space.reading]
+title = "Astronomical Reading"
+text = [
+  "Astronomy Table에서 Astronomical Reading을 Space Atlas에 추가한다. 행성마다 하루에 하나씩 얻을 수 있다.",
+  "Space Atlas에 필요한 Science: 달 2, 화성 5, 금성과 수성 6.",
+]
+
+[quest.space.rutile]
+title = "Rutile"
+text = "석회암이나 모래를 분쇄하면 가끔 Rutile Concentrate가 나온다. 지구에서는 이것이 Titanium의 원천이다."
+
+[quest.space.sodium_catalyst]
+title = "Sodium Catalyst"
+text = "현무암을 분쇄하면 Salt가 나온다. 주입기로 Salt에 용암을 채우면 Sodium Catalyst가 된다."
+
+[quest.space.titanium]
+title = "Titanium"
+text = [
+  "Titanium Tetrachloride: Rutile Concentrate 세 개, Sodium Catalyst, 아연 주괴, Carbon Gas(석탄을 가열하며 압축해 얻는다)를 초고온 가열된 블레이즈 버너 위에서 혼합한다.",
+  "강판에 용암을 채우고, 압착하고, Titanium Tetrachloride를 채우고, 다시 압착한 뒤 물을 채우면 Titanium Ingot이 된다.",
+  "모든 행성에는 Titanium 광석도 있다.",
+]
+
+[quest.space.atlas]
+title = "Space Atlas"
+text = "책과 Titanium Ingot으로 만든다. Astronomical Reading은 Astronomy Table에서 넣고, Rocket Station에 넣은 Space Atlas가 목적지를 정한다."
+
+[quest.space.circuit]
+title = "Circuit"
+text = [
+  "Circuit Engraver는 조합기로 만든다.",
+  "Circuit은 철 판으로 시작하는 순서 조립으로 만든다. Polished Amethyst(사포질), 구리 판, 금 판을 차례로 넣은 뒤 Circuit Engraver를 거친다.",
+]
+
+[quest.space.hardened]
+title = "Hardened Precision Mechanism"
+text = "정밀 기계장치에 Titanium Nugget, Iron Cogwheel, Large Iron Cogwheel을 더해 만든다. Iron Cogwheel은 축과 산업용 철 블록으로 만든다."
+
+[quest.space.targeting]
+title = "Targeting Computer"
+text = "Computer Rack에 Targeting Computer를 넣으면 더 나은 궤도를 계산해, 비행에 드는 연료가 줄어든다."
+
+[quest.space.station]
+title = "Rocket Station"
+text = "Rocket Station은 로켓을 조립하고, Space Atlas를 넣어 두며, 로켓의 연료, Rocket Thruster, 열 차폐 상태를 보여 준다."
+
+[quest.space.controls]
+title = "Rocket Controls"
+text = "Rocket Controls는 강력 접착제로 로켓에 붙여야 한다. 그렇지 않으면 로켓이 조립되지 않는다."
+
+[quest.space.thruster]
+title = "Rocket Thruster"
+text = [
+  "Rocket Thruster마다 Rocket Combustion Chamber가 하나씩 들어간다. Rocket Combustion Chamber는 Titanium Sheet, Hardened Precision Mechanism, 프로펠러, Oxygen Separator로 만든다.",
+  "로켓이 무겁거나 출발지나 도착지의 중력이 강할수록 Rocket Thruster가 더 많이 필요하다.",
+]
+
+[quest.space.fuel]
+title = "로켓 연료"
+text = [
+  "Biofuel: 말린 켈프와 뼛가루를 가열하며 압축한다. Hydrogen Gas, Liquid Hydrogen, Hydrocarbon, Methane도 연료로 쓸 수 있으며, 에너지는 Methane이 가장 크다.",
+  "비행에 드는 연료는 거리와 출발지, 도착지의 중력에 따라 달라진다.",
+]
+
+[quest.space.suit]
+title = "우주복"
+text = [
+  "철 방어구에 철 판, 차광 유리, Durable Fabric을 더해 만든다. 흉갑 부분에는 구리 산소통이 들어간다.",
+  "공기가 없는 곳에서는 우주복을 입지 않은 플레이어가 질식한다.",
+]
+
+[quest.space.oxygen]
+title = "산소"
+text = "Atmospheric Concentrator는 공기에서 Oxygen Gas를 모으고, Oxygen Filler는 그것을 우주복에 채운다."
+
+[quest.space.sealer]
+title = "실내 공기"
+text = "뒤쪽에서 Oxygen Gas를, 아래쪽에서 회전력을 받으면 Oxygen Sealer가 주변 공간을 공기로 채운다. 옆면에 렌치를 쓰면 덮개가 닫힌다."
+
+[quest.space.launch]
+title = "발사"
+text = [
+  "Rocket Controls, Rocket Thruster, 연료 탱크를 로켓에 붙이고, Rocket Station에서 조립한 뒤 Space Atlas에서 목적지를 고른다.",
+  "선체에 금속 블록을 붙이면 열 차폐가 늘어난다.",
+]
+
+[quest.space.orbit]
+title = "지구 궤도"
+text = "모든 행성 위에는 궤도가 있다. 그곳에는 중력도 공기도 없다."
+
+[quest.space.moon]
+title = "작은 한 걸음"
+text = "달은 중력이 약하고 공기가 없으며, 동굴에 Lunar Sapphire가 있다."
+loot_title = "달 기지 보급품"
+
+[quest.space.sapphire]
+title = "Lunar Sapphire"
+text = "Lunar Sapphire는 자수정처럼 달의 동굴에서 자라난다. 연마하면 Polished Lunar Sapphire가 되어 Advanced Circuit, Auto-Landing Station, Interplanetary Navigator의 재료로 쓰인다."
+
+[quest.space.lunar_base]
+title = "달 기지"
+text = "달에 버려진 기지에는 아직 보급품이 남아 있다."
+
+[quest.space.auto_lander]
+title = "Auto-Landing Station"
+text = "로켓을 자동으로 안전하게 착륙시킨다."
+
+[quest.space.navigator]
+title = "Interplanetary Navigator"
+text = "목적지에 Interplanetary Navigator가 필요한지는 Rocket Station에 표시된다."
+
+[quest.space.mars]
+title = "위대한 도약"
+text = "화성에 가려면 Space Atlas에 Science 5가 필요하다."
+loot_title = "화성 기지 보급품"
+
+[quest.space.martian_steel]
+title = "Martian Steel"
+text = "Titanium, Raw Martian Iron, Volcanic Ash를 가열하며 압축해 만든다."
+
+[quest.space.martian_base]
+title = "화성 기지"
+text = "화성에 버려진 기지에는 아직 보급품과 씨앗이 남아 있다."
+
+[quest.space.strawberry]
+title = "Martian Strawberry"
+text = "화성 작물은 Mars Farmland에서 자란다."
+
+[quest.space.martian_suit]
+title = "Martian Steel 우주복"
+text = "Martian Steel로 만드는 더 튼튼한 우주복이다."
+
+[quest.space.electrolysis]
+title = "전기 분해"
+text = "물을 Hydrogen Gas와 Oxygen Gas로, Brine을 Chlorine Gas와 Sodium으로 분해한다."
+
+[quest.space.advanced_circuit]
+title = "Advanced Circuit"
+text = "Circuit에 Polished Lunar Sapphire, Martian Steel Sheet, 금 판을 더하고 Circuit Engraver로 다시 새긴다."
+
+[quest.space.regulator]
+title = "Temperature Regulator"
+text = "금성은 평균 섭씨 464도이고, 수성은 -200도에서 434도 사이를 오간다. Temperature Regulator는 자체 화면에서 설정한다."
+
+[quest.space.venus]
+title = "금성"
+text = "금성에 가려면 Space Atlas에 Science 6이 필요하다. 대기는 짙고 타는 듯이 뜨겁다."
+
+[quest.space.mercury]
+title = "수성"
+text = "수성에 가려면 Space Atlas에 Science 6이 필요하다. 낮에는 타는 듯이 뜨겁고, 밤에는 얼어붙는다."
+
+[quest.space.tungsten]
+title = "Tungsten"
+text = "Tungsten 광석은 수성에서만 나온다."
+
+[quest.space.luna_chamber]
+title = "Luna Chamber"
+text = [
+  "Luna Chamber는 달 깊은 곳, y -40에서 -20 사이에 있는 시련의 회당이다. 시련 생성기가 있고, 시련 열쇠로 여는 금고가 있다.",
+  "Targeting Computer 둘레에 Polished Lunar Sapphire를 둘러 만드는 Lunar Compass는 달에서 크레이터와 그 밖의 구조물을 찾아 준다.",
+]
+loot_title = "Luna Chamber 보상"
+
+[quest.space.martian_chamber]
+title = "Martian Chamber"
+text = [
+  "화성에도 같은 깊이에 화성만의 시련의 회당이 있다.",
+  "Targeting Computer 둘레에 Martian Steel을 둘러 만드는 Martian Compass는 화성을 탐색한다.",
+]
+loot_title = "Martian Chamber 보상"
+
+[chapter.create]
+title = "Create"
+subtitle = "회전력, 장치, 공장, 기차"
+
+[quest.create.andesite_alloy]
+title = "안산암 합금"
+text = [
+  "Create는 회전력으로 돌아간다. 모든 것은 안산암 합금에서 시작된다: 안산암과 철 조각(또는 아연 조각).",
+  "JEI에서 Create 블록 위에 커서를 두고 W를 누르고 있으면 분석 장면에서 작동 방식을 볼 수 있다.",
+]
+
+[quest.create.water_wheel]
+title = "수력"
+text = "물레바퀴는 흐르는 물속에서 돈다. 첫 회전력 공급원이다."
+
+[quest.create.goggles]
+title = "엔지니어의 고글"
+text = "렌치는 블록을 회전시키고, 고글은 속도와 피로도를 보여 준다."
+
+[quest.create.shifting_gears]
+title = "기어 변속"
+text = "큰 톱니바퀴를 작은 톱니바퀴에 맞물리면 속도가 바뀐다."
+
+[quest.create.andesite_casing]
+title = "안산암 케이스"
+
+[quest.create.millstone]
+title = "맷돌"
+text = "물건을 갈아 낸다: 밀은 밀가루로, 자갈은 부싯돌로."
+
+[quest.create.press]
+title = "압착기"
+text = "주괴를 눌러 판으로 만든다."
+
+[quest.create.fan]
+title = "선풍기"
+text = "바람이 용암을 지나면 제련하고, 불을 지나면 훈연하고, 물을 지나면 세척한다."
+
+[quest.create.fan_processing]
+title = "대량 가공"
+
+[quest.create.belt]
+title = "벨트"
+
+[quest.create.funnel]
+title = "퍼널"
+
+[quest.create.crushing_wheels]
+title = "분쇄 휠"
+text = "분쇄된 원석은 원석을 바로 제련할 때보다 주괴가 더 많이 나온다."
+
+[quest.create.windmill]
+title = "풍차"
+text = "풍차 베어링에 풍차 날개를 단다. 날개가 많을수록 감당할 수 있는 피로도가 커진다."
+
+[quest.create.mixer]
+title = "믹서"
+text = "아래에 대야를 두면 재료를 섞는다. 황동에는 블레이즈 버너의 열이 필요하다."
+
+[quest.create.blaze_burner]
+title = "블레이즈 버너"
+text = "빈 블레이즈 버너로 블레이즈를 잡는다."
+
+[quest.create.brass]
+title = "황동"
+text = "구리와 아연을 열 위에서 섞어 만든다."
+
+[quest.create.brass_casing]
+title = "황동 케이스"
+
+[quest.create.precision]
+title = "정밀 기계장치"
+text = "순서 조립으로 만든다: 벨트 위의 기계 손과 압착기. JEI의 분석 장면에서 볼 수 있다."
+
+[quest.create.deployer]
+title = "기계 손"
+text = "들고 있는 아이템을 사용하거나 설치하거나, 그것으로 공격하는 로봇 손이다."
+
+[quest.create.arm]
+title = "기계 팔"
+
+[quest.create.crafter]
+title = "조합기"
+
+[quest.create.steam_engine]
+title = "증기 엔진 가동"
+text = "유체 탱크로 만든 보일러와 물, 열이 필요하다. 엔진은 탱크에 붙여 둔다."
+
+[quest.create.steam_maxed]
+title = "증기 최대 출력"
+text = "보일러를 최고 레벨로 가동한다."
+
+[quest.create.pump]
+title = "펌프질"
+
+[quest.create.spout]
+title = "주입기"
+text = "아래에 놓인 병, 양동이, 그 밖의 무엇이든 채운다."
+
+[quest.create.contraption]
+title = "움직이는 장치"
+text = "블록을 기계식 피스톤, 베어링, 갠트리에 접착하면 한 덩어리로 움직인다."
+
+[quest.create.diving]
+title = "잠수복"
+
+[quest.create.potato_cannon]
+title = "감자포"
+
+[quest.create.extendo_grip]
+title = "외장형 연장 팔"
+
+[quest.create.track]
+title = "기차 선로"
+
+[quest.create.train]
+title = "기차 나가신다"
+text = "기차를 만든다: 대차, 기차 조종기, 기차 정거장."
+
+[quest.create.signals]
+title = "신호기"
+
+[quest.create.long_travel]
+title = "장거리 여행"
+text = "기차로 먼 거리를 이동한다."
+
+[quest.create.display]
+title = "디스플레이 링크"
+text = "기계 정보를 표지판과 디스플레이 화면에 띄운다."
+
+[quest.create.packager]
+title = "택배"
+text = "Create의 물류: 포장기가 아이템을 골판지로 포장해 기지 곳곳으로 보낸다."
+
+[quest.create.frogport]
+title = "개구리포트"
+
+[quest.create.stock_ticker]
+title = "재고 확인기"
+text = "연결된 모든 저장소의 재고를 한 번에 보고 주문한다."
+
+[quest.create.rolling_mill]
+title = "압연기"
+text = [
+  "Create Crafts & Additions는 Create에 전기를 더하고, 그 전선은 압연기에서 시작된다.",
+  "회전력을 받은 압연기는 주괴 하나를 봉 두 개로, 판 하나를 철사 두 개로 만든다. 위에 떨어뜨린 주괴나 판은 안으로 들어가고, 만든 것은 우클릭으로 꺼낸다. 벨트와 퍼널 두 개로 자동화할 수 있다.",
+]
+
+[quest.create.copper_spool]
+title = "구리 전선 타래"
+text = "빈 전선 타래에 구리 철사 네 개를 감는다. 철 판 두 개와 철 봉 하나로 빈 전선 타래 24개를 만든다."
+
+[quest.create.alternator]
+title = "교류발전기"
+text = "회전력을 전기로 바꾼다. 최소 32 RPM이 필요하고, 빨리 돌수록 더 많이 만든다. 조합기에서 만든다."
+
+[quest.create.connectors]
+title = "단자와 전선"
+text = [
+  "소형 단자는 전선을 따라 전기를 보낸다. 구리 전선 타래로 단자 두 개를 우클릭하면 그 사이에 전선이 이어진다. 단자 하나는 최대 4개와 연결된다.",
+  "렌치로 단자의 모드를 정한다: 출력은 교류발전기처럼 단자가 붙은 블록에서 에너지를 빼내고, 입력은 기계에 에너지를 넣고, 없음은 에너지를 전달만 한다.",
+  "빈 전선 타래를 전선 양쪽 끝에 쓰면 전선이 걷혀 다시 타래에 감긴다.",
+]
+
+[quest.create.electric_motor]
+title = "전기 모터"
+text = [
+  "전기를 다시 회전력으로 바꾼다. 뒷면 패널에서 스크롤하면 속도가 정해지고, 빨리 돌수록 에너지를 더 많이 쓴다.",
+  "부품인 커패시터는 아연 판, 구리 판, 레드스톤 횃불로 만든다. 모터는 조합기에서 만든다.",
+]
+
+[quest.create.tesla_coil]
+title = "테슬라 코일"
+text = [
+  "아래에 놓인 것을 충전한다: 에너지를 저장하는 아이템과 JEI의 “충전” 분류에 있는 레시피.",
+  "레드스톤 신호를 받으면 근처의 플레이어와 몹에게 전기 충격을 준다.",
+]
+
+[quest.create.electrum]
+title = "고전류"
+text = [
+  "테슬라 코일 아래에서 충전한 금 주괴는 호박금 주괴가 된다. 이것을 판으로 압착한 뒤 압연하면 호박금 철사가 나온다.",
+  "금 철사와 호박금 철사는 고전류를 보낸다. 대형 단자는 고전류 전선만 받고, 하나당 최대 6개와 연결된다.",
+]
+
+[quest.create.accumulator]
+title = "축전지"
+text = [
+  "전기를 저장한다. 붙여서 놓은 축전지들은 하나의 큰 블록이 된다.",
+  "축전지에 붙인 단자 하나는 입력, 다른 하나는 출력으로 설정한다. 위아래 면에 닿은 블록에도 에너지를 밀어 넣는다.",
+]
+
+[quest.create.liquid_fuel]
+title = "액체 연료"
+text = [
+  "압연기는 대나무나 종이를 빨대로 만든다. 블레이즈 버너에 빨대를 쓰면 양동이나 파이프로 넣은 액체 연료를 태울 수 있다.",
+  "용암과 종자유는 버너를 가열하고, 바이오에탄올은 초고온으로 가열한다. 대야에서 씨앗을 압축하면 종자유가 나온다.",
+]
+
+[quest.create.six_way_gearbox]
+title = "여러 가지 기어박스"
+text = [
+  "Create: Connected는 동력 부품과 물류 부품을 더 추가한다. 6방향 기어박스는 여섯 면 모두에 축이 있고, 위아래 면은 절반 속도로 돈다.",
+  "동방향 기어박스는 모퉁이에서는 회전 방향을 유지하고, 곧게 지나갈 때는 방향을 뒤집는다. 십자 연결자는 서로 독립된 두 회전 줄기를 한 블록으로 통과시킨다.",
+]
+
+[quest.create.brass_gearbox]
+title = "황동 기어박스"
+text = "회전 속도 제어기와 톱니바퀴 네 개로 만든다. 렌치로 네 면의 회전 방향을 각각 따로 정한다."
+
+[quest.create.shear_pin]
+title = "전단 핀"
+text = [
+  "톱으로 축을 자르면 전단 핀이 된다: 동력망에 과부하가 걸리면 부서지는 연결 부품이다.",
+  "과부하 클러치는 부서지는 대신 설정한 시간이 지나면 연결이 해제된다. 렌치나 레드스톤 신호로 다시 연결한다.",
+]
+
+[quest.create.kinetic_battery]
+title = "키네틱 배터리"
+text = [
+  "회전력을 저장해 두었다가 나중에 쓴다. 레드스톤 신호가 없으면 앞면으로 들어오는 회전력으로 충전하고, 신호가 있으면 일정한 속도로 피로도 용량을 되돌려준다.",
+  "부순 배터리도 충전량을 그대로 유지한다. 정밀 기계장치, 황동 케이스, 철 판, 레드스톤으로 8개를 만든다.",
+]
+
+[quest.create.pulse_generator]
+title = "순서 지정형 펄스 생성기"
+text = [
+  "부품인 제어 칩은 금 판 위에서 순서 조립으로 만든다: 전지 튜브, 레드스톤, 압착기 순서를 세 번 반복한다.",
+  "화면에서 정한 시간별 명령 목록에 따라 레드스톤 신호를 보낸다. 뒷면에 신호가 들어오면 목록이 시작되고, 옆면에 신호가 들어오면 멈추고 처음으로 돌아간다.",
+]
+
+[quest.create.fan_catalyst]
+title = "선풍기 촉매"
+text = [
+  "황동 주괴와 철 창살로 빈 선풍기 촉매를 만든다. 주입기로 용암을 채우면 대량 제련용, 물을 채우면 대량 세척용이 된다.",
+  "선풍기 바람은 진짜 용암이나 물을 지날 때처럼 촉매를 지나며, 촉매에 담긴 것은 주변 세상에 영향을 주지 않는다.",
+]
+
+[quest.create.central_kitchen]
+title = "중앙 주방"
+text = [
+  "Create: Central Kitchen은 Create 기계로 Farmer's Delight 주방을 돌릴 수 있게 한다.",
+  "블레이즈 버너가 조리용 냄비를 가열한다. 포장기로 재료를 배달할 수 있고, 기계 팔이 그릇을 가져다주고 완성된 요리를 꺼낸다. 퍼널로 꺼낼 수도 있다.",
+  "기계 팔이 재료를 도마에 올리면, 식칼을 든 사용 모드의 기계 손이 재료를 자른다. 톱도 도마 레시피를 처리한다.",
+  "기계 팔은 잔치 요리에서 1인분씩, 파이에서 한 조각씩 덜어 내기도 한다. 마지막 1인분은 그 자리에 남는다.",
+]
+check = "주방이 Create로 돌아감"
+
+[quest.create.slicer]
+title = "슬라이서"
+text = [
+  "Create Slice & Dice의 슬라이서는 회전력으로 도마 레시피를 처리한다. 식칼이나 도끼를 들고 우클릭하면 그 도구가 슬라이서에 들어간다.",
+  "압착기처럼 아래에 있는 벨트나 아이템 거치대 위의 아이템을 가공하고, 대야 위에서도 작동한다.",
+]
+
+[quest.create.sprinkler]
+title = "스프링클러"
+text = "유체 파이프 아래에 설치하면 유체를 뿌린다: 물은 비처럼 작용하고, 액체 비료는 작물을 키우고, 물약은 그 효과를 주고, 용암은 불태운다."
+
+[quest.create.liquid_fertilizer]
+title = "액체 비료"
+text = [
+  "나무 비료나 유기농 퇴비를 물과 섞어 만든다. 스프링클러로 작물 위에 뿌린다.",
+  "주입기로 유기농 퇴비에 채우면 기름진 흙이 된다.",
+]
+
+[quest.create.fluid_hatch]
+title = "Fluid Hatch"
+text = "구리 주괴와 아이템 배수구로 만든다. 유체 탱크 위에 설치하면, 손에 든 양동이나 병을 우클릭으로 탱크에 비우거나 탱크의 유체로 채운다."
+
+[quest.create.bulk_freezing]
+title = "대량 냉동"
+text = "가루눈을 지나는 선풍기 바람은 아이템을 얼린다: 얼음은 꽁꽁 언 얼음으로, 꽁꽁 언 얼음은 푸른얼음으로, 마그마 크림은 슬라임볼로, 블레이즈 막대기는 브리즈 막대기로."
+
+[chapter.quark]
+title = "Quark"
+subtitle = "마인크래프트를 더 좋게 만드는 작은 것들"
+
+[quest.quark.variants]
+title = "변형 선택기"
+text = [
+  "Quark는 세로 반 블록, 말뚝, 산울타리, 새로운 돌을 비롯한 여러 건축 블록을 추가한다.",
+  "블록을 든 채 R을 누르고 있으면 그 블록의 변형 중 하나를 고를 수 있다.",
+]
+
+[quest.quark.trowel]
+title = "모종삽"
+text = "단축 바에 있는 블록 중 하나를 무작위로 설치한다. 자연스러워 보이는 벽을 쌓기에 좋다."
+
+[quest.quark.hollow_log]
+title = "Hollow Log"
+text = "Hollow Log 안을 기어서 지나간다."
+
+[quest.quark.pickarang]
+title = "픽메랑"
+text = "던지는 곡괭이다. 부순 것을 가지고 되돌아온다."
+
+[quest.quark.flamerang]
+title = "불꽃메랑"
+text = "네더라이트로 만드는 네더 버전이다."
+
+[quest.quark.seed_pouch]
+title = "씨앗 주머니"
+text = "한 종류의 씨앗을 많이 담아 두고, 한 줄을 한 번에 심는다."
+
+[quest.quark.bottled_cloud]
+title = "병에 담긴 구름"
+text = "구름이 떠 있는 높이에서 유리병을 사용한다. 그러면 허공에 블록을 설치할 수 있다."
+
+[quest.quark.crate]
+title = "운송용 상자"
+text = "운송용 상자는 여러 종류의 아이템을 블록 하나에 많이 담는다."
+
+[quest.quark.pipes]
+title = "파이프"
+text = "파이프는 동력 없이 보관 블록 사이로 아이템을 옮긴다."
+
+[quest.quark.backpack]
+title = "파괴수 가죽 배낭"
+text = "Quark의 배낭으로, 습격에서 얻는 파괴수 가죽으로 만든다."
+
+[quest.quark.matrix]
+title = "매트릭스 마법 부여"
+text = "Quark의 마법 부여대: 아이템을 넣어 부여할 마법을 고르고 원하는 쪽으로 이끈다."
+
+[quest.quark.ancient_tome]
+title = "고대 서적"
+text = "던전 상자에서 나오는 고대 서적은 마법의 레벨을 원래 최대치보다 높여 준다."
+
+[quest.quark.runes]
+title = "색깔 룬"
+text = "아이템에 부여된 마법의 광택 색을 바꾼다."
+
+[quest.quark.shiba]
+title = "시바"
+text = "시바는 산에 산다. 길들인 시바는 화살을 물어 온다."
+
+[quest.quark.foxhound]
+title = "폭스하운드"
+text = "폭스하운드는 네더를 돌아다닌다. 석탄으로 길들이며, 길들인 폭스하운드는 화로를 따뜻하게 유지한다."
+
+[quest.quark.crab]
+title = "양동이에 게 담기"
+
+[quest.quark.toretoise]
+title = "토어터스"
+text = "땅속 깊은 곳에 사는, 광석으로 뒤덮인 거북이다. 발광 열매를 먹인 다음 등딱지를 캔다."
+
+[quest.quark.stoneling]
+title = "스톤링"
+text = "동굴에 사는 수줍은 작은 돌 생물이다. 다이아몬드의 심장을 얻는다(어디서 나오는지는 JEI에 나온다)."
+
+[quest.quark.wraith]
+title = "유령"
+text = "유령은 영혼 모래 골짜기에 출몰한다. 유령의 영혼 구슬은 네더 요새 쪽을 가리킨다."
+
+[quest.quark.forgotten]
+title = "포거튼"
+text = "땅속 깊은 곳에 사는 희귀한 스켈레톤으로, 활과 검을 번갈아 쓴다. 모자를 떨어뜨린다."
+
+[quest.quark.corundum]
+title = "동굴 수정"
+text = "동굴에서는 색색의 수정이 자란다. 모든 색을 모은다."
+
+[quest.quark.blossom]
+title = "꽃 참나무"
+text = "모든 색의 꽃 참나무 묘목을 하나씩 모은다."
+
+[quest.quark.tiny_potato]
+title = "Tiny Potato"
+text = "Tiny Potato는 플레이어를 믿는다."
+
+[quest.quark.beacon_redirect]
+title = "빛 꺾기"
+text = "색유리를 비스듬히 놓아 신호기 광선의 방향을 바꾼다."
+
+[quest.quark.rainbow]
+title = "온갖 색으로 차려입기"
+
+[chapter.supplementaries]
+title = "Supplementaries"
+subtitle = "유리병, 자루, 표지판, 대포, 그 밖의 쓸모 있는 물건들"
+
+[quest.supplementaries.flax]
+title = "아마"
+text = "야생 아마는 평원에서 자란다. 아마로 밧줄을 만든다."
+
+[quest.supplementaries.rope]
+title = "밧줄"
+text = "밧줄을 타고 오르거나, 물건을 끌어 올리거나, 몹을 묶어 둘 수 있다."
+
+[quest.supplementaries.jar]
+title = "유리병"
+text = "유리병에는 액체, 쿠키, 반딧불이, 작은 몹을 담을 수 있다."
+
+[quest.supplementaries.cage]
+title = "동물 우리"
+text = "동물 우리에 작은 몹을 넣어 데리고 다닌다."
+
+[quest.supplementaries.sack]
+title = "자루"
+text = "자루는 아이템을 담으며, 부숴도 내용물이 그대로 남는다."
+
+[quest.supplementaries.safe]
+title = "금고"
+text = "금고는 주인만 열 수 있다."
+
+[quest.supplementaries.way_sign]
+title = "이쪽으로"
+text = "길 표지판은 길을 가리키며, 양쪽 팻말에 모두 글을 쓸 수 있다."
+
+[quest.supplementaries.notice_board]
+title = "게시판"
+text = "책이나 지도를 걸어 두면 누구나 읽을 수 있다."
+
+[quest.supplementaries.globe]
+title = "세계 일주"
+
+[quest.supplementaries.flag]
+title = "깃발 올리기"
+text = "깃발은 바람에 나부끼며, 현수막 무늬를 넣을 수 있다."
+
+[quest.supplementaries.slingshot]
+title = "총알총"
+text = "거의 모든 블록이나 아이템을 쏠 수 있다."
+
+[quest.supplementaries.angry_birds]
+title = "앵그리 버드"
+
+[quest.supplementaries.bomb]
+title = "폭탄"
+
+[quest.supplementaries.quiver]
+title = "화살통"
+text = "여러 종류의 화살을 담는다. Alt+Q를 누르고 있으면 쏠 화살을 고를 수 있다."
+
+[quest.supplementaries.cannon]
+title = "발사"
+text = "대포는 대포알을 쏘며, 장전한 것이라면 거의 무엇이든 쏠 수 있다."
+
+[quest.supplementaries.wrench]
+title = "렌치"
+text = "대부분의 블록을 회전시킨다."
+
+[quest.supplementaries.turn_table]
+title = "전차대"
+
+[quest.supplementaries.soap]
+title = "뽀득뽀득"
+text = "비누는 아이템과 양에 물든 염료를 지운다."
+
+[quest.supplementaries.goblet]
+title = "잔"
+
+[quest.supplementaries.hourglass]
+title = "모래시계"
+
+[quest.supplementaries.pedestal]
+title = "진열하기"
+text = "받침대와 아이템 선반에 가장 멋진 발견물을 전시한다."
+
+[chapter.mowzies_mobs]
+title = "Mowzie's Mobs"
+subtitle = "오버월드 곳곳에 있는 개성 넘치는 보스들"
+
+[quest.mowzies_mobs.start]
+title = "Mowzie's Mobs"
+text = [
+  "Mowzie's Mobs의 몹은 덩치가 크고 영리한 강적이다. 저마다 공격 전에 드러나는 버릇이 있으니, 무기를 휘두르기 전에 잘 살핀다.",
+  "이 챕터는 쉬운 상대부터 보스까지 차례로 다룬다.",
+]
+
+[quest.mowzies_mobs.foliaath]
+title = "폴리아"
+text = "정글에 사는 식충 식물이다. 가까이 다가가기 전까지는 덤불인 척 숨어 있다."
+
+[quest.mowzies_mobs.grottol]
+title = "그로톨"
+text = "깊은 동굴에 사는 수줍음 많은 작은 수정 생물이다. 달아나므로 재빨리 잡아야 한다."
+
+[quest.mowzies_mobs.grottol_tricks]
+title = "행운의 그로톨"
+text = "행운이 부여된 곡괭이로 그로톨을 처치한다."
+
+[quest.mowzies_mobs.wrought_chamber]
+title = "강철의 방"
+text = "땅속 깊은 곳에 갑옷 한 벌이 놓인 밀폐된 방이 있다. 그 갑옷은 비어 있지 않다."
+
+[quest.mowzies_mobs.wroughtnaut]
+title = "강철의 기사"
+text = "도끼를 피한 뒤, 도끼가 박혀 있는 동안 등을 공격한다."
+
+[quest.mowzies_mobs.wrought_axe]
+title = "천의 대도끼"
+
+[quest.mowzies_mobs.grove]
+title = "움부타나 마을"
+text = "가면을 쓴 움부타나는 사바나의 마을에 산다. 웅크린 채 몰래 숨어든다."
+
+[quest.mowzies_mobs.raptor]
+title = "움부타나 맹금"
+text = "무리마다 맹금이 앞장서서 이끈다."
+
+[quest.mowzies_mobs.suns_blessing]
+title = "태양의 축복"
+
+[quest.mowzies_mobs.umvuthi]
+title = "움부티"
+text = "태양의 힘을 지닌 마을의 우두머리다."
+loot_title = "마을의 보물"
+
+[quest.mowzies_mobs.ice_crystal]
+title = "빙하수정 훔치기"
+text = "프로스트모는 눈 속에서 수정을 곁에 둔 채 잠들어 있다. 깨우지 않고 수정을 가져간다."
+
+[quest.mowzies_mobs.frostmaw]
+title = "프로스트모"
+text = "거대한 얼음 유인원이다. 계속 움직이며 입김을 피한다."
+
+[quest.mowzies_mobs.naga]
+title = "나가"
+text = "날아다니는 바다뱀이 해안 절벽에 둥지를 튼다. 쏘아 떨어뜨리거나, 내려앉았을 때 공격한다."
+
+[quest.mowzies_mobs.naga_fang]
+title = "나가의 송곳니"
+
+[quest.mowzies_mobs.bluff]
+title = "Bluff"
+
+[quest.mowzies_mobs.elokosa]
+title = "Elokosa Howler"
+
+[quest.mowzies_mobs.monastery]
+title = "조각가의 수도원"
+text = "높은 산속에 있다. 조각가가 등반 도전을 내건다."
+
+[quest.mowzies_mobs.sculptor]
+title = "조각가의 도전"
+loot_title = "수도원의 보물"
+
+[quest.mowzies_mobs.blowgun]
+title = "대롱"
+
+[chapter.cataclysm]
+title = "L_Ender's Cataclysm"
+subtitle = "모드팩에서 가장 어려운 보스들"
+
+[quest.cataclysm.start]
+title = "대격변"
+text = [
+  "Cataclysm의 보스는 여러 세계 곳곳에 있는 저마다의 투기장에 산다. 여럿이 함께, 가장 좋은 장비를 갖추고 들어간다.",
+  "투기장마다 그곳을 향해 날아가는 눈이 있으며, 엔더의 눈과 같은 방식이다. 만드는 법은 JEI에서 볼 수 있다.",
+]
+
+[quest.cataclysm.black_steel]
+title = "흑강"
+text = "Cataclysm의 첫 금속으로, 도구와 방패를 만든다."
+
+[quest.cataclysm.ender_golem]
+title = "엔더 골렘"
+
+[quest.cataclysm.find_citadel]
+title = "폐허가 된 성채"
+text = "폐허가 된 성채는 엔드 외곽에 있다."
+
+[quest.cataclysm.ender_guardian]
+title = "엔더 수호자"
+loot_title = "성채의 전리품"
+
+[quest.cataclysm.find_blacksmith]
+title = "영혼 대장간"
+text = "네더에 있는 대장간으로, 거대한 무언가가 그곳에서 일하고 있다."
+
+[quest.cataclysm.monstrosity]
+title = "네더라이트 괴물"
+loot_title = "대장간의 전리품"
+
+[quest.cataclysm.find_arena]
+title = "불타는 투기장"
+
+[quest.cataclysm.revenant]
+title = "이그나이티드 레버넌트"
+
+[quest.cataclysm.ignis]
+title = "이그니스"
+text = "불타는 기사다. 이그니스는 이그니티움을 떨어뜨린다."
+
+[quest.cataclysm.ignitium]
+title = "이그니티움"
+
+[quest.cataclysm.find_factory]
+title = "고대의 공장"
+
+[quest.cataclysm.harbinger]
+title = "하빈저"
+
+[quest.cataclysm.find_sunken_city]
+title = "가라앉은 도시"
+text = "바다 밑바닥에 있는 도시다. 수중 호흡을 넉넉히 챙겨 간다."
+
+[quest.cataclysm.clawdian]
+title = "클로디언"
+
+[quest.cataclysm.leviathan]
+title = "레비아탄"
+
+[quest.cataclysm.find_pyramid]
+title = "저주 받은 피라미드"
+
+[quest.cataclysm.remnant]
+title = "고대의 잔재"
+loot_title = "사막의 보물"
+
+[quest.cataclysm.find_prison]
+title = "서리 감옥"
+
+[quest.cataclysm.maledictus]
+title = "말레딕투스"
+loot_title = "감옥의 보물"
+
+[quest.cataclysm.find_acropolis]
+title = "아크로폴리스"
+
+[quest.cataclysm.scylla]
+title = "스킬라"
+loot_title = "아크로폴리스의 보물"
+
+[quest.cataclysm.amethyst_crab]
+title = "자수정 게"
+text = "자수정 둥지를 지키는 커다란 게다."
+loot_title = "둥지의 보물"
+
+[quest.cataclysm.all_bosses]
+title = "대격변의 생존자"
+text = "Cataclysm의 모든 보스를 쓰러뜨렸다. 이제 이 세계에서 두려워할 것은 없다."
+loot_title = "챔피언의 보상"
+
+[chapter.bounties]
+title = "몬스터 사냥"
+subtitle = "몇 시간마다 다시 돌아오는 처치 목록"
+
+[quest.bounties.board]
+title = "사냥 목록"
+text = [
+  "이곳의 사냥은 모두 반복 가능하다. 보상을 수령하고 몇 시간이 지나면 초기화된다.",
+  "처치 수는 파티 전체에 집계된다. 마을 의뢰는 “의뢰 게시판” 챕터에 있다.",
+]
+check = "사냥 목록 확인"
+
+[quest.bounties.zombies]
+title = "좀비 솎아 내기"
+
+[quest.bounties.skeletons]
+title = "뼈 수집가"
+
+[quest.bounties.spiders]
+title = "여덟 다리는 사절"
+
+[quest.bounties.creepers]
+title = "멋진 기지가 날아가기 전에"
+
+[quest.bounties.drowned]
+title = "썰물"
+
+[quest.bounties.endermen]
+title = "시선 피하기"
+
+[quest.bounties.witches]
+title = "마녀사냥"
+
+[quest.bounties.pillagers]
+title = "수배: 약탈자"
+
+[quest.bounties.phantoms]
+title = "불면의 대가"
+
+[quest.bounties.slimes]
+title = "슬라임 타임"
+
+[quest.bounties.blazes]
+title = "블레이즈 순찰"
+
+[quest.bounties.wither_skeletons]
+title = "해골 사냥꾼"
+
+[quest.bounties.ghasts]
+title = "어둠 속의 울음"
+
+[quest.bounties.hoglins]
+title = "호글린 정육점"
+
+[quest.bounties.wraiths]
+title = "유령 퇴치"
+
+[quest.bounties.shulkers]
+title = "상자 부수기"
+
+[quest.bounties.zephyrs]
+title = "불길한 바람"
+
+[quest.bounties.cockatrices]
+title = "Cockatrice 사냥"
+
+[quest.bounties.stalkers]
+title = "뒤를 밟는 자"
+
+[quest.bounties.sculk_snappers]
+title = "되받아 물기"
+
+[quest.bounties.draugr]
+title = "잠들지 못한 망자"
+
+[quest.bounties.deeplings]
+title = "심연에서"
+
+[quest.bounties.koboletons]
+title = "사막의 뼈"
+
+[quest.bounties.mauler]
+title = "물어뜯김"
+text = "Friends & Foes의 마울러는 사막, 사바나, 악지에 숨어 있다."
+
+[quest.bounties.lunargrades]
+title = "달 순찰"
+
+[quest.bounties.mars_cobras]
+title = "붉은 행성의 코브라"
+
+[quest.bounties.venus_scorpions]
+title = "금성의 독침"
+
+[quest.bounties.mercury_raptors]
+title = "열기 속의 랩터"
+
+[quest.bounties.venomites]
+title = "늪의 벌떼"
+text = "Venomite는 Yagroot Swamp 위를 떼 지어 날아다닌다. 공격받기 전까지는 중립이다."
+
+[chapter.bounty_boards]
+title = "의뢰 게시판"
+subtitle = "Bountiful: 마을 게시판에 올라오는 보상 딸린 일거리"
+
+[quest.bounty_boards.board]
+title = "의뢰 게시판"
+text = [
+  "Bountiful은 마을에 의뢰 게시판을 두며, 직접 만들 수도 있다(다이아몬드가 필요하다).",
+  "게시판에서 의뢰를 받는다. 시간이 다 되기 전에 의뢰가 요구하는 아이템을 가져오거나 몹을 처치한다.",
+]
+
+[quest.bounty_boards.first]
+title = "정직한 일에는 정직한 보상을"
+text = "완수한 의뢰를 들고 의뢰 게시판을 우클릭하면 보상을 수령한다."
+
+[quest.bounty_boards.ten]
+title = "단골"
+text = "의뢰 열 개를 완수한다."
+
+[quest.bounty_boards.fifty]
+title = "마을의 전설"
+text = "의뢰 50개를 완수한다."
+loot_title = "마을의 답례품"
+
+[quest.bounty_boards.decree]
+title = "마을 포고꾼"
+text = [
+  "포고문은 게시판에 어떤 종류의 의뢰가 올라올지 정한다. 농사, 낚시, 몹 사냥, 석공 등이 있다.",
+  "포고문을 하나 만들어 게시판에 넣는다.",
+]
+
+[quest.bounty_boards.printing_press]
+title = "인쇄기"
+text = "모루에서 포고문 두 장을 합친다."
+
+[quest.bounty_boards.all_decrees]
+title = "95개조 논제"
+text = "의뢰 게시판 하나에 모든 종류의 포고문을 한꺼번에 넣는다."
+
+[quest.bounty_boards.rush]
+title = "총알배송"
+text = "의뢰를 1분 안에 완수한다."
+
+[quest.bounty_boards.procrastinator]
+title = "더 이상 미룰 순 없다"
+text = "남은 시간이 10초도 안 될 때 의뢰를 완수한다."
+
+[quest.bounty_boards.fetch]
+title = "그저 ‘물어 오기’ 퀘스트"
+text = "반려동물이 의뢰 대상인 몹을 처치하게 한다."
+
+[chapter.boss_rematches]
+title = "보스 재대결"
+subtitle = "다시 쓰러뜨리고 전리품을 더 얻는다"
+
+[quest.boss_rematches.hall]
+title = "챔피언의 전당"
+text = [
+  "이곳의 보스는 모두 다시 싸울 수 있다. 각 전투는 해당 챕터에서 그 보스를 한 번 쓰러뜨린 뒤에 열리며,",
+  "보상을 수령하고 하루나 이틀이 지나면 초기화된다.",
+  "출구 차원문 위에 엔드 수정 네 개를 놓으면 드래곤이 다시 나타난다. Cataclysm 보스는 대부분 각자의 제단에서 다시 소환할 수 있다.",
+]
+check = "재대결 준비 완료"
+
+[quest.boss_rematches.dragon]
+title = "엔더 드래곤 재대결"
+loot_title = "드래곤의 보물 더미"
+
+[quest.boss_rematches.wither]
+title = "위더 재대결"
+loot_title = "네더 요새의 전리품"
+
+[quest.boss_rematches.warden]
+title = "워든 재대결"
+loot_title = "고대 도시의 전리품"
+
+[quest.boss_rematches.elder_guardian]
+title = "엘더 가디언 재대결"
+loot_title = "가라앉은 보물"
+
+[quest.boss_rematches.slider]
+title = "Slider 재대결"
+text = "청동 던전마다 Slider가 하나씩 있다."
+loot_title = "청동 던전 보상"
+
+[quest.boss_rematches.valkyrie_queen]
+title = "Valkyrie Queen 재대결"
+loot_title = "은 던전 보상"
+
+[quest.boss_rematches.sun_spirit]
+title = "Sun Spirit 재대결"
+loot_title = "황금 던전 보상"
+
+[quest.boss_rematches.frostmaw]
+title = "프로스트모 재대결"
+loot_title = "얼음 속 보물"
+
+[quest.boss_rematches.wroughtnaut]
+title = "강철의 기사 재대결"
+loot_title = "무기고 상자"
+
+[quest.boss_rematches.umvuthi]
+title = "움부티 재대결"
+loot_title = "마을의 보물"
+
+[quest.boss_rematches.naga]
+title = "나가 사냥"
+loot_title = "해안의 보물"
+
+[quest.boss_rematches.ignis]
+title = "이그니스 재대결"
+loot_title = "불타는 투기장의 전리품"
+
+[quest.boss_rematches.monstrosity]
+title = "네더라이트 괴물 재대결"
+loot_title = "대장간의 전리품"
+
+[quest.boss_rematches.ender_guardian]
+title = "엔더 수호자 재대결"
+loot_title = "성채의 전리품"
+
+[quest.boss_rematches.harbinger]
+title = "하빈저 재대결"
+loot_title = "공장의 전리품"
+
+[quest.boss_rematches.leviathan]
+title = "레비아탄 재대결"
+loot_title = "심해의 보물"
+
+[quest.boss_rematches.remnant]
+title = "고대의 잔재 재대결"
+loot_title = "사막의 보물"
+
+[quest.boss_rematches.maledictus]
+title = "말레딕투스 재대결"
+loot_title = "감옥의 보물"
+
+[quest.boss_rematches.scylla]
+title = "스킬라 재대결"
+loot_title = "아크로폴리스의 보물"
+
+[quest.boss_rematches.eye_of_the_storm]
+title = "Eye of the Storm 재대결"
+text = "황동 던전마다 Eye of the Storm이 하나씩 있다."
+loot_title = "황동 던전 보상"
+
+[chapter.lunar_events]
+title = "달 이벤트"
+subtitle = "Enhanced Celestials: Blood Moon, Harvest Moon, Blue Moon"
+
+[quest.lunar_events.moon_watch]
+title = "달 지켜보기"
+text = [
+  "어떤 밤에는 달이 바뀌며, 그런 달이 뜨면 채팅에 알림이 나온다.",
+  "Blood Moon: 언데드가 떼로 몰려오고 잠을 잘 수 없다. Harvest Moon: 작물을 더 많이 거둔다.",
+  "Blue Moon: 운이 좋아진다. 마법 부여와 모루 비용이 줄고, 경험치가 더 빨리 쌓인다.",
+  "Super Moon: 어디에나 슬라임이 나타난다. 그리고 각 달에는 더 드물게 찾아오는 “Super” 버전이 있다.",
+  "이 퀘스트들은 다시 돌아온다. 이벤트가 일어날 때마다 하나씩 완료한다.",
+]
+check = "하늘을 지켜보는 중"
+
+[quest.lunar_events.blood_moon]
+title = "Blood Moon에서 살아남기"
+text = "아침까지 버틴다. 안에 머물러도 되고, 밖으로 나가 전리품을 노리고 싸워도 된다."
+check = "Blood Moon에서 살아남음"
+loot_title = "Blood Moon 전리품"
+
+[quest.lunar_events.blood_moon_hunt]
+title = "Blood Moon 사냥"
+text = "Blood Moon 동안에는 좀비가 쏟아져 나온다. 이 기회를 최대한 활용한다."
+loot_title = "사냥꾼의 전리품"
+
+[quest.lunar_events.super_blood_moon]
+title = "Super Blood Moon"
+text = "Blood Moon보다 더 지독하다. 밤을 버텨 낸다."
+check = "Super Blood Moon에서 살아남음"
+loot_title = "Super Blood Moon 전리품"
+
+[quest.lunar_events.harvest_moon]
+title = "Harvest Moon"
+text = "Harvest Moon 아래에서 수확한다. 밀 64개를 제출한다."
+loot_title = "추수 축제 바구니"
+
+[quest.lunar_events.super_harvest_moon]
+title = "Super Harvest Moon"
+check = "Super Harvest Moon 동안 농사를 지음"
+
+[quest.lunar_events.blue_moon]
+title = "Blue Moon"
+text = "Blue Moon이 떠 있는 동안 무언가에 마법을 부여한다. 비용이 더 적게 든다."
+check = "Blue Moon 아래에서 마법 부여함"
+
+[quest.lunar_events.super_blue_moon]
+title = "Super Blue Moon"
+check = "Super Blue Moon을 알차게 활용함"
+loot_title = "행운의 책"
+
+[quest.lunar_events.super_moon]
+title = "Super Moon"
+text = "Super Moon 아래에서는 어디서나 슬라임이 생겨난다. 기회가 있을 때 슬라임볼을 모은다."
+
+[chapter.collections]
+title = "수집"
+subtitle = "장기 목표: 음반, 아티팩트, 고유 무기"
+
+[quest.collections.start]
+title = "수집가"
+text = [
+  "이 목표들은 오랜 시간과 많은 탐험이 필요하다. 다 함께 조금씩 해 나간다.",
+  "퀘스트를 위해 모은 물건은 그대로 남는다. 여기서는 아이템을 가져가지 않는다.",
+]
+check = "수집 시작"
+
+[quest.collections.discs_classic]
+title = "고전 음반"
+text = "스켈레톤에게 죽은 크리퍼가 이 음반을 떨어뜨린다. 던전에서 찾을 수도 있다."
+
+[quest.collections.discs_rare]
+title = "희귀 음반"
+text = "보루 잔해, 고대 도시, 요새, 시련의 회당, 오솔길 유적에서 나온다."
+
+[quest.collections.discs_aether]
+title = "하늘의 노래"
+
+[quest.collections.discs_cataclysm]
+title = "보스 테마곡"
+text = "Cataclysm의 보스는 저마다 자기 테마곡 음반을 떨어뜨린다."
+
+[quest.collections.discs_quark]
+title = "환경음"
+text = "Quark의 환경음 음반도 스켈레톤이 쏜 화살에 크리퍼가 죽으면 나올 수 있다."
+
+[quest.collections.discs_misc]
+title = "이것저것"
+text = "Naturalist, Friends & Foes, Mowzie's Mobs, Supplementaries의 음반을 하나씩 모은다."
+
+[quest.collections.artifacts_movement]
+title = "아티팩트: 이동"
+
+[quest.collections.artifacts_combat]
+title = "아티팩트: 전투"
+
+[quest.collections.artifacts_utility]
+title = "아티팩트: 편의"
+
+[quest.collections.artifacts_rare]
+title = "아티팩트: 희귀한 발견"
+
+[quest.collections.unique_fire]
+title = "고유 무기: 불"
+text = "Simply Swords의 이 고유 무기들을 찾는다."
+
+[quest.collections.unique_storm]
+title = "고유 무기: 폭풍"
+
+[quest.collections.unique_frost]
+title = "고유 무기: 서리와 바람"
+
+[quest.collections.unique_soul]
+title = "고유 무기: 영혼"
+
+[quest.collections.trims_all]
+title = "형판 좋은 대장장이"
+text = "희귀한 갑옷 장식(첨탑, 돼지 코, 갈비뼈, 파수, 고요, 벡스, 물결, 길잡이)을 모두 한 번 이상 사용한다."
+
+[quest.collections.cats]
+title = "집사 그 자체"
+text = "모든 종류의 고양이를 한 마리씩 길들인다."
+
+[quest.collections.wolves]
+title = "외롭지 못한 늑대"
+text = "모든 종류의 늑대를 한 마리씩 길들인다."
+
+[quest.collections.potions]
+title = "뿅가는 폭탄주"
+text = "모든 물약 효과를 동시에 받는다."
+
+[quest.collections.fish_world]
+title = "세계의 물고기"
+text = "생물 군계마다 고유한 물고기가 있다. 강, 늪, 정글, 사막, 바다에서 이 물고기들을 낚는다."
+
+[quest.collections.wildlife_photos]
+title = "야생 동물 기록가"
+text = "Exposure 카메라로 모든 야생 동물을 촬영한다."
+
+[chapter.supply_runs]
+title = "보급 납품"
+subtitle = "몇 번이고 물품을 넘기고 전리품 가방을 받는다"
+
+[quest.supply_runs.depot]
+title = "보급 창고"
+text = [
+  "납품할 때마다 제출한 아이템을 가져가고 전리품 가방을 하나 돌려준다.",
+  "과제의 제출(Submit) 버튼을 누르면 아이템을 넘긴다. 모든 납품은 재사용 대기시간이 지나면 다시 할 수 있다.",
+]
+check = "보급 창고 개방"
+
+[quest.supply_runs.bread]
+title = "빵 납품"
+loot_title = "주민의 답례품"
+
+[quest.supply_runs.kitchen]
+title = "주방 납품"
+text = "조리용 냄비에서 갓 만든 소고기 스튜 네 그릇과 야채 수프 네 그릇."
+loot_title = "도살업자의 답례품"
+
+[quest.supply_runs.lumber]
+title = "목재 납품"
+loot_title = "도구 대장장이의 답례품"
+
+[quest.supply_runs.iron]
+title = "철 납품"
+loot_title = "광부의 가방"
+
+[quest.supply_runs.monster_parts]
+title = "몬스터 부산물"
+loot_title = "던전 전리품"
+
+[quest.supply_runs.gold]
+title = "금 납품"
+loot_title = "피글린의 가방"
+
+[quest.supply_runs.nether_goods]
+title = "네더 물품"
+loot_title = "네더 요새의 전리품"
+
+[quest.supply_runs.diamonds]
+title = "다이아몬드 십일조"
+loot_title = "마법이 부여된 책"
+
+[quest.supply_runs.end_goods]
+title = "엔드 물품"
+loot_title = "엔드 성 보급품"
+
+[quest.supply_runs.ambrosium]
+title = "Aether 물품"
+loot_title = "하늘 보급품"
+
+[quest.supply_runs.sculk]
+title = "스컬크 표본"
+loot_title = "사원 보급품"
+
+[quest.supply_runs.create_parts]
+title = "기계 부품"
+loot_title = "주조소 상자"
+
+[quest.supply_runs.fish]
+title = "오늘의 어획물"
+loot_title = "어부의 답례품"
+
+[quest.supply_runs.vineyard]
+title = "포도 수확"
+loot_title = "양조업자의 답례품"
