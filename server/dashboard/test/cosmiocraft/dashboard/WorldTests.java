@@ -460,7 +460,7 @@ final class WorldTests {
         // The world alone; the server stopped first and started after.
         WorldJobs.Job j = new WorldJobs.Job("restore", "192.0.2.1");
         j.wasUp = true;
-        jobs.runRestore(j, b, label, false);
+        jobs.runRestore(j, b, label, false, null);
         same(null, j.error());
         same("done", j.state());
         yes(Files.isRegularFile(world.resolve("old.txt")) && !Files.exists(world.resolve("new.txt")), "the world is the backup's");
@@ -479,7 +479,7 @@ final class WorldTests {
         game.commands.clear();
         game.up = false;
         WorldJobs.Job s = new WorldJobs.Job("restore", null);
-        jobs.runRestore(s, b, label, true);
+        jobs.runRestore(s, b, label, true, null);
         same(null, s.error());
         same("[\"old\"]\n", Files.readString(server.resolve("whitelist.json")));
         same(List.of(), game.commands);
@@ -496,7 +496,7 @@ final class WorldTests {
         game.commands.clear();
         WorldJobs.Job f = new WorldJobs.Job("restore", null);
         f.wasUp = true;
-        jobs.runRestore(f, damaged, label, false);
+        jobs.runRestore(f, damaged, label, false, null);
         same("failed", f.state());
         yes(f.error() != null, "the failure is said");
         yes(Files.isRegularFile(world.resolve("new.txt")), "the world is as it was");
@@ -504,17 +504,34 @@ final class WorldTests {
         yes(!Files.exists(config.data.resolve("restore")), "the restore folder is cleared");
         age(config, counter);
 
+        // A backup of this world from before it had an id takes the world's id along when restored.
+        WorldLabels.Id id = WorldLabels.readId(world);
+        yes(id != null, "the world has an id");
+        Files.delete(world.resolve(WorldArchive.ID_FILE));
+        new Backups(config, ZoneId.of("UTC"), () -> "world").make(SAVES, true);
+        WorldLabels.writeId(world, id);
+        age(config, counter);
+        Backups.Backup older = backups.find(String.format("world-2019-01-01-%04d.tar.gz", counter[0] - 1));
+        WorldArchive.Scan scan = WorldArchive.scan(older.world(), false);
+        WorldLabels.Label plain = WorldLabels.Label.of(scan.folder(), scan.levelDat(), scan.id(), scan.settings());
+        same(null, plain.id());
+        WorldJobs.Job k = new WorldJobs.Job("restore", null);
+        jobs.runRestore(k, older, plain, false, id);
+        same(null, k.error());
+        same(id, WorldLabels.readId(world));
+        age(config, counter);
+
         // Refused while someone is online.
         game.online = 1;
         try {
-            jobs.restore(b, label, false, null);
+            jobs.restore(b, label, false, null, null);
             throw new AssertionError("a restore went ahead with a player online");
         } catch (RequestError expected) {
             same("world.online", expected.problem().code());
         }
         game.online = 0;
         try {
-            jobs.restore(b, label, true, null);
+            jobs.restore(b, label, true, null, null);
             WorldJobs.Job other = jobs.job();
             long until = System.currentTimeMillis() + 10_000;
             while (other.state().equals("running") && System.currentTimeMillis() < until) Thread.sleep(10);

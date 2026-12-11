@@ -344,7 +344,10 @@ public final class World {
             b.kind().equals("world") ? WorldLabels.labelFile(b.world()) : null);
         if (r.reading()) throw new RequestError("world.reading", "The backup is still being read.");
         if (r.label() == null) throw new RequestError("world.unreadable", "No world was found in this backup.");
-        return jobs.restore(b, r.label(), withSettings, from);
+        Level current = level();
+        WorldLabels.Id currentId = WorldLabels.readId(properties.world());
+        boolean mine = r.label().id() == null && currentId != null && "this".equals(sameWorld(r.label(), current, currentId));
+        return jobs.restore(b, r.label(), withSettings, mine ? currentId : null, from);
     }
 
     public WorldJobs.Job newWorld(String seed, String levelName, Map<String, String> rules, boolean keepSpawn,

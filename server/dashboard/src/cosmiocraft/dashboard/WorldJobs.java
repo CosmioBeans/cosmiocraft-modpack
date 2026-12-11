@@ -236,7 +236,8 @@ public final class WorldJobs {
      * Restores a backup's world (and, with settings, the server's settings and player lists it holds). Takes the
      * backups' claim, which the job lets go when done. Runs in the background; the page follows the job.
      */
-    public Job restore(Backups.Backup b, WorldLabels.Label label, boolean settings, String from) throws RequestError {
+    public Job restore(Backups.Backup b, WorldLabels.Label label, boolean settings, WorldLabels.Id keepId, String from)
+        throws RequestError {
         boolean up = readyToStop(false);
         if (b.world() == null || label == null || label.folder() == null) {
             throw new RequestError("world.unreadable", "No world was found in this backup.");
@@ -253,12 +254,15 @@ public final class WorldJobs {
         d.put("file", b.name());
         d.put("settings", settings);
         notes.note(null, "worldRestore", "Restore of " + b.name() + " started" + (settings ? ", with the settings" : ""), d);
-        Thread.ofVirtual().name("world-restore").start(() -> runRestore(j, b, label, settings));
+        Thread.ofVirtual().name("world-restore").start(() -> runRestore(j, b, label, settings, keepId));
         return j;
     }
 
-    /** The restore itself; package-private for the tests, which run it on scratch folders. */
-    void runRestore(Job j, Backups.Backup b, WorldLabels.Label label, boolean settings) {
+    /**
+     * The restore itself; package-private for the tests, which run it on scratch folders. keepId: the current world's id,
+     * given to a backup of this world made before it had one, so that it stays this world once restored.
+     */
+    void runRestore(Job j, Backups.Backup b, WorldLabels.Label label, boolean settings, WorldLabels.Id keepId) {
         String current = worldName.get();
         Path before = stage.resolve("before");
         List<Path[]> moved = new ArrayList<>();
@@ -293,6 +297,9 @@ public final class WorldJobs {
             Files.createDirectories(stage);
             List<String> found = WorldArchive.extract(b.world(), label.folder(), stage.resolve("world"),
                 settings ? stage.resolve("settings") : null);
+            if (keepId != null && WorldLabels.readId(stage.resolve("world")) == null) {
+                WorldLabels.writeId(stage.resolve("world"), keepId);
+            }
             j.end(settings ? Map.of("settings", found) : null);
 
             String target = current;

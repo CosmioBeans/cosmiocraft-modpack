@@ -192,15 +192,20 @@ public final class WorldLabels {
         if (id != null) return id;
         long now = System.currentTimeMillis();
         id = new Id(UUID.randomUUID().toString(), now, level.time());
-        Path file = world.resolve(WorldArchive.ID_FILE);
-        Path part = world.resolve(WorldArchive.ID_FILE + ".part");
-        Files.writeString(part, Json.pretty(id.toJson()), StandardCharsets.UTF_8);
-        Files.move(part, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+        writeId(world, id);
         if (idsSince == 0) {
             idsSince = now;
             save();
         }
         return id;
+    }
+
+    /** Writes a world's id file. */
+    static void writeId(Path world, Id id) throws IOException {
+        Path file = world.resolve(WorldArchive.ID_FILE);
+        Path part = world.resolve(WorldArchive.ID_FILE + ".part");
+        Files.writeString(part, Json.pretty(id.toJson()), StandardCharsets.UTF_8);
+        Files.move(part, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
     }
 
     /** Writes a backup's label file. */
