@@ -24,6 +24,8 @@ export interface InstallerState {
   extras: string[] | null;
   /** Every extra the player has been asked about, by slug. */
   extrasOffered: string[] | null;
+  /** The version the last update replaced, for the way back to it. Older apps didn't write it. */
+  previous: string | null;
 }
 
 /** A record of an install. One without a mod list was written only for keys and settings. */
@@ -81,6 +83,7 @@ export function parseInstallerState(root: JsonObject): InstallerState {
     installed: strings(root.installed),
     extras: strings(root.extras),
     extrasOffered: strings(root.extras_offered),
+    previous: stringOrNull(root.previous),
   };
 }
 
@@ -97,5 +100,5 @@ export async function readInstallerState(
 export async function readInstalledPack(gameDir: string): Promise<InstalledPack | null> {
   const state = await readInstallerState(gameDir);
   if (!hasModList(state) || state.version === null) return null;
-  return { version: state.version, gameDir, launcher: state.launcher };
+  return { version: state.version, gameDir, launcher: state.launcher, previous: state.previous };
 }

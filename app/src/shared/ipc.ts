@@ -7,6 +7,7 @@ import type {
   CleanupResult,
   ControlsState,
   ExtrasState,
+  FileCheckView,
   GraphicsLevel,
   GraphicsState,
   GuideState,
@@ -93,6 +94,8 @@ export interface Requests {
   'install:prepare': { args: [choice: InstallChoice]; result: Outcome<InstallPreview> };
   /** Runs the last prepared install, with the player's answers. Progress arrives as task:progress. */
   'install:run': { args: [answers: InstallAnswers]; result: Outcome<InstallSummary> };
+  /** Checks the game's files against the installed release's pinned list, changing nothing. */
+  'files:check': { args: []; result: Outcome<FileCheckView> };
   /** Stops the running job where it can still stop without leaving things half done. */
   'task:stop': { args: []; result: undefined };
   /** The job running now, or null. Changes arrive as task:state. */
@@ -192,6 +195,7 @@ const CHANNEL_SET: Record<Channel, true> = {
   'setup:use-existing': true,
   'install:prepare': true,
   'install:run': true,
+  'files:check': true,
   'task:stop': true,
   'task:current': true,
   'app:close': true,

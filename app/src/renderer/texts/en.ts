@@ -138,6 +138,7 @@ export const en = {
       uninstall: 'Uninstalling the pack',
       cleanup: 'Cleaning up old files',
       settings: 'Saving a change to the game',
+      check: 'Checking the pack files',
     },
     withPercent: (name: string, percent: number) => `${name}, ${percent}%`,
     closeStops: (job: string) => `${job}. Closing the app now stops it.`,
@@ -425,6 +426,34 @@ export const en = {
         n,
         '1 mod that is not part of the pack was left in place.',
         `${n} mods that are not part of the pack were left in place.`,
+      ),
+    check: {
+      allMatch: (n: number, version: string) =>
+        plural(
+          n,
+          `The pack file matches CosmioCraft ${version}.`,
+          `All ${n} pack files match CosmioCraft ${version}.`,
+        ),
+      differ: (n: number, version: string) =>
+        plural(
+          n,
+          `1 difference from CosmioCraft ${version}:`,
+          `${n} differences from CosmioCraft ${version}:`,
+        ),
+      missing: 'Missing',
+      changed: 'Changed: damaged or another build',
+      disabled: 'Switched off',
+      extra: 'Not in the pack',
+      neoForgeOther: (found: string, needed: string) =>
+        `Version ${found}; the pack needs ${needed}`,
+      neoForgeMissing: (needed: string) => `Version ${needed} is not installed`,
+      more: (n: number) => `and ${n} more`,
+    },
+    movedAdded: (n: number, folder: string) =>
+      plural(
+        n,
+        `1 mod that is not part of the pack was moved to backups/${folder} in the game folder.`,
+        `${n} mods that are not part of the pack were moved to backups/${folder} in the game folder.`,
       ),
   },
 
@@ -743,7 +772,13 @@ export const en = {
       heading: 'Check and repair',
       about:
         'Verifies every pack file and the launcher installation, and restores anything missing or damaged.',
-      start: 'Check and repair',
+      check: 'Check files',
+      checking: 'Checking files',
+      restore: "Restore the pack's files",
+      restoreNote:
+        'Missing and changed files are downloaded again. Mods that are not part of the pack move to a backup folder in the game folder.',
+      neoForgeElsewhere:
+        "The launcher's instance settings choose NeoForge: set the version the pack needs there.",
     },
     report: {
       heading: 'Problem report',

@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import styles from './Help.module.css';
-import { getControls, getHelp, makeReport, setMemory, showReport } from '../../api.ts';
+import { checkFiles, getControls, getHelp, makeReport, setMemory, showReport } from '../../api.ts';
 import { useAppData } from '../../AppData.ts';
 import { Button, TextButton } from '../../design/Button.tsx';
 import { ExternalLink } from '../../design/ExternalLink.tsx';
@@ -14,6 +14,7 @@ import { ProblemNote } from '../../shell/ProblemNote.tsx';
 import { useTexts } from '../../texts/index.tsx';
 import { bindingName } from '../../texts/keys.ts';
 import { whenText } from '../../texts/time.ts';
+import { FileCheckResult } from '../../install/FileCheckResult.tsx';
 import { InstallView } from '../../install/InstallView.tsx';
 import { useInstall } from '../../install/useInstall.ts';
 import { useKeyboardLayout } from '../../useKeyboardLayout.ts';
@@ -22,6 +23,7 @@ import { DRIVER_PAGES } from '../../../shared/app.ts';
 import type {
   ActionProblem,
   CrashCause,
+  FileCheckView,
   GpuVendor,
   HelpState,
   LastGame,
@@ -356,34 +358,90 @@ function ReportRow() {
   );
 }
 
+type FileCheckState =
+  | { name: 'idle' }
+  | { name: 'checking' }
+  | { name: 'done'; check: FileCheckView }
+  | { name: 'failed'; problem: ActionProblem };
+
+/**
+ * Check and repair: first a check of every file against the pack's list, which changes nothing; then, when
+ * something differs, one fix that puts the pack's list back through the installer. Files the player added go to a
+ * backup folder, never away.
+ */
 function RepairRow({ onDone }: { onDone: () => void }) {
   const t = useTexts();
+  const { settings } = useAppData();
+  const [state, setState] = useState<FileCheckState>({ name: 'idle' });
   const install = useInstall('help', onDone);
   const working = install.phase.name === 'preparing' || install.phase.name === 'running';
+  const restore = () => {
+    setState({ name: 'idle' });
+    install.begin({ kind: 'repair', moveAdded: true }, true);
+  };
+
+  const runCheck = async () => {
+    install.reset();
+    setState({ name: 'checking' });
+    try {
+      const outcome = await checkFiles();
+      setState(
+        outcome.ok
+          ? { name: 'done', check: outcome.value }
+          : { name: 'failed', problem: outcome.problem },
+      );
+    } catch {
+      setState({ name: 'failed', problem: 'unknown' });
+    }
+  };
+
+  // A different NeoForge in another launcher's instance is set there: the app can't change it.
+  const check = state.name === 'done' ? state.check : null;
+  const canRestore =
+    check !== null &&
+    (check.missing.length + check.changed.length + check.disabled.length + check.extra.length > 0 ||
+      (check.neoForge !== null && settings.launcher !== 'other'));
+
   return (
     <div className={styles.tool}>
       <div className={styles.toolText}>
         <h3 className={styles.toolHeading}>{t.help.repair.heading}</h3>
         <p className={styles.toolAbout}>{t.help.repair.about}</p>
       </div>
-      {install.phase.name === 'idle' || install.phase.name === 'done' ? (
+      {!working && (
         <Button
+          disabled={state.name === 'checking'}
           onClick={() => {
-            install.begin({ kind: 'repair' }, true);
+            void runCheck();
           }}
         >
-          {t.help.repair.start}
+          {state.name === 'checking' ? t.help.repair.checking : t.help.repair.check}
         </Button>
-      ) : null}
+      )}
+      {check !== null && install.phase.name === 'idle' && (
+        <div className={styles.toolResult}>
+          <FileCheckResult check={check} live />
+          {canRestore && (
+            <div className={styles.restore}>
+              <Button tone="primary" onClick={restore}>
+                {t.help.repair.restore}
+              </Button>
+              <p className={styles.toolAbout}>{t.help.repair.restoreNote}</p>
+            </div>
+          )}
+          {check.neoForge !== null && settings.launcher === 'other' && (
+            <p className={styles.toolAbout}>{t.help.repair.neoForgeElsewhere}</p>
+          )}
+        </div>
+      )}
+      {state.name === 'failed' && (
+        <div className={styles.toolResult}>
+          <ProblemNote problem={state.problem} />
+        </div>
+      )}
       {install.phase.name !== 'idle' && (
         <div className={styles.toolResult} aria-busy={working}>
-          <InstallView
-            install={install}
-            onCancel={install.reset}
-            onRetry={() => {
-              install.begin({ kind: 'repair' }, true);
-            }}
-          />
+          <InstallView install={install} onCancel={install.reset} onRetry={restore} />
         </div>
       )}
     </div>

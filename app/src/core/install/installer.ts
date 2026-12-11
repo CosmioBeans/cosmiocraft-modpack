@@ -16,6 +16,7 @@ import {
 import { clampGb, suggestGb, totalGb } from '../game/memory.ts';
 import { BACKUPS_FOLDER, backupStamp, fileStep, optionsPath } from '../game/options.ts';
 import { pruneModBackups } from './backups.ts';
+import { checkModsFolder, checkNeoForge, packFilesCheckOut } from './file-check.ts';
 import { markCommitted } from '../tasks.ts';
 import type { Trash } from './keep.ts';
 import { LauncherProfiles } from '../game/profiles.ts';
@@ -70,7 +71,7 @@ import {
   type ModPlan,
 } from './plan.ts';
 import { saveInstallRecord } from './state.ts';
-import type { LauncherId } from '../../shared/types.ts';
+import type { FileCheckView, LauncherId } from '../../shared/types.ts';
 
 /** Downloads wait here, inside the game folder, until all of them are in. */
 export const STAGING_FOLDER = '.cosmiocraft-staging';
@@ -102,7 +103,15 @@ export interface InstallRequest {
   extras: readonly string[] | null;
   /** The launcher installation's memory in GB; left out, it keeps what it has, or a new one gets a suggestion. */
   memoryGb?: number;
+  /**
+   * Also move the .jar files the player added to the mods folder to backups/added-mods-<stamp>, so the folder
+   * holds the pack's list and nothing else. Left out, they stay where they are.
+   */
+  moveAdded?: boolean;
 }
+
+/** Where files the player added to the mods folder go when they are moved aside: never to the Trash. */
+export const ADDED_MODS_PREFIX = 'added-mods-';
 
 /** What the install uses from the computer. Tests replace all of it. */
 export interface InstallEnv {
@@ -240,10 +249,15 @@ export interface InstallResult {
   /** Old pack files moved to `movedTo`. */
   moved: string[];
   movedTo: string | null;
-  /** Older mod backup folders moved to the Trash, by name: only the newest is kept. */
+  /** Older mod backup folders moved to the Trash, by name: only the newest is kept, and none go until the new set checks out. */
   removedBackups: string[];
-  /** The player's own files, left where they are. */
+  /** The player's own files, left where they are (or moved to `addedTo`, when the request said so). */
   theirs: string[];
+  /** The player's own files moved to `addedTo`. */
+  movedAdded: string[];
+  addedTo: string | null;
+  /** The game's files against the pack's list, once everything is in. */
+  check: FileCheckView;
   installedNeoForge: boolean;
   downloadedJava: boolean;
   /** The launcher's CosmioCraft installation was added or updated. */
@@ -542,10 +556,38 @@ async function install(
       });
     }
 
-    // 3. The mods.
+    // 3. The mods. The player's own files move aside only when asked.
     report('moving');
     const { moved, movedTo } = await placeMods(gameDir, staging, mods, stamp);
-    const { removed: removedBackups } = await pruneModBackups(gameDir, env.trash, log);
+    const added =
+      request.moveAdded === true
+        ? await moveAside(gameDir, mods.theirs, `${ADDED_MODS_PREFIX}${stamp}`)
+        : { moved: [], movedTo: null };
+
+    // The new set is checked against the pack's list. Until it checks out, the older backups of the mods folder
+    // stay: one of them may be the way back.
+    report('checking');
+    const files = await checkModsFolder(gameDir, pack, { extras, report, log });
+    const check: FileCheckView = {
+      ...files,
+      neoForge: await checkNeoForge({
+        platform: dirs.platform,
+        minecraftDir,
+        gameDir,
+        launcher,
+        needed: neoForgeVersion,
+      }),
+    };
+    let removedBackups: string[] = [];
+    if (packFilesCheckOut(files)) {
+      removedBackups = (await pruneModBackups(gameDir, env.trash, log)).removed;
+    } else {
+      log.warn(
+        `After the install, the pack's files don't check out (${String(files.missing.length)} missing, ` +
+          `${String(files.changed.length)} changed, ${String(files.disabled.length)} switched off): ` +
+          'the older mod backups stay.',
+      );
+    }
 
     // 4. The record, then keys and settings. A new game starts with graphics that suit the computer.
     report('settings');
@@ -558,6 +600,10 @@ async function install(
         installed: wanted.map((m) => m.fileName),
         extras,
         extrasOffered: offeredExtras(plan, answers, extras),
+        // The version before an update, for the way back to it; a repair keeps the one recorded.
+        ...(plan.kind === 'update' && plan.installedVersion !== null
+          ? { previous: plan.installedVersion }
+          : {}),
         now,
       },
       log,
@@ -587,6 +633,9 @@ async function install(
       movedTo,
       removedBackups,
       theirs: mods.theirs,
+      movedAdded: added.moved,
+      addedTo: added.movedTo,
+      check,
       installedNeoForge,
       downloadedJava,
       updatedLauncher: usesLauncher,
@@ -732,9 +781,27 @@ async function placeMods(
 ): Promise<{ moved: string[]; movedTo: string | null }> {
   const modsDir = join(gameDir, MODS_FOLDER);
   await fileStep(modsDir, () => mkdir(modsDir, { recursive: true }));
-  const aside = join(gameDir, BACKUPS_FOLDER, `mods-${stamp}`);
+  const aside = await moveAside(gameDir, mods.toMove, `mods-${stamp}`);
+  for (const mod of mods.toGet) {
+    const to = join(modsDir, mod.fileName);
+    await fileStep(to, async () => {
+      await rm(to, { force: true });
+      await renameWithRetry(join(staging, mod.fileName), to);
+    });
+  }
+  return aside;
+}
+
+/** Moves files from the mods folder to a folder in backups; files that are gone already are skipped. */
+export async function moveAside(
+  gameDir: string,
+  files: readonly string[],
+  folderName: string,
+): Promise<{ moved: string[]; movedTo: string | null }> {
+  const modsDir = join(gameDir, MODS_FOLDER);
+  const aside = join(gameDir, BACKUPS_FOLDER, folderName);
   const moved: string[] = [];
-  for (const file of mods.toMove) {
+  for (const file of files) {
     const from = join(modsDir, file);
     if ((await fileSize(from)) === null) continue;
     const to = join(aside, file);
@@ -744,13 +811,6 @@ async function placeMods(
       await renameWithRetry(from, to);
     });
     moved.push(file);
-  }
-  for (const mod of mods.toGet) {
-    const to = join(modsDir, mod.fileName);
-    await fileStep(to, async () => {
-      await rm(to, { force: true });
-      await renameWithRetry(join(staging, mod.fileName), to);
-    });
   }
   return { moved, movedTo: moved.length > 0 ? aside : null };
 }

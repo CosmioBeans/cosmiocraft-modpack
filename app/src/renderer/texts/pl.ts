@@ -154,6 +154,7 @@ export const pl: Texts = {
       uninstall: 'Odinstalowywanie paczki',
       cleanup: 'Porządkowanie starych plików',
       settings: 'Zapisywanie zmiany w grze',
+      check: 'Sprawdzanie plików paczki',
     },
     withPercent: (name, percent) => `${name}, ${percent}%`,
     closeStops: (job) => `${job}. Zamknięcie aplikacji teraz przerwie tę operację.`,
@@ -458,6 +459,36 @@ export const pl: Texts = {
         `${n} mod spoza paczki pozostał na miejscu.`,
         `${n} mody spoza paczki pozostały na miejscu.`,
         `${n} modów spoza paczki pozostało na miejscu.`,
+      ),
+    check: {
+      allMatch: (n, version) =>
+        plural(
+          n,
+          `Plik paczki zgadza się z CosmioCraft ${version}.`,
+          `Wszystkie ${n} pliki paczki zgadzają się z CosmioCraft ${version}.`,
+          `Wszystkie ${n} plików paczki zgadza się z CosmioCraft ${version}.`,
+        ),
+      differ: (n, version) =>
+        plural(
+          n,
+          `1 różnica względem CosmioCraft ${version}:`,
+          `${n} różnice względem CosmioCraft ${version}:`,
+          `${n} różnic względem CosmioCraft ${version}:`,
+        ),
+      missing: 'Brak',
+      changed: 'Zmieniony: uszkodzony lub z innej kompilacji',
+      disabled: 'Wyłączony',
+      extra: 'Spoza paczki',
+      neoForgeOther: (found, needed) => `Wersja ${found}; paczka wymaga ${needed}`,
+      neoForgeMissing: (needed) => `Wersja ${needed} nie jest zainstalowana`,
+      more: (n) => `i jeszcze ${n}`,
+    },
+    movedAdded: (n, folder) =>
+      plural(
+        n,
+        `${n} mod spoza paczki przeniesiono do backups/${folder} w folderze gry.`,
+        `${n} mody spoza paczki przeniesiono do backups/${folder} w folderze gry.`,
+        `${n} modów spoza paczki przeniesiono do backups/${folder} w folderze gry.`,
       ),
   },
 
@@ -800,7 +831,13 @@ export const pl: Texts = {
       heading: 'Sprawdź i napraw',
       about:
         'Sprawdza wszystkie pliki paczki i instalację w launcherze oraz przywraca wszystko, czego brakuje lub co jest uszkodzone.',
-      start: 'Sprawdź i napraw',
+      check: 'Sprawdź pliki',
+      checking: 'Sprawdzanie plików',
+      restore: 'Przywróć pliki paczki',
+      restoreNote:
+        'Brakujące i zmienione pliki zostaną pobrane ponownie. Mody spoza paczki trafią do folderu kopii zapasowej w folderze gry.',
+      neoForgeElsewhere:
+        'NeoForge wybiera się w ustawieniach instancji w launcherze: tam trzeba ustawić wersję wymaganą przez paczkę.',
     },
     report: {
       heading: 'Raport o problemie',

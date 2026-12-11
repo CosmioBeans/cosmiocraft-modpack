@@ -141,6 +141,7 @@ export const ko: Texts = {
       uninstall: '팩 제거 중',
       cleanup: '오래된 파일 정리 중',
       settings: '게임 변경 사항 저장 중',
+      check: '팩 파일 검사 중',
     },
     withPercent: (name, percent) => `${name}, ${percent}%`,
     closeStops: (job) => `${job}. 지금 앱을 닫으면 작업이 중지됩니다.`,
@@ -391,6 +392,19 @@ export const ko: Texts = {
         : `없거나 손상된 파일 ${n}개를 복원했습니다.`,
     extrasDone: '저장했습니다. 선택 모드 변경 사항은 다음 게임 시작 시 적용됩니다.',
     theirs: (n) => `팩에 포함되지 않은 모드 ${n}개는 그대로 두었습니다.`,
+    check: {
+      allMatch: (n, version) => `팩 파일 ${n}개가 모두 CosmioCraft ${version}과(와) 일치합니다.`,
+      differ: (n, version) => `CosmioCraft ${version}과(와) 다른 항목 ${n}개:`,
+      missing: '없음',
+      changed: '변경됨: 손상되었거나 다른 빌드',
+      disabled: '꺼짐',
+      extra: '팩에 없음',
+      neoForgeOther: (found, needed) => `버전 ${found}, 팩에는 ${needed} 필요`,
+      neoForgeMissing: (needed) => `버전 ${needed}이(가) 설치되어 있지 않음`,
+      more: (n) => `외 ${n}개`,
+    },
+    movedAdded: (n, folder) =>
+      `팩에 포함되지 않은 모드 ${n}개를 게임 폴더의 backups/${folder}(으)로 옮겼습니다.`,
   },
 
   setup: {
@@ -699,7 +713,13 @@ export const ko: Texts = {
     repair: {
       heading: '검사 및 복구',
       about: '모든 팩 파일과 런처 설치 항목을 검사하고, 없거나 손상된 항목을 복원합니다.',
-      start: '검사 및 복구',
+      check: '파일 검사',
+      checking: '파일 검사 중',
+      restore: '팩 파일 복원',
+      restoreNote:
+        '없거나 변경된 파일은 다시 다운로드합니다. 팩에 포함되지 않은 모드는 게임 폴더 안의 백업 폴더로 옮깁니다.',
+      neoForgeElsewhere:
+        'NeoForge는 런처의 인스턴스 설정에서 선택합니다. 그곳에서 팩에 필요한 버전을 선택하세요.',
     },
     report: {
       heading: '문제 보고서',

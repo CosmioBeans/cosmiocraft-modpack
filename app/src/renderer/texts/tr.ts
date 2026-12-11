@@ -136,6 +136,7 @@ export const tr: Texts = {
       uninstall: 'Paket kaldırılıyor',
       cleanup: 'Eski dosyalar temizleniyor',
       settings: 'Oyundaki bir değişiklik kaydediliyor',
+      check: 'Paket dosyaları kontrol ediliyor',
     },
     withPercent: (name, percent) => `${name}, %${percent}`,
     closeStops: (job) => `${job}. Uygulama şimdi kapatılırsa işlem durur.`,
@@ -389,6 +390,19 @@ export const tr: Texts = {
         : `Eksik ya da bozuk ${n} dosya geri yüklendi.`,
     extrasDone: 'Kaydedildi. İsteğe bağlı modlar oyunun bir sonraki açılışında değişir.',
     theirs: (n) => `Paketin parçası olmayan ${n} mod yerinde bırakıldı.`,
+    check: {
+      allMatch: (n, version) => `${n} paket dosyasının tümü CosmioCraft ${version} ile eşleşiyor.`,
+      differ: (n, version) => `CosmioCraft ${version} ile ${n} fark var:`,
+      missing: 'Eksik',
+      changed: 'Değişmiş: bozuk ya da başka bir derleme',
+      disabled: 'Kapalı',
+      extra: 'Pakette yok',
+      neoForgeOther: (found, needed) => `Sürüm ${found}; paket ${needed} sürümünü istiyor`,
+      neoForgeMissing: (needed) => `${needed} sürümü yüklü değil`,
+      more: (n) => `ve ${n} tane daha`,
+    },
+    movedAdded: (n, folder) =>
+      `Paketin parçası olmayan ${n} mod, oyun klasöründeki backups/${folder} klasörüne taşındı.`,
   },
 
   setup: {
@@ -713,7 +727,13 @@ export const tr: Texts = {
       heading: 'Kontrol et ve onar',
       about:
         'Her paket dosyasını ve başlatıcı kurulumunu doğrular, eksik ya da bozuk olanları geri yükler.',
-      start: 'Kontrol et ve onar',
+      check: 'Dosyaları kontrol et',
+      checking: 'Dosyalar kontrol ediliyor',
+      restore: 'Paket dosyalarını geri yükle',
+      restoreNote:
+        'Eksik ve değişmiş dosyalar yeniden indirilir. Paketin parçası olmayan modlar, oyun klasöründeki bir yedek klasörüne taşınır.',
+      neoForgeElsewhere:
+        'NeoForge, başlatıcıdaki örnek ayarlarından seçilir: paketin istediği sürümü orada seçin.',
     },
     report: {
       heading: 'Sorun raporu',

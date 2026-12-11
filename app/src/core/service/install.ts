@@ -1,5 +1,6 @@
 // Installing, updating and repairing the pack, and changing its extras: the first run's questions, a preview of what
 // will happen, and the install itself as a task the screens follow.
+import { basename } from 'node:path';
 import type { GameAccess } from './game.ts';
 import { packToInstall } from './pack-data.ts';
 import { ActionError, attempt } from './problems.ts';
@@ -20,6 +21,7 @@ import {
   oldMenuStateFile,
   readOldMenuState,
 } from '../game/launchers.ts';
+import { checkModsFolder, checkNeoForge } from '../install/file-check.ts';
 import { currentExtras } from '../install/plan.ts';
 import {
   planInstall,
@@ -71,6 +73,7 @@ type InstallHandlers = Pick<
   | 'install:prepare'
   | 'install:run'
   | 'task:stop'
+  | 'files:check'
 >;
 
 /** Other launchers' instances, with what Prism Launcher's and MultiMC's say about NeoForge. */
@@ -196,6 +199,7 @@ export function installHandlers(parts: InstallParts): InstallHandlers {
           launcher,
           gameDir,
           extras: choice.kind === 'extras' ? stringList(choice.extras) : null,
+          ...(choice.kind === 'repair' && choice.moveAdded === true ? { moveAdded: true } : {}),
         };
       }
     }
@@ -316,7 +320,10 @@ export function installHandlers(parts: InstallParts): InstallHandlers {
             alreadyRight: result.alreadyRight,
             moved: result.moved.length,
             removedBackups: result.removedBackups,
-            theirs: result.theirs.length,
+            theirs: result.theirs.length - result.movedAdded.length,
+            movedAdded: result.movedAdded.length,
+            addedTo: result.addedTo === null ? null : basename(result.addedTo),
+            check: result.check,
             installedNeoForge: result.installedNeoForge,
             downloadedJava: result.downloadedJava,
             memoryGb: result.memoryGb,
@@ -324,6 +331,33 @@ export function installHandlers(parts: InstallParts): InstallHandlers {
         });
       });
     },
+
+    'files:check': () =>
+      attempt(log, 'Checking the pack files', () =>
+        tasks.run('check', async (report, signal) => {
+          const { launcher } = await installed();
+          const found = await game.find();
+          if (found.state !== 'ready')
+            throw new ActionError('offline', 'No data for the installed pack');
+          const files = await checkModsFolder(found.gameDir, found.pack, { report, signal, log });
+          const neoForge = await checkNeoForge({
+            platform: dirs.platform,
+            minecraftDir: minecraft(),
+            gameDir: found.gameDir,
+            launcher,
+            needed: found.pack.release.neoForge.version,
+          });
+          log.info(
+            `Pack files against ${files.version}: ${String(files.intact)} intact, ` +
+              `${String(files.missing.length)} missing, ${String(files.changed.length)} changed, ` +
+              `${String(files.disabled.length)} switched off, ${String(files.extra.length)} not the pack's` +
+              (neoForge === null
+                ? ''
+                : `; NeoForge ${neoForge.found ?? 'none'}, not ${neoForge.needed}`),
+          );
+          return { ...files, neoForge };
+        }),
+      ),
 
     'task:stop': () => {
       tasks.stop();

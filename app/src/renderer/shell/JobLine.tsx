@@ -17,6 +17,7 @@ const JOB_PAGES: Record<TaskKind, PageId | null> = {
   uninstall: 'settings',
   cleanup: 'settings',
   settings: null,
+  check: 'help',
 };
 
 /** The job's name and, when its step can be counted, how far it is. */

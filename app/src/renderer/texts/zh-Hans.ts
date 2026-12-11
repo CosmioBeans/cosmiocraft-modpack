@@ -130,6 +130,7 @@ export const zhHans: Texts = {
       uninstall: '正在卸载整合包',
       cleanup: '正在清理旧文件',
       settings: '正在保存对游戏的更改',
+      check: '正在检查整合包文件',
     },
     withPercent: (name, percent) => `${name}，${percent}%`,
     closeStops: (job) => `${job}。现在关闭应用会中止此操作。`,
@@ -371,6 +372,18 @@ export const zhHans: Texts = {
       n === 0 ? '所有整合包文件均完好，无需修复。' : `已恢复 ${n} 个缺失或损坏的文件。`,
     extrasDone: '已保存。可选模组的更改在下次启动游戏时生效。',
     theirs: (n) => `${n} 个不属于整合包的模组保留在原处。`,
+    check: {
+      allMatch: (n, version) => `全部 ${n} 个整合包文件都与 CosmioCraft ${version} 一致。`,
+      differ: (n, version) => `与 CosmioCraft ${version} 有 ${n} 处不同：`,
+      missing: '缺失',
+      changed: '已更改：损坏或为其他构建',
+      disabled: '已停用',
+      extra: '不属于整合包',
+      neoForgeOther: (found, needed) => `版本 ${found}；整合包需要 ${needed}`,
+      neoForgeMissing: (needed) => `未安装版本 ${needed}`,
+      more: (n) => `还有 ${n} 个`,
+    },
+    movedAdded: (n, folder) => `${n} 个不属于整合包的模组已移到游戏文件夹中的 backups/${folder}。`,
   },
 
   setup: {
@@ -651,7 +664,12 @@ export const zhHans: Texts = {
     repair: {
       heading: '检查并修复',
       about: '校验每个整合包文件和启动器中的启动配置，并恢复缺失或损坏的内容。',
-      start: '检查并修复',
+      check: '检查文件',
+      checking: '正在检查文件',
+      restore: '恢复整合包文件',
+      restoreNote:
+        '缺失和已更改的文件会重新下载。不属于整合包的模组会移到游戏文件夹中的备份文件夹。',
+      neoForgeElsewhere: 'NeoForge 在启动器的实例设置中选择：请在那里选择整合包需要的版本。',
     },
     report: {
       heading: '问题报告',

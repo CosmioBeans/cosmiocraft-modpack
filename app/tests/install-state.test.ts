@@ -45,6 +45,7 @@ describe('reading the record', () => {
         installed: ['a.jar', 'b.jar'],
         extras: ['iris'],
         extras_offered: ['iris', 'distanthorizons'],
+        previous: '1.0.1',
       }),
     );
     expect(await readInstallerState(dir)).toEqual({
@@ -55,6 +56,7 @@ describe('reading the record', () => {
       installed: ['a.jar', 'b.jar'],
       extras: ['iris'],
       extrasOffered: ['iris', 'distanthorizons'],
+      previous: '1.0.1',
     });
   });
 
@@ -131,6 +133,7 @@ describe('recording an install', () => {
       version: '1.0.3',
       gameDir: dir,
       launcher: 'sklauncher',
+      previous: null,
     });
     await writePackRecord(dir, 'keys', [['key.jump', 'key.keyboard.space']]);
     expect(await readInstallerState(dir)).toMatchObject({ installed: ['a.jar'], extras: ['iris'] });

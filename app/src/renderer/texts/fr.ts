@@ -154,6 +154,7 @@ export const fr: Texts = {
       uninstall: 'Désinstallation du pack',
       cleanup: 'Nettoyage des anciens fichiers',
       settings: "Enregistrement d'une modification du jeu",
+      check: 'Vérification des fichiers du pack',
     },
     withPercent: (name, percent) => `${name}, ${percent}\u00a0%`,
     closeStops: (job) => `${job}. Fermer l'application maintenant l'arrête.`,
@@ -452,6 +453,33 @@ export const fr: Texts = {
         n,
         `${n} mod qui ne fait pas partie du pack a été laissé en place.`,
         `${n} mods qui ne font pas partie du pack ont été laissés en place.`,
+      ),
+    check: {
+      allMatch: (n, version) =>
+        plural(
+          n,
+          `Le fichier du pack correspond à CosmioCraft ${version}.`,
+          `Les ${n} fichiers du pack correspondent à CosmioCraft ${version}.`,
+        ),
+      differ: (n, version) =>
+        plural(
+          n,
+          `${n} différence avec CosmioCraft ${version}\u00a0:`,
+          `${n} différences avec CosmioCraft ${version}\u00a0:`,
+        ),
+      missing: 'Manquant',
+      changed: 'Modifié\u00a0: endommagé ou autre build',
+      disabled: 'Désactivé',
+      extra: 'Absent du pack',
+      neoForgeOther: (found, needed) => `Version ${found}\u00a0; le pack demande la ${needed}`,
+      neoForgeMissing: (needed) => `La version ${needed} n'est pas installée`,
+      more: (n) => plural(n, `et ${n} autre`, `et ${n} autres`),
+    },
+    movedAdded: (n, folder) =>
+      plural(
+        n,
+        `${n} mod qui ne fait pas partie du pack a été déplacé dans backups/${folder} du dossier du jeu.`,
+        `${n} mods qui ne font pas partie du pack ont été déplacés dans backups/${folder} du dossier du jeu.`,
       ),
   },
 
@@ -782,7 +810,13 @@ export const fr: Texts = {
       heading: 'Vérifier et réparer',
       about:
         "Vérifie chaque fichier du pack et l'installation du launcher, et rétablit tout ce qui manque ou est endommagé.",
-      start: 'Vérifier et réparer',
+      check: 'Vérifier les fichiers',
+      checking: 'Vérification des fichiers',
+      restore: 'Rétablir les fichiers du pack',
+      restoreNote:
+        'Les fichiers manquants ou modifiés sont téléchargés à nouveau. Les mods qui ne font pas partie du pack sont déplacés dans un dossier de sauvegarde du dossier du jeu.',
+      neoForgeElsewhere:
+        "NeoForge se choisit dans les réglages de l'instance du launcher\u00a0: y sélectionner la version demandée par le pack.",
     },
     report: {
       heading: 'Rapport de problème',

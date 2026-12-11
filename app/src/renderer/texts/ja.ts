@@ -148,6 +148,7 @@ export const ja: Texts = {
       uninstall: 'パックをアンインストール中',
       cleanup: '古いファイルを整理中',
       settings: 'ゲームの変更を保存中',
+      check: 'Mod パックのファイルをチェック中',
     },
     withPercent: (name, percent) => `${name}、${percent}%`,
     closeStops: (job) => `${job}。今アプリを閉じると中止されます。`,
@@ -403,6 +404,20 @@ export const ja: Texts = {
         : `見つからないファイルまたは破損したファイル ${n} 個を復元しました。`,
     extrasDone: '保存しました。追加 Mod の変更は次回のゲーム起動時に反映されます。',
     theirs: (n) => `Mod パックに含まれない Mod ${n} 個は、そのまま残しました。`,
+    check: {
+      allMatch: (n, version) =>
+        `Mod パックのファイル ${n} 個はすべて CosmioCraft ${version} と一致しています。`,
+      differ: (n, version) => `CosmioCraft ${version} との違いが ${n} 件あります:`,
+      missing: '見つかりません',
+      changed: '変更あり: 破損しているか別のビルドです',
+      disabled: '無効',
+      extra: 'Mod パックに含まれません',
+      neoForgeOther: (found, needed) => `バージョン ${found}。Mod パックには ${needed} が必要です`,
+      neoForgeMissing: (needed) => `バージョン ${needed} がインストールされていません`,
+      more: (n) => `ほか ${n} 件`,
+    },
+    movedAdded: (n, folder) =>
+      `Mod パックに含まれない Mod ${n} 個を、ゲームフォルダーの backups/${folder} に移しました。`,
   },
 
   setup: {
@@ -727,7 +742,13 @@ export const ja: Texts = {
       heading: 'チェックと修復',
       about:
         'Mod パックのすべてのファイルとランチャーの起動構成を検証し、見つからないものや破損したものを復元します。',
-      start: 'チェックと修復',
+      check: 'ファイルをチェック',
+      checking: 'ファイルをチェック中',
+      restore: 'Mod パックのファイルを復元',
+      restoreNote:
+        '見つからないファイルと変更されたファイルをダウンロードし直します。Mod パックに含まれない Mod は、ゲームフォルダー内のバックアップフォルダーに移します。',
+      neoForgeElsewhere:
+        'NeoForge はランチャーのインスタンス設定で選びます。そこで Mod パックに必要なバージョンを選んでください。',
     },
     report: {
       heading: '問題レポート',

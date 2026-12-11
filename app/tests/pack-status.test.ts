@@ -39,6 +39,7 @@ describe('the installed pack', () => {
       version: '1.0.2',
       gameDir: dir,
       launcher: 'sklauncher',
+      previous: null,
     });
   });
 

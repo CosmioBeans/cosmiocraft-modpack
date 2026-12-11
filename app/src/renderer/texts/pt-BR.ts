@@ -146,6 +146,7 @@ export const ptBR: Texts = {
       uninstall: 'Desinstalando o modpack',
       cleanup: 'Limpando arquivos antigos',
       settings: 'Salvando uma alteração no jogo',
+      check: 'Verificando os arquivos do modpack',
     },
     withPercent: (name, percent) => `${name}, ${percent}%`,
     closeStops: (job) => `${job}. Fechar o app agora interrompe a operação.`,
@@ -437,6 +438,33 @@ export const ptBR: Texts = {
         n,
         '1 mod que não faz parte do modpack foi mantido no lugar.',
         `${n} mods que não fazem parte do modpack foram mantidos no lugar.`,
+      ),
+    check: {
+      allMatch: (n, version) =>
+        plural(
+          n,
+          `O arquivo do modpack corresponde ao CosmioCraft ${version}.`,
+          `Todos os ${n} arquivos do modpack correspondem ao CosmioCraft ${version}.`,
+        ),
+      differ: (n, version) =>
+        plural(
+          n,
+          `1 diferença em relação ao CosmioCraft ${version}:`,
+          `${n} diferenças em relação ao CosmioCraft ${version}:`,
+        ),
+      missing: 'Ausente',
+      changed: 'Alterado: corrompido ou de outra build',
+      disabled: 'Desativado',
+      extra: 'Não faz parte do modpack',
+      neoForgeOther: (found, needed) => `Versão ${found}; o modpack precisa da ${needed}`,
+      neoForgeMissing: (needed) => `A versão ${needed} não está instalada`,
+      more: (n) => `e mais ${n}`,
+    },
+    movedAdded: (n, folder) =>
+      plural(
+        n,
+        `1 mod que não faz parte do modpack foi movido para backups/${folder} na pasta do jogo.`,
+        `${n} mods que não fazem parte do modpack foram movidos para backups/${folder} na pasta do jogo.`,
       ),
   },
 
@@ -769,7 +797,13 @@ export const ptBR: Texts = {
       heading: 'Verificar e reparar',
       about:
         'Verifica todos os arquivos do modpack e a instalação no launcher, e restaura o que estiver ausente ou corrompido.',
-      start: 'Verificar e reparar',
+      check: 'Verificar arquivos',
+      checking: 'Verificando arquivos',
+      restore: 'Restaurar os arquivos do modpack',
+      restoreNote:
+        'Arquivos ausentes ou alterados são baixados de novo. Mods que não fazem parte do modpack vão para uma pasta de backup dentro da pasta do jogo.',
+      neoForgeElsewhere:
+        'O NeoForge é escolhido nas configurações da instância no launcher: defina lá a versão que o modpack precisa.',
     },
     report: {
       heading: 'Relatório de problema',

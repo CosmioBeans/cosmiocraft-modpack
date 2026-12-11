@@ -161,6 +161,16 @@ export class LauncherProfiles {
     return null;
   }
 
+  /** The version the pack's installation starts, such as "neoforge-21.1.267", or null when none says. */
+  async readPackVersionId(): Promise<string | null> {
+    for (const file of await this.existingFiles()) {
+      const profile = packProfileIn((await read(file)).root);
+      const id = profile === null ? null : stringOf(profile.lastVersionId);
+      if (id !== null && id !== '') return id;
+    }
+    return null;
+  }
+
   /** True if some profiles file has the pack's installation. */
   async hasPackProfile(): Promise<boolean> {
     for (const file of await this.existingFiles()) {

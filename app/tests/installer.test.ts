@@ -460,9 +460,22 @@ describe('an update and a repair', () => {
     expect(result.theirs).toEqual(['mine.jar']);
     expect(result.graphics).toBeNull();
     expect(await readFile(join(rig.game, 'options.txt'), 'utf8')).toBe(optionsBefore);
-    expect(await readInstallerState(rig.game)).toMatchObject({ version: '1.1.0' });
+    expect(await readInstallerState(rig.game)).toMatchObject({
+      version: '1.1.0',
+      previous: '1.0.0',
+    });
     expect((await readPackRecord(rig.game)).keys.size).toBeGreaterThan(0);
     expect(result.removedBackups).toEqual([]);
+    // The new set is checked once it is in: the player's own file is the only one not in the pack's list.
+    expect(result.check).toEqual({
+      version: '1.1.0',
+      intact: 2,
+      missing: [],
+      changed: [],
+      disabled: [],
+      extra: ['mine.jar'],
+      neoForge: null,
+    });
 
     // 1.2.0: the newest backup of the mods folder stays, the one before goes to the Trash.
     rig.pack = makePack('1.2.0', [
@@ -477,6 +490,19 @@ describe('an update and a repair', () => {
     expect(again.result.removedBackups).toEqual(['mods-2026-12-06_09-00-00']);
     expect(await findModBackups(rig.game)).toEqual(['mods-2026-12-07_09-00-00']);
     expect(await list(join(rig.game, 'backups'))).toContain('options-2026-12-01_09-00-00.txt');
+    expect((await readInstallerState(rig.game))?.previous).toBe('1.1.0');
+
+    // A repair keeps the version the update replaced, and moves the player's file aside when asked.
+    rig.now = new Date(2026, 11, 8, 9, 0, 0);
+    const repair = await rig.install(rig.request('official', { extras: null, moveAdded: true }));
+    expect(repair.plan.kind).toBe('repair');
+    expect(repair.result.movedAdded).toEqual(['mine.jar']);
+    expect(repair.result.addedTo).toBe(join(rig.game, 'backups', 'added-mods-2026-12-08_09-00-00'));
+    expect(await list(rig.mods)).toEqual(['alpha.jar', 'delta.jar']);
+    expect(repair.result.check.extra).toEqual([]);
+    expect((await readInstallerState(rig.game))?.previous).toBe('1.1.0');
+    // Moved-aside files are never in a folder the pruning of mod backups touches.
+    expect(await findModBackups(rig.game)).toEqual(['mods-2026-12-07_09-00-00']);
   });
 
   it('keeps older mod backups the Trash refuses, for the next install to try again', async () => {

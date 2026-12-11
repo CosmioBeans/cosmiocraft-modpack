@@ -47,6 +47,7 @@ export const adoptExistingInstall = (gameDir: string) =>
 export const prepareInstall = (choice: InstallChoice) =>
   window.cosmio.invoke('install:prepare', choice);
 export const runInstall = (answers: InstallAnswers) => window.cosmio.invoke('install:run', answers);
+export const checkFiles = () => window.cosmio.invoke('files:check');
 export const stopTask = () => window.cosmio.invoke('task:stop');
 export const getRunningTask = () => window.cosmio.invoke('task:current');
 export const onTaskState = (listener: (task: RunningTask | null) => void) =>

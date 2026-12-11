@@ -134,6 +134,7 @@ export const es: Texts = {
       uninstall: 'Desinstalando el pack',
       cleanup: 'Limpiando archivos viejos',
       settings: 'Guardando un cambio en el juego',
+      check: 'Revisando los archivos del pack',
     },
     withPercent: (name, percent) => `${name}, ${percent}\u00a0%`,
     closeStops: (job) => `${job}. Si cerrás la app ahora, se detiene.`,
@@ -428,6 +429,33 @@ export const es: Texts = {
         n,
         '1 mod que no forma parte del pack quedó en su lugar.',
         `${n} mods que no forman parte del pack quedaron en su lugar.`,
+      ),
+    check: {
+      allMatch: (n, version) =>
+        plural(
+          n,
+          `El archivo del pack coincide con CosmioCraft ${version}.`,
+          `Los ${n} archivos del pack coinciden con CosmioCraft ${version}.`,
+        ),
+      differ: (n, version) =>
+        plural(
+          n,
+          `1 diferencia con CosmioCraft ${version}:`,
+          `${n} diferencias con CosmioCraft ${version}:`,
+        ),
+      missing: 'Falta',
+      changed: 'Modificado: dañado o de otra compilación',
+      disabled: 'Desactivado',
+      extra: 'No es parte del pack',
+      neoForgeOther: (found, needed) => `Versión ${found}; el pack necesita ${needed}`,
+      neoForgeMissing: (needed) => `La versión ${needed} no está instalada`,
+      more: (n) => `y ${n} más`,
+    },
+    movedAdded: (n, folder) =>
+      plural(
+        n,
+        `1 mod que no forma parte del pack se movió a backups/${folder} en la carpeta del juego.`,
+        `${n} mods que no forman parte del pack se movieron a backups/${folder} en la carpeta del juego.`,
       ),
   },
 
@@ -758,7 +786,13 @@ export const es: Texts = {
       heading: 'Revisar y reparar',
       about:
         'Verifica cada archivo del pack y la instalación del launcher, y restaura lo que falte o esté dañado.',
-      start: 'Revisar y reparar',
+      check: 'Revisar archivos',
+      checking: 'Revisando archivos',
+      restore: 'Restaurar los archivos del pack',
+      restoreNote:
+        'Los archivos que faltan o están modificados se vuelven a descargar. Los mods que no forman parte del pack se mueven a una carpeta de respaldo dentro de la carpeta del juego.',
+      neoForgeElsewhere:
+        'NeoForge se elige en la configuración de la instancia del launcher: ahí se elige la versión que necesita el pack.',
     },
     report: {
       heading: 'Informe de problemas',

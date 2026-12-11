@@ -77,6 +77,8 @@ export interface InstalledPack {
   version: string;
   gameDir: string;
   launcher: LauncherId | null;
+  /** The version the last update replaced, when the record says. */
+  previous: string | null;
 }
 
 export type PackState = 'not-installed' | 'update' | 'ready';
@@ -137,7 +139,15 @@ export type ReleaseCheck =
 
 /** The jobs that change the game folder. They run one at a time; 'settings' is a quick change of keys or graphics. */
 export type TaskKind =
-  'install' | 'update' | 'repair' | 'reinstall' | 'extras' | 'uninstall' | 'cleanup' | 'settings';
+  | 'install'
+  | 'update'
+  | 'repair'
+  | 'reinstall'
+  | 'extras'
+  | 'uninstall'
+  | 'cleanup'
+  | 'settings'
+  | 'check';
 
 /** The step a task is on, so the screen can say what is happening. */
 export type TaskStep =
@@ -480,7 +490,8 @@ export type InstallChoice =
     }
   /** version: the one the screen announced (Home's "Update now"); the newest when left out. */
   | { kind: 'update'; version?: string }
-  | { kind: 'repair' }
+  /** moveAdded: also move the .jar files the player added to a backup folder, so only the pack's list stays. */
+  | { kind: 'repair'; moveAdded?: boolean }
   | { kind: 'extras'; extras: string[] };
 
 export interface ExtraView {
@@ -543,9 +554,38 @@ export interface InstallSummary {
   /** Older backups of the mods folder that went to the Trash, by name ("mods-2026-12-06_12-00-00"). */
   removedBackups: string[];
   theirs: number;
+  /** Files the player added that moved to a backup folder, and that folder's name ("added-mods-<date>"). */
+  movedAdded: number;
+  addedTo: string | null;
+  /** The game's files against the pack's list once the install was done. */
+  check: FileCheckView;
   installedNeoForge: boolean;
   downloadedJava: boolean;
   memoryGb: number | null;
+}
+
+/** NeoForge isn't the version the pack needs. */
+export interface NeoForgeCheck {
+  needed: string;
+  /** The version the game starts with, or null when the pack's installation has none installed. */
+  found: string | null;
+}
+
+/** The game's files against the release's pinned list. The lists hold file names. */
+export interface FileCheckView {
+  /** The pack version the files are checked against. */
+  version: string;
+  /** The pack's files that are there and intact. */
+  intact: number;
+  missing: string[];
+  /** There under the pack's name, with other content: damaged, or another build. */
+  changed: string[];
+  /** Switched off: there as "<name>.disabled". */
+  disabled: string[];
+  /** .jar files the pack's list doesn't have: added by hand, or left from an older version. */
+  extra: string[];
+  /** Null when NeoForge is right, or nothing says which one the game starts with. */
+  neoForge: NeoForgeCheck | null;
 }
 
 /** The optional mods on Extras & graphics. */
