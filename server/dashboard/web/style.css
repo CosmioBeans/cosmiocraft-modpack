@@ -1621,6 +1621,210 @@ details[open] summary {
   margin-top: 12px;
 }
 
+/* A heading in a panel's body, over one of its tables; flat: in a padded body. */
+.panel-subhead {
+  padding: 14px 16px 4px;
+  color: var(--text-2);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.panel-subhead.flat {
+  margin-top: 24px;
+  padding: 16px 0 10px;
+  border-top: 1px solid var(--row-line);
+}
+
+.warn-text {
+  color: var(--warn);
+}
+
+/* ---- server --------------------------------------------------------------------------------------------------- */
+
+.motd-fields {
+  display: grid;
+  gap: 14px;
+  max-width: 46rem;
+}
+
+.motd-codes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 14px;
+}
+
+.swatch {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.swatch:hover {
+  border-color: var(--text-2);
+}
+
+.swatch.style {
+  width: auto;
+  padding: 0 8px;
+  background: var(--button);
+  color: var(--text-2);
+  font: 500 14px/1 var(--font-mono);
+}
+
+.motd-warnings .hint {
+  margin-top: 8px;
+}
+
+.motd-preview {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  max-width: 46rem;
+  margin-top: 16px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  background: var(--field);
+}
+
+.motd-icon {
+  width: 64px;
+  height: 64px;
+  background: var(--panel-head);
+}
+
+.motd-icon img,
+.icon-current img {
+  display: block;
+  image-rendering: pixelated;
+}
+
+/* The server list shows a message in gray unless a code colours it, and cuts a line that is too long. */
+.motd-line {
+  display: block;
+  min-height: 1.4em;
+  overflow: hidden;
+  color: #808080;
+  font: 500 16px/1.4 var(--font-mono);
+  white-space: pre;
+}
+
+.motd-save {
+  margin-top: 16px;
+}
+
+.icon-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+}
+
+.icon-current {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.icon-row input:focus-visible + .button {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+
+.history-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 24px;
+  margin-top: 14px;
+}
+
+.history-date {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.history-date .field-label {
+  color: var(--text-2);
+  font-weight: 600;
+}
+
+.history-date .input.small {
+  width: 11rem;
+}
+
+.cert-notes {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 16px 16px;
+  border-top: 1px solid var(--row-line);
+}
+
+.cert-notes p {
+  max-width: 76ch;
+}
+
+/* Minecraft's own text colours and styles, for the server-list preview: what players will see. */
+.mc-0 { color: #000000; }
+.mc-1 { color: #0000aa; }
+.mc-2 { color: #00aa00; }
+.mc-3 { color: #00aaaa; }
+.mc-4 { color: #aa0000; }
+.mc-5 { color: #aa00aa; }
+.mc-6 { color: #ffaa00; }
+.mc-7 { color: #aaaaaa; }
+.mc-8 { color: #555555; }
+.mc-9 { color: #5555ff; }
+.mc-a { color: #55ff55; }
+.mc-b { color: #55ffff; }
+.mc-c { color: #ff5555; }
+.mc-d { color: #ff55ff; }
+.mc-e { color: #ffff55; }
+.mc-f { color: #ffffff; }
+.mc-bg-0 { background: #000000; }
+.mc-bg-1 { background: #0000aa; }
+.mc-bg-2 { background: #00aa00; }
+.mc-bg-3 { background: #00aaaa; }
+.mc-bg-4 { background: #aa0000; }
+.mc-bg-5 { background: #aa00aa; }
+.mc-bg-6 { background: #ffaa00; }
+.mc-bg-7 { background: #aaaaaa; }
+.mc-bg-8 { background: #555555; }
+.mc-bg-9 { background: #5555ff; }
+.mc-bg-a { background: #55ff55; }
+.mc-bg-b { background: #55ffff; }
+.mc-bg-c { background: #ff5555; }
+.mc-bg-d { background: #ff55ff; }
+.mc-bg-e { background: #ffff55; }
+.mc-bg-f { background: #ffffff; }
+
+.mc-l {
+  font-weight: 700;
+}
+
+.mc-o {
+  font-style: italic;
+}
+
+.mc-n {
+  text-decoration: underline;
+}
+
+.mc-m {
+  text-decoration: line-through;
+}
+
+.mc-n.mc-m {
+  text-decoration: underline line-through;
+}
+
 /* ---- signing in ----------------------------------------------------------------------------------------------- */
 
 /* One column in the middle of the window, as wide as a name and a password need: the page takes the whole window and

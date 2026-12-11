@@ -113,6 +113,12 @@ export function distance(metres) {
 export const ms = (v) =>
   intl('NumberFormat', { style: 'unit', unit: 'millisecond', unitDisplay: 'short', maximumFractionDigits: v < 10 ? 1 : 0 }).format(v);
 
+/** Microseconds per tick, as milliseconds from 1000 µs on: 840 µs, 12 µs, 1.3 ms. */
+export const micros = (v) =>
+  v >= 1000
+    ? ms(v / 1000)
+    : intl('NumberFormat', { style: 'unit', unit: 'microsecond', unitDisplay: 'short', maximumFractionDigits: v < 10 ? 1 : 0 }).format(v);
+
 /** Ticks per second: 20.0, 18.4. */
 export const tps = (v) => decimal(Math.min(v, 20), 1);
 

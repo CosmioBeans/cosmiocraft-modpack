@@ -407,7 +407,9 @@ export async function show(main, ctx) {
       case 'refused':
         return row('warn', L.refusedEvent(e.player, L.reasons[d.why] ?? d.message ?? '', d.address ?? ''));
       case 'lag':
-        return row('warn', L.lagEvent(seconds(d.ms)));
+        return row('warn', d.dimension
+          ? L.lagIn(seconds(d.ms), placeName({ dimension: d.dimension, place: d.dimension }))
+          : L.lagEvent(seconds(d.ms)));
       case 'started':
         return row('good', d.seconds ? L.startedIn(Math.round(d.seconds)) : L.started);
       case 'stopped':
@@ -443,6 +445,12 @@ export async function show(main, ctx) {
       case 'banIp':
       case 'pardonIp':
         return text(d.address ?? '');
+      case 'historyStart':
+        return text(when(d.start));
+      case 'sessionsEnded':
+        return text(d.count ?? 0);
+      case 'certificate':
+        return text(d.reason ?? '');
       default:
         return text(e.player);
     }
