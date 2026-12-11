@@ -81,6 +81,7 @@ public final class Tests {
             test("A restart waits for the old game to exit", () -> controlRestart(root.resolve("control")));
             test("server.properties lines are changed in place", Tests::properties);
             test("Names are looked up, addresses never are", Tests::noReverseLookups);
+            ServerTests.all(root, Tests::test);
         } finally {
             remove(root);
         }

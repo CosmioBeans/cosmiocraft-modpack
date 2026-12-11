@@ -14,6 +14,7 @@ import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.security.GeneralSecurityException;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -186,7 +187,44 @@ public final class Web {
                     send(x, 200, d.consolePage(number(q.get("after")), number(q.get("run"))));
                 }
                 case "GET backups" -> send(x, 200, d.backupsPage());
-                case "GET health" -> send(x, 200, d.healthPage("1".equals(query(x).get("fresh"))));
+                case "GET health" -> {
+                    Map<String, String> q = query(x);
+                    send(x, 200, d.healthPage("1".equals(q.get("fresh")), blankless(q.get("series"))));
+                }
+                case "POST tracking" -> {
+                    d.track(address);
+                    send(x, 200, Map.of("done", true));
+                }
+                case "GET server" -> send(x, 200, d.serverPage(cookie(x)));
+                case "GET icon" -> icon(x);
+                case "GET authority" -> authority(x);
+                case "POST motd" -> {
+                    d.setMotd(Json.string(body(x).get("motd")), address);
+                    send(x, 200, Map.of("done", true));
+                }
+                case "POST icon" -> {
+                    d.setIcon(png(x), address);
+                    send(x, 200, Map.of("done", true));
+                }
+                case "POST history" -> {
+                    Object start = body(x).get("start");
+                    long time = "now".equals(start) ? System.currentTimeMillis()
+                        : start instanceof Number n ? n.longValue() : -1;
+                    d.setHistoryStart(time, address);
+                    send(x, 200, Map.of("done", true));
+                }
+                case "POST sessions" -> {
+                    Map<String, Object> b = body(x);
+                    String action = Json.string(b.get("action"));
+                    if ("endOthers".equals(action)) {
+                        send(x, 200, Map.of("ended", d.endOtherSessions(cookie(x), address)));
+                    } else if ("end".equals(action)) {
+                        d.endSession(Json.string(b.get("id")), cookie(x), address);
+                        send(x, 200, Map.of("ended", 1));
+                    } else {
+                        throw new RequestError("action.unknown", "Unknown action.");
+                    }
+                }
                 case "GET stream" -> stream(x);
                 case "GET backup" -> download(x, route.substring("backup/".length()));
                 case "GET crash" -> {
@@ -269,7 +307,7 @@ public final class Web {
         switch (result.outcome()) {
             case OK -> {
                 d.notes.note(null, "signIn", "Signed in from " + address, from);
-                String token = d.auth.open();
+                String token = d.auth.open(address);
                 x.getResponseHeaders().add("Set-Cookie",
                     COOKIE + "=" + token + "; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=2592000");
                 send(x, 200, Map.of("loggedIn", true));
@@ -294,7 +332,7 @@ public final class Web {
     }
 
     private boolean loggedIn(HttpExchange x) {
-        return d.auth.valid(cookie(x));
+        return d.auth.valid(cookie(x), x.getRemoteAddress().getAddress().getHostAddress());
     }
 
     private static String cookie(HttpExchange x) {
@@ -372,6 +410,51 @@ public final class Web {
         try (InputStream in = Files.newInputStream(b.path())) {
             in.transferTo(x.getResponseBody());
         }
+    }
+
+    /** The server's icon, for the Server page's preview. */
+    private void icon(HttpExchange x) throws IOException {
+        Path icon = d.serverList.icon();
+        if (!Files.isRegularFile(icon)) {
+            send(x, 404, new Problem("icon.missing", "No server icon.").toJson());
+            return;
+        }
+        byte[] bytes = Files.readAllBytes(icon);
+        x.getResponseHeaders().set("Content-Type", "image/png");
+        x.sendResponseHeaders(200, bytes.length);
+        x.getResponseBody().write(bytes);
+    }
+
+    /** The certificate authority's certificate, for devices to trust. */
+    private void authority(HttpExchange x) throws IOException {
+        String pem;
+        try {
+            pem = d.tls.authorityPem();
+        } catch (GeneralSecurityException e) {
+            pem = null;
+        }
+        if (pem == null) {
+            send(x, 404, new Problem("certificate.own", "The dashboard uses its own certificate (tls.p12).").toJson());
+            return;
+        }
+        byte[] bytes = pem.getBytes(StandardCharsets.US_ASCII);
+        x.getResponseHeaders().set("Content-Type", "application/x-x509-ca-cert");
+        x.getResponseHeaders().set("Content-Disposition", "attachment; filename=\"cosmiocraft-dashboard-authority.crt\"");
+        x.sendResponseHeaders(200, bytes.length);
+        x.getResponseBody().write(bytes);
+    }
+
+    /** A PNG sent as the request body, as it is. */
+    private static byte[] png(HttpExchange x) throws IOException, RequestError {
+        String type = x.getRequestHeaders().getFirst("Content-Type");
+        if (type == null || !type.toLowerCase(Locale.ROOT).startsWith("image/png")) {
+            throw new RequestError("icon.notPng", "The file is not a PNG image.");
+        }
+        byte[] bytes = x.getRequestBody().readNBytes(ServerList.ICON_MAX_BYTES + 1);
+        if (bytes.length > ServerList.ICON_MAX_BYTES) {
+            throw new RequestError("icon.large", "The file is too large.", "max", ServerList.ICON_MAX_BYTES / 1024);
+        }
+        return bytes;
     }
 
     // ---- plumbing -----------------------------------------------------------------------------------------------

@@ -108,7 +108,7 @@ public final class Main {
                     w.start(null);
                     System.out.println("Dashboard listening on http://localhost:" + config.port + " (local connections only).");
                 } else {
-                    w.start(Tls.context(config.data));
+                    w.start(d.tls.context());
                     System.out.println("Dashboard listening on https://<host>:" + config.port);
                 }
                 if (!d.auth.hasPassword()) {
