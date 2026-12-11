@@ -145,6 +145,19 @@ export default {
     verifyDetail:
       "Mojang's session servers did not verify the account: either they are unavailable, or an offline player is using a Microsoft account's name. Such a player can be added as an offline player.",
     addToWhitelist: (name) => `Add ${name} to the whitelist`,
+    attemptFrom: (address) => `Last attempt from ${address}.`,
+    attemptNoAddress: 'The log gives no address for the attempt.',
+    offlineWarning: 'An offline name on the whitelist belongs to whoever first registers it with EasyAuth.',
+    // A name's account type on this server, from the UUID the game's lists hold for it.
+    profileLine: {
+      microsoft: 'Microsoft account on this server.',
+      none: 'Offline account on this server.',
+      unknown: 'Account of unknown type on this server.',
+      missing: 'No account on this server.',
+    },
+    newAddress: (name) => `Login attempt as ${name} from an address not seen before for this name`,
+    newAddressJoins: (n) => `${num(n)} ${plural(n, 'connection', 'connections')} joined the game.`,
+    newAddressRefused: (reasons) => `Refused: ${reasons}.`,
     unban: 'Unban',
     down: 'The server stopped unexpectedly',
     downDetail: 'Usually a crash or a power loss. The last log lines are on the Console page.',
@@ -212,6 +225,8 @@ export default {
       signIn: (address) => `Signed in from ${address}`,
       signInFailed: (address) => `Wrong dashboard password from ${address}`,
       lockout: (address) => `Sign-in from ${address} locked after repeated wrong passwords`,
+      banIp: (address) => `Banned the address ${address}`,
+      pardonIp: (address) => `Unbanned the address ${address}`,
       console: (command) => `Console command: ${command}`,
       startFailed: (problem) => `Start from the dashboard failed: ${problem}`,
       stopFailed: (problem) => `Stop from the dashboard failed: ${problem}`,
@@ -223,6 +238,7 @@ export default {
 
   players: {
     title: 'Players',
+    views: { label: 'View', whitelist: 'Whitelist', addresses: 'Addresses' },
     onWhitelist: (n) => `${num(n)} on the whitelist`,
     whitelistOff: 'Whitelist off: any player with the address can join',
     onlineNow: (n) => `${num(n)} online`,
@@ -293,6 +309,81 @@ export default {
       'player.ban': (name) => `Banned ${name}.`,
       'player.pardon': (name) => `Unbanned ${name}.`,
       'player.passwordCleared': (name) => `Cleared the password of ${name}. They set a new one with /register.`,
+      'address.banned': (address) => `Banned ${address}. The game refuses every connection from it.`,
+      'address.pardoned': (address) => `Unbanned ${address}.`,
+    },
+
+    // The address view: the names and addresses of the log's connection attempts, the attempts, and the bans. The
+    // log shows only the name a client gave: the texts say what a client did, never who it was.
+    addressView: {
+      names: 'Names',
+      addresses: 'Addresses',
+      attempts: 'Attempts',
+      bans: 'Bans',
+      span: (names, addresses) =>
+        `${num(names)} ${plural(names, 'name', 'names')} from ${num(addresses)} ${plural(addresses, 'address', 'addresses')} in the log`,
+      showAll: 'Show all',
+      showAttempts: 'Show attempts',
+      hint: 'Selecting a name or an address narrows the other list.',
+      namesEmpty: 'No connection attempts in the log yet.',
+      addressesEmpty: 'No addresses in the log yet.',
+      attemptsEmpty: 'No connection attempts in the log yet.',
+      noNamesFrom: 'No name came from this address, only non-Minecraft connections.',
+      noAddressesFor: 'The log gives no address for this name.',
+      noAttempts: 'No attempts match.',
+      notInLog: 'Not in the log.',
+      flaggedMark: 'Address not seen before for this name',
+      nameLine: (profile, attempts, joins) =>
+        `${num(attempts)} ${plural(attempts, 'attempt', 'attempts')}, ${num(joins)} ${plural(joins, 'join', 'joins')}; ${profile}`,
+      fromThisAddress: (attempts, joins) =>
+        `From this address: ${num(attempts)} ${plural(attempts, 'attempt', 'attempts')}, ${num(joins)} ${plural(joins, 'join', 'joins')}`,
+      asThisName: (attempts, joins) =>
+        `As this name: ${num(attempts)} ${plural(attempts, 'attempt', 'attempts')}, ${num(joins)} ${plural(joins, 'join', 'joins')}`,
+      moreNames: (n) => `${num(n)} more ${plural(n, 'name', 'names')}`,
+      addressLine: (names, attempts) => `${names}; ${num(attempts)} ${plural(attempts, 'attempt', 'attempts')}`,
+      scansOnly: (n) => `${num(n)} non-Minecraft ${plural(n, 'connection', 'connections')}`,
+      // A name's account type on this server, inside a sentence.
+      profiles: {
+        microsoft: 'Microsoft account',
+        none: 'offline account',
+        unknown: 'account of unknown type',
+        missing: 'no account on this server',
+      },
+      about: (profile, isNew) => (isNew ? `${profile}, address not seen before for this name` : profile),
+      // One attempt. address may be null: the log gives none for some refusals.
+      sentence: {
+        joined: (address, name, about) =>
+          `${address ? `A client at ${address}` : 'A client'} used the name ${name} (${about}) and joined the game.`,
+        refused: (address, name, about, reason) =>
+          `${address ? `A client at ${address}` : 'A client'} used the name ${name} (${about}) and was refused: ${reason}.`,
+        disconnected: (address, name, about) =>
+          `${address ? `A client at ${address}` : 'A client'} used the name ${name} (${about}); the connection ended during the login.`,
+      },
+      facts: {
+        profile: 'Account',
+        attempts: 'Attempts',
+        joins: 'Joins',
+        refused: 'Refused',
+        ended: 'Ended during login',
+        scans: 'Non-Minecraft',
+        names: 'Names used',
+        first: 'First seen',
+        last: 'Last seen',
+        joinedFrom: 'Joined from',
+      },
+      timesFrom: (address, n) => `${address} (${num(n)} ${plural(n, 'time', 'times')})`,
+      noName: 'None, only non-Minecraft connections',
+      ban: 'Ban address',
+      confirmBan: (address, joined) =>
+        `Ban ${address}? The game refuses every connection from it, whatever the name, and disconnects players connected from it.${joined.length ? ` Names that have joined from it: ${list(joined)}.` : ''}`,
+      ipv6Note: "The game's address bans apply to IPv4 addresses only.",
+      stoppedNote: 'With the server stopped, bans cannot be added or lifted.',
+      updatingNote: 'An update of the server is running. Bans wait until it finishes.',
+      bannedPlayers: 'Players',
+      bannedAddresses: 'Addresses',
+      bansEmpty: 'No bans.',
+      banFacts: (created, source, until) =>
+        `${created ? `Banned ${created}` : 'Banned'}${source ? ` by ${source}` : ''}, ${until ? `until ${until}` : 'with no end'}`,
     },
 
     former: 'Former players',
@@ -471,6 +562,10 @@ export default {
     'name.taken': (a) => `${a.name} is also the name of a Microsoft account. Start the server to add it as an offline player.`,
     'whitelist.absent': (a) => `${a.name} is not on the whitelist.`,
     'whitelist.present': (a) => `${a.name} is already on the whitelist.`,
+    'address.invalid': (a) => `Not an IP address: ${a.address}`,
+    'address.ipv6': "The game's address bans apply to IPv4 addresses only.",
+    'address.alreadyBanned': (a) => `${a.address} is already banned.`,
+    'address.notBanned': (a) => `${a.address} is not banned.`,
     'server.stopped': 'The server is not running.',
     'action.unknown': 'Unknown action.',
     'file.write': (a) => `Writing ${a.file} failed: ${a.detail}`,

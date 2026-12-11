@@ -160,6 +160,19 @@ export default {
     verifyDetail:
       'Mojang 会话服务器未能验证该账户：可能是会话服务器不可用，也可能是离线玩家使用了某个 Microsoft 账户的名称。这类玩家可以作为离线玩家添加。',
     addToWhitelist: (name) => `将 ${name} 加入白名单`,
+    attemptFrom: (address) => `最近一次尝试来自 ${address}。`,
+    attemptNoAddress: '日志中没有此次尝试的地址。',
+    offlineWarning: '白名单中的离线名称归最先用 EasyAuth 注册它的人所有。',
+    // A name's account type on this server, from the UUID the game's lists hold for it.
+    profileLine: {
+      microsoft: '在此服务器上为 Microsoft 账户。',
+      none: '在此服务器上为离线账户。',
+      unknown: '在此服务器上为类型未知的账户。',
+      missing: '在此服务器上没有账户。',
+    },
+    newAddress: (name) => `以名称 ${name} 从该名称未曾用过的地址尝试登录`,
+    newAddressJoins: (n) => `其中 ${num(n)} 个连接加入了游戏。`,
+    newAddressRefused: (reasons) => `拒绝原因：${reasons}。`,
     unban: '解封',
     down: '服务器意外停止',
     downDetail: '通常是崩溃或断电所致。最后几行日志在“控制台”页面。',
@@ -227,6 +240,8 @@ export default {
       signIn: (address) => `从 ${address} 登录管理面板`,
       signInFailed: (address) => `来自 ${address} 的管理面板密码错误`,
       lockout: (address) => `多次密码错误后已锁定来自 ${address} 的登录`,
+      banIp: (address) => `已封禁地址 ${address}`,
+      pardonIp: (address) => `已解封地址 ${address}`,
       console: (command) => `控制台命令：${command}`,
       startFailed: (problem) => `从管理面板启动失败：${problem}`,
       stopFailed: (problem) => `从管理面板停止失败：${problem}`,
@@ -238,6 +253,7 @@ export default {
 
   players: {
     title: '玩家',
+    views: { label: '视图', whitelist: '白名单', addresses: '地址' },
     onWhitelist: (n) => `白名单：${num(n)} 名玩家`,
     whitelistOff: '白名单已关闭：任何知道地址的玩家都可以加入',
     onlineNow: (n) => `在线：${num(n)} 名玩家`,
@@ -308,6 +324,77 @@ export default {
       'player.ban': (name) => `已封禁 ${name}。`,
       'player.pardon': (name) => `已解封 ${name}。`,
       'player.passwordCleared': (name) => `已清除 ${name} 的密码。该玩家需用 /register 设置新密码。`,
+      'address.banned': (address) => `已封禁 ${address}。游戏会拒绝来自该地址的所有连接。`,
+      'address.pardoned': (address) => `已解封 ${address}。`,
+    },
+
+    // The address view: the names and addresses of the log's connection attempts, the attempts, and the bans. The
+    // log shows only the name a client gave: the texts say what a client did, never who it was.
+    addressView: {
+      names: '名称',
+      addresses: '地址',
+      attempts: '尝试',
+      bans: '封禁',
+      span: (names, addresses) => `日志中有来自 ${num(addresses)} 个地址的 ${num(names)} 个名称`,
+      showAll: '显示全部',
+      showAttempts: '显示尝试',
+      hint: '选择一个名称或地址会筛选另一个列表。',
+      namesEmpty: '日志中暂无连接尝试。',
+      addressesEmpty: '日志中暂无地址。',
+      attemptsEmpty: '日志中暂无连接尝试。',
+      noNamesFrom: '此地址未使用过任何名称，只有非 Minecraft 连接。',
+      noAddressesFor: '日志中没有此名称的地址。',
+      noAttempts: '没有匹配的尝试。',
+      notInLog: '不在日志中。',
+      flaggedMark: '此名称未曾用过的地址',
+      nameLine: (profile, attempts, joins) => `尝试 ${num(attempts)} 次，加入 ${num(joins)} 次；${profile}`,
+      fromThisAddress: (attempts, joins) => `来自此地址：尝试 ${num(attempts)} 次，加入 ${num(joins)} 次`,
+      asThisName: (attempts, joins) => `使用此名称：尝试 ${num(attempts)} 次，加入 ${num(joins)} 次`,
+      moreNames: (n) => `另外 ${num(n)} 个`,
+      addressLine: (names, attempts) => `${names}；尝试 ${num(attempts)} 次`,
+      scansOnly: (n) => `${num(n)} 个非 Minecraft 连接`,
+      // A name's account type on this server, inside a sentence.
+      profiles: {
+        microsoft: 'Microsoft 账户',
+        none: '离线账户',
+        unknown: '类型未知的账户',
+        missing: '此服务器上没有账户',
+      },
+      about: (profile, isNew) => (isNew ? `${profile}，此名称未曾用过的地址` : profile),
+      // One attempt. address may be null: the log gives none for some refusals.
+      sentence: {
+        joined: (address, name, about) =>
+          `${address ? `位于 ${address} 的客户端` : '某客户端'}使用了名称 ${name}（${about}）并加入了游戏。`,
+        refused: (address, name, about, reason) =>
+          `${address ? `位于 ${address} 的客户端` : '某客户端'}使用了名称 ${name}（${about}）但被拒绝：${reason}。`,
+        disconnected: (address, name, about) =>
+          `${address ? `位于 ${address} 的客户端` : '某客户端'}使用了名称 ${name}（${about}），连接在登录过程中结束。`,
+      },
+      facts: {
+        profile: '账户',
+        attempts: '尝试',
+        joins: '加入',
+        refused: '被拒绝',
+        ended: '登录中断',
+        scans: '非 Minecraft',
+        names: '使用过的名称',
+        first: '首次出现',
+        last: '最近出现',
+        joinedFrom: '加入地址',
+      },
+      timesFrom: (address, n) => `${address}（${num(n)} 次）`,
+      noName: '无，只有非 Minecraft 连接',
+      ban: '封禁地址',
+      confirmBan: (address, joined) =>
+        `封禁 ${address}？无论使用什么名称，游戏都会拒绝来自该地址的所有连接，并断开从该地址连接的玩家。${joined.length ? `曾从该地址加入的名称：${list(joined)}。` : ''}`,
+      ipv6Note: '游戏的地址封禁只适用于 IPv4 地址。',
+      stoppedNote: '服务器停止时无法添加或解除封禁。',
+      updatingNote: '服务器正在更新。封禁操作会等待更新完成。',
+      bannedPlayers: '玩家',
+      bannedAddresses: '地址',
+      bansEmpty: '没有封禁。',
+      banFacts: (created, source, until) =>
+        `${created ? `封禁于 ${created}` : '已封禁'}${source ? `，来源：${source}` : ''}，${until ? `至 ${until}` : '永久'}`,
     },
 
     former: '以前的玩家',
@@ -486,6 +573,10 @@ export default {
     'name.taken': (a) => `${a.name} 也是某个 Microsoft 账户的名称。启动服务器后才能将其作为离线玩家添加。`,
     'whitelist.absent': (a) => `${a.name} 不在白名单中。`,
     'whitelist.present': (a) => `${a.name} 已在白名单中。`,
+    'address.invalid': (a) => `不是 IP 地址：${a.address}`,
+    'address.ipv6': '游戏的地址封禁只适用于 IPv4 地址。',
+    'address.alreadyBanned': (a) => `${a.address} 已被封禁。`,
+    'address.notBanned': (a) => `${a.address} 未被封禁。`,
     'server.stopped': '服务器未运行。',
     'action.unknown': '未知操作。',
     'file.write': (a) => `写入 ${a.file} 失败：${a.detail}`,

@@ -162,6 +162,19 @@ export default {
     verifyDetail:
       'Серверы аутентификации Mojang не подтвердили аккаунт: либо они недоступны, либо офлайн-игрок использует имя аккаунта Microsoft. Такого игрока можно добавить как офлайн-игрока.',
     addToWhitelist: (name) => `Добавить ${name} в белый список`,
+    attemptFrom: (address) => `Последняя попытка с адреса ${address}.`,
+    attemptNoAddress: 'В логе нет адреса этой попытки.',
+    offlineWarning: 'Офлайн-имя в белом списке достаётся тому, кто первым зарегистрирует его в EasyAuth.',
+    // A name's account type on this server, from the UUID the game's lists hold for it.
+    profileLine: {
+      microsoft: 'Аккаунт Microsoft на этом сервере.',
+      none: 'Офлайн-аккаунт на этом сервере.',
+      unknown: 'Аккаунт неизвестного типа на этом сервере.',
+      missing: 'Нет аккаунта на этом сервере.',
+    },
+    newAddress: (name) => `Попытка входа под именем ${name} с адреса, нового для этого имени`,
+    newAddressJoins: (n) => `Входов в игру: ${num(n)}.`,
+    newAddressRefused: (reasons) => `Отклонено: ${reasons}.`,
     unban: 'Разблокировать',
     down: 'Сервер неожиданно остановился',
     downDetail: 'Обычно причина в сбое или отключении питания. Последние строки лога есть на странице «Консоль».',
@@ -239,6 +252,8 @@ export default {
       signIn: (address) => `Вход в панель управления с ${address}`,
       signInFailed: (address) => `Неверный пароль панели управления с ${address}`,
       lockout: (address) => `Вход с ${address} заблокирован после нескольких неверных паролей`,
+      banIp: (address) => `Заблокирован адрес ${address}`,
+      pardonIp: (address) => `Разблокирован адрес ${address}`,
       console: (command) => `Команда консоли: ${command}`,
       startFailed: (problem) => `Не удалось запустить сервер из панели управления: ${problem}`,
       stopFailed: (problem) => `Не удалось остановить сервер из панели управления: ${problem}`,
@@ -250,6 +265,7 @@ export default {
 
   players: {
     title: 'Игроки',
+    views: { label: 'Вид', whitelist: 'Белый список', addresses: 'Адреса' },
     onWhitelist: (n) => `В белом списке: ${num(n)}`,
     whitelistOff: 'Белый список отключён: войти может любой игрок, знающий адрес',
     onlineNow: (n) => `Онлайн: ${num(n)}`,
@@ -323,6 +339,78 @@ export default {
       'player.ban': (name) => `Игрок ${name} заблокирован.`,
       'player.pardon': (name) => `Игрок ${name} разблокирован.`,
       'player.passwordCleared': (name) => `Пароль игрока ${name} сброшен. Новый пароль задаётся командой /register.`,
+      'address.banned': (address) => `Адрес ${address} заблокирован. Игра отклоняет все подключения с него.`,
+      'address.pardoned': (address) => `Адрес ${address} разблокирован.`,
+    },
+
+    // The address view: the names and addresses of the log's connection attempts, the attempts, and the bans. The
+    // log shows only the name a client gave: the texts say what a client did, never who it was.
+    addressView: {
+      names: 'Имена',
+      addresses: 'Адреса',
+      attempts: 'Попытки',
+      bans: 'Блокировки',
+      span: (names, addresses) => `В логе: имён ${num(names)}, адресов ${num(addresses)}`,
+      showAll: 'Показать все',
+      showAttempts: 'Показать попытки',
+      hint: 'Выбор имени или адреса сужает другой список.',
+      namesEmpty: 'В логе пока нет попыток подключения.',
+      addressesEmpty: 'В логе пока нет адресов.',
+      attemptsEmpty: 'В логе пока нет попыток подключения.',
+      noNamesFrom: 'С этого адреса не приходило ни одного имени, только подключения не по протоколу Minecraft.',
+      noAddressesFor: 'В логе нет адреса для этого имени.',
+      noAttempts: 'Подходящих попыток нет.',
+      notInLog: 'Нет в логе.',
+      flaggedMark: 'Адрес, новый для этого имени',
+      nameLine: (profile, attempts, joins) => `Попыток: ${num(attempts)}, входов: ${num(joins)}; ${profile}`,
+      fromThisAddress: (attempts, joins) => `С этого адреса: попыток ${num(attempts)}, входов ${num(joins)}`,
+      asThisName: (attempts, joins) => `Под этим именем: попыток ${num(attempts)}, входов ${num(joins)}`,
+      moreNames: (n) => `ещё ${num(n)}`,
+      addressLine: (names, attempts) => `${names}; попыток: ${num(attempts)}`,
+      scansOnly: (n) => `Подключений не по протоколу Minecraft: ${num(n)}`,
+      // A name's account type on this server, inside a sentence.
+      profiles: {
+        microsoft: 'аккаунт Microsoft',
+        none: 'офлайн-аккаунт',
+        unknown: 'аккаунт неизвестного типа',
+        missing: 'нет аккаунта на этом сервере',
+      },
+      about: (profile, isNew) => (isNew ? `${profile}, адрес новый для этого имени` : profile),
+      // One attempt. address may be null: the log gives none for some refusals.
+      sentence: {
+        joined: (address, name, about) =>
+          `${address ? `Клиент с адреса ${address}` : 'Клиент'} использовал имя ${name} (${about}) и вошёл в игру.`,
+        refused: (address, name, about, reason) =>
+          `${address ? `Клиент с адреса ${address}` : 'Клиент'} использовал имя ${name} (${about}) и был отклонён: ${reason}.`,
+        disconnected: (address, name, about) =>
+          `${address ? `Клиент с адреса ${address}` : 'Клиент'} использовал имя ${name} (${about}); соединение прервалось во время входа.`,
+      },
+      facts: {
+        profile: 'Аккаунт',
+        attempts: 'Попытки',
+        joins: 'Входы',
+        refused: 'Отклонено',
+        ended: 'Прервано при входе',
+        scans: 'Не Minecraft',
+        names: 'Использованные имена',
+        first: 'Впервые',
+        last: 'Последний раз',
+        joinedFrom: 'Входы с адресов',
+      },
+      timesFrom: (address, n) =>
+        `${address} (${num(n)} ${plural(n, { one: 'раз', few: 'раза', many: 'раз', other: 'раза' })})`,
+      noName: 'Нет, только подключения не по протоколу Minecraft',
+      ban: 'Заблокировать адрес',
+      confirmBan: (address, joined) =>
+        `Заблокировать ${address}? Игра будет отклонять все подключения с этого адреса под любым именем и отключит игроков, подключённых с него.${joined.length ? ` Имена, входившие с этого адреса: ${list(joined)}.` : ''}`,
+      ipv6Note: 'Блокировки адресов в игре действуют только для адресов IPv4.',
+      stoppedNote: 'Пока сервер остановлен, блокировки нельзя добавить или снять.',
+      updatingNote: 'Идёт обновление сервера. Блокировки ждут его завершения.',
+      bannedPlayers: 'Игроки',
+      bannedAddresses: 'Адреса',
+      bansEmpty: 'Блокировок нет.',
+      banFacts: (created, source, until) =>
+        `${created ? `Заблокирован: ${created}` : 'Заблокирован'}${source ? `, источник: ${source}` : ''}, ${until ? `до ${until}` : 'бессрочно'}`,
     },
 
     former: 'Бывшие игроки',
@@ -513,6 +601,10 @@ export default {
       `Имя ${a.name} также принадлежит аккаунту Microsoft. Добавить такого игрока как офлайн-игрока можно только при запущенном сервере.`,
     'whitelist.absent': (a) => `Игрока ${a.name} нет в белом списке.`,
     'whitelist.present': (a) => `Игрок ${a.name} уже в белом списке.`,
+    'address.invalid': (a) => `Это не IP-адрес: ${a.address}`,
+    'address.ipv6': 'Блокировки адресов в игре действуют только для адресов IPv4.',
+    'address.alreadyBanned': (a) => `Адрес ${a.address} уже заблокирован.`,
+    'address.notBanned': (a) => `Адрес ${a.address} не заблокирован.`,
     'server.stopped': 'Сервер не запущен.',
     'action.unknown': 'Неизвестное действие.',
     'file.write': (a) => `Не удалось записать ${a.file}: ${a.detail}`,

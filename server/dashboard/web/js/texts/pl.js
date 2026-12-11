@@ -161,6 +161,20 @@ export default {
     verifyDetail:
       'Serwery sesji Mojang nie zweryfikowały konta: są niedostępne albo gracz offline używa nazwy konta Microsoft. Takiego gracza można dodać jako gracza offline.',
     addToWhitelist: (name) => `Dodaj gracza ${name} do białej listy`,
+    attemptFrom: (address) => `Ostatnia próba z ${address}.`,
+    attemptNoAddress: 'Log nie podaje adresu tej próby.',
+    offlineWarning: 'Nazwa offline na białej liście należy do tego, kto pierwszy zarejestruje ją w EasyAuth.',
+    // A name's account type on this server, from the UUID the game's lists hold for it.
+    profileLine: {
+      microsoft: 'Konto Microsoft na tym serwerze.',
+      none: 'Konto offline na tym serwerze.',
+      unknown: 'Konto nieznanego typu na tym serwerze.',
+      missing: 'Brak konta na tym serwerze.',
+    },
+    newAddress: (name) => `Próba logowania jako ${name} z adresu nowego dla tej nazwy`,
+    newAddressJoins: (n) =>
+      `${num(n)} ${plural(n, { one: 'połączenie dołączyło', few: 'połączenia dołączyły', many: 'połączeń dołączyło', other: 'połączenia dołączyło' })} do gry.`,
+    newAddressRefused: (reasons) => `Odrzucono: ${reasons}.`,
     unban: 'Odblokuj',
     down: 'Serwer nieoczekiwanie się zatrzymał',
     downDetail:
@@ -235,6 +249,8 @@ export default {
       signIn: (address) => `Logowanie do panelu z ${address}`,
       signInFailed: (address) => `Błędne hasło panelu z ${address}`,
       lockout: (address) => `Logowanie z ${address} zablokowane po wielu błędnych hasłach`,
+      banIp: (address) => `Zablokowano adres ${address}`,
+      pardonIp: (address) => `Odblokowano adres ${address}`,
       console: (command) => `Polecenie konsoli: ${command}`,
       startFailed: (problem) => `Uruchomienie z panelu nie powiodło się: ${problem}`,
       stopFailed: (problem) => `Zatrzymanie z panelu nie powiodło się: ${problem}`,
@@ -246,6 +262,7 @@ export default {
 
   players: {
     title: 'Gracze',
+    views: { label: 'Widok', whitelist: 'Biała lista', addresses: 'Adresy' },
     onWhitelist: (n) => `${num(n)} na białej liście`,
     whitelistOff: 'Biała lista wyłączona: dołączyć może każdy gracz, który zna adres',
     onlineNow: (n) => `${num(n)} online`,
@@ -320,6 +337,82 @@ export default {
       'player.pardon': (name) => `Odblokowano gracza ${name}.`,
       'player.passwordCleared': (name) =>
         `Wyczyszczono hasło gracza ${name}. Nowe hasło ustawia się poleceniem /register.`,
+      'address.banned': (address) => `Zablokowano ${address}. Gra odrzuca każde połączenie z tego adresu.`,
+      'address.pardoned': (address) => `Odblokowano ${address}.`,
+    },
+
+    // The address view: the names and addresses of the log's connection attempts, the attempts, and the bans. The
+    // log shows only the name a client gave: the texts say what a client did, never who it was.
+    addressView: {
+      names: 'Nazwy',
+      addresses: 'Adresy',
+      attempts: 'Próby',
+      bans: 'Blokady',
+      span: (names, addresses) =>
+        `${num(names)} ${plural(names, { one: 'nazwa', few: 'nazwy', many: 'nazw', other: 'nazwy' })} z ${num(addresses)} ${plural(addresses, { one: 'adresu', few: 'adresów', many: 'adresów', other: 'adresu' })} w logu`,
+      showAll: 'Pokaż wszystko',
+      showAttempts: 'Pokaż próby',
+      hint: 'Wybór nazwy lub adresu zawęża drugą listę.',
+      namesEmpty: 'W logu nie ma jeszcze prób połączenia.',
+      addressesEmpty: 'W logu nie ma jeszcze adresów.',
+      attemptsEmpty: 'W logu nie ma jeszcze prób połączenia.',
+      noNamesFrom: 'Z tego adresu nie przyszła żadna nazwa, tylko połączenia spoza gry Minecraft.',
+      noAddressesFor: 'Log nie podaje adresu dla tej nazwy.',
+      noAttempts: 'Brak pasujących prób.',
+      notInLog: 'Brak w logu.',
+      flaggedMark: 'Adres nowy dla tej nazwy',
+      nameLine: (profile, attempts, joins) =>
+        `${num(attempts)} ${plural(attempts, { one: 'próba', few: 'próby', many: 'prób', other: 'próby' })}, ${num(joins)} ${plural(joins, { one: 'dołączenie', few: 'dołączenia', many: 'dołączeń', other: 'dołączenia' })}; ${profile}`,
+      fromThisAddress: (attempts, joins) =>
+        `Z tego adresu: ${num(attempts)} ${plural(attempts, { one: 'próba', few: 'próby', many: 'prób', other: 'próby' })}, ${num(joins)} ${plural(joins, { one: 'dołączenie', few: 'dołączenia', many: 'dołączeń', other: 'dołączenia' })}`,
+      asThisName: (attempts, joins) =>
+        `Pod tą nazwą: ${num(attempts)} ${plural(attempts, { one: 'próba', few: 'próby', many: 'prób', other: 'próby' })}, ${num(joins)} ${plural(joins, { one: 'dołączenie', few: 'dołączenia', many: 'dołączeń', other: 'dołączenia' })}`,
+      moreNames: (n) => `jeszcze ${num(n)}`,
+      addressLine: (names, attempts) => `${names}; ${num(attempts)} ${plural(attempts, { one: 'próba', few: 'próby', many: 'prób', other: 'próby' })}`,
+      scansOnly: (n) =>
+        `${num(n)} ${plural(n, { one: 'połączenie', few: 'połączenia', many: 'połączeń', other: 'połączenia' })} spoza gry Minecraft`,
+      // A name's account type on this server, inside a sentence.
+      profiles: {
+        microsoft: 'konto Microsoft',
+        none: 'konto offline',
+        unknown: 'konto nieznanego typu',
+        missing: 'brak konta na tym serwerze',
+      },
+      about: (profile, isNew) => (isNew ? `${profile}, adres nowy dla tej nazwy` : profile),
+      // One attempt. address may be null: the log gives none for some refusals.
+      sentence: {
+        joined: (address, name, about) =>
+          `${address ? `Klient z ${address}` : 'Klient'} użył nazwy ${name} (${about}) i dołączył do gry.`,
+        refused: (address, name, about, reason) =>
+          `${address ? `Klient z ${address}` : 'Klient'} użył nazwy ${name} (${about}) i został odrzucony: ${reason}.`,
+        disconnected: (address, name, about) =>
+          `${address ? `Klient z ${address}` : 'Klient'} użył nazwy ${name} (${about}); połączenie zakończyło się podczas logowania.`,
+      },
+      facts: {
+        profile: 'Konto',
+        attempts: 'Próby',
+        joins: 'Dołączenia',
+        refused: 'Odrzucone',
+        ended: 'Przerwane przy logowaniu',
+        scans: 'Spoza gry Minecraft',
+        names: 'Użyte nazwy',
+        first: 'Pierwszy raz',
+        last: 'Ostatni raz',
+        joinedFrom: 'Dołączenia z',
+      },
+      timesFrom: (address, n) => `${address} (${num(n)} ${plural(n, { one: 'raz', few: 'razy', many: 'razy', other: 'razy' })})`,
+      noName: 'Brak, tylko połączenia spoza gry Minecraft',
+      ban: 'Zablokuj adres',
+      confirmBan: (address, joined) =>
+        `Zablokować ${address}? Gra odrzuci każde połączenie z tego adresu, pod każdą nazwą, i rozłączy graczy połączonych z niego.${joined.length ? ` Nazwy, które z niego dołączały: ${list(joined)}.` : ''}`,
+      ipv6Note: 'Blokady adresów w grze dotyczą tylko adresów IPv4.',
+      stoppedNote: 'Przy zatrzymanym serwerze nie można dodawać ani zdejmować blokad.',
+      updatingNote: 'Trwa aktualizacja serwera. Blokady czekają na jej koniec.',
+      bannedPlayers: 'Gracze',
+      bannedAddresses: 'Adresy',
+      bansEmpty: 'Brak blokad.',
+      banFacts: (created, source, until) =>
+        `${created ? `Zablokowano ${created}` : 'Zablokowano'}${source ? ` (${source})` : ''}, ${until ? `do ${until}` : 'bez końca'}`,
     },
 
     former: 'Byli gracze',
@@ -512,6 +605,10 @@ export default {
       `${a.name} to także nazwa konta Microsoft. Uruchom serwer, aby dodać tego gracza jako gracza offline.`,
     'whitelist.absent': (a) => `Gracza ${a.name} nie ma na białej liście.`,
     'whitelist.present': (a) => `Gracz ${a.name} jest już na białej liście.`,
+    'address.invalid': (a) => `To nie jest adres IP: ${a.address}`,
+    'address.ipv6': 'Blokady adresów w grze dotyczą tylko adresów IPv4.',
+    'address.alreadyBanned': (a) => `Adres ${a.address} jest już zablokowany.`,
+    'address.notBanned': (a) => `Adres ${a.address} nie jest zablokowany.`,
     'server.stopped': 'Serwer nie działa.',
     'action.unknown': 'Nieznana akcja.',
     'file.write': (a) => `Nie udało się zapisać pliku ${a.file}: ${a.detail}`,

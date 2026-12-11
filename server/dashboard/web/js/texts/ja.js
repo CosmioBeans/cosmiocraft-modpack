@@ -152,6 +152,19 @@ export default {
     verifyDetail:
       'Mojang のセッションサーバーがアカウントを検証できませんでした。セッションサーバーが利用できないか、オフラインのプレイヤーが Microsoft アカウントと同じ名前を使用しています。このようなプレイヤーは、オフラインプレイヤーとして追加できます。',
     addToWhitelist: (name) => `${name} をホワイトリストに追加`,
+    attemptFrom: (address) => `最後の試行の接続元：${address}。`,
+    attemptNoAddress: 'この試行の接続元アドレスはログにありません。',
+    offlineWarning: 'ホワイトリストのオフラインの名前は、最初に EasyAuth で登録した人のものになります。',
+    // A name's account type on this server, from the UUID the game's lists hold for it.
+    profileLine: {
+      microsoft: 'このサーバーでは Microsoft アカウント。',
+      none: 'このサーバーではオフラインアカウント。',
+      unknown: 'このサーバーでは種類不明のアカウント。',
+      missing: 'このサーバーにアカウントなし。',
+    },
+    newAddress: (name) => `${name} として、この名前では初めてのアドレスからログイン試行`,
+    newAddressJoins: (n) => `${num(n)} 件の接続がゲームに参加しました。`,
+    newAddressRefused: (reasons) => `拒否の理由：${reasons}。`,
     unban: 'アクセス禁止を解除',
     down: 'サーバーが予期せず停止',
     downDetail: '主な原因はクラッシュまたは停電です。最後のログ行は「コンソール」ページにあります。',
@@ -220,6 +233,8 @@ export default {
       signIn: (address) => `${address} からダッシュボードにサインイン`,
       signInFailed: (address) => `${address} からのダッシュボードのパスワードが不正`,
       lockout: (address) => `パスワードの誤りが続いたため ${address} からのサインインをロック`,
+      banIp: (address) => `アドレス ${address} をアクセス禁止`,
+      pardonIp: (address) => `アドレス ${address} のアクセス禁止を解除`,
       console: (command) => `コンソールコマンド：${command}`,
       startFailed: (problem) => `ダッシュボードからの起動に失敗しました：${problem}`,
       stopFailed: (problem) => `ダッシュボードからの停止に失敗しました：${problem}`,
@@ -231,6 +246,7 @@ export default {
 
   players: {
     title: 'プレイヤー',
+    views: { label: '表示', whitelist: 'ホワイトリスト', addresses: 'アドレス' },
     onWhitelist: (n) => `ホワイトリスト：${num(n)} 人`,
     whitelistOff: 'ホワイトリスト無効：アドレスを知っているプレイヤーは誰でも参加可能',
     onlineNow: (n) => `オンライン：${num(n)} 人`,
@@ -304,6 +320,78 @@ export default {
       'player.pardon': (name) => `${name} のアクセス禁止を解除しました。`,
       'player.passwordCleared': (name) =>
         `${name} のパスワードを消去しました。新しいパスワードは /register で設定します。`,
+      'address.banned': (address) =>
+        `${address} をアクセス禁止にしました。このアドレスからの接続はすべて拒否されます。`,
+      'address.pardoned': (address) => `${address} のアクセス禁止を解除しました。`,
+    },
+
+    // The address view: the names and addresses of the log's connection attempts, the attempts, and the bans. The
+    // log shows only the name a client gave: the texts say what a client did, never who it was.
+    addressView: {
+      names: '名前',
+      addresses: 'アドレス',
+      attempts: '試行',
+      bans: 'アクセス禁止',
+      span: (names, addresses) => `ログ内の名前 ${num(names)} 件、アドレス ${num(addresses)} 件`,
+      showAll: 'すべて表示',
+      showAttempts: '試行を表示',
+      hint: '名前またはアドレスを選ぶと、もう一方のリストが絞り込まれます。',
+      namesEmpty: 'ログに接続の試行はまだありません。',
+      addressesEmpty: 'ログにアドレスはまだありません。',
+      attemptsEmpty: 'ログに接続の試行はまだありません。',
+      noNamesFrom: 'このアドレスから名前は届いていません。Minecraft 以外の接続のみです。',
+      noAddressesFor: 'この名前のアドレスはログにありません。',
+      noAttempts: '該当する試行はありません。',
+      notInLog: 'ログになし。',
+      flaggedMark: 'この名前では初めてのアドレス',
+      nameLine: (profile, attempts, joins) => `試行 ${num(attempts)} 回、参加 ${num(joins)} 回、${profile}`,
+      fromThisAddress: (attempts, joins) => `このアドレスから：試行 ${num(attempts)} 回、参加 ${num(joins)} 回`,
+      asThisName: (attempts, joins) => `この名前で：試行 ${num(attempts)} 回、参加 ${num(joins)} 回`,
+      moreNames: (n) => `ほか ${num(n)} 件`,
+      addressLine: (names, attempts) => `${names}、試行 ${num(attempts)} 回`,
+      scansOnly: (n) => `Minecraft 以外の接続 ${num(n)} 件`,
+      // A name's account type on this server, inside a sentence.
+      profiles: {
+        microsoft: 'Microsoft アカウント',
+        none: 'オフラインアカウント',
+        unknown: '種類不明のアカウント',
+        missing: 'このサーバーにアカウントなし',
+      },
+      about: (profile, isNew) => (isNew ? `${profile}、この名前では初めてのアドレス` : profile),
+      // One attempt. address may be null: the log gives none for some refusals.
+      sentence: {
+        joined: (address, name, about) =>
+          `${address ? `${address} のクライアント` : 'クライアント'}が名前 ${name}（${about}）を使用し、ゲームに参加しました。`,
+        refused: (address, name, about, reason) =>
+          `${address ? `${address} のクライアント` : 'クライアント'}が名前 ${name}（${about}）を使用し、拒否されました：${reason}。`,
+        disconnected: (address, name, about) =>
+          `${address ? `${address} のクライアント` : 'クライアント'}が名前 ${name}（${about}）を使用し、ログイン中に接続が終了しました。`,
+      },
+      facts: {
+        profile: 'アカウント',
+        attempts: '試行',
+        joins: '参加',
+        refused: '拒否',
+        ended: 'ログイン中に終了',
+        scans: 'Minecraft 以外',
+        names: '使用された名前',
+        first: '初回',
+        last: '最終',
+        joinedFrom: '参加元',
+      },
+      timesFrom: (address, n) => `${address}（${num(n)} 回）`,
+      noName: 'なし（Minecraft 以外の接続のみ）',
+      ban: 'アドレスをアクセス禁止',
+      confirmBan: (address, joined) =>
+        `${address} をアクセス禁止にしますか？名前を問わず、このアドレスからの接続はすべて拒否され、このアドレスから接続中のプレイヤーは切断されます。${joined.length ? `このアドレスから参加したことのある名前：${list(joined)}。` : ''}`,
+      ipv6Note: 'ゲームのアドレスのアクセス禁止は IPv4 アドレスにのみ適用されます。',
+      stoppedNote: 'サーバーの停止中は、アクセス禁止の追加も解除もできません。',
+      updatingNote: 'サーバーのアップデート中です。アクセス禁止の操作は完了を待ちます。',
+      bannedPlayers: 'プレイヤー',
+      bannedAddresses: 'アドレス',
+      bansEmpty: 'アクセス禁止はありません。',
+      banFacts: (created, source, until) =>
+        `${created ? `${created} にアクセス禁止` : 'アクセス禁止'}${source ? `（${source}）` : ''}、${until ? `${until} まで` : '期限なし'}`,
     },
 
     former: '以前のプレイヤー',
@@ -487,6 +575,10 @@ export default {
       `${a.name} は Microsoft アカウントの名前でもあります。オフラインプレイヤーとして追加するには、サーバーを起動します。`,
     'whitelist.absent': (a) => `${a.name} はホワイトリストにありません。`,
     'whitelist.present': (a) => `${a.name} はすでにホワイトリストにあります。`,
+    'address.invalid': (a) => `IP アドレスではありません：${a.address}`,
+    'address.ipv6': 'ゲームのアドレスのアクセス禁止は IPv4 アドレスにのみ適用されます。',
+    'address.alreadyBanned': (a) => `${a.address} はすでにアクセス禁止です。`,
+    'address.notBanned': (a) => `${a.address} はアクセス禁止ではありません。`,
     'server.stopped': 'サーバーは実行されていません。',
     'action.unknown': '不明な操作です。',
     'file.write': (a) => `${a.file} の書き込みに失敗しました：${a.detail}`,
