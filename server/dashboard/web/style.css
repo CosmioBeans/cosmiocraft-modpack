@@ -1035,6 +1035,192 @@ details[open] summary {
   margin-bottom: 10px;
 }
 
+/* The address view: names, addresses, and the attempts with the bans under them. Three columns on a wide window;
+ * two when narrower, the names over the addresses; one under 980px, where the page scrolls. */
+.columns.access {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 2fr) minmax(0, 3fr);
+  grid-template-areas: 'names addresses attempts';
+}
+
+.access .names-column {
+  grid-area: names;
+}
+
+.access .addresses-column {
+  grid-area: addresses;
+}
+
+.access .attempts-column {
+  grid-area: attempts;
+}
+
+/* The bans leave most of the column to the attempts. */
+.access .attempts-column .panel.short .panel-body {
+  max-height: 220px;
+}
+
+@media (max-width: 1400px) {
+  .columns.access {
+    grid-template-rows: repeat(2, minmax(200px, 1fr));
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    grid-template-areas:
+      'names attempts'
+      'addresses attempts';
+  }
+
+  .access .names-column .panel.grow,
+  .access .addresses-column .panel.grow {
+    min-height: 200px;
+  }
+}
+
+@media (max-width: 980px) {
+  .columns.access {
+    grid-template-rows: none;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'names'
+      'addresses'
+      'attempts';
+  }
+
+  /* One under the other, each list only as tall as its rows, up to half the window. */
+  .access .panel.grow .panel-body {
+    height: auto;
+    max-height: 50vh;
+  }
+}
+
+/* A row that selects: the whole row is the button; the selected one keeps the hover colour and an accent edge. */
+.picks > li {
+  padding: 0;
+}
+
+.pick {
+  display: grid;
+  grid-template-columns: 8px minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 2px 12px;
+  width: 100%;
+  padding: 10px 16px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pick:hover,
+.pick[aria-pressed='true'] {
+  background: var(--row-hover);
+}
+
+.pick[aria-pressed='true'] {
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.pick-main {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.pick-main .mono {
+  font-weight: 500;
+}
+
+.pick-main .tag {
+  margin-left: 8px;
+}
+
+.pick-side {
+  color: var(--text-3);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.pick-sub {
+  grid-column: 2 / 4;
+  color: var(--text-2);
+  font-size: 14px;
+}
+
+/* The selected name or address: its facts and actions above the attempts. */
+.selection {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.selection-title {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.selection-title.mono {
+  font-weight: 500;
+}
+
+.selection .message {
+  margin-top: 0;
+}
+
+/* An attempt from an address its name never joined from. */
+.entries .flagged .text {
+  color: var(--warn);
+}
+
+.bans > li {
+  display: grid;
+  grid-template-columns: 8px minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 4px 12px;
+}
+
+.bans > li.group {
+  display: block;
+  padding-bottom: 6px;
+  color: var(--text-3);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.bans .who {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.bans .who.mono {
+  font-weight: 500;
+}
+
+.bans > li > .quiet {
+  grid-row: 2;
+  grid-column: 2 / 4;
+  font-size: 14px;
+}
+
+.bans > li > .row-action {
+  grid-row: 1;
+  grid-column: 3;
+}
+
+.warn-text {
+  color: var(--warn);
+}
+
+/* Beside the logbook's "Add to the whitelist": the attempt's address and profile, and the warning on a line of its
+ * own. */
+.need .actions > .need-detail {
+  margin-top: 0;
+}
+
+.need .actions > .warn-text {
+  flex-basis: 100%;
+}
+
 /* ---- console -------------------------------------------------------------------------------------------------- */
 
 .console-page .panel.grow {

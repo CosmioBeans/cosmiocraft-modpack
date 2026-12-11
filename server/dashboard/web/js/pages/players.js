@@ -1,35 +1,118 @@
-// Players: adding players to the whitelist, the whitelist with each player's status and actions, former players, and
-// quest progress by party. The page fits the window: the whitelist and the quest progress take the height left and
-// scroll inside their frames.
+// Players, in two views. The whitelist view: adding players to the whitelist, the whitelist with each player's status
+// and actions, former players, and quest progress by party. The address view (addresses.js): every name and address
+// in the log's connection attempts, and the game's bans. The page fits the window: in each view the long lists take
+// the height left and scroll inside their frames.
+//
+// The view and its selection are in the page's address: #/players, #/players/addresses, and
+// #/players/addresses/name/<name>/address/<address> (either part may be left out), so a link can open them.
 import { get, post } from '../api.js';
 import {
   h, fill, sq, button, link, code, words, action, confirmInPlace, pageHead, panel, note, errorText, showEmpty, loader, coalesce,
 } from '../ui.js';
-import { t } from '../i18n.js';
+import { t, language } from '../i18n.js';
 import { ago, when, played, distance, number } from '../format.js';
 import { placeName, doneText } from './logbook.js';
+import { showAddresses } from './addresses.js';
 
 const NAME = /^[A-Za-z0-9_]{3,16}$/;
+/** Join addresses shown in a player's details; the rest are counted. */
+const JOINED_FROM = 3;
+
+/** The page's address for a view and selection. */
+function playersHash(view, { name = null, address = null } = {}) {
+  if (view !== 'addresses') return '#/players';
+  let out = '#/players/addresses';
+  if (name) out += `/name/${encodeURIComponent(name)}`;
+  if (address) out += `/address/${encodeURIComponent(address)}`;
+  return out;
+}
+
+function readHash() {
+  const parts = location.hash.replace(/^#\/?/, '').split('/');
+  if (parts[1] !== 'addresses') return { view: 'whitelist', selected: {} };
+  const selected = {};
+  for (let i = 2; i + 1 < parts.length; i += 2) {
+    let value;
+    try {
+      value = decodeURIComponent(parts[i + 1]);
+    } catch {
+      continue;
+    }
+    if (parts[i] === 'name' || parts[i] === 'address') selected[parts[i]] = value;
+  }
+  return { view: 'addresses', selected };
+}
 
 export async function show(main, ctx) {
   const P = t.players;
   const head = pageHead(P.title);
+  const status = h('div', { class: 'page-status' });
+  const page = h('div', { class: 'page fit' }, head.el, status);
+  fill(main, page);
+
+  const views = ['whitelist', 'addresses'];
+  const viewButtons = views.map((v) => h('button', {
+    type: 'button',
+    class: 'segment',
+    'data-view': v,
+    onclick: () => openView(v, {}),
+  }, P.views[v]));
+  fill(head.actions, h('div', { class: 'segments', role: 'group', 'aria-label': P.views.label }, viewButtons));
+
+  let columns = null;
+  let leaveView = null;
+
+  /** Shows a view in place of the other: a new set of columns, the page's address kept in step. */
+  async function openView(view, selected) {
+    leaveView?.();
+    leaveView = null;
+    for (const b of viewButtons) b.setAttribute('aria-pressed', b.dataset.view === view ? 'true' : 'false');
+    history.replaceState(null, '', playersHash(view, selected));
+    fill(head.meta);
+    fill(status);
+    const next = h('div', { class: view === 'addresses' ? 'columns access' : 'columns' });
+    if (columns) columns.replaceWith(next);
+    else page.append(next);
+    columns = next;
+    if (view === 'addresses') {
+      leaveView = showAddresses({
+        columns, head, status, ctx, selected,
+        onSelect: (name, address) => history.replaceState(null, '', playersHash('addresses', { name, address })),
+      });
+    } else {
+      leaveView = await showWhitelist({
+        into: columns, head, status, ctx,
+        showAttempts: (name) => openView('addresses', { name }),
+      });
+    }
+  }
+
+  const start = readHash();
+  await openView(start.view, start.selected);
+  return () => {
+    leaveView?.();
+    leaveView = null;
+  };
+}
+
+/** The whitelist view, drawn into `into`; returns the function that ends it. */
+async function showWhitelist({ into, head, status, ctx, showAttempts }) {
+  const P = t.players;
   const add = panel(P.add);
   const list = panel(P.whitelist, { size: 'grow', flush: true });
   const others = panel(P.former, { size: 'short', flush: true });
   const quests = panel(P.quests, { size: 'grow', flush: true });
-  const status = h('div', { class: 'page-status' });
   others.hidden = true;
-  fill(main, h('div', { class: 'page fit' }, head.el, status,
-    h('div', { class: 'columns' },
-      h('div', { class: 'column' }, add, list),
-      h('div', { class: 'column' }, others, quests))));
+  fill(into,
+    h('div', { class: 'column' }, add, list),
+    h('div', { class: 'column' }, others, quests));
 
   let data = null;
   const open = new Set();
 
   const load = loader({
-    source: () => get('players'),
+    // The page's language, for the quest book's titles.
+    source: () => get(`players?lang=${encodeURIComponent(language)}`),
     draw: (d) => {
       data = d;
       draw();
@@ -179,6 +262,12 @@ export async function show(main, ctx) {
       if (p.banned.expiresAt) ban.push(P.banUntil(when(p.banned.expiresAt)));
       stats.push([P.banEntry, ban.length ? ban.join('. ') : P.banned]);
     }
+    if (p.joinedFrom?.length) {
+      const shown = p.joinedFrom.slice(0, JOINED_FROM);
+      if (p.joinedFrom.length > JOINED_FROM) shown.push(t.logbook.andMore(p.joinedFrom.length - JOINED_FROM));
+      stats.push([P.addressView.facts.joinedFrom, [t.common.list(shown), ' ',
+        link(P.addressView.showAttempts, () => showAttempts(p.name))]]);
+    }
     box.append(stats.length
       ? h('dl', { class: 'stats' }, stats.map(([k, v]) => h('div', null, h('dt', null, k), h('dd', null, v))))
       : h('p', { class: 'faint' }, P.noStats));
@@ -319,4 +408,3 @@ export async function show(main, ctx) {
     soon.cancel();
   };
 }
-
