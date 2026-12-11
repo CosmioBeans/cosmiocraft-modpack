@@ -506,7 +506,7 @@ User=$RUN_USER
 Group=$group
 # Not the server folder: the updater takes a Java program working there for the server itself.
 WorkingDirectory=$TOOL/dashboard
-ExecStart="$JAVA" -jar "$jar" run --server "$SERVER_DIR"
+ExecStart="$JAVA" -Xmx256m -jar "$jar" run --server "$SERVER_DIR"
 Restart=on-failure
 RestartSec=10
 # Java ends with 143 when systemd stops it: a normal stop, not a failure.
