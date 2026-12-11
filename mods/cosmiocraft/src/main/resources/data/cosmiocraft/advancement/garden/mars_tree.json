@@ -1,0 +1,79 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "northstar"
+    },
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "biomesoplenty"
+    }
+  ],
+  "parent": "cosmiocraft:mission/mars",
+  "display": {
+    "icon": {
+      "id": "biomesoplenty:jacaranda_sapling"
+    },
+    "title": {
+      "translate": "advancement.cosmiocraft.garden.mars_tree.title"
+    },
+    "description": {
+      "translate": "advancement.cosmiocraft.garden.mars_tree.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "on_grown_tree": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "dimension": "northstar:mars"
+              }
+            }
+          },
+          {
+            "condition": "minecraft:location_check",
+            "offsetY": -1,
+            "predicate": {
+              "block": {
+                "blocks": [
+                  "biomesoplenty:cypress_leaves",
+                  "biomesoplenty:dead_leaves",
+                  "biomesoplenty:empyreal_leaves",
+                  "biomesoplenty:fir_leaves",
+                  "biomesoplenty:flowering_oak_leaves",
+                  "biomesoplenty:hellbark_leaves",
+                  "biomesoplenty:jacaranda_leaves",
+                  "biomesoplenty:magic_leaves",
+                  "biomesoplenty:mahogany_leaves",
+                  "biomesoplenty:orange_maple_leaves",
+                  "biomesoplenty:origin_leaves",
+                  "biomesoplenty:palm_leaves",
+                  "biomesoplenty:pine_leaves",
+                  "biomesoplenty:rainbow_birch_leaves",
+                  "biomesoplenty:red_maple_leaves",
+                  "biomesoplenty:redwood_leaves",
+                  "biomesoplenty:snowblossom_leaves",
+                  "biomesoplenty:umbran_leaves",
+                  "biomesoplenty:willow_leaves",
+                  "biomesoplenty:yellow_maple_leaves"
+                ],
+                "state": {
+                  "persistent": "false"
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

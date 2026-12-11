@@ -1,0 +1,40 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "northstar"
+    }
+  ],
+  "parent": "cosmiocraft:mission/mercury",
+  "display": {
+    "icon": {
+      "id": "northstar:tungsten_ingot"
+    },
+    "title": {
+      "translate": "advancement.cosmiocraft.mission.tungsten.title"
+    },
+    "description": {
+      "translate": "advancement.cosmiocraft.mission.tungsten.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "has_tungsten": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "northstar:raw_tungsten_ore",
+              "northstar:crushed_raw_tungsten",
+              "northstar:tungsten_ingot"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}
