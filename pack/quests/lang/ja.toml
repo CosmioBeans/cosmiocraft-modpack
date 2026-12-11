@@ -1,0 +1,3218 @@
+# The quest book in Japanese (ja_jp). Plain explanatory statements in the plain form (常体) that never address the
+# reader (no あなた, no ～してください, no ～しよう). Item, block and mob names as the game shows them in Japanese;
+# names the game has only in English stay in English. tools/build-quests.py explains the format; a text left out
+# shows in English.
+#
+# Terms: quest: クエスト ... quest book: クエストの本 ... chapter: チャプター ... party: パーティー ... reward: 報酬
+#   claim (a reward): 受け取る ... submit (items): 送信 ... loot: 戦利品 ... boss: ボス ... mob: モブ
+#   advancement: 進捗 ... dungeon: ダンジョン ... bounty (Bountiful): 依頼 (its blocks and items keep the English
+#   names the game shows: Bounty Board, Decree) ... claim (land): 保護 ... supply run: 納品 ... waypoint: ウェイポイント
+
+title = "CosmioCraft"
+
+[group]
+start = "はじめに"
+survival = "サバイバル"
+home = "家での暮らし"
+exploration = "探検"
+dimensions = "別の世界"
+mods = "大型Mod"
+ongoing = "やることは尽きない"
+
+
+[chapter.welcome]
+title = "ようこそ"
+subtitle = "まずはここから：本、パーティー、パックの便利機能の使い方"
+
+[quest.welcome.welcome]
+title = "CosmioCraftへようこそ"
+subtitle = "最初に読む"
+text = [
+  "この本はパック全体を案内する。どのModにもチャプターか、いくつかのクエストがある。",
+  "Alt+J、またはインベントリにある本のボタンで開く。",
+  "",
+  "クエストは条件を満たすと自動で達成になる。あとは報酬をクリックして受け取る。",
+  "進行状況はパーティーで共有され、報酬はプレイヤーそれぞれが受け取る。",
+  "「やることは尽きない」のチャプターは、何度でも繰り返し挑戦できる。",
+]
+check = "読了"
+
+[quest.welcome.party]
+title = "パーティーに参加"
+text = [
+  "パーティー画面（Alt+'、または/ftbteams）でパーティーを作るか、既存のパーティーに参加する。",
+  "パーティーはクエストの進行状況を共有し、保護したチャンクでメンバー全員の建築を守る。",
+]
+check = "パーティーに参加済み（またはソロでプレイ）"
+
+[quest.welcome.claim]
+title = "拠点の保護"
+text = [
+  "'キーで保護メニューが開く。ワールドマップ（M）から直接チャンクを保護することもできる。",
+  "保護されたチャンクで建築したりチェストを開けたりできるのは、保護した本人とそのパーティーだけ。",
+]
+check = "拠点周辺のチャンクを保護済み"
+
+[quest.welcome.map]
+title = "道しるべ"
+text = [
+  "Mでワールドマップが開く。Uでウェイポイントの一覧、Alt+Uで新しいウェイポイントを作成する。",
+  "拠点にウェイポイントを置いておけば、いつでも家に帰れる。",
+]
+check = "拠点にウェイポイントを設定済み"
+
+[quest.welcome.look_it_up]
+title = "調べもの"
+text = [
+  "インベントリの横にあるアイテム一覧がJEI。アイテムにカーソルを合わせてRでレシピ、Uで使い道を表示する。",
+  "Jadeは見ているブロックやモブの名前を表示する。AppleSkinは食べ物ごとの満腹度の回復量を表示する。",
+  "エンチャントの本にカーソルを合わせると、各エンチャントの効果が読める。",
+]
+check = "レシピを確認済み"
+
+[quest.welcome.talk]
+title = "声であいさつ"
+text = [
+  "近距離ボイスチャット：Zを押している間だけ話せる。Vでボイスメニューが開き、Nでミュートになる。",
+  "Xを軽く押すと、その場所をピンで仲間に知らせる。Xを長押しするとピンホイールが開く。",
+]
+check = "仲間と会話済み（またはピンを送信済み）"
+
+[quest.welcome.emotes]
+title = "手を振ってあいさつ"
+text = [
+  "Emotecraftのエモートホイールで、周りの全員に見えるエモートができる。キーは設定 > 操作設定にある。",
+  "Quarkにも、チャット画面のボタンから使えるエモートがいくつかある。",
+]
+check = "誰かに手を振った"
+
+[quest.welcome.carry]
+title = "Carry On"
+text = [
+  "両手を空にしてスニークしながらチェスト（または小さな動物）を右クリックすると、中身ごと持ち上げられる。",
+  "もう一度右クリックで下ろす。これで引っ越しがずっと楽になる。",
+]
+check = "中身入りのチェストを運んだ"
+
+[quest.welcome.timber]
+title = "木をまるごと伐採"
+text = [
+  "木の一番下の原木を切ると、木全体が一度に倒れる。",
+  "スニークしながら切ると、原木を1つだけ取れる。",
+]
+
+[quest.welcome.veinmine]
+title = "鉱脈ごと採掘"
+text = [
+  "ツルハシにVeinmineのエンチャントを付ける。エンチャントテーブル、司書の村人、戦利品から手に入る。",
+  "すると、鉱石を1つ壊すだけで鉱脈全体が壊れる。",
+]
+check = "ツルハシにVeinmineを付与済み"
+
+
+[chapter.stone_age]
+title = "最初の日々"
+subtitle = "素手で木を殴るところからダイヤモンドまで"
+
+[quest.stone_age.wood]
+title = "木材と作業台"
+text = "原木から板材、板材から作業台ができる。すべてはここから始まる。"
+
+[quest.stone_age.stone_tools]
+title = "石器時代"
+text = "木のツルハシを石のツルハシに持ち替える。"
+
+[quest.stone_age.bed]
+title = "ひと眠り"
+text = "羊毛3個と板材3個でベッドができる。寝るとリスポーン地点が設定され、夜を飛ばせる。"
+
+[quest.stone_age.torches]
+title = "道を照らす"
+text = "モンスターは暗い場所に湧く。石炭（または木炭）と棒で松明ができる。"
+
+[quest.stone_age.iron]
+title = "金属を手に入れる"
+text = "かまどで鉄の原石を製錬する。"
+
+[quest.stone_age.iron_tools]
+title = "鉄のツルハシで決まり"
+
+[quest.stone_age.armor]
+title = "装備を整える"
+text = "鉄の防具ならどの部位でもよい。"
+
+[quest.stone_age.shield]
+title = "守りを固める"
+text = "盾は矢やクリーパーの爆発を防ぎ、剣の一撃もほとんど受け止める。"
+
+[quest.stone_age.bucket]
+title = "ホットスタッフ"
+text = "バケツに溶岩を汲む。何日も持つ燃料にも、堀にもなる。"
+
+[quest.stone_age.obsidian]
+title = "アイス・バケツ・チャレンジ"
+text = "溶岩源に水をかけると黒曜石ができる。ネザーポータルには10個必要。"
+
+[quest.stone_age.diamonds]
+title = "ダイヤモンド"
+text = "深く掘る。ダイヤモンドは海面よりずっと下で最もよく見つかる。"
+
+[quest.stone_age.enchant]
+title = "エンチャントの使い手"
+text = "エンチャントテーブルには本、ダイヤモンド、黒曜石が必要。周りを本棚で囲むと、より良いエンチャントが出る。"
+
+[quest.stone_age.diamond_gear]
+title = "ダイヤモンドで私を覆って"
+text = "ダイヤモンドの防具ならどの部位でもよい。これで外の世界に挑む準備は整った。"
+loot_title = "鍛冶屋の木箱"
+
+
+[chapter.farming_food]
+title = "農業と食べ物"
+subtitle = "作物、動物、Farmer's Delightの料理"
+
+[quest.farming_food.seeds]
+title = "種だらけの場所"
+text = "何かの種を植える。先に水のそばの土をクワで耕しておく。"
+
+[quest.farming_food.bread]
+title = "毎日のパン"
+
+[quest.farming_food.breed]
+title = "コウノトリの贈り物"
+text = "2匹の動物に好物を与えて繁殖させる。"
+
+[quest.farming_food.fish]
+title = "生臭い仕事"
+text = "釣竿で魚を釣る。"
+
+[quest.farming_food.honey]
+title = "秘蜜の晩餐会"
+text = "巣の下で焚き火を焚いてミツバチをおとなしくさせ、ハチミツかハニカムを集める。"
+
+[quest.farming_food.wild_crops]
+title = "野生の作物"
+text = [
+  "Farmer's Delightでは、野生のキャベツ、トマト、タマネギ、稲が世界のあちこちに生えている。",
+  "壊すと植えられる種が手に入る。",
+]
+
+[quest.farming_food.knife]
+title = "よく切れるナイフ"
+text = "ナイフで草を刈ると藁が取れ、食材を切り分けることもできる。"
+
+[quest.farming_food.cutting_board]
+title = "下ごしらえ"
+text = "まな板に食材を置き、ナイフで切る。"
+
+[quest.farming_food.straw]
+title = "藁の収穫"
+text = "背の高い草や小麦をナイフで刈ると藁が手に入る。"
+
+[quest.farming_food.cooking_pot]
+title = "ぐつぐつ煮込む"
+text = "鍋ではスープやシチュー、料理が作れる。焚き火やコンロなどの熱源の上に置く。"
+
+[quest.farming_food.skillet]
+title = "ジュージュー"
+text = "フライパンは熱源の上で調理ができ、武器としてもなかなか使える。"
+
+[quest.farming_food.rice]
+title = "水田"
+text = "稲は浅い水の中で育つ。"
+
+[quest.farming_food.tomato_rope]
+title = "ロープを登る"
+text = "トマトは真上に張ったロープを伝って伸びる。ロープで育ったトマトを収穫する。"
+
+[quest.farming_food.compost]
+title = "肥沃な土"
+text = "有機コンポストは時間をかけて肥沃な土に変わり、その上の作物の成長を早める。"
+
+[quest.farming_food.colonies]
+title = "群生するキノコ"
+text = "肥沃な土にキノコを植えると、収穫できる群生したキノコに育つ。"
+
+[quest.farming_food.nourishing]
+title = "ほっとする料理"
+text = "「栄養」の効果が付く料理を食べる。"
+
+[quest.farming_food.feast]
+title = "みんなでごちそう"
+text = "ごちそう（ローストチキンやハニーグレイズドハムなど）を置いて、みんなで分け合う。"
+
+[quest.farming_food.all_crops]
+title = "園芸名人"
+text = "Farmer's Delightにあるすべての作物を植える。"
+
+[quest.farming_food.master_chef]
+title = "マスターシェフ"
+text = "Farmer's Delightのすべての料理を食べる。"
+
+[quest.farming_food.balanced_diet]
+title = "バランスの取れた食事"
+text = "食べられるものをすべて食べる。そう、クモの目も。"
+
+[quest.farming_food.rd_cotton]
+title = "綿花"
+text = [
+  "Rustic Delightは綿花、パプリカ、コーヒーを追加する。",
+  "野生の綿花は森林に生える。綿花1個で糸、3個で紙、4個でキャンバスがクラフトできる。",
+]
+
+[quest.farming_food.rd_peppers]
+title = "パプリカ"
+text = [
+  "野生のパプリカはジャングルに3種類生えている。",
+  "パプリカの種からはピーマン、黄パプリカ、赤パプリカ、ペールパプリカの種からはオレンジパプリカ、ピンクパプリカ、白パプリカ、ダークパプリカの種からは黒パプリカ、青パプリカ、紫パプリカが育つ。",
+]
+
+[quest.farming_food.rd_coffee_beans]
+title = "コーヒー豆"
+text = "野生のコーヒーはジャングルに生える。コーヒー豆はそのまま植えられる。"
+
+
+[chapter.building]
+title = "建築"
+subtitle = "ブロック、配色、自分らしい家づくり"
+
+[quest.building.stone_bricks]
+title = "しっかりした壁"
+text = "丸石を製錬して石にし、石レンガをクラフトする。"
+
+[quest.building.glass]
+title = "光を取り込む"
+
+[quest.building.bricks]
+title = "レンガ積み"
+text = "河川や沼地で取れる粘土を焼いて、レンガにする。"
+
+[quest.building.lanterns]
+title = "ランタン"
+
+[quest.building.scaffolding]
+title = "上へ上へ"
+text = "足場は竹と糸で作る。高く積み上げたあと、一番下を壊すと全部まとめて崩れる。"
+
+[quest.building.copper]
+title = "銅の屋根"
+text = "銅は時間がたつと緑色に変わる。ハニカムで錆止めすると、今の色のまま保てる。"
+
+[quest.building.terracotta]
+title = "彩釉テラコッタ"
+
+[quest.building.exotic_wood]
+title = "珍しい木材"
+text = [
+  "Biomes O' Plentyの木からは新しい木材が取れる：モミ、セコイア、カエデ、ジャカランダ、ヤナギ、マホガニーなど。",
+  "一番見つけやすいのはモミで、針葉樹林に生えている。",
+]
+
+[quest.building.bop_flowers]
+title = "フラワーボックス"
+text = "Biomes O' Plentyの花には、バニラにない色がそろっている。"
+
+[quest.building.kitchen]
+title = "本格的なキッチン"
+text = "Farmer's Delightの戸棚、コンロ、キャンバスのカーペット。"
+
+[quest.building.sherds]
+title = "丁寧な修復作業"
+text = "怪しげな砂や怪しげな砂利をブラシで掘って壺の欠片を集め、欠片4つで飾り壺を作る。"
+
+[quest.building.chiselled_books]
+title = "本は力なり"
+text = "模様入りの本棚の信号をレッドストーンコンパレーターで読み取る。"
+
+[quest.building.home]
+title = "楽しい我が家"
+text = [
+  "パーティー全員が完成と認める家を建てる：ベッド、収納、キッチン、畑。",
+  "完成したら、みんなでこのクエストを達成にする。",
+]
+check = "パーティーの家が完成"
+
+
+[chapter.storage_travel]
+title = "収納と移動"
+subtitle = "リュック、転移ポイント、あちこちへの移動手段"
+
+[quest.storage_travel.chests]
+title = "しまう場所"
+
+[quest.storage_travel.backpack]
+title = "リュック"
+text = [
+  "Sophisticated Backpacksのリュック：背負っても手に持ってもよい。Bで開く。",
+  "機能アイテムは、側面に並んだスロットに入れる。",
+]
+
+[quest.storage_travel.upgrade_base]
+title = "リュック機能ベース"
+text = "リュックの機能アイテムは、どれもリュック機能ベースから作る。"
+
+[quest.storage_travel.pickup]
+title = "まとめて回収"
+text = "アイテム直入れ機能は、拾ったアイテムを直接リュックに入れる。"
+
+[quest.storage_travel.magnet]
+title = "引き寄せ"
+text = "近くのアイテム（と経験値）を引き寄せる。"
+
+[quest.storage_travel.feeding]
+title = "おやつの時間"
+text = "お腹が空くと、リュックの中の食べ物を自動で食べる。"
+
+[quest.storage_travel.crafting]
+title = "どこでもクラフト"
+
+[quest.storage_travel.iron_backpack]
+title = "鉄のリュック"
+text = "クラフトでリュックを強化する：スロットも機能スロットも増える。"
+
+[quest.storage_travel.gold_backpack]
+title = "金のリュック"
+
+[quest.storage_travel.diamond_backpack]
+title = "ダイヤモンドのリュック"
+
+[quest.storage_travel.netherite_backpack]
+title = "ネザライトのリュック"
+text = "火に強く、容量はすべてのリュックの中で最大。"
+
+[quest.storage_travel.stack_upgrade]
+title = "スタックを増やす"
+
+[quest.storage_travel.ender_chest]
+title = "ポケット次元"
+text = "エンダーチェストは、どこに置いても同じインベントリが開く。"
+
+[quest.storage_travel.waystone]
+title = "転移ポイント"
+text = [
+  "転移ポイントは多くの村にある。右クリックで有効化する。",
+  "有効化すると、どの転移ポイントからでも、有効化済みのすべての転移ポイントへ移動できる。",
+]
+check = "転移ポイントを有効化済み"
+
+[quest.storage_travel.warp_stone]
+title = "ワープストーン"
+text = "ワープストーンを使うと、どこにいても有効化済みの転移ポイントへ移動できる。"
+
+[quest.storage_travel.own_waystone]
+title = "自分たちの転移ポイント"
+text = "転移ポイントをクラフトして拠点に置く。"
+
+[quest.storage_travel.sharestone]
+title = "パーティーの転移網"
+text = "同じ色の共有転移ポイントどうしはつながっていて、誰でも使える。"
+
+[quest.storage_travel.return_scroll]
+title = "帰還"
+text = "帰還の巻物を使うと、最後に使った転移ポイントへ戻れる。"
+
+[quest.storage_travel.rails]
+title = "出発進行"
+text = "パワードレールはトロッコを走らせ続ける。"
+
+[quest.storage_travel.sleeping_bag]
+title = "寝袋"
+text = [
+  "Comforts：旅先で使えるベッド。スニークしながら使って設置し、眠ったあと、また拾い上げる。",
+  "眠るだけならどの色でもよいが、このクエストでは白色の寝袋が必要。ブラッドムーンの夜はやはり眠れない。",
+]
+
+[quest.storage_travel.hammock]
+title = "ハンモック"
+text = [
+  "ハンモックは昼間を寝て過ごすためのもの。",
+  "ロープと釘を両端に1つずつ、計2つ設置して、その間に吊るす。",
+]
+
+[quest.storage_travel.saddle]
+title = "鞍を付けて出発"
+text = "鞍はダンジョンや村のチェストで見つかるほか、釣りや取引でも手に入る。"
+
+[quest.storage_travel.boat_goat]
+title = "ヤギたい様に"
+
+[quest.storage_travel.storage_chest]
+title = "Sophisticated Storageのチェスト"
+text = [
+  "レバーの周りを板材で囲むとSophisticated Storageのチェストができ、レバーの上下をハーフブロックにすると樽ができる。機能アイテムは、リュックと同じくスロットに入れる。",
+  "チェスト用アップグレードを使うと、バニラのチェストや樽をSophisticated Storage版に変えられる。",
+]
+
+[quest.storage_travel.storage_tiers]
+title = "ストレージのティア"
+text = [
+  "チェスト用アップグレード（基本→鉄など）を使うと、設置済みのチェストや樽を上のティアに上げられる：銅、鉄、金、ダイヤモンド、ネザライト。",
+  "チェストや樽はクラフトでも強化できる：鉄インゴット8個で囲み、次は金インゴット、その次はダイヤモンドで囲む。ネザライトはインゴット1個で済む。",
+]
+
+[quest.storage_travel.storage_stack]
+title = "スタック数増加"
+text = [
+  "チェスト側の機能アイテムは、Sophisticated Storage専用のチェストの強化素材から作る。ほとんどはクラフトでリュック版に変換でき、元にも戻せる。",
+  "スタック数増加x2は、各スロットに入る量を2倍にする。",
+]
+
+[quest.storage_travel.storage_hopper]
+title = "ホッパー機能"
+text = "上のブロックからアイテムを吸い出し、下のブロックへ送り込む。"
+
+[quest.storage_travel.storage_controller]
+title = "ストレージコントローラ"
+text = [
+  "ストレージコントローラは、つながったチェストや樽の集まりを1つのストレージにまとめる：まとめて収納したり、パイプでアイテムを出し入れしたりできる。",
+  "Storage Connectorは集まりの隙間をつなぐ。ストレージツールで設定したストレージ連結装置を使うと、離れた別の集まりもつなげられる。",
+]
+
+
+[chapter.gear_combat]
+title = "装備と戦闘"
+subtitle = "Better Combat、Simply Swords、Artifacts、その他の装備"
+
+[quest.gear_combat.swing]
+title = "振り抜く"
+text = [
+  "Better Combatでは、武器ごとに独自の振り方とコンボがある。クリックし続けるとコンボがつながる。",
+  "両手武器は前方にいるものをまとめてなぎ払う。",
+]
+
+[quest.gear_combat.pick_a_weapon]
+title = "武器選び"
+text = [
+  "Simply Swordsには刀、槍、薙刀、大鎌、大鎚、双刃などがある。",
+  "いくつか試してみるとよい。このクエストでは鉄の刀と鉄の槍が必要。",
+]
+
+[quest.gear_combat.diamond_weapon]
+title = "重い一撃"
+
+[quest.gear_combat.netherite_weapon]
+title = "ネザライトの刃"
+text = "鍛冶台で、ネザライト強化の鍛冶型を使ってダイヤモンドの武器を強化する。"
+
+[quest.gear_combat.runic]
+title = "ルーンの力"
+text = "ルーンの刻まれた記された石板を鍛冶台で使うと、武器にランダムな魔法の力が付く。"
+
+[quest.gear_combat.unique]
+title = "名のある武器"
+text = [
+  "ユニーク武器（名前が金色）はダンジョンや構造物のチェストに眠っていて、それぞれ固有の能力を持つ。",
+  "Cで武器の能力を使う。「コレクション」のチャプターで、見つけた武器をすべて記録できる。",
+]
+loot_title = "ダンジョンのチェスト1つ分の戦利品"
+
+[quest.gear_combat.bow]
+title = "狙いを定めて"
+
+[quest.gear_combat.crossbow]
+title = "おてんば"
+
+[quest.gear_combat.artifact]
+title = "Artifacts"
+text = [
+  "Artifactsはチェストから出る魔法の装身具：ランニングシューズ、ラッキースカーフ、暗視ゴーグルなど。",
+  "噛みついてくるチェストもある：ミシックがその中に紛れている。Gでアクセサリースロットが開く。",
+]
+loot_title = "廃坑のチェスト1つ分の戦利品"
+
+[quest.gear_combat.bookshelves]
+title = "図書室"
+text = "エンチャントテーブルの周りに本棚を15個置くと、最高のエンチャントが出るようになる。"
+
+[quest.gear_combat.anvil]
+title = "修理"
+text = "金床で装備を修理したり、エンチャントの本を組み合わせたりできる。"
+
+[quest.gear_combat.trim]
+title = "おニューの衣装"
+text = "防具の装飾用の鍛冶型は、世界中の構造物で見つかる。"
+
+[quest.gear_combat.totem]
+title = "死を超えて"
+text = "エヴォーカーは不死のトーテムを落とす。手に持っていると、一度だけ死を免れる。"
+
+[quest.gear_combat.trident]
+title = "もったいぶった一言"
+text = "ドラウンドはときどきトライデントを持っている。"
+
+[quest.gear_combat.monsters_hunted]
+title = "モンスター狩りの達人"
+text = "バニラの敵対モンスターをすべての種類で1体ずつ倒す。"
+
+
+[chapter.decoration]
+title = "家具と装飾"
+subtitle = "椅子、キッチン、窓、屋根、バニラブロックの新しい見た目"
+
+[quest.decoration.start]
+title = "家らしくする"
+text = [
+  "家具Modが4つ（Handcrafted、Macaw's Furniture、Windows and Roofs、Another Furniture）、バニラブロックの見た目を変える",
+  "Chippedの作業台、そしてAmendmentsのちょっとした工夫が入っている。",
+  "",
+  "家具の多くはどの種類の木材でも作れる。クエストではオークを指定しているが、建築には好きな木材を使えばよい。",
+  "あるModのアイテムを全部見るには、JEIの検索欄に@とMod名を入力する：@handcrafted、@macaw、@another。",
+]
+check = "飾り付け開始"
+
+[quest.decoration.hc_seat]
+title = "ひと休み"
+text = "Handcraftedの椅子とテーブル。椅子を右クリックすると座れる。"
+
+[quest.decoration.hc_couch]
+title = "リビング"
+
+[quest.decoration.hc_bedroom]
+title = "寝室"
+text = "ファンシーベッドと、それに合うナイトテーブル。"
+
+[quest.decoration.hc_kitchen]
+title = "カウンター"
+
+[quest.decoration.hc_crockery]
+title = "食卓の準備"
+text = "皿やカップはテーブルやカウンターの上に置ける。"
+
+[quest.decoration.mcw_furniture]
+title = "書斎"
+text = "Macaw's Furniture：洋服タンス、デスク、引き出し、本棚を、どの木材でも作れる。"
+
+[quest.decoration.mcw_kitchen]
+title = "システムキッチン"
+
+[quest.decoration.mcw_windows]
+title = "窓とカーテン"
+text = "Macaw's Windows：窓、カーテン、シャッター、ブラインド。"
+
+[quest.decoration.mcw_shutters]
+title = "シャッター"
+
+[quest.decoration.mcw_gothic]
+title = "ゴシック"
+text = "アーチ型の石の窓。城や教会にぴったり。"
+
+[quest.decoration.mcw_roof]
+title = "本格的な屋根"
+text = [
+  "Macaw's Roofs：さまざまな素材と形（ベース、急勾配、緩勾配、頂部、屋根裏窓付き）の屋根ブロックがあり、",
+  "組み合わせると本物らしい屋根になる。",
+]
+
+[quest.decoration.mcw_thatch]
+title = "干し草屋根の小屋"
+
+[quest.decoration.mcw_gutters]
+title = "雨樋"
+
+[quest.decoration.af_shelves]
+title = "シェルフとフラワーボックス"
+text = "Another Furniture：シェルフ、フラワーボックス、ソファ、ランプ、スツールなど。"
+
+[quest.decoration.af_sofa]
+title = "ソファとランプ"
+
+[quest.decoration.af_shop]
+title = "開店"
+text = "カウンター用のトールスツールと、店員を呼ぶための呼び鈴。"
+
+[quest.decoration.chipped_bench]
+title = "新しい見た目"
+text = [
+  "Chippedの作業台は、ブロックをたくさんあるバリエーションの1つに変える：ブロックを入れて、見た目を選ぶ。",
+  "作業台ごとに扱えるブロックが違う。JEIで作業台にカーソルを合わせてUを押すと確認できる。",
+]
+
+[quest.decoration.chipped_all]
+title = "工房の完成"
+text = "Chippedの作業台7種類すべて。"
+
+[quest.decoration.amendments]
+title = "ちょっとした工夫"
+text = [
+  "Amendmentsでバニラブロックが少し便利になる：ランタンを壁に掛けたり、ろうそくを頭蓋骨の上に置いたり、",
+  "旗を天井から下げたり、植木鉢を上から吊るしたりできる。どれか1つ試す。",
+]
+check = "1つ試した"
+
+[quest.decoration.furnished]
+title = "家具完備"
+text = "どの部屋にも家具があり、窓にはカーテン、屋根も完成した。引っ越し祝いの時間だ。"
+check = "我が家の家具がそろった"
+loot_title = "引っ越し祝いの贈り物"
+
+
+[chapter.kitchen]
+title = "キッチンとブドウ園"
+subtitle = "新しい作物と料理、飲み物、ネザーとジ・エンドの料理、調理台、ブドウ園"
+
+[quest.kitchen.cd_crops]
+title = "野生の作物をもっと"
+text = [
+  "Cultural Delightsは、野生のトウモロコシ、野生のキュウリ、野生のナス、Wild Beansを世界に追加する。",
+  "野生で生えているものを見つけたら、畑で育てる。",
+]
+
+[quest.kitchen.cd_avocado]
+title = "アボカドトースト"
+text = "アボカドは木になる。JEIでトーストにカーソルを合わせてRを押すとレシピが見られる。"
+
+[quest.kitchen.cd_dishes]
+title = "世界の料理"
+text = "鍋で作るエロテ、フィッシュタコス、ナスバーガー。作り方はどれもJEIで確認できる。"
+
+[quest.kitchen.cd_pickle]
+title = "ピクルス漬け"
+text = "キュウリを発酵させるとピクルスになる。作り方はJEIで確認できる。"
+
+[quest.kitchen.cd_salt]
+title = "しょっぱい話"
+text = "塩の養殖場を作る：水、Salt Block、鍾乳石があれば、Salt Spikeが何度でも生えてくる。"
+
+[quest.kitchen.cd_beanstalk]
+title = "フィー・ファイ・フォー・ファム"
+text = "Beanstalkを世界のてっぺんまで育てる。"
+
+[quest.kitchen.od_squid]
+title = "イカリング"
+text = "Ocean's Delightがあると、イカが触手を落とす。鍋で調理してイカリングにする。"
+
+[quest.kitchen.od_guardian]
+title = "ガーディアンスープ"
+text = "海底神殿のガーディアンは尻尾を落とす。ガーディアンスープを鍋ごと作れば、パーティー全員のお腹を満たせる。"
+
+[quest.kitchen.od_elder]
+title = "エルダーガーディアンの握り寿司"
+
+[quest.kitchen.cfb_book]
+title = "今夜の献立"
+text = "Cooking for Blockheads I：持っている材料で今すぐ作れる料理を表示する。"
+
+[quest.kitchen.cfb_table]
+title = "調理台"
+text = [
+  "調理台はキッチンの中心：つながっている冷蔵庫、キッチンカウンター、",
+  "食器棚すべての材料を使って料理する。",
+]
+
+[quest.kitchen.cfb_fridge]
+title = "冷蔵庫"
+
+[quest.kitchen.cfb_oven]
+title = "オーブン"
+
+[quest.kitchen.cfb_sink]
+title = "流し台"
+
+[quest.kitchen.cfb_cow]
+title = "牛入り瓶"
+text = "いつでも新鮮な牛乳が出てくる。"
+
+[quest.kitchen.cfb_kitchen]
+title = "夢のキッチン"
+text = "調理台を囲んで冷蔵庫、オーブン、流し台、キッチンカウンターを並べる：パーティー全員の料理を作るキッチン。"
+check = "キッチンが完成"
+
+[quest.kitchen.vin_seeds]
+title = "野生の収穫"
+text = "野生のブドウの低木は、いくつかのバイオームに生えている。摘むとブドウの種が手に入る。"
+
+[quest.kitchen.vin_stem]
+title = "未来の種まき"
+text = "ブドウの種をブドウの支柱に植えると、収穫量が増える。"
+
+[quest.kitchen.vin_pot]
+title = "果汁を搾る"
+text = "ブドウは足踏み桶に入れて果汁にする。足踏み桶を1つ置く。"
+
+[quest.kitchen.vin_juice]
+title = "ジューシーな成功"
+text = "どれかのブドウ果汁を作る。"
+
+[quest.kitchen.vin_barrel]
+title = "樽の魔法"
+text = "果汁は発酵樽でワインになる。発酵樽を1つ置く。"
+
+[quest.kitchen.vin_wine]
+title = "高貴な一滴"
+text = "初めてのワイン。"
+loot_title = "ブドウ園のピクニック"
+
+[quest.kitchen.vin_press]
+title = "リンゴ圧搾機"
+text = "リンゴ圧搾機でリンゴを搾り、すり潰したリンゴにする。"
+
+[quest.kitchen.vin_lattice]
+title = "茂る格子"
+text = "ジャングルブドウはラティスを伝って伸びる。オークのラティスで育てる。"
+
+[quest.kitchen.vin_cherry]
+title = "サクランボ摘み"
+text = "サクランボを収穫する。"
+
+[quest.kitchen.vin_all_grapes]
+title = "ブドウ園の先駆者"
+text = "ブドウが育つすべてのバイオームから、赤と白、すべての種類のブドウを集める。"
+
+[quest.kitchen.bnc_keg]
+title = "ビール樽"
+text = [
+  "Brewin' and Chewin'：ビール樽は水、牛乳、ハチミツに最大4つの材料を加えて発酵させ、飲み物、チーズ、発酵食品を作る。",
+  "材料は鉄インゴット、板材、ハニカム。",
+]
+
+[quest.kitchen.bnc_beer]
+title = "ビール"
+text = "水を入れたビール樽に、小麦、小麦の種、茶色のキノコ。バケツ1杯分でジョッキ4杯になる。"
+
+[quest.kitchen.bnc_temperature]
+title = "キャスクと木箱"
+text = [
+  "ビール樽の温度は寒いから暑いまで変わる。加熱キャスクなどの熱源が近くにあると温まり、氷や氷箱があると冷える。",
+  "ビール樽のレシピには、それぞれ必要な温度が表示される。",
+]
+
+[quest.kitchen.bnc_cheese]
+title = "亜麻チーズ"
+text = [
+  "暖かいビール樽で、牛乳、茶色のキノコ、カボチャの種、砂糖を発酵させると亜麻チーズになる。",
+  "ビール樽はそれをハニカムの上に未熟亜麻チーズホイールとして出し、設置すると熟成する。熟成したホイールはナイフで分けられた亜麻チーズ4つに切り分けられる。",
+]
+
+[quest.kitchen.bnc_fondue]
+title = "激辛フォンデュ"
+text = [
+  "暑いビール樽で、牛乳、真紅のキノコ、ネザーウォート、砂糖を発酵させるとスカーレットチーズになる。",
+  "熟成したスカーレットチーズホイール、トマトソース、ジャガイモ、牛乳、ハム、パンを鍋に入れる。器はボウルの代わりに大釜を使う。",
+]
+
+[quest.kitchen.bnc_chef]
+title = "時代を代表するシェフ"
+text = "Brewin' and Chewin'の料理をすべて食べる：ジャム類、発酵食品、チーズ料理、ピザ、フォンデュ。"
+
+[quest.kitchen.bnc_drinks]
+title = "クラフトの問題"
+text = "ビール樽で作れる発酵飲料14種類をすべて飲む。ネザーや海の材料が必要なものもある。"
+
+[quest.kitchen.rd_coffee]
+title = "まずはコーヒー"
+text = [
+  "コーヒー豆はかまど、燻製器、焚き火で焙煎する。焙煎したコーヒー豆3個とガラス瓶を鍋に入れるとコーヒーになる。",
+  "牛乳、ハチミツ、シロップ、カボチャ入りのコーヒーは、効果を1つ消す。",
+]
+
+[quest.kitchen.rd_fried]
+title = "フライドチキン"
+text = [
+  "鍋で、綿花かカボチャの種6個から料理油ができ、牛乳、卵、小麦2個からバッターができる。",
+  "料理油、バッター、生の鶏肉、タマネギでフライドチキンができる。",
+]
+
+[quest.kitchen.rd_pancakes]
+title = "パンケーキ"
+text = "バッター、シロップ、砂糖4個を鍋に入れると、重ねたパンケーキができる。シロップはリンゴかビートルートを砂糖と煮て作る。"
+
+[quest.kitchen.rd_medley]
+title = "パプリカの盛り合わせ"
+text = [
+  "パプリカ、米、詰め物（肉、魚、卵、野菜のどれか）を調理すると、スタッフドグリーンベルなどの詰め物パプリカになる。",
+  "緑、黄、赤の詰め物パプリカをボウルに盛ると盛り合わせになる。ペール系とダーク系の色も、それぞれの盛り合わせになる。",
+]
+
+[quest.kitchen.mnd_hoglin]
+title = "ホグロイン"
+text = "My Nether's Delight：ホグリンは生の豚肉の代わりにホグロインを落とす。ナイフで倒すと、ホグリンの皮を落とすこともある。"
+
+[quest.kitchen.mnd_pepper]
+title = "バルペッパー"
+text = "カエンキビは真紅の森に生え、バルペッパーを落とす。まな板の上でナイフを使うと、挽いてPepper Powderにできる。"
+
+[quest.kitchen.mnd_stew]
+title = "ホグリンの激辛シチュー"
+text = "ホグロイン、ジャガイモ、ニンジン、そしてバルペッパーかPepper Powderを鍋に入れる。"
+
+[quest.kitchen.mnd_strider]
+title = "ストライダーのシチュー"
+text = "ストライダーはストライダーの切り身を落とす。切り身、真紅のキノコか歪んだキノコ、キノコをもう1つ、根か藁を鍋に入れる。"
+
+[quest.kitchen.mnd_soil]
+title = "蘇燃の土"
+text = [
+  "魂源コンポスト（ソウルサンドかソウルソイル、腐った肉、根、骨粉）は蘇燃の土に変わるが、ネザーの中だけ。隣に溶岩や炎があると早く変わる。",
+  "真紅のキノコや歪んだキノコを蘇燃の土に植えると、群生したキノコに育つ。育ちきった群生はハサミでまるごと収穫できる。",
+]
+
+[quest.kitchen.mnd_feast]
+title = "スタッフドホグリン"
+text = [
+  "生のスタッフドホグリン：ホグリンの皮、ホグロイン2個、ハム4個、群生した真紅のキノコと群生した歪んだキノコを1つずつ。",
+  "辛いスパイス、真紅のキノコ、ネザーサラダ2個と一緒に調理すると、パーティーのごちそうになる。",
+]
+
+[quest.kitchen.ed_knife]
+title = "ジ・エンドのナイフ"
+text = [
+  "End's Delight：焼いたコーラスフルーツの上にエンドストーンかプルプァブロックを置くとナイフができる。",
+  "ナイフで倒すと、エンダーマンはエンダーマンの軟骨を、シュルカーはシュルカーの肉を落とすことがある。",
+]
+
+[quest.kitchen.ed_succulent]
+title = "コーラスの多肉植物"
+text = "コーラスの多肉植物は、外側の島々にあるエンドの高地に生える。"
+
+[quest.kitchen.ed_stove]
+title = "エンドのコンロ"
+text = "エンドストーンレンガ、焼いたコーラスフルーツ、焚き火で作る。鍋を温められる。"
+
+[quest.kitchen.ed_shulker]
+title = "シュルカー料理"
+text = [
+  "シュルカーの肉の料理を食べると浮遊が付く。シュルカーの炒め物は、タマネギ、トマト、コーラスフルーツ、シュルカーの肉を鍋で調理して作る。",
+  "コーラスフラワーティーで浮遊が消える。",
+]
+
+[quest.kitchen.ed_dragon_leg]
+title = "ドラゴンのもも肉"
+text = [
+  "エンダードラゴンはドラゴンのもも肉、ドラゴンの肉、ドラゴンの牙を落とす。もも肉は燻製器で燻製にする。",
+  "コーラスソース（コーラスの多肉植物とコーラスフルーツを鍋で調理）、トマト、真紅のキノコと歪んだキノコ、コーラスフルーツと合わせると、ごちそうになる。",
+]
+
+[quest.kitchen.ed_egg_feast]
+title = "卵の殻のごちそう"
+text = [
+  "黒曜石、エンドクリスタル4個、ドラゴンの牙でドラゴンの無精卵ができる。まな板の上でネザースターを使って割ると、割ったドラゴンエッグとドラゴンエッグの器が手に入る。",
+  "ドラゴンミートシチューとドラゴンエッグの茶碗蒸しを鍋で作り、器に盛る。",
+]
+
+
+[chapter.arts_music]
+title = "芸術と音楽"
+subtitle = "絵画、写真、楽器、そして自作のレコード"
+
+[quest.arts_music.paint_kit]
+title = "イーゼルとパレット"
+text = "Joy of Painting：イーゼルにキャンバスを置き、パレットを持って絵を描く。"
+
+[quest.arts_music.painting]
+title = "傑作"
+text = "何かを描いて壁に飾る。キャンバスには広いもの、高いもの、大きなものもある。"
+check = "絵を描いた"
+
+[quest.arts_music.big_canvas]
+title = "もっと大きなキャンバス"
+
+[quest.arts_music.camera]
+title = "カメラ"
+text = "Exposure：カメラにフィルムロールを入れて写真を撮る。"
+
+[quest.arts_music.photo]
+title = "露光"
+text = "写真を撮る。"
+
+[quest.arts_music.print]
+title = "ある瞬間"
+text = "フィルムを現像し（方法はJEIで確認できる）、現像台で写真を印刷する。"
+
+[quest.arts_music.frame]
+title = "額に入れて"
+text = "撮った写真を写真フレームに入れて飾る。"
+
+[quest.arts_music.album]
+title = "フォトアルバム"
+
+[quest.arts_music.flash]
+title = "ライトオン"
+text = "フラッシュを使って暗い場所で写真を撮る。"
+
+[quest.arts_music.selfie]
+title = "スポットライト"
+text = "自撮りをする。"
+
+[quest.arts_music.family_portrait]
+title = "家族写真"
+text = "カメラスタンドを使い、飼いならしたネコとオオカミをプレイヤーと一緒に撮影する。"
+
+[quest.arts_music.instrument]
+title = "演奏開始"
+text = "Immersive Melodies：楽器でメロディーを選び、近くにいる全員に演奏を聴かせる。"
+
+[quest.arts_music.band]
+title = "バンド結成"
+text = "さらに楽器を4つ。パーティーの全員に1つずつ。"
+
+[quest.arts_music.etching_table]
+title = "エッチングテーブル"
+text = "Etched：エッチングテーブルで曲のリンクを空のレコードに刻み、レコードラベルを付ける。"
+
+[quest.arts_music.own_record]
+title = "自分たちのレコード"
+text = "レコードに曲を刻み、好きなジュークボックスで再生する。"
+
+[quest.arts_music.boombox]
+title = "ステレオラジカセ"
+text = "持ち歩ける音楽。"
+
+[quest.arts_music.album_jukebox]
+title = "アルバムジュークボックス"
+
+[quest.arts_music.show]
+title = "公演初日"
+text = "壁には絵と写真、そしてバンドと自作のレコード。ショーを開く。"
+check = "ショーを開いた"
+loot_title = "売上金"
+
+
+[chapter.dogs]
+title = "犬"
+subtitle = "Doggy Talents：レベルアップして才能を身につける犬"
+
+[quest.dogs.treat]
+title = "トレーニングおやつ"
+text = [
+  "Doggy Talents：オオカミを飼いならし、トレーニングおやつを与える。",
+  "レベルアップして才能を覚える犬になり、名前を付けたり、ベッドやボウルを用意したりできる。",
+]
+
+[quest.dogs.train]
+title = "はじめまして, ワンちゃん"
+text = "飼いならしたオオカミにトレーニングおやつを与える。"
+
+[quest.dogs.bed]
+title = "専用のベッド"
+
+[quest.dogs.bowl]
+title = "ごはんの時間"
+text = "ボウルにエサを入れておくと、犬がそこから食べる。"
+
+[quest.dogs.whistle]
+title = "おいで"
+text = "犬を呼んだり命令したりするための口笛。"
+
+[quest.dogs.super_treat]
+title = "いい子だ"
+text = "おやつで犬のレベルが上がる。高いレベルほど良いおやつが必要になる。"
+
+[quest.dogs.master_treat]
+title = "とってもいい子だ"
+
+[quest.dogs.charm]
+title = "あぁ、びっくりした"
+text = "犬のお守りで犬を呼び出す。"
+
+[quest.dogs.fetch]
+title = "取ってこい"
+
+[quest.dogs.pack]
+title = "最優秀犬"
+text = "専用のベッド、ボウル、口笛がそろった、しつけの済んだ犬。"
+check = "犬に必要なものはすべてそろった"
+
+
+[chapter.fishing]
+title = "釣り"
+subtitle = "Aquaculture：新しい魚、より良い釣竿、魚の切り身、そしてお宝"
+
+[quest.fishing.rod]
+title = "もっといい釣竿"
+text = [
+  "Aquacultureは、あらゆるバイオームの魚と、針、餌、釣り糸、浮きを付けられる釣竿を追加する。",
+  "手始めには鉄の釣竿がちょうどいい。",
+]
+
+[quest.fishing.tackle_box]
+title = "タックルボックス"
+text = "タックルボックスに釣竿を入れると、針、餌、釣り糸、浮きを取り付けられる。"
+
+[quest.fishing.hook]
+title = "食いついた"
+text = "針の種類ごとに釣竿の性能が変わる。"
+
+[quest.fishing.worm_farm]
+title = "ワームファーム"
+text = "餌を付けると魚が早く食いつく。ワームファームは残飯から釣り餌を作る。"
+
+[quest.fishing.bait]
+title = "釣り餌どっさり"
+
+[quest.fishing.fillet]
+title = "魚の切り身"
+text = "フィレナイフと魚をクラフトすると切り身になる。それを調理する。"
+
+[quest.fishing.river]
+title = "川の釣果"
+text = "淡水魚を4種類。バイオームごとに釣れる魚が違うので、あちこちの川や湖、沼地で試すとよい。"
+
+[quest.fishing.sea]
+title = "海の釣果"
+text = "海水魚を4種類。暖かい海と冷たい海で試すとよい。"
+
+[quest.fishing.mount]
+title = "逃がさなかった大物"
+text = "一番の大物を壁に飾る。"
+
+[quest.fishing.bottle]
+title = "瓶に入った手紙"
+text = "海はときどき手紙を届けてくれる。"
+
+[quest.fishing.neptunium]
+title = "ネプチューンの賜物"
+text = "最も珍しい釣果、ネプチューンの賜物にはネプツニウムが入っている。海のための道具と防具の素材だ。"
+loot_title = "沈んだ宝"
+
+
+[chapter.biomes]
+title = "バイオーム"
+subtitle = "Biomes O' Plentyと地図の果て"
+
+[quest.biomes.natures_compass]
+title = "自然のコンパス"
+text = [
+  "自然のコンパスをクラフトして右クリックし、バイオームを選ぶ。針がそのバイオームの最も近い場所を指す。",
+  "このチャプターのクエストは、どれもこれがあると楽になる。",
+]
+
+[quest.biomes.cherry_grove]
+title = "一面のピンク"
+
+[quest.biomes.mushroom_fields]
+title = "ムーシュルームの島"
+text = "沖合はるか遠くにある。ここではモンスターがスポーンしない。"
+
+[quest.biomes.ice_spikes]
+title = "氷樹"
+
+[quest.biomes.badlands]
+title = "荒野"
+text = "赤い砂、縞模様のテラコッタ、そして廃坑には金。"
+
+[quest.biomes.lush_caves]
+title = "繁茂した洞窟"
+text = "地上のツツジの木が目印。洞窟はそのすぐ下にある。"
+
+[quest.biomes.redwood_forest]
+title = "巨木"
+
+[quest.biomes.lavender_field]
+title = "ラベンダーの野原"
+
+[quest.biomes.mystic_grove]
+title = "神秘の林"
+text = "魔法の木、光る花、そして不思議な静けさ。"
+
+[quest.biomes.origin_valley]
+title = "原点回帰"
+text = "原初の谷は、昔のMinecraftのような見た目をしている。"
+
+[quest.biomes.rainforest]
+title = "熱帯雨林"
+
+[quest.biomes.volcano]
+title = "火山"
+
+[quest.biomes.tundra]
+title = "ツンドラ"
+
+[quest.biomes.wasteland]
+title = "荒地"
+text = "枯れ木と乾いた泥の土地。水を持っていく。"
+
+[quest.biomes.jacaranda]
+title = "ジャカランダの空き地"
+
+[quest.biomes.snowblossom]
+title = "雪花の林"
+
+[quest.biomes.glimmering_weald]
+title = "きらめく森"
+text = "Quarkの光る地下バイオーム。地表のはるか下にある。"
+
+[quest.biomes.adventuring_time]
+title = "冒険の時間"
+text = "バニラのオーバーワールドのバイオームをすべて訪れる。"
+
+[quest.biomes.globetrotter]
+title = "Biomes O' Plentyを制覇"
+text = "Biomes O' Plentyのバイオームをすべて訪れる。ネザーとジ・エンドのものも含む。"
+
+
+[chapter.structures]
+title = "構造物"
+subtitle = "村、遺跡、塔、そして寺院"
+
+[quest.structures.explorers_compass]
+title = "冒険者のコンパス"
+text = [
+  "冒険者のコンパスをクラフトして右クリックし、構造物を選ぶ。そこまでの道を指し示してくれる。",
+  "この本に出てくる構造物は、すべてこれで見つけられる。",
+]
+
+[quest.structures.village]
+title = "村の暮らし"
+text = "Towns and Towersによって、村はチューダー様式から地中海風まで、さまざまな新しいスタイルに生まれ変わっている。"
+
+[quest.structures.town]
+title = "本格的な町"
+text = "Towns and Towersで最も大きな村。"
+
+[quest.structures.trade]
+title = "良い取引だ"
+text = "村人と取引をする。"
+
+[quest.structures.tavern]
+title = "まあ一杯"
+text = "Dungeons and Tavernsは人里離れた場所に酒場を建てる。酒場の主人が仕事を頼んでくる。"
+
+[quest.structures.tavern_quest]
+title = "店のおごり"
+text = "酒場のクエストを1つ達成する。"
+loot_title = "酒場の主人からのお礼"
+
+[quest.structures.outpost]
+title = "迷惑なご近所"
+text = "ピリジャーの前哨基地もさまざまなスタイルがある。旗持ちに注意。"
+
+[quest.structures.voluntary_exile]
+title = "自主的な亡命"
+text = "襲撃隊の大将を倒す。注意：不吉な瓶を飲むと、次に入った村で襲撃が始まる。"
+
+[quest.structures.hero]
+title = "村の英雄"
+text = "襲撃から村を最初から最後まで守り抜く。"
+loot_title = "ピリジャーの略奪品"
+
+[quest.structures.mineshaft]
+title = "坑道へ"
+text = "YUNG's Better Mineshafts：しっかりした木の支柱、トロッコ、そして鉱床。"
+
+[quest.structures.desert_temple]
+title = "砂漠のピラミッド"
+text = "YUNG's Better Desert Temples：パズル、罠、そしてファラオの墓。"
+
+[quest.structures.desert_temple_clear]
+title = "墓荒らし"
+text = "ピラミッドを攻略する。"
+loot_title = "ファラオの黄金"
+
+[quest.structures.jungle_temple]
+title = "ジャングルの寺院"
+text = "YUNG's Better Jungle Temples：罠に注意。"
+loot_title = "ジャングルの財宝"
+
+[quest.structures.witch_hut]
+title = "ウィッチの小屋"
+
+[quest.structures.monument]
+title = "海底神殿"
+text = "YUNG's Better Ocean Monuments。水中呼吸の手段を用意していく。ガーディアンの攻撃は強烈だ。"
+
+[quest.structures.elder_guardian]
+title = "神殿の長老"
+loot_title = "沈んだ宝"
+
+[quest.structures.stronghold]
+title = "要塞"
+text = [
+  "YUNG's Better Strongholdsにはエンドポータルが隠されている。エンダーアイが道を示す。",
+  "「ジ・エンド」チャプターはここから始まる。",
+]
+loot_title = "忘れられた本"
+
+[quest.structures.bridges]
+title = "川を越えて"
+text = [
+  "YUNG's Bridgesは川に石や木の橋を架ける。",
+  "YUNG's Extrasは井戸、遺跡、砂漠の飾りなど、ちょっとしたものを世界中に散りばめる。",
+]
+check = "YUNG'sの橋を渡った"
+
+[quest.structures.structory]
+title = "遺跡と追放者"
+text = "Structoryは遺跡、墓地、古い屋敷、そして追放された村人たちの野営地を追加する。"
+
+[quest.structures.graveyard]
+title = "墓地"
+
+[quest.structures.wizard_tower]
+title = "魔法使いの塔"
+text = "Structory: Towersは世界中に塔を建てる。これは魔法使いの塔だ。"
+
+[quest.structures.lighthouse]
+title = "灯台"
+
+[quest.structures.firewatch]
+title = "火の見櫓"
+text = "Dungeons and Tavernsの火の見櫓は、あらゆる種類の森に建っている。"
+
+[quest.structures.illager_manor]
+title = "イリジャーの館"
+text = "Dungeons and Tavernsのイリジャーの館は森の洋館より小さいが、厄介さは同じだ。"
+
+[quest.structures.mansion]
+title = "森の洋館"
+text = "暗い森の奥深くにある。製図家がそこへの地図を売っている。"
+loot_title = "洋館の秘密"
+
+[quest.structures.all_illager]
+title = "イリジャーハンター"
+text = "Dungeons and Tavernsにあるイリジャーの構造物を全種類見つける。"
+
+[quest.structures.trail_ruins]
+title = "旅路の遺跡"
+text = "怪しげな砂利をブラシで払い、壺の欠片や鍛冶型を探す。"
+
+[quest.structures.shipwreck]
+title = "難破船"
+
+[quest.structures.buried_treasure]
+title = "Xが目印"
+text = "難破船の宝の地図は埋もれた宝へと導く。そこには海洋の心も眠っている。"
+
+[quest.structures.igloo]
+title = "イグルー"
+text = "カーペットの下を調べる。"
+
+[quest.structures.own_loot]
+title = "戦利品は全員に"
+text = [
+  "Lootrでは構造物のチェストの中身がプレイヤーごとに用意されるので、誰も取りこぼさない。",
+  "最初のひとつを開ける。",
+]
+
+[quest.structures.loot_25]
+title = "トレジャーハンター"
+
+[quest.structures.loot_100]
+title = "宝の収集家"
+text = "戦利品の入った容器を100個開ける。"
+loot_title = "自分だけの宝箱"
+
+
+[chapter.dungeons]
+title = "ダンジョン"
+subtitle = "When Dungeons Arise、Dungeons and Taverns、試練の間など"
+
+[quest.dungeons.better_dungeon]
+title = "闇の底へ"
+text = "YUNG's Better Dungeons：スケルトン、ゾンビ、クモのダンジョン。バニラのものよりずっと大きい。"
+loot_title = "ダンジョンの戦利品"
+
+[quest.dungeons.all_better_dungeons]
+title = "ダンジョン探索者"
+text = "YUNG'sのダンジョンを全種類見つける。"
+
+[quest.dungeons.trial_chambers]
+title = "試練の間"
+text = "試練のスポナーがひしめく、地下の銅の広間。スポナーを攻略すると試練の鍵が手に入る。"
+
+[quest.dungeons.breeze]
+title = "逆風"
+
+[quest.dungeons.vault]
+title = "錠と鍵に隠されしもの"
+text = "試練の鍵で宝物庫を開ける。"
+loot_title = "宝物庫の報酬"
+
+[quest.dungeons.ominous_vault]
+title = "怪錠"
+text = "試練のスポナーの近くで不吉な瓶を飲み、不吉な宝物庫を開ける。"
+
+[quest.dungeons.illager_fort]
+title = "イリジャーの砦"
+text = "When Dungeons Ariseは世界中に巨大なダンジョンを建てる。まずはイリジャーの砦から。"
+
+[quest.dungeons.bandit_towers]
+title = "山賊の塔"
+loot_title = "山賊の隠し財産"
+
+[quest.dungeons.mining_complex]
+title = "採掘施設"
+
+[quest.dungeons.foundry]
+title = "鋳造所"
+text = "地下深くにあるイリジャーの鍛冶場。"
+loot_title = "鋳造所の財宝"
+
+[quest.dungeons.monastery]
+title = "修道院"
+
+[quest.dungeons.plague_asylum]
+title = "疫病の療養所"
+
+[quest.dungeons.mushroom_village]
+title = "キノコの村"
+
+[quest.dungeons.pirate_ship]
+title = "アンデッドの海賊"
+text = "大海原をさまよう幽霊船。"
+
+[quest.dungeons.heavenly_rider]
+title = "雲の上"
+text = "When Dungeons Ariseの要塞には、空高く浮かぶものもある。"
+
+[quest.dungeons.keep_kayra]
+title = "Keep Kayra"
+
+[quest.dungeons.shiraz_palace]
+title = "Shiraz Palace"
+text = "砂漠の宮殿。全ダンジョンの中でも最大級のひとつ。"
+loot_title = "宮殿の財宝"
+
+[quest.dungeons.creeping_crypt]
+title = "忍び寄る地下墓所"
+text = "Dungeons and Tavernsのダンジョンには鍵、宝物庫、ミニボスがある。この地下墓所はクリーパーだらけだ。"
+
+[quest.dungeons.toxic_lair]
+title = "毒の巣窟"
+
+[quest.dungeons.trident_trial]
+title = "トライデントの試練"
+text = "海底の神殿。独自のガーディアンが待ち構えている。"
+
+[quest.dungeons.lone_citadel]
+title = "孤高の城塞"
+
+[quest.dungeons.shrine]
+title = "戦いの祠"
+text = "祠では5段階の戦いが待っている。段階が進むほど手強くなる。"
+
+[quest.dungeons.spider_boss]
+title = "大グモ"
+
+[quest.dungeons.guardian_boss]
+title = "試練の番人"
+
+[quest.dungeons.breeze_boss]
+title = "瓶の中の嵐"
+
+[quest.dungeons.miner_outpost]
+title = "鉱夫の前哨基地"
+text = "荒野の鉱夫の前哨基地を奪還する。"
+
+[quest.dungeons.all_minibosses]
+title = "ボスハンター"
+text = "Dungeons and Tavernsのミニボスをすべて倒す。"
+loot_title = "ハンターの褒美"
+
+[quest.dungeons.illusioner]
+title = "手品師"
+text = "Friends & FoesでIllusionerが復活する。その小屋と訓練場を探す。"
+
+[quest.dungeons.kill_illusioner]
+title = "種切れ"
+
+[quest.dungeons.iceologer]
+title = "アイソロジャー"
+text = "雪の中の小屋で暮らす、もうひとりの忘れられたイリジャー。"
+
+[quest.dungeons.kill_iceologer]
+title = "雪解け"
+
+
+[chapter.wildlife]
+title = "野生動物"
+subtitle = "Naturalist、Friends & Foes、そして世界の動物たち"
+
+[quest.wildlife.tame]
+title = "永遠の親友となるだろう"
+text = "動物を何か1匹飼いならす。オオカミは骨で、ネコは魚で、ウマは乗って飼いならせる。"
+
+[quest.wildlife.net]
+title = "虫取り網"
+text = "Naturalistの虫取り網で、チョウやホタルなどの小さな生き物を捕まえられる。"
+
+[quest.wildlife.butterfly]
+title = "チョウの収集家"
+
+[quest.wildlife.firefly]
+title = "ホタル"
+text = "ホタルは夜、沼地や森に現れる。"
+
+[quest.wildlife.snail]
+title = "ゆっくり着実に"
+text = "カタツムリは雨が降ると現れる。いらなくなった殻はその場に残していく。"
+
+[quest.wildlife.deer]
+title = "シカの角"
+text = "シカは森で角を落とす。"
+
+[quest.wildlife.bear_honey]
+title = "甘いもの好き"
+text = "ヒグマにハニカムを与える。ヒグマがいつもこんなに友好的とは限らない。"
+
+[quest.wildlife.hippo]
+title = "腹ぺこカバ"
+text = "カバにスイカを与える。"
+
+[quest.wildlife.giraffe]
+title = "見晴らし台"
+text = "地図を持ってキリンに乗る。"
+
+[quest.wildlife.tortoise]
+title = "リクガメの卵"
+
+[quest.wildlife.duck]
+title = "カモの卵"
+
+[quest.wildlife.moobloom]
+title = "ムーブルーム"
+text = "Friends & Foesのムーブルームは背中にキンポウゲを咲かせている。ハサミで刈り取る。"
+
+[quest.wildlife.buttercup]
+title = "黄色の染料"
+
+[quest.wildlife.beehive]
+title = "色とりどりの巣箱"
+text = "Friends & Foesはあらゆる木材の養蜂箱を追加する。"
+
+[quest.wildlife.copper_golem]
+title = "コッパーゴーレム"
+text = "銅ブロックの上にくり抜かれたカボチャを置き、その上に避雷針を付ける。銅のボタンを代わりに押してくれる。"
+
+[quest.wildlife.glare]
+title = "グレア"
+text = "グレアは繁茂した洞窟に住み、暗い場所を教えてくれる。グロウベリーで1匹飼いならす。"
+
+[quest.wildlife.rascal]
+title = "見ーつけた"
+text = "ラスカルは廃坑に隠れていて、遊び相手を探している。3回見つけ出す。"
+
+[quest.wildlife.crab_claw]
+title = "リーチを伸ばす"
+text = "砂浜のCrabはCrab Clawを落とす。持っていると手が遠くまで届く。"
+
+[quest.wildlife.penguin]
+title = "Penguin"
+
+[quest.wildlife.barnacle]
+title = "Barnacle"
+text = "Barnacleは海に潜み、獲物を引きずり込む。"
+
+[quest.wildlife.tadpole]
+title = "おけおけ"
+
+[quest.wildlife.axolotl]
+title = "いちばんカワイイ捕食者"
+
+[quest.wildlife.froglights]
+title = "僕たちの力を合わせて"
+text = "3種類のフロッグライトをすべて手に入れる。カエルは小さなマグマキューブを食べる。"
+
+[quest.wildlife.sniffer]
+title = "興味深い匂い"
+text = "スニッファーの卵は暖かい海の海底遺跡で見つかる。"
+
+[quest.wildlife.allay]
+title = "頼れるともだち"
+text = "ピリジャーの前哨基地か森の洋館からアレイを助け出し、アイテムを渡す。"
+
+[quest.wildlife.breed_all]
+title = "2匹ずつ"
+text = "バニラの動物をすべて繁殖させる。"
+
+
+[chapter.nether]
+title = "ネザー"
+subtitle = "ネザー要塞、砦の遺跡、城砦、そしてウィザー"
+
+[quest.nether.enter]
+title = "さらなる深みへ"
+text = "黒曜石で4×5の枠を作り、火をつける。"
+loot_title = "荒廃したポータルの隠し財宝"
+
+[quest.nether.fortress]
+title = "恐るべき要塞"
+text = "YUNG's Better Nether Fortresses：より大きく、より暗く、ブレイズとウィザースケルトンだらけ。"
+
+[quest.nether.blaze_rod]
+title = "炎の中へ"
+
+[quest.nether.brew]
+title = "町のお薬屋さん"
+text = "醸造台を作るにはブレイズロッドが必要で、燃料にはブレイズパウダーを使う。"
+
+[quest.nether.wither_skull]
+title = "不気味で怖いスケルトン"
+
+[quest.nether.bastion]
+title = "兵どもが夢の跡"
+text = "砦の遺跡はピグリンの本拠地。金のものを何か身につけていく。"
+
+[quest.nether.barter]
+title = "わーいぴかぴか"
+text = "金でピグリンの気をそらす。"
+
+[quest.nether.loot_bastion]
+title = "ブタ戦争"
+
+[quest.nether.strider]
+title = "足のついたボート"
+text = "歪んだキノコ付きの棒で操りながら、ストライダーに乗る。"
+
+[quest.nether.debris]
+title = "深淵に隠されしもの"
+text = "古代の残骸はネザーの低い層、Y 15あたりにある。ネザーではベッドが爆発するので、それを利用するのも手だ。"
+
+[quest.nether.netherite]
+title = "残骸で私を覆って"
+text = "ネザライトの防具一式。"
+loot_title = "砦の遺跡の財宝"
+
+[quest.nether.anchor]
+title = "人に九生なし"
+text = "リスポーンアンカーをグロウストーンでチャージし、ネザーでリスポーンできるようにする。"
+
+[quest.nether.keep]
+title = "ネザーの城砦"
+text = "Dungeons and Tavernsはネザーに城砦、港、天守、スケルトンの塔を建てる。"
+
+[quest.nether.port]
+title = "ネザーの港"
+
+[quest.nether.donjon]
+title = "ピグリンの天守"
+
+[quest.nether.skeleton_tower]
+title = "スケルトンの塔"
+
+[quest.nether.hamlet]
+title = "ネザーの小集落"
+
+[quest.nether.citadel]
+title = "ワイルドファイヤーの城"
+text = "Friends & Foes：ネザーにある城。ワイルドファイヤーとその盾が守っている。"
+
+[quest.nether.wildfire]
+title = "ワイルドファイヤー"
+
+[quest.nether.wildfire_crown]
+title = "戴冠"
+text = "ワイルドファイヤーの冠の欠片を集め、冠を元どおりにする。"
+
+[quest.nether.bop_nether]
+title = "奇妙なネザー"
+text = "Biomes O' Plentyはネザーにも、内臓塚や結晶の裂け目のような新しいバイオームを生み出す。"
+
+[quest.nether.explore_nether]
+title = "ホットな観光地"
+text = "バニラのネザーのバイオームをすべて訪れる。"
+
+[quest.nether.summon_wither]
+title = "荒が丘"
+text = "ソウルサンドの上にウィザースケルトンの頭蓋骨を3つ。拠点から遠く離れた場所、できれば地下で行う。"
+
+[quest.nether.kill_wither]
+title = "ウィザー"
+loot_title = "要塞の戦利品"
+
+[quest.nether.beacon]
+title = "生活のビーコン"
+
+[quest.nether.full_beacon]
+title = "ビーコネーター"
+text = "4段の完全なピラミッド。"
+
+
+[chapter.the_end]
+title = "ジ・エンド"
+subtitle = "ドラゴン、エンドシティ、そしてDungeons and Tavernsの城"
+
+[quest.the_end.eyes]
+title = "エンダーアイ"
+text = "エンダーパールとブレイズパウダーで作る。投げると、最も近い要塞の方へ飛んでいく。"
+
+[quest.the_end.stronghold]
+title = "ポータル探し"
+text = "要塞のポータル部屋にあるエンドポータルフレームを、エンダーアイで埋める。"
+check = "エンドポータルを見つけた"
+
+[quest.the_end.enter]
+title = "おしまい？"
+text = [
+  "ポータルに飛び込む。YUNG's Better End Islandによって、ドラゴンの島は塔も含めて作り直されている。",
+  "ブロック、弓、低速落下のポーションを持っていく。",
+]
+
+[quest.the_end.dragon]
+title = "エンドの解放"
+text = "塔の上のエンドクリスタルを壊してから、みんなでドラゴンを倒す。"
+loot_title = "ドラゴンの財宝"
+
+[quest.the_end.egg]
+title = "ザ・ネクストジェネレーション"
+text = "ドラゴンの卵は叩くとテレポートする。ピストンを使うか、下に松明を置く。"
+
+[quest.the_end.breath]
+title = "口臭に注意"
+text = "ガラス瓶でドラゴンブレスを集める。"
+
+[quest.the_end.gateway]
+title = "遠方への逃走"
+text = "ドラゴンが残していく小さなエンドゲートウェイに、エンダーパールを投げ込む。"
+
+[quest.the_end.end_city]
+title = "ゲームの果ての都市"
+
+[quest.the_end.levitate]
+title = "ここからの素晴らしい眺め"
+text = "シュルカーの弾に当たると体が浮き上がる。下を見ると足がすくむ。"
+
+[quest.the_end.shulker_box]
+title = "持ち運べる収納"
+
+[quest.the_end.elytra]
+title = "空はどこまでも高く"
+text = "エンドシップでエリトラを見つける。"
+
+[quest.the_end.end_castle]
+title = "エンドの城"
+text = "Dungeons and Tavernsは、エンドの外縁部に城や灯台、船を隠している。"
+loot_title = "城の財宝"
+
+[quest.the_end.end_lighthouse]
+title = "エンドの灯台"
+
+[quest.the_end.end_ship]
+title = "もう一隻の船"
+
+[quest.the_end.phantom_boss]
+title = "エンドの怪人"
+
+[quest.the_end.end_tower]
+title = "エンドの塔"
+
+[quest.the_end.end_wilds]
+title = "エンドの荒野"
+text = "Biomes O' Plentyはジ・エンドにも、エンドの荒野、エンドの岩礁、エンドの破損地帯といった新しいバイオームを生み出す。"
+
+[quest.the_end.respawn]
+title = "おしまい…再び…"
+text = "出口ポータルにエンドクリスタルを4つ置くと、ドラゴンが復活する。「ボス再戦」チャプターで報酬がもらえる。"
+
+
+[chapter.aether]
+title = "エーテル界"
+subtitle = "浮遊島、モア、そして3つの天空のダンジョン"
+
+[quest.aether.enter]
+title = "危険な楽園"
+text = [
+  "グロウストーンでネザーポータルと同じ形の枠を作り、水を注ぐ。",
+  "上空では足元に注意。落ちれば地上ははるか下だ。",
+]
+
+[quest.aether.skyroot]
+title = "スカイルート"
+text = "スカイルートの道具は弱いが、エーテル界のブロックのドロップが2倍になる。"
+
+[quest.aether.holystone]
+title = "聖石"
+text = "聖石の道具で採掘すると、ときどきアンブロシアの欠片が出る。"
+
+[quest.aether.ambrosium]
+title = "アンブロシア"
+text = "祭壇と凍結機の燃料になり、使えばすぐに回復もできる。"
+
+[quest.aether.altar]
+title = "エンチャントの祭壇"
+text = "祭壇はアンブロシアを使って、エーテル界の装備をエンチャントしたり修理したりする。"
+
+[quest.aether.zanite]
+title = "ザナイト"
+text = "ザナイトの道具は、すり減るほど強くなる。"
+
+[quest.aether.freezer]
+title = "氷石"
+
+[quest.aether.accessories]
+title = "アクセサリーで着飾る"
+text = "IキーでAetherのアクセサリースロットが開く。リング、ペンダント、グローブ、マントを装備できる。"
+
+[quest.aether.lore]
+title = "伝承を読む"
+text = "伝承の書に入れたアイテムの説明が読める。"
+
+[quest.aether.phyg]
+title = "飛べないトブタはただのブタ"
+text = "トブタに鞍を付けて空へ飛び立つ。"
+
+[quest.aether.moa_egg]
+title = "モアの卵"
+text = "モアは孵化器で卵からかえる。乗って飛び続けることはできないが、滑空はできる。"
+
+[quest.aether.black_moa]
+title = "最も珍しいモア"
+
+[quest.aether.bronze_dungeon]
+title = "スライダー"
+text = "ブロンズダンジョンは島の内部に隠れている。ボスのスライダーには、ツルハシでしかダメージを与えられない。"
+loot_title = "ブロンズダンジョンの報酬"
+
+[quest.aether.hammer]
+title = "Kingbdogzのハンマー"
+
+[quest.aether.silver_dungeon]
+title = "ワルキューレの女王"
+text = "シルバーダンジョンは専用の雲の上に浮かんでいる。ワルキューレたちを倒し、次にその女王を倒す。"
+loot_title = "シルバーダンジョンの報酬"
+
+[quest.aether.valkyrie_lance]
+title = "ワルキューレのランス"
+
+[quest.aether.gravitite]
+title = "グラビタイト"
+text = "祭壇でグラビタイト鉱石をエンチャントする。グラビタイト装備があれば、ほかにないほど高く跳べる。"
+
+[quest.aether.gravitite_armor]
+title = "反重力"
+
+[quest.aether.gold_dungeon]
+title = "太陽の精霊"
+text = "ゴールドダンジョンは最も大きな島の内部にある。太陽の精霊はエーテル界の最終ボス。"
+loot_title = "ゴールドダンジョンの報酬"
+
+[quest.aether.phoenix]
+title = "不死鳥の防具"
+text = "不死鳥の防具を着ると炎が効かなくなる。水に入ると黒曜石の防具に変わる。"
+
+[quest.aether.regen_stone]
+title = "再生の石"
+
+[quest.aether.aerglow_forest]
+title = "エアグロウの森"
+text = "Deep Aetherはエーテル界に新しいバイオームを追加する。エアグロウの森にはローズルートの木が生え、開花した葉が光を放つ。"
+
+[quest.aether.yagroot_swamp]
+title = "ヤグルートの沼地"
+text = [
+  "ヤグルートの木々の間に、毒の溜まりと、窒息の危険がある毒性の流砂が広がる。",
+  "ここにはベノマイトが群れている。攻撃されるまでは中立。",
+]
+
+[quest.aether.poison]
+title = "毒"
+text = "毒は祭壇のエンチャントを元に戻す。投げ込むと、エンチャントされたグラビタイトはグラビタイト鉱石に、治癒の石は聖石に戻る。"
+
+[quest.aether.explorer]
+title = "エーテルの探検家"
+text = "スカイルートの4つのバイオームと、Deep Aetherの6つのバイオーム（3種類のエアグロウの森、エアラベンダーの草原、ヤグルートの沼地、黄金の高地）を訪れる。"
+
+[quest.aether.skyjade]
+title = "スカイジェイド"
+text = "スカイジェイド鉱石はy 60より下の聖石の中にあり、採掘にはザナイトのツルハシ以上が必要。鉱石を製錬するとスカイジェイド宝石になる。"
+
+[quest.aether.skyjade_tools]
+title = "スカイジェイドの道具"
+text = "スカイジェイドの道具と防具は最初はダイヤモンドより強く、すり減るほど弱くなる。ザナイトとは逆だ。"
+
+[quest.aether.combiner]
+title = "Combiner"
+text = [
+  "Combinerは黄金の琥珀、Frozen Goldenleaf Berries、そして3つ目のアイテムを組み合わせる。Bio CrystalならAntidote、ウズラの卵、氷石、蒼いベリーならMoa Fodderができる。",
+  "黄金の葉のベリーは黄金の高地の黄金のツタに実り、凍結機で凍らせられる。",
+]
+
+[quest.aether.brass_dungeon]
+title = "Eye of the Storm"
+text = [
+  "Brass Dungeonは、エーテル界の雲のバイオームの高所にある。ボスのEye of the Stormは、宝箱を開けるBrass Keyを落とす。",
+  "Brass Dungeonの報酬には必ずStormforgedの防具が1つ入っている。ほとんどのノックバックを受け付けず、攻撃してきた相手をはじき返す。",
+]
+loot_title = "Brass Dungeonの報酬"
+
+[quest.aether.stratus]
+title = "層雲"
+text = [
+  "層雲のインゴットには、色鮮やかな天空雲5個、エンチャントされたグラビタイト、ザナイト宝石、アンブロシアの欠片、スカイジェイド宝石が必要。",
+  "色鮮やかな天空雲は、スターリング天空雲を祭壇でエンチャントしたもの。スターリング天空雲はy 200から255の間にある珍しい雲。",
+]
+
+[quest.aether.stratus_armor]
+title = "層雲の防具"
+text = [
+  "ゴールドダンジョンの報酬で見つかるSmithing Template（層雲のアップグレード）を使い、鍛冶台で層雲のインゴットと組み合わせてグラビタイト装備をアップグレードする。",
+  "一式そろえると高くジャンプでき、ダッシュもできる。",
+]
+
+[quest.aether.champion]
+title = "エーテルのチャンピオン"
+text = [
+  "スライダー、Eye of the Storm、ワルキューレの女王、太陽の精霊を、一度もダメージを受けずに倒す。",
+  "ノーダメージで倒すと、Eye Of The Slider、Medal of Honor、Sun Coreも落とす。",
+]
+
+
+[chapter.otherside]
+title = "向こう側"
+subtitle = "Deeper and Darker：古代都市のポータルの向こうへ"
+
+[quest.otherside.deep_dark]
+title = "ディープダーク"
+text = "ディープダークは地下深く、たいていは山の下にある。スニークで進む。スカルクが耳を澄ませている。"
+
+[quest.otherside.ancient_city]
+title = "古代都市"
+text = "古代都市にはオーバーワールドで最高の戦利品がある。騒がしくすれば、ウォーデンも現れる。"
+
+[quest.otherside.sneaky]
+title = "スニーク100"
+text = "スカルクセンサーかスカルクシュリーカーのそばを、反応させずにスニークで通り抜ける。"
+
+[quest.otherside.echo_shards]
+title = "残響の欠片"
+
+[quest.otherside.warden]
+title = "ウォーデン"
+text = "みんなで戦い、矢をたくさん持っていく。深層の心を落とす。"
+
+[quest.otherside.heart]
+title = "深層の心"
+
+[quest.otherside.enter]
+title = "向こう側"
+text = "古代都市の中央にあるポータルの枠に、深層の心を使う。"
+loot_title = "古代都市の戦利品"
+
+[quest.otherside.echoing_forest]
+title = "残響する森"
+
+[quest.otherside.overcast_columns]
+title = "陰鬱な柱"
+
+[quest.otherside.blooming_caverns]
+title = "花咲く洞窟"
+
+[quest.otherside.deeplands]
+title = "ディープランド"
+
+[quest.otherside.explore]
+title = "「向こう側」の探検家"
+
+[quest.otherside.temple]
+title = "古代の寺院"
+text = "「向こう側」の奥深くにある、罠だらけのスカルクの寺院。"
+loot_title = "寺院の財宝"
+
+[quest.otherside.sculk_mobs]
+title = "スカルクハンター"
+text = "スカルクの生き物を全種類1体ずつ倒す。ストーカー、スカルクスナッパー、スカルクヒル、スカルクムカデなど。"
+
+[quest.otherside.resonarium]
+title = "Resonarium"
+text = "Resonariumの道具と防具は、ほかのどれよりも静か。"
+
+[quest.otherside.reinforced_shard]
+title = "強化された残響の欠片"
+
+[quest.otherside.transmitter]
+title = "スカルクトランスミッター"
+text = "容器とリンクし、離れた場所からAlt+Lで開ける。"
+
+[quest.otherside.staff]
+title = "響きの杖"
+
+[quest.otherside.warden_armor]
+title = "ウォーデンの防具"
+text = "ネザライトの防具を、鍛冶型（ウォーデン・アップグレード）でアップグレードしたもの。"
+
+[quest.otherside.soul_elytra]
+title = "ソウルエリトラ"
+text = "独自のブーストを持つエリトラ。Jキーで使う。"
+
+[quest.otherside.anglerfish]
+title = "奇妙な獲物"
+
+[quest.otherside.soundproof]
+title = "防音"
+text = "Soundproof Glassは音と振動を通さない。"
+
+
+[chapter.space]
+title = "宇宙"
+subtitle = "ロケット、月、火星、金星、そして水星"
+
+[quest.space.telescope]
+title = "望遠鏡"
+text = [
+  "Northstarでは、Createのからくりとしてロケットを組み立て、月、火星、金星、水星へ飛ばす。",
+  "望遠鏡は紙を使って天体記録をとる。使えるのは夜だけ。",
+]
+
+[quest.space.reading]
+title = "天体記録"
+text = [
+  "星図台で天体記録をSpace Atlasに追加する。天体記録は惑星ごとに1日1枚とれる。",
+  "Atlasに必要なScience：月は2、火星は5、金星と水星は6。",
+]
+
+[quest.space.rutile]
+title = "ルチル"
+text = "石灰岩や砂を粉砕すると、ときどきルチル精鉱が出る。地球ではこれがチタニウムの供給源になる。"
+
+[quest.space.sodium_catalyst]
+title = "ナトリウム触媒"
+text = "玄武岩を粉砕すると塩（ゲーム内の表示名は「釣り餌」）が出る。アイテム注液口で塩に溶岩を注ぐとナトリウム触媒になる。"
+
+[quest.space.titanium]
+title = "チタニウム"
+text = [
+  "四塩化チタン：ルチル精鉱3つ、ナトリウム触媒、亜鉛インゴット、炭素（石炭を加熱しながら圧縮したもの）を、極度に加熱したブレイズバーナーの上で混合する。",
+  "頑丈な板に溶岩を注いでプレスし、四塩化チタンを注いで再びプレスし、水を注ぐとチタニウムインゴットになる。",
+  "どの惑星にもチタニウム鉱石がある。",
+]
+
+[quest.space.atlas]
+title = "Space Atlas"
+text = "本とチタニウムインゴットで作る。天体記録は星図台で書き込み、ロケットステーションではAtlasが目的地を決める。"
+
+[quest.space.circuit]
+title = "電子回路"
+text = [
+  "レーザー彫刻機はメカニカルクラフターで作る。",
+  "電子回路は鉄の板から始まる組立ラインで作る。磨かれたアメジスト（紙やすりで磨く）、銅の板、金の板を加え、最後にレーザー彫刻機にかける。",
+]
+
+[quest.space.hardened]
+title = "硬化精密機構"
+text = "精密機構にチタニウム塊、鉄の歯車、大きな鉄の歯車を組み合わせる。鉄の歯車はシャフトと鋼材ブロックで作る。"
+
+[quest.space.targeting]
+title = "誘導コンピューター"
+text = "コンピュータラックに入れた誘導コンピューターがより良い軌道を計算するので、移動に使う燃料が少なくて済む。"
+
+[quest.space.station]
+title = "ロケットステーション"
+text = "ロケットステーションはロケットを組み立て、Space Atlasを収め、ロケットの燃料、Rocket Thrusterの数、Heat Shieldingを表示する。"
+
+[quest.space.controls]
+title = "ロケット操作盤"
+text = "操作盤は超粘着剤でロケットに接着しておく必要がある。そうしないとロケットが組み立てられない。"
+
+[quest.space.thruster]
+title = "Rocket Thruster"
+text = [
+  "Rocket Thrusterにはそれぞれロケット燃焼室が入っている。燃焼室はチタニウムの板、硬化精密機構、プロペラ、酸素分離器で作る。",
+  "ロケットが重いほど、また出発地か目的地の重力が強いほど、多くのRocket Thrusterが必要になる。",
+]
+
+[quest.space.fuel]
+title = "ロケット燃料"
+text = [
+  "バイオ燃料：乾燥した昆布と骨粉を、加熱しながら圧縮する。水素ガス、液体水素、炭化水素、メタンも燃料になり、最もエネルギーが多いのはメタン。",
+  "移動に必要な燃料は、距離と、出発地と目的地の両方の重力で決まる。",
+]
+
+[quest.space.suit]
+title = "宇宙服"
+text = [
+  "鉄の防具に鉄の板、遮光ガラス、丈夫な布地を組み合わせる。胴体部分には銅のバックタンクが入る。",
+  "空気のない場所では、宇宙服を着ていないプレイヤーは窒息する。",
+]
+
+[quest.space.oxygen]
+title = "酸素"
+text = "大気濃縮器が空気中から酸素を集め、酸素充填機がそれを宇宙服に送り込む。"
+
+[quest.space.sealer]
+title = "屋内の空気"
+text = "酸素密閉機は、後ろから酸素を、下から回転力を受けると、周囲の空間を空気で満たす。側面にレンチを使うとキャップが閉じる。"
+
+[quest.space.launch]
+title = "打ち上げ"
+text = [
+  "操作盤、Rocket Thruster、燃料タンクを超粘着剤でロケットに接着し、ロケットステーションで組み立てて、Atlasから目的地を選ぶ。",
+  "船体に金属ブロックを付けるとHeat Shieldingが上がる。",
+]
+
+[quest.space.orbit]
+title = "地球周回軌道"
+text = "どの惑星にも、上空に周回軌道がある。重力も空気もない。"
+
+[quest.space.moon]
+title = "小さな一歩"
+text = "月：重力は弱く、空気はなく、洞窟にはルナサファイアがある。"
+loot_title = "月面基地の物資"
+
+[quest.space.sapphire]
+title = "ルナサファイア"
+text = "ルナサファイアは、月の洞窟でアメジストと同じように育つ。磨くと、発展電子回路、自動着陸ステーション、惑星間ナビゲーターの材料になる。"
+
+[quest.space.lunar_base]
+title = "月面基地"
+text = "月の廃基地には、今も物資が残っている。"
+
+[quest.space.auto_lander]
+title = "自動着陸ステーション"
+text = "ロケットを自動で安全に着陸させる。"
+
+[quest.space.navigator]
+title = "惑星間ナビゲーター"
+text = "目的地に惑星間ナビゲーターの搭載が必要かどうかは、ロケットステーションに表示される。"
+
+[quest.space.mars]
+title = "大きな一歩"
+text = "火星に行くには、AtlasにScienceが5必要。"
+loot_title = "火星基地の物資"
+
+[quest.space.martian_steel]
+title = "火星鋼"
+text = "チタニウム、火星の鉄の原石、火山灰を、加熱しながら圧縮する。"
+
+[quest.space.martian_base]
+title = "火星基地"
+text = "火星の廃基地には、今も物資と種が残っている。"
+
+[quest.space.strawberry]
+title = "火星のイチゴ"
+text = "火星の作物は火星の農地で育つ。"
+
+[quest.space.martian_suit]
+title = "火星鋼の宇宙服"
+text = "火星鋼で作る、より頑丈な宇宙服。"
+
+[quest.space.electrolysis]
+title = "電気分解"
+text = "水を水素と酸素に、塩水を塩素とナトリウムに分解する。"
+
+[quest.space.advanced_circuit]
+title = "発展電子回路"
+text = "電子回路に磨かれたルナサファイア、火星鋼の板、金の板を加え、もう一度レーザー彫刻する。"
+
+[quest.space.regulator]
+title = "気温調整機"
+text = "金星の平均気温は464℃。水星は-200℃から434℃まで変化する。気温調整機は専用の画面で設定する。"
+
+[quest.space.venus]
+title = "金星"
+text = "金星に行くには、AtlasにScienceが6必要。大気は濃く、焼けつくように熱い。"
+
+[quest.space.mercury]
+title = "水星"
+text = "水星に行くには、AtlasにScienceが6必要。昼は灼熱、夜は極寒。"
+
+[quest.space.tungsten]
+title = "タングステン"
+text = "タングステン鉱石は水星でしか見つからない。"
+
+[quest.space.luna_chamber]
+title = "ルナチャンバー"
+text = [
+  "ルナチャンバーは月の地下深く、y -40から-20あたりにある試練の間。試練のスポナーと、試練の鍵で開ける宝物庫がある。",
+  "月のコンパス（誘導コンピューターを磨かれたルナサファイアで囲んで作る）は、月のクレーターなどの構造物を探す。",
+]
+loot_title = "ルナチャンバーの報酬"
+
+[quest.space.martian_chamber]
+title = "マーシャンチャンバー"
+text = [
+  "火星にも、同じ深さに独自の試練の間がある。",
+  "火星のコンパス（誘導コンピューターを火星鋼で囲んで作る）は、火星を探索する。",
+]
+loot_title = "マーシャンチャンバーの報酬"
+
+
+[chapter.create]
+title = "Create"
+subtitle = "回転、からくり、工場、そして列車"
+
+[quest.create.andesite_alloy]
+title = "安山岩合金"
+text = [
+  "Createは回転で動く。すべては安山岩合金から始まる。材料は安山岩と鉄塊（または亜鉛塊）。",
+  "JEIでCreateのブロックにカーソルを合わせてWを長押しすると、思案画面で仕組みを確認できる。",
+]
+
+[quest.create.water_wheel]
+title = "水力"
+text = "水車は流れる水の中で回る。最初の回転源になる。"
+
+[quest.create.goggles]
+title = "エンジニアのゴーグル"
+text = "レンチはブロックを回転させ、ゴーグルは回転速度と応力を表示する。"
+
+[quest.create.shifting_gears]
+title = "ギアシフト"
+text = "大きな歯車と小さな歯車を噛み合わせると、回転速度が変わる。"
+
+[quest.create.andesite_casing]
+title = "安山岩ケーシング"
+
+[quest.create.millstone]
+title = "石臼"
+text = "物をすりつぶす。小麦は小麦粉に、砂利は火打石になる。"
+
+[quest.create.press]
+title = "メカニカルプレス"
+text = "インゴットを押しつぶして板にする。"
+
+[quest.create.fan]
+title = "ケース入りファン"
+text = "溶岩を通した風は製錬し、炎を通すと燻製し、水を通すと洗浄する。"
+
+[quest.create.fan_processing]
+title = "一括加工"
+
+[quest.create.belt]
+title = "ベルトコンベア"
+
+[quest.create.funnel]
+title = "ファンネル"
+
+[quest.create.crushing_wheels]
+title = "破砕ホイール"
+text = "砕いた鉱石からは、鉱石をそのまま製錬するより多くのインゴットが取れる。"
+
+[quest.create.windmill]
+title = "風車"
+text = "風車ベアリングに風車の帆を付ける。帆が多いほど許容応力が大きくなる。"
+
+[quest.create.mixer]
+title = "メカニカルミキサー"
+text = "下に鉢を置くと材料を混ぜ合わせる。真鍮にはブレイズバーナーの熱が必要。"
+
+[quest.create.blaze_burner]
+title = "ブレイズバーナー"
+text = "空のブレイズバーナーでブレイズを捕まえる。"
+
+[quest.create.brass]
+title = "真鍮"
+text = "銅と亜鉛を加熱しながら混ぜ合わせる。"
+
+[quest.create.brass_casing]
+title = "真鍮ケーシング"
+
+[quest.create.precision]
+title = "精密機構"
+text = "組立ラインで作る。ベルトの上でデプロイヤーとプレスを順に通す。JEIの思案画面で詳しく確認できる。"
+
+[quest.create.deployer]
+title = "デプロイヤー"
+text = "持たせたアイテムで使用、設置、攻撃を行うロボットの手。"
+
+[quest.create.arm]
+title = "メカニカルアーム"
+
+[quest.create.crafter]
+title = "メカニカルクラフター"
+
+[quest.create.steam_engine]
+title = "蒸気の力"
+text = "液体タンクのボイラーに水と熱を用意する。蒸気エンジンはタンクの上に設置する。"
+
+[quest.create.steam_maxed]
+title = "蒸気を最大に"
+text = "ボイラーを最大レベルで稼働させる。"
+
+[quest.create.pump]
+title = "ポンプで送る"
+
+[quest.create.spout]
+title = "アイテム注液口"
+text = "下にある瓶やバケツなど、あらゆるものに液体を注ぐ。"
+
+[quest.create.contraption]
+title = "動く仕掛け"
+text = "超粘着剤でブロックをピストン、ベアリング、ガントリーにつなげると、ひとまとまりで動く。"
+
+[quest.create.diving]
+title = "潜水服"
+
+[quest.create.potato_cannon]
+title = "ポテトキャノン"
+
+[quest.create.extendo_grip]
+title = "マジックハンド"
+
+[quest.create.track]
+title = "鉄道用線路"
+
+[quest.create.train]
+title = "出発進行"
+text = "列車を組み立てる。必要なのは台車、列車運転台、鉄道駅ブロック。"
+
+[quest.create.signals]
+title = "信号機"
+
+[quest.create.long_travel]
+title = "長距離移動"
+text = "列車で遠くまで旅する。"
+
+[quest.create.display]
+title = "ディスプレイリンク"
+text = "機械の情報を看板やディスプレイボードに表示する。"
+
+[quest.create.packager]
+title = "小包"
+text = "Createの物流。梱包機がアイテムを段ボールで包み、拠点のあちこちへ送り出す。"
+
+[quest.create.frogport]
+title = "小包配送ガエル"
+
+[quest.create.stock_ticker]
+title = "ストックティッカー"
+text = "リンクしたすべての保管場所の中身を一度に確認し、注文できる。"
+
+[quest.create.rolling_mill]
+title = "圧延機"
+text = [
+  "Create Crafts & AdditionsはCreateに電気を加える。ワイヤー作りは圧延機から始まる。",
+  "回転を与えると、圧延機はインゴット1個を棒2本に、板1枚をワイヤー2本に加工する。上に落としたインゴットや板が投入され、右クリックで完成品を取り出せる。ベルトとファンネル2つで自動化できる。",
+]
+
+[quest.create.copper_spool]
+title = "銅のスプール巻き"
+text = "銅のワイヤー4本を空のスプールに巻いて作る。鉄の板2枚と鉄の棒1本で空のスプールが24個できる。"
+
+[quest.create.alternator]
+title = "オルタネーター"
+text = "回転を電気に変える。最低でも32RPMが必要で、速く回るほど発電量が増える。メカニカルクラフターで作る。"
+
+[quest.create.connectors]
+title = "コネクタとワイヤー"
+text = [
+  "小型コネクタはワイヤーで電気を運ぶ。銅のスプール巻きで2つのコネクタを右クリックすると、間にワイヤーが張られる。1つのコネクタは最大4つとつながる。",
+  "レンチでコネクタのモードを切り替える。「搬出」は設置先のブロック（オルタネーターなど）からエネルギーを取り出し、「搬入」は機械にエネルギーを送り込み、「なし」は中継するだけ。",
+  "ワイヤーの両端を空のスプールで右クリックすると、ワイヤーを外して巻き取れる。",
+]
+
+[quest.create.electric_motor]
+title = "電動モーター"
+text = [
+  "電気を回転に戻す。背面のパネルをスクロールすると回転速度を設定でき、速く回すほどエネルギーを多く使う。",
+  "部品のコンデンサは亜鉛板、銅の板、レッドストーントーチで作る。本体はメカニカルクラフターで作る。",
+]
+
+[quest.create.tesla_coil]
+title = "テスラコイル"
+text = [
+  "下に置いたものを充電する。対象はエネルギーを蓄えるアイテムと、JEIの「充電」カテゴリーにあるレシピ。",
+  "レッドストーン信号を受けると、近くのプレイヤーやモブに電撃を浴びせる。",
+]
+
+[quest.create.electrum]
+title = "高電流"
+text = [
+  "テスラコイルの下で充電した金インゴットは、エレクトラムのインゴットになる。プレスで板にしてから圧延すると、エレクトラムのワイヤーができる。",
+  "金とエレクトラムのワイヤーは高電流を運べる。大型コネクタは高電流用のワイヤーしか受け付けず、1つで最大6つとつながる。",
+]
+
+[quest.create.accumulator]
+title = "蓄電器"
+text = [
+  "電気を蓄える。並べて置いた蓄電器は、1つの大きなブロックになる。",
+  "上に付けたコネクタの1つを入力用、もう1つを出力用に設定する。上下のブロックにもエネルギーを送り込む。",
+]
+
+[quest.create.liquid_fuel]
+title = "液体燃料"
+text = [
+  "圧延機は竹や紙からストローを作る。ブレイズバーナーにストローを使うと、バケツやパイプから入れた液体燃料を燃やせるようになる。",
+  "溶岩と種油なら加熱、バイオ燃料なら超加熱になる。種油は鉢で種を圧縮すると得られる。",
+]
+
+[quest.create.six_way_gearbox]
+title = "ギアボックスいろいろ"
+text = [
+  "Create: Connectedは動力と物流のパーツを追加する。6方向ギアボックスは6面すべてにシャフトがあり、上下の面は半分の速度で回る。",
+  "並列ギアボックスは角を曲がるときは回転方向を保ち、まっすぐ通すときは逆転させる。クロスコネクタは1つのブロックで2系統の回転を別々に通す。",
+]
+
+[quest.create.brass_gearbox]
+title = "真鍮ギアボックス"
+text = "回転速度コントローラーと歯車4つで作る。レンチで4つの面それぞれの回転方向を個別に設定できる。"
+
+[quest.create.shear_pin]
+title = "せん断ピン"
+text = [
+  "メカニカルソーでシャフトを切るとせん断ピンになる。ネットワークが応力超過になると壊れる接続部品。",
+  "応力超過クラッチは壊れる代わりに、設定した遅延のあと切り離される。レンチかレッドストーンパルスで再びつながる。",
+]
+
+[quest.create.kinetic_battery]
+title = "キネティックバッテリー"
+text = [
+  "回転を蓄えて後で使える。レッドストーン信号がないときは前面の回転で充電し、信号があるときは一定の速度で許容応力を供給する。",
+  "壊しても充電は保たれる。精密機構、真鍮ケーシング、鉄の板、レッドストーンで8個作れる。",
+]
+
+[quest.create.pulse_generator]
+title = "シーケンスパルスジェネレーター"
+text = [
+  "部品の制御チップは、金の板を使った組立ラインで作る。電子管、レッドストーン、プレスの順で3回繰り返す。",
+  "画面で設定した時間付きの命令リストに従ってレッドストーン信号を送る。背面への信号でリストが始まり、側面への信号で停止してリセットされる。",
+]
+
+[quest.create.fan_catalyst]
+title = "ファンの触媒"
+text = [
+  "真鍮インゴットと鉄格子で空のファンの触媒を作る。アイテム注液口で溶岩を入れると一括製錬用、水を入れると一括洗浄用になる。",
+  "ケース入りファンの風は、本物の溶岩や水と同じように触媒を通り抜ける。中身が周りの世界に影響を与えることはない。",
+]
+
+[quest.create.central_kitchen]
+title = "セントラルキッチン"
+text = [
+  "Create: Central Kitchenを使うと、Createの機械がFarmer's Delightのキッチンで働けるようになる。",
+  "ブレイズバーナーで鍋を加熱する。梱包機で材料を届けられ、メカニカルアームがボウルを運んで、できた料理を取り出す。ファンネルでも取り出せる。",
+  "メカニカルアームが材料をまな板に置き、ナイフを持たせて使用モードにしたデプロイヤーが切る。メカニカルソーもまな板のレシピを処理できる。",
+  "メカニカルアームはご馳走から1皿分を、パイから1切れを取り出すこともできる。最後の1皿分はその場に残る。",
+]
+check = "キッチンはCreateで稼働中"
+
+[quest.create.slicer]
+title = "スライサー"
+text = [
+  "Create Slice & Diceのスライサーは、回転でまな板のレシピを処理する。ナイフか斧で右クリックすると道具をセットできる。",
+  "プレスと同じように、下のベルトやデポに乗ったアイテムを加工し、鉢の上でも働く。",
+]
+
+[quest.create.sprinkler]
+title = "スプリンクラー"
+text = "液体パイプの下に置くと液体を撒く。水は雨と同じ働きをし、液肥は作物を育て、ポーションは効果を与え、溶岩は燃やす。"
+
+[quest.create.liquid_fertilizer]
+title = "液肥"
+text = [
+  "樹木の肥料か有機コンポストを水と混ぜて作る。スプリンクラーで作物に撒ける。",
+  "アイテム注液口で有機コンポストに注ぐと、肥沃な土になる。",
+]
+
+[quest.create.fluid_hatch]
+title = "液体ハッチ"
+text = "銅インゴットとアイテム排液口で作る。液体タンクに付けると、手に持ったバケツや瓶を右クリックでタンクに空けたり、タンクから満たしたりできる。"
+
+[quest.create.bulk_freezing]
+title = "一括凍結"
+text = "粉雪を通したケース入りファンの風はアイテムを凍らせる。氷は氷塊に、氷塊は青氷に、マグマクリームはスライムボールに、ブレイズロッドはブリーズロッドになる。"
+
+
+[chapter.quark]
+title = "Quark"
+subtitle = "Minecraftを少しずつ良くする小さな工夫"
+
+[quest.quark.variants]
+title = "変種セレクター"
+text = [
+  "Quarkは縦ハーフブロック、杭、生垣、新しい石材など、たくさんの建築ブロックを追加する。",
+  "ブロックを手に持ってRを長押しすると、その変種を選べる。",
+]
+
+[quest.quark.trowel]
+title = "こて"
+text = "ホットバーからランダムにブロックを置く。自然な見た目の壁作りにぴったり。"
+
+[quest.quark.hollow_log]
+title = "中空の原木"
+text = "中空の原木の中を這って通り抜ける。"
+
+[quest.quark.pickarang]
+title = "ピッケラン"
+text = "投げて使うツルハシ。壊したものを持って戻ってくる。"
+
+[quest.quark.flamerang]
+title = "フラメラン"
+text = "ネザー版で、ネザライトで作る。"
+
+[quest.quark.seed_pouch]
+title = "種入れ"
+text = "1種類の種を大量に入れておけて、一度に1列まとめて植えられる。"
+
+[quest.quark.bottled_cloud]
+title = "雲入りの瓶"
+text = "雲の高さでガラス瓶を使う。雲入りの瓶があれば、空中にブロックを置ける。"
+
+[quest.quark.crate]
+title = "収納木箱"
+text = "収納木箱は、たくさんの種類のアイテムを1つのブロックにしまえる。"
+
+[quest.quark.pipes]
+title = "パイプ"
+text = "パイプは動力なしで、収納ブロックの間にアイテムを運ぶ。"
+
+[quest.quark.backpack]
+title = "ラヴェジャーの皮のバックパック"
+text = "Quarkのバックパック。襲撃で手に入るラヴェジャーの皮で作る。"
+
+[quest.quark.matrix]
+title = "マトリックスエンチャント"
+text = "Quarkのエンチャントテーブル。アイテムを入れて、付けるエンチャントを選んだり狙ったりできる。"
+
+[quest.quark.ancient_tome]
+title = "古代の書物"
+text = "ダンジョンのチェストで見つかる古代の書物は、エンチャントを通常の最大レベルより上に引き上げる。"
+
+[quest.quark.runes]
+title = "ルーンエッチング"
+text = "アイテムのエンチャントの輝きの色を変える。"
+
+[quest.quark.shiba]
+title = "柴犬"
+text = "柴犬は山に住んでいる。飼いならした柴犬は矢を拾ってきてくれる。"
+
+[quest.quark.foxhound]
+title = "フォックスハウンド"
+text = "フォックスハウンドはネザーを歩き回っている。石炭で手懐けられ、かまどを温め続けてくれる。"
+
+[quest.quark.crab]
+title = "カニ入りバケツ"
+
+[quest.quark.toretoise]
+title = "オアトイズ"
+text = "地下深くにいる、鉱石に覆われたリクガメ。グロウベリーを食べさせてから甲羅を採掘する。"
+
+[quest.quark.stoneling]
+title = "ストーンリング"
+text = "洞窟に住む、内気な小さい石の生き物。ダイヤモンドの心を手に入れる（入手方法はJEIで確認できる）。"
+
+[quest.quark.wraith]
+title = "レイス"
+text = "レイスはソウルサンドの谷に出没する。落とすソウルビーズはネザー要塞の方角を指す。"
+
+[quest.quark.forgotten]
+title = "忘れ去られし者"
+text = "地下深くに現れる珍しいスケルトンで、弓と剣を持ち替えて戦う。倒すと帽子をドロップする。"
+
+[quest.quark.corundum]
+title = "コランダム"
+text = "洞窟には色とりどりの水晶が育つ。すべての色を集める。"
+
+[quest.quark.blossom]
+title = "イペの木"
+text = "すべての色のイペの苗木を手に入れる。"
+
+[quest.quark.tiny_potato]
+title = "小さなポテト"
+text = "持ち主のことを信じている。"
+
+[quest.quark.beacon_redirect]
+title = "光を曲げる"
+text = "色付きガラスを斜めに置いて、ビーコンのビームの向きを変える。"
+
+[quest.quark.rainbow]
+title = "全身を虹色に"
+
+
+[chapter.supplementaries]
+title = "Supplementaries"
+subtitle = "瓶、袋、看板、大砲など、便利なものいろいろ"
+
+[quest.supplementaries.flax]
+title = "亜麻"
+text = "野生の亜麻は平原に生える。ロープの材料になる。"
+
+[quest.supplementaries.rope]
+title = "ロープ"
+text = "登ったり、物を引き上げたり、モブをつないだりできる。"
+
+[quest.supplementaries.jar]
+title = "瓶"
+text = "瓶には液体、クッキー、ホタル、小さなモブを入れられる。"
+
+[quest.supplementaries.cage]
+title = "ケージ"
+text = "小さなモブをケージに入れて持ち運ぶ。"
+
+[quest.supplementaries.sack]
+title = "袋"
+text = "袋はアイテムを入れておけて、壊しても中身が残る。"
+
+[quest.supplementaries.safe]
+title = "金庫"
+text = "金庫を開けられるのは持ち主だけ。"
+
+[quest.supplementaries.way_sign]
+title = "こちら方面"
+text = "道標は行き先を示す。2本の腕の両方に文字を書ける。"
+
+[quest.supplementaries.notice_board]
+title = "掲示板"
+text = "本や地図を貼り出して、みんなが読めるようにする。"
+
+[quest.supplementaries.globe]
+title = "世界一周"
+
+[quest.supplementaries.flag]
+title = "旗を掲げる"
+text = "フラッグは風になびき、旗の模様も付けられる。"
+
+[quest.supplementaries.slingshot]
+title = "パチンコ"
+text = "ほとんどのブロックやアイテムを撃ち出せる。"
+
+[quest.supplementaries.angry_birds]
+title = "アングリーバード"
+
+[quest.supplementaries.bomb]
+title = "爆弾"
+
+[quest.supplementaries.quiver]
+title = "矢筒"
+text = "数種類の矢をまとめて入れられる。Alt+Qを長押しすると、放つ矢を選べる。"
+
+[quest.supplementaries.cannon]
+title = "発射"
+text = "大砲は砲弾を撃ち出す。装填すれば、ほかのものもほとんど何でも撃てる。"
+
+[quest.supplementaries.wrench]
+title = "レンチ"
+text = "ほとんどのブロックを回転させる。"
+
+[quest.supplementaries.turn_table]
+title = "回転台"
+
+[quest.supplementaries.soap]
+title = "ピカピカ"
+text = "石鹸はアイテムやヒツジから染料を洗い落とす。"
+
+[quest.supplementaries.goblet]
+title = "ゴブレット"
+
+[quest.supplementaries.hourglass]
+title = "砂時計"
+
+[quest.supplementaries.pedestal]
+title = "飾って見せる"
+text = "台座と棚に、見つけたお宝を飾れる。"
+
+
+[chapter.mowzies_mobs]
+title = "Mowzie's Mobs"
+subtitle = "オーバーワールドの各地にいる、個性豊かなボスたち"
+
+[quest.mowzies_mobs.start]
+title = "Mowzie's Mobs"
+text = [
+  "Mowzie's Mobsのモブとの戦いは大がかりで、頭も使う。どれも攻撃の前触れがあるので、手を出す前に見極めるのが肝心。",
+  "このチャプターでは、手軽な相手からボスまで順に紹介する。",
+]
+
+[quest.mowzies_mobs.foliaath]
+title = "フォリアス"
+text = "ジャングルにいる肉食植物。近づくまでは茂みのふりをして潜んでいる。"
+
+[quest.mowzies_mobs.grottol]
+title = "グロットル"
+text = "深い洞窟にいる、内気で小さな水晶の生き物。すぐに逃げるので、素早さが肝心。"
+
+[quest.mowzies_mobs.grottol_tricks]
+title = "幸運のグロットル"
+text = "幸運のエンチャントが付いたツルハシでグロットルを倒す。"
+
+[quest.mowzies_mobs.wrought_chamber]
+title = "錬鉄の間"
+text = "地下深くにある封印された部屋で、中には鎧が一式置かれている。ただの空き部屋ではない。"
+
+[quest.mowzies_mobs.wroughtnaut]
+title = "造られた騎士、フェラス"
+text = "斧の一撃をかわし、斧が刺さって動けない間に背中を攻撃する。"
+
+[quest.mowzies_mobs.wrought_axe]
+title = "千鋼の斧"
+
+[quest.mowzies_mobs.grove]
+title = "ウムヴーサナの木立"
+text = "仮面をかぶったウムヴーサナは、サバンナの木立に住んでいる。こっそり忍び込む。"
+
+[quest.mowzies_mobs.raptor]
+title = "ウムヴーサナ・ラプター"
+text = "それぞれの群れはラプターが率いている。"
+
+[quest.mowzies_mobs.suns_blessing]
+title = "太陽の祝福"
+
+[quest.mowzies_mobs.umvuthi]
+title = "ウムヴーティ"
+text = "太陽の力を操る、木立の長。"
+loot_title = "木立の財宝"
+
+[quest.mowzies_mobs.ice_crystal]
+title = "アイスクリスタルを盗む"
+text = "霜食いの巨獣は雪の中で、クリスタルをそばに置いて眠っている。起こさずに持ち去る。"
+
+[quest.mowzies_mobs.frostmaw]
+title = "霜食いの巨獣"
+text = "巨大な氷の猿。動き続け、吐く息に当たらないようにする。"
+
+[quest.mowzies_mobs.naga]
+title = "ナーガ"
+text = "空飛ぶ海蛇が海沿いの崖に巣を作る。撃ち落とすか、着地したところを攻撃する。"
+
+[quest.mowzies_mobs.naga_fang]
+title = "ナーガの牙"
+
+[quest.mowzies_mobs.bluff]
+title = "ブラフ"
+
+[quest.mowzies_mobs.elokosa]
+title = "Elokosa Howler"
+
+[quest.mowzies_mobs.monastery]
+title = "彫刻家の僧院"
+text = "山の高い所にある。原始の彫刻家、トンビが登りの試練を課す。"
+
+[quest.mowzies_mobs.sculptor]
+title = "トンビの試練"
+loot_title = "僧院の財宝"
+
+[quest.mowzies_mobs.blowgun]
+title = "吹き筒"
+
+
+[chapter.cataclysm]
+title = "L_Ender's Cataclysm"
+subtitle = "このパックで最強のボスたち"
+
+[quest.cataclysm.start]
+title = "Cataclysm"
+text = [
+  "Cataclysmのボスは、各世界にある専用の闘技場にいる。挑むならパーティーを組み、最高の装備で臨むのがいい。",
+  "どの闘技場にも、エンダーアイのようにそこへ飛んでいく専用のアイがある。作り方はJEIで確認できる。",
+]
+
+[quest.cataclysm.black_steel]
+title = "黒い鉄"
+text = "Cataclysmで最初に手に入る金属。道具と盾を作れる。"
+
+[quest.cataclysm.ender_golem]
+title = "エンダーゴーレム"
+
+[quest.cataclysm.find_citadel]
+title = "崩壊した砦"
+text = "エンドの外縁部にある崩壊した砦。"
+
+[quest.cataclysm.ender_guardian]
+title = "エンダーガーディアン"
+loot_title = "砦の戦利品"
+
+[quest.cataclysm.find_blacksmith]
+title = "魂の鍛冶場"
+text = "ネザーにある鍛冶場。何か巨大なものがそこで働いている。"
+
+[quest.cataclysm.monstrosity]
+title = "ネザライトの怪物"
+loot_title = "鍛冶場の戦利品"
+
+[quest.cataclysm.find_arena]
+title = "燃え盛る闘技場"
+
+[quest.cataclysm.revenant]
+title = "燃え盛る霊魂"
+
+[quest.cataclysm.ignis]
+title = "イグニス"
+text = "炎をまとった騎士。イグニスはイグニチウムをドロップする。"
+
+[quest.cataclysm.ignitium]
+title = "イグニチウム"
+
+[quest.cataclysm.find_factory]
+title = "古代の工場"
+
+[quest.cataclysm.harbinger]
+title = "ハービンジャー"
+
+[quest.cataclysm.find_sunken_city]
+title = "沈没した都市"
+text = "海の底にある都市。水中呼吸の備えがたっぷり必要になる。"
+
+[quest.cataclysm.clawdian]
+title = "クローディアン"
+
+[quest.cataclysm.leviathan]
+title = "リヴァイアサン"
+
+[quest.cataclysm.find_pyramid]
+title = "呪われたピラミッド"
+
+[quest.cataclysm.remnant]
+title = "古の魔獣の骸"
+loot_title = "砂漠の財宝"
+
+[quest.cataclysm.find_prison]
+title = "凍った監獄"
+
+[quest.cataclysm.maledictus]
+title = "マレディクタス"
+loot_title = "監獄の財宝"
+
+[quest.cataclysm.find_acropolis]
+title = "アクロポリス"
+
+[quest.cataclysm.scylla]
+title = "スキュラ"
+loot_title = "アクロポリスの財宝"
+
+[quest.cataclysm.amethyst_crab]
+title = "アメジストガニ"
+text = "アメジストの巣を守る大きなカニ。"
+loot_title = "巣の財宝"
+
+[quest.cataclysm.all_bosses]
+title = "Cataclysmを生き抜いた者"
+text = "Cataclysmのボスをすべて倒した。もうこの世界に恐れるものはない。"
+loot_title = "王者への報酬"
+
+
+[chapter.bounties]
+title = "モンスター狩り"
+subtitle = "数時間ごとに復活する討伐リスト"
+
+[quest.bounties.board]
+title = "討伐リスト"
+text = [
+  "ここの狩りはどれも何度でも挑戦できる。報酬を受け取ってから数時間でリセットされる。",
+  "討伐数はパーティー全体で数えられる。村の依頼は「Bounty Boardの依頼」チャプターにある。",
+]
+check = "討伐依頼を確認"
+
+[quest.bounties.zombies]
+title = "ゾンビ退治"
+
+[quest.bounties.skeletons]
+title = "骨拾い"
+
+[quest.bounties.spiders]
+title = "脚が8本は多すぎる"
+
+[quest.bounties.creepers]
+title = "せっかくの拠点が台無し"
+
+[quest.bounties.drowned]
+title = "引き潮"
+
+[quest.bounties.endermen]
+title = "目が合ったら最後"
+
+[quest.bounties.witches]
+title = "魔女狩り"
+
+[quest.bounties.pillagers]
+title = "指名手配：ピリジャー"
+
+[quest.bounties.phantoms]
+title = "寝不足の代償"
+
+[quest.bounties.slimes]
+title = "スライムの時間"
+
+[quest.bounties.blazes]
+title = "ブレイズ掃討"
+
+[quest.bounties.wither_skeletons]
+title = "頭蓋骨ハンター"
+
+[quest.bounties.ghasts]
+title = "闇に響く泣き声"
+
+[quest.bounties.hoglins]
+title = "豚肉屋"
+
+[quest.bounties.wraiths]
+title = "幽霊退治"
+
+[quest.bounties.shulkers]
+title = "箱壊し"
+
+[quest.bounties.zephyrs]
+title = "不吉な風"
+
+[quest.bounties.cockatrices]
+title = "コカトリス狩り"
+
+[quest.bounties.stalkers]
+title = "つけ狙われて"
+
+[quest.bounties.sculk_snappers]
+title = "噛みつき返し"
+
+[quest.bounties.draugr]
+title = "眠れぬ死者"
+
+[quest.bounties.deeplings]
+title = "深淵より"
+
+[quest.bounties.koboletons]
+title = "砂漠の骨"
+
+[quest.bounties.mauler]
+title = "噛み裂かれて"
+text = "Friends & Foesのマウラーは、砂漠、サバンナ、荒野に潜んでいる。"
+
+[quest.bounties.lunargrades]
+title = "月面パトロール"
+
+[quest.bounties.mars_cobras]
+title = "赤い惑星のコブラ"
+
+[quest.bounties.venus_scorpions]
+title = "金星の毒針"
+
+[quest.bounties.mercury_raptors]
+title = "灼熱のラプトル"
+
+[quest.bounties.venomites]
+title = "沼に群がるもの"
+text = "ベノマイトはヤグルートの沼地の上を群れで飛び回る。攻撃されるまでは中立。"
+
+
+[chapter.bounty_boards]
+title = "Bounty Boardの依頼"
+subtitle = "Bountiful：村のBounty Boardに貼り出される、報酬付きの仕事"
+
+[quest.bounty_boards.board]
+title = "Bounty Board"
+text = [
+  "Bountifulは村にBounty Boardを置く。自分で作ることもできる（ダイヤモンドが必要）。",
+  "Bounty Boardで依頼を受ける。制限時間内に、求められたアイテムを届けるか、モブを倒す。",
+]
+
+[quest.bounty_boards.first]
+title = "正直な仕事に正当な報酬"
+text = "完了した依頼を持ってBounty Boardを右クリックすると、報酬を受け取れる。"
+
+[quest.bounty_boards.ten]
+title = "常連"
+text = "依頼を10件完了する。"
+
+[quest.bounty_boards.fifty]
+title = "村の伝説"
+text = "依頼を50件完了する。"
+loot_title = "村からの感謝"
+
+[quest.bounty_boards.decree]
+title = "町の触れ役"
+text = [
+  "Decreeは、Bounty Boardに貼り出される依頼の種類を決める。農業、釣り、モブ狩り、石工などがある。",
+  "Decreeを作ってBounty Boardに置く。",
+]
+
+[quest.bounty_boards.printing_press]
+title = "印刷機"
+text = "金床で2枚のDecreeを組み合わせる。"
+
+[quest.bounty_boards.all_decrees]
+title = "95か条の論題"
+text = "すべての種類のDecreeを1つのBounty Boardに同時に置く。"
+
+[quest.bounty_boards.rush]
+title = "特急便"
+text = "依頼を1分以内に完了する。"
+
+[quest.bounty_boards.procrastinator]
+title = "先延ばしの達人"
+text = "残り時間が10秒を切ってから依頼を完了する。"
+
+[quest.bounty_boards.fetch]
+title = "ただの「おつかい」クエスト"
+text = "ペットに依頼のモブを倒させる。"
+
+
+[chapter.boss_rematches]
+title = "ボス再戦"
+subtitle = "もう一度倒して、さらに戦利品を"
+
+[quest.boss_rematches.hall]
+title = "王者の殿堂"
+text = [
+  "ここにいるボスはどれも再戦できる。それぞれの戦いは、そのボスのチャプターで一度倒すと解放され、",
+  "報酬を受け取ってから1日か2日でリセットされる。",
+  "ドラゴンは、出口ポータルにエンドクリスタルを4つ置くと復活する。Cataclysmのボスの多くは、祭壇で再び召喚できる。",
+]
+check = "再戦の準備完了"
+
+[quest.boss_rematches.dragon]
+title = "ドラゴン、再び"
+loot_title = "ドラゴンの財宝"
+
+[quest.boss_rematches.wither]
+title = "ウィザー、再び"
+loot_title = "要塞の戦利品"
+
+[quest.boss_rematches.warden]
+title = "ウォーデン、再び"
+loot_title = "古代都市の戦利品"
+
+[quest.boss_rematches.elder_guardian]
+title = "エルダーガーディアン、再び"
+loot_title = "沈んだ宝"
+
+[quest.boss_rematches.slider]
+title = "スライダー、再び"
+text = "ブロンズダンジョンには、それぞれにスライダーがいる。"
+loot_title = "ブロンズダンジョンの報酬"
+
+[quest.boss_rematches.valkyrie_queen]
+title = "ワルキューレの女王、再び"
+loot_title = "シルバーダンジョンの報酬"
+
+[quest.boss_rematches.sun_spirit]
+title = "太陽の精霊、再び"
+loot_title = "ゴールドダンジョンの報酬"
+
+[quest.boss_rematches.frostmaw]
+title = "霜食いの巨獣、再び"
+loot_title = "氷漬けの蓄え"
+
+[quest.boss_rematches.wroughtnaut]
+title = "フェラス、再び"
+loot_title = "武器庫の木箱"
+
+[quest.boss_rematches.umvuthi]
+title = "ウムヴーティ、再び"
+loot_title = "木立の財宝"
+
+[quest.boss_rematches.naga]
+title = "ナーガ狩り"
+loot_title = "海岸の財宝"
+
+[quest.boss_rematches.ignis]
+title = "イグニス、再び"
+loot_title = "燃え盛る闘技場の戦利品"
+
+[quest.boss_rematches.monstrosity]
+title = "ネザライトの怪物、再び"
+loot_title = "鍛冶場の戦利品"
+
+[quest.boss_rematches.ender_guardian]
+title = "エンダーガーディアン、再び"
+loot_title = "砦の戦利品"
+
+[quest.boss_rematches.harbinger]
+title = "ハービンジャー、再び"
+loot_title = "工場の戦利品"
+
+[quest.boss_rematches.leviathan]
+title = "リヴァイアサン、再び"
+loot_title = "深海の財宝"
+
+[quest.boss_rematches.remnant]
+title = "古の魔獣の骸、再び"
+loot_title = "砂漠の財宝"
+
+[quest.boss_rematches.maledictus]
+title = "マレディクタス、再び"
+loot_title = "監獄の財宝"
+
+[quest.boss_rematches.scylla]
+title = "スキュラ、再び"
+loot_title = "アクロポリスの財宝"
+
+[quest.boss_rematches.eye_of_the_storm]
+title = "Eye of the Storm、再び"
+text = "Brass Dungeonには、それぞれにEye of the Stormがいる。"
+loot_title = "Brass Dungeonの報酬"
+
+
+[chapter.lunar_events]
+title = "月のイベント"
+subtitle = "Enhanced Celestials：ブラッドムーン、ハーヴェストムーン、ブルームーン"
+
+[quest.lunar_events.moon_watch]
+title = "月を見張る"
+text = [
+  "月の様子が変わる夜がある。月が昇るとチャットで知らせが届く。",
+  "ブラッドムーン：アンデッドが大量に湧き、眠れない。ハーヴェストムーン：作物の収穫が増える。",
+  "ブルームーン：運が上がる。エンチャントと金床のコストが下がり、経験値も早く貯まる。",
+  "スーパームーン：そこら中にスライムが出る。さらに、どの月にもより珍しい「スーパー」版がある。",
+  "これらのクエストは繰り返し挑戦でき、月が来るたびに達成できる。",
+]
+check = "空を見張り中"
+
+[quest.lunar_events.blood_moon]
+title = "ブラッドムーンを生き延びる"
+text = "朝まで生き延びる。屋内にこもるか、外に出て戦利品のために戦う。"
+check = "ブラッドムーンを乗り切った"
+loot_title = "ブラッドムーンの戦利品"
+
+[quest.lunar_events.blood_moon_hunt]
+title = "ブラッドムーンの狩り"
+text = "ブラッドムーンの間はゾンビがあふれ出る。この機会を存分に活かす。"
+loot_title = "狩人の戦利品"
+
+[quest.lunar_events.super_blood_moon]
+title = "スーパーブラッドムーン"
+text = "ブラッドムーンよりさらに過酷。夜明けまで生き延びる。"
+check = "スーパーブラッドムーンを乗り切った"
+loot_title = "スーパーブラッドムーンの戦利品"
+
+[quest.lunar_events.harvest_moon]
+title = "ハーヴェストムーン"
+text = "ハーヴェストムーンの下で収穫する。小麦を64個納品する。"
+loot_title = "収穫祭のかご"
+
+[quest.lunar_events.super_harvest_moon]
+title = "スーパーハーヴェストムーン"
+check = "スーパーハーヴェストムーンの間に農作業をした"
+
+[quest.lunar_events.blue_moon]
+title = "ブルームーン"
+text = "ブルームーンが出ている間に何かにエンチャントする。コストが安くなる。"
+check = "ブルームーンの下でエンチャントした"
+
+[quest.lunar_events.super_blue_moon]
+title = "スーパーブルームーン"
+check = "スーパーブルームーンを活用した"
+loot_title = "幸運の本"
+
+[quest.lunar_events.super_moon]
+title = "スーパームーン"
+text = "スーパームーンの下では、スライムがどこにでも湧く。今のうちにスライムボールを集める。"
+
+
+[chapter.collections]
+title = "コレクション"
+subtitle = "長期目標：レコード、アーティファクト、ユニーク武器"
+
+[quest.collections.start]
+title = "コレクター"
+text = [
+  "どれも時間がかかり、たくさんの探検が必要になる。みんなで少しずつ進めていくのがいい。",
+  "クエストのために集めたものは手元に残る。ここのクエストでアイテムが消えることはない。",
+]
+check = "収集開始"
+
+[quest.collections.discs_classic]
+title = "定番のレコード"
+text = "スケルトンに倒されたクリーパーが落とす。ダンジョンでも見つかる。"
+
+[quest.collections.discs_rare]
+title = "珍しいレコード"
+text = "砦の遺跡、古代都市、要塞、試練の間、旅路の遺跡で見つかる。"
+
+[quest.collections.discs_aether]
+title = "空の歌"
+
+[quest.collections.discs_cataclysm]
+title = "ボスのテーマ曲"
+text = "Cataclysmのボスは、それぞれ自分のテーマ曲をドロップする。"
+
+[quest.collections.discs_quark]
+title = "環境音"
+text = "Quarkのアンビエンスレコード。これも、スケルトンに撃たれて倒れたクリーパーが落とすことがある。"
+
+[quest.collections.discs_misc]
+title = "その他いろいろ"
+text = "Naturalist、Friends & Foes、Mowzie's Mobs、Supplementariesのレコードを1枚ずつ。"
+
+[quest.collections.artifacts_movement]
+title = "アーティファクト：移動"
+
+[quest.collections.artifacts_combat]
+title = "アーティファクト：戦闘"
+
+[quest.collections.artifacts_utility]
+title = "アーティファクト：便利な道具"
+
+[quest.collections.artifacts_rare]
+title = "アーティファクト：珍しい発見"
+
+[quest.collections.unique_fire]
+title = "ユニーク武器：炎"
+text = "Simply Swordsのユニーク武器を見つける。"
+
+[quest.collections.unique_storm]
+title = "ユニーク武器：嵐"
+
+[quest.collections.unique_frost]
+title = "ユニーク武器：霜と風"
+
+[quest.collections.unique_soul]
+title = "ユニーク武器：魂"
+
+[quest.collections.trims_all]
+title = "オシャレな鍛冶職人"
+text = "珍しい防具の装飾をすべて1回以上使う：尖塔風、ブタの鼻風、あばら模様、監獄風、静寂、ヴェックス風、潮流風、先駆者風の装飾。"
+
+[quest.collections.cats]
+title = "猫大全集"
+text = "すべての種類のネコを1匹ずつ飼いならす。"
+
+[quest.collections.wolves]
+title = "ワンチーム"
+text = "すべての種類のオオカミを1匹ずつ飼いならす。"
+
+[quest.collections.potions]
+title = "猛烈なカクテル"
+text = "すべてのポーション効果を同時に受ける。"
+
+[quest.collections.fish_world]
+title = "世界の魚"
+text = "バイオームごとに固有の魚がいる。河川、沼地、ジャングル、砂漠、海でこれらを釣る。"
+
+[quest.collections.wildlife_photos]
+title = "野生生物記録者"
+text = "Exposureのカメラで、すべての野生動物を撮影する。"
+
+
+[chapter.supply_runs]
+title = "納品"
+subtitle = "品物を納品して、戦利品の袋を何度でも受け取る"
+
+[quest.supply_runs.depot]
+title = "納品所"
+text = [
+  "どの納品も、納品したアイテムと引き換えに戦利品の袋がもらえる。",
+  "タスクをクリックして送信すると、アイテムを納品できる。どの納品も、クールダウンが終われば再び挑戦できる。",
+]
+check = "納品所オープン"
+
+[quest.supply_runs.bread]
+title = "パン屋への納品"
+loot_title = "村人からの感謝"
+
+[quest.supply_runs.kitchen]
+title = "厨房への納品"
+text = "鍋で作りたてのビーフシチュー4杯と野菜スープ4杯。"
+loot_title = "肉屋からの感謝"
+
+[quest.supply_runs.lumber]
+title = "木材の納品"
+loot_title = "道具鍛冶からの感謝"
+
+[quest.supply_runs.iron]
+title = "鉄の納品"
+loot_title = "鉱夫の袋"
+
+[quest.supply_runs.monster_parts]
+title = "モンスターの素材"
+loot_title = "ダンジョンの戦利品"
+
+[quest.supply_runs.gold]
+title = "金の納品"
+loot_title = "ピグリンの袋"
+
+[quest.supply_runs.nether_goods]
+title = "ネザーの品々"
+loot_title = "要塞の戦利品"
+
+[quest.supply_runs.diamonds]
+title = "ダイヤモンドの上納"
+loot_title = "エンチャントの本"
+
+[quest.supply_runs.end_goods]
+title = "ジ・エンドの品々"
+loot_title = "エンドの城の物資"
+
+[quest.supply_runs.ambrosium]
+title = "エーテル界の品々"
+loot_title = "空の物資"
+
+[quest.supply_runs.sculk]
+title = "スカルクのサンプル"
+loot_title = "寺院の物資"
+
+[quest.supply_runs.create_parts]
+title = "機械部品"
+loot_title = "鋳造所の木箱"
+
+[quest.supply_runs.fish]
+title = "今日の獲れたて"
+loot_title = "釣り人からの感謝"
+
+[quest.supply_runs.vineyard]
+title = "ブドウの収穫"
+loot_title = "ワイン醸造家からの感謝"
