@@ -22,10 +22,13 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Supplier;
 import java.util.regex.Matcher;
@@ -35,8 +38,13 @@ import java.util.zip.GZIPOutputStream;
 /**
  * World backups: a .tar.gz of the world, the server's settings and player lists, and EasyAuth's accounts, made while
  * the game keeps running (saving is paused and the world written out first, the way the game's own backup advice
- * goes). They are named world-YYYY-MM-DD-HHMM.tar.gz, with a .sha256 beside each. The updater's own backups (one
- * folder per update) are listed too, but only the updater makes and removes those.
+ * goes). They are named world-YYYY-MM-DD-HHMM.tar.gz, with a .sha256 beside each and a label naming the world
+ * (NAME.label.json, see {@link WorldLabels}); the world's level.dat and id file come first in the archive. The
+ * updater's own backups (one folder per update, with the world in world.tar.gz or world.zip) are listed too, but only
+ * the updater makes and removes those.
+ *
+ * <p>A backup can be marked to keep (cosmiocraft/dashboard/keep.json): the dashboard's pruning by count leaves it,
+ * and counts only the others. Other tools that delete backups don't read the marks.
  */
 public final class Backups {
     private static final Pattern WORLD = Pattern.compile("world-(\\d{4}-\\d{2}-\\d{2}-\\d{4})\\.tar\\.gz");
@@ -44,10 +52,13 @@ public final class Backups {
     private static final DateTimeFormatter WORLD_STAMP = DateTimeFormatter.ofPattern("yyyy-MM-dd-HHmm");
     private static final DateTimeFormatter UPDATE_STAMP = DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss");
     /** What a world backup holds, besides the world itself, when it's there. */
-    private static final String[] EXTRAS = {"server.properties", "whitelist.json", "ops.json", "banned-players.json",
-        "banned-ips.json", "EasyAuth", "config/EasyAuth"};
+    private static final List<String> EXTRAS = WorldArchive.SETTINGS;
 
-    public record Backup(String name, String kind, long time, long bytes, Path path) {
+    /**
+     * A backup. path: the archive (world) or the update's folder (update). world: the archive holding the world, or
+     * null for an update backup made without a copy of it.
+     */
+    public record Backup(String name, String kind, long time, long bytes, Path path, Path world) {
         Map<String, Object> toJson() {
             Map<String, Object> m = new LinkedHashMap<>();
             m.put("name", name);
@@ -56,23 +67,66 @@ public final class Backups {
             m.put("bytes", bytes);
             return m;
         }
+
+        /** The key the label cache knows this backup's world archive by. */
+        String key() {
+            return kind + "/" + name;
+        }
     }
 
     private final Config config;
     private final ZoneId zone;
     /** The world's folder name, by server.properties' level-name as it is now. */
     private final Supplier<String> worldName;
+    /** Gives worlds their id; null in tests that don't label. */
+    private final WorldLabels labels;
+    private final Path keepFile;
     private final AtomicBoolean busy = new AtomicBoolean();
     private volatile Problem lastError;
 
     public Backups(Config config, ZoneId zone, Supplier<String> worldName) {
+        this(config, zone, worldName, null);
+    }
+
+    public Backups(Config config, ZoneId zone, Supplier<String> worldName, WorldLabels labels) {
         this.config = config;
         this.zone = zone;
         this.worldName = worldName;
+        this.labels = labels;
+        this.keepFile = config.data.resolve("keep.json");
     }
 
     public boolean busy() {
         return busy.get();
+    }
+
+    // ---- keep marks ---------------------------------------------------------------------------------------------
+
+    /** The names of the world backups marked to keep. */
+    public synchronized Set<String> kept() {
+        Set<String> out = new TreeSet<>();
+        try {
+            for (Object o : Json.array(Json.parse(Files.readString(keepFile, StandardCharsets.UTF_8)))) {
+                if (o instanceof String s) out.add(s);
+            }
+        } catch (IOException | RuntimeException ignored) {
+            // none marked
+        }
+        return out;
+    }
+
+    /** Marks a world backup to keep, or takes the mark off. Marks of backups that are gone are dropped. */
+    public synchronized void keep(String name, boolean keep) throws IOException {
+        Set<String> marks = kept();
+        if (keep) marks.add(name);
+        else marks.remove(name);
+        Set<String> present = new TreeSet<>();
+        for (Backup b : list()) if (b.kind().equals("world")) present.add(b.name());
+        marks.retainAll(present);
+        Files.createDirectories(keepFile.getParent());
+        Path part = keepFile.resolveSibling("keep.json.part");
+        Files.writeString(part, Json.pretty(new ArrayList<>(marks)), StandardCharsets.UTF_8);
+        Files.move(part, keepFile, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
     }
 
     public Problem lastError() {
@@ -89,7 +143,7 @@ public final class Backups {
                     if (!m.matches()) continue;
                     try {
                         long time = LocalDateTime.parse(m.group(1), WORLD_STAMP).atZone(zone).toInstant().toEpochMilli();
-                        out.add(new Backup(p.getFileName().toString(), "world", time, Files.size(p), p));
+                        out.add(new Backup(p.getFileName().toString(), "world", time, Files.size(p), p, p));
                     } catch (DateTimeParseException | IOException ignored) {
                         // not one of ours
                     }
@@ -106,7 +160,10 @@ public final class Backups {
                     if (!m.matches() || !Files.isDirectory(p)) continue;
                     try {
                         long time = LocalDateTime.parse(m.group(1), UPDATE_STAMP).atZone(zone).toInstant().toEpochMilli();
-                        out.add(new Backup(p.getFileName().toString(), "update", time, folderSize(p), p));
+                        Path archive = p.resolve("world.tar.gz");
+                        if (!Files.isRegularFile(archive)) archive = p.resolve("world.zip");
+                        out.add(new Backup(p.getFileName().toString(), "update", time, folderSize(p), p,
+                            Files.isRegularFile(archive) ? archive : null));
                     } catch (DateTimeParseException ignored) {
                         // not one of the updater's
                     }
@@ -121,7 +178,12 @@ public final class Backups {
 
     /** A world backup by its file name, or null: only names from the list, so no path can reach anything else. */
     public Backup find(String name) {
-        for (Backup b : list()) if (b.kind().equals("world") && b.name().equals(name)) return b;
+        return find("world", name);
+    }
+
+    /** A backup of either kind by its name, or null. */
+    public Backup find(String kind, String name) {
+        for (Backup b : list()) if (b.kind().equals(kind) && b.name().equals(name)) return b;
         return null;
     }
 
@@ -153,6 +215,11 @@ public final class Backups {
         return busy.compareAndSet(false, true);
     }
 
+    /** Lets a claim go that was taken for a restore or a new world. */
+    public void release() {
+        busy.set(false);
+    }
+
     /** Makes a backup after {@link #claim()} succeeded, and lets the claim go when done. */
     public Backup makeClaimed(Rcon.Console console, boolean running) throws IOException {
         try {
@@ -168,6 +235,21 @@ public final class Backups {
         }
     }
 
+    /**
+     * The backup a restore or a new world makes first, while it holds the claim (which it keeps): of the stopped
+     * server's world, marked to keep when asked. A backup from this minute already there means waiting for the next
+     * one. Nothing is pruned: the backup about to be restored may be the oldest.
+     */
+    public Backup makeHeld(boolean keep) throws IOException, InterruptedException {
+        LocalDateTime now = LocalDateTime.now(zone).withSecond(0).withNano(0);
+        if (Files.exists(config.worldBackups.resolve("world-" + WORLD_STAMP.format(now) + ".tar.gz"))) {
+            Thread.sleep(Math.max(0, now.plusMinutes(1).atZone(zone).toInstant().toEpochMilli() - System.currentTimeMillis()) + 500);
+        }
+        Backup b = makeNow(null, false);
+        if (keep) keep(b.name(), true);
+        return b;
+    }
+
     private Backup makeNow(Rcon.Console console, boolean running) throws IOException {
         Path folder = config.worldBackups;
         Files.createDirectories(folder);
@@ -176,6 +258,7 @@ public final class Backups {
         Path target = folder.resolve(name);
         if (Files.exists(target)) throw new Problem("backup.exists", "A backup from this minute already exists.");
         Path part = folder.resolve(name + ".part");
+        WorldLabels.Label label = null;
         boolean paused = false;
         try {
             if (running) {
@@ -202,15 +285,42 @@ public final class Backups {
                 if (!Files.isDirectory(worldDir)) {
                     throw new Problem("backup.noWorld", "No world folder named " + world + ".", "name", world);
                 }
-                tar.addTree(config.server, worldDir);
+                // level.dat and the world's id first: whoever reads the backup's label stops after them.
+                Path levelFile = worldDir.resolve("level.dat");
+                Set<Path> first = new HashSet<>();
+                if (Files.isRegularFile(levelFile)) {
+                    byte[] levelDat = Files.readAllBytes(levelFile);
+                    byte[] idFile = null;
+                    Level level = null;
+                    try {
+                        level = Level.read(levelDat);
+                    } catch (IOException e) {
+                        // a world whose level.dat can't be read is still backed up, without a label
+                    }
+                    if (labels != null && level != null) {
+                        labels.ensureId(worldDir, level);
+                        idFile = Files.readAllBytes(worldDir.resolve(WorldArchive.ID_FILE));
+                    }
+                    long modified = Files.getLastModifiedTime(levelFile).toMillis();
+                    tar.entry(world + "/", '5', 0, Files.getLastModifiedTime(worldDir).toMillis(), null, null);
+                    tar.entry(world + "/level.dat", '0', levelDat.length, modified, null, levelDat);
+                    first.add(levelFile);
+                    if (idFile != null) {
+                        tar.entry(world + "/" + WorldArchive.ID_FILE, '0', idFile.length, modified, null, idFile);
+                        first.add(worldDir.resolve(WorldArchive.ID_FILE));
+                    }
+                    if (level != null) label = WorldLabels.Label.of(world, levelDat, idFile, true);
+                }
+                tar.addTree(config.server, worldDir, first);
                 for (String extra : EXTRAS) {
                     Path p = config.server.resolve(extra);
-                    if (Files.exists(p, LinkOption.NOFOLLOW_LINKS)) tar.addTree(config.server, p);
+                    if (Files.exists(p, LinkOption.NOFOLLOW_LINKS)) tar.addTree(config.server, p, Set.of());
                 }
             }
             Files.move(part, target, StandardCopyOption.ATOMIC_MOVE);
             Files.writeString(folder.resolve(name + ".sha256"),
                 HexFormat.of().formatHex(sha.digest()) + "  " + name + "\n", StandardCharsets.UTF_8);
+            if (label != null) WorldLabels.write(WorldLabels.labelFile(target), label);
         } finally {
             Files.deleteIfExists(part);
             if (paused) {
@@ -221,18 +331,23 @@ public final class Backups {
                 }
             }
         }
-        return new Backup(name, "world", now.atZone(zone).toInstant().toEpochMilli(), Files.size(target), target);
+        return new Backup(name, "world", now.atZone(zone).toInstant().toEpochMilli(), Files.size(target), target, target);
     }
 
-    /** Keeps the newest world backups; never touches anything else in the folder. */
+    /**
+     * Keeps the newest world backups (KEEP_WORLD_BACKUPS of those not marked to keep) and every marked one; never
+     * touches anything else in the folder.
+     */
     private void prune() {
+        Set<String> marked = kept();
         List<Backup> worlds = new ArrayList<>();
-        for (Backup b : list()) if (b.kind().equals("world")) worlds.add(b);
+        for (Backup b : list()) if (b.kind().equals("world") && !marked.contains(b.name())) worlds.add(b);
         for (int i = config.keepWorldBackups; i < worlds.size(); i++) {
             Path p = worlds.get(i).path();
             try {
                 Files.deleteIfExists(p);
                 Files.deleteIfExists(p.resolveSibling(p.getFileName() + ".sha256"));
+                Files.deleteIfExists(WorldLabels.labelFile(p));
             } catch (IOException ignored) {
                 // tried again after the next backup
             }
@@ -269,21 +384,28 @@ public final class Backups {
             this.out = out;
         }
 
-        void addTree(Path base, Path start) throws IOException {
+        /** Adds a folder and everything in it (or one file), leaving out the files in skip (already added). */
+        void addTree(Path base, Path start, Set<Path> skip) throws IOException {
+            boolean[] firstFolder = {!skip.isEmpty()};
             Files.walkFileTree(start, new SimpleFileVisitor<>() {
                 @Override
                 public FileVisitResult preVisitDirectory(Path dir, BasicFileAttributes attrs) throws IOException {
-                    entry(base.relativize(dir).toString().replace('\\', '/') + "/", '5', 0, attrs.lastModifiedTime().toMillis(), null);
+                    // With files added first, the folder itself was added with them.
+                    if (firstFolder[0] && dir.equals(start)) {
+                        firstFolder[0] = false;
+                        return FileVisitResult.CONTINUE;
+                    }
+                    entry(base.relativize(dir).toString().replace('\\', '/') + "/", '5', 0, attrs.lastModifiedTime().toMillis(), null, null);
                     return FileVisitResult.CONTINUE;
                 }
 
                 @Override
                 public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) throws IOException {
-                    if (!attrs.isRegularFile()) return FileVisitResult.CONTINUE;
+                    if (!attrs.isRegularFile() || skip.contains(file)) return FileVisitResult.CONTINUE;
                     // session.lock is held by the running game; the game makes a new one anyway.
                     if (file.getFileName().toString().equals("session.lock")) return FileVisitResult.CONTINUE;
                     entry(base.relativize(file).toString().replace('\\', '/'), '0', attrs.size(),
-                        attrs.lastModifiedTime().toMillis(), file);
+                        attrs.lastModifiedTime().toMillis(), file, null);
                     return FileVisitResult.CONTINUE;
                 }
 
@@ -294,7 +416,8 @@ public final class Backups {
             });
         }
 
-        private void entry(String name, char type, long size, long modified, Path file) throws IOException {
+        /** One entry: a folder (type 5), or a file with its content from file or, when file is null, from bytes. */
+        void entry(String name, char type, long size, long modified, Path file, byte[] bytes) throws IOException {
             byte[] nameBytes = name.getBytes(StandardCharsets.UTF_8);
             if (nameBytes.length > 100) {
                 // GNU long name: a ././@LongLink entry holding the name, then the entry itself.
@@ -304,7 +427,10 @@ public final class Backups {
                 pad(nameBytes.length + 1);
             }
             header(name, type, size, modified);
-            if (file != null) {
+            if (bytes != null) {
+                out.write(bytes);
+                pad(bytes.length);
+            } else if (file != null) {
                 long written = 0;
                 try (InputStream in = Files.newInputStream(file)) {
                     int n;
