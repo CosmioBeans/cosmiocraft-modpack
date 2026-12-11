@@ -25,6 +25,7 @@ import type {
   PerformanceState,
   PickedFolder,
   ReinstallInfo,
+  ReleaseCheck,
   RunningTask,
   ReinstallSummary,
   SavedReport,
@@ -55,6 +56,8 @@ export interface Requests {
   /** null forgets the address. */
   'settings:set-server-address': { args: [address: string | null]; result: Settings };
   'pack:status': { args: []; result: PackStatus };
+  /** Whether a pack version, such as the one the server runs, is a published release. */
+  'pack:release': { args: [version: string]; result: ReleaseCheck };
   'server:status': { args: []; result: ServerStatus };
   /** Opens a page from isAllowedLink in the player's browser. */
   'link:open': { args: [url: string]; result: undefined };
@@ -170,6 +173,7 @@ const CHANNEL_SET: Record<Channel, true> = {
   'settings:set-language': true,
   'settings:set-server-address': true,
   'pack:status': true,
+  'pack:release': true,
   'server:status': true,
   'link:open': true,
   'keys:get': true,

@@ -312,6 +312,14 @@ export const fr: Texts = {
         `${n} autres changements sur la page de la version`,
       ),
     allReleases: 'Toutes les versions',
+    serverTitle: 'Le serveur utilise une autre version',
+    serverLead: (server, installed) =>
+      `Le serveur utilise CosmioCraft ${server}\u00a0; cet ordinateur a la ${installed}. Le serveur peut refuser une version différente.`,
+    versions: { installed: 'Installée', newest: 'Dernière version', server: 'Serveur' },
+    installVersion: (version) => `Installer la ${version}`,
+    serverReason: (version) => `Le serveur utilise la ${version}.`,
+    serverNotPublished: (version) =>
+      `Le serveur indique CosmioCraft ${version}, qui n'est pas une version publiée\u00a0: rien n'est installé pour elle.`,
   },
 
   controls: {
@@ -1069,5 +1077,8 @@ export const fr: Texts = {
       refused: "Hors ligne. L'hôte est joignable, mais le serveur ne tourne pas.",
       'bad-reply': "L'adresse a répondu, mais pas comme un serveur Minecraft.",
     },
+    maintenance: "En maintenance. La connexion peut échouer jusqu'à la fin.",
+    restart: (when) => `Redémarrage prévu\u00a0: ${when}`,
+    day: (day) => `Jour ${day} dans le monde`,
   },
 };

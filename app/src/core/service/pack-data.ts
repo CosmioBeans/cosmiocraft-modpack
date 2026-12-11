@@ -3,12 +3,13 @@
 // without either, the newest cached version stands in, since it only describes the game. An install never takes
 // another version in place of the one it was asked for: it fails with the reason instead.
 import { ActionError } from './problems.ts';
+import { HttpError } from '../http.ts';
 import type { Log } from '../log.ts';
 import type { PackData } from '../pack/data.ts';
 import { PACK_TAG } from '../pack/releases.ts';
 import { releaseFailure, type PackSource } from '../pack/source.ts';
 import { RequestError } from '../request-error.ts';
-import type { ActionProblem, ReleaseProblem } from '../../shared/types.ts';
+import type { ActionProblem, ReleaseCheck, ReleaseProblem } from '../../shared/types.ts';
 
 export interface PackDataAccess {
   /** The data of a pack version, or null when it can't be had at all. */
@@ -85,9 +86,40 @@ export async function packToInstall(
     );
   } catch (error) {
     const { problem } = releaseFailure(error);
+    // Without GitHub, the cache's complete copy of that same version serves: it was checked when it came, and a
+    // published release's files don't change. This is how the way back to the previous version works offline.
+    if (problem === 'offline' || problem === 'rate-limited') {
+      const cached = await source.loadCached(version);
+      if (cached !== null) return cached;
+    }
     throw new ActionError(
       releaseActionProblem(problem),
       `Pack ${version} can't be used: ${problem}`,
     );
+  }
+}
+
+/**
+ * Whether a pack version is a published release, such as the version a server says it runs. A version the cache
+ * has was published; otherwise GitHub's answer for the release's SHA256SUMS says: a missing file is a version that
+ * was never published (or not yet).
+ */
+export async function checkRelease(source: PackSource, version: unknown): Promise<ReleaseCheck> {
+  if (typeof version !== 'string' || !PACK_TAG.test(`v${version}`)) {
+    throw new RequestError(`Not a pack version: ${JSON.stringify(version)}`);
+  }
+  if ((await source.loadCached(version)) !== null) return { state: 'published', version };
+  try {
+    await source.findVersion(version);
+    return { state: 'published', version };
+  } catch (error) {
+    if (
+      error instanceof HttpError &&
+      error.problem === 'status' &&
+      (error.status === 404 || error.status === 410)
+    ) {
+      return { state: 'not-published', version };
+    }
+    return { state: 'unknown', version, problem: releaseFailure(error).problem };
   }
 }

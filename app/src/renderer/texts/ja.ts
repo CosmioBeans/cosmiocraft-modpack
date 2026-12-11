@@ -300,6 +300,14 @@ export const ja: Texts = {
     whatsNew: (version) => `${version} の変更点`,
     moreChanges: (n) => `リリースページにほか ${n} 件の変更`,
     allReleases: 'すべてのリリース',
+    serverTitle: 'サーバーは別のバージョンです',
+    serverLead: (server, installed) =>
+      `サーバーは CosmioCraft ${server} で、このコンピューターには ${installed} が入っています。バージョンが違うとサーバーに参加できないことがあります。`,
+    versions: { installed: 'インストール済み', newest: '最新リリース', server: 'サーバー' },
+    installVersion: (version) => `${version} をインストール`,
+    serverReason: (version) => `サーバーは ${version} です。`,
+    serverNotPublished: (version) =>
+      `サーバーが示す CosmioCraft ${version} は公開されたリリースではないため、何もインストールしません。`,
   },
 
   controls: {
@@ -1003,5 +1011,8 @@ export const ja: Texts = {
       refused: 'オフラインです。ホストには接続できますが、サーバーが実行されていません。',
       'bad-reply': 'アドレスから応答はありましたが、Minecraft サーバーとしての応答ではありません。',
     },
+    maintenance: 'メンテナンス中です。終わるまで参加できないことがあります。',
+    restart: (when) => `再起動の予定: ${when}`,
+    day: (day) => `ワールドの ${day} 日目`,
   },
 };

@@ -305,6 +305,14 @@ export const ru: Texts = {
         `Ещё ${n} изменений на странице выпуска`,
       ),
     allReleases: 'Все выпуски',
+    serverTitle: 'На сервере другая версия',
+    serverLead: (server, installed) =>
+      `На сервере CosmioCraft ${server}, а на этом компьютере ${installed}. Сервер может не пустить с другой версией.`,
+    versions: { installed: 'Установлена', newest: 'Новейший выпуск', server: 'Сервер' },
+    installVersion: (version) => `Установить ${version}`,
+    serverReason: (version) => `На сервере ${version}.`,
+    serverNotPublished: (version) =>
+      `Сервер сообщает о CosmioCraft ${version}, но такой выпуск не опубликован, поэтому ничего не устанавливается.`,
   },
 
   controls: {
@@ -1080,5 +1088,8 @@ export const ru: Texts = {
       refused: 'Не в сети. Хост доступен, но сервер не запущен.',
       'bad-reply': 'По этому адресу что-то отвечает, но не как сервер Minecraft.',
     },
+    maintenance: 'Идут технические работы. До их окончания войти может не получиться.',
+    restart: (when) => `Плановый перезапуск: ${when}`,
+    day: (day) => `День ${day} в мире`,
   },
 };

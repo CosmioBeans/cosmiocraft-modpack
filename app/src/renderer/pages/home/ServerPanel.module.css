@@ -40,6 +40,17 @@
   overflow-wrap: anywhere;
 }
 
+/* The server's own 64-pixel icon, at half size and with its pixels kept sharp. */
+.icon {
+  flex: none;
+  margin-right: -4px;
+  image-rendering: pixelated;
+}
+
+.day {
+  color: var(--text-2);
+}
+
 .status {
   display: flex;
   align-items: center;

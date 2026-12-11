@@ -286,6 +286,14 @@ export const tr: Texts = {
     whatsNew: (version) => `${version} sürümündeki değişiklikler`,
     moreChanges: (n) => `Sürüm sayfasında ${n} değişiklik daha`,
     allReleases: 'Tüm sürümler',
+    serverTitle: 'Sunucu başka bir sürümde',
+    serverLead: (server, installed) =>
+      `Sunucu CosmioCraft ${server} kullanıyor; bu bilgisayarda ${installed} var. Sunucu farklı bir sürümü reddedebilir.`,
+    versions: { installed: 'Yüklü', newest: 'En yeni sürüm', server: 'Sunucu' },
+    installVersion: (version) => `${version} sürümünü yükle`,
+    serverReason: (version) => `Sunucu ${version} kullanıyor.`,
+    serverNotPublished: (version) =>
+      `Sunucu CosmioCraft ${version} bildiriyor; bu yayımlanmış bir sürüm değil, bu yüzden onun için hiçbir şey yüklenmiyor.`,
   },
 
   controls: {
@@ -986,5 +994,8 @@ export const tr: Texts = {
       refused: 'Çevrim dışı. Ana makineye ulaşılabiliyor ama sunucu çalışmıyor.',
       'bad-reply': 'Adres yanıt verdi ama bir Minecraft sunucusu olarak değil.',
     },
+    maintenance: 'Bakımda. Bakım bitene kadar katılmak mümkün olmayabilir.',
+    restart: (when) => `Planlanan yeniden başlatma: ${when}`,
+    day: (day) => `Dünyada ${day}. gün`,
   },
 };

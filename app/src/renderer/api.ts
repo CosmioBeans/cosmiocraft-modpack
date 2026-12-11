@@ -25,6 +25,7 @@ export const setLanguage = (language: Language) =>
 export const setServerAddress = (address: string | null) =>
   window.cosmio.invoke('settings:set-server-address', address);
 export const getPackStatus = () => window.cosmio.invoke('pack:status');
+export const checkRelease = (version: string) => window.cosmio.invoke('pack:release', version);
 export const getServerStatus = () => window.cosmio.invoke('server:status');
 export const openLink = (url: string) => window.cosmio.invoke('link:open', url);
 export const getControls = () => window.cosmio.invoke('keys:get');

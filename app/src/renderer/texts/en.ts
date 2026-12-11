@@ -296,6 +296,14 @@ export const en = {
     moreChanges: (n: number) =>
       plural(n, '1 more change on the release page', `${n} more changes on the release page`),
     allReleases: 'All releases',
+    serverTitle: 'Server on another version',
+    serverLead: (server: string, installed: string) =>
+      `The server runs CosmioCraft ${server}; this computer has ${installed}. The server may refuse a different version.`,
+    versions: { installed: 'Installed', newest: 'Newest release', server: 'Server' },
+    installVersion: (version: string) => `Install ${version}`,
+    serverReason: (version: string) => `The server runs ${version}.`,
+    serverNotPublished: (version: string) =>
+      `The server reports CosmioCraft ${version}, which is not a published release, so nothing is installed for it.`,
   },
 
   controls: {
@@ -1022,6 +1030,9 @@ export const en = {
       refused: 'Offline. The host is reachable, but the server is not running.',
       'bad-reply': 'The address answered, but not as a Minecraft server.',
     } satisfies Record<ServerProblem, string>,
+    maintenance: 'Under maintenance. Joining may not work until it ends.',
+    restart: (when: string) => `Planned restart: ${when}`,
+    day: (day: number) => `Day ${day} in the world`,
   },
 };
 

@@ -1,15 +1,36 @@
-// Asks a Minecraft server for its status, as the game's server list does.
+// Asks a Minecraft server for its status, as the game's server list does. A CosmioCraft server may also say which
+// pack version it runs, a planned restart, maintenance and the world's day, in a "cosmiocraft" object of its own
+// in the status (see readAnnouncement); a server without it may name the version in its message instead.
 import { connect } from 'node:net';
 import { isObject } from '../files.ts';
 import { readStatusAnswer, statusRequest } from './protocol.ts';
 import type { ServerProblem } from '../../shared/types.ts';
 
-export interface PingAnswer {
+/** What a CosmioCraft server says about itself. Every field is null (or false) when it doesn't say. */
+export interface PackAnnouncement {
+  /** The pack version the server runs, such as "1.2.1". */
+  pack: string | null;
+  /** When the server plans to restart, in milliseconds since 1970. */
+  restartAt: number | null;
+  maintenance: boolean;
+  /** The world's day. */
+  day: number | null;
+}
+
+export interface PingAnswer extends PackAnnouncement {
   playersOnline: number;
   playersMax: number;
   players: string[];
   motd: string;
+  /** The server's icon, a 64 by 64 PNG as a data: address, or null when it has none. */
+  icon: string | null;
 }
+
+/**
+ * The newest "cosmiocraft" object this app reads ("v"). A newer one is skipped whole: its fields may mean
+ * something else. Servers add fields to version 1 freely; fields the app doesn't know are skipped.
+ */
+export const ANNOUNCEMENT_FORMAT = 1;
 
 export class PingError extends Error {
   readonly problem: ServerProblem;
@@ -82,18 +103,69 @@ export function parseStatus(text: string): PingAnswer {
   if (!isObject(status)) throw new TypeError('The status is not an object');
   const players = isObject(status.players) ? status.players : {};
   const sample = Array.isArray(players.sample) ? players.sample : [];
+  const motd = chatText(status.description)
+    .split('\n')
+    .map((line) => line.replace(/\s+/g, ' ').trim())
+    .filter((line) => line !== '')
+    .join('\n');
   return {
     playersOnline: count(players.online),
     playersMax: count(players.max),
     players: sample
       .map((p) => (isObject(p) && typeof p.name === 'string' ? stripFormatting(p.name) : ''))
       .filter((name) => name !== ''),
-    motd: chatText(status.description)
-      .split('\n')
-      .map((line) => line.replace(/\s+/g, ' ').trim())
-      .filter((line) => line !== '')
-      .join('\n'),
+    motd,
+    icon: serverIcon(status.favicon),
+    ...readAnnouncement(status.cosmiocraft, motd),
   };
+}
+
+/** A pack version as a server states it: "1.2.1", or one with a pre-release part such as "1.3.0-beta.1". */
+const PACK_VERSION = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
+/** "CosmioCraft 1.2.1" anywhere in the server's message; "1.2.1." at the end of a sentence counts too. */
+const MOTD_VERSION = /\bCosmioCraft\s+v?(\d+\.\d+\.\d+)(?![\d-]|\.\d)/i;
+/** Seconds since 1970 up to the year 5138; a larger number is not a time in seconds. */
+const MAX_EPOCH_SECONDS = 1e11;
+
+/**
+ * The server's "cosmiocraft" object: {"v": 1, "pack": "1.2.1", "restartAt": <seconds since 1970, or null>,
+ * "maintenance": <true or false>, "day": <the world's day>}. Without one, or without a version in it, a
+ * "CosmioCraft <x.y.z>" in the server's message stands in for the version.
+ */
+export function readAnnouncement(value: unknown, motd: string): PackAnnouncement {
+  const known =
+    isObject(value) &&
+    typeof value.v === 'number' &&
+    Number.isInteger(value.v) &&
+    value.v >= 1 &&
+    value.v <= ANNOUNCEMENT_FORMAT
+      ? value
+      : null;
+  const pack = typeof known?.pack === 'string' && PACK_VERSION.test(known.pack) ? known.pack : null;
+  const restart = known?.restartAt;
+  const day = known?.day;
+  return {
+    pack: pack ?? MOTD_VERSION.exec(motd)?.[1] ?? null,
+    restartAt:
+      typeof restart === 'number' &&
+      Number.isFinite(restart) &&
+      restart > 0 &&
+      restart < MAX_EPOCH_SECONDS
+        ? Math.round(restart * 1000)
+        : null,
+    maintenance: known?.maintenance === true,
+    day: typeof day === 'number' && Number.isInteger(day) && day >= 0 ? day : null,
+  };
+}
+
+/** Minecraft's own icons are 64 by 64 pixels, a few kilobytes; a much larger answer is not one. */
+const MAX_ICON_CHARS = 256 * 1024;
+
+/** The status's icon as a data: address of a PNG, without the line breaks some servers put in; null otherwise. */
+export function serverIcon(value: unknown): string | null {
+  if (typeof value !== 'string' || value.length > MAX_ICON_CHARS) return null;
+  const data = /^data:image\/png;base64,([A-Za-z0-9+/=\s]+)$/.exec(value)?.[1]?.replace(/\s+/g, '');
+  return data === undefined || data === '' ? null : `data:image/png;base64,${data}`;
 }
 
 function count(value: unknown): number {

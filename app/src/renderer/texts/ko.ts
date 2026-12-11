@@ -290,6 +290,14 @@ export const ko: Texts = {
     whatsNew: (version) => `${version} 버전의 변경 사항`,
     moreChanges: (n) => `릴리스 페이지의 추가 변경 사항 ${n}개`,
     allReleases: '모든 릴리스',
+    serverTitle: '서버가 다른 버전을 사용 중',
+    serverLead: (server, installed) =>
+      `서버는 CosmioCraft ${server} 버전을, 이 컴퓨터는 ${installed} 버전을 사용합니다. 버전이 다르면 서버가 접속을 거부할 수 있습니다.`,
+    versions: { installed: '설치됨', newest: '최신 릴리스', server: '서버' },
+    installVersion: (version) => `${version} 설치`,
+    serverReason: (version) => `서버는 ${version} 버전을 사용합니다.`,
+    serverNotPublished: (version) =>
+      `서버가 알린 CosmioCraft ${version} 버전은 공개된 릴리스가 아니므로 아무것도 설치하지 않습니다.`,
   },
 
   controls: {
@@ -970,5 +978,8 @@ export const ko: Texts = {
       refused: '오프라인입니다. 호스트에 연결할 수 있지만 서버가 실행되고 있지 않습니다.',
       'bad-reply': '주소에서 응답했지만 Minecraft 서버의 응답이 아닙니다.',
     },
+    maintenance: '점검 중입니다. 점검이 끝날 때까지 접속하지 못할 수 있습니다.',
+    restart: (when) => `예정된 재시작: ${when}`,
+    day: (day) => `월드의 ${day}일째`,
   },
 };

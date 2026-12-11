@@ -320,6 +320,14 @@ export const it: Texts = {
         `Altre ${n} modifiche nella pagina della versione`,
       ),
     allReleases: 'Tutte le versioni',
+    serverTitle: "Il server usa un'altra versione",
+    serverLead: (server, installed) =>
+      `Il server usa CosmioCraft ${server}; questo computer ha la ${installed}. Il server può rifiutare una versione diversa.`,
+    versions: { installed: 'Installata', newest: 'Ultima versione', server: 'Server' },
+    installVersion: (version) => `Installa la ${version}`,
+    serverReason: (version) => `Il server usa la ${version}.`,
+    serverNotPublished: (version) =>
+      `Il server indica CosmioCraft ${version}, che non è una versione pubblicata, quindi non viene installato nulla.`,
   },
 
   controls: {
@@ -1079,5 +1087,8 @@ export const it: Texts = {
       refused: "Offline. L'host è raggiungibile, ma il server non è in esecuzione.",
       'bad-reply': "L'indirizzo ha risposto, ma non come un server di Minecraft.",
     },
+    maintenance: 'In manutenzione. Potrebbe non essere possibile entrare fino alla fine.',
+    restart: (when) => `Riavvio previsto: ${when}`,
+    day: (day) => `Giorno ${day} nel mondo`,
   },
 };

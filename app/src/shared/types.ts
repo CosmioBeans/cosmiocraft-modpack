@@ -116,8 +116,24 @@ export type ServerStatus =
       players: string[];
       /** The server's message, as plain text. */
       motd: string;
+      /** The server's icon, a PNG as a data: address, or null. */
+      icon: string | null;
+      /** The pack version the server runs, when it says. */
+      pack: string | null;
+      /** A planned restart, in ms since 1970, when the server says. */
+      restartAt: number | null;
+      maintenance: boolean;
+      /** The world's day, when the server says. */
+      day: number | null;
     }
   | { state: 'offline'; address: string; problem: ServerProblem };
+
+/** Whether a pack version is a published release: the server may run one that isn't. */
+export type ReleaseCheck =
+  | { state: 'published'; version: string }
+  | { state: 'not-published'; version: string }
+  /** GitHub couldn't say, and the app's cache doesn't have it. */
+  | { state: 'unknown'; version: string; problem: ReleaseProblem };
 
 /** The jobs that change the game folder. They run one at a time; 'settings' is a quick change of keys or graphics. */
 export type TaskKind =

@@ -7,9 +7,10 @@ import { Marker, type MarkerTone } from '../../design/Marker.tsx';
 import { Panel } from '../../design/Panel.tsx';
 import { TextField } from '../../design/TextField.tsx';
 import { useTexts } from '../../texts/index.tsx';
-import { useRequest } from '../../useRequest.ts';
+import { whenText } from '../../texts/time.ts';
+import { useRequest, type Request } from '../../useRequest.ts';
 import { parseServerAddress } from '../../../shared/server-address.ts';
-import type { ServerProblem } from '../../../shared/types.ts';
+import type { ServerProblem, ServerStatus } from '../../../shared/types.ts';
 
 /** How often the status is asked again while Home is open. */
 const RECHECK_MS = 60_000;
@@ -23,7 +24,21 @@ const PROBLEM_TONE: Record<ServerProblem, MarkerTone> = {
   refused: 'idle',
 };
 
-export function ServerPanel() {
+/** The server's status, asked again every minute while Home is open. */
+export function useServerStatus(address: string | null): Request<ServerStatus> {
+  const server = useRequest(getServerStatus, address);
+  const { reload } = server;
+  useEffect(() => {
+    if (address === null) return;
+    const timer = setInterval(reload, RECHECK_MS);
+    return () => {
+      clearInterval(timer);
+    };
+  }, [reload, address]);
+  return server;
+}
+
+export function ServerPanel({ server }: { server: Request<ServerStatus> }) {
   const t = useTexts();
   const { settings } = useAppData();
   const [editing, setEditing] = useState(false);
@@ -44,6 +59,7 @@ export function ServerPanel() {
           ) : (
             <ServerStatusView
               address={address}
+              server={server}
               onChange={() => {
                 setEditing(true);
               }}
@@ -114,17 +130,19 @@ export function AddressForm({ initial, canCancel, onDone }: AddressFormProps) {
   );
 }
 
-function ServerStatusView({ address, onChange }: { address: string; onChange: () => void }) {
+function ServerStatusView({
+  address,
+  server,
+  onChange,
+}: {
+  address: string;
+  server: Request<ServerStatus>;
+  onChange: () => void;
+}) {
   const t = useTexts();
-  const server = useRequest(getServerStatus, address);
   const { reload } = server;
-
-  useEffect(() => {
-    const timer = setInterval(reload, RECHECK_MS);
-    return () => {
-      clearInterval(timer);
-    };
-  }, [reload]);
+  // "Today" and a planned restart count from when the answer came.
+  const [now] = useState(() => Date.now());
 
   // An answer about an address the player has since changed doesn't count.
   const answer =
@@ -138,6 +156,9 @@ function ServerStatusView({ address, onChange }: { address: string; onChange: ()
   return (
     <>
       <div className={styles.addressRow}>
+        {answer?.state === 'online' && answer.icon !== null && (
+          <img className={styles.icon} src={answer.icon} width={32} height={32} alt="" />
+        )}
         <span className={styles.address}>{address}</span>
         <TextButton onClick={onChange}>{t.server.change}</TextButton>
       </div>
@@ -151,7 +172,12 @@ function ServerStatusView({ address, onChange }: { address: string; onChange: ()
       ) : answer.state === 'online' ? (
         <>
           <StatusLine tone="good" text={t.server.online(answer.playersOnline)} />
+          {answer.maintenance && <StatusLine tone="warning" text={t.server.maintenance} />}
+          {answer.restartAt !== null && answer.restartAt > now && (
+            <p>{t.server.restart(whenText(answer.restartAt, now, t))}</p>
+          )}
           <PlayerList names={answer.players} online={answer.playersOnline} />
+          {answer.day !== null && <p className={styles.day}>{t.server.day(answer.day)}</p>}
           {answer.motd !== '' && <p className={styles.motd}>{answer.motd}</p>}
         </>
       ) : (

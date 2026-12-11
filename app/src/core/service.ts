@@ -19,7 +19,7 @@ import { helpHandlers } from './service/help.ts';
 import { installHandlers } from './service/install.ts';
 import { reinstallHandlers } from './service/reinstall.ts';
 import { createMemoryAccess, memoryHandlers } from './service/memory.ts';
-import { createPackDataAccess } from './service/pack-data.ts';
+import { checkRelease, createPackDataAccess } from './service/pack-data.ts';
 import { performanceHandlers } from './service/performance.ts';
 import { ActionError, attempt } from './service/problems.ts';
 import { screenshotHandlers, type Pictures } from './service/screenshots.ts';
@@ -161,6 +161,8 @@ export function createService(parts: ServiceParts): Handlers {
         };
       });
     },
+
+    'pack:release': (version) => checkRelease(parts.packSource, version),
 
     'task:current': () => Promise.resolve(tasks.state),
 

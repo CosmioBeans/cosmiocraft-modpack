@@ -34,6 +34,33 @@
   text-wrap: pretty;
 }
 
+/* The versions side by side, quietly: what is installed, the newest release, and what the server runs. */
+.versions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 28px;
+  margin-top: 18px;
+  font-size: var(--size-detail);
+}
+
+.versions div {
+  display: flex;
+  gap: 8px;
+}
+
+.versions dt {
+  color: var(--text-2);
+}
+
+.versions dd {
+  margin: 0;
+  font-family: var(--font-mono);
+}
+
+.reason {
+  color: var(--text-2);
+}
+
 .note {
   display: flex;
   align-items: center;

@@ -3,7 +3,17 @@ import { describe, expect, it, vi } from 'vitest';
 import { PingError, type PingAnswer } from '../src/core/server/ping.ts';
 import { checkServer, type ServerCheckTools } from '../src/core/server/status.ts';
 
-const ONLINE: PingAnswer = { playersOnline: 1, playersMax: 10, players: ['Alex'], motd: 'Hi' };
+const ONLINE: PingAnswer = {
+  playersOnline: 1,
+  playersMax: 10,
+  players: ['Alex'],
+  motd: 'Hi',
+  icon: null,
+  pack: '1.2.1',
+  restartAt: null,
+  maintenance: false,
+  day: 12,
+};
 
 function tools(srv: SrvRecord[] | Error = new Error('none')): ServerCheckTools {
   return {

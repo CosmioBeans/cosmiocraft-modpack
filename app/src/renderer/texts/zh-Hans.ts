@@ -278,6 +278,14 @@ export const zhHans: Texts = {
     whatsNew: (version) => `${version} 中的更改`,
     moreChanges: (n) => `发布页面上还有 ${n} 项更改`,
     allReleases: '所有版本',
+    serverTitle: '服务器使用其他版本',
+    serverLead: (server, installed) =>
+      `服务器运行 CosmioCraft ${server}，这台电脑安装的是 ${installed}。服务器可能拒绝不同的版本。`,
+    versions: { installed: '已安装', newest: '最新版本', server: '服务器' },
+    installVersion: (version) => `安装 ${version}`,
+    serverReason: (version) => `服务器运行 ${version}。`,
+    serverNotPublished: (version) =>
+      `服务器报告的 CosmioCraft ${version} 不是已发布的版本，因此不会为它安装任何内容。`,
   },
 
   controls: {
@@ -912,5 +920,8 @@ export const zhHans: Texts = {
       refused: '离线。主机可以访问，但服务器未运行。',
       'bad-reply': '该地址有响应，但不是 Minecraft 服务器。',
     },
+    maintenance: '正在维护。维护结束前可能无法加入。',
+    restart: (when) => `计划重启：${when}`,
+    day: (day) => `世界第 ${day} 天`,
   },
 };
