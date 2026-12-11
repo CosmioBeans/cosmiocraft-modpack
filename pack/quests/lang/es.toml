@@ -1053,6 +1053,105 @@ title = "Don de Neptuno"
 text = "El Don de Neptuno, la captura más rara de todas, guarda neptunio: herramientas y armaduras hechas para el mar."
 loot_title = "Tesoro hundido"
 
+[chapter.neighbors]
+title = "Vecinos"
+subtitle = "Tiendas, correo, regalos y waypoints compartidos entre bases"
+
+[quest.neighbors.start]
+title = "Buenos vecinos"
+text = [
+  "El pack tiene herramientas para comerciar, enviar y compartir entre bases, y la mayoría funciona aunque el otro jugador esté desconectado.",
+  "Una tienda vende sola, el correo viaja por cadena transportadora o en tren, y un regalo espera al jugador al que va dirigido.",
+]
+check = "Leído"
+
+[quest.neighbors.waypoint]
+title = "Compartir un waypoint"
+text = [
+  "En la lista de waypoints (U), el botón Share publica en el chat el waypoint elegido.",
+  "Los demás jugadores lo agregan a su propio mapa con el enlace [Add] del mensaje.",
+]
+check = "Waypoint compartido"
+
+[quest.neighbors.voice_group]
+title = "Grupos de voz"
+text = [
+  "Alt+G abre los grupos de voz. Los miembros de un grupo se oyen entre sí a cualquier distancia, y un grupo puede tener contraseña.",
+  "Los jugadores de fuera de un grupo de tipo Normal no oyen a sus miembros, pero los miembros sí los oyen a ellos. A un grupo de tipo Abrir también lo oyen los jugadores cercanos; uno de tipo Aislado no oye a nadie más.",
+]
+check = "En un grupo de voz"
+
+[quest.neighbors.present]
+title = "Envolver un regalo"
+text = [
+  "Ocho de papel forman un regalo, y un tinte lo colorea. Los objetos se ponen dentro, la línea Destinatario: lleva el nombre de un jugador y el botón Cerrar regalo lo envuelve.",
+  "Un regalo dirigido a un jugador solo se abre para ese jugador, y muestra quién lo envía. Envuelto sin nombre, se abre para cualquiera.",
+  "Los filtros de atributos de Create pueden clasificar los regalos según el nombre al que van dirigidos.",
+]
+
+[quest.neighbors.addresses]
+title = "Direcciones"
+text = [
+  "Un cartel en un empaquetador da una dirección a cada paquete que hace: las líneas escritas en el cartel.",
+  "Los filtros de paquetes (lana entre dos pepitas de cinc), en la ranura de filtro de un embudo, un túnel de latón o un ducto inteligente, dirigen los paquetes según su dirección. Los ranapuertos y los buzones también los dirigen.",
+  "Un portapapeles usado en un ranapuerto anota su dirección, y después la sugiere donde haya que escribir una dirección.",
+]
+
+[quest.neighbors.chain_mail]
+title = "Correo para el vecino"
+text = [
+  "Las cadenas transportadoras (cuatro revestimientos de andesita alrededor de un engranaje grande) se unen con cadenas, y llevan rotación y paquetes entre bases cercanas.",
+  "Un ranapuerto se vincula con un clic derecho en una cadena transportadora, se coloca cerca y recibe una dirección en su pantalla. Un paquete que entra en él viaja por las cadenas hasta el ranapuerto con la dirección que coincide.",
+  "Sobre un cofre o un empaquetador, el ranapuerto trabaja con él directamente: los paquetes que llegan entran, y los paquetes nuevos del empaquetador salen enviados.",
+]
+
+[quest.neighbors.postbox]
+title = "Buzones"
+text = [
+  "Entre bases lejanas, el correo va en tren. Un buzón se vincula con un clic derecho en una estación de tren, se coloca cerca y recibe una dirección en su pantalla.",
+  "Los trenes que paran en la estación recogen los paquetes dirigidos a otro lugar y dejan los que son para su dirección. Los buzones siguen funcionando en chunks descargados.",
+  "Sirve cualquier color; esta misión pide uno rojo.",
+]
+
+[quest.neighbors.mail_train]
+title = "El tren del correo"
+text = [
+  "En un horario del tren, la instrucción Recuperar paquete manda el tren a cualquier buzón que tenga un paquete para la dirección indicada (* vale por cualquier texto). Entregar paquete lo lleva hasta la estación cuyo buzón coincide con el paquete.",
+  "Con las dos en bucle, un solo tren lleva el correo de todos.",
+]
+check = "Tren del correo funcionando entre las bases"
+
+[quest.neighbors.shop]
+title = "Abierto al público"
+text = [
+  "Una tienda guarda su mercancía en un cofre con un empaquetador y un enlace de existencias. Un telégrafo de existencias, vinculado con un clic derecho en el enlace antes de colocarlo, va en la tienda con una criatura sentada o un quemador de blaze delante: el dependiente.",
+  "Un mantel (lana y aleación de andesita) usado en el dependiente se convierte en una oferta. Colocado, muestra la mercancía, y la ranura de su costado lleva el precio.",
+  "Lo comprado sale del empaquetador de la tienda en un paquete, y una cinta o un ranapuerto lo lleva al mostrador. Con la red bloqueada en la pantalla del dependiente, a los demás jugadores solo les queda la lista de la compra.",
+]
+
+[quest.neighbors.buying]
+title = "Pagar con objetos"
+text = [
+  "Un clic derecho con la mano vacía en un mantel empieza una lista de la compra; los clics derechos en otros manteles de la misma tienda la amplían.",
+  "Al entregarla al dependiente, la lista se paga con los objetos del precio, tomados del inventario de quien compra, y la mercancía sale en un paquete. Agacharse y hacer clic con la lista la descarta.",
+  "Los pagos esperan dentro del telégrafo de existencias hasta que el dueño de la tienda los saca.",
+]
+
+[quest.neighbors.speaker]
+title = "Altavoz"
+text = [
+  "Una señal de redstone hace que el altavoz envíe su mensaje a los jugadores dentro de su alcance: como línea del chat, mensaje de estado o título, o leído por el narrador.",
+  "Una placa de presión en la puerta de una tienda sirve para saludar.",
+]
+
+[quest.neighbors.warehouse]
+title = "Un solo almacén"
+text = [
+  "La señal de un enlace de existencias llega a cualquier distancia; solo los paquetes necesitan transporte.",
+  "Un telégrafo de existencias en cada base, vinculado a uno de los enlaces del almacén, pide de las existencias compartidas, con el ranapuerto o el buzón de la base como dirección. La red queda desbloqueada para que todos puedan pedir.",
+]
+check = "Bases abastecidas por un solo almacén"
+
 [chapter.biomes]
 title = "Biomas"
 subtitle = "Biomes O' Plenty y los rincones más lejanos del mapa"
@@ -3185,3 +3284,42 @@ loot_title = "Agradecimiento del pescador"
 [quest.supply_runs.vineyard]
 title = "Vendimia"
 loot_title = "Agradecimiento del enólogo"
+
+[chapter.common_works]
+title = "Obras comunes"
+subtitle = "Una meta compartida por todos en el servidor"
+
+[quest.common_works.works]
+title = "Las obras comunes"
+text = [
+  "Las obras comunes son una meta para todos en el servidor, sea cual sea su grupo y a cualquier hora.",
+  "Cada misión de este capítulo se lleva sus mercancías con el botón Enviar y las suma al total compartido de su meta. Cada entrega cuenta para el mismo total, la haga quien la haga.",
+  "El servidor anuncia cada hito en el chat.",
+  "Una entrega se puede repetir 30 minutos después de reclamar su recompensa. Además de sumar al total, cada una da un poco de XP y unos cohetes de fuegos artificiales.",
+]
+check = "Leído"
+
+[quest.common_works.casings]
+title = "Revestimientos de andesita"
+text = "La aleación de andesita usada en un tronco o una madera sin corteza da revestimiento de andesita. Cada entrega de 32 suma 32 al total de revestimientos."
+command = "Suma 32 al total de revestimientos"
+
+[quest.common_works.titanium]
+title = "Titanio"
+text = "Titanium Ingot, de rutilo en la Tierra o de la mena de titanio que tiene cada planeta. Cada entrega de 8 suma 8 al total de titanio."
+command = "Suma 8 al total de titanio"
+
+[quest.common_works.meals]
+title = "Comida para la cuadrilla"
+text = "Cuatro de cada uno: pasta con albóndigas (Farmer's Delight), Fish and Chips (Cultural Delights) y pollo frito (Rustic Delight). Cada entrega suma 12 al total de comidas."
+command = "Suma 12 al total de comidas"
+
+[quest.common_works.holystone]
+title = "Ladrillos de piedra sagrada"
+text = "Cuatro de piedra sagrada dan cuatro ladrillos de piedra sagrada. Cada entrega de 64 suma 64 al total de ladrillos de piedra sagrada."
+command = "Suma 64 al total de ladrillos de piedra sagrada"
+
+[quest.common_works.echo_logs]
+title = "Troncos resonantes"
+text = "Los árboles resonantes crecen en el Bosque Resonante del Más Allá. Cada entrega de 32 suma 32 al total de troncos resonantes."
+command = "Suma 32 al total de troncos resonantes"

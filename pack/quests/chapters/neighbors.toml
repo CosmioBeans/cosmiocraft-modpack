@@ -1,0 +1,150 @@
+title = "Neighbors"
+subtitle = "Shops, mail, presents and shared waypoints between bases"
+icon = "create:red_postbox"
+xp = 75
+
+[[quest]]
+key = "start"
+title = "Good neighbors"
+needs = "welcome:welcome"
+shape = "gear"
+size = 1.25
+text = [
+  "The pack has tools for trading, sending and sharing between bases, and most of them work while the other player is offline.",
+  "A shop sells on its own, mail travels by chain conveyor or by train, and a present waits for the player it is addressed to.",
+]
+check = "I've read this"
+
+# ---- talking and finding the way ----------------------------------------------------------------------------------
+
+[[quest]]
+key = "waypoint"
+title = "Sharing a waypoint"
+needs = "start"
+mods = ["xaeros-minimap"]
+text = [
+  "In the waypoints list (U), the Share button posts the chosen waypoint in chat.",
+  "Other players add it to their own map with the [Add] link in the message.",
+]
+check = "I shared a waypoint"
+
+[[quest]]
+key = "voice_group"
+title = "Voice groups"
+needs = "start"
+mods = ["simple-voice-chat"]
+text = [
+  "Alt+G opens the voice groups. Members of a group hear each other at any distance, and a group can have a password.",
+  "Players outside a normal group can't hear its members, but the members still hear them. An open group is heard by players nearby too; an isolated group hears no one else.",
+]
+check = "I joined a voice group"
+
+# ---- Supplementaries: presents ------------------------------------------------------------------------------------
+
+[[quest]]
+key = "present"
+title = "Gift wrapping"
+needs = "start"
+text = [
+  "Eight paper make a present, and a dye colors it. The items go inside, the To: line takes a player's name, and the Pack button wraps it.",
+  "A present addressed to a player opens only for that player, and shows who it is from. Wrapped with no name, it opens for anyone.",
+  "Create's attribute filters can sort presents by the name they are addressed to.",
+]
+item = "supplementaries:present"
+give = "supplementaries:present*2"
+
+# ---- Create: mail -------------------------------------------------------------------------------------------------
+
+[[quest]]
+key = "addresses"
+title = "Addresses"
+needs = ["start", "create:packager"]
+text = [
+  "A sign on a packager gives every package it makes an address: the lines written on the sign.",
+  "Package filters (wool between two zinc nuggets), in the filter slot of a funnel, a brass tunnel or a smart chute, route packages by their address. Frogports and postboxes route them too.",
+  "A clipboard used on a frogport notes its address, and suggests it later wherever an address is typed.",
+]
+item = "create:package_filter"
+
+[[quest]]
+key = "chain_mail"
+title = "Mail next door"
+needs = ["addresses", "create:frogport"]
+text = [
+  "Chain conveyors (four andesite casings around a large cogwheel) are linked with chains, and carry rotation and packages between nearby bases.",
+  "A frogport is linked with a right-click on a chain conveyor, placed nearby, and given an address in its screen. A package put into it travels the chains to the frogport with the matching address.",
+  "On top of a chest or a packager, a frogport works with it directly: arriving packages go in, and the packager's new packages are shipped.",
+]
+items = ["create:chain_conveyor*2", "create:package_frogport*2"]
+
+[[quest]]
+key = "postbox"
+title = "Postboxes"
+needs = ["addresses", "create:train"]
+text = [
+  "Between bases far apart, mail goes by train. A postbox is linked with a right-click on a train station, placed nearby, and given an address in its screen.",
+  "Trains stopping at the station pick up the packages addressed elsewhere and drop off the ones for its address. Postboxes keep working in unloaded chunks.",
+  "Any color works; this quest wants a red one.",
+]
+item = "create:red_postbox"
+
+[[quest]]
+key = "mail_train"
+title = "The mail train"
+needs = "postbox"
+shape = "hexagon"
+text = [
+  "In a train schedule, the Retrieve package instruction sends the train to any postbox holding a package for the address given (* stands for any text). Deliver package takes it on to the station whose postbox matches the package.",
+  "With both in a loop, one train carries everyone's mail.",
+]
+check = "A mail train runs between our bases"
+xp = 200
+
+# ---- Create: shops ------------------------------------------------------------------------------------------------
+
+[[quest]]
+key = "shop"
+title = "Open for business"
+needs = ["start", "create:stock_ticker"]
+shape = "hexagon"
+text = [
+  "A shop keeps its goods in a chest with a packager and a stock link. A stock ticker, bound with a right-click on the stock link before it is placed, stands in the shop with a seated mob or a blaze burner in front of it: the shop keeper.",
+  "A table cloth (wool and andesite alloy) used on the shop keeper becomes a trade. Placed, it shows the goods, and the slot on its side takes the price.",
+  "Bought goods leave the shop's packager in a package, for a belt or a frogport to carry to the counter. Locking the network in the shop keeper's screen leaves other players only the shopping list.",
+]
+advancement = "create:table_cloth_shop"
+xp = 150
+
+[[quest]]
+key = "buying"
+title = "Paying with items"
+needs = "start"
+text = [
+  "A right-click on a table cloth with an empty hand starts a shopping list; right-clicks on other cloths of the same shop add to it.",
+  "Handed to the shop keeper, the list is paid for with the price items from the buyer's inventory, and the goods come out in a package. A sneak-click with the list discards it.",
+  "The payments wait inside the stock ticker until the shop's owner takes them out.",
+]
+item = "create:shopping_list"
+
+[[quest]]
+key = "speaker"
+title = "Speaker block"
+needs = "shop"
+optional = true
+text = [
+  "A redstone signal makes a speaker block send its message to the players within its range: as a chat line, a status line or a title, or read out by the narrator.",
+  "A pressure plate at a shop's door makes a greeting.",
+]
+item = "supplementaries:speaker_block"
+
+[[quest]]
+key = "warehouse"
+title = "One warehouse"
+needs = ["addresses", "create:stock_ticker"]
+shape = "hexagon"
+text = [
+  "A stock link's signal reaches any distance; only the packages need carrying.",
+  "A stock ticker at each base, bound to one of the warehouse's stock links, orders from the shared stock, with the base's own frogport or postbox as the address. The network stays unlocked so that everyone can order.",
+]
+check = "Our bases order from one warehouse"
+xp = 200
