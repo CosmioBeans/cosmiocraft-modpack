@@ -154,6 +154,20 @@ export default {
     verifyDetail:
       'Die Sitzungsserver von Mojang haben das Konto nicht überprüft: Entweder sind sie nicht verfügbar, oder ein Offline-Spieler verwendet den Namen eines Microsoft-Kontos. Ein solcher Spieler kann als Offline-Spieler hinzugefügt werden.',
     addToWhitelist: (name) => `${name} auf die Gästeliste setzen`,
+    attemptFrom: (address) => `Letzter Versuch von ${address}.`,
+    attemptNoAddress: 'Das Log nennt keine Adresse für den Versuch.',
+    offlineWarning: 'Ein Offline-Name auf der Gästeliste gehört dem, der ihn zuerst bei EasyAuth registriert.',
+    // A name's account type on this server, from the UUID the game's lists hold for it.
+    profileLine: {
+      microsoft: 'Microsoft-Konto auf diesem Server.',
+      none: 'Offline-Konto auf diesem Server.',
+      unknown: 'Konto unbekannten Typs auf diesem Server.',
+      missing: 'Kein Konto auf diesem Server.',
+    },
+    newAddress: (name) => `Anmeldeversuch als ${name} von einer für diesen Namen neuen Adresse`,
+    newAddressJoins: (n) =>
+      `${num(n)} ${plural(n, { one: 'Verbindung ist', other: 'Verbindungen sind' })} dem Spiel beigetreten.`,
+    newAddressRefused: (reasons) => `Abgewiesen: ${reasons}.`,
     unban: 'Entsperren',
     down: 'Der Server ist unerwartet ausgefallen',
     downDetail: 'Meist ein Absturz oder ein Stromausfall. Die letzten Logzeilen stehen auf der Seite Konsole.',
@@ -221,6 +235,8 @@ export default {
       signIn: (address) => `Anmeldung am Dashboard von ${address}`,
       signInFailed: (address) => `Falsches Dashboard-Passwort von ${address}`,
       lockout: (address) => `Anmeldung von ${address} nach wiederholt falschen Passwörtern gesperrt`,
+      banIp: (address) => `Adresse ${address} gesperrt`,
+      pardonIp: (address) => `Adresse ${address} entsperrt`,
       console: (command) => `Konsolenbefehl: ${command}`,
       startFailed: (problem) => `Start über das Dashboard fehlgeschlagen: ${problem}`,
       stopFailed: (problem) => `Stopp über das Dashboard fehlgeschlagen: ${problem}`,
@@ -232,6 +248,7 @@ export default {
 
   players: {
     title: 'Spieler',
+    views: { label: 'Ansicht', whitelist: 'Gästeliste', addresses: 'Adressen' },
     onWhitelist: (n) => `${num(n)} auf der Gästeliste`,
     whitelistOff: 'Gästeliste deaktiviert: Jeder Spieler mit der Adresse kann beitreten',
     onlineNow: (n) => `${num(n)} online`,
@@ -302,6 +319,82 @@ export default {
       'player.ban': (name) => `${name} wurde gesperrt.`,
       'player.pardon': (name) => `${name} wurde entsperrt.`,
       'player.passwordCleared': (name) => `Passwort von ${name} gelöscht. Mit /register wird ein neues festgelegt.`,
+      'address.banned': (address) => `${address} gesperrt. Das Spiel weist jede Verbindung von dort ab.`,
+      'address.pardoned': (address) => `${address} entsperrt.`,
+    },
+
+    // The address view: the names and addresses of the log's connection attempts, the attempts, and the bans. The
+    // log shows only the name a client gave: the texts say what a client did, never who it was.
+    addressView: {
+      names: 'Namen',
+      addresses: 'Adressen',
+      attempts: 'Versuche',
+      bans: 'Sperren',
+      span: (names, addresses) =>
+        `${num(names)} ${plural(names, { one: 'Name', other: 'Namen' })} von ${num(addresses)} ${plural(addresses, { one: 'Adresse', other: 'Adressen' })} im Log`,
+      showAll: 'Alle anzeigen',
+      showAttempts: 'Versuche anzeigen',
+      hint: 'Die Auswahl eines Namens oder einer Adresse grenzt die andere Liste ein.',
+      namesEmpty: 'Noch keine Verbindungsversuche im Log.',
+      addressesEmpty: 'Noch keine Adressen im Log.',
+      attemptsEmpty: 'Noch keine Verbindungsversuche im Log.',
+      noNamesFrom: 'Von dieser Adresse kam kein Name, nur Nicht-Minecraft-Verbindungen.',
+      noAddressesFor: 'Das Log nennt für diesen Namen keine Adresse.',
+      noAttempts: 'Keine passenden Versuche.',
+      notInLog: 'Nicht im Log.',
+      flaggedMark: 'Für diesen Namen neue Adresse',
+      nameLine: (profile, attempts, joins) =>
+        `${num(attempts)} ${plural(attempts, { one: 'Versuch', other: 'Versuche' })}, ${num(joins)} ${plural(joins, { one: 'Beitritt', other: 'Beitritte' })}; ${profile}`,
+      fromThisAddress: (attempts, joins) =>
+        `Von dieser Adresse: ${num(attempts)} ${plural(attempts, { one: 'Versuch', other: 'Versuche' })}, ${num(joins)} ${plural(joins, { one: 'Beitritt', other: 'Beitritte' })}`,
+      asThisName: (attempts, joins) =>
+        `Mit diesem Namen: ${num(attempts)} ${plural(attempts, { one: 'Versuch', other: 'Versuche' })}, ${num(joins)} ${plural(joins, { one: 'Beitritt', other: 'Beitritte' })}`,
+      moreNames: (n) => `${num(n)} ${plural(n, { one: 'weiterer Name', other: 'weitere Namen' })}`,
+      addressLine: (names, attempts) => `${names}; ${num(attempts)} ${plural(attempts, { one: 'Versuch', other: 'Versuche' })}`,
+      scansOnly: (n) =>
+        `${num(n)} ${plural(n, { one: 'Nicht-Minecraft-Verbindung', other: 'Nicht-Minecraft-Verbindungen' })}`,
+      // A name's account type on this server, inside a sentence.
+      profiles: {
+        microsoft: 'Microsoft-Konto',
+        none: 'Offline-Konto',
+        unknown: 'Konto unbekannten Typs',
+        missing: 'kein Konto auf diesem Server',
+      },
+      about: (profile, isNew) => (isNew ? `${profile}, für diesen Namen neue Adresse` : profile),
+      // One attempt. address may be null: the log gives none for some refusals.
+      sentence: {
+        joined: (address, name, about) =>
+          `${address ? `Ein Client von ${address}` : 'Ein Client'} hat den Namen ${name} verwendet (${about}) und ist dem Spiel beigetreten.`,
+        refused: (address, name, about, reason) =>
+          `${address ? `Ein Client von ${address}` : 'Ein Client'} hat den Namen ${name} verwendet (${about}) und wurde abgewiesen: ${reason}.`,
+        disconnected: (address, name, about) =>
+          `${address ? `Ein Client von ${address}` : 'Ein Client'} hat den Namen ${name} verwendet (${about}); die Verbindung endete während der Anmeldung.`,
+      },
+      facts: {
+        profile: 'Konto',
+        attempts: 'Versuche',
+        joins: 'Beitritte',
+        refused: 'Abgewiesen',
+        ended: 'Während der Anmeldung beendet',
+        scans: 'Nicht-Minecraft',
+        names: 'Verwendete Namen',
+        first: 'Zuerst gesehen',
+        last: 'Zuletzt gesehen',
+        joinedFrom: 'Beigetreten von',
+      },
+      timesFrom: (address, n) => `${address} (${num(n)}-mal)`,
+      noName: 'Keiner, nur Nicht-Minecraft-Verbindungen',
+      ban: 'Adresse sperren',
+      confirmBan: (address, joined) =>
+        `${address} sperren? Das Spiel weist dann jede Verbindung von dort ab, unter jedem Namen, und trennt Spieler, die von dort verbunden sind.${joined.length ? ` Von dort beigetretene Namen: ${list(joined)}.` : ''}`,
+      ipv6Note: 'Die Adresssperren des Spiels gelten nur für IPv4-Adressen.',
+      stoppedNote: 'Bei gestopptem Server lassen sich keine Sperren setzen oder aufheben.',
+      updatingNote: 'Ein Update des Servers läuft. Sperren warten, bis es fertig ist.',
+      bannedPlayers: 'Spieler',
+      bannedAddresses: 'Adressen',
+      bansEmpty: 'Keine Sperren.',
+      banFacts: (created, source, until) =>
+        `${created ? `Gesperrt ${created}` : 'Gesperrt'}${source ? ` von ${source}` : ''}, ${until ? `bis ${until}` : 'ohne Ende'}`,
     },
 
     former: 'Ehemalige Spieler',
@@ -489,6 +582,10 @@ export default {
       `${a.name} ist auch der Name eines Microsoft-Kontos. Zum Hinzufügen als Offline-Spieler den Server starten.`,
     'whitelist.absent': (a) => `${a.name} steht nicht auf der Gästeliste.`,
     'whitelist.present': (a) => `${a.name} steht bereits auf der Gästeliste.`,
+    'address.invalid': (a) => `Keine IP-Adresse: ${a.address}`,
+    'address.ipv6': 'Die Adresssperren des Spiels gelten nur für IPv4-Adressen.',
+    'address.alreadyBanned': (a) => `${a.address} ist bereits gesperrt.`,
+    'address.notBanned': (a) => `${a.address} ist nicht gesperrt.`,
     'server.stopped': 'Der Server läuft nicht.',
     'action.unknown': 'Unbekannte Aktion.',
     'file.write': (a) => `Schreiben von ${a.file} fehlgeschlagen: ${a.detail}`,

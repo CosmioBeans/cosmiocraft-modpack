@@ -154,6 +154,19 @@ export default {
     verifyDetail:
       'Mojang 세션 서버가 계정을 인증하지 못했습니다. 세션 서버를 사용할 수 없거나, 오프라인 플레이어가 Microsoft 계정의 이름을 사용하고 있습니다. 이런 플레이어는 오프라인 플레이어로 추가할 수 있습니다.',
     addToWhitelist: (name) => `화이트리스트에 추가: ${name}`,
+    attemptFrom: (address) => `마지막 시도 주소: ${address}.`,
+    attemptNoAddress: '로그에 이 시도의 주소가 없습니다.',
+    offlineWarning: '화이트리스트의 오프라인 이름은 EasyAuth에 먼저 등록하는 사람의 것이 됩니다.',
+    // A name's account type on this server, from the UUID the game's lists hold for it.
+    profileLine: {
+      microsoft: '이 서버의 계정: Microsoft.',
+      none: '이 서버의 계정: 오프라인.',
+      unknown: '이 서버의 계정: 유형 알 수 없음.',
+      missing: '이 서버에 계정 없음.',
+    },
+    newAddress: (name) => `이 이름으로는 처음 보는 주소에서 ${name} 이름으로 로그인 시도`,
+    newAddressJoins: (n) => `${num(n)}건의 접속이 게임에 참여했습니다.`,
+    newAddressRefused: (reasons) => `거부 사유: ${reasons}.`,
     unban: '차단 해제',
     down: '서버가 예기치 않게 중지됨',
     downDetail: '대개 크래시나 정전이 원인입니다. 마지막 로그 줄은 [콘솔] 페이지에 있습니다.',
@@ -221,6 +234,8 @@ export default {
       signIn: (address) => `${address}에서 대시보드 로그인`,
       signInFailed: (address) => `${address}에서 대시보드 비밀번호 오류`,
       lockout: (address) => `비밀번호 오류가 반복되어 ${address}의 로그인 잠김`,
+      banIp: (address) => `${address} 주소 차단`,
+      pardonIp: (address) => `${address} 주소 차단 해제`,
       console: (command) => `콘솔 명령: ${command}`,
       startFailed: (problem) => `대시보드에서 시작 실패: ${problem}`,
       stopFailed: (problem) => `대시보드에서 중지 실패: ${problem}`,
@@ -232,6 +247,7 @@ export default {
 
   players: {
     title: '플레이어',
+    views: { label: '보기', whitelist: '화이트리스트', addresses: '주소' },
     onWhitelist: (n) => `화이트리스트: ${num(n)}명`,
     whitelistOff: '화이트리스트 꺼짐: 주소를 아는 플레이어는 누구나 참여 가능',
     onlineNow: (n) => `온라인: ${num(n)}명`,
@@ -306,6 +322,77 @@ export default {
       'player.pardon': (name) => `${name} 플레이어의 차단을 해제했습니다.`,
       'player.passwordCleared': (name) =>
         `${name} 플레이어의 비밀번호를 초기화했습니다. 새 비밀번호는 /register 명령으로 설정합니다.`,
+      'address.banned': (address) => `${address} 주소를 차단했습니다. 게임이 이 주소의 모든 접속을 거부합니다.`,
+      'address.pardoned': (address) => `${address} 주소의 차단을 해제했습니다.`,
+    },
+
+    // The address view: the names and addresses of the log's connection attempts, the attempts, and the bans. The
+    // log shows only the name a client gave: the texts say what a client did, never who it was.
+    addressView: {
+      names: '이름',
+      addresses: '주소',
+      attempts: '시도',
+      bans: '차단',
+      span: (names, addresses) => `로그의 이름 ${num(names)}개, 주소 ${num(addresses)}개`,
+      showAll: '모두 보기',
+      showAttempts: '시도 보기',
+      hint: '이름이나 주소를 선택하면 다른 목록이 좁혀집니다.',
+      namesEmpty: '아직 로그에 접속 시도가 없습니다.',
+      addressesEmpty: '아직 로그에 주소가 없습니다.',
+      attemptsEmpty: '아직 로그에 접속 시도가 없습니다.',
+      noNamesFrom: '이 주소에서 온 이름이 없습니다. Minecraft 외 접속만 있습니다.',
+      noAddressesFor: '로그에 이 이름의 주소가 없습니다.',
+      noAttempts: '일치하는 시도가 없습니다.',
+      notInLog: '로그에 없음.',
+      flaggedMark: '이 이름으로는 처음 보는 주소',
+      nameLine: (profile, attempts, joins) => `시도 ${num(attempts)}회, 참여 ${num(joins)}회, ${profile}`,
+      fromThisAddress: (attempts, joins) => `이 주소에서: 시도 ${num(attempts)}회, 참여 ${num(joins)}회`,
+      asThisName: (attempts, joins) => `이 이름으로: 시도 ${num(attempts)}회, 참여 ${num(joins)}회`,
+      moreNames: (n) => `그 외 ${num(n)}개`,
+      addressLine: (names, attempts) => `${names}, 시도 ${num(attempts)}회`,
+      scansOnly: (n) => `Minecraft 외 접속 ${num(n)}건`,
+      // A name's account type on this server, inside a sentence.
+      profiles: {
+        microsoft: 'Microsoft 계정',
+        none: '오프라인 계정',
+        unknown: '유형을 알 수 없는 계정',
+        missing: '이 서버에 계정 없음',
+      },
+      about: (profile, isNew) => (isNew ? `${profile}, 이 이름으로는 처음 보는 주소` : profile),
+      // One attempt. address may be null: the log gives none for some refusals.
+      sentence: {
+        joined: (address, name, about) =>
+          `${address ? `${address}의 클라이언트가` : '클라이언트가'} 이름 ${name}(${about})을(를) 사용해 게임에 참여했습니다.`,
+        refused: (address, name, about, reason) =>
+          `${address ? `${address}의 클라이언트가` : '클라이언트가'} 이름 ${name}(${about})을(를) 사용했으나 거부되었습니다: ${reason}.`,
+        disconnected: (address, name, about) =>
+          `${address ? `${address}의 클라이언트가` : '클라이언트가'} 이름 ${name}(${about})을(를) 사용했으나 로그인 중에 접속이 끊겼습니다.`,
+      },
+      facts: {
+        profile: '계정',
+        attempts: '시도',
+        joins: '참여',
+        refused: '거부',
+        ended: '로그인 중 종료',
+        scans: 'Minecraft 외',
+        names: '사용한 이름',
+        first: '처음 확인',
+        last: '마지막 확인',
+        joinedFrom: '참여한 주소',
+      },
+      timesFrom: (address, n) => `${address}(${num(n)}회)`,
+      noName: '없음, Minecraft 외 접속만 있음',
+      ban: '주소 차단',
+      confirmBan: (address, joined) =>
+        `${address} 주소를 차단하시겠습니까? 이름과 관계없이 이 주소의 모든 접속이 거부되고, 이 주소에서 접속 중인 플레이어는 연결이 끊깁니다.${joined.length ? ` 이 주소에서 참여한 이름: ${list(joined)}.` : ''}`,
+      ipv6Note: '게임의 주소 차단은 IPv4 주소에만 적용됩니다.',
+      stoppedNote: '서버가 중지된 동안에는 차단을 추가하거나 해제할 수 없습니다.',
+      updatingNote: '서버 업데이트가 진행 중입니다. 차단은 업데이트가 끝날 때까지 기다립니다.',
+      bannedPlayers: '플레이어',
+      bannedAddresses: '주소',
+      bansEmpty: '차단 없음.',
+      banFacts: (created, source, until) =>
+        `${created ? `${created}에 차단` : '차단'}${source ? `(${source})` : ''}, ${until ? `${until}까지` : '기한 없음'}`,
     },
 
     former: '이전 플레이어',
@@ -488,6 +575,10 @@ export default {
       `같은 이름의 Microsoft 계정이 있습니다: ${a.name}. 오프라인 플레이어로 추가하려면 서버를 시작하세요.`,
     'whitelist.absent': (a) => `${a.name} 플레이어는 화이트리스트에 없습니다.`,
     'whitelist.present': (a) => `${a.name} 플레이어는 이미 화이트리스트에 있습니다.`,
+    'address.invalid': (a) => `IP 주소가 아닙니다: ${a.address}`,
+    'address.ipv6': '게임의 주소 차단은 IPv4 주소에만 적용됩니다.',
+    'address.alreadyBanned': (a) => `${a.address} 주소는 이미 차단되어 있습니다.`,
+    'address.notBanned': (a) => `${a.address} 주소는 차단되어 있지 않습니다.`,
     'server.stopped': '서버가 실행 중이 아닙니다.',
     'action.unknown': '알 수 없는 작업입니다.',
     'file.write': (a) => `${a.file} 파일 쓰기 실패: ${a.detail}`,

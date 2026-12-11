@@ -198,17 +198,62 @@ public final class Dashboard {
 
     /**
      * Connection attempts as the log shows them (see {@link Attempts}): one address (address=...), one player name
-     * (name=...), or the most recently seen of both (neither).
+     * (name=...), both, or the most recently seen of each (neither). Every answer has "attempts", the attempts that
+     * match, newest first. Each name and attempt carries "account", the name's profile on this server ("microsoft",
+     * "none" for offline, "unknown"; null without one), and each address "banned", whether the game bans it now.
      */
     public Map<String, Object> attempts(String address, String name) {
+        Attempts a = log.attempts();
         Map<String, Object> m = new LinkedHashMap<>();
-        if (address != null) m.put("address", log.attempts().address(address));
-        if (name != null) m.put("name", log.attempts().name(name));
-        if (address == null && name == null) m.putAll(log.attempts().toJson(500));
+        if (address != null) m.put("address", a.address(address));
+        if (name != null) m.put("name", a.name(name));
+        if (address == null && name == null) {
+            m.putAll(a.toJson(500));
+        } else {
+            List<Map<String, Object>> list = new ArrayList<>();
+            for (Attempts.Attempt t : a.list(name, address, 1000)) list.add(t.toJson());
+            m.put("attempts", list);
+        }
+        Map<String, String> accounts = players.accountsByName();
+        java.util.Set<String> banned = players.bannedAddressSet();
+        for (Object o : listOf(m.get("names"), m.get("name"))) accountOf(o, accounts);
+        for (Object o : listOf(m.get("attempts"), null)) accountOf(o, accounts);
+        for (Object o : listOf(m.get("addresses"), m.get("address"))) {
+            if (o instanceof Map<?, ?> x) Json.object(x).put("banned", banned.contains((String) x.get("address")));
+        }
+        return m;
+    }
+
+    private static List<Object> listOf(Object list, Object one) {
+        List<Object> out = new ArrayList<>(Json.array(list));
+        if (one != null) out.add(one);
+        return out;
+    }
+
+    private static void accountOf(Object o, Map<String, String> accounts) {
+        if (o instanceof Map<?, ?> x && x.get("name") instanceof String n) {
+            Json.object(x).put("account", accounts.get(n.toLowerCase(java.util.Locale.ROOT)));
+        }
+    }
+
+    /**
+     * The game's bans (see {@link Players#bans}), and whether bans can be changed now: running (the game answers on
+     * its console) and updating (the server's updater is at work, when they wait).
+     */
+    public Map<String, Object> bansPage() {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("running", running());
+        m.put("updating", update.running());
+        m.putAll(players.bans());
         return m;
     }
 
     public Map<String, Object> playersPage() {
+        return playersPage(null);
+    }
+
+    /** The Players page; language: the page's (de, pt-BR, ...), for the quest book's titles. */
+    public Map<String, Object> playersPage(String language) {
         Players.Online o = state.online();
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("running", o != null);
@@ -223,8 +268,15 @@ public final class Dashboard {
                 if (place != null) p.put("place", place.toJson());
             }
         }
+        for (Map<String, Object> p : list) {
+            // Where each player has joined from, newest first: the address view has the rest.
+            Map<String, Object> seen = log.attempts().name((String) p.get("name"));
+            List<String> from = new ArrayList<>();
+            if (seen != null) for (Object u : Json.array(seen.get("joinedFrom"))) from.add(Json.string(Json.object(u).get("address")));
+            if (!from.isEmpty()) p.put("joinedFrom", from);
+        }
         m.put("players", list);
-        m.put("quests", quests.summary(players.namesByUuid()));
+        m.put("quests", quests.summary(players.namesByUuid(), language));
         return m;
     }
 
@@ -375,6 +427,21 @@ public final class Dashboard {
             case "reset-password" -> notes.note(name, "passwordCleared", "Cleared the password of " + name, d);
             default -> { }
         }
+        state.forget();
+        return done;
+    }
+
+    /**
+     * Bans (action "ban", with an optional reason) or unbans ("pardon") an address, and records it. Waits, like
+     * starts and backups, while the server's updater is at work.
+     */
+    public Players.Done address(String address, String action, String reason, String from) throws RequestError {
+        update.refuse();
+        Players.Done done = players.address(address, action, reason, running());
+        Map<String, Object> d = from(from);
+        d.put("address", address);
+        if (action.equals("ban")) notes.note(null, "banIp", "Banned the address " + address, d);
+        else notes.note(null, "pardonIp", "Unbanned the address " + address, d);
         state.forget();
         return done;
     }

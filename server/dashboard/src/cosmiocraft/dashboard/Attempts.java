@@ -14,18 +14,25 @@ import java.util.Map;
  * connections that ended during the login, and non-Minecraft connections (scanners). The logbook feeds it while it
  * reads the log, so it covers the same two months of history; it is kept in memory only, within fixed limits.
  *
+ * <p>An attempt is flagged (newAddress) when its name had joined before, but never from its address: the address
+ * view marks it, and "Needs attention" lists it. The flag is decided when the attempt happens, so the first join from
+ * a new address is flagged and the joins after it are not.
+ *
  * <p>As JSON (GET /api/attempts, see {@link #toJson}):
  *
  * <pre>
  * address: { "address": "203.0.113.7", "first": ms, "last": ms,
- *            "attempts": n, "joins": n, "refused": n, "disconnected": n, "scans": n,
+ *            "attempts": n, "joins": n, "refused": n, "disconnected": n, "scans": n, "flagged": n,
  *            "names": [ { "name": "Tomasz_W", "attempts": n, "joins": n, "refused": n, "first": ms, "last": ms } ] }
- * name:    { "name": "Tomasz_W", "first": ms, "last": ms, "joins": n, "refusedCount": n,
+ * name:    { "name": "Tomasz_W", "first": ms, "last": ms, "attempts": n, "joins": n, "refusedCount": n, "flagged": n,
  *            "joinedFrom": [ { "address": "203.0.113.7", "count": n, "first": ms, "last": ms } ],
  *            "refused": [ { "time": ms, "why": "neoforge", "message": "...", "address": "198.51.100.2" or null } ] }
+ * attempt: { "time": ms, "name": "Tomasz_W", "address": "198.51.100.9" or null, "outcome": "joined", "refused" or
+ *            "disconnected", "why": "neoforge" or null, "message": "..." or null, "newAddress": true or false }
  * </pre>
  *
- * Lists are newest first. Names keep the spelling last seen; they are matched without regard to case.
+ * Lists are newest first. Names keep the spelling last seen; they are matched without regard to case. Scanners are
+ * counted by address only: they have no name and no attempt of their own.
  */
 public final class Attempts {
     /** What became of a connection. */
@@ -36,6 +43,23 @@ public final class Attempts {
     private static final int NAMES_PER_ADDRESS = 64;
     private static final int ADDRESSES_PER_NAME = 64;
     private static final int REFUSALS_PER_NAME = 200;
+    private static final int KEEP_ATTEMPTS = 5000;
+
+    /** One attempt with a name: what the address view writes as a sentence. */
+    public record Attempt(long time, String name, String address, String outcome, String why, String message,
+                          boolean newAddress) {
+        public Map<String, Object> toJson() {
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("time", time);
+            m.put("name", name);
+            m.put("address", address);
+            m.put("outcome", outcome);
+            m.put("why", why);
+            m.put("message", message);
+            m.put("newAddress", newAddress);
+            return m;
+        }
+    }
 
     private static final class Count {
         String name;
@@ -86,6 +110,7 @@ public final class Attempts {
         String name;
         long first = Long.MAX_VALUE;
         long last;
+        int attempts;
         int joins;
         int refusedCount;
         final Map<String, Use> joinedFrom = new LinkedHashMap<>();
@@ -94,12 +119,17 @@ public final class Attempts {
 
     private final Map<String, Address> addresses = new HashMap<>();
     private final Map<String, Name> names = new HashMap<>();
+    /** Attempts with a name, in the order they were counted (nearly the order they happened). */
+    private final ArrayDeque<Attempt> recent = new ArrayDeque<>();
 
     /**
      * Counts one attempt. name and address may be null (a scanner has no name; a refusal the log gives no address
      * for has none, until {@link #addressFound} links one).
      */
     public synchronized void add(long time, String name, String address, String outcome, String why, String message) {
+        if (name != null) {
+            remember(new Attempt(time, name, address, outcome, why, message, address != null && isNew(name, address)));
+        }
         if (address != null) {
             Address a = addresses.computeIfAbsent(address, Address::new);
             a.first = Math.min(a.first, time);
@@ -125,6 +155,7 @@ public final class Attempts {
         n.name = name;
         n.first = Math.min(n.first, time);
         n.last = Math.max(n.last, time);
+        n.attempts++;
         if (outcome.equals(JOINED)) {
             n.joins++;
             if (address != null) {
@@ -155,6 +186,17 @@ public final class Attempts {
         all.set(all.lastIndexOf(found), new Refusal(found.time(), found.why(), found.message(), address));
         n.refused.clear();
         n.refused.addAll(all);
+        // The attempt itself, with its address and whether the address is new for the name.
+        ArrayDeque<Attempt> after = new ArrayDeque<>();
+        while (!recent.isEmpty() && after.size() < 2000) {
+            Attempt x = recent.pollLast();
+            if (x.time() == time && x.address() == null && x.outcome().equals(REFUSED) && x.name().equalsIgnoreCase(name)) {
+                after.push(new Attempt(x.time(), x.name(), address, x.outcome(), x.why(), x.message(), isNew(name, address)));
+                break;
+            }
+            after.push(x);
+        }
+        while (!after.isEmpty()) recent.addLast(after.pop());
         // Counted for the address now; the name's own count already has it.
         Address a = addresses.computeIfAbsent(address, Address::new);
         a.first = Math.min(a.first, time);
@@ -172,6 +214,40 @@ public final class Attempts {
     public synchronized boolean joinedFrom(String name, String address) {
         Name n = names.get(key(name));
         return n != null && n.joinedFrom.containsKey(address);
+    }
+
+    /** Whether this name has joined before, from other addresses only. */
+    private boolean isNew(String name, String address) {
+        Name n = names.get(key(name));
+        return n != null && !n.joinedFrom.isEmpty() && !n.joinedFrom.containsKey(address);
+    }
+
+    private void remember(Attempt a) {
+        recent.addLast(a);
+        while (recent.size() > KEEP_ATTEMPTS) recent.pollFirst();
+    }
+
+    /** The flagged attempts since a time (see the class), oldest first. */
+    public synchronized List<Attempt> flaggedSince(long since) {
+        List<Attempt> out = new ArrayList<>();
+        for (Attempt a : recent) if (a.newAddress() && a.time() >= since) out.add(a);
+        out.sort(Comparator.comparingLong(Attempt::time));
+        return out;
+    }
+
+    /**
+     * The attempts as this name (any spelling), from this address, or both; null for either means any. Newest first,
+     * at most max.
+     */
+    public synchronized List<Attempt> list(String name, String address, int max) {
+        List<Attempt> out = new ArrayList<>();
+        for (Attempt a : recent) {
+            if (name != null && !a.name().equalsIgnoreCase(name)) continue;
+            if (address != null && !address.equals(a.address())) continue;
+            out.add(a);
+        }
+        out.sort(Comparator.comparingLong(Attempt::time).reversed());
+        return out.size() > max ? new ArrayList<>(out.subList(0, max)) : out;
     }
 
     private static String key(String name) {
@@ -196,32 +272,49 @@ public final class Attempts {
     /** One address, or null when the log never showed it. */
     public synchronized Map<String, Object> address(String address) {
         Address a = addresses.get(address);
-        return a == null ? null : json(a);
+        return a == null ? null : json(a, flagged(true));
     }
 
     /** One player name, or null when the log never showed it. */
     public synchronized Map<String, Object> name(String name) {
         Name n = names.get(key(name));
-        return n == null ? null : json(n);
+        return n == null ? null : json(n, flagged(false));
     }
 
-    /** Everything, the most recently seen first, at most max of each: {"addresses": [...], "names": [...]}. */
+    /**
+     * Everything, the most recently seen first, at most max of each: {"addresses": [...], "names": [...],
+     * "attempts": [...]}.
+     */
     public synchronized Map<String, Object> toJson(int max) {
         List<Address> as = new ArrayList<>(addresses.values());
         as.sort(Comparator.comparingLong((Address a) -> a.last).reversed());
         List<Name> ns = new ArrayList<>(names.values());
         ns.sort(Comparator.comparingLong((Name n) -> n.last).reversed());
+        Map<String, Integer> byAddress = flagged(true);
+        Map<String, Integer> byName = flagged(false);
         List<Map<String, Object>> aj = new ArrayList<>();
-        for (Address a : as.subList(0, Math.min(max, as.size()))) aj.add(json(a));
+        for (Address a : as.subList(0, Math.min(max, as.size()))) aj.add(json(a, byAddress));
         List<Map<String, Object>> nj = new ArrayList<>();
-        for (Name n : ns.subList(0, Math.min(max, ns.size()))) nj.add(json(n));
+        for (Name n : ns.subList(0, Math.min(max, ns.size()))) nj.add(json(n, byName));
+        List<Map<String, Object>> tj = new ArrayList<>();
+        for (Attempt t : list(null, null, max)) tj.add(t.toJson());
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("addresses", aj);
         m.put("names", nj);
+        m.put("attempts", tj);
         return m;
     }
 
-    private static Map<String, Object> json(Address a) {
+    /** How many flagged attempts each address (or each name, in lower case) has. */
+    private Map<String, Integer> flagged(boolean byAddress) {
+        Map<String, Integer> out = new HashMap<>();
+        for (Attempt t : recent) {
+            if (t.newAddress()) out.merge(byAddress ? t.address() : key(t.name()), 1, Integer::sum);
+        }
+        return out;
+    }
+
+    private static Map<String, Object> json(Address a, Map<String, Integer> flagged) {
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("address", a.address);
         m.put("first", a.first);
@@ -231,6 +324,7 @@ public final class Attempts {
         m.put("refused", a.refused);
         m.put("disconnected", a.disconnected);
         m.put("scans", a.scans);
+        m.put("flagged", flagged.getOrDefault(a.address, 0));
         List<Count> cs = new ArrayList<>(a.names.values());
         cs.sort(Comparator.comparingLong((Count c) -> c.last).reversed());
         List<Map<String, Object>> list = new ArrayList<>();
@@ -248,13 +342,15 @@ public final class Attempts {
         return m;
     }
 
-    private static Map<String, Object> json(Name n) {
+    private static Map<String, Object> json(Name n, Map<String, Integer> flagged) {
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("name", n.name);
         m.put("first", n.first);
         m.put("last", n.last);
+        m.put("attempts", n.attempts);
         m.put("joins", n.joins);
         m.put("refusedCount", n.refusedCount);
+        m.put("flagged", flagged.getOrDefault(key(n.name), 0));
         List<Use> us = new ArrayList<>(n.joinedFrom.values());
         us.sort(Comparator.comparingLong((Use u) -> u.last).reversed());
         List<Map<String, Object>> from = new ArrayList<>();

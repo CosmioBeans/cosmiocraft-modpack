@@ -156,6 +156,19 @@ export default {
     verifyDetail:
       'Mojang kimlik doğrulama sunucuları hesabı doğrulamadı: ya bu sunuculara ulaşılamıyor ya da çevrim dışı bir oyuncu bir Microsoft hesabının adını kullanıyor. Böyle bir oyuncu çevrim dışı oyuncu olarak eklenebilir.',
     addToWhitelist: (name) => `${name} oyuncusunu beyaz listeye ekle`,
+    attemptFrom: (address) => `Son deneme adresi: ${address}.`,
+    attemptNoAddress: 'Günlük bu deneme için adres vermiyor.',
+    offlineWarning: 'Beyaz listedeki çevrim dışı bir ad, onu EasyAuth ile ilk kaydeden kişiye ait olur.',
+    // A name's account type on this server, from the UUID the game's lists hold for it.
+    profileLine: {
+      microsoft: 'Bu sunucuda Microsoft hesabı.',
+      none: 'Bu sunucuda çevrim dışı hesap.',
+      unknown: 'Bu sunucuda türü bilinmeyen hesap.',
+      missing: 'Bu sunucuda hesap yok.',
+    },
+    newAddress: (name) => `Bu ad için daha önce görülmemiş bir adresten ${name} adıyla giriş denemesi`,
+    newAddressJoins: (n) => `Oyuna giren bağlantı: ${num(n)}.`,
+    newAddressRefused: (reasons) => `Reddedilme nedenleri: ${reasons}.`,
     unban: 'Yasağı kaldır',
     down: 'Sunucu beklenmedik şekilde durdu',
     downDetail: 'Genellikle bir çökme ya da elektrik kesintisi. Günlüğün son satırları Konsol sayfasında.',
@@ -224,6 +237,8 @@ export default {
       signIn: (address) => `${address} adresinden panele giriş yapıldı`,
       signInFailed: (address) => `${address} adresinden yanlış panel parolası`,
       lockout: (address) => `Tekrarlanan yanlış parolalardan sonra ${address} adresinden giriş kilitlendi`,
+      banIp: (address) => `${address} adresi yasaklandı`,
+      pardonIp: (address) => `${address} adresinin yasağı kaldırıldı`,
       console: (command) => `Konsol komutu: ${command}`,
       startFailed: (problem) => `Panelden başlatma başarısız oldu: ${problem}`,
       stopFailed: (problem) => `Panelden durdurma başarısız oldu: ${problem}`,
@@ -235,6 +250,7 @@ export default {
 
   players: {
     title: 'Oyuncular',
+    views: { label: 'Görünüm', whitelist: 'Beyaz liste', addresses: 'Adresler' },
     onWhitelist: (n) => `Beyaz listede ${num(n)} oyuncu`,
     whitelistOff: 'Beyaz liste kapalı: adresi bilen her oyuncu katılabilir',
     onlineNow: (n) => `${num(n)} çevrim içi`,
@@ -307,6 +323,77 @@ export default {
       'player.pardon': (name) => `${name} oyuncusunun yasağı kaldırıldı.`,
       'player.passwordCleared': (name) =>
         `${name} oyuncusunun parolası sıfırlandı. Oyuncu /register ile yeni bir parola belirler.`,
+      'address.banned': (address) => `${address} adresi yasaklandı. Oyun bu adresten gelen her bağlantıyı reddeder.`,
+      'address.pardoned': (address) => `${address} adresinin yasağı kaldırıldı.`,
+    },
+
+    // The address view: the names and addresses of the log's connection attempts, the attempts, and the bans. The
+    // log shows only the name a client gave: the texts say what a client did, never who it was.
+    addressView: {
+      names: 'Adlar',
+      addresses: 'Adresler',
+      attempts: 'Denemeler',
+      bans: 'Yasaklar',
+      span: (names, addresses) => `Günlükte ${num(addresses)} adresten ${num(names)} ad`,
+      showAll: 'Tümünü göster',
+      showAttempts: 'Denemeleri göster',
+      hint: 'Bir ad ya da adres seçmek diğer listeyi daraltır.',
+      namesEmpty: 'Günlükte henüz bağlantı denemesi yok.',
+      addressesEmpty: 'Günlükte henüz adres yok.',
+      attemptsEmpty: 'Günlükte henüz bağlantı denemesi yok.',
+      noNamesFrom: 'Bu adresten hiç ad gelmedi, yalnızca Minecraft dışı bağlantılar.',
+      noAddressesFor: 'Günlük bu ad için adres vermiyor.',
+      noAttempts: 'Eşleşen deneme yok.',
+      notInLog: 'Günlükte yok.',
+      flaggedMark: 'Bu ad için daha önce görülmemiş adres',
+      nameLine: (profile, attempts, joins) => `${num(attempts)} deneme, ${num(joins)} katılım; ${profile}`,
+      fromThisAddress: (attempts, joins) => `Bu adresten: ${num(attempts)} deneme, ${num(joins)} katılım`,
+      asThisName: (attempts, joins) => `Bu adla: ${num(attempts)} deneme, ${num(joins)} katılım`,
+      moreNames: (n) => `${num(n)} ad daha`,
+      addressLine: (names, attempts) => `${names}; ${num(attempts)} deneme`,
+      scansOnly: (n) => `${num(n)} Minecraft dışı bağlantı`,
+      // A name's account type on this server, inside a sentence.
+      profiles: {
+        microsoft: 'Microsoft hesabı',
+        none: 'çevrim dışı hesap',
+        unknown: 'türü bilinmeyen hesap',
+        missing: 'bu sunucuda hesap yok',
+      },
+      about: (profile, isNew) => (isNew ? `${profile}, bu ad için daha önce görülmemiş adres` : profile),
+      // One attempt. address may be null: the log gives none for some refusals.
+      sentence: {
+        joined: (address, name, about) =>
+          `${address ? `${address} adresindeki bir istemci` : 'Bir istemci'} ${name} adını kullandı (${about}) ve oyuna katıldı.`,
+        refused: (address, name, about, reason) =>
+          `${address ? `${address} adresindeki bir istemci` : 'Bir istemci'} ${name} adını kullandı (${about}) ve reddedildi: ${reason}.`,
+        disconnected: (address, name, about) =>
+          `${address ? `${address} adresindeki bir istemci` : 'Bir istemci'} ${name} adını kullandı (${about}); bağlantı giriş sırasında kapandı.`,
+      },
+      facts: {
+        profile: 'Hesap',
+        attempts: 'Deneme',
+        joins: 'Katılım',
+        refused: 'Reddedilen',
+        ended: 'Giriş sırasında kapanan',
+        scans: 'Minecraft dışı',
+        names: 'Kullanılan adlar',
+        first: 'İlk görülme',
+        last: 'Son görülme',
+        joinedFrom: 'Katıldığı adresler',
+      },
+      timesFrom: (address, n) => `${address} (${num(n)} kez)`,
+      noName: 'Yok, yalnızca Minecraft dışı bağlantılar',
+      ban: 'Adresi yasakla',
+      confirmBan: (address, joined) =>
+        `${address} adresi yasaklansın mı? Oyun, ad ne olursa olsun bu adresten gelen her bağlantıyı reddeder ve bu adresten bağlı oyuncuların bağlantısını keser.${joined.length ? ` Bu adresten katılmış adlar: ${list(joined)}.` : ''}`,
+      ipv6Note: 'Oyunun adres yasakları yalnızca IPv4 adreslerine uygulanır.',
+      stoppedNote: 'Sunucu durdurulmuşken yasak eklenemez ya da kaldırılamaz.',
+      updatingNote: 'Sunucu güncellemesi sürüyor. Yasaklar güncellemenin bitmesini bekler.',
+      bannedPlayers: 'Oyuncular',
+      bannedAddresses: 'Adresler',
+      bansEmpty: 'Yasak yok.',
+      banFacts: (created, source, until) =>
+        `${created ? `Yasaklanma: ${created}` : 'Yasaklı'}${source ? `, kaynak: ${source}` : ''}, ${until ? `bitiş: ${until}` : 'süresiz'}`,
     },
 
     former: 'Eski oyuncular',
@@ -489,6 +576,10 @@ export default {
       `${a.name} aynı zamanda bir Microsoft hesabının adı. Çevrim dışı oyuncu olarak eklemek için sunucu başlatılmalı.`,
     'whitelist.absent': (a) => `${a.name} beyaz listede değil.`,
     'whitelist.present': (a) => `${a.name} zaten beyaz listede.`,
+    'address.invalid': (a) => `IP adresi değil: ${a.address}`,
+    'address.ipv6': 'Oyunun adres yasakları yalnızca IPv4 adreslerine uygulanır.',
+    'address.alreadyBanned': (a) => `${a.address} adresi zaten yasaklı.`,
+    'address.notBanned': (a) => `${a.address} adresi yasaklı değil.`,
     'server.stopped': 'Sunucu çalışmıyor.',
     'action.unknown': 'Bilinmeyen işlem.',
     'file.write': (a) => `${a.file} dosyasına yazılamadı: ${a.detail}`,

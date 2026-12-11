@@ -155,6 +155,9 @@ export async function show(main, ctx) {
     // While the server is being updated, the dashboard refuses starts and backups: no buttons for them.
     const updating = overview.server.updating;
     switch (n.kind) {
+      case 'new-address':
+        newAddress(n, add);
+        break;
       case 'refused':
         refused(n, add, li);
         break;
@@ -200,6 +203,20 @@ export async function show(main, ctx) {
   }
 
   /**
+   * A name that has joined before, from addresses it never joined from: where from, its profile on this server, what
+   * became of the attempts, and a link to them on the Players page.
+   */
+  function newAddress(n, add) {
+    const L = t.logbook;
+    const meta = n.count > 1 ? `${ago(n.time)}, ${t.common.attempts(n.count)}` : ago(n.time);
+    const detail = [addresses(n.addresses ?? []), L.profileLine[n.account] ?? L.profileLine.missing];
+    if (n.joins > 0) detail.push(L.newAddressJoins(n.joins));
+    if (n.reasons?.length) detail.push(L.newAddressRefused(t.common.list(n.reasons.map((w) => L.reasons[w] ?? w))));
+    add('warn', L.newAddress(n.player), meta, detail.join(' '),
+      [h('a', { class: 'link', href: `#/players/addresses/name/${encodeURIComponent(n.player)}` }, t.players.addressView.showAttempts)]);
+  }
+
+  /**
    * A refused name: what the client lacked, where its attempts came from, and what helps. The log only shows the
    * name a client gave, so the texts say what the client did, not who it was.
    */
@@ -211,7 +228,7 @@ export async function show(main, ctx) {
     const detail = (text) => [text, text && from ? ' ' : '', from];
     switch (n.why) {
       case 'whitelist':
-        add('warn', L.refused.whitelist(name), meta, detail(''), [letIn(name, li)]);
+        add('warn', L.refused.whitelist(name), meta, detail(''), [letIn(n, li)]);
         break;
       case 'neoforge':
         add('warn', L.refused.neoforge(name), meta, detail(L.neoforgeDetail));
@@ -245,12 +262,28 @@ export async function show(main, ctx) {
     return t.logbook.from(t.common.list(shown));
   }
 
-  /** "Add to the whitelist": asks for the account type, then adds the player. */
-  function letIn(name, where) {
-    const trigger = button(t.logbook.addToWhitelist(name), () => {
+  /**
+   * "Add to the whitelist": the latest attempt's address and the name's profile on this server beside it; then asks
+   * for the account type, with a warning while it is offline, and adds the player. The choice starts at the profile's
+   * type when the server knows the name.
+   */
+  function letIn(n, where) {
+    const name = n.player;
+    const L = t.logbook;
+    const last = n.addresses?.[0]?.address;
+    const facts = h('p', { class: 'need-detail' },
+      [last ? L.attemptFrom(last) : L.attemptNoAddress, L.profileLine[n.account] ?? L.profileLine.missing].join(' '));
+    const trigger = button(L.addToWhitelist(name), () => {
       const group = `account-${name}`;
-      const microsoft = h('input', { type: 'radio', name: group, value: 'microsoft', checked: true });
-      const offline = h('input', { type: 'radio', name: group, value: 'none' });
+      const microsoft = h('input', { type: 'radio', name: group, value: 'microsoft', checked: n.account !== 'none' });
+      const offline = h('input', { type: 'radio', name: group, value: 'none', checked: n.account === 'none' });
+      const warning = h('p', { class: 'need-detail warn-text' }, L.offlineWarning);
+      const showWarning = () => {
+        warning.hidden = !offline.checked;
+      };
+      microsoft.addEventListener('change', showWarning);
+      offline.addEventListener('change', showWarning);
+      showWarning();
       const form = h('div', { class: 'confirm' },
         h('label', { class: 'choice' }, microsoft, t.players.microsoft),
         h('label', { class: 'choice' }, offline, t.players.offline),
@@ -259,12 +292,16 @@ export async function show(main, ctx) {
           soon();
           return doneText(r);
         }, { kind: 'primary', where }),
-        link(t.common.cancel, () => form.replaceWith(trigger)),
+        link(t.common.cancel, () => {
+          form.replaceWith(trigger);
+          warning.remove();
+        }),
       );
       trigger.replaceWith(form);
-      microsoft.focus();
+      facts.after(warning);
+      (offline.checked ? offline : microsoft).focus();
     });
-    return trigger;
+    return [trigger, facts];
   }
 
   // ---- online -------------------------------------------------------------------------------------------------
@@ -403,6 +440,9 @@ export async function show(main, ctx) {
       case 'signInFailed':
       case 'lockout':
         return text(d.from ?? '');
+      case 'banIp':
+      case 'pardonIp':
+        return text(d.address ?? '');
       default:
         return text(e.player);
     }

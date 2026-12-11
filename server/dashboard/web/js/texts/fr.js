@@ -161,6 +161,20 @@ export default {
     verifyDetail:
       "Les serveurs de session de Mojang n'ont pas vérifié le compte\u00a0: soit ils sont indisponibles, soit un joueur hors ligne utilise le nom d'un compte Microsoft. Un tel joueur peut être ajouté comme joueur hors ligne.",
     addToWhitelist: (name) => `Ajouter ${name} à la liste blanche`,
+    attemptFrom: (address) => `Dernière tentative depuis ${address}.`,
+    attemptNoAddress: "Le journal ne donne pas d'adresse pour la tentative.",
+    offlineWarning: "Un nom hors ligne sur la liste blanche appartient à qui l'enregistre en premier auprès d'EasyAuth.",
+    // A name's account type on this server, from the UUID the game's lists hold for it.
+    profileLine: {
+      microsoft: 'Compte Microsoft sur ce serveur.',
+      none: 'Compte hors ligne sur ce serveur.',
+      unknown: 'Compte de type inconnu sur ce serveur.',
+      missing: 'Aucun compte sur ce serveur.',
+    },
+    newAddress: (name) => `Tentative de connexion sous le nom ${name} depuis une adresse jamais vue pour ce nom`,
+    newAddressJoins: (n) =>
+      `${num(n)} ${plural(n, { one: 'connexion a rejoint', other: 'connexions ont rejoint' })} la partie.`,
+    newAddressRefused: (reasons) => `Refus : ${reasons}.`,
     unban: 'Lever le bannissement',
     down: "Le serveur s'est arrêté de manière inattendue",
     downDetail:
@@ -232,6 +246,8 @@ export default {
       signIn: (address) => `Connexion au tableau de bord depuis ${address}`,
       signInFailed: (address) => `Mot de passe du tableau de bord incorrect depuis ${address}`,
       lockout: (address) => `Connexion depuis ${address} bloquée après plusieurs mots de passe incorrects`,
+      banIp: (address) => `Adresse ${address} bannie`,
+      pardonIp: (address) => `Bannissement de l'adresse ${address} levé`,
       console: (command) => `Commande de console\u00a0: ${command}`,
       startFailed: (problem) => `Échec du démarrage depuis le tableau de bord\u00a0: ${problem}`,
       stopFailed: (problem) => `Échec de l'arrêt depuis le tableau de bord\u00a0: ${problem}`,
@@ -243,6 +259,7 @@ export default {
 
   players: {
     title: 'Joueurs',
+    views: { label: 'Vue', whitelist: 'Liste blanche', addresses: 'Adresses' },
     onWhitelist: (n) => `${num(n)} sur la liste blanche`,
     whitelistOff: "Liste blanche désactivée\u00a0: tout joueur qui a l'adresse peut se connecter",
     onlineNow: (n) => `${num(n)} en ligne`,
@@ -316,6 +333,82 @@ export default {
       'player.pardon': (name) => `${name} n'est plus banni(e).`,
       'player.passwordCleared': (name) =>
         `Mot de passe supprimé pour ${name}. Le nouveau mot de passe se définit avec /register.`,
+      'address.banned': (address) => `${address} bannie. Le jeu refuse toute connexion depuis cette adresse.`,
+      'address.pardoned': (address) => `Bannissement de ${address} levé.`,
+    },
+
+    // The address view: the names and addresses of the log's connection attempts, the attempts, and the bans. The
+    // log shows only the name a client gave: the texts say what a client did, never who it was.
+    addressView: {
+      names: 'Noms',
+      addresses: 'Adresses',
+      attempts: 'Tentatives',
+      bans: 'Bannissements',
+      span: (names, addresses) =>
+        `${num(names)} ${plural(names, { one: 'nom', other: 'noms' })} depuis ${num(addresses)} ${plural(addresses, { one: 'adresse', other: 'adresses' })} dans le journal`,
+      showAll: 'Tout afficher',
+      showAttempts: 'Afficher les tentatives',
+      hint: "Choisir un nom ou une adresse restreint l'autre liste.",
+      namesEmpty: 'Aucune tentative de connexion dans le journal pour le moment.',
+      addressesEmpty: 'Aucune adresse dans le journal pour le moment.',
+      attemptsEmpty: 'Aucune tentative de connexion dans le journal pour le moment.',
+      noNamesFrom: 'Aucun nom depuis cette adresse, seulement des connexions non Minecraft.',
+      noAddressesFor: 'Le journal ne donne aucune adresse pour ce nom.',
+      noAttempts: 'Aucune tentative correspondante.',
+      notInLog: 'Absent du journal.',
+      flaggedMark: 'Adresse jamais vue pour ce nom',
+      nameLine: (profile, attempts, joins) =>
+        `${num(attempts)} ${plural(attempts, { one: 'tentative', other: 'tentatives' })}, ${num(joins)} ${plural(joins, { one: 'connexion réussie', other: 'connexions réussies' })} ; ${profile}`,
+      fromThisAddress: (attempts, joins) =>
+        `Depuis cette adresse : ${num(attempts)} ${plural(attempts, { one: 'tentative', other: 'tentatives' })}, ${num(joins)} ${plural(joins, { one: 'connexion réussie', other: 'connexions réussies' })}`,
+      asThisName: (attempts, joins) =>
+        `Sous ce nom : ${num(attempts)} ${plural(attempts, { one: 'tentative', other: 'tentatives' })}, ${num(joins)} ${plural(joins, { one: 'connexion réussie', other: 'connexions réussies' })}`,
+      moreNames: (n) => `${num(n)} ${plural(n, { one: 'autre nom', other: 'autres noms' })}`,
+      addressLine: (names, attempts) =>
+        `${names} ; ${num(attempts)} ${plural(attempts, { one: 'tentative', other: 'tentatives' })}`,
+      scansOnly: (n) => `${num(n)} ${plural(n, { one: 'connexion non Minecraft', other: 'connexions non Minecraft' })}`,
+      // A name's account type on this server, inside a sentence.
+      profiles: {
+        microsoft: 'compte Microsoft',
+        none: 'compte hors ligne',
+        unknown: 'compte de type inconnu',
+        missing: 'aucun compte sur ce serveur',
+      },
+      about: (profile, isNew) => (isNew ? `${profile}, adresse jamais vue pour ce nom` : profile),
+      // One attempt. address may be null: the log gives none for some refusals.
+      sentence: {
+        joined: (address, name, about) =>
+          `${address ? `Un client à l'adresse ${address}` : 'Un client'} a utilisé le nom ${name} (${about}) et a rejoint la partie.`,
+        refused: (address, name, about, reason) =>
+          `${address ? `Un client à l'adresse ${address}` : 'Un client'} a utilisé le nom ${name} (${about}) et a été refusé : ${reason}.`,
+        disconnected: (address, name, about) =>
+          `${address ? `Un client à l'adresse ${address}` : 'Un client'} a utilisé le nom ${name} (${about}) ; la connexion s'est terminée pendant l'identification.`,
+      },
+      facts: {
+        profile: 'Compte',
+        attempts: 'Tentatives',
+        joins: 'Connexions réussies',
+        refused: 'Refusées',
+        ended: "Interrompues à l'identification",
+        scans: 'Non Minecraft',
+        names: 'Noms utilisés',
+        first: 'Première apparition',
+        last: 'Dernière apparition',
+        joinedFrom: 'Connecté depuis',
+      },
+      timesFrom: (address, n) => `${address} (${num(n)} fois)`,
+      noName: 'Aucun, seulement des connexions non Minecraft',
+      ban: "Bannir l'adresse",
+      confirmBan: (address, joined) =>
+        `Bannir ${address} ? Le jeu refuse alors toute connexion depuis cette adresse, quel que soit le nom, et déconnecte les joueurs connectés depuis celle-ci.${joined.length ? ` Noms déjà connectés depuis cette adresse : ${list(joined)}.` : ''}`,
+      ipv6Note: "Les bannissements d'adresse du jeu ne s'appliquent qu'aux adresses IPv4.",
+      stoppedNote: 'Serveur arrêté : aucun bannissement ne peut être ajouté ni levé.',
+      updatingNote: 'Une mise à jour du serveur est en cours. Les bannissements attendent sa fin.',
+      bannedPlayers: 'Joueurs',
+      bannedAddresses: 'Adresses',
+      bansEmpty: 'Aucun bannissement.',
+      banFacts: (created, source, until) =>
+        `${created ? `Bannissement : ${created}` : 'Bannissement'}${source ? `, par ${source}` : ''}, ${until ? `jusqu'à ${until}` : 'sans fin'}`,
     },
 
     former: 'Anciens joueurs',
@@ -508,6 +601,10 @@ export default {
       `${a.name} est aussi le nom d'un compte Microsoft. Démarrer le serveur pour l'ajouter comme joueur hors ligne.`,
     'whitelist.absent': (a) => `${a.name} n'est pas sur la liste blanche.`,
     'whitelist.present': (a) => `${a.name} est déjà sur la liste blanche.`,
+    'address.invalid': (a) => `Ce n'est pas une adresse IP : ${a.address}`,
+    'address.ipv6': "Les bannissements d'adresse du jeu ne s'appliquent qu'aux adresses IPv4.",
+    'address.alreadyBanned': (a) => `${a.address} est déjà bannie.`,
+    'address.notBanned': (a) => `${a.address} n'est pas bannie.`,
     'server.stopped': "Le serveur n'est pas en marche.",
     'action.unknown': 'Action inconnue.',
     'file.write': (a) => `Échec de l'écriture du fichier ${a.file}\u00a0: ${a.detail}`,

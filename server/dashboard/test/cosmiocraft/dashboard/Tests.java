@@ -63,6 +63,9 @@ public final class Tests {
             test("A log begun by the launcher is a new run", () -> restart(root.resolve("restart")));
             test("Midnight and a restart while the log is followed", () -> liveRoll(root.resolve("live")));
             test("Refusals keep the address of every attempt", () -> refusalAddresses(root.resolve("refusals")));
+            test("Attempts from an address a name never joined from are flagged", () -> newAddresses(root.resolve("flagged")));
+            test("The game's ban lists, and bans by address", () -> bans(root.resolve("bans")));
+            test("Quest titles in the page's language", () -> questTitles(root.resolve("quests")));
             test("Paging through events at the same moment", () -> paging(root.resolve("paging")));
             test("Addresses without their port, IPv4 and IPv6", Tests::addresses);
             test("Why a join was refused", Tests::why);
@@ -580,6 +583,297 @@ public final class Tests {
         same(2, Json.array(needs.get(1).get("addresses")).size());
         yes(Attention.refusals(log.eventsSince(0), java.util.Set.of("ferret_99"), attempts).stream()
             .noneMatch(r -> r.get("player").equals("Ferret_99")), "a name on the whitelist now is no longer listed");
+    }
+
+    /**
+     * A name that has joined before is flagged when it comes from an address it never joined from: its refusals,
+     * its first join from there (not the joins after it), and a refusal whose address a later line gives. A name that
+     * never joined is never flagged. "Needs attention" lists the flagged attempts by name, without addresses banned
+     * now, and the refusal items leave them out.
+     */
+    private static void newAddresses(Path server) throws IOException {
+        Path logs = server.resolve("logs");
+        Files.createDirectories(logs);
+        String profile = "com.mojang.authlib.GameProfile@1a2b3c[id=5d2c1f40-4a1e-3c67-9e0f-6a7b8c9d0e1f,name=Kim_Lee,properties={}] lost connection: ";
+        String whitelist = " lost connection: You are not white-listed on this server!";
+        Files.write(logs.resolve("latest.log"), List.of(
+            at(1, "09:00:00.000") + DONE,
+            at(1, "09:05:00.000") + LIST + "Kim_Lee[/203.0.113.7:50000] logged in with entity id 1 at (1.0, 64.0, 2.0)",
+            at(1, "09:05:00.100") + MAIN + "Kim_Lee joined the game",
+            at(1, "09:30:00.000") + MAIN + "Kim_Lee left the game",
+            at(1, "10:00:00.000") + LOGIN + "Kim_Lee (/198.51.100.9:5555)" + whitelist,
+            at(1, "10:05:00.000") + LOGIN + "Tomasz_W (/198.51.100.9:5556)" + whitelist,
+            at(1, "10:10:00.000") + LIST + "Kim_Lee[/198.51.100.9:5557] logged in with entity id 2 at (1.0, 64.0, 2.0)",
+            at(1, "10:10:00.100") + MAIN + "Kim_Lee joined the game",
+            at(1, "10:20:00.000") + MAIN + "Kim_Lee left the game",
+            at(1, "10:30:00.000") + LIST + "Kim_Lee[/198.51.100.9:5558] logged in with entity id 3 at (1.0, 64.0, 2.0)",
+            at(1, "10:30:00.100") + MAIN + "Kim_Lee joined the game",
+            at(1, "10:40:00.000") + MAIN + "Kim_Lee left the game",
+            at(1, "11:00:00.000") + LOGIN + profile + NEOFORGE,
+            at(1, "11:00:00.500") + LOGIN + "Kim_Lee (/192.0.2.60:4000) lost connection: Disconnected",
+            at(1, "11:10:00.000") + LOGIN + "Kim_Lee (/203.0.113.7:5559)" + whitelist),
+            StandardCharsets.UTF_8);
+        LogBook log = new LogBook(server, ZoneId.of("UTC"));
+        log.loadHistory();
+        Attempts attempts = log.attempts();
+
+        List<String> seen = new ArrayList<>();
+        for (Attempts.Attempt a : attempts.list(null, null, 100)) {
+            seen.add(a.name() + " " + a.address() + " " + a.outcome() + (a.newAddress() ? " new" : ""));
+        }
+        same(List.of(
+            "Kim_Lee 203.0.113.7 refused",
+            "Kim_Lee 192.0.2.60 refused new",
+            "Kim_Lee 198.51.100.9 joined",
+            "Kim_Lee 198.51.100.9 joined new",
+            "Tomasz_W 198.51.100.9 refused",
+            "Kim_Lee 198.51.100.9 refused new",
+            "Kim_Lee 203.0.113.7 joined"), seen);
+        same(3, attempts.list("kim_lee", "198.51.100.9", 100).size());
+        same(1, attempts.list("Tomasz_W", null, 100).size());
+        same(2, attempts.address("198.51.100.9").get("flagged"));
+        same(3, attempts.name("Kim_Lee").get("flagged"));
+        same(6, attempts.name("Kim_Lee").get("attempts"));
+        same(0, attempts.name("Tomasz_W").get("flagged"));
+        same(7, Json.array(attempts.toJson(100).get("attempts")).size());
+
+        // Needs attention: one item for the name, newest address first, with what became of the attempts.
+        List<Map<String, Object>> items = Attention.newAddresses(attempts.flaggedSince(0), java.util.Set.of(),
+            Map.of("kim_lee", "none"));
+        same(1, items.size());
+        Map<String, Object> kim = items.get(0);
+        same("new-address", kim.get("kind"));
+        same("Kim_Lee", kim.get("player"));
+        same("none", kim.get("account"));
+        same(3, kim.get("count"));
+        same(1, kim.get("joins"));
+        same(millis(1, "11:00:00.000"), kim.get("time"));
+        same(List.of("whitelist", "neoforge"), kim.get("reasons"));
+        List<String> from = new ArrayList<>();
+        for (Object o : Json.array(kim.get("addresses"))) from.add(Json.object(o).get("address") + " " + Json.object(o).get("count"));
+        same(List.of("192.0.2.60 1", "198.51.100.9 2"), from);
+        // An address banned now is dealt with.
+        List<Map<String, Object>> unbanned = Attention.newAddresses(attempts.flaggedSince(0),
+            java.util.Set.of("198.51.100.9"), Map.of());
+        same(1, unbanned.size());
+        same(1, unbanned.get(0).get("count"));
+        same(null, unbanned.get(0).get("account"));
+        same(0, Attention.newAddresses(attempts.flaggedSince(millis(1, "11:00:00.001")), java.util.Set.of(), Map.of()).size());
+
+        // The refusal items leave out what the new-address item has: Kim_Lee's refusal without NeoForge.
+        List<String> refused = new ArrayList<>();
+        for (Map<String, Object> r : Attention.refusals(log.eventsSince(0), java.util.Set.of(), attempts)) {
+            refused.add(r.get("player") + " " + r.get("why") + " " + r.get("count"));
+        }
+        same(List.of("Tomasz_W whitelist 1", "Kim_Lee whitelist 1"), refused);
+    }
+
+    /**
+     * The ban lists as the game writes them, newest first, with their dates read; each name's profile from the
+     * game's lists; and bans by address, which send only an address to the game, never a name.
+     */
+    private static void bans(Path server) throws Exception {
+        Files.createDirectories(server);
+        String offline = Players.offlineUuid("Tomasz_W").toString();
+        String microsoft = "4f8c2a1e-9b7d-4e3f-8a6b-1c2d3e4f5a6b";
+        Files.writeString(server.resolve("banned-players.json"), """
+            [
+              {"uuid": "%s", "name": "Tomasz_W", "created": "2026-12-01 10:00:00 +0000", "source": "Server",
+               "expires": "forever", "reason": "Banned by an operator."},
+              {"uuid": "%s", "name": "Kim_Lee", "created": "2026-12-03 18:30:00 +0100", "source": "Rcon",
+               "expires": "2026-12-31 18:00:00 +0000", "reason": "Griefing"}
+            ]
+            """.formatted(offline, microsoft));
+        Files.writeString(server.resolve("banned-ips.json"), """
+            [
+              {"ip": "198.51.100.9", "created": "2026-12-04 21:17:00 +0000", "source": "Rcon", "expires": "forever",
+               "reason": "Banned by an operator."},
+              {"ip": "192.0.2.60", "created": "not a date", "source": "Server", "expires": "forever", "reason": "Scans"}
+            ]
+            """);
+        Files.writeString(server.resolve("whitelist.json"), "[{\"uuid\": \"" + offline + "\", \"name\": \"Tomasz_W\"}]");
+        Files.writeString(server.resolve("usercache.json"), "[{\"uuid\": \"" + microsoft + "\", \"name\": \"Tomasz_W\"},"
+            + " {\"uuid\": \"" + microsoft + "\", \"name\": \"Kim_Lee\"}]");
+
+        List<String> sent = java.util.Collections.synchronizedList(new ArrayList<>());
+        try (ServerSocket listener = new ServerSocket(0, 5, InetAddress.getLoopbackAddress())) {
+            Thread console = Thread.ofVirtual().start(() -> banConsole(listener, sent));
+            int port = listener.getLocalPort();
+            Players players = new Players(server, () -> server.resolve("world"), new Rcon(() -> new Rcon.Login("127.0.0.1", port, "right")));
+
+            Map<String, Object> bans = players.bans();
+            List<Object> people = Json.array(bans.get("players"));
+            same(2, people.size());
+            Map<String, Object> kim = Json.object(people.get(0));
+            same("Kim_Lee", kim.get("name"));
+            same("microsoft", kim.get("account"));
+            same("Rcon", kim.get("source"));
+            same("Griefing", kim.get("reason"));
+            same(LocalDateTime.of(2026, 12, 3, 17, 30).toInstant(ZoneOffset.UTC).toEpochMilli(), kim.get("created"));
+            same(LocalDateTime.of(2026, 12, 31, 18, 0).toInstant(ZoneOffset.UTC).toEpochMilli(), kim.get("expires"));
+            Map<String, Object> tomasz = Json.object(people.get(1));
+            same("none", tomasz.get("account"));
+            same(null, tomasz.get("expires"));
+            List<Object> ips = Json.array(bans.get("addresses"));
+            same("198.51.100.9", Json.object(ips.get(0)).get("address"));
+            same(LocalDateTime.of(2026, 12, 4, 21, 17).toInstant(ZoneOffset.UTC).toEpochMilli(), Json.object(ips.get(0)).get("created"));
+            same(null, Json.object(ips.get(1)).get("created"));
+            same(java.util.Set.of("198.51.100.9", "192.0.2.60"), players.bannedAddressSet());
+            Json.write(bans);
+
+            // The whitelist's profile wins over the name cache's.
+            same("none", players.accountsByName().get("tomasz_w"));
+            same("microsoft", players.accountsByName().get("kim_lee"));
+            same(null, players.accountsByName().get("ferret_99"));
+
+            // Bans by address.
+            Players.Done done = players.address("203.0.113.7", "ban", "scanning\nagain", true);
+            same("address.banned", done.code());
+            same("203.0.113.7", done.name());
+            same("Banned IP 203.0.113.7: scanning again", done.answer());
+            refused(() -> players.address("198.51.100.9", "ban", null, true), "address.alreadyBanned");
+            same("address.pardoned", players.address("198.51.100.9", "pardon", null, true).code());
+            same("address.pardoned", players.address("2001:db8:0:0:0:0:0:1", "pardon", null, true).code());
+            refused(() -> players.address("192.0.2.1", "pardon", null, true), "address.notBanned");
+            refused(() -> players.address("Tomasz_W", "ban", null, true), "address.invalid");
+            refused(() -> players.address("Tomasz_W", "pardon", null, true), "address.invalid");
+            refused(() -> players.address("2001:db8::1", "ban", null, true), "address.ipv6");
+            refused(() -> players.address("203.0.113.8", "ban", null, false), "server.stopped");
+            refused(() -> players.address("203.0.113.8", "kick", null, true), "action.unknown");
+            same(List.of("ban-ip 203.0.113.7 scanning again", "ban-ip 198.51.100.9", "pardon-ip 198.51.100.9",
+                "pardon-ip 2001:db8:0:0:0:0:0:1", "pardon-ip 192.0.2.1"), new ArrayList<>(sent));
+            console.interrupt();
+        }
+
+        yes(Players.isIpv4("203.0.113.7"), "an IPv4 address");
+        yes(Players.isIpv4("0.0.0.0"), "zeros");
+        yes(!Players.isIpv4("203.0.113.07"), "a leading zero, which the game refuses");
+        yes(!Players.isIpv4("256.1.1.1"), "a part over 255");
+        yes(!Players.isIpv4("203.0.113"), "three parts");
+        yes(!Players.isIpv4("Tomasz_W"), "a name");
+        yes(Players.isAddress("2001:db8::1"), "a short IPv6 address");
+        yes(Players.isAddress("2001:db8:0:0:0:0:0:1"), "a long IPv6 address");
+        yes(!Players.isAddress("2001:db8::1::2"), "two gaps");
+        yes(!Players.isAddress(".:"), "dots and a colon");
+        yes(!Players.isAddress("server.test"), "a host name");
+        yes(!Players.isAddress("Tomasz_W"), "a name");
+    }
+
+    interface Throwing {
+        void run() throws Exception;
+    }
+
+    private static void refused(Throwing body, String code) throws Exception {
+        try {
+            body.run();
+            throw new AssertionError("not refused: wanted " + code);
+        } catch (RequestError e) {
+            same(code, e.problem().code());
+        }
+    }
+
+    /** A console that answers ban-ip and pardon-ip as the game does, and keeps every command it gets. */
+    private static void banConsole(ServerSocket listener, List<String> sent) {
+        byte[] buf = new byte[1460];
+        java.util.Set<String> banned = new java.util.HashSet<>(List.of("198.51.100.9", "2001:db8:0:0:0:0:0:1"));
+        while (!listener.isClosed()) {
+            try (Socket s = listener.accept()) {
+                InputStream in = s.getInputStream();
+                OutputStream out = s.getOutputStream();
+                while (true) {
+                    int read = in.read(buf, 0, buf.length);
+                    if (read < 14) break;
+                    ByteBuffer b = ByteBuffer.wrap(buf, 0, read).order(ByteOrder.LITTLE_ENDIAN);
+                    int length = b.getInt();
+                    int id = b.getInt();
+                    int type = b.getInt();
+                    String body = new String(buf, 12, length - 10, StandardCharsets.UTF_8);
+                    if (type == 3) {
+                        packet(out, id, 2, "");
+                        continue;
+                    }
+                    if (type != 2) {
+                        // The client's end-of-answer marker.
+                        packet(out, id, 0, "Unknown request c8");
+                        continue;
+                    }
+                    sent.add(body);
+                    String[] w = body.split(" ", 3);
+                    String answer;
+                    if (w[0].equals("ban-ip")) {
+                        answer = banned.add(w[1]) ? "Banned IP " + w[1] + ": " + (w.length > 2 ? w[2] : "Banned by an operator.")
+                            : "Nothing changed. That IP is already banned";
+                    } else if (w[0].equals("pardon-ip")) {
+                        answer = banned.remove(w[1]) ? "Unbanned IP " + w[1] : "Nothing changed. That IP isn't banned";
+                    } else {
+                        answer = "Unknown or incomplete command";
+                    }
+                    packet(out, id, 0, answer);
+                }
+            } catch (IOException e) {
+                // the client hung up: wait for the next
+            }
+        }
+    }
+
+    /**
+     * The quest book's titles: English from en_us, and a language's own where its locale's file has them, key by key.
+     * A language the book has no file for, and English itself, get English.
+     */
+    private static void questTitles(Path server) throws IOException {
+        Path quests = server.resolve("config").resolve("ftbquests").resolve("quests");
+        Files.createDirectories(quests.resolve("chapters"));
+        Files.createDirectories(quests.resolve("lang"));
+        Files.writeString(quests.resolve("chapter_groups.snbt"), "{ chapter_groups: [ { id: \"1A00000000000001\" } ] }\n");
+        Files.writeString(quests.resolve("chapters").resolve("first.snbt"), """
+            { id: "0C00000000000001", group: "1A00000000000001", order_index: 0, filename: "first",
+              quests: [ { id: "0D00000000000001" } { id: "0D00000000000002" } ] }
+            """);
+        Files.writeString(quests.resolve("chapters").resolve("space.snbt"), """
+            { id: "0C00000000000002", group: "1A00000000000001", order_index: 1, filename: "space",
+              quests: [ { id: "0D00000000000003" } ] }
+            """);
+        Files.writeString(quests.resolve("lang").resolve("en_us.snbt"), """
+            {
+            \t"chapter.0C00000000000001.title": "Getting started"
+            \t"chapter.0C00000000000002.title": "Space"
+            \t"chapter_group.1A00000000000001.title": "Basics"
+            \t"quest.0D00000000000001.title": "A first tool"
+            \t"quest.0D00000000000001.quest_desc": ["Line one", "Line two"]
+            }
+            """);
+        Files.writeString(quests.resolve("lang").resolve("de_de.snbt"), """
+            {
+            \t"chapter.0C00000000000001.title": "Erste Schritte"
+            \t"chapter_group.1A00000000000001.title": "Grundlagen"
+            \t"quest.0D00000000000001.title": "Ein erstes Werkzeug"
+            }
+            """);
+        Files.writeString(quests.resolve("lang").resolve("zh_cn.snbt"), "{ \"chapter.0C00000000000002.title\": \"太空\" }\n");
+        Quests q = new Quests(server, () -> server.resolve("world"));
+
+        same(List.of("Erste Schritte/Grundlagen", "Space/Grundlagen"), titles(q.summary(Map.of(), "de")));
+        same(List.of("Getting started/Basics", "太空/Basics"), titles(q.summary(Map.of(), "zh-Hans")));
+        same(List.of("Getting started/Basics", "Space/Basics"), titles(q.summary(Map.of(), "pt-BR")));
+        same(List.of("Getting started/Basics", "Space/Basics"), titles(q.summary(Map.of(), "en")));
+        same(List.of("Getting started/Basics", "Space/Basics"), titles(q.summary(Map.of())));
+        same(3, q.summary(Map.of(), "de").get("total"));
+        same("Ein erstes Werkzeug", q.lang("de_de").get("quest.0D00000000000001.title"));
+        same(null, q.lang("de_de").get("quest.0D00000000000001.quest_desc"));
+
+        same("de_de", Quests.locale("de"));
+        same("pt_br", Quests.locale("pt-BR"));
+        same("zh_cn", Quests.locale("zh-Hans"));
+        same("es_es", Quests.locale("es"));
+        same("en_us", Quests.locale("en"));
+        same("en_us", Quests.locale("xx"));
+        same("en_us", Quests.locale(null));
+    }
+
+    private static List<String> titles(Map<String, Object> summary) {
+        List<String> out = new ArrayList<>();
+        for (Object c : Json.array(summary.get("chapters"))) out.add(Json.object(c).get("title") + "/" + Json.object(c).get("group"));
+        return out;
     }
 
     /** Paging through the logbook never skips events that happened at the same moment. */
