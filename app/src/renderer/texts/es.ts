@@ -816,6 +816,25 @@ export const es: Texts = {
       undo: 'Deshacer',
       undone: 'El cambio se deshizo.',
     },
+    upload: {
+      heading: 'Subir log',
+      about:
+        'Limpia el log del juego y lo muestra antes de enviar nada. Se quitan los nombres de jugadores, la carpeta del usuario, las direcciones, los tokens y los ids de sesión.',
+      prepare: 'Limpiar log',
+      cleaning: 'Limpiando el log',
+      none: 'Todavía no hay log del juego: el juego no se abrió con el pack.',
+      notice:
+        'Al enviarlo, este texto se sube a mclo.gs, un servicio externo, y se crea un enlace que puede abrir cualquiera que lo tenga.',
+      preview: (file) => `${file} limpio`,
+      lines: (n) => plural(n, '1 línea.', `${n} líneas.`),
+      linesCut: (n) =>
+        `${n} líneas. El log es más largo de lo que guarda mclo.gs; se incluyen el principio y el final.`,
+      send: 'Enviar a mclo.gs',
+      sending: 'Enviando',
+      cancel: 'Cancelar',
+      sent: 'Log subido.',
+      sentNote: 'El enlace abre el log en mclo.gs. Cualquiera que tenga el enlace puede leerlo.',
+    },
     repair: {
       heading: 'Revisar y reparar',
       about:

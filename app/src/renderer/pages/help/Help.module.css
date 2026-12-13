@@ -215,3 +215,24 @@
   line-height: 1.55;
   text-wrap: pretty;
 }
+
+/* The cleaned log before it is sent: the whole text, scrolling inside its frame. */
+.uploadNotice {
+  max-width: 44em;
+  line-height: 1.5;
+}
+
+.uploadPreview {
+  max-height: 320px;
+  margin: 0;
+  padding: 10px 12px;
+  overflow: auto;
+  border: 1px solid var(--row-line);
+  font: var(--size-detail)/1.5 var(--font-mono);
+  white-space: pre;
+}
+
+.uploadLink {
+  font-family: var(--font-mono);
+  overflow-wrap: anywhere;
+}

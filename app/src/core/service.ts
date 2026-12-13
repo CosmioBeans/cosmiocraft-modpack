@@ -16,6 +16,7 @@ import { checkServer } from './server/status.ts';
 import { appUpdateHandlers, type AppUpdateParts } from './service/app-update.ts';
 import { controlsHandlers } from './service/controls.ts';
 import { crashFixes } from './service/crash-fix.ts';
+import { logUploadHandlers } from './service/log-upload.ts';
 import type { CrashRule } from './help/crash-rules.ts';
 import { fixHandlers, type FixPlaces } from './service/fix.ts';
 import { createGameAccess } from './service/game.ts';
@@ -256,6 +257,7 @@ export function createService(parts: ServiceParts): Handlers {
     ...controlsHandlers(game, tasks, log),
     ...memoryRequests,
     ...crash.handlers,
+    ...logUploadHandlers({ settings, http, homeDir: parts.dirs.home, log }),
     ...graphicsHandlers(game, parts.computer, tasks, log),
     ...installHandlers({
       settings,

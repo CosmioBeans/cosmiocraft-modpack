@@ -65,5 +65,6 @@ export function fakeHttp(parts: Partial<Http>): Http {
         etag: null,
       })),
     download: parts.download ?? missing('download'),
+    postForm: parts.postForm ?? missing('postForm'),
   };
 }

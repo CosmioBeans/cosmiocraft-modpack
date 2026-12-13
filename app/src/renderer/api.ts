@@ -100,3 +100,5 @@ export const getGuide = () => window.cosmio.invoke('guide:get');
 export const openModPage = (slug: string) => window.cosmio.invoke('guide:open-page', slug);
 export const fixCrash = (rule: string) => window.cosmio.invoke('crash:fix', rule);
 export const undoCrashFix = (fix: CrashFix) => window.cosmio.invoke('crash:undo', fix);
+export const prepareLog = () => window.cosmio.invoke('log:prepare');
+export const uploadLog = () => window.cosmio.invoke('log:upload');

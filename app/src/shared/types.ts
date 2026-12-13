@@ -370,6 +370,16 @@ export interface MemoryInfo {
   canSet: boolean;
 }
 
+/** The game log, cleaned for upload (Help's "Upload log"). */
+export interface CleanedLogView {
+  /** The file it came from, by name. */
+  file: string;
+  text: string;
+  lines: number;
+  /** The log was longer than the paste site keeps: part of it was left out. */
+  cut: boolean;
+}
+
 /** What a crash rule's button does (see pack/crash-rules.toml). Each one can be undone. */
 export type CrashFix = 'move-added-jars' | 'restore-pinned' | 'raise-memory' | 'shaders-off';
 

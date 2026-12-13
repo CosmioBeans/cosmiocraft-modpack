@@ -799,6 +799,26 @@ export const en = {
       undo: 'Undo',
       undone: 'The change is undone.',
     },
+    /** Sending the cleaned game log to mclo.gs (pages/help/LogUpload.tsx). */
+    upload: {
+      heading: 'Upload log',
+      about:
+        'Cleans the game log and shows it before anything is sent. Player names, the user folder, addresses, tokens and session ids are removed.',
+      prepare: 'Clean log',
+      cleaning: 'Cleaning the log',
+      none: 'No game log yet: the game has not been started with the pack.',
+      notice:
+        'Sending uploads this text to mclo.gs, an outside service, and creates a link that anyone with it can open.',
+      preview: (file: string) => `Cleaned ${file}`,
+      lines: (n: number) => plural(n, '1 line.', `${n} lines.`),
+      linesCut: (n: number) =>
+        `${n} lines. The log is longer than mclo.gs keeps; its start and end are included.`,
+      send: 'Send to mclo.gs',
+      sending: 'Sending',
+      cancel: 'Cancel',
+      sent: 'Log uploaded.',
+      sentNote: 'The link opens the log on mclo.gs. Anyone with the link can read it.',
+    },
     repair: {
       heading: 'Check and repair',
       about:

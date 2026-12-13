@@ -25,6 +25,7 @@ import { bindingName } from '../../texts/keys.ts';
 import { whenText } from '../../texts/time.ts';
 import { FileCheckResult } from '../../install/FileCheckResult.tsx';
 import { InstallView } from '../../install/InstallView.tsx';
+import { LogUploadRow } from './LogUpload.tsx';
 import { useInstall } from '../../install/useInstall.ts';
 import { useKeyboardLayout } from '../../useKeyboardLayout.ts';
 import { useRequest } from '../../useRequest.ts';
@@ -79,6 +80,7 @@ export function Help() {
           <div className="panel-rows">
             <ReportRow />
             {state?.lastGame ? <RepairRow onDone={help.reload} /> : null}
+            {state?.lastGame ? <LogUploadRow /> : null}
           </div>
         </Panel>
       </div>
