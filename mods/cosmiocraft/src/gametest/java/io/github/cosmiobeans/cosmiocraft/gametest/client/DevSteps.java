@@ -47,6 +47,7 @@ import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.ChatScreen;
+import net.minecraft.client.gui.screens.ConnectScreen;
 import net.minecraft.client.gui.screens.GenericMessageScreen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
@@ -59,6 +60,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.ServerList;
+import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.neoforged.api.distmarker.Dist;
@@ -86,6 +88,7 @@ import org.slf4j.Logger;
  *                                      cosmiocraft:pack between that fingerprint and this game's, and the
  *                                      server's entry with that pack version ("-" for none)
  * singleplayer Test                    opens that world, made first if needed (creative, peaceful)
+ * join 127.0.0.1:25590                 joins that server (the local test server, which runs in offline mode)
  * listen 25592                         lets the open singleplayer world take players on 127.0.0.1:25592, without
  *                                      sign-in checks and without announcing it on the network
  * disconnect                           leaves the world, as the pause menu does
@@ -228,6 +231,11 @@ public final class DevSteps {
             }
             case "refusal" -> {
                 refusal(minecraft, step[1], step[2]);
+                yield true;
+            }
+            case "join" -> {
+                ConnectScreen.startConnecting(new TitleScreen(), minecraft, ServerAddress.parseString(step[1]),
+                        new ServerData("DevSteps", step[1], ServerData.Type.OTHER), false, null);
                 yield true;
             }
             case "singleplayer" -> {

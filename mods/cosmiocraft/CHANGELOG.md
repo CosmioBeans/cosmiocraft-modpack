@@ -22,6 +22,11 @@
 - With Distant Horizons, the game's fog stays off where Distant Horizons turns it off, also when a mod sets the fog
   distances after it (ATMOSPHERICS does, per biome): the mod asks Distant Horizons' own check after every fog setup
   and sets Distant Horizons' distances again.
+- Northstar's Mars worm nests stay within the area a feature may change, so they are no longer cut at chunk borders
+  and no longer log an error for each block the game refuses (about 350 for every 441 chunks of Mars).
+- Structures from mods skip Brewin' and Chewin's own data fixer, which renames two of its 2024 items and recipes and
+  ran over every structure the first time it loaded after a start: Mars generates in 15 s instead of 21 s and with
+  0.9 s of garbage collection pauses instead of 2.3 s, on the local test server.
 - Four quest loot bags, `cosmiocraft:chests/quest_bag_common`, `_uncommon`, `_rare` and `_epic`, with vanilla items.
 - Brewin' and Chewin' spirits burn as Northstar rocket fuel at half of biofuel's energy, and Bountiful has decrees for
   Northstar, the Aether and Deeper and Darker. Each part loads only when the mods it uses are present.

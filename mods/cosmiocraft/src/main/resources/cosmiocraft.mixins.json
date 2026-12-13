@@ -4,8 +4,10 @@
   "package": "io.github.cosmiobeans.cosmiocraft.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "BrewinAndChewinStructuresMixin",
     "NetworkComponentNegotiatorMixin",
-    "NetworkRegistryMixin"
+    "NetworkRegistryMixin",
+    "NorthstarWormNestMixin"
   ],
   "client": [
     "ClientboundStatusResponsePacketMixin",
