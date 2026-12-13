@@ -3603,6 +3603,73 @@
       "notes": "A dimension inside a giant beehive, entered by throwing an ender pearl at a bee nest or beehive (or by a piston pushing into one) and left by going below its floor or above its ceiling. Honey, bees, pollen, Bee Armor, the Bee Queen's trades and her Queen's Desire advancements, and the Sempiternal Sanctum's essence trials. Carries Athena 4.0.6 (connected textures) and Resourceful Lib 3.0.12 inside its jar. Better Advancements is an optional companion, not included. Makes no web requests.",
       "about": "The Bumblezone: a dimension inside a giant beehive, entered by throwing an ender pearl at a bee nest or beehive, with honey, bees, new blocks and a Bee Queen to trade with.",
       "about_es": "The Bumblezone: una dimensión dentro de una colmena gigante, a la que se entra tirando una perla de ender a un nido de abejas o una colmena, con miel, abejas, bloques nuevos y una Abeja Reina con quien comerciar."
+    },
+    {
+      "name": "Timeless and Classics Zero",
+      "slug": "timeless-and-classics-zero",
+      "source": "modrinth",
+      "project_id": "SzzJttH8",
+      "version_id": "ynVt8gti",
+      "version": "1.2.0-hotfix2",
+      "version_type": "release",
+      "filename": "tacz-neoforge-1.21.1-1.2.0-hotfix2.jar",
+      "url": "https://cdn.modrinth.com/data/SzzJttH8/versions/ynVt8gti/tacz-neoforge-1.21.1-1.2.0-hotfix2.jar",
+      "sha512": "f234fc10d5b36f32a0b3aabbfeb0d3e0e749cebf558e5115356d009622274d6a558933e3d386005cb251ac637eb103a0c072a952dec5399ed1a1d554ada1bf40",
+      "size": 68563537,
+      "side": "both",
+      "status": "included",
+      "requires": [],
+      "license": "GPL-3.0-only",
+      "page": "https://modrinth.com/mod/timeless-and-classics-zero",
+      "notes": "Guns with realistic animations, attachments, fire modes and recoil, made at the Gun Smith Table; ammo at the Ammo Assembly Table and attachments at the Attachment Table. Its default gun pack (70 guns, 25 ammo types, 128 attachments) is inside the jar and is copied into the tacz folder at start, with its advancements and recipes. The official NeoForge 1.21.1 build. The pack turns off block damage by explosive ammo, glass breaking by bullets and blocks set on fire by ammo (config/tacz-common.toml). Its code is GPL-3.0 and its assets CC BY-NC-ND 4.0. Carries BCEL, Commons Math, LuaJ and Simple Bedrock Model inside its jar. Makes no web requests.",
+      "about": "Timeless and Classics Zero: guns with realistic animations, attachments and recoil, made at a Gun Smith Table, with ammo, ammo boxes and racks to show them on.",
+      "about_es": "Timeless and Classics Zero: armas de fuego con animaciones realistas, accesorios y retroceso, que se fabrican en una Mesa de armero, con munición, cajas de munición y soportes para exhibirlas."
+    },
+    {
+      "name": "LR Tactical",
+      "slug": "lr-tactical",
+      "source": "modrinth",
+      "project_id": "AiwNM9O0",
+      "version_id": "8PKufdk5",
+      "version": "0.4.4",
+      "version_type": "release",
+      "filename": "lrtactical-neoforge-1.21.1-0.4.4.jar",
+      "url": "https://cdn.modrinth.com/data/AiwNM9O0/versions/8PKufdk5/lrtactical-neoforge-1.21.1-0.4.4.jar",
+      "sha512": "f37b58057b8041d7531587b3868f835e188b9c91fdf389f35c873fdc8884ed92ccde87970070af1162305c9352c2717d8d1f57263a92d5ed99976261b411cd9a",
+      "size": 6622898,
+      "side": "both",
+      "status": "included",
+      "requires": [
+        "timeless-and-classics-zero"
+      ],
+      "license": "GPL-3.0-only",
+      "page": "https://modrinth.com/mod/lr-tactical",
+      "notes": "LesRaisins Tactical Equipments, an add-on for Timeless and Classics Zero: frag, smoke and flash grenades, molotovs, a dagger, a karambit, a baseball bat, medical items and the flash shield, made at its own smith table (a TaCZ workbench). Needs TaCZ 1.2.0-hotfix or later, before 1.3. The pack turns off block damage by its grenades (config/lrtactical-common.toml). Makes no web requests.",
+      "about": "LR Tactical: grenades, smoke and flash grenades, molotovs, knives, a baseball bat and medical kits for Timeless and Classics Zero, made at their own smith table.",
+      "about_es": "LR Tactical: granadas, granadas de humo y aturdidoras, molotovs, cuchillos, un bate de béisbol y botiquines para Timeless and Classics Zero, que se fabrican en su propia mesa."
+    },
+    {
+      "name": "Daffa's Arsenal",
+      "slug": "daffasarsenal",
+      "source": "modrinth",
+      "project_id": "11K9aTv9",
+      "version_id": "2ljgpuYp",
+      "version": "3.8.0.3_neoforge_neofix1",
+      "version_type": "release",
+      "filename": "daffasarsenal-3.8.0.3_neoforge_neofix1.jar",
+      "url": "https://cdn.modrinth.com/data/11K9aTv9/versions/2ljgpuYp/daffasarsenal-3.8.0.3_neoforge_neofix1.jar",
+      "sha512": "6d075743b7466f5a2b6f4decc3cb1730186ebc675c61ee10b0101dfdcaf9a664f0dd882639657dcdc3697a5bbc0a491ed9fbdbb15014c0666e0bc452ed8cc81e",
+      "size": 23708950,
+      "side": "both",
+      "status": "included",
+      "requires": [
+        "timeless-and-classics-zero"
+      ],
+      "license": "CC-BY-NC-4.0",
+      "page": "https://modrinth.com/mod/daffasarsenal",
+      "notes": "A gun pack for Timeless and Classics Zero inside a mod jar: 57 guns, 6 ammo types and 18 attachments, made at TaCZ's tables. It hands its pack to TaCZ at start, which copies it into the tacz folder. Its mods.toml doesn't list TaCZ, but its only class calls TaCZ's API, so it needs it. This build (neofix1) is for the official TaCZ 1.2 builds. Makes no web requests.",
+      "about": "Daffa's Arsenal: 57 more guns for Timeless and Classics Zero, with their ammo and attachments, made at the same tables.",
+      "about_es": "Daffa's Arsenal: 57 armas de fuego más para Timeless and Classics Zero, con su munición y sus accesorios, que se fabrican en las mismas mesas."
     }
   ]
 }

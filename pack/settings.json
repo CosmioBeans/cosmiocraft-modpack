@@ -21,6 +21,41 @@
       "key": "enableAutoUpdater",
       "value": "false",
       "why": "Distant Horizons doesn't check for or offer its own updates: the pack pins its version."
+    },
+    {
+      "file": "config/tacz-common.toml",
+      "section": "ammo",
+      "key": "ExplosiveAmmoDestroysBlock",
+      "value": "false",
+      "why": "Explosive TaCZ ammo (grenade launchers, rockets) doesn't break blocks, so guns can't wreck builds."
+    },
+    {
+      "file": "config/tacz-common.toml",
+      "section": "ammo",
+      "key": "DestroyGlass",
+      "value": "false",
+      "why": "TaCZ bullets don't break glass and the other blocks on its list, which they would remove without drops."
+    },
+    {
+      "file": "config/tacz-common.toml",
+      "section": "ammo",
+      "key": "IgniteBlock",
+      "value": "false",
+      "why": "Incendiary TaCZ ammo doesn't set blocks on fire; it still sets mobs on fire."
+    },
+    {
+      "file": "config/lrtactical-common.toml",
+      "section": "grenade",
+      "key": "grenadeExplosionBlockDamage",
+      "value": "false",
+      "why": "LR Tactical's grenades don't break blocks, so they can't wreck builds."
+    },
+    {
+      "file": "config/pickupnotifier/pickupnotifier-client.toml",
+      "section": "display",
+      "key": "offset_y",
+      "value": "48",
+      "why": "Pick Up Notifier's list starts above the bottom-right corner, where TaCZ shows a held gun's ammo."
     }
   ],
   "server": [
@@ -37,6 +72,34 @@
       "key": "versionCheck",
       "value": "false",
       "why": "NeoForge doesn't contact each mod's update address at every start: the pack pins every mod's version."
+    },
+    {
+      "file": "config/tacz-common.toml",
+      "section": "ammo",
+      "key": "ExplosiveAmmoDestroysBlock",
+      "value": "false",
+      "why": "Explosive TaCZ ammo (grenade launchers, rockets) doesn't break blocks, so guns can't wreck builds."
+    },
+    {
+      "file": "config/tacz-common.toml",
+      "section": "ammo",
+      "key": "DestroyGlass",
+      "value": "false",
+      "why": "TaCZ bullets don't break glass and the other blocks on its list, which they would remove without drops."
+    },
+    {
+      "file": "config/tacz-common.toml",
+      "section": "ammo",
+      "key": "IgniteBlock",
+      "value": "false",
+      "why": "Incendiary TaCZ ammo doesn't set blocks on fire; it still sets mobs on fire."
+    },
+    {
+      "file": "config/lrtactical-common.toml",
+      "section": "grenade",
+      "key": "grenadeExplosionBlockDamage",
+      "value": "false",
+      "why": "LR Tactical's grenades don't break blocks, so they can't wreck builds."
     }
   ],
   "client_other": [

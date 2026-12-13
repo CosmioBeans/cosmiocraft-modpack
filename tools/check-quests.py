@@ -14,8 +14,10 @@ What it reads:
     rewards with unknown placeholders, or a command players can't run without elevate_perms; stage rewards and tasks
     that disagree on party or player), and texts in the language files that the English book doesn't have.
   - every jar of the server's set in mods.json (mods on side server/both, status included), downloaded and SHA-512
-    checked by check-mods.py's own code, with the jars nested inside them. Gun packs ("type": "gunpack") are not
-    read: their guns are TaCZ's own items, which TaCZ's jar names;
+    checked by check-mods.py's own code, with the jars nested inside them and the gun packs inside them (a folder
+    with a gunpack.meta.json, such as TaCZ's default pack, whose data/ folder holds advancements TaCZ loads like a
+    data pack). Gun pack zips ("type": "gunpack") are not read: their guns are TaCZ's own items, which TaCZ's jar
+    names;
   - vanilla Minecraft's server.jar (pinned below by Mojang's SHA-1), for vanilla ids.
 
 It fails (exit 1) when:
@@ -102,8 +104,19 @@ class Index:
                             self.own_ns[slug].add(mod["modId"])
                             self.ns_owner.setdefault(mod["modId"], slug)
                     break
+        # Gun packs inside the jar: TaCZ loads a pack's data/ folder (and the data/ folder of each overlay in it, such
+        # as compat_1_21_1/) like a data pack, so its advancements are real.
+        gun_packs = [n[:-len("gunpack.meta.json")] for n in names if n.endswith("/gunpack.meta.json")]
         for name in names:
             if name.endswith("/"):
+                continue
+            pack = next((p for p in gun_packs if name.startswith(p)), None)
+            if pack is not None:
+                inside = name[len(pack):].split("/")
+                if len(inside) > 1 and inside[0] not in ("assets", "data"):
+                    inside = inside[1:]         # an overlay folder
+                if len(inside) > 3 and inside[0] == "data":
+                    self.read_data(zf, name, inside[1], "/".join(inside[2:]), slug)
                 continue
             parts = name.split("/")
             if len(parts) < 3:
@@ -123,24 +136,30 @@ class Index:
                     self._evidence[(ns, rest[12:-5])].add("item_model")
                 elif rest.startswith("blockstates/") and rest.endswith(".json"):
                     self.add("block", f"{ns}:{rest[12:-5]}", slug)
-            elif root == "data" and rest.endswith(".json"):
-                path = rest[:-5]
-                for folder, kind in (("advancement/", "advancement"), ("loot_table/", "loot_table"),
-                                     ("worldgen/structure/", "structure"), ("worldgen/biome/", "biome"),
-                                     ("dimension/", "dimension"), ("tags/worldgen/structure/", "structure_tag"),
-                                     ("tags/worldgen/biome/", "biome_tag"), ("tags/item/", "item_tag"),
-                                     ("tags/entity_type/", "entity_tag")):
-                    if path.startswith(folder):
-                        rid = f"{ns}:{path[len(folder):]}"
-                        self.add(kind, rid, slug)
-                        if kind == "loot_table" and path.startswith("loot_table/entities/"):
-                            self.add("entity", f"{ns}:{path[len('loot_table/entities/'):]}", slug)
-                        if kind in ("loot_table", "item_tag") or folder == "advancement/":
-                            self.read_refs(zf.read(name))
-                        break
-                else:
-                    if path.startswith(("recipe/", "recipes/")):
-                        self.read_refs(zf.read(name))
+            elif root == "data":
+                self.read_data(zf, name, ns, rest, slug)
+
+    def read_data(self, zf, name, ns, rest, slug):
+        """One file of a data folder: data/<ns>/<rest>."""
+        if not rest.endswith(".json"):
+            return
+        path = rest[:-5]
+        for folder, kind in (("advancement/", "advancement"), ("loot_table/", "loot_table"),
+                             ("worldgen/structure/", "structure"), ("worldgen/biome/", "biome"),
+                             ("dimension/", "dimension"), ("tags/worldgen/structure/", "structure_tag"),
+                             ("tags/worldgen/biome/", "biome_tag"), ("tags/item/", "item_tag"),
+                             ("tags/entity_type/", "entity_tag")):
+            if path.startswith(folder):
+                rid = f"{ns}:{path[len(folder):]}"
+                self.add(kind, rid, slug)
+                if kind == "loot_table" and path.startswith("loot_table/entities/"):
+                    self.add("entity", f"{ns}:{path[len('loot_table/entities/'):]}", slug)
+                if kind in ("loot_table", "item_tag") or folder == "advancement/":
+                    self.read_refs(zf.read(name))
+                break
+        else:
+            if path.startswith(("recipe/", "recipes/")):
+                self.read_refs(zf.read(name))
 
     LANG = re.compile(r'"(item|block|entity|biome|stat)\.([a-z0-9_.-]+?)\.([a-z0-9_./-]+)"\s*:')
 

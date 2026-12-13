@@ -1,0 +1,186 @@
+title = "Guns"
+subtitle = "Timeless and Classics Zero, its three tables, and LR Tactical's gear"
+icon = "tacz:gun_smith_table"
+xp = 75
+
+[[quest]]
+key = "gun_smith_table"
+title = "The Gun Smith Table"
+needs = "stone_age:iron"
+shape = "gear"
+text = [
+  "Three logs, four iron ingots and a block of iron make a Gun Smith Table, the table every gun comes from.",
+  "Its tabs list pistols, rifles, shotguns, snipers and more, from Timeless and Classics Zero and Daffa's Arsenal, each with the materials it takes.",
+]
+advancement = "tacz:gun_smith_table"
+give = "minecraft:iron_ingot*16"
+
+[[quest]]
+key = "first_gun"
+title = "Lord of War"
+needs = "gun_smith_table"
+mods = ["daffasarsenal"]
+text = [
+  "A first gun from the Gun Smith Table. A Glock 17 takes sixteen iron ingots; bigger guns also want logs, lapis or other materials.",
+  "The left button fires, the right button aims, R reloads and C switches the fire mode. A gun needs its own ammo in the inventory to reload.",
+]
+advancement = "tacz:craft_first_gun"
+
+[[quest]]
+key = "ammo_box"
+title = "Ammo Reserve"
+needs = "gun_smith_table"
+text = "Planks around an iron ingot make an Ammo Box, which holds one kind of ammo. It is also part of the Ammo Assembly Table."
+advancement = "tacz:ammo_reserve"
+
+[[quest]]
+key = "ammo_table"
+title = "Gunpowder Glitter"
+needs = "ammo_box"
+text = [
+  "Two copper ingots, an iron ingot and an Ammo Box make the Ammo Assembly Table, where every kind of ammo is made.",
+  "Ammo is mostly copper and gunpowder: ten copper ingots and two gunpowder make fifty 9mm rounds.",
+]
+advancement = "tacz:ammo_workbench"
+give = ["minecraft:copper_ingot*20", "minecraft:gunpowder*4"]
+
+[[quest]]
+key = "first_kill"
+title = "Times Have Changed"
+needs = ["first_gun", "ammo_table"]
+text = "A monster brought down with a gun. Bullets don't break blocks or set them on fire here, so a fight near a base leaves it standing."
+advancement = "tacz:times_changed"
+xp = 150
+
+[[quest]]
+key = "ammo_storage"
+title = "Bigger Ammo Reserve"
+needs = "ammo_box"
+optional = true
+text = "Ammo Storage, made of eight blocks of iron and upgraded later to gold and diamond, keeps large amounts of ammo in one block."
+advancement = "tacz:bigger_ammo_reserve"
+
+[[quest]]
+key = "attachment_table"
+title = "Gilding the Lily"
+needs = "first_gun"
+text = "Glass, a redstone torch, iron ingots and a chest make the Attachment Table: scopes, muzzles, stocks, grips, lasers and extended magazines."
+advancement = "tacz:attachment_workbench"
+
+[[quest]]
+key = "first_attachment"
+title = "Gunsmith"
+needs = "attachment_table"
+text = "Alt+C with a gun in hand opens its attachments screen, where scopes, grips and the rest go on and come off."
+advancement = "tacz:craft_first_attachment"
+xp = 100
+
+[[quest]]
+key = "full_kit"
+title = "Full Assault"
+needs = "first_attachment"
+optional = true
+shape = "hexagon"
+text = "A gun with all six of its attachment slots filled."
+advancement = "tacz:full_assault"
+xp_levels = 10
+
+[[quest]]
+key = "target"
+title = "Range Time"
+needs = "first_gun"
+optional = true
+text = "Iron ingots, redstone and planks make a Humanoid Target, for practice and for sighting in a scope. A target on a minecart moves."
+advancement = "tacz:range_time"
+
+[[quest]]
+key = "long_shot"
+title = "Parameter Calibration"
+needs = "target"
+optional = true
+text = "A target hit from 128 blocks away. A scope and a steady aim help."
+advancement = "tacz:target_hit"
+xp_levels = 5
+
+[[quest]]
+key = "display"
+title = "Arms Exhibition"
+needs = "first_gun"
+optional = true
+text = "A Pegboard, a Gun Display Case or a Stone Statue to show guns on. Pegboards take dye."
+advancement = "tacz:arms_exhibition"
+
+[[quest]]
+key = "sniper"
+title = "True Sniper Duel"
+needs = "first_kill"
+optional = true
+text = "A skeleton brought down from more than 100 blocks away."
+advancement = "tacz:sniper_showdown"
+xp_levels = 10
+
+[[quest]]
+key = "enderman"
+title = "Dodge This"
+needs = "first_kill"
+optional = true
+text = "Endermen dodge arrows, but not always bullets."
+advancement = "tacz:dodge_this"
+
+[[quest]]
+key = "gunship"
+title = "Gunship"
+needs = "first_kill"
+optional = true
+text = "A mob brought down by a gun while gliding with an elytra."
+advancement = "tacz:gunship"
+xp_levels = 5
+
+[[quest]]
+key = "tactical_table"
+title = "The tactical smith table"
+needs = "gun_smith_table"
+text = [
+  "LR Tactical's own table: three logs, a blast furnace, a block of iron, a barrel and two iron ingots.",
+  "It makes grenades, melee weapons, medical items and the flash shield.",
+]
+item = "tacz:workbench_b"
+icon = "minecraft:blast_furnace"
+give = "minecraft:gunpowder*12"
+
+[[quest]]
+key = "grenade"
+title = "Pull the pin"
+needs = "tactical_table"
+text = [
+  "A grenade from the tactical smith table. Frag grenades take iron, gunpowder and Nether quartz; smoke, flash grenades and molotovs have their own recipes.",
+  "The left button throws. Grenades don't break blocks here.",
+]
+item = "lrtactical:throwable"
+icon = "minecraft:tnt"
+
+[[quest]]
+key = "medkit"
+title = "Field medicine"
+needs = "tactical_table"
+text = "A medical item: a first aid kit, a blood pack, painkillers or a surgical kit. Each heals or clears effects in its own way, as its tooltip says."
+item = "lrtactical:consumable"
+icon = "minecraft:golden_apple"
+
+[[quest]]
+key = "melee"
+title = "Close quarters"
+needs = "tactical_table"
+optional = true
+text = "A dagger, a karambit or a baseball bat. Each has two attacks, on the left and right buttons."
+item = "lrtactical:melee"
+icon = "minecraft:iron_sword"
+
+[[quest]]
+key = "flash_shield"
+title = "Flash shield"
+needs = "tactical_table"
+optional = true
+text = "A shield with a bright lamp: two blocks of iron, a redstone lamp, an amethyst shard and two blaze rods."
+item = "lrtactical:flash_shield"
+icon = "minecraft:shield"

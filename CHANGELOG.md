@@ -34,6 +34,12 @@ updated mod versions.
   world reached through a stone brick portal lit with a catalyst, and The Bumblezone, a world inside a giant beehive
   entered by throwing an ender pearl at a bee nest or beehive. The Undergarden's Forgotten Guardian has a rematch and
   its Rotspawn a hunt.
+- Guns: Timeless and Classics Zero, with its Gun Smith Table, Ammo Assembly Table and Attachment Table, Daffa's
+  Arsenal (57 more guns) and LR Tactical (grenades, melee weapons, medical items and a flash shield, made at their own
+  smith table). A new chapter, Guns, in the Big mods group. Bullets, explosive ammo and grenades don't break blocks
+  or set them on fire. The key layout puts reload on R and the fire mode on C (both act only with a gun in hand),
+  attachments on Alt+C and the stock strike on a side mouse button. Pick Up Notifier's list starts higher, above
+  the ammo count TaCZ shows in the bottom-right corner.
 - Releases carry the pack's crash rules (`pack/crash-rules.json`, from `pack/crash-rules.toml`), which the
   CosmioCraft app's Help page uses to recognise known crashes and offer their fix.
 - Releases can carry shader packs, which come with Iris on Extras & graphics, and gun packs for Timeless and Classics
@@ -56,6 +62,9 @@ updated mod versions.
 - `update.sh` reads a setting at the top of a TOML file (no section) correctly.
 - The server also runs YetAnotherConfigLib: Critters and Companions reads its settings through it on the server too,
   and a dedicated server without it stops at start.
+- Timeless and Classics Zero and Daffa's Arsenal copy their gun packs into the server's `tacz` folder at start. The
+  server's settings turn off block damage by TaCZ's explosive ammo and bullets, fire from its ammo, and block damage
+  by LR Tactical's grenades.
 - The dashboard has a World page in place of Backups: the world's name, seed, spawn, version, difficulty and size by
   dimension, and its game rules, changed ones first. Backups are labelled by world, a keep mark protects one from
   pruning, and a backup of this world restores while no one is online, after the current world is backed up. A new

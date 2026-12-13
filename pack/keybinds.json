@@ -2,7 +2,7 @@
   "about": "The pack's key layout. The CosmioCraft app writes these into each player's options.txt (a key the player changed is kept). Keys not listed keep the player's own binding. not_clashes matches keys that only work in their own screens, so sharing a key with an in-game action is fine; shared_keys are keys the layout shares on purpose. Both are used when looking for keys that do more than one thing.",
   "options_version": 3955,
   "not_clashes": "^(key\\.)?(jei|sophisticatedcore|ponder|simplytooltips|ftbquests\\.gui|trashslot)|xaero_quick_confirm|quark\\.keybind\\.back",
-  "shared_keys": ["key.keyboard.c", "key.keyboard.left.alt", "key.keyboard.left.control", "key.keyboard.left.shift", "key.keyboard.space"],
+  "shared_keys": ["key.keyboard.c", "key.keyboard.c:ALT", "key.keyboard.left.alt", "key.keyboard.left.control", "key.keyboard.left.shift", "key.keyboard.r", "key.keyboard.space", "key.mouse.left", "key.mouse.right"],
   "keys": [
     {
       "name": "key.saveToolbarActivator",
@@ -963,6 +963,146 @@
       "about_es": "Usa el modo 4 del silbato para perros.",
       "note": "the Whistle item does the same",
       "group": "Combat & abilities"
+    },
+    {
+      "name": "key.tacz.shoot.desc",
+      "key": "key.mouse.left",
+      "modifier": "",
+      "group": "Guns",
+      "label": "Gun: fire",
+      "about": "With a gun in hand, fires it; it is the attack button.",
+      "about_es": "Con un arma de fuego en la mano, dispara; es el botón de ataque.",
+      "note": "same button as attack, as designed"
+    },
+    {
+      "name": "key.tacz.aim.desc",
+      "key": "key.mouse.right",
+      "modifier": "",
+      "group": "Guns",
+      "label": "Gun: aim",
+      "about": "With a gun in hand, aims down its sights; it is the use button.",
+      "about_es": "Con un arma de fuego en la mano, apunta con la mira; es el botón de usar.",
+      "note": "same button as use, as designed"
+    },
+    {
+      "name": "key.tacz.reload.desc",
+      "key": "key.keyboard.r",
+      "modifier": "",
+      "group": "Guns",
+      "label": "Gun: reload",
+      "about": "With a gun in hand, reloads it from the ammo in the inventory.",
+      "about_es": "Con un arma de fuego en la mano, la recarga con la munición del inventario.",
+      "note": "shares R with Quark's variant selector on purpose: only a gun reloads, and only a block with variants opens the selector"
+    },
+    {
+      "name": "key.tacz.fire_select.desc",
+      "key": "key.keyboard.c",
+      "modifier": "",
+      "group": "Guns",
+      "label": "Gun: fire mode",
+      "about": "With a gun in hand, switches between its fire modes, such as single shots and automatic.",
+      "about_es": "Con un arma de fuego en la mano, cambia entre sus modos de disparo, como tiro a tiro y automático.",
+      "note": "shares C with the weapon abilities on purpose: only the item in hand reacts"
+    },
+    {
+      "name": "key.tacz.refit.desc",
+      "key": "key.keyboard.c",
+      "modifier": "ALT",
+      "group": "Guns",
+      "label": "Gun: attachments",
+      "about": "With a gun in hand, opens the screen for fitting scopes, grips, magazines and other attachments.",
+      "about_es": "Con un arma de fuego en la mano, abre la pantalla para colocar miras, empuñaduras, cargadores y otros accesorios.",
+      "note": "shares Alt+C with Simply Swords' off-hand ability on purpose: only a gun in the main hand opens it"
+    },
+    {
+      "name": "key.tacz.melee.desc",
+      "key": "key.mouse.5",
+      "modifier": "",
+      "group": "Guns",
+      "label": "Gun: melee strike",
+      "about": "With a gun in hand, strikes with its stock or bayonet.",
+      "about_es": "Con un arma de fuego en la mano, golpea con la culata o la bayoneta.",
+      "note": "a mouse side button; default V, which the layout already uses"
+    },
+    {
+      "name": "key.tacz.inspect.desc",
+      "key": "key.keyboard.unknown",
+      "modifier": "",
+      "group": "Guns",
+      "label": "Gun: inspect",
+      "about": "With a gun in hand, plays its inspect animation.",
+      "about_es": "Con un arma de fuego en la mano, la muestra con su animación de inspección.",
+      "note": "only an animation; default H, which the layout already uses"
+    },
+    {
+      "name": "key.tacz.zoom.desc",
+      "key": "key.keyboard.unknown",
+      "modifier": "",
+      "group": "Guns",
+      "label": "Gun: scope magnification",
+      "about": "While aiming, switches a scope between its magnifications.",
+      "about_es": "Mientras se apunta, cambia la mira entre sus aumentos.",
+      "note": "only scopes with more than one magnification use it; default V, which the layout already uses"
+    },
+    {
+      "name": "key.tacz.interact.desc",
+      "key": "key.keyboard.unknown",
+      "modifier": "",
+      "group": "Guns",
+      "label": "Gun: use a block",
+      "about": "With a gun in hand, uses the block or mob in sight, such as a door or a chest.",
+      "about_es": "Con un arma de fuego en la mano, usa el bloque o la criatura a la vista, como una puerta o un cofre.",
+      "note": "rarely needed: another hotbar slot opens doors and chests; default O, which the layout already uses"
+    },
+    {
+      "name": "key.tacz.unload.desc",
+      "key": "key.keyboard.unknown",
+      "modifier": "",
+      "group": "Guns",
+      "label": "Gun: unload",
+      "about": "With a gun in hand, takes the ammo out of it and puts it back in the inventory.",
+      "about_es": "Con un arma de fuego en la mano, le saca la munición y la devuelve al inventario.",
+      "note": "rarely needed; default Alt+R, which the layout already uses"
+    },
+    {
+      "name": "key.tacz.crawl.desc",
+      "key": "key.keyboard.unknown",
+      "modifier": "",
+      "group": "Guns",
+      "label": "Gun: crawl",
+      "about": "Lies down to crawl, for a steadier aim.",
+      "about_es": "Se tira al suelo para arrastrarse y apuntar con más estabilidad.",
+      "note": "rarely needed; default C, which the layout already uses"
+    },
+    {
+      "name": "key.tacz.open_config.desc",
+      "key": "key.keyboard.unknown",
+      "modifier": "",
+      "group": "Guns",
+      "label": "Gun settings",
+      "about": "Opens Timeless and Classics Zero's settings.",
+      "about_es": "Abre los ajustes de Timeless and Classics Zero.",
+      "note": "the Mods list opens the same settings; default Alt+T, which the layout already uses"
+    },
+    {
+      "name": "key.lrtactical.normal_attack.desc",
+      "key": "key.mouse.left",
+      "modifier": "",
+      "group": "Guns",
+      "label": "LR Tactical: attack or throw",
+      "about": "With an LR Tactical knife, bat or grenade in hand, attacks or throws; it is the attack button.",
+      "about_es": "Con un cuchillo, un bate o una granada de LR Tactical en la mano, ataca o lanza; es el botón de ataque.",
+      "note": "same button as attack, as designed"
+    },
+    {
+      "name": "key.lrtactical.sp_attack.desc",
+      "key": "key.mouse.right",
+      "modifier": "",
+      "group": "Guns",
+      "label": "LR Tactical: second action",
+      "about": "With an LR Tactical item in hand, does its second action, such as a melee weapon's other attack.",
+      "about_es": "Con un objeto de LR Tactical en la mano, hace su segunda acción, como el otro ataque de un arma cuerpo a cuerpo.",
+      "note": "same button as use, as designed"
     },
     {
       "name": "quark.keybind.variant_selector",

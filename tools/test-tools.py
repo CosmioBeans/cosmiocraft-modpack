@@ -246,6 +246,22 @@ class QuestChecks(unittest.TestCase):
         self.assertEqual(check_quests.check_coverage(FakeBook(covered + ["tacz-extra-guns"]), check_quests.Index(),
                                                      mods), [])
 
+    def test_gun_packs_inside_a_jar(self):
+        # TaCZ loads the data/ folder of a gun pack inside a jar (and of each overlay in it) like a data pack.
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w") as z:
+            pack = "assets/guns/custom/default_pack/"
+            z.writestr(pack + "gunpack.meta.json", "{}")
+            z.writestr(pack + "data/guns/advancement/old_layout.json", "{}")
+            z.writestr(pack + "compat_1_21_1/data/guns/advancement/first_gun.json", "{}")
+            z.writestr(pack + "assets/guns/lang/en_us.json", '{"item.guns.not_read": "Not read"}')
+            z.writestr("data/guns/advancement/root.json", "{}")
+            z.writestr("assets/elsewhere/data/guns/advancement/not_a_pack.json", "{}")
+        index = check_quests.Index()
+        with zipfile.ZipFile(buf) as z:
+            index.read_jar(z, "guns")
+        self.assertEqual(index.ids["advancement"], {"guns:root", "guns:old_layout", "guns:first_gun"})
+
 
 class Docs(unittest.TestCase):
     def test_sections(self):

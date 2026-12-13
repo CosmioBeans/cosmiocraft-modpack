@@ -3236,6 +3236,105 @@ title = "La última noche"
 title = "Papá Noel equivocado"
 text = "Las malas acciones, como matar animales bebé, suman travesuras, y con suficientes llega Krampus. Las galletas espeluznantes con leche las bajan."
 
+[chapter.guns]
+title = "Armas de fuego"
+subtitle = "Timeless and Classics Zero, sus tres mesas y el equipo de LR Tactical"
+
+[quest.guns.gun_smith_table]
+title = "La Mesa de armero"
+text = [
+  "Tres troncos, cuatro lingotes de hierro y un bloque de hierro forman la Mesa de armero, de donde sale cada arma de fuego.",
+  "Sus pestañas muestran pistolas, rifles, escopetas, armas de francotirador y más, de Timeless and Classics Zero y de Daffa's Arsenal, cada una con los materiales que lleva.",
+]
+
+[quest.guns.first_gun]
+title = "Señor de la guerra"
+text = [
+  "Una primera arma de la Mesa de armero. Una Glock 17 lleva dieciséis lingotes de hierro; las más grandes también piden troncos, lapislázuli u otros materiales.",
+  "El botón izquierdo dispara, el derecho apunta, la R recarga y la C cambia el modo de disparo. Para recargar, el arma necesita su propia munición en el inventario.",
+]
+
+[quest.guns.ammo_box]
+title = "Reserva de munición"
+text = "Tablones alrededor de un lingote de hierro forman una Caja de munición, que guarda un tipo de munición. También es parte de la Mesa de ensamblaje de munición."
+
+[quest.guns.ammo_table]
+title = "Brillo de pólvora"
+text = [
+  "Dos lingotes de cobre, un lingote de hierro y una Caja de munición forman la Mesa de ensamblaje de munición, donde se hace cada tipo de munición.",
+  "La munición es sobre todo cobre y pólvora: diez lingotes de cobre y dos unidades de pólvora dan cincuenta balas de 9 mm.",
+]
+
+[quest.guns.first_kill]
+title = "Los tiempos cambiaron"
+text = "Un monstruo abatido con un arma de fuego. Acá las balas no rompen bloques ni los prenden fuego, así que una pelea cerca de una base la deja en pie."
+
+[quest.guns.ammo_storage]
+title = "Una reserva más grande"
+text = "El Almacén de munición, hecho con ocho bloques de hierro y mejorado después a oro y a diamante, guarda mucha munición en un solo bloque."
+
+[quest.guns.attachment_table]
+title = "Pulir lo que ya brilla"
+text = "Vidrio, una antorcha de redstone, lingotes de hierro y un cofre forman la Mesa de accesorios: miras, bocachas, culatas, empuñaduras, láseres y cargadores ampliados."
+
+[quest.guns.first_attachment]
+title = "Armero"
+text = "Alt+C con un arma de fuego en la mano abre su pantalla de accesorios, donde se ponen y se sacan miras, empuñaduras y el resto."
+
+[quest.guns.full_kit]
+title = "Asalto completo"
+text = "Un arma de fuego con sus seis ranuras de accesorios ocupadas."
+
+[quest.guns.target]
+title = "Hora de practicar"
+text = "Lingotes de hierro, redstone y tablones forman una Diana humanoide, para practicar y para ajustar una mira. Una diana sobre una vagoneta se mueve."
+
+[quest.guns.long_shot]
+title = "Calibración"
+text = "Una diana acertada desde 128 bloques. Una mira y un pulso firme ayudan."
+
+[quest.guns.display]
+title = "Exhibición de armas"
+text = "Un tablero perforado, una vitrina de armas o una estatua de piedra para mostrar armas de fuego. Los tableros se pueden teñir."
+
+[quest.guns.sniper]
+title = "Duelo de francotiradores"
+text = "Un esqueleto abatido desde más de 100 bloques."
+
+[quest.guns.enderman]
+title = "A ver si la esquiva"
+text = "Los endermen esquivan las flechas, pero no siempre las balas."
+
+[quest.guns.gunship]
+title = "Cañonera aérea"
+text = "Una criatura abatida con un arma de fuego mientras se planea con élitros."
+
+[quest.guns.tactical_table]
+title = "La mesa táctica"
+text = [
+  "La mesa propia de LR Tactical: tres troncos, un alto horno, un bloque de hierro, un barril y dos lingotes de hierro.",
+  "Hace granadas, armas cuerpo a cuerpo, objetos médicos y el escudo de destello.",
+]
+
+[quest.guns.grenade]
+title = "Sacar el seguro"
+text = [
+  "Una granada de la mesa táctica. Las de fragmentación llevan hierro, pólvora y cuarzo del Nether; las de humo, las aturdidoras y las molotov tienen sus propias recetas.",
+  "El botón izquierdo la lanza. Acá las granadas no rompen bloques.",
+]
+
+[quest.guns.medkit]
+title = "Medicina de campaña"
+text = "Un objeto médico: un botiquín, una bolsa de sangre, analgésicos o un kit quirúrgico. Cada uno cura o quita efectos a su manera, como dice su descripción."
+
+[quest.guns.melee]
+title = "Cuerpo a cuerpo"
+text = "Una daga, un karambit o un bate de béisbol. Cada uno tiene dos ataques, en el botón izquierdo y en el derecho."
+
+[quest.guns.flash_shield]
+title = "Escudo de destello"
+text = "Un escudo con una lámpara potente: dos bloques de hierro, una lámpara de redstone, un fragmento de amatista y dos varas de blaze."
+
 [chapter.bounties]
 title = "Cacerías de monstruos"
 subtitle = "Listas de caza que vuelven cada pocas horas"
