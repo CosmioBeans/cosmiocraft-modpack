@@ -821,6 +821,11 @@ code {
   overflow-wrap: break-word;
 }
 
+.table .address {
+  /* An IPv6 address breaks anywhere rather than pushing a narrow table out of its panel. */
+  overflow-wrap: anywhere;
+}
+
 .table .clip {
   max-width: 28rem;
   overflow: hidden;

@@ -993,9 +993,10 @@ public final class Dashboard {
         Map<String, Object> m = new LinkedHashMap<>();
         Map<String, Object> listing = serverList.toJson();
         Map<String, Object> release = pack.release();
-        listing.put("packName", Json.string(release.getOrDefault("name", "CosmioCraft")));
+        String name = Json.string(release.get("name"));
+        listing.put("packName", name == null || name.isEmpty() ? "CosmioCraft" : name);
         String version = Json.string(release.get("version"));
-        if (!version.isEmpty()) listing.put("version", version);
+        if (version != null && !version.isEmpty()) listing.put("version", version);
         m.put("listing", listing);
         m.put("certificate", tls.status());
         Map<String, Object> h = new LinkedHashMap<>();

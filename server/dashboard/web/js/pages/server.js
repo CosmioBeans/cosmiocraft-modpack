@@ -314,7 +314,7 @@ export async function show(main, ctx) {
     const row = (s) => h('tr', { class: s.current ? 'open' : null },
       h('td', null, s.created ? when(s.created) : h('span', { class: 'faint' }, S.notRecorded)),
       h('td', null, s.lastUsed ? ago(s.lastUsed) : ''),
-      h('td', { class: 'mono' }, s.address ?? ''),
+      h('td', { class: 'mono address' }, s.address ?? ''),
       h('td', { class: 'end' }, s.current
         ? h('span', { class: 'faint' }, S.current)
         : link(S.end, () => end({ action: 'end', id: s.id }))));
