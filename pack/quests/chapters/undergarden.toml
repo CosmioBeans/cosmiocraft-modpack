@@ -9,6 +9,7 @@ title = "The catalyst"
 needs = "stone_age:iron"
 text = "Four copper ingots, four stone and an ender pearl. It lights a portal framed with stone bricks or deepslate bricks, built like a Nether portal."
 advancement = "undergarden:undergarden/catalyst"
+give = ["minecraft:stone_bricks*16", "minecraft:torch*16"]
 
 [[quest]]
 key = "enter"
@@ -29,6 +30,7 @@ title = "Deep extraction"
 needs = "enter"
 text = "Cloggrum is the Undergarden's iron. Froststeel lies in the cold shiverstone of the frost biomes, and its weapons slow what they hit."
 advancement = "undergarden:undergarden/mine_ore"
+give = ["undergarden:cloggrum_ingot*8", "minecraft:coal*16"]
 
 [[quest]]
 key = "cloggrum_armor"
@@ -36,6 +38,7 @@ title = "Cloggrum armor"
 needs = "ores"
 text = "Cloggrum boots also keep scintling goo from slowing anyone down."
 advancement = "undergarden:undergarden/cloggrum_armor"
+give = "undergarden:froststeel_ingot*4"
 
 [[quest]]
 key = "ore_blocks"
@@ -53,6 +56,7 @@ needs = "enter"
 optional = true
 text = "Underbean bushes grow wild. Roasted, the beans make a decent meal."
 advancement = "undergarden:undergarden/underbeans"
+give = "undergarden:roasted_underbeans*8"
 
 [[quest]]
 key = "gloomgourd"
@@ -61,6 +65,7 @@ needs = "enter"
 optional = true
 text = "The Undergarden's pumpkin: planted, carved or baked into a pie."
 advancement = "undergarden:undergarden/plant_gloomgourd"
+give = "undergarden:gloomgourd_pie*4"
 
 [[quest]]
 key = "gwibling"
@@ -69,6 +74,7 @@ needs = "enter"
 optional = true
 text = "A gwibling, caught in a bucket."
 advancement = "undergarden:undergarden/catch_gwibling"
+give = "undergarden:cooked_gwibling*6"
 
 [[quest]]
 key = "stoneborn"
@@ -77,6 +83,7 @@ needs = "enter"
 optional = true
 text = "Stoneborn walk the forests and the Forgotten Fields, and trade with travelers."
 advancement = "undergarden:undergarden/stoneborn_trade"
+give = "undergarden:cloggrum_lantern*4"
 
 [[quest]]
 key = "slingshot"
@@ -84,6 +91,7 @@ title = "Slingshot"
 needs = "enter"
 text = "Depthrock pebbles are its ammunition, but goo balls, gronglets and rotten blisterberries fly too."
 advancement = "undergarden:undergarden/slingshot"
+give = "undergarden:depthrock_pebble*16"
 
 [[quest]]
 key = "rotling"
@@ -91,6 +99,7 @@ title = "Rotspawn"
 needs = "enter"
 text = "Rotlings, rotwalkers, rotbelchers and rotbeasts: the reason to travel with light."
 advancement = "undergarden:undergarden/kill_rotling"
+give = ["minecraft:torch*16", "minecraft:golden_carrot*8"]
 
 [[quest]]
 key = "shard_torch"
@@ -98,6 +107,7 @@ title = "Shard torch"
 needs = "rotling"
 text = "A torch that hurts any Rotspawn near it."
 advancement = "undergarden:undergarden/shard_torch"
+give = "undergarden:utheric_shard*4"
 
 [[quest]]
 key = "rotbane"
@@ -117,6 +127,8 @@ text = [
   "Eating rogdorium, or the Purity effect, brings it back down.",
 ]
 advancement = "undergarden:undergarden/cure_utheric_infection"
+loot = "cosmiocraft:chests/quest_bag_common"
+loot_title = "Small supply bag"
 
 [[quest]]
 key = "catacombs"
@@ -124,6 +136,7 @@ title = "Forgotten halls"
 needs = "enter"
 text = "Catacombs, held by the Forgotten and their guardian. Their chests can hold the smithing template for Forgotten tools."
 advancement = "undergarden:undergarden/catacombs"
+give = ["minecraft:golden_apple*2", "minecraft:torch*16"]
 
 [[quest]]
 key = "battleaxe"
@@ -132,6 +145,7 @@ needs = "catacombs"
 optional = true
 text = "A cloggrum battleaxe, taken from a Forgotten that carries one."
 advancement = "undergarden:undergarden/cloggrum_battleaxe"
+give = "undergarden:cloggrum_shield"
 
 [[quest]]
 key = "guardian"
@@ -151,6 +165,7 @@ title = "Forgotten ingot"
 needs = "guardian"
 text = "Nine Forgotten nuggets make an ingot. With the smithing template, it turns cloggrum tools and weapons into Forgotten ones, which mine Undergarden blocks faster and break dreadrock."
 advancement = "undergarden:undergarden/forgotten_ingot"
+give = "undergarden:forgotten_upgrade_smithing_template"
 
 [[quest]]
 key = "forgotten_tools"
@@ -168,6 +183,7 @@ needs = "forgotten_ingot"
 optional = true
 text = "A carved gloomgourd on a block of Forgotten metal builds a Forgotten minion, a sentry."
 advancement = "undergarden:undergarden/summon_minion"
+give = "undergarden:gloom_o_lantern*4"
 
 [[quest]]
 key = "depths"
@@ -186,6 +202,8 @@ title = "The infuser"
 needs = "depths"
 text = "Dreadrock, rogdorium and a utheric cluster. With rogdorium or utherium as fuel, it purifies utheric clusters into utherium crystals and infuses armor."
 advancement = "undergarden:undergarden/craft_infuser"
+loot = "cosmiocraft:chests/quest_bag_common"
+loot_title = "Small supply bag"
 
 [[quest]]
 key = "denizen_camp"
@@ -193,6 +211,7 @@ title = "Meeting the locals"
 needs = "depths"
 text = "Denizens camp in the Depths around a fire. Breaking it turns the whole camp hostile."
 advancement = "undergarden:undergarden/enter_denizen_camp"
+give = ["minecraft:golden_apple*2", "minecraft:arrow*16"]
 
 [[quest]]
 key = "mask"
@@ -201,6 +220,7 @@ needs = "denizen_camp"
 optional = true
 text = "A Denizen's mysterious mask."
 advancement = "undergarden:undergarden/obtain_denizen_mask"
+give = "undergarden:dweller_steak*8"
 
 [[quest]]
 key = "explore"

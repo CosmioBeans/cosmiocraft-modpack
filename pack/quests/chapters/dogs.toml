@@ -12,6 +12,7 @@ text = [
   "It becomes a dog that levels up, learns talents and can be given a name, a bed and a bowl.",
 ]
 item = "doggytalents:training_treat"
+give = "minecraft:bone*8"
 
 [[quest]]
 key = "train"
@@ -26,6 +27,7 @@ key = "bed"
 title = "A bed of its own"
 needs = "train"
 item = "doggytalents:dog_bed"
+give = "doggytalents:wool_collar"
 
 [[quest]]
 key = "bowl"
@@ -33,6 +35,7 @@ title = "Dinner time"
 needs = "train"
 text = "Dogs eat from the bowl once there is food in it."
 item = "doggytalents:food_bowl"
+give = "minecraft:cooked_beef*8"
 
 [[quest]]
 key = "whistle"
@@ -40,6 +43,7 @@ title = "Here, boy"
 needs = "train"
 text = "A whistle calls the dogs and gives them orders."
 item = "doggytalents:whistle"
+give = "doggytalents:radio_collar"
 
 [[quest]]
 key = "super_treat"
@@ -47,6 +51,7 @@ title = "Good dog"
 needs = "train"
 text = "Treats level dogs up. Higher levels need better treats."
 item = "doggytalents:super_treat"
+give = "minecraft:golden_apple"
 
 [[quest]]
 key = "master_treat"
@@ -62,6 +67,7 @@ title = "Ah, what a fright"
 needs = "train"
 text = "A dog, summoned with a doggy charm."
 advancement = "doggytalents:dtn_core/summon_dog"
+give = "doggytalents:training_treat*3"
 
 [[quest]]
 key = "fetch"
@@ -69,6 +75,7 @@ title = "Fetch"
 needs = "train"
 optional = true
 item = "doggytalents:throw_bone"
+give = "doggytalents:frisbee"
 
 [[quest]]
 key = "pack"

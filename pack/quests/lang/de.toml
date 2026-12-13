@@ -51,7 +51,6 @@ text = [
   "Die Taste ' öffnet das Menü für beanspruchte Chunks; Chunks lassen sich auch direkt auf der Weltkarte (M) beanspruchen.",
   "In beanspruchten Chunks können nur der Besitzer und sein Team bauen oder Truhen öffnen.",
 ]
-check = "Chunks um die Basis beansprucht"
 
 [quest.welcome.map]
 title = "Den Weg finden"
@@ -76,7 +75,6 @@ text = [
   "Sprachchat in Hörweite: Z gedrückt halten zum Sprechen, V öffnet das Sprachmenü, N schaltet das Mikrofon stumm.",
   "Kurz X drücken markiert eine Stelle für die Freunde; X gedrückt halten öffnet das Ping-Rad.",
 ]
-check = "Einen Freund angesprochen oder angepingt"
 
 [quest.welcome.emotes]
 title = "Zuwinken"
@@ -106,7 +104,6 @@ text = [
   "Die Verzauberung Veinmine auf eine Spitzhacke bringen: Es gibt sie am Zaubertisch, bei Bibliothekaren oder als Beute.",
   "Wird dann ein Erz abgebaut, bricht die ganze Ader mit ab.",
 ]
-check = "Spitzhacke mit Veinmine"
 
 [chapter.stone_age]
 title = "Die ersten Tage"
@@ -388,7 +385,6 @@ text = [
   "In vielen Dörfern stehen Wegsteine. Ein Rechtsklick aktiviert einen.",
   "Danach geht die Reise von jedem Wegstein zu jedem aktivierten Wegstein.",
 ]
-check = "Einen Wegstein aktiviert"
 
 [quest.storage_travel.warp_stone]
 title = "Warpstein"
@@ -1061,7 +1057,6 @@ text = [
   "In der Wegpunktliste (U) postet die Schaltfläche „Teilen“ den gewählten Wegpunkt im Chat.",
   "Andere Spieler fügen ihn mit dem Link [Add] in der Nachricht ihrer eigenen Karte hinzu.",
 ]
-check = "Wegpunkt geteilt"
 
 [quest.neighbors.voice_group]
 title = "Sprachgruppen"
@@ -1069,7 +1064,6 @@ text = [
   "Alt+G öffnet die Sprachgruppen. Die Mitglieder einer Gruppe hören einander auf jede Entfernung, und eine Gruppe kann ein Passwort haben.",
   "Spieler außerhalb einer normalen Gruppe hören deren Mitglieder nicht, die Mitglieder hören diese Spieler aber trotzdem. Eine offene Gruppe wird auch von Spielern in der Nähe gehört; eine isolierte Gruppe hört niemanden sonst.",
 ]
-check = "Einer Sprachgruppe beigetreten"
 
 [quest.neighbors.present]
 title = "Geschenkverpackung"
@@ -1700,7 +1694,6 @@ text = "Enderperlen und Lohenstaub. Ein geworfenes Auge fliegt zur nächsten Fes
 [quest.the_end.stronghold]
 title = "Das Portal finden"
 text = "Die Endportalrahmen im Portalraum der Festung mit Enderaugen füllen."
-check = "Endportal gefunden"
 
 [quest.the_end.enter]
 title = "Das Ende?"
@@ -3077,14 +3070,12 @@ text = [
   "Blood Moon: Untote schwärmen aus, und Schlafen ist nicht möglich. Harvest Moon: Feldfrüchte bringen mehr Ertrag.",
   "Blue Moon: Glück liegt in der Luft; Verzaubern und Ambosse kosten weniger, und XP gibt es schneller.",
   "Super Moon: Schleime überall. Blood Moon, Harvest Moon und Blue Moon haben außerdem je eine seltenere „Super“-Version.",
-  "Diese Quests kommen wieder: Jedes Mal, wenn es so weit ist, die passende abhaken.",
 ]
 check = "Den Himmel im Blick"
 
 [quest.lunar_events.blood_moon]
 title = "Einen Blood Moon überleben"
 text = "Bis zum Morgen durchhalten. Drinnen bleiben oder hinausgehen und um die Beute kämpfen."
-check = "Blood Moon überlebt"
 loot_title = "Beute des Blood Moon"
 
 [quest.lunar_events.blood_moon_hunt]
@@ -3095,7 +3086,6 @@ loot_title = "Beute des Jägers"
 [quest.lunar_events.super_blood_moon]
 title = "Super Blood Moon"
 text = "Noch schlimmer als ein Blood Moon. Die Nacht überleben."
-check = "Super Blood Moon überlebt"
 loot_title = "Beute des Super Blood Moon"
 
 [quest.lunar_events.harvest_moon]
@@ -3105,16 +3095,13 @@ loot_title = "Erntedankkorb"
 
 [quest.lunar_events.super_harvest_moon]
 title = "Super Harvest Moon"
-check = "Unter einem Super Harvest Moon geerntet"
 
 [quest.lunar_events.blue_moon]
 title = "Blue Moon"
 text = "Etwas verzaubern, solange der Blue Moon am Himmel steht: Es ist günstiger."
-check = "Unter einem Blue Moon verzaubert"
 
 [quest.lunar_events.super_blue_moon]
 title = "Super Blue Moon"
-check = "Einen Super Blue Moon voll ausgenutzt"
 loot_title = "Glücksbücher"
 
 [quest.lunar_events.super_moon]

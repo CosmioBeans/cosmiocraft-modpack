@@ -13,6 +13,8 @@ text = [
   "This chapter walks through them, from the easy ones to the bosses.",
 ]
 advancement = "mowziesmobs:root"
+give = ["minecraft:golden_apple*2", "minecraft:arrow*16"]
+xp_levels = 3
 
 [[quest]]
 key = "foliaath"
@@ -20,6 +22,7 @@ title = "Foliaath"
 needs = "start"
 text = "A carnivorous plant in jungles. It hides as a bush until someone comes close."
 advancement = "mowziesmobs:kill_foliaath"
+give = "minecraft:cooked_porkchop*8"
 
 [[quest]]
 key = "grottol"
@@ -27,6 +30,7 @@ title = "Grottol"
 needs = "start"
 text = "A shy little crystal creature in deep caves. It runs, so it takes a quick hand."
 advancement = "mowziesmobs:kill_grottol"
+give = "minecraft:lapis_lazuli*8"
 
 [[quest]]
 key = "grottol_tricks"
@@ -35,6 +39,7 @@ needs = "grottol"
 optional = true
 text = "A grottol, killed with a Fortune pickaxe."
 advancement = "mowziesmobs:kill_grottol_fortune"
+give = "minecraft:emerald*4"
 
 [[quest]]
 key = "wrought_chamber"
@@ -42,6 +47,7 @@ title = "The wrought chamber"
 needs = "start"
 text = "Deep underground, a sealed room with a suit of armor in it. It isn't empty."
 structure = "mowziesmobs:wrought_chamber"
+give = "minecraft:golden_apple*2"
 
 [[quest]]
 key = "wroughtnaut"
@@ -51,12 +57,15 @@ shape = "hexagon"
 text = "Its axe can be dodged, and while the axe is stuck, its back is open."
 advancement = "mowziesmobs:kill_ferrous_wroughtnaut"
 xp_levels = 10
+loot = "cosmiocraft:chests/quest_bag_rare"
+loot_title = "Large supply bag"
 
 [[quest]]
 key = "wrought_axe"
 title = "Axe of a Thousand Metals"
 needs = "wroughtnaut"
 item = "mowziesmobs:wrought_axe"
+give = "minecraft:iron_ingot*8"
 
 [[quest]]
 key = "grove"
@@ -64,6 +73,7 @@ title = "Umvuthana grove"
 needs = "start"
 text = "Masked Umvuthana live in groves in the savanna. This quest wants one entered while sneaking."
 advancement = "mowziesmobs:sneak_grove"
+give = ["minecraft:arrow*16", "minecraft:cooked_beef*8"]
 
 [[quest]]
 key = "raptor"
@@ -71,6 +81,7 @@ title = "Umvuthana raptor"
 needs = "grove"
 text = "The raptor leads each pack."
 advancement = "mowziesmobs:kill_umvuthana_raptor"
+give = "minecraft:golden_apple*2"
 
 [[quest]]
 key = "suns_blessing"
@@ -78,6 +89,7 @@ title = "Sun's blessing"
 needs = "grove"
 optional = true
 advancement = "mowziesmobs:suns_blessing"
+give = "mowziesmobs:painted_acacia*16"
 
 [[quest]]
 key = "umvuthi"
@@ -96,6 +108,7 @@ title = "Stealing the ice crystal"
 needs = "start"
 text = "The Frostmaw sleeps in the snow with a crystal beside it. The crystal has to be taken without waking it."
 advancement = "mowziesmobs:steal_ice_crystal"
+give = "minecraft:golden_carrot*8"
 
 [[quest]]
 key = "frostmaw"
@@ -105,6 +118,8 @@ shape = "hexagon"
 text = "A huge ice ape. Standing still is a mistake, and so is standing in its breath."
 advancement = "mowziesmobs:kill_frostmaw"
 xp_levels = 15
+loot = "cosmiocraft:chests/quest_bag_rare"
+loot_title = "Large supply bag"
 
 [[quest]]
 key = "naga"
@@ -112,6 +127,7 @@ title = "Naga"
 needs = "start"
 text = "Flying sea serpents nest in coastal cliffs. Arrows bring them down, or they can be hit when they land."
 advancement = "mowziesmobs:kill_naga"
+give = "minecraft:arrow*16"
 
 [[quest]]
 key = "naga_fang"
@@ -119,18 +135,21 @@ title = "Naga fang"
 needs = "naga"
 optional = true
 item = "mowziesmobs:naga_fang*2"
+give = "minecraft:cooked_salmon*8"
 
 [[quest]]
 key = "bluff"
 title = "Bluff"
 needs = "start"
 advancement = "mowziesmobs:kill_bluff"
+give = "minecraft:cooked_beef*8"
 
 [[quest]]
 key = "elokosa"
 title = "Elokosa howler"
 needs = "start"
 advancement = "mowziesmobs:kill_elokosa_howler"
+give = "minecraft:bone*16"
 
 [[quest]]
 key = "monastery"
@@ -138,6 +157,7 @@ title = "The Sculptor's monastery"
 needs = "start"
 text = "High in the mountains. The Sculptor sets a climbing challenge."
 structure = "mowziesmobs:monastery"
+give = "minecraft:golden_carrot*8"
 
 [[quest]]
 key = "sculptor"
@@ -155,3 +175,4 @@ title = "Blowgun"
 needs = "grove"
 optional = true
 item = "mowziesmobs:blowgun"
+give = "mowziesmobs:dart*16"

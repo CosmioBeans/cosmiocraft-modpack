@@ -10,13 +10,15 @@ title = "Eyes of ender"
 needs = "nether:blaze_rod"
 text = "Ender pearls and blaze powder. A thrown eye flies toward the nearest stronghold."
 item = "minecraft:ender_eye*12"
+give = ["minecraft:ender_eye*2", "minecraft:torch*16"]
 
 [[quest]]
 key = "stronghold"
 title = "Finding the portal"
 needs = ["eyes", "structures:stronghold"]
 text = "Eyes fill the portal frame in the stronghold's portal room."
-check = "We found the End portal"
+advancement = "cosmiocraft:world/end_portal"
+give = ["minecraft:bow", "minecraft:arrow*16"]
 
 [[quest]]
 key = "enter"
@@ -28,6 +30,8 @@ text = [
   "Blocks, a bow and potions of slow falling are worth bringing.",
 ]
 advancement = "minecraft:story/enter_the_end"
+give = ["minecraft:golden_apple*2", "minecraft:spectral_arrow*16"]
+xp_levels = 5
 
 [[quest]]
 key = "dragon"
@@ -48,6 +52,7 @@ needs = "dragon"
 optional = true
 text = "The egg teleports when hit. A piston, or a torch under it, does the trick."
 advancement = "minecraft:end/dragon_egg"
+give = "minecraft:end_rod*8"
 
 [[quest]]
 key = "breath"
@@ -56,6 +61,7 @@ needs = "dragon"
 optional = true
 text = "Dragon's breath, caught in a glass bottle."
 advancement = "minecraft:end/dragon_breath"
+give = "minecraft:gunpowder*8"
 
 [[quest]]
 key = "gateway"
@@ -63,12 +69,14 @@ title = "Remote getaway"
 needs = "dragon"
 text = "An ender pearl, thrown into the small gateway the dragon leaves behind."
 advancement = "minecraft:end/enter_end_gateway"
+give = ["minecraft:golden_carrot*8", "minecraft:water_bucket"]
 
 [[quest]]
 key = "end_city"
 title = "The city at the end of the game"
 needs = "gateway"
 advancement = "minecraft:end/find_end_city"
+give = ["minecraft:golden_apple*2", "minecraft:phantom_membrane*3"]
 
 [[quest]]
 key = "levitate"
@@ -76,12 +84,14 @@ title = "Great view from up here"
 needs = "end_city"
 text = "Shulker bullets make their targets float. Best not to look down."
 advancement = "minecraft:end/levitate"
+give = "minecraft:golden_carrot*8"
 
 [[quest]]
 key = "shulker_box"
 title = "Portable storage"
 needs = "end_city"
 item = "minecraft:shulker_box"
+give = "minecraft:shulker_shell*2"
 
 [[quest]]
 key = "elytra"
@@ -106,12 +116,14 @@ key = "end_lighthouse"
 title = "End lighthouse"
 needs = "end_castle"
 advancement = "nova_structures:end/find_end_lighthouse"
+give = "minecraft:sea_lantern*8"
 
 [[quest]]
 key = "end_ship"
 title = "Another ship"
 needs = "end_castle"
 advancement = "nova_structures:end/find_end_ship"
+give = "minecraft:firework_rocket*16"
 
 [[quest]]
 key = "phantom_boss"
@@ -126,6 +138,7 @@ title = "End tower"
 needs = "gateway"
 optional = true
 structure = "structory_towers:end/end_tower"
+give = "minecraft:ender_pearl*2"
 
 [[quest]]
 key = "end_wilds"
@@ -133,6 +146,7 @@ title = "End wilds"
 needs = "gateway"
 text = "Biomes O' Plenty grows new End biomes: the wilds, the reef and the corruption."
 biome = "biomesoplenty:end_wilds"
+give = "minecraft:chorus_fruit*8"
 
 [[quest]]
 key = "respawn"
@@ -141,3 +155,4 @@ needs = "dragon"
 optional = true
 text = "Four end crystals on the exit portal bring the dragon back. The Boss rematches chapter rewards it."
 advancement = "minecraft:end/respawn_dragon"
+give = "minecraft:golden_apple*2"

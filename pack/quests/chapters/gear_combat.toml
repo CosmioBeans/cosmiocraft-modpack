@@ -13,6 +13,7 @@ text = [
   "Two-handed weapons sweep everything in their path.",
 ]
 item = "simplyswords:iron_longsword"
+give = "minecraft:iron_ingot*4"
 
 [[quest]]
 key = "pick_a_weapon"
@@ -23,12 +24,15 @@ text = [
   "A few are worth a try. This one asks for an iron katana and an iron spear.",
 ]
 items = ["simplyswords:iron_katana", "simplyswords:iron_spear"]
+give = ["minecraft:golden_apple", "minecraft:cooked_beef*8"]
 
 [[quest]]
 key = "diamond_weapon"
 title = "Heavy hitter"
 needs = "pick_a_weapon"
 item = "simplyswords:diamond_greathammer"
+loot = "cosmiocraft:chests/quest_bag_common"
+loot_title = "Small supply bag"
 
 [[quest]]
 key = "netherite_weapon"
@@ -45,6 +49,7 @@ needs = "diamond_weapon"
 optional = true
 text = "Runic tablets put a random magic power on a weapon at the smithing table."
 item = "simplyswords:runic_tablet"
+give = "minecraft:lapis_lazuli*8"
 
 [[quest]]
 key = "unique"
@@ -63,12 +68,14 @@ key = "bow"
 title = "Taking aim"
 needs = "stone_age:wood"
 advancement = "minecraft:adventure/shoot_arrow"
+give = ["minecraft:string*4", "minecraft:tripwire_hook"]
 
 [[quest]]
 key = "crossbow"
 title = "Ol' Betsy"
 needs = "bow"
 advancement = "minecraft:adventure/ol_betsy"
+give = "minecraft:arrow*16"
 
 [[quest]]
 key = "artifact"
@@ -88,6 +95,7 @@ title = "Library"
 needs = "stone_age:enchant"
 text = "Fifteen bookshelves around an enchanting table unlock the best enchantments."
 item = "minecraft:bookshelf*15"
+give = "minecraft:book*8"
 
 [[quest]]
 key = "anvil"
@@ -95,6 +103,7 @@ title = "Repairs"
 needs = "stone_age:iron"
 text = "An anvil repairs gear and combines enchanted books."
 item = "minecraft:anvil"
+give = ["minecraft:smithing_table", "minecraft:amethyst_shard*4"]
 
 [[quest]]
 key = "trim"
@@ -102,6 +111,7 @@ title = "Crafting a new look"
 needs = "anvil"
 text = "Armor trim templates come from structures all over the world."
 advancement = "minecraft:adventure/trim_with_any_armor_pattern"
+give = "minecraft:iron_ingot*6"
 
 [[quest]]
 key = "totem"
@@ -109,6 +119,8 @@ title = "Postmortal"
 needs = "pick_a_weapon"
 text = "Evokers drop totems of undying. One held in hand cheats death once."
 advancement = "minecraft:adventure/totem_of_undying"
+loot = "cosmiocraft:chests/quest_bag_common"
+loot_title = "Small supply bag"
 
 [[quest]]
 key = "trident"
@@ -117,6 +129,7 @@ needs = "pick_a_weapon"
 optional = true
 text = "Drowned sometimes carry tridents."
 advancement = "minecraft:adventure/throw_trident"
+give = "minecraft:turtle_helmet"
 
 [[quest]]
 key = "monsters_hunted"
@@ -127,3 +140,5 @@ shape = "hexagon"
 text = "One of every hostile vanilla monster, killed."
 advancement = "minecraft:adventure/kill_all_mobs"
 xp_levels = 20
+loot = "cosmiocraft:chests/quest_bag_epic"
+loot_title = "Treasure bag"

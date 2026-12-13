@@ -19,6 +19,8 @@ text = [
   "The chapters under \"Always something to do\" come back again and again.",
 ]
 check = "I've read this"
+give = ["minecraft:stone_axe", "minecraft:cooked_chicken*8"]
+xp_levels = 3
 
 [[quest]]
 key = "party"
@@ -30,6 +32,7 @@ text = [
   "A party shares quest progress, and its land claims protect everyone's builds.",
 ]
 check = "I'm in a party (or I'm playing solo)"
+give = "minecraft:cake"
 
 [[quest]]
 key = "claim"
@@ -40,7 +43,8 @@ text = [
   "The ' key opens the claims menu, and chunks can also be claimed straight on the world map (M).",
   "Only the owner and their party can build or open chests in claimed chunks.",
 ]
-check = "I claimed the chunks around my base"
+advancement = "cosmiocraft:social/claim"
+give = "minecraft:campfire"
 
 [[quest]]
 key = "map"
@@ -52,6 +56,7 @@ text = [
   "With a waypoint on the base, the way home is never lost.",
 ]
 check = "I set a waypoint at home"
+give = "minecraft:spyglass"
 
 [[quest]]
 key = "look_it_up"
@@ -64,6 +69,7 @@ text = [
   "Hovering over an enchanted book shows what each enchantment does.",
 ]
 check = "I looked up a recipe"
+give = "minecraft:book*3"
 
 [[quest]]
 key = "talk"
@@ -74,8 +80,10 @@ text = [
   "Proximity voice chat: push-to-talk is Z, V opens the voice menu, N mutes the microphone.",
   "Tapping X pings a spot for friends; holding X opens the ping wheel.",
   "In chat, codes such as :smile: turn into emoji, and the button at the end of the chat line lists them all.",
+  "A chat message, or a few words over voice chat, completes this quest.",
 ]
-check = "I talked or pinged a friend"
+advancement = "cosmiocraft:social/talk"
+give = "minecraft:cookie*8"
 
 [[quest]]
 key = "emotes"
@@ -88,6 +96,7 @@ text = [
   "Quark's emotes, behind a button on the chat screen, are extra and don't count here.",
 ]
 advancement = "cosmiocraft:social/emote"
+give = "minecraft:firework_rocket*4"
 
 [[quest]]
 key = "carry"
@@ -99,6 +108,7 @@ text = [
   "Another right-click puts it down. Moving house just got easier.",
 ]
 check = "I moved a full chest"
+give = "minecraft:lead*2"
 
 [[quest]]
 key = "timber"
@@ -110,6 +120,7 @@ text = [
   "Sneaking while chopping takes just one log.",
 ]
 item = "minecraft:oak_log*32"
+give = "minecraft:iron_axe"
 
 [[quest]]
 key = "veinmine"
@@ -120,4 +131,5 @@ text = [
   "The Veinmine enchantment goes on a pickaxe. It comes from the enchanting table, librarians or loot.",
   "Then breaking one ore breaks the whole vein.",
 ]
-check = "My pickaxe has Vein Miner"
+advancement = "cosmiocraft:tools/veinmine"
+give = "minecraft:torch*16"

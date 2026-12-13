@@ -9,6 +9,7 @@ key = "chests"
 title = "Somewhere to put it"
 needs = "welcome:welcome"
 item = "minecraft:chest*4"
+give = ["minecraft:leather*4", "minecraft:string*4"]
 
 [[quest]]
 key = "backpack"
@@ -19,6 +20,7 @@ text = [
   "Upgrades go in the slots down its side.",
 ]
 item = "sophisticatedbackpacks:backpack"
+give = "minecraft:raw_iron*8"
 
 [[quest]]
 key = "upgrade_base"
@@ -26,6 +28,7 @@ title = "Upgrade base"
 needs = "backpack"
 text = "Every backpack upgrade starts from an upgrade base."
 item = "sophisticatedbackpacks:upgrade_base*2"
+give = ["minecraft:sticky_piston", "minecraft:redstone*4"]
 
 [[quest]]
 key = "pickup"
@@ -33,6 +36,7 @@ title = "Picking it all up"
 needs = "upgrade_base"
 text = "The pickup upgrade puts items straight into the backpack."
 item = "sophisticatedbackpacks:pickup_upgrade"
+give = "minecraft:ender_pearl*2"
 
 [[quest]]
 key = "magnet"
@@ -40,6 +44,7 @@ title = "Magnet"
 needs = "pickup"
 text = "Pulls nearby items (and XP) in."
 item = "sophisticatedbackpacks:magnet_upgrade"
+give = "sophisticatedbackpacks:upgrade_base"
 
 [[quest]]
 key = "feeding"
@@ -47,12 +52,14 @@ title = "Snack time"
 needs = "upgrade_base"
 text = "Hands out food from the backpack when hunger strikes."
 item = "sophisticatedbackpacks:feeding_upgrade"
+give = "minecraft:cooked_beef*8"
 
 [[quest]]
 key = "crafting"
 title = "Crafting on the go"
 needs = "upgrade_base"
 item = "sophisticatedbackpacks:crafting_upgrade"
+give = "sophisticatedbackpacks:stonecutter_upgrade"
 
 [[quest]]
 key = "iron_backpack"
@@ -60,18 +67,22 @@ title = "Iron backpack"
 needs = "backpack"
 text = "The backpack upgrades in a crafting grid: more slots, more upgrade slots."
 item = "sophisticatedbackpacks:iron_backpack"
+give = "minecraft:gold_ingot*8"
 
 [[quest]]
 key = "gold_backpack"
 title = "Gold backpack"
 needs = "iron_backpack"
 item = "sophisticatedbackpacks:gold_backpack"
+loot = "cosmiocraft:chests/quest_bag_common"
+loot_title = "Small supply bag"
 
 [[quest]]
 key = "diamond_backpack"
 title = "Diamond backpack"
 needs = "gold_backpack"
 item = "sophisticatedbackpacks:diamond_backpack"
+give = "minecraft:golden_carrot*8"
 
 [[quest]]
 key = "netherite_backpack"
@@ -87,6 +98,7 @@ key = "stack_upgrade"
 title = "Bigger stacks"
 needs = "iron_backpack"
 item = "sophisticatedbackpacks:stack_upgrade_tier_1"
+give = "sophisticatedbackpacks:upgrade_base"
 
 [[quest]]
 key = "ender_chest"
@@ -94,6 +106,7 @@ title = "Pocket dimension"
 needs = "chests"
 text = "An ender chest opens the same inventory wherever it is placed."
 item = "minecraft:ender_chest"
+give = "minecraft:ender_pearl*2"
 
 [[quest]]
 key = "waystone"
@@ -103,7 +116,8 @@ text = [
   "Waystones stand in many villages. A right-click activates one.",
   "Then any waystone can reach every waystone activated so far.",
 ]
-check = "I activated a waystone"
+stat = "waystones:waystone_activated"
+give = ["minecraft:ender_pearl*2", "minecraft:amethyst_shard*4"]
 mods = ["waystones"]
 
 [[quest]]
@@ -112,6 +126,7 @@ title = "Warp stone"
 needs = "waystone"
 text = "A warp stone teleports to any activated waystone, from anywhere."
 item = "waystones:warp_stone"
+give = "waystones:warp_scroll*2"
 
 [[quest]]
 key = "own_waystone"
@@ -119,6 +134,7 @@ title = "A waystone of our own"
 needs = "waystone"
 text = "A crafted waystone, set up at the base."
 item = "waystones:waystone"
+give = ["minecraft:purple_dye*4", "minecraft:emerald*2"]
 
 [[quest]]
 key = "sharestone"
@@ -127,6 +143,7 @@ needs = "own_waystone"
 optional = true
 text = "Sharestones of the same color link to each other, for everyone."
 item = "waystones:purple_sharestone*2"
+give = "waystones:warp_dust*6"
 
 [[quest]]
 key = "return_scroll"
@@ -135,6 +152,7 @@ needs = "waystone"
 optional = true
 text = "A return scroll teleports back to the last waystone."
 item = "waystones:return_scroll*4"
+give = "minecraft:cooked_porkchop*8"
 
 [[quest]]
 key = "rails"
@@ -142,6 +160,7 @@ title = "All aboard"
 needs = "chests"
 text = "Powered rails keep a minecart moving."
 item = "minecraft:powered_rail*16"
+give = "minecraft:rail*16"
 
 [[quest]]
 key = "sleeping_bag"
@@ -152,6 +171,7 @@ text = [
   "Any color works for sleeping; this quest wants a white one. Blood moons still keep everyone awake.",
 ]
 item = "comforts:sleeping_bag_white"
+give = "minecraft:string*8"
 
 [[quest]]
 key = "hammock"
@@ -162,6 +182,7 @@ text = [
   "It hangs on a pair of rope and nails, one at each end.",
 ]
 items = ["comforts:hammock_white", "comforts:rope_and_nail*2"]
+give = "minecraft:campfire"
 
 [[quest]]
 key = "saddle"
@@ -169,6 +190,7 @@ title = "Saddled up"
 needs = "welcome:welcome"
 text = "Saddles turn up in dungeon and village chests, or from fishing and trading."
 item = "minecraft:saddle"
+give = ["minecraft:lead*2", "minecraft:wheat*8"]
 
 [[quest]]
 key = "boat_goat"
@@ -176,6 +198,7 @@ title = "Whatever floats a goat"
 needs = "saddle"
 optional = true
 advancement = "minecraft:husbandry/ride_a_boat_with_a_goat"
+give = "minecraft:oak_chest_boat"
 
 # ---- Sophisticated Storage ----------------------------------------------------------------------------------------
 
@@ -188,6 +211,7 @@ text = [
   "A basic tier upgrade turns a vanilla chest or barrel into its sophisticated version.",
 ]
 item = "sophisticatedstorage:chest"
+give = "minecraft:raw_iron*8"
 
 [[quest]]
 key = "storage_tiers"
@@ -198,6 +222,7 @@ text = [
   "A chest or barrel also upgrades in a crafting grid: eight copper ingots around it, then four iron ingots, then eight gold ingots, then eight diamonds; netherite takes one ingot. Eight iron ingots skip the copper tier.",
 ]
 item = "sophisticatedstorage:basic_to_iron_tier_upgrade"
+give = "minecraft:gold_ingot*8"
 
 [[quest]]
 key = "storage_stack"
@@ -208,6 +233,7 @@ text = [
   "A tier 1 stack upgrade doubles how much each slot holds.",
 ]
 item = "sophisticatedstorage:stack_upgrade_tier_1"
+give = ["minecraft:hopper", "minecraft:redstone*4"]
 
 [[quest]]
 key = "storage_hopper"
@@ -216,6 +242,7 @@ needs = "storage_stack"
 optional = true
 text = "Pulls items from the block above and pushes them into the block below."
 item = "sophisticatedstorage:hopper_upgrade"
+give = "sophisticatedstorage:upgrade_base"
 
 [[quest]]
 key = "storage_controller"
@@ -226,3 +253,4 @@ text = [
   "Storage connectors bridge gaps in the group. A storage link, set with the storage tool, connects a separate group.",
 ]
 item = "sophisticatedstorage:controller"
+give = "sophisticatedstorage:oak_storage_connector*8"

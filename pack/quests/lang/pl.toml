@@ -51,7 +51,6 @@ text = [
   "Klawisz ' otwiera menu zajętego terenu; chunki można też zajmować prosto na mapie świata (M).",
   "W zajętych chunkach budować i otwierać skrzynie może tylko ten, kto je zajął, i jego drużyna.",
 ]
-check = "Chunki wokół bazy zajęte"
 
 [quest.welcome.map]
 title = "Odnaleźć drogę"
@@ -76,7 +75,6 @@ text = [
   "Czat głosowy słychać tylko z bliska: Z trzeba przytrzymać, żeby mówić, V otwiera menu czatu głosowego, a N wycisza mikrofon.",
   "Krótkie naciśnięcie X oznacza miejsce dla znajomych; przytrzymanie X otwiera koło znaczników.",
 ]
-check = "Odezwano się do znajomego lub wysłano znacznik"
 
 [quest.welcome.emotes]
 title = "Pomachać na powitanie"
@@ -106,7 +104,6 @@ text = [
   "Nałożyć na kilof zaklęcie Veinmine: można je zdobyć przy stole do zaklinania, od bibliotekarzy albo z łupów.",
   "Wtedy wykopanie jednego bloku złoża wydobywa całą żyłę.",
 ]
-check = "Kilof z zaklęciem Veinmine"
 
 [chapter.stone_age]
 title = "Pierwsze dni"
@@ -388,7 +385,6 @@ text = [
   "Kamienie teleportacyjne stoją w wielu wioskach. Kliknięcie prawym przyciskiem myszy aktywuje taki kamień.",
   "Potem z dowolnego kamienia teleportacyjnego można podróżować do każdego aktywowanego.",
 ]
-check = "Kamień teleportacyjny aktywowany"
 
 [quest.storage_travel.warp_stone]
 title = "Klejnot teleportacyjny"
@@ -1061,7 +1057,6 @@ text = [
   "Na liście waypointów (U) przycisk „Udostępnij” publikuje wybrany waypoint na czacie.",
   "Pozostali gracze dodają go do własnej mapy linkiem [Add] w tej wiadomości.",
 ]
-check = "Waypoint udostępniony"
 
 [quest.neighbors.voice_group]
 title = "Grupy głosowe"
@@ -1069,7 +1064,6 @@ text = [
   "Alt+G otwiera grupy czatu głosowego. Członkowie grupy słyszą się nawzajem z dowolnej odległości, a grupa może mieć hasło.",
   "Gracze spoza grupy normalnej nie słyszą jej członków, ale członkowie nadal słyszą ich. Grupę otwartą słyszą też gracze w pobliżu; grupa odizolowana nie słyszy nikogo innego.",
 ]
-check = "Dołączono do grupy głosowej"
 
 [quest.neighbors.present]
 title = "Zapakować prezent"
@@ -1700,7 +1694,6 @@ text = "Enderperły i płomienny proszek. Rzucone oko leci w stronę najbliższe
 [quest.the_end.stronghold]
 title = "Odnaleźć portal"
 text = "Wypełnić oczami Endera ramę portalu w komnacie portalu w twierdzy."
-check = "Portal do Endu znaleziony"
 
 [quest.the_end.enter]
 title = "To już jest koniec?"
@@ -3077,14 +3070,12 @@ text = [
   "Blood Moon: roi się od nieumarłych i nie da się spać. Harvest Moon: uprawy dają więcej plonów.",
   "Blue Moon: przynosi szczęście; zaklinanie i kowadła kosztują mniej, a doświadczenia przybywa szybciej.",
   "Super Moon: wszędzie szlamy. Blood Moon, Harvest Moon i Blue Moon mają też rzadszą wersję „super”.",
-  "Te zadania wracają: odpowiednie zadanie odhacza się za każdym razem, gdy dane wydarzenie nastąpi.",
 ]
 check = "Niebo pod obserwacją"
 
 [quest.lunar_events.blood_moon]
 title = "Przetrwać Blood Moon"
 text = "Dotrwać do rana. Można zostać w środku albo wyjść i walczyć o łupy."
-check = "Przetrwano Blood Moon"
 loot_title = "Łupy z Blood Moon"
 
 [quest.lunar_events.blood_moon_hunt]
@@ -3095,7 +3086,6 @@ loot_title = "Łupy myśliwego"
 [quest.lunar_events.super_blood_moon]
 title = "Super Blood Moon"
 text = "Jeszcze gorzej niż podczas Blood Moon. Trzeba przetrwać noc."
-check = "Przetrwano Super Blood Moon"
 loot_title = "Łupy z Super Blood Moon"
 
 [quest.lunar_events.harvest_moon]
@@ -3105,16 +3095,13 @@ loot_title = "Kosz dożynkowy"
 
 [quest.lunar_events.super_harvest_moon]
 title = "Super Harvest Moon"
-check = "Zebrano plony podczas Super Harvest Moon"
 
 [quest.lunar_events.blue_moon]
 title = "Blue Moon"
 text = "Zakląć coś, gdy na niebie jest Blue Moon: wychodzi taniej."
-check = "Zaklęto przedmiot podczas Blue Moon"
 
 [quest.lunar_events.super_blue_moon]
 title = "Super Blue Moon"
-check = "Wykorzystano Super Blue Moon"
 loot_title = "Szczęśliwe książki"
 
 [quest.lunar_events.super_moon]

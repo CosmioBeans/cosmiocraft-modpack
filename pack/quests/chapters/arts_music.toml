@@ -10,6 +10,7 @@ title = "Easel and palette"
 needs = "welcome:welcome"
 text = "Joy of Painting: a canvas goes on the easel, and with the palette in hand, the painting starts."
 items = ["xercapaint:item_easel", "xercapaint:item_palette", "xercapaint:item_canvas"]
+give = ["minecraft:red_dye*4", "minecraft:blue_dye*4"]
 
 [[quest]]
 key = "painting"
@@ -25,6 +26,7 @@ title = "A bigger canvas"
 needs = "painting"
 optional = true
 item = "xercapaint:item_canvas_large"
+give = "xercapaint:item_canvas*4"
 
 # Exposure
 [[quest]]
@@ -33,6 +35,7 @@ title = "Camera"
 needs = "welcome:welcome"
 text = "Exposure: a camera loaded with a roll of film takes pictures."
 items = ["exposure:camera", "exposure:black_and_white_film"]
+give = "exposure:black_and_white_film*2"
 
 [[quest]]
 key = "photo"
@@ -40,6 +43,7 @@ title = "Exposure"
 needs = "camera"
 text = "Any picture."
 advancement = "exposure:adventure/exposure"
+give = ["minecraft:paper*8", "minecraft:black_dye*4"]
 
 [[quest]]
 key = "print"
@@ -55,6 +59,7 @@ title = "Framed"
 needs = "print"
 text = "Photographs, hung in a frame."
 item = "exposure:photograph_frame"
+give = "minecraft:item_frame*4"
 
 [[quest]]
 key = "album"
@@ -62,6 +67,7 @@ title = "Photo album"
 needs = "print"
 optional = true
 item = "exposure:album"
+give = "minecraft:paper*8"
 
 [[quest]]
 key = "flash"
@@ -70,6 +76,7 @@ needs = "photo"
 optional = true
 text = "A picture in the dark, taken with a redstone lamp in the camera's flash slot."
 advancement = "exposure:adventure/lights_up"
+give = "exposure:black_and_white_film"
 
 [[quest]]
 key = "selfie"
@@ -78,6 +85,7 @@ needs = "photo"
 optional = true
 text = "A selfie."
 advancement = "exposure:adventure/spotlight"
+give = "exposure:color_film"
 
 [[quest]]
 key = "family_portrait"
@@ -95,6 +103,7 @@ title = "Striking up the band"
 needs = "welcome:welcome"
 text = "Immersive Melodies: using an instrument picks a melody and plays it for everyone nearby."
 item = "immersive_melodies:lute"
+give = ["minecraft:bone*4", "minecraft:copper_ingot*4"]
 
 [[quest]]
 key = "band"
@@ -112,6 +121,7 @@ title = "Etching table"
 needs = "welcome:welcome"
 text = "Etched: an etching table puts a link to a song onto a blank disc and gives it a label."
 items = ["etched:etching_table", "etched:blank_music_disc", "etched:music_label"]
+give = "etched:blank_music_disc*2"
 
 [[quest]]
 key = "own_record"
@@ -128,6 +138,7 @@ needs = "own_record"
 optional = true
 text = "Music on the move."
 item = "etched:boombox"
+give = "etched:blank_music_disc"
 
 [[quest]]
 key = "album_jukebox"
@@ -135,6 +146,7 @@ title = "Album jukebox"
 needs = "own_record"
 optional = true
 item = "etched:album_jukebox"
+give = "etched:blank_music_disc"
 
 [[quest]]
 key = "show"

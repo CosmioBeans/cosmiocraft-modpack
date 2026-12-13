@@ -9,12 +9,14 @@ title = "Proper walls"
 needs = "welcome:welcome"
 text = "Cobblestone smelts into stone, and stone crafts into stone bricks."
 item = "minecraft:stone_bricks*64"
+give = ["minecraft:clay_ball*16", "minecraft:bamboo*16"]
 
 [[quest]]
 key = "glass"
 title = "Letting the light in"
 needs = "welcome:welcome"
 item = "minecraft:glass*32"
+give = ["minecraft:iron_nugget*16", "minecraft:redstone*4"]
 
 [[quest]]
 key = "bricks"
@@ -22,12 +24,14 @@ title = "Brickwork"
 needs = "stone_bricks"
 text = "Clay from rivers and swamps, fired into bricks."
 item = "minecraft:bricks*32"
+give = ["minecraft:honeycomb*4", "minecraft:brush"]
 
 [[quest]]
 key = "lanterns"
 title = "Lanterns"
 needs = "glass"
 item = "minecraft:lantern*8"
+give = "minecraft:white_bed"
 
 [[quest]]
 key = "scaffolding"
@@ -35,6 +39,7 @@ title = "Up we go"
 needs = "stone_bricks"
 text = "Scaffolding from bamboo and string. It builds high, and breaking the bottom piece takes it all down."
 item = "minecraft:scaffolding*32"
+give = "minecraft:barrel*4"
 
 [[quest]]
 key = "copper"
@@ -42,12 +47,14 @@ title = "Copper roof"
 needs = "bricks"
 text = "Copper turns green with age. Honeycomb wax keeps its color."
 advancement = "minecraft:husbandry/wax_on"
+give = "minecraft:lightning_rod"
 
 [[quest]]
 key = "terracotta"
 title = "Glazed tiles"
 needs = "bricks"
 item = "minecraft:white_glazed_terracotta*16"
+give = "minecraft:terracotta*16"
 
 [[quest]]
 key = "exotic_wood"
@@ -58,6 +65,7 @@ text = [
   "Fir is the easiest to find, in coniferous forests.",
 ]
 item = "biomesoplenty:fir_planks*64"
+give = "minecraft:bone_meal*16"
 
 [[quest]]
 key = "bop_flowers"
@@ -65,6 +73,7 @@ title = "Flower boxes"
 needs = "exotic_wood"
 text = "Biomes O' Plenty flowers come in colors vanilla doesn't have."
 items = ["biomesoplenty:rose*4", "biomesoplenty:lavender*4", "biomesoplenty:violet*4"]
+give = "minecraft:flower_pot*4"
 
 [[quest]]
 key = "kitchen"
@@ -72,6 +81,7 @@ title = "A proper kitchen"
 needs = "bricks"
 text = "Farmer's Delight cabinets, a stove and a canvas rug."
 items = ["farmersdelight:oak_cabinet*2", "farmersdelight:stove", "farmersdelight:canvas_rug*2"]
+give = ["minecraft:wheat_seeds*8", "minecraft:carrot*8"]
 
 [[quest]]
 key = "sherds"
@@ -80,6 +90,7 @@ needs = "bricks"
 optional = true
 text = "Brushing suspicious sand or gravel turns up pottery sherds, and four sherds make a pot."
 advancement = "minecraft:adventure/craft_decorated_pot_using_only_sherds"
+give = "minecraft:brick*8"
 
 [[quest]]
 key = "chiselled_books"
@@ -88,6 +99,7 @@ needs = "glass"
 optional = true
 text = "A comparator reads a chiseled bookshelf's signal."
 advancement = "minecraft:adventure/read_power_of_chiseled_bookshelf"
+give = "minecraft:book*6"
 
 [[quest]]
 key = "home"

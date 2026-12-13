@@ -50,7 +50,6 @@ text = [
   "' tuşu sahiplenme menüsünü açar; chunk'lar doğrudan dünya haritasında (M) da sahiplenilebilir.",
   "Sahiplenilmiş chunk'larda yalnızca sahiplenen oyuncu ve grubu inşa edebilir ya da sandık açabilir.",
 ]
-check = "Üssün çevresindeki chunk'lar sahiplenildi"
 
 [quest.welcome.map]
 title = "Yön bulmak"
@@ -75,7 +74,6 @@ text = [
   "Yakındakilerle sesli sohbet: konuşmak için Z basılı tutulur, V ses menüsünü açar, N mikrofonu susturur.",
   "X'e kısaca basılınca arkadaşlar için bir nokta işaretlenir; X basılı tutulunca ping çarkı açılır.",
 ]
-check = "Bir arkadaşla konuşuldu ya da ona ping atıldı"
 
 [quest.welcome.emotes]
 title = "El sallamak"
@@ -105,7 +103,6 @@ text = [
   "Veinmine büyüsü bir kazmaya eklenir; büyü masasından, kütüphanecilerden ya da ganimetten elde edilir.",
   "Ardından tek bir cevher kırılınca bütün damar kırılır.",
 ]
-check = "Kazmada Veinmine var"
 
 [chapter.stone_age]
 title = "İlk günler"
@@ -387,7 +384,6 @@ text = [
   "Birçok köyde yoltaşı bulunur. Bir yoltaşına sağ tıklanınca etkinleşir.",
   "Ardından herhangi bir yoltaşından, etkinleştirilmiş bütün yoltaşlarına gidilebilir.",
 ]
-check = "Bir yoltaşı etkinleştirildi"
 
 [quest.storage_travel.warp_stone]
 title = "Işınlanma taşı"
@@ -1060,7 +1056,6 @@ text = [
   "İşaret listesinde (U), Share düğmesi seçilen işareti sohbete gönderir.",
   "Diğer oyuncular, mesajdaki [Add] bağlantısıyla işareti kendi haritalarına ekler.",
 ]
-check = "Bir işaret paylaşıldı"
 
 [quest.neighbors.voice_group]
 title = "Sesli sohbet grupları"
@@ -1068,7 +1063,6 @@ text = [
   "Alt+G sesli sohbet gruplarını açar. Bir grubun üyeleri birbirini her mesafeden duyar; bir grubun şifresi de olabilir.",
   "Normal bir grubun dışındaki oyuncular grubun üyelerini duyamaz, ama üyeler onları yine de duyar. Açık bir grubu yakındaki oyuncular da duyar; izole bir grup ise başka kimseyi duymaz.",
 ]
-check = "Bir sesli sohbet grubuna katılındı"
 
 [quest.neighbors.present]
 title = "Hediye paketi"
@@ -1699,7 +1693,6 @@ text = "Ender incisi ve blaze tozu. Fırlatılan göz en yakın End geçidi kale
 [quest.the_end.stronghold]
 title = "Geçidi bulmak"
 text = "Kalenin geçit odasındaki çerçeve Ender gözleriyle doldurulur."
-check = "End geçidi bulundu"
 
 [quest.the_end.enter]
 title = "Son mu?"
@@ -3076,7 +3069,6 @@ text = [
   "Blood Moon: ölümsüzler akın eder ve uyumak mümkün olmaz. Harvest Moon: ekinler daha fazla ürün verir.",
   "Blue Moon: şans yaver gider; büyüleme ve örs daha ucuza gelir, tecrübe de daha hızlı kazanılır.",
   "Super Moon: her yer balçık dolar. Blood Moon, Harvest Moon ve Blue Moon'un ayrıca daha nadir görülen birer \"Super\" sürümü vardır.",
-  "Bu görevler tekrar tekrar gelir: olay her yaşandığında ilgili görev işaretlenir.",
 ]
 check = "Gözler gökyüzünde"
 
@@ -3084,7 +3076,6 @@ check = "Gözler gökyüzünde"
 title = "Bir Blood Moon'u atlatmak"
 text = "Sabaha kadar dayanmak gerekir. İçeride kalınabilir ya da ganimet için dışarı çıkılıp savaşılabilir."
 loot_title = "Blood Moon ganimeti"
-check = "Bir Blood Moon atlatıldı"
 
 [quest.lunar_events.blood_moon_hunt]
 title = "Blood Moon avı"
@@ -3095,7 +3086,6 @@ loot_title = "Avcının ganimeti"
 title = "Super Blood Moon"
 text = "Blood Moon'dan bile beter. Geceyi atlatmak gerekir."
 loot_title = "Super Blood Moon ganimeti"
-check = "Bir Super Blood Moon atlatıldı"
 
 [quest.lunar_events.harvest_moon]
 title = "Harvest Moon"
@@ -3104,17 +3094,14 @@ loot_title = "Hasat şenliği sepeti"
 
 [quest.lunar_events.super_harvest_moon]
 title = "Super Harvest Moon"
-check = "Bir Super Harvest Moon boyunca hasat yapıldı"
 
 [quest.lunar_events.blue_moon]
 title = "Blue Moon"
 text = "Blue Moon gökteyken bir şey büyülenir: daha ucuza gelir."
-check = "Blue Moon altında büyüleme yapıldı"
 
 [quest.lunar_events.super_blue_moon]
 title = "Super Blue Moon"
 loot_title = "Şanslı kitaplar"
-check = "Bir Super Blue Moon iyi değerlendirildi"
 
 [quest.lunar_events.super_moon]
 title = "Super Moon"

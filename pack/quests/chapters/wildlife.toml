@@ -9,6 +9,7 @@ title = "Best friends forever"
 needs = "welcome:welcome"
 text = "Any animal, tamed: a wolf with bones, a cat with fish, a horse by riding it."
 advancement = "minecraft:husbandry/tame_an_animal"
+give = ["minecraft:wheat*16", "minecraft:carrot*8"]
 
 [[quest]]
 key = "net"
@@ -16,12 +17,14 @@ title = "Capture net"
 needs = "welcome:welcome"
 text = "Naturalist's capture net catches butterflies, fireflies and other small critters."
 item = "naturalist:capture_net"
+give = "minecraft:baked_potato*8"
 
 [[quest]]
 key = "butterfly"
 title = "Butterfly collector"
 needs = "net"
 item = "naturalist:butterfly"
+give = "minecraft:bone_meal*16"
 
 [[quest]]
 key = "firefly"
@@ -29,6 +32,7 @@ title = "Fireflies"
 needs = "net"
 text = "Fireflies come out at night in swamps and forests."
 item = "naturalist:firefly"
+give = "minecraft:glow_ink_sac*4"
 
 [[quest]]
 key = "snail"
@@ -36,6 +40,7 @@ title = "Slow and steady"
 needs = "welcome:welcome"
 text = "Snails come out in the rain. Their shells are left behind when they're done with them."
 item = "naturalist:snail_shell"
+give = "minecraft:lead*2"
 
 [[quest]]
 key = "deer"
@@ -43,6 +48,7 @@ title = "Antlers"
 needs = "welcome:welcome"
 text = "Deer shed their antlers in the forest."
 item = "naturalist:antler"
+give = "minecraft:cooked_mutton*8"
 
 [[quest]]
 key = "bear_honey"
@@ -50,6 +56,7 @@ title = "Sweet tooth"
 needs = "tame"
 text = "A bear, fed a honeycomb. Brown bears aren't always this friendly."
 advancement = "naturalist:husbandry/feed_bear_honeycomb"
+give = "minecraft:sweet_berries*8"
 
 [[quest]]
 key = "hippo"
@@ -57,6 +64,7 @@ title = "Hungry hippo"
 needs = "tame"
 text = "A hippo, fed a melon."
 advancement = "naturalist:husbandry/feed_hippo_melon"
+give = "minecraft:seagrass*8"
 
 [[quest]]
 key = "giraffe"
@@ -65,6 +73,7 @@ needs = "tame"
 optional = true
 text = "A giraffe ride, with a map in hand."
 advancement = "naturalist:husbandry/ride_giraffe_with_map"
+give = "minecraft:golden_carrot*4"
 
 [[quest]]
 key = "tortoise"
@@ -72,6 +81,7 @@ title = "Tortoise egg"
 needs = "tame"
 optional = true
 item = "naturalist:tortoise_egg"
+give = "minecraft:cactus*4"
 
 [[quest]]
 key = "duck"
@@ -79,6 +89,7 @@ title = "Duck egg"
 needs = "tame"
 optional = true
 item = "naturalist:duck_egg"
+give = "minecraft:wheat_seeds*16"
 
 [[quest]]
 key = "moobloom"
@@ -86,6 +97,7 @@ title = "Moobloom"
 needs = "tame"
 text = "Friends & Foes' moobloom grows buttercups on its back, and shears harvest them."
 advancement = "friendsandfoes:husbandry/shear_a_moobloom"
+give = "minecraft:wheat*16"
 
 [[quest]]
 key = "buttercup"
@@ -93,6 +105,7 @@ title = "Yellow dye"
 needs = "moobloom"
 optional = true
 advancement = "friendsandfoes:misc/yellow_dye_from_buttercup"
+give = "minecraft:honey_bottle*2"
 
 [[quest]]
 key = "beehive"
@@ -100,6 +113,7 @@ title = "Hive of variety"
 needs = "welcome:welcome"
 text = "Friends & Foes adds beehives in every wood."
 advancement = "friendsandfoes:husbandry/beehive"
+give = "minecraft:campfire"
 
 [[quest]]
 key = "copper_golem"
@@ -107,6 +121,7 @@ title = "Copper golem"
 needs = "welcome:welcome"
 text = "A carved pumpkin on a copper block, with a lightning rod on top. It goes around pressing copper buttons."
 advancement = "friendsandfoes:adventure/summon_copper_golem"
+give = "minecraft:honeycomb*3"
 
 [[quest]]
 key = "glare"
@@ -114,6 +129,7 @@ title = "Glare"
 needs = "tame"
 text = "Glares live in lush caves and point out dark spots. Glow berries tame one."
 advancement = "friendsandfoes:husbandry/tame_a_glare"
+give = "minecraft:torch*16"
 
 [[quest]]
 key = "rascal"
@@ -121,6 +137,8 @@ title = "Hide and seek"
 needs = "welcome:welcome"
 text = "A rascal hides in mineshafts and wants to play. It has to be found three times."
 advancement = "friendsandfoes:adventure/complete_hide_and_seek_game"
+loot = "cosmiocraft:chests/quest_bag_common"
+loot_title = "Small supply bag"
 
 [[quest]]
 key = "crab_claw"
@@ -128,6 +146,7 @@ title = "Long reach"
 needs = "welcome:welcome"
 text = "Crabs on the beach drop claws that extend reach."
 item = "friendsandfoes:crab_claw"
+give = "minecraft:cooked_cod*8"
 
 [[quest]]
 key = "penguin"
@@ -135,6 +154,7 @@ title = "Penguins"
 needs = "welcome:welcome"
 optional = true
 item = "friendsandfoes:penguin_feather"
+give = "minecraft:cooked_salmon*6"
 
 [[quest]]
 key = "barnacle"
@@ -143,18 +163,21 @@ needs = "welcome:welcome"
 optional = true
 text = "Barnacles lurk in the ocean and pull swimmers in."
 advancement = "friendsandfoes:adventure/kill_barnacle"
+give = "minecraft:dried_kelp*8"
 
 [[quest]]
 key = "tadpole"
 title = "Bukkit bukkit"
 needs = "welcome:welcome"
 advancement = "minecraft:husbandry/tadpole_in_a_bucket"
+give = ["minecraft:water_bucket", "minecraft:slime_ball*4"]
 
 [[quest]]
 key = "axolotl"
 title = "The cutest predator"
 needs = "tadpole"
 advancement = "minecraft:husbandry/axolotl_in_a_bucket"
+give = "minecraft:tropical_fish_bucket"
 
 [[quest]]
 key = "froglights"
@@ -163,6 +186,7 @@ needs = "tadpole"
 optional = true
 text = "All three froglights: frogs eat small magma cubes."
 advancement = "minecraft:husbandry/froglights"
+give = "minecraft:name_tag"
 
 [[quest]]
 key = "sniffer"
@@ -170,6 +194,7 @@ title = "Smells interesting"
 needs = "structures:trail_ruins"
 text = "Sniffer eggs come from warm ocean ruins."
 advancement = "minecraft:husbandry/obtain_sniffer_egg"
+give = "minecraft:torchflower_seeds*4"
 
 [[quest]]
 key = "allay"
@@ -177,6 +202,7 @@ title = "There's a friend in me"
 needs = "welcome:welcome"
 text = "An allay, freed from a pillager outpost or woodland mansion and given an item."
 advancement = "minecraft:husbandry/allay_deliver_item_to_player"
+give = "minecraft:amethyst_shard*4"
 
 [[quest]]
 key = "breed_all"
@@ -187,6 +213,8 @@ shape = "hexagon"
 text = "Every vanilla animal, bred."
 advancement = "minecraft:husbandry/bred_all_animals"
 xp_levels = 15
+loot = "cosmiocraft:chests/quest_bag_rare"
+loot_title = "Large supply bag"
 
 [[quest]]
 key = "pearl"
@@ -194,6 +222,7 @@ title = "Pearl diver"
 needs = "welcome:welcome"
 text = "Clams come from fishing, from drowned and from shipwreck chests. Otters crack clams open, and some hold a pearl."
 item = "crittersandcompanions:pearl"
+give = "crittersandcompanions:clam*4"
 
 [[quest]]
 key = "pearl_necklace"
@@ -201,6 +230,7 @@ title = "Pearl necklace"
 needs = "pearl"
 text = "Four pearls make a necklace: faster swimming, and drowned and guardians notice its wearer later. One more pearl raises its level, up to three."
 item = "crittersandcompanions:pearl_necklace_1"
+give = "minecraft:sea_pickle*8"
 
 [[quest]]
 key = "silk"
@@ -208,6 +238,7 @@ title = "Silk"
 needs = "welcome:welcome"
 text = "Silk cocoons hang in some forests and in lush caves. Shears cut them down for silk."
 item = "crittersandcompanions:silk"
+give = "minecraft:raw_iron*2"
 
 [[quest]]
 key = "grappling_hook"
@@ -215,6 +246,7 @@ title = "Grappling hook"
 needs = "silk"
 text = "Silk and an iron ingot make a grappling hook."
 item = "crittersandcompanions:grappling_hook"
+give = "minecraft:cooked_beef*8"
 
 [[quest]]
 key = "koi"
@@ -223,6 +255,7 @@ needs = "welcome:welcome"
 optional = true
 text = "A koi fish, caught in a water bucket."
 item = "crittersandcompanions:koi_fish_bucket"
+give = "minecraft:lily_pad*8"
 
 [[quest]]
 key = "sea_bunny"
@@ -231,3 +264,4 @@ needs = "welcome:welcome"
 optional = true
 text = "A sea bunny, caught in a water bucket. Its slime can be bottled."
 item = "crittersandcompanions:sea_bunny_bucket"
+give = "minecraft:glass_bottle*4"

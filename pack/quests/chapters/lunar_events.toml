@@ -14,7 +14,7 @@ text = [
   "Blood Moon: the undead swarm and nobody can sleep. Harvest Moon: crops give more.",
   "Blue Moon: luck is up; enchanting and anvils cost less, and XP comes faster.",
   "Super Moon: slimes everywhere. Blood, Harvest and Blue Moons each have a rarer \"super\" version too.",
-  "These quests come back: each is ticked off every time it happens.",
+  "These quests come back, and each one counts again every time its moon does.",
 ]
 check = "I'll keep an eye on the sky"
 reward = false
@@ -26,7 +26,7 @@ needs = "moon_watch"
 repeat = true
 cooldown = "1d"
 text = "Morning is the goal. Staying inside works, and so does going out to fight for the loot."
-check = "We survived a Blood Moon"
+advancement = "cosmiocraft:lunar/blood_moon"
 loot = "minecraft:chests/simple_dungeon"
 loot_title = "Blood Moon spoils"
 xp = 200
@@ -50,7 +50,7 @@ needs = "blood_moon"
 repeat = true
 cooldown = "2d"
 text = "Even worse than a Blood Moon. The whole night, survived."
-check = "We survived a Super Blood Moon"
+advancement = "cosmiocraft:lunar/super_blood_moon"
 loot = "minecraft:chests/ancient_city"
 loot_title = "Super Blood Moon spoils"
 xp_levels = 10
@@ -74,7 +74,8 @@ title = "Super Harvest Moon"
 needs = "harvest_moon"
 repeat = true
 cooldown = "2d"
-check = "We farmed through a Super Harvest Moon"
+text = "The whole night of a Super Harvest Moon, through to morning: crops give even more."
+advancement = "cosmiocraft:lunar/super_harvest_moon"
 give = "minecraft:golden_carrot*16"
 xp_levels = 5
 
@@ -85,7 +86,7 @@ needs = "moon_watch"
 repeat = true
 cooldown = "1d"
 text = "Anything enchanted while the Blue Moon is up: it's cheaper."
-check = "I enchanted under a Blue Moon"
+advancement = "cosmiocraft:lunar/blue_moon"
 give = "minecraft:lapis_lazuli*16"
 xp_levels = 5
 
@@ -95,7 +96,8 @@ title = "Super Blue Moon"
 needs = "blue_moon"
 repeat = true
 cooldown = "2d"
-check = "I made the most of a Super Blue Moon"
+text = "Anything enchanted while the Super Blue Moon is up: the cheapest enchanting there is."
+advancement = "cosmiocraft:lunar/super_blue_moon"
 loot = "minecraft:chests/stronghold_library"
 loot_title = "Lucky books"
 xp_levels = 10

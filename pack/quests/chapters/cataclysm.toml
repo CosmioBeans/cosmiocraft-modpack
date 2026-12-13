@@ -14,6 +14,8 @@ text = [
   "Each arena has an eye that flies toward it, like an eye of ender. JEI shows how to make them.",
 ]
 advancement = "cataclysm:root"
+give = "minecraft:golden_apple*2"
+xp_levels = 5
 
 [[quest]]
 key = "black_steel"
@@ -21,12 +23,14 @@ title = "Black steel"
 needs = "start"
 text = "The first Cataclysm metal, for tools and a shield."
 item = "cataclysm:black_steel_ingot*4"
+give = "minecraft:diamond*2"
 
 [[quest]]
 key = "ender_golem"
 title = "Ender golem"
 needs = "start"
 advancement = "cataclysm:kill_ender_golem"
+give = "minecraft:ender_pearl*2"
 
 [[quest]]
 key = "find_citadel"
@@ -34,6 +38,7 @@ title = "Ruined citadel"
 needs = ["start", "the_end:enter"]
 text = "A ruined citadel in the outer End."
 advancement = "cataclysm:find_ruined_citadel"
+give = ["minecraft:golden_apple*2", "minecraft:ender_pearl*2"]
 
 [[quest]]
 key = "ender_guardian"
@@ -51,6 +56,7 @@ title = "The Soul Forge"
 needs = ["start", "nether:enter"]
 text = "A forge in the Nether, and something huge working it."
 advancement = "cataclysm:find_soul_black_smith"
+give = ["minecraft:golden_apple*2", "minecraft:magma_cream*3"]
 
 [[quest]]
 key = "monstrosity"
@@ -67,12 +73,14 @@ key = "find_arena"
 title = "Burning arena"
 needs = ["start", "nether:enter"]
 advancement = "cataclysm:find_burning_arena"
+give = ["minecraft:magma_cream*3", "minecraft:golden_carrot*8"]
 
 [[quest]]
 key = "revenant"
 title = "Ignited revenant"
 needs = "find_arena"
 advancement = "cataclysm:kill_revenant"
+give = "minecraft:magma_cream*3"
 
 [[quest]]
 key = "ignis"
@@ -82,18 +90,22 @@ shape = "hexagon"
 text = "A flaming knight. Ignis drops ignitium."
 advancement = "cataclysm:kill_ignis"
 xp_levels = 20
+loot = "cosmiocraft:chests/quest_bag_epic"
+loot_title = "Treasure bag"
 
 [[quest]]
 key = "ignitium"
 title = "Ignitium"
 needs = "ignis"
 item = "cataclysm:ignitium_ingot"
+give = "minecraft:diamond*2"
 
 [[quest]]
 key = "find_factory"
 title = "Ancient factory"
 needs = "start"
 advancement = "cataclysm:find_ancient_factory"
+give = ["minecraft:golden_apple*2", "minecraft:milk_bucket"]
 
 [[quest]]
 key = "harbinger"
@@ -102,6 +114,8 @@ needs = "find_factory"
 shape = "hexagon"
 advancement = "cataclysm:kill_harbinger"
 xp_levels = 20
+loot = "cosmiocraft:chests/quest_bag_epic"
+loot_title = "Treasure bag"
 
 [[quest]]
 key = "find_sunken_city"
@@ -109,12 +123,14 @@ title = "Sunken city"
 needs = "start"
 text = "A city at the bottom of the ocean. Water breathing is a must, and a lot of it."
 advancement = "cataclysm:find_sunken_city"
+give = ["minecraft:pufferfish*3", "minecraft:golden_carrot*8"]
 
 [[quest]]
 key = "clawdian"
 title = "Clawdian"
 needs = "find_sunken_city"
 advancement = "cataclysm:kill_clawdian"
+give = "minecraft:golden_carrot*8"
 
 [[quest]]
 key = "leviathan"
@@ -123,12 +139,15 @@ needs = "find_sunken_city"
 shape = "hexagon"
 advancement = "cataclysm:kill_leviathan"
 xp_levels = 20
+loot = "cosmiocraft:chests/quest_bag_epic"
+loot_title = "Treasure bag"
 
 [[quest]]
 key = "find_pyramid"
 title = "Cursed pyramid"
 needs = "start"
 advancement = "cataclysm:find_cursed_pyramid"
+give = ["minecraft:golden_apple*2", "minecraft:arrow*16"]
 
 [[quest]]
 key = "remnant"
@@ -145,6 +164,7 @@ key = "find_prison"
 title = "Frosted prison"
 needs = "start"
 advancement = "cataclysm:find_frosted_prison"
+give = ["minecraft:golden_apple*2", "minecraft:spectral_arrow*16"]
 
 [[quest]]
 key = "maledictus"
@@ -161,6 +181,7 @@ key = "find_acropolis"
 title = "Acropolis"
 needs = "start"
 advancement = "cataclysm:find_acropolis"
+give = ["minecraft:golden_apple*2", "minecraft:pufferfish*3"]
 
 [[quest]]
 key = "scylla"

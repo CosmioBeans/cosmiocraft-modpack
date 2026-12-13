@@ -19,12 +19,14 @@ title = "A terrible fortress"
 needs = "enter"
 text = "YUNG's Better Nether Fortresses: bigger, darker and full of blazes and wither skeletons."
 structure = "betterfortresses:fortress"
+give = ["minecraft:snowball*16", "minecraft:cooked_porkchop*8"]
 
 [[quest]]
 key = "blaze_rod"
 title = "Into fire"
 needs = "fortress"
 advancement = "minecraft:nether/obtain_blaze_rod"
+give = ["minecraft:nether_wart*4", "minecraft:magma_cream*2"]
 
 [[quest]]
 key = "brew"
@@ -32,12 +34,14 @@ title = "Local brewery"
 needs = "blaze_rod"
 text = "A brewing stand needs a blaze rod; blaze powder fuels it."
 advancement = "minecraft:nether/brew_potion"
+give = "minecraft:glass_bottle*6"
 
 [[quest]]
 key = "wither_skull"
 title = "Spooky scary skeleton"
 needs = "fortress"
 advancement = "minecraft:nether/get_wither_skull"
+give = "minecraft:soul_sand*4"
 
 [[quest]]
 key = "bastion"
@@ -45,6 +49,7 @@ title = "Those were the days"
 needs = "enter"
 text = "Bastion remnants are piglin strongholds, where something gold is worth wearing."
 advancement = "minecraft:nether/find_bastion"
+give = "minecraft:golden_helmet"
 
 [[quest]]
 key = "barter"
@@ -52,12 +57,14 @@ title = "Oh shiny"
 needs = "bastion"
 text = "A piglin, distracted with gold."
 advancement = "minecraft:nether/distract_piglin"
+give = "minecraft:spectral_arrow*8"
 
 [[quest]]
 key = "loot_bastion"
 title = "War pigs"
 needs = "bastion"
 advancement = "minecraft:nether/loot_bastion"
+give = "minecraft:soul_torch*16"
 
 [[quest]]
 key = "strider"
@@ -66,6 +73,7 @@ needs = "enter"
 optional = true
 text = "A strider ride, steered with a warped fungus on a stick."
 advancement = "minecraft:nether/ride_strider"
+give = "minecraft:warped_fungus*8"
 
 [[quest]]
 key = "debris"
@@ -73,6 +81,7 @@ title = "Hidden in the depths"
 needs = "enter"
 text = "Ancient debris sits low in the Nether, around Y 15. Beds explode here; that can help."
 advancement = "minecraft:nether/obtain_ancient_debris"
+give = ["minecraft:tnt*4", "minecraft:gold_ingot*4"]
 
 [[quest]]
 key = "netherite"
@@ -92,6 +101,7 @@ needs = "enter"
 optional = true
 text = "A respawn anchor charged with glowstone sets the respawn point in the Nether."
 advancement = "minecraft:nether/charge_respawn_anchor"
+give = "minecraft:soul_lantern*4"
 
 [[quest]]
 key = "keep"
@@ -99,18 +109,21 @@ title = "Nether keep"
 needs = "enter"
 text = "Dungeons and Taverns builds keeps, ports, donjons and skeleton towers in the Nether."
 advancement = "nova_structures:nether/find_keep"
+give = ["minecraft:arrow*16", "minecraft:cooked_beef*8"]
 
 [[quest]]
 key = "port"
 title = "Nether port"
 needs = "keep"
 advancement = "nova_structures:nether/find_port"
+give = "minecraft:magma_cream*2"
 
 [[quest]]
 key = "donjon"
 title = "Piglin donjon"
 needs = "keep"
 advancement = "nova_structures:nether/find_donjon"
+give = "minecraft:gold_ingot*4"
 
 [[quest]]
 key = "skeleton_tower"
@@ -118,6 +131,7 @@ title = "Skeleton tower"
 needs = "keep"
 optional = true
 advancement = "nova_structures:nether/find_skeleton_tower"
+give = "minecraft:arrow*16"
 
 [[quest]]
 key = "hamlet"
@@ -125,6 +139,7 @@ title = "Nether hamlet"
 needs = "keep"
 optional = true
 advancement = "nova_structures:nether/find_hamlet"
+give = "minecraft:baked_potato*8"
 
 [[quest]]
 key = "citadel"
@@ -132,12 +147,14 @@ title = "Wildfire's citadel"
 needs = "fortress"
 text = "Friends & Foes: a citadel in the Nether, guarded by the Wildfire and its shields."
 advancement = "friendsandfoes:nether/find_citadel"
+give = "minecraft:golden_apple*2"
 
 [[quest]]
 key = "wildfire"
 title = "Wildfire"
 needs = "citadel"
 advancement = "friendsandfoes:nether/kill_wildfire"
+give = "minecraft:cooked_mutton*8"
 
 [[quest]]
 key = "wildfire_crown"
@@ -153,6 +170,7 @@ title = "Strange Nether"
 needs = "enter"
 text = "Biomes O' Plenty grows new Nether biomes too, like the visceral heap and the crystalline chasm."
 biome = "biomesoplenty:crystalline_chasm"
+give = "minecraft:golden_carrot*6"
 
 [[quest]]
 key = "explore_nether"
@@ -161,6 +179,8 @@ needs = ["bastion", "fortress", "bop_nether"]
 optional = true
 text = "A visit to every vanilla Nether biome."
 advancement = "minecraft:nether/explore_nether"
+loot = "cosmiocraft:chests/quest_bag_uncommon"
+loot_title = "Supply bag"
 
 [[quest]]
 key = "summon_wither"
@@ -168,6 +188,7 @@ title = "Withering heights"
 needs = "wither_skull"
 text = "Three wither skulls on soul sand. Best done far from home, ideally underground."
 advancement = "minecraft:nether/summon_wither"
+give = ["minecraft:milk_bucket", "minecraft:golden_apple*2"]
 
 [[quest]]
 key = "kill_wither"
@@ -185,6 +206,7 @@ key = "beacon"
 title = "Bringing home the beacon"
 needs = "kill_wither"
 advancement = "minecraft:nether/create_beacon"
+give = "minecraft:iron_ingot*8"
 
 [[quest]]
 key = "full_beacon"

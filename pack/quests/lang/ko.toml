@@ -50,7 +50,6 @@ text = [
   "' 키로 클레임 메뉴를 열거나, 월드 맵(M)에서 바로 청크를 클레임한다.",
   "클레임한 청크에서는 그 주인과 파티만 건축하거나 상자를 열 수 있다.",
 ]
-check = "기지 주변 청크 클레임 완료"
 
 [quest.welcome.map]
 title = "길 찾기"
@@ -75,7 +74,6 @@ text = [
   "근거리 음성 채팅: Z를 누르고 있으면 말하고, V는 음성 채팅 메뉴를 열고, N은 마이크를 음소거한다.",
   "X를 짧게 누르면 친구들에게 한 지점을 핑으로 알리고, X를 누르고 있으면 핑 휠이 열린다.",
 ]
-check = "친구와 대화하거나 핑을 보냄"
 
 [quest.welcome.emotes]
 title = "손 흔들기"
@@ -105,7 +103,6 @@ text = [
   "곡괭이에 Veinmine 마법을 부여한다. 마법 부여대, 사서, 전리품에서 얻을 수 있다.",
   "그러면 광석 하나를 캘 때 광맥 전체가 함께 캐진다.",
 ]
-check = "곡괭이에 Veinmine 부여 완료"
 
 [chapter.stone_age]
 title = "첫 나날"
@@ -387,7 +384,6 @@ text = [
   "전송석은 여러 마을에 서 있다. 우클릭하면 활성화된다.",
   "그 뒤로는 어느 전송석에서든 활성화한 모든 전송석으로 이동할 수 있다.",
 ]
-check = "전송석 활성화 완료"
 
 [quest.storage_travel.warp_stone]
 title = "휴대용 전송석"
@@ -1060,7 +1056,6 @@ text = [
   "웨이포인트 목록(U)의 공유 버튼은 선택한 웨이포인트를 채팅에 올린다.",
   "다른 플레이어는 메시지의 [Add] 링크로 그 웨이포인트를 자기 지도에 추가한다.",
 ]
-check = "웨이포인트 공유 완료"
 
 [quest.neighbors.voice_group]
 title = "음성 채팅 그룹"
@@ -1068,7 +1063,6 @@ text = [
   "Alt+G는 음성 채팅 그룹을 연다. 그룹 구성원은 거리에 상관없이 서로의 목소리를 듣고, 그룹에는 암호를 걸 수 있다.",
   "일반 그룹 밖의 플레이어는 구성원의 목소리를 듣지 못하지만, 구성원은 그들의 목소리를 계속 듣는다. 열린 그룹은 근처 플레이어에게도 들리고, 격리된 그룹은 다른 누구의 목소리도 듣지 못한다.",
 ]
-check = "음성 채팅 그룹에 가입함"
 
 [quest.neighbors.present]
 title = "선물 포장"
@@ -1699,7 +1693,6 @@ text = "엔더 진주와 블레이즈 가루로 만든다. 던지면 가장 가�
 [quest.the_end.stronghold]
 title = "차원문 찾기"
 text = "요새의 차원문 방에 있는 엔드 차원문 틀을 엔더의 눈으로 채운다."
-check = "엔드 차원문 발견"
 
 [quest.the_end.enter]
 title = "이걸로 끝이야?"
@@ -3076,14 +3069,12 @@ text = [
   "Blood Moon: 언데드가 떼로 몰려오고 잠을 잘 수 없다. Harvest Moon: 작물을 더 많이 거둔다.",
   "Blue Moon: 운이 좋아진다. 마법 부여와 모루 비용이 줄고, 경험치가 더 빨리 쌓인다.",
   "Super Moon: 어디에나 슬라임이 나타난다. 그리고 Blood Moon, Harvest Moon, Blue Moon에는 더 드물게 찾아오는 “Super” 버전이 있다.",
-  "이 퀘스트들은 다시 돌아온다. 이벤트가 일어날 때마다 하나씩 완료한다.",
 ]
 check = "하늘을 지켜보는 중"
 
 [quest.lunar_events.blood_moon]
 title = "Blood Moon에서 살아남기"
 text = "아침까지 버틴다. 안에 머물러도 되고, 밖으로 나가 전리품을 노리고 싸워도 된다."
-check = "Blood Moon에서 살아남음"
 loot_title = "Blood Moon 전리품"
 
 [quest.lunar_events.blood_moon_hunt]
@@ -3094,7 +3085,6 @@ loot_title = "사냥꾼의 전리품"
 [quest.lunar_events.super_blood_moon]
 title = "Super Blood Moon"
 text = "Blood Moon보다 더 지독하다. 밤을 버텨 낸다."
-check = "Super Blood Moon에서 살아남음"
 loot_title = "Super Blood Moon 전리품"
 
 [quest.lunar_events.harvest_moon]
@@ -3104,16 +3094,13 @@ loot_title = "추수 축제 바구니"
 
 [quest.lunar_events.super_harvest_moon]
 title = "Super Harvest Moon"
-check = "Super Harvest Moon 동안 농사를 지음"
 
 [quest.lunar_events.blue_moon]
 title = "Blue Moon"
 text = "Blue Moon이 떠 있는 동안 무언가에 마법을 부여한다. 비용이 더 적게 든다."
-check = "Blue Moon 아래에서 마법 부여함"
 
 [quest.lunar_events.super_blue_moon]
 title = "Super Blue Moon"
-check = "Super Blue Moon을 알차게 활용함"
 loot_title = "행운의 책"
 
 [quest.lunar_events.super_moon]

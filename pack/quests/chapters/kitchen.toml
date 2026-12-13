@@ -13,6 +13,7 @@ text = [
   "They turn up growing wild, and farm like any other crop.",
 ]
 items = ["culturaldelights:corn_cob", "culturaldelights:cucumber", "culturaldelights:eggplant"]
+give = ["culturaldelights:avocado_sapling", "culturaldelights:salt*4"]
 
 [[quest]]
 key = "cd_avocado"
@@ -20,6 +21,7 @@ title = "Avocado toast"
 needs = "cd_crops"
 text = "Avocados grow on trees. R on the toast in JEI shows the recipe."
 item = "culturaldelights:avocado_toast"
+give = "culturaldelights:lemon_sapling"
 
 [[quest]]
 key = "cd_dishes"
@@ -35,6 +37,7 @@ title = "In a pickle"
 needs = "cd_crops"
 text = "Cucumbers ferment into pickles. JEI shows how."
 item = "culturaldelights:pickle*4"
+give = "minecraft:pointed_dripstone*4"
 
 [[quest]]
 key = "cd_salt"
@@ -43,6 +46,7 @@ needs = "cd_pickle"
 optional = true
 text = "A salt farm: water, a salt block and pointed dripstone grow salt spikes again and again."
 advancement = "culturaldelights:main/salt"
+give = "culturaldelights:pickled_egg*4"
 
 [[quest]]
 key = "cd_beanstalk"
@@ -60,6 +64,7 @@ title = "Squid rings"
 needs = "farming_food:cooking_pot"
 text = "With Ocean's Delight, squid drop tentacles. The cooking pot turns them into squid rings."
 item = "oceansdelight:squid_rings*4"
+give = ["farmersdelight:tomato*4", "farmersdelight:onion*2"]
 
 [[quest]]
 key = "od_guardian"
@@ -84,6 +89,7 @@ title = "What's for dinner?"
 needs = "farming_food:bread"
 text = "Cooking for Blockheads I: shows the food the ingredients on hand can make right now."
 item = "cookingforblockheads:recipe_book"
+give = "minecraft:diamond*2"
 
 [[quest]]
 key = "cfb_table"
@@ -91,24 +97,28 @@ title = "Cooking table"
 needs = "cfb_book"
 text = "The cooking table is the heart of a kitchen: it cooks from the ingredients in every fridge, counter and cabinet joined to it."
 item = "cookingforblockheads:cooking_table"
+give = "minecraft:iron_ingot*8"
 
 [[quest]]
 key = "cfb_fridge"
 title = "Fridge"
 needs = "cfb_table"
 item = "cookingforblockheads:white_fridge"
+give = "cookingforblockheads:milk_jar"
 
 [[quest]]
 key = "cfb_oven"
 title = "Oven"
 needs = "cfb_table"
 item = "cookingforblockheads:white_oven"
+give = "cookingforblockheads:counter*4"
 
 [[quest]]
 key = "cfb_sink"
 title = "Kitchen sink"
 needs = "cfb_table"
 item = "cookingforblockheads:sink"
+give = "cookingforblockheads:white_kitchen_floor*16"
 
 [[quest]]
 key = "cfb_cow"
@@ -136,6 +146,7 @@ title = "Wild harvest"
 needs = "farming_food:seeds"
 text = "Wild grape bushes grow in several biomes. Picking one gives grape seeds."
 advancement = "vinery:main/wild_harvest"
+give = ["vinery:grapevine_stem*4", "minecraft:apple*8"]
 
 [[quest]]
 key = "vin_stem"
@@ -143,6 +154,7 @@ title = "Sowing the future"
 needs = "vin_seeds"
 text = "Grape seeds planted on grapevine stems give a bigger harvest."
 advancement = "vinery:main/sowing_the_future"
+give = ["minecraft:oak_planks*8", "vinery:oak_lattice*4"]
 
 [[quest]]
 key = "vin_pot"
@@ -150,6 +162,7 @@ title = "Juiced up"
 needs = "vin_stem"
 text = "Grapes go into a grapevine pot to make juice. This quest wants one placed."
 advancement = "vinery:main/juice_it_up"
+give = "vinery:wine_bottle*4"
 
 [[quest]]
 key = "vin_juice"
@@ -157,6 +170,7 @@ title = "Juicy success"
 needs = "vin_pot"
 text = "Any grape juice will do."
 advancement = "vinery:main/juicy_success"
+give = "minecraft:barrel"
 
 [[quest]]
 key = "vin_barrel"
@@ -164,6 +178,7 @@ title = "The magic of the barrel"
 needs = "vin_juice"
 text = "Juice becomes wine in a fermentation barrel. This quest wants one placed."
 advancement = "vinery:main/the_magic_of_the_barrel"
+give = ["minecraft:sugar*8", "vinery:wine_bottle*4"]
 
 [[quest]]
 key = "vin_wine"
@@ -182,6 +197,7 @@ title = "Apple press"
 needs = "vin_seeds"
 text = "An apple press turns apples into apple mash."
 advancement = "vinery:main/mashy_success"
+give = "vinery:apple_tree_sapling"
 
 [[quest]]
 key = "vin_lattice"
@@ -190,6 +206,7 @@ needs = "vin_stem"
 optional = true
 text = "Jungle grapes climb lattices. This quest wants some grown on an oak lattice."
 advancement = "vinery:main/overgrown_lattices"
+give = "vinery:straw_hat"
 
 [[quest]]
 key = "vin_cherry"
@@ -198,6 +215,7 @@ needs = "vin_seeds"
 optional = true
 text = "A harvested cherry."
 advancement = "vinery:main/cherry_picker"
+give = "vinery:dark_cherry_sapling"
 
 [[quest]]
 key = "vin_all_grapes"
@@ -218,6 +236,7 @@ text = [
   "Iron ingots, planks and a honeycomb.",
 ]
 advancement = "brewinandchewin:main/place_keg"
+give = ["brewinandchewin:tankard*4", "minecraft:brown_mushroom*4"]
 
 [[quest]]
 key = "bnc_beer"
@@ -225,6 +244,7 @@ title = "Beer"
 needs = "bnc_keg"
 text = "Wheat, wheat seeds and a brown mushroom in a keg of water. A bucket's worth fills four tankards."
 item = "brewinandchewin:beer"
+give = "brewinandchewin:tankard*8"
 
 [[quest]]
 key = "bnc_temperature"
@@ -235,6 +255,7 @@ text = [
   "Each keg recipe shows the temperature it needs.",
 ]
 advancement = "brewinandchewin:main/place_temperature_block_near_keg"
+give = "minecraft:honeycomb*4"
 
 [[quest]]
 key = "bnc_cheese"
@@ -245,6 +266,7 @@ text = [
   "The keg pours it onto a honeycomb as an unripe wheel, which ripens once placed. A knife cuts a ripe wheel into four wedges.",
 ]
 item = "brewinandchewin:flaxen_cheese_wheel"
+give = ["minecraft:nether_wart*4", "minecraft:crimson_fungus*4"]
 
 [[quest]]
 key = "bnc_fondue"
@@ -255,6 +277,7 @@ text = [
   "A ripe scarlet wheel, tomato sauce, a potato, milk, ham and bread go into the cooking pot, with a cauldron in place of a bowl.",
 ]
 advancement = "brewinandchewin:main/cook_fiery_fondue"
+give = ["minecraft:sugar*8", "minecraft:glass_bottle*4"]
 
 [[quest]]
 key = "bnc_chef"
@@ -264,6 +287,8 @@ shape = "hexagon"
 text = "Every Brewin' and Chewin' meal, eaten: the preserves, the fermented foods, the cheese dishes, pizza and fondue."
 advancement = "brewinandchewin:main/chef_of_the_ages"
 xp = 200
+loot = "cosmiocraft:chests/quest_bag_rare"
+loot_title = "Large supply bag"
 
 [[quest]]
 key = "bnc_drinks"
@@ -272,6 +297,7 @@ needs = "bnc_beer"
 optional = true
 text = "A taste of fourteen of the keg's fermented drinks: all but rice wine and kombucha. Some need Nether or ocean ingredients."
 advancement = "brewinandchewin:main/crafting_problem"
+give = "brewinandchewin:coaster*4"
 
 # Rustic Delight
 [[quest]]
@@ -283,6 +309,7 @@ text = [
   "Coffee with milk, honey, syrup or pumpkin clears one effect.",
 ]
 item = "rusticdelight:coffee"
+give = "rusticdelight:coffee_cookie*4"
 
 [[quest]]
 key = "rd_fried"
@@ -293,6 +320,7 @@ text = [
   "Cooking oil, batter, raw chicken and an onion make fried chicken.",
 ]
 item = "rusticdelight:fried_chicken"
+give = "minecraft:sugar*8"
 
 [[quest]]
 key = "rd_pancakes"
@@ -301,6 +329,7 @@ needs = "rd_fried"
 optional = true
 text = "Batter, syrup and four sugar in the cooking pot make a stack of pancakes. Syrup is an apple or a beetroot cooked with sugar."
 advancement = "rusticdelight:main/pancakes"
+give = "minecraft:honey_bottle*4"
 
 [[quest]]
 key = "rd_medley"
@@ -313,6 +342,8 @@ text = [
 ]
 advancement = "rusticdelight:main/bell_pepper_medley"
 xp = 150
+loot = "cosmiocraft:chests/quest_bag_rare"
+loot_title = "Large supply bag"
 
 # My Nether's Delight
 [[quest]]
@@ -321,6 +352,7 @@ title = "Hoglin loin"
 needs = "nether:enter"
 text = "My Nether's Delight: hoglins drop hoglin loins instead of porkchops. Killed with a knife, a hoglin can also drop its hide."
 item = "mynethersdelight:hoglin_loin"
+give = ["minecraft:potato*4", "minecraft:carrot*4"]
 
 [[quest]]
 key = "mnd_pepper"
@@ -328,6 +360,7 @@ title = "Bullet peppers"
 needs = "nether:enter"
 text = "Powdery cane grows in crimson forests and drops bullet peppers. A knife on a cutting board grinds them into pepper powder."
 item = "mynethersdelight:bullet_pepper"
+give = "farmersdelight:iron_knife"
 
 [[quest]]
 key = "mnd_stew"
@@ -335,6 +368,7 @@ title = "Spicy hoglin stew"
 needs = ["mnd_hoglin", "mnd_pepper", "farming_food:cooking_pot"]
 text = "Hoglin loin, a potato, a carrot and a bullet pepper or pepper powder, in the cooking pot."
 item = "mynethersdelight:spicy_hoglin_stew"
+give = "farmersdelight:ham*4"
 
 [[quest]]
 key = "mnd_strider"
@@ -343,6 +377,7 @@ needs = ["nether:enter", "farming_food:cooking_pot"]
 optional = true
 text = "Striders drop strider slices. A slice, a crimson or warped fungus, a fungus or mushroom, and roots or straw, in the cooking pot."
 item = "mynethersdelight:strider_stew"
+give = "mynethersdelight:roasted_sausage*4"
 
 [[quest]]
 key = "mnd_soil"
@@ -353,6 +388,7 @@ text = [
   "Crimson and warped fungi planted on resurgent soil grow into colonies. Shears harvest a grown colony whole.",
 ]
 item = "mynethersdelight:resurgent_soil"
+give = "minecraft:shears"
 
 [[quest]]
 key = "mnd_feast"
@@ -365,6 +401,8 @@ text = [
 ]
 item = "mynethersdelight:roast_stuffed_hoglin"
 xp = 150
+loot = "cosmiocraft:chests/quest_bag_rare"
+loot_title = "Large supply bag"
 
 # End's Delight
 [[quest]]
@@ -376,6 +414,7 @@ text = [
   "Killed with a knife, endermen can drop enderman gristle and shulkers shulker meat.",
 ]
 advancement = "ends_delight:get_knife"
+give = "minecraft:campfire"
 
 [[quest]]
 key = "ed_succulent"
@@ -383,6 +422,7 @@ title = "Chorus succulent"
 needs = "the_end:gateway"
 text = "Chorus succulent grows in the End highlands, on the outer islands."
 item = "ends_delight:chorus_succulent"
+give = ["farmersdelight:onion*4", "farmersdelight:tomato*4"]
 
 [[quest]]
 key = "ed_stove"
@@ -391,6 +431,7 @@ needs = "ed_knife"
 optional = true
 text = "End stone bricks, popped chorus fruit and a campfire. It heats a cooking pot."
 advancement = "ends_delight:the_end_chef"
+give = "ends_delight:chorus_cookie*8"
 
 [[quest]]
 key = "ed_shulker"
@@ -401,6 +442,7 @@ text = [
   "Chorus flower tea clears levitation.",
 ]
 advancement = "ends_delight:get_levitation_buff_by_consuming_dish"
+give = "ends_delight:chorus_flower_tea*2"
 
 [[quest]]
 key = "ed_dragon_leg"
@@ -411,6 +453,7 @@ text = [
   "With chorus sauce (chorus succulent and chorus fruit in the cooking pot), tomatoes, crimson and warped fungi and chorus fruit, it becomes a feast.",
 ]
 advancement = "ends_delight:get_dragon_leg_with_sauce"
+give = ["minecraft:obsidian*4", "minecraft:ghast_tear*2"]
 
 [[quest]]
 key = "ed_egg_feast"
@@ -423,3 +466,5 @@ text = [
 ]
 advancement = "ends_delight:dragon_egg_shell_feast"
 xp = 200
+loot = "cosmiocraft:chests/quest_bag_rare"
+loot_title = "Large supply bag"

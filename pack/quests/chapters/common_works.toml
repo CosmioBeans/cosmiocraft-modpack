@@ -30,6 +30,8 @@ text = [
   "A hand-in can be done again 30 minutes after its reward is claimed. Besides adding to the total, each one gives a little XP and a few fireworks.",
 ]
 check = "I've read this"
+give = "create:andesite_alloy*16"
+xp_levels = 3
 
 [[quest]]
 key = "casings"

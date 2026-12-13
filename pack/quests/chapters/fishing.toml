@@ -12,6 +12,7 @@ text = [
   "Iron is a good start.",
 ]
 item = "aquaculture:iron_fishing_rod"
+give = "minecraft:iron_ingot*8"
 
 [[quest]]
 key = "tackle_box"
@@ -19,6 +20,7 @@ title = "Tackle box"
 needs = "rod"
 text = "A rod in a tackle box takes its hook, bait, line and bobber."
 item = "aquaculture:tackle_box"
+give = "minecraft:iron_nugget*8"
 
 [[quest]]
 key = "hook"
@@ -26,6 +28,7 @@ title = "Hooked"
 needs = "tackle_box"
 text = "Each kind of hook changes how the rod fishes."
 item = "aquaculture:iron_hook"
+give = "aquaculture:gold_hook"
 
 [[quest]]
 key = "worm_farm"
@@ -33,12 +36,14 @@ title = "Worm farm"
 needs = "tackle_box"
 text = "Bait makes fish bite sooner. A worm farm turns scraps into worms."
 item = "aquaculture:worm_farm"
+give = "minecraft:wheat*16"
 
 [[quest]]
 key = "bait"
 title = "Can of worms"
 needs = "worm_farm"
 item = "aquaculture:worm*8"
+give = "aquaculture:fishing_line"
 
 [[quest]]
 key = "fillet"
@@ -46,6 +51,7 @@ title = "Fish fillets"
 needs = "rod"
 text = "A fillet knife cuts fish into fillets in a crafting grid. This quest wants them cooked."
 items = ["aquaculture:iron_fillet_knife", "aquaculture:fish_fillet_cooked*8"]
+give = "aquaculture:sushi*4"
 
 [[quest]]
 key = "river"
@@ -70,6 +76,7 @@ needs = ["river", "sea"]
 optional = true
 text = "The best catch, mounted on the wall."
 item = "aquaculture:oak_fish_mount"
+give = "minecraft:cooked_salmon*8"
 
 [[quest]]
 key = "bottle"
@@ -78,6 +85,7 @@ needs = "rod"
 optional = true
 text = "The sea sends a message now and then."
 item = "aquaculture:message_in_a_bottle"
+give = "aquaculture:bobber"
 
 [[quest]]
 key = "neptunium"

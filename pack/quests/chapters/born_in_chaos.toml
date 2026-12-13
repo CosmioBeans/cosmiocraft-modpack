@@ -13,6 +13,8 @@ text = [
   "A few of them are bosses that turn up rarely. This chapter goes through them, and through the dark metal gear made from what they drop.",
 ]
 advancement = "born_in_chaos_v1:bornin_chaos"
+give = ["minecraft:torch*16", "minecraft:arrow*16"]
+xp_levels = 3
 
 [[quest]]
 key = "dark_metal"
@@ -20,6 +22,7 @@ title = "Dark metal"
 needs = "start"
 text = "Pieces of dark metal drop from door knights, skeleton thrashers, zombie bruisers and bonescallers, and sit in dark metal deposits in Born in Chaos' structures."
 advancement = "born_in_chaos_v1:dark_metallurgy"
+give = ["minecraft:blast_furnace", "minecraft:coal*16"]
 
 [[quest]]
 key = "dark_ingot"
@@ -27,6 +30,7 @@ title = "Dark forging"
 needs = "dark_metal"
 text = "Dark metal, smelted in a blast furnace, makes dark metal ingots. Nine nuggets make one too."
 advancement = "born_in_chaos_v1:dark_forging"
+give = "born_in_chaos_v1:bone_handle"
 
 [[quest]]
 key = "dark_weapon"
@@ -34,6 +38,7 @@ title = "Dark blacksmith"
 needs = "dark_ingot"
 text = "Any dark metal weapon. Each comes with its own trick, shown with Shift on its tooltip."
 advancement = "born_in_chaos_v1:dark_blacksmith"
+give = ["minecraft:blaze_powder*4", "minecraft:nether_wart*4"]
 
 [[quest]]
 key = "dark_armor"
@@ -46,6 +51,8 @@ text = [
 ]
 advancement = "born_in_chaos_v1:chaos_knight"
 xp_levels = 10
+loot = "cosmiocraft:chests/quest_bag_rare"
+loot_title = "Large supply bag"
 
 [[quest]]
 key = "warblade"
@@ -54,6 +61,7 @@ needs = "dark_weapon"
 optional = true
 text = "The dark warblade is too heavy to swing well without a strength effect."
 advancement = "born_in_chaos_v1:my_size"
+give = "minecraft:golden_apple*2"
 
 [[quest]]
 key = "bonescaller"
@@ -61,6 +69,7 @@ title = "Junior summoner"
 needs = "start"
 text = "A bonescaller raises baby skeletons to fight for it. It goes down first."
 advancement = "born_in_chaos_v1:junior_summoner"
+give = "minecraft:golden_apple*2"
 
 [[quest]]
 key = "bonescaller_staff"
@@ -69,6 +78,7 @@ needs = "bonescaller"
 optional = true
 text = "The bonescaller staff raises baby skeletons that fight for whoever holds it."
 advancement = "born_in_chaos_v1:compact_necromancy"
+give = "minecraft:bone*16"
 
 [[quest]]
 key = "supreme_bonescaller"
@@ -78,6 +88,8 @@ shape = "hexagon"
 text = "The supreme bonescaller is far rarer than the others, and it has a second stage."
 advancement = "born_in_chaos_v1:dismantledto_bones"
 xp_levels = 10
+loot = "cosmiocraft:chests/quest_bag_rare"
+loot_title = "Large supply bag"
 
 [[quest]]
 key = "hound_leader"
@@ -85,6 +97,7 @@ title = "Big boy"
 needs = "start"
 text = "Dread hounds hunt in packs. Their leader is rarer, and bigger."
 advancement = "born_in_chaos_v1:big_boy"
+give = ["minecraft:arrow*16", "minecraft:cooked_beef*8"]
 
 [[quest]]
 key = "mother_spider"
@@ -92,6 +105,7 @@ title = "Arachnophobe's nightmare"
 needs = "start"
 text = "The mother spider calls baby spiders to its side and spits webs."
 advancement = "born_in_chaos_v1:arachnophobes_nightmare"
+give = ["minecraft:shears", "minecraft:golden_apple*2"]
 
 [[quest]]
 key = "spider_bite"
@@ -99,6 +113,7 @@ title = "Spider warlord"
 needs = "mother_spider"
 optional = true
 advancement = "born_in_chaos_v1:spider_warlord"
+give = "minecraft:string*16"
 
 [[quest]]
 key = "clown"
@@ -106,18 +121,22 @@ title = "Life turned out to be a comedy"
 needs = "start"
 text = "Zombie clowns roam at night and keep to their caravans."
 advancement = "born_in_chaos_v1:lifeturnedouttobeacomedy"
+give = "minecraft:cake"
 
 [[quest]]
 key = "demoman"
 title = "Good demoman"
 needs = "start"
 advancement = "born_in_chaos_v1:good_demoman"
+give = "minecraft:tnt*4"
 
 [[quest]]
 key = "missioner"
 title = "Dark creator"
 needs = "start"
 advancement = "born_in_chaos_v1:dark_creator"
+loot = "cosmiocraft:chests/quest_bag_common"
+loot_title = "Small supply bag"
 
 [[quest]]
 key = "exorcism"
@@ -125,6 +144,7 @@ title = "Exorcism"
 needs = "start"
 text = "The spirit of chaos possesses other monsters. A possessed monster, killed."
 advancement = "born_in_chaos_v1:exorcism"
+give = "minecraft:chorus_fruit*4"
 
 [[quest]]
 key = "lifestealer"
@@ -135,6 +155,8 @@ size = 1.25
 text = "The lifestealer drains life with its hits, and comes back in its true form."
 advancement = "born_in_chaos_v1:horror_underthe_mantle"
 xp_levels = 15
+loot = "cosmiocraft:chests/quest_bag_rare"
+loot_title = "Large supply bag"
 
 [[quest]]
 key = "dark_atrium"
@@ -143,6 +165,7 @@ needs = "lifestealer"
 optional = true
 text = "A dark atrium grants Dark Ward for an hour, which can save its holder from death."
 advancement = "born_in_chaos_v1:protectedby_darkness"
+give = "minecraft:golden_apple*2"
 
 [[quest]]
 key = "nightmare_stalker"
@@ -152,6 +175,8 @@ shape = "hexagon"
 size = 1.25
 advancement = "born_in_chaos_v1:fighting_nightmares"
 xp_levels = 15
+loot = "cosmiocraft:chests/quest_bag_rare"
+loot_title = "Large supply bag"
 
 [[quest]]
 key = "nightmare_armor"
@@ -160,6 +185,7 @@ needs = "nightmare_stalker"
 optional = true
 text = "A full set of nightmare armor, made from dark metal ingots and monster skin. Dread hounds drop the skin."
 advancement = "born_in_chaos_v1:unitywith_darknessachievement"
+give = "minecraft:golden_apple*2"
 
 [[quest]]
 key = "dark_vortex"
@@ -167,6 +193,7 @@ title = "The wind darkening"
 needs = "start"
 optional = true
 advancement = "born_in_chaos_v1:the_wind_darkening"
+give = "minecraft:golden_carrot*8"
 
 [[quest]]
 key = "glutton_fish"
@@ -175,6 +202,7 @@ needs = "start"
 optional = true
 text = "The glutton fish lives in deep oceans. Its stomach can be ripped open for what is inside."
 advancement = "born_in_chaos_v1:horrorofthe_depths"
+give = "born_in_chaos_v1:smoked_fish*8"
 
 [[quest]]
 key = "thornshell_crab"
@@ -182,6 +210,7 @@ title = "Waste recycler"
 needs = "start"
 text = "A thornshell crab, fed rotten flesh or rotten fish. Sometimes it gives a spiny shell back."
 advancement = "born_in_chaos_v1:waste_recycler"
+give = "born_in_chaos_v1:spiny_shell*2"
 
 [[quest]]
 key = "spiny_armor"
@@ -190,6 +219,7 @@ needs = "thornshell_crab"
 optional = true
 text = "A full set of spiny shell armor hurts whatever hits its wearer."
 advancement = "born_in_chaos_v1:shell_warrior"
+give = "minecraft:cooked_salmon*8"
 
 [[quest]]
 key = "transmuting_elixir"
@@ -198,6 +228,7 @@ needs = ["dark_ingot", "exorcism"]
 optional = true
 text = "The transmuting elixir turns some mobs and blocks into something else."
 advancement = "born_in_chaos_v1:transmutalogy"
+give = "minecraft:nether_wart*8"
 
 [[quest]]
 key = "sir_pumpkinhead"
@@ -206,6 +237,7 @@ needs = "start"
 optional = true
 text = "Sir Pumpkinhead only comes during Halloween, from 25 October to 5 November."
 advancement = "born_in_chaos_v1:pumpkin_sir"
+give = "minecraft:pumpkin_pie*8"
 
 [[quest]]
 key = "lord_pumpkinhead"
@@ -215,6 +247,8 @@ optional = true
 shape = "hexagon"
 advancement = "born_in_chaos_v1:pumpkin_lord"
 xp_levels = 15
+loot = "cosmiocraft:chests/quest_bag_rare"
+loot_title = "Large supply bag"
 
 [[quest]]
 key = "krampus"
@@ -223,3 +257,4 @@ needs = "start"
 optional = true
 text = "Bad deeds, such as killing baby animals, add up to naughtiness, and enough of it brings Krampus. Creepy cookies with milk lower it."
 advancement = "born_in_chaos_v1:wrong_santa"
+give = "minecraft:cookie*8"

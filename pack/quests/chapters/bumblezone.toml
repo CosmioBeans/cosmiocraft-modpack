@@ -21,6 +21,7 @@ title = "Dive bombing exit"
 needs = "enter"
 text = "Out of the Bumblezone through its floor or its ceiling."
 advancement = "the_bumblezone:teleportation/teleport_out_of_bumblezone"
+give = "minecraft:ender_pearl*2"
 
 [[quest]]
 key = "bed"
@@ -29,6 +30,7 @@ needs = "enter"
 optional = true
 text = "A bed in the Bumblezone sets the respawn point there, and doesn't explode."
 advancement = "the_bumblezone:beds/sleep_in_bed"
+give = "the_bumblezone:bee_soup*4"
 
 [[quest]]
 key = "protection"
@@ -39,6 +41,7 @@ text = [
   "Feeding bees or honeycomb brood blocks with honey or sugar water earns Protection of the Hive instead, and the bees defend their friend.",
 ]
 advancement = "the_bumblezone:effects/getting_protection"
+give = "the_bumblezone:sugar_water_bottle*8"
 
 [[quest]]
 key = "honey_permission"
@@ -46,12 +49,14 @@ title = "Only friendship"
 needs = "protection"
 text = "With Protection of the Hive, honey can be taken from filled porous honeycomb without angering anyone."
 advancement = "the_bumblezone:effects/honey_permission"
+give = "minecraft:glass_bottle*16"
 
 [[quest]]
 key = "honey_bucket"
 title = "A bucket of honey"
 needs = "enter"
 advancement = "the_bumblezone:honey_bucket/obtain_honey_bucket"
+give = ["the_bumblezone:pollen_puff*4", "minecraft:bucket*2"]
 
 [[quest]]
 key = "honey_slime"
@@ -60,6 +65,7 @@ needs = "honey_bucket"
 optional = true
 text = "A slime, infused with honey. Its honey can be harvested."
 advancement = "the_bumblezone:honey_slime/honey_slime_creation"
+give = "minecraft:slime_ball*8"
 
 [[quest]]
 key = "beehemoth"
@@ -67,6 +73,7 @@ title = "Beehemoth"
 needs = "honey_bucket"
 text = "Tamed with buckets of honey and saddled, a beehemoth is a flying mount."
 advancement = "the_bumblezone:beehemoth/tamed_beehemoth"
+give = "the_bumblezone:bee_bread*4"
 
 [[quest]]
 key = "honey_compass"
@@ -74,6 +81,7 @@ title = "Honey compass"
 needs = "honey_bucket"
 text = "A compass, a bucket of honey, honey crystal shards and a pollen puff. Used in the air of the Bumblezone, it points to a cell maze."
 advancement = "the_bumblezone:tools/craft_honey_compass"
+give = ["the_bumblezone:sugar_water_bottle*4", "minecraft:golden_carrot*8"]
 
 [[quest]]
 key = "cell_maze"
@@ -81,6 +89,7 @@ title = "Lost in the cells"
 needs = "honey_compass"
 text = "A maze of honeycomb cells. Without Protection of the Hive, its bees are not friendly."
 advancement = "the_bumblezone:structures/enter_cell_maze"
+give = "minecraft:torch*16"
 
 [[quest]]
 key = "throne_compass"
@@ -88,6 +97,7 @@ title = "Off to see the queen"
 needs = "cell_maze"
 text = "Honey cocoons in the hive's structures sometimes hold a compass that points to the Bee Queen's throne pillar."
 advancement = "the_bumblezone:tools/obtain_throne_honey_compass"
+give = "minecraft:honeycomb*16"
 
 [[quest]]
 key = "queen"
@@ -101,6 +111,8 @@ text = [
 ]
 advancement = "the_bumblezone:the_queens_desire/the_beginning"
 xp_levels = 10
+loot = "cosmiocraft:chests/quest_bag_rare"
+loot_title = "Large supply bag"
 
 [[quest]]
 key = "royal_jelly"
@@ -109,6 +121,7 @@ needs = "queen"
 optional = true
 text = "A bottle of royal jelly, from the Queen's Desire advancements."
 advancement = "the_bumblezone:honey_bucket/drink_royal_jelly_bottle"
+give = "the_bumblezone:glistering_honey_crystal*4"
 
 [[quest]]
 key = "stinger_spear"
@@ -116,6 +129,8 @@ title = "Stinger spear"
 needs = "enter"
 text = "A spear tipped with a bee stinger, found in the hive's structures. It can be thrown."
 advancement = "the_bumblezone:stinger_spear/obtain_stinger_spear"
+loot = "cosmiocraft:chests/quest_bag_common"
+loot_title = "Small supply bag"
 
 [[quest]]
 key = "bee_armor"
@@ -133,6 +148,7 @@ needs = "enter"
 optional = true
 text = "A shield of honey crystals, crafted or found. Repaired at an anvil, it grows stronger."
 advancement = "the_bumblezone:honey_crystal_shield/obtain_honey_crystal_shield"
+give = "the_bumblezone:honey_crystal_shards*8"
 
 [[quest]]
 key = "essence"
@@ -154,6 +170,7 @@ needs = "essence"
 optional = true
 text = "A Sempiternal Sanctum, entered with the Essence of the Bees."
 advancement = "the_bumblezone:structures/enter_sempiternal_sanctum"
+give = "minecraft:golden_apple*2"
 
 [[quest]]
 key = "explore"

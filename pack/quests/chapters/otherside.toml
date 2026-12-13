@@ -9,6 +9,7 @@ title = "The deep dark"
 needs = "stone_age:diamonds"
 text = "The deep dark lies far underground, usually below mountains. Sneaking pays off: the sculk is listening."
 biome = "minecraft:deep_dark"
+give = ["minecraft:white_wool*16", "minecraft:torch*16"]
 
 [[quest]]
 key = "ancient_city"
@@ -16,6 +17,7 @@ title = "Ancient city"
 needs = "deep_dark"
 text = "Ancient cities hold the best loot in the overworld, and a warden for anyone loud."
 advancement = "deeperdarker:main/find_ancient_city"
+give = ["minecraft:arrow*16", "minecraft:golden_apple*2"]
 
 [[quest]]
 key = "sneaky"
@@ -24,12 +26,14 @@ needs = "deep_dark"
 optional = true
 text = "A sculk sensor or shrieker, sneaked past without setting it off."
 advancement = "minecraft:adventure/avoid_vibration"
+give = "minecraft:golden_carrot*8"
 
 [[quest]]
 key = "echo_shards"
 title = "Echo shards"
 needs = "ancient_city"
 item = "minecraft:echo_shard*4"
+give = "minecraft:phantom_membrane*4"
 
 [[quest]]
 key = "warden"
@@ -40,12 +44,15 @@ size = 1.25
 text = "It takes the whole party and a lot of arrows. It drops the Heart of the Deep."
 advancement = "deeperdarker:main/kill_warden"
 xp_levels = 20
+loot = "cosmiocraft:chests/quest_bag_epic"
+loot_title = "Treasure bag"
 
 [[quest]]
 key = "heart"
 title = "Heart of the Deep"
 needs = "warden"
 item = "deeperdarker:heart_of_the_deep"
+give = ["minecraft:torch*16", "minecraft:golden_carrot*8"]
 
 [[quest]]
 key = "enter"
@@ -62,30 +69,35 @@ key = "echoing_forest"
 title = "Echoing forest"
 needs = "enter"
 biome = "deeperdarker:echoing_forest"
+give = "minecraft:cooked_beef*8"
 
 [[quest]]
 key = "overcast_columns"
 title = "Overcast columns"
 needs = "enter"
 biome = "deeperdarker:overcast_columns"
+give = "minecraft:torch*16"
 
 [[quest]]
 key = "blooming_caverns"
 title = "Blooming caverns"
 needs = "enter"
 biome = "deeperdarker:blooming_caverns"
+give = "minecraft:cooked_porkchop*8"
 
 [[quest]]
 key = "deeplands"
 title = "Deeplands"
 needs = "enter"
 biome = "deeperdarker:deeplands"
+give = "minecraft:golden_carrot*8"
 
 [[quest]]
 key = "explore"
 title = "Explorer of the Otherside"
 needs = ["echoing_forest", "overcast_columns", "blooming_caverns", "deeplands"]
 advancement = "deeperdarker:main/explore_otherside"
+give = "deeperdarker:sculk_gleam*8"
 
 [[quest]]
 key = "temple"
@@ -110,12 +122,14 @@ title = "Resonarium"
 needs = "enter"
 text = "Resonarium tools and armor are quieter than any other."
 item = "deeperdarker:resonarium_plate*4"
+give = "minecraft:diamond*2"
 
 [[quest]]
 key = "reinforced_shard"
 title = "Reinforced echo shard"
 needs = "echo_shards"
 advancement = "deeperdarker:main/obtain_reinforced_echo_shard"
+give = ["minecraft:echo_shard*2", "minecraft:phantom_membrane*4"]
 
 [[quest]]
 key = "transmitter"
@@ -123,12 +137,14 @@ title = "Sculk transmitter"
 needs = "reinforced_shard"
 text = "Links to a container and opens it from a distance: Alt+L."
 advancement = "deeperdarker:main/obtain_sculk_transmitter"
+give = "minecraft:barrel*4"
 
 [[quest]]
 key = "staff"
 title = "Sonorous staff"
 needs = "temple"
 advancement = "deeperdarker:main/obtain_sonorous_staff"
+give = "deeperdarker:soul_crystal*2"
 
 [[quest]]
 key = "warden_armor"
@@ -138,6 +154,8 @@ shape = "hexagon"
 text = "Warden armor, upgraded from netherite with a warden upgrade template."
 advancement = "deeperdarker:main/warden_armor"
 xp_levels = 20
+loot = "cosmiocraft:chests/quest_bag_epic"
+loot_title = "Treasure bag"
 
 [[quest]]
 key = "warden_portrait"
@@ -146,6 +164,7 @@ needs = ["enter", "arts_music:photo"]
 optional = true
 text = "A photograph of a warden in the Otherside, with the warden in the frame. A long way off is close enough."
 advancement = "cosmiocraft:survey/warden"
+give = "exposure:black_and_white_film"
 
 [[quest]]
 key = "soul_elytra"
@@ -154,6 +173,7 @@ needs = "sculk_mobs"
 optional = true
 text = "An elytra with a boost of its own, on J."
 item = "deeperdarker:soul_elytra"
+give = "minecraft:golden_apple*2"
 
 [[quest]]
 key = "anglerfish"
@@ -161,6 +181,7 @@ title = "Strange catch"
 needs = "enter"
 optional = true
 item = "deeperdarker:cooked_angler_fish*4"
+give = "minecraft:fishing_rod"
 
 [[quest]]
 key = "soundproof"
@@ -169,3 +190,4 @@ needs = "enter"
 optional = true
 text = "Soundproof glass stops sound and vibrations getting through."
 item = "deeperdarker:soundproof_glass*16"
+give = "deeperdarker:gloomslate_bricks*16"

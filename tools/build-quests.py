@@ -172,6 +172,16 @@ def seconds(text):
     return int(m.group(1)) * {"s": 1, "m": 60, "h": 3600, "d": 86400}[m.group(2)]
 
 
+# A repeatable quest may need one of the CosmioCraft mod's own advancements: when such a quest completes, the mod
+# revokes the advancement from the party's members online, so the next time counts again (an advancement task only
+# asks whether the advancement is done, and any other advancement would complete the quest again at once).
+OWN_ADVANCEMENTS = "cosmiocraft:"
+
+
+def own_advancement(task):
+    return task.kind == "advancement" and str(task.value).startswith(OWN_ADVANCEMENTS)
+
+
 class Task:
     def __init__(self, kind, value, count=1, title=None, consume=False, team=False):
         self.kind, self.value, self.count, self.title, self.consume = kind, value, count, title, consume
@@ -512,8 +522,9 @@ def read_quest(chapter, data, problems):
         problems.add(w, "team_stage without has_stage")
     if not q.tasks:
         problems.add(w, "has no task (item, kill, advancement, structure, biome, dimension, check, stat or has_stage)")
-    if q.repeat and not any(t.kind in ("item", "kill", "checkmark", "stat") for t in q.tasks):
-        problems.add(w, "a repeatable quest needs a task that can be done again (item, kill, check or stat)")
+    if q.repeat and not any(t.kind in ("item", "kill", "checkmark", "stat") or own_advancement(t) for t in q.tasks):
+        problems.add(w, "a repeatable quest needs a task that can be done again (item, kill, check, stat or one of "
+                        "the CosmioCraft mod's advancements)")
 
     # Rewards
     if "xp" in data:
@@ -1138,6 +1149,8 @@ TEST_BROKEN = [
     ("chapter", 'add = "works_open"', 'add = "works_open"\nremove = "x"', "either add"),
     ("chapter", "team_stage = true", "team_stage = false", "only gives it as a party stage"),
     ("chapter", 'has_stage = "works_open"', 'has_stage = "Works Open"', "is not a stage name"),
+    ("chapter", 'has_stage = "works_open"\nteam_stage = true',
+     'advancement = "minecraft:story/mine_stone"\nrepeat = true', "needs a task that can be done again"),
     ("chapter", "[[quest.command]]", "command = \"/say hi\"\n[[quest.x]]", "must be [[quest.command]] tables"),
     ("lang", "[quest.c.after]", "[quest.c.nope]", "no quest nope in chapter c"),
     ("lang", "[chapter.c]", "[chapter.nope]", "no chapter nope in the book"),

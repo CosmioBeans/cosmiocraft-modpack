@@ -50,7 +50,6 @@ text = [
   "按 ' 打开认领菜单，或直接在世界地图（M）上认领区块。",
   "在已认领的区块里，只有认领者和其队伍能建造或打开箱子。",
 ]
-check = "已认领基地周围的区块"
 
 [quest.welcome.map]
 title = "认路"
@@ -75,7 +74,6 @@ text = [
   "近距离语音聊天：按住 Z 说话，V 打开语音菜单，N 静音麦克风。",
   "轻按 X 可为朋友标记一个位置；按住 X 打开标记轮盘。",
 ]
-check = "已和朋友说过话或给朋友标记过位置"
 
 [quest.welcome.emotes]
 title = "挥手致意"
@@ -105,7 +103,6 @@ text = [
   "给镐附上连锁采矿魔咒：可从附魔台、图书管理员或战利品中获得。",
   "之后挖掉一块矿石，整条矿脉都会一起被挖掉。",
 ]
-check = "镐上已有连锁采矿"
 
 [chapter.stone_age]
 title = "最初的日子"
@@ -387,7 +384,6 @@ text = [
   "许多村庄里都立着传送石碑。右键点击即可激活。",
   "之后从任意一座传送石碑都能前往每一座已激活的传送石碑。",
 ]
-check = "已激活一座传送石碑"
 
 [quest.storage_travel.warp_stone]
 title = "传送石"
@@ -1060,7 +1056,6 @@ text = [
   "在路径点列表（U）中，“分享”按钮会把选中的路径点发到聊天栏。",
   "其他玩家用消息中的 [Add] 链接把它添加到自己的地图上。",
 ]
-check = "已分享一个路径点"
 
 [quest.neighbors.voice_group]
 title = "语音通话群组"
@@ -1068,7 +1063,6 @@ text = [
   "Alt+G 打开语音通话群组。群组成员无论相距多远都能听到彼此，群组还可以设置密码。",
   "普通群组之外的玩家听不到其成员的声音，但成员仍能听到他们。附近的玩家也能听到开放群组的声音；独立群组则听不到其他任何人。",
 ]
-check = "已加入语音通话群组"
 
 [quest.neighbors.present]
 title = "包装礼物"
@@ -1699,7 +1693,6 @@ text = "末影珍珠加烈焰粉。扔出一个，它会飞向最近的要塞。
 [quest.the_end.stronghold]
 title = "找到传送门"
 text = "用末影之眼填满要塞传送门房间里的传送门框架。"
-check = "已找到末地传送门"
 
 [quest.the_end.enter]
 title = "结束了？"
@@ -3076,14 +3069,12 @@ text = [
   "血月：亡灵生物成群出现，而且无法睡觉。丰收之月：作物产量更高。",
   "蓝月：运气变好；附魔和铁砧的花费更少，经验获取更快。",
   "超级月亮：遍地都是史莱姆。另外，血月、丰收之月和蓝月都有更稀有的“超级”版本。",
-  "这些任务会重复出现：每次事件发生时勾选一次。",
 ]
 check = "会留意夜空"
 
 [quest.lunar_events.blood_moon]
 title = "熬过血月"
 text = "撑到早晨。可以待在室内，也可以出门战斗，争夺战利品。"
-check = "已熬过一次血月"
 loot_title = "血月战利品"
 
 [quest.lunar_events.blood_moon_hunt]
@@ -3094,7 +3085,6 @@ loot_title = "猎人的战利品"
 [quest.lunar_events.super_blood_moon]
 title = "超级血月"
 text = "比血月还要凶险。熬过这一夜。"
-check = "已熬过一次超级血月"
 loot_title = "超级血月战利品"
 
 [quest.lunar_events.harvest_moon]
@@ -3104,16 +3094,13 @@ loot_title = "丰收节篮子"
 
 [quest.lunar_events.super_harvest_moon]
 title = "超级丰收之月"
-check = "已在超级丰收之月期间耕作"
 
 [quest.lunar_events.blue_moon]
 title = "蓝月"
 text = "趁蓝月当空时附魔一件物品：花费更少。"
-check = "已在蓝月下附魔"
 
 [quest.lunar_events.super_blue_moon]
 title = "超级蓝月"
-check = "已充分利用一次超级蓝月"
 loot_title = "幸运之书"
 
 [quest.lunar_events.super_moon]

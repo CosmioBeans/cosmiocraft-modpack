@@ -13,12 +13,14 @@ text = [
   "Every quest in this chapter is easier with it.",
 ]
 advancement = "naturescompass:natures_compass"
+give = ["minecraft:spyglass", "minecraft:cooked_chicken*8"]
 
 [[quest]]
 key = "cherry_grove"
 title = "Pink everywhere"
 needs = "natures_compass"
 biome = "minecraft:cherry_grove"
+give = "farmersdelight:honey_cookie*8"
 
 [[quest]]
 key = "mushroom_fields"
@@ -26,12 +28,14 @@ title = "Mooshroom island"
 needs = "natures_compass"
 text = "Far out at sea. No monsters spawn here."
 biome = "minecraft:mushroom_fields"
+give = "minecraft:oak_boat"
 
 [[quest]]
 key = "ice_spikes"
 title = "Ice spikes"
 needs = "natures_compass"
 biome = "minecraft:ice_spikes"
+give = "minecraft:leather_boots"
 
 [[quest]]
 key = "badlands"
@@ -39,6 +43,7 @@ title = "Badlands"
 needs = "natures_compass"
 text = "Red sand, terracotta bands, and gold in the mineshafts."
 biome = "minecraft:badlands"
+give = "minecraft:cooked_mutton*8"
 
 [[quest]]
 key = "lush_caves"
@@ -46,18 +51,21 @@ title = "Lush caves"
 needs = "natures_compass"
 text = "Azalea trees on the surface give it away: the cave is right below."
 biome = "minecraft:lush_caves"
+give = "minecraft:torch*16"
 
 [[quest]]
 key = "redwood_forest"
 title = "Giants"
 needs = "natures_compass"
 biome = "biomesoplenty:redwood_forest"
+give = "minecraft:cooked_beef*8"
 
 [[quest]]
 key = "lavender_field"
 title = "Lavender fields"
 needs = "natures_compass"
 biome = "biomesoplenty:lavender_field"
+give = "farmersdelight:sweet_berry_cookie*8"
 
 [[quest]]
 key = "mystic_grove"
@@ -65,6 +73,7 @@ title = "Mystic grove"
 needs = "natures_compass"
 text = "Magic trees, glowing flowers and a strange calm."
 biome = "biomesoplenty:mystic_grove"
+give = "minecraft:golden_carrot*6"
 
 [[quest]]
 key = "origin_valley"
@@ -72,24 +81,28 @@ title = "Back to the beginning"
 needs = "natures_compass"
 text = "Origin valleys look like Minecraft did long ago."
 biome = "biomesoplenty:origin_valley"
+give = "minecraft:apple*8"
 
 [[quest]]
 key = "rainforest"
 title = "Rainforest"
 needs = "natures_compass"
 biome = "biomesoplenty:rainforest"
+give = "minecraft:arrow*16"
 
 [[quest]]
 key = "volcano"
 title = "Volcano"
 needs = "natures_compass"
 biome = "biomesoplenty:volcano"
+give = "minecraft:water_bucket"
 
 [[quest]]
 key = "tundra"
 title = "Tundra"
 needs = "natures_compass"
 biome = "biomesoplenty:tundra"
+give = "minecraft:cooked_rabbit*8"
 
 [[quest]]
 key = "wasteland"
@@ -97,18 +110,21 @@ title = "Wasteland"
 needs = "natures_compass"
 text = "Dead trees and dried mud. Water is worth packing."
 biome = "biomesoplenty:wasteland"
+give = "farmersdelight:melon_juice*4"
 
 [[quest]]
 key = "jacaranda"
 title = "Jacaranda glade"
 needs = "natures_compass"
 biome = "biomesoplenty:jacaranda_glade"
+give = "minecraft:cooked_porkchop*8"
 
 [[quest]]
 key = "snowblossom"
 title = "Snowblossom grove"
 needs = "natures_compass"
 biome = "biomesoplenty:snowblossom_grove"
+give = "minecraft:baked_potato*8"
 
 [[quest]]
 key = "glimmering_weald"
@@ -116,6 +132,7 @@ title = "Glimmering weald"
 needs = "lush_caves"
 text = "Quark's glowing underground biome, deep below the surface."
 biome = "quark:glimmering_weald"
+give = "minecraft:glow_berries*8"
 
 [[quest]]
 key = "adventuring_time"
@@ -136,3 +153,5 @@ size = 1.25
 text = "A visit to every Biomes O' Plenty biome, Nether and End ones included."
 advancement = "biomesoplenty:biomesoplenty/all_biomes"
 xp_levels = 30
+loot = "cosmiocraft:chests/quest_bag_epic"
+loot_title = "Treasure bag"

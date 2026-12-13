@@ -15,6 +15,8 @@ text = [
   "A telescope takes astronomical readings with paper, and only at night.",
 ]
 item = "northstar:telescope"
+give = "minecraft:paper*16"
+xp_levels = 4
 
 [[quest]]
 key = "reading"
@@ -25,6 +27,7 @@ text = [
   "Science needed in the atlas: the Moon 2, Mars 5, Venus and Mercury 6.",
 ]
 item = "northstar:astronomical_reading"
+give = ["minecraft:book*1", "minecraft:paper*8"]
 
 # ---- titanium on Earth ------------------------------------------------------------------------------------------
 
@@ -34,6 +37,7 @@ title = "Rutile"
 needs = "create:crushing_wheels"
 text = "Crushing limestone or sand sometimes yields rutile concentrate, the source of titanium on Earth."
 item = "northstar:rutile_concentrate"
+give = ["create:zinc_ingot*4", "minecraft:coal*16"]
 
 [[quest]]
 key = "sodium_catalyst"
@@ -41,6 +45,7 @@ title = "Sodium catalyst"
 needs = ["create:crushing_wheels", "create:spout"]
 text = "Crushed basalt gives salt. A spout fills salt with lava to make a sodium catalyst."
 item = "northstar:sodium_catalyst"
+give = "create:sturdy_sheet*4"
 
 [[quest]]
 key = "titanium"
@@ -52,6 +57,7 @@ text = [
   "The Moon, Mars, Venus and Mercury also have titanium ore.",
 ]
 item = "northstar:titanium_ingot"
+give = ["create:golden_sheet*8", "create:copper_sheet*8"]
 
 [[quest]]
 key = "atlas"
@@ -59,6 +65,7 @@ title = "Space Atlas"
 needs = ["reading", "titanium"]
 text = "A book and a titanium ingot. Readings go in at the astronomy table; in the rocket station, the atlas sets the destination."
 items = ["northstar:space_atlas", "northstar:astronomy_table"]
+give = "minecraft:cooked_beef*8"
 
 # ---- rocket parts -----------------------------------------------------------------------------------------------
 
@@ -71,6 +78,7 @@ text = [
   "A circuit is a sequenced assembly on an iron sheet: polished amethyst (sandpaper), a copper sheet, a gold sheet, then the engraver.",
 ]
 item = "northstar:circuit"
+give = "northstar:polished_diamond*2"
 
 [[quest]]
 key = "hardened"
@@ -78,6 +86,7 @@ title = "Hardened precision mechanism"
 needs = ["titanium", "create:precision"]
 text = "A precision mechanism with a titanium nugget, an iron cogwheel and a large iron cogwheel. Iron cogwheels are made from shafts and blocks of industrial iron."
 item = "northstar:hardened_precision_mechanism"
+give = "create:propeller*4"
 
 [[quest]]
 key = "targeting"
@@ -85,6 +94,7 @@ title = "Targeting computer"
 needs = ["circuit", "hardened"]
 text = "Targeting computers in computer racks plot better trajectories, so a trip burns less fuel."
 item = "northstar:targeting_computer"
+give = ["northstar:iron_cogwheel*2", "northstar:titanium_sheet*3"]
 
 [[quest]]
 key = "station"
@@ -92,6 +102,7 @@ title = "Rocket station"
 needs = "targeting"
 text = "The station assembles the rocket, holds the Space Atlas, and shows the rocket's fuel, thrusters and heat shielding."
 item = "northstar:rocket_station"
+give = "create:industrial_iron_block*16"
 
 [[quest]]
 key = "controls"
@@ -99,6 +110,7 @@ title = "Rocket controls"
 needs = "circuit"
 text = "The controls must be glued to the rocket with super glue, or it does not assemble."
 item = "northstar:rocket_controls"
+give = "create:super_glue*1"
 
 [[quest]]
 key = "thruster"
@@ -109,6 +121,7 @@ text = [
   "A heavier rocket, or stronger gravity at either end, needs more thrusters.",
 ]
 item = "northstar:rocket_thruster"
+give = ["minecraft:dried_kelp_block*8", "minecraft:bone_meal*16"]
 
 [[quest]]
 key = "fuel"
@@ -119,6 +132,7 @@ text = [
   "The fuel a trip takes depends on the distance and on the gravity at both ends.",
 ]
 item = "northstar:biofuel_bucket"
+give = "create:fluid_tank*4"
 
 # ---- breathing ----------------------------------------------------------------------------------------------------
 
@@ -136,6 +150,7 @@ items = [
   "northstar:iron_space_suit_leggings",
   "northstar:iron_space_suit_boots",
 ]
+give = "northstar:oxygen_separator*2"
 
 [[quest]]
 key = "oxygen"
@@ -143,6 +158,7 @@ title = "Oxygen"
 needs = ["suit", "circuit"]
 text = "The atmospheric concentrator collects oxygen from the air, and the oxygen filler pumps it into the suit."
 items = ["northstar:atmospheric_concentrator", "northstar:oxygen_filler"]
+give = ["create:encased_fan*1", "northstar:oxygen_separator*1"]
 
 [[quest]]
 key = "sealer"
@@ -151,6 +167,7 @@ needs = "oxygen"
 optional = true
 text = "With oxygen from behind and rotation from below, an oxygen sealer fills the space around it with air. A wrench on its side closes the cap."
 item = "northstar:oxygen_sealer"
+give = "northstar:oxygen_detector*1"
 
 # ---- the first flights ------------------------------------------------------------------------------------------
 
@@ -167,6 +184,8 @@ text = [
 stat = "northstar:rocket_launches"
 value = 1
 xp = 300
+loot = "cosmiocraft:chests/quest_bag_rare"
+loot_title = "Large supply bag"
 
 [[quest]]
 key = "orbit"
@@ -174,6 +193,7 @@ title = "Earth orbit"
 needs = "launch"
 text = "Every planet has an orbit above it: no gravity and no air."
 dimension = "northstar:earth_orbit"
+give = "exposure:color_film*1"
 
 [[quest]]
 key = "moon"
@@ -192,6 +212,7 @@ title = "Lunar sapphire"
 needs = "moon"
 text = "Lunar sapphire grows in Moon caves the way amethyst does. Polished, it goes into advanced circuits, the auto-landing station and the interplanetary navigator."
 item = "northstar:lunar_sapphire_shard"
+give = "northstar:circuit*2"
 
 [[quest]]
 key = "lunar_base"
@@ -200,6 +221,7 @@ needs = "moon"
 optional = true
 text = "Abandoned bases on the Moon still hold supplies."
 structure = "northstar:lunar_base"
+give = "exposure:black_and_white_film*1"
 
 [[quest]]
 key = "auto_lander"
@@ -208,6 +230,7 @@ needs = "sapphire"
 optional = true
 text = "Lands the rocket safely on its own."
 item = "northstar:auto_lander"
+give = "northstar:biofuel_bucket*1"
 
 [[quest]]
 key = "navigator"
@@ -215,6 +238,7 @@ title = "Interplanetary navigator"
 needs = ["sapphire", "targeting"]
 text = "The rocket station shows when a destination requires a navigator on board."
 item = "northstar:interplanetary_navigator"
+give = "minecraft:golden_carrot*8"
 
 # ---- Mars -----------------------------------------------------------------------------------------------------------
 
@@ -235,6 +259,7 @@ title = "Martian steel"
 needs = "mars"
 text = "Titanium, raw martian iron and volcanic ash, compacted over heat."
 item = "northstar:martian_steel_ingot"
+give = ["create:golden_sheet*5", "create:fluid_pipe*8"]
 
 [[quest]]
 key = "martian_base"
@@ -243,6 +268,8 @@ needs = "mars"
 optional = true
 text = "Abandoned bases on Mars still hold supplies, and seeds."
 structure = "northstar:martian_base"
+loot = "cosmiocraft:chests/quest_bag_common"
+loot_title = "Small supply bag"
 
 [[quest]]
 key = "strawberry"
@@ -251,6 +278,7 @@ needs = "mars"
 optional = true
 text = "Martian crops grow on Mars farmland."
 item = "northstar:martian_strawberry"
+give = "northstar:strawberry_ice_cream*4"
 
 [[quest]]
 key = "martian_suit"
@@ -264,6 +292,7 @@ items = [
   "northstar:martian_steel_space_suit_leggings",
   "northstar:martian_steel_space_suit_boots",
 ]
+give = "northstar:vanilla_ice_cream*4"
 
 [[quest]]
 key = "electrolysis"
@@ -271,6 +300,7 @@ title = "Electrolysis"
 needs = "martian_steel"
 text = "Splits water into hydrogen and oxygen, and brine into chlorine and sodium."
 item = "northstar:electrolysis_machine"
+give = "create:fluid_tank*4"
 
 [[quest]]
 key = "advanced_circuit"
@@ -278,6 +308,7 @@ title = "Advanced circuit"
 needs = ["sapphire", "martian_steel"]
 text = "A circuit with polished lunar sapphire, a martian steel sheet and a gold sheet, engraved again."
 item = "northstar:advanced_circuit"
+give = ["minecraft:packed_ice*16", "minecraft:blaze_rod*2"]
 
 [[quest]]
 key = "regulator"
@@ -285,6 +316,7 @@ title = "Temperature regulator"
 needs = "advanced_circuit"
 text = "Venus averages 464 degrees Celsius; Mercury swings between -200 and 434. The regulator is set from its own screen."
 item = "northstar:temperature_regulator"
+give = "minecraft:glowstone*8"
 
 # ---- Venus and Mercury ------------------------------------------------------------------------------------------
 
@@ -312,6 +344,8 @@ title = "Tungsten"
 needs = "mercury"
 text = "Tungsten ore is found only on Mercury."
 item = "northstar:tungsten_ingot"
+loot = "cosmiocraft:chests/quest_bag_common"
+loot_title = "Small supply bag"
 
 # ---- Northstar Structures ---------------------------------------------------------------------------------------
 
@@ -350,6 +384,7 @@ needs = "luna_chamber"
 optional = true
 text = "The vaults in a Luna chamber open with a trial key, like the ones in trial chambers on Earth."
 advancement = "cosmiocraft:mission/luna_vault"
+give = "minecraft:trial_key*1"
 
 [[quest]]
 key = "mercury_night"
@@ -358,6 +393,7 @@ needs = ["mercury", "regulator"]
 optional = true
 text = "After sunset Mercury freezes. The temperature regulator keeps the suit livable through the night."
 advancement = "cosmiocraft:mission/mercury_night"
+give = "minecraft:cooked_beef*8"
 
 [[quest]]
 key = "grand_tour"
@@ -368,6 +404,8 @@ size = 1.25
 text = "A landing on every world in the atlas: the Moon, Mars, Venus and Mercury."
 advancement = "cosmiocraft:mission/grand_tour"
 xp = 500
+loot = "cosmiocraft:chests/quest_bag_epic"
+loot_title = "Treasure bag"
 
 [[quest]]
 key = "orbital_survey"
@@ -376,6 +414,7 @@ needs = ["orbit", "arts_music:photo"]
 optional = true
 text = "A photograph taken in each orbit: Earth, Mars, Venus and Mercury."
 advancement = "cosmiocraft:survey/orbits"
+give = "exposure:color_film*2"
 
 [[quest]]
 key = "base_records"
@@ -384,6 +423,7 @@ needs = ["lunar_base", "arts_music:photo"]
 optional = true
 text = "A photograph taken inside an abandoned lunar base, for the records."
 advancement = "cosmiocraft:survey/lunar_base"
+give = "exposure:color_film*2"
 
 [[quest]]
 key = "meals"
@@ -400,6 +440,7 @@ advancement = [
   "cosmiocraft:meals/venus",
   "cosmiocraft:meals/mercury",
 ]
+give = "farmersdelight:fried_rice*4"
 
 [[quest]]
 key = "mars_tree"
@@ -408,3 +449,4 @@ needs = "mars"
 optional = true
 text = "A Biomes O' Plenty sapling grown into a tree on Mars. The quest ticks off once someone stands on its leaves."
 advancement = "cosmiocraft:garden/mars_tree"
+give = "minecraft:bone_meal*16"

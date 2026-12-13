@@ -51,7 +51,6 @@ text = [
   "La touche ' ouvre le menu des chunks revendiqués ; on peut aussi revendiquer des chunks directement sur la carte du monde (M).",
   "Dans les chunks revendiqués, seuls le propriétaire et son équipe peuvent construire ou ouvrir des coffres.",
 ]
-check = "Chunks autour de la base revendiqués"
 
 [quest.welcome.map]
 title = "S'orienter"
@@ -76,7 +75,6 @@ text = [
   "Chat vocal de proximité : maintenir Z pour parler ; V ouvre le menu vocal, N coupe le micro.",
   "Un appui bref sur X signale un endroit aux amis ; maintenir X ouvre la roue de ping.",
 ]
-check = "Un ami salué de vive voix ou par un ping"
 
 [quest.welcome.emotes]
 title = "Un signe de la main"
@@ -106,7 +104,6 @@ text = [
   "Mettre l'enchantement Veinmine sur une pioche : on l'obtient à la table d'enchantement, chez les bibliothécaires ou dans le butin.",
   "Ensuite, casser un minerai casse tout le filon.",
 ]
-check = "Pioche avec Veinmine"
 
 [chapter.stone_age]
 title = "Les premiers jours"
@@ -388,7 +385,6 @@ text = [
   "Des waystones se dressent dans de nombreux villages. Un clic droit en active une.",
   "Ensuite, depuis n'importe quelle waystone, on peut voyager vers toutes les waystones activées.",
 ]
-check = "Waystone activée"
 
 [quest.storage_travel.warp_stone]
 title = "Pierre de téléportation"
@@ -1061,7 +1057,6 @@ text = [
   "Dans la liste des points de navigation (U), le bouton Share publie dans le chat le point de navigation choisi.",
   "Les autres joueurs l'ajoutent à leur propre carte avec le lien [Add] du message.",
 ]
-check = "Point de navigation partagé"
 
 [quest.neighbors.voice_group]
 title = "Groupes vocaux"
@@ -1069,7 +1064,6 @@ text = [
   "Alt+G ouvre les groupes vocaux. Les membres d'un groupe s'entendent à n'importe quelle distance, et un groupe peut avoir un mot de passe.",
   "Les joueurs extérieurs à un groupe normal n'entendent pas ses membres, mais les membres les entendent quand même. Un groupe ouvert est aussi entendu par les joueurs proches ; un groupe isolé n'entend personne d'autre.",
 ]
-check = "Groupe vocal rejoint"
 
 [quest.neighbors.present]
 title = "Emballage cadeau"
@@ -1700,7 +1694,6 @@ text = "Des perles de l'Ender et de la poudre de Blaze. Une fois lancé, un œil
 [quest.the_end.stronghold]
 title = "Trouver le portail"
 text = "Remplir d'yeux de l'Ender les cadres du portail de l'End, dans la salle du portail du fort."
-check = "Portail de l'End trouvé"
 
 [quest.the_end.enter]
 title = "Fin ?"
@@ -3077,14 +3070,12 @@ text = [
   "Lune de Sang : les morts-vivants déferlent et il est impossible de dormir. Lune de Récolte : les cultures rapportent plus.",
   "Lune Bleue : la chance est de la partie ; l'enchantement et les enclumes coûtent moins cher, et l'XP arrive plus vite.",
   "Super Moon : des slimes partout. La Lune de Sang, la Lune de Récolte et la Lune Bleue ont aussi chacune une version « super » plus rare.",
-  "Ces quêtes reviennent : en cocher une à chaque fois que l'événement se produit.",
 ]
 check = "Un œil sur le ciel"
 
 [quest.lunar_events.blood_moon]
 title = "Survivre à une Lune de Sang"
 text = "Tenir jusqu'au matin. Rester à l'abri, ou sortir se battre pour le butin."
-check = "Survécu à une Lune de Sang"
 loot_title = "Butin de la Lune de Sang"
 
 [quest.lunar_events.blood_moon_hunt]
@@ -3095,7 +3086,6 @@ loot_title = "Butin du chasseur"
 [quest.lunar_events.super_blood_moon]
 title = "Super Lune de Sang"
 text = "Pire encore qu'une Lune de Sang. Survivre à la nuit."
-check = "Survécu à une Super Lune de Sang"
 loot_title = "Butin de la Super Lune de Sang"
 
 [quest.lunar_events.harvest_moon]
@@ -3105,16 +3095,13 @@ loot_title = "Panier de la fête des récoltes"
 
 [quest.lunar_events.super_harvest_moon]
 title = "Super Lune de Récolte"
-check = "Récolte faite sous une Super Lune de Récolte"
 
 [quest.lunar_events.blue_moon]
 title = "Lune Bleue"
 text = "Enchanter quelque chose pendant que la Lune Bleue est levée : c'est moins cher."
-check = "Enchantement fait sous une Lune Bleue"
 
 [quest.lunar_events.super_blue_moon]
 title = "Super Lune Bleue"
-check = "Super Lune Bleue mise à profit"
 loot_title = "Livres porte-bonheur"
 
 [quest.lunar_events.super_moon]

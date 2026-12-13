@@ -12,6 +12,7 @@ text = [
   "Holding R with a block in hand picks one of its variants.",
 ]
 item = "quark:oak_vertical_slab*16"
+give = "minecraft:iron_ingot*2"
 
 [[quest]]
 key = "trowel"
@@ -19,6 +20,7 @@ title = "Trowel"
 needs = "variants"
 text = "Places a random block from the hotbar. Great for natural-looking walls."
 item = "quark:trowel"
+give = "minecraft:mossy_cobblestone*16"
 
 [[quest]]
 key = "hollow_log"
@@ -26,6 +28,7 @@ title = "Hollow logs"
 needs = "welcome:welcome"
 text = "A crawl through a hollow log."
 advancement = "quark:content/crawl_in_hollow_log"
+give = "quark:hollow_oak_log*4"
 
 [[quest]]
 key = "pickarang"
@@ -33,6 +36,7 @@ title = "Pickarang"
 needs = "welcome:welcome"
 text = "A pickaxe for throwing. It comes back with whatever it broke."
 advancement = "quark:content/throw_pickarang"
+give = "minecraft:golden_helmet"
 
 [[quest]]
 key = "flamerang"
@@ -40,6 +44,7 @@ title = "Flamarang"
 needs = ["pickarang", "nether:enter"]
 text = "The Nether version, made with netherite."
 advancement = "quark:content/retreive_flamerang"
+give = "quark:blaze_lantern*2"
 
 [[quest]]
 key = "seed_pouch"
@@ -47,6 +52,7 @@ title = "Seed pouch"
 needs = "welcome:welcome"
 text = "Holds a lot of one kind of seed and plants a 3x3 patch at once."
 item = "quark:seed_pouch"
+give = "minecraft:wheat_seeds*16"
 
 [[quest]]
 key = "bottled_cloud"
@@ -54,6 +60,7 @@ title = "Cloud in a bottle"
 needs = "welcome:welcome"
 text = "A glass bottle, used high in the clouds, catches a cloud. It places a block in mid air."
 advancement = "quark:content/get_bottled_cloud"
+give = "minecraft:glass_bottle*4"
 
 [[quest]]
 key = "crate"
@@ -61,6 +68,7 @@ title = "Storage crate"
 needs = "welcome:welcome"
 text = "A storage crate holds a lot of different items in one block."
 item = "quark:crate"
+give = "minecraft:copper_ingot*8"
 
 [[quest]]
 key = "pipes"
@@ -68,6 +76,7 @@ title = "Pipes"
 needs = "crate"
 text = "Pipes move items between containers, no power needed."
 item = "quark:pipe*16"
+give = "minecraft:hopper"
 
 [[quest]]
 key = "backpack"
@@ -76,6 +85,7 @@ needs = "structures:hero"
 optional = true
 text = "Quark's backpack, made with ravager hide from raids."
 item = "quark:backpack"
+give = "minecraft:torch*16"
 
 [[quest]]
 key = "matrix"
@@ -83,6 +93,7 @@ title = "Matrix enchanting"
 needs = "stone_age:enchant"
 text = "Quark's enchanting table: items put in it pick and steer the enchantments."
 item = "quark:matrix_enchanter"
+give = "minecraft:lapis_lazuli*8"
 
 [[quest]]
 key = "ancient_tome"
@@ -99,6 +110,7 @@ needs = "matrix"
 optional = true
 text = "At a smithing table, a runic etching smithing template and a dye change the color of an enchanted item's glint."
 advancement = "quark:content/apply_color_rune"
+give = "minecraft:lapis_lazuli*8"
 
 [[quest]]
 key = "shiba"
@@ -106,6 +118,7 @@ title = "Shiba"
 needs = "welcome:welcome"
 text = "Shibas live in the mountains. A tamed shiba fetches arrows back."
 advancement = "quark:content/shiba_help"
+give = "minecraft:arrow*16"
 
 [[quest]]
 key = "foxhound"
@@ -113,12 +126,14 @@ title = "Foxhound"
 needs = "nether:enter"
 text = "Foxhounds roam the Nether. Coal tames one, but only while under fire resistance, and a tamed one keeps furnaces warm."
 advancement = "quark:content/tame_foxhound"
+give = "minecraft:cooked_porkchop*8"
 
 [[quest]]
 key = "crab"
 title = "Crab in a bucket"
 needs = "welcome:welcome"
 advancement = "quark:content/crab_in_a_bucket"
+give = "quark:cooked_crab_leg*4"
 
 [[quest]]
 key = "toretoise"
@@ -126,6 +141,7 @@ title = "Oretoise"
 needs = "welcome:welcome"
 text = "A tortoise covered in ore, deep underground. This quest wants one fed glow berries, then its shell mined."
 advancement = "quark:content/mine_fed_toretoise"
+give = "minecraft:torch*16"
 
 [[quest]]
 key = "stoneling"
@@ -133,6 +149,7 @@ title = "Stoneling"
 needs = "welcome:welcome"
 text = "Shy little stone creatures in caves. This quest wants a heart of diamond (JEI shows where it comes from)."
 advancement = "quark:content/get_diamond_heart"
+give = "minecraft:lantern*4"
 
 [[quest]]
 key = "wraith"
@@ -140,6 +157,7 @@ title = "Wraiths"
 needs = "nether:enter"
 text = "Wraiths haunt soul sand valleys. Their soul beads point toward a fortress."
 item = "quark:soul_bead*4"
+give = "minecraft:soul_torch*16"
 
 [[quest]]
 key = "forgotten"
@@ -147,6 +165,7 @@ title = "The Forgotten"
 needs = "welcome:welcome"
 text = "A rare skeleton deep underground that swaps between bow and sword. It drops its hat."
 advancement = "quark:content/get_forgotten_hat"
+give = "minecraft:torch*16"
 
 [[quest]]
 key = "corundum"
@@ -154,6 +173,7 @@ title = "Corundum"
 needs = "welcome:welcome"
 text = "Colored crystals grow in caves. This quest wants every color."
 advancement = "quark:content/get_all_corundum"
+give = "quark:paper_lantern*4"
 
 [[quest]]
 key = "blossom"
@@ -162,6 +182,7 @@ needs = "welcome:welcome"
 optional = true
 text = "A sapling of every trumpet tree color."
 advancement = "quark:content/get_all_blossom_saplings"
+give = "minecraft:bone_meal*16"
 
 [[quest]]
 key = "tiny_potato"
@@ -169,6 +190,7 @@ title = "Tiny potato"
 needs = "welcome:welcome"
 text = "It believes in everyone."
 advancement = "quark:content/pat_potato"
+give = "minecraft:baked_potato*8"
 
 [[quest]]
 key = "beacon_redirect"
@@ -177,6 +199,7 @@ needs = "nether:beacon"
 optional = true
 text = "A beacon beam, redirected by a corundum cluster placed in its path."
 advancement = "quark:content/redirect_beacon"
+give = "minecraft:iron_ingot*4"
 
 [[quest]]
 key = "rainbow"
@@ -184,3 +207,4 @@ title = "Dressed in every color"
 needs = "welcome:welcome"
 optional = true
 advancement = "quark:content/wear_full_rainbow"
+give = ["minecraft:yellow_dye*4", "minecraft:cyan_dye*4"]

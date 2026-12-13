@@ -27,12 +27,14 @@ title = "Trial chambers"
 needs = "structures:explorers_compass"
 text = "Underground copper halls full of trial spawners. A beaten spawner gives a trial key."
 structure = "minecraft:trial_chambers"
+give = ["minecraft:cooked_beef*8", "minecraft:torch*16"]
 
 [[quest]]
 key = "breeze"
 title = "Blowback"
 needs = "trial_chambers"
 kill = "minecraft:breeze"
+give = "minecraft:cooked_chicken*8"
 
 [[quest]]
 key = "vault"
@@ -58,6 +60,7 @@ title = "Illager fort"
 needs = "structures:explorers_compass"
 text = "When Dungeons Arise builds huge dungeons all over the world. An illager fort is the place to start."
 structure = "dungeons_arise:illager_fort"
+give = ["minecraft:arrow*16", "minecraft:cooked_beef*8"]
 
 [[quest]]
 key = "bandit_towers"
@@ -72,6 +75,7 @@ key = "mining_complex"
 title = "Mining complex"
 needs = "illager_fort"
 structure = "dungeons_arise:mining_complex"
+give = "minecraft:torch*16"
 
 [[quest]]
 key = "foundry"
@@ -87,12 +91,14 @@ key = "monastery"
 title = "Monastery"
 needs = "illager_fort"
 structure = "dungeons_arise:monastery"
+give = "minecraft:golden_apple*2"
 
 [[quest]]
 key = "plague_asylum"
 title = "Plague asylum"
 needs = "illager_fort"
 structure = "dungeons_arise:plague_asylum"
+give = "farmersdelight:milk_bottle*3"
 
 [[quest]]
 key = "mushroom_village"
@@ -100,6 +106,7 @@ title = "Mushroom village"
 needs = "illager_fort"
 optional = true
 structure = "dungeons_arise:mushroom_village"
+give = "farmersdelight:mushroom_rice*4"
 
 [[quest]]
 key = "pirate_ship"
@@ -107,6 +114,7 @@ title = "Undead pirates"
 needs = "illager_fort"
 text = "A ghost ship, on the open ocean."
 structure = "dungeons_arise:undead_pirate_ship"
+give = "minecraft:cooked_cod*8"
 
 [[quest]]
 key = "heavenly_rider"
@@ -114,12 +122,15 @@ title = "In the clouds"
 needs = "illager_fort"
 text = "Some When Dungeons Arise fortresses float high in the sky."
 structure = "dungeons_arise:heavenly_rider"
+give = "minecraft:water_bucket"
 
 [[quest]]
 key = "keep_kayra"
 title = "Keep Kayra"
 needs = ["bandit_towers", "foundry", "monastery"]
 structure = "dungeons_arise:keep_kayra"
+loot = "cosmiocraft:chests/quest_bag_uncommon"
+loot_title = "Supply bag"
 
 [[quest]]
 key = "shiraz_palace"
@@ -137,12 +148,14 @@ title = "Creeping crypt"
 needs = "structures:explorers_compass"
 text = "Dungeons and Taverns dungeons have keys, vaults and minibosses. This crypt is full of creepers."
 structure = "nova_structures:creeping_crypt"
+give = ["minecraft:arrow*16", "minecraft:torch*16"]
 
 [[quest]]
 key = "toxic_lair"
 title = "Toxic lair"
 needs = "creeping_crypt"
 advancement = "nova_structures:adventure/find_toxic_lair"
+give = "minecraft:honey_bottle*3"
 
 [[quest]]
 key = "trident_trial"
@@ -150,12 +163,14 @@ title = "Trident trial"
 needs = "creeping_crypt"
 text = "A monument under the sea, with a guardian of its own."
 advancement = "nova_structures:adventure/find_trident_trial_monument"
+give = "minecraft:turtle_helmet"
 
 [[quest]]
 key = "lone_citadel"
 title = "Lone citadel"
 needs = "creeping_crypt"
 advancement = "nova_structures:adventure/find_lone_citadel"
+give = "minecraft:golden_apple"
 
 [[quest]]
 key = "shrine"
@@ -163,24 +178,29 @@ title = "Combat shrine"
 needs = "creeping_crypt"
 text = "Shrines are fights with five tiers, each harder than the last."
 advancement = "nova_structures:adventure/find_shrine"
+loot = "cosmiocraft:chests/quest_bag_common"
+loot_title = "Small supply bag"
 
 [[quest]]
 key = "spider_boss"
 title = "Big spider"
 needs = "creeping_crypt"
 advancement = "nova_structures:adventure/kill_cave_spider_boss"
+give = "minecraft:golden_carrot*6"
 
 [[quest]]
 key = "guardian_boss"
 title = "Guardian of the trial"
 needs = "trident_trial"
 advancement = "nova_structures:adventure/kill_guardian_boss"
+give = "minecraft:golden_apple"
 
 [[quest]]
 key = "breeze_boss"
 title = "Storm in a bottle"
 needs = "lone_citadel"
 advancement = "nova_structures:adventure/kill_breeze_boss"
+give = "minecraft:cooked_porkchop*8"
 
 [[quest]]
 key = "miner_outpost"
@@ -189,6 +209,7 @@ needs = "creeping_crypt"
 optional = true
 text = "The badlands miner outpost, taken back."
 advancement = "nova_structures:adventure/conquer_miner_outpost"
+give = "minecraft:raw_iron*4"
 
 [[quest]]
 key = "all_minibosses"
@@ -208,12 +229,14 @@ title = "The magician"
 needs = "structures:explorers_compass"
 text = "Friends & Foes brings back the illusioner. Its shack and training grounds are the places to look."
 structure = "friendsandfoes:illusioner_shack"
+give = ["minecraft:arrow*16", "farmersdelight:milk_bottle*2"]
 
 [[quest]]
 key = "kill_illusioner"
 title = "No more tricks"
 needs = "illusioner"
 advancement = "friendsandfoes:adventure/kill_illusioner"
+give = "minecraft:emerald*3"
 
 [[quest]]
 key = "iceologer"
@@ -221,9 +244,11 @@ title = "The iceologer"
 needs = "structures:explorers_compass"
 text = "Another lost illager, living in a cabin in the snow."
 structure = "friendsandfoes:iceologer_cabin"
+give = "minecraft:arrow*16"
 
 [[quest]]
 key = "kill_iceologer"
 title = "Thaw"
 needs = "iceologer"
 advancement = "friendsandfoes:adventure/kill_iceologer"
+give = "minecraft:campfire"

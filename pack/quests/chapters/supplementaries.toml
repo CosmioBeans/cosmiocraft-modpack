@@ -10,6 +10,7 @@ title = "Flax"
 needs = "welcome:welcome"
 text = "Wild flax grows in plains. It makes rope."
 item = "supplementaries:flax*16"
+give = ["supplementaries:flax_seeds*8", "minecraft:string*4"]
 
 [[quest]]
 key = "rope"
@@ -17,6 +18,7 @@ title = "Rope"
 needs = "flax"
 text = "For climbing, pulling things up, or tying up a mob."
 item = "supplementaries:rope*32"
+give = "supplementaries:rope_arrow*4"
 
 [[quest]]
 key = "jar"
@@ -24,6 +26,7 @@ title = "Jar"
 needs = "welcome:welcome"
 text = "Jars hold liquids, cookies, fireflies or a small mob."
 item = "supplementaries:jar"
+give = "minecraft:iron_ingot*4"
 
 [[quest]]
 key = "cage"
@@ -31,6 +34,7 @@ title = "Cage"
 needs = "jar"
 text = "A cage carries a small mob around."
 item = "supplementaries:cage"
+give = "minecraft:lead*2"
 
 [[quest]]
 key = "sack"
@@ -38,6 +42,7 @@ title = "Sack"
 needs = "flax"
 text = "A sack holds items and keeps them when broken."
 item = "supplementaries:sack"
+give = "minecraft:gold_ingot*4"
 
 [[quest]]
 key = "safe"
@@ -45,6 +50,7 @@ title = "Safe"
 needs = "sack"
 text = "Only its owner can open a safe."
 item = "supplementaries:safe"
+give = "supplementaries:key"
 
 [[quest]]
 key = "way_sign"
@@ -52,6 +58,7 @@ title = "This way"
 needs = "welcome:welcome"
 text = "Way signs point the way, and both arms take writing."
 item = "supplementaries:way_sign_oak"
+give = ["minecraft:paper*4", "minecraft:emerald*4"]
 
 [[quest]]
 key = "notice_board"
@@ -59,12 +66,14 @@ title = "Notice board"
 needs = "way_sign"
 text = "A book or map pinned to it is there for everyone to read."
 item = "supplementaries:notice_board"
+give = "minecraft:writable_book"
 
 [[quest]]
 key = "globe"
 title = "Around the world"
 needs = "way_sign"
 advancement = "supplementaries:adventure/globe"
+give = "minecraft:compass"
 
 [[quest]]
 key = "flag"
@@ -72,6 +81,7 @@ title = "Raising the flag"
 needs = "flax"
 text = "Flags wave in the wind, and take banner patterns."
 item = "supplementaries:flag_red"
+give = "minecraft:flower_banner_pattern"
 
 [[quest]]
 key = "slingshot"
@@ -79,6 +89,7 @@ title = "Slingshot"
 needs = "welcome:welcome"
 text = "Fires almost any block or item."
 item = "supplementaries:slingshot"
+give = ["minecraft:gunpowder*4", "minecraft:wheat_seeds*8"]
 
 [[quest]]
 key = "angry_birds"
@@ -86,12 +97,14 @@ title = "Angry birds"
 needs = "slingshot"
 optional = true
 advancement = "supplementaries:husbandry/angry_birds"
+give = "minecraft:egg*16"
 
 [[quest]]
 key = "bomb"
 title = "Bombs"
 needs = "slingshot"
 item = "supplementaries:bomb*4"
+give = ["minecraft:iron_ingot*3", "minecraft:gunpowder*4"]
 
 [[quest]]
 key = "quiver"
@@ -99,6 +112,7 @@ title = "Quiver"
 needs = "gear_combat:bow"
 text = "Holds several kinds of arrow. Holding Alt+Q chooses which one to fire."
 item = "supplementaries:quiver"
+give = ["minecraft:arrow*16", "minecraft:spectral_arrow*8"]
 
 [[quest]]
 key = "cannon"
@@ -106,6 +120,7 @@ title = "Fire"
 needs = "bomb"
 text = "A cannon fires cannonballs, or almost anything else loaded into it."
 advancement = "supplementaries:adventure/cannon"
+give = "minecraft:gunpowder*8"
 
 [[quest]]
 key = "wrench"
@@ -113,12 +128,14 @@ title = "Wrench"
 needs = "welcome:welcome"
 text = "Rotates most blocks."
 advancement = "supplementaries:husbandry/wrench"
+give = "minecraft:redstone*4"
 
 [[quest]]
 key = "turn_table"
 title = "Turn table"
 needs = "wrench"
 advancement = "supplementaries:husbandry/turn_table"
+give = "supplementaries:sconce*4"
 
 [[quest]]
 key = "soap"
@@ -126,6 +143,7 @@ title = "Squeaky clean"
 needs = "welcome:welcome"
 text = "Soap washes the dye off items, and off sheep. This quest wants a piece eaten."
 advancement = "supplementaries:husbandry/soap"
+give = "supplementaries:bubble_blower"
 
 [[quest]]
 key = "goblet"
@@ -133,6 +151,7 @@ title = "Goblet"
 needs = "nether:enter"
 optional = true
 advancement = "supplementaries:nether/goblet"
+give = "minecraft:honey_bottle*4"
 
 [[quest]]
 key = "hourglass"
@@ -140,6 +159,7 @@ title = "Hourglass"
 needs = "welcome:welcome"
 optional = true
 item = "supplementaries:hourglass"
+give = "minecraft:glowstone_dust*8"
 
 [[quest]]
 key = "pedestal"
@@ -147,3 +167,4 @@ title = "On display"
 needs = "welcome:welcome"
 text = "Pedestals and item shelves show off the best finds."
 items = ["supplementaries:pedestal", "supplementaries:item_shelf*4"]
+give = "minecraft:glow_item_frame*2"

@@ -50,7 +50,6 @@ text = [
   "La tecla ' abre el menú de chunks reclamados; también se pueden reclamar chunks directamente en el mapa del mundo (M).",
   "En los chunks reclamados, solo quien los reclamó y su grupo pueden construir o abrir cofres.",
 ]
-check = "Chunks de la base reclamados"
 
 [quest.welcome.map]
 title = "Orientarse"
@@ -75,8 +74,8 @@ text = [
   "Chat de voz por proximidad: mantener Z para hablar; V abre el menú de voz y N silencia el micrófono.",
   "Tocar X marca un lugar para los amigos; mantener X abre la rueda de marcas.",
   "En el chat, códigos como :smile: se vuelven emojis, y el botón al final de la línea del chat los muestra todos.",
+  "Un mensaje en el chat, o unas palabras por el chat de voz, completan esta misión.",
 ]
-check = "Amigo saludado por voz o con una marca"
 
 [quest.welcome.emotes]
 title = "Saludar con la mano"
@@ -107,7 +106,6 @@ text = [
   "Poner el encantamiento Veinmine en un pico: sale de la mesa de encantamientos, de los bibliotecarios o del botín.",
   "Después, romper una mena rompe toda la veta.",
 ]
-check = "Pico con Veinmine"
 
 [chapter.stone_age]
 title = "Primeros días"
@@ -390,6 +388,7 @@ text = "Mejorar la mochila en una cuadrícula de fabricación: más ranuras y m�
 
 [quest.storage_travel.gold_backpack]
 title = "Mochila de oro"
+loot_title = "Bolsa chica de suministros"
 
 [quest.storage_travel.diamond_backpack]
 title = "Mochila de diamante"
@@ -411,7 +410,6 @@ text = [
   "Hay Waystones en muchas aldeas. Un clic derecho sobre uno lo activa.",
   "Después, desde cualquier Waystone se puede viajar a todos los Waystones activados.",
 ]
-check = "Waystone activado"
 
 [quest.storage_travel.warp_stone]
 title = "Warp Stone"
@@ -506,6 +504,7 @@ text = [
 
 [quest.gear_combat.diamond_weapon]
 title = "Golpe pesado"
+loot_title = "Bolsa chica de suministros"
 
 [quest.gear_combat.netherite_weapon]
 title = "Filo de netherita"
@@ -552,6 +551,7 @@ text = "Los moldes de herrería con diseños de armadura salen de estructuras de
 [quest.gear_combat.totem]
 title = "Post mortem"
 text = "Los evocadores sueltan tótems de inmortalidad. Llevar uno en la mano salva de la muerte una vez."
+loot_title = "Bolsa chica de suministros"
 
 [quest.gear_combat.trident]
 title = "Jugada maestra"
@@ -560,6 +560,7 @@ text = "Los ahogados a veces llevan tridentes."
 [quest.gear_combat.monsters_hunted]
 title = "Sin piedad"
 text = "Matar a uno de cada monstruo hostil vanilla."
+loot_title = "Bolsa del tesoro"
 
 [chapter.decoration]
 title = "Muebles y decoración"
@@ -798,6 +799,7 @@ text = [
 [quest.kitchen.bnc_chef]
 title = "Chef de todas las épocas"
 text = "Comer todas las comidas de Brewin' and Chewin': las conservas, los alimentos fermentados, los platos con queso, la pizza y la fondue."
+loot_title = "Bolsa grande de suministros"
 
 [quest.kitchen.bnc_drinks]
 title = "Un problema artesanal"
@@ -827,6 +829,7 @@ text = [
   "Un morrón, arroz y un relleno (carne, pescado, un huevo o una verdura) se cocinan y dan un morrón relleno.",
   "Morrones rellenos verdes, amarillos y rojos en un cuenco dan un surtido; los colores pálidos y los oscuros dan el suyo.",
 ]
+loot_title = "Bolsa grande de suministros"
 
 [quest.kitchen.mnd_hoglin]
 title = "Lomo de Hoglin"
@@ -857,6 +860,7 @@ text = [
   "Hoglin relleno crudo: una Piel de Hoglin, dos Lomo de Hoglin, cuatro jamones, una colonia de hongo carmesí y una de hongo distorsionado.",
   "Cocinado en la olla con una especia picante (pimiento bala, polvo de pimienta o polvo de blaze), un hongo carmesí y dos ensaladas del Nether, es un festín para el grupo.",
 ]
+loot_title = "Bolsa grande de suministros"
 
 [quest.kitchen.ed_knife]
 title = "Un cuchillo del End"
@@ -893,6 +897,7 @@ text = [
   "Obsidiana, cuatro cristales del End y un Diente de Dragón dan un Huevo de Dragón no Incubable. Cortado en una tabla de picar con una estrella del Nether, da Huevo de Dragón Líquido y una cáscara.",
   "El Estofado de Carne de Dragón y el Huevo de Dragón al Vapor se cocinan en la olla y se sirven en la cáscara.",
 ]
+loot_title = "Bolsa grande de suministros"
 
 [chapter.arts_music]
 title = "Arte y música"
@@ -1084,7 +1089,6 @@ text = [
   "En la lista de waypoints (U), el botón Share publica en el chat el waypoint elegido.",
   "Los demás jugadores lo agregan a su propio mapa con el enlace [Add] del mensaje.",
 ]
-check = "Waypoint compartido"
 
 [quest.neighbors.voice_group]
 title = "Grupos de voz"
@@ -1092,7 +1096,6 @@ text = [
   "Alt+G abre los grupos de voz. Los miembros de un grupo se oyen entre sí a cualquier distancia, y un grupo puede tener contraseña.",
   "Los jugadores de fuera de un grupo de tipo Normal no oyen a sus miembros, pero los miembros sí los oyen a ellos. A un grupo de tipo Abrir también lo oyen los jugadores cercanos; uno de tipo Aislado no oye a nadie más.",
 ]
-check = "En un grupo de voz"
 
 [quest.neighbors.present]
 title = "Envolver un regalo"
@@ -1133,6 +1136,7 @@ text = [
   "Con las dos en bucle, un solo tren lleva el correo de todos.",
 ]
 check = "Tren del correo funcionando entre las bases"
+loot_title = "Bolsa grande de suministros"
 
 [quest.neighbors.shop]
 title = "Abierto al público"
@@ -1141,6 +1145,7 @@ text = [
   "Un mantel (lana y aleación de andesita) usado en el dependiente se convierte en una oferta. Colocado, muestra la mercancía, y la ranura de su costado lleva el precio.",
   "Lo comprado sale del empaquetador de la tienda en un paquete, y una cinta o un ranapuerto lo lleva al mostrador. Con la red bloqueada en la pantalla del dependiente, a los demás jugadores solo les queda la lista de la compra.",
 ]
+loot_title = "Bolsa grande de suministros"
 
 [quest.neighbors.buying]
 title = "Pagar con objetos"
@@ -1164,6 +1169,7 @@ text = [
   "Un telégrafo de existencias en cada base, vinculado a uno de los enlaces del almacén, pide de las existencias compartidas, con el ranapuerto o el buzón de la base como dirección. La red queda desbloqueada para que todos puedan pedir.",
 ]
 check = "Bases abastecidas por un solo almacén"
+loot_title = "Bolsa grande de suministros"
 
 [chapter.biomes]
 title = "Biomas"
@@ -1238,6 +1244,7 @@ text = "Visitar todos los biomas vanilla del mundo normal."
 [quest.biomes.globetrotter]
 title = "Biomes O' Plenty a montones"
 text = "Visitar todos los biomas de Biomes O' Plenty, incluidos los del Nether y el End."
+loot_title = "Bolsa del tesoro"
 
 [chapter.structures]
 title = "Estructuras"
@@ -1384,6 +1391,7 @@ text = [
 
 [quest.structures.loot_25]
 title = "Cazatesoros"
+loot_title = "Bolsa chica de suministros"
 
 [quest.structures.loot_100]
 title = "Acaparador de tesoros"
@@ -1454,6 +1462,7 @@ text = "Algunas fortalezas de When Dungeons Arise flotan en lo alto del cielo."
 
 [quest.dungeons.keep_kayra]
 title = "Keep Kayra"
+loot_title = "Bolsa de suministros"
 
 [quest.dungeons.shiraz_palace]
 title = "Palacio de Shiraz"
@@ -1477,6 +1486,7 @@ title = "Ciudadela solitaria"
 [quest.dungeons.shrine]
 title = "Santuario de combate"
 text = "Los santuarios son combates de cinco niveles, cada uno más difícil que el anterior."
+loot_title = "Bolsa chica de suministros"
 
 [quest.dungeons.spider_boss]
 title = "Araña gigante"
@@ -1577,6 +1587,7 @@ text = "Los glares viven en las cuevas frondosas y señalan los lugares oscuros.
 [quest.wildlife.rascal]
 title = "Escondite"
 text = "Un granuja se esconde en las minas abandonadas y quiere jugar. Encontrarlo tres veces."
+loot_title = "Bolsa chica de suministros"
 
 [quest.wildlife.crab_claw]
 title = "Largo alcance"
@@ -1610,6 +1621,7 @@ text = "Liberar a un allay de un puesto de saqueadores o de una mansión del bos
 [quest.wildlife.breed_all]
 title = "De dos en dos"
 text = "Criar todos los animales de vanilla."
+loot_title = "Bolsa grande de suministros"
 
 [quest.wildlife.pearl]
 title = "Buscador de perlas"
@@ -1720,6 +1732,7 @@ text = "Biomes O' Plenty también añade biomas nuevos al Nether, como el cúmul
 [quest.nether.explore_nether]
 title = "Cálidos destinos turísticos"
 text = "Visitar todos los biomas vanilla del Nether."
+loot_title = "Bolsa de suministros"
 
 [quest.nether.summon_wither]
 title = "Dr. Witherstein"
@@ -1747,7 +1760,6 @@ text = "Perlas de ender y polvo de blaze. Al lanzar uno, vuela hacia la fortalez
 [quest.the_end.stronghold]
 title = "Encontrar el portal"
 text = "Completar con ojos el marco del portal en la sala del portal de la fortaleza."
-check = "Portal del End encontrado"
 
 [quest.the_end.enter]
 title = "¿Se acabó?"
@@ -1985,6 +1997,7 @@ title = "Fragmentos resonantes"
 [quest.otherside.warden]
 title = "El Warden"
 text = "Enfrentarlo en grupo y con muchas flechas. Suelta el Corazón de las profundidades."
+loot_title = "Bolsa del tesoro"
 
 [quest.otherside.heart]
 title = "Corazón de las profundidades"
@@ -2035,6 +2048,7 @@ title = "Bastón Sonoro"
 [quest.otherside.warden_armor]
 title = "Armadura del warden"
 text = "Armadura del warden, mejorada desde la de netherita con un molde de herrería de mejora de warden."
+loot_title = "Bolsa del tesoro"
 
 [quest.otherside.warden_portrait]
 title = "Retrato de un warden"
@@ -2117,6 +2131,7 @@ text = [
   "Los brotes de utherium propagan la infección utérica, y demasiada infección mata.",
   "Comer rogdorium, o el efecto Pureza, la hace bajar.",
 ]
+loot_title = "Bolsa chica de suministros"
 
 [quest.undergarden.catacombs]
 title = "Salones olvidados"
@@ -2151,6 +2166,7 @@ loot_title = "Botín de las catacumbas"
 [quest.undergarden.infuser]
 title = "El infusor"
 text = "Dreadrock, rogdorium y un cúmulo utérico. Con rogdorium o utherium como combustible, purifica cúmulos utéricos en cristales de utherium e infunde armaduras."
+loot_title = "Bolsa chica de suministros"
 
 [quest.undergarden.denizen_camp]
 title = "Conocer a los lugareños"
@@ -2223,6 +2239,7 @@ text = [
   "La Reina Abeja comercia con quien le traiga lo que le gusta. De vez en cuando pide algo en particular, a cambio de un extra.",
   "Su primer intercambio empieza el Deseo de la Reina, una larga serie de logros.",
 ]
+loot_title = "Bolsa grande de suministros"
 
 [quest.bumblezone.royal_jelly]
 title = "Jalea real"
@@ -2231,6 +2248,7 @@ text = "Una botella de jalea real, de los logros del Deseo de la Reina."
 [quest.bumblezone.stinger_spear]
 title = "Lanza aguijón"
 text = "Una lanza con punta de aguijón de abeja, que se encuentra en las estructuras de la colmena. Se puede lanzar."
+loot_title = "Bolsa chica de suministros"
 
 [quest.bumblezone.bee_armor]
 title = "La abeja guerrera"
@@ -2351,6 +2369,7 @@ text = [
   "Pegar al cohete los controles, los propulsores y los tanques de combustible, ensamblarlo en la estación y elegir un destino del atlas.",
   "Los bloques de metal en el casco añaden blindaje térmico.",
 ]
+loot_title = "Bolsa grande de suministros"
 
 [quest.space.orbit]
 title = "Órbita terrestre"
@@ -2389,6 +2408,7 @@ text = "Titanio, hierro marciano en bruto y Volcanic Ash, compactados con calor.
 [quest.space.martian_base]
 title = "Base marciana"
 text = "Las bases abandonadas en Marte todavía guardan suministros, y semillas."
+loot_title = "Bolsa chica de suministros"
 
 [quest.space.strawberry]
 title = "Martian Strawberry"
@@ -2421,6 +2441,7 @@ text = "Mercurio requiere 6 de ciencia en el atlas. Abrasador de día, helado de
 [quest.space.tungsten]
 title = "Tungsteno"
 text = "La mena de tungsteno solo se encuentra en Mercurio."
+loot_title = "Bolsa chica de suministros"
 
 [quest.space.luna_chamber]
 title = "Luna Chamber"
@@ -2449,6 +2470,7 @@ text = "Después del atardecer, Mercurio se congela. El Temperature Regulator ma
 [quest.space.grand_tour]
 title = "La gran gira"
 text = "Un aterrizaje en cada mundo del atlas: la Luna, Marte, Venus y Mercurio."
+loot_title = "Bolsa del tesoro"
 
 [quest.space.orbital_survey]
 title = "Relevamiento orbital"
@@ -2587,6 +2609,7 @@ title = "Vías de tren"
 [quest.create.train]
 title = "Todos a bordo"
 text = "Construir un tren: vagones, unos controles de tren y una estación."
+loot_title = "Bolsa grande de suministros"
 
 [quest.create.signals]
 title = "Señales"
@@ -2974,6 +2997,7 @@ text = "En las profundidades, una sala sellada con una armadura dentro. No está
 [quest.mowzies_mobs.wroughtnaut]
 title = "Caballero de hierro forjado"
 text = "Esquivar su hacha y golpearlo por la espalda mientras el hacha está clavada."
+loot_title = "Bolsa grande de suministros"
 
 [quest.mowzies_mobs.wrought_axe]
 title = "Hacha pesada"
@@ -3001,6 +3025,7 @@ text = "El Frostmaw duerme en la nieve con un cristal al lado. Llevarse el crist
 [quest.mowzies_mobs.frostmaw]
 title = "Frostmaw"
 text = "Un enorme simio de hielo. No quedarse quieto y evitar su aliento."
+loot_title = "Bolsa grande de suministros"
 
 [quest.mowzies_mobs.naga]
 title = "Naga"
@@ -3069,6 +3094,7 @@ title = "Renacido ignífugo"
 [quest.cataclysm.ignis]
 title = "Ignis"
 text = "Un caballero en llamas. Ignis suelta ignitio."
+loot_title = "Bolsa del tesoro"
 
 [quest.cataclysm.ignitium]
 title = "Ignitio"
@@ -3078,6 +3104,7 @@ title = "Fábrica antigua"
 
 [quest.cataclysm.harbinger]
 title = "El Heraldo"
+loot_title = "Bolsa del tesoro"
 
 [quest.cataclysm.find_sunken_city]
 title = "Ciudad hundida"
@@ -3088,6 +3115,7 @@ title = "Pinzardián"
 
 [quest.cataclysm.leviathan]
 title = "El Leviatán"
+loot_title = "Bolsa del tesoro"
 
 [quest.cataclysm.find_pyramid]
 title = "Pirámide maldita"
@@ -3149,6 +3177,7 @@ text = [
   "La armadura de metal oscuro es armadura de netherita mejorada en una mesa de herrería con placas de armadura de metal oscuro.",
   "El juego completo da resistencia al wither, y un frenesí cuando queda poca vida.",
 ]
+loot_title = "Bolsa grande de suministros"
 
 [quest.born_in_chaos.warblade]
 title = "A mi medida"
@@ -3165,6 +3194,7 @@ text = "El bastón del invocador levanta esqueletos bebé que pelean para quien 
 [quest.born_in_chaos.supreme_bonescaller]
 title = "Invocador senior"
 text = "El invocador de huesos supremo es mucho más raro que los demás, y tiene una segunda fase."
+loot_title = "Bolsa grande de suministros"
 
 [quest.born_in_chaos.hound_leader]
 title = "Grandote"
@@ -3186,6 +3216,7 @@ title = "Buen demoledor"
 
 [quest.born_in_chaos.missioner]
 title = "Creador oscuro"
+loot_title = "Bolsa chica de suministros"
 
 [quest.born_in_chaos.exorcism]
 title = "Exorcismo"
@@ -3194,6 +3225,7 @@ text = "El espíritu del caos posee a otros monstruos. Un monstruo poseído, eli
 [quest.born_in_chaos.lifestealer]
 title = "Horror bajo el manto"
 text = "El robavidas drena vida con cada golpe, y vuelve en su forma verdadera."
+loot_title = "Bolsa grande de suministros"
 
 [quest.born_in_chaos.dark_atrium]
 title = "Protegido por la oscuridad"
@@ -3201,6 +3233,7 @@ text = "Un atrio oscuro da Guardia Oscura durante una hora, que puede salvar de 
 
 [quest.born_in_chaos.nightmare_stalker]
 title = "Pelear contra pesadillas"
+loot_title = "Bolsa grande de suministros"
 
 [quest.born_in_chaos.nightmare_armor]
 title = "Unidad con la oscuridad"
@@ -3231,6 +3264,7 @@ text = "Sir Pumpkinhead solo viene en Halloween, del 25 de octubre al 5 de novie
 
 [quest.born_in_chaos.lord_pumpkinhead]
 title = "La última noche"
+loot_title = "Bolsa grande de suministros"
 
 [quest.born_in_chaos.krampus]
 title = "Papá Noel equivocado"
@@ -3284,6 +3318,7 @@ text = "Alt+C con un arma de fuego en la mano abre su pantalla de accesorios, do
 [quest.guns.full_kit]
 title = "Asalto completo"
 text = "Un arma de fuego con sus seis ranuras de accesorios ocupadas."
+loot_title = "Bolsa grande de suministros"
 
 [quest.guns.target]
 title = "Hora de practicar"
@@ -3334,6 +3369,7 @@ text = "Una daga, un karambit o un bate de béisbol. Cada uno tiene dos ataques,
 [quest.guns.flash_shield]
 title = "Escudo de destello"
 text = "Un escudo con una lámpara potente: dos bloques de hierro, una lámpara de redstone, un fragmento de amatista y dos varas de blaze."
+loot_title = "Bolsa chica de suministros"
 
 [chapter.bounties]
 title = "Cacerías de monstruos"
@@ -3457,6 +3493,7 @@ text = [
   "Bountiful coloca tableros de recompensas en las aldeas, y también se puede fabricar uno (lleva un diamante).",
   "Tomar un encargo del tablero: llevar los objetos o matar las criaturas que pide antes de que se acabe el tiempo.",
 ]
+loot_title = "Bolsa chica de suministros"
 
 [quest.bounty_boards.first]
 title = "Pago honesto por trabajo honesto"
@@ -3617,14 +3654,13 @@ text = [
   "Blood Moon: los no muertos aparecen en masa y no se puede dormir. Harvest Moon: los cultivos dan más.",
   "Blue Moon: trae suerte; encantar y usar el yunque cuesta menos, y la experiencia llega más rápido.",
   "Super Moon: slimes por todas partes. Blood Moon, Harvest Moon y Blue Moon tienen además una versión \"super\" más rara.",
-  "Estas misiones se repiten: marcar una cada vez que ocurra.",
+  "Estas misiones se repiten, y cada una vuelve a contar cada vez que vuelve su luna.",
 ]
 check = "Vigilando el cielo"
 
 [quest.lunar_events.blood_moon]
 title = "Sobrevivir a una Blood Moon"
 text = "Llegar a la mañana. Quedarse dentro, o salir a pelear por el botín."
-check = "Blood Moon superada"
 loot_title = "Botín de la Blood Moon"
 
 [quest.lunar_events.blood_moon_hunt]
@@ -3635,7 +3671,6 @@ loot_title = "Botín del cazador"
 [quest.lunar_events.super_blood_moon]
 title = "Super Blood Moon"
 text = "Aún peor que una Blood Moon. Sobrevivir a la noche."
-check = "Super Blood Moon superada"
 loot_title = "Botín de la Super Blood Moon"
 
 [quest.lunar_events.harvest_moon]
@@ -3645,16 +3680,15 @@ loot_title = "Cesta de la fiesta de la cosecha"
 
 [quest.lunar_events.super_harvest_moon]
 title = "Super Harvest Moon"
-check = "Cosecha hecha durante una Super Harvest Moon"
+text = "La noche entera de una Super Harvest Moon, hasta la mañana: los cultivos dan todavía más."
 
 [quest.lunar_events.blue_moon]
 title = "Blue Moon"
 text = "Encantar algo mientras está la Blue Moon: sale más barato."
-check = "Encantamiento hecho bajo una Blue Moon"
 
 [quest.lunar_events.super_blue_moon]
 title = "Super Blue Moon"
-check = "Super Blue Moon aprovechada"
+text = "Encantar algo mientras está la Super Blue Moon: es lo más barato que puede salir."
 loot_title = "Libros de la suerte"
 
 [quest.lunar_events.super_moon]
@@ -3707,6 +3741,7 @@ title = "Artefactos: útiles"
 
 [quest.collections.artifacts_rare]
 title = "Artefactos: hallazgos raros"
+loot_title = "Bolsa del tesoro"
 
 [quest.collections.unique_fire]
 title = "Únicas: fuego"

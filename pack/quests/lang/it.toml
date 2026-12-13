@@ -50,7 +50,6 @@ text = [
   "Il tasto ' apre il menu delle rivendicazioni; i chunk si possono rivendicare anche direttamente sulla mappa del mondo (M).",
   "Nei chunk rivendicati, solo chi li ha rivendicati e il suo gruppo possono costruire o aprire i bauli.",
 ]
-check = "Chunk intorno alla base rivendicati"
 
 [quest.welcome.map]
 title = "Orientarsi"
@@ -75,7 +74,6 @@ text = [
   "Chat vocale di prossimità: tenendo premuto Z si parla, V apre il menu della voce e N disattiva il microfono.",
   "Premendo brevemente X si segnala un punto agli amici; tenendolo premuto si apre la ruota dei segnali.",
 ]
-check = "Amico salutato a voce o con un segnale"
 
 [quest.welcome.emotes]
 title = "Un saluto con la mano"
@@ -105,7 +103,6 @@ text = [
   "Mettere l'incantesimo Veinmine su un piccone: si ottiene dal tavolo per incantesimi, dai bibliotecari o dai bottini.",
   "Poi, rompendo un minerale si rompe tutto il filone.",
 ]
-check = "Piccone con Veinmine"
 
 [chapter.stone_age]
 title = "I primi giorni"
@@ -387,7 +384,6 @@ text = [
   "In molti villaggi si trova una pietra miliare. Un clic destro la attiva.",
   "Poi, da qualsiasi pietra miliare si può viaggiare verso tutte quelle già attivate.",
 ]
-check = "Pietra miliare attivata"
 
 [quest.storage_travel.warp_stone]
 title = "Pietra del viaggio rapido"
@@ -1060,7 +1056,6 @@ text = [
   "Nell'elenco dei waypoint (U), il pulsante Share pubblica in chat il waypoint scelto.",
   "Gli altri giocatori lo aggiungono alla propria mappa con il link [Add] nel messaggio.",
 ]
-check = "Waypoint condiviso"
 
 [quest.neighbors.voice_group]
 title = "Gruppi vocali"
@@ -1068,7 +1063,6 @@ text = [
   "Alt+G apre i gruppi vocali. I membri di un gruppo si sentono tra loro a qualsiasi distanza, e un gruppo può avere una password.",
   "I giocatori fuori da un gruppo normale non ne sentono i membri, ma i membri li sentono comunque. Anche i giocatori vicini sentono un gruppo aperto; un gruppo isolato non sente nessun altro.",
 ]
-check = "In un gruppo vocale"
 
 [quest.neighbors.present]
 title = "Incartare un regalo"
@@ -1699,7 +1693,6 @@ text = "Perle di ender e polvere di blaze. Un occhio lanciato vola verso la rocc
 [quest.the_end.stronghold]
 title = "Trovare il portale"
 text = "Riempire di occhi il telaio del portale nella sala del portale della roccaforte."
-check = "Portale dell'End trovato"
 
 [quest.the_end.enter]
 title = "Fine?"
@@ -3076,14 +3069,12 @@ text = [
   "Blood Moon: i non morti arrivano a frotte e non si può dormire. Harvest Moon: i raccolti rendono di più.",
   "Blue Moon: si ha più fortuna; incantare e usare l'incudine costa meno, e l'esperienza arriva più in fretta.",
   "Super Moon: gelatine ovunque. Blood Moon, Harvest Moon e Blue Moon hanno anche una versione «super», più rara.",
-  "Queste missioni si ripetono: se ne spunta una ogni volta che l'evento si verifica.",
 ]
 check = "Cielo sotto osservazione"
 
 [quest.lunar_events.blood_moon]
 title = "Sopravvivere a una Blood Moon"
 text = "Arrivare al mattino. Restare al chiuso, oppure uscire a combattere per il bottino."
-check = "Blood Moon superata"
 loot_title = "Bottino della Blood Moon"
 
 [quest.lunar_events.blood_moon_hunt]
@@ -3094,7 +3085,6 @@ loot_title = "Bottino del cacciatore"
 [quest.lunar_events.super_blood_moon]
 title = "Super Blood Moon"
 text = "Ancora peggio di una Blood Moon. Sopravvivere alla notte."
-check = "Super Blood Moon superata"
 loot_title = "Bottino della Super Blood Moon"
 
 [quest.lunar_events.harvest_moon]
@@ -3104,16 +3094,13 @@ loot_title = "Cesto della festa del raccolto"
 
 [quest.lunar_events.super_harvest_moon]
 title = "Super Harvest Moon"
-check = "Raccolto fatto durante una Super Harvest Moon"
 
 [quest.lunar_events.blue_moon]
 title = "Blue Moon"
 text = "Incantare qualcosa mentre c'è la Blue Moon: costa meno."
-check = "Incantesimo fatto sotto una Blue Moon"
 
 [quest.lunar_events.super_blue_moon]
 title = "Super Blue Moon"
-check = "Super Blue Moon sfruttata al massimo"
 loot_title = "Libri fortunati"
 
 [quest.lunar_events.super_moon]

@@ -12,6 +12,8 @@ text = [
   "A bounty taken from the board asks for items or mob kills before time runs out.",
 ]
 advancement = "bountiful:bountiful/bounty_taken"
+loot = "cosmiocraft:chests/quest_bag_common"
+loot_title = "Small supply bag"
 
 [[quest]]
 key = "first"
@@ -51,6 +53,7 @@ text = [
   "This quest wants one crafted and put on a board.",
 ]
 advancement = "bountiful:bountiful/town_crier"
+give = ["minecraft:gold_ingot*2", "minecraft:purple_dye*2"]
 
 [[quest]]
 key = "printing_press"
@@ -59,6 +62,7 @@ needs = "decree"
 optional = true
 text = "Two decrees, combined at an anvil."
 advancement = "bountiful:bountiful/printing_press"
+give = ["minecraft:gold_ingot*4", "minecraft:purple_dye*4"]
 
 [[quest]]
 key = "all_decrees"
@@ -76,6 +80,7 @@ needs = "first"
 optional = true
 text = "A bounty, finished in under a minute."
 advancement = "bountiful:bountiful/rush_order"
+give = "minecraft:emerald*3"
 
 [[quest]]
 key = "procrastinator"
@@ -84,6 +89,7 @@ needs = "first"
 optional = true
 text = "A bounty, finished with less than ten seconds left."
 advancement = "bountiful:bountiful/procrastinator"
+give = "minecraft:clock"
 
 [[quest]]
 key = "fetch"
@@ -92,3 +98,4 @@ needs = ["first", "dogs:train"]
 optional = true
 text = "A mob for a bounty, killed by a pet."
 advancement = "bountiful:bountiful/fetch_quest"
+give = "minecraft:bone*8"

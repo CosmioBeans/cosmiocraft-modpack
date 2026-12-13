@@ -23,6 +23,14 @@ updated mod versions.
   checkbox (its progress starts over). New quests use the CosmioCraft mod's mission log: a Luna chamber vault, a
   night on Mercury, the grand tour of all four worlds, photographs from every orbit, inside a lunar base and of a
   warden in the Otherside, meals eaten on each world and a tree grown on Mars.
+- Quests that stand for something done in the game complete when it happens, instead of being checkboxes (their
+  progress starts over): a chat message or words over voice chat, a waypoint shared in chat, a voice group joined, a
+  chunk claimed, a pickaxe with Veinmine, a waystone activated, an eye of ender placed in an End portal frame, a Blood
+  Moon, Super Blood Moon or Super Harvest Moon lived through to its end, and an item enchanted under a Blue Moon or
+  Super Blue Moon. The lunar event quests still come back every time.
+- Quest rewards: most quests that gave only XP give an item for the next step instead (ingredients, tools, food,
+  torches, Create parts, rocket materials), some give a small supply bag, and the chapters' milestone quests add a
+  large supply bag or, for the end-game ones, a treasure bag. Big steps keep their XP levels.
 - New mods for comfort and looks: Polymorph (a choice between recipes that share a pattern), TrashSlot (a bin beside
   the inventory), Pick Up Notifier (picked-up items listed at the bottom right), Emojiful (emoji in chat, from codes
   such as `:smile:`), Subtle Effects, ATMOSPHERICS, Particle Rain and Better Clouds. Ok Zoomer is an optional extra,

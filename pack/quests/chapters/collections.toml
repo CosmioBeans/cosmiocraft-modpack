@@ -104,6 +104,8 @@ shape = "hexagon"
 items = ["artifacts:crystal_heart", "artifacts:chorus_totem", "artifacts:withered_bracelet", "artifacts:helium_flamingo",
          "artifacts:eternal_steak"]
 xp_levels = 20
+loot = "cosmiocraft:chests/quest_bag_epic"
+loot_title = "Treasure bag"
 
 [[quest]]
 key = "unique_fire"

@@ -14,6 +14,8 @@ text = [
   "A shop sells on its own, mail travels by chain conveyor or by train, and a present waits for the player it is addressed to.",
 ]
 check = "I've read this"
+give = "minecraft:paper*8"
+xp_levels = 3
 
 # ---- talking and finding the way ----------------------------------------------------------------------------------
 
@@ -26,7 +28,8 @@ text = [
   "In the waypoints list (U), the Share button posts the chosen waypoint in chat.",
   "Other players add it to their own map with the [Add] link in the message.",
 ]
-check = "I shared a waypoint"
+advancement = "cosmiocraft:social/waypoint"
+give = "minecraft:compass"
 
 [[quest]]
 key = "voice_group"
@@ -37,7 +40,8 @@ text = [
   "Alt+G opens the voice groups. Members of a group hear each other at any distance, and a group can have a password.",
   "Players outside a normal group can't hear its members, but the members still hear them. An open group is heard by players nearby too; an isolated group hears no one else.",
 ]
-check = "I joined a voice group"
+advancement = "cosmiocraft:social/voice_group"
+give = "minecraft:cookie*8"
 
 # ---- Supplementaries: presents ------------------------------------------------------------------------------------
 
@@ -65,6 +69,7 @@ text = [
   "A clipboard used on a frogport notes its address, and suggests it later wherever an address is typed.",
 ]
 item = "create:package_filter"
+give = ["create:andesite_casing*4", "minecraft:chain*8"]
 
 [[quest]]
 key = "chain_mail"
@@ -76,6 +81,7 @@ text = [
   "On top of a chest or a packager, a frogport works with it directly: arriving packages go in, and the packager's new packages are shipped.",
 ]
 items = ["create:chain_conveyor*2", "create:package_frogport*2"]
+give = "create:clipboard"
 
 [[quest]]
 key = "postbox"
@@ -87,6 +93,7 @@ text = [
   "Any color works; this quest wants a red one.",
 ]
 item = "create:red_postbox"
+give = "create:schedule"
 
 [[quest]]
 key = "mail_train"
@@ -99,6 +106,8 @@ text = [
 ]
 check = "A mail train runs between our bases"
 xp = 200
+loot = "cosmiocraft:chests/quest_bag_rare"
+loot_title = "Large supply bag"
 
 # ---- Create: shops ------------------------------------------------------------------------------------------------
 
@@ -114,6 +123,8 @@ text = [
 ]
 advancement = "create:table_cloth_shop"
 xp = 150
+loot = "cosmiocraft:chests/quest_bag_rare"
+loot_title = "Large supply bag"
 
 [[quest]]
 key = "buying"
@@ -125,6 +136,7 @@ text = [
   "The payments wait inside the stock ticker until the shop's owner takes them out.",
 ]
 item = "create:shopping_list"
+give = "minecraft:emerald*4"
 
 [[quest]]
 key = "speaker"
@@ -136,6 +148,7 @@ text = [
   "A pressure plate at a shop's door makes a greeting.",
 ]
 item = "supplementaries:speaker_block"
+give = "create:white_table_cloth*2"
 
 [[quest]]
 key = "warehouse"
@@ -148,3 +161,5 @@ text = [
 ]
 check = "Our bases order from one warehouse"
 xp = 200
+loot = "cosmiocraft:chests/quest_bag_rare"
+loot_title = "Large supply bag"

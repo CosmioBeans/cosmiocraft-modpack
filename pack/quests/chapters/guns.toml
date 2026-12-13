@@ -25,6 +25,7 @@ text = [
   "The left button fires, the right button aims, R reloads and C switches the fire mode. A gun needs its own ammo in the inventory to reload.",
 ]
 advancement = "tacz:craft_first_gun"
+give = ["minecraft:glass*8", "minecraft:iron_ingot*4"]
 
 [[quest]]
 key = "ammo_box"
@@ -32,6 +33,7 @@ title = "Ammo Reserve"
 needs = "gun_smith_table"
 text = "Planks around an iron ingot make an Ammo Box, which holds one kind of ammo. It is also part of the Ammo Assembly Table."
 advancement = "tacz:ammo_reserve"
+give = "minecraft:copper_ingot*8"
 
 [[quest]]
 key = "ammo_table"
@@ -59,6 +61,7 @@ needs = "ammo_box"
 optional = true
 text = "Ammo Storage, made of eight blocks of iron and upgraded later to gold and diamond, keeps large amounts of ammo in one block."
 advancement = "tacz:bigger_ammo_reserve"
+give = "minecraft:gunpowder*8"
 
 [[quest]]
 key = "attachment_table"
@@ -66,6 +69,7 @@ title = "Gilding the Lily"
 needs = "first_gun"
 text = "Glass, a redstone torch, iron ingots and a chest make the Attachment Table: scopes, muzzles, stocks, grips, lasers and extended magazines."
 advancement = "tacz:attachment_workbench"
+give = ["minecraft:iron_ingot*8", "minecraft:redstone*8"]
 
 [[quest]]
 key = "first_attachment"
@@ -84,6 +88,8 @@ shape = "hexagon"
 text = "A gun with all six of its attachment slots filled."
 advancement = "tacz:full_assault"
 xp_levels = 10
+loot = "cosmiocraft:chests/quest_bag_rare"
+loot_title = "Large supply bag"
 
 [[quest]]
 key = "target"
@@ -92,6 +98,7 @@ needs = "first_gun"
 optional = true
 text = "Iron ingots, redstone and planks make a Humanoid Target, for practice and for sighting in a scope. A target on a minecart moves."
 advancement = "tacz:range_time"
+give = ["minecraft:amethyst_shard*8", "minecraft:glowstone_dust*8"]
 
 [[quest]]
 key = "long_shot"
@@ -109,6 +116,7 @@ needs = "first_gun"
 optional = true
 text = "A Pegboard, a Gun Display Case or a Stone Statue to show guns on. Pegboards take dye."
 advancement = "tacz:arms_exhibition"
+give = "tacz:gun_pegboard*4"
 
 [[quest]]
 key = "sniper"
@@ -126,6 +134,7 @@ needs = "first_kill"
 optional = true
 text = "Endermen dodge arrows, but not always bullets."
 advancement = "tacz:dodge_this"
+give = ["minecraft:copper_ingot*10", "minecraft:gunpowder*2"]
 
 [[quest]]
 key = "gunship"
@@ -158,6 +167,7 @@ text = [
 ]
 item = "lrtactical:throwable"
 icon = "minecraft:tnt"
+give = ["minecraft:gunpowder*6", "minecraft:quartz*2"]
 
 [[quest]]
 key = "medkit"
@@ -166,6 +176,7 @@ needs = "tactical_table"
 text = "A medical item: a first aid kit, a blood pack, painkillers or a surgical kit. Each heals or clears effects in its own way, as its tooltip says."
 item = "lrtactical:consumable"
 icon = "minecraft:golden_apple"
+give = ["minecraft:leather*4", "minecraft:paper*4"]
 
 [[quest]]
 key = "melee"
@@ -175,6 +186,7 @@ optional = true
 text = "A dagger, a karambit or a baseball bat. Each has two attacks, on the left and right buttons."
 item = "lrtactical:melee"
 icon = "minecraft:iron_sword"
+give = ["minecraft:iron_ingot*4", "minecraft:leather*2"]
 
 [[quest]]
 key = "flash_shield"
@@ -184,3 +196,5 @@ optional = true
 text = "A shield with a bright lamp: two blocks of iron, a redstone lamp, an amethyst shard and two blaze rods."
 item = "lrtactical:flash_shield"
 icon = "minecraft:shield"
+loot = "cosmiocraft:chests/quest_bag_common"
+loot_title = "Small supply bag"
