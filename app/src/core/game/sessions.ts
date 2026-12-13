@@ -306,3 +306,29 @@ export function withEnds(
     };
   });
 }
+
+/**
+ * The mod writes a session file at least every 60 s, so the file of a run that stopped at a given time was written
+ * within this of it. Further off, the file is of another run: one before the mod was in the pack, for example.
+ */
+export const SAME_RUN_MS = 3 * 60 * 1000;
+
+/** Whether the newest session is the run that ended (or was last seen) at `at`. */
+export function isSameRun(record: SessionRecord, at: number): boolean {
+  const written = record.session.updated ?? record.session.started;
+  return Math.abs(at - written) <= SAME_RUN_MS;
+}
+
+/**
+ * Where the game's last run stopped, when it didn't close normally and the mod's newest session is that run: `at`
+ * is when it stopped, from its log or crash report.
+ */
+export function lastStop(
+  records: readonly SessionRecord[],
+  breadcrumb: Breadcrumb | null,
+  at: number,
+): GamePlace | null {
+  const newest = records[0];
+  if (newest === undefined || newest.cleanExit || !isSameRun(newest, at)) return null;
+  return withEnds([newest], breadcrumb, false)[0]?.stoppedAt ?? null;
+}

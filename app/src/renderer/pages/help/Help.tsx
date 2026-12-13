@@ -22,6 +22,7 @@ import type { Texts } from '../../texts/en.ts';
 import { ProblemNote } from '../../shell/ProblemNote.tsx';
 import { TEXTS, useTexts } from '../../texts/index.tsx';
 import { bindingName } from '../../texts/keys.ts';
+import { placeText } from '../../texts/place.ts';
 import { whenText } from '../../texts/time.ts';
 import { FileCheckResult } from '../../install/FileCheckResult.tsx';
 import { InstallView } from '../../install/InstallView.tsx';
@@ -38,6 +39,7 @@ import type {
   CrashFixDone,
   CrashRuleMatch,
   FileCheckView,
+  GamePlace,
   GpuVendor,
   HelpState,
   LastGame,
@@ -103,6 +105,7 @@ function LastGameView({ state, onChanged }: { state: HelpState; onChanged: () =>
         key={`${game.file}:${String(game.at)}`}
         crash={game}
         memory={state.memory}
+        stoppedAt={state.stoppedAt}
         onChanged={onChanged}
       />
     );
@@ -118,6 +121,9 @@ function LastGameView({ state, onChanged }: { state: HelpState; onChanged: () =>
       <Status tone={line.tone} size="large">
         {line.text}
       </Status>
+      {state.stoppedAt !== null && (
+        <p className={styles.stoppedAt}>{t.help.stoppedAt(placeText(state.stoppedAt, t))}</p>
+      )}
     </div>
   );
 }
@@ -125,10 +131,12 @@ function LastGameView({ state, onChanged }: { state: HelpState; onChanged: () =>
 function CrashView({
   crash,
   memory,
+  stoppedAt,
   onChanged,
 }: {
   crash: Crash;
   memory: MemoryInfo;
+  stoppedAt: GamePlace | null;
   onChanged: () => void;
 }) {
   const t = useTexts();
@@ -172,6 +180,9 @@ function CrashView({
         </h2>
         <span className={styles.when}>{whenText(crash.at, now, t)}</span>
       </div>
+      {stoppedAt !== null && (
+        <p className={styles.where}>{t.help.stoppedAt(placeText(stoppedAt, t))}</p>
+      )}
 
       {rule === null ? (
         <div className={styles.reason}>

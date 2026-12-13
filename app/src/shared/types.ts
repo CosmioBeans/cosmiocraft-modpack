@@ -372,9 +372,12 @@ export interface MemoryInfo {
 
 /** How long the game took to start, from its logs (ModernFix's "Game took N seconds to start"). */
 export interface StartTimeView {
-  /** latest.log's start; `version` is the installed one when the game ran after the last install. */
+  /**
+   * The last start, from the mod's newest session file or latest.log. `version` is the pack version the session
+   * ran, or, from the log, the installed one when the game ran after the last install.
+   */
   last: { seconds: number; version: string | null } | null;
-  /** The version the last update replaced, from the newest archived log before the update. */
+  /** The version the last update replaced, from its newest session file or the newest archived log before the update. */
   previous: { seconds: number; version: string } | null;
 }
 
@@ -430,6 +433,11 @@ export interface HelpState {
   memory: MemoryInfo;
   /** null when the pack isn't installed or the logs have no start time. */
   startTime: StartTimeView | null;
+  /**
+   * Where the last game was when it crashed or stopped without closing, as the pack's CosmioCraft mod noted it; null
+   * without the mod's files for that game.
+   */
+  stoppedAt: GamePlace | null;
 }
 
 export interface SavedReport {

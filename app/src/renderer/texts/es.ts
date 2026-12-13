@@ -730,6 +730,7 @@ export const es: Texts = {
     unfinished:
       'La última sesión de juego terminó sin cerrarse: el juego se congeló y se forzó su cierre, o la computadora se apagó.',
     crashed: 'La última sesión de juego se cerró inesperadamente',
+    stoppedAt: (place) => `El juego se detuvo ${place}.`,
     today: (time) => `Hoy a las ${time}`,
     yesterday: (time) => `Ayer a las ${time}`,
     cause: {

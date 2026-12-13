@@ -728,6 +728,8 @@ export const en = {
     unfinished:
       'The last game session ended without closing: the game froze and was terminated, or the computer shut down.',
     crashed: 'The last game session crashed',
+    /** From the pack's CosmioCraft mod: where the game was when it crashed or stopped (texts/place.ts). */
+    stoppedAt: (place: string) => `The game stopped ${place}.`,
     today: (time: string) => `Today at ${time}`,
     yesterday: (time: string) => `Yesterday at ${time}`,
     cause: {

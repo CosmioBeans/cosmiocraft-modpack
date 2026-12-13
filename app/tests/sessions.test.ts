@@ -19,6 +19,7 @@ import {
 } from '../src/core/game/live.ts';
 import type { SystemProbe } from '../src/core/game/running.ts';
 import {
+  lastStop,
   listSessionIds,
   parseSession,
   readBreadcrumb,
@@ -260,6 +261,34 @@ describe('how a session ended', () => {
     const other = withEnds([newest], { ...crumb, session: 'session-20261212-100000.json' }, true);
     expect(other[0]?.end).toBe('stopped');
     expect(other[0]?.stoppedAt).toBeNull();
+  });
+});
+
+describe('where the last run stopped', () => {
+  const crumb = (phase: string, where: string | null) => {
+    const parsed = parseSession(
+      sessionJson('x', { previous: JSON.parse(breadcrumbJson('x.json', phase, where)) as unknown }),
+      'x',
+    )?.previous;
+    if (parsed === undefined || parsed === null) throw new Error('Not a place');
+    return { ...parsed, pid: 1 };
+  };
+  const updated = Date.parse('2026-12-10T15:10:40+01:00');
+
+  it("is the breadcrumb's place, for a run that didn't close and stopped when its file says", () => {
+    const record = parseSession(sessionJson('session-1', { ended: null }), 'session-1');
+    if (record === null) throw new Error('Not a session');
+    const breadcrumb = { ...crumb('joining', 'CosmioCraft'), session: 'session-1.json' };
+    expect(lastStop([record], breadcrumb, updated + 50_000)).toMatchObject({
+      phase: 'joining',
+      where: 'CosmioCraft',
+    });
+    // A stop long after the file was last written is of a run the mod didn't record.
+    expect(lastStop([record], breadcrumb, updated + 10 * 60_000)).toBeNull();
+    // Nor is there a place after a normal close, or without sessions.
+    const clean = parseSession(sessionJson('session-1'), 'session-1');
+    expect(lastStop(clean === null ? [] : [clean], breadcrumb, updated)).toBeNull();
+    expect(lastStop([], breadcrumb, updated)).toBeNull();
   });
 });
 
