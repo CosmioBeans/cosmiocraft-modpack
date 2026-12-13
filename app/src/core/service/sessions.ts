@@ -24,6 +24,11 @@ export const SHOWN_SESSIONS = 10;
 const PAGE_HOLD_MS = 10_000;
 /** A line this recent shows that the game runs, without asking the computer. */
 const FRESH_MS = 6000;
+/**
+ * The mod notes "loading" in its breadcrumb soon after the game starts, and sends lines once the game has loaded. A
+ * game that does neither for this long since the app asked has no mod.
+ */
+const WITHOUT_MOD_MS = 60_000;
 /** The page's hold on the live figures; a performance check has its own. */
 const PAGE = 'page';
 
@@ -71,7 +76,13 @@ export function sessionsHandlers(parts: SessionsParts): SessionsHandlers {
       }
       await feed.hold(PAGE, gameDir, time + PAGE_HOLD_MS);
       const since = feed.since() ?? time;
-      return { state: 'running', since, lines: recent(lines, since, time) };
+      const shown = recent(lines, since, time);
+      let withoutMod = false;
+      if (shown.length === 0 && time - since >= WITHOUT_MOD_MS) {
+        const crumb = await readBreadcrumb(gameDir);
+        withoutMod = crumb === null || crumb.phase === 'clean-exit';
+      }
+      return { state: 'running', since, lines: shown, withoutMod };
     },
 
     'live:stop': async () => {

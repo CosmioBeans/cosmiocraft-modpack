@@ -1156,8 +1156,9 @@ export const en = {
             : `${minutes} min`
           : `${hours} h ${minutes} min`,
       running: 'Running now',
-      stopped: (place: string) => `Stopped ${place}, without closing normally`,
-      stoppedUnknown: 'Stopped without closing normally',
+      /** A session that didn't close normally: it crashed, froze or was ended. */
+      stopped: (place: string) => `Stopped ${place}`,
+      stoppedUnknown: 'Did not close normally',
       ms: (ms: string) => `${ms} ms`,
       seconds: (seconds: string) => `${seconds} s`,
       gbOf: (used: string, max: string) => `${used} of ${max} GB`,
@@ -1166,6 +1167,8 @@ export const en = {
     /** The running game's figures, which the pack's CosmioCraft mod sends every 2 s while this view is open. */
     live: {
       waiting: "The game's figures start once it has finished loading.",
+      withoutMod:
+        "The running game sends no figures. They come from the pack's CosmioCraft mod, and this game runs without it.",
       slowest: (fps: string, ms: string) => `${fps} FPS, slowest frame ${ms} ms`,
       ago: (time: string, value: string) => `${time} ago: ${value}`,
       noFrames: 'No frames counted',

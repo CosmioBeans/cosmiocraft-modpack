@@ -1090,4 +1090,9 @@ export type LiveState =
       since: number;
       /** The lines of the last LIVE_WINDOW_S seconds, oldest first; empty until the game sends one. */
       lines: LiveLine[];
+      /**
+       * No line came within a minute of asking, and the mod's breadcrumb doesn't say a game runs: the running game
+       * has no CosmioCraft mod, as with a pack version from before it.
+       */
+      withoutMod: boolean;
     };

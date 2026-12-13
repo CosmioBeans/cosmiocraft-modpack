@@ -104,6 +104,7 @@
   flex-direction: column;
   min-height: 0;
   margin-top: 24px;
+  container-type: inline-size;
 }
 
 /* The sessions side by side: when each ran and how it ended, then one column per figure. */
@@ -174,6 +175,49 @@
   color: var(--text-3);
   font-size: var(--size-note);
   white-space: nowrap;
+}
+
+/* Too narrow for the columns: each session's figures wrap under it, each with its column's name. */
+@container (max-width: 720px) {
+  .sessionTable thead {
+    display: none;
+  }
+
+  .sessionTable,
+  .sessionTable tbody {
+    display: block;
+  }
+
+  .sessionTable tr {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 28px;
+    padding: 12px 16px;
+    border-top: 1px solid var(--row-line);
+  }
+
+  .sessionTable tbody tr:first-child {
+    border-top: 0;
+  }
+
+  .sessionTable th,
+  .sessionTable td {
+    padding: 0;
+    border-top: 0;
+    text-align: left;
+  }
+
+  .sessionTable .sessionName {
+    flex: 1 0 100%;
+    min-width: 0;
+  }
+
+  .sessionTable td::before {
+    display: block;
+    color: var(--text-3);
+    font: 600 var(--size-small)/1.4 var(--font-body);
+    content: attr(data-name);
+  }
 }
 
 /* Recording */

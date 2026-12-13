@@ -1159,8 +1159,8 @@ export const es: Texts = {
             : `${minutes} min`
           : `${hours} h ${minutes} min`,
       running: 'En curso',
-      stopped: (place) => `Se detuvo ${place}, sin cerrarse normalmente`,
-      stoppedUnknown: 'Se detuvo sin cerrarse normalmente',
+      stopped: (place) => `Se detuvo ${place}`,
+      stoppedUnknown: 'No se cerró normalmente',
       ms: (ms) => `${ms} ms`,
       seconds: (seconds) => `${seconds} s`,
       gbOf: (used, max) => `${used} de ${max} GB`,
@@ -1168,6 +1168,8 @@ export const es: Texts = {
     },
     live: {
       waiting: 'Los datos del juego empiezan cuando termina de cargar.',
+      withoutMod:
+        'El juego abierto no envía datos. Los envía el mod CosmioCraft del pack, y este juego se ejecuta sin él.',
       slowest: (fps, ms) => `${fps} FPS, fotograma más lento ${ms} ms`,
       ago: (time, value) => `hace ${time}: ${value}`,
       noFrames: 'Sin fotogramas contados',

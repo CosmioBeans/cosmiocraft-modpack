@@ -45,12 +45,12 @@ export function LiveView() {
   if (state?.state !== 'running') return null;
   return (
     <div className={styles.live}>
-      <LivePanel lines={state.lines} />
+      <LivePanel lines={state.lines} withoutMod={state.withoutMod} />
     </div>
   );
 }
 
-function LivePanel({ lines }: { lines: LiveLine[] }) {
+function LivePanel({ lines, withoutMod }: { lines: LiveLine[]; withoutMod: boolean }) {
   const t = useTexts();
   const l = t.performance.live;
   const [at, setAt] = useState<number | null>(null);
@@ -59,7 +59,7 @@ function LivePanel({ lines }: { lines: LiveLine[] }) {
   if (last === undefined) {
     return (
       <Panel title={t.performance.now}>
-        <Status tone="idle">{l.waiting}</Status>
+        <Status tone="idle">{withoutMod ? l.withoutMod : l.waiting}</Status>
       </Panel>
     );
   }

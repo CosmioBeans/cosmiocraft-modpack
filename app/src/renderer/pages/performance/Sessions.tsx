@@ -129,10 +129,23 @@ function SessionRow({ session, now }: { session: GameSession; now: number }) {
         {session.end === 'running' && <Status tone="good">{s.running}</Status>}
         {session.end === 'stopped' && <Status tone="warning">{stoppedText(t, session)}</Status>}
       </th>
-      <Figure value={counted?.fpsAverage ?? null} show={(v) => String(Math.round(v))} />
-      <Figure value={counted?.fpsLow1 ?? null} show={(v) => String(Math.round(v))} />
-      <Figure value={counted?.msLongest ?? null} show={(v) => s.ms(String(Math.round(v)))} />
       <Figure
+        name={s.columns.fps}
+        value={counted?.fpsAverage ?? null}
+        show={(v) => String(Math.round(v))}
+      />
+      <Figure
+        name={s.columns.low}
+        value={counted?.fpsLow1 ?? null}
+        show={(v) => String(Math.round(v))}
+      />
+      <Figure
+        name={s.columns.slowest}
+        value={counted?.msLongest ?? null}
+        show={(v) => s.ms(String(Math.round(v)))}
+      />
+      <Figure
+        name={s.columns.memory}
         value={memory?.heapUsedMbMax ?? null}
         show={(v) => {
           const max = memory?.heapMaxMb ?? null;
@@ -140,8 +153,13 @@ function SessionRow({ session, now }: { session: GameSession; now: number }) {
           return max === null ? t.performance.gb(used) : s.gbOf(used, gbNumber(t.locale, max * MB));
         }}
       />
-      <Figure value={world?.joinMs ?? null} show={(v) => s.seconds(decimal(t.locale, v / 1000))} />
       <Figure
+        name={s.columns.join}
+        value={world?.joinMs ?? null}
+        show={(v) => s.seconds(decimal(t.locale, v / 1000))}
+      />
+      <Figure
+        name={s.columns.tick}
         value={tick !== null && tick.reports > 0 ? tick.msAverage : null}
         show={(v) => s.ms(decimal(t.locale, v))}
       />
@@ -149,13 +167,28 @@ function SessionRow({ session, now }: { session: GameSession; now: number }) {
   );
 }
 
-/** A figure in its column, or "none" when the session has none. */
-function Figure({ value, show }: { value: number | null; show: (value: number) => string }) {
+/**
+ * A figure in its column, or "none" when the session has none. `name` is the column's, which a narrow list shows
+ * beside the figure instead of the head row.
+ */
+function Figure({
+  name,
+  value,
+  show,
+}: {
+  name: string;
+  value: number | null;
+  show: (value: number) => string;
+}) {
   const t = useTexts();
   return value === null ? (
-    <td className={styles.sessionNone}>{t.performance.sessions.none}</td>
+    <td className={styles.sessionNone} data-name={name}>
+      {t.performance.sessions.none}
+    </td>
   ) : (
-    <td className={styles.sessionFigure}>{show(value)}</td>
+    <td className={styles.sessionFigure} data-name={name}>
+      {show(value)}
+    </td>
   );
 }
 

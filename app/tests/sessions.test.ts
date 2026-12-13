@@ -1,6 +1,6 @@
 // The files the pack's CosmioCraft mod writes in the game folder: session files, the breadcrumb and the live lines,
 // and the Performance page's requests for them.
-import { access, appendFile, writeFile } from 'node:fs/promises';
+import { access, appendFile, mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import { tempFolder } from './helpers.ts';
@@ -500,8 +500,25 @@ describe("the Performance page's sessions and live figures", () => {
     expect(first.since).toBe(Date.parse('2026-12-10T14:20:03Z'));
     expect(first.lines.map((l) => l.at)).toEqual([Date.parse('2026-12-10T14:20:02Z')]);
 
+    expect(first.withoutMod).toBe(false);
+
     at('2026-12-10T14:20:05Z');
     await handlers['live:stop']();
     expect(await exists(liveRequestFile(game))).toBe(false);
+  });
+
+  it('tell a running game without the mod, which sends nothing for a minute', async () => {
+    const { game, handlers, at } = await setUp({ held: true });
+    // The game holds its log open while it runs.
+    await mkdir(join(game, 'logs'));
+    await writeFile(join(game, 'logs', 'latest.log'), '');
+    expect(await handlers['live:read']()).toMatchObject({ state: 'running', withoutMod: false });
+    at('2026-12-10T14:21:10Z');
+    expect(await handlers['live:read']()).toMatchObject({ state: 'running', withoutMod: true });
+    // A breadcrumb that says the game loads is of a game with the mod.
+    await writeSessionFiles(game, {
+      'breadcrumb.json': breadcrumbJson('session-20261210-142000.json', 'loading', null),
+    });
+    expect(await handlers['live:read']()).toMatchObject({ withoutMod: false });
   });
 });
