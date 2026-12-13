@@ -103,14 +103,14 @@ async function showWhitelist({ into, head, status, ctx, showAttempts }) {
   const list = panel(P.whitelist, { size: 'grow', flush: true });
   const others = panel(P.former, { size: 'short', flush: true });
   const works = panel(P.works, { size: 'short', flush: true });
-  const records = panel(P.records, { size: 'short', flush: true });
+  const records = panel(P.records, { size: 'grow', flush: true });
   const quests = panel(P.quests, { size: 'grow', flush: true });
   others.hidden = true;
   works.hidden = true;
   records.hidden = true;
   fill(into,
-    h('div', { class: 'column' }, add, list),
-    h('div', { class: 'column' }, others, works, records, quests));
+    h('div', { class: 'column' }, add, list, others),
+    h('div', { class: 'column progress-column' }, works, records, quests));
 
   let data = null;
   const open = new Set();

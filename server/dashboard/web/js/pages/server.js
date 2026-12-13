@@ -1,7 +1,7 @@
 // Server: the server's line in players' server lists (its message and icon), a restart planned for a set time and the
 // maintenance flag, the dashboard's HTTPS certificate, where the history the pages show starts, and the signed-in
-// sessions. The page fits the window: the server list and the
-// sessions take the height left and scroll inside their frames.
+// sessions. The page fits the window: the server list has its own column, and the sessions take the height left in
+// theirs; both scroll inside their frames when the window is short.
 import { get, post, postFile } from '../api.js';
 import {
   h, fill, button, link, code, words, action, confirmInPlace, pageHead, panel, note, errorText, showEmpty, loader, coalesce,
@@ -23,10 +23,10 @@ export async function show(main, ctx) {
   const certificate = panel(S.certificate, { size: 'medium', flush: true });
   const sessions = panel(S.sessions, { size: 'grow', flush: true });
   const status = h('div', { class: 'page-status' });
-  fill(main, h('div', { class: 'page fit' }, head.el, status,
+  fill(main, h('div', { class: 'page fit server-page' }, head.el, status,
     h('div', { class: 'columns' },
-      h('div', { class: 'column' }, listing, restart, history),
-      h('div', { class: 'column' }, certificate, sessions))));
+      h('div', { class: 'column' }, listing),
+      h('div', { class: 'column' }, restart, history, certificate, sessions))));
 
   let data = null;
   let editor = null;
@@ -311,10 +311,12 @@ export async function show(main, ctx) {
       showEmpty(sessions.body, S.sessionsNone);
       return;
     }
+    // An IPv6 address may break after a colon in a narrow table; an IPv4 address stays whole.
+    const breakable = (text) => text.split(':').flatMap((part, i, all) => (i < all.length - 1 ? [`${part}:`, h('wbr')] : [part]));
     const row = (s) => h('tr', { class: s.current ? 'open' : null },
       h('td', null, s.created ? when(s.created) : h('span', { class: 'faint' }, S.notRecorded)),
       h('td', null, s.lastUsed ? ago(s.lastUsed) : ''),
-      h('td', { class: 'mono address' }, s.address ?? ''),
+      h('td', { class: 'mono address' }, breakable(s.address ?? '')),
       h('td', { class: 'end' }, s.current
         ? h('span', { class: 'faint' }, S.current)
         : link(S.end, () => end({ action: 'end', id: s.id }))));

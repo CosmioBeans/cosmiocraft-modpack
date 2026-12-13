@@ -354,6 +354,37 @@ code {
   min-height: 0;
 }
 
+/* The Server page: two even columns; the short panels beside the server list keep their height, and only the
+   sessions list scrolls. */
+@media (min-width: 981px) {
+  .server-page .columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .server-page .column > .panel:not(.grow) {
+    flex-shrink: 0;
+  }
+
+  .server-page .column > .panel.grow {
+    min-height: 136px;
+  }
+}
+
+/* Players: Common works keeps its height; the records and the quest progress share what is left. */
+@media (min-width: 981px) {
+  .progress-column > .panel:not(.grow) {
+    flex-shrink: 0;
+  }
+
+  .progress-column > .panel.short .panel-body {
+    max-height: 240px;
+  }
+
+  .progress-column > .panel.grow {
+    min-height: 200px;
+  }
+}
+
 /* ---- panels: shared/panel.css; here only what the dashboard adds -------------------------------------------- */
 
 .panel .more {
@@ -821,9 +852,9 @@ code {
   overflow-wrap: break-word;
 }
 
+/* An address breaks only where the page allows it (after an IPv6 colon), never inside a number. */
 .table .address {
-  /* An IPv6 address breaks anywhere rather than pushing a narrow table out of its panel. */
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
 }
 
 .table .clip {
@@ -2144,10 +2175,15 @@ details[open] summary {
     height: 60vh;
   }
 
-  /* Lists of backups are often short: their frames end with them. */
-  .world-page .panel.grow .panel-body {
+  /* Lists of backups and of sessions are often short: their frames end with them. */
+  .world-page .panel.grow .panel-body,
+  .server-page .panel.grow .panel-body {
     height: auto;
     max-height: 60vh;
+  }
+
+  .server-page .panel.grow {
+    min-height: 0;
   }
 }
 
@@ -2231,6 +2267,19 @@ details[open] summary {
 
   .hide-small {
     display: none;
+  }
+}
+
+/* Phone widths: tables keep their columns with less space between them. */
+@media (max-width: 480px) {
+  .table th,
+  .table td {
+    padding-right: 10px;
+  }
+
+  .table th:first-child,
+  .table td:first-child {
+    padding-left: 12px;
   }
 }
 
