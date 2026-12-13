@@ -16,6 +16,12 @@
   pickaxe with Veinmine and an eye of ender placed in an End portal frame. When a repeatable FTB Quests quest that
   needs one of the mod's advancements completes, the advancement is revoked from the party's members online, so the
   next time counts again.
+- A tip at the bottom of the game's loading screens, another each time one opens: one of 22 about the pack, in
+  English and Spanish, each shown only with the mod it is about and with the keys as they are bound, or, about one
+  time in three when the Aether is loaded, one of the Aether's own tips.
+- With Distant Horizons, the game's fog stays off where Distant Horizons turns it off, also when a mod sets the fog
+  distances after it (ATMOSPHERICS does, per biome): the mod asks Distant Horizons' own check after every fog setup
+  and sets Distant Horizons' distances again.
 - Four quest loot bags, `cosmiocraft:chests/quest_bag_common`, `_uncommon`, `_rare` and `_epic`, with vanilla items.
 - Brewin' and Chewin' spirits burn as Northstar rocket fuel at half of biofuel's energy, and Bountiful has decrees for
   Northstar, the Aether and Deeper and Darker. Each part loads only when the mods it uses are present.

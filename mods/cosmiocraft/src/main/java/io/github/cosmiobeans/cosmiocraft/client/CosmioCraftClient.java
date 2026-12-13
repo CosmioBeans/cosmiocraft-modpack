@@ -46,6 +46,7 @@ public final class CosmioCraftClient {
         RefusalScreens.register();
         TitleServerLine.register();
         VoiceChatHint.register();
+        LoadingTips.register();
         Map<String, Path> loadedFiles = PackIdentity.loadedModFiles();
         CrashReportCallables.registerCrashCallable("CosmioCraft", () -> CrashSection.text(FMLPaths.GAMEDIR.get(),
                 FMLPaths.MODSDIR.get(), loadedFiles, CosmioCraft.identity(), Extras::shadersOn, recorder.phaseText()));

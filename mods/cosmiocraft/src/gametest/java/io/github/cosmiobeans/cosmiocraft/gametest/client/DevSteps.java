@@ -41,6 +41,7 @@ import net.neoforged.neoforge.client.gui.ModMismatchDisconnectedScreen;
 import net.neoforged.neoforge.network.negotiation.NegotiableNetworkComponent;
 import net.neoforged.neoforge.network.negotiation.NegotiationResult;
 import net.neoforged.neoforge.network.negotiation.NetworkComponentNegotiator;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.components.AbstractButton;
@@ -102,6 +103,13 @@ import org.slf4j.Logger;
  * button 0                             presses that button of the open container screen (an enchanting table's
  *                                      first offer, a stonecutter's first recipe)
  * close                                closes the open screen
+ * frames 30 still                      measures every frame for 30 s and logs the frame rate, frame times, garbage
+ *                                      collection, memory and the built-in server's tick time as "still"
+ * frames begin travel                  starts measuring frames as "travel" while the next steps play, until
+ * frames end                           this logs them
+ * memory                               runs a full garbage collection and logs the memory still in use (what the
+ *                                      game needs, as against what the collector has let it take)
+ * keys                                 logs every key binding: its name, key, modifier and where it works
  * census 128                           logs how many mobs of each kind are within 128 blocks of the player, by
  *                                      category (open singleplayer world only)
  * quit                                 closes the game
@@ -118,6 +126,7 @@ public final class DevSteps {
     private int next;
     private long stepStarted;
     private long readyAt;
+    private FrameMeter frameMeter;
 
     public DevSteps() {
         Path file = FMLPaths.GAMEDIR.get().resolve(FILE);
@@ -141,6 +150,7 @@ public final class DevSteps {
             return;
         }
         LOGGER.info("DevSteps: {} steps", steps.size());
+        frameMeter = new FrameMeter();
         NeoForge.EVENT_BUS.addListener(this::onTick);
     }
 
@@ -184,6 +194,31 @@ public final class DevSteps {
             case "press" -> press(minecraft.screen, step[1]);
             case "focus" -> {
                 GLFW.glfwFocusWindow(minecraft.getWindow().getWindow());
+                yield true;
+            }
+            case "frames" -> switch (step[1]) {
+                case "begin" -> {
+                    frameMeter.begin(step[2]);
+                    yield true;
+                }
+                case "end" -> {
+                    frameMeter.end(minecraft);
+                    yield true;
+                }
+                default -> frameMeter.measure(minecraft, step[2], Integer.parseInt(step[1]), now);
+            };
+            case "memory" -> {
+                System.gc();
+                Runtime runtime = Runtime.getRuntime();
+                LOGGER.info("DevSteps: memory after a full collection: {} of {} MB",
+                        (runtime.totalMemory() - runtime.freeMemory()) >> 20, runtime.maxMemory() >> 20);
+                yield true;
+            }
+            case "keys" -> {
+                for (KeyMapping mapping : minecraft.options.keyMappings) {
+                    LOGGER.info("DevSteps: key {} {} {} {}", mapping.getName(), mapping.saveString(),
+                            mapping.getKeyModifier(), mapping.getKeyConflictContext());
+                }
                 yield true;
             }
             case "screenshot" -> {

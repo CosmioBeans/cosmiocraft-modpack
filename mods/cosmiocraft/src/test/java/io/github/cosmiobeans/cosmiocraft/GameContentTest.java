@@ -9,6 +9,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import io.github.cosmiobeans.cosmiocraft.tips.Tips;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.Reader;
@@ -179,6 +180,34 @@ class GameContentTest {
                     }
                 }
             }
+        }
+    }
+
+    @Test
+    void everyLoadingTipHasItsTextsAndKeys() throws IOException {
+        Map<String, Map<String, String>> languages = languages();
+        Pattern addressing = Pattern.compile("\\b(you|your|yours)\\b", Pattern.CASE_INSENSITIVE);
+        assertFalse(languages.get("en_us").getOrDefault("cosmiocraft.tip.label", "").isBlank(), "no English tip label");
+        assertFalse(languages.get("es_es").getOrDefault("cosmiocraft.tip.label", "").isBlank(), "no Spanish tip label");
+        Set<String> ids = new HashSet<>();
+        for (Tips.Tip tip : Tips.ALL) {
+            assertTrue(ids.add(tip.id()), "two tips called " + tip.id());
+            for (String language : LANGUAGES) {
+                String text = languages.get(language).get(tip.langKey());
+                if (text == null) {
+                    assertFalse(language.equals("en_us") || language.equals("es_es"),
+                            language + " has no text for " + tip.langKey());
+                    continue;
+                }
+                String where = language + " " + tip.langKey() + ": " + text;
+                // Each %s takes one key binding's key, in order.
+                assertEquals(tip.keys().size(), text.split("%s", -1).length - 1, "placeholders in " + where);
+                assertFalse(text.contains("!") || text.contains("¡") || text.contains("—") || text.contains("–"),
+                        "exclamation or dash in " + where);
+                assertTrue(text.endsWith(".") || text.endsWith("。"), "tip without a full stop: " + where);
+            }
+            assertFalse(addressing.matcher(languages.get("en_us").get(tip.langKey())).find(),
+                    "English tip addresses the reader: " + tip.langKey());
         }
     }
 

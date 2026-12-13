@@ -120,6 +120,12 @@ neoForge {
                 client()
                 gameDirectory = project.file('run/pack-client')
                 jvmArguments.addAll('-Xms2G', '-Xmx6G')
+                // The garbage collector: the flags the CosmioCraft app gives the game (the Minecraft Launcher's own
+                // G1 flags), or with -Ppack_gc=zgc generational ZGC, to compare the two.
+                jvmArguments.addAll(project.findProperty('pack_gc') == 'zgc'
+                        ? ['-XX:+UseZGC', '-XX:+ZGenerational']
+                        : ['-XX:+UnlockExperimentalVMOptions', '-XX:+UseG1GC', '-XX:G1NewSizePercent=20',
+                           '-XX:G1ReservePercent=20', '-XX:MaxGCPauseMillis=50', '-XX:G1HeapRegionSize=32M'])
             }
         }
         configureEach {
