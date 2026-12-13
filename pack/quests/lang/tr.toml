@@ -3064,12 +3064,6 @@ subtitle = "Enhanced Celestials: Blood Moon, Harvest Moon ve Blue Moon"
 
 [quest.lunar_events.moon_watch]
 title = "Ayı izlemek"
-text = [
-  "Bazı geceler ay değişir; ay doğarken bu, sohbette duyurulur.",
-  "Blood Moon: ölümsüzler akın eder ve uyumak mümkün olmaz. Harvest Moon: ekinler daha fazla ürün verir.",
-  "Blue Moon: şans yaver gider; büyüleme ve örs daha ucuza gelir, tecrübe de daha hızlı kazanılır.",
-  "Super Moon: her yer balçık dolar. Blood Moon, Harvest Moon ve Blue Moon'un ayrıca daha nadir görülen birer \"Super\" sürümü vardır.",
-]
 check = "Gözler gökyüzünde"
 
 [quest.lunar_events.blood_moon]
@@ -3097,7 +3091,6 @@ title = "Super Harvest Moon"
 
 [quest.lunar_events.blue_moon]
 title = "Blue Moon"
-text = "Blue Moon gökteyken bir şey büyülenir: daha ucuza gelir."
 
 [quest.lunar_events.super_blue_moon]
 title = "Super Blue Moon"

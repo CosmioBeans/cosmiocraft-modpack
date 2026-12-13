@@ -12,7 +12,7 @@ shape = "gear"
 text = [
   "Some nights the moon changes, and chat announces it when it rises.",
   "Blood Moon: the undead swarm and nobody can sleep. Harvest Moon: crops give more.",
-  "Blue Moon: luck is up; enchanting and anvils cost less, and XP comes faster.",
+  "Blue Moon: luck is up, anvils cost less, XP comes faster and beacons reach farther.",
   "Super Moon: slimes everywhere. Blood, Harvest and Blue Moons each have a rarer \"super\" version too.",
   "These quests come back, and each one counts again every time its moon does.",
 ]
@@ -85,7 +85,7 @@ title = "Blue Moon"
 needs = "moon_watch"
 repeat = true
 cooldown = "1d"
-text = "Anything enchanted while the Blue Moon is up: it's cheaper."
+text = "Anything enchanted while the Blue Moon is up; anvils cost half then, and XP comes twice as fast."
 advancement = "cosmiocraft:lunar/blue_moon"
 give = "minecraft:lapis_lazuli*16"
 xp_levels = 5
@@ -96,7 +96,7 @@ title = "Super Blue Moon"
 needs = "blue_moon"
 repeat = true
 cooldown = "2d"
-text = "Anything enchanted while the Super Blue Moon is up: the cheapest enchanting there is."
+text = "Anything enchanted while the Super Blue Moon is up; anvils cost a quarter then, and XP comes four times as fast."
 advancement = "cosmiocraft:lunar/super_blue_moon"
 loot = "minecraft:chests/stronghold_library"
 loot_title = "Lucky books"

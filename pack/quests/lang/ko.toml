@@ -3064,12 +3064,6 @@ subtitle = "Enhanced Celestials: Blood Moon, Harvest Moon, Blue Moon"
 
 [quest.lunar_events.moon_watch]
 title = "달 지켜보기"
-text = [
-  "어떤 밤에는 달이 바뀌며, 그런 달이 뜨면 채팅에 알림이 나온다.",
-  "Blood Moon: 언데드가 떼로 몰려오고 잠을 잘 수 없다. Harvest Moon: 작물을 더 많이 거둔다.",
-  "Blue Moon: 운이 좋아진다. 마법 부여와 모루 비용이 줄고, 경험치가 더 빨리 쌓인다.",
-  "Super Moon: 어디에나 슬라임이 나타난다. 그리고 Blood Moon, Harvest Moon, Blue Moon에는 더 드물게 찾아오는 “Super” 버전이 있다.",
-]
 check = "하늘을 지켜보는 중"
 
 [quest.lunar_events.blood_moon]
@@ -3097,7 +3091,6 @@ title = "Super Harvest Moon"
 
 [quest.lunar_events.blue_moon]
 title = "Blue Moon"
-text = "Blue Moon이 떠 있는 동안 무언가에 마법을 부여한다. 비용이 더 적게 든다."
 
 [quest.lunar_events.super_blue_moon]
 title = "Super Blue Moon"

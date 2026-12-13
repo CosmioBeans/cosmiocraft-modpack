@@ -3064,12 +3064,6 @@ subtitle = "Enhanced Celestials：血月、丰收之月和蓝月"
 
 [quest.lunar_events.moon_watch]
 title = "观月"
-text = [
-  "有些夜晚月亮会发生变化，月亮升起时聊天栏会发出提示。",
-  "血月：亡灵生物成群出现，而且无法睡觉。丰收之月：作物产量更高。",
-  "蓝月：运气变好；附魔和铁砧的花费更少，经验获取更快。",
-  "超级月亮：遍地都是史莱姆。另外，血月、丰收之月和蓝月都有更稀有的“超级”版本。",
-]
 check = "会留意夜空"
 
 [quest.lunar_events.blood_moon]
@@ -3097,7 +3091,6 @@ title = "超级丰收之月"
 
 [quest.lunar_events.blue_moon]
 title = "蓝月"
-text = "趁蓝月当空时附魔一件物品：花费更少。"
 
 [quest.lunar_events.super_blue_moon]
 title = "超级蓝月"

@@ -3652,7 +3652,7 @@ title = "Mirar la luna"
 text = [
   "Algunas noches la luna cambia, y el chat avisa cuando sale.",
   "Blood Moon: los no muertos aparecen en masa y no se puede dormir. Harvest Moon: los cultivos dan más.",
-  "Blue Moon: trae suerte; encantar y usar el yunque cuesta menos, y la experiencia llega más rápido.",
+  "Blue Moon: trae suerte; el yunque cuesta menos, la experiencia llega más rápido y los faros llegan más lejos.",
   "Super Moon: slimes por todas partes. Blood Moon, Harvest Moon y Blue Moon tienen además una versión \"super\" más rara.",
   "Estas misiones se repiten, y cada una vuelve a contar cada vez que vuelve su luna.",
 ]
@@ -3684,11 +3684,11 @@ text = "La noche entera de una Super Harvest Moon, hasta la mañana: los cultivo
 
 [quest.lunar_events.blue_moon]
 title = "Blue Moon"
-text = "Encantar algo mientras está la Blue Moon: sale más barato."
+text = "Encantar algo mientras está la Blue Moon; el yunque cuesta la mitad y la experiencia llega el doble de rápido."
 
 [quest.lunar_events.super_blue_moon]
 title = "Super Blue Moon"
-text = "Encantar algo mientras está la Super Blue Moon: es lo más barato que puede salir."
+text = "Encantar algo mientras está la Super Blue Moon; el yunque cuesta la cuarta parte y la experiencia llega cuatro veces más rápido."
 loot_title = "Libros de la suerte"
 
 [quest.lunar_events.super_moon]

@@ -80,6 +80,19 @@ updated mod versions.
   site, and no longer asks in chat at every join to set up translations or to install its Shader Support add-on.
   App 0.5.0 sets the values kept in JSON and plain config files (Veinminer, BadOptimizations, Iris, Xaero's maps and
   Enhanced Celestials); older apps set the TOML ones only.
+- Explorer's and Nature's Compass show their search text at the right edge, under the status effect icons, instead
+  of over the minimap, and the faces of a voice group show below the minimap. Food tooltips show AppleSkin's hunger
+  and saturation icons alone, without Quark's second row and saturation line.
+- Fewer chat interruptions: Distant Horizons no longer warns about the G1 garbage collector at every start, and in
+  singleplayer the Aether no longer posts its Patreon message after a boss fight and shows the Slider's wrong-tool
+  hint above the hotbar. Dying with the chat open no longer sends the unfinished message or command.
+- A hanging lantern that falls when its block breaks no longer explodes and sets a fire where it lands. Rarity
+  particles rise only from uncommon and rarer items on the ground, and a worn mob head tints the screen through
+  Supplementaries alone instead of two mods at once. Emojiful leaves out emoji a server sends, whose pictures come
+  from Discord's servers. Claims in singleplayer and LAN worlds belong to FTB Teams parties, as on the server.
+- The Blue Moon quests say what the Blue Moon does in the pack: cheaper anvils, faster XP, luck and a longer beacon
+  range. Its enchanting discount works only at the vanilla enchanting table, which Quark's Matrix Enchanting
+  replaces. The other ten languages show these three texts in English until the next translation pass.
 
 ### For servers
 
@@ -89,6 +102,7 @@ updated mod versions.
 - The updater also sets values in mods' JSON and plain config files (`pack/server-other-settings.tsv`, from
   `settings.json`'s `server_other`), with the same rule as the TOML ones: a value the owner changed stays. The server
   turns off NeoForge's update check and Veinminer's usage reports and update notices.
+- The server's settings stop Amendments' falling lanterns from exploding and setting fires.
 - `update.sh` reads a setting at the top of a TOML file (no section) correctly.
 - The server also runs YetAnotherConfigLib: Critters and Companions reads its settings through it on the server too,
   and a dedicated server without it stops at start.

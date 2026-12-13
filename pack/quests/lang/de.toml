@@ -3065,12 +3065,6 @@ subtitle = "Enhanced Celestials: Blutmonde, Erntemonde und blaue Monde"
 
 [quest.lunar_events.moon_watch]
 title = "Den Mond beobachten"
-text = [
-  "In manchen Nächten verändert sich der Mond, und der Chat meldet, wenn er aufgeht.",
-  "Blood Moon: Untote schwärmen aus, und Schlafen ist nicht möglich. Harvest Moon: Feldfrüchte bringen mehr Ertrag.",
-  "Blue Moon: Glück liegt in der Luft; Verzaubern und Ambosse kosten weniger, und XP gibt es schneller.",
-  "Super Moon: Schleime überall. Blood Moon, Harvest Moon und Blue Moon haben außerdem je eine seltenere „Super“-Version.",
-]
 check = "Den Himmel im Blick"
 
 [quest.lunar_events.blood_moon]
@@ -3098,7 +3092,6 @@ title = "Super Harvest Moon"
 
 [quest.lunar_events.blue_moon]
 title = "Blue Moon"
-text = "Etwas verzaubern, solange der Blue Moon am Himmel steht: Es ist günstiger."
 
 [quest.lunar_events.super_blue_moon]
 title = "Super Blue Moon"

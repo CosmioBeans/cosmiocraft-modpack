@@ -3065,12 +3065,6 @@ subtitle = "Enhanced Celestials: Blood Moon, Harvest Moon i Blue Moon"
 
 [quest.lunar_events.moon_watch]
 title = "Obserwacja księżyca"
-text = [
-  "Niektórych nocy księżyc się zmienia, a czat informuje, kiedy wschodzi.",
-  "Blood Moon: roi się od nieumarłych i nie da się spać. Harvest Moon: uprawy dają więcej plonów.",
-  "Blue Moon: przynosi szczęście; zaklinanie i kowadła kosztują mniej, a doświadczenia przybywa szybciej.",
-  "Super Moon: wszędzie szlamy. Blood Moon, Harvest Moon i Blue Moon mają też rzadszą wersję „super”.",
-]
 check = "Niebo pod obserwacją"
 
 [quest.lunar_events.blood_moon]
@@ -3098,7 +3092,6 @@ title = "Super Harvest Moon"
 
 [quest.lunar_events.blue_moon]
 title = "Blue Moon"
-text = "Zakląć coś, gdy na niebie jest Blue Moon: wychodzi taniej."
 
 [quest.lunar_events.super_blue_moon]
 title = "Super Blue Moon"

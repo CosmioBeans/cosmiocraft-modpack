@@ -77,6 +77,111 @@
       "key": "\"Enables random trivia\"",
       "value": "false",
       "why": "The Aether's tips show in the CosmioCraft mod's tip line on loading screens, mixed with the pack's own, instead of in a second line of their own over it."
+    },
+    {
+      "file": "config/amendments-common.toml",
+      "section": "lantern",
+      "key": "falling_lanterns",
+      "value": "\"NO_FIRE\"",
+      "why": "A hanging lantern still falls when the block holding it breaks, but a lit one landing from a height no longer explodes and sets a fire."
+    },
+    {
+      "file": "config/aether-common.toml",
+      "section": "Gameplay",
+      "key": "\"Show Patreon message\"",
+      "value": "false",
+      "why": "No chat message with the Aether team's Patreon and Discord links after an Aether boss fight (singleplayer and LAN worlds)."
+    },
+    {
+      "file": "config/aether-common.toml",
+      "section": "Gameplay",
+      "key": "\"Reposition attack message above hotbar\"",
+      "value": "true",
+      "why": "The hint shown when the Slider is hit with the wrong tool appears above the hotbar instead of adding a chat line at every hit (singleplayer and LAN worlds)."
+    },
+    {
+      "file": "config/emojiful-client.toml",
+      "section": "Emojiful.EmojiTypes",
+      "key": "datapack",
+      "value": "false",
+      "why": "Emojiful doesn't load emoji that a server sends, whose pictures come from Discord's servers; Emojiful's own emoji stay."
+    },
+    {
+      "file": "config/DistantHorizons.toml",
+      "section": "common.logging.warning",
+      "key": "showGarbageCollectorWarning",
+      "value": "false",
+      "why": "No Distant Horizons chat warning about the G1 garbage collector at every start: the app runs the game with G1, tuned for short pauses."
+    },
+    {
+      "file": "config/quark-common.toml",
+      "section": "client.improved_tooltips",
+      "key": "\"Food Tooltips\"",
+      "value": "false",
+      "why": "Food tooltips show one row of hunger icons, AppleSkin's, instead of a second one from Quark."
+    },
+    {
+      "file": "config/quark-common.toml",
+      "section": "client.improved_tooltips",
+      "key": "\"Show Saturation\"",
+      "value": "false",
+      "why": "Food tooltips leave saturation to AppleSkin's icons instead of adding Quark's own saturation line."
+    },
+    {
+      "file": "config/openpartiesandclaims-server.toml",
+      "section": "serverConfig",
+      "key": "primaryPartySystem",
+      "value": "\"ftb_teams\"",
+      "why": "Claims in singleplayer and LAN worlds belong to FTB Teams parties, as on the server, so one party shares both claims and quest progress."
+    },
+    {
+      "file": "config/supplementaries-client.toml",
+      "section": "tweaks",
+      "key": "send_chat_on_death",
+      "value": "false",
+      "why": "Dying with the chat open no longer sends the unfinished message or command."
+    },
+    {
+      "file": "config/subtle_effects/general.toml",
+      "section": "",
+      "key": "mobSkullShaders",
+      "value": "false",
+      "why": "Wearing a mob head tints the screen once, through Supplementaries, instead of through two mods at the same time."
+    },
+    {
+      "file": "config/subtle_effects/items.toml",
+      "section": "itemRarity",
+      "key": "particlesDisplayType",
+      "value": "\"NOT_COMMON\"",
+      "why": "Rising rarity particles show only on uncommon and rarer items on the ground, so heaps of common drops don't each give off particles."
+    },
+    {
+      "file": "config/explorerscompass-client.toml",
+      "section": "Client",
+      "key": "overlaySide",
+      "value": "\"RIGHT\"",
+      "why": "Explorer's Compass's search text shows at the right edge instead of over the minimap at the top left."
+    },
+    {
+      "file": "config/explorerscompass-client.toml",
+      "section": "Client",
+      "key": "overlayLineOffset",
+      "value": "6",
+      "why": "Explorer's Compass's search text starts below the two rows of status effect icons at the top right."
+    },
+    {
+      "file": "config/naturescompass-client.toml",
+      "section": "Client",
+      "key": "overlaySide",
+      "value": "\"RIGHT\"",
+      "why": "Nature's Compass's search text shows at the right edge instead of over the minimap at the top left."
+    },
+    {
+      "file": "config/naturescompass-client.toml",
+      "section": "Client",
+      "key": "overlayLineOffset",
+      "value": "6",
+      "why": "Nature's Compass's search text starts below the two rows of status effect icons at the top right."
     }
   ],
   "server": [
@@ -121,6 +226,13 @@
       "key": "grenadeExplosionBlockDamage",
       "value": "false",
       "why": "LR Tactical's grenades don't break blocks, so they can't wreck builds."
+    },
+    {
+      "file": "config/amendments-common.toml",
+      "section": "lantern",
+      "key": "falling_lanterns",
+      "value": "\"NO_FIRE\"",
+      "why": "A hanging lantern still falls when the block holding it breaks, but a lit one landing from a height no longer explodes and sets a fire."
     }
   ],
   "client_other": [
@@ -336,6 +448,14 @@
       ],
       "value": "true",
       "why": "Enhanced Celestials asks in chat at every join, while a shader mod runs, to install its Shader Support add-on, until this file exists; the pack doesn't include that add-on."
+    },
+    {
+      "format": "lines",
+      "file": "config/voicechat/voicechat-client.properties",
+      "key": "group_player_icon_pos_y",
+      "separator": "=",
+      "value": "110",
+      "why": "The faces of the players in a voice group show below the minimap instead of over it."
     }
   ],
   "server_other": [

@@ -1638,10 +1638,10 @@
       "name": "key.emotecraft.debug",
       "key": "key.keyboard.unknown",
       "modifier": "",
-      "label": "Emotecraft debug",
-      "about": "Shows debug tools for people who make emotes.",
-      "about_es": "Muestra herramientas de depuración para quienes crean emotes.",
-      "note": "for emote makers",
+      "label": "Test emote (Emotecraft)",
+      "about": "Plays the emote in an emote.json file in the game folder, for people who make emotes; the key exists only while that file does.",
+      "about_es": "Hace el emote de un archivo emote.json en la carpeta del juego, para quienes crean emotes; la tecla existe solo mientras ese archivo esté.",
+      "note": "Emotecraft registers it only when emote.json exists",
       "group": "Emotes"
     }
   ]

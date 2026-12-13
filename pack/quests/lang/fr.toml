@@ -3065,12 +3065,6 @@ subtitle = "Enhanced Celestials : lunes de sang, lunes de récolte et lunes bleu
 
 [quest.lunar_events.moon_watch]
 title = "Observer la lune"
-text = [
-  "Certaines nuits, la lune change, et le tchat annonce son lever.",
-  "Lune de Sang : les morts-vivants déferlent et il est impossible de dormir. Lune de Récolte : les cultures rapportent plus.",
-  "Lune Bleue : la chance est de la partie ; l'enchantement et les enclumes coûtent moins cher, et l'XP arrive plus vite.",
-  "Super Moon : des slimes partout. La Lune de Sang, la Lune de Récolte et la Lune Bleue ont aussi chacune une version « super » plus rare.",
-]
 check = "Un œil sur le ciel"
 
 [quest.lunar_events.blood_moon]
@@ -3098,7 +3092,6 @@ title = "Super Lune de Récolte"
 
 [quest.lunar_events.blue_moon]
 title = "Lune Bleue"
-text = "Enchanter quelque chose pendant que la Lune Bleue est levée : c'est moins cher."
 
 [quest.lunar_events.super_blue_moon]
 title = "Super Lune Bleue"

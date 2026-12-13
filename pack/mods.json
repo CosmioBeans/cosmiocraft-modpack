@@ -3661,7 +3661,7 @@
       "requires": [],
       "license": "MIT",
       "page": "https://modrinth.com/mod/emojiful",
-      "notes": "Emoji in chat. Players' games download the Twemoji images from raw.githubusercontent.com (GitHub); custom emojis, server datapack emojis and the profanity filter (a Google Docs sheet) are off in pack/settings.json.",
+      "notes": "Emoji in chat. Players' games download Emojiful's own emoji set from raw.githubusercontent.com (GitHub) at every start. Emoji a server sends (pictures on Discord's servers) are off in pack/settings.json; the profanity filter, which reads a Google Docs sheet, is off by default.",
       "about": "Emoji in chat: codes such as :smile: become pictures, and a button on the chat line lists them all.",
       "about_es": "Emojis en el chat: códigos como :smile: se vuelven imágenes, y un botón en la línea del chat los muestra todos."
     },

@@ -3064,12 +3064,6 @@ subtitle = "Enhanced Celestials: Blood Moon, Harvest Moon e Blue Moon"
 
 [quest.lunar_events.moon_watch]
 title = "Occhio alla luna"
-text = [
-  "Alcune notti la luna cambia, e la chat avvisa quando sorge.",
-  "Blood Moon: i non morti arrivano a frotte e non si può dormire. Harvest Moon: i raccolti rendono di più.",
-  "Blue Moon: si ha più fortuna; incantare e usare l'incudine costa meno, e l'esperienza arriva più in fretta.",
-  "Super Moon: gelatine ovunque. Blood Moon, Harvest Moon e Blue Moon hanno anche una versione «super», più rara.",
-]
 check = "Cielo sotto osservazione"
 
 [quest.lunar_events.blood_moon]
@@ -3097,7 +3091,6 @@ title = "Super Harvest Moon"
 
 [quest.lunar_events.blue_moon]
 title = "Blue Moon"
-text = "Incantare qualcosa mentre c'è la Blue Moon: costa meno."
 
 [quest.lunar_events.super_blue_moon]
 title = "Super Blue Moon"
