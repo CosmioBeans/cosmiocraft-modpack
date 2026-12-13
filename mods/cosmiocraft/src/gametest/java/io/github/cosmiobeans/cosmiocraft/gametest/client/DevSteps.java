@@ -1,0 +1,279 @@
+package io.github.cosmiobeans.cosmiocraft.gametest.client;
+
+import com.mojang.logging.LogUtils;
+import io.github.cosmiobeans.cosmiocraft.CosmioCraft;
+import io.github.cosmiobeans.cosmiocraft.client.session.SessionRecorder;
+import java.io.IOException;
+import java.net.InetAddress;
+import net.minecraft.client.server.IntegratedServer;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import io.github.cosmiobeans.cosmiocraft.network.Networking;
+import io.github.cosmiobeans.cosmiocraft.network.PackPayload;
+import io.github.cosmiobeans.cosmiocraft.refusal.RefusalFacts;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
+import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.LevelSettings;
+import net.minecraft.world.level.WorldDataConfiguration;
+import net.minecraft.world.level.levelgen.WorldOptions;
+import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import net.neoforged.neoforge.client.gui.ModMismatchDisconnectedScreen;
+import net.neoforged.neoforge.network.negotiation.NegotiableNetworkComponent;
+import net.neoforged.neoforge.network.negotiation.NegotiationResult;
+import net.neoforged.neoforge.network.negotiation.NetworkComponentNegotiator;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.components.AbstractButton;
+import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.screens.GenericMessageScreen;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.multiplayer.ServerData;
+import net.minecraft.client.multiplayer.ServerList;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.loading.FMLPaths;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import org.lwjgl.glfw.GLFW;
+import org.slf4j.Logger;
+
+/**
+ * Development only (the gametest source set never ships): plays a list of steps in a development game, so a run can be
+ * checked without anyone at the keyboard. It does nothing unless the game folder (run/client) has
+ * {@code cosmiocraft-dev-steps.txt}, one step per line:
+ * <pre>
+ * server CosmioCraft 127.0.0.1:25592   adds or updates that entry of the server list (done at start)
+ * title 5                              waits for the title screen, then 5 s
+ * world 25                             waits until a world shows, then 25 s
+ * screen RefusalScreen 2               waits for a screen of that class name, then 2 s
+ * wait 3                               waits 3 s
+ * press cosmiocraft.title.join         presses the button whose text has that translation key
+ * focus                                asks for the window to have the focus
+ * screenshot title                     saves screenshots/title.png
+ * refusal 1.2.3 r1-0123456789abcdef    shows the screen a refused join shows: NeoForge's own negotiation of
+ *                                      cosmiocraft:pack between that fingerprint and this game's, and the
+ *                                      server's entry with that pack version ("-" for none)
+ * singleplayer Test                    opens that world, made first if needed (creative, peaceful)
+ * listen 25592                         lets the open singleplayer world take players on 127.0.0.1:25592, without
+ *                                      sign-in checks and without announcing it on the network
+ * disconnect                           leaves the world, as the pause menu does
+ * quit                                 closes the game
+ * </pre>
+ * A title, world, screen or press step that hasn't happened after 3 minutes closes the game.
+ */
+@Mod(value = CosmioCraft.MOD_ID, dist = Dist.CLIENT)
+public final class DevSteps {
+    private static final Logger LOGGER = LogUtils.getLogger();
+    private static final String FILE = "cosmiocraft-dev-steps.txt";
+    private static final long GIVE_UP_NANOS = 180_000_000_000L;
+    private final List<String[]> steps = new ArrayList<>();
+    private int next;
+    private long stepStarted;
+    private long readyAt;
+
+    public DevSteps() {
+        Path file = FMLPaths.GAMEDIR.get().resolve(FILE);
+        if (!Files.isRegularFile(file)) {
+            return;
+        }
+        try {
+            for (String line : Files.readAllLines(file, StandardCharsets.UTF_8)) {
+                String trimmed = line.strip();
+                if (!trimmed.isEmpty() && !trimmed.startsWith("#")) {
+                    String[] step = trimmed.split("\\s+");
+                    if (step[0].equals("server") && step.length == 3) {
+                        addServer(step[1], step[2]);
+                    } else {
+                        steps.add(step);
+                    }
+                }
+            }
+        } catch (IOException e) {
+            LOGGER.error("DevSteps: can't read {}", file, e);
+            return;
+        }
+        LOGGER.info("DevSteps: {} steps", steps.size());
+        NeoForge.EVENT_BUS.addListener(this::onTick);
+    }
+
+    private static void addServer(String name, String address) {
+        ServerList list = new ServerList(Minecraft.getInstance());
+        list.load();
+        for (int i = 0; i < list.size(); i++) {
+            if (list.get(i).name.equals(name)) {
+                list.get(i).ip = address;
+                list.save();
+                return;
+            }
+        }
+        list.add(new ServerData(name, address, ServerData.Type.OTHER), false);
+        list.save();
+    }
+
+    private void onTick(ClientTickEvent.Post event) {
+        if (next >= steps.size()) {
+            return;
+        }
+        Minecraft minecraft = Minecraft.getInstance();
+        long now = System.nanoTime();
+        if (stepStarted == 0) {
+            stepStarted = now;
+            readyAt = 0;
+        }
+        String[] step = steps.get(next);
+        String name = step[0];
+        boolean done = switch (name) {
+            case "title" -> waitFor(minecraft.screen instanceof TitleScreen && minecraft.getOverlay() == null, seconds(step), now);
+            case "world" -> {
+                SessionRecorder recorder = SessionRecorder.get();
+                yield waitFor(recorder != null && recorder.joined(), seconds(step), now);
+            }
+            case "screen" -> waitFor(minecraft.screen != null && minecraft.screen.getClass().getSimpleName().equals(step[1]),
+                    step.length > 2 ? Double.parseDouble(step[2]) : 0, now);
+            case "wait" -> waitFor(true, seconds(step), now);
+            case "press" -> press(minecraft.screen, step[1]);
+            case "focus" -> {
+                GLFW.glfwFocusWindow(minecraft.getWindow().getWindow());
+                yield true;
+            }
+            case "screenshot" -> {
+                Screenshot.grab(minecraft.gameDirectory, step[1] + ".png", minecraft.getMainRenderTarget(),
+                        message -> LOGGER.info("DevSteps: {}", message.getString()));
+                yield true;
+            }
+            case "refusal" -> {
+                refusal(minecraft, step[1], step[2]);
+                yield true;
+            }
+            case "singleplayer" -> {
+                singleplayer(minecraft, step[1]);
+                yield true;
+            }
+            case "listen" -> {
+                listen(minecraft, Integer.parseInt(step[1]));
+                yield true;
+            }
+            case "disconnect" -> {
+                disconnect(minecraft);
+                yield true;
+            }
+            case "quit" -> {
+                minecraft.stop();
+                yield true;
+            }
+            default -> {
+                LOGGER.error("DevSteps: unknown step {}", name);
+                yield true;
+            }
+        };
+        if (done) {
+            LOGGER.info("DevSteps: done: {}", String.join(" ", step));
+            next++;
+            stepStarted = 0;
+        } else if (!name.equals("wait") && now - stepStarted > GIVE_UP_NANOS) {
+            LOGGER.error("DevSteps: gave up on: {}; closing the game", String.join(" ", step));
+            next = steps.size();
+            minecraft.stop();
+        }
+    }
+
+    private static double seconds(String[] step) {
+        return step.length > 1 ? Double.parseDouble(step[1]) : 0;
+    }
+
+    /** True once {@code condition} has held and then {@code seconds} have passed. */
+    private boolean waitFor(boolean condition, double seconds, long now) {
+        if (readyAt == 0) {
+            if (!condition) {
+                return false;
+            }
+            readyAt = now;
+        }
+        return now - readyAt >= (long) (seconds * 1e9);
+    }
+
+    private static boolean press(Screen screen, String key) {
+        if (screen == null) {
+            return false;
+        }
+        for (GuiEventListener child : screen.children()) {
+            if (child instanceof AbstractButton button && button.visible && button.active && hasKey(button.getMessage(), key)) {
+                button.onPress();
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean hasKey(Component text, String key) {
+        return text.getContents() instanceof TranslatableContents translatable && translatable.getKey().equals(key);
+    }
+
+    private static void refusal(Minecraft minecraft, String serverVersion, String serverFingerprint) {
+        NegotiationResult result = NetworkComponentNegotiator.negotiate(
+                List.of(new NegotiableNetworkComponent(PackPayload.TYPE.id(), serverFingerprint, Optional.of(PacketFlow.CLIENTBOUND), false)),
+                List.of(new NegotiableNetworkComponent(PackPayload.TYPE.id(), CosmioCraft.identity().fingerprint(),
+                        Optional.of(PacketFlow.CLIENTBOUND), false)));
+        Map<ResourceLocation, Component> failures = new HashMap<>(result.failureReasons());
+        failures.put(Networking.SERVER_PACK_INFO, serverVersion.equals("-")
+                ? Component.translatableWithFallback(RefusalFacts.KEY_SERVER_UNKNOWN, "", serverFingerprint)
+                : Component.translatableWithFallback(RefusalFacts.KEY_SERVER, "", serverVersion, serverFingerprint));
+        LOGGER.info("DevSteps: negotiation {}, {} failures", result.success() ? "succeeded" : "failed", failures.size());
+        TitleScreen title = new TitleScreen();
+        minecraft.setScreen(new ModMismatchDisconnectedScreen(new JoinMultiplayerScreen(title),
+                Component.translatable("multiplayer.disconnect.incompatible", "CosmioCraft"), failures));
+    }
+
+    private static void singleplayer(Minecraft minecraft, String name) {
+        if (minecraft.getLevelSource().levelExists(name)) {
+            minecraft.createWorldOpenFlows().openWorld(name, () -> minecraft.setScreen(new TitleScreen()));
+            return;
+        }
+        LevelSettings settings = new LevelSettings(name, GameType.CREATIVE, false, Difficulty.PEACEFUL, true, new GameRules(),
+                WorldDataConfiguration.DEFAULT);
+        minecraft.createWorldOpenFlows().createFreshLevel(name, settings, new WorldOptions(20261210L, false, false),
+                WorldPresets::createNormalWorldDimensions, new TitleScreen());
+    }
+
+    private static void listen(Minecraft minecraft, int port) {
+        IntegratedServer server = minecraft.getSingleplayerServer();
+        if (server == null) {
+            LOGGER.error("DevSteps: no singleplayer world to listen with");
+            return;
+        }
+        server.setUsesAuthentication(false);
+        try {
+            server.getConnection().startTcpServerListener(InetAddress.getByName("127.0.0.1"), port);
+            LOGGER.info("DevSteps: the world takes players on 127.0.0.1:{}", port);
+        } catch (IOException e) {
+            LOGGER.error("DevSteps: can't listen on port {}", port, e);
+        }
+    }
+
+    private static void disconnect(Minecraft minecraft) {
+        if (minecraft.level == null) {
+            return;
+        }
+        boolean local = minecraft.isLocalServer();
+        minecraft.level.disconnect();
+        if (local) {
+            minecraft.disconnect(new GenericMessageScreen(Component.translatable("menu.savingLevel")));
+        } else {
+            minecraft.disconnect();
+        }
+        minecraft.setScreen(new TitleScreen());
+    }
+}
