@@ -1,10 +1,13 @@
 // Simple Voice Chat as the app sees it in the game folder.
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, utimes, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { tempFolder } from './helpers.ts';
+import { sessionJson, writeSessionFiles } from './session-fixtures.ts';
+import { parseSession } from '../src/core/game/sessions.ts';
 import {
   readVoiceChat,
+  sessionVoice,
   VOICE_CLIENT_SETTINGS,
   voiceConnection,
 } from '../src/core/game/voice-chat.ts';
@@ -71,5 +74,54 @@ describe('reading the game folder', () => {
       activation: 'voice',
       pushToTalk: null,
     });
+  });
+});
+
+describe("the pack's mod on the last voice connection", () => {
+  const server = (name: string, appServer: boolean, voice: string | null) => ({
+    kind: 'server',
+    name,
+    app_server: appServer,
+    voice_chat: voice,
+  });
+
+  it("counts over the log when the mod's newest session is the last game", async () => {
+    const game = await tempFolder();
+    await mkdir(join(game, 'mods'));
+    await writeFile(join(game, 'mods', 'voicechat-neoforge-1.21.1-2.6.22.jar'), 'jar');
+    await mkdir(join(game, 'logs'));
+    const log = join(game, 'logs', 'latest.log');
+    // The log's lines were cut short; the mod saw the app's server not connect.
+    await writeFile(log, [CONNECTING, ACK].join('\n'));
+    const written = new Date('2026-12-10T15:10:40+01:00');
+    await utimes(log, written, written);
+    await writeSessionFiles(game, {
+      'session-20261210-140305.json': sessionJson('session-20261210-140305', {
+        worlds: [
+          server('CosmioCraft', true, 'not connected'),
+          server('Another server', false, 'connected'),
+          { kind: 'singleplayer', name: 'singleplayer', voice_chat: null },
+        ],
+      }),
+    });
+    expect((await readVoiceChat(game)).last).toBe('no-answer');
+
+    // A log written long after the session is of a game the mod didn't record: the log says.
+    const later = new Date('2026-12-11T09:00:00+01:00');
+    await utimes(log, later, later);
+    expect((await readVoiceChat(game)).last).toBe('connected');
+  });
+
+  it('leaves it to the log when no server with voice chat was joined', () => {
+    const record = parseSession(
+      sessionJson('s', { worlds: [server('Plain server', false, null)] }),
+      's',
+    );
+    expect(sessionVoice(record ?? undefined, null)).toBeNull();
+    const other = parseSession(
+      sessionJson('s', { worlds: [server('Other', false, 'connected')] }),
+      's',
+    );
+    expect(sessionVoice(other ?? undefined, null)).toBe('connected');
   });
 });
