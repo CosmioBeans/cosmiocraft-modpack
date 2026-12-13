@@ -27,6 +27,8 @@ interface Series {
   axis: [string, string];
   /** The part the check named: its line is drawn in amber. */
   limit: boolean;
+  /** The figures beside the chart when nothing is pointed at; null: the average and peak. */
+  summary: string | null;
 }
 
 /** Every reading of a check as a small chart each, the named part's in amber, with the report to save. */
@@ -44,16 +46,38 @@ export function Readings({ check }: { check: PerformanceCheck }) {
     1,
   );
   const computerTop = Math.max(1, wholeGb(check.computerMemoryBytes));
+  // With the pack's CosmioCraft mod, the check has the frame rate, the render thread and the Java heap.
+  const mod = check.source === 'mod';
+  const fps = pick((r) => r.fps ?? null);
+  const fpsTop = Math.max(60, Math.ceil(Math.max(0, ...fps.map((v) => v ?? 0)) / 30) * 30);
+  const showFps = (v: number) => p.fps(String(Math.round(v)));
+  const frames = check.result.frames ?? null;
 
   const series: Series[] = [
+    ...(mod
+      ? [
+          {
+            name: p.frameRate,
+            values: fps,
+            stat: frames === null ? null : { average: frames.average, peak: frames.lowest },
+            max: fpsTop,
+            show: showFps,
+            axis: [showFps(0), showFps(fpsTop)] satisfies [string, string],
+            limit: false,
+            summary:
+              frames === null ? null : p.fpsRange(showFps(frames.average), showFps(frames.lowest)),
+          },
+        ]
+      : []),
     {
-      name: p.thread,
+      name: mod ? p.renderThread : p.thread,
       values: pick((r) => r.thread),
       stat: check.result.thread,
       max: 100,
       show: percent,
       axis: percentAxis,
       limit: limit === 'processor' || limit === 'processor-or-graphics',
+      summary: null,
     },
     {
       name: p.graphics,
@@ -63,15 +87,17 @@ export function Readings({ check }: { check: PerformanceCheck }) {
       show: percent,
       axis: percentAxis,
       limit: limit === 'graphics',
+      summary: null,
     },
     {
-      name: p.gameMemory,
+      name: mod ? p.javaHeap : p.gameMemory,
       values: pick((r) => (r.gameMemory === null ? null : r.gameMemory / GB)),
       stat: scaled(check.result.gameMemory),
       max: gameTop,
       show: (v) => gb(v * GB),
       axis: [p.gb('0'), p.gb(String(gameTop))],
       limit: false,
+      summary: null,
     },
     {
       name: p.computerMemory,
@@ -81,6 +107,7 @@ export function Readings({ check }: { check: PerformanceCheck }) {
       show: (v) => gb(v * GB),
       axis: [p.gb('0'), p.gb(String(computerTop))],
       limit: limit === 'computer-memory',
+      summary: null,
     },
   ];
 
@@ -136,7 +163,10 @@ function ReadingRow({ series }: { series: Series }) {
   if (!read || series.stat === null) figures = p.notRead;
   else if (at !== null && pointed !== null && pointed !== undefined) {
     figures = p.at(clock((at + 1) * CHECK_INTERVAL_S), series.show(pointed));
-  } else figures = p.average(series.show(series.stat.average), series.show(series.stat.peak));
+  } else {
+    figures =
+      series.summary ?? p.average(series.show(series.stat.average), series.show(series.stat.peak));
+  }
 
   return (
     <div className={styles.reading}>

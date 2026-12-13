@@ -90,6 +90,18 @@ describe('memory and figures', () => {
     expect(memoryIsShort(30.2 * GB, 34 * GB)).toBe(false);
   });
 
+  it("gives the frame rate's average and lowest reading when the mod sent it", () => {
+    const readings = mix(20, 0, {}).map((r, i) => ({
+      ...r,
+      fps: i === 3 ? null : 40 + (i % 2) * 20,
+    }));
+    expect(judge(input(readings))?.frames).toEqual({
+      average: (10 * 40 + 9 * 60) / 19,
+      lowest: 40,
+    });
+    expect(judge(input(mix(20, 0, {})))?.frames).toBeNull();
+  });
+
   it('averages only what was read', () => {
     expect(stat([10, null, 30])).toEqual({ average: 20, peak: 30 });
     expect(stat([null, null])).toBeNull();

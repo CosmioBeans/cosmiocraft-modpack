@@ -1046,6 +1046,11 @@ export const es: Texts = {
     thread: 'Procesador (el hilo del juego con más carga)',
     graphics: 'Placa de video',
     gameMemory: 'Memoria del juego en uso',
+    renderThread: 'Procesador (el hilo de renderizado del juego)',
+    javaHeap: 'Memoria del juego en uso (heap de Java)',
+    frameRate: 'Tasa de fotogramas',
+    fps: (fps) => `${fps} FPS`,
+    fpsRange: (average, lowest) => `promedio ${average}, mínimo ${lowest}`,
     computerMemory: 'Memoria de la computadora en uso',
     notRead: 'Esta computadora no lo informa',
     waiting: 'Primera lectura en un momento',
@@ -1071,6 +1076,14 @@ export const es: Texts = {
       memory: (share) =>
         `Durante el ${share} del análisis, a la computadora le quedó poca memoria libre. En ese caso pasa memoria al disco, lo que hace que el juego se trabe.`,
       none: 'Ninguna parte se mantuvo al límite por mucho tiempo. La tasa de fotogramas la fijó el límite de fotogramas o la sincronización vertical de Opciones de gráficos, o a la computadora le sobraba capacidad.',
+      renderProcessor: (share) =>
+        `Durante el ${share} del análisis, el hilo de renderizado del juego mantuvo un núcleo del procesador ocupado por completo: el juego tuvo que esperar al procesador.`,
+      renderThreadAverage: (average) =>
+        `El hilo de renderizado del juego usó en promedio el ${average} de un núcleo del procesador.`,
+      renderProcessorOrGraphics: (share) =>
+        `Durante el ${share} del análisis, el hilo de renderizado del juego mantuvo un núcleo del procesador ocupado por completo. Esta computadora no informa el uso de su placa de video, y una placa de video exigida al máximo se ve igual desde el lado del procesador.`,
+      frameRate: (average, lowest) =>
+        `La tasa de fotogramas promedió ${average} FPS; los 2 segundos más lentos fueron a ${lowest} FPS.`,
     },
     fixLevel: {
       low: 'El nivel de gráficos Bajo reduce la distancia de renderizado a 6 chunks y desactiva las nubes, las sombras y la iluminación suave, lo que deja menos trabajo en cada fotograma.',
@@ -1154,8 +1167,6 @@ export const es: Texts = {
     },
     live: {
       waiting: 'Los datos del juego empiezan cuando termina de cargar.',
-      frameRate: 'Tasa de fotogramas',
-      fps: (fps) => `${fps} FPS`,
       slowest: (fps, ms) => `${fps} FPS, fotograma más lento ${ms} ms`,
       ago: (time, value) => `hace ${time}: ${value}`,
       noFrames: 'Sin fotogramas contados',

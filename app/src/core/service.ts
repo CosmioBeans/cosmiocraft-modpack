@@ -339,6 +339,7 @@ export function createService(parts: ServiceParts): Handlers {
       probe: parts.probe,
       perf: parts.perf,
       memory,
+      feed,
       folder: parts.checksFolder,
       reportFolders: parts.reportFolders,
       computer: parts.computer,

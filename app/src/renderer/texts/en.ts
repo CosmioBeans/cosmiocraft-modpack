@@ -1036,6 +1036,11 @@ export const en = {
     thread: "Processor (the game's busiest thread)",
     graphics: 'Graphics card',
     gameMemory: 'Game memory in use',
+    renderThread: "Processor (the game's render thread)",
+    javaHeap: 'Game memory in use (Java heap)',
+    frameRate: 'Frame rate',
+    fps: (fps: string) => `${fps} FPS`,
+    fpsRange: (average: string, lowest: string) => `average ${average}, lowest ${lowest}`,
     computerMemory: 'Computer memory in use',
     notRead: 'Not reported by this computer',
     waiting: 'First reading in a moment',
@@ -1061,6 +1066,15 @@ export const en = {
       memory: (share: string) =>
         `For ${share} of the check, the computer had little memory left. It then moves memory to the disk, which makes the game stutter.`,
       none: 'No part stayed at its limit for long. The frame rate was set by the frame rate limit or vertical sync in the Video Settings, or the computer had frames to spare.',
+      /** With the pack's CosmioCraft mod, the check reads the render thread and the frame rate. */
+      renderProcessor: (share: string) =>
+        `For ${share} of the check, the game's render thread kept a processor core fully busy: the game waited on the processor.`,
+      renderThreadAverage: (average: string) =>
+        `The game's render thread averaged ${average} of a processor core.`,
+      renderProcessorOrGraphics: (share: string) =>
+        `For ${share} of the check, the game's render thread kept a processor core fully busy. This computer does not report how busy its graphics card is, and a busy graphics card looks the same from the processor's side.`,
+      frameRate: (average: string, lowest: string) =>
+        `The frame rate averaged ${average} FPS; the slowest 2 seconds ran at ${lowest} FPS.`,
     },
     fixLevel: {
       low: 'The Low graphics level shortens the view distance to 6 chunks and turns off clouds, shadows and smooth lighting, which leaves less to do each frame.',
@@ -1150,8 +1164,6 @@ export const en = {
     /** The running game's figures, which the pack's CosmioCraft mod sends every 2 s while this view is open. */
     live: {
       waiting: "The game's figures start once it has finished loading.",
-      frameRate: 'Frame rate',
-      fps: (fps: string) => `${fps} FPS`,
       slowest: (fps: string, ms: string) => `${fps} FPS, slowest frame ${ms} ms`,
       ago: (time: string, value: string) => `${time} ago: ${value}`,
       noFrames: 'No frames counted',

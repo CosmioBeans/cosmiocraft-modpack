@@ -76,11 +76,11 @@ function LivePanel({ lines }: { lines: LiveLine[] }) {
 
   let frames: string;
   if (at !== null && pointed !== null && pointed !== undefined) {
-    frames = l.ago(clock((SLOTS - at) * LINE_S), l.fps(whole(pointed)));
+    frames = l.ago(clock((SLOTS - at) * LINE_S), t.performance.fps(whole(pointed)));
   } else if (last.notCounted === null && last.fps !== null) {
     frames =
       last.msLongest === null
-        ? l.fps(whole(last.fps))
+        ? t.performance.fps(whole(last.fps))
         : l.slowest(whole(last.fps), whole(last.msLongest));
   } else frames = l.noFrames;
 
@@ -122,14 +122,14 @@ function LivePanel({ lines }: { lines: LiveLine[] }) {
       <div className="panel-rows">
         <div className={styles.reading}>
           <div className={styles.readingText}>
-            <span>{l.frameRate}</span>
+            <span>{t.performance.frameRate}</span>
             <span className={styles.figures}>{frames}</span>
           </div>
           <div>
             <Chart values={values} max={top} limit={false} at={at} onPoint={setAt} />
             <div className={styles.axis} aria-hidden="true">
-              <span>{l.fps('0')}</span>
-              <span>{l.fps(String(top))}</span>
+              <span>{t.performance.fps('0')}</span>
+              <span>{t.performance.fps(String(top))}</span>
             </div>
           </div>
         </div>

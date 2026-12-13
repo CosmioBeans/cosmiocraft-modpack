@@ -701,16 +701,28 @@ export const CHECK_INTERVAL_S = 2;
 export type CheckLimit =
   'processor' | 'graphics' | 'processor-or-graphics' | 'computer-memory' | 'none';
 
+/**
+ * Where a check's game figures come from. mod: the pack's CosmioCraft mod sends the frame rate, the render thread's
+ * use and the Java heap (the computer still gives the graphics card and its own memory). system: the computer gives
+ * everything, the game's busiest thread and its process memory, and the frame rate is unknown. Checks from before the
+ * mod have no source: system.
+ */
+export type CheckSource = 'mod' | 'system';
+
 /** One moment of a check. Percentages run from 0 to 100; null when the computer couldn't say. */
 export interface CheckReading {
-  /** The game's busiest thread, as a share of one processor core. */
+  /** The game's busiest thread (system) or its render thread (mod), as a share of one processor core. */
   thread: number | null;
   /** The graphics card. */
   graphics: number | null;
-  /** The memory the game's process uses, in bytes. */
+  /** The memory the game's process uses (system) or its Java heap in use (mod), in bytes. */
   gameMemory: number | null;
   /** The computer's memory in use, in bytes. */
   computerMemory: number;
+  /** Frames per second over the reading's 2 s (mod only); null while frames aren't counted. */
+  fps?: number | null;
+  /** The slowest frame of those 2 s, in ms (mod only). */
+  slowestMs?: number | null;
 }
 
 /** The average and the highest of one kind of reading. */
@@ -731,6 +743,8 @@ export interface CheckResult {
   graphics: CheckStat | null;
   gameMemory: CheckStat | null;
   computerMemory: CheckStat;
+  /** The frame rate's average and its lowest 2-s reading, when the mod sent it. */
+  frames?: { average: number; lowest: number } | null;
   fix: CheckFix;
 }
 
@@ -755,6 +769,7 @@ export interface PerformanceCheck {
   /** One reading every CHECK_INTERVAL_S seconds. */
   readings: CheckReading[];
   result: CheckResult;
+  source?: CheckSource;
 }
 
 /** A check in the list of earlier ones. */
@@ -777,6 +792,7 @@ export interface CheckRecording {
   now: CheckReading | null;
   computerMemoryBytes: number;
   gameMemoryGb: number | null;
+  source: CheckSource;
 }
 
 /** Why a check couldn't start or stopped without a result. */
