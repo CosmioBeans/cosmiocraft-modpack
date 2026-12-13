@@ -289,6 +289,174 @@ function Set-TomlValue($Lines, [string]$Section, [string]$Key, [string]$Value) {
     }
 }
 
+# ---------------------------------------------------------------- mods' JSON and plain config files
+# One value in a JSON file, found by the member names that lead to it, and one "key<separator>value" line in a plain
+# file (BadOptimizations' .txt, .properties, .cfg): edited the way the app and update.sh edit them. Only the value's
+# text changes, or one member or line is added; the rest of the file stays as written. A name that is there twice
+# means its last copy.
+
+$JsonLiteral = [regex]'\G(?:-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?|true|false|null)'
+
+function Skip-JsonSpace($s) { while ($s.P -lt $s.T.Length -and " `t`r`n".IndexOf($s.T[$s.P]) -ge 0) { $s.P += 1 } }
+
+function Read-JsonString($s) {
+    $s.P += 1; $start = $s.P
+    while ($s.P -lt $s.T.Length) {
+        $c = $s.T[$s.P]
+        if ($c -eq [char]'\') { $s.P += 2; continue }
+        if ($c -eq [char]'"') { $s.P += 1; return $s.T.Substring($start, $s.P - 1 - $start) }
+        if ([int]$c -lt 32) { throw 'json' }
+        $s.P += 1
+    }
+    throw 'json'
+}
+
+# Reads the value at $s.P; returns whether it is an object. $K: how many names of the path lead to it; $OnPath: it is
+# an object on the path (one whose members the path goes on through).
+function Read-JsonValue($s, [int]$K, [bool]$OnPath) {
+    Skip-JsonSpace $s
+    if ($s.P -ge $s.T.Length) { throw 'json' }
+    $c = $s.T[$s.P]
+    if ($c -eq [char]'{') { Read-JsonObject $s $K $OnPath; return $true }
+    if ($c -eq [char]'[') {
+        $s.P += 1; Skip-JsonSpace $s
+        if ($s.P -lt $s.T.Length -and $s.T[$s.P] -eq [char]']') { $s.P += 1; return $false }
+        while ($true) {
+            $null = Read-JsonValue $s 0 $false; Skip-JsonSpace $s
+            if ($s.P -ge $s.T.Length) { throw 'json' }
+            $c = $s.T[$s.P]; $s.P += 1
+            if ($c -eq [char]']') { return $false }
+            if ($c -ne [char]',') { throw 'json' }
+        }
+    }
+    if ($c -eq [char]'"') { $null = Read-JsonString $s; return $false }
+    $m = $JsonLiteral.Match($s.T, $s.P)
+    if (-not $m.Success) { throw 'json' }
+    $s.P += $m.Length
+    return $false
+}
+
+function Read-JsonObject($s, [int]$K, [bool]$OnPath) {
+    $last = $s.Path.Count
+    if ($OnPath) { $s.Exists[$K] = $true; $s.Has[$K] = $false; $s.Open[$K] = $s.P }
+    $s.P += 1; Skip-JsonSpace $s
+    if ($s.P -lt $s.T.Length -and $s.T[$s.P] -eq [char]'}') { if ($OnPath) { $s.Close[$K] = $s.P }; $s.P += 1; return }
+    while ($true) {
+        Skip-JsonSpace $s
+        if ($s.P -ge $s.T.Length -or $s.T[$s.P] -ne [char]'"') { throw 'json' }
+        $keyAt = $s.P; $name = Read-JsonString $s; Skip-JsonSpace $s
+        if ($s.P -ge $s.T.Length -or $s.T[$s.P] -ne [char]':') { throw 'json' }
+        $s.P += 1
+        $child = $OnPath -and ($name -ceq $s.Path[$K])
+        if ($child) { for ($j = $K + 1; $j -le $last; $j++) { $s.Exists[$j] = $false }; $s.Found = $false; $s.Blocked = $false }
+        Skip-JsonSpace $s; $start = $s.P
+        $isObject = Read-JsonValue $s ($K + 1) ($child -and $K + 1 -lt $last)
+        if ($child) {
+            if ($K + 1 -eq $last) { $s.Found = $true; $s.Start = $start; $s.End = $s.P }
+            elseif (-not $isObject) { $s.Blocked = $true }
+        }
+        if ($OnPath) { $s.Has[$K] = $true; $s.LastKey[$K] = $keyAt; $s.LastEnd[$K] = $s.P }
+        Skip-JsonSpace $s
+        if ($s.P -ge $s.T.Length) { throw 'json' }
+        $c = $s.T[$s.P]; $s.P += 1
+        if ($c -eq [char]'}') { if ($OnPath) { $s.Close[$K] = $s.P - 1 }; return }
+        if ($c -ne [char]',') { throw 'json' }
+    }
+}
+
+# Where the value at $Path is in a JSON text. State: found (Start and End are its span), missing, empty (no JSON at
+# all), blocked (the text, or a member on the way, isn't an object) or invalid.
+function Find-JsonValue([string]$Text, [string[]]$Path) {
+    $s = @{ T = $Text; P = 0; Path = $Path; Exists = @{}; Has = @{}; Open = @{}; Close = @{}; LastKey = @{}; LastEnd = @{}
+            Found = $false; Blocked = $false; Start = -1; End = -1; State = '' }
+    if ($Text.Length -and $Text[0] -eq [char]0xFEFF) { $s.P = 1 }
+    try {
+        Skip-JsonSpace $s
+        if ($s.P -ge $Text.Length) { $s.State = 'empty'; return $s }
+        $isObject = $Text[$s.P] -eq [char]'{'
+        $null = Read-JsonValue $s 0 $isObject; Skip-JsonSpace $s
+        if ($s.P -lt $Text.Length) { throw 'json' }
+    } catch { $s.State = 'invalid'; return $s }
+    $s.State = if (-not $isObject -or $s.Blocked) { 'blocked' } elseif ($s.Found) { 'found' } else { 'missing' }
+    return $s
+}
+
+# The indent of the line that has the character at $At.
+function Get-LineIndent([string]$Text, [int]$At) {
+    $from = $Text.LastIndexOf("`n", [math]::Max($At - 1, 0)) + 1
+    if ($At -eq 0) { $from = 0 }
+    return [regex]::Match($Text.Substring($from), '^[ \t]*').Value
+}
+
+# The JSON text with the value at $Path set to $Value (JSON text), adding the members it needs. $Nl: the file's line
+# ending, for what is added on lines of its own.
+function Set-JsonValue([string]$Text, [string[]]$Path, [string]$Value, [string]$Nl) {
+    $f = Find-JsonValue $Text $Path
+    if ($f.State -eq 'found') { return $Text.Substring(0, $f.Start) + $Value + $Text.Substring($f.End) }
+    if ($f.State -eq 'empty') {
+        $doc = $Value
+        for ($i = $Path.Count - 1; $i -ge 0; $i--) { $doc = '{' + $Nl + ('  ' * ($i + 1)) + '"' + $Path[$i] + '": ' + $doc + $Nl + ('  ' * $i) + '}' }
+        return $doc + $Nl
+    }
+    if ($f.State -ne 'missing') { throw "$($f.State) JSON" }
+    $d = 0
+    while ($d + 1 -lt $Path.Count -and $f.Exists[$d + 1]) { $d++ }
+    $inner = $Value
+    for ($i = $Path.Count - 1; $i -gt $d; $i--) { $inner = '{"' + $Path[$i] + '": ' + $inner + '}' }
+    $member = '"' + $Path[$d] + '": ' + $inner
+    if ($f.Has[$d]) {
+        $sep = if ($Text.Substring($f.Open[$d], $f.LastKey[$d] - $f.Open[$d]).Contains("`n")) { ',' + $Nl + (Get-LineIndent $Text $f.LastKey[$d]) } else { ', ' }
+        return $Text.Substring(0, $f.LastEnd[$d]) + $sep + $member + $Text.Substring($f.LastEnd[$d])
+    }
+    if (-not $Text.Contains("`n")) { return $Text.Substring(0, $f.Open[$d]) + '{' + $member + '}' + $Text.Substring($f.Close[$d] + 1) }
+    $outer = Get-LineIndent $Text $f.Open[$d]
+    $step = [regex]::Match($Text, '\n([ \t]+)[^ \t\r\n]').Groups[1].Value
+    if (-not $step) { $step = '  ' }
+    return $Text.Substring(0, $f.Open[$d]) + '{' + $Nl + $outer + $step + $member + $Nl + $outer + '}' + $Text.Substring($f.Close[$d] + 1)
+}
+
+# Whether two JSON values are the same, whatever their spacing (numbers compared as numbers).
+function Test-SameJson([string]$A, [string]$B) {
+    $norm = {
+        param([string]$t)
+        $sb = New-Object System.Text.StringBuilder; $quoted = $false
+        for ($i = 0; $i -lt $t.Length; $i++) {
+            $c = $t[$i]
+            if ($quoted) {
+                $null = $sb.Append($c)
+                if ($c -eq [char]'\' -and $i + 1 -lt $t.Length) { $i++; $null = $sb.Append($t[$i]) }
+                elseif ($c -eq [char]'"') { $quoted = $false }
+            } elseif ($c -eq [char]'"') { $quoted = $true; $null = $sb.Append($c) }
+            elseif (" `t`r`n".IndexOf($c) -lt 0) { $null = $sb.Append($c) }
+        }
+        $sb.ToString()
+    }
+    $a = & $norm $A; $b = & $norm $B
+    if ($a -ceq $b) { return $true }
+    $num = '^-?[0-9]+(\.[0-9]+)?([eE][+-]?[0-9]+)?$'
+    if ($a -match $num -and $b -match $num) {
+        $inv = [Globalization.CultureInfo]::InvariantCulture
+        return [double]::Parse($a, $inv) -eq [double]::Parse($b, $inv)
+    }
+    return $false
+}
+
+# The last line that sets $Key in a plain file: its number, what comes before the value, and the value.
+function Find-LineKey($Lines, [string]$Key) {
+    $re = '^([ \t]*' + [regex]::Escape($Key) + '[ \t]*[:=][ \t]*)(.*?)[ \t]*$'
+    for ($i = $Lines.Count - 1; $i -ge 0; $i--) {
+        $m = [regex]::Match($Lines[$i], $re)
+        if ($m.Success) { return @{ Line = $i; Lead = $m.Groups[1].Value; Value = $m.Groups[2].Value } }
+    }
+    return $null
+}
+
+# Sets the value on the key's last line, keeping its indent and separator, or adds "key<separator>value" at the end.
+function Set-LineValue($Lines, [string]$Key, [string]$Separator, [string]$Value) {
+    $f = Find-LineKey $Lines $Key
+    if ($f) { $Lines[$f.Line] = $f.Lead + $Value } else { $Lines.Add($Key + $Separator + $Value) }
+}
+
 # A path the release names inside the server folder: not absolute, no drive, no "..".
 function Test-PlainPath([string]$Path) { return [bool]($Path -and $Path -notmatch '^[\\/]|:|\.\.') }
 
@@ -316,7 +484,53 @@ function Get-SettingChanges([string]$Tsv, $Last) {
                 continue
             }
         }
-        $changes += [pscustomobject]@{ File = $file; Section = $section; Key = $key; Value = $value; Why = $why }
+        $changes += [pscustomobject]@{ Kind = 'toml'; File = $file; Section = $section; Key = $key; Value = $value; Name = $key; Why = $why }
+    }
+    return @{ Records = $records; Changes = $changes }
+}
+
+# The settings in mods' JSON and plain config files (pack\server-other-settings.tsv: kind, file, the path as a JSON
+# list of names or the key, separator, value, why), kept the same way. A kind this script doesn't know is skipped.
+function Get-OtherSettingChanges([string]$Tsv, $Last) {
+    $records = @(); $changes = @(); $files = @{}
+    if (-not (Test-Path -LiteralPath $Tsv)) { return @{ Records = $records; Changes = $changes } }
+    foreach ($l in (Read-Lines $Tsv).Lines) {
+        $f = @($l -split "`t", 6)
+        if ($f.Count -lt 5) { continue }
+        $kind = $f[0]; $file = $f[1]; $target = $f[2]; $separator = $f[3]; $value = $f[4]
+        if (-not (Test-PlainPath $file) -or -not $target) { continue }
+        $path = Join-Path $ServerDir ($file -replace '/', '\')
+        if ($kind -ceq 'json') {
+            if ($target -notmatch '^\[\s*"(.*)"\s*\]$') { continue }
+            $names = [regex]::Split($Matches[1], '"\s*,\s*"'); $name = $names -join '.'
+        } elseif ($kind -ceq 'lines') { $names = @(); $name = $target }
+        else { continue }
+        $why = if ($f.Count -ge 6 -and $f[5]) { $f[5] } else { "$name in $file" }
+        $id = "$file|$name"
+        $records += "setting=$id`t$value"
+        if (-not $files.ContainsKey($path)) { $files[$path] = if (Test-Path -LiteralPath $path) { Read-Text $path } else { $null } }
+        $now = $null
+        if ($null -ne $files[$path]) {
+            if ($kind -ceq 'json') {
+                $found = Find-JsonValue $files[$path] $names
+                if ($found.State -eq 'invalid') { Write-Warn "Left $file as it is: it isn't valid JSON, so $name can't be set."; continue }
+                if ($found.State -eq 'blocked') { Write-Warn "Left $file as it is: something on the way to $name isn't a JSON object, so $name can't be set."; continue }
+                if ($found.State -eq 'found') { $now = $files[$path].Substring($found.Start, $found.End - $found.Start) }
+            } else {
+                $hit = Find-LineKey @($files[$path] -split "`r?`n") $target
+                if ($hit) { $now = $hit.Value }
+            }
+        }
+        if ($null -ne $now) {
+            $same = if ($kind -ceq 'json') { Test-SameJson $now $value } else { $now -eq $value }
+            if ($same) { continue }
+            if ($Last.ContainsKey($id) -and $Last[$id] -ne '') {
+                $kept = if ($kind -ceq 'json') { -not (Test-SameJson $now $Last[$id]) } else { $now -ne $Last[$id] }
+                if ($kept) { Write-Note "Kept the server's own setting: $name = $now in $file"; continue }
+            }
+        }
+        $changes += [pscustomobject]@{ Kind = $kind; File = $file; Path = $names; Key = $target; Separator = $separator
+                                       Value = $value; Name = $name; Why = $why }
     }
     return @{ Records = $records; Changes = $changes }
 }
@@ -339,13 +553,21 @@ function Set-PackSettings($Changes) {
             Add-Manifest "created=$file"
             New-Item -ItemType Directory -Force -Path (Split-Path -Parent $path) | Out-Null
         }
-        $doc = Read-Lines $path
-        foreach ($s in $byFile[$file]) {
-            # A new file: "[section]", then the key indented with a tab.
-            if (-not $existed -and -not $doc.Lines.Count -and $s.Section) { $doc.Lines.Add("[$($s.Section)]"); $doc.Lines.Add("`t$($s.Key) = $($s.Value)") }
-            else { Set-TomlValue $doc.Lines $s.Section $s.Key $s.Value }
+        if ($byFile[$file][0].Kind -eq 'json') {
+            $text = if ($existed) { Read-Text $path } else { '' }
+            $nl = if ($text.Contains("`r`n")) { "`r`n" } else { "`n" }
+            foreach ($s in $byFile[$file]) { $text = Set-JsonValue $text $s.Path $s.Value $nl }
+            Write-Text $path $text
+        } else {
+            $doc = Read-Lines $path
+            foreach ($s in $byFile[$file]) {
+                if ($s.Kind -eq 'lines') { Set-LineValue $doc.Lines $s.Key $s.Separator $s.Value }
+                # A new TOML file: "[section]", then the key indented with a tab.
+                elseif (-not $existed -and -not $doc.Lines.Count -and $s.Section) { $doc.Lines.Add("[$($s.Section)]"); $doc.Lines.Add("`t$($s.Key) = $($s.Value)") }
+                else { Set-TomlValue $doc.Lines $s.Section $s.Key $s.Value }
+            }
+            Save-Lines $path $doc
         }
-        Save-Lines $path $doc
         foreach ($s in $byFile[$file]) { Write-Note "Setting: $($s.Why)" }
     }
 }
@@ -716,7 +938,8 @@ foreach ($l in (Read-Lines (Join-Path $ReleaseDir 'pack\server-mirror.txt')).Lin
     $mirrors += $path
 }
 $found = Get-SettingChanges (Join-Path $ReleaseDir 'pack\server-settings.tsv') $lastSettings
-$settingRecords = @($found.Records); $settingChanges = @($found.Changes)
+$other = Get-OtherSettingChanges (Join-Path $ReleaseDir 'pack\server-other-settings.tsv') $lastSettings
+$settingRecords = @($found.Records) + @($other.Records); $settingChanges = @($found.Changes) + @($other.Changes)
 # The args file alone isn't enough: undoing an update puts back run.bat for the old NeoForge but leaves the new one's
 # libraries, so a NeoForge version the state remembers that isn't this release's counts too.
 $argsFile = Join-Path $ServerDir "libraries\net\neoforged\neoforge\$($NeoForge.version)\win_args.txt"
@@ -725,7 +948,7 @@ $needNeoForge = (-not (Test-Path -LiteralPath $argsFile)) -or ($oldNeoForge -and
 Write-Note ("Mods: {0} up to date, {1} to download ({2} MB), {3} to take out." -f $keep, $get.Count, [math]::Ceiling($bytes / 1MB), $remove.Count)
 if ($packKeep + $getPacks.Count + $removePacks.Count) { Write-Note ("Gun packs: {0} up to date, {1} to download ({2} MB), {3} to take out." -f $packKeep, $getPacks.Count, [math]::Ceiling($packBytes / 1MB), $removePacks.Count) }
 if ($mirrors.Count) { Write-Note "Pack files to replace: $($mirrors -join ', ')" }
-if ($settingChanges.Count) { Write-Note ('Settings to change: ' + (@($settingChanges | ForEach-Object { "$($_.Key) in $($_.File)" }) -join '; ')) }
+if ($settingChanges.Count) { Write-Note ('Settings to change: ' + (@($settingChanges | ForEach-Object { "$($_.Name) in $($_.File)" }) -join '; ')) }
 if ($needNeoForge) { Write-Note "NeoForge $($NeoForge.version) to install." }
 if ($theirs.Count) { Write-Note 'Not part of the pack, left in place:'; $theirs | ForEach-Object { Write-Note "  $_" } }
 $bk = $null

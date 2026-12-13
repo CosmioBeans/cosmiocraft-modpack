@@ -708,7 +708,12 @@ async function install(
     await saveReleaseCopy(gameDir, pack, log);
     const newOptions = plan.kind === 'install' && (await fileSize(optionsPath(gameDir))) === null;
     const keys = await applyKeyLayout(gameDir, pack.keybinds, { stamp });
-    const settings = await applyClientSettings(gameDir, pack.settings.client, stamp);
+    const settings = await applyClientSettings(
+      gameDir,
+      pack.settings.client,
+      stamp,
+      pack.settings.clientOther,
+    );
     let graphics: GraphicsLevel | null = null;
     if (newOptions) {
       graphics = suggestGraphicsLevel(env.computer);

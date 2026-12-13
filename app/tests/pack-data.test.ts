@@ -349,7 +349,78 @@ describe('the pack data', () => {
       server: [{ file: 'config/x.toml', section: '', key: 'b', value: 'true\nevil = 1' }],
     });
     expect(problemOf(() => readSettings(lineBreak))).toBe('bad-data');
-    expect(readSettings('{}')).toEqual({ client: [], server: [] });
+    expect(readSettings('{}')).toEqual({
+      client: [],
+      server: [],
+      clientOther: [],
+      serverOther: [],
+    });
+  });
+
+  it('reads JSON and plain-file settings, and leaves out formats it does not know', () => {
+    const read = readSettings(
+      JSON.stringify({
+        client_other: [
+          {
+            format: 'json',
+            file: 'config/Veinminer/settings.json',
+            path: ['client', 'allow'],
+            value: 'false',
+            why: 'w',
+          },
+          {
+            format: 'lines',
+            file: 'config/badoptimizations.txt',
+            key: 'enable_sky_color_caching',
+            separator: ': ',
+            value: 'false',
+          },
+          { format: 'yaml', file: 'config/x.yml', key: 'a', value: 'b' },
+        ],
+        server_other: [
+          { format: 'json', file: 'config/a.json', path: ['metrics'], value: 'false' },
+        ],
+      }),
+    );
+    expect(read.clientOther).toEqual([
+      {
+        format: 'json',
+        file: 'config/Veinminer/settings.json',
+        path: ['client', 'allow'],
+        value: 'false',
+        why: 'w',
+      },
+      {
+        format: 'lines',
+        file: 'config/badoptimizations.txt',
+        key: 'enable_sky_color_caching',
+        separator: ': ',
+        value: 'false',
+        why: '',
+      },
+    ]);
+    expect(read.serverOther).toHaveLength(1);
+  });
+
+  it('refuses JSON and plain-file settings it could not write safely', () => {
+    const bad = [
+      { format: 'json', file: 'config/a.json5', path: ['a'], value: 'true' },
+      { format: 'json', file: '../a.json', path: ['a'], value: 'true' },
+      { format: 'json', file: 'config/a.json', path: [], value: 'true' },
+      { format: 'json', file: 'config/a.json', path: ['a', ''], value: 'true' },
+      { format: 'json', file: 'config/a.json', path: ['a'], value: 'yes' },
+      { format: 'json', file: 'config/a.json', path: ['a'], value: '[1,\n2]' },
+      { format: 'lines', file: 'config/a.toml', key: 'a', separator: '=', value: 'b' },
+      { format: 'lines', file: 'config/a.txt', key: 'two words', separator: '=', value: 'b' },
+      { format: 'lines', file: 'config/a.txt', key: 'a', separator: ' - ', value: 'b' },
+      { format: 'lines', file: 'config/a.txt', key: 'a', separator: '=', value: 'b\nc=d' },
+    ];
+    for (const entry of bad) {
+      expect(
+        problemOf(() => readSettings(JSON.stringify({ client_other: [entry] }))),
+        JSON.stringify(entry),
+      ).toBe('bad-data');
+    }
   });
 
   it('tells safe relative paths', () => {

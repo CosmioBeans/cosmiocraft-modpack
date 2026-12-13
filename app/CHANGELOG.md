@@ -23,6 +23,14 @@ Versions of the CosmioCraft app (tags `app-vX.Y.Z`). The pack's own versions are
 - The server panel shows the voice chat state and the push-to-talk key, and What's new shows the whole release note.
 - Every install, update, repair and way back copies the release data into the game folder for the pack's
   CosmioCraft mod.
+- The pack's shader packs and gun packs: shader packs come with Iris and go in the game's `shaderpacks` folder while
+  Iris is on; gun packs go in `tacz`. A mod such as Colorwheel can come with Iris the same way. Extras & graphics
+  names what comes with each extra, and the Pack guide marks shader packs and gun packs. Check and repair, the
+  update preview, the way back and the uninstall cover these files. Shader packs and gun packs added by hand stay.
+  The app reads release format 3.
+- The pack's settings can be in JSON config files (one value, found by the names that lead to it) and in plain
+  `key: value` or `key=value` files, as well as TOML files. Only the value changes; the rest of the file stays as
+  written, and a value the player changed stays. A JSON file that isn't valid is left alone.
 - A release that can't be used says why, downloads resume where they stopped, long jobs keep going from page to
   page, and the app asks before closing during one or changing the game while Minecraft may be running.
 - The app finds the pack where it is already installed, and checks another launcher's NeoForge.

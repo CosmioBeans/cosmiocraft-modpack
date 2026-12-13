@@ -172,7 +172,12 @@ export async function restoreAfterReinstall(
   const copied = await copyBack(oldDir, newDir);
   await carryRecordOver(oldDir, newDir);
   const keys = await applyKeyLayout(newDir, pack.keybinds, { stamp });
-  const settings = await applyClientSettings(newDir, pack.settings.client, stamp);
+  const settings = await applyClientSettings(
+    newDir,
+    pack.settings.client,
+    stamp,
+    pack.settings.clientOther,
+  );
   return { copied, keys, settings };
 }
 

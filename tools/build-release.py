@@ -33,6 +33,9 @@ Both archives hold one folder, <Name>/:
                                              size, URL, name (empty when there are none)
                 server-settings.tsv          settings.json's "server" list, for the server's mod config files:
                                              file, section, key, value, why (empty when there are none)
+                server-other-settings.tsv    settings.json's "server_other" list (JSON and plain files): format,
+                                             file, path (a JSON list) or key, separator, value, why. Older
+                                             updaters never read it
                 server-mirror.txt            folders the pack owns on the server (replaced as a whole)
                 server-files/                their contents (the built quest book)
 
@@ -66,6 +69,13 @@ TYPE_RULES = {
 }
 # settings.json: one key in one [section] of a TOML file ("" is the top of the file), and what each entry holds.
 SETTING_FIELDS = ("file", "section", "key", "value", "why")
+# settings.json's "client_other" and "server_other": settings in JSON files (one value, found by the member names
+# leading to it) and in plain "key<separator>value" files, which the app and the server updaters edit the same way.
+OTHER_FORMATS = ("json", "lines")
+LINES_FILE = re.compile(r".+\.(?:txt|properties|cfg|ini)", re.IGNORECASE)
+LINES_KEY = re.compile(r"[^\s:=#!][^\s:=]*")
+LINES_SEPARATOR = re.compile(r" *[:=] *")
+JSON_NAME = re.compile(r'[ !#-\[\]-~]+')   # printable ASCII but " and \, which the server updaters' readers rely on
 TOML_SECTION = re.compile(r"(?:[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*)?")
 TOML_KEY = re.compile(r"[A-Za-z0-9_-]+")
 
@@ -326,7 +336,80 @@ def settings_problems(settings):
             if (s["file"], s["section"], s["key"]) in seen:
                 problems.append(f"{where}: listed twice")
             seen.add((s["file"], s["section"], s["key"]))
+    for side in ("client_other", "server_other"):
+        problems += other_settings_problems(side, settings.get(side, []))
     return problems
+
+
+def other_settings_problems(side, entries):
+    """settings.json's "client_other" or "server_other": each entry a JSON setting (format json: file, path, value,
+    why) or a plain-file one (format lines: file, key, separator, value, why)."""
+    if not isinstance(entries, list):
+        return [f"settings.json: \"{side}\" must be a list"]
+    problems, seen = [], set()
+    folder = "game" if side == "client_other" else "server"
+    for s in entries:
+        if not isinstance(s, dict):
+            problems.append(f"settings.json: {side}: every entry must be an object")
+            continue
+        kind = s.get("format")
+        target = s.get("path") if kind == "json" else s.get("key")
+        where = f"settings.json: {side}: {s.get('file')} {target}"
+        if kind not in OTHER_FORMATS:
+            problems.append(f"{where}: format must be one of {', '.join(OTHER_FORMATS)}")
+            continue
+        fields = ("file", "value", "why") + (("key", "separator") if kind == "lines" else ())
+        bad = [f for f in fields if not isinstance(s.get(f), str)]
+        if bad:
+            problems.append(f"{where}: {', '.join(bad)} must be text (a JSON string)")
+            continue
+        if any(c in s[f] for f in fields for c in "\t\r\n"):
+            problems.append(f"{where}: a tab or line break in {', '.join(fields)}")
+            continue
+        if not inside_folder(s["file"]):
+            problems.append(f"{where}: file must be a path inside the {folder} folder")
+        elif side == "server_other" and s["file"] == "server.properties":
+            problems.append(f"{where}: the pack's server.properties values go in pack/server.properties")
+        if kind == "json":
+            path = s.get("path")
+            if not isinstance(path, list) or not path or \
+                    not all(isinstance(n, str) and JSON_NAME.fullmatch(n) for n in path):
+                problems.append(f"{where}: path must be a list of member names in plain ASCII without \" or \\, like "
+                                f"[\"client\", \"allow\"]")
+                continue
+            if not s["file"].lower().endswith(".json"):
+                problems.append(f"{where}: a json setting's file ends in .json (JSON5 files with comments can't be read)")
+            try:
+                json.loads(s["value"])
+            except ValueError:
+                problems.append(f"{where}: value {s['value']!r} isn't JSON (text needs its own quotes: \"\\\"on\\\"\")")
+            key = (s["file"], tuple(path))
+        else:
+            if not LINES_FILE.fullmatch(s["file"]):
+                problems.append(f"{where}: a lines setting's file ends in .txt, .properties, .cfg or .ini")
+            if not LINES_KEY.fullmatch(s["key"]):
+                problems.append(f"{where}: key must have no spaces, \":\" or \"=\", and not start with # or !")
+            if not LINES_SEPARATOR.fullmatch(s["separator"]):
+                problems.append(f"{where}: separator must be \"=\" or \":\" with any spaces around it, like \": \"")
+            if s["value"] != s["value"].strip():
+                problems.append(f"{where}: value can't start or end with spaces")
+            key = (s["file"], s["key"])
+        if not s["why"].strip():
+            problems.append(f"{where}: why must say why")
+        if key in seen:
+            problems.append(f"{where}: listed twice")
+        seen.add(key)
+    return problems
+
+
+def other_settings_tsv(entries):
+    """server-other-settings.tsv: format, file, path (JSON list) or key, separator, value, why, one line each.
+    other_settings_problems refused tabs and line breaks."""
+    rows = []
+    for s in entries:
+        target = json.dumps(s["path"], ensure_ascii=True) if s["format"] == "json" else s["key"]
+        rows.append("\t".join((s["format"], s["file"], target, s.get("separator", ""), s["value"], s["why"])) + "\n")
+    return "".join(rows)
 
 
 # ---------------------------------------------------------------- the release folder
@@ -375,6 +458,7 @@ def build_folder(version, repo, manifest, keybinds, settings, stage):
     # For the server updater, like server-mods.tsv: check_pack refused tabs and line breaks, and paths out of the folder.
     files["pack/server-settings.tsv"] = "".join(
         "\t".join(s[f] for f in SETTING_FIELDS) + "\n" for s in settings.get("server", [])).encode()
+    files["pack/server-other-settings.tsv"] = other_settings_tsv(settings.get("server_other", [])).encode()
     files["pack/server-mirror.txt"] = "".join(p + "\n" for p in MIRRORS).encode()
     files["README.txt"] = readme_text(release, repo).encode("ascii")
 

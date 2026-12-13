@@ -22,7 +22,9 @@ when:
   - a file has classes for a newer Java than its side runs ("java" in mods.json: client, server);
   - an entry's url or filename breaks the pack's rules (https on an allowed site, a plain name ending in .jar for a
     mod and .zip for a shader pack or gun pack), or the loader's entry in mods.json does;
-  - a shader pack has no shaders/ folder, or a gun pack no gunpack.meta.json at its top.
+  - a shader pack has no shaders/ folder, or a gun pack no gunpack.meta.json at its top;
+  - pack/settings.json makes a config file that its mod reads only whole (WHOLE_FILES) without every key of the
+    mod's own template, or with a key the template doesn't have.
 """
 import hashlib, io, json, os, re, sys, time, tomllib, urllib.request, zipfile
 from urllib.parse import urlparse
@@ -49,6 +51,47 @@ BUILTIN = {"minecraft", "neoforge", "forge", "java", "fml", "javafml", "lowcodef
 INVALID = []      # files NeoForge refuses outright (filled by read_jar, reported by check)
 JAVA_LEVEL = {}   # filename -> (newest class-file version in it, a class of that version); each file is read once
 SCAN_SECONDS = [0.0]
+
+
+# Config files a mod reads only when every key is in them: with one missing, BadOptimizations ignores the whole file,
+# uses its defaults and says in the chat that the file has errors. The app makes a missing file from settings.json's
+# "client_other" values alone, so the pack lists every key of the mod's template in its jar, each at the template's
+# default unless the pack changes it. (file, mod's slug, template in its jar)
+WHOLE_FILES = [("config/badoptimizations.txt", "badoptimizations", "bo-config-template.txt")]
+TEMPLATE_LINE = re.compile(r"([A-Za-z0-9_.-]+)\s*[:=]\s*(\{?)([^{}]*)\}?")
+
+
+def whole_file_problems(mods, settings):
+    """The WHOLE_FILES the pack sets values in, against their mods' templates (keys in {} take any value)."""
+    problems, by_slug = [], {m["slug"]: m for m in mods}
+    for file, slug, template in WHOLE_FILES:
+        listed = {s["key"]: s["value"] for s in settings.get("client_other", [])
+                  if s.get("format") == "lines" and s.get("file") == file}
+        if not listed:
+            continue
+        m = by_slug.get(slug)
+        if m is None or m["status"] == "rejected":
+            problems.append(f"settings.json sets {file}, but {slug} isn't in the pack")
+            continue
+        with zipfile.ZipFile(jar(m)) as zf:
+            if template not in zf.namelist():
+                problems.append(f"{m['filename']} has no {template}: check how it makes {file} now")
+                continue
+            text = zf.read(template).decode("utf-8")
+        keys = {}
+        for line in text.splitlines():
+            found = TEMPLATE_LINE.fullmatch(line.strip())
+            if found and not line.lstrip().startswith(("#", "!")):
+                keys[found.group(1)] = None if found.group(2) else found.group(3)
+        for key, fixed in keys.items():
+            if key not in listed:
+                problems.append(f"settings.json: client_other: {file} {key} is missing ({m['filename']} reads the "
+                                f"file only with every key of {template})")
+            elif fixed is not None and listed[key] != fixed:
+                problems.append(f"settings.json: client_other: {file} {key} must be {fixed}, as in {template}")
+        problems += [f"settings.json: client_other: {file} {key} isn't in {m['filename']}'s {template}"
+                     for key in listed if key not in keys]
+    return problems
 
 
 def file_type(m):
@@ -329,6 +372,13 @@ def main():
                     [m for m in mods if m["side"] in ("client", "both") and m["status"] == "included"
                      and not comes_with(m, by_slug)],
                     "CLIENT", client_java, "players' games run")
+    if which in ("all", "client"):
+        with open(os.path.join(ROOT, "pack", "settings.json"), encoding="utf-8") as f:
+            problems = whole_file_problems(mods, json.load(f))
+        for p in problems:
+            print(f"  PROBLEM: {p}")
+        print(f"config files read only whole: {len(WHOLE_FILES)} checked, {len(problems)} problems")
+        ok &= not problems
     print(f"Java versions: read the classes of {len(JAVA_LEVEL)} files in {SCAN_SECONDS[0]:.1f} s")
     sys.exit(0 if ok else 1)
 

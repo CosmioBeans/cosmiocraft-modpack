@@ -340,11 +340,19 @@ while IFS= read -r path || [ -n "$path" ]; do
 done < "$RELEASE_DIR/pack/server-mirror.txt"
 mirrors=$(wc -l < "$WORK/mirrors" | tr -d ' ')
 
-# Settings the pack sets in mods' config files (pack/settings.json, "server"). A value the server's owner changed is
-# kept: only a value that is missing, or still what the pack last set (remembered in cosmiocraft/state), is changed.
+# Settings the pack sets in mods' config files (pack/settings.json, "server" and "server_other"). A value the server's
+# owner changed is kept: only a value that is missing, or still what the pack last set (remembered in
+# cosmiocraft/state), is changed. The lists are read with the unit separator in place of tabs, because bash joins
+# empty tab-separated fields (a TOML section of "" is the top of the file). $WORK/settings has one line per change:
+# kind, file, section or path or key, key or separator, value, name, why.
+US=$(printf '\037')
+same_setting() {  # kind, a, b: JSON values compare as JSON, the others ignoring case
+  if [ "$1" = json ]; then json_same "$2" "$3"
+  else [ "$(printf '%s' "$2" | tr '[:upper:]' '[:lower:]')" = "$(printf '%s' "$3" | tr '[:upper:]' '[:lower:]')" ]; fi
+}
 : > "$WORK/settings"; : > "$WORK/setting-state"
 if [ -f "$RELEASE_DIR/pack/server-settings.tsv" ]; then
-  while IFS=$'\t' read -r file section key value why || [ -n "$file" ]; do
+  while IFS=$US read -r file section key value why || [ -n "$file" ]; do
     why=${why%$'\r'}
     case $file in ''|/*|*..*) continue ;; esac
     printf 'setting=%s|%s|%s\t%s\n' "$file" "$section" "$key" "$value" >> "$WORK/setting-state"
@@ -356,8 +364,34 @@ if [ -f "$RELEASE_DIR/pack/server-settings.tsv" ]; then
         continue
       fi
     fi
-    printf '%s\t%s\t%s\t%s\t%s\n' "$file" "$section" "$key" "$value" "$why" >> "$WORK/settings"
-  done < "$RELEASE_DIR/pack/server-settings.tsv"
+    printf '%s\n' "toml$US$file$US$section$US$key$US$value$US$key$US$why" >> "$WORK/settings"
+  done < <(tr '\t' "$US" < "$RELEASE_DIR/pack/server-settings.tsv")
+fi
+# The JSON and plain files' settings (server-other-settings.tsv: kind, file, path or key, separator, value, why).
+if [ -f "$RELEASE_DIR/pack/server-other-settings.tsv" ]; then
+  while IFS=$US read -r kind file target separator value why || [ -n "$kind" ]; do
+    why=${why%$'\r'}
+    case $file in ''|/*|*..*) continue ;; esac
+    case $kind in
+      json) names=$(json_path_names "$target"); name=$(printf '%s' "$names" | tr '\t' '.')
+            now=$(json_get "$SERVER_DIR/$file" "$names") && got=0 || got=$? ;;
+      lines) name=$target; now=$(lines_get "$SERVER_DIR/$file" "$target") && got=0 || got=$? ;;
+      *) continue ;;   # a kind of a later release
+    esac
+    printf 'setting=%s|%s\t%s\n' "$file" "$name" "$value" >> "$WORK/setting-state"
+    case $got in
+      0) ! same_setting "$kind" "$now" "$value" || continue
+         last=$(grep -F -- "setting=$file|$name"$'\t' "$TOOL/state" 2>/dev/null | head -n 1 | cut -f2-) || true
+         if [ -n "$last" ] && ! same_setting "$kind" "$now" "$last"; then
+           note "Kept the server's own setting: $name = $now in $file"
+           continue
+         fi ;;
+      1) ;;
+      2) warn "Left $file as it is: something on the way to $name isn't a JSON object, so $name can't be set."; continue ;;
+      *) warn "Left $file as it is: it isn't valid JSON, so $name can't be set."; continue ;;
+    esac
+    printf '%s\n' "$kind$US$file$US$target$US$separator$US$value$US$name$US$why" >> "$WORK/settings"
+  done < <(tr '\t' "$US" < "$RELEASE_DIR/pack/server-other-settings.tsv")
 fi
 settings=$(wc -l < "$WORK/settings" | tr -d ' ')
 
@@ -371,7 +405,7 @@ last_neoforge=$(sed -n 's/^neoforge=//p' "$TOOL/state" 2>/dev/null | head -n 1) 
 note "Mods: $keep up to date, $gets to download ($(( (bytes + 1048575) / 1048576 )) MB), $removes to take out."
 [ "$pack_keep$pack_gets$pack_removes" = 000 ] || note "Gun packs: $pack_keep up to date, $pack_gets to download ($(( (pack_bytes + 1048575) / 1048576 )) MB), $pack_removes to take out."
 [ "$mirrors" = 0 ] || note "Pack files to replace: $(paste -sd ' ' "$WORK/mirrors")"
-[ "$settings" = 0 ] || note "Settings to change: $(awk -F'\t' '{ printf "%s%s in %s", (NR > 1 ? "; " : ""), $3, $1 }' "$WORK/settings")"
+[ "$settings" = 0 ] || note "Settings to change: $(awk -F"$US" '{ printf "%s%s in %s", (NR > 1 ? "; " : ""), $6, $2 }' "$WORK/settings")"
 [ "$need_neoforge" = 0 ] || note "NeoForge $PACK_NEOFORGE_VERSION to install."
 if [ -s "$WORK/theirs" ]; then
   note "Not part of the pack, left in place:"
@@ -554,15 +588,19 @@ while IFS= read -r path; do
   cp -R "$RELEASE_DIR/pack/server-files/$path" "$SERVER_DIR/$path"
   note "Replaced $path"
 done < "$WORK/mirrors"
-while IFS=$'\t' read -r file section key value why; do
-  if [ -f "$SERVER_DIR/$file" ]; then
-    if ! grep -Fxq -- "file=$file" "$BK/manifest"; then
-      mkdir -p "$BK/files/$(dirname "$file")"; cp -p "$SERVER_DIR/$file" "$BK/files/$file"; printf 'file=%s\n' "$file" >> "$BK/manifest"
-    fi
+while IFS=$US read -r kind file a b value name why; do
+  # Each file once: a copy before its first change, or a note that this update made it.
+  if grep -Fxq -e "file=$file" -e "created=$file" "$BK/manifest"; then :
+  elif [ -f "$SERVER_DIR/$file" ]; then
+    mkdir -p "$BK/files/$(dirname "$file")"; cp -p "$SERVER_DIR/$file" "$BK/files/$file"; printf 'file=%s\n' "$file" >> "$BK/manifest"
   else
     printf 'created=%s\n' "$file" >> "$BK/manifest"
   fi
-  toml_set "$SERVER_DIR/$file" "$section" "$key" "$value"
+  case $kind in
+    toml) toml_set "$SERVER_DIR/$file" "$a" "$b" "$value" ;;
+    json) json_set "$SERVER_DIR/$file" "$(json_path_names "$a")" "$value" ;;
+    lines) lines_set "$SERVER_DIR/$file" "$a" "$b" "$value" ;;
+  esac
   note "Setting: $why"
 done < "$WORK/settings"
 stamp_motd

@@ -4,7 +4,8 @@
     tools/test-tools.py        run them (CI runs this on every push)
 
 They cover what each kind of entry ("type": mod, shaderpack, gunpack) must be, what comes with an optional extra
-(an included entry that requires one), the release's format, the server's lists, the zip checks and docs/mods.md.
+(an included entry that requires one), the release's format, the server's lists, the zip checks, docs/mods.md, and
+settings.json's JSON and plain-file settings.
 """
 import copy, importlib.util, io, json, os, sys, tempfile, unittest, zipfile
 
@@ -259,10 +260,55 @@ class Docs(unittest.TestCase):
         self.assertIn("It also ships 1 shader pack and 1 gun pack.", text)
         self.assertIn("A player downloads 2 mods and 1 gun pack", text)
 
-    def test_plain_pack_unchanged(self):
+    def test_real_pack(self):
         text = make_docs.mods_markdown(read_json("pack", "mods.json"))
-        self.assertNotIn("## Shader packs", text)
-        self.assertNotIn("## With an optional extra", text)
+        self.assertIn("## With an optional extra", text)
+        self.assertIn("[Colorwheel](https://modrinth.com/mod/colorwheel)", text)
+
+
+def other(kind="json", **more):
+    """A settings.json "client_other" entry that passes."""
+    s = ({"format": "json", "file": "config/Veinminer/settings.json", "path": ["metrics"], "value": "false",
+          "why": "No usage figures."} if kind == "json" else
+         {"format": "lines", "file": "config/badoptimizations.txt", "key": "enable_sky_color_caching",
+          "separator": ": ", "value": "false", "why": "ATMOSPHERICS sets the sky colour."})
+    s.update(more)
+    return s
+
+
+class OtherSettings(unittest.TestCase):
+    def problems(self, *entries, side="client_other"):
+        return build_release.settings_problems({"client": [], "server": [], side: list(entries)})
+
+    def test_good_entries_pass(self):
+        self.assertEqual(self.problems(other(), other("lines")), [])
+        self.assertEqual(self.problems(other(path=["client", "allow"], value='{"a": [1, "b"]}')), [])
+
+    def test_the_real_settings_pass(self):
+        self.assertEqual(build_release.settings_problems(read_json("pack", "settings.json")), [])
+
+    def test_json_rules(self):
+        for bad in (other(format="yaml"), other(file="config/a.json5"), other(file="../a.json"), other(path=[]),
+                    other(path="metrics"), other(path=["a", ""]), other(path=['a"b']), other(path=["a\\b"]),
+                    other(path=["caf\u00e9"]), other(value="yes"), other(value="tr\tue"),
+                    other(why=" ")):
+            self.assertTrue(self.problems(bad), bad)
+        self.assertTrue(any("listed twice" in p for p in self.problems(other(), other(value="true"))))
+        self.assertEqual(self.problems(other(path=["Some Key", "a-b.c"])), [])
+        self.assertTrue(self.problems(other("lines", file="server.properties", separator="="), side="server_other"))
+
+    def test_lines_rules(self):
+        for bad in (other("lines", file="config/a.toml"), other("lines", key="two words"), other("lines", key="#a"),
+                    other("lines", separator=" - "), other("lines", separator="\t="), other("lines", value=" x"),
+                    other("lines", value="a\nb")):
+            self.assertTrue(self.problems(bad), bad)
+
+    def test_server_tsv(self):
+        tsv = build_release.other_settings_tsv([other(path=["client", "allow"]), other("lines")])
+        self.assertEqual(tsv.splitlines(), [
+            'json\tconfig/Veinminer/settings.json\t["client", "allow"]\t\tfalse\tNo usage figures.',
+            "lines\tconfig/badoptimizations.txt\tenable_sky_color_caching\t: \tfalse\tATMOSPHERICS sets the sky colour.",
+        ])
 
 
 if __name__ == "__main__":

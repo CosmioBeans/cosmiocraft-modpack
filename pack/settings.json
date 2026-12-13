@@ -1,5 +1,5 @@
 {
-  "about": "Settings the pack puts in mods' TOML config files. Each one sets one key in one [section]. The CosmioCraft app sets the client ones in every player's game, and the server updater sets the server ones in the server folder. A value someone changed themselves is kept: only a value that is missing, or still what the pack last set, is changed.",
+  "about": "Settings the pack puts in mods' config files. \"client\" and \"server\" each set one key in one [section] of a TOML file. \"client_other\" and \"server_other\" set one value in a JSON file (format json: the member names that lead to it) or one key in a plain key and value file (format lines: the key and the separator between it and its value); older apps and server updaters never read these two lists. The CosmioCraft app sets the client ones in every player's game, and the server updater sets the server ones in the server folder. A value someone changed themselves is kept: only a value that is missing, or still what the pack last set, is changed.",
   "client": [
     {
       "file": "config/advancementplaques.toml",
@@ -7,6 +7,20 @@
       "key": "hide_waila",
       "value": "true",
       "why": "Hides Jade's tooltip while an advancement plaque is on screen, so they don't overlap."
+    },
+    {
+      "file": "config/fml.toml",
+      "section": "",
+      "key": "versionCheck",
+      "value": "false",
+      "why": "NeoForge doesn't contact each mod's update address at every start: the pack pins every mod's version."
+    },
+    {
+      "file": "config/DistantHorizons.toml",
+      "section": "client.advanced.autoUpdater",
+      "key": "enableAutoUpdater",
+      "value": "false",
+      "why": "Distant Horizons doesn't check for or offer its own updates: the pack pins its version."
     }
   ],
   "server": [
@@ -16,6 +30,213 @@
       "key": "primaryPartySystem",
       "value": "\"ftb_teams\"",
       "why": "Open Parties and Claims uses FTB Teams parties, so one party shares both land claims and quest progress."
+    },
+    {
+      "file": "config/fml.toml",
+      "section": "",
+      "key": "versionCheck",
+      "value": "false",
+      "why": "NeoForge doesn't contact each mod's update address at every start: the pack pins every mod's version."
+    }
+  ],
+  "client_other": [
+    {
+      "format": "lines",
+      "file": "config/badoptimizations.txt",
+      "key": "enable_lightmap_caching",
+      "separator": ": ",
+      "value": "true",
+      "why": "BadOptimizations' own default: it reads its file only when every key is in it."
+    },
+    {
+      "format": "lines",
+      "file": "config/badoptimizations.txt",
+      "key": "lightmap_time_change_needed_for_update",
+      "separator": ": ",
+      "value": "80",
+      "why": "BadOptimizations' own default: it reads its file only when every key is in it."
+    },
+    {
+      "format": "lines",
+      "file": "config/badoptimizations.txt",
+      "key": "enable_sky_color_caching",
+      "separator": ": ",
+      "value": "false",
+      "why": "BadOptimizations leaves the sky colour to ATMOSPHERICS, which changes it in the same place; with both, the noon sky stays dark."
+    },
+    {
+      "format": "lines",
+      "file": "config/badoptimizations.txt",
+      "key": "skycolor_time_change_needed_for_update",
+      "separator": ": ",
+      "value": "3",
+      "why": "BadOptimizations' own default: it reads its file only when every key is in it."
+    },
+    {
+      "format": "lines",
+      "file": "config/badoptimizations.txt",
+      "key": "enable_debug_renderer_disable_if_not_needed",
+      "separator": ": ",
+      "value": "true",
+      "why": "BadOptimizations' own default: it reads its file only when every key is in it."
+    },
+    {
+      "format": "lines",
+      "file": "config/badoptimizations.txt",
+      "key": "enable_particle_manager_optimization",
+      "separator": ": ",
+      "value": "true",
+      "why": "BadOptimizations' own default: it reads its file only when every key is in it."
+    },
+    {
+      "format": "lines",
+      "file": "config/badoptimizations.txt",
+      "key": "enable_toast_optimizations",
+      "separator": ": ",
+      "value": "true",
+      "why": "BadOptimizations' own default: it reads its file only when every key is in it."
+    },
+    {
+      "format": "lines",
+      "file": "config/badoptimizations.txt",
+      "key": "enable_sky_angle_caching_in_worldrenderer",
+      "separator": ": ",
+      "value": "true",
+      "why": "BadOptimizations' own default: it reads its file only when every key is in it."
+    },
+    {
+      "format": "lines",
+      "file": "config/badoptimizations.txt",
+      "key": "enable_entity_renderer_caching",
+      "separator": ": ",
+      "value": "true",
+      "why": "BadOptimizations' own default: it reads its file only when every key is in it."
+    },
+    {
+      "format": "lines",
+      "file": "config/badoptimizations.txt",
+      "key": "enable_block_entity_renderer_caching",
+      "separator": ": ",
+      "value": "true",
+      "why": "BadOptimizations' own default: it reads its file only when every key is in it."
+    },
+    {
+      "format": "lines",
+      "file": "config/badoptimizations.txt",
+      "key": "enable_entity_flag_caching",
+      "separator": ": ",
+      "value": "true",
+      "why": "BadOptimizations' own default: it reads its file only when every key is in it."
+    },
+    {
+      "format": "lines",
+      "file": "config/badoptimizations.txt",
+      "key": "enable_remove_redundant_fov_calculations",
+      "separator": ": ",
+      "value": "true",
+      "why": "BadOptimizations' own default: it reads its file only when every key is in it."
+    },
+    {
+      "format": "lines",
+      "file": "config/badoptimizations.txt",
+      "key": "enable_remove_tutorial_if_not_demo",
+      "separator": ": ",
+      "value": "true",
+      "why": "BadOptimizations' own default: it reads its file only when every key is in it."
+    },
+    {
+      "format": "lines",
+      "file": "config/badoptimizations.txt",
+      "key": "show_f3_text",
+      "separator": ": ",
+      "value": "true",
+      "why": "BadOptimizations' own default: it reads its file only when every key is in it."
+    },
+    {
+      "format": "lines",
+      "file": "config/badoptimizations.txt",
+      "key": "ignore_mod_incompatibilities",
+      "separator": ": ",
+      "value": "false",
+      "why": "BadOptimizations' own default: it reads its file only when every key is in it."
+    },
+    {
+      "format": "lines",
+      "file": "config/badoptimizations.txt",
+      "key": "ignore_mod_cache_hooks",
+      "separator": ": ",
+      "value": "false",
+      "why": "BadOptimizations' own default: it reads its file only when every key is in it."
+    },
+    {
+      "format": "lines",
+      "file": "config/badoptimizations.txt",
+      "key": "log_config",
+      "separator": ": ",
+      "value": "true",
+      "why": "BadOptimizations' own default: it reads its file only when every key is in it."
+    },
+    {
+      "format": "lines",
+      "file": "config/badoptimizations.txt",
+      "key": "config_version",
+      "separator": ": ",
+      "value": "6",
+      "why": "BadOptimizations' own default: it reads its file only when every key is in it."
+    },
+    {
+      "format": "json",
+      "file": "config/Veinminer/settings.json",
+      "path": [
+        "metrics"
+      ],
+      "value": "false",
+      "why": "Veinminer sends no usage reports."
+    },
+    {
+      "format": "json",
+      "file": "config/Veinminer/settings.json",
+      "path": [
+        "dontDisplayUpdatesAndIWillNotAskForSupportBeforeUpdatingISwear"
+      ],
+      "value": "true",
+      "why": "Veinminer shows no update notices: the pack pins its version."
+    },
+    {
+      "format": "lines",
+      "file": "config/iris.properties",
+      "key": "disableUpdateMessage",
+      "separator": "=",
+      "value": "true",
+      "why": "Iris doesn't check for updates at start: the pack pins its version."
+    },
+    {
+      "format": "lines",
+      "file": "config/xaero/lib/common.cfg",
+      "key": "allow_internet_access",
+      "separator": " = ",
+      "value": "false",
+      "why": "Xaero's maps don't check for updates or supporter perks online at start."
+    }
+  ],
+  "server_other": [
+    {
+      "format": "json",
+      "file": "config/Veinminer/settings.json",
+      "path": [
+        "metrics"
+      ],
+      "value": "false",
+      "why": "Veinminer sends no usage reports."
+    },
+    {
+      "format": "json",
+      "file": "config/Veinminer/settings.json",
+      "path": [
+        "dontDisplayUpdatesAndIWillNotAskForSupportBeforeUpdatingISwear"
+      ],
+      "value": "true",
+      "why": "Veinminer shows no update notices: the pack pins its version."
     }
   ]
 }

@@ -11,6 +11,8 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { ArchiveError, type Archive } from '../archive/common.ts';
 import { isObject, writeFileAtomic, type JsonObject } from '../files.ts';
+import { isJsonValueText } from '../game/json-config.ts';
+import { isLineSetting } from '../game/lines-config.ts';
 import { compareVersions } from '../versions.ts';
 import {
   QUEST_BOOK_FOLDER,
@@ -172,8 +174,11 @@ export interface KeyBinding {
   note: string;
 }
 
-/** The clash rules the first app carried for releases whose keybinds.json doesn't have them. */
-const EARLIER_NOT_CLASHES = String.raw`^(key\.)?(jei|sophisticatedcore|ponder|simplytooltips|ftbquests\.gui)|xaero_quick_confirm|quark\.keybind\.back`;
+/**
+ * The clash rules of today's layout, for releases whose keybinds.json doesn't have them (the tests compare them with
+ * pack/keybinds.json).
+ */
+const EARLIER_NOT_CLASHES = String.raw`^(key\.)?(jei|sophisticatedcore|ponder|simplytooltips|ftbquests\.gui|trashslot)|xaero_quick_confirm|quark\.keybind\.back`;
 const EARLIER_SHARED_KEYS = [
   'key.keyboard.c',
   'key.keyboard.left.alt',
@@ -207,9 +212,20 @@ export interface PackSetting {
   why: string;
 }
 
+/**
+ * One entry of settings.json's "client_other" or "server_other": a setting in a mod's JSON file (one value, found by
+ * the member names leading to it) or plain file ("key<separator>value" lines). Entries of a format this app doesn't
+ * know are left out when it reads the file, so a later pack can add formats.
+ */
+export type PackOtherSetting =
+  | { format: 'json'; file: string; path: string[]; value: string; why: string }
+  | { format: 'lines'; file: string; key: string; separator: string; value: string; why: string };
+
 export interface SettingsFile {
   client: PackSetting[];
   server: PackSetting[];
+  clientOther: PackOtherSetting[];
+  serverOther: PackOtherSetting[];
 }
 
 /** Everything the app knows about one pack release. */
@@ -501,12 +517,61 @@ function readSettingList(value: unknown, file: string, side: string): PackSettin
   });
 }
 
+const LINES_FILE = /\.(txt|properties|cfg|ini)$/i;
+
+function readOtherSettingList(value: unknown, file: string, side: string): PackOtherSetting[] {
+  if (value === undefined) return [];
+  if (!Array.isArray(value)) throw bad(file, `"${side}" is not a list`);
+  const settings: PackOtherSetting[] = [];
+  value.forEach((item: unknown, index) => {
+    const where = `${side} entry ${index + 1}`;
+    if (!isObject(item)) throw bad(file, `${where} is not an object`);
+    const target = text(item, 'file', file, where);
+    const why = optionalText(item.why);
+    const settingValue = text(item, 'value', file, where, true);
+    if (item.format === 'json') {
+      const path = item.path;
+      if (
+        !Array.isArray(path) ||
+        path.length === 0 ||
+        !path.every((p) => typeof p === 'string' && p !== '')
+      ) {
+        throw bad(file, `${where} needs "path", a list of member names`);
+      }
+      if (!isSafeRelativePath(target) || !target.toLowerCase().endsWith('.json')) {
+        throw bad(file, `${where} names a file the app won't touch: ${target}`);
+      }
+      if (!isJsonValueText(settingValue))
+        throw bad(file, `${where} has a value that isn't JSON on one line`);
+      settings.push({
+        format: 'json',
+        file: target,
+        path: path as string[],
+        value: settingValue,
+        why,
+      });
+    } else if (item.format === 'lines') {
+      const key = text(item, 'key', file, where);
+      const separator = text(item, 'separator', file, where);
+      if (!isSafeRelativePath(target) || !LINES_FILE.test(target)) {
+        throw bad(file, `${where} names a file the app won't touch: ${target}`);
+      }
+      if (!isLineSetting(key, separator, settingValue))
+        throw bad(file, `${where} can't be written as one line`);
+      settings.push({ format: 'lines', file: target, key, separator, value: settingValue, why });
+    }
+  });
+  return settings;
+}
+
 export function readSettings(content: string): SettingsFile {
   const F = 'settings.json';
   const root = parseRoot(content, F);
   return {
     client: readSettingList(root.client, F, 'client'),
     server: readSettingList(root.server, F, 'server'),
+    clientOther: readOtherSettingList(root.client_other, F, 'client_other'),
+    serverOther: readOtherSettingList(root.server_other, F, 'server_other'),
   };
 }
 

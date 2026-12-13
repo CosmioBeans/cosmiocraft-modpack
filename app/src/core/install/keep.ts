@@ -16,6 +16,8 @@ export const KEEP_ITEMS: readonly string[] = [
   'schematics',
   'resourcepacks',
   'shaderpacks',
+  // Gun packs for Timeless and Classics Zero: the pack's are checked again, the player's own stay.
+  'tacz',
   'xaero',
   'XaeroWaypoints',
   'XaeroWorldMap',

@@ -1,6 +1,7 @@
-// The pack's settings in mods' TOML config files in a player's game folder (the "client" list of
-// pack/settings.json). A value the player changed is kept: only a value that is missing, or still what the pack set
-// last time, is changed. What the pack set is recorded with the keys (see keys/record.ts). The game must be closed
+// The pack's settings in mods' config files in a player's game folder: TOML files (the "client" list of
+// pack/settings.json), and JSON and plain "key: value" files (its "client_other" list). A value the player changed
+// is kept: only a value that is missing, or still what the pack set last time, is changed. A file that isn't valid
+// JSON is left alone. What the pack set is recorded with the keys (see keys/record.ts). The game must be closed
 // meanwhile, or a mod may write its own file over these when the game quits.
 import { join } from 'node:path';
 import { readPackRecord, recordName, writePackRecord } from '../keys/record.ts';
@@ -12,7 +13,10 @@ import {
   saveLinesFile,
   type LinesFile,
 } from './options.ts';
+import { JsonConfigError, getJsonValue, sameJsonValue, setJsonValue } from './json-config.ts';
+import { getLineValue, setLineValue } from './lines-config.ts';
 import { getTomlValue, setTomlValue } from './toml.ts';
+import type { PackOtherSetting } from '../pack/data.ts';
 
 /** One "client" entry of pack/settings.json: one key in one [section] of a TOML file. */
 export interface ClientSetting {
@@ -27,19 +31,28 @@ export interface ClientSetting {
   why: string;
 }
 
+/** A setting in a JSON or plain file (the "client_other" list of pack/settings.json). */
+export type OtherClientSetting = PackOtherSetting;
+
 /** What setting the pack's settings did. */
 export interface SettingsReport {
   /** The settings set now. */
-  applied: ClientSetting[];
-  /** Settings the player changed themselves, which were kept. */
-  kept: ClientSetting[];
+  applied: (ClientSetting | OtherClientSetting)[];
+  /** Settings the player changed themselves, and settings in a file that isn't valid JSON: both left as they are. */
+  kept: (ClientSetting | OtherClientSetting)[];
   /** The folder with copies of the files as they were, or null if no existing file changed. */
   backup: string | null;
 }
 
-/** How a setting is named in the record: "file|section|key". */
-export function settingId(setting: ClientSetting): string {
-  return `${setting.file}|${setting.section}|${setting.key}`;
+/**
+ * How a setting is named in the record: "file|section|key" for TOML, "file|name.name" (the JSON path) or "file|key"
+ * for the others. The file's ending keeps them apart.
+ */
+export function settingId(setting: ClientSetting | OtherClientSetting): string {
+  if (!('format' in setting)) return `${setting.file}|${setting.section}|${setting.key}`;
+  return setting.format === 'json'
+    ? `${setting.file}|${setting.path.join('.')}`
+    : `${setting.file}|${setting.key}`;
 }
 
 /** The setting's file in the game folder. The pack's data may never reach outside it. */
@@ -63,24 +76,55 @@ function same(a: string, b: string): boolean {
   return a.toLowerCase() === b.toLowerCase();
 }
 
-/** Sets the pack's client settings in a game folder. `stamp` names the backup folder (see backupStamp). */
+/** The value as the file has it: null when it isn't there, undefined when the file isn't valid JSON. */
+function otherValue(file: LinesFile, setting: OtherClientSetting): string | null | undefined {
+  if (setting.format === 'lines') return getLineValue(file.lines, setting.key);
+  try {
+    return getJsonValue(file.lines.join('\n'), setting.path);
+  } catch (error) {
+    if (error instanceof JsonConfigError) return undefined;
+    throw error;
+  }
+}
+
+function setOtherValue(file: LinesFile, setting: OtherClientSetting): void {
+  if (setting.format === 'lines') {
+    setLineValue(file.lines, setting.key, setting.separator, setting.value);
+    return;
+  }
+  file.lines = setJsonValue(file.lines.join('\n'), setting.path, setting.value).split('\n');
+}
+
+function sameOther(setting: OtherClientSetting, a: string, b: string): boolean {
+  return setting.format === 'json' ? sameJsonValue(a, b) : same(a, b);
+}
+
+/**
+ * Sets the pack's client settings in a game folder: `settings` in TOML files, `other` in JSON and plain files.
+ * `stamp` names the backup folder (see backupStamp).
+ */
 export async function applyClientSettings(
   gameDir: string,
   settings: readonly ClientSetting[],
   stamp: string,
+  other: readonly OtherClientSetting[] = [],
 ): Promise<SettingsReport> {
   const record = await readPackRecord(gameDir);
   const files = new Map<string, LinesFile>();
   const changed = new Set<string>();
-  const applied: ClientSetting[] = [];
-  const kept: ClientSetting[] = [];
+  const applied: (ClientSetting | OtherClientSetting)[] = [];
+  const kept: (ClientSetting | OtherClientSetting)[] = [];
+  const read = async (relative: string): Promise<LinesFile> => {
+    let file = files.get(relative);
+    if (file === undefined) {
+      file = await readLinesFile(settingPath(gameDir, relative));
+      files.set(relative, file);
+    }
+    return file;
+  };
 
   for (const setting of settings) {
-    let file = files.get(setting.file);
-    if (file === undefined) {
-      file = await readLinesFile(settingPath(gameDir, setting.file));
-      files.set(setting.file, file);
-    }
+    const file = await read(setting.file);
     const now = getTomlValue(file.lines, setting.section, setting.key);
     if (now !== null && same(now, setting.value)) continue;
     const before = record.settings.get(recordName(settingId(setting)));
@@ -89,6 +133,24 @@ export async function applyClientSettings(
       continue;
     }
     setTomlValue(file.lines, setting.section, setting.key, setting.value);
+    changed.add(setting.file);
+    applied.push(setting);
+  }
+
+  for (const setting of other) {
+    const file = await read(setting.file);
+    const now = otherValue(file, setting);
+    if (now === undefined) {
+      kept.push(setting);
+      continue;
+    }
+    if (now !== null && sameOther(setting, now, setting.value)) continue;
+    const before = record.settings.get(recordName(settingId(setting)));
+    if (now !== null && before !== undefined && !sameOther(setting, now, before)) {
+      kept.push(setting);
+      continue;
+    }
+    setOtherValue(file, setting);
     changed.add(setting.file);
     applied.push(setting);
   }
@@ -109,7 +171,7 @@ export async function applyClientSettings(
   await writePackRecord(
     gameDir,
     'settings',
-    settings.map((s) => [settingId(s), s.value] as const),
+    [...settings, ...other].map((s) => [settingId(s), s.value] as const),
   );
   return { applied, kept, backup };
 }

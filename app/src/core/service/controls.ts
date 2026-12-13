@@ -81,7 +81,12 @@ export function controlsHandlers(game: GameAccess, tasks: Tasks, log: Log): Cont
         // As an install does: keys first, then the pack's settings, with one stamp for the backups.
         const stamp = backupStamp();
         await resetKeys(gameDir, found.pack.keybinds, stamp);
-        await applyClientSettings(gameDir, found.pack.settings.client, stamp);
+        await applyClientSettings(
+          gameDir,
+          found.pack.settings.client,
+          stamp,
+          found.pack.settings.clientOther,
+        );
       }),
   };
 }

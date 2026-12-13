@@ -250,3 +250,190 @@ toml_set() {
     }' "$1" "$1" > "$new"
   cat "$new" > "$1" && rm -f "$new"   # rewritten in place, so the file keeps its owner and mode
 }
+
+# One value in a mod's JSON config file, found by the member names that lead to it, and one "key<separator>value"
+# line in a plain one (BadOptimizations' .txt, .properties, .cfg): edited the way the app edits them in players' games
+# (app/src/core/game/json-config.ts and lines-config.ts). Only the value's text changes, or one member or line is
+# added; the rest of the file stays as written. A name that is there twice means its last copy. The names of a JSON
+# path are plain ASCII without quotes or backslashes (tools/build-release.py checks), passed joined by tabs.
+JSON_AWK='
+function fail(code) { exit code }
+function ch(i) { return substr(t, i, 1) }
+function ws() { while (p <= n && index(" \t\n", ch(p))) p++ }
+function str(   s, c) {
+  s = ++p
+  while (p <= n) {
+    c = ch(p)
+    if (c == "\\") { p += 2; continue }
+    if (c == "\"") { p++; return substr(t, s, p - 1 - s) }
+    if (c == "\n") fail(3)
+    p++
+  }
+  fail(3)
+}
+function lit(   s, tok) {
+  s = p
+  while (p <= n && index("-+.0123456789eEtrufalsn", ch(p))) p++
+  tok = substr(t, s, p - s)
+  if (tok !~ /^(-?(0|[1-9][0-9]*)(\.[0-9]+)?([eE][+-]?[0-9]+)?|true|false|null)$/) fail(3)
+}
+function value(k, onpath,   c) {
+  ws(); c = ch(p)
+  if (c == "{") { obj(k, onpath); return 1 }
+  if (c == "[") { arr(); return 0 }
+  if (c == "\"") { str(); return 0 }
+  lit(); return 0
+}
+function arr(   c) {
+  p++; ws()
+  if (ch(p) == "]") { p++; return }
+  while (1) {
+    value(0, 0); ws(); c = ch(p); p++
+    if (c == "]") return
+    if (c != ",") fail(3)
+  }
+}
+function obj(k, onpath,   name, keyat, vs, isobj, child, j, c) {
+  if (onpath) { exists[k] = 1; has[k] = 0; open_[k] = p }
+  p++; ws()
+  if (ch(p) == "}") { if (onpath) close_[k] = p; p++; return }
+  while (1) {
+    ws()
+    if (ch(p) != "\"") fail(3)
+    keyat = p; name = str(); ws()
+    if (ch(p) != ":") fail(3)
+    p++
+    child = onpath && name == P[k + 1]
+    if (child) { for (j = k + 1; j <= L; j++) exists[j] = 0; found = 0; blocked = 0 }
+    ws(); vs = p
+    isobj = value(k + 1, child && k + 1 < L)
+    if (child) {
+      if (k + 1 == L) { found = 1; ts = vs; te = p }
+      else if (!isobj) blocked = 1
+    }
+    if (onpath) { has[k] = 1; lastkey[k] = keyat; lastend[k] = p }
+    ws(); c = ch(p); p++
+    if (c == "}") { if (onpath) close_[k] = p - 1; return }
+    if (c != ",") fail(3)
+  }
+}
+function indent(at,   s, e) {
+  s = at; while (s > 1 && ch(s - 1) != "\n") s--
+  e = s; while (index(" \t", ch(e)) && e <= n) e++
+  return substr(t, s, e - s)
+}
+function step() { return match(t, /\n[ \t]+[^ \t\n]/) ? substr(t, RSTART + 1, RLENGTH - 2) : "  " }
+function rep(s, k,   r) { r = ""; while (k-- > 0) r = r s; return r }
+function emit(text) { if (crlf) gsub(/\n/, "\r\n", text); printf "%s%s", text, (crlf ? "\r\n" : "\n") }
+BEGIN { mode = ENVIRON["JSON_MODE"]; L = split(ENVIRON["JSON_PATH"], P, "\t"); val = ENVIRON["JSON_VALUE"] }
+{ if (sub(/\r$/, "")) crlf = 1; t = (NR == 1 ? $0 : t "\n" $0) }
+END {
+  n = length(t); p = (substr(t, 1, 3) == "\357\273\277") ? 4 : 1
+  if (substr(t, p) ~ /^[ \t\n]*$/) {
+    if (mode == "get") exit 1
+    doc = val
+    for (i = L; i >= 1; i--) doc = "{\n" rep("  ", i) "\"" P[i] "\": " doc "\n" rep("  ", i - 1) "}"
+    emit(doc); exit 0
+  }
+  ws(); isobj = (ch(p) == "{"); value(0, isobj); ws()
+  if (p <= n) fail(3)
+  if (!isobj || blocked) exit 2
+  if (found) {
+    if (mode == "get") { print substr(t, ts, te - ts); exit 0 }
+    emit(substr(t, 1, ts - 1) val substr(t, te)); exit 0
+  }
+  if (mode == "get") exit 1
+  for (d = 0; d + 1 < L && exists[d + 1]; d++) ;
+  inner = val
+  for (i = L; i > d + 1; i--) inner = "{\"" P[i] "\": " inner "}"
+  m = "\"" P[d + 1] "\": " inner
+  if (has[d]) {
+    sep = index(substr(t, open_[d], lastkey[d] - open_[d]), "\n") ? ",\n" indent(lastkey[d]) : ", "
+    emit(substr(t, 1, lastend[d] - 1) sep m substr(t, lastend[d]))
+  } else if (!index(t, "\n")) {
+    emit(substr(t, 1, open_[d] - 1) "{" m "}" substr(t, close_[d] + 1))
+  } else {
+    o = indent(open_[d])
+    emit(substr(t, 1, open_[d] - 1) "{\n" o step() m "\n" o "}" substr(t, close_[d] + 1))
+  }
+}'
+# json_get FILE PATH: prints the value as written. Fails with 1 when it isn't there (or there is no file), 2 when a
+# name on the way isn't an object, and 3 when the file isn't valid JSON.
+json_get() {
+  [ -f "$1" ] || return 1
+  JSON_MODE=get JSON_PATH=$2 LC_ALL=C awk "$JSON_AWK" "$1"
+}
+# json_set FILE PATH VALUE: sets the value, adding the members it needs, or the file. Fails like json_get, leaving
+# the file as it was.
+json_set() {
+  local new="$1.cosmiocraft-new"
+  if [ ! -f "$1" ]; then
+    mkdir -p "$(dirname "$1")"
+    JSON_MODE=set JSON_PATH=$2 JSON_VALUE=$3 LC_ALL=C awk "$JSON_AWK" /dev/null > "$1"
+    return
+  fi
+  if JSON_MODE=set JSON_PATH=$2 JSON_VALUE=$3 LC_ALL=C awk "$JSON_AWK" "$1" > "$new"; then
+    cat "$new" > "$1" && rm -f "$new"
+  else
+    local code=$?; rm -f "$new"; return "$code"
+  fi
+}
+# json_same A B: whether two JSON values are the same, whatever their spacing (numbers compared as numbers).
+json_same() {
+  JSON_A=$1 JSON_B=$2 LC_ALL=C awk '
+    function norm(s,   r, i, c, q) {
+      r = ""; q = 0
+      for (i = 1; i <= length(s); i++) {
+        c = substr(s, i, 1)
+        if (q) { r = r c; if (c == "\\") { i++; r = r substr(s, i, 1) } else if (c == "\"") q = 0 }
+        else if (c == "\"") { q = 1; r = r c }
+        else if (!index(" \t\r\n", c)) r = r c
+      }
+      return r
+    }
+    BEGIN {
+      a = norm(ENVIRON["JSON_A"]); b = norm(ENVIRON["JSON_B"]); num = "^-?[0-9]+(\\.[0-9]+)?([eE][+-]?[0-9]+)?$"
+      exit !(a == b || (a ~ num && b ~ num && a + 0 == b + 0))
+    }'
+}
+# The JSON path of server-other-settings.tsv (a JSON list of names) as names joined by tabs.
+json_path_names() {
+  printf '%s\n' "$1" | sed -e 's/^\[ *"//' -e 's/" *\]$//' -e 's/", *"/	/g'
+}
+
+LINES_AWK='
+function is_key(l) { sub(/^[ \t]+/, "", l); return index(l, key) == 1 && substr(l, length(key) + 1) ~ /^[ \t]*[:=]/ }
+BEGIN { key = ENVIRON["LINES_KEY"]; sep = ENVIRON["LINES_SEP"]; val = ENVIRON["LINES_VALUE"] }
+'
+# lines_get FILE KEY: prints the value after the key and its separator; fails if the file or the key isn't there.
+lines_get() {
+  [ -f "$1" ] || return 1
+  LINES_KEY=$2 awk "$LINES_AWK"'
+    { sub(/\r$/, "") }
+    is_key($0) { v = $0; sub(/^[ \t]+/, "", v); v = substr(v, length(key) + 1); sub(/^[ \t]*[:=][ \t]*/, "", v)
+                 sub(/[ \t]+$/, "", v); last = v; found = 1 }
+    END { if (!found) exit 1; print last }' "$1"
+}
+# lines_set FILE KEY SEPARATOR VALUE: sets the value on the key's last line, keeping its indent and separator, or
+# adds "KEY SEPARATOR VALUE" at the end (or as a new file).
+lines_set() {
+  local new="$1.cosmiocraft-new"
+  if [ ! -f "$1" ]; then
+    mkdir -p "$(dirname "$1")"
+    printf '%s%s%s\n' "$2" "$3" "$4" > "$1"
+    return
+  fi
+  LINES_KEY=$2 LINES_SEP=$3 LINES_VALUE=$4 awk "$LINES_AWK"'
+    FNR == NR { if (is_key($0)) kl = FNR; next }
+    {
+      cr = /\r$/ ? "\r" : ""
+      if (FNR == kl) {
+        line = $0; sub(/\r$/, "", line)
+        match(line, /^[ \t]*/); pre = substr(line, 1, RLENGTH) key; rest = substr(line, RLENGTH + length(key) + 1)
+        match(rest, /^[ \t]*[:=][ \t]*/); print pre substr(rest, 1, RLENGTH) val cr; next
+      }
+      print; last = cr
+    }
+    END { if (!kl) print key sep val last }' "$1" "$1" > "$new"
+  cat "$new" > "$1" && rm -f "$new"
+}

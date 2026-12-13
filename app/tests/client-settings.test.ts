@@ -7,6 +7,7 @@ import {
   applyClientSettings,
   settingId,
   type ClientSetting,
+  type OtherClientSetting,
 } from '../src/core/game/client-settings.ts';
 import { GameFileError } from '../src/core/game/options.ts';
 import { getTomlValue, setTomlValue } from '../src/core/game/toml.ts';
@@ -20,6 +21,23 @@ const SETTING: ClientSetting = {
   key: 'hide_waila',
   value: 'true',
   why: "Hides Jade's tooltip while an advancement plaque is on screen.",
+};
+
+const JSON_SETTING: OtherClientSetting = {
+  format: 'json',
+  file: 'config/Veinminer/settings.json',
+  path: ['metrics'],
+  value: 'false',
+  why: 'Vein Miner sends no usage figures.',
+};
+
+const LINES_SETTING: OtherClientSetting = {
+  format: 'lines',
+  file: 'config/badoptimizations.txt',
+  key: 'enable_sky_color_caching',
+  separator: ': ',
+  value: 'false',
+  why: 'ATMOSPHERICS sets the sky colour itself.',
 };
 
 async function lines(dir: string, setting: ClientSetting): Promise<string[]> {
@@ -95,6 +113,64 @@ describe('client settings', () => {
       expect(error, file).toBeInstanceOf(GameFileError);
       expect((error as GameFileError).problem, file).toBe('bad-path');
     }
+  });
+
+  it('set JSON and plain-file values, keeping the rest of the file', async () => {
+    const dir = await tempFolder();
+    await mkdir(join(dir, 'config', 'Veinminer'), { recursive: true });
+    const veinminer = '{\n    "hungerPerBlock": 0.0,\n    "metrics": true\n}\n';
+    await writeFile(join(dir, 'config', 'Veinminer', 'settings.json'), veinminer);
+    await writeFile(
+      join(dir, 'config', 'badoptimizations.txt'),
+      '# BadOptimizations\nenable_sky_color_caching: true\n',
+    );
+    const report = await applyClientSettings(dir, [], 's1', [JSON_SETTING, LINES_SETTING]);
+    expect(report.applied).toEqual([JSON_SETTING, LINES_SETTING]);
+    expect(report.backup).toBe(join(dir, 'backups', 'settings-s1'));
+    expect(await readFile(join(dir, 'config', 'Veinminer', 'settings.json'), 'utf8')).toBe(
+      veinminer.replace('"metrics": true', '"metrics": false'),
+    );
+    expect(await readFile(join(dir, 'config', 'badoptimizations.txt'), 'utf8')).toBe(
+      '# BadOptimizations\nenable_sky_color_caching: false\n',
+    );
+    const record = (await readPackRecord(dir)).settings;
+    expect(record.get(settingId(JSON_SETTING).toLowerCase())).toBe('false');
+    expect(settingId(JSON_SETTING)).toBe('config/Veinminer/settings.json|metrics');
+    expect(settingId(LINES_SETTING)).toBe('config/badoptimizations.txt|enable_sky_color_caching');
+
+    const again = await applyClientSettings(dir, [], 's2', [JSON_SETTING, LINES_SETTING]);
+    expect(again).toEqual({ applied: [], kept: [], backup: null });
+  });
+
+  it('write new JSON and plain files, and keep values the player changed in them', async () => {
+    const dir = await tempFolder();
+    await applyClientSettings(dir, [], 's1', [JSON_SETTING, LINES_SETTING]);
+    expect(
+      JSON.parse(await readFile(join(dir, 'config', 'Veinminer', 'settings.json'), 'utf8')),
+    ).toEqual({
+      metrics: false,
+    });
+    await writeFile(
+      join(dir, 'config', 'Veinminer', 'settings.json'),
+      '{"metrics": true, "cooldown": 20}',
+    );
+    await writeFile(
+      join(dir, 'config', 'badoptimizations.txt'),
+      'enable_sky_color_caching: TRUE\n',
+    );
+    const report = await applyClientSettings(dir, [], 's2', [JSON_SETTING, LINES_SETTING]);
+    expect(report).toEqual({ applied: [], kept: [JSON_SETTING, LINES_SETTING], backup: null });
+  });
+
+  it('leave a JSON file that is not valid JSON alone', async () => {
+    const dir = await tempFolder();
+    await mkdir(join(dir, 'config', 'Veinminer'), { recursive: true });
+    await writeFile(join(dir, 'config', 'Veinminer', 'settings.json'), '{"metrics": true,');
+    const report = await applyClientSettings(dir, [], 's1', [JSON_SETTING]);
+    expect(report).toEqual({ applied: [], kept: [JSON_SETTING], backup: null });
+    expect(await readFile(join(dir, 'config', 'Veinminer', 'settings.json'), 'utf8')).toBe(
+      '{"metrics": true,',
+    );
   });
 
   it("put the pack's own settings in place", async () => {

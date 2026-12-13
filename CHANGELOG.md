@@ -32,9 +32,24 @@ updated mod versions.
   the others have quests in First days, Create and Wildlife.
 - Releases carry the pack's crash rules (`pack/crash-rules.json`, from `pack/crash-rules.toml`), which the
   CosmioCraft app's Help page uses to recognise known crashes and offer their fix.
+- Releases can carry shader packs, which come with Iris on Extras & graphics, and gun packs for Timeless and Classics
+  Zero. A release with them needs CosmioCraft app 0.5.0 or later.
+- Colorwheel comes with Iris, so Create's moving machines show with shaders.
+- The noon sky in clear weather is blue again: BadOptimizations leaves the sky colour to ATMOSPHERICS.
+- The game makes fewer web requests at start: NeoForge's update check is off, and so are the update checks of Iris,
+  Distant Horizons and Xaero's maps. Veinminer sends no usage reports and shows no update notices. App 0.5.0 sets the
+  values kept in JSON and plain config files (Veinminer, BadOptimizations, Iris and Xaero's maps); older apps set the
+  TOML ones only.
 
 ### For servers
 
+- The updater puts a release's gun packs in the server's `tacz` folder and records them in `cosmiocraft/state`. A
+  release that drops one moves it to the update's backup, `--rollback` puts it back, and gun packs the owner added
+  stay.
+- The updater also sets values in mods' JSON and plain config files (`pack/server-other-settings.tsv`, from
+  `settings.json`'s `server_other`), with the same rule as the TOML ones: a value the owner changed stays. The server
+  turns off NeoForge's update check and Veinminer's usage reports and update notices.
+- `update.sh` reads a setting at the top of a TOML file (no section) correctly.
 - The dashboard has a World page in place of Backups: the world's name, seed, spawn, version, difficulty and size by
   dimension, and its game rules, changed ones first. Backups are labelled by world, a keep mark protects one from
   pruning, and a backup of this world restores while no one is online, after the current world is backed up. A new
