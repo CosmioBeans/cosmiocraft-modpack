@@ -19,6 +19,7 @@ import {
   type InstallRequest,
 } from '../src/core/install/installer.ts';
 import type { JavaFinder, JavaInstall } from '../src/core/install/java.ts';
+import { RELEASE_COPY_FOLDER } from '../src/core/install/release-copy.ts';
 import {
   neoForgeClientJar,
   neoForgeVersionId,
@@ -274,6 +275,15 @@ async function list(dir: string): Promise<string[]> {
   return (await readdir(dir).catch((): string[] => [])).sort();
 }
 
+/** The release data the pack's own mod reads, as the install copied it into the game folder. */
+async function releaseCopy(game: string): Promise<{ release: string; mods: string }> {
+  const folder = join(game, RELEASE_COPY_FOLDER);
+  return {
+    release: await readFile(join(folder, 'release.json'), 'utf8'),
+    mods: await readFile(join(folder, 'mods.json'), 'utf8'),
+  };
+}
+
 async function exists(path: string): Promise<boolean> {
   return (await stat(path).catch(() => null)) !== null;
 }
@@ -330,6 +340,10 @@ describe('a first install', () => {
       extrasOffered: ['gamma'],
     });
     expect((await readPackRecord(rig.game)).keys.size).toBeGreaterThan(0);
+    expect(await releaseCopy(rig.game)).toEqual({
+      release: rig.pack.data.texts['release.json'],
+      mods: rig.pack.data.texts['mods.json'],
+    });
 
     // A new game starts with graphics for a 16 GB, 8-thread computer.
     expect(result.graphics).toBe('medium');
@@ -464,6 +478,7 @@ describe('an update and a repair', () => {
       version: '1.1.0',
       previous: '1.0.0',
     });
+    expect((await releaseCopy(rig.game)).release).toBe(rig.pack.data.texts['release.json']);
     expect((await readPackRecord(rig.game)).keys.size).toBeGreaterThan(0);
     expect(result.removedBackups).toEqual([]);
     // The new set is checked once it is in: the player's own file is the only one not in the pack's list.
@@ -501,6 +516,13 @@ describe('an update and a repair', () => {
     expect(await list(rig.mods)).toEqual(['alpha.jar', 'delta.jar']);
     expect(repair.result.check.extra).toEqual([]);
     expect((await readInstallerState(rig.game))?.previous).toBe('1.1.0');
+    // A repair writes the copy of the release data again, damaged or not.
+    await rig.write(join(rig.game, RELEASE_COPY_FOLDER, 'mods.json'), 'damaged');
+    await rig.install(rig.request('official', { extras: null }));
+    expect(await releaseCopy(rig.game)).toEqual({
+      release: rig.pack.data.texts['release.json'],
+      mods: rig.pack.data.texts['mods.json'],
+    });
     // Moved-aside files are never in a folder the pruning of mod backups touches.
     expect(await findModBackups(rig.game)).toEqual(['mods-2026-12-07_09-00-00']);
   });
@@ -536,6 +558,10 @@ describe('an update and a repair', () => {
     expect(await readInstallerState(rig.game)).toMatchObject({
       version: '1.0.0',
       previous: '1.1.0',
+    });
+    expect(await releaseCopy(rig.game)).toEqual({
+      release: first.data.texts['release.json'],
+      mods: first.data.texts['mods.json'],
     });
   });
 

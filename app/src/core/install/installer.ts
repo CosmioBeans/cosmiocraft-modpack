@@ -70,6 +70,7 @@ import {
   type ExtraChoice,
   type ModPlan,
 } from './plan.ts';
+import { saveReleaseCopy } from './release-copy.ts';
 import { saveInstallRecord } from './state.ts';
 import type { FileCheckView, LauncherId } from '../../shared/types.ts';
 
@@ -607,7 +608,8 @@ async function install(
       );
     }
 
-    // 4. The record, then keys and settings. A new game starts with graphics that suit the computer.
+    // 4. The record and the copy of the release data the pack's own mod reads, then keys and settings. A new game
+    // starts with graphics that suit the computer.
     report('settings');
     await saveInstallRecord(
       gameDir,
@@ -626,6 +628,7 @@ async function install(
       },
       log,
     );
+    await saveReleaseCopy(gameDir, pack, log);
     const newOptions = plan.kind === 'install' && (await fileSize(optionsPath(gameDir))) === null;
     const keys = await applyKeyLayout(gameDir, pack.keybinds, { stamp });
     const settings = await applyClientSettings(gameDir, pack.settings.client, stamp);
