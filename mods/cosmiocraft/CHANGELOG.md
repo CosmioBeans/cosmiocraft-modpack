@@ -15,4 +15,6 @@
 - Born in Chaos' common overworld monsters and its corpse fish spawn half as often, so they make up about a fifth of
   the night's monsters instead of two fifths; its bosses keep their rates. A biome modifier type,
   `cosmiocraft:scale_spawns`, multiplies the spawn weight of the mobs in an entity tag.
+- Leaving a world no longer stops the game when a mod checks for ladders while the server settings unload (LR
+  Tactical's idle animations do): NeoForge's ladder check answers with its default setting until they load again.
 - First version.
