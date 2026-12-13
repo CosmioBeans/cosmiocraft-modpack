@@ -21,20 +21,30 @@ const NEEDED = '21.1.267';
 const PLATFORM: Platform =
   process.platform === 'win32' ? 'windows' : process.platform === 'darwin' ? 'mac' : 'linux';
 
-function pack(mods: { slug: string; text: string; extra?: boolean }[]): PackData {
+function pack(
+  mods: {
+    slug: string;
+    text: string;
+    extra?: boolean;
+    type?: 'shaderpack' | 'gunpack';
+    requires?: string[];
+  }[],
+): PackData {
   const entries = mods.map((m) => {
     const bytes = Buffer.from(m.text);
+    const fileName = `${m.slug}${m.type === undefined ? '.jar' : '.zip'}`;
     return {
       name: m.slug.toUpperCase(),
       slug: m.slug,
+      ...(m.type === undefined ? {} : { type: m.type }),
       version: '1',
-      filename: `${m.slug}.jar`,
-      url: `https://cdn.modrinth.com/data/${m.slug}/${m.slug}.jar`,
+      filename: fileName,
+      url: `https://cdn.modrinth.com/data/${m.slug}/${fileName}`,
       sha512: createHash('sha512').update(bytes).digest('hex'),
       size: bytes.length,
       side: 'both',
       status: m.extra === true ? 'optional' : 'included',
-      requires: [],
+      requires: m.requires ?? [],
       notes: '',
     };
   });
@@ -62,6 +72,35 @@ async function write(path: string, text: string): Promise<void> {
 }
 
 describe("the mods folder against the pack's list", () => {
+  it("checks the shader packs and gun packs in their folders, and leaves the player's own out", async () => {
+    const withPacks = pack([
+      { slug: 'alpha', text: 'alpha v1' },
+      { slug: 'iris', text: 'iris v1', extra: true },
+      { slug: 'looks', text: 'looks v1', type: 'shaderpack', requires: ['iris'] },
+      { slug: 'guns', text: 'guns v1', type: 'gunpack' },
+      { slug: 'more-guns', text: 'more v1', type: 'gunpack' },
+    ]);
+    const game = await tempFolder();
+    await write(join(game, 'mods', 'alpha.jar'), 'alpha v1');
+    await write(join(game, 'mods', 'iris.jar'), 'iris v1');
+    await write(join(game, 'tacz', 'guns.zip'), 'damaged');
+    await write(join(game, 'tacz', 'mine.zip'), 'my guns');
+    await write(join(game, 'shaderpacks', 'mine.zip'), 'my shaders');
+    expect(await checkModsFolder(game, withPacks, { extras: ['iris'] })).toEqual({
+      version: '1.2.1',
+      intact: 2,
+      missing: ['shaderpacks/looks.zip', 'tacz/more-guns.zip'],
+      changed: ['tacz/guns.zip'],
+      disabled: [],
+      extra: [],
+    });
+    // Without Iris, its shader pack isn't missing.
+    await write(join(game, 'tacz', 'guns.zip'), 'guns v1');
+    await write(join(game, 'tacz', 'more-guns.zip'), 'more v1');
+    const without = await checkModsFolder(game, withPacks, { extras: [] });
+    expect(without).toMatchObject({ intact: 3, missing: [], changed: [], extra: ['iris.jar'] });
+  });
+
   it('matches when every file is there and intact', async () => {
     const game = await tempFolder();
     for (const slug of ['alpha', 'beta', 'gamma'])

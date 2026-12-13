@@ -21,21 +21,25 @@ const GB = 1024 ** 3;
 const PLATFORM =
   process.platform === 'win32' ? 'windows' : process.platform === 'darwin' ? 'mac' : 'linux';
 
-function makePack() {
+/** Three mods, gamma an extra; with `shaders`, a shader pack that comes with gamma. */
+function makePack(shaders = false) {
   const files = new Map<string, Buffer>();
   const mods = [
     { slug: 'alpha', extra: false, requires: [] as string[] },
     { slug: 'beta', extra: false, requires: [] },
     { slug: 'gamma', extra: true, requires: [] },
+    ...(shaders ? [{ slug: 'looks', extra: false, requires: ['gamma'], shaderpack: true }] : []),
   ].map((m) => {
     const bytes = Buffer.from(`${m.slug} v1`);
-    const url = `https://cdn.modrinth.com/data/${m.slug}/${m.slug}.jar`;
+    const fileName = `${m.slug}${'shaderpack' in m ? '.zip' : '.jar'}`;
+    const url = `https://cdn.modrinth.com/data/${m.slug}/${fileName}`;
     files.set(url, bytes);
     return {
       name: m.slug.toUpperCase(),
       slug: m.slug,
+      ...('shaderpack' in m ? { type: 'shaderpack' } : {}),
       version: '1',
-      filename: `${m.slug}.jar`,
+      filename: fileName,
       url,
       sha512: createHash('sha512').update(bytes).digest('hex'),
       size: bytes.length,
@@ -59,12 +63,12 @@ function makePack() {
   return { data, files };
 }
 
-async function setUp() {
+async function setUp(shaders = false) {
   const home = await tempFolder();
   const instance = join(home, 'PrismLauncher', 'instances', 'Pack', 'minecraft');
   await mkdir(instance, { recursive: true });
   const settings = await SettingsStore.open(join(home, 'settings.json'));
-  const pack = makePack();
+  const pack = makePack(shaders);
   const http = fakeHttp({
     download: async (url: string, file: string, options: DownloadOptions) => {
       const bytes = pack.files.get(url);
@@ -184,6 +188,34 @@ describe('installing from the screens', () => {
     expect(fewer).toMatchObject({ ok: true, value: { move: 1 } });
     expect(await handlers['install:run']({})).toMatchObject({ ok: true });
     expect((await readdir(join(instance, 'mods'))).sort()).toEqual(['alpha.jar', 'beta.jar']);
+  });
+
+  it('names what comes with an extra, and counts its files with the mods', async () => {
+    const { handlers, instance } = await setUp(true);
+    await handlers['setup:pick-folder']();
+    const preview = await handlers['install:prepare']({
+      kind: 'install',
+      launcher: 'other',
+      gameDir: instance,
+      extras: ['gamma'],
+    });
+    if (!preview.ok) throw new Error(preview.problem);
+    expect(preview.value.files).toBe(4);
+    expect(preview.value.extraChoices).toEqual([
+      expect.objectContaining({ slug: 'gamma', comesWith: ['LOOKS'] }),
+    ]);
+    expect(await handlers['install:run']({})).toMatchObject({ ok: true, value: { added: 4 } });
+    expect(await readdir(join(instance, 'shaderpacks'))).toEqual(['looks.zip']);
+    const extras = await handlers['extras:get']();
+    expect(extras).toMatchObject({
+      state: 'ready',
+      extras: [{ slug: 'gamma', chosen: true, comesWith: ['LOOKS'] }],
+    });
+    // Without the extra, the shader pack goes with it.
+    const fewer = await handlers['install:prepare']({ kind: 'extras', extras: [] });
+    expect(fewer).toMatchObject({ ok: true, value: { move: 2, keep: 2 } });
+    expect(await handlers['install:run']({})).toMatchObject({ ok: true });
+    expect(await readdir(join(instance, 'shaderpacks'))).toEqual([]);
   });
 
   it('finds the pack where it is already installed, and looks after it there', async () => {

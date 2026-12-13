@@ -418,6 +418,7 @@ export const es: Texts = {
     newExtras: 'Mods opcionales nuevos',
     extras: 'Mods opcionales',
     needs: (names) => `Requiere ${list(names)}.`,
+    comesWith: (names) => `Viene con ${list(names)}.`,
     noLauncherFolder:
       'Minecraft todavía no se inició en esta computadora. Abrir el launcher una vez e iniciar sesión; después, volver acá.',
     launcherNotSetUp:
@@ -939,6 +940,10 @@ export const es: Texts = {
     otherMods: 'Otros mods',
     optional: 'Opcional: se activa y se desactiva en Extras y gráficos.',
     library: 'Biblioteca: otros mods la requieren; no agrega nada por sí sola.',
+    shaderPack:
+      'Pack de shaders: se elige en el menú de packs de shaders de Iris, dentro del juego.',
+    gunPack: 'Pack de armas para Timeless and Classics Zero, en el servidor y en cada juego.',
+    comesWith: (names) => `Se instala con ${list(names)}, desde Extras y gráficos.`,
     page: 'Página del mod',
     chapters: 'Capítulos de misiones',
     chapterCount: (chapters, quests) =>

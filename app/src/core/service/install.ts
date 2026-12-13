@@ -32,7 +32,7 @@ import {
   type InstallRequest,
 } from '../install/installer.ts';
 import type { Log } from '../log.ts';
-import { extraMods } from '../pack/data.ts';
+import { comingWith, extraMods } from '../pack/data.ts';
 import { readInstalledPack, readInstallerState } from '../pack/installed.ts';
 import type { LatestPack, PackSource } from '../pack/source.ts';
 import { RequestError } from '../request-error.ts';
@@ -226,6 +226,7 @@ export function installHandlers(parts: InstallParts): InstallHandlers {
           chosen: now.has(mod.slug.toLowerCase()),
           ask: true,
           requires: mod.requires,
+          comesWith: comingWith(found.pack, mod.slug).map((other) => other.name),
         })),
       };
     },
@@ -312,10 +313,12 @@ export function installHandlers(parts: InstallParts): InstallHandlers {
           );
           prepared = null;
           if (result.kind === 'repair') {
+            // Only the mods folder's files: a shader pack or gun pack is named with its folder.
+            const inMods = (file: string) => !file.includes('/');
             parts.onRepair?.({
               gameDir: result.gameDir,
-              added: [...result.added],
-              moved: [...result.moved],
+              added: result.added.filter(inMods),
+              moved: result.moved.filter(inMods),
               movedTo: result.movedTo,
             });
           }
@@ -396,18 +399,22 @@ function preview(plan: InstallPlan): InstallPreview {
       chosen: question?.chosenBefore ?? chosen.has(mod.slug.toLowerCase()),
       ask: question?.ask ?? false,
       requires: mod.requires,
+      comesWith: comingWith(plan.request.pack, mod.slug).map((other) => other.name),
     };
   });
+  // Shader packs and gun packs count with the mods.
+  const count = (list: 'toGet' | 'keep' | 'toMove') =>
+    plan.mods[list].length + plan.packs.reduce((sum, p) => sum + p[list].length, 0);
   return {
     kind: plan.kind,
     version: plan.version,
     installedVersion: plan.installedVersion,
     extras: [...plan.extras],
     extraChoices,
-    files: plan.mods.toGet.length - plan.reuse.size,
+    files: count('toGet') - plan.reuse.size,
     downloadBytes: plan.downloadBytes,
-    keep: plan.mods.keep.length,
-    move: plan.mods.toMove.length,
+    keep: count('keep'),
+    move: count('toMove'),
     downloadJava: plan.questions.downloadJava,
     neoForge: plan.needNeoForge,
     foreign: plan.questions.foreign.length,

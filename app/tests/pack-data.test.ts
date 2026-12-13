@@ -4,6 +4,8 @@ import { describe, expect, it } from 'vitest';
 import { readZip } from '../src/core/archive/zip.ts';
 import { isAllowedUrl } from '../src/core/http.ts';
 import {
+  comesWithExtra,
+  comingWith,
   coreMods,
   extraMods,
   isSafeRelativePath,
@@ -18,6 +20,7 @@ import {
   readRelease,
   readSettings,
   savePackData,
+  typeFolder,
   wantedMods,
   type PackFileName,
 } from '../src/core/pack/data.ts';
@@ -116,7 +119,7 @@ describe('the pack data', () => {
 
   it('asks for a newer app when the release says so', () => {
     for (const [extra, appMin] of [
-      [{ format: 3 }, null],
+      [{ format: 4 }, null],
       [{ format: 2, app_min: '99.0.0' }, '99.0.0'],
     ] as const) {
       try {
@@ -129,6 +132,14 @@ describe('the pack data', () => {
     // A newer format is noticed even when the rest of release.json reads differently.
     const strange = JSON.stringify({ version: '3.0.0', format: 9 });
     expect(problemOf(() => packDataFromTexts(packTexts(strange), APP))).toBe('needs-newer-app');
+  });
+
+  it('reads format 3 when the app is new enough', () => {
+    const data = packDataFromTexts(
+      packTexts(releaseJson('1.3.0', { format: 3, app_min: '0.0.1' })),
+      APP,
+    );
+    expect(data.release).toMatchObject({ format: 3, appMin: '0.0.1' });
   });
 
   it('reads format 2 when the app is new enough', () => {
@@ -216,6 +227,101 @@ describe('the pack data', () => {
     // A server-only mod may share a name with a player mod: they never meet in one folder.
     twice.mods[1] = { ...twice.mods[1], side: 'server' };
     expect(readMods(JSON.stringify(twice)).mods).toHaveLength(2);
+  });
+
+  it('reads what kind of file each entry is, a mod when it says nothing', () => {
+    expect(readMods(mod({})).mods[0]?.type).toBe('mod');
+    const shaders = readMods(mod({ type: 'shaderpack', filename: 'look.zip' })).mods[0];
+    expect(shaders).toMatchObject({ type: 'shaderpack', fileName: 'look.zip' });
+    if (shaders === undefined) throw new Error('No entry');
+    expect(typeFolder(shaders)).toBe('shaderpacks');
+    const guns = readMods(mod({ type: 'gunpack', filename: 'guns.zip' })).mods[0];
+    if (guns === undefined) throw new Error('No entry');
+    expect(typeFolder(guns)).toBe('tacz');
+    // Each kind has its own file ending.
+    expect(problemOf(() => readMods(mod({ type: 'shaderpack' })))).toBe('bad-data');
+    expect(problemOf(() => readMods(mod({ filename: 'plain.zip' })))).toBe('bad-data');
+    expect(problemOf(() => readMods(mod({ type: 'gunpack', filename: '../guns.zip' })))).toBe(
+      'bad-data',
+    );
+    // A kind this app doesn't know is read, and never goes in a game.
+    const later = readMods(mod({ type: 'datapack', filename: 'later.zip' })).mods[0];
+    expect(later?.type).toBe('unknown');
+    const data = packDataFromTexts(
+      { ...packTexts(), 'mods.json': mod({ type: 'datapack', filename: 'later.zip' }) },
+      APP,
+    );
+    expect(wantedMods(data, [])).toEqual([]);
+  });
+
+  it('puts what comes with an extra in a game exactly when the extra is chosen', () => {
+    const entry = (fields: Record<string, unknown>) => ({
+      url: 'https://cdn.modrinth.com/x',
+      sha512: 'a'.repeat(128),
+      size: 1,
+      side: 'client',
+      status: 'included',
+      ...fields,
+    });
+    const mods = JSON.stringify({
+      name: 'CosmioCraft',
+      minecraft: '1.21.1',
+      mods: [
+        entry({ name: 'Sodium', slug: 'sodium', filename: 'sodium.jar' }),
+        entry({ name: 'Iris', slug: 'iris', filename: 'iris.jar', status: 'optional' }),
+        entry({ name: 'Colorwheel', slug: 'colorwheel', filename: 'cw.jar', requires: ['iris'] }),
+        entry({
+          name: 'Looks',
+          slug: 'looks',
+          type: 'shaderpack',
+          filename: 'looks.zip',
+          requires: ['Iris'],
+        }),
+        entry({
+          name: 'Later',
+          slug: 'later',
+          type: 'shaderpack',
+          filename: 'l.zip',
+          status: 'proposed',
+          requires: ['iris'],
+        }),
+        entry({ name: 'Guns', slug: 'guns', type: 'gunpack', filename: 'guns.zip', side: 'both' }),
+        // The same name in another folder is another file.
+        entry({ name: 'Same', slug: 'same', type: 'gunpack', filename: 'looks.zip', side: 'both' }),
+      ],
+    });
+    const data = packDataFromTexts({ ...packTexts(), 'mods.json': mods }, APP);
+    const slugs = (list: readonly { slug: string }[]) => list.map((m) => m.slug);
+    expect(slugs(coreMods(data))).toEqual(['sodium', 'guns', 'same']);
+    expect(slugs(extraMods(data))).toEqual(['iris']);
+    expect(slugs(data.mods.mods.filter(comesWithExtra))).toEqual(['colorwheel', 'looks']);
+    expect(data.mods.mods.find((m) => m.slug === 'looks')?.comesWith).toEqual(['Iris']);
+    expect(slugs(comingWith(data, 'IRIS'))).toEqual(['colorwheel', 'looks']);
+    expect(slugs(wantedMods(data, []))).toEqual(['sodium', 'guns', 'same']);
+    expect(slugs(wantedMods(data, ['iris']))).toEqual([
+      'sodium',
+      'iris',
+      'colorwheel',
+      'looks',
+      'guns',
+      'same',
+    ]);
+    // Two files of one folder still can't share a name.
+    const clash = (JSON.parse(mods) as { mods: Record<string, unknown>[] }).mods;
+    clash.push(
+      entry({
+        name: 'Copy',
+        slug: 'copy',
+        type: 'shaderpack',
+        filename: 'LOOKS.zip',
+        requires: ['iris'],
+      }),
+    );
+    expect(
+      problemOf(() =>
+        readMods(JSON.stringify({ name: 'CosmioCraft', minecraft: '1.21.1', mods: clash })),
+      ),
+    ).toBe('bad-data');
   });
 
   it('reads sides and statuses it does not know as unknown', () => {

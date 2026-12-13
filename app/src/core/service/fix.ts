@@ -10,7 +10,7 @@ import type { Trash } from '../install/keep.ts';
 import { removeLeftovers, scanLeftovers, type Leftover } from '../install/leftovers.ts';
 import { isOwnFolder, uninstall } from '../install/uninstall.ts';
 import type { Log } from '../log.ts';
-import { readInstalledPack, STATE_FILE } from '../pack/installed.ts';
+import { readInstalledPack, readInstallerState, STATE_FILE } from '../pack/installed.ts';
 import { RequestError } from '../request-error.ts';
 import type { SettingsStore } from '../settings.ts';
 import type { Tasks } from '../tasks.ts';
@@ -138,6 +138,7 @@ export function fixHandlers(parts: FixParts): FixHandlers {
               keepPlayersThings: removeGameFolder,
             },
             packMods: await packModNames(gameDir),
+            packFiles: (await readInstallerState(gameDir))?.installedPacks ?? {},
             documentsDir: places.documents,
             probe,
             acceptUnknown: game.closedConfirmed(),

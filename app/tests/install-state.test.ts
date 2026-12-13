@@ -46,6 +46,7 @@ describe('reading the record', () => {
         extras: ['iris'],
         extras_offered: ['iris', 'distanthorizons'],
         previous: '1.0.1',
+        installed_packs: { shaderpacks: ['look.zip'], tacz: ['guns.zip'] },
       }),
     );
     expect(await readInstallerState(dir)).toEqual({
@@ -54,10 +55,24 @@ describe('reading the record', () => {
       launcher: 'official',
       updated: '2026-12-05T13:04:05',
       installed: ['a.jar', 'b.jar'],
+      installedPacks: { shaderpacks: ['look.zip'], tacz: ['guns.zip'] },
       extras: ['iris'],
       extrasOffered: ['iris', 'distanthorizons'],
       previous: '1.0.1',
     });
+  });
+
+  it('keeps only the folders the app knows and plain file names among the other files', () => {
+    const state = parseInstallerState({
+      installed: [],
+      installed_packs: {
+        shaderpacks: ['look.zip', '../escape.zip', 'a/b.zip', 7],
+        tacz: 'guns.zip',
+        config: ['options.txt'],
+      },
+    });
+    expect(state.installedPacks).toEqual({ shaderpacks: ['look.zip'], tacz: ['guns.zip'] });
+    expect(parseInstallerState({ installed_packs: ['x.zip'] }).installedPacks).toEqual({});
   });
 
   it('reads a list of one that Windows PowerShell wrote as text, after a byte order mark', async () => {
@@ -115,6 +130,19 @@ describe('recording an install', () => {
         '"installed":["a.jar"],"extras":["iris"],"extras_offered":["iris"],' +
         '"defaults":{"keys":{"key.jump":"key.keyboard.space"},"settings":{}},"future":7}',
     );
+  });
+
+  it('writes the other files only when the game has some, after extras_offered', () => {
+    const packs = { shaderpacks: ['look.zip'], tacz: [] };
+    expect(JSON.stringify(recordInstall(null, { ...record, installedPacks: packs }))).toBe(
+      '{"pack":"CosmioCraft","version":"1.0.3","launcher":"sklauncher","updated":"2026-12-05T13:04:05",' +
+        '"installed":["a.jar"],"extras":["iris"],"extras_offered":["iris"],' +
+        '"installed_packs":{"shaderpacks":["look.zip"]}}',
+    );
+    // A game without them anymore loses the field.
+    const before = { pack: 'CosmioCraft', installed: [], installed_packs: { tacz: ['guns.zip'] } };
+    const after = recordInstall(before, { ...record, installedPacks: { tacz: [] } });
+    expect(after).not.toHaveProperty('installed_packs');
   });
 
   it('starts the key record again on a first install', () => {

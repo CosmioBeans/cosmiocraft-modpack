@@ -1,16 +1,19 @@
 // What changes from one pack version to another, for Home to show before an update (or the way back): the mods
 // players have, added, removed and updated by name; the quest book's chapters; and the new keys. Both versions'
 // data come from the app's cache when it has them.
-import { isCoreMod, isExtraMod, type ModEntry, type PackData } from './data.ts';
+import { comesWithExtra, isCoreMod, isExtraMod, type ModEntry, type PackData } from './data.ts';
 import type { PackChanges } from '../../shared/types.ts';
 
 const byName = (a: string, b: string) => a.localeCompare(b, 'en', { sensitivity: 'base' });
 
-/** The mods a player's game may have: core mods and extras, by lowercase slug. */
+/**
+ * The files a player's game may have: core mods, extras and what comes with them (shader packs too), by lowercase
+ * slug.
+ */
 function playerMods(data: PackData): Map<string, ModEntry> {
   return new Map(
     data.mods.mods
-      .filter((mod) => isCoreMod(mod) || isExtraMod(mod))
+      .filter((mod) => isCoreMod(mod) || isExtraMod(mod) || comesWithExtra(mod))
       .map((mod) => [mod.slug.toLowerCase(), mod]),
   );
 }
