@@ -1,6 +1,5 @@
-// The dashboard's texts in French (France). Every language file in this folder has the same keys and the same
-// functions; i18n.js loads one. Dates, times, durations and "3 hours ago" come from the browser's Intl, in the page's
-// locale.
+// The dashboard's texts in French (France), as en.js has them in English; a text missing here shows in English
+// (i18n.js). Dates, times, durations and "3 hours ago" come from the browser's Intl, in the page's locale.
 // Wording: short, neutral and technical, without addressing the reader; labels over sentences.
 // Counts arrive as numbers: each language formats them and picks its plural forms (0 and 1 are singular in French).
 // Typography, as the CosmioCraft app: a no-break space (U+00A0) before : ; ? and inside « », and between a number and

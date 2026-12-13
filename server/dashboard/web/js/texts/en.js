@@ -1,5 +1,6 @@
-// The dashboard's texts in English. Every language file in this folder has the same keys and the same functions;
-// i18n.js loads one. Dates, times, durations and "3 hours ago" come from the browser's Intl, in the page's locale.
+// The dashboard's texts in English. Every other language file has these keys and functions, or some of them: a text
+// a language lacks shows in English (i18n.js). tools/build-dashboard.py --texts lists those still in English.
+// Dates, times, durations and "3 hours ago" come from the browser's Intl, in the page's locale.
 // Wording: short, neutral and technical, without addressing the reader; labels over sentences.
 // Counts arrive as numbers: each language formats them and picks its plural forms.
 

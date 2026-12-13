@@ -1,4 +1,4 @@
-// The dashboard's texts in Polish, as en.js has them in English. Same keys, same functions.
+// The dashboard's texts in Polish, as en.js has them in English; a text missing here shows in English.
 // Wording: short, neutral and technical; instructions in the imperative, as the app's Polish does, and impersonal
 // forms ("Dodano", "Odrzucono") for what happened. Game terms follow Minecraft's pl_pl.json; sentences about a
 // player start "Gracz ..." or use "gracza ...", as Minecraft does, so names are never declined.

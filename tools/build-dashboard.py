@@ -4,12 +4,19 @@
     tools/build-dashboard.py [--out FILE]    compile, test and pack it (default: dist/dashboard.jar)
     tools/build-dashboard.py --prepare       only copy the fonts and the shared styles into server/dashboard/web,
                                              to run the dashboard from the source: java ... Main --web server/dashboard/web
+    tools/build-dashboard.py --texts         only check the page's language files, and list the texts each language
+                                             still has in English
 
 It compiles server/dashboard/src for Java 21 with javac (from a JDK 21 or newer, on PATH or in JAVA_HOME), runs the
 tests in server/dashboard/test, and downloads the fonts pinned in server/dashboard/fonts.json into downloads/
 (SHA-512 and size checked). The dashboard shares the app's design tokens, base styles and panels: they are copied
 from app/src/renderer/design into web/shared/. The jar holds the classes, the page (server/dashboard/web), the shared
 styles and the fonts, and runs with "java -jar dashboard.jar". tools/build-release.py calls build() for every release.
+
+Before it compiles anything it checks the page's texts (server/dashboard/web/js/texts/): every language file must be
+readable, and every text in it must be one en.js has, of the same kind (a text, a function or a group). A text a
+language lacks is not a problem: the page shows the English one (i18n.js), and the build lists how many each language
+lacks.
 """
 import hashlib, io, json, os, re, shutil, subprocess, sys, tempfile, time, urllib.request, zipfile
 
@@ -26,10 +33,192 @@ WEB_NAME = re.compile(r"[a-z0-9-]+(/[a-z0-9-]+)*\.[a-z0-9]+")   # what the dashb
 DESIGN = os.path.join(ROOT, "app", "src", "renderer", "design")
 SHARED = {name: os.path.join(DESIGN, name) for name in ("tokens.css", "base.css", "panel.css")}
 COPIED = ("fonts", "shared")   # folders in web/ that --prepare fills; the jar takes them from their sources
+TEXTS = os.path.join(HERE, "web", "js", "texts")
 
 
 class NoJdk(Exception):
     pass
+
+
+# ---- the page's texts ------------------------------------------------------------------------------------------------
+
+class TextsError(Exception):
+    pass
+
+
+class _Scanner:
+    """Walks the object after "export default" in a texts file, which is plain JavaScript: keys, strings, template
+    strings, arrow functions and nested objects. Comments and strings are skipped whole, so braces inside them don't
+    count."""
+
+    def __init__(self, source):
+        self.s = source
+        self.i = 0
+
+    def fail(self, what):
+        line = self.s.count("\n", 0, self.i) + 1
+        raise TextsError(f"line {line}: {what}")
+
+    def space(self):
+        s = self.s
+        while self.i < len(s):
+            if s[self.i].isspace():
+                self.i += 1
+            elif s.startswith("//", self.i):
+                end = s.find("\n", self.i)
+                self.i = len(s) if end < 0 else end
+            elif s.startswith("/*", self.i):
+                end = s.find("*/", self.i + 2)
+                if end < 0:
+                    self.fail("unclosed comment")
+                self.i = end + 2
+            else:
+                return
+
+    def string(self):
+        s, quote = self.s, self.s[self.i]
+        self.i += 1
+        while self.i < len(s):
+            c = s[self.i]
+            if c == "\\":
+                self.i += 2
+            elif c == quote:
+                self.i += 1
+                return
+            elif c == "\n" and quote != "`":
+                self.fail("unclosed string")
+            elif quote == "`" and s.startswith("${", self.i):
+                self.i += 2
+                self.expression("}")
+                self.i += 1
+            else:
+                self.i += 1
+        self.fail("unclosed string")
+
+    def expression(self, *ends):
+        """Skips to the first of ends outside brackets and strings; returns whether "=>" came up at the top."""
+        s, arrow, depth = self.s, False, []
+        while True:
+            self.space()
+            if self.i >= len(s):
+                self.fail("unexpected end of file")
+            c = s[self.i]
+            if not depth and c in ends:
+                return arrow
+            if c in "'\"`":
+                self.string()
+                continue
+            if c in "([{":
+                depth.append(")]}"["([{".index(c)])
+            elif c in ")]}":
+                if not depth or depth.pop() != c:
+                    self.fail(f"unexpected {c}")
+            elif not depth and s.startswith("=>", self.i):
+                arrow = True
+                self.i += 1
+            self.i += 1
+
+    KEY = re.compile(r"[A-Za-z_$][\w$]*|\d+")
+
+    def object(self, prefix, out):
+        """Reads an object from its "{"; adds {dotted key: kind} for every key in it and its groups."""
+        self.i += 1
+        while True:
+            self.space()
+            if self.i >= len(self.s):
+                self.fail("unexpected end of file")
+            c = self.s[self.i]
+            if c == "}":
+                self.i += 1
+                return
+            if c in "'\"":
+                start = self.i
+                self.string()
+                key = self.s[start + 1:self.i - 1]
+            else:
+                m = self.KEY.match(self.s, self.i)
+                if not m:
+                    self.fail(f"a key expected, found {c!r}")
+                key = m.group(0)
+                self.i = m.end()
+            name = f"{prefix}{key}"
+            if name in out:
+                self.fail(f"{name} appears twice")
+            self.space()
+            if self.s.startswith(",", self.i) or self.s.startswith("}", self.i):
+                out[name] = "other"   # shorthand, such as "list,"
+            elif self.s.startswith(":", self.i):
+                self.i += 1
+                self.space()
+                first = self.s[self.i:self.i + 1]
+                if first == "{":
+                    out[name] = "group"
+                    self.object(name + ".", out)
+                else:
+                    arrow = self.expression(",", "}")
+                    if arrow or self.s.startswith("function", self.i):
+                        out[name] = "function"
+                    elif first in ("'", '"', "`"):
+                        out[name] = "text"
+                    else:
+                        out[name] = "other"
+            else:
+                self.fail(f"':' expected after {name}")
+            self.space()
+            if self.s.startswith(",", self.i):
+                self.i += 1
+
+
+def text_keys(source):
+    """{dotted key: kind} of a texts file's "export default {...}": kind is text, function, group or other."""
+    at = source.find("export default {")
+    if at < 0:
+        raise TextsError("no 'export default {'")
+    scanner = _Scanner(source)
+    scanner.i = at + len("export default ")
+    out = {}
+    scanner.object("", out)
+    return out
+
+
+def check_texts(folder=TEXTS):
+    """(problems, {language: [keys it shows in English]}) for every language file against en.js."""
+    problems, missing = [], {}
+    try:
+        with open(os.path.join(folder, "en.js"), encoding="utf-8") as f:
+            english = text_keys(f.read())
+    except (OSError, TextsError) as e:
+        return [f"en.js: {e}"], missing
+    for name in sorted(os.listdir(folder)):
+        if not name.endswith(".js") or name == "en.js":
+            continue
+        code = name[:-3]
+        try:
+            with open(os.path.join(folder, name), encoding="utf-8") as f:
+                keys = text_keys(f.read())
+        except (OSError, UnicodeDecodeError, TextsError) as e:
+            problems.append(f"{name}: {e}")
+            continue
+        for key, kind in keys.items():
+            if key not in english:
+                problems.append(f"{name}: {key} is not in en.js")
+            elif kind != english[key] and "other" not in (kind, english[key]):
+                problems.append(f"{name}: {key} is a {kind} here and a {english[key]} in en.js")
+        missing[code] = [k for k, kind in english.items() if k not in keys and kind != "group"]
+    return problems, missing
+
+
+def texts_or_exit(verbose=False):
+    problems, missing = check_texts()
+    if problems:
+        sys.exit("The dashboard's texts have problems:\n  " + "\n  ".join(problems))
+    lacking = {code: keys for code, keys in missing.items() if keys}
+    if lacking:
+        print("dashboard texts shown in English until translated: "
+              + ", ".join(f"{code} {len(keys)}" for code, keys in sorted(lacking.items())), file=sys.stderr)
+        if verbose:
+            for code, keys in sorted(lacking.items()):
+                print(f"  {code}: {', '.join(keys)}")
 
 
 def find_jdk():
@@ -174,6 +363,7 @@ def build(required=True):
             sys.exit(f"Not building: {e}.")
         print(f"warning: no dashboard in this build: {e}.", file=sys.stderr)
         return None
+    texts_or_exit()
     with tempfile.TemporaryDirectory(prefix="dashboard-") as work:
         classes = compile_and_test(javac, java, work)
         mtime = int(os.environ.get("SOURCE_DATE_EPOCH", time.time()))
@@ -190,6 +380,10 @@ def main():
                 with open(os.path.join(target, name), "wb") as f:
                     f.write(data)
         print("The fonts and the shared styles are in server/dashboard/web/fonts and web/shared.")
+        return
+    if args == ["--texts"]:
+        texts_or_exit(verbose=True)
+        print("The dashboard's texts are in order.")
         return
     out = os.path.join(ROOT, "dist", "dashboard.jar")
     if args[:1] == ["--out"] and len(args) == 2:
