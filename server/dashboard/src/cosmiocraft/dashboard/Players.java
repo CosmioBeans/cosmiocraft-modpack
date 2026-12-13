@@ -515,8 +515,28 @@ public final class Players {
                 if (!hasEasyAuth()) throw new RequestError("easyauth.missing", "EasyAuth is not installed on the server.");
                 yield new Done("player.passwordCleared", name, command("auth remove " + name));
             }
+            case "approve" -> new Done("player.approved", name, approve(name));
             default -> throw unknownAction();
         };
+    }
+
+    /**
+     * Lets a login the server mod's hold refused in from its new address: "cosmiocraft approve", which answers in
+     * English over RCON.
+     */
+    private String approve(String name) throws RequestError {
+        return approved(name, command("cosmiocraft approve " + name));
+    }
+
+    /** The answer to "cosmiocraft approve", or why it did not approve anyone. */
+    static String approved(String name, String answer) throws RequestError {
+        if (answer.startsWith("No held login")) {
+            throw new RequestError("hold.none", "No held login for " + name + ".", "name", name);
+        }
+        if (answer.contains("Unknown or incomplete command") || answer.contains("Unknown command")) {
+            throw new RequestError("hold.noMod", "The server does not have CosmioCraft server tools.");
+        }
+        return answer;
     }
 
     static RequestError unknownAction() {

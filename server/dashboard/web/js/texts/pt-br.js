@@ -1,4 +1,5 @@
-// The dashboard's texts in Brazilian Portuguese (pt-BR), as en.js has them in English. Same keys, same functions.
+// The dashboard's texts in Brazilian Portuguese (pt-BR), as en.js has them in English; a text missing here
+// shows in English.
 // Wording: short, neutral and technical; instructions in the imperative (você form), buttons in the infinitive, as
 // Microsoft's Brazilian Portuguese style guide does. Game terms follow Minecraft's pt_br.json.
 // Glossary (keep later texts consistent with it):

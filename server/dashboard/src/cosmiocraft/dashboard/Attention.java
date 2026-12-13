@@ -12,13 +12,18 @@ import java.util.Set;
 
 /**
  * What needs looking at, for the logbook's "Needs attention" panel and the count beside the page list. Each item is a
- * map with "kind" (rcon, down, refused, crash, lag, disk, backup-failed, backup-old, update) and what the page words
- * it by.
+ * map with "kind" (rcon, down, held, new-address, refused, crash, lag, disk, backup-failed, backup-old, update,
+ * maintenance) and what the page words it by.
+ *
+ * <p>A held item is a login the server mod's hold refused, waiting for an operator: {"kind": "held", "player",
+ * "address", "time", "account"}. They come from state.json, while the server runs.
  *
  * <p>A refused item is one player name and reason over the last three days: {"kind": "refused", "player", "why",
  * "count", "time" (the latest), "message", "account", "addresses": [{"address", "count", "last", "joined"}]}, every
  * address an attempt came from, newest first; joined says whether that name has ever got in from that address.
  * account is the name's profile on this server ("microsoft", "none" for offline, "unknown"), or null without one.
+ * With the server mod also "reason" (its reason for the latest) and "mods" (the mods behind mismatched channels).
+ * Refusals by the mod's hold (a held item instead) and throttle (a flood, not a player) are left out.
  *
  * <p>A new-address item is one player name that has joined before and, over the last three days, came from addresses
  * it had never joined from (see {@link Attempts}): {"kind": "new-address", "player", "account", "count", "time",
@@ -35,9 +40,10 @@ public final class Attention {
     private final Machine machine;
     private final Backups backups;
     private final Pack pack;
+    private final ServerFiles files;
 
     public Attention(Config config, LogBook log, Players players, CrashReports crashes, Machine machine, Backups backups,
-                     Pack pack) {
+                     Pack pack, ServerFiles files) {
         this.config = config;
         this.log = log;
         this.players = players;
@@ -45,6 +51,7 @@ public final class Attention {
         this.machine = machine;
         this.backups = backups;
         this.pack = pack;
+        this.files = files;
     }
 
     /** What needs looking at now, given the server's state (from {@link ServerState#toJson}). */
@@ -64,6 +71,7 @@ public final class Attention {
         }
 
         Map<String, String> accounts = players.accountsByName();
+        out.addAll(held(files.state(), now, accounts, approvals(log.eventsSince(now - DAY))));
         out.addAll(newAddresses(log.attempts().flaggedSince(now - 3 * DAY), players.bannedAddressSet(), accounts));
         for (Map<String, Object> r : refusals(log.eventsSince(now - 3 * DAY), players.whitelistedNames(), log.attempts())) {
             r.put("account", accounts.get(((String) r.get("player")).toLowerCase(Locale.ROOT)));
@@ -117,6 +125,44 @@ public final class Attention {
             m.put("command", config.updateCommand());
             out.add(m);
         }
+        if (files.control().maintenance()) out.add(Map.of("kind", "maintenance"));
+        return out;
+    }
+
+    /** When each name (in lower case) last had a held login approved: from the dashboard, or as the mod tells. */
+    static Map<String, Long> approvals(List<LogBook.Event> recent) {
+        Map<String, Long> out = new HashMap<>();
+        for (LogBook.Event e : recent) {
+            boolean approval = e.kind().equals(LogBook.APPROVED)
+                || (e.kind().equals(LogBook.DASHBOARD) && "approve".equals(e.detail().get("what")));
+            if (approval && e.player() != null) out.merge(e.player().toLowerCase(Locale.ROOT), e.time(), Math::max);
+        }
+        return out;
+    }
+
+    /**
+     * Logins the mod's hold refused that wait for an operator, from a state.json of a server that runs; not those
+     * approved since (state.json says so within ten seconds; the page asks sooner).
+     */
+    static List<Map<String, Object>> held(ServerFiles.State state, long now, Map<String, String> accounts,
+                                          Map<String, Long> approved) {
+        List<Map<String, Object>> out = new ArrayList<>();
+        // Saving paused for a backup stops state.json for a while; a stopped server can't approve anyone.
+        if (state == null || state.stopped() > 0 || now - state.time() > 15 * 60_000) return out;
+        for (Object o : Json.array(state.object("connections").get("held"))) {
+            Map<String, Object> h = Json.object(o);
+            String name = Json.string(h.get("name"));
+            if (name == null || !Players.NAME.matcher(name).matches()) continue;
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("kind", "held");
+            m.put("player", name);
+            m.put("address", Json.string(h.get("address")));
+            long time = ServerFiles.time(h.get("time"));
+            if (time > 0) m.put("time", time);
+            if (approved.getOrDefault(name.toLowerCase(Locale.ROOT), -1L) >= time) continue;
+            m.put("account", accounts.get(name.toLowerCase(Locale.ROOT)));
+            out.add(m);
+        }
         return out;
     }
 
@@ -138,6 +184,8 @@ public final class Attention {
         Map<String, Map<String, Map<String, Object>>> addresses = new HashMap<>();
         for (LogBook.Event e : recent) {
             if (!e.kind().equals(LogBook.REFUSED)) continue;
+            Object reason = e.detail().get("reason");
+            if ("hold".equals(reason) || "throttled".equals(reason)) continue;
             String who = e.player().toLowerCase(Locale.ROOT);
             if (flagged.contains(e.time() + "/" + who)) continue;
             String why = (String) e.detail().get("why");
@@ -156,6 +204,13 @@ public final class Attention {
             r.put("count", (int) r.get("count") + 1);
             r.put("time", e.time());
             r.put("message", e.detail().get("message"));
+            if (reason != null) r.put("reason", reason);
+            List<Object> mods = Json.array(e.detail().get("mods"));
+            if (!mods.isEmpty()) {
+                Set<Object> all = new LinkedHashSet<>(Json.array(r.get("mods")));
+                all.addAll(mods);
+                r.put("mods", new ArrayList<>(all));
+            }
             String address = (String) e.detail().get("address");
             if (address != null) {
                 Map<String, Map<String, Object>> by = addresses.computeIfAbsent(key, k -> new LinkedHashMap<>());

@@ -5,7 +5,7 @@ import {
   showEmpty, loader, coalesce,
 } from '../ui.js';
 import { t } from '../i18n.js';
-import { clock, dayName, dayKey, duration, ago, when, seconds, bytes } from '../format.js';
+import { clock, dayName, dayKey, duration, ago, when, seconds, bytes, ms, number, percent } from '../format.js';
 
 const SHOW_CHAT = 'dashboard.showChat';
 /** Addresses shown with a refusal; the rest are counted. */
@@ -71,6 +71,12 @@ export async function show(main, ctx) {
     }
     if (overview.backups.busy) facts.push(h('span', { class: 'fact' }, t.logbook.backingUp));
     else if (overview.backups.next && s.state === 'running') facts.push(h('span', { class: 'fact' }, t.logbook.nextBackup(when(overview.backups.next))));
+    const plan = s.plan ?? {};
+    if (plan.begun) facts.push(h('span', { class: 'fact' }, sq('warn'), t.logbook.restartBegun));
+    else if (plan.restartAt) {
+      facts.push(h('span', { class: 'fact' }, sq('warn'), t.logbook.restartAt(when(plan.restartAt), duration(plan.restartAt - Date.now()))));
+    }
+    if (plan.maintenance) facts.push(h('span', { class: 'fact' }, t.logbook.maintenanceFact));
     fill(head.meta, facts);
     fill(head.actions, s.updating ? [] : controls(s));
     head.el.querySelector(':scope > .message')?.remove();
@@ -161,6 +167,16 @@ export async function show(main, ctx) {
       case 'refused':
         refused(n, add, li);
         break;
+      case 'held':
+        add('warn', L.held(n.player), n.time ? ago(n.time) : '',
+          [L.heldDetail(n.address), L.profileLine[n.account] ?? L.profileLine.missing].join(' '),
+          [action(button, L.approve, () => post('players', { name: n.player, action: 'approve' }).then(doneText), { kind: 'primary', where: li, after: soon }),
+            h('a', { class: 'link', href: `#/players/addresses/name/${encodeURIComponent(n.player)}` }, t.players.addressView.showAttempts)]);
+        break;
+      case 'maintenance':
+        add('warn', L.maintenance, '', L.maintenanceDetail,
+          [action(button, L.turnOff, () => post('server', { action: 'maintenance', on: false }).then(() => ''), { where: li, after: afterControl })]);
+        break;
       case 'down':
         add('bad', L.down, n.time ? ago(n.time) : '', L.downDetail,
           overview.server.control.canStart && !updating
@@ -234,7 +250,7 @@ export async function show(main, ctx) {
         add('warn', L.refused.neoforge(name), meta, detail(L.neoforgeDetail));
         break;
       case 'mods':
-        add('warn', L.refused.mods(name), meta, detail(L.modsDetail(n.message)));
+        add('warn', L.refused.mods(name), meta, detail(n.mods?.length ? L.modsNamed(n.mods) : L.modsDetail(n.message)));
         break;
       case 'version':
         add('warn', L.refused.version(name), meta, detail(L.serverMessage(n.message)));
@@ -397,7 +413,7 @@ export async function show(main, ctx) {
         return row('none', [h('b', null, e.player), ` ${e.text}`], 'chat');
       case 'advancement': {
         const how = d.how === 'completed the challenge' ? L.challenge : d.how === 'reached the goal' ? L.goal : L.advancement;
-        return row('', how(e.player, e.text));
+        return row('', d.first ? L.firstEarned(how(e.player, e.text)) : how(e.player, e.text));
       }
       case 'death':
       case 'happening':
@@ -405,26 +421,70 @@ export async function show(main, ctx) {
       case 'command':
         return row('', L.command(e.player, e.text.startsWith('/') ? e.text : `/${e.text}`), 'minor');
       case 'refused':
-        return row('warn', L.refusedEvent(e.player, L.reasons[d.why] ?? d.message ?? '', d.address ?? ''));
+        return row('warn', L.refusedEvent(e.player, reasonText(d), d.address ?? ''));
       case 'lag':
         return row('warn', d.dimension
           ? L.lagIn(seconds(d.ms), placeName({ dimension: d.dimension, place: d.dimension }))
           : L.lagEvent(seconds(d.ms)));
-      case 'started':
-        return row('good', d.seconds ? L.startedIn(Math.round(d.seconds)) : L.started);
+      case 'started': {
+        const text = d.seconds ? L.startedIn(Math.round(d.seconds)) : L.started;
+        return row('good', d.pack ? L.withPack(text, d.pack) : text);
+      }
       case 'stopped':
+        if (d.killed) return row('bad', L.stoppedKilled);
+        if (d.clean === false) return row('bad', L.stoppedCrash(d.crashReport ?? ''));
         return d.unexpected ? row('bad', L.stoppedUnexpectedly) : row('hollow', L.stopped);
       case 'crash':
         return row('bad', L.crashed);
       case 'dashboard':
         return row('', dashboardText(e), 'minor');
+      case 'throttle':
+        return row('warn', L.throttle(d.address ?? '', d.refusals ?? 0, d.until ? clock(d.until) : ''));
+      case 'address-alert':
+        return row('warn', L.addressAlert(e.player, d.address ?? '', d.knownAddresses ?? 0));
+      case 'approved':
+        return row('good', L.approved(e.player, d.address ?? '', d.by ?? ''));
+      case 'first':
+        return row('good', L.firstArrival(placeName({ dimension: d.dimension, place: d.dimension }), e.player));
+      case 'chapter':
+        return row('good', d.first ? L.chapterFirst(d.party ?? e.player, e.text) : L.chapter(d.party ?? e.player, e.text));
+      case 'world':
+        return row('', L.worldRecorded(d.name ?? '', d.seed ?? ''), 'minor');
+      case 'works':
+        return row('good', L.works(d.goal ?? '', d.threshold ?? 0, d.score ?? 0));
+      case 'countdown':
+        return row('', L.countdown(d.minutes ?? 0, d.players ?? 0), 'minor');
+      case 'lagging': {
+        const place = placeName({ dimension: d.dimension, place: d.dimension });
+        return d.ended
+          ? row('warn', L.laggingEnded(place, duration((d.seconds ?? 0) * 1000), ms(d.worstMs ?? 0)))
+          : row('warn', L.lagging(place, ms(d.meanMs ?? 0), ms(d.worstMs ?? 0)));
+      }
+      case 'pregen':
+        return row('', pregenText(d), 'minor');
       default:
         return row('', e.text);
     }
   }
 
+  function pregenText(d) {
+    const L = t.logbook;
+    const place = placeName({ dimension: d.world, place: d.world });
+    switch (d.what) {
+      case 'paused':
+        return L.pregenPaused;
+      case 'continued':
+        return L.pregenContinued;
+      case 'done':
+        return L.pregenDone(place, number(d.chunks ?? 0));
+      default:
+        return L.pregenProgress(place, percent((d.percent ?? 0) / 100), number(d.chunks ?? 0));
+    }
+  }
+
   function dashboardText(e) {
     const d = e.detail ?? {};
+    if (d.what === 'restarted' && d.planned) return t.logbook.dashboard.restartedPlanned;
     const text = t.logbook.dashboard[d.what];
     if (typeof text === 'string') return text;
     if (typeof text !== 'function') return e.text;
@@ -451,6 +511,11 @@ export async function show(main, ctx) {
         return text(d.count ?? 0);
       case 'certificate':
         return text(d.reason ?? '');
+      case 'restartPlanned':
+      case 'restartUnplanned':
+      case 'restartSkipped':
+      case 'restartMissed':
+        return text(d.at ? when(d.at) : '');
       default:
         return text(e.player);
     }
@@ -465,7 +530,7 @@ export async function show(main, ctx) {
     if (at >= 0) events[at] = e;
     else events = [e, ...events];
     drawBook();
-    if (['joined', 'left', 'started', 'stopped', 'crash', 'dashboard'].includes(e.kind)) soon();
+    if (['joined', 'left', 'started', 'stopped', 'crash', 'dashboard', 'approved'].includes(e.kind)) soon();
     else if (['refused', 'scanner'].includes(e.kind)) later();
   });
   // A restarted dashboard numbers its events anew: the earlier days loaded so far are read again.
@@ -493,6 +558,17 @@ export async function show(main, ctx) {
 /** A dimension by its name in the page's language, or the server's English name for one the texts don't have. */
 export function placeName(place) {
   return t.dimensions[place.dimension] ?? place.place;
+}
+
+/**
+ * Why a connection was refused: the server mod's reason when it gave one (with the mods behind a channel mismatch),
+ * else the log's.
+ */
+export function reasonText(d) {
+  const L = t.logbook;
+  const mod = d.reason ? L.modReasons[d.reason] : null;
+  if (mod) return d.mods?.length ? L.withMods(mod, d.mods) : mod;
+  return L.reasons[d.why] ?? d.message ?? '';
 }
 
 /** The text for a player change the dashboard made, from its code. */

@@ -29,6 +29,7 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.zip.GZIPInputStream;
@@ -41,6 +42,10 @@ import java.util.zip.GZIPInputStream;
  * <p>The game starts a new latest.log (and archives the old one) when it starts, and also when the date changes while
  * it runs. A file whose first line comes from the launcher's main thread is a new run of the server; any other file
  * carries on the run before it, with its players and its start time.
+ *
+ * <p>With CosmioCraft server tools on the server, its event files add to the logbook ({@link ModLog}, {@link #addMod}).
+ * What both tell (a start, a stop, a refusal, an advancement) stays one entry: the log's, with the mod's fields added
+ * to its detail, and "mod" (the mod's event type) among them. Entries only the mod tells have "mod" too.
  */
 public final class LogBook {
     /** One line of the log as the console shows it. */
@@ -73,6 +78,31 @@ public final class LogBook {
     public static final String STARTED = "started", STOPPED = "stopped", JOINED = "joined", LEFT = "left",
         CHAT = "chat", ADVANCEMENT = "advancement", DEATH = "death", HAPPENING = "happening", COMMAND = "command",
         REFUSED = "refused", SCANNER = "scanner", LAG = "lag", CRASH = "crash", DASHBOARD = "dashboard";
+
+    /** Entries only CosmioCraft server tools tells of (see {@link ModLog}). */
+    public static final String THROTTLE = "throttle", ADDRESS_ALERT = "address-alert", APPROVED = "approved",
+        FIRST = "first", CHAPTER = "chapter", WORLD = "world", WORKS = "works", COUNTDOWN = "countdown",
+        LAGGING = "lagging", PREGEN = "pregen";
+
+    /**
+     * An entry from the mod's event files. With a {@code twin} kind, an entry of that kind from {@code before} ms before
+     * to {@code after} ms after this one that {@code matches} tells the same thing. When {@code newer} is false the twin
+     * is the log's or the dashboard's own entry: it keeps its words and gains the mod's fields. When it is true the twin
+     * is the mod's own earlier entry (a lag under way, pregeneration progress), which the newer fields bring up to date.
+     */
+    public record ModEvent(Event event, String twin, long before, long after, Predicate<Event> matches, boolean newer) {
+        static ModEvent of(Event e) {
+            return new ModEvent(e, null, 0, 0, x -> false, false);
+        }
+
+        boolean fits(Event x) {
+            return x.kind().equals(twin) && x.time() >= event.time() - before && x.time() <= event.time() + after
+                && (newer ? x.detail().containsKey("mod") : !x.detail().containsKey("mod")) && matches.test(x);
+        }
+    }
+
+    /** A mod entry the log's own may still follow (the log and the event files are read at their own pace). */
+    private record Waiting(ModEvent from, Event entry) {}
 
     /** Why a join was refused, from the game's message. */
     public static final String WHITELIST = "whitelist", NO_NEOFORGE = "neoforge", MODS = "mods",
@@ -138,6 +168,7 @@ public final class LogBook {
     /** By name in lower case: addresses waiting for a refusal, and refusals waiting for an address. */
     private final Map<String, Seen> recentAddress = new HashMap<>();
     private final Map<String, Event> waitingRefusal = new HashMap<>();
+    private final List<Waiting> waitingForLog = new ArrayList<>();
     private final List<Consumer<Object>> listeners = new CopyOnWriteArrayList<>();
     /** Lines and events read while following the log, handed to the listeners once the lock is let go. */
     private final List<Object> outbox = new ArrayList<>();
@@ -323,25 +354,62 @@ public final class LogBook {
             || text.startsWith("Starting minecraft server version");
     }
 
+    /** Adds an entry of the log's or the dashboard's own; one the mod told of first takes its words instead. */
     private void add(Event e) {
+        for (int i = waitingForLog.size() - 1; i >= 0; i--) {
+            Waiting w = waitingForLog.get(i);
+            if (!w.from().fits(e)) continue;
+            waitingForLog.remove(i);
+            Event merged = new Event(w.entry().seq(), e.time(), e.kind(), e.player(), e.text(),
+                withMod(e.detail(), w.entry().detail(), false));
+            if (replace(w.entry(), merged)) {
+                relink(e, merged);
+                refusalJoined(merged);
+                return;
+            }
+        }
+        append(e);
+    }
+
+    private void append(Event e) {
         events.addLast(e);
         while (events.size() > KEEP_EVENTS) events.pollFirst();
         if (live) outbox.add(e);
     }
 
     /**
-     * Puts a changed copy of a recent event in its place. A page that has the event already gets the copy, with the
-     * same seq, to put in its place.
+     * Puts a changed copy of an event in its place; whether it was there. A page that has the event already gets the
+     * copy, with the same seq, to put in its place.
      */
-    private void replace(Event old, Event updated) {
+    private boolean replace(Event old, Event updated) {
         ArrayDeque<Event> after = new ArrayDeque<>();
-        while (!events.isEmpty() && events.peekLast() != old && after.size() < 5000) after.push(events.pollLast());
-        if (events.peekLast() == old) {
+        while (!events.isEmpty() && events.peekLast() != old) after.push(events.pollLast());
+        boolean found = events.peekLast() == old;
+        if (found) {
             events.pollLast();
             events.addLast(updated);
             if (live) outbox.add(updated);
         }
         while (!after.isEmpty()) events.addLast(after.pop());
+        return found;
+    }
+
+    /** A refusal waiting for its address is now this copy; one that has its address waits no more. */
+    private void relink(Event old, Event updated) {
+        for (var it = waitingRefusal.entrySet().iterator(); it.hasNext(); ) {
+            var entry = it.next();
+            if (entry.getValue() != old) continue;
+            if (updated.detail().get("address") != null) it.remove();
+            else entry.setValue(updated);
+        }
+    }
+
+    /** A detail with the mod's fields: under the entry's own (newer false), or over them (newer true). */
+    private static Map<String, Object> withMod(Map<String, Object> own, Map<String, Object> mod, boolean newer) {
+        Map<String, Object> d = new LinkedHashMap<>(own);
+        if (newer) d.putAll(mod);
+        else for (Map.Entry<String, Object> x : mod.entrySet()) d.putIfAbsent(x.getKey(), x.getValue());
+        return d;
     }
 
     /** Addresses and refusals that waited longer than a minute for each other: they belong to nothing else. */
@@ -536,6 +604,143 @@ public final class LogBook {
         all.sort((a, b) -> Long.compare(a.time(), b.time()));
         events.clear();
         events.addAll(all.size() > KEEP_EVENTS ? all.subList(all.size() - KEEP_EVENTS, all.size()) : all);
+    }
+
+    /**
+     * Adds the mod's entries (see {@link ModEvent}). With {@code history}, the event files' past is put in its place in
+     * time among the log's; after that, the newest entries as they come.
+     */
+    public void addMod(List<ModEvent> mod, boolean history) {
+        List<Object> news;
+        synchronized (this) {
+            if (history) addModHistory(mod);
+            else for (ModEvent m : mod) addModLive(m);
+            news = new ArrayList<>(outbox);
+            outbox.clear();
+        }
+        for (Object o : news) for (Consumer<Object> l : listeners) l.accept(o);
+    }
+
+    private void addModLive(ModEvent m) {
+        Event twin = null;
+        if (m.twin() != null) {
+            int looked = 0;
+            for (var it = events.descendingIterator(); it.hasNext() && looked++ < 5000; ) {
+                Event x = it.next();
+                if (m.fits(x) && (twin == null || closer(m.event(), x, twin))) twin = x;
+                if (m.newer() && twin != null) break;
+            }
+        }
+        if (twin != null) {
+            Event merged = merge(twin, m);
+            relink(twin, merged);
+            replace(twin, merged);
+            refusalJoined(merged);
+            return;
+        }
+        Event e = numbered(m.event());
+        append(e);
+        if (m.twin() != null && !m.newer()) waitFor(m, e);
+    }
+
+    private void addModHistory(List<ModEvent> mod) {
+        List<Event> all = new ArrayList<>(events);
+        all.sort((a, b) -> Long.compare(a.time(), b.time()));
+        Map<Event, Event> merged = new java.util.IdentityHashMap<>();
+        List<Event> own = new ArrayList<>();
+        for (ModEvent m : mod) {
+            if (m.twin() != null && m.newer()) {
+                // The mod's own earlier entry, among the newest of its own.
+                int found = -1;
+                for (int i = own.size() - 1, looked = 0; i >= 0 && looked < 5000; i--, looked++) {
+                    if (m.fits(own.get(i))) {
+                        found = i;
+                        break;
+                    }
+                }
+                if (found >= 0) {
+                    own.set(found, merge(own.get(found), m));
+                    continue;
+                }
+            } else if (m.twin() != null) {
+                Event twin = null;
+                int i = firstAt(all, m.event().time() - m.before());
+                for (; i < all.size() && all.get(i).time() <= m.event().time() + m.after(); i++) {
+                    Event x = all.get(i);
+                    if (!merged.containsKey(x) && m.fits(x) && (twin == null || closer(m.event(), x, twin))) twin = x;
+                }
+                if (twin != null) {
+                    Event result = merge(twin, m);
+                    merged.put(twin, result);
+                    relink(twin, result);
+                    refusalJoined(result);
+                    continue;
+                }
+            }
+            Event e = numbered(m.event());
+            own.add(e);
+            if (m.twin() != null && !m.newer()) {
+                waitFor(m, e);
+                if (m.event().kind().equals(REFUSED) || m.event().kind().equals(SCANNER)) refusalAlone(e);
+            }
+        }
+        List<Event> out = new ArrayList<>(all.size() + own.size());
+        for (Event e : all) out.add(merged.getOrDefault(e, e));
+        out.addAll(own);
+        out.sort((a, b) -> Long.compare(a.time(), b.time()));
+        events.clear();
+        events.addAll(out.size() > KEEP_EVENTS ? out.subList(out.size() - KEEP_EVENTS, out.size()) : out);
+    }
+
+    private static int firstAt(List<Event> sorted, long time) {
+        int lo = 0, hi = sorted.size();
+        while (lo < hi) {
+            int mid = (lo + hi) >>> 1;
+            if (sorted.get(mid).time() < time) lo = mid + 1;
+            else hi = mid;
+        }
+        return lo;
+    }
+
+    private static boolean closer(Event to, Event a, Event b) {
+        return Math.abs(a.time() - to.time()) < Math.abs(b.time() - to.time());
+    }
+
+    private Event numbered(Event e) {
+        return new Event(++seq, e.time(), e.kind(), e.player(), e.text(), e.detail());
+    }
+
+    private Event merge(Event twin, ModEvent m) {
+        return new Event(twin.seq(), twin.time(), twin.kind(), twin.player(), twin.text(),
+            withMod(twin.detail(), m.event().detail(), m.newer()));
+    }
+
+    private void waitFor(ModEvent m, Event e) {
+        waitingForLog.add(new Waiting(m, e));
+        while (waitingForLog.size() > 500) waitingForLog.remove(0);
+    }
+
+    /** A refusal both the log and the mod tell of: the connection attempts take the mod's reason (and the address). */
+    private void refusalJoined(Event e) {
+        if (!e.kind().equals(REFUSED) && !e.kind().equals(SCANNER)) return;
+        Object reason = e.detail().get("reason");
+        if (!(reason instanceof String r)) return;
+        attempts.refine(e.time(), e.player(), Json.string(e.detail().get("address")), r, mods(e.detail()));
+    }
+
+    /** A refusal only the mod tells of (from the past, so the log has none to add): counted as the log's would be. */
+    private void refusalAlone(Event e) {
+        String address = Json.string(e.detail().get("address"));
+        String why = Objects.toString(e.detail().get("why"), OTHER);
+        String message = Json.string(e.detail().get("message"));
+        attempts.add(e.time(), e.player(), address, e.player() == null ? Attempts.SCANNED : Attempts.REFUSED, why, message);
+        refusalJoined(e);
+    }
+
+    private static List<String> mods(Map<String, Object> detail) {
+        List<String> out = new ArrayList<>();
+        for (Object o : Json.array(detail.get("mods"))) if (o instanceof String s) out.add(s);
+        return out;
     }
 
     private static double parseNumber(String s) {

@@ -39,15 +39,33 @@ export function matchLanguage(preferred) {
 export async function loadTexts() {
   const chosen = localStorage.getItem(CHOSEN);
   language = LANGUAGES.includes(chosen) ? chosen : matchLanguage(navigator.languages ?? [navigator.language]);
-  try {
-    // File names are lowercase: the dashboard serves only lowercase paths.
-    t = (await import(`./texts/${language.toLowerCase()}.js`)).default;
-  } catch {
-    language = 'en';
-    t = (await import('./texts/en.js')).default;
+  const english = (await import('./texts/en.js')).default;
+  t = english;
+  if (language !== 'en') {
+    try {
+      // File names are lowercase: the dashboard serves only lowercase paths.
+      t = withEnglish((await import(`./texts/${language.toLowerCase()}.js`)).default, english);
+    } catch {
+      language = 'en';
+    }
   }
   document.documentElement.lang = language;
 }
+
+/**
+ * A language's texts with English in the places it has none yet: texts are added to en.js first, and to the other
+ * languages later (tools/build-dashboard.py --texts lists those still in English). Groups are merged key by key.
+ */
+export function withEnglish(texts, english) {
+  const out = { ...english };
+  for (const [key, value] of Object.entries(texts)) {
+    const base = english[key];
+    out[key] = isGroup(value) && isGroup(base) ? withEnglish(value, base) : value;
+  }
+  return out;
+}
+
+const isGroup = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 
 export function chooseLanguage(lang) {
   localStorage.setItem(CHOSEN, lang);

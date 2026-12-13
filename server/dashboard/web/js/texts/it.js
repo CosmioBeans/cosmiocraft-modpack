@@ -1,5 +1,5 @@
-// The dashboard's texts in Italian. Every language file in this folder has the same keys and the same functions;
-// i18n.js loads one. Dates, times, durations and "3 hours ago" come from the browser's Intl, in the page's locale.
+// The dashboard's texts in Italian, as en.js has them in English; a text missing here shows in English (i18n.js).
+// Dates, times, durations and "3 hours ago" come from the browser's Intl, in the page's locale.
 // Wording: short, neutral and technical, without addressing the reader; labels over sentences.
 // Counts arrive as numbers: each language formats them and picks its plural forms.
 // Glossary (game terms as Minecraft's it_it says them; the rest as the CosmioCraft app says them):

@@ -122,6 +122,9 @@ export default {
     slots: (count, max) => `${num(count)} de ${num(max)} jugadores conectados`,
     backingUp: 'Copia de seguridad en curso',
     nextBackup: (when) => `Próxima copia de seguridad: ${when}`,
+    restartAt: (when, left) => `Reinicio planificado: ${when}, en ${left}`,
+    restartBegun: 'Reinicio planificado en curso',
+    maintenanceFact: 'Aviso de mantenimiento activado',
 
     needs: 'Requiere atención',
     needsNone: 'Nada requiere atención.',
@@ -152,6 +155,8 @@ export default {
       'El juego se inició sin NeoForge. Hay que iniciar el perfil CosmioCraft; Revisar y reparar, en la aplicación CosmioCraft, restaura un perfil que falta.',
     modsDetail: (message) =>
       `Mensaje del cliente: “${message}”. Actualizar o reparar el pack en la aplicación CosmioCraft deja los mods iguales a los del servidor.`,
+    modsNamed: (mods) =>
+      `Mods que no coinciden: ${list(mods)}. Actualizar o reparar el pack en la aplicación CosmioCraft deja los mods iguales a los del servidor.`,
     serverMessage: (message) => `Mensaje del servidor: “${message}”`,
     verifyDetail:
       'Los servidores de sesión de Mojang no verificaron la cuenta: o no están disponibles, o un jugador offline usa el nombre de una cuenta de Microsoft. En ese caso, se lo puede agregar como jugador offline.',
@@ -170,6 +175,14 @@ export default {
     newAddressJoins: (n) => `${num(n)} ${plural(n, { one: 'conexión entró', other: 'conexiones entraron' })} al juego.`,
     newAddressRefused: (reasons) => `Rechazados: ${reasons}.`,
     unban: 'Desbloquear',
+    // A login the server mod's hold refused: an offline-account name from an address it never used.
+    held: (name) => `Inicio de sesión como ${name} en espera de aprobación`,
+    heldDetail: (address) =>
+      `${address ? `Desde ${address}, una dirección que este nombre nunca usó. ` : ''}Aprobarlo deja entrar al nombre desde esta dirección.`,
+    approve: 'Aprobar',
+    maintenance: 'El aviso de mantenimiento está activado',
+    maintenanceDetail: 'La aplicación CosmioCraft muestra el servidor en mantenimiento hasta que se desactiva el aviso.',
+    turnOff: 'Desactivar',
     down: 'El servidor se detuvo inesperadamente',
     downDetail:
       'Suele deberse a un cierre por un error o a un corte de luz. Las últimas líneas del registro están en la página Consola.',
@@ -211,13 +224,56 @@ export default {
       banned: 'jugador bloqueado',
       verify: 'cuenta no verificada',
     },
+    // The server mod's reasons for a refusal, more precise than the log's.
+    modReasons: {
+      'no-neoforge': 'falta NeoForge',
+      channels: 'los mods no coinciden',
+      'not-whitelisted': 'no está en la lista blanca',
+      banned: 'jugador bloqueado',
+      unverified: 'cuenta no verificada',
+      incompatible: 'la versión no coincide',
+      protocol: 'datos de inicio de sesión inesperados',
+      'invalid-data': 'datos del jugador que el servidor no pudo usar',
+      other: 'rechazado por un mod',
+      'server-full': 'servidor lleno',
+      timeout: 'tiempo de espera agotado',
+      duplicate: 'inició sesión de nuevo en otro lugar',
+      'auth-servers-down': 'los servidores de inicio de sesión de Mojang no respondieron',
+      throttled: 'limitado tras varios rechazos',
+      hold: 'en espera de la aprobación de un administrador',
+    },
+    withMods: (reason, mods) => `${reason} (${list(mods)})`,
     lagEvent: (seconds) => `El servidor se retrasó ${seconds} s`,
     lagIn: (seconds, place) => `El servidor se retrasó ${seconds} s; dimensión más costosa: ${place}`,
     started: 'Servidor iniciado',
     startedIn: (seconds) => `Servidor iniciado en ${num(seconds)} s`,
     stopped: 'Servidor detenido',
     stoppedUnexpectedly: 'El servidor se detuvo inesperadamente',
+    stoppedKilled: 'El servidor se detuvo sin un cierre ordenado: terminó el proceso o se apagó el equipo',
+    stoppedCrash: (report) => `El servidor se detuvo tras un cierre por un error${report ? `; informe: ${report}` : ''}`,
+    withPack: (text, version) => `${text}; pack ${version}`,
     crashed: 'El servidor se cerró por un error',
+    // Entries from the server mod.
+    firstEarned: (text) => `${text}, por primera vez en el servidor`,
+    throttle: (address, refusals, until) =>
+      `Se limitó ${address} tras ${num(refusals)} conexiones rechazadas, hasta: ${until}`,
+    addressAlert: (name, address, known) =>
+      `Inicio de sesión como ${name} desde ${address}, una dirección que este nombre nunca usó (${num(known)} ${plural(known, { one: 'conocida', other: 'conocidas' })})`,
+    approved: (name, address, by) =>
+      `Se aprobó el inicio de sesión en espera de ${name} ${by === 'Server' ? 'desde la consola del servidor' : by === 'Rcon' ? 'por RCON' : `(${by})`}${address ? `, desde ${address}` : ''}`,
+    firstArrival: (place, name) => `${place}: ${name} es el primer jugador en llegar`,
+    chapter: (party, title) => `${party} completó el capítulo ${title}`,
+    chapterFirst: (party, title) => `${party} completó el capítulo ${title}, el primer grupo en hacerlo`,
+    worldRecorded: (name, seed) => `Mundo ${name} registrado; semilla ${seed}`,
+    works: (goal, threshold, score) => `Obras comunes: ${goal} llegó a ${num(threshold)} (puntaje: ${num(score)})`,
+    countdown: (minutes, players) =>
+      `Aviso de reinicio a ${num(players)} ${plural(players, { one: 'jugador', other: 'jugadores' })}: faltan ${num(minutes)} min`,
+    lagging: (place, mean, worst) => `${place} se está retrasando: ${mean} por tick, peor ${worst}`,
+    laggingEnded: (place, length, worst) => `${place} se retrasó durante ${length}; peor tick: ${worst}`,
+    pregenProgress: (place, percent, chunks) => `Pregeneración, ${place}: ${percent} (${chunks} chunks)`,
+    pregenDone: (place, chunks) => `Pregeneración, ${place}: terminada (${chunks} chunks)`,
+    pregenPaused: 'Pregeneración en pausa: entró un jugador',
+    pregenContinued: 'Pregeneración reanudada: no hay jugadores en línea',
     scanner: (count, addresses) =>
       `${count === 1 ? 'Conexión ajena a Minecraft' : `${num(count)} conexiones ajenas a Minecraft`}${addresses ? ` desde ${addresses}` : ''} (escaneo de internet)`,
     andMore: (n) => `${num(n)} más`,
@@ -236,6 +292,14 @@ export default {
       started: 'Servidor iniciado desde el panel',
       stopped: 'Servidor detenido desde el panel',
       restarted: 'Servidor reiniciado desde el panel',
+      restartedPlanned: 'Servidor reiniciado según lo planificado',
+      restartPlanned: (when) => `Se planificó un reinicio: ${when}`,
+      restartUnplanned: (when) => `Se canceló el reinicio planificado (${when})`,
+      restartSkipped: (when) => `Se omitió el reinicio planificado (${when}): el servidor no estaba en ejecución`,
+      restartMissed: (when) => `No se hizo el reinicio planificado (${when}): el panel no estaba en ejecución`,
+      maintenanceOn: 'Se activó el aviso de mantenimiento',
+      maintenanceOff: 'Se desactivó el aviso de mantenimiento',
+      approve: (name) => `Se aprobó el inicio de sesión en espera de ${name}`,
       signIn: (address) => `Inicio de sesión en el panel desde ${address}`,
       signInFailed: (address) => `Contraseña del panel incorrecta desde ${address}`,
       lockout: (address) => `Inicio de sesión desde ${address} bloqueado tras varias contraseñas incorrectas`,
@@ -355,6 +419,7 @@ export default {
       'player.ban': (name) => `Se bloqueó a ${name}.`,
       'player.pardon': (name) => `Se desbloqueó a ${name}.`,
       'player.passwordCleared': (name) => `Se borró la contraseña de ${name}. La nueva se define con /register.`,
+      'player.approved': (name) => `${name} puede entrar desde la dirección en espera.`,
       'address.banned': (address) => `Se bloqueó ${address}. El juego rechaza toda conexión desde ahí.`,
       'address.pardoned': (address) => `Se desbloqueó ${address}.`,
     },
@@ -410,6 +475,7 @@ export default {
         attempts: 'Intentos',
         joins: 'Entradas',
         refused: 'Rechazados',
+        reasons: 'Motivos de rechazo',
         ended: 'Cortados al iniciar sesión',
         scans: 'Ajenas a Minecraft',
         names: 'Nombres usados',
@@ -418,6 +484,7 @@ export default {
         joinedFrom: 'Entró desde',
       },
       timesFrom: (address, n) => `${address} (${num(n)} ${plural(n, { one: 'vez', other: 'veces' })})`,
+      reasonCount: (reason, n) => `${reason} (${num(n)})`,
       noName: 'Ninguno, solo conexiones ajenas a Minecraft',
       ban: 'Bloquear dirección',
       confirmBan: (address, joined) =>
@@ -447,6 +514,21 @@ export default {
     progress: (done, total) => `${num(done)} / ${num(total)}`,
     percentDone: (percent) => `${num(percent)} % completado`,
     byChapter: 'Por capítulo',
+
+    // From the server mod's records.json and works.json.
+    records: 'Récords del servidor',
+    recordsEmpty: 'Todavía no hay récords.',
+    firstIn: 'Primero en cada dimensión',
+    firstToEarn: 'Primero en conseguirlo',
+    firstChapter: 'Primer grupo en completar un capítulo',
+    parties: (n) => `${num(n)} ${plural(n, { one: 'grupo', other: 'grupos' })} hasta ahora`,
+    works: 'Obras comunes',
+    worksNote: 'Objetivos a los que aporta cada jugador; cada umbral superado se anuncia en el servidor.',
+    worksScore: (score, next) => (next ? `${num(score)} / ${num(next)}` : `${num(score)}, todos superados`),
+    worksNoScore: 'Puntaje desconocido mientras el servidor está detenido',
+    worksPassed: (thresholds) => `Superados: ${thresholds}`,
+    worksAt: (threshold, when) => `${num(threshold)} (${when})`,
+    worksNone: 'Todavía no se superó ningún umbral',
   },
 
   console: {
@@ -654,6 +736,18 @@ export default {
 
     dimensions: 'Tiempo de tick por dimensión',
     dimensionsEmpty: 'Todavía no hay datos de ticks. El panel los obtiene una vez por minuto mientras el servidor está en ejecución.',
+    // Where the tick times come from, and how the server mod's files stand.
+    fromMod: (ago) => `De CosmioCraft server tools (state.json, ${ago}).`,
+    fromRcon: 'De neoforge tps por RCON.',
+    modFiles: {
+      absent: 'No hay archivos de CosmioCraft server tools en este servidor.',
+      unreadable: 'No se puede leer el state.json de CosmioCraft server tools, o tiene un formato más nuevo.',
+      stale: (ago) =>
+        `El state.json de CosmioCraft server tools se escribió por última vez ${ago} y desde entonces no llegó ninguna señal: el servidor está detenido o no responde.`,
+      paused: (ago) =>
+        `El state.json se escribió por última vez ${ago}, pero siguen llegando señales: el guardado está en pausa, como durante una copia de seguridad.`,
+      stopped: (when) => `CosmioCraft server tools registró la detención: ${when}.`,
+    },
     overall: 'Todas las dimensiones',
     columns: {
       dimension: 'Dimensión',
@@ -667,7 +761,16 @@ export default {
       warnings: 'Advertencias',
       errors: 'Errores',
       latest: 'Más reciente',
+      chunks: 'Chunks',
+      entities: 'Entidades',
+      players: 'Jugadores',
     },
+    lagging: 'Retrasos por dimensión',
+    laggingMark: 'Retrasándose ahora',
+    laggingRow: (length, worst) => `durante ${length}; peor tick: ${worst}`,
+    laggingSummary: (times, worst, when) => `Se retrasó ${times} en una dimensión, peor tick: ${worst}; último: ${when}`,
+    laggingNow: (worst) => `todavía retrasada; peor tick: ${worst}`,
+    laggingMore: (n) => `${num(n)} más en las últimas 24 horas`,
 
     day: 'Últimas 24 horas',
     noLag: 'Sin retrasos en las últimas 24 horas',
@@ -786,6 +889,23 @@ export default {
     historyScope:
       'Se aplica a todo lo que las páginas leen de los registros y las mediciones, salvo los intentos de conexión de Jugadores. No se borra ningún archivo: un inicio anterior vuelve a mostrar el historial más viejo.',
 
+    plan: 'Reinicio planificado',
+    planAt: 'Reiniciar el',
+    planButton: 'Planificar',
+    planned: (when, left) => `Reinicio: ${when}, en ${left}.`,
+    planBegun: 'El reinicio planificado está en curso.',
+    unplan: 'Cancelar el reinicio',
+    planNone: 'No hay ningún reinicio planificado.',
+    planWarnings: (titles, seconds) => {
+      const chat = seconds > 0 ? `un aviso en el chat ${num(seconds)} segundos antes` : '';
+      if (titles) return `Los jugadores ven un título 10, 5 y 1 minutos antes${chat ? `, y ${chat}` : ''}.`;
+      return chat ? `Los jugadores reciben ${chat}.` : 'Los jugadores no reciben ningún aviso: WARN_SECONDS es 0.';
+    },
+    planRule: 'Desde un minuto hasta siete días después. El plan se guarda en control.json y sigue vigente si el panel se reinicia.',
+    planTime: 'Elegir un momento al menos un minuto después del actual.',
+    maintenance: 'Aviso de mantenimiento',
+    maintenanceHint: 'Se envía en la respuesta de estado del servidor: la aplicación CosmioCraft muestra el servidor en mantenimiento.',
+
     sessions: 'Sesiones iniciadas',
     sessionsNone: 'No hay sesiones.',
     columns: { started: 'Inicio de sesión', used: 'Último uso', address: 'Dirección' },
@@ -850,6 +970,10 @@ export default {
     'action.unknown': 'Acción desconocida.',
     'file.write': (a) => `No se pudo escribir ${a.file}: ${a.detail}`,
     'control.busy': 'Ya hay un inicio, una detención o un reinicio en curso.',
+    'plan.soon': 'El reinicio tiene que ser al menos un minuto después del momento actual.',
+    'plan.far': 'El reinicio tiene que ser como mucho siete días después del momento actual.',
+    'hold.none': (a) => `No hay ningún inicio de sesión en espera para ${a.name}: ya se aprobó o tiene más de un día.`,
+    'hold.noMod': 'El servidor no tiene CosmioCraft server tools.',
     'control.stopTimeout': 'El servidor seguía en ejecución diez minutos después de la detención.',
     'update.running': 'Hay una actualización del servidor en curso. El inicio, la detención, el reinicio y las copias de seguridad esperan a que termine.',
     'control.running': 'El servidor ya está en ejecución.',

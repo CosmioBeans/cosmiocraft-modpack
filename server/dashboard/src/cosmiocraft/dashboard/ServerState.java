@@ -97,7 +97,9 @@ public final class ServerState {
             for (LogBook.Event e : log.newest(200)) {
                 if (e.kind().equals(LogBook.STOPPED)) {
                     m.put("stoppedAt", e.time());
-                    m.put("unexpected", e.detail().containsKey("unexpected"));
+                    // Without saying so (killed, or the machine stopped), or after a crash (the server mod's run-stop).
+                    m.put("unexpected", e.detail().containsKey("unexpected")
+                        || Boolean.FALSE.equals(e.detail().get("clean")));
                     break;
                 }
                 if (e.kind().equals(LogBook.STARTED)) break;
