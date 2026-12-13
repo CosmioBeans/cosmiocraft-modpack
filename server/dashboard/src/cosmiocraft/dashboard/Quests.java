@@ -83,6 +83,7 @@ public final class Quests {
         List<Map<String, Object>> chapters = new ArrayList<>();
         for (Chapter c : book) {
             Map<String, Object> m = new LinkedHashMap<>();
+            m.put("id", c.id());
             m.put("title", c.title());
             m.put("group", c.group());
             m.put("quests", c.quests().size());

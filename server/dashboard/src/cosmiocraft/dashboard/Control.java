@@ -33,6 +33,9 @@ public final class Control {
     private Thread worker;
     private String from;
     private String cancelledFrom;
+    private boolean planned;
+    /** How the last start, stop or restart from begin ended: done, cancelled or failed; null before the first. */
+    private volatile String outcome;
 
     /**
      * What the players read in the chat before a stop or restart, in the language of the page that asked for it.
@@ -91,7 +94,26 @@ public final class Control {
      * Starts one of start, stop or restart in the background. Throws when it can't start that now. from: the address
      * the request came from, for the record.
      */
-    public synchronized void begin(String action, boolean running, Notices notices, String from) throws RequestError {
+    public void begin(String action, boolean running, Notices notices, String from) throws RequestError {
+        begin(action, running, notices, from, false);
+    }
+
+    /** Starts the restart a plan set for now ({@link RestartPlan}): recorded as planned. */
+    public void beginPlanned(boolean running, Notices notices) throws RequestError {
+        begin("restart", running, notices, null, true);
+    }
+
+    /** Whether a start, stop or restart is under way. */
+    public boolean busy() {
+        return doing != null;
+    }
+
+    public String outcome() {
+        return outcome;
+    }
+
+    private synchronized void begin(String action, boolean running, Notices notices, String from, boolean planned)
+        throws RequestError {
         if (doing != null) {
             throw new RequestError("control.busy", "Another start, stop or restart is in progress.", "doing", doing);
         }
@@ -115,7 +137,9 @@ public final class Control {
         update.refuse();
         this.notices = notices == null ? Notices.ENGLISH : notices;
         this.from = from;
+        this.planned = planned;
         this.cancelledFrom = null;
+        this.outcome = null;
         doing = switch (action) {
             case "start" -> "starting";
             case "stop" -> "stopping";
@@ -193,6 +217,7 @@ public final class Control {
     private void work(String action) {
         Map<String, Object> detail = new LinkedHashMap<>();
         if (from != null) detail.put("from", from);
+        if (planned) detail.put("planned", true);
         try {
             if (!action.equals("start")) {
                 warn(action);
@@ -220,13 +245,16 @@ public final class Control {
                 case "stop" -> "stopped";
                 default -> "restarted";
             };
-            notes.note(null, what, "Server " + what + " from the dashboard", detail);
+            notes.note(null, what, "Server " + what + " from the dashboard" + (planned ? " as planned" : ""), detail);
+            outcome = "done";
         } catch (InterruptedException e) {
+            outcome = "cancelled";
             say(english(notices.cancelled(), action));
             Map<String, Object> d = new LinkedHashMap<>();
             if (cancelledFrom != null) d.put("from", cancelledFrom);
             notes.note(null, action + "Cancelled", "Server " + action + " cancelled from the dashboard", d);
         } catch (IOException e) {
+            outcome = "failed";
             lastError = Problem.of(e);
             detail.put("problem", lastError.toJson());
             notes.note(null, action + "Failed", "Server " + action + " from the dashboard failed: " + e.getMessage(),

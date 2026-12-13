@@ -48,6 +48,9 @@ public final class Dashboard {
     final Tracking tracking = new Tracking();
     final ServerList serverList;
     final Tls tls;
+    final ServerFiles files;
+    final ModLog modLog;
+    final RestartPlan plan;
     private final ScheduledExecutorService timers = Executors.newScheduledThreadPool(3, Thread.ofPlatform().daemon().factory());
 
     private final Map<String, Players.Place> places = new HashMap<>();
@@ -76,7 +79,9 @@ public final class Dashboard {
         this.auth = new Auth(config.data);
         this.crashes = new CrashReports(config.server);
         this.state = new ServerState(rcon, properties, machine, control, log, update);
-        this.attention = new Attention(config, log, players, crashes, machine, backups, pack);
+        this.files = new ServerFiles(config.server, properties::world);
+        this.modLog = new ModLog(files.folder(), log, zone);
+        this.attention = new Attention(config, log, players, crashes, machine, backups, pack, files);
         this.history = new HistoryStart(config.data);
         this.dimensions = new Dimensions(config.server);
         this.serverList = new ServerList(config, properties);
@@ -126,6 +131,38 @@ public final class Dashboard {
             }
         }, properties::worldName);
         this.world = new World(config, properties, backups, labels, jobs, new Pregen(config.server), notes, update);
+        this.plan = new RestartPlan(files, notes, config.warnSeconds, new RestartPlan.Server() {
+            @Override
+            public boolean running() {
+                return Dashboard.this.running();
+            }
+
+            @Override
+            public boolean canRestart() {
+                return control.canStart();
+            }
+
+            @Override
+            public Long startedAt() {
+                return log.startedAt();
+            }
+
+            @Override
+            public void restart(Control.Notices notices) throws RequestError {
+                world.jobs().refuseControl();
+                control.beginPlanned(Dashboard.this.running(), notices);
+            }
+
+            @Override
+            public boolean busy() {
+                return control.busy();
+            }
+
+            @Override
+            public String outcome() {
+                return control.outcome();
+            }
+        });
     }
 
     private boolean gameUp() {
@@ -136,8 +173,13 @@ public final class Dashboard {
         log.addKnownNames(players.knownNames());
         log.loadHistory();
         notes.load();
+        modLog.loadHistory();
+        plan.load(System.currentTimeMillis());
         world.start(log);
         timers.scheduleWithFixedDelay(safely(log::poll), 0, 500, TimeUnit.MILLISECONDS);
+        timers.scheduleWithFixedDelay(safely(modLog::poll), 1, 2, TimeUnit.SECONDS);
+        timers.scheduleWithFixedDelay(safely(() -> plan.tick(System.currentTimeMillis())), 5, 5, TimeUnit.SECONDS);
+        timers.scheduleWithFixedDelay(safely(this::runEnded), 30, 30, TimeUnit.SECONDS);
         timers.scheduleWithFixedDelay(safely(this::sample), 5, 60, TimeUnit.SECONDS);
         timers.scheduleWithFixedDelay(safely(this::scheduledBackup), 90, 60, TimeUnit.SECONDS);
         timers.scheduleWithFixedDelay(safely(() -> log.addKnownNames(players.knownNames())), 60, 60, TimeUnit.SECONDS);
@@ -147,6 +189,11 @@ public final class Dashboard {
         log.listen(o -> {
             if (o instanceof LogBook.Event e && e.kind().equals(LogBook.LAG)) sampleSoon();
         });
+    }
+
+    /** A run of the server mod that went quiet without a stop, while the game is gone: it ended then. */
+    private void runEnded() {
+        if (modLog.runQuiet(System.currentTimeMillis()) && !state.gameUp()) modLog.endRun();
     }
 
     private void sampleSoon() {
@@ -201,7 +248,7 @@ public final class Dashboard {
     public Map<String, Object> sidebar() {
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("name", serverName());
-        Map<String, Object> st = state.toJson();
+        Map<String, Object> st = serverJson();
         m.put("server", st);
         m.put("needs", attention.items(st).size());
         return m;
@@ -210,7 +257,7 @@ public final class Dashboard {
     public Map<String, Object> overview() {
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("name", serverName());
-        Map<String, Object> st = state.toJson();
+        Map<String, Object> st = serverJson();
         m.put("server", st);
         Players.Online o = state.online();
         Map<String, Object> playing = new LinkedHashMap<>();
@@ -242,6 +289,17 @@ public final class Dashboard {
         return m;
     }
 
+    /**
+     * The server's state ({@link ServerState#toJson}) with the planned restart and the maintenance flag ("plan", see
+     * {@link RestartPlan#toJson}), and "mod": whether CosmioCraft server tools has written its files.
+     */
+    private Map<String, Object> serverJson() {
+        Map<String, Object> st = state.toJson();
+        st.put("plan", plan.toJson());
+        st.put("mod", files.present());
+        return st;
+    }
+
     private List<Map<String, Object>> json(List<LogBook.Event> events) {
         List<Map<String, Object>> out = new ArrayList<>();
         for (LogBook.Event e : events) out.add(eventJson(e));
@@ -263,6 +321,9 @@ public final class Dashboard {
     }
 
     private synchronized Map<String, Players.Place> places(List<String> names) {
+        // The server mod's state.json has every player's place from the last ten seconds: no console commands.
+        ServerFiles.State s = files.state();
+        if (s != null && s.fresh(System.currentTimeMillis())) return placesFrom(s);
         if (System.currentTimeMillis() - placesAt > 10_000) {
             places.clear();
             for (String n : names) {
@@ -272,6 +333,22 @@ public final class Dashboard {
             placesAt = System.currentTimeMillis();
         }
         return new HashMap<>(places);
+    }
+
+    static Map<String, Players.Place> placesFrom(ServerFiles.State s) {
+        Map<String, Players.Place> out = new HashMap<>();
+        for (Object o : s.list("players")) {
+            Map<String, Object> p = Json.object(o);
+            String name = Json.string(p.get("name"));
+            String dimension = Json.string(p.get("dimension"));
+            if (name == null || dimension == null || !(p.get("x") instanceof Number x) || !(p.get("y") instanceof Number y)
+                || !(p.get("z") instanceof Number z)) {
+                continue;
+            }
+            out.put(name, new Players.Place(dimension, Math.round(x.doubleValue()), Math.round(y.doubleValue()),
+                Math.round(z.doubleValue())));
+        }
+        return out;
     }
 
     /**
@@ -363,7 +440,97 @@ public final class Dashboard {
         }
         m.put("players", list);
         m.put("quests", quests.summary(players.namesByUuid(), language));
+        m.put("records", records(files));
+        m.put("works", works(files));
         return m;
+    }
+
+    /**
+     * The world's firsts, from the server mod's records.json: "dimensions" [{id, name, time}] (the first player in
+     * each), "advancements" [{id, title, name, time}] (the first to earn each), "chapters" [{id, title, party, time,
+     * parties}] (the first party to complete each, and how many have). Null without the file.
+     */
+    static Map<String, Object> records(ServerFiles files) {
+        Map<String, Object> r = files.worldFile("records.json");
+        if (r == null) return null;
+        Map<String, Object> m = new LinkedHashMap<>();
+        List<Map<String, Object>> dims = new ArrayList<>();
+        for (Map.Entry<String, Object> e : Json.object(r.get("dimensions")).entrySet()) {
+            Map<String, Object> d = Json.object(e.getValue());
+            Map<String, Object> x = new LinkedHashMap<>();
+            x.put("id", e.getKey());
+            x.put("name", Json.string(d.get("name")));
+            x.put("time", ServerFiles.time(d.get("time")));
+            dims.add(x);
+        }
+        List<Map<String, Object>> advancements = new ArrayList<>();
+        for (Map.Entry<String, Object> e : Json.object(r.get("advancements")).entrySet()) {
+            Map<String, Object> d = Json.object(e.getValue());
+            Map<String, Object> x = new LinkedHashMap<>();
+            x.put("id", e.getKey());
+            x.put("title", Json.string(d.get("title")));
+            x.put("name", Json.string(d.get("name")));
+            x.put("time", ServerFiles.time(d.get("time")));
+            advancements.add(x);
+        }
+        Map<String, Map<String, Object>> chapters = new LinkedHashMap<>();
+        for (Object o : Json.array(r.get("chapters"))) {
+            Map<String, Object> c = Json.object(o);
+            String id = Json.string(c.get("chapter"));
+            if (id == null) continue;
+            Map<String, Object> x = chapters.computeIfAbsent(id.toUpperCase(java.util.Locale.ROOT), k -> {
+                Map<String, Object> y = new LinkedHashMap<>();
+                y.put("id", k);
+                y.put("parties", 0);
+                return y;
+            });
+            x.put("parties", (int) x.get("parties") + 1);
+            long time = ServerFiles.time(c.get("time"));
+            if (Boolean.TRUE.equals(c.get("first")) || !x.containsKey("party")) {
+                x.put("title", Json.string(c.get("title")));
+                x.put("party", Json.string(Json.object(c.get("party")).get("name")));
+                x.put("time", time);
+            }
+        }
+        Comparator<Map<String, Object>> byTime = Comparator.comparingLong(x -> Json.number(x.get("time")));
+        dims.sort(byTime);
+        advancements.sort(byTime);
+        List<Map<String, Object>> chapterList = new ArrayList<>(chapters.values());
+        chapterList.sort(byTime);
+        m.put("dimensions", dims);
+        m.put("advancements", advancements);
+        m.put("chapters", chapterList);
+        return m;
+    }
+
+    /**
+     * Common works, the goals every player adds to: [{goal, score (from state.json, null when not known), thresholds,
+     * reached: {threshold: time}}], by goal. Null when the mod has neither a score nor a threshold passed.
+     */
+    static List<Map<String, Object>> works(ServerFiles files) {
+        ServerFiles.State s = files.state();
+        Map<String, Object> scores = s == null ? Map.of() : s.object("works");
+        Map<String, Object> passed = Json.object(Optional.ofNullable(files.worldFile("works.json")).orElse(Map.of()).get("goals"));
+        if (scores.isEmpty() && passed.isEmpty()) return null;
+        Map<String, Object> thresholds = files.thresholds();
+        Map<String, Object> own = Json.object(thresholds.get("goals"));
+        java.util.TreeSet<String> goals = new java.util.TreeSet<>(scores.keySet());
+        goals.addAll(passed.keySet());
+        List<Map<String, Object>> out = new ArrayList<>();
+        for (String goal : goals) {
+            Map<String, Object> g = new LinkedHashMap<>();
+            g.put("goal", goal);
+            g.put("score", scores.get(goal) instanceof Number n ? n.longValue() : null);
+            g.put("thresholds", own.containsKey(goal) ? own.get(goal) : thresholds.get("shared"));
+            Map<String, Object> reached = new LinkedHashMap<>();
+            for (Map.Entry<String, Object> e : Json.object(Json.object(passed.get(goal)).get("reached")).entrySet()) {
+                long time = ServerFiles.time(e.getValue());
+                if (time > 0) reached.put(e.getKey(), time);
+            }
+            g.put("reached", reached);
+            out.add(g);
+        }
+        return out;
     }
 
     /**
@@ -427,6 +594,10 @@ public final class Dashboard {
      * reading is older than 15 seconds), each dimension's worst sample in the last hour, the last day of one series
      * (series: a dimension's key; null: overall), lag, the machine, tracking, crash reports, warnings and the pack.
      * Every history in it starts at the history start at the earliest, and "from" times say where each one begins.
+     *
+     * <p>With a fresh state.json from the server mod, the tick times come from it instead of the console, and each
+     * dimension also has its chunks, entities, block entities, players and whether it lags ("source": "mod"; "rcon"
+     * otherwise). "mod" says how the mod's files stand ({@link ServerFiles#status}).
      */
     public Map<String, Object> healthPage(boolean fresh, String series) {
         long now = System.currentTimeMillis();
@@ -434,8 +605,21 @@ public final class Dashboard {
         Map<String, Object> m = new LinkedHashMap<>();
         boolean running = running();
         m.put("running", running);
+        m.put("mod", files.status(modLog.lastHeartbeat(), now));
+        ServerFiles.State modState = files.state();
+        boolean fromMod = running && modState != null && modState.fresh(now);
+        Map<String, Map<String, Object>> modDims = new HashMap<>();
         List<Metrics.Tick> current = List.of();
-        if (running) {
+        if (fromMod) {
+            current = ticksFrom(modState);
+            m.put("at", modState.time());
+            m.put("source", "mod");
+            for (Object o : modState.list("dimensions")) {
+                Map<String, Object> d = Json.object(o);
+                if (d.get("id") instanceof String id) modDims.put(id, d);
+            }
+        } else if (running) {
+            m.put("source", "rcon");
             if (fresh || now - ticksAt > 15_000) {
                 try {
                     ticks = Metrics.parseTps(rcon.run("neoforge tps"));
@@ -466,6 +650,12 @@ public final class Dashboard {
             Map<String, Object> r = row(key, t.where());
             r.put("mspt", t.mspt());
             r.put("tps", t.tps());
+            Map<String, Object> d = modDims.get(t.where());
+            if (d != null) {
+                for (String f : List.of("worstMs", "chunks", "entities", "blockEntities", "players", "lagging")) {
+                    if (d.get(f) != null) r.put(f, d.get(f));
+                }
+            }
             rows.put(key, r);
         }
         for (String key : worst.keySet()) rows.computeIfAbsent(key, k -> row(k, k));
@@ -497,10 +687,14 @@ public final class Dashboard {
         m.put("history", points);
 
         List<Map<String, Object>> lag = new ArrayList<>();
+        List<Map<String, Object>> lagging = new ArrayList<>();
         for (LogBook.Event e : log.eventsSince(now - DAY)) {
             if (e.kind().equals(LogBook.LAG)) lag.add(eventJson(e));
+            if (e.kind().equals(LogBook.LAGGING)) lagging.add(e.toJson());
         }
         m.put("lag", lag);
+        // The server mod's lag by dimension: when each lag began, how long it lasted, its worst tick.
+        m.put("lagging", lagging);
 
         Map<String, Object> machineNow = machine.snapshot();
         Metrics.Sample last = metrics.latest();
@@ -515,6 +709,26 @@ public final class Dashboard {
         p.put("command", config.updateCommand());
         m.put("pack", p);
         return m;
+    }
+
+    /** The tick times in a state.json, as "neoforge tps" would give them: each dimension by its id, then "Overall". */
+    static List<Metrics.Tick> ticksFrom(ServerFiles.State s) {
+        List<Metrics.Tick> out = new ArrayList<>();
+        for (Object o : s.list("dimensions")) {
+            Map<String, Object> d = Json.object(o);
+            if (d.get("id") instanceof String id && d.get("meanMs") instanceof Number ms) {
+                out.add(new Metrics.Tick(id, tps(ms.doubleValue()), ms.doubleValue()));
+            }
+        }
+        if (s.object("tick").get("meanMs") instanceof Number ms) {
+            out.add(new Metrics.Tick("Overall", tps(ms.doubleValue()), ms.doubleValue()));
+        }
+        return out;
+    }
+
+    /** Ticks per second at a mean tick time: twenty at most, as the game runs no faster. */
+    private static double tps(double mspt) {
+        return mspt <= 0 ? 20 : Math.min(20, 1000 / mspt);
     }
 
     private Map<String, Object> row(String key, String name) {
@@ -601,6 +815,7 @@ public final class Dashboard {
             case "ban" -> notes.note(name, "ban", "Banned " + name, d);
             case "pardon" -> notes.note(name, "pardon", "Unbanned " + name, d);
             case "reset-password" -> notes.note(name, "passwordCleared", "Cleared the password of " + name, d);
+            case "approve" -> notes.note(name, "approve", "Approved the held login of " + name, d);
             default -> { }
         }
         state.forget();
@@ -642,6 +857,20 @@ public final class Dashboard {
 
     public boolean cancel(String from) {
         return control.cancel(from);
+    }
+
+    /** Plans a restart for a time (ms); see {@link RestartPlan}. */
+    public void planRestart(long at, Control.Notices notices, String from) throws RequestError {
+        world.jobs().refuseControl();
+        plan.plan(at, notices, from);
+    }
+
+    public boolean unplanRestart(String from) throws RequestError {
+        return plan.cancel(from);
+    }
+
+    public void maintenance(boolean on, String from) throws RequestError {
+        plan.maintenance(on, from);
     }
 
     /** Starts a world backup in the background. A second click while one runs is refused, not recorded as a failure. */
@@ -731,12 +960,17 @@ public final class Dashboard {
         Players.Online o = state.online();
         if (o == null) return;
         List<Metrics.Tick> read = List.of();
-        try {
-            read = Metrics.parseTps(rcon.run("neoforge tps"));
-            ticks = read;
-            ticksAt = System.currentTimeMillis();
-        } catch (IOException ignored) {
-            // not known this minute
+        ServerFiles.State modState = files.state();
+        if (modState != null && modState.fresh(System.currentTimeMillis())) {
+            read = ticksFrom(modState);
+        } else {
+            try {
+                read = Metrics.parseTps(rcon.run("neoforge tps"));
+                ticks = read;
+                ticksAt = System.currentTimeMillis();
+            } catch (IOException ignored) {
+                // not known this minute
+            }
         }
         long memory = -1;
         double cpu = -1;

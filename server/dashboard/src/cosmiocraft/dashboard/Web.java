@@ -269,11 +269,19 @@ public final class Web {
                 case "POST server" -> {
                     Map<String, Object> b = body(x);
                     String action = Json.string(b.get("action"));
+                    Control.Notices notices = Control.Notices.of(Json.string(b.get("soon")), Json.string(b.get("cancelled")));
                     if ("cancel".equals(action)) {
                         send(x, 200, Map.of("done", d.cancel(address)));
+                    } else if ("plan".equals(action)) {
+                        d.planRestart(b.get("at") instanceof Number n ? n.longValue() : 0, notices, address);
+                        send(x, 200, Map.of("done", true));
+                    } else if ("unplan".equals(action)) {
+                        send(x, 200, Map.of("done", d.unplanRestart(address)));
+                    } else if ("maintenance".equals(action)) {
+                        d.maintenance(Boolean.TRUE.equals(b.get("on")), address);
+                        send(x, 200, Map.of("done", true));
                     } else {
-                        d.control(action == null ? "" : action,
-                            Control.Notices.of(Json.string(b.get("soon")), Json.string(b.get("cancelled"))), address);
+                        d.control(action == null ? "" : action, notices, address);
                         send(x, 200, Map.of("done", true));
                     }
                 }

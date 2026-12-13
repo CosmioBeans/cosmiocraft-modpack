@@ -90,6 +90,7 @@ public final class Tests {
             test("server.properties lines are changed in place", Tests::properties);
             test("Names are looked up, addresses never are", Tests::noReverseLookups);
             ServerTests.all(root, Tests::test);
+            ModTests.all(root, Tests::test);
         } finally {
             remove(root);
         }

@@ -23,12 +23,15 @@ import java.util.Map;
  * <pre>
  * address: { "address": "203.0.113.7", "first": ms, "last": ms,
  *            "attempts": n, "joins": n, "refused": n, "disconnected": n, "scans": n, "flagged": n,
+ *            "reasons": { "throttled": n, ... } (refusals by the server mod's reason; only with the mod),
  *            "names": [ { "name": "Tomasz_W", "attempts": n, "joins": n, "refused": n, "first": ms, "last": ms } ] }
  * name:    { "name": "Tomasz_W", "first": ms, "last": ms, "attempts": n, "joins": n, "refusedCount": n, "flagged": n,
  *            "joinedFrom": [ { "address": "203.0.113.7", "count": n, "first": ms, "last": ms } ],
  *            "refused": [ { "time": ms, "why": "neoforge", "message": "...", "address": "198.51.100.2" or null } ] }
  * attempt: { "time": ms, "name": "Tomasz_W", "address": "198.51.100.9" or null, "outcome": "joined", "refused" or
- *            "disconnected", "why": "neoforge" or null, "message": "..." or null, "newAddress": true or false }
+ *            "disconnected", "why": "neoforge" or null, "message": "..." or null, "newAddress": true or false,
+ *            "reason": the server mod's reason ("channels", "throttled", ...; only with the mod),
+ *            "mods": [ the mods behind the channels that did not match ] (only with the mod) }
  * </pre>
  *
  * Lists are newest first. Names keep the spelling last seen; they are matched without regard to case. Scanners are
@@ -47,7 +50,11 @@ public final class Attempts {
 
     /** One attempt with a name: what the address view writes as a sentence. */
     public record Attempt(long time, String name, String address, String outcome, String why, String message,
-                          boolean newAddress) {
+                          boolean newAddress, String reason, List<String> mods) {
+        Attempt(long time, String name, String address, String outcome, String why, String message, boolean newAddress) {
+            this(time, name, address, outcome, why, message, newAddress, null, List.of());
+        }
+
         public Map<String, Object> toJson() {
             Map<String, Object> m = new LinkedHashMap<>();
             m.put("time", time);
@@ -57,6 +64,8 @@ public final class Attempts {
             m.put("why", why);
             m.put("message", message);
             m.put("newAddress", newAddress);
+            if (reason != null) m.put("reason", reason);
+            if (!mods.isEmpty()) m.put("mods", mods);
             return m;
         }
     }
@@ -87,6 +96,7 @@ public final class Attempts {
         int disconnected;
         int scans;
         final Map<String, Count> names = new LinkedHashMap<>();
+        final Map<String, Integer> reasons = new LinkedHashMap<>();
 
         Address(String address) {
             this.address = address;
@@ -210,6 +220,46 @@ public final class Attempts {
         }
     }
 
+    /**
+     * The server mod told of a refusal the log showed too: the attempt gets the mod's reason and the mods behind it,
+     * and the address (when the log had none), and the address counts the reason.
+     */
+    public synchronized void refine(long time, String name, String address, String reason, List<String> mods) {
+        if (name != null) {
+            Attempt found = null;
+            for (var it = recent.descendingIterator(); it.hasNext(); ) {
+                Attempt x = it.next();
+                if (time - x.time() > 60_000) break;
+                if (x.outcome().equals(REFUSED) && x.reason() == null && x.name().equalsIgnoreCase(name)
+                    && Math.abs(x.time() - time) <= 10_000) {
+                    found = x;
+                    break;
+                }
+            }
+            if (found == null) return;
+            if (found.address() == null && address != null) {
+                addressFound(found.time(), found.name(), address);
+                for (var it = recent.descendingIterator(); it.hasNext(); ) {
+                    Attempt x = it.next();
+                    if (x.time() == found.time() && x.name().equalsIgnoreCase(name) && x.outcome().equals(REFUSED)) {
+                        found = x;
+                        break;
+                    }
+                }
+            }
+            Attempt refined = new Attempt(found.time(), found.name(), found.address(), found.outcome(), found.why(),
+                found.message(), found.newAddress(), reason, List.copyOf(mods));
+            List<Attempt> all = new ArrayList<>(recent);
+            all.set(all.lastIndexOf(found), refined);
+            recent.clear();
+            recent.addAll(all);
+            if (found.address() != null) address = found.address();
+        }
+        if (address == null) return;
+        Address a = addresses.get(address);
+        if (a != null) a.reasons.merge(reason, 1, Integer::sum);
+    }
+
     /** Whether a join as this name ever came from this address. */
     public synchronized boolean joinedFrom(String name, String address) {
         Name n = names.get(key(name));
@@ -325,6 +375,7 @@ public final class Attempts {
         m.put("disconnected", a.disconnected);
         m.put("scans", a.scans);
         m.put("flagged", flagged.getOrDefault(a.address, 0));
+        if (!a.reasons.isEmpty()) m.put("reasons", new LinkedHashMap<>(a.reasons));
         List<Count> cs = new ArrayList<>(a.names.values());
         cs.sort(Comparator.comparingLong((Count c) -> c.last).reversed());
         List<Map<String, Object>> list = new ArrayList<>();
