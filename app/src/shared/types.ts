@@ -372,9 +372,12 @@ export interface MemoryInfo {
 
 /** How long the game took to start, from its logs (ModernFix's "Game took N seconds to start"). */
 export interface StartTimeView {
-  /** latest.log's start; `version` is the installed one when the game ran after the last install. */
+  /**
+   * The last start, from the mod's newest session file or latest.log. `version` is the pack version the session
+   * ran, or, from the log, the installed one when the game ran after the last install.
+   */
   last: { seconds: number; version: string | null } | null;
-  /** The version the last update replaced, from the newest archived log before the update. */
+  /** The version the last update replaced, from its newest session file or the newest archived log before the update. */
   previous: { seconds: number; version: string } | null;
 }
 
@@ -430,6 +433,11 @@ export interface HelpState {
   memory: MemoryInfo;
   /** null when the pack isn't installed or the logs have no start time. */
   startTime: StartTimeView | null;
+  /**
+   * Where the last game was when it crashed or stopped without closing, as the pack's CosmioCraft mod noted it; null
+   * without the mod's files for that game.
+   */
+  stoppedAt: GamePlace | null;
 }
 
 export interface SavedReport {
@@ -701,16 +709,28 @@ export const CHECK_INTERVAL_S = 2;
 export type CheckLimit =
   'processor' | 'graphics' | 'processor-or-graphics' | 'computer-memory' | 'none';
 
+/**
+ * Where a check's game figures come from. mod: the pack's CosmioCraft mod sends the frame rate, the render thread's
+ * use and the Java heap (the computer still gives the graphics card and its own memory). system: the computer gives
+ * everything, the game's busiest thread and its process memory, and the frame rate is unknown. Checks from before the
+ * mod have no source: system.
+ */
+export type CheckSource = 'mod' | 'system';
+
 /** One moment of a check. Percentages run from 0 to 100; null when the computer couldn't say. */
 export interface CheckReading {
-  /** The game's busiest thread, as a share of one processor core. */
+  /** The game's busiest thread (system) or its render thread (mod), as a share of one processor core. */
   thread: number | null;
   /** The graphics card. */
   graphics: number | null;
-  /** The memory the game's process uses, in bytes. */
+  /** The memory the game's process uses (system) or its Java heap in use (mod), in bytes. */
   gameMemory: number | null;
   /** The computer's memory in use, in bytes. */
   computerMemory: number;
+  /** Frames per second over the reading's 2 s (mod only); null while frames aren't counted. */
+  fps?: number | null;
+  /** The slowest frame of those 2 s, in ms (mod only). */
+  slowestMs?: number | null;
 }
 
 /** The average and the highest of one kind of reading. */
@@ -731,6 +751,8 @@ export interface CheckResult {
   graphics: CheckStat | null;
   gameMemory: CheckStat | null;
   computerMemory: CheckStat;
+  /** The frame rate's average and its lowest 2-s reading, when the mod sent it. */
+  frames?: { average: number; lowest: number } | null;
   fix: CheckFix;
 }
 
@@ -755,6 +777,7 @@ export interface PerformanceCheck {
   /** One reading every CHECK_INTERVAL_S seconds. */
   readings: CheckReading[];
   result: CheckResult;
+  source?: CheckSource;
 }
 
 /** A check in the list of earlier ones. */
@@ -777,6 +800,7 @@ export interface CheckRecording {
   now: CheckReading | null;
   computerMemoryBytes: number;
   gameMemoryGb: number | null;
+  source: CheckSource;
 }
 
 /** Why a check couldn't start or stopped without a result. */
@@ -899,4 +923,176 @@ export type GuideState =
       groups: GuideGroup[];
       /** Whether "new" marks could be worked out: false without the release before this one. */
       marksNew: boolean;
+    };
+
+// ---------------------------------------------------------------- Game sessions
+
+// What the pack's CosmioCraft mod writes in <game>/cosmiocraft/sessions/ (src/core/game/sessions.ts reads it).
+
+/** Where the game is: loading, at the title screen (any menu outside a world), joining, in a world, or closed. */
+export type GamePhase = 'loading' | 'title-screen' | 'joining' | 'in-world' | 'clean-exit';
+
+/** Where the game was, as the mod's breadcrumb notes it. */
+export interface GamePlace {
+  phase: GamePhase;
+  /** The server's name in the server list, or "singleplayer"; null when the game didn't know it yet. */
+  where: string | null;
+  /** When the game got there, in ms since 1970; null when the file doesn't say. */
+  since: number | null;
+}
+
+/**
+ * Frame times over a session or one world. A frame counts only while a world shows, the window has the focus and no
+ * screen is open. Each figure is null when no frame was counted.
+ */
+export interface SessionFrames {
+  counted: number;
+  seconds: number;
+  fpsAverage: number | null;
+  /** 1000 / msP99: the frame rate of the slowest 1% of frames. */
+  fpsLow1: number | null;
+  fpsLow01: number | null;
+  msP50: number | null;
+  msP95: number | null;
+  msP99: number | null;
+  msP999: number | null;
+  msLongest: number | null;
+}
+
+/** The server's own tick times, as its CosmioCraft mod reported them every 5 s. */
+export interface SessionServerTick {
+  /** 0 when the server sent none (a server without the mod). */
+  reports: number;
+  msAverage: number | null;
+  /** The highest average over 100 ticks that one report gave. */
+  msAverageWorst: number | null;
+  msTickWorst: number | null;
+  /** Reports whose average was over 50 ms, the length of a tick at 20 ticks a second. */
+  reportsOver50: number;
+}
+
+/** A world joined during a session. */
+export interface SessionWorld {
+  kind: 'server' | 'singleplayer';
+  /** The server's name in the server list. */
+  name: string | null;
+  /** The server is the app's own entry in the server list. */
+  appServer: boolean;
+  /** The pack version the server's CosmioCraft mod reported. */
+  serverPack: string | null;
+  joined: number | null;
+  /** From the connect screen to the first frame with terrain; null when the join didn't finish. */
+  joinMs: number | null;
+  /** From the join to leaving, or to the session's last update. */
+  seconds: number | null;
+  frames: SessionFrames | null;
+  /** Time per dimension, longest first. */
+  dimensions: { id: string; seconds: number }[];
+  serverTick: SessionServerTick | null;
+  /** null: no Simple Voice Chat on one side, voice chat turned off, or not checked yet. */
+  voiceChat: 'connected' | 'not-connected' | null;
+}
+
+export interface SessionMemory {
+  heapUsedMbAverage: number | null;
+  heapUsedMbMax: number | null;
+  /** The most memory the game may use: what the launcher gave it. */
+  heapMaxMb: number | null;
+  gcCount: number | null;
+  gcMs: number | null;
+  /** The most garbage collection time in one 2-s interval. */
+  gcMsWorst2s: number | null;
+}
+
+/** One game run, from start to close, as the mod recorded it. */
+export interface GameSession {
+  /** "session-20261210-140305", unique in the game folder. */
+  id: string;
+  started: number;
+  /** The mod's last write: every 60 s, and at the close. */
+  updated: number | null;
+  /** Closed normally; still running; or stopped without closing (a crash, or the game was ended). */
+  end: 'clean-exit' | 'running' | 'stopped';
+  /** For a stopped session: where the game was when it stopped, when the mod's files say. */
+  stoppedAt: GamePlace | null;
+  packVersion: string | null;
+  minecraft: string | null;
+  neoForge: string | null;
+  /** Mods NeoForge loaded, Minecraft and NeoForge included. */
+  mods: number | null;
+  java: string | null;
+  /** From the start of Java to the first title screen; null until then. */
+  startupMs: number | null;
+  extras: { iris: boolean | null; shaders: boolean | null; distantHorizons: boolean | null };
+  settings: {
+    renderDistance: number | null;
+    simulationDistance: number | null;
+    maxFps: number | null;
+    vsync: boolean | null;
+  };
+  frames: SessionFrames | null;
+  memory: SessionMemory | null;
+  cpu: { processPercent: number | null; renderThreadPercent: number | null };
+  worlds: SessionWorld[];
+}
+
+/** The game's recent sessions, newest first, for the Performance page. */
+export type SessionsState =
+  | { state: 'not-installed' }
+  | {
+      state: 'ready';
+      /** Whether Minecraft runs from the pack's game folder now; unknown when the computer can't tell. */
+      game: 'running' | 'closed' | 'unknown';
+      sessions: GameSession[];
+    };
+
+/** Why the mod isn't counting frames at a moment. */
+export type NotCounted = 'not-focused' | 'screen-open' | 'no-world';
+
+/**
+ * One line of live.jsonl, which the mod writes every 2 s while the app asks for it. The frame figures cover the
+ * frames counted in those 2 s.
+ */
+export interface LiveLine {
+  at: number;
+  phase: GamePhase | null;
+  where: string | null;
+  /** Why frames aren't counted now; null while they are. */
+  notCounted: NotCounted | null;
+  frames: number;
+  fps: number | null;
+  msP99: number | null;
+  msLongest: number | null;
+  heapUsedMb: number | null;
+  heapMaxMb: number | null;
+  /** Garbage collection time in the 2 s. */
+  gcMs: number | null;
+  /** The game's share of all processors. */
+  cpuProcess: number | null;
+  /** The render thread's use of one processor core. */
+  cpuRenderThread: number | null;
+  /** The server's last reported average tick; null without one. */
+  serverTickMs: number | null;
+  dimension: string | null;
+}
+
+/** How many seconds of live lines the screens get: the newest two minutes. */
+export const LIVE_WINDOW_S = 120;
+
+/** The running game's figures as they come, for the Performance page while it is open. */
+export type LiveState =
+  | { state: 'not-installed' }
+  /** The game isn't running from the pack's game folder: nothing is asked of it. */
+  | { state: 'closed' }
+  | {
+      state: 'running';
+      /** When the app asked the game for lines, in ms since 1970. */
+      since: number;
+      /** The lines of the last LIVE_WINDOW_S seconds, oldest first; empty until the game sends one. */
+      lines: LiveLine[];
+      /**
+       * No line came within a minute of asking, and the mod's breadcrumb doesn't say a game runs: the running game
+       * has no CosmioCraft mod, as with a pack version from before it.
+       */
+      withoutMod: boolean;
     };

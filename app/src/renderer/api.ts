@@ -96,6 +96,9 @@ export const saveCheckReport = (id: string) => window.cosmio.invoke('performance
 export const showCheckReport = () => window.cosmio.invoke('performance:show-report');
 export const onPerformance = (listener: (state: PerformanceState) => void) =>
   window.cosmio.on('performance:state', listener);
+export const getSessions = () => window.cosmio.invoke('sessions:list');
+export const readLive = () => window.cosmio.invoke('live:read');
+export const stopLive = () => window.cosmio.invoke('live:stop');
 export const getGuide = () => window.cosmio.invoke('guide:get');
 export const openModPage = (slug: string) => window.cosmio.invoke('guide:open-page', slug);
 export const fixCrash = (rule: string) => window.cosmio.invoke('crash:fix', rule);

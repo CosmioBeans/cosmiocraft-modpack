@@ -10,6 +10,7 @@ import type { CrashRule } from '../help/crash-rules.ts';
 import { lastGame } from '../help/crashes.ts';
 import { gatherReport, reportFileName } from '../help/report.ts';
 import { readStartTimes } from '../help/start-time.ts';
+import { lastStop, readBreadcrumb, readSessionRecords } from '../game/sessions.ts';
 import type { Log } from '../log.ts';
 import { readInstalledPack } from '../pack/installed.ts';
 import type { SettingsStore } from '../settings.ts';
@@ -35,6 +36,9 @@ export interface HelpParts {
 }
 
 type HelpHandlers = Pick<Handlers, 'help:get' | 'help:make-report' | 'help:show-report'>;
+
+/** The mod keeps 30 session files; all of them may hold the previous version's start. */
+const KEPT_SESSIONS = 30;
 
 export function helpHandlers(parts: HelpParts): HelpHandlers {
   const { settings, log } = parts;
@@ -64,12 +68,20 @@ export function helpHandlers(parts: HelpParts): HelpHandlers {
   return {
     'help:get': async () => {
       const gameDir = await installedGameDir();
-      const [game, memory, startTime] = await Promise.all([
+      const [game, memory, sessions, breadcrumb] = await Promise.all([
         gameDir === null ? null : lastGame(gameDir, parts.now(), await parts.crashRules()),
         parts.memory.info(),
-        gameDir === null ? null : readStartTimes(gameDir),
+        gameDir === null ? [] : readSessionRecords(gameDir, KEPT_SESSIONS),
+        gameDir === null ? null : readBreadcrumb(gameDir),
       ]);
-      return { lastGame: game, memory, startTime };
+      const startTime = gameDir === null ? null : await readStartTimes(gameDir, sessions);
+      // Where a game that crashed or stopped without closing was, from the mod's files.
+      const stopped =
+        game?.state === 'crashed' ||
+        (game?.state === 'unknown' && game.reason === 'unfinished' && !game.maybeRunning)
+          ? lastStop(sessions, breadcrumb, game.at)
+          : null;
+      return { lastGame: game, memory, startTime, stoppedAt: stopped };
     },
 
     'help:make-report': () =>

@@ -23,6 +23,7 @@ import type {
   Language,
   LauncherScan,
   LeftoverView,
+  LiveState,
   MemoryInfo,
   Outcome,
   PackChanges,
@@ -37,6 +38,7 @@ import type {
   SavedReport,
   ScreenshotsState,
   ServerStatus,
+  SessionsState,
   Settings,
   TaskProgress,
   UninstallInfo,
@@ -174,6 +176,15 @@ export interface Requests {
   'performance:save-report': { args: [id: string]; result: Outcome<SavedReport> };
   /** Shows the last saved check report in the computer's file manager. */
   'performance:show-report': { args: []; result: undefined };
+  /** The game's recent sessions, from the files the pack's CosmioCraft mod writes in the game folder. */
+  'sessions:list': { args: []; result: SessionsState };
+  /**
+   * The running game's newest figures. Each call keeps the game sending them for a few seconds more; live:stop, or
+   * the game stopping, ends that sooner.
+   */
+  'live:read': { args: []; result: LiveState };
+  /** The screens no longer show the live figures. */
+  'live:stop': { args: []; result: null };
   /** The pack guide: the mods players have and the quest chapters. */
   'guide:get': { args: []; result: GuideState };
   /** Opens a mod's page, from the pack's data, in the player's browser. */
@@ -247,6 +258,9 @@ const CHANNEL_SET: Record<Channel, true> = {
   'performance:close': true,
   'performance:save-report': true,
   'performance:show-report': true,
+  'sessions:list': true,
+  'live:read': true,
+  'live:stop': true,
   'guide:get': true,
   'guide:open-page': true,
 };

@@ -4,8 +4,17 @@ import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { tempFolder } from './helpers.ts';
+import { sessionJson } from './session-fixtures.ts';
+import { parseSession } from '../src/core/game/sessions.ts';
 import { readStartTimes, startSeconds } from '../src/core/help/start-time.ts';
 import { STATE_FILE } from '../src/core/pack/installed.ts';
+
+/** A session file as the mod writes it, read. */
+function record(id: string, changes: Record<string, unknown>) {
+  const parsed = parseSession(sessionJson(id, changes), id);
+  if (parsed === null) throw new Error('Not a session');
+  return parsed;
+}
 
 // ModernFix's line, as the pack's game logs it at the title screen.
 const took = (seconds: string) =>
@@ -56,6 +65,54 @@ describe('the start times of the game folder', () => {
     expect(await readStartTimes(game)).toEqual({
       last: { seconds: 85.558, version: '1.2.1' },
       previous: { seconds: 80.25, version: '1.2.0' },
+    });
+  });
+
+  it("takes the start times from the mod's session files when they cover the runs", async () => {
+    const game = await tempFolder();
+    await mkdir(join(game, 'logs'));
+    await writeFile(
+      join(game, STATE_FILE),
+      JSON.stringify({
+        version: '1.2.1',
+        previous: '1.2.0',
+        updated: '2026-12-09T20:00:00',
+        installed: [],
+      }),
+    );
+    const latest = join(game, 'logs', 'latest.log');
+    await writeFile(latest, took('85.558'));
+    await utimes(
+      latest,
+      new Date('2026-12-10T15:11:00+01:00'),
+      new Date('2026-12-10T15:11:00+01:00'),
+    );
+    const sessions = [
+      record('session-20261210-140305', { startup_ms: 61234 }),
+      record('session-20261209-100000', {
+        startup_ms: null,
+        pack: { version: '1.2.0' },
+      }),
+      record('session-20261208-100000', { startup_ms: 70500, pack: { version: '1.2.0' } }),
+    ];
+    expect(await readStartTimes(game, sessions)).toEqual({
+      last: { seconds: 61.234, version: '1.2.1' },
+      previous: { seconds: 70.5, version: '1.2.0' },
+    });
+
+    // A newest session that didn't reach the title screen leaves the log to say it.
+    const unfinished = [record('session-20261210-140305', { startup_ms: null })];
+    expect((await readStartTimes(game, unfinished))?.last?.seconds).toBe(85.558);
+
+    // A log written long after the newest session is of a run without the mod.
+    await utimes(
+      latest,
+      new Date('2026-12-11T09:00:00+01:00'),
+      new Date('2026-12-11T09:00:00+01:00'),
+    );
+    expect((await readStartTimes(game, sessions))?.last).toEqual({
+      seconds: 85.558,
+      version: '1.2.1',
     });
   });
 

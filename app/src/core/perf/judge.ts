@@ -1,6 +1,6 @@
-// What a performance check found: which part held the frame rate back, and the change that helps. The game's frame
-// rate itself can't be read from outside the game, so the check looks at what the parts were doing instead: a part
-// that is busy all the time is the one the game waits for.
+// What a performance check found: which part held the frame rate back, and the change that helps. The frame rate
+// says how the game ran but not why, so the check looks at what the parts were doing: a part that is busy all the
+// time is the one the game waits for. The frame rate comes from the pack's CosmioCraft mod when the game has it.
 import type {
   CheckFix,
   CheckReading,
@@ -45,7 +45,9 @@ export function judge(input: JudgeInput): CheckResult | null {
     ? share(readings, (r) => (r.graphics === null ? null : r.graphics >= AT_LIMIT))
     : 0;
 
-  const stats = { thread, graphics, gameMemory, computerMemory };
+  const fps = stat(readings.map((r) => r.fps ?? null));
+  const frames = fps === null ? null : { average: fps.average, lowest: lowest(readings) };
+  const stats = { thread, graphics, gameMemory, computerMemory, frames };
   if (memoryShare >= MEMORY_SHARE) {
     return { limit: 'computer-memory', share: memoryShare, ...stats, fix: memoryFix(input) };
   }
@@ -98,6 +100,13 @@ export function stat(values: readonly (number | null)[]): CheckStat | null {
     average: read.reduce((sum, v) => sum + v, 0) / read.length,
     peak: Math.max(...read),
   };
+}
+
+/** The lowest frame rate a reading had. */
+function lowest(readings: readonly CheckReading[]): number {
+  return Math.min(
+    ...readings.flatMap((r) => (r.fps === null || r.fps === undefined ? [] : [r.fps])),
+  );
 }
 
 /** The share of readings for which `test` holds, among those it can say for (null: can't say). */

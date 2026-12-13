@@ -1,11 +1,14 @@
-// How long the game took to start, from its logs: ModernFix (in the pack) logs "Game took 85.558 seconds to start"
-// when the title screen shows, counted from the start of Java. The last start is logs/latest.log; the previous pack
-// version's is the newest archived log (logs/*.log.gz) from before the last update.
+// How long the game took to start. The pack's CosmioCraft mod notes it in each session file (startup_ms, from the
+// start of Java to the first title screen) with the pack version it ran. Without a session file, the logs say it:
+// ModernFix (in the pack) logs "Game took 85.558 seconds to start" when the title screen shows, counted the same
+// way. The last start is the newest session, or logs/latest.log; the previous pack version's is its newest session,
+// or the newest archived log (logs/*.log.gz) from before the last update.
 import { readdir, readFile, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { gunzip } from 'node:zlib';
 import { readHeadAndTail } from './crashes.ts';
+import { isSameRun, type SessionRecord } from '../game/sessions.ts';
 import { readInstallerState } from '../pack/installed.ts';
 import type { StartTimeView } from '../../shared/types.ts';
 
@@ -56,22 +59,57 @@ async function archivedStart(logs: string, before: number): Promise<number | nul
   return null;
 }
 
-/** The last start time and, when the pack was updated since, the previous version's; null without either. */
-export async function readStartTimes(gameDir: string): Promise<StartTimeView | null> {
+/** A session's start time in seconds; null when it didn't reach the title screen. */
+function sessionSeconds(record: SessionRecord | undefined): number | null {
+  const ms = record?.session.startupMs ?? null;
+  return ms === null || ms <= 0 ? null : ms / 1000;
+}
+
+/**
+ * The last start time and, when the pack was updated since, the previous version's; null without either.
+ * `sessions` are the mod's session files, newest first.
+ */
+export async function readStartTimes(
+  gameDir: string,
+  sessions: readonly SessionRecord[] = [],
+): Promise<StartTimeView | null> {
   const state = await readInstallerState(gameDir);
   const logs = join(gameDir, 'logs');
   const latestPath = join(logs, 'latest.log');
-  const latest = await readHeadAndTail(latestPath, HEAD_BYTES, 0);
   const latestTime = (await stat(latestPath).catch(() => null))?.mtimeMs ?? null;
   const updated = localTime(state?.updated ?? null);
-  const seconds = latest === null ? null : startSeconds(latest.text);
-  // latest.log is from the installed version when the game ran after the install.
-  const installed = state?.version ?? null;
-  const version =
-    updated !== null && latestTime !== null && latestTime >= updated ? installed : null;
   const previousVersion = state?.previous ?? null;
+
+  // The newest session is the last run unless the log was written well after it: a run without the mod.
+  const newest = sessions[0];
+  const fromSession =
+    newest !== undefined && (latestTime === null || isSameRun(newest, latestTime))
+      ? sessionSeconds(newest)
+      : null;
+  let seconds: number | null;
+  let version: string | null;
+  if (fromSession !== null && newest !== undefined) {
+    seconds = fromSession;
+    version = newest.session.packVersion;
+  } else {
+    const latest = await readHeadAndTail(latestPath, HEAD_BYTES, 0);
+    seconds = latest === null ? null : startSeconds(latest.text);
+    // latest.log is from the installed version when the game ran after the install.
+    const installed = state?.version ?? null;
+    version = updated !== null && latestTime !== null && latestTime >= updated ? installed : null;
+  }
+
+  const previousSession =
+    previousVersion === null
+      ? null
+      : sessionSeconds(
+          sessions.find(
+            (r) => r.session.packVersion === previousVersion && sessionSeconds(r) !== null,
+          ),
+        );
   const previousSeconds =
-    previousVersion !== null && updated !== null ? await archivedStart(logs, updated) : null;
+    previousSession ??
+    (previousVersion !== null && updated !== null ? await archivedStart(logs, updated) : null);
   if (seconds === null && previousSeconds === null) return null;
   return {
     last: seconds === null ? null : { seconds, version },

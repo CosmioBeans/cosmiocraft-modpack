@@ -34,6 +34,19 @@
   font-size: var(--size-detail);
 }
 
+/* Where the game was when it stopped, from the pack's CosmioCraft mod: a quiet line under the heading. */
+.where {
+  margin-top: -6px;
+  color: var(--text-2);
+  font-size: var(--size-detail);
+}
+
+.stoppedAt {
+  margin-top: 8px;
+  color: var(--text-2);
+  font-size: var(--size-detail);
+}
+
 .reason {
   display: flex;
   flex-direction: column;

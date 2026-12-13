@@ -154,6 +154,16 @@ export const es: Texts = {
     closed: 'Minecraft está cerrado',
     retryNow: 'Volver a intentar el cambio ahora.',
   },
+  gamePlace: {
+    loading: 'durante la carga',
+    titleScreen: 'en la pantalla de título o en un menú',
+    joining: 'al entrar a un mundo',
+    joiningServer: (server) => `al entrar a ${server}`,
+    inWorld: 'en un mundo',
+    inServer: (server) => `en un mundo de ${server}`,
+    singleplayer: 'en un mundo de un jugador',
+    closed: 'después de cerrarse normalmente',
+  },
 
   keyNames: {
     notSet: 'Sin asignar',
@@ -720,6 +730,7 @@ export const es: Texts = {
     unfinished:
       'La última sesión de juego terminó sin cerrarse: el juego se congeló y se forzó su cierre, o la computadora se apagó.',
     crashed: 'La última sesión de juego se cerró inesperadamente',
+    stoppedAt: (place) => `El juego se detuvo ${place}.`,
     today: (time) => `Hoy a las ${time}`,
     yesterday: (time) => `Ayer a las ${time}`,
     cause: {
@@ -1036,6 +1047,11 @@ export const es: Texts = {
     thread: 'Procesador (el hilo del juego con más carga)',
     graphics: 'Placa de video',
     gameMemory: 'Memoria del juego en uso',
+    renderThread: 'Procesador (el hilo de renderizado del juego)',
+    javaHeap: 'Memoria del juego en uso (heap de Java)',
+    frameRate: 'Tasa de fotogramas',
+    fps: (fps) => `${fps} FPS`,
+    fpsRange: (average, lowest) => `promedio ${average}, mínimo ${lowest}`,
     computerMemory: 'Memoria de la computadora en uso',
     notRead: 'Esta computadora no lo informa',
     waiting: 'Primera lectura en un momento',
@@ -1061,6 +1077,14 @@ export const es: Texts = {
       memory: (share) =>
         `Durante el ${share} del análisis, a la computadora le quedó poca memoria libre. En ese caso pasa memoria al disco, lo que hace que el juego se trabe.`,
       none: 'Ninguna parte se mantuvo al límite por mucho tiempo. La tasa de fotogramas la fijó el límite de fotogramas o la sincronización vertical de Opciones de gráficos, o a la computadora le sobraba capacidad.',
+      renderProcessor: (share) =>
+        `Durante el ${share} del análisis, el hilo de renderizado del juego mantuvo un núcleo del procesador ocupado por completo: el juego tuvo que esperar al procesador.`,
+      renderThreadAverage: (average) =>
+        `El hilo de renderizado del juego usó en promedio el ${average} de un núcleo del procesador.`,
+      renderProcessorOrGraphics: (share) =>
+        `Durante el ${share} del análisis, el hilo de renderizado del juego mantuvo un núcleo del procesador ocupado por completo. Esta computadora no informa el uso de su placa de video, y una placa de video exigida al máximo se ve igual desde el lado del procesador.`,
+      frameRate: (average, lowest) =>
+        `La tasa de fotogramas promedió ${average} FPS; los 2 segundos más lentos fueron a ${lowest} FPS.`,
     },
     fixLevel: {
       low: 'El nivel de gráficos Bajo reduce la distancia de renderizado a 6 chunks y desactiva las nubes, las sombras y la iluminación suave, lo que deja menos trabajo en cada fotograma.',
@@ -1111,6 +1135,57 @@ export const es: Texts = {
     earlier: 'Análisis anteriores',
     show: 'Ver',
     back: 'Atrás',
+    view: 'Mostrar',
+    views: { sessions: 'Sesiones de juego', check: 'Análisis de rendimiento' },
+    sessions: {
+      failed: 'No se pudieron leer las sesiones de juego.',
+      title: 'Sesiones recientes',
+      note: 'Los datos de fotogramas cuentan solo el tiempo en un mundo, con la ventana del juego activa y sin menús abiertos. La memoria es el heap de Java.',
+      empty:
+        'Todavía no hay sesiones de juego registradas. El mod CosmioCraft del pack registra cada sesión desde que se inicia el juego hasta que se cierra.',
+      columns: {
+        session: 'Sesión',
+        fps: 'FPS promedio',
+        low: 'FPS 1% más bajo',
+        slowest: 'Fotograma más lento',
+        memory: 'Memoria máxima',
+        join: 'Tiempo de entrada',
+        tick: 'Tick del servidor',
+      },
+      length: (hours, minutes) =>
+        hours === 0
+          ? minutes === 0
+            ? 'menos de 1 min'
+            : `${minutes} min`
+          : `${hours} h ${minutes} min`,
+      running: 'En curso',
+      stopped: (place) => `Se detuvo ${place}`,
+      stoppedUnknown: 'No se cerró normalmente',
+      ms: (ms) => `${ms} ms`,
+      seconds: (seconds) => `${seconds} s`,
+      gbOf: (used, max) => `${used} de ${max} GB`,
+      none: 'sin datos',
+    },
+    live: {
+      waiting: 'Los datos del juego empiezan cuando termina de cargar.',
+      withoutMod:
+        'El juego abierto no envía datos. Los envía el mod CosmioCraft del pack, y este juego se ejecuta sin él.',
+      slowest: (fps, ms) => `${fps} FPS, fotograma más lento ${ms} ms`,
+      ago: (time, value) => `hace ${time}: ${value}`,
+      noFrames: 'Sin fotogramas contados',
+      gameMemory: 'Memoria del juego',
+      renderThread: 'Hilo de renderizado',
+      ofCore: (percent) => `${percent} de un núcleo`,
+      processor: 'Procesador',
+      ofAll: (percent) => `${percent} de todos los núcleos`,
+      serverTick: 'Tick del servidor',
+      notCounted: {
+        'not-focused':
+          'Los fotogramas no se cuentan mientras la ventana del juego está en segundo plano.',
+        'screen-open': 'Los fotogramas no se cuentan mientras hay un menú o una pantalla abierta.',
+        'no-world': 'Los fotogramas se cuentan solo en un mundo.',
+      },
+    },
   },
 
   server: {

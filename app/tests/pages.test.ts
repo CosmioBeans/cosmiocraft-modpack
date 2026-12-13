@@ -4,6 +4,7 @@ import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import { fakeHttp, quietParts, tempFolder } from './helpers.ts';
+import { breadcrumbJson, isoTime, sessionJson, writeSessionFiles } from './session-fixtures.ts';
 import { readZip } from '../src/core/archive/zip.ts';
 import { defaultMinecraftDir, userDirs } from '../src/core/game/folders.ts';
 import type { SystemProbe } from '../src/core/game/running.ts';
@@ -138,6 +139,34 @@ describe('the Help page', () => {
     const help = await handlers['help:get']();
     expect(help.lastGame).toMatchObject({ state: 'crashed', cause: { code: 'out-of-memory' } });
     expect(help.memory).toMatchObject({ computerGb: 16, gameGb: 4, canSet: true });
+  });
+
+  it("says where a game with the pack's mod stopped, and its start time", async () => {
+    const { handlers, gameDir } = await setUp();
+    await writeFile(
+      join(gameDir, 'logs', 'latest.log'),
+      [
+        '[06Dec2026 11:00:00.000] [Render thread/ERROR] [net.minecraft.client.Minecraft/FATAL]: Unreported exception thrown!',
+        'java.lang.OutOfMemoryError: Java heap space',
+        '',
+      ].join('\n'),
+    );
+    // The mod wrote the session's file a minute before the log's last line.
+    await writeSessionFiles(gameDir, {
+      'session-20261206-103000.json': sessionJson('session-20261206-103000', {
+        ended: null,
+        updated: isoTime(Date.now() - 60_000),
+      }),
+      'breadcrumb.json': breadcrumbJson('session-20261206-103000.json', 'in world', 'CosmioCraft'),
+    });
+    const help = await handlers['help:get']();
+    expect(help.lastGame?.state).toBe('crashed');
+    expect(help.stoppedAt).toEqual({
+      phase: 'in-world',
+      where: 'CosmioCraft',
+      since: Date.parse('2026-12-10T14:04:28+01:00'),
+    });
+    expect(help.startTime).toEqual({ last: { seconds: 61.234, version: '1.2.1' }, previous: null });
   });
 
   it('has no last game when the pack is not installed', async () => {

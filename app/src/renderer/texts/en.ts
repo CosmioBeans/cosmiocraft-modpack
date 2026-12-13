@@ -159,6 +159,20 @@ export const en = {
     closed: 'Minecraft is closed',
     retryNow: 'Retry the change now.',
   },
+  /**
+   * Where the game was when it stopped, as the pack's CosmioCraft mod noted it, after "Stopped" (texts/place.ts
+   * picks one).
+   */
+  gamePlace: {
+    loading: 'while loading',
+    titleScreen: 'at the title screen or a menu',
+    joining: 'while joining a world',
+    joiningServer: (server: string) => `while joining ${server}`,
+    inWorld: 'in a world',
+    inServer: (server: string) => `in a world on ${server}`,
+    singleplayer: 'in a singleplayer world',
+    closed: 'after closing normally',
+  },
 
   /** Keys and mouse buttons, as the keys are labelled and the game's Controls screen names them. */
   keyNames: {
@@ -714,6 +728,8 @@ export const en = {
     unfinished:
       'The last game session ended without closing: the game froze and was terminated, or the computer shut down.',
     crashed: 'The last game session crashed',
+    /** From the pack's CosmioCraft mod: where the game was when it crashed or stopped (texts/place.ts). */
+    stoppedAt: (place: string) => `The game stopped ${place}.`,
     today: (time: string) => `Today at ${time}`,
     yesterday: (time: string) => `Yesterday at ${time}`,
     cause: {
@@ -1022,6 +1038,11 @@ export const en = {
     thread: "Processor (the game's busiest thread)",
     graphics: 'Graphics card',
     gameMemory: 'Game memory in use',
+    renderThread: "Processor (the game's render thread)",
+    javaHeap: 'Game memory in use (Java heap)',
+    frameRate: 'Frame rate',
+    fps: (fps: string) => `${fps} FPS`,
+    fpsRange: (average: string, lowest: string) => `average ${average}, lowest ${lowest}`,
     computerMemory: 'Computer memory in use',
     notRead: 'Not reported by this computer',
     waiting: 'First reading in a moment',
@@ -1047,6 +1068,15 @@ export const en = {
       memory: (share: string) =>
         `For ${share} of the check, the computer had little memory left. It then moves memory to the disk, which makes the game stutter.`,
       none: 'No part stayed at its limit for long. The frame rate was set by the frame rate limit or vertical sync in the Video Settings, or the computer had frames to spare.',
+      /** With the pack's CosmioCraft mod, the check reads the render thread and the frame rate. */
+      renderProcessor: (share: string) =>
+        `For ${share} of the check, the game's render thread kept a processor core fully busy: the game waited on the processor.`,
+      renderThreadAverage: (average: string) =>
+        `The game's render thread averaged ${average} of a processor core.`,
+      renderProcessorOrGraphics: (share: string) =>
+        `For ${share} of the check, the game's render thread kept a processor core fully busy. This computer does not report how busy its graphics card is, and a busy graphics card looks the same from the processor's side.`,
+      frameRate: (average: string, lowest: string) =>
+        `The frame rate averaged ${average} FPS; the slowest 2 seconds ran at ${lowest} FPS.`,
     },
     fixLevel: {
       low: 'The Low graphics level shortens the view distance to 6 chunks and turns off clouds, shadows and smooth lighting, which leaves less to do each frame.',
@@ -1100,6 +1130,60 @@ export const en = {
     earlier: 'Earlier checks',
     show: 'Show',
     back: 'Back',
+    view: 'Show',
+    views: { sessions: 'Game sessions', check: 'Performance check' },
+    /** The sessions the pack's CosmioCraft mod records in the game folder. */
+    sessions: {
+      failed: 'The game sessions could not be read.',
+      title: 'Recent sessions',
+      note: 'Frame figures count only the time in a world with the game window in focus and no menu open. Memory is the Java heap.',
+      empty:
+        "No game sessions recorded yet. The pack's CosmioCraft mod records each session from game start to exit.",
+      columns: {
+        session: 'Session',
+        fps: 'Average FPS',
+        low: '1% low FPS',
+        slowest: 'Slowest frame',
+        memory: 'Memory peak',
+        join: 'Join time',
+        tick: 'Server tick',
+      },
+      /** A session's length: under a minute, minutes, or hours and minutes. */
+      length: (hours: number, minutes: number) =>
+        hours === 0
+          ? minutes === 0
+            ? 'under 1 min'
+            : `${minutes} min`
+          : `${hours} h ${minutes} min`,
+      running: 'Running now',
+      /** A session that didn't close normally: it crashed, froze or was ended. */
+      stopped: (place: string) => `Stopped ${place}`,
+      stoppedUnknown: 'Did not close normally',
+      ms: (ms: string) => `${ms} ms`,
+      seconds: (seconds: string) => `${seconds} s`,
+      gbOf: (used: string, max: string) => `${used} of ${max} GB`,
+      none: 'none',
+    },
+    /** The running game's figures, which the pack's CosmioCraft mod sends every 2 s while this view is open. */
+    live: {
+      waiting: "The game's figures start once it has finished loading.",
+      withoutMod:
+        "The running game sends no figures. They come from the pack's CosmioCraft mod, and this game runs without it.",
+      slowest: (fps: string, ms: string) => `${fps} FPS, slowest frame ${ms} ms`,
+      ago: (time: string, value: string) => `${time} ago: ${value}`,
+      noFrames: 'No frames counted',
+      gameMemory: 'Game memory',
+      renderThread: 'Render thread',
+      ofCore: (percent: string) => `${percent} of one core`,
+      processor: 'Processor',
+      ofAll: (percent: string) => `${percent} of all cores`,
+      serverTick: 'Server tick',
+      notCounted: {
+        'not-focused': 'Frames are not counted while the game window is in the background.',
+        'screen-open': 'Frames are not counted while a menu or screen is open.',
+        'no-world': 'Frames are counted only in a world.',
+      },
+    },
   },
 
   server: {

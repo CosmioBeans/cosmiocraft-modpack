@@ -1,8 +1,11 @@
 // What the app can see of Simple Voice Chat in the game folder: whether it is installed and turned on, how the
-// microphone is activated, the push-to-talk key, and how the last game's voice connection went, from latest.log.
-// The log lines are Simple Voice Chat 2.6's own (ClientVoicechat and ClientVoicechatConnection).
-import { readFile } from 'node:fs/promises';
+// microphone is activated, the push-to-talk key, and how the last game's voice connection went. The pack's
+// CosmioCraft mod notes that per server joined in its session file (connected, or not connected 20 s after joining
+// a server with voice chat); where its newest session is the last game and says, that counts. Otherwise latest.log
+// tells, by Simple Voice Chat 2.6's own lines (ClientVoicechat and ClientVoicechatConnection).
+import { readFile, stat } from 'node:fs/promises';
 import { join } from 'node:path';
+import { isSameRun, readSessionRecords, type SessionRecord } from './sessions.ts';
 import { readHeadAndTail } from '../help/crashes.ts';
 import { listModFiles } from '../install/plan.ts';
 import type { VoiceChatView } from '../../shared/types.ts';
@@ -38,6 +41,22 @@ export function voiceConnection(log: string): VoiceChatView['last'] {
   return 'no-answer';
 }
 
+/**
+ * The last voice connection as the mod saw it in its newest session, when that session is the run latest.log is of
+ * (written at `logTime`): the app's server first, else the last server joined. null when the mod didn't say: no
+ * server joined, or one without voice chat.
+ */
+export function sessionVoice(
+  record: SessionRecord | undefined,
+  logTime: number | null,
+): VoiceChatView['last'] {
+  if (record === undefined || (logTime !== null && !isSameRun(record, logTime))) return null;
+  const servers = record.session.worlds.filter((w) => w.kind === 'server' && w.voiceChat !== null);
+  const world = servers.findLast((w) => w.appServer) ?? servers.at(-1);
+  if (world === undefined) return null;
+  return world.voiceChat === 'connected' ? 'connected' : 'no-answer';
+}
+
 export async function readVoiceChat(gameDir: string): Promise<VoiceChatView> {
   const installed = (await listModFiles(gameDir)).some((file) => VOICE_JAR.test(file));
   if (!installed) {
@@ -47,13 +66,17 @@ export async function readVoiceChat(gameDir: string): Promise<VoiceChatView> {
   const options = await readFile(join(gameDir, 'options.txt'), 'utf8').catch(() => '');
   const activation = property(settings, 'microphone_activation_type')?.toUpperCase();
   const pushToTalk = /^key_key\.push_to_talk:(\S+)\s*$/m.exec(options)?.[1] ?? null;
-  const log = await readHeadAndTail(join(gameDir, 'logs', 'latest.log'), 0, LOG_TAIL_BYTES);
+  const logPath = join(gameDir, 'logs', 'latest.log');
+  const [newest] = await readSessionRecords(gameDir, 1);
+  const logTime = (await stat(logPath).catch(() => null))?.mtimeMs ?? null;
+  const fromMod = sessionVoice(newest, logTime);
+  const log = fromMod === null ? await readHeadAndTail(logPath, 0, LOG_TAIL_BYTES) : null;
   return {
     installed: true,
     disabled: property(settings, 'disabled') === 'true',
     // Simple Voice Chat starts with push to talk.
     activation: activation === 'VOICE' ? 'voice' : 'push-to-talk',
     pushToTalk: pushToTalk === 'key.keyboard.unknown' ? null : pushToTalk,
-    last: log === null ? null : voiceConnection(log.text),
+    last: fromMod ?? (log === null ? null : voiceConnection(log.text)),
   };
 }

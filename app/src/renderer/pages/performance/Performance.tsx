@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import styles from './Performance.module.css';
 import { Readings } from './Readings.tsx';
+import { SessionsView } from './Sessions.tsx';
 import {
   closeCheck,
   getCheck,
@@ -38,12 +39,16 @@ import {
 /** While no check records, the page looks again this often: the game may start or close meanwhile. */
 const LOOK_EVERY_MS = 4000;
 
+/** The page's two views: the sessions the pack's CosmioCraft mod recorded, and the performance check. */
+type View = 'sessions' | 'check';
+
 export function Performance() {
   const t = useTexts();
   const [state, setState] = useState<PerformanceState | null>(null);
   const [failed, setFailed] = useState(false);
   // An earlier check the player opened from the list.
   const [opened, setOpened] = useState<string | null>(null);
+  const [view, setView] = useState<View>('sessions');
 
   const look = useCallback(() => {
     getPerformance().then(
@@ -123,8 +128,19 @@ export function Performance() {
   }
 
   return (
-    <Page title={t.performance.title}>
-      <ReadyView state={state} onOpen={setOpened} />
+    <Page title={t.performance.title} fit={view === 'sessions'}>
+      <div className={styles.views}>
+        <Choice
+          label={t.performance.view}
+          options={[
+            { value: 'sessions', label: t.performance.views.sessions },
+            { value: 'check', label: t.performance.views.check },
+          ]}
+          value={view}
+          onChange={setView}
+        />
+      </div>
+      {view === 'sessions' ? <SessionsView /> : <ReadyView state={state} onOpen={setOpened} />}
     </Page>
   );
 }
@@ -273,6 +289,7 @@ function RecordingView({
   const [stopping, setStopping] = useState(false);
   const total = recording.length * 60;
   const now = recording.now;
+  const mod = recording.source === 'mod';
 
   return (
     <>
@@ -287,8 +304,17 @@ function RecordingView({
       <div className={styles.now}>
         <Panel title={p.now} flush>
           <dl className="panel-rows">
+            {mod && (
+              <NowRow
+                name={p.frameRate}
+                value={now?.fps ?? null}
+                show={(v) => p.fps(String(Math.round(v)))}
+                waiting={now === null}
+                missing={p.live.noFrames}
+              />
+            )}
             <NowRow
-              name={p.thread}
+              name={mod ? p.renderThread : p.thread}
               value={now?.thread ?? null}
               show={(v) => percentText(t.locale, v)}
               waiting={now === null}
@@ -300,7 +326,7 @@ function RecordingView({
               waiting={now === null}
             />
             <NowRow
-              name={p.gameMemory}
+              name={mod ? p.javaHeap : p.gameMemory}
               value={now?.gameMemory ?? null}
               show={(v) => p.gb(gbNumber(t.locale, v))}
               waiting={now === null}
@@ -340,18 +366,25 @@ function NowRow({
   value,
   show,
   waiting,
+  missing,
 }: {
   name: string;
   value: number | null;
   show: (value: number) => string;
   waiting: boolean;
+  /** What a reading without a value says; without one, that the computer doesn't report it. */
+  missing?: string;
 }) {
   const t = useTexts();
   return (
     <div className={styles.nowRow}>
       <dt>{name}</dt>
       <dd className={value === null ? styles.nowMissing : styles.nowValue}>
-        {value !== null ? show(value) : waiting ? t.performance.waiting : t.performance.notRead}
+        {value !== null
+          ? show(value)
+          : waiting
+            ? t.performance.waiting
+            : (missing ?? t.performance.notRead)}
       </dd>
     </div>
   );
@@ -401,20 +434,29 @@ function why(t: Texts, check: PerformanceCheck): string {
   const w = t.performance.why;
   const r = check.result;
   const share = shareText(t.locale, r.share);
+  // With the pack's CosmioCraft mod, the thread is the render thread and the frame rate is known.
+  const mod = check.source === 'mod';
   const sentences: string[] = [];
+  if (r.frames !== null && r.frames !== undefined) {
+    sentences.push(
+      w.frameRate(String(Math.round(r.frames.average)), String(Math.round(r.frames.lowest))),
+    );
+  }
   switch (r.limit) {
     case 'processor':
-      sentences.push(w.processor(share));
+      sentences.push(mod ? w.renderProcessor(share) : w.processor(share));
       if (r.graphics !== null)
         sentences.push(w.graphicsAverage(percentText(t.locale, r.graphics.average)));
       break;
     case 'graphics':
       sentences.push(w.graphics(share));
-      if (r.thread !== null)
-        sentences.push(w.threadAverage(percentText(t.locale, r.thread.average)));
+      if (r.thread !== null) {
+        const average = percentText(t.locale, r.thread.average);
+        sentences.push(mod ? w.renderThreadAverage(average) : w.threadAverage(average));
+      }
       break;
     case 'processor-or-graphics':
-      sentences.push(w.processorOrGraphics(share));
+      sentences.push(mod ? w.renderProcessorOrGraphics(share) : w.processorOrGraphics(share));
       break;
     case 'computer-memory':
       sentences.push(w.memory(share));
