@@ -13,6 +13,10 @@ description='''${mod_description}'''
 # NeoForge 1.21.1 has no "server only" setting here. The mod is server-only because its main class has
 # dist = DEDICATED_SERVER and it adds no network channels and no content, so a player's game never needs it.
 
+# The login, configuration and status mixins; they apply only on a dedicated server (the config's "server" list).
+[[mixins]]
+config="${mod_id}.mixins.json"
+
 [[dependencies.${mod_id}]]
 modId="neoforge"
 type="required"
