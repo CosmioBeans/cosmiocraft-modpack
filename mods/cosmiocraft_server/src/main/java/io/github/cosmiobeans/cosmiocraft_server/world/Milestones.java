@@ -131,12 +131,14 @@ public final class Milestones {
                 .put("account", Accounts.kind(player.getUUID()))
                 .put("language", language)
                 .put("dimension", player.level().dimension().location().toString()));
+        MinecraftServer server = player.getServer();
         Instant lastLeave = records.lastLeave(player.getUUID().toString());
         if (lastLeave != null) {
-            sendSinceLine(player, records.since(lastLeave));
+            sendSinceLine(player, records.since(lastLeave).stream()
+                    .filter(item -> !quiet(server, item))
+                    .toList());
         }
         arrived(player, player.level().dimension(), now);
-        MinecraftServer server = player.getServer();
         if (server != null) {
             tools.pregen.playersChanged(server, server.getPlayerCount());
         }
@@ -204,7 +206,8 @@ public final class Milestones {
                 .put("name", name)
                 .put("uuid", player.getUUID().toString())
                 .put("first", first != null));
-        if (first != null && advancement.value().display().isPresent()) {
+        // Advancements the game itself does not announce (tab roots, announce_to_chat false) are recorded quietly.
+        if (first != null && advancement.value().display().map(DisplayInfo::shouldAnnounceChat).orElse(false)) {
             announce(language -> Translations.component(language, "first.advancement", title, name));
         }
     }
@@ -287,6 +290,16 @@ public final class Milestones {
             default -> Translations.component(language, "since.chapter",
                     chapterTitle(item.key(), item.title(), language), item.who());
         };
+    }
+
+    /** An advancement first that is recorded but not announced, so it stays out of the "since" line too. */
+    private static boolean quiet(MinecraftServer server, Since item) {
+        if (!"advancement".equals(item.kind()) || server == null) {
+            return false;
+        }
+        ResourceLocation location = ResourceLocation.tryParse(item.key());
+        AdvancementHolder holder = location == null ? null : server.getAdvancements().get(location);
+        return holder != null && !holder.value().display().map(DisplayInfo::shouldAnnounceChat).orElse(false);
     }
 
     /** The advancement's title as a component the player's game translates; the recorded text when it is gone. */
