@@ -174,7 +174,8 @@ class GameContentTest {
                     String word = words[i].replaceAll("[^\\p{L}']", "");
                     if (!word.isEmpty() && Character.isUpperCase(word.charAt(0))) {
                         assertTrue(Set.of("Moon", "Mars", "Venus", "Mercury", "Mercury's", "Earth", "Luna", "Martian",
-                                "Chamber", "Warden").contains(word), "Title Case in " + english);
+                                "Chamber", "Warden", "Blood", "Blue", "Harvest", "Super").contains(word),
+                                "Title Case in " + english);
                     }
                 }
             }
@@ -211,6 +212,10 @@ class GameContentTest {
             Set<String> requires = new HashSet<>();
             json.getAsJsonArray("requires").forEach(mod -> requires.add(mod.getAsString()));
             assertTrue(requires.containsAll(otherNamespaces(json)), file.getFileName() + " requires " + requires);
+        }
+        // The quest loot bags load everywhere, so they name only vanilla content.
+        for (Path file : jsonFiles("loot_table")) {
+            assertTrue(otherNamespaces(read(file)).isEmpty(), file.getFileName() + " names another mod's content");
         }
         // Tags take no load conditions, so every entry of another mod is optional.
         for (Path file : jsonFiles("tags")) {
@@ -259,6 +264,15 @@ class GameContentTest {
                 };
                 assertFalse(kind == Kind.ENTITY && id.startsWith("#"), "entity tags in " + file + " are not checked");
                 refs.add(new Ref(kind, id, file));
+            }
+        }
+        for (Path file : jsonFiles("loot_table")) {
+            for (JsonElement pool : read(file).getAsJsonArray("pools")) {
+                for (JsonElement entry : pool.getAsJsonObject().getAsJsonArray("entries")) {
+                    JsonObject object = entry.getAsJsonObject();
+                    assertEquals("minecraft:item", object.get("type").getAsString(), "unchecked entry type in " + file);
+                    refs.add(new Ref(Kind.ITEM, object.get("name").getAsString(), file));
+                }
             }
         }
         for (Path file : jsonFiles("northstar/fuel_type")) {

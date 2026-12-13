@@ -7,8 +7,11 @@ import com.mojang.authlib.GameProfile;
 import com.mojang.serialization.JsonOps;
 import io.github.cosmiobeans.cosmiocraft.CosmioCraft;
 import io.github.cosmiobeans.cosmiocraft.advancement.EmotePlayedTrigger;
+import io.github.cosmiobeans.cosmiocraft.advancement.LunarEventTrigger;
+import io.github.cosmiobeans.cosmiocraft.advancement.SpokeTrigger;
 import io.github.cosmiobeans.cosmiocraft.advancement.Triggers;
 import io.github.cosmiobeans.cosmiocraft.integration.Emotes;
+import io.github.cosmiobeans.cosmiocraft.integration.Speaking;
 import java.io.IOException;
 import java.io.Reader;
 import java.lang.reflect.Field;
@@ -156,6 +159,48 @@ public final class GameContentGameTests {
         helper.assertTrue(!instance.matches(0) && instance.matches(1) && instance.matches(3),
                 "players_nearby {min: 1} does not read the count");
         helper.succeed();
+    }
+
+    /**
+     * The triggers behind the quests' hidden advancements are registered and read their conditions: a chat message
+     * shares a waypoint only when Xaero's Minimap wrote it, and a lunar event condition names one event. Runs without
+     * the mods that fire them.
+     */
+    @GameTest(template = "empty")
+    public static void questTriggersReadTheirConditions(GameTestHelper helper) {
+        helper.assertTrue(Speaking.sharesWaypoint("xaero-waypoint:Base:B:10:64:-20:6:false:0:Internal-overworld")
+                && Speaking.sharesWaypoint("xaero_waypoint_add:Base:B:10:64:-20:6:false:0")
+                && !Speaking.sharesWaypoint("meet at xaero-waypoint:Base") && !Speaking.sharesWaypoint("hello"),
+                "waypoint messages are not told apart from other chat");
+        RegistryOps<JsonElement> ops = RegistryOps.create(JsonOps.INSTANCE, helper.getLevel().registryAccess());
+        Criterion<?> shared = criterion(ops,
+                "{\"trigger\": \"cosmiocraft:spoke\", \"conditions\": {\"shares_waypoint\": true}}");
+        Criterion<?> spoke = criterion(ops, "{\"trigger\": \"cosmiocraft:spoke\"}");
+        helper.assertTrue(shared.trigger() == Triggers.SPOKE.get(), "cosmiocraft:spoke is not registered");
+        SpokeTrigger.TriggerInstance waypoint = (SpokeTrigger.TriggerInstance) shared.triggerInstance();
+        SpokeTrigger.TriggerInstance any = (SpokeTrigger.TriggerInstance) spoke.triggerInstance();
+        helper.assertTrue(waypoint.matches(true) && !waypoint.matches(false) && any.matches(true) && any.matches(false),
+                "shares_waypoint is not read");
+        Criterion<?> ended = criterion(ops, "{\"trigger\": \"cosmiocraft:lunar_event_ended\","
+                + " \"conditions\": {\"lunar_event\": \"enhancedcelestials2defaultlunarevents:blood_moon\"}}");
+        helper.assertTrue(ended.trigger() == Triggers.LUNAR_EVENT_ENDED.get(),
+                "cosmiocraft:lunar_event_ended is not registered");
+        LunarEventTrigger.TriggerInstance blood = (LunarEventTrigger.TriggerInstance) ended.triggerInstance();
+        helper.assertTrue(blood.matches(id("enhancedcelestials2defaultlunarevents", "blood_moon"))
+                && !blood.matches(id("enhancedcelestials2defaultlunarevents", "super_blood_moon")),
+                "lunar_event does not name one event");
+        helper.assertTrue(criterion(ops, "{\"trigger\": \"cosmiocraft:enchanted_during_lunar_event\"}").trigger()
+                        == Triggers.ENCHANTED_DURING_LUNAR_EVENT.get()
+                && criterion(ops, "{\"trigger\": \"cosmiocraft:voice_group_joined\"}").trigger()
+                        == Triggers.VOICE_GROUP_JOINED.get()
+                && criterion(ops, "{\"trigger\": \"cosmiocraft:chunk_claimed\"}").trigger()
+                        == Triggers.CHUNK_CLAIMED.get(),
+                "a trigger id is not registered");
+        helper.succeed();
+    }
+
+    private static Criterion<?> criterion(RegistryOps<JsonElement> ops, String json) {
+        return Criterion.CODEC.parse(ops, JsonParser.parseString(json)).getOrThrow();
     }
 
     private static ServerPlayer fakePlayer(ServerLevel level, String name, BlockPos floor, int east) {

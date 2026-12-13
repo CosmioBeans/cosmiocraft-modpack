@@ -10,6 +10,13 @@
   the Martian steel suit, the abandoned bases, Luna and Martian chambers and the first When Dungeons Arise and
   L_Ender's Cataclysm structures; Exposure photos in orbit, in a lunar base and of a Warden; Delight meals on each
   body; a Biomes O' Plenty tree grown on Mars; and a hidden one for an Emotecraft emote played near another player.
+- Hidden advancements that quests use as tasks, with the mod's own triggers: a chat message or speech over Simple Voice
+  Chat (`cosmiocraft:spoke`, which also tells a Xaero's Minimap waypoint shared in chat), a voice group joined, an
+  Open Parties and Claims chunk claimed, an Enhanced Celestials lunar event lived through or enchanted under, a
+  pickaxe with Veinmine and an eye of ender placed in an End portal frame. When a repeatable FTB Quests quest that
+  needs one of the mod's advancements completes, the advancement is revoked from the party's members online, so the
+  next time counts again.
+- Four quest loot bags, `cosmiocraft:chests/quest_bag_common`, `_uncommon`, `_rare` and `_epic`, with vanilla items.
 - Brewin' and Chewin' spirits burn as Northstar rocket fuel at half of biofuel's energy, and Bountiful has decrees for
   Northstar, the Aether and Deeper and Darker. Each part loads only when the mods it uses are present.
 - Born in Chaos' common overworld monsters and its corpse fish spawn half as often, so they make up about a fifth of

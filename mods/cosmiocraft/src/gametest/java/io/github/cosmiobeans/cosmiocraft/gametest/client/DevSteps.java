@@ -16,6 +16,8 @@ import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.TreeMap;
 import java.util.UUID;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -45,7 +47,13 @@ import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.GenericMessageScreen;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.multiplayer.ServerData;
@@ -86,12 +94,20 @@ import org.slf4j.Logger;
  * chat hello :smile:                   sends a chat message
  * type :smile: hi                      opens the chat line with that text typed, unsent
  * inventory                            opens the player's inventory
+ * use                                  right-clicks, with the main hand, the block the crosshair points at (waits
+ *                                      until it points at one)
+ * use 0 0 2                            right-clicks, with the main hand, the top of the block at that offset from the
+ *                                      player's block, wherever the crosshair points
+ * slot 29                              shift-clicks that slot of the open container screen
+ * button 0                             presses that button of the open container screen (an enchanting table's
+ *                                      first offer, a stonecutter's first recipe)
  * close                                closes the open screen
  * census 128                           logs how many mobs of each kind are within 128 blocks of the player, by
  *                                      category (open singleplayer world only)
  * quit                                 closes the game
  * </pre>
- * A title, world, screen or press step that hasn't happened after 3 minutes closes the game.
+ * A title, world, screen, press or use step that hasn't happened after 3 minutes closes the game. While steps play, the
+ * game doesn't pause when its window loses the focus, so a run goes on behind other windows.
  */
 @Mod(value = CosmioCraft.MOD_ID, dist = Dist.CLIENT)
 public final class DevSteps {
@@ -147,6 +163,8 @@ public final class DevSteps {
             return;
         }
         Minecraft minecraft = Minecraft.getInstance();
+        // Only for this run: the options file keeps its own value.
+        minecraft.options.pauseOnLostFocus = false;
         long now = System.nanoTime();
         if (stepStarted == 0) {
             stepStarted = now;
@@ -229,6 +247,43 @@ public final class DevSteps {
             }
             case "close" -> {
                 minecraft.setScreen(null);
+                yield true;
+            }
+            case "use" -> {
+                if (minecraft.player == null || minecraft.gameMode == null) {
+                    yield false;
+                }
+                BlockHitResult hit;
+                if (step.length == 4) {
+                    BlockPos pos = minecraft.player.blockPosition().offset(Integer.parseInt(step[1]),
+                            Integer.parseInt(step[2]), Integer.parseInt(step[3]));
+                    hit = new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false);
+                } else {
+                    // The crosshair's target is worked out each tick only while the game runs; a teleport just
+                    // before may not have reached it yet.
+                    minecraft.gameRenderer.pick(1.0F);
+                    if (!(minecraft.hitResult instanceof BlockHitResult picked)
+                            || picked.getType() != HitResult.Type.BLOCK) {
+                        yield false;
+                    }
+                    hit = picked;
+                }
+                minecraft.gameMode.useItemOn(minecraft.player, InteractionHand.MAIN_HAND, hit);
+                yield true;
+            }
+            case "slot", "button" -> {
+                if (minecraft.player == null || minecraft.gameMode == null
+                        || !(minecraft.screen instanceof AbstractContainerScreen<?> screen)) {
+                    yield false;
+                }
+                int containerId = screen.getMenu().containerId;
+                int number = Integer.parseInt(step[1]);
+                if (name.equals("slot")) {
+                    minecraft.gameMode.handleInventoryMouseClick(containerId, number, 0, ClickType.QUICK_MOVE,
+                            minecraft.player);
+                } else {
+                    minecraft.gameMode.handleInventoryButtonClick(containerId, number);
+                }
                 yield true;
             }
             case "census" -> {

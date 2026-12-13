@@ -2,7 +2,11 @@ package io.github.cosmiobeans.cosmiocraft;
 
 import com.mojang.logging.LogUtils;
 import io.github.cosmiobeans.cosmiocraft.advancement.Triggers;
+import io.github.cosmiobeans.cosmiocraft.integration.Claims;
 import io.github.cosmiobeans.cosmiocraft.integration.Emotes;
+import io.github.cosmiobeans.cosmiocraft.integration.LunarEvents;
+import io.github.cosmiobeans.cosmiocraft.integration.QuestRepeats;
+import io.github.cosmiobeans.cosmiocraft.integration.Speaking;
 import io.github.cosmiobeans.cosmiocraft.network.Networking;
 import io.github.cosmiobeans.cosmiocraft.pack.PackIdentity;
 import io.github.cosmiobeans.cosmiocraft.spawn.SpawnModifiers;
@@ -39,6 +43,12 @@ public final class CosmioCraft {
         Triggers.register(modBus);
         SpawnModifiers.register(modBus);
         Emotes.register(modBus);
+        Speaking.register();
+        Claims.register();
+        LunarEvents.register(modBus);
+        if (ModList.get().isLoaded(QuestRepeats.MOD_ID)) {
+            QuestRepeats.register();
+        }
     }
 
     /** This side's pack version and fingerprint, worked out as the mod loads. */
