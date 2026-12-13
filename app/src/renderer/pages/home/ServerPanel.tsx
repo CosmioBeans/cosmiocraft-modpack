@@ -1,16 +1,18 @@
 import { useEffect, useState, type SubmitEvent } from 'react';
 import styles from './ServerPanel.module.css';
-import { getServerStatus, setServerAddress } from '../../api.ts';
+import { getServerStatus, getVoiceChat, setServerAddress } from '../../api.ts';
 import { useAppData } from '../../AppData.ts';
 import { Button, TextButton } from '../../design/Button.tsx';
 import { Marker, type MarkerTone } from '../../design/Marker.tsx';
 import { Panel } from '../../design/Panel.tsx';
 import { TextField } from '../../design/TextField.tsx';
 import { useTexts } from '../../texts/index.tsx';
+import { bindingName } from '../../texts/keys.ts';
 import { whenText } from '../../texts/time.ts';
+import { useKeyboardLayout } from '../../useKeyboardLayout.ts';
 import { useRequest, type Request } from '../../useRequest.ts';
 import { parseServerAddress } from '../../../shared/server-address.ts';
-import type { ServerProblem, ServerStatus } from '../../../shared/types.ts';
+import type { ServerProblem, ServerStatus, VoiceChatView } from '../../../shared/types.ts';
 
 /** How often the status is asked again while Home is open. */
 const RECHECK_MS = 60_000;
@@ -184,6 +186,8 @@ function ServerStatusView({
         <StatusLine tone={PROBLEM_TONE[answer.problem]} text={t.server.problem[answer.problem]} />
       )}
 
+      <VoiceChatLine />
+
       {(answer !== null || server.status === 'failed') && (
         <div>
           <TextButton onClick={reload} disabled={checking}>
@@ -193,6 +197,43 @@ function ServerStatusView({
       )}
     </>
   );
+}
+
+/** Simple Voice Chat as the app sees it in the game folder: on or off, the last connection, and the key. */
+function VoiceChatLine() {
+  const t = useTexts();
+  const v = t.server.voice;
+  const { language } = useAppData();
+  const layout = useKeyboardLayout();
+  const voice = useRequest(getVoiceChat);
+  if (voice.status === 'loading') return <StatusLine tone="idle" text={v.checking} />;
+  if (voice.status === 'failed') return <StatusLine tone="warning" text={v.failed} />;
+  const view = voice.value ?? null;
+  // Without the pack there is no game folder to look in.
+  if (view === null) return null;
+  if (!view.installed) return <StatusLine tone="idle" text={v.notInstalled} />;
+  if (view.disabled) return <StatusLine tone="idle" text={v.disabled} />;
+  const key =
+    view.activation === 'voice'
+      ? v.voiceActivated
+      : view.pushToTalk === null
+        ? v.noKey
+        : v.pushToTalk(bindingName(view.pushToTalk, '', language, layout));
+  return (
+    <div className={styles.voice}>
+      <StatusLine tone={voiceTone(view.last)} text={voiceText(v, view.last)} />
+      {view.last === 'no-answer' && <p className={styles.voiceNote}>{v.noAnswerHint}</p>}
+      <p className={styles.voiceNote}>{key}</p>
+    </div>
+  );
+}
+
+function voiceTone(last: VoiceChatView['last']): MarkerTone {
+  return last === 'connected' ? 'good' : last === 'no-answer' ? 'warning' : 'idle';
+}
+
+function voiceText(v: ReturnType<typeof useTexts>['server']['voice'], last: VoiceChatView['last']) {
+  return last === 'connected' ? v.connected : last === 'no-answer' ? v.noAnswer : v.notTried;
 }
 
 function StatusLine({ tone, text }: { tone: MarkerTone; text: string }) {

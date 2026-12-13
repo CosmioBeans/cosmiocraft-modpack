@@ -102,3 +102,4 @@ export const fixCrash = (rule: string) => window.cosmio.invoke('crash:fix', rule
 export const undoCrashFix = (fix: CrashFix) => window.cosmio.invoke('crash:undo', fix);
 export const prepareLog = () => window.cosmio.invoke('log:prepare');
 export const uploadLog = () => window.cosmio.invoke('log:upload');
+export const getVoiceChat = () => window.cosmio.invoke('voice:get');

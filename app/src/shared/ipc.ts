@@ -2,6 +2,7 @@
 // passes on only these, and the main process checks every argument again: the screens are never trusted.
 import type {
   CleanedLogView,
+  VoiceChatView,
   CrashFix,
   CrashFixDone,
   AppInfo,
@@ -134,6 +135,8 @@ export interface Requests {
   'graphics:set': { args: [level: GraphicsLevel]; result: Outcome<GraphicsState> };
   /** Sets the memory the launcher gives the game, in GB. */
   'memory:set': { args: [gb: number]; result: Outcome<MemoryInfo> };
+  /** Simple Voice Chat in the game folder; null when the pack isn't installed. */
+  'voice:get': { args: []; result: VoiceChatView | null };
   /** The game log, cleaned, as log:upload would send it; null when there is none. */
   'log:prepare': { args: []; result: Outcome<CleanedLogView | null> };
   /** Sends the text log:prepare showed to mclo.gs, and answers with its link. */
@@ -224,6 +227,7 @@ const CHANNEL_SET: Record<Channel, true> = {
   'uninstall:run': true,
   'graphics:set': true,
   'memory:set': true,
+  'voice:get': true,
   'log:prepare': true,
   'log:upload': true,
   'crash:fix': true,

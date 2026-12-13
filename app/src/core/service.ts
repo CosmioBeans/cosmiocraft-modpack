@@ -17,6 +17,7 @@ import { appUpdateHandlers, type AppUpdateParts } from './service/app-update.ts'
 import { controlsHandlers } from './service/controls.ts';
 import { crashFixes } from './service/crash-fix.ts';
 import { logUploadHandlers } from './service/log-upload.ts';
+import { readVoiceChat } from './game/voice-chat.ts';
 import type { CrashRule } from './help/crash-rules.ts';
 import { fixHandlers, type FixPlaces } from './service/fix.ts';
 import { createGameAccess } from './service/game.ts';
@@ -258,6 +259,11 @@ export function createService(parts: ServiceParts): Handlers {
     ...memoryRequests,
     ...crash.handlers,
     ...logUploadHandlers({ settings, http, homeDir: parts.dirs.home, log }),
+    'voice:get': async () => {
+      const { gameDir } = settings.current;
+      if (gameDir === null || (await readInstalledPack(gameDir)) === null) return null;
+      return await readVoiceChat(gameDir);
+    },
     ...graphicsHandlers(game, parts.computer, tasks, log),
     ...installHandlers({
       settings,

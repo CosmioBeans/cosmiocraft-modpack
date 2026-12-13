@@ -1119,6 +1119,21 @@ export const en = {
     maintenance: 'Under maintenance. Joining may not work until it ends.',
     restart: (when: string) => `Planned restart: ${when}`,
     day: (day: number) => `Day ${day} in the world`,
+    /** Simple Voice Chat in the game, as the app can see it from the game folder. */
+    voice: {
+      checking: 'Voice chat: checking',
+      failed: 'Voice chat: the settings could not be read.',
+      notInstalled: 'Voice chat: Simple Voice Chat is not installed.',
+      disabled: 'Voice chat: turned off in its settings.',
+      connected: 'Voice chat: connected in the last game.',
+      noAnswer: 'Voice chat: no answer from the server in the last game.',
+      noAnswerHint:
+        "This usually means the server's UDP voice port is closed. Only the server operator can open it.",
+      notTried: 'Voice chat: no connection in the last game.',
+      pushToTalk: (key: string) => `Push to talk: ${key}`,
+      noKey: 'Push to talk: no key set',
+      voiceActivated: 'Activated by voice',
+    },
   },
 };
 

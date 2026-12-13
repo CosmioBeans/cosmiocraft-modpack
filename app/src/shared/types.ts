@@ -370,6 +370,21 @@ export interface MemoryInfo {
   canSet: boolean;
 }
 
+/** Simple Voice Chat in the game folder, as the app can see it. */
+export interface VoiceChatView {
+  installed: boolean;
+  /** Turned off in the mod's own settings. */
+  disabled: boolean;
+  activation: 'push-to-talk' | 'voice' | null;
+  /** The push-to-talk key as options.txt names it ("key.keyboard.z"); null when it is not bound or not set. */
+  pushToTalk: string | null;
+  /**
+   * How the last game's voice connection went: acknowledged by the server, never answered (usually the server's
+   * UDP voice port is closed), or not tried (no server joined). Null without a game log.
+   */
+  last: 'connected' | 'no-answer' | 'not-tried' | null;
+}
+
 /** The game log, cleaned for upload (Help's "Upload log"). */
 export interface CleanedLogView {
   /** The file it came from, by name. */

@@ -87,3 +87,15 @@
   white-space: pre-line;
   overflow-wrap: anywhere;
 }
+
+.voice {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.voiceNote {
+  color: var(--text-2);
+  font-size: var(--size-detail);
+  line-height: 1.5;
+}

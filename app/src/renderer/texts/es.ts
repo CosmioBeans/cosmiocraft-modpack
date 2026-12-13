@@ -1139,5 +1139,19 @@ export const es: Texts = {
     maintenance: 'En mantenimiento. Puede que no se pueda entrar hasta que termine.',
     restart: (when) => `Reinicio previsto: ${when}`,
     day: (day) => `Día ${day} en el mundo`,
+    voice: {
+      checking: 'Chat de voz: comprobando',
+      failed: 'Chat de voz: no se pudo leer la configuración.',
+      notInstalled: 'Chat de voz: Simple Voice Chat no está instalado.',
+      disabled: 'Chat de voz: desactivado en su configuración.',
+      connected: 'Chat de voz: conectado en la última partida.',
+      noAnswer: 'Chat de voz: el servidor no respondió en la última partida.',
+      noAnswerHint:
+        'Suele indicar que el puerto UDP de voz del servidor está cerrado. Solo el operador del servidor puede abrirlo.',
+      notTried: 'Chat de voz: sin conexión en la última partida.',
+      pushToTalk: (key) => `Pulsar para hablar: ${key}`,
+      noKey: 'Pulsar para hablar: sin tecla asignada',
+      voiceActivated: 'Activado por voz',
+    },
   },
 };
