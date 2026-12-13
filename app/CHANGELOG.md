@@ -5,6 +5,30 @@ Versions of the CosmioCraft app (tags `app-vX.Y.Z`). The pack's own versions are
 
 ## [Unreleased]
 
+- Home shows the installed version, the newest release and the server's, with a planned restart, maintenance and the
+  server icon; when the server runs another published version, the app installs that one and says why. An update
+  first lists what it changes, and the previous version stays one click away.
+- Help's Check and repair compares every mod file with the release's pinned list and names the missing, changed,
+  switched-off and added files, and a NeoForge other than the pack's. The repair moves added files to a backup folder.
+  Every install runs the same check.
+- Help recognises known crashes from the pack's crash rules and offers the fix with an undo: move a hand-added jar
+  such as OptiFine to a backup folder, restore the pack's files, give the game more memory, or turn shaders off.
+  After a crash or a game that stopped without closing, a line says where the game was.
+- Help can upload the cleaned game log to mclo.gs after showing it, and shows how long the game took to start.
+- Performance: a Game sessions view lists the last 10 game sessions the pack's CosmioCraft mod recorded, side by
+  side: average and 1% low FPS, slowest frame, memory peak, join time and server tick, with sessions that stopped
+  without closing and where. While the game runs, a Now panel shows the frame rate of the last two minutes, memory,
+  processor and server tick. With the mod in the game, a check also records the frame rate and reads the render
+  thread and Java heap from the game.
+- The server panel shows the voice chat state and the push-to-talk key, and What's new shows the whole release note.
+- Every install, update, repair and way back copies the release data into the game folder for the pack's
+  CosmioCraft mod.
+- A release that can't be used says why, downloads resume where they stopped, long jobs keep going from page to
+  page, and the app asks before closing during one or changing the game while Minecraft may be running.
+- The app finds the pack where it is already installed, and checks another launcher's NeoForge.
+- The app's own update shows as it goes, with Check now. Problem reports hide the player's name everywhere.
+- A text a language lacks shows in English.
+
 ## [0.4.0] - 2026-12-09
 
 - Pack guide: a quest chapter opens to its quests in the book's order, each with its text, what it asks for, whether

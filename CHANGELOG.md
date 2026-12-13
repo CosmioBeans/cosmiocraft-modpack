@@ -5,6 +5,52 @@ it applies to a modpack: a new major version for a change that needs a new world
 new Minecraft version), a minor version for added or removed mods and quests, and a patch version for fixes and
 updated mod versions.
 
+## [Unreleased]
+
+### For players
+
+- The quest book is in the pack's twelve languages: English, Spanish, German, French, Italian, Polish, Brazilian
+  Portuguese (also shown for European Portuguese), Turkish, Russian, Japanese, Korean and Simplified Chinese. A text a
+  language lacks shows in English.
+- A new chapter, Neighbors, in the Home life group: shops, mail, presents and waypoints shared between bases.
+- A new chapter, Common works: repeatable hand-ins, each with a 30-minute wait, that add to goals the whole server
+  shares (brass casings, titanium, meals, holystone and echo logs). The server announces each threshold reached.
+- The English quest book never addresses the reader, and its names and facts match the game: Veinmine, the Oretoise,
+  the Flamarang, the Package Frogport, the Soul Forge, the Axe of a Thousand Metals, four Aether dungeons, corundum
+  for bending beacon beams, the seed pouch's 3 by 3 planting, and more. Sentences split across lines are joined.
+  Every language carries the corrections.
+- Releases carry the pack's crash rules (`pack/crash-rules.json`, from `pack/crash-rules.toml`), which the
+  CosmioCraft app's Help page uses to recognise known crashes and offer their fix.
+
+### For servers
+
+- The dashboard has a World page in place of Backups: the world's name, seed, spawn, version, difficulty and size by
+  dimension, and its game rules, changed ones first. Backups are labelled by world, a keep mark protects one from
+  pruning, and a backup of this world restores while no one is online, after the current world is backed up. A new
+  world (same seed by default) is checked for snowy, icy, savanna and beach biomes at spawn before it is kept.
+  Chunky pregeneration runs per dimension from the page.
+- A Server page: the server list message with a preview, the server icon (64 by 64 PNG), the dashboard's own
+  certificate authority with a certificate that renews itself for every address (a `tls.p12` still takes its place),
+  where the history the pages show starts, and the signed-in sessions. A restart can be planned there for a set time,
+  from one minute to seven days ahead.
+- Health shows tick time by dimension, a chart per dimension, memory and processor on one line, and a 10-second
+  tracking run that names the entities and block entities that cost the most and where they are.
+- Players has an Addresses view: the names and addresses from connection attempts, one sentence per attempt, address
+  bans and unbans (IPv4), and the game's ban lists. Needs attention shows a login under a known name from a new
+  address, and Add to whitelist shows the attempt's address and account type. Quest chapter titles follow the
+  page's language.
+- With CosmioCraft server tools on the server, the dashboard reads its files. Health shows tick times, chunks,
+  entities and players by dimension. The logbook shows refusals with the reason and the mods that differ, logins held
+  for approval with an Approve button, first arrivals and advancements, chapters, Common works thresholds, lag by
+  dimension and pregeneration progress. Players shows Common works and the server's records, and a planned restart
+  shows players a title 10, 5 and 1 minutes before.
+- The logbook keeps runs that cross midnight together, says when a run ended without the game stopping, and records
+  the dashboard's own actions. Refusals read neutrally and name the address they came from.
+- The server scripts hold an update lock the dashboard reads, and keep the pack version in the server list message
+  current at each update.
+- The installer caps the dashboard's Java heap at 256 MB.
+- A dashboard text not yet translated shows in English.
+
 ## [1.2.1] - 2026-12-09
 
 A line on what each key does, and a fix for the dashboard's sign-in page. The mods and the quest book are the
