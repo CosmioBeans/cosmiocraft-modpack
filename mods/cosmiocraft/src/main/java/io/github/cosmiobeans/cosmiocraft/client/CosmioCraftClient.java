@@ -2,14 +2,24 @@ package io.github.cosmiobeans.cosmiocraft.client;
 
 import com.mojang.logging.LogUtils;
 import io.github.cosmiobeans.cosmiocraft.CosmioCraft;
-import java.lang.management.ManagementFactory;
-import net.minecraft.client.gui.screens.TitleScreen;
+import io.github.cosmiobeans.cosmiocraft.client.refusal.RefusalScreens;
+import io.github.cosmiobeans.cosmiocraft.client.session.SessionRecorder;
+import io.github.cosmiobeans.cosmiocraft.client.title.TitleServerLine;
+import io.github.cosmiobeans.cosmiocraft.crash.CrashSection;
+import io.github.cosmiobeans.cosmiocraft.integration.Extras;
+import io.github.cosmiobeans.cosmiocraft.network.ClientReceiver;
+import io.github.cosmiobeans.cosmiocraft.network.Networking;
+import io.github.cosmiobeans.cosmiocraft.network.PackPayload;
+import io.github.cosmiobeans.cosmiocraft.network.ServerTickPayload;
+import io.github.cosmiobeans.cosmiocraft.pack.PackIdentity;
+import java.nio.file.Path;
+import java.util.Map;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.CrashReportCallables;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
-import net.neoforged.neoforge.client.event.ScreenEvent;
-import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.fml.loading.FMLPaths;
 import org.slf4j.Logger;
 
 /**
@@ -19,18 +29,26 @@ import org.slf4j.Logger;
 @Mod(value = CosmioCraft.MOD_ID, dist = Dist.CLIENT)
 public final class CosmioCraftClient {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static boolean titleScreenSeen;
 
     public CosmioCraftClient(IEventBus modBus, ModContainer container) {
-        NeoForge.EVENT_BUS.addListener(CosmioCraftClient::onScreenOpening);
-        LOGGER.info("CosmioCraft client part loaded");
-    }
+        SessionRecorder recorder = SessionRecorder.start();
+        Networking.setClientReceiver(new ClientReceiver() {
+            @Override
+            public void onPack(PackPayload payload) {
+                recorder.onPack(payload);
+            }
 
-    private static void onScreenOpening(ScreenEvent.Opening event) {
-        if (!titleScreenSeen && event.getNewScreen() instanceof TitleScreen) {
-            titleScreenSeen = true;
-            LOGGER.info("CosmioCraft: title screen reached {} ms after the game started",
-                    ManagementFactory.getRuntimeMXBean().getUptime());
-        }
+            @Override
+            public void onServerTick(ServerTickPayload payload) {
+                recorder.onServerTick(payload);
+            }
+        });
+        RefusalScreens.register();
+        TitleServerLine.register();
+        VoiceChatHint.register();
+        Map<String, Path> loadedFiles = PackIdentity.loadedModFiles();
+        CrashReportCallables.registerCrashCallable("CosmioCraft", () -> CrashSection.text(FMLPaths.GAMEDIR.get(),
+                FMLPaths.MODSDIR.get(), loadedFiles, CosmioCraft.identity(), Extras::shadersOn, recorder.phaseText()));
+        LOGGER.info("CosmioCraft client part loaded");
     }
 }
