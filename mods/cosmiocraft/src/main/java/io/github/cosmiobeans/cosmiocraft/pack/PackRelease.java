@@ -21,7 +21,7 @@ import java.util.regex.Pattern;
  * two files in the same place in the game folder ({@code <game folder>/cosmiocraft/release/pack/}).
  *
  * @param version   release.json's "version" ("1.2.1", or "dev" for a test build); empty when release.json is missing
- * @param bothMods  every mods.json entry with status "included" and side "both"
+ * @param bothMods  every mods.json entry of type mod with status "included" and side "both"
  * @param fileSizes the size mods.json pins for every file it names, whatever its side and status
  */
 public record PackRelease(Optional<String> version, List<PackMod> bothMods, Map<String, Long> fileSizes) {
@@ -66,7 +66,10 @@ public record PackRelease(Optional<String> version, List<PackMod> bothMods, Map<
         return sizes;
     }
 
-    /** The "both" entries of a mods.json object. Entries with a bad slug, file name, SHA-512 or size are skipped. */
+    /**
+     * The "both" mods of a mods.json object. Other types (gun packs) and entries with a bad slug, file name, SHA-512 or
+     * size are skipped.
+     */
     static List<PackMod> bothMods(JsonObject manifest) {
         List<PackMod> both = new ArrayList<>();
         JsonElement list = manifest.get("mods");
@@ -78,6 +81,10 @@ public record PackRelease(Optional<String> version, List<PackMod> bothMods, Map<
                 continue;
             }
             if (!"included".equals(string(mod, "status").orElse("")) || !"both".equals(string(mod, "side").orElse(""))) {
+                continue;
+            }
+            // Gun packs and other files that aren't mods ("type") aren't loaded as mods, so they can't be compared.
+            if (!"mod".equals(string(mod, "type").orElse("mod"))) {
                 continue;
             }
             Optional<String> slug = string(mod, "slug").filter(s -> !s.isBlank());

@@ -68,7 +68,12 @@ sourceSets {
 }
 
 neoForge {
-    version = project.property('neo_version')
+    enable {
+        version = project.property('neo_version')
+        // -Pbinary_minecraft=true runs the original game classes instead of recompiled ones. Other mods' mixins that
+        // target lambdas (Accessories, for one) only find them there, so runClientPack needs it.
+        disableRecompilation = project.findProperty('binary_minecraft') == 'true'
+    }
     validateAccessTransformers = true
 
     parchment {
@@ -108,6 +113,13 @@ neoForge {
                 client()
                 gameDirectory = project.file('run/client')
                 programArguments.addAll('--quickPlayMultiplayer', '127.0.0.1:25590')
+            }
+            // The game with the pack's own mods: scripts/fill-pack-client.py fills run/pack-client first (see the
+            // README), so a run with DevSteps can check how the pack looks. Runs with -Pbinary_minecraft=true.
+            clientPack {
+                client()
+                gameDirectory = project.file('run/pack-client')
+                jvmArguments.addAll('-Xms2G', '-Xmx6G')
             }
         }
         configureEach {

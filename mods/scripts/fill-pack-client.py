@@ -1,0 +1,208 @@
+"""Fills cosmiocraft/run/pack-client with the CosmioCraft pack's player set, the way the app installs it, for
+gradlew -Pbinary_minecraft=true :cosmiocraft:runClientPack.
+
+    python scripts/fill-pack-client.py [--pack <folder>] [--extras iris,ok-zoomer] [--without slug,slug]
+                                       [--steps steps.txt]
+
+- mods/: every pack/mods.json entry of type mod for the client or both sides that is included, plus the chosen
+  optional extras and the included entries that come with them (whose requires names a chosen extra). Jars come from
+  the pack's downloads folder (tools/check-mods.py there fills it). --without leaves entries out, to find which mod
+  causes something.
+- options.txt: the pack's key layout (key_<name>:<key>[:<MODIFIER>]) and options version; other lines stay.
+- config/: the client values of pack/settings.json, written into their TOML, JSON and plain files (made when
+  missing). A JSON file is written again with two spaces per level, so its spacing can change; its values don't.
+- cosmiocraft-dev-steps.txt: a copy of --steps, which DevSteps plays; removed when --steps is not given.
+
+The pack is --pack, else COSMIOCRAFT_PACK, else cosmiocraft-modpack beside this repository. The game's own folders
+(saves, screenshots, logs) stay as they are.
+"""
+import json
+import os
+import re
+import shutil
+import sys
+import zipfile
+
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+RUN = os.path.join(REPO, "cosmiocraft", "run", "pack-client")
+GAMETEST = b"net/neoforged/neoforge/gametest/GameTestHolder"
+
+
+def parse_args():
+    options = {"pack": os.environ.get("COSMIOCRAFT_PACK") or os.path.join(os.path.dirname(REPO), "cosmiocraft-modpack"),
+               "extras": set(), "without": set(), "steps": None}
+    rest = sys.argv[1:]
+    while rest:
+        flag = rest.pop(0)
+        if flag in ("--extras", "--without") and rest:
+            options[flag[2:]] = {slug for slug in rest.pop(0).split(",") if slug}
+        elif flag in ("--pack", "--steps") and rest:
+            options[flag[2:]] = rest.pop(0)
+        else:
+            sys.exit(f"unknown option or missing value: {flag}\n{__doc__}")
+    return options
+
+
+def player_set(mods, extras):
+    optional = {m["slug"] for m in mods if m["status"] == "optional"}
+    chosen = []
+    for m in mods:
+        if m.get("type", "mod") != "mod" or m["side"] not in ("client", "both"):
+            continue
+        if m["status"] == "optional" and m["slug"] in extras:
+            chosen.append(m)
+        elif m["status"] == "included":
+            needs = [slug for slug in m.get("requires", []) if slug in optional]
+            if all(slug in extras for slug in needs):
+                chosen.append(m)
+    return chosen
+
+
+def own_mod_ids(jar):
+    """The mod ids a jar declares: only its [[mods]] blocks, since [[dependencies.*]] blocks name other mods."""
+    ids = set()
+    with zipfile.ZipFile(jar) as z:
+        for name in z.namelist():
+            if name.endswith("neoforge.mods.toml"):
+                text = z.read(name).decode("utf-8", "replace")
+                for block in re.split(r"(?m)^\s*\[\[", text)[1:]:
+                    if block.startswith("mods]]"):
+                        ids.update(re.findall(r'modId\s*=\s*"([^"]+)"', block)[:1])
+    return ids
+
+
+def write_mods(pack, chosen):
+    folder = os.path.join(RUN, "mods")
+    os.makedirs(folder, exist_ok=True)
+    for name in os.listdir(folder):
+        if name.endswith(".jar"):
+            os.remove(os.path.join(folder, name))
+    sources = []
+    for m in chosen:
+        src = os.path.join(pack, "downloads", m["filename"])
+        if not os.path.isfile(src):
+            sys.exit(f"missing {src}: run tools/check-mods.py in the pack first")
+        sources.append((m["slug"], src))
+    ids = set()
+    for _, src in sources:
+        ids |= own_mod_ids(src)
+    stripped = []
+    for slug, src in sources:
+        # A development game always scans @GameTestHolder classes, and a mod's tests for an integration with a mod
+        # the pack lacks crash it. A real game never loads them, so the copies here leave those out.
+        with zipfile.ZipFile(src) as zin:
+            tests = [n for n in zin.namelist() if n.endswith(".class")
+                     and (hit := re.search(r"/integration/([a-z0-9_]+)/", n)) and hit.group(1) not in ids
+                     and GAMETEST in zin.read(n)]
+            if not tests:
+                shutil.copy2(src, folder)
+                continue
+            with zipfile.ZipFile(os.path.join(folder, os.path.basename(src)), "w", zipfile.ZIP_DEFLATED) as zout:
+                for item in zin.infolist():
+                    if item.filename not in tests:
+                        zout.writestr(item, zin.read(item.filename))
+            stripped.append(f"{slug} ({', '.join(os.path.basename(t)[:-6] for t in tests)})")
+    print(f"mods: {len(sources)} jars; GameTest classes left out of: {', '.join(stripped) or 'none'}")
+
+
+def write_options(keybinds):
+    path = os.path.join(RUN, "options.txt")
+    lines = open(path, encoding="utf-8").read().splitlines() if os.path.isfile(path) else []
+    out = [f"version:{keybinds['options_version']}"]
+    out += [line for line in lines if not line.startswith("key_") and not line.startswith("version:")]
+    for key in keybinds["keys"]:
+        out.append(f"key_{key['name']}:{key['key']}" + (f":{key['modifier']}" if key.get("modifier") else ""))
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write("\n".join(out) + "\n")
+    print(f"options.txt: {len(keybinds['keys'])} keys")
+
+
+def set_toml(path, section, key, value):
+    lines = open(path, encoding="utf-8").read().splitlines() if os.path.isfile(path) else []
+    start = 0
+    if section:
+        header = next((i for i, line in enumerate(lines) if line.strip() == f"[{section}]"), None)
+        if header is None:
+            lines += ["", f"[{section}]", f"{key} = {value}"]
+            start = None
+        else:
+            start = header + 1
+    if start is not None:
+        end = next((i for i in range(start, len(lines)) if lines[i].strip().startswith("[")), len(lines))
+        pattern = re.compile(rf"^\s*{re.escape(key)}\s*=")
+        for i in range(start, end):
+            if pattern.match(lines[i]):
+                lines[i] = re.sub(r"=.*$", f"= {value}", lines[i], count=1)
+                break
+        else:
+            lines.insert(end, f"{key} = {value}")
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write("\n".join(lines) + "\n")
+
+
+def set_json(path, names, value):
+    root = json.load(open(path, encoding="utf-8")) if os.path.isfile(path) else {}
+    node = root
+    for name in names[:-1]:
+        node = node.setdefault(name, {})
+    node[names[-1]] = json.loads(value)
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write(json.dumps(root, indent=2, ensure_ascii=False) + "\n")
+
+
+def set_line(path, key, separator, value):
+    """The value on the key's last line, keeping its indent and separator, or key + separator + value at the end."""
+    lines = open(path, encoding="utf-8").read().splitlines() if os.path.isfile(path) else []
+    pattern = re.compile(rf"^([ \t]*{re.escape(key)}[ \t]*[:=][ \t]*)")
+    for i in range(len(lines) - 1, -1, -1):
+        found = pattern.match(lines[i])
+        if found:
+            lines[i] = found.group(1) + value
+            break
+    else:
+        lines.append(key + separator + value)
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write("\n".join(lines) + "\n")
+
+
+def write_settings(settings):
+    other = settings.get("client_other", [])
+    for s in settings["client"] + other:
+        path = os.path.join(RUN, s["file"])
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        if s.get("format") == "json":
+            set_json(path, s["path"], s["value"])
+        elif s.get("format") == "lines":
+            set_line(path, s["key"], s["separator"], s["value"])
+        else:
+            set_toml(path, s.get("section", ""), s["key"], s["value"])
+    print(f"settings: {len(settings['client'])} TOML values, {len(other)} others")
+
+
+def main():
+    options = parse_args()
+    pack = options["pack"]
+
+    def load(name):
+        with open(os.path.join(pack, "pack", name), encoding="utf-8") as f:
+            return json.load(f)
+
+    if not os.path.isfile(os.path.join(pack, "pack", "mods.json")):
+        sys.exit(f"no pack/mods.json in {pack}: pass --pack or set COSMIOCRAFT_PACK")
+    mods = load("mods.json")["mods"]
+    unknown = (options["extras"] | options["without"]) - {m["slug"] for m in mods}
+    if unknown:
+        sys.exit(f"not in pack/mods.json: {', '.join(sorted(unknown))}")
+    os.makedirs(RUN, exist_ok=True)
+    write_mods(pack, [m for m in player_set(mods, options["extras"]) if m["slug"] not in options["without"]])
+    write_options(load("keybinds.json"))
+    write_settings(load("settings.json"))
+    target = os.path.join(RUN, "cosmiocraft-dev-steps.txt")
+    if options["steps"]:
+        shutil.copyfile(options["steps"], target)
+    elif os.path.isfile(target):
+        os.remove(target)
+
+
+if __name__ == "__main__":
+    main()

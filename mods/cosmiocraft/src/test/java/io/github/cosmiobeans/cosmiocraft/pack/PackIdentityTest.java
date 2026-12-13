@@ -34,10 +34,11 @@ class PackIdentityTest {
                   {"slug": "beta", "filename": "beta-2.0.jar", "sha512": "%s", "size": 5, "side": "both", "status": "included"},
                   {"slug": "gamma", "filename": "gamma.jar", "sha512": "%s", "size": 1, "side": "client", "status": "included"},
                   {"slug": "delta", "filename": "delta.jar", "sha512": "%s", "size": 1, "side": "both", "status": "proposed"},
+                  {"slug": "guns", "type": "gunpack", "filename": "guns.jar", "sha512": "%s", "size": 1, "side": "both", "status": "included"},
                   {"slug": "broken", "filename": "../broken.jar", "sha512": "%s", "size": 1, "side": "both", "status": "included"},
                   {"slug": "short", "filename": "short.jar", "sha512": "abc", "size": 1, "side": "both", "status": "included"}
                 ]}
-                """.formatted(SHA_A, SHA_B, SHA_A, SHA_A, SHA_A), StandardCharsets.UTF_8);
+                """.formatted(SHA_A, SHA_B, SHA_A, SHA_A, SHA_A, SHA_A), StandardCharsets.UTF_8);
     }
 
     private Path jar(String name, String content) throws IOException {

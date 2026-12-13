@@ -13,6 +13,14 @@ import io.github.cosmiobeans.cosmiocraft.network.Networking;
 import io.github.cosmiobeans.cosmiocraft.network.PackPayload;
 import io.github.cosmiobeans.cosmiocraft.refusal.RefusalFacts;
 import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.TreeMap;
+import java.util.UUID;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobCategory;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -35,7 +43,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.GenericMessageScreen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.multiplayer.ServerData;
@@ -52,7 +62,7 @@ import org.slf4j.Logger;
 
 /**
  * Development only (the gametest source set never ships): plays a list of steps in a development game, so a run can be
- * checked without anyone at the keyboard. It does nothing unless the game folder (run/client) has
+ * checked without anyone at the keyboard. It does nothing unless the game folder (run/client, run/pack-client) has
  * {@code cosmiocraft-dev-steps.txt}, one step per line:
  * <pre>
  * server CosmioCraft 127.0.0.1:25592   adds or updates that entry of the server list (done at start)
@@ -70,6 +80,15 @@ import org.slf4j.Logger;
  * listen 25592                         lets the open singleplayer world take players on 127.0.0.1:25592, without
  *                                      sign-in checks and without announcing it on the network
  * disconnect                           leaves the world, as the pause menu does
+ * window 1280 720                      sets the window's size (not fullscreen)
+ * guiscale 3                           sets the GUI scale (0 is Auto)
+ * command time set night               runs a command as the player (no slash)
+ * chat hello :smile:                   sends a chat message
+ * type :smile: hi                      opens the chat line with that text typed, unsent
+ * inventory                            opens the player's inventory
+ * close                                closes the open screen
+ * census 128                           logs how many mobs of each kind are within 128 blocks of the player, by
+ *                                      category (open singleplayer world only)
  * quit                                 closes the game
  * </pre>
  * A title, world, screen or press step that hasn't happened after 3 minutes closes the game.
@@ -170,6 +189,52 @@ public final class DevSteps {
                 disconnect(minecraft);
                 yield true;
             }
+            case "window" -> {
+                if (minecraft.getWindow().isFullscreen()) {
+                    minecraft.getWindow().toggleFullScreen();
+                }
+                GLFW.glfwSetWindowSize(minecraft.getWindow().getWindow(), Integer.parseInt(step[1]), Integer.parseInt(step[2]));
+                yield true;
+            }
+            case "guiscale" -> {
+                minecraft.options.guiScale().set(Integer.parseInt(step[1]));
+                minecraft.resizeDisplay();
+                yield true;
+            }
+            case "command", "chat" -> {
+                if (minecraft.player == null) {
+                    yield false;
+                }
+                String text = rest(step);
+                if (name.equals("command")) {
+                    minecraft.player.connection.sendCommand(text);
+                } else {
+                    minecraft.player.connection.sendChat(text);
+                }
+                yield true;
+            }
+            case "type" -> {
+                if (minecraft.player == null) {
+                    yield false;
+                }
+                minecraft.setScreen(new ChatScreen(rest(step)));
+                yield true;
+            }
+            case "inventory" -> {
+                if (minecraft.player == null) {
+                    yield false;
+                }
+                minecraft.setScreen(new InventoryScreen(minecraft.player));
+                yield true;
+            }
+            case "close" -> {
+                minecraft.setScreen(null);
+                yield true;
+            }
+            case "census" -> {
+                census(minecraft, step.length > 1 ? Integer.parseInt(step[1]) : 128);
+                yield true;
+            }
             case "quit" -> {
                 minecraft.stop();
                 yield true;
@@ -188,6 +253,35 @@ public final class DevSteps {
             next = steps.size();
             minecraft.stop();
         }
+    }
+
+    /** Logs the mobs within {@code radius} blocks of the player, counted by category and kind, on the server thread. */
+    private static void census(Minecraft minecraft, int radius) {
+        IntegratedServer server = minecraft.getSingleplayerServer();
+        if (server == null || minecraft.player == null) {
+            LOGGER.error("DevSteps: census needs an open singleplayer world");
+            return;
+        }
+        UUID id = minecraft.player.getUUID();
+        server.execute(() -> {
+            ServerPlayer player = server.getPlayerList().getPlayer(id);
+            if (player == null) {
+                return;
+            }
+            Map<MobCategory, Map<String, Integer>> counts = new EnumMap<>(MobCategory.class);
+            for (Entity entity : player.serverLevel().getEntities((Entity) null, player.getBoundingBox().inflate(radius),
+                    entity -> entity instanceof Mob)) {
+                counts.computeIfAbsent(entity.getType().getCategory(), category -> new TreeMap<>())
+                        .merge(BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString(), 1, Integer::sum);
+            }
+            counts.forEach((category, kinds) -> LOGGER.info("DevSteps: census {} {}: {}", category,
+                    kinds.values().stream().mapToInt(Integer::intValue).sum(), kinds));
+        });
+    }
+
+    /** The step's words after its name, joined by spaces. */
+    private static String rest(String[] step) {
+        return String.join(" ", java.util.Arrays.copyOfRange(step, 1, step.length));
     }
 
     private static double seconds(String[] step) {
