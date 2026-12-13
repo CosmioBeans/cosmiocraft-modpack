@@ -222,6 +222,9 @@ export function createPackSource({
     }
   }
 
+  /** A cached copy with everything this app reads from a release. */
+  const isComplete = (data: PackData) => data.quests !== null && data.crashRules !== null;
+
   async function loadOnce(release: PackReleaseRef, options: LoadOptions): Promise<PackData> {
     // The version names a folder, so it must be a plain name.
     if (!PACK_TAG.test(`v${release.version}`) || !isSafeFileName(release.version)) {
@@ -229,9 +232,9 @@ export function createPackSource({
     }
     const folder = join(cacheDir, release.version);
     const cached = await tryCached(folder, release.zipSha256);
-    if (cached !== null && cached.quests !== null) return cached;
-    // A cache an older app made has no quest chapters: the release is read again for them, and the cached copy
-    // still serves if it can't be.
+    if (cached !== null && isComplete(cached)) return cached;
+    // A cache an older app made has no quest chapters or crash rules: the release is read again for them, and the
+    // cached copy still serves if it can't be.
     if (cached !== null) {
       try {
         return await download(release, folder, options, true);

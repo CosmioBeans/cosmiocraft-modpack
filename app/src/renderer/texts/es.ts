@@ -796,6 +796,26 @@ export const es: Texts = {
     tools: 'Herramientas',
     repairHint:
       'Revisar y reparar, acá abajo, restaura cualquier archivo del pack que falte o esté dañado.',
+    rule: {
+      jars: 'Archivos',
+      moveJars: (n) =>
+        plural(
+          n,
+          'Mover a una carpeta de respaldo',
+          `Mover ${n} archivos a una carpeta de respaldo`,
+        ),
+      shadersOff: 'Apagar los shaders',
+      shadersAreOff: 'Los shaders están apagados.',
+      moved: (n, folder) =>
+        plural(
+          n,
+          `1 archivo movido a backups/${folder} en la carpeta del juego.`,
+          `${n} archivos movidos a backups/${folder} en la carpeta del juego.`,
+        ),
+      restored: 'Los archivos del pack están restaurados.',
+      undo: 'Deshacer',
+      undone: 'El cambio se deshizo.',
+    },
     repair: {
       heading: 'Revisar y reparar',
       about:

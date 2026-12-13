@@ -33,7 +33,7 @@
 //   Cancel: "Annulla" (Microsoft's word), and Undo: "Ripristina", which reads as "revert" next to Salva or Applica.
 //   Progress and busy texts are nouns ("Download di Java 21", "Salvataggio"), as Italian software writes them.
 //   Sizes: "12 MB", "2 GB", with a normal space.
-import type { Texts } from './en.ts';
+import type { Texts, Translation } from './en.ts';
 
 const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
 const list = (names: string[]) => new Intl.ListFormat('it', { type: 'conjunction' }).format(names);
@@ -57,7 +57,7 @@ const launcher: Texts['launcher'] = {
   other: 'il launcher',
 };
 
-export const it: Texts = {
+export const it: Translation = {
   languageName: 'Italiano',
   locale: 'it',
   startFailed: "Non è stato possibile avviare CosmioCraft. Chiudere l'app e riaprirla.",

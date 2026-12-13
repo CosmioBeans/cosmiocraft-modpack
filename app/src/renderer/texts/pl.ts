@@ -31,7 +31,7 @@
 //   chunks: chunki (Minecraft); quest: zadanie; quest book: księga zadań; quest chapter: rozdział
 //   No gendered past tense about the player ("Klawisze różnią się od układu paczki", not "Zmieniłeś").
 //   Counts: whole sentences per one/few/many form; "Pliki: 3 z 10" style where a sentence gets awkward.
-import type { Texts } from './en.ts';
+import type { Texts, Translation } from './en.ts';
 
 const rules = new Intl.PluralRules('pl');
 /** The form for n: one (1), few (2-4, 22-24), many (0, 5-21, 25). */
@@ -50,7 +50,7 @@ const launcher: Texts['launcher'] = {
   other: 'launcher',
 };
 
-export const pl: Texts = {
+export const pl: Translation = {
   languageName: 'Polski',
   locale: 'pl',
   startFailed:

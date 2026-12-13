@@ -24,7 +24,7 @@
 //   pages, used word for word inside sentences as «Главная», «Управление», «Дополнения и графика»,
 //   «Настройки», «Помощь»; the tool «Проверить и восстановить» has that one name as heading and button.
 //   Counts: whole sentences per one/few/many form; "Файлы: 3 из 10" style where a sentence gets awkward.
-import type { Texts } from './en.ts';
+import type { Texts, Translation } from './en.ts';
 
 const rules = new Intl.PluralRules('ru');
 /** The form for n: one (1, 21), few (2-4, 22), many (0, 5-20, 25). */
@@ -43,7 +43,7 @@ const launcher: Texts['launcher'] = {
   other: 'лаунчер',
 };
 
-export const ru: Texts = {
+export const ru: Translation = {
   languageName: 'Русский',
   locale: 'ru',
   startFailed: 'Не удалось запустить CosmioCraft. Нужно закрыть приложение и открыть его снова.',

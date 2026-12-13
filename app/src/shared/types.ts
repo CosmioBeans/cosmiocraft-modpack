@@ -346,6 +346,8 @@ export type LastGame =
       cause: CrashCause;
       /** The file's key lines: the description, the error, and a few lines of its cause. */
       excerpt: string[];
+      /** The pack's crash rule that knows this failure, if one does. */
+      rule: CrashRuleMatch | null;
     }
   | { state: 'unknown'; reason: 'never-played' }
   /**
@@ -367,6 +369,27 @@ export interface MemoryInfo {
   /** The app sets it in the Minecraft Launcher and SKlauncher; in another launcher the player sets it there. */
   canSet: boolean;
 }
+
+/** What a crash rule's button does (see pack/crash-rules.toml). Each one can be undone. */
+export type CrashFix = 'move-added-jars' | 'restore-pinned' | 'raise-memory' | 'shaders-off';
+
+/** A crash rule that knows the last crash: the owner's words for it, by language code, and its fix. */
+export interface CrashRuleMatch {
+  id: string;
+  /** By language code; 'en' is always there. */
+  title: Readonly<Record<string, string>>;
+  advice: Readonly<Record<string, string>>;
+  fix: CrashFix | null;
+  /** The jar files the rule is about: hand-added ones to move, or the pack's own that are missing. */
+  jars: string[];
+}
+
+/** What a crash rule's fix changed, which crash:undo puts back. */
+export type CrashFixDone =
+  | { fix: 'move-added-jars'; moved: string[]; folder: string }
+  | { fix: 'raise-memory'; fromGb: number | null; toGb: number }
+  | { fix: 'shaders-off' }
+  | { fix: 'restore-pinned' };
 
 export interface HelpState {
   /** null when the pack isn't installed. */

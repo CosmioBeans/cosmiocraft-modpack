@@ -29,7 +29,7 @@
 //     fichiers. System Settings: Réglages Système.
 //   The launcher's Play button: Jouer. server operator: l'administrateur du serveur.
 //   Plurals: 0 and 1 are singular in French, so a singular form prints its count rather than a fixed "1".
-import type { Texts } from './en.ts';
+import type { Texts, Translation } from './en.ts';
 
 const plural = (n: number, one: string, many: string) => (n <= 1 ? one : many);
 const list = (names: string[]) => new Intl.ListFormat('fr', { type: 'conjunction' }).format(names);
@@ -49,7 +49,7 @@ const launcher: Texts['launcher'] = {
   other: 'le launcher',
 };
 
-export const fr: Texts = {
+export const fr: Translation = {
   languageName: 'Français',
   locale: 'fr',
   startFailed: "CosmioCraft n'a pas pu démarrer. Fermer l'application et la rouvrir.",

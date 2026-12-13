@@ -25,7 +25,7 @@
 //   Retry (button): 重试; Select: 选择; Play (the launcher's button): 开始游戏
 //   Names of pages, buttons and sections inside a sentence go in “”, exactly as the page or button says:
 //   在“帮助”页使用“检查并修复”.
-import type { Texts } from './en.ts';
+import type { Texts, Translation } from './en.ts';
 
 /** "A、B 和 C": Intl's list, with a space around 和 since the names are mod names in Latin script. */
 const list = (names: string[]) =>
@@ -44,7 +44,7 @@ const launcher: Texts['launcher'] = {
   other: '启动器',
 };
 
-export const zhHans: Texts = {
+export const zhHans: Translation = {
   languageName: '简体中文',
   locale: 'zh-Hans',
   startFailed: 'CosmioCraft 无法启动。关闭应用后重新打开。',

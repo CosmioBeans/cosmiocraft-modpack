@@ -1,6 +1,8 @@
 // The fixed list of requests the screens can send to the core, with what each takes and answers. The preload
 // passes on only these, and the main process checks every argument again: the screens are never trusted.
 import type {
+  CrashFix,
+  CrashFixDone,
   AppInfo,
   CheckLength,
   CheckStart,
@@ -131,6 +133,10 @@ export interface Requests {
   'graphics:set': { args: [level: GraphicsLevel]; result: Outcome<GraphicsState> };
   /** Sets the memory the launcher gives the game, in GB. */
   'memory:set': { args: [gb: number]; result: Outcome<MemoryInfo> };
+  /** Applies the fix of the crash rule that matches the last crash, named by its id. */
+  'crash:fix': { args: [rule: string]; result: Outcome<CrashFixDone> };
+  /** Puts back what a crash fix (or, for 'restore-pinned', the last repair) changed, while the app is open. */
+  'crash:undo': { args: [fix: CrashFix]; result: Outcome<null> };
   /** The game folder's screenshots. The screens ask for each picture by its file name. */
   'shots:list': { args: []; result: ScreenshotsState };
   /** A small copy of a screenshot, as a data: address; null when it can't be read. */
@@ -213,6 +219,8 @@ const CHANNEL_SET: Record<Channel, true> = {
   'uninstall:run': true,
   'graphics:set': true,
   'memory:set': true,
+  'crash:fix': true,
+  'crash:undo': true,
   'shots:list': true,
   'shots:thumbnail': true,
   'shots:picture': true,

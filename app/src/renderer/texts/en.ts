@@ -1,5 +1,5 @@
-// Every text a player sees, in English. Each other language has a file with the same texts, which all.ts lists;
-// a text missing in one doesn't compile.
+// Every text a player sees, in English. Each other language has a file with the same texts, which all.ts lists.
+// Spanish must have every text; in the other languages a missing text shows in English (see Translation).
 import type {
   ActionProblem,
   CheckLimit,
@@ -782,6 +782,23 @@ export const en = {
     from: (file: string) => `From ${file}`,
     tools: 'Tools',
     repairHint: 'Check and repair below restores any missing or damaged pack file.',
+    /** A crash the pack's crash rules know, and its fix. */
+    rule: {
+      jars: 'Files',
+      moveJars: (n: number) =>
+        plural(n, 'Move to a backup folder', `Move ${n} files to a backup folder`),
+      shadersOff: 'Turn shaders off',
+      shadersAreOff: 'Shaders are off.',
+      moved: (n: number, folder: string) =>
+        plural(
+          n,
+          `1 file moved to backups/${folder} in the game folder.`,
+          `${n} files moved to backups/${folder} in the game folder.`,
+        ),
+      restored: "The pack's files are restored.",
+      undo: 'Undo',
+      undone: 'The change is undone.',
+    },
     repair: {
       heading: 'Check and repair',
       about:
@@ -1086,3 +1103,18 @@ export const en = {
 };
 
 export type Texts = typeof en;
+
+/** Some of a text tree: each text it has has en.ts's shape. */
+export type SomeTexts<T> = T extends (...args: never[]) => unknown
+  ? T
+  : T extends readonly unknown[]
+    ? T
+    : T extends object
+      ? { [K in keyof T]?: SomeTexts<T[K]> }
+      : T;
+
+/**
+ * A language file other than English and Spanish. New texts come in English and Spanish first; until a language
+ * has a text, all.ts shows the English one in its place. Every text a file has is checked against en.ts.
+ */
+export type Translation = SomeTexts<Texts>;

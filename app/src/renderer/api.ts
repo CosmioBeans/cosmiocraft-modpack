@@ -1,6 +1,7 @@
 // The screens' only way to the computer: the requests in src/shared/ipc.ts, through the preload.
 import type { CosmioApi } from '../shared/ipc.ts';
 import type {
+  CrashFix,
   CheckLength,
   GraphicsLevel,
   PerformanceState,
@@ -97,3 +98,5 @@ export const onPerformance = (listener: (state: PerformanceState) => void) =>
   window.cosmio.on('performance:state', listener);
 export const getGuide = () => window.cosmio.invoke('guide:get');
 export const openModPage = (slug: string) => window.cosmio.invoke('guide:open-page', slug);
+export const fixCrash = (rule: string) => window.cosmio.invoke('crash:fix', rule);
+export const undoCrashFix = (fix: CrashFix) => window.cosmio.invoke('crash:undo', fix);

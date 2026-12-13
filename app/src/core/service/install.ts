@@ -1,5 +1,6 @@
 // Installing, updating and repairing the pack, and changing its extras: the first run's questions, a preview of what
 // will happen, and the install itself as a task the screens follow.
+import type { RepairRecord } from './crash-fix.ts';
 import { basename } from 'node:path';
 import type { GameAccess } from './game.ts';
 import { packToInstall } from './pack-data.ts';
@@ -62,6 +63,8 @@ export interface InstallParts {
   /** Windows: %LOCALAPPDATA%, where the PowerShell menu kept its state. Null elsewhere. */
   localAppData: string | null;
   log: Log;
+  /** Hears what a repair changed in the mods folder, so a crash fix's undo can put it back. */
+  onRepair?: (repair: RepairRecord) => void;
 }
 
 type InstallHandlers = Pick<
@@ -308,6 +311,14 @@ export function installHandlers(parts: InstallParts): InstallHandlers {
             signal,
           );
           prepared = null;
+          if (result.kind === 'repair') {
+            parts.onRepair?.({
+              gameDir: result.gameDir,
+              added: [...result.added],
+              moved: [...result.moved],
+              movedTo: result.movedTo,
+            });
+          }
           await settings.update({ gameDir: result.gameDir, launcher: result.launcher });
           await game.putServer();
           log.info(

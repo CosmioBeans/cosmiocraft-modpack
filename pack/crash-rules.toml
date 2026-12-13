@@ -1,0 +1,110 @@
+# Known ways the game fails, and what the CosmioCraft app offers for each on its Help page after a crash.
+# tools/build-release.py ships this file in the release as pack/crash-rules.json; tools/check-crash-rules.py checks it
+# (the build and the CI checks run it).
+#
+# The format:
+#
+# - format: the file's format. It goes up only when an app that reads the current format would misread the file; an
+#   app that doesn't know the format reads no rules from it. Adding rules, languages or patterns doesn't change it.
+# - Each [[rule]] is one known failure. The app tries them in order and the first that matches wins, so put the
+#   narrow rules first.
+# - id: lowercase words joined by "-", unique. The app logs it.
+# - text: patterns that must all be found in the crash report, Java crash file or game log. They are JavaScript
+#   regular expressions, read ignoring case: use (?:...) for groups, and no inline flags or Python-only syntax.
+# - added_jar: a pattern for the name of a jar in mods/ that the app didn't install; the rule needs one.
+# - named_added_jar = true: the rule needs a jar in mods/ that the app didn't install and the crash text names.
+# - missing_pinned_jar = true: the rule needs a jar the app installed that is gone from mods/ (or turned off).
+# - fix: what the rule's button does, or "" for advice only. Every fix can be undone from the same place:
+#     move-added-jars   moves the jars the rule found to the game folder's backups/added-mods-<date>
+#     restore-pinned    puts the pack's own files back through the installer; files the player added stay
+#     raise-memory      gives the game more memory in the launcher (where the app sets it)
+#     shaders-off       turns shaders off in config/iris.properties
+# - [rule.title] and [rule.advice]: the words, by app language code (see LANGUAGES in app/src/shared/types.ts).
+#   English and Spanish are required; a language without the text shows the English one. Plain text in the app's
+#   tone: neutral and technical, sentence case, no addressing the reader, no exclamation marks, no em dashes.
+#   The title names the failure; the advice says why it happens and what solves it.
+
+format = 1
+
+[[rule]]
+id = "optifine"
+added_jar = 'optifine'
+fix = "move-added-jars"
+
+[rule.title]
+en = "OptiFine in the mods folder"
+es = "OptiFine en la carpeta de mods"
+
+[rule.advice]
+en = "OptiFine is not compatible with NeoForge and stops the game from starting. The pack already includes mods for performance and shaders. Moving OptiFine to a backup folder solves this."
+es = "OptiFine no es compatible con NeoForge y no deja arrancar el juego. El pack ya incluye mods de rendimiento y shaders. Moverlo a una carpeta de respaldo lo soluciona."
+
+[[rule]]
+id = "shaders-built-in-graphics"
+text = [
+  'net\.irisshaders|loaded shaderpack',
+  'intel\(r\) (?:u?hd|iris)|intel (?:u?hd|iris)|amd radeon\(tm\) (?:graphics|vega)|radeon\(tm\) \d{3,4}m|ig\w*icd(?:32|64)\.dll',
+]
+fix = "shaders-off"
+
+[rule.title]
+en = "Shader crash on a built-in graphics chip"
+es = "Cierre por shaders en un chip gráfico integrado"
+
+[rule.advice]
+en = "The game runs on the graphics chip built into the processor, which is not powerful enough for shaders in this pack. Turning shaders off solves this. They can be turned on again in the game's video settings."
+es = "El juego usa el chip gráfico integrado en el procesador, que no alcanza para los shaders de este pack. Apagar los shaders lo soluciona. Se pueden volver a activar en la configuración de video del juego."
+
+[[rule]]
+id = "out-of-memory"
+text = ['java\.lang\.OutOfMemoryError: (?:Java heap space|GC overhead limit exceeded)']
+fix = "raise-memory"
+
+[rule.title]
+en = "Out of memory"
+es = "Sin memoria"
+
+[rule.advice]
+en = "The memory the launcher gives the game is not enough for this pack. Giving the game more memory solves this."
+es = "La memoria que el launcher le da al juego no alcanza para este pack. Darle más memoria lo soluciona."
+
+[[rule]]
+id = "added-jar-conflict"
+text = ['mod loading|loading errors?|modloadingexception|duplicate mods?|mixin|incompatible|crash']
+named_added_jar = true
+fix = "move-added-jars"
+
+[rule.title]
+en = "Incompatible mod added by hand"
+es = "Mod agregado a mano incompatible"
+
+[rule.advice]
+en = "The crash names a mod the app did not install. Moving it to a backup folder solves this; the pack's own mods stay in place."
+es = "El error nombra un mod que la app no instaló. Moverlo a una carpeta de respaldo lo soluciona; los mods del pack quedan en su lugar."
+
+[[rule]]
+id = "missing-pinned-jar"
+text = ['mod loading|loading errors?|missing or unsupported|requires|dependenc']
+missing_pinned_jar = true
+fix = "restore-pinned"
+
+[rule.title]
+en = "Pack mod missing"
+es = "Falta un mod del pack"
+
+[rule.advice]
+en = "A mod the app installed is missing or turned off, and the game stopped without it. Restoring the pack's files solves this; mods added by hand stay in place."
+es = "Falta o está desactivado un mod que instaló la app, y el juego se detuvo sin él. Restaurar los archivos del pack lo soluciona; los mods agregados a mano quedan en su lugar."
+
+[[rule]]
+id = "wrong-java"
+text = ['UnsupportedClassVersionError|compiled by a more recent version of the Java Runtime|class file version 65']
+fix = ""
+
+[rule.title]
+en = "Wrong Java version"
+es = "Versión de Java incorrecta"
+
+[rule.advice]
+en = "The pack needs Java 21, and the launcher started the game with another version. The Java setting of the CosmioCraft installation in the launcher has to be Java 21 or the launcher's own Java."
+es = "El pack necesita Java 21 y el launcher abrió el juego con otra versión. En la instalación de CosmioCraft del launcher, Java tiene que ser Java 21 o el Java propio del launcher."

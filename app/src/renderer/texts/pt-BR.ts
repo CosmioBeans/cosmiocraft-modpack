@@ -27,7 +27,7 @@
 //   Counts: plural() gives the singular only for 1, so 0 reads "0 teclas", the way Brazilians say it; texts that
 //     can show 0 have their own sentence.
 //   Sizes: "12 MB", "2 GB", with a normal space.
-import type { Texts } from './en.ts';
+import type { Texts, Translation } from './en.ts';
 
 const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
 const list = (names: string[]) =>
@@ -41,7 +41,7 @@ const launcher: Texts['launcher'] = {
   other: 'o launcher',
 };
 
-export const ptBR: Texts = {
+export const ptBR: Translation = {
   languageName: 'Português (Brasil)',
   locale: 'pt-BR',
   startFailed: 'Não foi possível iniciar o CosmioCraft. Feche o aplicativo e abra novamente.',

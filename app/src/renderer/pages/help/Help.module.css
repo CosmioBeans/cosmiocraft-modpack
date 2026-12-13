@@ -52,6 +52,38 @@
   margin-top: 6px;
 }
 
+.ruleTitle {
+  font-weight: 700;
+}
+
+/* The jars a crash rule is about, as the file check lists files. */
+.ruleJars {
+  max-width: 36em;
+  max-height: 160px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  border-block: 1px solid var(--row-line);
+  list-style: none;
+}
+
+.ruleJars li {
+  padding: 6px 0;
+  font: 500 var(--size-note)/1.5 var(--font-mono);
+  overflow-wrap: anywhere;
+}
+
+.ruleJars li + li {
+  border-top: 1px solid var(--row-line);
+}
+
+.ruleDone {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+}
+
 .excerpt {
   display: flex;
   flex-direction: column;

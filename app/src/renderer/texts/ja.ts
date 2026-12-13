@@ -30,7 +30,7 @@
 //   Counters: キー、ファイル、Mod、フォルダー、ワールドは 個; changes and found items 件; players 人.
 //   Names of pages, buttons and sections inside a sentence go in 「」, exactly as the page or button says:
 //   「ヘルプ」の「チェックと修復」.
-import type { Texts } from './en.ts';
+import type { Texts, Translation } from './en.ts';
 
 const list = (names: string[]) => new Intl.ListFormat('ja', { type: 'conjunction' }).format(names);
 /** Whole megabytes, at least 1: a size the screen can't read shows as 1 MB, never as NaN. */
@@ -44,7 +44,7 @@ const launcher: Texts['launcher'] = {
   other: 'ランチャー',
 };
 
-export const ja: Texts = {
+export const ja: Translation = {
   languageName: '日本語',
   locale: 'ja',
   startFailed: 'CosmioCraft を起動できませんでした。アプリを閉じて、もう一度開いてください。',

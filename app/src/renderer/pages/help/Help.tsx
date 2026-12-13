@@ -1,6 +1,15 @@
 import { useState, type ReactNode } from 'react';
 import styles from './Help.module.css';
-import { checkFiles, getControls, getHelp, makeReport, setMemory, showReport } from '../../api.ts';
+import {
+  checkFiles,
+  fixCrash,
+  getControls,
+  getHelp,
+  makeReport,
+  setMemory,
+  showReport,
+  undoCrashFix,
+} from '../../api.ts';
 import { useAppData } from '../../AppData.ts';
 import { Button, TextButton } from '../../design/Button.tsx';
 import { ExternalLink } from '../../design/ExternalLink.tsx';
@@ -11,7 +20,7 @@ import { Status } from '../../design/Status.tsx';
 import { LinkedText } from '../../shell/LinkedText.tsx';
 import type { Texts } from '../../texts/en.ts';
 import { ProblemNote } from '../../shell/ProblemNote.tsx';
-import { useTexts } from '../../texts/index.tsx';
+import { TEXTS, useTexts } from '../../texts/index.tsx';
 import { bindingName } from '../../texts/keys.ts';
 import { whenText } from '../../texts/time.ts';
 import { FileCheckResult } from '../../install/FileCheckResult.tsx';
@@ -20,15 +29,20 @@ import { useInstall } from '../../install/useInstall.ts';
 import { useKeyboardLayout } from '../../useKeyboardLayout.ts';
 import { useRequest } from '../../useRequest.ts';
 import { DRIVER_PAGES } from '../../../shared/app.ts';
+import { LANGUAGES } from '../../../shared/types.ts';
 import type {
   ActionProblem,
   CrashCause,
+  CrashFix,
+  CrashFixDone,
+  CrashRuleMatch,
   FileCheckView,
   GpuVendor,
   HelpState,
   LastGame,
   MemoryInfo,
   ModRef,
+  Outcome,
   SavedReport,
 } from '../../../shared/types.ts';
 
@@ -78,7 +92,14 @@ function LastGameView({ state, onChanged }: { state: HelpState; onChanged: () =>
   const t = useTexts();
   const game = state.lastGame;
   if (game?.state === 'crashed') {
-    return <CrashView crash={game} memory={state.memory} onChanged={onChanged} />;
+    return (
+      <CrashView
+        key={`${game.file}:${String(game.at)}`}
+        crash={game}
+        memory={state.memory}
+        onChanged={onChanged}
+      />
+    );
   }
   let line: { tone: 'good' | 'idle' | 'warning'; text: string };
   if (game === null) line = { tone: 'idle', text: t.help.notInstalled };
@@ -112,7 +133,9 @@ function CrashView({
   const [problem, setProblem] = useState<ActionProblem | null>(null);
   // "Today" and "yesterday" count from when the page opened.
   const [now] = useState(() => Date.now());
-  const offer = memoryOffer(crash.cause, memory);
+  // The rule as it matched when the crash was shown: its fix may make it stop matching.
+  const [rule] = useState(crash.rule);
+  const offer = rule === null ? memoryOffer(crash.cause, memory) : null;
 
   const giveMemory = async (gb: number) => {
     setBusy(true);
@@ -144,11 +167,15 @@ function CrashView({
         <span className={styles.when}>{whenText(crash.at, now, t)}</span>
       </div>
 
-      <div className={styles.reason}>
-        {explain(t, crash.cause, memory, settings.launcher, offer).map((part, i) => (
-          <p key={i}>{part}</p>
-        ))}
-      </div>
+      {rule === null ? (
+        <div className={styles.reason}>
+          {explain(t, crash.cause, memory, settings.launcher, offer).map((part, i) => (
+            <p key={i}>{part}</p>
+          ))}
+        </div>
+      ) : (
+        <CrashRuleView rule={rule} memory={memory} onChanged={onChanged} />
+      )}
 
       {(offer !== null && done === null) || crash.excerpt.length > 0 ? (
         <div className={styles.actions}>
@@ -192,6 +219,173 @@ function CrashView({
       )}
     </section>
   );
+}
+
+/** A crash rule's words in the shown language, else in English. */
+function ruleWords(words: Readonly<Record<string, string>>, t: Texts): string {
+  const language = LANGUAGES.find((l) => TEXTS[l] === t) ?? 'en';
+  return words[language] ?? words.en ?? '';
+}
+
+/** The memory a crash rule's raise-memory fix gives: as the core works it out (service/crash-fix.ts). */
+function raisedMemory(memory: MemoryInfo): number | null {
+  if (!memory.canSet || memory.gameGb === null) return null;
+  const target = Math.min(
+    memory.maxGb,
+    Math.max(memory.suggestedGb, Math.floor(memory.gameGb) + 2),
+  );
+  return target > memory.gameGb ? target : null;
+}
+
+type RuleFixState =
+  { name: 'idle' } | { name: 'busy' } | { name: 'fixed'; done: CrashFixDone } | { name: 'undone' };
+
+/**
+ * A crash the pack's crash rules know: the owner's words for it, and its fix with an undo. The restore-pinned fix
+ * is the installer's repair, shown here while it runs.
+ */
+function CrashRuleView({
+  rule,
+  memory,
+  onChanged,
+}: {
+  rule: CrashRuleMatch;
+  memory: MemoryInfo;
+  onChanged: () => void;
+}) {
+  const t = useTexts();
+  const r = t.help.rule;
+  const [state, setState] = useState<RuleFixState>({ name: 'idle' });
+  const [problem, setProblem] = useState<ActionProblem | null>(null);
+  const install = useInstall('help', onChanged);
+  const [repairing, setRepairing] = useState(false);
+  const raiseTo = rule.fix === 'raise-memory' ? raisedMemory(memory) : null;
+  const repairDone = repairing && install.phase.name === 'done';
+  const fixed: CrashFixDone | null =
+    state.name === 'fixed' ? state.done : repairDone ? { fix: 'restore-pinned' } : null;
+
+  const run = async (action: () => Promise<Outcome<unknown>>, after: (value: unknown) => void) => {
+    setProblem(null);
+    setState({ name: 'busy' });
+    try {
+      const outcome = await action();
+      if (outcome.ok) {
+        after(outcome.value);
+      } else {
+        setProblem(outcome.problem);
+        setState({ name: 'idle' });
+      }
+    } catch {
+      setProblem('unknown');
+      setState({ name: 'idle' });
+    }
+  };
+  const applyFix = () =>
+    run(
+      () => fixCrash(rule.id),
+      (value) => {
+        setState({ name: 'fixed', done: value as CrashFixDone });
+        if ((value as CrashFixDone).fix === 'raise-memory') onChanged();
+      },
+    );
+  const undo = (fix: CrashFix) =>
+    run(
+      () => undoCrashFix(fix),
+      () => {
+        setRepairing(false);
+        install.reset();
+        setState({ name: 'undone' });
+        onChanged();
+      },
+    );
+  const restore = () => {
+    setProblem(null);
+    setRepairing(true);
+    install.begin({ kind: 'repair' }, true);
+  };
+
+  const canFix =
+    rule.fix === 'move-added-jars' ||
+    rule.fix === 'shaders-off' ||
+    rule.fix === 'restore-pinned' ||
+    raiseTo !== null;
+  const showButton = canFix && fixed === null && state.name !== 'undone' && !repairing;
+
+  return (
+    <>
+      <div className={styles.reason}>
+        <p className={styles.ruleTitle}>{ruleWords(rule.title, t)}</p>
+        <p>{ruleWords(rule.advice, t)}</p>
+      </div>
+      {rule.jars.length > 0 && (
+        <ul className={styles.ruleJars} aria-label={r.jars}>
+          {rule.jars.map((jar) => (
+            <li key={jar}>{jar}</li>
+          ))}
+        </ul>
+      )}
+      {showButton && (
+        <div className={styles.actions}>
+          <Button
+            tone="primary"
+            size="large"
+            disabled={state.name === 'busy'}
+            onClick={() => {
+              if (rule.fix === 'restore-pinned') restore();
+              else void applyFix();
+            }}
+          >
+            {rule.fix === 'move-added-jars'
+              ? r.moveJars(rule.jars.length)
+              : rule.fix === 'shaders-off'
+                ? r.shadersOff
+                : rule.fix === 'restore-pinned'
+                  ? t.help.repair.restore
+                  : t.help.giveMemory(raiseTo ?? 0)}
+          </Button>
+        </div>
+      )}
+      {repairing && !repairDone && (
+        <div className={styles.toolResult}>
+          <InstallView install={install} onCancel={install.reset} onRetry={restore} />
+        </div>
+      )}
+      {fixed !== null && (
+        <div className={styles.ruleDone}>
+          <Status tone="good" size="large" live>
+            {fixedText(t, fixed)}
+          </Status>
+          <TextButton
+            disabled={state.name === 'busy'}
+            onClick={() => {
+              void undo(fixed.fix);
+            }}
+          >
+            {r.undo}
+          </TextButton>
+        </div>
+      )}
+      {state.name === 'undone' && (
+        <Status tone="idle" live>
+          {r.undone}
+        </Status>
+      )}
+      {problem !== null && <ProblemNote problem={problem} />}
+    </>
+  );
+}
+
+function fixedText(t: Texts, done: CrashFixDone): string {
+  switch (done.fix) {
+    case 'move-added-jars':
+      return t.help.rule.moved(done.moved.length, done.folder);
+    case 'shaders-off':
+      return t.help.rule.shadersAreOff;
+    case 'raise-memory':
+      return t.help.memoryDone(done.toGb);
+    case 'restore-pinned':
+      return t.help.rule.restored;
+  }
 }
 
 /** The memory to offer after a crash, when the app can set it and more (or less) would help. */
@@ -374,9 +568,13 @@ function RepairRow({ onDone }: { onDone: () => void }) {
   const { settings } = useAppData();
   const [state, setState] = useState<FileCheckState>({ name: 'idle' });
   const install = useInstall('help', onDone);
-  const working = install.phase.name === 'preparing' || install.phase.name === 'running';
+  // The crash view can start a repair too: each place shows only the install it started.
+  const [started, setStarted] = useState(false);
+  const working =
+    started && (install.phase.name === 'preparing' || install.phase.name === 'running');
   const restore = () => {
     setState({ name: 'idle' });
+    setStarted(true);
     install.begin({ kind: 'repair', moveAdded: true }, true);
   };
 
@@ -418,7 +616,7 @@ function RepairRow({ onDone }: { onDone: () => void }) {
           {state.name === 'checking' ? t.help.repair.checking : t.help.repair.check}
         </Button>
       )}
-      {check !== null && install.phase.name === 'idle' && (
+      {check !== null && (!started || install.phase.name === 'idle') && (
         <div className={styles.toolResult}>
           <FileCheckResult check={check} live />
           {canRestore && (
@@ -439,7 +637,7 @@ function RepairRow({ onDone }: { onDone: () => void }) {
           <ProblemNote problem={state.problem} />
         </div>
       )}
-      {install.phase.name !== 'idle' && (
+      {started && install.phase.name !== 'idle' && (
         <div className={styles.toolResult} aria-busy={working}>
           <InstallView install={install} onCancel={install.reset} onRetry={restore} />
         </div>

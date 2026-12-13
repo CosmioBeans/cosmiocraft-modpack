@@ -25,7 +25,7 @@
 //   what the game wrote: 게임 로그
 //   UI names inside plain sentences go in [ ]: [도움말], [검사 및 복구], [플레이], [비디오 설정]. Links to pages
 //   carry no brackets: the link itself marks them.
-import type { Texts } from './en.ts';
+import type { Texts, Translation } from './en.ts';
 
 const list = (names: string[]) => new Intl.ListFormat('ko', { type: 'conjunction' }).format(names);
 /** Whole megabytes, at least 1: a size the screen can't read shows as 1 MB, never as NaN. */
@@ -38,7 +38,7 @@ const launcher: Texts['launcher'] = {
   other: '런처',
 };
 
-export const ko: Texts = {
+export const ko: Translation = {
   languageName: '한국어',
   locale: 'ko',
   startFailed: 'CosmioCraft를 시작할 수 없습니다. 앱을 닫았다가 다시 여세요.',

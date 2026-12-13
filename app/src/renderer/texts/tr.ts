@@ -23,7 +23,7 @@
 //   Check and repair: “Kontrol et ve onar”, in quotes inside sentences; page names inside sentences are bare and
 //   followed by "sayfası" ("Yardım sayfasında"), except Ana sayfa, which takes its suffix directly ("Ana sayfadan").
 //   retry: Tekrar dene (button), "tekrar denenmeli" (sentence); select: seç; sign in: giriş yap
-import type { Texts } from './en.ts';
+import type { Texts, Translation } from './en.ts';
 
 const list = (names: string[]) => new Intl.ListFormat('tr', { type: 'conjunction' }).format(names);
 /** Whole megabytes, at least 1: a size the screen can't read shows as 1 MB, never as NaN. */
@@ -36,7 +36,7 @@ const launcher: Texts['launcher'] = {
   other: 'başlatıcı',
 };
 
-export const tr: Texts = {
+export const tr: Translation = {
   languageName: 'Türkçe',
   locale: 'tr',
   startFailed: 'CosmioCraft başlatılamadı. Uygulama kapatılıp yeniden açılmalı.',

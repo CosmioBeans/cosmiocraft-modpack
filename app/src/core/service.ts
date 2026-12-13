@@ -15,6 +15,8 @@ import { RequestError } from './request-error.ts';
 import { checkServer } from './server/status.ts';
 import { appUpdateHandlers, type AppUpdateParts } from './service/app-update.ts';
 import { controlsHandlers } from './service/controls.ts';
+import { crashFixes } from './service/crash-fix.ts';
+import type { CrashRule } from './help/crash-rules.ts';
 import { fixHandlers, type FixPlaces } from './service/fix.ts';
 import { createGameAccess } from './service/game.ts';
 import { graphicsHandlers } from './service/graphics.ts';
@@ -127,6 +129,34 @@ export function createService(parts: ServiceParts): Handlers {
     return running;
   }
 
+  /** The crash rules of the newest release, else of the installed version (offline, from the cache). */
+  async function crashRules(): Promise<readonly CrashRule[]> {
+    try {
+      const newest = (await newestPack()).data?.crashRules ?? null;
+      if (newest !== null && newest.length > 0) return newest;
+      const { gameDir } = settings.current;
+      const installed = gameDir === null ? null : await readInstalledPack(gameDir);
+      if (installed === null) return [];
+      return (await parts.packSource.loadCached(installed.version))?.crashRules ?? [];
+    } catch (error) {
+      // Help still explains the crash without them.
+      log.warn("The pack's crash rules couldn't be read", error);
+      return [];
+    }
+  }
+
+  const memoryRequests = memoryHandlers(memory, settings, parts.dirs, game, tasks, log);
+  const crash = crashFixes({
+    settings,
+    game,
+    tasks,
+    memory,
+    setMemory: memoryRequests['memory:set'],
+    crashRules,
+    now,
+    log,
+  });
+
   /** A version's data: the cache's copy first, then the newest release's, then GitHub. Null when none can be had. */
   async function versionData(version: string): Promise<PackData | null> {
     const cached = await parts.packSource.loadCached(version);
@@ -224,7 +254,8 @@ export function createService(parts: ServiceParts): Handlers {
     },
 
     ...controlsHandlers(game, tasks, log),
-    ...memoryHandlers(memory, settings, parts.dirs, game, tasks, log),
+    ...memoryRequests,
+    ...crash.handlers,
     ...graphicsHandlers(game, parts.computer, tasks, log),
     ...installHandlers({
       settings,
@@ -237,6 +268,7 @@ export function createService(parts: ServiceParts): Handlers {
       newest: newestPack,
       localAppData: parts.places.localAppData,
       log,
+      onRepair: crash.noteRepair,
     }),
     ...reinstallHandlers({
       settings,
@@ -311,6 +343,7 @@ export function createService(parts: ServiceParts): Handlers {
       computer: parts.computer,
       showItem: parts.showItem,
       now,
+      crashRules,
     }),
   };
 }

@@ -6,6 +6,7 @@ import { attempt } from './problems.ts';
 import { writeZip } from '../archive/zip.ts';
 import { writeFileAtomic } from '../files.ts';
 import type { UserDirs } from '../game/folders.ts';
+import type { CrashRule } from '../help/crash-rules.ts';
 import { lastGame } from '../help/crashes.ts';
 import { gatherReport, reportFileName } from '../help/report.ts';
 import type { Log } from '../log.ts';
@@ -28,6 +29,8 @@ export interface HelpParts {
   /** Shows a file in the computer's file manager. */
   showItem: (path: string) => void;
   now: () => number;
+  /** The pack's crash rules: the newest release's, else the installed version's. */
+  crashRules: () => Promise<readonly CrashRule[]>;
 }
 
 type HelpHandlers = Pick<Handlers, 'help:get' | 'help:make-report' | 'help:show-report'>;
@@ -61,7 +64,7 @@ export function helpHandlers(parts: HelpParts): HelpHandlers {
     'help:get': async () => {
       const gameDir = await installedGameDir();
       const [game, memory] = await Promise.all([
-        gameDir === null ? null : lastGame(gameDir, parts.now()),
+        gameDir === null ? null : lastGame(gameDir, parts.now(), await parts.crashRules()),
         parts.memory.info(),
       ]);
       return { lastGame: game, memory };

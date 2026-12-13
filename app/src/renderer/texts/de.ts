@@ -27,7 +27,7 @@
 //   Recycle Bin and Trash: der Papierkorb (the German name on Windows and macOS). File Explorer: Datei-Explorer.
 //   The launcher's Play button: „Spielen“. server operator: der Serverbetreiber.
 //   remove a leftover: entfernen; set a game folder aside: beiseitelegen.
-import type { Texts } from './en.ts';
+import type { Texts, Translation } from './en.ts';
 
 const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
 const list = (names: string[]) => new Intl.ListFormat('de', { type: 'conjunction' }).format(names);
@@ -43,7 +43,7 @@ const launcher: Texts['launcher'] = {
   other: 'den Launcher',
 };
 
-export const de: Texts = {
+export const de: Translation = {
   languageName: 'Deutsch',
   locale: 'de',
   startFailed: 'CosmioCraft konnte nicht gestartet werden. Die App schließen und erneut öffnen.',
