@@ -30,6 +30,10 @@ updated mod versions.
 - New content: Iron Furnaces, Create: Power Loader (chunk loaders for bases, trains and train stations), Critters and
   Companions, and Born in Chaos. Born in Chaos has its own chapter in the Big mods group, with hunts and rematches;
   the others have quests in First days, Create and Wildlife.
+- Two new dimensions, each with its own chapter in the Other worlds group: The Undergarden, a dark land below the
+  world reached through a stone brick portal lit with a catalyst, and The Bumblezone, a world inside a giant beehive
+  entered by throwing an ender pearl at a bee nest or beehive. The Undergarden's Forgotten Guardian has a rematch and
+  its Rotspawn a hunt.
 - Releases carry the pack's crash rules (`pack/crash-rules.json`, from `pack/crash-rules.toml`), which the
   CosmioCraft app's Help page uses to recognise known crashes and offer their fix.
 - Releases can carry shader packs, which come with Iris on Extras & graphics, and gun packs for Timeless and Classics
@@ -50,6 +54,8 @@ updated mod versions.
   `settings.json`'s `server_other`), with the same rule as the TOML ones: a value the owner changed stays. The server
   turns off NeoForge's update check and Veinminer's usage reports and update notices.
 - `update.sh` reads a setting at the top of a TOML file (no section) correctly.
+- The server also runs YetAnotherConfigLib: Critters and Companions reads its settings through it on the server too,
+  and a dedicated server without it stops at start.
 - The dashboard has a World page in place of Backups: the world's name, seed, spawn, version, difficulty and size by
   dimension, and its game rules, changed ones first. Backups are labelled by world, a keep mark protects one from
   pruning, and a backup of this world restores while no one is online, after the current world is backed up. A new

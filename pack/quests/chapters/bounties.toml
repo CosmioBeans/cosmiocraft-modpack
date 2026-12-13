@@ -218,6 +218,17 @@ xp = 200
 give = "minecraft:emerald*5"
 
 [[quest]]
+key = "rotspawn"
+title = "Rot in the dark"
+needs = ["board", "undergarden:rotling"]
+repeat = true
+cooldown = "12h"
+text = "Rotlings swarm the Undergarden's dark. A shard torch nearby hurts them."
+kill = "undergarden:rotling*15"
+xp = 200
+give = "minecraft:emerald*5"
+
+[[quest]]
 key = "draugr"
 title = "Restless dead"
 needs = ["board", "cataclysm:start"]

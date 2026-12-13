@@ -49,6 +49,18 @@ loot_title = "Ancient city loot"
 xp_levels = 15
 
 [[quest]]
+key = "forgotten_guardian"
+title = "Forgotten Guardian, again"
+needs = ["hall", "undergarden:guardian"]
+repeat = true
+cooldown = "1d"
+text = "Other catacombs have more guardians in their tunnels."
+kill = "undergarden:forgotten_guardian"
+loot = "undergarden:chests/catacombs"
+loot_title = "Catacomb loot"
+xp_levels = 12
+
+[[quest]]
 key = "elder_guardian"
 title = "Elder guardian, again"
 needs = ["hall", "structures:elder_guardian"]

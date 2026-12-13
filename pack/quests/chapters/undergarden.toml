@@ -1,0 +1,212 @@
+title = "The Undergarden"
+subtitle = "A dark land below the world, through a stone brick portal"
+icon = "undergarden:catalyst"
+xp = 100
+
+[[quest]]
+key = "catalyst"
+title = "The catalyst"
+needs = "stone_age:iron"
+text = "Four copper ingots, four stone and an ender pearl. It lights a portal framed with stone bricks or deepslate bricks, built like a Nether portal."
+advancement = "undergarden:undergarden/catalyst"
+
+[[quest]]
+key = "enter"
+title = "The forgotten land"
+needs = "catalyst"
+shape = "gear"
+text = [
+  "Below the overworld lies a land with no sun: forests of smogstem and wigglewood, mushroom bogs and frozen fields.",
+  "The Rotspawn hunt in the dark. Torches go a long way here.",
+]
+advancement = "undergarden:undergarden/enter_undergarden"
+loot = "undergarden:chests/depleted_mine/normal"
+loot_title = "Miner's leftovers"
+
+[[quest]]
+key = "ores"
+title = "Deep extraction"
+needs = "enter"
+text = "Cloggrum is the Undergarden's iron. Froststeel lies in the cold shiverstone of the frost biomes, and its weapons slow what they hit."
+advancement = "undergarden:undergarden/mine_ore"
+
+[[quest]]
+key = "cloggrum_armor"
+title = "Cloggrum armor"
+needs = "ores"
+text = "Cloggrum boots also keep scintling goo from slowing anyone down."
+advancement = "undergarden:undergarden/cloggrum_armor"
+
+[[quest]]
+key = "ore_blocks"
+title = "Collector's edition"
+needs = "ores"
+optional = true
+text = "A block of each Undergarden metal and crystal: cloggrum, froststeel, utherium, regalium, rogdorium and Forgotten."
+advancement = "undergarden:undergarden/all_ore_blocks"
+xp_levels = 10
+
+[[quest]]
+key = "underbeans"
+title = "Underbeans"
+needs = "enter"
+optional = true
+text = "Underbean bushes grow wild. Roasted, the beans make a decent meal."
+advancement = "undergarden:undergarden/underbeans"
+
+[[quest]]
+key = "gloomgourd"
+title = "Gloomgourds"
+needs = "enter"
+optional = true
+text = "The Undergarden's pumpkin: planted, carved or baked into a pie."
+advancement = "undergarden:undergarden/plant_gloomgourd"
+
+[[quest]]
+key = "gwibling"
+title = "Weird fish"
+needs = "enter"
+optional = true
+text = "A gwibling, caught in a bucket."
+advancement = "undergarden:undergarden/catch_gwibling"
+
+[[quest]]
+key = "stoneborn"
+title = "Interdimensional business"
+needs = "enter"
+optional = true
+text = "Stoneborn walk the forests and the Forgotten Fields, and trade with travelers."
+advancement = "undergarden:undergarden/stoneborn_trade"
+
+[[quest]]
+key = "slingshot"
+title = "Slingshot"
+needs = "enter"
+text = "Depthrock pebbles are its ammunition, but goo balls, gronglets and rotten blisterberries fly too."
+advancement = "undergarden:undergarden/slingshot"
+
+[[quest]]
+key = "rotling"
+title = "Rotspawn"
+needs = "enter"
+text = "Rotlings, rotwalkers, rotbelchers and rotbeasts: the reason to travel with light."
+advancement = "undergarden:undergarden/kill_rotling"
+
+[[quest]]
+key = "shard_torch"
+title = "Shard torch"
+needs = "rotling"
+text = "A torch that hurts any Rotspawn near it."
+advancement = "undergarden:undergarden/shard_torch"
+
+[[quest]]
+key = "rotbane"
+title = "Rotbane"
+needs = "rotling"
+optional = true
+text = "Every kind of Rotspawn, slain. Utherium weapons deal half again as much damage to them."
+advancement = "undergarden:undergarden/kill_all_rotspawn"
+xp_levels = 10
+
+[[quest]]
+key = "infection"
+title = "The Utheric infection"
+needs = "enter"
+text = [
+  "Utherium growths spread the Utheric infection, and too much of it kills.",
+  "Eating rogdorium, or the Purity effect, brings it back down.",
+]
+advancement = "undergarden:undergarden/cure_utheric_infection"
+
+[[quest]]
+key = "catacombs"
+title = "Forgotten halls"
+needs = "enter"
+text = "Catacombs, held by the Forgotten and their guardian. Their chests can hold the smithing template for Forgotten tools."
+advancement = "undergarden:undergarden/catacombs"
+
+[[quest]]
+key = "battleaxe"
+title = "Cold dead hands"
+needs = "catacombs"
+optional = true
+text = "A cloggrum battleaxe, taken from a Forgotten that carries one."
+advancement = "undergarden:undergarden/cloggrum_battleaxe"
+
+[[quest]]
+key = "guardian"
+title = "The Forgotten Guardian"
+needs = "catacombs"
+shape = "hexagon"
+size = 1.25
+text = "It stands watch in the catacombs' tunnels, and drops Forgotten nuggets."
+advancement = "undergarden:undergarden/kill_forgotten_guardian"
+loot = "undergarden:chests/catacombs"
+loot_title = "Catacomb loot"
+xp_levels = 15
+
+[[quest]]
+key = "forgotten_ingot"
+title = "Forgotten ingot"
+needs = "guardian"
+text = "Nine Forgotten nuggets make an ingot. With the smithing template, it turns cloggrum tools and weapons into Forgotten ones, which mine Undergarden blocks faster and break dreadrock."
+advancement = "undergarden:undergarden/forgotten_ingot"
+
+[[quest]]
+key = "forgotten_tools"
+title = "Forgotten arsenal"
+needs = "forgotten_ingot"
+optional = true
+text = "All six Forgotten tools and weapons."
+advancement = "undergarden:undergarden/forgotten_tools"
+xp_levels = 15
+
+[[quest]]
+key = "minion"
+title = "A sentry of their own"
+needs = "forgotten_ingot"
+optional = true
+text = "A carved gloomgourd on a block of Forgotten metal builds a Forgotten minion, a sentry."
+advancement = "undergarden:undergarden/summon_minion"
+
+[[quest]]
+key = "depths"
+title = "Into the depths"
+needs = "forgotten_ingot"
+shape = "gear"
+text = "The dreadrock floor at the bottom of the Undergarden gives way only to Forgotten tools. Below it: the Depths."
+advancement = "undergarden:undergarden/enter_depths"
+loot = "undergarden:chests/catacombs"
+loot_title = "Catacomb loot"
+xp_levels = 10
+
+[[quest]]
+key = "infuser"
+title = "The infuser"
+needs = "depths"
+text = "Dreadrock, rogdorium and a utheric cluster. With rogdorium or utherium as fuel, it purifies utheric clusters into utherium crystals and infuses armor."
+advancement = "undergarden:undergarden/craft_infuser"
+
+[[quest]]
+key = "denizen_camp"
+title = "Meeting the locals"
+needs = "depths"
+text = "Denizens camp in the Depths around a fire. Breaking it turns the whole camp hostile."
+advancement = "undergarden:undergarden/enter_denizen_camp"
+
+[[quest]]
+key = "mask"
+title = "One of us"
+needs = "denizen_camp"
+optional = true
+text = "A Denizen's mysterious mask."
+advancement = "undergarden:undergarden/obtain_denizen_mask"
+
+[[quest]]
+key = "explore"
+title = "Subterranean cartographer"
+needs = "depths"
+optional = true
+text = "Every Undergarden biome, from the Ancient Sea to the Infected Depths."
+advancement = "undergarden:undergarden/all_undergarden_biomes"
+xp_levels = 15

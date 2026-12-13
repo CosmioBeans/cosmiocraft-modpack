@@ -1,0 +1,165 @@
+title = "The Bumblezone"
+subtitle = "A dimension inside a giant beehive"
+icon = "the_bumblezone:honey_compass"
+xp = 100
+
+[[quest]]
+key = "enter"
+title = "Into the hive"
+needs = "farming_food:honey"
+shape = "gear"
+text = [
+  "An ender pearl thrown at a bee nest or beehive lands inside the Bumblezone, a dimension of honeycomb and bees.",
+  "Falling below its floor or flying above its ceiling leads back out, unharmed.",
+]
+dimension = "the_bumblezone:the_bumblezone"
+give = "minecraft:honey_bottle*4"
+
+[[quest]]
+key = "leave"
+title = "Dive bombing exit"
+needs = "enter"
+text = "Out of the Bumblezone through its floor or its ceiling."
+advancement = "the_bumblezone:teleportation/teleport_out_of_bumblezone"
+
+[[quest]]
+key = "bed"
+title = "Sweeter dreams"
+needs = "enter"
+optional = true
+text = "A bed in the Bumblezone sets the respawn point there, and doesn't explode."
+advancement = "the_bumblezone:beds/sleep_in_bed"
+
+[[quest]]
+key = "protection"
+title = "Winning favors"
+needs = "enter"
+text = [
+  "Taking honey from the hive or hitting a bee brings Wrath of the Hive: every bee nearby attacks.",
+  "Feeding bees or honeycomb brood blocks with honey or sugar water earns Protection of the Hive instead, and the bees defend their friend.",
+]
+advancement = "the_bumblezone:effects/getting_protection"
+
+[[quest]]
+key = "honey_permission"
+title = "Only friendship"
+needs = "protection"
+text = "With Protection of the Hive, honey can be taken from filled porous honeycomb without angering anyone."
+advancement = "the_bumblezone:effects/honey_permission"
+
+[[quest]]
+key = "honey_bucket"
+title = "A bucket of honey"
+needs = "enter"
+advancement = "the_bumblezone:honey_bucket/obtain_honey_bucket"
+
+[[quest]]
+key = "honey_slime"
+title = "The honey is alive"
+needs = "honey_bucket"
+optional = true
+text = "A slime, infused with honey. Its honey can be harvested."
+advancement = "the_bumblezone:honey_slime/honey_slime_creation"
+
+[[quest]]
+key = "beehemoth"
+title = "Beehemoth"
+needs = "honey_bucket"
+text = "Tamed with buckets of honey and saddled, a beehemoth is a flying mount."
+advancement = "the_bumblezone:beehemoth/tamed_beehemoth"
+
+[[quest]]
+key = "honey_compass"
+title = "Honey compass"
+needs = "honey_bucket"
+text = "A compass, a bucket of honey, honey crystal shards and a pollen puff. Used in the air of the Bumblezone, it points to a cell maze."
+advancement = "the_bumblezone:tools/craft_honey_compass"
+
+[[quest]]
+key = "cell_maze"
+title = "Lost in the cells"
+needs = "honey_compass"
+text = "A maze of honeycomb cells. Without Protection of the Hive, its bees are not friendly."
+advancement = "the_bumblezone:structures/enter_cell_maze"
+
+[[quest]]
+key = "throne_compass"
+title = "Off to see the queen"
+needs = "cell_maze"
+text = "Honey cocoons in the hive's structures sometimes hold a compass that points to the Bee Queen's throne pillar."
+advancement = "the_bumblezone:tools/obtain_throne_honey_compass"
+
+[[quest]]
+key = "queen"
+title = "The Bee Queen"
+needs = "throne_compass"
+shape = "hexagon"
+size = 1.25
+text = [
+  "The Bee Queen trades with anyone who brings what she likes. Now and then she asks for something in particular, for a bonus.",
+  "Her first trade starts the Queen's Desire, a long line of advancements.",
+]
+advancement = "the_bumblezone:the_queens_desire/the_beginning"
+xp_levels = 10
+
+[[quest]]
+key = "royal_jelly"
+title = "Royal jelly"
+needs = "queen"
+optional = true
+text = "A bottle of royal jelly, from the Queen's Desire advancements."
+advancement = "the_bumblezone:honey_bucket/drink_royal_jelly_bottle"
+
+[[quest]]
+key = "stinger_spear"
+title = "Stinger spear"
+needs = "enter"
+text = "A spear tipped with a bee stinger, found in the hive's structures. It can be thrown."
+advancement = "the_bumblezone:stinger_spear/obtain_stinger_spear"
+
+[[quest]]
+key = "bee_armor"
+title = "The bee warrior"
+needs = "stinger_spear"
+optional = true
+text = "Bee armor, each piece with its own power, and the best weapon the bees have. All of it is found in the hive's structures."
+advancement = "the_bumblezone:armor/warrior_bee"
+xp_levels = 10
+
+[[quest]]
+key = "shield"
+title = "Honey crystal shield"
+needs = "enter"
+optional = true
+text = "A shield of honey crystals, crafted or found. Repaired at an anvil, it grows stronger."
+advancement = "the_bumblezone:honey_crystal_shield/obtain_honey_crystal_shield"
+
+[[quest]]
+key = "essence"
+title = "Essence of the Bees"
+needs = "queen"
+optional = true
+shape = "gear"
+text = [
+  "Every Queen's Desire advancement done, the queen hands over the Essence of the Bees.",
+  "With it, the Sempiternal Sanctums open: six trials, each with its own essence.",
+]
+advancement = "the_bumblezone:essence/bee_essence_infusion"
+xp_levels = 20
+
+[[quest]]
+key = "sanctum"
+title = "Ancient origins"
+needs = "essence"
+optional = true
+text = "A Sempiternal Sanctum, entered with the Essence of the Bees."
+advancement = "the_bumblezone:structures/enter_sempiternal_sanctum"
+
+[[quest]]
+key = "explore"
+title = "Beeography"
+needs = "enter"
+optional = true
+text = "Every Bumblezone biome."
+advancement = "the_bumblezone:biomes/discover_all_biomes"
+xp_levels = 15

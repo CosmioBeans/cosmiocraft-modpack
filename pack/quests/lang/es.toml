@@ -2051,6 +2051,210 @@ title = "Una pesca extraña"
 title = "Insonorización"
 text = "El Soundproof Glass impide el paso del sonido y de las vibraciones."
 
+[chapter.undergarden]
+title = "El Undergarden"
+subtitle = "Una tierra oscura debajo del mundo, a través de un portal de ladrillos de piedra"
+
+[quest.undergarden.catalyst]
+title = "El catalizador"
+text = "Cuatro lingotes de cobre, cuatro piedras y una perla de ender. Enciende un portal con marco de ladrillos de piedra o de pizarra profunda, armado como uno del Nether."
+
+[quest.undergarden.enter]
+title = "La tierra olvidada"
+text = [
+  "Debajo del mundo normal hay una tierra sin sol: bosques de smogstem y wigglewood, pantanos de hongos y campos helados.",
+  "Los Rotspawn cazan en la oscuridad. Acá las antorchas rinden mucho.",
+]
+loot_title = "Lo que dejaron los mineros"
+
+[quest.undergarden.ores]
+title = "Extracción profunda"
+text = "El cloggrum es el hierro del Undergarden. El acero helado está en la shiverstone fría de los biomas helados, y sus armas ralentizan lo que golpean."
+
+[quest.undergarden.cloggrum_armor]
+title = "Armadura de cloggrum"
+text = "Las botas de cloggrum, además, evitan que el moco de scintling frene a quien las lleva."
+
+[quest.undergarden.ore_blocks]
+title = "Edición de colección"
+text = "Un bloque de cada metal y cristal del Undergarden: cloggrum, acero helado, utherium, regalium, rogdorium y metal olvidado."
+
+[quest.undergarden.underbeans]
+title = "Underbeans"
+text = "Los arbustos de underbeans crecen silvestres. Asados, los porotos son una comida aceptable."
+
+[quest.undergarden.gloomgourd]
+title = "Gloomgourds"
+text = "La calabaza del Undergarden: para plantar, tallar u hornear en un pastel."
+
+[quest.undergarden.gwibling]
+title = "Pez raro"
+text = "Un gwibling, atrapado en un balde."
+
+[quest.undergarden.stoneborn]
+title = "Negocios interdimensionales"
+text = "Los Stoneborn recorren los bosques y los Campos Olvidados, y comercian con los viajeros."
+
+[quest.undergarden.slingshot]
+title = "Gomera"
+text = "Dispara piedritas de roca profunda, pero también vuelan las bolas de moco, los gronglets y las blisterberries podridas."
+
+[quest.undergarden.rotling]
+title = "Rotspawn"
+text = "Rotlings, caminantes de podredumbre, rotbelchers y bestias de podredumbre: la razón para viajar con luz."
+
+[quest.undergarden.shard_torch]
+title = "Antorcha de fragmento"
+text = "Una antorcha que lastima a cualquier Rotspawn cercano."
+
+[quest.undergarden.rotbane]
+title = "Azote de la podredumbre"
+text = "Todos los tipos de Rotspawn, eliminados. Las armas de utherium les hacen la mitad más de daño."
+
+[quest.undergarden.infection]
+title = "La infección utérica"
+text = [
+  "Los brotes de utherium propagan la infección utérica, y demasiada infección mata.",
+  "Comer rogdorium, o el efecto Pureza, la hace bajar.",
+]
+
+[quest.undergarden.catacombs]
+title = "Salones olvidados"
+text = "Catacumbas en manos de los Olvidados y su guardián. Sus cofres pueden tener la plantilla de herrería de las herramientas olvidadas."
+
+[quest.undergarden.battleaxe]
+title = "Manos frías y muertas"
+text = "Un hacha de batalla de cloggrum, quitada a un Olvidado que lleve una."
+
+[quest.undergarden.guardian]
+title = "El Guardián Olvidado"
+text = "Vigila los túneles de las catacumbas y suelta pepitas olvidadas."
+loot_title = "Botín de las catacumbas"
+
+[quest.undergarden.forgotten_ingot]
+title = "Lingote olvidado"
+text = "Nueve pepitas olvidadas hacen un lingote. Con la plantilla de herrería, convierte herramientas y armas de cloggrum en olvidadas, que pican los bloques del Undergarden más rápido y rompen la dreadrock."
+
+[quest.undergarden.forgotten_tools]
+title = "Arsenal olvidado"
+text = "Las seis herramientas y armas olvidadas."
+
+[quest.undergarden.minion]
+title = "Un centinela propio"
+text = "Una gloomgourd tallada sobre un bloque de metal olvidado arma un esbirro olvidado, un centinela."
+
+[quest.undergarden.depths]
+title = "Hacia las profundidades"
+text = "El piso de dreadrock al fondo del Undergarden solo cede ante las herramientas olvidadas. Debajo están las Profundidades."
+loot_title = "Botín de las catacumbas"
+
+[quest.undergarden.infuser]
+title = "El infusor"
+text = "Dreadrock, rogdorium y un cúmulo utérico. Con rogdorium o utherium como combustible, purifica cúmulos utéricos en cristales de utherium e infunde armaduras."
+
+[quest.undergarden.denizen_camp]
+title = "Conocer a los lugareños"
+text = "Los Denizens acampan en las Profundidades alrededor de un fuego. Romperlo vuelve hostil a todo el campamento."
+
+[quest.undergarden.mask]
+title = "Uno de nosotros"
+text = "La máscara misteriosa de un Denizen."
+
+[quest.undergarden.explore]
+title = "Cartografía subterránea"
+text = "Todos los biomas del Undergarden, del Mar Antiguo a las Profundidades Infectadas."
+
+[chapter.bumblezone]
+title = "La Bumblezone"
+subtitle = "Una dimensión dentro de una colmena gigante"
+
+[quest.bumblezone.enter]
+title = "Dentro de la colmena"
+text = [
+  "Una perla de ender tirada a un nido de abejas o a una colmena cae dentro de la Bumblezone, una dimensión de panal y abejas.",
+  "Caer por debajo de su piso o volar por encima de su techo lleva de vuelta afuera, sin daño.",
+]
+
+[quest.bumblezone.leave]
+title = "Salida en picada"
+text = "Fuera de la Bumblezone, por el piso o por el techo."
+
+[quest.bumblezone.bed]
+title = "Sueños más dulces"
+text = "Una cama en la Bumblezone fija ahí el punto de reaparición, y no explota."
+
+[quest.bumblezone.protection]
+title = "Ganarse favores"
+text = [
+  "Sacar miel de la colmena o golpear a una abeja trae la Ira de la Colmena: todas las abejas cercanas atacan.",
+  "Alimentar abejas o bloques de cría de panal con miel o agua azucarada da, en cambio, Protección de la Colmena, y las abejas defienden a su amigo.",
+]
+
+[quest.bumblezone.honey_permission]
+title = "Solo amistad"
+text = "Con Protección de la Colmena, se puede sacar miel de los bloques de panal poroso relleno sin enojar a nadie."
+
+[quest.bumblezone.honey_bucket]
+title = "Un balde de miel"
+
+[quest.bumblezone.honey_slime]
+title = "La miel está viva"
+text = "Un slime, infundido con miel. Su miel se puede cosechar."
+
+[quest.bumblezone.beehemoth]
+title = "Abejomoth"
+text = "Domado con baldes de miel y ensillado, un abejomoth es una montura voladora."
+
+[quest.bumblezone.honey_compass]
+title = "Brújula de miel"
+text = "Una brújula, un balde de miel, fragmentos de cristal de miel y una bocanada de polen. Usada en el aire de la Bumblezone, apunta a un laberinto celular."
+
+[quest.bumblezone.cell_maze]
+title = "Perdidos en las celdas"
+text = "Un laberinto de celdas de panal. Sin Protección de la Colmena, sus abejas no son amigables."
+
+[quest.bumblezone.throne_compass]
+title = "A ver a la reina"
+text = "Los capullos de miel de las estructuras de la colmena a veces guardan una brújula que apunta al Pilar del Trono de la Reina Abeja."
+
+[quest.bumblezone.queen]
+title = "La Reina Abeja"
+text = [
+  "La Reina Abeja comercia con quien le traiga lo que le gusta. De vez en cuando pide algo en particular, a cambio de un extra.",
+  "Su primer intercambio empieza el Deseo de la Reina, una larga serie de logros.",
+]
+
+[quest.bumblezone.royal_jelly]
+title = "Jalea real"
+text = "Una botella de jalea real, de los logros del Deseo de la Reina."
+
+[quest.bumblezone.stinger_spear]
+title = "Lanza aguijón"
+text = "Una lanza con punta de aguijón de abeja, que se encuentra en las estructuras de la colmena. Se puede lanzar."
+
+[quest.bumblezone.bee_armor]
+title = "La abeja guerrera"
+text = "La armadura de abeja, cada pieza con su propio poder, y la mejor arma de las abejas. Todo se encuentra en las estructuras de la colmena."
+
+[quest.bumblezone.shield]
+title = "Escudo de cristal de miel"
+text = "Un escudo de cristales de miel, fabricado o encontrado. Reparado en un yunque, se vuelve más fuerte."
+
+[quest.bumblezone.essence]
+title = "Esencia de las Abejas"
+text = [
+  "Con todos los logros del Deseo de la Reina, la reina entrega la Esencia de las Abejas.",
+  "Con ella se abren los Santuarios Sempiternos: seis pruebas, cada una con su propia esencia.",
+]
+
+[quest.bumblezone.sanctum]
+title = "Orígenes antiguos"
+text = "Un Santuario Sempiterno, con la Esencia de las Abejas."
+
+[quest.bumblezone.explore]
+title = "Abejografía"
+text = "Todos los biomas de la Bumblezone."
+
 [chapter.space]
 title = "Espacio"
 subtitle = "Cohetes, la Luna, Marte, Venus y Mercurio"
@@ -3104,6 +3308,10 @@ title = "Bajo acecho"
 [quest.bounties.sculk_snappers]
 title = "Devolver el mordisco"
 
+[quest.bounties.rotspawn]
+title = "Podredumbre en la oscuridad"
+text = "Los rotlings pululan en la oscuridad del Undergarden. Una antorcha de fragmento cerca los lastima."
+
 [quest.bounties.draugr]
 title = "Muertos sin descanso"
 
@@ -3214,6 +3422,11 @@ loot_title = "Botín de la fortaleza"
 [quest.boss_rematches.warden]
 title = "Warden, otra vez"
 loot_title = "Botín de la ciudad antigua"
+
+[quest.boss_rematches.forgotten_guardian]
+title = "Guardián Olvidado, otra vez"
+text = "Otras catacumbas tienen más guardianes en sus túneles."
+loot_title = "Botín de las catacumbas"
 
 [quest.boss_rematches.elder_guardian]
 title = "Guardián anciano, otra vez"

@@ -1005,6 +1005,26 @@
       "note": "rarely needed"
     },
     {
+      "name": "key.the_bumblezone.beehemoth_up",
+      "key": "key.keyboard.space",
+      "modifier": "",
+      "group": "Building & moving",
+      "label": "Bumblezone: beehemoth up",
+      "about": "While riding a beehemoth, flies up; it is the jump key.",
+      "about_es": "Montando un abejomoth, sube volando; es la tecla de salto.",
+      "note": "same key as jump, as designed"
+    },
+    {
+      "name": "key.the_bumblezone.beehemoth_down",
+      "key": "key.keyboard.caps.lock",
+      "modifier": "",
+      "group": "Building & moving",
+      "label": "Bumblezone: beehemoth down",
+      "about": "While riding a beehemoth, flies down. Sneak would get off it instead.",
+      "about_es": "Montando un abejomoth, baja volando. Agacharse, en cambio, lo hace bajar del abejomoth.",
+      "note": "the mod's own key; nothing else uses it"
+    },
+    {
       "name": "create.keyinfo.rotate_menu",
       "key": "key.keyboard.unknown",
       "modifier": "",

@@ -1642,12 +1642,12 @@
       "url": "https://cdn.modrinth.com/data/1eAoo2KR/versions/7TVdVtxF/yet_another_config_lib_v3-3.8.2%2B1.21.1-neoforge.jar",
       "sha512": "583de19b927ce8050c2b7d5e60b75accc69e325e5aac85c27994c82a9dec2e4e078343fa1d4c3a10d4bd7e0e524e0b3b246a18cf03db01e363a1e6f865adcf48",
       "size": 1118651,
-      "side": "client",
+      "side": "both",
       "status": "included",
       "requires": [],
       "license": "LGPL-3.0-or-later",
       "page": "https://modrinth.com/mod/yacl",
-      "notes": "Library.",
+      "notes": "Library. On the server too: Critters and Companions reads its settings through YACL on both sides, though its mods.toml lists YACL for players' games only, so a dedicated server without YACL stops at start.",
       "library": true
     },
     {
@@ -3559,6 +3559,50 @@
       "notes": "Aggressive mobs, a boss, structures, weapons and armor (MCreator). Mobs and structures can be turned off with game rules.",
       "about": "Many new monsters with their own tactics, a boss, new structures, weapons and armor.",
       "about_es": "Muchos monstruos nuevos con sus propias tácticas, un jefe, estructuras nuevas, armas y armaduras."
+    },
+    {
+      "name": "The Undergarden",
+      "slug": "the-undergarden",
+      "source": "modrinth",
+      "project_id": "Ejfl5qDL",
+      "version_id": "sY4KZ9q3",
+      "version": "0.9.6",
+      "version_type": "beta",
+      "filename": "The_Undergarden-1.21.1-0.9.6.jar",
+      "url": "https://cdn.modrinth.com/data/Ejfl5qDL/versions/sY4KZ9q3/The_Undergarden-1.21.1-0.9.6.jar",
+      "sha512": "bb98ea4bb0755e0a1ae67bae3534f1002b91945f7b565b21a408fade678bbc1e9f2b564a00b7157e38ab5eb77d69070b9f16db66de3cd5b41d5c89cbef721bf4",
+      "size": 45294936,
+      "side": "both",
+      "status": "included",
+      "requires": [],
+      "license": "LicenseRef-All-Rights-Reserved",
+      "page": "https://modrinth.com/mod/the-undergarden",
+      "notes": "A dimension below the overworld: its own trees, ores, mobs, weapons and armor, catacombs guarded by Forgotten Guardians, and the Depths under a Dreadrock floor that takes Forgotten tools. Reached through a portal framed with stone or deepslate bricks and lit with a catalyst (copper, stone and an ender pearl). Beta on Modrinth; 0.9.6 is the newest for NeoForge 1.21.1. Makes no web requests.",
+      "about": "The Undergarden: a dark dimension below the world, with its own forests, ores, creatures and weapons, reached through a stone brick portal lit with a catalyst.",
+      "about_es": "The Undergarden: una dimensión oscura debajo del mundo, con sus propios bosques, minerales, criaturas y armas, a la que se llega por un portal de ladrillos de piedra encendido con un catalizador."
+    },
+    {
+      "name": "The Bumblezone",
+      "slug": "the-bumblezone",
+      "source": "modrinth",
+      "project_id": "38tpSycf",
+      "version_id": "AMCf0ZjG",
+      "version": "7.20.2+1.21.1-neoforge",
+      "version_type": "release",
+      "filename": "the_bumblezone-7.20.2+1.21.1-neoforge.jar",
+      "url": "https://cdn.modrinth.com/data/38tpSycf/versions/AMCf0ZjG/the_bumblezone-7.20.2%2B1.21.1-neoforge.jar",
+      "sha512": "5445e929d9a8b42862c19d8ec17831751a363f02b9cf5b57c078bfc8147d8bd0b931e549fbb8ec39f18edb4f0643a95bd305a6685a7922ff2d9cb4f9aeb7a217",
+      "size": 83653150,
+      "side": "both",
+      "status": "included",
+      "requires": [
+        "resourceful-lib"
+      ],
+      "license": "LicenseRef-All-Rights-Reserved",
+      "page": "https://modrinth.com/mod/the-bumblezone",
+      "notes": "A dimension inside a giant beehive, entered by throwing an ender pearl at a bee nest or beehive (or by a piston pushing into one) and left by going below its floor or above its ceiling. Honey, bees, pollen, Bee Armor, the Bee Queen's trades and her Queen's Desire advancements, and the Sempiternal Sanctum's essence trials. Carries Athena 4.0.6 (connected textures) and Resourceful Lib 3.0.12 inside its jar. Better Advancements is an optional companion, not included. Makes no web requests.",
+      "about": "The Bumblezone: a dimension inside a giant beehive, entered by throwing an ender pearl at a bee nest or beehive, with honey, bees, new blocks and a Bee Queen to trade with.",
+      "about_es": "The Bumblezone: una dimensión dentro de una colmena gigante, a la que se entra tirando una perla de ender a un nido de abejas o una colmena, con miel, abejas, bloques nuevos y una Abeja Reina con quien comerciar."
     }
   ]
 }
