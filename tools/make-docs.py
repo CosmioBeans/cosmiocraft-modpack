@@ -59,7 +59,7 @@ def keys_markdown(keybinds, pack_name):
            "rarer ones are Alt + a key, and a few are left unbound on purpose (each with the reason). Everything not",
            "listed keeps its usual key (WASD, E, F, Q, T, Tab, F5 and so on).", "",
            "The CosmioCraft app sets these keys when it installs or updates the pack. A key a player changed in game",
-           "is kept. **Reset all keys to the pack's layout**, on the app's **Controls** page, puts the whole layout",
+           "is kept. **Reset all keys to the pack layout**, on the app's **Controls** page, puts the whole layout",
            "back. Alt+X means hold Alt and press X.", ""]
     for g in groups(keys):
         members = [k for k in keys if k["group"] == g]
@@ -128,7 +128,7 @@ def mods_markdown(manifest):
                                                      "whose game is missing one.", both),
         ("In players' games only", "Performance, looks, sound, maps and menus.", client),
         ("On the server only", "World generation, server tools and libraries players don't need.", server),
-        ("Optional extras", "Players choose these on the CosmioCraft app's **Extras** page. Iris adds shaders and "
+        ("Optional extras", "Players choose these on the CosmioCraft app's **Extras & graphics** page. Iris adds shaders and "
                             "Distant Horizons adds far terrain; both need a capable graphics card.", optional),
     ]
     for title, text, rows in sections:

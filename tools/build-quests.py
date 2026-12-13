@@ -61,7 +61,7 @@ Command rewards, stages and party rewards
     team_stage = true                 #   ... or, with this, the party has it (FTB Teams' party stages)
 
     [[quest.command]]                 # a command reward; any number of them, after the quest's own settings
-    run = "/scoreboard players add #casings common_works 32"
+    run = "/scoreboard players add #casings cc_works 32"
     title = "32 casings for the common works"   # required: what it does, in words (translated like any text)
     team = true                       # one claim for the whole party (default: each player claims their own)
     elevate_perms = true              # run with permission level 2, which /scoreboard, /function, /give and most

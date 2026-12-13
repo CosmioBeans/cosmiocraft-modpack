@@ -143,7 +143,7 @@ export default {
     address: (address, notes) => (notes.length ? `${address} (${notes.join(', ')})` : address),
     joinedFrom: 'this name has joined from it',
     neoforgeDetail:
-      'The game was started without NeoForge. The player needs to launch the CosmioCraft profile; the Repair tool in the CosmioCraft app restores a missing profile.',
+      "The game was started without NeoForge. The player needs to launch the CosmioCraft profile; Check and repair, on the CosmioCraft app's Help page, restores a missing profile.",
     modsDetail: (message) =>
       `Client message: “${message}”. Updating or repairing the pack in the CosmioCraft app brings the mods in line.`,
     modsNamed: (mods) =>
