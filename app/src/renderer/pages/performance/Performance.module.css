@@ -74,6 +74,11 @@
   margin-top: 24px;
 }
 
+/* The check's text under the switch, as far from it as the sessions are. */
+.views + .lead {
+  margin-top: 24px;
+}
+
 /* The running game's figures, above the sessions while it runs. */
 .live {
   flex: none;
@@ -108,10 +113,12 @@
 }
 
 /* The sessions side by side: when each ran and how it ended, then one column per figure. */
+/* Separate borders: a sticky head cell keeps its own background and line only then. */
 .sessionTable {
   width: 100%;
   margin-top: 8px;
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0;
 }
 
 .sessionTable th,

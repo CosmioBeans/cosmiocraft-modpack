@@ -66,7 +66,10 @@ export function cleanLog(text: string, homeDir: string): string {
 export async function readCleanLog(gameDir: string, homeDir: string): Promise<CleanedLog | null> {
   const read = await readHeadAndTail(join(gameDir, 'logs', 'latest.log'), HEAD_BYTES, TAIL_BYTES);
   if (read === null) return null;
-  let lines = cleanLog(read.text, homeDir).split('\n');
+  // A log ends with a line break, which starts no line of its own.
+  let lines = cleanLog(read.text, homeDir)
+    .replace(/\r?\n$/, '')
+    .split('\n');
   let cut = read.leftOut > 0;
   if (lines.length > MAX_LINES) {
     // The start says how the game was set up and the end what went wrong: both stay.

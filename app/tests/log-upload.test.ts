@@ -74,6 +74,13 @@ describe('reading the log to send', () => {
     expect(read?.text.startsWith('Setting user: <player>\nline 1\n')).toBe(true);
     expect(read?.text.endsWith(`line ${MAX_LINES + 499}`)).toBe(true);
   });
+
+  it('counts the lines of a log that ends with a line break', async () => {
+    const game = await tempFolder();
+    await mkdir(join(game, 'logs'));
+    await writeFile(join(game, 'logs', 'latest.log'), 'first\r\nsecond\r\n');
+    expect(await readCleanLog(game, HOME)).toMatchObject({ lines: 2, cut: false });
+  });
 });
 
 describe('sending to mclo.gs', () => {
