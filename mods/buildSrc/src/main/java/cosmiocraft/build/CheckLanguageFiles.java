@@ -30,8 +30,12 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Checks a mod's language files against en_us.json: the same keys, no duplicate or empty entries, the same number of
- * format placeholders in each text, and exactly the expected set of languages.
+ * Checks a mod's language files against en_us.json: valid JSON, no key that en_us.json lacks, no duplicate or empty
+ * entries, the same number of format placeholders in each text, and exactly the expected set of languages.
+ *
+ * <p>New texts are written in English and Spanish first and translated into the other languages later, so a key
+ * that a language file lacks is not an error: the game shows the English text for it. The check lists those keys in
+ * its report and in the build output, so the translations still to do stay visible.
  */
 public abstract class CheckLanguageFiles extends DefaultTask {
     private static final String REFERENCE = "en_us";
@@ -84,12 +88,16 @@ public abstract class CheckLanguageFiles extends DefaultTask {
         }
 
         Map<String, String> reference = tables.get(REFERENCE);
+        Map<String, List<String>> untranslated = new TreeMap<>();
         if (reference == null) {
             problems.add(REFERENCE + ".json: missing; it is the reference every other file is checked against");
         } else {
             for (Map.Entry<String, Map<String, String>> entry : tables.entrySet()) {
                 if (!entry.getKey().equals(REFERENCE)) {
-                    compare(entry.getKey(), reference, entry.getValue(), problems);
+                    List<String> missing = compare(entry.getKey(), reference, entry.getValue(), problems);
+                    if (!missing.isEmpty()) {
+                        untranslated.put(entry.getKey(), missing);
+                    }
                 }
             }
         }
@@ -103,8 +111,19 @@ public abstract class CheckLanguageFiles extends DefaultTask {
         }
 
         int keys = reference == null ? 0 : reference.size();
-        String summary = "Language files: " + files.size() + "; keys in each: " + keys + System.lineSeparator();
-        Files.writeString(getReport().get().getAsFile().toPath(), summary, StandardCharsets.UTF_8);
+        StringBuilder summary = new StringBuilder("Language files: " + files.size() + "; keys in en_us.json: " + keys
+                + System.lineSeparator());
+        if (untranslated.isEmpty()) {
+            summary.append("Every language has every key.").append(System.lineSeparator());
+        }
+        for (Map.Entry<String, List<String>> entry : untranslated.entrySet()) {
+            summary.append(entry.getKey()).append(": ").append(entry.getValue().size())
+                    .append(" keys shown in English: ").append(String.join(", ", entry.getValue()))
+                    .append(System.lineSeparator());
+            getLogger().lifecycle("{}: {} of {} keys not translated yet; the game shows them in English",
+                    entry.getKey(), entry.getValue().size(), keys);
+        }
+        Files.writeString(getReport().get().getAsFile().toPath(), summary.toString(), StandardCharsets.UTF_8);
     }
 
     private static Map<String, String> read(String language, File file, List<String> problems) throws IOException {
@@ -138,11 +157,13 @@ public abstract class CheckLanguageFiles extends DefaultTask {
         return table;
     }
 
-    private static void compare(String language, Map<String, String> reference, Map<String, String> table,
-                                List<String> problems) {
+    /** Adds the language's problems and returns the keys it does not translate yet. */
+    private static List<String> compare(String language, Map<String, String> reference, Map<String, String> table,
+                                        List<String> problems) {
+        List<String> missing = new ArrayList<>();
         for (String key : reference.keySet()) {
             if (!table.containsKey(key)) {
-                problems.add(language + ": missing " + key);
+                missing.add(key);
             }
         }
         for (String key : table.keySet()) {
@@ -157,6 +178,7 @@ public abstract class CheckLanguageFiles extends DefaultTask {
                         + " than en_us.json: " + placeholders(translated) + " instead of " + placeholders(entry.getValue()));
             }
         }
+        return missing;
     }
 
     private static int placeholders(String text) {

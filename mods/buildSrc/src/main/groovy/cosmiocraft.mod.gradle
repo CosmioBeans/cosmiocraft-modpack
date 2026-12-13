@@ -174,7 +174,7 @@ neoForge.ideSyncTask(copySpanishLanguage)
 
 def checkLanguageFiles = tasks.register('checkLanguageFiles', CheckLanguageFiles) {
     group = 'verification'
-    description = 'Checks that every language file has the same keys as en_us.json.'
+    description = 'Checks the language files against en_us.json; untranslated keys fall back to English.'
     languageFiles.from(project.file("src/main/resources/assets/${modId}/lang"), copySpanishLanguage)
     expectedLanguages.set(languages + spanishCopies)
     report = layout.buildDirectory.file('reports/checkLanguageFiles.txt')
