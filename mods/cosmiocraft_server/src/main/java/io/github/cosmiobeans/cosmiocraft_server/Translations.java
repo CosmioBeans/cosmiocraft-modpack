@@ -11,6 +11,8 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 
 /**
  * Texts in the player's own language, read from this jar's language files. A server-only mod must translate on the
@@ -19,6 +21,7 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class Translations {
     public static final String FALLBACK = "en_us";
+    private static final String PREFIX = CosmioCraftServer.MOD_ID + ".";
 
     /** Every language file the jar ships; must match mod_languages and mod_spanish_copies in gradle.properties. */
     public static final Set<String> SHIPPED = Set.of(
@@ -47,6 +50,51 @@ public final class Translations {
             text = table(FALLBACK).get(key);
         }
         return text == null ? key : text;
+    }
+
+    /** Whether English has the key. */
+    public static boolean has(String key) {
+        return table(FALLBACK).containsKey(key);
+    }
+
+    /** One of this mod's texts ({@code cosmiocraft_server.<key>}) with each {@code %s} replaced by an argument. */
+    public static String text(String gameLanguage, String key, Object... args) {
+        String template = get(gameLanguage, PREFIX + key);
+        StringBuilder out = new StringBuilder();
+        int argument = 0;
+        int from = 0;
+        int at;
+        while ((at = template.indexOf("%s", from)) >= 0) {
+            out.append(template, from, at);
+            out.append(argument < args.length ? String.valueOf(args[argument++]) : "");
+            from = at + 2;
+        }
+        return out.append(template.substring(from)).toString();
+    }
+
+    /**
+     * The same text as a chat component, so an argument can itself be a component the player's game translates
+     * (an advancement title from the CosmioCraft mod, for example). Other arguments become plain text.
+     */
+    public static MutableComponent component(String gameLanguage, String key, Object... args) {
+        String template = get(gameLanguage, PREFIX + key);
+        MutableComponent out = Component.empty();
+        int argument = 0;
+        int from = 0;
+        int at;
+        while ((at = template.indexOf("%s", from)) >= 0) {
+            if (at > from) {
+                out.append(Component.literal(template.substring(from, at)));
+            }
+            Object value = argument < args.length ? args[argument++] : "";
+            out.append(value instanceof Component component ? component.copy()
+                    : Component.literal(String.valueOf(value)));
+            from = at + 2;
+        }
+        if (from < template.length()) {
+            out.append(Component.literal(template.substring(from)));
+        }
+        return out;
     }
 
     private static Map<String, String> table(String language) {
