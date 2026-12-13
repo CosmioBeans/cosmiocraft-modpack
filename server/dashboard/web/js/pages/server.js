@@ -1,12 +1,13 @@
-// Server: the server's line in players' server lists (its message and icon), the dashboard's HTTPS certificate, where
-// the history the pages show starts, and the signed-in sessions. The page fits the window: the server list and the
+// Server: the server's line in players' server lists (its message and icon), a restart planned for a set time and the
+// maintenance flag, the dashboard's HTTPS certificate, where the history the pages show starts, and the signed-in
+// sessions. The page fits the window: the server list and the
 // sessions take the height left and scroll inside their frames.
 import { get, post, postFile } from '../api.js';
 import {
   h, fill, button, link, code, words, action, confirmInPlace, pageHead, panel, note, errorText, showEmpty, loader, coalesce,
 } from '../ui.js';
 import { t, problemText } from '../i18n.js';
-import { when, ago, number } from '../format.js';
+import { when, ago, number, duration } from '../format.js';
 
 /** Minecraft's formatting codes: the colours, then the styles (k obfuscated, l bold, m strikethrough, n underlined, o italic, r reset). */
 const COLOURS = '0123456789abcdef';
@@ -17,13 +18,14 @@ export async function show(main, ctx) {
   const S = t.server;
   const head = pageHead(S.title);
   const listing = panel(S.listing, { size: 'grow' });
+  const restart = panel(S.plan);
   const history = panel(S.history);
   const certificate = panel(S.certificate, { size: 'medium', flush: true });
   const sessions = panel(S.sessions, { size: 'grow', flush: true });
   const status = h('div', { class: 'page-status' });
   fill(main, h('div', { class: 'page fit' }, head.el, status,
     h('div', { class: 'columns' },
-      h('div', { class: 'column' }, listing, history),
+      h('div', { class: 'column' }, listing, restart, history),
       h('div', { class: 'column' }, certificate, sessions))));
 
   let data = null;
@@ -34,11 +36,12 @@ export async function show(main, ctx) {
     draw: (d) => {
       data = d;
       drawListing();
+      drawRestart();
       drawCertificate();
       drawHistory();
       drawSessions();
     },
-    panels: [listing, history, certificate, sessions],
+    panels: [listing, restart, history, certificate, sessions],
     status,
   });
   const soon = coalesce(load, 700);
@@ -220,6 +223,71 @@ export async function show(main, ctx) {
         start ? link(S.showAll, () => set(0)) : null),
       result,
       h('p', { class: 'hint' }, S.historyScope));
+  }
+
+  // ---- the planned restart --------------------------------------------------------------------------------------
+
+  /** The restart planned, or a form to plan one; the maintenance flag, when the server mod is there to read it. */
+  function drawRestart() {
+    const r = data.restart;
+    const result = h('div', { class: 'form-result' });
+    const parts = [];
+    if (!r.canRestart) parts.push(h('p', null, t.control.noStartAgain));
+    else if (r.begun) parts.push(h('p', null, S.planBegun));
+    else if (r.restartAt) {
+      parts.push(h('div', { class: 'history-form plan-now' },
+        h('p', null, S.planned(when(r.restartAt), duration(r.restartAt - Date.now()))),
+        action(button, S.unplan, () => post('server', { action: 'unplan' }).then(() => ''), { where: result, after: changed })));
+    } else {
+      parts.push(h('p', null, S.planNone));
+      const at = h('input', { type: 'datetime-local', class: 'input small when', id: 'plan-at', step: '60' });
+      const submit = button(S.planButton, async () => {
+        const time = at.value ? new Date(at.value).getTime() : NaN;
+        if (!(time >= Date.now() + 60_000)) {
+          note(result, S.planTime, true);
+          at.focus();
+          return;
+        }
+        submit.disabled = true;
+        try {
+          await post('server', {
+            action: 'plan', at: time, soon: t.control.notices.restartSoon, cancelled: t.control.notices.restartCancelled,
+          });
+          note(result, '');
+          await changed();
+        } catch (err) {
+          note(result, errorText(err), true);
+        } finally {
+          submit.disabled = false;
+        }
+      }, 'primary');
+      parts.push(h('div', { class: 'history-form' },
+        h('div', { class: 'history-date' }, h('label', { class: 'field-label', for: 'plan-at' }, S.planAt), at, submit)));
+    }
+    parts.push(result);
+    if (r.canRestart) parts.push(h('p', { class: 'hint' }, `${S.planWarnings(r.mod, r.warnSeconds)} ${S.planRule}`));
+    if (r.mod) {
+      const flag = h('input', { type: 'checkbox', checked: Boolean(r.maintenance) });
+      flag.addEventListener('change', async () => {
+        flag.disabled = true;
+        try {
+          await post('server', { action: 'maintenance', on: flag.checked });
+          await changed();
+        } catch (err) {
+          flag.checked = !flag.checked;
+          note(result, errorText(err), true);
+        } finally {
+          flag.disabled = false;
+        }
+      });
+      parts.push(h('label', { class: 'choice plan-flag' }, flag, S.maintenance), h('p', { class: 'hint' }, S.maintenanceHint));
+    }
+    fill(restart.body, parts);
+  }
+
+  async function changed() {
+    await load();
+    ctx.refreshState();
   }
 
   // ---- sessions -------------------------------------------------------------------------------------------------

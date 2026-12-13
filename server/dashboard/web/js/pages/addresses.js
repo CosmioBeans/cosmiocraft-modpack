@@ -9,7 +9,7 @@ import {
 } from '../ui.js';
 import { t } from '../i18n.js';
 import { ago, when, clock, dayName, dayKey, number } from '../format.js';
-import { doneText } from './logbook.js';
+import { doneText, reasonText } from './logbook.js';
 
 /** Rows a list draws at most: the dashboard sends the most recently seen first. */
 const ROWS = 300;
@@ -253,7 +253,7 @@ export function showAddresses({ columns, head, status, ctx, selected = {}, onSel
     const about = V.about(profile(x.account), x.newAddress);
     const S = V.sentence;
     if (x.outcome === 'joined') return S.joined(x.address, x.name, about);
-    if (x.outcome === 'refused') return S.refused(x.address, x.name, about, t.logbook.reasons[x.why] ?? x.message ?? '');
+    if (x.outcome === 'refused') return S.refused(x.address, x.name, about, reasonText(x));
     return S.disconnected(x.address, x.name, about);
   }
 
@@ -283,6 +283,9 @@ export function showAddresses({ columns, head, status, ctx, selected = {}, onSel
         [V.facts.attempts, number(a.attempts)],
         [V.facts.joins, number(a.joins)],
         [V.facts.refused, number(a.refused)],
+        a.reasons ? [V.facts.reasons, t.common.list(Object.entries(a.reasons)
+          .sort((x, y) => y[1] - x[1])
+          .map(([r, n]) => V.reasonCount(t.logbook.modReasons[r] ?? r, n)))] : null,
         a.disconnected ? [V.facts.ended, number(a.disconnected)] : null,
         a.scans ? [V.facts.scans, number(a.scans)] : null,
         [V.facts.first, when(a.first)],

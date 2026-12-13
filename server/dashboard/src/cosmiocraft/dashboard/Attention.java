@@ -71,7 +71,7 @@ public final class Attention {
         }
 
         Map<String, String> accounts = players.accountsByName();
-        out.addAll(held(files.state(), now, accounts));
+        out.addAll(held(files.state(), now, accounts, approvals(log.eventsSince(now - DAY))));
         out.addAll(newAddresses(log.attempts().flaggedSince(now - 3 * DAY), players.bannedAddressSet(), accounts));
         for (Map<String, Object> r : refusals(log.eventsSince(now - 3 * DAY), players.whitelistedNames(), log.attempts())) {
             r.put("account", accounts.get(((String) r.get("player")).toLowerCase(Locale.ROOT)));
@@ -129,8 +129,23 @@ public final class Attention {
         return out;
     }
 
-    /** Logins the mod's hold refused that wait for an operator, from a state.json of a server that runs. */
-    static List<Map<String, Object>> held(ServerFiles.State state, long now, Map<String, String> accounts) {
+    /** When each name (in lower case) last had a held login approved: from the dashboard, or as the mod tells. */
+    static Map<String, Long> approvals(List<LogBook.Event> recent) {
+        Map<String, Long> out = new HashMap<>();
+        for (LogBook.Event e : recent) {
+            boolean approval = e.kind().equals(LogBook.APPROVED)
+                || (e.kind().equals(LogBook.DASHBOARD) && "approve".equals(e.detail().get("what")));
+            if (approval && e.player() != null) out.merge(e.player().toLowerCase(Locale.ROOT), e.time(), Math::max);
+        }
+        return out;
+    }
+
+    /**
+     * Logins the mod's hold refused that wait for an operator, from a state.json of a server that runs; not those
+     * approved since (state.json says so within ten seconds; the page asks sooner).
+     */
+    static List<Map<String, Object>> held(ServerFiles.State state, long now, Map<String, String> accounts,
+                                          Map<String, Long> approved) {
         List<Map<String, Object>> out = new ArrayList<>();
         // Saving paused for a backup stops state.json for a while; a stopped server can't approve anyone.
         if (state == null || state.stopped() > 0 || now - state.time() > 15 * 60_000) return out;
@@ -144,6 +159,7 @@ public final class Attention {
             m.put("address", Json.string(h.get("address")));
             long time = ServerFiles.time(h.get("time"));
             if (time > 0) m.put("time", time);
+            if (approved.getOrDefault(name.toLowerCase(Locale.ROOT), -1L) >= time) continue;
             m.put("account", accounts.get(name.toLowerCase(Locale.ROOT)));
             out.add(m);
         }

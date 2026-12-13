@@ -1,6 +1,7 @@
 // Health: how long the game's ticks take, overall and in each dimension, now and over the last day; on request, the
 // entities and block entities that cost the most; memory and processor in a line; crash reports, warnings and errors
-// by source, and the pack version. The page fits the window: the dimensions, the tracking results and the warnings
+// by source, and the pack version. With the server mod's state.json fresh, the tick times come from it, with chunks,
+// entities and players by dimension; otherwise from neoforge tps, and the page says why. The page fits the window: the dimensions, the tracking results and the warnings
 // take the height left and scroll inside their frames.
 import { get, post, getText } from '../api.js';
 import {
@@ -8,13 +9,15 @@ import {
 } from '../ui.js';
 import { t } from '../i18n.js';
 import { lineChart } from '../chart.js';
-import { clock, clockSeconds, when, bytes, ago, dayName, number, percent, ms, micros, tps, seconds } from '../format.js';
+import { clock, clockSeconds, when, bytes, ago, dayName, number, percent, ms, micros, tps, seconds, duration } from '../format.js';
 
 const BUDGET = 50;
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
 /** A history that begins later than its window's start by more than this says since when it is recorded. */
 const SLACK = 2 * 60_000;
+/** Lags by dimension listed under the chart; the rest are counted. */
+const LAGGING = 5;
 
 export async function show(main, ctx) {
   const H = t.health;
@@ -107,31 +110,57 @@ export async function show(main, ctx) {
 
   // ---- by dimension ---------------------------------------------------------------------------------------------
 
+  /** Where the tick times come from, and, when it isn't the server mod, why not. */
+  function sourceNote() {
+    const m = data.mod ?? { status: 'absent' };
+    const F = H.modFiles;
+    const lines = [];
+    if (data.source === 'mod') lines.push(H.fromMod(ago(data.at)));
+    else {
+      if (m.status === 'paused') lines.push(F.paused(ago(m.time)));
+      else if (m.status === 'stale') lines.push(F.stale(ago(m.time ?? m.heartbeat)));
+      else if (m.status === 'stopped') lines.push(F.stopped(when(m.stopped)));
+      else if (F[m.status] && typeof F[m.status] === 'string') lines.push(F[m.status]);
+      if (data.source === 'rcon') lines.push(H.fromRcon);
+    }
+    return h('p', { class: 'panel-note' }, lines.join(' '));
+  }
+
   function drawDimensions() {
     const rows = data.dimensions;
     dims.count(rows.length ? number(rows.length) : '');
     if (rows.length === 0 && !data.overall && data.worstOverall === undefined) {
-      showEmpty(dims.body, H.dimensionsEmpty);
+      fill(dims.body, sourceNote(), h('p', { class: 'panel-empty' }, H.dimensionsEmpty));
       return;
     }
     const worstLabel = data.hourFrom > Date.now() - HOUR + SLACK ? H.columns.worstSince(clock(data.hourFrom)) : H.columns.worst;
-    const row = (key, name, id, now, worst) => {
+    // From the server mod: chunks, entities and players in each dimension too.
+    const more = data.source === 'mod';
+    const count = (v) => h('td', { class: 'num hide-small' }, v === undefined || v === null ? '' : number(v));
+    const row = (key, name, id, now, worst, r = null) => {
       const chosen = key === series;
       return h('tr', { class: chosen ? 'open' : null },
         h('td', null,
           h('button', { type: 'button', class: 'row-toggle', 'aria-pressed': chosen ? 'true' : 'false', onclick: () => choose(key) }, name),
+          r?.lagging ? [' ', sq('warn', H.laggingMark)] : null,
           id && id !== name ? [' ', h('span', { class: 'mono faint hide-small' }, id)] : null),
         h('td', { class: `num${now > BUDGET ? ' over' : ''}` }, now >= 0 ? ms(now) : ''),
-        h('td', { class: `num${worst > BUDGET ? ' over' : ''}` }, worst >= 0 ? ms(worst) : ''));
+        h('td', { class: `num${worst > BUDGET ? ' over' : ''}` }, worst >= 0 ? ms(worst) : ''),
+        more ? [count(r?.chunks), count(r ? (r.entities ?? 0) + (r.blockEntities ?? 0) : undefined), count(r?.players)] : null);
     };
-    fill(dims.body, h('table', { class: 'table' },
+    fill(dims.body, sourceNote(), h('table', { class: 'table' },
       h('thead', null, h('tr', null,
         h('th', { scope: 'col' }, H.columns.dimension),
         h('th', { scope: 'col', class: 'num' }, H.columns.now),
-        h('th', { scope: 'col', class: 'num' }, worstLabel))),
+        h('th', { scope: 'col', class: 'num' }, worstLabel),
+        more ? [
+          h('th', { scope: 'col', class: 'num hide-small' }, H.columns.chunks),
+          h('th', { scope: 'col', class: 'num hide-small' }, H.columns.entities),
+          h('th', { scope: 'col', class: 'num hide-small' }, H.columns.players),
+        ] : null)),
       h('tbody', null,
         row(null, H.overall, null, data.overall?.mspt ?? -1, data.worstOverall ?? -1),
-        rows.map((r) => row(r.key, t.dimensions[r.id] ?? r.name, r.id, r.mspt ?? -1, r.worst ?? -1)))));
+        rows.map((r) => row(r.key, t.dimensions[r.id] ?? r.name, r.id, r.mspt ?? -1, r.worst ?? -1, r)))));
   }
 
   async function choose(key) {
@@ -166,12 +195,28 @@ export async function show(main, ctx) {
       ],
     });
     const lag = data.lag;
-    if (lag.length === 0) day.count(H.noLag);
-    else {
+    // The server mod's lag by dimension, newest first: when it began, how long, its worst tick.
+    const lagging = [...(data.lagging ?? [])].reverse();
+    if (lag.length) {
       const worst = Math.max(...lag.map((e) => e.detail?.ms ?? 0));
       day.count(H.lagSummary(t.common.times(lag.length), seconds(worst), when(lag[lag.length - 1].time)));
-    }
-    fill(day.body, figure);
+    } else if (lagging.length) {
+      const worst = Math.max(...lagging.map((e) => e.detail?.worstMs ?? 0));
+      day.count(H.laggingSummary(t.common.times(lagging.length), ms(worst), when(lagging[0].time)));
+    } else day.count(H.noLag);
+    const shown = lagging.slice(0, LAGGING);
+    fill(day.body, figure, lagging.length ? [
+      h('h3', { class: 'panel-subhead' }, H.lagging),
+      h('ul', { class: 'panel-rows lagging' }, shown.map((e) => {
+        const d = e.detail ?? {};
+        return h('li', null,
+          h('span', { class: 'mono faint' }, clock(e.time)),
+          h('span', null, t.dimensions[d.dimension] ?? d.dimension),
+          h('span', { class: 'quiet' }, d.ended
+            ? H.laggingRow(duration((d.seconds ?? 0) * 1000), ms(d.worstMs ?? 0))
+            : H.laggingNow(ms(d.worstMs ?? 0))));
+      }), lagging.length > shown.length ? h('li', { class: 'quiet' }, H.laggingMore(lagging.length - shown.length)) : null),
+    ] : null);
   }
 
   // ---- tracking -------------------------------------------------------------------------------------------------

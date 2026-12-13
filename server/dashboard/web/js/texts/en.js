@@ -114,6 +114,9 @@ export default {
     slots: (count, max) => `${num(count)} of ${num(max)} players online`,
     backingUp: 'Backup in progress',
     nextBackup: (when) => `Next backup ${when}`,
+    restartAt: (when, left) => `Restart planned ${when}, in ${left}`,
+    restartBegun: 'Planned restart in progress',
+    maintenanceFact: 'Maintenance flag on',
 
     needs: 'Needs attention',
     needsNone: 'Nothing needs attention.',
@@ -143,6 +146,8 @@ export default {
       'The game was started without NeoForge. The player needs to launch the CosmioCraft profile; the Repair tool in the CosmioCraft app restores a missing profile.',
     modsDetail: (message) =>
       `Client message: “${message}”. Updating or repairing the pack in the CosmioCraft app brings the mods in line.`,
+    modsNamed: (mods) =>
+      `Mods that differ: ${list(mods)}. Updating or repairing the pack in the CosmioCraft app brings the mods in line.`,
     serverMessage: (message) => `Server message: “${message}”`,
     verifyDetail:
       "Mojang's session servers did not verify the account: either they are unavailable, or an offline player is using a Microsoft account's name. Such a player can be added as an offline player.",
@@ -161,6 +166,14 @@ export default {
     newAddressJoins: (n) => `${num(n)} ${plural(n, 'connection', 'connections')} joined the game.`,
     newAddressRefused: (reasons) => `Refused: ${reasons}.`,
     unban: 'Unban',
+    // A login the server mod's hold refused: an offline-account name from an address it never used.
+    held: (name) => `Login as ${name} held until approved`,
+    heldDetail: (address) =>
+      `${address ? `From ${address}, an address this name never used. ` : ''}Approving lets the name in from this address.`,
+    approve: 'Approve',
+    maintenance: 'The maintenance flag is on',
+    maintenanceDetail: 'The CosmioCraft app shows the server as in maintenance until the flag is turned off.',
+    turnOff: 'Turn off',
     down: 'The server stopped unexpectedly',
     downDetail: 'Usually a crash or a power loss. The last log lines are on the Console page.',
     crash: (when, description) => `Server crash ${when}${description ? `: ${description}` : ''}`,
@@ -200,13 +213,56 @@ export default {
       banned: 'banned',
       verify: 'account not verified',
     },
+    // The server mod's reasons for a refusal, more precise than the log's.
+    modReasons: {
+      'no-neoforge': 'NeoForge missing',
+      channels: 'mod mismatch',
+      'not-whitelisted': 'not on the whitelist',
+      banned: 'banned',
+      unverified: 'account not verified',
+      incompatible: 'version mismatch',
+      protocol: 'unexpected login data',
+      'invalid-data': 'player data the server could not use',
+      other: 'refused by a mod',
+      'server-full': 'server full',
+      timeout: 'timed out',
+      duplicate: 'logged in again elsewhere',
+      'auth-servers-down': "Mojang's sign-in servers did not answer",
+      throttled: 'throttled after repeated refusals',
+      hold: 'held until an operator approves',
+    },
+    withMods: (reason, mods) => `${reason} (${list(mods)})`,
     lagEvent: (seconds) => `Server fell behind by ${seconds} s`,
     lagIn: (seconds, place) => `Server fell behind by ${seconds} s; costliest dimension: ${place}`,
     started: 'Server started',
     startedIn: (seconds) => `Server started in ${num(seconds)} s`,
     stopped: 'Server stopped',
     stoppedUnexpectedly: 'Server stopped unexpectedly',
+    stoppedKilled: 'Server stopped without shutting down: the process ended, or the machine stopped',
+    stoppedCrash: (report) => `Server stopped after a crash${report ? `; report ${report}` : ''}`,
+    withPack: (text, version) => `${text}; pack ${version}`,
     crashed: 'Server crashed',
+    // Entries from the server mod.
+    firstEarned: (text) => `${text}, the first on the server`,
+    throttle: (address, refusals, until) =>
+      `Throttled ${address} after ${num(refusals)} refused connections, until ${until}`,
+    addressAlert: (name, address, known) =>
+      `Login as ${name} from ${address}, an address this name never used (${num(known)} known)`,
+    approved: (name, address, by) =>
+      `Held login of ${name} approved ${by === 'Server' ? 'on the server console' : by === 'Rcon' ? 'over RCON' : `by ${by}`}${address ? ` (${address})` : ''}`,
+    firstArrival: (place, name) => `${place}: ${name} is the first player there`,
+    chapter: (party, title) => `${party} completed the chapter ${title}`,
+    chapterFirst: (party, title) => `${party} completed the chapter ${title}, the first party to do so`,
+    worldRecorded: (name, seed) => `World ${name} recorded; seed ${seed}`,
+    works: (goal, threshold, score) => `Common works: ${goal} passed ${num(threshold)} (score ${num(score)})`,
+    countdown: (minutes, players) =>
+      `Restart notice shown to ${num(players)} ${plural(players, 'player', 'players')}: ${num(minutes)} min left`,
+    lagging: (place, mean, worst) => `${place} is falling behind: ${mean} per tick, worst ${worst}`,
+    laggingEnded: (place, length, worst) => `${place} fell behind for ${length}; worst tick ${worst}`,
+    pregenProgress: (place, percent, chunks) => `Pregeneration, ${place}: ${percent} (${chunks} chunks)`,
+    pregenDone: (place, chunks) => `Pregeneration, ${place}: finished (${chunks} chunks)`,
+    pregenPaused: 'Pregeneration paused: a player joined',
+    pregenContinued: 'Pregeneration continued: no players online',
     scanner: (count, addresses) =>
       `${count === 1 ? 'Non-Minecraft connection' : `${num(count)} non-Minecraft connections`}${addresses ? ` from ${addresses}` : ''} (internet scanning)`,
     andMore: (n) => `${num(n)} more`,
@@ -225,6 +281,14 @@ export default {
       started: 'Server started from the dashboard',
       stopped: 'Server stopped from the dashboard',
       restarted: 'Server restarted from the dashboard',
+      restartedPlanned: 'Server restarted as planned',
+      restartPlanned: (when) => `Planned a restart for ${when}`,
+      restartUnplanned: (when) => `Called off the restart planned for ${when}`,
+      restartSkipped: (when) => `Planned restart for ${when} skipped: the server was not running`,
+      restartMissed: (when) => `Planned restart for ${when} missed: the dashboard was not running`,
+      maintenanceOn: 'Turned the maintenance flag on',
+      maintenanceOff: 'Turned the maintenance flag off',
+      approve: (name) => `Approved the held login of ${name}`,
       signIn: (address) => `Signed in from ${address}`,
       signInFailed: (address) => `Wrong dashboard password from ${address}`,
       lockout: (address) => `Sign-in from ${address} locked after repeated wrong passwords`,
@@ -341,6 +405,7 @@ export default {
       'player.ban': (name) => `Banned ${name}.`,
       'player.pardon': (name) => `Unbanned ${name}.`,
       'player.passwordCleared': (name) => `Cleared the password of ${name}. They set a new one with /register.`,
+      'player.approved': (name) => `${name} can join from the held address.`,
       'address.banned': (address) => `Banned ${address}. The game refuses every connection from it.`,
       'address.pardoned': (address) => `Unbanned ${address}.`,
     },
@@ -396,6 +461,7 @@ export default {
         attempts: 'Attempts',
         joins: 'Joins',
         refused: 'Refused',
+        reasons: 'Refused for',
         ended: 'Ended during login',
         scans: 'Non-Minecraft',
         names: 'Names used',
@@ -404,6 +470,7 @@ export default {
         joinedFrom: 'Joined from',
       },
       timesFrom: (address, n) => `${address} (${num(n)} ${plural(n, 'time', 'times')})`,
+      reasonCount: (reason, n) => `${reason} (${num(n)})`,
       noName: 'None, only non-Minecraft connections',
       ban: 'Ban address',
       confirmBan: (address, joined) =>
@@ -432,6 +499,21 @@ export default {
     progress: (done, total) => `${num(done)} / ${num(total)}`,
     percentDone: (percent) => `${num(percent)}% complete`,
     byChapter: 'By chapter',
+
+    // From the server mod's records.json and works.json.
+    records: 'Server records',
+    recordsEmpty: 'No records yet.',
+    firstIn: 'First in each dimension',
+    firstToEarn: 'First to earn',
+    firstChapter: 'First party to complete a chapter',
+    parties: (n) => `${num(n)} ${plural(n, 'party', 'parties')} so far`,
+    works: 'Common works',
+    worksNote: 'Goals every player adds to; passing a threshold is announced on the server.',
+    worksScore: (score, next) => (next ? `${num(score)} / ${num(next)}` : `${num(score)}, all passed`),
+    worksNoScore: 'Score not known while the server is stopped',
+    worksPassed: (thresholds) => `Passed: ${thresholds}`,
+    worksAt: (threshold, when) => `${num(threshold)} (${when})`,
+    worksNone: 'No threshold passed yet',
   },
 
   console: {
@@ -633,6 +715,17 @@ export default {
 
     dimensions: 'Tick time by dimension',
     dimensionsEmpty: 'No tick data yet. The dashboard reads it once a minute while the server runs.',
+    // Where the tick times come from, and how the server mod's files stand.
+    fromMod: (ago) => `From CosmioCraft server tools (state.json, ${ago}).`,
+    fromRcon: 'From neoforge tps over RCON.',
+    modFiles: {
+      absent: 'No files from CosmioCraft server tools on this server.',
+      unreadable: 'state.json from CosmioCraft server tools cannot be read, or has a newer format.',
+      stale: (ago) => `state.json from CosmioCraft server tools was last written ${ago}, and no heartbeat came since: the server is stopped or not responding.`,
+      paused: (ago) =>
+        `state.json was last written ${ago}, but heartbeats still arrive: saving is paused, as during a backup.`,
+      stopped: (when) => `CosmioCraft server tools recorded the stop ${when}.`,
+    },
     overall: 'All dimensions',
     columns: {
       dimension: 'Dimension',
@@ -646,7 +739,16 @@ export default {
       warnings: 'Warnings',
       errors: 'Errors',
       latest: 'Latest',
+      chunks: 'Chunks',
+      entities: 'Entities',
+      players: 'Players',
     },
+    lagging: 'Lag by dimension',
+    laggingMark: 'Falling behind now',
+    laggingRow: (length, worst) => `for ${length}; worst tick ${worst}`,
+    laggingSummary: (times, worst, when) => `Fell behind ${times} in a dimension, worst tick ${worst}; last: ${when}`,
+    laggingNow: (worst) => `still behind; worst tick ${worst}`,
+    laggingMore: (n) => `${num(n)} more in the last 24 hours`,
 
     day: 'Last 24 hours',
     noLag: 'No lag in the last 24 hours',
@@ -764,6 +866,23 @@ export default {
     historyScope:
       'Applies to everything the pages read from the logs and measurements, except the connection attempts on Players. No file is deleted: an earlier start shows the older history again.',
 
+    plan: 'Planned restart',
+    planAt: 'Restart at',
+    planButton: 'Plan',
+    planned: (when, left) => `Restart at ${when}, in ${left}.`,
+    planBegun: 'The planned restart is in progress.',
+    unplan: 'Call off',
+    planNone: 'No restart planned.',
+    planWarnings: (titles, seconds) => {
+      const chat = seconds > 0 ? `a ${num(seconds)}-second warning in the chat` : '';
+      if (titles) return `Players see a title 10, 5 and 1 minutes before${chat ? `, and ${chat}` : ''}.`;
+      return chat ? `Players get ${chat}.` : 'Players get no warning: WARN_SECONDS is 0.';
+    },
+    planRule: 'From one minute to seven days ahead. The plan is kept in control.json and outlasts a restart of the dashboard.',
+    planTime: 'Choose a time at least a minute ahead.',
+    maintenance: 'Maintenance flag',
+    maintenanceHint: "Sent in the server's status ping: the CosmioCraft app shows the server as in maintenance.",
+
     sessions: 'Signed-in sessions',
     sessionsNone: 'No sessions.',
     columns: { started: 'Signed in', used: 'Last used', address: 'Address' },
@@ -825,6 +944,10 @@ export default {
     'action.unknown': 'Unknown action.',
     'file.write': (a) => `Writing ${a.file} failed: ${a.detail}`,
     'control.busy': 'A start, stop or restart is already in progress.',
+    'plan.soon': 'The restart time must be at least a minute ahead.',
+    'plan.far': 'The restart time must be at most seven days ahead.',
+    'hold.none': (a) => `No held login for ${a.name}: approved already, or more than a day old.`,
+    'hold.noMod': 'The server does not have CosmioCraft server tools.',
     'control.stopTimeout': 'The server was still running ten minutes after the stop.',
     'update.running': 'An update of the server is running. Start, stop, restart and backups wait until it finishes.',
     'control.running': 'The server is already running.',

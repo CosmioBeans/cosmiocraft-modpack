@@ -601,15 +601,19 @@ final class ModTests {
         ServerFiles files = stateFiles(server, stateJson(now - 5_000, "connections", connections));
         Map<String, String> accounts = new HashMap<>();
         accounts.put("ferret_99", "none");
-        List<Map<String, Object>> items = Attention.held(files.state(), now, accounts);
+        List<Map<String, Object>> items = Attention.held(files.state(), now, accounts, Map.of());
         same(1, items.size());
         same("held", items.get(0).get("kind"));
         same("Ferret_99", items.get(0).get("player"));
         same("203.0.113.9", items.get(0).get("address"));
         same("none", items.get(0).get("account"));
         same(now - 60_000, items.get(0).get("time"));
-        same(List.of(), Attention.held(files.state(), now + 3_600_000, accounts));
-        same(List.of(), Attention.held(null, now, accounts));
+        same(List.of(), Attention.held(files.state(), now + 3_600_000, accounts, Map.of()));
+        same(List.of(), Attention.held(null, now, accounts, Map.of()));
+        // Approved from the dashboard a moment ago: state.json has not caught up yet.
+        Map<String, Long> approved = Attention.approvals(List.of(new LogBook.Event(9, now - 1_000, LogBook.DASHBOARD,
+            "Ferret_99", "Approved", Map.of("what", "approve"))));
+        same(List.of(), Attention.held(files.state(), now, accounts, approved));
 
         // The hold's and the throttle's refusals are not "couldn't get in" items; the rest carry the mod's reason.
         List<LogBook.Event> recent = List.of(

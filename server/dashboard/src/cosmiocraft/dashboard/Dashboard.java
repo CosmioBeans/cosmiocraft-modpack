@@ -985,7 +985,10 @@ public final class Dashboard {
 
     // ---- the Server page ----------------------------------------------------------------------------------------
 
-    /** The Server page: the server-list line, the certificate, the history start and the sessions. */
+    /**
+     * The Server page: the server-list line, the certificate, the history start, the sessions, and the planned restart
+     * with the maintenance flag.
+     */
     public Map<String, Object> serverPage(String token) {
         Map<String, Object> m = new LinkedHashMap<>();
         Map<String, Object> listing = serverList.toJson();
@@ -1000,6 +1003,12 @@ public final class Dashboard {
         if (start > 0) h.put("start", start);
         m.put("history", h);
         m.put("sessions", auth.list(token));
+        // The planned restart ({@link RestartPlan}), with what the page needs to offer one.
+        Map<String, Object> restart = plan.toJson();
+        restart.put("canRestart", control.canStart());
+        restart.put("warnSeconds", config.warnSeconds);
+        restart.put("mod", files.present());
+        m.put("restart", restart);
         return m;
     }
 

@@ -964,6 +964,33 @@ code {
   gap: 4px;
 }
 
+/* The server's records: what was done first, by whom (right), and when (below). */
+.records > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 2px 16px;
+}
+
+.records .who {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+
+.records > li > .quiet {
+  grid-column: 1 / -1;
+}
+
+/* The server mod's lag by dimension on Health: when, where, how long. */
+.lagging > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  padding-block: 8px;
+}
+
 .party-top {
   display: flex;
   flex-wrap: wrap;
@@ -1962,6 +1989,20 @@ details[open] summary {
 
 .history-date .input.small {
   width: 11rem;
+}
+
+/* The planned restart: the field takes a date and a time. */
+.history-date .input.small.when {
+  width: 15rem;
+}
+
+.plan-now {
+  justify-content: space-between;
+  margin-top: 0;
+}
+
+.plan-flag {
+  margin-top: 12px;
 }
 
 .cert-notes {

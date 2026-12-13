@@ -1,5 +1,6 @@
 // Players, in two views. The whitelist view: adding players to the whitelist, the whitelist with each player's status
-// and actions, former players, and quest progress by party. The address view (addresses.js): every name and address
+// and actions, former players, Common works and the server's records (from the server mod's files, when it has
+// written them), and quest progress by party. The address view (addresses.js): every name and address
 // in the log's connection attempts, and the game's bans. The page fits the window: in each view the long lists take
 // the height left and scroll inside their frames.
 //
@@ -101,11 +102,15 @@ async function showWhitelist({ into, head, status, ctx, showAttempts }) {
   const add = panel(P.add);
   const list = panel(P.whitelist, { size: 'grow', flush: true });
   const others = panel(P.former, { size: 'short', flush: true });
+  const works = panel(P.works, { size: 'short', flush: true });
+  const records = panel(P.records, { size: 'short', flush: true });
   const quests = panel(P.quests, { size: 'grow', flush: true });
   others.hidden = true;
+  works.hidden = true;
+  records.hidden = true;
   fill(into,
     h('div', { class: 'column' }, add, list),
-    h('div', { class: 'column' }, others, quests));
+    h('div', { class: 'column' }, others, works, records, quests));
 
   let data = null;
   const open = new Set();
@@ -131,6 +136,8 @@ async function showWhitelist({ into, head, status, ctx, showAttempts }) {
     drawAdd();
     drawList(allowed);
     drawOthers(data.players.filter((p) => !p.whitelisted && !p.operator));
+    drawWorks();
+    drawRecords();
     drawQuests();
   }
 
@@ -342,6 +349,60 @@ async function showWhitelist({ into, head, status, ctx, showAttempts }) {
           ? (data.running ? action(link, P.unban, () => post('players', { name: p.name, action: 'pardon' }).then(doneText), { where: others.body, after: load }) : null)
           : action(link, P.addAgain, () => post('players', { name: p.name, action: 'add', account: p.account === 'none' ? 'none' : 'microsoft' }).then(doneText), { where: others.body, after: load })),
       ))));
+  }
+
+  // ---- Common works and the server's records --------------------------------------------------------------------
+
+  /** Each goal's score against its next threshold, and when it passed the ones behind it. */
+  function drawWorks() {
+    const goals = data.works;
+    works.hidden = !goals;
+    if (!goals) return;
+    works.count(number(goals.length));
+    fill(works.body,
+      h('p', { class: 'panel-note' }, P.worksNote),
+      h('ul', { class: 'panel-rows parties' }, goals.map((g) => {
+        const passed = Object.entries(g.reached).map(([n, time]) => [Number(n), time]).sort((a, b) => a[0] - b[0]);
+        const next = g.score === null ? null : g.thresholds.find((n) => n > g.score);
+        const share = g.score === null || !next ? (g.score === null ? 0 : 1) : g.score / next;
+        return h('li', null,
+          h('div', { class: 'party-top' },
+            h('p', { class: 'party-name mono' }, g.goal),
+            h('p', { class: 'mono party-count' }, g.score === null ? '' : P.worksScore(g.score, next))),
+          g.score === null ? h('p', { class: 'quiet' }, P.worksNoScore)
+            : h('div', { class: 'bar', role: 'img', 'aria-label': P.percentDone(Math.round(share * 100)) },
+              h('span', { style: `width:${(Math.min(1, share) * 100).toFixed(1)}%` })),
+          h('p', { class: 'quiet' }, passed.length
+            ? P.worksPassed(t.common.list(passed.map(([n, time]) => P.worksAt(n, when(time)))))
+            : P.worksNone));
+      })));
+  }
+
+  /** The first player in each dimension, the first to earn each advancement, the first party through each chapter. */
+  function drawRecords() {
+    const r = data.records;
+    records.hidden = !r;
+    if (!r) return;
+    const titles = new Map((data.quests?.chapters ?? []).filter((c) => c.id).map((c) => [c.id.toUpperCase(), c.title]));
+    const row = (what, who, time, more) => h('li', null,
+      h('span', null, what),
+      h('span', { class: 'who' }, who ?? ''),
+      h('span', { class: 'quiet' }, [time > 0 ? when(time) : '', more].filter(Boolean).join('; ')));
+    const groups = [
+      [P.firstIn, r.dimensions.map((d) => row(t.dimensions[d.id] ?? d.id, d.name, d.time))],
+      [P.firstToEarn, r.advancements.map((a) => row(a.title ?? a.id, a.name, a.time))],
+      [P.firstChapter, r.chapters.map((c) => row(titles.get(c.id) ?? c.title ?? c.id, c.party, c.time, P.parties(c.parties)))],
+    ].filter(([, rows]) => rows.length);
+    const count = r.dimensions.length + r.advancements.length + r.chapters.length;
+    records.count(count ? number(count) : '');
+    if (!groups.length) {
+      showEmpty(records.body, P.recordsEmpty);
+      return;
+    }
+    fill(records.body, groups.map(([title, rows]) => [
+      h('h3', { class: 'panel-subhead' }, title),
+      h('ul', { class: 'panel-rows records' }, rows),
+    ]));
   }
 
   // ---- quest progress -----------------------------------------------------------------------------------------
