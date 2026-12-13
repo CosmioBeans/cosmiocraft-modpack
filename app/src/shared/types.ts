@@ -370,6 +370,14 @@ export interface MemoryInfo {
   canSet: boolean;
 }
 
+/** How long the game took to start, from its logs (ModernFix's "Game took N seconds to start"). */
+export interface StartTimeView {
+  /** latest.log's start; `version` is the installed one when the game ran after the last install. */
+  last: { seconds: number; version: string | null } | null;
+  /** The version the last update replaced, from the newest archived log before the update. */
+  previous: { seconds: number; version: string } | null;
+}
+
 /** Simple Voice Chat in the game folder, as the app can see it. */
 export interface VoiceChatView {
   installed: boolean;
@@ -420,6 +428,8 @@ export interface HelpState {
   /** null when the pack isn't installed. */
   lastGame: LastGame | null;
   memory: MemoryInfo;
+  /** null when the pack isn't installed or the logs have no start time. */
+  startTime: StartTimeView | null;
 }
 
 export interface SavedReport {

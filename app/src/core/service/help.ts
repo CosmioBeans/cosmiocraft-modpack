@@ -9,6 +9,7 @@ import type { UserDirs } from '../game/folders.ts';
 import type { CrashRule } from '../help/crash-rules.ts';
 import { lastGame } from '../help/crashes.ts';
 import { gatherReport, reportFileName } from '../help/report.ts';
+import { readStartTimes } from '../help/start-time.ts';
 import type { Log } from '../log.ts';
 import { readInstalledPack } from '../pack/installed.ts';
 import type { SettingsStore } from '../settings.ts';
@@ -63,11 +64,12 @@ export function helpHandlers(parts: HelpParts): HelpHandlers {
   return {
     'help:get': async () => {
       const gameDir = await installedGameDir();
-      const [game, memory] = await Promise.all([
+      const [game, memory, startTime] = await Promise.all([
         gameDir === null ? null : lastGame(gameDir, parts.now(), await parts.crashRules()),
         parts.memory.info(),
+        gameDir === null ? null : readStartTimes(gameDir),
       ]);
-      return { lastGame: game, memory };
+      return { lastGame: game, memory, startTime };
     },
 
     'help:make-report': () =>

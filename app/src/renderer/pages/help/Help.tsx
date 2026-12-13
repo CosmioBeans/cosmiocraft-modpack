@@ -45,6 +45,7 @@ import type {
   ModRef,
   Outcome,
   SavedReport,
+  StartTimeView,
 } from '../../../shared/types.ts';
 
 type Crash = Extract<LastGame, { state: 'crashed' }>;
@@ -72,7 +73,10 @@ export function Help() {
           </div>
         )
       ) : (
-        <LastGameView state={state} onChanged={help.reload} />
+        <>
+          <LastGameView state={state} onChanged={help.reload} />
+          {state.lastGame !== null && <StartTimeLine view={state.startTime} />}
+        </>
       )}
 
       <div className={styles.tools}>
@@ -221,6 +225,30 @@ function CrashView({
       )}
     </section>
   );
+}
+
+/** How long the last start took, from the game's logs, beside the previous pack version's. */
+function StartTimeLine({ view }: { view: StartTimeView | null }) {
+  const t = useTexts();
+  const s = t.help.startTime;
+  if (view === null) return <p className={styles.startTime}>{s.none}</p>;
+  const format = new Intl.NumberFormat(t.locale, {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  });
+  const parts: string[] = [];
+  if (view.last !== null) {
+    const seconds = format.format(view.last.seconds);
+    parts.push(
+      view.last.version === null ? s.lastNoVersion(seconds) : s.last(seconds, view.last.version),
+    );
+  } else {
+    parts.push(s.none);
+  }
+  if (view.previous !== null) {
+    parts.push(s.previous(format.format(view.previous.seconds), view.previous.version));
+  }
+  return <p className={styles.startTime}>{parts.join(' ')}</p>;
 }
 
 /** A crash rule's words in the shown language, else in English. */

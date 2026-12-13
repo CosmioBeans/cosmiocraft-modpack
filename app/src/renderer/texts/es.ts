@@ -835,6 +835,12 @@ export const es: Texts = {
       sent: 'Log subido.',
       sentNote: 'El enlace abre el log en mclo.gs. Cualquiera que tenga el enlace puede leerlo.',
     },
+    startTime: {
+      last: (seconds, version) => `Último inicio: ${seconds} s (versión ${version}).`,
+      lastNoVersion: (seconds) => `Último inicio: ${seconds} s.`,
+      previous: (seconds, version) => `Versión ${version}: ${seconds} s.`,
+      none: 'Tiempo de inicio: no figura en los logs del juego.',
+    },
     repair: {
       heading: 'Revisar y reparar',
       about:

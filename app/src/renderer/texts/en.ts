@@ -819,6 +819,13 @@ export const en = {
       sent: 'Log uploaded.',
       sentNote: 'The link opens the log on mclo.gs. Anyone with the link can read it.',
     },
+    /** How long the game took to start, from its logs. */
+    startTime: {
+      last: (seconds: string, version: string) => `Last start: ${seconds} s (version ${version}).`,
+      lastNoVersion: (seconds: string) => `Last start: ${seconds} s.`,
+      previous: (seconds: string, version: string) => `Version ${version}: ${seconds} s.`,
+      none: 'Start time: not in the game logs.',
+    },
     repair: {
       heading: 'Check and repair',
       about:
