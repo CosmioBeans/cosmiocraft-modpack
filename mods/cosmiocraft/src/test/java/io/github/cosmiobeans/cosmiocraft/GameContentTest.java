@@ -1,0 +1,461 @@
+package io.github.cosmiobeans.cosmiocraft;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.Reader;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.ArrayList;
+import java.util.Enumeration;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Stream;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipFile;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import org.junit.jupiter.api.Test;
+
+/**
+ * Checks the mod's game content (advancements, the meal tag, the fuel type, the Bountiful decrees and pools) as files:
+ * every text in every language, the house style of those texts, a load condition for every other mod a file names,
+ * and every id it names. Vanilla ids are checked against the game's registries; other mods' ids against the pinned
+ * jars in the modpack repository's downloads folder, when that folder is present (COSMIOCRAFT_PACK, or a
+ * cosmiocraft-modpack folder beside one of this project's parent folders).
+ */
+class GameContentTest {
+    private static final List<String> LANGUAGES = List.of(
+            "en_us", "es_es", "pt_br", "fr_fr", "de_de", "it_it", "pl_pl", "ru_ru", "tr_tr", "ja_jp", "ko_kr", "zh_cn");
+    private static final Set<String> BASE_NAMESPACES = Set.of("minecraft", "cosmiocraft", "neoforge", "c");
+    private static final Pattern ID = Pattern.compile("#?([a-z0-9_.-]+):[a-z0-9_./-]+");
+    private static final Path RESOURCES = findResources();
+    private static final Path DATA = RESOURCES.resolve("data/cosmiocraft");
+
+    enum Kind { ITEM, ITEM_TAG, BLOCK, ENTITY, FLUID, STRUCTURE, DIMENSION, ADVANCEMENT }
+
+    record Ref(Kind kind, String id, Path file) {
+        String namespace() {
+            return id.substring(id.startsWith("#") ? 1 : 0, id.indexOf(':'));
+        }
+
+        String plainId() {
+            return id.startsWith("#") ? id.substring(1) : id;
+        }
+    }
+
+    private static Path findResources() {
+        Path start = Paths.get("").toAbsolutePath();
+        for (Path dir = start; dir != null; dir = dir.getParent()) {
+            for (Path candidate : List.of(dir.resolve("src/main/resources"),
+                    dir.resolve("cosmiocraft/src/main/resources"))) {
+                if (Files.isDirectory(candidate.resolve("data/cosmiocraft/advancement"))) {
+                    return candidate;
+                }
+            }
+        }
+        throw new IllegalStateException("The cosmiocraft mod's src/main/resources was not found from " + start);
+    }
+
+    private static List<Path> jsonFiles(String folder) throws IOException {
+        try (Stream<Path> files = Files.walk(DATA.resolve(folder))) {
+            return files.filter(file -> file.toString().endsWith(".json")).sorted().toList();
+        }
+    }
+
+    private static JsonObject read(Path file) throws IOException {
+        try (Reader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
+            return JsonParser.parseReader(reader).getAsJsonObject();
+        }
+    }
+
+    private static String idOf(Path file, String folder) {
+        String path = DATA.resolve(folder).relativize(file).toString().replace('\\', '/');
+        return "cosmiocraft:" + path.substring(0, path.length() - ".json".length());
+    }
+
+    private static Map<String, Map<String, String>> languages() throws IOException {
+        Map<String, Map<String, String>> languages = new LinkedHashMap<>();
+        for (String language : LANGUAGES) {
+            JsonObject json = JsonParser.parseString(Files.readString(
+                    RESOURCES.resolve("assets/cosmiocraft/lang/" + language + ".json"), StandardCharsets.UTF_8))
+                    .getAsJsonObject();
+            Map<String, String> texts = new LinkedHashMap<>();
+            json.entrySet().forEach(entry -> texts.put(entry.getKey(), entry.getValue().getAsString()));
+            languages.put(language, texts);
+        }
+        return languages;
+    }
+
+    /** The translation keys of every advancement's title and description, and of every Bountiful decree's name. */
+    private static List<String> contentKeys() throws IOException {
+        List<String> keys = new ArrayList<>();
+        for (Path file : jsonFiles("advancement")) {
+            JsonObject display = read(file).getAsJsonObject("display");
+            for (String part : List.of("title", "description")) {
+                keys.add(display.getAsJsonObject(part).get("translate").getAsString());
+            }
+        }
+        for (Path file : jsonFiles("bounty_decrees")) {
+            String name = file.getFileName().toString().replace(".json", "");
+            keys.add("bountiful.decree." + name + ".name");
+        }
+        return keys;
+    }
+
+    @Test
+    void everyTextIsInEveryLanguage() throws IOException {
+        Map<String, Map<String, String>> languages = languages();
+        List<String> keys = contentKeys();
+        assertTrue(keys.size() >= 30, "too few texts found: " + keys.size());
+        for (String key : keys) {
+            for (String language : LANGUAGES) {
+                String text = languages.get(language).get(key);
+                assertTrue(text != null && !text.isBlank(), language + " has no text for " + key);
+            }
+        }
+    }
+
+    @Test
+    void textsFollowTheHouseStyle() throws IOException {
+        Map<String, Map<String, String>> languages = languages();
+        Pattern addressing = Pattern.compile("\\b(you|your|yours)\\b", Pattern.CASE_INSENSITIVE);
+        Pattern spanishAddressing = Pattern.compile("(?<![\\p{L}])(tú|tu|tus|usted|ustedes|vos)(?![\\p{L}])",
+                Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
+        for (String key : contentKeys()) {
+            for (String language : LANGUAGES) {
+                String text = languages.get(language).get(key);
+                String where = language + " " + key + ": " + text;
+                assertFalse(text.contains("!") || text.contains("¡") || text.contains("！"),
+                        "exclamation in " + where);
+                assertFalse(text.contains("—") || text.contains("–"), "dash in " + where);
+                assertEquals(text.strip(), text, "spaces around " + where);
+                if (key.endsWith(".description")) {
+                    assertTrue(text.endsWith(".") || text.endsWith("。"), "description without a full stop: " + where);
+                } else {
+                    assertFalse(text.endsWith(".") || text.endsWith("。"), "title with a full stop: " + where);
+                }
+            }
+            String english = languages.get("en_us").get(key);
+            assertFalse(addressing.matcher(english).find(), "English text addresses the reader: " + english);
+            String spanish = languages.get("es_es").get(key);
+            assertFalse(spanishAddressing.matcher(spanish).find(), "Spanish text addresses the reader: " + spanish);
+            if (key.endsWith(".title") || key.endsWith(".name")) {
+                // Sentence case: no word after the first starts with a capital, except names (which have one in en_us).
+                String[] words = english.split(" ");
+                for (int i = 1; i < words.length; i++) {
+                    String word = words[i].replaceAll("[^\\p{L}']", "");
+                    if (!word.isEmpty() && Character.isUpperCase(word.charAt(0))) {
+                        assertTrue(Set.of("Moon", "Mars", "Venus", "Mercury", "Mercury's", "Earth", "Luna", "Martian",
+                                "Chamber", "Warden").contains(word), "Title Case in " + english);
+                    }
+                }
+            }
+        }
+    }
+
+    /** Every mod whose ids a file names must be in the file's load conditions (Bountiful: in its "requires"). */
+    @Test
+    void filesThatNameOtherModsLoadOnlyWithThem() throws IOException {
+        List<Path> conditioned = new ArrayList<>(jsonFiles("advancement"));
+        conditioned.addAll(jsonFiles("northstar"));
+        for (Path file : conditioned) {
+            JsonObject json = read(file);
+            Set<String> mods = new HashSet<>();
+            if (json.has("neoforge:conditions")) {
+                for (JsonElement condition : json.getAsJsonArray("neoforge:conditions")) {
+                    JsonObject object = condition.getAsJsonObject();
+                    assertEquals("neoforge:mod_loaded", object.get("type").getAsString(), file.toString());
+                    mods.add(object.get("modid").getAsString());
+                }
+            }
+            JsonObject content = json.deepCopy();
+            content.remove("neoforge:conditions");
+            Set<String> named = otherNamespaces(content);
+            if (file.startsWith(DATA.resolve("northstar"))) {
+                named.add("northstar");
+            }
+            assertTrue(mods.containsAll(named), file.getFileName() + " names " + named + " but loads with " + mods);
+        }
+        List<Path> bountiful = new ArrayList<>(jsonFiles("bounty_pools"));
+        bountiful.addAll(jsonFiles("bounty_decrees"));
+        for (Path file : bountiful) {
+            JsonObject json = read(file);
+            Set<String> requires = new HashSet<>();
+            json.getAsJsonArray("requires").forEach(mod -> requires.add(mod.getAsString()));
+            assertTrue(requires.containsAll(otherNamespaces(json)), file.getFileName() + " requires " + requires);
+        }
+        // Tags take no load conditions, so every entry of another mod is optional.
+        for (Path file : jsonFiles("tags")) {
+            for (JsonElement value : read(file).getAsJsonArray("values")) {
+                assertTrue(value.isJsonObject() && !value.getAsJsonObject().get("required").getAsBoolean(),
+                        file.getFileName() + " has a required entry: " + value);
+            }
+        }
+    }
+
+    private static Set<String> otherNamespaces(JsonElement json) {
+        Set<String> namespaces = new TreeSet<>();
+        collectStrings(json, text -> {
+            Matcher matcher = ID.matcher(text);
+            if (matcher.matches() && !BASE_NAMESPACES.contains(matcher.group(1))) {
+                namespaces.add(matcher.group(1));
+            }
+        });
+        return namespaces;
+    }
+
+    private static void collectStrings(JsonElement json, java.util.function.Consumer<String> out) {
+        if (json.isJsonObject()) {
+            json.getAsJsonObject().entrySet().forEach(entry -> collectStrings(entry.getValue(), out));
+        } else if (json.isJsonArray()) {
+            json.getAsJsonArray().forEach(element -> collectStrings(element, out));
+        } else if (json.isJsonPrimitive() && json.getAsJsonPrimitive().isString()) {
+            out.accept(json.getAsString());
+        }
+    }
+
+    /** Every id the content names, with what it names. */
+    private static List<Ref> references() throws IOException {
+        List<Ref> refs = new ArrayList<>();
+        for (Path file : jsonFiles("advancement")) {
+            walk(read(file), "", file, refs);
+        }
+        for (Path file : jsonFiles("tags")) {
+            for (JsonElement value : read(file).getAsJsonArray("values")) {
+                String id = value.getAsJsonObject().get("id").getAsString();
+                refs.add(new Ref(id.startsWith("#") ? Kind.ITEM_TAG : Kind.ITEM, id, file));
+            }
+        }
+        for (Path file : jsonFiles("northstar/fuel_type")) {
+            JsonElement fluids = read(file).get("fluids");
+            addAll(fluids, Kind.FLUID, file, refs);
+        }
+        for (Path file : jsonFiles("bounty_pools")) {
+            for (Map.Entry<String, JsonElement> entry : read(file).getAsJsonObject("content").entrySet()) {
+                JsonObject object = entry.getValue().getAsJsonObject();
+                String type = object.get("type").getAsString();
+                Kind kind = switch (type) {
+                    case "item", "minecraft:item" -> Kind.ITEM;
+                    case "item_tag" -> Kind.ITEM_TAG;
+                    case "entity" -> Kind.ENTITY;
+                    default -> throw new AssertionError("unchecked bounty type " + type + " in " + file);
+                };
+                String id = object.get("content").getAsString();
+                refs.add(new Ref(kind, kind == Kind.ITEM_TAG ? "#" + id : id, file));
+            }
+        }
+        return refs;
+    }
+
+    private static void walk(JsonElement json, String owner, Path file, List<Ref> refs) {
+        if (json.isJsonArray()) {
+            json.getAsJsonArray().forEach(element -> walk(element, owner, file, refs));
+            return;
+        }
+        if (!json.isJsonObject()) {
+            return;
+        }
+        for (Map.Entry<String, JsonElement> entry : json.getAsJsonObject().entrySet()) {
+            String key = entry.getKey();
+            JsonElement value = entry.getValue();
+            switch (key) {
+                case "neoforge:conditions", "trigger", "condition" -> { }
+                case "items" -> addAll(value, Kind.ITEM, file, refs);
+                case "blocks" -> addAll(value, Kind.BLOCK, file, refs);
+                case "structures" -> addAll(value, Kind.STRUCTURE, file, refs);
+                case "dimension" -> addAll(value, Kind.DIMENSION, file, refs);
+                case "parent" -> addAll(value, Kind.ADVANCEMENT, file, refs);
+                case "id" -> {
+                    if (owner.equals("icon")) {
+                        addAll(value, Kind.ITEM, file, refs);
+                    }
+                }
+                case "type" -> {
+                    if (owner.equals("predicate") || owner.equals("entities_in_frame")) {
+                        addAll(value, Kind.ENTITY, file, refs);
+                    }
+                }
+                default -> walk(value, key, file, refs);
+            }
+        }
+    }
+
+    private static void addAll(JsonElement value, Kind kind, Path file, List<Ref> refs) {
+        if (value.isJsonArray()) {
+            for (JsonElement element : value.getAsJsonArray()) {
+                addAll(element, kind, file, refs);
+            }
+        } else if (value.isJsonObject()) {
+            // inventory_changed's "items" is a list of item predicates, not of ids.
+            walk(value, "", file, refs);
+        } else {
+            String id = value.getAsString();
+            refs.add(new Ref(kind == Kind.ITEM && id.startsWith("#") ? Kind.ITEM_TAG : kind, id, file));
+        }
+    }
+
+    @Test
+    void vanillaAndOwnIdsExist() throws IOException {
+        List<Ref> refs = references();
+        assertTrue(refs.size() > 100, "too few ids found: " + refs.size());
+        for (Ref ref : refs) {
+            ResourceLocation id = ResourceLocation.parse(ref.plainId());
+            String where = ref.kind() + " " + ref.id() + " in " + ref.file().getFileName();
+            if (ref.namespace().equals("cosmiocraft")) {
+                String folder = ref.kind() == Kind.ADVANCEMENT ? "advancement/" : "tags/item/";
+                assertTrue(Files.isRegularFile(DATA.resolve(folder + id.getPath() + ".json")), "missing " + where);
+            } else if (ref.namespace().equals("minecraft")) {
+                boolean exists = switch (ref.kind()) {
+                    case ITEM -> BuiltInRegistries.ITEM.containsKey(id);
+                    case BLOCK -> BuiltInRegistries.BLOCK.containsKey(id);
+                    case ENTITY -> BuiltInRegistries.ENTITY_TYPE.containsKey(id);
+                    case FLUID -> BuiltInRegistries.FLUID.containsKey(id);
+                    case DIMENSION -> Set.of("overworld", "the_nether", "the_end").contains(id.getPath());
+                    case ITEM_TAG -> vanillaData("tags/item/" + id.getPath());
+                    case STRUCTURE -> vanillaData("worldgen/structure/" + id.getPath());
+                    case ADVANCEMENT -> vanillaData("advancement/" + id.getPath());
+                };
+                assertTrue(exists, "unknown " + where);
+            }
+        }
+    }
+
+    private static boolean vanillaData(String path) {
+        return GameContentTest.class.getClassLoader().getResource("data/minecraft/" + path + ".json") != null;
+    }
+
+    @Test
+    void otherModsIdsExistInThePacksJars() throws IOException {
+        Optional<Path> downloads = packDownloads();
+        assumeTrue(downloads.isPresent(),
+                "The modpack's downloads folder is not here; other mods' ids are not checked");
+        Map<Kind, Set<String>> known = indexJars(downloads.get());
+        List<String> missing = new ArrayList<>();
+        for (Ref ref : references()) {
+            if (BASE_NAMESPACES.contains(ref.namespace())) {
+                continue;
+            }
+            String id = ref.plainId();
+            if (!known.getOrDefault(ref.kind(), Set.of()).contains(id)) {
+                missing.add(ref.kind() + " " + ref.id() + " in " + ref.file().getFileName());
+            }
+        }
+        assertTrue(missing.isEmpty(), "Not found in the pinned jars:\n" + String.join("\n", missing));
+    }
+
+    private static Optional<Path> packDownloads() {
+        String pack = System.getenv("COSMIOCRAFT_PACK");
+        if (pack != null && !pack.isBlank() && Files.isDirectory(Paths.get(pack, "downloads"))) {
+            return Optional.of(Paths.get(pack, "downloads"));
+        }
+        for (Path dir = RESOURCES; dir != null; dir = dir.getParent()) {
+            Path candidate = dir.resolve("cosmiocraft-modpack/downloads");
+            if (Files.isDirectory(candidate)) {
+                return Optional.of(candidate);
+            }
+        }
+        return Optional.empty();
+    }
+
+    /** What the jars hold, by kind: item models and names, block states, entity names, fluids, structures, ... */
+    private static Map<Kind, Set<String>> indexJars(Path downloads) throws IOException {
+        Map<Kind, Set<String>> known = new HashMap<>();
+        for (Kind kind : Kind.values()) {
+            known.put(kind, new HashSet<>());
+        }
+        Pattern asset = Pattern.compile("(assets|data)/([a-z0-9_.-]+)/(.+)\\.json");
+        List<Path> jars;
+        try (Stream<Path> files = Files.list(downloads)) {
+            jars = files.filter(file -> file.toString().endsWith(".jar")).toList();
+        }
+        assertFalse(jars.isEmpty(), "no jars in " + downloads);
+        for (Path jar : jars) {
+            try (ZipFile zip = new ZipFile(jar.toFile())) {
+                Enumeration<? extends ZipEntry> entries = zip.entries();
+                while (entries.hasMoreElements()) {
+                    ZipEntry entry = entries.nextElement();
+                    Matcher matcher = asset.matcher(entry.getName());
+                    if (!matcher.matches()) {
+                        continue;
+                    }
+                    String namespace = matcher.group(2);
+                    String path = matcher.group(3);
+                    if (matcher.group(1).equals("assets")) {
+                        if (path.startsWith("models/item/")) {
+                            known.get(Kind.ITEM).add(namespace + ":" + path.substring("models/item/".length()));
+                        } else if (path.startsWith("blockstates/")) {
+                            known.get(Kind.BLOCK).add(namespace + ":" + path.substring("blockstates/".length()));
+                        } else if (path.equals("lang/en_us")) {
+                            indexLanguage(zip, entry, known);
+                        }
+                    } else if (path.startsWith("worldgen/structure/")) {
+                        known.get(Kind.STRUCTURE).add(namespace + ":" + path.substring("worldgen/structure/".length()));
+                    } else if (path.startsWith("dimension/")) {
+                        known.get(Kind.DIMENSION).add(namespace + ":" + path.substring("dimension/".length()));
+                    } else if (path.startsWith("tags/item/")) {
+                        known.get(Kind.ITEM_TAG).add(namespace + ":" + path.substring("tags/item/".length()));
+                    } else if (path.startsWith("tags/fluid/")) {
+                        indexFluidTag(zip, entry, known);
+                    }
+                }
+            }
+        }
+        return known;
+    }
+
+    private static void indexLanguage(ZipFile zip, ZipEntry entry, Map<Kind, Set<String>> known) {
+        try (Reader reader = new InputStreamReader(zip.getInputStream(entry), StandardCharsets.UTF_8)) {
+            for (String key : JsonParser.parseReader(reader).getAsJsonObject().keySet()) {
+                String[] parts = key.split("\\.");
+                if (parts.length != 3) {
+                    continue;
+                }
+                String id = parts[1] + ":" + parts[2];
+                switch (parts[0]) {
+                    case "item", "block" -> known.get(Kind.ITEM).add(id);
+                    case "entity" -> known.get(Kind.ENTITY).add(id);
+                    case "fluid_type", "fluid" -> known.get(Kind.FLUID).add(id);
+                    default -> { }
+                }
+            }
+        } catch (IOException | RuntimeException e) {
+            // A language file this simple reader cannot parse adds nothing.
+        }
+    }
+
+    private static void indexFluidTag(ZipFile zip, ZipEntry entry, Map<Kind, Set<String>> known) {
+        try (Reader reader = new InputStreamReader(zip.getInputStream(entry), StandardCharsets.UTF_8)) {
+            JsonArray values = JsonParser.parseReader(reader).getAsJsonObject().getAsJsonArray("values");
+            for (JsonElement value : values) {
+                String id = value.isJsonObject()
+                        ? value.getAsJsonObject().get("id").getAsString()
+                        : value.getAsString();
+                if (!id.startsWith("#")) {
+                    known.get(Kind.FLUID).add(id.toLowerCase(Locale.ROOT));
+                }
+            }
+        } catch (IOException | RuntimeException e) {
+            // As above.
+        }
+    }
+}
