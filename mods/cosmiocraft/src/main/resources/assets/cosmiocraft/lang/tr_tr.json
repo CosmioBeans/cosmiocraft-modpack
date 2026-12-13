@@ -55,5 +55,8 @@
   "advancement.cosmiocraft.meals.mercury.title": "Merkür'de kahvaltı",
   "advancement.cosmiocraft.meals.mercury.description": "Merkür'de yenmiş, Delight modlarından bir yemek.",
   "advancement.cosmiocraft.garden.mars_tree.title": "Mars'ta bir ağaç",
-  "advancement.cosmiocraft.garden.mars_tree.description": "Mars'ta bir fidandan büyümüş, yapraklarının üstünde birinin durduğu bir Biomes O' Plenty ağacı."
+  "advancement.cosmiocraft.garden.mars_tree.description": "Mars'ta bir fidandan büyümüş, yapraklarının üstünde birinin durduğu bir Biomes O' Plenty ağacı.",
+  "bountiful.decree.space_program.name": "Uzay programı",
+  "bountiful.decree.aether_expedition.name": "Aether seferleri",
+  "bountiful.decree.otherside_expedition.name": "Otherside seferleri"
 }

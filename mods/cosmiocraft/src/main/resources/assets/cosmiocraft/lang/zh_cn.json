@@ -55,5 +55,8 @@
   "advancement.cosmiocraft.meals.mercury.title": "水星早餐",
   "advancement.cosmiocraft.meals.mercury.description": "在水星上吃一道 Delight 模组的菜。",
   "advancement.cosmiocraft.garden.mars_tree.title": "火星之树",
-  "advancement.cosmiocraft.garden.mars_tree.description": "在火星上由树苗长成的 Biomes O' Plenty 树，有人站在它的树叶上。"
+  "advancement.cosmiocraft.garden.mars_tree.description": "在火星上由树苗长成的 Biomes O' Plenty 树，有人站在它的树叶上。",
+  "bountiful.decree.space_program.name": "太空计划",
+  "bountiful.decree.aether_expedition.name": "天境远征",
+  "bountiful.decree.otherside_expedition.name": "幽冥远征"
 }

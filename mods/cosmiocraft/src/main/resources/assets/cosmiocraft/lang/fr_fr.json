@@ -55,5 +55,8 @@
   "advancement.cosmiocraft.meals.mercury.title": "Petit-déjeuner sur Mercure",
   "advancement.cosmiocraft.meals.mercury.description": "Un plat des mods Delight, mangé sur Mercure.",
   "advancement.cosmiocraft.garden.mars_tree.title": "Un arbre sur Mars",
-  "advancement.cosmiocraft.garden.mars_tree.description": "Un arbre de Biomes O' Plenty issu d'une pousse plantée sur Mars, avec quelqu'un debout sur ses feuilles."
+  "advancement.cosmiocraft.garden.mars_tree.description": "Un arbre de Biomes O' Plenty issu d'une pousse plantée sur Mars, avec quelqu'un debout sur ses feuilles.",
+  "bountiful.decree.space_program.name": "Programme spatial",
+  "bountiful.decree.aether_expedition.name": "Expéditions dans l'Aether",
+  "bountiful.decree.otherside_expedition.name": "Expéditions dans l'Otherside"
 }

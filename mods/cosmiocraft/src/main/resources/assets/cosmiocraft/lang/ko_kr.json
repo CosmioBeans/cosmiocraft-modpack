@@ -55,5 +55,8 @@
   "advancement.cosmiocraft.meals.mercury.title": "수성에서 아침 식사",
   "advancement.cosmiocraft.meals.mercury.description": "Delight 모드의 요리를 수성에서 먹는다.",
   "advancement.cosmiocraft.garden.mars_tree.title": "화성의 나무",
-  "advancement.cosmiocraft.garden.mars_tree.description": "화성에서 묘목으로부터 자란 Biomes O' Plenty 나무, 그리고 그 잎 위에 선 누군가."
+  "advancement.cosmiocraft.garden.mars_tree.description": "화성에서 묘목으로부터 자란 Biomes O' Plenty 나무, 그리고 그 잎 위에 선 누군가.",
+  "bountiful.decree.space_program.name": "우주 계획",
+  "bountiful.decree.aether_expedition.name": "Aether 원정",
+  "bountiful.decree.otherside_expedition.name": "이면세계 원정"
 }

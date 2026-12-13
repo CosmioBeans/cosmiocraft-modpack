@@ -55,5 +55,8 @@
   "advancement.cosmiocraft.meals.mercury.title": "Завтрак на Меркурии",
   "advancement.cosmiocraft.meals.mercury.description": "Блюдо из модов Delight, съеденное на Меркурии.",
   "advancement.cosmiocraft.garden.mars_tree.title": "Дерево на Марсе",
-  "advancement.cosmiocraft.garden.mars_tree.description": "Дерево из Biomes O' Plenty, выросшее из саженца на Марсе, и кто-то стоит на его листве."
+  "advancement.cosmiocraft.garden.mars_tree.description": "Дерево из Biomes O' Plenty, выросшее из саженца на Марсе, и кто-то стоит на его листве.",
+  "bountiful.decree.space_program.name": "Космическая программа",
+  "bountiful.decree.aether_expedition.name": "Экспедиции в Эфир",
+  "bountiful.decree.otherside_expedition.name": "Экспедиции в Потусторонье"
 }

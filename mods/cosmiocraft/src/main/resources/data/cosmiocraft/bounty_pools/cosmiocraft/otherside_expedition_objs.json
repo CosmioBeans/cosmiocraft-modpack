@@ -1,0 +1,143 @@
+{
+  "requires": [
+    "deeperdarker"
+  ],
+  "content": {
+    "sculk_bone": {
+      "type": "item",
+      "content": "deeperdarker:sculk_bone",
+      "amount": {
+        "min": 2,
+        "max": 8
+      },
+      "unitWorth": 300
+    },
+    "soul_dust": {
+      "type": "item",
+      "content": "deeperdarker:soul_dust",
+      "amount": {
+        "min": 2,
+        "max": 8
+      },
+      "unitWorth": 400
+    },
+    "soul_crystal": {
+      "type": "item",
+      "content": "deeperdarker:soul_crystal",
+      "amount": {
+        "min": 1,
+        "max": 3
+      },
+      "unitWorth": 1800,
+      "rarity": "UNCOMMON"
+    },
+    "resonarium": {
+      "type": "item",
+      "content": "deeperdarker:resonarium",
+      "amount": {
+        "min": 1,
+        "max": 4
+      },
+      "unitWorth": 1500,
+      "rarity": "UNCOMMON"
+    },
+    "grime_ball": {
+      "type": "item",
+      "content": "deeperdarker:grime_ball",
+      "amount": {
+        "min": 4,
+        "max": 16
+      },
+      "unitWorth": 60
+    },
+    "bloom_berries": {
+      "type": "item",
+      "content": "deeperdarker:bloom_berries",
+      "amount": {
+        "min": 4,
+        "max": 16
+      },
+      "unitWorth": 80
+    },
+    "gloomslate": {
+      "type": "item",
+      "content": "deeperdarker:gloomslate",
+      "amount": {
+        "min": 16,
+        "max": 64
+      },
+      "unitWorth": 15
+    },
+    "sculk_stone": {
+      "type": "item",
+      "content": "deeperdarker:sculk_stone",
+      "amount": {
+        "min": 16,
+        "max": 64
+      },
+      "unitWorth": 15
+    },
+    "echo_log": {
+      "type": "item",
+      "content": "deeperdarker:echo_log",
+      "amount": {
+        "min": 8,
+        "max": 32
+      },
+      "unitWorth": 60
+    },
+    "reinforced_echo_shard": {
+      "type": "item",
+      "content": "deeperdarker:reinforced_echo_shard",
+      "amount": {
+        "min": 1,
+        "max": 1
+      },
+      "unitWorth": 4500,
+      "rarity": "RARE"
+    },
+    "warden_carapace": {
+      "type": "item",
+      "content": "deeperdarker:warden_carapace",
+      "amount": {
+        "min": 1,
+        "max": 1
+      },
+      "unitWorth": 6000,
+      "rarity": "EPIC"
+    },
+    "stalker": {
+      "type": "entity",
+      "content": "deeperdarker:stalker",
+      "amount": {
+        "min": 1,
+        "max": 2
+      },
+      "unitWorth": 900,
+      "timeMult": 7.0,
+      "weightMult": 0.2
+    },
+    "sculk_snapper": {
+      "type": "entity",
+      "content": "deeperdarker:sculk_snapper",
+      "amount": {
+        "min": 1,
+        "max": 4
+      },
+      "unitWorth": 400,
+      "timeMult": 6.0,
+      "weightMult": 0.2
+    },
+    "shattered": {
+      "type": "entity",
+      "content": "deeperdarker:shattered",
+      "amount": {
+        "min": 1,
+        "max": 4
+      },
+      "unitWorth": 500,
+      "timeMult": 6.0,
+      "weightMult": 0.2
+    }
+  }
+}

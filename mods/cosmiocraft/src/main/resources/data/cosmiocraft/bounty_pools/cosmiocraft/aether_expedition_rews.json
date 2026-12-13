@@ -1,0 +1,102 @@
+{
+  "requires": [
+    "aether"
+  ],
+  "content": {
+    "enchanted_berry": {
+      "type": "item",
+      "content": "aether:enchanted_berry",
+      "amount": {
+        "min": 1,
+        "max": 4
+      },
+      "unitWorth": 600
+    },
+    "white_apple": {
+      "type": "item",
+      "content": "aether:white_apple",
+      "amount": {
+        "min": 1,
+        "max": 2
+      },
+      "unitWorth": 900,
+      "rarity": "UNCOMMON"
+    },
+    "healing_stone": {
+      "type": "item",
+      "content": "aether:healing_stone",
+      "amount": {
+        "min": 1,
+        "max": 3
+      },
+      "unitWorth": 700
+    },
+    "candy_cane": {
+      "type": "item",
+      "content": "aether:candy_cane",
+      "amount": {
+        "min": 2,
+        "max": 6
+      },
+      "unitWorth": 150
+    },
+    "gingerbread_man": {
+      "type": "item",
+      "content": "aether:gingerbread_man",
+      "amount": {
+        "min": 2,
+        "max": 6
+      },
+      "unitWorth": 150
+    },
+    "cold_parachute": {
+      "type": "item",
+      "content": "aether:cold_parachute",
+      "amount": {
+        "min": 1,
+        "max": 2
+      },
+      "unitWorth": 600
+    },
+    "golden_parachute": {
+      "type": "item",
+      "content": "aether:golden_parachute",
+      "amount": {
+        "min": 1,
+        "max": 2
+      },
+      "unitWorth": 1500,
+      "rarity": "UNCOMMON"
+    },
+    "iron_ring": {
+      "type": "item",
+      "content": "aether:iron_ring",
+      "amount": {
+        "min": 1,
+        "max": 1
+      },
+      "unitWorth": 1500,
+      "rarity": "UNCOMMON"
+    },
+    "golden_ring": {
+      "type": "item",
+      "content": "aether:golden_ring",
+      "amount": {
+        "min": 1,
+        "max": 1
+      },
+      "unitWorth": 1800,
+      "rarity": "UNCOMMON"
+    },
+    "blue_moa_egg": {
+      "type": "item",
+      "content": "aether:blue_moa_egg",
+      "amount": {
+        "min": 1,
+        "max": 1
+      },
+      "unitWorth": 6000,
+      "rarity": "EPIC"
+    }
+  }
+}

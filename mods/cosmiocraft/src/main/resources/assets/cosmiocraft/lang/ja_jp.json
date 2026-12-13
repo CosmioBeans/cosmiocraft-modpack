@@ -55,5 +55,8 @@
   "advancement.cosmiocraft.meals.mercury.title": "水星で朝食",
   "advancement.cosmiocraft.meals.mercury.description": "Delight系MODの料理を水星で食べる。",
   "advancement.cosmiocraft.garden.mars_tree.title": "火星の木",
-  "advancement.cosmiocraft.garden.mars_tree.description": "火星で苗木から育ったBiomes O' Plentyの木と、その葉の上に立つ誰か。"
+  "advancement.cosmiocraft.garden.mars_tree.description": "火星で苗木から育ったBiomes O' Plentyの木と、その葉の上に立つ誰か。",
+  "bountiful.decree.space_program.name": "宇宙計画",
+  "bountiful.decree.aether_expedition.name": "エーテルへの遠征",
+  "bountiful.decree.otherside_expedition.name": "向こう側への遠征"
 }

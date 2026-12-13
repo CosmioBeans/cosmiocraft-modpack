@@ -1,0 +1,13 @@
+{
+  "requires": [
+    "aether"
+  ],
+  "objectives": [
+    "aether_expedition_objs",
+    "_all_objs"
+  ],
+  "rewards": [
+    "aether_expedition_rews",
+    "_all_rews"
+  ]
+}
