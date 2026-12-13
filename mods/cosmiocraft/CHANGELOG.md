@@ -12,4 +12,7 @@
   body; a Biomes O' Plenty tree grown on Mars; and a hidden one for an Emotecraft emote played near another player.
 - Brewin' and Chewin' spirits burn as Northstar rocket fuel at half of biofuel's energy, and Bountiful has decrees for
   Northstar, the Aether and Deeper and Darker. Each part loads only when the mods it uses are present.
+- Born in Chaos' common overworld monsters and its corpse fish spawn half as often, so they make up about a fifth of
+  the night's monsters instead of two fifths; its bosses keep their rates. A biome modifier type,
+  `cosmiocraft:scale_spawns`, multiplies the spawn weight of the mobs in an entity tag.
 - First version.

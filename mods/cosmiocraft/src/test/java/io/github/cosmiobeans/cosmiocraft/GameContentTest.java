@@ -249,9 +249,16 @@ class GameContentTest {
             walk(read(file), "", file, refs);
         }
         for (Path file : jsonFiles("tags")) {
+            String registry = DATA.resolve("tags").relativize(file).getName(0).toString();
             for (JsonElement value : read(file).getAsJsonArray("values")) {
                 String id = value.getAsJsonObject().get("id").getAsString();
-                refs.add(new Ref(id.startsWith("#") ? Kind.ITEM_TAG : Kind.ITEM, id, file));
+                Kind kind = switch (registry) {
+                    case "item" -> id.startsWith("#") ? Kind.ITEM_TAG : Kind.ITEM;
+                    case "entity_type" -> Kind.ENTITY;
+                    default -> throw new AssertionError("unchecked tag folder " + registry + " for " + file);
+                };
+                assertFalse(kind == Kind.ENTITY && id.startsWith("#"), "entity tags in " + file + " are not checked");
+                refs.add(new Ref(kind, id, file));
             }
         }
         for (Path file : jsonFiles("northstar/fuel_type")) {
@@ -319,6 +326,23 @@ class GameContentTest {
         } else {
             String id = value.getAsString();
             refs.add(new Ref(kind == Kind.ITEM && id.startsWith("#") ? Kind.ITEM_TAG : kind, id, file));
+        }
+    }
+
+    /** Every biome modifier of the mod names its mobs by one of the mod's own entity tags, which exists. */
+    @Test
+    void biomeModifiersNameOwnEntityTags() throws IOException {
+        List<Path> modifiers = jsonFiles("neoforge/biome_modifier");
+        assertFalse(modifiers.isEmpty(), "no biome modifiers found");
+        for (Path file : modifiers) {
+            JsonObject json = read(file);
+            assertEquals("cosmiocraft:scale_spawns", json.get("type").getAsString(), file.getFileName() + " type");
+            String entities = json.get("entities").getAsString();
+            assertTrue(entities.startsWith("#cosmiocraft:"), file.getFileName() + " names " + entities);
+            Path tag = DATA.resolve("tags/entity_type/" + entities.substring("#cosmiocraft:".length()) + ".json");
+            assertTrue(Files.isRegularFile(tag), file.getFileName() + " names a missing tag " + entities);
+            float factor = json.get("factor").getAsFloat();
+            assertTrue(factor > 0 && factor <= 16, file.getFileName() + " factor " + factor);
         }
     }
 

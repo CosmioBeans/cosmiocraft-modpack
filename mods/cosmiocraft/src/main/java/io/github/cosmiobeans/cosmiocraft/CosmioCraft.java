@@ -5,6 +5,7 @@ import io.github.cosmiobeans.cosmiocraft.advancement.Triggers;
 import io.github.cosmiobeans.cosmiocraft.integration.Emotes;
 import io.github.cosmiobeans.cosmiocraft.network.Networking;
 import io.github.cosmiobeans.cosmiocraft.pack.PackIdentity;
+import io.github.cosmiobeans.cosmiocraft.spawn.SpawnModifiers;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.ModList;
@@ -36,6 +37,7 @@ public final class CosmioCraft {
         identity.differences().forEach(d -> LOGGER.warn("CosmioCraft: a mod both sides need differs from the release data: {}", d));
         Networking.register(modBus);
         Triggers.register(modBus);
+        SpawnModifiers.register(modBus);
         Emotes.register(modBus);
     }
 
