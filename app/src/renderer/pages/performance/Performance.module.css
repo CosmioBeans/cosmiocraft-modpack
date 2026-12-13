@@ -74,6 +74,29 @@
   margin-top: 24px;
 }
 
+/* The running game's figures, above the sessions while it runs. */
+.live {
+  flex: none;
+  margin-top: 24px;
+}
+
+.liveFigures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 40px;
+  margin: 0;
+}
+
+.liveFigures dt {
+  color: var(--text-2);
+  font-size: var(--size-note);
+}
+
+.liveFigures dd {
+  margin: 0;
+  font: 500 var(--size-detail)/1.5 var(--font-mono);
+}
+
 /* The sessions take the window's height and scroll inside their frame. */
 .sessions {
   display: flex;

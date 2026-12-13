@@ -1152,6 +1152,26 @@ export const es: Texts = {
       gbOf: (used, max) => `${used} de ${max} GB`,
       none: 'sin datos',
     },
+    live: {
+      waiting: 'Los datos del juego empiezan cuando termina de cargar.',
+      frameRate: 'Tasa de fotogramas',
+      fps: (fps) => `${fps} FPS`,
+      slowest: (fps, ms) => `${fps} FPS, fotograma más lento ${ms} ms`,
+      ago: (time, value) => `hace ${time}: ${value}`,
+      noFrames: 'Sin fotogramas contados',
+      gameMemory: 'Memoria del juego',
+      renderThread: 'Hilo de renderizado',
+      ofCore: (percent) => `${percent} de un núcleo`,
+      processor: 'Procesador',
+      ofAll: (percent) => `${percent} de todos los núcleos`,
+      serverTick: 'Tick del servidor',
+      notCounted: {
+        'not-focused':
+          'Los fotogramas no se cuentan mientras la ventana del juego está en segundo plano.',
+        'screen-open': 'Los fotogramas no se cuentan mientras hay un menú o una pantalla abierta.',
+        'no-world': 'Los fotogramas se cuentan solo en un mundo.',
+      },
+    },
   },
 
   server: {

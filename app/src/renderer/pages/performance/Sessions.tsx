@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { LiveView } from './Live.tsx';
 import styles from './Performance.module.css';
 import { getSessions } from '../../api.ts';
 import { TextButton } from '../../design/Button.tsx';
@@ -56,9 +57,12 @@ export function SessionsView() {
   }
 
   return (
-    <div className={styles.sessions}>
-      <SessionList sessions={state.sessions} />
-    </div>
+    <>
+      <LiveView />
+      <div className={styles.sessions}>
+        <SessionList sessions={state.sessions} />
+      </div>
+    </>
   );
 }
 

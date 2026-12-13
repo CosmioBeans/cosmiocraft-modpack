@@ -168,8 +168,8 @@ const HEIGHT = 64;
 const TOP = 4;
 const BOTTOM = 60;
 
-/** A line of the readings over the check, with a hairline at the moment pointed at. Gaps stay gaps. */
-function Chart({
+/** A line of readings over time, with a hairline at the moment pointed at. Gaps stay gaps. */
+export function Chart({
   values,
   max,
   limit,

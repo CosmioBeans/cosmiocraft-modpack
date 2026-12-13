@@ -1147,6 +1147,26 @@ export const en = {
       gbOf: (used: string, max: string) => `${used} of ${max} GB`,
       none: 'none',
     },
+    /** The running game's figures, which the pack's CosmioCraft mod sends every 2 s while this view is open. */
+    live: {
+      waiting: "The game's figures start once it has finished loading.",
+      frameRate: 'Frame rate',
+      fps: (fps: string) => `${fps} FPS`,
+      slowest: (fps: string, ms: string) => `${fps} FPS, slowest frame ${ms} ms`,
+      ago: (time: string, value: string) => `${time} ago: ${value}`,
+      noFrames: 'No frames counted',
+      gameMemory: 'Game memory',
+      renderThread: 'Render thread',
+      ofCore: (percent: string) => `${percent} of one core`,
+      processor: 'Processor',
+      ofAll: (percent: string) => `${percent} of all cores`,
+      serverTick: 'Server tick',
+      notCounted: {
+        'not-focused': 'Frames are not counted while the game window is in the background.',
+        'screen-open': 'Frames are not counted while a menu or screen is open.',
+        'no-world': 'Frames are counted only in a world.',
+      },
+    },
   },
 
   server: {
