@@ -1,0 +1,44 @@
+{
+  "requires": [
+    "northstar"
+  ],
+  "content": {
+    "vanilla_ice_cream": {
+      "type": "item",
+      "content": "northstar:vanilla_ice_cream",
+      "amount": {
+        "min": 1,
+        "max": 4
+      },
+      "unitWorth": 250
+    },
+    "chocolate_ice_cream": {
+      "type": "item",
+      "content": "northstar:chocolate_ice_cream",
+      "amount": {
+        "min": 1,
+        "max": 4
+      },
+      "unitWorth": 300
+    },
+    "strawberry_ice_cream": {
+      "type": "item",
+      "content": "northstar:strawberry_ice_cream",
+      "amount": {
+        "min": 1,
+        "max": 4
+      },
+      "unitWorth": 320
+    },
+    "biofuel_bucket": {
+      "type": "item",
+      "content": "northstar:biofuel_bucket",
+      "amount": {
+        "min": 1,
+        "max": 1
+      },
+      "unitWorth": 1500,
+      "rarity": "UNCOMMON"
+    }
+  }
+}

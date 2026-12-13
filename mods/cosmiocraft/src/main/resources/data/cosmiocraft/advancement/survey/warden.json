@@ -1,0 +1,47 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "deeperdarker"
+    },
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "exposure"
+    }
+  ],
+  "parent": "cosmiocraft:mission/root",
+  "display": {
+    "icon": {
+      "id": "deeperdarker:warden_carapace"
+    },
+    "title": {
+      "translate": "advancement.cosmiocraft.survey.warden.title"
+    },
+    "description": {
+      "translate": "advancement.cosmiocraft.survey.warden.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "warden_in_otherside": {
+      "trigger": "exposure:frame_exposed",
+      "conditions": {
+        "camera": {
+          "location": {
+            "dimension": "deeperdarker:otherside"
+          }
+        },
+        "frame": {
+          "entities_in_frame": [
+            {
+              "type": "minecraft:warden"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

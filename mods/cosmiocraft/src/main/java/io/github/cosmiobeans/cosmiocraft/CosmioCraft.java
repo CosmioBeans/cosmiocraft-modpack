@@ -1,6 +1,8 @@
 package io.github.cosmiobeans.cosmiocraft;
 
 import com.mojang.logging.LogUtils;
+import io.github.cosmiobeans.cosmiocraft.advancement.Triggers;
+import io.github.cosmiobeans.cosmiocraft.integration.Emotes;
 import io.github.cosmiobeans.cosmiocraft.network.Networking;
 import io.github.cosmiobeans.cosmiocraft.pack.PackIdentity;
 import net.neoforged.bus.api.IEventBus;
@@ -33,6 +35,8 @@ public final class CosmioCraft {
                 identity.version().orElse("unknown"), identity.versionSource(), identity.fingerprint());
         identity.differences().forEach(d -> LOGGER.warn("CosmioCraft: a mod both sides need differs from the release data: {}", d));
         Networking.register(modBus);
+        Triggers.register(modBus);
+        Emotes.register(modBus);
     }
 
     /** This side's pack version and fingerprint, worked out as the mod loads. */

@@ -1,0 +1,13 @@
+{
+  "requires": [
+    "northstar"
+  ],
+  "objectives": [
+    "space_program_objs",
+    "_all_objs"
+  ],
+  "rewards": [
+    "space_program_rews",
+    "_all_rews"
+  ]
+}

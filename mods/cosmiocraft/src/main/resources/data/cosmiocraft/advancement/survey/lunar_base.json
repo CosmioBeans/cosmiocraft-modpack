@@ -1,0 +1,40 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "northstar"
+    },
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "exposure"
+    }
+  ],
+  "parent": "cosmiocraft:mission/lunar_base",
+  "display": {
+    "icon": {
+      "id": "exposure:photograph"
+    },
+    "title": {
+      "translate": "advancement.cosmiocraft.survey.lunar_base.title"
+    },
+    "description": {
+      "translate": "advancement.cosmiocraft.survey.lunar_base.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "photo_in_lunar_base": {
+      "trigger": "exposure:frame_exposed",
+      "conditions": {
+        "camera": {
+          "location": {
+            "structures": "northstar:lunar_base"
+          }
+        }
+      }
+    }
+  }
+}

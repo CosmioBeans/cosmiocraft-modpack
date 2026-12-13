@@ -1,0 +1,53 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "northstar"
+    }
+  ],
+  "parent": "cosmiocraft:mission/mars",
+  "display": {
+    "icon": {
+      "id": "northstar:martian_steel_space_suit_helmet"
+    },
+    "title": {
+      "translate": "advancement.cosmiocraft.mission.martian_steel_suit.title"
+    },
+    "description": {
+      "translate": "advancement.cosmiocraft.mission.martian_steel_suit.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "wearing_suit": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "equipment": {
+                "head": {
+                  "items": "northstar:martian_steel_space_suit_helmet"
+                },
+                "chest": {
+                  "items": "northstar:martian_steel_space_suit_chestpiece"
+                },
+                "legs": {
+                  "items": "northstar:martian_steel_space_suit_leggings"
+                },
+                "feet": {
+                  "items": "northstar:martian_steel_space_suit_boots"
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}
