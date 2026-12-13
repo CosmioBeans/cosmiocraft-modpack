@@ -24,7 +24,9 @@ when:
     mod and .zip for a shader pack or gun pack), or the loader's entry in mods.json does;
   - a shader pack has no shaders/ folder, or a gun pack no gunpack.meta.json at its top;
   - pack/settings.json makes a config file that its mod reads only whole (WHOLE_FILES) without every key of the
-    mod's own template, or with a key the template doesn't have.
+    mod's own template, or with a key the template doesn't have;
+  - a setting in pack/settings.json whose value is one of the pack's file names (NAMED_FILES: the shader pack Iris
+    starts with) names a file the pack doesn't have.
 """
 import hashlib, io, json, os, re, sys, time, tomllib, urllib.request, zipfile
 from urllib.parse import urlparse
@@ -91,6 +93,25 @@ def whole_file_problems(mods, settings):
                 problems.append(f"settings.json: client_other: {file} {key} must be {fixed}, as in {template}")
         problems += [f"settings.json: client_other: {file} {key} isn't in {m['filename']}'s {template}"
                      for key in listed if key not in keys]
+    return problems
+
+
+# Settings whose value is the name of one of the pack's files: (file, key, type of file). When the pack moves to a new
+# version of that file, the setting has to follow, or the game looks for a file that is gone (Iris then starts with
+# no shader pack).
+NAMED_FILES = [("config/iris.properties", "shaderPack", "shaderpack")]
+
+
+def named_file_problems(mods, settings):
+    """The NAMED_FILES settings, against the file names of that type the pack has (included or optional)."""
+    problems = []
+    for file, key, kind in NAMED_FILES:
+        names = {m["filename"] for m in mods if file_type(m) == kind and m["status"] in ("included", "optional")}
+        for s in settings.get("client_other", []):
+            if s.get("format") == "lines" and s.get("file") == file and s.get("key") == key \
+                    and s["value"] not in names:
+                problems.append(f"settings.json: client_other: {file} {key} is {s['value']}, which isn't a {kind} "
+                                f"in the pack ({', '.join(sorted(names)) or 'it has none'})")
     return problems
 
 
@@ -374,11 +395,16 @@ def main():
                     "CLIENT", client_java, "players' games run")
     if which in ("all", "client"):
         with open(os.path.join(ROOT, "pack", "settings.json"), encoding="utf-8") as f:
-            problems = whole_file_problems(mods, json.load(f))
+            settings = json.load(f)
+        problems = whole_file_problems(mods, settings)
         for p in problems:
             print(f"  PROBLEM: {p}")
         print(f"config files read only whole: {len(WHOLE_FILES)} checked, {len(problems)} problems")
-        ok &= not problems
+        named = named_file_problems(mods, settings)
+        for p in named:
+            print(f"  PROBLEM: {p}")
+        print(f"settings that name pack files: {len(NAMED_FILES)} checked, {len(named)} problems")
+        ok &= not problems and not named
     print(f"Java versions: read the classes of {len(JAVA_LEVEL)} files in {SCAN_SECONDS[0]:.1f} s")
     sys.exit(0 if ok else 1)
 

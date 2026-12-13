@@ -45,9 +45,15 @@ updated mod versions.
 - Releases can carry shader packs, which come with Iris on Extras & graphics, and gun packs for Timeless and Classics
   Zero. A release with them needs CosmioCraft app 0.5.0 or later.
 - Colorwheel comes with Iris, so Create's moving machines show with shaders.
+- Six shader packs come with Iris: Complementary Reimagined (on from the start), Complementary Unbound, BSL,
+  Photon, Solas and MakeUp - Ultra Fast, from the lightest to the most demanding. Euphoria Patches adds a copy of
+  each Complementary pack with extra optional effects. K still turns shaders on and off.
+- Dynamic lights: with Sodium Dynamic Lights, a torch, lantern or other glowing item lights up the area around
+  whoever holds it, and burning mobs light their surroundings. Its settings are a page in Sodium's video
+  settings.
 - The noon sky in clear weather is blue again: BadOptimizations leaves the sky colour to ATMOSPHERICS.
 - The game makes fewer web requests at start: NeoForge's update check is off, and so are the update checks of Iris,
-  Distant Horizons and Xaero's maps. Veinminer sends no usage reports and shows no update notices. App 0.5.0 sets the
+  Distant Horizons, Euphoria Patches and Xaero's maps. Veinminer sends no usage reports and shows no update notices. App 0.5.0 sets the
   values kept in JSON and plain config files (Veinminer, BadOptimizations, Iris and Xaero's maps); older apps set the
   TOML ones only.
 

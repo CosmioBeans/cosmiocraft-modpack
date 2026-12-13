@@ -56,6 +56,20 @@
       "key": "offset_y",
       "value": "48",
       "why": "Pick Up Notifier's list starts above the bottom-right corner, where TaCZ shows a held gun's ammo."
+    },
+    {
+      "file": "config/euphoria_patcher/settings.toml",
+      "section": "updates",
+      "key": "doUpdateChecking",
+      "value": "\"none\"",
+      "why": "Euphoria Patches doesn't ask Modrinth for updates at start: the pack pins its version."
+    },
+    {
+      "file": "config/sodiumdynamiclights-client.toml",
+      "section": "sodiumdynamiclights",
+      "key": "entities",
+      "value": "true",
+      "why": "Other players' torches, dropped glowing items and burning mobs give off light too, not only the player's own."
     }
   ],
   "server": [
@@ -272,6 +286,14 @@
       "separator": "=",
       "value": "true",
       "why": "Iris doesn't check for updates at start: the pack pins its version."
+    },
+    {
+      "format": "lines",
+      "file": "config/iris.properties",
+      "key": "shaderPack",
+      "separator": "=",
+      "value": "ComplementaryReimagined_r5.10.1.zip",
+      "why": "With the Iris extra, shaders start with Complementary Reimagined, the pack's balanced default; K turns them off, and the shader pack list offers the others."
     },
     {
       "format": "lines",

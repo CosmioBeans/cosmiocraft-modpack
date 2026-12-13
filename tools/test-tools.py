@@ -197,6 +197,21 @@ class FileChecks(unittest.TestCase):
         self.assertEqual(check_mods.source_problems(entry("a", kind="shaderpack")), [])
         self.assertIn("type", check_mods.source_problems(entry("a", kind="map"))[0])
 
+    def test_settings_that_name_pack_files(self):
+        mods = base_mods()
+        def shader(value):
+            return {"client_other": [{"format": "lines", "file": "config/iris.properties", "key": "shaderPack",
+                                      "separator": "=", "value": value, "why": ""}]}
+        self.assertEqual(check_mods.named_file_problems(mods, shader("complementary-1.0.zip")), [])
+        self.assertEqual(check_mods.named_file_problems(mods, {"client_other": []}), [])
+        self.assertIn("complementary-1.0.zip", check_mods.named_file_problems(mods, shader("complementary-0.9.zip"))[0])
+        gone = change(mods, "complementary", status="rejected")
+        self.assertIn("it has none", check_mods.named_file_problems(gone, shader("complementary-1.0.zip"))[0])
+
+    def test_the_real_settings_name_real_files(self):
+        self.assertEqual(check_mods.named_file_problems(read_json("pack", "mods.json")["mods"],
+                                                        read_json("pack", "settings.json")), [])
+
     def test_comes_with(self):
         by_slug = {m["slug"]: m for m in base_mods()}
         self.assertEqual(check_mods.comes_with(by_slug["colorwheel"], by_slug), ["iris"])
