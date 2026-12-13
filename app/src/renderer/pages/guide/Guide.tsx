@@ -180,6 +180,11 @@ function ModRow({ mod }: { mod: GuideMod }) {
         )}
         {mod.optional && <span className={styles.rowMeta}>{t.guide.optional}</span>}
         {mod.library && <span className={styles.rowMeta}>{t.guide.library}</span>}
+        {mod.type === 'shaderpack' && <span className={styles.rowMeta}>{t.guide.shaderPack}</span>}
+        {mod.type === 'gunpack' && <span className={styles.rowMeta}>{t.guide.gunPack}</span>}
+        {mod.comesWith.length > 0 && (
+          <span className={styles.rowMeta}>{t.guide.comesWith(mod.comesWith)}</span>
+        )}
         {mod.neededBy.length > 0 && (
           <span className={styles.rowDetail}>{t.guide.neededBy(mod.neededBy)}</span>
         )}

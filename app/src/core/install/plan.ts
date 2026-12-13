@@ -1,24 +1,46 @@
-// What an install, update or repair does in a mods folder, worked out before anything changes. The pack's own old
-// files go to a backup folder, files the player added are left alone, and nothing is ever deleted. Also which
-// extras to ask the player about, and a quick check of the mods for "Check and repair" and the home page.
+// What an install, update or repair does in a mods folder, and in the folders of the pack's other files (shader packs
+// in shaderpacks, gun packs in tacz), worked out before anything changes. The pack's own old files go to a backup
+// folder, files the player added are left alone, and nothing is ever deleted. Also which extras to ask the player
+// about, and a quick check of the pack's files for "Check and repair" and the home page.
 import type { Dirent } from 'node:fs';
 import { readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import {
+  comesWithExtra,
   extraMods,
   isCoreMod,
   isExtraMod,
+  PACK_FILE_TYPES,
+  TYPE_ENDINGS,
+  TYPE_FOLDERS,
+  typeFolder,
   wantedMods,
   type ModEntry,
   type PackData,
 } from '../pack/data.ts';
-import { hasModList, readInstallerState, type InstallerState } from '../pack/installed.ts';
+import {
+  hasModList,
+  PACK_FOLDERS,
+  readInstallerState,
+  type InstallerState,
+} from '../pack/installed.ts';
 import type { Log } from '../log.ts';
 import type { Report } from '../tasks.ts';
 import { fileMatches } from './hash.ts';
 import type { LauncherId } from '../../shared/types.ts';
 
-export const MODS_FOLDER = 'mods';
+export const MODS_FOLDER = TYPE_FOLDERS.mod;
+
+/** The entries whose file goes in `folder`. */
+export function inFolder(folder: string): (mod: ModEntry) => boolean {
+  return (mod) => typeFolder(mod) === folder;
+}
+
+/** The ending of the files the pack puts in `folder`: ".jar" in mods, ".zip" in shaderpacks and tacz. */
+export function folderEnding(folder: string): string {
+  const type = PACK_FILE_TYPES.find((t) => TYPE_FOLDERS[t] === folder);
+  return type === undefined ? '' : TYPE_ENDINGS[type];
+}
 
 export interface ModPlan {
   /** Every mod the game has afterwards, in mods.json order. */
@@ -68,20 +90,7 @@ export function makeModPlan(input: ModPlanInput): ModPlan {
   const isUpdate = hasModList(state);
   const ours = new Set((state?.installed ?? []).map(lower));
   const present = input.present.filter((f) => lower(f).endsWith('.jar')).sort(byName);
-
-  const keep: ModEntry[] = [];
-  const toGet: ModEntry[] = [];
-  const kept = new Set<string>();
-  for (const mod of wanted) {
-    const copies = present.filter((f) => lower(f) === lower(mod.fileName) && intact.has(f));
-    const name = copies.find((f) => f === mod.fileName) ?? copies[0];
-    if (name === undefined) {
-      toGet.push(mod);
-    } else {
-      keep.push(mod);
-      kept.add(name);
-    }
-  }
+  const { keep, toGet, kept } = sortWanted(wanted, present, intact);
 
   const wantedNames = new Set(wanted.map((m) => lower(m.fileName)));
   const toMove: string[] = [];
@@ -95,6 +104,95 @@ export function makeModPlan(input: ModPlanInput): ModPlan {
     else toMove.push(file);
   }
   return { wanted: [...wanted], keep, toGet, toMove, theirs, foreign };
+}
+
+/** The wanted files that are there intact (each kept under one name), and those to download. */
+function sortWanted(
+  wanted: readonly ModEntry[],
+  present: readonly string[],
+  intact: ReadonlySet<string>,
+): { keep: ModEntry[]; toGet: ModEntry[]; kept: Set<string> } {
+  const keep: ModEntry[] = [];
+  const toGet: ModEntry[] = [];
+  const kept = new Set<string>();
+  for (const mod of wanted) {
+    const copies = present.filter((f) => lower(f) === lower(mod.fileName) && intact.has(f));
+    const name = copies.find((f) => f === mod.fileName) ?? copies[0];
+    if (name === undefined) {
+      toGet.push(mod);
+    } else {
+      keep.push(mod);
+      kept.add(name);
+    }
+  }
+  return { keep, toGet, kept };
+}
+
+// ---------------------------------------------------------------- shader packs and gun packs
+
+/** What an install does in one folder of the pack's other files: shaderpacks or tacz. */
+export interface PackFolderPlan {
+  folder: string;
+  /** The pack's files the folder has afterwards, in mods.json order. */
+  wanted: ModEntry[];
+  /** Already there and intact. */
+  keep: ModEntry[];
+  /** To download: missing, or there but damaged. */
+  toGet: ModEntry[];
+  /** Files to move to backups/mods-<stamp>/<folder>: the pack's old files, and damaged copies of wanted ones. */
+  toMove: string[];
+}
+
+/** One such folder as an install found it. */
+export interface PackFolderFiles {
+  folder: string;
+  /** The names of the files in it with the folder's ending (".zip"). */
+  present: readonly string[];
+  /** The present names that are the pack's file of that name, intact. */
+  intact: ReadonlySet<string>;
+}
+
+/**
+ * Sorts out a folder of shader packs or gun packs. Unlike in the mods folder, a file the pack didn't put there always
+ * stays, on a first install too: the player's own shader packs and gun packs don't get in the pack's way. Only the
+ * pack's old files (by its record) and damaged copies of its files are moved aside.
+ */
+export function makePackFolderPlan(
+  files: PackFolderFiles,
+  wanted: readonly ModEntry[],
+  state: InstallerState | null,
+): PackFolderPlan {
+  const { folder, intact } = files;
+  const mine = wanted.filter(inFolder(folder));
+  const ours = new Set((state?.installedPacks[folder] ?? []).map(lower));
+  const present = [...files.present].sort(byName);
+  const { keep, toGet, kept } = sortWanted(mine, present, intact);
+  const wantedNames = new Set(mine.map((m) => lower(m.fileName)));
+  const toMove = present.filter(
+    (file) => !kept.has(file) && (wantedNames.has(lower(file)) || ours.has(lower(file))),
+  );
+  return { folder, wanted: mine, keep, toGet, toMove };
+}
+
+/**
+ * Reads the pack's other folders in a game folder: which files are there, and which of them are one of `entries`'
+ * files intact (see intactFiles). A folder that isn't there has none.
+ */
+export async function readPackFolders(
+  gameDir: string,
+  entries: readonly ModEntry[],
+  options: { hashes: boolean; signal?: AbortSignal; log?: Log },
+): Promise<PackFolderFiles[]> {
+  const folders: PackFolderFiles[] = [];
+  for (const folder of PACK_FOLDERS) {
+    const present = await listFolderFiles(gameDir, folder);
+    const intact = await intactFiles(gameDir, present, entries.filter(inFolder(folder)), {
+      ...options,
+      folder,
+    });
+    folders.push({ folder, present, intact });
+  }
+  return folders;
 }
 
 /** The plan after the player answered whether to move the files that were already there. */
@@ -171,26 +269,34 @@ export function packExtras(pack: PackData, chosen: Iterable<string>): string[] {
 
 /** The .jar files in a game folder's mods folder; none when there is no mods folder. */
 export async function listModFiles(gameDir: string): Promise<string[]> {
-  const entries = await readdir(join(gameDir, MODS_FOLDER), { withFileTypes: true }).catch(
+  return listFolderFiles(gameDir, MODS_FOLDER);
+}
+
+/** The files with the folder's ending in one of the pack's folders of a game folder; none when it isn't there. */
+export async function listFolderFiles(gameDir: string, folder: string): Promise<string[]> {
+  const ending = folderEnding(folder);
+  const entries = await readdir(join(gameDir, folder), { withFileTypes: true }).catch(
     (): Dirent[] => [],
   );
   return entries
-    .filter((e) => e.isFile() && lower(e.name).endsWith('.jar'))
+    .filter((e) => e.isFile() && lower(e.name).endsWith(ending))
     .map((e) => e.name)
     .sort(byName);
 }
 
 /**
  * The present files that are one of `mods`' files intact: the same size and, when `hashes` is true, the same
- * SHA-512. Reports 'checking' with files done and the total.
+ * SHA-512. The files are in `folder` of the game folder (mods unless it says). Reports 'checking' with files done
+ * and the total.
  */
 export async function intactFiles(
   gameDir: string,
   present: readonly string[],
   mods: readonly ModEntry[],
-  options: { hashes: boolean; report?: Report; signal?: AbortSignal; log?: Log },
+  options: { hashes: boolean; report?: Report; signal?: AbortSignal; log?: Log; folder?: string },
 ): Promise<Set<string>> {
   const { hashes, report, signal, log } = options;
+  const folder = options.folder ?? MODS_FOLDER;
   const byFile = new Map(mods.map((m) => [lower(m.fileName), m]));
   const toCheck = present.filter((f) => byFile.has(lower(f)));
   const intact = new Set<string>();
@@ -203,16 +309,16 @@ export async function intactFiles(
     const expected = hashes
       ? { size: mod.size, algorithm: 'sha512' as const, hex: mod.sha512 }
       : { size: mod.size };
-    if (await fileMatches(join(gameDir, MODS_FOLDER, file), expected, signal)) intact.add(file);
+    if (await fileMatches(join(gameDir, folder, file), expected, signal)) intact.add(file);
     else log?.info(`${file} isn't the pack's copy: it is damaged or another build.`);
     report?.('checking', ++done, toCheck.length);
   }
   return intact;
 }
 
-/** Every mod a player's game may have from this pack: core mods and extras. */
+/** Every file a player's game may have from this pack: core mods, extras and what comes with them. */
 export function packModsForPlayers(pack: PackData): ModEntry[] {
-  return pack.mods.mods.filter((m) => isCoreMod(m) || isExtraMod(m));
+  return pack.mods.mods.filter((m) => isCoreMod(m) || isExtraMod(m) || comesWithExtra(m));
 }
 
 export interface ModCheckRequest {
@@ -224,7 +330,10 @@ export interface ModCheckRequest {
   hashes: boolean;
 }
 
-/** What is wrong with a game folder's mods. All lists hold file names. */
+/**
+ * What is wrong with a game folder's pack files. All lists hold file names: a mod's alone, any other file's with its
+ * folder ("shaderpacks/name.zip").
+ */
 export interface ModCheck {
   /** Pack files the game should have and doesn't. */
   missing: string[];
@@ -241,7 +350,7 @@ export function modsNeedRepair(check: ModCheck): boolean {
   return check.missing.length > 0 || check.damaged.length > 0 || check.old.length > 0;
 }
 
-/** Checks a game folder's mods against the pack, changing nothing. */
+/** Checks a game folder's mods, shader packs and gun packs against the pack, changing nothing. */
 export async function checkMods(
   request: ModCheckRequest,
   report?: Report,
@@ -251,26 +360,48 @@ export async function checkMods(
   const state = await readInstallerState(gameDir);
   const extras = request.extras ?? currentExtras(state, pack);
   const wanted = wantedMods(pack, extras);
+  const mods = wanted.filter(inFolder(MODS_FOLDER));
   const present = await listModFiles(gameDir);
-  const intact = await intactFiles(gameDir, present, wanted, {
+  const intact = await intactFiles(gameDir, present, mods, {
     hashes: request.hashes,
     ...(report === undefined ? {} : { report }),
     ...(signal === undefined ? {} : { signal }),
   });
   const plan = makeModPlan({
-    wanted,
+    wanted: mods,
     present,
     intact,
     state,
     launcher: state?.launcher ?? 'official',
   });
-  const presentNames = new Set(present.map(lower));
-  const wantedNames = new Set(wanted.map((m) => lower(m.fileName)));
-  return {
-    missing: plan.toGet.filter((m) => !presentNames.has(lower(m.fileName))).map((m) => m.fileName),
-    damaged: plan.toGet.filter((m) => presentNames.has(lower(m.fileName))).map((m) => m.fileName),
+  const check: ModCheck = { missing: [], damaged: [], old: [], intact: plan.keep.length };
+  const add = (
+    found: Omit<PackFolderPlan, 'folder' | 'keep'>,
+    files: readonly string[],
+    prefix: string,
+  ) => {
+    const presentNames = new Set(files.map(lower));
+    const wantedNames = new Set(found.wanted.map((m) => lower(m.fileName)));
+    for (const mod of found.toGet) {
+      const list = presentNames.has(lower(mod.fileName)) ? check.damaged : check.missing;
+      list.push(prefix + mod.fileName);
+    }
     // Only a record of an install says which files were the pack's.
-    old: hasModList(state) ? plan.toMove.filter((f) => !wantedNames.has(lower(f))) : [],
-    intact: plan.keep.length,
+    if (hasModList(state)) {
+      check.old.push(
+        ...found.toMove.filter((f) => !wantedNames.has(lower(f))).map((f) => prefix + f),
+      );
+    }
   };
+  add(plan, present, '');
+  const folders = await readPackFolders(gameDir, wanted, {
+    hashes: request.hashes,
+    ...(signal === undefined ? {} : { signal }),
+  });
+  for (const files of folders) {
+    const packs = makePackFolderPlan(files, wanted, state);
+    check.intact += packs.keep.length;
+    add(packs, files.present, `${files.folder}/`);
+  }
+  return check;
 }

@@ -9,6 +9,8 @@ interface Mod {
   name: string;
   version: string;
   status?: string;
+  type?: 'shaderpack' | 'gunpack';
+  requires?: string[];
 }
 
 function pack(
@@ -28,14 +30,15 @@ function pack(
         mods: mods.map((m) => ({
           name: m.name,
           slug: m.slug,
+          ...(m.type === undefined ? {} : { type: m.type }),
           version: m.version,
-          filename: `${m.slug}-${m.version}.jar`,
+          filename: `${m.slug}-${m.version}${m.type === undefined ? '.jar' : '.zip'}`,
           url: `https://cdn.modrinth.com/data/${m.slug}/${m.slug}-${m.version}.jar`,
           sha512: 'a'.repeat(128),
           size: 10,
           side: 'both',
           status: m.status ?? 'included',
-          requires: [],
+          requires: m.requires ?? [],
           notes: '',
         })),
       }),
@@ -107,6 +110,22 @@ describe('the changes between two versions', () => {
       chaptersRemoved: ['Gone'],
       keysAdded: [firstKey === undefined ? '' : firstKey.label || firstKey.name],
     });
+  });
+
+  it('names shader packs, gun packs and what comes with an extra with the mods', () => {
+    const iris = { slug: 'iris', name: 'Iris', version: '1', status: 'optional' };
+    const before = pack('1.1.0', [iris], null);
+    const after = pack(
+      '1.2.0',
+      [
+        iris,
+        { slug: 'wheel', name: 'Colorwheel', version: '1', requires: ['iris'] },
+        { slug: 'looks', name: 'Looks', version: '1', type: 'shaderpack', requires: ['iris'] },
+        { slug: 'guns', name: 'Guns', version: '1', type: 'gunpack' },
+      ],
+      null,
+    );
+    expect(packChanges(before, after).added).toEqual(['Colorwheel', 'Guns', 'Looks']);
   });
 
   it('names nothing for the same pack, and no chapters when either book is unknown', () => {

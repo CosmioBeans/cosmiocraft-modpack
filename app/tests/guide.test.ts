@@ -22,10 +22,15 @@ const book = (...keys: string[]): QuestBookInfo => ({
   ],
 });
 
-/** The real pack data as `version`, without the mods in `without`. */
-function data(version: string, without: string[], quests: QuestBookInfo | null): PackData {
+/** The real pack data as `version`, without the mods in `without`, and with the entries in `more`. */
+function data(
+  version: string,
+  without: string[],
+  quests: QuestBookInfo | null,
+  more: Record<string, unknown>[] = [],
+): PackData {
   const mods = JSON.parse(packFile('mods.json')) as Mods;
-  mods.mods = mods.mods.filter((m) => !without.includes(String(m.slug)));
+  mods.mods = [...mods.mods.filter((m) => !without.includes(String(m.slug))), ...more];
   return {
     ...packDataFromTexts(
       {
@@ -42,9 +47,13 @@ function data(version: string, without: string[], quests: QuestBookInfo | null):
 
 const ref = (version: string) => ({ version }) as PackReleaseRef;
 
-async function guide(releases: string[], previous: PackData | null) {
+async function guide(
+  releases: string[],
+  previous: PackData | null,
+  more: Record<string, unknown>[] = [],
+) {
   const settings = await SettingsStore.open(join(await tempFolder(), 'settings.json'));
-  const latest = data('1.2.0', [], book('welcome', 'space'));
+  const latest = data('1.2.0', [], book('welcome', 'space'), more);
   const load = vi.fn(() =>
     previous === null ? Promise.reject(new Error('gone')) : Promise.resolve(previous),
   );
@@ -95,6 +104,42 @@ describe('the pack guide', () => {
     expect(state.mods.find((m) => m.slug === 'zeta')?.neededBy).toEqual(['Quark']);
     expect(state.mods.find((m) => m.slug === 'quark')?.neededBy).toEqual([]);
     expect(state.mods.find((m) => m.slug === 'iris')?.optional).toBe(true);
+  });
+
+  it('lists what comes with an extra, and says what kind of file each is', async () => {
+    const entry = (slug: string, fileName: string, fields: Record<string, unknown> = {}) => ({
+      name: slug.toUpperCase(),
+      slug,
+      filename: fileName,
+      url: `https://cdn.modrinth.com/data/${slug}/${fileName}`,
+      sha512: 'a'.repeat(128),
+      size: 1,
+      side: 'client',
+      status: 'included',
+      about: 'Adds it.',
+      about_es: 'Lo agrega.',
+      ...fields,
+    });
+    const more = [
+      entry('wheel', 'wheel.jar', { requires: ['iris'] }),
+      entry('looks', 'looks.zip', { type: 'shaderpack', requires: ['iris'] }),
+      entry('guns', 'guns.zip', { type: 'gunpack', side: 'both' }),
+      entry('later', 'later.zip', { type: 'datapack' }),
+    ];
+    const { handlers } = await guide(['1.2.0'], null, more);
+    const state = await handlers['guide:get']();
+    if (state.state !== 'ready') throw new Error(state.state);
+    const shown = (slug: string) => state.mods.find((m) => m.slug === slug);
+    expect(shown('wheel')).toMatchObject({
+      type: 'mod',
+      optional: false,
+      comesWith: ['Iris Shaders'],
+    });
+    expect(shown('looks')).toMatchObject({ type: 'shaderpack', comesWith: ['Iris Shaders'] });
+    expect(shown('guns')).toMatchObject({ type: 'gunpack', comesWith: [] });
+    expect(shown('iris')).toMatchObject({ optional: true, comesWith: [] });
+    // A kind this app doesn't know isn't listed: it never goes in a game.
+    expect(shown('later')).toBeUndefined();
   });
 
   it('marks no chapter new when the release before had no quest book in the app', async () => {

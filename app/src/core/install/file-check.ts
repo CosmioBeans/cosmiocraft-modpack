@@ -1,5 +1,6 @@
-// The game's files against the release's pinned list: every mod file the pack puts in the mods folder, by name and
-// SHA-512, and the NeoForge version the game starts with. It reads and changes nothing. Help runs it on request,
+// The game's files against the release's pinned list: every mod file the pack puts in the mods folder, and every
+// shader pack and gun pack it puts in shaderpacks and tacz, by name and SHA-512, and the NeoForge version the game
+// starts with. It reads and changes nothing. Help runs it on request,
 // and every install runs it at its end: the old mods are only let go of once the new set checks out.
 import type { Dirent } from 'node:fs';
 import { readdir } from 'node:fs/promises';
@@ -12,7 +13,15 @@ import { wantedMods, type PackData } from '../pack/data.ts';
 import { readInstallerState } from '../pack/installed.ts';
 import type { Report } from '../tasks.ts';
 import { isNeoForgeInstalled } from './neoforge.ts';
-import { currentExtras, intactFiles, listModFiles, MODS_FOLDER } from './plan.ts';
+import { PACK_FOLDERS } from '../pack/installed.ts';
+import {
+  currentExtras,
+  inFolder,
+  intactFiles,
+  listFolderFiles,
+  listModFiles,
+  MODS_FOLDER,
+} from './plan.ts';
 import type { FileCheckView, LauncherId, NeoForgeCheck, Platform } from '../../shared/types.ts';
 
 /** A launcher such as Prism Launcher switches a mod off by adding this to its name. */
@@ -28,7 +37,11 @@ export interface ModsFolderOptions {
   log?: Log;
 }
 
-/** The mods folder against the pack's list: what is missing, changed, switched off, and not the pack's. */
+/**
+ * The mods folder against the pack's list: what is missing, changed, switched off, and not the pack's. The pack's
+ * shader packs and gun packs count too, named with their folder ("tacz/name.zip"); the other files in those folders
+ * are the player's own and are not listed.
+ */
 export async function checkModsFolder(
   gameDir: string,
   pack: PackData,
@@ -36,7 +49,8 @@ export async function checkModsFolder(
 ): Promise<Omit<FileCheckView, 'neoForge'>> {
   const { report, signal, log } = options;
   const extras = options.extras ?? currentExtras(await readInstallerState(gameDir, log), pack);
-  const wanted = wantedMods(pack, extras);
+  const all = wantedMods(pack, extras);
+  const wanted = all.filter(inFolder(MODS_FOLDER));
   const present = await listModFiles(gameDir);
   const switchedOff = await disabledJars(gameDir);
   const intact = await intactFiles(gameDir, present, wanted, {
@@ -58,6 +72,25 @@ export async function checkModsFolder(
     else if (presentNames.has(name)) changed.push(mod.fileName);
     else if (switchedOff.has(name)) disabled.push(mod.fileName);
     else missing.push(mod.fileName);
+  }
+  for (const folder of PACK_FOLDERS) {
+    const mine = all.filter(inFolder(folder));
+    if (mine.length === 0) continue;
+    const files = await listFolderFiles(gameDir, folder);
+    const good = await intactFiles(gameDir, files, mine, {
+      hashes: true,
+      folder,
+      ...(signal === undefined ? {} : { signal }),
+      ...(log === undefined ? {} : { log }),
+    });
+    const goodNames = new Set([...good].map(lower));
+    const fileNames = new Set(files.map(lower));
+    for (const mod of mine) {
+      const name = lower(mod.fileName);
+      if (goodNames.has(name)) intactCount++;
+      else if (fileNames.has(name)) changed.push(`${folder}/${mod.fileName}`);
+      else missing.push(`${folder}/${mod.fileName}`);
+    }
   }
   const wantedNames = new Set(wanted.map((m) => lower(m.fileName)));
   return {

@@ -40,6 +40,9 @@ interface TestMod {
   text: string;
   extra?: boolean;
   requires?: string[];
+  /** Left out, a mod. */
+  type?: 'shaderpack' | 'gunpack';
+  side?: 'client' | 'both';
 }
 
 /** A small pack whose files the stand-in web serves, with the real keys and settings. */
@@ -50,17 +53,19 @@ function makePack(
   const files = new Map<string, Buffer>();
   const entries = mods.map((m) => {
     const bytes = Buffer.from(m.text);
-    const url = `https://cdn.modrinth.com/data/${m.slug}/${m.slug}.jar`;
+    const fileName = `${m.slug}${m.type === undefined ? '.jar' : '.zip'}`;
+    const url = `https://cdn.modrinth.com/data/${m.slug}/${fileName}`;
     files.set(url, bytes);
     return {
       name: m.slug.toUpperCase(),
       slug: m.slug,
+      ...(m.type === undefined ? {} : { type: m.type }),
       version: '1',
-      filename: `${m.slug}.jar`,
+      filename: fileName,
       url,
       sha512: createHash('sha512').update(bytes).digest('hex'),
       size: bytes.length,
-      side: 'both',
+      side: m.side ?? 'both',
       status: m.extra === true ? 'optional' : 'included',
       requires: m.requires ?? [],
       notes: m.extra === true ? 'An extra.' : '',
@@ -616,6 +621,108 @@ describe('an update and a repair', () => {
     expect(await readFile(join(game, 'mods', 'beta.jar'), 'utf8')).toBe('beta v1');
     expect(rig.web.requests.length - before).toBe(2);
     expect(result.updatedLauncher).toBe(false);
+  });
+});
+
+/** Iris as an extra, with a mod and a shader pack that come with it, and TaCZ with a gun pack. */
+const WITH_PACKS: TestMod[] = [
+  { slug: 'alpha', text: 'alpha v1' },
+  { slug: 'iris', text: 'iris v1', extra: true, side: 'client' },
+  { slug: 'colorwheel', text: 'colorwheel v1', requires: ['iris'], side: 'client' },
+  { slug: 'looks', text: 'looks v1', type: 'shaderpack', requires: ['iris'], side: 'client' },
+  { slug: 'tacz', text: 'tacz v1' },
+  { slug: 'guns', text: 'guns v1', type: 'gunpack', requires: ['tacz'] },
+];
+
+describe('shader packs, gun packs and what comes with an extra', () => {
+  it('go in their folders with the extra they come with, and leave with it', async () => {
+    const rig = await Rig.make(makePack('1.0.0', WITH_PACKS));
+    await rig.write(rig.profilesFile, '{"profiles":{}}');
+    // The player's own shader pack and gun pack, and TaCZ's own folder, are never touched.
+    await rig.write(join(rig.game, 'shaderpacks', 'mine.zip'), 'my shaders');
+    await rig.write(join(rig.game, 'tacz', 'my-guns.zip'), 'my guns');
+    await rig.write(join(rig.game, 'tacz', 'tacz_default_gun', 'gunpack.meta.json'), '{}');
+
+    // Without Iris: the gun pack, and nothing that comes with Iris.
+    const first = await rig.install(rig.request('official', { extras: [] }));
+    expect(first.result.added).toEqual(['alpha.jar', 'tacz.jar', 'tacz/guns.zip']);
+    expect(await list(rig.mods)).toEqual(['alpha.jar', 'tacz.jar']);
+    expect(await list(join(rig.game, 'tacz'))).toEqual([
+      'guns.zip',
+      'my-guns.zip',
+      'tacz_default_gun',
+    ]);
+    expect(await list(join(rig.game, 'shaderpacks'))).toEqual(['mine.zip']);
+    expect(first.result.check).toMatchObject({ intact: 3, missing: [], changed: [], extra: [] });
+    const state = await readInstallerState(rig.game);
+    expect(state?.installed).toEqual(['alpha.jar', 'tacz.jar']);
+    expect(state?.installedPacks).toEqual({ tacz: ['guns.zip'] });
+
+    // With Iris: Colorwheel and the shader pack come too.
+    rig.now = new Date(2026, 11, 6, 9, 0, 0);
+    const on = await rig.install(rig.request('official', { extras: ['iris'] }));
+    expect(on.plan.kind).toBe('repair');
+    expect(on.result.added).toEqual(['iris.jar', 'colorwheel.jar', 'shaderpacks/looks.zip']);
+    expect(on.result.alreadyRight).toBe(3);
+    expect(await list(rig.mods)).toEqual(['alpha.jar', 'colorwheel.jar', 'iris.jar', 'tacz.jar']);
+    expect(await list(join(rig.game, 'shaderpacks'))).toEqual(['looks.zip', 'mine.zip']);
+    expect((await readInstallerState(rig.game))?.installedPacks).toEqual({
+      shaderpacks: ['looks.zip'],
+      tacz: ['guns.zip'],
+    });
+    expect(on.result.check).toMatchObject({ intact: 6, missing: [], changed: [] });
+
+    // Iris off again: everything that came with it goes to the backup, the player's own shader pack stays.
+    rig.now = new Date(2026, 11, 7, 9, 0, 0);
+    const off = await rig.install(rig.request('official', { extras: [] }));
+    expect(off.result.moved).toEqual(['colorwheel.jar', 'iris.jar', 'shaderpacks/looks.zip']);
+    const backup = join(rig.game, 'backups', 'mods-2026-12-07_09-00-00');
+    expect(off.result.movedTo).toBe(backup);
+    expect(await list(backup)).toEqual(['colorwheel.jar', 'iris.jar', 'shaderpacks']);
+    expect(await list(join(backup, 'shaderpacks'))).toEqual(['looks.zip']);
+    expect(await list(join(rig.game, 'shaderpacks'))).toEqual(['mine.zip']);
+    expect(await list(rig.mods)).toEqual(['alpha.jar', 'tacz.jar']);
+    expect((await readInstallerState(rig.game))?.installedPacks).toEqual({ tacz: ['guns.zip'] });
+
+    // And on once more: all three come back from the newest backup, without a download.
+    rig.now = new Date(2026, 11, 8, 9, 0, 0);
+    const before = rig.web.requests.length;
+    const env = rig.env();
+    const plan = await planInstall(env, rig.request('official', { extras: ['iris'] }));
+    expect([...plan.reuse.keys()].sort()).toEqual([
+      'colorwheel.jar',
+      'iris.jar',
+      join('shaderpacks', 'looks.zip'),
+    ]);
+    expect(plan.downloadBytes).toBe(0);
+    await runInstall(env, plan);
+    expect(rig.web.requests.length).toBe(before);
+    expect(await readFile(join(rig.game, 'shaderpacks', 'looks.zip'), 'utf8')).toBe('looks v1');
+    expect(await readFile(join(rig.game, 'tacz', 'my-guns.zip'), 'utf8')).toBe('my guns');
+  });
+
+  it('repair a damaged gun pack and move aside one a release drops', async () => {
+    const rig = await Rig.make(makePack('1.0.0', WITH_PACKS));
+    const game = join(rig.root, 'prism-instance');
+    await rig.install(rig.request('other', { gameDir: game }));
+    await writeFile(join(game, 'tacz', 'guns.zip'), 'damaged!');
+
+    const repair = await rig.install(rig.request('other', { gameDir: game, extras: null }));
+    expect(repair.plan.packs.find((p) => p.folder === 'tacz')?.toMove).toEqual(['guns.zip']);
+    expect(repair.result.added).toEqual(['tacz/guns.zip']);
+    expect(repair.result.moved).toEqual(['tacz/guns.zip']);
+    expect(await readFile(join(game, 'tacz', 'guns.zip'), 'utf8')).toBe('guns v1');
+
+    // 1.1.0 drops the gun pack: it goes to the backup, and the record forgets it.
+    rig.pack = makePack(
+      '1.1.0',
+      WITH_PACKS.filter((m) => m.slug !== 'guns'),
+    );
+    rig.now = new Date(2026, 11, 6, 9, 0, 0);
+    const update = await rig.install(rig.request('other', { gameDir: game, extras: null }));
+    expect(update.result.moved).toEqual(['tacz/guns.zip']);
+    expect(await list(join(game, 'tacz'))).toEqual([]);
+    expect((await readInstallerState(game))?.installedPacks).toEqual({});
   });
 });
 

@@ -423,6 +423,7 @@ export const en = {
     newExtras: 'New optional mods',
     extras: 'Optional mods',
     needs: (names: string[]) => `Requires ${list(names)}.`,
+    comesWith: (names: string[]) => `Comes with ${list(names)}.`,
     noLauncherFolder:
       'Minecraft has not been started on this computer yet. Open the launcher once and sign in, then return here.',
     launcherNotSetUp:
@@ -931,6 +932,9 @@ export const en = {
     otherMods: 'Other mods',
     optional: 'Optional: switched on and off on Extras & graphics.',
     library: 'Library: other mods need it; it adds nothing of its own.',
+    shaderPack: "Shader pack: chosen in Iris's shader pack menu in the game.",
+    gunPack: 'Gun pack for Timeless and Classics Zero, on the server and in every game.',
+    comesWith: (names: string[]) => `Installed with ${list(names)}, from Extras & graphics.`,
     page: 'Mod page',
     chapters: 'Quest chapters',
     chapterCount: (chapters: number, quests: number) =>

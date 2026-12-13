@@ -283,6 +283,9 @@ export function ExtraLine({
           </span>
         )}
         {needs.length > 0 && <span className={styles.extraNote}>{t.install.needs(needs)}</span>}
+        {extra.comesWith.length > 0 && (
+          <span className={styles.extraNote}>{t.install.comesWith(extra.comesWith)}</span>
+        )}
       </div>
       <Switch label={extra.name} on={on} onChange={onChange} disabled={disabled} />
     </div>

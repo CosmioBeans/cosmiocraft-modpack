@@ -1,5 +1,5 @@
-// Takes the pack off the game side: its launcher installation, then the pack's mods or, for the app's own game
-// folder when the player asks, the whole folder. Minecraft, other installations and NeoForge stay. Everything that
+// Takes the pack off the game side: its launcher installation, then the pack's mods (with its shader packs and gun
+// packs) or, for the app's own game folder when the player asks, the whole folder. Minecraft, other installations and NeoForge stay. Everything that
 // goes, goes to the Trash; the player's worlds and settings stay in the game folder, or are moved to
 // Documents/CosmioCraft (kept) first when the whole folder goes. The app itself is removed the system's own way.
 import { copyFile, mkdir, stat } from 'node:fs/promises';
@@ -10,7 +10,7 @@ import { LauncherProfiles, QUICK_PLAY_FILE, PACK_PROFILE_KEY } from '../game/pro
 import { ensureClosed, type SystemProbe } from '../game/running.ts';
 import type { Log } from '../log.ts';
 import { isSafeFileName } from '../pack/data.ts';
-import { STATE_FILE } from '../pack/installed.ts';
+import { PACK_FOLDERS, STATE_FILE } from '../pack/installed.ts';
 import type { Report } from '../tasks.ts';
 import { PACK_NAME } from '../../shared/app.ts';
 import type { Platform } from '../../shared/types.ts';
@@ -20,7 +20,9 @@ import { exists, freePath, keptFolder, moveToKept, sendToTrash, type Trash } fro
 export interface UninstallChoices {
   /** Remove the pack's installation from the launcher's profiles files. */
   removeProfile: boolean;
-  /** Take the pack's mods out of the game folder, to the Trash. The player's own mods stay. */
+  /**
+   * Take the pack's mods, shader packs and gun packs out of the game folder, to the Trash. The player's own stay.
+   */
   removeMods: boolean;
   /** Only for the app's own game folder: send the whole folder to the Trash. */
   removeGameFolder: boolean;
@@ -36,6 +38,8 @@ export interface UninstallOptions {
   choices: UninstallChoices;
   /** The mod file names the pack's record (cosmiocraft-installer.json, "installed") says it put in mods. */
   packMods: readonly string[];
+  /** The other files the record ("installed_packs") says it put in the game folder, by folder. */
+  packFiles?: Readonly<Record<string, readonly string[]>>;
   /** The player's Documents folder, for the kept folder. */
   documentsDir: string;
   probe: SystemProbe;
@@ -157,21 +161,28 @@ export async function uninstall(options: UninstallOptions): Promise<UninstallRes
     return finish(result, log);
   }
 
-  const mods = options.packMods.filter(isSafeFileName);
-  if (choices.removeMods && mods.length > 0) {
+  // A mod by its name in mods, any other file by folder and name; only the folders the app knows, and plain names.
+  const files = [
+    ...options.packMods.filter(isSafeFileName).map((file) => ({ folder: 'mods', file })),
+    ...PACK_FOLDERS.flatMap((folder) =>
+      (options.packFiles?.[folder] ?? []).filter(isSafeFileName).map((file) => ({ folder, file })),
+    ),
+  ];
+  if (choices.removeMods && files.length > 0) {
     report('removing');
-    await removePackMods(gameDir, mods, trash, result, log);
+    await removePackMods(gameDir, files, trash, result, log);
   }
   return finish(result, log);
 }
 
 /**
- * The pack's mods and its record go into one folder in the game folder, and that folder to the Trash. The player's
- * own mods stay. If the Trash refuses it, the folder stays where it is, and the pack still counts as gone.
+ * The pack's mods and its record go into one folder in the game folder, and that folder to the Trash. Its shader
+ * packs and gun packs go in that folder too, each in a folder of its own folder's name. The player's own files stay.
+ * If the Trash refuses it, the folder stays where it is, and the pack still counts as gone.
  */
 async function removePackMods(
   gameDir: string,
-  mods: readonly string[],
+  files: readonly { folder: string; file: string }[],
   trash: Trash,
   result: UninstallResult,
   log: Log | undefined,
@@ -179,12 +190,15 @@ async function removePackMods(
   const out = await freePath(gameDir, UNINSTALLED_MODS_FOLDER);
   await mkdir(out, { recursive: true });
   let moved = 0;
-  for (const file of mods) {
-    const from = join(gameDir, 'mods', file);
+  for (const { folder, file } of files) {
+    const from = join(gameDir, folder, file);
     if (!(await exists(from))) continue;
+    // The mods at the top, as they always were.
+    const to = folder === 'mods' ? out : join(out, folder);
     try {
-      await renameWithRetry(from, join(out, file));
-      moved++;
+      await mkdir(to, { recursive: true });
+      await renameWithRetry(from, join(to, file));
+      if (folder === 'mods') moved++;
     } catch (error) {
       log?.warn(`Couldn't move ${from}`, error);
     }

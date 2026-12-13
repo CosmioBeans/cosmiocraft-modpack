@@ -4,7 +4,13 @@
 import type { PackDataAccess } from './pack-data.ts';
 import type { Http } from '../http.ts';
 import type { Log } from '../log.ts';
-import { isCoreMod, isExtraMod, type ModEntry, type PackData } from '../pack/data.ts';
+import {
+  comesWithExtra,
+  isCoreMod,
+  isExtraMod,
+  type ModEntry,
+  type PackData,
+} from '../pack/data.ts';
 import { readInstalledPack } from '../pack/installed.ts';
 import { fetchPackReleaseBefore } from '../pack/releases.ts';
 import type { PackSource } from '../pack/source.ts';
@@ -112,6 +118,12 @@ export function guideHandlers(parts: GuideParts): GuideHandlers {
                 .sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' }))
             : [],
           optional: isExtraMod(mod),
+          type: mod.type === 'unknown' ? 'mod' : mod.type,
+          comesWith: mod.comesWith.map(
+            (slug) =>
+              players.find((other) => other.slug.toLowerCase() === slug.toLowerCase())?.name ??
+              slug,
+          ),
           hasPage: mod.page !== '',
           isNew: oldMods !== null && !oldMods.has(mod.slug.toLowerCase()),
         }))
@@ -146,7 +158,7 @@ export function guideHandlers(parts: GuideParts): GuideHandlers {
   };
 }
 
-/** The mods a player's game has: every core mod and every extra. */
+/** The files a player's game has: every core mod, every extra, and what comes with the extras. */
 function playerMods(data: PackData): ModEntry[] {
-  return data.mods.mods.filter((mod) => isCoreMod(mod) || isExtraMod(mod));
+  return data.mods.mods.filter((mod) => isCoreMod(mod) || isExtraMod(mod) || comesWithExtra(mod));
 }

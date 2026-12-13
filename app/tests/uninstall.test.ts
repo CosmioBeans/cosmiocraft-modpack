@@ -221,6 +221,43 @@ describe('uninstalling', () => {
     expect(await readFile(r.profiles, 'utf8')).toContain('cosmiocraft');
   });
 
+  it("takes the pack's shader packs and gun packs with its mods, each in a folder of its folder's name", async () => {
+    const r = await rig();
+    const game = join(r.root, 'prism', 'minecraft');
+    await put(join(game, 'mods', 'a.jar'), 'a');
+    await put(join(game, 'shaderpacks', 'looks.zip'), 'l');
+    await put(join(game, 'shaderpacks', 'mine.zip'), 'm');
+    await put(join(game, 'tacz', 'guns.zip'), 'g');
+    await put(join(game, 'tacz', 'tacz_default_gun', 'gunpack.meta.json'), '{}');
+    await put(join(game, 'config', 'escape.zip'), 'e');
+    const bin = join(r.root, 'Trash');
+    const { trash } = fakeTrash(bin);
+
+    const result = await uninstall(
+      options(
+        r,
+        game,
+        { removeMods: true },
+        {
+          trash,
+          packFiles: {
+            shaderpacks: ['looks.zip', '../config/escape.zip'],
+            tacz: ['guns.zip'],
+            config: ['escape.zip'],
+          },
+        },
+      ),
+    );
+
+    expect(result).toMatchObject({ modsRemoved: 1, forget: true });
+    expect((await readdir(join(bin, '0'))).sort()).toEqual(['a.jar', 'shaderpacks', 'tacz']);
+    expect(await readdir(join(bin, '0', 'shaderpacks'))).toEqual(['looks.zip']);
+    expect(await readdir(join(bin, '0', 'tacz'))).toEqual(['guns.zip']);
+    expect(await readdir(join(game, 'shaderpacks'))).toEqual(['mine.zip']);
+    expect(await readdir(join(game, 'tacz'))).toEqual(['tacz_default_gun']);
+    expect(await has(join(game, 'config', 'escape.zip'))).toBe(true);
+  });
+
   it('leaves the game folder when something in it could not be kept', async () => {
     const r = await rig();
     const game = await ownFolder(r);

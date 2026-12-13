@@ -65,13 +65,39 @@ export class PackDataError extends Error {
 export type ModSide = 'client' | 'server' | 'both' | 'unknown';
 export type ModStatus = 'included' | 'optional' | 'proposed' | 'rejected' | 'unknown';
 
-/** One entry of mods.json. */
+/**
+ * The kinds of file mods.json pins ("type"; an entry without one is a mod). Shader packs are for Iris; gun packs are
+ * for Timeless and Classics Zero (TaCZ).
+ */
+export type PackFileType = 'mod' | 'shaderpack' | 'gunpack';
+export const PACK_FILE_TYPES: readonly PackFileType[] = ['mod', 'shaderpack', 'gunpack'];
+
+/**
+ * The folder in the game folder each kind of file goes in, as tools/check-mods.py has it: Iris lists the zips in
+ * shaderpacks, and TaCZ loads gun packs from tacz.
+ */
+export const TYPE_FOLDERS: Readonly<Record<PackFileType, string>> = {
+  mod: 'mods',
+  shaderpack: 'shaderpacks',
+  gunpack: 'tacz',
+};
+
+/** The ending each kind's file name has. */
+export const TYPE_ENDINGS: Readonly<Record<PackFileType, string>> = {
+  mod: '.jar',
+  shaderpack: '.zip',
+  gunpack: '.zip',
+};
+
+/** One entry of mods.json: a mod, or another file the pack pins (see `type`). */
 export interface ModEntry {
   name: string;
   slug: string;
+  /** What kind of file it is; 'unknown' for a kind this app doesn't know, which it never installs. */
+  type: PackFileType | 'unknown';
   /** The mod's own version, or "" when mods.json doesn't say. */
   version: string;
-  /** A plain file name ending in ".jar". */
+  /** A plain file name ending in ".jar" for a mod and ".zip" for a shader pack or gun pack. */
   fileName: string;
   /** An https address. */
   url: string;
@@ -90,6 +116,11 @@ export interface ModEntry {
   about: { en: string; es: string };
   /** A library other mods need, which adds nothing of its own. */
   library: boolean;
+  /**
+   * The optional extras it comes with, by slug: an included entry that requires an extra is in a game exactly when
+   * every extra it requires is chosen (Iris's shader packs come with Iris). Empty for every other entry.
+   */
+  comesWith: string[];
 }
 
 export interface ModsManifest {
@@ -207,8 +238,11 @@ export type PackFileName = (typeof PACK_FILES)[number];
 /** The quest book's chapters, as the app keeps them in its cache beside the pack files. */
 export const QUESTS_FILE = 'quests.json';
 
-/** The newest release format this app understands. */
-export const SUPPORTED_FORMAT = 2;
+/**
+ * The newest release format this app understands. Format 3 adds entries of other kinds to mods.json ("type":
+ * shader packs and gun packs) and entries that come with an optional extra.
+ */
+export const SUPPORTED_FORMAT = 3;
 
 /** Far more than any pack file needs. */
 export const MAX_PACK_FILE_BYTES = 8 * 1024 * 1024;
@@ -299,6 +333,11 @@ function readSide(value: unknown): ModSide {
   return side === 'client' || side === 'server' || side === 'both' ? side : 'unknown';
 }
 
+function readType(value: unknown): PackFileType | 'unknown' {
+  if (value === undefined) return 'mod';
+  return PACK_FILE_TYPES.find((t) => t === value) ?? 'unknown';
+}
+
 function readStatus(value: unknown): ModStatus {
   const status = typeof value === 'string' ? value.toLowerCase() : '';
   return status === 'included' ||
@@ -315,13 +354,15 @@ export function readMods(content: string): ModsManifest {
   const list = root.mods;
   if (!Array.isArray(list)) throw bad(F, 'has no "mods" list');
   const mods: ModEntry[] = [];
-  const fileNames = new Set<string>();
   list.forEach((item: unknown, index) => {
     if (!isObject(item)) throw bad(F, `entry ${index + 1} is not an object`);
     const name = text(item, 'name', F, `entry ${index + 1}`);
     const where = `mod "${name}"`;
+    const type = readType(item.type);
     const fileName = text(item, 'filename', F, where);
-    if (!isSafeFileName(fileName) || !fileName.toLowerCase().endsWith('.jar')) {
+    // An entry of a kind this app doesn't know is never installed, so only its name has to be safe.
+    const ending = type === 'unknown' ? '' : TYPE_ENDINGS[type];
+    if (!isSafeFileName(fileName) || !fileName.toLowerCase().endsWith(ending)) {
       throw bad(F, `${where} has a file name the app won't use: ${fileName}`);
     }
     const sha512 = text(item, 'sha512', F, where).toLowerCase();
@@ -339,6 +380,7 @@ export function readMods(content: string): ModsManifest {
     const mod: ModEntry = {
       name,
       slug: text(item, 'slug', F, where),
+      type,
       version: optionalText(item.version),
       fileName,
       url: httpsUrl(text(item, 'url', F, where), F, where),
@@ -352,15 +394,25 @@ export function readMods(content: string): ModsManifest {
       about: { en: optionalText(item.about).trim(), es: optionalText(item.about_es).trim() },
       // Releases before "library" was in mods.json say so in the notes.
       library: typeof item.library === 'boolean' ? item.library : /^library\b/i.test(notes.trim()),
+      comesWith: [],
     };
-    // Two mods in a player's game can't share a file name. Windows ignores case, so neither does this.
-    if (isCoreMod(mod) || isExtraMod(mod)) {
-      const key = fileName.toLowerCase();
-      if (fileNames.has(key)) throw bad(F, `two mods use the file name ${fileName}`);
-      fileNames.add(key);
-    }
     mods.push(mod);
   });
+  // An included entry that requires an extra comes with it.
+  const extras = new Set(mods.filter(isExtraMod).map((mod) => mod.slug.toLowerCase()));
+  for (const mod of mods) {
+    if (mod.status === 'included') {
+      mod.comesWith = mod.requires.filter((slug) => extras.has(slug.toLowerCase()));
+    }
+  }
+  // Two files in one folder of a player's game can't share a name. Windows ignores case, so neither does this.
+  const fileNames = new Set<string>();
+  for (const mod of mods) {
+    if (!isCoreMod(mod) && !isExtraMod(mod) && !comesWithExtra(mod)) continue;
+    const key = `${typeFolder(mod)}/${mod.fileName.toLowerCase()}`;
+    if (fileNames.has(key)) throw bad(F, `two entries use the file name ${mod.fileName}`);
+    fileNames.add(key);
+  }
   return {
     name: text(root, 'name', F, 'the pack'),
     minecraft: text(root, 'minecraft', F, 'the pack'),
@@ -663,19 +715,37 @@ export async function savePackData(data: PackData, folder: string): Promise<void
 
 // ---------------------------------------------------------------- the mods a game gets
 
-/** Players have it in their game: it is not a server-only mod. */
+/** Players have it in their game: it is not a server-only mod, and the app knows its kind. */
 export function isForPlayers(mod: ModEntry): boolean {
-  return mod.side === 'client' || mod.side === 'both';
+  return (mod.side === 'client' || mod.side === 'both') && mod.type !== 'unknown';
 }
 
 /** Every player's game gets it. */
 export function isCoreMod(mod: ModEntry): boolean {
-  return isForPlayers(mod) && mod.status === 'included';
+  return isForPlayers(mod) && mod.status === 'included' && mod.comesWith.length === 0;
 }
 
 /** An extra the player may choose. */
 export function isExtraMod(mod: ModEntry): boolean {
   return isForPlayers(mod) && mod.status === 'optional';
+}
+
+/** It comes with one or more extras: a game has it exactly when every one of them is chosen. */
+export function comesWithExtra(mod: ModEntry): boolean {
+  return isForPlayers(mod) && mod.status === 'included' && mod.comesWith.length > 0;
+}
+
+/** The folder in the game folder the entry's file goes in ("mods" for a kind the app doesn't know). */
+export function typeFolder(mod: ModEntry): string {
+  return TYPE_FOLDERS[mod.type === 'unknown' ? 'mod' : mod.type];
+}
+
+/** The entries that come with an extra (by slug, ignoring case), in mods.json order. */
+export function comingWith(data: PackData, slug: string): ModEntry[] {
+  const extra = slug.toLowerCase();
+  return data.mods.mods.filter(
+    (mod) => comesWithExtra(mod) && mod.comesWith.some((s) => s.toLowerCase() === extra),
+  );
 }
 
 /** The mods every player's game gets, in mods.json order. */
@@ -688,11 +758,17 @@ export function extraMods(data: PackData): ModEntry[] {
   return data.mods.mods.filter(isExtraMod);
 }
 
-/** The mods a game gets: every core mod and the chosen extras (by slug, ignoring case), in mods.json order. */
+/**
+ * The files a game gets: every core mod, the chosen extras (by slug, ignoring case) and what comes with them, in
+ * mods.json order.
+ */
 export function wantedMods(data: PackData, extras: Iterable<string>): ModEntry[] {
   const chosen = new Set([...extras].map((slug) => slug.toLowerCase()));
   return data.mods.mods.filter(
-    (mod) => isCoreMod(mod) || (isExtraMod(mod) && chosen.has(mod.slug.toLowerCase())),
+    (mod) =>
+      isCoreMod(mod) ||
+      (isExtraMod(mod) && chosen.has(mod.slug.toLowerCase())) ||
+      (comesWithExtra(mod) && mod.comesWith.every((slug) => chosen.has(slug.toLowerCase()))),
   );
 }
 

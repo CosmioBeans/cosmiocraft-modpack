@@ -1,9 +1,10 @@
 // Installs, updates and repairs the pack in one game folder, in two steps. planInstall reads and checks, changes
 // nothing, and says what will happen and what to ask the player; runInstall does it with the player's answers.
 // Every download is fetched and checked into a staging folder first, and nothing in the game or the launcher changes
-// until all of them are in. Old pack files go to a backup folder, never deleted, and the player's own mods stay.
+// until all of them are in. Old pack files go to a backup folder, never deleted, and the player's own mods, shader
+// packs and gun packs stay. Mods go in mods; shader packs (which come with Iris) in shaderpacks; gun packs in tacz.
 import { copyFile, mkdir, rm, stat } from 'node:fs/promises';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { renameWithRetry } from '../files.ts';
 import { applyClientSettings, type SettingsReport } from '../game/client-settings.ts';
 import type { UserDirs } from '../game/folders.ts';
@@ -60,15 +61,20 @@ import {
 import {
   downloadBytes,
   extraChoices,
+  inFolder,
   intactFiles,
   listModFiles,
   makeModPlan,
+  makePackFolderPlan,
   MODS_FOLDER,
   packExtras,
   packModsForPlayers,
+  readPackFolders,
   withForeign,
   type ExtraChoice,
   type ModPlan,
+  type PackFolderFiles,
+  type PackFolderPlan,
 } from './plan.ts';
 import { saveReleaseCopy } from './release-copy.ts';
 import { saveInstallRecord } from './state.ts';
@@ -223,11 +229,13 @@ export interface InstallPlan {
   /** The extras the mods below are worked out for, by slug. */
   readonly extras: readonly string[];
   readonly mods: ModPlan;
-  /** The bytes the mods to download add up to, without those the newest mod backup has. */
+  /** The pack's other folders (shaderpacks, tacz), each worked out like the mods folder. */
+  readonly packs: readonly PackFolderPlan[];
+  /** The bytes the files to download add up to, without those the newest mod backup has. */
   readonly downloadBytes: number;
   /**
-   * Mods to get that the newest backup of the mods folder has intact, by lowercase file name: they are copied
-   * from there instead of downloaded. The way back to the previous version needs few or no downloads this way.
+   * Files to get that the newest backup of the mods folder has intact, by backupKey: they are copied from there
+   * instead of downloaded. The way back to the previous version needs few or no downloads this way.
    */
   readonly reuse: ReadonlyMap<string, string>;
   /** NeoForge's installer runs: the launcher has no NeoForge of the pack's version yet. */
@@ -241,6 +249,8 @@ export interface InstallPlan {
   /** The .jar files in the mods folder, and those that are the pack's own files intact. */
   readonly present: readonly string[];
   readonly intact: ReadonlySet<string>;
+  /** The same for the pack's other folders. */
+  readonly packFolders: readonly PackFolderFiles[];
 }
 
 export interface InstallResult {
@@ -248,11 +258,11 @@ export interface InstallResult {
   version: string;
   launcher: LauncherId;
   gameDir: string;
-  /** Mod files downloaded and put in place. */
+  /** Files downloaded and put in place: a mod by its name, any other file with its folder ("tacz/name.zip"). */
   added: string[];
-  /** Mod files that were already right. */
+  /** Files that were already right. */
   alreadyRight: number;
-  /** Old pack files moved to `movedTo`. */
+  /** Old pack files moved to `movedTo`, named as in `added`; the others than mods are in a folder of their own name. */
   moved: string[];
   movedTo: string | null;
   /** Older mod backup folders moved to the Trash, by name: only the newest is kept, and none go until the new set checks out. */
@@ -300,8 +310,44 @@ function memoryFor(chosen: number | undefined, current: number | null, env: Inst
   return suggestGb(totalGb(env.computer.totalMemoryBytes));
 }
 
-function neededBytes(mods: ModPlan, needNeoForge: boolean): number {
-  return downloadBytes(mods) + (needNeoForge ? NEOFORGE_BYTES : 0) + SPARE_BYTES;
+/** Every file to get: the mods, then the pack's other files, each with the folder it goes in. */
+function filesToGet(
+  mods: ModPlan,
+  packs: readonly PackFolderPlan[],
+): { mod: ModEntry; folder: string }[] {
+  return [
+    ...mods.toGet.map((mod) => ({ mod, folder: MODS_FOLDER })),
+    ...packs.flatMap((p) => p.toGet.map((mod) => ({ mod, folder: p.folder }))),
+  ];
+}
+
+/**
+ * A file's place in the staging folder and in a backup of the mods folder: a mod at the top, any other file in a
+ * folder of its folder's name ("tacz/name.zip"). Lowercase, it is also the file's key in InstallPlan.reuse.
+ */
+function backupPath(folder: string, fileName: string): string {
+  return folder === MODS_FOLDER ? fileName : join(folder, fileName);
+}
+
+function backupKey(folder: string, fileName: string): string {
+  return backupPath(folder, fileName).toLowerCase();
+}
+
+/** "tacz/name.zip" for a file outside mods, as results and the log name it. */
+function shownName(folder: string, fileName: string): string {
+  return folder === MODS_FOLDER ? fileName : `${folder}/${fileName}`;
+}
+
+function neededBytes(
+  mods: ModPlan,
+  packs: readonly PackFolderPlan[],
+  needNeoForge: boolean,
+): number {
+  const packBytes = packs.reduce(
+    (sum, p) => sum + p.toGet.reduce((bytes, file) => bytes + file.size, 0),
+    0,
+  );
+  return downloadBytes(mods) + packBytes + (needNeoForge ? NEOFORGE_BYTES : 0) + SPARE_BYTES;
 }
 
 /**
@@ -334,16 +380,29 @@ export async function planInstall(
       ? choices.filter((c) => c.chosenBefore).map((c) => c.mod.slug)
       : packExtras(pack, request.extras);
   const wanted = wantedMods(pack, extras);
+  const forPlayers = packModsForPlayers(pack);
 
   const present = await listModFiles(gameDir);
-  const intact = await intactFiles(gameDir, present, packModsForPlayers(pack), {
+  const intact = await intactFiles(gameDir, present, forPlayers.filter(inFolder(MODS_FOLDER)), {
     hashes: true,
     report,
     log,
     ...(signal === undefined ? {} : { signal }),
   });
-  const mods = makeModPlan({ wanted, present, intact, state, launcher });
-  const reuse = await reusableFromBackup(gameDir, mods.toGet, signal);
+  const mods = makeModPlan({
+    wanted: wanted.filter(inFolder(MODS_FOLDER)),
+    present,
+    intact,
+    state,
+    launcher,
+  });
+  const packFolders = await readPackFolders(gameDir, forPlayers, {
+    hashes: true,
+    log,
+    ...(signal === undefined ? {} : { signal }),
+  });
+  const packs = packFolders.map((files) => makePackFolderPlan(files, wanted, state));
+  const reuse = await reusableFromBackup(gameDir, filesToGet(mods, packs), signal);
 
   const problems: PlanProblem[] = [];
   const missing = requirements(wanted);
@@ -373,7 +432,7 @@ export async function planInstall(
   }
   stopped(signal);
 
-  const needBytes = neededBytes(mods, needNeoForge);
+  const needBytes = neededBytes(mods, packs, needNeoForge);
   const free = await env.freeBytes(gameDir);
   if (free !== null && free < needBytes) {
     problems.push({
@@ -390,9 +449,10 @@ export async function planInstall(
     state,
     extras,
     mods,
-    downloadBytes: mods.toGet
-      .filter((m) => !reuse.has(m.fileName.toLowerCase()))
-      .reduce((sum, m) => sum + m.size, 0),
+    packs,
+    downloadBytes: filesToGet(mods, packs)
+      .filter(({ mod, folder }) => !reuse.has(backupKey(folder, mod.fileName)))
+      .reduce((sum, { mod }) => sum + mod.size, 0),
     reuse,
     needNeoForge,
     java,
@@ -405,12 +465,14 @@ export async function planInstall(
     problems,
     present,
     intact,
+    packFolders,
   };
   log.info(
     `Plan (${kind}) for pack ${version} in ${gameDir} (${launcher}): ${mods.toGet.length} to get ` +
-      `(${reuse.size} from the newest mod backup), ` +
+      `(${reuse.size} files from the newest mod backup), ` +
       `${mods.keep.length} already right, ${mods.toMove.length} to move aside, ${mods.theirs.length} the ` +
-      `player's, ${mods.foreign.length} to ask about; NeoForge ${needNeoForge ? 'to install' : 'ready'}` +
+      `player's, ${mods.foreign.length} to ask about${packsLog(packs)}; NeoForge ` +
+      (needNeoForge ? 'to install' : 'ready') +
       `${problems.length > 0 ? `; problems: ${problems.map((p) => p.problem).join(', ')}` : ''}.`,
   );
   return plan;
@@ -462,17 +524,20 @@ async function install(
       missing,
     });
   }
-  let mods =
-    extras.join('\n') === plan.extras.join('\n')
-      ? plan.mods
-      : makeModPlan({
-          wanted,
-          present: plan.present,
-          intact: plan.intact,
-          state: plan.state,
-          launcher,
-        });
+  const sameExtras = extras.join('\n') === plan.extras.join('\n');
+  let mods = sameExtras
+    ? plan.mods
+    : makeModPlan({
+        wanted: wanted.filter(inFolder(MODS_FOLDER)),
+        present: plan.present,
+        intact: plan.intact,
+        state: plan.state,
+        launcher,
+      });
   mods = withForeign(mods, answers.moveForeign === true);
+  const packs = sameExtras
+    ? plan.packs
+    : plan.packFolders.map((files) => makePackFolderPlan(files, wanted, plan.state));
 
   const profiles = new LauncherProfiles(dirs.platform, minecraftDir);
   if (usesLauncher && !(await isFolder(minecraftDir))) {
@@ -510,23 +575,25 @@ async function install(
   }
 
   await fileStep(gameDir, () => mkdir(gameDir, { recursive: true }));
-  await checkSpace(env, gameDir, neededBytes(mods, needNeoForge));
+  await checkSpace(env, gameDir, neededBytes(mods, packs, needNeoForge));
   if (needNeoForge && java === null) await checkSpace(env, env.java.folder, JAVA_BYTES);
 
   log.info(
     `Installing pack ${pack.release.version} in ${gameDir} (${launcher}): ${mods.toGet.length} to ` +
-      `download, ${mods.toMove.length} to move aside.`,
+      `download, ${mods.toMove.length} to move aside${packsLog(packs)}.`,
   );
   const staging = join(gameDir, STAGING_FOLDER);
   await removeFolder(staging, log);
   try {
-    // 1. Every download, checked, into the staging folder. Files the newest mod backup has intact are copied
-    // from there instead.
-    const copied = await copyFromBackup(plan.reuse, mods.toGet, staging, log);
+    // 1. Every download, checked, into the staging folder: mods at its top, other files in a folder of their
+    // folder's name. Files the newest mod backup has intact are copied from there instead.
+    const toGet = filesToGet(mods, packs);
+    const copied = await copyFromBackup(plan.reuse, toGet, staging, log);
     await downloadMods(
       env.http,
-      mods.toGet.filter((m) => !copied.has(m.fileName.toLowerCase())),
-      staging,
+      toGet
+        .filter(({ mod, folder }) => !copied.has(backupKey(folder, mod.fileName)))
+        .map(({ mod, folder }) => ({ mod, to: join(staging, backupPath(folder, mod.fileName)) })),
       report,
       signal,
     );
@@ -575,9 +642,16 @@ async function install(
       });
     }
 
-    // 3. The mods. The player's own files move aside only when asked.
+    // 3. The mods, shader packs and gun packs. The player's own files move aside only when asked.
     report('moving');
-    const { moved, movedTo } = await placeMods(gameDir, staging, mods, stamp);
+    const placed = await placeMods(gameDir, staging, mods, stamp);
+    const moved = [...placed.moved];
+    let movedTo = placed.movedTo;
+    for (const p of packs) {
+      const aside = await placePackFiles(gameDir, staging, p, stamp);
+      moved.push(...aside.moved);
+      movedTo ??= aside.movedTo;
+    }
     const added =
       request.moveAdded === true
         ? await moveAside(gameDir, mods.theirs, `${ADDED_MODS_PREFIX}${stamp}`)
@@ -617,7 +691,10 @@ async function install(
         pack: pack.release.name,
         version: pack.release.version,
         launcher,
-        installed: wanted.map((m) => m.fileName),
+        installed: mods.wanted.map((m) => m.fileName),
+        installedPacks: Object.fromEntries(
+          packs.map((p) => [p.folder, p.wanted.map((m) => m.fileName)]),
+        ),
         extras,
         extrasOffered: offeredExtras(plan, answers, extras),
         // The version before an update, for the way back to it; a repair keeps the one recorded.
@@ -638,9 +715,13 @@ async function install(
       await applyGraphicsLevel(gameDir, graphics, pack.keybinds.optionsVersion);
     }
 
+    const addedFiles = filesToGet(mods, packs).map(({ mod, folder }) =>
+      shownName(folder, mod.fileName),
+    );
+    const alreadyRight = mods.keep.length + packs.reduce((sum, p) => sum + p.keep.length, 0);
     log.info(
-      `Installed pack ${pack.release.version}: ${mods.toGet.length} added or updated, ` +
-        `${mods.keep.length} already right, ${moved.length} moved aside` +
+      `Installed pack ${pack.release.version}: ${addedFiles.length} added or updated, ` +
+        `${alreadyRight} already right, ${moved.length} moved aside` +
         `${graphics === null ? '' : `, graphics ${graphics}`}.`,
     );
     return {
@@ -648,8 +729,8 @@ async function install(
       version: pack.release.version,
       launcher,
       gameDir,
-      added: mods.toGet.map((m) => m.fileName),
-      alreadyRight: mods.keep.length,
+      added: addedFiles,
+      alreadyRight,
       moved,
       movedTo,
       removedBackups,
@@ -697,42 +778,45 @@ async function checkSpace(env: InstallEnv, folder: string, needBytes: number): P
   }
 }
 
-/** The mods to get that the newest mod backup folder has intact (size and SHA-512), by lowercase file name. */
+/**
+ * The files to get that the newest mod backup folder has intact (size and SHA-512), by backupKey. A mod is at the
+ * folder's top; a shader pack or gun pack in a folder of its folder's name.
+ */
 async function reusableFromBackup(
   gameDir: string,
-  toGet: readonly ModEntry[],
+  toGet: readonly { mod: ModEntry; folder: string }[],
   signal: AbortSignal | undefined,
 ): Promise<Map<string, string>> {
   const found = new Map<string, string>();
   const [newest] = toGet.length === 0 ? [] : await findModBackups(gameDir);
   if (newest === undefined) return found;
-  const folder = join(gameDir, BACKUPS_FOLDER, newest);
-  for (const mod of toGet) {
-    const path = join(folder, mod.fileName);
+  const backup = join(gameDir, BACKUPS_FOLDER, newest);
+  for (const { mod, folder } of toGet) {
+    const path = join(backup, backupPath(folder, mod.fileName));
     const expected = { size: mod.size, algorithm: 'sha512' as const, hex: mod.sha512 };
-    if (await fileMatches(path, expected, signal)) found.set(mod.fileName.toLowerCase(), path);
+    if (await fileMatches(path, expected, signal)) found.set(backupKey(folder, mod.fileName), path);
   }
   return found;
 }
 
 /**
- * Copies the mods a backup has into the staging folder, checked again after the copy. The backup keeps its copy.
- * Answers with the ones copied, by lowercase file name; the others are downloaded.
+ * Copies the files a backup has into the staging folder, checked again after the copy. The backup keeps its copy.
+ * Answers with the ones copied, by backupKey; the others are downloaded.
  */
 async function copyFromBackup(
   reuse: ReadonlyMap<string, string>,
-  mods: readonly ModEntry[],
+  files: readonly { mod: ModEntry; folder: string }[],
   staging: string,
   log: Log,
 ): Promise<Set<string>> {
   const copied = new Set<string>();
-  for (const mod of mods) {
-    const key = mod.fileName.toLowerCase();
+  for (const { mod, folder } of files) {
+    const key = backupKey(folder, mod.fileName);
     const from = reuse.get(key);
     if (from === undefined) continue;
-    const to = join(staging, mod.fileName);
+    const to = join(staging, backupPath(folder, mod.fileName));
     try {
-      await mkdir(staging, { recursive: true });
+      await mkdir(dirname(to), { recursive: true });
       await copyFile(from, to);
       if (await fileMatches(to, { size: mod.size, algorithm: 'sha512', hex: mod.sha512 })) {
         copied.add(key);
@@ -746,18 +830,27 @@ async function copyFromBackup(
     }
     await rm(to, { force: true });
   }
-  if (copied.size > 0) log.info(`Copied ${String(copied.size)} mods from the newest mod backup.`);
+  if (copied.size > 0) log.info(`Copied ${String(copied.size)} files from the newest mod backup.`);
   return copied;
 }
 
-/** Downloads mods into the staging folder, a few at a time. One failure stops the rest. */
+/** "; shader and gun packs: 2 to download, ..." for the log, or "" when the pack has none. */
+function packsLog(packs: readonly PackFolderPlan[]): string {
+  const get = packs.reduce((sum, p) => sum + p.toGet.length, 0);
+  const move = packs.reduce((sum, p) => sum + p.toMove.length, 0);
+  const keep = packs.reduce((sum, p) => sum + p.keep.length, 0);
+  if (get + move + keep === 0) return '';
+  return `; shader and gun packs: ${get} to get, ${keep} already right, ${move} to move aside`;
+}
+
+/** Downloads files into the staging folder, a few at a time. One failure stops the rest. */
 async function downloadMods(
   http: Http,
-  mods: readonly ModEntry[],
-  staging: string,
+  files: readonly { mod: ModEntry; to: string }[],
   report: Report,
   signal: AbortSignal | undefined,
 ): Promise<void> {
+  const mods = files.map((file) => file.mod);
   const total = mods.reduce((sum, mod) => sum + mod.size, 0);
   report('mods', 0, total);
   stopped(signal);
@@ -768,10 +861,15 @@ async function downloadMods(
   let next = 0;
   const failures: unknown[] = [];
   const worker = async () => {
-    for (let mod = mods[next++]; mod !== undefined && failures.length === 0; mod = mods[next++]) {
+    for (
+      let file = files[next++];
+      file !== undefined && failures.length === 0;
+      file = files[next++]
+    ) {
+      const { mod } = file;
       let last = 0;
       try {
-        await http.download(mod.url, join(staging, mod.fileName), {
+        await http.download(mod.url, file.to, {
           hash: { algorithm: 'sha512', hex: mod.sha512 },
           size: mod.size,
           signal: both,
@@ -864,6 +962,43 @@ async function placeMods(
     });
   }
   return aside;
+}
+
+/**
+ * Moves the pack's old files in one of its other folders to backups/mods-<stamp>/<folder>, beside the mods an update
+ * moves aside (so the way back finds them, and they go with that backup), then puts the downloads in the folder.
+ */
+async function placePackFiles(
+  gameDir: string,
+  staging: string,
+  plan: PackFolderPlan,
+  stamp: string,
+): Promise<{ moved: string[]; movedTo: string | null }> {
+  if (plan.toGet.length === 0 && plan.toMove.length === 0) return { moved: [], movedTo: null };
+  const dir = join(gameDir, plan.folder);
+  await fileStep(dir, () => mkdir(dir, { recursive: true }));
+  const backup = join(gameDir, BACKUPS_FOLDER, `mods-${stamp}`);
+  const aside = join(backup, plan.folder);
+  const moved: string[] = [];
+  for (const file of plan.toMove) {
+    const from = join(dir, file);
+    if ((await fileSize(from)) === null) continue;
+    const to = join(aside, file);
+    await fileStep(from, async () => {
+      await mkdir(aside, { recursive: true });
+      await rm(to, { force: true });
+      await renameWithRetry(from, to);
+    });
+    moved.push(shownName(plan.folder, file));
+  }
+  for (const mod of plan.toGet) {
+    const to = join(dir, mod.fileName);
+    await fileStep(to, async () => {
+      await rm(to, { force: true });
+      await renameWithRetry(join(staging, plan.folder, mod.fileName), to);
+    });
+  }
+  return { moved, movedTo: moved.length > 0 ? backup : null };
 }
 
 /** Moves files from the mods folder to a folder in backups; files that are gone already are skipped. */

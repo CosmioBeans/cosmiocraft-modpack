@@ -11,10 +11,11 @@
 # With a system service made by install.sh, run <service>-update as root instead (same options). Settings (how to
 # stop and start the server, backups) are in cosmiocraft/settings.conf, which explains each one.
 #
-# An update downloads the release and every changed mod and checks each file's checksum, warns the players, stops
-# the server, keeps everything it replaces (and a copy of the world) in a backup folder, and puts the new files in.
-# When it can start the server itself, it starts it and watches its log; if the server doesn't start, it puts the
-# old files back and starts it again. Mods the server's owner added (not part of the pack) are left alone.
+# An update downloads the release and every changed mod and gun pack and checks each file's checksum, warns the
+# players, stops the server, keeps everything it replaces (and a copy of the world) in a backup folder, and puts the
+# new files in. When it can start the server itself, it starts it and watches its log; if the server doesn't start, it
+# puts the old files back and starts it again. Mods and gun packs the server's owner added (not part of the pack) are
+# left alone.
 set -Eeuo pipefail   # -E: the ERR trap below also covers failures inside functions
 SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd -P)
 RELEASE_DIR=$(dirname "$SCRIPT_DIR")
@@ -149,6 +150,11 @@ restore_backup() {
              if [ -e "$bk/mods/$value" ] && [ ! -e "$SERVER_DIR/mods/$value" ]; then
                mv "$bk/mods/$value" "$SERVER_DIR/mods/$value" || warn "couldn't put back mods/$value"
              fi ;;
+      added_file) rm -f "${SERVER_DIR:?}/$value" ;;   # a gun pack: <folder>/<file>
+      moved_file) if [ -e "$bk/packfiles/$value" ] && [ ! -e "$SERVER_DIR/$value" ]; then
+                    mkdir -p "$SERVER_DIR/${value%/*}"
+                    mv "$bk/packfiles/$value" "$SERVER_DIR/$value" || warn "couldn't put back $value"
+                  fi ;;
       mirror) rm -rf "${SERVER_DIR:?}/$value"
               if [ -e "$bk/mirror/$value" ]; then mv "$bk/mirror/$value" "$SERVER_DIR/$value" || warn "couldn't put back $value"; fi ;;
       file) cp -p "$bk/files/$value" "$SERVER_DIR/$value" || warn "couldn't put back $value" ;;
@@ -289,6 +295,36 @@ for f in "$SERVER_DIR"/mods/*.jar; do
 done
 gets=$(wc -l < "$WORK/get" | tr -d ' '); removes=$(wc -l < "$WORK/remove" | tr -d ' ')
 
+# The pack's files in other folders (pack/server-packs.tsv: folder, file, SHA-512, size, URL, name): gun packs, which
+# Timeless and Classics Zero reads from tacz/. Downloaded and checked like the mods. Only a file the pack put there
+# itself (a packfile= line in cosmiocraft/state) is ever taken out; the files TaCZ writes there and the server owner's
+# own gun packs stay.
+sed -n 's/^packfile=//p' "$TOOL/state" 2>/dev/null > "$WORK/old-packs" || : > "$WORK/old-packs"
+: > "$WORK/new-packs"; : > "$WORK/get-packs"; : > "$WORK/remove-packs"
+pack_keep=0; pack_bytes=0
+if [ -f "$RELEASE_DIR/pack/server-packs.tsv" ]; then
+  while IFS=$'\t' read -r folder file sha512 size url name; do
+    case $folder in ''|.*|*[!A-Za-z0-9._-]*) die "this release names a folder that isn't a plain folder name: $folder" ;; esac
+    case $file in *.zip) ;; *) die "this release lists a pack file that isn't a .zip: $file" ;; esac
+    case $file in */*|.*) die "this release lists a pack file with a folder in its name: $file" ;; esac
+    allowed_url "$url" || die "this release downloads $file from a site the pack doesn't use: $url"
+    printf '%s/%s\n' "$folder" "$file" >> "$WORK/new-packs"
+    if [ -f "$SERVER_DIR/$folder/$file" ] && [ "$(sha 512 "$SERVER_DIR/$folder/$file")" = "$sha512" ]; then
+      pack_keep=$((pack_keep + 1))
+    else
+      printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$folder" "$file" "$sha512" "$size" "$url" "$name" >> "$WORK/get-packs"
+      pack_bytes=$((pack_bytes + size))
+      [ ! -f "$SERVER_DIR/$folder/$file" ] || printf '%s/%s\n' "$folder" "$file" >> "$WORK/remove-packs"   # same name, different file
+    fi
+  done < "$RELEASE_DIR/pack/server-packs.tsv"
+fi
+while IFS= read -r path; do
+  case $path in /*|*/*/*|.*|*/.*|*..*) continue ;; */*.zip) ;; *) continue ;; esac   # only what this script wrote
+  grep -Fxq -- "$path" "$WORK/new-packs" && continue
+  [ ! -f "$SERVER_DIR/$path" ] || printf '%s\n' "$path" >> "$WORK/remove-packs"
+done < "$WORK/old-packs"
+pack_gets=$(wc -l < "$WORK/get-packs" | tr -d ' '); pack_removes=$(wc -l < "$WORK/remove-packs" | tr -d ' ')
+
 # Folders the pack owns outright (the quest book): replaced as a whole when this release's copy differs from the one
 # the server last got, or the folder is missing. The live copy isn't compared: FTB Quests saves the book back in its
 # own layout.
@@ -333,6 +369,7 @@ last_neoforge=$(sed -n 's/^neoforge=//p' "$TOOL/state" 2>/dev/null | head -n 1) 
 [ -z "$last_neoforge" ] || [ "$last_neoforge" = "$PACK_NEOFORGE_VERSION" ] || need_neoforge=1
 
 note "Mods: $keep up to date, $gets to download ($(( (bytes + 1048575) / 1048576 )) MB), $removes to take out."
+[ "$pack_keep$pack_gets$pack_removes" = 000 ] || note "Gun packs: $pack_keep up to date, $pack_gets to download ($(( (pack_bytes + 1048575) / 1048576 )) MB), $pack_removes to take out."
 [ "$mirrors" = 0 ] || note "Pack files to replace: $(paste -sd ' ' "$WORK/mirrors")"
 [ "$settings" = 0 ] || note "Settings to change: $(awk -F'\t' '{ printf "%s%s in %s", (NR > 1 ? "; " : ""), $3, $1 }' "$WORK/settings")"
 [ "$need_neoforge" = 0 ] || note "NeoForge $PACK_NEOFORGE_VERSION to install."
@@ -350,7 +387,7 @@ finish_release() {  # the release that was just applied becomes the server's cur
     mv "$RELEASE_DIR" "$TOOL/release"; rmdir "$TOOL/incoming" 2>/dev/null || true
   fi
   { printf 'version=%s\nneoforge=%s\n' "$PACK_VERSION" "$PACK_NEOFORGE_VERSION"
-    sed 's/^/mod=/' "$WORK/new"; cat "$WORK/setting-state"; } > "$TOOL/state.new"
+    sed 's/^/mod=/' "$WORK/new"; sed 's/^/packfile=/' "$WORK/new-packs"; cat "$WORK/setting-state"; } > "$TOOL/state.new"
   mv -f "$TOOL/state.new" "$TOOL/state"
 }
 
@@ -367,7 +404,7 @@ stamp_motd() {
   note "Server list message: now names $PACK_NAME $PACK_VERSION"
 }
 
-if [ "$gets$removes$mirrors$settings$need_neoforge" = 00000 ]; then
+if [ "$gets$removes$pack_gets$pack_removes$mirrors$settings$need_neoforge" = 0000000 ]; then
   if [ "$CHECK" = 0 ]; then finish_release; stamp_motd; fi
   note "Nothing to change: the server already matches $PACK_NAME $PACK_VERSION."
   exit 0
@@ -375,6 +412,8 @@ fi
 if [ "$CHECK" = 1 ]; then
   cut -f1 "$WORK/get" | sed 's/^/   + /'
   sed 's/^/   - /' "$WORK/remove"
+  cut -f1,2 "$WORK/get-packs" | tr '\t' '/' | sed 's/^/   + /'
+  sed 's/^/   - /' "$WORK/remove-packs"
   note "Check only: nothing was changed."
   exit 0
 fi
@@ -398,6 +437,15 @@ if [ "$gets" != 0 ]; then
     n=$((n + 1)); note "[$n/$gets] $name"
     fetch_checked "$url" "$TOOL/staging/$file" 512 "$sha512"
   done < "$WORK/get"
+fi
+if [ "$pack_gets" != 0 ]; then
+  if [ "$pack_gets" = 1 ]; then step "Downloading 1 gun pack"; else step "Downloading $pack_gets gun packs"; fi
+  n=0
+  while IFS=$'\t' read -r folder file sha512 size url name; do
+    n=$((n + 1)); note "[$n/$pack_gets] $name"
+    mkdir -p "$TOOL/staging/$folder"
+    fetch_checked "$url" "$TOOL/staging/$folder/$file" 512 "$sha512"
+  done < "$WORK/get-packs"
 fi
 if [ "$need_neoforge" = 1 ]; then
   JAVA=$(find_java "${PACK_SERVER_JAVA:-21}") || die "NeoForge needs Java ${PACK_SERVER_JAVA:-21} or newer, and none was found. Install it (Eclipse Temurin from adoptium.net, for example) and run this again."
@@ -490,6 +538,15 @@ while IFS=$'\t' read -r file _; do
   printf 'added=%s\n' "$file" >> "$BK/manifest"; mv -f "$TOOL/staging/$file" "$SERVER_DIR/mods/$file"
 done < "$WORK/get"
 [ "$gets$removes" = 00 ] || note "Mods: $gets added or replaced, $removes taken out (kept in the backup)."
+while IFS= read -r path; do
+  mkdir -p "$BK/packfiles/${path%/*}"
+  printf 'moved_file=%s\n' "$path" >> "$BK/manifest"; mv -f "$SERVER_DIR/$path" "$BK/packfiles/$path"
+done < "$WORK/remove-packs"
+while IFS=$'\t' read -r folder file _; do
+  mkdir -p "$SERVER_DIR/$folder"
+  printf 'added_file=%s/%s\n' "$folder" "$file" >> "$BK/manifest"; mv -f "$TOOL/staging/$folder/$file" "$SERVER_DIR/$folder/$file"
+done < "$WORK/get-packs"
+[ "$pack_gets$pack_removes" = 00 ] || note "Gun packs: $pack_gets added or replaced, $pack_removes taken out (kept in the backup)."
 while IFS= read -r path; do
   if [ -e "$SERVER_DIR/$path" ]; then mkdir -p "$BK/mirror/$(dirname "$path")"; mv "$SERVER_DIR/$path" "$BK/mirror/$path"; fi
   printf 'mirror=%s\n' "$path" >> "$BK/manifest"

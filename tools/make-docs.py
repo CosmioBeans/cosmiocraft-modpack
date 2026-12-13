@@ -97,43 +97,81 @@ def mods_markdown(manifest):
     def order(m):
         return re.sub(r"[^a-z0-9]", "", m["name"].lower())
 
-    def table(rows, with_side=False):
-        head = "| Mod | Version | " + ("Side | " if with_side else "") + "Size | License |"
-        out = [head, "|---|---|" + ("---|" if with_side else "") + "---:|---|"]
+    def table(rows, with_side=False, head="Mod", extras=False):
+        cells = "| " + head + " | Version | " + ("Side | " if with_side else "") + ("With | " if extras else "")
+        out = [cells + "Size | License |",
+               "|---|---|" + ("---|" if with_side else "") + ("---|" if extras else "") + "---:|---|"]
         for m in sorted(rows, key=order):
             side = {"both": "both", "client": "players", "server": "server"}[m["side"]]
+            with_ = ", ".join(names.get(s, s) for s in comes_with(m))
             out.append(f"| {link(m)} | {m['version']} | " + (f"{side} | " if with_side else "") +
-                       f"{size(m['size'])} | {license_name(m)} |")
+                       (f"{with_} | " if extras else "") + f"{size(m['size'])} | {license_name(m)} |")
         return out
 
-    included = [m for m in mods if m["status"] == "included"]
+    def kind(m):
+        return m.get("type", "mod")
+
+    by_slug = {m["slug"]: m for m in mods}
+    names = {m["slug"]: m["name"] for m in mods}
+
+    def comes_with(m):
+        """The optional extras an included entry requires: it is installed with them, and removed with them."""
+        if m["status"] != "included":
+            return []
+        return [r for r in m.get("requires", []) if by_slug.get(r, {}).get("status") == "optional"]
+
+    included = [m for m in mods if m["status"] == "included" and kind(m) == "mod" and not comes_with(m)]
     both = [m for m in included if m["side"] == "both"]
     client = [m for m in included if m["side"] == "client"]
     server = [m for m in included if m["side"] == "server"]
     optional = [m for m in mods if m["status"] == "optional"]
+    with_extra = [m for m in mods if kind(m) == "mod" and comes_with(m)]
+    shaderpacks = [m for m in mods if m["status"] == "included" and kind(m) == "shaderpack"]
+    gunpacks = [m for m in mods if m["status"] == "included" and kind(m) == "gunpack"]
     rejected = [m for m in mods if m["status"] == "rejected"]
     proposed = [m for m in mods if m["status"] == "proposed"]
-    hosts = sorted({urlparse(m["url"]).hostname for m in included + optional})
-    player_bytes = sum(m["size"] for m in both + client)
+    shipped = [m for m in mods if m["status"] in ("included", "optional")]
+    hosts = sorted({urlparse(m["url"]).hostname for m in shipped})
+    player_bytes = sum(m["size"] for m in both + client + gunpacks)
 
+    def count(n, one, many):
+        return f"{n} {one if n == 1 else many}"
+
+    packs = [text for text in (count(len(shaderpacks), "shader pack", "shader packs") if shaderpacks else "",
+                               count(len(gunpacks), "gun pack", "gun packs") if gunpacks else "") if text]
     out = [GENERATED.format(source="pack/mods.json"), "", "# Mods", "",
            f"{name} is Minecraft **{manifest['minecraft']}** with **NeoForge {loader['version']}**: "
            f"{len(included)} mods ({len(both)} on both the server and players' games, {len(client)} for players only, "
-           f"{len(server)} for the server only), and {len(optional)} optional extras for players.", "",
-           f"A player downloads {len(both) + len(client)} mods, about {player_bytes / 1_000_000:.0f} MB. Every file is "
+           f"{len(server)} for the server only), and {len(optional)} optional extras for players"
+           + (f", with {len(with_extra)} more {'mod that comes' if len(with_extra) == 1 else 'mods that come'} with "
+              f"them" if with_extra else "")
+           + (f". It also ships {' and '.join(packs)}" if packs else "") + ".", "",
+           f"A player downloads {len(both) + len(client)} mods" +
+           (f" and {count(len(gunpacks), 'gun pack', 'gun packs')}" if gunpacks else "") +
+           f", about {player_bytes / 1_000_000:.0f} MB. Every file is "
            f"pinned by its exact version and SHA-512 in `pack/mods.json`, and is downloaded straight from where its "
            f"author publishes it ({', '.join(hosts)}); nothing is re-hosted.", ""]
     sections = [
         ("On the server and in every player's game", "Content mods and the libraries they need: the server refuses a player "
-                                                     "whose game is missing one.", both),
-        ("In players' games only", "Performance, looks, sound, maps and menus.", client),
-        ("On the server only", "World generation, server tools and libraries players don't need.", server),
+                                                     "whose game is missing one.", both, "Mod", False),
+        ("In players' games only", "Performance, looks, sound, maps and menus.", client, "Mod", False),
+        ("On the server only", "World generation, server tools and libraries players don't need.", server, "Mod", False),
         ("Optional extras", "Players choose these on the CosmioCraft app's **Extras & graphics** page. Iris adds shaders and "
-                            "Distant Horizons adds far terrain; both need a capable graphics card.", optional),
+                            "Distant Horizons adds far terrain; both need a capable graphics card.", optional, "Mod",
+         False),
+        ("With an optional extra", "Each comes with the optional extra it needs: the app installs it in a player's "
+                                   "game when the player chooses that extra, and removes it with the extra.",
+         with_extra, "Mod", True),
+        ("Shader packs", "They come with Iris: the app puts every one in the game's `shaderpacks` folder when a player "
+                         "chooses Iris, and takes them out with it. Players pick one in Iris's shader pack menu in "
+                         "the game.", shaderpacks, "Shader pack", False),
+        ("Gun packs", "Guns for Timeless and Classics Zero (TaCZ), in the `tacz` folder of the server and of every "
+                      "player's game: the server reads their data and sends it to players, whose games need the "
+                      "same packs for the guns' models, textures and sounds.", gunpacks, "Gun pack", False),
     ]
-    for title, text, rows in sections:
+    for title, text, rows, head, extras in sections:
         if rows:
-            out += [f"## {title} ({len(rows)})", "", text, ""] + table(rows) + [""]
+            out += [f"## {title} ({len(rows)})", "", text, ""] + table(rows, head=head, extras=extras) + [""]
     if proposed:
         out += [f"## Proposed ({len(proposed)})", "", "Suggested, not decided yet.", ""] + table(proposed, True) + [""]
     if rejected:

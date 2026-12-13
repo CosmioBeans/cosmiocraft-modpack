@@ -1,0 +1,269 @@
+#!/usr/bin/env python3
+"""Tests for the tools' own rules, on made-up mods.json entries: nothing is downloaded and pack/ is only read.
+
+    tools/test-tools.py        run them (CI runs this on every push)
+
+They cover what each kind of entry ("type": mod, shaderpack, gunpack) must be, what comes with an optional extra
+(an included entry that requires one), the release's format, the server's lists, the zip checks and docs/mods.md.
+"""
+import copy, importlib.util, io, json, os, sys, tempfile, unittest, zipfile
+
+TOOLS = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(TOOLS)
+
+
+def load_module(name, filename):
+    spec = importlib.util.spec_from_file_location(name, os.path.join(TOOLS, filename))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+check_mods = load_module("check_mods", "check-mods.py")
+check_quests = load_module("check_quests", "check-quests.py")
+build_release = load_module("build_release", "build-release.py")
+make_docs = load_module("make_docs", "make-docs.py")
+
+
+def read_json(*parts):
+    with open(os.path.join(ROOT, *parts), encoding="utf-8") as f:
+        return json.load(f)
+
+
+def entry(slug, side="client", status="included", requires=(), kind=None, **more):
+    """A mods.json entry with everything the release checks want; kind sets "type" (left out for a mod)."""
+    ending = ".zip" if kind in ("shaderpack", "gunpack") else ".jar"
+    m = {
+        "name": slug.replace("-", " ").title(), "slug": slug, "source": "modrinth", "project_id": f"p-{slug}",
+        "version_id": f"v-{slug}", "version": "1.0", "version_type": "release", "filename": f"{slug}-1.0{ending}",
+        "url": f"https://cdn.modrinth.com/data/p-{slug}/versions/v-{slug}/{slug}-1.0{ending}",
+        "sha512": "ab" * 64, "size": 1000, "side": side, "status": status, "requires": list(requires),
+        "license": "MIT", "page": f"https://modrinth.com/mod/{slug}", "notes": "",
+        "about": f"Adds {slug}.", "about_es": f"Agrega {slug}.",
+    }
+    if kind is not None:
+        m["type"] = kind
+    m.update(more)
+    return m
+
+
+def base_mods():
+    """Sodium, Iris as an optional extra, TaCZ, a shader pack and Colorwheel that come with Iris, and a gun pack."""
+    return [
+        entry("sodium"),
+        entry("iris", status="optional", requires=["sodium"]),
+        entry("timeless-and-classics-zero", side="both"),
+        entry("colorwheel", requires=["iris"]),
+        entry("complementary", requires=["iris"], kind="shaderpack"),
+        entry("tacz-extra-guns", side="both", requires=["timeless-and-classics-zero"], kind="gunpack"),
+        entry("worldgen", side="server"),
+    ]
+
+
+def manifest(mods):
+    real = read_json("pack", "mods.json")
+    return {"name": "CosmioCraft", "minecraft": "1.21.1", "loader": real["loader"], "java": real["java"],
+            "mods": mods}
+
+
+def pack_problems(mods):
+    keybinds = read_json("pack", "keybinds.json")
+    settings = read_json("pack", "settings.json")
+    return build_release.check_pack(manifest(mods), keybinds, settings)
+
+
+def change(mods, slug, **fields):
+    mods = copy.deepcopy(mods)
+    for m in mods:
+        if m["slug"] == slug:
+            for k, v in fields.items():
+                if v is None:
+                    m.pop(k, None)
+                else:
+                    m[k] = v
+    return mods
+
+
+class ReleaseChecks(unittest.TestCase):
+    def assertProblem(self, mods, *words):
+        problems = pack_problems(mods)
+        self.assertTrue(any(all(w in p for w in words) for p in problems),
+                        f"no problem with {words} in:\n  " + "\n  ".join(problems))
+
+    def test_every_kind_passes(self):
+        self.assertEqual(pack_problems(base_mods()), [])
+
+    def test_the_real_pack_passes(self):
+        real = read_json("pack", "mods.json")
+        self.assertEqual(build_release.check_pack(real, read_json("pack", "keybinds.json"),
+                                                  read_json("pack", "settings.json")), [])
+
+    def test_unknown_type(self):
+        self.assertProblem(change(base_mods(), "colorwheel", type="resourcepack"), "colorwheel", "type")
+        self.assertProblem(change(base_mods(), "worldgen", type="datapack", status="proposed"), "worldgen", "type")
+
+    def test_file_endings(self):
+        self.assertProblem(change(base_mods(), "complementary", filename="complementary.jar"), "complementary",
+                           "ending in .zip")
+        self.assertProblem(change(base_mods(), "sodium", filename="sodium.zip"), "sodium", "ending in .jar")
+
+    def test_shader_pack_rules(self):
+        self.assertProblem(change(base_mods(), "complementary", side="both"), "complementary", "side client")
+        self.assertProblem(change(base_mods(), "complementary", status="optional"), "complementary", "optional")
+        self.assertProblem(change(base_mods(), "complementary", requires=[]), "complementary", "iris")
+        self.assertProblem(change(base_mods(), "complementary", about=None), "complementary", "'about'")
+        self.assertProblem(change(base_mods(), "complementary", library=True), "complementary", "library")
+        # Proposed or rejected, it may be anything.
+        self.assertEqual(pack_problems(change(base_mods(), "complementary", status="rejected", requires=[])), [])
+
+    def test_gun_pack_rules(self):
+        self.assertProblem(change(base_mods(), "tacz-extra-guns", side="client"), "tacz-extra-guns", "side both")
+        self.assertProblem(change(base_mods(), "tacz-extra-guns", requires=[]), "timeless-and-classics-zero")
+        self.assertProblem(change(base_mods(), "tacz-extra-guns", about_es=None), "tacz-extra-guns", "about_es")
+
+    def test_what_comes_with_an_extra_is_client_only(self):
+        self.assertProblem(change(base_mods(), "colorwheel", side="both"), "colorwheel", "make it side client")
+
+    def test_still_refused(self):
+        mods = base_mods() + [entry("idea", status="proposed"), entry("dropped", status="rejected")]
+        self.assertProblem(change(mods, "colorwheel", requires=["iris", "idea"]), "colorwheel", "idea", "proposed")
+        self.assertProblem(change(mods, "colorwheel", requires=["dropped"]), "colorwheel", "dropped", "rejected")
+        self.assertProblem(change(mods, "colorwheel", requires=["worldgen"]), "colorwheel", "worldgen", "server")
+        self.assertProblem(change(mods, "colorwheel", requires=["missing"]), "missing", "no entry")
+        # An extra still can't need another extra.
+        self.assertProblem(change(mods, "iris", requires=["sodium", "colorwheel"]), "iris", "colorwheel")
+
+    def test_needing_what_comes_with_an_extra(self):
+        mods = base_mods() + [entry("addon", requires=["colorwheel"])]
+        self.assertProblem(mods, "addon", "colorwheel", "iris")
+        self.assertEqual(pack_problems(change(mods, "addon", requires=["colorwheel", "iris"])), [])
+
+    def test_one_name_per_folder(self):
+        mods = base_mods() + [entry("other-pack", requires=["iris"], kind="shaderpack",
+                                    filename="complementary-1.0.zip")]
+        self.assertProblem(mods, "shaderpacks/complementary-1.0.zip")
+        # The same name in two folders is fine.
+        mods = change(base_mods(), "tacz-extra-guns", filename="complementary-1.0.zip")
+        self.assertEqual(pack_problems(mods), [])
+
+
+class ReleaseFiles(unittest.TestCase):
+    def test_format(self):
+        plain = [m for m in base_mods() if m["slug"] in ("sodium", "iris", "timeless-and-classics-zero")]
+        self.assertEqual(build_release.format_for(manifest(plain)), (2, "0.1.0"))
+        self.assertEqual(build_release.format_for(manifest(base_mods())), (3, "0.5.0"))
+        # Colorwheel alone (a mod jar) still needs an app that knows it comes with Iris.
+        self.assertEqual(build_release.format_for(manifest(plain + [entry("colorwheel", requires=["iris"])])),
+                         (3, "0.5.0"))
+        # A rejected shader pack would stop an older app from reading mods.json at all.
+        rejected = entry("old-shaders", status="rejected", kind="shaderpack")
+        self.assertEqual(build_release.format_for(manifest(plain + [rejected])), (3, "0.5.0"))
+
+    def test_server_lists(self):
+        server, mods_tsv, packs_tsv = build_release.server_lists(manifest(base_mods()))
+        self.assertEqual([m["slug"] for m in server], ["timeless-and-classics-zero", "worldgen"])
+        self.assertEqual([line.split("\t")[0] for line in mods_tsv.splitlines()],
+                         ["timeless-and-classics-zero-1.0.jar", "worldgen-1.0.jar"])
+        self.assertEqual(packs_tsv.splitlines(), ["\t".join([
+            "tacz", "tacz-extra-guns-1.0.zip", "ab" * 64, "1000",
+            "https://cdn.modrinth.com/data/p-tacz-extra-guns/versions/v-tacz-extra-guns/tacz-extra-guns-1.0.zip",
+            "Tacz Extra Guns"])])
+        self.assertEqual(build_release.server_lists(manifest(base_mods()[:2]))[2], "")
+
+
+def make_zip(names):
+    raw = io.BytesIO()
+    with zipfile.ZipFile(raw, "w") as z:
+        for name in names:
+            z.writestr(name, "x")
+    return raw.getvalue()
+
+
+class FileChecks(unittest.TestCase):
+    def setUp(self):
+        self.dir = tempfile.TemporaryDirectory()
+        self.addCleanup(self.dir.cleanup)
+
+    def write(self, name, data):
+        path = os.path.join(self.dir.name, name)
+        with open(path, "wb") as f:
+            f.write(data)
+        return path
+
+    def test_types(self):
+        self.assertEqual(check_mods.file_type(entry("a")), "mod")
+        self.assertEqual(check_mods.file_type(entry("a", kind="gunpack")), "gunpack")
+        self.assertEqual(check_mods.source_problems(entry("a", kind="shaderpack")), [])
+        self.assertIn("type", check_mods.source_problems(entry("a", kind="map"))[0])
+
+    def test_comes_with(self):
+        by_slug = {m["slug"]: m for m in base_mods()}
+        self.assertEqual(check_mods.comes_with(by_slug["colorwheel"], by_slug), ["iris"])
+        self.assertEqual(check_mods.comes_with(by_slug["complementary"], by_slug), ["iris"])
+        self.assertEqual(check_mods.comes_with(by_slug["iris"], by_slug), [])
+        self.assertEqual(check_mods.comes_with(by_slug["tacz-extra-guns"], by_slug), [])
+
+    def test_shader_pack_zip(self):
+        pack = entry("s", kind="shaderpack")
+        self.assertEqual(check_mods.pack_problems(pack, self.write("a.zip", make_zip(["shaders/final.fsh"]))), [])
+        self.assertEqual(check_mods.pack_problems(pack, self.write("b.zip", make_zip(["Pack v1/shaders/x.fsh"]))), [])
+        self.assertIn("no shaders/", check_mods.pack_problems(pack, self.write("c.zip", make_zip(["readme.txt"])))[0])
+        self.assertIn("isn't a zip", check_mods.pack_problems(pack, self.write("d.zip", b"not a zip"))[0])
+
+    def test_gun_pack_zip(self):
+        pack = entry("g", kind="gunpack")
+        good = make_zip(["gunpack.meta.json", "assets/g/lang/en_us.json", "data/g/index/guns/ak.json"])
+        self.assertEqual(check_mods.pack_problems(pack, self.write("a.zip", good)), [])
+        nested = make_zip(["g/gunpack.meta.json", "g/data/g/index/guns/ak.json"])
+        self.assertIn("gunpack.meta.json", check_mods.pack_problems(pack, self.write("b.zip", nested))[0])
+
+
+class FakeBook:
+    def __init__(self, claims=(), no_quests=None):
+        self.claims = list(claims)
+        self.no_quests = no_quests or {}
+
+    def references(self):
+        return []
+
+    def mod_claims(self):
+        return [("quests/chapters/guns.toml", slug) for slug in self.claims]
+
+
+class QuestChecks(unittest.TestCase):
+    def test_only_mods_are_read(self):
+        self.assertEqual([m["slug"] for m in check_quests.server_set(base_mods())],
+                         ["timeless-and-classics-zero", "worldgen"])
+
+    def test_coverage(self):
+        mods = base_mods()
+        covered = ["sodium", "iris", "timeless-and-classics-zero", "colorwheel", "worldgen"]
+        problems = check_quests.check_coverage(FakeBook(covered), check_quests.Index(), mods)
+        # A gun pack needs a quest (or a reason); a shader pack needs neither.
+        self.assertEqual(len(problems), 1)
+        self.assertIn("tacz-extra-guns", problems[0])
+        self.assertEqual(check_quests.check_coverage(FakeBook(covered + ["tacz-extra-guns"]), check_quests.Index(),
+                                                     mods), [])
+
+
+class Docs(unittest.TestCase):
+    def test_sections(self):
+        text = make_docs.mods_markdown(manifest(base_mods()))
+        self.assertIn("## Shader packs (1)", text)
+        self.assertIn("## Gun packs (1)", text)
+        self.assertIn("## With an optional extra (1)", text)
+        self.assertIn("| [Colorwheel](https://modrinth.com/mod/colorwheel) | 1.0 | Iris |", text)
+        players_only = text.split("## In players' games only")[1].split("##")[0]
+        self.assertIn("Sodium", players_only)
+        self.assertNotIn("Colorwheel", players_only)
+        self.assertIn("It also ships 1 shader pack and 1 gun pack.", text)
+        self.assertIn("A player downloads 2 mods and 1 gun pack", text)
+
+    def test_plain_pack_unchanged(self):
+        text = make_docs.mods_markdown(read_json("pack", "mods.json"))
+        self.assertNotIn("## Shader packs", text)
+        self.assertNotIn("## With an optional extra", text)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=1)

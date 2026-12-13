@@ -12,10 +12,11 @@ A new server, from the unzipped release folder:
   powershell -ExecutionPolicy Bypass -File server\update.ps1 -Install [-ServerDir <folder>]
 Settings: <server folder>\cosmiocraft\settings.conf, which explains each one.
 
-An update downloads the release and every changed mod and checks each file's checksum, warns the players, stops the
-server, keeps everything it replaces (and a copy of the world) in a backup folder, and puts the new files in. When it
-can start the server itself, it starts it and watches its log; if the server doesn't start, it puts the old files back
-and starts it again. Mods the server's owner added (not part of the pack) are left alone.
+An update downloads the release and every changed mod and gun pack and checks each file's checksum, warns the
+players, stops the server, keeps everything it replaces (and a copy of the world) in a backup folder, and puts the new
+files in. When it can start the server itself, it starts it and watches its log; if the server doesn't start, it puts
+the old files back and starts it again. Mods and gun packs the server's owner added (not part of the pack) are left
+alone.
 #>
 [CmdletBinding()]
 param(
@@ -184,6 +185,15 @@ function Restore-Backup([string]$Bk) {
         try {
             switch ($kind) {
                 'added' { Remove-Item -LiteralPath (Join-Path $ServerDir "mods\$value") -Force -ErrorAction SilentlyContinue }
+                'added_file' { Remove-Item -LiteralPath (Join-Path $ServerDir $value) -Force -ErrorAction SilentlyContinue }   # a gun pack: <folder>/<file>
+                'moved_file' {
+                    $saved = Join-Path $Bk "packfiles\$value"
+                    $target = Join-Path $ServerDir $value
+                    if ((Test-Path -LiteralPath $saved) -and -not (Test-Path -LiteralPath $target)) {
+                        New-Item -ItemType Directory -Force -Path (Split-Path -Parent $target) | Out-Null
+                        Move-Item -LiteralPath $saved -Destination $target -Force
+                    }
+                }
                 'created' { Remove-Item -LiteralPath (Join-Path $ServerDir $value) -Force -ErrorAction SilentlyContinue }
                 'moved' {
                     $saved = Join-Path $Bk "mods\$value"
@@ -628,13 +638,14 @@ if (-not $Apply) {
 # ---------------------------------------------------------------- apply: bring the server in line with this release
 
 $statePath = Join-Path $Tool 'state'
-$oldVersion = ''; $oldNeoForge = ''; $oldMods = @()
+$oldVersion = ''; $oldNeoForge = ''; $oldMods = @(); $oldPacks = @()
 $lastSettings = New-Object 'System.Collections.Generic.Dictionary[string,string]'
 if (Test-Path -LiteralPath $statePath) {
     foreach ($l in (Read-Lines $statePath).Lines) {
         if ($l.StartsWith('version=')) { $oldVersion = $l.Substring(8) }
         elseif ($l.StartsWith('neoforge=')) { $oldNeoForge = $l.Substring(9) }
         elseif ($l.StartsWith('mod=')) { $oldMods += $l.Substring(4) }
+        elseif ($l.StartsWith('packfile=')) { $oldPacks += $l.Substring(9) }
         elseif ($l.StartsWith('setting=')) {
             $t = $l.Substring(8); $j = $t.IndexOf("`t")
             if ($j -gt 0 -and -not $lastSettings.ContainsKey($t.Substring(0, $j))) { $lastSettings[$t.Substring(0, $j)] = $t.Substring($j + 1) }
@@ -665,6 +676,35 @@ foreach ($f in @(Get-ChildItem -LiteralPath $modsDir -File -Filter *.jar | ForEa
     if ($newNames -contains $f) { continue }
     if ($oldMods -contains $f) { $remove += $f } else { $theirs += $f }
 }
+# The pack's files in other folders (pack\server-packs.tsv: folder, file, SHA-512, size, URL, name): gun packs, which
+# Timeless and Classics Zero reads from tacz\. Downloaded and checked like the mods. Only a file the pack put there
+# itself (a packfile= line in cosmiocraft\state) is ever taken out; the files TaCZ writes there and the server owner's
+# own gun packs stay. Paths are <folder>/<file>, as in the state file.
+$packFiles = @(); $getPacks = @(); $removePacks = @(); $packKeep = 0; $packBytes = 0
+$packsTsv = Join-Path $ReleaseDir 'pack\server-packs.tsv'
+if (Test-Path -LiteralPath $packsTsv) {
+    foreach ($l in (Read-Lines $packsTsv).Lines) {
+        $f = $l.Split("`t")
+        if ($f.Count -lt 5) { continue }
+        if ($f[0] -notmatch '^[A-Za-z0-9_-][A-Za-z0-9._-]*$') { Stop-Script "This release names a folder that isn't a plain folder name: $($f[0])" }
+        if ($f[1] -notmatch '^[^\\/:*?"<>|.][^\\/:*?"<>|]*\.zip$') { Stop-Script "This release lists a pack file that isn't a plain .zip name: $($f[1])" }
+        $packFiles += [pscustomobject]@{ Folder = $f[0]; File = $f[1]; Path = "$($f[0])/$($f[1])"; Sha512 = $f[2]; Size = [long]$f[3]; Url = $f[4]; Name = $(if ($f.Count -ge 6) { $f[5] } else { $f[1] }) }
+    }
+}
+$newPacks = @($packFiles | ForEach-Object { $_.Path })
+foreach ($m in $packFiles) {
+    $p = Join-Path $ServerDir "$($m.Folder)\$($m.File)"
+    if ((Test-Path -LiteralPath $p) -and (Test-FileHash $p $m.Sha512 'SHA512')) { $packKeep++ }
+    else {
+        $getPacks += $m; $packBytes += $m.Size
+        if (Test-Path -LiteralPath $p) { $removePacks += $m.Path }   # same name, different file
+    }
+}
+foreach ($path in $oldPacks) {
+    if ($path -notmatch '^[A-Za-z0-9_-][A-Za-z0-9._-]*/[^\\/:*?"<>|.][^\\/:*?"<>|]*\.zip$' -or $path.Contains('..')) { continue }   # only what this script wrote
+    if ($newPacks -contains $path) { continue }
+    if (Test-Path -LiteralPath (Join-Path $ServerDir $path) -PathType Leaf) { $removePacks += $path }
+}
 # Folders the pack owns outright (the quest book): replaced when this release's copy differs from the one the server
 # last got, or the folder is missing. The live copy isn't compared: FTB Quests saves the book back in its own layout.
 $mirrors = @()
@@ -683,6 +723,7 @@ $argsFile = Join-Path $ServerDir "libraries\net\neoforged\neoforge\$($NeoForge.v
 $needNeoForge = (-not (Test-Path -LiteralPath $argsFile)) -or ($oldNeoForge -and $oldNeoForge -ne $NeoForge.version)
 
 Write-Note ("Mods: {0} up to date, {1} to download ({2} MB), {3} to take out." -f $keep, $get.Count, [math]::Ceiling($bytes / 1MB), $remove.Count)
+if ($packKeep + $getPacks.Count + $removePacks.Count) { Write-Note ("Gun packs: {0} up to date, {1} to download ({2} MB), {3} to take out." -f $packKeep, $getPacks.Count, [math]::Ceiling($packBytes / 1MB), $removePacks.Count) }
 if ($mirrors.Count) { Write-Note "Pack files to replace: $($mirrors -join ', ')" }
 if ($settingChanges.Count) { Write-Note ('Settings to change: ' + (@($settingChanges | ForEach-Object { "$($_.Key) in $($_.File)" }) -join '; ')) }
 if ($needNeoForge) { Write-Note "NeoForge $($NeoForge.version) to install." }
@@ -703,7 +744,7 @@ function Complete-Release {   # the release that was just applied becomes the se
         Move-Item -LiteralPath $ReleaseDir -Destination $current
         Remove-Item -LiteralPath $incoming -Force -ErrorAction SilentlyContinue
     }
-    $lines = @("version=$($Release.version)", "neoforge=$($NeoForge.version)") + @($newNames | ForEach-Object { "mod=$_" }) + $settingRecords
+    $lines = @("version=$($Release.version)", "neoforge=$($NeoForge.version)") + @($newNames | ForEach-Object { "mod=$_" }) + @($newPacks | ForEach-Object { "packfile=$_" }) + $settingRecords
     Write-Text $statePath (($lines -join "`n") + "`n")
 }
 
@@ -733,7 +774,7 @@ function Set-MotdVersion {
     Write-Note "Server list message: now names $PackName $version"
 }
 
-if (-not ($get.Count + $remove.Count + $mirrors.Count + $settingChanges.Count) -and -not $needNeoForge) {
+if (-not ($get.Count + $remove.Count + $getPacks.Count + $removePacks.Count + $mirrors.Count + $settingChanges.Count) -and -not $needNeoForge) {
     if (-not $Check) { Complete-Release; Set-MotdVersion }
     Write-Note "Nothing to change: the server already matches $PackName $($Release.version)."
     break
@@ -741,6 +782,8 @@ if (-not ($get.Count + $remove.Count + $mirrors.Count + $settingChanges.Count) -
 if ($Check) {
     $get | ForEach-Object { Write-Note "+ $($_.File)" }
     $remove | ForEach-Object { Write-Note "- $_" }
+    $getPacks | ForEach-Object { Write-Note "+ $($_.Path)" }
+    $removePacks | ForEach-Object { Write-Note "- $_" }
     Write-Note 'Check only: nothing was changed.'
     break
 }
@@ -759,6 +802,15 @@ if ($get.Count) {
     Write-Step "Downloading $($get.Count) mod$(if ($get.Count -ne 1) { 's' })"
     $n = 0
     foreach ($m in $get) { $n++; Write-Note "[$n/$($get.Count)] $($m.Name)"; Get-CheckedFile $m.Url (Join-Path $staging $m.File) $m.Sha512 'SHA512' }
+}
+if ($getPacks.Count) {
+    Write-Step "Downloading $($getPacks.Count) gun pack$(if ($getPacks.Count -ne 1) { 's' })"
+    $n = 0
+    foreach ($m in $getPacks) {
+        $n++; Write-Note "[$n/$($getPacks.Count)] $($m.Name)"
+        New-Item -ItemType Directory -Force -Path (Join-Path $staging $m.Folder) | Out-Null
+        Get-CheckedFile $m.Url (Join-Path $staging "$($m.Folder)\$($m.File)") $m.Sha512 'SHA512'
+    }
 }
 $java = $null
 if ($needNeoForge) {
@@ -838,6 +890,19 @@ try {
         Move-Item -LiteralPath (Join-Path $staging $m.File) -Destination (Join-Path $modsDir $m.File) -Force
     }
     if ($get.Count + $remove.Count) { Write-Note "Mods: $($get.Count) added or replaced, $($remove.Count) taken out (kept in the backup)." }
+    foreach ($path in $removePacks) {
+        $saved = Join-Path $bk "packfiles\$path"
+        New-Item -ItemType Directory -Force -Path (Split-Path -Parent $saved) | Out-Null
+        Add-Manifest "moved_file=$path"
+        Move-Item -LiteralPath (Join-Path $ServerDir $path) -Destination $saved -Force
+    }
+    foreach ($m in $getPacks) {
+        $target = Join-Path $ServerDir "$($m.Folder)\$($m.File)"
+        New-Item -ItemType Directory -Force -Path (Split-Path -Parent $target) | Out-Null
+        Add-Manifest "added_file=$($m.Path)"
+        Move-Item -LiteralPath (Join-Path $staging "$($m.Folder)\$($m.File)") -Destination $target -Force
+    }
+    if ($getPacks.Count + $removePacks.Count) { Write-Note "Gun packs: $($getPacks.Count) added or replaced, $($removePacks.Count) taken out (kept in the backup)." }
     # A pack folder is noted only once the old one is safely in the backup: putting things back removes the live copy.
     foreach ($path in $mirrors) {
         $target = Join-Path $ServerDir $path

@@ -591,6 +591,8 @@ export interface ExtraView {
   ask: boolean;
   /** Slugs of the other extras it needs. */
   requires: string[];
+  /** The names of what comes with it: shader packs and mods that are installed and removed with it. */
+  comesWith: string[];
 }
 
 /** Something that stops the install as planned. */
@@ -663,6 +665,7 @@ export interface FileCheckView {
   version: string;
   /** The pack's files that are there and intact. */
   intact: number;
+  /** By file name: a mod's alone, a shader pack's or gun pack's with its folder ("tacz/name.zip"). */
   missing: string[];
   /** There under the pack's name, with other content: damaged, or another build. */
   changed: string[];
@@ -844,6 +847,10 @@ export interface GuideMod {
   neededBy: string[];
   /** One of the extras on Extras & graphics. */
   optional: boolean;
+  /** What kind of file it is. */
+  type: 'mod' | 'shaderpack' | 'gunpack';
+  /** The names of the extras it comes with: it is in a game exactly when they are. */
+  comesWith: string[];
   /** The mod has a page the guide can open. */
   hasPage: boolean;
   /** Added in this pack version. */

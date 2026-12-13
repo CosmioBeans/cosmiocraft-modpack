@@ -13,6 +13,7 @@ import {
   intactFiles,
   listModFiles,
   makeModPlan,
+  makePackFolderPlan,
   modsNeedRepair,
   packExtras,
   withForeign,
@@ -28,6 +29,7 @@ function mod(slug: string, options: { extra?: boolean; requires?: string[] } = {
   return {
     name: slug.toUpperCase(),
     slug,
+    type: 'mod',
     version: '1',
     fileName: `${slug}.jar`,
     url: `https://cdn.modrinth.com/${slug}.jar`,
@@ -40,6 +42,7 @@ function mod(slug: string, options: { extra?: boolean; requires?: string[] } = {
     page: '',
     about: { en: '', es: '' },
     library: false,
+    comesWith: [],
   };
 }
 
@@ -132,6 +135,56 @@ describe('the plan for the mods folder', () => {
     });
     expect(plan.keep).toEqual([A]);
     expect(plan.toMove).toEqual(['A.jar']);
+  });
+});
+
+describe('the plan for a folder of shader packs or gun packs', () => {
+  const pack = (slug: string): ModEntry => ({
+    ...mod(slug),
+    type: 'gunpack',
+    fileName: `${slug}.zip`,
+  });
+  const G = pack('guns');
+  const H = pack('more');
+
+  it("leaves the player's own files alone, on a first install too", () => {
+    const plan = makePackFolderPlan(
+      {
+        folder: 'tacz',
+        present: ['guns.zip', 'mine.zip', 'MORE.zip'],
+        intact: new Set(['guns.zip']),
+      },
+      [A, G, H],
+      null,
+    );
+    expect(plan.wanted).toEqual([G, H]);
+    expect(plan.keep).toEqual([G]);
+    expect(plan.toGet).toEqual([H]);
+    // A damaged copy of a wanted file moves aside; the player's own file stays.
+    expect(plan.toMove).toEqual(['MORE.zip']);
+  });
+
+  it('moves aside only the files the record says the pack put there', () => {
+    const plan = makePackFolderPlan(
+      {
+        folder: 'tacz',
+        present: ['old.zip', 'mine.zip', 'guns.zip'],
+        intact: new Set(['guns.zip']),
+      },
+      [G],
+      state({ installed: [], installed_packs: { tacz: ['guns.zip', 'old.zip'] } }),
+    );
+    expect(plan.toMove).toEqual(['old.zip']);
+    expect(plan.toGet).toEqual([]);
+  });
+
+  it('is empty for a folder the pack has nothing in', () => {
+    const plan = makePackFolderPlan(
+      { folder: 'shaderpacks', present: ['mine.zip'], intact: new Set() },
+      [A, G],
+      null,
+    );
+    expect(plan).toEqual({ folder: 'shaderpacks', wanted: [], keep: [], toGet: [], toMove: [] });
   });
 });
 

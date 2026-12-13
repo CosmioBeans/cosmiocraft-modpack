@@ -15,6 +15,8 @@ export interface InstallRecord {
   launcher: LauncherId;
   /** Every mod file the pack put in the mods folder. */
   installed: readonly string[];
+  /** The other files the pack put in the game folder, by folder ("shaderpacks", "tacz"). */
+  installedPacks?: Readonly<Record<string, readonly string[]>>;
   /** The extras chosen, by slug. */
   extras: readonly string[];
   /** Every extra the player has been asked about, by slug. */
@@ -30,6 +32,7 @@ const KNOWN_FIELDS = new Set([
   'launcher',
   'updated',
   'installed',
+  'installed_packs',
   'extras',
   'extras_offered',
   'defaults',
@@ -54,6 +57,11 @@ export function recordInstall(before: JsonObject | null, record: InstallRecord):
     extras: [...record.extras],
     extras_offered: [...record.extrasOffered],
   };
+  // Only a game with such files has the field, so a record without them reads as it always has.
+  const packs = Object.entries(record.installedPacks ?? {}).filter(([, names]) => names.length > 0);
+  if (packs.length > 0) {
+    next.installed_packs = Object.fromEntries(packs.map(([folder, names]) => [folder, [...names]]));
+  }
   // A list of one written as a plain string still counts as a mod list.
   const wasInstall =
     before !== null && (Array.isArray(before.installed) || typeof before.installed === 'string');
