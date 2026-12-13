@@ -6,6 +6,8 @@ import io.github.cosmiobeans.cosmiocraft.network.PackPayload;
 import io.github.cosmiobeans.cosmiocraft.network.ServerTickPayload;
 import io.github.cosmiobeans.cosmiocraft.pack.PackFingerprint;
 import io.github.cosmiobeans.cosmiocraft.pack.PackIdentity;
+import io.netty.buffer.ByteBuf;
+import io.netty.buffer.Unpooled;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.gametest.framework.GameTest;
@@ -70,6 +72,31 @@ public final class CosmioCraftGameTests {
                 List.of(new NegotiableNetworkComponent(id, RELEASE_A, Optional.empty(), false)),
                 List.of(new NegotiableNetworkComponent(id, CORE, Optional.empty(), false)));
         helper.assertFalse(result.success(), "another channel's versions were not compared");
+        helper.succeed();
+    }
+
+    /** Both payloads carry a compound tag, so fields can be added later without a new channel version. */
+    @GameTest(template = "empty")
+    public static void payloadsSurviveTheWire(GameTestHelper helper) {
+        ByteBuf buffer = Unpooled.buffer();
+        try {
+            PackPayload.CODEC.encode(buffer, PackPayload.of(Optional.of("1.2.2"), RELEASE_A, 24460));
+            PackPayload pack = PackPayload.CODEC.decode(buffer);
+            helper.assertTrue(pack.pack().equals(Optional.of("1.2.2")), "pack version " + pack.pack());
+            helper.assertTrue(pack.fingerprint().equals(RELEASE_A), "fingerprint " + pack.fingerprint());
+            helper.assertTrue(pack.voicePort() == 24460, "voice port " + pack.voicePort());
+            buffer.clear();
+            PackPayload.CODEC.encode(buffer, PackPayload.of(Optional.empty(), CORE, -1));
+            PackPayload empty = PackPayload.CODEC.decode(buffer);
+            helper.assertTrue(empty.pack().isEmpty() && empty.voicePort() == -1, "empty pack payload");
+            buffer.clear();
+            ServerTickPayload.CODEC.encode(buffer, ServerTickPayload.of(12.5, 48.25));
+            ServerTickPayload tick = ServerTickPayload.CODEC.decode(buffer);
+            helper.assertTrue(Math.abs(tick.averageMs() - 12.5) < 1e-6 && Math.abs(tick.worstMs() - 48.25) < 1e-6,
+                    "tick " + tick.averageMs() + " " + tick.worstMs());
+        } finally {
+            buffer.release();
+        }
         helper.succeed();
     }
 
