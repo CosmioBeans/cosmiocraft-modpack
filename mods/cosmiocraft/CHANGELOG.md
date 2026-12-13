@@ -6,4 +6,10 @@
   sides need. The title screen shows whether the CosmioCraft server is online, who plays and a Join button.
 - Session files with frame times, memory, join and startup times for the CosmioCraft app, a CosmioCraft section in
   crash reports, and a chat line when voice chat does not connect.
+- Advancements: a mission log tab for each Northstar orbit and landing, a night on Mercury, the grand tour, tungsten,
+  the Martian steel suit, the abandoned bases, Luna and Martian chambers and the first When Dungeons Arise and
+  L_Ender's Cataclysm structures; Exposure photos in orbit, in a lunar base and of a Warden; Delight meals on each
+  body; a Biomes O' Plenty tree grown on Mars; and a hidden one for an Emotecraft emote played near another player.
+- Brewin' and Chewin' spirits burn as Northstar rocket fuel at half of biofuel's energy, and Bountiful has decrees for
+  Northstar, the Aether and Deeper and Darker. Each part loads only when the mods it uses are present.
 - First version.
