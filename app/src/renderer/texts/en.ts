@@ -294,9 +294,9 @@ export const en = {
     cacheDisk:
       "The app's cache folder cannot be written, so the newest pack cannot be read. Check the free disk space.",
     whatsNew: (version: string) => `Changes in ${version}`,
-    moreChanges: (n: number) =>
-      plural(n, '1 more change on the release page', `${n} more changes on the release page`),
     allReleases: 'All releases',
+    releasePage: 'Release page',
+    noNotes: 'This release has no notes.',
     serverTitle: 'Server on another version',
     serverLead: (server: string, installed: string) =>
       `The server runs CosmioCraft ${server}; this computer has ${installed}. The server may refuse a different version.`,

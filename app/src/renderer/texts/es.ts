@@ -284,13 +284,9 @@ export const es: Texts = {
     offline: 'No se puede acceder a GitHub; puede haber un pack más reciente.',
     noRelease: 'Todavía no hay versiones del pack en GitHub.',
     whatsNew: (version) => `Cambios en ${version}`,
-    moreChanges: (n) =>
-      plural(
-        n,
-        '1 cambio más en la página de la versión',
-        `${n} cambios más en la página de la versión`,
-      ),
     allReleases: 'Todas las versiones',
+    releasePage: 'Página de la versión',
+    noNotes: 'Esta versión no tiene notas.',
     serverTitle: 'El servidor usa otra versión',
     serverLead: (server, installed) =>
       `El servidor usa CosmioCraft ${server}; esta computadora tiene ${installed}. El servidor puede rechazar una versión distinta.`,

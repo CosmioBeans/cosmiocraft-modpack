@@ -277,7 +277,6 @@ export const zhHans: Translation = {
     offline: '无法连接 GitHub；可能有更新的整合包。',
     noRelease: 'GitHub 上尚无整合包发布版本。',
     whatsNew: (version) => `${version} 中的更改`,
-    moreChanges: (n) => `发布页面上还有 ${n} 项更改`,
     allReleases: '所有版本',
     serverTitle: '服务器使用其他版本',
     serverLead: (server, installed) =>

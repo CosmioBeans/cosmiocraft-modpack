@@ -306,12 +306,6 @@ export const fr: Translation = {
     offline: 'GitHub est injoignable\u00a0; un pack plus récent est peut-être disponible.',
     noRelease: 'Aucune version du pack sur GitHub pour le moment.',
     whatsNew: (version) => `Changements de la version ${version}`,
-    moreChanges: (n) =>
-      plural(
-        n,
-        `${n} autre changement sur la page de la version`,
-        `${n} autres changements sur la page de la version`,
-      ),
     allReleases: 'Toutes les versions',
     serverTitle: 'Le serveur utilise une autre version',
     serverLead: (server, installed) =>

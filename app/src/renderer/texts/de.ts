@@ -300,12 +300,6 @@ export const de: Translation = {
     offline: 'GitHub ist nicht erreichbar; möglicherweise ist ein neueres Pack verfügbar.',
     noRelease: 'Noch kein Release des Packs auf GitHub.',
     whatsNew: (version) => `Änderungen in ${version}`,
-    moreChanges: (n) =>
-      plural(
-        n,
-        '1 weitere Änderung auf der Release-Seite',
-        `${n} weitere Änderungen auf der Release-Seite`,
-      ),
     allReleases: 'Alle Releases',
     serverTitle: 'Server auf einer anderen Version',
     serverLead: (server, installed) =>

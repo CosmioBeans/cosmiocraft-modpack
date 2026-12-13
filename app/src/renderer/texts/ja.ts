@@ -299,7 +299,6 @@ export const ja: Translation = {
     offline: 'GitHub に接続できません。新しい Mod パックが公開されている可能性があります。',
     noRelease: 'GitHub に Mod パックのリリースはまだありません。',
     whatsNew: (version) => `${version} の変更点`,
-    moreChanges: (n) => `リリースページにほか ${n} 件の変更`,
     allReleases: 'すべてのリリース',
     serverTitle: 'サーバーは別のバージョンです',
     serverLead: (server, installed) =>

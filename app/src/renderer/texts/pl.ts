@@ -305,13 +305,6 @@ export const pl: Translation = {
     offline: 'Nie udało się połączyć z serwisem GitHub; może być dostępna nowsza wersja paczki.',
     noRelease: 'W serwisie GitHub nie ma jeszcze żadnego wydania paczki.',
     whatsNew: (version) => `Zmiany w wersji ${version}`,
-    moreChanges: (n) =>
-      plural(
-        n,
-        `Jeszcze ${n} zmiana na stronie wydania`,
-        `Jeszcze ${n} zmiany na stronie wydania`,
-        `Jeszcze ${n} zmian na stronie wydania`,
-      ),
     allReleases: 'Wszystkie wydania',
     serverTitle: 'Serwer ma inną wersję',
     serverLead: (server, installed) =>

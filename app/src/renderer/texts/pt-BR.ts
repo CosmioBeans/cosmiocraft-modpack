@@ -296,8 +296,6 @@ export const ptBR: Translation = {
     offline: 'Não foi possível acessar o GitHub; pode haver uma versão mais nova do modpack.',
     noRelease: 'Ainda não há versões do modpack no GitHub.',
     whatsNew: (version) => `Mudanças na versão ${version}`,
-    moreChanges: (n) =>
-      plural(n, 'Mais 1 mudança na página da versão', `Mais ${n} mudanças na página da versão`),
     allReleases: 'Todas as versões',
     serverTitle: 'O servidor usa outra versão',
     serverLead: (server, installed) =>

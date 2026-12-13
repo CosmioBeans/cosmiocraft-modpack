@@ -285,7 +285,6 @@ export const tr: Translation = {
     offline: "GitHub'a ulaşılamıyor; daha yeni bir paket olabilir.",
     noRelease: "GitHub'da henüz paket sürümü yok.",
     whatsNew: (version) => `${version} sürümündeki değişiklikler`,
-    moreChanges: (n) => `Sürüm sayfasında ${n} değişiklik daha`,
     allReleases: 'Tüm sürümler',
     serverTitle: 'Sunucu başka bir sürümde',
     serverLead: (server, installed) =>

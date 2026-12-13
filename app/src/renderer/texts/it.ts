@@ -314,12 +314,6 @@ export const it: Translation = {
     offline: 'GitHub non è raggiungibile; potrebbe essere disponibile un modpack più recente.',
     noRelease: 'Nessuna versione del modpack su GitHub per ora.',
     whatsNew: (version) => `Modifiche nella versione ${version}`,
-    moreChanges: (n) =>
-      plural(
-        n,
-        "Un'altra modifica nella pagina della versione",
-        `Altre ${n} modifiche nella pagina della versione`,
-      ),
     allReleases: 'Tutte le versioni',
     serverTitle: "Il server usa un'altra versione",
     serverLead: (server, installed) =>

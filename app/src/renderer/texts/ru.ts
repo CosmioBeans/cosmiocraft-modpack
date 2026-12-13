@@ -298,13 +298,6 @@ export const ru: Translation = {
     offline: 'GitHub недоступен; возможно, вышла новая версия сборки.',
     noRelease: 'На GitHub пока нет выпусков сборки.',
     whatsNew: (version) => `Изменения в версии ${version}`,
-    moreChanges: (n) =>
-      plural(
-        n,
-        `Ещё ${n} изменение на странице выпуска`,
-        `Ещё ${n} изменения на странице выпуска`,
-        `Ещё ${n} изменений на странице выпуска`,
-      ),
     allReleases: 'Все выпуски',
     serverTitle: 'На сервере другая версия',
     serverLead: (server, installed) =>

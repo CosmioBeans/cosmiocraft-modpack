@@ -289,7 +289,6 @@ export const ko: Translation = {
     offline: 'GitHub에 연결할 수 없습니다. 더 새로운 팩이 있을 수 있습니다.',
     noRelease: 'GitHub에 아직 팩 릴리스가 없습니다.',
     whatsNew: (version) => `${version} 버전의 변경 사항`,
-    moreChanges: (n) => `릴리스 페이지의 추가 변경 사항 ${n}개`,
     allReleases: '모든 릴리스',
     serverTitle: '서버가 다른 버전을 사용 중',
     serverLead: (server, installed) =>
