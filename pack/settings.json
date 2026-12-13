@@ -70,6 +70,13 @@
       "key": "entities",
       "value": "true",
       "why": "Other players' torches, dropped glowing items and burning mobs give off light too, not only the player's own."
+    },
+    {
+      "file": "config/aether-startup.toml",
+      "section": "Gui",
+      "key": "\"Enables random trivia\"",
+      "value": "false",
+      "why": "The Aether's tips show in the CosmioCraft mod's tip line on loading screens, mixed with the pack's own, instead of in a second line of their own over it."
     }
   ],
   "server": [
@@ -302,6 +309,33 @@
       "separator": " = ",
       "value": "false",
       "why": "Xaero's maps don't check for updates or supporter perks online at start."
+    },
+    {
+      "format": "json",
+      "file": "config/enhancedcelestials2core/translations.json",
+      "path": [
+        "Translation_Mode"
+      ],
+      "value": "\"DISABLED\"",
+      "why": "Enhanced Celestials uses the translations in its own files and doesn't fetch others from its translation site; with its settings file in place it also stops asking in chat at every join."
+    },
+    {
+      "format": "json",
+      "file": "config/enhancedcelestials2core/translations.json",
+      "path": [
+        "Prompt_Language_When_Translation_Incomplete"
+      ],
+      "value": "false",
+      "why": "No chat prompt to contribute translations for a language it lacks."
+    },
+    {
+      "format": "json",
+      "file": "config/enhancedcelestials2core/shaders-prompt.json",
+      "path": [
+        "dismissed"
+      ],
+      "value": "true",
+      "why": "Enhanced Celestials asks in chat at every join, while a shader mod runs, to install its Shader Support add-on, until this file exists; the pack doesn't include that add-on."
     }
   ],
   "server_other": [

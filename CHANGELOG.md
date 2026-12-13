@@ -60,10 +60,21 @@ updated mod versions.
   whoever holds it, and burning mobs light their surroundings. Its settings are a page in Sodium's video
   settings.
 - The noon sky in clear weather is blue again: BadOptimizations leaves the sky colour to ATMOSPHERICS.
+- Loading screens (loading and saving a world, joining a server, moving between dimensions) show one tip at the
+  bottom: one of the pack's own (the quest book, parties and claims, the map, pings, voice chat, recipes, the
+  dimensions and more, with the keys as they are bound in that game) or one of the Aether's, which no longer have a
+  line of their own over it. The pack's tips are in English and Spanish.
+- With Distant Horizons on, the chunks nearby no longer sit under a white haze that ends in a wall where Distant
+  Horizons' terrain begins: the CosmioCraft mod keeps the game's fog off where Distant Horizons turns it off, after
+  ATMOSPHERICS has set its fog for the biome. ATMOSPHERICS' sky and fog colours stay.
+- Lithium and Noisium also come in players' games, where they speed up singleplayer and LAN worlds, which run their
+  own server: in the pack's benchmark the server tick while flying to new terrain went from 19.3 to 8.0 ms.
 - The game makes fewer web requests at start: NeoForge's update check is off, and so are the update checks of Iris,
-  Distant Horizons, Euphoria Patches and Xaero's maps. Veinminer sends no usage reports and shows no update notices. App 0.5.0 sets the
-  values kept in JSON and plain config files (Veinminer, BadOptimizations, Iris and Xaero's maps); older apps set the
-  TOML ones only.
+  Distant Horizons, Euphoria Patches and Xaero's maps. Veinminer sends no usage reports and shows no update notices.
+  Enhanced Celestials keeps to the translations in its own files instead of fetching others from its translation
+  site, and no longer asks in chat at every join to set up translations or to install its Shader Support add-on.
+  App 0.5.0 sets the values kept in JSON and plain config files (Veinminer, BadOptimizations, Iris, Xaero's maps and
+  Enhanced Celestials); older apps set the TOML ones only.
 
 ### For servers
 

@@ -24,12 +24,14 @@ export function computerMemoryGb(): number {
   return totalGb(totalmem());
 }
 
-/** What the pack should get: 6, 5, 4 or 3 GB on computers with at least 16, 12, 8 or less GB. */
+/**
+ * What the pack should get: 6 GB on computers with at least 16 GB, 5 GB with at least 12 GB, else 4 GB. The pack keeps
+ * about 2.7 GB in use after a full collection (3 GB with Distant Horizons), so 4 GB is the least it runs well with.
+ */
 export function suggestGb(totalGb: number): number {
   if (totalGb >= 16) return 6;
   if (totalGb >= 12) return 5;
-  if (totalGb >= 8) return 4;
-  return 3;
+  return 4;
 }
 
 /** The most the player may choose: the computer's memory minus 2 GB for the system, within 2 to 32. */

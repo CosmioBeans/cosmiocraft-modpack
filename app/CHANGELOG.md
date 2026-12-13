@@ -5,6 +5,8 @@ Versions of the CosmioCraft app (tags `app-vX.Y.Z`). The pack's own versions are
 
 ## [Unreleased]
 
+- The memory suggestion for computers with less than 12 GB is 4 GB (it was 3 GB under 8 GB): the pack keeps about
+  2.7 GB in use after a full collection, 3 GB with Distant Horizons.
 - Home shows the installed version, the newest release and the server's, with a planned restart, maintenance and the
   server icon; when the server runs another published version, the app installs that one and says why. An update
   first lists what it changes, and the previous version stays one click away.

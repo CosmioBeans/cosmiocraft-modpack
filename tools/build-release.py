@@ -78,6 +78,9 @@ LINES_SEPARATOR = re.compile(r" *[:=] *")
 JSON_NAME = re.compile(r'[ !#-\[\]-~]+')   # printable ASCII but " and \, which the server updaters' readers rely on
 TOML_SECTION = re.compile(r"(?:[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*)?")
 TOML_KEY = re.compile(r"[A-Za-z0-9_-]+")
+# A quoted key, as mods such as the Aether write theirs ("Enables random trivia"), for players' games only: the app
+# matches the key as written, while the server scripts take bare keys.
+TOML_QUOTED_KEY = re.compile(r"\"[A-Za-z0-9 _.,'()-]+\"")
 
 
 def load_module(name, filename):
@@ -324,8 +327,9 @@ def settings_problems(settings):
                                 f"folder, like config/mod.toml")
             if not TOML_SECTION.fullmatch(s["section"]):
                 problems.append(f"{where}: section must be names joined by dots, like client.visual_options, or \"\"")
-            if not TOML_KEY.fullmatch(s["key"]):
-                problems.append(f"{where}: key must be letters, digits, _ and -")
+            if not (TOML_KEY.fullmatch(s["key"]) or side == "client" and TOML_QUOTED_KEY.fullmatch(s["key"])):
+                problems.append(f"{where}: key must be letters, digits, _ and -"
+                                + (", or in double quotes with spaces and . , ' ( ) as well" if side == "client" else ""))
             try:
                 tomllib.loads(f"k = {s['value']}\n")
             except tomllib.TOMLDecodeError:

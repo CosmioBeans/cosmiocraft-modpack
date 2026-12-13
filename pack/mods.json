@@ -172,12 +172,14 @@
       "url": "https://cdn.modrinth.com/data/gvQqBUqZ/versions/DDUrRVCA/lithium-neoforge-0.15.4%2Bmc1.21.1.jar",
       "sha512": "2735da2088b88a8bdcd4ad02a2b6fffbfd3925557cefd4fa54b5477dfb9e582ea7f521300c060f57dff1325dd21bff276b7333363ad3371ed6893e3de9eca9cd",
       "size": 774220,
-      "side": "server",
+      "side": "both",
       "status": "included",
       "requires": [],
       "license": "LGPL-3.0-only",
       "page": "https://modrinth.com/mod/lithium",
-      "notes": "Game-logic optimizations (no gameplay changes). Does nothing for clients in multiplayer."
+      "notes": "Game-logic optimizations (no gameplay changes). In players' games it speeds up singleplayer and LAN worlds, which run their own server: in the pack benchmark the server tick while traveling went from 19.3 to 8.0 ms.",
+      "about": "Speeds up the game's own logic in singleplayer worlds, without changing how it plays.",
+      "about_es": "Acelera la lógica del juego en los mundos de un jugador, sin cambiar cómo se juega."
     },
     {
       "name": "Noisium",
@@ -191,12 +193,14 @@
       "url": "https://cdn.modrinth.com/data/KuNKN7d2/versions/nJBE6tif/noisium-neoforge-2.3.0%2Bmc1.21-1.21.1.jar",
       "sha512": "b50c37d2f69d51742d4407d272cea525b428784d2a39338d34b692937320495cd77d47b2d2321b3976713447028f50823e9ba44ca618900eba4ced907985ec84",
       "size": 60296,
-      "side": "server",
+      "side": "both",
       "status": "included",
       "requires": [],
       "license": "LGPL-3.0-only",
       "page": "https://modrinth.com/mod/noisium",
-      "notes": "Faster world generation."
+      "notes": "Faster world generation, on the server and in singleplayer and LAN worlds.",
+      "about": "Generates new terrain faster in singleplayer worlds.",
+      "about_es": "Genera terreno nuevo más rápido en los mundos de un jugador."
     },
     {
       "name": "Skin Restorer",

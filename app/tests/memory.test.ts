@@ -47,7 +47,8 @@ describe('memory', () => {
     [16, 6, 14],
     [12, 5, 10],
     [8, 4, 6],
-    [4, 3, 2],
+    [6, 4, 4],
+    [4, 4, 2],
     [64, 6, 32],
   ])('suggest and limit for a %i GB computer', (total, suggest, max) => {
     expect(suggestGb(total)).toBe(suggest);

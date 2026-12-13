@@ -318,6 +318,14 @@ class OtherSettings(unittest.TestCase):
     def test_the_real_settings_pass(self):
         self.assertEqual(build_release.settings_problems(read_json("pack", "settings.json")), [])
 
+    def test_quoted_toml_keys_only_for_players_games(self):
+        entry = {"file": "config/aether-startup.toml", "section": "Gui", "key": '"Enables random trivia"',
+                 "value": "false", "why": "One tip line."}
+        self.assertEqual(self.problems(entry, side="client"), [])
+        self.assertTrue(self.problems(entry, side="server"))
+        for key in ('"a\\"b"', '"a"b"', '""', '"tab\there"', "two words"):
+            self.assertTrue(self.problems(dict(entry, key=key), side="client"), key)
+
     def test_json_rules(self):
         for bad in (other(format="yaml"), other(file="config/a.json5"), other(file="../a.json"), other(path=[]),
                     other(path="metrics"), other(path=["a", ""]), other(path=['a"b']), other(path=["a\\b"]),

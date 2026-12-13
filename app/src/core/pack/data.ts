@@ -181,10 +181,14 @@ export interface KeyBinding {
 const EARLIER_NOT_CLASHES = String.raw`^(key\.)?(jei|sophisticatedcore|ponder|simplytooltips|ftbquests\.gui|trashslot)|xaero_quick_confirm|quark\.keybind\.back`;
 const EARLIER_SHARED_KEYS = [
   'key.keyboard.c',
+  'key.keyboard.c:ALT',
   'key.keyboard.left.alt',
   'key.keyboard.left.control',
   'key.keyboard.left.shift',
+  'key.keyboard.r',
   'key.keyboard.space',
+  'key.mouse.left',
+  'key.mouse.right',
 ];
 
 export interface KeybindsFile {
