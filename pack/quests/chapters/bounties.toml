@@ -259,6 +259,27 @@ xp = 150
 give = "minecraft:emerald*4"
 
 [[quest]]
+key = "dread_hounds"
+title = "Hound hunt"
+needs = ["board", "born_in_chaos:start"]
+repeat = true
+cooldown = "12h"
+text = "Born in Chaos' dread hounds hunt in packs at night."
+kill = "born_in_chaos_v1:dread_hound*10"
+xp = 200
+give = "minecraft:emerald*5"
+
+[[quest]]
+key = "bonescallers"
+title = "Bone breakers"
+needs = ["board", "born_in_chaos:bonescaller"]
+repeat = true
+cooldown = "1d"
+kill = "born_in_chaos_v1:bonescaller*3"
+xp = 150
+give = "minecraft:emerald*4"
+
+[[quest]]
 key = "lunargrades"
 title = "Moon patrol"
 needs = ["board", "space:moon"]

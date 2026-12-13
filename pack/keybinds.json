@@ -1,7 +1,7 @@
 {
   "about": "The pack's key layout. The CosmioCraft app writes these into each player's options.txt (a key the player changed is kept). Keys not listed keep the player's own binding. not_clashes matches keys that only work in their own screens, so sharing a key with an in-game action is fine; shared_keys are keys the layout shares on purpose. Both are used when looking for keys that do more than one thing.",
   "options_version": 3955,
-  "not_clashes": "^(key\\.)?(jei|sophisticatedcore|ponder|simplytooltips|ftbquests\\.gui)|xaero_quick_confirm|quark\\.keybind\\.back",
+  "not_clashes": "^(key\\.)?(jei|sophisticatedcore|ponder|simplytooltips|ftbquests\\.gui|trashslot)|xaero_quick_confirm|quark\\.keybind\\.back",
   "shared_keys": ["key.keyboard.c", "key.keyboard.left.alt", "key.keyboard.left.control", "key.keyboard.left.shift", "key.keyboard.space"],
   "keys": [
     {
@@ -675,6 +675,46 @@
       "note": "sneak + right-click with empty hands, as designed"
     },
     {
+      "name": "key.trashslot.toggle",
+      "key": "key.keyboard.t",
+      "modifier": "",
+      "group": "Inventory",
+      "label": "Trash slot: show/hide",
+      "about": "In inventory screens, shows or hides the trash slot.",
+      "about_es": "En las pantallas de inventario, muestra u oculta el espacio de basura.",
+      "note": "inventory screens only, so it doesn't open the chat"
+    },
+    {
+      "name": "key.trashslot.delete",
+      "key": "key.keyboard.delete",
+      "modifier": "",
+      "group": "Inventory",
+      "label": "Trash slot: delete the item under the cursor",
+      "about": "In inventory screens, deletes the item under the cursor; the trash slot keeps the last one.",
+      "about_es": "En las pantallas de inventario, borra el objeto que está bajo el cursor; el espacio de basura guarda el último.",
+      "note": "inventory screens only"
+    },
+    {
+      "name": "key.trashslot.delete_all",
+      "key": "key.keyboard.delete",
+      "modifier": "SHIFT",
+      "group": "Inventory",
+      "label": "Trash slot: delete every item of that kind",
+      "about": "In inventory screens, deletes every item of the same kind as the one under the cursor.",
+      "about_es": "En las pantallas de inventario, borra todos los objetos del mismo tipo que el que está bajo el cursor.",
+      "note": "inventory screens only"
+    },
+    {
+      "name": "key.trashslot.toggle_lock",
+      "key": "key.keyboard.unknown",
+      "modifier": "",
+      "group": "Inventory",
+      "label": "Trash slot: lock its position",
+      "about": "Locks or unlocks where the trash slot sits on the screen.",
+      "about_es": "Bloquea o desbloquea el lugar de la pantalla donde está el espacio de basura.",
+      "note": "rarely needed"
+    },
+    {
       "name": "key.cataclysm.ability",
       "key": "key.keyboard.c",
       "modifier": "",
@@ -1183,6 +1223,56 @@
       "about": "Hides the interface and adds camera tools, for screenshots.",
       "about_es": "Oculta la interfaz y agrega herramientas de cámara, para capturas.",
       "note": "Quark's default"
+    },
+    {
+      "name": "key.ok_zoomer.zoom",
+      "key": "key.mouse.4",
+      "modifier": "",
+      "group": "Screens & info",
+      "label": "Zoom (hold; Ok Zoomer, optional)",
+      "about": "Zooms in while held. Only with Ok Zoomer, an optional extra.",
+      "about_es": "Acerca la vista mientras se mantiene apretada. Solo con Ok Zoomer, un extra opcional.",
+      "note": "a side mouse button: C belongs to the weapon abilities"
+    },
+    {
+      "name": "key.ok_zoomer.increase_zoom",
+      "key": "key.keyboard.unknown",
+      "modifier": "",
+      "group": "Screens & info",
+      "label": "Zoom: closer",
+      "about": "While zooming, zooms in one more step.",
+      "about_es": "Mientras se usa el zoom, acerca un paso más.",
+      "note": "rarely needed"
+    },
+    {
+      "name": "key.ok_zoomer.decrease_zoom",
+      "key": "key.keyboard.unknown",
+      "modifier": "",
+      "group": "Screens & info",
+      "label": "Zoom: farther",
+      "about": "While zooming, zooms out one step.",
+      "about_es": "Mientras se usa el zoom, aleja un paso.",
+      "note": "rarely needed"
+    },
+    {
+      "name": "key.ok_zoomer.reset_zoom",
+      "key": "key.keyboard.unknown",
+      "modifier": "",
+      "group": "Screens & info",
+      "label": "Zoom: back to the usual step",
+      "about": "While zooming, goes back to the usual zoom.",
+      "about_es": "Mientras se usa el zoom, vuelve al zoom de siempre.",
+      "note": "rarely needed"
+    },
+    {
+      "name": "key.atmospherics.open",
+      "key": "key.keyboard.unknown",
+      "modifier": "",
+      "group": "Screens & info",
+      "label": "Atmospherics editor",
+      "about": "Opens the editor for each biome's fog, sky, haze and stars.",
+      "about_es": "Abre el editor de niebla, cielo, bruma y estrellas de cada bioma.",
+      "note": "for preset makers; frees B for backpacks"
     },
     {
       "name": "quark.emote.no",

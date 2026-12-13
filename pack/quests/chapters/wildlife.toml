@@ -187,3 +187,47 @@ shape = "hexagon"
 text = "Every vanilla animal, bred."
 advancement = "minecraft:husbandry/bred_all_animals"
 xp_levels = 15
+
+[[quest]]
+key = "pearl"
+title = "Pearl diver"
+needs = "welcome:welcome"
+text = "Clams come from fishing, from drowned and from shipwreck chests. Otters crack clams open, and some hold a pearl."
+item = "crittersandcompanions:pearl"
+
+[[quest]]
+key = "pearl_necklace"
+title = "Pearl necklace"
+needs = "pearl"
+text = "Four pearls make a necklace: faster swimming, and drowned and guardians notice its wearer later. One more pearl raises its level, up to three."
+item = "crittersandcompanions:pearl_necklace_1"
+
+[[quest]]
+key = "silk"
+title = "Silk"
+needs = "welcome:welcome"
+text = "Silk cocoons hang in some forests and in lush caves. Shears cut them down for silk."
+item = "crittersandcompanions:silk"
+
+[[quest]]
+key = "grappling_hook"
+title = "Grappling hook"
+needs = "silk"
+text = "Silk and an iron ingot make a grappling hook."
+item = "crittersandcompanions:grappling_hook"
+
+[[quest]]
+key = "koi"
+title = "Koi"
+needs = "welcome:welcome"
+optional = true
+text = "A koi fish, caught in a water bucket."
+item = "crittersandcompanions:koi_fish_bucket"
+
+[[quest]]
+key = "sea_bunny"
+title = "Sea bunny"
+needs = "welcome:welcome"
+optional = true
+text = "A sea bunny, caught in a water bucket. Its slime can be bottled."
+item = "crittersandcompanions:sea_bunny_bucket"

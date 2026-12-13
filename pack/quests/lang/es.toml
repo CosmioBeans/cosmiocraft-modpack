@@ -74,6 +74,7 @@ title = "Saludar"
 text = [
   "Chat de voz por proximidad: mantener Z para hablar; V abre el menú de voz y N silencia el micrófono.",
   "Tocar X marca un lugar para los amigos; mantener X abre la rueda de marcas.",
+  "En el chat, códigos como :smile: se vuelven emojis, y el botón al final de la línea del chat los muestra todos.",
 ]
 check = "Amigo saludado por voz o con una marca"
 
@@ -163,6 +164,28 @@ text = "Una mesa de encantamientos lleva un libro, diamantes y obsidiana. Rodear
 title = "Cubierto de diamantes"
 text = "Cualquier pieza de armadura de diamante. Equipo listo para lo que haya por ahí."
 loot_title = "Una caja de herrero"
+
+[quest.stone_age.iron_furnace]
+title = "Hornos más rápidos"
+text = [
+  "Ocho lingotes de hierro alrededor de un horno hacen un horno de hierro, que funde más rápido.",
+  "Hierro, oro, diamante, esmeralda, después obsidiana o cristal, y por último netherita: cada nivel es más rápido que el anterior. Los kits de mejora suben un horno ya colocado al nivel siguiente.",
+]
+
+[quest.stone_age.furnace_augments]
+title = "Aumentos"
+text = [
+  "Los aumentos van en las ranuras de aumento de un horno. El de velocidad reduce el tiempo de cocción a la mitad y usa el doble de combustible; el de combustible duplica el calor del combustible y cocina un 25% más lento.",
+  "Los aumentos de alto horno y de ahumador limitan el horno a esas recetas.",
+]
+
+[quest.stone_age.diamond_furnace]
+title = "Horno de diamante"
+text = "Se hace con un horno de oro, diamantes y vidrio."
+
+[quest.stone_age.netherite_furnace]
+title = "Horno de netherita"
+text = "El horno más rápido: un horno de obsidiana con lingotes de netherita, crema de magma y una base de fuego de almas."
 
 [chapter.farming_food]
 title = "Agricultura y comida"
@@ -1588,6 +1611,30 @@ text = "Liberar a un allay de un puesto de saqueadores o de una mansión del bos
 title = "De dos en dos"
 text = "Criar todos los animales de vanilla."
 
+[quest.wildlife.pearl]
+title = "Buscador de perlas"
+text = "Las almejas salen de la pesca, de los ahogados y de los cofres de naufragios. Las nutrias abren almejas, y algunas tienen una perla."
+
+[quest.wildlife.pearl_necklace]
+title = "Collar de perlas"
+text = "Cuatro perlas hacen un collar: nado más rápido, y los ahogados y los guardianes tardan más en notar a quien lo lleva. Una perla más sube su nivel, hasta tres."
+
+[quest.wildlife.silk]
+title = "Seda"
+text = "Los capullos de seda cuelgan en algunos bosques y en las cuevas frondosas. Con tijeras se cortan para sacar seda."
+
+[quest.wildlife.grappling_hook]
+title = "Gancho de agarre"
+text = "Seda y un lingote de hierro hacen un gancho de agarre."
+
+[quest.wildlife.koi]
+title = "Koi"
+text = "Un pez koi, atrapado en un cubo de agua."
+
+[quest.wildlife.sea_bunny]
+title = "Conejo de mar"
+text = "Un conejo de mar, atrapado en un cubo de agua. Su baba se puede embotellar."
+
 [chapter.nether]
 title = "El Nether"
 subtitle = "Fortalezas, bastiones, torreones y el Wither"
@@ -2492,6 +2539,20 @@ text = "Un lingote de cobre y un escurridor. Sobre un depósito de fluidos, un c
 title = "Congelación a granel"
 text = "Un ventilador revestido que sopla a través de nieve polvo congela objetos: hielo en hielo compacto, hielo compacto en hielo azul, crema de magma en bolas de slime y varas de blaze en varas de breeze."
 
+[quest.create.chunk_loader]
+title = "Cargador de chunks"
+text = [
+  "Un cargador de chunks de andesita vacío, usado sobre un ghast, lo captura. Si un eje lo hace girar lo bastante rápido, el cargador mantiene cargado su propio chunk.",
+  "Cuando la rotación para, el chunk se descarga después de una breve demora. Un comparador lee si está funcionando.",
+]
+
+[quest.create.brass_chunk_loader]
+title = "Cargador de chunks de latón"
+text = [
+  "Se hace en ensambladores mecánicos. Su panel de valores fija el área: 1 por 1, 3 por 3 o 5 por 5 chunks, y un área más grande necesita más velocidad.",
+  "En un tren u otro artefacto animado carga los 3 por 3 chunks a su alrededor sin rotación. Junto a una estación de tren carga esa área mientras haya un tren.",
+]
+
 [chapter.quark]
 title = "Quark"
 subtitle = "Pequeños detalles que mejoran Minecraft"
@@ -2855,6 +2916,122 @@ title = "Superviviente de Cataclysm"
 text = "Todos los jefes de Cataclysm, derrotados. Ya nada en este mundo debería dar miedo."
 loot_title = "La recompensa de un campeón"
 
+[chapter.born_in_chaos]
+title = "Born in Chaos"
+subtitle = "Noches con monstruos nuevos, y el metal oscuro que llevan"
+
+[quest.born_in_chaos.start]
+title = "Born in Chaos"
+text = [
+  "Born in Chaos suma monstruos a las noches del mundo normal: zombis en barriles, esqueletos decrépitos, sabuesos del terror, invocadores de huesos y más.",
+  "Algunos son jefes que aparecen pocas veces. Este capítulo los recorre, y también el equipo de metal oscuro hecho con lo que sueltan.",
+]
+
+[quest.born_in_chaos.dark_metal]
+title = "Metal oscuro"
+text = "Los trozos de metal oscuro caen de los caballeros de puerta, los esqueletos trituradores, los zombis brutos y los invocadores de huesos, y están en los depósitos de metal oscuro de las estructuras de Born in Chaos."
+
+[quest.born_in_chaos.dark_ingot]
+title = "Forja oscura"
+text = "El metal oscuro, fundido en un alto horno, da lingotes de metal oscuro. Nueve pepitas también hacen uno."
+
+[quest.born_in_chaos.dark_weapon]
+title = "Herrero oscuro"
+text = "Cualquier arma de metal oscuro. Cada una tiene su propio truco, que se ve con Shift en su descripción."
+
+[quest.born_in_chaos.dark_armor]
+title = "Caballero del caos"
+text = [
+  "La armadura de metal oscuro es armadura de netherita mejorada en una mesa de herrería con placas de armadura de metal oscuro.",
+  "El juego completo da resistencia al wither, y un frenesí cuando queda poca vida.",
+]
+
+[quest.born_in_chaos.warblade]
+title = "A mi medida"
+text = "La espada de guerra oscura pesa demasiado para usarla bien sin un efecto de fuerza."
+
+[quest.born_in_chaos.bonescaller]
+title = "Invocador junior"
+text = "Un invocador de huesos levanta esqueletos bebé para que peleen por él. Conviene derribarlo primero."
+
+[quest.born_in_chaos.bonescaller_staff]
+title = "Nigromancia compacta"
+text = "El bastón del invocador levanta esqueletos bebé que pelean para quien lo sostiene."
+
+[quest.born_in_chaos.supreme_bonescaller]
+title = "Invocador senior"
+text = "El invocador de huesos supremo es mucho más raro que los demás, y tiene una segunda fase."
+
+[quest.born_in_chaos.hound_leader]
+title = "Grandote"
+text = "Los sabuesos del terror cazan en manada. Su líder es más raro, y más grande."
+
+[quest.born_in_chaos.mother_spider]
+title = "La pesadilla del aracnofóbico"
+text = "La araña madre llama arañas bebé a su lado y escupe telarañas."
+
+[quest.born_in_chaos.spider_bite]
+title = "Señor de la guerra arácnido"
+
+[quest.born_in_chaos.clown]
+title = "La vida resultó ser una comedia"
+text = "Los payasos zombis andan de noche y se quedan cerca de sus caravanas."
+
+[quest.born_in_chaos.demoman]
+title = "Buen demoledor"
+
+[quest.born_in_chaos.missioner]
+title = "Creador oscuro"
+
+[quest.born_in_chaos.exorcism]
+title = "Exorcismo"
+text = "El espíritu del caos posee a otros monstruos. Un monstruo poseído, eliminado."
+
+[quest.born_in_chaos.lifestealer]
+title = "Horror bajo el manto"
+text = "El robavidas drena vida con cada golpe, y vuelve en su forma verdadera."
+
+[quest.born_in_chaos.dark_atrium]
+title = "Protegido por la oscuridad"
+text = "Un atrio oscuro da Guardia Oscura durante una hora, que puede salvar de la muerte a quien lo usa."
+
+[quest.born_in_chaos.nightmare_stalker]
+title = "Pelear contra pesadillas"
+
+[quest.born_in_chaos.nightmare_armor]
+title = "Unidad con la oscuridad"
+text = "Un juego completo de armadura de pesadilla, hecha con lingotes de metal oscuro y piel de monstruo. Los sabuesos del terror sueltan la piel."
+
+[quest.born_in_chaos.dark_vortex]
+title = "El viento se oscurece"
+
+[quest.born_in_chaos.glutton_fish]
+title = "Horror de las profundidades"
+text = "El pez glotón vive en los océanos profundos. Su estómago se puede abrir para ver qué hay adentro."
+
+[quest.born_in_chaos.thornshell_crab]
+title = "Reciclador de desechos"
+text = "Un cangrejo de caparazón espinoso, alimentado con carne podrida o pescado podrido. A veces devuelve un caparazón espinoso."
+
+[quest.born_in_chaos.spiny_armor]
+title = "Guerrero del caparazón"
+text = "Un juego completo de armadura de caparazón espinoso lastima a lo que golpee a quien la lleva."
+
+[quest.born_in_chaos.transmuting_elixir]
+title = "Transmutología"
+text = "El elixir transmutador convierte algunas criaturas y bloques en otra cosa."
+
+[quest.born_in_chaos.sir_pumpkinhead]
+title = "Señor calabaza"
+text = "Sir Pumpkinhead solo viene en Halloween, del 25 de octubre al 5 de noviembre."
+
+[quest.born_in_chaos.lord_pumpkinhead]
+title = "La última noche"
+
+[quest.born_in_chaos.krampus]
+title = "Papá Noel equivocado"
+text = "Las malas acciones, como matar animales bebé, suman travesuras, y con suficientes llega Krampus. Las galletas espeluznantes con leche las bajan."
+
 [chapter.bounties]
 title = "Cacerías de monstruos"
 subtitle = "Listas de caza que vuelven cada pocas horas"
@@ -2955,6 +3132,13 @@ title = "Raptores bajo el calor"
 [quest.bounties.venomites]
 title = "Enjambre de la ciénaga"
 text = "Los venomites pululan por las ciénagas de Yagroot. Son neutrales hasta que se les ataca."
+
+[quest.bounties.dread_hounds]
+title = "Caza de sabuesos"
+text = "Los sabuesos del terror de Born in Chaos cazan en manada de noche."
+
+[quest.bounties.bonescallers]
+title = "Rompehuesos"
 
 [chapter.bounty_boards]
 title = "Tableros de recompensas"
@@ -3100,6 +3284,15 @@ loot_title = "Tesoro de la Acrópolis"
 title = "Eye of the Storm, otra vez"
 text = "Cada mazmorra de latón tiene su propio Eye of the Storm."
 loot_title = "Recompensa de la mazmorra de latón"
+
+[quest.boss_rematches.lifestealer]
+title = "Robavidas, otra vez"
+text = "Con el tiempo, el robavidas vuelve a aparecer en el mundo normal."
+loot_title = "Botín del caos"
+
+[quest.boss_rematches.nightmare_stalker]
+title = "Acechador de pesadillas, otra vez"
+loot_title = "Botín del caos"
 
 [chapter.lunar_events]
 title = "Eventos lunares"

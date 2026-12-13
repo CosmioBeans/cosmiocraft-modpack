@@ -236,3 +236,26 @@ kill = "deep_aether:eots_controller"
 loot = "deep_aether:chests/dungeon/brass/brass_dungeon_reward"
 loot_title = "Brass dungeon reward"
 xp_levels = 12
+
+[[quest]]
+key = "lifestealer"
+title = "Lifestealer, again"
+needs = ["hall", "born_in_chaos:lifestealer"]
+repeat = true
+cooldown = "1d"
+text = "The lifestealer turns up on the overworld again in time."
+kill = "born_in_chaos_v1:lifestealer_true_form"
+loot = "minecraft:chests/chest_level_3"
+loot_title = "Chaos spoils"
+xp_levels = 12
+
+[[quest]]
+key = "nightmare_stalker"
+title = "Nightmare stalker, again"
+needs = ["hall", "born_in_chaos:nightmare_stalker"]
+repeat = true
+cooldown = "1d"
+kill = "born_in_chaos_v1:nightmare_stalker"
+loot = "minecraft:chests/chest_level_3"
+loot_title = "Chaos spoils"
+xp_levels = 12

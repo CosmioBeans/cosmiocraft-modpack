@@ -69,10 +69,11 @@ check = "I looked up a recipe"
 key = "talk"
 title = "Saying hello"
 needs = "welcome"
-mods = ["simple-voice-chat", "ping-wheel"]
+mods = ["simple-voice-chat", "ping-wheel", "emojiful"]
 text = [
   "Proximity voice chat: push-to-talk is Z, V opens the voice menu, N mutes the microphone.",
   "Tapping X pings a spot for friends; holding X opens the ping wheel.",
+  "In chat, codes such as :smile: turn into emoji, and the button at the end of the chat line lists them all.",
 ]
 check = "I talked or pinged a friend"
 

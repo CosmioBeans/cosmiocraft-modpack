@@ -97,3 +97,40 @@ advancement = "minecraft:story/shiny_gear"
 loot = "minecraft:chests/village/village_weaponsmith"
 loot_title = "A blacksmith's crate"
 xp = 100
+
+[[quest]]
+key = "iron_furnace"
+title = "Faster furnaces"
+needs = "iron"
+text = [
+  "Eight iron ingots around a furnace make an iron furnace, which smelts faster.",
+  "Iron, gold, diamond, emerald, then obsidian or crystal, then netherite: each tier is faster than the last. Upgrade kits raise a placed furnace to the next tier.",
+]
+item = "ironfurnaces:iron_furnace"
+
+[[quest]]
+key = "furnace_augments"
+title = "Augments"
+needs = "iron_furnace"
+optional = true
+text = [
+  "Augments go in a furnace's augment slots. Speed halves the cooking time and uses twice the fuel; fuel doubles the heat from fuel and cooks 25% slower.",
+  "Blasting and smoking augments limit a furnace to those recipes.",
+]
+item = "ironfurnaces:augment_speed"
+
+[[quest]]
+key = "diamond_furnace"
+title = "Diamond furnace"
+needs = ["iron_furnace", "diamonds"]
+optional = true
+text = "Made from a gold furnace, diamonds and glass."
+item = "ironfurnaces:diamond_furnace"
+
+[[quest]]
+key = "netherite_furnace"
+title = "Netherite furnace"
+needs = ["diamond_furnace", "nether:netherite"]
+optional = true
+text = "The fastest furnace: an obsidian furnace with netherite ingots, magma cream and a soul fire base."
+item = "ironfurnaces:netherite_furnace"

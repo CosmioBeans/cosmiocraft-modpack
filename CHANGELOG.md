@@ -23,6 +23,13 @@ updated mod versions.
   checkbox (its progress starts over). New quests use the CosmioCraft mod's mission log: a Luna chamber vault, a
   night on Mercury, the grand tour of all four worlds, photographs from every orbit, inside a lunar base and of a
   warden in the Otherside, meals eaten on each world and a tree grown on Mars.
+- New mods for comfort and looks: Polymorph (a choice between recipes that share a pattern), TrashSlot (a bin beside
+  the inventory), Pick Up Notifier (picked-up items listed at the bottom right), Emojiful (emoji in chat, from codes
+  such as `:smile:`), Subtle Effects, ATMOSPHERICS, Particle Rain and Better Clouds. Ok Zoomer is an optional extra,
+  with zoom on a side mouse button.
+- New content: Iron Furnaces, Create: Power Loader (chunk loaders for bases, trains and train stations), Critters and
+  Companions, and Born in Chaos. Born in Chaos has its own chapter in the Big mods group, with hunts and rematches;
+  the others have quests in First days, Create and Wildlife.
 - Releases carry the pack's crash rules (`pack/crash-rules.json`, from `pack/crash-rules.toml`), which the
   CosmioCraft app's Help page uses to recognise known crashes and offer their fix.
 

@@ -478,3 +478,23 @@ optional = true
 mods = ["create-dragons-plus"]
 text = "An encased fan blowing through powder snow freezes items: ice into packed ice, packed ice into blue ice, magma cream into slime balls and blaze rods into breeze rods."
 item = "minecraft:blue_ice"
+
+[[quest]]
+key = "chunk_loader"
+title = "Chunk loader"
+needs = ["andesite_casing", "nether:anchor"]
+text = [
+  "An empty andesite chunk loader, used on a ghast, captures it. Turned fast enough by a shaft, the chunk loader keeps its own chunk loaded.",
+  "When the rotation stops, the chunk unloads after a short delay. A comparator reads whether it is working.",
+]
+item = "create_power_loader:andesite_chunk_loader"
+
+[[quest]]
+key = "brass_chunk_loader"
+title = "Brass chunk loader"
+needs = ["chunk_loader", "crafter", "train"]
+text = [
+  "Made in mechanical crafters. Its value panel sets the area: 1 by 1, 3 by 3 or 5 by 5 chunks, and a bigger area needs a faster speed.",
+  "On a train or another contraption it loads the 3 by 3 chunks around it with no rotation. Next to a train station it loads that area while a train is there.",
+]
+item = "create_power_loader:brass_chunk_loader"
