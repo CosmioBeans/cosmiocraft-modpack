@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import styles from './Performance.module.css';
 import { Readings } from './Readings.tsx';
+import { SessionsView } from './Sessions.tsx';
 import {
   closeCheck,
   getCheck,
@@ -38,12 +39,16 @@ import {
 /** While no check records, the page looks again this often: the game may start or close meanwhile. */
 const LOOK_EVERY_MS = 4000;
 
+/** The page's two views: the sessions the pack's CosmioCraft mod recorded, and the performance check. */
+type View = 'sessions' | 'check';
+
 export function Performance() {
   const t = useTexts();
   const [state, setState] = useState<PerformanceState | null>(null);
   const [failed, setFailed] = useState(false);
   // An earlier check the player opened from the list.
   const [opened, setOpened] = useState<string | null>(null);
+  const [view, setView] = useState<View>('sessions');
 
   const look = useCallback(() => {
     getPerformance().then(
@@ -123,8 +128,19 @@ export function Performance() {
   }
 
   return (
-    <Page title={t.performance.title}>
-      <ReadyView state={state} onOpen={setOpened} />
+    <Page title={t.performance.title} fit={view === 'sessions'}>
+      <div className={styles.views}>
+        <Choice
+          label={t.performance.view}
+          options={[
+            { value: 'sessions', label: t.performance.views.sessions },
+            { value: 'check', label: t.performance.views.check },
+          ]}
+          value={view}
+          onChange={setView}
+        />
+      </div>
+      {view === 'sessions' ? <SessionsView /> : <ReadyView state={state} onOpen={setOpened} />}
     </Page>
   );
 }

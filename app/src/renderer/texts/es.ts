@@ -154,6 +154,16 @@ export const es: Texts = {
     closed: 'Minecraft está cerrado',
     retryNow: 'Volver a intentar el cambio ahora.',
   },
+  gamePlace: {
+    loading: 'durante la carga',
+    titleScreen: 'en la pantalla de título o en un menú',
+    joining: 'al entrar a un mundo',
+    joiningServer: (server) => `al entrar a ${server}`,
+    inWorld: 'en un mundo',
+    inServer: (server) => `en un mundo de ${server}`,
+    singleplayer: 'en un mundo de un jugador',
+    closed: 'después de cerrarse normalmente',
+  },
 
   keyNames: {
     notSet: 'Sin asignar',
@@ -1111,6 +1121,37 @@ export const es: Texts = {
     earlier: 'Análisis anteriores',
     show: 'Ver',
     back: 'Atrás',
+    view: 'Mostrar',
+    views: { sessions: 'Sesiones de juego', check: 'Análisis de rendimiento' },
+    sessions: {
+      failed: 'No se pudieron leer las sesiones de juego.',
+      title: 'Sesiones recientes',
+      note: 'Los datos de fotogramas cuentan solo el tiempo en un mundo, con la ventana del juego activa y sin menús abiertos. La memoria es el heap de Java.',
+      empty:
+        'Todavía no hay sesiones de juego registradas. El mod CosmioCraft del pack registra cada sesión desde que se inicia el juego hasta que se cierra.',
+      columns: {
+        session: 'Sesión',
+        fps: 'FPS promedio',
+        low: 'FPS 1% más bajo',
+        slowest: 'Fotograma más lento',
+        memory: 'Memoria máxima',
+        join: 'Tiempo de entrada',
+        tick: 'Tick del servidor',
+      },
+      length: (hours, minutes) =>
+        hours === 0
+          ? minutes === 0
+            ? 'menos de 1 min'
+            : `${minutes} min`
+          : `${hours} h ${minutes} min`,
+      running: 'En curso',
+      stopped: (place) => `Se detuvo ${place}, sin cerrarse normalmente`,
+      stoppedUnknown: 'Se detuvo sin cerrarse normalmente',
+      ms: (ms) => `${ms} ms`,
+      seconds: (seconds) => `${seconds} s`,
+      gbOf: (used, max) => `${used} de ${max} GB`,
+      none: 'sin datos',
+    },
   },
 
   server: {

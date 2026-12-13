@@ -1,0 +1,179 @@
+import { useEffect, useState } from 'react';
+import styles from './Performance.module.css';
+import { getSessions } from '../../api.ts';
+import { TextButton } from '../../design/Button.tsx';
+import { Panel } from '../../design/Panel.tsx';
+import { Status } from '../../design/Status.tsx';
+import { decimal, gbNumber } from '../../format.ts';
+import { useTexts } from '../../texts/index.tsx';
+import type { Texts } from '../../texts/en.ts';
+import { placeText } from '../../texts/place.ts';
+import { whenText } from '../../texts/time.ts';
+import { useRequest } from '../../useRequest.ts';
+import type { GameSession, SessionWorld } from '../../../shared/types.ts';
+
+/** The sessions are read again this often: a running session's figures change, and a new one may start. */
+const READ_EVERY_MS = 10_000;
+const MB = 1024 ** 2;
+
+/** The game sessions the pack's CosmioCraft mod recorded, newest first, with their figures side by side. */
+export function SessionsView() {
+  const t = useTexts();
+  const request = useRequest(getSessions);
+  const { reload } = request;
+  const state = request.value;
+
+  useEffect(() => {
+    const timer = setInterval(reload, READ_EVERY_MS);
+    return () => {
+      clearInterval(timer);
+    };
+  }, [reload]);
+
+  if (state === undefined) {
+    return (
+      <div className={styles.stack}>
+        {request.status === 'failed' ? (
+          <>
+            <Status tone="danger">{t.performance.sessions.failed}</Status>
+            <div>
+              <TextButton onClick={reload}>{t.performance.tryAgain}</TextButton>
+            </div>
+          </>
+        ) : (
+          <Status tone="idle">{t.performance.loading}</Status>
+        )}
+      </div>
+    );
+  }
+
+  if (state.state === 'not-installed') {
+    return (
+      <div className={styles.stack}>
+        <Status tone="idle">{t.performance.notInstalled}</Status>
+      </div>
+    );
+  }
+
+  return (
+    <div className={styles.sessions}>
+      <SessionList sessions={state.sessions} />
+    </div>
+  );
+}
+
+function SessionList({ sessions }: { sessions: GameSession[] }) {
+  const t = useTexts();
+  const [now] = useState(() => Date.now());
+  const s = t.performance.sessions;
+  return (
+    <Panel
+      title={s.title}
+      count={sessions.length === 0 ? undefined : sessions.length}
+      size="grow"
+      flush
+    >
+      {sessions.length === 0 ? (
+        <p className="panel-empty">{s.empty}</p>
+      ) : (
+        <>
+          <p className="panel-note">{s.note}</p>
+          <table className={styles.sessionTable}>
+            <thead>
+              <tr>
+                <th scope="col">{s.columns.session}</th>
+                <th scope="col">{s.columns.fps}</th>
+                <th scope="col">{s.columns.low}</th>
+                <th scope="col">{s.columns.slowest}</th>
+                <th scope="col">{s.columns.memory}</th>
+                <th scope="col">{s.columns.join}</th>
+                <th scope="col">{s.columns.tick}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {sessions.map((session) => (
+                <SessionRow key={session.id} session={session} now={now} />
+              ))}
+            </tbody>
+          </table>
+        </>
+      )}
+    </Panel>
+  );
+}
+
+function SessionRow({ session, now }: { session: GameSession; now: number }) {
+  const t = useTexts();
+  const s = t.performance.sessions;
+  // The mod writes the file every 60 s while the game runs.
+  const end = session.updated ?? session.started;
+  const minutes = Math.max(0, Math.floor((end - session.started) / 60_000));
+  const facts = [
+    s.length(Math.floor(minutes / 60), minutes % 60),
+    ...(session.packVersion === null ? [] : [t.performance.pack(session.packVersion)]),
+  ].join(t.performance.separator);
+  const counted = session.frames !== null && session.frames.counted > 0 ? session.frames : null;
+  const world = joinedWorld(session.worlds);
+  const tick = tickWorld(session.worlds)?.serverTick ?? null;
+  const memory = session.memory;
+
+  return (
+    <tr>
+      <th scope="row" className={styles.sessionName}>
+        <span className={styles.sessionWhen}>{whenText(session.started, now, t)}</span>
+        <span className={styles.sessionFacts}>{facts}</span>
+        {session.end === 'running' && <Status tone="good">{s.running}</Status>}
+        {session.end === 'stopped' && <Status tone="warning">{stoppedText(t, session)}</Status>}
+      </th>
+      <Figure value={counted?.fpsAverage ?? null} show={(v) => String(Math.round(v))} />
+      <Figure value={counted?.fpsLow1 ?? null} show={(v) => String(Math.round(v))} />
+      <Figure value={counted?.msLongest ?? null} show={(v) => s.ms(String(Math.round(v)))} />
+      <Figure
+        value={memory?.heapUsedMbMax ?? null}
+        show={(v) => {
+          const max = memory?.heapMaxMb ?? null;
+          const used = gbNumber(t.locale, v * MB);
+          return max === null ? t.performance.gb(used) : s.gbOf(used, gbNumber(t.locale, max * MB));
+        }}
+      />
+      <Figure value={world?.joinMs ?? null} show={(v) => s.seconds(decimal(t.locale, v / 1000))} />
+      <Figure
+        value={tick !== null && tick.reports > 0 ? tick.msAverage : null}
+        show={(v) => s.ms(decimal(t.locale, v))}
+      />
+    </tr>
+  );
+}
+
+/** A figure in its column, or "none" when the session has none. */
+function Figure({ value, show }: { value: number | null; show: (value: number) => string }) {
+  const t = useTexts();
+  return value === null ? (
+    <td className={styles.sessionNone}>{t.performance.sessions.none}</td>
+  ) : (
+    <td className={styles.sessionFigure}>{show(value)}</td>
+  );
+}
+
+/** The world whose join time the list shows: the app's server first, else the first world joined. */
+function joinedWorld(worlds: readonly SessionWorld[]): SessionWorld | null {
+  const joined = worlds.filter((world) => world.joinMs !== null);
+  return joined.find((world) => world.appServer) ?? joined[0] ?? null;
+}
+
+/** The server whose tick the list shows: the one that reported the most. */
+function tickWorld(worlds: readonly SessionWorld[]): SessionWorld | null {
+  let best: SessionWorld | null = null;
+  for (const world of worlds) {
+    const reports = world.serverTick?.reports ?? 0;
+    if (reports > 0 && reports > (best?.serverTick?.reports ?? 0)) best = world;
+  }
+  return best;
+}
+
+function stoppedText(t: Texts, session: GameSession): string {
+  const place = session.stoppedAt;
+  return place === null
+    ? t.performance.sessions.stoppedUnknown
+    : t.performance.sessions.stopped(placeText(place, t));
+}

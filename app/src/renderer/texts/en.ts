@@ -159,6 +159,20 @@ export const en = {
     closed: 'Minecraft is closed',
     retryNow: 'Retry the change now.',
   },
+  /**
+   * Where the game was when it stopped, as the pack's CosmioCraft mod noted it, after "Stopped" (texts/place.ts
+   * picks one).
+   */
+  gamePlace: {
+    loading: 'while loading',
+    titleScreen: 'at the title screen or a menu',
+    joining: 'while joining a world',
+    joiningServer: (server: string) => `while joining ${server}`,
+    inWorld: 'in a world',
+    inServer: (server: string) => `in a world on ${server}`,
+    singleplayer: 'in a singleplayer world',
+    closed: 'after closing normally',
+  },
 
   /** Keys and mouse buttons, as the keys are labelled and the game's Controls screen names them. */
   keyNames: {
@@ -1100,6 +1114,39 @@ export const en = {
     earlier: 'Earlier checks',
     show: 'Show',
     back: 'Back',
+    view: 'Show',
+    views: { sessions: 'Game sessions', check: 'Performance check' },
+    /** The sessions the pack's CosmioCraft mod records in the game folder. */
+    sessions: {
+      failed: 'The game sessions could not be read.',
+      title: 'Recent sessions',
+      note: 'Frame figures count only the time in a world with the game window in focus and no menu open. Memory is the Java heap.',
+      empty:
+        "No game sessions recorded yet. The pack's CosmioCraft mod records each session from game start to exit.",
+      columns: {
+        session: 'Session',
+        fps: 'Average FPS',
+        low: '1% low FPS',
+        slowest: 'Slowest frame',
+        memory: 'Memory peak',
+        join: 'Join time',
+        tick: 'Server tick',
+      },
+      /** A session's length: under a minute, minutes, or hours and minutes. */
+      length: (hours: number, minutes: number) =>
+        hours === 0
+          ? minutes === 0
+            ? 'under 1 min'
+            : `${minutes} min`
+          : `${hours} h ${minutes} min`,
+      running: 'Running now',
+      stopped: (place: string) => `Stopped ${place}, without closing normally`,
+      stoppedUnknown: 'Stopped without closing normally',
+      ms: (ms: string) => `${ms} ms`,
+      seconds: (seconds: string) => `${seconds} s`,
+      gbOf: (used: string, max: string) => `${used} of ${max} GB`,
+      none: 'none',
+    },
   },
 
   server: {
