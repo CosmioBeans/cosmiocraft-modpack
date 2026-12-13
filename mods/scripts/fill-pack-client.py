@@ -8,6 +8,9 @@ gradlew -Pbinary_minecraft=true :cosmiocraft:runClientPack.
   optional extras and the included entries that come with them (whose requires names a chosen extra). Jars come from
   the pack's downloads folder (tools/check-mods.py there fills it). --without leaves entries out, to find which mod
   causes something.
+- shaderpacks/, tacz/: the shader packs and gun packs of the same set. As in the app, a file the pack doesn't list
+  stays (the player's own, and what mods make there, such as Euphoria Patches' patched copies); a pack file that
+  isn't in the set any more goes.
 - options.txt: the pack's key layout (key_<name>:<key>[:<MODIFIER>]) and options version; other lines stay.
 - config/: the client values of pack/settings.json, written into their TOML, JSON and plain files (made when
   missing). A JSON file is written again with two spaces per level, so its spacing can change; its values don't.
@@ -26,6 +29,8 @@ import zipfile
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RUN = os.path.join(REPO, "cosmiocraft", "run", "pack-client")
 GAMETEST = b"net/neoforged/neoforge/gametest/GameTestHolder"
+# The folder each kind of pack file goes in, and its ending, as tools/check-mods.py in the pack has them.
+FOLDERS = {"mod": ("mods", ".jar"), "shaderpack": ("shaderpacks", ".zip"), "gunpack": ("tacz", ".zip")}
 
 
 def parse_args():
@@ -47,7 +52,7 @@ def player_set(mods, extras):
     optional = {m["slug"] for m in mods if m["status"] == "optional"}
     chosen = []
     for m in mods:
-        if m.get("type", "mod") != "mod" or m["side"] not in ("client", "both"):
+        if m["side"] not in ("client", "both"):
             continue
         if m["status"] == "optional" and m["slug"] in extras:
             chosen.append(m)
@@ -103,6 +108,28 @@ def write_mods(pack, chosen):
                         zout.writestr(item, zin.read(item.filename))
             stripped.append(f"{slug} ({', '.join(os.path.basename(t)[:-6] for t in tests)})")
     print(f"mods: {len(sources)} jars; GameTest classes left out of: {', '.join(stripped) or 'none'}")
+
+
+def write_pack_files(pack, mods, chosen):
+    for kind in ("shaderpack", "gunpack"):
+        name, _ = FOLDERS[kind]
+        folder = os.path.join(RUN, name)
+        wanted = {m["filename"] for m in chosen if m.get("type") == kind}
+        listed = {m["filename"] for m in mods if m.get("type") == kind}
+        if not wanted and not os.path.isdir(folder):
+            continue
+        os.makedirs(folder, exist_ok=True)
+        for present in os.listdir(folder):
+            if present in listed and present not in wanted:
+                os.remove(os.path.join(folder, present))
+        for filename in sorted(wanted):
+            src = os.path.join(pack, "downloads", filename)
+            if not os.path.isfile(src):
+                sys.exit(f"missing {src}: run tools/check-mods.py in the pack first")
+            dest = os.path.join(folder, filename)
+            if not os.path.isfile(dest) or os.path.getsize(dest) != os.path.getsize(src):
+                shutil.copy2(src, dest)
+        print(f"{name}: {len(wanted)} files")
 
 
 def write_options(keybinds):
@@ -194,7 +221,9 @@ def main():
     if unknown:
         sys.exit(f"not in pack/mods.json: {', '.join(sorted(unknown))}")
     os.makedirs(RUN, exist_ok=True)
-    write_mods(pack, [m for m in player_set(mods, options["extras"]) if m["slug"] not in options["without"]])
+    chosen = [m for m in player_set(mods, options["extras"]) if m["slug"] not in options["without"]]
+    write_mods(pack, [m for m in chosen if m.get("type", "mod") == "mod"])
+    write_pack_files(pack, mods, chosen)
     write_options(load("keybinds.json"))
     write_settings(load("settings.json"))
     target = os.path.join(RUN, "cosmiocraft-dev-steps.txt")
