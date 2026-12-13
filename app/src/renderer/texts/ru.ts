@@ -24,7 +24,7 @@
 //   pages, used word for word inside sentences as «Главная», «Управление», «Дополнения и графика»,
 //   «Настройки», «Помощь»; the tool «Проверить и восстановить» has that one name as heading and button.
 //   Counts: whole sentences per one/few/many form; "Файлы: 3 из 10" style where a sentence gets awkward.
-import type { Texts } from './en.ts';
+import type { Texts, Translation } from './en.ts';
 
 const rules = new Intl.PluralRules('ru');
 /** The form for n: one (1, 21), few (2-4, 22), many (0, 5-20, 25). */
@@ -43,7 +43,7 @@ const launcher: Texts['launcher'] = {
   other: 'лаунчер',
 };
 
-export const ru: Texts = {
+export const ru: Translation = {
   languageName: 'Русский',
   locale: 'ru',
   startFailed: 'Не удалось запустить CosmioCraft. Нужно закрыть приложение и открыть его снова.',
@@ -147,6 +147,7 @@ export const ru: Texts = {
       uninstall: 'Удаление сборки',
       cleanup: 'Очистка старых файлов',
       settings: 'Сохранение изменения в игре',
+      check: 'Проверка файлов сборки',
     },
     withPercent: (name, percent) => `${name}, ${percent}\u00a0%`,
     closeStops: (job) => `${job}. Если закрыть приложение сейчас, операция прервётся.`,
@@ -297,14 +298,29 @@ export const ru: Texts = {
     offline: 'GitHub недоступен; возможно, вышла новая версия сборки.',
     noRelease: 'На GitHub пока нет выпусков сборки.',
     whatsNew: (version) => `Изменения в версии ${version}`,
-    moreChanges: (n) =>
-      plural(
-        n,
-        `Ещё ${n} изменение на странице выпуска`,
-        `Ещё ${n} изменения на странице выпуска`,
-        `Ещё ${n} изменений на странице выпуска`,
-      ),
     allReleases: 'Все выпуски',
+    serverTitle: 'На сервере другая версия',
+    serverLead: (server, installed) =>
+      `На сервере CosmioCraft ${server}, а на этом компьютере ${installed}. Сервер может не пустить с другой версией.`,
+    versions: { installed: 'Установлена', newest: 'Новейший выпуск', server: 'Сервер' },
+    installVersion: (version) => `Установить ${version}`,
+    serverReason: (version) => `На сервере ${version}.`,
+    serverNotPublished: (version) =>
+      `Сервер сообщает о CosmioCraft ${version}, но такой выпуск не опубликован, поэтому ничего не устанавливается.`,
+    back: (version) => `Вернуться к ${version}`,
+    backReason: (version) => `Версия ${version} стояла до последнего обновления.`,
+    cancel: 'Отмена',
+    changes: {
+      heading: (from, to) => `С ${from} на ${to}`,
+      added: (names) => `Добавленные моды: ${list(names)}`,
+      removed: (names) => `Удалённые моды: ${list(names)}`,
+      updated: (names) => `Обновлённые моды: ${list(names)}`,
+      chaptersAdded: (titles) => `Новые главы заданий: ${list(titles)}`,
+      chaptersRemoved: (titles) => `Удалённые главы заданий: ${list(titles)}`,
+      keysAdded: (labels) => `Новые клавиши: ${list(labels)}`,
+      more: (n) => `ещё ${n}`,
+      none: 'Моды, главы заданий и клавиши остаются прежними.',
+    },
   },
 
   controls: {
@@ -444,6 +460,36 @@ export const ru: Texts = {
         `${n} мод не из сборки оставлен на месте.`,
         `${n} мода не из сборки оставлены на месте.`,
         `${n} модов не из сборки оставлены на месте.`,
+      ),
+    check: {
+      allMatch: (n, version) =>
+        plural(
+          n,
+          `${n} файл сборки совпадает с CosmioCraft ${version}.`,
+          `Все ${n} файла сборки совпадают с CosmioCraft ${version}.`,
+          `Все ${n} файлов сборки совпадают с CosmioCraft ${version}.`,
+        ),
+      differ: (n, version) =>
+        plural(
+          n,
+          `${n} отличие от CosmioCraft ${version}:`,
+          `${n} отличия от CosmioCraft ${version}:`,
+          `${n} отличий от CosmioCraft ${version}:`,
+        ),
+      missing: 'Отсутствует',
+      changed: 'Изменён: повреждён или другая сборка',
+      disabled: 'Отключён',
+      extra: 'Не из сборки',
+      neoForgeOther: (found, needed) => `Версия ${found}; сборке нужна ${needed}`,
+      neoForgeMissing: (needed) => `Версия ${needed} не установлена`,
+      more: (n) => `и ещё ${n}`,
+    },
+    movedAdded: (n, folder) =>
+      plural(
+        n,
+        `${n} мод не из сборки перемещён в backups/${folder} в папке игры.`,
+        `${n} мода не из сборки перемещены в backups/${folder} в папке игры.`,
+        `${n} модов не из сборки перемещены в backups/${folder} в папке игры.`,
       ),
   },
 
@@ -785,7 +831,13 @@ export const ru: Texts = {
       heading: 'Проверить и восстановить',
       about:
         'Проверяет все файлы сборки и установку в лаунчере и восстанавливает всё отсутствующее или повреждённое.',
-      start: 'Проверить и восстановить',
+      check: 'Проверить файлы',
+      checking: 'Проверка файлов',
+      restore: 'Восстановить файлы сборки',
+      restoreNote:
+        'Отсутствующие и изменённые файлы будут скачаны заново. Моды не из сборки будут перемещены в папку резервных копий внутри папки игры.',
+      neoForgeElsewhere:
+        'NeoForge выбирается в настройках экземпляра в лаунчере: там нужно выбрать версию, которая нужна сборке.',
     },
     report: {
       heading: 'Отчёт о проблеме',
@@ -1080,5 +1132,8 @@ export const ru: Texts = {
       refused: 'Не в сети. Хост доступен, но сервер не запущен.',
       'bad-reply': 'По этому адресу что-то отвечает, но не как сервер Minecraft.',
     },
+    maintenance: 'Идут технические работы. До их окончания войти может не получиться.',
+    restart: (when) => `Плановый перезапуск: ${when}`,
+    day: (day) => `День ${day} в мире`,
   },
 };

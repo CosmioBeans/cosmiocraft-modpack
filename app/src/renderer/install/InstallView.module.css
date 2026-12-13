@@ -55,3 +55,42 @@
   align-items: center;
   gap: 12px 20px;
 }
+
+/* The file check: its sentence, then each file that differs with how, a line between them. */
+.check {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.fileList {
+  max-height: 260px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  border-block: 1px solid var(--row-line);
+  list-style: none;
+}
+
+.fileList li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 16px;
+  padding: 6px 0;
+}
+
+.fileList li + li {
+  border-top: 1px solid var(--row-line);
+}
+
+.fileName {
+  min-width: 0;
+  font: 500 var(--size-note)/1.5 var(--font-mono);
+  overflow-wrap: anywhere;
+}
+
+.fileState {
+  color: var(--text-2);
+  font-size: var(--size-detail);
+}

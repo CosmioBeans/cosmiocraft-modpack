@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { checkDiffers, FileCheckResult } from './FileCheckResult.tsx';
 import styles from './InstallView.module.css';
 import type { Install } from './useInstall.ts';
 import { stopTask } from '../api.ts';
@@ -139,8 +140,15 @@ function Done({
         {text}
       </Status>
       {summary.theirs > 0 && <p>{t.install.theirs(summary.theirs)}</p>}
+      {summary.movedAdded > 0 && summary.addedTo !== null && (
+        <p>{t.install.movedAdded(summary.movedAdded, summary.addedTo)}</p>
+      )}
       {summary.removedBackups.length > 0 && (
         <p>{t.install.removedBackups[platform](summary.removedBackups)}</p>
+      )}
+      {/* A repair that found everything right already said so. */}
+      {!extrasOnly && (summary.kind !== 'repair' || checkDiffers(summary.check)) && (
+        <FileCheckResult check={summary.check} />
       )}
     </>
   );

@@ -134,6 +134,7 @@ export const es: Texts = {
       uninstall: 'Desinstalando el pack',
       cleanup: 'Limpiando archivos viejos',
       settings: 'Guardando un cambio en el juego',
+      check: 'Revisando los archivos del pack',
     },
     withPercent: (name, percent) => `${name}, ${percent}\u00a0%`,
     closeStops: (job) => `${job}. Si cerrás la app ahora, se detiene.`,
@@ -283,13 +284,31 @@ export const es: Texts = {
     offline: 'No se puede acceder a GitHub; puede haber un pack más reciente.',
     noRelease: 'Todavía no hay versiones del pack en GitHub.',
     whatsNew: (version) => `Cambios en ${version}`,
-    moreChanges: (n) =>
-      plural(
-        n,
-        '1 cambio más en la página de la versión',
-        `${n} cambios más en la página de la versión`,
-      ),
     allReleases: 'Todas las versiones',
+    releasePage: 'Página de la versión',
+    noNotes: 'Esta versión no tiene notas.',
+    serverTitle: 'El servidor usa otra versión',
+    serverLead: (server, installed) =>
+      `El servidor usa CosmioCraft ${server}; esta computadora tiene ${installed}. El servidor puede rechazar una versión distinta.`,
+    versions: { installed: 'Instalada', newest: 'Versión más reciente', server: 'Servidor' },
+    installVersion: (version) => `Instalar ${version}`,
+    serverReason: (version) => `El servidor usa ${version}.`,
+    serverNotPublished: (version) =>
+      `El servidor indica CosmioCraft ${version}, que no es una versión publicada, así que no se instala nada para ella.`,
+    back: (version) => `Volver a ${version}`,
+    backReason: (version) => `${version} es la versión anterior a la última actualización.`,
+    cancel: 'Cancelar',
+    changes: {
+      heading: (from, to) => `De ${from} a ${to}`,
+      added: (names) => `Mods nuevos: ${list(names)}`,
+      removed: (names) => `Mods quitados: ${list(names)}`,
+      updated: (names) => `Mods actualizados: ${list(names)}`,
+      chaptersAdded: (titles) => `Capítulos de misiones nuevos: ${list(titles)}`,
+      chaptersRemoved: (titles) => `Capítulos de misiones quitados: ${list(titles)}`,
+      keysAdded: (labels) => `Teclas nuevas: ${list(labels)}`,
+      more: (n) => `${n} más`,
+      none: 'Los mods, los capítulos de misiones y las teclas no cambian.',
+    },
   },
 
   controls: {
@@ -420,6 +439,33 @@ export const es: Texts = {
         n,
         '1 mod que no forma parte del pack quedó en su lugar.',
         `${n} mods que no forman parte del pack quedaron en su lugar.`,
+      ),
+    check: {
+      allMatch: (n, version) =>
+        plural(
+          n,
+          `El archivo del pack coincide con CosmioCraft ${version}.`,
+          `Los ${n} archivos del pack coinciden con CosmioCraft ${version}.`,
+        ),
+      differ: (n, version) =>
+        plural(
+          n,
+          `1 diferencia con CosmioCraft ${version}:`,
+          `${n} diferencias con CosmioCraft ${version}:`,
+        ),
+      missing: 'Falta',
+      changed: 'Modificado: dañado o de otra compilación',
+      disabled: 'Desactivado',
+      extra: 'No es parte del pack',
+      neoForgeOther: (found, needed) => `Versión ${found}; el pack necesita ${needed}`,
+      neoForgeMissing: (needed) => `La versión ${needed} no está instalada`,
+      more: (n) => `y ${n} más`,
+    },
+    movedAdded: (n, folder) =>
+      plural(
+        n,
+        `1 mod que no forma parte del pack se movió a backups/${folder} en la carpeta del juego.`,
+        `${n} mods que no forman parte del pack se movieron a backups/${folder} en la carpeta del juego.`,
       ),
   },
 
@@ -746,11 +792,62 @@ export const es: Texts = {
     tools: 'Herramientas',
     repairHint:
       'Revisar y reparar, acá abajo, restaura cualquier archivo del pack que falte o esté dañado.',
+    rule: {
+      jars: 'Archivos',
+      moveJars: (n) =>
+        plural(
+          n,
+          'Mover a una carpeta de respaldo',
+          `Mover ${n} archivos a una carpeta de respaldo`,
+        ),
+      shadersOff: 'Apagar los shaders',
+      shadersAreOff: 'Los shaders están apagados.',
+      moved: (n, folder) =>
+        plural(
+          n,
+          `1 archivo movido a backups/${folder} en la carpeta del juego.`,
+          `${n} archivos movidos a backups/${folder} en la carpeta del juego.`,
+        ),
+      restored: 'Los archivos del pack están restaurados.',
+      undo: 'Deshacer',
+      undone: 'El cambio se deshizo.',
+    },
+    upload: {
+      heading: 'Subir log',
+      about:
+        'Limpia el log del juego y lo muestra antes de enviar nada. Se quitan los nombres de jugadores, la carpeta del usuario, las direcciones, los tokens y los ids de sesión.',
+      prepare: 'Limpiar log',
+      cleaning: 'Limpiando el log',
+      none: 'Todavía no hay log del juego: el juego no se abrió con el pack.',
+      notice:
+        'Al enviarlo, este texto se sube a mclo.gs, un servicio externo, y se crea un enlace que puede abrir cualquiera que lo tenga.',
+      preview: (file) => `${file} limpio`,
+      lines: (n) => plural(n, '1 línea.', `${n} líneas.`),
+      linesCut: (n) =>
+        `${n} líneas. El log es más largo de lo que guarda mclo.gs; se incluyen el principio y el final.`,
+      send: 'Enviar a mclo.gs',
+      sending: 'Enviando',
+      cancel: 'Cancelar',
+      sent: 'Log subido.',
+      sentNote: 'El enlace abre el log en mclo.gs. Cualquiera que tenga el enlace puede leerlo.',
+    },
+    startTime: {
+      last: (seconds, version) => `Último inicio: ${seconds} s (versión ${version}).`,
+      lastNoVersion: (seconds) => `Último inicio: ${seconds} s.`,
+      previous: (seconds, version) => `Versión ${version}: ${seconds} s.`,
+      none: 'Tiempo de inicio: no figura en los logs del juego.',
+    },
     repair: {
       heading: 'Revisar y reparar',
       about:
         'Verifica cada archivo del pack y la instalación del launcher, y restaura lo que falte o esté dañado.',
-      start: 'Revisar y reparar',
+      check: 'Revisar archivos',
+      checking: 'Revisando archivos',
+      restore: 'Restaurar los archivos del pack',
+      restoreNote:
+        'Los archivos que faltan o están modificados se vuelven a descargar. Los mods que no forman parte del pack se mueven a una carpeta de respaldo dentro de la carpeta del juego.',
+      neoForgeElsewhere:
+        'NeoForge se elige en la configuración de la instancia del launcher: ahí se elige la versión que necesita el pack.',
     },
     report: {
       heading: 'Informe de problemas',
@@ -1040,6 +1137,23 @@ export const es: Texts = {
       'no-answer': 'Sin respuesta. El servidor puede estar reiniciándose.',
       refused: 'Sin conexión. El host responde, pero el servidor no está en ejecución.',
       'bad-reply': 'La dirección respondió, pero no como un servidor de Minecraft.',
+    },
+    maintenance: 'En mantenimiento. Puede que no se pueda entrar hasta que termine.',
+    restart: (when) => `Reinicio previsto: ${when}`,
+    day: (day) => `Día ${day} en el mundo`,
+    voice: {
+      checking: 'Chat de voz: comprobando',
+      failed: 'Chat de voz: no se pudo leer la configuración.',
+      notInstalled: 'Chat de voz: Simple Voice Chat no está instalado.',
+      disabled: 'Chat de voz: desactivado en su configuración.',
+      connected: 'Chat de voz: conectado en la última partida.',
+      noAnswer: 'Chat de voz: el servidor no respondió en la última partida.',
+      noAnswerHint:
+        'Suele indicar que el puerto UDP de voz del servidor está cerrado. Solo el operador del servidor puede abrirlo.',
+      notTried: 'Chat de voz: sin conexión en la última partida.',
+      pushToTalk: (key) => `Pulsar para hablar: ${key}`,
+      noKey: 'Pulsar para hablar: sin tecla asignada',
+      voiceActivated: 'Activado por voz',
     },
   },
 };

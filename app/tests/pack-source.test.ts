@@ -168,6 +168,7 @@ describe('the pack source', () => {
     expect(data.release.version).toBe('1.1.0');
     expect(downloads).toEqual([`${DOWNLOADS}/v1.1.0/CosmioCraft-1.1.0.zip`]);
     expect((await readdir(join(cache, '1.1.0'))).sort()).toEqual([
+      'crash-rules.json',
       'keybinds.json',
       'mods.json',
       'quests.json',

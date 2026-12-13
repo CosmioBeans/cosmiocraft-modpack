@@ -10,7 +10,8 @@ and x.y.z is VERSION; a dev build skips an "## [Unreleased]" section above it. T
 server updaters look for releases) comes from --repository, else $GITHUB_REPOSITORY (set in GitHub Actions), else the
 git remote "origin".
 
-It checks pack/ (mods.json, keybinds.json, settings.json), builds the quest book, and writes to dist/:
+It checks pack/ (mods.json, keybinds.json, settings.json, crash-rules.toml), builds the quest book, and writes to
+dist/:
 
     <Name>-<VERSION>.zip       for Windows: the pack data the CosmioCraft app reads, and the Windows server installer
     <Name>-<VERSION>.tar.gz    the same files, for Linux and macOS servers (scripts keep their execute bit)
@@ -25,6 +26,8 @@ Both archives hold one folder, <Name>/:
                 JDK leaves it out)
     pack/       mods.json, keybinds.json, settings.json, server.properties, and, made here:
                 release.json / release.env   name, version, repository, Minecraft, NeoForge and Java versions
+                crash-rules.json             pack/crash-rules.toml, for the app's Help page (checked by
+                                             tools/check-crash-rules.py; older apps ignore the file)
                 server-mods.tsv              the server's mods: file, SHA-512, size, URL, name
                 server-settings.tsv          settings.json's "server" list, for the server's mod config files:
                                              file, section, key, value, why (empty when there are none)
@@ -435,6 +438,8 @@ def main():
     keybinds = read_json("pack", "keybinds.json")
     settings = read_json("pack", "settings.json")
     problems = check_pack(manifest, keybinds, settings)
+    crash_rules, rule_problems = load_module("check_crash_rules", "check-crash-rules.py").check()
+    problems += rule_problems
     if problems:
         sys.exit("Not building; pack/ has problems:\n  " + "\n  ".join(problems))
 
@@ -447,6 +452,8 @@ def main():
     os.makedirs(stage)
     try:
         name, files, server_mods = build_folder(version, repo, manifest, keybinds, settings, stage)
+        rules = load_module("check_crash_rules", "check-crash-rules.py").release_json(crash_rules)
+        files["pack/crash-rules.json"] = (json.dumps(rules, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
         mtime = int(os.environ.get("SOURCE_DATE_EPOCH", time.time()))
         zpath, tpath = write_archives(name, version, files, mtime)
     finally:

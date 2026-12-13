@@ -4,7 +4,10 @@
 // to the folder the game runs in). The answer is codes and facts; the Help page words them.
 import { open, readdir, stat, type FileHandle } from 'node:fs/promises';
 import { join } from 'node:path';
+import { matchCrashRules, type CrashRule } from './crash-rules.ts';
 import { redactSecrets } from './redact.ts';
+import { listModFiles } from '../install/plan.ts';
+import { readInstallerState } from '../pack/installed.ts';
 import type {
   CrashCause,
   CrashFileKind,
@@ -55,7 +58,44 @@ const EXCERPT_LINES = 12;
 const EXCERPT_LINE_CHARS = 200;
 
 /** What happened to the last game played from this folder. Only crashes after the last normal close count. */
-export async function lastGame(gameDir: string, now: number = Date.now()): Promise<LastGame> {
+export async function lastGame(
+  gameDir: string,
+  now: number = Date.now(),
+  rules: readonly CrashRule[] = [],
+): Promise<LastGame> {
+  const game = await findLastGame(gameDir, now);
+  if (game.state !== 'crashed' || rules.length === 0) return game;
+  const report = game.fileKind === 'log' ? '' : await readCrashText(game.file);
+  const log = (await readGameLog(gameDir))?.text ?? '';
+  const facts = {
+    text: `${report}
+${log}`,
+    ...(await modsFacts(gameDir)),
+  };
+  return { ...game, rule: matchCrashRules(rules, facts) };
+}
+
+/** The jars in mods/ the app didn't install, and the ones it installed that are gone (or turned off). */
+async function modsFacts(
+  gameDir: string,
+): Promise<{ addedJars: string[]; missingPinnedJars: string[] }> {
+  const state = await readInstallerState(gameDir);
+  const files = await listModFiles(gameDir).catch(() => []);
+  const present = new Set(files.map((f) => f.toLowerCase()));
+  const pinned = new Set((state?.installed ?? []).map((f) => f.toLowerCase()));
+  return {
+    addedJars: files.filter(
+      (f) => f.toLowerCase().endsWith('.jar') && !pinned.has(f.toLowerCase()),
+    ),
+    missingPinnedJars: (state?.installed ?? []).filter((f) => !present.has(f.toLowerCase())),
+  };
+}
+
+async function readCrashText(path: string): Promise<string> {
+  return (await readHeadAndTail(path, CRASH_FILE_BYTES, 0))?.text ?? '';
+}
+
+async function findLastGame(gameDir: string, now: number): Promise<LastGame> {
   const [files, log] = await Promise.all([listCrashFiles(gameDir), readGameLog(gameDir)]);
   if (log === null) {
     const newest = files[0];
@@ -82,7 +122,15 @@ export async function lastGame(gameDir: string, now: number = Date.now()): Promi
 
   if (facts.crashed || facts.failedLoading || facts.outOfMemory) {
     const { cause, excerpt } = explainCrash({ log: log.text });
-    return { state: 'crashed', at: log.mtime, file: log.path, fileKind: 'log', cause, excerpt };
+    return {
+      state: 'crashed',
+      at: log.mtime,
+      file: log.path,
+      fileKind: 'log',
+      cause,
+      excerpt,
+      rule: null,
+    };
   }
   return {
     state: 'unknown',
@@ -93,12 +141,20 @@ export async function lastGame(gameDir: string, now: number = Date.now()): Promi
 }
 
 async function crashedWith(file: CrashFile, log: string | null): Promise<LastGame> {
-  const text = (await readHeadAndTail(file.path, CRASH_FILE_BYTES, 0))?.text ?? '';
+  const text = await readCrashText(file.path);
   const { cause, excerpt } = explainCrash({
     ...(file.kind === 'crash-report' ? { report: text } : { jvm: text }),
     ...(log === null ? {} : { log }),
   });
-  return { state: 'crashed', at: file.mtime, file: file.path, fileKind: file.kind, cause, excerpt };
+  return {
+    state: 'crashed',
+    at: file.mtime,
+    file: file.path,
+    fileKind: file.kind,
+    cause,
+    excerpt,
+    rule: null,
+  };
 }
 
 /** Crash reports and Java crash files in a game folder, newest first. */

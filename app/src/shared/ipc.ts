@@ -1,12 +1,17 @@
 // The fixed list of requests the screens can send to the core, with what each takes and answers. The preload
 // passes on only these, and the main process checks every argument again: the screens are never trusted.
 import type {
+  CleanedLogView,
+  VoiceChatView,
+  CrashFix,
+  CrashFixDone,
   AppInfo,
   CheckLength,
   CheckStart,
   CleanupResult,
   ControlsState,
   ExtrasState,
+  FileCheckView,
   GraphicsLevel,
   GraphicsState,
   GuideState,
@@ -20,11 +25,13 @@ import type {
   LeftoverView,
   MemoryInfo,
   Outcome,
+  PackChanges,
   PackStatus,
   PerformanceCheck,
   PerformanceState,
   PickedFolder,
   ReinstallInfo,
+  ReleaseCheck,
   RunningTask,
   ReinstallSummary,
   SavedReport,
@@ -55,6 +62,10 @@ export interface Requests {
   /** null forgets the address. */
   'settings:set-server-address': { args: [address: string | null]; result: Settings };
   'pack:status': { args: []; result: PackStatus };
+  /** What changes from the installed version to another; null when either one's data can't be had. */
+  'pack:changes': { args: [version: string]; result: PackChanges | null };
+  /** Whether a pack version, such as the one the server runs, is a published release. */
+  'pack:release': { args: [version: string]; result: ReleaseCheck };
   'server:status': { args: []; result: ServerStatus };
   /** Opens a page from isAllowedLink in the player's browser. */
   'link:open': { args: [url: string]; result: undefined };
@@ -90,6 +101,8 @@ export interface Requests {
   'install:prepare': { args: [choice: InstallChoice]; result: Outcome<InstallPreview> };
   /** Runs the last prepared install, with the player's answers. Progress arrives as task:progress. */
   'install:run': { args: [answers: InstallAnswers]; result: Outcome<InstallSummary> };
+  /** Checks the game's files against the installed release's pinned list, changing nothing. */
+  'files:check': { args: []; result: Outcome<FileCheckView> };
   /** Stops the running job where it can still stop without leaving things half done. */
   'task:stop': { args: []; result: undefined };
   /** The job running now, or null. Changes arrive as task:state. */
@@ -122,6 +135,16 @@ export interface Requests {
   'graphics:set': { args: [level: GraphicsLevel]; result: Outcome<GraphicsState> };
   /** Sets the memory the launcher gives the game, in GB. */
   'memory:set': { args: [gb: number]; result: Outcome<MemoryInfo> };
+  /** Simple Voice Chat in the game folder; null when the pack isn't installed. */
+  'voice:get': { args: []; result: VoiceChatView | null };
+  /** The game log, cleaned, as log:upload would send it; null when there is none. */
+  'log:prepare': { args: []; result: Outcome<CleanedLogView | null> };
+  /** Sends the text log:prepare showed to mclo.gs, and answers with its link. */
+  'log:upload': { args: []; result: Outcome<{ url: string }> };
+  /** Applies the fix of the crash rule that matches the last crash, named by its id. */
+  'crash:fix': { args: [rule: string]; result: Outcome<CrashFixDone> };
+  /** Puts back what a crash fix (or, for 'restore-pinned', the last repair) changed, while the app is open. */
+  'crash:undo': { args: [fix: CrashFix]; result: Outcome<null> };
   /** The game folder's screenshots. The screens ask for each picture by its file name. */
   'shots:list': { args: []; result: ScreenshotsState };
   /** A small copy of a screenshot, as a data: address; null when it can't be read. */
@@ -170,6 +193,8 @@ const CHANNEL_SET: Record<Channel, true> = {
   'settings:set-language': true,
   'settings:set-server-address': true,
   'pack:status': true,
+  'pack:release': true,
+  'pack:changes': true,
   'server:status': true,
   'link:open': true,
   'keys:get': true,
@@ -188,6 +213,7 @@ const CHANNEL_SET: Record<Channel, true> = {
   'setup:use-existing': true,
   'install:prepare': true,
   'install:run': true,
+  'files:check': true,
   'task:stop': true,
   'task:current': true,
   'app:close': true,
@@ -201,6 +227,11 @@ const CHANNEL_SET: Record<Channel, true> = {
   'uninstall:run': true,
   'graphics:set': true,
   'memory:set': true,
+  'voice:get': true,
+  'log:prepare': true,
+  'log:upload': true,
+  'crash:fix': true,
+  'crash:undo': true,
   'shots:list': true,
   'shots:thumbnail': true,
   'shots:picture': true,

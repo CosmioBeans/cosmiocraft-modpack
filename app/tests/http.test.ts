@@ -428,3 +428,24 @@ describe('downloads', () => {
     ).rejects.toMatchObject({ problem: 'cancelled' });
   });
 });
+
+describe('sending a form', () => {
+  it('posts it once to an allowed site, and refuses any other', async () => {
+    const fetch = vi.fn<FetchLike>(() =>
+      Promise.resolve(new Response('{"success":true}', { status: 200 })),
+    );
+    const http = createHttp({ userAgent: 'x', fetch });
+    expect(await http.postForm('https://api.mclo.gs/1/log', { content: 'a b&c' })).toBe(
+      '{"success":true}',
+    );
+    const init = fetch.mock.calls[0]?.[1];
+    expect(init).toMatchObject({ method: 'POST', body: 'content=a+b%26c' });
+    expect(init?.headers).toMatchObject({ 'Content-Type': 'application/x-www-form-urlencoded' });
+    await expect(
+      http.postForm('https://example.com/upload', { content: 'x' }),
+    ).rejects.toMatchObject({
+      problem: 'not-allowed',
+    });
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+});

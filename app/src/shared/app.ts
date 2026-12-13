@@ -22,6 +22,8 @@ export const DRIVER_PAGES = {
 const LINK_PREFIXES = [
   `${REPOSITORY_PAGE}/`,
   'https://www.minecraft.net/',
+  // A log the player uploaded from Help (core/help/log-upload.ts).
+  'https://mclo.gs/',
   ...Object.values(DRIVER_PAGES),
 ];
 

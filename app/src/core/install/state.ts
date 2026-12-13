@@ -19,6 +19,8 @@ export interface InstallRecord {
   extras: readonly string[];
   /** Every extra the player has been asked about, by slug. */
   extrasOffered: readonly string[];
+  /** The version an update replaced; left out, the one the file has stays. */
+  previous?: string;
   now: Date;
 }
 
@@ -31,6 +33,7 @@ const KNOWN_FIELDS = new Set([
   'extras',
   'extras_offered',
   'defaults',
+  'previous',
 ]);
 
 /** "2026-12-05T13:04:05" in the computer's own time, as the earlier apps wrote it. */
@@ -55,6 +58,8 @@ export function recordInstall(before: JsonObject | null, record: InstallRecord):
   const wasInstall =
     before !== null && (Array.isArray(before.installed) || typeof before.installed === 'string');
   if (wasInstall && before.defaults !== undefined) next.defaults = before.defaults;
+  const previous = record.previous ?? (wasInstall ? before.previous : undefined);
+  if (typeof previous === 'string' && previous !== record.version) next.previous = previous;
   for (const [key, value] of Object.entries(before ?? {})) {
     if (!KNOWN_FIELDS.has(key)) next[key] = value;
   }

@@ -1,15 +1,18 @@
 import { useEffect, useState, type SubmitEvent } from 'react';
 import styles from './ServerPanel.module.css';
-import { getServerStatus, setServerAddress } from '../../api.ts';
+import { getServerStatus, getVoiceChat, setServerAddress } from '../../api.ts';
 import { useAppData } from '../../AppData.ts';
 import { Button, TextButton } from '../../design/Button.tsx';
 import { Marker, type MarkerTone } from '../../design/Marker.tsx';
 import { Panel } from '../../design/Panel.tsx';
 import { TextField } from '../../design/TextField.tsx';
 import { useTexts } from '../../texts/index.tsx';
-import { useRequest } from '../../useRequest.ts';
+import { bindingName } from '../../texts/keys.ts';
+import { whenText } from '../../texts/time.ts';
+import { useKeyboardLayout } from '../../useKeyboardLayout.ts';
+import { useRequest, type Request } from '../../useRequest.ts';
 import { parseServerAddress } from '../../../shared/server-address.ts';
-import type { ServerProblem } from '../../../shared/types.ts';
+import type { ServerProblem, ServerStatus, VoiceChatView } from '../../../shared/types.ts';
 
 /** How often the status is asked again while Home is open. */
 const RECHECK_MS = 60_000;
@@ -23,7 +26,21 @@ const PROBLEM_TONE: Record<ServerProblem, MarkerTone> = {
   refused: 'idle',
 };
 
-export function ServerPanel() {
+/** The server's status, asked again every minute while Home is open. */
+export function useServerStatus(address: string | null): Request<ServerStatus> {
+  const server = useRequest(getServerStatus, address);
+  const { reload } = server;
+  useEffect(() => {
+    if (address === null) return;
+    const timer = setInterval(reload, RECHECK_MS);
+    return () => {
+      clearInterval(timer);
+    };
+  }, [reload, address]);
+  return server;
+}
+
+export function ServerPanel({ server }: { server: Request<ServerStatus> }) {
   const t = useTexts();
   const { settings } = useAppData();
   const [editing, setEditing] = useState(false);
@@ -44,6 +61,7 @@ export function ServerPanel() {
           ) : (
             <ServerStatusView
               address={address}
+              server={server}
               onChange={() => {
                 setEditing(true);
               }}
@@ -114,17 +132,19 @@ export function AddressForm({ initial, canCancel, onDone }: AddressFormProps) {
   );
 }
 
-function ServerStatusView({ address, onChange }: { address: string; onChange: () => void }) {
+function ServerStatusView({
+  address,
+  server,
+  onChange,
+}: {
+  address: string;
+  server: Request<ServerStatus>;
+  onChange: () => void;
+}) {
   const t = useTexts();
-  const server = useRequest(getServerStatus, address);
   const { reload } = server;
-
-  useEffect(() => {
-    const timer = setInterval(reload, RECHECK_MS);
-    return () => {
-      clearInterval(timer);
-    };
-  }, [reload]);
+  // "Today" and a planned restart count from when the answer came.
+  const [now] = useState(() => Date.now());
 
   // An answer about an address the player has since changed doesn't count.
   const answer =
@@ -138,6 +158,9 @@ function ServerStatusView({ address, onChange }: { address: string; onChange: ()
   return (
     <>
       <div className={styles.addressRow}>
+        {answer?.state === 'online' && answer.icon !== null && (
+          <img className={styles.icon} src={answer.icon} width={32} height={32} alt="" />
+        )}
         <span className={styles.address}>{address}</span>
         <TextButton onClick={onChange}>{t.server.change}</TextButton>
       </div>
@@ -151,12 +174,19 @@ function ServerStatusView({ address, onChange }: { address: string; onChange: ()
       ) : answer.state === 'online' ? (
         <>
           <StatusLine tone="good" text={t.server.online(answer.playersOnline)} />
+          {answer.maintenance && <StatusLine tone="warning" text={t.server.maintenance} />}
+          {answer.restartAt !== null && answer.restartAt > now && (
+            <p>{t.server.restart(whenText(answer.restartAt, now, t))}</p>
+          )}
           <PlayerList names={answer.players} online={answer.playersOnline} />
+          {answer.day !== null && <p className={styles.day}>{t.server.day(answer.day)}</p>}
           {answer.motd !== '' && <p className={styles.motd}>{answer.motd}</p>}
         </>
       ) : (
         <StatusLine tone={PROBLEM_TONE[answer.problem]} text={t.server.problem[answer.problem]} />
       )}
+
+      <VoiceChatLine />
 
       {(answer !== null || server.status === 'failed') && (
         <div>
@@ -167,6 +197,43 @@ function ServerStatusView({ address, onChange }: { address: string; onChange: ()
       )}
     </>
   );
+}
+
+/** Simple Voice Chat as the app sees it in the game folder: on or off, the last connection, and the key. */
+function VoiceChatLine() {
+  const t = useTexts();
+  const v = t.server.voice;
+  const { language } = useAppData();
+  const layout = useKeyboardLayout();
+  const voice = useRequest(getVoiceChat);
+  if (voice.status === 'loading') return <StatusLine tone="idle" text={v.checking} />;
+  if (voice.status === 'failed') return <StatusLine tone="warning" text={v.failed} />;
+  const view = voice.value ?? null;
+  // Without the pack there is no game folder to look in.
+  if (view === null) return null;
+  if (!view.installed) return <StatusLine tone="idle" text={v.notInstalled} />;
+  if (view.disabled) return <StatusLine tone="idle" text={v.disabled} />;
+  const key =
+    view.activation === 'voice'
+      ? v.voiceActivated
+      : view.pushToTalk === null
+        ? v.noKey
+        : v.pushToTalk(bindingName(view.pushToTalk, '', language, layout));
+  return (
+    <div className={styles.voice}>
+      <StatusLine tone={voiceTone(view.last)} text={voiceText(v, view.last)} />
+      {view.last === 'no-answer' && <p className={styles.voiceNote}>{v.noAnswerHint}</p>}
+      <p className={styles.voiceNote}>{key}</p>
+    </div>
+  );
+}
+
+function voiceTone(last: VoiceChatView['last']): MarkerTone {
+  return last === 'connected' ? 'good' : last === 'no-answer' ? 'warning' : 'idle';
+}
+
+function voiceText(v: ReturnType<typeof useTexts>['server']['voice'], last: VoiceChatView['last']) {
+  return last === 'connected' ? v.connected : last === 'no-answer' ? v.noAnswer : v.notTried;
 }
 
 function StatusLine({ tone, text }: { tone: MarkerTone; text: string }) {

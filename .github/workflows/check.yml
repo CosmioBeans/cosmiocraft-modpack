@@ -30,6 +30,9 @@ jobs:
       - name: Quest book source
         run: python tools/build-quests.py --check
 
+      - name: Crash rules (the app's Help page)
+        run: python tools/check-crash-rules.py
+
       - name: Test release build (also checks CHANGELOG.md, and builds and tests the server dashboard)
         run: python tools/build-release.py dev --repository "$GITHUB_REPOSITORY"
 

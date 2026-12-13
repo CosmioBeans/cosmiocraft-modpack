@@ -1,6 +1,7 @@
 // The screens' only way to the computer: the requests in src/shared/ipc.ts, through the preload.
 import type { CosmioApi } from '../shared/ipc.ts';
 import type {
+  CrashFix,
   CheckLength,
   GraphicsLevel,
   PerformanceState,
@@ -25,6 +26,8 @@ export const setLanguage = (language: Language) =>
 export const setServerAddress = (address: string | null) =>
   window.cosmio.invoke('settings:set-server-address', address);
 export const getPackStatus = () => window.cosmio.invoke('pack:status');
+export const checkRelease = (version: string) => window.cosmio.invoke('pack:release', version);
+export const getPackChanges = (version: string) => window.cosmio.invoke('pack:changes', version);
 export const getServerStatus = () => window.cosmio.invoke('server:status');
 export const openLink = (url: string) => window.cosmio.invoke('link:open', url);
 export const getControls = () => window.cosmio.invoke('keys:get');
@@ -46,6 +49,7 @@ export const adoptExistingInstall = (gameDir: string) =>
 export const prepareInstall = (choice: InstallChoice) =>
   window.cosmio.invoke('install:prepare', choice);
 export const runInstall = (answers: InstallAnswers) => window.cosmio.invoke('install:run', answers);
+export const checkFiles = () => window.cosmio.invoke('files:check');
 export const stopTask = () => window.cosmio.invoke('task:stop');
 export const getRunningTask = () => window.cosmio.invoke('task:current');
 export const onTaskState = (listener: (task: RunningTask | null) => void) =>
@@ -94,3 +98,8 @@ export const onPerformance = (listener: (state: PerformanceState) => void) =>
   window.cosmio.on('performance:state', listener);
 export const getGuide = () => window.cosmio.invoke('guide:get');
 export const openModPage = (slug: string) => window.cosmio.invoke('guide:open-page', slug);
+export const fixCrash = (rule: string) => window.cosmio.invoke('crash:fix', rule);
+export const undoCrashFix = (fix: CrashFix) => window.cosmio.invoke('crash:undo', fix);
+export const prepareLog = () => window.cosmio.invoke('log:prepare');
+export const uploadLog = () => window.cosmio.invoke('log:upload');
+export const getVoiceChat = () => window.cosmio.invoke('voice:get');

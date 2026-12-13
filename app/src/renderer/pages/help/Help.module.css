@@ -52,6 +52,38 @@
   margin-top: 6px;
 }
 
+.ruleTitle {
+  font-weight: 700;
+}
+
+/* The jars a crash rule is about, as the file check lists files. */
+.ruleJars {
+  max-width: 36em;
+  max-height: 160px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  border-block: 1px solid var(--row-line);
+  list-style: none;
+}
+
+.ruleJars li {
+  padding: 6px 0;
+  font: 500 var(--size-note)/1.5 var(--font-mono);
+  overflow-wrap: anywhere;
+}
+
+.ruleJars li + li {
+  border-top: 1px solid var(--row-line);
+}
+
+.ruleDone {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+}
+
 .excerpt {
   display: flex;
   flex-direction: column;
@@ -97,7 +129,17 @@
 }
 
 .toolResult {
+  display: flex;
   flex: 1 1 100%;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.restore {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
 }
 
 .toolHeading {
@@ -172,4 +214,31 @@
   font-size: var(--size-body);
   line-height: 1.55;
   text-wrap: pretty;
+}
+
+/* The cleaned log before it is sent: the whole text, scrolling inside its frame. */
+.uploadNotice {
+  max-width: 44em;
+  line-height: 1.5;
+}
+
+.uploadPreview {
+  max-height: 320px;
+  margin: 0;
+  padding: 10px 12px;
+  overflow: auto;
+  border: 1px solid var(--row-line);
+  font: var(--size-detail)/1.5 var(--font-mono);
+  white-space: pre;
+}
+
+.uploadLink {
+  font-family: var(--font-mono);
+  overflow-wrap: anywhere;
+}
+
+.startTime {
+  margin-top: 14px;
+  color: var(--text-2);
+  font-size: var(--size-detail);
 }

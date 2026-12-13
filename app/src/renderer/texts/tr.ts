@@ -23,7 +23,7 @@
 //   Check and repair: “Kontrol et ve onar”, in quotes inside sentences; page names inside sentences are bare and
 //   followed by "sayfası" ("Yardım sayfasında"), except Ana sayfa, which takes its suffix directly ("Ana sayfadan").
 //   retry: Tekrar dene (button), "tekrar denenmeli" (sentence); select: seç; sign in: giriş yap
-import type { Texts } from './en.ts';
+import type { Texts, Translation } from './en.ts';
 
 const list = (names: string[]) => new Intl.ListFormat('tr', { type: 'conjunction' }).format(names);
 /** Whole megabytes, at least 1: a size the screen can't read shows as 1 MB, never as NaN. */
@@ -36,7 +36,7 @@ const launcher: Texts['launcher'] = {
   other: 'başlatıcı',
 };
 
-export const tr: Texts = {
+export const tr: Translation = {
   languageName: 'Türkçe',
   locale: 'tr',
   startFailed: 'CosmioCraft başlatılamadı. Uygulama kapatılıp yeniden açılmalı.',
@@ -136,6 +136,7 @@ export const tr: Texts = {
       uninstall: 'Paket kaldırılıyor',
       cleanup: 'Eski dosyalar temizleniyor',
       settings: 'Oyundaki bir değişiklik kaydediliyor',
+      check: 'Paket dosyaları kontrol ediliyor',
     },
     withPercent: (name, percent) => `${name}, %${percent}`,
     closeStops: (job) => `${job}. Uygulama şimdi kapatılırsa işlem durur.`,
@@ -284,8 +285,29 @@ export const tr: Texts = {
     offline: "GitHub'a ulaşılamıyor; daha yeni bir paket olabilir.",
     noRelease: "GitHub'da henüz paket sürümü yok.",
     whatsNew: (version) => `${version} sürümündeki değişiklikler`,
-    moreChanges: (n) => `Sürüm sayfasında ${n} değişiklik daha`,
     allReleases: 'Tüm sürümler',
+    serverTitle: 'Sunucu başka bir sürümde',
+    serverLead: (server, installed) =>
+      `Sunucu CosmioCraft ${server} kullanıyor; bu bilgisayarda ${installed} var. Sunucu farklı bir sürümü reddedebilir.`,
+    versions: { installed: 'Yüklü', newest: 'En yeni sürüm', server: 'Sunucu' },
+    installVersion: (version) => `${version} sürümünü yükle`,
+    serverReason: (version) => `Sunucu ${version} kullanıyor.`,
+    serverNotPublished: (version) =>
+      `Sunucu CosmioCraft ${version} bildiriyor; bu yayımlanmış bir sürüm değil, bu yüzden onun için hiçbir şey yüklenmiyor.`,
+    back: (version) => `${version} sürümüne dön`,
+    backReason: (version) => `${version}, son güncellemeden önceki sürüm.`,
+    cancel: 'İptal',
+    changes: {
+      heading: (from, to) => `${from} sürümünden ${to} sürümüne`,
+      added: (names) => `Eklenen modlar: ${list(names)}`,
+      removed: (names) => `Kaldırılan modlar: ${list(names)}`,
+      updated: (names) => `Güncellenen modlar: ${list(names)}`,
+      chaptersAdded: (titles) => `Yeni görev bölümleri: ${list(titles)}`,
+      chaptersRemoved: (titles) => `Kaldırılan görev bölümleri: ${list(titles)}`,
+      keysAdded: (labels) => `Yeni tuşlar: ${list(labels)}`,
+      more: (n) => `${n} tane daha`,
+      none: 'Modlar, görev bölümleri ve tuşlar aynı kalıyor.',
+    },
   },
 
   controls: {
@@ -381,6 +403,19 @@ export const tr: Texts = {
         : `Eksik ya da bozuk ${n} dosya geri yüklendi.`,
     extrasDone: 'Kaydedildi. İsteğe bağlı modlar oyunun bir sonraki açılışında değişir.',
     theirs: (n) => `Paketin parçası olmayan ${n} mod yerinde bırakıldı.`,
+    check: {
+      allMatch: (n, version) => `${n} paket dosyasının tümü CosmioCraft ${version} ile eşleşiyor.`,
+      differ: (n, version) => `CosmioCraft ${version} ile ${n} fark var:`,
+      missing: 'Eksik',
+      changed: 'Değişmiş: bozuk ya da başka bir derleme',
+      disabled: 'Kapalı',
+      extra: 'Pakette yok',
+      neoForgeOther: (found, needed) => `Sürüm ${found}; paket ${needed} sürümünü istiyor`,
+      neoForgeMissing: (needed) => `${needed} sürümü yüklü değil`,
+      more: (n) => `ve ${n} tane daha`,
+    },
+    movedAdded: (n, folder) =>
+      `Paketin parçası olmayan ${n} mod, oyun klasöründeki backups/${folder} klasörüne taşındı.`,
   },
 
   setup: {
@@ -705,7 +740,13 @@ export const tr: Texts = {
       heading: 'Kontrol et ve onar',
       about:
         'Her paket dosyasını ve başlatıcı kurulumunu doğrular, eksik ya da bozuk olanları geri yükler.',
-      start: 'Kontrol et ve onar',
+      check: 'Dosyaları kontrol et',
+      checking: 'Dosyalar kontrol ediliyor',
+      restore: 'Paket dosyalarını geri yükle',
+      restoreNote:
+        'Eksik ve değişmiş dosyalar yeniden indirilir. Paketin parçası olmayan modlar, oyun klasöründeki bir yedek klasörüne taşınır.',
+      neoForgeElsewhere:
+        'NeoForge, başlatıcıdaki örnek ayarlarından seçilir: paketin istediği sürümü orada seçin.',
     },
     report: {
       heading: 'Sorun raporu',
@@ -986,5 +1027,8 @@ export const tr: Texts = {
       refused: 'Çevrim dışı. Ana makineye ulaşılabiliyor ama sunucu çalışmıyor.',
       'bad-reply': 'Adres yanıt verdi ama bir Minecraft sunucusu olarak değil.',
     },
+    maintenance: 'Bakımda. Bakım bitene kadar katılmak mümkün olmayabilir.',
+    restart: (when) => `Planlanan yeniden başlatma: ${when}`,
+    day: (day) => `Dünyada ${day}. gün`,
   },
 };

@@ -1,6 +1,12 @@
 // The pack's data: release.json, mods.json, keybinds.json and settings.json, as a release carries them. The files
 // come from a checked download, but they still decide file names and paths on the player's computer, so anything
 // odd is refused here.
+import {
+  CRASH_RULES_FILE,
+  crashRulesJson,
+  readCrashRules,
+  type CrashRule,
+} from '../help/crash-rules.ts';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { ArchiveError, type Archive } from '../archive/common.ts';
@@ -188,6 +194,11 @@ export interface PackData {
    * A release without a quest book has none.
    */
   quests: QuestBookInfo | null;
+  /**
+   * The pack's crash rules (pack/crash-rules.json); none in a release without the file, and null when they weren't
+   * read, as in a cache an older app made.
+   */
+  crashRules: CrashRule[] | null;
 }
 
 export const PACK_FILES = ['release.json', 'mods.json', 'keybinds.json', 'settings.json'] as const;
@@ -492,6 +503,7 @@ export function packDataFromTexts(
     settings: readSettings(all['settings.json']),
     texts: all,
     quests: null,
+    crashRules: null,
   };
 }
 
@@ -544,7 +556,12 @@ export async function readPackData(folder: string, appVersion: string): Promise<
   const data = packDataFromTexts(texts, appVersion);
   // Kept by an app that reads the quest book; an older one's cache has none, and the release is read again.
   const quests = await readFile(join(folder, QUESTS_FILE), 'utf8').catch(() => null);
-  return { ...data, quests: quests === null ? null : readQuestBookJson(quests) };
+  const rules = await readFile(join(folder, CRASH_RULES_FILE), 'utf8').catch(() => null);
+  return {
+    ...data,
+    quests: quests === null ? null : readQuestBookJson(quests),
+    crashRules: rules === null ? null : readCrashRules(rules),
+  };
 }
 
 /** Reads the files from a release zip, where they are "<packName>/pack/<file>". */
@@ -573,7 +590,22 @@ export function packDataFromZip(
     }
     texts[name] = decode(bytes, name);
   }
-  return { ...packDataFromTexts(texts, appVersion), quests: questBookFromZip(zip, packName) };
+  return {
+    ...packDataFromTexts(texts, appVersion),
+    quests: questBookFromZip(zip, packName),
+    crashRules: crashRulesFromZip(zip, packName),
+  };
+}
+
+/** The crash rules a release zip carries; none when it has no rules file (older releases) or can't be read. */
+export function crashRulesFromZip(zip: Archive, packName: string = PACK_NAME): CrashRule[] {
+  const entry = zip.find(`${packName}/pack/${CRASH_RULES_FILE}`);
+  if (entry?.type !== 'file' || entry.size > MAX_PACK_FILE_BYTES) return [];
+  try {
+    return readCrashRules(new TextDecoder('utf-8', { fatal: true }).decode(zip.read(entry)));
+  } catch {
+    return [];
+  }
 }
 
 /**
@@ -616,6 +648,7 @@ export function questBookFromZip(zip: Archive, packName: string = PACK_NAME): Qu
 export async function savePackData(data: PackData, folder: string): Promise<void> {
   const files: [string, string][] = PACK_FILES.map((name) => [name, data.texts[name]]);
   if (data.quests !== null) files.push([QUESTS_FILE, JSON.stringify(data.quests)]);
+  if (data.crashRules !== null) files.push([CRASH_RULES_FILE, crashRulesJson(data.crashRules)]);
   for (const [name, text] of files) {
     try {
       await writeFileAtomic(join(folder, name), text);

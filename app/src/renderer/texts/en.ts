@@ -1,5 +1,5 @@
-// Every text a player sees, in English. Each other language has a file with the same texts, which all.ts lists;
-// a text missing in one doesn't compile.
+// Every text a player sees, in English. Each other language has a file with the same texts, which all.ts lists.
+// Spanish must have every text; in the other languages a missing text shows in English (see Translation).
 import type {
   ActionProblem,
   CheckLimit,
@@ -138,6 +138,7 @@ export const en = {
       uninstall: 'Uninstalling the pack',
       cleanup: 'Cleaning up old files',
       settings: 'Saving a change to the game',
+      check: 'Checking the pack files',
     },
     withPercent: (name: string, percent: number) => `${name}, ${percent}%`,
     closeStops: (job: string) => `${job}. Closing the app now stops it.`,
@@ -293,9 +294,31 @@ export const en = {
     cacheDisk:
       "The app's cache folder cannot be written, so the newest pack cannot be read. Check the free disk space.",
     whatsNew: (version: string) => `Changes in ${version}`,
-    moreChanges: (n: number) =>
-      plural(n, '1 more change on the release page', `${n} more changes on the release page`),
     allReleases: 'All releases',
+    releasePage: 'Release page',
+    noNotes: 'This release has no notes.',
+    serverTitle: 'Server on another version',
+    serverLead: (server: string, installed: string) =>
+      `The server runs CosmioCraft ${server}; this computer has ${installed}. The server may refuse a different version.`,
+    versions: { installed: 'Installed', newest: 'Newest release', server: 'Server' },
+    installVersion: (version: string) => `Install ${version}`,
+    serverReason: (version: string) => `The server runs ${version}.`,
+    serverNotPublished: (version: string) =>
+      `The server reports CosmioCraft ${version}, which is not a published release, so nothing is installed for it.`,
+    back: (version: string) => `Back to ${version}`,
+    backReason: (version: string) => `${version} is the version before the last update.`,
+    cancel: 'Cancel',
+    changes: {
+      heading: (from: string, to: string) => `From ${from} to ${to}`,
+      added: (names: string[]) => `Mods added: ${list(names)}`,
+      removed: (names: string[]) => `Mods removed: ${list(names)}`,
+      updated: (names: string[]) => `Mods updated: ${list(names)}`,
+      chaptersAdded: (titles: string[]) => `New quest chapters: ${list(titles)}`,
+      chaptersRemoved: (titles: string[]) => `Quest chapters removed: ${list(titles)}`,
+      keysAdded: (labels: string[]) => `New keys: ${list(labels)}`,
+      more: (n: number) => `${n} more`,
+      none: 'The mods, quest chapters and keys stay the same.',
+    },
   },
 
   controls: {
@@ -417,6 +440,34 @@ export const en = {
         n,
         '1 mod that is not part of the pack was left in place.',
         `${n} mods that are not part of the pack were left in place.`,
+      ),
+    check: {
+      allMatch: (n: number, version: string) =>
+        plural(
+          n,
+          `The pack file matches CosmioCraft ${version}.`,
+          `All ${n} pack files match CosmioCraft ${version}.`,
+        ),
+      differ: (n: number, version: string) =>
+        plural(
+          n,
+          `1 difference from CosmioCraft ${version}:`,
+          `${n} differences from CosmioCraft ${version}:`,
+        ),
+      missing: 'Missing',
+      changed: 'Changed: damaged or another build',
+      disabled: 'Switched off',
+      extra: 'Not in the pack',
+      neoForgeOther: (found: string, needed: string) =>
+        `Version ${found}; the pack needs ${needed}`,
+      neoForgeMissing: (needed: string) => `Version ${needed} is not installed`,
+      more: (n: number) => `and ${n} more`,
+    },
+    movedAdded: (n: number, folder: string) =>
+      plural(
+        n,
+        `1 mod that is not part of the pack was moved to backups/${folder} in the game folder.`,
+        `${n} mods that are not part of the pack were moved to backups/${folder} in the game folder.`,
       ),
   },
 
@@ -731,11 +782,61 @@ export const en = {
     from: (file: string) => `From ${file}`,
     tools: 'Tools',
     repairHint: 'Check and repair below restores any missing or damaged pack file.',
+    /** A crash the pack's crash rules know, and its fix. */
+    rule: {
+      jars: 'Files',
+      moveJars: (n: number) =>
+        plural(n, 'Move to a backup folder', `Move ${n} files to a backup folder`),
+      shadersOff: 'Turn shaders off',
+      shadersAreOff: 'Shaders are off.',
+      moved: (n: number, folder: string) =>
+        plural(
+          n,
+          `1 file moved to backups/${folder} in the game folder.`,
+          `${n} files moved to backups/${folder} in the game folder.`,
+        ),
+      restored: "The pack's files are restored.",
+      undo: 'Undo',
+      undone: 'The change is undone.',
+    },
+    /** Sending the cleaned game log to mclo.gs (pages/help/LogUpload.tsx). */
+    upload: {
+      heading: 'Upload log',
+      about:
+        'Cleans the game log and shows it before anything is sent. Player names, the user folder, addresses, tokens and session ids are removed.',
+      prepare: 'Clean log',
+      cleaning: 'Cleaning the log',
+      none: 'No game log yet: the game has not been started with the pack.',
+      notice:
+        'Sending uploads this text to mclo.gs, an outside service, and creates a link that anyone with it can open.',
+      preview: (file: string) => `Cleaned ${file}`,
+      lines: (n: number) => plural(n, '1 line.', `${n} lines.`),
+      linesCut: (n: number) =>
+        `${n} lines. The log is longer than mclo.gs keeps; its start and end are included.`,
+      send: 'Send to mclo.gs',
+      sending: 'Sending',
+      cancel: 'Cancel',
+      sent: 'Log uploaded.',
+      sentNote: 'The link opens the log on mclo.gs. Anyone with the link can read it.',
+    },
+    /** How long the game took to start, from its logs. */
+    startTime: {
+      last: (seconds: string, version: string) => `Last start: ${seconds} s (version ${version}).`,
+      lastNoVersion: (seconds: string) => `Last start: ${seconds} s.`,
+      previous: (seconds: string, version: string) => `Version ${version}: ${seconds} s.`,
+      none: 'Start time: not in the game logs.',
+    },
     repair: {
       heading: 'Check and repair',
       about:
         'Verifies every pack file and the launcher installation, and restores anything missing or damaged.',
-      start: 'Check and repair',
+      check: 'Check files',
+      checking: 'Checking files',
+      restore: "Restore the pack's files",
+      restoreNote:
+        'Missing and changed files are downloaded again. Mods that are not part of the pack move to a backup folder in the game folder.',
+      neoForgeElsewhere:
+        "The launcher's instance settings choose NeoForge: set the version the pack needs there.",
     },
     report: {
       heading: 'Problem report',
@@ -1022,7 +1123,40 @@ export const en = {
       refused: 'Offline. The host is reachable, but the server is not running.',
       'bad-reply': 'The address answered, but not as a Minecraft server.',
     } satisfies Record<ServerProblem, string>,
+    maintenance: 'Under maintenance. Joining may not work until it ends.',
+    restart: (when: string) => `Planned restart: ${when}`,
+    day: (day: number) => `Day ${day} in the world`,
+    /** Simple Voice Chat in the game, as the app can see it from the game folder. */
+    voice: {
+      checking: 'Voice chat: checking',
+      failed: 'Voice chat: the settings could not be read.',
+      notInstalled: 'Voice chat: Simple Voice Chat is not installed.',
+      disabled: 'Voice chat: turned off in its settings.',
+      connected: 'Voice chat: connected in the last game.',
+      noAnswer: 'Voice chat: no answer from the server in the last game.',
+      noAnswerHint:
+        "This usually means the server's UDP voice port is closed. Only the server operator can open it.",
+      notTried: 'Voice chat: no connection in the last game.',
+      pushToTalk: (key: string) => `Push to talk: ${key}`,
+      noKey: 'Push to talk: no key set',
+      voiceActivated: 'Activated by voice',
+    },
   },
 };
 
 export type Texts = typeof en;
+
+/** Some of a text tree: each text it has has en.ts's shape. */
+export type SomeTexts<T> = T extends (...args: never[]) => unknown
+  ? T
+  : T extends readonly unknown[]
+    ? T
+    : T extends object
+      ? { [K in keyof T]?: SomeTexts<T[K]> }
+      : T;
+
+/**
+ * A language file other than English and Spanish. New texts come in English and Spanish first; until a language
+ * has a text, all.ts shows the English one in its place. Every text a file has is checked against en.ts.
+ */
+export type Translation = SomeTexts<Texts>;

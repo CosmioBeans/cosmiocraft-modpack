@@ -30,7 +30,7 @@
 //   Counters: キー、ファイル、Mod、フォルダー、ワールドは 個; changes and found items 件; players 人.
 //   Names of pages, buttons and sections inside a sentence go in 「」, exactly as the page or button says:
 //   「ヘルプ」の「チェックと修復」.
-import type { Texts } from './en.ts';
+import type { Texts, Translation } from './en.ts';
 
 const list = (names: string[]) => new Intl.ListFormat('ja', { type: 'conjunction' }).format(names);
 /** Whole megabytes, at least 1: a size the screen can't read shows as 1 MB, never as NaN. */
@@ -44,7 +44,7 @@ const launcher: Texts['launcher'] = {
   other: 'ランチャー',
 };
 
-export const ja: Texts = {
+export const ja: Translation = {
   languageName: '日本語',
   locale: 'ja',
   startFailed: 'CosmioCraft を起動できませんでした。アプリを閉じて、もう一度開いてください。',
@@ -148,6 +148,7 @@ export const ja: Texts = {
       uninstall: 'パックをアンインストール中',
       cleanup: '古いファイルを整理中',
       settings: 'ゲームの変更を保存中',
+      check: 'Mod パックのファイルをチェック中',
     },
     withPercent: (name, percent) => `${name}、${percent}%`,
     closeStops: (job) => `${job}。今アプリを閉じると中止されます。`,
@@ -298,8 +299,29 @@ export const ja: Texts = {
     offline: 'GitHub に接続できません。新しい Mod パックが公開されている可能性があります。',
     noRelease: 'GitHub に Mod パックのリリースはまだありません。',
     whatsNew: (version) => `${version} の変更点`,
-    moreChanges: (n) => `リリースページにほか ${n} 件の変更`,
     allReleases: 'すべてのリリース',
+    serverTitle: 'サーバーは別のバージョンです',
+    serverLead: (server, installed) =>
+      `サーバーは CosmioCraft ${server} で、このコンピューターには ${installed} が入っています。バージョンが違うとサーバーに参加できないことがあります。`,
+    versions: { installed: 'インストール済み', newest: '最新リリース', server: 'サーバー' },
+    installVersion: (version) => `${version} をインストール`,
+    serverReason: (version) => `サーバーは ${version} です。`,
+    serverNotPublished: (version) =>
+      `サーバーが示す CosmioCraft ${version} は公開されたリリースではないため、何もインストールしません。`,
+    back: (version) => `${version} に戻す`,
+    backReason: (version) => `${version} は前回の更新より前のバージョンです。`,
+    cancel: 'キャンセル',
+    changes: {
+      heading: (from, to) => `${from} から ${to} へ`,
+      added: (names) => `追加される Mod: ${list(names)}`,
+      removed: (names) => `削除される Mod: ${list(names)}`,
+      updated: (names) => `更新される Mod: ${list(names)}`,
+      chaptersAdded: (titles) => `新しいクエストの章: ${quoted(titles)}`,
+      chaptersRemoved: (titles) => `削除されるクエストの章: ${quoted(titles)}`,
+      keysAdded: (labels) => `新しいキー: ${quoted(labels)}`,
+      more: (n) => `ほか ${n} 件`,
+      none: 'Mod、クエストの章、キーは変わりません。',
+    },
   },
 
   controls: {
@@ -395,6 +417,20 @@ export const ja: Texts = {
         : `見つからないファイルまたは破損したファイル ${n} 個を復元しました。`,
     extrasDone: '保存しました。追加 Mod の変更は次回のゲーム起動時に反映されます。',
     theirs: (n) => `Mod パックに含まれない Mod ${n} 個は、そのまま残しました。`,
+    check: {
+      allMatch: (n, version) =>
+        `Mod パックのファイル ${n} 個はすべて CosmioCraft ${version} と一致しています。`,
+      differ: (n, version) => `CosmioCraft ${version} との違いが ${n} 件あります:`,
+      missing: '見つかりません',
+      changed: '変更あり: 破損しているか別のビルドです',
+      disabled: '無効',
+      extra: 'Mod パックに含まれません',
+      neoForgeOther: (found, needed) => `バージョン ${found}。Mod パックには ${needed} が必要です`,
+      neoForgeMissing: (needed) => `バージョン ${needed} がインストールされていません`,
+      more: (n) => `ほか ${n} 件`,
+    },
+    movedAdded: (n, folder) =>
+      `Mod パックに含まれない Mod ${n} 個を、ゲームフォルダーの backups/${folder} に移しました。`,
   },
 
   setup: {
@@ -719,7 +755,13 @@ export const ja: Texts = {
       heading: 'チェックと修復',
       about:
         'Mod パックのすべてのファイルとランチャーの起動構成を検証し、見つからないものや破損したものを復元します。',
-      start: 'チェックと修復',
+      check: 'ファイルをチェック',
+      checking: 'ファイルをチェック中',
+      restore: 'Mod パックのファイルを復元',
+      restoreNote:
+        '見つからないファイルと変更されたファイルをダウンロードし直します。Mod パックに含まれない Mod は、ゲームフォルダー内のバックアップフォルダーに移します。',
+      neoForgeElsewhere:
+        'NeoForge はランチャーのインスタンス設定で選びます。そこで Mod パックに必要なバージョンを選んでください。',
     },
     report: {
       heading: '問題レポート',
@@ -1003,5 +1045,8 @@ export const ja: Texts = {
       refused: 'オフラインです。ホストには接続できますが、サーバーが実行されていません。',
       'bad-reply': 'アドレスから応答はありましたが、Minecraft サーバーとしての応答ではありません。',
     },
+    maintenance: 'メンテナンス中です。終わるまで参加できないことがあります。',
+    restart: (when) => `再起動の予定: ${when}`,
+    day: (day) => `ワールドの ${day} 日目`,
   },
 };

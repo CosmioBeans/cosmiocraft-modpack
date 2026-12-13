@@ -1,7 +1,8 @@
+import { useCallback, useState } from 'react';
 import styles from './Home.module.css';
-import { ServerPanel } from './ServerPanel.tsx';
+import { ServerPanel, useServerStatus } from './ServerPanel.tsx';
 import { WhatsNew } from './WhatsNew.tsx';
-import { getHelp } from '../../api.ts';
+import { checkRelease, getHelp, getPackChanges } from '../../api.ts';
 import { useAppData } from '../../AppData.ts';
 import { Button, TextButton } from '../../design/Button.tsx';
 import { cx } from '../../design/cx.ts';
@@ -12,22 +13,55 @@ import { useNavigation } from '../../shell/navigation.ts';
 import { useTexts } from '../../texts/index.tsx';
 import { releaseTroubleText } from '../../texts/release.ts';
 import { useRequest } from '../../useRequest.ts';
-import type { PackStatus } from '../../../shared/types.ts';
+import type { PackChanges, PackStatus, ReleaseCheck } from '../../../shared/types.ts';
 
-/** The pack on the left, the server on the right. */
+/** The pack on the left, the server on the right. The server's answer also says which pack version it runs. */
 export function Home() {
+  const { settings } = useAppData();
+  const address = settings.serverAddress;
+  const server = useServerStatus(address);
+  const answer = server.value;
+  const serverPack = answer?.state === 'online' && answer.address === address ? answer.pack : null;
   return (
     <div className={styles.home}>
-      <PackPanel />
-      <ServerPanel />
+      <PackPanel serverPack={serverPack} />
+      <ServerPanel server={server} />
     </div>
   );
 }
 
-function PackPanel() {
+/**
+ * The version the pack's one action installs, and why: the newest release, the one the server runs, or the one
+ * before the last update.
+ */
+interface Target {
+  version: string;
+  reason: 'newest' | 'server' | 'back';
+}
+
+/** Whether a version is a published release; null until the core has said. */
+function useReleaseCheck(version: string | null): ReleaseCheck | null {
+  const load = useCallback(
+    () => (version === null ? Promise.resolve(null) : checkRelease(version)),
+    [version],
+  );
+  const check = useRequest(load, version);
+  return check.status === 'ready' && check.value?.version === version ? check.value : null;
+}
+
+function PackPanel({ serverPack }: { serverPack: string | null }) {
   const t = useTexts();
   const { pack } = useAppData();
   const status = pack.value;
+  const installedVersion = status?.installed?.version ?? null;
+  // The server may run another version than this computer has: an older one, or one newer than the app knows.
+  const differs =
+    installedVersion !== null && serverPack !== null && serverPack !== installedVersion
+      ? serverPack
+      : null;
+  const release = useReleaseCheck(differs);
+  // The way back is offered, then asked for: the player sees what changes before it starts.
+  const [goingBack, setGoingBack] = useState(false);
 
   if (status === undefined) {
     if (pack.status === 'failed') {
@@ -48,11 +82,77 @@ function PackPanel() {
     );
   }
 
+  const forServer = differs !== null && release?.state === 'published' ? differs : null;
+  const target: Target | null =
+    forServer !== null
+      ? { version: forServer, reason: 'server' }
+      : goingBack && status.back !== null
+        ? { version: status.back, reason: 'back' }
+        : status.state === 'update' && status.latest !== null
+          ? { version: status.latest.version, reason: 'newest' }
+          : null;
+  const offerBack =
+    status.back !== null && status.state === 'ready' && forServer === null && !goingBack;
+
   return (
     <section className={styles.pack}>
-      <h1 className={styles.title}>{t.home.title[status.state]}</h1>
-      <p className={styles.lead}>{lead(t, status)}</p>
-      <PackAction status={status} onChanged={pack.reload} />
+      <h1 className={styles.title}>
+        {forServer !== null ? t.home.serverTitle : t.home.title[status.state]}
+      </h1>
+      <p className={styles.lead}>
+        {forServer !== null && installedVersion !== null
+          ? t.home.serverLead(forServer, installedVersion)
+          : lead(t, status)}
+      </p>
+      {installedVersion !== null && (
+        <dl className={styles.versions}>
+          <div>
+            <dt>{t.home.versions.installed}</dt>
+            <dd>{installedVersion}</dd>
+          </div>
+          {status.latest !== null && (
+            <div>
+              <dt>{t.home.versions.newest}</dt>
+              <dd>{status.latest.version}</dd>
+            </div>
+          )}
+          {serverPack !== null && (
+            <div>
+              <dt>{t.home.versions.server}</dt>
+              <dd>{serverPack}</dd>
+            </div>
+          )}
+        </dl>
+      )}
+      <PackAction
+        status={status}
+        target={target}
+        onChanged={() => {
+          setGoingBack(false);
+          pack.reload();
+        }}
+        onCancel={() => {
+          setGoingBack(false);
+        }}
+      />
+      {target !== null && <Changes version={target.version} />}
+      {offerBack && status.back !== null && (
+        <div className={styles.back}>
+          <TextButton
+            onClick={() => {
+              setGoingBack(true);
+            }}
+          >
+            {t.home.back(status.back)}
+          </TextButton>
+        </div>
+      )}
+      {differs !== null && release?.state === 'not-published' && (
+        <p className={styles.note}>
+          <Marker tone="warning" />
+          <span>{t.home.serverNotPublished(differs)}</span>
+        </p>
+      )}
       {status.installed !== null && <CrashNotice />}
       {status.latestProblem !== null && (
         <p className={styles.note}>
@@ -84,8 +184,22 @@ function lead(t: ReturnType<typeof useTexts>, status: PackStatus): string {
   return t.home.readyLead(installed.version, installed.launcher);
 }
 
-/** The one thing to do about the pack: set it up, or update it. A ready pack needs nothing here. */
-function PackAction({ status, onChanged }: { status: PackStatus; onChanged: () => void }) {
+/**
+ * The one thing to do about the pack: set it up, update it, or install the version the server runs. A ready pack
+ * needs nothing here.
+ */
+function PackAction({
+  status,
+  target,
+  onChanged,
+  onCancel,
+}: {
+  status: PackStatus;
+  target: Target | null;
+  onChanged: () => void;
+  /** Back from the way back, before it started. */
+  onCancel: () => void;
+}) {
   const t = useTexts();
   const { open } = useNavigation();
   const install = useInstall('home', onChanged);
@@ -105,18 +219,28 @@ function PackAction({ status, onChanged }: { status: PackStatus; onChanged: () =
       </div>
     );
   }
-  if (status.state !== 'update' && install.phase.name !== 'done') return null;
+  if (target === null && install.phase.name !== 'done') return null;
   // Exactly the version this page announces: never another one the core finds meanwhile.
-  const version = status.latest?.version;
   const update = () => {
-    install.begin(version === undefined ? { kind: 'update' } : { kind: 'update', version }, true);
+    if (target !== null) install.begin({ kind: 'update', version: target.version }, true);
   };
   return (
     <div className={styles.actions}>
-      {install.phase.name === 'idle' ? (
-        <Button tone="warning" size="large" onClick={update}>
-          {t.home.updateNow}
-        </Button>
+      {install.phase.name === 'idle' && target !== null ? (
+        <>
+          <Button tone="warning" size="large" onClick={update}>
+            {target.reason === 'newest' ? t.home.updateNow : t.home.installVersion(target.version)}
+          </Button>
+          {target.reason === 'server' && (
+            <span className={styles.reason}>{t.home.serverReason(target.version)}</span>
+          )}
+          {target.reason === 'back' && (
+            <>
+              <span className={styles.reason}>{t.home.backReason(target.version)}</span>
+              <TextButton onClick={onCancel}>{t.home.cancel}</TextButton>
+            </>
+          )}
+        </>
       ) : (
         <InstallView install={install} onCancel={install.reset} onRetry={update} />
       )}
@@ -143,4 +267,52 @@ function CrashNotice() {
       </TextButton>
     </p>
   );
+}
+
+/** Names listed before "and N more". */
+const SHOWN_NAMES = 12;
+
+/** What the target version changes, by name, from the cached data of both versions. */
+function Changes({ version }: { version: string }) {
+  const t = useTexts();
+  const load = useCallback(() => getPackChanges(version), [version]);
+  const request = useRequest(load, version);
+  const changes = request.status === 'ready' ? (request.value ?? null) : null;
+  if (changes?.to !== version) return null;
+  const c = t.home.changes;
+  const names = (all: string[]) =>
+    all.length > SHOWN_NAMES
+      ? [...all.slice(0, SHOWN_NAMES), c.more(all.length - SHOWN_NAMES)]
+      : all;
+  const lines = changeLines(changes)
+    .filter(([, list]) => list.length > 0)
+    .map(([kind, list]) => c[kind](names(list)));
+  return (
+    <div className={styles.changes}>
+      <h2 className={styles.changesHeading}>{c.heading(changes.from, changes.to)}</h2>
+      {lines.length === 0 ? (
+        <p className={styles.reason}>{c.none}</p>
+      ) : (
+        <ul>
+          {lines.map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+type ChangeKind =
+  'added' | 'removed' | 'updated' | 'chaptersAdded' | 'chaptersRemoved' | 'keysAdded';
+
+function changeLines(changes: PackChanges): [ChangeKind, string[]][] {
+  return [
+    ['added', changes.added],
+    ['removed', changes.removed],
+    ['updated', changes.updated.map((mod) => mod.name)],
+    ['chaptersAdded', changes.chaptersAdded],
+    ['chaptersRemoved', changes.chaptersRemoved],
+    ['keysAdded', changes.keysAdded],
+  ];
 }

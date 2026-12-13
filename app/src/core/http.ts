@@ -18,6 +18,8 @@ export const ALLOWED_HOSTS: ReadonlySet<string> = new Set([
   'maven.neoforged.net',
   'maven.ftb.dev',
   'api.adoptium.net',
+  // The log upload on Help (help/log-upload.ts), only when the player sends a cleaned log.
+  'api.mclo.gs',
 ]);
 
 export type HttpProblem =
@@ -120,6 +122,15 @@ export interface Http {
    * whole file's checksum is checked either way. A file that arrives damaged is never kept.
    */
   download(url: string, file: string, options: DownloadOptions): Promise<void>;
+  /**
+   * Sends a form (application/x-www-form-urlencoded) once, never again by itself, and answers with the text that
+   * comes back.
+   */
+  postForm(
+    url: string,
+    fields: Record<string, string>,
+    options?: { maxBytes?: number },
+  ): Promise<string>;
 }
 
 export interface HttpOptions {
@@ -168,6 +179,8 @@ export function createHttp({
     headers?: Record<string, string>;
     /** Answers besides 2xx that the caller handles itself: 304 for If-None-Match. */
     allow?: readonly number[];
+    /** A form to send (POST); without one, the request is a GET. */
+    form?: string;
   }
 
   /** One request. The fetch follows redirects; where the answer finally came from is checked too. */
@@ -176,6 +189,7 @@ export function createHttp({
     if (!isAllowedUrl(url)) throw new HttpError('not-allowed', `Not a site the app uses: ${url}`);
     const headers: Record<string, string> = { 'User-Agent': userAgent, ...options.headers };
     if (accept !== undefined) headers.Accept = accept;
+    if (options.form !== undefined) headers['Content-Type'] = 'application/x-www-form-urlencoded';
     // The time limit is only for the answer to start. A fetch's signal also cuts off the answer's body, so the limit
     // ends once the answer is here: after that, an answer takes as long as it needs while something keeps arriving
     // (stallMs), as a big mod on a slow connection does.
@@ -186,6 +200,7 @@ export function createHttp({
     let response: Response;
     try {
       response = await fetch(url, {
+        ...(options.form === undefined ? {} : { method: 'POST', body: options.form }),
         headers,
         redirect: 'follow',
         signal: signal === undefined ? deadline.signal : AbortSignal.any([signal, deadline.signal]),
@@ -394,6 +409,14 @@ export function createHttp({
   return {
     async getText(url, options) {
       return new TextDecoder().decode(await getBytes(url, options));
+    },
+    async postForm(url, fields, options = {}) {
+      const response = await open(url, {
+        accept: 'application/json',
+        form: new URLSearchParams(fields).toString(),
+      });
+      const bytes = await readLimited(response, options.maxBytes ?? 64 * 1024, url, stallMs);
+      return new TextDecoder().decode(bytes);
     },
     getBytes,
     getTextIfChanged,

@@ -34,6 +34,61 @@
   text-wrap: pretty;
 }
 
+/* The versions side by side, quietly: what is installed, the newest release, and what the server runs. */
+.versions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 28px;
+  margin-top: 18px;
+  font-size: var(--size-detail);
+}
+
+.versions div {
+  display: flex;
+  gap: 8px;
+}
+
+.versions dt {
+  color: var(--text-2);
+}
+
+.versions dd {
+  margin: 0;
+  font-family: var(--font-mono);
+}
+
+.reason {
+  color: var(--text-2);
+}
+
+.back {
+  margin-top: 18px;
+}
+
+/* What an update changes, by name: a short heading and one line per kind of change. */
+.changes {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 40em;
+  margin-top: 24px;
+}
+
+.changesHeading {
+  font-size: var(--size-body);
+  font-weight: 700;
+}
+
+.changes ul {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  line-height: 1.5;
+}
+
 .note {
   display: flex;
   align-items: center;
@@ -52,6 +107,12 @@
 /* As wide as the pack's column, so its edge and the server's panel keep the columns' gap between them. */
 .whatsNew {
   margin-top: 60px;
+}
+
+.releaseLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
 }
 
 .summary {

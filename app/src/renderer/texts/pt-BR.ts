@@ -27,7 +27,7 @@
 //   Counts: plural() gives the singular only for 1, so 0 reads "0 teclas", the way Brazilians say it; texts that
 //     can show 0 have their own sentence.
 //   Sizes: "12 MB", "2 GB", with a normal space.
-import type { Texts } from './en.ts';
+import type { Texts, Translation } from './en.ts';
 
 const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
 const list = (names: string[]) =>
@@ -41,7 +41,7 @@ const launcher: Texts['launcher'] = {
   other: 'o launcher',
 };
 
-export const ptBR: Texts = {
+export const ptBR: Translation = {
   languageName: 'Português (Brasil)',
   locale: 'pt-BR',
   startFailed: 'Não foi possível iniciar o CosmioCraft. Feche o aplicativo e abra novamente.',
@@ -146,6 +146,7 @@ export const ptBR: Texts = {
       uninstall: 'Desinstalando o modpack',
       cleanup: 'Limpando arquivos antigos',
       settings: 'Salvando uma alteração no jogo',
+      check: 'Verificando os arquivos do modpack',
     },
     withPercent: (name, percent) => `${name}, ${percent}%`,
     closeStops: (job) => `${job}. Fechar o app agora interrompe a operação.`,
@@ -295,9 +296,29 @@ export const ptBR: Texts = {
     offline: 'Não foi possível acessar o GitHub; pode haver uma versão mais nova do modpack.',
     noRelease: 'Ainda não há versões do modpack no GitHub.',
     whatsNew: (version) => `Mudanças na versão ${version}`,
-    moreChanges: (n) =>
-      plural(n, 'Mais 1 mudança na página da versão', `Mais ${n} mudanças na página da versão`),
     allReleases: 'Todas as versões',
+    serverTitle: 'O servidor usa outra versão',
+    serverLead: (server, installed) =>
+      `O servidor usa o CosmioCraft ${server}; este computador tem a ${installed}. O servidor pode recusar uma versão diferente.`,
+    versions: { installed: 'Instalada', newest: 'Versão mais recente', server: 'Servidor' },
+    installVersion: (version) => `Instalar a ${version}`,
+    serverReason: (version) => `O servidor usa a ${version}.`,
+    serverNotPublished: (version) =>
+      `O servidor informa o CosmioCraft ${version}, que não é uma versão publicada; nada é instalado para ela.`,
+    back: (version) => `Voltar para a ${version}`,
+    backReason: (version) => `A ${version} é a versão anterior à última atualização.`,
+    cancel: 'Cancelar',
+    changes: {
+      heading: (from, to) => `Da ${from} para a ${to}`,
+      added: (names) => `Mods adicionados: ${list(names)}`,
+      removed: (names) => `Mods removidos: ${list(names)}`,
+      updated: (names) => `Mods atualizados: ${list(names)}`,
+      chaptersAdded: (titles) => `Novos capítulos de missões: ${list(titles)}`,
+      chaptersRemoved: (titles) => `Capítulos de missões removidos: ${list(titles)}`,
+      keysAdded: (labels) => `Novas teclas: ${list(labels)}`,
+      more: (n) => `mais ${n}`,
+      none: 'Os mods, os capítulos de missões e as teclas continuam iguais.',
+    },
   },
 
   controls: {
@@ -429,6 +450,33 @@ export const ptBR: Texts = {
         n,
         '1 mod que não faz parte do modpack foi mantido no lugar.',
         `${n} mods que não fazem parte do modpack foram mantidos no lugar.`,
+      ),
+    check: {
+      allMatch: (n, version) =>
+        plural(
+          n,
+          `O arquivo do modpack corresponde ao CosmioCraft ${version}.`,
+          `Todos os ${n} arquivos do modpack correspondem ao CosmioCraft ${version}.`,
+        ),
+      differ: (n, version) =>
+        plural(
+          n,
+          `1 diferença em relação ao CosmioCraft ${version}:`,
+          `${n} diferenças em relação ao CosmioCraft ${version}:`,
+        ),
+      missing: 'Ausente',
+      changed: 'Alterado: corrompido ou de outra build',
+      disabled: 'Desativado',
+      extra: 'Não faz parte do modpack',
+      neoForgeOther: (found, needed) => `Versão ${found}; o modpack precisa da ${needed}`,
+      neoForgeMissing: (needed) => `A versão ${needed} não está instalada`,
+      more: (n) => `e mais ${n}`,
+    },
+    movedAdded: (n, folder) =>
+      plural(
+        n,
+        `1 mod que não faz parte do modpack foi movido para backups/${folder} na pasta do jogo.`,
+        `${n} mods que não fazem parte do modpack foram movidos para backups/${folder} na pasta do jogo.`,
       ),
   },
 
@@ -761,7 +809,13 @@ export const ptBR: Texts = {
       heading: 'Verificar e reparar',
       about:
         'Verifica todos os arquivos do modpack e a instalação no launcher, e restaura o que estiver ausente ou corrompido.',
-      start: 'Verificar e reparar',
+      check: 'Verificar arquivos',
+      checking: 'Verificando arquivos',
+      restore: 'Restaurar os arquivos do modpack',
+      restoreNote:
+        'Arquivos ausentes ou alterados são baixados de novo. Mods que não fazem parte do modpack vão para uma pasta de backup dentro da pasta do jogo.',
+      neoForgeElsewhere:
+        'O NeoForge é escolhido nas configurações da instância no launcher: defina lá a versão que o modpack precisa.',
     },
     report: {
       heading: 'Relatório de problema',
@@ -1048,5 +1102,8 @@ export const ptBR: Texts = {
       refused: 'Offline. O host está acessível, mas o servidor não está em execução.',
       'bad-reply': 'O endereço respondeu, mas não como um servidor de Minecraft.',
     },
+    maintenance: 'Em manutenção. Pode não ser possível entrar até o fim.',
+    restart: (when) => `Reinício previsto: ${when}`,
+    day: (day) => `Dia ${day} no mundo`,
   },
 };

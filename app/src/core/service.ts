@@ -5,12 +5,20 @@ import type { UserDirs } from './game/folders.ts';
 import type { SystemProbe } from './game/running.ts';
 import type { Http } from './http.ts';
 import type { Log } from './log.ts';
+import { packChanges } from './pack/changes.ts';
+import type { PackData } from './pack/data.ts';
+import { readInstalledPack } from './pack/installed.ts';
+import { PACK_TAG } from './pack/releases.ts';
 import { toRelease, type LatestPack, type PackSource } from './pack/source.ts';
 import { getPackStatus } from './pack/status.ts';
 import { RequestError } from './request-error.ts';
 import { checkServer } from './server/status.ts';
 import { appUpdateHandlers, type AppUpdateParts } from './service/app-update.ts';
 import { controlsHandlers } from './service/controls.ts';
+import { crashFixes } from './service/crash-fix.ts';
+import { logUploadHandlers } from './service/log-upload.ts';
+import { readVoiceChat } from './game/voice-chat.ts';
+import type { CrashRule } from './help/crash-rules.ts';
 import { fixHandlers, type FixPlaces } from './service/fix.ts';
 import { createGameAccess } from './service/game.ts';
 import { graphicsHandlers } from './service/graphics.ts';
@@ -19,7 +27,7 @@ import { helpHandlers } from './service/help.ts';
 import { installHandlers } from './service/install.ts';
 import { reinstallHandlers } from './service/reinstall.ts';
 import { createMemoryAccess, memoryHandlers } from './service/memory.ts';
-import { createPackDataAccess } from './service/pack-data.ts';
+import { checkRelease, createPackDataAccess } from './service/pack-data.ts';
 import { performanceHandlers } from './service/performance.ts';
 import { ActionError, attempt } from './service/problems.ts';
 import { screenshotHandlers, type Pictures } from './service/screenshots.ts';
@@ -123,6 +131,45 @@ export function createService(parts: ServiceParts): Handlers {
     return running;
   }
 
+  /** The crash rules of the newest release, else of the installed version (offline, from the cache). */
+  async function crashRules(): Promise<readonly CrashRule[]> {
+    try {
+      const newest = (await newestPack()).data?.crashRules ?? null;
+      if (newest !== null && newest.length > 0) return newest;
+      const { gameDir } = settings.current;
+      const installed = gameDir === null ? null : await readInstalledPack(gameDir);
+      if (installed === null) return [];
+      return (await parts.packSource.loadCached(installed.version))?.crashRules ?? [];
+    } catch (error) {
+      // Help still explains the crash without them.
+      log.warn("The pack's crash rules couldn't be read", error);
+      return [];
+    }
+  }
+
+  const memoryRequests = memoryHandlers(memory, settings, parts.dirs, game, tasks, log);
+  const crash = crashFixes({
+    settings,
+    game,
+    tasks,
+    memory,
+    setMemory: memoryRequests['memory:set'],
+    crashRules,
+    now,
+    log,
+  });
+
+  /** A version's data: the cache's copy first, then the newest release's, then GitHub. Null when none can be had. */
+  async function versionData(version: string): Promise<PackData | null> {
+    const cached = await parts.packSource.loadCached(version);
+    if (cached !== null) return cached;
+    const newest = (await newestPack()).data;
+    if (newest?.release.version === version) return newest;
+    // forVersion may answer with the newest cached version instead, which is no use here.
+    const data = await packData.forVersion(version);
+    return data?.release.version === version ? data : null;
+  }
+
   return {
     'app:info': () => Promise.resolve(appInfo),
     ...appUpdateHandlers(parts.appUpdate, tasks, log),
@@ -151,16 +198,36 @@ export function createService(parts: ServiceParts): Handlers {
     'pack:status': async () => {
       // A server list change that waited for the game to close goes in now, if it can.
       await game.putWaitingServer();
-      return await getPackStatus(settings.current, async () => {
-        const latest = await newestPack();
-        return {
-          release: latest.release === null ? null : toRelease(latest.release),
-          problem: latest.problem,
-          appMin: latest.appMin,
-          retryAt: latest.retryAt,
-        };
-      });
+      return await getPackStatus(
+        settings.current,
+        async () => {
+          const latest = await newestPack();
+          return {
+            release: latest.release === null ? null : toRelease(latest.release),
+            problem: latest.problem,
+            appMin: latest.appMin,
+            retryAt: latest.retryAt,
+          };
+        },
+        async (version) => (await parts.packSource.loadCached(version)) !== null,
+      );
     },
+
+    'pack:changes': async (version) => {
+      if (typeof version !== 'string' || !PACK_TAG.test(`v${version}`)) {
+        throw new RequestError(`Not a pack version: ${JSON.stringify(version)}`);
+      }
+      const { gameDir } = settings.current;
+      const installed = gameDir === null ? null : await readInstalledPack(gameDir);
+      if (installed === null || installed.version === version) return null;
+      const [before, after] = await Promise.all([
+        versionData(installed.version),
+        versionData(version),
+      ]);
+      return before === null || after === null ? null : packChanges(before, after);
+    },
+
+    'pack:release': (version) => checkRelease(parts.packSource, version),
 
     'task:current': () => Promise.resolve(tasks.state),
 
@@ -189,7 +256,14 @@ export function createService(parts: ServiceParts): Handlers {
     },
 
     ...controlsHandlers(game, tasks, log),
-    ...memoryHandlers(memory, settings, parts.dirs, game, tasks, log),
+    ...memoryRequests,
+    ...crash.handlers,
+    ...logUploadHandlers({ settings, http, homeDir: parts.dirs.home, log }),
+    'voice:get': async () => {
+      const { gameDir } = settings.current;
+      if (gameDir === null || (await readInstalledPack(gameDir)) === null) return null;
+      return await readVoiceChat(gameDir);
+    },
     ...graphicsHandlers(game, parts.computer, tasks, log),
     ...installHandlers({
       settings,
@@ -202,6 +276,7 @@ export function createService(parts: ServiceParts): Handlers {
       newest: newestPack,
       localAppData: parts.places.localAppData,
       log,
+      onRepair: crash.noteRepair,
     }),
     ...reinstallHandlers({
       settings,
@@ -276,6 +351,7 @@ export function createService(parts: ServiceParts): Handlers {
       computer: parts.computer,
       showItem: parts.showItem,
       now,
+      crashRules,
     }),
   };
 }

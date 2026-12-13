@@ -25,7 +25,7 @@
 //   what the game wrote: 게임 로그
 //   UI names inside plain sentences go in [ ]: [도움말], [검사 및 복구], [플레이], [비디오 설정]. Links to pages
 //   carry no brackets: the link itself marks them.
-import type { Texts } from './en.ts';
+import type { Texts, Translation } from './en.ts';
 
 const list = (names: string[]) => new Intl.ListFormat('ko', { type: 'conjunction' }).format(names);
 /** Whole megabytes, at least 1: a size the screen can't read shows as 1 MB, never as NaN. */
@@ -38,7 +38,7 @@ const launcher: Texts['launcher'] = {
   other: '런처',
 };
 
-export const ko: Texts = {
+export const ko: Translation = {
   languageName: '한국어',
   locale: 'ko',
   startFailed: 'CosmioCraft를 시작할 수 없습니다. 앱을 닫았다가 다시 여세요.',
@@ -141,6 +141,7 @@ export const ko: Texts = {
       uninstall: '팩 제거 중',
       cleanup: '오래된 파일 정리 중',
       settings: '게임 변경 사항 저장 중',
+      check: '팩 파일 검사 중',
     },
     withPercent: (name, percent) => `${name}, ${percent}%`,
     closeStops: (job) => `${job}. 지금 앱을 닫으면 작업이 중지됩니다.`,
@@ -288,8 +289,29 @@ export const ko: Texts = {
     offline: 'GitHub에 연결할 수 없습니다. 더 새로운 팩이 있을 수 있습니다.',
     noRelease: 'GitHub에 아직 팩 릴리스가 없습니다.',
     whatsNew: (version) => `${version} 버전의 변경 사항`,
-    moreChanges: (n) => `릴리스 페이지의 추가 변경 사항 ${n}개`,
     allReleases: '모든 릴리스',
+    serverTitle: '서버가 다른 버전을 사용 중',
+    serverLead: (server, installed) =>
+      `서버는 CosmioCraft ${server} 버전을, 이 컴퓨터는 ${installed} 버전을 사용합니다. 버전이 다르면 서버가 접속을 거부할 수 있습니다.`,
+    versions: { installed: '설치됨', newest: '최신 릴리스', server: '서버' },
+    installVersion: (version) => `${version} 설치`,
+    serverReason: (version) => `서버는 ${version} 버전을 사용합니다.`,
+    serverNotPublished: (version) =>
+      `서버가 알린 CosmioCraft ${version} 버전은 공개된 릴리스가 아니므로 아무것도 설치하지 않습니다.`,
+    back: (version) => `${version}(으)로 되돌리기`,
+    backReason: (version) => `${version}은(는) 마지막 업데이트 전의 버전입니다.`,
+    cancel: '취소',
+    changes: {
+      heading: (from, to) => `${from}에서 ${to}(으)로`,
+      added: (names) => `추가되는 모드: ${list(names)}`,
+      removed: (names) => `제거되는 모드: ${list(names)}`,
+      updated: (names) => `업데이트되는 모드: ${list(names)}`,
+      chaptersAdded: (titles) => `새 퀘스트 장: ${list(titles)}`,
+      chaptersRemoved: (titles) => `제거되는 퀘스트 장: ${list(titles)}`,
+      keysAdded: (labels) => `새 키: ${list(labels)}`,
+      more: (n) => `외 ${n}개`,
+      none: '모드, 퀘스트 장, 키는 그대로입니다.',
+    },
   },
 
   controls: {
@@ -383,6 +405,19 @@ export const ko: Texts = {
         : `없거나 손상된 파일 ${n}개를 복원했습니다.`,
     extrasDone: '저장했습니다. 선택 모드 변경 사항은 다음 게임 시작 시 적용됩니다.',
     theirs: (n) => `팩에 포함되지 않은 모드 ${n}개는 그대로 두었습니다.`,
+    check: {
+      allMatch: (n, version) => `팩 파일 ${n}개가 모두 CosmioCraft ${version}과(와) 일치합니다.`,
+      differ: (n, version) => `CosmioCraft ${version}과(와) 다른 항목 ${n}개:`,
+      missing: '없음',
+      changed: '변경됨: 손상되었거나 다른 빌드',
+      disabled: '꺼짐',
+      extra: '팩에 없음',
+      neoForgeOther: (found, needed) => `버전 ${found}, 팩에는 ${needed} 필요`,
+      neoForgeMissing: (needed) => `버전 ${needed}이(가) 설치되어 있지 않음`,
+      more: (n) => `외 ${n}개`,
+    },
+    movedAdded: (n, folder) =>
+      `팩에 포함되지 않은 모드 ${n}개를 게임 폴더의 backups/${folder}(으)로 옮겼습니다.`,
   },
 
   setup: {
@@ -691,7 +726,13 @@ export const ko: Texts = {
     repair: {
       heading: '검사 및 복구',
       about: '모든 팩 파일과 런처 설치 항목을 검사하고, 없거나 손상된 항목을 복원합니다.',
-      start: '검사 및 복구',
+      check: '파일 검사',
+      checking: '파일 검사 중',
+      restore: '팩 파일 복원',
+      restoreNote:
+        '없거나 변경된 파일은 다시 다운로드합니다. 팩에 포함되지 않은 모드는 게임 폴더 안의 백업 폴더로 옮깁니다.',
+      neoForgeElsewhere:
+        'NeoForge는 런처의 인스턴스 설정에서 선택합니다. 그곳에서 팩에 필요한 버전을 선택하세요.',
     },
     report: {
       heading: '문제 보고서',
@@ -970,5 +1011,8 @@ export const ko: Texts = {
       refused: '오프라인입니다. 호스트에 연결할 수 있지만 서버가 실행되고 있지 않습니다.',
       'bad-reply': '주소에서 응답했지만 Minecraft 서버의 응답이 아닙니다.',
     },
+    maintenance: '점검 중입니다. 점검이 끝날 때까지 접속하지 못할 수 있습니다.',
+    restart: (when) => `예정된 재시작: ${when}`,
+    day: (day) => `월드의 ${day}일째`,
   },
 };

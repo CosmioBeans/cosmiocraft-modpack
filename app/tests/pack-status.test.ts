@@ -39,6 +39,7 @@ describe('the installed pack', () => {
       version: '1.0.2',
       gameDir: dir,
       launcher: 'sklauncher',
+      previous: null,
     });
   });
 
@@ -74,6 +75,23 @@ const newest =
     });
 
 describe('the pack status', () => {
+  it('offers the way back to the version before the last update, when the cache has it', async () => {
+    const gameDir = await gameFolder({ version: '1.2.1', installed: [], previous: '1.2.0' });
+    const settings = { ...NO_SETTINGS, gameDir };
+    const cached = (versions: string[]) => (version: string) =>
+      Promise.resolve(versions.includes(version));
+    expect((await getPackStatus(settings, newest('1.2.1'), cached(['1.2.0']))).back).toBe('1.2.0');
+    expect((await getPackStatus(settings, newest('1.2.1'), cached([]))).back).toBeNull();
+    // After going back, the version it came from is newer: that is an update, not a way back.
+    const wentBack = await gameFolder({ version: '1.2.0', installed: [], previous: '1.2.1' });
+    const after = await getPackStatus(
+      { ...NO_SETTINGS, gameDir: wentBack },
+      newest('1.2.1'),
+      cached(['1.2.1']),
+    );
+    expect(after).toMatchObject({ state: 'update', back: null });
+  });
+
   it('is "not installed" without a game folder', async () => {
     const status = await getPackStatus(NO_SETTINGS, newest('1.0.2'));
     expect(status).toMatchObject({ state: 'not-installed', installed: null, latestProblem: null });

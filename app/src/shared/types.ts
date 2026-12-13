@@ -77,6 +77,8 @@ export interface InstalledPack {
   version: string;
   gameDir: string;
   launcher: LauncherId | null;
+  /** The version the last update replaced, when the record says. */
+  previous: string | null;
 }
 
 export type PackState = 'not-installed' | 'update' | 'ready';
@@ -101,6 +103,11 @@ export interface PackStatus {
   appMin: string | null;
   /** For 'rate-limited': when GitHub takes requests again (ms since 1970), if it says. */
   retryAt: number | null;
+  /**
+   * The version the last update replaced, when it is older than the installed one and the app's cache has its
+   * data: the way back to it.
+   */
+  back: string | null;
 }
 
 export type ServerProblem = 'not-found' | 'no-answer' | 'refused' | 'bad-reply';
@@ -116,12 +123,51 @@ export type ServerStatus =
       players: string[];
       /** The server's message, as plain text. */
       motd: string;
+      /** The server's icon, a PNG as a data: address, or null. */
+      icon: string | null;
+      /** The pack version the server runs, when it says. */
+      pack: string | null;
+      /** A planned restart, in ms since 1970, when the server says. */
+      restartAt: number | null;
+      maintenance: boolean;
+      /** The world's day, when the server says. */
+      day: number | null;
     }
   | { state: 'offline'; address: string; problem: ServerProblem };
 
+/** What changes from the installed version to another, by name, for Home to show before it is installed. */
+export interface PackChanges {
+  from: string;
+  to: string;
+  /** Mods players have, by name. */
+  added: string[];
+  removed: string[];
+  updated: { name: string; from: string; to: string }[];
+  /** Quest chapters by title; empty when either version's chapters aren't known. */
+  chaptersAdded: string[];
+  chaptersRemoved: string[];
+  /** Keys in the layout that the installed version doesn't have, by label. */
+  keysAdded: string[];
+}
+
+/** Whether a pack version is a published release: the server may run one that isn't. */
+export type ReleaseCheck =
+  | { state: 'published'; version: string }
+  | { state: 'not-published'; version: string }
+  /** GitHub couldn't say, and the app's cache doesn't have it. */
+  | { state: 'unknown'; version: string; problem: ReleaseProblem };
+
 /** The jobs that change the game folder. They run one at a time; 'settings' is a quick change of keys or graphics. */
 export type TaskKind =
-  'install' | 'update' | 'repair' | 'reinstall' | 'extras' | 'uninstall' | 'cleanup' | 'settings';
+  | 'install'
+  | 'update'
+  | 'repair'
+  | 'reinstall'
+  | 'extras'
+  | 'uninstall'
+  | 'cleanup'
+  | 'settings'
+  | 'check';
 
 /** The step a task is on, so the screen can say what is happening. */
 export type TaskStep =
@@ -300,6 +346,8 @@ export type LastGame =
       cause: CrashCause;
       /** The file's key lines: the description, the error, and a few lines of its cause. */
       excerpt: string[];
+      /** The pack's crash rule that knows this failure, if one does. */
+      rule: CrashRuleMatch | null;
     }
   | { state: 'unknown'; reason: 'never-played' }
   /**
@@ -322,10 +370,66 @@ export interface MemoryInfo {
   canSet: boolean;
 }
 
+/** How long the game took to start, from its logs (ModernFix's "Game took N seconds to start"). */
+export interface StartTimeView {
+  /** latest.log's start; `version` is the installed one when the game ran after the last install. */
+  last: { seconds: number; version: string | null } | null;
+  /** The version the last update replaced, from the newest archived log before the update. */
+  previous: { seconds: number; version: string } | null;
+}
+
+/** Simple Voice Chat in the game folder, as the app can see it. */
+export interface VoiceChatView {
+  installed: boolean;
+  /** Turned off in the mod's own settings. */
+  disabled: boolean;
+  activation: 'push-to-talk' | 'voice' | null;
+  /** The push-to-talk key as options.txt names it ("key.keyboard.z"); null when it is not bound or not set. */
+  pushToTalk: string | null;
+  /**
+   * How the last game's voice connection went: acknowledged by the server, never answered (usually the server's
+   * UDP voice port is closed), or not tried (no server joined). Null without a game log.
+   */
+  last: 'connected' | 'no-answer' | 'not-tried' | null;
+}
+
+/** The game log, cleaned for upload (Help's "Upload log"). */
+export interface CleanedLogView {
+  /** The file it came from, by name. */
+  file: string;
+  text: string;
+  lines: number;
+  /** The log was longer than the paste site keeps: part of it was left out. */
+  cut: boolean;
+}
+
+/** What a crash rule's button does (see pack/crash-rules.toml). Each one can be undone. */
+export type CrashFix = 'move-added-jars' | 'restore-pinned' | 'raise-memory' | 'shaders-off';
+
+/** A crash rule that knows the last crash: the owner's words for it, by language code, and its fix. */
+export interface CrashRuleMatch {
+  id: string;
+  /** By language code; 'en' is always there. */
+  title: Readonly<Record<string, string>>;
+  advice: Readonly<Record<string, string>>;
+  fix: CrashFix | null;
+  /** The jar files the rule is about: hand-added ones to move, or the pack's own that are missing. */
+  jars: string[];
+}
+
+/** What a crash rule's fix changed, which crash:undo puts back. */
+export type CrashFixDone =
+  | { fix: 'move-added-jars'; moved: string[]; folder: string }
+  | { fix: 'raise-memory'; fromGb: number | null; toGb: number }
+  | { fix: 'shaders-off' }
+  | { fix: 'restore-pinned' };
+
 export interface HelpState {
   /** null when the pack isn't installed. */
   lastGame: LastGame | null;
   memory: MemoryInfo;
+  /** null when the pack isn't installed or the logs have no start time. */
+  startTime: StartTimeView | null;
 }
 
 export interface SavedReport {
@@ -464,7 +568,8 @@ export type InstallChoice =
     }
   /** version: the one the screen announced (Home's "Update now"); the newest when left out. */
   | { kind: 'update'; version?: string }
-  | { kind: 'repair' }
+  /** moveAdded: also move the .jar files the player added to a backup folder, so only the pack's list stays. */
+  | { kind: 'repair'; moveAdded?: boolean }
   | { kind: 'extras'; extras: string[] };
 
 export interface ExtraView {
@@ -527,9 +632,38 @@ export interface InstallSummary {
   /** Older backups of the mods folder that went to the Trash, by name ("mods-2026-12-06_12-00-00"). */
   removedBackups: string[];
   theirs: number;
+  /** Files the player added that moved to a backup folder, and that folder's name ("added-mods-<date>"). */
+  movedAdded: number;
+  addedTo: string | null;
+  /** The game's files against the pack's list once the install was done. */
+  check: FileCheckView;
   installedNeoForge: boolean;
   downloadedJava: boolean;
   memoryGb: number | null;
+}
+
+/** NeoForge isn't the version the pack needs. */
+export interface NeoForgeCheck {
+  needed: string;
+  /** The version the game starts with, or null when the pack's installation has none installed. */
+  found: string | null;
+}
+
+/** The game's files against the release's pinned list. The lists hold file names. */
+export interface FileCheckView {
+  /** The pack version the files are checked against. */
+  version: string;
+  /** The pack's files that are there and intact. */
+  intact: number;
+  missing: string[];
+  /** There under the pack's name, with other content: damaged, or another build. */
+  changed: string[];
+  /** Switched off: there as "<name>.disabled". */
+  disabled: string[];
+  /** .jar files the pack's list doesn't have: added by hand, or left from an older version. */
+  extra: string[];
+  /** Null when NeoForge is right, or nothing says which one the game starts with. */
+  neoForge: NeoForgeCheck | null;
 }
 
 /** The optional mods on Extras & graphics. */

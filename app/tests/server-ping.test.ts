@@ -1,6 +1,13 @@
 import { createServer, type AddressInfo, type Server } from 'node:net';
 import { afterEach, describe, expect, it } from 'vitest';
-import { chatText, parseStatus, ping, PingError } from '../src/core/server/ping.ts';
+import {
+  chatText,
+  parseStatus,
+  ping,
+  PingError,
+  readAnnouncement,
+  serverIcon,
+} from '../src/core/server/ping.ts';
 import {
   encodeVarInt,
   readStatusAnswer,
@@ -96,6 +103,11 @@ describe('the status', () => {
       playersMax: 20,
       players: ['Alex', 'Sunny', 'xX_DiamondDigger_Xx'],
       motd: 'A CosmioCraft server',
+      icon: null,
+      pack: null,
+      restartAt: null,
+      maintenance: false,
+      day: null,
     });
   });
 
@@ -105,8 +117,81 @@ describe('the status', () => {
       playersMax: 0,
       players: [],
       motd: 'Hi',
+      icon: null,
+      pack: null,
+      restartAt: null,
+      maintenance: false,
+      day: null,
     });
     expect(chatText([{ text: 'a' }, 'b', { extra: ['c'] }])).toBe('abc');
+  });
+});
+
+describe("a CosmioCraft server's announcement", () => {
+  it('reads the pack version, a planned restart, maintenance and the day', () => {
+    const status = JSON.stringify({
+      description: 'Welcome',
+      players: { online: 0, max: 10 },
+      cosmiocraft: { v: 1, pack: '1.2.1', restartAt: 1_800_000_000, maintenance: true, day: 412 },
+    });
+    expect(parseStatus(status)).toMatchObject({
+      pack: '1.2.1',
+      restartAt: 1_800_000_000_000,
+      maintenance: true,
+      day: 412,
+    });
+  });
+
+  it('skips fields it does not know, and wrong values', () => {
+    expect(
+      readAnnouncement(
+        { v: 1, pack: 'latest', restartAt: 'soon', maintenance: 'yes', day: -3, colour: 'red' },
+        '',
+      ),
+    ).toEqual({ pack: null, restartAt: null, maintenance: false, day: null });
+    expect(readAnnouncement({ v: 1, restartAt: null, day: 2.5 }, '')).toMatchObject({
+      restartAt: null,
+      day: null,
+    });
+    expect(readAnnouncement({ v: 1, pack: '1.3.0-beta.1' }, '').pack).toBe('1.3.0-beta.1');
+  });
+
+  it('skips an object of a newer format, or one without a format', () => {
+    const newer = { v: 2, pack: '9.0.0', maintenance: true, day: 5 };
+    expect(readAnnouncement(newer, '')).toEqual({
+      pack: null,
+      restartAt: null,
+      maintenance: false,
+      day: null,
+    });
+    expect(readAnnouncement({ pack: '1.2.1' }, '').pack).toBeNull();
+    expect(readAnnouncement([1, 2], '').pack).toBeNull();
+  });
+
+  it("falls back to a version in the server's message", () => {
+    expect(readAnnouncement(undefined, 'Welcome to CosmioCraft 1.2.1').pack).toBe('1.2.1');
+    expect(readAnnouncement(undefined, 'cosmiocraft v1.2.0. Have fun').pack).toBe('1.2.0');
+    expect(readAnnouncement(undefined, 'CosmioCraft 1.2.1-beta.1').pack).toBeNull();
+    expect(readAnnouncement(undefined, 'CosmioCraft 1.2.1.4').pack).toBeNull();
+    expect(readAnnouncement(undefined, 'A CosmioCraft server').pack).toBeNull();
+    // The object's version wins; without one, the message still counts.
+    expect(readAnnouncement({ v: 1, pack: '1.2.1' }, 'CosmioCraft 1.0.0').pack).toBe('1.2.1');
+    expect(readAnnouncement({ v: 1, day: 3 }, 'CosmioCraft 1.0.0').pack).toBe('1.0.0');
+    const status = JSON.stringify({
+      description: { text: '', extra: [{ text: '§6CosmioCraft ' }, { text: '1.1.1' }] },
+    });
+    expect(parseStatus(status).pack).toBe('1.1.1');
+  });
+
+  it("keeps the server's icon only when it is a PNG", () => {
+    expect(serverIcon('data:image/png;base64,iVBORw0K\nGgo=')).toBe(
+      'data:image/png;base64,iVBORw0KGgo=',
+    );
+    expect(serverIcon('data:image/svg+xml;base64,PHN2Zz4=')).toBeNull();
+    expect(serverIcon('https://example.com/icon.png')).toBeNull();
+    expect(serverIcon('data:image/png;base64,')).toBeNull();
+    expect(serverIcon(42)).toBeNull();
+    expect(serverIcon(`data:image/png;base64,${'A'.repeat(300_000)}`)).toBeNull();
   });
 });
 
