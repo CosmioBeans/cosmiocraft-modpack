@@ -182,6 +182,9 @@ async function start(): Promise<void> {
     logFolder: app.getPath('logs'),
     reportFolders: { desktop: desktopFolder(), downloads: app.getPath('downloads') },
     computer: { ...computer, system: `${osType()} ${release()}` },
+    onQuit: (step) => {
+      app.on('will-quit', step);
+    },
     closeWindows: () => {
       closeAllowed = true;
       for (const window of BrowserWindow.getAllWindows()) window.close();

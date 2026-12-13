@@ -31,6 +31,8 @@ import { checkRelease, createPackDataAccess } from './service/pack-data.ts';
 import { performanceHandlers } from './service/performance.ts';
 import { ActionError, attempt } from './service/problems.ts';
 import { screenshotHandlers, type Pictures } from './service/screenshots.ts';
+import { sessionsHandlers } from './service/sessions.ts';
+import { createLiveFeed, removeLeftRequest } from './game/live.ts';
 import type { PerfSystem } from './perf/sampler.ts';
 import type { InstallEnv } from './install/installer.ts';
 import type { Trash } from './install/keep.ts';
@@ -88,6 +90,8 @@ export interface ServiceParts {
   /** Closes the window the player asked to close while a job ran (see app:close). */
   closeWindows?: () => void;
   checkServer?: typeof checkServer;
+  /** Runs a step when the app quits; synchronous, as the app doesn't wait. */
+  onQuit?: (step: () => void) => void;
   now?: () => number;
 }
 
@@ -104,6 +108,17 @@ export function createService(parts: ServiceParts): Handlers {
   const packData = createPackDataAccess(parts.packSource, log);
   const game = createGameAccess(settings, packData, parts.dirs, parts.probe, log, now);
   const memory = createMemoryAccess(settings, parts.dirs, parts.computer.totalMemoryBytes, log);
+  // The running game sends its figures only while the app asks; nothing asks once the app quits.
+  const feed = createLiveFeed({ log, now });
+  parts.onQuit?.(() => {
+    feed.closeNow();
+  });
+  const { gameDir: startDir } = settings.current;
+  if (startDir !== null) {
+    removeLeftRequest(startDir).catch((error: unknown) => {
+      log.warn("A live request an earlier app left couldn't be removed", error);
+    });
+  }
   let newestLook: { until: number; running: Promise<LatestPack> } | null = null;
 
   /**
@@ -330,6 +345,13 @@ export function createService(parts: ServiceParts): Handlers {
       showItem: parts.showItem,
       emit: parts.emit,
       log,
+      now,
+    }),
+    ...sessionsHandlers({
+      platform: appInfo.platform,
+      settings,
+      probe: parts.probe,
+      feed,
       now,
     }),
     ...guideHandlers({

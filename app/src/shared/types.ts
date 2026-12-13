@@ -900,3 +900,170 @@ export type GuideState =
       /** Whether "new" marks could be worked out: false without the release before this one. */
       marksNew: boolean;
     };
+
+// ---------------------------------------------------------------- Game sessions
+
+// What the pack's CosmioCraft mod writes in <game>/cosmiocraft/sessions/ (src/core/game/sessions.ts reads it).
+
+/** Where the game is: loading, at the title screen (any menu outside a world), joining, in a world, or closed. */
+export type GamePhase = 'loading' | 'title-screen' | 'joining' | 'in-world' | 'clean-exit';
+
+/** Where the game was, as the mod's breadcrumb notes it. */
+export interface GamePlace {
+  phase: GamePhase;
+  /** The server's name in the server list, or "singleplayer"; null when the game didn't know it yet. */
+  where: string | null;
+  /** When the game got there, in ms since 1970; null when the file doesn't say. */
+  since: number | null;
+}
+
+/**
+ * Frame times over a session or one world. A frame counts only while a world shows, the window has the focus and no
+ * screen is open. Each figure is null when no frame was counted.
+ */
+export interface SessionFrames {
+  counted: number;
+  seconds: number;
+  fpsAverage: number | null;
+  /** 1000 / msP99: the frame rate of the slowest 1% of frames. */
+  fpsLow1: number | null;
+  fpsLow01: number | null;
+  msP50: number | null;
+  msP95: number | null;
+  msP99: number | null;
+  msP999: number | null;
+  msLongest: number | null;
+}
+
+/** The server's own tick times, as its CosmioCraft mod reported them every 5 s. */
+export interface SessionServerTick {
+  /** 0 when the server sent none (a server without the mod). */
+  reports: number;
+  msAverage: number | null;
+  /** The highest average over 100 ticks that one report gave. */
+  msAverageWorst: number | null;
+  msTickWorst: number | null;
+  /** Reports whose average was over 50 ms, the length of a tick at 20 ticks a second. */
+  reportsOver50: number;
+}
+
+/** A world joined during a session. */
+export interface SessionWorld {
+  kind: 'server' | 'singleplayer';
+  /** The server's name in the server list. */
+  name: string | null;
+  /** The server is the app's own entry in the server list. */
+  appServer: boolean;
+  /** The pack version the server's CosmioCraft mod reported. */
+  serverPack: string | null;
+  joined: number | null;
+  /** From the connect screen to the first frame with terrain; null when the join didn't finish. */
+  joinMs: number | null;
+  /** From the join to leaving, or to the session's last update. */
+  seconds: number | null;
+  frames: SessionFrames | null;
+  /** Time per dimension, longest first. */
+  dimensions: { id: string; seconds: number }[];
+  serverTick: SessionServerTick | null;
+  /** null: no Simple Voice Chat on one side, voice chat turned off, or not checked yet. */
+  voiceChat: 'connected' | 'not-connected' | null;
+}
+
+export interface SessionMemory {
+  heapUsedMbAverage: number | null;
+  heapUsedMbMax: number | null;
+  /** The most memory the game may use: what the launcher gave it. */
+  heapMaxMb: number | null;
+  gcCount: number | null;
+  gcMs: number | null;
+  /** The most garbage collection time in one 2-s interval. */
+  gcMsWorst2s: number | null;
+}
+
+/** One game run, from start to close, as the mod recorded it. */
+export interface GameSession {
+  /** "session-20261210-140305", unique in the game folder. */
+  id: string;
+  started: number;
+  /** The mod's last write: every 60 s, and at the close. */
+  updated: number | null;
+  /** Closed normally; still running; or stopped without closing (a crash, or the game was ended). */
+  end: 'clean-exit' | 'running' | 'stopped';
+  /** For a stopped session: where the game was when it stopped, when the mod's files say. */
+  stoppedAt: GamePlace | null;
+  packVersion: string | null;
+  minecraft: string | null;
+  neoForge: string | null;
+  /** Mods NeoForge loaded, Minecraft and NeoForge included. */
+  mods: number | null;
+  java: string | null;
+  /** From the start of Java to the first title screen; null until then. */
+  startupMs: number | null;
+  extras: { iris: boolean | null; shaders: boolean | null; distantHorizons: boolean | null };
+  settings: {
+    renderDistance: number | null;
+    simulationDistance: number | null;
+    maxFps: number | null;
+    vsync: boolean | null;
+  };
+  frames: SessionFrames | null;
+  memory: SessionMemory | null;
+  cpu: { processPercent: number | null; renderThreadPercent: number | null };
+  worlds: SessionWorld[];
+}
+
+/** The game's recent sessions, newest first, for the Performance page. */
+export type SessionsState =
+  | { state: 'not-installed' }
+  | {
+      state: 'ready';
+      /** Whether Minecraft runs from the pack's game folder now; unknown when the computer can't tell. */
+      game: 'running' | 'closed' | 'unknown';
+      sessions: GameSession[];
+    };
+
+/** Why the mod isn't counting frames at a moment. */
+export type NotCounted = 'not-focused' | 'screen-open' | 'no-world';
+
+/**
+ * One line of live.jsonl, which the mod writes every 2 s while the app asks for it. The frame figures cover the
+ * frames counted in those 2 s.
+ */
+export interface LiveLine {
+  at: number;
+  phase: GamePhase | null;
+  where: string | null;
+  /** Why frames aren't counted now; null while they are. */
+  notCounted: NotCounted | null;
+  frames: number;
+  fps: number | null;
+  msP99: number | null;
+  msLongest: number | null;
+  heapUsedMb: number | null;
+  heapMaxMb: number | null;
+  /** Garbage collection time in the 2 s. */
+  gcMs: number | null;
+  /** The game's share of all processors. */
+  cpuProcess: number | null;
+  /** The render thread's use of one processor core. */
+  cpuRenderThread: number | null;
+  /** The server's last reported average tick; null without one. */
+  serverTickMs: number | null;
+  dimension: string | null;
+}
+
+/** How many seconds of live lines the screens get: the newest two minutes. */
+export const LIVE_WINDOW_S = 120;
+
+/** The running game's figures as they come, for the Performance page while it is open. */
+export type LiveState =
+  | { state: 'not-installed' }
+  /** The game isn't running from the pack's game folder: nothing is asked of it. */
+  | { state: 'closed' }
+  | {
+      state: 'running';
+      /** When the app asked the game for lines, in ms since 1970. */
+      since: number;
+      /** The lines of the last LIVE_WINDOW_S seconds, oldest first; empty until the game sends one. */
+      lines: LiveLine[];
+    };
