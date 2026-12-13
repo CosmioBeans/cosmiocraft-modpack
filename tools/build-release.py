@@ -29,6 +29,8 @@ Both archives hold one folder, <Name>/:
                 crash-rules.json             pack/crash-rules.toml, for the app's Help page (checked by
                                              tools/check-crash-rules.py; older apps ignore the file)
                 server-mods.tsv              the server's mods: file, SHA-512, size, URL, name
+                server-packs.tsv             the server's other pinned files (gun packs): folder, file, SHA-512,
+                                             size, URL, name (empty when there are none)
                 server-settings.tsv          settings.json's "server" list, for the server's mod config files:
                                              file, section, key, value, why (empty when there are none)
                 server-mirror.txt            folders the pack owns on the server (replaced as a whole)
@@ -48,9 +50,20 @@ SIDES = {"client", "server", "both"}
 MIRRORS = ["config/ftbquests/quests"]
 CRLF = (".ps1", ".txt")
 # release.json fields the CosmioCraft app reads. FORMAT goes up when release.json changes in a way older apps would
-# misread; APP_MIN is the oldest app version that can install this pack version.
+# misread; APP_MIN is the oldest app version that can install this pack version. A mods.json with shader packs or gun
+# packs ("type"), or with an included entry that comes with an optional extra, is format 3: apps before 0.5.0 refuse
+# any file name but *.jar and would install such an entry in every game, so they are told to update instead.
 RELEASE_FORMAT = 2
 APP_MIN = "0.1.0"
+TYPES_FORMAT = 3
+TYPES_APP_MIN = "0.5.0"
+# What mods.json's other types must be. A shader pack comes with Iris (an optional extra), so it is a players' file
+# that requires Iris; a gun pack is read by Timeless and Classics Zero on the server and in every player's game. Neither
+# is an extra of its own.
+TYPE_RULES = {
+    "shaderpack": {"side": "client", "requires": "iris", "what": "a shader pack"},
+    "gunpack": {"side": "both", "requires": "timeless-and-classics-zero", "what": "a gun pack"},
+}
 # settings.json: one key in one [section] of a TOML file ("" is the top of the file), and what each entry holds.
 SETTING_FIELDS = ("file", "section", "key", "value", "why")
 TOML_SECTION = re.compile(r"(?:[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*)?")
@@ -148,8 +161,23 @@ def check_pack(manifest, keybinds, settings):
             problems.append(f"{where}: size isn't a positive whole number")
         if any(c in str(m.get(f, "")) for f in ("name", "filename", "url") for c in "\t\r\n"):
             problems.append(f"{where}: a tab or line break in name, filename or url")
+        kind = check_mods.file_type(m)
+        rule = TYPE_RULES.get(kind)
+        if kind not in check_mods.TYPES and m.get("status") not in ("included", "optional"):
+            # (source_problems says so for the entries the pack ships)
+            problems.append(f"{where}: type '{kind}' isn't one of {', '.join(check_mods.TYPES)}")
+        elif rule and m.get("status") in ("included", "optional"):
+            if m.get("side") != rule["side"]:
+                problems.append(f"{where}: {rule['what']} must be side {rule['side']}, not {m.get('side')}")
+            if m.get("status") == "optional":
+                problems.append(f"{where}: {rule['what']} can't be an optional extra of its own; make it included")
+            if rule["requires"] not in m.get("requires", []):
+                problems.append(f"{where}: {rule['what']} must list {rule['requires']} in 'requires'")
+            if m.get("library") is True:
+                problems.append(f"{where}: {rule['what']} can't be a library")
         if m.get("status") in ("included", "optional"):
-            # What the app, the server updaters and check-mods.py accept: https on an allowed site, *.jar
+            # What the app, the server updaters and check-mods.py accept: https on an allowed site, *.jar for a mod
+            # and *.zip for a shader pack or gun pack
             problems += [f"{where}: {p}" for p in check_mods.source_problems(m)]
             if m.get("project_id") in projects:
                 problems.append(f"{where}: the same project ({m['project_id']}) as {projects[m['project_id']]}")
@@ -170,22 +198,40 @@ def check_pack(manifest, keybinds, settings):
     for m in mods:
         if m.get("status") not in ("included", "optional"):
             continue
+        players = m.get("side") in ("client", "both")
+        extras = set(check_mods.comes_with(m, slugs))
+        if extras and m.get("side") != "client":
+            # The server has no extras: an entry that comes with one is in players' games only.
+            problems.append(f"mods.json: {m['slug']} ({m['status']}, {m.get('side')}) requires the optional extra "
+                            f"{', '.join(sorted(extras))}, so it comes with it in players' games; make it side client")
         for dep in m.get("requires", []):
             d = slugs.get(dep)
             if not d:
                 problems.append(f"mods.json: {m['slug']} requires {dep}, which has no entry")
-            elif m["status"] == "optional" or m.get("side") in ("client", "both"):
-                # Players' games get the included client and both mods, and the extras they pick, so whatever
-                # those need has to be among them.
+            elif dep in extras:
+                # Comes with that extra (Iris's shader packs and Colorwheel come with Iris): the app installs it
+                # exactly when the player chooses the extra, and removes it with the extra.
+                if d.get("side") not in ("client", "both"):
+                    problems.append(f"mods.json: {m['slug']} requires {dep}, which is optional and {d.get('side')}: "
+                                    f"players' games only get client and both extras")
+            elif m["status"] == "optional" or players:
+                # Players' games get the included client and both mods, and the extras they pick with whatever
+                # comes with them, so whatever those need has to be among them.
                 if d.get("status") != "included" or d.get("side") not in ("client", "both"):
                     problems.append(f"mods.json: {m['slug']} ({m['status']}, {m.get('side')}) requires {dep}, which "
                                     f"is {d.get('status')} and {d.get('side')}: players' games only get included "
                                     f"client and both mods with it")
+                elif not set(check_mods.comes_with(d, slugs)) <= extras:
+                    need = sorted(set(check_mods.comes_with(d, slugs)) - extras)
+                    problems.append(f"mods.json: {m['slug']} requires {dep}, which comes with {', '.join(need)}: "
+                                    f"{m['slug']} must require {', '.join(need)} too, so it comes with it as well")
             elif d.get("status") != "included":
                 problems.append(f"mods.json: {m['slug']} ({m['status']}) requires {dep}, which is {d.get('status')}")
     for side in ("client", "server"):
-        files = [m["filename"] for m in mods if m.get("status") in ("included", "optional") and m.get("side") in (side, "both")]
-        dupes = {f for f in files if files.count(f) > 1}
+        # One folder can't hold two files of one name; mods, shader packs and gun packs each have their own folder.
+        files = [(check_mods.TYPES.get(check_mods.file_type(m), ("?",))[0], m["filename"]) for m in mods
+                 if m.get("status") in ("included", "optional") and m.get("side") in (side, "both")]
+        dupes = {f"{folder}/{name}" for folder, name in files if files.count((folder, name)) > 1}
         if dupes:
             problems.append(f"mods.json: the same filename twice for the {side}: {', '.join(sorted(dupes))}")
     names = [k.get("name") for k in keybinds.get("keys", [])]
@@ -310,22 +356,22 @@ def build_folder(version, repo, manifest, keybinds, settings, stage):
     if jar:
         files["server/dashboard.jar"] = jar
 
+    release_format, app_min = format_for(manifest)
     release = {
         "name": name, "version": version, "repository": repo, "minecraft": manifest["minecraft"],
         "neoforge": {"version": loader["version"], "installer_url": loader["installer_url"],
                      "installer_sha256": loader["installer_sha256"]},
         "client_java": manifest["java"]["client"], "server_java": manifest["java"]["server"],
-        "format": RELEASE_FORMAT, "app_min": APP_MIN,
+        "format": release_format, "app_min": app_min,
     }
     files["pack/release.json"] = (json.dumps(release, indent=2) + "\n").encode()
     env = {"NAME": name, "VERSION": version, "REPOSITORY": repo, "MINECRAFT": manifest["minecraft"],
            "NEOFORGE_VERSION": loader["version"], "NEOFORGE_INSTALLER_URL": loader["installer_url"],
            "NEOFORGE_INSTALLER_SHA256": loader["installer_sha256"], "SERVER_JAVA": manifest["java"]["server"]}
     files["pack/release.env"] = "".join(f"{k}={v}\n" for k, v in env.items()).encode()
-    server = [m for m in manifest["mods"] if m["status"] == "included" and m["side"] in ("server", "both")]
-    files["pack/server-mods.tsv"] = "".join(
-        f"{m['filename']}\t{m['sha512']}\t{m['size']}\t{m['url']}\t{m['name']}\n"
-        for m in sorted(server, key=lambda m: m["filename"].lower())).encode()
+    server, mods_tsv, packs_tsv = server_lists(manifest)
+    files["pack/server-mods.tsv"] = mods_tsv.encode()
+    files["pack/server-packs.tsv"] = packs_tsv.encode()
     # For the server updater, like server-mods.tsv: check_pack refused tabs and line breaks, and paths out of the folder.
     files["pack/server-settings.tsv"] = "".join(
         "\t".join(s[f] for f in SETTING_FIELDS) + "\n" for s in settings.get("server", [])).encode()
@@ -357,6 +403,30 @@ def build_folder(version, repo, manifest, keybinds, settings, stage):
                 sys.exit(f"{rel} isn't plain ASCII (Windows PowerShell 5.1 misreads anything else)")
         files[rel] = data
     return name, files, len(server)
+
+
+def format_for(manifest):
+    """release.json's "format" and "app_min" for this mods.json. Apps before format 3 read every entry as a mod jar,
+    and would put what comes with an extra in every game."""
+    check_mods = load_module("check_mods", "check-mods.py")
+    by_slug = {m["slug"]: m for m in manifest["mods"]}
+    if any(check_mods.file_type(m) != "mod" or check_mods.comes_with(m, by_slug) for m in manifest["mods"]):
+        return TYPES_FORMAT, TYPES_APP_MIN
+    return RELEASE_FORMAT, APP_MIN
+
+
+def server_lists(manifest):
+    """The server's mods, and the text of server-mods.tsv (file, SHA-512, size, URL, name) and of server-packs.tsv
+    (the server's other files, gun packs in tacz: folder, file, SHA-512, size, URL, name). check_pack refused tabs
+    and line breaks, and file names that aren't plain *.jar or *.zip names."""
+    check_mods = load_module("check_mods", "check-mods.py")
+    on_server = sorted((m for m in manifest["mods"] if m["status"] == "included" and m["side"] in ("server", "both")),
+                       key=lambda m: m["filename"].lower())
+    server = [m for m in on_server if check_mods.file_type(m) == "mod"]
+    mods_tsv = "".join(f"{m['filename']}\t{m['sha512']}\t{m['size']}\t{m['url']}\t{m['name']}\n" for m in server)
+    packs_tsv = "".join(f"{check_mods.TYPES[check_mods.file_type(m)][0]}\t{m['filename']}\t{m['sha512']}\t{m['size']}\t"
+                        f"{m['url']}\t{m['name']}\n" for m in on_server if check_mods.file_type(m) != "mod")
+    return server, mods_tsv, packs_tsv
 
 
 def readme_text(release, repo):
@@ -460,7 +530,10 @@ def main():
         shutil.rmtree(stage, ignore_errors=True)
     with open(os.path.join(DIST, "release-notes.md"), "w", encoding="utf-8", newline="\n") as f:
         f.write(notes)
-    players = [m for m in manifest["mods"] if m["status"] == "included" and m["side"] in ("client", "both")]
+    check_mods = load_module("check_mods", "check-mods.py")
+    by_slug = {m["slug"]: m for m in manifest["mods"]}
+    players = [m for m in manifest["mods"] if m["status"] == "included" and m["side"] in ("client", "both")
+               and check_mods.file_type(m) == "mod" and not check_mods.comes_with(m, by_slug)]
     print(f"{name} {version} for {repo}: {len(players)} mods for players, {server_mods} for the server, {len(files)} files")
     for p in (zpath, tpath, os.path.join(DIST, "SHA256SUMS")):
         print(f"  {os.path.relpath(p, ROOT)}  ({os.path.getsize(p):,} bytes)")

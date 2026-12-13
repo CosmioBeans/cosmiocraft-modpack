@@ -13,23 +13,24 @@ What it reads:
     the book's own shape: unknown or looping dependencies, duplicate keys, quests without tasks, bad rewards (command
     rewards with unknown placeholders, or a command players can't run without elevate_perms; stage rewards and tasks
     that disagree on party or player), and texts in the language files that the English book doesn't have.
-  - every jar of the server's set in mods.json (side server/both, status included), downloaded and SHA-512
-    checked by check-mods.py's own code, with the jars nested inside them;
+  - every jar of the server's set in mods.json (mods on side server/both, status included), downloaded and SHA-512
+    checked by check-mods.py's own code, with the jars nested inside them. Gun packs ("type": "gunpack") are not
+    read: their guns are TaCZ's own items, which TaCZ's jar names;
   - vanilla Minecraft's server.jar (pinned below by Mojang's SHA-1), for vanilla ids.
 
 It fails (exit 1) when:
   - a quest names an item, block, mob, advancement, structure, biome, dimension, statistic or loot table that no jar
     in the server's set has (the server would show a broken quest);
-  - a mod in the pack (status included or optional) has no quests and is not in pack/quests/no-quests.toml with a
-    reason, or a mod in no-quests.toml adds items, blocks, mobs, structures or biomes of its own (content mods get
-    quests);
+  - a mod or gun pack in the pack (status included or optional) has no quests and is not in
+    pack/quests/no-quests.toml with a reason, or a mod in no-quests.toml adds items, blocks, mobs, structures or biomes
+    of its own (content mods get quests). Shader packs need neither: they only change how the game looks;
   - a quest's `mods` or no-quests.toml names a mod that isn't in the pack (not in mods.json, or proposed or rejected);
   - pack/quests/ itself is broken (see build-quests.py), a language file included.
 
 It also lists, for information, how many texts each language in pack/quests/lang/ still lacks (they show in English).
 
 A quest covers a mod when it names one of that mod's own ids, or lists the mod's slug in `mods` (for mods that add a
-mechanic but no ids, like Better Combat or FallingTree).
+mechanic but no ids, like Better Combat or FallingTree, and for gun packs).
 """
 import hashlib, importlib.util, io, json, os, re, sys, tomllib, urllib.request, zipfile
 from collections import defaultdict
@@ -237,7 +238,9 @@ def build_index(mods_entries, extra_jars=(), verbose=False):
 
 
 def server_set(mods):
-    return [m for m in mods if m["side"] in ("server", "both") and m["status"] == "included"]
+    """The server's mods: the jars whose ids a quest can name."""
+    return [m for m in mods if m["side"] in ("server", "both") and m["status"] == "included"
+            and m.get("type", "mod") == "mod"]
 
 
 def list_ids(index, slug):
@@ -346,7 +349,7 @@ def check_coverage(book, index, mods):
         if slug not in in_pack:
             problems.append(f"pack/quests/no-quests.toml: {slug} is {not_in_pack(slug)} (remove it)")
     for m in mods:
-        if m["slug"] not in in_pack:
+        if m["slug"] not in in_pack or m.get("type", "mod") == "shaderpack":
             continue
         slug = m["slug"]
         if slug in exempt:

@@ -33,6 +33,9 @@ jobs:
       - name: Crash rules (the app's Help page)
         run: python tools/check-crash-rules.py
 
+      - name: The tools' own rules (made-up mods.json entries, nothing downloaded)
+        run: python tools/test-tools.py
+
       - name: Test release build (also checks CHANGELOG.md, and builds and tests the server dashboard)
         run: python tools/build-release.py dev --repository "$GITHUB_REPOSITORY"
 

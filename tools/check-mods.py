@@ -4,10 +4,14 @@
     tools/check-mods.py            check the server set and the players' set
     tools/check-mods.py server     server set only:  side server/both, status included
     tools/check-mods.py client     players' set only: side client/both, status included, checked twice:
-                                   with every optional extra and with none (what players can pick, at both ends)
+                                   with every optional extra and with none (what players can pick, at both ends).
+                                   An included entry that requires an optional extra comes with that extra, so it
+                                   is only in the first of the two.
 
-Every jar is downloaded into downloads/ (in the repo root, SHA-512 checked) and its META-INF/neoforge.mods.toml read,
-including the jars nested inside it; so is NeoForge's installer (SHA-256 checked). Fails (exit 1) when:
+Every file is downloaded into downloads/ (in the repo root, SHA-512 checked). Each mod's META-INF/neoforge.mods.toml
+is read, including the jars nested inside it; so is NeoForge's installer (SHA-256 checked). Shader packs and gun packs
+("type" in mods.json) have no mod metadata: they are only checked to be zips that Iris or TaCZ can read. Fails (exit 1)
+when:
 
   - a mod declares another one in the set incompatible, or needs a mod or version the set doesn't have. Modrinth's
     metadata missed such a conflict once (Reese's Sodium Options vs Sodium Options API), which only showed up when
@@ -16,8 +20,9 @@ including the jars nested inside it; so is NeoForge's installer (SHA-256 checked
     (a Forge build with only the old META-INF/mods.toml, or a Fabric build);
   - two files in a set are the same mod (NeoForge refuses to start; copies nested inside other jars are fine);
   - a file has classes for a newer Java than its side runs ("java" in mods.json: client, server);
-  - a mod's url or filename breaks the pack's rules (https on an allowed site, a plain *.jar name), or the loader's
-    entry in mods.json does.
+  - an entry's url or filename breaks the pack's rules (https on an allowed site, a plain name ending in .jar for a
+    mod and .zip for a shader pack or gun pack), or the loader's entry in mods.json does;
+  - a shader pack has no shaders/ folder, or a gun pack no gunpack.meta.json at its top.
 """
 import hashlib, io, json, os, re, sys, time, tomllib, urllib.request, zipfile
 from urllib.parse import urlparse
@@ -30,7 +35,12 @@ CACHE = os.path.join(ROOT, "downloads")
 # app's ALLOWED_HOSTS (app/src/core/http.ts), MOD_HOSTS in server/lib.sh and $AllowedHosts in server/Common.ps1.
 MOD_HOSTS = {"cdn.modrinth.com", "maven.ftb.dev"}
 LOADER_HOST = "maven.neoforged.net"
-JAR_NAME = re.compile(r'[^\\/:*?"<>|\x00-\x1f]+\.jar', re.IGNORECASE)
+PLAIN_NAME = re.compile(r'[^\\/:*?"<>|\x00-\x1f]+')
+# The kinds of file mods.json pins ("type"; an entry without one is a mod): the folder each goes in, in players' games
+# and on the server, and the ending its file name has. Iris lists the zips in shaderpacks; Timeless and Classics Zero
+# (TaCZ) loads gun packs from the tacz folder of the game or server folder. The app (app/src/core/pack/data.ts) and
+# the server updaters (pack/server-packs.tsv, made by tools/build-release.py) put them in the same folders.
+TYPES = {"mod": ("mods", ".jar"), "shaderpack": ("shaderpacks", ".zip"), "gunpack": ("tacz", ".zip")}
 # Not checked: the game and loader themselves. Their version ranges in mod files are often stale, and NeoForge
 # 21.1.267 doesn't enforce them: seven jars here declare minecraft "[1.21,1.21.1)" (Alternate Current, When Dungeons
 # Arise, JEI, More Culling, Iris, Explorer's Compass, Nature's Compass), and the server and players' games loaded them
@@ -41,15 +51,32 @@ JAVA_LEVEL = {}   # filename -> (newest class-file version in it, a class of tha
 SCAN_SECONDS = [0.0]
 
 
+def file_type(m):
+    """The entry's kind of file: "mod" unless mods.json says otherwise."""
+    return m.get("type", "mod")
+
+
+def comes_with(m, by_slug):
+    """The optional extras an included entry comes with: those it requires. It is installed exactly when the player
+    chooses them (Iris's shader packs and Colorwheel come with Iris). None for every other entry."""
+    if m.get("status") != "included":
+        return []
+    return [r for r in m.get("requires", []) if by_slug.get(r, {}).get("status") == "optional"]
+
+
 def source_problems(m):
-    """What's wrong with a mods.json entry's url and filename, by the rules the app and the updaters apply."""
+    """What's wrong with a mods.json entry's type, url and filename, by the rules the app and the updaters apply."""
     problems = []
+    kind = file_type(m)
+    if kind not in TYPES:
+        return [f"type {kind!r} isn't one of {', '.join(TYPES)}"]
     url = urlparse(str(m.get("url", "")))
     if url.scheme != "https" or url.hostname not in MOD_HOSTS:
         problems.append(f"url must be https on {' or '.join(sorted(MOD_HOSTS))}")
-    if not JAR_NAME.fullmatch(str(m.get("filename", ""))):
-        problems.append('filename must be a plain file name ending in .jar, without \\ / : * ? " < > | or control '
-                        'characters')
+    name, ending = str(m.get("filename", "")), TYPES[kind][1]
+    if not PLAIN_NAME.fullmatch(name) or not name.lower().endswith(ending):
+        problems.append(f'filename must be a plain file name ending in {ending}, without \\ / : * ? " < > | or control '
+                        f'characters')
     return problems
 
 
@@ -93,7 +120,7 @@ def fetch(url, path, algorithm, digest, label):
 
 
 def jar(m):
-    """The mod's file in downloads/. Its url and filename are checked before anything is downloaded or written."""
+    """The entry's file in downloads/. Its url and filename are checked before anything is downloaded or written."""
     problems = source_problems(m)
     if problems:
         sys.exit(f"mods.json: {m.get('slug', m.get('name', '?'))}: " + "; ".join(problems))
@@ -112,6 +139,21 @@ def installer(manifest):
     loader = manifest["loader"]
     return fetch(loader["installer_url"], os.path.join(CACHE, installer_filename(manifest)), "sha256",
                  loader["installer_sha256"], f"NeoForge {loader['version']} installer")
+
+
+def pack_problems(m, path):
+    """What's wrong with a shader pack's or gun pack's zip: Iris lists a zip with a shaders folder in it (at its top,
+    or in a folder inside), and TaCZ loads a zip with gunpack.meta.json at its top (NeoForge 1.21.1 builds)."""
+    try:
+        with zipfile.ZipFile(path) as zf:
+            names = zf.namelist()
+    except zipfile.BadZipFile:
+        return [f"{m['filename']} isn't a zip"]
+    if file_type(m) == "shaderpack" and not any(re.search(r"(^|/)shaders/", n) for n in names):
+        return [f"{m['filename']} has no shaders/ folder, so Iris doesn't list it as a shader pack"]
+    if file_type(m) == "gunpack" and "gunpack.meta.json" not in names:
+        return [f"{m['filename']} has no gunpack.meta.json at its top, so TaCZ doesn't load it as a gun pack"]
+    return []
 
 
 def read_jar(zf, label, mods, deps, info, top=True):
@@ -214,9 +256,14 @@ def in_range(version, spec):
 
 def check(label, entries, side, java, runs):
     """side: CLIENT or SERVER (for dependencies that apply to one side only); java: the Java version that side runs,
-    described by runs ("players' games run")."""
+    described by runs ("players' games run"). Shader packs and gun packs are downloaded and their zips checked; only
+    mods are read as jars."""
     mods, deps, owners = {}, [], {}
     INVALID.clear()
+    packs = [m for m in entries if file_type(m) != "mod"]
+    for m in packs:
+        INVALID.extend(pack_problems(m, jar(m)))
+    entries = [m for m in entries if file_type(m) == "mod"]
     for m in entries:
         info = {"ids": set(), "java": (0, None), "scan": m["filename"] not in JAVA_LEVEL}
         with zipfile.ZipFile(jar(m)) as zf:
@@ -248,7 +295,9 @@ def check(label, entries, side, java, runs):
         elif kind in ("required", "optional") and have and not in_range(have[0], spec):
             # NeoForge also refuses an optional dependency that is present in the wrong version.
             errors.append(f"{owner} ({source}) needs {dep} {spec}; the set has {have[0]} from {have[1]}")
-    print(f"{label}: {len(entries)} files, {len(mods)} mod ids, {len(errors)} problems, {len(warnings)} warnings")
+    more = f", {len(packs)} shader or gun packs" if packs else ""
+    print(f"{label}: {len(entries)} mod files{more}, {len(mods)} mod ids, {len(errors)} problems, {len(warnings)} "
+          f"warnings")
     for e in errors:
         print("  PROBLEM:", e)
     for w in warnings:
@@ -271,11 +320,14 @@ def main():
         ok &= check("server set", [m for m in mods if m["side"] in ("server", "both") and m["status"] == "included"],
                     "SERVER", server_java, "the server runs")
     if which in ("all", "client"):
+        by_slug = {m["slug"]: m for m in mods}
         ok &= check("players' set (every optional extra included)",
                     [m for m in mods if m["side"] in ("client", "both") and m["status"] in ("included", "optional")],
                     "CLIENT", client_java, "players' games run")
+        # What comes with an extra (Iris's shader packs) isn't in a game without extras.
         ok &= check("players' set (no optional extras)",
-                    [m for m in mods if m["side"] in ("client", "both") and m["status"] == "included"],
+                    [m for m in mods if m["side"] in ("client", "both") and m["status"] == "included"
+                     and not comes_with(m, by_slug)],
                     "CLIENT", client_java, "players' games run")
     print(f"Java versions: read the classes of {len(JAVA_LEVEL)} files in {SCAN_SECONDS[0]:.1f} s")
     sys.exit(0 if ok else 1)
