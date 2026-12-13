@@ -85,5 +85,7 @@
   "advancement.cosmiocraft.garden.mars_tree.description": "Un árbol de Biomes O' Plenty crecido de un brote en Marte, con alguien de pie sobre sus hojas.",
   "bountiful.decree.space_program.name": "Programa espacial",
   "bountiful.decree.aether_expedition.name": "Expediciones al Aether",
-  "bountiful.decree.otherside_expedition.name": "Expediciones al Más Allá"
+  "bountiful.decree.otherside_expedition.name": "Expediciones al Más Allá",
+  "advancement.cosmiocraft.social.emote.title": "Saludar con la mano",
+  "advancement.cosmiocraft.social.emote.description": "Un emote hecho con otro jugador a menos de 16 bloques."
 }

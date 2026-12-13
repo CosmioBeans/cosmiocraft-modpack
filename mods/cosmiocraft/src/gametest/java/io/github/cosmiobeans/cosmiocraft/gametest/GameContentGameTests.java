@@ -6,8 +6,12 @@ import com.google.gson.JsonParser;
 import com.mojang.authlib.GameProfile;
 import com.mojang.serialization.JsonOps;
 import io.github.cosmiobeans.cosmiocraft.CosmioCraft;
+import io.github.cosmiobeans.cosmiocraft.advancement.EmotePlayedTrigger;
+import io.github.cosmiobeans.cosmiocraft.advancement.Triggers;
+import io.github.cosmiobeans.cosmiocraft.integration.Emotes;
 import java.io.IOException;
 import java.io.Reader;
+import java.lang.reflect.Field;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
@@ -33,10 +37,13 @@ import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.packs.resources.Resource;
+import net.minecraft.server.players.PlayerList;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
@@ -120,6 +127,44 @@ public final class GameContentGameTests {
         helper.succeed();
     }
 
+    /**
+     * The emote trigger counts the other players within 16 blocks of the player, spectators excepted, and its
+     * {@code players_nearby} condition reads that count. Runs without Emotecraft.
+     */
+    @GameTest(template = "empty")
+    public static void emotesCountPlayersNearby(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos floor = helper.absolutePos(BlockPos.ZERO);
+        ServerPlayer waving = fakePlayer(level, "waving", floor, 0);
+        ServerPlayer near = fakePlayer(level, "near", floor, 10);
+        ServerPlayer far = fakePlayer(level, "far", floor, 17);
+        try {
+            helper.assertTrue(Emotes.playersNearby(waving, List.of(waving)) == 0, "the player counted itself");
+            helper.assertTrue(Emotes.playersNearby(waving, List.of(waving, far)) == 0, "17 blocks counted as near");
+            helper.assertTrue(Emotes.playersNearby(waving, List.of(waving, near, far)) == 1,
+                    "a player 10 blocks away did not count");
+            near.setGameMode(GameType.SPECTATOR);
+            helper.assertTrue(Emotes.playersNearby(waving, List.of(waving, near)) == 0, "a spectator counted");
+        } finally {
+            near.setGameMode(GameType.SURVIVAL);
+        }
+        Criterion<?> criterion = Criterion.CODEC.parse(RegistryOps.create(JsonOps.INSTANCE, level.registryAccess()),
+                JsonParser.parseString("{\"trigger\": \"cosmiocraft:emote_played\","
+                        + " \"conditions\": {\"players_nearby\": {\"min\": 1}}}")).getOrThrow();
+        helper.assertTrue(criterion.trigger() == Triggers.EMOTE_PLAYED.get(), "the trigger id is not registered");
+        EmotePlayedTrigger.TriggerInstance instance = (EmotePlayedTrigger.TriggerInstance) criterion.triggerInstance();
+        helper.assertTrue(!instance.matches(0) && instance.matches(1) && instance.matches(3),
+                "players_nearby {min: 1} does not read the count");
+        helper.succeed();
+    }
+
+    private static ServerPlayer fakePlayer(ServerLevel level, String name, BlockPos floor, int east) {
+        UUID uuid = UUID.nameUUIDFromBytes(("cosmiocraft-test-" + name).getBytes(StandardCharsets.UTF_8));
+        ServerPlayer player = FakePlayerFactory.get(level, new GameProfile(uuid, "test_" + name));
+        player.moveTo(floor.getX() + 0.5 + east, floor.getY() + 1.0, floor.getZ() + 0.5);
+        return player;
+    }
+
     @GameTestGenerator
     public static List<TestFunction> testsWithOptionalMods() {
         List<TestFunction> tests = new ArrayList<>();
@@ -138,6 +183,9 @@ public final class GameContentGameTests {
         }
         if (loaded("brewinandchewin")) {
             tests.add(test("keghandsspiritstopipes", GameContentGameTests::kegHandsSpiritsToPipes));
+        }
+        if (loaded(Emotes.MOD_ID)) {
+            tests.add(test("wavinghello", GameContentGameTests::wavingHello));
         }
         return tests;
     }
@@ -283,5 +331,79 @@ public final class GameContentGameTests {
         helper.assertTrue(drained.getFluid() == vodka && drained.getAmount() == 250,
                 "the keg gave " + drained.getAmount() + " mB of " + BuiltInRegistries.FLUID.getKey(drained.getFluid()));
         helper.succeed();
+    }
+
+    /**
+     * Waving hello: Emotecraft's own server event, fired for a player who has another player 8 blocks away, grants
+     * {@code cosmiocraft:social/emote}; with the only other player 40 blocks away it does not. The players are made
+     * here and put in the player list and the level only for the moment of the check: a mock player that joins the
+     * server fails as soon as a mod sends it a network payload, and a fake player cannot earn advancements.
+     */
+    private static void wavingHello(GameTestHelper helper) {
+        MinecraftServer server = helper.getLevel().getServer();
+        ServerLevel level = helper.getLevel();
+        AdvancementHolder emote = server.getAdvancements().get(id(CosmioCraft.MOD_ID, "social/emote"));
+        helper.assertTrue(emote != null, "social/emote did not load");
+        helper.assertTrue(Emotes.listening(), "the listener is not registered with Emotecraft");
+        BlockPos floor = helper.absolutePos(BlockPos.ZERO);
+        ServerPlayer waving = player(server, level, "waving", floor, 0);
+        ServerPlayer friend = player(server, level, "friend", floor, 8);
+        ServerPlayer stranger = player(server, level, "stranger", floor, 40);
+        Map<UUID, ServerPlayer> byUuid = playersByUuid(server);
+        List<ServerPlayer> inLevel = level.players();
+        try {
+            byUuid.put(waving.getUUID(), waving);
+            inLevel.add(waving);
+            inLevel.add(stranger);
+            emotecraftReportsEmote(waving.getUUID());
+            helper.assertFalse(waving.getAdvancements().getOrStartProgress(emote).isDone(),
+                    "an emote counted with nobody within 16 blocks");
+            inLevel.add(friend);
+            emotecraftReportsEmote(waving.getUUID());
+            helper.assertTrue(waving.getAdvancements().getOrStartProgress(emote).isDone(),
+                    "an emote with a player 8 blocks away did not count");
+        } finally {
+            byUuid.remove(waving.getUUID());
+            inLevel.removeAll(List.of(waving, friend, stranger));
+            for (ServerPlayer player : List.of(waving, friend, stranger)) {
+                player.getAdvancements().stopListening();
+            }
+        }
+        helper.succeed();
+    }
+
+    private static ServerPlayer player(MinecraftServer server, ServerLevel level, String name, BlockPos floor,
+            int east) {
+        UUID uuid = UUID.nameUUIDFromBytes(("cosmiocraft-emote-" + name).getBytes(StandardCharsets.UTF_8));
+        ServerPlayer player = new ServerPlayer(server, level, new GameProfile(uuid, "test_" + name),
+                ClientInformation.createDefault());
+        // The five-argument moveTo: ServerPlayer's three-argument one tells the (missing) connection.
+        player.moveTo(floor.getX() + 0.5 + east, floor.getY() + 1.0, floor.getZ() + 0.5, 0.0F, 0.0F);
+        return player;
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Map<UUID, ServerPlayer> playersByUuid(MinecraftServer server) {
+        try {
+            Field field = PlayerList.class.getDeclaredField("playersByUUID");
+            field.setAccessible(true);
+            return (Map<UUID, ServerPlayer>) field.get(server.getPlayerList());
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("PlayerList changed", e);
+        }
+    }
+
+    /** What Emotecraft's server does when a player's emote goes out: ServerEmoteEvents.EMOTE_PLAY, by UUID. */
+    private static void emotecraftReportsEmote(UUID player) {
+        try {
+            Class<?> events = Class.forName("io.github.kosmx.emotes.api.events.server.ServerEmoteEvents");
+            Class<?> listenerType = Class.forName(events.getName() + "$EmotePlayEvent");
+            Class<?> animation = Class.forName("dev.kosmx.playerAnim.core.data.KeyframeAnimation");
+            Object event = events.getField("EMOTE_PLAY").get(null);
+            Object invoker = event.getClass().getMethod("invoker").invoke(event);
+            listenerType.getMethod("onEmotePlay", animation, UUID.class).invoke(invoker, null, player);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Emotecraft's server API changed", e);
+        }
     }
 }

@@ -1,0 +1,34 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "emotecraft"
+    }
+  ],
+  "parent": "cosmiocraft:mission/root",
+  "display": {
+    "icon": {
+      "id": "minecraft:player_head"
+    },
+    "title": {
+      "translate": "advancement.cosmiocraft.social.emote.title"
+    },
+    "description": {
+      "translate": "advancement.cosmiocraft.social.emote.description"
+    },
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "emote_near_a_player": {
+      "trigger": "cosmiocraft:emote_played",
+      "conditions": {
+        "players_nearby": {
+          "min": 1
+        }
+      }
+    }
+  }
+}

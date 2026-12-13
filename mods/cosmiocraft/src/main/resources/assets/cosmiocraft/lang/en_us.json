@@ -85,5 +85,7 @@
   "advancement.cosmiocraft.garden.mars_tree.description": "A Biomes O' Plenty tree grown from a sapling on Mars, with someone standing on its leaves.",
   "bountiful.decree.space_program.name": "Space program",
   "bountiful.decree.aether_expedition.name": "Aether expeditions",
-  "bountiful.decree.otherside_expedition.name": "Otherside expeditions"
+  "bountiful.decree.otherside_expedition.name": "Otherside expeditions",
+  "advancement.cosmiocraft.social.emote.title": "Waving hello",
+  "advancement.cosmiocraft.social.emote.description": "An emote played with another player within 16 blocks."
 }

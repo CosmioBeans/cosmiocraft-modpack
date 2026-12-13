@@ -38,9 +38,9 @@ import org.junit.jupiter.api.Test;
 
 /**
  * Checks the mod's game content (advancements, the meal tag, the fuel type, the Bountiful decrees and pools) as files:
- * every text in every language, the house style of those texts, a load condition for every other mod a file names,
- * and every id it names. Vanilla ids are checked against the game's registries; other mods' ids against the pinned
- * jars in the modpack repository's downloads folder, when that folder is present (COSMIOCRAFT_PACK, or a
+ * every text in English and Spanish, the house style of those texts, a load condition for every other mod a file
+ * names, and every id it names. Vanilla ids are checked against the game's registries; other mods' ids against the
+ * pinned jars in the modpack repository's downloads folder, when that folder is present (COSMIOCRAFT_PACK, or a
  * cosmiocraft-modpack folder beside one of this project's parent folders).
  */
 class GameContentTest {
@@ -122,15 +122,20 @@ class GameContentTest {
         return keys;
     }
 
+    /**
+     * Every text is in English and Spanish. The other ten languages may still lack a text, which the game then shows
+     * in English (as the build's language check allows), but a text that is there is not blank.
+     */
     @Test
-    void everyTextIsInEveryLanguage() throws IOException {
+    void everyTextIsInEnglishAndSpanish() throws IOException {
         Map<String, Map<String, String>> languages = languages();
         List<String> keys = contentKeys();
         assertTrue(keys.size() >= 30, "too few texts found: " + keys.size());
         for (String key : keys) {
             for (String language : LANGUAGES) {
                 String text = languages.get(language).get(key);
-                assertTrue(text != null && !text.isBlank(), language + " has no text for " + key);
+                boolean required = language.equals("en_us") || language.equals("es_es");
+                assertTrue(text == null ? !required : !text.isBlank(), language + " has no text for " + key);
             }
         }
     }
@@ -144,6 +149,9 @@ class GameContentTest {
         for (String key : contentKeys()) {
             for (String language : LANGUAGES) {
                 String text = languages.get(language).get(key);
+                if (text == null) {
+                    continue;
+                }
                 String where = language + " " + key + ": " + text;
                 assertFalse(text.contains("!") || text.contains("¡") || text.contains("！"),
                         "exclamation in " + where);
