@@ -5,6 +5,8 @@
     tools/check-quests.py --ids SLUG     list the ids a mod really has, to write its quests with: items, blocks, mobs,
                                          advancements, structures, biomes, dimensions and chest loot tables
                                          (SLUG is the mod's slug in mods.json, or "minecraft")
+    --with-jar SLUG=PATH                 (with either form, repeatable) also read a local jar as mod SLUG, for a mod
+                                         that isn't pinned yet, such as a CosmioCraft mod before its release
 
 What it reads:
   - pack/quests/ (book.toml, chapters/*.toml, no-quests.toml, lang/*.toml), through build-quests.py, which also checks
@@ -213,7 +215,7 @@ class Index:
         return counts
 
 
-def build_index(mods_entries, verbose=False):
+def build_index(mods_entries, extra_jars=(), verbose=False):
     check_mods = load_module("check_mods", "check-mods.py")
     index = Index()
     with zipfile.ZipFile(vanilla_jar()) as outer:
@@ -227,6 +229,9 @@ def build_index(mods_entries, verbose=False):
     for m in mods_entries:
         with zipfile.ZipFile(check_mods.jar(m)) as zf:
             index.read_jar(zf, m["slug"])
+    for slug, path in extra_jars:
+        with zipfile.ZipFile(path) as zf:
+            index.read_jar(zf, slug)
     index.finish()
     return index
 
@@ -252,17 +257,29 @@ def list_ids(index, slug):
             print("  " + "\n  ".join(ids))
 
 
+USAGE = "usage: tools/check-quests.py [--ids SLUG] [--with-jar SLUG=PATH ...]"
+
+
 def main():
     args = sys.argv[1:]
+    extra_jars = []
+    while "--with-jar" in args:
+        i = args.index("--with-jar")
+        value = args[i + 1] if i + 1 < len(args) else ""
+        slug, _, path = value.partition("=")
+        if not slug or not os.path.isfile(path):
+            sys.exit(f"--with-jar needs SLUG=PATH of a jar file\n{USAGE}")
+        extra_jars.append((slug, path))
+        del args[i:i + 2]
     mods = json.load(open(os.path.join(ROOT, "pack", "mods.json"), encoding="utf-8"))["mods"]
     if args[:1] == ["--ids"] and len(args) == 2:
-        list_ids(build_index(server_set(mods)), args[1])
+        list_ids(build_index(server_set(mods), extra_jars), args[1])
         return
     if args:
-        sys.exit("usage: tools/check-quests.py [--ids SLUG]")
+        sys.exit(USAGE)
     build = load_module("build_quests", "build-quests.py")
     book, problems = build.load_book(os.path.join(ROOT, "pack", "quests"))
-    index = build_index(server_set(mods))
+    index = build_index(server_set(mods), extra_jars)
     problems += check_ids(book, index)
     problems += check_coverage(book, index, mods)
     quests = sum(len(c.quests) for c in book.chapters) if book else 0

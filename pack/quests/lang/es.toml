@@ -81,9 +81,9 @@ check = "Amigo saludado por voz o con una marca"
 title = "Saludar con la mano"
 text = [
   "El menú de emotes de Emotecraft hace emotes visibles para todos los que están cerca. Su tecla está en Opciones > Controles.",
-  "Quark tiene algunos emotes más tras un botón en la pantalla del chat.",
+  "La misión se completa cuando un emote de Emotecraft se hace con otro jugador a menos de 16 bloques.",
+  "Los emotes de Quark, tras un botón en la pantalla del chat, son un extra y no cuentan acá.",
 ]
-check = "Saludo hecho"
 
 [quest.welcome.carry]
 title = "Carry On"
@@ -1989,6 +1989,10 @@ title = "Bastón Sonoro"
 title = "Armadura del warden"
 text = "Armadura del warden, mejorada desde la de netherita con un molde de herrería de mejora de warden."
 
+[quest.otherside.warden_portrait]
+title = "Retrato de un warden"
+text = "Una fotografía de un warden en el Otherside, con el warden en el cuadro. Desde lejos alcanza."
+
 [quest.otherside.soul_elytra]
 title = "Élitros de alma"
 text = "Unos élitros con impulso propio: se usa con J."
@@ -2182,6 +2186,37 @@ text = [
   "La Martian Compass, Martian Steel alrededor de un Targeting Computer, rastrea Marte.",
 ]
 loot_title = "Recompensa de la Martian Chamber"
+
+[quest.space.luna_vault]
+title = "El arca de una Luna Chamber"
+text = "Las arcas de una Luna Chamber se abren con una llave de desafío, como las de las cámaras de desafío de la Tierra."
+
+[quest.space.mercury_night]
+title = "Turno noche en Mercurio"
+text = "Después del atardecer, Mercurio se congela. El Temperature Regulator mantiene el traje habitable durante la noche."
+
+[quest.space.grand_tour]
+title = "La gran gira"
+text = "Un aterrizaje en cada mundo del atlas: la Luna, Marte, Venus y Mercurio."
+
+[quest.space.orbital_survey]
+title = "Relevamiento orbital"
+text = "Una fotografía sacada en cada órbita: la de la Tierra, Marte, Venus y Mercurio."
+
+[quest.space.base_records]
+title = "Registros de la base"
+text = "Una fotografía sacada dentro de una base lunar abandonada, para los registros."
+
+[quest.space.meals]
+title = "Comidas fuera de la Tierra"
+text = [
+  "Una comida de los mods Delight, comida en la Luna, en Marte, en Venus y en Mercurio.",
+  "Cuentan los platos completos de los mods Delight: guisos, sopas, pastas, arroces, asados y similares.",
+]
+
+[quest.space.mars_tree]
+title = "Un árbol en Marte"
+text = "Un brote de Biomes O' Plenty convertido en árbol en Marte. La misión se completa cuando alguien se para sobre sus hojas."
 
 [chapter.create]
 title = "Create"

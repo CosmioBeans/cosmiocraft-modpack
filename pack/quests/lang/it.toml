@@ -83,7 +83,6 @@ text = [
   "La ruota delle emote di Emotecraft esegue emote che tutti i giocatori vicini possono vedere. Il suo tasto si trova in Opzioni > Comandi.",
   "Quark aggiunge qualche altra emote dietro un pulsante nella schermata della chat.",
 ]
-check = "Saluto fatto"
 
 [quest.welcome.carry]
 title = "Carry On"

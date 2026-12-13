@@ -340,3 +340,71 @@ text = [
 structure = "northstar_structures:martian_chamber"
 loot = "northstar_structures:chests/martian_chamber/reward"
 loot_title = "Martian chamber reward"
+
+# ---- the mission log (advancements from the CosmioCraft mod) --------------------------------------------------------
+
+[[quest]]
+key = "luna_vault"
+title = "Luna chamber vault"
+needs = "luna_chamber"
+optional = true
+text = "The vaults in a Luna chamber open with a trial key, like the ones in trial chambers on Earth."
+advancement = "cosmiocraft:mission/luna_vault"
+
+[[quest]]
+key = "mercury_night"
+title = "Night shift on Mercury"
+needs = ["mercury", "regulator"]
+optional = true
+text = "After sunset Mercury freezes. The temperature regulator keeps the suit livable through the night."
+advancement = "cosmiocraft:mission/mercury_night"
+
+[[quest]]
+key = "grand_tour"
+title = "Grand tour"
+needs = ["moon", "mars", "venus", "mercury"]
+shape = "gear"
+size = 1.25
+text = "A landing on every world in the atlas: the Moon, Mars, Venus and Mercury."
+advancement = "cosmiocraft:mission/grand_tour"
+xp = 500
+
+[[quest]]
+key = "orbital_survey"
+title = "Orbital survey"
+needs = ["orbit", "arts_music:photo"]
+optional = true
+text = "A photograph taken in each orbit: Earth, Mars, Venus and Mercury."
+advancement = "cosmiocraft:survey/orbits"
+
+[[quest]]
+key = "base_records"
+title = "Base records"
+needs = ["lunar_base", "arts_music:photo"]
+optional = true
+text = "A photograph taken inside an abandoned lunar base, for the records."
+advancement = "cosmiocraft:survey/lunar_base"
+
+[[quest]]
+key = "meals"
+title = "Meals off Earth"
+needs = ["moon", "farming_food:cooking_pot"]
+optional = true
+text = [
+  "A meal from the Delight mods eaten on the Moon, on Mars, on Venus and on Mercury.",
+  "The meals that count are the Delight mods' full dishes: stews, soups, pasta, rice, roasts and the like.",
+]
+advancement = [
+  "cosmiocraft:meals/moon",
+  "cosmiocraft:meals/mars",
+  "cosmiocraft:meals/venus",
+  "cosmiocraft:meals/mercury",
+]
+
+[[quest]]
+key = "mars_tree"
+title = "A tree on Mars"
+needs = "mars"
+optional = true
+text = "A Biomes O' Plenty sapling grown into a tree on Mars. The quest ticks off once someone stands on its leaves."
+advancement = "cosmiocraft:garden/mars_tree"

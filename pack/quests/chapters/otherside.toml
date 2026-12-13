@@ -140,6 +140,14 @@ advancement = "deeperdarker:main/warden_armor"
 xp_levels = 20
 
 [[quest]]
+key = "warden_portrait"
+title = "Portrait of a Warden"
+needs = ["enter", "arts_music:photo"]
+optional = true
+text = "A photograph of a warden in the Otherside, with the warden in the frame. A long way off is close enough."
+advancement = "cosmiocraft:survey/warden"
+
+[[quest]]
 key = "soul_elytra"
 title = "Soul elytra"
 needs = "sculk_mobs"

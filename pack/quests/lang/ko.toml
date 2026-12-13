@@ -83,7 +83,6 @@ text = [
   "Emotecraft의 감정 표현 메뉴로 주변의 모두가 볼 수 있는 감정 표현을 한다. 키는 설정 > 조작에 있다.",
   "Quark에는 감정 표현이 몇 가지 더 있으며, 대화 화면의 버튼으로 연다.",
 ]
-check = "누군가에게 손을 흔듦"
 
 [quest.welcome.carry]
 title = "Carry On"

@@ -83,7 +83,6 @@ text = [
   "Emotecraft 的表情轮盘能播放周围所有人都看得到的表情动作。它的按键在“选项 > 按键控制”里。",
   "Quark 在聊天界面的一个按钮后面还藏着几个表情动作。",
 ]
-check = "已向别人挥过手"
 
 [quest.welcome.carry]
 title = "Carry On"

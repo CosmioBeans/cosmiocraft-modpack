@@ -84,7 +84,6 @@ text = [
   "La roue d'emotes d'Emotecraft joue des emotes visibles par tous ceux qui sont autour. Sa touche se trouve dans Options > Contrôles.",
   "Quark propose quelques emotes de plus derrière un bouton de l'écran de chat.",
 ]
-check = "Quelqu'un salué de la main"
 
 [quest.welcome.carry]
 title = "Carry On"

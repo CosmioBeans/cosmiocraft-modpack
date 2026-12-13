@@ -84,7 +84,6 @@ text = [
   "Emotecraftのエモートホイールで、周りの全員に見えるエモートができる。キーは設定 > 操作設定にある。",
   "Quarkにも、チャット画面のボタンから使えるエモートがいくつかある。",
 ]
-check = "誰かに手を振った"
 
 [quest.welcome.carry]
 title = "Carry On"

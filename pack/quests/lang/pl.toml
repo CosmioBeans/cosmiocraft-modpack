@@ -84,7 +84,6 @@ text = [
   "Koło emotek z Emotecraft odtwarza emotki widoczne dla wszystkich w pobliżu. Jego klawisz można znaleźć w menu Opcje > Sterowanie.",
   "Quark ma jeszcze kilka emotek pod przyciskiem na ekranie czatu.",
 ]
-check = "Pomachano komuś"
 
 [quest.welcome.carry]
 title = "Carry On"

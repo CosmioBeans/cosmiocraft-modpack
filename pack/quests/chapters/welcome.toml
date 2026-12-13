@@ -83,9 +83,10 @@ needs = "welcome"
 mods = ["emotecraft"]
 text = [
   "Emotecraft's emote wheel plays emotes everyone nearby can see. Its key is in Options > Controls.",
-  "Quark has a few more emotes behind a button on the chat screen.",
+  "The quest ticks off when an Emotecraft emote plays with another player within 16 blocks.",
+  "Quark's emotes, behind a button on the chat screen, are extra and don't count here.",
 ]
-check = "I waved at someone"
+advancement = "cosmiocraft:social/emote"
 
 [[quest]]
 key = "carry"

@@ -83,7 +83,6 @@ text = [
   "A roda de emotes do Emotecraft faz emotes que todos por perto conseguem ver. A tecla dela fica em Opções > Controles.",
   "O Quark tem mais alguns emotes atrás de um botão na tela do chat.",
 ]
-check = "Aceno feito"
 
 [quest.welcome.carry]
 title = "Carry On"

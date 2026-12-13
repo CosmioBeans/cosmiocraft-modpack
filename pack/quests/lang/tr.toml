@@ -83,7 +83,6 @@ text = [
   "Emotecraft'ın ifade çarkı, çevredeki herkesin görebildiği ifadeler oynatır. Tuşu Ayarlar > Kontroller menüsündedir.",
   "Quark, sohbet ekranındaki bir düğmenin ardında birkaç ifade daha sunar.",
 ]
-check = "Birine el sallandı"
 
 [quest.welcome.carry]
 title = "Carry On"

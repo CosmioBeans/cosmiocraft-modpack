@@ -19,6 +19,10 @@ updated mod versions.
   the Flamarang, the Package Frogport, the Soul Forge, the Axe of a Thousand Metals, four Aether dungeons, corundum
   for bending beacon beams, the seed pouch's 3 by 3 planting, and more. Sentences split across lines are joined.
   Every language carries the corrections.
+- Waving hello ticks off when an Emotecraft emote plays with another player within 16 blocks, instead of being a
+  checkbox (its progress starts over). New quests use the CosmioCraft mod's mission log: a Luna chamber vault, a
+  night on Mercury, the grand tour of all four worlds, photographs from every orbit, inside a lunar base and of a
+  warden in the Otherside, meals eaten on each world and a tree grown on Mars.
 - Releases carry the pack's crash rules (`pack/crash-rules.json`, from `pack/crash-rules.toml`), which the
   CosmioCraft app's Help page uses to recognise known crashes and offer their fix.
 

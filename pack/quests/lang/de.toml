@@ -84,7 +84,6 @@ text = [
   "Das Emote-Rad von Emotecraft spielt Emotes ab, die alle in der Nähe sehen. Seine Taste steht unter Optionen > Steuerung.",
   "Quark hat ein paar weitere Emotes hinter einem Knopf im Chatfenster.",
 ]
-check = "Jemandem zugewinkt"
 
 [quest.welcome.carry]
 title = "Carry On"
