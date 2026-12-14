@@ -194,7 +194,7 @@ export default {
       `Update the server with ${command}; players then update in the CosmioCraft app. Release notes are on the Health page.`,
     updateReady: (version) => `CosmioCraft ${version} is downloaded and goes in at the server's next start`,
     updateReadyDetail: (installed) => installed
-      ? `The server runs ${installed} until then. The update goes in before the game starts.`
+      ? `${installed} stays installed until then. The update goes in before the game starts.`
       : 'The update goes in before the game starts.',
     rcon: 'RCON is disabled',
     rconDetail: (command) =>

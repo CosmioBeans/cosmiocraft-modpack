@@ -205,7 +205,7 @@ export default {
       `Actualizar el servidor con ${command}; después, cada jugador actualiza el pack en la aplicación CosmioCraft. Las notas de la versión están en la página Estado.`,
     updateReady: (version) => `CosmioCraft ${version} está descargada y se instala en el próximo inicio del servidor`,
     updateReadyDetail: (installed) => installed
-      ? `Hasta entonces, el servidor sigue con ${installed}. La actualización se instala antes de que arranque el juego.`
+      ? `Hasta entonces queda instalada la versión ${installed}. La actualización se instala antes de que arranque el juego.`
       : 'La actualización se instala antes de que arranque el juego.',
     rcon: 'RCON está desactivado',
     rconDetail: (command) =>
