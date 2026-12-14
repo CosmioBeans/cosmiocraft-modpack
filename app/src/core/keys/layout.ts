@@ -14,6 +14,7 @@ import {
   saveLinesFile,
 } from '../game/options.ts';
 import { readPackRecord, recordName, recordPackValue, writePackRecord } from './record.ts';
+import type { PackText } from '../../shared/types.ts';
 
 /** One key of pack/keybinds.json. */
 export interface LayoutKey {
@@ -25,11 +26,11 @@ export interface LayoutKey {
   modifier: string;
   /** The group's English name, which is also its id. */
   group: string;
-  /** The group's name, the key's name, what it does and the note, each in English and in Spanish. */
-  groupName: { en: string; es: string };
-  label: { en: string; es: string };
-  about: { en: string; es: string };
-  note: { en: string; es: string };
+  /** The group's name, the key's name, what it does and the note, each in the languages the release has. */
+  groupName: PackText;
+  label: PackText;
+  about: PackText;
+  note: PackText;
 }
 
 /** What decides a clash, from pack/keybinds.json ("not_clashes" and "shared_keys"). */
@@ -306,10 +307,10 @@ export interface KeyRow {
   name: string;
   /** The group's English name, which is also its id. */
   group: string;
-  groupName: { en: string; es: string };
-  label: { en: string; es: string };
-  about: { en: string; es: string };
-  note: { en: string; es: string };
+  groupName: PackText;
+  label: PackText;
+  about: PackText;
+  note: PackText;
   /** The pack's binding. */
   pack: Binding;
   /** The binding in options.txt, or null if options.txt doesn't have this key yet. */
@@ -317,7 +318,7 @@ export interface KeyRow {
   /** True when options.txt has a binding other than the pack's. */
   changed: boolean;
   /** Other actions on the same key and modifier, with their layout label when they have one. */
-  clashesWith: { name: string; label: { en: string; es: string } | null }[];
+  clashesWith: { name: string; label: PackText | null }[];
 }
 
 /** Every key of the layout, in its order, next to what options.txt has. */

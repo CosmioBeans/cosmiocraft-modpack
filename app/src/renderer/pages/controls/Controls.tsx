@@ -33,6 +33,7 @@ import type {
   KeyRowView,
   Language,
   Outcome,
+  PackText,
 } from '../../../shared/types.ts';
 
 const NOT_SET = 'key.keyboard.unknown';
@@ -591,7 +592,7 @@ function PackText({
   language,
   className,
 }: {
-  text: { en: string; es: string };
+  text: PackText;
   language: Language;
   className?: string | undefined;
 }) {
@@ -605,10 +606,7 @@ function PackText({
 }
 
 /** A key's name as the page shows it; Minecraft's own name, or its options.txt name, when the layout has none. */
-function keyLabel(
-  key: { name: string; label: { en: string; es: string } | null },
-  language: Language,
-): string {
+function keyLabel(key: { name: string; label: PackText | null }, language: Language): string {
   const label = key.label === null ? '' : shownText(key.label, language).text;
   return label || (actionName(key.name, language) ?? key.name);
 }

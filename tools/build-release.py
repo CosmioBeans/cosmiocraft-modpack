@@ -280,8 +280,43 @@ def check_pack(manifest, keybinds, settings):
             name = groups_es.get(group)
             if not isinstance(name, str) or not name.strip():
                 problems.append(f"keybinds.json: group '{group}' has no Spanish name in 'groups_es'")
+    problems += key_languages(keybinds)
     problems += key_clashes(keybinds)
     problems += settings_problems(settings)
+    return problems
+
+
+def key_languages(keybinds):
+    """The other languages' texts (label_de, about_pt-BR, note_ja, groups_fr...), which the app reads by its own
+    language codes and shows in place of the English: a code it doesn't know would never show, so it is a problem, as
+    is a text that isn't plain (the crash rules' rule: no exclamation marks, dashes, ellipses or line breaks)."""
+    crash = load_module("check_crash_rules", "check-crash-rules.py")
+    known = set(crash.languages()) - {"en"}
+    problems = []
+
+    def check(where, field, value):
+        code = field.split("_", 1)[1]
+        if code not in known:
+            problems.append(f"keybinds.json: {where}: '{field}' isn't one of the app's languages")
+        elif not isinstance(value, str):
+            problems.append(f"keybinds.json: {where}: '{field}' must be text")
+        elif crash.BAD_TEXT.search(value):
+            problems.append(f"keybinds.json: {where}: '{field}' has an exclamation mark, a dash, an ellipsis or a line break")
+
+    for k in keybinds.get("keys", []):
+        for field, value in k.items():
+            if re.fullmatch(r"(label|about|note)_.+", field):
+                check(k.get("name"), field, value)
+    for field, value in keybinds.items():
+        if re.fullmatch(r"groups_.+", field):
+            code = field.split("_", 1)[1]
+            if code not in known:
+                problems.append(f"keybinds.json: '{field}' isn't one of the app's languages")
+            elif not isinstance(value, dict):
+                problems.append(f"keybinds.json: '{field}' must name each group, by its English name")
+            else:
+                for group, name in value.items():
+                    check(f"group '{group}'", field, name)
     return problems
 
 

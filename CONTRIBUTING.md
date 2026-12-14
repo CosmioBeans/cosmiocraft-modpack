@@ -89,7 +89,8 @@ Each key the pack sets is an entry in [`pack/keybinds.json`](pack/keybinds.json)
 
 `label`, `about` and a non-empty `note` each have an Argentine Spanish twin (`label_es`, `about_es`, `note_es`), and
 `groups_es` names each group in Spanish by its English name, which stays the group's id. The release checks refuse a
-key or group without them.
+key or group without them. The other languages use the app's language codes the same way (`label_de`, `note_pt-BR`,
+`groups_ja`), are optional, and show in English where missing; the release checks refuse an unknown code.
 
 `not_clashes` (a pattern for keys that only work in their own screens) and `shared_keys` (keys shared on purpose)
 decide what counts as a clash, in the release checks and on the Controls page; the app's tests compare its copy of

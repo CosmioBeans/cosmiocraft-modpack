@@ -129,6 +129,36 @@ describe('the pack data', () => {
     expect(read({}, { groups_es: { Vanilla: 7 } })?.groupName).toEqual({ en: 'Vanilla', es: '' });
   });
 
+  it("reads the other languages' names, lines and notes by the app's language codes", () => {
+    const key = readKeybinds(
+      JSON.stringify({
+        options_version: 3955,
+        keys: [
+          {
+            name: 'key.jump',
+            key: 'key.keyboard.space',
+            group: 'Vanilla',
+            label: 'Jump',
+            label_de: ' Springen ',
+            'label_pt-BR': 'Pular',
+            label_xx: 'nope',
+            about: 'Jumps.',
+            about_ja: 'ジャンプする。',
+            note: 'why',
+            note_de: '',
+          },
+        ],
+        groups_de: { Vanilla: 'Grundlegend' },
+        groups_fr: 'Base',
+      }),
+    ).keys[0];
+    // Only the app's languages, trimmed; an empty text is no text, and Spanish stays "" when missing.
+    expect(key?.label).toEqual({ en: 'Jump', es: '', de: 'Springen', 'pt-BR': 'Pular' });
+    expect(key?.about).toEqual({ en: 'Jumps.', es: '', ja: 'ジャンプする。' });
+    expect(key?.note).toEqual({ en: 'why', es: '' });
+    expect(key?.groupName).toEqual({ en: 'Vanilla', es: '', de: 'Grundlegend' });
+  });
+
   it('has every player mod from a site the app may use', () => {
     const data = packDataFromTexts(packTexts(), APP);
     for (const m of [...coreMods(data), ...extraMods(data)]) {

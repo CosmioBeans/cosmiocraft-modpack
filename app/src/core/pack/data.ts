@@ -22,6 +22,7 @@ import {
   type QuestBookInfo,
 } from './quests.ts';
 import { isModPage, PACK_NAME } from '../../shared/app.ts';
+import { LANGUAGES, type Language, type PackText } from '../../shared/types.ts';
 
 export type PackDataProblem =
   /** A file isn't in the release or the folder. */
@@ -168,14 +169,25 @@ export interface KeyBinding {
   modifier: KeyModifier;
   /** The group's English name, which is also its id. */
   group: string;
-  /** The group's name in English and in Spanish; "es" is "" in releases without "groups_es". */
-  groupName: { en: string; es: string };
-  /** The key's name in English and in Spanish; "es" is "" in releases without "label_es". */
-  label: { en: string; es: string };
-  /** What the key does, in English and in Spanish; "" in releases without the line. */
-  about: { en: string; es: string };
-  /** Why the key is where it is, when the layout says, in English and in Spanish ("" in releases without it). */
-  note: { en: string; es: string };
+  /** The group's name; "es" is "" in releases without "groups_es", and other languages come from "groups_<code>". */
+  groupName: PackText;
+  /** The key's name: "label", "label_es" ("" in releases without it) and "label_<code>" for other languages. */
+  label: PackText;
+  /** What the key does ("about"), with "about_es" and "about_<code>"; "" in releases without the line. */
+  about: PackText;
+  /** Why the key is where it is, when the layout says ("note", "note_es", "note_<code>"). */
+  note: PackText;
+}
+
+/** A key layout text: its English, and each other language's from the field `of` names ("" for missing Spanish). */
+function inLanguages(english: unknown, of: (language: Language) => unknown): PackText {
+  const out: PackText = { en: optionalText(english).trim(), es: optionalText(of('es')).trim() };
+  for (const language of LANGUAGES) {
+    if (language === 'en' || language === 'es') continue;
+    const value = optionalText(of(language)).trim();
+    if (value !== '') out[language] = value;
+  }
+  return out;
 }
 
 /**
@@ -454,8 +466,13 @@ export function readKeybinds(content: string): KeybindsFile {
   }
   const list = root.keys;
   if (!Array.isArray(list)) throw bad(F, 'has no "keys" list');
-  // The groups' Spanish names, by English name. Releases up to 1.4.0 have none.
-  const groupsEs = isObject(root.groups_es) ? root.groups_es : {};
+  // The groups' names in other languages, by English name ("groups_es", "groups_de"...). Releases up to 1.4.0 have
+  // none; up to 1.4.1, Spanish only.
+  const groupNames = new Map<string, JsonObject>();
+  for (const language of LANGUAGES) {
+    const names = root[`groups_${language}`];
+    if (language !== 'en' && isObject(names)) groupNames.set(language, names);
+  }
   const keys: KeyBinding[] = [];
   const names = new Set<string>();
   list.forEach((item: unknown, index) => {
@@ -476,15 +493,15 @@ export function readKeybinds(content: string): KeybindsFile {
       key,
       modifier,
       group,
-      groupName: {
-        en: group.trim(),
-        es: Object.hasOwn(groupsEs, group) ? optionalText(groupsEs[group]).trim() : '',
-      },
-      // Releases up to 1.4.0 have the key's name and note in English only.
-      label: { en: optionalText(item.label).trim(), es: optionalText(item.label_es).trim() },
+      groupName: inLanguages(group, (language) => {
+        const names = groupNames.get(language);
+        return names !== undefined && Object.hasOwn(names, group) ? names[group] : undefined;
+      }),
+      // Releases up to 1.4.0 have the key's name and note in English only, up to 1.4.1 in English and Spanish.
+      label: inLanguages(item.label, (language) => item[`label_${language}`]),
       // What the key does. Releases up to 1.2.0 have no such line.
-      about: { en: optionalText(item.about).trim(), es: optionalText(item.about_es).trim() },
-      note: { en: optionalText(item.note).trim(), es: optionalText(item.note_es).trim() },
+      about: inLanguages(item.about, (language) => item[`about_${language}`]),
+      note: inLanguages(item.note, (language) => item[`note_${language}`]),
     });
   });
 

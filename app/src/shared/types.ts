@@ -7,6 +7,14 @@
 export type Language =
   'de' | 'en' | 'es' | 'fr' | 'it' | 'pl' | 'pt-BR' | 'tr' | 'ru' | 'zh-Hans' | 'ja' | 'ko';
 
+/**
+ * A text from the pack's own data files: English, Spanish ("" when the release has no Spanish for it) and, where the
+ * release has them, the app's other languages. A screen shows the app's language, or the English in its place.
+ */
+export type PackText = { en: string; es: string } & Partial<
+  Record<Exclude<Language, 'en' | 'es'>, string>
+>;
+
 /** In the order the Settings list shows them: by their own names, Latin scripts first, then Cyrillic, then CJK. */
 export const LANGUAGES: readonly Language[] = [
   'de',
@@ -147,10 +155,10 @@ export interface PackChanges {
   chaptersAdded: string[];
   chaptersRemoved: string[];
   /**
-   * Keys in the layout that the installed version doesn't have, by label in English and Spanish (empty when the
-   * release has none); the English is the key's name when it has no label.
+   * Keys in the layout that the installed version doesn't have, by label in each language the release has; the
+   * English is the key's name when it has no label.
    */
-  keysAdded: { en: string; es: string }[];
+  keysAdded: PackText[];
 }
 
 /** Whether a pack version is a published release: the server may run one that isn't. */
@@ -274,21 +282,20 @@ export interface KeyRowView {
   /** The group's English name, which is also its id. */
   group: string;
   /**
-   * The group's name, the key's name and the note, from the pack's key list, in English and in Spanish; "es" is ""
-   * when the release has no Spanish for it.
+   * The group's name, the key's name and the note, from the pack's key list, in each language the release has.
    */
-  groupName: { en: string; es: string };
-  label: { en: string; es: string };
-  /** What the key does, in English and in Spanish; "" when the release has no line for it. */
-  about: { en: string; es: string };
-  note: { en: string; es: string };
+  groupName: PackText;
+  label: PackText;
+  /** What the key does; "" when the release has no line for it. */
+  about: PackText;
+  note: PackText;
   pack: Binding;
   /** null when the game has no setting for it yet: it starts with the pack's. */
   current: Binding | null;
   /** The player set another key than the pack's. */
   changed: boolean;
   /** Other actions on the same key: with the label the pack's key list gives them, when it lists them. */
-  clashesWith: { name: string; label: { en: string; es: string } | null }[];
+  clashesWith: { name: string; label: PackText | null }[];
 }
 
 export type ControlsState =
