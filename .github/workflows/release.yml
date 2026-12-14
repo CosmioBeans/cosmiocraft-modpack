@@ -44,6 +44,30 @@ jobs:
           export SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)"
           python tools/build-release.py "${GITHUB_REF_NAME#v}"
 
+      # The notes end with what to download: the newest app release's installers for players, and this release's
+      # server files. App releases are pre-releases tagged app-v*, where the app's own updater looks for them.
+      - name: Downloads section
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          app_tag="$(gh release list --repo "$GITHUB_REPOSITORY" --limit 100 --exclude-drafts --json tagName \
+            --jq '[.[].tagName | select(test("^app-v[0-9]+[.][0-9]+[.][0-9]+$"))][0] // ""')"
+          if [ -z "$app_tag" ]; then
+            echo "::error::No app release (app-v*) to link to."
+            exit 1
+          fi
+          releases="https://github.com/$GITHUB_REPOSITORY/releases"
+          {
+            echo
+            echo "### Downloads"
+            echo
+            echo "- Players: the CosmioCraft app ${app_tag#app-v} installs the pack and keeps it updated:" \
+              "[Windows]($releases/download/$app_tag/CosmioCraft-Setup.exe), [macOS and Linux]($releases/tag/$app_tag)."
+            echo "- Servers: \`CosmioCraft-$version.zip\` for Windows, \`CosmioCraft-$version.tar.gz\` for Linux and macOS;" \
+              "\`SHA256SUMS\` holds their checksums."
+          } >> dist/release-notes.md
+
       # --latest: the server updaters ask for /releases/latest, which must always be the newest pack
       # release, never an app release (app-release.yml).
       - name: Publish
