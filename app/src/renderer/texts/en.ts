@@ -151,9 +151,9 @@ export const en = {
   },
   broken: {
     title: 'This page stopped working',
-    about: 'Something went wrong while showing it. The rest of the app still works.',
+    about: 'An error occurred while showing this page. The rest of the app still works.',
     home: 'Go to Home',
-    again: 'Show it again',
+    again: 'Retry',
   },
   gameCheck: {
     closed: 'Minecraft is closed',
@@ -351,7 +351,7 @@ export const en = {
       plural(n, '1 key is bound to two actions.', `${n} keys are bound to two actions each.`),
     reset: 'Reset all keys to the pack layout',
     resetQuestion:
-      'All keys return to the pack layout, including changed ones. A copy of the current settings is saved in the game folder backups.',
+      'All keys return to the pack layout, including changed ones. A copy of the current settings is saved to backups in the game folder.',
     resetConfirm: 'Reset keys',
     cancel: 'Cancel',
     resetDone: 'Keys reset to the pack layout. The change takes effect at the next game start.',
@@ -471,7 +471,7 @@ export const en = {
         ),
       missing: 'Missing',
       changed: 'Changed: damaged or another build',
-      disabled: 'Switched off',
+      disabled: 'Turned off',
       extra: 'Not in the pack',
       neoForgeOther: (found: string, needed: string) =>
         `Version ${found}; the pack needs ${needed}`,
@@ -493,7 +493,8 @@ export const en = {
       folder: (folder: string) => `Game folder: ${folder}`,
       launcher: (name: string) => `Launcher: ${name}`,
       use: 'Use this installation',
-      orAgain: 'The app then looks after it where it is. Or set it up again below.',
+      orAgain:
+        'The app then manages it in its current folder. To set it up again, use the steps below.',
       played: 'Folders the pack was played in',
       playedNote: 'Installing into one of them keeps its worlds and settings.',
     },
@@ -599,9 +600,9 @@ export const en = {
       sklauncher: 'SKlauncher, profile "CosmioCraft"',
       other: 'Another launcher, with a dedicated CosmioCraft instance',
     } satisfies Record<LauncherId, string>,
-    noLauncher: 'Not selected. The pack installation asks for it.',
+    noLauncher: 'Not selected. Installing the pack asks for it.',
     gameFolder: 'Game folder',
-    noGameFolder: 'None. The pack installation creates one.',
+    noGameFolder: 'None. Installing the pack creates one.',
     openFolder: 'Open folder',
     opened: {
       windows: 'Opened in File Explorer.',
@@ -618,7 +619,7 @@ export const en = {
     memoryElsewhere: (gb: number, computerGb: number) =>
       `Set in the launcher, for the CosmioCraft instance. Recommended: ${gb} GB (this computer has ${computerGb} GB).`,
     memoryNoProfile:
-      'The launcher has no CosmioCraft installation yet. The pack installation creates one.',
+      'The launcher has no CosmioCraft installation yet. Installing the pack creates one.',
     save: 'Save',
     saving: 'Saving',
     undo: 'Undo',
@@ -638,8 +639,8 @@ export const en = {
         'Searches for files left by earlier installs: downloaded releases, helper scripts, temporary files, the old PowerShell menu and extra launcher installations.',
       look: 'Search',
       looking: 'Searching',
-      nothing: 'No leftover files found.',
-      found: (n: number) => plural(n, '1 leftover item found.', `${n} leftover items found.`),
+      nothing: 'No leftovers found.',
+      found: (n: number) => plural(n, '1 leftover found.', `${n} leftovers found.`),
       kinds: {
         'release-download': 'Downloaded release',
         'helper-script': 'Helper script',
@@ -655,10 +656,14 @@ export const en = {
         mac: 'Move selected to the Trash',
         linux: 'Move selected to the Trash',
       } satisfies Record<Platform, string>,
-      moving: 'Removing',
+      moving: 'Moving',
       removed: (n: number) => plural(n, '1 item removed.', `${n} items removed.`),
       failed: (names: string[]) =>
-        `${list(names)} could not be removed. Close any program using it and retry.`,
+        plural(
+          names.length,
+          `${list(names)} could not be removed. Close any program using it and retry.`,
+          `${list(names)} could not be removed. Close any program using them and retry.`,
+        ),
     },
     reinstall: {
       name: 'Clean reinstall',
@@ -820,18 +825,18 @@ export const en = {
     upload: {
       heading: 'Upload log',
       about:
-        'Cleans the game log and shows it before anything is sent. Player names, the user folder, addresses, tokens and session ids are removed.',
+        'Cleans the game log and shows it before anything is uploaded. Player names, the user folder, addresses, tokens and session ids are removed.',
       prepare: 'Clean log',
       cleaning: 'Cleaning the log',
       none: 'No game log yet: the game has not been started with the pack.',
       notice:
-        'Sending uploads this text to mclo.gs, an outside service, and creates a link that anyone with it can open.',
+        'The upload puts this text on mclo.gs, an outside service, and creates a link that anyone with it can open.',
       preview: (file: string) => `Cleaned ${file}`,
       lines: (n: number) => plural(n, '1 line.', `${n} lines.`),
       linesCut: (n: number) =>
         `${n} lines. The log is longer than mclo.gs keeps; its start and end are included.`,
-      send: 'Send to mclo.gs',
-      sending: 'Sending',
+      send: 'Upload to mclo.gs',
+      sending: 'Uploading',
       cancel: 'Cancel',
       sent: 'Log uploaded.',
       sentNote: 'The link opens the log on mclo.gs. Anyone with the link can read it.',
@@ -905,7 +910,7 @@ export const en = {
       },
       looks: {
         question: 'Game looks different',
-        answer: (key: string) => `${key} toggles Iris shaders. Press ${key} again to switch back.`,
+        answer: (key: string) => `${key} toggles Iris shaders.`,
       },
     },
   },
@@ -930,7 +935,7 @@ export const en = {
     noMatch: (words: string) => `No mod matches "${words}".`,
     newIn: (version: string) => `New in ${version}`,
     otherMods: 'Other mods',
-    optional: 'Optional: switched on and off on Extras & graphics.',
+    optional: 'Optional: turned on and off on Extras & graphics.',
     library: 'Library: other mods need it; it adds nothing of its own.',
     shaderPack: "Shader pack: chosen in Iris's shader pack menu in the game.",
     gunPack: 'Gun pack for Timeless and Classics Zero, on the server and in every game.',
@@ -966,8 +971,8 @@ export const en = {
       biome: (what: string) => `Visit the biome: ${what}`,
       dimension: (what: string) => `Travel to: ${what}`,
       stat: (what: string, count: number) => `Statistic ${what}: ${count}`,
-      checkmark: (what: string) => `Tick off in the book: ${what}`,
-      tick: 'Tick off in the book',
+      checkmark: (what: string) => `Check off in the book: ${what}`,
+      tick: 'Check off in the book',
       other: 'A task the guide does not describe',
     },
   },
@@ -979,7 +984,7 @@ export const en = {
     tryAgain: 'Retry',
     notInstalled:
       "Install the pack from Home first. The game's screenshots are listed here afterwards.",
-    count: (n: number) => plural(n, '1 picture', `${n} pictures`),
+    count: (n: number) => plural(n, '1 screenshot', `${n} screenshots`),
     openFolder: 'Open folder',
     empty: 'No screenshots yet. F2 in the game saves one.',
     emptyKey: (key: string) => `No screenshots yet. ${key} in the game saves one.`,
@@ -988,7 +993,7 @@ export const en = {
     previous: 'Previous',
     next: 'Next',
     all: 'All screenshots',
-    copy: 'Copy picture',
+    copy: 'Copy',
     copied: 'Copied to the clipboard.',
     open: 'Open',
     show: 'Show in folder',
@@ -1002,15 +1007,15 @@ export const en = {
       mac: 'Moved to the Trash.',
       linux: 'Moved to the Trash.',
     } satisfies Record<Platform, string>,
-    unreadable: 'This picture could not be read.',
+    unreadable: 'This screenshot could not be read.',
     megabytes: (amount: string) => `${amount} MB`,
     kilobytes: (amount: string) => `${amount} KB`,
-    keys: 'The arrow keys go to the previous and next picture; Esc goes back to all of them.',
+    keys: 'The arrow keys go to the previous and next screenshot; Esc goes back to all of them.',
   },
 
   performance: {
     title: 'Performance',
-    loading: 'Reading the game',
+    loading: 'Reading game data',
     failed: 'The performance check could not be read.',
     tryAgain: 'Retry',
     notInstalled:
@@ -1025,7 +1030,7 @@ export const en = {
     start: 'Start check',
     starting: 'Starting',
     problems: {
-      'game-not-running': 'The game is not running from the pack. Start it, then the check.',
+      'game-not-running': 'The game is not running with the pack. Start it, then start the check.',
       'cant-measure':
         "This computer did not report how the game is running, so the check could not record it. The app's log has the details.",
       'not-installed': 'The pack is not installed in this game folder.',
@@ -1102,19 +1107,20 @@ export const en = {
     closePrograms:
       'Closing other programs, such as a web browser, leaves more memory for the game.',
     apply: (level: string) => `Apply ${level}`,
-    giveMemory: (gb: number) => `Give the game ${gb} GB`,
+    giveMemory: (gb: number) => `Assign ${gb} GB to the game`,
     applied: 'Saved. Takes effect at the next game start.',
     newCheck: 'New check',
     readings: 'Readings',
-    readingsCount: (minutes: string, seconds: number) => `${minutes}, every ${seconds} seconds`,
+    readingsCount: (minutes: string, seconds: number) =>
+      plural(seconds, `${minutes}, every second`, `${minutes}, every ${seconds} seconds`),
     lengthSeconds: (minutes: number, seconds: number) => `${minutes} min ${seconds} s`,
     average: (average: string, peak: string) => `average ${average}, peak ${peak}`,
     at: (time: string, value: string) => `at ${time}: ${value}`,
     saveReport: 'Save report',
     saving: 'Saving',
     saved: {
-      desktop: 'Saved on the desktop as',
-      downloads: 'Saved in Downloads as',
+      desktop: 'Saved to the Desktop as',
+      downloads: 'Saved to the Downloads folder as',
     },
     showReport: 'Show in folder',
     /** Joins the facts of a check into one line. */
@@ -1166,13 +1172,12 @@ export const en = {
       ms: (ms: string) => `${ms} ms`,
       seconds: (seconds: string) => `${seconds} s`,
       gbOf: (used: string, max: string) => `${used} of ${max} GB`,
-      none: 'none',
+      none: 'no data',
     },
     /** The running game's figures, which the pack's CosmioCraft mod sends every 2 s while this view is open. */
     live: {
       waiting: "The game's figures start once it has finished loading.",
-      withoutMod:
-        "The running game sends no figures. They come from the pack's CosmioCraft mod, and this game runs without it.",
+      withoutMod: "The running game sends no figures: it runs without the pack's CosmioCraft mod.",
       slowest: (fps: string, ms: string) => `${fps} FPS, slowest frame ${ms} ms`,
       ago: (time: string, value: string) => `${time} ago: ${value}`,
       noFrames: 'No frames counted',
@@ -1220,11 +1225,11 @@ export const en = {
       failed: 'Voice chat: the settings could not be read.',
       notInstalled: 'Voice chat: Simple Voice Chat is not installed.',
       disabled: 'Voice chat: turned off in its settings.',
-      connected: 'Voice chat: connected in the last game.',
-      noAnswer: 'Voice chat: no answer from the server in the last game.',
+      connected: 'Voice chat: connected in the last game session.',
+      noAnswer: 'Voice chat: no answer from the server in the last game session.',
       noAnswerHint:
         "This usually means the server's UDP voice port is closed. Only the server operator can open it.",
-      notTried: 'Voice chat: no connection in the last game.',
+      notTried: 'Voice chat: no connection in the last game session.',
       pushToTalk: (key: string) => `Push to talk: ${key}`,
       noKey: 'Push to talk: no key set',
       voiceActivated: 'Activated by voice',

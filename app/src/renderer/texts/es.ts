@@ -15,6 +15,8 @@
 //   the server operator: el administrador del servidor ... Recycle Bin: la Papelera de reciclaje
 //   quest: la misión ... quest book: el libro de misiones ... screenshot: la captura (de pantalla)
 //   performance check: el análisis (de rendimiento) ... readings: las lecturas ... frame rate: tasa de fotogramas
+//   backup: la copia de seguridad (as the server dashboard) ... log: el registro ... app: la aplicación
+//   to turn on/off: activar/desactivar ... to upload: subir
 import type { Texts } from './en.ts';
 
 const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
@@ -132,23 +134,24 @@ export const es: Texts = {
       reinstall: 'Reinstalando el pack',
       extras: 'Cambiando los extras',
       uninstall: 'Desinstalando el pack',
-      cleanup: 'Limpiando archivos viejos',
+      cleanup: 'Limpiando archivos antiguos',
       settings: 'Guardando un cambio en el juego',
       check: 'Revisando los archivos del pack',
     },
     withPercent: (name, percent) => `${name}, ${percent}\u00a0%`,
-    closeStops: (job) => `${job}. Si cerrás la app ahora, se detiene.`,
-    closeWaits: (job) => `${job}. Ya no se puede detener, así que la app se cierra cuando termine.`,
+    closeStops: (job) => `${job}. Cerrar la aplicación ahora lo detiene.`,
+    closeWaits: (job) =>
+      `${job}. Ya no se puede detener, así que la aplicación se cierra cuando termine.`,
     stopAndClose: 'Detener y cerrar',
     closeWhenDone: 'Cerrar cuando termine',
-    keepOpen: 'Dejar la app abierta',
+    keepOpen: 'Dejar la aplicación abierta',
     closing: 'La app se cierra apenas termine esto.',
   },
   broken: {
     title: 'Esta página dejó de funcionar',
-    about: 'Algo salió mal al mostrarla. El resto de la app sigue funcionando.',
+    about: 'Ocurrió un error al mostrar esta página. El resto de la aplicación sigue funcionando.',
     home: 'Ir a Inicio',
-    again: 'Mostrarla de nuevo',
+    again: 'Reintentar',
   },
   gameCheck: {
     closed: 'Minecraft está cerrado',
@@ -220,7 +223,7 @@ export const es: Texts = {
     keypad: (key) => `Num ${key}`,
     numbered: (n) => `Tecla ${n}`,
     mouseButton: (n) => `Mouse ${n}`,
-    modifiers: { alt: 'Alt', control: 'Ctrl', shift: 'Mayús' },
+    modifiers: { alt: 'Alt', control: 'Ctrl', shift: 'Shift' },
   },
 
   // As Minecraft's es_ar.json names them on the Controls screen.
@@ -364,7 +367,7 @@ export const es: Texts = {
     changeHint: 'Una tecla se cambia al seleccionarla. El juego tiene que estar cerrado.',
     changeKey: (label, key) => `${label}: ${key}. Cambiar`,
     recording: (label) => `Nueva tecla para ${label}`,
-    pressKey: 'Presioná una tecla o hacé clic acá',
+    pressKey: 'Presionar una tecla o hacer clic acá',
     noKey: 'Sin tecla',
     keyUnusable: 'El juego no puede usar esa tecla.',
     keySet: 'Tecla cambiada. El cambio se aplica la próxima vez que se inicie el juego.',
@@ -373,11 +376,11 @@ export const es: Texts = {
   install: {
     removedBackups: {
       windows: (names) =>
-        `Las copias de seguridad más viejas de la carpeta de mods se movieron a la Papelera de reciclaje: ${list(names)}.`,
+        `Las copias de seguridad más antiguas de la carpeta de mods se movieron a la Papelera de reciclaje: ${list(names)}.`,
       mac: (names) =>
-        `Las copias de seguridad más viejas de la carpeta de mods se movieron a la Papelera: ${list(names)}.`,
+        `Las copias de seguridad más antiguas de la carpeta de mods se movieron a la Papelera: ${list(names)}.`,
       linux: (names) =>
-        `Las copias de seguridad más viejas de la carpeta de mods se movieron a la Papelera: ${list(names)}.`,
+        `Las copias de seguridad más antiguas de la carpeta de mods se movieron a la Papelera: ${list(names)}.`,
     },
     preparing: 'Revisando los cambios necesarios',
     steps: {
@@ -486,9 +489,10 @@ export const es: Texts = {
       folder: (folder) => `Carpeta del juego: ${folder}`,
       launcher: (name) => `Launcher: ${name}`,
       use: 'Usar esta instalación',
-      orAgain: 'La app se ocupa de ella donde está. O configuralo de nuevo abajo.',
+      orAgain:
+        'La aplicación pasa a administrarla en su carpeta actual. Para configurarla de nuevo, usar los pasos de abajo.',
       played: 'Carpetas donde se jugó el pack',
-      playedNote: 'Si instalás en una de ellas, se conservan sus mundos y su configuración.',
+      playedNote: 'Instalar en una de ellas conserva sus mundos y su configuración.',
     },
     instanceLaunchers: {
       prism: 'Prism Launcher',
@@ -500,9 +504,9 @@ export const es: Texts = {
       right: (version) =>
         `Esta instancia tiene NeoForge ${version}, que es el que necesita el pack.`,
       missing: (neoForge, minecraft) =>
-        `Esta instancia no tiene NeoForge. Primero agregale NeoForge ${neoForge} para Minecraft ${minecraft} en el launcher.`,
+        `Esta instancia no tiene NeoForge. Primero hay que agregarle NeoForge ${neoForge} para Minecraft ${minecraft} en el launcher.`,
       wrong: (has, neoForge) =>
-        `Esta instancia tiene NeoForge ${has}, pero el pack necesita NeoForge ${neoForge}. Cambialo primero en el launcher.`,
+        `Esta instancia tiene NeoForge ${has}, pero el pack necesita NeoForge ${neoForge}. Primero hay que cambiarlo en el launcher.`,
       needs: (neoForge, minecraft) =>
         `La instancia necesita Minecraft ${minecraft} con NeoForge ${neoForge}.`,
       listVersion: (launcher, version) => `${launcher}, NeoForge ${version}`,
@@ -574,7 +578,7 @@ export const es: Texts = {
       high: 'Para computadoras para juegos: mucha distancia de renderizado, nubes 3D y todos los efectos.',
     },
     ownMix:
-      'Hay una configuración de gráficos personalizada en uso. Al seleccionar un nivel se reemplazan la distancia de renderizado, las hojas, las partículas, las sombras, las nubes y la iluminación.',
+      'Hay opciones de gráficos personalizadas en uso. Al seleccionar un nivel se reemplazan la distancia de renderizado, las hojas, las partículas, las sombras, las nubes y la iluminación.',
     suits: (level) =>
       `Recomendado para esta computadora: ${level}. Cada opción se puede seguir ajustando en Opciones de gráficos, dentro del juego.`,
     apply: 'Aplicar',
@@ -597,9 +601,9 @@ export const es: Texts = {
       sklauncher: 'SKlauncher, perfil “CosmioCraft”',
       other: 'Otro launcher, con una instancia propia de CosmioCraft',
     },
-    noLauncher: 'Sin seleccionar. La instalación del pack lo pide.',
+    noLauncher: 'Sin seleccionar. Se pide al instalar el pack.',
     gameFolder: 'Carpeta del juego',
-    noGameFolder: 'Ninguna. La instalación del pack crea una.',
+    noGameFolder: 'Ninguna. Instalar el pack crea una.',
     openFolder: 'Abrir carpeta',
     opened: {
       windows: 'Abierta en el Explorador de archivos.',
@@ -616,7 +620,7 @@ export const es: Texts = {
     memoryElsewhere: (gb, computerGb) =>
       `Se configura en el launcher, para la instancia de CosmioCraft. Recomendado: ${gb} GB (esta computadora tiene ${computerGb} GB).`,
     memoryNoProfile:
-      'El launcher todavía no tiene una instalación de CosmioCraft. La instalación del pack crea una.',
+      'El launcher todavía no tiene una instalación de CosmioCraft. Instalar el pack crea una.',
     save: 'Guardar',
     saving: 'Guardando',
     undo: 'Deshacer',
@@ -630,7 +634,7 @@ export const es: Texts = {
     version: 'Versión',
     fix: 'Mantenimiento',
     cleanup: {
-      listTitle: 'Restos encontrados',
+      listTitle: 'Elementos sobrantes',
       name: 'Limpiar archivos antiguos',
       about:
         'Busca archivos que dejaron instalaciones anteriores: versiones descargadas, scripts auxiliares, archivos temporales, el antiguo menú de PowerShell e instalaciones de más en el launcher.',
@@ -655,10 +659,14 @@ export const es: Texts = {
         mac: 'Mover lo seleccionado a la Papelera',
         linux: 'Mover lo seleccionado a la Papelera',
       },
-      moving: 'Quitando',
+      moving: 'Moviendo',
       removed: (n) => plural(n, 'Se quitó 1 elemento.', `Se quitaron ${n} elementos.`),
       failed: (names) =>
-        `No se pudo quitar ${list(names)}. Cerrar cualquier programa que lo esté usando y volver a intentar.`,
+        plural(
+          names.length,
+          `No se pudo quitar ${list(names)}. Cerrar el programa que lo esté usando y volver a intentar.`,
+          `No se pudieron quitar ${list(names)}. Cerrar los programas que los estén usando y volver a intentar.`,
+        ),
     },
     reinstall: {
       name: 'Reinstalación limpia',
@@ -809,11 +817,11 @@ export const es: Texts = {
       moveJars: (n) =>
         plural(
           n,
-          'Mover a una carpeta de respaldo',
-          `Mover ${n} archivos a una carpeta de respaldo`,
+          'Mover a una carpeta de copia de seguridad',
+          `Mover ${n} archivos a una carpeta de copia de seguridad`,
         ),
-      shadersOff: 'Apagar los shaders',
-      shadersAreOff: 'Los shaders están apagados.',
+      shadersOff: 'Desactivar los shaders',
+      shadersAreOff: 'Los shaders están desactivados.',
       moved: (n, folder) =>
         plural(
           n,
@@ -825,29 +833,30 @@ export const es: Texts = {
       undone: 'El cambio se deshizo.',
     },
     upload: {
-      heading: 'Subir log',
+      heading: 'Subir registro',
       about:
-        'Limpia el log del juego y lo muestra antes de enviar nada. Se quitan los nombres de jugadores, la carpeta del usuario, las direcciones, los tokens y los ids de sesión.',
-      prepare: 'Limpiar log',
-      cleaning: 'Limpiando el log',
-      none: 'Todavía no hay log del juego: el juego no se abrió con el pack.',
+        'Limpia el registro del juego y lo muestra antes de subir nada. Se quitan los nombres de jugadores, la carpeta del usuario, las direcciones, los tokens y los ids de sesión.',
+      prepare: 'Limpiar registro',
+      cleaning: 'Limpiando el registro',
+      none: 'Todavía no hay registro del juego: el juego no se inició con el pack.',
       notice:
-        'Al enviarlo, este texto se sube a mclo.gs, un servicio externo, y se crea un enlace que puede abrir cualquiera que lo tenga.',
+        'Al subirlo, este texto queda en mclo.gs, un servicio externo, y se crea un enlace que puede abrir cualquiera que lo tenga.',
       preview: (file) => `${file} limpio`,
       lines: (n) => plural(n, '1 línea.', `${n} líneas.`),
       linesCut: (n) =>
-        `${n} líneas. El log es más largo de lo que guarda mclo.gs; se incluyen el principio y el final.`,
-      send: 'Enviar a mclo.gs',
-      sending: 'Enviando',
+        `${n} líneas. El registro es más largo de lo que guarda mclo.gs; se incluyen el principio y el final.`,
+      send: 'Subir a mclo.gs',
+      sending: 'Subiendo',
       cancel: 'Cancelar',
-      sent: 'Log subido.',
-      sentNote: 'El enlace abre el log en mclo.gs. Cualquiera que tenga el enlace puede leerlo.',
+      sent: 'Registro subido.',
+      sentNote:
+        'El enlace abre el registro en mclo.gs. Cualquiera que tenga el enlace puede leerlo.',
     },
     startTime: {
       last: (seconds, version) => `Último inicio: ${seconds} s (versión ${version}).`,
       lastNoVersion: (seconds) => `Último inicio: ${seconds} s.`,
       previous: (seconds, version) => `Versión ${version}: ${seconds} s.`,
-      none: 'Tiempo de inicio: no figura en los logs del juego.',
+      none: 'Tiempo de inicio: no figura en los registros del juego.',
     },
     repair: {
       heading: 'Revisar y reparar',
@@ -857,9 +866,9 @@ export const es: Texts = {
       checking: 'Revisando archivos',
       restore: 'Restaurar los archivos del pack',
       restoreNote:
-        'Los archivos que faltan o están modificados se vuelven a descargar. Los mods que no forman parte del pack se mueven a una carpeta de respaldo dentro de la carpeta del juego.',
+        'Los archivos que faltan o están modificados se vuelven a descargar. Los mods que no forman parte del pack se mueven a una carpeta de copia de seguridad dentro de la carpeta del juego.',
       neoForgeElsewhere:
-        'NeoForge se elige en la configuración de la instancia del launcher: ahí se elige la versión que necesita el pack.',
+        'NeoForge se elige en la configuración de la instancia del launcher: elegir ahí la versión que necesita el pack.',
     },
     report: {
       heading: 'Informe de problemas',
@@ -911,8 +920,7 @@ export const es: Texts = {
       },
       looks: {
         question: 'El juego se ve diferente',
-        answer: (key) =>
-          `${key} activa y desactiva los shaders de Iris. Presionar ${key} otra vez para volver.`,
+        answer: (key) => `${key} activa y desactiva los shaders de Iris.`,
       },
     },
   },
@@ -986,7 +994,7 @@ export const es: Texts = {
     tryAgain: 'Reintentar',
     notInstalled:
       'Primero, instalar el pack desde Inicio. Después, las capturas del juego se muestran acá.',
-    count: (n) => plural(n, '1 imagen', `${n} imágenes`),
+    count: (n) => plural(n, '1 captura', `${n} capturas`),
     openFolder: 'Abrir carpeta',
     empty: 'Todavía no hay capturas. En el juego, F2 saca una.',
     emptyKey: (key) => `Todavía no hay capturas. En el juego, ${key} saca una.`,
@@ -995,7 +1003,7 @@ export const es: Texts = {
     previous: 'Anterior',
     next: 'Siguiente',
     all: 'Todas las capturas',
-    copy: 'Copiar imagen',
+    copy: 'Copiar',
     copied: 'Se copió al portapapeles.',
     open: 'Abrir',
     show: 'Mostrar en la carpeta',
@@ -1009,10 +1017,10 @@ export const es: Texts = {
       mac: 'Se movió a la Papelera.',
       linux: 'Se movió a la Papelera.',
     },
-    unreadable: 'No se pudo leer esta imagen.',
+    unreadable: 'No se pudo leer esta captura.',
     megabytes: (amount) => `${amount} MB`,
     kilobytes: (amount) => `${amount} KB`,
-    keys: 'Las teclas de flecha pasan a la imagen anterior o a la siguiente; Esc vuelve a todas las capturas.',
+    keys: 'Las teclas de flecha pasan a la captura anterior o a la siguiente; Esc vuelve a todas las capturas.',
   },
 
   performance: {
@@ -1173,8 +1181,7 @@ export const es: Texts = {
     },
     live: {
       waiting: 'Los datos del juego empiezan cuando termina de cargar.',
-      withoutMod:
-        'El juego abierto no envía datos. Los envía el mod CosmioCraft del pack, y este juego se ejecuta sin él.',
+      withoutMod: 'El juego abierto no envía datos: se ejecuta sin el mod CosmioCraft del pack.',
       slowest: (fps, ms) => `${fps} FPS, fotograma más lento ${ms} ms`,
       ago: (time, value) => `hace ${time}: ${value}`,
       noFrames: 'Sin fotogramas contados',
@@ -1215,24 +1222,24 @@ export const es: Texts = {
       'not-found':
         'La dirección no lleva a ningún servidor. Revisar que no tenga errores de tipeo.',
       'no-answer': 'Sin respuesta. El servidor puede estar reiniciándose.',
-      refused: 'Sin conexión. El host responde, pero el servidor no está en ejecución.',
+      refused: 'Fuera de línea. El host responde, pero el servidor no está en ejecución.',
       'bad-reply': 'La dirección respondió, pero no como un servidor de Minecraft.',
     },
     maintenance: 'En mantenimiento. Puede que no se pueda entrar hasta que termine.',
     restart: (when) => `Reinicio previsto: ${when}`,
     day: (day) => `Día ${day} en el mundo`,
     voice: {
-      checking: 'Chat de voz: comprobando',
+      checking: 'Chat de voz: revisando',
       failed: 'Chat de voz: no se pudo leer la configuración.',
       notInstalled: 'Chat de voz: Simple Voice Chat no está instalado.',
       disabled: 'Chat de voz: desactivado en su configuración.',
-      connected: 'Chat de voz: conectado en la última partida.',
-      noAnswer: 'Chat de voz: el servidor no respondió en la última partida.',
+      connected: 'Chat de voz: conectado en la última sesión de juego.',
+      noAnswer: 'Chat de voz: el servidor no respondió en la última sesión de juego.',
       noAnswerHint:
-        'Suele indicar que el puerto UDP de voz del servidor está cerrado. Solo el operador del servidor puede abrirlo.',
-      notTried: 'Chat de voz: sin conexión en la última partida.',
-      pushToTalk: (key) => `Pulsar para hablar: ${key}`,
-      noKey: 'Pulsar para hablar: sin tecla asignada',
+        'Suele indicar que el puerto UDP de voz del servidor está cerrado. Solo el administrador del servidor puede abrirlo.',
+      notTried: 'Chat de voz: sin conexión en la última sesión de juego.',
+      pushToTalk: (key) => `Presionar para hablar: ${key}`,
+      noKey: 'Presionar para hablar: sin tecla asignada',
       voiceActivated: 'Activado por voz',
     },
   },
