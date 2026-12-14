@@ -502,7 +502,7 @@ export default {
     otherWorlds: '다른 백업',
     otherEmpty: '다른 세계의 백업이 없습니다.',
     readingNote: '라벨이 없는 백업 안의 세계를 읽는 중입니다. 읽은 백업은 해당 목록으로 옮겨집니다.',
-    columns: { made: '생성 시각', seed: '시드', world: '세계', by: '만든 곳', size: '크기', rule: '규칙', value: '값' },
+    columns: { made: '생성 시각', world: '세계', by: '만든 곳', size: '크기', rule: '규칙', value: '값' },
     by: { dashboard: '대시보드', updater: '업데이터' },
     kept: '보관',
     keep: '보관',

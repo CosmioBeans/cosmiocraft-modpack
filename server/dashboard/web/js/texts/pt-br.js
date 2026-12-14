@@ -515,7 +515,7 @@ export default {
     otherWorlds: 'Outros backups',
     otherEmpty: 'Não há backups de outros mundos.',
     readingNote: 'Lendo o mundo dentro dos backups sem etiqueta. Cada um vai para a sua lista depois de lido.',
-    columns: { made: 'Criado em', seed: 'Seed', world: 'Mundo', by: 'Feito por', size: 'Tamanho', rule: 'Regra', value: 'Valor' },
+    columns: { made: 'Criado em', world: 'Mundo', by: 'Feito por', size: 'Tamanho', rule: 'Regra', value: 'Valor' },
     by: { dashboard: 'Painel', updater: 'Atualizador' },
     kept: 'mantido',
     keep: 'Manter',

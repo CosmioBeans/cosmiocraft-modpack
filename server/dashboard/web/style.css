@@ -142,8 +142,9 @@ legend {
   color: var(--text-3);
 }
 
+/* Narrow side padding: punctuation right after a command (", ;" or ")") stays next to it. */
 code {
-  padding: 1px 5px;
+  padding: 1px 3px;
   border-radius: var(--radius);
   background: var(--field);
   color: var(--text);
@@ -354,15 +355,19 @@ code {
   min-height: 0;
 }
 
-/* The Server page: two even columns; the short panels beside the server list keep their height, and only the
-   sessions list scrolls. */
+/* In a column, only the growing panels give up height: a panel without a size keeps its own and a short or medium
+   one its contents up to its limit, so no frame shrinks under its head and into the next one. A window too short for
+   the growing panels' least height scrolls the page instead. */
+@media (min-width: 981px) {
+  .column > .panel:not(.grow) {
+    flex-shrink: 0;
+  }
+}
+
+/* The Server page: two even columns; only the sessions list scrolls. */
 @media (min-width: 981px) {
   .server-page .columns {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .server-page .column > .panel:not(.grow) {
-    flex-shrink: 0;
   }
 
   .server-page .column > .panel.grow {
@@ -370,12 +375,15 @@ code {
   }
 }
 
-/* Players: Common works keeps its height; the records and the quest progress share what is left. */
+/* Health: two growing panels share the second column with the crash reports, so each may be smaller than usual. */
 @media (min-width: 981px) {
-  .progress-column > .panel:not(.grow) {
-    flex-shrink: 0;
+  .health-page .column > .panel.grow {
+    min-height: 200px;
   }
+}
 
+/* Players: the records and the quest progress share what Common works leaves. */
+@media (min-width: 981px) {
   .progress-column > .panel.short .panel-body {
     max-height: 240px;
   }
@@ -857,8 +865,11 @@ code {
   overflow-wrap: normal;
 }
 
+/* A cell that takes the width the other columns leave and cuts its text there (the full text is its title), so the
+   table never scrolls sideways in a narrow panel. */
 .table .clip {
-  max-width: 28rem;
+  width: 100%;
+  max-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -912,6 +923,11 @@ code {
   border-inline: 4px solid transparent;
   border-top: 6px solid var(--text-3);
   border-bottom: 0;
+}
+
+/* A rule's value (true, false, a number) never breaks; the name beside it does. */
+.rule-value > .mono {
+  white-space: nowrap;
 }
 
 .tag {
@@ -2165,25 +2181,26 @@ details[open] summary {
     min-height: 0;
   }
 
-  /* The frame wraps its head and body: a zero flex basis would hold it at its minimum height, under the body. */
+  /* The frame wraps its head and body: a zero flex basis would hold it at its minimum height, under the body. A
+     frame ends with its list, up to most of the screen, so an empty or short list takes no more room than it needs. */
   .panel.grow {
     flex: none;
+    min-height: 0;
   }
 
   .panel.grow .panel-body {
     flex: none;
-    height: 60vh;
-  }
-
-  /* Lists of backups and of sessions are often short: their frames end with them. */
-  .world-page .panel.grow .panel-body,
-  .server-page .panel.grow .panel-body {
-    height: auto;
     max-height: 60vh;
   }
 
-  .server-page .panel.grow {
-    min-height: 0;
+  /* The console's log fills its frame, however few lines it has yet. */
+  .console-page .panel.grow .panel-body {
+    height: 60vh;
+  }
+
+  /* The server list is a form: in one column it ends with its button instead of scrolling inside the page. */
+  .server-page .column:first-child > .panel.grow .panel-body {
+    max-height: none;
   }
 }
 

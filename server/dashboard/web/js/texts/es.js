@@ -615,7 +615,7 @@ export default {
     otherWorlds: 'Otras copias de seguridad',
     otherEmpty: 'No hay copias de seguridad de otros mundos.',
     readingNote: 'Leyendo el mundo dentro de las copias de seguridad sin etiqueta. Cada una pasa a su lista una vez leída.',
-    columns: { made: 'Creada', seed: 'Semilla', world: 'Mundo', by: 'Hecha por', size: 'Tamaño', rule: 'Regla', value: 'Valor' },
+    columns: { made: 'Creada', world: 'Mundo', by: 'Hecha por', size: 'Tamaño', rule: 'Regla', value: 'Valor' },
     by: { dashboard: 'Panel', updater: 'Actualizador' },
     kept: 'conservada',
     keep: 'Conservar',

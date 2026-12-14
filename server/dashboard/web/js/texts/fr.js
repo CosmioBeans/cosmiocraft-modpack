@@ -524,7 +524,7 @@ export default {
     otherWorlds: 'Autres sauvegardes',
     otherEmpty: "Aucune sauvegarde d'autres mondes.",
     readingNote: "Lecture du monde contenu dans les sauvegardes sans étiquette. Chacune rejoint sa liste une fois lue.",
-    columns: { made: 'Création', seed: 'Graine', world: 'Monde', by: 'Faite par', size: 'Taille', rule: 'Règle', value: 'Valeur' },
+    columns: { made: 'Création', world: 'Monde', by: 'Faite par', size: 'Taille', rule: 'Règle', value: 'Valeur' },
     by: { dashboard: 'Tableau de bord', updater: 'Programme de mise à jour' },
     kept: 'conservée',
     keep: 'Conserver',

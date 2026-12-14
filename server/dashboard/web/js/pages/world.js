@@ -194,7 +194,8 @@ export async function show(main, ctx) {
     return h('table', { class: 'table backups' },
       h('thead', null, h('tr', null,
         h('th', { scope: 'col' }, W.columns.made),
-        h('th', { scope: 'col', class: other ? null : 'hide-small' }, other ? W.columns.world : W.columns.seed),
+        // This world's backups all have its seed, which the page head shows: only other worlds name theirs.
+        other ? h('th', { scope: 'col' }, W.columns.world) : null,
         h('th', { scope: 'col', class: 'hide-small' }, W.columns.by),
         h('th', { scope: 'col', class: 'num' }, W.columns.size))),
       h('tbody', null, list.map((b) => row(b, other))));
@@ -224,15 +225,21 @@ export async function show(main, ctx) {
         },
       }, made(b.time))
       : made(b.time);
-    let what;
-    if (!other) what = h('span', { class: 'mono faint' }, L.seed);
-    else if (L) what = [W.fromOther(L.name || L.folder, L.seed), ' ', h('span', { class: 'tag' }, W.reasons[b.reason] ?? '')];
-    else if (b.reading) what = h('span', { class: 'faint' }, W.reading);
-    else if (b.problem === 'noArchive') what = h('span', { class: 'faint' }, W.noArchive);
-    else what = h('span', { class: 'faint' }, b.problem === 'noWorld' ? W.noWorldInside : W.unreadable(b.problem));
+    let what = null;
+    if (!other) {
+      // no world column
+    } else if (L) {
+      what = [W.fromOther(L.name || L.folder, L.seed), ' ', h('span', { class: 'tag' }, W.reasons[b.reason] ?? '')];
+    } else if (b.reading) {
+      what = h('span', { class: 'faint' }, W.reading);
+    } else if (b.problem === 'noArchive') {
+      what = h('span', { class: 'faint' }, W.noArchive);
+    } else {
+      what = h('span', { class: 'faint' }, b.problem === 'noWorld' ? W.noWorldInside : W.unreadable(b.problem));
+    }
     return h('tr', { class: picked ? 'open' : null },
       h('td', null, date, b.kept ? [' ', h('span', { class: 'tag' }, W.kept)] : null),
-      h('td', { class: other ? null : 'hide-small' }, what),
+      other ? h('td', null, what) : null,
       h('td', { class: 'hide-small faint' }, b.kind === 'world' ? W.by.dashboard : W.by.updater),
       h('td', { class: 'num' }, bytes(b.bytes)));
   }
@@ -581,8 +588,9 @@ export async function show(main, ctx) {
         h('th', { scope: 'col' }, W.columns.rule),
         h('th', { scope: 'col' }, W.columns.value))),
       h('tbody', null, list.map((r) => h('tr', null,
-        h('td', { class: 'mono' }, r.name),
-        h('td', null, h('span', { class: r.changed ? 'mono strong-value' : 'mono' }, r.value),
+        // A mod's rules carry its name and a dot: a narrow column breaks the name there first.
+        h('td', { class: 'mono' }, r.name.split('.').flatMap((part, i) => (i === 0 ? [part] : ['.', h('wbr'), part]))),
+        h('td', { class: 'rule-value' }, h('span', { class: r.changed ? 'mono strong-value' : 'mono' }, r.value),
           r.changed ? [' ', h('span', { class: 'tag' }, W.defaultIs(r.default))] : null))))));
   }
 

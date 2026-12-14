@@ -501,7 +501,7 @@ export default {
     otherWorlds: 'その他のバックアップ',
     otherEmpty: '他のワールドのバックアップはありません。',
     readingNote: 'ラベルのないバックアップ内のワールドを読み取り中です。読み取りが済んだものから該当する一覧に移ります。',
-    columns: { made: '作成日時', seed: 'シード', world: 'ワールド', by: '作成元', size: 'サイズ', rule: 'ルール', value: '値' },
+    columns: { made: '作成日時', world: 'ワールド', by: '作成元', size: 'サイズ', rule: 'ルール', value: '値' },
     by: { dashboard: 'ダッシュボード', updater: 'アップデーター' },
     kept: '保持',
     keep: '保持する',

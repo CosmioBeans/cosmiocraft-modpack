@@ -530,7 +530,7 @@ export default {
     otherWorlds: 'Inne kopie zapasowe',
     otherEmpty: 'Brak kopii zapasowych innych światów.',
     readingNote: 'Trwa odczyt świata w kopiach zapasowych bez etykiety. Każda po odczytaniu trafia na swoją listę.',
-    columns: { made: 'Utworzono', seed: 'Ziarno', world: 'Świat', by: 'Utworzył', size: 'Rozmiar', rule: 'Reguła', value: 'Wartość' },
+    columns: { made: 'Utworzono', world: 'Świat', by: 'Utworzył', size: 'Rozmiar', rule: 'Reguła', value: 'Wartość' },
     by: { dashboard: 'Panel', updater: 'Aktualizator' },
     kept: 'zachowana',
     keep: 'Zachowaj',

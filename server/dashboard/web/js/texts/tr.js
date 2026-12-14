@@ -503,7 +503,7 @@ export default {
     otherWorlds: 'Diğer yedekler',
     otherEmpty: 'Başka dünyaların yedeği yok.',
     readingNote: 'Etiketsiz yedeklerin içindeki dünya okunuyor. Her biri okununca kendi listesine geçer.',
-    columns: { made: 'Oluşturulma', seed: 'Tohum', world: 'Dünya', by: 'Oluşturan', size: 'Boyut', rule: 'Kural', value: 'Değer' },
+    columns: { made: 'Oluşturulma', world: 'Dünya', by: 'Oluşturan', size: 'Boyut', rule: 'Kural', value: 'Değer' },
     by: { dashboard: 'Panel', updater: 'Güncelleyici' },
     kept: 'saklanıyor',
     keep: 'Sakla',

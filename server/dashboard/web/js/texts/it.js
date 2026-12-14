@@ -519,7 +519,7 @@ export default {
     otherWorlds: 'Altri backup',
     otherEmpty: 'Nessun backup di altri mondi.',
     readingNote: 'Lettura del mondo nei backup senza etichetta. Ognuno passa alla sua lista una volta letto.',
-    columns: { made: 'Creato', seed: 'Seed', world: 'Mondo', by: 'Creato da', size: 'Dimensione', rule: 'Regola', value: 'Valore' },
+    columns: { made: 'Creato', world: 'Mondo', by: 'Creato da', size: 'Dimensione', rule: 'Regola', value: 'Valore' },
     by: { dashboard: 'Dashboard', updater: 'Programma di aggiornamento' },
     kept: 'conservato',
     keep: 'Conserva',

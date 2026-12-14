@@ -595,7 +595,7 @@ export default {
     otherWorlds: 'Other backups',
     otherEmpty: 'No backups of other worlds.',
     readingNote: 'Reading the world inside backups without a label. Each one moves to its list once read.',
-    columns: { made: 'Created', seed: 'Seed', world: 'World', by: 'Made by', size: 'Size', rule: 'Rule', value: 'Value' },
+    columns: { made: 'Created', world: 'World', by: 'Made by', size: 'Size', rule: 'Rule', value: 'Value' },
     by: { dashboard: 'Dashboard', updater: 'Updater' },
     kept: 'kept',
     keep: 'Keep',

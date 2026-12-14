@@ -31,7 +31,7 @@ export async function show(main, ctx) {
   const crashes = panel(H.crashes, { size: 'short', flush: true });
   const problems = panel(H.problems, { size: 'grow', flush: true });
   const status = h('div', { class: 'page-status' });
-  fill(main, h('div', { class: 'page fit' }, head.el, status,
+  fill(main, h('div', { class: 'page fit health-page' }, head.el, status,
     h('div', { class: 'columns' },
       h('div', { class: 'column' }, dims, day, pack),
       h('div', { class: 'column' }, tracking, crashes, problems))));

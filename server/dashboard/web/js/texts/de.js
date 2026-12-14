@@ -510,7 +510,7 @@ export default {
     otherWorlds: 'Andere Sicherungen',
     otherEmpty: 'Keine Sicherungen anderer Welten.',
     readingNote: 'Die Welt in Sicherungen ohne Etikett wird gelesen. Jede kommt danach in ihre Liste.',
-    columns: { made: 'Erstellt', seed: 'Seed', world: 'Welt', by: 'Erstellt von', size: 'Größe', rule: 'Regel', value: 'Wert' },
+    columns: { made: 'Erstellt', world: 'Welt', by: 'Erstellt von', size: 'Größe', rule: 'Regel', value: 'Wert' },
     by: { dashboard: 'Dashboard', updater: 'Update-Programm' },
     kept: 'behalten',
     keep: 'Behalten',

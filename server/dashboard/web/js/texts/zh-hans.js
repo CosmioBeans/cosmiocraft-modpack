@@ -503,7 +503,7 @@ export default {
     otherWorlds: '其他备份',
     otherEmpty: '没有其他世界的备份。',
     readingNote: '正在读取无标签备份中的世界。每个备份读取后会移到对应的列表。',
-    columns: { made: '创建时间', seed: '种子', world: '世界', by: '创建者', size: '大小', rule: '规则', value: '值' },
+    columns: { made: '创建时间', world: '世界', by: '创建者', size: '大小', rule: '规则', value: '值' },
     by: { dashboard: '控制面板', updater: '更新程序' },
     kept: '保留',
     keep: '保留',
