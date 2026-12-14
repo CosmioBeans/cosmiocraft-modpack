@@ -176,6 +176,10 @@ if ($Extras.Count -gt 0) {
             Write-Warning "$($entry.name) runs only in players' games; not added."
             continue
         }
+        if (@('cosmiocraft', 'cosmiocraft-server') -contains $entry.slug) {
+            Write-Warning "$($entry.name) comes from this repository's build (-Mods); the pack's copy is not added."
+            continue
+        }
         $file = Join-Path $paths.Pack "downloads\$($entry.filename)"
         if (-not (Test-Path -LiteralPath $file)) { throw "$file is missing; the pack's tools download it." }
         $hash = (Get-FileHash -LiteralPath $file -Algorithm SHA512).Hash.ToLowerInvariant()

@@ -30,8 +30,8 @@
 - Veinminer's update checker no longer asks Modrinth for the newest version and no longer downloads that version's
   jars into `config/Veinminer/update/` at every start (Veinminer 2.14.1 did so whatever its settings said, even when
   it was current): the check answers that the installed version is the newest.
-- My Nether's Delight's trophies show up in bastion treasure chests again, and its other loot in hoglin stable chests: its own
-  loot modifiers for them don't load in 1.10.4.1, so the mod adds working copies.
+- My Nether's Delight's trophies show up in bastion treasure chests again, and its other loot in hoglin stable
+  chests: its own loot modifiers for them don't load in 1.10.4.1, so the mod adds working copies.
 - A hidden advancement, `cosmiocraft:world/illager_structures`, for every illager and witch structure of Dungeons and
   Taverns, with YUNG's witch huts in place of the vanilla swamp hut, which YUNG's Better Witch Huts turns off. The
   advancement Dungeons and Taverns has for this needs the vanilla hut and can't be completed in the pack.

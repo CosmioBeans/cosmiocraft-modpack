@@ -6,8 +6,9 @@ gradlew -Pbinary_minecraft=true :cosmiocraft:runClientPack.
 
 - mods/: every pack/mods.json entry of type mod for the client or both sides that is included, plus the chosen
   optional extras and the included entries that come with them (whose requires names a chosen extra). Jars come from
-  the pack's downloads folder (tools/check-mods.py there fills it). --without leaves entries out, to find which mod
-  causes something.
+  the pack's downloads folder (tools/check-mods.py there fills it). The CosmioCraft mod itself is left out: the
+  development game loads this repository's build of it. --without leaves entries out, to find which mod causes
+  something.
 - shaderpacks/, tacz/: the shader packs and gun packs of the same set. As in the app, a file the pack doesn't list
   stays (the player's own, and what mods make there, such as Euphoria Patches' patched copies); a pack file that
   isn't in the set any more goes.
@@ -31,6 +32,8 @@ RUN = os.path.join(REPO, "cosmiocraft", "run", "pack-client")
 GAMETEST = b"net/neoforged/neoforge/gametest/GameTestHolder"
 # The folder each kind of pack file goes in, and its ending, as tools/check-mods.py in the pack has them.
 FOLDERS = {"mod": ("mods", ".jar"), "shaderpack": ("shaderpacks", ".zip"), "gunpack": ("tacz", ".zip")}
+# The pack's entries for this repository's mods: the development game runs the build here, never the pinned jar.
+OWN_SLUGS = {"cosmiocraft", "cosmiocraft-server"}
 
 
 def parse_args():
@@ -221,7 +224,8 @@ def main():
     if unknown:
         sys.exit(f"not in pack/mods.json: {', '.join(sorted(unknown))}")
     os.makedirs(RUN, exist_ok=True)
-    chosen = [m for m in player_set(mods, options["extras"]) if m["slug"] not in options["without"]]
+    chosen = [m for m in player_set(mods, options["extras"])
+              if m["slug"] not in options["without"] and m["slug"] not in OWN_SLUGS]
     write_mods(pack, [m for m in chosen if m.get("type", "mod") == "mod"])
     write_pack_files(pack, mods, chosen)
     write_options(load("keybinds.json"))
