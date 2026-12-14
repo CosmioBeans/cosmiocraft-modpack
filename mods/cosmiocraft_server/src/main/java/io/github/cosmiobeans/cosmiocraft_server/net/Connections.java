@@ -222,7 +222,7 @@ public final class Connections {
                     .put("address", record.address)
                     .put("account", account)
                     .put("knownAddresses", history.addressCount(name)));
-            LOGGER.info("CosmioCraft: login attempt as {} from an address not seen before for this name ({})",
+            LOGGER.info("CosmioCraft: connection attempt as {} from an address this name never joined from ({})",
                     name, shownAddress(record.address));
             MinecraftServer server = tools.server();
             // One line per name in the quiet time, however many networks the attempts come from.
