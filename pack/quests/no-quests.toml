@@ -22,6 +22,7 @@ distanthorizons = "optional client: far-away terrain rendering"
 
 # Server admin
 chunky = "admin tool: pre-generates the world"
+cosmiocraft-server = "admin: files for the dashboard and the app, join checks, restart warnings"
 easyauth = "admin: login for offline-mode guests"
 skinrestorer = "admin: restores player skins"
 spark = "admin: performance profiler"

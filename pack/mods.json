@@ -123,6 +123,25 @@
       "notes": "Merges XP orbs. Optional on clients."
     },
     {
+      "name": "CosmioCraft server tools",
+      "slug": "cosmiocraft-server",
+      "source": "github",
+      "project_id": "io.github.cosmiobeans:cosmiocraft_server",
+      "version_id": "cosmiocraft_server-0.1.0",
+      "version": "0.1.0",
+      "version_type": "release",
+      "filename": "cosmiocraft_server-0.1.0.jar",
+      "url": "https://github.com/CosmioBeans/cosmiocraft-modpack/releases/download/cosmiocraft_server-0.1.0/cosmiocraft_server-0.1.0.jar",
+      "sha512": "43a28233a2103fafc4d6b18cb73e08e86d59299003a0390327cead55098a89033f583018c4164aa19c77137056b9faf2f335c6469fff85d6429016a791ed5b9c",
+      "size": 152682,
+      "side": "server",
+      "status": "included",
+      "requires": [],
+      "license": "MIT",
+      "page": "https://github.com/CosmioBeans/cosmiocraft-modpack",
+      "notes": "The pack's own server mod (MIT), released as a pre-release in the pack's repository (tag cosmiocraft_server-<version>, never latest). Writes the files the dashboard and the app read, explains refused joins, keeps address history and holds, warns of restarts, records server firsts and pauses Chunky while players are online."
+    },
+    {
       "name": "EasyAuth",
       "slug": "easyauth",
       "source": "modrinth",
@@ -410,6 +429,27 @@
       "page": "https://modrinth.com/mod/cloth-config",
       "notes": "Library required by More Culling.",
       "library": true
+    },
+    {
+      "name": "CosmioCraft",
+      "slug": "cosmiocraft",
+      "source": "github",
+      "project_id": "io.github.cosmiobeans:cosmiocraft",
+      "version_id": "cosmiocraft-0.1.0",
+      "version": "0.1.0",
+      "version_type": "release",
+      "filename": "cosmiocraft-0.1.0.jar",
+      "url": "https://github.com/CosmioBeans/cosmiocraft-modpack/releases/download/cosmiocraft-0.1.0/cosmiocraft-0.1.0.jar",
+      "sha512": "03113cad345163e81e66f778bed5b7ad42633154f3f4ee5a0f73900c1dee76407cb6415bbcfb41dc5a200953bd968defaa9c2670289403cd034e1430abfb44a0",
+      "size": 236621,
+      "side": "both",
+      "status": "included",
+      "requires": [],
+      "license": "MIT",
+      "page": "https://github.com/CosmioBeans/cosmiocraft-modpack",
+      "notes": "The pack's own mod (MIT), released as a pre-release in the pack's repository (tag cosmiocraft-<version>, never latest). Mission log and quest task advancements, loading screen tips, the title screen's server line, refused join reasons, session files for the app, and fixes for Distant Horizons' fog, Northstar's Mars worm nests, Brewin' and Chewin's data fixer, Veinminer's update check, My Nether's Delight's loot and Iron Furnaces in JEI.",
+      "about": "The pack's own additions: the mission log of space milestones, loading screen tips, the server's status on the title screen, and fixes for other mods.",
+      "about_es": "Lo propio del pack: la bitácora de misión con los hitos del espacio, consejos en las pantallas de carga, el estado del servidor en la pantalla de título y arreglos para otros mods."
     },
     {
       "name": "Create",
