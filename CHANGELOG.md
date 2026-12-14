@@ -16,6 +16,11 @@ every stop and restart counts down in each player's language.
   minutes, 1 minute, 30 and 10 seconds before, and the time left at once when the warning is shorter. A stop or
   restart that is called off says so. Before, only a planned restart showed titles, and other stops and restarts had
   an English chat line.
+- The app's Help page names a shader crash on a built-in graphics chip only when shaders were on and the game ran on
+  that chip. Before, any crash on a computer whose built-in chip was listed (a laptop with a second graphics card
+  too) read as one, out-of-memory crashes included, and its fix replaced "give the game more memory".
+- A hand-added mod counts as the cause of a crash only when the crash names its jar outside the crash report's list
+  of every loaded mod. Before, any crash with a hand-added jar in the mods folder read as caused by it.
 
 ### For servers
 

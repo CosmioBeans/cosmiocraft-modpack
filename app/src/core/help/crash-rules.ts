@@ -119,12 +119,19 @@ export function crashRulesJson(rules: readonly CrashRule[]): string {
   });
 }
 
+/**
+ * A line of a crash report's mod list, which names every jar the game loaded:
+ * "\t\tname.jar   |Name   |id   |version   |Manifest: ...".
+ */
+const MOD_LIST_LINE = /^[ \t]*[^|\n]+?\.jar[ \t]*\|[^\n]*$/gm;
+
 /** The first rule that matches the crash, with the jars it is about; null when none does. */
 export function matchCrashRules(
   rules: readonly CrashRule[],
   facts: CrashFacts,
 ): CrashRuleMatch | null {
-  const text = facts.text.toLowerCase();
+  // A jar the mod list names is only loaded; one named elsewhere (a stack frame, an error) took part in the crash.
+  const text = facts.text.replace(MOD_LIST_LINE, '').toLowerCase();
   for (const rule of rules) {
     if (!rule.text.every((p) => p.test(facts.text))) continue;
     let jars: string[] = [];

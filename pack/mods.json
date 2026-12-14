@@ -2296,7 +2296,7 @@
       "requires": [
         "iris"
       ],
-      "license": "LicenseRef-",
+      "license": "LicenseRef-Photon-Shaders-License",
       "page": "https://modrinth.com/shader/photon-shader",
       "notes": "Semi-realistic, with layered clouds and a weather system that gives each day its own sky; among the heaviest. Comes with Iris; downloaded from Modrinth, never re-hosted.",
       "about": "A semi-realistic shader pack with layered clouds and a different sky every day; one of the most demanding.",

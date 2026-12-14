@@ -12,7 +12,8 @@
 # - text: patterns that must all be found in the crash report, Java crash file or game log. They are JavaScript
 #   regular expressions, read ignoring case: use (?:...) for groups, and no inline flags or Python-only syntax.
 # - added_jar: a pattern for the name of a jar in mods/ that the app didn't install; the rule needs one.
-# - named_added_jar = true: the rule needs a jar in mods/ that the app didn't install and the crash text names.
+# - named_added_jar = true: the rule needs a jar in mods/ that the app didn't install and the crash text names
+#   outside a crash report's mod list (which names every jar), such as in a stack frame or an error.
 # - missing_pinned_jar = true: the rule needs a jar the app installed that is gone from mods/ (or turned off).
 # - fix: what the rule's button does, or "" for advice only. Every fix can be undone from the same place:
 #     move-added-jars   moves the jars the rule found to the game folder's backups/added-mods-<date>
@@ -40,22 +41,6 @@ en = "OptiFine is not compatible with NeoForge and stops the game from starting.
 es = "OptiFine no es compatible con NeoForge y no deja arrancar el juego. El pack ya incluye mods de rendimiento y shaders. Moverlo a una carpeta de respaldo lo soluciona."
 
 [[rule]]
-id = "shaders-built-in-graphics"
-text = [
-  'net\.irisshaders|loaded shaderpack',
-  'intel\(r\) (?:u?hd|iris)|intel (?:u?hd|iris)|amd radeon\(tm\) (?:graphics|vega)|radeon\(tm\) \d{3,4}m|ig\w*icd(?:32|64)\.dll',
-]
-fix = "shaders-off"
-
-[rule.title]
-en = "Shader crash on a built-in graphics chip"
-es = "Cierre por shaders en un chip gráfico integrado"
-
-[rule.advice]
-en = "The game runs on the graphics chip built into the processor, which is not powerful enough for shaders in this pack. Turning shaders off solves this. They can be turned on again in the game's video settings."
-es = "El juego usa el chip gráfico integrado en el procesador, que no alcanza para los shaders de este pack. Apagar los shaders lo soluciona. Se pueden volver a activar en la configuración de video del juego."
-
-[[rule]]
 id = "out-of-memory"
 text = ['java\.lang\.OutOfMemoryError: (?:Java heap space|GC overhead limit exceeded)']
 fix = "raise-memory"
@@ -69,7 +54,28 @@ en = "The memory the launcher gives the game is not enough for this pack. Giving
 es = "La memoria que el launcher le da al juego no alcanza para este pack. Darle más memoria lo soluciona."
 
 [[rule]]
+id = "shaders-built-in-graphics"
+# A shader pack on: the crash report's "Loaded Shaderpack" line names one ("(off)" when shaders are off; Iris adds the
+# line to every crash report), or the log says one was loaded. The graphics chip the game ran on: the crash report's
+# "Backend API" line (the list of graphics cards also names a built-in chip that a laptop leaves idle), or Intel's
+# OpenGL driver in a Java crash file.
+text = [
+  'loaded shaderpack: (?!\(off\))\S|using shaderpack: ',
+  'backend api: (?:intel(?:\(r\))? (?:u?hd|iris)|(?:amd )?radeon(?:\(tm\))? (?:graphics|vega|\d{3,4}m))|ig\w*icd(?:32|64)\.dll',
+]
+fix = "shaders-off"
+
+[rule.title]
+en = "Shader crash on a built-in graphics chip"
+es = "Cierre por shaders en un chip gráfico integrado"
+
+[rule.advice]
+en = "The game runs on the graphics chip built into the processor, which is not powerful enough for shaders in this pack. Turning shaders off solves this. They can be turned on again in the game's video settings."
+es = "El juego usa el chip gráfico integrado en el procesador, que no alcanza para los shaders de este pack. Apagar los shaders lo soluciona. Se pueden volver a activar en la configuración de video del juego."
+
+[[rule]]
 id = "added-jar-conflict"
+# The jar's name counts outside the crash report's mod list, which names every jar: in a stack frame or an error.
 text = ['mod loading|loading errors?|modloadingexception|duplicate mods?|mixin|incompatible|crash']
 named_added_jar = true
 fix = "move-added-jars"

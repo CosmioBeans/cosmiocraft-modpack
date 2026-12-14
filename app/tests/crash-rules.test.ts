@@ -151,6 +151,20 @@ describe('matching the last crash', () => {
     expect(match).toMatchObject({ id: 'conflict', jars: ['badmod-1.0.jar'] });
   });
 
+  it("doesn't count a hand-added jar the crash report's mod list names", () => {
+    const list =
+      '\tMod List: \n\t\tjourneymap-1.21.1-6.0.0.jar          |JourneyMap    |journeymap    |6.0.0    |Manifest: NOSIGNATURE';
+    const added = ['journeymap-1.21.1-6.0.0.jar'];
+    expect(matchCrashRules(rules, facts(`Mod loading has failed\n${list}`, added))).toBeNull();
+    const frame = '\tat net.minecraft.Foo.bar(Foo.java:1) ~[journeymap-1.21.1-6.0.0.jar%23250!/:?]';
+    expect(
+      matchCrashRules(rules, facts(`Mod loading has failed\n${frame}\n${list}`, added)),
+    ).toMatchObject({
+      id: 'conflict',
+      jars: added,
+    });
+  });
+
   it('finds pack jars that are gone', () => {
     const match = matchCrashRules(rules, facts('Mod loading has failed', [], ['create.jar']));
     expect(match).toMatchObject({ id: 'missing', fix: 'restore-pinned', jars: ['create.jar'] });
