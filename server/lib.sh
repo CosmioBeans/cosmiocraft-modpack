@@ -53,6 +53,10 @@ read_env() {
   done < "$1"
 }
 
+# The time in the names of backup folders and copies: <name>-YYYY-MM-DD_HH-MM-SS.
+# shellcheck disable=SC2034  # used by the scripts that source this file
+STAMP_GLOB='[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]_[0-9][0-9]-[0-9][0-9]-[0-9][0-9]'
+
 # Settings in <server>/cosmiocraft/settings.conf, with their defaults.
 SETTINGS="STOP_COMMAND START_COMMAND CONSOLE_COMMAND WARN_SECONDS BACKUP_DIR KEEP_BACKUPS BACKUP_WORLD START_TIMEOUT"
 # shellcheck disable=SC2034  # the CFG_ variables are used by the scripts that source this file
@@ -162,6 +166,8 @@ start_script() {
   if [ -f "\$here/cosmiocraft/pending/ready" ]; then
     bash "\$here/cosmiocraft/pending/$1/server/update.sh" --server-dir "\$here" --at-start
   fi
+  # run.sh starts the game with the first java on PATH: the one the updater checked goes first.
+  java=\$(cat "\$here/cosmiocraft/java.txt" 2>/dev/null) && [ -x "\$java" ] && PATH="\${java%/*}:\$PATH" && export PATH
   cd "\$here" && exec ./run.sh "\$@"
   exit 1
 }

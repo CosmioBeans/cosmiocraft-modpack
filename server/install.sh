@@ -252,8 +252,16 @@ fi
 write_file() { as_owner tee "$1" > /dev/null; }   # write_file FILE < CONTENT
 
 # The files the installer makes are rewritten only when they change, and the ones they replace are copied to the
-# updater's backup folder first (as <file name>-<date and time>), like every file the updater replaces.
+# updater's backup folder first (as <file name>-<date and time>), like every file the updater replaces. The newest
+# KEEP_BACKUPS copies of each file are kept.
 STAMP=$(date '+%Y-%m-%d_%H-%M-%S')
+prune_copies() {   # prune_copies NAME
+  local copies=() f n
+  # shellcheck disable=SC2086  # STAMP_GLOB is a pattern; the names it matches come in time order
+  for f in "$CFG_BACKUP_DIR/$1"-$STAMP_GLOB; do [ ! -f "$f" ] || copies+=("$f"); done
+  n=$(( ${#copies[@]} - CFG_KEEP_BACKUPS ))
+  while [ "$n" -gt 0 ]; do n=$((n - 1)); as_owner rm -f -- "${copies[$n]}" < /dev/null; done
+}
 said() { if [ -f "$1" ]; then note "Updated $1"; else note "Made $1"; fi; }
 # put_root FILE MODE < CONTENT: a file outside the server folder, written by root. CHANGED says whether it changed
 # (in the caller's shell only when the content comes from a redirection: after a pipe, put_root ran in a subshell).
@@ -264,6 +272,7 @@ put_root() {
   if [ -f "$1" ]; then
     as_owner mkdir -p "$CFG_BACKUP_DIR"
     as_owner tee "$CFG_BACKUP_DIR/${1##*/}-$STAMP" < "$1" > /dev/null
+    prune_copies "${1##*/}"
   fi
   chmod "$2" "$new"; said "$1"; mv -f "$new" "$1"; CHANGED=1
 }
@@ -274,7 +283,9 @@ put_owned() {
   if [ -f "$1" ] && as_owner cmp -s "$new" "$1" < /dev/null; then
     as_owner rm -f "$new"; CHANGED=0; note "Up to date: $1"; return 0
   fi
-  if [ -f "$1" ]; then as_owner mkdir -p "$CFG_BACKUP_DIR"; as_owner cp -p "$1" "$CFG_BACKUP_DIR/${1##*/}-$STAMP"; fi
+  if [ -f "$1" ]; then
+    as_owner mkdir -p "$CFG_BACKUP_DIR"; as_owner cp -p "$1" "$CFG_BACKUP_DIR/${1##*/}-$STAMP"; prune_copies "${1##*/}"
+  fi
   as_owner chmod "$2" "$new"; said "$1"; as_owner mv -f "$new" "$1"; CHANGED=1
 }
 
@@ -306,8 +317,23 @@ fi
 [ $NEW_DIR = 0 ] || mkdir -p "$SERVER_DIR" || die "couldn't make the folder $SERVER_DIR. Nothing was installed."
 if [ $NEW_SERVICE = 1 ]; then chown -R -P "$RUN_USER:$(id -gn "$RUN_USER")" "$SERVER_DIR"; fi
 as_owner mkdir -p "$TOOL/backups"
-as_owner mkdir "$TOOL/lock" 2>/dev/null || die "another install or update is running in $SERVER_DIR."
-trap 'as_owner rmdir "$TOOL/lock" 2>/dev/null || true' EXIT
+# One install or update at a time: the folder cosmiocraft/lock, with this installer's process id in lock/pid, so that
+# the dashboard and the updater know who holds it. A lock whose process has gone (an install or update that was
+# stopped part-way) is taken over.
+take_lock() {
+  local holder=
+  as_owner mkdir "$TOOL/lock" 2>/dev/null && return 0
+  [ ! -f "$TOOL/lock/pid" ] || holder=$(head -n 1 "$TOOL/lock/pid" | tr -cd '0-9')
+  if [ -n "$holder" ] && ! ps -p "$holder" > /dev/null 2>&1; then
+    warn "took over the lock of an install or update that was stopped part-way (process $holder is gone)."
+    as_owner rm -rf "$TOOL/lock"
+    as_owner mkdir "$TOOL/lock" 2>/dev/null && return 0
+  fi
+  return 1
+}
+take_lock || die "another install or update is running in $SERVER_DIR (it holds cosmiocraft/lock)."
+printf '%s\n' "$$" | as_owner tee "$TOOL/lock/pid" > /dev/null
+trap 'as_owner rm -rf "$TOOL/lock" 2>/dev/null || true' EXIT
 
 if [ $EULA = 1 ]; then
   printf '# Agreed to by %s on %s, through install.sh (https://aka.ms/MinecraftEULA)\neula=true\n' \

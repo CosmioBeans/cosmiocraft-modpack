@@ -19,9 +19,6 @@ SBIN=/usr/local/sbin
 UNITS=/etc/systemd/system
 RULES=/etc/polkit-1/rules.d
 RECORDS=/var/lib/$LOWER
-# The update backups' folder names end in the time they were made, like the installer's copies of the files it
-# replaced (<file name>-<time>).
-STAMP_GLOB='[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]_[0-9][0-9]-[0-9][0-9]-[0-9][0-9]'
 NL='
 '
 

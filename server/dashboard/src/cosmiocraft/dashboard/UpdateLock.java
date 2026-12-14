@@ -8,8 +8,9 @@ import java.nio.file.Path;
 /**
  * Whether the server's updater (this jar's update command, or the update.sh and update.ps1 of older releases) is at
  * work. It holds the folder cosmiocraft/lock for as long as it runs, with its process id in lock/pid. A lock whose
- * process has gone is stale: an update that was killed. A lock without a pid file (install.sh, an older updater, or
- * one that has just made the folder) counts for twelve hours here, and stands for the updater.
+ * process has gone is stale: an install or update that was killed. A lock without a pid file (the install.sh and
+ * updaters of older releases, or one that has just made the folder) counts for twelve hours here, and stands for the
+ * updater.
  */
 public final class UpdateLock {
     private static final long NO_PID_COUNTS_MS = 12L * 3_600_000;

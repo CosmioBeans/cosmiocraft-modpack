@@ -25,6 +25,7 @@ import java.security.NoSuchAlgorithmException;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.HexFormat;
 import java.util.LinkedHashMap;
@@ -1327,6 +1328,8 @@ final class Update {
             + "  if [ -f \"$here/cosmiocraft/pending/ready\" ]; then\n"
             + "    bash \"$here/cosmiocraft/pending/" + name + "/server/update.sh\" --server-dir \"$here\" --at-start\n"
             + "  fi\n"
+            + "  # run.sh starts the game with the first java on PATH: the one the updater checked goes first.\n"
+            + "  java=$(cat \"$here/cosmiocraft/java.txt\" 2>/dev/null) && [ -x \"$java\" ] && PATH=\"${java%/*}:$PATH\" && export PATH\n"
             + "  cd \"$here\" && exec ./run.sh \"$@\"\n"
             + "  exit 1\n"
             + "}\n";
@@ -1349,13 +1352,28 @@ final class Update {
                 + "\\server\\update.ps1\" -ServerDir \"%~dp0.\" -AtStart",
             "    title " + name + " server",
             "  )",
+            "  rem run.bat starts the game with the first java on PATH: the one the updater checked goes first.",
+            "  if exist \"%~dp0cosmiocraft\\java.txt\" for /f \"usebackq delims=\" %%J in (\"%~dp0cosmiocraft\\java.txt\") do (",
+            "    if exist \"%%~J\" set \"PATH=%%~dpJ;%PATH%\"",
+            "  )",
             "  call \"%~dp0run.bat\" %*",
             "  exit /b",
             ")") + "\r\n";
     }
 
-    /** Writes start.sh or start.bat when it differs from this release's; on Windows, START_COMMAND moves to start.bat. */
+    /**
+     * Writes start.sh or start.bat when it differs from this release's (on Windows, START_COMMAND moves to start.bat),
+     * and cosmiocraft/java.txt: the Java this updater runs on, which update.sh and update.ps1 checked against the
+     * server's minimum. Both start files put it first on PATH, since NeoForge's run.sh and run.bat start the first
+     * java there, which may be an older one.
+     */
     void setStartFiles() throws IOException {
+        String java = ProcessHandle.current().info().command().orElse(null);
+        if (java != null) {
+            Path file = tool.resolve("java.txt");
+            byte[] text = (java + "\n").getBytes(StandardCharsets.UTF_8);
+            if (!Files.isRegularFile(file) || !Arrays.equals(Files.readAllBytes(file), text)) Files.write(file, text);
+        }
         if (windows) {
             Path bat = server.resolve("start.bat");
             String text = startBat(release.name);

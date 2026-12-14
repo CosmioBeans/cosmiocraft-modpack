@@ -42,6 +42,7 @@ final class UpdateTests {
         r.test("Update: one for a running server waits for its next start", () -> later(root.resolve("update-later")));
         r.test("Update: new major versions, downloads and the next release's own updater", () -> fetch(root.resolve("update-fetch")));
         r.test("Update on Windows: start.bat and START_COMMAND", () -> windows(root.resolve("update-windows")));
+        r.test("start.sh as install.sh writes it (lib.sh) is the updater's", UpdateTests::startScriptMatchesLib);
     }
 
     private static void same(Object want, Object got) {
@@ -670,6 +671,9 @@ final class UpdateTests {
         update(f, s, first(s).make(f), "--apply", "--install", "--yes").expect(0);
         yes(text(s.resolve("start.sh")).contains("cosmiocraft/pending/" + NAME + "/server/update.sh\" --server-dir \"$here\" --at-start"),
             "start.sh puts a waiting update in");
+        // The Java the updater runs on, which start.sh puts first on PATH.
+        same(ProcessHandle.current().info().command().orElseThrow() + "\n", text(s.resolve("cosmiocraft/java.txt")));
+        yes(text(s.resolve("start.sh")).contains("cat \"$here/cosmiocraft/java.txt\""), "start.sh reads java.txt");
 
         f.running = true;
         Run check = update(f, s, second(s).make(f), "--apply", "--check").expect(0);
@@ -784,6 +788,24 @@ final class UpdateTests {
         yes(f.nextUpdaterThere, "the next updater was unpacked");
     }
 
+    /**
+     * install.sh writes the first start.sh from lib.sh's start_script, and the updater keeps it up to date with its own
+     * copy of the text: the two must stay the same, or every update would rewrite the file.
+     */
+    private static void startScriptMatchesLib() throws IOException {
+        Path repo = Path.of("").toAbsolutePath();
+        while (repo != null && !Files.isRegularFile(repo.resolve("server").resolve("lib.sh"))) repo = repo.getParent();
+        if (repo == null) return;   // the tests run outside the repository
+        String lib = Files.readString(repo.resolve("server").resolve("lib.sh"), StandardCharsets.UTF_8);
+        int fn = lib.indexOf("\nstart_script() {\n");
+        yes(fn >= 0, "lib.sh has start_script");
+        int from = lib.indexOf("cat <<EOF\n", fn) + "cat <<EOF\n".length();
+        int to = lib.indexOf("\nEOF\n", from) + 1;
+        // The heredoc as the shell prints it: \$ is a $, and $1 the pack's name.
+        String shell = lib.substring(from, to).replace("$1", "\u0000").replace("\\$", "$").replace("\u0000", NAME);
+        same(Update.startScript(NAME), shell);
+    }
+
     private static void windows(Path folder) throws Exception {
         Path s = server(folder);
         String old = "start \"" + NAME + " server\" /D \"" + s + "\" run.bat nogui";
@@ -792,6 +814,8 @@ final class UpdateTests {
         new Run(f, s, first(s).make(f), "", true, Map.of(), "--apply", "--install", "--yes").expect(0);
         String bat = text(s.resolve("start.bat"));
         yes(bat.contains("\\pending\\" + NAME + "\\server\\update.ps1\" -ServerDir \"%~dp0.\" -AtStart") && bat.contains("\r\n"), bat);
+        yes(bat.indexOf("cosmiocraft\\java.txt") > bat.indexOf("-AtStart") && bat.indexOf("cosmiocraft\\java.txt") < bat.indexOf("call \"%~dp0run.bat\""),
+            "start.bat puts the checked Java first after the update and before run.bat: " + bat);
         yes(Files.isRegularFile(s.resolve("libraries/net/neoforged/neoforge/21.1.100/win_args.txt")), "NeoForge for Windows");
         same("# settings\r\nSTART_COMMAND=start \"" + NAME + " server\" /D \"" + s + "\" start.bat nogui\r\nKEEP_BACKUPS=3\r\n",
             text(s.resolve("cosmiocraft/settings.conf")));

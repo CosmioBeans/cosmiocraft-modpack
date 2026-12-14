@@ -46,6 +46,11 @@ every stop and restart counts down in each player's language.
   start step, the polkit rule, the commands in `/usr/local/sbin`, and, after asking, the account the installer made.
   A service, command or account that was there before the install stays. The installer now records what it made in
   `/var/lib/cosmiocraft/<service>.installed`; older installs are recognised by the installer's own files.
+- `start.sh` and `start.bat` start the game with the Java the updater checked (named in `cosmiocraft/java.txt`)
+  rather than the first one on the system's PATH, which may be older than the server needs.
+- The installer's lock holds its process id like the updater's, so a lock left by an install that was stopped
+  part-way is taken over by the next install or update instead of blocking it.
+- The installer keeps the newest `KEEP_BACKUPS` copies of each file it replaced, like the updater's backups.
 
 ## [1.4.0] - 2026-12-14
 
