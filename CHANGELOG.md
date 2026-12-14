@@ -5,10 +5,14 @@ it applies to a modpack: a new major version for a change that needs a new world
 new Minecraft version), a minor version for added or removed mods and quests, and a patch version for fixes and
 updated mod versions.
 
-## [Unreleased]
+## [1.3.0] - 2026-12-13
 
 ### For players
 
+- The pack has two mods of its own, CosmioCraft and CosmioCraft server tools (on the server only). CosmioCraft
+  holds the mission log the new quests use, the loading screen tips, a line on the title screen about the server,
+  the reason on screen when a server refuses a game of another pack version, and the fixes for other mods below;
+  the server tools give the dashboard and the app facts only the game holds.
 - The quest book is in the pack's twelve languages: English, Spanish, German, French, Italian, Polish, Brazilian
   Portuguese (also shown for European Portuguese), Turkish, Russian, Japanese, Korean and Simplified Chinese. A text a
   language lacks shows in English.
@@ -106,6 +110,8 @@ updated mod versions.
 
 ### For servers
 
+- The updaters download the pack's own two mods from its GitHub repository, where they are files of their own
+  pre-releases, and take nothing else from GitHub but the pack's releases.
 - The updater puts a release's gun packs in the server's `tacz` folder and records them in `cosmiocraft/state`. A
   release that drops one moves it to the update's backup, `--rollback` puts it back, and gun packs the owner added
   stay.
@@ -330,6 +336,7 @@ The first public release.
 - An updater that backs up what it replaces, warns players, restarts the server, and undoes an update that doesn't
   start; `--rollback` undoes the last update.
 
+[1.3.0]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.3.0
 [1.2.1]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.2.1
 [1.2.0]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.2.0
 [1.1.1]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.1.1

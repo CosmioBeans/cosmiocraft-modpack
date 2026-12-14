@@ -36,6 +36,7 @@ param(
 $ReleaseDir = Split-Path -Parent $PSScriptRoot
 . (Join-Path $PSScriptRoot 'Common.ps1')
 $Release = Read-Json (Join-Path $ReleaseDir 'pack\release.json')
+$PackRepository = [string]$Release.repository
 $PackName = $Release.name
 $NeoForge = $Release.neoforge
 if ($Help) { (Get-Content -LiteralPath $PSCommandPath -TotalCount 13 | Select-Object -Skip 1) | ForEach-Object { Write-Host $_ }; exit 0 }

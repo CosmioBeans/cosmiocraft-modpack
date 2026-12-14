@@ -3,7 +3,7 @@
 Versions of the CosmioCraft app (tags `app-vX.Y.Z`). The pack's own versions are in
 [the main changelog](../CHANGELOG.md). A version's section gets its date when it is released.
 
-## [Unreleased]
+## [0.5.0] - 2026-12-13
 
 - The memory suggestion for computers with less than 12 GB is 4 GB (it was 3 GB under 8 GB): the pack keeps about
   2.7 GB in use after a full collection, 3 GB with Distant Horizons.

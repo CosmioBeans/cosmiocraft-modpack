@@ -38,6 +38,10 @@ CACHE = os.path.join(ROOT, "downloads")
 # against these same rules, and the app and the server updaters refuse anything else too: a new site also goes in the
 # app's ALLOWED_HOSTS (app/src/core/http.ts), MOD_HOSTS in server/lib.sh and $AllowedHosts in server/Common.ps1.
 MOD_HOSTS = {"cdn.modrinth.com", "maven.ftb.dev"}
+# The pack's own mods (the CosmioCraft mods) come from pre-releases in the pack's repository: a file there, and nothing
+# else on GitHub. The updaters allow the same path, of the repository their release names.
+PACK_REPOSITORY = "CosmioBeans/cosmiocraft-modpack"
+PACK_RELEASE_FILE = re.compile(r"/" + re.escape(PACK_REPOSITORY) + r"/releases/download/[^/]+/[^/]+")
 LOADER_HOST = "maven.neoforged.net"
 PLAIN_NAME = re.compile(r'[^\\/:*?"<>|\x00-\x1f]+')
 # The kinds of file mods.json pins ("type"; an entry without one is a mod): the folder each goes in, in players' games
@@ -135,8 +139,10 @@ def source_problems(m):
     if kind not in TYPES:
         return [f"type {kind!r} isn't one of {', '.join(TYPES)}"]
     url = urlparse(str(m.get("url", "")))
-    if url.scheme != "https" or url.hostname not in MOD_HOSTS:
-        problems.append(f"url must be https on {' or '.join(sorted(MOD_HOSTS))}")
+    own = url.hostname == "github.com" and PACK_RELEASE_FILE.fullmatch(url.path) and not url.query
+    if url.scheme != "https" or not (url.hostname in MOD_HOSTS or own):
+        problems.append(f"url must be https on {' or '.join(sorted(MOD_HOSTS))}, or a file of a release in "
+                        f"github.com/{PACK_REPOSITORY}")
     name, ending = str(m.get("filename", "")), TYPES[kind][1]
     if not PLAIN_NAME.fullmatch(name) or not name.lower().endswith(ending):
         problems.append(f'filename must be a plain file name ending in {ending}, without \\ / : * ? " < > | or control '

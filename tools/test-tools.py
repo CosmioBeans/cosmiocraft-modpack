@@ -197,6 +197,15 @@ class FileChecks(unittest.TestCase):
         self.assertEqual(check_mods.source_problems(entry("a", kind="shaderpack")), [])
         self.assertIn("type", check_mods.source_problems(entry("a", kind="map"))[0])
 
+    def test_the_packs_own_release_files(self):
+        own = "https://github.com/CosmioBeans/cosmiocraft-modpack/releases/download/cosmiocraft-0.1.0/cosmiocraft-0.1.0.jar"
+        self.assertEqual(check_mods.source_problems(entry("a", url=own)), [])
+        for other in ("https://github.com/someone/else/releases/download/x-1.0/a-1.0.jar",
+                      "https://github.com/CosmioBeans/cosmiocraft-modpack/raw/main/a-1.0.jar",
+                      "https://github.com/CosmioBeans/cosmiocraft-modpack/releases/download/a-1.0.jar",
+                      own + "?x=1", own.replace("https:", "http:")):
+            self.assertIn("url must be", check_mods.source_problems(entry("a", url=other))[0], other)
+
     def test_settings_that_name_pack_files(self):
         mods = base_mods()
         def shader(value):

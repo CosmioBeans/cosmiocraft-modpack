@@ -11,6 +11,9 @@ $Utf8 = New-Object System.Text.UTF8Encoding($false)
 $UserAgent = 'cosmiocraft-tool'
 # The only sites anything is downloaded from: GitHub (the pack's own releases) and the mods' and NeoForge's hosts.
 $AllowedHosts = @('github.com', 'api.github.com', 'cdn.modrinth.com', 'maven.neoforged.net', 'maven.ftb.dev')
+# The pack's repository (OWNER/NAME, from release.json; update.ps1 sets it). On github.com only its release files are
+# downloaded: the release itself and the pack's own mods.
+$PackRepository = ''
 
 # ---------------------------------------------------------------- output and questions
 
@@ -123,9 +126,17 @@ function Test-FileHash([string]$Path, [string]$Expected, [string]$Algorithm) {
 
 # Downloads $Url to $Dest and checks it against $Hash; tries 3 times, then stops the script. With -NoStop it returns
 # $true or $false instead (after a warning).
+function Test-AllowedUrl([string]$Url) {
+    $uri = $null
+    if (-not [Uri]::TryCreate($Url, [UriKind]::Absolute, [ref]$uri)) { return $false }
+    if ($uri.Scheme -ne 'https' -or $AllowedHosts -notcontains $uri.Host) { return $false }
+    if ($uri.Host -ne 'github.com') { return $true }
+    $pattern = '^/' + [regex]::Escape($PackRepository) + '/releases/download/[^/]+/[^/]+$'
+    return ($PackRepository -ne '' -and $uri.Query -eq '' -and $uri.Fragment -eq '' -and $uri.AbsolutePath -match $pattern)
+}
+
 function Get-CheckedFile([string]$Url, [string]$Dest, [string]$Hash, [string]$Algorithm, [switch]$NoStop) {
-    $uri = [Uri]$Url
-    if ($uri.Scheme -ne 'https' -or $AllowedHosts -notcontains $uri.Host) {
+    if (-not (Test-AllowedUrl $Url)) {
         if ($NoStop) { Write-Warn "Refusing to download from $Url (not an allowed site)."; return $false }
         Stop-Script "Refusing to download from $Url (not an allowed site)."
     }

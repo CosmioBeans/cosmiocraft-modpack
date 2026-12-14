@@ -55,13 +55,18 @@ fetch() {
 }
 
 # The sites the pack's mods and NeoForge come from. A release that names any other is refused. (The same list is in
-# server/Common.ps1 for the Windows updater, in the app's Downloader, and in tools/check-mods.py.)
+# server/Common.ps1 for the Windows updater, in the app's Downloader, and in tools/check-mods.py.) The pack's own mods
+# come from files of releases in the pack's repository (PACK_REPOSITORY, from release.env), and nothing else on GitHub.
 MOD_HOSTS="cdn.modrinth.com maven.ftb.dev maven.neoforged.net"
 allowed_url() {
-  local host
+  local host rest
   case $1 in https://*/*) ;; *) return 1 ;; esac
   host=${1#https://}; host=${host%%/*}
-  case " $MOD_HOSTS " in *" $host "*) return 0 ;; *) return 1 ;; esac
+  case " $MOD_HOSTS " in *" $host "*) return 0 ;; esac
+  [ "$host" = github.com ] && [ -n "${PACK_REPOSITORY:-}" ] || return 1
+  rest=${1#"https://github.com/$PACK_REPOSITORY/releases/download/"}
+  [ "$rest" != "$1" ] || return 1
+  case $rest in */*/*|/*|*/|*'?'*|*'#'*) return 1 ;; ?*/?*) return 0 ;; *) return 1 ;; esac
 }
 
 # sha 256|512 FILE: prints the file's SHA-256 or SHA-512 in hex.
