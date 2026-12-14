@@ -4,6 +4,9 @@
 
 - The loading screen tip about pings no longer promises a ping wheel: Ping Wheel has none, and a held ping key repeats
   the ping. The tip names the ping key and the player list key, which, held, shows who placed each ping.
+- Language providers and libraries that NeoForge loads as plugins, such as Kotlin for Forge and KotlinLangForge, count
+  as loaded for the pack fingerprint. They were reported as missing in the log, the session files and crash reports
+  on every side, though they were loaded; joins were not affected, since both sides counted them the same way.
 
 ## 0.1.0
 

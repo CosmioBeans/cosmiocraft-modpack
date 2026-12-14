@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import net.neoforged.fml.ModList;
+import net.neoforged.fml.loading.FMLLoader;
 import net.neoforged.neoforgespi.language.IModFileInfo;
 import org.slf4j.Logger;
 
@@ -95,10 +96,20 @@ public record PackIdentity(Optional<String> version, String versionSource, Strin
         }
     }
 
-    /** The jar files the game loaded, by file name. Mods from folders (in development) and nested jars are left out. */
+    /**
+     * The jar files the game loaded, by file name: the mod files, and the language providers and libraries that
+     * NeoForge loads as plugins and leaves out of its mod list (Kotlin for Forge, for one). Mods from folders (in
+     * development) and nested jars are left out.
+     */
     public static Map<String, Path> loadedModFiles() {
         Map<String, Path> files = new HashMap<>();
-        for (IModFileInfo info : ModList.get().getModFiles()) {
+        List<IModFileInfo> infos = new ArrayList<>(ModList.get().getModFiles());
+        try {
+            infos.addAll(FMLLoader.getLoadingModList().getPlugins());
+        } catch (RuntimeException e) {
+            LOGGER.debug("CosmioCraft: can't list NeoForge's plugin files", e);
+        }
+        for (IModFileInfo info : infos) {
             try {
                 Path path = info.getFile().getFilePath();
                 if (path.getFileSystem() == java.nio.file.FileSystems.getDefault() && Files.isRegularFile(path)) {
