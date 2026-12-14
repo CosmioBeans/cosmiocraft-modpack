@@ -55,6 +55,7 @@ every stop and restart counts down in each player's language.
   every system (none with `NO_COLOR` set), and the updater shows how far each download and the world's backup are on
   one line. In a file or a log, the lines stay plain.
 - The installers' questions and notes are worded plainly ("Agree to the EULA?", "op <player name>").
+- The dashboard's program carries the SIL Open Font License of its three typefaces beside them, as the license asks.
 - A step that fails unexpectedly stops the installer, updater or uninstaller with a `STOPPED:` line naming what
   failed and where, on every system, rather than ending without a word (bash) or with PowerShell's error block. Run
   from the repository instead of a release, they say so.

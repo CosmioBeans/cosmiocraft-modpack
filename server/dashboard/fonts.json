@@ -1,5 +1,5 @@
 {
-  "_comment": "The dashboard's typefaces: the same files the CosmioCraft app bundles (SIL Open Font License), with the latin-ext and cyrillic subsets its languages need, pinned by SHA-512. tools/build-dashboard.py downloads them into the jar; they are never committed.",
+  "_comment": "The dashboard's typefaces: the same files the CosmioCraft app bundles (SIL Open Font License), with the latin-ext and cyrillic subsets its languages need, and each package's license (the ofl-*.txt files, which the license requires with every copy), pinned by SHA-512. tools/build-dashboard.py downloads them into the jar; they are never committed.",
   "fonts": [
     {
       "file": "pixelify-sans-latin-600-normal.woff2",
@@ -66,6 +66,24 @@
       "url": "https://cdn.jsdelivr.net/npm/@fontsource/atkinson-hyperlegible-mono@5.3.1/files/atkinson-hyperlegible-mono-latin-ext-500-normal.woff2",
       "sha512": "fcf5b99a9ce645e9c71ebac5f63abb381df8f3b0aa53e4122120687cfdfd0eda8151b22c1cb2241acde061b3a127c281177287035574e2469d8b5a21b3db8e01",
       "size": 6504
+    },
+    {
+      "file": "ofl-pixelify-sans.txt",
+      "url": "https://cdn.jsdelivr.net/npm/@fontsource/pixelify-sans@5.3.1/LICENSE",
+      "sha512": "281fc3dd4a5d0aeebffc6c9932fe7c79d815c21c3c73e4ee54fd4e9da513f31e39938f7a59de7f212f119378a355bae457963dd145c5149065e7385cb68fbc2b",
+      "size": 4393
+    },
+    {
+      "file": "ofl-atkinson-hyperlegible-next.txt",
+      "url": "https://cdn.jsdelivr.net/npm/@fontsource/atkinson-hyperlegible-next@5.3.1/LICENSE",
+      "sha512": "39e6af048119bffdea1e46669f29a3ad0785be56e53d0a15b76df7e8e78ab86c029703750aa270b61ada56377d272632ff8f5661f0b91fd2e9ab52adf0a61abc",
+      "size": 4599
+    },
+    {
+      "file": "ofl-atkinson-hyperlegible-mono.txt",
+      "url": "https://cdn.jsdelivr.net/npm/@fontsource/atkinson-hyperlegible-mono@5.3.1/LICENSE",
+      "sha512": "2ec1179e378df90e9c2886b658f65cb4dde26aee52cbaf809e60dc4bd7ed00fdba9d7b551c3708728ebb0cdeff69922744b94700bbd0093c22334fd41aceed33",
+      "size": 4609
     }
   ]
 }
