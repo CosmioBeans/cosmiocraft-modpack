@@ -81,7 +81,7 @@ final class Commands implements Requests.Handler {
                     reply.send(true, Requests.Line.of("restart.unplanned", time(planned)));
                     return;
                 }
-                throw new RequestError("control.nothing", "No " + kind + " to call off.", "kind", kind);
+                throw new RequestError("control.nothing", "No " + kind + " to cancel.", "kind", kind);
             }
             default -> throw incomplete();
         }

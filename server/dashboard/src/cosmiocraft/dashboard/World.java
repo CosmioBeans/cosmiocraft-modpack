@@ -408,7 +408,7 @@ public final class World {
                 }
                 case "cancel" -> {
                     answer = pregen.cancel(console, dimension);
-                    notes.note(null, "pregenCancel", "Pregeneration cancelled in " + dimension, d);
+                    notes.note(null, "pregenCancel", "Pregeneration canceled in " + dimension, d);
                 }
                 default -> throw new RequestError("request.incomplete", "Unknown pregeneration action.");
             }

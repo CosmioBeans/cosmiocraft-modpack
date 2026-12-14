@@ -45,7 +45,7 @@ public final class Control {
      * soon has {seconds} where the number goes.
      */
     public record Notices(String soon, String cancelled) {
-        static final Notices ENGLISH = new Notices("Server %s in {seconds} seconds.", "Server %s cancelled.");
+        static final Notices ENGLISH = new Notices("Server %s in {seconds} seconds.", "Server %s canceled.");
 
         /** The page's texts, when they are plain one-line messages; English otherwise. */
         public static Notices of(String soon, String cancelled) {
@@ -299,7 +299,7 @@ public final class Control {
             if (!mod) say(english(notices.cancelled(), action));
             Map<String, Object> d = new LinkedHashMap<>();
             if (cancelledFrom != null) d.put("from", cancelledFrom);
-            notes.note(null, action + "Cancelled", "Server " + action + " cancelled from the dashboard", d);
+            notes.note(null, action + "Cancelled", "Server " + action + " canceled from the dashboard", d);
         } catch (IOException e) {
             outcome = "failed";
             lastError = Problem.of(e);

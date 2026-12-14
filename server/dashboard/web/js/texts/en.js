@@ -96,14 +96,14 @@ export default {
     starting: 'Starting…',
     stopping: 'Stopping…',
     restarting: 'Restarting…',
-    updating: 'An update of the server is running. Start, stop, restart and backups wait until it finishes.',
+    updating: 'A server update is running. Start, stop, restart and backups wait until it finishes.',
     failed: 'The last start, stop or restart failed:',
     // Sent to the game's chat before a stop or restart. {seconds} is replaced with the number.
     notices: {
       stopSoon: 'Server stopping in {seconds} seconds.',
       restartSoon: 'Server restarting in {seconds} seconds.',
-      stopCancelled: 'Server stop cancelled.',
-      restartCancelled: 'Server restart cancelled.',
+      stopCancelled: 'Server stop canceled.',
+      restartCancelled: 'Server restart canceled.',
     },
   },
 
@@ -145,9 +145,9 @@ export default {
     neoforgeDetail:
       "The game was started without NeoForge. The player needs to launch the CosmioCraft profile; Check and repair, on the CosmioCraft app's Help page, restores a missing profile.",
     modsDetail: (message) =>
-      `Client message: “${message}”. Updating or repairing the pack in the CosmioCraft app brings the mods in line.`,
+      `Client message: “${message}”. Updating or repairing the pack in the CosmioCraft app makes the mods match the server's.`,
     modsNamed: (mods) =>
-      `Mods that differ: ${list(mods)}. Updating or repairing the pack in the CosmioCraft app brings the mods in line.`,
+      `Mods that differ: ${list(mods)}. Updating or repairing the pack in the CosmioCraft app makes the mods match the server's.`,
     serverMessage: (message) => `Server message: “${message}”`,
     verifyDetail:
       "Mojang's session servers did not verify the account: either they are unavailable, or an offline player is using a Microsoft account's name. Such a player can be added as an offline player.",
@@ -162,14 +162,14 @@ export default {
       unknown: 'Account of unknown type on this server.',
       missing: 'No account on this server.',
     },
-    newAddress: (name) => `Login attempt as ${name} from an address not seen before for this name`,
+    newAddress: (name) => `Connection attempt as ${name} from an address this name never joined from`,
     newAddressJoins: (n) => `${num(n)} ${plural(n, 'connection', 'connections')} joined the game.`,
     newAddressRefused: (reasons) => `Refused: ${reasons}.`,
     unban: 'Unban',
-    // A login the server mod's hold refused: an offline-account name from an address it never used.
+    // A login the server mod's hold refused: an offline-account name from an address it never joined from.
     held: (name) => `Login as ${name} held until approved`,
     heldDetail: (address) =>
-      `${address ? `From ${address}, an address this name never used. ` : ''}Approving lets the name in from this address.`,
+      `${address ? `From ${address}, an address this name never joined from. ` : ''}Approving lets the name in from this address.`,
     approve: 'Approve',
     maintenance: 'The maintenance flag is on',
     maintenanceDetail: 'The CosmioCraft app shows the server as in maintenance until the flag is turned off.',
@@ -192,10 +192,10 @@ export default {
     update: (latest, installed) => `CosmioCraft ${latest} is available (installed: ${installed})`,
     updateDetail: (command) =>
       `Update the server with ${command}; players then update in the CosmioCraft app. Release notes are on the Health page.`,
-    updateReady: (version) => `CosmioCraft ${version} is downloaded and goes in at the server's next start`,
+    updateReady: (version) => `CosmioCraft ${version} is downloaded and installs at the server's next start`,
     updateReadyDetail: (installed) => installed
-      ? `${installed} stays installed until then. The update goes in before the game starts.`
-      : 'The update goes in before the game starts.',
+      ? `${installed} stays installed until then. The update installs before the game starts.`
+      : 'The update installs before the game starts.',
     rcon: 'RCON is disabled',
     rconDetail: (command) =>
       `The console and player actions use RCON. On the server, in the server folder, run ${command}, then restart the server.`,
@@ -231,7 +231,7 @@ export default {
       'server-full': 'server full',
       timeout: 'timed out',
       duplicate: 'logged in again elsewhere',
-      'auth-servers-down': "Mojang's sign-in servers did not answer",
+      'auth-servers-down': "Mojang's session servers did not answer",
       throttled: 'throttled after repeated refusals',
       hold: 'held until an operator approves',
     },
@@ -251,7 +251,7 @@ export default {
     throttle: (address, refusals, until) =>
       `Throttled ${address} after ${num(refusals)} refused connections, until ${until}`,
     addressAlert: (name, address, known) =>
-      `Login as ${name} from ${address}, an address this name never used (${num(known)} known)`,
+      `Login as ${name} from ${address}, an address this name never joined from (${num(known)} known)`,
     approved: (name, address, by) =>
       `Held login of ${name} approved ${by === 'Server' ? 'on the server console' : by === 'Rcon' ? 'over RCON' : `by ${by}`}${address ? ` (${address})` : ''}`,
     firstArrival: (place, name) => `${place}: ${name} is the first player there`,
@@ -278,8 +278,8 @@ export default {
         restarted: 'Server restarted',
         stopFailed: (problem) => `Stop failed: ${problem}`,
         restartFailed: (problem) => `Restart failed: ${problem}`,
-        stopCancelled: 'Stop cancelled',
-        restartCancelled: 'Restart cancelled',
+        stopCancelled: 'Stop canceled',
+        restartCancelled: 'Restart canceled',
       },
       by: {
         line: (text, who) => `${text} (${who})`,
@@ -303,15 +303,15 @@ export default {
       restarted: 'Server restarted from the dashboard',
       restartedPlanned: 'Server restarted as planned',
       restartPlanned: (when) => `Planned a restart for ${when}`,
-      restartUnplanned: (when) => `Called off the restart planned for ${when}`,
+      restartUnplanned: (when) => `Canceled the restart planned for ${when}`,
       restartSkipped: (when) => `Planned restart for ${when} skipped: the server was not running`,
       restartMissed: (when) => `Planned restart for ${when} missed: the dashboard was not running`,
       maintenanceOn: 'Turned the maintenance flag on',
       maintenanceOff: 'Turned the maintenance flag off',
       approve: (name) => `Approved the held login of ${name}`,
       signIn: (address) => `Signed in from ${address}`,
-      signInFailed: (address) => `Wrong dashboard password from ${address}`,
-      lockout: (address) => `Sign-in from ${address} locked after repeated wrong passwords`,
+      signInFailed: (address) => `Incorrect dashboard password from ${address}`,
+      lockout: (address) => `Sign-in from ${address} locked after repeated incorrect passwords`,
       banIp: (address) => `Banned the address ${address}`,
       pardonIp: (address) => `Unbanned the address ${address}`,
       motd: 'Changed the server list message',
@@ -331,8 +331,8 @@ export default {
       startFailed: (problem) => `Start from the dashboard failed: ${problem}`,
       stopFailed: (problem) => `Stop from the dashboard failed: ${problem}`,
       restartFailed: (problem) => `Restart from the dashboard failed: ${problem}`,
-      stopCancelled: 'Stop cancelled from the dashboard',
-      restartCancelled: 'Restart cancelled from the dashboard',
+      stopCancelled: 'Stop canceled from the dashboard',
+      restartCancelled: 'Restart canceled from the dashboard',
       backupKept: 'Backup marked to keep',
       backupUnkept: 'Backup no longer marked to keep',
       worldRestore: 'World restore started',
@@ -348,7 +348,7 @@ export default {
       pregenStart: 'Pregeneration started',
       pregenPause: 'Pregeneration paused',
       pregenContinue: 'Pregeneration continued',
-      pregenCancel: 'Pregeneration cancelled',
+      pregenCancel: 'Pregeneration canceled',
     },
   },
 
@@ -449,7 +449,7 @@ export default {
       noAddressesFor: 'The log gives no address for this name.',
       noAttempts: 'No attempts match.',
       notInLog: 'Not in the log.',
-      flaggedMark: 'Address not seen before for this name',
+      flaggedMark: 'Address this name never joined from',
       nameLine: (profile, attempts, joins) =>
         `${num(attempts)} ${plural(attempts, 'attempt', 'attempts')}, ${num(joins)} ${plural(joins, 'join', 'joins')}; ${profile}`,
       fromThisAddress: (attempts, joins) =>
@@ -466,7 +466,7 @@ export default {
         unknown: 'account of unknown type',
         missing: 'no account on this server',
       },
-      about: (profile, isNew) => (isNew ? `${profile}, address not seen before for this name` : profile),
+      about: (profile, isNew) => (isNew ? `${profile}, address this name never joined from` : profile),
       // One attempt. address may be null: the log gives none for some refusals.
       sentence: {
         joined: (address, name, about) =>
@@ -497,7 +497,7 @@ export default {
         `Ban ${address}? The game refuses every connection from it, whatever the name, and disconnects players connected from it.${joined.length ? ` Names that have joined from it: ${list(joined)}.` : ''}`,
       ipv6Note: "The game's address bans apply to IPv4 addresses only.",
       stoppedNote: 'With the server stopped, bans cannot be added or lifted.',
-      updatingNote: 'An update of the server is running. Bans wait until it finishes.',
+      updatingNote: 'A server update is running. Bans wait until it finishes.',
       bannedPlayers: 'Players',
       bannedAddresses: 'Addresses',
       bansEmpty: 'No bans.',
@@ -595,7 +595,7 @@ export default {
     otherWorlds: 'Other backups',
     otherEmpty: 'No backups of other worlds.',
     readingNote: 'Reading the world inside backups without a label. Each one moves to its list once read.',
-    columns: { made: 'Created', world: 'World', by: 'Made by', size: 'Size', rule: 'Rule', value: 'Value' },
+    columns: { made: 'Created', world: 'World', by: 'Created by', size: 'Size', rule: 'Rule', value: 'Value' },
     by: { dashboard: 'Dashboard', updater: 'Updater' },
     kept: 'kept',
     keep: 'Keep',
@@ -667,7 +667,7 @@ export default {
     setAside: (folder) => `the folder there before is now ${folder}`,
     jobDone: { restore: 'World restored.', newWorld: 'New world kept.', check: 'Biomes checked.' },
     clean: 'None of the unwanted biomes at the spawn or the four points around it.',
-    notClean: 'Unwanted biomes near the spawn.',
+    notClean: 'Unwanted biomes around the spawn.',
     points: { spawn: 'Spawn', northWest: 'North-west', northEast: 'North-east', southWest: 'South-west', southEast: 'South-east' },
     noneFound: 'none',
     unknownTags: (tags) => `Unknown to the game, so not checked: ${tags}`,
@@ -702,7 +702,7 @@ export default {
     startPregen: 'Start',
     pregenCenter:
       "A square around the spawn point in the Overworld, around 0, 0 in other dimensions. Progress comes from Chunky's lines in the server log.",
-    task: { running: 'Running', paused: 'Paused', stopped: 'Stopped', done: 'Done', cancelled: 'Cancelled' },
+    task: { running: 'Running', paused: 'Paused', stopped: 'Stopped', done: 'Done', cancelled: 'Canceled' },
     chunks: (n) => `${num(n)} ${plural(n, 'chunk', 'chunks')}`,
     left: (duration) => `${duration} left`,
     rate: (rate) => `${rate} chunks/s`,
@@ -741,7 +741,7 @@ export default {
     modFiles: {
       absent: 'No files from CosmioCraft server tools on this server.',
       unreadable: 'state.json from CosmioCraft server tools cannot be read, or has a newer format.',
-      stale: (ago) => `state.json from CosmioCraft server tools was last written ${ago}, and no heartbeat came since: the server is stopped or not responding.`,
+      stale: (ago) => `state.json from CosmioCraft server tools was last written ${ago}, and no heartbeat has arrived since: the server is stopped or not responding.`,
       paused: (ago) =>
         `state.json was last written ${ago}, but heartbeats still arrive: saving is paused, as during a backup.`,
       stopped: (when) => `CosmioCraft server tools recorded the stop ${when}.`,
@@ -773,8 +773,8 @@ export default {
     day: 'Last 24 hours',
     noLag: 'No lag in the last 24 hours',
     lagSummary: (times, seconds, when) => `Fell behind ${times}, by up to ${seconds} s, last ${when}`,
-    tickChart: 'Time per tick, all dimensions',
-    tickChartOf: (name) => `Time per tick: ${name}`,
+    tickChart: 'Tick time, all dimensions',
+    tickChartOf: (name) => `Tick time: ${name}`,
     since: (when) => `Recorded since ${when}`,
     budget: '50 ms budget',
     chartEmpty: 'No samples yet. The dashboard records one per minute while the server runs.',
@@ -809,7 +809,7 @@ export default {
     neoforge: (version) => `NeoForge ${version}`,
     available: (version, ago) => `${version} is available${ago ? `, released ${ago}` : ''}.`,
     updateHow: (command) => `Update the server with ${command}; players then update in the CosmioCraft app.`,
-    pending: (version) => `${version} is downloaded and goes in at the server's next start, before the game starts.`,
+    pending: (version) => `${version} is downloaded and installs at the server's next start, before the game starts.`,
     notes: 'Release notes',
     upToDate: 'Up to date.',
     checkFailed: (problem) => `Update check failed: ${problem}`,
@@ -867,7 +867,7 @@ export default {
     byAuthority: "Issued by the dashboard's own certificate authority",
     ownFile: (file) => `The owner's certificate from ${file}`,
     ownPending: (file) => `${file} is in place and replaces this certificate at the next dashboard start.`,
-    ownRenewal: "Up to the file's maker; the dashboard reads the file when it starts.",
+    ownRenewal: 'Outside the dashboard; the dashboard reads the file when it starts.',
     renews: (when) => `Automatic (next: ${when}); sooner when the machine gets a new address`,
     renewFailed: (problem) => `Issuing a new certificate failed: ${problem}`,
     download: "Download the authority's certificate",
@@ -892,7 +892,7 @@ export default {
     planButton: 'Plan',
     planned: (when, left) => `Restart at ${when}, in ${left}.`,
     planBegun: 'The planned restart is in progress.',
-    unplan: 'Call off',
+    unplan: 'Cancel restart',
     planNone: 'No restart planned.',
     planWarnings: (titles, seconds) => {
       const chat = seconds > 0 ? `a ${num(seconds)}-second warning in the chat` : '';
@@ -919,8 +919,10 @@ export default {
     io: (a) => a.detail,
     internal: (a) => `Internal error: ${a.detail}`,
     interrupted: 'Interrupted.',
+    // A world job (a restore, a new world) whose thread was interrupted, as when the dashboard stops.
+    'world.interrupted': 'Interrupted.',
     'request.origin': 'The request did not come from the dashboard page.',
-    'request.incomplete': 'The request needs a name and an action.',
+    'request.incomplete': 'The request is incomplete.',
     'request.json': 'The request must be JSON.',
     'request.large': 'The request is too large.',
     'request.route': (a) => `Unknown request: ${a.route}`,
@@ -941,7 +943,7 @@ export default {
     'tracking.busy': 'A tracking run is already in progress.',
     'crash.missing': 'Crash report not found.',
     'backup.missing': 'Backup not found.',
-    'command.empty': 'Enter a command.',
+    'command.empty': 'The command is empty.',
     'command.tooLong': 'The command exceeds the RCON limit of 1446 bytes.',
     'command.failed': (a) => `The command failed: ${a.detail}`,
     'rcon.noAnswer': (a) => `RCON is not responding: ${a.detail}`,
@@ -971,7 +973,7 @@ export default {
     'hold.noMod': 'The server does not have CosmioCraft server tools.',
     'hold.oldMod': 'The server has CosmioCraft server tools older than 0.2.0, which approve a held login by name only: /cosmiocraft approve <name> in the game or the server console.',
     'control.stopTimeout': 'The server was still running ten minutes after the stop.',
-    'update.running': 'An update of the server is running. Start, stop, restart and backups wait until it finishes.',
+    'update.running': 'A server update is running. Start, stop, restart and backups wait until it finishes.',
     'control.running': 'The server is already running.',
     'control.noStart':
       'No way to start this server is configured: no system service, and START_COMMAND in cosmiocraft/settings.conf is empty.',
@@ -1011,7 +1013,7 @@ export default {
     'world.answer': (a) => `The game answered: ${a.answer}`,
     'pregen.dimension': 'Unknown dimension.',
     'pregen.radius': 'The radius is a whole number of blocks from 16 to 100000.',
-    'pregen.saved': (a) => `Chunky has a saved task for ${a.dimension}, to continue or cancel first.`,
+    'pregen.saved': (a) => `Chunky has a saved task for ${a.dimension}; it must be continued or canceled first.`,
     'pregen.missing': 'The server does not know the chunky command: Chunky is not loaded.',
     'pregen.none': (a) => `Chunky has no task for ${a.dimension}.`,
     'pregen.running': (a) => `A task is already running for ${a.dimension}.`,

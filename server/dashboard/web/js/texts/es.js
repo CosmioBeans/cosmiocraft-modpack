@@ -8,7 +8,7 @@
 //   de errores ... backup: la copia de seguridad ... pack: el pack ... the CosmioCraft app: la aplicación CosmioCraft
 //   server folder: la carpeta del servidor ... log: el registro ... offline player: jugador offline
 //   quest / chapter / party: misión / capítulo / grupo (FTB Quests and FTB Teams)
-//   pages: Bitácora, Jugadores, Consola, Copias de seguridad, Estado
+//   pages: Bitácora, Jugadores, Consola, Mundo, Estado, Servidor ... maintenance flag: el indicador de mantenimiento
 
 const plural = (n, forms) => forms[new Intl.PluralRules('es-AR').select(n)] ?? forms.other;
 const num = (n) => new Intl.NumberFormat('es-AR').format(n);
@@ -124,7 +124,7 @@ export default {
     nextBackup: (when) => `Próxima copia de seguridad: ${when}`,
     restartAt: (when, left) => `Reinicio planificado: ${when}, en ${left}`,
     restartBegun: 'Reinicio planificado en curso',
-    maintenanceFact: 'Aviso de mantenimiento activado',
+    maintenanceFact: 'Indicador de mantenimiento activado',
 
     needs: 'Requiere atención',
     needsNone: 'Nada requiere atención.',
@@ -152,7 +152,7 @@ export default {
     address: (address, notes) => (notes.length ? `${address} (${notes.join(', ')})` : address),
     joinedFrom: 'este nombre ya entró desde ahí',
     neoforgeDetail:
-      'El juego se inició sin NeoForge. Hay que iniciar el perfil CosmioCraft; Revisar y reparar, en la aplicación CosmioCraft, restaura un perfil que falta.',
+      'El juego se inició sin NeoForge. Hay que iniciar el perfil CosmioCraft; Revisar y reparar, en la página Ayuda de la aplicación CosmioCraft, restaura un perfil que falta.',
     modsDetail: (message) =>
       `Mensaje del cliente: “${message}”. Actualizar o reparar el pack en la aplicación CosmioCraft deja los mods iguales a los del servidor.`,
     modsNamed: (mods) =>
@@ -171,17 +171,17 @@ export default {
       unknown: 'Cuenta de tipo desconocido en este servidor.',
       missing: 'Sin cuenta en este servidor.',
     },
-    newAddress: (name) => `Intento de conexión como ${name} desde una dirección nueva para este nombre`,
+    newAddress: (name) => `Intento de conexión como ${name} desde una dirección con la que este nombre nunca entró`,
     newAddressJoins: (n) => `${num(n)} ${plural(n, { one: 'conexión entró', other: 'conexiones entraron' })} al juego.`,
     newAddressRefused: (reasons) => `Rechazados: ${reasons}.`,
     unban: 'Desbloquear',
     // A login the server mod's hold refused: an offline-account name from an address it never used.
     held: (name) => `Inicio de sesión como ${name} en espera de aprobación`,
     heldDetail: (address) =>
-      `${address ? `Desde ${address}, una dirección que este nombre nunca usó. ` : ''}Aprobarlo deja entrar al nombre desde esta dirección.`,
+      `${address ? `Desde ${address}, una dirección con la que este nombre nunca entró. ` : ''}Aprobarlo deja entrar al nombre desde esta dirección.`,
     approve: 'Aprobar',
-    maintenance: 'El aviso de mantenimiento está activado',
-    maintenanceDetail: 'La aplicación CosmioCraft muestra el servidor en mantenimiento hasta que se desactiva el aviso.',
+    maintenance: 'El indicador de mantenimiento está activado',
+    maintenanceDetail: 'La aplicación CosmioCraft muestra el servidor en mantenimiento hasta que se desactiva el indicador.',
     turnOff: 'Desactivar',
     down: 'El servidor se detuvo inesperadamente',
     downDetail:
@@ -242,7 +242,7 @@ export default {
       'server-full': 'servidor lleno',
       timeout: 'tiempo de espera agotado',
       duplicate: 'inició sesión de nuevo en otro lugar',
-      'auth-servers-down': 'los servidores de inicio de sesión de Mojang no respondieron',
+      'auth-servers-down': 'los servidores de sesión de Mojang no respondieron',
       throttled: 'limitado tras varios rechazos',
       hold: 'en espera de la aprobación de un administrador',
     },
@@ -262,7 +262,7 @@ export default {
     throttle: (address, refusals, until) =>
       `Se limitó ${address} tras ${num(refusals)} conexiones rechazadas, hasta: ${until}`,
     addressAlert: (name, address, known) =>
-      `Inicio de sesión como ${name} desde ${address}, una dirección que este nombre nunca usó (${num(known)} ${plural(known, { one: 'conocida', other: 'conocidas' })})`,
+      `Inicio de sesión como ${name} desde ${address}, una dirección con la que este nombre nunca entró (${num(known)} ${plural(known, { one: 'conocida', other: 'conocidas' })})`,
     approved: (name, address, by) =>
       `Se aprobó el inicio de sesión en espera de ${name} ${by === 'Server' ? 'desde la consola del servidor' : by === 'Rcon' ? 'por RCON' : `(${by})`}${address ? `, desde ${address}` : ''}`,
     firstArrival: (place, name) => `${place}: ${name} es el primer jugador en llegar`,
@@ -317,8 +317,8 @@ export default {
       restartUnplanned: (when) => `Se canceló el reinicio planificado (${when})`,
       restartSkipped: (when) => `Se omitió el reinicio planificado (${when}): el servidor no estaba en ejecución`,
       restartMissed: (when) => `No se hizo el reinicio planificado (${when}): el panel no estaba en ejecución`,
-      maintenanceOn: 'Se activó el aviso de mantenimiento',
-      maintenanceOff: 'Se desactivó el aviso de mantenimiento',
+      maintenanceOn: 'Se activó el indicador de mantenimiento',
+      maintenanceOff: 'Se desactivó el indicador de mantenimiento',
       approve: (name) => `Se aprobó el inicio de sesión en espera de ${name}`,
       signIn: (address) => `Inicio de sesión en el panel desde ${address}`,
       signInFailed: (address) => `Contraseña del panel incorrecta desde ${address}`,
@@ -377,7 +377,7 @@ export default {
     microsoft: 'Cuenta de Microsoft',
     offline: 'Offline (EasyAuth)',
     addButton: 'Agregar',
-    nameRule: 'Un nombre de Minecraft tiene de 3 a 16 letras, números o guiones bajos.',
+    nameRule: 'Un nombre de Minecraft tiene de 3 a 16 letras, dígitos o guiones bajos.',
     offlineHint: (register, login) =>
       `Los jugadores offline definen una contraseña con ${register} la primera vez que entran y, después, inician sesión con ${login}.`,
 
@@ -463,7 +463,7 @@ export default {
       noAddressesFor: 'El registro no da ninguna dirección para este nombre.',
       noAttempts: 'Ningún intento coincide.',
       notInLog: 'No está en el registro.',
-      flaggedMark: 'Dirección nueva para este nombre',
+      flaggedMark: 'Dirección con la que este nombre nunca entró',
       nameLine: (profile, attempts, joins) =>
         `${num(attempts)} ${plural(attempts, { one: 'intento', other: 'intentos' })}, ${num(joins)} ${plural(joins, { one: 'entrada', other: 'entradas' })}; ${profile}`,
       fromThisAddress: (attempts, joins) =>
@@ -480,7 +480,7 @@ export default {
         unknown: 'cuenta de tipo desconocido',
         missing: 'sin cuenta en este servidor',
       },
-      about: (profile, isNew) => (isNew ? `${profile}, dirección nueva para este nombre` : profile),
+      about: (profile, isNew) => (isNew ? `${profile}, dirección con la que este nombre nunca entró` : profile),
       // One attempt. address may be null: the log gives none for some refusals.
       sentence: {
         joined: (address, name, about) =>
@@ -615,7 +615,7 @@ export default {
     otherWorlds: 'Otras copias de seguridad',
     otherEmpty: 'No hay copias de seguridad de otros mundos.',
     readingNote: 'Leyendo el mundo dentro de las copias de seguridad sin etiqueta. Cada una pasa a su lista una vez leída.',
-    columns: { made: 'Creada', world: 'Mundo', by: 'Hecha por', size: 'Tamaño', rule: 'Regla', value: 'Valor' },
+    columns: { made: 'Creada', world: 'Mundo', by: 'Creada por', size: 'Tamaño', rule: 'Regla', value: 'Valor' },
     by: { dashboard: 'Panel', updater: 'Actualizador' },
     kept: 'conservada',
     keep: 'Conservar',
@@ -687,7 +687,7 @@ export default {
     setAside: (folder) => `la carpeta que estaba ahí ahora es ${folder}`,
     jobDone: { restore: 'Mundo restaurado.', newWorld: 'Mundo nuevo conservado.', check: 'Biomas revisados.' },
     clean: 'Ninguno de los biomas no deseados en el punto de aparición ni en los cuatro puntos a su alrededor.',
-    notClean: 'Hay biomas no deseados cerca del punto de aparición.',
+    notClean: 'Hay biomas no deseados alrededor del punto de aparición.',
     points: { spawn: 'Punto de aparición', northWest: 'Noroeste', northEast: 'Noreste', southWest: 'Suroeste', southEast: 'Sureste' },
     noneFound: 'ninguno',
     unknownTags: (tags) => `Desconocidos para el juego, así que no se revisaron: ${tags}`,
@@ -728,7 +728,7 @@ export default {
     rate: (rate) => `${rate} chunks/s`,
     took: (duration) => `en ${duration}`,
     pause: 'Pausar',
-    resume: 'Continuar',
+    resume: 'Reanudar',
     cancelTask: 'Cancelar la tarea',
     confirmCancel: (dimension) =>
       `¿Cancelar la tarea en ${dimension}? Los chunks generados quedan; se descarta el progreso de la tarea.`,
@@ -795,8 +795,8 @@ export default {
     day: 'Últimas 24 horas',
     noLag: 'Sin retrasos en las últimas 24 horas',
     lagSummary: (times, seconds, when) => `Se retrasó ${times}, hasta ${seconds} s; último: ${when}`,
-    tickChart: 'Tiempo por tick, todas las dimensiones',
-    tickChartOf: (name) => `Tiempo por tick: ${name}`,
+    tickChart: 'Tiempo de tick, todas las dimensiones',
+    tickChartOf: (name) => `Tiempo de tick: ${name}`,
     since: (when) => `Registrado desde: ${when}`,
     budget: 'Límite de 50 ms',
     chartEmpty: 'Todavía no hay muestras. El panel registra una por minuto mientras el servidor está en ejecución.',
@@ -891,7 +891,7 @@ export default {
     byAuthority: 'Emitido por la autoridad de certificación propia del panel',
     ownFile: (file) => `Certificado propio de ${file}`,
     ownPending: (file) => `${file} está listo y reemplaza este certificado en el próximo inicio del panel.`,
-    ownRenewal: 'A cargo de quien creó el archivo; el panel lo lee al iniciarse.',
+    ownRenewal: 'Fuera del panel; el panel lee el archivo al iniciarse.',
     renews: (when) => `Automática (próxima: ${when}); antes si el equipo tiene una dirección nueva`,
     renewFailed: (problem) => `Falló la emisión de un certificado nuevo: ${problem}`,
     download: 'Descargar el certificado de la autoridad',
@@ -925,7 +925,7 @@ export default {
     },
     planRule: 'Desde un minuto hasta siete días después. El plan se guarda en control.json y sigue vigente si el panel se reinicia.',
     planTime: 'Elegir un momento al menos un minuto después del actual.',
-    maintenance: 'Aviso de mantenimiento',
+    maintenance: 'Indicador de mantenimiento',
     maintenanceHint: 'Se envía en la respuesta de estado del servidor: la aplicación CosmioCraft muestra el servidor en mantenimiento.',
 
     sessions: 'Sesiones iniciadas',
@@ -943,8 +943,10 @@ export default {
     io: (a) => a.detail,
     internal: (a) => `Error interno: ${a.detail}`,
     interrupted: 'Interrumpido.',
+    // A world job (a restore, a new world) whose thread was interrupted, as when the dashboard stops.
+    'world.interrupted': 'Interrumpido.',
     'request.origin': 'La solicitud no vino de la página del panel.',
-    'request.incomplete': 'La solicitud necesita un nombre y una acción.',
+    'request.incomplete': 'La solicitud está incompleta.',
     'request.json': 'La solicitud tiene que estar en JSON.',
     'request.large': 'La solicitud es demasiado grande.',
     'request.route': (a) => `Solicitud desconocida: ${a.route}`,
@@ -965,7 +967,7 @@ export default {
     'tracking.busy': 'Ya hay una medición en curso.',
     'crash.missing': 'No se encontró el informe de errores.',
     'backup.missing': 'No se encontró la copia de seguridad.',
-    'command.empty': 'Falta el comando.',
+    'command.empty': 'El comando está vacío.',
     'command.tooLong': 'El comando supera el límite de RCON de 1446 bytes.',
     'command.failed': (a) => `El comando falló: ${a.detail}`,
     'rcon.noAnswer': (a) => `RCON no responde: ${a.detail}`,
@@ -973,7 +975,7 @@ export default {
     'rcon.off': 'RCON está desactivado en server.properties.',
     'rcon.closed': 'RCON no está disponible: el servidor está detenido o todavía se está iniciando.',
     'rcon.password': 'El servidor rechazó la contraseña de RCON de server.properties.',
-    'name.invalid': 'Un nombre de Minecraft tiene de 3 a 16 letras, números o guiones bajos.',
+    'name.invalid': 'Un nombre de Minecraft tiene de 3 a 16 letras, dígitos o guiones bajos.',
     'account.missing': (a) =>
       `Ninguna cuenta de Microsoft tiene el nombre ${a.name}. Para agregar un jugador sin cuenta: elegir Offline.`,
     'lookup.status': (a) =>
@@ -1040,7 +1042,7 @@ export default {
     'world.answer': (a) => `El juego respondió: ${a.answer}`,
     'pregen.dimension': 'Dimensión desconocida.',
     'pregen.radius': 'El radio es un número entero de bloques entre 16 y 100000.',
-    'pregen.saved': (a) => `Chunky tiene una tarea guardada para ${a.dimension}, para continuar o cancelar primero.`,
+    'pregen.saved': (a) => `Chunky tiene una tarea guardada para ${a.dimension}; primero hay que continuarla o cancelarla.`,
     'pregen.missing': 'El servidor no conoce el comando chunky: Chunky no está cargado.',
     'pregen.none': (a) => `Chunky no tiene ninguna tarea para ${a.dimension}.`,
     'pregen.running': (a) => `Ya hay una tarea en curso para ${a.dimension}.`,

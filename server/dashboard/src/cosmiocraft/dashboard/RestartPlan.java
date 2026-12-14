@@ -105,7 +105,7 @@ public final class RestartPlan {
         Map<String, Object> d = detail(from);
         d.put("at", c.restartAt());
         notes.note(null, "restartUnplanned", "Planned restart for " + Commands.time(c.restartAt(), ZoneId.systemDefault())
-            + " called off", d);
+            + " canceled", d);
         return true;
     }
 
