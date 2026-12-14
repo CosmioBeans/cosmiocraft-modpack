@@ -34,6 +34,12 @@ Versions of the CosmioCraft app (tags `app-vX.Y.Z`). The pack's own versions are
   with it instead of moving to Documents/CosmioCraft (kept) with the player's things.
 - Uninstalling the app on Windows also deletes its data folder (settings, logs, the downloaded Java, updates) and the
   copy of the setup the installer keeps in %LOCALAPPDATA%\cosmiocraft-updater. An update keeps both.
+- Uninstall CosmioCraft also sends the folders a clean reinstall set aside ("CosmioCraft (before reinstall ...)")
+  to the Trash, and says so before it starts, and takes the mods the pack's updates set aside (backups/mods-...) with
+  the pack's mods. The other copies in backups, of the player's settings, keys and server list, stay.
+- Uninstall CosmioCraft leaves the launcher's CosmioCraft installation, and its Quick Play shortcuts, when the
+  installation is for another game folder that still has the pack. Before, uninstalling the pack from another
+  launcher's instance also removed the Minecraft Launcher's installation of a game folder the pack was still in.
 
 ## [0.5.0] - 2026-12-13
 

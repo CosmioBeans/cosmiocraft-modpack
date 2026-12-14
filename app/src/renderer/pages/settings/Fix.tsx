@@ -389,6 +389,9 @@ export function UninstallRow() {
         {summary.modsLeftIn !== null && (
           <Status tone="warning">{u.modsLeft(summary.modsLeftIn)}</Status>
         )}
+        {summary.setAsideLeft.length > 0 && (
+          <Status tone="warning">{u.setAsideLeft(summary.setAsideLeft)}</Status>
+        )}
       </Row>
     );
   }
@@ -427,6 +430,7 @@ export function UninstallRow() {
               <span>{u.folderToo[app.platform]}</span>
             </label>
           )}
+          {info.value.setAside > 0 && <p>{u.setAside[app.platform](info.value.setAside)}</p>}
           <Confirm
             question={u.question}
             confirm={busy ? u.working : u.confirm}

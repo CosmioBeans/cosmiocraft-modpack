@@ -707,6 +707,20 @@ export const es: Texts = {
       start: 'Desinstalar',
       question:
         '¿Desinstalar CosmioCraft? Los mundos se conservan en la carpeta del juego, salvo que se borren a mano.',
+      setAside: {
+        windows: (count) =>
+          count === 1
+            ? 'La carpeta que apartó una reinstalación limpia también va a la Papelera de reciclaje.'
+            : `Las ${String(count)} carpetas que apartaron las reinstalaciones limpias también van a la Papelera de reciclaje.`,
+        mac: (count) =>
+          count === 1
+            ? 'La carpeta que apartó una reinstalación limpia también va a la Papelera.'
+            : `Las ${String(count)} carpetas que apartaron las reinstalaciones limpias también van a la Papelera.`,
+        linux: (count) =>
+          count === 1
+            ? 'La carpeta que apartó una reinstalación limpia también va a la Papelera.'
+            : `Las ${String(count)} carpetas que apartaron las reinstalaciones limpias también van a la Papelera.`,
+      },
       folderToo: {
         windows:
           'Mover también toda la carpeta del juego a la Papelera de reciclaje. Antes, los mundos, las capturas y la configuración se mueven a Documentos.',
@@ -722,6 +736,8 @@ export const es: Texts = {
       keptIn: (path) => `Los mundos, las capturas y la configuración se movieron a ${path}.`,
       folderLeft: (path) => `No se pudo quitar la carpeta del juego; sigue en ${path}.`,
       modsLeft: (path) => `No se pudieron quitar los mods del pack; siguen en ${path}.`,
+      setAsideLeft: (paths) =>
+        `No se pudo quitar una carpeta que apartó una reinstalación limpia; sigue en ${paths.join(', ')}.`,
     },
   },
 

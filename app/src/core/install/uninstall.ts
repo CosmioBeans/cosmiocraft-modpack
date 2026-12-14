@@ -1,12 +1,14 @@
 // Takes the pack off the game side: its launcher installation, then the pack's mods (with its shader packs, gun
-// packs, record and release copy) or, for the app's own game folder when the player asks, the whole folder.
-// Minecraft, other installations and NeoForge stay. Everything that goes, goes to the Trash; the player's worlds and
-// settings stay in the game folder, or are moved to Documents/CosmioCraft (kept) first when the whole folder goes.
-// The app itself is removed the system's own way.
+// packs, record, release copy and the mod backups of its updates) or, for the app's own game folder when the player
+// asks, the whole folder, and the folders a clean reinstall set aside beside it. Minecraft, other installations and
+// NeoForge stay. Everything that goes, goes to the Trash; the player's worlds and settings stay in the game folder,
+// or are moved to Documents/CosmioCraft (kept) first when the whole folder goes. The app itself is removed the
+// system's own way.
 import { copyFile, mkdir, rmdir, stat } from 'node:fs/promises';
 import { basename, dirname, join, resolve } from 'node:path';
 import { renameWithRetry } from '../files.ts';
 import { packInstanceDir, samePath, type UserDirs } from '../game/folders.ts';
+import { BACKUPS_FOLDER } from '../game/options.ts';
 import { LauncherProfiles, QUICK_PLAY_FILE, PACK_PROFILE_KEY } from '../game/profiles.ts';
 import { ensureClosed, type SystemProbe } from '../game/running.ts';
 import type { Log } from '../log.ts';
@@ -15,7 +17,16 @@ import { PACK_FOLDERS, STATE_FILE } from '../pack/installed.ts';
 import type { Report } from '../tasks.ts';
 import { PACK_NAME } from '../../shared/app.ts';
 import type { Platform } from '../../shared/types.ts';
-import { exists, freePath, keptFolder, moveToKept, sendToTrash, type Trash } from './keep.ts';
+import { findModBackups } from './backups.ts';
+import {
+  exists,
+  findReinstallBackups,
+  freePath,
+  keptFolder,
+  moveToKept,
+  sendToTrash,
+  type Trash,
+} from './keep.ts';
 import { RELEASE_COPY_FOLDER } from './release-copy.ts';
 
 /** A file the pack put in the game folder: in mods, or in one of PACK_FOLDERS. */
@@ -36,6 +47,12 @@ export interface UninstallChoices {
   removeGameFolder: boolean;
   /** With removeGameFolder: first move the player's worlds, screenshots and settings to the kept folder. */
   keepPlayersThings: boolean;
+  /**
+   * With removeMods or removeGameFolder: send the folders a clean reinstall set aside beside the game folder
+   * ("<name> (before reinstall <date>)") to the Trash too. They are earlier copies of the game folder, the pack in
+   * them; the reinstall copied the player's things back from them.
+   */
+  removeSetAside: boolean;
 }
 
 export interface UninstallOptions {
@@ -74,6 +91,10 @@ export interface UninstallResult {
   modsLeftIn: string | null;
   /** The pack is gone from the game folder (or there is none), so the app forgets its game folder and launcher. */
   forget: boolean;
+  /** The folders a clean reinstall set aside that went to the Trash. */
+  setAsideRemoved: string[];
+  /** The ones the Trash refused; they stay where they are. */
+  setAsideLeft: string[];
 }
 
 /** The game folder is instances/CosmioCraft in the Minecraft folder, which the app made and may remove whole. */
@@ -112,6 +133,8 @@ export async function uninstall(options: UninstallOptions): Promise<UninstallRes
     modsRemoved: 0,
     modsLeftIn: null,
     forget: false,
+    setAsideRemoved: [],
+    setAsideLeft: [],
   };
   const present = gameDir !== null && (await isFolder(gameDir));
   const profileCopies: string[] = [];
@@ -132,14 +155,28 @@ export async function uninstall(options: UninstallOptions): Promise<UninstallRes
         profileCopies.push(copy);
       }
     }
-    result.removedProfile = await profiles.removePackProfile();
-    await removeQuickPlay(minecraftDir, [PACK_PROFILE_KEY], log);
+    // An installation for another game folder that still has the pack stays, with its Quick Play shortcuts: the
+    // pack is still played there (the player moved to another launcher, for example), and only this folder goes.
+    const keptFor: string[] = [];
+    result.removedProfile = await profiles.removePackProfile(async (dir) => {
+      if (gameDir === null || dir === null || dir.trim() === '') return false;
+      const full = resolve(minecraftDir, dir);
+      const other = !samePath(platform, full, gameDir) && (await exists(join(full, STATE_FILE)));
+      if (other) {
+        keptFor.push(full);
+        log?.info(`Kept the launcher installation for ${full}, which still has the pack`);
+      }
+      return other;
+    });
+    if (keptFor.length === 0) await removeQuickPlay(minecraftDir, [PACK_PROFILE_KEY], log);
   }
 
   if (!present) {
     result.forget = true;
     return finish(result, log);
   }
+
+  const setAside = choices.removeSetAside ? await findReinstallBackups(gameDir) : [];
 
   // A mod by its name in mods, any other file by folder and name; only the folders the app knows, and plain names.
   const files: PackFile[] = [
@@ -178,6 +215,7 @@ export async function uninstall(options: UninstallOptions): Promise<UninstallRes
       log?.warn(`Couldn't move the game folder to the Trash`, error);
       result.gameFolderLeft = gameDir;
     }
+    if (result.gameFolderRemoved) await removeSetAside(setAside, trash, result, log);
     return finish(result, log);
   }
 
@@ -185,14 +223,34 @@ export async function uninstall(options: UninstallOptions): Promise<UninstallRes
     report('removing');
     await removePackMods(gameDir, files, trash, result, log);
   }
+  if (choices.removeMods) await removeSetAside(setAside, trash, result, log);
   return finish(result, log);
+}
+
+/** The folders a clean reinstall set aside go to the Trash one by one; one the Trash refuses stays. */
+async function removeSetAside(
+  folders: readonly string[],
+  trash: Trash,
+  result: UninstallResult,
+  log: Log | undefined,
+): Promise<void> {
+  for (const folder of folders) {
+    try {
+      await sendToTrash(folder, trash);
+      result.setAsideRemoved.push(folder);
+    } catch (error) {
+      log?.warn(`Couldn't move ${folder} to the Trash`, error);
+      result.setAsideLeft.push(folder);
+    }
+  }
 }
 
 /**
  * The pack's mods, its record and the copy of its release data go into one folder in the game folder, and that
  * folder to the Trash. Its shader packs and gun packs go in that folder too, each in a folder of its own folder's
- * name. The player's own files stay. If the Trash refuses it, the folder stays where it is, and the pack still
- * counts as gone.
+ * name, and the mods its updates set aside (backups/mods-<date>) in its backups folder. The player's own files stay,
+ * and so do the other copies in backups (settings, keys, server list), which are the player's own as they were. If
+ * the Trash refuses it, the folder stays where it is, and the pack still counts as gone.
  */
 async function removePackMods(
   gameDir: string,
@@ -205,6 +263,7 @@ async function removePackMods(
   const record = join(gameDir, STATE_FILE);
   if (await exists(record)) await renameWithRetry(record, join(out, STATE_FILE));
   await gatherReleaseCopy(gameDir, out, log);
+  await gatherModBackups(gameDir, out, log);
   result.forget = true;
   try {
     await sendToTrash(out, trash);
@@ -264,6 +323,20 @@ async function gatherReleaseCopy(
   }
   for (const parent of [dirname(copy), dirname(dirname(copy))]) {
     await rmdir(parent).catch(() => undefined);
+  }
+}
+
+/** The mod backups of the pack's updates (backups/mods-<date>) go into `out`/backups. */
+async function gatherModBackups(gameDir: string, out: string, log: Log | undefined): Promise<void> {
+  const names = await findModBackups(gameDir);
+  if (names.length === 0) return;
+  const to = join(out, BACKUPS_FOLDER);
+  await mkdir(to, { recursive: true });
+  for (const name of names) {
+    const from = join(gameDir, BACKUPS_FOLDER, name);
+    await renameWithRetry(from, join(to, name)).catch((error: unknown) => {
+      log?.warn(`Couldn't move ${from}`, error);
+    });
   }
 }
 

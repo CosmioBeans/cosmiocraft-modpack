@@ -97,6 +97,7 @@ const none: UninstallChoices = {
   removeMods: false,
   removeGameFolder: false,
   keepPlayersThings: false,
+  removeSetAside: false,
 };
 
 function options(
@@ -351,6 +352,141 @@ describe('uninstalling', () => {
 
     expect(result).toMatchObject({ gameFolderRemoved: false, gameFolderLeft: game, forget: false });
     expect(await has(join(game, 'saves', 'W', 'level.dat'))).toBe(true);
+  });
+
+  it('sends the folders a clean reinstall set aside to the Trash with the game folder', async () => {
+    const r = await rig();
+    const game = await ownFolder(r);
+    const aside = `${game} (before reinstall 2026-12-01 10-00)`;
+    await put(join(aside, 'saves', 'W', 'level.dat'), 'old');
+    // Another folder beside it, which only looks alike, stays.
+    const other = `${game} (old)`;
+    await mkdir(other);
+    const { trash, trashed } = fakeTrash(r.bin);
+
+    const result = await uninstall(
+      options(
+        r,
+        game,
+        { removeGameFolder: true, keepPlayersThings: true, removeSetAside: true },
+        { trash },
+      ),
+    );
+
+    expect(trashed).toEqual([game, aside]);
+    expect(result).toMatchObject({ setAsideRemoved: [aside], setAsideLeft: [] });
+    expect(await has(other)).toBe(true);
+  });
+
+  it('sends the folders set aside to the Trash when only the pack goes, and keeps them when the game folder stays', async () => {
+    const r = await rig();
+    const game = await ownFolder(r);
+    const aside = `${game} (before reinstall 2026-12-01 10-00)`;
+    await mkdir(aside);
+    const { trash, trashed } = fakeTrash(r.bin);
+
+    await uninstall(options(r, game, { removeMods: true, removeSetAside: true }, { trash }));
+    expect(trashed).toEqual([join(game, 'CosmioCraft mods (uninstalled)'), aside]);
+
+    // The game folder stays when something in it can't be kept, and the folders set aside with it.
+    const r2 = await rig();
+    const game2 = await ownFolder(r2);
+    const aside2 = `${game2} (before reinstall 2026-12-01 10-00)`;
+    await mkdir(aside2);
+    await put(join(game2, 'config', 'jei', 'world', 'x.ini'), 'j');
+    await put(join(r2.documents, 'CosmioCraft (kept)', 'config'), 'in the way');
+    const result = await uninstall(
+      options(
+        r2,
+        game2,
+        { removeGameFolder: true, keepPlayersThings: true, removeSetAside: true },
+        { trash },
+      ),
+    );
+    expect(result).toMatchObject({ gameFolderLeft: game2, setAsideRemoved: [] });
+    expect(await has(aside2)).toBe(true);
+  });
+
+  it('lists a folder set aside that the Trash refuses, and goes on', async () => {
+    const r = await rig();
+    const game = await ownFolder(r);
+    const aside = `${game} (before reinstall 2026-12-01 10-00)`;
+    await mkdir(aside);
+    const { trash, trashed } = fakeTrash(r.bin);
+    const refuse = (path: string) =>
+      path === aside ? Promise.reject(new Error('in use')) : trash(path);
+
+    const result = await uninstall(
+      options(r, game, { removeMods: true, removeSetAside: true }, { trash: refuse }),
+    );
+
+    expect(trashed).toEqual([join(game, 'CosmioCraft mods (uninstalled)')]);
+    expect(result).toMatchObject({ modsRemoved: 1, setAsideRemoved: [], setAsideLeft: [aside] });
+  });
+
+  it("takes the mods its updates set aside, and leaves the player's other backups", async () => {
+    const r = await rig();
+    const game = await ownFolder(r);
+    await put(join(game, 'backups', 'mods-2026-12-01_10-00-00', 'old.jar'), 'o');
+    await put(join(game, 'backups', 'mods-2026-12-02_10-00-00', 'older', 'b.zip'), 'b');
+    await put(join(game, 'backups', 'options-2026-12-01_10-00-00.txt'), 'keys');
+    await put(join(game, 'backups', 'settings-2026-12-01_10-00-00', 'x.toml'), 's');
+    const { trash, trashed } = fakeTrash(r.bin);
+
+    await uninstall(options(r, game, { removeMods: true }, { trash }));
+
+    expect(trashed).toEqual([join(game, 'CosmioCraft mods (uninstalled)')]);
+    expect((await readdir(join(r.bin, '0', 'backups'))).sort()).toEqual([
+      'mods-2026-12-01_10-00-00',
+      'mods-2026-12-02_10-00-00',
+    ]);
+    expect(
+      await has(join(r.bin, '0', 'backups', 'mods-2026-12-02_10-00-00', 'older', 'b.zip')),
+    ).toBe(true);
+    expect((await readdir(join(game, 'backups'))).sort()).toEqual([
+      'options-2026-12-01_10-00-00.txt',
+      'settings-2026-12-01_10-00-00',
+    ]);
+  });
+
+  it('keeps the launcher installation and its shortcuts when they are for another folder that has the pack', async () => {
+    const r = await rig();
+    const game = join(r.root, 'prism', 'minecraft');
+    await put(join(game, STATE_FILE), JSON.stringify({ installed: ['a.jar'] }));
+    await put(join(game, 'mods', 'a.jar'), 'a');
+    const own = await ownFolder(r);
+    await put(
+      r.profiles,
+      JSON.stringify({ profiles: { cosmiocraft: { gameDir: own }, mine: { name: 'Mine' } } }),
+    );
+    const quickPlay = join(r.mc, 'launcher_quick_play.json');
+    await put(quickPlay, QUICK_PLAY);
+    const { trash } = fakeTrash(r.bin);
+
+    const result = await uninstall(
+      options(r, game, { removeProfile: true, removeMods: true }, { trash }),
+    );
+
+    expect(result.removedProfile).toBe(false);
+    expect(await readFile(r.profiles, 'utf8')).toContain('cosmiocraft');
+    expect(await readFile(quickPlay, 'utf8')).toBe(QUICK_PLAY);
+
+    // Once that folder has no pack, its installation goes.
+    await rename(join(own, STATE_FILE), join(r.root, STATE_FILE));
+    const again = await uninstall(options(r, game, { removeProfile: true }, { trash }));
+    expect(again.removedProfile).toBe(true);
+    expect(await readFile(quickPlay, 'utf8')).not.toMatch(/"cosmiocraft"/i);
+  });
+
+  it('removes the installation for the folder being uninstalled', async () => {
+    const r = await rig();
+    const game = await ownFolder(r);
+    await put(r.profiles, JSON.stringify({ profiles: { cosmiocraft: { gameDir: game } } }));
+
+    const result = await uninstall(options(r, game, { removeProfile: true }));
+
+    expect(result.removedProfile).toBe(true);
+    expect(await readFile(r.profiles, 'utf8')).not.toContain('cosmiocraft');
   });
 
   it('leaves the mods gathered in one folder when the Trash refuses them', async () => {

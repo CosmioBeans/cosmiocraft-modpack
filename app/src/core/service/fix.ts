@@ -6,7 +6,7 @@ import { readJsonObject } from '../files.ts';
 import { minecraftDir, type UserDirs } from '../game/folders.ts';
 import { oldMenuStateFile } from '../game/launchers.ts';
 import type { SystemProbe } from '../game/running.ts';
-import type { Trash } from '../install/keep.ts';
+import { findReinstallBackups, type Trash } from '../install/keep.ts';
 import { removeLeftovers, scanLeftovers, type Leftover } from '../install/leftovers.ts';
 import { isOwnFolder, uninstall } from '../install/uninstall.ts';
 import type { Log } from '../log.ts';
@@ -112,6 +112,7 @@ export function fixHandlers(parts: FixParts): FixHandlers {
       return {
         installed,
         ownFolder: installed && isOwnFolder(dirs.platform, gameDir, minecraft()),
+        setAside: installed ? (await findReinstallBackups(gameDir)).length : 0,
       };
     },
 
@@ -136,6 +137,7 @@ export function fixHandlers(parts: FixParts): FixHandlers {
               removeMods: true,
               removeGameFolder,
               keepPlayersThings: removeGameFolder,
+              removeSetAside: true,
             },
             packMods: await packModNames(gameDir),
             packFiles: (await readInstallerState(gameDir))?.installedPacks ?? {},
@@ -154,6 +156,7 @@ export function fixHandlers(parts: FixParts): FixHandlers {
             gameFolderRemoved: result.gameFolderRemoved,
             keptIn: result.keptIn,
             gameFolderLeft: result.gameFolderLeft,
+            setAsideLeft: result.setAsideLeft,
           };
         }),
       );

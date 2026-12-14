@@ -307,7 +307,11 @@ describe('cleaning up', () => {
 describe('uninstalling', () => {
   it("takes the pack's mods and profile, keeps worlds, and forgets the game folder", async () => {
     const { handlers, gameDir, minecraft } = await setUp();
-    expect(await handlers['uninstall:info']()).toEqual({ installed: true, ownFolder: true });
+    expect(await handlers['uninstall:info']()).toEqual({
+      installed: true,
+      ownFolder: true,
+      setAside: 0,
+    });
     const outcome = await handlers['uninstall:run']({ removeGameFolder: false });
     expect(outcome).toMatchObject({
       ok: true,
@@ -320,7 +324,11 @@ describe('uninstalling', () => {
     ) as { profiles: object };
     expect(profiles.profiles).toEqual({});
     expect((await handlers['settings:get']()).gameDir).toBeNull();
-    expect(await handlers['uninstall:info']()).toEqual({ installed: false, ownFolder: false });
+    expect(await handlers['uninstall:info']()).toEqual({
+      installed: false,
+      ownFolder: false,
+      setAside: 0,
+    });
   });
 
   it('says when there is nothing to uninstall', async () => {

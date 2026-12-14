@@ -507,6 +507,8 @@ export interface UninstallInfo {
   installed: boolean;
   /** The game folder is the one the app made, which may go whole to the Trash. */
   ownFolder: boolean;
+  /** How many folders a clean reinstall set aside beside the game folder; the uninstall sends them to the Trash. */
+  setAside: number;
 }
 
 export interface UninstallSummary {
@@ -519,6 +521,8 @@ export interface UninstallSummary {
   keptIn: string | null;
   /** The game folder had to stay, with this path. */
   gameFolderLeft: string | null;
+  /** The folders a clean reinstall set aside that the Trash refused. */
+  setAsideLeft: string[];
 }
 
 /** The launchers on this computer, for the first-run question. */

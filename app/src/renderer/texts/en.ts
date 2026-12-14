@@ -703,6 +703,20 @@ export const en = {
       notInstalled: 'The pack is not installed.',
       start: 'Uninstall',
       question: 'Uninstall CosmioCraft? Worlds remain in the game folder unless deleted manually.',
+      setAside: {
+        windows: (count: number) =>
+          count === 1
+            ? 'The folder set aside by a clean reinstall also goes to the Recycle Bin.'
+            : `The ${String(count)} folders set aside by clean reinstalls also go to the Recycle Bin.`,
+        mac: (count: number) =>
+          count === 1
+            ? 'The folder set aside by a clean reinstall also goes to the Trash.'
+            : `The ${String(count)} folders set aside by clean reinstalls also go to the Trash.`,
+        linux: (count: number) =>
+          count === 1
+            ? 'The folder set aside by a clean reinstall also goes to the Trash.'
+            : `The ${String(count)} folders set aside by clean reinstalls also go to the Trash.`,
+      } satisfies Record<Platform, (count: number) => string>,
       folderToo: {
         windows:
           'Also move the whole game folder to the Recycle Bin. Worlds, screenshots and settings are moved to Documents first.',
@@ -718,6 +732,8 @@ export const en = {
       keptIn: (path: string) => `Worlds, screenshots and settings were moved to ${path}.`,
       folderLeft: (path: string) => `The game folder could not be removed and remains at ${path}.`,
       modsLeft: (path: string) => `The pack's mods could not be removed; they remain in ${path}.`,
+      setAsideLeft: (paths: string[]) =>
+        `A folder set aside by a clean reinstall could not be removed and remains: ${paths.join(', ')}.`,
     },
   },
 

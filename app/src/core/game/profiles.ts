@@ -234,14 +234,21 @@ export class LauncherProfiles {
     return changed;
   }
 
-  /** Removes the pack's installation from every profiles file. True if one was there. */
-  async removePackProfile(): Promise<boolean> {
+  /**
+   * Removes the pack's installation from every profiles file, except one for which `keep` answers true when given
+   * the installation's game folder (null when it names none). True if one was removed.
+   */
+  async removePackProfile(
+    keep: (gameDir: string | null) => Promise<boolean> = () => Promise.resolve(false),
+  ): Promise<boolean> {
     let removed = false;
     for (const file of await this.existingFiles()) {
       const contents = await read(file);
       const profiles = profilesOf(contents.root);
       const key = profiles === null ? null : findKey(profiles, PACK_PROFILE_KEY);
       if (profiles === null || key === null) continue;
+      const profile = profiles[key];
+      if (await keep(isJsonObject(profile) ? stringOf(profile.gameDir) : null)) continue;
       // eslint-disable-next-line @typescript-eslint/no-dynamic-delete -- the key was found in this object
       delete profiles[key];
       await write(file, contents);
