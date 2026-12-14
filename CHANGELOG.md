@@ -112,6 +112,10 @@ updated mod versions.
 
 - The updaters download the pack's own two mods from its GitHub repository, where they are files of their own
   pre-releases, and take nothing else from GitHub but the pack's releases.
+- On Windows, `update.bat` and `dashboard.bat` work when started from a PowerShell 7 window. Windows PowerShell no
+  longer loads PowerShell 7's modules there, whose Expand-Archive stopped an update with "Cannot find an overload for
+  ExtractToDirectory". The updater of 1.2.1 and earlier still stops that way, so the update to 1.3.0 is started by
+  double-clicking `update.bat`, or from Command Prompt or Windows PowerShell.
 - The updater puts a release's gun packs in the server's `tacz` folder and records them in `cosmiocraft/state`. A
   release that drops one moves it to the update's backup, `--rollback` puts it back, and gun packs the owner added
   stay.

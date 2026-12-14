@@ -4,6 +4,13 @@
 Set-StrictMode -Version 2.0
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'   # Invoke-WebRequest is very slow with its progress bar on
+# Started through cmd.exe from a PowerShell 7 window (update.bat and dashboard.bat are), Windows PowerShell inherits
+# PowerShell 7's module folders and loads its modules instead of its own; PowerShell 7's Expand-Archive needs .NET Core
+# and fails here. Windows PowerShell uses only its own folders, as it does when started any other way.
+if ($PSVersionTable.PSEdition -ne 'Core') {
+    $env:PSModulePath = (@($env:PSModulePath -split ';') |
+        Where-Object { $_ -and $_ -notmatch '\\PowerShell\\|\\Microsoft\.PowerShell_' }) -join ';'
+}
 [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
 try { Remove-TypeData System.Array -ErrorAction Stop } catch { }   # keeps ConvertTo-Json from mangling arrays
 
@@ -140,16 +147,23 @@ function Get-CheckedFile([string]$Url, [string]$Dest, [string]$Hash, [string]$Al
         if ($NoStop) { Write-Warn "Refusing to download from $Url (not an allowed site)."; return $false }
         Stop-Script "Refusing to download from $Url (not an allowed site)."
     }
+    # Invoke-WebRequest -OutFile reads [ and ] as wildcards, and some mods' file names have them, so the download goes to
+    # a plain name beside $Dest and is moved to $Dest once its checksum matches.
+    $partName = 'download-' + [Guid]::NewGuid().ToString('N').Substring(0, 8) + '.part'
+    $part = Join-Path ([IO.Path]::GetDirectoryName($Dest)) $partName
     $problem = ''
     for ($try = 1; $try -le 3; $try++) {
         try {
-            Invoke-WebRequest -Uri $Url -OutFile $Dest -UseBasicParsing -UserAgent $UserAgent -TimeoutSec 300
-            if (Test-FileHash $Dest $Hash $Algorithm) { if ($NoStop) { return $true }; return }
+            Invoke-WebRequest -Uri $Url -OutFile $part -UseBasicParsing -UserAgent $UserAgent -TimeoutSec 300
+            if (Test-FileHash $part $Hash $Algorithm) {
+                Move-Item -LiteralPath $part -Destination $Dest -Force
+                if ($NoStop) { return $true }; return
+            }
             $problem = "the file doesn't match its $Algorithm checksum"
         } catch {
             $problem = $_.Exception.Message
         }
-        if (Test-Path -LiteralPath $Dest) { Remove-Item -LiteralPath $Dest -Force }
+        if (Test-Path -LiteralPath $part) { Remove-Item -LiteralPath $part -Force }
         Start-Sleep -Seconds (2 * $try)
     }
     if ($NoStop) { Write-Warn "Couldn't download $Url ($problem)."; return $false }

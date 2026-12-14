@@ -144,7 +144,7 @@ needs = "af_shelves"
 optional = true
 text = "Tall stools at the counter and a bell to ring for service."
 items = ["another_furniture:white_tall_stool*3", "another_furniture:service_bell"]
-give = "another_furniture:white_awning*4"
+give = "another_furniture:oak_shutter*4"
 
 # Chipped
 [[quest]]

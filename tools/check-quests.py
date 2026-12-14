@@ -84,7 +84,8 @@ class Index:
         self.ns_owner = {}               # namespace -> slug that declares it as a mod id
         self.own_ns = defaultdict(set)   # slug -> namespaces it declares (mods.toml modId) or alone ships data for
         self.jar_ns = defaultdict(set)   # slug -> namespaces of the data/ and assets/ folders in its own jar
-        self._evidence = defaultdict(set)    # (ns, path) -> {"item_lang", "block_lang", "item_model", "data_ref"}
+        # (ns, path) -> {"item_lang", "block_lang", "item_model", "blockstate", "data_ref"}
+        self._evidence = defaultdict(set)
 
     def add(self, kind, rid, slug):
         self.ids[kind].add(rid)
@@ -136,6 +137,7 @@ class Index:
                     self._evidence[(ns, rest[12:-5])].add("item_model")
                 elif rest.startswith("blockstates/") and rest.endswith(".json"):
                     self.add("block", f"{ns}:{rest[12:-5]}", slug)
+                    self._evidence[(ns, rest[12:-5])].add("blockstate")
             elif root == "data":
                 self.read_data(zf, name, ns, rest, slug)
 
@@ -193,8 +195,9 @@ class Index:
                 self._evidence[(ns, path)].add("data_ref")
 
     def finish(self):
-        """Decide which names are real items: a translated item name, or a translated block name or item model that
-        some recipe, tag or loot table uses as an item (blocks with no item, like wall torches or crops, have none).
+        """Decide which names are real items: a translated item name; a translated block name or item model that
+        some recipe, tag or loot table uses as an item (blocks with no item, like wall torches or crops, have none); or
+        a translated block name with an item model and the block's own blockstate.
         A namespace that no mod declares and only one jar ships files for belongs to that jar: Dungeons and Taverns
         keeps its structures in nova_structures, Towns and Towers in towns_and_towers."""
         users = defaultdict(set)
@@ -209,8 +212,10 @@ class Index:
         for (ns, path), ev in self._evidence.items():
             rid = f"{ns}:{path}"
             named = "item_lang" in ev or "block_lang" in ev
-            if "item_lang" in ev or (named and ("item_model" in ev or "data_ref" in ev)) or \
-                    ("item_model" in ev and "data_ref" in ev):
+            # A translated block name with an item model counts only if the block has its blockstate: mods leave
+            # unused blocks' names and models behind (Another Furniture 4.0.3's awnings, under blockstates/unused/).
+            if "item_lang" in ev or ("data_ref" in ev and (named or "item_model" in ev)) or \
+                    ("block_lang" in ev and "item_model" in ev and "blockstate" in ev):
                 self.ids["item"].add(rid)
                 self.source.setdefault(("item", rid), self.source.get(("lang", rid)) or self.ns_owner.get(ns, "?"))
         self.ids["item"] -= {"minecraft:air", "minecraft:water", "minecraft:lava", "minecraft:cave_air",
