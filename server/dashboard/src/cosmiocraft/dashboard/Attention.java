@@ -117,10 +117,21 @@ public final class Attention {
 
         Map<String, Object> p = pack.status(false);
         Map<String, Object> latest = Json.object(p.get("latest"));
-        if (Pack.older((String) p.get("installed"), Json.string(latest.get("version")))) {
+        String installed = Json.string(p.get("installed"));
+        String pending = Json.string(p.get("pending"));
+        if (pending != null && !pending.equals(installed)) {
+            // Downloaded while the server ran: it goes in at the server's next start.
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("kind", "update-ready");
+            m.put("pending", pending);
+            if (installed != null) m.put("installed", installed);
+            out.add(m);
+        }
+        String have = pending != null && Pack.older(installed, pending) ? pending : installed;
+        if (Pack.older(have, Json.string(latest.get("version")))) {
             Map<String, Object> m = new LinkedHashMap<>();
             m.put("kind", "update");
-            m.put("installed", p.get("installed"));
+            m.put("installed", installed);
             m.put("latest", latest.get("version"));
             m.put("command", config.updateCommand());
             out.add(m);

@@ -116,6 +116,18 @@ public final class Config {
             + " (it is '" + value + "').");
     }
 
+    /**
+     * START_COMMAND or STOP_COMMAND as settings.conf has it now, read at each start and stop: an update may change it
+     * while the dashboard runs (1.3.0 moved the installer's START_COMMAND from run.bat to start.bat).
+     */
+    public String commandNow(String name, String atStart) {
+        try {
+            return readSettings(server.resolve("cosmiocraft").resolve("settings.conf")).getOrDefault(name, atStart).trim();
+        } catch (IOException e) {
+            return atStart;
+        }
+    }
+
     /** NAME=value lines; blank lines and lines starting with # are skipped, spaces around both are trimmed. */
     public static Map<String, String> readSettings(Path file) throws IOException {
         Map<String, String> out = new LinkedHashMap<>();

@@ -322,11 +322,16 @@ export async function show(main, ctx) {
     if (p.neoforge) facts.push(H.neoforge(p.neoforge));
     const out = [h('p', { class: 'pack-facts' }, facts.map((f) => h('span', null, f)))];
     const latest = p.latest;
+    // An update downloaded while the server ran waits for its next start.
+    const waiting = p.pending && p.pending !== p.installed ? p.pending : null;
+    if (waiting) out.push(h('p', { class: 'pack-update' }, sq('warn'), H.pending(waiting)));
     if (latest && latest.version && latest.version !== p.installed && newer(latest.version, p.installed)) {
-      out.push(h('p', { class: 'pack-update' }, sq('warn'), H.available(latest.version, latest.published ? ago(latest.published) : '')),
-        h('p', { class: 'quiet' }, words(H.updateHow('{0}'), code(p.command))));
+      if (!waiting || (latest.version !== waiting && newer(latest.version, waiting))) {
+        out.push(h('p', { class: 'pack-update' }, sq('warn'), H.available(latest.version, latest.published ? ago(latest.published) : '')),
+          h('p', { class: 'quiet' }, words(H.updateHow('{0}'), code(p.command))));
+      }
       if (latest.notes) out.push(h('details', null, h('summary', null, H.notes), scrollArea(h('p', { class: 'notes' }, latest.notes))));
-    } else if (latest && latest.version) {
+    } else if (latest && latest.version && !waiting) {
       out.push(h('p', { class: 'quiet' }, sq('good'), ' ', H.upToDate));
     }
     if (p.checkError) out.push(h('p', { class: 'faint' }, H.checkFailed(errorText({ problem: p.checkError }))));

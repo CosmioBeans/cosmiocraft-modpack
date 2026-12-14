@@ -208,6 +208,26 @@ drop_lock() {
   rm -f "$1/pid"; rmdir "$1" 2>/dev/null || true
 }
 
+# start_script NAME: prints start.sh, which starts a server without a system service, for the pack NAME. While the
+# server runs, an update waits in cosmiocraft/pending: start.sh runs that release's update.sh with --at-start first.
+# (A system service has the same step from its own drop-in file, made by install.sh.) The script is one block, which sh
+# reads whole before it runs it: the update at start can rewrite start.sh while it runs.
+start_script() {
+  cat <<EOF
+#!/bin/sh
+# Starts this $1 server in this terminal; typing stop stops it. An update that update.sh downloaded while the
+# server was running goes in first. Settings: cosmiocraft/settings.conf
+{
+  here=\$(cd "\$(dirname "\$0")" && pwd -P) || exit 1
+  if [ -f "\$here/cosmiocraft/pending/ready" ]; then
+    bash "\$here/cosmiocraft/pending/$1/server/update.sh" --server-dir "\$here" --at-start
+  fi
+  cd "\$here" && exec ./run.sh "\$@"
+  exit 1
+}
+EOF
+}
+
 # One key in one [section] of a mod's TOML config file, the way the app does it in players' games.
 # Values are TOML as written ("text" with its quotes, true, 16). The arguments reach awk through the environment, so
 # backslashes stay as they are.

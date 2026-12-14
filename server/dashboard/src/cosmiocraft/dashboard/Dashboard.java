@@ -59,6 +59,8 @@ public final class Dashboard {
     private volatile long ticksAt;
     private volatile long lastScheduledTry;
     private volatile long extraSampleAt;
+    /** The pack's release when the dashboard started: see {@link #releaseChanged}. */
+    private volatile String releaseAtStart;
 
     public Dashboard(Config config) throws IOException {
         this.config = config;
@@ -185,10 +187,25 @@ public final class Dashboard {
         timers.scheduleWithFixedDelay(safely(() -> log.addKnownNames(players.knownNames())), 60, 60, TimeUnit.SECONDS);
         timers.scheduleWithFixedDelay(safely(() -> pack.status(true)), 20, 3600, TimeUnit.SECONDS);
         timers.scheduleWithFixedDelay(safely(tls::check), 10, 10, TimeUnit.MINUTES);
+        releaseAtStart = Json.string(pack.release().get("version"));
+        timers.scheduleWithFixedDelay(safely(this::releaseChanged), 60, 60, TimeUnit.SECONDS);
         // A lag line is followed by a sample soon after, whose tick times cover the ticks it was about.
         log.listen(o -> {
             if (o instanceof LogBook.Event e && e.kind().equals(LogBook.LAG)) sampleSoon();
         });
+    }
+
+    /**
+     * A release of the pack that went in while the dashboard ran (an update at the server's start) brings its own
+     * dashboard: this one ends with {@link Main#NEW_RELEASE}, and dashboard.sh, dashboard.bat or the system service
+     * starts the new release's. It waits until the update is done and nothing here is under way.
+     */
+    private void releaseChanged() {
+        if (releaseAtStart == null || update.running() || control.busy() || backups.busy() || world.jobs().busy()) return;
+        String now = Json.string(pack.release().get("version"));
+        if (now == null || now.equals(releaseAtStart)) return;
+        System.out.println("The pack's release changed from " + releaseAtStart + " to " + now + ": the dashboard restarts with it.");
+        System.exit(Main.NEW_RELEASE);
     }
 
     /** A run of the server mod that went quiet without a stop, while the game is gone: it ended then. */

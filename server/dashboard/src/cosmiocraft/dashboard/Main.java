@@ -27,6 +27,12 @@ import java.util.List;
  * names another.
  */
 public final class Main {
+    /**
+     * The exit status when a new release of the pack went in while the dashboard ran: dashboard.sh, dashboard.bat
+     * and the system service start the new release's dashboard then.
+     */
+    public static final int NEW_RELEASE = 75;
+
     private Main() {}
 
     public static void main(String[] args) {

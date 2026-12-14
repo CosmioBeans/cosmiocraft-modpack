@@ -65,7 +65,7 @@ public final class Control {
     }
 
     public boolean canStart() {
-        return !config.service.isEmpty() || !config.startCommand.isEmpty();
+        return !config.service.isEmpty() || !config.commandNow("START_COMMAND", config.startCommand).isEmpty();
     }
 
     /** What systemd says about the service: active, activating, deactivating, inactive, failed; or null without one. */
@@ -301,15 +301,15 @@ public final class Control {
         if (!config.service.isEmpty()) {
             systemctl("start");
         } else {
-            shell(config.startCommand, false);
+            shell(config.commandNow("START_COMMAND", config.startCommand), false);
         }
     }
 
     private void stop() throws IOException {
         if (!config.service.isEmpty()) {
             systemctl("stop");
-        } else if (!config.stopCommand.isEmpty()) {
-            shell(config.stopCommand, true);
+        } else if (!config.commandNow("STOP_COMMAND", config.stopCommand).isEmpty()) {
+            shell(config.commandNow("STOP_COMMAND", config.stopCommand), true);
         } else {
             try {
                 console.run("stop");
@@ -333,7 +333,9 @@ public final class Control {
     }
 
     private void systemctl(String verb) throws IOException {
-        Result r = run(List.of("systemctl", "--no-ask-password", verb, config.service), 600);
+        // A start puts in an update downloaded while the server ran first (the service's drop-in from install.sh, up to
+        // 30 minutes with the copy of the world), and systemctl waits for that.
+        Result r = run(List.of("systemctl", "--no-ask-password", verb, config.service), verb.equals("stop") ? 600 : 1800);
         if (r.code() != 0) {
             String out = r.output().strip();
             if (out.toLowerCase(Locale.ROOT).contains("access denied") || out.contains("authentication")) {

@@ -110,6 +110,20 @@ updated mod versions.
 
 ### For servers
 
+- An update no longer stops or restarts the server. While the server runs, `update.bat`, `update.sh` or
+  `<service>-update` downloads and checks the update, and it goes in at the server's next start, before the game
+  starts; while the server is stopped, it goes in right away. An update that doesn't go in at the start is undone,
+  and the server starts with the files it had.
+- On Windows, `start.bat` starts the server: its window reads "CosmioCraft server (updater)" while an update goes in,
+  then "CosmioCraft server". `START_COMMAND` as the installer wrote it runs `start.bat` from 1.3.0 on, so the
+  dashboard's start and restart put a waiting update in too. Without a system service on Linux and macOS,
+  `./start.sh` starts the server.
+- A system service gets the step that puts an update in at its start from a drop-in file the installer makes. For a
+  service set up by 1.2.1 or earlier, the update to 1.3.0 goes in while the service is stopped, and then the
+  installer of 1.3.0 runs once as root (`bash cosmiocraft/release/server/install.sh` in the server folder).
+- `--rollback` (`-Rollback`) stops a running server, drops an update that waits for the next start, and leaves the
+  server stopped. The dashboard shows an update that waits on Needs attention and Health, reads `START_COMMAND` and
+  `STOP_COMMAND` at each start and stop, and restarts with the new release after an update at the start.
 - The updaters download the pack's own two mods from its GitHub repository, where they are files of their own
   pre-releases, and take nothing else from GitHub but the pack's releases.
 - On Windows, `update.bat` and `dashboard.bat` work when started from a PowerShell 7 window. Windows PowerShell no

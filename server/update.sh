@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Updates a CosmioCraft server (mods, NeoForge, quest book) to the newest release, or to the one asked for.
 #
-#   ./update.sh                  update to the newest release (asks before it stops the server)
+#   ./update.sh                  update to the newest release (while the server runs: at its next start)
 #   ./update.sh --check          show what an update would change, and change nothing
 #   ./update.sh --version 1.2.0  update, or go back, to that release
 #   ./update.sh --yes            don't ask anything (for timers and scripts)
@@ -11,11 +11,12 @@
 # With a system service made by install.sh, run <service>-update as root instead (same options). Settings (how to
 # stop and start the server, backups) are in cosmiocraft/settings.conf, which explains each one.
 #
-# An update downloads the release and every changed mod and gun pack and checks each file's checksum, warns the
-# players, stops the server, keeps everything it replaces (and a copy of the world) in a backup folder, and puts the
-# new files in. When it can start the server itself, it starts it and watches its log; if the server doesn't start, it
-# puts the old files back and starts it again. Mods and gun packs the server's owner added (not part of the pack) are
-# left alone.
+# An update never stops or starts the server. It downloads the release and every changed mod and gun pack and checks
+# each file's checksum. When the server is stopped, it puts the new files in right away. When the server is running,
+# the files wait in cosmiocraft/pending and go in at the server's next start, before the game starts: start.sh, or the
+# system service's start, runs this release's copy of the script with --at-start. Either way, everything an update
+# replaces (and a copy of the world) is kept in a backup folder, and an update that fails part-way is undone. Mods and
+# gun packs the server's owner added (not part of the pack) are left alone.
 set -Eeuo pipefail   # -E: the ERR trap below also covers failures inside functions
 SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd -P)
 RELEASE_DIR=$(dirname "$SCRIPT_DIR")
@@ -24,7 +25,7 @@ RELEASE_DIR=$(dirname "$SCRIPT_DIR")
 
 usage() { sed -n '2,12p' "$SCRIPT_DIR/update.sh" | sed 's/^# \{0,1\}//'; exit "$1"; }
 
-SERVER_DIR=; PHASE=fetch; CHECK=0; YES=0; WANT=; FROM=; INSTALL=0; HAVE_LOCK=0
+SERVER_DIR=; PHASE=fetch; CHECK=0; YES=0; WANT=; FROM=; INSTALL=0; HAVE_LOCK=0; AT_START=0
 while [ $# -gt 0 ]; do
   case $1 in
     --server-dir) SERVER_DIR=${2:?}; shift ;;
@@ -36,6 +37,8 @@ while [ $# -gt 0 ]; do
     --apply) PHASE=apply ;;          # internal: apply the release this copy of the script came with
     --install) INSTALL=1 ;;          # internal: first run, from install.sh
     --have-lock) HAVE_LOCK=1 ;;      # internal
+    --at-start) AT_START=1 ;;        # internal: from start.sh or the service's start, as this release's copy in
+                                     # cosmiocraft/pending: puts this waiting update in before the server starts
     -h|--help) usage 0 ;;
     *) printf 'Unknown option: %s\n\n' "$1" >&2; usage 2 ;;
   esac
@@ -57,9 +60,9 @@ if [ "$(id -u)" = 0 ]; then
 fi
 load_settings "$TOOL/settings.conf"
 
-# Under <service>-update (made by install.sh), this runs as the server's account, and stopping, starting and warning
-# the players are asked of that command, which does them as root. It reads one "stop", "start" or "say TEXT" line
-# from COSMIOCRAFT_CONTROL/request and answers with the exit status in COSMIOCRAFT_CONTROL/reply.
+# Under <service>-update (made by install.sh), this runs as the server's account, and stopping the service (for
+# --rollback) is asked of that command, which does it as root. It reads one "stop", "start" or "say TEXT" line from
+# COSMIOCRAFT_CONTROL/request and answers with the exit status in COSMIOCRAFT_CONTROL/reply.
 CONTROL=${COSMIOCRAFT_CONTROL:-}
 if [ -n "$CONTROL" ]; then
   svc=${COSMIOCRAFT_SERVICE:-the service}
@@ -81,17 +84,41 @@ server_command() {   # server_command stop|start|say [TEXT]
 read_env "$RELEASE_DIR/pack/release.env" PACK
 : "${PACK_NAME:?}" "${PACK_VERSION:?}" "${PACK_REPOSITORY:?}" "${PACK_NEOFORGE_VERSION:?}"
 
+# An update that waits for the server's next start: its release (pending/<pack name>), its checked downloads
+# (pending/files), and last pending/ready, which says it is complete.
+PENDING="$TOOL/pending"
+pending_version() { [ ! -f "$PENDING/ready" ] || sed -n 's/^version=//p' "$PENDING/ready" | head -n 1; }
+clear_pending() { rm -f "$PENDING/ready"; rm -rf "$PENDING"; }   # the ready file first: a start never takes part of it
+# Whether the system service puts a waiting update in at its start: the drop-in file install.sh makes (1.3.0 and
+# later) gives it that step.
+service_has_start_step() { systemctl show -p ExecStartPre --value "${COSMIOCRAFT_SERVICE:-}" 2>/dev/null | grep -q -- --at-start; }
+
+# At the start: only this release's copy in cosmiocraft/pending puts itself in, only once it is complete, and never
+# into a server that is already running. Whatever happens, the server starts afterwards.
+if [ "$AT_START" = 1 ]; then
+  [ -f "$PENDING/ready" ] || exit 0
+  [ "$RELEASE_DIR" = "$(cd "$PENDING/$PACK_NAME" 2>/dev/null && pwd -P)" ] ||
+    die "only the update that waits in cosmiocraft/pending goes in at the start."
+  ! server_running || die "the server is already running. The downloaded update waits for its next start."
+  PHASE=apply; YES=1
+fi
+
 # Only one update at a time. The lock is handed on when this script runs the next release's copy of itself (exec: the
 # same process, so the process id in the lock stays right). The dashboard starts, stops and backs up nothing while
 # the lock is there.
 if [ "$HAVE_LOCK" = 0 ] && ! take_lock "$TOOL/lock"; then
+  [ "$AT_START" = 0 ] || die "another update is running, so the server starts without the downloaded update."
   die "another update is running. (If one was interrupted and this message stays, remove the folder $TOOL/lock and run this again.)"
 fi
 
-WORK=$(mktemp -d "${TMPDIR:-/tmp}/cosmiocraft.XXXXXX")
+# At the start, a system service may keep /tmp read-only (ProtectSystem=strict without PrivateTmp): the work folder is
+# in the server's own cosmiocraft folder then.
+if [ "$AT_START" = 1 ]; then WORK=$(mktemp -d "$TOOL/work.XXXXXX"); else WORK=$(mktemp -d "${TMPDIR:-/tmp}/cosmiocraft.XXXXXX"); fi
 # shellcheck disable=SC2329  # run by the EXIT trap below
 cleanup() {
-  rm -rf "$WORK" "$TOOL/staging" "$TOOL/incoming"   # incoming is gone already when an update finished
+  rm -rf "$WORK" "$TOOL/staging" "$TOOL/incoming"   # incoming: the release this update came with (copied to release)
+  # A downloaded update gets one try at the start: if it didn't go in, it doesn't hold up every start after this one.
+  [ "$AT_START" = 0 ] || clear_pending
   drop_lock "$TOOL/lock"
 }
 trap cleanup EXIT
@@ -117,24 +144,19 @@ stop_server() {
   note "Stopped."
 }
 
-# Starts the server with START_COMMAND and waits for "Done (" in its log. Returns 1 if it doesn't get there.
-start_and_watch() {
-  local log="$SERVER_DIR/logs/latest.log" waited=0
-  step "Starting the server"
-  touch "$WORK/started"; sleep 1
-  server_command start || { warn "The start command failed: $CFG_START_COMMAND"; return 1; }
-  note "Waiting for it to finish starting (up to $CFG_START_TIMEOUT seconds; the first start takes longest)..."
-  while [ $waited -lt "$CFG_START_TIMEOUT" ]; do
-    sleep 5; waited=$((waited + 5))
-    if [ "$log" -nt "$WORK/started" ]; then
-      if grep -q 'Done (' "$log"; then note "Running: $(grep -o 'Done ([^)]*)' "$log" | tail -n 1)."; return 0; fi
-      grep -qE 'Missing or unsupported mandatory dependencies|Crash report saved|Failed to start the minecraft server' "$log" && break
-    fi
-    if [ $waited -ge 30 ] && can_see_server && ! server_running; then break; fi
-  done
-  warn "The server didn't finish starting. The end of its log:"
-  if [ -f "$log" ]; then grep -E '/ERROR\]|Missing or unsupported|requires |Crash report' "$log" | tail -n 15 | cut -c1-220 >&2 || true; fi
-  return 1
+# How the server is started again: the service, or start.sh.
+start_hint() { if [ -n "$CONTROL" ]; then printf 'systemctl start %s' "$svc"; else printf './start.sh'; fi; }
+
+# start.sh, for a server without a system service (the folder has update.sh from install.sh then), written only when
+# it differs; install.sh writes it for a new install.
+set_start_files() {
+  [ -z "$CONTROL" ] && [ -f "$SERVER_DIR/update.sh" ] || return 0
+  start_script "$PACK_NAME" > "$WORK/start.sh"
+  if [ -f "$SERVER_DIR/start.sh" ] && cmp -s "$WORK/start.sh" "$SERVER_DIR/start.sh"; then return 0; fi
+  if [ -f "$SERVER_DIR/start.sh" ]; then note "Updated start.sh."
+  else note "Made start.sh, which starts the server from now on (it puts a waiting update in first)."; fi
+  cat "$WORK/start.sh" > "$SERVER_DIR/start.sh.new" && chmod 755 "$SERVER_DIR/start.sh.new" &&
+    mv -f "$SERVER_DIR/start.sh.new" "$SERVER_DIR/start.sh"
 }
 
 # Puts back what the update in backup folder $1 changed, newest change first. Carries on past a step that fails, and
@@ -203,17 +225,20 @@ if [ "$PHASE" = rollback ]; then
   else
     step "Undoing the update from $from to $to ($BK)"
   fi
+  waiting=$(pending_version)
+  [ -z "$waiting" ] || note "The downloaded update to $PACK_NAME $waiting, which waits for the server's next start, is dropped as well."
   [ "$YES" = 1 ] || ask_yes_no "Put the server's files back as they were before?" y || die "nothing was changed."
+  # The files can't change under a running server, so it is stopped, and left stopped.
   running=0
   if server_running || ! can_see_server; then running=1; stop_server
   elif [ -n "$CONTROL" ]; then server_command stop >/dev/null 2>&1 || true   # one waiting to restart after a crash
   fi
+  clear_pending
   restore_backup "$BK"
   if [ "$from" = none ]; then note "Done: the server's files are as they were before the install. ./update.sh installs the pack again."
   else note "Done: the server has $from's files again."; fi
   [ ! -f "$BK/world.tar.gz" ] || note "The world as it was before is in $BK/world.tar.gz (not put back: to restore it, stop the server, rename the world folder, and unpack this in the server folder)."
-  if [ $running = 1 ] && [ -n "$CFG_START_COMMAND" ]; then start_and_watch || exit 1
-  elif [ $running = 1 ]; then note "Start the server again now."; fi
+  if [ "$from" != none ] && { [ $running = 1 ] || [ -n "$CONTROL" ]; }; then note "The server stays stopped. $(start_hint) starts it again."; fi
   exit 0
 fi
 
@@ -402,8 +427,8 @@ need_neoforge=0
 last_neoforge=$(sed -n 's/^neoforge=//p' "$TOOL/state" 2>/dev/null | head -n 1) || true
 [ -z "$last_neoforge" ] || [ "$last_neoforge" = "$PACK_NEOFORGE_VERSION" ] || need_neoforge=1
 
-note "Mods: $keep up to date, $gets to download ($(( (bytes + 1048575) / 1048576 )) MB), $removes to take out."
-[ "$pack_keep$pack_gets$pack_removes" = 000 ] || note "Gun packs: $pack_keep up to date, $pack_gets to download ($(( (pack_bytes + 1048575) / 1048576 )) MB), $pack_removes to take out."
+note "Mods: $keep up to date, $gets to add or replace ($(( (bytes + 1048575) / 1048576 )) MB), $removes to take out."
+[ "$pack_keep$pack_gets$pack_removes" = 000 ] || note "Gun packs: $pack_keep up to date, $pack_gets to add or replace ($(( (pack_bytes + 1048575) / 1048576 )) MB), $pack_removes to take out."
 [ "$mirrors" = 0 ] || note "Pack files to replace: $(paste -sd ' ' "$WORK/mirrors")"
 [ "$settings" = 0 ] || note "Settings to change: $(awk -F"$US" '{ printf "%s%s in %s", (NR > 1 ? "; " : ""), $6, $2 }' "$WORK/settings")"
 [ "$need_neoforge" = 0 ] || note "NeoForge $PACK_NEOFORGE_VERSION to install."
@@ -413,12 +438,14 @@ if [ -s "$WORK/theirs" ]; then
 fi
 
 finish_release() {  # the release that was just applied becomes the server's current one
-  if [ "$RELEASE_DIR" = "$TOOL/incoming/$PACK_NAME" ]; then
+  if [ "$RELEASE_DIR" = "$TOOL/incoming/$PACK_NAME" ] || [ "$RELEASE_DIR" = "$PENDING/$PACK_NAME" ]; then
     if [ -d "$TOOL/release" ]; then
       if [ -n "${BK:-}" ]; then printf 'release=yes\n' >> "$BK/manifest"; mv "$TOOL/release" "$BK/release"
       else rm -rf "$TOOL/release"; fi
     fi
-    mv "$RELEASE_DIR" "$TOOL/release"; rmdir "$TOOL/incoming" 2>/dev/null || true
+    # A copy: this script runs from there, and some systems can't move a folder with an open file in it. The one in
+    # incoming or pending goes at the end.
+    cp -Rp "$RELEASE_DIR" "$TOOL/release"
   fi
   { printf 'version=%s\nneoforge=%s\n' "$PACK_VERSION" "$PACK_NEOFORGE_VERSION"
     sed 's/^/mod=/' "$WORK/new"; sed 's/^/packfile=/' "$WORK/new-packs"; cat "$WORK/setting-state"; } > "$TOOL/state.new"
@@ -439,7 +466,7 @@ stamp_motd() {
 }
 
 if [ "$gets$removes$pack_gets$pack_removes$mirrors$settings$need_neoforge" = 0000000 ]; then
-  if [ "$CHECK" = 0 ]; then finish_release; stamp_motd; fi
+  if [ "$CHECK" = 0 ]; then finish_release; stamp_motd; clear_pending; set_start_files; fi
   note "Nothing to change: the server already matches $PACK_NAME $PACK_VERSION."
   exit 0
 fi
@@ -448,81 +475,91 @@ if [ "$CHECK" = 1 ]; then
   sed 's/^/   - /' "$WORK/remove"
   cut -f1,2 "$WORK/get-packs" | tr '\t' '/' | sed 's/^/   + /'
   sed 's/^/   - /' "$WORK/remove-packs"
+  waiting=$(pending_version)
+  [ -z "$waiting" ] || note "$PACK_NAME $waiting is downloaded already, and goes in at the server's next start."
   note "Check only: nothing was changed."
   exit 0
 fi
 
-# running: the server was running before the update, so it is stopped first and started again afterwards. When this
-# machine can't show which programs are running, the server is taken to be running.
-running=0; if server_running || ! can_see_server; then running=1; fi
+# The server is never stopped for an update. While it runs, the update waits for its next start; at the start itself,
+# at the install, and while the server is stopped, it goes in now. When this machine can't show which programs are
+# running, the server is taken to be running.
+later=0
+if [ "$AT_START" = 0 ] && [ "$INSTALL" = 0 ] && { server_running || ! can_see_server; }; then later=1; fi
+if [ $later = 1 ] && [ -n "$CONTROL" ] && ! service_has_start_step; then
+  die "the service $svc is running, and it has no step yet that puts an update in at its start (the installer of
+   $PACK_NAME 1.3.0 and later adds it). Nothing was changed. To update it now: stop the service
+   (systemctl stop $svc), run this again, run the installer of the new release once as root
+   (bash $TOOL/release/server/install.sh), and start the service."
+fi
 if [ "$YES" = 0 ] && [ "$INSTALL" = 0 ]; then
-  if [ $running = 0 ]; then question="Update the server now?"
-  elif [ -n "$CFG_START_COMMAND" ]; then question="This stops the server, updates it, and starts it again. Go ahead?"
-  else question="This stops the server and updates it; you start it again afterwards. Go ahead?"; fi
+  if [ $later = 1 ]; then question="The server is running: download the update now, to go in at the server's next start?"
+  else question="Update the server now?"; fi
   ask_yes_no "$question" y || die "nothing was changed."
 fi
 
-# Every download is checked before the server is touched.
-rm -rf "$TOOL/staging"; mkdir -p "$TOOL/staging"
+# Every file is downloaded and checked before anything changes: into pending/next for an update that waits (it becomes
+# pending/files once complete), or into staging for one that goes in now. What an earlier download left in
+# pending/files is used when it is the right file.
+if [ $later = 1 ]; then DL="$PENDING/next"; rm -f "$PENDING/ready"; else DL="$TOOL/staging"; fi
+rm -rf "$DL"; mkdir -p "$DL"
+# get_file URL NAME 256|512 HEX LABEL: puts a file this update needs in $DL/NAME.
+get_file() {
+  local earlier="$PENDING/files/$2"
+  if [ -f "$earlier" ] && [ "$(sha "$3" "$earlier")" = "$4" ]; then mv -f "$earlier" "$DL/$2"; return 0; fi
+  note "$5"
+  fetch_checked "$1" "$DL/$2" "$3" "$4"
+}
+# missing < NAMES: how many of these paths under pending/files aren't there yet, which is what is left to download.
+missing() {
+  local n=0 name
+  while IFS= read -r name; do [ -f "$PENDING/files/$name" ] || n=$((n + 1)); done
+  printf '%s' "$n"
+}
 if [ "$gets" != 0 ]; then
-  if [ "$gets" = 1 ]; then step "Downloading 1 mod"; else step "Downloading $gets mods"; fi
+  m=$(cut -f1 "$WORK/get" | missing)
+  if [ "$m" = 1 ]; then step "Downloading 1 mod"; elif [ "$m" != 0 ]; then step "Downloading $m mods"; fi
   n=0
   while IFS=$'\t' read -r file sha512 size url name; do
-    n=$((n + 1)); note "[$n/$gets] $name"
-    fetch_checked "$url" "$TOOL/staging/$file" 512 "$sha512"
+    n=$((n + 1)); get_file "$url" "$file" 512 "$sha512" "[$n/$gets] $name"
   done < "$WORK/get"
 fi
 if [ "$pack_gets" != 0 ]; then
-  if [ "$pack_gets" = 1 ]; then step "Downloading 1 gun pack"; else step "Downloading $pack_gets gun packs"; fi
+  m=$(cut -f1,2 "$WORK/get-packs" | tr '\t' '/' | missing)
+  if [ "$m" = 1 ]; then step "Downloading 1 gun pack"; elif [ "$m" != 0 ]; then step "Downloading $m gun packs"; fi
   n=0
   while IFS=$'\t' read -r folder file sha512 size url name; do
-    n=$((n + 1)); note "[$n/$pack_gets] $name"
-    mkdir -p "$TOOL/staging/$folder"
-    fetch_checked "$url" "$TOOL/staging/$folder/$file" 512 "$sha512"
+    n=$((n + 1)); mkdir -p "$DL/$folder"
+    get_file "$url" "$folder/$file" 512 "$sha512" "[$n/$pack_gets] $name"
   done < "$WORK/get-packs"
 fi
 if [ "$need_neoforge" = 1 ]; then
   JAVA=$(find_java "${PACK_SERVER_JAVA:-21}") || die "NeoForge needs Java ${PACK_SERVER_JAVA:-21} or newer, and none was found. Install it (Eclipse Temurin from adoptium.net, for example) and run this again."
   allowed_url "$PACK_NEOFORGE_INSTALLER_URL" || die "this release downloads NeoForge from a site the pack doesn't use: $PACK_NEOFORGE_INSTALLER_URL"
-  note "NeoForge $PACK_NEOFORGE_VERSION installer"
-  fetch_checked "$PACK_NEOFORGE_INSTALLER_URL" "$TOOL/staging/neoforge-installer.jar" 256 "$PACK_NEOFORGE_INSTALLER_SHA256"
+  get_file "$PACK_NEOFORGE_INSTALLER_URL" neoforge-installer.jar 256 "$PACK_NEOFORGE_INSTALLER_SHA256" "NeoForge $PACK_NEOFORGE_VERSION installer"
 fi
 
-# The downloads can take a while: look again at whether the server is running.
-if [ $running = 0 ] && server_running; then
-  running=1
-  if [ "$YES" = 0 ]; then ask_yes_no "The server has been started since. Stop it and update it?" y || die "nothing was changed."; fi
-elif [ $running = 1 ] && can_see_server && ! server_running; then
-  running=0
-fi
-
-# Stopped part-way through stopping the server (Ctrl+C, or a failure) before anything was changed: start it again.
-# shellcheck disable=SC2329  # run by the trap below
-aborted() {
-  trap - ERR INT TERM HUP; set +e
-  if [ "$running" = 1 ] && [ -n "$CFG_START_COMMAND" ] && can_see_server && ! server_running; then
-    warn "The update was stopped before it changed anything. Starting the server again."
-    start_and_watch
+if [ $later = 1 ]; then
+  if [ "$RELEASE_DIR" != "$PENDING/$PACK_NAME" ]; then rm -rf "${PENDING:?}/$PACK_NAME"; cp -Rp "$RELEASE_DIR" "$PENDING/$PACK_NAME"; fi
+  rm -rf "$PENDING/files"; mv "$DL" "$PENDING/files"
+  printf 'version=%s\nfrom=%s\nsince=%s\n' "$PACK_VERSION" "$OLD_VERSION" "$(date '+%Y-%m-%d %H:%M:%S')" > "$PENDING/ready"
+  set_start_files
+  step "Ready for the next start"
+  note "$PACK_NAME $PACK_VERSION is downloaded and checked, and the server keeps running. The update goes in at the"
+  if [ -n "$CONTROL" ]; then
+    note "service's next start, before the game starts: systemctl restart $svc, or the dashboard's restart."
+  else
+    note "server's next start with ./start.sh, before the game starts."
+    case $CFG_START_COMMAND in ''|*start.sh*) ;;
+      *) warn "START_COMMAND in settings.conf doesn't run start.sh, so a start with it doesn't put the update in." ;;
+    esac
   fi
-  die "the update was stopped. Nothing was changed."
-}
-
-if [ $running = 1 ]; then
-  trap aborted ERR INT TERM HUP
-  if [ -n "$CFG_CONSOLE_COMMAND" ] && [ "$CFG_WARN_SECONDS" -gt 0 ]; then
-    if server_command say "The server restarts in $CFG_WARN_SECONDS seconds for an update." >/dev/null; then
-      note "Warned the players; waiting $CFG_WARN_SECONDS seconds."
-      sleep "$CFG_WARN_SECONDS"
-    elif [ -n "$CONTROL" ]; then
-      warn "Couldn't warn the players through the server console."
-    else
-      warn "Couldn't warn the players: the console command failed (CONSOLE_COMMAND in settings.conf)."
-    fi
-  fi
-  stop_server
-elif [ -n "$CONTROL" ]; then
-  server_command stop >/dev/null 2>&1 || true   # a service waiting to restart after a crash stays stopped
+  exit 0
 fi
+# Whatever waited in pending/files is in staging now, and the update that waited is this one or one this replaces. At
+# the start, this release itself is still in pending: it moves to cosmiocraft/release once the update is in.
+if [ "$AT_START" = 1 ]; then rm -f "$PENDING/ready"; else clear_pending; fi
+[ -z "$CONTROL" ] || server_command stop >/dev/null 2>&1 || true   # a service waiting to restart after a crash stays stopped
 
 STAMP=$(date +%Y-%m-%d_%H-%M-%S)
 BK="$CFG_BACKUP_DIR/cosmiocraft-$STAMP"
@@ -537,7 +574,7 @@ failed() {
   trap - ERR INT TERM HUP; set +e
   warn "The update stopped part-way. Putting the old files back."
   restore_backup "$BK"
-  if [ "$running" = 1 ] && [ -n "$CFG_START_COMMAND" ]; then start_and_watch; fi
+  [ "$AT_START" = 0 ] || warn "The update to $PACK_NAME $PACK_VERSION didn't go in. The server starts with the files it had; the updater downloads the update again."
   die "the update didn't finish, and was undone. What it replaced is in $BK."
 }
 trap failed ERR INT TERM HUP
@@ -556,7 +593,7 @@ if [ "$need_neoforge" = 1 ]; then
     else printf 'created=%s\n' "$f" >> "$BK/manifest"; fi
   done
   note "Installing NeoForge $PACK_NEOFORGE_VERSION (a minute or two)..."
-  if ! (cd "$TOOL/staging" && "$JAVA" -jar neoforge-installer.jar --installServer "$SERVER_DIR" > neoforge.log 2>&1); then
+  if ! (cd "$TOOL/staging" && "$JAVA" -Djava.io.tmpdir="$WORK" -jar neoforge-installer.jar --installServer "$SERVER_DIR" > neoforge.log 2>&1); then
     tail -n 20 "$TOOL/staging/neoforge.log" >&2; false
   fi
   [ ! -f "$BK/files/user_jvm_args.txt" ] || cp -p "$BK/files/user_jvm_args.txt" "$SERVER_DIR/user_jvm_args.txt"
@@ -607,28 +644,17 @@ stamp_motd
 finish_release
 trap - ERR INT TERM HUP
 
-if [ "$running" = 0 ]; then
-  prune_backups
-  [ "$INSTALL" = 1 ] || note "Done. The server wasn't running, so it wasn't started."
-  exit 0
+set_start_files
+prune_backups
+if [ "$AT_START" = 1 ]; then
+  note "Done: $PACK_NAME $PACK_VERSION is in; what it replaced is in $BK. The server starts now."
+  note "If the server doesn't start, an update with --rollback puts the previous files back."
+elif [ "$INSTALL" = 0 ]; then
+  note "Done: $PACK_NAME $PACK_VERSION; what it replaced is in $BK. The server wasn't running, and $(start_hint) starts it."
+  note "If the server doesn't start, an update with --rollback puts the previous files back."
+  if [ -n "$CONTROL" ] && ! service_has_start_step; then
+    note "The service has no step yet that puts an update in at its start: the installer of this release adds it, once,"
+    note "as root: bash $TOOL/release/server/install.sh"
+  fi
 fi
-if [ -z "$CFG_START_COMMAND" ]; then
-  prune_backups
-  note "Done. Start the server now (./run.sh, or however you usually start it)."
-  note "If it won't start, ./update.sh --rollback puts the old files back."
-  exit 0
-fi
-if start_and_watch; then
-  prune_backups
-  server_command say "Updated to $PACK_NAME $PACK_VERSION." >/dev/null 2>&1 || true
-  note "Done: $PACK_NAME $PACK_VERSION. What was replaced is in $BK."
-  exit 0
-fi
-warn "Putting the previous files back."
-GIVE_UP="The new files are still in place: once it has stopped, an update with --rollback puts the old ones back."
-# A service is always stopped: after a crash, it would start again by itself while the files are put back.
-if [ -n "$CONTROL" ] || server_running || ! can_see_server; then stop_server; fi
-restore_backup "$BK"
-if start_and_watch; then warn "The previous version is running again."
-else warn "The previous version didn't start either. Look at logs/latest.log."; fi
-die "the update to $PACK_VERSION didn't start, so it was undone. Its backup folder is $BK."
+exit 0

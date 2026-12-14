@@ -39,4 +39,10 @@ if (-not $command) { $command = @('run') }
 # A cap on its memory: without one, Java may take up to a quarter of the machine's memory, which belongs to the game.
 # The dashboard keeps two months of the logbook and the newest few thousand log lines; 256 MB holds that with room.
 $list = @('-Xmx256m', '-jar', (ConvertTo-Argument $copy)) + @($command | ForEach-Object { ConvertTo-Argument $_ }) + @('--server', (ConvertTo-Argument $ServerDir))
-exit (Invoke-Program $java ($list -join ' ') $work)
+$code = Invoke-Program $java ($list -join ' ') $work
+# 75: a new release of the pack went in while the dashboard ran (an update at the server's start), and that release's
+# dashboard takes over.
+if ($code -eq 75) {
+    exit (Invoke-PowerShellFile (Join-Path $ServerDir 'cosmiocraft\release\server\dashboard.ps1') (@('-ServerDir', $ServerDir) + $command))
+}
+exit $code

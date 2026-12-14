@@ -209,6 +209,9 @@ export async function show(main, ctx) {
       case 'update':
         add('warn', L.update(n.latest, n.installed), '', words(L.updateDetail('{0}'), code(n.command)));
         break;
+      case 'update-ready':
+        add('warn', L.updateReady(n.pending), '', L.updateReadyDetail(n.installed));
+        break;
       case 'rcon':
         add('bad', L.rcon, '', words(L.rconDetail('{0}'), code(n.command)));
         break;

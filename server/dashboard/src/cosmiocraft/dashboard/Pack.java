@@ -40,6 +40,19 @@ public final class Pack {
         }
     }
 
+    /** The release an update downloaded while the server ran, which goes in at the server's next start; or null. */
+    String pending() {
+        try {
+            Path ready = server.resolve("cosmiocraft").resolve("pending").resolve("ready");
+            for (String line : Files.readAllLines(ready, StandardCharsets.UTF_8)) {
+                if (line.startsWith("version=")) return line.substring(8).strip();
+            }
+        } catch (IOException ignored) {
+            // none waits
+        }
+        return null;
+    }
+
     String installed() {
         try {
             for (String line : Files.readAllLines(server.resolve("cosmiocraft").resolve("state"), StandardCharsets.UTF_8)) {
@@ -56,6 +69,8 @@ public final class Pack {
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("name", Json.string(release.getOrDefault("name", "CosmioCraft")));
         m.put("installed", installed());
+        String pending = pending();
+        if (pending != null) m.put("pending", pending);
         m.put("minecraft", Json.string(release.get("minecraft")));
         m.put("neoforge", Json.string(Json.object(release.get("neoforge")).get("version")));
         String repo = Json.string(release.get("repository"));

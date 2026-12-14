@@ -2,7 +2,7 @@
 Installs or updates a CosmioCraft server on Windows: the same job install.sh and update.sh do on Linux and macOS.
 
 In the server folder, update.bat runs this:
-  update.bat                    update to the newest release (asks before it stops the server)
+  update.bat                    update to the newest release (while the server runs: at its next start)
   update.bat -Check             show what an update would change, and change nothing
   update.bat -Version 1.2.0     update, or go back, to that release
   update.bat -Yes               don't ask anything
@@ -12,11 +12,11 @@ A new server, from the unzipped release folder:
   powershell -ExecutionPolicy Bypass -File server\update.ps1 -Install [-ServerDir <folder>]
 Settings: <server folder>\cosmiocraft\settings.conf, which explains each one.
 
-An update downloads the release and every changed mod and gun pack and checks each file's checksum, warns the
-players, stops the server, keeps everything it replaces (and a copy of the world) in a backup folder, and puts the new
-files in. When it can start the server itself, it starts it and watches its log; if the server doesn't start, it puts
-the old files back and starts it again. Mods and gun packs the server's owner added (not part of the pack) are left
-alone.
+An update never stops or starts the server. It downloads the release and every changed mod and gun pack and checks
+each file's checksum. When the server is stopped, it puts the new files in right away. When the server is running, the
+files wait in cosmiocraft\pending, and start.bat puts them in at the server's next start, before the game starts. Either
+way, everything an update replaces (and a copy of the world) is kept in a backup folder, and an update that fails
+part-way is undone. Mods and gun packs the server's owner added (not part of the pack) are left alone.
 #>
 [CmdletBinding()]
 param(
@@ -30,8 +30,10 @@ param(
     [switch]$Help,
     [switch]$Apply,        # internal: apply the release this copy of the script came with
     [switch]$HaveLock,     # internal
-    [switch]$StartAfter    # internal: start the server afterwards even if it wasn't running (run.bat in its own window
-                           # when START_COMMAND is empty)
+    [switch]$StartAfter,   # internal: start the server afterwards (start.bat in its own window when START_COMMAND is
+                           # empty)
+    [switch]$AtStart       # internal: from start.bat, as this release's copy in cosmiocraft\pending: puts this waiting
+                           # update in before the server starts
 )
 $ReleaseDir = Split-Path -Parent $PSScriptRoot
 . (Join-Path $PSScriptRoot 'Common.ps1')
@@ -95,8 +97,9 @@ function Invoke-Setting([string]$Command) {
     return (Invoke-Program (Join-Path $env:SystemRoot 'System32\cmd.exe') "/c $Command" $ServerDir) -eq 0
 }
 
-# How update.bat starts the server when it does so by itself: run.bat, in a window of its own.
-function Get-StartCommand { "start `"$PackName server`" /D `"$ServerDir`" run.bat nogui" }
+# How the server is started: start.bat, in a window of its own. (The installer of 1.2.1 and earlier wrote this with
+# run.bat; Set-StartFiles changes that one.)
+function Get-StartCommand { "start `"$PackName server`" /D `"$ServerDir`" start.bat nogui" }
 
 # Returns $false if the server is still running after 10 minutes.
 function Stop-Server {
@@ -143,11 +146,6 @@ function Start-AndWatch {
             Select-Object -Last 15 | ForEach-Object { Write-Host "     $($_.Substring(0, [Math]::Min(220, $_.Length)))" }
     }
     return $false
-}
-
-function Send-Console([string]$Line) {
-    if (-not $Cfg.CONSOLE_COMMAND) { return $false }
-    return Invoke-Setting "$($Cfg.CONSOLE_COMMAND) $Line"
 }
 
 # True when both folders hold the same files with the same contents.
@@ -247,6 +245,82 @@ function Remove-OldBackups {
     for ($i = 0; $i -lt $others.Count - ($Cfg.KEEP_BACKUPS - 1); $i++) {
         try { Remove-Item -LiteralPath $others[$i].FullName -Recurse -Force -ErrorAction Stop }
         catch { Write-Warn "Couldn't remove the old backup $($others[$i].FullName): $($_.Exception.Message)" }
+    }
+}
+
+# ---------------------------------------------------------------- an update that waits for the server's next start
+# While the server runs, an update downloads and checks everything into cosmiocraft\pending: its release (pending\<pack
+# name>), its files (pending\files), and last pending\ready, which says it is complete. start.bat runs that release's
+# copy of this script with -AtStart before the game starts.
+
+function Test-SamePath([string]$A, [string]$B) { [IO.Path]::GetFullPath($A).TrimEnd('\') -eq [IO.Path]::GetFullPath($B).TrimEnd('\') }
+
+# The version that waits in cosmiocraft\pending, or $null.
+function Get-PendingVersion {
+    $ready = Join-Path $pending 'ready'
+    if (-not (Test-Path -LiteralPath $ready)) { return $null }
+    if ((Read-Text $ready) -match '(?m)^version=([^\r\n]+)') { return $Matches[1].Trim() }
+    return '?'
+}
+
+# Drops the update that waits (its ready file first, so that a start never takes part of it).
+function Clear-Pending {
+    if (-not (Test-Path -LiteralPath $pending)) { return }
+    Remove-Item -LiteralPath (Join-Path $pending 'ready') -Force -ErrorAction SilentlyContinue
+    Remove-Item -LiteralPath $pending -Recurse -Force -ErrorAction SilentlyContinue
+}
+
+# Puts a file this update needs in $Dest: the copy an earlier download left in pending\files when it is the right file,
+# otherwise a new download, checked (shown as $Label). $Name is its path under pending\files.
+function Get-UpdateFile([string]$Url, [string]$Name, [string]$Dest, [string]$Hash, [string]$Algorithm, [string]$Label) {
+    $earlier = Join-Path $pendingFiles $Name
+    if ((Test-Path -LiteralPath $earlier) -and (Test-FileHash $earlier $Hash $Algorithm)) {
+        Move-Item -LiteralPath $earlier -Destination $Dest -Force
+        return
+    }
+    Write-Note $Label
+    Get-CheckedFile $Url $Dest $Hash $Algorithm
+}
+# How many of these paths under pending\files aren't there yet: what is left to download.
+function Get-MissingCount([string[]]$Names) { @($Names | Where-Object { $_ -and -not (Test-Path -LiteralPath (Join-Path $pendingFiles $_)) }).Count }
+
+# start.bat starts the server in its own window, and first puts in an update that waits for that start. It is written
+# only when it differs, and as one block, which cmd.exe reads whole before it runs it: the update at start can rewrite
+# the file while it runs. START_COMMAND as the installer of 1.2.1 and earlier wrote it (with run.bat) now runs start.bat.
+function Set-StartFiles {
+    $text = (@(
+        '@echo off',
+        "rem Starts this $PackName server in this window; typing stop in it stops the server. An update that update.bat",
+        'rem downloaded while the server was running goes in first. Settings: cosmiocraft\settings.conf',
+        '(',
+        "  title $PackName server",
+        '  if exist "%~dp0cosmiocraft\pending\ready" (',
+        "    title $PackName server ^(updater^)",
+        "    powershell.exe -NoProfile -ExecutionPolicy Bypass -File `"%~dp0cosmiocraft\pending\$PackName\server\update.ps1`" -ServerDir `"%~dp0.`" -AtStart",
+        "    title $PackName server",
+        '  )',
+        '  call "%~dp0run.bat" %*',
+        '  exit /b',
+        ')') -join "`r`n") + "`r`n"
+    $bat = Join-Path $ServerDir 'start.bat'
+    $had = Test-Path -LiteralPath $bat
+    if (-not $had -or (Read-Text $bat) -cne $text) {
+        Write-Text $bat $text
+        if ($had) { Write-Note 'Updated start.bat.' } else { Write-Note 'Made start.bat, which starts the server from now on (it puts a waiting update in first).' }
+    }
+    $settings = Join-Path $Tool 'settings.conf'
+    if (-not (Test-Path -LiteralPath $settings)) { return }
+    $old = "start `"$PackName server`" /D `"$ServerDir`" run.bat nogui"
+    $f = Read-Lines $settings
+    $changed = $false
+    for ($i = 0; $i -lt $f.Lines.Count; $i++) {
+        $l = $f.Lines[$i].Trim()
+        if ($l.StartsWith('START_COMMAND=') -and $l.Substring(14).Trim() -eq $old) { $f.Lines[$i] = "START_COMMAND=$(Get-StartCommand)"; $changed = $true }
+    }
+    if ($changed) {
+        Save-Lines $settings $f
+        $Cfg.START_COMMAND = Get-StartCommand
+        Write-Note 'settings.conf: START_COMMAND now runs start.bat instead of run.bat.'
     }
 }
 
@@ -644,10 +718,8 @@ function Install-Server {
     }
 
     Write-Step 'Starting and stopping'
-    Write-Note 'The server runs in its own window (run.bat); type stop there to stop it. update.bat asks you to stop it'
-    Write-Note 'before an update. It can start it again by itself afterwards.'
-    $autoStart = $false
-    if (-not $resume) { $autoStart = Read-YesNo 'Let update.bat start the server again after an update?' $true }
+    Write-Note 'The server runs in its own window, started with start.bat; typing stop there stops it. update.bat never'
+    Write-Note 'stops it: an update downloaded while the server runs goes in at its next start.'
     $startNow = Read-YesNo 'Start the server when the install is done? (The first start makes the world: a few minutes.)' $true
 
     $dashboard = $false
@@ -687,16 +759,16 @@ function Install-Server {
     }
     if (-not $resume) {
         $settings = @(
-            "# Settings for update.bat, which keeps this $PackName server up to date. One NAME=value per line.",
+            "# Settings for update.bat, which keeps this $PackName server up to date, and for the dashboard. One NAME=value",
+            '# per line.',
             '',
-            '# How update.bat stops and starts the server (Windows commands, run in the server folder). Empty STOP_COMMAND:',
-            '# it asks you to stop the server and waits. Empty START_COMMAND: it tells you to start it again yourself.',
+            '# How the dashboard (and update.bat -Rollback) stops and starts the server: Windows commands, run in the server',
+            '# folder. Empty STOP_COMMAND: the console''s own stop. START_COMMAND runs start.bat, which puts in an update',
+            '# downloaded while the server was running before the game starts. Empty START_COMMAND: nothing starts it.',
             'STOP_COMMAND=',
-            "START_COMMAND=$(if ($autoStart) { Get-StartCommand })",
+            "START_COMMAND=$(Get-StartCommand)",
             '',
-            '# A command that sends one line to the server console, used to warn players before a restart, and how many',
-            '# seconds to wait after the warning. Empty: no warning.',
-            'CONSOLE_COMMAND=',
+            '# How many seconds the dashboard warns the players before it stops or restarts the server. 0: no warning.',
             'WARN_SECONDS=60',
             '',
             '# Where backups go (a folder inside the server folder, or a full path), how many updates'' backups to keep, and',
@@ -705,7 +777,7 @@ function Install-Server {
             'KEEP_BACKUPS=3',
             'BACKUP_WORLD=yes',
             '',
-            '# How long to wait for the server to finish starting after an update, in seconds.',
+            '# How long to wait for the server to finish starting when the install starts it, in seconds.',
             'START_TIMEOUT=900')
         Write-Text (Join-Path $Tool 'settings.conf') (($settings -join "`r`n") + "`r`n")
     }
@@ -751,7 +823,7 @@ function Install-Server {
 
     Write-Step 'Installed'
     Write-Note "Server folder: $ServerDir"
-    Write-Note 'Start it:      run.bat in that folder (stop it by typing stop in its window)'
+    Write-Note 'Start it:      start.bat in that folder (stop it by typing stop in its window)'
     Write-Note 'Update it:     update.bat in that folder'
     Write-Note 'Make yourself an operator: type op <your name> in the server window.'
     if ($whitelist) { Write-Note 'Whitelist:     on. Let players in by typing in the server window: whitelist add <name>' }
@@ -775,17 +847,32 @@ $Tool = Join-Path $ServerDir 'cosmiocraft'
 if (-not (Test-Path -LiteralPath $Tool)) { Stop-Script "$ServerDir has no cosmiocraft folder. Install the server first." }
 $Cfg = Read-Settings (Join-Path $Tool 'settings.conf')
 if ($StartAfter -and -not $Cfg.START_COMMAND) { $Cfg.START_COMMAND = Get-StartCommand }
+$staging = Join-Path $Tool 'staging'
+$incoming = Join-Path $Tool 'incoming'
+$pending = Join-Path $Tool 'pending'
+$pendingFiles = Join-Path $pending 'files'
+
+# At the start (from start.bat): only this release's copy in cosmiocraft\pending puts itself in, only once it is
+# complete, and never into a server that is already running. Whatever happens, the server starts afterwards.
+if ($AtStart) {
+    if (-not (Test-Path -LiteralPath (Join-Path $pending 'ready'))) { exit 0 }
+    if (-not (Test-SamePath $ReleaseDir (Join-Path $pending $PackName))) { Stop-Script 'Only the update that waits in cosmiocraft\pending goes in at the start.' }
+    if (Test-ServerRunning) { Stop-Script 'The server is already running. The downloaded update waits for its next start.' }
+    $Yes = $true
+}
 
 # Only one update at a time. The copy of this script from the next release runs with -HaveLock while this one waits for
 # it, so the process id in the lock stays right. The dashboard starts, stops and backs up nothing while it is there.
 $lock = Join-Path $Tool 'lock'
 if (-not $HaveLock -and -not (Enter-UpdateLock $lock)) {
+    if ($AtStart) { Stop-Script 'Another update is running, so the server starts without the downloaded update.' }
     Stop-Script "Another update is running. (If one was interrupted and this message stays, delete the folder $lock and run this again.)"
 }
+# The window says what runs in it while this does; its own title comes back at the end.
+$windowTitle = $null
+try { $windowTitle = $Host.UI.RawUI.WindowTitle; $Host.UI.RawUI.WindowTitle = "$PackName server (updater)" } catch { $windowTitle = $null }
 $work = Join-Path $env:TEMP ('cosmiocraft-' + [Guid]::NewGuid().ToString('N').Substring(0, 8))
 New-Item -ItemType Directory -Path $work | Out-Null
-$staging = Join-Path $Tool 'staging'
-$incoming = Join-Path $Tool 'incoming'
 $code = 0
 try { do {
 
@@ -810,23 +897,26 @@ if ($Rollback) {
         Write-Step "Undoing the update from $fromV to $toV ($bk)"
         $q = "Put the server's files back as they were before that update?"
     }
+    $waiting = Get-PendingVersion
+    if ($waiting) { Write-Note "The downloaded update to $PackName $waiting, which waits for the server's next start, is dropped as well." }
     if (-not $Yes -and -not (Read-YesNo $q $true)) { Stop-Script 'Nothing was changed.' }
+    # The files can't change under a running server, so it is stopped, and left stopped.
     $running = Test-ServerRunning
     if ($running -and -not (Stop-Server)) { Stop-Script 'The server is still running after 10 minutes. Nothing was changed.' }
+    Clear-Pending
     Restore-Backup $bk
     if ($isInstall) { Write-Note 'Done: what the install put in is taken out. update.bat puts the pack back in.' }
     else { Write-Note "Done: the server has $fromV's files again." }
     foreach ($w in 'world.tar.gz', 'world.zip') {
         if (Test-Path -LiteralPath (Join-Path $bk $w)) { Write-Note "The world as it was before that update is in $bk\$w (not put back: to restore it, stop the server, rename the world folder, and unpack this in the server folder)." }
     }
-    if ($running -and $Cfg.START_COMMAND) { if (-not (Start-AndWatch)) { $code = 1 } }
-    elseif ($running) { Write-Note 'Start the server again now.' }
+    if ($running -and -not $isInstall) { Write-Note 'The server stays stopped. start.bat starts it again.' }
     break
 }
 
 # ---------------------------------------------------------------- fetch: get the release to apply
 
-if (-not $Apply) {
+if (-not $Apply -and -not $AtStart) {
     $file = $From
     if (-not $file) {
         $info = Get-PackRelease $Release.repository $PackName $Version
@@ -946,8 +1036,8 @@ $settingRecords = @($found.Records) + @($other.Records); $settingChanges = @($fo
 $argsFile = Join-Path $ServerDir "libraries\net\neoforged\neoforge\$($NeoForge.version)\win_args.txt"
 $needNeoForge = (-not (Test-Path -LiteralPath $argsFile)) -or ($oldNeoForge -and $oldNeoForge -ne $NeoForge.version)
 
-Write-Note ("Mods: {0} up to date, {1} to download ({2} MB), {3} to take out." -f $keep, $get.Count, [math]::Ceiling($bytes / 1MB), $remove.Count)
-if ($packKeep + $getPacks.Count + $removePacks.Count) { Write-Note ("Gun packs: {0} up to date, {1} to download ({2} MB), {3} to take out." -f $packKeep, $getPacks.Count, [math]::Ceiling($packBytes / 1MB), $removePacks.Count) }
+Write-Note ("Mods: {0} up to date, {1} to add or replace ({2} MB), {3} to take out." -f $keep, $get.Count, [math]::Ceiling($bytes / 1MB), $remove.Count)
+if ($packKeep + $getPacks.Count + $removePacks.Count) { Write-Note ("Gun packs: {0} up to date, {1} to add or replace ({2} MB), {3} to take out." -f $packKeep, $getPacks.Count, [math]::Ceiling($packBytes / 1MB), $removePacks.Count) }
 if ($mirrors.Count) { Write-Note "Pack files to replace: $($mirrors -join ', ')" }
 if ($settingChanges.Count) { Write-Note ('Settings to change: ' + (@($settingChanges | ForEach-Object { "$($_.Name) in $($_.File)" }) -join '; ')) }
 if ($needNeoForge) { Write-Note "NeoForge $($NeoForge.version) to install." }
@@ -957,7 +1047,7 @@ $SavedFiles = @{}   # files already copied into this update's backup
 function Add-Manifest([string]$Line) { Add-Content -LiteralPath (Join-Path $bk 'manifest') -Value $Line -Encoding ASCII }
 function Complete-Release {   # the release that was just applied becomes the server's current one
     $current = Join-Path $Tool 'release'
-    if ($ReleaseDir -eq (Join-Path $incoming $PackName)) {
+    if ((Test-SamePath $ReleaseDir (Join-Path $incoming $PackName)) -or (Test-SamePath $ReleaseDir (Join-Path $pending $PackName))) {
         if (Test-Path -LiteralPath $current) {
             if ($bk) {
                 $removeLater = Move-Folder $current (Join-Path $bk 'release') -KeepSource
@@ -999,7 +1089,7 @@ function Set-MotdVersion {
 }
 
 if (-not ($get.Count + $remove.Count + $getPacks.Count + $removePacks.Count + $mirrors.Count + $settingChanges.Count) -and -not $needNeoForge) {
-    if (-not $Check) { Complete-Release; Set-MotdVersion }
+    if (-not $Check) { Complete-Release; Set-MotdVersion; Clear-Pending; Set-StartFiles }
     Write-Note "Nothing to change: the server already matches $PackName $($Release.version)."
     break
 }
@@ -1008,60 +1098,75 @@ if ($Check) {
     $remove | ForEach-Object { Write-Note "- $_" }
     $getPacks | ForEach-Object { Write-Note "+ $($_.Path)" }
     $removePacks | ForEach-Object { Write-Note "- $_" }
+    $waiting = Get-PendingVersion
+    if ($waiting) { Write-Note "$PackName $waiting is downloaded already, and goes in at the server's next start." }
     Write-Note 'Check only: nothing was changed.'
     break
 }
 
-$running = Test-ServerRunning
+# The server is never stopped for an update. While it runs, the update waits for its next start; at the start itself,
+# at the install, and while the server is stopped, it goes in now.
+$later = (-not $AtStart) -and (-not $Install) -and (Test-ServerRunning)
 if (-not $Yes) {
-    $q = if (-not $running) { 'Update the server now?' }
-        elseif ($Cfg.START_COMMAND) { 'This stops the server, updates it, and starts it again. Go ahead?' }
-        else { 'This stops the server and updates it; you start it again afterwards. Go ahead?' }
+    $q = if ($later) { "The server is running: download the update now, to go in at the server's next start?" } else { 'Update the server now?' }
     if (-not (Read-YesNo $q $true)) { Stop-Script 'Nothing was changed.' }
 }
 
-if (Test-Path -LiteralPath $staging) { Remove-Item -LiteralPath $staging -Recurse -Force }
-New-Item -ItemType Directory -Path $staging | Out-Null
+# Every file is downloaded and checked before anything changes: into pending\next for an update that waits (it becomes
+# pending\files once complete), or into staging for one that goes in now. What an earlier download left in pending\files
+# is used when it is the right file.
+$dl = if ($later) { Join-Path $pending 'next' } else { $staging }
+if ($later) { Remove-Item -LiteralPath (Join-Path $pending 'ready') -Force -ErrorAction SilentlyContinue }   # complete again at the end
+if (Test-Path -LiteralPath $dl) { Remove-Item -LiteralPath $dl -Recurse -Force }
+New-Item -ItemType Directory -Force -Path $dl | Out-Null
 if ($get.Count) {
-    Write-Step "Downloading $($get.Count) mod$(if ($get.Count -ne 1) { 's' })"
+    $missing = Get-MissingCount @($get | ForEach-Object { $_.File })
+    if ($missing) { Write-Step "Downloading $missing mod$(if ($missing -ne 1) { 's' })" }
     $n = 0
-    foreach ($m in $get) { $n++; Write-Note "[$n/$($get.Count)] $($m.Name)"; Get-CheckedFile $m.Url (Join-Path $staging $m.File) $m.Sha512 'SHA512' }
+    foreach ($m in $get) { $n++; Get-UpdateFile $m.Url $m.File (Join-Path $dl $m.File) $m.Sha512 'SHA512' "[$n/$($get.Count)] $($m.Name)" }
 }
 if ($getPacks.Count) {
-    Write-Step "Downloading $($getPacks.Count) gun pack$(if ($getPacks.Count -ne 1) { 's' })"
+    $missing = Get-MissingCount @($getPacks | ForEach-Object { "$($_.Folder)\$($_.File)" })
+    if ($missing) { Write-Step "Downloading $missing gun pack$(if ($missing -ne 1) { 's' })" }
     $n = 0
     foreach ($m in $getPacks) {
-        $n++; Write-Note "[$n/$($getPacks.Count)] $($m.Name)"
-        New-Item -ItemType Directory -Force -Path (Join-Path $staging $m.Folder) | Out-Null
-        Get-CheckedFile $m.Url (Join-Path $staging "$($m.Folder)\$($m.File)") $m.Sha512 'SHA512'
+        $n++
+        New-Item -ItemType Directory -Force -Path (Join-Path $dl $m.Folder) | Out-Null
+        Get-UpdateFile $m.Url "$($m.Folder)\$($m.File)" (Join-Path $dl "$($m.Folder)\$($m.File)") $m.Sha512 'SHA512' "[$n/$($getPacks.Count)] $($m.Name)"
     }
 }
 $java = $null
 if ($needNeoForge) {
     $java = Find-Java ([int]$Release.server_java) ''
     if (-not $java) { Stop-Script "NeoForge needs Java $($Release.server_java) or newer, and none was found. Install it (Eclipse Temurin from adoptium.net, for example) and run this again." }
-    Write-Note "NeoForge $($NeoForge.version) installer"
-    Get-CheckedFile $NeoForge.installer_url (Join-Path $staging 'neoforge-installer.jar') $NeoForge.installer_sha256 'SHA256'
+    Get-UpdateFile $NeoForge.installer_url 'neoforge-installer.jar' (Join-Path $dl 'neoforge-installer.jar') $NeoForge.installer_sha256 'SHA256' "NeoForge $($NeoForge.version) installer"
 }
 
-# The server may have been started (or stopped) while this asked and downloaded.
-$nowRunning = Test-ServerRunning
-if ($nowRunning -and -not $running) {
-    Write-Note 'The server was started in the meantime.'
-    if (-not $Yes -and -not (Read-YesNo 'Stop it for the update?' $true)) { Stop-Script 'Nothing was changed.' }
-}
-$running = $nowRunning
-if ($running) {
-    if ($Cfg.CONSOLE_COMMAND -and $Cfg.WARN_SECONDS -gt 0) {
-        if (Send-Console "say The server restarts in $($Cfg.WARN_SECONDS) seconds for an update.") {
-            Write-Note "Warned the players; waiting $($Cfg.WARN_SECONDS) seconds."; Start-Sleep -Seconds $Cfg.WARN_SECONDS
-        } else { Write-Warn "Couldn't send the warning to the server console (CONSOLE_COMMAND)." }
+if ($later) {
+    $copy = Join-Path $pending $PackName
+    if (-not (Test-SamePath $ReleaseDir $copy)) {
+        if (Test-Path -LiteralPath $copy) { Remove-Item -LiteralPath $copy -Recurse -Force }
+        Copy-Item -LiteralPath $ReleaseDir -Destination $copy -Recurse
     }
-    if (-not (Stop-Server)) { Stop-Script 'The server is still running after 10 minutes. Nothing was changed.' }
+    if (Test-Path -LiteralPath $pendingFiles) { Remove-Item -LiteralPath $pendingFiles -Recurse -Force }
+    Move-Item -LiteralPath $dl -Destination $pendingFiles
+    Write-Text (Join-Path $pending 'ready') "version=$($Release.version)`nfrom=$oldVersion`nsince=$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')`n"
+    Set-StartFiles
+    Write-Step 'Ready for the next start'
+    Write-Note "$PackName $($Release.version) is downloaded and checked, and the server keeps running. The update goes in when"
+    Write-Note 'start.bat next starts the server, before the game starts. The dashboard starts and restarts it with start.bat.'
+    if ($Cfg.START_COMMAND -and $Cfg.START_COMMAND -notmatch 'start\.bat') {
+        Write-Warn "START_COMMAND in settings.conf doesn't run start.bat, so a start with it doesn't put the update in."
+    }
+    break
 }
+# Whatever waited in pending\files is in staging now, and the update that waited is this one or one this replaces. At
+# the start, this release itself is still in pending: it moves to cosmiocraft\release once the update is in.
+if ($AtStart) { Remove-Item -LiteralPath (Join-Path $pending 'ready') -Force -ErrorAction SilentlyContinue }
+else { Clear-Pending }
 
-# From here the server is stopped. If something fails before any of its files change, the backup folder is removed and
-# the server started again; once something has changed, everything is put back from the backup.
+# The server is stopped. If something fails before any of its files change, the backup folder is removed; once
+# something has changed, everything is put back from the backup.
 $bk = Join-Path $Cfg.BACKUP_DIR "cosmiocraft-$(Get-Stamp)"
 while (Test-Path -LiteralPath $bk) { Start-Sleep -Seconds 1; $bk = Join-Path $Cfg.BACKUP_DIR "cosmiocraft-$(Get-Stamp)" }
 $touched = $false; $applied = $false
@@ -1154,35 +1259,26 @@ try {
             Write-Warn "Something went wrong before any of the server's files changed."
             Remove-Item -LiteralPath $bk -Recurse -Force -ErrorAction SilentlyContinue
         }
-        if ($running -and $Cfg.START_COMMAND) { $null = Start-AndWatch }
-        elseif ($running) { Write-Warn 'Start the server again now (run.bat).' }
+        if ($AtStart) { Write-Warn "The update to $PackName $($Release.version) didn't go in. The server starts with the files it had; update.bat downloads the update again." }
     }
 }
 
-if (-not $running -and -not $StartAfter) {
-    if (-not $Install) { Write-Note "Done. The server wasn't running, so it wasn't started." }
-    Remove-OldBackups
+Set-StartFiles
+Remove-OldBackups
+if ($AtStart) {
+    Write-Note "Done: $PackName $($Release.version) is in; what it replaced is in $bk. The server starts now."
+    Write-Note "If the server doesn't start, update.bat -Rollback puts the previous files back."
     break
 }
-if (-not $Cfg.START_COMMAND) {
-    Write-Note 'Done. Start the server now (run.bat).'
-    Write-Note "If it won't start, update.bat -Rollback puts the old files back."
-    Remove-OldBackups
+if ($StartAfter) {
+    if (-not (Start-AndWatch)) { Write-Warn "Its window and logs\latest.log say why."; $code = 1 }
     break
 }
-if (Start-AndWatch) {
-    $null = Send-Console "say Updated to $PackName $($Release.version)."
-    Write-Note "Done: $PackName $($Release.version). What was replaced is in $bk."
-    Remove-OldBackups
-    break
+if (-not $Install) {
+    Write-Note "Done: $PackName $($Release.version); what it replaced is in $bk. The server wasn't running, and start.bat starts it."
+    Write-Note "If the server doesn't start, update.bat -Rollback puts the previous files back."
 }
-Write-Warn 'Putting the previous files back.'
-if ((Test-ServerRunning) -and -not (Stop-Server)) {
-    Stop-Script "The server is still running after 10 minutes, so the update to $($Release.version) wasn't undone. Stop it, then run update.bat -Rollback."
-}
-Restore-Backup $bk
-if (Start-AndWatch) { Write-Warn 'The previous version is running again.' } else { Write-Warn "The previous version didn't start either. Look at logs\latest.log." }
-Stop-Script "The update to $($Release.version) didn't start, so it was undone. Its backup folder is $bk."
+break
 
 } while ($false) } catch {
     Write-Host ''
@@ -1192,6 +1288,9 @@ Stop-Script "The update to $($Release.version) didn't start, so it was undone. I
     Remove-Item -LiteralPath $work -Recurse -Force -ErrorAction SilentlyContinue
     Remove-Item -LiteralPath $staging -Recurse -Force -ErrorAction SilentlyContinue
     if (Test-Path -LiteralPath $incoming) { Remove-Item -LiteralPath $incoming -Recurse -Force -ErrorAction SilentlyContinue }
+    # A downloaded update gets one try at the start: if it didn't go in, it doesn't hold up every start after this one.
+    if ($AtStart) { Clear-Pending }
     if (-not $HaveLock) { Exit-UpdateLock $lock }
+    if ($null -ne $windowTitle) { try { $Host.UI.RawUI.WindowTitle = $windowTitle } catch { } }
 }
 exit $code

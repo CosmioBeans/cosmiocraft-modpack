@@ -145,8 +145,9 @@ if [ $EXISTING = 1 ]; then
   fi
 elif [ "$(id -u)" = 0 ] && [ -d /run/systemd/system ] && command -v systemctl >/dev/null 2>&1; then
   step "Starting and stopping"
-  note "As a system service the server starts with the machine, restarts after a crash and runs as its own account,"
-  note "and updates stop and start it by themselves. Without one, you start it yourself with ./run.sh."
+  note "As a system service the server starts with the machine, restarts after a crash and runs as its own account."
+  note "Without one, it is started by hand with ./start.sh. Either way, an update downloaded while the server runs"
+  note "goes in at its next start."
   if ask_yes_no "Set it up as a system service?" y; then
     while :; do
       SERVICE=$(ask "Name for the service:" "$LOWER")
@@ -229,8 +230,10 @@ if [ "$(property "$SERVER_DIR/server.properties" enable-rcon)" = true ] &&
 if [ $EXISTING = 1 ]; then
   step "Ready"
   note "Folder:    $SERVER_DIR ($PACK_NAME $PACK_VERSION)"
-  if [ -n "$SERVICE" ]; then note "Updates:   $SBIN/$SERVICE-update, brought up to date"
-  else note "Updates:   update.sh in the server folder, brought up to date"; fi
+  if [ -n "$SERVICE" ]; then
+    note "Updates:   $SBIN/$SERVICE-update, brought up to date, and the service's start step, which puts in an"
+    note "           update downloaded while the server runs (/etc/systemd/system/$SERVICE.service.d)"
+  else note "Updates:   update.sh and start.sh in the server folder, brought up to date"; fi
   as=$([ -z "$SERVICE" ] || printf ', as the service %s' "$SERVICE-dashboard")
   if [ $DASHBOARD = 0 ]; then note "Dashboard: not set up"
   elif [ $DASH_NEW = 1 ]; then note "Dashboard: set up on port $DASH_PORT$as"
@@ -244,7 +247,7 @@ else
   [ "$WHITELIST" = no ] || note "Whitelist: on"
   if [ $NEW_SERVICE = 1 ]; then note "Service:  $SERVICE, running as $RUN_USER$([ $MAKE_USER = 0 ] || printf ' (new account)')"
   elif [ -n "$SERVICE" ]; then note "Service:  $SERVICE (already there), running as $RUN_USER"
-  else note "Starting: by hand (./run.sh)"; fi
+  else note "Starting: by hand (./start.sh)"; fi
   [ -z "$SERVICE" ] || note "Updates:  $SBIN/$SERVICE-update, as root (the update itself runs as $RUN_USER)"
   [ $DASHBOARD = 0 ] || note "Dashboard: on port $DASH_PORT$([ -z "$SERVICE" ] || printf ', as the service %s' "$SERVICE-dashboard")"
   ask_yes_no "Install now?" y || die "nothing was changed."
@@ -325,19 +328,20 @@ fi
 
 [ $EXISTING = 1 ] || [ ! -f "$TOOL/settings.conf" ] || note "Kept the settings from the earlier install: $TOOL/settings.conf"
 [ -f "$TOOL/settings.conf" ] || {
-  printf '# Settings for the updater, which keeps this %s server up to date. One NAME=value per line.\n\n' "$PACK_NAME"
+  printf '# Settings for the updater, which keeps this %s server up to date, and for the dashboard. One NAME=value\n' "$PACK_NAME"
+  printf '# per line.\n\n'
   if [ -n "$SERVICE" ]; then
-    printf '# The system service is stopped, started and warned by %s, so the next three stay empty.\n' "$SBIN/$SERVICE-update"
+    printf '# The system service %s is stopped and started with systemctl, so these two stay empty.\n' "$SERVICE"
   else
-    printf '# How the updater stops and starts the server. Empty: it asks you to stop it, and tells you when to start it.\n'
+    printf '# How the dashboard (and ./update.sh --rollback) stops and starts the server. Empty STOP_COMMAND: the\n'
+    printf "# console's own stop. A START_COMMAND runs ./start.sh, which puts in an update downloaded while the server\n"
+    printf '# was running before the game starts. Empty START_COMMAND: nothing starts it.\n'
   fi
   cat <<'EOF'
 STOP_COMMAND=
 START_COMMAND=
 
-# A command that sends one line to the server console, used to warn players before a restart, and how many
-# seconds to wait after the warning. Empty: no warning.
-CONSOLE_COMMAND=
+# How many seconds the dashboard warns the players before it stops or restarts the server. 0: no warning.
 WARN_SECONDS=60
 
 # Where backups go (a folder inside the server folder, or a full path), how many updates' backups to keep, and
@@ -345,9 +349,6 @@ WARN_SECONDS=60
 BACKUP_DIR=cosmiocraft/backups
 KEEP_BACKUPS=3
 BACKUP_WORLD=yes
-
-# How long to wait for the server to finish starting after an update, in seconds.
-START_TIMEOUT=900
 EOF
 } | write_file "$TOOL/settings.conf"
 load_settings "$TOOL/settings.conf"   # for BACKUP_DIR
@@ -433,7 +434,8 @@ if [ -n "$SERVICE" ]; then
     cat <<'EOF'
 # Run it as root, with update.sh's options: --check, --rollback, --version X, --yes, --help.
 # The update itself runs as the server's account, never as root, since that account can change the updater's files
-# in the server folder. This script only stops and starts the service, and warns the players, when it's asked to.
+# in the server folder. This script only stops the service (for --rollback) when the update asks it to. An update
+# downloaded while the server runs goes in at the service's next start (its drop-in file cosmiocraft-update.conf).
 EOF
     printf 'service=%q\nuser=%q\ndir=%q\nconsole=%q\n' "$SERVICE" "$RUN_USER" "$SERVER_DIR" "$SBIN/$SERVICE-console"
     cat <<'EOF'
@@ -471,6 +473,22 @@ fi
 exit $status
 EOF
   } | put_root "$SBIN/$SERVICE-update" 755
+
+  # The service's start step: an update downloaded while the server was running goes in before the game starts. It
+  # runs as the service's account, in its working folder (the server folder). An update that doesn't go in is undone,
+  # and the game starts all the same (the "-": its failure doesn't stop the start). A drop-in file, so the service's
+  # own unit file stays as it is.
+  mkdir -p "/etc/systemd/system/$SERVICE.service.d"
+  {
+    printf "# Made by %s's install.sh: an update that %s downloaded while the server was running goes in at the\n" "$PACK_NAME" "$SERVICE-update"
+    printf "# service's next start, before the game starts.\n"
+    printf '[Service]\n'
+    printf "ExecStartPre=-/bin/sh -c '[ ! -f cosmiocraft/pending/ready ] || exec bash cosmiocraft/pending/%s/server/update.sh --server-dir . --at-start'\n" "$PACK_NAME"
+    printf '# The update, with a copy of the world first, takes longer than a start on its own.\n'
+    printf 'TimeoutStartSec=30min\n'
+    case $CFG_BACKUP_DIR in "$SERVER_DIR"|"$SERVER_DIR"/*) ;; *) printf 'ReadWritePaths=-"%s"\n' "$CFG_BACKUP_DIR" ;; esac
+  } | put_root "/etc/systemd/system/$SERVICE.service.d/cosmiocraft-update.conf" 644
+  [ "$CHANGED" = 0 ] || systemctl daemon-reload
 fi
 
 if [ $EXISTING = 0 ]; then
@@ -509,8 +527,10 @@ WorkingDirectory=$TOOL/dashboard
 ExecStart="$JAVA" -Xmx256m -jar "$jar" run --server "$SERVER_DIR"
 Restart=on-failure
 RestartSec=10
-# Java ends with 143 when systemd stops it: a normal stop, not a failure.
-SuccessExitStatus=0 143
+# Java ends with 143 when systemd stops it: a normal stop, not a failure. The dashboard ends with 75 when a new release
+# of the pack went in while it ran (an update at the server's start): it starts again, with the new release's jar.
+SuccessExitStatus=0 143 75
+RestartForceExitStatus=75
 NoNewPrivileges=true
 PrivateTmp=true
 PrivateDevices=true
@@ -568,8 +588,10 @@ exec bash "$here/cosmiocraft/release/server/dashboard.sh" --server-dir "$here" "
 EOF
 fi
 
-# The updater, for a server without a service. Made last, so a folder with an update.sh has a finished install.
+# start.sh and the updater, for a server without a service. update.sh is made last, so a folder with an update.sh has
+# a finished install.
 if [ -z "$SERVICE" ]; then
+  start_script "$PACK_NAME" | put_owned "$SERVER_DIR/start.sh" 755
   put_owned "$SERVER_DIR/update.sh" 755 <<'EOF'
 #!/bin/sh
 # Updates this server to the newest release of the pack. ./update.sh --help lists the options.
@@ -599,7 +621,7 @@ elif [ -n "$SERVICE" ]; then
 else
   step "Installed"
   note "Server folder: $SERVER_DIR"
-  note "Start it:      cd \"$SERVER_DIR\" && ./run.sh nogui      (stop it by typing stop)"
+  note "Start it:      cd \"$SERVER_DIR\" && ./start.sh nogui      (stop it by typing stop)"
   note "The first start makes the world, which takes a few minutes."
   note "Update it:     $SERVER_DIR/update.sh"
 fi

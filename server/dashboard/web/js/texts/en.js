@@ -192,6 +192,10 @@ export default {
     update: (latest, installed) => `CosmioCraft ${latest} is available (installed: ${installed})`,
     updateDetail: (command) =>
       `Update the server with ${command}; players then update in the CosmioCraft app. Release notes are on the Health page.`,
+    updateReady: (version) => `CosmioCraft ${version} is downloaded and goes in at the server's next start`,
+    updateReadyDetail: (installed) => installed
+      ? `The server runs ${installed} until then. The update goes in before the game starts.`
+      : 'The update goes in before the game starts.',
     rcon: 'RCON is disabled',
     rconDetail: (command) =>
       `The console and player actions use RCON. On the server, in the server folder, run ${command}, then restart the server.`,
@@ -789,6 +793,7 @@ export default {
     neoforge: (version) => `NeoForge ${version}`,
     available: (version, ago) => `${version} is available${ago ? `, released ${ago}` : ''}.`,
     updateHow: (command) => `Update the server with ${command}; players then update in the CosmioCraft app.`,
+    pending: (version) => `${version} is downloaded and goes in at the server's next start, before the game starts.`,
     notes: 'Release notes',
     upToDate: 'Up to date.',
     checkFailed: (problem) => `Update check failed: ${problem}`,

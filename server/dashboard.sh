@@ -28,4 +28,9 @@ cd "$SERVER_DIR/cosmiocraft/dashboard"
 [ $# -gt 0 ] || set -- run
 # A cap on its memory: without one, Java may take up to a quarter of the machine's memory, which belongs to the game.
 # The dashboard keeps two months of the logbook and the newest few thousand log lines; 256 MB holds that with room.
-exec "$JAVA" -Xmx256m -jar "$SCRIPT_DIR/dashboard.jar" "$@" --server "$SERVER_DIR"
+status=0
+"$JAVA" -Xmx256m -jar "$SCRIPT_DIR/dashboard.jar" "$@" --server "$SERVER_DIR" || status=$?
+# 75: a new release of the pack went in while the dashboard ran (an update at the server's start), and that release's
+# dashboard takes over.
+[ "$status" = 75 ] || exit "$status"
+exec bash "$SERVER_DIR/cosmiocraft/release/server/dashboard.sh" --server-dir "$SERVER_DIR" "$@"

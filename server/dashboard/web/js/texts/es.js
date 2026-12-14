@@ -203,6 +203,10 @@ export default {
     update: (latest, installed) => `Está disponible CosmioCraft ${latest} (versión instalada: ${installed})`,
     updateDetail: (command) =>
       `Actualizar el servidor con ${command}; después, cada jugador actualiza el pack en la aplicación CosmioCraft. Las notas de la versión están en la página Estado.`,
+    updateReady: (version) => `CosmioCraft ${version} está descargada y se instala en el próximo inicio del servidor`,
+    updateReadyDetail: (installed) => installed
+      ? `Hasta entonces, el servidor sigue con ${installed}. La actualización se instala antes de que arranque el juego.`
+      : 'La actualización se instala antes de que arranque el juego.',
     rcon: 'RCON está desactivado',
     rconDetail: (command) =>
       `La consola y las acciones sobre jugadores usan RCON. En el servidor, en la carpeta del servidor: ejecutar ${command} y después reiniciar el servidor.`,
@@ -812,6 +816,8 @@ export default {
     available: (version, ago) => `Está disponible la versión ${version}${ago ? `, publicada ${ago}` : ''}.`,
     updateHow: (command) =>
       `Actualizar el servidor con ${command}; después, cada jugador actualiza el pack en la aplicación CosmioCraft.`,
+    pending: (version) =>
+      `La versión ${version} ya está descargada y se instala en el próximo inicio del servidor, antes de que arranque el juego.`,
     notes: 'Notas de la versión',
     upToDate: 'Actualizado.',
     checkFailed: (problem) => `Falló la búsqueda de actualizaciones: ${problem}`,
