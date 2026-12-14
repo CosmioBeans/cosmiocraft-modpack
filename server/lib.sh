@@ -281,6 +281,7 @@ toml_set() {
 # (app/src/core/game/json-config.ts and lines-config.ts). Only the value's text changes, or one member or line is
 # added; the rest of the file stays as written. A name that is there twice means its last copy. The names of a JSON
 # path are plain ASCII without quotes or backslashes (tools/build-release.py checks), passed joined by tabs.
+# shellcheck disable=SC2016  # an awk program: its $ expressions are awk's, not the shell's
 JSON_AWK='
 function fail(code) { exit code }
 function ch(i) { return substr(t, i, 1) }
