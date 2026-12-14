@@ -176,6 +176,7 @@ code {
 
 .side-name {
   font: 600 24px/1.1 var(--font-display);
+  font-variant-ligatures: none;
   overflow-wrap: anywhere;
 }
 
@@ -290,6 +291,7 @@ code {
 
 .page-title {
   font: 600 34px/1.1 var(--font-display);
+  font-variant-ligatures: none;
 }
 
 .page-meta {
@@ -1479,6 +1481,7 @@ details[open] summary {
 
 .world-name {
   font: 600 24px/1.2 var(--font-display);
+  font-variant-ligatures: none;
   overflow-wrap: anywhere;
 }
 

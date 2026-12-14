@@ -34,6 +34,7 @@ every stop and restart counts down in each player's language.
   its English chat warning.
 - A stop or restart called off on the dashboard's page, or by a command, has ended when the answer comes, so the
   next start, stop or restart is not refused as one in progress.
+- The dashboard's titles no longer draw "fi" as one letter, as the app's don't.
 - CosmioCraft server tools 0.2.0.
 - The server updater is part of the dashboard's program (`dashboard.jar`): one updater for Linux, macOS and Windows
   in place of two scripts. `update.sh`, `update.bat`, `<service>-update` and the start step find Java and run it,

@@ -18,6 +18,13 @@ Versions of the CosmioCraft app (tags `app-vX.Y.Z`). The pack's own versions are
   loaded.
 - The installed app's Electron can't be run as a plain Node.js, takes no NODE_OPTIONS or debugger arguments, and
   loads the app only from its app.asar (Electron's fuses, set when the installer is built).
+- On a short window, such as a laptop's with display scaling, the sidebar shows every page and the versions without
+  scrolling, and Pack guide, Screenshots, Controls and Performance's sessions fit the window, with only their lists
+  scrolling. Home keeps the server's panel beside the pack down to a window 1000 px wide.
+- Page titles no longer draw "fi" as one letter ("Configuración" read as "ConAguración"). A chart's scale sits at its
+  right, the top value level with the top line, instead of under it like a time axis. A status that wraps keeps its
+  square on the first line. Text in a script the app's typeface lacks, such as Cyrillic, is no heavier than the rest.
+- Pack guide's "Mod page" buttons name their mod to screen readers.
 
 ## [0.5.0] - 2026-12-13
 

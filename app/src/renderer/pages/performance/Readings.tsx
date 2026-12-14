@@ -24,6 +24,7 @@ interface Series {
   /** The chart's top: 100 for percentages, a whole number of GB for memory. */
   max: number;
   show: (value: number) => string;
+  /** The scale's labels: zero, then the chart's top. */
   axis: [string, string];
   /** The part the check named: its line is drawn in amber. */
   limit: boolean;
@@ -175,7 +176,7 @@ function ReadingRow({ series }: { series: Series }) {
         <span className={styles.figures}>{figures}</span>
       </div>
       {read && (
-        <div>
+        <div className={styles.plot}>
           <Chart
             values={series.values}
             max={series.max}
@@ -184,8 +185,8 @@ function ReadingRow({ series }: { series: Series }) {
             onPoint={setAt}
           />
           <div className={styles.axis} aria-hidden="true">
-            <span>{series.axis[0]}</span>
             <span>{series.axis[1]}</span>
+            <span>{series.axis[0]}</span>
           </div>
         </div>
       )}

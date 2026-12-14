@@ -6,7 +6,15 @@
   gap: 56px 64px;
 }
 
-@media (max-width: 1099px) {
+/* A laptop window (about 1000 to 1200 px) keeps the server beside the pack, in a narrower column. */
+@media (max-width: 1199px) {
+  .home {
+    grid-template-columns: minmax(0, 1fr) minmax(260px, 320px);
+    column-gap: 40px;
+  }
+}
+
+@media (max-width: 999px) {
   .home {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -20,6 +28,7 @@
 
 .title {
   font: 600 var(--size-hero)/1 var(--font-display);
+  font-variant-ligatures: none;
 }
 
 .pending {
@@ -91,9 +100,14 @@
 
 .note {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   gap: 10px;
   margin-top: 16px;
+}
+
+/* The square sits on the first line, as in design/Status, when a note wraps. */
+.note > span:first-child {
+  transform: translateY(-1px);
 }
 
 .actions {

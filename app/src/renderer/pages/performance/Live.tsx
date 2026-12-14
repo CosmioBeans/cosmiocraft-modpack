@@ -125,11 +125,11 @@ function LivePanel({ lines, withoutMod }: { lines: LiveLine[]; withoutMod: boole
             <span>{t.performance.frameRate}</span>
             <span className={styles.figures}>{frames}</span>
           </div>
-          <div>
+          <div className={styles.plot}>
             <Chart values={values} max={top} limit={false} at={at} onPoint={setAt} />
             <div className={styles.axis} aria-hidden="true">
-              <span>{t.performance.fps('0')}</span>
               <span>{t.performance.fps(String(top))}</span>
+              <span>{t.performance.fps('0')}</span>
             </div>
           </div>
         </div>

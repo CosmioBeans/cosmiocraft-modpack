@@ -213,7 +213,8 @@
   text-align: right;
 }
 
-@media (max-width: 899px), (max-height: 599px) {
+/* The same sizes as a fitting page's (design/Page.module.css). */
+@media (max-width: 899px), (max-height: 519px) {
   .columns {
     flex: none;
   }

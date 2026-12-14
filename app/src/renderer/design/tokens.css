@@ -51,6 +51,8 @@
   --disabled: #33302a;
   --disabled-edge: #2a2824;
 
+  /* The pixel face's fi and fl ligatures read as other letters (Configuración as ConAguración): every rule that
+     uses it sets font-variant-ligatures: none, which a font shorthand would otherwise reset. */
   --font-display: 'Pixelify Sans', monospace;
   --font-body: 'Atkinson Hyperlegible Next', 'Segoe UI', sans-serif;
   --font-mono: 'Atkinson Hyperlegible Mono', Consolas, monospace;

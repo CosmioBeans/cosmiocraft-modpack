@@ -376,12 +376,21 @@
   vector-effect: non-scaling-stroke;
 }
 
+/* A chart with its scale at the right: the top value level with the top line, zero level with the bottom one. */
+.plot {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+}
+
 .axis {
   display: flex;
+  flex-direction: column;
   justify-content: space-between;
-  margin-top: 4px;
+  height: 64px;
   color: var(--text-3);
   font: 500 var(--size-small)/1 var(--font-mono);
+  text-align: right;
 }
 
 .save {

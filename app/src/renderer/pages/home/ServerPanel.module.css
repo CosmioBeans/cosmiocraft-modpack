@@ -3,7 +3,7 @@
 }
 
 /* Below the pack on a narrow window, it keeps a panel's width instead of the page's. */
-@media (max-width: 1099px) {
+@media (max-width: 999px) {
   .server {
     max-width: 420px;
   }
@@ -53,10 +53,15 @@
 
 .status {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   gap: 10px;
   font-size: var(--size-large);
   font-weight: 600;
+}
+
+/* The square sits on the first line, as in design/Status, when a longer status wraps. */
+.status > span:first-child {
+  transform: translateY(-1px);
 }
 
 /* The names a server shares: a list with a line between names, inside the server's panel. */

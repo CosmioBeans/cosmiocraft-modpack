@@ -3,13 +3,17 @@
   flex-direction: column;
 }
 
-/* A page that fits the window: its growing panel takes the height left. Below these sizes the page scrolls. */
+/*
+ * A page that fits the window: its growing panel takes the height left. It still fits at the window's smallest
+ * size (about 560 px of page height on Windows), which a laptop with display scaling often has. Below these sizes,
+ * reached by zooming in, the page scrolls.
+ */
 .fit {
   height: 100%;
-  min-height: 520px;
+  min-height: 440px;
 }
 
-@media (max-width: 899px), (max-height: 599px) {
+@media (max-width: 899px), (max-height: 519px) {
   .fit {
     height: auto;
   }
@@ -17,6 +21,7 @@
 
 .title {
   font: 600 var(--size-title)/1.05 var(--font-display);
+  font-variant-ligatures: none;
 }
 
 .aside {

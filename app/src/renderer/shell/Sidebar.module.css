@@ -16,6 +16,7 @@
 
 .wordmark {
   font: 600 var(--size-heading)/1 var(--font-display);
+  font-variant-ligatures: none;
 }
 
 .nav {
@@ -67,6 +68,26 @@
   margin-top: auto;
 }
 
+/*
+ * On a short window the sidebar keeps every page and the versions in view without scrolling: smaller gaps and
+ * page rows, still well above the size a pointer needs.
+ */
+@media (max-height: 720px) {
+  .sidebar {
+    gap: 24px;
+    padding-top: 20px;
+    padding-bottom: 16px;
+  }
+
+  .navItem {
+    min-height: 32px;
+  }
+
+  .foot {
+    gap: 6px;
+  }
+}
+
 .version {
   color: var(--text-3);
   font: 500 var(--size-note)/1.4 var(--font-mono);
@@ -79,7 +100,7 @@
   align-items: flex-start;
   gap: 4px;
   color: var(--text);
-  font: 500 var(--size-note)/1.4 var(--font-body);
+  font: 400 var(--size-note)/1.4 var(--font-body);
 }
 
 /* A line about the app's update that needs nothing from the player. */

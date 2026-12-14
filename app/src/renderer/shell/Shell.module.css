@@ -21,6 +21,14 @@
   overscroll-behavior: contain;
 }
 
+/* On a short window the space above and below the page goes to the page's lists instead. */
+@media (max-height: 720px) {
+  .main {
+    padding-top: 32px;
+    padding-bottom: 24px;
+  }
+}
+
 /* A heading the focus moves to when its page opens is not a control: no ring around it. */
 .main h1:focus,
 .main:focus {
@@ -66,4 +74,5 @@
 
 .brokenTitle {
   font: 600 var(--size-title)/1.05 var(--font-display);
+  font-variant-ligatures: none;
 }

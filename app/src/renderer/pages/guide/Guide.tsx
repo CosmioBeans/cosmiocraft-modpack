@@ -1,4 +1,4 @@
-import { useDeferredValue, useMemo, useState } from 'react';
+import { useDeferredValue, useId, useMemo, useState } from 'react';
 import styles from './Guide.module.css';
 import { getGuide, openModPage } from '../../api.ts';
 import { useAppData } from '../../AppData.ts';
@@ -169,10 +169,14 @@ function ModRow({ mod }: { mod: GuideMod }) {
   const t = useTexts();
   const { language } = useAppData();
   const about = aboutLine(mod, language);
+  // Every row's button reads "Mod page": the mod's name tells a screen reader which one.
+  const nameId = useId();
   return (
     <li className={styles.row}>
       <div className={styles.rowText}>
-        <span className={styles.rowLabel}>{mod.name}</span>
+        <span id={nameId} className={styles.rowLabel}>
+          {mod.name}
+        </span>
         {about.text !== '' && (
           <span className={styles.rowDetail} lang={about.lang}>
             {about.text}
@@ -193,6 +197,7 @@ function ModRow({ mod }: { mod: GuideMod }) {
         <button
           type="button"
           className={styles.pageLink}
+          aria-describedby={nameId}
           onClick={() => {
             void openModPage(mod.slug);
           }}
