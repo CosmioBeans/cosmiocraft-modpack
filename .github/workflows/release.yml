@@ -68,7 +68,7 @@ jobs:
               "\`SHA256SUMS\` holds their checksums."
           } >> dist/release-notes.md
 
-      # --latest: the server updaters ask for /releases/latest, which must always be the newest pack
+      # --latest: the server updater asks for /releases/latest, which must always be the newest pack
       # release, never an app release (app-release.yml).
       - name: Publish
         env:

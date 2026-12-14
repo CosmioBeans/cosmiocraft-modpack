@@ -1,7 +1,7 @@
 // Reads and sets one "key<separator>value" line in a mod's plain config file: BadOptimizations' .txt ("key: value"),
 // Iris' .properties ("key=value"), Xaero's .cfg ("key = value"). The key starts its line (after any indent) and is
 // followed by "=" or ":"; comment lines never match, and the last matching line counts. Everything else stays as it
-// is. The server updaters (server/lib.sh, server/update.ps1) edit these files the same way.
+// is. The server updater (ConfigEdit.java in server/dashboard) edits these files the same way.
 
 function escapeRegExp(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

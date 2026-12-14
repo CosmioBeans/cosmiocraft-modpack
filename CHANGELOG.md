@@ -30,6 +30,15 @@ every stop and restart counts down in each player's language.
 - A stop or restart called off on the dashboard's page, or by a command, has ended when the answer comes, so the
   next start, stop or restart is not refused as one in progress.
 - CosmioCraft server tools 0.2.0.
+- The server updater is part of the dashboard's program (`dashboard.jar`): one updater for Linux, macOS and Windows
+  in place of two scripts. `update.sh`, `update.bat`, `<service>-update` and the start step find Java and run it,
+  with the same options as before, and the files in `cosmiocraft/` keep their form, so an update to this release
+  and a rollback from it work as before.
+- Whether the server runs is decided the same way on every system: the world's `session.lock` is held, or a Java
+  program works in the server folder, or, on Windows, the game's log is open. Before, Windows looked only at the
+  lock, and Linux and macOS only at the programs.
+- Linux and macOS servers no longer need curl or wget, `sha256sum` or `shasum`, or diff: Java downloads and checks
+  the files. A download is tried three times, and a mod's file name is checked the same way on every system.
 
 ## [1.4.0] - 2026-12-14
 

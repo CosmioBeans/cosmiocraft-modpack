@@ -94,6 +94,7 @@ public final class Tests {
             ServerTests.all(root, Tests::test);
             ModTests.all(root, Tests::test);
             CommandTests.all(root, Tests::test);
+            UpdateTests.all(root, Tests::test);
         } finally {
             remove(root);
         }

@@ -1,7 +1,7 @@
 // Reads and sets one value in a mod's JSON config file, found by the member names that lead to it ("path"). Only that
 // value's text changes, or one member is added: everything else stays exactly as written, numbers such as 0.0 and
 // the spacing included, so the mod reads its own file back unchanged. A name that is there twice means its last
-// copy, as JSON readers do. The server updaters (server/lib.sh, server/update.ps1) edit JSON settings the same way.
+// copy, as JSON readers do. The server updater (ConfigEdit.java in server/dashboard) edits JSON settings the same way.
 
 export class JsonConfigError extends Error {}
 

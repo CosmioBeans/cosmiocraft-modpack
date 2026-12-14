@@ -22,8 +22,8 @@ Both archives hold one folder, <Name>/:
 
     README.txt, LICENSE.txt
     server/     install.sh, update.sh, lib.sh (Linux and macOS) and update.ps1, Common.ps1 (Windows), and
-                dashboard.jar, the server's web dashboard (built by tools/build-dashboard.py; a dev build without a
-                JDK leaves it out)
+                dashboard.jar, the server's web dashboard and its updater (built by tools/build-dashboard.py; a
+                dev build without a JDK leaves it out, and can't update a server)
     pack/       mods.json, keybinds.json, settings.json, server.properties, and, made here:
                 release.json / release.env   name, version, repository, Minecraft, NeoForge and Java versions
                 crash-rules.json             pack/crash-rules.toml, for the app's Help page (checked by

@@ -91,7 +91,7 @@ jobs:
           EOF
           cat notes.md
 
-      # --latest=false: /releases/latest must stay the newest pack release (the server updaters use it).
+      # --latest=false: /releases/latest must stay the newest pack release (the server updater uses it).
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}

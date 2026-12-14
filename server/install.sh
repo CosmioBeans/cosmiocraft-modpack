@@ -23,8 +23,7 @@ LOWER=$(printf '%s' "$PACK_NAME" | tr '[:upper:]' '[:lower:]')
 SBIN=/usr/local/sbin
 
 step "$PACK_NAME $PACK_VERSION server: Minecraft $PACK_MINECRAFT with NeoForge $PACK_NEOFORGE_VERSION"
-for tool in tar sed grep diff cut; do command -v "$tool" >/dev/null 2>&1 || die "this needs '$tool', which isn't installed."; done
-command -v curl >/dev/null 2>&1 || command -v wget >/dev/null 2>&1 || die "this needs curl or wget, and neither is installed."
+for tool in tar sed grep cut cmp; do command -v "$tool" >/dev/null 2>&1 || die "this needs '$tool', which isn't installed."; done
 JAVA=$(find_java "$PACK_SERVER_JAVA") || die "the server needs Java $PACK_SERVER_JAVA or newer, and none was found.
    Install it first: your system's openjdk-$PACK_SERVER_JAVA package if it has one, or Eclipse Temurin from
    https://adoptium.net (or set JAVA=/path/to/java). Then run this again."

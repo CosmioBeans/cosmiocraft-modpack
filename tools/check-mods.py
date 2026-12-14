@@ -36,7 +36,7 @@ ROOT = os.path.dirname(TOOLS)
 CACHE = os.path.join(ROOT, "downloads")
 # Where the pack's files may come from, and what a mod file may be called. tools/build-release.py checks mods.json
 # against these same rules, and the app and the server updaters refuse anything else too: a new site also goes in the
-# app's ALLOWED_HOSTS (app/src/core/http.ts), MOD_HOSTS in server/lib.sh and $AllowedHosts in server/Common.ps1.
+# app's ALLOWED_HOSTS (app/src/core/http.ts) and the server updater's MOD_HOSTS (server/dashboard, UpdateRelease.java).
 MOD_HOSTS = {"cdn.modrinth.com", "maven.ftb.dev"}
 # The pack's own mods (the CosmioCraft mods) come from pre-releases in the pack's repository: a file there, and nothing
 # else on GitHub. The updaters allow the same path, of the repository their release names.

@@ -21,6 +21,9 @@ import java.util.List;
  *   java -jar dashboard.jar password [--server FOLDER]    sets the password (read from the terminal)
  *   java -jar dashboard.jar setup [--server FOLDER] [--port N] [--service NAME]
  *                                                         enables the game's RCON and writes dashboard.conf
+ *   java -jar dashboard.jar update --server FOLDER --release FOLDER [...]
+ *                                                         the server updater (see {@link Update}), which update.sh
+ *                                                         and update.ps1 run
  * </pre>
  *
  * The server folder is the one the jar was installed in (it sits in cosmiocraft/release/server/), unless --server
@@ -51,6 +54,8 @@ public final class Main {
     }
 
     static int run(String[] args) throws Exception {
+        // The updater reads its own options.
+        if (args.length > 0 && args[0].equals("update")) return Update.main(List.of(args).subList(1, args.length));
         String command = "run";
         Path server = null;
         Path web = null;
@@ -136,7 +141,10 @@ public final class Main {
           java -jar dashboard.jar [--server FOLDER]            run the dashboard
           java -jar dashboard.jar password [--server FOLDER]   set the dashboard password
           java -jar dashboard.jar setup [--server FOLDER] [--port 8443] [--service NAME]
-                                                               enable RCON and write cosmiocraft/dashboard.conf""";
+                                                               enable RCON and write cosmiocraft/dashboard.conf
+          java -jar dashboard.jar update --server FOLDER --release FOLDER [--check] [--yes] [--version X.Y.Z]
+                                         [--rollback] [--from FILE]
+                                                               update the server (update.sh and update.bat run this)""";
 
     private static String need(String option, String value) {
         if (value == null) throw new Config.ConfigException("Option " + option + " requires a value.");
