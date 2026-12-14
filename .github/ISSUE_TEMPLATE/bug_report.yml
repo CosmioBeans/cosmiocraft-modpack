@@ -13,15 +13,15 @@ body:
     id: version
     attributes:
       label: Pack version
-      description: Shown as "Installed version" on the app's Home page. For a server, `./update.sh --check` (or `update.bat -Check`) shows it.
-      placeholder: "1.0.2"
+      description: The foot of the app's sidebar shows it ("Pack 1.4.0"). For a server, the dashboard's Health page, or `./update.sh --check` (`update.bat -Check` on Windows).
+      placeholder: "1.4.0"
     validations:
       required: true
   - type: input
     id: app
     attributes:
       label: App version
-      description: For a problem with the app, its version from the app's About page.
+      description: For a problem with the app, the version at the foot of its sidebar ("App 0.5.0").
   - type: dropdown
     id: where
     attributes:
@@ -43,7 +43,7 @@ body:
     attributes:
       label: Details and logs
       description: >
-        For the app: press Copy details on its error message and paste them here, and attach the newest file from
-        Settings > Open the logs folder. For a game crash: logs/latest.log and the newest file in crash-reports, from
-        the game folder. For a server: logs/latest.log and the updater's output. Look through anything you attach
-        first: logs show player names and folder paths.
+        For a player's game or the app: the problem report from the app's Help page (Create report), one file with
+        the game's logs, crash reports and pack details, with sign-in tokens, user names and folder names removed.
+        For a server: logs/latest.log, the newest file in crash-reports, and the updater's output. Look through
+        anything you attach first: server logs show player names and addresses.
