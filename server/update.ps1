@@ -801,19 +801,19 @@ function Install-Server {
             'echo %cmdcmdline% | findstr /i /c:"%~nx0" >nul && pause',
             'exit /b %result%') -join "`r`n") + "`r`n")
         if ($dashboard) {
+            # dashboard.bat first: when the setup doesn't finish, "dashboard.bat setup" runs it again.
+            Write-Text (Join-Path $ServerDir 'dashboard.bat') ((@(
+                '@echo off',
+                'rem Runs the server''s web dashboard; close the window to stop it. "dashboard.bat -Help" lists what else it does.',
+                'rem Settings: cosmiocraft\dashboard.conf',
+                'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0cosmiocraft\release\server\dashboard.ps1" -ServerDir "%~dp0." %*',
+                'set result=%errorlevel%',
+                'rem Double-clicked: keep the window open to read.',
+                'echo %cmdcmdline% | findstr /i /c:"%~nx0" >nul && pause',
+                'exit /b %result%') -join "`r`n") + "`r`n")
             $tools = Join-Path $Tool 'release\server\dashboard.ps1'
-            if ((Invoke-PowerShellFile $tools @('-ServerDir', $ServerDir, 'setup')) -eq 0) {
-                Write-Text (Join-Path $ServerDir 'dashboard.bat') ((@(
-                    '@echo off',
-                    'rem Runs the server''s web dashboard; close the window to stop it. "dashboard.bat -Help" lists what else it does.',
-                    'rem Settings: cosmiocraft\dashboard.conf',
-                    'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0cosmiocraft\release\server\dashboard.ps1" -ServerDir "%~dp0." %*',
-                    'set result=%errorlevel%',
-                    'rem Double-clicked: keep the window open to read.',
-                    'echo %cmdcmdline% | findstr /i /c:"%~nx0" >nul && pause',
-                    'exit /b %result%') -join "`r`n") + "`r`n")
-            } else {
-                Write-Warn "The dashboard's setup didn't finish. Nothing else of the install depends on it."
+            if ((Invoke-PowerShellFile $tools @('-ServerDir', $ServerDir, 'setup')) -ne 0) {
+                Write-Warn "The dashboard's setup didn't finish (the rest of the install did): dashboard.bat setup runs it again."
                 $dashboard = $false
             }
         }

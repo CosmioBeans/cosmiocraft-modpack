@@ -843,7 +843,7 @@ public final class WorldJobs {
         for (Map.Entry<String, String> v : values.entrySet()) Main.setProperty(lines, v.getKey(), escape(v.getValue()));
         Path temp = file.resolveSibling("server.properties.dashboard");
         Files.write(temp, lines, StandardCharsets.ISO_8859_1);
-        Files.move(temp, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+        FileReplace.move(temp, file);
     }
 
     /** A value as a .properties file holds it: ASCII, with backslashes and anything else escaped. */

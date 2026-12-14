@@ -2,11 +2,9 @@ package cosmiocraft.dashboard;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.time.OffsetDateTime;
 import java.time.format.DateTimeParseException;
@@ -142,11 +140,7 @@ public final class ServerFiles {
         Path file = folder.resolve("control.json");
         Path tmp = folder.resolve("control.json.tmp");
         Files.writeString(tmp, Json.pretty(m), StandardCharsets.UTF_8);
-        try {
-            Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
-        } catch (AtomicMoveNotSupportedException e) {
-            Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING);
-        }
+        FileReplace.move(tmp, file);
         synchronized (cache) {
             cache.remove(file);
         }

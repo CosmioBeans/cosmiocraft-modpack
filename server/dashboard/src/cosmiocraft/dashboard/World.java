@@ -6,7 +6,6 @@ import java.nio.file.FileVisitResult;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.SimpleFileVisitor;
-import java.nio.file.StandardCopyOption;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -438,7 +437,7 @@ public final class World {
             Files.createDirectories(settingsFile.getParent());
             Path part = settingsFile.resolveSibling("world.json.part");
             Files.writeString(part, Json.pretty(Map.of("unwanted", u)), StandardCharsets.UTF_8);
-            Files.move(part, settingsFile, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            FileReplace.move(part, settingsFile);
         } catch (IOException ignored) {
             // the defaults next time
         }

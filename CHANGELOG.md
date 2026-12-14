@@ -139,6 +139,9 @@ updated mod versions.
 - The server's settings stop Amendments' falling lanterns from exploding and setting fires.
 - The server no longer announces itself as a LAN world (NeoForge's `advertiseDedicatedServerToLan` is off). Its LAN
   entry could carry an IPv6 address the game can't reach, and joining it timed out.
+- On Windows, the dashboard tries again for up to five seconds when another program (antivirus, the search indexer)
+  holds a file it replaces, such as `server.properties` during its setup, instead of stopping. The installer makes
+  `dashboard.bat` before the setup, so `dashboard.bat setup` runs a setup that didn't finish again.
 - `update.sh` reads a setting at the top of a TOML file (no section) correctly.
 - The server also runs YetAnotherConfigLib: Critters and Companions reads its settings through it on the server too,
   and a dedicated server without it stops at start.

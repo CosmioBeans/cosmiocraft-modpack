@@ -103,7 +103,7 @@ public final class ServerList {
             backUp(icon);
             Path temp = icon.resolveSibling("server-icon.png.dashboard");
             Files.write(temp, png);
-            Files.move(temp, icon, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            FileReplace.move(temp, icon);
         } catch (IOException e) {
             throw new RequestError("file.write", "Writing server-icon.png failed: " + e.getMessage(),
                 "file", "server-icon.png", "detail", String.valueOf(e.getMessage()));

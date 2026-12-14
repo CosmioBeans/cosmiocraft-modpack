@@ -4,7 +4,6 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
@@ -205,14 +204,14 @@ public final class WorldLabels {
         Path file = world.resolve(WorldArchive.ID_FILE);
         Path part = world.resolve(WorldArchive.ID_FILE + ".part");
         Files.writeString(part, Json.pretty(id.toJson()), StandardCharsets.UTF_8);
-        Files.move(part, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+        FileReplace.move(part, file);
     }
 
     /** Writes a backup's label file. */
     static void write(Path labelFile, Label label) throws IOException {
         Path part = labelFile.resolveSibling(labelFile.getFileName() + ".part");
         Files.writeString(part, Json.pretty(label.toJson()), StandardCharsets.UTF_8);
-        Files.move(part, labelFile, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+        FileReplace.move(part, labelFile);
     }
 
     static String sha256(byte[] bytes) {
@@ -257,7 +256,7 @@ public final class WorldLabels {
             Files.createDirectories(cacheFile.getParent());
             Path part = cacheFile.resolveSibling("labels.json.part");
             Files.writeString(part, Json.pretty(m), StandardCharsets.UTF_8);
-            Files.move(part, cacheFile, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            FileReplace.move(part, cacheFile);
         } catch (IOException ignored) {
             // read again next time
         }

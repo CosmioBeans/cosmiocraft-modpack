@@ -90,6 +90,7 @@ public final class Tests {
             test("A restart waits for the old game to exit", () -> controlRestart(root.resolve("control")));
             test("server.properties lines are changed in place", Tests::properties);
             test("Names are looked up, addresses never are", Tests::noReverseLookups);
+            test("A file held open for a moment is still replaced", () -> fileReplace(root.resolve("replace")));
             ServerTests.all(root, Tests::test);
             ModTests.all(root, Tests::test);
         } finally {
@@ -123,6 +124,46 @@ public final class Tests {
         if (!Files.exists(folder)) return;
         try (Stream<Path> all = Files.walk(folder)) {
             for (Path p : all.sorted(Comparator.reverseOrder()).toList()) Files.delete(p);
+        }
+    }
+
+    /**
+     * FileReplace: the new file takes the old one's place and the temporary file is gone. On Windows the old file is
+     * held open (as antivirus or the search indexer do) for a moment first, and the move waits for it.
+     */
+    private static void fileReplace(Path folder) throws Exception {
+        Files.createDirectories(folder);
+        Path target = folder.resolve("server.properties");
+        Path temp = folder.resolve("server.properties.dashboard");
+        Files.writeString(target, "old");
+        Files.writeString(temp, "new");
+        // FileInputStream on Windows shares reading and writing but not deleting: the file can't be replaced.
+        java.io.FileInputStream held = new java.io.FileInputStream(target.toFile());
+        Thread release = new Thread(() -> {
+            try {
+                Thread.sleep(600);
+                held.close();
+            } catch (Exception ignored) {
+                // the test fails on the content below
+            }
+        });
+        release.start();
+        try {
+            FileReplace.move(temp, target);
+        } finally {
+            release.join();
+            held.close();
+        }
+        same("new", Files.readString(target));
+        yes(!Files.exists(temp), "the temporary file is gone");
+        // A move that fails for good leaves no temporary file behind.
+        Path orphan = folder.resolve("orphan.tmp");
+        Files.writeString(orphan, "x");
+        try {
+            FileReplace.move(orphan, folder.resolve("missing").resolve("file"));
+            throw new AssertionError("a move into a missing folder must fail");
+        } catch (java.nio.file.NoSuchFileException expected) {
+            yes(!Files.exists(orphan), "the temporary file of a failed move is deleted");
         }
     }
 

@@ -185,7 +185,12 @@ public final class Main {
             }
             Path temp = props.resolveSibling("server.properties.dashboard");
             Files.write(temp, lines, StandardCharsets.ISO_8859_1);
-            Files.move(temp, props, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            try {
+                FileReplace.move(temp, props);
+            } catch (java.nio.file.FileSystemException e) {
+                throw new IOException("server.properties could not be replaced (" + e.getClass().getSimpleName() + "): another"
+                    + " program kept it open. Running the setup again usually works.", e);
+            }
             System.out.println("RCON enabled in server.properties (port "
                 + p.getProperty("rcon.port", "25575").strip() + ", random password). It takes effect at the next server"
                 + " start. The RCON port must stay closed to other machines: no port forwarding.");

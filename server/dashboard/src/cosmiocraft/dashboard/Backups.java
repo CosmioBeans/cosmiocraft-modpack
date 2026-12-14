@@ -126,7 +126,7 @@ public final class Backups {
         Files.createDirectories(keepFile.getParent());
         Path part = keepFile.resolveSibling("keep.json.part");
         Files.writeString(part, Json.pretty(new ArrayList<>(marks)), StandardCharsets.UTF_8);
-        Files.move(part, keepFile, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+        FileReplace.move(part, keepFile);
     }
 
     public Problem lastError() {

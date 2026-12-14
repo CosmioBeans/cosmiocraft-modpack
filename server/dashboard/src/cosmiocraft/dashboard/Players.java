@@ -8,7 +8,6 @@ import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.time.Duration;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
@@ -594,7 +593,7 @@ public final class Players {
         try {
             Path temp = file.resolveSibling(file.getFileName() + ".dashboard");
             Files.writeString(temp, Json.pretty(value), StandardCharsets.UTF_8);
-            Files.move(temp, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            FileReplace.move(temp, file);
         } catch (IOException e) {
             throw new RequestError("file.write", "Writing " + file.getFileName() + " failed: " + e.getMessage(),
                 "file", file.getFileName().toString(), "detail", String.valueOf(e.getMessage()));

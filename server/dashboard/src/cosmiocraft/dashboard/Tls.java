@@ -407,7 +407,7 @@ public final class Tls {
             Files.createFile(temp);
         }
         Files.write(temp, bytes);
-        Files.move(temp, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+        FileReplace.move(temp, file);
     }
 
     /** For the tests: a context for a store already made. */
