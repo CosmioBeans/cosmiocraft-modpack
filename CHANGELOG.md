@@ -137,6 +137,8 @@ updated mod versions.
   `settings.json`'s `server_other`), with the same rule as the TOML ones: a value the owner changed stays. The server
   turns off NeoForge's update check and Veinminer's usage reports and update notices.
 - The server's settings stop Amendments' falling lanterns from exploding and setting fires.
+- The server no longer announces itself as a LAN world (NeoForge's `advertiseDedicatedServerToLan` is off). Its LAN
+  entry could carry an IPv6 address the game can't reach, and joining it timed out.
 - `update.sh` reads a setting at the top of a TOML file (no section) correctly.
 - The server also runs YetAnotherConfigLib: Critters and Companions reads its settings through it on the server too,
   and a dedicated server without it stops at start.

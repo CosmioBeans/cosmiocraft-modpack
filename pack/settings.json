@@ -200,6 +200,13 @@
       "why": "NeoForge doesn't contact each mod's update address at every start: the pack pins every mod's version."
     },
     {
+      "file": "config/neoforge-server.toml",
+      "section": "",
+      "key": "advertiseDedicatedServerToLan",
+      "value": "false",
+      "why": "The server doesn't announce itself as a LAN world: players join through its address, and the LAN entry can carry an address the game can't reach."
+    },
+    {
       "file": "config/tacz-common.toml",
       "section": "ammo",
       "key": "ExplosiveAmmoDestroysBlock",
