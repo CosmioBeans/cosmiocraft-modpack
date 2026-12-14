@@ -1,9 +1,10 @@
-// Takes the pack off the game side: its launcher installation, then the pack's mods (with its shader packs and gun
-// packs) or, for the app's own game folder when the player asks, the whole folder. Minecraft, other installations and NeoForge stay. Everything that
-// goes, goes to the Trash; the player's worlds and settings stay in the game folder, or are moved to
-// Documents/CosmioCraft (kept) first when the whole folder goes. The app itself is removed the system's own way.
-import { copyFile, mkdir, stat } from 'node:fs/promises';
-import { basename, join, resolve } from 'node:path';
+// Takes the pack off the game side: its launcher installation, then the pack's mods (with its shader packs, gun
+// packs, record and release copy) or, for the app's own game folder when the player asks, the whole folder.
+// Minecraft, other installations and NeoForge stay. Everything that goes, goes to the Trash; the player's worlds and
+// settings stay in the game folder, or are moved to Documents/CosmioCraft (kept) first when the whole folder goes.
+// The app itself is removed the system's own way.
+import { copyFile, mkdir, rmdir, stat } from 'node:fs/promises';
+import { basename, dirname, join, resolve } from 'node:path';
 import { renameWithRetry } from '../files.ts';
 import { packInstanceDir, samePath, type UserDirs } from '../game/folders.ts';
 import { LauncherProfiles, QUICK_PLAY_FILE, PACK_PROFILE_KEY } from '../game/profiles.ts';
@@ -15,6 +16,13 @@ import type { Report } from '../tasks.ts';
 import { PACK_NAME } from '../../shared/app.ts';
 import type { Platform } from '../../shared/types.ts';
 import { exists, freePath, keptFolder, moveToKept, sendToTrash, type Trash } from './keep.ts';
+import { RELEASE_COPY_FOLDER } from './release-copy.ts';
+
+/** A file the pack put in the game folder: in mods, or in one of PACK_FOLDERS. */
+interface PackFile {
+  folder: string;
+  file: string;
+}
 
 /** What the player chose. The screens offer each one only where it applies (see isOwnFolder). */
 export interface UninstallChoices {
@@ -133,9 +141,21 @@ export async function uninstall(options: UninstallOptions): Promise<UninstallRes
     return finish(result, log);
   }
 
+  // A mod by its name in mods, any other file by folder and name; only the folders the app knows, and plain names.
+  const files: PackFile[] = [
+    ...options.packMods.filter(isSafeFileName).map((file) => ({ folder: 'mods', file })),
+    ...PACK_FOLDERS.flatMap((folder) =>
+      (options.packFiles?.[folder] ?? []).filter(isSafeFileName).map((file) => ({ folder, file })),
+    ),
+  ];
+
   if (own && choices.removeGameFolder) {
     if (choices.keepPlayersThings) {
       report('moving');
+      // shaderpacks and tacz are kept whole, so the pack's own files leave them first: they stay in the game
+      // folder and go to the Trash with it.
+      const packOwn = files.filter(({ folder }) => folder !== 'mods');
+      if (packOwn.length > 0) await gatherPackFiles(gameDir, packOwn, log);
       const moved = await moveToKept(gameDir, keptFolder(options.documentsDir), (item, error) => {
         log?.warn(`Couldn't move ${item} to the kept folder`, error);
       });
@@ -161,13 +181,6 @@ export async function uninstall(options: UninstallOptions): Promise<UninstallRes
     return finish(result, log);
   }
 
-  // A mod by its name in mods, any other file by folder and name; only the folders the app knows, and plain names.
-  const files = [
-    ...options.packMods.filter(isSafeFileName).map((file) => ({ folder: 'mods', file })),
-    ...PACK_FOLDERS.flatMap((folder) =>
-      (options.packFiles?.[folder] ?? []).filter(isSafeFileName).map((file) => ({ folder, file })),
-    ),
-  ];
   if (choices.removeMods && files.length > 0) {
     report('removing');
     await removePackMods(gameDir, files, trash, result, log);
@@ -176,35 +189,22 @@ export async function uninstall(options: UninstallOptions): Promise<UninstallRes
 }
 
 /**
- * The pack's mods and its record go into one folder in the game folder, and that folder to the Trash. Its shader
- * packs and gun packs go in that folder too, each in a folder of its own folder's name. The player's own files stay.
- * If the Trash refuses it, the folder stays where it is, and the pack still counts as gone.
+ * The pack's mods, its record and the copy of its release data go into one folder in the game folder, and that
+ * folder to the Trash. Its shader packs and gun packs go in that folder too, each in a folder of its own folder's
+ * name. The player's own files stay. If the Trash refuses it, the folder stays where it is, and the pack still
+ * counts as gone.
  */
 async function removePackMods(
   gameDir: string,
-  files: readonly { folder: string; file: string }[],
+  files: readonly PackFile[],
   trash: Trash,
   result: UninstallResult,
   log: Log | undefined,
 ): Promise<void> {
-  const out = await freePath(gameDir, UNINSTALLED_MODS_FOLDER);
-  await mkdir(out, { recursive: true });
-  let moved = 0;
-  for (const { folder, file } of files) {
-    const from = join(gameDir, folder, file);
-    if (!(await exists(from))) continue;
-    // The mods at the top, as they always were.
-    const to = folder === 'mods' ? out : join(out, folder);
-    try {
-      await mkdir(to, { recursive: true });
-      await renameWithRetry(from, join(to, file));
-      if (folder === 'mods') moved++;
-    } catch (error) {
-      log?.warn(`Couldn't move ${from}`, error);
-    }
-  }
+  const { out, mods: moved } = await gatherPackFiles(gameDir, files, log);
   const record = join(gameDir, STATE_FILE);
   if (await exists(record)) await renameWithRetry(record, join(out, STATE_FILE));
+  await gatherReleaseCopy(gameDir, out, log);
   result.forget = true;
   try {
     await sendToTrash(out, trash);
@@ -212,6 +212,58 @@ async function removePackMods(
   } catch (error) {
     log?.warn(`Couldn't move ${out} to the Trash`, error);
     result.modsLeftIn = out;
+  }
+}
+
+/**
+ * Moves the pack's files into a new UNINSTALLED_MODS_FOLDER in the game folder: mods at its top, as they always
+ * were, any other file in a folder of its own folder's name. A file that is gone already is skipped, and one that
+ * can't be moved stays. Answers with the folder and how many mods went into it.
+ */
+async function gatherPackFiles(
+  gameDir: string,
+  files: readonly PackFile[],
+  log: Log | undefined,
+): Promise<{ out: string; mods: number }> {
+  const out = await freePath(gameDir, UNINSTALLED_MODS_FOLDER);
+  await mkdir(out, { recursive: true });
+  let mods = 0;
+  for (const { folder, file } of files) {
+    const from = join(gameDir, folder, file);
+    if (!(await exists(from))) continue;
+    const to = folder === 'mods' ? out : join(out, folder);
+    try {
+      await mkdir(to, { recursive: true });
+      await renameWithRetry(from, join(to, file));
+      if (folder === 'mods') mods++;
+    } catch (error) {
+      log?.warn(`Couldn't move ${from}`, error);
+    }
+  }
+  return { out, mods };
+}
+
+/**
+ * The copy of the release data the app writes for the pack's mod (RELEASE_COPY_FOLDER) goes into `out` at the same
+ * place. The folders above it go only when nothing else is in them: the mod keeps its sessions beside it.
+ */
+async function gatherReleaseCopy(
+  gameDir: string,
+  out: string,
+  log: Log | undefined,
+): Promise<void> {
+  const copy = join(gameDir, RELEASE_COPY_FOLDER);
+  if (!(await exists(copy))) return;
+  try {
+    const to = join(out, RELEASE_COPY_FOLDER);
+    await mkdir(dirname(to), { recursive: true });
+    await renameWithRetry(copy, to);
+  } catch (error) {
+    log?.warn(`Couldn't move ${copy}`, error);
+    return;
+  }
+  for (const parent of [dirname(copy), dirname(dirname(copy))]) {
+    await rmdir(parent).catch(() => undefined);
   }
 }
 

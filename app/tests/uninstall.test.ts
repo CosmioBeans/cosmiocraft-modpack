@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { tempFolder } from './helpers.ts';
 import { packInstanceDir, userDirs, type UserDirs } from '../src/core/game/folders.ts';
 import { GameOpenError, type SystemProbe } from '../src/core/game/running.ts';
+import { RELEASE_COPY_FOLDER } from '../src/core/install/release-copy.ts';
 import {
   isOwnFolder,
   uninstall,
@@ -256,6 +257,67 @@ describe('uninstalling', () => {
     expect(await readdir(join(game, 'shaderpacks'))).toEqual(['mine.zip']);
     expect(await readdir(join(game, 'tacz'))).toEqual(['tacz_default_gun']);
     expect(await has(join(game, 'config', 'escape.zip'))).toBe(true);
+  });
+
+  it("takes the release copy with the pack's files, and leaves the mod's sessions", async () => {
+    const r = await rig();
+    const game = join(r.root, 'prism', 'minecraft');
+    await put(join(game, 'mods', 'a.jar'), 'a');
+    await put(join(game, STATE_FILE), JSON.stringify({ installed: ['a.jar'] }));
+    await put(join(game, RELEASE_COPY_FOLDER, 'release.json'), '{}');
+    await put(join(game, RELEASE_COPY_FOLDER, 'mods.json'), '[]');
+    await put(join(game, 'cosmiocraft', 'sessions', 'session-1.json'), '{}');
+    const bin = join(r.root, 'Trash');
+    const { trash } = fakeTrash(bin);
+
+    await uninstall(options(r, game, { removeMods: true }, { trash }));
+
+    expect((await readdir(join(bin, '0', RELEASE_COPY_FOLDER))).sort()).toEqual([
+      'mods.json',
+      'release.json',
+    ]);
+    expect(await readdir(join(game, 'cosmiocraft'))).toEqual(['sessions']);
+    expect(await has(join(game, 'cosmiocraft', 'sessions', 'session-1.json'))).toBe(true);
+  });
+
+  it('leaves no empty folder where the release copy was', async () => {
+    const r = await rig();
+    const game = await ownFolder(r);
+    await put(join(game, RELEASE_COPY_FOLDER, 'release.json'), '{}');
+    const { trash } = fakeTrash(r.bin);
+
+    await uninstall(options(r, game, { removeMods: true }, { trash }));
+
+    expect(await has(join(r.bin, '0', RELEASE_COPY_FOLDER, 'release.json'))).toBe(true);
+    expect(await has(join(game, 'cosmiocraft'))).toBe(false);
+  });
+
+  it("keeps the player's shader packs and gun packs, not the pack's, when the whole folder goes", async () => {
+    const r = await rig();
+    const game = await ownFolder(r);
+    await put(join(game, 'shaderpacks', 'looks.zip'), 'l');
+    await put(join(game, 'shaderpacks', 'mine.zip'), 'm');
+    await put(join(game, 'tacz', 'guns.zip'), 'g');
+    const { trash, trashed } = fakeTrash(r.bin);
+
+    const result = await uninstall(
+      options(
+        r,
+        game,
+        { removeGameFolder: true, keepPlayersThings: true },
+        { trash, packFiles: { shaderpacks: ['looks.zip'], tacz: ['guns.zip'] } },
+      ),
+    );
+
+    const kept = join(r.documents, 'CosmioCraft (kept)');
+    expect(result).toMatchObject({ kept: ['saves', 'shaderpacks'], gameFolderRemoved: true });
+    expect(await readdir(join(kept, 'shaderpacks'))).toEqual(['mine.zip']);
+    expect(await has(join(kept, 'tacz'))).toBe(false);
+    // The pack's files went to the Trash with the game folder.
+    expect(trashed).toEqual([game]);
+    const aside = join(r.bin, '0', 'CosmioCraft mods (uninstalled)');
+    expect(await readdir(join(aside, 'shaderpacks'))).toEqual(['looks.zip']);
+    expect(await readdir(join(aside, 'tacz'))).toEqual(['guns.zip']);
   });
 
   it('leaves the game folder when something in it could not be kept', async () => {

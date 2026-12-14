@@ -1,3 +1,4 @@
+import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -326,6 +327,61 @@ describe('the app updating itself', () => {
     const { app, getText } = await updater({ install: { kind: 'windows' } });
     await Promise.all([app.check(), app.check()]);
     expect(getText.mock.calls.filter(([url]) => url === RELEASE_LIST_URL)).toHaveLength(1);
+  });
+});
+
+// The script itself, run by the system's sh. ditto, xattr and open exist only on a Mac, so stand-ins on the PATH
+// take their place and note each call. Windows has no /bin/sh; the Mac and Linux checks run these.
+describe.skipIf(process.platform === 'win32')('the Mac swap script', () => {
+  async function swap(ditto: string, start: '0' | '1') {
+    const root = await tempFolder();
+    const bin = join(root, 'bin');
+    const calls = join(root, 'calls.txt');
+    await mkdir(bin);
+    for (const [name, body] of Object.entries({ ditto, xattr: 'exit 0', open: 'exit 0' })) {
+      const script = `#!/bin/sh\necho "${name} $*" >> "$CALLS"\n${body}\n`;
+      await writeFile(join(bin, name), script, { mode: 0o755 });
+    }
+    const app = join(root, 'Applications', 'CosmioCraft.app');
+    await mkdir(join(app, 'Contents'), { recursive: true });
+    await writeFile(join(app, 'Contents', 'old'), 'old');
+    const staged = join(root, 'updates', '0.2.1', 'app', 'CosmioCraft.app');
+    await mkdir(join(staged, 'Contents'), { recursive: true });
+    await writeFile(join(staged, 'Contents', 'new'), 'new');
+    // A process that has already ended, so the script doesn't wait for it.
+    const ended = spawnSync('/bin/sh', ['-c', 'exit 0']).pid;
+    const run = spawnSync(
+      '/bin/sh',
+      ['-c', MAC_SWAP_SCRIPT, 'cosmiocraft-update', String(ended), app, staged, start],
+      {
+        env: { ...process.env, CALLS: calls, PATH: `${bin}:${process.env.PATH ?? ''}` },
+        encoding: 'utf8',
+        timeout: 20_000,
+      },
+    );
+    const called = (await readFile(calls, 'utf8').catch(() => '')).split('\n');
+    return { app, staged, run, called };
+  }
+
+  it('swaps the new app in, removes both copies it moved, and opens it', async () => {
+    const { app, staged, run, called } = await swap('cp -R "$1" "$2"', '1');
+    expect(run.status).toBe(0);
+    expect(await readdir(join(app, 'Contents'))).toEqual(['new']);
+    expect(await readdir(join(app, '..'))).toEqual(['CosmioCraft.app']);
+    expect(await readdir(join(staged, '..'))).toEqual([]);
+    expect(called).toContain(`xattr -dr com.apple.quarantine ${app}`);
+    expect(called).toContain(`open ${app}`);
+  });
+
+  it('puts the old app back when the copy fails half-way, and keeps the new one for later', async () => {
+    const { app, staged, called } = await swap(
+      'mkdir -p "$2/Contents" && touch "$2/Contents/half"; exit 1',
+      '0',
+    );
+    expect(await readdir(join(app, 'Contents'))).toEqual(['old']);
+    expect(await readdir(join(app, '..'))).toEqual(['CosmioCraft.app']);
+    expect(await readdir(join(staged, 'Contents'))).toEqual(['new']);
+    expect(called.some((line) => line.startsWith('open '))).toBe(false);
   });
 });
 

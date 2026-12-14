@@ -39,7 +39,9 @@ nsis:
   perMachine: false
   artifactName: CosmioCraft-Setup.exe
   shortcutName: CosmioCraft
-  deleteAppDataOnUninstall: false
+  # What the app installs, its uninstall removes: the data folder too (settings, logs, the downloaded Java, updates).
+  # An update keeps it, as the new setup runs the old uninstaller with --updated.
+  deleteAppDataOnUninstall: true
 
 mac:
   target:

@@ -28,6 +28,12 @@ Versions of the CosmioCraft app (tags `app-vX.Y.Z`). The pack's own versions are
   right, the top value level with the top line, instead of under it like a time axis. A status that wraps keeps its
   square on the first line. Text in a script the app's typeface lacks, such as Cyrillic, is no heavier than the rest.
 - Pack guide's "Mod page" buttons name their mod to screen readers.
+- Uninstall CosmioCraft also takes the copy of the release data in the game folder (cosmiocraft/release/pack) to the
+  Trash with the pack's mods; the CosmioCraft mod's sessions stay.
+- When the uninstall also removes the whole game folder, the pack's own shader packs and gun packs go to the Trash
+  with it instead of moving to Documents/CosmioCraft (kept) with the player's things.
+- Uninstalling the app on Windows also deletes its data folder (settings, logs, the downloaded Java, updates) and the
+  copy of the setup the installer keeps in %LOCALAPPDATA%\cosmiocraft-updater. An update keeps both.
 
 ## [0.5.0] - 2026-12-13
 
