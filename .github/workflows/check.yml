@@ -30,6 +30,9 @@ jobs:
       - name: Quest book source
         run: python tools/build-quests.py --check
 
+      - name: Generated docs are current
+        run: python tools/make-docs.py --check
+
       - name: Crash rules (the app's Help page)
         run: python tools/check-crash-rules.py
 

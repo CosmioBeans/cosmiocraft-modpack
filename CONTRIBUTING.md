@@ -1,0 +1,246 @@
+# Contributing
+
+Suggestions and fixes are welcome: an [issue](https://github.com/CosmioBeans/cosmiocraft-modpack/issues) to suggest a
+mod or report a problem, or a pull request with a fix. The maintainer decides what goes into the pack.
+
+## Setting up
+
+The tools need Git and Python 3.11 or newer (on Linux and macOS the command may be `python3`), with only its
+standard library. Building the server dashboard, and so a release, also needs JDK 21 or newer; the app needs Node.js
+24 or newer.
+
+```sh
+python tools/check-mods.py               # mod jars' metadata: conflicts, missing or wrong-version dependencies
+python tools/check-quests.py             # quest book ids against the jars; every mod covered
+python tools/build-quests.py --check     # quest book source; missing texts per language
+python tools/check-crash-rules.py        # the app's crash rules; missing texts per language
+python tools/build-dashboard.py --texts  # dashboard language files; texts still in English
+python tools/make-docs.py                # regenerates docs/keys.md and docs/mods.md
+python tools/test-tools.py               # the tools' own tests
+python tools/build-release.py dev        # a test release in dist/
+```
+
+The first run of `check-mods.py` and `check-quests.py` downloads every jar (about 600 MB) into `downloads/`, which
+git ignores.
+
+The pack's own mods in `mods/` are a separate Gradle build (Java 21, NeoForge). On Windows,
+`.\mods\scripts\gradlew.ps1 build` and `.\mods\scripts\gradlew.ps1 runGameTestServer` build and test them;
+[mods/README.md](mods/README.md) covers the rest.
+
+## Adding or changing a mod
+
+Every mod, shader pack and gun pack is an entry in [`pack/mods.json`](pack/mods.json):
+
+| Field | Meaning |
+|---|---|
+| `name`, `slug`, `page` | Name, Modrinth slug (or another unique id) and page |
+| `type` | `mod` (the default), `shaderpack` (an Iris zip) or `gunpack` (a Timeless and Classics Zero zip, for the server and every game). Other types need CosmioCraft app 0.5.0 or later |
+| `source`, `project_id`, `version_id`, `version`, `version_type` | The source (`modrinth`, `ftb-maven`, or `github` for the pack's own mods), its ids there and the version |
+| `filename`, `url`, `sha512`, `size` | The exact file; a download whose SHA-512 doesn't match is refused |
+| `side` | `both` (the server and every player's game), `client` (players' games) or `server` |
+| `status` | `included`, `optional` (chosen by players on the app's Extras & graphics page), `proposed` (undecided) or `rejected` (reason in `notes`) |
+| `requires` | Slugs it needs. An `included` entry that requires an `optional` one is installed and removed with that extra, and is not an extra itself |
+| `license`, `notes` | The license, and notes for the maintainers (not shown in the app) |
+| `about`, `about_es` | One line on what the mod adds for players, for the app's Pack guide and list of optional mods |
+| `library` | `true` for a mod other mods need that adds nothing of its own; a library has no `about` |
+
+Rules:
+
+1. **Minecraft 1.21.1 and NeoForge only:** a NeoForge build whose metadata accepts 1.21.1.
+2. **Pin exact files:** `version_id`, `filename`, `url`, `sha512` and `size` copied from the source's API, never
+   "latest" or a URL edited by hand.
+3. **Modrinth first,** for its permanent, checksummed links; nothing is re-hosted. FTB Library, FTB Teams and FTB
+   Quests come from FTB's Maven (`maven.ftb.dev`), checked against its SHA-512. The two CosmioCraft mods are files
+   of this repository's pre-releases (tags `cosmiocraft-<version>` and `cosmiocraft_server-<version>`, never
+   "latest"), the only GitHub files `tools/check-mods.py` and the server updater (`UpdateRelease.java` in
+   `server/dashboard`) accept. A new download site goes in `MOD_HOSTS` in `tools/check-mods.py` and
+   `UpdateRelease.java`, in the app's `ALLOWED_HOSTS` (`app/src/core/http.ts`), and in
+   [docs/privacy.md](docs/privacy.md) with its reason.
+4. **Get `side` right:** content mods (blocks, items, mobs, dimensions) are `both`, since the server refuses players
+   without them.
+5. **Every content mod gets quests** in the same change; libraries and mods with nothing to quest on go in
+   `pack/quests/no-quests.toml` with the reason ([docs/quests.md](docs/quests.md)).
+6. **Every key gets a place** in [`pack/keybinds.json`](pack/keybinds.json): a key no other in-game action uses, or
+   *not bound* with the reason in `note`. Check key names against a real `options.txt`.
+7. **Rejected entries stay,** with the reason in `notes`, so the same mod isn't tried twice.
+8. **Every mod players get has a line or is a library:** an `included` or `optional` mod on the `client` or `both`
+   side has `about` and `about_es` (one plain sentence each, no "you", Argentine Spanish) or `"library": true`;
+   `tools/build-release.py` refuses to build without them.
+9. **Shader packs:** `shaderpack`, side `client`, `included`, requiring `iris`, with `about` and `about_es`; a zip
+   with a `shaders` folder. No quests.
+10. **Gun packs:** `gunpack`, side `both`, `included`, requiring `timeless-and-classics-zero`, with `about` and
+    `about_es`; a zip with `gunpack.meta.json` at its top (TaCZ 1.1 format). They get quests (a quest with the slug
+    in `mods`) or a `no-quests.toml` entry.
+11. **What comes with an extra** is side `client`, and an entry that requires it also requires the extra. An
+    included entry never requires a proposed, rejected or server-only one.
+
+Then run the checks above until they pass, run `tools/make-docs.py`, and test in a real game and on a server
+([Testing a build](#testing-a-build)) before the change goes into a release.
+
+## Keys and settings
+
+Each key the pack sets is an entry in [`pack/keybinds.json`](pack/keybinds.json):
+
+- `name`: the key's name in `options.txt`, without `key_`.
+- `key` (`key.keyboard.unknown` for *not bound*) and an optional `modifier` (`ALT`).
+- `group` and `label`: where [docs/keys.md](docs/keys.md) lists it.
+- `about`: one plain sentence on what the key does, for the app's Controls page.
+- `note`, which may be empty.
+
+`label`, `about` and a non-empty `note` each have an Argentine Spanish twin (`label_es`, `about_es`, `note_es`), and
+`groups_es` names each group in Spanish by its English name, which stays the group's id. The release checks refuse a
+key or group without them.
+
+`not_clashes` (a pattern for keys that only work in their own screens) and `shared_keys` (keys shared on purpose)
+decide what counts as a clash, in the release checks and on the Controls page; the app's tests compare its copy of
+both with this file.
+
+[`pack/settings.json`](pack/settings.json) lists the values the pack sets in mods' TOML config files: `client` ones
+in players' games (by the app), `server` ones in the server folder (by the server updater). Each has the `file`
+(relative to the game or server folder), the `[section]`, the `key`, the `value` as written in TOML (strings quoted:
+`"\"ftb_teams\""`) and `why`, shown when it is set. A `key` is letters, digits, `_` and `-`; a `client` key may also
+be a quoted key with spaces, as the mod writes it (`"\"Enables random trivia\""`), which the server updater doesn't
+take.
+
+Only a value that is missing, still what the pack last set, or new in the pack is changed; any other value someone
+changed is kept. For a setting new in the pack, an owner's value can't be told from the mod's default, so both are
+changed; the server update's plan lists it under "Settings to change".
+
+`client_other` and `server_other` hold values in other kinds of files; app 0.5.0 and the server updater of the same
+release read them, older ones never see them. Each has a `format`, `file`, `value` and `why`:
+
+- `json`: one value in a `.json` file, found by `path`, the member names that lead to it (`["client", "allow"]`,
+  plain ASCII without `"` or `\`); the `value` is JSON (`"false"`, `"\"fancy\""`). Only the value's text changes,
+  and a missing member is added after the last one of its object. JSON5 files (which may have comments) can't be
+  edited this way, and a file that isn't valid JSON is left as it is.
+- `lines`: one `key` in a plain `key: value` or `key=value` file (`.txt`, `.properties`, `.cfg`, `.ini`), with the
+  `separator` written when the line is added (`": "`, `"="`, `" = "`). The key's last line changes, keeping its
+  indent and separator.
+
+A missing file is made from the pack's values alone; most mods fill in the rest at their next start.
+BadOptimizations ignores a file that lacks any key, so the pack lists every key of its template
+(`bo-config-template.txt` in its jar), at the template's default unless the pack changes it, and
+`tools/check-mods.py` compares the list with the pinned version's template. A new mod like it goes in `WHOLE_FILES`
+there.
+
+## Crash rules
+
+[`pack/crash-rules.toml`](pack/crash-rules.toml) lists known ways the game fails, for the app's Help page to
+recognize after a crash and offer a fix. Its header describes the format: the patterns, the conditions on the mods
+folder, the fixes, the texts by app language, and when `format` goes up.
+
+`python tools/check-crash-rules.py` checks known fields and fixes, unique ids, patterns that Python and JavaScript
+read alike, English and Spanish texts for every rule, only the app's languages, and one-line texts without
+exclamation marks, em or en dashes or "...". CI and the release build run it; every release carries the file as
+`pack/crash-rules.json`.
+
+## Server scripts
+
+- `server/*.sh` run on bash 3.2, with GNU and BSD tools.
+- `server/*.ps1` run on Windows PowerShell 5.1, and CI parses them with it: plain ASCII only (5.1 misreads other
+  files), no PowerShell 7 syntax. `.gitattributes` gives `.ps1` CRLF line endings and everything else LF.
+- The updater is the dashboard's `update` command (`Update.java` and the other `Update*` classes in
+  `server/dashboard`) on every system. `update.sh` and `update.ps1` only find Java and run it; `install.sh` and
+  `update.ps1 -Install` ask the install's questions first. The updater runs the update script of the release it
+  downloads, so an older release, whose scripts did the work themselves, is applied by those scripts.
+- The scripts never ask for or store a password, check every download, back up before replacing anything, and
+  leave alone files the pack doesn't own.
+- Root never runs a file another account can change. As root, `install.sh` and `uninstall.sh` refuse a release with
+  a file or folder (or a folder above it) that isn't root's or the `sudo` account's, before they read `lib.sh`. The
+  commands they make in `/usr/local/sbin` run only files outside the server folder: `<service>-update` runs the
+  update as the server's account, `<service>-uninstall` runs root's copy of the uninstaller in
+  `/usr/local/lib/cosmiocraft/<service>/`.
+- The uninstall (`uninstall.sh`, `uninstall.ps1`) removes what the install made, and nothing that was there before.
+  A change that makes the installer add something outside the server folder adds its removal in the same change;
+  `install.sh` records it in `/var/lib/cosmiocraft/<service>.installed` unless it is a file marked "Made by
+  CosmioCraft's install.sh".
+- Only the dashboard has passwords: its own PBKDF2 hash (set with its `password` command, never by a script), and a
+  random RCON password that its `setup` command writes into `server.properties` after backing that file up.
+
+## The server dashboard
+
+`server/dashboard/` is the server's web dashboard ([docs/server.md](docs/server.md#the-dashboard)): Java in `src/`,
+tests in `test/` (the updater's, `UpdateTests.java`, install, update and roll back stand-in servers with a
+stand-in network), the page in `web/` (plain JavaScript modules, no build step), fonts pinned in `fonts.json`.
+`python tools/build-dashboard.py` compiles it for Java 21, runs the tests and packs `dashboard.jar`, as every release
+build does. Its rules:
+
+- **No dependencies:** the JDK's own HTTP server, TLS and crypto; nothing downloaded at run time.
+- **Never in the server folder**, which is how the updater recognizes the server itself: the launchers
+  (`dashboard.sh`, `dashboard.ps1`) and the service run it from `cosmiocraft/dashboard/`.
+- **Text goes into pages as text** (`h()` in `web/js/ui.js`), never as HTML, since names, chat and log lines come
+  from players and mods. The content security policy allows only the dashboard's own files.
+- **Every request that changes something** needs a session, the `X-Dashboard` header and a same-site origin.
+- **The server tools' files are optional.** The dashboard reads `cosmiocraft/server-mod/` and the world's
+  `cosmiocraft/` folder in format version 1 (`"v": 1`), skips anything else, and works without them from the game's
+  log and console. There it writes only `control.json` and the answers in `requests/`
+  ([formats](mods/cosmiocraft_server/docs/server-files.md)).
+- **The app's design rules and styles apply** ([The CosmioCraft app](#the-cosmiocraft-app)), with type and spacing
+  for hierarchy. `tokens.css`, `base.css` and `panel.css` come from `app/src/renderer/design`; `--prepare` and the
+  jar build copy them into `web/shared/` (ignored by git), so they change in the app only.
+- **Lists, tables, logs and charts sit in a panel** (`panel()` in `web/js/ui.js`): a head with the title, count and
+  tools, and a body that scrolls inside the frame. Pages fit the window; only the area under the mouse scrolls.
+- **Every text is in `web/js/texts/en.js`.** Every build first checks the other language files against it and stops
+  on a file it can't read, a text en.js lacks, or a text of another kind (a text, a function or a group). Counts
+  arrive as numbers; each language formats them and picks its plural forms. Wording is neutral and technical and does
+  not address the reader.
+- To try it, run `python tools/build-dashboard.py --prepare`, then `cosmiocraft.dashboard.Main` from the compiled
+  classes with `--server <a test server folder> --web server/dashboard/web --http` (HTTP on 127.0.0.1 only).
+
+## The CosmioCraft app
+
+[`app/`](app/README.md) is the program players use to install and update the pack on Windows, macOS and Linux
+(Electron, TypeScript and React; Node.js 24 or newer). In `app/`, `npm ci` installs the build tools, `npm run check`
+runs every check and `npm run dev` runs the app ([app/README.md](app/README.md#building)). Every change to the app
+follows [its rules](app/README.md#rules): the core never uses Electron, no administrator rights, every text in
+`en.ts` and `es.ts`, the design rules, no reading other programs' command lines, every download checked, no
+telemetry, and tests that never touch a real game folder.
+
+## Testing a build
+
+`python tools/build-release.py dev` builds `dist/CosmioCraft-dev.zip` and `dist/CosmioCraft-dev.tar.gz`.
+
+- **A server:** unpack the tar.gz and run `bash CosmioCraft/server/install.sh <test folder>`; in an installed
+  server's folder, `./update.sh --from <path to CosmioCraft-dev.tar.gz>` tests an update. On Windows, unzip the zip
+  and run `powershell -ExecutionPolicy Bypass -File server\update.ps1 -Install` in the `CosmioCraft` folder;
+  `update.bat -From <path to CosmioCraft-dev.zip>` tests an update.
+- **The app:** `npm run check` in `app/` also tests it against the real data in `pack/`, and `npm run dist` builds
+  the installer for the current system into `app/release/`. CI keeps every system's installers for 7 days
+  ([app/README.md](app/README.md#building)).
+
+## Languages
+
+The quest book (`pack/quests/lang/<code>.toml`), the dashboard (`server/dashboard/web/js/texts/`), the app
+(`app/src/renderer/texts/`) and the crash rules are in 12 languages: English, Spanish, German, French, Italian,
+Polish, Brazilian Portuguese, Turkish, Russian, Japanese, Korean and Simplified Chinese. English is the source, and a
+text another language lacks shows in English (`all.ts` in the app, `web/js/i18n.js` in the dashboard). The app and
+the crash rules also require Spanish. The checks in [Setting up](#setting-up) list what each language lacks.
+
+New texts are written in English and Spanish only for now; the other ten languages follow later in one pass, and
+existing translations stay as they are.
+
+## Releases
+
+1. Rename the `## [Unreleased]` section at the top of [CHANGELOG.md](CHANGELOG.md) to `## [x.y.z] - YYYY-MM-DD` (or
+   add that section), and add its link
+   (`[x.y.z]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/vx.y.z`) at the bottom.
+2. Commit, then tag and push: `git tag vx.y.z && git push origin main vx.y.z`.
+3. The release workflow runs every check, builds the zip, the tar.gz and `SHA256SUMS`, and publishes them as the
+   GitHub release with the changelog section as its notes.
+
+The app has its own versions:
+
+1. Set `"version"` in `app/package.json` (and `app/package-lock.json`), and rename the `## [Unreleased]` section at
+   the top of [app/CHANGELOG.md](app/CHANGELOG.md) to `## [x.y.z] - YYYY-MM-DD` (or add that section).
+2. Commit, then tag and push: `git tag app-vx.y.z && git push origin main app-vx.y.z`. The tag must be on `main`.
+3. The app release workflow runs every check, builds `CosmioCraft-Setup.exe`, the Mac `.dmg` and `.zip` for Apple
+   Silicon and Intel and the Linux AppImage, with their `SHA256SUMS`, and publishes them as a separate release (a
+   pre-release for 0.x versions), where installed apps find their updates by these file names. It is never marked
+   "latest": that stays the newest pack release, which the server updater looks for.
+
+The pack's own mods are released by hand as pre-releases tagged `<mod id>-<version>` and pinned in `pack/mods.json`
+like any other mod ([mods/README.md](mods/README.md#releasing)), before any pack release that needs them.
+
+Versions follow [Semantic Versioning](https://semver.org/) as it applies to a modpack: major for a change that needs
+a new world (new world generation everywhere, a new Minecraft version), minor for added or removed mods and quests,
+patch for fixes and updated mod versions.

@@ -1,0 +1,144 @@
+# Privacy
+
+The CosmioCraft app (`app/`, on Windows, macOS and Linux) collects nothing about the player: it has no telemetry, no
+analytics and no account, and never sends crash reports. It goes online only to download the pack, what the pack
+needs and its own updates; to ask the player's server for its status; and, when the player sends one, to upload a
+cleaned game log.
+
+## What it connects to
+
+| Site | Why |
+|---|---|
+| `api.github.com`, `github.com` | The pack's releases and the app's own: the newest version, the release files and their checksums; also the CosmioCraft mods, which are files of the pack's own releases |
+| `objects.githubusercontent.com`, `release-assets.githubusercontent.com`, `github-releases.githubusercontent.com` | GitHub's download servers, where `github.com` sends release downloads |
+| `cdn.modrinth.com` | The mods |
+| `maven.ftb.dev` | FTB Library, FTB Teams and FTB Quests, which aren't on Modrinth |
+| `maven.neoforged.net` | The NeoForge installer |
+| `api.adoptium.net` | Only on a computer with no Java 21: where to download Eclipse Temurin 21, which itself comes from GitHub |
+| `api.mclo.gs` | Only when the player sends a cleaned game log from Help (see [The log upload](#the-log-upload)) |
+
+Every web request uses HTTPS, carries no account or login, and goes only to these sites: the app refuses any other
+address, and its main process checks every request and every redirect step again. Requests name the app and its
+version (`CosmioCraft-App/<version>`) and nothing about the player. Two also name the operating system and processor
+type (x64 or arm64), to get the right file: the Java question to `api.adoptium.net` and the download of an app update.
+These sites see the computer's IP address, as with any download, and their own privacy policies apply.
+
+To add NeoForge, the app runs NeoForge's own installer, which downloads Minecraft's and NeoForge's libraries from
+Mojang's and NeoForge's servers. The Minecraft launcher is a separate program with its own privacy terms. Web pages
+(a release page, a mod's page, a log on mclo.gs) open in the browser, and only on a click.
+
+### The server's status
+
+With a server address saved, Home asks that server for its status every minute while Home is open, as the game's
+server list does: a Minecraft status request over TCP, not a web request. As in the game, a name without a port may
+first be looked up in DNS for the server's own record. The answer holds whether the server is online, who is playing,
+and its message and icon; CosmioCraft server tools add a `cosmiocraft` object with the pack version, a planned
+restart, the maintenance flag and the world's day. Anyone who can reach the server can read this answer, so it holds
+nothing private. The server sees the computer's IP address.
+
+### The log upload
+
+Help's **Upload log** sends the game's `logs/latest.log` to mclo.gs, a site for sharing Minecraft logs, in two steps.
+First, **Clean log** cleans the log on the computer and shows the result, with these taken out:
+
+- sign-in tokens, session ids and account ids, including any id given as a `uuid` value;
+- the names and account ids of the accounts that signed in to the game, everywhere in the log, as found at the starts
+  of `latest.log`, `debug.log` and the log Minecraft rolled last (so a `latest.log` begun at midnight, with no sign-in
+  line of its own, is cleaned too);
+- other players' names in chat lines: every name a chat message, join, leave or death line shows is taken out of
+  every chat line. A player named only in another form (a mod's own message) stays;
+- the user's name in folder paths;
+- IP addresses, and the host names of the servers the game connects to, of the voice chat server and of the
+  launcher's server argument. A host name in any other line stays.
+
+Nothing has left the computer at that point. **Upload to mclo.gs** then sends exactly the text shown, and mclo.gs
+answers with a link that anyone can open. Only the first 1 MiB and the last 4 MiB of the file are read, and a log
+longer than mclo.gs keeps (25,000 lines) is sent as its first 2,000 lines and its end.
+
+## The game
+
+Some of the pack's mods reach the internet on their own. The pack's settings (`pack/settings.json`) turn off what can
+be turned off without losing a feature:
+
+- NeoForge's update check of each mod's update address at every start (`versionCheck` in `config/fml.toml`, in
+  players' games and on the server);
+- the update checks of Iris, Euphoria Patches, Distant Horizons and Xaero's maps, and Xaero's supporter perks lookup;
+- Enhanced Celestials' download of translations from its translation site;
+- Veinminer's usage reports, sent at every server start (single-player worlds included), and its update notices;
+- emoji that a server sends to Emojiful, whose pictures come from Discord's servers.
+
+The CosmioCraft mod also stops Veinminer's update checker, which otherwise asks Modrinth for the newest version at
+every start and downloads files into `config/Veinminer/update/` whatever its settings say. It patches the pinned
+Veinminer's code, so a different Veinminer would check again; the pin changes only with the mod tested. The mod's
+title-screen line asks the server the app put in the game's server list for its status, with the game's own status
+ping, and contacts nothing else.
+
+Still on:
+
+- Emojiful downloads its emoji set from GitHub (raw.githubusercontent.com) into `emojiful/cache` in the game folder.
+  Its profanity filter, off in the pack, would download a word list from a Google Sheets document.
+- Quark's supporters and Supplementaries' credits come from GitHub at every start, in players' games and on the
+  server; Moonlight's credits, CorgiLib's announcements and Exposure's supporters from their authors' sites. The
+  Aether asks GitHub for its supporter list when a player joins a world it hasn't looked up yet (on the server, or in
+  single player).
+- Better Clouds contacts its author's servers only after a cloud shader fails to compile or the graphics driver
+  reports an error: it then reads a list from Google Cloud Storage and, when the list allows it, sends that error.
+  Its issue report screen asks first.
+- Each game that plays an Etched music disc made from a web address (SoundCloud, Bandcamp and others) fetches the
+  music from that address. Immersive Melodies' import screen sends the chosen file to api.conczin.net to convert it.
+
+Each of these sees the computer's IP address.
+
+## The server tools
+
+The server dashboard and the updater (`server/`) run on the server, not on players' computers:
+
+- The dashboard asks `api.github.com` for the pack's newest release once an hour, to show whether an update is out.
+- Adding a player to the whitelist or the operators by name sends only that name to Mojang's `api.mojang.com`, for
+  its account id.
+- The updater downloads the release and its files from the sites in the table above. Without Java on the server, the
+  scripts stop, name where to get it, and download nothing.
+- The dashboard keeps its sign-in sessions, the action log and the players' last addresses from the server log in its
+  data folder, on the server.
+- The CosmioCraft server tools mod keeps the addresses each player name joined from, with their first and last use,
+  in `cosmiocraft/server-mod/addresses.json` in the server folder, until an address is unused for `addressDays` (90)
+  days. Its event files there keep the address of each join and refused connection for `eventDays` (60) days, and
+  `state.json` the address and position of each player online. These files keep addresses whatever `log-ips` in
+  `server.properties` says: that setting only hides them from the server's log.
+
+## What it keeps on the computer
+
+- **The app's data folder** (`%APPDATA%\CosmioCraft` on Windows, `~/Library/Application Support/CosmioCraft` on
+  macOS, `~/.config/CosmioCraft` on Linux):
+  - `settings.json`: the language, server address, launcher, and game and Minecraft folders;
+  - `window.json`: the window's size and place;
+  - `cache`: each release's pack data (for use while GitHub can't be reached), GitHub's list of releases, and the
+    NeoForge installer;
+  - `java` and `updates`: the Java the app downloaded, if any, and a downloaded app update until it is installed;
+  - `performance`: the last 12 performance checks, and on Windows the script the check runs.
+- **The log**, `cosmiocraft.log` (in `logs` in the data folder on Windows and Linux, in `~/Library/Logs/CosmioCraft`
+  on macOS), which becomes `cosmiocraft.old.log` at 1 MB. It hides sign-in tokens and account ids, but shows folder
+  paths, which can contain the computer's user name.
+- **In the game folder:**
+  - `cosmiocraft-installer.json`: which files are the pack's, the optional mods chosen, and the keys and settings the
+    pack set;
+  - `backups`: copies of files the app changed, and mods it moved aside;
+  - `servers.dat`, the game's Multiplayer list: the saved server address, at the top;
+  - `cosmiocraft/release/pack/`: the installed release's `release.json` and `mods.json`, from which the CosmioCraft
+    mod takes the pack version and the mods' fingerprint, rewritten at every install, update, repair and way back.
+    **Uninstall CosmioCraft** removes it with the pack's mods;
+  - `cosmiocraft/sessions/live.request`: present only while the Performance page is open or a check records, asking
+    the CosmioCraft mod for the running game's figures every 2 seconds;
+  - `cosmiocraft/sessions/`: the CosmioCraft mod's file for each game session (frame times, memory, processor use,
+    the worlds joined and how the game ended), where the game is now, and the live figures, which the app reads for
+    the Performance and Help pages.
+
+A problem report (Help) and a performance check's report are saved on the Desktop or in Downloads. The problem report
+hides sign-in tokens, the signed-in players' names and account ids, the user's name and the home folder, as the log
+upload does. The app sends none of these files: they leave the computer only when the player sends them.
+
+## Removing it
+
+**Uninstall CosmioCraft** (Settings, Maintenance) removes the pack from the game, keeping the worlds (see
+[Uninstalling](players.md#uninstalling)). Uninstalling the app on Windows also deletes its data folder and log; on
+macOS and Linux they stay and can be deleted by hand.

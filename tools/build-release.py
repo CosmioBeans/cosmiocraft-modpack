@@ -113,7 +113,7 @@ def repository(args):
 
 def changelog_top(dev=False):
     """The newest dated section of CHANGELOG.md: (its version, its text for the release page). Its heading must be
-    "## [x.y.z] - YYYY-MM-DD", and the file must end with its link reference. Only a dev
+    "## [x.y.z] - YYYY-MM-DD", and the file must end with its link reference, as CONTRIBUTING.md describes. Only a dev
     build may have an "## [Unreleased]" section above it."""
     with open(os.path.join(ROOT, "CHANGELOG.md"), encoding="utf-8") as f:
         text = f.read()
@@ -536,11 +536,11 @@ def readme_text(release, repo):
     return f"""{name} {v}: Minecraft {release['minecraft']} with NeoForge {release['neoforge']['version']}
 https://github.com/{repo}
 
-PLAYERS (Windows)
-  Players don't need this archive. The CosmioCraft app installs and updates the pack: download
-  CosmioCraft-Setup.exe from the newest "CosmioCraft app" release on
+PLAYERS
+  Players don't need this archive. The CosmioCraft app installs and updates the pack: download it
+  (CosmioCraft-Setup.exe for Windows, a .dmg for a Mac, the AppImage for Linux) from the newest
+  "CosmioCraft app" release on
   https://github.com/{repo}/releases
-  and run it.
 
 SERVERS (Java {release['server_java']} or newer)
   Linux and macOS: bash server/install.sh
@@ -550,6 +550,9 @@ SERVERS (Java {release['server_java']} or newer)
   cosmiocraft/release/server/uninstall.sh (uninstall.ps1 on Windows) from the server folder or,
   with a system service, <service>-uninstall as root. As root, the installer runs only from a
   folder of root's: unzip this archive as root.
+
+Players' guide: https://github.com/{repo}/blob/main/docs/players.md
+Server guide:   https://github.com/{repo}/blob/main/docs/server.md
 """.replace("\r\n", "\n")
 
 

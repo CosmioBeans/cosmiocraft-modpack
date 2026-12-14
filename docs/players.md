@@ -1,0 +1,208 @@
+# Players' guide
+
+The **CosmioCraft app** installs CosmioCraft on Windows, macOS and Linux, keeps it up to date, explains crashes, and
+repairs or removes it. It never asks for a password, downloads only from the sites in [privacy.md](privacy.md), and
+checks every file against its checksum before using it. It starts in the system's language (one of 12); Settings
+changes it.
+
+## What is needed
+
+- Windows 10 or 11 (64-bit), macOS 12 or later, or 64-bit Linux. Nothing else needs installing.
+- Minecraft: Java Edition and a launcher: the Minecraft Launcher, SKlauncher, or one with its own instances, such as
+  Prism Launcher.
+- At least 8 GB of memory (16 GB is better), and about 500 MB of downloads for the first install.
+
+## Installing the app
+
+The app for each system is in the *Assets* of the newest **CosmioCraft app** release on the
+[releases page](https://github.com/CosmioBeans/cosmiocraft-modpack/releases). The releases called just
+**CosmioCraft** are the pack, which the app downloads itself.
+
+- **Windows:** download and open **CosmioCraft-Setup.exe**. If Windows shows **Windows protected your PC**, click
+  **More info**, check that it says *App: CosmioCraft-Setup.exe* and *Publisher: Unknown publisher*, then click
+  **Run anyway**. Setup installs the app for the current Windows account only, in
+  `%LOCALAPPDATA%\Programs\cosmiocraft`, with a Start menu entry. It never needs an administrator password: if a
+  prompt asks to let the app make changes to the device, or asks for a password, click **No** and
+  [report it](#reporting-a-problem).
+- **macOS:** download `CosmioCraft-mac-arm64.dmg` (Apple Silicon, M1 and newer) or `CosmioCraft-mac-x64.dmg` (Intel),
+  open it and drag **CosmioCraft** into **Applications**. The app isn't signed by Apple, so the Mac refuses it the
+  first time: in **System Settings**, **Privacy & Security**, choose **Open Anyway** for CosmioCraft.
+- **Linux:** download `CosmioCraft-linux-x86_64.AppImage`, make it executable (in the file's properties, or with
+  `chmod +x`) and open it. AppImages need FUSE 2, which Ubuntu 22.04 and newer leave out:
+  `sudo apt install libfuse2t64` (`libfuse2` on 22.04).
+
+### Browser warnings
+
+The app has no paid signing certificate and few downloads, so a browser may warn before keeping it. For a file from
+the releases page above:
+
+- **Microsoft Edge** (*isn't commonly downloaded*): point at the download, click **More actions (...)**, then
+  **Keep**. In the next window, click **Show more**, then **Keep anyway**.
+- **Google Chrome** (*Suspicious download blocked*): in the downloads list (Ctrl+J), choose **Download suspicious
+  file** for the CosmioCraft file. The button's place varies between Chrome versions.
+
+### Smart App Control
+
+On some Windows 11 PCs, *Smart App Control* blocks the setup and offers no **Run anyway**. Windows has no exception
+for a single app, only turning Smart App Control off for the whole PC
+([Microsoft's FAQ](https://support.microsoft.com/en-us/windows/smart-app-control-frequently-asked-questions-285ea03d-fa88-4d56-882e-6698afdb7003)).
+Leave it on and report the block instead.
+
+### Antivirus programs
+
+An antivirus can flag a new unsigned program, even a clean one. If **360 Total Security** blocks or removes the setup
+or the app:
+
+1. **Restore the file.** In **Virus Scan**, open the quarantine list (**View Quarantine** or **Quarantine**), tick
+   the CosmioCraft file and click **Restore**. If it offers to **add the file to the Trust List**, tick that too.
+2. **Trust the app's folder.** In the main menu (top right), open **Settings**, **Trust List**, then **Add
+   Directory**. Pick `C:\Users\<Windows user name>\AppData\Local\Programs\cosmiocraft` (`AppData` is hidden: type or
+   paste the path) and click **OK**. Add only this folder, never the whole Downloads folder or drive.
+3. **Report it,** with the file 360 flagged and the threat name it showed (a screenshot is best).
+
+Button names vary a little between versions of 360. In other antivirus programs, restore the file from quarantine,
+then add an exclusion for that one folder.
+
+## Installing the pack
+
+Close Minecraft and the launcher before an install, update or repair; the app checks and names what is still open.
+
+**Set up** on Home starts the setup. When CosmioCraft is already on the computer (installed by an earlier app, the old
+PowerShell menu or by hand), **Use this installation** lets the app manage it where it is, with its keys, extras and
+settings. Setup also lists the folders the pack was played in; installing into one of them keeps its worlds and
+settings. Otherwise setup has three steps:
+
+1. **Launcher:** the **Minecraft Launcher**, **SKlauncher** or **Another launcher** (an instance it finds, or any
+   instance folder).
+2. **Server:** the server's address, from the server operator. **Skip** leaves it for later, in Home or Settings.
+3. **Install:** the optional mods (Iris Shaders, Distant Horizons, Sodium Extra and Ok Zoomer; Iris and Distant
+   Horizons need a good graphics card and more memory), then **Install**. Mods from elsewhere already in the folder
+   can be moved to a backup folder, since another pack's mods usually crash the game. A computer with no Java 21 also
+   downloads the NeoForge installer's Java (about 50 MB), for the app's own use only.
+
+The app then installs the mods and NeoForge, adds a **CosmioCraft** installation with its own game folder
+(`instances/CosmioCraft` in the Minecraft folder) to the launcher, and adds the server to the game's server list.
+Other installations and worlds stay as they are. To play, start **CosmioCraft** in the launcher; the first start
+takes a few minutes.
+
+### SKlauncher
+
+- Close SKlauncher completely first, including from the system tray (right-click its icon, **Exit**): it reads its
+  installations only when it starts, and can drop a new one when it saves.
+- **SKlauncher 3:** choose **SKlauncher**. After the install, pick **CosmioCraft** in SKlauncher's sidebar.
+- **SKlauncher 4** imports instances as copies, which updates wouldn't reach. Create a NeoForge instance in
+  SKlauncher and continue as for [another launcher](#another-launcher).
+
+### Another launcher
+
+In that launcher, create an instance with the Minecraft and NeoForge versions the app shows, start it once and close
+it. Then choose **Another launcher** and pick the instance; the app says whether its NeoForge version is the one the
+pack needs. The instance's memory is set in that launcher.
+
+## The app's pages
+
+**Home** shows the installed, newest and server versions with the next action (see [Updating](#updating)), and the
+server's status (see [On a server](#on-a-server)). **Pack guide** describes the pack's mods and quests.
+**Extras & graphics** sets the graphics level and the optional mods; a shader pack is chosen in the game, in Iris's
+shader pack menu. **Controls** shows and changes the pack's keys. **Settings** holds the launcher, game folder, game
+memory, server address, language, and Maintenance.
+
+Under Maintenance, **Clean up old files** moves what earlier installs left behind (downloaded releases, helper
+scripts, temporary files, the old PowerShell menu, extra launcher installations, other game folders) to the Recycle
+Bin or Trash. **Clean reinstall**, for an install that **Check and repair** can't fix, sets the game folder aside
+(nothing is deleted), installs the pack fresh, and copies back worlds, screenshots, settings and keys.
+
+### Performance
+
+**Game sessions** lists the last 10 sessions with their frame rate, memory and server tick; while the game runs,
+**Now** shows the last two minutes. Both need the pack's CosmioCraft mod in the game.
+
+**Performance check** records the processor, graphics card and memory for 2, 5 or 10 minutes of normal play, then
+names what limits the frame rate and the change that helps (such as a lower graphics level or more memory), which it
+can apply. **Save report** saves a check to the Desktop or Downloads.
+
+### Help
+
+After the game stops, Help shows how the last session ended and, for a crash, the cause it finds in the crash report
+and the game's log, such as memory, mismatched mods, the wrong Java or the graphics driver. For known crashes it
+offers a fix (for example **Move to a backup folder** or **Turn shaders off**) with an **Undo**.
+
+Its tools:
+
+- **Check and repair:** **Check files** compares every pack file and the launcher installation with the release;
+  **Restore the pack's files** downloads only what's missing or damaged, and moves mods that aren't part of the pack
+  to a backup folder in the game folder.
+- **Problem report:** **Create report** saves `cosmiocraft-report-<date>.zip` to the Desktop or Downloads: the game's
+  logs and crash reports, the pack's details and the app's log, without sign-in tokens, user names or folder names.
+- **Upload log:** **Clean log** cleans the game's log and shows it; **Upload to mclo.gs** then uploads that text and
+  gives a link to share (see [privacy.md](privacy.md#the-log-upload)).
+
+## Updating
+
+Home offers **Update now** when a new pack version is out, or **Install** the server's version when the server runs
+another published one (the server may refuse a different version), and lists what changes. Only changed mods are
+downloaded. Replaced mods go to `backups/mods-<date>` in the game folder: the newest of those folders stays for
+**Back to ...** (the version before the update), and older ones go to the Recycle Bin or Trash. Mods added by hand
+stay.
+
+The app updates itself: 10 seconds after it starts, and then every 6 hours, it downloads and checks any newer
+**CosmioCraft app** release in the background, and installs it on **Restart to update** in the sidebar or when it
+closes. Settings and the pack stay. A Mac app outside Applications can't replace itself: the sidebar offers
+**Download** instead.
+
+## Keys and settings
+
+The pack's key layout has no clashes: push-to-talk Z, ping X, voice chat menu V, world map M, backpack B, quest book
+Alt+J, shaders K, and rarer actions on Alt + a key. The full list is in [keys.md](keys.md).
+
+Each install or update sets the pack's keys and its few settings in mods' config files again, but keeps any key or
+setting changed in the game or on **Controls**. **Reset all keys to the pack layout** on **Controls** restores the
+keys. The app copies every file it changes in the game folder to its `backups` folder first.
+
+## On a server
+
+- **Logging in.** Microsoft accounts are logged in automatically. A server with EasyAuth also lets in players without
+  one: `/register <password> <password>` the first time, then `/login <password>` on each join. The password is for
+  that server only and should be used nowhere else.
+- **Skins.** Without an account: `/skin set web classic "<image URL>"` (or `slim`), or `/skin set mojang <name>` to
+  copy a player's skin.
+- **Parties** share quest progress and land claims. The **My Team** button in the inventory creates a party and
+  invites friends (or `/ftbteams party create <name>` and `/ftbteams party invite <player>`).
+- **Home's server panel** shows the server's status, and whether Simple Voice Chat connected in the last game. A
+  voice chat "No answer from the server" usually means the server's UDP voice port is closed, which only the server
+  operator can open.
+- **The title screen** shows the status of the server-list entry named `CosmioCraft`, with a **Join** button. A join
+  refused because the packs differ shows both versions and the fix; **Details** lists the mods.
+
+## When something goes wrong
+
+- **The game crashes or won't start.** Open **Help** for the cause and a fix. Take mods added by hand out of the
+  game folder's `mods` folder, then use **Check files** and **Restore the pack's files**. If the game still crashes,
+  [report it](#reporting-a-problem).
+- **The server says the mods don't match.** The pack version must match the server's: see [Updating](#updating).
+- **An install, update or repair stops.** Close Minecraft and the launcher, then press the button on Home again. The
+  app changes nothing in the game until all the downloads are in and checked.
+- **Low frame rate.** Run a check on **Performance**, choose Low or Medium on **Extras & graphics**, turn shaders off
+  with K, and give the game the memory **Settings** suggests.
+
+### Reporting a problem
+
+Report through the project's [issues page](https://github.com/CosmioBeans/cosmiocraft-modpack/issues), or to the
+server's owner, with:
+
+1. **What was done and what happened.** A screenshot helps.
+2. **A problem report** from **Help**, **Create report** (see [Help](#help) for what it holds).
+3. The system and its version, the launcher, and the antivirus.
+
+## Uninstalling
+
+- **The pack:** **Settings**, Maintenance, **Uninstall CosmioCraft** removes the pack's launcher installation and
+  moves its mods, the folders a clean reinstall set aside and the old mods kept by updates (`backups/mods-...`) to
+  the Recycle Bin or Trash. With another launcher, only the pack's mods come out. Worlds and mods added by hand stay.
+  Optionally the whole game folder goes too, after the worlds, screenshots and settings are moved to
+  `Documents/CosmioCraft (kept)`. Minecraft, NeoForge and other installations stay.
+- **The app:** on Windows, Settings, **Apps**, **Installed apps**, then **...** next to CosmioCraft, then
+  **Uninstall** (on Windows 10: **Apps & features**, CosmioCraft, **Uninstall**). On macOS, move CosmioCraft from
+  Applications to the Trash; on Linux, delete the AppImage. This removes the app, not the pack: to remove both,
+  uninstall the pack first. On Windows the uninstall also deletes the app's data folder and log; on macOS and Linux
+  they stay (see [privacy.md](privacy.md#what-it-keeps-on-the-computer)) and can be deleted by hand.

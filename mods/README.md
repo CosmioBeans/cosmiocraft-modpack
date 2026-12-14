@@ -1,0 +1,225 @@
+# CosmioCraft mods
+
+The CosmioCraft modpack's own two mods, for NeoForge 21.1.267 on Minecraft 1.21.1. This folder (`mods/` in the
+pack's repository) is a Gradle project of its own, and the paths below are relative to it. The mods are released as
+pre-releases in the pack's repository ([Releasing](#releasing)) and pinned in the pack like any other mod.
+
+| Mod | Mod id | Runs on | Purpose |
+|---|---|---|---|
+| CosmioCraft server tools | `cosmiocraft_server` | The server only | Facts only the game holds, for the server's dashboard and the CosmioCraft app |
+| CosmioCraft | `cosmiocraft` | The server and every player's game | What players' games must have: translations, the pack channel and in-game help |
+
+The pack pins each mod's released version (`pack/mods.json`); the version in the mod's `gradle.properties` is the
+next one, listed in its `CHANGELOG.md` until it is released.
+
+## What the mods are for
+
+**CosmioCraft server tools** gives the dashboard and the app what only the game knows: one JSON line per event
+(server runs, refused connections with their address, planet arrivals, quest completions) and a `state.json`
+snapshot with tick times per dimension, in `<server>/cosmiocraft/server-mod/`. It also puts the pack version in the
+server's status ping and adds the `/cosmiocraft` operator commands
+([cosmiocraft_server/docs/server-files.md](cosmiocraft_server/docs/server-files.md)). Being server-only, it changes
+without any player updating anything: no network channels, no content, only `COMMON` settings (NeoForge sends
+`SERVER` settings to every player), and `dist = Dist.DEDICATED_SERVER` on its main class. It translates its texts on
+the server, since a refused player's game has none of its files.
+
+**CosmioCraft** carries what has to run in each player's game:
+
+- language files for the pack's own content;
+- the `cosmiocraft:pack` network channel, whose version is the fingerprint of the mods both sides need, and a screen
+  that explains a refused join;
+- texts on the title and loading screens, and session files with real frame times for the app
+  ([cosmiocraft/docs/session-files.md](cosmiocraft/docs/session-files.md));
+- fixes for Distant Horizons' fog, Northstar's Mars worm nests, Brewin' and Chewin's data fixer in structures and
+  Veinminer's update check, each active only when that mod is loaded;
+- data for the pack's mods: advancements (among them a hidden one for Emotecraft emotes, through the trigger
+  `cosmiocraft:emote_played`), Northstar rocket fuel, Bountiful decrees, items hidden from recipe viewers and
+  bastion loot. Each data file loads only when the mods it names are present (`neoforge:conditions`; Bountiful's
+  own `requires`), and tag entries are optional (`"required": false`).
+
+## Layout
+
+```
+settings.gradle         the two mods
+gradle.properties       every version the mods share
+gradlew, gradle/        the Gradle wrapper
+buildSrc/               the cosmiocraft.mod convention plugin both mods apply, and the check tasks
+cosmiocraft_server/     the server-only mod; its folder name is its mod id
+cosmiocraft/            the both-sides mod
+  gradle.properties     the mod's name, version, side and description
+  CHANGELOG.md          one section per version; the release text comes from it
+  src/main/java         the mod; in cosmiocraft, client code lives only in the client package
+  src/main/resources    assets/<mod id>/lang: en_us.json and the other 11 languages
+  src/main/templates    META-INF/neoforge.mods.toml, filled in from gradle.properties
+  src/test/java         JUnit 5 tests
+  src/gametest          GameTests and their structures; never in the jar
+scripts/                the local test server, gradlew.ps1, and fill-pack-client.py
+```
+
+The repository's `Checks` workflow builds and tests both mods (the `mods` job). Java packages are
+`io.github.cosmiobeans.<mod id>`; the two jars never share a package.
+
+## Requirements
+
+- Temurin JDK 21 ([adoptium.net](https://adoptium.net/)), with `JAVA_HOME` pointing at it while Gradle runs. The
+  build uses a Java 21 toolchain and never downloads one, so Gradle started on another Java stops with "Cannot find
+  a Java installation ... matching: {languageVersion=21".
+- Nothing else: the Gradle wrapper downloads Gradle 9.2.1 and checks its SHA-256, and ModDevGradle downloads
+  NeoForge and Minecraft.
+
+On Windows, `scripts/gradlew.ps1` runs the wrapper with the JDK in `cosmiocraft-mods-tools\jdk-21` next to the pack
+repository (or in the folder named by `COSMIOCRAFT_MODS_TOOLS`), and sets `JAVA_HOME` only while Gradle runs.
+Elsewhere, point `JAVA_HOME` at a JDK 21 and use `./gradlew`.
+
+## Build and test
+
+```powershell
+.\scripts\gradlew.ps1 build               # both jars, JUnit tests and checks
+.\scripts\gradlew.ps1 runGameTestServer   # GameTests on a real server, one per mod
+```
+
+The jars land in `cosmiocraft_server\build\libs` and `cosmiocraft\build\libs`. For each mod, `build` runs:
+
+- **JUnit 5 tests** (`src/test/java`), which run in a loaded game's server environment and may use Minecraft
+  classes. `@ExtendWith(EphemeralTestServerProvider.class)` gives a test class a running `MinecraftServer` (see
+  `ServerStartTest`).
+- **`checkLanguageFiles`**: every language file is valid JSON with no key that `en_us.json` lacks, no key twice, no
+  empty text and the same number of `%s` placeholders, and all 18 files (12 languages plus the Spanish copies) are
+  there. Keys a language lacks are listed in `build/reports/checkLanguageFiles.txt`.
+- **`checkClientIsolation`**: no class outside `<package>.client` refers to client-only code
+  (`net.minecraft.client`, `com.mojang.blaze3d`, `net.neoforged.neoforge.client` or the mod's own client package),
+  and in the server-only mod no class does: such a reference crashes a dedicated server. The check reads class files
+  and cannot see a call to a client-only method of a class both sides have, so those calls belong in the client
+  package too.
+
+GameTests are static methods in `src/gametest/java` annotated with `@GameTest(template = "empty")`, in a class with
+`@GameTestHolder(<mod id>)` and `@PrefixGameTestTemplate(false)`. "empty" is a 1x1x1 structure in
+`src/gametest/resources/data/<mod id>/structure/empty.nbt`.
+
+The both-sides mod's `GameContentGameTests` exist only when the mods they test are loaded: before
+`runGameTestServer`, copy those mods' jars, with the mods they require, from the pack's `downloads` folder into
+`cosmiocraft\run\gametest\mods` (CI runs without them). `GameContentTest` checks the ids that the game content
+names in other mods against the pack's jars when it finds the pack's `downloads` folder (`COSMIOCRAFT_PACK`, or the
+repository around this folder).
+
+## Languages
+
+Each mod ships en_us, es_es, pt_br, fr_fr, de_de, it_it, pl_pl, ru_ru, tr_tr, ja_jp, ko_kr and zh_cn. Spanish is
+written once, in `es_es.json`, in impersonal Spanish that suits every Spanish locale; the build copies it to es_mx,
+es_ar, es_cl, es_uy, es_ve and es_ec (`copySpanishLanguage`), so only `es_es.json` belongs in `src`. New texts are
+written in English and Spanish first; a key another language lacks shows in English. The server-only mod reads its
+own language files with `Translations.get(language, key)`, because texts it sends to players must arrive as plain
+text. The description in NeoForge's mod list comes from the key `fml.menu.mods.info.description.<mod id>`.
+
+## Optional mods
+
+Both mods work without the other mods they use: code for those runs only when `ModList.get().isLoaded(...)` finds
+them, and mixins into their classes are `@Pseudo`, so they apply only when the class exists.
+
+Both compile against the mods below and never bundle them. Versions match `pack/mods.json` and live in
+`gradle.properties`; `neoforge.mods.toml` lists these mods as optional, with the pack's versions as minimums. Code
+that uses them lives in an `integration` package. Each repository may serve only its own group.
+
+| Mod | Artifact | Repository |
+|---|---|---|
+| FTB Quests 2101.1.39 | `dev.ftb.mods:ftb-quests-neoforge` | maven.ftb.dev |
+| FTB Teams 2101.1.12 | `dev.ftb.mods:ftb-teams-neoforge` | maven.ftb.dev |
+| FTB Library 2101.1.40 | `dev.ftb.mods:ftb-library-neoforge` | maven.ftb.dev |
+| Architectury API 13.0.12 (FTB's events use its types) | `dev.architectury:architectury-neoforge` | maven.architectury.dev |
+| Chunky 1.4.23 (server mod only) | `org.popcraft:chunky-common`, the API part | repo.codemc.io |
+| Simple Voice Chat API 2.6.20, inside Simple Voice Chat 2.6.22 (both-sides mod only) | `de.maxhenkel.voicechat:voicechat-api` | maven.maxhenkel.de |
+
+## The local test server
+
+The test server, in `cosmiocraft-mods-tools\testserver` next to the repository, is a NeoForge 21.1.267 dedicated
+server on 127.0.0.1:25590 only, with RCON on 127.0.0.1:25591 and a random RCON password in its `server.properties`.
+It runs in offline mode so the development client can join, which is safe only because it listens on 127.0.0.1.
+Installing it accepts the Minecraft EULA for that server ([aka.ms/MinecraftEULA](https://aka.ms/MinecraftEULA)).
+
+```powershell
+.\scripts\setup-testserver.ps1    # once: downloads NeoForge's installer, checks its SHA-256, installs
+.\scripts\testserver.ps1          # builds, installs both jars, starts, waits for "Done", stops
+.\scripts\testserver.ps1 -Extras chunky,ftb-quests -Commands 'neoforge tps','chunky radius 64'
+.\scripts\testserver.ps1 -SkipBuild -Mods cosmiocraft_server -FreshWorld -HoldSeconds 120
+```
+
+Each run of `testserver.ps1`:
+
+1. empties the server's `mods` folder and copies in the built jars and any `-Extras`: mods from the pack's
+   `downloads` folder by their `pack/mods.json` slug, checked against its SHA-512, with the mods they require (the
+   pack is the repository around this folder, or `-Pack`);
+2. runs each `-Commands` entry through RCON, prints the answers and waits `-HoldSeconds`;
+3. stops the server and copies `console.log`, `latest.log`, `debug.log`, `rcon.log` and any new crash report into
+   `cosmiocraft-mods-tools\testserver-runs\<date-time>`.
+
+It exits with 1 when the server did not start, crashed, or a command was unknown.
+`Get-Help .\scripts\testserver.ps1 -Full` lists every option.
+
+## The development client
+
+```powershell
+.\scripts\gradlew.ps1 :cosmiocraft:runClient       # the game with the both-sides mod, as player Dev
+.\scripts\gradlew.ps1 :cosmiocraft:runClientJoin   # the same, joining the test server at 127.0.0.1:25590
+```
+
+The client needs no sign-in and runs in `cosmiocraft\run\client`. For `runClientJoin`, start the test server first
+with `-HoldSeconds`. The server-only mod has no client run. `gradlew :<mod>:runServer` starts a development server in
+`<mod>\run\server` (it needs `eula=true` in its `eula.txt`); the test server script is usually simpler.
+
+With a `cosmiocraft\run\client\cosmiocraft-dev-steps.txt`, the client plays the steps it lists, with no one at the
+keyboard. DevSteps in the gametest source set defines the steps, among them:
+
+- `census 128` logs the mobs within 128 blocks by category, for checking spawn rates.
+- `frames 30 name` (or `frames begin name` and later `frames end`) logs the frame rate, 1% low, slowest frames,
+  garbage collections, memory and server tick over that stretch.
+- `memory` logs the memory in use after a full collection.
+- `keys` logs every key binding with its key, modifier and context.
+- `join 127.0.0.1:25590` joins a server, such as the local test server.
+
+### With the pack's mods
+
+```powershell
+python scripts\fill-pack-client.py --extras ok-zoomer --steps steps.txt
+.\scripts\gradlew.ps1 -Pbinary_minecraft=true :cosmiocraft:runClientPack
+```
+
+`fill-pack-client.py` fills `cosmiocraft\run\pack-client` the way the CosmioCraft app installs the pack (the
+player set from `pack/mods.json` with the chosen extras, the key layout in `options.txt`, the client values of
+`pack/settings.json`), and `runClientPack` runs the game there with this repository's both-sides mod.
+
+- `--without slug,slug` leaves mods out, to find which one causes something.
+- `--steps` copies a DevSteps file in; without it, any earlier one is removed.
+- The jars come from the pack's `downloads` folder (filled by its `tools/check-mods.py`); the pack is `--pack`,
+  `COSMIOCRAFT_PACK` or the repository around this folder. A development game loads every mod's GameTest classes,
+  so the copied jars leave out those written for mods the pack lacks.
+
+`-Pbinary_minecraft=true` runs the original game classes instead of recompiled ones, since mixins of other mods
+that target lambdas (Accessories, for one) find them only there. The game gets the CosmioCraft app's garbage
+collector flags (the Minecraft Launcher's G1 flags), or generational ZGC with `-Ppack_gc=zgc`. It also gets
+`-Dowo.debug=false`: oωo's debug mode, on in a development game, opens a handshake channel that a real server lacks,
+so the server would refuse the game.
+
+## Releasing
+
+The jars are released in the pack's repository as pre-releases tagged `<mod id>-<version>` (for example
+`cosmiocraft-0.1.0`), never as GitHub's "latest", which the server updaters take for the pack. They are the only
+GitHub files the pack's tools and the server updater (in `dashboard.jar`) accept.
+
+1. Raise `mod_version` in the mod's `gradle.properties` and add a matching `## <version>` section to its
+   `CHANGELOG.md`.
+2. Commit, then build and test: `.\scripts\gradlew.ps1 build` and `.\scripts\gradlew.ps1 runGameTestServer` (both
+   mods' GameTests).
+3. Release the jar from `<mod>/build/libs/`, with the changelog section as the notes (here for `cosmiocraft` 0.2.0):
+
+   ```powershell
+   gh release create cosmiocraft-0.2.0 cosmiocraft/build/libs/cosmiocraft-0.2.0.jar --repo CosmioBeans/cosmiocraft-modpack --prerelease --latest=false --title "CosmioCraft mod 0.2.0" --notes-file notes.md
+   ```
+
+4. Pin it in the pack's `pack/mods.json` from the uploaded file: `source` `github`, `version_id` the tag, the
+   release file's URL, its SHA-512 and size, and `side` `server` for `cosmiocraft_server` or `both` for
+   `cosmiocraft`. Then run the pack's `tools/check-mods.py` and `tools/check-quests.py`.
+
+## License
+
+MIT, like the rest of the repository ([LICENSE](../LICENSE)). The build files started from NeoForge's MDK template,
+also MIT ([LICENSE-MDK.txt](LICENSE-MDK.txt)).

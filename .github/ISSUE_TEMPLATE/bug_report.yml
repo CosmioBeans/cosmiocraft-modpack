@@ -45,5 +45,6 @@ body:
       description: >
         For a player's game or the app: the problem report from the app's Help page (Create report), one file with
         the game's logs, crash reports and pack details, with sign-in tokens, user names and folder names removed.
-        For a server: logs/latest.log, the newest file in crash-reports, and the updater's output. Look through
+        For lag or a low frame rate, also the session's file from the game folder's cosmiocraft/sessions/ (the
+        Performance page lists the sessions by date). For a server: logs/latest.log, the newest file in crash-reports, and the updater's output. Look through
         anything you attach first: server logs show player names and addresses.

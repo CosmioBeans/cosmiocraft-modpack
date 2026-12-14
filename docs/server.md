@@ -1,0 +1,561 @@
+# Server guide
+
+Each release can install a CosmioCraft server and keep it up to date: the right NeoForge, every server mod and gun
+pack (each checked against its SHA-512), the quest book, the settings the pack needs in mods' config files, and a
+starting `server.properties`. Updates leave the world, the server's settings, the whitelist and mods added by hand
+alone.
+
+## Requirements
+
+- **Java 25** or newer (EasyAuth needs it): on Linux, the distribution's `openjdk-25` package or
+  [Eclipse Temurin](https://adoptium.net/temurin/releases/?version=25); on Windows, Temurin's JRE `.msi`.
+- **Memory:** 6 to 8 GB for the server is plenty for a group of friends, plus 2 GB for the system, which also covers
+  the 0.8 GB that Java takes beyond the server's setting.
+- **Linux or macOS:** bash and tar. **Windows:** Windows 10 or 11.
+- **Ports:** TCP 25565 and UDP 24454 (see [Ports and firewall](#ports-and-firewall)).
+
+## Installing
+
+### Linux and macOS
+
+Download `CosmioCraft-<version>.tar.gz` from the
+[latest release](https://github.com/CosmioBeans/cosmiocraft-modpack/releases/latest), then run:
+
+```sh
+tar xzf CosmioCraft-<version>.tar.gz
+bash CosmioCraft/server/install.sh
+```
+
+To install as root, unpack the archive as root (or as the account that runs `sudo`): as root, the installer refuses
+a release in a folder that another account owns or every account can write to.
+
+The installer asks for:
+
+1. **A folder** (by default `~/cosmiocraft-server`, or `/srv/cosmiocraft-server` as root). A folder that already
+   holds a server is adopted: its world, settings and extra mods stay, and the pack takes over its mods folder.
+2. **Agreement to Mojang's EULA** (<https://aka.ms/MinecraftEULA>), without which a server can't run.
+3. **Memory** for the server, with a suggestion for the machine.
+4. **The whitelist:** whether only listed players can join.
+5. **A system service** (as root, on Linux with systemd): its name and account (the installer can create the
+   account), or an existing service that already runs this folder's server. The service starts the server with the
+   machine, restarts it after a crash, and runs it as that account, which can write only to the server folder. Three
+   commands for root go in `/usr/local/sbin`: `<service>-update`, `<service>-console` and `<service>-uninstall`.
+
+Nothing changes, not even the folder, until every question is answered. The installer then puts in NeoForge, the
+mods and the quest book, and can start the server (the first start makes the world in a few minutes). Run again, an
+install that stopped part-way picks up where it stopped.
+
+### Windows
+
+Download `CosmioCraft-<version>.zip` from the
+[latest release](https://github.com/CosmioBeans/cosmiocraft-modpack/releases/latest) and unzip it. In a command
+prompt in the unzipped `CosmioCraft` folder, run:
+
+```bat
+powershell -ExecutionPolicy Bypass -File server\update.ps1 -Install
+```
+
+It asks the same questions (the default folder is `CosmioCraft Server` in the user's folder) except for the service:
+the server runs in a window of its own, started with `start.bat` in the server folder.
+
+### Running the installer again
+
+On Linux and macOS, a server's own release can run its installer again:
+
+```sh
+bash <server folder>/cosmiocraft/release/server/install.sh   # without a service, as the folder's account
+bash CosmioCraft/server/install.sh <server folder>           # with a service: that release unpacked as root, as root
+```
+
+Root never runs the copy in the server folder, which belongs to the server's account; the release is on
+`releases/tag/v<version>`. The run leaves the server, world and settings as they are (the server can keep running),
+offers the dashboard if it is missing, and updates what the installer made outside the folder: the commands in
+`/usr/local/sbin`, the service's start step, the dashboard's service and its polkit rule, each replaced file copied
+to the updater's backup folder first. An installer from another release refuses and names the one to run.
+
+### Ports and firewall
+
+Players connect on TCP port 25565 (`server-port` in `server.properties`), and Simple Voice Chat uses UDP port 24454.
+Open both in the machine's firewall:
+
+```sh
+# Ubuntu, Debian (ufw)
+sudo ufw allow 25565/tcp && sudo ufw allow 24454/udp
+# Fedora, RHEL (firewalld)
+sudo firewall-cmd --permanent --add-port=25565/tcp --add-port=24454/udp && sudo firewall-cmd --reload
+```
+
+On Windows, allow Java when Windows Defender Firewall asks at the server's first start. For players outside the local
+network, also forward both ports on the router to the server machine.
+
+## Running the server
+
+### With a system service
+
+| Task | Command |
+|---|---|
+| Start, stop, restart | `systemctl start <service>` (or `stop`, `restart`) |
+| Follow the log | `journalctl -u <service> -f`, or `logs/latest.log` in the server folder |
+| Run a console command | `<service>-console <command>`, for example `cosmiocraft-console whitelist add Steve` |
+| Make a player an operator | `<service>-console op <name>` |
+| Pregenerate the world | `<service>-console chunky radius 3000`, then `<service>-console chunky start`, or the dashboard's World page |
+| Find the cause of lag | `<service>-console spark profiler start`, then `spark profiler stop` a few minutes later |
+
+`<service>-console` exists only for a service the installer made: it writes to the console pipe set up with it.
+
+### Without a service
+
+Start the server with `./start.sh nogui` in its folder (`start.bat` on Windows) and type console commands such as
+`whitelist add Steve` or `stop` into its window. On Linux, run it inside `screen` or `tmux` so that it keeps running
+after logout. Both scripts first put in a waiting update (see [Updating](#updating)), then run NeoForge's `run.sh` or
+`run.bat`. For the dashboard to stop and start the server, see [Updater settings](#updater-settings).
+
+## The dashboard
+
+The dashboard is a web page for running the server from any computer or phone on the local network, in the CosmioCraft
+app's 12 languages. The **Logbook**, its home page, shows the server's state, who is online, Needs attention, and the
+events from two months of the game's logs. **Console** shows the live log, with a prompt for console commands (over
+RCON).
+**Health** shows performance by dimension, crash reports with the mods they name, the pack's versions, and a
+10-second tracking run (NeoForge's `neoforge track` over RCON) that names the entities and block entities costing the
+most tick time; online operators see its messages while the game's `broadcast-rcon-to-ops` is on (the default).
+[Players](#players-and-addresses), [World](#the-world-page) and [Server](#the-server-page) are described below.
+
+Needs attention lists what calls for an operator, such as refused joins, a known name from a new address, unexpected
+stops, crashes, lag, low disk space, backup problems, a new pack version or RCON turned off, with a button where one
+helps (**Add to whitelist**, **Unban**, **Back up now**).
+
+The dashboard starts, stops and restarts the server, at once or at a planned time, after warning the players for
+`WARN_SECONDS`: with CosmioCraft server tools, a countdown in each player's language (10 and 5 minutes, 1 minute, 30
+and 10 seconds before); without it, an English chat line. While an update runs, the dashboard starts, stops, restarts
+and backs up nothing.
+
+With CosmioCraft server tools, operators can ask the running dashboard for most of this from the game, the console or
+RCON:
+
+| Command | What it does |
+|---|---|
+| `/cosmiocraft status` | Pack version, players, tick time, planned restart and backups |
+| `/cosmiocraft restart`, `stop` | Restart or stop after the warning; `restart cancel` or `stop cancel` cancels it |
+| `/cosmiocraft restart in 1h30m`, `restart at 04:00` | Plans a restart; `restart cancel` cancels the plan |
+| `/cosmiocraft backup`, `backups` | Backs the world up, or lists the newest backups |
+| `/cosmiocraft keep <backup>`, `unkeep <backup>` | Exempts a backup from automatic cleanup, or ends the exemption |
+| `/cosmiocraft restore <backup>` | Describes the restore; with `confirm` after it, restores as the World page does (nobody may be online) |
+| `/cosmiocraft maintenance on`, `off` | Sets the maintenance flag |
+| `/cosmiocraft update` | Installed and newest pack versions, and how to update |
+| `/cosmiocraft logbook [count]` | The dashboard's latest actions (1 to 50) |
+
+`/cosmiocraft` alone lists them; from the console or RCON, answers go to the server log. Only
+`/cosmiocraft approve <name> [<address>]` works without the dashboard (see
+[With CosmioCraft server tools](#with-cosmiocraft-server-tools)).
+
+### Setting it up
+
+`install.sh` and `update.ps1 -Install` offer the dashboard. Its `setup` command turns on the game's RCON (port 25575,
+which the dashboard uses) with a long random password in `server.properties`, and writes `cosmiocraft/dashboard.conf`.
+RCON starts with the server's next start.
+
+- **With a system service**, the installer makes the service `<service>-dashboard`, running as the server's
+  account, and a polkit rule that lets that account start, stop and restart `<service>` and nothing else. Set the
+  password as root with `<service>-dashboard-password`.
+- **Without a service**, set the password with `./dashboard.sh password` (`dashboard.bat password` on Windows), then
+  run `./dashboard.sh` (`dashboard.bat`) in the server folder.
+
+To add the dashboard to a server without it, update the server, then, on Linux and macOS,
+[run the installer again](#running-the-installer-again) and restart the server so that RCON starts. By hand, in the
+server folder:
+
+```sh
+bash cosmiocraft/release/server/dashboard.sh --server-dir "$PWD" setup      # then restart the server
+bash cosmiocraft/release/server/dashboard.sh --server-dir "$PWD" password
+bash cosmiocraft/release/server/dashboard.sh --server-dir "$PWD"
+```
+
+On Windows: `powershell -ExecutionPolicy Bypass -File cosmiocraft\release\server\dashboard.ps1 -ServerDir . setup`,
+then the same with `password`, then with nothing after `.`.
+
+Open `https://<server address>:8443` (see [The certificate](#the-certificate) for the browser's warning). The password
+is kept only as a hash, in `cosmiocraft/dashboard/password`. After five wrong passwords from one address, its next
+try has to wait; after 50 in an hour from all addresses together, every address waits. A sign-in lasts 30 days, and a
+new password ends every session. The dashboard's Java gets at most 256 MB of memory (`-Xmx256m`).
+
+Keep ports 8443 and 25575 to the local network: open 8443 only for the LAN (or a VPN), and forward neither on the
+router.
+
+```sh
+# ufw: the dashboard for the local network only
+sudo ufw allow from 192.168.1.0/24 to any port 8443 proto tcp
+```
+
+### Its settings
+
+`cosmiocraft/dashboard.conf` (restart the dashboard after a change):
+
+| Setting | Default | What it does |
+|---|---|---|
+| `PORT` | `8443` | The port it listens on |
+| `ADDRESS` | empty | The address to listen on; empty is every address, `127.0.0.1` this machine only |
+| `SERVICE` | the installer's | The system service it starts, stops and restarts. Empty: it uses `START_COMMAND` and `STOP_COMMAND` from `settings.conf`, and with those empty can only stop the server (over RCON) |
+| `WORLD_BACKUPS` | empty | Where world backups go; empty is `world` in the updater's `BACKUP_DIR` |
+| `BACKUP_EVERY_HOURS` | `6` | How often it backs up the world while the server runs; `0`: only on request |
+| `KEEP_WORLD_BACKUPS` | `12` | How many world backups it keeps |
+
+A world backup, `world-<date>-<time>.tar.gz` with a `.sha256` beside it, holds the world, `server.properties`, the
+whitelist, operators and bans, and EasyAuth's data. Saving is off while the dashboard copies, so the world in it is
+whole, and the server keeps running.
+
+### The certificate
+
+At its first start, the dashboard makes a small certificate authority of its own
+(`cosmiocraft/dashboard/authority.p12`, whose key never leaves the server) and an HTTPS certificate it signs
+(`certificate.p12`) for `localhost`, the machine's host name and all its IPv4 and IPv6 addresses. The certificate
+lasts 800 days and renews itself while the dashboard runs: 30 days before it ends, and, at most hourly, when the
+machine has an address it does not name. The authority lasts ten years and may sign only for the host names it was
+made with (addresses are not constrained). After a host name change, deleting `authority.p12` makes a new authority
+at the next start, which every device has to trust anew.
+
+Browsers warn until the device trusts the authority. **Download the authority's certificate** on the Server page
+saves `cosmiocraft-dashboard-authority.crt`; install it on each device as a trusted root after checking its SHA-256
+fingerprint against the Server page's:
+
+- **Windows** (also for Edge and Chrome): open the file, **Install Certificate**, **Current User**, **Place all
+  certificates in the following store**, **Trusted Root Certification Authorities**.
+- **macOS** (also for Safari and Chrome): open the file, then in Keychain Access set **Trust**, **When using this
+  certificate** to **Always Trust**, and confirm with the account's password.
+- **Android:** Settings, **Security**, **Encryption & credentials**, **Install a certificate**, **CA certificate**
+  (names differ between makers).
+- **iPhone and iPad:** open the file in Safari, install the profile in Settings, **General**,
+  **VPN & Device Management**, then turn on full trust in **General**, **About**, **Certificate Trust Settings**.
+- **Firefox** keeps its own list: Settings, **Privacy & Security**, **View Certificates**, **Authorities**,
+  **Import**, with trust for identifying websites.
+
+The dashboard sends HSTS for one year (`Strict-Transport-Security: max-age=31536000`): a browser that has recorded it
+allows no way past the warning for that address, so trusting the authority on that device is then the only way in.
+
+An owner's own certificate replaces all of this: a PKCS#12 file at `cosmiocraft/dashboard/tls.p12`, with its password
+in `cosmiocraft/dashboard/tls.pass`, read when the dashboard starts and never renewed by it.
+
+### Players and addresses
+
+The **Whitelist** view adds players, with a Microsoft account or as offline players (EasyAuth), and manages them
+(with the server stopped, it can only remove them). An offline name on the whitelist belongs to whoever first
+registers it with EasyAuth.
+
+The **Addresses** view lists every name and address in two months of connection attempts, with each attempt's
+outcome, and the game's player and address bans. Banning an address uses the game's `ban-ip`: every connection from
+it is refused, whatever the name, and players connected from it are disconnected. The game bans IPv4 addresses only.
+Bans change only while the server runs and no update is in progress.
+
+An attempt under a name that has joined before, but never from that address, is marked, and Needs attention shows it
+for three days. After a join, the address counts as known for that name. The limits:
+
+- The log gives the name a client used, not who it was; the account type is the name's on the server.
+- An offline name's join is logged before EasyAuth asks for the password, so it does not mean the password was given,
+  yet it still makes the address a known one.
+- A player whose home address changes raises the item too.
+
+### The World page
+
+The page shows the world the server runs (`level-name` in `server.properties`), its game rules and its backups, each
+labeled with its world (in `<backup>.label.json` beside a dashboard backup, in `cosmiocraft/dashboard/labels.json` for
+the updater's); `cosmiocraft-world.json`, which the dashboard writes into a world folder, tells apart two worlds from
+one seed. A dashboard backup can be downloaded, with its `.sha256`.
+
+**Keep** exempts a dashboard backup from the dashboard's pruning by count (`KEEP_WORLD_BACKUPS`). The marks are in
+`cosmiocraft/dashboard/keep.json`; the updater's pruning ignores them.
+
+**Restore** works while no one is online and no update runs, after the backup's name is typed to confirm. The
+dashboard stops the server, backs up the current world (marked to keep), unpacks the backup into
+`cosmiocraft/dashboard/restore/` first (so a damaged archive changes nothing), puts its world in place, and starts
+the server again if it was running. An option also restores `server.properties`, the whitelist, operators, bans and
+EasyAuth accounts. A backup of another world restores after a warning.
+
+**New world** works while no one is online. The server stops, the current world is backed up (marked to keep) and
+set aside as `<level name>-before-<date>`, the seed (random when empty) and level name go into `server.properties`,
+and the server starts on the new world. The dashboard then sets the spawn point and the chosen game rules, and checks
+the biomes at the spawn and four points 12 blocks out with `execute if biome`; by default, `#c:is_snowy`,
+`#c:is_aquatic_icy`, `#minecraft:is_savanna` and `#minecraft:is_beach` are unwanted. The new world can be kept, or
+another seed tried, which deletes the trial world (only a folder that job made).
+
+**Pregeneration** runs Chunky (which has to be in the mods folder) while the server runs, one task per dimension: a
+square of the chosen radius (16 to 100,000 blocks) around the spawn in the Overworld, and around 0, 0 elsewhere.
+
+### The Server page
+
+- **Server list:** the message under the server's name (`motd`, two lines at most) and the icon (`server-icon.png`, a
+  64 by 64 PNG of at most 256 KB). The file replaced is copied to the updater's backup folder first. Both show from
+  the server's next start; until then, `/whitelist on` or `off` makes the game write its own copy of
+  `server.properties` back, without the new message.
+- **Planned restart:** one minute to seven days ahead, with the usual warning, kept in
+  `cosmiocraft/server-mod/control.json` so that it outlasts a dashboard restart. It is dropped when the restart fails,
+  when the server is not running at that time, and when the time passed more than five minutes earlier (the
+  dashboard was not running).
+- **Maintenance flag:** kept in the same file. With CosmioCraft server tools, the CosmioCraft app shows the server as
+  in maintenance.
+- **History start:** the logbook and Health leave out what comes before it (Players keeps every connection attempt).
+  Nothing is deleted, so an earlier start or **Show all** brings the history back.
+- **Signed-in sessions**, each of which can be ended.
+
+### With CosmioCraft server tools
+
+CosmioCraft server tools, the pack's own server-side mod, writes files that the dashboard reads, in
+`cosmiocraft/server-mod/` and the world's `cosmiocraft/` folder; without it, every page works from the game's log and
+console.
+
+- **`state.json`**, rewritten every 10 seconds (except while saving is off for a backup): tick time, chunks,
+  entities and players by dimension. Without it, or when it is stale, Health takes tick times from `neoforge tps`
+  over RCON once a minute.
+- **`events-<date>.jsonl`**, one a day: logbook events the game's log lacks, such as refusals with the mod's reason,
+  held logins, firsts, lag by dimension, pregeneration progress (paused while players are online), throttled
+  addresses and runs that ended without the game stopping.
+- **Held logins:** with the hold on (`connections.hold` in `config/cosmiocraft_server-common.toml`), a whitelisted
+  offline name arriving from an address it never joined from is refused until an operator approves it. Needs
+  attention shows each held login of the last day with **Approve**, which runs `cosmiocraft approve <name> <address>`
+  over RCON. Each address is approved separately.
+- **`records.json` and `works.json`** in `<world>/cosmiocraft/`: the server's firsts and the Common works goals,
+  shown on Players. Scores come from `state.json`, so they are unknown while the server is stopped; thresholds come
+  from `config/cosmiocraft_server-common.toml`.
+- **`control.json`**, written by the dashboard: the planned restart, the maintenance flag, and a stop or restart
+  under way. The mod reads it every 5 seconds, counts down for the players, and puts the plan, the flag and the pack
+  version in the status ping. It never stops or restarts the server itself.
+- **`requests/`**: the `/cosmiocraft` commands that need the dashboard, and its answers.
+
+## Players and logins
+
+The server runs in online mode (`online-mode=true`, Minecraft's default) with EasyAuth, so both kinds of player can
+join:
+
+| Player | What happens |
+|---|---|
+| With a Microsoft account | Logged in automatically, as on any server. Nobody else can use the name |
+| Without an account (SKlauncher and similar launchers) | Types `/register <password> <password>` the first time and `/login <password>` after that; until then, can't move, chat or pick anything up. A login is remembered for 24 hours from the same IP address |
+
+Never set `online-mode=false`: in offline mode, anyone can join under any name, an operator's included. EasyAuth's
+settings are in `config/EasyAuth/`; its defaults are the ones the pack expects.
+
+Console commands for accounts:
+
+- **A forgotten password:** `auth remove <name>` deletes the player's login, so they can `/register` again. Avoid
+  `auth update <name> <password>`: the new password would end up in the server log.
+- **A name that a Microsoft account already uses:** a player without an account can't log in under it, since the
+  server expects that account. `auth markAsOffline <name>` lets them in with a password instead.
+- **Whitelisting a player without an account:** `whitelist add <name>` looks the name up at Mojang, so it fails or
+  adds whoever owns the name there. Instead, add `{"uuid": "<offline UUID>", "name": "<name>"}` to `whitelist.json`
+  by hand and run `whitelist reload`. The offline UUID comes from the name exactly as the player types it (case
+  matters):
+
+  ```sh
+  python3 -c 'import hashlib,sys,uuid; h=bytearray(hashlib.md5(b"OfflinePlayer:"+sys.argv[1].encode()).digest()); h[6]=h[6]&15|48; h[8]=h[8]&63|128; print(uuid.UUID(bytes=bytes(h)))' Steve
+  ```
+
+- **A player who later buys the game** gets their Microsoft account's UUID, so they start with an empty inventory.
+  Their old player data stays in `world/playerdata/<old UUID>.dat`.
+
+SkinRestorer gives a player without a stored skin the skin of the Microsoft account with the same name, so an offline
+name that is also an account's name starts with that skin. Players without an account can set one with
+`/skin set web classic "<image URL>"` (or `slim`) or `/skin set mojang <name>`.
+
+## Updating
+
+In the server folder:
+
+```sh
+./update.sh                   # update to the newest release (while the server runs: at its next start)
+./update.sh --check           # show what an update would change, and change nothing
+./update.sh --version 1.2.0   # update, or go back, to that release
+./update.sh --rollback        # undo the last update
+./update.sh --yes             # don't ask anything (for timers and scripts)
+./update.sh --from FILE       # use a release .tar.gz that is already on this machine
+```
+
+With a system service, run `<service>-update` as root instead, with the same options. On Windows, `update.bat` takes
+`-Check`, `-Version 1.2.0`, `-Rollback`, `-Yes` and `-From <file.zip>`.
+
+The updater never runs as root in a folder that another account owns, since that account could change the updater's
+files there to gain root. `<service>-update` runs the update as the service's account; as root, it only stops the
+service when the update asks (for `--rollback`, for example).
+
+An update never stops or starts the server. Before anything changes, it checks the release against its `SHA256SUMS`,
+works out what changes (mods and gun packs in `tacz`, NeoForge, the quest book, the pack's settings), and downloads
+and checks every new file. Mods and gun packs added by hand are never taken out; the updater lists those mods, since
+players' games won't have them.
+
+While the server runs, the checked files wait in `cosmiocraft/pending/` and go in at its next start, before the game
+starts (`start.sh`, `start.bat`, or the service's start step); while it is stopped, they go in at once. Either way,
+the update first backs up everything it replaces (and, by default, the world) in `cosmiocraft/backups/`, and puts the
+old files back if anything fails part-way. A waiting update gets one try: one that doesn't go in is dropped, the
+server starts with the files it had, and the next update downloads it again.
+
+With a system service, the start step is a drop-in the installer makes,
+`/etc/systemd/system/<service>.service.d/cosmiocraft-update.conf`. A service set up by 1.2.1 or earlier lacks it, and
+`<service>-update` refuses while it runs: stop the service, run `<service>-update`,
+[run the new release's installer as root](#running-the-installer-again), and start the service.
+
+A new major version (2.0.0, for example) can need a new world, so the updater asks before it installs one, and
+`--yes` never does. Read its release notes, then update with `--version`.
+
+Only one update runs at a time: the updater keeps its process id in `cosmiocraft/lock/pid`, and the next update takes
+over a lock whose process has gone. When the server list's message (`motd`) names the pack with a version, such as
+`CosmioCraft 1.2.1`, each update writes the new version into it; nothing else in `server.properties` changes.
+
+Players need the same release as the server; the CosmioCraft app offers the update when it opens.
+
+### Undoing an update
+
+`--rollback` puts back the mods, gun packs, NeoForge's start files, the quest book and the pack's settings from the
+last update's backup. It stops the server first if it runs, drops a waiting update, and leaves the server stopped. It
+doesn't touch the world, whose copy from just before the update is in that backup (see
+[Restoring the world](#restoring-the-world)). Rolling back the install itself takes the pack out again.
+
+`--version` with an older release also goes back, as an ordinary update. Going back to 1.2.1 or older leaves the gun
+packs in `tacz`, unused without Timeless and Classics Zero; the folder can be deleted.
+
+### Automatic updates
+
+With a system service, a systemd timer can run the update at a quiet hour:
+
+```ini
+# /etc/systemd/system/cosmiocraft-update.service
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/cosmiocraft-update --yes
+
+# /etc/systemd/system/cosmiocraft-update.timer
+[Timer]
+OnCalendar=*-*-* 05:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+```
+
+Then run `systemctl daemon-reload` and `systemctl enable --now cosmiocraft-update.timer`. While the server runs, the
+timer only downloads the update; it goes in at the next start (`systemctl restart cosmiocraft`, or the dashboard's
+planned restart).
+
+## Updater settings
+
+`cosmiocraft/settings.conf` holds the updater's settings and some of the dashboard's, one `NAME=value` per line. The
+updater refuses to run with a value it can't use, and names it.
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `STOP_COMMAND` | empty | Stops the server, for the dashboard and `--rollback`. Empty: the console's `stop` (`--rollback` asks for it) |
+| `START_COMMAND` | empty | Starts the server, for the dashboard. On Windows the installer sets it to open `start.bat` in its own window. Empty: the dashboard can't start it |
+| `WARN_SECONDS` | `60` | How long the dashboard warns the players before it stops or restarts the server |
+| `BACKUP_DIR` | `cosmiocraft/backups` | Where backups go: a folder inside the server folder, or a full path |
+| `KEEP_BACKUPS` | `3` | How many updates' backups to keep, and copies of each file the installer replaced; at least 1, since `--rollback` uses the newest |
+| `BACKUP_WORLD` | `yes` | `yes` or `no`: whether each backup also gets a copy of the world |
+| `START_TIMEOUT` | `900` | Windows only: seconds to wait for the server to finish starting when the install starts it |
+
+With a system service, the dashboard and `--rollback` use `systemctl`, and the first two stay empty. For a server run
+another way (screen, tmux, a hosting panel), set them to its stop and start commands; they run in the server folder,
+as the account running the updater or the dashboard (on Windows, with `cmd.exe`). A `START_COMMAND` that doesn't run
+`start.sh` or `start.bat` skips the waiting update, and the updater warns about it.
+
+## Settings the pack sets in mods' configs
+
+The updater sets a few mod settings that matter to the whole pack, listed under `server` (TOML files) and
+`server_other` (JSON and plain files) in [`pack/settings.json`](../pack/settings.json): for example,
+`primaryPartySystem = "ftb_teams"` in `config/openpartiesandclaims-server.toml`, so that one FTB Teams party shares
+land claims and quest progress. Only the value changes, not the rest of the file.
+
+A value changed on the server is kept, and the updater says so: it only sets a value that is missing, still what the
+pack last set, or new to the pack. A newly added setting can't be told apart from the mod's default, so it is set;
+the update's plan lists it under "Settings to change" first.
+
+## Backups and restoring
+
+With the dashboard, the world is backed up on a schedule and on request (see [Its settings](#its-settings)).
+
+Each update's backup folder (`cosmiocraft/backups/cosmiocraft-<date>_<time>`) holds what that update replaced and, by
+default, a copy of the world. The updater keeps the newest `KEEP_BACKUPS`, and removes one left without its manifest by
+an update killed while copying the world (its `manifest.part` names the server). These backups are for undoing an
+update, not regular backups. Without the dashboard, back up the world on a schedule as well, for example with a
+nightly copy of the world folder made while the server is stopped, or after `save-off` and `save-all flush` in the
+console (then `save-on`).
+
+An update first checks that the disks have room for its downloads and the world's backup, with 512 MB to spare; a
+download larger than the release lists stops at once. The dashboard's world backup needs the world's size and 256 MB
+free in `WORLD_BACKUPS`, and removes a `.part` file that a killed backup left for an hour.
+
+### Restoring the world
+
+The [World page](#the-world-page) restores a backup while no one is online, and shows the commands below for each
+backup. By hand: stop the server, then, in the server folder (the world folder is `world` unless `level-name` in
+`server.properties` names another):
+
+```sh
+mv world world-before-restore
+tar xzf cosmiocraft/backups/cosmiocraft-<date>_<time>/world.tar.gz     # an update's backup
+tar xzf cosmiocraft/backups/world/world-<date>-<time>.tar.gz           # or a dashboard backup
+```
+
+Unpacked whole, a dashboard backup also puts back `server.properties`, the whitelist, operators, bans and EasyAuth's
+accounts; with the world folder's name after the file (`tar xzf <file> world`), only the world comes back. The world
+folder in a backup keeps the name it had when the backup was made, which the World page shows.
+
+With a system service, run both commands as the service's account (as root: `runuser -u <account> -- <command>`), so
+that the files belong to it. On Windows, the same `tar` command works in a command prompt; a backup that an older
+Windows updater made without `tar.exe` is a `world.zip` instead. Start the server, and once the world looks right,
+delete `world-before-restore`.
+
+## Files
+
+`world` stands for the world folder (`level-name`).
+
+| Path | What it is |
+|---|---|
+| `start.sh`, `update.sh`, `dashboard.sh` (`.bat` on Windows) | Start the server, update it, and run the dashboard or set its password (without a system service) |
+| `/usr/local/sbin/<service>-update`, `-console`, `-uninstall`, `-dashboard-password` | Root's commands for a server with a system service |
+| `/etc/systemd/system/<service>.service.d/cosmiocraft-update.conf` | The service's start step (puts in a waiting update), with a 30-minute start timeout |
+| `/etc/polkit-1/rules.d/50-<service>-dashboard.rules` | Lets the dashboard start, stop and restart the server's service |
+| `/var/lib/cosmiocraft/<service>.installed` | What the installer made for the service, for the uninstaller |
+| `cosmiocraft/settings.conf`, `cosmiocraft/dashboard.conf` | The updater's and the dashboard's settings |
+| `cosmiocraft/dashboard/` | The dashboard's data: password hash, sessions, certificates, a week of readings (`metrics.tsv`), two months of actions (`actions.tsv`), history start, keep marks, backup labels and biome list |
+| `cosmiocraft/java.txt` | The Java the updater checked; `start.sh` and `start.bat` start the game with it |
+| `cosmiocraft/release/` | The installed release: its scripts and lists |
+| `cosmiocraft/state` | The installed version, NeoForge's version, the pack's mods and gun packs, and the settings the pack set |
+| `cosmiocraft/backups/` | One folder per update, and, by default, the dashboard's world backups in `world/` |
+| `cosmiocraft/pending/` | A waiting update: the release, its checked files, and `ready`, written last |
+| `cosmiocraft/lock/` | Exists while an install or update runs, with its process id in `pid` |
+| `cosmiocraft/server-mod/` | [CosmioCraft server tools'](#with-cosmiocraft-server-tools) files, including `addresses.json` |
+| `world/cosmiocraft/` | CosmioCraft server tools' records for the world (`world.json`, `records.json`, `works.json`, `players.json`), kept in world backups |
+| `world/cosmiocraft-world.json` | The world's id, written by the dashboard |
+| `tacz/` | Timeless and Classics Zero's gun packs: the release's (listed in `cosmiocraft/state`) and any added by hand; TaCZ writes its own default pack in `tacz_default_gun/` |
+| `user_jvm_args.txt` | The server's memory and Java settings |
+| `config/ftbquests/quests/` | The quest book. A release that changes it replaces it, so edit quests in this repository ([quests.md](quests.md)), not in game. FTB Quests rewriting its layout after a start does not make the updater replace it |
+
+## Removing a server
+
+The installed release has an uninstaller:
+
+```sh
+bash cosmiocraft/release/server/uninstall.sh          # Linux and macOS, in the server folder, as the folder's account
+<service>-uninstall                                   # Linux with a system service, as root
+```
+
+```powershell
+powershell -ExecutionPolicy Bypass -File cosmiocraft\release\server\uninstall.ps1    # Windows, in the server folder
+```
+
+As root, the uninstaller refuses to run from the server folder, so `<service>-uninstall` runs root's own copy in
+`/usr/local/lib/cosmiocraft/<service>/`, from the release whose installer ran last. For a service without that
+command, run `bash CosmioCraft/server/uninstall.sh <server folder>` from its release unpacked as root; after an update,
+[the new release's installer, run once as root](#running-the-installer-again), adds the command.
+
+The uninstaller asks whether to keep the world and the backups (both kept by default), lists what it will delete, and
+asks once more (No by default). It then deletes everything else in the server folder, and the folder itself when
+nothing in it is kept. Backups in a folder outside the server folder (`BACKUP_DIR`, `WORLD_BACKUPS`) are deleted one
+by one: this server's update backups, the installer's copies, and every `world-<date>-<time>.tar.gz` there. Those
+names carry no server's name, so two servers that share a `WORLD_BACKUPS` folder lose each other's.
+
+With a system service, it also stops the server and the dashboard and removes what the installer made outside the
+folder, as recorded in `/var/lib/cosmiocraft/<service>.installed` (for an older install, by a line in each file that
+says the installer made it): the services and their socket, the start step's drop-in, the polkit rule, the commands
+in `/usr/local/sbin`, the uninstaller's copy, that record, and, after asking, the account, when nothing of the server
+stays. A service, console command or account that existed before the install stays: the uninstaller only stops that
+service and says how to turn it off.
+
+Without a service, it refuses while the server or the dashboard runs. On Windows, the firewall rule that Windows made
+for Java stays; Windows Defender Firewall lists it.
