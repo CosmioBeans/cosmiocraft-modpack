@@ -5,6 +5,17 @@ it applies to a modpack: a new major version for a change that needs a new world
 new Minecraft version), a minor version for added or removed mods and quests, and a patch version for fixes and
 updated mod versions.
 
+## [1.3.1] - 2026-12-13
+
+A fix for the Linux server installer. The mods, the quest book and the settings are the same as in 1.3.0.
+
+### For servers
+
+- The Linux installer (`install.sh`) no longer stops with "CHANGED: unbound variable" on a server set up as a system
+  service. 1.3.0's installer stopped right after it wrote the service's start step: on a new server before the pack
+  was installed, on an existing one before the dashboard's service was brought up to date. 1.3.1's installer, run
+  again, finishes either. Windows, and Linux and macOS servers without a system service, were not affected.
+
 ## [1.3.0] - 2026-12-13
 
 The pack's own two mods, the quest book in twelve languages, guns, two new dimensions and more new mods and chapters,
@@ -362,6 +373,7 @@ The first public release.
 - An updater that backs up what it replaces, warns players, restarts the server, and undoes an update that doesn't
   start; `--rollback` undoes the last update.
 
+[1.3.1]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.3.1
 [1.3.0]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.3.0
 [1.2.1]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.2.1
 [1.2.0]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.2.0
