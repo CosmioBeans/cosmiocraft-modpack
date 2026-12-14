@@ -168,11 +168,6 @@ public final class Main {
     }
 
     /**
-     * Turns on the game's RCON on this machine (a random password, in server.properties) and writes dashboard.conf
-     * when there isn't one. A changed server.properties is copied to the updater's backup folder first. RCON starts
-     * with the server's next start.
-     */
-    /**
      * Gives {@code file} the owner and group of {@code like}, which it replaces: run by root on another account's server,
      * the file stays that account's, which the game runs as and must read. Only root may give a file away; the owner's
      * own run needs nothing, and a refusal leaves the file as it is.
@@ -189,6 +184,11 @@ public final class Main {
         }
     }
 
+    /**
+     * Turns on the game's RCON on this machine (a random password, in server.properties) and writes dashboard.conf
+     * when there isn't one. A changed server.properties is copied to the updater's backup folder first. RCON starts
+     * with the server's next start.
+     */
     static int setup(Path serverFolder, int port, String service) throws IOException {
         Config config = new Config(serverFolder);
         Path props = config.server.resolve("server.properties");
