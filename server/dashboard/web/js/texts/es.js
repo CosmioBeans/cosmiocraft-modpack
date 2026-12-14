@@ -1007,6 +1007,8 @@ export default {
       `systemd denegó la operación ${a.verb} de ${a.service}. La regla de polkit del instalador la permite; ver la guía del servidor.`,
     'systemd.failed': (a) => `systemctl ${a.verb} ${a.service} falló: ${a.detail}`,
     'backup.busy': 'Ya hay una copia de seguridad en curso.',
+    'control.backup': 'Hay una copia de seguridad del mundo en curso: el inicio, la detención y el reinicio esperan a que termine.',
+    'backup.control': 'Hay un inicio, una detención o un reinicio en curso: la copia de seguridad espera a que termine.',
     'backup.exists': 'Ya existe una copia de seguridad de este minuto.',
     'backup.notSaved': (a) => `El servidor no confirmó el guardado: ${a.detail}`,
     'backup.noWorld': (a) => `No hay ninguna carpeta de mundo llamada ${a.name}.`,

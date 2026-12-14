@@ -14,6 +14,7 @@ import java.util.Arrays;
 import java.util.Base64;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.HexFormat;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -38,6 +39,8 @@ public final class Auth {
     private static final int ITERATIONS = 600_000;
     private static final long SESSION_MS = 30L * 24 * 3_600_000;
     private static final int FREE_TRIES = 5;
+    /** Wrong passwords from all addresses together in an hour, before every sign-in waits. */
+    private static final int WRONG_PER_HOUR = 50;
     private static final SecureRandom RANDOM = new SecureRandom();
 
     /** How a sign-in went. LOCKED: wrong, and the address must now wait before it tries again. */
@@ -57,13 +60,43 @@ public final class Auth {
     /** SHA-256 of the token (base64) to its session. */
     private final Map<String, Session> sessions = new ConcurrentHashMap<>();
     private final Map<String, long[]> failures = new HashMap<>();
+    /** When the last wrong passwords came, from any address (at most WRONG_PER_HOUR, oldest first). */
+    private final java.util.ArrayDeque<Long> recentWrong = new java.util.ArrayDeque<>();
     private final Set<String> checking = new HashSet<>();
     private final Semaphore checks = new Semaphore(4);
+    /**
+     * The password the sessions belong to: a digest of the password file ("" without one). The password command runs
+     * as its own process while the dashboard may be running; a password it sets ends the running dashboard's sessions
+     * at their next use, and the sessions file names the password too, so a dashboard that wrote its old sessions back
+     * meanwhile doesn't bring them back at its next start.
+     */
+    private volatile String passwordMark;
 
     public Auth(Path data) {
         this.passwordFile = data.resolve("password");
         this.sessionsFile = data.resolve("sessions");
+        this.passwordMark = mark(passwordFile);
         loadSessions();
+    }
+
+    private static String mark(Path file) {
+        try {
+            return Files.isRegularFile(file) ? digest(Files.readString(file, StandardCharsets.UTF_8)) : "";
+        } catch (IOException | RuntimeException e) {
+            return "";
+        }
+    }
+
+    /** Ends every session when the password has changed since they were opened. */
+    private void followPassword() {
+        String now = mark(passwordFile);
+        if (now.equals(passwordMark)) return;
+        synchronized (this) {
+            if (now.equals(passwordMark)) return;
+            passwordMark = now;
+            sessions.clear();
+            saveSessions();
+        }
     }
 
     public boolean hasPassword() {
@@ -94,8 +127,11 @@ public final class Auth {
         }
         writePrivate(passwordFile, line);
         // A new password ends every session.
-        sessions.clear();
-        saveSessions();
+        synchronized (this) {
+            passwordMark = mark(passwordFile);
+            sessions.clear();
+            saveSessions();
+        }
     }
 
     /** Checks a password against the stored hash, taking the same time whatever it is. */
@@ -156,6 +192,7 @@ public final class Auth {
 
     /** One sign-in attempt from an address. */
     public SignIn signIn(String address, char[] password) {
+        address = who(address);
         synchronized (this) {
             long wait = waitFor(address);
             if (wait > 0) return new SignIn(Outcome.WAIT, wait);
@@ -180,11 +217,37 @@ public final class Auth {
         }
     }
 
-    /** How long someone at this address must wait before trying again, in milliseconds; 0 when they can try now. */
+    /**
+     * Who a sign-in counts against: the address, or for IPv6 its /64 network, since one device can take any address
+     * in its network and so get new tries with each.
+     */
+    static String who(String address) {
+        if (address == null) return "";
+        String literal = address.replaceAll("^\\[|]$|%.*$", "");
+        // Only an IPv6 address written out is parsed (never looked up by name); anything else, such as what this
+        // returned before, stays as it is.
+        if (literal.indexOf(':') < 0 || !literal.matches("[0-9A-Fa-f:.]+")) return address;
+        try {
+            byte[] b = java.net.InetAddress.getByName(literal).getAddress();
+            if (b.length != 16) return address;
+            return HexFormat.of().formatHex(b, 0, 8) + "::/64";
+        } catch (java.net.UnknownHostException | RuntimeException e) {
+            return address;
+        }
+    }
+
+    /**
+     * How long someone at this address must wait before trying again, in milliseconds; 0 when they can try now. Past
+     * WRONG_PER_HOUR wrong passwords in an hour from all addresses together, every address waits: guessing from many
+     * addresses gets no further than from one.
+     */
     synchronized long waitFor(String address) {
-        long[] f = failures.get(address);
-        if (f == null) return 0;
-        return Math.max(0, f[1] - System.currentTimeMillis());
+        long now = System.currentTimeMillis();
+        while (!recentWrong.isEmpty() && recentWrong.peekFirst() <= now - 3_600_000L) recentWrong.pollFirst();
+        long all = recentWrong.size() >= WRONG_PER_HOUR ? recentWrong.peekFirst() + 3_600_000L - now : 0;
+        long[] f = failures.get(who(address));
+        long mine = f == null ? 0 : f[1] - now;
+        return Math.max(0, Math.max(all, mine));
     }
 
     /**
@@ -193,10 +256,13 @@ public final class Auth {
      */
     private boolean failed(String address) {
         long now = System.currentTimeMillis();
+        recentWrong.addLast(now);
+        while (recentWrong.size() > WRONG_PER_HOUR) recentWrong.pollFirst();
         long[] f = failures.computeIfAbsent(address, a -> new long[2]);
         f[0]++;
         if (f[0] >= FREE_TRIES) f[1] = now + Math.min(15 * 60_000L, 1000L << Math.min(20, f[0] - FREE_TRIES + 1));
-        if (failures.size() > 10_000) failures.clear();
+        // Only addresses whose wait is over are forgotten, so a flood of new addresses ends no one's wait.
+        if (failures.size() > 10_000) failures.values().removeIf(w -> w[1] < now);
         return f[0] == FREE_TRIES;
     }
 
@@ -207,6 +273,7 @@ public final class Auth {
 
     /** Opens a session for someone at an address and returns its token, for the cookie. */
     public String open(String address) {
+        followPassword();
         byte[] bytes = new byte[32];
         RANDOM.nextBytes(bytes);
         String token = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
@@ -223,6 +290,7 @@ public final class Auth {
     /** Whether a token is a session's; a valid one is marked as used now, from this address. */
     public boolean valid(String token, String address) {
         if (token == null || token.isEmpty() || token.length() > 100) return false;
+        followPassword();
         String key = digest(token);
         Session s = sessions.get(key);
         if (s == null) return false;
@@ -312,14 +380,20 @@ public final class Auth {
     }
 
     /**
-     * The sessions file: a line per session, "digest until created lastUsed address". A line from earlier dashboards,
-     * "digest until", is a session whose start and last use aren't known.
+     * The sessions file: "password <digest of the password file>", then a line per session, "digest until created
+     * lastUsed address". Sessions under another password are dropped. A file without the first line, and a session line
+     * "digest until", are from earlier dashboards.
      */
     private void loadSessions() {
         if (!Files.isRegularFile(sessionsFile)) return;
         try {
             long now = System.currentTimeMillis();
-            for (String line : Files.readAllLines(sessionsFile, StandardCharsets.UTF_8)) {
+            List<String> lines = Files.readAllLines(sessionsFile, StandardCharsets.UTF_8);
+            if (!lines.isEmpty() && lines.get(0).startsWith("password ")) {
+                if (!lines.get(0).substring(9).equals(passwordMark)) return;
+                lines = lines.subList(1, lines.size());
+            }
+            for (String line : lines) {
                 String[] p = line.split(" ");
                 if (p.length != 2 && p.length != 4 && p.length != 5) continue;
                 try {
@@ -337,7 +411,7 @@ public final class Auth {
     }
 
     private synchronized void saveSessions() {
-        StringBuilder out = new StringBuilder();
+        StringBuilder out = new StringBuilder("password ").append(passwordMark).append('\n');
         long now = System.currentTimeMillis();
         for (Iterator<Map.Entry<String, Session>> it = sessions.entrySet().iterator(); it.hasNext(); ) {
             Map.Entry<String, Session> e = it.next();

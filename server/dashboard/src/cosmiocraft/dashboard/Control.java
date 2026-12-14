@@ -429,20 +429,45 @@ public final class Control {
 
     record Result(int code, String output) {}
 
-    private static Result run(List<String> command, int seconds) {
+    static Result run(List<String> command, int seconds) {
         return run(new ProcessBuilder(command).redirectErrorStream(true), seconds);
     }
 
+    /** The most of a command's output kept: the rest is read and dropped, so the command never blocks on it. */
+    private static final int OUTPUT_KEPT = 64 * 1024;
+
+    /**
+     * Runs a command for at most this many seconds. Its output is read on another thread: reading it here would wait
+     * for the output to close, which a hung command, or a child it leaves running with the output open, never does,
+     * and the time limit would never come.
+     */
     private static Result run(ProcessBuilder pb, int seconds) {
         try {
             pb.redirectErrorStream(true);
             Process p = pb.start();
-            byte[] out = p.getInputStream().readAllBytes();
+            java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+            Thread reader = Thread.ofPlatform().daemon().name("control-output").start(() -> {
+                byte[] buf = new byte[8192];
+                try (java.io.InputStream in = p.getInputStream()) {
+                    for (int n; (n = in.read(buf)) >= 0; ) {
+                        synchronized (out) {
+                            out.write(buf, 0, Math.max(0, Math.min(n, OUTPUT_KEPT - out.size())));
+                        }
+                    }
+                } catch (IOException ignored) {
+                    // the output closed under the reader: what came before it is kept
+                }
+            });
             if (!p.waitFor(seconds, TimeUnit.SECONDS)) {
+                p.descendants().forEach(ProcessHandle::destroyForcibly);
                 p.destroyForcibly();
                 return new Result(-1, "Timed out after " + seconds + " s.");
             }
-            return new Result(p.exitValue(), new String(out, StandardCharsets.UTF_8));
+            // A child left running may keep the output open: what came within a second of the end is enough.
+            reader.join(1000);
+            synchronized (out) {
+                return new Result(p.exitValue(), out.toString(StandardCharsets.UTF_8));
+            }
         } catch (IOException e) {
             return new Result(-1, e.getMessage());
         } catch (InterruptedException e) {

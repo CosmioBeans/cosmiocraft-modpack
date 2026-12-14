@@ -482,6 +482,7 @@ final class ModTests {
     private static final class FakeServer implements RestartPlan.Server {
         boolean running = true;
         boolean busy;
+        boolean backingUp;
         String outcome;
         Long startedAt;
         int restarts;
@@ -510,6 +511,11 @@ final class ModTests {
         @Override
         public boolean busy() {
             return busy;
+        }
+
+        @Override
+        public boolean backingUp() {
+            return backingUp;
         }
 
         @Override
@@ -589,6 +595,18 @@ final class ModTests {
         game.outcome = "cancelled";
         plan.tick(at - 5_000);
         same(null, files.control().restartAt());
+
+        // A world backup at the restart time holds the restart back, however long it takes: the game must not stop
+        // while the backup reads the world.
+        plan.plan(at, null, null);
+        game.backingUp = true;
+        plan.tick(at - 60_000);
+        plan.tick(at + 20 * 60_000);
+        same(2, game.restarts);
+        same(at, files.control().restartAt());
+        game.backingUp = false;
+        plan.tick(at + 21 * 60_000);
+        same(3, game.restarts);
     }
 
     // ---- held logins --------------------------------------------------------------------------------------------

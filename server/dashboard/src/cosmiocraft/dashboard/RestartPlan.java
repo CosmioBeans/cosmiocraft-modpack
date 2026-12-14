@@ -41,6 +41,11 @@ public final class RestartPlan {
         /** Whether a start, stop or restart is under way. */
         boolean busy();
 
+        /** Whether a world backup is under way, which holds the restart back until it ends. */
+        default boolean backingUp() {
+            return false;
+        }
+
         /** How the last one ended: done, cancelled or failed. */
         String outcome();
     }
@@ -52,6 +57,8 @@ public final class RestartPlan {
     private volatile Control.Notices notices = Control.Notices.ENGLISH;
     /** When the planned restart began; 0 while none is under way. */
     private volatile long begun;
+    /** Whether the planned restart waited for a world backup: then it isn't late, however long the backup took. */
+    private volatile boolean held;
 
     public RestartPlan(ServerFiles files, ActionNotes notes, int warnSeconds, Server server) {
         this.files = files;
@@ -132,7 +139,12 @@ public final class RestartPlan {
             return;
         }
         if (c.restartAt() == null || now < c.restartAt() - warnMs) return;
-        if (now > c.restartAt() + LATE) {
+        // The game must not stop while a backup reads the world: the restart waits for the backup to end.
+        if (server.backingUp()) {
+            held = true;
+            return;
+        }
+        if (now > c.restartAt() + LATE && !held) {
             missed(c);
             return;
         }
@@ -146,6 +158,7 @@ public final class RestartPlan {
         try {
             server.restart(notices);
             begun = now;
+            held = false;
         } catch (RequestError e) {
             // Another start or stop, or the updater, is at work: the next tick tries again, until it's too late.
         }
@@ -159,6 +172,7 @@ public final class RestartPlan {
     }
 
     private void clear(ServerFiles.Control c) {
+        held = false;
         try {
             write(x -> x.withRestartAt(null));
         } catch (RequestError e) {

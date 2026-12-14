@@ -59,6 +59,7 @@ public final class Tests {
             test("RCON: an answer of 4096 three-byte characters, and no larger", Tests::rconLimit);
             test("RCON: who is online doesn't wait for a slow command", Tests::rconBusy);
             test("RCON: only commands that read are sent again", Tests::rconNoResend);
+            test("A command that hangs ends at its time limit", Tests::commandTimeLimit);
             test("The log becomes a logbook", () -> logbook(root.resolve("log")));
             test("A log begun at midnight carries on the run", () -> midnight(root.resolve("midnight")));
             test("A log begun by the launcher is a new run", () -> restart(root.resolve("restart")));
@@ -373,6 +374,30 @@ public final class Tests {
      * A console that takes the command and hangs up without an answer: a command that only reads is sent again on a
      * new connection, one that changes something is not.
      */
+    private static void commandTimeLimit() throws Exception {
+        boolean windows = System.getProperty("os.name").startsWith("Windows");
+        List<String> say = windows ? List.of("cmd", "/c", "echo hello") : List.of("sh", "-c", "echo hello");
+        Control.Result r = Control.run(say, 10);
+        same(0, r.code());
+        same("hello", r.output().strip());
+        // Thirty seconds of waiting, with a limit of one.
+        List<String> hang = windows ? List.of("cmd", "/c", "ping -n 30 127.0.0.1 >nul") : List.of("sh", "-c", "sleep 30");
+        long start = System.nanoTime();
+        r = Control.run(hang, 1);
+        long took = (System.nanoTime() - start) / 1_000_000;
+        same(-1, r.code());
+        yes(took < 10_000, "ended at the limit, not when the command ended: " + took + " ms");
+        if (!windows) {
+            // A child left running with the output open doesn't hold the result back.
+            start = System.nanoTime();
+            r = Control.run(List.of("sh", "-c", "sleep 30 & echo started"), 10);
+            took = (System.nanoTime() - start) / 1_000_000;
+            same(0, r.code());
+            same("started", r.output().strip());
+            yes(took < 5_000, "a background child doesn't hold the result: " + took + " ms");
+        }
+    }
+
     private static void rconNoResend() throws Exception {
         List<String> received = java.util.Collections.synchronizedList(new ArrayList<>());
         try (ServerSocket listener = new ServerSocket(0, 5, InetAddress.getLoopbackAddress())) {
@@ -1205,6 +1230,16 @@ public final class Tests {
         auth.setPassword("another long password".toCharArray());
         yes(!auth.valid(again), "a new password ends every session");
 
+        // The password command runs as its own process (here another Auth) while the dashboard runs: the password it
+        // sets ends the running dashboard's sessions, and sessions that dashboard wrote back before it noticed don't
+        // come back at its next start.
+        String kept = auth.open("192.0.2.9");
+        String writtenBack = Files.readString(data.resolve("sessions"));
+        new Auth(data).setPassword("a third long password".toCharArray());
+        yes(!auth.valid(kept), "a password set by the password command ends the running dashboard's sessions");
+        Files.writeString(data.resolve("sessions"), writtenBack);
+        yes(!new Auth(data).valid(kept), "sessions under the old password don't come back");
+
         // Signing in, with a cheap hash so the test is quick (the iterations are read from the file).
         quickPassword(data, "right password here");
         same(Auth.Outcome.WRONG, auth.signIn("192.0.2.1", "wrong".toCharArray()).outcome());
@@ -1216,6 +1251,21 @@ public final class Tests {
         yes(waiting.waitMs() > 0, "the wait has a length");
         same(Auth.Outcome.OK, auth.signIn("192.0.2.2", "right password here".toCharArray()).outcome());
         same(Auth.Outcome.WRONG, auth.signIn("192.0.2.3", null).outcome());
+
+        // IPv6: a device can take any address in its /64 network, so the network counts as one address.
+        same(Auth.who("2001:db8:0:1::5"), Auth.who("2001:db8:0:1:ffff::9"));
+        yes(!Auth.who("2001:db8:0:1::5").equals(Auth.who("2001:db8:0:2::5")), "another network counts apart");
+        same(Auth.who("2001:db8::1"), Auth.who(Auth.who("2001:db8::1")));
+        same("192.0.2.1", Auth.who("192.0.2.1"));
+        Auth six = new Auth(data);
+        for (int i = 1; i <= 5; i++) six.signIn("2001:db8:0:7::" + i, null);
+        same(Auth.Outcome.WAIT, six.signIn("2001:db8:0:7::99", "right password here".toCharArray()).outcome());
+        same(Auth.Outcome.OK, six.signIn("2001:db8:0:8::1", "right password here".toCharArray()).outcome());
+
+        // Past fifty wrong passwords in an hour from all addresses together, every address waits.
+        Auth many = new Auth(data);
+        for (int i = 0; i < 50; i++) same(Auth.Outcome.WRONG, many.signIn("203.0.113." + i, null).outcome());
+        same(Auth.Outcome.WAIT, many.signIn("203.0.113.200", "right password here".toCharArray()).outcome());
     }
 
     /** Twenty wrong passwords at once from one address: no more than five are checked before the wait begins. */

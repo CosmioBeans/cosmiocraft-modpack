@@ -59,6 +59,8 @@ public final class Dashboard {
     private volatile List<Metrics.Tick> ticks = List.of();
     private volatile long ticksAt;
     private volatile long lastScheduledTry;
+    /** Held while a start, stop or restart or a world backup checks that the other isn't running and claims its turn. */
+    private final Object actions = new Object();
     private volatile long extraSampleAt;
     private volatile List<String> backupNames = List.of();
     private volatile long backupNamesAt;
@@ -166,12 +168,20 @@ public final class Dashboard {
             @Override
             public void restart(Control.Notices notices) throws RequestError {
                 world.jobs().refuseControl();
-                control.beginPlanned(Dashboard.this.running(), notices);
+                synchronized (actions) {
+                    refuseWhileBackingUp();
+                    control.beginPlanned(Dashboard.this.running(), notices);
+                }
             }
 
             @Override
             public boolean busy() {
                 return control.busy();
+            }
+
+            @Override
+            public boolean backingUp() {
+                return backups.busy();
             }
 
             @Override
@@ -918,7 +928,27 @@ public final class Dashboard {
 
     public void control(String action, Control.Notices notices, String from) throws RequestError {
         world.jobs().refuseControl();
-        control.begin(action, running(), notices, from);
+        synchronized (actions) {
+            refuseWhileBackingUp();
+            control.begin(action, running(), notices, from);
+        }
+    }
+
+    /**
+     * A start, stop or restart and a world backup don't run together: a backup reads the world while the game saves
+     * it, and a stop or a new start would change the region files under it, leaving a backup that looks complete but
+     * isn't. {@link #actions} makes the check and the claim one step.
+     */
+    private void refuseWhileBackingUp() throws RequestError {
+        if (backups.busy()) {
+            throw new RequestError("control.backup", "A world backup is in progress: start, stop and restart wait until it ends.");
+        }
+    }
+
+    private void refuseWhileControlling() throws RequestError {
+        if (control.busy()) {
+            throw new RequestError("backup.control", "A start, stop or restart is in progress: the backup waits until it ends.");
+        }
     }
 
     public boolean cancel(String from) {
@@ -951,7 +981,10 @@ public final class Dashboard {
 
     public void backupNow(String from, BackupDone then) throws RequestError {
         update.refuse();
-        if (!backups.claim()) throw new RequestError("backup.busy", "A backup is already in progress.");
+        synchronized (actions) {
+            refuseWhileControlling();
+            if (!backups.claim()) throw new RequestError("backup.busy", "A backup is already in progress.");
+        }
         boolean running = running();
         Thread.ofVirtual().name("backup").start(() -> {
             Map<String, Object> d = from(from);
@@ -1023,7 +1056,10 @@ public final class Dashboard {
         if (!running()) return;
         // After a failure, wait a quarter of an hour before trying again.
         if (backups.lastError() != null && System.currentTimeMillis() - lastScheduledTry < 15 * 60_000) return;
-        if (!backups.claim()) return;
+        synchronized (actions) {
+            // A stop or restart under way (or its warning) comes first; the backup runs at a later tick.
+            if (control.busy() || !backups.claim()) return;
+        }
         lastScheduledTry = System.currentTimeMillis();
         try {
             Backups.Backup b = backups.makeClaimed(rcon::run, true);

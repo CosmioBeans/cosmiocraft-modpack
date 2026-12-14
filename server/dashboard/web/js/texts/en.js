@@ -979,6 +979,8 @@ export default {
     'systemd.denied': (a) => `systemd denied the ${a.verb} of ${a.service}. The installer's polkit rule allows it; see the server guide.`,
     'systemd.failed': (a) => `systemctl ${a.verb} ${a.service} failed: ${a.detail}`,
     'backup.busy': 'A backup is already in progress.',
+    'control.backup': 'A world backup is in progress: start, stop and restart wait until it ends.',
+    'backup.control': 'A start, stop or restart is in progress: the backup waits until it ends.',
     'backup.exists': 'A backup from this minute already exists.',
     'backup.notSaved': (a) => `The server did not confirm the save: ${a.detail}`,
     'backup.noWorld': (a) => `No world folder named ${a.name}.`,

@@ -226,7 +226,7 @@ public final class Web {
                     }
                 }
                 case "GET stream" -> stream(x);
-                case "GET backup" -> download(x, route.substring("backup/".length()));
+                case "GET backup" -> download(x, route.startsWith("backup/") ? route.substring("backup/".length()) : "");
                 case "GET crash" -> {
                     String text = route.startsWith("crash/") ? d.crashReport(decode(route.substring(6))) : null;
                     if (text == null) send(x, 404, new Problem("crash.missing", "No such crash report.").toJson());

@@ -56,6 +56,15 @@ every stop and restart counts down in each player's language.
   one line. In a file or a log, the lines stay plain.
 - The installers' questions and notes are worded plainly ("Agree to the EULA?", "op <player name>").
 - The dashboard's program carries the SIL Open Font License of its three typefaces beside them, as the license asks.
+- Dashboard security:
+  - A password set with the password command ends the running dashboard's sessions too. Before, they stayed valid
+    until the dashboard restarted, and could be written back to the sessions file.
+  - Sign-ins have a limit across all addresses: past 50 wrong passwords in an hour, every address waits. An IPv6
+    device counts by its /64 network, since it can pick any address in it.
+  - A world backup and a start, stop or restart never run together, so a backup never reads region files that the
+    game is saving on its way down or starting up with. A planned restart waits for a running backup to end.
+  - A start, stop or restart command that hangs ends at its time limit; before, it could keep the Server page busy
+    until the dashboard restarted.
 - A step that fails unexpectedly stops the installer, updater or uninstaller with a `STOPPED:` line naming what
   failed and where, on every system, rather than ending without a word (bash) or with PowerShell's error block. Run
   from the repository instead of a release, they say so.
