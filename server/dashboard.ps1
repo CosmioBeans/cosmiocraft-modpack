@@ -13,6 +13,7 @@ param(
 )
 $ReleaseDir = Split-Path -Parent $PSScriptRoot
 . (Join-Path $PSScriptRoot 'Common.ps1')
+trap { Stop-Unexpected $_ }
 if ($Help -or ($Rest -and ($Rest[0] -eq '--help' -or $Rest[0] -eq '-h'))) {
     (Get-Content -LiteralPath $PSCommandPath -TotalCount 6 | Select-Object -Skip 1) | ForEach-Object { Write-Host $_ }
     exit 0
@@ -22,7 +23,7 @@ $ServerDir = (Resolve-Path -LiteralPath $ServerDir).ProviderPath.TrimEnd('\')
 if (-not (Test-Path -LiteralPath (Join-Path $ServerDir 'server.properties'))) {
     Stop-Script "$ServerDir has no server.properties: is it the server folder?"
 }
-$Release = Read-Json (Join-Path $ReleaseDir 'pack\release.json')
+$Release = Read-Release $ReleaseDir
 $jar = Join-Path $PSScriptRoot 'dashboard.jar'
 if (-not (Test-Path -LiteralPath $jar)) { Stop-Script "This release of $($Release.name) has no dashboard.jar." }
 $java = Find-Java ([int]$Release.server_java) ''

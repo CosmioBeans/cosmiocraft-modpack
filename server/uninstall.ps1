@@ -11,11 +11,12 @@ param(
 )
 $ReleaseDir = Split-Path -Parent $PSScriptRoot
 . (Join-Path $PSScriptRoot 'Common.ps1')
+trap { Stop-Unexpected $_ }
 if ($Help) {
     (Get-Content -LiteralPath $PSCommandPath -TotalCount 5 | Select-Object -Skip 1) | ForEach-Object { Write-Host $_ }
     exit 0
 }
-$Release = Read-Json (Join-Path $ReleaseDir 'pack\release.json')
+$Release = Read-Release $ReleaseDir
 $PackName = $Release.name
 $Lower = $PackName.ToLowerInvariant()
 

@@ -13,7 +13,26 @@ fi
 step() { printf '\n%s== %s%s\n' "$C_STEP" "$*" "$C_OFF"; }
 note() { printf '   %s\n' "$*"; }
 warn() { printf '%s   ! %s%s\n' "$C_WARN" "$*" "$C_OFF" >&2; }
-die()  { printf '\n%sSTOPPED: %s%s\n' "$C_STOP" "$*" "$C_OFF" >&2; exit 1; }
+# die stops the script with a message. In a subshell (a command substitution, a pipe), it exits with 86 instead of 1,
+# which tells on_error in the script's own shell that the reason has been given already.
+die()  {
+  printf '\n%sSTOPPED: %s%s\n' "$C_STOP" "$*" "$C_OFF" >&2
+  if [ "${BASH_SUBSHELL:-0}" -gt 0 ]; then exit 86; fi
+  exit 1
+}
+# A command that fails unexpectedly (under set -e, which stops the script there) is named, rather than the script
+# ending without a word. Failures the scripts expect are tested with if, || or &&, which don't come here; neither do
+# failures inside a command substitution, where set -e doesn't apply.
+on_error() {   # on_error STATUS LINE
+  local cmd
+  case $- in *e*) ;; *) return 0 ;; esac
+  [ "${BASH_SUBSHELL:-0}" = 0 ] || return 0
+  [ "$1" != 86 ] || exit 1
+  cmd=$(printf '%s' "$BASH_COMMAND" | head -n 1 | cut -c1-200)
+  printf '\n%sSTOPPED: this failed (exit status %s, %s line %s): %s%s\n' "$C_STOP" "$1" "${BASH_SOURCE[1]##*/}" "$2" "$cmd" "$C_OFF" >&2
+  printf '   What came before it is done. Once the cause is fixed, running this again carries on.\n' >&2
+}
+trap 'on_error $? $LINENO' ERR
 
 # ask_yes_no QUESTION y|n: returns 0 for yes. Pressing Enter takes the default.
 ask_yes_no() {
@@ -51,6 +70,9 @@ ask_number() {
 # read_env FILE PREFIX: reads NAME=value lines into variables PREFIX_NAME. "#" lines and blank lines are skipped.
 read_env() {
   local line key
+  # The release's pack/release.env is made by tools/build-release.py: the scripts in the repository have none.
+  [ -f "$1" ] || die "there's no $1.
+   Run this from a release (the .tar.gz on the pack's GitHub releases page), not from the repository."
   while IFS= read -r line || [ -n "$line" ]; do
     line=${line%$'\r'}
     case $line in ''|'#'*) continue ;; esac

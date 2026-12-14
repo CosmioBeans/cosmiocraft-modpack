@@ -30,6 +30,25 @@ function Stop-Script([string]$Text) {
     exit 1
 }
 
+# An error that nothing else handles stops the script like Stop-Script, naming where it happened, rather than with
+# PowerShell's own error block. A trap holds only in the script that has it, so each one sets it after loading this
+# file: trap { Stop-Unexpected $_ }
+function Stop-Unexpected($Record) {
+    $where = ''
+    $info = $Record.InvocationInfo
+    if ($info -and $info.ScriptName) { $where = " ($(Split-Path -Leaf $info.ScriptName) line $($info.ScriptLineNumber))" }
+    Stop-Script "$($Record.Exception.Message)$where"
+}
+
+# The release's pack\release.json, which tools/build-release.py makes: the scripts in the repository have none.
+function Read-Release([string]$ReleaseDir) {
+    $path = Join-Path $ReleaseDir 'pack\release.json'
+    if (-not (Test-Path -LiteralPath $path)) {
+        Stop-Script "There's no $path. Run this from a release (the .zip on the pack's GitHub releases page), not from the repository."
+    }
+    return Read-Json $path
+}
+
 function Read-YesNo([string]$Question, [bool]$Default) {
     $hint = if ($Default) { '[Y/n]' } else { '[y/N]' }
     while ($true) {
