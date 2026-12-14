@@ -41,8 +41,8 @@ import org.junit.jupiter.api.Test;
  * Checks the mod's game content (advancements, the meal tag, the fuel type, the Bountiful decrees and pools) as files:
  * every text in English and Spanish, the house style of those texts, a load condition for every other mod a file
  * names, and every id it names. Vanilla ids are checked against the game's registries; other mods' ids against the
- * pinned jars in the modpack repository's downloads folder, when that folder is present (COSMIOCRAFT_PACK, or a
- * cosmiocraft-modpack folder beside one of this project's parent folders).
+ * pinned jars in the pack repository's downloads folder, when that folder is present (COSMIOCRAFT_PACK, or the pack
+ * repository this project sits in, found by its pack/mods.json).
  */
 class GameContentTest {
     private static final List<String> LANGUAGES = List.of(
@@ -451,9 +451,9 @@ class GameContentTest {
         if (pack != null && !pack.isBlank() && Files.isDirectory(Paths.get(pack, "downloads"))) {
             return Optional.of(Paths.get(pack, "downloads"));
         }
-        for (Path dir = RESOURCES; dir != null; dir = dir.getParent()) {
-            Path candidate = dir.resolve("cosmiocraft-modpack/downloads");
-            if (Files.isDirectory(candidate)) {
+        for (Path dir = RESOURCES.toAbsolutePath(); dir != null; dir = dir.getParent()) {
+            Path candidate = dir.resolve("downloads");
+            if (Files.isRegularFile(dir.resolve("pack/mods.json")) && Files.isDirectory(candidate)) {
                 return Optional.of(candidate);
             }
         }

@@ -2,6 +2,7 @@
 downloads/
 dist/
 *.jar
+!mods/gradle/wrapper/gradle-wrapper.jar
 *.zip
 *.tar.gz
 *.mrpack

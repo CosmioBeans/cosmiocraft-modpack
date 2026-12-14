@@ -4,7 +4,7 @@
 #   .\scripts\gradlew.ps1 build
 #   .\scripts\gradlew.ps1 :cosmiocraft:runClient
 #
-# The tools folder is COSMIOCRAFT_MODS_TOOLS, else cosmiocraft-mods-tools next to the repository.
+# The tools folder is COSMIOCRAFT_MODS_TOOLS, else cosmiocraft-mods-tools next to the pack repository.
 # Windows PowerShell 5.1 or later, ASCII only.
 
 $ErrorActionPreference = 'Stop'

@@ -6,12 +6,13 @@ $script:ScriptsFolder = $PSScriptRoot
 function Get-TestServerPaths {
     param([string]$Tools, [string]$Java, [string]$Pack)
 
+    # $repo is the mods folder (the Gradle project); the pack repository around it is the default pack.
     $repo = Split-Path -Parent $script:ScriptsFolder
-    $parent = Split-Path -Parent $repo
+    $packRoot = Split-Path -Parent $repo
     if (-not $Tools) { $Tools = $env:COSMIOCRAFT_MODS_TOOLS }
-    if (-not $Tools) { $Tools = Join-Path $parent 'cosmiocraft-mods-tools' }
+    if (-not $Tools) { $Tools = Join-Path (Split-Path -Parent $packRoot) 'cosmiocraft-mods-tools' }
     if (-not $Pack) { $Pack = $env:COSMIOCRAFT_PACK }
-    if (-not $Pack) { $Pack = Join-Path $parent 'cosmiocraft-modpack' }
+    if (-not $Pack) { $Pack = $packRoot }
     $jdk = Join-Path $Tools 'jdk-21'
     if (-not $Java) { $Java = Join-Path $jdk 'bin\java.exe' }
     if (-not (Test-Path -LiteralPath $Java)) {

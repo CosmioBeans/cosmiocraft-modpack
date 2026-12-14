@@ -80,6 +80,39 @@ jobs:
                   os.remove(os.path.join("downloads", name))
           EOF
 
+  mods:
+    # The pack's own mods in mods/ (cosmiocraft and cosmiocraft_server): build, unit tests, checks and GameTests.
+    # Their releases are made by hand (mods/README.md, Releasing).
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mods
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      # Also checks gradle-wrapper.jar against Gradle's published checksums.
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Build, unit tests and checks
+        run: ./gradlew build
+
+      - name: GameTests
+        run: ./gradlew runGameTestServer
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: mods
+          path: mods/*/build/libs/*.jar
+          if-no-files-found: error
+          retention-days: 7
+
   powershell:
     # Windows PowerShell 5.1, which Windows servers run: PowerShell 7 accepts syntax it doesn't.
     runs-on: windows-latest
@@ -93,7 +126,7 @@ jobs:
         run: |
           Write-Host "Windows PowerShell $($PSVersionTable.PSVersion)"
           $failed = $false
-          foreach ($f in Get-ChildItem server -Filter *.ps1) {
+          foreach ($f in @(Get-ChildItem server -Filter *.ps1) + @(Get-ChildItem mods\scripts -Filter *.ps1)) {
             $rel = Resolve-Path -Relative $f.FullName
             $errors = $null
             [void][System.Management.Automation.Language.Parser]::ParseFile($f.FullName, [ref]$null, [ref]$errors)

@@ -39,11 +39,11 @@
     How long to wait for "Done". Default 600.
 
 .PARAMETER Tools
-    The tools folder. Default: COSMIOCRAFT_MODS_TOOLS, else cosmiocraft-mods-tools next to the repository.
+    The tools folder. Default: COSMIOCRAFT_MODS_TOOLS, else cosmiocraft-mods-tools next to the pack repository.
 
 .PARAMETER Pack
-    The CosmioCraft pack repository, for -Extras. Default: COSMIOCRAFT_PACK, else cosmiocraft-modpack next to
-    this repository.
+    The CosmioCraft pack repository, for -Extras. Default: COSMIOCRAFT_PACK, else the repository this mods folder
+    is in.
 
 .PARAMETER Java
     java.exe for the server. Default: <Tools>\jdk-21\bin\java.exe.

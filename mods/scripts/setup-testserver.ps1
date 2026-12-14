@@ -12,7 +12,7 @@
     Running it again keeps an existing installation, world and password. testserver.ps1 runs it when needed.
 
 .PARAMETER Tools
-    The tools folder. Default: COSMIOCRAFT_MODS_TOOLS, else cosmiocraft-mods-tools next to the repository.
+    The tools folder. Default: COSMIOCRAFT_MODS_TOOLS, else cosmiocraft-mods-tools next to the pack repository.
 
 .PARAMETER Java
     java.exe used to run the installer. Default: <Tools>\jdk-21\bin\java.exe.

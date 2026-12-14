@@ -17,7 +17,7 @@ gradlew -Pbinary_minecraft=true :cosmiocraft:runClientPack.
   missing). A JSON file is written again with two spaces per level, so its spacing can change; its values don't.
 - cosmiocraft-dev-steps.txt: a copy of --steps, which DevSteps plays; removed when --steps is not given.
 
-The pack is --pack, else COSMIOCRAFT_PACK, else cosmiocraft-modpack beside this repository. The game's own folders
+The pack is --pack, else COSMIOCRAFT_PACK, else the repository this mods folder is in. The game's own folders
 (saves, screenshots, logs) stay as they are.
 """
 import json
@@ -27,6 +27,7 @@ import shutil
 import sys
 import zipfile
 
+# REPO is the mods folder (the Gradle project); the pack repository is the folder around it.
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RUN = os.path.join(REPO, "cosmiocraft", "run", "pack-client")
 GAMETEST = b"net/neoforged/neoforge/gametest/GameTestHolder"
@@ -37,7 +38,7 @@ OWN_SLUGS = {"cosmiocraft", "cosmiocraft-server"}
 
 
 def parse_args():
-    options = {"pack": os.environ.get("COSMIOCRAFT_PACK") or os.path.join(os.path.dirname(REPO), "cosmiocraft-modpack"),
+    options = {"pack": os.environ.get("COSMIOCRAFT_PACK") or os.path.dirname(REPO),
                "extras": set(), "without": set(), "steps": None}
     rest = sys.argv[1:]
     while rest:
