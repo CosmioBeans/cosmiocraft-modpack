@@ -1329,7 +1329,6 @@ loot_title = "Sekret rezydencji"
 
 [quest.structures.all_illager]
 title = "Łowca złosadników"
-text = "Znaleźć każdy rodzaj budowli złosadników i wiedźm, jaki zna Dungeons and Taverns."
 
 [quest.structures.trail_ruins]
 title = "Ruiny szlaku"

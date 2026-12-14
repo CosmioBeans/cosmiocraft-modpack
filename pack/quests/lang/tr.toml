@@ -1328,7 +1328,6 @@ loot_title = "Malikanenin sırrı"
 
 [quest.structures.all_illager]
 title = "Illager avcısı"
-text = "Dungeons and Taverns modunun bildiği her tür illager ve cadı yapısı bulunur."
 
 [quest.structures.trail_ruins]
 title = "Trail Ruins"

@@ -1328,7 +1328,6 @@ loot_title = "Il segreto della magione"
 
 [quest.structures.all_illager]
 title = "Cacciatore di illager"
-text = "Trovare ogni tipo di struttura degli illager e delle streghe che Dungeons and Taverns conosce."
 
 [quest.structures.trail_ruins]
 title = "Rovine di sentieri"

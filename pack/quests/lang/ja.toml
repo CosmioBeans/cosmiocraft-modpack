@@ -1342,7 +1342,6 @@ loot_title = "洋館の秘密"
 
 [quest.structures.all_illager]
 title = "イリジャーハンター"
-text = "Dungeons and Tavernsにあるイリジャーとウィッチの構造物を全種類見つける。"
 
 [quest.structures.trail_ruins]
 title = "旅路の遺跡"

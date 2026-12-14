@@ -54,6 +54,7 @@ public final class Tests {
             test("SNBT from FTB Quests and FTB Teams", Tests::snbt);
             test("Where a player left the game, from their .dat file", () -> savedPlace(root.resolve("place")));
             test("Commands lose control characters and the slash", Tests::cleanCommand);
+            test("The action log drops lines older than two months", () -> actionLog(root.resolve("actions")));
             test("RCON: log in, an answer in two packets, and a refused password", Tests::rcon);
             test("RCON: an answer of 4096 three-byte characters, and no larger", Tests::rconLimit);
             test("RCON: who is online doesn't wait for a slow command", Tests::rconBusy);
@@ -963,6 +964,22 @@ public final class Tests {
         while (ProcessHandle.of(gone).isPresent()) gone++;
         Files.writeString(folder.resolve("pid"), gone + "\n");
         yes(!lock.running(), "a lock whose process has gone is stale");
+    }
+
+    /** The action log keeps its recent lines, in order, and drops old and damaged ones; a file with nothing to drop stays. */
+    private static void actionLog(Path folder) throws IOException {
+        Files.createDirectories(folder);
+        Path file = folder.resolve("actions.tsv");
+        String recent = "2000\t\t{\"what\":\"signIn\"}\tSigned in from 203.0.113.7\n";
+        String later = "3000\tAlex\t{\"what\":\"kick\"}\tKicked Alex\n";
+        Files.writeString(file, "1000\t\t{\"what\":\"signInFailed\"}\tWrong password\nnot a line\n"
+            + "2500\t\t{damaged\tA line whose detail is cut off\n" + recent + later);
+        ActionNotes.prune(file, 1500);
+        same(recent + later, Files.readString(file));
+        ActionNotes.prune(file, 1500);
+        same(recent + later, Files.readString(file));
+        same(2, ActionNotes.read(file, 0).size());
+        yes(!Files.exists(folder.resolve("actions.tsv.new")), "no temporary file is left");
     }
 
     /**

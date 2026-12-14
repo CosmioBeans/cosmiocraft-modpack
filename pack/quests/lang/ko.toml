@@ -1328,7 +1328,6 @@ loot_title = "대저택의 비밀"
 
 [quest.structures.all_illager]
 title = "일리저 사냥꾼"
-text = "Dungeons and Taverns에 있는 모든 종류의 일리저 구조물과 마녀 구조물을 찾는다."
 
 [quest.structures.trail_ruins]
 title = "오솔길 유적"

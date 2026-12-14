@@ -1031,8 +1031,8 @@
       "license": "AGPL-3.0-only",
       "page": "https://modrinth.com/mod/veinminer",
       "notes": "Base mod for VeinMiner Enchantment; the client part gives the key binding.",
-      "about": "With the Vein Miner enchantment on a pickaxe, breaking one ore breaks the whole vein.",
-      "about_es": "Con el encantamiento Vein Miner en un pico, romper un mineral rompe toda la veta."
+      "about": "With the Veinmine enchantment on a pickaxe, breaking one ore breaks the whole vein.",
+      "about_es": "Con el encantamiento Veinmine en un pico, romper un mineral rompe toda la veta."
     },
     {
       "name": "Waystones",
@@ -1770,14 +1770,16 @@
       "url": "https://cdn.modrinth.com/data/4sP0LXxp/versions/NuOf2gZd/veinminer-enchant-2.14.1%2B1.21.1.jar",
       "sha512": "586d318e712a70339cd95618b4fd4ad1941dcfee15b28adbcc9fd8e9fc78758e590c886e07a60b6f97c892b5e3645fb9ff8d03f4d799042db95c28b15e8958e1",
       "size": 23718,
-      "side": "server",
+      "side": "both",
       "status": "included",
       "requires": [
         "veinminer"
       ],
       "license": "LGPL-3.0-only",
       "page": "https://modrinth.com/mod/veinminer-enchantment",
-      "notes": "Vein-mining as an enchantment. Needs VeinMiner."
+      "notes": "Vein-mining as an enchantment. Needs VeinMiner.",
+      "about": "Adds the Veinmine enchantment, which vein mining needs.",
+      "about_es": "Agrega el encantamiento Veinmine, que necesita la minería de vetas."
     },
     {
       "name": "When Dungeons Arise",
@@ -2498,6 +2500,32 @@
       "notes": "The standard lunar events for Enhanced Celestials 2.",
       "about": "The standard set of lunar events for Enhanced Celestials.",
       "about_es": "El conjunto estándar de eventos lunares de Enhanced Celestials."
+    },
+    {
+      "name": "Enhanced Celestials 2: Shader Support",
+      "slug": "enhanced-celestials-2-shader-support",
+      "source": "modrinth",
+      "project_id": "6cEnKtmZ",
+      "version_id": "YySsQkKF",
+      "version": "2.0.0.4-neoforge",
+      "version_type": "release",
+      "filename": "Enhanced-Celestials-2-Shaders-NeoForge-1.21.1-2.0.0.4.jar",
+      "url": "https://cdn.modrinth.com/data/6cEnKtmZ/versions/YySsQkKF/Enhanced-Celestials-2-Shaders-NeoForge-1.21.1-2.0.0.4.jar",
+      "sha512": "e541a4b2bc1c8feb8cf248663c69dfc383cbc3f544e7c041e01b89aef73d568becc81c7dbad3f7e700d1d5ea438c4a4766f54669d95ef1d8cdd99c4e68cc4110",
+      "size": 117329,
+      "side": "client",
+      "status": "included",
+      "requires": [
+        "iris",
+        "enhanced-celestials-2-core",
+        "corgilib",
+        "data-anchor"
+      ],
+      "license": "LicenseRef-All-Rights-Reserved",
+      "page": "https://modrinth.com/mod/enhanced-celestials-2-shader-support",
+      "notes": "Comes with Iris. Lets shader packs show the lunar events' moon and sky colors at night.",
+      "about": "The colors of blood moons, blue moons and the other lunar events also show with shaders on.",
+      "about_es": "Los colores de las lunas de sangre, las lunas azules y los demás eventos lunares también se ven con los shaders activados."
     },
     {
       "name": "Structory",

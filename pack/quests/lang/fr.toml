@@ -1329,7 +1329,6 @@ loot_title = "Le secret du manoir"
 
 [quest.structures.all_illager]
 title = "Chasseur d'illageois"
-text = "Trouver chaque type de structure d'illageois et de sorcière que connaît Dungeons and Taverns."
 
 [quest.structures.trail_ruins]
 title = "Ruines de sentier"

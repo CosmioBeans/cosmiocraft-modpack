@@ -1328,7 +1328,6 @@ loot_title = "府邸的秘密"
 
 [quest.structures.all_illager]
 title = "灾厄猎人"
-text = "找到 Dungeons and Taverns 中的每一种灾厄村民结构和女巫结构。"
 
 [quest.structures.trail_ruins]
 title = "古迹废墟"

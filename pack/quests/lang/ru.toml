@@ -1343,7 +1343,6 @@ loot_title = "Тайна особняка"
 
 [quest.structures.all_illager]
 title = "Охотник на зловредов"
-text = "Найти все виды построек зловредов и ведьм, которые есть в Dungeons and Taverns."
 
 [quest.structures.trail_ruins]
 title = "Руины троп"

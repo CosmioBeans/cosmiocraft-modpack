@@ -226,8 +226,8 @@ key = "all_illager"
 title = "Illager hunter"
 needs = ["mansion", "illager_manor", "outpost"]
 optional = true
-text = "Every kind of illager and witch structure Dungeons and Taverns knows of, found."
-advancement = "nova_structures:adventure/find_all_illager_structures"
+text = "Every kind of illager and witch structure Dungeons and Taverns knows of, found, with YUNG's witch huts in place of the vanilla swamp hut."
+advancement = "cosmiocraft:world/illager_structures"
 xp_levels = 15
 
 [[quest]]

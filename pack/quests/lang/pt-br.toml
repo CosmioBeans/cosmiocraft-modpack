@@ -1328,7 +1328,6 @@ loot_title = "O segredo da mansão"
 
 [quest.structures.all_illager]
 title = "Caçador de illagers"
-text = "Encontrar todos os tipos de estrutura illager e de bruxa que o Dungeons and Taverns conhece."
 
 [quest.structures.trail_ruins]
 title = "Ruínas de trilha"

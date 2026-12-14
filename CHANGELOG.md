@@ -75,7 +75,8 @@ updated mod versions.
   Brewin' and Chewin's own data fixer, which only renames that mod's own items. On the local test server, new Mars
   terrain generated in 15 s instead of 21 s, with 0.9 s of garbage collection pauses instead of 2.3 s.
 - The game makes fewer web requests at start: NeoForge's update check is off, and so are the update checks of Iris,
-  Distant Horizons, Euphoria Patches and Xaero's maps. Veinminer sends no usage reports and shows no update notices.
+  Distant Horizons, Euphoria Patches and Xaero's maps. Veinminer sends no usage reports and shows no update notices,
+  and the CosmioCraft mod stops it from downloading its own newest jars at every start.
   Enhanced Celestials keeps to the translations in its own files instead of fetching others from its translation
   site, and no longer asks in chat at every join to set up translations or to install its Shader Support add-on.
   App 0.5.0 sets the values kept in JSON and plain config files (Veinminer, BadOptimizations, Iris, Xaero's maps and
@@ -89,10 +90,19 @@ updated mod versions.
 - A hanging lantern that falls when its block breaks no longer explodes and sets a fire where it lands. Rarity
   particles rise only from uncommon and rarer items on the ground, and a worn mob head tints the screen through
   Supplementaries alone instead of two mods at once. Emojiful leaves out emoji a server sends, whose pictures come
-  from Discord's servers. Claims in singleplayer and LAN worlds belong to FTB Teams parties, as on the server.
+  from Discord's servers. Open Parties and Claims uses FTB Teams parties in singleplayer and LAN worlds too, as on
+  the server.
 - The Blue Moon quests say what the Blue Moon does in the pack: cheaper anvils, faster XP, luck and a longer beacon
   range. Its enchanting discount works only at the vanilla enchanting table, which Quark's Matrix Enchanting
   replaces. The other ten languages show these three texts in English until the next translation pass.
+- The Veinmine enchantment also comes in players' games, so singleplayer and LAN worlds have it and the Veinmine
+  quest completes there, and its name shows as text instead of a translation key.
+- Enhanced Celestials 2: Shader Support comes with Iris, so the lunar events' moon and sky colors also show with
+  shaders on.
+- The Illager hunter quest can be completed: it counts YUNG's witch huts in place of the vanilla swamp hut, which
+  YUNG's Better Witch Huts turns off. Bastion treasure chests hold My Nether's Delight's trophies again, and hoglin
+  stable chests its other loot. JEI no longer lists the Iron Furnaces items the pack has no materials for (the
+  silver, Million, Allthemodium, Vibranium and Unobtainium furnaces and their parts).
 
 ### For servers
 
@@ -135,6 +145,8 @@ updated mod versions.
   current at each update.
 - The installer caps the dashboard's Java heap at 256 MB.
 - A dashboard text not yet translated shows in English.
+- The dashboard's record of its own actions keeps two months, as the logbook shows: older lines go at each start,
+  so repeated wrong passwords no longer make the file grow without end.
 
 ## [1.2.1] - 2026-12-09
 

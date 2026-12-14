@@ -1329,7 +1329,6 @@ loot_title = "Das Geheimnis des Anwesens"
 
 [quest.structures.all_illager]
 title = "Illagerjäger"
-text = "Jede Art von Illager- und Hexen-Bauwerk finden, die Dungeons and Taverns kennt."
 
 [quest.structures.trail_ruins]
 title = "Pfadruinen"

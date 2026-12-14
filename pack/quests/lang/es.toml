@@ -1365,7 +1365,7 @@ loot_title = "El secreto de la mansión"
 
 [quest.structures.all_illager]
 title = "Cazador de illagers"
-text = "Encontrar todos los tipos de estructura illager y de bruja que tiene Dungeons and Taverns."
+text = "Encontrar todos los tipos de estructura illager y de bruja que tiene Dungeons and Taverns, con las chozas de bruja de YUNG en lugar de la choza del pantano vanilla."
 
 [quest.structures.trail_ruins]
 title = "Ruinas de senderos"

@@ -132,7 +132,7 @@
       "section": "serverConfig",
       "key": "primaryPartySystem",
       "value": "\"ftb_teams\"",
-      "why": "Claims in singleplayer and LAN worlds belong to FTB Teams parties, as on the server, so one party shares both claims and quest progress."
+      "why": "Open Parties and Claims uses FTB Teams parties in singleplayer and LAN worlds too, as on the server, so the party a claim lets in is the one that shares quest progress."
     },
     {
       "file": "config/supplementaries-client.toml",
@@ -447,7 +447,7 @@
         "dismissed"
       ],
       "value": "true",
-      "why": "Enhanced Celestials asks in chat at every join, while a shader mod runs, to install its Shader Support add-on, until this file exists; the pack doesn't include that add-on."
+      "why": "Enhanced Celestials asks in chat at every join, while Iris runs without its Shader Support add-on, to install it, until this file exists. The add-on comes with the pack's Iris extra; this covers an Iris added by hand."
     },
     {
       "format": "lines",
