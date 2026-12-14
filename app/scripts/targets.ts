@@ -2,6 +2,7 @@
 import { builtinModules } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import type { InlineConfig } from 'vite';
+import { bundledPackages } from './notices.ts';
 
 export const appRoot = fileURLToPath(new URL('..', import.meta.url));
 export const rendererConfig = fileURLToPath(new URL('../vite.config.ts', import.meta.url));
@@ -19,6 +20,7 @@ function nodeTarget(name: 'main' | 'preload', mode: Mode): InlineConfig {
     mode,
     configFile: false,
     logLevel: 'warn',
+    plugins: [bundledPackages()],
     build: {
       outDir: `out/${name}`,
       emptyOutDir: true,

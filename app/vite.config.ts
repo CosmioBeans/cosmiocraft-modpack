@@ -2,6 +2,7 @@
 import react from '@vitejs/plugin-react';
 import { fileURLToPath } from 'node:url';
 import { defineConfig, type Plugin } from 'vite';
+import { bundledPackages } from './scripts/notices.ts';
 
 /**
  * The built page may load only its own files: no inline scripts, no other sites, nothing sent anywhere. The
@@ -33,7 +34,7 @@ const contentSecurityPolicy: Plugin = {
 export default defineConfig({
   root: fileURLToPath(new URL('src/renderer', import.meta.url)),
   base: './',
-  plugins: [react(), contentSecurityPolicy],
+  plugins: [react(), contentSecurityPolicy, bundledPackages()],
   build: {
     outDir: fileURLToPath(new URL('out/renderer', import.meta.url)),
     emptyOutDir: true,
