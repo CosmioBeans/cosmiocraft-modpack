@@ -78,8 +78,11 @@ final class Update {
 
     /** What the update needs from the machine and the network; the tests give it their own. */
     interface Outside {
-        /** Downloads to the file (through a .part file beside it) and checks it: three tries, then an IOException. */
-        void download(String url, Path file, String algorithm, String hex) throws IOException;
+        /**
+         * Downloads to the file (through a .part file beside it) and checks it: three tries, then an IOException. Each
+         * try starts the meter again with the file's size (0 when unknown) and adds what arrives.
+         */
+        void download(String url, Path file, String algorithm, String hex, Meter meter) throws IOException;
 
         /** The pack's newest release on GitHub: its tag. */
         String latestTag(String repository) throws IOException;
@@ -146,6 +149,10 @@ final class Update {
     final PrintStream err;
     final boolean windows;
     final Map<String, String> env;
+    /** The terminal's width when the output goes to one (update.sh and update.ps1 say so), else 0. */
+    final int terminal;
+    /** Whether the terminal shows colors: update.sh and update.ps1 say so, and never with NO_COLOR set. */
+    final boolean color;
     private BufferedReader answers;
 
     Path server;
@@ -164,6 +171,14 @@ final class Update {
         this.err = err;
         this.windows = windows;
         this.env = env;
+        int width = 0;
+        try {
+            width = Integer.parseInt(env.getOrDefault("COSMIOCRAFT_TERMINAL", "0").strip());
+        } catch (NumberFormatException e) {
+            width = 0;
+        }
+        this.terminal = width <= 0 ? 0 : Math.max(40, width);
+        this.color = terminal > 0 && "1".equals(env.get("COSMIOCRAFT_COLOR"));
     }
 
     static final String USAGE = """
@@ -281,12 +296,10 @@ final class Update {
             }
             return applyRelease();
         } catch (Stop e) {
-            err.println();
-            err.println("STOPPED: " + e.getMessage());
+            stopped(e.getMessage());
             return 1;
         } catch (IOException | RuntimeException e) {
-            err.println();
-            err.println("STOPPED: " + (e.getMessage() == null ? e.toString() : e.getMessage()));
+            stopped(e.getMessage() == null ? e.toString() : e.getMessage());
             return 1;
         } finally {
             if (tool != null) {
@@ -395,9 +408,18 @@ final class Update {
 
     // ---- output and questions -----------------------------------------------------------------------------------
 
+    // The same colors as the scripts: a step bold cyan, a warning yellow, a stop bold red.
+    private static final String STEP = "1;36";
+    private static final String WARN = "33";
+    private static final String STOPPED = "1;31";
+
+    private String paint(String code, String text) {
+        return color ? "\033[" + code + "m" + text + "\033[0m" : text;
+    }
+
     void step(String text) {
         out.println();
-        out.println("== " + text);
+        out.println(paint(STEP, "== " + text));
     }
 
     void note(String text) {
@@ -405,7 +427,70 @@ final class Update {
     }
 
     void warn(String text) {
-        err.println("   ! " + text);
+        err.println(paint(WARN, "   ! " + text));
+    }
+
+    void stopped(String text) {
+        err.println();
+        err.println(paint(STOPPED, "STOPPED: " + text));
+    }
+
+    /**
+     * How far a download or the world's backup is. On a terminal, one line rewritten in place at most five times a
+     * second (with spaces over what a longer line left; no escape codes, which an older Windows console shows as they
+     * are); elsewhere the label alone, once, like a note.
+     */
+    final class Meter {
+        private final String label;
+        private long total;
+        private long done;
+        private long shownAt;
+        private int shown;
+
+        Meter(String label) {
+            this.label = label;
+            if (terminal == 0 && !label.isEmpty()) note(label);
+        }
+
+        void start(long total) {
+            this.total = Math.max(0, total);
+            done = 0;
+            show();
+        }
+
+        void add(long n) {
+            done += n;
+            if (System.nanoTime() - shownAt >= 200_000_000L) show();
+        }
+
+        /** Ends the line with how it went. */
+        void end(String result) {
+            if (terminal == 0) return;
+            line(result);
+            out.println();
+            shown = 0;
+        }
+
+        private void show() {
+            if (terminal == 0) return;
+            shownAt = System.nanoTime();
+            line(Commands.size(done) + (total > 0 ? " of " + Commands.size(total) : ""));
+        }
+
+        private void line(String amount) {
+            String text = label.isEmpty() ? amount : label + "  " + amount;
+            int room = terminal - 4;
+            if (text.length() > room) {
+                // The label gives way: a line longer than the terminal wraps, and a carriage return can't go back up.
+                int keep = Math.max(0, label.length() - (text.length() - room) - 3);
+                text = label.substring(0, keep) + "...  " + amount;
+                if (text.length() > room) text = amount;
+            }
+            String s = "   " + text;
+            out.print("\r" + s + " ".repeat(Math.max(0, shown - s.length())));
+            out.flush();
+            shown = s.length();
+        }
     }
 
     boolean ask(String question, boolean yesByDefault) throws Stop, IOException {
@@ -608,12 +693,7 @@ final class Update {
             file = work.resolve(archive);
             String url = base + "/" + archive;
             if (!release.allowed(url)) throw new Stop("refusing to download from " + url + " (not an allowed site).");
-            try {
-                outside.download(url, file, "SHA-256", hash);
-            } catch (IOException e) {
-                throw new Stop("couldn't download " + url + " (" + e.getMessage() + "). Nothing was changed. Check the internet"
-                    + " connection and run this again.");
-            }
+            fetchFile(url, file, "SHA-256", hash, archive);
         }
         Path incoming = tool.resolve("incoming");
         UpdateBackup.deleteTree(incoming);
@@ -970,13 +1050,26 @@ final class Update {
             Files.move(earlier, target, StandardCopyOption.REPLACE_EXISTING);
             return;
         }
-        note(label);
+        fetchFile(url, target, algorithm, hex, label);
+    }
+
+    /** Downloads and checks one file, with a meter. */
+    private void fetchFile(String url, Path target, String algorithm, String hex, String label) throws Stop {
+        Meter meter = new Meter(label);
         try {
-            outside.download(url, target, algorithm, hex);
+            outside.download(url, target, algorithm, hex, meter);
         } catch (IOException e) {
+            meter.end("not downloaded");
             throw new Stop("couldn't download " + url + " (" + e.getMessage() + "). Nothing was changed. Check the internet"
                 + " connection and run this again.");
         }
+        long size = 0;
+        try {
+            size = Files.size(target);
+        } catch (IOException e) {
+            size = 0;
+        }
+        meter.end(Commands.size(size));
     }
 
     /** The server runs: the update waits in cosmiocraft/pending for the server's next start. */
@@ -1032,7 +1125,7 @@ final class Update {
         // need undoing, which takes as long.
         Thread hook = new Thread(() -> {
             if (finished.getCount() == 0) return;
-            err.println("   ! Stopping once the update is in (a minute at most)...");
+            warn("Stopping once the update is in (a minute at most)...");
             try {
                 finished.await(10, TimeUnit.MINUTES);
             } catch (InterruptedException e) {
@@ -1042,8 +1135,9 @@ final class Update {
         try {
             Path level = server.resolve(levelName());
             if (settings.backupWorld() && Files.isDirectory(level) && !install) {
-                step("Backing up the world (" + Commands.size(treeSize(level)) + ")");
-                worldBackup(level, bk.dir.resolve("world.tar.gz"));
+                long size = treeSize(level);
+                step("Backing up the world (" + Commands.size(size) + ")");
+                worldBackup(level, bk.dir.resolve("world.tar.gz"), size);
             }
             // The manifest once the world is copied: a backup stopped before it isn't one that a rollback would pick.
             bk.begin(server, oldOrNone(state), release.version);
@@ -1180,14 +1274,21 @@ final class Update {
     }
 
     /** A .tar.gz of the world folder, by the name the server knows it under; the game is stopped. */
-    private void worldBackup(Path level, Path target) throws IOException {
+    private void worldBackup(Path level, Path target, long size) throws IOException {
         Path part = target.resolveSibling(target.getFileName() + ".part");
+        Meter meter = new Meter("");
+        meter.start(size);
         try (OutputStream file = Files.newOutputStream(part);
              OutputStream gz = new java.util.zip.GZIPOutputStream(new java.io.BufferedOutputStream(file, 1 << 16), 1 << 16);
              Backups.Tar tar = new Backups.Tar(gz)) {
+            tar.onBytes(meter::add);
             tar.addTree(server, level, Set.of());
+        } catch (IOException | RuntimeException e) {
+            meter.end("stopped");
+            throw e;
         }
         Files.move(part, target);
+        meter.end(target.getFileName() + ", " + Commands.size(Files.size(target)));
     }
 
     /** Installs NeoForge with its installer, keeping copies of the start files it replaces. */
@@ -1515,7 +1616,7 @@ final class Update {
         }
 
         @Override
-        public void download(String url, Path file, String algorithm, String hex) throws IOException {
+        public void download(String url, Path file, String algorithm, String hex, Meter meter) throws IOException {
             Path part = file.resolveSibling(file.getFileName() + ".part");
             String problem = "";
             for (int attempt = 1; attempt <= 3; attempt++) {
@@ -1527,9 +1628,15 @@ final class Update {
                         c.disconnect();
                     } else {
                         MessageDigest md = MessageDigest.getInstance(algorithm);
+                        meter.start(c.getContentLengthLong());
                         try (InputStream body = new DigestInputStream(c.getInputStream(), md);
                              OutputStream o = Files.newOutputStream(part)) {
-                            body.transferTo(o);
+                            byte[] buffer = new byte[1 << 16];
+                            int n;
+                            while ((n = body.read(buffer)) > 0) {
+                                o.write(buffer, 0, n);
+                                meter.add(n);
+                            }
                         }
                         if (HexFormat.of().formatHex(md.digest()).equalsIgnoreCase(hex)) {
                             Files.move(part, file, StandardCopyOption.REPLACE_EXISTING);

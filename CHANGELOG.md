@@ -51,6 +51,10 @@ every stop and restart counts down in each player's language.
 - The installer's lock holds its process id like the updater's, so a lock left by an install that was stopped
   part-way is taken over by the next install or update instead of blocking it.
 - The installer keeps the newest `KEEP_BACKUPS` copies of each file it replaced, like the updater's backups.
+- On a terminal, the installer, updater and uninstaller show steps in cyan, warnings in yellow and stops in red on
+  every system (none with `NO_COLOR` set), and the updater shows how far each download and the world's backup are on
+  one line. In a file or a log, the lines stay plain.
+- The installers' questions and notes are worded plainly ("Agree to the EULA?", "op <player name>").
 
 ## [1.4.0] - 2026-12-14
 

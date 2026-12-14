@@ -55,6 +55,16 @@ read_env "$RELEASE_DIR/pack/release.env" PACK
    development build made without a JDK). Use a published release."
 JAVA=$(find_java "${PACK_SERVER_JAVA:-21}") || die "the updater runs on the server's Java (${PACK_SERVER_JAVA:-21} or newer), and none was found.
    Install it (Eclipse Temurin from adoptium.net, for example) and run this again."
+# On a terminal, the updater shows how far each download is on one line, with the terminal's width, and colors as
+# these scripts do (C_STEP from lib.sh is set when they show).
+if [ -t 1 ]; then
+  cols=$(stty size 2>/dev/null < /dev/tty | cut -d' ' -f2)
+  case $cols in ''|*[!0-9]*) cols=80 ;; esac
+  export COSMIOCRAFT_TERMINAL="$cols"
+  if [ -n "$C_STEP" ]; then export COSMIOCRAFT_COLOR=1; else unset COSMIOCRAFT_COLOR; fi
+else
+  unset COSMIOCRAFT_TERMINAL COSMIOCRAFT_COLOR
+fi
 # Not in the server folder: the updater tells the game's own process by the folder it runs in.
 cd "$SERVER_DIR/cosmiocraft"
 # exec: the same process, so a lock that the script before this one took (an older release's updater hands its update

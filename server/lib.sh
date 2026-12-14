@@ -3,10 +3,17 @@
 # jar (java -jar dashboard.jar update), which update.sh runs.
 # shellcheck shell=bash
 
-step() { printf '\n== %s\n' "$*"; }
+# Colors on a terminal that shows them, never with NO_COLOR set (no-color.org): a step bold cyan, a warning yellow, a
+# stop bold red, as in update.ps1 and the updater.
+if [ -t 1 ] && [ -t 2 ] && [ -z "${NO_COLOR:-}" ] && [ "${TERM:-dumb}" != dumb ]; then
+  C_STEP=$'\033[1;36m'; C_WARN=$'\033[33m'; C_STOP=$'\033[1;31m'; C_OFF=$'\033[0m'
+else
+  C_STEP=; C_WARN=; C_STOP=; C_OFF=
+fi
+step() { printf '\n%s== %s%s\n' "$C_STEP" "$*" "$C_OFF"; }
 note() { printf '   %s\n' "$*"; }
-warn() { printf '   ! %s\n' "$*" >&2; }
-die()  { printf '\nSTOPPED: %s\n' "$*" >&2; exit 1; }
+warn() { printf '%s   ! %s%s\n' "$C_WARN" "$*" "$C_OFF" >&2; }
+die()  { printf '\n%sSTOPPED: %s%s\n' "$C_STOP" "$*" "$C_OFF" >&2; exit 1; }
 
 # ask_yes_no QUESTION y|n: returns 0 for yes. Pressing Enter takes the default.
 ask_yes_no() {

@@ -116,7 +116,7 @@ function Install-Server {
         Write-Step "Minecraft's EULA"
         Write-Note "Running a Minecraft server means agreeing to Mojang's End User License Agreement:"
         Write-Note 'https://aka.ms/MinecraftEULA'
-        if (-not (Read-YesNo 'Do you agree to it?' $false)) { Stop-Script "A Minecraft server can't run without agreeing to the EULA. Nothing was installed." }
+        if (-not (Read-YesNo 'Agree to the EULA?' $false)) { Stop-Script "A Minecraft server can't run without agreeing to the EULA. Nothing was installed." }
         $eula = $true
     }
 
@@ -127,7 +127,7 @@ function Install-Server {
         $suggest = [math]::Max(4, [math]::Min(10, $total - 4))
         Write-Step 'Memory'
         Write-Note "This PC has $total GB. The pack runs well with 6 to 8 GB for a few players; leave enough for Windows"
-        Write-Note '(and for Minecraft itself, if you also play on this PC).'
+        Write-Note '(and for Minecraft itself, when it is also played on this PC).'
         $most = [math]::Max(2, $total - 2)
         $memory = Read-Number 'GB of memory for the server:' ([math]::Min($suggest, $most)) 2 $most
     }
@@ -135,8 +135,8 @@ function Install-Server {
     $whitelist = $false
     if (-not (Test-Path -LiteralPath (Join-Path $ServerDir 'server.properties'))) {
         Write-Step 'Who can join'
-        Write-Note 'Bots scan the internet for Minecraft servers all day long. With the whitelist on, only players you add'
-        Write-Note 'can join (add them by typing in the server window: whitelist add <name>).'
+        Write-Note 'Bots scan the internet for Minecraft servers all day long. With the whitelist on, only players on it can'
+        Write-Note 'join (typing whitelist add <name> in the server window adds one).'
         $whitelist = Read-YesNo 'Turn the whitelist on?' $true
     }
 
@@ -148,10 +148,10 @@ function Install-Server {
     $dashboard = $false
     if (Test-Path -LiteralPath (Join-Path $PSScriptRoot 'dashboard.jar')) {
         Write-Step 'The dashboard'
-        Write-Note 'A web page for running the server from any computer or phone on your network: what happened and who'
-        Write-Note "couldn't get in, who's playing and where, letting players in, the console, backups and health. You give it"
-        Write-Note 'a password afterwards. It talks to the game through RCON (port 25575), which this turns on with a long'
-        Write-Note 'random password. Keep both ports closed to the internet.'
+        Write-Note 'A web page for running the server from any computer or phone on the local network: what happened and who'
+        Write-Note "couldn't get in, who's playing and where, letting players in, the console, backups and health. Its password"
+        Write-Note 'is set afterwards. It talks to the game through RCON (port 25575), which this turns on with a long random'
+        Write-Note 'password. Keep both ports closed to the internet.'
         $dashboard = Read-YesNo 'Set up the dashboard?' $true
     }
 
@@ -249,7 +249,7 @@ function Install-Server {
     Write-Note 'Start it:      start.bat in that folder (stop it by typing stop in its window)'
     Write-Note 'Update it:     update.bat in that folder'
     Write-Note 'Remove it:     powershell -ExecutionPolicy Bypass -File cosmiocraft\release\server\uninstall.ps1, in that folder'
-    Write-Note 'Make yourself an operator: type op <your name> in the server window.'
+    Write-Note 'Operators:     op <player name>, typed in the server window'
     if ($whitelist) { Write-Note 'Whitelist:     on. Let players in by typing in the server window: whitelist add <name>' }
     if ($dashboard) {
         Write-Note 'Dashboard:     dashboard.bat password, then dashboard.bat, in that folder; then'
@@ -259,7 +259,7 @@ function Install-Server {
     }
     $port = Get-Property 'server-port'; if (-not $port) { $port = 25565 }
     Write-Note "Players connect on port $port (TCP); voice chat also needs UDP port 24454. When Windows asks whether Java"
-    Write-Note 'may use the network, allow it. Players outside your home network need those ports forwarded on the router.'
+    Write-Note 'may use the network, allow it. Players outside the home network need those ports forwarded on the router.'
 }
 
 # ---------------------------------------------------------------- update: the dashboard's jar
@@ -299,6 +299,16 @@ if ($StartAfter) { $options += '--start-after' }
 $copy = Join-Path $env:TEMP ('cosmiocraft-updater-' + [Guid]::NewGuid().ToString('N').Substring(0, 8))
 New-Item -ItemType Directory -Path $copy | Out-Null
 Copy-Item -LiteralPath $jar -Destination $copy
+# On a console, the updater shows how far each download is on one line, with the console's width, and colors when the
+# console shows them (it does once PowerShell has turned them on) and NO_COLOR isn't set (no-color.org).
+$env:COSMIOCRAFT_TERMINAL = $null
+$env:COSMIOCRAFT_COLOR = $null
+try {
+    if (-not [Console]::IsOutputRedirected) {
+        $env:COSMIOCRAFT_TERMINAL = "$([Console]::WindowWidth)"
+        if (-not $env:NO_COLOR -and $Host.UI.SupportsVirtualTerminal) { $env:COSMIOCRAFT_COLOR = '1' }
+    }
+} catch { $env:COSMIOCRAFT_TERMINAL = $null }
 # The window says what runs in it while this does; its own title comes back at the end.
 $windowTitle = $null
 try { $windowTitle = $Host.UI.RawUI.WindowTitle; $Host.UI.RawUI.WindowTitle = "$PackName server (updater)" } catch { $windowTitle = $null }

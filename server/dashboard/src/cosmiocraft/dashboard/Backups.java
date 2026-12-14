@@ -379,9 +379,15 @@ public final class Backups {
     static final class Tar implements AutoCloseable {
         private final OutputStream out;
         private final byte[] buffer = new byte[1 << 16];
+        private java.util.function.LongConsumer onBytes = n -> { };
 
         Tar(OutputStream out) {
             this.out = out;
+        }
+
+        /** Hears how many bytes of the files' content are written, as they are (the updater's meter). */
+        void onBytes(java.util.function.LongConsumer listener) {
+            onBytes = listener;
         }
 
         /** Adds a folder and everything in it (or one file), leaving out the files in skip (already added). */
@@ -437,6 +443,7 @@ public final class Backups {
                     while (written < size && (n = in.read(buffer, 0, (int) Math.min(buffer.length, size - written))) > 0) {
                         out.write(buffer, 0, n);
                         written += n;
+                        onBytes.accept(n);
                     }
                 }
                 // A file that shrank while it was read is padded, so the archive stays readable.

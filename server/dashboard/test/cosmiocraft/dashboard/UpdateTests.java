@@ -16,6 +16,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.regex.Pattern;
 import java.util.Set;
 import java.util.zip.GZIPOutputStream;
 import java.util.zip.ZipEntry;
@@ -43,6 +44,7 @@ final class UpdateTests {
         r.test("Update: new major versions, downloads and the next release's own updater", () -> fetch(root.resolve("update-fetch")));
         r.test("Update on Windows: start.bat and START_COMMAND", () -> windows(root.resolve("update-windows")));
         r.test("start.sh as install.sh writes it (lib.sh) is the updater's", UpdateTests::startScriptMatchesLib);
+        r.test("Update output: colors and meters on a terminal, plain lines elsewhere", () -> terminal(root.resolve("update-terminal")));
     }
 
     private static void same(Object want, Object got) {
@@ -275,10 +277,12 @@ final class UpdateTests {
         boolean nextUpdaterThere;
 
         @Override
-        public void download(String url, Path file, String algorithm, String hex) throws IOException {
+        public void download(String url, Path file, String algorithm, String hex, Update.Meter meter) throws IOException {
             byte[] b = files.get(url);
             if (b == null) throw new IOException("HTTP 404");
             downloads.add(url);
+            meter.start(b.length);
+            meter.add(b.length);
             try {
                 if (!UpdateTests.hex(algorithm, b).equalsIgnoreCase(hex)) throw new IOException("checksum");
             } catch (IOException e) {
@@ -804,6 +808,36 @@ final class UpdateTests {
         // The heredoc as the shell prints it: \$ is a $, and $1 the pack's name.
         String shell = lib.substring(from, to).replace("$1", "\u0000").replace("\\$", "$").replace("\u0000", NAME);
         same(Update.startScript(NAME), shell);
+    }
+
+    private static void terminal(Path folder) throws Exception {
+        Path plain = server(folder.resolve("plain"));
+        Fake f = new Fake();
+        Run p = update(f, plain, first(plain).make(f), "--apply", "--install", "--yes").expect(0);
+        // (println ends lines with \r\n on Windows: a meter's carriage return is one without a line feed after it.)
+        yes(!p.out.contains("\u001b") && !rewrites(p.out) && !p.err.contains("\u001b"), "no escape codes or carriage returns:\n" + p.out);
+        yes(p.out.contains("\n   [1/"), "each download's label on a line of its own:\n" + p.out);
+
+        Path term = server(folder.resolve("terminal"));
+        Fake g = new Fake();
+        Run c = new Run(g, term, first(term).make(g), "", false, Map.of("COSMIOCRAFT_TERMINAL", "60", "COSMIOCRAFT_COLOR", "1"),
+            "--apply", "--install", "--yes").expect(0);
+        yes(c.out.contains("\u001b[1;36m== Downloading"), "a step in color:\n" + c.out);
+        yes(c.out.contains("\r   [1/"), "a meter rewritten in place:\n" + c.out);
+        // A meter's line wider than the terminal would wrap, and a carriage return can't go back up to rewrite it.
+        java.util.regex.Matcher meter = Pattern.compile("\r(?!\n)([^\r\n]*)").matcher(c.out);
+        while (meter.find()) yes(meter.group(1).length() < 60, "a meter no wider than the terminal: " + meter.group(1));
+
+        // Only a terminal gets colors, whatever else says so.
+        Path piped = server(folder.resolve("piped"));
+        Fake h = new Fake();
+        Run q = new Run(h, piped, first(piped).make(h), "", false, Map.of("COSMIOCRAFT_COLOR", "1"), "--apply", "--install", "--yes")
+            .expect(0);
+        yes(!q.out.contains("\u001b") && !rewrites(q.out), "no terminal, no colors:\n" + q.out);
+    }
+
+    private static boolean rewrites(String out) {
+        return Pattern.compile("\r(?!\n)").matcher(out).find();
     }
 
     private static void windows(Path folder) throws Exception {

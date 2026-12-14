@@ -26,7 +26,7 @@ SBIN=/usr/local/sbin
 step "$PACK_NAME $PACK_VERSION server: Minecraft $PACK_MINECRAFT with NeoForge $PACK_NEOFORGE_VERSION"
 for tool in tar sed grep cut cmp; do command -v "$tool" >/dev/null 2>&1 || die "this needs '$tool', which isn't installed."; done
 JAVA=$(find_java "$PACK_SERVER_JAVA") || die "the server needs Java $PACK_SERVER_JAVA or newer, and none was found.
-   Install it first: your system's openjdk-$PACK_SERVER_JAVA package if it has one, or Eclipse Temurin from
+   Install it first: the system's openjdk-$PACK_SERVER_JAVA package where there is one, or Eclipse Temurin from
    https://adoptium.net (or set JAVA=/path/to/java). Then run this again."
 note "Java $(java_major "$JAVA"): $JAVA"
 
@@ -87,7 +87,7 @@ if [ $EXISTING = 0 ] && ! grep -qs '^eula=true' "$SERVER_DIR/eula.txt"; then
   step "Minecraft's EULA"
   note "Running a Minecraft server means agreeing to Mojang's End User License Agreement:"
   note "https://aka.ms/MinecraftEULA"
-  ask_yes_no "Do you agree to it?" n || die "a Minecraft server can't run without agreeing to the EULA. Nothing was installed."
+  ask_yes_no "Agree to the EULA?" n || die "a Minecraft server can't run without agreeing to the EULA. Nothing was installed."
   EULA=1
 fi
 
@@ -110,8 +110,8 @@ fi
 WHITELIST=no
 if [ $EXISTING = 0 ] && [ ! -f "$SERVER_DIR/server.properties" ]; then
   step "Who can join"
-  note "Bots scan the internet for Minecraft servers all day long. With the whitelist on, only players you add"
-  note "can join (add them with the console command: whitelist add <name>)."
+  note "Bots scan the internet for Minecraft servers all day long. With the whitelist on, only players on it can"
+  note "join (the console command whitelist add <name> adds one)."
   if ask_yes_no "Turn the whitelist on?" y; then WHITELIST=yes; fi
 fi
 
@@ -199,9 +199,9 @@ if [ -f "$RELEASE_DIR/server/dashboard.jar" ]; then
     case $DASH_PORT in ''|*[!0-9]*) DASH_PORT=8443 ;; esac
   else
     step "The dashboard"
-    note "A web page for running the server from any computer or phone on your network: what happened and who"
-    note "couldn't get in, who's playing and where, letting players in, the console, backups and health. You give it a"
-    note "password afterwards. It talks to the game through RCON (port 25575), which this turns on with a long random"
+    note "A web page for running the server from any computer or phone on the local network: what happened and who"
+    note "couldn't get in, who's playing and where, letting players in, the console, backups and health. Its password"
+    note "is set afterwards. It talks to the game through RCON (port 25575), which this turns on with a long random"
     note "password. Keep both ports closed to the internet."
     if ask_yes_no "Set up the dashboard?" y; then
       DASHBOARD=1
@@ -654,7 +654,7 @@ elif [ -n "$SERVICE" ]; then
   fi
   note "Start, stop:   systemctl start $SERVICE / systemctl stop $SERVICE"
   note "Its log:       journalctl -u $SERVICE -f"
-  [ ! -x "$SBIN/$SERVICE-console" ] || note "Console:       $SERVICE-console <command>     (for example: op <your name>)"
+  [ ! -x "$SBIN/$SERVICE-console" ] || note "Console:       $SERVICE-console <command>     (for example: op <player name>)"
   note "Update it:     $SERVICE-update     (as root)"
   note "Remove it:     bash \"$TOOL/release/server/uninstall.sh\"     (as root)"
 else
@@ -672,7 +672,7 @@ if [ $DASHBOARD = 1 ]; then
     if [ -n "$SERVICE" ]; then note "Dashboard:     $where"
     else note "Dashboard:     ./dashboard.sh in the server folder runs it; then $where"; fi
   elif [ -n "$SERVICE" ]; then
-    note "Dashboard:     $where, once you've given it a password with"
+    note "Dashboard:     $where, once it has a password, set with"
     note "               $SERVICE-dashboard-password     (as root)"
   else
     note "Dashboard:     ./dashboard.sh password, then ./dashboard.sh, in the server folder; then $where"

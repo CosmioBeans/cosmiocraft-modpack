@@ -16,12 +16,17 @@ $Utf8 = New-Object System.Text.UTF8Encoding($false)
 
 # ---------------------------------------------------------------- output and questions
 
-function Write-Step([string]$Text) { Write-Host ''; Write-Host "== $Text" -ForegroundColor Cyan }
+# A step cyan, a warning yellow, a stop red, as in the bash scripts and the updater; no colors with NO_COLOR set
+# (no-color.org).
+function Write-Colored([string]$Text, [ConsoleColor]$Color) {
+    if ($env:NO_COLOR) { Write-Host $Text } else { Write-Host $Text -ForegroundColor $Color }
+}
+function Write-Step([string]$Text) { Write-Host ''; Write-Colored "== $Text" Cyan }
 function Write-Note([string]$Text) { Write-Host "   $Text" }
-function Write-Warn([string]$Text) { Write-Host "   ! $Text" -ForegroundColor Yellow }
+function Write-Warn([string]$Text) { Write-Colored "   ! $Text" Yellow }
 function Stop-Script([string]$Text) {
     Write-Host ''
-    Write-Host "STOPPED: $Text" -ForegroundColor Red
+    Write-Colored "STOPPED: $Text" Red
     exit 1
 }
 
