@@ -4,12 +4,35 @@
 # anything, and keeps the world and the backups unless the answers say otherwise.
 #
 #   bash <server folder>/cosmiocraft/release/server/uninstall.sh [SERVER_FOLDER]
+#   <service>-uninstall     (as root, for a server that runs as a system service)
 #
-# Run it as root for a server that runs as a system service, otherwise as the account that owns the server folder.
-# A service, command or account that was there before the install is never removed.
+# Run it as the account that owns the server folder, or, for a system service, as root with <service>-uninstall,
+# which has its own copy of this script. A service, command or account that was there before the install stays.
 set -Eeuo pipefail
 SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd -P)
 RELEASE_DIR=$(dirname "$SCRIPT_DIR")
+# As root, only from a release no other account can change: an account could change a script in a folder of its own,
+# and root would run what it put there. (A server folder belongs to the server's account.) The release's files and the
+# folders above it belong to root, or to the account that became root with sudo, which can run anything as root
+# anyway. Checked before lib.sh, beside this file, is read.
+if [ "$(id -u)" = 0 ]; then
+  up=(); p=$RELEASE_DIR
+  while [ "$p" != / ]; do p=$(dirname "$p"); up+=("$p"); done
+  # What stops it: a file or folder that belongs to another account or that every account can change (except a
+  # folder with the sticky bit, such as /tmp, where each account changes only its own entries), a link inside the
+  # release, or a find that fails.
+  bad=$( { find "${up[@]}" -prune \( ! -user root ! -user "${SUDO_USER:-root}" -o -perm -0002 ! -perm -1000 \) -print &&
+           find "$RELEASE_DIR" \( -type l -o ! -user root ! -user "${SUDO_USER:-root}" -o -perm -0002 ! -perm -1000 \) -print
+         } 2> /dev/null ) || bad=$RELEASE_DIR
+  bad=${bad%%$'\n'*}
+  if [ -n "$bad" ]; then
+    printf '\nSTOPPED: as root, the uninstaller runs only from a release that no other account can change, and\n' >&2
+    printf '   %s is not one: it belongs to another account, every account can write to it, or it is a link.\n' "$bad" >&2
+    printf '   For a system service, run /usr/local/sbin/<service>-uninstall. For one installed before that command,\n' >&2
+    printf '   unzip its release as root and run: bash <that folder>/server/uninstall.sh <server folder>\n' >&2
+    exit 1
+  fi
+fi
 # shellcheck source=lib.sh
 . "$SCRIPT_DIR/lib.sh"
 read_env "$RELEASE_DIR/pack/release.env" PACK
@@ -19,6 +42,8 @@ SBIN=/usr/local/sbin
 UNITS=/etc/systemd/system
 RULES=/etc/polkit-1/rules.d
 RECORDS=/var/lib/$LOWER
+# Root's own copies of the uninstaller (<service>-uninstall), one folder per service.
+COPIES=/usr/local/lib/$LOWER
 NL='
 '
 
@@ -160,8 +185,8 @@ backup_paths() {
         printf '%s\n' "$e"
       fi
     done
-    for n in "$SERVICE-update" cosmiocraft-update.conf "$SERVICE-dashboard.service" "50-$SERVICE-dashboard.rules" \
-             "$SERVICE-dashboard-password" dashboard.sh start.sh update.sh; do
+    for n in "$SERVICE-update" "$SERVICE-uninstall" cosmiocraft-update.conf "$SERVICE-dashboard.service" \
+             "50-$SERVICE-dashboard.rules" "$SERVICE-dashboard-password" dashboard.sh start.sh update.sh; do
       for e in "$d/$n"-$STAMP_GLOB; do [ ! -f "$e" ] || printf '%s\n' "$e"; done
     done
     for e in "$d"/world-[0-9]*.tar.gz "$d"/world-[0-9]*.tar.gz.*; do
@@ -180,6 +205,11 @@ outside_files() {
   for f in "$SBIN/$SERVICE-update" "$UNITS/$SERVICE.service.d/cosmiocraft-update.conf" \
            "$UNITS/$SERVICE-dashboard.service" "$RULES/50-$SERVICE-dashboard.rules" "$SBIN/$SERVICE-dashboard-password"; do
     if [ -f "$f" ] && made_here "$f"; then OUTSIDE+=("$f"); fi
+  done
+  if [ -f "$SBIN/$SERVICE-uninstall" ] && made_here "$SBIN/$SERVICE-uninstall"; then OUTSIDE+=("$SBIN/$SERVICE-uninstall"); fi
+  # The copy of the uninstaller that <service>-uninstall runs, perhaps this very script (bash has read it whole).
+  for f in server/uninstall.sh server/lib.sh pack/release.env; do
+    [ ! -f "$COPIES/$SERVICE/$f" ] || OUTSIDE+=("$COPIES/$SERVICE/$f")
   done
   if mine service; then
     for f in "$UNITS/$SERVICE.service" "$UNITS/$SERVICE.socket"; do [ ! -f "$f" ] || OUTSIDE+=("$f"); done
@@ -242,6 +272,7 @@ remove_outside() {
   for f in ${OUTSIDE[@]+"${OUTSIDE[@]}"}; do rm -f -- "$f"; note "Removed $f"; done
   rmdir "$UNITS/$SERVICE.service.d" 2> /dev/null || true
   rmdir "$RECORDS" 2> /dev/null || true
+  for f in "$COPIES/$SERVICE/server" "$COPIES/$SERVICE/pack" "$COPIES/$SERVICE" "$COPIES"; do rmdir "$f" 2> /dev/null || true; done
   systemctl daemon-reload
   systemctl reset-failed "$SERVICE.service" "$SERVICE.socket" "$SERVICE-dashboard.service" > /dev/null 2>&1 || true
 }
@@ -259,7 +290,7 @@ delete_account() {
 
 main() {
   local backups=() goes=() e status listed more default where
-  case ${1:-} in -h|--help) sed -n '2,9p' "$SCRIPT_DIR/uninstall.sh" | sed 's/^# \{0,1\}//'; exit 0 ;; esac
+  case ${1:-} in -h|--help) sed -n '2,10p' "$SCRIPT_DIR/uninstall.sh" | sed 's/^# \{0,1\}//'; exit 0 ;; esac
   find_folder "${1:-}"
   find_service
   check_account

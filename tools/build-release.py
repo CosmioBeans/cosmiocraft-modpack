@@ -547,7 +547,9 @@ SERVERS (Java {release['server_java']} or newer)
   Windows:         powershell -ExecutionPolicy Bypass -File server\\update.ps1 -Install
   Then keep it up to date with update.sh (update.bat on Windows) in the server folder or, if the
   installer set up a system service, with <service>-update as root. To remove it, run
-  cosmiocraft/release/server/uninstall.sh (uninstall.ps1 on Windows) from the server folder.
+  cosmiocraft/release/server/uninstall.sh (uninstall.ps1 on Windows) from the server folder or,
+  with a system service, <service>-uninstall as root. As root, the installer runs only from a
+  folder of root's: unzip this archive as root.
 """.replace("\r\n", "\n")
 
 

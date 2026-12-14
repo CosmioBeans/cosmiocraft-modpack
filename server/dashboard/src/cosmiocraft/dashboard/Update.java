@@ -989,7 +989,7 @@ final class Update {
             throw new Stop("the service " + service + " is running, and it has no step yet that puts an update in at its start\n"
                 + "   (the installer of " + release.name + " 1.3.0 and later adds it). Nothing was changed. To update it now: stop\n"
                 + "   the service (systemctl stop " + service + "), run this again, run the installer of the new release once as\n"
-                + "   root (bash " + tool.resolve("release").resolve("server").resolve("install.sh") + "), and start the service.");
+                + "   root from a copy of the release unzipped as root (" + releasePage(release) + "), and start the service.");
         }
         if (!yes && !install) {
             String q = later ? "The server is running: download the update now, to go in at the server's next start?"
@@ -1104,6 +1104,14 @@ final class Update {
             }
         }
         return 0;
+    }
+
+    /**
+     * The release's page, where root downloads its own copy of the installer: root never runs a script from the server
+     * folder, which belongs to the server's account (install.sh refuses to).
+     */
+    static String releasePage(UpdateRelease release) {
+        return "https://github.com/" + release.repository + "/releases/tag/v" + release.version;
     }
 
     /** Whether the system service puts a waiting update in at its start: install.sh's drop-in file (1.3.0 and later). */
@@ -1245,7 +1253,7 @@ final class Update {
             note("If the server doesn't start, " + rollbackHint() + " puts the previous files back.");
             if (control != null && !serviceHasStartStep()) {
                 note("The service has no step yet that puts an update in at its start: the installer of this release adds it, once,");
-                note("as root: bash " + tool.resolve("release").resolve("server").resolve("install.sh"));
+                note("run as root from a copy of the release unzipped as root: " + releasePage(release));
             }
         }
         return 0;

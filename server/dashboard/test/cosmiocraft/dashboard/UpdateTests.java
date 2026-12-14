@@ -389,6 +389,8 @@ final class UpdateTests {
             + "yaml\tconfig/d.yml\tk\t: \tv\tskipped\njson\tconfig/e.json\t[\"a\\\"b\"]\t\t1\tskipped\n";
         UpdateRelease ok = UpdateRelease.read(rel.make(f));
         same("1.2.3", ok.version);
+        // Where root gets its own copy of the installer: never the one in the server folder.
+        same("https://github.com/" + REPO + "/releases/tag/v1.2.3", Update.releasePage(ok));
         same(List.of("a.jar", "b+[1].jar"), ok.mods().stream().map(UpdateRelease.Mod::file).toList());
         same(List.of("config/ftbquests/quests"), ok.mirrors());
         List<UpdateRelease.Setting> s = ok.settings();

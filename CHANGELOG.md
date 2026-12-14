@@ -53,6 +53,11 @@ every stop and restart counts down in each player's language.
   refused before anything changes.
 - On Windows, the installer works when started from PowerShell 7. Before, it ran its later steps with a
   `powershell.exe` that PowerShell 7 doesn't have.
+- A system service has `<service>-uninstall`, root's command to remove the server, which runs a copy of the
+  uninstaller that only root can change. As root, `install.sh` and `uninstall.sh` run only from a release that no
+  other account can change, such as one unpacked as root. Before, root ran them from the server folder, which belongs
+  to the server's account, so that account could change what root ran. The updater's notes on running the installer
+  as root point to the release's page.
 - The dashboard's buttons, links, text fields and status squares come from the app's own style file, so the two
   match. Its links (Sign out, Cancel, Retry and the rest) use the page's typeface instead of the browser's, and its
   text fields and lists have the app's stronger edge.

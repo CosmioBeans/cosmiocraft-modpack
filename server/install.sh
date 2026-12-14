@@ -8,18 +8,40 @@
 # as root, which can also set it up as a system service that starts with the machine and runs as its own account.
 # It asks before every choice. A folder that already holds a NeoForge server can be used: its world and settings
 # are kept, and the pack takes over its mods folder (mods that aren't part of the pack stay).
-# On a server it installed, the installer of that server's release (cosmiocraft/release/server/install.sh) runs
-# again: it sets up the dashboard and brings the commands it made, such as <service>-update, up to date.
-# uninstall.sh, beside it, removes what it made.
+# On a server it installed, the installer of that server's release runs again: it sets up the dashboard and brings
+# the commands it made, such as <service>-update, up to date. As root, it runs only from a release no other account
+# can change, such as one unzipped as root: never from the server folder, which belongs to the server's account.
+# uninstall.sh, beside it, removes what it made; for a system service, root runs <service>-uninstall instead.
 set -Eeuo pipefail
 SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd -P)
 RELEASE_DIR=$(dirname "$SCRIPT_DIR")
+# As root, only from a release no other account can change: an account could change a script in a folder of its own,
+# and root would run what it put there. (A server folder belongs to the server's account.) The release's files and the
+# folders above it belong to root, or to the account that became root with sudo, which can run anything as root
+# anyway. Checked before lib.sh, beside this file, is read.
+if [ "$(id -u)" = 0 ]; then
+  up=(); p=$RELEASE_DIR
+  while [ "$p" != / ]; do p=$(dirname "$p"); up+=("$p"); done
+  # What stops it: a file or folder that belongs to another account or that every account can change (except a
+  # folder with the sticky bit, such as /tmp, where each account changes only its own entries), a link inside the
+  # release, or a find that fails.
+  bad=$( { find "${up[@]}" -prune \( ! -user root ! -user "${SUDO_USER:-root}" -o -perm -0002 ! -perm -1000 \) -print &&
+           find "$RELEASE_DIR" \( -type l -o ! -user root ! -user "${SUDO_USER:-root}" -o -perm -0002 ! -perm -1000 \) -print
+         } 2> /dev/null ) || bad=$RELEASE_DIR
+  bad=${bad%%$'\n'*}
+  if [ -n "$bad" ]; then
+    printf '\nSTOPPED: as root, the installer runs only from a release that no other account can change, and\n' >&2
+    printf '   %s is not one: it belongs to another account, every account can write to it, or it is a link.\n' "$bad" >&2
+    printf '   Unzip the release as root (or as the account that runs sudo) and run its server/install.sh from there.\n' >&2
+    exit 1
+  fi
+fi
 # shellcheck source=lib.sh
 . "$SCRIPT_DIR/lib.sh"
 read_env "$RELEASE_DIR/pack/release.env" PACK
-: "${PACK_NAME:?}" "${PACK_VERSION:?}" "${PACK_MINECRAFT:?}" "${PACK_NEOFORGE_VERSION:?}" "${PACK_SERVER_JAVA:?}"
+: "${PACK_NAME:?}" "${PACK_VERSION:?}" "${PACK_REPOSITORY:?}" "${PACK_MINECRAFT:?}" "${PACK_NEOFORGE_VERSION:?}" "${PACK_SERVER_JAVA:?}"
 
-case ${1:-} in -h|--help) sed -n '2,12p' "$SCRIPT_DIR/install.sh" | sed 's/^# \{0,1\}//'; exit 0 ;; esac
+case ${1:-} in -h|--help) sed -n '2,14p' "$SCRIPT_DIR/install.sh" | sed 's/^# \{0,1\}//'; exit 0 ;; esac
 LOWER=$(printf '%s' "$PACK_NAME" | tr '[:upper:]' '[:lower:]')
 SBIN=/usr/local/sbin
 
@@ -61,7 +83,9 @@ if [ -f "$TOOL/settings.conf" ]; then
     if [ "$installed" != "$PACK_VERSION" ]; then
       die "$SERVER_DIR already has $PACK_NAME ${installed:-(no version)}, and this installer comes with $PACK_VERSION.
    To update the server: ./update.sh in that folder, or, if it runs as a system service, <service>-update as root.
-   To change its setup, run the installer of its own release: bash \"$TOOL/release/server/install.sh\""
+   To change its setup, run the installer of its own release: bash \"$TOOL/release/server/install.sh\" as the folder's
+   account, or, for a system service, as root from $PACK_NAME $installed unzipped as root:
+   https://github.com/$PACK_REPOSITORY/releases/tag/v$installed"
     fi
     EXISTING=1
     note "$SERVER_DIR already has $PACK_NAME $PACK_VERSION."
@@ -188,6 +212,11 @@ elif [ "$(id -u)" = 0 ] && [ -d /run/systemd/system ] && command -v systemctl >/
 fi
 # systemd reads %, $, " and \ in its unit files as its own syntax, so the paths the units name can't have them.
 if [ -n "$SERVICE" ]; then
+  # Root's own copy of the uninstaller, for $SBIN/$SERVICE-uninstall.
+  ROOT_COPY="/usr/local/lib/$LOWER/$SERVICE"
+  if [ -e "$SBIN/$SERVICE-uninstall" ] && ! made_here "$SBIN/$SERVICE-uninstall"; then
+    die "$SBIN/$SERVICE-uninstall already exists, and this installer didn't make it. Nothing was changed."
+  fi
   for p in "$SERVER_DIR" "$JAVA"; do
     case $p in *[%\$\"\\]*|*[[:cntrl:]]*)
       die "a system service can't use the path $p: systemd reads %, \$, \" and \\ in it as its own syntax. Nothing was changed." ;;
@@ -234,6 +263,7 @@ if [ $EXISTING = 1 ]; then
   if [ -n "$SERVICE" ]; then
     note "Updates:   $SBIN/$SERVICE-update, brought up to date, and the service's start step, which puts in an"
     note "           update downloaded while the server runs (/etc/systemd/system/$SERVICE.service.d)"
+    note "Uninstall: $SBIN/$SERVICE-uninstall, with its own copy of the uninstaller in $ROOT_COPY"
   else note "Updates:   update.sh and start.sh in the server folder, brought up to date"; fi
   as=$([ -z "$SERVICE" ] || printf ', as the service %s' "$SERVICE-dashboard")
   if [ $DASHBOARD = 0 ]; then note "Dashboard: not set up"
@@ -250,6 +280,7 @@ else
   elif [ -n "$SERVICE" ]; then note "Service:  $SERVICE (already there), running as $RUN_USER"
   else note "Starting: by hand (./start.sh)"; fi
   [ -z "$SERVICE" ] || note "Updates:  $SBIN/$SERVICE-update, as root (the update itself runs as $RUN_USER)"
+  [ -z "$SERVICE" ] || note "Uninstall: $SBIN/$SERVICE-uninstall, as root"
   [ $DASHBOARD = 0 ] || note "Dashboard: on port $DASH_PORT$([ -z "$SERVICE" ] || printf ', as the service %s' "$SERVICE-dashboard")"
   ask_yes_no "Install now?" y || die "nothing was changed."
 fi
@@ -539,6 +570,29 @@ EOF
   # Every time, not only when the file changed: put_root ran in the pipe's subshell, so CHANGED isn't known here, and a
   # run that stopped before this line left the file written but not loaded.
   systemctl daemon-reload
+
+  # The uninstaller, as root's own command with its own copy of uninstall.sh: the copy in the server folder belongs to
+  # the server's account, which could change it before root ran it. The copy comes from this release, which root runs
+  # from a folder of its own; the updates leave it as it is, as they make nothing outside the server folder.
+  for f in server/uninstall.sh server/lib.sh pack/release.env; do
+    mkdir -p "$ROOT_COPY/${f%/*}"
+    cp "$RELEASE_DIR/$f" "$ROOT_COPY/$f.new.$$"
+    chmod 644 "$ROOT_COPY/$f.new.$$"
+    mv -f "$ROOT_COPY/$f.new.$$" "$ROOT_COPY/$f"
+  done
+  chmod 755 "${ROOT_COPY%/*}" "$ROOT_COPY" "$ROOT_COPY/server" "$ROOT_COPY/pack"
+  note "Copied the uninstaller to $ROOT_COPY"
+  {
+    printf '#!/bin/bash\n'
+    printf "# Made by %s's install.sh: uninstalls the %s server in %s (service %s), with a copy of\n" "$PACK_NAME" "$PACK_NAME" "$SERVER_DIR" "$SERVICE"
+    printf '# its uninstaller that only root can change. Run it as root: it asks before it changes anything.\n'
+    printf 'dir=%q\nscript=%q\n' "$SERVER_DIR" "$ROOT_COPY/server/uninstall.sh"
+    cat <<'EOF'
+[ "$(id -u)" = 0 ] || { echo "Run this as root." >&2; exit 1; }
+case ${1:-} in -h|--help) exec bash "$script" --help ;; esac
+exec bash "$script" "$dir"
+EOF
+  } | put_root "$SBIN/$SERVICE-uninstall" 755
 fi
 
 if [ $EXISTING = 0 ]; then
@@ -657,7 +711,8 @@ if [ $EXISTING = 1 ]; then
   note "Server folder: $SERVER_DIR ($PACK_NAME $PACK_VERSION)"
   if [ -n "$SERVICE" ]; then note "Update it:     $SERVICE-update     (as root)"
   else note "Update it:     $SERVER_DIR/update.sh"; fi
-  note "Remove it:     bash \"$TOOL/release/server/uninstall.sh\"$([ -z "$SERVICE" ] || printf '     (as root)')"
+  if [ -n "$SERVICE" ]; then note "Remove it:     $SERVICE-uninstall     (as root)"
+  else note "Remove it:     bash \"$TOOL/release/server/uninstall.sh\""; fi
 elif [ -n "$SERVICE" ]; then
   step "Installed"
   note "Server folder: $SERVER_DIR"
@@ -669,7 +724,7 @@ elif [ -n "$SERVICE" ]; then
   note "Its log:       journalctl -u $SERVICE -f"
   [ ! -x "$SBIN/$SERVICE-console" ] || note "Console:       $SERVICE-console <command>     (for example: op <player name>)"
   note "Update it:     $SERVICE-update     (as root)"
-  note "Remove it:     bash \"$TOOL/release/server/uninstall.sh\"     (as root)"
+  note "Remove it:     $SERVICE-uninstall     (as root)"
 else
   step "Installed"
   note "Server folder: $SERVER_DIR"
