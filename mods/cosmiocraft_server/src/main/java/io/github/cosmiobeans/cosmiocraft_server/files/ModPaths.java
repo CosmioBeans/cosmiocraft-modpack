@@ -24,6 +24,16 @@ public record ModPaths(Path server) {
         return folder().resolve("addresses.json");
     }
 
+    /** The /cosmiocraft commands this mod passes to the server dashboard, one file each. */
+    public Path requests() {
+        return folder().resolve("requests");
+    }
+
+    /** The server dashboard's own folder, where it answers the requests and says that it runs. */
+    public Path dashboard() {
+        return server.resolve("cosmiocraft").resolve("dashboard");
+    }
+
     /** The pack release the server runs, written by the pack's updaters. */
     public Path release() {
         return server.resolve("cosmiocraft").resolve("release").resolve("pack").resolve("release.json");

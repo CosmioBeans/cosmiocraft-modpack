@@ -11,7 +11,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * What was done through the dashboard: sign-ins, Console commands, starts and stops, backups, player changes. Each is
+ * What was done through the dashboard, or through it by a /cosmiocraft command (then with "via" and "by" in the detail,
+ * see {@link Requests#who}): sign-ins, Console commands, starts and stops, backups, player changes. Each is
  * an event in the logbook and a line in cosmiocraft/dashboard/actions.tsv, so the record survives a restart of the
  * dashboard. A line is: time, player (or empty), the detail as JSON (with "what", the code the page words it by),
  * and the English text. The file keeps the same two months the logbook shows: older lines go when the dashboard
@@ -31,7 +32,12 @@ public final class ActionNotes {
     /** Records one action. what: the page's code for it; text: the English kept in the file. */
     public void note(String player, String what, String text, Map<String, Object> detail) {
         Map<String, Object> d = new LinkedHashMap<>(detail);
+        Requests.who(d);
         d.put("what", what);
+        if (d.get("via") instanceof String via) {
+            // Asked for by a /cosmiocraft command: the dashboard did it, but not from its pages.
+            text = text.replace(" from the dashboard", "") + " (" + Requests.whoEnglish(via, Json.string(d.get("by"))) + ")";
+        }
         log.note(LogBook.DASHBOARD, player, text, d);
         String line = System.currentTimeMillis() + "\t" + (player == null ? "" : clean(player)) + "\t" + Json.write(d) + "\t"
             + clean(text) + "\n";

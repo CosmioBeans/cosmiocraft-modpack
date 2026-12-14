@@ -13,8 +13,10 @@ import java.util.function.BooleanSupplier;
  * Starting, stopping and restarting the server. With a system service (SERVICE in dashboard.conf) it asks systemd,
  * which the installer allows for the server's account and this one service only. Without one it uses the updater's
  * START_COMMAND and STOP_COMMAND, and the game's own "stop" when there's no stop command. A stop or restart warns the
- * players first, for the updater's WARN_SECONDS. Nothing starts or stops while the updater runs. Every start, stop and
- * restart is recorded, with the address it was asked from, whether it worked or not.
+ * players first, for the updater's WARN_SECONDS: the warning goes into control.json, and CosmioCraft server tools shows
+ * the countdown in each player's language; without the mod running, the warning is an English chat line instead.
+ * Nothing starts or stops while the updater runs. Every start, stop and restart is recorded, with who asked for it,
+ * whether it worked or not.
  */
 public final class Control {
     /** How long a stop may take before a restart gives up on starting the server again. */
@@ -25,6 +27,7 @@ public final class Control {
     private final ActionNotes notes;
     private final UpdateLock update;
     private final BooleanSupplier gameUp;
+    private final Warnings warnings;
     private volatile String doing;
     private volatile long doingSince;
     private volatile long due;
@@ -55,13 +58,40 @@ public final class Control {
         }
     }
 
+    /** Where the warning before a stop or restart goes. */
+    public interface Warnings {
+        /** Puts the warning under way into control.json; null takes it out. */
+        void set(ServerFiles.Warning warning) throws IOException;
+
+        /** Whether CosmioCraft server tools runs and shows the countdown itself. */
+        boolean shownByMod();
+
+        /** No control.json and no mod: the chat lines only (tests, and a dashboard without the mod's folder). */
+        Warnings CHAT_ONLY = new Warnings() {
+            @Override
+            public void set(ServerFiles.Warning warning) {
+            }
+
+            @Override
+            public boolean shownByMod() {
+                return false;
+            }
+        };
+    }
+
     /** gameUp: whether the game's process is still there or its console still answers. */
     public Control(Config config, Rcon.Console console, ActionNotes notes, UpdateLock update, BooleanSupplier gameUp) {
+        this(config, console, notes, update, gameUp, Warnings.CHAT_ONLY);
+    }
+
+    public Control(Config config, Rcon.Console console, ActionNotes notes, UpdateLock update, BooleanSupplier gameUp,
+        Warnings warnings) {
         this.config = config;
         this.console = console;
         this.notes = notes;
         this.update = update;
         this.gameUp = gameUp;
+        this.warnings = warnings;
     }
 
     public boolean canStart() {
@@ -146,15 +176,29 @@ public final class Control {
             default -> "restarting";
         };
         doingSince = System.currentTimeMillis();
+        // Set here, not only in warn(): a call-off right after the request must find the warning under way.
+        due = action.equals("start") || config.warnSeconds <= 0 ? 0 : doingSince + config.warnSeconds * 1000L;
         lastError = null;
         worker = Thread.ofVirtual().name("control").start(() -> work(action));
     }
 
-    /** Calls off a stop or restart that is still warning the players. from: the address that asked. */
-    public synchronized boolean cancel(String from) {
-        if (doing == null || due == 0 || System.currentTimeMillis() >= due || worker == null) return false;
-        cancelledFrom = from;
-        worker.interrupt();
+    /**
+     * Calls off a stop or restart that is still warning the players, and waits (up to five seconds) until it has
+     * ended, so that a start, stop or restart asked for next is not refused as one in progress. from: who asked.
+     */
+    public boolean cancel(String from) {
+        Thread w;
+        synchronized (this) {
+            if (doing == null || due == 0 || System.currentTimeMillis() >= due || worker == null) return false;
+            cancelledFrom = from;
+            w = worker;
+            w.interrupt();
+        }
+        try {
+            w.join(5000);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
         return true;
     }
 
@@ -218,9 +262,10 @@ public final class Control {
         Map<String, Object> detail = new LinkedHashMap<>();
         if (from != null) detail.put("from", from);
         if (planned) detail.put("planned", true);
+        boolean mod = warnings.shownByMod();
         try {
             if (!action.equals("start")) {
-                warn(action);
+                warn(action, mod);
                 due = 0;
             }
             switch (action) {
@@ -249,7 +294,9 @@ public final class Control {
             outcome = "done";
         } catch (InterruptedException e) {
             outcome = "cancelled";
-            say(english(notices.cancelled(), action));
+            // The mod says "called off" when the warning leaves control.json before its time.
+            setWarning(null);
+            if (!mod) say(english(notices.cancelled(), action));
             Map<String, Object> d = new LinkedHashMap<>();
             if (cancelledFrom != null) d.put("from", cancelledFrom);
             notes.note(null, action + "Cancelled", "Server " + action + " cancelled from the dashboard", d);
@@ -260,6 +307,7 @@ public final class Control {
             notes.note(null, action + "Failed", "Server " + action + " from the dashboard failed: " + e.getMessage(),
                 detail);
         } finally {
+            setWarning(null);
             synchronized (this) {
                 doing = null;
                 due = 0;
@@ -268,19 +316,33 @@ public final class Control {
         }
     }
 
-    /** Tells the players, then waits WARN_SECONDS, with a last word ten seconds before. */
-    private void warn(String action) throws InterruptedException {
+    /**
+     * Warns the players, then waits WARN_SECONDS. The warning goes into control.json, where the mod counts down in each
+     * player's language (10 and 5 minutes, 1 minute, 30 and 10 seconds); without the mod, an English chat line now and
+     * ten seconds before.
+     */
+    private void warn(String action, boolean mod) throws InterruptedException {
         int seconds = config.warnSeconds;
         if (seconds <= 0) return;
         due = System.currentTimeMillis() + seconds * 1000L;
+        setWarning(new ServerFiles.Warning(action.equals("stop") ? "stop" : "restart", due));
         String soon = english(notices.soon(), action);
-        say(soon.replace("{seconds}", String.valueOf(seconds)));
+        if (!mod) say(soon.replace("{seconds}", String.valueOf(seconds)));
         if (seconds > 10) {
             Thread.sleep((seconds - 10) * 1000L);
-            say(soon.replace("{seconds}", "10"));
+            if (!mod) say(soon.replace("{seconds}", "10"));
             Thread.sleep(10_000);
         } else {
             Thread.sleep(seconds * 1000L);
+        }
+    }
+
+    private void setWarning(ServerFiles.Warning warning) {
+        try {
+            warnings.set(warning);
+        } catch (IOException e) {
+            // Without control.json the mod shows no countdown; the stop or restart goes ahead all the same.
+            System.err.println("dashboard: writing the warning to control.json failed: " + e.getMessage());
         }
     }
 

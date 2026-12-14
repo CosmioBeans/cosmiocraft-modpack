@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.2.0
+
+- `/cosmiocraft` commands for operators (permission level 3): `status`, `restart` (with `in <time>`, `at <HH:MM>`
+  and `cancel`), `stop` and `stop cancel`, `backup`, `backups`, `keep`, `unkeep`, `restore <backup> confirm`,
+  `maintenance on|off`, `update`, `logbook [count]` and `help`, besides `approve`. What changes the server is passed
+  to the server dashboard through files (`requests/` here; `answers/` and `running.json` in the dashboard's folder;
+  docs/server-files.md), which does it with the same code as its pages and answers in the language of whoever asked.
+  Answers to the console and to RCON go to the server log. Without the dashboard running, those commands say so at
+  once; `status` still shows what the mod knows.
+- The countdown covers every stop and restart the dashboard warns of (the new `warning` in `control.json`), not only
+  planned restarts: 10 and 5 minutes, 1 minute, 30 and 10 seconds before, the time left at once for a shorter
+  warning, and a line when it is called off. Each notice is a title and a chat line in the player's language.
+- The status ping's planned restart also covers a restart under way.
+- The new texts are in English and Spanish; the other languages show them in English for now.
+
 ## 0.1.0
 
 - First version. The mod writes what the game knows to files for the server's dashboard and the CosmioCraft app:

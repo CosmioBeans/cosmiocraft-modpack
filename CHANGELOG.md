@@ -5,6 +5,32 @@ it applies to a modpack: a new major version for a change that needs a new world
 new Minecraft version), a minor version for added or removed mods and quests, and a patch version for fixes and
 updated mod versions.
 
+## [Unreleased]
+
+Server commands: operators run the dashboard's work from the game and the server console with `/cosmiocraft`, and
+every stop and restart counts down in each player's language.
+
+### For players
+
+- Before a stop or a restart, players see a countdown in their own language, as a title and a chat line: 10 and 5
+  minutes, 1 minute, 30 and 10 seconds before, and the time left at once when the warning is shorter. A stop or
+  restart that is called off says so. Before, only a planned restart showed titles, and other stops and restarts had
+  an English chat line.
+
+### For servers
+
+- `/cosmiocraft` commands for operators (permission level 3), in the game, on the server console and over RCON:
+  `status`, `restart` (after the warning, `in 1h30m` or `at 04:00`, and `restart cancel`), `stop` and `stop cancel`,
+  `backup`, `backups`, `keep` and `unkeep`, `restore <backup> confirm`, `maintenance on|off`, `update` and `logbook`.
+  The server dashboard carries them out with the same checks as its pages, one at a time in the order typed, and its
+  logbook records who asked (a name in game, the server console or RCON). They need the dashboard running;
+  `/cosmiocraft` alone lists them.
+- The dashboard leaves the countdown to CosmioCraft server tools 0.2.0 and later; with an older mod or none, it keeps
+  its English chat warning.
+- A stop or restart called off on the dashboard's page, or by a command, has ended when the answer comes, so the
+  next start, stop or restart is not refused as one in progress.
+- CosmioCraft server tools 0.2.0.
+
 ## [1.4.0] - 2026-12-14
 
 Double doors that open together, also by redstone, and fixes for clouds drawn twice with shaders and for texts that

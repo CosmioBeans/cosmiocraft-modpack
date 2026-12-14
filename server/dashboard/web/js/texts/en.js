@@ -261,6 +261,8 @@ export default {
     works: (goal, threshold, score) => `Common works: ${goal} passed ${num(threshold)} (score ${num(score)})`,
     countdown: (minutes, players) =>
       `Restart notice shown to ${num(players)} ${plural(players, 'player', 'players')}: ${num(minutes)} min left`,
+    countdownStop: (minutes, players) =>
+      `Stop notice shown to ${num(players)} ${plural(players, 'player', 'players')}: ${num(minutes)} min left`,
     lagging: (place, mean, worst) => `${place} is falling behind: ${mean} per tick, worst ${worst}`,
     laggingEnded: (place, length, worst) => `${place} fell behind for ${length}; worst tick ${worst}`,
     pregenProgress: (place, percent, chunks) => `Pregeneration, ${place}: ${percent} (${chunks} chunks)`,
@@ -271,6 +273,20 @@ export default {
       `${count === 1 ? 'Non-Minecraft connection' : `${num(count)} non-Minecraft connections`}${addresses ? ` from ${addresses}` : ''} (internet scanning)`,
     andMore: (n) => `${num(n)} more`,
     dashboard: {
+      byCommand: {
+        stopped: 'Server stopped',
+        restarted: 'Server restarted',
+        stopFailed: (problem) => `Stop failed: ${problem}`,
+        restartFailed: (problem) => `Restart failed: ${problem}`,
+        stopCancelled: 'Stop cancelled',
+        restartCancelled: 'Restart cancelled',
+      },
+      by: {
+        line: (text, who) => `${text} (${who})`,
+        console: 'server console',
+        game: (name) => `${name} in game`,
+        rcon: 'RCON',
+      },
       added: (name) => `Added ${name} to the whitelist`,
       addedOffline: (name) => `Added ${name} to the whitelist as an offline player`,
       removed: (name) => `Removed ${name} from the whitelist`,

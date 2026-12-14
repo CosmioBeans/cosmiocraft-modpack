@@ -456,7 +456,7 @@ export async function show(main, ctx) {
       case 'works':
         return row('good', L.works(d.goal ?? '', d.threshold ?? 0, d.score ?? 0));
       case 'countdown':
-        return row('', L.countdown(d.minutes ?? 0, d.players ?? 0), 'minor');
+        return row('', (d.kind === 'stop' ? L.countdownStop : L.countdown)(d.minutes ?? 0, d.players ?? 0), 'minor');
       case 'lagging': {
         const place = placeName({ dimension: d.dimension, place: d.dimension });
         return d.ended
@@ -485,8 +485,20 @@ export async function show(main, ctx) {
     }
   }
 
+  /** A dashboard action asked for by a /cosmiocraft command says who asked: the server console, a name in game, RCON. */
   function dashboardText(e) {
     const d = e.detail ?? {};
+    const text = actionText(e);
+    if (!d.via) return text;
+    const by = t.logbook.dashboard.by;
+    const who = d.via === 'game' ? by.game(d.by ?? '') : d.via === 'console' ? by.console : by.rcon;
+    return by.line(text, who);
+  }
+
+  function actionText(e) {
+    const d = e.detail ?? {};
+    const command = d.via ? t.logbook.dashboard.byCommand?.[d.what] : null;
+    if (command) return typeof command === 'function' ? command(errorText({ problem: d.problem })) : command;
     if (d.what === 'restarted' && d.planned) return t.logbook.dashboard.restartedPlanned;
     const text = t.logbook.dashboard[d.what];
     if (typeof text === 'string') return text;

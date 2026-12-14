@@ -43,27 +43,86 @@ class ControlTest {
     }
 
     @Test
-    void theCountdownShowsEachMarkOnce() {
-        Countdown countdown = new Countdown();
-        assertNull(countdown.due(RESTART, RESTART - 700));
-        assertEquals(10, countdown.due(RESTART, RESTART - 600));
-        assertNull(countdown.due(RESTART, RESTART - 590));
-        assertNull(countdown.due(RESTART, RESTART - 400));
-        assertEquals(5, countdown.due(RESTART, RESTART - 299));
-        assertEquals(1, countdown.due(RESTART, RESTART - 60));
-        assertNull(countdown.due(RESTART, RESTART - 30));
-        assertNull(countdown.due(RESTART, RESTART + 30));
+    void theWarningAndItsKindComeFromControlJson() {
+        ControlFile c = ControlFile.parse(
+                "{\"v\":1,\"restartAt\":1765400000,\"warning\":{\"kind\":\"stop\",\"at\":1765399000}}");
+        assertEquals(new ControlFile.Warning("stop", 1_765_399_000L), c.warning());
+        assertEquals(new Countdown.Target("stop", 1_765_399_000L), c.target(), "the warning under way comes first");
+        assertEquals(RESTART, c.nextRestart(), "a stop is not a restart");
+        assertNull(ControlFile.parse("{\"v\":1,\"warning\":{\"kind\":\"nap\",\"at\":1765399000}}").warning());
+        assertNull(ControlFile.parse("{\"v\":1,\"warning\":{\"kind\":\"stop\"}}").warning());
+        assertEquals(new Countdown.Target("restart", RESTART), ControlFile.parse(
+                "{\"v\":1,\"restartAt\":1765400000}").target());
+        assertNull(ControlFile.NONE.target());
     }
 
     @Test
-    void aLatePlanSkipsMarksAlreadyPastAndANewPlanStartsOver() {
+    void theCountdownShowsEachMarkOnce() {
         Countdown countdown = new Countdown();
-        assertNull(countdown.due(RESTART, RESTART - 200), "planned 200 s ahead: 10 and 5 are past");
-        assertEquals(1, countdown.due(RESTART, RESTART - 45));
+        Countdown.Target restart = new Countdown.Target("restart", RESTART);
+        assertNull(countdown.due(restart, RESTART - 700));
+        assertEquals(600, countdown.due(restart, RESTART - 600).seconds());
+        assertNull(countdown.due(restart, RESTART - 590));
+        assertNull(countdown.due(restart, RESTART - 400));
+        assertEquals(300, countdown.due(restart, RESTART - 299).seconds(), "a second late is still the mark");
+        assertEquals(60, countdown.due(restart, RESTART - 60).seconds());
+        assertEquals(30, countdown.due(restart, RESTART - 30).seconds());
+        assertNull(countdown.due(restart, RESTART - 29));
+        assertEquals(10, countdown.due(restart, RESTART - 10).seconds());
+        assertNull(countdown.due(restart, RESTART - 5));
+        assertNull(countdown.due(restart, RESTART + 30));
+    }
+
+    @Test
+    void aLateWarningShowsTheTimeLeftAtOnce() {
+        Countdown countdown = new Countdown();
+        Countdown.Target restart = new Countdown.Target("restart", RESTART);
+        Countdown.Notice first = countdown.due(restart, RESTART - 200);
+        assertEquals(200, first.seconds(), "planned 200 s ahead: the time left, now");
+        assertEquals(3, first.roundedMinutes());
+        assertNull(countdown.due(restart, RESTART - 195));
+        assertEquals(45, countdown.due(restart, RESTART - 45).seconds(), "the minute mark, seen late");
+        Countdown later = new Countdown();
+        assertNull(later.due(new Countdown.Target("restart", RESTART + 7200), RESTART), "two hours ahead: marks only");
+    }
+
+    @Test
+    void thePlanAndItsWarningAreOneRestart() {
+        Countdown countdown = new Countdown();
+        assertEquals(60, countdown.due(new Countdown.Target("restart", RESTART), RESTART - 60).seconds());
+        // The dashboard begins the planned restart a few seconds after the minute mark, with its own warning.
+        Countdown.Target warning = new Countdown.Target("restart", RESTART + 4);
+        assertNull(countdown.due(warning, RESTART - 54), "no second 1-minute notice");
+        assertEquals(30, countdown.due(warning, RESTART - 26).seconds());
+    }
+
+    @Test
+    void aCallOffIsShownOnlyAfterThePlayersWereTold() {
+        Countdown countdown = new Countdown();
+        Countdown.Target stop = new Countdown.Target("stop", RESTART);
+        assertEquals(60, countdown.due(stop, RESTART - 60).seconds());
+        Countdown.Notice off = countdown.due(null, RESTART - 40);
+        assertTrue(off.calledOff());
+        assertEquals("stop", off.kind());
+        assertNull(countdown.due(null, RESTART - 39));
+        Countdown quiet = new Countdown();
+        assertNull(quiet.due(new Countdown.Target("restart", RESTART + 7200), RESTART));
+        assertNull(quiet.due(null, RESTART + 10), "a plan nobody was told of goes quietly");
+        Countdown done = new Countdown();
+        assertEquals(10, done.due(stop, RESTART - 10).seconds());
+        assertNull(done.due(null, RESTART), "gone at its time: it happened, it was not called off");
+    }
+
+    @Test
+    void aNewPlanStartsOver() {
+        Countdown countdown = new Countdown();
         long later = RESTART + 3600;
-        assertEquals(10, countdown.due(later, later - 600));
-        assertNull(countdown.due(null, later - 300));
-        assertEquals(5, countdown.due(later, later - 300), "removing the plan forgets the marks shown");
+        assertEquals(600, countdown.due(new Countdown.Target("restart", later), later - 600).seconds());
+        assertTrue(countdown.due(null, later - 300).calledOff());
+        assertEquals(300, countdown.due(new Countdown.Target("restart", later), later - 300).seconds(),
+                "removing the plan forgets the marks shown");
+        assertEquals(300, countdown.due(new Countdown.Target("stop", later + 300), later).seconds(),
+                "a stop instead of the restart is another countdown");
     }
 
     @Test

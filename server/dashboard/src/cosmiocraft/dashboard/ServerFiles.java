@@ -14,13 +14,15 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
+import java.util.function.UnaryOperator;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
  * The files of CosmioCraft server tools, a server-side mod, in {@code <server>/cosmiocraft/server-mod/}: state.json
  * (the server's state, rewritten every 10 s), the event files (read by {@link ModLog}) and control.json, which the
- * dashboard writes (a planned restart and the maintenance flag; the mod reads it every 5 s). The world's own records
+ * dashboard writes (a planned restart, the maintenance flag and the warning before a stop or restart; the mod reads it
+ * every 5 s and shows the players the countdown). The world's own records
  * are in {@code <world>/cosmiocraft/}: world.json, records.json and works.json. Every file and event has "v", the
  * version of its format: the dashboard reads version 1 and skips anything else. Without the mod none of these files
  * exist, and every page works from the log and the console as before.
@@ -62,10 +64,32 @@ public final class ServerFiles {
         }
     }
 
-    /** control.json: when the dashboard will restart the server (ms, or null), and the maintenance flag. */
-    public record Control(Long restartAt, boolean maintenance) {
-        static final Control NONE = new Control(null, false);
+    /**
+     * control.json: when the dashboard will restart the server (ms, or null), the maintenance flag, and the warning
+     * under way before a stop or restart (or null).
+     */
+    public record Control(Long restartAt, boolean maintenance, Warning warning) {
+        static final Control NONE = new Control(null, false, null);
+
+        public Control(Long restartAt, boolean maintenance) {
+            this(restartAt, maintenance, null);
+        }
+
+        Control withRestartAt(Long at) {
+            return new Control(at, maintenance, warning);
+        }
+
+        Control withMaintenance(boolean on) {
+            return new Control(restartAt, on, warning);
+        }
+
+        Control withWarning(Warning w) {
+            return new Control(restartAt, maintenance, w);
+        }
     }
+
+    /** A stop or restart the players are being warned about: kind "stop" or "restart", and when it happens (ms). */
+    public record Warning(String kind, long at) {}
 
     public ServerFiles(Path server, Supplier<Path> world) {
         this.folder = server.resolve("cosmiocraft").resolve("server-mod");
@@ -127,15 +151,37 @@ public final class ServerFiles {
         Map<String, Object> json = read(folder.resolve("control.json"));
         if (json == null) return Control.NONE;
         Long at = json.get("restartAt") instanceof Number n ? n.longValue() * 1000 : null;
-        return new Control(at, Boolean.TRUE.equals(json.get("maintenance")));
+        Warning warning = null;
+        Map<String, Object> w = Json.object(json.get("warning"));
+        if (w.get("at") instanceof Number n && ("stop".equals(w.get("kind")) || "restart".equals(w.get("kind")))) {
+            warning = new Warning((String) w.get("kind"), n.longValue() * 1000);
+        }
+        return new Control(at, Boolean.TRUE.equals(json.get("maintenance")), warning);
+    }
+
+    /**
+     * Reads, changes and writes control.json under one lock, so the restart plan and a warning under way never undo
+     * each other's change. Returns the new contents.
+     */
+    public synchronized Control updateControl(UnaryOperator<Control> change) throws IOException {
+        Control now = control();
+        Control next = change.apply(now);
+        if (!next.equals(now)) writeControl(next);
+        return next;
     }
 
     /** Writes control.json whole: a new file moved over the old one, so the mod never reads half of it. */
-    public void writeControl(Control c) throws IOException {
+    public synchronized void writeControl(Control c) throws IOException {
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("v", VERSION);
         m.put("restartAt", c.restartAt() == null ? null : Math.floorDiv(c.restartAt(), 1000));
         m.put("maintenance", c.maintenance());
+        if (c.warning() != null) {
+            Map<String, Object> w = new LinkedHashMap<>();
+            w.put("kind", c.warning().kind());
+            w.put("at", Math.floorDiv(c.warning().at(), 1000));
+            m.put("warning", w);
+        }
         Files.createDirectories(folder);
         Path file = folder.resolve("control.json");
         Path tmp = folder.resolve("control.json.tmp");

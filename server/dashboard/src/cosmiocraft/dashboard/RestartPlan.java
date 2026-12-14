@@ -1,15 +1,18 @@
 package cosmiocraft.dashboard;
 
 import java.io.IOException;
+import java.time.ZoneId;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.function.UnaryOperator;
 
 /**
  * A restart planned for a set time, and the maintenance flag. Both live in control.json ({@link ServerFiles}), which
- * CosmioCraft server tools reads: the mod shows the players a title 10, 5 and 1 minutes before the restart, and puts
- * the maintenance flag in the server's status ping. The mod never restarts the server itself: the dashboard does, at
- * the planned time, with the chat warning WARN_SECONDS before it like any restart. Without the mod the restart happens
- * all the same, with the chat warning only.
+ * CosmioCraft server tools reads: the mod counts down to the restart in each player's language (10 and 5 minutes,
+ * 1 minute, 30 and 10 seconds), says so when the plan is called off, and puts the maintenance flag in the server's
+ * status ping. The mod never restarts the server itself: the dashboard does, at the planned time, with the warning
+ * WARN_SECONDS before it like any restart. Without the mod the restart happens all the same, with an English chat
+ * warning only.
  *
  * <p>Since the plan is in control.json alone, it outlasts a restart of the dashboard. It is cleared once the server
  * is back from the restart; when the restart is called off or fails; when the server is not running at the time; and
@@ -80,21 +83,22 @@ public final class RestartPlan {
         if (begun > 0) throw new RequestError("control.busy", "The planned restart is in progress.", "doing", "restarting");
         if (at < now + MIN_AHEAD) throw new RequestError("plan.soon", "The restart time must be at least a minute ahead.");
         if (at > now + MAX_AHEAD) throw new RequestError("plan.far", "The restart time must be at most seven days ahead.");
-        write(new ServerFiles.Control(at, files.control().maintenance()));
+        write(c -> c.withRestartAt(at));
         this.notices = notices == null ? Control.Notices.ENGLISH : notices;
         Map<String, Object> d = detail(from);
         d.put("at", at);
-        notes.note(null, "restartPlanned", "Restart planned", d);
+        notes.note(null, "restartPlanned", "Restart planned for " + Commands.time(at, ZoneId.systemDefault()), d);
     }
 
     /** Calls off the planned restart; whether there was one that had not begun. */
     public synchronized boolean cancel(String from) throws RequestError {
         ServerFiles.Control c = files.control();
         if (c.restartAt() == null || begun > 0) return false;
-        write(new ServerFiles.Control(null, c.maintenance()));
+        write(x -> x.withRestartAt(null));
         Map<String, Object> d = detail(from);
         d.put("at", c.restartAt());
-        notes.note(null, "restartUnplanned", "Planned restart called off", d);
+        notes.note(null, "restartUnplanned", "Planned restart for " + Commands.time(c.restartAt(), ZoneId.systemDefault())
+            + " called off", d);
         return true;
     }
 
@@ -102,7 +106,7 @@ public final class RestartPlan {
     public synchronized void maintenance(boolean on, String from) throws RequestError {
         ServerFiles.Control c = files.control();
         if (c.maintenance() == on) return;
-        write(new ServerFiles.Control(c.restartAt(), on));
+        write(x -> x.withMaintenance(on));
         notes.note(null, on ? "maintenanceOn" : "maintenanceOff",
             on ? "Maintenance flag turned on" : "Maintenance flag turned off", detail(from));
     }
@@ -156,15 +160,15 @@ public final class RestartPlan {
 
     private void clear(ServerFiles.Control c) {
         try {
-            write(new ServerFiles.Control(null, c.maintenance()));
+            write(x -> x.withRestartAt(null));
         } catch (RequestError e) {
             System.err.println("dashboard: " + e.getMessage());
         }
     }
 
-    private void write(ServerFiles.Control c) throws RequestError {
+    private void write(UnaryOperator<ServerFiles.Control> change) throws RequestError {
         try {
-            files.writeControl(c);
+            files.updateControl(change);
         } catch (IOException e) {
             throw new RequestError("file.write", "Writing control.json failed: " + e.getMessage(),
                 "file", "control.json", "detail", String.valueOf(e.getMessage()));

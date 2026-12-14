@@ -93,6 +93,7 @@ public final class Tests {
             test("A file held open for a moment is still replaced", () -> fileReplace(root.resolve("replace")));
             ServerTests.all(root, Tests::test);
             ModTests.all(root, Tests::test);
+            CommandTests.all(root, Tests::test);
         } finally {
             remove(root);
         }

@@ -4,6 +4,7 @@ import com.google.gson.JsonObject;
 import com.mojang.logging.LogUtils;
 import io.github.cosmiobeans.cosmiocraft_server.control.ControlFile;
 import io.github.cosmiobeans.cosmiocraft_server.control.Countdown;
+import io.github.cosmiobeans.cosmiocraft_server.control.DashboardLink;
 import io.github.cosmiobeans.cosmiocraft_server.files.AtomicFiles;
 import io.github.cosmiobeans.cosmiocraft_server.files.Event;
 import io.github.cosmiobeans.cosmiocraft_server.files.EventLog;
@@ -74,6 +75,7 @@ public final class ServerTools {
     public final CommonWorks works;
     public final Health health;
     public final Pregen pregen;
+    public final DashboardLink dashboard;
     private final EventLog eventLog;
     private final String modVersion;
     private final Countdown countdown = new Countdown();
@@ -103,6 +105,12 @@ public final class ServerTools {
         this.works = new CommonWorks(this);
         this.health = new Health(this);
         this.pregen = new Pregen(this);
+        this.dashboard = new DashboardLink(paths, writer, task -> {
+            MinecraftServer current = server;
+            if (current != null) {
+                current.execute(task);
+            }
+        });
     }
 
     public static ServerTools active() {
@@ -167,6 +175,7 @@ public final class ServerTools {
                 ServerToolsCommands.register(event.getDispatcher(), tools)));
         tools.writer.submit(tools.connections::loadHistory);
         tools.writer.every(5, TimeUnit.SECONDS, tools::readControlFiles);
+        tools.writer.every(1, TimeUnit.SECONDS, tools.dashboard::poll);
         return tools;
     }
 
@@ -221,6 +230,7 @@ public final class ServerTools {
         } catch (IOException e) {
             packVersion = null;
         }
+        dashboard.readRunning();
     }
 
     public ControlFile control() {
@@ -265,6 +275,7 @@ public final class ServerTools {
         milestones.load(ModPaths.worldRecords(world));
         works.load(ModPaths.worldRecords(world));
         updateStatusField();
+        writer.submit(dashboard::clearOld);
     }
 
     private void onCreateSpawn(LevelEvent.CreateSpawnPosition event) {
@@ -414,28 +425,44 @@ public final class ServerTools {
             day = current.overworld().getDayTime() / 24000L;
         }
         ControlFile now = control;
-        status.update(StatusField.object(packVersion, now.restartAt(), now.maintenance(), day));
+        status.update(StatusField.object(packVersion, now.nextRestart(), now.maintenance(), day));
     }
 
+    /** Warns the players before a stop or restart: a title and a chat line, each in the player's language. */
     private void countdown(MinecraftServer current, Instant now) {
-        Long restartAt = control.restartAt();
-        Integer minutes = countdown.due(restartAt, now.getEpochSecond());
-        if (minutes == null) {
+        Countdown.Target target = control.target();
+        Countdown.Notice notice = countdown.due(target, now.getEpochSecond());
+        if (notice == null) {
             return;
         }
         List<ServerPlayer> players = current.getPlayerList().getPlayers();
         for (ServerPlayer player : players) {
-            String language = player.clientInformation().language();
-            String text = minutes == 1
-                    ? Translations.text(language, "countdown.minute")
-                    : Translations.text(language, "countdown.minutes", minutes);
-            player.connection.send(new ClientboundSetTitlesAnimationPacket(10, 100, 20));
+            String text = countdownText(notice, player.clientInformation().language());
+            player.connection.send(new ClientboundSetTitlesAnimationPacket(10, 70, 20));
             player.connection.send(new ClientboundSetTitleTextPacket(Component.literal(text)));
+            player.sendSystemMessage(Component.literal(text));
         }
-        event(Event.of("countdown", now)
-                .put("restartAt", restartAt)
-                .put("minutes", minutes)
-                .put("players", players.size()));
+        if (notice.minutes()) {
+            event(Event.of("countdown", now)
+                    .put("kind", notice.kind())
+                    .put("restartAt", target == null ? null : target.at())
+                    .put("minutes", notice.roundedMinutes())
+                    .put("players", players.size()));
+        }
+    }
+
+    /** "Restart in 5 minutes", "Stop in 30 seconds", "Restart called off". */
+    static String countdownText(Countdown.Notice notice, String language) {
+        String prefix = notice.kind().equals("stop") ? "countdown.stop_" : "countdown.";
+        if (notice.calledOff()) {
+            return Translations.text(language, prefix + "called_off");
+        }
+        if (notice.seconds() < 55) {
+            return Translations.text(language, prefix + "seconds", notice.seconds());
+        }
+        long minutes = notice.roundedMinutes();
+        return minutes == 1 ? Translations.text(language, prefix + "minute")
+                : Translations.text(language, prefix + "minutes", minutes);
     }
 
     /** The state snapshot, copied on the server thread; the writer thread only serializes and writes it. */
@@ -468,6 +495,12 @@ public final class ServerTools {
         ControlFile now2 = control;
         controlJson.addProperty("restartAt", now2.restartAt());
         controlJson.addProperty("maintenance", now2.maintenance());
+        if (now2.warning() != null) {
+            JsonObject warning = new JsonObject();
+            warning.addProperty("kind", now2.warning().kind());
+            warning.addProperty("at", now2.warning().at());
+            controlJson.add("warning", warning);
+        }
         state.add("control", controlJson);
         state.add("pregen", pregen.json());
         state.add("connections", connections.stateJson(now));

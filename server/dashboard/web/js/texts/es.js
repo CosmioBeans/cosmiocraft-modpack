@@ -272,6 +272,8 @@ export default {
     works: (goal, threshold, score) => `Obras comunes: ${goal} llegó a ${num(threshold)} (puntaje: ${num(score)})`,
     countdown: (minutes, players) =>
       `Aviso de reinicio a ${num(players)} ${plural(players, { one: 'jugador', other: 'jugadores' })}: faltan ${num(minutes)} min`,
+    countdownStop: (minutes, players) =>
+      `Aviso de detención a ${num(players)} ${plural(players, { one: 'jugador', other: 'jugadores' })}: faltan ${num(minutes)} min`,
     lagging: (place, mean, worst) => `${place} se está retrasando: ${mean} por tick, peor ${worst}`,
     laggingEnded: (place, length, worst) => `${place} se retrasó durante ${length}; peor tick: ${worst}`,
     pregenProgress: (place, percent, chunks) => `Pregeneración, ${place}: ${percent} (${chunks} chunks)`,
@@ -282,6 +284,20 @@ export default {
       `${count === 1 ? 'Conexión ajena a Minecraft' : `${num(count)} conexiones ajenas a Minecraft`}${addresses ? ` desde ${addresses}` : ''} (escaneo de internet)`,
     andMore: (n) => `${num(n)} más`,
     dashboard: {
+      byCommand: {
+        stopped: 'Servidor detenido',
+        restarted: 'Servidor reiniciado',
+        stopFailed: (problem) => `Falló la detención: ${problem}`,
+        restartFailed: (problem) => `Falló el reinicio: ${problem}`,
+        stopCancelled: 'Detención cancelada',
+        restartCancelled: 'Reinicio cancelado',
+      },
+      by: {
+        line: (text, who) => `${text} (${who})`,
+        console: 'consola del servidor',
+        game: (name) => `${name} en el juego`,
+        rcon: 'RCON',
+      },
       added: (name) => `Se agregó a ${name} a la lista blanca`,
       addedOffline: (name) => `Se agregó a ${name} a la lista blanca como jugador offline`,
       removed: (name) => `Se quitó a ${name} de la lista blanca`,

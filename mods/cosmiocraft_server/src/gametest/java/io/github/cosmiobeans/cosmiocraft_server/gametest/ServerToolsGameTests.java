@@ -1,6 +1,7 @@
 package io.github.cosmiobeans.cosmiocraft_server.gametest;
 
 import com.google.gson.JsonObject;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import io.github.cosmiobeans.cosmiocraft_server.CosmioCraftServer;
 import io.github.cosmiobeans.cosmiocraft_server.ServerTools;
 import io.github.cosmiobeans.cosmiocraft_server.ServerToolsConfig;
@@ -15,6 +16,7 @@ import java.time.LocalDate;
 import java.util.List;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
@@ -108,6 +110,97 @@ public final class ServerToolsGameTests {
             server.getPlayerList().remove(player);
         }
         helper.succeed();
+    }
+
+    /**
+     * A /cosmiocraft command typed on the console with no dashboard is refused at once; with a dashboard (played here by
+     * the test: running.json and one answer file) it becomes a request file, and the final answer ends it. The mod
+     * reads these files on its writer thread every few seconds; the test has the writer read them at once, since a
+     * GameTest server runs its ticks as fast as it can.
+     */
+    @GameTest(template = "empty")
+    public static void aCommandBecomesARequestAndTheAnswerEndsIt(GameTestHelper helper) {
+        ServerTools tools = ServerTools.active();
+        MinecraftServer server = helper.getLevel().getServer();
+        Path running = tools.paths.dashboard().resolve("running.json");
+        Path answers = tools.paths.dashboard().resolve("answers");
+        try {
+            Files.deleteIfExists(running);
+            onWriter(helper, tools, tools.dashboard::readRunning);
+            helper.assertFalse(tools.dashboard.running(System.currentTimeMillis()), "no dashboard, yet running");
+            helper.assertTrue(run(server, "cosmiocraft restart in 2h") == 0, "a request went out with no dashboard");
+
+            write(running, "{\"v\":1,\"time\":" + System.currentTimeMillis()
+                    + ",\"backups\":[\"world-test.tar.gz\"]}");
+            onWriter(helper, tools, tools.dashboard::readRunning);
+            helper.assertTrue(tools.dashboard.running(System.currentTimeMillis()), "running.json was not read");
+            helper.assertTrue(tools.dashboard.backups().equals(List.of("world-test.tar.gz")),
+                    "the backups for completion: " + tools.dashboard.backups());
+            long sent = System.currentTimeMillis();
+            helper.assertTrue(run(server, "cosmiocraft restart in 2h") == 1, "the command failed");
+            onWriter(helper, tools, () -> { });
+
+            JsonObject request = onlyRequest(helper, tools.paths.requests());
+            helper.assertTrue("restart".equals(Json.string(request, "action")), "action: " + request);
+            JsonObject args = Json.object(request, "args");
+            helper.assertTrue("at".equals(Json.string(args, "when")), "when: " + request);
+            helper.assertTrue(Math.abs(args.get("at").getAsLong() - sent - 7_200_000L) < 5000, "at: " + request);
+            helper.assertTrue("console".equals(Json.string(Json.object(request, "source"), "via")),
+                    "source: " + request);
+            String id = Json.string(request, "id");
+
+            onWriter(helper, tools, tools.dashboard::poll);
+            helper.assertTrue(Files.exists(tools.paths.requests().resolve(id + ".json")),
+                    "the request was withdrawn before its answer");
+            Path answer = answers.resolve(id + "-1.json");
+            write(answer, "{\"v\":1,\"id\":\"" + id + "\",\"n\":1,\"final\":true,\"ok\":true,"
+                    + "\"lines\":[{\"key\":\"restart.planned\",\"values\":[\"2026-12-14 04:00\"]}]}");
+            onWriter(helper, tools, tools.dashboard::poll);
+            helper.assertFalse(Files.exists(tools.paths.requests().resolve(id + ".json")),
+                    "the request file stayed after the final answer");
+            Files.deleteIfExists(answer);
+            Files.deleteIfExists(running);
+            onWriter(helper, tools, tools.dashboard::readRunning);
+        } catch (IOException e) {
+            helper.fail("file trouble: " + e);
+        }
+        helper.succeed();
+    }
+
+    /** Runs a task on the mod's writer thread and waits for it, as the mod's own timers would. */
+    private static void onWriter(GameTestHelper helper, ServerTools tools, Runnable task) {
+        helper.assertTrue(tools.writer.submit(task) && tools.writer.awaitIdle(5000), "the writer thread is stuck");
+    }
+
+    private static int run(MinecraftServer server, String command) {
+        try {
+            return server.getCommands().getDispatcher().execute(command, server.createCommandSourceStack());
+        } catch (CommandSyntaxException e) {
+            throw new GameTestAssertException(command + ": " + e.getMessage());
+        }
+    }
+
+    private static void write(Path file, String text) throws IOException {
+        Files.createDirectories(file.getParent());
+        Files.writeString(file, text, StandardCharsets.UTF_8);
+    }
+
+    /** The one request file there, parsed; fails (and is tried again next tick) until there is exactly one. */
+    private static JsonObject onlyRequest(GameTestHelper helper, Path folder) {
+        List<Path> files;
+        try (var list = Files.list(folder)) {
+            files = list.filter(p -> p.getFileName().toString().endsWith(".json")).toList();
+        } catch (IOException e) {
+            throw new GameTestAssertException("no requests folder yet");
+        }
+        helper.assertTrue(files.size() == 1, "request files: " + files);
+        try {
+            JsonObject request = Json.parseObject(Files.readString(files.get(0), StandardCharsets.UTF_8));
+            helper.assertTrue(request != null, "an unreadable request");
+            return request;
+        } catch (IOException e) {
+            throw new GameTestAssertException("cannot read " + files.get(0));
+        }
     }
 
     /** Waits for the writer thread, then finds the newest event of the type for the player in today's file. */

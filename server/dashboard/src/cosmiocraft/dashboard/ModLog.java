@@ -239,7 +239,7 @@ public final class ModLog {
             }
             case "world-certificate" -> out.add(plain(time, LogBook.WORLD, null, type, e, "name", "seed", "seenCreation"));
             case "works" -> out.add(plain(time, LogBook.WORKS, null, type, e, "goal", "threshold", "score", "announced"));
-            case "countdown" -> out.add(plain(time, LogBook.COUNTDOWN, null, type, e, "restartAt", "minutes", "players"));
+            case "countdown" -> out.add(plain(time, LogBook.COUNTDOWN, null, type, e, "kind", "restartAt", "minutes", "players"));
             case "lag" -> out.add(plain(time, LogBook.LAGGING, null, type, e, "dimension", "meanMs", "worstMs", "seconds",
                 "players"));
             case "lag-end" -> {

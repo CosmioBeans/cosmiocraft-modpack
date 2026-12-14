@@ -51,6 +51,7 @@ public final class Dashboard {
     final ServerFiles files;
     final ModLog modLog;
     final RestartPlan plan;
+    final Requests requests;
     private final ScheduledExecutorService timers = Executors.newScheduledThreadPool(3, Thread.ofPlatform().daemon().factory());
 
     private final Map<String, Players.Place> places = new HashMap<>();
@@ -59,6 +60,8 @@ public final class Dashboard {
     private volatile long ticksAt;
     private volatile long lastScheduledTry;
     private volatile long extraSampleAt;
+    private volatile List<String> backupNames = List.of();
+    private volatile long backupNamesAt;
     /** The pack's release when the dashboard started: see {@link #releaseChanged}. */
     private volatile String releaseAtStart;
 
@@ -76,12 +79,22 @@ public final class Dashboard {
         this.machine = new Machine(config.server);
         this.metrics = new Metrics(config.data);
         this.update = new UpdateLock(config.server);
-        this.control = new Control(config, rcon::run, notes, update, this::gameUp);
+        this.files = new ServerFiles(config.server, properties::world);
+        this.control = new Control(config, rcon::run, notes, update, this::gameUp, new Control.Warnings() {
+            @Override
+            public void set(ServerFiles.Warning warning) throws IOException {
+                files.updateControl(c -> c.withWarning(warning));
+            }
+
+            @Override
+            public boolean shownByMod() {
+                return modCountsDown();
+            }
+        });
         this.pack = new Pack(config.server);
         this.auth = new Auth(config.data);
         this.crashes = new CrashReports(config.server);
         this.state = new ServerState(rcon, properties, machine, control, log, update);
-        this.files = new ServerFiles(config.server, properties::world);
         this.modLog = new ModLog(files.folder(), log, zone);
         this.attention = new Attention(config, log, players, crashes, machine, backups, pack, files);
         this.history = new HistoryStart(config.data);
@@ -133,6 +146,7 @@ public final class Dashboard {
             }
         }, properties::worldName);
         this.world = new World(config, properties, backups, labels, jobs, new Pregen(config.server), notes, update);
+        this.requests = new Requests(config.server, config.data, new Commands(this));
         this.plan = new RestartPlan(files, notes, config.warnSeconds, new RestartPlan.Server() {
             @Override
             public boolean running() {
@@ -171,6 +185,17 @@ public final class Dashboard {
         return state.gameUp();
     }
 
+    /**
+     * Whether CosmioCraft server tools runs and counts down before a stop or restart itself (0.2.0 and later), so the
+     * dashboard's own chat warning would only say the same thing twice, in one language.
+     */
+    private boolean modCountsDown() {
+        Map<String, Object> mod = files.status(modLog.lastHeartbeat(), System.currentTimeMillis());
+        Object status = mod.get("status");
+        String version = Json.string(mod.get("mod"));
+        return ("fresh".equals(status) || "paused".equals(status)) && version != null && !Pack.older(version, "0.2.0");
+    }
+
     public void start() {
         log.addKnownNames(players.knownNames());
         log.loadHistory();
@@ -189,6 +214,9 @@ public final class Dashboard {
         timers.scheduleWithFixedDelay(safely(tls::check), 10, 10, TimeUnit.MINUTES);
         releaseAtStart = Json.string(pack.release().get("version"));
         timers.scheduleWithFixedDelay(safely(this::releaseChanged), 60, 60, TimeUnit.SECONDS);
+        timers.scheduleWithFixedDelay(safely(this::heartbeat), 0, 5, TimeUnit.SECONDS);
+        timers.scheduleWithFixedDelay(safely(requests::poll), 2, 1, TimeUnit.SECONDS);
+        Runtime.getRuntime().addShutdownHook(new Thread(requests::stopped));
         // A lag line is followed by a sample soon after, whose tick times cover the ticks it was about.
         log.listen(o -> {
             if (o instanceof LogBook.Event e && e.kind().equals(LogBook.LAG)) sampleSoon();
@@ -206,6 +234,27 @@ public final class Dashboard {
         if (now == null || now.equals(releaseAtStart)) return;
         System.out.println("The pack's release changed from " + releaseAtStart + " to " + now + ": the dashboard restarts with it.");
         System.exit(Main.NEW_RELEASE);
+    }
+
+    /**
+     * running.json for the server tools mod: the backups' names, for completing /cosmiocraft keep and restore. Listing
+     * the backups sizes each update backup's folder, so the names are listed again only once a minute.
+     */
+    private void heartbeat() {
+        long now = System.currentTimeMillis();
+        if (now - backupNamesAt >= 60_000) {
+            List<String> names = new ArrayList<>();
+            for (Backups.Backup b : backups.list()) {
+                names.add(b.name());
+                if (names.size() == 50) break;
+            }
+            backupNames = List.copyOf(names);
+            backupNamesAt = now;
+        }
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("backups", backupNames);
+        m.put("warnSeconds", config.warnSeconds);
+        requests.heartbeat(m);
     }
 
     /** A run of the server mod that went quiet without a stop, while the game is gone: it ended then. */
@@ -892,6 +941,15 @@ public final class Dashboard {
 
     /** Starts a world backup in the background. A second click while one runs is refused, not recorded as a failure. */
     public void backupNow(String from) throws RequestError {
+        backupNow(from, (b, problem) -> {});
+    }
+
+    /** What a backup started by {@link #backupNow(String, BackupDone)} came to: the backup, or the problem. */
+    public interface BackupDone {
+        void done(Backups.Backup backup, Problem problem);
+    }
+
+    public void backupNow(String from, BackupDone then) throws RequestError {
         update.refuse();
         if (!backups.claim()) throw new RequestError("backup.busy", "A backup is already in progress.");
         boolean running = running();
@@ -901,9 +959,12 @@ public final class Dashboard {
                 Backups.Backup b = backups.makeClaimed(rcon::run, running);
                 d.put("file", b.name());
                 notes.note(null, "backup", "World backup " + b.name(), d);
+                backupNamesAt = 0; // the new backup completes in /cosmiocraft at the next heartbeat
+                then.done(b, null);
             } catch (IOException e) {
                 d.put("problem", Problem.of(e).toJson());
                 notes.note(null, "backupFailed", "World backup failed: " + e.getMessage(), d);
+                then.done(null, Problem.of(e));
             }
         });
     }

@@ -6,12 +6,21 @@ import io.github.cosmiobeans.cosmiocraft_server.files.Json;
 
 /**
  * {@code <server>/cosmiocraft/server-mod/control.json}, which the dashboard writes:
- * {@code {"v":1, "restartAt": <epoch seconds or null>, "maintenance": <bool>}}. A missing, unreadable or
- * unknown-version file means no restart planned and no maintenance.
+ * {@code {"v":1, "restartAt": <epoch seconds or null>, "maintenance": <bool>, "warning": {"kind": "stop" or
+ * "restart", "at": <epoch seconds>}}}. The warning is there while the dashboard waits WARN_SECONDS before a stop or
+ * restart. A missing, unreadable or unknown-version file means no restart planned, no warning and no maintenance.
  */
-public record ControlFile(Long restartAt, boolean maintenance) {
+public record ControlFile(Long restartAt, boolean maintenance, Warning warning) {
     public static final int FORMAT = 1;
-    public static final ControlFile NONE = new ControlFile(null, false);
+    public static final ControlFile NONE = new ControlFile(null, false, null);
+
+    /** A stop or restart the players are being warned about, and when it happens (epoch seconds). */
+    public record Warning(String kind, long at) {
+    }
+
+    public ControlFile(Long restartAt, boolean maintenance) {
+        this(restartAt, maintenance, null);
+    }
 
     public static ControlFile parse(String text) {
         if (text == null) {
@@ -21,16 +30,45 @@ public record ControlFile(Long restartAt, boolean maintenance) {
         if (root == null || Json.integer(root, "v", -1) != FORMAT) {
             return NONE;
         }
-        Long restartAt = null;
-        JsonElement restart = root.get("restartAt");
-        if (restart != null && restart.isJsonPrimitive() && restart.getAsJsonPrimitive().isNumber()) {
-            long seconds = restart.getAsLong();
-            restartAt = seconds > 0 ? seconds : null;
-        }
+        Long restartAt = positive(root.get("restartAt"));
         JsonElement maintenance = root.get("maintenance");
         boolean on = maintenance != null && maintenance.isJsonPrimitive()
                 && maintenance.getAsJsonPrimitive().isBoolean() && maintenance.getAsBoolean();
-        return new ControlFile(restartAt, on);
+        Warning warning = null;
+        JsonObject w = Json.object(root, "warning");
+        if (w != null) {
+            String kind = Json.string(w, "kind");
+            Long at = positive(w.get("at"));
+            if (at != null && ("stop".equals(kind) || "restart".equals(kind))) {
+                warning = new Warning(kind, at);
+            }
+        }
+        return new ControlFile(restartAt, on, warning);
+    }
+
+    /**
+     * What the players are counted down to: the warning under way, else the planned restart, else null. When a
+     * planned restart's time comes, the dashboard begins it with the usual warning, so for a few seconds both are
+     * there with nearly the same time; the warning is the one that holds.
+     */
+    public Countdown.Target target() {
+        if (warning != null) {
+            return new Countdown.Target(warning.kind(), warning.at());
+        }
+        return restartAt == null ? null : new Countdown.Target("restart", restartAt);
+    }
+
+    /** When the server restarts next, as the status ping tells it: a restart under way, else the planned one. */
+    public Long nextRestart() {
+        return warning != null && warning.kind().equals("restart") ? Long.valueOf(warning.at()) : restartAt;
+    }
+
+    private static Long positive(JsonElement value) {
+        if (value != null && value.isJsonPrimitive() && value.getAsJsonPrimitive().isNumber()) {
+            long seconds = value.getAsLong();
+            return seconds > 0 ? seconds : null;
+        }
+        return null;
     }
 
     /** The pack version in release.json ({@code "version"}), or null. */
