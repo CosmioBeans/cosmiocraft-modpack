@@ -985,6 +985,7 @@ export default {
     'control.backup': 'A world backup is in progress: start, stop and restart wait until it ends.',
     'backup.control': 'A start, stop or restart is in progress: the backup waits until it ends.',
     'backup.exists': 'A backup from this minute already exists.',
+    'backup.noSpace': (a) => `Not enough free space for the backup: it needs about ${a.need}, and ${a.free} is free.`,
     'backup.notSaved': (a) => `The server did not confirm the save: ${a.detail}`,
     'backup.noWorld': (a) => `No world folder named ${a.name}.`,
     'world.busy': 'A restore or a new world is in progress on the World page.',

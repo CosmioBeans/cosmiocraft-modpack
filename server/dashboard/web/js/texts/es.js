@@ -1013,6 +1013,7 @@ export default {
     'control.backup': 'Hay una copia de seguridad del mundo en curso: el inicio, la detención y el reinicio esperan a que termine.',
     'backup.control': 'Hay un inicio, una detención o un reinicio en curso: la copia de seguridad espera a que termine.',
     'backup.exists': 'Ya existe una copia de seguridad de este minuto.',
+    'backup.noSpace': (a) => `No hay espacio libre suficiente para la copia de seguridad: necesita unos ${a.need} y hay ${a.free} libres.`,
     'backup.notSaved': (a) => `El servidor no confirmó el guardado: ${a.detail}`,
     'backup.noWorld': (a) => `No hay ninguna carpeta de mundo llamada ${a.name}.`,
     'world.busy': 'Hay una restauración o un mundo nuevo en curso en la página Mundo.',

@@ -58,6 +58,16 @@ every stop and restart counts down in each player's language.
   other account can change, such as one unpacked as root. Before, root ran them from the server folder, which belongs
   to the server's account, so that account could change what root ran. The updater's notes on running the installer
   as root point to the release's page.
+- An update checks the free space before its first download: the downloads and the world's backup, with 512 MB to
+  spare, on whichever disks they go to. An update that waits for the server's start checks the world's backup again
+  then. The dashboard's world backup checks for the world's size and 256 MB before it pauses saving. Before, a full
+  disk stopped them part-way, and a download read as a network problem.
+- A download stops once it is larger than the size the release lists (256 MB for the NeoForge installer and a
+  release's archive, which have none listed), instead of filling the disk before its checksum fails.
+- An update's backup folder that an update left without its manifest (killed while it copied the world) goes with
+  the next update's clean-up and with the uninstall: it now names its server from the start. A dashboard world
+  backup's `.part` file, left by a backup that was killed, goes with the next backup's clean-up once it is an hour
+  old.
 - The dashboard's buttons, links, text fields and status squares come from the app's own style file, so the two
   match. Its links (Sign out, Cancel, Retry and the rest) use the page's typeface instead of the browser's, and its
   text fields and lists have the app's stronger edge.

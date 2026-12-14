@@ -40,6 +40,7 @@ final class UpdateTests {
         r.test("The updater's lock is taken, taken over and let go", () -> lock(root.resolve("update-lock")));
         r.test("Update: install, update, keep the owner's own, roll back twice", () -> cycle(root.resolve("update-cycle")));
         r.test("Update: one that fails part-way is undone", () -> failure(root.resolve("update-failure")));
+        r.test("Update: free space first, and downloads no larger than listed", () -> space(root.resolve("update-space")));
         r.test("Update: one for a running server waits for its next start", () -> later(root.resolve("update-later")));
         r.test("Update: new major versions, downloads and the next release's own updater", () -> fetch(root.resolve("update-fetch")));
         r.test("Update on Windows: start.bat and START_COMMAND", () -> windows(root.resolve("update-windows")));
@@ -271,17 +272,21 @@ final class UpdateTests {
     static final class Fake implements Update.Outside {
         final Map<String, byte[]> files = new HashMap<>();
         final List<String> downloads = new ArrayList<>();
+        /** The size each download was asked for with: what the release lists, or 0. */
+        final Map<String, Long> sizes = new HashMap<>();
         final List<List<String>> runs = new ArrayList<>();
+        long free = Long.MAX_VALUE;
         boolean running;
         String latest;
         int installStatus;
         boolean nextUpdaterThere;
 
         @Override
-        public void download(String url, Path file, String algorithm, String hex, Update.Meter meter) throws IOException {
+        public void download(String url, Path file, String algorithm, String hex, long size, Update.Meter meter) throws IOException {
             byte[] b = files.get(url);
             if (b == null) throw new IOException("HTTP 404");
             downloads.add(url);
+            sizes.put(url, size);
             meter.start(b.length);
             meter.add(b.length);
             try {
@@ -292,6 +297,11 @@ final class UpdateTests {
                 throw new IOException(e);
             }
             Files.write(file, b);
+        }
+
+        @Override
+        public long freeSpace(Path folder) {
+            return free;
         }
 
         @Override
@@ -658,17 +668,64 @@ final class UpdateTests {
         same("A1", text(s.resolve("mods/a.jar")));
         same(stateBefore, state(s));
 
+        // An update killed while it copied the world left a folder without a manifest, which names this server; another
+        // server's, sharing the backup folder, stays, and so does a folder whose manifest.part names no server.
+        Path backupDir = s.resolve("cosmiocraft/backups");
+        Path killed = backupDir.resolve("cosmiocraft-2026-01-01_00-00-00");
+        write(killed.resolve(UpdateBackup.PART), "server=" + s + "\n");
+        write(killed.resolve("world.tar.gz.part"), "half");
+        Path others = backupDir.resolve("cosmiocraft-2026-01-01_00-00-01");
+        write(others.resolve(UpdateBackup.PART), "server=" + s.resolveSibling("another server") + "\n");
+        Path unnamed = backupDir.resolve("cosmiocraft-2026-01-01_00-00-02");
+        write(unnamed.resolve(UpdateBackup.PART), "");
+        same(List.of(killed), UpdateBackup.unfinished(backupDir, s));
+
         // With the release whole and NeoForge installing, the same update goes in.
         f.installStatus = 0;
         int count = backups(s).size();
         update(f, s, newer.make(f), "--apply", "--yes").expect(0);
         same(3, count);
         same(3, backups(s).size());   // KEEP_BACKUPS
+        yes(!Files.exists(killed) && Files.isDirectory(others) && Files.isDirectory(unnamed), "only this server's unfinished backup goes");
+        for (UpdateBackup b : backups(s)) yes(!Files.exists(b.dir.resolve(UpdateBackup.PART)), "a begun backup has no manifest.part: " + b.dir);
         yes(!backups(s).get(2).rolledBack() && "1.1.0".equals(backups(s).get(2).field("to")), "the newest backup is this update's");
         same("C1", text(s.resolve("mods/c.jar")));
         same("neoforge 21.1.200\n", text(s.resolve("run.sh")));
         same("-Xmx6G\n", text(s.resolve("user_jvm_args.txt")));
         yes(state(s).startsWith("version=1.1.0\nneoforge=21.1.200\n"), state(s));
+    }
+
+    private static void space(Path folder) throws Exception {
+        Path s = server(folder);
+        Fake f = new Fake();
+        update(f, s, first(s).make(f), "--apply", "--install", "--yes").expect(0);
+        write(s.resolve("world/level.dat"), "level");
+        String stateBefore = state(s);
+
+        // Too little room for the downloads and the world's backup: nothing is downloaded, nothing changes.
+        f.free = Update.SPARE;
+        int downloaded = f.downloads.size();
+        Run r = update(f, s, second(s).make(f), "--apply", "--yes").expect(1);
+        yes(r.err.contains("isn't enough free space for the downloads and the world's backup"), r.err);
+        same(downloaded, f.downloads.size());
+        same(stateBefore, state(s));
+        same("A1", text(s.resolve("mods/a.jar")));
+
+        // With room, it goes in, and each mod's download is held to the size the release lists.
+        f.free = Long.MAX_VALUE;
+        update(f, s, second(s).make(f), "--apply", "--yes").expect(0);
+        same((long) "C1".length(), f.sizes.get(Release.modUrl("c.jar")));
+
+        // A download that sends more than that stops there.
+        java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+        Update.copyAtMost(new java.io.ByteArrayInputStream(new byte[10]), out, 10, true, null);
+        same(10, out.size());
+        try {
+            Update.copyAtMost(new java.io.ByteArrayInputStream(new byte[11]), new java.io.ByteArrayOutputStream(), 10, true, null);
+            throw new AssertionError("a download past its listed size went on");
+        } catch (Update.TooLarge expected) {
+            yes(expected.getMessage().contains("the release lists"), expected.getMessage());
+        }
     }
 
     private static void later(Path folder) throws Exception {

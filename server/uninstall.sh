@@ -180,10 +180,13 @@ backup_paths() {
       [ -z "$(ls -A "$d")" ] || printf '%s\n' "$d"
       continue
     fi
+    # An update's backup names its server in its manifest, or, when the update stopped before the manifest, in
+    # manifest.part.
     for e in "$d/$LOWER"-$STAMP_GLOB; do
-      if [ -d "$e" ] && [ ! -L "$e" ] && grep -qxF -- "server=$SERVER_DIR" "$e/manifest" 2> /dev/null; then
-        printf '%s\n' "$e"
-      fi
+      [ -d "$e" ] && [ ! -L "$e" ] || continue
+      for m in manifest manifest.part; do
+        if grep -qxF -- "server=$SERVER_DIR" "$e/$m" 2> /dev/null; then printf '%s\n' "$e"; break; fi
+      done
     done
     for n in "$SERVICE-update" "$SERVICE-uninstall" cosmiocraft-update.conf "$SERVICE-dashboard.service" \
              "50-$SERVICE-dashboard.rules" "$SERVICE-dashboard-password" dashboard.sh start.sh update.sh; do

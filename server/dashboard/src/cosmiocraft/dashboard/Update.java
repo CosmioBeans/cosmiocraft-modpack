@@ -80,9 +80,14 @@ final class Update {
     interface Outside {
         /**
          * Downloads to the file (through a .part file beside it) and checks it: three tries, then an IOException. Each
-         * try starts the meter again with the file's size (0 when unknown) and adds what arrives.
+         * try starts the meter again with the file's size (0 when unknown) and adds what arrives. {@code size} is what
+         * the release lists, or 0 when it lists none: a download that grows past it (or past {@link #MAX_UNLISTED})
+         * stops at once, before it can fill the disk.
          */
-        void download(String url, Path file, String algorithm, String hex, Meter meter) throws IOException;
+        void download(String url, Path file, String algorithm, String hex, long size, Meter meter) throws IOException;
+
+        /** The free space on the disk that holds the folder, for this program. */
+        long freeSpace(Path folder) throws IOException;
 
         /** The pack's newest release on GitHub: its tag. */
         String latestTag(String repository) throws IOException;
@@ -693,7 +698,7 @@ final class Update {
             file = work.resolve(archive);
             String url = base + "/" + archive;
             if (!release.allowed(url)) throw new Stop("refusing to download from " + url + " (not an allowed site).");
-            fetchFile(url, file, "SHA-256", hash, archive);
+            fetchFile(url, file, "SHA-256", hash, 0, archive);
         }
         Path incoming = tool.resolve("incoming");
         UpdateBackup.deleteTree(incoming);
@@ -1004,13 +1009,24 @@ final class Update {
         if (later) Files.deleteIfExists(pending.resolve("ready"));
         UpdateBackup.deleteTree(dl);
         Files.createDirectories(dl);
+        // The room the downloads and the world's backup take, checked before the first download. One that waits for
+        // the server's start backs the world up then, and checks again.
+        long downloads = p.neoforge ? MAX_UNLISTED : 0;
+        for (UpdateRelease.Mod m : p.get) if (!Files.exists(pending.resolve("files").resolve(m.file()))) downloads += m.size();
+        for (UpdateRelease.PackFile f : p.getPacks) if (!Files.exists(pending.resolve("files").resolve(f.path()))) downloads += f.size();
+        List<Need> needs = new ArrayList<>(List.of(new Need(dl, downloads, "the downloads")));
+        Path level = server.resolve(levelName());
+        if (!later && !install && settings.backupWorld() && Files.isDirectory(level)) {
+            needs.add(new Need(settings.backups(), treeSize(level), "the world's backup"));
+        }
+        checkSpace(needs);
         if (!p.get.isEmpty()) {
             long missing = p.get.stream().filter(m -> !Files.exists(pending.resolve("files").resolve(m.file()))).count();
             if (missing > 0) step("Downloading " + missing + (missing == 1 ? " mod" : " mods"));
             int n = 0;
             for (UpdateRelease.Mod m : p.get) {
                 n++;
-                getFile(m.url(), m.file(), dl, "SHA-512", m.sha512(), "[" + n + "/" + p.get.size() + "] " + m.name());
+                getFile(m.url(), m.file(), dl, "SHA-512", m.sha512(), m.size(), "[" + n + "/" + p.get.size() + "] " + m.name());
             }
         }
         if (!p.getPacks.isEmpty()) {
@@ -1020,7 +1036,7 @@ final class Update {
             for (UpdateRelease.PackFile f : p.getPacks) {
                 n++;
                 Files.createDirectories(dl.resolve(f.folder()));
-                getFile(f.url(), f.path(), dl, "SHA-512", f.sha512(), "[" + n + "/" + p.getPacks.size() + "] " + f.name());
+                getFile(f.url(), f.path(), dl, "SHA-512", f.sha512(), f.size(), "[" + n + "/" + p.getPacks.size() + "] " + f.name());
             }
         }
         if (p.neoforge) {
@@ -1031,7 +1047,7 @@ final class Update {
             if (!release.allowed(release.neoforgeUrl)) {
                 throw new Stop("this release downloads NeoForge from a site the pack doesn't use: " + release.neoforgeUrl);
             }
-            getFile(release.neoforgeUrl, "neoforge-installer.jar", dl, "SHA-256", release.neoforgeSha256,
+            getFile(release.neoforgeUrl, "neoforge-installer.jar", dl, "SHA-256", release.neoforgeSha256, 0,
                 "NeoForge " + release.neoforge + " installer");
         }
 
@@ -1046,34 +1062,78 @@ final class Update {
         return putIn(state, p);
     }
 
+    /** The most a download whose size the release doesn't list may be: the NeoForge installer, a release's archive. */
+    static final long MAX_UNLISTED = 256L << 20;
+    /** Room left free beyond what a step needs: NeoForge's libraries, the logs, the game's own writes. */
+    static final long SPARE = 512L << 20;
+
+    /** Something an update writes, and about how much. */
+    record Need(Path folder, long bytes, String what) {}
+
+    /**
+     * Stops, before anything changes, when a disk has less free space than what the update writes to it plus SPARE.
+     * Needs on the same disk count together. A full disk would otherwise stop the update part-way, and read as a
+     * network problem in a download.
+     */
+    private void checkSpace(List<Need> needs) throws Stop, IOException {
+        Map<java.nio.file.FileStore, List<Need>> byDisk = new LinkedHashMap<>();
+        Map<java.nio.file.FileStore, Path> where = new LinkedHashMap<>();
+        for (Need n : needs) {
+            if (n.bytes() <= 0) continue;
+            Path p = n.folder().toAbsolutePath();
+            while (p != null && !Files.exists(p)) p = p.getParent();
+            if (p == null) continue;
+            java.nio.file.FileStore disk = Files.getFileStore(p);
+            byDisk.computeIfAbsent(disk, d -> new ArrayList<>()).add(n);
+            where.putIfAbsent(disk, p);
+        }
+        for (var e : byDisk.entrySet()) {
+            long need = SPARE;
+            List<String> what = new ArrayList<>();
+            for (Need n : e.getValue()) {
+                need += n.bytes();
+                what.add(n.what());
+            }
+            long free = outside.freeSpace(where.get(e.getKey()));
+            if (free < need) {
+                throw new Stop("there isn't enough free space for " + String.join(" and ", what) + ": "
+                    + Commands.size(need) + " with room to spare, and the disk of " + e.getValue().get(0).folder() + " has "
+                    + Commands.size(free) + " free. Nothing was changed. Free some space and run this again.");
+            }
+        }
+    }
+
     /** Puts a file this update needs in dl/name: what an earlier download left in pending/files, or a new download. */
-    private void getFile(String url, String name, Path dl, String algorithm, String hex, String label) throws Stop, IOException {
+    private void getFile(String url, String name, Path dl, String algorithm, String hex, long size, String label) throws Stop, IOException {
         Path target = dl.resolve(name);
         Path earlier = pending.resolve("files").resolve(name);
         if (Files.isRegularFile(earlier) && hex.equalsIgnoreCase(hash(earlier, algorithm))) {
             Files.move(earlier, target, StandardCopyOption.REPLACE_EXISTING);
             return;
         }
-        fetchFile(url, target, algorithm, hex, label);
+        fetchFile(url, target, algorithm, hex, size, label);
     }
 
-    /** Downloads and checks one file, with a meter. */
-    private void fetchFile(String url, Path target, String algorithm, String hex, String label) throws Stop {
+    /** Downloads and checks one file, with a meter; {@code size} is what the release lists, or 0. */
+    private void fetchFile(String url, Path target, String algorithm, String hex, long size, String label) throws Stop {
         Meter meter = new Meter(label);
         try {
-            outside.download(url, target, algorithm, hex, meter);
+            outside.download(url, target, algorithm, hex, size, meter);
+        } catch (TooLarge e) {
+            meter.end("not downloaded");
+            throw new Stop("couldn't download " + url + " (" + e.getMessage() + "). Nothing was changed.");
         } catch (IOException e) {
             meter.end("not downloaded");
             throw new Stop("couldn't download " + url + " (" + e.getMessage() + "). Nothing was changed. Check the internet"
                 + " connection and run this again.");
         }
-        long size = 0;
+        long got = 0;
         try {
-            size = Files.size(target);
+            got = Files.size(target);
         } catch (IOException e) {
-            size = 0;
+            got = 0;
         }
-        meter.end(Commands.size(size));
+        meter.end(Commands.size(got));
     }
 
     /** The server runs: the update waits in cosmiocraft/pending for the server's next start. */
@@ -1130,7 +1190,7 @@ final class Update {
     /** The server is stopped: the files go in now, with everything they replace kept in a backup folder. */
     private int putIn(State state, Plan p) throws Stop, IOException {
         Path staging = tool.resolve("staging");
-        UpdateBackup bk = UpdateBackup.create(settings.backups());
+        UpdateBackup bk = UpdateBackup.create(settings.backups(), server);
         boolean touched = false;
         CountDownLatch finished = new CountDownLatch(1);
         // Stopped (Ctrl+C, or the service manager) while files go in, the update finishes first: half an update would
@@ -1148,6 +1208,7 @@ final class Update {
             Path level = server.resolve(levelName());
             if (settings.backupWorld() && Files.isDirectory(level) && !install) {
                 long size = treeSize(level);
+                checkSpace(List.of(new Need(bk.dir, size, "the world's backup")));
                 step("Backing up the world (" + Commands.size(size) + ")");
                 worldBackup(level, bk.dir.resolve("world.tar.gz"), size);
             }
@@ -1619,6 +1680,26 @@ final class Update {
 
     // ---- the machine and the network ------------------------------------------------------------------------
 
+    /** A download larger than the release lists, or than {@link #MAX_UNLISTED} when it lists no size. */
+    static final class TooLarge extends IOException {
+        TooLarge(long limit, boolean listed) {
+            super("the file is larger than " + (listed ? "the " + Commands.size(limit) + " the release lists" : Commands.size(limit)));
+        }
+    }
+
+    /** Copies a download, and stops with TooLarge once more than {@code limit} bytes have come. */
+    static void copyAtMost(InputStream in, OutputStream out, long limit, boolean listed, Meter meter) throws IOException {
+        byte[] buffer = new byte[1 << 16];
+        long total = 0;
+        int n;
+        while ((n = in.read(buffer)) > 0) {
+            total += n;
+            if (total > limit) throw new TooLarge(limit, listed);
+            out.write(buffer, 0, n);
+            if (meter != null) meter.add(n);
+        }
+    }
+
     /** The real machine: HTTPS downloads, the server's lock and processes, and programs run in a console. */
     static final class Live implements Outside {
         private static final String AGENT = "cosmiocraft-server-tool";
@@ -1648,8 +1729,9 @@ final class Update {
         }
 
         @Override
-        public void download(String url, Path file, String algorithm, String hex, Meter meter) throws IOException {
+        public void download(String url, Path file, String algorithm, String hex, long size, Meter meter) throws IOException {
             Path part = file.resolveSibling(file.getFileName() + ".part");
+            long limit = size > 0 ? size : MAX_UNLISTED;
             String problem = "";
             for (int attempt = 1; attempt <= 3; attempt++) {
                 try {
@@ -1660,15 +1742,15 @@ final class Update {
                         c.disconnect();
                     } else {
                         MessageDigest md = MessageDigest.getInstance(algorithm);
-                        meter.start(c.getContentLengthLong());
+                        long announced = c.getContentLengthLong();
+                        if (announced > limit) {
+                            c.disconnect();
+                            throw new TooLarge(limit, size > 0);
+                        }
+                        meter.start(announced);
                         try (InputStream body = new DigestInputStream(c.getInputStream(), md);
                              OutputStream o = Files.newOutputStream(part)) {
-                            byte[] buffer = new byte[1 << 16];
-                            int n;
-                            while ((n = body.read(buffer)) > 0) {
-                                o.write(buffer, 0, n);
-                                meter.add(n);
-                            }
+                            copyAtMost(body, o, limit, size > 0, meter);
                         }
                         if (HexFormat.of().formatHex(md.digest()).equalsIgnoreCase(hex)) {
                             Files.move(part, file, StandardCopyOption.REPLACE_EXISTING);
@@ -1676,6 +1758,10 @@ final class Update {
                         }
                         problem = "the file doesn't match its " + algorithm + " checksum";
                     }
+                } catch (TooLarge e) {
+                    // The same file again would be as large: no more tries.
+                    Files.deleteIfExists(part);
+                    throw e;
                 } catch (IOException e) {
                     problem = e.getMessage() == null ? e.toString() : e.getMessage();
                 } catch (NoSuchAlgorithmException e) {
@@ -1685,6 +1771,11 @@ final class Update {
                 pause(2000L * attempt);
             }
             throw new IOException(problem);
+        }
+
+        @Override
+        public long freeSpace(Path folder) throws IOException {
+            return Files.getFileStore(folder).getUsableSpace();
         }
 
         @Override

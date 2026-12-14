@@ -31,6 +31,8 @@ import java.util.regex.Pattern;
 final class UpdateBackup {
     static final Pattern NAME = Pattern.compile("cosmiocraft-\\d{4}-\\d{2}-\\d{2}_\\d{2}-\\d{2}-\\d{2}");
     static final DateTimeFormatter STAMP = DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss");
+    /** Names the server until the manifest is begun (see {@link #create}). */
+    static final String PART = "manifest.part";
     private static final DateTimeFormatter WHEN = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
     final Path dir;
@@ -41,8 +43,13 @@ final class UpdateBackup {
         this.manifest = dir.resolve("manifest");
     }
 
-    /** Makes a new backup folder; {@link #begin} starts its manifest. */
-    static UpdateBackup create(Path backups) throws IOException {
+    /**
+     * Makes a new backup folder for this server; {@link #begin} starts its manifest. Until then the folder has
+     * manifest.part, which names the server: an update stopped before the manifest (killed while it copies the world)
+     * leaves a folder that no rollback picks, and that the next update's prune and the uninstallers can tell as this
+     * server's.
+     */
+    static UpdateBackup create(Path backups, Path server) throws IOException {
         Files.createDirectories(backups);
         LocalDateTime now = LocalDateTime.now();
         Path dir = backups.resolve("cosmiocraft-" + STAMP.format(now));
@@ -51,6 +58,8 @@ final class UpdateBackup {
             dir = backups.resolve("cosmiocraft-" + STAMP.format(now));
         }
         Files.createDirectory(dir);
+        Files.writeString(dir.resolve(PART), "server=" + server + "\n", StandardCharsets.UTF_8, StandardOpenOption.CREATE_NEW,
+            StandardOpenOption.WRITE);
         return new UpdateBackup(dir);
     }
 
@@ -58,6 +67,7 @@ final class UpdateBackup {
     void begin(Path server, String from, String to) throws IOException {
         Files.writeString(manifest, "server=" + server + "\nfrom=" + from + "\nto=" + to + "\n", StandardCharsets.UTF_8,
             StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE);
+        Files.deleteIfExists(dir.resolve(PART));
     }
 
     /** Adds a line to the manifest, on disk at once. */
@@ -125,8 +135,46 @@ final class UpdateBackup {
         }
     }
 
-    /** Keeps the newest {@code keep} of this server's backups, counting {@code current}, which always stays. */
+    /**
+     * This server's backup folders that an update left before it began their manifest (see {@link #create}). Each
+     * update of a server holds its lock, so none of these is one at work.
+     */
+    static List<Path> unfinished(Path backups, Path server) throws IOException {
+        List<Path> out = new ArrayList<>();
+        if (!Files.isDirectory(backups)) return out;
+        try (DirectoryStream<Path> s = Files.newDirectoryStream(backups)) {
+            for (Path p : s) {
+                if (!NAME.matcher(p.getFileName().toString()).matches() || !Files.isDirectory(p, LinkOption.NOFOLLOW_LINKS)
+                    || Files.exists(p.resolve("manifest"), LinkOption.NOFOLLOW_LINKS)
+                    || !Files.isRegularFile(p.resolve(PART), LinkOption.NOFOLLOW_LINKS)) continue;
+                for (String line : new ConfigEdit.Lines(Files.readString(p.resolve(PART), StandardCharsets.UTF_8)).lines) {
+                    if (!line.startsWith("server=")) continue;
+                    try {
+                        if (samePath(Path.of(trimSeparators(line.substring(7))), server)) out.add(p);
+                    } catch (RuntimeException e) {
+                        // A path this system can't read names another server.
+                    }
+                    break;
+                }
+            }
+        }
+        Collections.sort(out);
+        return out;
+    }
+
+    /**
+     * Keeps the newest {@code keep} of this server's backups, counting {@code current}, which always stays, and removes
+     * the ones an update left unfinished.
+     */
     static void prune(Path backups, Path server, UpdateBackup current, int keep, Consumer<String> warn) throws IOException {
+        for (Path p : unfinished(backups, server)) {
+            if (current != null && samePath(p, current.dir)) continue;
+            try {
+                deleteTree(p);
+            } catch (IOException e) {
+                warn.accept("couldn't remove the unfinished backup " + p + " (" + e.getMessage() + ")");
+            }
+        }
         List<UpdateBackup> others = new ArrayList<>();
         for (UpdateBackup b : own(backups, server)) {
             if (current == null || !samePath(b.dir, current.dir)) others.add(b);

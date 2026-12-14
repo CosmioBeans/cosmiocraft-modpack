@@ -1144,6 +1144,12 @@ public final class Tests {
         Files.writeString(config.worldBackups.resolve("world-2020-01-01-0000.tar.gz"), "old");
         Files.writeString(config.worldBackups.resolve("world-2020-01-02-0000.tar.gz"), "old");
         Files.writeString(config.worldBackups.resolve("notes.txt"), "not a backup");
+        // A backup killed part-way left its .part file; another dashboard sharing the folder writes one now.
+        Path killed = config.worldBackups.resolve("world-2020-01-03-0000.tar.gz.part");
+        Files.writeString(killed, "half");
+        Files.setLastModifiedTime(killed, java.nio.file.attribute.FileTime.fromMillis(System.currentTimeMillis() - 2 * 3_600_000L));
+        Path writing = config.worldBackups.resolve("world-2020-01-04-0000.tar.gz.part");
+        Files.writeString(writing, "at work");
 
         List<String> commands = new ArrayList<>();
         Backups.Backup b = backups.make(c -> {
@@ -1165,6 +1171,8 @@ public final class Tests {
         yes(!left.contains("world-2020-01-01-0000.tar.gz"), "the oldest backup went: " + left);
         yes(left.contains("world-2020-01-02-0000.tar.gz"), "the newest old one stayed: " + left);
         yes(left.contains("notes.txt"), "files that aren't backups stay: " + left);
+        yes(!left.contains(killed.getFileName().toString()), "a killed backup's .part file went: " + left);
+        yes(left.contains(writing.getFileName().toString()), "a .part file at work stays: " + left);
         same(b.time(), backups.newestWorldBackup());
         same(null, backups.lastError());
 

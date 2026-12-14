@@ -115,7 +115,10 @@ foreach ($d in @($Backups, $WorldBackups)) {
     }
     foreach ($e in @(Get-ChildItem -LiteralPath $d -Directory -Force -Filter "$Lower-*")) {
         if ($e.Name -notmatch "^$([regex]::Escape($Lower))-\d{4}-\d\d-\d\d_\d\d-\d\d-\d\d$") { continue }
+        # An update's backup names its server in its manifest, or, when the update stopped before the manifest, in
+        # manifest.part.
         $manifest = Join-Path $e.FullName 'manifest'
+        if (-not (Test-Path -LiteralPath $manifest)) { $manifest = Join-Path $e.FullName 'manifest.part' }
         if (-not (Test-Path -LiteralPath $manifest)) { continue }
         $server = @((Read-Lines $manifest).Lines | Where-Object { $_ -like 'server=*' }) | Select-Object -First 1
         if ($server -and (Test-SamePath $server.Substring(7).TrimEnd('\') $ServerDir)) { $backupPaths.Add($e.FullName) }

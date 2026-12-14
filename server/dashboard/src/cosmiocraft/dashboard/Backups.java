@@ -48,6 +48,12 @@ import java.util.zip.GZIPOutputStream;
  */
 public final class Backups {
     private static final Pattern WORLD = Pattern.compile("world-(\\d{4}-\\d{2}-\\d{2}-\\d{4})\\.tar\\.gz");
+    /** A world backup while it is written. */
+    private static final Pattern WORLD_PART = Pattern.compile("world-\\d{4}-\\d{2}-\\d{2}-\\d{4}\\.tar\\.gz\\.part");
+    /** Room left free beyond a backup's own size, for the game, which keeps running and writing. */
+    private static final long SPARE = 256L << 20;
+    /** A .part file untouched this long is from a backup that was killed: one at work writes to it all the time. */
+    private static final long STALE_PART_MILLIS = 60 * 60 * 1000L;
     private static final Pattern UPDATE = Pattern.compile("cosmiocraft-(\\d{4}-\\d{2}-\\d{2}_\\d{2}-\\d{2}-\\d{2})");
     private static final DateTimeFormatter WORLD_STAMP = DateTimeFormatter.ofPattern("yyyy-MM-dd-HHmm");
     private static final DateTimeFormatter UPDATE_STAMP = DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss");
@@ -257,6 +263,14 @@ public final class Backups {
         String name = "world-" + WORLD_STAMP.format(now) + ".tar.gz";
         Path target = folder.resolve(name);
         if (Files.exists(target)) throw new Problem("backup.exists", "A backup from this minute already exists.");
+        // Region files are compressed already, so a backup is about the world's size. Checked before the game's saving
+        // is paused: a full disk would otherwise stop the backup part-way.
+        long need = folderSize(config.server.resolve(worldName.get())) + SPARE;
+        long free = Files.getFileStore(folder).getUsableSpace();
+        if (free < need) {
+            throw new Problem("backup.noSpace", "Not enough free space for the backup: it needs about " + Commands.size(need)
+                + ", and " + Commands.size(free) + " is free.", "need", Commands.size(need), "free", Commands.size(free));
+        }
         Path part = folder.resolve(name + ".part");
         WorldLabels.Label label = null;
         boolean paused = false;
@@ -335,10 +349,23 @@ public final class Backups {
     }
 
     /**
-     * Keeps the newest world backups (KEEP_WORLD_BACKUPS of those not marked to keep) and every marked one; never
-     * touches anything else in the folder.
+     * Keeps the newest world backups (KEEP_WORLD_BACKUPS of those not marked to keep) and every marked one, and removes
+     * the .part file of a backup that was killed (the dashboard stopped hard, the machine turned off); never touches
+     * anything else in the folder. A .part file still written to stays: another server's dashboard may share the
+     * folder.
      */
     private void prune() {
+        long stale = System.currentTimeMillis() - STALE_PART_MILLIS;
+        try (DirectoryStream<Path> s = Files.newDirectoryStream(config.worldBackups)) {
+            for (Path p : s) {
+                if (WORLD_PART.matcher(p.getFileName().toString()).matches() && Files.isRegularFile(p, LinkOption.NOFOLLOW_LINKS)
+                    && Files.getLastModifiedTime(p, LinkOption.NOFOLLOW_LINKS).toMillis() < stale) {
+                    Files.deleteIfExists(p);
+                }
+            }
+        } catch (IOException ignored) {
+            // tried again after the next backup
+        }
         Set<String> marked = kept();
         List<Backup> worlds = new ArrayList<>();
         for (Backup b : list()) if (b.kind().equals("world") && !marked.contains(b.name())) worlds.add(b);
