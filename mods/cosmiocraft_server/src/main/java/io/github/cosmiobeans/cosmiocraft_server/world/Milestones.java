@@ -6,12 +6,11 @@ import com.mojang.logging.LogUtils;
 import io.github.cosmiobeans.cosmiocraft_server.ServerTools;
 import io.github.cosmiobeans.cosmiocraft_server.ServerToolsConfig;
 import io.github.cosmiobeans.cosmiocraft_server.Translations;
-import io.github.cosmiobeans.cosmiocraft_server.files.AtomicFiles;
 import io.github.cosmiobeans.cosmiocraft_server.files.Event;
 import io.github.cosmiobeans.cosmiocraft_server.files.Json;
+import io.github.cosmiobeans.cosmiocraft_server.files.StoredFile;
 import io.github.cosmiobeans.cosmiocraft_server.net.Accounts;
 import io.github.cosmiobeans.cosmiocraft_server.world.Records.Since;
-import java.io.IOException;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.time.Instant;
@@ -83,23 +82,9 @@ public final class Milestones {
         keepPlayers = !readInto(folder.resolve("players.json"), records::readPlayers);
     }
 
-    /** Reads a file of this mod; false when it is in a format this version does not know or cannot be read. */
+    /** Reads a file of this mod ({@link StoredFile}); false when the mod must leave it as it is. */
     static boolean readInto(Path file, java.util.function.Consumer<com.google.gson.JsonObject> reader) {
-        try {
-            String text = AtomicFiles.read(file);
-            if (!Records.readable(text)) {
-                LOGGER.warn("CosmioCraft server tools: {} is in a format this version does not know; it is kept "
-                        + "as it is and not updated", file);
-                return false;
-            }
-            if (text != null) {
-                reader.accept(Json.parseObject(text));
-            }
-            return true;
-        } catch (IOException e) {
-            LOGGER.warn("CosmioCraft server tools: cannot read {}; it is not updated: {}", file, e.toString());
-            return false;
-        }
+        return StoredFile.read(file, Records.FORMAT, reader);
     }
 
 
@@ -108,10 +93,10 @@ public final class Milestones {
             return;
         }
         if (records.takeRecordsDirty() && !keepRecords) {
-            tools.writeFile(folder.resolve("records.json"), records.recordsJson());
+            tools.writeFile(folder.resolve("records.json"), records.recordsJson(), records::markRecordsDirty);
         }
         if (records.takePlayersDirty() && !keepPlayers) {
-            tools.writeFile(folder.resolve("players.json"), records.playersJson());
+            tools.writeFile(folder.resolve("players.json"), records.playersJson(), records::markPlayersDirty);
         }
     }
 

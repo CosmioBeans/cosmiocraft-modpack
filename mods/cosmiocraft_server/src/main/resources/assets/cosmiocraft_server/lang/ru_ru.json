@@ -9,8 +9,6 @@
   "cosmiocraft_server.refusal.throttled": "Слишком много отклонённых подключений с этого адреса. Новые подключения отклоняются ещё %s мин.",
   "cosmiocraft_server.refusal.hold": "Вход с этим именем с этого адреса ждёт одобрения оператора.",
   "cosmiocraft_server.alert.address": "Попытка входа как %s с адреса, который раньше не встречался для этого имени.",
-  "cosmiocraft_server.hold.operator": "Вход как %s с нового адреса ожидает. /cosmiocraft approve %s разрешает его.",
-  "cosmiocraft_server.command.approved": "Одобрено: %s может входить с ожидающего адреса.",
   "cosmiocraft_server.command.no_hold": "Нет ожидающего входа для %s.",
   "cosmiocraft_server.first.dimension": "Первое прибытие в измерение %s: %s.",
   "cosmiocraft_server.first.advancement": "Первое получение [%s]: %s.",

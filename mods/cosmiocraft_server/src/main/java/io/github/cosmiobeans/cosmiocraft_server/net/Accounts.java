@@ -41,6 +41,22 @@ public final class Accounts {
         return socket == null ? UNKNOWN : "local";
     }
 
+    /**
+     * The network an address belongs to, for limits that a client could otherwise escape by changing its address: an
+     * IPv6 address's /64 (one household or phone, which can pick any address in it), an IPv4 address itself.
+     * {@link #address} writes IPv6 with all eight groups.
+     */
+    public static String group(String address) {
+        if (address == null) {
+            return null;
+        }
+        String[] parts = address.split(":", -1);
+        if (parts.length != 8) {
+            return address;
+        }
+        return parts[0] + ':' + parts[1] + ':' + parts[2] + ':' + parts[3] + "::/64";
+    }
+
     /** The key names are compared by: Minecraft names are case-insensitive. */
     public static String nameKey(String name) {
         return name == null ? "" : name.toLowerCase(Locale.ROOT);

@@ -9,8 +9,6 @@
   "cosmiocraft_server.refusal.throttled": "Zbyt wiele odrzuconych połączeń z tego adresu. Nowe połączenia są odrzucane przez %s min.",
   "cosmiocraft_server.refusal.hold": "Logowania z tą nazwą z tego adresu czekają na zgodę operatora.",
   "cosmiocraft_server.alert.address": "Próba logowania jako %s z adresu, którego ta nazwa nigdy nie używała.",
-  "cosmiocraft_server.hold.operator": "Logowanie jako %s z nowego adresu czeka. /cosmiocraft approve %s je dopuszcza.",
-  "cosmiocraft_server.command.approved": "Zatwierdzono: %s może dołączyć z oczekującego adresu.",
   "cosmiocraft_server.command.no_hold": "Brak oczekującego logowania dla %s.",
   "cosmiocraft_server.first.dimension": "Pierwsze przybycie do wymiaru %s: %s.",
   "cosmiocraft_server.first.advancement": "Pierwsze zdobycie [%s]: %s.",

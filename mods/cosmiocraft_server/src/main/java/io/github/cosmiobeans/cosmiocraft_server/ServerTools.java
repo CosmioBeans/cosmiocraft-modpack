@@ -209,14 +209,33 @@ public final class ServerTools {
 
     /** Rewrites a file atomically on the writer thread. Any thread. */
     public void writeFile(Path file, JsonObject content) {
+        writeFile(file, content, null);
+    }
+
+    /**
+     * Rewrites a file atomically on the writer thread. Any thread. When the write is dropped (the writer's queue is
+     * full) or fails, {@code unwritten} runs on the server thread, so the caller marks its data as not written and
+     * its next flush writes it again instead of waiting for the next change.
+     */
+    public void writeFile(Path file, JsonObject content, Runnable unwritten) {
         String text = Json.PRETTY.toJson(content) + "\n";
-        writer.submit(() -> {
+        Runnable again = () -> {
+            MinecraftServer current = server;
+            if (unwritten != null && current != null) {
+                current.execute(unwritten);
+            }
+        };
+        boolean queued = writer.submit(() -> {
             try {
                 AtomicFiles.write(file, text);
             } catch (IOException e) {
                 LOGGER.warn("CosmioCraft server tools: cannot write {}: {}", file, e.toString());
+                again.run();
             }
         });
+        if (!queued) {
+            again.run();
+        }
     }
 
     private void readControlFiles() {

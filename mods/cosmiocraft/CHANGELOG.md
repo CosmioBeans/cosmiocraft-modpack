@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.2
+
+- Veinminer's update check is matched by its whole signature, so a later Veinminer that changes it starts with its
+  own check instead of stopping the game at start.
+- On Windows, a session file another program holds open for a moment (the app reading it, a virus scanner) is
+  written again after a short wait, up to five times, instead of failing. When the last write of a session failed,
+  a game that closed normally was recorded as having stopped without a clean exit.
+
 ## 0.1.1
 
 - The loading screen tip about pings no longer promises a ping wheel: Ping Wheel has none, and a held ping key repeats

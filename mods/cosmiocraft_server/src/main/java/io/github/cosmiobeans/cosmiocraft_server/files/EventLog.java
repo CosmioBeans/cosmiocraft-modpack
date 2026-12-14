@@ -2,9 +2,12 @@ package io.github.cosmiobeans.cosmiocraft_server.files;
 
 import java.io.BufferedWriter;
 import java.io.IOException;
+import java.nio.ByteBuffer;
+import java.nio.channels.SeekableByteChannel;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
+import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.time.LocalDate;
@@ -41,22 +44,53 @@ public final class EventLog implements AutoCloseable {
 
     public void append(Event event) throws IOException {
         LocalDate date = LocalDate.ofInstant(event.time(), zone);
-        if (out == null || !date.equals(openDate)) {
-            roll(date);
+        try {
+            if (out == null || !date.equals(openDate)) {
+                roll(date);
+            }
+            out.write(event.toLine(zone));
+            out.write('\n');
+            // Flushed at once: the dashboard tails these files.
+            out.flush();
+        } catch (IOException e) {
+            // A write that failed partway (a full disk) may have left part of a line in the file. The next append
+            // opens the file again and starts a new line, so the part never joins the next event.
+            try {
+                close();
+            } catch (IOException ignored) {
+                // close() lets go of the writer either way
+            }
+            throw e;
         }
-        out.write(event.toLine(zone));
-        out.write('\n');
-        // Flushed at once: the dashboard tails these files.
-        out.flush();
     }
 
     private void roll(LocalDate date) throws IOException {
         close();
         Files.createDirectories(folder);
-        out = Files.newBufferedWriter(folder.resolve(fileName(date)), StandardCharsets.UTF_8,
-                StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+        Path file = folder.resolve(fileName(date));
+        boolean midLine = endsMidLine(file);
+        out = Files.newBufferedWriter(file, StandardCharsets.UTF_8, StandardOpenOption.CREATE,
+                StandardOpenOption.APPEND);
         openDate = date;
+        if (midLine) {
+            out.write('\n');
+        }
         prune(folder, date, keepDays.getAsInt());
+    }
+
+    /** Whether the file ends inside a line: a write that failed partway. */
+    static boolean endsMidLine(Path file) throws IOException {
+        try (SeekableByteChannel channel = Files.newByteChannel(file, StandardOpenOption.READ)) {
+            long size = channel.size();
+            if (size == 0) {
+                return false;
+            }
+            channel.position(size - 1);
+            ByteBuffer last = ByteBuffer.allocate(1);
+            return channel.read(last) == 1 && last.get(0) != '\n';
+        } catch (NoSuchFileException e) {
+            return false;
+        }
     }
 
     /** Deletes event files dated more than keepDays days before today; returns their names. */

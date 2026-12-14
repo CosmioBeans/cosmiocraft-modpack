@@ -7,11 +7,10 @@ import com.mojang.logging.LogUtils;
 import io.github.cosmiobeans.cosmiocraft_server.ServerTools;
 import io.github.cosmiobeans.cosmiocraft_server.ServerToolsConfig;
 import io.github.cosmiobeans.cosmiocraft_server.Translations;
-import io.github.cosmiobeans.cosmiocraft_server.files.AtomicFiles;
 import io.github.cosmiobeans.cosmiocraft_server.files.Event;
 import io.github.cosmiobeans.cosmiocraft_server.files.Json;
+import io.github.cosmiobeans.cosmiocraft_server.files.StoredFile;
 import io.github.cosmiobeans.cosmiocraft_server.mixin.ServerConfigurationAccessor;
-import java.io.IOException;
 import java.lang.reflect.Field;
 import java.time.Duration;
 import java.time.Instant;
@@ -33,6 +32,7 @@ import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerConfigurationPacketListenerImpl;
+import net.minecraft.util.StringUtil;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.internal.versions.neoforge.NeoForgeVersion;
 import net.neoforged.neoforge.network.negotiation.NegotiableNetworkComponent;
@@ -57,10 +57,21 @@ import org.slf4j.Logger;
 public final class Connections {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final Duration ALERT_QUIET = Duration.ofMinutes(10);
-    private static final Duration THROTTLED_EVENT_QUIET = Duration.ofMinutes(1);
+    /**
+     * A refusal the throttle does not count is written once a minute for each reason and network: a client that
+     * keeps trying (or keeps connecting and waiting) adds a line a minute, not one per attempt.
+     */
+    private static final Duration REFUSAL_QUIET = Duration.ofMinutes(1);
+    /** The most notes kept for those limits; past it, during a flood from many networks, nothing more is written. */
+    private static final int NOTES = 4096;
     /** Refusals that do not count towards the throttle: the client did nothing wrong. */
     private static final Set<String> NOT_COUNTED = Set.of("server-full", "timeout", "duplicate",
             "auth-servers-down", "throttled", "hold");
+    /**
+     * Refusals that count only for an account Mojang did not verify: a verified player whose mods do not match is a
+     * player, not a scanner, and five tries while updating the pack must not lock the household out.
+     */
+    private static final Set<String> COUNTED_UNVERIFIED = Set.of("channels", "no-neoforge");
     private static final ThreadLocal<Negotiation> NEGOTIATION = new ThreadLocal<>();
     private static volatile boolean registrationsWarned;
 
@@ -85,7 +96,7 @@ public final class Connections {
 
     private final ServerTools tools;
     private final Map<Connection, LoginRecord> logins = Collections.synchronizedMap(new WeakHashMap<>());
-    private final Map<String, Instant> throttledEvents = Collections.synchronizedMap(new java.util.HashMap<>());
+    private final Map<String, Instant> notes = new java.util.HashMap<>();
     private final Throttle throttle = new Throttle();
     private final Holds holds = new Holds();
     private volatile AddressHistory history = new AddressHistory();
@@ -107,22 +118,15 @@ public final class Connections {
 
     // Files
 
-    /** Writer thread, at startup. */
+    /**
+     * Writer thread, at startup. A damaged file is set aside and the history starts empty, so with the hold on each
+     * offline name waits for an approval once more, and the approvals are kept from then on.
+     */
     public void loadHistory() {
-        try {
-            String text = AtomicFiles.read(tools.paths.addresses());
-            if (!io.github.cosmiobeans.cosmiocraft_server.world.Records.readable(text)) {
-                keepFile = true;
-                LOGGER.warn("CosmioCraft server tools: {} is in a format this version does not know; it is kept "
-                        + "as it is and not updated", tools.paths.addresses());
-            } else if (text != null) {
-                history = AddressHistory.fromJson(Json.parseObject(text));
-            }
-        } catch (IOException e) {
-            keepFile = true;
-            LOGGER.warn("CosmioCraft server tools: cannot read {}; it is not updated: {}", tools.paths.addresses(),
-                    e.toString());
-        }
+        AddressHistory[] read = {new AddressHistory()};
+        keepFile = !StoredFile.read(tools.paths.addresses(), AddressHistory.FORMAT,
+                root -> read[0] = AddressHistory.fromJson(root));
+        history = read[0];
     }
 
     /** Server thread: writes the history when it changed, and prunes it once an hour. */
@@ -132,8 +136,9 @@ public final class Connections {
             lastPrune = now;
             history.prune(now, Duration.ofDays(ServerToolsConfig.ADDRESS_DAYS.get()));
         }
-        if (history.takeDirty() && !keepFile) {
-            tools.writeFile(tools.paths.addresses(), history.toJson());
+        AddressHistory current = history;
+        if (current.takeDirty() && !keepFile) {
+            tools.writeFile(tools.paths.addresses(), current.toJson(), current::markDirty);
         }
     }
 
@@ -192,28 +197,25 @@ public final class Connections {
         }
     }
 
-    private Component hello(Connection connection, String name, UUID claimed) {
+    private Component hello(Connection connection, String requested, UUID claimed) {
         Instant now = Instant.now();
         LoginRecord record = new LoginRecord(Accounts.address(connection.getRemoteAddress()), now);
+        // This runs before the game checks the name: one it would refuse (control characters, too long) is never
+        // written to a file or the log, and the game refuses it next.
+        String name = StringUtil.isValidPlayerName(requested) ? requested : null;
         record.name = name;
         record.uuid = claimed;
         logins.put(connection, record);
 
         Instant blockedUntil = exempt(record.address) ? null : throttle.blockedUntil(record.address, now);
         if (blockedUntil != null) {
-            record.refused = true;
-            record.reason = "throttled";
             long minutes = Math.max(1, (Duration.between(now, blockedUntil).toSeconds() + 59) / 60);
             String text = Translations.text(Translations.FALLBACK, "refusal.throttled", minutes);
-            Instant last = throttledEvents.get(record.address);
-            if (last == null || last.plus(THROTTLED_EVENT_QUIET).isBefore(now)) {
-                throttledEvents.put(record.address, now);
-                writeRefusal(record, "login", "throttled", text, null, List.of(), List.of());
-            }
+            writeRefusal(record, "login", "throttled", text, null, List.of(), List.of());
             return Component.literal(text);
         }
 
-        if (history.shouldAlert(name, record.address, now, ALERT_QUIET)) {
+        if (name != null && history.shouldAlert(name, record.address, now, ALERT_QUIET)) {
             String account = Accounts.kind(claimed);
             tools.event(Event.of("address-alert", now)
                     .put("name", name)
@@ -223,7 +225,9 @@ public final class Connections {
             LOGGER.info("CosmioCraft: login attempt as {} from an address not seen before for this name ({})",
                     name, shownAddress(record.address));
             MinecraftServer server = tools.server();
-            if (server != null && ServerToolsConfig.ALERT_OPERATORS.get()) {
+            // One line per name in the quiet time, however many networks the attempts come from.
+            if (server != null && ServerToolsConfig.ALERT_OPERATORS.get()
+                    && !quiet("alert\u0000" + Accounts.nameKey(name), now, ALERT_QUIET)) {
                 server.execute(() -> tools.tellOperators(language -> Component.literal(
                         Translations.text(language, "alert.address", name))));
             }
@@ -356,13 +360,15 @@ public final class Connections {
             return false;
         }
         record.reason = "hold";
-        holds.add(name, address, Instant.now());
+        boolean tell = holds.add(name, address, Instant.now(), ALERT_QUIET);
         String language = ((ServerConfigurationAccessor) listener).cosmiocraft_server$clientInformation().language();
         listener.disconnect(Component.literal(Translations.text(language, "refusal.hold")));
         MinecraftServer server = tools.server();
-        if (server != null) {
+        // Operators are told once per name and address in the quiet time; the command names the address, so an
+        // approval lets in the attempt they were told about and no other.
+        if (server != null && tell) {
             server.execute(() -> tools.tellOperators(operatorLanguage -> Component.literal(
-                    Translations.text(operatorLanguage, "hold.operator", name, name))));
+                    Translations.text(operatorLanguage, "hold.operator_address", name, address, name, address))));
         }
         return true;
     }
@@ -390,6 +396,11 @@ public final class Connections {
         record.refused = true;
         record.reason = reason;
         String account = Accounts.kind(record.uuid);
+        boolean counted = !NOT_COUNTED.contains(reason) && !exempt(record.address)
+                && !(COUNTED_UNVERIFIED.contains(reason) && Accounts.MICROSOFT.equals(account));
+        if (!counted && quiet(reason + '\u0000' + Accounts.group(record.address), now, REFUSAL_QUIET)) {
+            return;
+        }
         tools.event(Event.of("refused", now)
                 .put("address", record.address)
                 .put("name", record.name)
@@ -404,7 +415,7 @@ public final class Connections {
         LOGGER.info("CosmioCraft: refused {} ({} account) from {} in the {} phase: {}{}",
                 record.name == null ? "an unnamed client" : record.name, account, shownAddress(record.address),
                 phase, reason, mods.isEmpty() ? "" : " (" + String.join(", ", mods) + ")");
-        if (NOT_COUNTED.contains(reason) || exempt(record.address)) {
+        if (!counted) {
             return;
         }
         Instant until = throttle.recordRefusal(record.address, now, throttleSettings());
@@ -415,6 +426,28 @@ public final class Connections {
                     .put("until", Json.time(until)));
             LOGGER.info("CosmioCraft: refusing new connections from {} until {} after {} refused connections",
                     shownAddress(record.address), Json.time(until), ServerToolsConfig.THROTTLE_REFUSALS.get());
+        }
+    }
+
+    /**
+     * Whether a note under the key was made within the quiet time; if not, it is made now. The notes stay few: old
+     * ones go once there are many, and with {@link #NOTES} recent ones every further note counts as made.
+     */
+    private boolean quiet(String key, Instant now, Duration quiet) {
+        synchronized (notes) {
+            Instant last = notes.get(key);
+            if (last != null && last.plus(quiet).isAfter(now)) {
+                return true;
+            }
+            if (notes.size() >= NOTES) {
+                // ALERT_QUIET is the longest quiet time: a note older than it limits nothing.
+                notes.values().removeIf(time -> !time.plus(ALERT_QUIET).isAfter(now));
+                if (notes.size() >= NOTES) {
+                    return true;
+                }
+            }
+            notes.put(key, now);
+            return false;
         }
     }
 

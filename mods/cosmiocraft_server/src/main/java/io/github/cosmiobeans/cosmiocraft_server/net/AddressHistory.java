@@ -68,13 +68,14 @@ public final class AddressHistory {
 
     /**
      * Whether a login attempt as the name from the address should raise an alert: the name is known, the address
-     * is new for it, and no alert for the same name and address was raised within {@code quiet}.
+     * is new for it, and no alert for the same name and network ({@link Accounts#group}) was raised within
+     * {@code quiet}, so a client that changes its IPv6 address raises one alert, not one per address.
      */
     public synchronized boolean shouldAlert(String name, String address, Instant now, Duration quiet) {
         if (!knows(name) || hasUsed(name, address)) {
             return false;
         }
-        String key = Accounts.nameKey(name) + '\u0000' + address;
+        String key = Accounts.nameKey(name) + '\u0000' + Accounts.group(address);
         Instant last = alerted.get(key);
         if (last != null && last.plus(quiet).isAfter(now)) {
             return false;
@@ -163,7 +164,7 @@ public final class AddressHistory {
                 if (first == null || last == null) {
                     continue;
                 }
-                boolean approved = item.has("approved") && item.get("approved").getAsBoolean();
+                boolean approved = Json.bool(item, "approved", false);
                 entry.uses.put(address.getKey(),
                         new Use(address.getKey(), first, last, Json.integer(item, "joins", 0), approved));
             }

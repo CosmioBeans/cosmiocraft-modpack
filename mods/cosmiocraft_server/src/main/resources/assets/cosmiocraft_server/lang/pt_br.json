@@ -9,8 +9,6 @@
   "cosmiocraft_server.refusal.throttled": "Conexões recusadas demais a partir deste endereço. Novas conexões são recusadas por %s min.",
   "cosmiocraft_server.refusal.hold": "Entradas com este nome a partir deste endereço aguardam a aprovação de um operador.",
   "cosmiocraft_server.alert.address": "Tentativa de entrada como %s a partir de um endereço nunca visto para este nome.",
-  "cosmiocraft_server.hold.operator": "Entrada como %s a partir de um endereço novo em espera. /cosmiocraft approve %s a libera.",
-  "cosmiocraft_server.command.approved": "Aprovado: %s pode entrar a partir do endereço em espera.",
   "cosmiocraft_server.command.no_hold": "Nenhuma entrada em espera para %s.",
   "cosmiocraft_server.first.dimension": "Primeira chegada à dimensão %s: %s.",
   "cosmiocraft_server.first.advancement": "Primeira conquista de [%s]: %s.",

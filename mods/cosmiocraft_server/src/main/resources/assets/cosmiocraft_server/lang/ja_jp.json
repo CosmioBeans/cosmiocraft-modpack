@@ -9,8 +9,6 @@
   "cosmiocraft_server.refusal.throttled": "このアドレスからの接続拒否が多すぎます。新しい接続は %s 分間拒否されます。",
   "cosmiocraft_server.refusal.hold": "このアドレスからのこの名前でのログインは、オペレーターの承認待ちです。",
   "cosmiocraft_server.alert.address": "この名前では初めてのアドレスから %s としてのログインが試みられました。",
-  "cosmiocraft_server.hold.operator": "新しいアドレスからの %s としてのログインを保留中です。/cosmiocraft approve %s で許可されます。",
-  "cosmiocraft_server.command.approved": "承認済み: %s は保留中のアドレスから参加できます。",
   "cosmiocraft_server.command.no_hold": "%s の保留中のログインはありません。",
   "cosmiocraft_server.first.dimension": "ディメンション %s への初到着: %s。",
   "cosmiocraft_server.first.advancement": "[%s] の初達成: %s。",

@@ -86,9 +86,18 @@ public final class ServerToolsCommands {
                         .then(Commands.argument("name", StringArgumentType.word())
                                 .suggests((context, builder) -> SharedSuggestionProvider.suggest(
                                         tools.connections.holds().list(Instant.now()).stream()
-                                                .map(Holds.Hold::name), builder))
+                                                .map(Holds.Hold::name).distinct(), builder))
                                 .executes(context -> approve(tools, context.getSource(),
-                                        StringArgumentType.getString(context, "name"))))));
+                                        StringArgumentType.getString(context, "name"), null))
+                                // The rest of the line: an IPv6 address has colons, which a word cannot.
+                                .then(Commands.argument("address", StringArgumentType.greedyString())
+                                        .suggests((context, builder) -> SharedSuggestionProvider.suggest(
+                                                tools.connections.holds().list(
+                                                        StringArgumentType.getString(context, "name"), Instant.now())
+                                                        .stream().map(Holds.Hold::address), builder))
+                                        .executes(context -> approve(tools, context.getSource(),
+                                                StringArgumentType.getString(context, "name"),
+                                                StringArgumentType.getString(context, "address").strip()))))));
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> op(String name) {
@@ -202,12 +211,26 @@ public final class ServerToolsCommands {
         return request(tools, c, "logbook", args);
     }
 
-    private static int approve(ServerTools tools, CommandSourceStack source, String name) {
+    /**
+     * Lets a held login in. Without an address only when the name has one held login: with several, an approval of
+     * the name alone could let in another attempt than the one the operator was told about.
+     */
+    private static int approve(ServerTools tools, CommandSourceStack source, String name, String address) {
         String language = language(source);
         Instant now = Instant.now();
-        Holds.Hold hold = tools.connections.holds().take(name, now);
+        Holds.Pick pick = tools.connections.holds().take(name, address, now);
+        Holds.Hold hold = pick.hold();
         if (hold == null) {
-            source.sendFailure(Component.literal(Translations.text(language, "command.no_hold", name)));
+            String text;
+            if (address != null) {
+                text = Translations.text(language, "command.no_hold_address", name, address);
+            } else if (pick.choices().isEmpty()) {
+                text = Translations.text(language, "command.no_hold", name);
+            } else {
+                text = Translations.text(language, "command.choose_address", name, pick.choices().stream()
+                        .map(Holds.Hold::address).collect(java.util.stream.Collectors.joining(", ")), name);
+            }
+            source.sendFailure(Component.literal(text));
             return 0;
         }
         tools.connections.history().approve(hold.name(), hold.address(), now);
@@ -215,8 +238,8 @@ public final class ServerToolsCommands {
                 .put("name", hold.name())
                 .put("address", hold.address())
                 .put("by", source.getTextName()));
-        source.sendSuccess(() -> Component.literal(Translations.text(language, "command.approved", hold.name())),
-                false);
+        source.sendSuccess(() -> Component.literal(Translations.text(language, "command.approved_address",
+                hold.name(), hold.address())), false);
         return 1;
     }
 

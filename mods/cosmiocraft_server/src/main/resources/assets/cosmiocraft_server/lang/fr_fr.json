@@ -9,8 +9,6 @@
   "cosmiocraft_server.refusal.throttled": "Trop de connexions refusées depuis cette adresse. Les nouvelles connexions sont refusées pendant %s min.",
   "cosmiocraft_server.refusal.hold": "Les connexions sous ce nom depuis cette adresse attendent l'approbation d'un opérateur.",
   "cosmiocraft_server.alert.address": "Tentative de connexion sous le nom %s depuis une adresse jamais vue pour ce nom.",
-  "cosmiocraft_server.hold.operator": "Connexion sous le nom %s depuis une nouvelle adresse en attente. /cosmiocraft approve %s l'autorise.",
-  "cosmiocraft_server.command.approved": "Approuvé : %s peut se connecter depuis l'adresse en attente.",
   "cosmiocraft_server.command.no_hold": "Aucune connexion en attente pour %s.",
   "cosmiocraft_server.first.dimension": "Première arrivée dans la dimension %s : %s.",
   "cosmiocraft_server.first.advancement": "Première obtention de [%s] : %s.",

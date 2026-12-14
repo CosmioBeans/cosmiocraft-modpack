@@ -34,6 +34,32 @@ class AddressHistoryTest {
     }
 
     @Test
+    void addressesInOneIpv6NetworkAlertOnce() {
+        AddressHistory history = new AddressHistory();
+        history.recordJoin("Steve", HOME, T0);
+        assertTrue(history.shouldAlert("Steve", "2001:db8:1:2:0:0:0:1", T0.plusSeconds(1), QUIET));
+        assertFalse(history.shouldAlert("Steve", "2001:db8:1:2:aaaa:0:0:2", T0.plusSeconds(2), QUIET),
+                "another address in the same /64");
+        assertTrue(history.shouldAlert("Steve", "2001:db8:1:3:0:0:0:1", T0.plusSeconds(3), QUIET),
+                "another /64");
+    }
+
+    @Test
+    void ipv6AddressesGroupByTheirSlash64() {
+        assertEquals("2001:db8:1:2::/64", Accounts.group("2001:db8:1:2:aaaa:bbbb:cccc:dddd"));
+        assertEquals(HOME, Accounts.group(HOME));
+        assertEquals("local", Accounts.group("local"));
+    }
+
+    @Test
+    void aDamagedApprovalReadsAsNotApproved() {
+        JsonObject root = Json.parseObject("{\"v\":1,\"names\":{\"steve\":{\"name\":\"Steve\",\"addresses\":"
+                + "{\"" + HOME + "\":{\"first\":\"2026-12-01T09:00:00.000-03:00\",\"last\":"
+                + "\"2026-12-01T09:00:00.000-03:00\",\"joins\":1,\"approved\":null}}}}}");
+        assertTrue(AddressHistory.fromJson(root).hasUsed("Steve", HOME));
+    }
+
+    @Test
     void aJoinOrAnApprovalMakesTheAddressKnown() {
         AddressHistory history = new AddressHistory();
         history.recordJoin("Steve", HOME, T0);

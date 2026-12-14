@@ -9,8 +9,6 @@
   "cosmiocraft_server.refusal.throttled": "이 주소에서 거부된 연결이 너무 많습니다. 새 연결은 %s분 동안 거부됩니다.",
   "cosmiocraft_server.refusal.hold": "이 주소에서 이 이름으로 하는 로그인은 운영자의 승인을 기다립니다.",
   "cosmiocraft_server.alert.address": "이 이름으로는 처음 보는 주소에서 %s(으)로 로그인을 시도했습니다.",
-  "cosmiocraft_server.hold.operator": "새 주소에서 %s(으)로 하는 로그인이 보류되었습니다. /cosmiocraft approve %s 명령으로 허용됩니다.",
-  "cosmiocraft_server.command.approved": "승인됨: %s은(는) 보류된 주소에서 접속할 수 있습니다.",
   "cosmiocraft_server.command.no_hold": "%s의 보류된 로그인이 없습니다.",
   "cosmiocraft_server.first.dimension": "%s 차원 첫 도착: %s.",
   "cosmiocraft_server.first.advancement": "[%s] 첫 달성: %s.",

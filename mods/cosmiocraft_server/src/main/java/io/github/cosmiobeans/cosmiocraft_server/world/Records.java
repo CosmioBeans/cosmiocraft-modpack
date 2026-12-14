@@ -140,6 +140,19 @@ public final class Records {
         return chapters;
     }
 
+    /** After a write that was dropped or failed: the next flush writes the file again. Server thread. */
+    public void markRecordsDirty() {
+        recordsDirty = true;
+    }
+
+    public void markWorksDirty() {
+        worksDirty = true;
+    }
+
+    public void markPlayersDirty() {
+        playersDirty = true;
+    }
+
     public boolean takeRecordsDirty() {
         boolean was = recordsDirty;
         recordsDirty = false;
@@ -156,18 +169,6 @@ public final class Records {
         boolean was = playersDirty;
         playersDirty = false;
         return was;
-    }
-
-    /**
-     * Whether a file's text is one this version can read: absent, or a JSON object with {"v":1}. A file in another
-     * format (from a newer version of the mod, or damaged) is left as it is: the mod then never writes over it.
-     */
-    public static boolean readable(String text) {
-        if (text == null) {
-            return true;
-        }
-        JsonObject root = Json.parseObject(text);
-        return root != null && Json.integer(root, "v", -1) == FORMAT;
     }
 
     // records.json
@@ -224,14 +225,16 @@ public final class Records {
             JsonObject party = Json.object(item, "party");
             List<String> members = new ArrayList<>();
             for (JsonElement member : Json.array(item, "members")) {
-                members.add(member.getAsString());
+                if (member.isJsonPrimitive()) {
+                    members.add(member.getAsString());
+                }
             }
             Instant time = Json.instant(item, "time");
             String id = Json.string(item, "chapter");
             if (time == null || id == null) {
                 continue;
             }
-            boolean first = item.has("first") && item.get("first").getAsBoolean();
+            boolean first = Json.bool(item, "first", false);
             chapters.add(new Chapter(id, Json.string(item, "title"), Json.string(party, "id"),
                     Json.string(party, "name"), members, time, first));
         }

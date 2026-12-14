@@ -137,4 +137,54 @@ class FilesTest {
             writer.close(5000);
         }
     }
+
+    @Test
+    void anEventAfterAPartWrittenLineStartsANewLine(@TempDir Path folder) throws IOException {
+        LocalDate day = LocalDate.ofInstant(T0, ZONE);
+        Path file = folder.resolve(EventLog.fileName(day));
+        Files.writeString(file, "{\"v\":1,\"type\":\"join\"}\n{\"v\":1,\"ty", StandardCharsets.UTF_8);
+        try (EventLog log = new EventLog(folder, ZONE, () -> 30)) {
+            log.append(Event.of("leave", T0));
+        }
+        List<String> lines = Files.readAllLines(file, StandardCharsets.UTF_8);
+        assertEquals(3, lines.size());
+        assertEquals("{\"v\":1,\"ty", lines.get(1));
+        assertTrue(lines.get(2).startsWith("{\"v\":1,") && lines.get(2).contains("\"type\":\"leave\""));
+        assertFalse(EventLog.endsMidLine(file));
+    }
+
+    @Test
+    void aStoredFileIsReadWhenItsFormatIsKnown(@TempDir Path folder) throws IOException {
+        Path file = folder.resolve("records.json");
+        Files.writeString(file, "{\"v\":1,\"a\":2}", StandardCharsets.UTF_8);
+        List<JsonObject> read = new ArrayList<>();
+        assertTrue(StoredFile.read(file, 1, read::add));
+        assertEquals(2, read.get(0).get("a").getAsInt());
+        assertTrue(StoredFile.read(folder.resolve("missing.json"), 1, read::add), "a missing file may be written");
+        assertEquals(1, read.size());
+    }
+
+    @Test
+    void aStoredFileOfALaterVersionIsKeptAsItIs(@TempDir Path folder) throws IOException {
+        Path file = folder.resolve("records.json");
+        Files.writeString(file, "{\"v\":2}", StandardCharsets.UTF_8);
+        assertFalse(StoredFile.read(file, 1, root -> { }));
+        assertEquals("{\"v\":2}", Files.readString(file, StandardCharsets.UTF_8));
+        assertFalse(Files.exists(folder.resolve("records.json.damaged")));
+    }
+
+    @Test
+    void aDamagedStoredFileIsSetAside(@TempDir Path folder) throws IOException {
+        Path file = folder.resolve("addresses.json");
+        for (String damaged : List.of("", "{\"v\":1,", "[1,2]")) {
+            Files.writeString(file, damaged, StandardCharsets.UTF_8);
+            assertTrue(StoredFile.read(file, 1, root -> { }), "may be written afresh: " + damaged);
+            assertFalse(Files.exists(file));
+            assertEquals(damaged, Files.readString(folder.resolve("addresses.json.damaged"), StandardCharsets.UTF_8));
+        }
+        Files.writeString(file, "{\"v\":1,\"approved\":null}", StandardCharsets.UTF_8);
+        assertTrue(StoredFile.read(file, 1, root -> root.get("approved").getAsBoolean()),
+                "a value the reader cannot take");
+        assertFalse(Files.exists(file));
+    }
 }

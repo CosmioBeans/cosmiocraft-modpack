@@ -13,7 +13,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * whatever its settings say: it asks api.modrinth.com for the newest version and then downloads that version's jars
  * into config/Veinminer/update/, even when the installed version is the newest. The pack pins every mod's file, so the
  * check answers that the installed version is current, without asking Modrinth, and nothing is downloaded. It applies
- * only when Veinminer is loaded, and leaves a later Veinminer without these methods as it is.
+ * only when Veinminer is loaded, and leaves a later Veinminer without these methods as it is. The targets carry their
+ * whole signatures: a later Veinminer that changes one is left as it is too, where a match by name alone would fail
+ * the handler's check and stop the game at start.
  */
 @Pseudo
 @Mixin(targets = "de.miraculixx.veinminer.UpdateManager")
@@ -26,7 +28,9 @@ abstract class VeinminerUpdatesMixin {
      * checks its client module, which the pack doesn't have; that one's version is null, and "unknown" stands in for
      * it, as in Veinminer's own fallback.
      */
-    @Inject(method = "checkForUpdates", at = @At("HEAD"), cancellable = true, require = 0)
+    @Inject(method = "checkForUpdates(Lde/miraculixx/veinminer/UpdateManager$Module;Ljava/lang/String;"
+            + "Ljava/lang/String;Ljava/lang/String;)Lde/miraculixx/veinminer/UpdateManager$VersionInfo;",
+            at = @At("HEAD"), cancellable = true, require = 0)
     private void cosmiocraft$current(@Coerce Object module, String platform, String serverVersion, String installed,
             CallbackInfoReturnable<Object> answer) {
         String version = installed != null ? installed : "unknown";
@@ -41,7 +45,9 @@ abstract class VeinminerUpdatesMixin {
         }
     }
 
-    @Inject(method = "update", at = @At("HEAD"), cancellable = true, require = 0)
+    @Inject(method = "update(Lde/miraculixx/veinminer/UpdateManager$Module;"
+            + "Lde/miraculixx/veinminer/data/ModrinthFile;Ljava/lang/String;)V",
+            at = @At("HEAD"), cancellable = true, require = 0)
     private void cosmiocraft$noDownload(CallbackInfo call) {
         call.cancel();
     }

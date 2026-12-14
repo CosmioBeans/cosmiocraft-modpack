@@ -53,7 +53,7 @@ public final class CommonWorks {
 
     public void flush(boolean force) {
         if (folder != null && records.takeWorksDirty() && !keepFile) {
-            tools.writeFile(folder.resolve("works.json"), records.worksJson());
+            tools.writeFile(folder.resolve("works.json"), records.worksJson(), records::markWorksDirty);
         }
     }
 

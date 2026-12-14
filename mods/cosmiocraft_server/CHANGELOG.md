@@ -13,6 +13,23 @@
   planned restarts: 10 and 5 minutes, 1 minute, 30 and 10 seconds before, the time left at once for a shorter
   warning, and a line when it is called off. Each notice is a title and a chat line in the player's language.
 - The status ping's planned restart also covers a restart under way.
+- The hold keeps each address a name tried apart (up to 8 for a name) instead of only the latest. `approve` takes the
+  address (`/cosmiocraft approve <name> <address>`) and needs it when the name was held from more than one, so an
+  approval never lets in a later attempt from another address than the one the operators were told about. The
+  operators' chat line names the address, and comes once for each name and address in 10 minutes.
+- Refusals that do not count for the throttle (the hold, the throttle itself, timeouts, a full server) are written once
+  a minute for each reason and network, an IPv4 address or an IPv6 /64, instead of once per attempt; the chat line
+  of an address alert comes once in 10 minutes for each name, and the alert's event once per name and network.
+- A player Mojang verified whose game lacks NeoForge or whose mods do not match no longer counts for the throttle: five
+  tries while updating the pack blocked the address, and everyone behind it, for 15 minutes.
+- A name the game would refuse (control characters, more than 16 characters) is no longer written to the event files
+  or the log.
+- A damaged records, works, players or addresses file (not JSON, empty after a power loss, or with a value of the
+  wrong type) is set aside as `<name>.damaged` and written afresh. Before, one such value stopped the reading of the
+  world's records halfway and they were then written over with less; a damaged addresses file was never updated
+  again, so with the hold on every offline player was held at each start.
+- Files are on the disk before they replace the old ones, a write that was dropped or failed is made again at the next
+  flush, and an event line cut short by a full disk no longer joins the next one.
 - The new texts are in English and Spanish; the other languages show them in English for now.
 
 ## 0.1.0

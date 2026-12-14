@@ -9,8 +9,6 @@
   "cosmiocraft_server.refusal.throttled": "Bu adresten çok fazla bağlantı reddedildi. Yeni bağlantılar %s dk boyunca reddediliyor.",
   "cosmiocraft_server.refusal.hold": "Bu adresten bu adla yapılan girişler bir operatörün onayını bekliyor.",
   "cosmiocraft_server.alert.address": "Bu ad için daha önce görülmemiş bir adresten %s olarak giriş denemesi.",
-  "cosmiocraft_server.hold.operator": "Yeni bir adresten %s olarak giriş beklemede. /cosmiocraft approve %s girişe izin verir.",
-  "cosmiocraft_server.command.approved": "Onaylandı: %s bekleyen adresten girebilir.",
   "cosmiocraft_server.command.no_hold": "%s için bekleyen giriş yok.",
   "cosmiocraft_server.first.dimension": "%s boyutuna ilk varış: %s.",
   "cosmiocraft_server.first.advancement": "[%s] ilk kazanan: %s.",

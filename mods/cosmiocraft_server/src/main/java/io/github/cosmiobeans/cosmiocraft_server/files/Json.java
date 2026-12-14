@@ -115,6 +115,15 @@ public final class Json {
         return fallback;
     }
 
+    /** A true or false value; the fallback for anything else, so a damaged file never stops a read. */
+    public static boolean bool(JsonObject object, String key, boolean fallback) {
+        JsonElement element = object == null ? null : object.get(key);
+        if (element != null && element.isJsonPrimitive() && element.getAsJsonPrimitive().isBoolean()) {
+            return element.getAsBoolean();
+        }
+        return fallback;
+    }
+
     public static JsonObject object(JsonObject object, String key) {
         JsonElement element = object == null ? null : object.get(key);
         return element != null && element.isJsonObject() ? element.getAsJsonObject() : new JsonObject();

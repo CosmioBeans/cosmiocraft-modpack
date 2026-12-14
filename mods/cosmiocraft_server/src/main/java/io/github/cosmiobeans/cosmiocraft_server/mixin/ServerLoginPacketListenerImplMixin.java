@@ -7,6 +7,7 @@ import net.minecraft.network.Connection;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.login.ServerboundHelloPacket;
 import net.minecraft.server.network.ServerLoginPacketListenerImpl;
+import net.minecraft.util.StringUtil;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -36,7 +37,10 @@ abstract class ServerLoginPacketListenerImplMixin {
     private void cosmiocraft_server$onHello(ServerboundHelloPacket packet, CallbackInfo callback) {
         Component refusal = Connections.onHello(connection, packet.name(), packet.profileId());
         if (refusal != null) {
-            requestedUsername = packet.name();
+            // The game's own log line for the refusal names requestedUsername; a name the game would refuse stays out.
+            if (StringUtil.isValidPlayerName(packet.name())) {
+                requestedUsername = packet.name();
+            }
             disconnect(refusal);
             callback.cancel();
         }
