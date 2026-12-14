@@ -969,6 +969,7 @@ export default {
     'plan.far': 'The restart time must be at most seven days ahead.',
     'hold.none': (a) => `No held login for ${a.name}: approved already, or more than a day old.`,
     'hold.noMod': 'The server does not have CosmioCraft server tools.',
+    'hold.oldMod': 'The server has CosmioCraft server tools older than 0.2.0, which approve a held login by name only: /cosmiocraft approve <name> in the game or the server console.',
     'control.stopTimeout': 'The server was still running ten minutes after the stop.',
     'update.running': 'An update of the server is running. Start, stop, restart and backups wait until it finishes.',
     'control.running': 'The server is already running.',

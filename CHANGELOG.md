@@ -65,6 +65,10 @@ every stop and restart counts down in each player's language.
     game is saving on its way down or starting up with. A planned restart waits for a running backup to end.
   - A start, stop or restart command that hangs ends at its time limit; before, it could keep the Server page busy
     until the dashboard restarted.
+  - The logbook's Approve button for a held login names the address it shows, so a later attempt with the same name
+    from another address is never the one let in. A name held from two addresses shows both.
+  - A `/cosmiocraft` command the dashboard takes more than eight seconds after it was typed is not run: the server
+    mod has told the asker by then that nobody took it. Before, such a command could still run up to a minute later.
 - A step that fails unexpectedly stops the installer, updater or uninstaller with a `STOPPED:` line naming what
   failed and where, on every system, rather than ending without a word (bash) or with PowerShell's error block. Run
   from the repository instead of a release, they say so.

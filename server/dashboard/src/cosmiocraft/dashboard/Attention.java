@@ -140,15 +140,26 @@ public final class Attention {
         return out;
     }
 
-    /** When each name (in lower case) last had a held login approved: from the dashboard, or as the mod tells. */
+    /**
+     * When each held login was last approved, from the dashboard or as the mod tells: keyed by {@link #heldKey} of the
+     * name and address, or by the name alone for an approval that names no address (one made before addresses were
+     * named, which covered the name).
+     */
     static Map<String, Long> approvals(List<LogBook.Event> recent) {
         Map<String, Long> out = new HashMap<>();
         for (LogBook.Event e : recent) {
             boolean approval = e.kind().equals(LogBook.APPROVED)
                 || (e.kind().equals(LogBook.DASHBOARD) && "approve".equals(e.detail().get("what")));
-            if (approval && e.player() != null) out.merge(e.player().toLowerCase(Locale.ROOT), e.time(), Math::max);
+            if (approval && e.player() != null) {
+                out.merge(heldKey(e.player(), Json.string(e.detail().get("address"))), e.time(), Math::max);
+            }
         }
         return out;
+    }
+
+    static String heldKey(String name, String address) {
+        String key = name.toLowerCase(Locale.ROOT);
+        return address == null ? key : key + '\u0000' + address;
     }
 
     /**
@@ -170,7 +181,9 @@ public final class Attention {
             m.put("address", Json.string(h.get("address")));
             long time = ServerFiles.time(h.get("time"));
             if (time > 0) m.put("time", time);
-            if (approved.getOrDefault(name.toLowerCase(Locale.ROOT), -1L) >= time) continue;
+            String address = Json.string(h.get("address"));
+            if (approved.getOrDefault(heldKey(name, null), -1L) >= time
+                || (address != null && approved.getOrDefault(heldKey(name, address), -1L) >= time)) continue;
             m.put("account", accounts.get(name.toLowerCase(Locale.ROOT)));
             out.add(m);
         }

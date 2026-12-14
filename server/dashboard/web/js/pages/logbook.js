@@ -170,7 +170,7 @@ export async function show(main, ctx) {
       case 'held':
         add('warn', L.held(n.player), n.time ? ago(n.time) : '',
           [L.heldDetail(n.address), L.profileLine[n.account] ?? L.profileLine.missing].join(' '),
-          [action(button, L.approve, () => post('players', { name: n.player, action: 'approve' }).then(doneText), { kind: 'primary', where: li, after: soon }),
+          [action(button, L.approve, () => post('players', { name: n.player, action: 'approve', address: n.address }).then(doneText), { kind: 'primary', where: li, after: soon }),
             h('a', { class: 'link', href: `#/players/addresses/name/${encodeURIComponent(n.player)}` }, t.players.addressView.showAttempts)]);
         break;
       case 'maintenance':

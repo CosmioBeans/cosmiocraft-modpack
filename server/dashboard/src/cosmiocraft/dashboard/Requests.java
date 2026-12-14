@@ -28,12 +28,16 @@ import java.util.regex.Pattern;
  * again when it ends. running.json, rewritten every five seconds, tells the mod whether anyone would take a request.
  *
  * <p>Each folder has one writer: the mod writes and deletes requests, the dashboard writes and deletes answers. A
- * request older than a minute is never run, since it was meant for a dashboard that was not running then, and a
- * request that already has an answer is not run again after the dashboard restarts.
+ * request older than eight seconds is never run, since the mod has given up on it or soon will, and a request that
+ * already has an answer is not run again after the dashboard restarts.
  */
 public final class Requests {
     static final int VERSION = 1;
-    static final long MAX_AGE_MS = 60_000;
+    /**
+     * The server mod withdraws a request nobody answered within ten seconds and tells the asker it was not taken:
+     * one older than this is never run, so a command reported as not taken never runs after all.
+     */
+    static final long MAX_AGE_MS = 8_000;
     static final long KEEP_ANSWERS_MS = 10 * 60_000;
     static final Pattern ID = Pattern.compile("[A-Za-z0-9-]{8,64}");
     private static final Pattern ANSWER = Pattern.compile("([A-Za-z0-9-]{8,64})-(\\d{1,4})\\.json");

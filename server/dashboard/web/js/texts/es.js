@@ -996,6 +996,7 @@ export default {
     'plan.far': 'El reinicio tiene que ser como mucho siete días después del momento actual.',
     'hold.none': (a) => `No hay ningún inicio de sesión en espera para ${a.name}: ya se aprobó o tiene más de un día.`,
     'hold.noMod': 'El servidor no tiene CosmioCraft server tools.',
+    'hold.oldMod': 'El servidor tiene una versión de CosmioCraft server tools anterior a 0.2.0, que aprueba un inicio de sesión en espera solo por nombre: /cosmiocraft approve <nombre> en el juego o en la consola del servidor.',
     'control.stopTimeout': 'El servidor seguía en ejecución diez minutos después de la detención.',
     'update.running': 'Hay una actualización del servidor en curso. El inicio, la detención, el reinicio y las copias de seguridad esperan a que termine.',
     'control.running': 'El servidor ya está en ejecución.',

@@ -242,7 +242,8 @@ public final class Web {
                     Players.Done done = switch (action) {
                         case "add" -> d.addPlayer(name.strip(), !"none".equals(Json.string(b.get("account"))), address);
                         case "remove" -> d.removePlayer(name.strip(), address);
-                        default -> d.act(name.strip(), action, Json.string(b.get("reason")), address);
+                        default -> d.act(name.strip(), action, Json.string(b.get("reason")),
+                            Json.string(b.get("address")), address);
                     };
                     send(x, 200, done.toJson());
                 }

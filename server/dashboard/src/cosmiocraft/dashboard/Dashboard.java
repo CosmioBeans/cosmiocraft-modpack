@@ -881,9 +881,11 @@ public final class Dashboard {
         return done;
     }
 
-    public Players.Done act(String name, String action, String reason, String from) throws RequestError {
-        Players.Done done = players.act(name, action, reason, running());
+    public Players.Done act(String name, String action, String reason, String address, String from)
+        throws RequestError {
+        Players.Done done = players.act(name, action, reason, address, running());
         Map<String, Object> d = from(from);
+        if ("approve".equals(action)) d.put("address", address);
         switch (action) {
             case "op" -> notes.note(name, "op", "Made " + name + " an operator", d);
             case "deop" -> notes.note(name, "deop", "Removed operator status from " + name, d);

@@ -33,6 +33,8 @@ import java.util.regex.Pattern;
  */
 public final class Players {
     public static final Pattern NAME = Pattern.compile("[A-Za-z0-9_]{3,16}");
+    /** An address as the server mod writes it: IPv4, IPv6 with all eight groups, or "local". */
+    static final Pattern HELD_ADDRESS = Pattern.compile("[0-9a-z.:]{1,45}");
     private static final Pattern LIST = Pattern.compile("There are (\\d+) of a max of (\\d+) players online:?(.*)", Pattern.DOTALL);
     private static final Pattern POS = Pattern.compile("\\[(-?[\\d.E-]+)d, (-?[\\d.E-]+)d, (-?[\\d.E-]+)d\\]");
     private static final Pattern DIMENSION = Pattern.compile("\"([a-z0-9_.-]+:[a-z0-9_./-]+)\"");
@@ -501,7 +503,7 @@ public final class Players {
     }
 
     /** The other changes, through the game's console. */
-    public Done act(String name, String action, String reason, boolean running) throws RequestError {
+    public Done act(String name, String action, String reason, String address, boolean running) throws RequestError {
         if (!NAME.matcher(name).matches()) throw invalidName();
         if (!running) throw new RequestError("server.stopped", "The server is not running.");
         String why = reason == null ? "" : Rcon.cleanCommand(reason);
@@ -515,28 +517,38 @@ public final class Players {
                 if (!hasEasyAuth()) throw new RequestError("easyauth.missing", "EasyAuth is not installed on the server.");
                 yield new Done("player.passwordCleared", name, command("auth remove " + name));
             }
-            case "approve" -> new Done("player.approved", name, approve(name));
+            case "approve" -> new Done("player.approved", name, approve(name, address));
             default -> throw unknownAction();
         };
     }
 
     /**
-     * Lets a login the server mod's hold refused in from its new address: "cosmiocraft approve", which answers in
-     * English over RCON.
+     * Lets a login the server mod's hold refused in from the address the page showed: "cosmiocraft approve", which
+     * answers in English over RCON. The address is always named, so a later attempt from another address is never
+     * the one let in.
      */
-    private String approve(String name) throws RequestError {
-        return approved(name, command("cosmiocraft approve " + name));
+    private String approve(String name, String address) throws RequestError {
+        if (address == null || !HELD_ADDRESS.matcher(address).matches()) {
+            throw new RequestError("address.invalid", "Not an IP address: " + address, "address",
+                address == null ? "" : address);
+        }
+        return approved(name, command("cosmiocraft approve " + name + " " + address));
     }
 
     /** The answer to "cosmiocraft approve", or why it did not approve anyone. */
     static String approved(String name, String answer) throws RequestError {
+        if (answer.startsWith("Approved")) return answer;
         if (answer.startsWith("No held login")) {
             throw new RequestError("hold.none", "No held login for " + name + ".", "name", name);
         }
         if (answer.contains("Unknown or incomplete command") || answer.contains("Unknown command")) {
             throw new RequestError("hold.noMod", "The server does not have CosmioCraft server tools.");
         }
-        return answer;
+        if (answer.contains("Incorrect argument")) {
+            // Server tools 0.1.0: "approve <name>" only, which takes whichever address tried last.
+            throw new RequestError("hold.oldMod", "The server's CosmioCraft server tools approve by name only.");
+        }
+        throw new RequestError("command.failed", "The command failed: " + answer, "detail", answer);
     }
 
     static RequestError unknownAction() {

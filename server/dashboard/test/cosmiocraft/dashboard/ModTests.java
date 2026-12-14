@@ -630,8 +630,18 @@ final class ModTests {
         same(List.of(), Attention.held(null, now, accounts, Map.of()));
         // Approved from the dashboard a moment ago: state.json has not caught up yet.
         Map<String, Long> approved = Attention.approvals(List.of(new LogBook.Event(9, now - 1_000, LogBook.DASHBOARD,
-            "Ferret_99", "Approved", Map.of("what", "approve"))));
+            "Ferret_99", "Approved", Map.of("what", "approve", "address", "203.0.113.9"))));
         same(List.of(), Attention.held(files.state(), now, accounts, approved));
+        // An approval named its address: another address held for the same name still waits.
+        ServerFiles two = stateFiles(server, stateJson(now - 5_000, "connections", Map.of("held", List.of(
+            Map.of("name", "Ferret_99", "address", "203.0.113.9", "time", iso(now - 60_000)),
+            Map.of("name", "Ferret_99", "address", "198.51.100.4", "time", iso(now - 30_000))))));
+        List<Map<String, Object>> left = Attention.held(two.state(), now, accounts, approved);
+        same(1, left.size());
+        same("198.51.100.4", left.get(0).get("address"));
+        // An approval without an address (from before addresses were named) covered the name.
+        same(List.of(), Attention.held(two.state(), now, accounts, Attention.approvals(List.of(new LogBook.Event(9,
+            now - 1_000, LogBook.DASHBOARD, "Ferret_99", "Approved", Map.of("what", "approve"))))));
 
         // The hold's and the throttle's refusals are not "couldn't get in" items; the rest carry the mod's reason.
         List<LogBook.Event> recent = List.of(
@@ -653,10 +663,12 @@ final class ModTests {
         same(List.of("Create", "Supplementaries"), refused.get(0).get("mods"));
 
         // What "cosmiocraft approve" answers.
-        same("Approved: Ferret_99 can join from the held address.",
-            Players.approved("Ferret_99", "Approved: Ferret_99 can join from the held address."));
-        for (String[] answer : new String[][] {{"No held login for Ferret_99.", "hold.none"},
-            {"Unknown or incomplete command, see below for error", "hold.noMod"}}) {
+        same("Approved: Ferret_99 can join from 203.0.113.9.",
+            Players.approved("Ferret_99", "Approved: Ferret_99 can join from 203.0.113.9."));
+        for (String[] answer : new String[][] {{"No held login for Ferret_99 from 203.0.113.9.", "hold.none"},
+            {"Unknown or incomplete command, see below for error", "hold.noMod"},
+            {"Incorrect argument for command", "hold.oldMod"},
+            {"Logins as Ferret_99 wait from more than one address: 203.0.113.9, 198.51.100.4.", "command.failed"}}) {
             try {
                 Players.approved("Ferret_99", answer[0]);
                 throw new AssertionError("approved with: " + answer[0]);
