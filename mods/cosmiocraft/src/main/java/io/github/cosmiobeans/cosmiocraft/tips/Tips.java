@@ -21,7 +21,7 @@ public final class Tips {
             new Tip("party", "openpartiesandclaims", List.of("gui.xaero_pac_key_open_party_screen")),
             new Tip("claims", "openpartiesandclaims", List.of("gui.xaero_pac_key_open_menu")),
             new Tip("world_map", "xaeroworldmap", List.of("gui.xaero_open_map", "gui.xaero_new_waypoint")),
-            new Tip("ping", "pingwheel", List.of("key.pingwheel.ping_location")),
+            new Tip("ping", "pingwheel", List.of("key.pingwheel.ping_location", "key.playerlist")),
             new Tip("voice_chat", "voicechat", List.of("key.voice_chat", "key.push_to_talk")),
             new Tip("backpack", "sophisticatedbackpacks", List.of("key.sophisticatedbackpacks.open_backpack")),
             new Tip("recipes", "jei", List.of("key.jei.showRecipe", "key.jei.showUses")),

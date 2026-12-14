@@ -117,7 +117,7 @@
   "cosmiocraft.tip.party": "A party shares quest progress, and its land claims protect everyone's builds. The party screen opens with %s.",
   "cosmiocraft.tip.claims": "Only the owner and their party can build or open chests in claimed chunks. The claims menu opens with %s.",
   "cosmiocraft.tip.world_map": "The world map (%s) keeps everything explored. %s makes a new waypoint, and a waypoint can be shared in chat.",
-  "cosmiocraft.tip.ping": "A tap of %s marks the spot in view for other players; holding it opens the ping wheel.",
+  "cosmiocraft.tip.ping": "%s marks the spot or mob in view for other players; holding %s shows who placed each ping.",
   "cosmiocraft.tip.voice_chat": "Voice chat is set up from its menu (%s), and %s is push to talk.",
   "cosmiocraft.tip.backpack": "A worn backpack opens with %s. Its upgrades pick up, sort, feed and refill on their own.",
   "cosmiocraft.tip.recipes": "In any screen, %s on an item shows its recipes and %s its uses.",

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1
+
+- The loading screen tip about pings no longer promises a ping wheel: Ping Wheel has none, and a held ping key repeats
+  the ping. The tip names the ping key and the player list key, which, held, shows who placed each ping.
+
 ## 0.1.0
 
 - A refused join names both pack versions and what fixes it; the channel `cosmiocraft:pack` compares the mods both

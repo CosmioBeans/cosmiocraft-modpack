@@ -117,7 +117,7 @@
   "cosmiocraft.tip.party": "Un grupo comparte el progreso de las misiones, y sus terrenos reclamados protegen las construcciones de todos. La pantalla de grupos se abre con %s.",
   "cosmiocraft.tip.claims": "En los chunks reclamados solo el dueño y su grupo pueden construir o abrir cofres. El menú de reclamos se abre con %s.",
   "cosmiocraft.tip.world_map": "El mapa del mundo (%s) guarda todo lo explorado. %s crea un waypoint nuevo, y un waypoint se puede compartir en el chat.",
-  "cosmiocraft.tip.ping": "Un toque de %s marca el lugar a la vista para los demás jugadores; si se mantiene, abre la rueda de marcas.",
+  "cosmiocraft.tip.ping": "%s marca el lugar o el mob a la vista para los demás jugadores; manteniendo %s, se ve quién puso cada aviso.",
   "cosmiocraft.tip.voice_chat": "El chat de voz se configura desde su menú (%s), y se habla manteniendo %s.",
   "cosmiocraft.tip.backpack": "Una mochila puesta se abre con %s. Sus mejoras recogen, ordenan, alimentan y reponen solas.",
   "cosmiocraft.tip.recipes": "En cualquier pantalla, %s sobre un objeto muestra sus recetas y %s sus usos.",
