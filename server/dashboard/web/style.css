@@ -2221,13 +2221,14 @@ details[open] summary {
     font-size: 20px;
   }
 
+  /* The pages wrap onto a second line rather than scroll: a band that scrolls hides the last pages, the current one
+     among them. */
   .nav {
     flex-direction: row;
-    gap: 22px;
+    flex-wrap: wrap;
+    gap: 0 22px;
     margin: 10px -20px 0;
     padding: 0 20px;
-    overflow-x: auto;
-    scrollbar-width: none;
   }
 
   .nav a {

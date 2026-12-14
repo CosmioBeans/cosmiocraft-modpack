@@ -54,9 +54,11 @@ export function lineChart(o) {
     }
     const hour = 3_600_000;
     const firstHour = Math.ceil(o.from / hour) * hour;
+    // A label every six hours, or every twelve where those would run together (a phone).
+    const every = plotW / ((o.to - o.from) / (6 * hour)) < 72 ? 12 : 6;
     for (let t = firstHour; t <= o.to; t += hour) {
       const d = new Date(t);
-      if (d.getHours() % 6 !== 0) continue;
+      if (d.getHours() % every !== 0) continue;
       const label = s('text', { x: x(t), y: HEIGHT - 4, 'text-anchor': 'middle' });
       label.textContent = clock(t);
       axis.append(label);
