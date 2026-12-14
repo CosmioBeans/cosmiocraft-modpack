@@ -39,6 +39,13 @@ every stop and restart counts down in each player's language.
   lock, and Linux and macOS only at the programs.
 - Linux and macOS servers no longer need curl or wget, `sha256sum` or `shasum`, or diff: Java downloads and checks
   the files. A download is tried three times, and a mod's file name is checked the same way on every system.
+- An uninstaller: `cosmiocraft/release/server/uninstall.sh` (Linux and macOS, as root with a system service) and
+  `uninstall.ps1` (Windows), run from the server folder. It asks whether to keep the world and the backups (kept by
+  default), lists what it deletes and asks once more, then deletes the server folder's contents. With a system
+  service it also stops and removes what the installer made outside the folder: the services and their socket, the
+  start step, the polkit rule, the commands in `/usr/local/sbin`, and, after asking, the account the installer made.
+  A service, command or account that was there before the install stays. The installer now records what it made in
+  `/var/lib/cosmiocraft/<service>.installed`; older installs are recognised by the installer's own files.
 
 ## [1.4.0] - 2026-12-14
 

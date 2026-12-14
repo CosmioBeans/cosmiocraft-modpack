@@ -21,9 +21,9 @@ dist/:
 Both archives hold one folder, <Name>/:
 
     README.txt, LICENSE.txt
-    server/     install.sh, update.sh, lib.sh (Linux and macOS) and update.ps1, Common.ps1 (Windows), and
-                dashboard.jar, the server's web dashboard and its updater (built by tools/build-dashboard.py; a
-                dev build without a JDK leaves it out, and can't update a server)
+    server/     install.sh, update.sh, uninstall.sh, lib.sh (Linux and macOS), update.ps1, uninstall.ps1,
+                Common.ps1 (Windows), and dashboard.jar, the server's web dashboard and its updater (built by
+                tools/build-dashboard.py; a dev build without a JDK leaves it out, and can't update a server)
     pack/       mods.json, keybinds.json, settings.json, server.properties, and, made here:
                 release.json / release.env   name, version, repository, Minecraft, NeoForge and Java versions
                 crash-rules.json             pack/crash-rules.toml, for the app's Help page (checked by
@@ -532,7 +532,8 @@ SERVERS (Java {release['server_java']} or newer)
   Linux and macOS: bash server/install.sh
   Windows:         powershell -ExecutionPolicy Bypass -File server\\update.ps1 -Install
   Then keep it up to date with update.sh (update.bat on Windows) in the server folder or, if the
-  installer set up a system service, with <service>-update as root.
+  installer set up a system service, with <service>-update as root. To remove it, run
+  cosmiocraft/release/server/uninstall.sh (uninstall.ps1 on Windows) from the server folder.
 """.replace("\r\n", "\n")
 
 

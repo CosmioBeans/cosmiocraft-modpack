@@ -1,4 +1,4 @@
-# Functions shared by install.sh and update.sh. Not meant to be run on its own.
+# Functions shared by install.sh, uninstall.sh, update.sh and dashboard.sh. Not meant to be run on its own.
 # Written for bash 3.2 and later (macOS ships 3.2), with only POSIX tools. The update itself is done by the dashboard's
 # jar (java -jar dashboard.jar update), which update.sh runs.
 # shellcheck shell=bash
@@ -103,19 +103,38 @@ find_java() {
   return 1
 }
 
-# Process ids of Java programs whose working folder is the server folder (the server itself).
-server_pids() {
+# java_pids_in DIR: process ids of Java programs whose working folder is DIR.
+java_pids_in() {
   local p
   if [ -d /proc/self ]; then
     for p in /proc/[0-9]*; do
-      [ "$(readlink "$p/cwd" 2>/dev/null)" = "$SERVER_DIR" ] || continue
+      [ "$(readlink "$p/cwd" 2>/dev/null)" = "$1" ] || continue
       case $(cat "$p/comm" 2>/dev/null) in java*) printf '%s\n' "${p#/proc/}" ;; esac
     done
   elif command -v lsof >/dev/null 2>&1; then
-    lsof -a -d cwd -c java -Fpn 2>/dev/null | awk -v d="$SERVER_DIR" '/^p/ { p = substr($0, 2) } /^n/ { if (substr($0, 2) == d) print p }'
+    lsof -a -d cwd -c java -Fpn 2>/dev/null | awk -v d="$1" '/^p/ { p = substr($0, 2) } /^n/ { if (substr($0, 2) == d) print p }'
   fi
 }
-server_running() { [ -n "$(server_pids)" ]; }
+# Whether the server runs: a Java program works in the server folder.
+server_running() { [ -n "$(java_pids_in "$SERVER_DIR")" ]; }
+
+# made_here FILE: whether the installer made FILE, which says so in its first lines.
+made_here() { head -n 3 "$1" 2>/dev/null | grep -iF -- "made by $PACK_NAME's install.sh" > /dev/null; }
+
+# line_value FILE NAME: the value of the first NAME=value line in FILE.
+line_value() {
+  local line
+  while IFS= read -r line; do case $line in "$2="*) printf '%s' "${line#"$2="}"; return ;; esac; done < "$1"
+}
+
+# as_owner COMMAND...: runs a command as the account in RUN_USER (the system service's), or as this one when RUN_USER
+# is empty. With a service, root works in the server folder only this way: that account owns the folder, and a link
+# it left there could otherwise send root's writes and deletions anywhere.
+as_owner() {
+  if [ -z "${RUN_USER:-}" ]; then "$@"; return; fi
+  if [ -t 0 ] && runuser --help 2>&1 | grep -q -- '--pty'; then runuser --pty -u "$RUN_USER" -- "$@"
+  else runuser -u "$RUN_USER" -- "$@"; fi
+}
 
 # folder_owner PATH: prints the owner of a file or folder as "user:group".
 folder_owner() {

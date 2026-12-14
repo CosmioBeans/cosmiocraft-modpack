@@ -248,6 +248,7 @@ function Install-Server {
     Write-Note "Server folder: $ServerDir"
     Write-Note 'Start it:      start.bat in that folder (stop it by typing stop in its window)'
     Write-Note 'Update it:     update.bat in that folder'
+    Write-Note 'Remove it:     powershell -ExecutionPolicy Bypass -File cosmiocraft\release\server\uninstall.ps1, in that folder'
     Write-Note 'Make yourself an operator: type op <your name> in the server window.'
     if ($whitelist) { Write-Note 'Whitelist:     on. Let players in by typing in the server window: whitelist add <name>' }
     if ($dashboard) {

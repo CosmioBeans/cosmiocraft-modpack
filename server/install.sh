@@ -10,6 +10,7 @@
 # are kept, and the pack takes over its mods folder (mods that aren't part of the pack stay).
 # On a server it installed, the installer of that server's release (cosmiocraft/release/server/install.sh) runs
 # again: it sets up the dashboard and brings the commands it made, such as <service>-update, up to date.
+# uninstall.sh, beside it, removes what it made.
 set -Eeuo pipefail
 SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd -P)
 RELEASE_DIR=$(dirname "$SCRIPT_DIR")
@@ -117,13 +118,6 @@ fi
 SERVICE=; RUN_USER=; MAKE_USER=0; NEW_SERVICE=0; START_NOW=0
 # unit_exists NAME: whether systemd knows a unit of that name, wherever its file is. (Unsure counts as yes.)
 unit_exists() { [ "$(systemctl show -p LoadState --value "$1" 2>/dev/null || true)" != not-found ]; }
-# made_here FILE: whether this installer made FILE, which says so in its first lines.
-made_here() { head -n 3 "$1" 2>/dev/null | grep -iF -- "made by $PACK_NAME's install.sh" > /dev/null; }
-# line_value FILE NAME: the value of the first NAME=value line in FILE.
-line_value() {
-  local line
-  while IFS= read -r line; do case $line in "$2="*) printf '%s' "${line#"$2="}"; return ;; esac; done < "$1"
-}
 if [ $EXISTING = 1 ]; then
   # Its system service, if the installer made one: the <service>-update it made for this folder names it.
   for f in "$SBIN"/*-update; do
@@ -254,13 +248,7 @@ fi
 
 # ------------------------------------------------------------------ install
 
-# With a service, everything in the server folder is written as the account that runs the server, never as root:
-# that account owns the folder, and a link it left there could otherwise send root's writes anywhere.
-as_owner() {
-  if [ -z "$RUN_USER" ]; then "$@"; return; fi
-  if [ -t 0 ] && runuser --help 2>&1 | grep -q -- '--pty'; then runuser --pty -u "$RUN_USER" -- "$@"
-  else runuser -u "$RUN_USER" -- "$@"; fi
-}
+# With a service, everything in the server folder is written as the account that runs the server (as_owner).
 write_file() { as_owner tee "$1" > /dev/null; }   # write_file FILE < CONTENT
 
 # The files the installer makes are rewritten only when they change, and the ones they replace are copied to the
@@ -290,6 +278,27 @@ put_owned() {
   as_owner chmod "$2" "$new"; said "$1"; as_owner mv -f "$new" "$1"; CHANGED=1
 }
 
+# What the installer makes outside the server folder for a system service, recorded before it makes any of it, in a
+# file only root can change: uninstall.sh removes what this lists, and never a service, console command or account
+# that was there before. An install that didn't finish keeps what the earlier run recorded.
+if [ $EXISTING = 0 ] && [ -n "$SERVICE" ]; then
+  record="/var/lib/$LOWER/$SERVICE.installed"
+  made=
+  if [ -f "$record" ] && grep -qxF -- "dir=$(printf '%q' "$SERVER_DIR")" "$record"; then
+    made=$(sed -n 's/^made=//p' "$record" | tr '\n' ' ')
+  fi
+  [ $MAKE_USER = 0 ] || made="$made account"
+  [ $NEW_SERVICE = 0 ] || made="$made service"
+  [ $NEW_SERVICE = 0 ] || [ -e "$SBIN/$SERVICE-console" ] || made="$made console"
+  mkdir -p "/var/lib/$LOWER"
+  {
+    printf "# Made by %s's install.sh: what it made for the server in %s. uninstall.sh reads it.\n" "$PACK_NAME" "$SERVER_DIR"
+    printf '# made=account: the account; made=service: the service and its socket; made=console: %s.\n' "$SBIN/$SERVICE-console"
+    printf 'service=%q\nuser=%q\ndir=%q\n' "$SERVICE" "$RUN_USER" "$SERVER_DIR"
+    for m in account service console; do case " $made " in *" $m "*) printf 'made=%s\n' "$m" ;; esac; done
+  } > "$record.new.$$"
+  chmod 644 "$record.new.$$"; mv -f "$record.new.$$" "$record"
+fi
 if [ $MAKE_USER = 1 ]; then
   useradd --system --user-group --home-dir "$SERVER_DIR" --no-create-home --shell /usr/sbin/nologin "$RUN_USER"
   note "Made the account $RUN_USER."
@@ -609,6 +618,7 @@ if [ $EXISTING = 1 ]; then
   note "Server folder: $SERVER_DIR ($PACK_NAME $PACK_VERSION)"
   if [ -n "$SERVICE" ]; then note "Update it:     $SERVICE-update     (as root)"
   else note "Update it:     $SERVER_DIR/update.sh"; fi
+  note "Remove it:     bash \"$TOOL/release/server/uninstall.sh\"$([ -z "$SERVICE" ] || printf '     (as root)')"
 elif [ -n "$SERVICE" ]; then
   step "Installed"
   note "Server folder: $SERVER_DIR"
@@ -620,12 +630,14 @@ elif [ -n "$SERVICE" ]; then
   note "Its log:       journalctl -u $SERVICE -f"
   [ ! -x "$SBIN/$SERVICE-console" ] || note "Console:       $SERVICE-console <command>     (for example: op <your name>)"
   note "Update it:     $SERVICE-update     (as root)"
+  note "Remove it:     bash \"$TOOL/release/server/uninstall.sh\"     (as root)"
 else
   step "Installed"
   note "Server folder: $SERVER_DIR"
   note "Start it:      cd \"$SERVER_DIR\" && ./start.sh nogui      (stop it by typing stop)"
   note "The first start makes the world, which takes a few minutes."
   note "Update it:     $SERVER_DIR/update.sh"
+  note "Remove it:     bash \"$TOOL/release/server/uninstall.sh\""
 fi
 [ "$WHITELIST" = no ] || note "Whitelist:     on. Let players in with the console command: whitelist add <name>"
 if [ $DASHBOARD = 1 ]; then
