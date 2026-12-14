@@ -129,9 +129,9 @@
       "key": "key.keyboard.x",
       "modifier": "",
       "group": "Talk & pings",
-      "label": "Ping (tap = ping the spot, hold = ping wheel)",
-      "about": "A tap marks the spot in view for other players; held, it opens a wheel of pings.",
-      "about_es": "Un toque marca el lugar a la vista para los demás jugadores; mantenida, abre una rueda de avisos.",
+      "label": "Ping the spot or mob in view",
+      "about": "Marks the spot or mob in view for other players. Holding the player list key (Tab) shows who placed each ping.",
+      "about_es": "Marca el lugar o el mob a la vista para los demás jugadores. Manteniendo la tecla de la lista de jugadores (Tab), se ve quién puso cada aviso.",
       "note": ""
     },
     {
@@ -1173,6 +1173,16 @@
       "about": "Opens Create's menu for turning the block in view.",
       "about_es": "Abre el menú de Create para girar el bloque a la vista.",
       "note": "use the wrench"
+    },
+    {
+      "name": "key.toggle_opening_blocks_together",
+      "key": "key.keyboard.unknown",
+      "modifier": "",
+      "group": "Building & moving",
+      "label": "Double doors: open together on or off",
+      "about": "Turns off, or back on, opening matching doors, trapdoors and fence gates side by side together.",
+      "about_es": "Desactiva, o vuelve a activar, que las puertas, trampillas y puertas de cerca iguales y contiguas se abran juntas.",
+      "note": "Open Together's own default: no key; rarely needed"
     },
     {
       "name": "iris.keybind.toggleShaders",

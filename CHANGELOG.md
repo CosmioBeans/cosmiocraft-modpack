@@ -5,6 +5,32 @@ it applies to a modpack: a new major version for a change that needs a new world
 new Minecraft version), a minor version for added or removed mods and quests, and a patch version for fixes and
 updated mod versions.
 
+## [1.4.0] - 2026-12-14
+
+Double doors that open together, also by redstone, and fixes for clouds drawn twice with shaders and for texts that
+named the wrong zoom key and a ping wheel that doesn't exist.
+
+### For players
+
+- New mod: Open Together. Matching doors, trapdoors and fence gates side by side open and close together, by hand
+  and by redstone, so one button, lever or pressure plate opens both halves of a double door, iron doors included.
+  Quark's own double door opening, which worked by hand only, is off. Open Together's key, which turns it off and
+  back on, has no key by default.
+- With shaders on, the sky shows one kind of cloud, the shader pack's. Better Clouds drew its clouds over BSL's own
+  (the other shader packs turn the game's clouds off, BSL doesn't); it now draws them only with shaders off, through
+  its Iris Support setting, which the app turns off at the next update.
+- The loading screen tip and the key list no longer promise a ping wheel: Ping Wheel has none, and a held ping key
+  (X) repeats the ping. Holding the player list key (Tab) shows who placed each ping.
+- Ok Zoomer's description in the app names its key, the mouse's back side button, instead of C, which belongs to the
+  weapon abilities.
+- The CosmioCraft mod is 0.1.1: the new ping tip, and the Kotlin libraries no longer show as missing in the game's
+  log, session files and crash reports. A 1.3.x game updates in the app before it joins a 1.4.0 server, since the
+  server compares the mods both sides need.
+
+### For servers
+
+- The server gets Open Together, Puzzles Lib (which it needs) and the CosmioCraft mod 0.1.1.
+
 ## [1.3.1] - 2026-12-13
 
 A fix for the Linux server installer. The mods, the quest book and the settings are the same as in 1.3.0.
@@ -373,6 +399,7 @@ The first public release.
 - An updater that backs up what it replaces, warns players, restarts the server, and undoes an update that doesn't
   start; `--rollback` undoes the last update.
 
+[1.4.0]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.4.0
 [1.3.1]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.3.1
 [1.3.0]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.3.0
 [1.2.1]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.2.1

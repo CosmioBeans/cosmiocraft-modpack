@@ -435,13 +435,13 @@
       "slug": "cosmiocraft",
       "source": "github",
       "project_id": "io.github.cosmiobeans:cosmiocraft",
-      "version_id": "cosmiocraft-0.1.0",
-      "version": "0.1.0",
+      "version_id": "cosmiocraft-0.1.1",
+      "version": "0.1.1",
       "version_type": "release",
-      "filename": "cosmiocraft-0.1.0.jar",
-      "url": "https://github.com/CosmioBeans/cosmiocraft-modpack/releases/download/cosmiocraft-0.1.0/cosmiocraft-0.1.0.jar",
-      "sha512": "03113cad345163e81e66f778bed5b7ad42633154f3f4ee5a0f73900c1dee76407cb6415bbcfb41dc5a200953bd968defaa9c2670289403cd034e1430abfb44a0",
-      "size": 236621,
+      "filename": "cosmiocraft-0.1.1.jar",
+      "url": "https://github.com/CosmioBeans/cosmiocraft-modpack/releases/download/cosmiocraft-0.1.1/cosmiocraft-0.1.1.jar",
+      "sha512": "79ad8a860cd0b4103768a0efe55ed619e3de76f3be3c492cb10b13e1e45093814003d1755c33a254787cd190e2c634ba9d14892522f8c9a68fb22b745d53b164",
+      "size": 236871,
       "side": "both",
       "status": "included",
       "requires": [],
@@ -2684,7 +2684,7 @@
       "requires": [],
       "license": "MIT",
       "page": "https://modrinth.com/mod/ping-wheel",
-      "notes": "Ping a spot or mob for everyone to see (hold the ping key, default mouse wheel / middle button; check Controls). Only beta builds exist for NeoForge 1.21.1.",
+      "notes": "Ping a spot or mob for everyone to see: X in the pack's layout; holding the player list key shows who placed each ping. Despite the name there is no wheel: each press is one ping, and a held key repeats it. Only beta builds exist for NeoForge 1.21.1.",
       "about": "Marks a spot or mob with a ping that other players see.",
       "about_es": "Marca un lugar o un mob con un aviso que ven los demás jugadores."
     },
@@ -3528,12 +3528,12 @@
       "url": "https://cdn.modrinth.com/data/QAGBst4M/versions/kmN5PWk9/puzzleslib-v21.1.66-mc1.21.1%2Bneoforge.jar",
       "sha512": "d265016586d39d7e0ac63b064fcad6fd64df79ce885ae81aa1d7a51ba32b4c6849c4b3021b563667eb392599512fe193adfa52b40d99a101ab411dd0b5c5d484",
       "size": 1451120,
-      "side": "client",
+      "side": "both",
       "status": "included",
       "requires": [],
       "license": "MPL-2.0",
       "page": "https://modrinth.com/mod/puzzles-lib",
-      "notes": "Library required by Pick Up Notifier.",
+      "notes": "Library required by Pick Up Notifier (players only) and Open Together (both sides; 21.1.48 or later).",
       "library": true
     },
     {
@@ -3602,6 +3602,29 @@
       "notes": "On-screen list of picked-up items. Client only; the server part is optional and not used.",
       "about": "Lists picked-up items, experience and arrows at the side of the screen for a few seconds.",
       "about_es": "Muestra a un costado de la pantalla, por unos segundos, los objetos, la experiencia y las flechas que se recogen."
+    },
+    {
+      "name": "Open Together",
+      "slug": "open-together",
+      "source": "modrinth",
+      "project_id": "ssyvO6WG",
+      "version_id": "804hl1hL",
+      "version": "21.1.2",
+      "version_type": "release",
+      "filename": "OpenTogether-v21.1.2-mc1.21.1-NeoForge.jar",
+      "url": "https://cdn.modrinth.com/data/ssyvO6WG/versions/804hl1hL/OpenTogether-v21.1.2-mc1.21.1-NeoForge.jar",
+      "sha512": "b712994a3de7c967f2a0f428ada176bcdb47abf09482233ed4477cf160fc6804509186e230806cb20b2c1abf8461823c2c6b9de17ed5916c8a5f391ec628a67a",
+      "size": 60192,
+      "side": "both",
+      "status": "included",
+      "requires": [
+        "puzzles-lib"
+      ],
+      "license": "MPL-2.0",
+      "page": "https://modrinth.com/mod/open-together",
+      "notes": "Matching doors, trapdoors and fence gates side by side open and close together: by hand, and on the server also by redstone, so one button, lever or pressure plate opens both halves of a double door, iron doors included (the minecraft:doors tag). Quark's Double Door Opening covers only the hand, so the pack's settings turn it off in players' quark-common.toml (where a click starts it): two mods don't turn the same second door. The server keeps Quark's setting, since the server updaters set only bare TOML keys and Quark's is quoted. Its one key (key.toggle_opening_blocks_together) has no key by default. Serilum's Double Doors does the same but needs the Collective library and is all rights reserved.",
+      "about": "Double doors, trapdoors and fence gates open together, by hand or by a single button, lever or pressure plate.",
+      "about_es": "Las puertas dobles, las trampillas y las puertas de cerca se abren juntas, a mano o con un solo botón, palanca o placa de presión."
     },
     {
       "name": "Subtle Effects",
@@ -3687,9 +3710,9 @@
       ],
       "license": "MPL-2.0",
       "page": "https://modrinth.com/mod/better-clouds",
-      "notes": "Volumetric clouds in the vanilla style; has presets for common shader packs.",
-      "about": "Layered, three-dimensional clouds in the game's own blocky style.",
-      "about_es": "Nubes en capas y en tres dimensiones, con el mismo estilo de bloques del juego."
+      "notes": "Volumetric clouds in the vanilla style, with shaders off. With shaders on, the pack's settings leave the clouds to the shader pack (Better Clouds' Iris Support off): BSL draws its own clouds without turning the game's off, so both showed at once.",
+      "about": "Layered, three-dimensional clouds in the game's own blocky style, with shaders off; with shaders on, the shader pack draws the clouds.",
+      "about_es": "Nubes en capas y en tres dimensiones, con el mismo estilo de bloques del juego, con los shaders desactivados; con los shaders activados, las nubes las dibuja el pack de shaders."
     },
     {
       "name": "Ok Zoomer",
@@ -3708,9 +3731,9 @@
       "requires": [],
       "license": "LicenseRef-All-Rights-Reserved",
       "page": "https://modrinth.com/mod/ok-zoomer",
-      "notes": "Zoom key. Optional: players choose it on Extras & graphics.",
-      "about": "A zoom key (C) with a smooth transition, like a spyglass without the spyglass.",
-      "about_es": "Una tecla de zoom (C) con una transición suave, como un catalejo sin el catalejo."
+      "notes": "Zoom key. Optional: players choose it on Extras & graphics. The pack's layout puts it on the mouse's back side button (button 4), not Ok Zoomer's C: C is the weapon abilities' key.",
+      "about": "Zoom while holding the mouse's back side button, with a smooth transition, like a spyglass without the spyglass.",
+      "about_es": "Zoom mientras se mantiene apretado el botón lateral trasero del mouse, con una transición suave, como un catalejo sin el catalejo."
     },
     {
       "name": "Emojiful",

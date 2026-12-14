@@ -51,6 +51,7 @@ pick-up-notifier = "client comfort: list of picked-up items"
 ok-zoomer = "optional client: zoom key"
 trashslot = "comfort: a trash slot in inventory screens"
 polymorph = "comfort: picks between recipes with the same ingredients"
+open-together = "comfort: matching doors, trapdoors and fence gates open together"
 
 # Libraries
 architectury-api = "library for several mods"
