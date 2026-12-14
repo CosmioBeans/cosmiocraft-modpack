@@ -1,5 +1,4 @@
 import type { ButtonHTMLAttributes } from 'react';
-import styles from './Button.module.css';
 import { cx } from './cx.ts';
 
 type Tone = 'primary' | 'warning' | 'secondary' | 'danger';
@@ -14,7 +13,7 @@ interface ButtonProps extends NativeProps {
   type?: 'button' | 'submit';
 }
 
-/** The app's block buttons: flat, with a thicker bottom edge that a press pushes in. */
+/** The app's block buttons: flat, with a thicker bottom edge that a press pushes in (controls.css). */
 export function Button({
   tone = 'secondary',
   size = 'normal',
@@ -24,7 +23,7 @@ export function Button({
   return (
     <button
       type={type}
-      className={cx(styles.button, styles[tone], size === 'large' && styles.large)}
+      className={cx('button', tone !== 'secondary' && tone, size === 'large' && 'large')}
       {...rest}
     />
   );
@@ -37,11 +36,5 @@ interface TextButtonProps extends NativeProps {
 
 /** A small action that reads as a link, next to the thing it acts on: "Change", "Check again". */
 export function TextButton({ tone = 'link', ...rest }: TextButtonProps) {
-  return (
-    <button
-      type="button"
-      className={cx(styles.text, tone === 'danger' && styles.textDanger)}
-      {...rest}
-    />
-  );
+  return <button type="button" className={cx('link', tone === 'danger' && 'danger')} {...rest} />;
 }

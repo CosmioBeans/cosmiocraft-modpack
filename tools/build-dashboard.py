@@ -9,9 +9,10 @@
 
 It compiles server/dashboard/src for Java 21 with javac (from a JDK 21 or newer, on PATH or in JAVA_HOME), runs the
 tests in server/dashboard/test, and downloads the fonts pinned in server/dashboard/fonts.json into downloads/
-(SHA-512 and size checked). The dashboard shares the app's design tokens, base styles and panels: they are copied
-from app/src/renderer/design into web/shared/. The jar holds the classes, the page (server/dashboard/web), the shared
-styles and the fonts, and runs with "java -jar dashboard.jar". tools/build-release.py calls build() for every release.
+(SHA-512 and size checked). The dashboard shares the app's design tokens, base styles, panels and controls: they are
+copied from app/src/renderer/design into web/shared/. The jar holds the classes, the page (server/dashboard/web), the
+shared styles and the fonts, and runs with "java -jar dashboard.jar". tools/build-release.py calls build() for every
+release.
 
 Before it compiles anything it checks the page's texts (server/dashboard/web/js/texts/): every language file must be
 readable, and every text in it must be one en.js has, of the same kind (a text, a function or a group). A text a
@@ -31,7 +32,7 @@ MAIN_CLASS = "cosmiocraft.dashboard.Main"
 SERVICES = {"java.net.spi.InetAddressResolverProvider": "cosmiocraft.dashboard.NoReverseLookups"}
 WEB_NAME = re.compile(r"[a-z0-9-]+(/[a-z0-9-]+)*\.[a-z0-9]+")   # what the dashboard serves (Web.java)
 DESIGN = os.path.join(ROOT, "app", "src", "renderer", "design")
-SHARED = {name: os.path.join(DESIGN, name) for name in ("tokens.css", "base.css", "panel.css")}
+SHARED = {name: os.path.join(DESIGN, name) for name in ("tokens.css", "base.css", "panel.css", "controls.css")}
 COPIED = ("fonts", "shared")   # folders in web/ that --prepare fills; the jar takes them from their sources
 TEXTS = os.path.join(HERE, "web", "js", "texts")
 

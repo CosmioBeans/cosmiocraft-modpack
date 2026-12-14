@@ -30,13 +30,13 @@ export function TextField({
   const errorId = `${id}-error`;
   const hasError = error !== undefined && error !== null;
   return (
-    <div className={styles.field}>
-      <label htmlFor={id} className={styles.label}>
+    <div className="field">
+      <label htmlFor={id} className="field-label">
         {label}
       </label>
       <input
         id={id}
-        className={cx(styles.input, mono && styles.mono)}
+        className={cx('input', mono && 'mono')}
         value={value}
         onChange={(event) => {
           onChange(event.target.value);

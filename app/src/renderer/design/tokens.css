@@ -1,8 +1,8 @@
 /*
  * The CosmioCraft look, "deepslate and emerald": warm dark stone with one green. Amber marks something that needs
  * action; red marks crashes and actions that can't be undone. Every color, font and size used by the app and by the
- * server dashboard comes from this file: tools/build-dashboard.py copies it, with base.css and panel.css, into the
- * dashboard.
+ * server dashboard comes from this file: tools/build-dashboard.py copies it, with base.css, panel.css and
+ * controls.css, into the dashboard.
  */
 :root {
   --ground: #171614;
@@ -74,6 +74,12 @@
 
   --radius: 2px;
   --edge: 4px;
+  /* Sizes of the shared controls (controls.css): a block button's and a text field's height and a button's side
+     padding; a link's height and text size. The dashboard sets smaller ones. */
+  --control-height: 48px;
+  --control-pad: 20px;
+  --link-height: 44px;
+  --link-size: var(--size-body);
   /* A press is quick and physical. Nothing else in the app moves. */
   --press: 50ms ease-out;
 }

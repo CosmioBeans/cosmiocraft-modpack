@@ -38,6 +38,9 @@ every stop and restart counts down in each player's language.
 - A stop or restart called off on the dashboard's page, or by a command, has ended when the answer comes, so the
   next start, stop or restart is not refused as one in progress.
 - The dashboard's titles no longer draw "fi" as one letter, as the app's don't.
+- The dashboard's buttons, links, text fields and status squares come from the app's own style file, so the two
+  match. Its links (Sign out, Cancel, Retry and the rest) use the page's typeface instead of the browser's, and its
+  text fields and lists have the app's stronger edge.
 - CosmioCraft server tools 0.2.0.
 - The server updater is part of the dashboard's program (`dashboard.jar`): one updater for Linux, macOS and Windows
   in place of two scripts. `update.sh`, `update.bat`, `<service>-update` and the start step find Java and run it,

@@ -69,10 +69,14 @@ export function words(text, ...values) {
   return out;
 }
 
+/** The dashboard's names for the marker's tones in shared/controls.css, which are the app's. */
+const TONES = { warn: 'warning', bad: 'danger', hollow: 'idle' };
+
 /** The pack's square marker. kind: good, warn, bad, hollow, or none; nothing for a quiet gray one. */
 export function sq(kind, label) {
+  const tone = TONES[kind] ?? kind;
   return h('span', {
-    class: `sq${kind ? ' ' + kind : ''}`,
+    class: `marker${tone ? ' ' + tone : ''}`,
     role: label ? 'img' : null,
     'aria-label': label,
     'aria-hidden': label ? null : 'true',

@@ -1,0 +1,199 @@
+/*
+ * The controls the app and the server dashboard share: block buttons, links, text fields and the square marker. The
+ * app's parts (Button.tsx, TextField.tsx, Marker.tsx) and the dashboard's ui.js put these classes on their elements.
+ * Sizes come from tokens.css; the dashboard sets its own, as a denser tool. tools/build-dashboard.py copies this file
+ * into the dashboard with tokens.css, base.css and panel.css.
+ */
+
+/* ---- block buttons: flat, with a thicker bottom edge that a press pushes in ---------------------------------- */
+
+.button {
+  --face: var(--button);
+  --face-hover: var(--button-hover);
+  --edge-color: var(--button-edge);
+  --ink: var(--text);
+  --ring: inset 0 0 0 1px var(--line-strong);
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--control-height);
+  padding: 0 var(--control-pad) var(--edge);
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--face);
+  box-shadow:
+    var(--ring),
+    inset 0 calc(-1 * var(--edge)) 0 var(--edge-color);
+  color: var(--ink);
+  font: 700 var(--size-body)/1.2 var(--font-body);
+  cursor: pointer;
+  transition:
+    padding var(--press),
+    box-shadow var(--press);
+}
+
+.button.large {
+  min-height: 56px;
+  padding-inline: 28px;
+  font-size: var(--size-large);
+}
+
+.button.small {
+  --edge: 3px;
+  min-height: 36px;
+  padding-inline: 14px;
+  font-size: var(--size-detail);
+}
+
+.button:hover:not(:disabled) {
+  background: var(--face-hover);
+}
+
+/* The edge halves and the label sinks by the same amount, so nothing around the button moves. */
+.button:active:not(:disabled) {
+  padding-top: 2px;
+  padding-bottom: 2px;
+  box-shadow:
+    var(--ring),
+    inset 0 -2px 0 var(--edge-color);
+}
+
+.button.primary,
+.button.warning,
+.button.danger {
+  --ring: 0 0 0 0 transparent;
+}
+
+.button.primary {
+  --face: var(--accent);
+  --face-hover: var(--accent-hover);
+  --edge-color: var(--accent-edge);
+  --ink: var(--accent-ink);
+}
+
+.button.warning {
+  --face: var(--warn);
+  --face-hover: var(--warn-hover);
+  --edge-color: var(--warn-edge);
+  --ink: var(--warn-ink);
+}
+
+.button.danger {
+  --face: var(--danger);
+  --face-hover: var(--danger-hover);
+  --edge-color: var(--danger-edge);
+  --ink: var(--danger-ink);
+}
+
+.button:disabled {
+  --face: var(--disabled);
+  --edge-color: var(--disabled-edge);
+  --ink: var(--text-3);
+  --ring: 0 0 0 0 transparent;
+  cursor: not-allowed;
+}
+
+/* ---- links: a small action that reads as a link, next to the thing it acts on ------------------------------ */
+
+.link {
+  min-height: var(--link-height);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--link);
+  font: 600 var(--link-size)/1.2 var(--font-body);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.link:hover:not(:disabled) {
+  color: var(--link-hover);
+}
+
+/* The start of something that can't be undone, such as Uninstall or Remove. */
+.link.danger {
+  color: var(--danger);
+}
+
+.link.danger:hover:not(:disabled) {
+  color: var(--danger-hover);
+}
+
+.link:disabled {
+  color: var(--text-3);
+  text-decoration: none;
+  cursor: default;
+}
+
+/* ---- text fields: the label above, the field under it ------------------------------------------------------- */
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.field-label {
+  font-weight: 700;
+}
+
+.input {
+  width: 100%;
+  min-height: var(--control-height);
+  padding: 0 14px;
+  border: 1px solid var(--field-edge);
+  border-radius: var(--radius);
+  background: var(--field);
+  color: var(--text);
+  font: 400 var(--size-body)/1.2 var(--font-body);
+}
+
+/* Monospaced, for addresses, paths and versions. */
+.input.mono {
+  font-family: var(--font-mono);
+  font-weight: 500;
+}
+
+.input::placeholder {
+  color: var(--text-3);
+}
+
+.input:focus-visible {
+  outline-offset: 0;
+  border-color: var(--link);
+}
+
+.input[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+
+/* ---- the square marker: in front of a status line, instead of badges, pills and colored stripes ------------ */
+
+.marker {
+  display: inline-block;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  background: var(--text-3);
+}
+
+.marker.good {
+  background: var(--accent);
+}
+
+.marker.warning {
+  background: var(--warn);
+}
+
+.marker.danger {
+  background: var(--danger);
+}
+
+/* Something that is off or over, not wrong: an outline. */
+.marker.idle {
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--text-3);
+}

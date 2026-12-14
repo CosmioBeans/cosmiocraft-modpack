@@ -297,7 +297,7 @@ async function showWhitelist({ into, head, status, ctx, showAttempts }) {
     }
     if (p.whitelisted) {
       const remove = link(P.remove, () => confirmInPlace(remove, P.confirmRemove(p.name), P.removeConfirm,
-        () => post('players', { name: p.name, action: 'remove' }).then(load, (err) => note(box, errorText(err), true))), { class: 'link bad' });
+        () => post('players', { name: p.name, action: 'remove' }).then(load, (err) => note(box, errorText(err), true))), { class: 'link danger' });
       acts.append(remove);
     }
     box.append(acts);
