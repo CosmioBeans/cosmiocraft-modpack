@@ -268,7 +268,8 @@ write_file() { as_owner tee "$1" > /dev/null; }   # write_file FILE < CONTENT
 # updater's backup folder first (as <file name>-<date and time>), like every file the updater replaces.
 STAMP=$(date '+%Y-%m-%d_%H-%M-%S')
 said() { if [ -f "$1" ]; then note "Updated $1"; else note "Made $1"; fi; }
-# put_root FILE MODE < CONTENT: a file outside the server folder, written by root. CHANGED says whether it changed.
+# put_root FILE MODE < CONTENT: a file outside the server folder, written by root. CHANGED says whether it changed
+# (in the caller's shell only when the content comes from a redirection: after a pipe, put_root ran in a subshell).
 put_root() {
   local new="$1.new.$$"
   cat > "$new"
@@ -488,7 +489,9 @@ EOF
     printf 'TimeoutStartSec=30min\n'
     case $CFG_BACKUP_DIR in "$SERVER_DIR"|"$SERVER_DIR"/*) ;; *) printf 'ReadWritePaths=-"%s"\n' "$CFG_BACKUP_DIR" ;; esac
   } | put_root "/etc/systemd/system/$SERVICE.service.d/cosmiocraft-update.conf" 644
-  [ "$CHANGED" = 0 ] || systemctl daemon-reload
+  # Every time, not only when the file changed: put_root ran in the pipe's subshell, so CHANGED isn't known here, and a
+  # run that stopped before this line left the file written but not loaded.
+  systemctl daemon-reload
 fi
 
 if [ $EXISTING = 0 ]; then
