@@ -979,8 +979,12 @@ final class Update {
         }
 
         // The server is never stopped for an update. While it runs, the update waits for its next start; at the start
-        // itself, at the install, and while the server is stopped, it goes in now.
-        boolean later = !atStart && !install && outside.serverRunning(server);
+        // itself, at the install, and while the server is stopped, it goes in now. On Windows the game locks
+        // session.lock only once its world has loaded, and Java can't read another program's command line: while the
+        // game starts, the log it holds open says it runs. (A log that another program holds open makes the update
+        // wait for the next start as well, which does no harm.)
+        boolean later = !atStart && !install
+            && (outside.serverRunning(server) || heldOpen(server.resolve("logs").resolve("latest.log")));
         if (later && control != null && !serviceHasStartStep()) {
             throw new Stop("the service " + service + " is running, and it has no step yet that puts an update in at its start\n"
                 + "   (the installer of " + release.name + " 1.3.0 and later adds it). Nothing was changed. To update it now: stop\n"
@@ -1306,8 +1310,18 @@ final class Update {
         note("Installing NeoForge " + release.neoforge + " (a minute or two)...");
         String java = ProcessHandle.current().info().command().orElse("java");
         Path log = staging.resolve("neoforge.log");
-        int status = outside.run(List.of(java, "-Djava.io.tmpdir=" + work, "-jar", "neoforge-installer.jar", "--installServer",
-            server.toString()), staging, Map.of(), log);
+        // On Windows, Java's launcher reads its command line in the system's ANSI code page, so a path with a character
+        // outside it (a user name in another alphabet, for example) would reach the installer with "?" in its place.
+        // The installer runs in staging: the paths are given relative to it there, with its temporary files in staging
+        // too (the user's temporary folder has the user name in its path, and may be on another drive).
+        String target = windows ? relative(staging, server) : server.toString();
+        String temp = work.toString();
+        if (windows) {
+            Files.createDirectories(staging.resolve("neoforge-temp"));
+            temp = "neoforge-temp";
+        }
+        int status = outside.run(List.of(java, "-Djava.io.tmpdir=" + temp, "-jar", "neoforge-installer.jar", "--installServer",
+            target), staging, Map.of(), log);
         Path savedArgs = bk.dir.resolve("files").resolve("user_jvm_args.txt");
         if (Files.isRegularFile(savedArgs)) Files.write(server.resolve("user_jvm_args.txt"), Files.readAllBytes(savedArgs));
         if (status != 0 || !Files.isRegularFile(neoforgeArgs())) {
@@ -1323,6 +1337,16 @@ final class Update {
             }
         }
         note("NeoForge installed.");
+    }
+
+    /** A path as a program working in {@code from} reaches it: relative when it can be, else whole (another drive). */
+    static String relative(Path from, Path to) {
+        try {
+            String r = from.toAbsolutePath().normalize().relativize(to.toAbsolutePath().normalize()).toString();
+            return r.isEmpty() ? "." : r;
+        } catch (IllegalArgumentException e) {
+            return to.toString();
+        }
     }
 
     /** Sets the pack's settings, keeping a copy of each file it changes in the backup (or noting that it made it). */

@@ -129,7 +129,27 @@ function Invoke-Program([string]$File, [string]$Arguments, [string]$WorkingDirec
 function Invoke-PowerShellFile([string]$Script, [string[]]$Arguments) {
     $list = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (ConvertTo-Argument $Script))
     foreach ($a in @($Arguments)) { $list += ConvertTo-Argument $a }
-    return Invoke-Program (Join-Path $PSHOME 'powershell.exe') ($list -join ' ') ''
+    # Windows PowerShell's own path: under PowerShell 7, $PSHOME has no powershell.exe.
+    return Invoke-Program (Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe') ($list -join ' ') ''
+}
+
+# Java's launcher reads its command line in the system's ANSI code page, so a character outside it (in a user name in
+# another alphabet, for example) reaches Java as "?". Whether a text has none: it comes back the same from that code
+# page.
+function Test-AnsiText([string]$Text) {
+    $ansi = [Text.Encoding]::Default
+    return $ansi.GetString($ansi.GetBytes($Text)) -ceq $Text
+}
+
+# A path for Java's command line, for Java working in $Base: relative to $Base when it is inside it, which leaves out
+# the characters of the folders above (a user name). A path elsewhere that Java can't be given stops the script.
+function ConvertTo-JavaPath([string]$Path, [string]$Base) {
+    if ($Path.StartsWith($Base + '\', [StringComparison]::OrdinalIgnoreCase)) { return $Path.Substring($Base.Length + 1) }
+    if (-not (Test-AnsiText $Path)) {
+        Stop-Script ("Java can't be given the path $Path on this PC: it has characters outside the code page Windows " +
+            'uses for programs that are not Unicode (ANSI). Use a folder whose path has none.')
+    }
+    return $Path
 }
 
 # One argument for a command line, quoted by Windows' rules when needed: backslashes before a quote (or before the

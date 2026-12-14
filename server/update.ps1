@@ -280,13 +280,17 @@ if (-not $java) {
     Stop-Script ("The updater runs on the server's Java ($($Release.server_java) or newer), and none was found. Install it (Eclipse " +
         "Temurin: https://adoptium.net/temurin/releases/?version=$($Release.server_java) - Windows, JRE, .msi), then run this again.")
 }
-$options = @('--server', $ServerDir, '--release', $ReleaseDir)
+# Java works in the server's cosmiocraft folder, not in the server folder: the updater tells the game's own process by
+# the folder it runs in. The paths inside it are given relative to it (ConvertTo-JavaPath), so that a user name Java's
+# launcher can't read is never on its command line.
+$options = @('--server', '..', '--release', (ConvertTo-JavaPath $ReleaseDir $Tool))
 if ($Check) { $options += '--check' }
 if ($Yes) { $options += '--yes' }
 if ($Version) { $options += @('--version', $Version) }
+$fromPath = $null
 if ($From) {
     if (-not (Test-Path -LiteralPath $From -PathType Leaf)) { Stop-Script "There's no file $From." }
-    $options += @('--from', (Resolve-Path -LiteralPath $From).ProviderPath)
+    $fromPath = (Resolve-Path -LiteralPath $From).ProviderPath
 }
 if ($Rollback) { $options += '--rollback' }
 if ($Apply) { $options += '--apply' }
@@ -295,11 +299,23 @@ if ($HaveLock) { $options += '--have-lock' }
 if ($AtStart) { $options += '--at-start' }
 if ($StartAfter) { $options += '--start-after' }
 
-# Java keeps the jar it runs locked, and an update replaces this release's folder: the updater runs from a copy. Not in
-# the server folder either: the updater tells the game's own process by the folder it runs in.
-$copy = Join-Path $env:TEMP ('cosmiocraft-updater-' + [Guid]::NewGuid().ToString('N').Substring(0, 8))
+# Java keeps the jar it runs locked, and an update replaces this release's folder: the updater runs from a copy, in the
+# cosmiocraft folder. A copy that an updater stopped part-way left there (its window closed) goes once a day old.
+Get-ChildItem -LiteralPath $Tool -Directory -Filter 'updater-*' -ErrorAction SilentlyContinue |
+    Where-Object { $_.LastWriteTime -lt (Get-Date).AddDays(-1) } |
+    ForEach-Object { Remove-Item -LiteralPath $_.FullName -Recurse -Force -ErrorAction SilentlyContinue }
+$copy = Join-Path $Tool ('updater-' + [Guid]::NewGuid().ToString('N').Substring(0, 8))
 New-Item -ItemType Directory -Path $copy | Out-Null
 Copy-Item -LiteralPath $jar -Destination $copy
+if ($fromPath) {
+    # A release file whose path Java can't be given goes to the copy's folder first.
+    if (-not (Test-AnsiText $fromPath)) {
+        $name = if ($fromPath -match '\.zip$') { 'release.zip' } else { 'release.tar.gz' }
+        Copy-Item -LiteralPath $fromPath -Destination (Join-Path $copy $name)
+        $fromPath = Join-Path $copy $name
+    }
+    $options += @('--from', (ConvertTo-JavaPath $fromPath $Tool))
+}
 # On a console, the updater shows how far each download is on one line, with the console's width, and colors when the
 # console shows them (it does once PowerShell has turned them on) and NO_COLOR isn't set (no-color.org).
 $env:COSMIOCRAFT_TERMINAL = $null
@@ -315,7 +331,8 @@ $windowTitle = $null
 try { $windowTitle = $Host.UI.RawUI.WindowTitle; $Host.UI.RawUI.WindowTitle = "$PackName server (updater)" } catch { $windowTitle = $null }
 $code = 1
 try {
-    $list = @('-Xmx256m', '-jar', (ConvertTo-Argument (Join-Path $copy 'dashboard.jar')), 'update') + @($options | ForEach-Object { ConvertTo-Argument $_ })
+    $list = @('-Xmx256m', '-jar', (ConvertTo-Argument (ConvertTo-JavaPath (Join-Path $copy 'dashboard.jar') $Tool)), 'update') +
+        @($options | ForEach-Object { ConvertTo-Argument $_ })
     $code = Invoke-Program $java ($list -join ' ') $Tool
 } finally {
     if ($null -ne $windowTitle) { try { $Host.UI.RawUI.WindowTitle = $windowTitle } catch { $windowTitle = $null } }

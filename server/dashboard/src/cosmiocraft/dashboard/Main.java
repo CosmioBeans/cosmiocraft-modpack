@@ -6,6 +6,9 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.nio.file.attribute.PosixFileAttributeView;
+import java.nio.file.attribute.PosixFileAttributes;
+import java.nio.file.attribute.PosixFilePermissions;
 import java.security.SecureRandom;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -169,6 +172,23 @@ public final class Main {
      * when there isn't one. A changed server.properties is copied to the updater's backup folder first. RCON starts
      * with the server's next start.
      */
+    /**
+     * Gives {@code file} the owner and group of {@code like}, which it replaces: run by root on another account's server,
+     * the file stays that account's, which the game runs as and must read. Only root may give a file away; the owner's
+     * own run needs nothing, and a refusal leaves the file as it is.
+     */
+    private static void keepOwner(Path like, Path file) throws IOException {
+        if (!Files.exists(like)) return;
+        PosixFileAttributes was = Files.readAttributes(like, PosixFileAttributes.class);
+        PosixFileAttributeView view = Files.getFileAttributeView(file, PosixFileAttributeView.class);
+        try {
+            view.setOwner(was.owner());
+            view.setGroup(was.group());
+        } catch (java.nio.file.FileSystemException e) {
+            // Not root, and the file is already its runner's own.
+        }
+    }
+
     static int setup(Path serverFolder, int port, String service) throws IOException {
         Config config = new Config(serverFolder);
         Path props = config.server.resolve("server.properties");
@@ -191,7 +211,16 @@ public final class Main {
                 String stamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss"));
                 Files.copy(props, config.updateBackups.resolve("server.properties-" + stamp), StandardCopyOption.COPY_ATTRIBUTES);
             }
+            // The RCON password lets whoever reads it run any console command: only the file's owner may read it.
+            // (On Windows the server folder is its owner's own.) The game rewrites the file in place, keeping that.
             Path temp = props.resolveSibling("server.properties.dashboard");
+            Files.deleteIfExists(temp);
+            try {
+                Files.createFile(temp, PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rw-------")));
+                keepOwner(props, temp);
+            } catch (UnsupportedOperationException e) {
+                Files.createFile(temp);
+            }
             Files.write(temp, lines, StandardCharsets.ISO_8859_1);
             try {
                 FileReplace.move(temp, props);

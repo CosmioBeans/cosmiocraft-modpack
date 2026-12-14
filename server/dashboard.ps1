@@ -39,7 +39,9 @@ $command = @($Rest | Where-Object { $_ })
 if (-not $command) { $command = @('run') }
 # A cap on its memory: without one, Java may take up to a quarter of the machine's memory, which belongs to the game.
 # The dashboard keeps two months of the logbook and the newest few thousand log lines; 256 MB holds that with room.
-$list = @('-Xmx256m', '-jar', (ConvertTo-Argument $copy)) + @($command | ForEach-Object { ConvertTo-Argument $_ }) + @('--server', (ConvertTo-Argument $ServerDir))
+# The jar and the server folder relative to the folder Java works in, so that a user name Java's launcher can't read
+# (see ConvertTo-JavaPath) is never on its command line.
+$list = @('-Xmx256m', '-jar', 'dashboard.jar') + @($command | ForEach-Object { ConvertTo-Argument $_ }) + @('--server', '..\..')
 $code = Invoke-Program $java ($list -join ' ') $work
 # 75: a new release of the pack went in while the dashboard ran (an update at the server's start), and that release's
 # dashboard takes over.

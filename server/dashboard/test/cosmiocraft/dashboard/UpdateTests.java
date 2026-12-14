@@ -44,6 +44,7 @@ final class UpdateTests {
         r.test("Update: new major versions, downloads and the next release's own updater", () -> fetch(root.resolve("update-fetch")));
         r.test("Update on Windows: start.bat and START_COMMAND", () -> windows(root.resolve("update-windows")));
         r.test("start.sh as install.sh writes it (lib.sh) is the updater's", UpdateTests::startScriptMatchesLib);
+        r.test("The dashboard's setup turns RCON on in a server.properties only its owner reads", () -> setup(root.resolve("update-setup")));
         r.test("Update output: colors and meters on a terminal, plain lines elsewhere", () -> terminal(root.resolve("update-terminal")));
     }
 
@@ -318,7 +319,7 @@ final class UpdateTests {
             if (at >= 0) {
                 // The NeoForge installer: its start arguments, for the version the installer file names.
                 String version = Files.readString(folder.resolve("neoforge-installer.jar"), StandardCharsets.UTF_8);
-                Path server = Path.of(command.get(at + 1));
+                Path server = folder.resolve(command.get(at + 1)).normalize();   // relative to the folder it runs in
                 if (output != null) Files.writeString(output, "installing " + version + "\n");
                 if (installStatus != 0) return installStatus;
                 Path lib = server.resolve("libraries/net/neoforged/neoforge").resolve(version);
@@ -810,6 +811,31 @@ final class UpdateTests {
         same(Update.startScript(NAME), shell);
     }
 
+    /** The setup command the installers run: RCON on, with a long random password that only the file's owner reads. */
+    private static void setup(Path folder) throws Exception {
+        Path s = server(folder);
+        Path props = s.resolve("server.properties");
+        PrintStream was = System.out;
+        try {
+            System.setOut(new PrintStream(OutputStream.nullOutputStream()));
+            same(0, Main.setup(s, 8443, ""));
+            java.util.Properties p = ServerProperties.read(props);
+            same("true", p.getProperty("enable-rcon"));
+            yes(p.getProperty("rcon.password", "").length() >= 40, "a long random password");
+            yes(text(props).replace("\r\n", "\n").startsWith(
+                "#Minecraft server properties\nlevel-name=world\nmotd=CosmioCraft 0.9.0 \\u00a7aopen\n"), "the other lines as they were: " + text(props));
+            yes(Files.isRegularFile(s.resolve("cosmiocraft/dashboard.conf")), "dashboard.conf");
+            if (!Machine.WINDOWS) {
+                same("rw-------", java.nio.file.attribute.PosixFilePermissions.toString(Files.getPosixFilePermissions(props)));
+            }
+            String before = text(props);
+            same(0, Main.setup(s, 8443, ""));
+            same(before, text(props));
+        } finally {
+            System.setOut(was);
+        }
+    }
+
     private static void terminal(Path folder) throws Exception {
         Path plain = server(folder.resolve("plain"));
         Fake f = new Fake();
@@ -851,6 +877,13 @@ final class UpdateTests {
         yes(bat.indexOf("cosmiocraft\\java.txt") > bat.indexOf("-AtStart") && bat.indexOf("cosmiocraft\\java.txt") < bat.indexOf("call \"%~dp0run.bat\""),
             "start.bat puts the checked Java first after the update and before run.bat: " + bat);
         yes(Files.isRegularFile(s.resolve("libraries/net/neoforged/neoforge/21.1.100/win_args.txt")), "NeoForge for Windows");
+        // Java's launcher on Windows reads its command line in the ANSI code page: the installer gets the server folder
+        // and its temporary folder relative to the folder it runs in, never a path with the user's name in it.
+        List<String> installer = f.runs.get(f.runs.size() - 1);
+        String target = installer.get(installer.indexOf("--installServer") + 1);
+        yes(!Path.of(target).isAbsolute() && target.startsWith(".."), "the server folder, relative: " + installer);
+        same("-Djava.io.tmpdir=neoforge-temp", installer.get(1));
+        same(".", Update.relative(s, s));
         same("# settings\r\nSTART_COMMAND=start \"" + NAME + " server\" /D \"" + s + "\" start.bat nogui\r\nKEEP_BACKUPS=3\r\n",
             text(s.resolve("cosmiocraft/settings.conf")));
         yes(!Files.exists(s.resolve("start.sh")), "no start.sh on Windows");
@@ -870,6 +903,17 @@ final class UpdateTests {
         yes(!u.heldOpen(log), "a log nothing has open");
         same("starting\nx".substring(0, Machine.WINDOWS ? 10 : 9), text(log));
         yes(!u.heldOpen(s.resolve("logs/missing.log")), "no log");
+
+        // A game that is starting (its log open, its world not loaded yet, so session.lock free): the update waits for
+        // the next start instead of changing the files under it.
+        if (Machine.WINDOWS) {
+            try (java.io.RandomAccessFile open = new java.io.RandomAccessFile(log.toFile(), "rw")) {
+                open.seek(open.length());
+                Run starting = new Run(f, s, second(s).make(f), "", true, Map.of(), "--apply", "--yes").expect(0);
+                yes(starting.out.contains("Ready for the next start"), starting.out);
+                same("A1", text(s.resolve("mods/a.jar")));
+            }
+        }
 
         // macOS: lsof's list of Java programs and their working folders.
         Path srv = Path.of("/srv/mc");

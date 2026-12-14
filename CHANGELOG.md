@@ -38,6 +38,21 @@ every stop and restart counts down in each player's language.
 - A stop or restart called off on the dashboard's page, or by a command, has ended when the answer comes, so the
   next start, stop or restart is not refused as one in progress.
 - The dashboard's titles no longer draw "fi" as one letter, as the app's don't.
+- On Windows, the updater and the dashboard work when the server folder or the user name has letters outside the
+  code page Windows uses for programs that are not Unicode (Cyrillic or Chinese on a PC set to English, for
+  example): Java received such paths with "?" in place of those letters, and the update stopped. The updater's copy
+  of its program is kept in `cosmiocraft\updater-<id>` instead of the user's temporary folder, and a copy left by a
+  window closed part-way goes a day later.
+- On Windows, an update for a server that is still starting (its world not loaded yet) waits for the next start, as
+  one for a running server does. Before, it could replace mods under the starting game.
+- On Linux and macOS, the dashboard's setup writes `server.properties`, which holds the RCON password, readable by
+  its owner only, and keeps the file's owner when root runs it. A folder the installer makes for a system service is
+  closed to other accounts.
+- A system service whose server folder has a space in its path starts: the installer quotes the folder in the
+  service's settings. A folder or Java path with `%`, `$`, `"` or `\`, which systemd reads as its own syntax, is
+  refused before anything changes.
+- On Windows, the installer works when started from PowerShell 7. Before, it ran its later steps with a
+  `powershell.exe` that PowerShell 7 doesn't have.
 - The dashboard's buttons, links, text fields and status squares come from the app's own style file, so the two
   match. Its links (Sign out, Cancel, Retry and the rest) use the page's typeface instead of the browser's, and its
   text fields and lists have the app's stronger edge.

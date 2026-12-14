@@ -186,6 +186,14 @@ elif [ "$(id -u)" = 0 ] && [ -d /run/systemd/system ] && command -v systemctl >/
     if ask_yes_no "Start the server when the install is done? (The first start makes the world: a few minutes.)" y; then START_NOW=1; fi
   fi
 fi
+# systemd reads %, $, " and \ in its unit files as its own syntax, so the paths the units name can't have them.
+if [ -n "$SERVICE" ]; then
+  for p in "$SERVER_DIR" "$JAVA"; do
+    case $p in *[%\$\"\\]*|*[[:cntrl:]]*)
+      die "a system service can't use the path $p: systemd reads %, \$, \" and \\ in it as its own syntax. Nothing was changed." ;;
+    esac
+  done
+fi
 if [ -z "$SERVICE" ] && [ "$(id -u)" = 0 ] && [ "$OWNER" != root ]; then
   die "$SERVER_DIR belongs to $OWNER: run this as $OWNER (or as root with a system service). Nothing was changed."
 fi
@@ -315,7 +323,12 @@ if [ $MAKE_USER = 1 ]; then
   note "Made the account $RUN_USER."
 fi
 [ $NEW_DIR = 0 ] || mkdir -p "$SERVER_DIR" || die "couldn't make the folder $SERVER_DIR. Nothing was installed."
-if [ $NEW_SERVICE = 1 ]; then chown -R -P "$RUN_USER:$(id -gn "$RUN_USER")" "$SERVER_DIR"; fi
+if [ $NEW_SERVICE = 1 ]; then
+  chown -R -P "$RUN_USER:$(id -gn "$RUN_USER")" "$SERVER_DIR"
+  # A folder made for the service is its account's: other accounts can't read the RCON password in server.properties,
+  # nor the backups that hold copies of it.
+  [ $NEW_DIR = 0 ] || chmod 750 "$SERVER_DIR"
+fi
 as_owner mkdir -p "$TOOL/backups"
 # One install or update at a time: the folder cosmiocraft/lock, with this installer's process id in lock/pid, so that
 # the dashboard and the updater know who holds it. A lock whose process has gone (an install or update that was
@@ -433,7 +446,7 @@ Type=simple
 User=$RUN_USER
 Group=$group
 WorkingDirectory=$SERVER_DIR
-Environment=PATH=$(dirname "$JAVA"):/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+Environment="PATH=$(dirname "$JAVA"):/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
 ExecStart="$SERVER_DIR/run.sh" nogui
 # Saves the world and waits until the server has really exited.
 ExecStop=/bin/sh -c '[ -n "\$MAINPID" ] || exit 0; echo stop > /run/$SERVICE.stdin; tail -f --pid="\$MAINPID" /dev/null'
@@ -450,7 +463,7 @@ PrivateTmp=true
 PrivateDevices=true
 ProtectSystem=strict
 ProtectHome=read-only
-ReadWritePaths=$SERVER_DIR
+ReadWritePaths="$SERVER_DIR"
 ProtectKernelTunables=true
 ProtectKernelModules=true
 ProtectControlGroups=true
