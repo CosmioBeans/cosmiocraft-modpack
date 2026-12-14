@@ -23,6 +23,8 @@ Versions of the CosmioCraft app (tags `app-vX.Y.Z`). The pack's own versions are
   processor and server tick. With the mod in the game, a check also records the frame rate and reads the render
   thread and Java heap from the game.
 - The server panel shows the voice chat state and the push-to-talk key, and What's new shows the whole release note.
+- The pack's installation in the launcher carries the pack's version in its name, such as "CosmioCraft 1.3.0", and
+  each update renames it in place. A name given to it by hand stays.
 - Every install, update, repair and way back copies the release data into the game folder for the pack's
   CosmioCraft mod.
 - The pack's shader packs and gun packs: shader packs come with Iris and go in the game's `shaderpacks` folder while

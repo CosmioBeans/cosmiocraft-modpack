@@ -635,6 +635,7 @@ async function install(
       memoryGb = plan.memoryGb ?? memoryFor(request.memoryGb, null, env);
       await profiles.setPackProfile({
         name: pack.release.name,
+        version: pack.release.version,
         versionId: neoForgeVersionId(neoForgeVersion),
         gameDir,
         memoryGb,

@@ -5,6 +5,7 @@ import { tempFolder } from './helpers.ts';
 import {
   LauncherFileError,
   LauncherProfiles,
+  packProfileName,
   PROFILES_FILE,
   profileFileNames,
   STORE_PROFILES_FILE,
@@ -28,6 +29,7 @@ const EXISTING = `{
 
 const PACK = {
   name: 'CosmioCraft',
+  version: '1.3.0',
   versionId: 'neoforge-21.1.267',
   gameDir: 'C:\\Games\\pack',
   memoryGb: 6,
@@ -102,11 +104,39 @@ describe('launcher profiles', () => {
     });
     const made = ((await readJson(join(mc, PROFILES_FILE))).profiles as Record<string, unknown>)
       .cosmiocraft as Record<string, string>;
-    expect(made.name).toBe('CosmioCraft');
+    expect(made.name).toBe('CosmioCraft 1.3.0');
     expect(made.icon).toBe('Crafting_Table');
     expect(made.created).toBe('2026-01-02T03:04:05.000Z');
     expect(made.javaArgs).toBe(`-Xmx5G ${DEFAULT_JAVA_ARGS}`);
     expect(await profiles.hasPackProfile()).toBe(true);
+  });
+
+  it("name the installation with the pack's version, and keep a name of the player's own", async () => {
+    expect(packProfileName(undefined, 'CosmioCraft', '1.3.0')).toBe('CosmioCraft 1.3.0');
+    expect(packProfileName('', 'CosmioCraft', '1.3.0')).toBe('CosmioCraft 1.3.0');
+    expect(packProfileName('CosmioCraft', 'CosmioCraft', '1.3.0')).toBe('CosmioCraft 1.3.0');
+    expect(packProfileName('CosmioCraft 1.2.1', 'CosmioCraft', '1.3.0')).toBe('CosmioCraft 1.3.0');
+    expect(packProfileName('CosmioCraft 1.3.0-rc.1', 'CosmioCraft', '1.3.0')).toBe(
+      'CosmioCraft 1.3.0',
+    );
+    expect(packProfileName('My pack', 'CosmioCraft', '1.3.0')).toBe('My pack');
+    expect(packProfileName('CosmioCraft with Ana', 'CosmioCraft', '1.3.0')).toBe(
+      'CosmioCraft with Ana',
+    );
+
+    // An installation an earlier app made and named is renamed in place: still one installation, same key.
+    const mc = await minecraft({
+      [PROFILES_FILE]:
+        '{"profiles":{"cosmiocraft":{"name":"CosmioCraft","icon":"Furnace","type":"custom"}}}',
+    });
+    await new LauncherProfiles(here, mc).setPackProfile(PACK);
+    const profiles = (await readJson(join(mc, PROFILES_FILE))).profiles as Record<
+      string,
+      Record<string, string>
+    >;
+    expect(Object.keys(profiles)).toEqual(['cosmiocraft']);
+    expect(profiles.cosmiocraft?.name).toBe('CosmioCraft 1.3.0');
+    expect(profiles.cosmiocraft?.icon).toBe('Furnace');
   });
 
   it('update the Microsoft Store launcher file too, on Windows only', async () => {

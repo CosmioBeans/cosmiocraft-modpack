@@ -41,8 +41,10 @@ export class LauncherFileError extends Error {
 
 /** What the pack's installation points at. */
 export interface PackProfile {
-  /** The name a new installation gets. A name the player changed is kept. */
+  /** The pack's name. The installation is named "<name> <version>"; a name the player gave it is kept. */
   name: string;
+  /** The pack's version, such as "1.3.0". */
+  version: string;
   /** NeoForge's version id, for example "neoforge-21.1.267". */
   versionId: string;
   gameDir: string;
@@ -180,8 +182,9 @@ export class LauncherProfiles {
   }
 
   /**
-   * Adds or updates the pack's installation in every profiles file: its version, game folder and memory. Anything
-   * else the player changed in it (name, icon, their own Java arguments) stays.
+   * Adds or updates the pack's installation in every profiles file: its name with the pack's version, its NeoForge
+   * version, game folder and memory. Anything else the player changed in it (a name of their own, icon, their own
+   * Java arguments) stays.
    */
   async setPackProfile(pack: PackProfile): Promise<void> {
     const files = await this.existingFiles();
@@ -201,8 +204,13 @@ export class LauncherProfiles {
       const existing = profiles[key];
       const profile: JsonObject = isJsonObject(existing)
         ? existing
-        : { name: pack.name, created: now, icon: 'Crafting_Table' };
+        : {
+            name: packProfileName(null, pack.name, pack.version),
+            created: now,
+            icon: 'Crafting_Table',
+          };
       profiles[key] = profile;
+      profile.name = packProfileName(profile.name, pack.name, pack.version);
       profile.type = 'custom';
       profile.lastVersionId = pack.versionId;
       profile.gameDir = pack.gameDir;
@@ -326,6 +334,20 @@ export class LauncherProfiles {
     await write(file, contents);
     return true;
   }
+}
+
+/**
+ * The installation's name: "<name> <version>", such as "CosmioCraft 1.3.0". A name the app gave it before (the
+ * pack's name alone, as apps before 0.5.0 named it, or with an earlier version) becomes the new one; any other name
+ * is the player's own and stays.
+ */
+export function packProfileName(current: unknown, name: string, version: string): string {
+  const wanted = `${name} ${version}`;
+  if (typeof current !== 'string' || current.trim() === '' || current === name) return wanted;
+  const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(`^${escaped} \\d+\\.\\d+\\.\\d+(?:[-+][0-9A-Za-z.-]+)?$`).test(current)
+    ? wanted
+    : current;
 }
 
 /** A profiles file as read, with the line ending it uses, so it is written back the same way. */

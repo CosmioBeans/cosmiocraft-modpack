@@ -7,6 +7,9 @@ updated mod versions.
 
 ## [1.3.0] - 2026-12-13
 
+The pack's own two mods, the quest book in twelve languages, guns, two new dimensions and more new mods and chapters,
+shader packs that come with Iris, and server updates that go in at the next start instead of stopping the server.
+
 ### For players
 
 - The pack has two mods of its own, CosmioCraft and CosmioCraft server tools (on the server only). CosmioCraft
