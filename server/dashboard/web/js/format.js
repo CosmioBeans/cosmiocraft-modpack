@@ -91,6 +91,13 @@ export function bytes(n) {
     v /= 1024;
     i++;
   }
+  if (i === 0) {
+    // English and Japanese write the short unit for bytes as "byte" ("189 byte"): the narrow "B", spaced like the
+    // larger units ("322 kB"), reads as the others do.
+    const parts = intl('NumberFormat', { style: 'unit', unit: 'byte', unitDisplay: 'narrow' }).formatToParts(v);
+    if (parts.some((p) => p.type === 'literal')) return parts.map((p) => p.value).join('');
+    return parts.map((p) => (p.type === 'unit' ? `\u00a0${p.value}` : p.value)).join('').trim();
+  }
   return intl('NumberFormat', {
     style: 'unit',
     unit: units[i],
