@@ -45,6 +45,7 @@ ask_yes_no() {
       '') [ "$2" = y ]; return ;;
       y|yes) return 0 ;;
       n|no) return 1 ;;
+      *) warn "Answer y or n (Enter: $2)." ;;
     esac
   done
 }

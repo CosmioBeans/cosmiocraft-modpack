@@ -510,7 +510,7 @@ final class Update {
                 case "n", "no" -> {
                     return false;
                 }
-                default -> { }
+                default -> warn("Answer y or n (Enter: " + (yesByDefault ? "y" : "n") + ").");
             }
         }
     }

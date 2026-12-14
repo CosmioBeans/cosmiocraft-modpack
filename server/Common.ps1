@@ -56,6 +56,7 @@ function Read-YesNo([string]$Question, [bool]$Default) {
         if ($answer -eq '') { return $Default }
         if ($answer -eq 'y' -or $answer -eq 'yes') { return $true }
         if ($answer -eq 'n' -or $answer -eq 'no') { return $false }
+        Write-Warn "Answer y or n (Enter: $(if ($Default) { 'y' } else { 'n' }))."
     }
 }
 
