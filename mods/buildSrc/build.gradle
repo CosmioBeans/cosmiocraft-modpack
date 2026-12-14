@@ -20,7 +20,6 @@ java {
 
 dependencies {
     implementation "net.neoforged.moddev:net.neoforged.moddev.gradle.plugin:${rootProperties.moddev_version}"
-    implementation "com.modrinth.minotaur:com.modrinth.minotaur.gradle.plugin:${rootProperties.minotaur_version}"
     implementation "com.google.code.gson:gson:${rootProperties.gson_version}"
 }
 

@@ -7,7 +7,6 @@ import cosmiocraft.build.CheckLanguageFiles
 plugins {
     id 'java-library'
     id 'net.neoforged.moddev'
-    id 'com.modrinth.minotaur'
 }
 
 String modId = project.property('mod_id')
@@ -163,7 +162,7 @@ tasks.named('test', Test) {
 
 // neoforge.mods.toml and other templates in src/main/templates, with ${...} replaced by these properties.
 def templateProperties = [
-        'mod_id', 'mod_name', 'mod_version', 'mod_description', 'mod_license', 'mod_authors',
+        'mod_id', 'mod_name', 'mod_version', 'mod_description', 'mod_license', 'mod_authors', 'mod_url',
         'minecraft_version', 'minecraft_version_range', 'neo_version', 'neo_version_range', 'loader_version_range',
         'ftb_library_version', 'ftb_teams_version', 'ftb_quests_version', 'architectury_version',
         'chunky_version', 'voicechat_version', 'voicechat_api_version',
@@ -219,32 +218,4 @@ def checkClientIsolation = tasks.register('checkClientIsolation', CheckClientIso
 
 tasks.named('check') {
     dependsOn checkLanguageFiles, checkClientIsolation
-}
-
-// Publishing to Modrinth: CI runs the modrinth task with MODRINTH_TOKEN and MODRINTH_PROJECT_ID set. With
-// MODRINTH_DEBUG=true it prints what it would upload instead of uploading.
-String changelogHeading = "## ${project.version}"
-String changelogPath = "${project.name}/CHANGELOG.md"
-def changelogText = providers.fileContents(project.layout.projectDirectory.file('CHANGELOG.md')).asText.map { String raw ->
-    String text = raw.replace('\r\n', '\n')
-    int start = text.indexOf(changelogHeading + '\n')
-    if (start < 0) {
-        throw new GradleException("${changelogPath} has no section '${changelogHeading}'")
-    }
-    int bodyStart = start + changelogHeading.length() + 1
-    int next = text.indexOf('\n## ', bodyStart)
-    return (next < 0 ? text.substring(bodyStart) : text.substring(bodyStart, next)).trim()
-}
-
-modrinth {
-    token = providers.environmentVariable('MODRINTH_TOKEN')
-    projectId = providers.environmentVariable('MODRINTH_PROJECT_ID')
-    versionNumber = project.version.toString()
-    versionName = "${project.property('mod_name')} ${project.version}"
-    versionType = 'release'
-    uploadFile = tasks.named('jar')
-    gameVersions = [project.property('minecraft_version') as String]
-    loaders = ['neoforge']
-    changelog = changelogText
-    debugMode = providers.environmentVariable('MODRINTH_DEBUG').map { it == 'true' }.orElse(false)
 }
