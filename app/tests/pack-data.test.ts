@@ -200,6 +200,11 @@ describe('the pack data', () => {
     const odd = readMods(mod({ about: 42, page: 'http://example.com' })).mods[0];
     expect(odd?.about.en).toBe('');
     expect(odd?.page).toBe('');
+    // Only the mod sites: the app opens nothing else.
+    expect(readMods(mod({ page: 'https://example.com/mod' })).mods[0]?.page).toBe('');
+    expect(readMods(mod({ page: 'https://github.com/a/b' })).mods[0]?.page).toBe(
+      'https://github.com/a/b',
+    );
   });
 
   it("has a line or a library mark for every mod in the pack's own list", () => {

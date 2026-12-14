@@ -6,7 +6,8 @@
 // 'api.mclo.gs' in http.ts's ALLOWED_HOSTS and 'https://mclo.gs/' in shared/app.ts's links.
 import { join } from 'node:path';
 import { readHeadAndTail } from './crashes.ts';
-import { findPlayerNames, redact } from './redact.ts';
+import { findPlayerNames, findPlayerUuids, redact } from './redact.ts';
+import { findSignedIn, NONE_SIGNED_IN, type SignedIn } from './signed-in.ts';
 import type { Http } from '../http.ts';
 
 export const UPLOAD_URL = 'https://api.mclo.gs/1/log';
@@ -49,10 +50,20 @@ export interface CleanedLog {
 /**
  * Takes out what a log shouldn't show strangers: sign-in tokens, session and account ids, the --accessToken and
  * --uuid arguments, player names (the signed-in ones everywhere, others in chat lines), the user's name in folder
- * paths, IP addresses and the servers' host names.
+ * paths, IP addresses and the servers' host names. signedIn: accounts known from the game's other logs, for a log
+ * without a sign-in line of its own.
  */
-export function cleanLog(text: string, homeDir: string): string {
-  return redact(text, { homeDir, userNames: findPlayerNames(text) })
+export function cleanLog(
+  text: string,
+  homeDir: string,
+  signedIn: SignedIn = NONE_SIGNED_IN,
+): string {
+  const others = chatNames(text);
+  const cleaned = redact(text, {
+    homeDir,
+    userNames: [...findPlayerNames(text), ...signedIn.names],
+    userUuids: [...findPlayerUuids(text), ...signedIn.uuids],
+  })
     .replace(CONNECTING, `$1${ADDRESS}$2`)
     .replace(VOICE_SERVER, `$1${ADDRESS}`)
     .replace(SERVER_FLAGS, `$1${ADDRESS}`)
@@ -60,14 +71,41 @@ export function cleanLog(text: string, homeDir: string): string {
     .replace(IPV4, ADDRESS)
     .replace(CHAT_NAME, `$1${PLAYER}$2`)
     .replace(CHAT_EVENT, `$1${PLAYER}$2`);
+  return hideInChat(cleaned, others);
+}
+
+/** The other players the chat lines name: who talked, joined, left or died. */
+function chatNames(text: string): Set<string> {
+  const names = new Set<string>();
+  for (const pattern of [CHAT_NAME, CHAT_EVENT]) {
+    for (const match of text.matchAll(pattern)) {
+      const name = /[A-Za-z0-9_]{3,16}/.exec(match[0].slice(match[1]?.length ?? 0))?.[0];
+      if (name !== undefined) names.add(name);
+    }
+  }
+  return names;
+}
+
+/**
+ * Those names in every chat line, whatever its form ("Teleported Name to Other", a mod's message), not only the forms
+ * the patterns know. Outside chat lines a name may also be a word a mod logs, so it stays there.
+ */
+function hideInChat(text: string, names: Set<string>): string {
+  if (names.size === 0) return text;
+  // Minecraft names are letters, digits and underscores only: nothing to escape.
+  const name = new RegExp(`(<[a-z-]+>)|(?<![\\w])(?:${[...names].join('|')})(?![\\w])`, 'gi');
+  return text.replace(/^.*\[CHAT\].*$/gm, (line) =>
+    line.replace(name, (_found, marker?: string) => marker ?? PLAYER),
+  );
 }
 
 /** The game's latest.log, cleaned and cut to what mclo.gs keeps; null when the game folder has none. */
 export async function readCleanLog(gameDir: string, homeDir: string): Promise<CleanedLog | null> {
   const read = await readHeadAndTail(join(gameDir, 'logs', 'latest.log'), HEAD_BYTES, TAIL_BYTES);
   if (read === null) return null;
+  const signedIn = await findSignedIn(gameDir);
   // A log ends with a line break, which starts no line of its own.
-  let lines = cleanLog(read.text, homeDir)
+  let lines = cleanLog(read.text, homeDir, signedIn)
     .replace(/\r?\n$/, '')
     .split('\n');
   let cut = read.leftOut > 0;

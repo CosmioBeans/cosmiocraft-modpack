@@ -16,6 +16,7 @@ import { fetchPackReleaseBefore } from '../pack/releases.ts';
 import type { PackSource } from '../pack/source.ts';
 import { RequestError } from '../request-error.ts';
 import type { SettingsStore } from '../settings.ts';
+import { isModPage } from '../../shared/app.ts';
 import type { Handlers } from '../../shared/ipc.ts';
 import type { GuideGroup, GuideMod, GuideState, ReleaseTrouble } from '../../shared/types.ts';
 
@@ -149,7 +150,7 @@ export function guideHandlers(parts: GuideParts): GuideHandlers {
     'guide:open-page': async (slug) => {
       if (typeof slug !== 'string') throw new RequestError('Not a mod');
       const mod = shown === null ? undefined : playerMods(shown).find((m) => m.slug === slug);
-      if (mod === undefined || mod.page === '') {
+      if (mod === undefined || !isModPage(mod.page)) {
         throw new RequestError(`No page for ${JSON.stringify(slug)}`);
       }
       await parts.openLink(mod.page);

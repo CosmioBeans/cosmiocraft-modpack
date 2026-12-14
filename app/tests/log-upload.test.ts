@@ -1,6 +1,7 @@
 // Help's log upload: what the cleaner takes out, and what is sent to mclo.gs.
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, utimes, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { gzipSync } from 'node:zlib';
 import { describe, expect, it, vi } from 'vitest';
 import { fakeHttp, tempFolder } from './helpers.ts';
 import {
@@ -54,6 +55,32 @@ describe('cleaning a log', () => {
     expect(clean).toContain(`voice chat server: '${ADDRESS}`);
   });
 
+  it('takes out the names the chat lines show, in every chat line', () => {
+    const chat = cleanLog(
+      [
+        '[System] [CHAT] Alex_99 joined the game',
+        '[System] [CHAT] Teleported Alex_99 to Steve_42',
+        '[System] [CHAT] <Alex_99 @Builders> hello',
+        '[main/INFO]: Alex_99 is a word outside chat lines',
+      ].join('\n'),
+      HOME,
+      { names: ['Steve_42'], uuids: [] },
+    );
+    expect(chat).toBe(
+      [
+        '[System] [CHAT] <player> joined the game',
+        '[System] [CHAT] Teleported <player> to <player>',
+        '[System] [CHAT] <<player> @Builders> hello',
+        '[main/INFO]: Alex_99 is a word outside chat lines',
+      ].join('\n'),
+    );
+  });
+
+  it('takes out account ids given as uuid values', () => {
+    const id = '01234567-89ab-cdef-0123-456789abcdef';
+    expect(cleanLog(`Got state for Alex_99: {uuid=${id}, name=Alex_99}`, HOME)).not.toContain(id);
+  });
+
   it('keeps versions and times', () => {
     expect(clean).toContain('version 21.1.267, for MC 1.21.1');
     expect(clean).toContain('Mod version 1.2.3 and time 11:00:00.000 stay');
@@ -73,6 +100,36 @@ describe('reading the log to send', () => {
     expect(read?.lines).toBeLessThanOrEqual(MAX_LINES);
     expect(read?.text.startsWith('Setting user: <player>\nline 1\n')).toBe(true);
     expect(read?.text.endsWith(`line ${MAX_LINES + 499}`)).toBe(true);
+  });
+
+  it('hides the account a log without its own sign-in line shows, from debug.log and the rolled log', async () => {
+    const id = '0123456789abcdef0123456789abcdef';
+    const dashed = '01234567-89ab-cdef-0123-456789abcdef';
+    for (const where of ['debug.log', '2026-12-13-1.log.gz']) {
+      const game = await tempFolder();
+      const logs = join(game, 'logs');
+      await mkdir(logs);
+      const start = `ModLauncher running: args [--username, Steve_42, --uuid, ${id}]\nSetting user: Steve_42\n`;
+      await writeFile(join(logs, where), where.endsWith('.gz') ? gzipSync(start) : start);
+      if (where.endsWith('.gz')) {
+        // An older rolled log is not the one read.
+        await writeFile(join(logs, '2026-12-12-1.log.gz'), gzipSync('Setting user: Other_1\n'));
+        await utimes(
+          join(logs, '2026-12-12-1.log.gz'),
+          new Date(2026, 11, 12),
+          new Date(2026, 11, 12),
+        );
+      }
+      // Begun at midnight: no sign-in line of its own.
+      await writeFile(
+        join(logs, 'latest.log'),
+        `[00:00:19] [Render thread/INFO]: [System] [CHAT] Teleported Steve_42 to the spawn\n[00:01:00] id ${dashed} and ${id}\n`,
+      );
+      const read = await readCleanLog(game, HOME);
+      expect(read?.text, where).not.toMatch(/Steve_42|0123456789abcdef|01234567-89ab/);
+      expect(read?.text, where).toContain('Teleported <player> to the spawn');
+      expect(read?.text, where).toContain('id <player-uuid> and <player-uuid>');
+    }
   });
 
   it('counts the lines of a log that ends with a line break', async () => {

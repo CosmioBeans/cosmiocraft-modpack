@@ -21,7 +21,7 @@ import {
   SnbtError,
   type QuestBookInfo,
 } from './quests.ts';
-import { PACK_NAME } from '../../shared/app.ts';
+import { isModPage, PACK_NAME } from '../../shared/app.ts';
 
 export type PackDataProblem =
   /** A file isn't in the release or the folder. */
@@ -410,7 +410,8 @@ export function readMods(content: string): ModsManifest {
       status: readStatus(item.status),
       requires,
       notes,
-      page: URL.canParse(page) && new URL(page).protocol === 'https:' ? page : '',
+      // A page elsewhere than the mod sites isn't shown: the app opens only those.
+      page: isModPage(page) ? page : '',
       about: { en: optionalText(item.about).trim(), es: optionalText(item.about_es).trim() },
       // Releases before "library" was in mods.json say so in the notes.
       library: typeof item.library === 'boolean' ? item.library : /^library\b/i.test(notes.trim()),

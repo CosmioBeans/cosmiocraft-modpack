@@ -16,7 +16,8 @@ import {
   type LastGame,
   type ReadText,
 } from './crashes.ts';
-import { findPlayerNames, redact, type RedactOptions } from './redact.ts';
+import { findPlayerNames, findPlayerUuids, redact, type RedactOptions } from './redact.ts';
+import { findSignedIn, NONE_SIGNED_IN } from './signed-in.ts';
 
 export interface ReportAbout {
   appVersion: string;
@@ -131,11 +132,19 @@ export async function gatherReport(request: ReportRequest): Promise<ReportFile[]
     );
   }
 
+  // The report reads the end of debug.log, and latest.log may have begun at midnight: the starts of the game's logs
+  // name who signed in.
+  const signedIn = gameDir === null ? NONE_SIGNED_IN : await findSignedIn(gameDir);
   const options: RedactOptions = {
     homeDir: request.homeDir,
     userName: request.userName,
-    userNames: [...new Set(read.flatMap((file) => findPlayerNames(file.text)))],
+    userNames: [
+      ...new Set([...read.flatMap((file) => findPlayerNames(file.text)), ...signedIn.names]),
+    ],
     userUuid: request.userUuid,
+    userUuids: [
+      ...new Set([...read.flatMap((file) => findPlayerUuids(file.text)), ...signedIn.uuids]),
+    ],
   };
   const utf8 = new TextEncoder();
   const about = aboutText(request, game, packVersion, contents);

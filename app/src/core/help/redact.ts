@@ -24,6 +24,8 @@ export interface RedactOptions {
   userNames?: readonly string[] | undefined;
   /** The player's Minecraft account id, with or without dashes. */
   userUuid?: string | undefined;
+  /** More account ids to take out: every account the logs show signing in. */
+  userUuids?: readonly string[] | undefined;
 }
 
 // From the earlier app (Redact.cs): launcher arguments that carry the sign-in, in a command line
@@ -52,6 +54,10 @@ const NAMING_VARIABLES =
   /^(\s*(?:USERNAME|USER|LOGNAME|USERDOMAIN|USERDOMAIN_ROAMINGPROFILE|COMPUTERNAME|HOSTNAME|LOGONSERVER)\s*=\s*)\S.*$/gim;
 const USER_NAME_PROPERTY = /(\buser\.name\s*[=:]\s*)\S+/gi;
 
+// An id given as a uuid value, as Simple Voice Chat's player states show them ("uuid=..."): any player's account id.
+const UUID_VALUE =
+  /(\buuid["']?\s*[=:]\s*["']?)[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?![0-9a-f])/gi;
+
 /** Hides sign-in tokens and account ids only. Ported from the earlier app's Redact.Secrets, and extended. */
 export function redactSecrets(text: string): string {
   return text
@@ -76,8 +82,11 @@ export function redact(text: string, options: RedactOptions = {}): string {
     .replace(USER_NAME_PROPERTY, `$1${MARKERS.user}`);
 
   // The player last, so a player named like the computer's user doesn't change how paths read.
-  const uuid = uuidPattern(options.userUuid);
-  if (uuid !== null) result = result.replace(uuid, MARKERS.playerUuid);
+  for (const id of [options.userUuid, ...(options.userUuids ?? [])]) {
+    const uuid = uuidPattern(id);
+    if (uuid !== null) result = result.replace(uuid, MARKERS.playerUuid);
+  }
+  result = result.replace(UUID_VALUE, `$1${MARKERS.hidden}`);
   for (const name of [options.userName, ...(options.userNames ?? [])]) {
     const player = wordPattern(name);
     // A marker already in the text stays as it is, even when the name is one of its words.
@@ -103,6 +112,20 @@ export function findPlayerNames(text: string): string[] {
     if (name !== undefined) names.add(name);
   }
   return [...names];
+}
+
+// The account id in the launcher's arguments, with or without dashes.
+const SIGNED_IN_UUID =
+  /--uuid["']?[\s,=:"']+([0-9a-f]{8}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{12})(?![0-9a-f])/gi;
+
+/** The account ids a text shows signing in: the launcher's --uuid argument. */
+export function findPlayerUuids(text: string): string[] {
+  const ids = new Set<string>();
+  for (const match of text.matchAll(SIGNED_IN_UUID)) {
+    const id = match[1];
+    if (id !== undefined) ids.add(id.replace(/-/g, '').toLowerCase());
+  }
+  return [...ids];
 }
 
 /**

@@ -8,6 +8,12 @@ Versions of the CosmioCraft app (tags `app-vX.Y.Z`). The pack's own versions are
 - Electron 45.7.0, with Chromium's security fixes.
 - The installed app has THIRD-PARTY-NOTICES.txt in its resources folder: the licenses of the packages it bundles
   (React and the three typefaces), which the build lists from what it actually bundles.
+- Help's log upload and problem report hide the signed-in account in every case: its name and account id come from
+  the starts of latest.log, debug.log and the log rolled at midnight, so a log begun after midnight, which has no
+  sign-in line of its own, is cleaned too. The account id was never hidden before. Ids given as uuid values (Simple
+  Voice Chat's player lines) are hidden, and a player named in a chat line is hidden in every chat line, such as
+  "Teleported Name to Other", not only in chat messages and join lines.
+- The Guide links only to mod pages on Modrinth, GitHub and CurseForge.
 
 ## [0.5.0] - 2026-12-13
 

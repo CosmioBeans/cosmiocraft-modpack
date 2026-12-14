@@ -27,6 +27,17 @@ const LINK_PREFIXES = [
   ...Object.values(DRIVER_PAGES),
 ];
 
+/** Where the pack's mods have their pages: the Guide links to them (pack/data.ts, service/guide.ts). */
+const MOD_PAGE_PREFIXES = [
+  'https://modrinth.com/',
+  'https://github.com/',
+  'https://www.curseforge.com/',
+];
+
+export function isModPage(url: string): boolean {
+  return MOD_PAGE_PREFIXES.some((prefix) => url.startsWith(prefix)) && URL.canParse(url);
+}
+
 export function isAllowedLink(url: string): boolean {
   return LINK_PREFIXES.some((prefix) => url.startsWith(prefix)) && URL.canParse(url);
 }
