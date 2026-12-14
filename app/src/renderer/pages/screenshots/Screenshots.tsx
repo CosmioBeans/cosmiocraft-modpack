@@ -207,9 +207,9 @@ function thumbnailKey(shot: Screenshot): string {
 }
 
 function queueThumbnail(shot: Screenshot, done: (url: string | null) => void): () => void {
-  let cancelled = false;
+  let canceled = false;
   const run = () => {
-    if (cancelled) {
+    if (canceled) {
       next();
       return;
     }
@@ -218,7 +218,7 @@ function queueThumbnail(shot: Screenshot, done: (url: string | null) => void): (
       .catch(() => null)
       .then((url) => {
         thumbnails.set(thumbnailKey(shot), url);
-        if (!cancelled) done(url);
+        if (!canceled) done(url);
       })
       .finally(() => {
         making--;
@@ -228,7 +228,7 @@ function queueThumbnail(shot: Screenshot, done: (url: string | null) => void): (
   if (making < AT_ONCE) run();
   else waiting.push(run);
   return () => {
-    cancelled = true;
+    canceled = true;
   };
 }
 

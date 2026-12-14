@@ -174,7 +174,7 @@ export const en = {
     closed: 'after closing normally',
   },
 
-  /** Keys and mouse buttons, as the keys are labelled and the game's Controls screen names them. */
+  /** Keys and mouse buttons, as the keys are labeled and the game's Controls screen names them. */
   keyNames: {
     notSet: 'Not set',
     words: {

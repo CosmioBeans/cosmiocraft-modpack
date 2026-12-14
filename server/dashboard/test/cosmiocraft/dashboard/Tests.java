@@ -75,7 +75,7 @@ public final class Tests {
             test("neoforge tps answers", Tests::ticks);
             test("A world backup is a tar.gz with a checksum, and old ones go", () -> backups(root.resolve("backup")));
             test("level.dat: name, seed, spawn, game rules and version", WorldTests::level);
-            test("Backups are labelled with their world, without unpacking", () -> WorldTests.labels(root.resolve("labels")));
+            test("Backups are labeled with their world, without unpacking", () -> WorldTests.labels(root.resolve("labels")));
             test("Backups marked to keep outlast pruning", () -> WorldTests.keep(root.resolve("keep")));
             test("A restore backs up first, and changes nothing when it fails", () -> WorldTests.restore(root.resolve("restore")));
             test("A new world, the biomes around its spawn, and another seed", () -> WorldTests.newWorld(root.resolve("new-world")));

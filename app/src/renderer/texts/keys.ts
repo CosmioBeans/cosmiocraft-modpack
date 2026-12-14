@@ -93,7 +93,7 @@ export function keyName(code: string, language: Language, layout?: KeyboardLayou
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
-/** NeoForge's modifier ("ALT", "CONTROL", "SHIFT") as the key is labelled in a language, or null for none. */
+/** NeoForge's modifier ("ALT", "CONTROL", "SHIFT") as the key is labeled in a language, or null for none. */
 export function modifierName(modifier: string, language: Language): string | null {
   const names = TEXTS[language].keyNames.modifiers;
   switch (modifier.toUpperCase()) {

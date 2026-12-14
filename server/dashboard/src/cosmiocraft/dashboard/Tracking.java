@@ -14,7 +14,7 @@ import java.util.regex.Pattern;
  * list the ten of each that took longest on average, as "type - dimension [x, y, z]: time".
  *
  * <p>NeoForge times them in nanoseconds but labels the numbers one unit too large: a time of 1000 ns or more is
- * divided by 1000 and labelled "ms" (it is microseconds), a smaller one is left as it is and labelled "μs" (it is
+ * divided by 1000 and labeled "ms" (it is microseconds), a smaller one is left as it is and labeled "μs" (it is
  * nanoseconds). The times here are in microseconds.
  */
 public final class Tracking {

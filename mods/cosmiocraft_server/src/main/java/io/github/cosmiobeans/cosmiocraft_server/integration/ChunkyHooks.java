@@ -12,7 +12,7 @@ import org.slf4j.Logger;
  * its API while the server starts and drops it when the server stops.
  *
  * <p>Chunky 1.4.23's API is older than Chunky's current source: it has no start event, and its complete event carries
- * only the world. That event comes whenever a task ends, finished, paused or cancelled alike; the progress event's
+ * only the world. That event comes whenever a task ends, finished, paused or canceled alike; the progress event's
  * {@code complete()} tells a finished task apart, so only the progress event is used.
  */
 public final class ChunkyHooks {

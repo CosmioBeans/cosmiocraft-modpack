@@ -385,7 +385,7 @@
       ],
       "license": "LicenseRef-All-Rights-Reserved",
       "page": "https://modrinth.com/mod/biomes-o-plenty",
-      "notes": "Biome overhaul (the only biome mod in the pack). Beta-labelled builds for 1.21.1.",
+      "notes": "Biome overhaul (the only biome mod in the pack). Beta-labeled builds for 1.21.1.",
       "about": "Dozens of new biomes, in the Nether too.",
       "about_es": "Decenas de biomas nuevos, también en el Nether."
     },
@@ -1628,7 +1628,7 @@
       "requires": [],
       "license": "GPL-3.0-only",
       "page": "https://modrinth.com/mod/sound-physics-remastered",
-      "notes": "Realistic reverb/occlusion; integrates with Simple Voice Chat. NeoForge 1.21.1 builds are beta-labelled.",
+      "notes": "Realistic reverb/occlusion; integrates with Simple Voice Chat. NeoForge 1.21.1 builds are beta-labeled.",
       "about": "Realistic echo, and sounds muffled by walls and caves.",
       "about_es": "Eco realista y sonidos amortiguados por paredes y cuevas."
     },

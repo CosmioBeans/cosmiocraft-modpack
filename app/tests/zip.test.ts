@@ -69,7 +69,7 @@ function asZip64(bytes: Uint8Array): Uint8Array {
 }
 
 describe('entry names', () => {
-  it('are normalised, and refused when they could leave the folder', () => {
+  it('are normalized, and refused when they could leave the folder', () => {
     expect(safeEntryName('./bin//java')).toBe('bin/java');
     expect(safeEntryName('jdk\\bin\\java.exe')).toBe('jdk/bin/java.exe');
     expect(safeEntryName('folder/')).toBe('folder');

@@ -239,7 +239,7 @@ public final class Players {
         }
     }
 
-    /** The game's statistics for one player: play time, deaths, mobs killed, distance travelled. */
+    /** The game's statistics for one player: play time, deaths, mobs killed, distance traveled. */
     Map<String, Object> stats(String uuid) {
         Path file = world.get().resolve("stats").resolve(uuid + ".json");
         Map<String, Object> out = new LinkedHashMap<>();

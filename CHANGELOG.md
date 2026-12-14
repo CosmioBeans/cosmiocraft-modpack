@@ -50,7 +50,7 @@ every stop and restart counts down in each player's language.
   service it also stops and removes what the installer made outside the folder: the services and their socket, the
   start step, the polkit rule, the commands in `/usr/local/sbin`, and, after asking, the account the installer made.
   A service, command or account that was there before the install stays. The installer now records what it made in
-  `/var/lib/cosmiocraft/<service>.installed`; older installs are recognised by the installer's own files.
+  `/var/lib/cosmiocraft/<service>.installed`; older installs are recognized by the installer's own files.
 - `start.sh` and `start.bat` start the game with the Java the updater checked (named in `cosmiocraft/java.txt`)
   rather than the first one on the system's PATH, which may be older than the server needs.
 - The installer's lock holds its process id like the updater's, so a lock left by an install that was stopped
@@ -166,7 +166,7 @@ shader packs that come with Iris, and server updates that go in at the next star
   attachments on Alt+C and the stock strike on a side mouse button. Pick Up Notifier's list starts higher, above
   the ammo count TaCZ shows in the bottom-right corner.
 - Releases carry the pack's crash rules (`pack/crash-rules.json`, from `pack/crash-rules.toml`), which the
-  CosmioCraft app's Help page uses to recognise known crashes and offer their fix.
+  CosmioCraft app's Help page uses to recognize known crashes and offer their fix.
 - Releases can carry shader packs, which come with Iris on Extras & graphics, and gun packs for Timeless and Classics
   Zero. A release with them needs CosmioCraft app 0.5.0 or later.
 - Colorwheel comes with Iris, so Create's moving machines show with shaders.
@@ -262,7 +262,7 @@ shader packs that come with Iris, and server updates that go in at the next star
   server's settings turn off block damage by TaCZ's explosive ammo and bullets, fire from its ammo, and block damage
   by LR Tactical's grenades.
 - The dashboard has a World page in place of Backups: the world's name, seed, spawn, version, difficulty and size by
-  dimension, and its game rules, changed ones first. Backups are labelled by world, a keep mark protects one from
+  dimension, and its game rules, changed ones first. Backups are labeled by world, a keep mark protects one from
   pruning, and a backup of this world restores while no one is online, after the current world is backed up. A new
   world (same seed by default) is checked for snowy, icy, savanna and beach biomes at spawn before it is kept.
   Chunky pregeneration runs per dimension from the page.
@@ -302,7 +302,7 @@ same as in 1.2.0.
 
 ### For servers
 
-- The dashboard's sign-in page is one centred column, as wide as the name and password need, on wide and narrow
+- The dashboard's sign-in page is one centered column, as wide as the name and password need, on wide and narrow
   windows alike.
 
 ## [1.2.0] - 2026-12-08

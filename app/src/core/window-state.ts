@@ -76,7 +76,7 @@ function overlap(a: Rect, b: Rect): { width: number; height: number } {
 
 /**
  * Where to open the window: the saved place, made to fit the screen its top edge is on, or null (the default size,
- * centred) when no screen shows enough of its top edge to grab it.
+ * centered) when no screen shows enough of its top edge to grab it.
  */
 export function placeWindow(
   bounds: Rect | null,

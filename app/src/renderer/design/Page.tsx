@@ -16,7 +16,7 @@ interface PageProps {
 }
 
 /**
- * A page: its title in the display face, then its sections. Every page has the same column, centred in the area
+ * A page: its title in the display face, then its sections. Every page has the same column, centered in the area
  * beside the sidebar (Shell), so the title stays in one place from page to page.
  */
 export function Page({ title, aside, fit = false, children }: PageProps) {

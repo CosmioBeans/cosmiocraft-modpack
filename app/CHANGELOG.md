@@ -29,7 +29,7 @@ Versions of the CosmioCraft app (tags `app-vX.Y.Z`). The pack's own versions are
 - Help's Check and repair compares every mod file with the release's pinned list and names the missing, changed,
   switched-off and added files, and a NeoForge other than the pack's. The repair moves added files to a backup folder.
   Every install runs the same check.
-- Help recognises known crashes from the pack's crash rules and offers the fix with an undo: move a hand-added jar
+- Help recognizes known crashes from the pack's crash rules and offers the fix with an undo: move a hand-added jar
   such as OptiFine to a backup folder, restore the pack's files, give the game more memory, or turn shaders off.
   After a crash or a game that stopped without closing, a line says where the game was.
 - Help can upload the cleaned game log to mclo.gs after showing it, and shows how long the game took to start.
@@ -66,7 +66,7 @@ Versions of the CosmioCraft app (tags `app-vX.Y.Z`). The pack's own versions are
   pack updates.
 - Controls: every key has a line on what it does under its name (in Spanish when the app is), and the search finds
   keys by it. Pack guide: a library names the mods that need it.
-- Every page has one column, centred beside the sidebar, so the title stays in place from page to page. On Home the
+- Every page has one column, centered beside the sidebar, so the title stays in place from page to page. On Home the
   server panel sits beside the pack, at the column's right edge.
 - The labels in a row of options sit in the middle of their box whether the green square shows or not, and the
   search fields in Controls and the Pack guide are wide enough for their hints.

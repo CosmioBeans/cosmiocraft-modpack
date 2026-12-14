@@ -211,7 +211,7 @@ function NotReady({
   );
 }
 
-/** A recorded key and modifier; a null key when recording was cancelled. */
+/** A recorded key and modifier; a null key when recording was canceled. */
 type OnRecorded = (name: string, key: string | null, modifier: string) => void;
 
 interface KeyListProps {
@@ -238,7 +238,7 @@ function KeyList({ rows, busy, recording, onRecord, onRecorded, onUsePackKey }: 
   }, [rows]);
 
   const shown = useMemo(() => {
-    const words = normalise(deferredQuery);
+    const words = normalize(deferredQuery);
     return rows.filter(
       (row) =>
         (group === null || row.group === group) &&
@@ -581,12 +581,12 @@ function About({ row, language }: { row: KeyRowView; language: Language }) {
   );
 }
 
-const normalise = (text: string) => text.toLowerCase().replaceAll(/\s+/g, ' ').trim();
+const normalize = (text: string) => text.toLowerCase().replaceAll(/\s+/g, ' ').trim();
 
 /** Everything a search can match on one row: its words, and its key as written ("alt+j"). */
 function searchText(row: KeyRowView, language: Language, layout: KeyboardLayout | undefined) {
   const binding = row.current ?? row.pack;
-  return normalise(
+  return normalize(
     [
       row.label,
       aboutLine(row, language).text,

@@ -17,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * The configuration phase, where NeoForge refuses clients. Wraps NeoForge's two negotiation calls so the refusal
- * inside them can be recognised (see ServerCommonPacketListenerImplMixin); both still run unchanged. Adds the
+ * inside them can be recognized (see ServerCommonPacketListenerImplMixin); both still run unchanged. Adds the
  * hold check before the configuration starts.
  */
 @Mixin(ServerConfigurationPacketListenerImpl.class)

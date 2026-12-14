@@ -84,7 +84,7 @@ export function Guide() {
 }
 
 /** Lowercase, without accents, so "cafe" finds "café". */
-function normalise(text: string): string {
+function normalize(text: string): string {
   return text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
 }
 
@@ -103,12 +103,12 @@ function ModList({
   const deferred = useDeferredValue(query);
 
   const shown = useMemo(() => {
-    const words = normalise(deferred);
+    const words = normalize(deferred);
     return mods.filter(
       (mod) =>
         (libraries || !mod.library) &&
         (words === '' ||
-          normalise(
+          normalize(
             `${mod.name} ${mod.about.en} ${mod.about.es} ${mod.neededBy.join(' ')}`,
           ).includes(words)),
     );
@@ -267,7 +267,7 @@ function taskLine(t: Texts, task: GuideQuestTask): string {
 
 /** The words a search can find in a quest: its title, texts and tasks, in English as the book is. */
 function questText(t: Texts, quest: GuideQuest): string {
-  return normalise(
+  return normalize(
     [
       quest.title,
       quest.subtitle,
@@ -290,12 +290,12 @@ function ChapterList({ groups, version }: { groups: GuideGroup[]; version: strin
 
   // While searching, each chapter shows the quests that match: all of them when its own title does.
   const found = useMemo(() => {
-    const words = normalise(deferred);
+    const words = normalize(deferred);
     if (words === '') return null;
     const shown = new Map<string, GuideQuest[]>();
     for (const group of groups) {
       for (const chapter of group.chapters) {
-        const titleMatches = normalise(`${chapter.title} ${chapter.subtitle}`).includes(words);
+        const titleMatches = normalize(`${chapter.title} ${chapter.subtitle}`).includes(words);
         const matches = titleMatches
           ? chapter.quests
           : chapter.quests.filter((quest) => questText(t, quest).includes(words));

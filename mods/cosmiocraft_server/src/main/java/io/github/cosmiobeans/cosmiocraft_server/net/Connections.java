@@ -268,7 +268,7 @@ public final class Connections {
 
     // Called by the configuration mixins
 
-    /** Runs one of NeoForge's two negotiations, marked so its disconnect is recognised. */
+    /** Runs one of NeoForge's two negotiations, marked so its disconnect is recognized. */
     public static <T> T negotiate(Object listener, boolean vanilla,
             Map<ConnectionProtocol, Set<ModdedNetworkQueryComponent>> channels, Supplier<T> call) {
         Negotiation previous = NEGOTIATION.get();
