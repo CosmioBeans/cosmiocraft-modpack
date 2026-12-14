@@ -17,6 +17,14 @@ extraResources:
   - from: out/THIRD-PARTY-NOTICES.txt
     to: THIRD-PARTY-NOTICES.txt
 npmRebuild: false
+# Switches built into the app's own Electron: it can't be run as a plain Node.js (ELECTRON_RUN_AS_NODE), takes no
+# NODE_OPTIONS and no debugger arguments (--inspect), and loads the app only from app.asar. The app uses none of them;
+# off, the installed program can't be used to run other code.
+electronFuses:
+  runAsNode: false
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  onlyLoadAppFromAsar: true
 # Releases are made by .github/workflows/app-release.yml, not by electron-builder.
 publish: null
 

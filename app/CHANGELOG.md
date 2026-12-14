@@ -14,6 +14,8 @@ Versions of the CosmioCraft app (tags `app-vX.Y.Z`). The pack's own versions are
   Voice Chat's player lines) are hidden, and a player named in a chat line is hidden in every chat line, such as
   "Teleported Name to Other", not only in chat messages and join lines.
 - The Guide links only to mod pages on Modrinth, GitHub and CurseForge.
+- The installed app's Electron can't be run as a plain Node.js, takes no NODE_OPTIONS or debugger arguments, and
+  loads the app only from its app.asar (Electron's fuses, set when the installer is built).
 
 ## [0.5.0] - 2026-12-13
 
