@@ -11,7 +11,7 @@
   once; `status` still shows what the mod knows.
 - The countdown covers every stop and restart the dashboard warns of (the new `warning` in `control.json`), not only
   planned restarts: 10 and 5 minutes, 1 minute, 30 and 10 seconds before, the time left at once for a shorter
-  warning, and a line when it is called off. Each notice is a title and a chat line in the player's language.
+  warning, and a line when it is canceled. Each notice is a title and a chat line in the player's language.
 - The status ping's planned restart also covers a restart under way.
 - The hold keeps each address a name tried apart (up to 8 for a name) instead of only the latest. `approve` takes the
   address (`/cosmiocraft approve <name> <address>`) and needs it when the name was held from more than one, so an
@@ -30,6 +30,9 @@
   again, so with the hold on every offline player was held at each start.
 - Files are on the disk before they replace the old ones, a write that was dropped or failed is made again at the next
   flush, and an event line cut short by a full disk no longer joins the next one.
+- The address alert, the operators' hold line and the server log name "an address this name never joined from",
+  as the dashboard does. They said "not seen before", which was false once a refused attempt had come from the
+  address. A stop or restart is "canceled" in every text, as on the dashboard.
 - The new texts are in English and Spanish; the other languages show them in English for now.
 
 ## 0.1.0

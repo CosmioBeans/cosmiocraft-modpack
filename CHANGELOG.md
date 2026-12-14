@@ -5,7 +5,7 @@ it applies to a modpack: a new major version for a change that needs a new world
 new Minecraft version), a minor version for added or removed mods and quests, and a patch version for fixes and
 updated mod versions.
 
-## [Unreleased]
+## [1.4.1] - 2026-12-14
 
 Server commands: operators run the dashboard's work from the game and the server console with `/cosmiocraft`, and
 every stop and restart counts down in each player's language.
@@ -14,7 +14,7 @@ every stop and restart counts down in each player's language.
 
 - Before a stop or a restart, players see a countdown in their own language, as a title and a chat line: 10 and 5
   minutes, 1 minute, 30 and 10 seconds before, and the time left at once when the warning is shorter. A stop or
-  restart that is called off says so. Before, only a planned restart showed titles, and other stops and restarts had
+  restart that is canceled says so. Before, only a planned restart showed titles, and other stops and restarts had
   an English chat line.
 - The app's Help page names a shader crash on a built-in graphics chip only when shaders were on and the game ran on
   that chip. Before, any crash on a computer whose built-in chip was listed (a laptop with a second graphics card
@@ -22,8 +22,12 @@ every stop and restart counts down in each player's language.
 - A hand-added mod counts as the cause of a crash only when the crash names its jar outside the crash report's list
   of every loaded mod. Before, any crash with a hand-added jar in the mods folder read as caused by it.
 - The names of the pack's keys and key groups, and the keys' notes, are in Spanish too, and the app's Controls page
-  shows them when the app is in Spanish, from the app's next version on. Before, only the line on what each key does
-  was in Spanish.
+  shows them when the app is in Spanish, from app 0.6.0 on. Before, only the line on what each key does was in
+  Spanish.
+- The CosmioCraft mod is 0.1.2: a later Veinminer that changes its update check no longer stops the game at start,
+  and on Windows a session file another program holds open for a moment is written again after a short wait instead
+  of failing. A 1.4.0 game updates in the app before it joins a 1.4.1 server, since the server compares the mods both
+  sides need.
 
 ### For servers
 
@@ -35,7 +39,7 @@ every stop and restart counts down in each player's language.
   `/cosmiocraft` alone lists them.
 - The dashboard leaves the countdown to CosmioCraft server tools 0.2.0 and later; with an older mod or none, it keeps
   its English chat warning.
-- A stop or restart called off on the dashboard's page, or by a command, has ended when the answer comes, so the
+- A stop or restart canceled on the dashboard's page, or by a command, has ended when the answer comes, so the
   next start, stop or restart is not refused as one in progress.
 - The dashboard's titles no longer draw "fi" as one letter, as the app's don't.
 - On Windows, the updater and the dashboard work when the server folder or the user name has letters outside the
@@ -71,7 +75,7 @@ every stop and restart counts down in each player's language.
 - The dashboard's buttons, links, text fields and status squares come from the app's own style file, so the two
   match. Its links (Sign out, Cancel, Retry and the rest) use the page's typeface instead of the browser's, and its
   text fields and lists have the app's stronger edge.
-- CosmioCraft server tools 0.2.0.
+- CosmioCraft server tools 0.2.0 and the CosmioCraft mod 0.1.2.
 - The server updater is part of the dashboard's program (`dashboard.jar`): one updater for Linux, macOS and Windows
   in place of two scripts. `update.sh`, `update.bat`, `<service>-update` and the start step find Java and run it,
   with the same options as before, and the files in `cosmiocraft/` keep their form, so an update to this release
@@ -509,6 +513,7 @@ The first public release.
 - An updater that backs up what it replaces, warns players, restarts the server, and undoes an update that doesn't
   start; `--rollback` undoes the last update.
 
+[1.4.1]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.4.1
 [1.4.0]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.4.0
 [1.3.1]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.3.1
 [1.3.0]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.3.0
