@@ -1,0 +1,221 @@
+// The build every CosmioCraft mod shares. A mod's folder holds a gradle.properties with mod_id, mod_name,
+// mod_version, mod_side (server or both) and mod_description; everything else comes from the root gradle.properties.
+
+import cosmiocraft.build.CheckClientIsolation
+import cosmiocraft.build.CheckLanguageFiles
+
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev'
+}
+
+String modId = project.property('mod_id')
+String modSide = project.property('mod_side')
+if (!(modSide in ['server', 'both'])) {
+    throw new GradleException("mod_side in ${project.name}/gradle.properties must be server or both, not ${modSide}")
+}
+if (modId != project.name) {
+    throw new GradleException("The folder ${project.name} must be named after its mod id ${modId}")
+}
+String modPackage = "${project.property('mod_group_id')}.${modId}"
+List<String> languages = (project.property('mod_languages') as String).split(',').toList()
+List<String> spanishCopies = (project.property('mod_spanish_copies') as String).split(',').toList()
+
+group = project.property('mod_group_id')
+version = project.property('mod_version')
+base {
+    archivesName = modId
+}
+
+// Mojang ships Java 21 with Minecraft 1.21.1, so the mods target Java 21.
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(21)
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.compilerArgs.add('-Xlint:deprecation')
+}
+
+// Optional mods come from their authors' own Maven repositories; each repository may serve only its own group.
+repositories {
+    exclusiveContent {
+        forRepository { maven { name = 'FTB'; url = 'https://maven.ftb.dev/releases' } }
+        filter { includeGroup 'dev.ftb.mods' }
+    }
+    exclusiveContent {
+        forRepository { maven { name = 'Architectury'; url = 'https://maven.architectury.dev' } }
+        filter { includeGroup 'dev.architectury' }
+    }
+    exclusiveContent {
+        forRepository { maven { name = 'CodeMC (Chunky)'; url = 'https://repo.codemc.io/repository/maven-public/' } }
+        filter { includeGroup 'org.popcraft' }
+    }
+    exclusiveContent {
+        forRepository { maven { name = 'Henkelmax (Simple Voice Chat)'; url = 'https://maven.maxhenkel.de/repository/public' } }
+        filter { includeGroup 'de.maxhenkel.voicechat' }
+    }
+    mavenCentral()
+}
+
+// GameTests live in their own source set, so they run in development but never ship in the jar.
+sourceSets {
+    gametest {
+        compileClasspath += sourceSets.main.output
+        runtimeClasspath += sourceSets.main.output
+    }
+}
+
+neoForge {
+    enable {
+        version = project.property('neo_version')
+        // -Pbinary_minecraft=true runs the original game classes instead of recompiled ones. Other mods' mixins that
+        // target lambdas (Accessories, for one) only find them there, so runClientPack needs it.
+        disableRecompilation = project.findProperty('binary_minecraft') == 'true'
+    }
+    validateAccessTransformers = true
+
+    parchment {
+        minecraftVersion = project.property('parchment_minecraft_version')
+        mappingsVersion = project.property('parchment_mappings_version')
+    }
+
+    addModdingDependenciesTo(sourceSets.gametest)
+
+    mods {
+        "${modId}" {
+            sourceSet(sourceSets.main)
+            sourceSet(sourceSets.gametest)
+        }
+    }
+
+    runs {
+        // A dedicated server in run/server. It stops at first start until run/server/eula.txt says eula=true.
+        server {
+            server()
+            gameDirectory = project.file('run/server')
+            programArgument('--nogui')
+        }
+        // Starts a GameTest server, runs every GameTest of this mod, and exits; fails if a test fails.
+        gameTestServer {
+            type = 'gameTestServer'
+            gameDirectory = project.file('run/gametest')
+        }
+        if (modSide == 'both') {
+            // A game window with an offline player named Dev; no sign-in.
+            client {
+                client()
+                gameDirectory = project.file('run/client')
+            }
+            // The same game, joining the local test server (scripts/testserver.ps1) as soon as it has loaded.
+            clientJoin {
+                client()
+                gameDirectory = project.file('run/client')
+                programArguments.addAll('--quickPlayMultiplayer', '127.0.0.1:25590')
+            }
+            // The game with the pack's own mods: scripts/fill-pack-client.py fills run/pack-client first (see the
+            // README), so a run with DevSteps can check how the pack looks. Runs with -Pbinary_minecraft=true.
+            clientPack {
+                client()
+                gameDirectory = project.file('run/pack-client')
+                jvmArguments.addAll('-Xms2G', '-Xmx6G')
+                // owo-lib treats a development game as debug and then opens its handshake channel, which a real
+                // server (and a real player's game) leaves off, so the server would refuse this game.
+                jvmArguments.add('-Dowo.debug=false')
+                // The garbage collector: the flags the CosmioCraft app gives the game (the Minecraft Launcher's own
+                // G1 flags), or with -Ppack_gc=zgc generational ZGC, to compare the two.
+                jvmArguments.addAll(project.findProperty('pack_gc') == 'zgc'
+                        ? ['-XX:+UseZGC', '-XX:+ZGenerational']
+                        : ['-XX:+UnlockExperimentalVMOptions', '-XX:+UseG1GC', '-XX:G1NewSizePercent=20',
+                           '-XX:G1ReservePercent=20', '-XX:MaxGCPauseMillis=50', '-XX:G1HeapRegionSize=32M'])
+            }
+        }
+        configureEach {
+            systemProperty('neoforge.enabledGameTestNamespaces', modId)
+            systemProperty('forge.logging.markers', 'REGISTRIES')
+            logLevel = org.slf4j.event.Level.DEBUG
+        }
+    }
+
+    // JUnit tests run inside a loaded game (FML), so they may use Minecraft classes, and with NeoForge's test
+    // framework a temporary server (EphemeralTestServerProvider).
+    unitTest {
+        enable()
+        testedMod = mods."${modId}"
+    }
+}
+
+dependencies {
+    testImplementation platform("org.junit:junit-bom:${project.property('junit_version')}")
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    testImplementation "net.neoforged:testframework:${project.property('neo_version')}"
+}
+
+tasks.named('test', Test) {
+    useJUnitPlatform()
+    testLogging {
+        events 'failed', 'skipped'
+        exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+    }
+}
+
+// neoforge.mods.toml and other templates in src/main/templates, with ${...} replaced by these properties.
+def templateProperties = [
+        'mod_id', 'mod_name', 'mod_version', 'mod_description', 'mod_license', 'mod_authors', 'mod_url',
+        'minecraft_version', 'minecraft_version_range', 'neo_version', 'neo_version_range', 'loader_version_range',
+        'ftb_library_version', 'ftb_teams_version', 'ftb_quests_version', 'architectury_version',
+        'chunky_version', 'voicechat_version', 'voicechat_api_version',
+].collectEntries { [(it): project.property(it) as String] }
+
+def generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {
+    inputs.properties templateProperties
+    expand templateProperties
+    from 'src/main/templates'
+    into layout.buildDirectory.dir('generated/sources/modMetadata')
+}
+sourceSets.main.resources.srcDir(generateModMetadata)
+neoForge.ideSyncTask(generateModMetadata)
+
+// Spanish is written once, as es_es.json, in impersonal Spanish that suits every Spanish locale; the build copies
+// it to the other Spanish game locales. Never add those copies to src/.
+def spanishSource = project.file("src/main/resources/assets/${modId}/lang/es_es.json")
+def copySpanishLanguage = tasks.register('copySpanishLanguage', Copy) {
+    spanishCopies.each { String locale ->
+        from(spanishSource) {
+            into "assets/${modId}/lang"
+            rename { "${locale}.json" }
+        }
+    }
+    into layout.buildDirectory.dir('generated/sources/spanishLanguage')
+}
+sourceSets.main.resources.srcDir(copySpanishLanguage)
+neoForge.ideSyncTask(copySpanishLanguage)
+
+def checkLanguageFiles = tasks.register('checkLanguageFiles', CheckLanguageFiles) {
+    group = 'verification'
+    description = 'Checks the language files against en_us.json; untranslated keys fall back to English.'
+    languageFiles.from(project.file("src/main/resources/assets/${modId}/lang"), copySpanishLanguage)
+    expectedLanguages.set(languages + spanishCopies)
+    report = layout.buildDirectory.file('reports/checkLanguageFiles.txt')
+}
+
+def checkClientIsolation = tasks.register('checkClientIsolation', CheckClientIsolation) {
+    group = 'verification'
+    description = modSide == 'both'
+            ? 'Checks that only the client package uses client-only code.'
+            : 'Checks that no class uses client-only code.'
+    classesDirectories.from(sourceSets.main.output.classesDirs)
+    if (modSide == 'both') {
+        clientPackage = modPackage.replace('.', '/') + '/client/'
+    }
+    clientOnlyPrefixes.set([
+            'net/minecraft/client/', 'com/mojang/blaze3d/', 'com/mojang/realmsclient/', 'net/minecraft/realms/',
+            'net/neoforged/neoforge/client/',
+    ])
+    report = layout.buildDirectory.file('reports/checkClientIsolation.txt')
+}
+
+tasks.named('check') {
+    dependsOn checkLanguageFiles, checkClientIsolation
+}

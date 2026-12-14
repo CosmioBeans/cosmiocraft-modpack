@@ -1,0 +1,20 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "io.github.cosmiobeans.cosmiocraft.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "BrewinAndChewinStructuresMixin",
+    "NetworkComponentNegotiatorMixin",
+    "NetworkRegistryMixin",
+    "NorthstarWormNestMixin",
+    "VeinminerUpdatesMixin"
+  ],
+  "client": [
+    "ClientboundStatusResponsePacketMixin",
+    "CommonHooksMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

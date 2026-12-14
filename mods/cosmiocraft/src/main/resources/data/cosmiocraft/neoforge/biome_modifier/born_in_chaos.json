@@ -1,0 +1,5 @@
+{
+  "type": "cosmiocraft:scale_spawns",
+  "entities": "#cosmiocraft:born_in_chaos_common",
+  "factor": 0.5
+}

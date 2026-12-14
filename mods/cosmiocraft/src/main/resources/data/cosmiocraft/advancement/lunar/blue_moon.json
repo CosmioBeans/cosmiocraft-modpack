@@ -1,0 +1,36 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "enhancedcelestials2core"
+    },
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "enhancedcelestials2defaultlunarevents"
+    }
+  ],
+  "parent": "cosmiocraft:mission/root",
+  "display": {
+    "icon": {
+      "id": "minecraft:enchanted_book"
+    },
+    "title": {
+      "translate": "advancement.cosmiocraft.lunar.blue_moon.title"
+    },
+    "description": {
+      "translate": "advancement.cosmiocraft.lunar.blue_moon.description"
+    },
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "enchanted": {
+      "trigger": "cosmiocraft:enchanted_during_lunar_event",
+      "conditions": {
+        "lunar_event": "enhancedcelestials2defaultlunarevents:blue_moon"
+      }
+    }
+  }
+}

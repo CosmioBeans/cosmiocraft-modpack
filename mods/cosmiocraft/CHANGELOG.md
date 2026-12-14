@@ -1,0 +1,57 @@
+# Changelog
+
+## 0.1.1
+
+- The loading screen tip about pings no longer promises a ping wheel: Ping Wheel has none, and a held ping key repeats
+  the ping. The tip names the ping key and the player list key, which, held, shows who placed each ping.
+- Language providers and libraries that NeoForge loads as plugins, such as Kotlin for Forge and KotlinLangForge, count
+  as loaded for the pack fingerprint. They were reported as missing in the log, the session files and crash reports
+  on every side, though they were loaded; joins were not affected, since both sides counted them the same way.
+
+## 0.1.0
+
+- A refused join names both pack versions and what fixes it; the channel `cosmiocraft:pack` compares the mods both
+  sides need. The title screen shows whether the CosmioCraft server is online, who plays and a Join button.
+- Session files with frame times, memory, join and startup times for the CosmioCraft app, a CosmioCraft section in
+  crash reports, and a chat line when voice chat does not connect.
+- Advancements: a mission log tab for each Northstar orbit and landing, a night on Mercury, the grand tour, tungsten,
+  the Martian steel suit, the abandoned bases, Luna and Martian chambers and the first When Dungeons Arise and
+  L_Ender's Cataclysm structures; Exposure photos in orbit, in a lunar base and of a Warden; Delight meals on each
+  body; a Biomes O' Plenty tree grown on Mars; and a hidden one for an Emotecraft emote played near another player.
+- Hidden advancements that quests use as tasks, with the mod's own triggers: a chat message or speech over Simple Voice
+  Chat (`cosmiocraft:spoke`, which also tells a Xaero's Minimap waypoint shared in chat), a voice group joined, an
+  Open Parties and Claims chunk claimed, an Enhanced Celestials lunar event lived through or enchanted under, a
+  pickaxe with Veinmine and an eye of ender placed in an End portal frame. When a repeatable FTB Quests quest that
+  needs one of the mod's advancements completes, the advancement is revoked from the party's members online, so the
+  next time counts again.
+- A tip at the bottom of the game's loading screens, another each time one opens: one of 22 about the pack, in
+  English and Spanish, each shown only with the mod it is about and with the keys as they are bound, or, about one
+  time in three when the Aether is loaded, one of the Aether's own tips.
+- With Distant Horizons, the game's fog stays off where Distant Horizons turns it off, also when a mod sets the fog
+  distances after it (ATMOSPHERICS does, per biome): the mod asks Distant Horizons' own check after every fog setup
+  and sets Distant Horizons' distances again.
+- Northstar's Mars worm nests stay within the area a feature may change, so they are no longer cut at chunk borders
+  and no longer log an error for each block the game refuses (about 350 for every 441 chunks of Mars).
+- Structures from mods skip Brewin' and Chewin's own data fixer, which renames two of its 2024 items and recipes and
+  ran over every structure the first time it loaded after a start: Mars generates in 15 s instead of 21 s and with
+  0.9 s of garbage collection pauses instead of 2.3 s, on the local test server.
+- Veinminer's update checker no longer asks Modrinth for the newest version and no longer downloads that version's
+  jars into `config/Veinminer/update/` at every start (Veinminer 2.14.1 did so whatever its settings said, even when
+  it was current): the check answers that the installed version is the newest.
+- My Nether's Delight's trophies show up in bastion treasure chests again, and its other loot in hoglin stable
+  chests: its own loot modifiers for them don't load in 1.10.4.1, so the mod adds working copies.
+- A hidden advancement, `cosmiocraft:world/illager_structures`, for every illager and witch structure of Dungeons and
+  Taverns, with YUNG's witch huts in place of the vanilla swamp hut, which YUNG's Better Witch Huts turns off. The
+  advancement Dungeons and Taverns has for this needs the vanilla hut and can't be completed in the pack.
+- JEI no longer lists the Iron Furnaces items that can't be made in the pack, which has no silver and no
+  Allthemodium: the silver, Million, Allthemodium, Vibranium and Unobtainium furnaces, their upgrades, the rainbow
+  plating, the rainbow core and rainbow coal (item tag `c:hidden_from_recipe_viewers`).
+- Four quest loot bags, `cosmiocraft:chests/quest_bag_common`, `_uncommon`, `_rare` and `_epic`, with vanilla items.
+- Brewin' and Chewin' spirits burn as Northstar rocket fuel at half of biofuel's energy, and Bountiful has decrees for
+  Northstar, the Aether and Deeper and Darker. Each part loads only when the mods it uses are present.
+- Born in Chaos' common overworld monsters and its corpse fish spawn half as often, so they make up about a fifth of
+  the night's monsters instead of two fifths; its bosses keep their rates. A biome modifier type,
+  `cosmiocraft:scale_spawns`, multiplies the spawn weight of the mobs in an entity tag.
+- Leaving a world no longer stops the game when a mod checks for ladders while the server settings unload (LR
+  Tactical's idle animations do): NeoForge's ladder check answers with its default setting until they load again.
+- First version.

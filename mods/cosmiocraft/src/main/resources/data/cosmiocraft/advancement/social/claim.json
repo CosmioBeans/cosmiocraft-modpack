@@ -1,0 +1,29 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "openpartiesandclaims"
+    }
+  ],
+  "parent": "cosmiocraft:mission/root",
+  "display": {
+    "icon": {
+      "id": "minecraft:white_banner"
+    },
+    "title": {
+      "translate": "advancement.cosmiocraft.social.claim.title"
+    },
+    "description": {
+      "translate": "advancement.cosmiocraft.social.claim.description"
+    },
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "claimed_a_chunk": {
+      "trigger": "cosmiocraft:chunk_claimed"
+    }
+  }
+}

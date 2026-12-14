@@ -1,0 +1,13 @@
+{
+  "requires": [
+    "deeperdarker"
+  ],
+  "objectives": [
+    "otherside_expedition_objs",
+    "_all_objs"
+  ],
+  "rewards": [
+    "otherside_expedition_rews",
+    "_all_rews"
+  ]
+}

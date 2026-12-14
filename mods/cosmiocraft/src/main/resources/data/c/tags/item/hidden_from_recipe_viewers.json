@@ -1,0 +1,57 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "ironfurnaces:silver_furnace",
+      "required": false
+    },
+    {
+      "id": "ironfurnaces:upgrade_silver",
+      "required": false
+    },
+    {
+      "id": "ironfurnaces:upgrade_silver2",
+      "required": false
+    },
+    {
+      "id": "ironfurnaces:rainbow_plating",
+      "required": false
+    },
+    {
+      "id": "ironfurnaces:rainbow_core",
+      "required": false
+    },
+    {
+      "id": "ironfurnaces:million_furnace",
+      "required": false
+    },
+    {
+      "id": "ironfurnaces:rainbow_coal",
+      "required": false
+    },
+    {
+      "id": "ironfurnaces:allthemodium_furnace",
+      "required": false
+    },
+    {
+      "id": "ironfurnaces:vibranium_furnace",
+      "required": false
+    },
+    {
+      "id": "ironfurnaces:unobtainium_furnace",
+      "required": false
+    },
+    {
+      "id": "ironfurnaces:upgrade_allthemodium",
+      "required": false
+    },
+    {
+      "id": "ironfurnaces:upgrade_vibranium",
+      "required": false
+    },
+    {
+      "id": "ironfurnaces:upgrade_unobtainium",
+      "required": false
+    }
+  ]
+}

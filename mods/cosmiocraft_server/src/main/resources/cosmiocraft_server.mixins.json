@@ -1,0 +1,17 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "io.github.cosmiobeans.cosmiocraft_server.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "server": [
+    "LevelTickersAccessor",
+    "ServerCommonPacketListenerImplMixin",
+    "ServerConfigurationAccessor",
+    "ServerConfigurationPacketListenerImplMixin",
+    "ServerHandshakePacketListenerImplMixin",
+    "ServerLoginPacketListenerImplMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

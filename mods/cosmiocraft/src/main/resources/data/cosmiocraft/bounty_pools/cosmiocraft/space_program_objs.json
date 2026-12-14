@@ -1,0 +1,183 @@
+{
+  "requires": [
+    "northstar"
+  ],
+  "content": {
+    "titanium_ingot": {
+      "type": "item",
+      "content": "northstar:titanium_ingot",
+      "amount": {
+        "min": 2,
+        "max": 8
+      },
+      "unitWorth": 1500,
+      "rarity": "UNCOMMON"
+    },
+    "titanium_sheet": {
+      "type": "item",
+      "content": "northstar:titanium_sheet",
+      "amount": {
+        "min": 1,
+        "max": 6
+      },
+      "unitWorth": 1700,
+      "rarity": "UNCOMMON"
+    },
+    "tungsten_ingot": {
+      "type": "item",
+      "content": "northstar:tungsten_ingot",
+      "amount": {
+        "min": 1,
+        "max": 4
+      },
+      "unitWorth": 2800,
+      "rarity": "RARE"
+    },
+    "martian_steel_ingot": {
+      "type": "item",
+      "content": "northstar:martian_steel_ingot",
+      "amount": {
+        "min": 1,
+        "max": 4
+      },
+      "unitWorth": 2800,
+      "rarity": "RARE"
+    },
+    "lunar_sapphire_shard": {
+      "type": "item",
+      "content": "northstar:lunar_sapphire_shard",
+      "amount": {
+        "min": 2,
+        "max": 12
+      },
+      "unitWorth": 500
+    },
+    "polished_lunar_sapphire": {
+      "type": "item",
+      "content": "northstar:polished_lunar_sapphire",
+      "amount": {
+        "min": 1,
+        "max": 4
+      },
+      "unitWorth": 1600,
+      "rarity": "UNCOMMON"
+    },
+    "circuit": {
+      "type": "item",
+      "content": "northstar:circuit",
+      "amount": {
+        "min": 1,
+        "max": 4
+      },
+      "unitWorth": 1200
+    },
+    "advanced_circuit": {
+      "type": "item",
+      "content": "northstar:advanced_circuit",
+      "amount": {
+        "min": 1,
+        "max": 2
+      },
+      "unitWorth": 3500,
+      "rarity": "RARE"
+    },
+    "moon_sand": {
+      "type": "item",
+      "content": "northstar:moon_sand",
+      "amount": {
+        "min": 16,
+        "max": 64
+      },
+      "unitWorth": 30
+    },
+    "mars_sand": {
+      "type": "item",
+      "content": "northstar:mars_sand",
+      "amount": {
+        "min": 16,
+        "max": 64
+      },
+      "unitWorth": 30
+    },
+    "venus_stone": {
+      "type": "item",
+      "content": "northstar:venus_stone",
+      "amount": {
+        "min": 16,
+        "max": 64
+      },
+      "unitWorth": 25
+    },
+    "mercury_stone": {
+      "type": "item",
+      "content": "northstar:mercury_stone",
+      "amount": {
+        "min": 16,
+        "max": 64
+      },
+      "unitWorth": 25
+    },
+    "martian_strawberry": {
+      "type": "item",
+      "content": "northstar:martian_strawberry",
+      "amount": {
+        "min": 4,
+        "max": 16
+      },
+      "unitWorth": 150
+    },
+    "salt": {
+      "type": "item",
+      "content": "northstar:salt",
+      "amount": {
+        "min": 8,
+        "max": 32
+      },
+      "unitWorth": 60
+    },
+    "moon_lunargrade": {
+      "type": "entity",
+      "content": "northstar:moon_lunargrade",
+      "amount": {
+        "min": 1,
+        "max": 4
+      },
+      "unitWorth": 600,
+      "timeMult": 6.0,
+      "weightMult": 0.2
+    },
+    "mars_cobra": {
+      "type": "entity",
+      "content": "northstar:mars_cobra",
+      "amount": {
+        "min": 1,
+        "max": 4
+      },
+      "unitWorth": 650,
+      "timeMult": 6.0,
+      "weightMult": 0.2
+    },
+    "venus_scorpion": {
+      "type": "entity",
+      "content": "northstar:venus_scorpion",
+      "amount": {
+        "min": 1,
+        "max": 4
+      },
+      "unitWorth": 700,
+      "timeMult": 7.0,
+      "weightMult": 0.2
+    },
+    "mercury_raptor": {
+      "type": "entity",
+      "content": "northstar:mercury_raptor",
+      "amount": {
+        "min": 1,
+        "max": 4
+      },
+      "unitWorth": 750,
+      "timeMult": 7.0,
+      "weightMult": 0.2
+    }
+  }
+}

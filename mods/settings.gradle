@@ -1,0 +1,11 @@
+pluginManagement {
+    repositories {
+        gradlePluginPortal()
+    }
+}
+
+rootProject.name = 'cosmiocraft-mods'
+
+// One folder per mod; the folder name is the mod id.
+include 'cosmiocraft_server'
+include 'cosmiocraft'

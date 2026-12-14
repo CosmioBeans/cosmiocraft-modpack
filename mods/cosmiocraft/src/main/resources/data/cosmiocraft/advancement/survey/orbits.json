@@ -1,0 +1,70 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "northstar"
+    },
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "exposure"
+    }
+  ],
+  "parent": "cosmiocraft:mission/earth_orbit",
+  "display": {
+    "icon": {
+      "id": "exposure:camera"
+    },
+    "title": {
+      "translate": "advancement.cosmiocraft.survey.orbits.title"
+    },
+    "description": {
+      "translate": "advancement.cosmiocraft.survey.orbits.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "photo_in_earth_orbit": {
+      "trigger": "exposure:frame_exposed",
+      "conditions": {
+        "camera": {
+          "location": {
+            "dimension": "northstar:earth_orbit"
+          }
+        }
+      }
+    },
+    "photo_in_mars_orbit": {
+      "trigger": "exposure:frame_exposed",
+      "conditions": {
+        "camera": {
+          "location": {
+            "dimension": "northstar:mars_orbit"
+          }
+        }
+      }
+    },
+    "photo_in_venus_orbit": {
+      "trigger": "exposure:frame_exposed",
+      "conditions": {
+        "camera": {
+          "location": {
+            "dimension": "northstar:venus_orbit"
+          }
+        }
+      }
+    },
+    "photo_in_mercury_orbit": {
+      "trigger": "exposure:frame_exposed",
+      "conditions": {
+        "camera": {
+          "location": {
+            "dimension": "northstar:mercury_orbit"
+          }
+        }
+      }
+    }
+  }
+}

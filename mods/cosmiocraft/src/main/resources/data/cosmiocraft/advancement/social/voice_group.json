@@ -1,0 +1,29 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "voicechat"
+    }
+  ],
+  "parent": "cosmiocraft:mission/root",
+  "display": {
+    "icon": {
+      "id": "minecraft:goat_horn"
+    },
+    "title": {
+      "translate": "advancement.cosmiocraft.social.voice_group.title"
+    },
+    "description": {
+      "translate": "advancement.cosmiocraft.social.voice_group.description"
+    },
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "in_a_group": {
+      "trigger": "cosmiocraft:voice_group_joined"
+    }
+  }
+}

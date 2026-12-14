@@ -1,0 +1,23 @@
+{
+  "parent": "cosmiocraft:mission/root",
+  "display": {
+    "icon": {
+      "id": "minecraft:writable_book"
+    },
+    "title": {
+      "translate": "advancement.cosmiocraft.social.talk.title"
+    },
+    "description": {
+      "translate": "advancement.cosmiocraft.social.talk.description"
+    },
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "spoke": {
+      "trigger": "cosmiocraft:spoke"
+    }
+  }
+}

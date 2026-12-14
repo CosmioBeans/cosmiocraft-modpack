@@ -1,0 +1,26 @@
+{
+  "parent": "cosmiocraft:mission/root",
+  "display": {
+    "icon": {
+      "id": "minecraft:compass"
+    },
+    "title": {
+      "translate": "advancement.cosmiocraft.social.waypoint.title"
+    },
+    "description": {
+      "translate": "advancement.cosmiocraft.social.waypoint.description"
+    },
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "shared_a_waypoint": {
+      "trigger": "cosmiocraft:spoke",
+      "conditions": {
+        "shares_waypoint": true
+      }
+    }
+  }
+}

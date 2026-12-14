@@ -1,0 +1,141 @@
+{
+  "requires": [
+    "aether"
+  ],
+  "content": {
+    "zanite_gemstone": {
+      "type": "item",
+      "content": "aether:zanite_gemstone",
+      "amount": {
+        "min": 2,
+        "max": 8
+      },
+      "unitWorth": 800
+    },
+    "ambrosium_shard": {
+      "type": "item",
+      "content": "aether:ambrosium_shard",
+      "amount": {
+        "min": 4,
+        "max": 16
+      },
+      "unitWorth": 150
+    },
+    "golden_amber": {
+      "type": "item",
+      "content": "aether:golden_amber",
+      "amount": {
+        "min": 4,
+        "max": 16
+      },
+      "unitWorth": 200
+    },
+    "aechor_petal": {
+      "type": "item",
+      "content": "aether:aechor_petal",
+      "amount": {
+        "min": 2,
+        "max": 8
+      },
+      "unitWorth": 450,
+      "rarity": "UNCOMMON"
+    },
+    "swet_ball": {
+      "type": "item",
+      "content": "aether:swet_ball",
+      "amount": {
+        "min": 4,
+        "max": 16
+      },
+      "unitWorth": 120
+    },
+    "blue_berry": {
+      "type": "item",
+      "content": "aether:blue_berry",
+      "amount": {
+        "min": 8,
+        "max": 32
+      },
+      "unitWorth": 40
+    },
+    "holystone": {
+      "type": "item",
+      "content": "aether:holystone",
+      "amount": {
+        "min": 16,
+        "max": 64
+      },
+      "unitWorth": 20
+    },
+    "quicksoil": {
+      "type": "item",
+      "content": "aether:quicksoil",
+      "amount": {
+        "min": 16,
+        "max": 64
+      },
+      "unitWorth": 30
+    },
+    "icestone": {
+      "type": "item",
+      "content": "aether:icestone",
+      "amount": {
+        "min": 2,
+        "max": 12
+      },
+      "unitWorth": 200
+    },
+    "skyroot_log": {
+      "type": "item",
+      "content": "aether:skyroot_log",
+      "amount": {
+        "min": 8,
+        "max": 32
+      },
+      "unitWorth": 60
+    },
+    "enchanted_gravitite": {
+      "type": "item",
+      "content": "aether:enchanted_gravitite",
+      "amount": {
+        "min": 1,
+        "max": 2
+      },
+      "unitWorth": 3500,
+      "rarity": "RARE"
+    },
+    "cockatrice": {
+      "type": "entity",
+      "content": "aether:cockatrice",
+      "amount": {
+        "min": 1,
+        "max": 4
+      },
+      "unitWorth": 450,
+      "timeMult": 6.0,
+      "weightMult": 0.2
+    },
+    "zephyr": {
+      "type": "entity",
+      "content": "aether:zephyr",
+      "amount": {
+        "min": 1,
+        "max": 3
+      },
+      "unitWorth": 600,
+      "timeMult": 6.0,
+      "weightMult": 0.2
+    },
+    "aechor_plant": {
+      "type": "entity",
+      "content": "aether:aechor_plant",
+      "amount": {
+        "min": 1,
+        "max": 4
+      },
+      "unitWorth": 400,
+      "timeMult": 6.0,
+      "weightMult": 0.2
+    }
+  }
+}
