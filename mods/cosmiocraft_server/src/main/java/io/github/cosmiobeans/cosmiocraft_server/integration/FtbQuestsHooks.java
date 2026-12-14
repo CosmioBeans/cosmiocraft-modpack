@@ -96,7 +96,7 @@ public final class FtbQuestsHooks {
         }
     }
 
-    /** Drops FTB's and Minecraft's colour codes. */
+    /** Drops FTB's and Minecraft's color codes. */
     private static String clean(String text) {
         String plain = ChatFormatting.stripFormatting(text);
         return plain == null ? "" : plain.replaceAll("&[0-9a-fk-or]", "").trim();

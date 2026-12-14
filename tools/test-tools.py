@@ -311,7 +311,7 @@ def other(kind="json", **more):
     s = ({"format": "json", "file": "config/Veinminer/settings.json", "path": ["metrics"], "value": "false",
           "why": "No usage figures."} if kind == "json" else
          {"format": "lines", "file": "config/badoptimizations.txt", "key": "enable_sky_color_caching",
-          "separator": ": ", "value": "false", "why": "ATMOSPHERICS sets the sky colour."})
+          "separator": ": ", "value": "false", "why": "ATMOSPHERICS sets the sky color."})
     s.update(more)
     return s
 
@@ -355,7 +355,7 @@ class OtherSettings(unittest.TestCase):
         tsv = build_release.other_settings_tsv([other(path=["client", "allow"]), other("lines")])
         self.assertEqual(tsv.splitlines(), [
             'json\tconfig/Veinminer/settings.json\t["client", "allow"]\t\tfalse\tNo usage figures.',
-            "lines\tconfig/badoptimizations.txt\tenable_sky_color_caching\t: \tfalse\tATMOSPHERICS sets the sky colour.",
+            "lines\tconfig/badoptimizations.txt\tenable_sky_color_caching\t: \tfalse\tATMOSPHERICS sets the sky color.",
         ])
 
 

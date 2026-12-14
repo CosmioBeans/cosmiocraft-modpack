@@ -38,7 +38,7 @@ const LEVELS: Readonly<Record<GraphicsLevel, GraphicsValues>> = {
     particles: '1',
     // Off: every shadow is another drawing per mob and item.
     entityShadows: 'false',
-    // Off: blending grass and water colours across biomes slows chunk building.
+    // Off: blending grass and water colors across biomes slows chunk building.
     biomeBlendRadius: '0',
     // Two levels: on a short view the smallest copies are seldom used, and fewer are built when textures load.
     mipmapLevels: '2',
@@ -78,7 +78,7 @@ const LEVELS: Readonly<Record<GraphicsLevel, GraphicsValues>> = {
     graphicsMode: '1',
     particles: '0',
     entityShadows: 'true',
-    // 7 by 7: smoother colour changes between biomes.
+    // 7 by 7: smoother color changes between biomes.
     biomeBlendRadius: '3',
     mipmapLevels: '4',
     // Mobs and items show from half as far again, to match the far view.

@@ -1,5 +1,5 @@
 // A line chart of one measure over the last day: hairline grid, a 2 px line, a crosshair with a tooltip, and gaps
-// where the server was not running. Text uses the text colours, never the line's.
+// where the server was not running. Text uses the text colors, never the line's.
 import { h } from './ui.js';
 import { clock } from './format.js';
 import { t } from './i18n.js';

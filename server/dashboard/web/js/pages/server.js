@@ -9,7 +9,7 @@ import {
 import { t, problemText } from '../i18n.js';
 import { when, ago, number, duration } from '../format.js';
 
-/** Minecraft's formatting codes: the colours, then the styles (k obfuscated, l bold, m strikethrough, n underlined, o italic, r reset). */
+/** Minecraft's formatting codes: the colors, then the styles (k obfuscated, l bold, m strikethrough, n underlined, o italic, r reset). */
 const COLOURS = '0123456789abcdef';
 const STYLES = 'lonmkr';
 const OBFUSCATED = 'abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ0123456789#$%&@';
@@ -345,7 +345,7 @@ export function visible(line) {
 }
 
 /**
- * A line split where its formatting changes, as the game reads it: a colour code also ends the styles before it,
+ * A line split where its formatting changes, as the game reads it: a color code also ends the styles before it,
  * and §r ends both.
  */
 export function segments(line) {

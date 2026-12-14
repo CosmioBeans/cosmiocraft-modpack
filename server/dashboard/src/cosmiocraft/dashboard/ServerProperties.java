@@ -80,7 +80,7 @@ public final class ServerProperties {
         return server.resolve(worldName());
     }
 
-    /** The server list's message (motd), without colour codes, as raw text with its line break. */
+    /** The server list's message (motd), without color codes, as raw text with its line break. */
     public String motd() {
         return Rcon.strip(get("motd", ""));
     }

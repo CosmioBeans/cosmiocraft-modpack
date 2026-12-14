@@ -181,7 +181,7 @@ export function chatText(value: unknown, depth = 0): string {
   return chatText(value.text, depth + 1) + chatText(value.extra, depth + 1);
 }
 
-/** Removes the old "§" colour and style codes. */
+/** Removes the old "§" color and style codes. */
 export function stripFormatting(text: string): string {
   return text.replace(/§./gu, '');
 }

@@ -37,7 +37,7 @@ const LINES_SETTING: OtherClientSetting = {
   key: 'enable_sky_color_caching',
   separator: ': ',
   value: 'false',
-  why: 'ATMOSPHERICS sets the sky colour itself.',
+  why: 'ATMOSPHERICS sets the sky color itself.',
 };
 
 async function lines(dir: string, setting: ClientSetting): Promise<string[]> {

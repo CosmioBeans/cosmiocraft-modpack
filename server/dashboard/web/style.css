@@ -1,5 +1,5 @@
 /*
- * The server dashboard. Colours, fonts and base rules come from the CosmioCraft app (shared/tokens.css and
+ * The server dashboard. Colors, fonts and base rules come from the CosmioCraft app (shared/tokens.css and
  * shared/base.css, copied from app/src/renderer/design at build time); this file holds only the dashboard's layout
  * and parts, built from those tokens.
  *
@@ -1170,7 +1170,7 @@ details[open] summary {
   }
 }
 
-/* A row that selects: the whole row is the button; the selected one keeps the hover colour and an accent edge. */
+/* A row that selects: the whole row is the button; the selected one keeps the hover color and an accent edge. */
 .picks > li {
   padding: 0;
 }
@@ -1373,7 +1373,7 @@ details[open] summary {
   font-family: var(--font-body);
 }
 
-/* Highlighting: the colours come from the shared tokens. Numbers and quoted values only brighten. */
+/* Highlighting: the colors come from the shared tokens. Numbers and quoted values only brighten. */
 .hl-addr,
 .hl-url {
   color: var(--code-address);
@@ -1987,7 +1987,7 @@ details[open] summary {
   image-rendering: pixelated;
 }
 
-/* The server list shows a message in gray unless a code colours it, and cuts a line that is too long. */
+/* The server list shows a message in gray unless a code colors it, and cuts a line that is too long. */
 .motd-line {
   display: block;
   min-height: 1.4em;
@@ -2069,7 +2069,7 @@ details[open] summary {
   max-width: 76ch;
 }
 
-/* Minecraft's own text colours and styles, for the server-list preview: what players will see. */
+/* Minecraft's own text colors and styles, for the server-list preview: what players will see. */
 .mc-0 { color: #000000; }
 .mc-1 { color: #0000aa; }
 .mc-2 { color: #00aa00; }

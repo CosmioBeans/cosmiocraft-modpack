@@ -97,7 +97,7 @@ describe('the protocol', () => {
 });
 
 describe('the status', () => {
-  it('reads players, names and the message without colour codes', () => {
+  it('reads players, names and the message without color codes', () => {
     expect(parseStatus(STATUS)).toEqual({
       playersOnline: 3,
       playersMax: 20,

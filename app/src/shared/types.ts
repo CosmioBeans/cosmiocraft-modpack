@@ -870,7 +870,7 @@ export interface GuideQuestTask {
   count: number;
 }
 
-/** A quest as the book has it, in English, without the book's colour codes. */
+/** A quest as the book has it, in English, without the book's color codes. */
 export interface GuideQuest {
   /** "" when the book gives none: the game then names the quest after its first task. */
   title: string;

@@ -75,7 +75,7 @@ public final class Rcon implements AutoCloseable {
         return READ_ONLY.matcher(cleanCommand(command).toLowerCase(Locale.ROOT).replaceAll("\\s+", " ")).matches();
     }
 
-    /** Runs one command and returns what it printed, without the game's colour codes. Waits while another runs. */
+    /** Runs one command and returns what it printed, without the game's color codes. Waits while another runs. */
     public String run(String command) throws IOException {
         lock.lock();
         try {
@@ -239,7 +239,7 @@ public final class Rcon implements AutoCloseable {
         return s;
     }
 
-    /** Takes out the game's colour and style codes (a section sign and one letter). */
+    /** Takes out the game's color and style codes (a section sign and one letter). */
     public static String strip(String text) {
         StringBuilder out = new StringBuilder(text.length());
         for (int i = 0; i < text.length(); i++) {

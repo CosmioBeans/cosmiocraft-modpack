@@ -1,7 +1,7 @@
 // The Players page's address view: every name a connection used and every address one came from, as the log shows
 // them, and the game's bans. Selecting a name narrows the addresses to those it came from; selecting an address
 // narrows the names to those it used. The attempts panel writes each matching attempt as one sentence, in the
-// warning colour when the name had joined before but never from that address. The log only shows the name a client
+// warning color when the name had joined before but never from that address. The log only shows the name a client
 // gave, so the sentences say what a client did, not who it was.
 import { get, post } from '../api.js';
 import {

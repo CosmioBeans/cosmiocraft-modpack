@@ -272,7 +272,7 @@
       "key": "enable_sky_color_caching",
       "separator": ": ",
       "value": "false",
-      "why": "BadOptimizations leaves the sky colour to ATMOSPHERICS, which changes it in the same place; with both, the noon sky stays dark."
+      "why": "BadOptimizations leaves the sky color to ATMOSPHERICS, which changes it in the same place; with both, the noon sky stays dark."
     },
     {
       "format": "lines",

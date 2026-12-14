@@ -62,7 +62,7 @@ export function createMainWindow(): BrowserWindow {
     minWidth: MINIMUM.width,
     minHeight: MINIMUM.height,
     title: 'CosmioCraft',
-    // The page's own colour, so the window never flashes white while it loads.
+    // The page's own color, so the window never flashes white while it loads.
     backgroundColor: '#171614',
     show: false,
     autoHideMenuBar: true,
