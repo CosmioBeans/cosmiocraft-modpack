@@ -20,27 +20,28 @@ import {
   type LayoutKey,
 } from '../src/core/keys/layout.ts';
 import { readPackRecord, writePackRecord } from '../src/core/keys/record.ts';
+import { readKeybinds } from '../src/core/pack/data.ts';
 
 const PACK_KEYBINDS = fileURLToPath(new URL('../../pack/keybinds.json', import.meta.url));
 
-/** The pack's real keybinds.json, read the way the pack's data parser gives it. */
+/** The pack's real keybinds.json, read by the pack's data parser. */
 async function packLayout(): Promise<KeyLayout> {
-  const raw = JSON.parse(await readFile(PACK_KEYBINDS, 'utf8')) as {
-    options_version: number;
-    not_clashes: string;
-    shared_keys: string[];
-    keys: LayoutKey[];
-  };
-  return {
-    optionsVersion: raw.options_version,
-    notClashes: raw.not_clashes,
-    sharedKeys: raw.shared_keys,
-    keys: raw.keys,
-  };
+  return readKeybinds(await readFile(PACK_KEYBINDS, 'utf8'));
 }
 
+const NO_TEXT = { en: '', es: '' };
+
 function key(name: string, code: string, modifier = '', label = name): LayoutKey {
-  return { name, key: code, modifier, group: 'Test', label, about: { en: '', es: '' }, note: '' };
+  return {
+    name,
+    key: code,
+    modifier,
+    group: 'Test',
+    groupName: { en: 'Test', es: 'Prueba' },
+    label: { en: label, es: '' },
+    about: NO_TEXT,
+    note: NO_TEXT,
+  };
 }
 
 const RULES: ClashRules = {
@@ -330,9 +331,10 @@ describe('the Controls page rows', () => {
     expect(rows[0]).toEqual({
       name: 'key.push_to_talk',
       group: 'Test',
-      label: 'Voice: push to talk',
+      groupName: { en: 'Test', es: 'Prueba' },
+      label: { en: 'Voice: push to talk', es: '' },
       about: { en: '', es: '' },
-      note: '',
+      note: { en: '', es: '' },
       pack: { key: 'key.keyboard.z', modifier: '' },
       current: { key: 'key.keyboard.b', modifier: '' },
       changed: true,
@@ -361,8 +363,11 @@ describe("the pack's own layout", () => {
     for (const row of rows) {
       expect(row.changed, row.name).toBe(false);
       expect(row.clashesWith, row.name).toEqual([]);
-      expect(row.label.trim(), row.name).not.toBe('');
+      expect(row.label.en, row.name).not.toBe('');
+      expect(row.label.es, row.name).not.toBe('');
       expect(row.group.trim(), row.name).not.toBe('');
+      expect(row.groupName.en, row.name).toBe(row.group);
+      expect(row.groupName.es, row.name).not.toBe('');
     }
   });
 

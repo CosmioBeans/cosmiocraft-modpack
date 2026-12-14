@@ -24,6 +24,7 @@ export function controlsHandlers(game: GameAccess, tasks: Tasks, log: Log): Cont
     const rows = keyRows(found.pack.keybinds, options.lines).map((row) => ({
       name: row.name,
       group: row.group,
+      groupName: row.groupName,
       label: row.label,
       about: row.about,
       note: row.note,

@@ -4,8 +4,8 @@
     tools/test-tools.py        run them (CI runs this on every push)
 
 They cover what each kind of entry ("type": mod, shaderpack, gunpack) must be, what comes with an optional extra
-(an included entry that requires one), the release's format, the server's lists, the zip checks, docs/mods.md, and
-settings.json's JSON and plain-file settings.
+(an included entry that requires one), the release's format, the server's lists, the zip checks, docs/mods.md,
+keybinds.json's Spanish texts, and settings.json's JSON and plain-file settings.
 """
 import copy, importlib.util, io, json, os, sys, tempfile, unittest, zipfile
 
@@ -146,6 +146,29 @@ class ReleaseChecks(unittest.TestCase):
         # The same name in two folders is fine.
         mods = change(base_mods(), "tacz-extra-guns", filename="complementary-1.0.zip")
         self.assertEqual(pack_problems(mods), [])
+
+
+class KeyChecks(unittest.TestCase):
+    def problems(self, keybinds):
+        return build_release.check_pack(manifest(base_mods()), keybinds, read_json("pack", "settings.json"))
+
+    def test_spanish_texts(self):
+        real = read_json("pack", "keybinds.json")
+        noted = next(k for k in real["keys"] if k["note"])
+        plain = next(k for k in real["keys"] if not k["note"])
+        self.assertNotIn("note_es", plain)
+        keybinds = copy.deepcopy(real)
+        for k in keybinds["keys"]:
+            if k["name"] == noted["name"]:
+                del k["label_es"], k["note_es"]
+        del keybinds["groups_es"][noted["group"]]
+        self.assertEqual(self.problems(keybinds), [
+            f"keybinds.json: {noted['name']}: no 'label_es' (its label in Spanish)",
+            f"keybinds.json: {noted['name']}: no 'note_es' (its note in Spanish)",
+            f"keybinds.json: group '{noted['group']}' has no Spanish name in 'groups_es'",
+        ])
+        del keybinds["groups_es"]
+        self.assertIn("keybinds.json: no 'groups_es' (each group's name in Spanish)", self.problems(keybinds))
 
 
 class ReleaseFiles(unittest.TestCase):

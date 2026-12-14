@@ -146,8 +146,11 @@ export interface PackChanges {
   /** Quest chapters by title; empty when either version's chapters aren't known. */
   chaptersAdded: string[];
   chaptersRemoved: string[];
-  /** Keys in the layout that the installed version doesn't have, by label. */
-  keysAdded: string[];
+  /**
+   * Keys in the layout that the installed version doesn't have, by label in English and Spanish (empty when the
+   * release has none); the English is the key's name when it has no label.
+   */
+  keysAdded: { en: string; es: string }[];
 }
 
 /** Whether a pack version is a published release: the server may run one that isn't. */
@@ -268,19 +271,24 @@ export interface Binding {
 /** One key of the pack's layout, next to what the player's game has. */
 export interface KeyRowView {
   name: string;
-  /** The group, label and note come from the pack's key list, which is in English. */
+  /** The group's English name, which is also its id. */
   group: string;
-  label: string;
+  /**
+   * The group's name, the key's name and the note, from the pack's key list, in English and in Spanish; "es" is ""
+   * when the release has no Spanish for it.
+   */
+  groupName: { en: string; es: string };
+  label: { en: string; es: string };
   /** What the key does, in English and in Spanish; "" when the release has no line for it. */
   about: { en: string; es: string };
-  note: string;
+  note: { en: string; es: string };
   pack: Binding;
   /** null when the game has no setting for it yet: it starts with the pack's. */
   current: Binding | null;
   /** The player set another key than the pack's. */
   changed: boolean;
   /** Other actions on the same key: with the label the pack's key list gives them, when it lists them. */
-  clashesWith: { name: string; label: string | null }[];
+  clashesWith: { name: string; label: { en: string; es: string } | null }[];
 }
 
 export type ControlsState =

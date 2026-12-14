@@ -9,16 +9,11 @@ import { Panel } from '../../design/Panel.tsx';
 import { Status } from '../../design/Status.tsx';
 import { TextField } from '../../design/TextField.tsx';
 import { LinkedText } from '../../shell/LinkedText.tsx';
+import { shownText } from '../../texts/pack-text.ts';
 import { useTexts } from '../../texts/index.tsx';
 import { releaseTroubleText } from '../../texts/release.ts';
 import { useRequest } from '../../useRequest.ts';
-import type {
-  GuideGroup,
-  GuideMod,
-  GuideQuest,
-  GuideQuestTask,
-  Language,
-} from '../../../shared/types.ts';
+import type { GuideGroup, GuideMod, GuideQuest, GuideQuestTask } from '../../../shared/types.ts';
 
 type View = 'mods' | 'chapters';
 
@@ -159,16 +154,10 @@ function ModList({
   );
 }
 
-/** The line in the player's language: Spanish where the pack has it, else English. */
-function aboutLine(mod: GuideMod, language: Language): { text: string; lang: string | undefined } {
-  if (language === 'es' && mod.about.es !== '') return { text: mod.about.es, lang: undefined };
-  return { text: mod.about.en, lang: language === 'en' ? undefined : 'en' };
-}
-
 function ModRow({ mod }: { mod: GuideMod }) {
   const t = useTexts();
   const { language } = useAppData();
-  const about = aboutLine(mod, language);
+  const about = shownText(mod.about, language);
   // Every row's button reads "Mod page": the mod's name tells a screen reader which one.
   const nameId = useId();
   return (

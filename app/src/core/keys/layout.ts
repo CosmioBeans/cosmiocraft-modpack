@@ -23,11 +23,13 @@ export interface LayoutKey {
   key: string;
   /** "", "ALT", "CONTROL" or "SHIFT". */
   modifier: string;
+  /** The group's English name, which is also its id. */
   group: string;
-  label: string;
-  /** What the key does, in English and in Spanish. */
+  /** The group's name, the key's name, what it does and the note, each in English and in Spanish. */
+  groupName: { en: string; es: string };
+  label: { en: string; es: string };
   about: { en: string; es: string };
-  note: string;
+  note: { en: string; es: string };
 }
 
 /** What decides a clash, from pack/keybinds.json ("not_clashes" and "shared_keys"). */
@@ -302,10 +304,12 @@ export async function setKey(
 /** One key of the layout as the Controls page shows it. */
 export interface KeyRow {
   name: string;
+  /** The group's English name, which is also its id. */
   group: string;
-  label: string;
+  groupName: { en: string; es: string };
+  label: { en: string; es: string };
   about: { en: string; es: string };
-  note: string;
+  note: { en: string; es: string };
   /** The pack's binding. */
   pack: Binding;
   /** The binding in options.txt, or null if options.txt doesn't have this key yet. */
@@ -313,7 +317,7 @@ export interface KeyRow {
   /** True when options.txt has a binding other than the pack's. */
   changed: boolean;
   /** Other actions on the same key and modifier, with their layout label when they have one. */
-  clashesWith: { name: string; label: string | null }[];
+  clashesWith: { name: string; label: { en: string; es: string } | null }[];
 }
 
 /** Every key of the layout, in its order, next to what options.txt has. */
@@ -330,6 +334,7 @@ export function keyRows(layout: KeyLayout, optionLines: readonly string[]): KeyR
     return {
       name: k.name,
       group: k.group,
+      groupName: k.groupName,
       label: k.label,
       about: k.about,
       note: k.note,

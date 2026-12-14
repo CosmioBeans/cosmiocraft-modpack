@@ -79,6 +79,11 @@ describe('the Controls page', () => {
       pack: { key: 'key.keyboard.z', modifier: '' },
       current: { key: 'key.keyboard.b', modifier: '' },
     });
+    // The page shows the pack's names and groups in English or in Spanish.
+    expect(talk?.label.en).not.toBe('');
+    expect(talk?.label.es).not.toBe('');
+    expect(talk?.groupName.en).toBe(talk?.group);
+    expect(talk?.groupName.es).not.toBe('');
     expect(state.rows.length).toBe(pack.keybinds.keys.length);
   });
 

@@ -53,7 +53,7 @@ export function packChanges(before: PackData, after: PackData): PackChanges {
   const oldKeys = new Set(before.keybinds.keys.map((key) => key.name));
   const keysAdded = after.keybinds.keys
     .filter((key) => !oldKeys.has(key.name))
-    .map((key) => (key.label === '' ? key.name : key.label));
+    .map((key) => ({ en: key.label.en === '' ? key.name : key.label.en, es: key.label.es }));
 
   return {
     from: before.release.version,

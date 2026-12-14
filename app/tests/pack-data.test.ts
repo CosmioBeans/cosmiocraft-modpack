@@ -75,10 +75,15 @@ describe('the pack data', () => {
     expect(data.settings.client.length).toBeGreaterThan(0);
   });
 
-  it('says what every key of the layout does, in English and in Spanish', () => {
+  it('names every key of the layout and its group, and says what it does, in English and in Spanish', () => {
     const { keys } = packDataFromTexts(packTexts(), APP).keybinds;
     for (const k of keys) {
       expect(k.about.en !== '' && k.about.es !== '', k.name).toBe(true);
+      expect(k.label.en !== '' && k.label.es !== '', k.name).toBe(true);
+      expect(k.groupName.en, k.name).toBe(k.group);
+      expect(k.groupName.es, k.name).not.toBe('');
+      // A note has its Spanish, and a key without a note has none.
+      expect(k.note.es !== '', k.name).toBe(k.note.en !== '');
     }
     const older = readKeybinds(
       JSON.stringify({
@@ -87,6 +92,41 @@ describe('the pack data', () => {
       }),
     );
     expect(older.keys[0]?.about).toEqual({ en: '', es: '' });
+  });
+
+  it('reads the Spanish names and notes, and leaves them empty where a release has none', () => {
+    const read = (key: Record<string, unknown>, extra: Record<string, unknown> = {}) =>
+      readKeybinds(
+        JSON.stringify({
+          options_version: 3955,
+          keys: [{ name: 'key.jump', key: 'key.keyboard.space', group: 'Vanilla', ...key }],
+          ...extra,
+        }),
+      ).keys[0];
+    expect(
+      read(
+        { label: 'Jump', label_es: ' Saltar ', note: 'why', note_es: 'por qué' },
+        { groups_es: { Vanilla: 'Básicas' } },
+      ),
+    ).toMatchObject({
+      group: 'Vanilla',
+      groupName: { en: 'Vanilla', es: 'Básicas' },
+      label: { en: 'Jump', es: 'Saltar' },
+      note: { en: 'why', es: 'por qué' },
+    });
+    // Releases up to 1.4.0 have them in English only.
+    expect(read({ label: 'Jump', note: 'why' })).toMatchObject({
+      groupName: { en: 'Vanilla', es: '' },
+      label: { en: 'Jump', es: '' },
+      note: { en: 'why', es: '' },
+    });
+    // A groups_es that isn't an object of names, or has no name for the group, gives it no Spanish name.
+    expect(read({}, { groups_es: 'Básicas' })?.groupName).toEqual({ en: 'Vanilla', es: '' });
+    expect(read({ group: 'toString' }, { groups_es: {} })?.groupName).toEqual({
+      en: 'toString',
+      es: '',
+    });
+    expect(read({}, { groups_es: { Vanilla: 7 } })?.groupName).toEqual({ en: 'Vanilla', es: '' });
   });
 
   it('has every player mod from a site the app may use', () => {

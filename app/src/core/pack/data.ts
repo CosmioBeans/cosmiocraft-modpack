@@ -166,12 +166,16 @@ export interface KeyBinding {
   /** "key.keyboard.*" or "key.mouse.*"; "key.keyboard.unknown" means not bound. */
   key: string;
   modifier: KeyModifier;
+  /** The group's English name, which is also its id. */
   group: string;
-  label: string;
+  /** The group's name in English and in Spanish; "es" is "" in releases without "groups_es". */
+  groupName: { en: string; es: string };
+  /** The key's name in English and in Spanish; "es" is "" in releases without "label_es". */
+  label: { en: string; es: string };
   /** What the key does, in English and in Spanish; "" in releases without the line. */
   about: { en: string; es: string };
-  /** Why the key is where it is, when the layout says. */
-  note: string;
+  /** Why the key is where it is, when the layout says, in English and in Spanish ("" in releases without it). */
+  note: { en: string; es: string };
 }
 
 /**
@@ -450,6 +454,8 @@ export function readKeybinds(content: string): KeybindsFile {
   }
   const list = root.keys;
   if (!Array.isArray(list)) throw bad(F, 'has no "keys" list');
+  // The groups' Spanish names, by English name. Releases up to 1.4.0 have none.
+  const groupsEs = isObject(root.groups_es) ? root.groups_es : {};
   const keys: KeyBinding[] = [];
   const names = new Set<string>();
   list.forEach((item: unknown, index) => {
@@ -464,15 +470,21 @@ export function readKeybinds(content: string): KeybindsFile {
     if (modifier === undefined) {
       throw bad(F, `key ${name} has a bad modifier: ${optionalText(item.modifier)}`);
     }
+    const group = optionalText(item.group);
     keys.push({
       name,
       key,
       modifier,
-      group: optionalText(item.group),
-      label: optionalText(item.label),
+      group,
+      groupName: {
+        en: group.trim(),
+        es: Object.hasOwn(groupsEs, group) ? optionalText(groupsEs[group]).trim() : '',
+      },
+      // Releases up to 1.4.0 have the key's name and note in English only.
+      label: { en: optionalText(item.label).trim(), es: optionalText(item.label_es).trim() },
       // What the key does. Releases up to 1.2.0 have no such line.
       about: { en: optionalText(item.about).trim(), es: optionalText(item.about_es).trim() },
-      note: optionalText(item.note),
+      note: { en: optionalText(item.note).trim(), es: optionalText(item.note_es).trim() },
     });
   });
 

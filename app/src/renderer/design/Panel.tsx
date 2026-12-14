@@ -2,7 +2,8 @@ import { useEffect, useId, useRef, type ReactNode, type RefObject } from 'react'
 import { cx } from './cx.ts';
 
 interface PanelProps {
-  title: string;
+  /** Usually a text; an element when part of it needs its own lang. */
+  title: ReactNode;
   /** How many items the list holds, next to the title. */
   count?: ReactNode;
   /** Controls for the list at the right of the head: a search field, a filter, an action. */

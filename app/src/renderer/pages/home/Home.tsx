@@ -11,9 +11,10 @@ import { InstallView } from '../../install/InstallView.tsx';
 import { useInstall } from '../../install/useInstall.ts';
 import { useNavigation } from '../../shell/navigation.ts';
 import { useTexts } from '../../texts/index.tsx';
+import { shownText } from '../../texts/pack-text.ts';
 import { releaseTroubleText } from '../../texts/release.ts';
 import { useRequest } from '../../useRequest.ts';
-import type { PackChanges, PackStatus, ReleaseCheck } from '../../../shared/types.ts';
+import type { Language, PackChanges, PackStatus, ReleaseCheck } from '../../../shared/types.ts';
 
 /** The pack on the left, the server on the right. The server's answer also says which pack version it runs. */
 export function Home() {
@@ -275,6 +276,7 @@ const SHOWN_NAMES = 12;
 /** What the target version changes, by name, from the cached data of both versions. */
 function Changes({ version }: { version: string }) {
   const t = useTexts();
+  const { language } = useAppData();
   const load = useCallback(() => getPackChanges(version), [version]);
   const request = useRequest(load, version);
   const changes = request.status === 'ready' ? (request.value ?? null) : null;
@@ -284,7 +286,7 @@ function Changes({ version }: { version: string }) {
     all.length > SHOWN_NAMES
       ? [...all.slice(0, SHOWN_NAMES), c.more(all.length - SHOWN_NAMES)]
       : all;
-  const lines = changeLines(changes)
+  const lines = changeLines(changes, language)
     .filter(([, list]) => list.length > 0)
     .map(([kind, list]) => c[kind](names(list)));
   return (
@@ -306,13 +308,13 @@ function Changes({ version }: { version: string }) {
 type ChangeKind =
   'added' | 'removed' | 'updated' | 'chaptersAdded' | 'chaptersRemoved' | 'keysAdded';
 
-function changeLines(changes: PackChanges): [ChangeKind, string[]][] {
+function changeLines(changes: PackChanges, language: Language): [ChangeKind, string[]][] {
   return [
     ['added', changes.added],
     ['removed', changes.removed],
     ['updated', changes.updated.map((mod) => mod.name)],
     ['chaptersAdded', changes.chaptersAdded],
     ['chaptersRemoved', changes.chaptersRemoved],
-    ['keysAdded', changes.keysAdded],
+    ['keysAdded', changes.keysAdded.map((label) => shownText(label, language).text)],
   ];
 }

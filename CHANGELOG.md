@@ -21,6 +21,9 @@ every stop and restart counts down in each player's language.
   too) read as one, out-of-memory crashes included, and its fix replaced "give the game more memory".
 - A hand-added mod counts as the cause of a crash only when the crash names its jar outside the crash report's list
   of every loaded mod. Before, any crash with a hand-added jar in the mods folder read as caused by it.
+- The names of the pack's keys and key groups, and the keys' notes, are in Spanish too, and the app's Controls page
+  shows them when the app is in Spanish, from the app's next version on. Before, only the line on what each key does
+  was in Spanish.
 
 ### For servers
 

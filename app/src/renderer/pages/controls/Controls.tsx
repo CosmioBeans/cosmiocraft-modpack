@@ -21,6 +21,7 @@ import { TextField } from '../../design/TextField.tsx';
 import { useNavigation } from '../../shell/navigation.ts';
 import { actionName } from '../../texts/actions.ts';
 import { bindingName, keyName, modifierName, type KeyboardLayout } from '../../texts/keys.ts';
+import { shownText, type ShownText } from '../../texts/pack-text.ts';
 import { ProblemNote } from '../../shell/ProblemNote.tsx';
 import { useTexts } from '../../texts/index.tsx';
 import { useKeyboardLayout } from '../../useKeyboardLayout.ts';
@@ -231,11 +232,17 @@ function KeyList({ rows, busy, recording, onRecord, onRecorded, onUsePackKey }: 
   const [query, setQuery] = useState('');
   const deferredQuery = useDeferredValue(query);
 
+  // Each group by its English name, which picks it, with its name as the page shows it and its number of keys.
   const groups = useMemo(() => {
-    const counts = new Map<string, number>();
-    for (const row of rows) counts.set(row.group, (counts.get(row.group) ?? 0) + 1);
-    return [...counts];
-  }, [rows]);
+    const found = new Map<string, { name: ShownText; count: number }>();
+    for (const row of rows) {
+      const known = found.get(row.group);
+      if (known === undefined) {
+        found.set(row.group, { name: shownText(row.groupName, language), count: 1 });
+      } else known.count++;
+    }
+    return [...found];
+  }, [rows, language]);
 
   const shown = useMemo(() => {
     const words = normalize(deferredQuery);
@@ -246,6 +253,16 @@ function KeyList({ rows, busy, recording, onRecord, onRecorded, onUsePackKey }: 
     );
   }, [rows, group, deferredQuery, language, layout]);
 
+  const groupName = group === null ? null : groups.find(([id]) => id === group)?.[1].name;
+  const groupTitle =
+    group === null ? (
+      t.controls.allGroups
+    ) : groupName === undefined || groupName === null ? (
+      group
+    ) : (
+      <span lang={groupName.lang}>{groupName.text}</span>
+    );
+
   return (
     <div className={styles.columns}>
       <div className={styles.groups}>
@@ -253,20 +270,22 @@ function KeyList({ rows, busy, recording, onRecord, onRecorded, onUsePackKey }: 
           <nav aria-label={t.controls.groups} className={styles.groupList}>
             <GroupButton
               name={t.controls.allGroups}
+              lang={undefined}
               count={rows.length}
               pressed={group === null}
               onPick={() => {
                 setGroup(null);
               }}
             />
-            {groups.map(([name, count]) => (
+            {groups.map(([id, { name, count }]) => (
               <GroupButton
-                key={name}
-                name={name}
+                key={id}
+                name={name.text}
+                lang={name.lang}
                 count={count}
-                pressed={group === name}
+                pressed={group === id}
                 onPick={() => {
-                  setGroup(name);
+                  setGroup(id);
                 }}
               />
             ))}
@@ -276,7 +295,7 @@ function KeyList({ rows, busy, recording, onRecord, onRecorded, onUsePackKey }: 
 
       <div className={styles.keys}>
         <Panel
-          title={group ?? t.controls.allGroups}
+          title={groupTitle}
           count={<span aria-live="polite">{t.controls.count(shown.length)}</span>}
           tools={
             <div className={styles.find}>
@@ -317,7 +336,14 @@ function KeyList({ rows, busy, recording, onRecord, onRecorded, onUsePackKey }: 
   );
 }
 
-function GroupButton(props: { name: string; count: number; pressed: boolean; onPick: () => void }) {
+function GroupButton(props: {
+  name: string;
+  /** "en" when the name is the English one standing in for the app's language. */
+  lang: string | undefined;
+  count: number;
+  pressed: boolean;
+  onPick: () => void;
+}) {
   return (
     <button
       type="button"
@@ -326,7 +352,9 @@ function GroupButton(props: { name: string; count: number; pressed: boolean; onP
       onClick={props.onPick}
     >
       <span className={styles.groupMark} aria-hidden="true" />
-      <span className={styles.groupName}>{props.name}</span>
+      <span className={styles.groupName} lang={props.lang}>
+        {props.name}
+      </span>
       <span className={styles.groupCount}>{props.count}</span>
     </button>
   );
@@ -355,13 +383,13 @@ function KeyLine({
 }: KeyLineProps) {
   const t = useTexts();
   const binding = row.current ?? row.pack;
-  const label = row.label || (actionName(row.name, language) ?? row.name);
+  const label = keyLabel(row, language);
   if (recording) {
     return (
       <li className={styles.row}>
         <div className={styles.rowText}>
-          <span>{row.label}</span>
-          <About row={row} language={language} />
+          <PackText text={row.label} language={language} />
+          <PackText text={row.about} language={language} className={styles.about} />
         </div>
         <KeyRecorder
           label={label}
@@ -378,9 +406,9 @@ function KeyLine({
   return (
     <li className={styles.row}>
       <div className={styles.rowText}>
-        <span>{row.label}</span>
-        <About row={row} language={language} />
-        {row.note !== '' && <span className={styles.note}>{row.note}</span>}
+        <PackText text={row.label} language={language} />
+        <PackText text={row.about} language={language} className={styles.about} />
+        <PackText text={row.note} language={language} className={styles.note} />
         {row.changed && (
           <span className={styles.note}>
             {t.controls.packKey(bindingName(row.pack.key, row.pack.modifier, language, layout))}
@@ -388,11 +416,7 @@ function KeyLine({
         )}
         {row.clashesWith.length > 0 && (
           <Status tone="warning">
-            {t.controls.sameKeyAs(
-              row.clashesWith.map(
-                (other) => other.label ?? actionName(other.name, language) ?? other.name,
-              ),
-            )}
+            {t.controls.sameKeyAs(row.clashesWith.map((other) => keyLabel(other, language)))}
           </Status>
         )}
       </div>
@@ -562,36 +586,44 @@ function Keys({
   );
 }
 
-/** What the key does: in Spanish when the app is, otherwise in English, as the pack's key list has it. */
-function aboutLine(
-  row: KeyRowView,
-  language: Language,
-): { text: string; lang: string | undefined } {
-  if (language === 'es' && row.about.es !== '') return { text: row.about.es, lang: undefined };
-  return { text: row.about.en, lang: language === 'en' ? undefined : 'en' };
-}
-
-function About({ row, language }: { row: KeyRowView; language: Language }) {
-  const about = aboutLine(row, language);
-  if (about.text === '') return null;
+function PackText({
+  text,
+  language,
+  className,
+}: {
+  text: { en: string; es: string };
+  language: Language;
+  className?: string | undefined;
+}) {
+  const shown = shownText(text, language);
+  if (shown.text === '') return null;
   return (
-    <span className={styles.about} lang={about.lang}>
-      {about.text}
+    <span className={className} lang={shown.lang}>
+      {shown.text}
     </span>
   );
 }
 
+/** A key's name as the page shows it; Minecraft's own name, or its options.txt name, when the layout has none. */
+function keyLabel(
+  key: { name: string; label: { en: string; es: string } | null },
+  language: Language,
+): string {
+  const label = key.label === null ? '' : shownText(key.label, language).text;
+  return label || (actionName(key.name, language) ?? key.name);
+}
+
 const normalize = (text: string) => text.toLowerCase().replaceAll(/\s+/g, ' ').trim();
 
-/** Everything a search can match on one row: its words, and its key as written ("alt+j"). */
+/** Everything a search can match on one row: its words as shown, and its key as written ("alt+j"). */
 function searchText(row: KeyRowView, language: Language, layout: KeyboardLayout | undefined) {
   const binding = row.current ?? row.pack;
   return normalize(
     [
-      row.label,
-      aboutLine(row, language).text,
-      row.note,
-      row.group,
+      shownText(row.label, language).text,
+      shownText(row.about, language).text,
+      shownText(row.note, language).text,
+      shownText(row.groupName, language).text,
       bindingName(binding.key, binding.modifier, language, layout),
       bindingName(binding.key, binding.modifier, 'en', layout),
     ].join(' | '),

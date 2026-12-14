@@ -108,7 +108,10 @@ describe('the changes between two versions', () => {
       updated: [{ name: 'Create', from: '6.0.0', to: '6.0.1' }],
       chaptersAdded: ['Space'],
       chaptersRemoved: ['Gone'],
-      keysAdded: [firstKey === undefined ? '' : firstKey.label || firstKey.name],
+      keysAdded:
+        firstKey === undefined
+          ? []
+          : [{ en: firstKey.label.en || firstKey.name, es: firstKey.label.es }],
     });
   });
 

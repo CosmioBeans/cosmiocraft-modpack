@@ -252,6 +252,11 @@ def check_pack(manifest, keybinds, settings):
         problems.append("keybinds.json: a key name is listed twice")
     if not isinstance(keybinds.get("options_version"), int):
         problems.append("keybinds.json: options_version must be a number")
+    # The app's Controls page shows each group, key name and note in Spanish when the app is in Spanish: groups_es
+    # names each group (by its English name, its id) in Spanish, and each key has label_es, and note_es for a note.
+    groups_es = keybinds.get("groups_es")
+    if not isinstance(groups_es, dict):
+        problems.append("keybinds.json: no 'groups_es' (each group's name in Spanish)")
     for k in keybinds.get("keys", []):
         if not str(k.get("key", "")).startswith(("key.keyboard.", "key.mouse.")):
             problems.append(f"keybinds.json: {k.get('name')}: key must start with key.keyboard. or key.mouse.")
@@ -260,12 +265,21 @@ def check_pack(manifest, keybinds, settings):
         for field in ("group", "label", "note"):
             if field not in k:
                 problems.append(f"keybinds.json: {k.get('name')}: no '{field}'")
+        if not str(k.get("label_es", "")).strip():
+            problems.append(f"keybinds.json: {k.get('name')}: no 'label_es' (its label in Spanish)")
+        if str(k.get("note", "")).strip() and not str(k.get("note_es", "")).strip():
+            problems.append(f"keybinds.json: {k.get('name')}: no 'note_es' (its note in Spanish)")
         # What the key does, for the app's Controls page: one plain sentence in English and in Spanish.
         for field in ("about", "about_es"):
             if not str(k.get(field, "")).strip():
                 problems.append(f"keybinds.json: {k.get('name')}: no '{field}' (what the key does)")
         if str(k.get("key", "")).startswith("key.keyboard.unknown") and not str(k.get("note", "")).strip():
             problems.append(f"keybinds.json: {k.get('name')}: left unbound, so its note must say why")
+    if isinstance(groups_es, dict):
+        for group in sorted({str(k["group"]) for k in keybinds.get("keys", []) if "group" in k}):
+            name = groups_es.get(group)
+            if not isinstance(name, str) or not name.strip():
+                problems.append(f"keybinds.json: group '{group}' has no Spanish name in 'groups_es'")
     problems += key_clashes(keybinds)
     problems += settings_problems(settings)
     return problems

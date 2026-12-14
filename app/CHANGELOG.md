@@ -18,6 +18,9 @@ Versions of the CosmioCraft app (tags `app-vX.Y.Z`). The pack's own versions are
   loaded.
 - The installed app's Electron can't be run as a plain Node.js, takes no NODE_OPTIONS or debugger arguments, and
   loads the app only from its app.asar (Electron's fuses, set when the installer is built).
+- Controls shows each key's name and note, and each key group, in Spanish when the app is in Spanish and the pack
+  release has them, and in English, marked as English, otherwise. A clash names the other key as the page shows it,
+  and the search matches the words shown. Home's list of new keys before an update is in Spanish too.
 - On a short window, such as a laptop's with display scaling, the sidebar shows every page and the versions without
   scrolling, and Pack guide, Screenshots, Controls and Performance's sessions fit the window, with only their lists
   scrolling. Home keeps the server's panel beside the pack down to a window 1000 px wide.
