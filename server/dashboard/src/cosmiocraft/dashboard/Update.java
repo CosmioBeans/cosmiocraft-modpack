@@ -15,10 +15,12 @@ import java.nio.channels.OverlappingFileLockException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
+import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
 import java.nio.file.attribute.PosixFilePermissions;
+import java.nio.file.attribute.UserPrincipal;
 import java.security.DigestInputStream;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -293,7 +295,8 @@ final class Update {
             oneTry = atStart;
             // At the start, a system service may keep the temporary folder read-only: the work folder is in the
             // server's own cosmiocraft folder then.
-            work = atStart ? Files.createTempDirectory(tool, "work.") : Files.createTempDirectory("cosmiocraft-");
+            work = atStart ? Files.createTempDirectory(tool, "work.") : Files.createTempDirectory(TEMP_PREFIX);
+            removeLeftWork(tool, work);
             if (rollback) return rollback();
             if (!apply) {
                 Integer handedOver = fetch();
@@ -322,6 +325,42 @@ final class Update {
 
     private interface Step {
         void run() throws IOException;
+    }
+
+    /** The work folder's name in the system's temporary folder, which other servers' updates share. */
+    static final String TEMP_PREFIX = "cosmiocraft-update-";
+
+    /**
+     * Removes the work folders that runs which were killed left behind, of this account only (the owner of this
+     * run's own work folder): this server's in its cosmiocraft folder at once, since this run holds the lock, and
+     * those in the temporary folder, which other servers' updates may be using, once a day old.
+     */
+    static void removeLeftWork(Path tool, Path work) {
+        UserPrincipal owner;
+        try {
+            owner = Files.getOwner(work, LinkOption.NOFOLLOW_LINKS);
+        } catch (IOException | RuntimeException e) {
+            return;
+        }
+        removeLeft(tool, "work.*", work, owner, Long.MAX_VALUE);
+        Path temp = work.getParent();
+        if (temp != null && !temp.equals(tool)) {
+            removeLeft(temp, TEMP_PREFIX + "*", work, owner, System.currentTimeMillis() - 24L * 3_600_000);
+        }
+    }
+
+    private static void removeLeft(Path folder, String glob, Path keep, UserPrincipal owner,
+                                   long olderThan) {
+        try (DirectoryStream<Path> found = Files.newDirectoryStream(folder, glob)) {
+            for (Path p : found) {
+                if (p.equals(keep) || !Files.isDirectory(p, LinkOption.NOFOLLOW_LINKS)) continue;
+                if (!owner.equals(Files.getOwner(p, LinkOption.NOFOLLOW_LINKS))) continue;
+                if (Files.getLastModifiedTime(p, LinkOption.NOFOLLOW_LINKS).toMillis() >= olderThan) continue;
+                quietly(() -> UpdateBackup.deleteTree(p));
+            }
+        } catch (IOException | RuntimeException ignored) {
+            // a folder that can't be listed keeps what it has
+        }
     }
 
     private static void quietly(Step s) {
@@ -1157,6 +1196,7 @@ final class Update {
             }
         } else if (control != null) {
             note("service's next start, before the game starts: systemctl restart " + service + ", or the dashboard's restart.");
+            checkServiceBackups();
         } else {
             note("server's next start with ./start.sh, before the game starts.");
             if (!settings.startCommand().isEmpty() && !settings.startCommand().contains("start.sh")) {
@@ -1172,6 +1212,56 @@ final class Update {
      */
     static String releasePage(UpdateRelease release) {
         return "https://github.com/" + release.repository + "/releases/tag/v" + release.version;
+    }
+
+    /**
+     * At a start, the update makes its backup as whatever starts the server. A system service made by install.sh may
+     * write only the server folder and the BACKUP_DIR it had at the install: one changed since gives "read-only" here.
+     */
+    private void checkBackupsWritable() throws Stop {
+        Path backups = settings.backups();
+        if (backups.startsWith(server)) return;
+        try {
+            Files.createDirectories(backups);
+        } catch (IOException | RuntimeException e) {
+            // isWritable below says no
+        }
+        if (Files.isWritable(backups)) return;
+        throw new Stop("the backup folder " + backups + " (BACKUP_DIR) can't be written, so the update can't make its backup, and the\n"
+            + "   server starts without it. A system service may write only the BACKUP_DIR it had at the install: after a change,\n"
+            + "   the installer of this release, run again as root from a copy unzipped as root, gives it access (" + releasePage(release)
+            + "). Then run the update again.");
+    }
+
+    /**
+     * Whether ReadWritePaths (systemctl show's value: paths split by spaces, "-" before one that may be missing) lets the
+     * service write the backup folder.
+     */
+    static boolean serviceMayWrite(String readWritePaths, Path backups) {
+        for (String entry : readWritePaths.strip().split("\\s+")) {
+            String path = entry.replaceFirst("^[-+]+", "").replace("\"", "");
+            if (!path.isEmpty() && backups.normalize().startsWith(Path.of(path).normalize())) return true;
+        }
+        return false;
+    }
+
+    /**
+     * With a system service, an update waiting for its start (or the next one after this) makes its backup as the
+     * service: a BACKUP_DIR outside the server folder that the service may not write is said now, not at that start.
+     */
+    private void checkServiceBackups() {
+        String name = env.get("COSMIOCRAFT_SERVICE");
+        if (control == null || name == null || name.isBlank() || work == null || settings.backups().startsWith(server)) return;
+        Path outFile = work.resolve("systemctl-paths.txt");
+        try {
+            outside.run(List.of("systemctl", "show", "-p", "ReadWritePaths", "--value", name), work, Map.of(), outFile);
+            if (serviceMayWrite(Files.readString(outFile, StandardCharsets.UTF_8), settings.backups())) return;
+        } catch (IOException | RuntimeException e) {
+            return;
+        }
+        warn("BACKUP_DIR (" + settings.backups() + ") is outside the folders the service " + service + " may write, so an update at");
+        warn("its start can't make its backup there. The installer of this release, run again as root from a copy unzipped as");
+        warn("root, gives the service access: " + releasePage(release));
     }
 
     /** Whether the system service puts a waiting update in at its start: install.sh's drop-in file (1.3.0 and later). */
@@ -1190,6 +1280,7 @@ final class Update {
     /** The server is stopped: the files go in now, with everything they replace kept in a backup folder. */
     private int putIn(State state, Plan p) throws Stop, IOException {
         Path staging = tool.resolve("staging");
+        if (atStart) checkBackupsWritable();
         UpdateBackup bk = UpdateBackup.create(settings.backups(), server);
         boolean touched = false;
         CountDownLatch finished = new CountDownLatch(1);
@@ -1315,6 +1406,8 @@ final class Update {
             if (control != null && !serviceHasStartStep()) {
                 note("The service has no step yet that puts an update in at its start: the installer of this release adds it, once,");
                 note("run as root from a copy of the release unzipped as root: " + releasePage(release));
+            } else {
+                checkServiceBackups();
             }
         }
         return 0;
@@ -1546,13 +1639,29 @@ final class Update {
                 + "\\server\\update.ps1\" -ServerDir \"%~dp0.\" -AtStart",
             "    title " + name + " server",
             "  )",
-            "  rem run.bat starts the game with the first java on PATH: the one the updater checked goes first.",
-            "  if exist \"%~dp0cosmiocraft\\java.txt\" for /f \"usebackq delims=\" %%J in (\"%~dp0cosmiocraft\\java.txt\") do (",
-            "    if exist \"%%~J\" set \"PATH=%%~dpJ;%PATH%\"",
-            "  )",
+            "  rem run.bat starts the game with the first java on PATH: java-path.bat puts the one the updater checked first.",
+            "  if exist \"%~dp0cosmiocraft\\java-path.bat\" call \"%~dp0cosmiocraft\\java-path.bat\"",
             "  call \"%~dp0run.bat\" %*",
             "  exit /b",
             ")") + "\r\n";
+    }
+
+    /**
+     * cosmiocraft\java-path.bat, which start.bat calls: it puts the Java in java.txt first on PATH. java.txt is UTF-8,
+     * which cmd's for /f reads right only in code page 65001, and cmd takes up a new code page only between the lines
+     * of a batch file, never inside start.bat's one block: so this is a file of its own, which switches to 65001 and
+     * back. Where chcp's number can't be read, java.txt is read as it is.
+     */
+    static String javaPathBat() {
+        return String.join("\r\n",
+            "@echo off",
+            "rem Puts the Java the updater checked (java.txt, UTF-8) first on PATH; start.bat calls this. Made by the updater.",
+            "set \"COSMIOCRAFT_CP=0\"",
+            "for /f \"tokens=2 delims=:.\" %%C in ('chcp') do set /a \"COSMIOCRAFT_CP=%%C\" >nul 2>nul",
+            "if %COSMIOCRAFT_CP% GTR 0 chcp 65001 >nul",
+            "if exist \"%~dp0java.txt\" for /f \"usebackq delims=\" %%J in (\"%~dp0java.txt\") do if exist \"%%~J\" set \"PATH=%%~dpJ;%PATH%\"",
+            "if %COSMIOCRAFT_CP% GTR 0 chcp %COSMIOCRAFT_CP% >nul",
+            "set \"COSMIOCRAFT_CP=\"") + "\r\n";
     }
 
     /**
@@ -1569,6 +1678,11 @@ final class Update {
             if (!Files.isRegularFile(file) || !Arrays.equals(Files.readAllBytes(file), text)) Files.write(file, text);
         }
         if (windows) {
+            Path helper = tool.resolve("java-path.bat");
+            String javaPath = javaPathBat();
+            if (!Files.isRegularFile(helper) || !Files.readString(helper, StandardCharsets.UTF_8).equals(javaPath)) {
+                Files.writeString(helper, javaPath, StandardCharsets.UTF_8);
+            }
             Path bat = server.resolve("start.bat");
             String text = startBat(release.name);
             boolean had = Files.isRegularFile(bat);

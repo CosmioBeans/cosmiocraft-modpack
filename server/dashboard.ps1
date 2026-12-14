@@ -29,23 +29,30 @@ if (-not (Test-Path -LiteralPath $jar)) { Stop-Script "This release of $($Releas
 $java = Find-Java ([int]$Release.server_java) ''
 if (-not $java) { Stop-Script "The dashboard runs on the server's Java ($($Release.server_java) or newer), and none was found." }
 
-# Its own folder, not the server's, and its own copy of the jar: Java keeps a jar it runs locked.
-$work = Join-Path $ServerDir 'cosmiocraft\dashboard'
-New-Item -ItemType Directory -Force -Path $work | Out-Null
-$copy = Join-Path $work 'dashboard.jar'
-try { Copy-Item -LiteralPath $jar -Destination $copy -Force -ErrorAction Stop }
-catch { Stop-Script 'The dashboard is already running (its copy in cosmiocraft\dashboard is in use).' }
 $command = @($Rest | Where-Object { $_ })
 if (-not $command) { $command = @('run') }
+# Its own folder, not the server's, and its own copy of the jar: Java keeps a jar it runs locked. The password and
+# setup commands have a copy of their own, so they work while the dashboard runs (it reads a new password at once).
+$work = Join-Path $ServerDir 'cosmiocraft\dashboard'
+New-Item -ItemType Directory -Force -Path $work | Out-Null
+$running = $command[0] -eq 'run'
+$name = if ($running) { 'dashboard.jar' } else { 'dashboard-command.jar' }
+$copy = Join-Path $work $name
+# Windows lets a copy overwrite a jar that Java is running, so the check comes first.
+if (Test-FileInUse $copy) {
+    if ($running) { Stop-Script 'The dashboard is already running (its copy in cosmiocraft\dashboard is in use).' }
+    Stop-Script 'Another dashboard command is running (its copy in cosmiocraft\dashboard is in use).'
+}
+Copy-Item -LiteralPath $jar -Destination $copy -Force
 # A cap on its memory: without one, Java may take up to a quarter of the machine's memory, which belongs to the game.
 # The dashboard keeps two months of the logbook and the newest few thousand log lines; 256 MB holds that with room.
 # The jar and the server folder relative to the folder Java works in, so that a user name Java's launcher can't read
 # (see ConvertTo-JavaPath) is never on its command line.
-$list = @('-Xmx256m', '-jar', 'dashboard.jar') + @($command | ForEach-Object { ConvertTo-Argument $_ }) + @('--server', '..\..')
+$list = @('-Xmx256m', '-jar', $name) + @($command | ForEach-Object { ConvertTo-Argument $_ }) + @('--server', '..\..')
 $code = Invoke-Program $java ($list -join ' ') $work
 # 75: a new release of the pack went in while the dashboard ran (an update at the server's start), and that release's
 # dashboard takes over.
-if ($code -eq 75) {
+if ($running -and $code -eq 75) {
     exit (Invoke-PowerShellFile (Join-Path $ServerDir 'cosmiocraft\release\server\dashboard.ps1') (@('-ServerDir', $ServerDir) + $command))
 }
 exit $code

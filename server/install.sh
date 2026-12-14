@@ -363,17 +363,32 @@ fi
 as_owner mkdir -p "$TOOL/backups"
 # One install or update at a time: the folder cosmiocraft/lock, with this installer's process id in lock/pid, so that
 # the dashboard and the updater know who holds it. A lock whose process has gone (an install or update that was
-# stopped part-way) is taken over.
-take_lock() {
+# stopped part-way) is taken over, by one taker at a time: the one that makes cosmiocraft/lock.takeover, which looks
+# at the lock again once it has, as the updater does. A lock.takeover older than a minute was left by a killed run.
+STALE_HOLDER=
+stale_lock() {
   local holder=
-  as_owner mkdir "$TOOL/lock" 2>/dev/null && return 0
   [ ! -f "$TOOL/lock/pid" ] || holder=$(head -n 1 "$TOOL/lock/pid" | tr -cd '0-9')
-  if [ -n "$holder" ] && ! ps -p "$holder" > /dev/null 2>&1; then
-    warn "took over the lock of an install or update that was stopped part-way (process $holder is gone)."
-    as_owner rm -rf "$TOOL/lock"
-    as_owner mkdir "$TOOL/lock" 2>/dev/null && return 0
+  [ -n "$holder" ] && ! ps -p "$holder" > /dev/null 2>&1 && STALE_HOLDER=$holder
+}
+take_lock() {
+  local got=1
+  as_owner mkdir "$TOOL/lock" 2>/dev/null && return 0
+  stale_lock || return 1
+  if ! as_owner mkdir "$TOOL/lock.takeover" 2>/dev/null; then
+    [ -n "$(find "$TOOL/lock.takeover" -maxdepth 0 -mmin +1 2>/dev/null)" ] || return 1
+    as_owner rmdir "$TOOL/lock.takeover" 2>/dev/null || true
+    as_owner mkdir "$TOOL/lock.takeover" 2>/dev/null || return 1
   fi
-  return 1
+  if as_owner mkdir "$TOOL/lock" 2>/dev/null; then
+    got=0
+  elif stale_lock; then
+    warn "took over the lock of an install or update that was stopped part-way (process $STALE_HOLDER is gone)."
+    as_owner rm -rf "$TOOL/lock"
+    as_owner mkdir "$TOOL/lock" 2>/dev/null && got=0
+  fi
+  as_owner rmdir "$TOOL/lock.takeover" 2>/dev/null || true
+  return $got
 }
 take_lock || die "another install or update is running in $SERVER_DIR (it holds cosmiocraft/lock)."
 printf '%s\n' "$$" | as_owner tee "$TOOL/lock/pid" > /dev/null

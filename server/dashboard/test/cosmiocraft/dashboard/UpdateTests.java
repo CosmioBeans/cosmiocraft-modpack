@@ -38,6 +38,15 @@ final class UpdateTests {
         r.test("The pack's own mods pass the updater's checks", () -> packMods(root.resolve("update-pack")));
         r.test("settings.conf is read and checked", () -> settings(root.resolve("update-settings")));
         r.test("The updater's lock is taken, taken over and let go", () -> lock(root.resolve("update-lock")));
+        r.test("Work folders that killed updates left are removed, and nothing else", () -> leftWork(root));
+        r.test("A service's ReadWritePaths say whether it may write the backup folder", () -> {
+            Path b = Path.of("/mnt/backups/mc");
+            yes(Update.serviceMayWrite("/srv/minecraft/server -/mnt/backups", b), "under a listed folder, with its -");
+            yes(Update.serviceMayWrite("/mnt/backups/mc\n", b), "the folder itself");
+            yes(!Update.serviceMayWrite("/srv/minecraft/server", b), "not listed");
+            yes(!Update.serviceMayWrite("/mnt/back", b), "a name that only starts the same");
+            yes(!Update.serviceMayWrite("", b), "none");
+        });
         r.test("Update: install, update, keep the owner's own, roll back twice", () -> cycle(root.resolve("update-cycle")));
         r.test("Update: one that fails part-way is undone", () -> failure(root.resolve("update-failure")));
         r.test("Update: free space first, and downloads no larger than listed", () -> space(root.resolve("update-space")));
@@ -492,6 +501,28 @@ final class UpdateTests {
         }
     }
 
+    private static void leftWork(Path dir) throws IOException {
+        Path tool = Files.createDirectories(dir.resolve("left/server/cosmiocraft"));
+        Path temp = Files.createDirectories(dir.resolve("left/temp"));
+        java.nio.file.attribute.FileTime old =
+            java.nio.file.attribute.FileTime.fromMillis(System.currentTimeMillis() - 2 * 24L * 3_600_000);
+        Path killedHere = Files.createDirectories(tool.resolve("work.1"));
+        write(killedHere.resolve("x"), "x");
+        Path killedThere = Files.createDirectories(temp.resolve(Update.TEMP_PREFIX + "2"));
+        Files.setLastModifiedTime(killedThere, old);
+        Path running = Files.createDirectories(temp.resolve(Update.TEMP_PREFIX + "3"));
+        Path someoneElses = Files.createDirectories(temp.resolve("cosmiocraft-4"));
+        Files.setLastModifiedTime(someoneElses, old);
+        Path mine = Files.createDirectories(temp.resolve(Update.TEMP_PREFIX + "5"));
+        Files.setLastModifiedTime(mine, old);
+        Update.removeLeftWork(tool, mine);
+        yes(!Files.exists(killedHere), "a work folder left in the server's cosmiocraft folder goes");
+        yes(!Files.exists(killedThere), "one left in the temporary folder goes once a day old");
+        yes(Files.exists(running), "a newer one there may be another server's update: it stays");
+        yes(Files.exists(someoneElses), "other names stay");
+        yes(Files.exists(mine), "this run's own stays");
+    }
+
     private static void lock(Path server) throws IOException {
         UpdateLock lock = new UpdateLock(server);
         long me = ProcessHandle.current().pid();
@@ -505,6 +536,19 @@ final class UpdateTests {
         write(server.resolve("cosmiocraft/lock/pid"), gone + "\n");
         same(UpdateLock.Taken.TAKEN_OVER, lock.take());
         same(me, lock.holder());
+        yes(!Files.exists(server.resolve("cosmiocraft/" + UpdateLock.TAKEOVER)), "the take-over folder goes");
+        lock.drop();
+        // Another updater taking over the same stale lock: this one leaves it, and the lock stays as it is.
+        write(server.resolve("cosmiocraft/lock/pid"), gone + "\n");
+        Path guard = server.resolve("cosmiocraft/" + UpdateLock.TAKEOVER);
+        Files.createDirectories(guard);
+        same(UpdateLock.Taken.BUSY, lock.take());
+        same(gone, lock.holder());
+        // One left by a taker that was killed, over a minute ago: it goes, and the stale lock is taken over.
+        Files.setLastModifiedTime(guard, java.nio.file.attribute.FileTime.fromMillis(System.currentTimeMillis() - 120_000));
+        same(UpdateLock.Taken.TAKEN_OVER, lock.take());
+        same(me, lock.holder());
+        yes(!Files.exists(guard), "a left take-over folder goes");
         lock.drop();
         Files.createDirectories(server.resolve("cosmiocraft/lock"));
         same(UpdateLock.Taken.BUSY, lock.take());   // an installer's lock, which has no pid
@@ -933,8 +977,10 @@ final class UpdateTests {
         new Run(f, s, first(s).make(f), "", true, Map.of(), "--apply", "--install", "--yes").expect(0);
         String bat = text(s.resolve("start.bat"));
         yes(bat.contains("\\pending\\" + NAME + "\\server\\update.ps1\" -ServerDir \"%~dp0.\" -AtStart") && bat.contains("\r\n"), bat);
-        yes(bat.indexOf("cosmiocraft\\java.txt") > bat.indexOf("-AtStart") && bat.indexOf("cosmiocraft\\java.txt") < bat.indexOf("call \"%~dp0run.bat\""),
+        yes(bat.indexOf("cosmiocraft\\java-path.bat") > bat.indexOf("-AtStart") && bat.indexOf("cosmiocraft\\java-path.bat") < bat.indexOf("call \"%~dp0run.bat\""),
             "start.bat puts the checked Java first after the update and before run.bat: " + bat);
+        String helper = text(s.resolve("cosmiocraft/java-path.bat"));
+        yes(helper.contains("\"%~dp0java.txt\"") && helper.contains("chcp 65001") && helper.contains("\r\n"), helper);
         yes(Files.isRegularFile(s.resolve("libraries/net/neoforged/neoforge/21.1.100/win_args.txt")), "NeoForge for Windows");
         // Java's launcher on Windows reads its command line in the ANSI code page: the installer gets the server folder
         // and its temporary folder relative to the folder it runs in, never a path with the user's name in it.

@@ -64,13 +64,6 @@ function Get-FolderPath([string]$Value) {
 function Test-Inside([string]$Path) { $Path.StartsWith($ServerDir + '\', [StringComparison]::OrdinalIgnoreCase) }
 function Test-SamePath([string]$A, [string]$B) { [string]::Equals($A, $B, [StringComparison]::OrdinalIgnoreCase) }
 
-# Whether a program has the file open: the game keeps world\session.lock and logs\latest.log open while it runs,
-# and the dashboard its copy of dashboard.jar.
-function Test-FileInUse([string]$Path) {
-    if (-not (Test-Path -LiteralPath $Path)) { return $false }
-    try { $fs = [IO.File]::Open($Path, 'Open', 'Read', 'None'); $fs.Close(); return $false } catch { return $true }
-}
-
 $level = Get-Setting (Join-Path $ServerDir 'server.properties') 'level-name'
 if (-not $level -or $level.Contains('..') -or [IO.Path]::IsPathRooted($level)) { $level = 'world' }
 $World = Get-FolderPath $level

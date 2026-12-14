@@ -395,7 +395,8 @@ A new major version (2.0.0, for example) can need a new world, so the updater as
 `--yes` never does. Read its release notes, then update with `--version`.
 
 Only one update runs at a time: the updater keeps its process id in `cosmiocraft/lock/pid`, and the next update takes
-over a lock whose process has gone. When the server list's message (`motd`) names the pack with a version, such as
+over a lock whose process has gone (one taker at a time, through `cosmiocraft/lock.takeover`). Work folders that a
+killed update left behind go at the next update. When the server list's message (`motd`) names the pack with a version, such as
 `CosmioCraft 1.2.1`, each update writes the new version into it; nothing else in `server.properties` changes.
 
 Players need the same release as the server; the CosmioCraft app offers the update when it opens.
@@ -443,7 +444,7 @@ updater refuses to run with a value it can't use, and names it.
 | `STOP_COMMAND` | empty | Stops the server, for the dashboard and `--rollback`. Empty: the console's `stop` (`--rollback` asks for it) |
 | `START_COMMAND` | empty | Starts the server, for the dashboard. On Windows the installer sets it to open `start.bat` in its own window. Empty: the dashboard can't start it |
 | `WARN_SECONDS` | `60` | How long the dashboard warns the players before it stops or restarts the server |
-| `BACKUP_DIR` | `cosmiocraft/backups` | Where backups go: a folder inside the server folder, or a full path |
+| `BACKUP_DIR` | `cosmiocraft/backups` | Where backups go: a folder inside the server folder, or a full path. With a system service, a full path outside the server folder set after the install needs the installer run again as root, so the service may write there |
 | `KEEP_BACKUPS` | `3` | How many updates' backups to keep, and copies of each file the installer replaced; at least 1, since `--rollback` uses the newest |
 | `BACKUP_WORLD` | `yes` | `yes` or `no`: whether each backup also gets a copy of the world |
 | `START_TIMEOUT` | `900` | Windows only: seconds to wait for the server to finish starting when the install starts it |
@@ -513,12 +514,12 @@ delete `world-before-restore`.
 | `/var/lib/cosmiocraft/<service>.installed` | What the installer made for the service, for the uninstaller |
 | `cosmiocraft/settings.conf`, `cosmiocraft/dashboard.conf` | The updater's and the dashboard's settings |
 | `cosmiocraft/dashboard/` | The dashboard's data: password hash, sessions, certificates, a week of readings (`metrics.tsv`), two months of actions (`actions.tsv`), history start, keep marks, backup labels and biome list |
-| `cosmiocraft/java.txt` | The Java the updater checked; `start.sh` and `start.bat` start the game with it |
+| `cosmiocraft/java.txt` | The Java the updater checked; `start.sh` and `start.bat` start the game with it (`start.bat` through `cosmiocraft\java-path.bat`, which reads it as UTF-8) |
 | `cosmiocraft/release/` | The installed release: its scripts and lists |
 | `cosmiocraft/state` | The installed version, NeoForge's version, the pack's mods and gun packs, and the settings the pack set |
 | `cosmiocraft/backups/` | One folder per update, and, by default, the dashboard's world backups in `world/` |
 | `cosmiocraft/pending/` | A waiting update: the release, its checked files, and `ready`, written last |
-| `cosmiocraft/lock/` | Exists while an install or update runs, with its process id in `pid` |
+| `cosmiocraft/lock/` | Exists while an install or update runs, with its process id in `pid` (`lock.takeover` for a moment while one takes over a stale lock) |
 | `cosmiocraft/server-mod/` | [CosmioCraft server tools'](#with-cosmiocraft-server-tools) files, including `addresses.json` |
 | `world/cosmiocraft/` | CosmioCraft server tools' records for the world (`world.json`, `records.json`, `works.json`, `players.json`), kept in world backups |
 | `world/cosmiocraft-world.json` | The world's id, written by the dashboard |

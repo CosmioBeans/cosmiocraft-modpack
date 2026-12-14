@@ -87,21 +87,51 @@ function Read-Lines([string]$Path) {
     return @{ Lines = $list; Nl = $nl; Orig = $text }
 }
 
+# Whether a program has the file open (opening it with no sharing fails then): the game keeps world\session.lock and
+# logs\latest.log open while it runs, and the dashboard its copy of dashboard.jar.
+function Test-FileInUse([string]$Path) {
+    if (-not (Test-Path -LiteralPath $Path)) { return $false }
+    try { $fs = [IO.File]::Open($Path, 'Open', 'Read', 'None'); $fs.Close(); return $false } catch { return $true }
+}
+
+# Makes a folder: false when it is there already (or can't be made).
+function New-LockFolder([string]$Path) {
+    try { New-Item -ItemType Directory -Path $Path -ErrorAction Stop | Out-Null; return $true } catch { return $false }
+}
+# The process id in the lock when that process has gone, else 0 (a running holder, or no pid: an installer).
+function Get-StaleLockHolder([string]$Path) {
+    $pidFile = Join-Path $Path 'pid'
+    if (-not (Test-Path -LiteralPath $pidFile)) { return 0 }
+    $old = [string](Get-Content -LiteralPath $pidFile -TotalCount 1 -ErrorAction SilentlyContinue) -replace '[^0-9]', ''
+    $holder = 0
+    if (-not [int]::TryParse($old, [ref]$holder)) { return 0 }
+    if (Get-Process -Id $holder -ErrorAction SilentlyContinue) { return 0 }
+    return $holder
+}
 # One install or update at a time: the folder cosmiocraft\lock, with this process's id in lock\pid so that the
 # dashboard knows an update is at work. A lock whose process has gone (an update that was killed) is taken over; one
-# without a pid (an older updater) stands. Returns whether the lock is now this process's.
+# without a pid (an older updater) stands. Only one taker at a time takes over: the one that makes lock.takeover
+# beside it, which looks at the lock again once it has, as the updater and install.sh do (a lock.takeover older than
+# a minute was left by a run that was killed). Returns whether the lock is now this process's.
 function Enter-UpdateLock([string]$Path) {
-    try { New-Item -ItemType Directory -Path $Path -ErrorAction Stop | Out-Null }
-    catch {
-        $pidFile = Join-Path $Path 'pid'
-        if (-not (Test-Path -LiteralPath $pidFile)) { return $false }
-        $old = [string](Get-Content -LiteralPath $pidFile -TotalCount 1) -replace '[^0-9]', ''
-        $holder = 0
-        if (-not [int]::TryParse($old, [ref]$holder)) { return $false }
-        if (Get-Process -Id $holder -ErrorAction SilentlyContinue) { return $false }
-        Write-Warn "Took over the lock of an update that was stopped part-way (process $holder is gone)."
-        Exit-UpdateLock $Path
-        try { New-Item -ItemType Directory -Path $Path -ErrorAction Stop | Out-Null } catch { return $false }
+    if (-not (New-LockFolder $Path)) {
+        if ((Get-StaleLockHolder $Path) -eq 0) { return $false }
+        $guard = "$Path.takeover"
+        if (-not (New-LockFolder $guard)) {
+            $item = Get-Item -LiteralPath $guard -ErrorAction SilentlyContinue
+            if ($item -and $item.LastWriteTime -gt (Get-Date).AddMinutes(-1)) { return $false }
+            Remove-Item -LiteralPath $guard -Force -ErrorAction SilentlyContinue
+            if (-not (New-LockFolder $guard)) { return $false }
+        }
+        try {
+            if (-not (New-LockFolder $Path)) {
+                $holder = Get-StaleLockHolder $Path
+                if ($holder -eq 0) { return $false }
+                Write-Warn "Took over the lock of an update that was stopped part-way (process $holder is gone)."
+                Exit-UpdateLock $Path
+                if (-not (New-LockFolder $Path)) { return $false }
+            }
+        } finally { Remove-Item -LiteralPath $guard -Force -ErrorAction SilentlyContinue }
     }
     [IO.File]::WriteAllText((Join-Path $Path 'pid'), "$PID`n")
     return $true

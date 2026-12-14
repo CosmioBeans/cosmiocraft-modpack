@@ -53,11 +53,6 @@ function Get-Property([string]$Name) {
     return $null
 }
 
-# True when a program has the file open. Opening it with no sharing fails then.
-function Test-FileInUse([string]$Path) {
-    try { $fs = [IO.File]::Open($Path, 'Open', 'Read', 'None'); $fs.Close(); return $false } catch { return $true }
-}
-
 # The server holds world\session.lock open while it runs.
 function Test-ServerRunning {
     $level = Get-Property 'level-name'

@@ -14,6 +14,9 @@ import java.nio.file.Path;
  */
 public final class UpdateLock {
     private static final long NO_PID_COUNTS_MS = 12L * 3_600_000;
+    /** The folder beside the lock that a taker of a stale lock holds while it takes it over. */
+    static final String TAKEOVER = "lock.takeover";
+    private static final long TAKEOVER_LEFT_MS = 60_000;
 
     private final Path folder;
 
@@ -43,19 +46,61 @@ public final class UpdateLock {
     /**
      * Takes the lock for this process: makes the folder, with this process's id in it. A lock whose process has gone
      * is taken over; one held by a running process, or without a pid, is left as it is.
+     *
+     * <p>Two updaters can find the same stale lock at once, and the second could drop the lock the first has just
+     * taken. So only the one that makes the folder lock.takeover beside it may take it over, and it looks at the lock
+     * again once it has; install.sh and update.ps1 take over the same way. A taker holds lock.takeover for
+     * milliseconds: one older than a minute was left by a run that was killed, and goes.
      */
     Taken take() throws IOException {
-        long me = ProcessHandle.current().pid();
         if (makeFolder()) {
-            Files.writeString(folder.resolve("pid"), me + "\n", StandardCharsets.UTF_8);
+            writePid();
             return Taken.TAKEN;
         }
+        if (!stale()) return Taken.BUSY;
+        Path guard = folder.resolveSibling(TAKEOVER);
+        if (!makeGuard(guard)) return Taken.BUSY;
+        try {
+            if (makeFolder()) {
+                writePid();
+                return Taken.TAKEN;
+            }
+            if (!stale()) return Taken.BUSY;
+            drop();
+            if (!makeFolder()) return Taken.BUSY;
+            writePid();
+            return Taken.TAKEN_OVER;
+        } finally {
+            Files.deleteIfExists(guard);
+        }
+    }
+
+    private void writePid() throws IOException {
+        Files.writeString(folder.resolve("pid"), ProcessHandle.current().pid() + "\n", StandardCharsets.UTF_8);
+    }
+
+    /** Whether the lock names a process that has gone (not one without a pid, which stands for an installer). */
+    private boolean stale() {
         Long holder = holder();
-        if (holder == null || ProcessHandle.of(holder).map(ProcessHandle::isAlive).orElse(false)) return Taken.BUSY;
-        drop();
-        if (!makeFolder()) return Taken.BUSY;
-        Files.writeString(folder.resolve("pid"), me + "\n", StandardCharsets.UTF_8);
-        return Taken.TAKEN_OVER;
+        return holder != null && !ProcessHandle.of(holder).map(ProcessHandle::isAlive).orElse(false);
+    }
+
+    private static boolean makeGuard(Path guard) throws IOException {
+        for (int attempt = 0; attempt < 2; attempt++) {
+            try {
+                Files.createDirectory(guard);
+                return true;
+            } catch (java.nio.file.FileAlreadyExistsException e) {
+                try {
+                    long age = System.currentTimeMillis() - Files.getLastModifiedTime(guard).toMillis();
+                    if (age < TAKEOVER_LEFT_MS) return false;
+                    Files.deleteIfExists(guard);
+                } catch (java.nio.file.NoSuchFileException released) {
+                    // let go meanwhile: try again
+                }
+            }
+        }
+        return false;
     }
 
     private boolean makeFolder() throws IOException {

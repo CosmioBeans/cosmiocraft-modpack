@@ -5,6 +5,22 @@ it applies to a modpack: a new major version for a change that needs a new world
 new Minecraft version), a minor version for added or removed mods and quests, and a patch version for fixes and
 updated mod versions.
 
+## [Unreleased]
+
+### For servers
+
+- Two updates that find the same stale lock at once (left by a killed update) no longer both take it over: one at a
+  time does, through `cosmiocraft/lock.takeover`, in the updater, `install.sh` and the Windows scripts.
+- Work folders that a killed update left go at the next update: this server's own at once, and those in the
+  system's temporary folder (now named `cosmiocraft-update-*`) once a day old.
+- On Windows, `start.bat` starts the game with the checked Java when its folder has letters outside the console's
+  code page (an accented user name, for example). It reads `java.txt` through `cosmiocraft\java-path.bat`, as UTF-8.
+- On Windows, `dashboard.bat password` and `dashboard.bat setup` work while the dashboard runs, and no longer
+  overwrite the running dashboard's copy of its program; a second `dashboard.bat` says the dashboard already runs.
+- With a system service, an update at the service's start whose backup folder (`BACKUP_DIR`, changed since the
+  install) the service may not write says so and what gives it access, and an update that waits for that start
+  warns about it beforehand.
+
 ## [1.4.1] - 2026-12-14
 
 Server commands: operators run the dashboard's work from the game and the server console with `/cosmiocraft`, and
