@@ -428,7 +428,8 @@ public final class Players {
     /** Whether a Minecraft account has this name: the account's UUID, or null. Throws when Mojang can't be asked. */
     String accountUuid(String name) throws RequestError {
         HttpRequest req = HttpRequest.newBuilder(URI.create("https://api.mojang.com/users/profiles/minecraft/" + name))
-            .timeout(Duration.ofSeconds(8)).header("Accept", "application/json").GET().build();
+            .timeout(Duration.ofSeconds(8)).header("Accept", "application/json")
+            .header("User-Agent", "CosmioCraft-server-dashboard").GET().build();
         try {
             HttpResponse<String> res = http.send(req, HttpResponse.BodyHandlers.ofString());
             if (res.statusCode() == 404 || res.statusCode() == 204) return null;
