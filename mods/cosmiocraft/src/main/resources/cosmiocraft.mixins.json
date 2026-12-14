@@ -7,7 +7,8 @@
     "BrewinAndChewinStructuresMixin",
     "NetworkComponentNegotiatorMixin",
     "NetworkRegistryMixin",
-    "NorthstarWormNestMixin"
+    "NorthstarWormNestMixin",
+    "VeinminerUpdatesMixin"
   ],
   "client": [
     "ClientboundStatusResponsePacketMixin",

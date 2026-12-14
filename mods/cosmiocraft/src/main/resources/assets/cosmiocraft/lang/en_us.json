@@ -110,6 +110,8 @@
   "advancement.cosmiocraft.tools.veinmine.description": "A pickaxe with the Veinmine enchantment in the inventory.",
   "advancement.cosmiocraft.world.end_portal.title": "An eye in the frame",
   "advancement.cosmiocraft.world.end_portal.description": "An eye of ender placed in an End portal frame.",
+  "advancement.cosmiocraft.world.illager_structures.title": "Every illager and witch structure",
+  "advancement.cosmiocraft.world.illager_structures.description": "Each illager and witch structure of Dungeons and Taverns visited, with YUNG's witch huts in place of the vanilla swamp hut.",
   "cosmiocraft.tip.label": "Tip:",
   "cosmiocraft.tip.quest_book": "The quest book (%s) follows the pack from the first tree to other planets; each quest completes as soon as its task is done.",
   "cosmiocraft.tip.party": "A party shares quest progress, and its land claims protect everyone's builds. The party screen opens with %s.",

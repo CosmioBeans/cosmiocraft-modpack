@@ -48,6 +48,8 @@ class GameContentTest {
     private static final List<String> LANGUAGES = List.of(
             "en_us", "es_es", "pt_br", "fr_fr", "de_de", "it_it", "pl_pl", "ru_ru", "tr_tr", "ja_jp", "ko_kr", "zh_cn");
     private static final Set<String> BASE_NAMESPACES = Set.of("minecraft", "cosmiocraft", "neoforge", "c");
+    /** Namespaces whose mod has another id: Dungeons and Taverns keeps its content under nova_structures. */
+    private static final Map<String, String> MOD_OF_NAMESPACE = Map.of("nova_structures", "mr_dungeons_andtaverns");
     private static final Pattern ID = Pattern.compile("#?([a-z0-9_.-]+):[a-z0-9_./-]+");
     private static final Path RESOURCES = findResources();
     private static final Path DATA = RESOURCES.resolve("data/cosmiocraft");
@@ -216,6 +218,7 @@ class GameContentTest {
     void filesThatNameOtherModsLoadOnlyWithThem() throws IOException {
         List<Path> conditioned = new ArrayList<>(jsonFiles("advancement"));
         conditioned.addAll(jsonFiles("northstar"));
+        conditioned.addAll(jsonFiles("loot_modifiers"));
         for (Path file : conditioned) {
             JsonObject json = read(file);
             Set<String> mods = new HashSet<>();
@@ -228,7 +231,8 @@ class GameContentTest {
             }
             JsonObject content = json.deepCopy();
             content.remove("neoforge:conditions");
-            Set<String> named = otherNamespaces(content);
+            Set<String> named = new TreeSet<>();
+            otherNamespaces(content).forEach(namespace -> named.add(MOD_OF_NAMESPACE.getOrDefault(namespace, namespace)));
             if (file.startsWith(DATA.resolve("northstar"))) {
                 named.add("northstar");
             }
@@ -247,7 +251,11 @@ class GameContentTest {
             assertTrue(otherNamespaces(read(file)).isEmpty(), file.getFileName() + " names another mod's content");
         }
         // Tags take no load conditions, so every entry of another mod is optional.
-        for (Path file : jsonFiles("tags")) {
+        List<Path> tags = new ArrayList<>(jsonFiles("tags"));
+        try (Stream<Path> files = Files.walk(RESOURCES.resolve("data/c/tags"))) {
+            files.filter(file -> file.toString().endsWith(".json")).sorted().forEach(tags::add);
+        }
+        for (Path file : tags) {
             for (JsonElement value : read(file).getAsJsonArray("values")) {
                 assertTrue(value.isJsonObject() && !value.getAsJsonObject().get("required").getAsBoolean(),
                         file.getFileName() + " has a required entry: " + value);

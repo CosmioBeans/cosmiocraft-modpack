@@ -110,6 +110,8 @@
   "advancement.cosmiocraft.tools.veinmine.description": "Un pico con el encantamiento Veinmine en el inventario.",
   "advancement.cosmiocraft.world.end_portal.title": "Un ojo en el marco",
   "advancement.cosmiocraft.world.end_portal.description": "Un ojo de ender colocado en un marco del portal del End.",
+  "advancement.cosmiocraft.world.illager_structures.title": "Todas las estructuras de illagers y brujas",
+  "advancement.cosmiocraft.world.illager_structures.description": "Cada estructura de illagers y brujas de Dungeons and Taverns visitada, con las chozas de bruja de YUNG en lugar de la choza del pantano vanilla.",
   "cosmiocraft.tip.label": "Consejo:",
   "cosmiocraft.tip.quest_book": "El libro de misiones (%s) acompaña el pack desde el primer árbol hasta otros planetas; cada misión se completa apenas se cumple su tarea.",
   "cosmiocraft.tip.party": "Un grupo comparte el progreso de las misiones, y sus terrenos reclamados protegen las construcciones de todos. La pantalla de grupos se abre con %s.",

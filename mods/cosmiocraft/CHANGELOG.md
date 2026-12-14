@@ -27,6 +27,17 @@
 - Structures from mods skip Brewin' and Chewin's own data fixer, which renames two of its 2024 items and recipes and
   ran over every structure the first time it loaded after a start: Mars generates in 15 s instead of 21 s and with
   0.9 s of garbage collection pauses instead of 2.3 s, on the local test server.
+- Veinminer's update checker no longer asks Modrinth for the newest version and no longer downloads that version's
+  jars into `config/Veinminer/update/` at every start (Veinminer 2.14.1 did so whatever its settings said, even when
+  it was current): the check answers that the installed version is the newest.
+- My Nether's Delight's trophies show up in bastion treasure chests again, and its other loot in hoglin stable chests: its own
+  loot modifiers for them don't load in 1.10.4.1, so the mod adds working copies.
+- A hidden advancement, `cosmiocraft:world/illager_structures`, for every illager and witch structure of Dungeons and
+  Taverns, with YUNG's witch huts in place of the vanilla swamp hut, which YUNG's Better Witch Huts turns off. The
+  advancement Dungeons and Taverns has for this needs the vanilla hut and can't be completed in the pack.
+- JEI no longer lists the Iron Furnaces items that can't be made in the pack, which has no silver and no
+  Allthemodium: the silver, Million, Allthemodium, Vibranium and Unobtainium furnaces, their upgrades, the rainbow
+  plating, the rainbow core and rainbow coal (item tag `c:hidden_from_recipe_viewers`).
 - Four quest loot bags, `cosmiocraft:chests/quest_bag_common`, `_uncommon`, `_rare` and `_epic`, with vanilla items.
 - Brewin' and Chewin' spirits burn as Northstar rocket fuel at half of biofuel's energy, and Bountiful has decrees for
   Northstar, the Aether and Deeper and Darker. Each part loads only when the mods it uses are present.
