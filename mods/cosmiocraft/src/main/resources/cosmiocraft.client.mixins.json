@@ -9,6 +9,7 @@
     "EditBoxMixin",
     "FogRendererMixin",
     "GuiTitleMixin",
+    "KeepAliveMixin",
     "PushToTalkMixin",
     "QuarkInventoryKeysMixin",
     "QuiverKeyMixin",

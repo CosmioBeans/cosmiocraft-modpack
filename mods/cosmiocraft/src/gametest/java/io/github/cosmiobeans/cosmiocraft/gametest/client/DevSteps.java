@@ -17,6 +17,7 @@ import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.TreeMap;
 import java.util.UUID;
+import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -70,6 +71,7 @@ import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import org.lwjgl.glfw.GLFW;
 import org.lwjgl.glfw.GLFWNativeWin32;
@@ -130,6 +132,8 @@ import org.slf4j.Logger;
  *                                      game needs, as against what the collector has let it take)
  * freeze sleep 800                     holds the render thread for 800 ms: asleep (sleep), at work (busy), or in full
  *                                      garbage collections, one after another (gc)
+ * freeze input 45000                   holds it for 45 s inside a key press, as a shader pack built from its screen
+ *                                      does: the game then counts its window as stuck. Windows only
  * keys                                 logs every key binding: its name, key, modifier and where it works
  * census 128                           logs how many mobs of each kind are within 128 blocks of the player, by
  *                                      category (open singleplayer world only)
@@ -246,7 +250,11 @@ public final class DevSteps {
                 yield true;
             }
             case "freeze" -> {
-                freeze(step[1], Long.parseLong(step[2]));
+                if (step[1].equals("input")) {
+                    freezeInput(minecraft, Long.parseLong(step[2]));
+                } else {
+                    freeze(step[1], Long.parseLong(step[2]));
+                }
                 yield true;
             }
             case "keys" -> {
@@ -519,6 +527,21 @@ public final class DevSteps {
             }
             default -> LOGGER.error("DevSteps: unknown freeze {}", how);
         }
+    }
+
+    /** Holds the render thread at the next key the window reports, which this presses itself. */
+    private static void freezeInput(Minecraft minecraft, long ms) {
+        NeoForge.EVENT_BUS.addListener(new Consumer<InputEvent.Key>() {
+            @Override
+            public void accept(InputEvent.Key event) {
+                NeoForge.EVENT_BUS.unregister(this);
+                LOGGER.info("DevSteps: window stuck for {} ms", ms);
+                freeze("sleep", ms);
+                LOGGER.info("DevSteps: window free again");
+            }
+        });
+        key(minecraft, "j", true);
+        key(minecraft, "j", false);
     }
 
     /** Logs the mobs within {@code radius} blocks of the player, counted by category and kind, on the server thread. */

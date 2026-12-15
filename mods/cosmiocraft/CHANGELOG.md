@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.1
+
+- A server no longer drops a player ("Timed out") whose game stands still while a shader pack builds. Minecraft held
+  back its answers to the server for as long as its window was stuck, and the server waits 15 seconds for one. The
+  game now answers for up to two minutes; a window stuck for longer has hung, and the server drops the player as
+  before.
+- The texts of the fixed performance test are in all twelve languages.
+
 ## 0.2.0
 
 - Session files name the freezes of a session: every frame of 250 ms or more, with its likely cause (computer memory,

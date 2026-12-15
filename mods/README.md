@@ -33,6 +33,8 @@ the server, since a refused player's game has none of its files.
 - fixes for Distant Horizons' fog, Northstar's Mars worm nests, Northstar Structures' repeated log lines, Brewin' and
   Chewin's data fixer in structures and Veinminer's update check, each active only when that mod is loaded;
 - titles and subtitles drawn smaller where they would run past the window's edges;
+- answers to the server while the window is stuck, as a shader pack built from its screen holds it, so the server
+  doesn't drop the player ("Timed out");
 - data for the pack's mods: advancements (among them a hidden one for Emotecraft emotes, through the trigger
   `cosmiocraft:emote_played`), Northstar rocket fuel, Bountiful decrees, items hidden from recipe viewers and
   bastion loot. Each data file loads only when the mods it names are present (`neoforge:conditions`; Bountiful's
@@ -212,10 +214,10 @@ GitHub files the pack's tools and the server updater (in `dashboard.jar`) accept
    `CHANGELOG.md`.
 2. Commit, then build and test: `.\scripts\gradlew.ps1 build` and `.\scripts\gradlew.ps1 runGameTestServer` (both
    mods' GameTests).
-3. Release the jar from `<mod>/build/libs/`, with the changelog section as the notes (here for `cosmiocraft` 0.2.0):
+3. Release the jar from `<mod>/build/libs/`, with the changelog section as the notes (here for `cosmiocraft` 0.2.1):
 
    ```powershell
-   gh release create cosmiocraft-0.2.0 cosmiocraft/build/libs/cosmiocraft-0.2.0.jar --repo CosmioBeans/cosmiocraft-modpack --prerelease --latest=false --title "CosmioCraft mod 0.2.0" --notes-file notes.md
+   gh release create cosmiocraft-0.2.1 cosmiocraft/build/libs/cosmiocraft-0.2.1.jar --repo CosmioBeans/cosmiocraft-modpack --prerelease --latest=false --title "CosmioCraft mod 0.2.1" --notes-file notes.md
    ```
 
 4. Pin it in the pack's `pack/mods.json` from the uploaded file: `source` `github`, `version_id` the tag, the
