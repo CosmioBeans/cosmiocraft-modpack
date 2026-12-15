@@ -3,7 +3,7 @@
 Versions of the CosmioCraft app (tags `app-vX.Y.Z`). The pack's own versions are in
 [the main changelog](../CHANGELOG.md). A version's section gets its date when it is released.
 
-## [Unreleased]
+## [0.7.2] - 2026-12-15
 
 - On macOS and Linux, where deleting the app leaves its settings, downloads and log behind, **App data** in Settings,
   Maintenance, deletes them and closes the app. On Windows the uninstall already does.
