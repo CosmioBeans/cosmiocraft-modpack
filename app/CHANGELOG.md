@@ -3,7 +3,7 @@
 Versions of the CosmioCraft app (tags `app-vX.Y.Z`). The pack's own versions are in
 [the main changelog](../CHANGELOG.md). A version's section gets its date when it is released.
 
-## [Unreleased]
+## [0.7.1] - 2026-12-15
 
 - A pack release that comes out while the app is open shows on Home without a restart: within a quarter of an hour, or
   when the window comes back to the front. Before, Home asked for the newest release only when the app started.
