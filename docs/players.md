@@ -165,6 +165,10 @@ The pack's key layout has no clashes: push-to-talk Z, ping X, voice chat menu V,
 abilities G, zoom C (an optional extra), quest book Alt+J, shaders K, and rarer actions on Alt + a key. No key needs a
 mouse with side buttons. The full list is in [keys.md](keys.md).
 
+Keys that write text don't act while text is being written: in the chat, a sign, a book or a text field, Z is a
+letter. With an inventory open and no text field in use, Z still speaks. Push-to-talk carries 48 blocks and whispering
+(Alt+Z) 24, unless the server sets other ranges.
+
 Each install or update sets the pack's keys and its few settings in mods' config files again, but keeps any key or
 setting changed in the game or on **Controls**. **Reset all keys to the pack layout** on **Controls** restores the
 keys. The app copies every file it changes in the game folder to its `backups` folder first.

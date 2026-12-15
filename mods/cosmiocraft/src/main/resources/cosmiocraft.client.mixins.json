@@ -4,7 +4,14 @@
   "package": "io.github.cosmiobeans.cosmiocraft.client.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
-    "FogRendererMixin"
+    "AetherAccessoriesKeyMixin",
+    "BackpackKeysMixin",
+    "EditBoxMixin",
+    "FogRendererMixin",
+    "PushToTalkMixin",
+    "QuarkInventoryKeysMixin",
+    "QuiverKeyMixin",
+    "TrashSlotKeysMixin"
   ],
   "injectors": {
     "defaultRequire": 1

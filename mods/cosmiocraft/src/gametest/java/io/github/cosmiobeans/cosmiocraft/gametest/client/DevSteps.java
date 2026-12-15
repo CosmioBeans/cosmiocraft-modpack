@@ -2,6 +2,7 @@ package io.github.cosmiobeans.cosmiocraft.gametest.client;
 
 import com.mojang.logging.LogUtils;
 import io.github.cosmiobeans.cosmiocraft.CosmioCraft;
+import io.github.cosmiobeans.cosmiocraft.client.keys.Typing;
 import io.github.cosmiobeans.cosmiocraft.client.session.SessionRecorder;
 import java.io.IOException;
 import java.net.InetAddress;
@@ -53,6 +54,7 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -64,11 +66,14 @@ import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import org.lwjgl.glfw.GLFW;
+import org.lwjgl.glfw.GLFWNativeWin32;
+import org.lwjgl.system.windows.User32;
 import org.slf4j.Logger;
 
 /**
@@ -83,6 +88,8 @@ import org.slf4j.Logger;
  * wait 3                               waits 3 s
  * press cosmiocraft.title.join         presses the button whose text has that translation key
  * focus                                asks for the window to have the focus
+ * focused                              from here on, the game takes its window to have the focus, so frames are
+ *                                      counted and the fixed test runs behind other windows
  * screenshot title                     saves screenshots/title.png
  * refusal 1.2.3 r1-0123456789abcdef    shows the screen a refused join shows: NeoForge's own negotiation of
  *                                      cosmiocraft:pack between that fingerprint and this game's, and the
@@ -106,6 +113,15 @@ import org.slf4j.Logger;
  * button 0                             presses that button of the open container screen (an enchanting table's
  *                                      first offer, a stonecutter's first recipe)
  * close                                closes the open screen
+ * key c down                           presses that key (a letter, a digit, "delete", "alt" or "escape") with Windows'
+ *                                      own message to the game's window, so everything that reads the keyboard sees
+ *                                      it, with or without the focus; "up" lets go. Windows only
+ * mouse 12                             moves the mouse over that slot of the open container screen, the same way
+ * mouse 0.5 0.95                       moves it to that part of the window's width and height
+ * click                                presses and lets go the left mouse button where the mouse is
+ * keystate                             logs whether text is being typed, the zoom key and voice chat's two keys
+ * slots                                logs the items in the open container screen, by slot
+ * quiver                               logs whether Supplementaries' quiver shows its choice
  * frames 30 still                      measures every frame for 30 s and logs the frame rate, frame times, garbage
  *                                      collection, memory and the built-in server's tick time as "still"
  * frames begin travel                  starts measuring frames as "travel" while the next steps play, until
@@ -132,6 +148,9 @@ public final class DevSteps {
     private long stepStarted;
     private long readyAt;
     private FrameMeter frameMeter;
+    private boolean focused;
+    /** Where the last mouse step put the mouse, as Windows writes it: y in the high half, x in the low one. */
+    private long mouseAt;
 
     public DevSteps() {
         Path file = FMLPaths.GAMEDIR.get().resolve(FILE);
@@ -180,6 +199,9 @@ public final class DevSteps {
         Minecraft minecraft = Minecraft.getInstance();
         // Only for this run: the options file keeps its own value.
         minecraft.options.pauseOnLostFocus = false;
+        if (focused) {
+            minecraft.setWindowActive(true);
+        }
         long now = System.nanoTime();
         if (stepStarted == 0) {
             stepStarted = now;
@@ -197,6 +219,10 @@ public final class DevSteps {
                     step.length > 2 ? Double.parseDouble(step[2]) : 0, now);
             case "wait" -> waitFor(true, seconds(step), now);
             case "press" -> press(minecraft.screen, step[1]);
+            case "focused" -> {
+                focused = true;
+                yield true;
+            }
             case "focus" -> {
                 GLFW.glfwFocusWindow(minecraft.getWindow().getWindow());
                 yield true;
@@ -298,6 +324,60 @@ public final class DevSteps {
                 minecraft.setScreen(null);
                 yield true;
             }
+            case "key" -> {
+                key(minecraft, step[1], step[2].equals("down"));
+                yield true;
+            }
+            case "mouse" -> {
+                double x;
+                double y;
+                if (step.length > 2) {
+                    x = Double.parseDouble(step[1]) * minecraft.getWindow().getScreenWidth();
+                    y = Double.parseDouble(step[2]) * minecraft.getWindow().getScreenHeight();
+                } else if (minecraft.screen instanceof AbstractContainerScreen<?> screen) {
+                    Slot slot = screen.getMenu().getSlot(Integer.parseInt(step[1]));
+                    double scale = minecraft.getWindow().getGuiScale();
+                    x = (screen.getGuiLeft() + slot.x + 8) * scale;
+                    y = (screen.getGuiTop() + slot.y + 8) * scale;
+                } else {
+                    yield false;
+                }
+                mouseAt = (long) y << 16 | (long) x;
+                post(minecraft, User32.WM_MOUSEMOVE, 0, mouseAt);
+                yield true;
+            }
+            case "click" -> {
+                post(minecraft, User32.WM_LBUTTONDOWN, 1, mouseAt);
+                post(minecraft, User32.WM_LBUTTONUP, 0, mouseAt);
+                yield true;
+            }
+            case "keystate" -> {
+                keyState(minecraft);
+                yield true;
+            }
+            case "quiver" -> {
+                try {
+                    Object hud = Class.forName("net.mehvahdjukaar.supplementaries.client.hud.SelectableContainerItemHud")
+                            .getMethod("getInstance").invoke(null);
+                    LOGGER.info("DevSteps: quiver shows {}", hud.getClass().getMethod("isActive").invoke(hud));
+                } catch (ReflectiveOperationException e) {
+                    LOGGER.error("DevSteps: can't ask for the quiver", e);
+                }
+                yield true;
+            }
+            case "slots" -> {
+                if (!(minecraft.screen instanceof AbstractContainerScreen<?> screen)) {
+                    yield false;
+                }
+                Map<Integer, String> items = new TreeMap<>();
+                for (Slot slot : screen.getMenu().slots) {
+                    if (slot.hasItem()) {
+                        items.put(slot.index, slot.getItem().toString());
+                    }
+                }
+                LOGGER.info("DevSteps: slots {} {}", screen.getClass().getSimpleName(), items);
+                yield true;
+            }
             case "use" -> {
                 if (minecraft.player == null || minecraft.gameMode == null) {
                     yield false;
@@ -357,6 +437,61 @@ public final class DevSteps {
             next = steps.size();
             minecraft.stop();
         }
+    }
+
+    private static void key(Minecraft minecraft, String name, boolean down) {
+        int glfwKey;
+        int windowsKey;
+        switch (name) {
+            case "delete" -> {
+                glfwKey = GLFW.GLFW_KEY_DELETE;
+                windowsKey = User32.VK_DELETE;
+            }
+            case "alt" -> {
+                glfwKey = GLFW.GLFW_KEY_LEFT_ALT;
+                windowsKey = User32.VK_MENU;
+            }
+            case "escape" -> {
+                glfwKey = GLFW.GLFW_KEY_ESCAPE;
+                windowsKey = User32.VK_ESCAPE;
+            }
+            default -> {
+                glfwKey = Character.toUpperCase(name.charAt(0));
+                windowsKey = glfwKey;
+            }
+        }
+        // One repeat, the key's place on the keyboard, and for a release the two bits that say so.
+        long details = 1L | (long) GLFW.glfwGetKeyScancode(glfwKey) << 16 | (down ? 0 : 0xC0000000L);
+        post(minecraft, down ? User32.WM_KEYDOWN : User32.WM_KEYUP, windowsKey, details);
+    }
+
+    private static void post(Minecraft minecraft, int message, long first, long second) {
+        long window = GLFWNativeWin32.glfwGetWin32Window(minecraft.getWindow().getWindow());
+        if (!User32.PostMessage(window, message, first, second)) {
+            LOGGER.error("DevSteps: Windows didn't take message {}", message);
+        }
+    }
+
+    private static void keyState(Minecraft minecraft) {
+        Map<String, Boolean> state = new TreeMap<>();
+        state.put("typing", Typing.now());
+        for (KeyMapping mapping : minecraft.options.keyMappings) {
+            if (mapping.getName().equals("key.ok_zoomer.zoom")) {
+                state.put("zoom key", mapping.isDown());
+            }
+        }
+        if (ModList.get().isLoaded("voicechat")) {
+            try {
+                Object keys = Class.forName("de.maxhenkel.voicechat.voice.client.ClientManager")
+                        .getMethod("getPttKeyHandler").invoke(null);
+                state.put("talk", (Boolean) keys.getClass().getMethod("isPTTDown").invoke(keys));
+                state.put("whisper", (Boolean) keys.getClass().getMethod("isWhisperDown").invoke(keys));
+            } catch (ReflectiveOperationException e) {
+                LOGGER.error("DevSteps: can't ask voice chat for its keys", e);
+            }
+        }
+        LOGGER.info("DevSteps: keystate {} {}", minecraft.screen == null ? "no screen"
+                : minecraft.screen.getClass().getSimpleName(), state);
     }
 
     /** Holds the render thread, to see what the session recorder makes of it. */

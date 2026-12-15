@@ -10,6 +10,13 @@
 - Session files name the computer's memory, the graphics card, its driver and the display's refresh rate. The live
   lines add free memory, the computer's processor use, video memory, the game's settings and how far the graphics card
   trails the game, which tells its load on computers where the system doesn't report it.
+- Simple Voice Chat's push to talk and whisper wait for their modifier. With push to talk on Z and whisper on Alt+Z,
+  a plain Z whispered, so speech reached half as far as the server allows.
+- Keys that write text no longer act while text is being written in the chat, a sign, a book or any text field: push to
+  talk and whisper don't speak, TrashSlot's Delete doesn't delete the item under the mouse (in the inventory it did, with
+  JEI's search in use), and the open keys of Sophisticated Backpacks and the Aether's accessories and Quark's
+  inventory keys stay out. With an inventory open and no text field in use, they work as before.
+- Supplementaries' quiver key waits for its modifier, so dropping an item with Q no longer opens the choice on Alt+Q.
 
 ## 0.1.3
 

@@ -1385,14 +1385,14 @@
       "url": "https://cdn.modrinth.com/data/u6dRKJwZ/versions/iv3KiVkE/jei-1.21.1-neoforge-19.64.0.455.jar",
       "sha512": "fdd02e57ce4dcf20b69860a5ace1b97d9a771486241179cf9edfe71e30c69bb4003b046d0cce8d8c4913b9689f1d8b04cf0542b0b04a6cf0b3b0465f3bb11702",
       "size": 2375741,
-      "side": "client",
+      "side": "both",
       "status": "included",
       "requires": [
         "mezzconfig"
       ],
       "license": "MIT",
       "page": "https://modrinth.com/mod/jei",
-      "notes": "Recipe viewer.",
+      "notes": "Recipe viewer. On the server too: without it there, its + button can't move a recipe's ingredients, and it shows recipes from the player's own files instead of the server's.",
       "about": "Lists every item with its recipes and uses.",
       "about_es": "Muestra todos los objetos con sus recetas y usos."
     },
@@ -1408,12 +1408,12 @@
       "url": "https://cdn.modrinth.com/data/7tEfOcA7/versions/V6oWFnxW/mezz_config-1.21.1-neoforge-0.7.1-standalone.jar",
       "sha512": "e3576344d96b4734d35c7ceb969020ef728a666b771fb6da0465d08d940daff3c48352f6f3ca989edbe7fff57737d2fea4621f6422e858f95efe9fa70b46dfb2",
       "size": 347249,
-      "side": "client",
+      "side": "both",
       "status": "included",
       "requires": [],
       "license": "MIT",
       "page": "https://modrinth.com/mod/mezzconfig",
-      "notes": "Library.",
+      "notes": "Library required by JEI (both sides).",
       "library": true
     },
     {
