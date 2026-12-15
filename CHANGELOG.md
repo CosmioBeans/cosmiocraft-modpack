@@ -7,6 +7,9 @@ updated mod versions.
 
 ## [1.4.2] - 2026-12-14
 
+Everything in twelve languages except the server dashboard's newer texts, zoom back on C with the weapon abilities on
+the mouse's back side button, and a trash slot that a stray T no longer hides.
+
 ### For players
 
 - The texts that were in English and Spanish only are in the other ten languages too: German, French, Italian,
