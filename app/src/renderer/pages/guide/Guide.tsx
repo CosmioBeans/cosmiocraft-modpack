@@ -2,7 +2,7 @@ import { useDeferredValue, useId, useMemo, useState } from 'react';
 import styles from './Guide.module.css';
 import { getGuide, openModPage } from '../../api.ts';
 import { useAppData } from '../../AppData.ts';
-import { TextButton } from '../../design/Button.tsx';
+import { Button } from '../../design/Button.tsx';
 import { Choice } from '../../design/Choice.tsx';
 import { Page } from '../../design/Page.tsx';
 import { Panel } from '../../design/Panel.tsx';
@@ -36,7 +36,9 @@ export function Guide() {
                   : t.guide.offline}
               </Status>
               <div>
-                <TextButton onClick={request.reload}>{t.guide.tryAgain}</TextButton>
+                <Button size="small" onClick={request.reload}>
+                  {t.guide.tryAgain}
+                </Button>
               </div>
             </>
           ) : (

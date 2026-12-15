@@ -4,7 +4,7 @@ import styles from './InstallView.module.css';
 import type { Install } from './useInstall.ts';
 import { stopTask } from '../api.ts';
 import { useAppData } from '../AppData.ts';
-import { Button, TextButton } from '../design/Button.tsx';
+import { Button } from '../design/Button.tsx';
 import { Panel } from '../design/Panel.tsx';
 import { Progress } from '../design/Progress.tsx';
 import { Status } from '../design/Status.tsx';
@@ -49,13 +49,14 @@ export function InstallView({ install, onCancel, onRetry }: InstallViewProps) {
           {/* Past its point of no return, the install runs to the end: Stop would do nothing. */}
           {progress?.stoppable !== false && (
             <div>
-              <TextButton
+              <Button
+                size="small"
                 onClick={() => {
                   void stopTask();
                 }}
               >
                 {t.install.stop}
-              </TextButton>
+              </Button>
             </div>
           )}
         </div>
@@ -81,7 +82,7 @@ export function InstallView({ install, onCancel, onRetry }: InstallViewProps) {
           <ProblemNote problem={phase.problem} onRetry={onRetry} size="large" />
           <div className={styles.actions}>
             <Button onClick={onRetry}>{t.install.tryAgain}</Button>
-            <TextButton onClick={onCancel}>{t.install.cancel}</TextButton>
+            <Button onClick={onCancel}>{t.install.cancel}</Button>
           </div>
         </div>
       );
@@ -239,7 +240,7 @@ function Preview({ preview, onStart, onCancel }: PreviewProps) {
         >
           {t.install.start[preview.kind]}
         </Button>
-        <TextButton onClick={onCancel}>{t.install.cancel}</TextButton>
+        <Button onClick={onCancel}>{t.install.cancel}</Button>
       </div>
     </div>
   );

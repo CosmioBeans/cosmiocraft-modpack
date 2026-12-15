@@ -506,6 +506,7 @@ export const ja: Translation = {
     pickFolder: 'インスタンスのフォルダーを選択',
     pickAnother: '別のフォルダーを選択',
     picked: (folder) => `インストール先：${folder}`,
+    select: '選択',
     instances: 'このコンピューターで見つかったインスタンス',
     folderProblems: {
       'not-found': 'そのフォルダーは存在しません。',

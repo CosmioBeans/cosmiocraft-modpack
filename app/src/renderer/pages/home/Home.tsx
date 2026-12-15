@@ -5,7 +5,7 @@ import { ServerPanel, useServerStatus } from './ServerPanel.tsx';
 import { WhatsNew } from './WhatsNew.tsx';
 import { checkRelease, getHelp, getPackChanges } from '../../api.ts';
 import { useAppData } from '../../AppData.ts';
-import { Button, TextButton } from '../../design/Button.tsx';
+import { Button, PageLink } from '../../design/Button.tsx';
 import { cx } from '../../design/cx.ts';
 import { Marker } from '../../design/Marker.tsx';
 import { InstallView } from '../../install/InstallView.tsx';
@@ -143,13 +143,14 @@ function PackPanel({ serverPack }: { serverPack: string | null }) {
       {target !== null && <Changes version={target.version} />}
       {offerBack && status.back !== null && (
         <div className={styles.back}>
-          <TextButton
+          <Button
+            size="small"
             onClick={() => {
               setGoingBack(true);
             }}
           >
             {t.home.back(status.back)}
-          </TextButton>
+          </Button>
         </div>
       )}
       {differs !== null && release?.state === 'not-published' && (
@@ -252,7 +253,7 @@ function PackAction({
           {target.reason === 'back' && (
             <>
               <span className={styles.reason}>{t.home.backReason(target.version)}</span>
-              <TextButton onClick={onCancel}>{t.home.cancel}</TextButton>
+              <Button onClick={onCancel}>{t.home.cancel}</Button>
             </>
           )}
         </div>
@@ -271,13 +272,13 @@ function CrashNotice() {
     <p className={styles.note}>
       <Marker tone="danger" />
       <span>{t.home.crashed}</span>
-      <TextButton
+      <PageLink
         onClick={() => {
           open('help');
         }}
       >
         {t.home.seeWhy}
-      </TextButton>
+      </PageLink>
     </p>
   );
 }

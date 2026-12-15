@@ -3,7 +3,7 @@ import { AppDataRow, CleanupRow, ReinstallRow, UninstallRow } from './Fix.tsx';
 import styles from './Settings.module.css';
 import { getMemory, openGameFolder, setLanguage, setMemory } from '../../api.ts';
 import { useAppData } from '../../AppData.ts';
-import { Button, TextButton } from '../../design/Button.tsx';
+import { Button } from '../../design/Button.tsx';
 import { Choice } from '../../design/Choice.tsx';
 import { Page, Row, Section } from '../../design/Page.tsx';
 import { Slider } from '../../design/Slider.tsx';
@@ -98,13 +98,14 @@ function GameFolderRow() {
       mono={folder !== null}
       action={
         folder === null ? undefined : (
-          <TextButton
+          <Button
+            size="small"
             onClick={() => {
               void open();
             }}
           >
             {t.settings.openFolder}
-          </TextButton>
+          </Button>
         )
       }
     >
@@ -219,7 +220,7 @@ function MemorySlider({ memory, gameGb, onSaved }: MemorySliderProps) {
           >
             {busy ? t.settings.saving : t.settings.save}
           </Button>
-          <TextButton
+          <Button
             disabled={busy}
             onClick={() => {
               setGb(gameGb);
@@ -227,7 +228,7 @@ function MemorySlider({ memory, gameGb, onSaved }: MemorySliderProps) {
             }}
           >
             {t.settings.undo}
-          </TextButton>
+          </Button>
         </div>
       )}
       {saved !== null && !changed && (
@@ -272,13 +273,14 @@ function ServerRow() {
       detail={address}
       mono
       action={
-        <TextButton
+        <Button
+          size="small"
           onClick={() => {
             setEditing(true);
           }}
         >
           {t.settings.change}
-        </TextButton>
+        </Button>
       }
     />
   );

@@ -111,7 +111,7 @@ export const de: Translation = {
   },
 
   appUpdate: {
-    check: 'Nach App-Updates suchen',
+    check: 'Nach Updates suchen',
     checkAgain: 'Erneut suchen',
     checking: 'Suche nach App-Updates',
     current: 'Die App ist auf dem neuesten Stand.',
@@ -550,6 +550,7 @@ export const de: Translation = {
     pickFolder: 'Instanzordner auswählen',
     pickAnother: 'Anderen Ordner auswählen',
     picked: (folder) => `Installationsort: ${folder}`,
+    select: 'Auswählen',
     instances: 'Auf diesem Computer gefundene Instanzen',
     folderProblems: {
       'not-found': 'Der Ordner existiert nicht.',

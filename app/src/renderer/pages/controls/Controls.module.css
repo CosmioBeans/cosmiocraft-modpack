@@ -150,6 +150,15 @@
   line-height: 1.4;
 }
 
+/* The pack's own key for a changed one, and the button that goes back to it. */
+.packKey {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  padding-block: 4px;
+}
+
 .keyCaps {
   display: flex;
   align-items: center;

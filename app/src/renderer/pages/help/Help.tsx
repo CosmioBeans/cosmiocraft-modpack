@@ -11,7 +11,7 @@ import {
   undoCrashFix,
 } from '../../api.ts';
 import { useAppData } from '../../AppData.ts';
-import { Button, TextButton } from '../../design/Button.tsx';
+import { Button } from '../../design/Button.tsx';
 import { ExternalLink } from '../../design/ExternalLink.tsx';
 import { Marker } from '../../design/Marker.tsx';
 import { Page } from '../../design/Page.tsx';
@@ -64,7 +64,9 @@ export function Help() {
           <div className={styles.stack}>
             <Status tone="danger">{t.help.failed}</Status>
             <div>
-              <TextButton onClick={help.reload}>{t.help.tryAgain}</TextButton>
+              <Button size="small" onClick={help.reload}>
+                {t.help.tryAgain}
+              </Button>
             </div>
           </div>
         ) : (
@@ -209,14 +211,14 @@ function CrashView({
             </Button>
           )}
           {crash.excerpt.length > 0 && (
-            <TextButton
+            <Button
               aria-expanded={details}
               onClick={() => {
                 setDetails(!details);
               }}
             >
               {details ? t.help.hideDetails : t.help.showDetails}
-            </TextButton>
+            </Button>
           )}
         </div>
       ) : null}
@@ -396,14 +398,15 @@ function CrashRuleView({
           <Status tone="good" size="large" live>
             {fixedText(t, fixed)}
           </Status>
-          <TextButton
+          <Button
+            size="small"
             disabled={state.name === 'busy'}
             onClick={() => {
               void undo(fixed.fix);
             }}
           >
             {r.undo}
-          </TextButton>
+          </Button>
         </div>
       )}
       {state.name === 'undone' && (
@@ -566,13 +569,14 @@ function ReportRow() {
               {t.help.report.saved[saved.folder]}{' '}
               <span className={styles.mono}>{saved.fileName}</span>
             </span>
-            <TextButton
+            <Button
+              size="small"
               onClick={() => {
                 void showReport();
               }}
             >
               {t.help.report.show}
-            </TextButton>
+            </Button>
           </p>
         )}
         {problem !== null && (

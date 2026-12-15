@@ -112,7 +112,7 @@ export const ru: Translation = {
   },
 
   appUpdate: {
-    check: 'Проверить обновления приложения',
+    check: 'Проверить обновления',
     checkAgain: 'Проверить снова',
     checking: 'Проверка обновлений приложения',
     current: 'Установлена последняя версия приложения.',
@@ -567,6 +567,7 @@ export const ru: Translation = {
     pickFolder: 'Выбрать папку экземпляра',
     pickAnother: 'Выбрать другую папку',
     picked: (folder) => `Место установки: ${folder}`,
+    select: 'Выбрать',
     instances: 'Экземпляры, найденные на этом компьютере',
     folderProblems: {
       'not-found': 'Папка не существует.',

@@ -15,7 +15,7 @@ import {
   uninstallPack,
 } from '../../api.ts';
 import { useAppData } from '../../AppData.ts';
-import { Button, TextButton } from '../../design/Button.tsx';
+import { Button } from '../../design/Button.tsx';
 import { Confirm } from '../../design/Confirm.tsx';
 import { Row } from '../../design/Page.tsx';
 import { Status } from '../../design/Status.tsx';
@@ -99,14 +99,15 @@ export function CleanupRow() {
       detail={c.about}
       action={
         found === null ? (
-          <TextButton
+          <Button
+            size="small"
             disabled={busy}
             onClick={() => {
               void look();
             }}
           >
             {busy ? c.looking : c.look}
-          </TextButton>
+          </Button>
         ) : undefined
       }
     >
@@ -163,14 +164,14 @@ export function CleanupRow() {
             >
               {busy ? c.moving : c.move[info.platform]}
             </Button>
-            <TextButton
+            <Button
               disabled={busy}
               onClick={() => {
                 setFound(null);
               }}
             >
               {t.settings.uninstall.cancel}
-            </TextButton>
+            </Button>
           </div>
         </div>
       )}
@@ -245,14 +246,15 @@ export function ReinstallRow() {
       detail={detail}
       action={
         canStart ? (
-          <TextButton
+          <Button
+            size="small"
             onClick={() => {
               setSummary(null);
               setAsking(true);
             }}
           >
             {r.start}
-          </TextButton>
+          </Button>
         ) : undefined
       }
     >
@@ -275,13 +277,14 @@ export function ReinstallRow() {
           <Working t={t} progress={shown} fallback={t.install.steps.moving} />
           {shown?.stoppable !== false && (
             <div>
-              <TextButton
+              <Button
+                size="small"
                 onClick={() => {
                   void stopTask();
                 }}
               >
                 {r.stop}
-              </TextButton>
+              </Button>
             </div>
           )}
         </div>
@@ -331,22 +334,23 @@ function OldFolders({
           <li key={folder} className={styles.oldFolder}>
             <span className={styles.path}>{folder}</span>
             <span className={styles.actions}>
-              <TextButton
+              <Button
+                size="small"
                 onClick={() => {
                   void showOldGameFolder(folder);
                 }}
               >
                 {r.show}
-              </TextButton>
-              <TextButton
-                tone="danger"
+              </Button>
+              <Button
+                size="small"
                 disabled={busy}
                 onClick={() => {
                   void remove(folder);
                 }}
               >
                 {removing === folder ? r.removing : r.remove[platform]}
-              </TextButton>
+              </Button>
             </span>
           </li>
         ))}
@@ -407,14 +411,14 @@ export function UninstallRow() {
       detail={u.about}
       action={
         asking ? undefined : (
-          <TextButton
-            tone="danger"
+          <Button
+            size="small"
             onClick={() => {
               setAsking(true);
             }}
           >
             {u.start}
-          </TextButton>
+          </Button>
         )
       }
     >
@@ -465,14 +469,14 @@ export function AppDataRow() {
       detail={t.about}
       action={
         asking ? undefined : (
-          <TextButton
-            tone="danger"
+          <Button
+            size="small"
             onClick={() => {
               setAsking(true);
             }}
           >
             {t.start}
-          </TextButton>
+          </Button>
         )
       }
     >

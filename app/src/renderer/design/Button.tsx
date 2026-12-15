@@ -29,12 +29,7 @@ export function Button({
   );
 }
 
-interface TextButtonProps extends NativeProps {
-  /** danger: the start of something that can't be undone, such as Uninstall. */
-  tone?: 'link' | 'danger';
-}
-
-/** A small action that reads as a link, next to the thing it acts on: "Change", "Check again". */
-export function TextButton({ tone = 'link', ...rest }: TextButtonProps) {
-  return <button type="button" className={cx('link', tone === 'danger' && 'danger')} {...rest} />;
+/** A link to another page of the app: "Home", "See why". What does something is a Button. */
+export function PageLink(props: NativeProps) {
+  return <button type="button" className="link" {...props} />;
 }

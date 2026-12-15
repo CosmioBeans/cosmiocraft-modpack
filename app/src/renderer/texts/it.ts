@@ -126,7 +126,7 @@ export const it: Translation = {
   },
 
   appUpdate: {
-    check: "Cerca aggiornamenti dell'app",
+    check: 'Cerca aggiornamenti',
     checkAgain: 'Cerca di nuovo',
     checking: "Ricerca di aggiornamenti dell'app",
     current: "L'app è aggiornata.",
@@ -569,6 +569,7 @@ export const it: Translation = {
     pickFolder: "Seleziona la cartella dell'istanza",
     pickAnother: "Seleziona un'altra cartella",
     picked: (folder) => `Percorso di installazione: ${folder}`,
+    select: 'Seleziona',
     instances: 'Istanze trovate su questo computer',
     folderProblems: {
       'not-found': 'La cartella non esiste.',

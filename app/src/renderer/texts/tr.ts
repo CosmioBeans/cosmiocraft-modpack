@@ -102,7 +102,7 @@ export const tr: Translation = {
   },
 
   appUpdate: {
-    check: 'Uygulama güncellemelerini denetle',
+    check: 'Güncellemeleri denetle',
     checkAgain: 'Tekrar denetle',
     checking: 'Uygulama güncellemeleri denetleniyor',
     current: 'Uygulama güncel.',
@@ -492,6 +492,7 @@ export const tr: Translation = {
     pickFolder: 'Örnek klasörünü seç',
     pickAnother: 'Başka bir klasör seç',
     picked: (folder) => `Yükleme konumu: ${folder}`,
+    select: 'Seç',
     instances: 'Bu bilgisayarda bulunan örnekler',
     folderProblems: {
       'not-found': 'Klasör mevcut değil.',

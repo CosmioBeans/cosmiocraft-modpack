@@ -18,7 +18,7 @@
   align-items: center;
   justify-content: center;
   min-height: var(--control-height);
-  padding: 0 var(--control-pad) var(--edge);
+  padding: 4px var(--control-pad) calc(4px + var(--edge));
   border: 0;
   border-radius: var(--radius);
   background: var(--face);
@@ -52,8 +52,8 @@
 
 /* The edge halves and the label sinks by the same amount, so nothing around the button moves. */
 .button:active:not(:disabled) {
-  padding-top: 2px;
-  padding-bottom: 2px;
+  padding-top: 6px;
+  padding-bottom: 6px;
   box-shadow:
     var(--ring),
     inset 0 -2px 0 var(--edge-color);

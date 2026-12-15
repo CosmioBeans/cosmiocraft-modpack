@@ -106,7 +106,7 @@ export const en = {
 
   /** The app's own update, at the foot of the sidebar. */
   appUpdate: {
-    check: 'Check for app updates',
+    check: 'Check for updates',
     checkAgain: 'Check again',
     checking: 'Checking for app updates',
     current: 'The app is up to date.',
@@ -547,6 +547,7 @@ export const en = {
     pickFolder: 'Select the instance folder',
     pickAnother: 'Select another folder',
     picked: (folder: string) => `Install location: ${folder}`,
+    select: 'Select',
     instances: 'Instances found on this computer',
     folderProblems: {
       'not-found': 'The folder does not exist.',

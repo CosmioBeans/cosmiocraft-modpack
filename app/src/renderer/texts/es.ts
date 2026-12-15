@@ -99,7 +99,7 @@ export const es: Texts = {
   },
 
   appUpdate: {
-    check: 'Buscar actualizaciones de la aplicación',
+    check: 'Buscar actualizaciones',
     checkAgain: 'Volver a buscar',
     checking: 'Buscando actualizaciones de la aplicación',
     current: 'La aplicación está actualizada.',
@@ -542,6 +542,7 @@ export const es: Texts = {
     pickFolder: 'Seleccionar la carpeta de la instancia',
     pickAnother: 'Seleccionar otra carpeta',
     picked: (folder) => `Ubicación de la instalación: ${folder}`,
+    select: 'Seleccionar',
     instances: 'Instancias encontradas en esta computadora',
     folderProblems: {
       'not-found': 'La carpeta no existe.',

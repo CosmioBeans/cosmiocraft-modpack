@@ -11,7 +11,7 @@ import { heldModifier, keyCode, modifierOfKey, mouseCode } from './capture.ts';
 import styles from './Controls.module.css';
 import { getControls, resetKeys, restorePackKey, setKey } from '../../api.ts';
 import { useAppData } from '../../AppData.ts';
-import { TextButton } from '../../design/Button.tsx';
+import { Button, PageLink } from '../../design/Button.tsx';
 import { Confirm } from '../../design/Confirm.tsx';
 import { Keycap } from '../../design/Keycap.tsx';
 import { Page } from '../../design/Page.tsx';
@@ -75,7 +75,9 @@ export function Controls() {
           <div className={styles.stack}>
             <Status tone="danger">{t.controls.failed}</Status>
             <div>
-              <TextButton onClick={request.reload}>{t.controls.tryAgain}</TextButton>
+              <Button size="small" onClick={request.reload}>
+                {t.controls.tryAgain}
+              </Button>
             </div>
           </div>
         ) : (
@@ -110,14 +112,15 @@ export function Controls() {
             </Status>
           )}
           {state.played && (changed > 0 || clashing > 0) && !asking && (
-            <TextButton
+            <Button
+              size="small"
               onClick={() => {
                 setAsking(true);
                 setResetDone(false);
               }}
             >
               {t.controls.reset}
-            </TextButton>
+            </Button>
           )}
         </div>
         {clashing > 0 && <Status tone="warning">{t.controls.clashes(clashing)}</Status>}
@@ -192,13 +195,13 @@ function NotReady({
       <div className={styles.stack}>
         <Status tone="idle">{t.controls.notInstalled}</Status>
         <div>
-          <TextButton
+          <PageLink
             onClick={() => {
               open('home');
             }}
           >
             {t.nav.home}
-          </TextButton>
+          </PageLink>
         </div>
       </div>
     );
@@ -207,7 +210,9 @@ function NotReady({
     <div className={styles.stack}>
       <Status tone="warning">{t.controls.noPackData}</Status>
       <div>
-        <TextButton onClick={onRetry}>{t.controls.tryAgain}</TextButton>
+        <Button size="small" onClick={onRetry}>
+          {t.controls.tryAgain}
+        </Button>
       </div>
     </div>
   );
@@ -411,9 +416,20 @@ function KeyLine({
         <PackText text={row.about} language={language} className={styles.about} />
         <PackText text={row.note} language={language} className={styles.note} />
         {row.changed && (
-          <span className={styles.note}>
-            {t.controls.packKey(bindingName(row.pack.key, row.pack.modifier, language, layout))}
-          </span>
+          <div className={styles.packKey}>
+            <span className={styles.note}>
+              {t.controls.packKey(bindingName(row.pack.key, row.pack.modifier, language, layout))}
+            </span>
+            <Button
+              size="small"
+              disabled={busy}
+              onClick={() => {
+                onUsePackKey(row.name);
+              }}
+            >
+              {t.controls.usePackKey}
+            </Button>
+          </div>
         )}
         {row.clashesWith.length > 0 && (
           <Status tone="warning">
@@ -421,16 +437,6 @@ function KeyLine({
           </Status>
         )}
       </div>
-      {row.changed && (
-        <TextButton
-          disabled={busy}
-          onClick={() => {
-            onUsePackKey(row.name);
-          }}
-        >
-          {t.controls.usePackKey}
-        </TextButton>
-      )}
       <button
         type="button"
         className={styles.keyButton}
@@ -537,14 +543,17 @@ function KeyRecorder({
       >
         {t.controls.pressKey}
       </button>
-      <TextButton
+      <Button
+        size="small"
         onClick={() => {
           onKey(NOT_SET, '');
         }}
       >
         {t.controls.noKey}
-      </TextButton>
-      <TextButton onClick={onCancel}>{t.controls.cancel}</TextButton>
+      </Button>
+      <Button size="small" onClick={onCancel}>
+        {t.controls.cancel}
+      </Button>
       {unusable && (
         <span className={styles.recordProblem} role="status">
           {t.controls.keyUnusable}

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import styles from './Shell.module.css';
 import { jobLine } from './JobLine.tsx';
 import { closeApp, onCloseAsked } from '../api.ts';
-import { Button, TextButton } from '../design/Button.tsx';
+import { Button } from '../design/Button.tsx';
 import { Status } from '../design/Status.tsx';
 import { useJobs } from '../jobs/context.ts';
 import { useTexts } from '../texts/index.tsx';
@@ -76,13 +76,13 @@ export function CloseQuestion() {
           >
             {t.jobs.closeWhenDone}
           </Button>
-          <TextButton
+          <Button
             onClick={() => {
               setAsked(false);
             }}
           >
             {t.jobs.keepOpen}
-          </TextButton>
+          </Button>
         </div>
       )}
     </div>

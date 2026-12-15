@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import styles from './ProblemNote.module.css';
 import { confirmClosed } from '../api.ts';
-import { TextButton } from '../design/Button.tsx';
+import { Button } from '../design/Button.tsx';
 import { Status } from '../design/Status.tsx';
 import { useTexts } from '../texts/index.tsx';
 import type { ActionProblem } from '../../shared/types.ts';
@@ -30,7 +30,8 @@ export function ProblemNote({ problem, onRetry, size = 'normal' }: ProblemNotePr
           <Status tone="idle">{t.gameCheck.retryNow}</Status>
         ) : (
           <div>
-            <TextButton
+            <Button
+              size="small"
               onClick={() => {
                 void confirmClosed().then(() => {
                   if (onRetry === undefined) setConfirmed(true);
@@ -39,7 +40,7 @@ export function ProblemNote({ problem, onRetry, size = 'normal' }: ProblemNotePr
               }}
             >
               {t.gameCheck.closed}
-            </TextButton>
+            </Button>
           </div>
         ))}
     </div>

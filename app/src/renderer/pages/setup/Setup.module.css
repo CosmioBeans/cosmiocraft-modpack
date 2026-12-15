@@ -74,12 +74,24 @@
   overflow-wrap: anywhere;
 }
 
-/* An instance or a folder the pack was played in: the name to pick it by, then where it comes from. */
+/* An instance or a folder the pack was played in: its name over where it comes from, and the button that selects it. */
 .instance {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 16px;
+  align-items: center;
+  gap: 16px;
+}
+
+.instance > button {
+  flex: none;
+}
+
+.instanceText {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .instanceDetail {

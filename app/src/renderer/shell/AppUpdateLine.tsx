@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import styles from './Sidebar.module.css';
 import { checkAppUpdate, getAppUpdate, onAppUpdate, restartToUpdate } from '../api.ts';
-import { TextButton } from '../design/Button.tsx';
+import { Button } from '../design/Button.tsx';
 import { ExternalLink } from '../design/ExternalLink.tsx';
 import { Status } from '../design/Status.tsx';
 import { useTexts } from '../texts/index.tsx';
@@ -43,13 +43,14 @@ export function AppUpdateLine() {
   };
 
   const check = (label: string) => (
-    <TextButton
+    <Button
+      size="small"
       onClick={() => {
         void checkAppUpdate().then(setUpdate);
       }}
     >
       {label}
-    </TextButton>
+    </Button>
   );
 
   switch (update.state) {
@@ -89,14 +90,15 @@ export function AppUpdateLine() {
       return (
         <div className={styles.update} role="status">
           <p>{t.appUpdate.ready(update.version)}</p>
-          <TextButton
+          <Button
+            size="small"
             disabled={restarting}
             onClick={() => {
               void restart();
             }}
           >
             {t.appUpdate.restart}
-          </TextButton>
+          </Button>
           {problem !== null && <Status tone="warning">{t.problems[problem]}</Status>}
         </div>
       );

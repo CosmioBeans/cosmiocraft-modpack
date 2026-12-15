@@ -491,6 +491,7 @@ export const ko: Translation = {
     pickFolder: '인스턴스 폴더 선택',
     pickAnother: '다른 폴더 선택',
     picked: (folder) => `설치 위치: ${folder}`,
+    select: '선택',
     instances: '이 컴퓨터에서 찾은 인스턴스',
     folderProblems: {
       'not-found': '폴더가 존재하지 않습니다.',

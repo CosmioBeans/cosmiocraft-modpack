@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import styles from './Confirm.module.css';
-import { Button, TextButton } from './Button.tsx';
+import { Button } from './Button.tsx';
 
 interface ConfirmProps {
   /** What will happen, in a sentence, including what is kept. */
@@ -27,12 +27,14 @@ export function Confirm({
   return (
     <div className={styles.confirm}>
       <p className={styles.question}>{question}</p>
-      <Button tone={tone} onClick={onConfirm} disabled={busy}>
-        {confirm}
-      </Button>
-      <TextButton onClick={onCancel} disabled={busy}>
-        {cancel}
-      </TextButton>
+      <div className={styles.buttons}>
+        <Button tone={tone} onClick={onConfirm} disabled={busy}>
+          {confirm}
+        </Button>
+        <Button onClick={onCancel} disabled={busy}>
+          {cancel}
+        </Button>
+      </div>
     </div>
   );
 }

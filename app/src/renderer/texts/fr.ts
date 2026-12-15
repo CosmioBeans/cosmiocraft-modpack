@@ -117,7 +117,7 @@ export const fr: Translation = {
   },
 
   appUpdate: {
-    check: "Rechercher des mises à jour de l'application",
+    check: 'Rechercher les mises à jour',
     checkAgain: 'Rechercher à nouveau',
     checking: "Recherche de mises à jour de l'application",
     current: "L'application est à jour.",
@@ -561,6 +561,7 @@ export const fr: Translation = {
     pickFolder: "Sélectionner le dossier de l'instance",
     pickAnother: 'Sélectionner un autre dossier',
     picked: (folder) => `Emplacement d'installation\u00a0: ${folder}`,
+    select: 'Sélectionner',
     instances: 'Instances trouvées sur cet ordinateur',
     folderProblems: {
       'not-found': "Le dossier n'existe pas.",

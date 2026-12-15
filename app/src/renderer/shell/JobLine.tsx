@@ -1,6 +1,6 @@
 import styles from './Sidebar.module.css';
 import { useNavigation } from './navigation.ts';
-import { TextButton } from '../design/Button.tsx';
+import { PageLink } from '../design/Button.tsx';
 import { useJobs } from '../jobs/context.ts';
 import type { PageId } from '../pages/index.ts';
 import type { Texts } from '../texts/en.ts';
@@ -43,13 +43,13 @@ export function JobLine() {
       {page === null ? (
         <p>{line}</p>
       ) : (
-        <TextButton
+        <PageLink
           onClick={() => {
             open(page);
           }}
         >
           {line}
-        </TextButton>
+        </PageLink>
       )}
     </div>
   );

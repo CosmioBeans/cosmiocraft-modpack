@@ -7,6 +7,9 @@ Versions of the CosmioCraft app (tags `app-vX.Y.Z`). The pack's own versions are
 
 - On macOS and Linux, where deleting the app leaves its settings, downloads and log behind, **App data** in Settings,
   Maintenance, deletes them and closes the app. On Windows the uninstall already does.
+- Actions such as **Change**, **Check again**, **Cancel** and **Uninstall** are buttons on every page, as on
+  Performance since 0.7.0. Underlined text only opens another page. In Set up, each instance and folder found has a
+  **Select** button.
 - The texts that app 0.7.0 added to the Performance page are in all twelve languages.
 - French: four texts, on Performance and Help, showed "00a0" in place of a space.
 

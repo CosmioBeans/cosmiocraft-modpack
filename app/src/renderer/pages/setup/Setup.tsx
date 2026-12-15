@@ -2,7 +2,7 @@ import { useState } from 'react';
 import styles from './Setup.module.css';
 import { findLaunchers, getSettings, pickGameFolder, adoptExistingInstall } from '../../api.ts';
 import { useAppData } from '../../AppData.ts';
-import { Button, TextButton } from '../../design/Button.tsx';
+import { Button } from '../../design/Button.tsx';
 import { Choice } from '../../design/Choice.tsx';
 import { ExternalLink } from '../../design/ExternalLink.tsx';
 import { Panel } from '../../design/Panel.tsx';
@@ -100,13 +100,14 @@ export function Setup() {
                   }}
                 />
                 <div>
-                  <TextButton
+                  <Button
+                    size="small"
                     onClick={() => {
                       startInstall(where);
                     }}
                   >
                     {t.setup.skip}
-                  </TextButton>
+                  </Button>
                 </div>
               </>
             ) : (
@@ -121,13 +122,13 @@ export function Setup() {
                   >
                     {t.setup.continue}
                   </Button>
-                  <TextButton
+                  <Button
                     onClick={() => {
                       setStep('launcher');
                     }}
                   >
                     {t.setup.back}
-                  </TextButton>
+                  </Button>
                 </div>
               </>
             )}
@@ -295,14 +296,19 @@ function LauncherStep({
                 <ul className="panel-rows">
                   {found.instances.map((instance) => (
                     <li key={instance.gameDir} className={styles.instance}>
-                      <TextButton
+                      <div className={styles.instanceText}>
+                        <span>{instance.name}</span>
+                        <span className={styles.instanceDetail}>{instanceDetail(t, instance)}</span>
+                      </div>
+                      <Button
+                        size="small"
+                        aria-label={`${t.setup.select}: ${instance.name}`}
                         onClick={() => {
                           takeFolder({ ...instance, launcher: 'other' });
                         }}
                       >
-                        {instance.name}
-                      </TextButton>
-                      <span className={styles.instanceDetail}>{instanceDetail(t, instance)}</span>
+                        {t.setup.select}
+                      </Button>
                     </li>
                   ))}
                 </ul>
@@ -400,14 +406,19 @@ function Played({
       <ul className="panel-rows">
         {folders.map((folder) => (
           <li key={folder.gameDir} className={styles.instance}>
-            <TextButton
+            <div className={styles.instanceText}>
+              <span className={styles.mono}>{folder.gameDir}</span>
+              <span className={styles.instanceDetail}>{t.setup.launchers[folder.launcher]}</span>
+            </div>
+            <Button
+              size="small"
+              aria-label={`${t.setup.select}: ${folder.gameDir}`}
               onClick={() => {
                 onPick(folder);
               }}
             >
-              <span className={styles.mono}>{folder.gameDir}</span>
-            </TextButton>
-            <span className={styles.instanceDetail}>{t.setup.launchers[folder.launcher]}</span>
+              {t.setup.select}
+            </Button>
           </li>
         ))}
       </ul>

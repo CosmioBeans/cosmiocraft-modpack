@@ -119,7 +119,7 @@ export const pl: Translation = {
   },
 
   appUpdate: {
-    check: 'Sprawdź aktualizacje aplikacji',
+    check: 'Sprawdź aktualizacje',
     checkAgain: 'Sprawdź ponownie',
     checking: 'Sprawdzanie aktualizacji aplikacji',
     current: 'Aplikacja jest aktualna.',
@@ -571,6 +571,7 @@ export const pl: Translation = {
     pickFolder: 'Wybierz folder instancji',
     pickAnother: 'Wybierz inny folder',
     picked: (folder) => `Miejsce instalacji: ${folder}`,
+    select: 'Wybierz',
     instances: 'Instancje znalezione na tym komputerze',
     folderProblems: {
       'not-found': 'Folder nie istnieje.',

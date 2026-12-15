@@ -465,6 +465,7 @@ export const zhHans: Translation = {
     pickFolder: '选择实例文件夹',
     pickAnother: '选择其他文件夹',
     picked: (folder) => `安装位置：${folder}`,
+    select: '选择',
     instances: '在此电脑上找到的实例',
     folderProblems: {
       'not-found': '该文件夹不存在。',

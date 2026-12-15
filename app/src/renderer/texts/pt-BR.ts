@@ -110,7 +110,7 @@ export const ptBR: Translation = {
   },
 
   appUpdate: {
-    check: 'Procurar atualizações do aplicativo',
+    check: 'Procurar atualizações',
     checkAgain: 'Procurar de novo',
     checking: 'Procurando atualizações do aplicativo',
     current: 'O aplicativo está atualizado.',
@@ -552,6 +552,7 @@ export const ptBR: Translation = {
     pickFolder: 'Selecionar a pasta da instância',
     pickAnother: 'Selecionar outra pasta',
     picked: (folder) => `Local de instalação: ${folder}`,
+    select: 'Selecionar',
     instances: 'Instâncias encontradas neste computador',
     folderProblems: {
       'not-found': 'A pasta não existe.',

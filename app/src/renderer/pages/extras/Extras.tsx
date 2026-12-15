@@ -3,7 +3,7 @@ import styles from './Extras.module.css';
 import { getExtras, getGraphics, setGraphics } from '../../api.ts';
 import { ExtraLine, InstallView, missingNeeds } from '../../install/InstallView.tsx';
 import { useInstall } from '../../install/useInstall.ts';
-import { Button, TextButton } from '../../design/Button.tsx';
+import { Button, PageLink } from '../../design/Button.tsx';
 import { Choice } from '../../design/Choice.tsx';
 import { Page } from '../../design/Page.tsx';
 import { Panel } from '../../design/Panel.tsx';
@@ -34,7 +34,9 @@ export function Extras() {
             <>
               <Status tone="danger">{t.extras.failed}</Status>
               <div>
-                <TextButton onClick={request.reload}>{t.extras.tryAgain}</TextButton>
+                <Button size="small" onClick={request.reload}>
+                  {t.extras.tryAgain}
+                </Button>
               </div>
             </>
           ) : (
@@ -134,13 +136,13 @@ function OptionalMods() {
           >
             {t.extras.applyMods(changes)}
           </Button>
-          <TextButton
+          <Button
             onClick={() => {
               setPicked(null);
             }}
           >
             {t.extras.undo}
-          </TextButton>
+          </Button>
         </div>
       )}
       <InstallView
@@ -161,13 +163,13 @@ function NotInstalled() {
     <div className={styles.stack}>
       <Status tone="idle">{t.extras.notInstalled}</Status>
       <div>
-        <TextButton
+        <PageLink
           onClick={() => {
             open('home');
           }}
         >
           {t.nav.home}
-        </TextButton>
+        </PageLink>
       </div>
     </div>
   );
@@ -238,7 +240,7 @@ function Graphics({ saved, suggested, onSaved }: GraphicsProps) {
           >
             {busy ? t.extras.saving : t.extras.apply}
           </Button>
-          <TextButton
+          <Button
             disabled={busy}
             onClick={() => {
               setPicked(saved);
@@ -246,7 +248,7 @@ function Graphics({ saved, suggested, onSaved }: GraphicsProps) {
             }}
           >
             {t.extras.undo}
-          </TextButton>
+          </Button>
         </div>
       )}
       {done && !changed && (

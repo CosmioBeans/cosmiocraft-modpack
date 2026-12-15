@@ -4,7 +4,7 @@
 import { useState } from 'react';
 import styles from './Help.module.css';
 import { prepareLog, uploadLog } from '../../api.ts';
-import { Button, TextButton } from '../../design/Button.tsx';
+import { Button } from '../../design/Button.tsx';
 import { ExternalLink } from '../../design/ExternalLink.tsx';
 import { Status } from '../../design/Status.tsx';
 import { ProblemNote } from '../../shell/ProblemNote.tsx';
@@ -96,14 +96,14 @@ export function LogUploadRow() {
             >
               {state.name === 'sending' ? u.sending : u.send}
             </Button>
-            <TextButton
+            <Button
               disabled={state.name === 'sending'}
               onClick={() => {
                 setState({ name: 'idle' });
               }}
             >
               {u.cancel}
-            </TextButton>
+            </Button>
           </div>
         </div>
       )}

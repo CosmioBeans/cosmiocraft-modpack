@@ -2,7 +2,7 @@ import { useEffect, useState, type SubmitEvent } from 'react';
 import styles from './ServerPanel.module.css';
 import { getServerStatus, getVoiceChat, setServerAddress } from '../../api.ts';
 import { useAppData } from '../../AppData.ts';
-import { Button, TextButton } from '../../design/Button.tsx';
+import { Button } from '../../design/Button.tsx';
 import { Marker, type MarkerTone } from '../../design/Marker.tsx';
 import { Panel } from '../../design/Panel.tsx';
 import { TextField } from '../../design/TextField.tsx';
@@ -126,7 +126,7 @@ export function AddressForm({ initial, canCancel, onDone }: AddressFormProps) {
         <Button type="submit" disabled={saving}>
           {t.server.save}
         </Button>
-        {canCancel && <TextButton onClick={onDone}>{t.server.cancel}</TextButton>}
+        {canCancel && <Button onClick={onDone}>{t.server.cancel}</Button>}
       </div>
     </form>
   );
@@ -162,7 +162,9 @@ function ServerStatusView({
           <img className={styles.icon} src={answer.icon} width={32} height={32} alt="" />
         )}
         <span className={styles.address}>{address}</span>
-        <TextButton onClick={onChange}>{t.server.change}</TextButton>
+        <Button size="small" onClick={onChange}>
+          {t.server.change}
+        </Button>
       </div>
 
       {answer === null ? (
@@ -190,9 +192,9 @@ function ServerStatusView({
 
       {(answer !== null || server.status === 'failed') && (
         <div>
-          <TextButton onClick={reload} disabled={checking}>
+          <Button size="small" onClick={reload} disabled={checking}>
             {checking ? t.server.checking : t.server.checkAgain}
-          </TextButton>
+          </Button>
         </div>
       )}
     </>

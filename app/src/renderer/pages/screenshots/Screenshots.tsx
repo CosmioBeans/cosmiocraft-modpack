@@ -12,7 +12,7 @@ import {
   trashPicture,
 } from '../../api.ts';
 import { useAppData } from '../../AppData.ts';
-import { Button, TextButton } from '../../design/Button.tsx';
+import { Button, PageLink } from '../../design/Button.tsx';
 import { Page } from '../../design/Page.tsx';
 import { Panel } from '../../design/Panel.tsx';
 import { Status } from '../../design/Status.tsx';
@@ -53,7 +53,9 @@ export function Screenshots() {
             <>
               <Status tone="danger">{t.screenshots.failed}</Status>
               <div>
-                <TextButton onClick={reload}>{t.screenshots.tryAgain}</TextButton>
+                <Button size="small" onClick={reload}>
+                  {t.screenshots.tryAgain}
+                </Button>
               </div>
             </>
           ) : (
@@ -101,13 +103,13 @@ function NotInstalled() {
     <div className={styles.stack}>
       <Status tone="idle">{t.screenshots.notInstalled}</Status>
       <div>
-        <TextButton
+        <PageLink
           onClick={() => {
             open('home');
           }}
         >
           {t.nav.home}
-        </TextButton>
+        </PageLink>
       </div>
     </div>
   );
@@ -124,7 +126,8 @@ function Grid({ shots, onOpen }: { shots: Screenshot[]; onOpen: (name: string) =
         title={t.screenshots.title}
         count={t.screenshots.count(shots.length)}
         tools={
-          <TextButton
+          <Button
+            size="small"
             onClick={() => {
               setProblem(null);
               void openScreenshotsFolder().then(
@@ -138,7 +141,7 @@ function Grid({ shots, onOpen }: { shots: Screenshot[]; onOpen: (name: string) =
             }}
           >
             {t.screenshots.openFolder}
-          </TextButton>
+          </Button>
         }
         size="grow"
         flush
@@ -390,29 +393,32 @@ function Viewer({
       count={t.screenshots.position(index + 1, shots.length)}
       tools={
         <>
-          <TextButton
+          <Button
+            size="small"
             disabled={previous === undefined}
             onClick={() => {
               if (previous !== undefined) onMove(previous.name);
             }}
           >
             {t.screenshots.previous}
-          </TextButton>
-          <TextButton
+          </Button>
+          <Button
+            size="small"
             disabled={following === undefined}
             onClick={() => {
               if (following !== undefined) onMove(following.name);
             }}
           >
             {t.screenshots.next}
-          </TextButton>
-          <TextButton
+          </Button>
+          <Button
+            size="small"
             onClick={() => {
               onMove(null);
             }}
           >
             {t.screenshots.all}
-          </TextButton>
+          </Button>
         </>
       }
       size="grow"
@@ -438,31 +444,30 @@ function Viewer({
           >
             {t.screenshots.copy}
           </Button>
-          <TextButton
+          <Button
             disabled={busy}
             onClick={() => {
               void act(() => openPicture(shot.name), '');
             }}
           >
             {t.screenshots.open}
-          </TextButton>
-          <TextButton
+          </Button>
+          <Button
             disabled={busy}
             onClick={() => {
               void showPicture(shot.name);
             }}
           >
             {t.screenshots.show}
-          </TextButton>
-          <TextButton
-            tone="danger"
+          </Button>
+          <Button
             disabled={busy}
             onClick={() => {
               void trash();
             }}
           >
             {t.screenshots.trash[info.platform]}
-          </TextButton>
+          </Button>
           <span className={styles.facts}>{`${shot.name}, ${size}`}</span>
         </div>
         {note !== null && note.text !== '' && note.name === shot.name && (
