@@ -1075,7 +1075,11 @@ a.button {
   font: 600 16px/1.5 var(--font-body);
   text-align: left;
   cursor: pointer;
-  overflow-wrap: anywhere;
+}
+
+/* A player's name, 16 letters at most, stays whole. */
+.players .row-toggle {
+  white-space: nowrap;
 }
 
 .row-toggle:hover {
@@ -1122,6 +1126,17 @@ a.button {
 
 .row-actions .confirm {
   white-space: normal;
+}
+
+/* A backup has four buttons: in a narrow window they go on two lines rather than past the panel's edge. */
+@media (min-width: 821px) and (max-width: 1340px) {
+  .backups .row-actions {
+    width: auto;
+  }
+
+  .backups .row-actions .actions {
+    flex-wrap: wrap;
+  }
 }
 
 /* Rows under a heading of their own. */

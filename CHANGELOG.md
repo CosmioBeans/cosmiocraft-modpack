@@ -5,6 +5,20 @@ it applies to a modpack: a new major version for a change that needs a new world
 new Minecraft version), a minor version for added or removed mods and quests, and a patch version for fixes and
 updated mod versions.
 
+## [Unreleased]
+
+### For players
+
+- Applying a shader pack no longer ends in "Timed out" on a server. The game stands still while the shaders build, and
+  a server dropped a player whose game was silent for 15 seconds; the CosmioCraft mod 0.2.1 keeps answering.
+
+### For servers
+
+- The dashboard is in all twelve languages again: the texts of its redesign were in English and Spanish only.
+- **Logbook:** adding a refused player to the whitelist offers an offline account only on a server with EasyAuth.
+  Without it, that choice ended in "EasyAuth is not installed on the server".
+- In a narrow window, a backup's buttons stay inside the list in every language, and a player's name stays on one line.
+
 ## [1.4.3] - 2026-12-15
 
 Push-to-talk at its full range, keys that stay out of the way while text is written, JEI's recipe transfer on servers,

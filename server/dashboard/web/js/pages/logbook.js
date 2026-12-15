@@ -301,12 +301,19 @@ export async function show(main, ctx) {
   }
 
   /**
-   * "Add to the whitelist": asks for the account type, with a warning while it is offline, and adds the player. The choice starts at the profile's
-   * type when the server knows the name.
+   * "Add to the whitelist": asks for the account type, with a warning while it is offline, and adds the player. The
+   * choice starts at the profile's type when the server knows the name. Without EasyAuth there is no choice: only
+   * Microsoft accounts can be added.
    */
   function letIn(n, where) {
     const name = n.player;
     const L = t.logbook;
+    const add = async (account) => {
+      const r = await post('players', { name, action: 'add', account });
+      soon();
+      return doneText(r);
+    };
+    if (!overview.easyAuth) return action(button, L.addToWhitelist(name), () => add('microsoft'), { where });
     const trigger = button(L.addToWhitelist(name), () => {
       const group = `account-${name}`;
       const microsoft = h('input', { type: 'radio', name: group, value: 'microsoft', checked: n.account !== 'none' });
@@ -321,11 +328,7 @@ export async function show(main, ctx) {
       const form = h('div', { class: 'confirm' },
         h('label', { class: 'choice' }, microsoft, t.players.microsoft),
         h('label', { class: 'choice' }, offline, t.players.offline),
-        action(button, t.players.addButton, async () => {
-          const r = await post('players', { name, action: 'add', account: offline.checked ? 'none' : 'microsoft' });
-          soon();
-          return doneText(r);
-        }, { kind: 'primary', where }),
+        action(button, t.players.addButton, () => add(offline.checked ? 'none' : 'microsoft'), { kind: 'primary', where }),
         button(t.common.cancel, () => {
           form.replaceWith(trigger);
           warning.remove();

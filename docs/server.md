@@ -241,9 +241,9 @@ in `cosmiocraft/dashboard/tls.pass`, read when the dashboard starts and never re
 
 ### Players and addresses
 
-The **Whitelist** view turns the whitelist on or off, adds players, with a Microsoft account or as offline players
-(EasyAuth), and manages them (with the server stopped, it can only remove them). An offline name on the whitelist
-belongs to whoever first registers it with EasyAuth.
+The **Whitelist** view turns the whitelist on or off, adds players, with a Microsoft account or, on a server with
+EasyAuth, as offline players, and manages them. While the server is stopped, it adds and removes players only. An
+offline name on the whitelist belongs to whoever first registers it with EasyAuth.
 
 The **Addresses** view lists every name and address in two months of connection attempts, with each attempt's
 outcome, and the game's player and address bans. Banning an address uses the game's `ban-ip`: every connection from

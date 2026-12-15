@@ -368,6 +368,7 @@ public final class Dashboard {
         }
         m.put("playing", playing);
         m.put("needs", needs(st));
+        m.put("easyAuth", players.hasEasyAuth());
         m.put("events", json(log.newest(400)));
         Map<String, Object> b = new LinkedHashMap<>();
         b.put("newest", backups.newestWorldBackup());

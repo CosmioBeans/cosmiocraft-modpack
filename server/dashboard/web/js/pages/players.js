@@ -257,7 +257,7 @@ async function showWhitelist({ into, head, status, ctx, showAttempts }) {
       ));
       if (isOpen) rows.push(h('tr', { class: 'detail-row', 'data-key': `${p.uuid}/open` }, h('td', { colspan: '5' }, detail(p))));
     }
-    redraw(list.body, h('table', { class: 'table' },
+    redraw(list.body, h('table', { class: 'table players' },
       h('thead', null, h('tr', null,
         h('th', { scope: 'col' }, P.columns.name),
         h('th', { scope: 'col' }, P.columns.status),

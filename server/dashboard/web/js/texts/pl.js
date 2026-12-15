@@ -79,6 +79,15 @@ export default {
     players: (n) => `${num(n)} ${plural(n, { one: 'gracz', few: 'graczy', many: 'graczy', other: 'gracza' })}`,
     list,
     set: 'Ustaw',
+    on: 'Włączone',
+    off: 'Wyłączone',
+    yes: 'Tak',
+    save: 'Zapisz',
+    chooseDate: 'Wybierz datę',
+    hour: 'Godzina',
+    minute: 'Minuta',
+    previousMonth: 'Poprzedni miesiąc',
+    nextMonth: 'Następny miesiąc',
   },
 
   dimensions: {
@@ -87,6 +96,8 @@ export default {
     'minecraft:the_end': 'End',
     'aether:the_aether': 'Aether',
     'deeperdarker:otherside': 'Druga Strona',
+    'undergarden:undergarden': 'Undergarden',
+    'the_bumblezone:the_bumblezone': 'Bumblezone',
     'northstar:earth_orbit': 'Orbita Ziemi',
     'northstar:moon': 'Księżyc',
     'northstar:mars': 'Mars',
@@ -125,6 +136,7 @@ export default {
   logbook: {
     title: 'Dziennik',
     backingUp: 'Trwa tworzenie kopii zapasowej',
+    restartBegun: 'W toku',
 
     needs: 'Wymaga uwagi',
     needsNone: 'Nic nie wymaga uwagi.',
@@ -154,14 +166,23 @@ export default {
       'Gra została uruchomiona bez NeoForge. Gracz musi uruchomić profil CosmioCraft; brakujący profil przywraca opcja „Sprawdź i napraw” w aplikacji CosmioCraft.',
     modsDetail: (message) =>
       `Komunikat klienta: „${message}”. Aktualizacja lub naprawa paczki w aplikacji CosmioCraft dopasowuje mody do serwera.`,
+    modsNamed: (mods) =>
+      `Różniące się mody: ${list(mods)}. Aktualizacja lub naprawa paczki w aplikacji CosmioCraft dopasowuje mody do serwera.`,
     serverMessage: (message) => `Komunikat serwera: „${message}”`,
     verifyDetail:
       'Serwery sesji Mojang nie zweryfikowały konta: są niedostępne albo gracz offline używa nazwy konta Microsoft. Takiego gracza można dodać jako gracza offline.',
     addToWhitelist: (name) => `Dodaj gracza ${name} do białej listy`,
     offlineWarning: 'Nazwa offline na białej liście należy do tego, kto pierwszy zarejestruje ją w EasyAuth.',
     // A name's account type on this server, from the UUID the game's lists hold for it.
-    newAddress: (name) => `Próba logowania jako ${name} z adresu nowego dla tej nazwy`,
+    newAddress: (name) => `Próba połączenia jako ${name} z adresu, z którego ta nazwa nigdy nie dołączyła`,
     unban: 'Odblokuj',
+    held: (name) => `Logowanie jako ${name} czeka na zatwierdzenie`,
+    heldDetail: 'Zatwierdzenie wpuszcza tę nazwę z tego adresu.',
+    approve: 'Zatwierdź',
+    dismiss: 'Ukryj',
+    maintenance: 'Znacznik konserwacji jest włączony',
+    maintenanceDetail: 'Aplikacja CosmioCraft pokazuje, że trwa konserwacja serwera, dopóki znacznik nie zostanie wyłączony.',
+    turnOff: 'Wyłącz',
     down: 'Serwer nieoczekiwanie się zatrzymał',
     downDetail:
       'Zwykle z powodu awarii lub zaniku zasilania. Ostatnie linie logu są na stronie „Konsola”.',
@@ -181,6 +202,12 @@ export default {
     backUpNow: 'Utwórz kopię zapasową teraz',
     backupStarted: 'Rozpoczęto tworzenie kopii zapasowej. Po zakończeniu pojawi się na stronie „Świat”.',
     update: (latest, installed) => `Dostępna jest wersja CosmioCraft ${latest} (zainstalowana: ${installed})`,
+    updateDetail: (command) =>
+      `Zaktualizuj serwer poleceniem ${command}; potem gracze aktualizują paczkę w aplikacji CosmioCraft. Informacje o wydaniu są na stronie „Serwer”.`,
+    updateReady: (version) =>
+      `CosmioCraft ${version} jest pobrany i zostanie zainstalowany przy następnym uruchomieniu serwera`,
+    updateReadyDetail: (installed) =>
+      installed ? `Do tego czasu zainstalowana pozostaje wersja ${installed}. Aktualizacja instaluje się przed uruchomieniem gry.` : 'Aktualizacja instaluje się przed uruchomieniem gry.',
     rcon: 'RCON jest wyłączony',
     rconDetail: (command) =>
       `Konsola i akcje dotyczące graczy korzystają z RCON. Na serwerze, w folderze serwera, wykonaj ${command}, a następnie uruchom ponownie serwer.`,
@@ -201,13 +228,56 @@ export default {
       banned: 'gracz zablokowany',
       verify: 'konto niezweryfikowane',
     },
+    modReasons: {
+      'no-neoforge': 'brak NeoForge',
+      channels: 'różne mody',
+      'not-whitelisted': 'brak na białej liście',
+      banned: 'zablokowany',
+      unverified: 'niezweryfikowane konto',
+      incompatible: 'różne wersje',
+      protocol: 'nieoczekiwane dane logowania',
+      'invalid-data': 'dane gracza, których serwer nie może użyć',
+      other: 'odrzucony przez mod',
+      'server-full': 'serwer pełny',
+      timeout: 'przekroczono limit czasu',
+      duplicate: 'ponowne logowanie z innego miejsca',
+      'auth-servers-down': 'brak odpowiedzi serwerów sesji Mojang',
+      throttled: 'ograniczono po wielokrotnych odmowach',
+      hold: 'czeka na zatwierdzenie przez operatora',
+    },
+    withMods: (reason, mods) => `${reason} (${list(mods)})`,
     lagEvent: (seconds) => `Opóźnienie serwera: ${seconds}\u00a0s`,
     lagIn: (seconds, place) => `Opóźnienie serwera: ${seconds}\u00a0s; najbardziej obciążony wymiar: ${place}`,
     started: 'Serwer uruchomiony',
     startedIn: (seconds) => `Serwer uruchomiony w ${num(seconds)}\u00a0s`,
     stopped: 'Serwer zatrzymany',
     stoppedUnexpectedly: 'Serwer nieoczekiwanie się zatrzymał',
+    stoppedKilled: 'Serwer zatrzymał się bez zamknięcia: proces został zakończony albo maszyna przestała działać',
+    stoppedCrash: (report) => `Serwer zatrzymał się po awarii${report ? `; raport ${report}` : ''}`,
+    withPack: (text, version) => `${text}; paczka ${version}`,
     crashed: 'Awaria serwera',
+    firstEarned: (text) => `${text}, po raz pierwszy na serwerze`,
+    throttle: (address, refusals, until) =>
+      `Ograniczono połączenia z ${address} po ${num(refusals)} odrzuconych, do ${until}`,
+    addressAlert: (name, address, known) =>
+      `Logowanie jako ${name} z ${address}, adresu, z którego ta nazwa nigdy nie dołączyła (znane adresy: ${num(known)})`,
+    approved: (name, address, by) =>
+      `Zatwierdzono oczekujące logowanie ${name} ${by === 'Server' ? 'w konsoli serwera' : by === 'Rcon' ? 'przez RCON' : `(zatwierdza: ${by})`}${address ? ` (${address})` : ''}`,
+    firstArrival: (place, name) => `${place}: ${name} dociera tu przed innymi graczami`,
+    chapter: (party, title) => `${party}: ukończono rozdział ${title}`,
+    chapterFirst: (party, title) => `${party}: ukończono rozdział ${title}, jako pierwsza drużyna`,
+    worldRecorded: (name, seed) => `Zapisano dane świata ${name}; ziarno ${seed}`,
+    works: (goal, threshold, score) => `Wspólne dzieła: ${goal} przekracza ${num(threshold)} (wynik ${num(score)})`,
+    countdown: (minutes, players) =>
+      `Zapowiedź ponownego uruchomienia pokazana ${num(players)} ${plural(players, { one: 'graczowi', other: 'graczom' })}: zostało ${num(minutes)}\u00a0min`,
+    countdownStop: (minutes, players) =>
+      `Zapowiedź zatrzymania pokazana ${num(players)} ${plural(players, { one: 'graczowi', other: 'graczom' })}: zostało ${num(minutes)}\u00a0min`,
+    lagging: (place, mean, worst) => `${place} nie nadąża: ${mean} na tik, najdłużej ${worst}`,
+    laggingEnded: (place, length, worst) => `${place}: opóźnienie trwało ${length}; najdłuższy tik ${worst}`,
+    pregenProgress: (place, percent, chunks) => `Pregeneracja, ${place}: ${percent} (chunki: ${chunks})`,
+    pregenDone: (place, chunks) => `Pregeneracja, ${place}: ukończona (chunki: ${chunks})`,
+    pregenPaused: 'Wstrzymano pregenerację: dołączył gracz',
+    pregenContinued: 'Wznowiono pregenerację: brak graczy online',
     scanner: (count, addresses) =>
       `${
         count === 1
@@ -216,9 +286,25 @@ export default {
       }${addresses ? `: ${addresses}` : ''} (skanowanie internetu)`,
     andMore: (n) => `jeszcze ${num(n)}`,
     dashboard: {
+      byCommand: {
+        stopped: 'Zatrzymano serwer',
+        restarted: 'Uruchomiono serwer ponownie',
+        stopFailed: (problem) => `Zatrzymanie nie powiodło się: ${problem}`,
+        restartFailed: (problem) => `Ponowne uruchomienie nie powiodło się: ${problem}`,
+        stopCancelled: 'Anulowano zatrzymanie',
+        restartCancelled: 'Anulowano ponowne uruchomienie',
+      },
+      by: {
+        line: (text, who) => `${text} (${who})`,
+        console: 'konsola serwera',
+        game: (name) => `${name} w grze`,
+        rcon: 'RCON',
+      },
       added: (name) => `Dodano gracza ${name} do białej listy`,
       addedOffline: (name) => `Dodano gracza ${name} do białej listy jako gracza offline`,
       removed: (name) => `Usunięto gracza ${name} z białej listy`,
+      whitelistOn: 'Włączono białą listę',
+      whitelistOff: 'Wyłączono białą listę',
       op: (name) => `Nadano graczowi ${name} status operatora`,
       deop: (name) => `Odebrano graczowi ${name} status operatora`,
       kick: (name) => `Wyrzucono gracza ${name}`,
@@ -230,6 +316,14 @@ export default {
       started: 'Serwer uruchomiony z panelu',
       stopped: 'Serwer zatrzymany z panelu',
       restarted: 'Serwer uruchomiony ponownie z panelu',
+      restartedPlanned: 'Uruchomiono serwer ponownie zgodnie z planem',
+      restartPlanned: (when) => `Zaplanowano ponowne uruchomienie: ${when}`,
+      restartUnplanned: (when) => `Anulowano ponowne uruchomienie zaplanowane na: ${when}`,
+      restartSkipped: (when) => `Pominięto ponowne uruchomienie zaplanowane na: ${when}; serwer nie działał`,
+      restartMissed: (when) => `Nie wykonano ponownego uruchomienia zaplanowanego na: ${when}; panel nie działał`,
+      maintenanceOn: 'Włączono znacznik konserwacji',
+      maintenanceOff: 'Wyłączono znacznik konserwacji',
+      approve: (name) => `Zatwierdzono oczekujące logowanie ${name}`,
       signIn: (address) => `Logowanie do panelu z ${address}`,
       signInFailed: (address) => `Błędne hasło panelu z ${address}`,
       lockout: (address) => `Logowanie z ${address} zablokowane po wielu błędnych hasłach`,
@@ -263,6 +357,7 @@ export default {
       worldRestoreFailed: 'Przywracanie świata nie powiodło się; niczego nie zastąpiono',
       worldStartFailed: 'Serwer nie uruchomił się po zmianie świata',
       newWorld: 'Rozpoczęto nowy świat',
+      newWorldReady: 'Nowy świat działa',
       newWorldRetry: 'Nowy świat: inne ziarno',
       newWorldKept: 'Zachowano nowy świat',
       newWorldFailed: 'Nowy świat nie powiódł się',
@@ -270,12 +365,26 @@ export default {
       pregenPause: 'Wstrzymano pregenerację',
       pregenContinue: 'Wznowiono pregenerację',
       pregenCancel: 'Anulowano pregenerację',
+      backupDeleted: (file) => `Usunięto kopię zapasową: ${file}`,
+      backupSettings: (hours, keep) =>
+        `Ustawienia kopii zapasowych: ${hours ? `co ${num(hours)}\u00a0h` : 'harmonogram wyłączony'}, zachowywane najnowsze: ${num(keep)}`,
+      gameRule: (rule, value, before) => `Zasada gry ${rule} ustawiona na ${value} (poprzednio ${before})`,
     },
+    facts: {
+      state: 'Stan',
+      upSince: 'Działa od',
+      downSince: 'Zatrzymany od',
+      nextBackup: 'Następna kopia zapasowa',
+      restart: 'Zaplanowane ponowne uruchomienie',
+    },
+    slots: (count, max) => `${num(count)} z ${num(max)}`,
+    restartAt: (when, left) => `${when}, za ${left}`,
   },
 
   players: {
     title: 'Gracze',
     views: { label: 'Widok', whitelist: 'Biała lista', addresses: 'Adresy' },
+    whitelistOff: 'Wyłączona: może dołączyć każdy gracz znający adres',
     serverStopped: 'Serwer zatrzymany',
 
     add: 'Dodaj do białej listy',
@@ -290,7 +399,21 @@ export default {
 
     whitelist: 'Biała lista',
     whitelistEmpty: 'Biała lista jest pusta.',
-    columns: { name: 'Nazwa', status: 'Stan', played: 'Czas gry', account: 'Konto', party: 'Drużyna' },
+    turnOn: 'Włącz',
+    turnOff: 'Wyłącz',
+    confirmOff: 'Wyłączyć białą listę? Będzie mógł dołączyć każdy gracz znający adres.',
+    columns: {
+      name: 'Nazwa',
+      status: 'Stan',
+      played: 'Czas gry',
+      account: 'Konto',
+      party: 'Drużyna',
+      lastSeen: 'Ostatnio online',
+      actions: 'Akcje',
+      record: 'Rekord',
+      firstBy: 'Pierwszy gracz',
+      date: 'Data',
+    },
     operator: 'operator',
     banned: 'zablokowany',
     onlineIn: (place) => `Online (${place})`,
@@ -347,6 +470,7 @@ export default {
       'player.pardon': (name) => `Odblokowano gracza ${name}.`,
       'player.passwordCleared': (name) =>
         `Wyczyszczono hasło gracza ${name}. Nowe hasło ustawia się poleceniem /register.`,
+      'player.approved': (name) => `${name} może dołączać z zatwierdzonego adresu.`,
       'address.banned': (address) => `Zablokowano ${address}. Gra odrzuca każde połączenie z tego adresu.`,
       'address.pardoned': (address) => `Odblokowano ${address}.`,
     },
@@ -368,7 +492,7 @@ export default {
       noAddressesFor: 'Log nie podaje adresu dla tej nazwy.',
       noAttempts: 'Brak pasujących prób.',
       notInLog: 'Brak w logu.',
-      flaggedMark: 'Adres nowy dla tej nazwy',
+      flaggedMark: 'Adres, z którego ta nazwa nigdy nie dołączyła',
       nameLine: (profile, attempts, joins) =>
         `${num(attempts)} ${plural(attempts, { one: 'próba', few: 'próby', many: 'prób', other: 'próby' })}, ${num(joins)} ${plural(joins, { one: 'dołączenie', few: 'dołączenia', many: 'dołączeń', other: 'dołączenia' })}; ${profile}`,
       fromThisAddress: (attempts, joins) =>
@@ -386,12 +510,18 @@ export default {
         unknown: 'konto nieznanego typu',
         missing: 'brak konta na tym serwerze',
       },
+      outcomes: {
+        joined: 'Dołączono',
+        refused: (reason) => `Odrzucono: ${reason}`,
+      },
+      newAddress: 'Nowy adres',
       // One attempt. address may be null: the log gives none for some refusals.
       facts: {
         profile: 'Konto',
         attempts: 'Próby',
         joins: 'Dołączenia',
         refused: 'Odrzucone',
+        reasons: 'Powody odrzucenia',
         ended: 'Przerwane przy logowaniu',
         scans: 'Spoza gry Minecraft',
         names: 'Użyte nazwy',
@@ -399,6 +529,7 @@ export default {
         last: 'Ostatni raz',
         joinedFrom: 'Dołączenia z',
       },
+      reasonCount: (reason, n) => `${reason} (${num(n)})`,
       noName: 'Brak, tylko połączenia spoza gry Minecraft',
       ban: 'Zablokuj adres',
       confirmBan: (address, joined) =>
@@ -409,6 +540,11 @@ export default {
       bannedPlayers: 'Gracze',
       bannedAddresses: 'Adresy',
       bansEmpty: 'Brak blokad.',
+      banFacts: {
+        created: 'Zablokowano',
+        by: 'Zablokowane przez',
+        until: 'Do',
+      },
     },
 
     former: 'Byli gracze',
@@ -423,6 +559,24 @@ export default {
     progress: (done, total) => `${num(done)} / ${num(total)}`,
     percentDone: (percent) => `Ukończono ${num(percent)}%`,
     byChapter: 'Według rozdziałów',
+    records: 'Rekordy serwera',
+    recordsEmpty: 'Brak rekordów.',
+    works: 'Wspólne dzieła',
+    worksNote: 'Cele, do których przyczyniają się wszyscy gracze; przekroczenie progu jest ogłaszane na serwerze.',
+    worksScore: (score, next) => (next ? `${num(score)} / ${num(next)}` : `${num(score)}, wszystkie przekroczone`),
+    worksNoScore: 'Wynik nieznany, gdy serwer jest zatrzymany',
+    worksPassed: (thresholds) => `Przekroczone: ${thresholds}`,
+    worksAt: (threshold, when) => `${num(threshold)} (${when})`,
+    worksNone: 'Nie przekroczono jeszcze żadnego progu',
+    questFacts: {
+      quests: 'Zadania',
+      chapters: 'Rozdziały',
+    },
+    recordTypes: {
+      dimensions: 'Wymiary',
+      advancements: 'Postępy',
+      chapters: 'Rozdziały zadań',
+    },
   },
 
   console: {
@@ -454,10 +608,27 @@ export default {
 
   world: {
     title: 'Świat',
+    views: {
+      label: 'Widok',
+      backups: 'Kopie zapasowe',
+      rules: 'Zasady gry',
+      pregeneration: 'Pregeneracja',
+      new: 'Nowy świat',
+    },
+    groups: {
+      world: 'Świat',
+      game: 'Gra',
+      size: 'Rozmiar na dysku',
+    },
     backUpNow: 'Utwórz kopię zapasową teraz',
     backingUp: 'Tworzenie kopii zapasowej…',
     busy: 'Trwa tworzenie kopii zapasowej. Serwer nadal działa; zapisywanie świata jest wstrzymane do końca kopiowania.',
     failed: (problem) => `Ostatnia kopia zapasowa nie powiodła się: ${problem}`,
+    hours: (n) => `${num(n)}\u00a0h`,
+    settingsSaved: 'Zapisano ustawienia kopii zapasowych.',
+    confirmFewer: (n) =>
+      `Następna kopia zapasowa usunie ${plural(n, { one: `${num(n)} najstarszą kopię nieoznaczoną`, few: `${num(n)} najstarsze kopie nieoznaczone`, many: `${num(n)} najstarszych kopii nieoznaczonych`, other: `${num(n)} najstarszej kopii nieoznaczonej` })} do zachowania.`,
+    backupsEmpty: 'Brak kopii zapasowych.',
 
     // The world's facts, from its level.dat.
     seed: 'Ziarno',
@@ -467,14 +638,38 @@ export default {
     locked: 'zablokowany',
     hardcore: 'Hardcore',
     measuring: 'Trwa mierzenie rozmiaru',
+    otherDimensions: (n) =>
+      `${num(n)} ${plural(n, { one: 'inny wymiar', few: 'inne wymiary', many: 'innych wymiarów', other: 'innego wymiaru' })}`,
     noWorld: (folder) => `Nie ma jeszcze folderu świata o nazwie ${folder}. Serwer utworzy go przy następnym uruchomieniu.`,
     noLevel: (folder) => `Folder świata ${folder} nie ma czytelnego pliku level.dat.`,
 
     // Backups, by the world they hold.
-    columns: { made: 'Utworzono', world: 'Świat', by: 'Utworzył', size: 'Rozmiar', rule: 'Reguła', value: 'Wartość' },
+    columns: {
+      made: 'Utworzono',
+      world: 'Świat',
+      by: 'Utworzył',
+      size: 'Rozmiar',
+      kept: 'Zachowana',
+      actions: 'Akcje',
+      state: 'Stan',
+      progress: 'Postęp',
+      chunks: 'Chunki',
+      rate: 'Chunki/s',
+      left: 'Pozostały czas',
+      took: 'Czas trwania',
+      rule: 'Reguła',
+      value: 'Wartość',
+      default: 'Domyślnie',
+    },
     by: { dashboard: 'Panel', updater: 'Aktualizator' },
+    current: 'Ten świat',
     keep: 'Zachowaj',
     unkeep: 'Nie zachowuj',
+    delete: 'Usuń',
+    confirmDelete: (date, size) => `Usunąć kopię zapasową z ${date} (${size})? Nie da się jej odzyskać.`,
+    deleteRollback: 'Cofnięcie ostatniej aktualizacji paczki korzysta z tej kopii zapasowej. Bez niej tej aktualizacji nie da się już cofnąć.',
+    deleteButton: 'Usuń kopię zapasową',
+    restore: 'Przywróć',
     download: 'Pobierz',
     reasons: {
       seed: 'inne ziarno',
@@ -486,7 +681,21 @@ export default {
     noArchive: 'Brak kopii świata w tej kopii zapasowej aktualizacji',
     noWorldInside: 'Brak świata w środku',
     unreadable: (problem) => `Nieczytelna: ${problem}`,
-    fields: { version: 'Wersja', lastPlayed: 'Ostatnia gra', file: 'Plik' },
+    fields: {
+      name: 'Nazwa',
+      version: 'Wersja',
+      difficulty: 'Poziom trudności',
+      lastPlayed: 'Ostatnia gra',
+      total: 'Razem',
+      interval: 'Kopia zapasowa co',
+      keep: 'Liczba zachowywanych kopii',
+      next: 'Następna kopia zapasowa',
+      backupFolder: 'Folder kopii zapasowych',
+      updateFolder: 'Folder kopii zapasowych aktualizatora',
+      file: 'Plik',
+      rules: 'Zasady',
+      changed: 'Zmienione',
+    },
 
     // Restoring.
     restoreSteps:
@@ -495,6 +704,7 @@ export default {
     withSettings: 'Przywróć też server.properties, białą listę, operatorów, blokady i konta EasyAuth',
     settingsWarning:
       'Zastępują one bieżące: gracze dodani, usunięci lub zablokowani od czasu tej kopii wracają do ówczesnego stanu.',
+    restoreButton: 'Przywróć tę kopię zapasową',
 
     // The job under way.
     jobs: { restore: 'Przywracanie', newWorld: 'Nowy świat' },
@@ -514,11 +724,14 @@ export default {
       spawn: 'Ustawienie punktu odrodzenia',
       rules: 'Ustawienie reguł gry',
       save: 'Zapisanie świata',
+      identity: 'Odczytanie nowego świata',
       remove: 'Usunięcie świata próbnego',
     },
     skipped: { noWorld: 'brak bieżącego świata' },
     setAside: (folder) => `folder, który tam był, nazywa się teraz ${folder}`,
     jobDone: { restore: 'Przywrócono świat.', newWorld: 'Zachowano nowy świat.' },
+    jobBackup: 'Kopia zapasowa poprzedniego świata',
+    jobAside: 'Folder poprzedniego świata',
     keepWorld: 'Zachowaj ten świat',
     tryAnother: 'Spróbuj innego ziarna',
     anotherSeed: 'Ziarno, puste dla losowego',
@@ -551,14 +764,44 @@ export default {
 
     // Game rules.
     rulesEmpty: 'Brak reguł gry w level.dat.',
+    rulesStopped: 'Zasady gry można zmieniać, gdy serwer działa.',
+    findRule: 'Filtruj zasady gry',
+    noRule: (query) => `Żadna zasada gry nie zawiera „${query}”.`,
+    modRules: 'Mody',
+    ruleSet: (rule, value) => `Ustawiono ${rule} na ${value}.`,
+    reset: 'Przywróć domyślne',
+    resetRule: (rule) => `Przywróć domyślną wartość: ${rule}`,
   },
 
   health: {
     title: 'Kondycja',
+    facts: {
+      tps: 'Częstotliwość tików (TPS)',
+      tick: 'Czas tiku',
+      serverMemory: 'Pamięć serwera',
+      serverCpu: 'Użycie procesora przez serwer',
+      machineMemory: 'Pamięć maszyny',
+      machineCpu: 'Użycie procesora maszyny',
+    },
+    ofBudget: (tick, budget) => `${tick} z ${budget}`,
+    ofHeap: (used, heap) => `${used}, limit sterty ${heap}`,
+    ofCores: (share, cores) => `${share} z ${num(cores)} ${plural(cores, { one: 'rdzenia', other: 'rdzeni' })}`,
+    ofTotal: (free, total) => `${free} wolne z ${total}`,
     noTicks: 'Brak danych o tikach: panel odczytuje je poleceniem neoforge tps, które wymaga RCON.',
 
     dimensions: 'Czas tiku według wymiaru',
     dimensionsEmpty: 'Brak danych o tikach. Panel odczytuje je raz na minutę, gdy serwer działa.',
+    fromMod: (ago) => `Z CosmioCraft server tools (state.json, ${ago}).`,
+    fromRcon: 'Z neoforge tps przez RCON.',
+    modFiles: {
+      absent: 'Na tym serwerze nie ma plików CosmioCraft server tools.',
+      unreadable: 'Pliku state.json od CosmioCraft server tools nie da się odczytać albo ma nowszy format.',
+      stale: (ago) =>
+        `Plik state.json od CosmioCraft server tools zapisano ostatnio ${ago} i od tego czasu nie nadszedł żaden sygnał: serwer jest zatrzymany albo nie odpowiada.`,
+      paused: (ago) =>
+        `Plik state.json zapisano ostatnio ${ago}, ale sygnały nadal nadchodzą: zapisywanie jest wstrzymane, jak podczas tworzenia kopii zapasowej.`,
+      stopped: (when) => `CosmioCraft server tools odnotowało zatrzymanie: ${when}.`,
+    },
     overall: 'Wszystkie wymiary',
     columns: {
       dimension: 'Wymiar',
@@ -571,9 +814,21 @@ export default {
       source: 'Źródło',
       warnings: 'Ostrzeżenia',
       errors: 'Błędy',
+      chunks: 'Chunki',
+      entities: 'Byty',
+      players: 'Gracze',
     },
+    lagging: 'Opóźnienia według wymiarów',
+    laggingMark: 'Teraz z opóźnieniem',
+    laggingRow: (length, worst) => `przez ${length}; najdłuższy tik ${worst}`,
+    laggingNow: (worst) => `opóźnienie trwa; najdłuższy tik ${worst}`,
+    laggingMore: (n) => `Jeszcze ${num(n)} w ciągu ostatnich 24 godzin`,
 
     day: 'Ostatnie 24 godziny',
+    fellBehind: 'Opóźnienia',
+    longest: 'Najdłużej',
+    worstTick: 'Najdłuższy tik',
+    lastTime: 'Ostatnio',
     tickChart: 'Czas na tik, wszystkie wymiary',
     tickChartOf: (name) => `Czas na tik: ${name}`,
     since: (when) => `Zapisywane od: ${when}`,
@@ -607,6 +862,11 @@ export default {
 
   server: {
     title: 'Serwer',
+    views: {
+      label: 'Widok',
+      server: 'Serwer gry',
+      dashboard: 'Panel',
+    },
 
     listing: 'Lista serwerów',
     line: (n) => `Wiersz ${num(n)}`,
@@ -647,16 +907,24 @@ export default {
     certificate: 'Certyfikat panelu',
     plainHttp: 'Panel działa przez zwykły HTTP (--http): żaden certyfikat nie jest używany.',
     facts: {
+      names: 'Adresy tego serwera',
       valid: 'Ważny do',
       renewal: 'Odnowienie',
+      fingerprint: 'Odcisk SHA-256',
+      issuer: 'Wystawca',
     },
     ownFile: (file) => `Certyfikat właściciela z pliku ${file}`,
     ownPending: (file) => `Plik ${file} jest gotowy i zastąpi ten certyfikat przy następnym uruchomieniu panelu.`,
-    ownRenewal: 'Po stronie autora pliku; panel odczytuje go przy uruchomieniu.',
+    ownRenewal: 'Poza panelem; panel odczytuje plik przy uruchomieniu.',
     renews: (when) => `Automatyczne (następne: ${when}); wcześniej przy nowym adresie komputera`,
     renewFailed: (problem) => `Nie udało się wystawić nowego certyfikatu: ${problem}`,
+    download: 'Pobierz certyfikat',
+    device: 'Zainstalowany na urządzeniu jako zaufany certyfikat główny, pobrany plik sprawia, że przeglądarki tego urządzenia ufają panelowi.',
 
     history: 'Początek historii',
+    historyShown: 'Wyświetlana historia',
+    historyAll: 'Cała historia',
+    historyFrom: (when) => `Od ${when}`,
     startNow: 'Zacznij od teraz',
     confirmNow: 'Ukryć historię sprzed tej chwili? Żaden plik nie zostanie usunięty.',
     hide: 'Ukryj',
@@ -664,6 +932,17 @@ export default {
     showAll: 'Pokaż wszystko',
     historyScope:
       'Dotyczy wszystkiego, co strony odczytują z logów i pomiarów, oprócz prób połączenia w „Gracze”. Żaden plik nie jest usuwany: wcześniejszy początek znów pokazuje starszą historię.',
+    plan: 'Zaplanowane ponowne uruchomienie',
+    planAt: 'Uruchom ponownie o',
+    planLeft: 'Pozostały czas',
+    planButton: 'Zaplanuj',
+    planBegun: 'Trwa zaplanowane ponowne uruchomienie.',
+    unplan: 'Anuluj ponowne uruchomienie',
+    planWarnings: (titles, seconds) => { const chat = seconds > 0 ? `ostrzeżenie na czacie ${num(seconds)}\u00a0s wcześniej` : ''; if (titles) return `Gracze widzą napis 10, 5 i 1\u00a0min wcześniej${chat ? ` oraz ${chat}` : ''}.`; return chat ? `Gracze widzą ${chat}.` : 'Gracze nie dostają ostrzeżenia: WARN_SECONDS ma wartość 0.'; },
+    planRule: 'Od jednej minuty do siedmiu dni naprzód. Plan jest zapisany w control.json i pozostaje po ponownym uruchomieniu panelu.',
+    planTime: 'Wybierz czas późniejszy o co najmniej minutę.',
+    maintenance: 'Znacznik konserwacji',
+    maintenanceHint: 'Wysyłany w pingu stanu serwera: aplikacja CosmioCraft pokazuje, że trwa konserwacja serwera.',
 
     sessions: 'Zalogowane sesje',
     sessionsNone: 'Brak sesji.',
@@ -675,9 +954,15 @@ export default {
     confirmEndOthers: (n) =>
       `Zakończyć ${plural(n, { one: 'inną sesję', few: `${num(n)} inne sesje`, many: `${num(n)} innych sesji`, other: `${num(n)} innej sesji` })}?`,
     pack: 'Paczka',
+    packFacts: {
+      installed: 'Zainstalowana',
+      latest: 'Najnowsze wydanie',
+    },
     available: (version, ago) => `Dostępna jest wersja ${version}${ago ? `, wydana ${ago}` : ''}.`,
     updateHow: (command) =>
       `Zaktualizuj serwer poleceniem ${command}; potem gracze aktualizują paczkę w aplikacji CosmioCraft.`,
+    pending: (version) =>
+      `${version} jest pobrana i zostanie zainstalowana przy następnym uruchomieniu serwera, przed uruchomieniem gry.`,
     notes: 'Informacje o wydaniu',
     upToDate: 'Aktualna wersja.',
     checkFailed: (problem) => `Nie udało się sprawdzić aktualizacji: ${problem}`,
@@ -688,8 +973,9 @@ export default {
     io: (a) => a.detail,
     internal: (a) => `Błąd wewnętrzny: ${a.detail}`,
     interrupted: 'Przerwano.',
+    'world.interrupted': 'Przerwano.',
     'request.origin': 'Żądanie nie pochodzi ze strony panelu.',
-    'request.incomplete': 'Żądanie wymaga nazwy i akcji.',
+    'request.incomplete': 'Żądanie jest niekompletne.',
     'request.json': 'Żądanie musi być w formacie JSON.',
     'request.large': 'Żądanie jest za duże.',
     'request.route': (a) => `Nieznane żądanie: ${a.route}`,
@@ -716,7 +1002,7 @@ export default {
     'rcon.noAnswer': (a) => `RCON nie odpowiada: ${a.detail}`,
     'rcon.unknown': (a) => `RCON przestał odpowiadać po wysłaniu polecenia: ${a.detail}. Polecenie mogło zostać wykonane.`,
     'rcon.off': 'RCON jest wyłączony w pliku server.properties.',
-    'rcon.closed': 'RCON jest niedostępny: serwer jest zatrzymany lub jeszcze się uruchamia.',
+    'rcon.closed': 'RCON jest niedostępny: serwer jest zatrzymany, zatrzymuje się lub jeszcze się uruchamia.',
     'rcon.password': 'Serwer odrzucił hasło RCON z pliku server.properties.',
     'name.invalid': 'Nazwa w grze Minecraft ma od 3 do 16 znaków: liter, cyfr lub podkreśleń.',
     'account.missing': (a) =>
@@ -734,11 +1020,18 @@ export default {
     'address.alreadyBanned': (a) => `Adres ${a.address} jest już zablokowany.`,
     'address.notBanned': (a) => `Adres ${a.address} nie jest zablokowany.`,
     'server.stopped': 'Serwer nie działa.',
+    'server.starting': 'Serwer właśnie się uruchamia lub zatrzymuje.',
     'action.unknown': 'Nieznana akcja.',
     'file.write': (a) => `Nie udało się zapisać pliku ${a.file}: ${a.detail}`,
     'control.busy': 'Trwa już uruchamianie, zatrzymywanie lub ponowne uruchamianie.',
+    'plan.soon': 'Ponowne uruchomienie musi nastąpić co najmniej za minutę.',
+    'plan.far': 'Ponowne uruchomienie musi nastąpić najpóźniej za siedem dni.',
+    'hold.none': (a) => `Brak oczekującego logowania dla ${a.name}: już zatwierdzone albo starsze niż jeden dzień.`,
+    'hold.noMod': 'Na serwerze nie ma CosmioCraft server tools.',
+    'hold.oldMod': 'Na serwerze jest CosmioCraft server tools w wersji starszej niż 0.2.0, która zatwierdza oczekujące logowanie tylko po nazwie: /cosmiocraft approve <name> w grze lub w konsoli serwera.',
     'control.stopTimeout': 'Serwer nadal działał dziesięć minut po zatrzymaniu.',
     'update.running': 'Trwa aktualizacja serwera. Uruchamianie, zatrzymywanie, ponowne uruchamianie i kopie zapasowe czekają na jej zakończenie.',
+    'attention.gone': 'Tej pozycji nie ma już na liście.',
     'control.running': 'Serwer już działa.',
     'control.noStart':
       'Nie skonfigurowano sposobu uruchamiania tego serwera: brak usługi systemowej, a ustawienie START_COMMAND w pliku cosmiocraft/settings.conf jest puste.',
@@ -748,7 +1041,11 @@ export default {
       `systemd nie zezwolił na operację ${a.verb} usługi ${a.service}. Reguła polkit dodana przez instalator na to pozwala; szczegóły są w przewodniku po serwerze.`,
     'systemd.failed': (a) => `Polecenie systemctl ${a.verb} ${a.service} nie powiodło się: ${a.detail}`,
     'backup.busy': 'Tworzenie kopii zapasowej już trwa.',
+    'control.backup': 'Trwa tworzenie kopii zapasowej świata: uruchamianie, zatrzymywanie i ponowne uruchamianie czekają na jej zakończenie.',
+    'backup.control': 'Trwa uruchamianie, zatrzymywanie lub ponowne uruchamianie: kopia zapasowa czeka na jego zakończenie.',
     'backup.exists': 'Kopia zapasowa z tej minuty już istnieje.',
+    'backup.noSpace': (a) =>
+      `Za mało wolnego miejsca na kopię zapasową: potrzeba około ${a.need}, a wolne jest ${a.free}.`,
     'backup.notSaved': (a) => `Serwer nie potwierdził zapisu: ${a.detail}`,
     'backup.noWorld': (a) => `Brak folderu świata o nazwie ${a.name}.`,
     'world.busy': 'Na stronie „Świat” trwa przywracanie lub tworzenie nowego świata.',
@@ -784,5 +1081,7 @@ export default {
     'pregen.answer': (a) => `Odpowiedź Chunky: ${a.answer}`,
     'github.status': (a) => `Serwis GitHub zwrócił kod HTTP ${a.status}.`,
     'github.unreachable': 'Nie można połączyć się z serwisem GitHub.',
+    'backup.settings': (a) =>
+      `Odstęp wynosi od 0 do ${num(a.hours)} godzin, a liczba zachowywanych kopii od 1 do ${num(a.keep)}.`,
   },
 };
