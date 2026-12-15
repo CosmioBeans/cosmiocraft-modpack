@@ -1096,7 +1096,6 @@ export const ko: Translation = {
       ms: (ms) => `${ms}ms`,
       seconds: (seconds) => `${seconds}초`,
       gbOf: (used, max) => `${used}/${max}GB`,
-      none: '데이터 없음',
     },
     live: {
       waiting: '게임 로딩이 끝나면 게임의 수치가 표시됩니다.',

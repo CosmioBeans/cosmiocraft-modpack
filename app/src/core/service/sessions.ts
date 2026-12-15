@@ -2,8 +2,17 @@
 // game folder (game/sessions.ts and game/live.ts).
 import { checkGame, type SystemProbe } from '../game/running.ts';
 import { readLiveLines, type LiveFeed } from '../game/live.ts';
-import { readBreadcrumb, readSessionRecords, withEnds } from '../game/sessions.ts';
+import {
+  readBreadcrumb,
+  readSessionRecords,
+  shareableSession,
+  withEnds,
+} from '../game/sessions.ts';
+import { attempt } from './problems.ts';
+import type { ReportFiles } from './reports.ts';
+import type { Log } from '../log.ts';
 import { readInstalledPack } from '../pack/installed.ts';
+import { RequestError } from '../request-error.ts';
 import type { SettingsStore } from '../settings.ts';
 import type { Handlers } from '../../shared/ipc.ts';
 import { LIVE_WINDOW_S, type LiveLine, type Platform } from '../../shared/types.ts';
@@ -13,10 +22,15 @@ export interface SessionsParts {
   settings: SettingsStore;
   probe: SystemProbe;
   feed: LiveFeed;
+  reports: ReportFiles;
+  log: Log;
   now: () => number;
 }
 
-type SessionsHandlers = Pick<Handlers, 'sessions:list' | 'live:read' | 'live:stop'>;
+type SessionsHandlers = Pick<
+  Handlers,
+  'sessions:list' | 'sessions:save-report' | 'live:read' | 'live:stop'
+>;
 
 /** The recent sessions the page lists. The mod keeps 30. */
 export const SHOWN_SESSIONS = 10;
@@ -58,6 +72,19 @@ export function sessionsHandlers(parts: SessionsParts): SessionsHandlers {
       ]);
       return { state: 'ready', game, sessions: withEnds(records, breadcrumb, game !== 'closed') };
     },
+
+    'sessions:save-report': (id) =>
+      attempt(parts.log, 'Saving a game session', async () => {
+        const gameDir = await installedGameDir();
+        if (typeof id !== 'string' || gameDir === null) {
+          throw new RequestError(`Not a game session: ${JSON.stringify(id)}`);
+        }
+        const content = await shareableSession(gameDir, id);
+        if (content === null) throw new RequestError(`No game session ${JSON.stringify(id)}`);
+        const saved = await parts.reports.save(`cosmiocraft-${id}.json`, content);
+        parts.log.info(`Saved a game session as ${saved.fileName}`);
+        return saved;
+      }),
 
     'live:read': async () => {
       const gameDir = await installedGameDir();

@@ -112,6 +112,8 @@ import org.slf4j.Logger;
  * frames end                           this logs them
  * memory                               runs a full garbage collection and logs the memory still in use (what the
  *                                      game needs, as against what the collector has let it take)
+ * freeze sleep 800                     holds the render thread for 800 ms: asleep (sleep), at work (busy), or in full
+ *                                      garbage collections, one after another (gc)
  * keys                                 logs every key binding: its name, key, modifier and where it works
  * census 128                           logs how many mobs of each kind are within 128 blocks of the player, by
  *                                      category (open singleplayer world only)
@@ -215,6 +217,10 @@ public final class DevSteps {
                 Runtime runtime = Runtime.getRuntime();
                 LOGGER.info("DevSteps: memory after a full collection: {} of {} MB",
                         (runtime.totalMemory() - runtime.freeMemory()) >> 20, runtime.maxMemory() >> 20);
+                yield true;
+            }
+            case "freeze" -> {
+                freeze(step[1], Long.parseLong(step[2]));
                 yield true;
             }
             case "keys" -> {
@@ -350,6 +356,33 @@ public final class DevSteps {
             LOGGER.error("DevSteps: gave up on: {}; closing the game", String.join(" ", step));
             next = steps.size();
             minecraft.stop();
+        }
+    }
+
+    /** Holds the render thread, to see what the session recorder makes of it. */
+    private static void freeze(String how, long ms) {
+        long end = System.nanoTime() + ms * 1_000_000;
+        switch (how) {
+            case "sleep" -> {
+                try {
+                    Thread.sleep(ms);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+            }
+            case "gc" -> {
+                while (System.nanoTime() < end) {
+                    System.gc();
+                }
+            }
+            case "busy" -> {
+                double sum = 0;
+                while (System.nanoTime() < end) {
+                    sum += Math.sqrt(sum + 1);
+                }
+                LOGGER.info("DevSteps: busy until {}", sum);
+            }
+            default -> LOGGER.error("DevSteps: unknown freeze {}", how);
         }
     }
 

@@ -1215,7 +1215,6 @@ export const fr: Translation = {
       ms: (ms) => `${ms}\u00a0ms`,
       seconds: (seconds) => `${seconds}\u00a0s`,
       gbOf: (used, max) => `${used} sur ${max}\u00a0Go`,
-      none: 'aucune donnée',
     },
     live: {
       waiting: 'Les chiffres du jeu apparaissent une fois son chargement terminé.',

@@ -1035,7 +1035,6 @@ export const zhHans: Translation = {
       ms: (ms) => `${ms} ms`,
       seconds: (seconds) => `${seconds} 秒`,
       gbOf: (used, max) => `${used}/${max} GB`,
-      none: '无数据',
     },
     live: {
       waiting: '游戏加载完成后开始显示数据。',

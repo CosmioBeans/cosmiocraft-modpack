@@ -1,22 +1,27 @@
 // The Performance page: a check records the running game for a few minutes, then names the part that held the frame
 // rate back. The recording runs here, not in the page, so it goes on while the player looks at other pages or the
 // app sits behind the game. Finished checks are kept as files, the newest few of them.
-// A game with the pack's CosmioCraft mod sends its frame rate, render thread and Java heap every 2 s while the check
-// holds the live request (game/live.ts); the computer's reader (perf/sampler.ts) then gives only the graphics card,
-// which no file has, and the check goes on without it where it can't start. A game without the mod is read by the
-// computer's reader alone.
-import { access, mkdir, readdir, readFile, rm } from 'node:fs/promises';
+// A game with the pack's CosmioCraft mod sends its frame rate, freezes, render thread and Java heap every 2 s while the
+// check holds the live request (game/live.ts); the computer's reader (perf/sampler.ts) then gives the graphics card's
+// use, the memory read back from the disk and the processor's speed, and the check goes on without them where it can't
+// start. A game without the mod is read by the computer's reader alone.
+// The fixed test is a check of one minute that the mod runs in the game: the view turns at a set speed, so two results
+// from one place can be compared.
+import { mkdir, readdir, readFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { MemoryAccess } from './memory.ts';
 import { attempt } from './problems.ts';
+import type { ReportFiles } from './reports.ts';
 import { isObject, writeFileAtomic } from '../files.ts';
 import { readGraphicsLevel } from '../game/graphics.ts';
-import { readLiveLines, type LiveFeed } from '../game/live.ts';
+import { dropTestRequest, readLiveLines, requestTest, type LiveFeed } from '../game/live.ts';
 import { checkGame, findGamePid, type SystemProbe } from '../game/running.ts';
-import { readBreadcrumb } from '../game/sessions.ts';
+import { readBreadcrumb, readSession, shareableSession } from '../game/sessions.ts';
 import type { Log } from '../log.ts';
 import { readInstalledPack, readInstallerState } from '../pack/installed.ts';
+import { frameCap, lowFps, strongerCard } from '../perf/conditions.ts';
 import { judge } from '../perf/judge.ts';
+import { reportText } from '../perf/report.ts';
 import { openSampler, type PerfSystem, type Sampler } from '../perf/sampler.ts';
 import { RequestError } from '../request-error.ts';
 import type { SettingsStore } from '../settings.ts';
@@ -24,16 +29,19 @@ import type { Emit, Handlers } from '../../shared/ipc.ts';
 import {
   CHECK_INTERVAL_S,
   CHECK_LENGTHS,
+  type CheckConditions,
   type CheckProblem,
   type CheckReading,
   type CheckRecording,
   type CheckSummary,
-  type LiveLine,
+  type FixedTestResult,
+  type Freeze,
+  type GameSession,
   type GraphicsLevel,
+  type LiveLine,
   type PerformanceCheck,
   type PerformanceState,
   type Platform,
-  type SavedReport,
 } from '../../shared/types.ts';
 
 export interface PerformanceParts {
@@ -46,10 +54,8 @@ export interface PerformanceParts {
   feed: LiveFeed;
   /** Where finished checks are kept. */
   folder: string;
-  /** Where a report is saved: the desktop when there is one, else the downloads folder. */
-  reportFolders: { desktop: string | null; downloads: string };
+  reports: ReportFiles;
   computer: { totalMemoryBytes: number; cpuCores: number; system: string };
-  showItem: (path: string) => void;
   emit: Emit;
   log: Log;
   now: () => number;
@@ -79,11 +85,26 @@ const FIRST_LINE_WAIT_MS = 500;
 /** Readings in a row without a line, after which a check without the computer's reader asks whether the game runs. */
 const MISSED_LINES = 3;
 
+/** Looks at the fixed test's state after which the mod must have taken the request: it looks every 2 s. */
+const TEST_TAKEN_LOOKS = 6;
+/** Looks after which the fixed test is given up: the mod waits 2 minutes for the game's window, then runs 1. */
+const TEST_GIVEN_UP_LOOKS = 100;
+
 /** The game's figures from the mod, for a check of a game that has it. */
 interface ModFeed {
   gameDir: string;
+  /** The mod's session: the name of its file without ".json". */
+  session: string | null;
+  /** The mod knows the fixed test and sends the game's settings. */
+  knowsTest: boolean;
   /** Readings in a row that found no line. */
   missed: number;
+  /** The time of the newest line whose freezes and frames are counted below; the check's start at first. */
+  seen: number;
+  freezes: Freeze[];
+  /** Counted frames by how long they took: the upper edge of the bucket in ms, and how many. */
+  frames: Map<number, number>;
+  settings: GameSession['settings'] | null;
 }
 
 interface Recording {
@@ -91,24 +112,34 @@ interface Recording {
   /** The computer's reader; null when it couldn't start and the mod gives the figures alone. */
   sampler: Sampler | null;
   mod: ModFeed | null;
+  /** Looks at the game so far. The fixed test has no readings from the looks before it runs. */
+  looks: number;
   readings: CheckReading[];
+  /** For the fixed test: the state an earlier test left in the mod's lines, and the result once there is one. */
+  test: { before: TestState; result: FixedTestResult | null } | null;
   context: {
     packVersion: string | null;
     graphicsLevel: GraphicsLevel | null;
     shaders: boolean;
     memory: Awaited<ReturnType<MemoryAccess['info']>>;
+    /** The computer's graphics cards. */
+    cards: string[];
+    onBattery: boolean | null;
   };
   timer: ReturnType<typeof setTimeout> | null;
   /** True once the recording is being turned into a result. */
   ending: boolean;
 }
 
+/** A session as its file has it: how it ended isn't known while it runs. */
+type SessionFacts = Omit<GameSession, 'end' | 'stoppedAt'> | null;
+type TestState = NonNullable<LiveLine['test']>['state'] | null;
+
 export function performanceHandlers(parts: PerformanceParts): PerformanceHandlers {
   const { settings, log } = parts;
   let recording: Recording | null = null;
   let finished: string | null = null;
   let problem: CheckProblem | null = null;
-  let lastReport: string | null = null;
 
   function isRecording(): boolean {
     return recording !== null;
@@ -160,6 +191,7 @@ export function performanceHandlers(parts: PerformanceParts): PerformanceHandler
         limit: check.result.limit,
         graphicsLevel: check.graphicsLevel,
         gameMemoryGb: check.gameMemoryGb,
+        test: check.test ?? null,
       }));
   }
 
@@ -185,7 +217,7 @@ export function performanceHandlers(parts: PerformanceParts): PerformanceHandler
   }
 
   function schedule(rec: Recording): void {
-    const next = rec.view.startedAt + (rec.readings.length + 1) * INTERVAL_MS;
+    const next = rec.view.startedAt + (rec.looks + 1) * INTERVAL_MS;
     rec.timer = setTimeout(() => void tick(rec), Math.max(0, next - parts.now()));
   }
 
@@ -200,23 +232,37 @@ export function performanceHandlers(parts: PerformanceParts): PerformanceHandler
     const mod = rec.mod;
     // A hold renews the request if something removed it meanwhile.
     await parts.feed.hold(HOLDER, mod.gameDir, Number.POSITIVE_INFINITY);
-    const line = lineFor(await readLiveLines(mod.gameDir), rec.view.startedAt, rec.readings.length);
+    const lines = await readLiveLines(mod.gameDir);
+    if (rec.view.test !== null) followTest(rec, lines);
+    if (rec.view.test !== 'waiting') addLines(mod, lines);
+    const line = lineFor(lines, rec.view.startedAt, rec.looks);
     mod.missed = line === null ? mod.missed + 1 : 0;
     if (rec.sampler === null && mod.missed >= MISSED_LINES) {
       const game = await checkGame(parts.platform, mod.gameDir, parts.probe).catch(() => null);
       if (game?.state === 'closed') return null;
     }
     const { total, available } = parts.perf.memory();
-    const counted = line !== null && line.notCounted === null;
-    const heap = line?.heapUsedMb ?? null;
     return {
-      thread: line?.cpuRenderThread ?? null,
-      graphics: system?.graphics ?? null,
-      gameMemory: heap === null ? null : heap * MB,
+      ...modReading(line, system?.graphics ?? null),
       computerMemory: system?.computerMemory ?? total - available,
-      fps: counted ? line.fps : null,
-      slowestMs: counted ? line.msLongest : null,
+      paging: system?.paging ?? null,
+      clock: system?.clock ?? null,
     };
+  }
+
+  /** Follows the mod's fixed test: from waiting to running, and to its result or why it has none. */
+  function followTest(rec: Recording, lines: readonly LiveLine[]): void {
+    const { test, view } = rec;
+    const newest = lines.at(-1);
+    if (test === null || newest === undefined) return;
+    const now = newest.test?.state ?? null;
+    if (now === 'running') view.test = 'running';
+    // An earlier test's end stays in the lines until the mod has taken this request.
+    const own = view.test === 'running' || now !== test.before || rec.looks >= TEST_TAKEN_LOOKS;
+    if (now === 'done' && own) test.result = newest.test?.result ?? null;
+    if (now === 'stopped' && own) problem = 'test-stopped';
+    else if (now === null && rec.looks >= TEST_TAKEN_LOOKS) problem = 'test-needs-mod';
+    else if (rec.looks >= TEST_GIVEN_UP_LOOKS) problem = 'test-stopped';
   }
 
   async function tick(rec: Recording): Promise<void> {
@@ -234,10 +280,15 @@ export function performanceHandlers(parts: PerformanceParts): PerformanceHandler
       await finish(rec, true);
       return;
     }
-    rec.readings.push(reading);
+    rec.looks++;
     rec.view.now = reading;
+    if (rec.test !== null && (problem !== null || rec.test.result !== null)) {
+      await finish(rec, false);
+      return;
+    }
+    if (rec.view.test !== 'waiting') rec.readings.push(reading);
     rec.view.elapsed = rec.readings.length * CHECK_INTERVAL_S;
-    if (rec.view.elapsed >= rec.view.length * 60) {
+    if (rec.view.length !== 'fixed' && rec.view.elapsed >= rec.view.length * 60) {
       await finish(rec, false);
       return;
     }
@@ -250,13 +301,39 @@ export function performanceHandlers(parts: PerformanceParts): PerformanceHandler
     rec.ending = true;
     if (rec.timer !== null) clearTimeout(rec.timer);
     rec.sampler?.close();
-    if (rec.mod !== null) await parts.feed.letGo(HOLDER);
-    const { context } = rec;
+    const { context, mod } = rec;
+    if (mod !== null) {
+      if (rec.view.test === 'waiting') {
+        await dropTestRequest(mod.gameDir).catch((error: unknown) => {
+          log.warn("The fixed test's request couldn't be removed", error);
+        });
+      }
+      await parts.feed.letGo(HOLDER);
+    }
+    // A fixed test that didn't run to its end has nothing to compare; followTest may have said why.
+    if (rec.test !== null && rec.test.result === null) {
+      problem ??= endedEarly ? 'test-stopped' : 'too-short';
+      recording = null;
+      await tell();
+      return;
+    }
+    const session =
+      typeof mod?.session === 'string'
+        ? ((await readSession(mod.gameDir, mod.session))?.session ?? null)
+        : null;
+    const conditions = conditionsOf(rec, session);
     const result = judge({
       readings: rec.readings,
       computerMemoryBytes: parts.computer.totalMemoryBytes,
       graphicsLevel: context.graphicsLevel,
       memory: context.memory,
+      cap: conditions.cap,
+      freezes: mod?.freezes ?? [],
+      fixedTest: rec.test !== null,
+      low1:
+        mod === null
+          ? null
+          : lowFps(mod.frames, Math.max(0, ...rec.readings.map((r) => r.slowestMs ?? 0)) || null),
     });
     if (result === null) {
       problem = 'too-short';
@@ -276,6 +353,10 @@ export function performanceHandlers(parts: PerformanceParts): PerformanceHandler
         readings: rec.readings,
         result,
         source: rec.view.source,
+        conditions,
+        ...(mod?.knowsTest === true ? { freezes: mod.freezes } : {}),
+        test: rec.test?.result ?? null,
+        session: mod?.session ?? null,
       };
       try {
         await saveCheck(check);
@@ -290,6 +371,27 @@ export function performanceHandlers(parts: PerformanceParts): PerformanceHandler
     await tell();
   }
 
+  /** What the game and the computer were in the check, from the mod's lines and session file and the computer. */
+  function conditionsOf(rec: Recording, session: SessionFacts): CheckConditions {
+    const { context, mod, sampler } = rec;
+    const settings = mod?.settings ?? null;
+    const card = session?.graphicsCard ?? null;
+    return {
+      renderDistance: settings?.renderDistance ?? null,
+      simulationDistance: settings?.simulationDistance ?? null,
+      // The fixed test lifts the limit and vertical sync.
+      cap: rec.test === null ? frameCap(settings) : null,
+      capKnown: settings !== null,
+      shaders: session?.extras.shaders ?? null,
+      distantHorizons: session?.extras.distantHorizons ?? null,
+      graphicsCard: card,
+      graphicsDriver: session?.graphicsDriver ?? null,
+      strongerCard: strongerCard(card, context.cards),
+      onBattery: context.onBattery === true || parts.perf.onBattery(),
+      graphicsMissing: sampler === null ? 'failed' : sampler.graphicsMissing(),
+    };
+  }
+
   /**
    * The mod's feed when the running game has the mod: its breadcrumb says it runs, and a line comes once the check
    * asks for them. Without a line in a few seconds, the computer's reader does it all.
@@ -301,7 +403,18 @@ export function performanceHandlers(parts: PerformanceParts): PerformanceHandler
     await parts.feed.hold(HOLDER, gameDir, Number.POSITIVE_INFINITY);
     for (let attempt = 0; attempt < FIRST_LINE_TRIES; attempt++) {
       const last = (await readLiveLines(gameDir)).at(-1);
-      if (last !== undefined && last.at >= asked - FRESH_LINE_MS) return { gameDir, missed: 0 };
+      if (last !== undefined && last.at >= asked - FRESH_LINE_MS) {
+        return {
+          gameDir,
+          session: crumb.session?.replace(/\.json$/, '') ?? null,
+          knowsTest: last.settings !== null,
+          missed: 0,
+          seen: 0,
+          freezes: [],
+          frames: new Map(),
+          settings: last.settings,
+        };
+      }
       await parts.probe.wait(FIRST_LINE_WAIT_MS);
     }
     log.info("The game's mod sent no figures; the performance check reads the computer alone");
@@ -309,26 +422,12 @@ export function performanceHandlers(parts: PerformanceParts): PerformanceHandler
     return null;
   }
 
-  async function reportFolder(): Promise<{ path: string; folder: SavedReport['folder'] }> {
-    const { desktop, downloads } = parts.reportFolders;
-    if (desktop !== null) {
-      try {
-        await access(desktop);
-        return { path: desktop, folder: 'desktop' };
-      } catch {
-        // No desktop folder, as on some Linux systems.
-      }
-    }
-    await mkdir(downloads, { recursive: true });
-    return { path: downloads, folder: 'downloads' };
-  }
-
   return {
     'performance:get': state,
 
-    'performance:start': async (length) => {
-      if (!CHECK_LENGTHS.includes(length)) {
-        throw new RequestError(`Not a check length: ${JSON.stringify(length)}`);
+    'performance:start': async (kind) => {
+      if (kind !== 'fixed' && !CHECK_LENGTHS.includes(kind)) {
+        throw new RequestError(`Not a kind of check: ${JSON.stringify(kind)}`);
       }
       if (recording !== null) return { ok: false, problem: 'busy' };
       const gameDir = await installedGameDir();
@@ -337,6 +436,12 @@ export function performanceHandlers(parts: PerformanceParts): PerformanceHandler
       if (running?.state === 'closed') return { ok: false, problem: 'game-not-running' };
 
       const mod = await findMod(gameDir);
+      if (kind === 'fixed' && mod?.knowsTest !== true) {
+        if (mod !== null) await parts.feed.letGo(HOLDER);
+        problem = 'test-needs-mod';
+        await tell();
+        return { ok: false, problem };
+      }
       const pid = await findGamePid(parts.platform, gameDir, parts.probe).catch(() => null);
       const opened = await openSampler(parts.perf, pid).catch((error: unknown) => {
         log.warn("The performance check couldn't start reading the game", error);
@@ -354,14 +459,19 @@ export function performanceHandlers(parts: PerformanceParts): PerformanceHandler
         sampler?.close();
         return { ok: false, problem: 'busy' };
       }
-      const [installed, graphicsLevel, memory] = await Promise.all([
+      const [installed, graphicsLevel, memory, cards] = await Promise.all([
         readInstallerState(gameDir),
         readGraphicsLevel(gameDir).catch(() => null),
         parts.memory.info(),
+        sampler?.cards().catch((): string[] => []) ?? [],
       ]);
+      const before =
+        mod === null ? null : ((await readLiveLines(mod.gameDir)).at(-1)?.test ?? null);
+      if (kind === 'fixed' && mod !== null) await requestTest(mod.gameDir);
       const rec: Recording = {
         view: {
-          length,
+          length: kind,
+          test: kind === 'fixed' ? 'waiting' : null,
           startedAt: parts.now(),
           elapsed: 0,
           now: null,
@@ -371,20 +481,27 @@ export function performanceHandlers(parts: PerformanceParts): PerformanceHandler
         },
         sampler,
         mod,
+        looks: 0,
         readings: [],
+        test: kind === 'fixed' ? { before: before?.state ?? null, result: null } : null,
         context: {
           packVersion: installed?.version ?? null,
           graphicsLevel,
           shaders: installed?.extras?.some((slug) => slug.toLowerCase() === 'iris') === true,
           memory,
+          cards,
+          onBattery: parts.perf.onBattery(),
         },
         timer: null,
         ending: false,
       };
+      if (mod !== null) mod.seen = rec.view.startedAt;
       recording = rec;
       finished = null;
       problem = null;
-      log.info(`Performance check started: ${String(length)} minutes, ${rec.view.source} figures`);
+      log.info(
+        `Performance check started: ${kind === 'fixed' ? 'fixed test' : `${String(kind)} minutes`}, ${rec.view.source} figures`,
+      );
       schedule(rec);
       await tell();
       return { ok: true };
@@ -415,17 +532,24 @@ export function performanceHandlers(parts: PerformanceParts): PerformanceHandler
         }
         const check = await loadCheck(id);
         if (check === null) throw new RequestError(`No check ${id}`);
-        const { path, folder } = await reportFolder();
-        const fileName = `cosmiocraft-performance-${check.id}.txt`;
-        const file = join(path, fileName);
-        await writeFileAtomic(file, reportText(check, parts.computer.system));
-        lastReport = file;
-        log.info(`Saved a performance report as ${fileName}`);
-        return { fileName, folder };
+        const gameDir = await installedGameDir();
+        const saved = await parts.reports.save(
+          `cosmiocraft-performance-${check.id}.txt`,
+          reportText({
+            check,
+            system: parts.computer.system,
+            session:
+              gameDir === null || check.session === null || check.session === undefined
+                ? null
+                : await shareableSession(gameDir, check.session),
+          }),
+        );
+        log.info(`Saved a performance report as ${saved.fileName}`);
+        return saved;
       }),
 
     'performance:show-report': () => {
-      if (lastReport !== null) parts.showItem(lastReport);
+      parts.reports.show();
       return Promise.resolve(undefined);
     },
   };
@@ -452,6 +576,55 @@ export function lineFor(
   return null;
 }
 
+/**
+ * What one line of the mod says about a reading's 2 s. Where the computer doesn't give the graphics card's use, the
+ * line's lag does: a card that ends a frame about a frame later than the game sent it has no time to spare.
+ */
+function modReading(
+  line: LiveLine | null,
+  graphics: number | null,
+): Omit<CheckReading, 'computerMemory'> {
+  const counted = line !== null && line.notCounted === null;
+  const fps = counted ? line.fps : null;
+  const lag = line?.graphicsLagMs ?? null;
+  const estimate =
+    graphics === null && lag !== null && fps !== null ? Math.min(100, (lag * fps) / 10) : null;
+  const bytes = (mb: number | null | undefined) =>
+    mb === null || mb === undefined ? null : mb * MB;
+  const videoMemory = line?.videoMemoryMb ?? null;
+  const videoMemoryFree = line?.videoMemoryFreeMb ?? null;
+  return {
+    thread: line?.cpuRenderThread ?? null,
+    graphics: graphics ?? estimate,
+    ...(estimate === null ? {} : { graphicsEstimated: true }),
+    gameMemory: bytes(line?.heapUsedMb),
+    fps,
+    slowestMs: counted ? line.msLongest : null,
+    notCounted: line?.notCounted ?? null,
+    gcMs: line?.gcMs ?? null,
+    processor: line?.cpuComputer ?? null,
+    videoMemory:
+      videoMemory === null || videoMemoryFree === null
+        ? null
+        : bytes(videoMemory - videoMemoryFree),
+    serverTickMs: line?.serverTickMs ?? null,
+  };
+}
+
+/** Adds the freezes, frames and settings of the lines that came since the last look. */
+function addLines(mod: ModFeed, lines: readonly LiveLine[]): void {
+  for (const line of lines) {
+    if (line.at <= mod.seen) continue;
+    mod.seen = line.at;
+    mod.freezes.push(...line.freezes);
+    if (line.settings !== null) mod.settings = line.settings;
+    for (const [edge, frames] of line.buckets) {
+      const key = edge ?? Number.POSITIVE_INFINITY;
+      mod.frames.set(key, (mod.frames.get(key) ?? 0) + frames);
+    }
+  }
+}
+
 /** The start time in the computer's own time, as 20261208-164702. */
 export function checkId(startedAt: number): string {
   const d = new Date(startedAt);
@@ -473,65 +646,4 @@ function isCheck(value: unknown): value is PerformanceCheck {
     isObject(value.result) &&
     typeof value.result.limit === 'string'
   );
-}
-
-/** A plain text report for whoever runs the server: the result, then every reading as comma-separated values. */
-export function reportText(check: PerformanceCheck, system: string): string {
-  const GB = 1024 ** 3;
-  const MB = 1024 ** 2;
-  const at = (ms: number) => new Date(ms).toLocaleString('sv-SE');
-  const percent = (v: number) => `${String(Math.round(v))}%`;
-  const gb = (v: number) => `${(v / GB).toFixed(1)} GB`;
-  const r = check.result;
-  const mod = check.source === 'mod';
-  const whole = (v: number | null | undefined) =>
-    v === null || v === undefined ? '' : v.toFixed(0);
-  const line = (
-    name: string,
-    s: { average: number; peak: number } | null,
-    show: (v: number) => string,
-  ) =>
-    `${name}: ${s === null ? 'not read on this computer' : `average ${show(s.average)}, peak ${show(s.peak)}`}`;
-  const lines = [
-    'CosmioCraft performance check',
-    '',
-    `Started: ${at(check.startedAt)} (the computer's own time)`,
-    `Ended: ${at(check.endedAt)}${check.endedEarly ? ', before the chosen length' : ''}`,
-    `Chosen length: ${String(check.length)} minutes, one reading every ${String(CHECK_INTERVAL_S)} seconds`,
-    `Pack: ${check.packVersion ?? 'unknown'}`,
-    `Graphics level: ${check.graphicsLevel ?? "the player's own settings"}`,
-    `Iris shaders installed: ${check.shaders ? 'yes' : 'no'}`,
-    `Game memory: ${check.gameMemoryGb === null ? 'set in the launcher' : `${String(check.gameMemoryGb)} GB`}`,
-    `Computer: ${system}, ${gb(check.computerMemoryBytes)} memory, ${String(check.cpuCores)} processor threads`,
-    mod
-      ? "Game figures: the pack's CosmioCraft mod (frame rate, render thread, Java heap); graphics card and computer memory from the computer"
-      : 'Game figures: the computer (busiest game thread, game process memory); no frame rate',
-    '',
-    `Limit: ${r.limit}${r.limit === 'none' ? '' : ` (${percent(r.share * 100)} of the check)`}`,
-    ...(r.frames === null || r.frames === undefined
-      ? []
-      : [
-          `Frame rate: average ${whole(r.frames.average)} FPS, lowest 2-second reading ${whole(r.frames.lowest)} FPS`,
-        ]),
-    line(mod ? 'Render thread' : 'Busiest game thread', r.thread, percent),
-    line('Graphics card', r.graphics, percent),
-    line(mod ? 'Java heap in use' : 'Game memory in use', r.gameMemory, gb),
-    line('Computer memory in use', r.computerMemory, gb),
-    '',
-    mod
-      ? 'second,render_thread_percent,graphics_percent,java_heap_mb,computer_memory_mb,fps,slowest_frame_ms'
-      : 'second,busiest_thread_percent,graphics_percent,game_memory_mb,computer_memory_mb',
-    ...check.readings.map((reading, i) =>
-      [
-        String((i + 1) * CHECK_INTERVAL_S),
-        whole(reading.thread),
-        whole(reading.graphics),
-        reading.gameMemory === null ? '' : (reading.gameMemory / MB).toFixed(0),
-        (reading.computerMemory / MB).toFixed(0),
-        ...(mod ? [whole(reading.fps), whole(reading.slowestMs)] : []),
-      ].join(','),
-    ),
-    '',
-  ];
-  return lines.join('\n');
 }

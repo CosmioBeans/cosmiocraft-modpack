@@ -42,6 +42,7 @@ export function quietPerf(overrides: Partial<PerfSystem> = {}): PerfSystem {
     converse: () => ({ ask: () => Promise.resolve(null), close: () => undefined }),
     writeScript: nothing,
     memory: () => ({ total: 16 * 1024 ** 3, available: 8 * 1024 ** 3 }),
+    onBattery: () => null,
     clock: () => Date.now(),
     systemRoot: 'C:\\Windows',
     ...overrides,

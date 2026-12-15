@@ -26,6 +26,11 @@ public final class SessionData {
     public String javaVersion = "";
     public int processors;
     public String operatingSystem = "";
+    /** The computer's memory in MB; -1 when Java can't say. */
+    public double computerMemoryMb = -1;
+    /** The graphics card and driver as OpenGL names them; null until the title screen. */
+    public String graphicsCard;
+    public String graphicsDriver;
     /** JVM start to the first title screen, in milliseconds; -1 until then. */
     public long startupMs = -1;
     public boolean iris;
@@ -35,8 +40,11 @@ public final class SessionData {
     /** A few of the game's settings that change frame rates, as option name to value. */
     public final Map<String, Object> settings = new LinkedHashMap<>();
     public final FrameHistogram frames = new FrameHistogram();
+    public final Freeze.Log freezes = new Freeze.Log();
     public final ResourceStats resources = new ResourceStats();
     public final List<WorldVisit> worlds = new ArrayList<>();
+    /** The fixed tests run to their end. */
+    public final List<TestResult> tests = new ArrayList<>();
     /** "clean exit" once the game closed normally; null while it runs. */
     public String ended;
     /** The breadcrumb the session before this one left, when that session did not end with a clean exit. */
@@ -140,5 +148,24 @@ public final class SessionData {
      */
     public record ResourceSample(double heapUsedMb, double heapCommittedMb, double heapMaxMb, long gcCount, long gcMs,
             double processCpuPercent, double renderThreadCpuPercent) {
+    }
+
+    /** What one fixed test measured, and where: results compare only from the same place with the same view. */
+    public record TestResult(ZonedDateTime time, int seconds, FrameHistogram frames, String dimension, int x, int y, int z,
+            int renderDistance, int width, int height, Boolean shaders) {
+    }
+
+    /**
+     * What only a live line has: the computer and the graphics card now. Every figure is -1 when unknown.
+     *
+     * @param memoryFreeMb       the computer's memory that programs can still get
+     * @param processMemoryMb    the memory the whole game has asked the system for
+     * @param computerCpuPercent all programs' share of all processors
+     * @param graphicsLagMs      how far the graphics card trailed the game
+     * @param videoMemoryMb      the graphics card's own memory
+     * @param videoMemoryFreeMb  what is free of it
+     */
+    public record LiveSample(double memoryFreeMb, double memoryTotalMb, double processMemoryMb, double computerCpuPercent,
+            double graphicsLagMs, double videoMemoryMb, double videoMemoryFreeMb) {
     }
 }

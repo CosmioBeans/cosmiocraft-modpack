@@ -1,10 +1,8 @@
 // The Help page: what happened to the last game, and a problem report for whoever runs the server.
-import { access, mkdir } from 'node:fs/promises';
-import { join } from 'node:path';
 import type { MemoryAccess } from './memory.ts';
 import { attempt } from './problems.ts';
+import { createReportFiles, type ReportFolders } from './reports.ts';
 import { writeZip } from '../archive/zip.ts';
-import { writeFileAtomic } from '../files.ts';
 import type { UserDirs } from '../game/folders.ts';
 import type { CrashRule } from '../help/crash-rules.ts';
 import { lastGame } from '../help/crashes.ts';
@@ -15,7 +13,7 @@ import type { Log } from '../log.ts';
 import { readInstalledPack } from '../pack/installed.ts';
 import type { SettingsStore } from '../settings.ts';
 import type { Handlers } from '../../shared/ipc.ts';
-import type { AppInfo, SavedReport } from '../../shared/types.ts';
+import type { AppInfo } from '../../shared/types.ts';
 
 export interface HelpParts {
   appInfo: AppInfo;
@@ -25,8 +23,7 @@ export interface HelpParts {
   log: Log;
   /** The app's own logs, which go into the report. */
   logFolder: string;
-  /** Where a report is saved: the desktop when there is one, else the downloads folder. */
-  reportFolders: { desktop: string | null; downloads: string };
+  reportFolders: ReportFolders;
   computer: { totalMemoryBytes: number; system: string };
   /** Shows a file in the computer's file manager. */
   showItem: (path: string) => void;
@@ -42,27 +39,13 @@ const KEPT_SESSIONS = 30;
 
 export function helpHandlers(parts: HelpParts): HelpHandlers {
   const { settings, log } = parts;
-  let lastReport: string | null = null;
+  const reports = createReportFiles({ folders: parts.reportFolders, showItem: parts.showItem });
 
   /** The game folder, when the pack is installed in it. */
   async function installedGameDir(): Promise<string | null> {
     const { gameDir } = settings.current;
     if (gameDir === null) return null;
     return (await readInstalledPack(gameDir)) === null ? null : gameDir;
-  }
-
-  async function reportFolder(): Promise<{ path: string; folder: SavedReport['folder'] }> {
-    const { desktop, downloads } = parts.reportFolders;
-    if (desktop !== null) {
-      try {
-        await access(desktop);
-        return { path: desktop, folder: 'desktop' };
-      } catch {
-        // No desktop folder, as on some Linux systems.
-      }
-    }
-    await mkdir(downloads, { recursive: true });
-    return { path: downloads, folder: 'downloads' };
   }
 
   return {
@@ -101,31 +84,14 @@ export function helpHandlers(parts: HelpParts): HelpHandlers {
             gameMemoryMB: memory.gameGb === null ? null : memory.gameGb * 1024,
           },
         });
-        const { path, folder } = await reportFolder();
-        const fileName = await freeName(path, reportFileName(now));
-        const file = join(path, fileName);
-        await writeFileAtomic(file, writeZip(files));
-        lastReport = file;
-        log.info(`Saved a problem report as ${fileName}`);
-        return { fileName, folder };
+        const saved = await reports.save(reportFileName(now), writeZip(files), { keepOlder: true });
+        log.info(`Saved a problem report as ${saved.fileName}`);
+        return saved;
       }),
 
     'help:show-report': () => {
-      if (lastReport !== null) parts.showItem(lastReport);
+      reports.show();
       return Promise.resolve(undefined);
     },
   };
-}
-
-/** The name, or "name (2).zip" and so on when a report of that day is already there. */
-async function freeName(folder: string, name: string): Promise<string> {
-  const dot = name.lastIndexOf('.');
-  for (let n = 1; ; n++) {
-    const candidate = n === 1 ? name : `${name.slice(0, dot)} (${String(n)})${name.slice(dot)}`;
-    try {
-      await access(join(folder, candidate));
-    } catch {
-      return candidate;
-    }
-  }
 }

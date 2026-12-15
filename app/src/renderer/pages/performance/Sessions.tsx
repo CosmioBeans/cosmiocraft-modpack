@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { LiveView } from './Live.tsx';
 import styles from './Performance.module.css';
-import { getSessions } from '../../api.ts';
-import { TextButton } from '../../design/Button.tsx';
+import { SaveReport } from './SaveReport.tsx';
+import { getSessions, saveSessionReport } from '../../api.ts';
+import { Button } from '../../design/Button.tsx';
 import { Panel } from '../../design/Panel.tsx';
 import { Status } from '../../design/Status.tsx';
 import { decimal, gbNumber } from '../../format.ts';
@@ -38,7 +39,9 @@ export function SessionsView() {
           <>
             <Status tone="danger">{t.performance.sessions.failed}</Status>
             <div>
-              <TextButton onClick={reload}>{t.performance.tryAgain}</TextButton>
+              <Button size="small" onClick={reload}>
+                {t.performance.tryAgain}
+              </Button>
             </div>
           </>
         ) : (
@@ -70,10 +73,14 @@ function SessionList({ sessions }: { sessions: GameSession[] }) {
   const t = useTexts();
   const [now] = useState(() => Date.now());
   const s = t.performance.sessions;
+  const newest = sessions[0];
   return (
     <Panel
       title={s.title}
       count={sessions.length === 0 ? undefined : sessions.length}
+      tools={
+        newest && <SaveReport label={s.saveNewest} save={() => saveSessionReport(newest.id)} />
+      }
       size="grow"
       flush
     >
@@ -89,6 +96,7 @@ function SessionList({ sessions }: { sessions: GameSession[] }) {
                 <th scope="col">{s.columns.fps}</th>
                 <th scope="col">{s.columns.low}</th>
                 <th scope="col">{s.columns.slowest}</th>
+                <th scope="col">{s.columns.freezes}</th>
                 <th scope="col">{s.columns.memory}</th>
                 <th scope="col">{s.columns.join}</th>
                 <th scope="col">{s.columns.tick}</th>
@@ -142,7 +150,14 @@ function SessionRow({ session, now }: { session: GameSession; now: number }) {
       <Figure
         name={s.columns.slowest}
         value={counted?.msLongest ?? null}
-        show={(v) => s.ms(String(Math.round(v)))}
+        show={(v) =>
+          v < 1000 ? s.ms(String(Math.round(v))) : s.seconds(decimal(t.locale, v / 1000))
+        }
+      />
+      <Figure
+        name={s.columns.freezes}
+        value={session.freezes}
+        show={(freezes) => s.freezes(freezes.count, decimal(t.locale, freezes.seconds))}
       />
       <Figure
         name={s.columns.memory}
@@ -168,22 +183,21 @@ function SessionRow({ session, now }: { session: GameSession; now: number }) {
 }
 
 /**
- * A figure in its column, or "none" when the session has none. `name` is the column's, which a narrow list shows
+ * A figure in its column, or "-" when the session has none. `name` is the column's, which a narrow list shows
  * beside the figure instead of the head row.
  */
-function Figure({
+function Figure<T>({
   name,
   value,
   show,
 }: {
   name: string;
-  value: number | null;
-  show: (value: number) => string;
+  value: T | null;
+  show: (value: T) => string;
 }) {
-  const t = useTexts();
   return value === null ? (
     <td className={styles.sessionNone} data-name={name}>
-      {t.performance.sessions.none}
+      -
     </td>
   ) : (
     <td className={styles.sessionFigure} data-name={name}>

@@ -32,6 +32,7 @@ public final class SessionFiles {
     public static final String BREADCRUMB = "breadcrumb.json";
     public static final String LIVE_REQUEST = "live.request";
     public static final String LIVE = "live.jsonl";
+    public static final String TEST_REQUEST = "test.request";
     /** live.jsonl starts again once it is this long, so a forgotten request can't fill the disk. */
     public static final long LIVE_MAX_BYTES = 1024 * 1024;
     private static final Pattern SESSION_FILE = Pattern.compile("session-\\d{8}-\\d{6}(-\\d+)?\\.json");
@@ -128,6 +129,11 @@ public final class SessionFiles {
 
     public boolean liveRequested() {
         return Files.exists(folder.resolve(LIVE_REQUEST));
+    }
+
+    /** Whether the app asks for a fixed test. The request is taken: one file starts one test. */
+    public boolean takeTestRequest() throws IOException {
+        return Files.deleteIfExists(folder.resolve(TEST_REQUEST));
     }
 
     /** Empties live.jsonl, as a new request starts. */

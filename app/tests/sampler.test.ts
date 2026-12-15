@@ -9,6 +9,7 @@ import {
   parseRss,
   parseVmRss,
   parseVmStat,
+  parseSwapins,
   parseWindowsReading,
   WINDOWS_READER,
   type Conversation,
@@ -46,9 +47,12 @@ describe("Windows' reader", () => {
   });
 
   it('reads memory, the graphics card and thread times', () => {
-    expect(parseWindowsReading('m 5368709120 g 87 t 101:2000,102:350,x:1')).toEqual({
+    expect(parseWindowsReading('m 5368709120 g 87 x  p 120 c 96 t 101:2000,102:350,x:1')).toEqual({
       memory: 5368709120,
       graphics: 87,
+      graphicsMissing: null,
+      pagesRead: 120,
+      clock: 96,
       threads: new Map([
         ['101', 2000],
         ['102', 350],
@@ -57,8 +61,16 @@ describe("Windows' reader", () => {
   });
 
   it('keeps an unread graphics card apart from an idle one', () => {
-    expect(parseWindowsReading('m 1024 g  t 1:5')).toMatchObject({ graphics: null });
-    expect(parseWindowsReading('m 1024 g 0 t 1:5')).toMatchObject({ graphics: 0 });
+    expect(parseWindowsReading('m 1024 g  x none p  c  t 1:5')).toMatchObject({
+      graphics: null,
+      graphicsMissing: 'no-counters',
+      pagesRead: null,
+      clock: null,
+    });
+    expect(parseWindowsReading('m 1024 g  x failed p  c  t 1:5')).toMatchObject({
+      graphicsMissing: 'failed',
+    });
+    expect(parseWindowsReading('m 1024 g 0 x  p  c  t ')).toMatchObject({ graphics: 0 });
   });
 
   it('tells a closed game from a line it does not know', () => {
@@ -102,6 +114,15 @@ Pages occupied by compressor:             50000.
     expect(parseVmStat(vmStat)).toBe(450000 * 16384);
     expect(parseVmStat('nothing')).toBeNull();
   });
+
+  it('reads what came back from the disk', () => {
+    const vmStat = `Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Swapins:                                    1000.
+Swapouts:                                   2000.
+`;
+    expect(parseSwapins(vmStat)).toBe(1000 * 16384);
+    expect(parseSwapins('nothing')).toBeNull();
+  });
 });
 
 describe("Linux's readers", () => {
@@ -141,7 +162,13 @@ function scripted(answers: (string | null)[]): Conversation & { asked: string[];
 describe('opening a reader', () => {
   it('on Windows, finds the game, starts the thread times, then reads', async () => {
     let now = 0;
-    const talk = scripted(['pid 4242', 'm 100 g 50 t 1:1000', 'm 200 g 60 t 1:2800', 'gone']);
+    const talk = scripted([
+      'pid 4242',
+      'm 100 g  x failed p 1000 c  t 1:1000',
+      'cards NVIDIA GeForce RTX 4070 SUPER| Intel(R) UHD Graphics 770|',
+      'm 200 g 60 x  p 3048 c 88 t 1:2800',
+      'gone',
+    ]);
     const system = quietPerf({
       platform: 'windows',
       writeScript: () => Promise.resolve('C:\\data\\read-game.ps1'),
@@ -151,15 +178,25 @@ describe('opening a reader', () => {
     });
     const start = await openSampler(system, null);
     if (!start.ok) throw new Error(start.problem);
+    expect(await start.sampler.cards()).toEqual([
+      'NVIDIA GeForce RTX 4070 SUPER',
+      'Intel(R) UHD Graphics 770',
+    ]);
+    expect(start.sampler.graphicsMissing()).toBe('failed');
     now = 2000;
     expect(await start.sampler.read()).toEqual({
       thread: 90,
       graphics: 60,
       gameMemory: 200,
       computerMemory: 10 * GB,
+      // 2048 pages of 4 KB in 2 s.
+      paging: 4 * 1024 ** 2,
+      clock: 88,
     });
+    // One failed reading doesn't give the card up.
+    expect(start.sampler.graphicsMissing()).toBeNull();
     expect(await start.sampler.read()).toBeNull();
-    expect(talk.asked).toEqual(['find', 'read', 'read', 'read']);
+    expect(talk.asked).toEqual(['find', 'read', 'cards', 'read', 'read']);
   });
 
   it('on Windows, says when the game is not running or the reader cannot start', async () => {
@@ -195,10 +232,12 @@ describe('opening a reader', () => {
   it("on Linux, reads the threads, the memory and an AMD card's use", async () => {
     let now = 0;
     let ticks = 100;
+    let swapped = 500;
     const files: Record<string, () => string> = {
       '/proc/4242/status': () => 'VmRSS:\t2097152 kB\n',
       '/proc/4242/task/4242/stat': () => `4242 (java) S ${'0 '.repeat(10)}${String(ticks)} 0 0`,
       '/sys/class/drm/card0/device/gpu_busy_percent': () => '77\n',
+      '/proc/vmstat': () => `pgpgin 5\npswpin ${String(swapped)}\npswpout 9\n`,
     };
     const system = quietPerf({
       platform: 'linux',
@@ -221,11 +260,14 @@ describe('opening a reader', () => {
     if (!start.ok) throw new Error(start.problem);
     now = 2000;
     ticks = 280;
+    swapped = 1012;
     expect(await start.sampler.read()).toEqual({
       thread: 90,
       graphics: 77,
       gameMemory: 2 * GB,
       computerMemory: 12 * GB,
+      paging: 1024 ** 2,
     });
+    expect(start.sampler.graphicsMissing()).toBeNull();
   });
 });

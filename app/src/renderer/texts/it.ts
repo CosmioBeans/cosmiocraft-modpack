@@ -1220,7 +1220,6 @@ export const it: Translation = {
       ms: (ms) => `${ms} ms`,
       seconds: (seconds) => `${seconds} s`,
       gbOf: (used, max) => `${used} GB su ${max} GB`,
-      none: 'nessun dato',
     },
     live: {
       waiting: 'I dati del gioco compaiono al termine del caricamento.',

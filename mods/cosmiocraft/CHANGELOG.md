@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- Session files name the freezes of a session: every frame of 250 ms or more, with its likely cause (computer memory,
+  garbage collection, loading, the graphics driver, the window, waiting or the game itself) and, where the render
+  thread's stack shows one, the mod it was in.
+- A fixed test for the CosmioCraft app: the view turns around the player for a minute without a frame rate limit, so
+  results from the same place can be compared.
+- Session files name the computer's memory, the graphics card, its driver and the display's refresh rate. The live
+  lines add free memory, the computer's processor use, video memory, the game's settings and how far the graphics card
+  trails the game, which tells its load on computers where the system doesn't report it.
+
 ## 0.1.3
 
 - Every text is in all twelve languages. Before, the texts added in English and Spanish only (the title screen's

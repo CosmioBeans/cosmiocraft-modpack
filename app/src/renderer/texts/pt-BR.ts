@@ -1197,7 +1197,6 @@ export const ptBR: Translation = {
       ms: (ms) => `${ms} ms`,
       seconds: (seconds) => `${seconds} s`,
       gbOf: (used, max) => `${used} de ${max} GB`,
-      none: 'sem dados',
     },
     live: {
       waiting: 'Os dados do jogo começam quando o carregamento termina.',

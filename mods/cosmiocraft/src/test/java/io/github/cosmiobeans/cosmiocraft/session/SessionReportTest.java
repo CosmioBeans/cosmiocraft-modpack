@@ -9,6 +9,8 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.time.ZoneOffset;
 import java.time.ZonedDateTime;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
@@ -104,7 +106,9 @@ class SessionReportTest {
             window.record(16_666_667L);
         }
         String line = SessionReport.liveLine(START, "in world: CosmioCraft", null, window,
-                new SessionData.ResourceSample(3100.4, 5000, 8192, 1, 7, 33.33, -1), 18.25, "minecraft:overworld");
+                new SessionData.ResourceSample(3100.4, 5000, 8192, 1, 7, 33.33, -1),
+                new SessionData.LiveSample(812.4, 8064, 5120, 71.26, 3.456, -1, -1), 18.25, "minecraft:overworld",
+                Map.of("max_fps", 60), List.of(freeze(START, 612.4)), null);
         assertTrue(line.endsWith("\n"));
         assertEquals(1, line.split("\n", -1).length - 1);
         JsonObject json = JsonParser.parseString(line).getAsJsonObject();
@@ -115,5 +119,61 @@ class SessionReportTest {
         assertTrue(json.get("cpu_render_thread_percent").isJsonNull());
         assertTrue(json.get("not_counted").isJsonNull());
         assertEquals(18.3, json.get("server_tick_ms").getAsDouble(), 1e-9);
+        assertEquals(812, json.get("memory_free_mb").getAsInt());
+        assertEquals(71.3, json.get("cpu_computer_percent").getAsDouble(), 1e-9);
+        assertEquals(3.46, json.get("graphics_lag_ms").getAsDouble(), 1e-9);
+        assertTrue(json.get("video_memory_mb").isJsonNull());
+        assertEquals(60, json.getAsJsonObject("settings").get("max_fps").getAsInt());
+        assertTrue(json.get("test").isJsonNull());
+        JsonObject freeze = json.getAsJsonArray("freezes").get(0).getAsJsonObject();
+        assertEquals(612, freeze.get("ms").getAsInt());
+        assertEquals("garbage collection", freeze.get("cause").getAsString());
+        assertFalse(freeze.has("stack"), "a live line stays short");
+    }
+
+    private static Freeze freeze(ZonedDateTime time, double ms) {
+        return new Freeze(time, ms, ms * 0.9, 20, ms * 0.9, 3000, 8064, "minecraft:overworld", null, null,
+                new StackSamples.Result("net.minecraft.client.Minecraft.tick", null, List.of("net.minecraft.client.Minecraft.tick:1"),
+                        false, false, 3));
+    }
+
+    @Test
+    void sessionKeepsTheLongestFreezesAndAFewStacks() {
+        SessionData data = session();
+        for (int i = 0; i < 50; i++) {
+            data.freezes.add(freeze(START.plusSeconds(i), 300 + i * 10));
+        }
+        JsonObject freezes = JsonParser.parseString(SessionReport.text(data, START.plusMinutes(62))).getAsJsonObject()
+                .getAsJsonObject("freezes");
+        assertEquals(50, freezes.get("count").getAsInt());
+        JsonArray longest = freezes.getAsJsonArray("longest");
+        assertEquals(Freeze.Log.LISTED, longest.size());
+        assertEquals(600, longest.get(0).getAsJsonObject().get("ms").getAsInt(), "the shorter ones are gone, the order stays");
+        int stacks = 0;
+        for (var entry : longest) {
+            stacks += entry.getAsJsonObject().has("stack") ? 1 : 0;
+        }
+        assertEquals(5, stacks);
+        assertTrue(longest.get(19).getAsJsonObject().has("stack"));
+    }
+
+    @Test
+    void fixedTestResultIsInTheSessionAndTheLine() {
+        FrameHistogram frames = new FrameHistogram();
+        for (int i = 0; i < 5500; i++) {
+            frames.record(10_000_000L);
+        }
+        SessionData.TestResult result = new SessionData.TestResult(START, 55, frames, "minecraft:overworld", 0, 84, -3, 12,
+                1920, 1017, false);
+        SessionData data = session();
+        data.tests.add(result);
+        JsonObject inFile = JsonParser.parseString(SessionReport.text(data, START)).getAsJsonObject()
+                .getAsJsonArray("tests").get(0).getAsJsonObject();
+        assertEquals(100, inFile.get("fps_average").getAsDouble(), 0.1);
+        assertEquals(-3, inFile.getAsJsonArray("place").get(2).getAsInt());
+        JsonObject state = SessionReport.testState("done", 0, result);
+        assertEquals("done", state.get("state").getAsString());
+        assertEquals(inFile, state.getAsJsonObject("result"));
+        assertTrue(SessionReport.testState("running", 12, null).get("result").isJsonNull());
     }
 }

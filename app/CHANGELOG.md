@@ -3,6 +3,27 @@
 Versions of the CosmioCraft app (tags `app-vX.Y.Z`). The pack's own versions are in
 [the main changelog](../CHANGELOG.md). A version's section gets its date when it is released.
 
+## [Unreleased]
+
+- The performance check records freezes (every stop of a quarter of a second or more) with their likely cause, such
+  as computer memory, Java's memory cleanup, world loading or the graphics driver, and the mod they point to. This
+  needs the next version of the pack's CosmioCraft mod; with an older one, the check works as before.
+- The check names more than one problem. Beside what limits the frame rate, **Also found** lists freezes, moments well
+  under the usual frame rate and the part behind them, little free memory, a game that runs on the weaker of two
+  graphics cards, a laptop on its battery, a processor slowed by heat or a power saving mode, and slow server ticks.
+- New results: the game froze, and the game reaches the highest frame rate its settings allow (the frame rate limit or
+  vertical sync), which needs no change.
+- A fixed test: one minute in which the view turns around the player without a frame rate limit. A result names the
+  test before it from the same place, so a change of settings can be judged.
+- The graphics card's load is estimated from the game's own frames on computers where the system doesn't report it.
+  Before, such a check had no figure for it. A reading that fails is tried again, and a gap in a chart names its
+  reason.
+- Readings adds memory read back from the disk, the processor's speed and the conditions of the check: render
+  distance, frame rate limit, shaders and graphics card.
+- Save report has all of this as text, with every reading and the session's figures, without server names. Game
+  sessions has a Freezes column and saves the newest session the same way.
+- The actions on Performance are buttons, not links.
+
 ## [0.6.1] - 2026-12-14
 
 - Controls shows each key's name, line and note, and each key group, in the app's language whenever the pack release

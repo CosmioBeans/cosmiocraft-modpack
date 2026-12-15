@@ -1,18 +1,26 @@
+import { appendFileSync } from 'node:fs';
 import { access, mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import { quietPerf, tempFolder } from './helpers.ts';
-import { breadcrumbJson, isoTime, liveLine, writeSessionFiles } from './session-fixtures.ts';
+import {
+  breadcrumbJson,
+  isoTime,
+  liveLine,
+  sessionJson,
+  writeSessionFiles,
+} from './session-fixtures.ts';
 import { createLiveFeed, liveRequestFile } from '../src/core/game/live.ts';
 import type { SystemProbe } from '../src/core/game/running.ts';
 import { STATE_FILE } from '../src/core/pack/installed.ts';
 import type { Conversation } from '../src/core/perf/sampler.ts';
+import { reportText } from '../src/core/perf/report.ts';
 import {
   checkId,
   performanceHandlers,
-  reportText,
   type PerformanceParts,
 } from '../src/core/service/performance.ts';
+import { createReportFiles } from '../src/core/service/reports.ts';
 import { SettingsStore } from '../src/core/settings.ts';
 import type { PerformanceState } from '../src/shared/types.ts';
 
@@ -23,14 +31,17 @@ const T0 = new Date(2026, 11, 8, 16, 47, 2).getTime();
  * Windows' reader for a game that answers `count` readings with a busy graphics card, then closes. Its thread
  * times grow by 1 s a reading.
  */
-function game(count: number): Conversation {
+function game(count: number, onRead?: () => void): Conversation {
   let read = 0;
   return {
     ask(line) {
       if (line === 'find') return Promise.resolve('pid 4242');
+      if (line === 'cards')
+        return Promise.resolve('cards NVIDIA GeForce RTX 3050|Intel(R) UHD Graphics 620');
       read++;
+      onRead?.();
       if (read > count + 1) return Promise.resolve('gone');
-      return Promise.resolve(`m ${String(5 * GB)} g 98 t 7:${String(read * 1000)}`);
+      return Promise.resolve(`m ${String(5 * GB)} g 98 x  p  c  t 7:${String(read * 1000)}`);
     },
     close: () => undefined,
   };
@@ -43,24 +54,35 @@ interface ModGame {
   sampler: boolean;
   /** Whether the game's files are open, which says that it runs. */
   running?: () => boolean;
+  /** Fields of the line at each index. */
+  line?: (index: number) => Record<string, unknown>;
+  /** Each look at the game finds one more line, as in a running game, rather than all of them. */
+  paced?: boolean;
 }
 
 async function setup(readings: number, installed = true, mod: ModGame | null = null) {
   const gameDir = await tempFolder();
+  let lines = '';
+  const later: string[] = [];
   if (mod !== null) {
-    let lines = '';
     for (let i = 0; i < mod.lines; i++) {
-      lines += liveLine(isoTime(T0 + i * 2000), {
+      const line = liveLine(isoTime(T0 + i * 2000), {
         fps: 50 + (i % 3) * 10,
         ms_longest: 30 + i,
         cpu_render_thread_percent: 95,
         heap_used_mb: 3000 + i,
-        not_counted: i === 1 ? 'screen open' : null,
+        not_counted: i === 1 && mod.line === undefined ? 'screen open' : null,
+        ...mod.line?.(i),
       });
+      if (mod.paced === true && i > 0) later.push(line);
+      else lines += line;
     }
     await writeSessionFiles(gameDir, {
       'breadcrumb.json': breadcrumbJson('session-20261208-164000.json', 'in world', 'CosmioCraft'),
       'live.jsonl': lines,
+      'session-20261208-164000.json': sessionJson('session-20261208-164000', {
+        game: { graphics_card: 'Intel(R) UHD Graphics 620', graphics_driver: '31.0.101' },
+      }),
     });
   }
   if (installed) {
@@ -85,6 +107,7 @@ async function setup(readings: number, installed = true, mod: ModGame | null = n
   let calls = 0;
   let clock = T0;
   const emitted: PerformanceState[] = [];
+  const showItem = vi.fn();
   const emit: PerformanceParts['emit'] = (_event, state) => {
     emitted.push(state as PerformanceState);
   };
@@ -100,7 +123,12 @@ async function setup(readings: number, installed = true, mod: ModGame | null = n
       writeScript: () => Promise.resolve('read-game.ps1'),
       converse: () =>
         mod === null || mod.sampler
-          ? game(readings)
+          ? game(readings, () => {
+              const next = later.shift();
+              if (next !== undefined) {
+                appendFileSync(join(gameDir, 'cosmiocraft', 'sessions', 'live.jsonl'), next);
+              }
+            })
           : { ask: () => Promise.resolve('none'), close: () => undefined },
       clock: () => clock,
       memory: () => ({ total: 16 * GB, available: 8 * GB }),
@@ -118,9 +146,11 @@ async function setup(readings: number, installed = true, mod: ModGame | null = n
     },
     feed: createLiveFeed({ log: { info: vi.fn(), warn: vi.fn() }, now: () => clock }),
     folder: join(home, 'checks'),
-    reportFolders: { desktop: join(home, 'Desktop'), downloads: join(home, 'Downloads') },
+    reports: createReportFiles({
+      folders: { desktop: join(home, 'Desktop'), downloads: join(home, 'Downloads') },
+      showItem,
+    }),
     computer: { totalMemoryBytes: 16 * GB, cpuCores: 8, system: 'Windows_NT 10.0' },
-    showItem: vi.fn(),
     emit,
     log: { info: vi.fn(), warn: vi.fn() },
     // A game with the mod is asked for lines first, at the start too.
@@ -130,7 +160,7 @@ async function setup(readings: number, installed = true, mod: ModGame | null = n
       return calls <= (mod === null ? 1 : 2) ? T0 : T0 + 60 * 60 * 1000;
     },
   };
-  return { parts, handlers: performanceHandlers(parts), emitted, home, gameDir };
+  return { handlers: performanceHandlers(parts), emitted, home, gameDir, showItem };
 }
 
 async function settled(get: () => Promise<PerformanceState>): Promise<PerformanceState> {
@@ -189,7 +219,7 @@ describe('a performance check', () => {
   });
 
   it('saves a report on the desktop, or in Downloads without one', async () => {
-    const { handlers: h, parts, home } = await setup(200);
+    const { handlers: h, showItem, home } = await setup(200);
     await h['performance:start'](2);
     const { finished } = await settled(h['performance:get']);
     const saved = await h['performance:save-report'](finished ?? '');
@@ -203,7 +233,7 @@ describe('a performance check', () => {
     );
     expect(text).toContain('graphics');
     await h['performance:show-report']();
-    expect(parts.showItem).toHaveBeenCalledTimes(1);
+    expect(showItem).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -224,20 +254,113 @@ describe('a check of a game with the mod', () => {
       graphics: 98,
       gameMemory: 3000 * 1024 ** 2,
       computerMemory: 8 * GB,
+      paging: null,
+      clock: null,
       fps: 50,
       slowestMs: 30,
+      notCounted: null,
+      gcMs: 6,
+      processor: null,
+      videoMemory: null,
+      serverTickMs: 19.6,
     });
     // Frames aren't counted while a screen is open.
-    expect(check.readings[1]).toMatchObject({ fps: null, slowestMs: null, thread: 95 });
-    expect(check.result.frames).toEqual({ average: expect.closeTo(60, 0) as number, lowest: 50 });
+    expect(check.readings[1]).toMatchObject({
+      fps: null,
+      slowestMs: null,
+      notCounted: 'screen-open',
+      thread: 95,
+    });
+    expect(check.result.frames?.average).toBeCloseTo(60, 0);
+    expect(check.result.frames?.lowest).toBe(50);
     expect(check.result.limit).toBe('graphics');
     // The check let go of the game's lines.
     await expect(access(liveRequestFile(gameDir))).rejects.toThrow();
 
-    const report = reportText(check, 'Windows_NT 10.0');
+    const report = reportText({ check, system: 'Windows_NT 10.0', session: null });
     expect(report).toContain('second,render_thread_percent,graphics_percent,java_heap_mb');
-    expect(report).toContain('\n2,95,98,3000,8192,50,30\n');
-    expect(report).toContain('\n4,95,98,3001,8192,,\n');
+    expect(report).toContain('\n2,95,98,3000,8192,,,50,30,6,,,20,\n');
+    expect(report).toContain('\n4,95,98,3001,8192,,,,,6,,,20,screen-open\n');
+  });
+
+  it("keeps the freezes, the game's settings and its graphics card", async () => {
+    const { handlers: h, home } = await setup(200, true, {
+      lines: 60,
+      sampler: true,
+      line: (i) => ({
+        fps: 60,
+        settings: { render_distance: 12, max_fps: 260, vsync: true, refresh_rate: 60 },
+        buckets:
+          i === 0
+            ? [[16.5, 9999]]
+            : [
+                [16.5, 117],
+                [17, 2],
+                [50, 1],
+              ],
+        freezes:
+          i === 30
+            ? [
+                {
+                  time: isoTime(T0 + 60_000),
+                  ms: 2400,
+                  cause: 'garbage collection',
+                  dimension: 'minecraft:overworld',
+                  mod: null,
+                },
+              ]
+            : [],
+      }),
+    });
+    await h['performance:start'](2);
+    const { finished } = await settled(h['performance:get']);
+    const check = await h['performance:check'](finished ?? '');
+    expect(check?.freezes).toEqual([
+      {
+        at: T0 + 60_000,
+        ms: 2400,
+        cause: 'garbage-collection',
+        dimension: 'minecraft:overworld',
+        mod: null,
+      },
+    ]);
+    expect(check?.conditions).toMatchObject({
+      renderDistance: 12,
+      cap: { fps: 60, by: 'vsync' },
+      capKnown: true,
+      graphicsCard: 'Intel(R) UHD Graphics 620',
+      strongerCard: 'NVIDIA GeForce RTX 3050',
+      graphicsMissing: null,
+    });
+    // The line from before the start isn't counted: 2 of 120 frames took 17 ms, 1 took 50 ms.
+    expect(check?.result.frames?.low1).toBeCloseTo(1000 / 17);
+
+    await h['performance:save-report'](finished ?? '');
+    const text = await readFile(
+      join(home, 'Downloads', `cosmiocraft-performance-${checkId(T0)}.txt`),
+      'utf8',
+    );
+    expect(text).toContain('Freezes: 1\n');
+    expect(text).toContain('Unused stronger graphics card: NVIDIA GeForce RTX 3050');
+    // The session goes along, without the name of the server.
+    expect(text).toContain('"graphics_card": "Intel(R) UHD Graphics 620"');
+    expect(text).not.toContain('"name": "CosmioCraft"');
+  });
+
+  it("works the graphics card's use out from the game's frames where the computer doesn't say it", async () => {
+    let open = true;
+    const { handlers: h } = await setup(0, true, {
+      lines: 20,
+      sampler: false,
+      running: () => open,
+      line: () => ({ fps: 50, cpu_render_thread_percent: 95, graphics_lag_ms: 24 }),
+    });
+    await h['performance:start'](2);
+    open = false;
+    const { finished } = await settled(h['performance:get']);
+    const check = await h['performance:check'](finished ?? '');
+    expect(check?.readings[0]).toMatchObject({ graphics: 100, graphicsEstimated: true });
+    expect(check?.result.limit).toBe('graphics');
   });
 
   it("goes on from the mod alone when the computer's reader can't find the game", async () => {
@@ -268,6 +391,79 @@ describe('a check of a game with the mod', () => {
   });
 });
 
+describe('the fixed test', () => {
+  const settings = { render_distance: 12, max_fps: 60, vsync: false, refresh_rate: 60 };
+  const result = {
+    fps_average: 87.4,
+    fps_low_1pct: 45.1,
+    ms_longest: 61,
+    dimension: 'minecraft:overworld',
+    place: [10, 64, -20],
+    render_distance: 12,
+    window_width: 1920,
+    window_height: 1080,
+    shaders: false,
+  };
+  /** The mod's lines show an earlier test's end, the wait of `waits` lines, the run, then how it ended. */
+  const lines =
+    (waits: number, runs: number, end: string) =>
+    (i: number): Record<string, unknown> => {
+      const state =
+        i < 2 ? 'done' : i < 2 + waits ? 'waiting' : i < 2 + waits + runs ? 'running' : end;
+      return { settings, test: { state, seconds: 0, result: state === 'done' ? result : null } };
+    };
+
+  it("records while the mod's test runs and keeps what it measured", async () => {
+    const { handlers: h, gameDir } = await setup(200, true, {
+      lines: 60,
+      sampler: true,
+      paced: true,
+      line: lines(5, 30, 'done'),
+    });
+    expect(await h['performance:start']('fixed')).toEqual({ ok: true });
+    const started = (await h['performance:get']()).recording;
+    expect(started?.test).toBe('waiting');
+    expect(await readFile(join(gameDir, 'cosmiocraft', 'sessions', 'test.request'), 'utf8')).toBe(
+      'CosmioCraft app\n',
+    );
+    const state = await settled(h['performance:get']);
+    const check = await h['performance:check'](state.finished ?? '');
+    expect(check?.length).toBe('fixed');
+    expect(check?.test).toMatchObject({ fpsAverage: 87.4, fpsLow1: 45.1, place: [10, 64, -20] });
+    expect(check?.readings).toHaveLength(30);
+    // The test lifts the game's frame rate limit.
+    expect(check?.conditions?.cap).toBeNull();
+    expect(state.checks[0]?.test?.fpsAverage).toBe(87.4);
+  });
+
+  it('has no result when the player stopped it', async () => {
+    const { handlers: h } = await setup(200, true, {
+      lines: 60,
+      sampler: true,
+      paced: true,
+      line: lines(5, 20, 'stopped'),
+    });
+    await h['performance:start']('fixed');
+    const state = await settled(h['performance:get']);
+    expect(state.problem).toBe('test-stopped');
+    expect(state.finished).toBeNull();
+  });
+
+  it('needs a game whose mod has the test', async () => {
+    const without = await setup(200);
+    expect(await without.handlers['performance:start']('fixed')).toEqual({
+      ok: false,
+      problem: 'test-needs-mod',
+    });
+    const older = await setup(200, true, { lines: 60, sampler: true });
+    expect(await older.handlers['performance:start']('fixed')).toEqual({
+      ok: false,
+      problem: 'test-needs-mod',
+    });
+    await expect(access(liveRequestFile(older.gameDir))).rejects.toThrow();
+  });
+});
+
 describe('a check id and report', () => {
   it('is the start time in local time', () => {
     expect(checkId(T0)).toBe('20261208-164702');
@@ -279,7 +475,9 @@ describe('a check id and report', () => {
     const { finished } = await settled(h['performance:get']);
     const check = await h['performance:check'](finished ?? '');
     if (check === null) throw new Error('No check');
-    const lines = reportText(check, 'Windows_NT 10.0').trim().split('\n');
+    const lines = reportText({ check, system: 'Windows_NT 10.0', session: null })
+      .trim()
+      .split('\n');
     expect(lines.filter((line) => /^\d+,/.test(line))).toHaveLength(30);
   });
 });

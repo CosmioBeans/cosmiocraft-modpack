@@ -6,16 +6,26 @@
 import { rmSync } from 'node:fs';
 import { open, rm, type FileHandle } from 'node:fs/promises';
 import { join } from 'node:path';
-import { writeFileAtomic } from '../files.ts';
+import { isObject, writeFileAtomic } from '../files.ts';
 import type { Log } from '../log.ts';
-import { parseTime, readPhase, sessionsFolder } from './sessions.ts';
+import {
+  parseTime,
+  readFreezes,
+  readGameSettings,
+  readPhase,
+  readTestResult,
+  sessionsFolder,
+} from './sessions.ts';
 import type { LiveLine, NotCounted } from '../../shared/types.ts';
 
 export const LIVE_REQUEST_FILE = 'live.request';
 export const LIVE_FILE = 'live.jsonl';
 
-/** The end of live.jsonl that is read: two minutes of lines take about 25 KB. */
-const TAIL_BYTES = 64 * 1024;
+/** A file that asks the mod for one fixed test. The mod takes it. */
+export const TEST_REQUEST_FILE = 'test.request';
+
+/** The end of live.jsonl that is read: two minutes of lines take about 70 KB. */
+const TAIL_BYTES = 160 * 1024;
 
 const NOT_COUNTED: Readonly<Record<string, NotCounted>> = {
   'not focused': 'not-focused',
@@ -60,7 +70,43 @@ export function parseLiveLine(line: string): LiveLine | null {
     cpuRenderThread: num(o.cpu_render_thread_percent),
     serverTickMs: num(o.server_tick_ms),
     dimension: typeof o.dimension === 'string' && o.dimension !== '' ? o.dimension : null,
+    cpuComputer: num(o.cpu_computer_percent),
+    graphicsLagMs: num(o.graphics_lag_ms),
+    videoMemoryMb: num(o.video_memory_mb),
+    videoMemoryFreeMb: num(o.video_memory_free_mb),
+    buckets: readBuckets(o.buckets),
+    settings: isObject(o.settings) ? readGameSettings(o.settings) : null,
+    freezes: readFreezes(o.freezes),
+    test: readTest(o.test),
   };
+}
+
+function readBuckets(value: unknown): LiveLine['buckets'] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((entry: unknown): LiveLine['buckets'] => {
+    if (!Array.isArray(entry)) return [];
+    const count = num(entry[1]);
+    return count === null || count <= 0 ? [] : [[num(entry[0]), count]];
+  });
+}
+
+function readTest(value: unknown): LiveLine['test'] {
+  if (!isObject(value)) return null;
+  const { state } = value;
+  if (state !== 'waiting' && state !== 'running' && state !== 'done' && state !== 'stopped') {
+    return null;
+  }
+  return { state, result: readTestResult(value.result) };
+}
+
+/** Asks the running game for one fixed test. The game must be sending lines already. */
+export async function requestTest(gameDir: string): Promise<void> {
+  await writeFileAtomic(join(sessionsFolder(gameDir), TEST_REQUEST_FILE), 'CosmioCraft app\n');
+}
+
+/** Takes the request back, when the mod hasn't: an older one doesn't know it. */
+export async function dropTestRequest(gameDir: string): Promise<void> {
+  await rm(join(sessionsFolder(gameDir), TEST_REQUEST_FILE), { force: true });
 }
 
 /** The whole lines at the end of live.jsonl, oldest first. The mod empties the file and starts it again. */

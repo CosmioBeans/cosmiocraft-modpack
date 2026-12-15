@@ -129,13 +129,15 @@ The server dashboard and the updater (`server/`) run on the server, not on playe
     **Uninstall CosmioCraft** removes it with the pack's mods;
   - `cosmiocraft/sessions/live.request`: present only while the Performance page is open or a check records, asking
     the CosmioCraft mod for the running game's figures every 2 seconds;
-  - `cosmiocraft/sessions/`: the CosmioCraft mod's file for each game session (frame times, memory, processor use,
+  - `cosmiocraft/sessions/test.request`: present for a moment as a fixed test is started, asking the mod to run it;
+  - `cosmiocraft/sessions/`: the CosmioCraft mod's file for each game session (frame times, freezes with their likely
+    cause, memory, processor use, the graphics card's name and driver, video settings, the place of each fixed test,
     the worlds joined and how the game ended), where the game is now, and the live figures, which the app reads for
     the Performance and Help pages.
 
-A problem report (Help) and a performance check's report are saved on the Desktop or in Downloads. The problem report
-hides sign-in tokens, the signed-in players' names and account ids, the user's name and the home folder, as the log
-upload does. The app sends none of these files: they leave the computer only when the player sends them.
+A problem report (Help), a performance check's report and a saved game session are saved on the Desktop or in
+Downloads. The problem report hides sign-in tokens, the signed-in players' names and account ids, the user's name and
+the home folder, as the log upload does. The other two leave out the names of the servers and worlds joined. The app sends none of these files: they leave the computer only when the player sends them.
 
 ## Removing it
 

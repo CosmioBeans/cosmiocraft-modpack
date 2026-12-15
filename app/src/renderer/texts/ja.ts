@@ -1138,7 +1138,6 @@ export const ja: Translation = {
       ms: (ms) => `${ms} ms`,
       seconds: (seconds) => `${seconds} 秒`,
       gbOf: (used, max) => `${used}/${max} GB`,
-      none: 'データなし',
     },
     live: {
       waiting: 'ゲームの数値は、読み込みが完了すると表示されます。',

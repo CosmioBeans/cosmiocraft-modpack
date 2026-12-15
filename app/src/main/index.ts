@@ -8,6 +8,7 @@ import {
   Menu,
   nativeImage,
   net,
+  powerMonitor,
   session,
   shell,
 } from 'electron';
@@ -177,6 +178,7 @@ async function start(): Promise<void> {
       run: probe.run,
       scriptFolder: join(app.getPath('userData'), 'performance'),
       systemRoot: probe.systemRoot,
+      onBattery: () => powerMonitor.isOnBatteryPower(),
     }),
     checksFolder: join(app.getPath('userData'), 'performance', 'checks'),
     logFolder: app.getPath('logs'),

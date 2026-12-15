@@ -1253,7 +1253,6 @@ export const ru: Translation = {
       ms: (ms) => `${ms}\u00a0мс`,
       seconds: (seconds) => `${seconds}\u00a0с`,
       gbOf: (used, max) => `${used} из ${max}\u00a0ГБ`,
-      none: 'нет данных',
     },
     live: {
       waiting: 'Показатели игры появятся, когда она закончит загрузку.',

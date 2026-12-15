@@ -6,7 +6,7 @@ import type {
   CrashFix,
   CrashFixDone,
   AppInfo,
-  CheckLength,
+  CheckKind,
   CheckStart,
   CleanupResult,
   ControlsState,
@@ -165,7 +165,7 @@ export interface Requests {
   /** The performance check: a recording, the last result, earlier checks. Changes arrive as performance:state. */
   'performance:get': { args: []; result: PerformanceState };
   /** Starts recording the running game for a number of minutes. */
-  'performance:start': { args: [length: CheckLength]; result: CheckStart };
+  'performance:start': { args: [kind: CheckKind]; result: CheckStart };
   /** Ends the recording now; what was recorded so far gives the result. */
   'performance:stop': { args: []; result: PerformanceState };
   /** A finished check by id, with its readings; null when it is gone. */
@@ -178,6 +178,8 @@ export interface Requests {
   'performance:show-report': { args: []; result: undefined };
   /** The game's recent sessions, from the files the pack's CosmioCraft mod writes in the game folder. */
   'sessions:list': { args: []; result: SessionsState };
+  /** Saves one session as a file to share; performance:show-report shows it in its folder. */
+  'sessions:save-report': { args: [id: string]; result: Outcome<SavedReport> };
   /**
    * The running game's newest figures. Each call keeps the game sending them for a few seconds more; live:stop, or
    * the game stopping, ends that sooner.
@@ -259,6 +261,7 @@ const CHANNEL_SET: Record<Channel, true> = {
   'performance:save-report': true,
   'performance:show-report': true,
   'sessions:list': true,
+  'sessions:save-report': true,
   'live:read': true,
   'live:stop': true,
   'guide:get': true,

@@ -8,7 +8,7 @@ type NativeProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'className' | '
 interface ButtonProps extends NativeProps {
   /** primary: the one main action on a page. warning: an action the player needs to take. */
   tone?: Tone;
-  size?: 'large' | 'normal';
+  size?: 'large' | 'normal' | 'small';
   /** submit only for the button that sends a form. */
   type?: 'button' | 'submit';
 }
@@ -23,7 +23,7 @@ export function Button({
   return (
     <button
       type={type}
-      className={cx('button', tone !== 'secondary' && tone, size === 'large' && 'large')}
+      className={cx('button', tone !== 'secondary' && tone, size !== 'normal' && size)}
       {...rest}
     />
   );

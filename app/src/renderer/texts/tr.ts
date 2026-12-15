@@ -1126,7 +1126,6 @@ export const tr: Translation = {
       ms: (ms) => `${ms} ms`,
       seconds: (seconds) => `${seconds} sn`,
       gbOf: (used, max) => `${used}/${max} GB`,
-      none: 'veri yok',
     },
     live: {
       waiting: 'Oyunun değerleri, oyun yüklenmeyi bitirince gelmeye başlar.',

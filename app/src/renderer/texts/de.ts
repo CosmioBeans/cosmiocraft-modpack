@@ -1204,7 +1204,6 @@ export const de: Translation = {
       ms: (ms) => `${ms} ms`,
       seconds: (seconds) => `${seconds} s`,
       gbOf: (used, max) => `${used} von ${max} GB`,
-      none: 'keine Daten',
     },
     live: {
       waiting: 'Die Werte des Spiels erscheinen, sobald es fertig geladen ist.',

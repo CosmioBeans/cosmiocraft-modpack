@@ -4,9 +4,12 @@
 // - Windows: one Windows PowerShell that stays open for the check. It picks the game (the Java process with a window
 //   that uses the most memory), then answers each request with the game's thread times and memory (Get-Process)
 //   and its use of the graphics card (the GPU Engine figures through CIM, whose names are the same in every
-//   language of Windows).
-// - macOS: ps for the game's threads and memory, ioreg for the graphics card, vm_stat for the computer's memory.
-// - Linux: /proc for the game's threads and memory; nvidia-smi, or the kernel's gpu_busy_percent for AMD cards.
+//   language of Windows). Memory read back from the disk and the processor's speed come the same way, in turns: each
+//   of these questions keeps a processor core busy for a third of a second or more.
+// - macOS: ps for the game's threads and memory, ioreg for the graphics card, vm_stat for the computer's memory and
+//   what it reads back from the disk.
+// - Linux: /proc for the game's threads and memory and for what is read back from the disk; nvidia-smi, or the
+//   kernel's gpu_busy_percent for AMD cards.
 import { spawn } from 'node:child_process';
 import { readdir, readFile, writeFile, mkdir } from 'node:fs/promises';
 import { freemem, totalmem } from 'node:os';
@@ -32,6 +35,8 @@ export interface PerfSystem {
   writeScript: (name: string, text: string) => Promise<string>;
   /** The computer's memory in bytes, as the system counts it free for programs to use. */
   memory: () => { total: number; available: number };
+  /** Whether the computer runs on its battery; null when the system doesn't say. */
+  onBattery: () => boolean | null;
   /** Milliseconds, from any fixed start. */
   clock: () => number;
   /** Windows' own folder, where powershell.exe is. */
@@ -41,8 +46,15 @@ export interface PerfSystem {
 export interface Sampler {
   /** One reading; null when the game's process has ended. */
   read(): Promise<CheckReading | null>;
+  /** The computer's graphics cards by name; empty where the system isn't asked. */
+  cards(): Promise<string[]>;
+  /** Why no reading had the graphics card's use; null when one had it. */
+  graphicsMissing(): GraphicsMissing | null;
   close(): void;
 }
+
+/** no-counters: the system has no figure for this card or driver. failed: it has, but reading it failed. */
+export type GraphicsMissing = 'no-counters' | 'failed';
 
 /** How a reader couldn't start: no game process found, or the system won't say how it is doing. */
 export type SamplerProblem = 'game-not-running' | 'cant-measure';
@@ -93,16 +105,35 @@ function threadMeter(clock: () => number) {
   };
 }
 
+/** Turns a count that only grows into what it grew by each second since the last call. */
+function rateMeter(clock: () => number) {
+  let last: { at: number; count: number } | null = null;
+  return (count: number | null): number | null => {
+    if (count === null) return null;
+    const at = clock();
+    const before = last;
+    last = { at, count };
+    if (before === null || at <= before.at || count < before.count) return null;
+    return ((count - before.count) * 1000) / (at - before.at);
+  };
+}
+
 // ---------------------------------------------------------------- Windows
 
 /**
- * Windows PowerShell 5.1, ASCII. "find" picks the game and prints "pid <id>" or "none". "read" prints
- * "gone" once the game has ended, else "m <bytes> g <percent or empty> t <id>:<ms>,<id>:<ms>...". The graphics
- * card's figures are skipped from the first time they can't be read.
+ * Windows PowerShell 5.1, ASCII. "find" picks the game and prints "pid <id>" or "none". "cards" prints the graphics
+ * cards' names between bars. "read" prints "gone" once the game has ended, else
+ * "m <bytes> g <percent> x <why> p <pages> c <percent> t <id>:<ms>,<id>:<ms>...", where a value the computer didn't
+ * give is empty: the game's memory, its use of the graphics card, why that is missing (none: Windows has no figure;
+ * failed), the pages read back from the disk since Windows started, the processor's speed, and the thread times.
+ * The graphics card is left alone after five failed readings in a row, not after the first: one can fail while the
+ * computer is busy. p comes with every second reading, c with every fourth.
  */
 export const WINDOWS_READER = `$ErrorActionPreference = 'SilentlyContinue'
 $game = $null
-$gpu = $true
+$misses = 0
+$why = ''
+$turn = 0
 while ($true) {
   $line = [Console]::In.ReadLine()
   if ($null -eq $line) { break }
@@ -110,6 +141,9 @@ while ($true) {
     $game = Get-Process -Name java, javaw | Where-Object { $_.MainWindowHandle -ne 0 } |
       Sort-Object -Property WorkingSet64 -Descending | Select-Object -First 1
     if ($null -eq $game) { [Console]::Out.WriteLine('none') } else { [Console]::Out.WriteLine('pid ' + $game.Id) }
+  } elseif ($line -eq 'cards') {
+    $cards = @(Get-CimInstance -ClassName Win32_VideoController -Property Name | ForEach-Object { $_.Name -replace '[|\r\n]', ' ' })
+    [Console]::Out.WriteLine('cards ' + ($cards -join '|'))
   } elseif ($null -ne $game) {
     $p = Get-Process -Id $game.Id
     if ($null -eq $p) {
@@ -119,16 +153,36 @@ while ($true) {
         try { [string]$t.Id + ':' + [string][long]$t.TotalProcessorTime.TotalMilliseconds } catch { }
       }
       $g = ''
-      if ($gpu) {
+      if ($misses -lt 5) {
         try {
-          $filter = "Name LIKE 'pid[_]" + $game.Id + "[_]%engtype[_]3D'"
+          $filter = "Name LIKE 'pid[_]" + $game.Id + "[_]%engtype[_]3D%'"
           $engines = @(Get-CimInstance -ClassName Win32_PerfFormattedData_GPUPerformanceCounters_GPUEngine -Filter $filter -ErrorAction Stop)
-          $busiest = 0
-          foreach ($e in $engines) { if ([long]$e.UtilizationPercentage -gt $busiest) { $busiest = [long]$e.UtilizationPercentage } }
-          $g = [string]$busiest
-        } catch { $gpu = $false }
+          if ($engines.Count -eq 0) {
+            $misses++
+            $why = 'none'
+          } else {
+            $busiest = 0
+            foreach ($e in $engines) { if ([long]$e.UtilizationPercentage -gt $busiest) { $busiest = [long]$e.UtilizationPercentage } }
+            $g = [string]$busiest
+            $misses = 0
+            $why = ''
+          }
+        } catch {
+          $misses++
+          $why = 'failed'
+        }
       }
-      [Console]::Out.WriteLine('m ' + [string]$p.WorkingSet64 + ' g ' + $g + ' t ' + ($times -join ','))
+      $pages = ''
+      $speed = ''
+      if ($turn % 2 -eq 0) {
+        $m = Get-CimInstance -ClassName Win32_PerfRawData_PerfOS_Memory -Property PagesInputPersec
+        if ($null -ne $m) { $pages = [string][long]$m.PagesInputPersec }
+      } elseif ($turn % 4 -eq 1) {
+        $c = Get-CimInstance -ClassName Win32_PerfFormattedData_Counters_ProcessorInformation -Filter "Name='_Total'" -Property PercentProcessorPerformance
+        if ($null -ne $c) { $speed = [string][long]$c.PercentProcessorPerformance }
+      }
+      $turn++
+      [Console]::Out.WriteLine('m ' + [string]$p.WorkingSet64 + ' g ' + $g + ' x ' + $why + ' p ' + $pages + ' c ' + $speed + ' t ' + ($times -join ','))
     }
   } else {
     [Console]::Out.WriteLine('gone')
@@ -140,24 +194,40 @@ while ($true) {
 export interface WindowsReading {
   memory: number;
   graphics: number | null;
+  graphicsMissing: GraphicsMissing | null;
+  /** Pages read back from the disk since Windows started. */
+  pagesRead: number | null;
+  /** The processor's speed, as a percentage of its rated one. */
+  clock: number | null;
   threads: Map<string, number>;
 }
+
+/** Memory pages are 4 KB on the Windows and Linux computers the game runs on. */
+const PAGE_BYTES = 4096;
 
 /** One answer of WINDOWS_READER to "read"; 'gone' once the game has ended; null for anything else. */
 export function parseWindowsReading(line: string): WindowsReading | 'gone' | null {
   if (line.trim() === 'gone') return 'gone';
-  const match = /^m (\d+) g (\d*) t (.*)$/.exec(line.trim());
+  const match = /^m (\d+) g (\d*) x (none|failed|) p (\d*) c (\d*) t ?(.*)$/.exec(line.trim());
   if (match === null) return null;
   const threads = new Map<string, number>();
-  for (const part of (match[3] ?? '').split(',')) {
+  for (const part of (match[6] ?? '').split(',')) {
     const [id, ms] = part.split(':');
     if (id !== undefined && ms !== undefined && /^\d+$/.test(id) && /^\d+$/.test(ms)) {
       threads.set(id, Number(ms));
     }
   }
-  const graphics =
-    match[2] === '' || match[2] === undefined ? null : Math.min(100, Number(match[2]));
-  return { memory: Number(match[1]), graphics, threads };
+  const value = (text: string | undefined) =>
+    text === undefined || text === '' ? null : Number(text);
+  const graphics = value(match[2]);
+  return {
+    memory: Number(match[1]),
+    graphics: graphics === null ? null : Math.min(100, graphics),
+    graphicsMissing: match[3] === 'none' ? 'no-counters' : match[3] === 'failed' ? 'failed' : null,
+    pagesRead: value(match[4]),
+    clock: value(match[5]),
+    threads,
+  };
 }
 
 /** PowerShell takes a few seconds to start on a busy computer, and the first CIM query is slow. */
@@ -203,19 +273,39 @@ async function openWindows(system: PerfSystem): Promise<SamplerStart> {
     return { ok: false, problem: first === 'gone' ? 'game-not-running' : 'cant-measure' };
   }
   meter(first.threads);
+  const paging = rateMeter(system.clock);
+  paging(first.pagesRead);
+  let seen = first.graphics !== null;
+  let missing = first.graphicsMissing;
   return {
     ok: true,
     sampler: {
+      async cards() {
+        const line = await talk.ask('cards', WINDOWS_ANSWER_MS);
+        return line?.startsWith('cards ') === true
+          ? line
+              .slice(6)
+              .split('|')
+              .map((name) => name.trim())
+              .filter((name) => name !== '')
+          : [];
+      },
+      graphicsMissing: () => (seen ? null : missing),
       async read() {
         const answer = await read();
         // A reader that stopped answering ends the check the same way as a game that closed.
         if (answer === null || answer === 'gone') return null;
+        seen ||= answer.graphics !== null;
+        missing = answer.graphicsMissing ?? missing;
         const { total, available } = system.memory();
+        const pages = paging(answer.pagesRead);
         return {
           thread: meter(answer.threads),
           graphics: answer.graphics,
           gameMemory: answer.memory,
           computerMemory: total - available,
+          paging: pages === null ? null : pages * PAGE_BYTES,
+          clock: answer.clock,
         };
       },
       close: () => {
@@ -267,8 +357,31 @@ export function parseVmStat(stdout: string): number | null {
   return Number.isFinite(used) ? used : null;
 }
 
+/** vm_stat: what was read back from the disk since the system started, in bytes. */
+export function parseSwapins(stdout: string): number | null {
+  const pageSize = /page size of (\d+) bytes/.exec(stdout)?.[1];
+  const pages = /^Swapins:\s+(\d+)\.?\s*$/m.exec(stdout)?.[1];
+  return pageSize === undefined || pages === undefined ? null : Number(pageSize) * Number(pages);
+}
+
+/** The parts of a reader that only Windows has, for the systems where the graphics card's use comes or doesn't. */
+function plainSampler(read: () => Promise<CheckReading | null>, first: CheckReading): Sampler {
+  let seen = first.graphics !== null;
+  return {
+    async read() {
+      const reading = await read();
+      seen ||= reading !== null && reading.graphics !== null;
+      return reading;
+    },
+    cards: () => Promise.resolve([]),
+    graphicsMissing: () => (seen ? null : 'no-counters'),
+    close: () => undefined,
+  };
+}
+
 async function openMac(system: PerfSystem, pid: number): Promise<SamplerStart> {
   const id = String(pid);
+  const paging = rateMeter(system.clock);
   const ask = async (file: string, args: string[]) =>
     (await system.run(file, args).catch(() => null))?.stdout ?? '';
   const take = async (): Promise<CheckReading | null> => {
@@ -286,10 +399,12 @@ async function openMac(system: PerfSystem, pid: number): Promise<SamplerStart> {
       graphics: parseIoregUtilization(ioreg),
       gameMemory,
       computerMemory: parseVmStat(vmStat) ?? total - available,
+      paging: paging(parseSwapins(vmStat)),
     };
   };
-  if ((await take()) === null) return { ok: false, problem: 'game-not-running' };
-  return { ok: true, sampler: { read: take, close: () => undefined } };
+  const first = await take();
+  if (first === null) return { ok: false, problem: 'game-not-running' };
+  return { ok: true, sampler: plainSampler(take, first) };
 }
 
 // ---------------------------------------------------------------- Linux
@@ -316,6 +431,12 @@ export function parseVmRss(status: string): number | null {
   return kb === undefined ? null : Number(kb) * 1024;
 }
 
+/** /proc/vmstat: the pages read back from swap since the system started. */
+export function parsePagesSwappedIn(vmstat: string): number | null {
+  const pages = /^pswpin (\d+)$/m.exec(vmstat)?.[1];
+  return pages === undefined ? null : Number(pages);
+}
+
 /** nvidia-smi's utilization.gpu, one line per card. */
 export function parseNvidiaSmi(stdout: string): number | null {
   const values = stdout
@@ -330,6 +451,7 @@ async function openLinux(system: PerfSystem, pid: number): Promise<SamplerStart>
   const dir = posix.join('/proc', String(pid));
   const graphics = await linuxGraphics(system);
   const meter = threadMeter(system.clock);
+  const paging = rateMeter(system.clock);
 
   const threads = async (): Promise<Map<string, number> | null> => {
     const ids = await system.readdir(posix.join(dir, 'task')).catch(() => null);
@@ -346,19 +468,28 @@ async function openLinux(system: PerfSystem, pid: number): Promise<SamplerStart>
   };
 
   const take = async (): Promise<CheckReading | null> => {
-    const [times, status, card] = await Promise.all([
+    const [times, status, card, vmstat] = await Promise.all([
       threads(),
       system.readFile(posix.join(dir, 'status')).catch(() => null),
       graphics(),
+      system.readFile('/proc/vmstat').catch(() => ''),
     ]);
     const gameMemory = status === null ? null : parseVmRss(status);
     if (times === null || gameMemory === null) return null;
     const { total, available } = system.memory();
-    return { thread: meter(times), graphics: card, gameMemory, computerMemory: total - available };
+    const pages = paging(parsePagesSwappedIn(vmstat));
+    return {
+      thread: meter(times),
+      graphics: card,
+      gameMemory,
+      computerMemory: total - available,
+      paging: pages === null ? null : pages * PAGE_BYTES,
+    };
   };
 
-  if ((await take()) === null) return { ok: false, problem: 'game-not-running' };
-  return { ok: true, sampler: { read: take, close: () => undefined } };
+  const first = await take();
+  if (first === null) return { ok: false, problem: 'game-not-running' };
+  return { ok: true, sampler: plainSampler(take, first) };
 }
 
 /** How this computer's graphics card is read: nvidia-smi, the kernel's figure for AMD cards, or not at all. */
@@ -392,6 +523,7 @@ export function createPerfSystem(options: {
   run: CommandRunner;
   scriptFolder: string;
   systemRoot: string;
+  onBattery: () => boolean | null;
 }): PerfSystem {
   return {
     platform: options.platform,
@@ -406,6 +538,7 @@ export function createPerfSystem(options: {
       return file;
     },
     memory: () => ({ total: totalmem(), available: freemem() }),
+    onBattery: options.onBattery,
     clock: () => performance.now(),
     systemRoot: options.systemRoot,
   };

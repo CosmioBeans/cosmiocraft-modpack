@@ -9,6 +9,7 @@ import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.Comparator;
+import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
 
@@ -23,6 +24,8 @@ public final class SessionReport {
     private static final Gson GSON_LINE = new GsonBuilder().disableHtmlEscaping().serializeNulls().create();
     /** At most this many dimensions are listed per world, the longest stays first. */
     private static final int DIMENSIONS_LISTED = 8;
+    /** At most this many freezes come with the render thread's stack. */
+    private static final int STACKS_LISTED = 5;
     /** A bucket as Gson indents it, over four lines; JSON text never holds a raw line break inside a string. */
     private static final Pattern BUCKET = Pattern.compile("\\[\\n\\s*(null|[0-9.]+),\\n\\s*([0-9]+)\\n\\s*\\]");
 
@@ -57,6 +60,9 @@ public final class SessionReport {
         game.addProperty("java", data.javaVersion);
         game.addProperty("processors", data.processors);
         game.addProperty("os", data.operatingSystem);
+        game.addProperty("memory_mb", known(data.computerMemoryMb, 0));
+        game.addProperty("graphics_card", data.graphicsCard);
+        game.addProperty("graphics_driver", data.graphicsDriver);
         root.add("game", game);
         root.addProperty("startup_ms", data.startupMs < 0 ? null : data.startupMs);
         JsonObject extras = new JsonObject();
@@ -64,19 +70,12 @@ public final class SessionReport {
         extras.addProperty("shaders", data.shaders);
         extras.addProperty("distant_horizons", data.distantHorizons);
         root.add("extras", extras);
-        JsonObject settings = new JsonObject();
-        for (Map.Entry<String, Object> setting : data.settings.entrySet()) {
-            Object value = setting.getValue();
-            if (value instanceof Number number) {
-                settings.addProperty(setting.getKey(), number);
-            } else if (value instanceof Boolean flag) {
-                settings.addProperty(setting.getKey(), flag);
-            } else {
-                settings.addProperty(setting.getKey(), value == null ? null : String.valueOf(value));
-            }
-        }
-        root.add("settings", settings);
+        root.add("settings", settings(data.settings));
         root.add("frames", frames(data.frames, true));
+        root.add("freezes", freezes(data.freezes));
+        JsonArray tests = new JsonArray();
+        data.tests.forEach(test -> tests.add(test(test)));
+        root.add("tests", tests);
         root.add("memory", memory(data.resources));
         root.add("cpu", cpu(data.resources));
         JsonArray worlds = new JsonArray();
@@ -86,6 +85,95 @@ public final class SessionReport {
         root.add("worlds", worlds);
         root.add("previous", data.previous == null ? JsonNull.INSTANCE : data.previous);
         return root;
+    }
+
+    private static JsonObject settings(Map<String, Object> values) {
+        JsonObject settings = new JsonObject();
+        for (Map.Entry<String, Object> setting : values.entrySet()) {
+            Object value = setting.getValue();
+            if (value instanceof Number number) {
+                settings.addProperty(setting.getKey(), number);
+            } else if (value instanceof Boolean flag) {
+                settings.addProperty(setting.getKey(), flag);
+            } else {
+                settings.addProperty(setting.getKey(), value == null ? null : String.valueOf(value));
+            }
+        }
+        return settings;
+    }
+
+    private static JsonObject freezes(Freeze.Log log) {
+        JsonObject freezes = new JsonObject();
+        freezes.addProperty("from_ms", Freeze.THRESHOLD_MS);
+        freezes.addProperty("count", log.count());
+        freezes.addProperty("seconds", round(log.seconds(), 1));
+        // A stack takes about a KB, so only the longest freezes have theirs.
+        List<Freeze> withStack = log.longest().stream()
+                .sorted(Comparator.comparingDouble(Freeze::ms).reversed()).limit(STACKS_LISTED).toList();
+        JsonArray longest = new JsonArray();
+        for (Freeze freeze : log.longest()) {
+            longest.add(freeze(freeze, withStack.contains(freeze)));
+        }
+        freezes.add("longest", longest);
+        return freezes;
+    }
+
+    private static JsonObject freeze(Freeze freeze, boolean stack) {
+        JsonObject json = new JsonObject();
+        json.addProperty("time", time(freeze.time()));
+        json.addProperty("ms", round(freeze.ms(), 0));
+        json.addProperty("cause", freeze.cause());
+        json.addProperty("gc_ms", round(freeze.gcMs(), 0));
+        json.addProperty("render_cpu_ms", known(freeze.renderCpuMs(), 0));
+        json.addProperty("stopped_ms", round(freeze.stoppedMs(), 0));
+        json.addProperty("memory_free_mb", known(freeze.memoryFreeMb(), 0));
+        json.addProperty("dimension", freeze.dimension());
+        json.addProperty("screen", freeze.screen());
+        json.addProperty("loading", freeze.loading());
+        json.addProperty("mod", freeze.where().mod());
+        json.addProperty("at", freeze.where().at());
+        if (stack) {
+            JsonArray lines = new JsonArray();
+            freeze.where().stack().forEach(lines::add);
+            json.add("stack", lines);
+        }
+        return json;
+    }
+
+    /** A fixed test's result. */
+    public static JsonObject test(SessionData.TestResult result) {
+        JsonObject test = new JsonObject();
+        test.addProperty("time", time(result.time()));
+        test.addProperty("seconds", result.seconds());
+        test.addProperty("fps_average", round(result.frames().averageFps(), 1));
+        test.addProperty("fps_low_1pct", round(result.frames().lowFps(0.01), 1));
+        test.addProperty("fps_low_0_1pct", round(result.frames().lowFps(0.001), 1));
+        test.addProperty("ms_longest", round(result.frames().longestMs(), 1));
+        test.addProperty("dimension", result.dimension());
+        JsonArray place = new JsonArray();
+        place.add(result.x());
+        place.add(result.y());
+        place.add(result.z());
+        test.add("place", place);
+        test.addProperty("render_distance", result.renderDistance());
+        test.addProperty("window_width", result.width());
+        test.addProperty("window_height", result.height());
+        test.addProperty("shaders", result.shaders());
+        return test;
+    }
+
+    /** The fixed test's part of a live line: "waiting", "running", "done" or "stopped". */
+    public static JsonObject testState(String state, int seconds, SessionData.TestResult result) {
+        JsonObject test = new JsonObject();
+        test.addProperty("state", state);
+        test.addProperty("seconds", seconds);
+        test.add("result", result == null ? JsonNull.INSTANCE : test(result));
+        return test;
+    }
+
+    /** A rounded figure, or null for a negative one: unknown. */
+    private static Number known(double value, int decimals) {
+        return value < 0 ? null : round(value, decimals);
     }
 
     /** Frame figures; with {@code buckets}, also every bucket that counted frames, as [upper edge in ms, frames]. */
@@ -103,24 +191,29 @@ public final class SessionReport {
         frames.addProperty("ms_p99_9", any ? round(histogram.percentileMs(0.999), 2) : null);
         frames.addProperty("ms_longest", any ? round(histogram.longestMs(), 2) : null);
         if (buckets) {
-            JsonArray list = new JsonArray();
-            for (int i = 0; i < FrameHistogram.BUCKETS; i++) {
-                long count = histogram.count(i);
-                if (count > 0) {
-                    JsonArray bucket = new JsonArray();
-                    double edge = FrameHistogram.upperEdgeMs(i);
-                    if (Double.isInfinite(edge)) {
-                        bucket.add(JsonNull.INSTANCE);
-                    } else {
-                        bucket.add(edge);
-                    }
-                    bucket.add(count);
-                    list.add(bucket);
-                }
-            }
-            frames.add("buckets", list);
+            frames.add("buckets", buckets(histogram));
         }
         return frames;
+    }
+
+    /** Every bucket that counted frames, as [upper edge in ms, frames]. */
+    private static JsonArray buckets(FrameHistogram histogram) {
+        JsonArray list = new JsonArray();
+        for (int i = 0; i < FrameHistogram.BUCKETS; i++) {
+            long count = histogram.count(i);
+            if (count > 0) {
+                JsonArray bucket = new JsonArray();
+                double edge = FrameHistogram.upperEdgeMs(i);
+                if (Double.isInfinite(edge)) {
+                    bucket.add(JsonNull.INSTANCE);
+                } else {
+                    bucket.add(edge);
+                }
+                bucket.add(count);
+                list.add(bucket);
+            }
+        }
+        return list;
     }
 
     private static JsonObject memory(SessionData.ResourceStats stats) {
@@ -188,9 +281,13 @@ public final class SessionReport {
      * @param notCounted why frames aren't counted now ("not focused", "screen open", "no world"), or null when they are
      * @param window    the frames counted in the last 2 s
      * @param serverTickMs the server's last reported average tick time, or a negative number when there is none
+     * @param settings  the game's settings that change frame rates, as they are now
+     * @param freezes   the freezes since the last line
+     * @param test      the fixed test's state ({@link #testState}), or null without one
      */
     public static String liveLine(ZonedDateTime now, String phase, String notCounted, FrameHistogram window,
-            SessionData.ResourceSample sample, double serverTickMs, String dimension) {
+            SessionData.ResourceSample sample, SessionData.LiveSample live, double serverTickMs, String dimension,
+            Map<String, Object> settings, List<Freeze> freezes, JsonObject test) {
         JsonObject line = new JsonObject();
         line.addProperty("format", FORMAT);
         line.addProperty("time", time(now));
@@ -210,6 +307,21 @@ public final class SessionReport {
                 sample.renderThreadCpuPercent() < 0 ? null : round(sample.renderThreadCpuPercent(), 1));
         line.addProperty("server_tick_ms", serverTickMs < 0 ? null : round(serverTickMs, 1));
         line.addProperty("dimension", dimension);
+        line.addProperty("memory_free_mb", known(live.memoryFreeMb(), 0));
+        line.addProperty("memory_total_mb", known(live.memoryTotalMb(), 0));
+        line.addProperty("process_memory_mb", known(live.processMemoryMb(), 0));
+        line.addProperty("cpu_computer_percent", known(live.computerCpuPercent(), 1));
+        line.addProperty("graphics_lag_ms", known(live.graphicsLagMs(), 2));
+        line.addProperty("video_memory_mb", known(live.videoMemoryMb(), 0));
+        line.addProperty("video_memory_free_mb", known(live.videoMemoryFreeMb(), 0));
+        line.add("buckets", buckets(window));
+        line.add("settings", settings(settings));
+        JsonArray list = new JsonArray();
+        for (Freeze freeze : freezes) {
+            list.add(freeze(freeze, false));
+        }
+        line.add("freezes", list);
+        line.add("test", test == null ? JsonNull.INSTANCE : test);
         return GSON_LINE.toJson(line) + "\n";
     }
 

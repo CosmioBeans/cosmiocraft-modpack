@@ -1,6 +1,6 @@
 // The files the pack's CosmioCraft mod writes in the game folder: session files, the breadcrumb and the live lines,
 // and the Performance page's requests for them.
-import { access, appendFile, mkdir, writeFile } from 'node:fs/promises';
+import { access, appendFile, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import { tempFolder } from './helpers.ts';
@@ -27,6 +27,7 @@ import {
   withEnds,
 } from '../src/core/game/sessions.ts';
 import { STATE_FILE } from '../src/core/pack/installed.ts';
+import { createReportFiles } from '../src/core/service/reports.ts';
 import { sessionsHandlers } from '../src/core/service/sessions.ts';
 import { SettingsStore } from '../src/core/settings.ts';
 
@@ -311,7 +312,52 @@ describe('a live line', () => {
       cpuRenderThread: 80.2,
       serverTickMs: 19.6,
       dimension: 'minecraft:overworld',
+      // A mod from before these fields.
+      cpuComputer: null,
+      graphicsLagMs: null,
+      videoMemoryMb: null,
+      videoMemoryFreeMb: null,
+      buckets: [],
+      settings: null,
+      freezes: [],
+      test: null,
     });
+  });
+
+  it("gives the freezes, the game's settings, the frames' lengths and the fixed test", () => {
+    const line = parseLiveLine(
+      liveLine('2026-12-10T14:20:02Z', {
+        cpu_computer_percent: 61.2,
+        graphics_lag_ms: 14.25,
+        video_memory_mb: 4096,
+        video_memory_free_mb: 1024,
+        buckets: [[16.5, 118], [null, 1], ['x']],
+        settings: { render_distance: 12, max_fps: 120, vsync: true, refresh_rate: 144 },
+        freezes: [
+          { time: '2026-12-10T14:20:01Z', ms: 1800, cause: 'graphics driver', mod: 'sodium' },
+          { time: '2026-12-10T14:20:02Z', ms: 300, cause: 'a newer cause' },
+          { ms: 300 },
+        ],
+        test: { state: 'running', seconds: 12, result: null },
+      }),
+    );
+    const at = Date.parse('2026-12-10T14:20:01Z');
+    expect(line).toMatchObject({
+      cpuComputer: 61.2,
+      graphicsLagMs: 14.25,
+      videoMemoryMb: 4096,
+      videoMemoryFreeMb: 1024,
+      buckets: [
+        [16.5, 118],
+        [null, 1],
+      ],
+      settings: { renderDistance: 12, maxFps: 120, vsync: true, refreshRate: 144 },
+      test: { state: 'running', result: null },
+    });
+    expect(line?.freezes).toEqual([
+      { at, ms: 1800, cause: 'graphics-driver', dimension: null, mod: 'sodium' },
+      { at: at + 1000, ms: 300, cause: 'game', dimension: null, mod: null },
+    ]);
   });
 
   it('says why frames are not counted, and keeps a place with a colon whole', () => {
@@ -360,12 +406,12 @@ describe('a live line', () => {
     const game = await tempFolder();
     const start = Date.parse('2026-12-10T14:00:00Z');
     let text = '';
-    for (let i = 0; i < 400; i++) text += liveLine(isoTime(start + i * 2000));
+    for (let i = 0; i < 1200; i++) text += liveLine(isoTime(start + i * 2000));
     await writeSessionFiles(game, { 'live.jsonl': text });
     const lines = await readLiveLines(game);
     expect(lines.length).toBeGreaterThan(100);
-    expect(lines.length).toBeLessThan(400);
-    expect(lines.at(-1)?.at).toBe(start + 399 * 2000);
+    expect(lines.length).toBeLessThan(1200);
+    expect(lines.at(-1)?.at).toBe(start + 1199 * 2000);
   });
 });
 
@@ -445,6 +491,11 @@ describe("the Performance page's sessions and live figures", () => {
       settings,
       probe,
       feed,
+      reports: createReportFiles({
+        folders: { desktop: null, downloads: join(game, 'downloads') },
+        showItem: () => undefined,
+      }),
+      log: quietLog(),
       now: () => time,
     });
     return {
@@ -456,6 +507,19 @@ describe("the Performance page's sessions and live figures", () => {
       },
     };
   }
+
+  it('save a session without the names of its servers', async () => {
+    const { game, handlers } = await setUp();
+    const id = 'session-20261210-140305';
+    await writeSessionFiles(game, { [`${id}.json`]: sessionJson(id) });
+    expect(await handlers['sessions:save-report'](id)).toEqual({
+      ok: true,
+      value: { fileName: `cosmiocraft-${id}.json`, folder: 'downloads' },
+    });
+    const text = await readFile(join(game, 'downloads', `cosmiocraft-${id}.json`), 'utf8');
+    expect(JSON.parse(text)).toMatchObject({ id, worlds: [{ name: 'server', kind: 'server' }] });
+    await expect(handlers['sessions:save-report']('../settings')).rejects.toThrow();
+  });
 
   it('list the recent sessions with how they ended', async () => {
     const { game, handlers } = await setUp();

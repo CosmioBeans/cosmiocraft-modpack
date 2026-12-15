@@ -2,7 +2,7 @@
 import type { CosmioApi } from '../shared/ipc.ts';
 import type {
   CrashFix,
-  CheckLength,
+  CheckKind,
   GraphicsLevel,
   PerformanceState,
   InstallAnswers,
@@ -87,8 +87,7 @@ export const showPicture = (name: string) => window.cosmio.invoke('shots:show', 
 export const trashPicture = (name: string) => window.cosmio.invoke('shots:trash', name);
 export const openScreenshotsFolder = () => window.cosmio.invoke('shots:open-folder');
 export const getPerformance = () => window.cosmio.invoke('performance:get');
-export const startCheck = (length: CheckLength) =>
-  window.cosmio.invoke('performance:start', length);
+export const startCheck = (kind: CheckKind) => window.cosmio.invoke('performance:start', kind);
 export const stopCheck = () => window.cosmio.invoke('performance:stop');
 export const getCheck = (id: string) => window.cosmio.invoke('performance:check', id);
 export const closeCheck = () => window.cosmio.invoke('performance:close');
@@ -97,6 +96,7 @@ export const showCheckReport = () => window.cosmio.invoke('performance:show-repo
 export const onPerformance = (listener: (state: PerformanceState) => void) =>
   window.cosmio.on('performance:state', listener);
 export const getSessions = () => window.cosmio.invoke('sessions:list');
+export const saveSessionReport = (id: string) => window.cosmio.invoke('sessions:save-report', id);
 export const readLive = () => window.cosmio.invoke('live:read');
 export const stopLive = () => window.cosmio.invoke('live:stop');
 export const getGuide = () => window.cosmio.invoke('guide:get');

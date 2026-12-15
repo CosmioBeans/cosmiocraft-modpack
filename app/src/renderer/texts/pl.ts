@@ -1251,7 +1251,6 @@ export const pl: Translation = {
       ms: (ms) => `${ms}\u00a0ms`,
       seconds: (seconds) => `${seconds}\u00a0s`,
       gbOf: (used, max) => `${used} z ${max}\u00a0GB`,
-      none: 'brak danych',
     },
     live: {
       waiting: 'Dane gry pojawią się, gdy zakończy się jej wczytywanie.',

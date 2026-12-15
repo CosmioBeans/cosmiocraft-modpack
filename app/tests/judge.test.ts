@@ -6,7 +6,7 @@ import {
   stat,
   type JudgeInput,
 } from '../src/core/perf/judge.ts';
-import type { CheckReading } from '../src/shared/types.ts';
+import type { CheckReading, Freeze } from '../src/shared/types.ts';
 
 const GB = 1024 ** 3;
 
@@ -82,6 +82,107 @@ describe('judging a check', () => {
   });
 });
 
+const freeze = (ms: number, cause: Freeze['cause'] = 'game'): Freeze => ({
+  at: 0,
+  ms,
+  cause,
+  dimension: 'minecraft:overworld',
+  mod: null,
+});
+
+describe('freezes, slow moments and the frame rate limit', () => {
+  it('names the freezes when no part was at its limit', () => {
+    const result = judge(input(mix(30, 0, {}), { freezes: [freeze(700), freeze(36_000)] }));
+    expect(result?.limit).toBe('freezes');
+    expect(result?.fix).toBeNull();
+    // Short ones together under a second aren't the check's result.
+    expect(judge(input(mix(30, 0, {}), { freezes: [freeze(300), freeze(400)] }))?.limit).toBe(
+      'none',
+    );
+  });
+
+  it('names a busy part ahead of the freezes, and memory behind a freeze ahead of everything', () => {
+    const busy = mix(30, 20, { graphics: 99 });
+    expect(judge(input(busy, { freezes: [freeze(5000)] }))?.limit).toBe('graphics');
+    expect(judge(input(busy, { freezes: [freeze(5000, 'memory')] }))?.limit).toBe(
+      'computer-memory',
+    );
+  });
+
+  it('offers more memory for freezes that cleaned up a full heap', () => {
+    const readings = mix(30, 30, { gameMemory: 3.9 * GB });
+    const memory = { gameGb: 4, suggestedGb: 6, canSet: true };
+    const freezes = [freeze(2000, 'garbage-collection')];
+    expect(judge(input(readings, { memory, freezes }))?.fix).toEqual({ kind: 'memory', gb: 6 });
+    expect(judge(input(mix(30, 0, {}), { memory, freezes }))?.fix).not.toBeNull();
+    const roomy = mix(30, 30, { gameMemory: 2 * GB });
+    expect(judge(input(roomy, { memory, freezes }))?.fix).toBeNull();
+  });
+
+  it('names memory when the computer swaps for a tenth of the check', () => {
+    const hot = { computerMemory: 15.6 * GB, paging: 40 * 1024 ** 2 };
+    expect(judge(input(mix(30, 3, hot)))?.limit).toBe('computer-memory');
+    // Short for a moment without swapping: noticed, not named.
+    const result = judge(input(mix(30, 3, { computerMemory: 15.6 * GB })));
+    expect(result?.limit).toBe('none');
+    expect(result?.memoryLow).toBe(true);
+    expect(result?.memoryLeft).toBeCloseTo(0.4 * GB);
+  });
+
+  it('says when the frame rate is the highest the settings allow', () => {
+    const cap = { fps: 60, by: 'vsync' as const };
+    const result = judge(
+      input(
+        mix(30, 0, {}).map((r) => ({ ...r, fps: 59.4 })),
+        { cap },
+      ),
+    );
+    expect(result?.limit).toBe('frame-limit');
+    expect(result?.share).toBe(1);
+    expect(
+      judge(
+        input(
+          mix(30, 0, {}).map((r) => ({ ...r, fps: 45 })),
+          { cap },
+        ),
+      )?.limit,
+    ).toBe('none');
+  });
+
+  it('asks for no change when a fixed test runs at a smooth rate', () => {
+    const at = (fps: number) => mix(30, 30, { thread: 98, fps });
+    expect(judge(input(at(142), { fixedTest: true }))).toMatchObject({
+      limit: 'processor',
+      fix: null,
+    });
+    expect(judge(input(at(41), { fixedTest: true }))?.fix).toEqual({
+      kind: 'graphics',
+      level: 'medium',
+    });
+  });
+
+  it('finds the part behind the slow moments', () => {
+    const slow = { fps: 20, slowestMs: 90, graphics: 99 };
+    const readings = mix(30, 6, slow).map((r) => ({ fps: 60, slowestMs: 20, ...r }));
+    expect(judge(input(readings))?.slow).toEqual({ count: 6, part: 'graphics' });
+    const hitches = mix(30, 2, { slowestMs: 150, gcMs: 140 }).map((r) => ({
+      fps: 60,
+      slowestMs: 20,
+      ...r,
+    }));
+    expect(judge(input(hitches))?.slow).toEqual({ count: 2, part: 'garbage-collection' });
+    const unknown = mix(30, 2, { slowestMs: 150 }).map((r) => ({ fps: 60, slowestMs: 20, ...r }));
+    expect(judge(input(unknown))?.slow).toEqual({ count: 2, part: null });
+  });
+
+  it("takes the processor's speed only from the readings that worked it", () => {
+    const readings = mix(30, 5, { clock: 30 }).map((r) =>
+      r.clock === 30 ? r : { ...r, thread: 80, clock: 95 },
+    );
+    expect(judge(input(readings))?.clockLow).toBe(95);
+  });
+});
+
 describe('memory and figures', () => {
   it('counts memory as short under 0.7 GB, or 6% of a large computer, left over', () => {
     expect(memoryIsShort(7.2 * GB, 8 * GB)).toBe(false);
@@ -95,9 +196,11 @@ describe('memory and figures', () => {
       ...r,
       fps: i === 3 ? null : 40 + (i % 2) * 20,
     }));
-    expect(judge(input(readings))?.frames).toEqual({
+    expect(judge(input(readings, { low1: 31 }))?.frames).toEqual({
       average: (10 * 40 + 9 * 60) / 19,
       lowest: 40,
+      low1: 31,
+      slowestMs: null,
     });
     expect(judge(input(mix(20, 0, {})))?.frames).toBeNull();
   });

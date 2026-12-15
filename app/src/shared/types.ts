@@ -721,15 +721,28 @@ export type ScreenshotsState = { state: 'not-installed' } | { state: 'ready'; sh
 export type CheckLength = 2 | 5 | 10;
 export const CHECK_LENGTHS: readonly CheckLength[] = [2, 5, 10];
 
+/** Seconds the mod's fixed test runs. */
+export const FIXED_TEST_S = 60;
+
 /** Seconds between two readings. */
 export const CHECK_INTERVAL_S = 2;
 
+/** A check of the game as it is played, for a chosen time, or the mod's fixed test: the same minute every time. */
+export type CheckKind = CheckLength | 'fixed';
+
 /**
  * What held the frame rate back. processor-or-graphics: the game's busiest thread was at its limit on a computer
- * whose graphics card can't be read, so either one may be.
+ * whose graphics card can't be read, so either one may be. freezes: nothing was at its limit for long, but the
+ * picture stood still. frame-limit: the game reached the frame rate its own settings allow.
  */
 export type CheckLimit =
-  'processor' | 'graphics' | 'processor-or-graphics' | 'computer-memory' | 'none';
+  | 'processor'
+  | 'graphics'
+  | 'processor-or-graphics'
+  | 'computer-memory'
+  | 'freezes'
+  | 'frame-limit'
+  | 'none';
 
 /**
  * Where a check's game figures come from. mod: the pack's CosmioCraft mod sends the frame rate, the render thread's
@@ -753,6 +766,60 @@ export interface CheckReading {
   fps?: number | null;
   /** The slowest frame of those 2 s, in ms (mod only). */
   slowestMs?: number | null;
+  /** Why frames weren't counted (mod only); null while they were. */
+  notCounted?: NotCounted | null;
+  /** The graphics card's use is worked out from how far the card trailed the game, as the computer doesn't say it. */
+  graphicsEstimated?: boolean;
+  /** Garbage collection in the 2 s, in ms (mod only). */
+  gcMs?: number | null;
+  /** Memory read back from the disk, in bytes a second. */
+  paging?: number | null;
+  /** All programs' use of all processors. */
+  processor?: number | null;
+  /** The processor's speed, as a percentage of its rated one; above 100 while it boosts (Windows only). */
+  clock?: number | null;
+  /** The graphics card's own memory in use (mod only, where the driver says). */
+  videoMemory?: number | null;
+  /** The server's last reported average tick, in ms (mod only). */
+  serverTickMs?: number | null;
+}
+
+/** The part that was busy in most of the moments the game ran slowly. */
+export type SlowPart = 'processor' | 'graphics' | 'computer-memory' | 'garbage-collection';
+
+/** The moments of a check that ran slowly: well under its usual frame rate, or with a frame of 100 ms or more. */
+export interface SlowMoments {
+  /** Readings. */
+  count: number;
+  /** null when no part was busy in most of them. */
+  part: SlowPart | null;
+}
+
+/** The highest frame rate the game's own settings allow. */
+export interface FrameCap {
+  fps: number;
+  by: 'limit' | 'vsync';
+}
+
+/** The game and computer a check ran with, as the mod and the computer tell; null where they don't. */
+export interface CheckConditions {
+  renderDistance: number | null;
+  simulationDistance: number | null;
+  /** null: no limit, or unknown. */
+  cap: FrameCap | null;
+  /** Whether the game told its frame limit and vertical sync. */
+  capKnown: boolean;
+  shaders: boolean | null;
+  distantHorizons: boolean | null;
+  /** The graphics card the game draws with, and its driver. */
+  graphicsCard: string | null;
+  graphicsDriver: string | null;
+  /** A card for games that the computer has too while the game draws with the processor's own. */
+  strongerCard: string | null;
+  /** The computer ran on its battery. */
+  onBattery: boolean | null;
+  /** Why the computer doesn't say how busy its graphics card is; null when it does. */
+  graphicsMissing: 'no-counters' | 'failed' | null;
 }
 
 /** The average and the highest of one kind of reading. */
@@ -774,7 +841,23 @@ export interface CheckResult {
   gameMemory: CheckStat | null;
   computerMemory: CheckStat;
   /** The frame rate's average and its lowest 2-s reading, when the mod sent it. */
-  frames?: { average: number; lowest: number } | null;
+  frames?: {
+    average: number;
+    lowest: number;
+    /** The frame rate of the slowest 1% of frames. */
+    low1?: number | null;
+    slowestMs?: number | null;
+  } | null;
+  slow?: SlowMoments | null;
+  /** The least memory the computer had free, in bytes, and whether that was too little. */
+  memoryLeft?: number;
+  memoryLow?: boolean;
+  /** The most memory read back from the disk, in bytes a second. */
+  pagingPeak?: number | null;
+  /** The slowest the processor ran while the game kept it busy, as a percentage of its rated speed. */
+  clockLow?: number | null;
+  videoMemoryPeak?: number | null;
+  serverTickPeak?: number | null;
   fix: CheckFix;
 }
 
@@ -784,8 +867,8 @@ export interface PerformanceCheck {
   id: string;
   startedAt: number;
   endedAt: number;
-  /** The length the player chose; the check may have ended earlier. */
-  length: CheckLength;
+  /** The length the player chose, in minutes (the check may have ended earlier), or the fixed test. */
+  length: CheckKind;
   /** The game closed before the time was up. */
   endedEarly: boolean;
   packVersion: string | null;
@@ -800,21 +883,30 @@ export interface PerformanceCheck {
   readings: CheckReading[];
   result: CheckResult;
   source?: CheckSource;
+  conditions?: CheckConditions;
+  freezes?: Freeze[];
+  /** For a fixed test: what the mod measured. */
+  test?: FixedTestResult | null;
+  /** The mod's session the check ran in. */
+  session?: string | null;
 }
 
 /** A check in the list of earlier ones. */
 export interface CheckSummary {
   id: string;
   startedAt: number;
-  length: CheckLength;
+  length: CheckKind;
   limit: CheckLimit;
   graphicsLevel: GraphicsLevel | null;
   gameMemoryGb: number | null;
+  test: FixedTestResult | null;
 }
 
 /** A check that is recording now. */
 export interface CheckRecording {
-  length: CheckLength;
+  /** The fixed test: waiting for the game's window, or running. null for a check of the game as played. */
+  test: 'waiting' | 'running' | null;
+  length: CheckKind;
   startedAt: number;
   /** Seconds recorded so far. */
   elapsed: number;
@@ -835,7 +927,11 @@ export type CheckProblem =
   /** A check is already recording. */
   | 'busy'
   /** The check ended before it had half a minute of readings. */
-  | 'too-short';
+  | 'too-short'
+  /** The fixed test needs the pack's CosmioCraft mod in the running game. */
+  | 'test-needs-mod'
+  /** The player moved, a screen opened or the game lost the focus during the fixed test, or it never had it. */
+  | 'test-stopped';
 
 export interface PerformanceState {
   installed: boolean;
@@ -1019,6 +1115,47 @@ export interface SessionWorld {
   voiceChat: 'connected' | 'not-connected' | null;
 }
 
+/** Why the picture stood still, as the mod worked it out (its docs/session-files.md). */
+export type FreezeCause =
+  | 'memory'
+  | 'paused'
+  | 'garbage-collection'
+  | 'window'
+  | 'graphics-driver'
+  | 'waiting'
+  | 'loading'
+  | 'game';
+
+/** A frame that took a quarter of a second or longer. */
+export interface Freeze {
+  at: number;
+  ms: number;
+  cause: FreezeCause;
+  dimension: string | null;
+  /** The id of the mod the game was most likely busy with. */
+  mod: string | null;
+}
+
+export interface SessionFreezes {
+  count: number;
+  /** All of them together. */
+  seconds: number;
+  /** The longest ones, in the order they happened. */
+  longest: Freeze[];
+}
+
+/** What one fixed test measured, and where. */
+export interface FixedTestResult {
+  fpsAverage: number;
+  fpsLow1: number | null;
+  msLongest: number | null;
+  dimension: string | null;
+  place: [number, number, number] | null;
+  renderDistance: number | null;
+  window: { width: number; height: number } | null;
+  shaders: boolean | null;
+}
+
 export interface SessionMemory {
   heapUsedMbAverage: number | null;
   heapUsedMbMax: number | null;
@@ -1055,8 +1192,13 @@ export interface GameSession {
     simulationDistance: number | null;
     maxFps: number | null;
     vsync: boolean | null;
+    refreshRate: number | null;
   };
+  graphicsCard: string | null;
+  graphicsDriver: string | null;
   frames: SessionFrames | null;
+  /** null: the session is from a mod version that didn't note them. */
+  freezes: SessionFreezes | null;
   memory: SessionMemory | null;
   cpu: { processPercent: number | null; renderThreadPercent: number | null };
   worlds: SessionWorld[];
@@ -1100,6 +1242,21 @@ export interface LiveLine {
   /** The server's last reported average tick; null without one. */
   serverTickMs: number | null;
   dimension: string | null;
+  /** All programs' share of all processors. */
+  cpuComputer: number | null;
+  /** How far the graphics card trailed the game. */
+  graphicsLagMs: number | null;
+  videoMemoryMb: number | null;
+  videoMemoryFreeMb: number | null;
+  /** The 2 s' frames by how long they took: [at most this many ms (null: longer than all), frames]. */
+  buckets: [number | null, number][];
+  settings: GameSession['settings'] | null;
+  /** The freezes since the line before. */
+  freezes: Freeze[];
+  test: {
+    state: 'waiting' | 'running' | 'done' | 'stopped';
+    result: FixedTestResult | null;
+  } | null;
 }
 
 /** How many seconds of live lines the screens get: the newest two minutes. */

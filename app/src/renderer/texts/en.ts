@@ -4,13 +4,16 @@ import type {
   ActionProblem,
   CheckLimit,
   CheckProblem,
+  FreezeCause,
   GpuVendor,
   GraphicsLevel,
   LauncherId,
   LeftoverKind,
+  NotCounted,
   PackState,
   Platform,
   ServerProblem,
+  SlowPart,
   TaskStep,
 } from '../../shared/types.ts';
 import type { AppUpdateProblem } from '../../shared/update.ts';
@@ -1037,6 +1040,17 @@ export const en = {
     notInstalled:
       'Install the pack from Home first. A performance check records the game while it runs.',
     lead: 'A performance check records the processor, graphics card and memory while the game is played as usual, then names what limits the frame rate and the change that helps.',
+    kind: 'Kind',
+    kinds: { play: 'Normal play', fixed: 'Fixed test' },
+    /** The mod's fixed test: the same minute every time, to compare settings with. */
+    fixedLead:
+      'The fixed test takes one minute in the game. The view turns around the player without a frame rate limit or vertical sync, so results from the same place can be compared, such as before and after a change of settings.',
+    fixedRunning:
+      'The game is running. The fixed test starts once the game window is in focus with no menu open. Moving, taking damage or opening a menu stops it.',
+    fixedWaiting:
+      'Waiting for the game window. The test starts once it is in focus with no menu open.',
+    fixedNote:
+      'Moving, taking damage or opening a menu in the game stops the test without a result.',
     length: 'Length',
     minutes: (n: number) => plural(n, '1 minute', `${n} minutes`),
     gameRunning:
@@ -1052,6 +1066,10 @@ export const en = {
       'not-installed': 'The pack is not installed in this game folder.',
       busy: 'A check is already recording.',
       'too-short': 'The check ended before it had half a minute of readings, so it has no result.',
+      'test-needs-mod':
+        "The running game does not have the fixed test. It is in the newest version of the pack's CosmioCraft mod: update the pack, then start the game again.",
+      'test-stopped':
+        'The fixed test has no result: the game window was not in focus, a menu opened, or the player moved or took damage.',
     } satisfies Record<CheckProblem, string>,
     recording: 'Recording',
     elapsed: (done: string, total: string) => `${done} of ${total}`,
@@ -1070,6 +1088,11 @@ export const en = {
     fpsRange: (average: string, lowest: string) => `average ${average}, lowest ${lowest}`,
     computerMemory: 'Computer memory in use',
     notRead: 'Not reported by this computer',
+    readFailed: 'Could not be read',
+    graphicsEstimated: "Graphics card (estimated from the game's frames)",
+    diskReads: 'Memory read back from the disk',
+    mbPerSecond: (mb: string) => `${mb} MB/s`,
+    clock: 'Processor speed (share of its rated speed)',
     waiting: 'First reading in a moment',
     gb: (amount: string) => `${amount} GB`,
     gbOf: (used: string, total: string) => `${used} of ${total} GB`,
@@ -1078,6 +1101,8 @@ export const en = {
       graphics: 'The graphics card limits the frame rate',
       'processor-or-graphics': 'The processor or the graphics card limits the frame rate',
       'computer-memory': 'The computer runs short of memory',
+      freezes: 'The game froze',
+      'frame-limit': 'The game reaches the highest frame rate its settings allow',
       none: 'Nothing ran at its limit',
     } satisfies Record<CheckLimit, string>,
     why: {
@@ -1093,6 +1118,24 @@ export const en = {
       memory: (share: string) =>
         `For ${share} of the check, the computer had little memory left. It then moves memory to the disk, which makes the game stutter.`,
       none: 'No part stayed at its limit for long. The frame rate was set by the frame rate limit or vertical sync in the Video Settings, or the computer had frames to spare.',
+      /** The game told its settings, and neither a limit nor vertical sync was reached. */
+      noneMeasured: 'No part stayed at its limit for long, and no long freeze was recorded.',
+      frameLimit: (share: string, fps: string) =>
+        `For ${share} of the check, the game ran at the ${fps} FPS set as the frame rate limit in the Video Settings.`,
+      vsync: (share: string, fps: string) =>
+        `For ${share} of the check, the game ran at the ${fps} FPS of the display: vertical sync in the Video Settings allows no more.`,
+      freezes: (count: number, total: string, longest: string) =>
+        plural(
+          count,
+          `The picture stood still once, for ${longest} s.`,
+          `The picture stood still ${count} times for ${total} s in total, the longest for ${longest} s.`,
+        ),
+      slowest: (low: string, ms: string) =>
+        `The slowest 1% of frames ran at ${low} FPS; the slowest frame took ${ms} ms.`,
+      fixedTest: (average: string, low: string) =>
+        `The fixed test averaged ${average} FPS; the slowest 1% of frames ran at ${low} FPS.`,
+      fixedBefore: (average: string, when: string) =>
+        `The fixed test before it from the same place, ${when}, averaged ${average} FPS.`,
       /** With the pack's CosmioCraft mod, the check reads the render thread and the frame rate. */
       renderProcessor: (share: string) =>
         `For ${share} of the check, the game's render thread kept a processor core fully busy: the game waited on the processor.`,
@@ -1102,6 +1145,66 @@ export const en = {
         `For ${share} of the check, the game's render thread kept a processor core fully busy. This computer does not report how busy its graphics card is, and a busy graphics card looks the same from the processor's side.`,
       frameRate: (average: string, lowest: string) =>
         `The frame rate averaged ${average} FPS; the slowest 2 seconds ran at ${lowest} FPS.`,
+    },
+    /** What held the picture still, in the list of freezes. */
+    freezeCauses: {
+      memory: 'computer out of memory',
+      paused: 'computer asleep or paused',
+      'garbage-collection': 'Java memory cleanup',
+      window: 'window system',
+      'graphics-driver': 'graphics driver',
+      waiting: 'waiting for another task',
+      loading: 'world loading',
+      game: 'game code',
+    } satisfies Record<FreezeCause, string>,
+    /** The same, as a sentence of the result, with what helps. */
+    freezeWhy: {
+      memory:
+        'The computer had almost no free memory and moved memory to the disk. Closing other programs leaves more for the game.',
+      paused:
+        'The whole computer stood still, as when it goes to sleep. The power settings of the system set when it does.',
+      'garbage-collection': "Most of that time went to Java's cleanup of the game's memory.",
+      window:
+        "Most of that time, the game waited for the system's windows, as when a window is moved or a display changes.",
+      'graphics-driver':
+        'Most of that time, the game waited for the graphics driver. A newer driver from the maker of the graphics card can help.',
+      waiting: 'Most of that time, the game waited for another of its own tasks.',
+      loading: 'Most of that time, the game was loading the world.',
+      game: 'Most of that time, the game was busy with its own code.',
+    } satisfies Record<FreezeCause, string>,
+    freezeMod: (mod: string) => `The mod it was most likely busy with: ${mod}.`,
+    freezes: 'Freezes',
+    freezesTotal: (count: number, seconds: string) =>
+      plural(count, `1, ${seconds} s`, `${count}, ${seconds} s in total`),
+    noFreezes: 'None',
+    freezeLength: (seconds: string) => `${seconds} s`,
+    /** What else the check noticed, under the result. */
+    found: {
+      title: 'Also found',
+      freezes: (count: number, total: string, cause: string) =>
+        plural(
+          count,
+          `1 freeze of ${total} s, cause: ${cause}`,
+          `${count} freezes, ${total} s in total, main cause: ${cause}`,
+        ),
+      slow: (seconds: number) =>
+        `${seconds} s well under the usual frame rate, with no part at its limit`,
+      slowPart: (seconds: number, part: string) =>
+        `${seconds} s well under the usual frame rate, mostly due to: ${part}`,
+      slowParts: {
+        processor: 'processor',
+        graphics: 'graphics card',
+        'computer-memory': 'computer memory',
+        'garbage-collection': 'Java memory cleanup',
+      } satisfies Record<SlowPart, string>,
+      memoryLeft: (gb: string) => `Computer memory down to ${gb} GB free`,
+      strongerCard: (used: string, other: string) =>
+        `The game runs on ${used}, not on the ${other}. The graphics settings of the system choose the card for each program.`,
+      battery: 'The computer ran on its battery, which slows the processor and the graphics card',
+      clock: (percent: string) =>
+        `Processor down to ${percent} of its rated speed under load: heat or a power saving mode`,
+      serverTick: (ms: string) =>
+        `Server ticks up to ${ms} ms on average: over 50 ms, the world itself runs slow`,
     },
     fixLevel: {
       low: 'The Low graphics level shortens the view distance to 6 chunks and turns off clouds, shadows and smooth lighting, which leaves less to do each frame.',
@@ -1120,6 +1223,9 @@ export const en = {
     memoryHas: (gameGb: number, computerGb: number) =>
       `The game has ${gameGb} GB of this computer's ${computerGb} GB.`,
     memoryLeaves: (gb: number) => `${gb} GB leaves more for the system and other programs.`,
+    memoryFull: (gameGb: number) =>
+      `The game used nearly all of its ${gameGb} GB, so Java had to clean up often.`,
+    memoryMore: (gb: number) => `${gb} GB suits this computer and leaves Java more room.`,
     closePrograms:
       'Closing other programs, such as a web browser, leaves more memory for the game.',
     apply: (level: string) => `Apply ${level}`,
@@ -1132,6 +1238,13 @@ export const en = {
     lengthSeconds: (minutes: number, seconds: number) => `${minutes} min ${seconds} s`,
     average: (average: string, peak: string) => `average ${average}, peak ${peak}`,
     at: (time: string, value: string) => `at ${time}: ${value}`,
+    noFigures: 'no figures from the game',
+    /** Why a moment of the frame rate's chart is empty. */
+    gaps: {
+      'not-focused': 'game in the background',
+      'screen-open': 'menu open',
+      'no-world': 'not in a world',
+    } satisfies Record<NotCounted, string>,
     saveReport: 'Save report',
     saving: 'Saving',
     saved: {
@@ -1153,6 +1266,14 @@ export const en = {
     computerMemoryOnly: (gb: number) => `${gb} GB of memory`,
     threads: (n: number) => plural(n, '1 processor thread', `${n} processor threads`),
     endedEarly: 'ended early',
+    renderDistance: (chunks: number) =>
+      plural(chunks, 'render distance 1 chunk', `render distance ${chunks} chunks`),
+    cap: {
+      limit: (fps: string) => `limit ${fps} FPS`,
+      vsync: (fps: string) => `vertical sync at ${fps} FPS`,
+    },
+    noCap: 'no frame rate limit',
+    shadersOn: 'shaders on',
     earlier: 'Earlier checks',
     show: 'Show',
     back: 'Back',
@@ -1170,6 +1291,7 @@ export const en = {
         fps: 'Average FPS',
         low: '1% low FPS',
         slowest: 'Slowest frame',
+        freezes: 'Freezes',
         memory: 'Memory peak',
         join: 'Join time',
         tick: 'Server tick',
@@ -1181,6 +1303,7 @@ export const en = {
             ? 'under 1 min'
             : `${minutes} min`
           : `${hours} h ${minutes} min`,
+      saveNewest: 'Save newest session',
       running: 'Running now',
       /** A session that didn't close normally: it crashed, froze or was ended. */
       stopped: (place: string) => `Stopped ${place}`,
@@ -1188,7 +1311,7 @@ export const en = {
       ms: (ms: string) => `${ms} ms`,
       seconds: (seconds: string) => `${seconds} s`,
       gbOf: (used: string, max: string) => `${used} of ${max} GB`,
-      none: 'no data',
+      freezes: (count: number, seconds: string) => (count === 0 ? '0' : `${count} (${seconds} s)`),
     },
     /** The running game's figures, which the pack's CosmioCraft mod sends every 2 s while this view is open. */
     live: {

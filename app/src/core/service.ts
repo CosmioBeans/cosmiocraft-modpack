@@ -29,6 +29,7 @@ import { reinstallHandlers } from './service/reinstall.ts';
 import { createMemoryAccess, memoryHandlers } from './service/memory.ts';
 import { checkRelease, createPackDataAccess } from './service/pack-data.ts';
 import { performanceHandlers } from './service/performance.ts';
+import { createReportFiles } from './service/reports.ts';
 import { ActionError, attempt } from './service/problems.ts';
 import { screenshotHandlers, type Pictures } from './service/screenshots.ts';
 import { sessionsHandlers } from './service/sessions.ts';
@@ -113,6 +114,8 @@ export function createService(parts: ServiceParts): Handlers {
   parts.onQuit?.(() => {
     feed.closeNow();
   });
+  // The Performance page's checks and sessions; the Help page has its own.
+  const reports = createReportFiles({ folders: parts.reportFolders, showItem: parts.showItem });
   const { gameDir: startDir } = settings.current;
   if (startDir !== null) {
     removeLeftRequest(startDir).catch((error: unknown) => {
@@ -341,9 +344,8 @@ export function createService(parts: ServiceParts): Handlers {
       memory,
       feed,
       folder: parts.checksFolder,
-      reportFolders: parts.reportFolders,
+      reports,
       computer: parts.computer,
-      showItem: parts.showItem,
       emit: parts.emit,
       log,
       now,
@@ -353,6 +355,8 @@ export function createService(parts: ServiceParts): Handlers {
       settings,
       probe: parts.probe,
       feed,
+      reports,
+      log,
       now,
     }),
     ...guideHandlers({

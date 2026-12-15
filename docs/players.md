@@ -114,12 +114,21 @@ Bin or Trash. **Clean reinstall**, for an install that **Check and repair** can'
 
 ### Performance
 
-**Game sessions** lists the last 10 sessions with their frame rate, memory and server tick; while the game runs,
-**Now** shows the last two minutes. Both need the pack's CosmioCraft mod in the game.
+**Game sessions** lists the last 10 sessions with their frame rate, freezes, memory and server tick; while the game
+runs, **Now** shows the last two minutes. Both need the pack's CosmioCraft mod in the game. **Save newest session**
+saves the last session's figures to the Desktop or Downloads.
 
-**Performance check** records the processor, graphics card and memory for 2, 5 or 10 minutes of normal play, then
-names what limits the frame rate and the change that helps (such as a lower graphics level or more memory), which it
-can apply. **Save report** saves a check to the Desktop or Downloads.
+**Performance check** has two kinds:
+
+- **Normal play** records the processor, graphics card, memory and freezes for 2, 5 or 10 minutes of play.
+- **Fixed test** turns the view around the player for one minute without a frame rate limit. Results from the same
+  place can be compared, such as before and after a change of settings. Moving, taking damage or opening a menu stops
+  it.
+
+The result names what limits the frame rate and the change that helps (such as a lower graphics level or more memory),
+which the app can apply. **Also found** lists what else the check noticed: freezes and their likely cause, a game that
+runs on the weaker of two graphics cards, a laptop on its battery, a processor slowed by heat. **Save report** saves a
+check to the Desktop or Downloads.
 
 ### Help
 

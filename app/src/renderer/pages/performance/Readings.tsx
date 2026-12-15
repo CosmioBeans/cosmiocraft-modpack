@@ -1,21 +1,24 @@
 import { useState, type PointerEvent } from 'react';
 import styles from './Performance.module.css';
-import { saveCheckReport, showCheckReport } from '../../api.ts';
-import { TextButton } from '../../design/Button.tsx';
+import { SaveReport } from './SaveReport.tsx';
+import { saveCheckReport } from '../../api.ts';
 import { Panel } from '../../design/Panel.tsx';
-import { Status } from '../../design/Status.tsx';
-import { clock, gbNumber, percentText, wholeGb } from '../../format.ts';
+import { clock, decimal, gbNumber, percentText, wholeGb } from '../../format.ts';
+import type { Texts } from '../../texts/en.ts';
 import { useTexts } from '../../texts/index.tsx';
 import {
   CHECK_INTERVAL_S,
-  type ActionProblem,
+  FIXED_TEST_S,
   type CheckReading,
   type CheckStat,
+  type Freeze,
   type PerformanceCheck,
-  type SavedReport,
 } from '../../../shared/types.ts';
 
 const GB = 1024 ** 3;
+const MB = 1024 ** 2;
+/** Less than this read back from the disk each second is the system's everyday housekeeping. */
+const WORTH_SHOWING_MB = 1;
 
 interface Series {
   name: string;
@@ -30,6 +33,10 @@ interface Series {
   limit: boolean;
   /** The figures beside the chart when nothing is pointed at; null: the average and peak. */
   summary: string | null;
+  /** What a moment without a value says; null: nothing, and the figures stay. */
+  gap?: (index: number) => string | null;
+  /** What the row says when no moment has a value. */
+  missing?: string;
 }
 
 /** Every reading of a check as a small chart each, the named part's in amber, with the report to save. */
@@ -54,6 +61,12 @@ export function Readings({ check }: { check: PerformanceCheck }) {
   const showFps = (v: number) => p.fps(String(Math.round(v)));
   const frames = check.result.frames ?? null;
 
+  const pagingTop = Math.ceil(Math.max(0, ...check.readings.map((r) => r.paging ?? 0)) / MB);
+  const showMb = (v: number) => p.mbPerSecond(decimal(t.locale, v));
+  // The speed comes with every fourth reading: each one stands until the next.
+  const clocks = held(pick((r) => r.clock ?? null));
+  const clockTop = Math.max(100, Math.ceil(Math.max(0, ...clocks.map((v) => v ?? 0)) / 20) * 20);
+
   const series: Series[] = [
     ...(mod
       ? [
@@ -67,7 +80,13 @@ export function Readings({ check }: { check: PerformanceCheck }) {
             limit: false,
             summary:
               frames === null ? null : p.fpsRange(showFps(frames.average), showFps(frames.lowest)),
-          },
+            gap: (i) => {
+              const reading = check.readings[i];
+              // Checks from before the mod gave its reasons have none to show.
+              if (reading?.notCounted === undefined) return null;
+              return reading.notCounted === null ? p.noFigures : p.gaps[reading.notCounted];
+            },
+          } satisfies Series,
         ]
       : []),
     {
@@ -81,7 +100,10 @@ export function Readings({ check }: { check: PerformanceCheck }) {
       summary: null,
     },
     {
-      name: p.graphics,
+      name: check.readings.some((r) => r.graphicsEstimated === true)
+        ? p.graphicsEstimated
+        : p.graphics,
+      missing: check.conditions?.graphicsMissing === 'failed' ? p.readFailed : p.notRead,
       values: pick((r) => r.graphics),
       stat: check.result.graphics,
       max: 100,
@@ -110,12 +132,40 @@ export function Readings({ check }: { check: PerformanceCheck }) {
       limit: limit === 'computer-memory',
       summary: null,
     },
+    ...(pagingTop < WORTH_SHOWING_MB
+      ? []
+      : [
+          {
+            name: p.diskReads,
+            values: pick((r) => (isNumber(r.paging) ? r.paging / MB : null)),
+            stat: statOf(pick((r) => (isNumber(r.paging) ? r.paging / MB : null))),
+            max: pagingTop,
+            show: showMb,
+            axis: [showMb(0), showMb(pagingTop)] satisfies [string, string],
+            limit: limit === 'computer-memory',
+            summary: null,
+          },
+        ]),
+    ...(clocks.every((v) => v === null)
+      ? []
+      : [
+          {
+            name: p.clock,
+            values: clocks,
+            stat: statOf(clocks),
+            max: clockTop,
+            show: percent,
+            axis: [percent(0), percent(clockTop)] satisfies [string, string],
+            limit: false,
+            summary: null,
+          },
+        ]),
   ];
 
   const seconds = check.readings.length * CHECK_INTERVAL_S;
   const length = check.endedEarly
     ? p.lengthSeconds(Math.floor(seconds / 60), seconds % 60)
-    : p.minutes(check.length);
+    : p.minutes(check.length === 'fixed' ? FIXED_TEST_S / 60 : check.length);
   const date = new Intl.DateTimeFormat(t.locale, { dateStyle: 'long', timeStyle: 'short' });
   const time = new Intl.DateTimeFormat(t.locale, { timeStyle: 'short' });
   const facts = [
@@ -125,6 +175,7 @@ export function Readings({ check }: { check: PerformanceCheck }) {
       ? p.computerMemoryOnly(wholeGb(check.computerMemoryBytes))
       : p.memoryOf(check.gameMemoryGb, wholeGb(check.computerMemoryBytes)),
     p.threads(check.cpuCores),
+    ...conditionFacts(t, check),
     ...(check.endedEarly ? [p.endedEarly] : []),
   ].join(p.separator);
 
@@ -132,19 +183,93 @@ export function Readings({ check }: { check: PerformanceCheck }) {
     <Panel
       title={p.readings}
       count={p.readingsCount(length, CHECK_INTERVAL_S)}
-      tools={<SaveReport id={check.id} />}
+      tools={<SaveReport save={() => saveCheckReport(check.id)} />}
       size="grow"
       flush
     >
       <div className="panel-rows">
+        {check.freezes !== undefined && <FreezeRow freezes={check.freezes} />}
         {series.map((s) => (
           <ReadingRow key={s.name} series={s} />
         ))}
       </div>
       <p className="panel-foot">
-        {p.foot(p.span(date.format(check.startedAt), time.format(check.endedAt)), facts)}
+        {/* "8:26 p. m." brings its own period. */}
+        {p.foot(
+          p.span(date.format(check.startedAt), time.format(check.endedAt)).replace(/\.$/, ''),
+          facts,
+        )}
       </p>
     </Panel>
+  );
+}
+
+function isNumber(value: number | null | undefined): value is number {
+  return value !== null && value !== undefined;
+}
+
+/** The game's settings and the computer's parts that change the frame rate. */
+function conditionFacts(t: Texts, { conditions: c }: PerformanceCheck): string[] {
+  if (c === undefined) return [];
+  const p = t.performance;
+  return [
+    ...(c.graphicsCard === null ? [] : [c.graphicsCard]),
+    ...(c.renderDistance === null ? [] : [p.renderDistance(c.renderDistance)]),
+    ...(c.cap !== null
+      ? [p.cap[c.cap.by](String(Math.round(c.cap.fps)))]
+      : c.capKnown
+        ? [p.noCap]
+        : []),
+    ...(c.shaders === true ? [p.shadersOn] : []),
+  ];
+}
+
+/** Each value stands until the next one; the moments before the first have none. */
+function held(values: (number | null)[]): (number | null)[] {
+  let last: number | null = null;
+  return values.map((value) => (last = value ?? last));
+}
+
+function statOf(values: (number | null)[]): CheckStat | null {
+  const read = values.filter((v) => v !== null);
+  if (read.length === 0) return null;
+  return { average: read.reduce((sum, v) => sum + v, 0) / read.length, peak: Math.max(...read) };
+}
+
+/** The moments the picture stood still: when, how long, what held it and the mod the game was busy with. */
+function FreezeRow({ freezes }: { freezes: Freeze[] }) {
+  const t = useTexts();
+  const p = t.performance;
+  const time = new Intl.DateTimeFormat(t.locale, { timeStyle: 'medium' });
+  const seconds = freezes.reduce((sum, freeze) => sum + freeze.ms, 0) / 1000;
+  return (
+    <div className={styles.reading}>
+      <div className={styles.readingText}>
+        <span>{p.freezes}</span>
+        <span className={styles.figures}>
+          {freezes.length === 0
+            ? p.noFreezes
+            : p.freezesTotal(freezes.length, decimal(t.locale, seconds))}
+        </span>
+      </div>
+      {freezes.length > 0 && (
+        <ul className={styles.freezes}>
+          {freezes.map((freeze, i) => (
+            <li key={i}>
+              <span className={styles.freezeTime}>{time.format(freeze.at)}</span>
+              <span className={styles.freezeTime}>
+                {p.freezeLength(decimal(t.locale, freeze.ms / 1000))}
+              </span>
+              <span>
+                {[p.freezeCauses[freeze.cause], ...(freeze.mod === null ? [] : [freeze.mod])].join(
+                  p.separator,
+                )}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   );
 }
 
@@ -160,10 +285,17 @@ function ReadingRow({ series }: { series: Series }) {
   const pointed = at === null ? null : series.values[at];
   const read = series.values.some((v) => v !== null);
 
+  const moment =
+    at === null
+      ? null
+      : pointed !== null && pointed !== undefined
+        ? series.show(pointed)
+        : (series.gap?.(at) ?? null);
+
   let figures: string;
-  if (!read || series.stat === null) figures = p.notRead;
-  else if (at !== null && pointed !== null && pointed !== undefined) {
-    figures = p.at(clock((at + 1) * CHECK_INTERVAL_S), series.show(pointed));
+  if (!read || series.stat === null) figures = series.missing ?? p.notRead;
+  else if (at !== null && moment !== null) {
+    figures = p.at(clock((at + 1) * CHECK_INTERVAL_S), moment);
   } else {
     figures =
       series.summary ?? p.average(series.show(series.stat.average), series.show(series.stat.peak));
@@ -262,60 +394,5 @@ export function Chart({
       )}
       {at !== null && <line className={styles.hair} x1={x(at)} y1={TOP} x2={x(at)} y2={BOTTOM} />}
     </svg>
-  );
-}
-
-function SaveReport({ id }: { id: string }) {
-  const t = useTexts();
-  const p = t.performance;
-  const [busy, setBusy] = useState(false);
-  const [saved, setSaved] = useState<SavedReport | null>(null);
-  const [problem, setProblem] = useState<ActionProblem | null>(null);
-
-  const save = async () => {
-    setBusy(true);
-    setProblem(null);
-    try {
-      const outcome = await saveCheckReport(id);
-      if (outcome.ok) setSaved(outcome.value);
-      else setProblem(outcome.problem);
-    } catch {
-      setProblem('unknown');
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  return (
-    <div className={styles.save}>
-      {saved !== null && (
-        <span className={styles.saved} role="status">
-          {p.saved[saved.folder]} <span className={styles.fileName}>{saved.fileName}</span>
-        </span>
-      )}
-      {problem !== null && (
-        <div role="alert">
-          <Status tone="danger">{t.problems[problem]}</Status>
-        </div>
-      )}
-      {saved === null ? (
-        <TextButton
-          disabled={busy}
-          onClick={() => {
-            void save();
-          }}
-        >
-          {busy ? p.saving : p.saveReport}
-        </TextButton>
-      ) : (
-        <TextButton
-          onClick={() => {
-            void showCheckReport();
-          }}
-        >
-          {p.showReport}
-        </TextButton>
-      )}
-    </div>
   );
 }

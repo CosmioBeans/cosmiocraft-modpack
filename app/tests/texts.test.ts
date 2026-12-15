@@ -14,7 +14,7 @@ function allTexts(value: unknown, path = ''): [string, string][] {
     const texts = SAMPLES.flatMap((sample) => {
       let text: unknown;
       try {
-        text = call(sample, 'official');
+        text = call(sample, 'official', 'official');
       } catch {
         // A count can't be joined like a list: this sample isn't one this text takes.
         return [];
