@@ -766,6 +766,16 @@ export const it: Translation = {
       setAsideLeft: (paths) =>
         `Non è stato possibile rimuovere una cartella messa da parte da una reinstallazione pulita, che resta: ${paths.join(', ')}.`,
     },
+    appData: {
+      name: "Dati dell'app",
+      about:
+        "Impostazioni, download, analisi delle prestazioni e registro, che restano dopo l'eliminazione dell'app. Il modpack installato e i mondi non vengono toccati.",
+      start: 'Elimina',
+      question: "Eliminare i dati dell'app? L'app si chiude.",
+      confirm: 'Elimina e chiudi',
+      cancel: 'Annulla',
+      working: 'Chiusura',
+    },
   },
 
   help: {
@@ -1073,6 +1083,19 @@ export const it: Translation = {
     notInstalled:
       "Installare prima il modpack dalla pagina Home. Un'analisi delle prestazioni registra il gioco mentre è in esecuzione.",
     lead: "Un'analisi delle prestazioni registra processore, scheda grafica e memoria mentre si gioca normalmente, poi indica cosa limita il frame rate e quale modifica aiuta.",
+    kind: 'Tipo',
+    kinds: {
+      play: 'Gioco normale',
+      fixed: 'Test fisso',
+    },
+    fixedLead:
+      'Il test fisso dura un minuto nel gioco. La visuale ruota attorno al giocatore senza limite del frame rate né sincronizzazione verticale, così i risultati ottenuti nello stesso luogo si possono confrontare, ad esempio prima e dopo una modifica delle impostazioni.',
+    fixedRunning:
+      'Il gioco è in esecuzione. Il test fisso inizia quando la finestra del gioco è in primo piano senza menu aperti. Muoversi, subire danni o aprire un menu lo interrompe.',
+    fixedWaiting:
+      'In attesa della finestra del gioco. Il test inizia quando è in primo piano senza menu aperti.',
+    fixedNote:
+      'Muoversi, subire danni o aprire un menu nel gioco interrompe il test senza risultato.',
     length: 'Durata',
     minutes: (n) => plural(n, '1 minuto', `${n} minuti`),
     gameRunning:
@@ -1091,6 +1114,10 @@ export const it: Translation = {
       busy: "È già in corso un'analisi.",
       'too-short':
         "L'analisi si è conclusa prima di raccogliere mezzo minuto di misurazioni, quindi non ha un risultato.",
+      'test-needs-mod':
+        'Il gioco in esecuzione non ha il test fisso. È incluso nella versione più recente del mod CosmioCraft del modpack: aggiornare il modpack, poi riavviare il gioco.',
+      'test-stopped':
+        'Il test fisso non ha un risultato: la finestra del gioco non era in primo piano, si è aperto un menu, oppure il giocatore si è mosso o ha subito danni.',
     },
     recording: 'Registrazione in corso',
     elapsed: (done, total) => `${done} di ${total}`,
@@ -1109,6 +1136,11 @@ export const it: Translation = {
     fpsRange: (average, lowest) => `media ${average}, minimo ${lowest}`,
     computerMemory: 'Memoria del computer in uso',
     notRead: 'Dato non fornito da questo computer',
+    readFailed: 'Lettura non riuscita',
+    graphicsEstimated: 'Scheda grafica (stima in base ai frame del gioco)',
+    diskReads: 'Memoria riletta dal disco',
+    mbPerSecond: (mb) => `${mb} MB/s`,
+    clock: 'Velocità del processore (quota della velocità nominale)',
     waiting: 'Prima misurazione tra un istante',
     gb: (amount) => `${amount} GB`,
     gbOf: (used, total) => `${used} GB su ${total} GB`,
@@ -1117,6 +1149,8 @@ export const it: Translation = {
       graphics: 'La scheda grafica limita il frame rate',
       'processor-or-graphics': 'Il processore o la scheda grafica limita il frame rate',
       'computer-memory': 'Il computer resta a corto di memoria',
+      freezes: 'Il gioco si è bloccato',
+      'frame-limit': 'Il gioco raggiunge il frame rate massimo consentito dalle sue impostazioni',
       none: 'Nessun componente ha lavorato al limite',
     },
     why: {
@@ -1132,6 +1166,24 @@ export const it: Translation = {
       memory: (share) =>
         `Per ${il(share)} dell'analisi, il computer aveva poca memoria libera. In questi casi sposta parte della memoria sul disco, e questo provoca scatti nel gioco.`,
       none: 'Nessun componente è rimasto al limite a lungo. Il frame rate era determinato dal limite del frame rate o dalla sincronizzazione verticale nelle Impostazioni grafiche, oppure il computer aveva risorse in eccesso.',
+      noneMeasured:
+        'Nessun componente è rimasto al limite a lungo e non è stato registrato alcun blocco prolungato.',
+      frameLimit: (share, fps) =>
+        `Per ${il(share)} dell'analisi, il gioco è andato a ${fps} FPS, il limite del frame rate impostato nelle Impostazioni grafiche.`,
+      vsync: (share, fps) =>
+        `Per ${il(share)} dell'analisi, il gioco è andato a ${fps} FPS, la frequenza dello schermo: la sincronizzazione verticale nelle Impostazioni grafiche non consente di più.`,
+      freezes: (count, total, longest) =>
+        plural(
+          count,
+          `L'immagine è rimasta ferma una volta, per ${longest} s.`,
+          `L'immagine è rimasta ferma ${count} volte, per ${total} s in totale e ${longest} s al massimo.`,
+        ),
+      slowest: (low, ms) =>
+        `L'1% più lento dei frame è andato a ${low} FPS; il frame più lento ha richiesto ${ms} ms.`,
+      fixedTest: (average, low) =>
+        `Il test fisso ha avuto una media di ${average} FPS; l'1% più lento dei frame è andato a ${low} FPS.`,
+      fixedBefore: (average, when) =>
+        `Il test fisso precedente nello stesso luogo, ${when}, aveva avuto una media di ${average} FPS.`,
       renderProcessor: (share) =>
         `Per ${il(share)} dell'analisi, il thread di rendering del gioco ha tenuto un core del processore completamente occupato: il gioco ha dovuto attendere il processore.`,
       renderThreadAverage: (average) =>
@@ -1140,6 +1192,66 @@ export const it: Translation = {
         `Per ${il(share)} dell'analisi, il thread di rendering del gioco ha tenuto un core del processore completamente occupato. Questo computer non indica l'utilizzo della sua scheda grafica, e una scheda grafica sotto pieno carico appare allo stesso modo dal lato del processore.`,
       frameRate: (average, lowest) =>
         `Il frame rate medio è stato di ${average} FPS; i 2 secondi più lenti sono andati a ${lowest} FPS.`,
+    },
+    freezeCauses: {
+      memory: 'memoria del computer esaurita',
+      paused: 'computer sospeso o in pausa',
+      'garbage-collection': 'pulizia della memoria di Java',
+      window: 'sistema delle finestre',
+      'graphics-driver': 'driver grafico',
+      waiting: "attesa di un'altra attività",
+      loading: 'caricamento del mondo',
+      game: 'codice del gioco',
+    },
+    freezeWhy: {
+      memory:
+        'Il computer non aveva quasi più memoria libera e ne ha spostata una parte sul disco. Chiudere gli altri programmi ne lascia di più al gioco.',
+      paused:
+        "L'intero computer si è fermato, come quando entra in sospensione. Le impostazioni di alimentazione del sistema stabiliscono quando avviene.",
+      'garbage-collection':
+        'La maggior parte di questo tempo è andata alla pulizia della memoria del gioco da parte di Java.',
+      window:
+        'Per la maggior parte di questo tempo il gioco ha atteso il sistema delle finestre, come quando si sposta una finestra o cambia uno schermo.',
+      'graphics-driver':
+        'Per la maggior parte di questo tempo il gioco ha atteso il driver grafico. Un driver più recente del produttore della scheda grafica può aiutare.',
+      waiting:
+        "Per la maggior parte di questo tempo il gioco ha atteso un'altra delle proprie attività.",
+      loading: 'Per la maggior parte di questo tempo il gioco stava caricando il mondo.',
+      game: 'Per la maggior parte di questo tempo il gioco era occupato con il proprio codice.',
+    },
+    freezeMod: (mod) => `Mod più probabilmente coinvolto: ${mod}.`,
+    freezes: 'Blocchi',
+    freezesTotal: (count, seconds) =>
+      plural(count, `1, ${seconds} s`, `${count}, ${seconds} s in totale`),
+    noFreezes: 'Nessuno',
+    freezeLength: (seconds) => `${seconds} s`,
+    found: {
+      title: 'Rilevato inoltre',
+      freezes: (count, total, cause) =>
+        plural(
+          count,
+          `1 blocco di ${total} s, causa: ${cause}`,
+          `${count} blocchi, ${total} s in totale, causa principale: ${cause}`,
+        ),
+      slow: (seconds) =>
+        `${seconds} s molto al di sotto del frame rate abituale, senza alcun componente al limite`,
+      slowPart: (seconds, part) =>
+        `${seconds} s molto al di sotto del frame rate abituale, causa principale: ${part}`,
+      slowParts: {
+        processor: 'processore',
+        graphics: 'scheda grafica',
+        'computer-memory': 'memoria del computer',
+        'garbage-collection': 'pulizia della memoria di Java',
+      },
+      memoryLeft: (gb) => `Memoria libera del computer scesa a ${gb} GB`,
+      strongerCard: (used, other) =>
+        `Il gioco usa ${used} e non ${other}. Le impostazioni grafiche del sistema stabiliscono la scheda per ogni programma.`,
+      battery:
+        'Il computer funzionava a batteria, il che rallenta il processore e la scheda grafica',
+      clock: (percent) =>
+        `Velocità del processore sotto carico scesa fino a ${percent} di quella nominale: calore o una modalità di risparmio energetico`,
+      serverTick: (ms) =>
+        `Tick del server fino a ${ms} ms in media: oltre 50 ms, è il mondo stesso a rallentare`,
     },
     fixLevel: {
       low: 'Il livello grafico Basso riduce la visibilità a 6 chunk e disattiva nuvole, ombre e illuminazione uniforme, così resta meno lavoro per ogni frame.',
@@ -1158,6 +1270,9 @@ export const it: Translation = {
     memoryHas: (gameGb, computerGb) =>
       `Il gioco ha ${gameGb} GB dei ${computerGb} GB di questo computer.`,
     memoryLeaves: (gb) => `Con ${gb} GB resta più memoria per il sistema e gli altri programmi.`,
+    memoryFull: (gameGb) =>
+      `Il gioco ha usato quasi tutti i suoi ${gameGb} GB, quindi Java ha dovuto liberare spesso la memoria.`,
+    memoryMore: (gb) => `${gb} GB sono adatti a questo computer e lasciano più spazio a Java.`,
     closePrograms:
       'Chiudere gli altri programmi, come il browser web, lascia più memoria al gioco.',
     apply: (level) => `Applica il livello ${level}`,
@@ -1170,6 +1285,12 @@ export const it: Translation = {
     lengthSeconds: (minutes, seconds) => `${minutes} min ${seconds} s`,
     average: (average, peak) => `media ${average}, picco ${peak}`,
     at: (time, value) => `al minuto ${time}: ${value}`,
+    noFigures: 'nessun dato dal gioco',
+    gaps: {
+      'not-focused': 'gioco in secondo piano',
+      'screen-open': 'menu aperto',
+      'no-world': 'non in un mondo',
+    },
     saveReport: 'Salva il report',
     saving: 'Salvataggio',
     saved: {
@@ -1188,6 +1309,13 @@ export const it: Translation = {
     computerMemoryOnly: (gb) => `${gb} GB di memoria`,
     threads: (n) => plural(n, '1 thread del processore', `${n} thread del processore`),
     endedEarly: 'conclusa in anticipo',
+    renderDistance: (chunks) => plural(chunks, 'visibilità 1 chunk', `visibilità ${chunks} chunk`),
+    cap: {
+      limit: (fps) => `limite ${fps} FPS`,
+      vsync: (fps) => `sincronizzazione verticale a ${fps} FPS`,
+    },
+    noCap: 'nessun limite del frame rate',
+    shadersOn: 'shader attivi',
     earlier: 'Analisi precedenti',
     show: 'Mostra',
     back: 'Indietro',
@@ -1204,6 +1332,7 @@ export const it: Translation = {
         fps: 'FPS medi',
         low: 'FPS 1% low',
         slowest: 'Frame più lento',
+        freezes: 'Blocchi',
         memory: 'Picco di memoria',
         join: 'Tempo di ingresso',
         tick: 'Tick del server',
@@ -1214,12 +1343,14 @@ export const it: Translation = {
             ? 'meno di 1 min'
             : `${minutes} min`
           : `${hours} h ${minutes} min`,
+      saveNewest: "Salva l'ultima sessione",
       running: 'In esecuzione',
       stopped: (place) => `Interrotta ${place}`,
       stoppedUnknown: 'Non chiusa normalmente',
       ms: (ms) => `${ms} ms`,
       seconds: (seconds) => `${seconds} s`,
       gbOf: (used, max) => `${used} GB su ${max} GB`,
+      freezes: (count, seconds) => (count === 0 ? '0' : `${count} (${seconds} s)`),
     },
     live: {
       waiting: 'I dati del gioco compaiono al termine del caricamento.',

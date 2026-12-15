@@ -219,5 +219,6 @@ server's owner, with:
 - **The app:** on Windows, Settings, **Apps**, **Installed apps**, then **...** next to CosmioCraft, then
   **Uninstall** (on Windows 10: **Apps & features**, CosmioCraft, **Uninstall**). On macOS, move CosmioCraft from
   Applications to the Trash; on Linux, delete the AppImage. This removes the app, not the pack: to remove both,
-  uninstall the pack first. On Windows the uninstall also deletes the app's data folder and log; on macOS and Linux
-  they stay (see [privacy.md](privacy.md#what-it-keeps-on-the-computer)) and can be deleted by hand.
+  uninstall the pack first. On Windows the uninstall also deletes the app's data folder and log. On macOS and Linux,
+  delete them before the app itself with **Settings**, Maintenance, **App data**, which closes the app (what they hold
+  is in [privacy.md](privacy.md#what-it-keeps-on-the-computer)).

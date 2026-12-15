@@ -637,6 +637,16 @@ export const zhHans: Translation = {
       modsLeft: (path) => `整合包的模组无法移除，仍位于 ${path}。`,
       setAsideLeft: (paths) => `全新重装时移开的一个文件夹无法移除，仍位于 ${paths.join('、')}。`,
     },
+    appData: {
+      name: '应用数据',
+      about:
+        '删除应用后仍会保留的设置、下载内容、性能检测结果和日志。已安装的整合包和世界不受影响。',
+      start: '删除',
+      question: '删除应用的数据？应用将会关闭。',
+      confirm: '删除并关闭',
+      cancel: '取消',
+      working: '正在关闭',
+    },
   },
 
   help: {
@@ -903,6 +913,17 @@ export const zhHans: Translation = {
     tryAgain: '重试',
     notInstalled: '先在“主页”安装整合包。性能检测在游戏运行期间进行记录。',
     lead: '性能检测在照常游戏时记录处理器、显卡和内存的情况，然后指出限制帧率的部件，以及有帮助的调整。',
+    kind: '类型',
+    kinds: {
+      play: '正常游戏',
+      fixed: '固定测试',
+    },
+    fixedLead:
+      '固定测试在游戏中进行一分钟。视角在没有帧率限制和垂直同步的情况下围绕玩家旋转，因此可以比较同一地点的结果，例如更改设置前后的结果。',
+    fixedRunning:
+      '游戏正在运行。游戏窗口处于前台且没有打开菜单时，固定测试开始。移动、受到伤害或打开菜单会使其停止。',
+    fixedWaiting: '正在等待游戏窗口。窗口处于前台且没有打开菜单时，测试开始。',
+    fixedNote: '在游戏中移动、受到伤害或打开菜单会使测试停止，且没有结果。',
     length: '时长',
     minutes: (n) => `${n} 分钟`,
     gameRunning:
@@ -917,6 +938,9 @@ export const zhHans: Translation = {
       'not-installed': '此游戏文件夹中未安装整合包。',
       busy: '已有一项检测正在记录。',
       'too-short': '检测在记录满半分钟之前就已结束，因此没有结果。',
+      'test-needs-mod':
+        '正在运行的游戏没有固定测试。该测试包含在整合包 CosmioCraft 模组的最新版本中：更新整合包，然后重新启动游戏。',
+      'test-stopped': '固定测试没有结果：游戏窗口不在前台、打开了菜单，或玩家移动或受到了伤害。',
     },
     recording: '正在记录',
     elapsed: (done, total) => `${done}/${total}`,
@@ -934,6 +958,11 @@ export const zhHans: Translation = {
     fpsRange: (average, lowest) => `平均 ${average}，最低 ${lowest}`,
     computerMemory: '电脑已用内存',
     notRead: '此电脑未报告',
+    readFailed: '无法读取',
+    graphicsEstimated: '显卡（根据游戏帧估算）',
+    diskReads: '从磁盘读回的内存',
+    mbPerSecond: (mb) => `${mb} MB/秒`,
+    clock: '处理器频率（占额定频率的比例）',
     waiting: '即将获得首个读数',
     gb: (amount) => `${amount} GB`,
     gbOf: (used, total) => `${used}/${total} GB`,
@@ -942,6 +971,8 @@ export const zhHans: Translation = {
       graphics: '显卡限制了帧率',
       'processor-or-graphics': '处理器或显卡限制了帧率',
       'computer-memory': '电脑内存不足',
+      freezes: '游戏曾卡死',
+      'frame-limit': '游戏已达到其设置允许的最高帧率',
       none: '没有部件达到极限',
     },
     why: {
@@ -955,12 +986,74 @@ export const zhHans: Translation = {
       memory: (share) =>
         `在 ${share} 的检测时间里，电脑几乎没有剩余内存。此时系统会将内存数据移到磁盘，导致游戏卡顿。`,
       none: '没有部件长时间处于极限。帧率由游戏“视频设置”中的最大帧率或垂直同步决定，或者电脑仍有余力。',
+      noneMeasured: '没有部件长时间处于极限，也没有记录到长时间的卡死。',
+      frameLimit: (share, fps) =>
+        `在 ${share} 的检测时间里，游戏以“视频设置”中设定的最大帧率 ${fps} FPS 运行。`,
+      vsync: (share, fps) =>
+        `在 ${share} 的检测时间里，游戏以显示器的 ${fps} FPS 运行：“视频设置”中的垂直同步不允许更高的帧率。`,
+      freezes: (count, total, longest) =>
+        count === 1
+          ? `画面停住 1 次，持续 ${longest} 秒。`
+          : `画面停住 ${count} 次，共 ${total} 秒，最长 ${longest} 秒。`,
+      slowest: (low, ms) => `最慢的 1% 帧为 ${low} FPS；最慢的一帧用时 ${ms} ms。`,
+      fixedTest: (average, low) =>
+        `固定测试的平均帧率为 ${average} FPS；最慢的 1% 帧为 ${low} FPS。`,
+      fixedBefore: (average, when) =>
+        `同一地点的上一次固定测试（${when}）平均帧率为 ${average} FPS。`,
       renderProcessor: (share) =>
         `在 ${share} 的检测时间里，游戏的渲染线程使一个处理器核心满负荷运行：游戏在等待处理器。`,
       renderThreadAverage: (average) => `游戏的渲染线程平均占用一个处理器核心的 ${average}。`,
       renderProcessorOrGraphics: (share) =>
         `在 ${share} 的检测时间里，游戏的渲染线程使一个处理器核心满负荷运行。此电脑不报告显卡的占用率，而显卡繁忙时，从处理器一侧看也是同样的情况。`,
       frameRate: (average, lowest) => `平均帧率为 ${average} FPS；最慢的 2 秒为 ${lowest} FPS。`,
+    },
+    freezeCauses: {
+      memory: '电脑内存耗尽',
+      paused: '电脑睡眠或暂停',
+      'garbage-collection': 'Java 内存清理',
+      window: '窗口系统',
+      'graphics-driver': '显卡驱动',
+      waiting: '等待其他任务',
+      loading: '加载世界',
+      game: '游戏代码',
+    },
+    freezeWhy: {
+      memory: '电脑几乎没有可用内存，并将内存数据移到了磁盘。关闭其他程序可为游戏留出更多内存。',
+      paused: '整台电脑都停住了，例如进入睡眠时。系统的电源设置决定何时睡眠。',
+      'garbage-collection': '这段时间大部分用于 Java 清理游戏内存。',
+      window: '这段时间的大部分，游戏在等待窗口系统，例如移动窗口或显示器发生变化时。',
+      'graphics-driver':
+        '这段时间的大部分，游戏在等待显卡驱动。显卡制造商提供的较新驱动可能有帮助。',
+      waiting: '这段时间的大部分，游戏在等待自身的另一项任务。',
+      loading: '这段时间的大部分，游戏在加载世界。',
+      game: '这段时间的大部分，游戏在处理自身的代码。',
+    },
+    freezeMod: (mod) => `最可能正在处理的模组：${mod}。`,
+    freezes: '卡死',
+    freezesTotal: (count, seconds) =>
+      count === 1 ? `1 次，${seconds} 秒` : `${count} 次，共 ${seconds} 秒`,
+    noFreezes: '无',
+    freezeLength: (seconds) => `${seconds} 秒`,
+    found: {
+      title: '其他发现',
+      freezes: (count, total, cause) =>
+        count === 1
+          ? `卡死 1 次，${total} 秒，原因：${cause}`
+          : `卡死 ${count} 次，共 ${total} 秒，主要原因：${cause}`,
+      slow: (seconds) => `${seconds} 秒内帧率远低于平常，没有部件处于极限`,
+      slowPart: (seconds, part) => `${seconds} 秒内帧率远低于平常，主要原因：${part}`,
+      slowParts: {
+        processor: '处理器',
+        graphics: '显卡',
+        'computer-memory': '电脑内存',
+        'garbage-collection': 'Java 内存清理',
+      },
+      memoryLeft: (gb) => `电脑可用内存降至 ${gb} GB`,
+      strongerCard: (used, other) =>
+        `游戏使用的是 ${used}，而不是 ${other}。系统的图形设置决定每个程序使用的显卡。`,
+      battery: '电脑使用电池供电，这会降低处理器和显卡的速度',
+      clock: (percent) => `处理器在负载下降至额定频率的 ${percent}：发热或省电模式`,
+      serverTick: (ms) => `服务器刻平均耗时最高达 ${ms} ms：超过 50 ms 时，世界本身会变慢`,
     },
     fixLevel: {
       low: '“低”画质会将渲染距离缩短到 6 个区块，并关闭云、阴影和平滑光照，从而减少每一帧的工作量。',
@@ -976,6 +1069,8 @@ export const zhHans: Translation = {
     ],
     memoryHas: (gameGb, computerGb) => `游戏使用此电脑 ${computerGb} GB 内存中的 ${gameGb} GB。`,
     memoryLeaves: (gb) => `改为 ${gb} GB 可为系统和其他程序留出更多内存。`,
+    memoryFull: (gameGb) => `游戏几乎用尽了分配的 ${gameGb} GB 内存，因此 Java 不得不频繁清理。`,
+    memoryMore: (gb) => `${gb} GB 适合此电脑，并可为 Java 留出更多空间。`,
     closePrograms: '关闭其他程序（例如网页浏览器）可为游戏留出更多内存。',
     apply: (level) => `应用“${level}”`,
     giveMemory: (gb) => `为游戏分配 ${gb} GB`,
@@ -986,6 +1081,12 @@ export const zhHans: Translation = {
     lengthSeconds: (minutes, seconds) => `${minutes} 分 ${seconds} 秒`,
     average: (average, peak) => `平均 ${average}，峰值 ${peak}`,
     at: (time, value) => `${time} 时：${value}`,
+    noFigures: '没有来自游戏的数据',
+    gaps: {
+      'not-focused': '游戏在后台',
+      'screen-open': '菜单已打开',
+      'no-world': '不在世界中',
+    },
     saveReport: '保存报告',
     saving: '正在保存',
     saved: {
@@ -1004,6 +1105,13 @@ export const zhHans: Translation = {
     computerMemoryOnly: (gb) => `内存 ${gb} GB`,
     threads: (n) => `${n} 个处理器线程`,
     endedEarly: '提前结束',
+    renderDistance: (chunks) => `渲染距离 ${chunks} 个区块`,
+    cap: {
+      limit: (fps) => `上限 ${fps} FPS`,
+      vsync: (fps) => `垂直同步 ${fps} FPS`,
+    },
+    noCap: '无帧率限制',
+    shadersOn: '光影已开启',
     earlier: '以前的检测',
     show: '查看',
     back: '返回',
@@ -1019,6 +1127,7 @@ export const zhHans: Translation = {
         fps: '平均 FPS',
         low: '1% 最低 FPS',
         slowest: '最慢帧',
+        freezes: '卡死',
         memory: '内存峰值',
         join: '加入耗时',
         tick: '服务器刻耗时',
@@ -1029,12 +1138,14 @@ export const zhHans: Translation = {
             ? '不到 1 分钟'
             : `${minutes} 分钟`
           : `${hours} 小时 ${minutes} 分钟`,
+      saveNewest: '保存最新会话',
       running: '正在运行',
       stopped: (place) => `${place}停止`,
       stoppedUnknown: '未正常关闭',
       ms: (ms) => `${ms} ms`,
       seconds: (seconds) => `${seconds} 秒`,
       gbOf: (used, max) => `${used}/${max} GB`,
+      freezes: (count, seconds) => (count === 0 ? '0' : `${count}（${seconds} 秒）`),
     },
     live: {
       waiting: '游戏加载完成后开始显示数据。',

@@ -756,6 +756,16 @@ export const fr: Translation = {
       setAsideLeft: (paths) =>
         `Un dossier mis de côté par une réinstallation propre n'a pas pu être supprimé et se trouve toujours ici\u00a0: ${paths.join(', ')}.`,
     },
+    appData: {
+      name: "Données de l'application",
+      about:
+        "Les réglages, les téléchargements, les analyses des performances et le journal, qui restent après la suppression de l'application. Le pack installé et les mondes ne sont pas concernés.",
+      start: 'Supprimer',
+      question: "Supprimer les données de l'application\u00a0? L'application se ferme.",
+      confirm: 'Supprimer et fermer',
+      cancel: 'Annuler',
+      working: 'Fermeture',
+    },
   },
 
   help: {
@@ -1069,11 +1079,24 @@ export const fr: Translation = {
     notInstalled:
       "Installer d'abord le pack depuis la page Accueil. Une analyse des performances enregistre le jeu pendant qu'il tourne.",
     lead: "Une analyse des performances enregistre l'activité du processeur, de la carte graphique et de la mémoire pendant une partie normale, puis indique ce qui limite la fréquence d'images et le changement qui l'améliore.",
+    kind: 'Type',
+    kinds: {
+      play: 'Partie normale',
+      fixed: 'Test fixe',
+    },
+    fixedLead:
+      "Le test fixe dure une minute dans le jeu. La vue tourne autour du joueur sans limite d'images par seconde ni synchronisation verticale\u00a0; les résultats obtenus au même endroit peuvent donc être comparés, par exemple avant et après un changement de réglages.",
+    fixedRunning:
+      "Le jeu est en cours. Le test fixe commence dès que la fenêtre du jeu est au premier plan sans menu ouvert. Un déplacement, des dégâts ou l'ouverture d'un menu l'interrompt.",
+    fixedWaiting:
+      "En attente de la fenêtre du jeu. Le test commence dès qu'elle est au premier plan sans menu ouvert.",
+    fixedNote:
+      "Un déplacement, des dégâts ou l'ouverture d'un menu dans le jeu interrompt le test sans résultat.",
     length: 'Durée',
     minutes: (n) => plural(n, `${n} minute`, `${n} minutes`),
     gameRunning:
       "Le jeu est en cours d'exécution. Pendant l'analyse, jouer normalement dans un lieu animé\u00a0: une base, un village, un combat. L'application peut rester en arrière-plan.",
-    gameClosed: "Lancer d'abord le jeu00a0: l'analyse l'enregistre pendant qu'il tourne.",
+    gameClosed: "Lancer d'abord le jeu\u00a0: l'analyse l'enregistre pendant qu'il tourne.",
     gameUnknown:
       "L'application ne peut pas déterminer si le jeu est en cours d'exécution. Le lancer d'abord si ce n'est pas le cas.",
     start: "Lancer l'analyse",
@@ -1081,11 +1104,15 @@ export const fr: Translation = {
     problems: {
       'game-not-running': "Le jeu n'est pas lancé avec le pack. Le lancer, puis lancer l'analyse.",
       'cant-measure':
-        "Cet ordinateur n'a pas indiqué comment tourne le jeu00a0; l'analyse n'a donc pas pu l'enregistrer. Le journal de l'application contient les détails.",
+        "Cet ordinateur n'a pas indiqué comment tourne le jeu\u00a0; l'analyse n'a donc pas pu l'enregistrer. Le journal de l'application contient les détails.",
       'not-installed': "Le pack n'est pas installé dans ce dossier du jeu.",
       busy: 'Une analyse est déjà en cours.',
       'too-short':
         "L'analyse s'est arrêtée avant d'avoir une demi-minute de relevés\u00a0; elle n'a donc pas de résultat.",
+      'test-needs-mod':
+        'Le jeu en cours ne dispose pas du test fixe. Celui-ci fait partie de la dernière version du mod CosmioCraft du pack\u00a0: mettre à jour le pack, puis relancer le jeu.',
+      'test-stopped':
+        "Le test fixe n'a pas de résultat\u00a0: la fenêtre du jeu n'était pas au premier plan, un menu s'est ouvert, ou le joueur s'est déplacé ou a subi des dégâts.",
     },
     recording: 'Enregistrement',
     elapsed: (done, total) => `${done} sur ${total}`,
@@ -1104,6 +1131,11 @@ export const fr: Translation = {
     fpsRange: (average, lowest) => `moyenne ${average}, minimum ${lowest}`,
     computerMemory: "Mémoire utilisée sur l'ordinateur",
     notRead: 'Non indiqué par cet ordinateur',
+    readFailed: 'Lecture impossible',
+    graphicsEstimated: "Carte graphique (estimation d'après les images du jeu)",
+    diskReads: 'Mémoire relue depuis le disque',
+    mbPerSecond: (mb) => `${mb}\u00a0Mo/s`,
+    clock: 'Vitesse du processeur (part de sa vitesse nominale)',
     waiting: 'Premier relevé dans un instant',
     gb: (amount) => `${amount}\u00a0Go`,
     gbOf: (used, total) => `${used} sur ${total}\u00a0Go`,
@@ -1112,6 +1144,8 @@ export const fr: Translation = {
       graphics: "La carte graphique limite la fréquence d'images",
       'processor-or-graphics': "Le processeur ou la carte graphique limite la fréquence d'images",
       'computer-memory': "L'ordinateur manque de mémoire",
+      freezes: "Le jeu s'est bloqué",
+      'frame-limit': "Le jeu atteint la fréquence d'images maximale permise par ses options",
       none: "Aucun composant n'a atteint sa limite",
     },
     why: {
@@ -1127,6 +1161,24 @@ export const fr: Translation = {
       memory: (share) =>
         `Pendant ${share} de l'analyse, l'ordinateur avait peu de mémoire libre. Il déplace alors de la mémoire vers le disque, ce qui fait saccader le jeu.`,
       none: "Aucun composant n'est resté longtemps à sa limite. La fréquence d'images était fixée par la limite d'images par seconde ou la synchronisation verticale des options graphiques, ou l'ordinateur avait de la marge.",
+      noneMeasured:
+        "Aucun composant n'est resté longtemps à sa limite, et aucun long blocage n'a été enregistré.",
+      frameLimit: (share, fps) =>
+        `Pendant ${share} de l'analyse, le jeu a tourné à ${fps}\u00a0FPS, la limite d'images par seconde fixée dans les options graphiques.`,
+      vsync: (share, fps) =>
+        `Pendant ${share} de l'analyse, le jeu a tourné aux ${fps}\u00a0FPS de l'écran\u00a0: la synchronisation verticale des options graphiques ne permet pas davantage.`,
+      freezes: (count, total, longest) =>
+        plural(
+          count,
+          `L'image s'est figée ${count} fois, pendant ${longest}\u00a0s.`,
+          `L'image s'est figée ${count} fois, pendant ${total}\u00a0s au total et ${longest}\u00a0s au plus long.`,
+        ),
+      slowest: (low, ms) =>
+        `Le 1\u00a0% d'images les plus lentes a tourné à ${low}\u00a0FPS\u00a0; l'image la plus lente a pris ${ms}\u00a0ms.`,
+      fixedTest: (average, low) =>
+        `Le test fixe a atteint ${average}\u00a0FPS en moyenne\u00a0; le 1\u00a0% d'images les plus lentes a tourné à ${low}\u00a0FPS.`,
+      fixedBefore: (average, when) =>
+        `Le test fixe précédent au même endroit, ${when}, avait atteint ${average}\u00a0FPS en moyenne.`,
       renderProcessor: (share) =>
         `Pendant ${share} de l'analyse, le thread de rendu du jeu a occupé un cœur du processeur à plein\u00a0: le jeu attendait le processeur.`,
       renderThreadAverage: (average) =>
@@ -1136,13 +1188,73 @@ export const fr: Translation = {
       frameRate: (average, lowest) =>
         `La fréquence d'images a été en moyenne de ${average}\u00a0FPS\u00a0; les 2 secondes les plus lentes ont tourné à ${lowest}\u00a0FPS.`,
     },
+    freezeCauses: {
+      memory: "mémoire de l'ordinateur saturée",
+      paused: 'ordinateur en veille ou en pause',
+      'garbage-collection': 'nettoyage de la mémoire par Java',
+      window: 'système de fenêtres',
+      'graphics-driver': 'pilote graphique',
+      waiting: "attente d'une autre tâche",
+      loading: 'chargement du monde',
+      game: 'code du jeu',
+    },
+    freezeWhy: {
+      memory:
+        "L'ordinateur n'avait presque plus de mémoire libre et en a déplacé vers le disque. Fermer les autres programmes en laisse plus au jeu.",
+      paused:
+        "L'ordinateur entier s'est arrêté, comme lors d'une mise en veille. Les réglages d'alimentation du système déterminent quand elle a lieu.",
+      'garbage-collection':
+        'La plus grande partie de ce temps a été consacrée au nettoyage de la mémoire du jeu par Java.',
+      window:
+        "Pendant la plus grande partie de ce temps, le jeu attendait le système de fenêtres, comme lorsqu'une fenêtre est déplacée ou qu'un écran change.",
+      'graphics-driver':
+        'Pendant la plus grande partie de ce temps, le jeu attendait le pilote graphique. Un pilote plus récent du fabricant de la carte graphique peut aider.',
+      waiting:
+        'Pendant la plus grande partie de ce temps, le jeu attendait une autre de ses propres tâches.',
+      loading: 'Pendant la plus grande partie de ce temps, le jeu chargeait le monde.',
+      game: 'Pendant la plus grande partie de ce temps, le jeu était occupé par son propre code.',
+    },
+    freezeMod: (mod) => `Mod le plus probablement en cause\u00a0: ${mod}.`,
+    freezes: 'Blocages',
+    freezesTotal: (count, seconds) =>
+      plural(count, `${count}, ${seconds}\u00a0s`, `${count}, ${seconds}\u00a0s au total`),
+    noFreezes: 'Aucun',
+    freezeLength: (seconds) => `${seconds}\u00a0s`,
+    found: {
+      title: 'Également constaté',
+      freezes: (count, total, cause) =>
+        plural(
+          count,
+          `${count} blocage de ${total}\u00a0s, cause\u00a0: ${cause}`,
+          `${count} blocages, ${total}\u00a0s au total, cause principale\u00a0: ${cause}`,
+        ),
+      slow: (seconds) =>
+        `${seconds}\u00a0s bien en dessous de la fréquence d'images habituelle, sans aucun composant à sa limite`,
+      slowPart: (seconds, part) =>
+        `${seconds}\u00a0s bien en dessous de la fréquence d'images habituelle, cause principale\u00a0: ${part}`,
+      slowParts: {
+        processor: 'processeur',
+        graphics: 'carte graphique',
+        'computer-memory': "mémoire de l'ordinateur",
+        'garbage-collection': 'nettoyage de la mémoire par Java',
+      },
+      memoryLeft: (gb) => `Mémoire libre de l'ordinateur descendue à ${gb}\u00a0Go`,
+      strongerCard: (used, other) =>
+        `Le jeu utilise ${used}, et non ${other}. Les réglages graphiques du système déterminent la carte utilisée par chaque programme.`,
+      battery:
+        "L'ordinateur fonctionnait sur batterie, ce qui ralentit le processeur et la carte graphique",
+      clock: (percent) =>
+        `Processeur descendu à ${percent} de sa vitesse nominale en charge\u00a0: chaleur ou mode d'économie d'énergie`,
+      serverTick: (ms) =>
+        `Ticks du serveur jusqu'à ${ms}\u00a0ms en moyenne\u00a0: au-delà de 50\u00a0ms, le monde lui-même ralentit`,
+    },
     fixLevel: {
       low: "Le niveau graphique Bas réduit la distance d'affichage à 6 tronçons et désactive les nuages, les ombres et l'éclairage doux, ce qui allège le travail de chaque image.",
       medium:
         "Le niveau graphique Moyen réduit la distance d'affichage à 10 tronçons et affiche des nuages plats, ce qui allège le travail de chaque image.",
       high: 'Le niveau graphique Élevé affiche davantage à chaque image.',
     },
-    fixClose: "Fermer d'abord le jeu00a0: le changement prend effet à son prochain lancement.",
+    fixClose: "Fermer d'abord le jeu\u00a0: le changement prend effet à son prochain lancement.",
     alreadyLow:
       'Le niveau graphique est déjà Bas. Fermer les autres programmes qui utilisent le processeur ou la carte graphique laisse davantage de ressources au jeu.',
     shaders: [
@@ -1154,6 +1266,9 @@ export const fr: Translation = {
       `Le jeu dispose de ${go(gameGb)} sur les ${go(computerGb)} de cet ordinateur.`,
     memoryLeaves: (gb) =>
       `Avec ${go(gb)}, il reste davantage de mémoire pour le système et les autres programmes.`,
+    memoryFull: (gameGb) =>
+      `Le jeu a utilisé presque la totalité de ses ${go(gameGb)}\u00a0: Java a donc dû nettoyer souvent la mémoire.`,
+    memoryMore: (gb) => `${go(gb)} conviennent à cet ordinateur et laissent plus de place à Java.`,
     closePrograms:
       'Fermer les autres programmes, comme un navigateur web, laisse plus de mémoire au jeu.',
     apply: (level) => `Appliquer le niveau ${level}`,
@@ -1166,10 +1281,16 @@ export const fr: Translation = {
     lengthSeconds: (minutes, seconds) => `${minutes}\u00a0min ${seconds}\u00a0s`,
     average: (average, peak) => `moyenne ${average}, pic ${peak}`,
     at: (time, value) => `à ${time}\u00a0: ${value}`,
+    noFigures: 'aucune valeur du jeu',
+    gaps: {
+      'not-focused': 'jeu en arrière-plan',
+      'screen-open': 'menu ouvert',
+      'no-world': "hors d'un monde",
+    },
     saveReport: 'Enregistrer le rapport',
     saving: 'Enregistrement',
     saved: {
-      desktop: 'Enregistré sur le Bureau00a0:',
+      desktop: 'Enregistré sur le Bureau\u00a0:',
       downloads: 'Enregistré dans Téléchargements\u00a0:',
     },
     showReport: 'Afficher dans le dossier',
@@ -1184,6 +1305,18 @@ export const fr: Translation = {
     computerMemoryOnly: (gb) => `${go(gb)} de mémoire`,
     threads: (n) => plural(n, `${n} thread de processeur`, `${n} threads de processeur`),
     endedEarly: 'arrêtée avant la fin',
+    renderDistance: (chunks) =>
+      plural(
+        chunks,
+        `distance d'affichage de ${chunks} tronçon`,
+        `distance d'affichage de ${chunks} tronçons`,
+      ),
+    cap: {
+      limit: (fps) => `limite de ${fps}\u00a0FPS`,
+      vsync: (fps) => `synchronisation verticale à ${fps}\u00a0FPS`,
+    },
+    noCap: "aucune limite d'images par seconde",
+    shadersOn: 'shaders activés',
     earlier: 'Analyses précédentes',
     show: 'Afficher',
     view: 'Affichage',
@@ -1199,6 +1332,7 @@ export const fr: Translation = {
         fps: 'FPS moyens',
         low: 'FPS 1\u00a0% les plus bas',
         slowest: 'Image la plus lente',
+        freezes: 'Blocages',
         memory: 'Pic de mémoire',
         join: 'Temps de connexion',
         tick: 'Tick du serveur',
@@ -1209,12 +1343,14 @@ export const fr: Translation = {
             ? 'moins de 1\u00a0min'
             : `${minutes}\u00a0min`
           : `${hours}\u00a0h ${minutes}\u00a0min`,
+      saveNewest: 'Enregistrer la dernière session',
       running: 'En cours',
       stopped: (place) => `Arrêtée ${place}`,
       stoppedUnknown: "Ne s'est pas fermée normalement",
       ms: (ms) => `${ms}\u00a0ms`,
       seconds: (seconds) => `${seconds}\u00a0s`,
       gbOf: (used, max) => `${used} sur ${max}\u00a0Go`,
+      freezes: (count, seconds) => (count === 0 ? '0' : `${count} (${seconds}\u00a0s)`),
     },
     live: {
       waiting: 'Les chiffres du jeu apparaissent une fois son chargement terminé.',

@@ -69,6 +69,7 @@ export const showOldGameFolder = (folder: string) =>
 export const getUninstallInfo = () => window.cosmio.invoke('uninstall:info');
 export const uninstallPack = (removeGameFolder: boolean) =>
   window.cosmio.invoke('uninstall:run', { removeGameFolder });
+export const removeAppData = () => window.cosmio.invoke('app:remove-data');
 export const setGraphics = (level: GraphicsLevel) => window.cosmio.invoke('graphics:set', level);
 export const setMemory = (gb: number) => window.cosmio.invoke('memory:set', gb);
 export const onTaskProgress = (listener: (progress: TaskProgress) => void) =>

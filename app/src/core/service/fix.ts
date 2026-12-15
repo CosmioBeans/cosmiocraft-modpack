@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import type { GameAccess } from './game.ts';
 import { ActionError, attempt } from './problems.ts';
 import { readJsonObject } from '../files.ts';
-import { minecraftDir, type UserDirs } from '../game/folders.ts';
+import { isInside, minecraftDir, type UserDirs } from '../game/folders.ts';
 import { oldMenuStateFile } from '../game/launchers.ts';
 import type { SystemProbe } from '../game/running.ts';
 import { findReinstallBackups, type Trash } from '../install/keep.ts';
@@ -13,7 +13,7 @@ import type { Log } from '../log.ts';
 import { readInstalledPack, readInstallerState, STATE_FILE } from '../pack/installed.ts';
 import { RequestError } from '../request-error.ts';
 import type { SettingsStore } from '../settings.ts';
-import type { Tasks } from '../tasks.ts';
+import { BusyError, type Tasks } from '../tasks.ts';
 import type { Handlers } from '../../shared/ipc.ts';
 import type { LeftoverView } from '../../shared/types.ts';
 
@@ -28,6 +28,12 @@ export interface FixPlaces {
   localAppData: string | null;
 }
 
+/** The app's own data on macOS and Linux (app-data.ts): its paths, and what closes the app and then removes them. */
+export interface AppDataRemoval {
+  paths: string[];
+  closeAndRemove: () => void;
+}
+
 export interface FixParts {
   settings: SettingsStore;
   dirs: UserDirs;
@@ -36,16 +42,17 @@ export interface FixParts {
   tasks: Tasks;
   trash: Trash;
   places: FixPlaces;
+  appData: AppDataRemoval | null;
   log: Log;
 }
 
 type FixHandlers = Pick<
   Handlers,
-  'cleanup:scan' | 'cleanup:remove' | 'uninstall:info' | 'uninstall:run'
+  'cleanup:scan' | 'cleanup:remove' | 'uninstall:info' | 'uninstall:run' | 'app:remove-data'
 >;
 
 export function fixHandlers(parts: FixParts): FixHandlers {
-  const { settings, dirs, game, probe, tasks, trash, places, log } = parts;
+  const { settings, dirs, game, probe, tasks, trash, places, appData, log } = parts;
   /** The last look's leftovers: removal accepts only these, never paths the screens make up. */
   let lastScan: Leftover[] = [];
 
@@ -115,6 +122,20 @@ export function fixHandlers(parts: FixParts): FixHandlers {
         setAside: installed ? (await findReinstallBackups(gameDir)).length : 0,
       };
     },
+
+    'app:remove-data': () =>
+      attempt(log, "Removing the app's data", () => {
+        if (appData === null) throw new RequestError('Nothing of the app to remove from here');
+        if (tasks.current !== null) throw new BusyError(tasks.current);
+        // A player may have picked any folder for the game.
+        for (const folder of [settings.current.gameDir, minecraft()]) {
+          if (folder !== null && appData.paths.some((p) => isInside(dirs.platform, folder, p))) {
+            throw new Error(`The app's data folder holds ${folder}`);
+          }
+        }
+        appData.closeAndRemove();
+        return Promise.resolve(true as const);
+      }),
 
     'uninstall:run': async (choices) => {
       if (typeof choices !== 'object' || typeof choices.removeGameFolder !== 'boolean') {

@@ -19,7 +19,7 @@ import { crashFixes } from './service/crash-fix.ts';
 import { logUploadHandlers } from './service/log-upload.ts';
 import { readVoiceChat } from './game/voice-chat.ts';
 import type { CrashRule } from './help/crash-rules.ts';
-import { fixHandlers, type FixPlaces } from './service/fix.ts';
+import { fixHandlers, type AppDataRemoval, type FixPlaces } from './service/fix.ts';
 import { createGameAccess } from './service/game.ts';
 import { graphicsHandlers } from './service/graphics.ts';
 import { guideHandlers } from './service/guide.ts';
@@ -80,6 +80,8 @@ export interface ServiceParts {
   /** Moves a file or folder to the Trash (the Recycle Bin on Windows). */
   trash: Trash;
   places: FixPlaces;
+  /** macOS and Linux: removes the app's own data; null on Windows, where the uninstaller does. */
+  appData?: AppDataRemoval | null;
   /** The app's own logs folder. */
   logFolder: string;
   /** Where problem reports are saved: the desktop when there is one, else downloads. */
@@ -316,6 +318,7 @@ export function createService(parts: ServiceParts): Handlers {
       tasks,
       trash: parts.trash,
       places: parts.places,
+      appData: parts.appData ?? null,
       log,
     }),
 

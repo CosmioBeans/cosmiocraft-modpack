@@ -681,6 +681,16 @@ export const tr: Translation = {
       setAsideLeft: (paths) =>
         `Temiz yeniden yüklemenin kenara aldığı bir klasör kaldırılamadı ve yerinde duruyor: ${paths.join(', ')}.`,
     },
+    appData: {
+      name: 'Uygulama verileri',
+      about:
+        'Uygulama silindikten sonra kalan ayarlar, indirilenler, performans kontrolleri ve günlük. Kurulu paket ve dünyalar etkilenmez.',
+      start: 'Sil',
+      question: 'Uygulamanın verileri silinsin mi? Uygulama kapanır.',
+      confirm: 'Sil ve kapat',
+      cancel: 'İptal',
+      working: 'Kapatılıyor',
+    },
   },
 
   help: {
@@ -981,6 +991,18 @@ export const tr: Translation = {
     notInstalled:
       'Önce paket Ana sayfadan yüklenmeli. Performans kontrolü, oyunu çalışırken kaydeder.',
     lead: 'Performans kontrolü, oyun her zamanki gibi oynanırken işlemciyi, ekran kartını ve belleği kaydeder; ardından kare hızını neyin sınırladığını ve hangi değişikliğin yardımcı olacağını belirtir.',
+    kind: 'Tür',
+    kinds: {
+      play: 'Normal oyun',
+      fixed: 'Sabit test',
+    },
+    fixedLead:
+      'Sabit test oyunda bir dakika sürer. Görüş, kare hızı sınırı ve dikey senkronizasyon olmadan oyuncunun çevresinde döner; böylece aynı yerden alınan sonuçlar, örneğin bir ayar değişikliğinden önce ve sonra, karşılaştırılabilir.',
+    fixedRunning:
+      'Oyun çalışıyor. Sabit test, oyun penceresi öne geldiğinde ve açık menü olmadığında başlar. Hareket etmek, hasar almak ya da menü açmak testi durdurur.',
+    fixedWaiting:
+      'Oyun penceresi bekleniyor. Test, pencere öne geldiğinde ve açık menü olmadığında başlar.',
+    fixedNote: 'Oyunda hareket etmek, hasar almak ya da menü açmak testi sonuçsuz durdurur.',
     length: 'Süre',
     minutes: (n) => `${n} dakika`,
     gameRunning:
@@ -997,6 +1019,10 @@ export const tr: Translation = {
       'not-installed': 'Paket bu oyun klasöründe yüklü değil.',
       busy: 'Zaten bir kontrol kaydediliyor.',
       'too-short': 'Kontrol, yarım dakikalık ölçüm toplanmadan bitti; bu yüzden sonuç yok.',
+      'test-needs-mod':
+        'Çalışan oyunda sabit test yok. Test, paketteki CosmioCraft modunun en yeni sürümünde yer alır: paket güncellenip oyun yeniden başlatılmalı.',
+      'test-stopped':
+        'Sabit testin sonucu yok: oyun penceresi önde değildi, bir menü açıldı ya da oyuncu hareket etti veya hasar aldı.',
     },
     recording: 'Kaydediliyor',
     elapsed: (done, total) => `${done}/${total}`,
@@ -1015,6 +1041,11 @@ export const tr: Translation = {
     fpsRange: (average, lowest) => `ortalama ${average}, en düşük ${lowest}`,
     computerMemory: 'Bilgisayarda kullanılan bellek',
     notRead: 'Bu bilgisayar bu değeri bildirmiyor',
+    readFailed: 'Okunamadı',
+    graphicsEstimated: 'Ekran kartı (oyunun karelerinden tahmin)',
+    diskReads: 'Diskten geri okunan bellek',
+    mbPerSecond: (mb) => `${mb} MB/sn`,
+    clock: 'İşlemci hızı (nominal hızına oranı)',
     waiting: 'İlk ölçüm birazdan alınacak',
     gb: (amount) => `${amount} GB`,
     gbOf: (used, total) => `${used}/${total} GB`,
@@ -1023,6 +1054,8 @@ export const tr: Translation = {
       graphics: 'Kare hızını ekran kartı sınırlıyor',
       'processor-or-graphics': 'Kare hızını işlemci ya da ekran kartı sınırlıyor',
       'computer-memory': 'Bilgisayarın belleği yetmiyor',
+      freezes: 'Oyun dondu',
+      'frame-limit': 'Oyun, ayarlarının izin verdiği en yüksek kare hızına ulaşıyor',
       none: 'Hiçbir parça sınırında çalışmadı',
     },
     why: {
@@ -1038,6 +1071,21 @@ export const tr: Translation = {
       memory: (share) =>
         `Kontrol süresinin ${share} kadarında bilgisayarda az boş bellek kaldı. Bu durumda bilgisayar belleğin bir kısmını diske taşır ve oyun takılır.`,
       none: 'Hiçbir parça uzun süre sınırında kalmadı. Kare hızını oyundaki Görüntü Ayarları menüsünde yer alan kare hızı sınırı ya da dikey senkronizasyon belirledi; ya da bilgisayarın fazladan kare payı vardı.',
+      noneMeasured: 'Hiçbir parça uzun süre sınırında kalmadı ve uzun bir donma kaydedilmedi.',
+      frameLimit: (share, fps) =>
+        `Kontrol süresinin ${share} kadarında oyun, Görüntü Ayarları menüsünde kare hızı sınırı olarak belirlenen ${fps} FPS ile çalıştı.`,
+      vsync: (share, fps) =>
+        `Kontrol süresinin ${share} kadarında oyun, ekranın ${fps} FPS hızında çalıştı: Görüntü Ayarları menüsündeki dikey senkronizasyon daha fazlasına izin vermez.`,
+      freezes: (count, total, longest) =>
+        count === 1
+          ? `Görüntü bir kez, ${longest} sn boyunca durdu.`
+          : `Görüntü ${count} kez, toplam ${total} sn boyunca durdu; en uzunu ${longest} sn sürdü.`,
+      slowest: (low, ms) =>
+        `Karelerin en yavaş %1'lik bölümü ${low} FPS ile çalıştı; en yavaş kare ${ms} ms sürdü.`,
+      fixedTest: (average, low) =>
+        `Sabit testin ortalaması ${average} FPS oldu; karelerin en yavaş %1'lik bölümü ${low} FPS ile çalıştı.`,
+      fixedBefore: (average, when) =>
+        `Aynı yerdeki önceki sabit testin (${when}) ortalaması ${average} FPS idi.`,
       renderProcessor: (share) =>
         `Kontrol süresinin ${share} kadarında oyunun işleme iş parçacığı bir işlemci çekirdeğini tamamen meşgul etti: oyun işlemciyi bekledi.`,
       renderThreadAverage: (average) =>
@@ -1046,6 +1094,61 @@ export const tr: Translation = {
         `Kontrol süresinin ${share} kadarında oyunun işleme iş parçacığı bir işlemci çekirdeğini tamamen meşgul etti. Bu bilgisayar ekran kartının ne kadar meşgul olduğunu bildirmiyor ve meşgul bir ekran kartı, işlemci tarafından bakıldığında aynı görünür.`,
       frameRate: (average, lowest) =>
         `Ortalama kare hızı ${average} FPS oldu; en yavaş 2 saniyede kare hızı ${lowest} FPS idi.`,
+    },
+    freezeCauses: {
+      memory: 'bilgisayarın belleği doldu',
+      paused: 'bilgisayar uykuda ya da duraklatılmış',
+      'garbage-collection': 'Java bellek temizliği',
+      window: 'pencere sistemi',
+      'graphics-driver': 'ekran kartı sürücüsü',
+      waiting: 'başka bir görevi bekleme',
+      loading: 'dünyanın yüklenmesi',
+      game: 'oyunun kodu',
+    },
+    freezeWhy: {
+      memory:
+        'Bilgisayarda neredeyse hiç boş bellek yoktu ve belleğin bir kısmı diske taşındı. Diğer programları kapatmak oyuna daha fazla bellek bırakır.',
+      paused:
+        'Uykuya geçerken olduğu gibi bilgisayarın tümü durdu. Bunun ne zaman olacağını sistemin güç ayarları belirler.',
+      'garbage-collection': "Bu sürenin çoğu Java'nın oyun belleğini temizlemesine gitti.",
+      window:
+        'Bu sürenin çoğunda oyun pencere sistemini bekledi; bir pencere taşınırken ya da bir ekran değişirken olduğu gibi.',
+      'graphics-driver':
+        'Bu sürenin çoğunda oyun ekran kartı sürücüsünü bekledi. Ekran kartı üreticisinin daha yeni bir sürücüsü yardımcı olabilir.',
+      waiting: 'Bu sürenin çoğunda oyun kendi görevlerinden bir başkasını bekledi.',
+      loading: 'Bu sürenin çoğunda oyun dünyayı yüklüyordu.',
+      game: 'Bu sürenin çoğunda oyun kendi koduyla meşguldü.',
+    },
+    freezeMod: (mod) => `Büyük olasılıkla meşgul olduğu mod: ${mod}.`,
+    freezes: 'Donmalar',
+    freezesTotal: (count, seconds) =>
+      count === 1 ? `1, ${seconds} sn` : `${count}, toplam ${seconds} sn`,
+    noFreezes: 'Yok',
+    freezeLength: (seconds) => `${seconds} sn`,
+    found: {
+      title: 'Ayrıca saptananlar',
+      freezes: (count, total, cause) =>
+        count === 1
+          ? `${total} sn süren 1 donma, nedeni: ${cause}`
+          : `${count} donma, toplam ${total} sn, başlıca nedeni: ${cause}`,
+      slow: (seconds) =>
+        `${seconds} sn boyunca kare hızı olağan düzeyin çok altındaydı, hiçbir parça sınırında değildi`,
+      slowPart: (seconds, part) =>
+        `${seconds} sn boyunca kare hızı olağan düzeyin çok altındaydı, başlıca nedeni: ${part}`,
+      slowParts: {
+        processor: 'işlemci',
+        graphics: 'ekran kartı',
+        'computer-memory': 'bilgisayar belleği',
+        'garbage-collection': 'Java bellek temizliği',
+      },
+      memoryLeft: (gb) => `Bilgisayarın boş belleği ${gb} GB düzeyine indi`,
+      strongerCard: (used, other) =>
+        `Oyun şu kartta çalışıyor: ${used}. Kullanılmayan kart: ${other}. Her programın kartını sistemin grafik ayarları belirler.`,
+      battery: 'Bilgisayar pille çalıştı; bu, işlemciyi ve ekran kartını yavaşlatır',
+      clock: (percent) =>
+        `İşlemci yük altında nominal hızının ${percent} düzeyine indi: ısı ya da güç tasarrufu modu`,
+      serverTick: (ms) =>
+        `Sunucu birim zaman süresi ortalama ${ms} ms değerine çıktı: 50 ms üzerinde dünyanın kendisi yavaşlar`,
     },
     fixLevel: {
       low: 'Düşük grafik seviyesi görüş mesafesini 6 chunk değerine indirir ve bulutları, gölgeleri ve yumuşak ışıklandırmayı kapatır; böylece her karede daha az iş kalır.',
@@ -1064,6 +1167,9 @@ export const tr: Translation = {
     memoryHas: (gameGb, computerGb) =>
       `Oyuna bu bilgisayarın ${computerGb} GB belleğinden ${gameGb} GB ayrılmış.`,
     memoryLeaves: (gb) => `${gb} GB, sisteme ve diğer programlara daha fazla bellek bırakır.`,
+    memoryFull: (gameGb) =>
+      `Oyun, kendisine ayrılan ${gameGb} GB belleğin neredeyse tümünü kullandı; bu yüzden Java sık sık temizlik yapmak zorunda kaldı.`,
+    memoryMore: (gb) => `${gb} GB bu bilgisayara uygundur ve Java'ya daha fazla yer bırakır.`,
     closePrograms:
       'Web tarayıcısı gibi diğer programları kapatmak oyuna daha fazla bellek bırakır.',
     apply: (level) => `${level} seviyeyi uygula`,
@@ -1075,6 +1181,12 @@ export const tr: Translation = {
     lengthSeconds: (minutes, seconds) => `${minutes} dk ${seconds} sn`,
     average: (average, peak) => `ortalama ${average}, en yüksek ${peak}`,
     at: (time, value) => `${time} anında: ${value}`,
+    noFigures: 'oyundan veri yok',
+    gaps: {
+      'not-focused': 'oyun arka planda',
+      'screen-open': 'menü açık',
+      'no-world': 'bir dünyada değil',
+    },
     saveReport: 'Raporu kaydet',
     saving: 'Kaydediliyor',
     saved: {
@@ -1093,6 +1205,13 @@ export const tr: Translation = {
     computerMemoryOnly: (gb) => `${gb} GB bellek`,
     threads: (n) => `${n} işlemci iş parçacığı`,
     endedEarly: 'erken bitti',
+    renderDistance: (chunks) => `görüş mesafesi ${chunks} chunk`,
+    cap: {
+      limit: (fps) => `${fps} FPS sınırı`,
+      vsync: (fps) => `${fps} FPS dikey senkronizasyon`,
+    },
+    noCap: 'kare hızı sınırı yok',
+    shadersOn: 'gölgelendiriciler açık',
     earlier: 'Önceki kontroller',
     show: 'Göster',
     back: 'Geri',
@@ -1109,6 +1228,7 @@ export const tr: Translation = {
         fps: 'Ortalama FPS',
         low: '%1 düşük FPS',
         slowest: 'En yavaş kare',
+        freezes: 'Donmalar',
         memory: 'En yüksek bellek',
         join: 'Katılma süresi',
         tick: 'Sunucu birim zaman süresi',
@@ -1119,6 +1239,7 @@ export const tr: Translation = {
             ? '1 dakikadan kısa'
             : `${minutes} dk`
           : `${hours} sa ${minutes} dk`,
+      saveNewest: 'En yeni oturumu kaydet',
       running: 'Şu anda çalışıyor',
       // The place starts the sentence ("Yüklenirken durdu"), so its first letter is capitalized.
       stopped: (place) => `${place.charAt(0).toLocaleUpperCase('tr')}${place.slice(1)} durdu`,
@@ -1126,6 +1247,7 @@ export const tr: Translation = {
       ms: (ms) => `${ms} ms`,
       seconds: (seconds) => `${seconds} sn`,
       gbOf: (used, max) => `${used}/${max} GB`,
+      freezes: (count, seconds) => (count === 0 ? '0' : `${count} (${seconds} sn)`),
     },
     live: {
       waiting: 'Oyunun değerleri, oyun yüklenmeyi bitirince gelmeye başlar.',

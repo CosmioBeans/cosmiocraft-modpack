@@ -3,6 +3,13 @@
 Versions of the CosmioCraft app (tags `app-vX.Y.Z`). The pack's own versions are in
 [the main changelog](../CHANGELOG.md). A version's section gets its date when it is released.
 
+## [Unreleased]
+
+- On macOS and Linux, where deleting the app leaves its settings, downloads and log behind, **App data** in Settings,
+  Maintenance, deletes them and closes the app. On Windows the uninstall already does.
+- The texts that app 0.7.0 added to the Performance page are in all twelve languages.
+- French: four texts, on Performance and Help, showed "00a0" in place of a space.
+
 ## [0.7.1] - 2026-12-15
 
 - A pack release that comes out while the app is open shows on Home without a restart: within a quarter of an hour, or

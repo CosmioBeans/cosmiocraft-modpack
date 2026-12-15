@@ -779,6 +779,16 @@ export const pl: Translation = {
       setAsideLeft: (paths) =>
         `Nie udało się usunąć folderu odłożonego na bok przy czystej reinstalacji; pozostaje w lokalizacji: ${paths.join(', ')}.`,
     },
+    appData: {
+      name: 'Dane aplikacji',
+      about:
+        'Ustawienia, pobrane pliki, pomiary wydajności i dziennik, które pozostają po usunięciu aplikacji. Zainstalowana paczka i światy pozostają bez zmian.',
+      start: 'Usuń',
+      question: 'Usunąć dane aplikacji? Aplikacja zostanie zamknięta.',
+      confirm: 'Usuń i zamknij',
+      cancel: 'Anuluj',
+      working: 'Zamykanie',
+    },
   },
 
   help: {
@@ -1099,6 +1109,18 @@ export const pl: Translation = {
     notInstalled:
       'Najpierw zainstaluj paczkę na stronie „Start”. Pomiar wydajności rejestruje grę podczas jej działania.',
     lead: 'Pomiar wydajności rejestruje pracę procesora, karty graficznej i pamięci podczas zwykłej gry, a potem wskazuje, co ogranicza liczbę klatek na sekundę i jaka zmiana pomoże.',
+    kind: 'Rodzaj',
+    kinds: {
+      play: 'Zwykła gra',
+      fixed: 'Test stały',
+    },
+    fixedLead:
+      'Test stały trwa minutę w grze. Widok obraca się wokół gracza bez limitu klatek na sekundę i bez synchronizacji pionowej, dzięki czemu wyniki z tego samego miejsca można porównywać, na przykład przed zmianą ustawień i po niej.',
+    fixedRunning:
+      'Gra działa. Test stały rozpocznie się, gdy okno gry będzie aktywne i bez otwartego menu. Ruch, obrażenia lub otwarcie menu go przerywa.',
+    fixedWaiting:
+      'Oczekiwanie na okno gry. Test rozpocznie się, gdy będzie ono aktywne i bez otwartego menu.',
+    fixedNote: 'Ruch, obrażenia lub otwarcie menu w grze przerywa test bez wyniku.',
     length: 'Czas trwania',
     minutes: (n) => plural(n, `${n} minuta`, `${n} minuty`, `${n} minut`),
     gameRunning:
@@ -1115,6 +1137,10 @@ export const pl: Translation = {
       'not-installed': 'Paczka nie jest zainstalowana w tym folderze gry.',
       busy: 'Pomiar już trwa.',
       'too-short': 'Pomiar zakończył się, zanim zebrano pół minuty odczytów, więc nie ma wyniku.',
+      'test-needs-mod':
+        'Uruchomiona gra nie ma testu stałego. Zawiera go najnowsza wersja moda CosmioCraft z paczki: zaktualizuj paczkę, a potem uruchom grę ponownie.',
+      'test-stopped':
+        'Test stały nie ma wyniku: okno gry nie było aktywne, otwarto menu albo gracz się poruszył lub otrzymał obrażenia.',
     },
     recording: 'Rejestrowanie',
     elapsed: (done, total) => `${done} z ${total}`,
@@ -1133,6 +1159,11 @@ export const pl: Translation = {
     fpsRange: (average, lowest) => `średnio ${average}, najmniej ${lowest}`,
     computerMemory: 'Pamięć używana na komputerze',
     notRead: 'Ten komputer tego nie podaje',
+    readFailed: 'Nie udało się odczytać',
+    graphicsEstimated: 'Karta graficzna (szacunek na podstawie klatek gry)',
+    diskReads: 'Pamięć odczytywana z powrotem z dysku',
+    mbPerSecond: (mb) => `${mb}\u00a0MB/s`,
+    clock: 'Taktowanie procesora (część taktowania znamionowego)',
     waiting: 'Pierwszy odczyt za chwilę',
     gb: (amount) => `${amount}\u00a0GB`,
     gbOf: (used, total) => `${used} z ${total}\u00a0GB`,
@@ -1141,6 +1172,9 @@ export const pl: Translation = {
       graphics: 'Karta graficzna ogranicza liczbę klatek na sekundę',
       'processor-or-graphics': 'Procesor lub karta graficzna ogranicza liczbę klatek na sekundę',
       'computer-memory': 'Komputerowi brakuje pamięci',
+      freezes: 'Gra się zacięła',
+      'frame-limit':
+        'Gra osiąga najwyższą liczbę klatek na sekundę, na jaką pozwalają jej ustawienia',
       none: 'Żaden podzespół nie pracował na granicy możliwości',
     },
     why: {
@@ -1156,6 +1190,22 @@ export const pl: Translation = {
       memory: (share) =>
         `Przez ${share} czasu pomiaru komputerowi zostawało mało wolnej pamięci. Przenosi on wtedy część pamięci na dysk, przez co gra się przycina.`,
       none: 'Żaden podzespół nie pozostawał długo na granicy możliwości. Liczbę klatek na sekundę wyznaczał jej limit lub synchronizacja pionowa w menu „Ustawienia graficzne” albo komputer miał zapas mocy.',
+      noneMeasured:
+        'Żaden podzespół nie pozostawał długo na granicy możliwości i nie zarejestrowano długiego zacięcia.',
+      frameLimit: (share, fps) =>
+        `Przez ${share} czasu pomiaru gra działała z ${fps}\u00a0FPS, czyli z limitem klatek na sekundę z menu „Ustawienia graficzne”.`,
+      vsync: (share, fps) =>
+        `Przez ${share} czasu pomiaru gra działała z ${fps}\u00a0FPS ekranu: synchronizacja pionowa w menu „Ustawienia graficzne” nie pozwala na więcej.`,
+      freezes: (count, total, longest) =>
+        count === 1
+          ? `Obraz zatrzymał się raz, na ${longest}\u00a0s.`
+          : `Obraz zatrzymał się ${count} razy, łącznie na ${total}\u00a0s, najdłużej na ${longest}\u00a0s.`,
+      slowest: (low, ms) =>
+        `Najwolniejszy 1% klatek miał ${low}\u00a0FPS; najwolniejsza klatka trwała ${ms}\u00a0ms.`,
+      fixedTest: (average, low) =>
+        `Średnia w teście stałym wyniosła ${average}\u00a0FPS; najwolniejszy 1% klatek miał ${low}\u00a0FPS.`,
+      fixedBefore: (average, when) =>
+        `W poprzednim teście stałym z tego samego miejsca, ${when}, średnia wyniosła ${average}\u00a0FPS.`,
       renderProcessor: (share) =>
         `Przez ${share} czasu pomiaru wątek renderowania gry w pełni zajmował jeden rdzeń procesora: gra czekała na procesor.`,
       renderThreadAverage: (average) =>
@@ -1164,6 +1214,64 @@ export const pl: Translation = {
         `Przez ${share} czasu pomiaru wątek renderowania gry w pełni zajmował jeden rdzeń procesora. Ten komputer nie podaje obciążenia karty graficznej, a z perspektywy procesora obciążona karta graficzna wygląda tak samo.`,
       frameRate: (average, lowest) =>
         `Średnia liczba klatek na sekundę wyniosła ${average}\u00a0FPS; najwolniejsze 2 sekundy miały ${lowest}\u00a0FPS.`,
+    },
+    freezeCauses: {
+      memory: 'brak pamięci komputera',
+      paused: 'komputer uśpiony lub wstrzymany',
+      'garbage-collection': 'czyszczenie pamięci przez Javę',
+      window: 'system okien',
+      'graphics-driver': 'sterownik graficzny',
+      waiting: 'oczekiwanie na inne zadanie',
+      loading: 'wczytywanie świata',
+      game: 'kod gry',
+    },
+    freezeWhy: {
+      memory:
+        'Komputer nie miał prawie wolnej pamięci i przenosił ją na dysk. Zamknięcie innych programów zostawi jej więcej dla gry.',
+      paused:
+        'Cały komputer się zatrzymał, jak przy przejściu w stan uśpienia. O tym, kiedy to następuje, decydują ustawienia zasilania systemu.',
+      'garbage-collection': 'Większość tego czasu zajęło Javie czyszczenie pamięci gry.',
+      window:
+        'Przez większość tego czasu gra czekała na system okien, jak przy przesuwaniu okna lub zmianie ekranu.',
+      'graphics-driver':
+        'Przez większość tego czasu gra czekała na sterownik graficzny. Może pomóc nowszy sterownik od producenta karty graficznej.',
+      waiting: 'Przez większość tego czasu gra czekała na inne ze swoich zadań.',
+      loading: 'Przez większość tego czasu gra wczytywała świat.',
+      game: 'Przez większość tego czasu gra była zajęta własnym kodem.',
+    },
+    freezeMod: (mod) => `Najbardziej prawdopodobny mod: ${mod}.`,
+    freezes: 'Zacięcia',
+    freezesTotal: (count, seconds) =>
+      count === 1 ? `1, ${seconds}\u00a0s` : `${count}, łącznie ${seconds}\u00a0s`,
+    noFreezes: 'Brak',
+    freezeLength: (seconds) => `${seconds}\u00a0s`,
+    found: {
+      title: 'Wykryto także',
+      freezes: (count, total, cause) =>
+        plural(
+          count,
+          `1 zacięcie trwające ${total}\u00a0s, przyczyna: ${cause}`,
+          `${count} zacięcia, łącznie ${total}\u00a0s, główna przyczyna: ${cause}`,
+          `${count} zacięć, łącznie ${total}\u00a0s, główna przyczyna: ${cause}`,
+        ),
+      slow: (seconds) =>
+        `${seconds}\u00a0s znacznie poniżej zwykłej liczby klatek na sekundę, bez podzespołu na granicy możliwości`,
+      slowPart: (seconds, part) =>
+        `${seconds}\u00a0s znacznie poniżej zwykłej liczby klatek na sekundę, główna przyczyna: ${part}`,
+      slowParts: {
+        processor: 'procesor',
+        graphics: 'karta graficzna',
+        'computer-memory': 'pamięć komputera',
+        'garbage-collection': 'czyszczenie pamięci przez Javę',
+      },
+      memoryLeft: (gb) => `Wolna pamięć komputera spadła do ${gb}\u00a0GB`,
+      strongerCard: (used, other) =>
+        `Gra korzysta z ${used}, a nie z ${other}. Kartę dla każdego programu wybierają ustawienia grafiki systemu.`,
+      battery: 'Komputer działał na baterii, co spowalnia procesor i kartę graficzną',
+      clock: (percent) =>
+        `Taktowanie procesora pod obciążeniem spadło do ${percent} taktowania znamionowego: ciepło lub tryb oszczędzania energii`,
+      serverTick: (ms) =>
+        `Tiki serwera średnio do ${ms}\u00a0ms: powyżej 50\u00a0ms zwalnia sam świat`,
     },
     fixLevel: {
       low: 'Poziom grafiki „Niski” zmniejsza zasięg renderowania do 6 chunków i wyłącza chmury, cienie oraz gładkie oświetlenie, dzięki czemu każda klatka wymaga mniej pracy.',
@@ -1183,6 +1291,9 @@ export const pl: Translation = {
       `Gra ma ${gameGb}\u00a0GB z ${computerGb}\u00a0GB pamięci tego komputera.`,
     memoryLeaves: (gb) =>
       `Przy ${gb}\u00a0GB zostanie więcej pamięci dla systemu i innych programów.`,
+    memoryFull: (gameGb) =>
+      `Gra wykorzystała prawie całe swoje ${gameGb}\u00a0GB, więc Java musiała często czyścić pamięć.`,
+    memoryMore: (gb) => `${gb}\u00a0GB pasuje do tego komputera i zostawia Javie więcej miejsca.`,
     closePrograms:
       'Zamknięcie innych programów, na przykład przeglądarki internetowej, zostawi grze więcej pamięci.',
     apply: (level) => `Zastosuj poziom „${level}”`,
@@ -1200,6 +1311,12 @@ export const pl: Translation = {
     lengthSeconds: (minutes, seconds) => `${minutes}\u00a0min ${seconds}\u00a0s`,
     average: (average, peak) => `średnio ${average}, maksymalnie ${peak}`,
     at: (time, value) => `w chwili ${time}: ${value}`,
+    noFigures: 'brak danych z gry',
+    gaps: {
+      'not-focused': 'gra w tle',
+      'screen-open': 'otwarte menu',
+      'no-world': 'poza światem',
+    },
     saveReport: 'Zapisz raport',
     saving: 'Zapisywanie',
     saved: {
@@ -1219,6 +1336,19 @@ export const pl: Translation = {
     threads: (n) =>
       plural(n, `${n} wątek procesora`, `${n} wątki procesora`, `${n} wątków procesora`),
     endedEarly: 'zakończony przedwcześnie',
+    renderDistance: (chunks) =>
+      plural(
+        chunks,
+        'zasięg renderowania 1 chunk',
+        `zasięg renderowania ${chunks} chunki`,
+        `zasięg renderowania ${chunks} chunków`,
+      ),
+    cap: {
+      limit: (fps) => `limit ${fps}\u00a0FPS`,
+      vsync: (fps) => `synchronizacja pionowa przy ${fps}\u00a0FPS`,
+    },
+    noCap: 'bez limitu klatek na sekundę',
+    shadersOn: 'shadery włączone',
     earlier: 'Wcześniejsze pomiary',
     show: 'Pokaż',
     back: 'Wstecz',
@@ -1235,6 +1365,7 @@ export const pl: Translation = {
         fps: 'Średnie FPS',
         low: '1% najniższych FPS',
         slowest: 'Najwolniejsza klatka',
+        freezes: 'Zacięcia',
         memory: 'Najwyższe użycie pamięci',
         join: 'Czas dołączania',
         tick: 'Tik serwera',
@@ -1245,12 +1376,14 @@ export const pl: Translation = {
             ? 'poniżej 1\u00a0min'
             : `${minutes}\u00a0min`
           : `${hours}\u00a0h ${minutes}\u00a0min`,
+      saveNewest: 'Zapisz najnowszą sesję',
       running: 'Trwa teraz',
       stopped: (place) => `Zakończona ${place}`,
       stoppedUnknown: 'Nie zakończyła się normalnie',
       ms: (ms) => `${ms}\u00a0ms`,
       seconds: (seconds) => `${seconds}\u00a0s`,
       gbOf: (used, max) => `${used} z ${max}\u00a0GB`,
+      freezes: (count, seconds) => (count === 0 ? '0' : `${count} (${seconds}\u00a0s)`),
     },
     live: {
       waiting: 'Dane gry pojawią się, gdy zakończy się jej wczytywanie.',

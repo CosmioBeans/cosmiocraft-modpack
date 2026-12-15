@@ -6,6 +6,7 @@ import {
   getUninstallInfo,
   onTaskProgress,
   reinstallPack,
+  removeAppData,
   removeLeftovers,
   removeOldGameFolder,
   scanLeftovers,
@@ -445,6 +446,52 @@ export function UninstallRow() {
             }}
           />
         </>
+      )}
+      <ProblemLine problem={problem} />
+    </Row>
+  );
+}
+
+/** macOS and Linux: the app's own data, which deleting the app leaves. The app closes to remove it. */
+export function AppDataRow() {
+  const t = useTexts().settings.appData;
+  const { busy, problem, run } = useAction();
+  const [asking, setAsking] = useState(false);
+  const [closing, setClosing] = useState(false);
+
+  return (
+    <Row
+      label={t.name}
+      detail={t.about}
+      action={
+        asking ? undefined : (
+          <TextButton
+            tone="danger"
+            onClick={() => {
+              setAsking(true);
+            }}
+          >
+            {t.start}
+          </TextButton>
+        )
+      }
+    >
+      {asking && (
+        <Confirm
+          question={t.question}
+          confirm={busy || closing ? t.working : t.confirm}
+          cancel={t.cancel}
+          tone="danger"
+          busy={busy || closing}
+          onConfirm={() => {
+            void run(removeAppData).then((done) => {
+              setClosing(done === true);
+            });
+          }}
+          onCancel={() => {
+            setAsking(false);
+          }}
+        />
       )}
       <ProblemLine problem={problem} />
     </Row>

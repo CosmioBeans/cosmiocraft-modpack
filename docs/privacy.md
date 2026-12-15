@@ -143,5 +143,5 @@ sends none of these files: they leave the computer only when the player sends th
 ## Removing it
 
 **Uninstall CosmioCraft** (Settings, Maintenance) removes the pack from the game, keeping the worlds (see
-[Uninstalling](players.md#uninstalling)). Uninstalling the app on Windows also deletes its data folder and log; on
-macOS and Linux they stay and can be deleted by hand.
+[Uninstalling](players.md#uninstalling)). Uninstalling the app on Windows also deletes its data folder and log. On
+macOS and Linux, **App data** (Settings, Maintenance) deletes them and closes the app.

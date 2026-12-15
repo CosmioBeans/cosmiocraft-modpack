@@ -739,6 +739,16 @@ export const es: Texts = {
       setAsideLeft: (paths) =>
         `No se pudo quitar una carpeta que apartó una reinstalación limpia; sigue en ${paths.join(', ')}.`,
     },
+    appData: {
+      name: 'Datos de la app',
+      about:
+        'La configuración, las descargas, las comprobaciones de rendimiento y el registro, que quedan después de borrar la app. El pack instalado y los mundos no se modifican.',
+      start: 'Borrar',
+      question: '¿Borrar los datos de la app? La app se cierra.',
+      confirm: 'Borrar y cerrar',
+      cancel: 'Cancelar',
+      working: 'Cerrando',
+    },
   },
 
   help: {

@@ -12,8 +12,10 @@ import {
   session,
   shell,
 } from 'electron';
+import { spawn } from 'node:child_process';
 import { availableParallelism, homedir, release, totalmem, type as osType } from 'node:os';
 import { join, resolve } from 'node:path';
+import { appDataPaths, removeAfterClosing } from '../core/app-data.ts';
 import { createAppUpdater, type AppInstall } from '../core/app-update/updater.ts';
 import { earlierAppSettingsFile, readEarlierAppSettings } from '../core/earlier-app.ts';
 import { userDirs } from '../core/game/folders.ts';
@@ -33,6 +35,9 @@ import { matchLanguage, type AppInfo, type Platform, type RunningTask } from '..
 import { connectRequests } from './ipc.ts';
 import { lockDown } from './security.ts';
 import { appPageUrl, createMainWindow, devServerUrl, loadWindowState } from './window.ts';
+
+/** electron-builder.yml's appId. */
+const APP_ID = 'io.github.cosmiobeans.cosmiocraft';
 
 // The same data folder in development and in the installed app.
 app.setName(APP_NAME);
@@ -109,6 +114,12 @@ async function start(): Promise<void> {
       emit('app-update:state', state);
     },
   });
+  const appDataFolders = appDataPaths(
+    dirs,
+    { userData: app.getPath('userData'), logs: app.getPath('logs') },
+    APP_ID,
+  );
+  let removingData = false;
   const handlers = createService({
     appInfo,
     settings,
@@ -161,6 +172,22 @@ async function start(): Promise<void> {
       temp: app.getPath('temp'),
       localAppData: appInfo.platform === 'windows' ? (process.env.LOCALAPPDATA ?? null) : null,
     },
+    appData:
+      appDataFolders === null
+        ? null
+        : {
+            paths: appDataFolders,
+            closeAndRemove: () => {
+              removingData = true;
+              const [command, args] = removeAfterClosing(appDataFolders, process.pid);
+              const child = spawn(command, args, { detached: true, stdio: 'ignore' });
+              child.on('error', (error) => {
+                log.warn("Couldn't remove the app's data", error);
+              });
+              child.unref();
+              app.quit();
+            },
+          },
     openFolder: openPath,
     openFile: openPath,
     pictures: {
@@ -208,7 +235,7 @@ async function start(): Promise<void> {
 
   // A ready update also goes in when the player closes the app, so the next start is the new version.
   app.on('will-quit', () => {
-    updater.install(false);
+    if (!removingData) updater.install(false);
   });
   setTimeout(() => void updater.check(), UPDATE_FIRST_LOOK_MS);
   setInterval(() => void updater.check(), UPDATE_LOOK_EVERY_MS);

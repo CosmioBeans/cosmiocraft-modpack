@@ -738,6 +738,17 @@ export const en = {
       setAsideLeft: (paths: string[]) =>
         `A folder set aside by a clean reinstall could not be removed and remains: ${paths.join(', ')}.`,
     },
+    /** macOS and Linux only: Windows removes the app's data with the app. */
+    appData: {
+      name: 'App data',
+      about:
+        'Settings, downloads, performance checks and the log, which remain after the app is deleted. The installed pack and the worlds are not affected.',
+      start: 'Delete',
+      question: 'Delete the data of the app? The app closes.',
+      confirm: 'Delete and close',
+      cancel: 'Cancel',
+      working: 'Closing',
+    },
   },
 
   help: {

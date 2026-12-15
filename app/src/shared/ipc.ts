@@ -131,6 +131,8 @@ export interface Requests {
     args: [choices: { removeGameFolder: boolean }];
     result: Outcome<UninstallSummary>;
   };
+  /** macOS and Linux: deletes the app's own data and closes the app. Windows removes it with the app. */
+  'app:remove-data': { args: []; result: Outcome<true> };
   /** Opens the game folder in the computer's file manager. */
   'game:open-folder': { args: []; result: Outcome<null> };
   /** Sets the game's video settings to a level, with the game closed. */
@@ -238,6 +240,7 @@ const CHANNEL_SET: Record<Channel, true> = {
   'reinstall:show-old': true,
   'uninstall:info': true,
   'uninstall:run': true,
+  'app:remove-data': true,
   'graphics:set': true,
   'memory:set': true,
   'voice:get': true,

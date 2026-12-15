@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CleanupRow, ReinstallRow, UninstallRow } from './Fix.tsx';
+import { AppDataRow, CleanupRow, ReinstallRow, UninstallRow } from './Fix.tsx';
 import styles from './Settings.module.css';
 import { getMemory, openGameFolder, setLanguage, setMemory } from '../../api.ts';
 import { useAppData } from '../../AppData.ts';
@@ -46,6 +46,7 @@ export function Settings() {
         <CleanupRow />
         <ReinstallRow />
         <UninstallRow />
+        {info.platform !== 'windows' && <AppDataRow />}
       </Section>
     </Page>
   );

@@ -693,6 +693,16 @@ export const ja: Translation = {
       setAsideLeft: (paths) =>
         `クリーン再インストールで残った以前のゲームフォルダーを削除できませんでした。次の場所に残っています：${paths.join('、')}。`,
     },
+    appData: {
+      name: 'アプリのデータ',
+      about:
+        'アプリの削除後も残る、設定、ダウンロード、パフォーマンスの計測結果、ログです。インストール済みの Mod パックとワールドには影響しません。',
+      start: '削除',
+      question: 'アプリのデータを削除しますか？アプリは終了します。',
+      confirm: '削除して終了',
+      cancel: 'キャンセル',
+      working: '終了中',
+    },
   },
 
   help: {
@@ -994,6 +1004,19 @@ export const ja: Translation = {
     notInstalled:
       '先に「ホーム」から Mod パックをインストールする必要があります。パフォーマンスの計測では、実行中のゲームを記録します。',
     lead: 'パフォーマンスの計測では、普段どおりにプレイしている間のプロセッサー、グラフィックカード、メモリを記録し、フレームレートを制限している部分と、改善に役立つ変更を示します。',
+    kind: '種類',
+    kinds: {
+      play: '通常のプレイ',
+      fixed: '固定テスト',
+    },
+    fixedLead:
+      '固定テストはゲーム内で 1 分間行われます。フレームレートの上限と垂直同期なしで視点がプレイヤーの周囲を回るため、設定の変更前後など、同じ場所での結果を比較できます。',
+    fixedRunning:
+      'ゲームは実行中です。固定テストは、ゲームウィンドウが前面にあり、メニューが開いていない状態になると始まります。移動する、ダメージを受ける、メニューを開くと中止されます。',
+    fixedWaiting:
+      'ゲームウィンドウを待っています。前面にあり、メニューが開いていない状態になるとテストが始まります。',
+    fixedNote:
+      'ゲーム内で移動する、ダメージを受ける、メニューを開くと、テストは結果なしで中止されます。',
     length: '計測時間',
     minutes: (n) => `${n} 分`,
     gameRunning:
@@ -1010,6 +1033,10 @@ export const ja: Translation = {
       'not-installed': 'このゲームフォルダーには Mod パックがインストールされていません。',
       busy: 'すでに別の計測を記録中です。',
       'too-short': '記録が 30 秒分たまる前に計測が終了したため、結果はありません。',
+      'test-needs-mod':
+        '実行中のゲームには固定テストがありません。固定テストは、Mod パックの CosmioCraft Mod の最新バージョンに含まれています。Mod パックをアップデートしてから、ゲームを再起動してください。',
+      'test-stopped':
+        '固定テストの結果はありません。ゲームウィンドウが前面になかったか、メニューが開いたか、プレイヤーが移動したかダメージを受けました。',
     },
     recording: '記録中',
     elapsed: (done, total) => `${done}/${total}`,
@@ -1028,6 +1055,11 @@ export const ja: Translation = {
     fpsRange: (average, lowest) => `平均 ${average}、最低 ${lowest}`,
     computerMemory: 'コンピューターのメモリ使用量',
     notRead: 'このコンピューターでは取得できません',
+    readFailed: '読み取れませんでした',
+    graphicsEstimated: 'グラフィックカード（ゲームのフレームからの推定）',
+    diskReads: 'ディスクから読み戻されたメモリ',
+    mbPerSecond: (mb) => `${mb} MB/秒`,
+    clock: 'プロセッサーの速度（定格速度に対する割合）',
     waiting: '最初の値をまもなく表示',
     gb: (amount) => `${amount} GB`,
     gbOf: (used, total) => `${used}/${total} GB`,
@@ -1037,6 +1069,8 @@ export const ja: Translation = {
       'processor-or-graphics':
         'プロセッサーまたはグラフィックカードがフレームレートを制限しています',
       'computer-memory': 'コンピューターのメモリが不足しています',
+      freezes: 'ゲームがフリーズしました',
+      'frame-limit': 'ゲームは設定で許可された最大のフレームレートに達しています',
       none: '上限に達した部分はありません',
     },
     why: {
@@ -1052,6 +1086,22 @@ export const ja: Translation = {
       memory: (share) =>
         `計測時間の ${share} の間、コンピューターの空きメモリがほとんどありませんでした。この状態ではメモリの内容がディスクに移され、ゲームがカクつきます。`,
       none: 'どの部分も、長時間上限に達することはありませんでした。フレームレートは、ゲームの「ビデオ設定」にある最大フレームレートまたは垂直同期によって決まっていたか、コンピューターの処理能力に余裕がありました。',
+      noneMeasured:
+        'どの部分も、長時間上限に達することはなく、長いフリーズも記録されませんでした。',
+      frameLimit: (share, fps) =>
+        `計測時間の ${share} の間、ゲームは「ビデオ設定」で最大フレームレートに設定された ${fps} FPS で動作していました。`,
+      vsync: (share, fps) =>
+        `計測時間の ${share} の間、ゲームはディスプレイの ${fps} FPS で動作していました。「ビデオ設定」の垂直同期により、これ以上にはなりません。`,
+      freezes: (count, total, longest) =>
+        count === 1
+          ? `画面が 1 回、${longest} 秒間止まりました。`
+          : `画面が ${count} 回、合計 ${total} 秒間止まりました。最長は ${longest} 秒です。`,
+      slowest: (low, ms) =>
+        `最も遅い 1% のフレームは ${low} FPS で、最も遅いフレームは ${ms} ms かかりました。`,
+      fixedTest: (average, low) =>
+        `固定テストの平均は ${average} FPS で、最も遅い 1% のフレームは ${low} FPS でした。`,
+      fixedBefore: (average, when) =>
+        `同じ場所での前回の固定テスト（${when}）の平均は ${average} FPS でした。`,
       renderProcessor: (share) =>
         `計測時間の ${share} の間、ゲームの描画スレッドがプロセッサーのコア 1 つをフル稼働させていました。ゲームはプロセッサーの処理を待っていました。`,
       renderThreadAverage: (average) =>
@@ -1060,6 +1110,62 @@ export const ja: Translation = {
         `計測時間の ${share} の間、ゲームの描画スレッドがプロセッサーのコア 1 つをフル稼働させていました。このコンピューターはグラフィックカードの使用率を報告しません。また、グラフィックカードの負荷が高い場合も、プロセッサー側からは同じように見えます。`,
       frameRate: (average, lowest) =>
         `フレームレートの平均は ${average} FPS で、最も遅い 2 秒間は ${lowest} FPS でした。`,
+    },
+    freezeCauses: {
+      memory: 'コンピューターのメモリ不足',
+      paused: 'コンピューターのスリープまたは一時停止',
+      'garbage-collection': 'Java のメモリ整理',
+      window: 'ウィンドウシステム',
+      'graphics-driver': 'グラフィックドライバー',
+      waiting: '別のタスクの待機',
+      loading: 'ワールドの読み込み',
+      game: 'ゲームのコード',
+    },
+    freezeWhy: {
+      memory:
+        'コンピューターの空きメモリがほとんどなく、メモリの内容がディスクに移されていました。ほかのプログラムを閉じると、ゲームが使えるメモリが増えます。',
+      paused:
+        'スリープに入るときのように、コンピューター全体が止まっていました。スリープに入るタイミングは、システムの電源設定で決まります。',
+      'garbage-collection': 'この時間の大半は、Java によるゲームのメモリ整理に費やされました。',
+      window:
+        'この時間の大半、ゲームはウィンドウシステムを待っていました。ウィンドウの移動やディスプレイの変更のときに起こります。',
+      'graphics-driver':
+        'この時間の大半、ゲームはグラフィックドライバーを待っていました。グラフィックカードのメーカーが提供する新しいドライバーで改善することがあります。',
+      waiting: 'この時間の大半、ゲームは自身の別のタスクを待っていました。',
+      loading: 'この時間の大半、ゲームはワールドを読み込んでいました。',
+      game: 'この時間の大半、ゲームは自身のコードを処理していました。',
+    },
+    freezeMod: (mod) => `処理していた可能性が最も高い Mod：${mod}。`,
+    freezes: 'フリーズ',
+    freezesTotal: (count, seconds) =>
+      count === 1 ? `1 回、${seconds} 秒` : `${count} 回、合計 ${seconds} 秒`,
+    noFreezes: 'なし',
+    freezeLength: (seconds) => `${seconds} 秒`,
+    found: {
+      title: 'そのほかの検出',
+      freezes: (count, total, cause) =>
+        count === 1
+          ? `${total} 秒のフリーズ 1 回、原因：${cause}`
+          : `フリーズ ${count} 回、合計 ${total} 秒、主な原因：${cause}`,
+      slow: (seconds) =>
+        `${seconds} 秒間、通常のフレームレートを大きく下回りました（上限に達した部分なし）`,
+      slowPart: (seconds, part) =>
+        `${seconds} 秒間、通常のフレームレートを大きく下回りました。主な原因：${part}`,
+      slowParts: {
+        processor: 'プロセッサー',
+        graphics: 'グラフィックカード',
+        'computer-memory': 'コンピューターのメモリ',
+        'garbage-collection': 'Java のメモリ整理',
+      },
+      memoryLeft: (gb) => `コンピューターの空きメモリが ${gb} GB まで減少`,
+      strongerCard: (used, other) =>
+        `ゲームは ${other} ではなく ${used} で動作しています。各プログラムが使うカードは、システムのグラフィック設定で決まります。`,
+      battery:
+        'コンピューターがバッテリーで動作していました。プロセッサーとグラフィックカードが遅くなります',
+      clock: (percent) =>
+        `負荷時にプロセッサーの速度が定格の ${percent} まで低下：発熱または省電力モード`,
+      serverTick: (ms) =>
+        `サーバーのティックが平均で最大 ${ms} ms：50 ms を超えると、ワールド自体が遅くなります`,
     },
     fixLevel: {
       low: '画質「低」では、描画距離を 6 チャンクに縮め、雲、影、スムーズライティングをオフにするため、1 フレームごとの処理が減ります。',
@@ -1078,6 +1184,9 @@ export const ja: Translation = {
     memoryHas: (gameGb, computerGb) =>
       `ゲームには、このコンピューターの ${computerGb} GB のうち ${gameGb} GB が割り当てられています。`,
     memoryLeaves: (gb) => `${gb} GB にすると、システムやほかのプログラムが使えるメモリが増えます。`,
+    memoryFull: (gameGb) =>
+      `ゲームが割り当てられた ${gameGb} GB をほぼすべて使用したため、Java が頻繁にメモリを整理していました。`,
+    memoryMore: (gb) => `このコンピューターには ${gb} GB が適しており、Java の余裕が増えます。`,
     closePrograms: 'Web ブラウザーなどほかのプログラムを閉じると、ゲームが使えるメモリが増えます。',
     apply: (level) => `「${level}」を適用`,
     giveMemory: (gb) => `ゲームに ${gb} GB を割り当て`,
@@ -1088,6 +1197,12 @@ export const ja: Translation = {
     lengthSeconds: (minutes, seconds) => `${minutes} 分 ${seconds} 秒`,
     average: (average, peak) => `平均 ${average}、最大 ${peak}`,
     at: (time, value) => `${time} 時点：${value}`,
+    noFigures: 'ゲームからのデータなし',
+    gaps: {
+      'not-focused': 'ゲームがバックグラウンド',
+      'screen-open': 'メニュー表示中',
+      'no-world': 'ワールド外',
+    },
     saveReport: 'レポートを保存',
     saving: '保存中',
     saved: {
@@ -1106,6 +1221,13 @@ export const ja: Translation = {
     computerMemoryOnly: (gb) => `メモリ ${gb} GB`,
     threads: (n) => `プロセッサー ${n} スレッド`,
     endedEarly: '途中で終了',
+    renderDistance: (chunks) => `描画距離 ${chunks} チャンク`,
+    cap: {
+      limit: (fps) => `上限 ${fps} FPS`,
+      vsync: (fps) => `垂直同期 ${fps} FPS`,
+    },
+    noCap: 'フレームレートの上限なし',
+    shadersOn: 'シェーダーオン',
     earlier: '以前の計測',
     show: '表示',
     back: '戻る',
@@ -1122,6 +1244,7 @@ export const ja: Translation = {
         fps: '平均 FPS',
         low: '下位 1% の FPS',
         slowest: '最も遅いフレーム',
+        freezes: 'フリーズ',
         memory: 'メモリのピーク',
         join: '参加時間',
         tick: 'サーバーのティック',
@@ -1132,12 +1255,14 @@ export const ja: Translation = {
             ? '1 分未満'
             : `${minutes} 分`
           : `${hours} 時間 ${minutes} 分`,
+      saveNewest: '最新のセッションを保存',
       running: '実行中',
       stopped: (place) => `停止時：${place}`,
       stoppedUnknown: '正常に終了しませんでした',
       ms: (ms) => `${ms} ms`,
       seconds: (seconds) => `${seconds} 秒`,
       gbOf: (used, max) => `${used}/${max} GB`,
+      freezes: (count, seconds) => (count === 0 ? '0' : `${count}（${seconds} 秒）`),
     },
     live: {
       waiting: 'ゲームの数値は、読み込みが完了すると表示されます。',

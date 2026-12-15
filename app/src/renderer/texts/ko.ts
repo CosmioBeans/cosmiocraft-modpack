@@ -671,6 +671,16 @@ export const ko: Translation = {
       setAsideLeft: (paths) =>
         `클린 재설치로 따로 옮겨 둔 폴더를 제거할 수 없어 남아 있습니다: ${paths.join(', ')}.`,
     },
+    appData: {
+      name: '앱 데이터',
+      about:
+        '앱을 삭제한 후에도 남는 설정, 다운로드, 성능 측정 결과, 로그입니다. 설치된 팩과 세계에는 영향을 주지 않습니다.',
+      start: '삭제',
+      question: '앱의 데이터를 삭제하시겠습니까? 앱이 종료됩니다.',
+      confirm: '삭제 후 종료',
+      cancel: '취소',
+      working: '종료 중',
+    },
   },
 
   help: {
@@ -957,6 +967,18 @@ export const ko: Translation = {
     notInstalled:
       '먼저 [홈]에서 팩을 설치하세요. 성능 측정은 게임이 실행되는 동안 게임을 기록합니다.',
     lead: '성능 측정은 평소처럼 게임을 플레이하는 동안 프로세서, 그래픽 카드, 메모리를 기록한 후, 프레임률을 제한하는 부분과 도움이 되는 변경 사항을 알려 줍니다.',
+    kind: '종류',
+    kinds: {
+      play: '일반 플레이',
+      fixed: '고정 테스트',
+    },
+    fixedLead:
+      '고정 테스트는 게임 안에서 1분 동안 진행됩니다. 프레임률 제한과 수직 동기화 없이 시점이 플레이어 주위를 회전하므로, 설정 변경 전후처럼 같은 장소에서 얻은 결과를 비교할 수 있습니다.',
+    fixedRunning:
+      '게임이 실행 중입니다. 고정 테스트는 게임 창이 활성화되고 열린 메뉴가 없으면 시작됩니다. 움직이거나, 피해를 입거나, 메뉴를 열면 중단됩니다.',
+    fixedWaiting:
+      '게임 창을 기다리는 중입니다. 창이 활성화되고 열린 메뉴가 없으면 테스트가 시작됩니다.',
+    fixedNote: '게임에서 움직이거나, 피해를 입거나, 메뉴를 열면 테스트가 결과 없이 중단됩니다.',
     length: '측정 시간',
     minutes: (n) => `${n}분`,
     gameRunning:
@@ -973,6 +995,10 @@ export const ko: Translation = {
       'not-installed': '이 게임 폴더에는 팩이 설치되어 있지 않습니다.',
       busy: '이미 측정이 진행 중입니다.',
       'too-short': '30초 분량의 측정값이 모이기 전에 측정이 끝나 결과가 없습니다.',
+      'test-needs-mod':
+        '실행 중인 게임에 고정 테스트가 없습니다. 고정 테스트는 팩에 포함된 CosmioCraft 모드의 최신 버전에 있습니다. 팩을 업데이트한 후 게임을 다시 시작하세요.',
+      'test-stopped':
+        '고정 테스트의 결과가 없습니다. 게임 창이 활성화되어 있지 않았거나, 메뉴가 열렸거나, 플레이어가 움직였거나 피해를 입었습니다.',
     },
     recording: '기록 중',
     elapsed: (done, total) => `${done}/${total}`,
@@ -991,6 +1017,11 @@ export const ko: Translation = {
     fpsRange: (average, lowest) => `평균 ${average}, 최저 ${lowest}`,
     computerMemory: '컴퓨터 메모리 사용량',
     notRead: '이 컴퓨터에서 보고하지 않음',
+    readFailed: '읽을 수 없음',
+    graphicsEstimated: '그래픽 카드(게임 프레임으로 추정)',
+    diskReads: '디스크에서 다시 읽은 메모리',
+    mbPerSecond: (mb) => `${mb}MB/초`,
+    clock: '프로세서 속도(정격 속도 대비 비율)',
     waiting: '잠시 후 첫 측정값 표시',
     gb: (amount) => `${amount}GB`,
     gbOf: (used, total) => `${used}/${total}GB`,
@@ -999,6 +1030,8 @@ export const ko: Translation = {
       graphics: '그래픽 카드로 인해 프레임률이 제한됨',
       'processor-or-graphics': '프로세서 또는 그래픽 카드로 인해 프레임률이 제한됨',
       'computer-memory': '컴퓨터 메모리 부족',
+      freezes: '게임이 멈췄음',
+      'frame-limit': '게임이 설정에서 허용하는 가장 높은 프레임률에 도달함',
       none: '한계에 도달한 부분 없음',
     },
     why: {
@@ -1014,6 +1047,21 @@ export const ko: Translation = {
       memory: (share) =>
         `측정 시간의 ${share} 동안 컴퓨터에 남은 메모리가 거의 없었습니다. 이때 메모리 내용이 디스크로 옮겨지며, 이로 인해 게임이 끊깁니다.`,
       none: '어떤 부분도 오랫동안 한계에 머물지 않았습니다. 프레임률은 [비디오 설정]의 최대 프레임률 또는 수직 동기화에 따라 정해졌거나, 컴퓨터에 여유가 있었습니다.',
+      noneMeasured: '어떤 부분도 오랫동안 한계에 머물지 않았으며, 긴 멈춤도 기록되지 않았습니다.',
+      frameLimit: (share, fps) =>
+        `측정 시간의 ${share} 동안 게임이 [비디오 설정]에서 최대 프레임률로 설정된 ${fps}FPS로 실행되었습니다.`,
+      vsync: (share, fps) =>
+        `측정 시간의 ${share} 동안 게임이 디스플레이의 ${fps}FPS로 실행되었습니다. [비디오 설정]의 수직 동기화로 인해 그 이상은 나오지 않습니다.`,
+      freezes: (count, total, longest) =>
+        count === 1
+          ? `화면이 한 번, ${longest}초 동안 멈췄습니다.`
+          : `화면이 ${count}번, 총 ${total}초 동안 멈췄으며, 가장 긴 멈춤은 ${longest}초였습니다.`,
+      slowest: (low, ms) =>
+        `가장 느린 1%의 프레임은 ${low}FPS였고, 가장 느린 프레임은 ${ms}ms가 걸렸습니다.`,
+      fixedTest: (average, low) =>
+        `고정 테스트의 평균은 ${average}FPS였고, 가장 느린 1%의 프레임은 ${low}FPS였습니다.`,
+      fixedBefore: (average, when) =>
+        `같은 장소에서 진행한 이전 고정 테스트(${when})의 평균은 ${average}FPS였습니다.`,
       renderProcessor: (share) =>
         `측정 시간의 ${share} 동안 게임의 렌더 스레드가 프로세서 코어 하나를 완전히 사용했습니다. 게임이 프로세서를 기다렸습니다.`,
       renderThreadAverage: (average) =>
@@ -1022,6 +1070,58 @@ export const ko: Translation = {
         `측정 시간의 ${share} 동안 게임의 렌더 스레드가 프로세서 코어 하나를 완전히 사용했습니다. 이 컴퓨터는 그래픽 카드 사용률을 보고하지 않으며, 그래픽 카드가 바쁠 때도 프로세서 쪽에서는 똑같이 보입니다.`,
       frameRate: (average, lowest) =>
         `프레임률은 평균 ${average}FPS였고, 가장 느린 2초 동안은 ${lowest}FPS였습니다.`,
+    },
+    freezeCauses: {
+      memory: '컴퓨터 메모리 부족',
+      paused: '컴퓨터 절전 또는 일시 중지',
+      'garbage-collection': 'Java 메모리 정리',
+      window: '창 시스템',
+      'graphics-driver': '그래픽 드라이버',
+      waiting: '다른 작업 대기',
+      loading: '세계 불러오기',
+      game: '게임 코드',
+    },
+    freezeWhy: {
+      memory:
+        '컴퓨터에 남은 메모리가 거의 없어 메모리 내용이 디스크로 옮겨졌습니다. 다른 프로그램을 종료하면 게임에 더 많은 메모리가 남습니다.',
+      paused:
+        '절전 모드로 들어갈 때처럼 컴퓨터 전체가 멈췄습니다. 절전 모드로 들어가는 시점은 시스템의 전원 설정에서 정합니다.',
+      'garbage-collection': '이 시간의 대부분은 Java가 게임 메모리를 정리하는 데 사용되었습니다.',
+      window:
+        '이 시간의 대부분 동안 게임이 창 시스템을 기다렸습니다. 창을 옮기거나 디스플레이가 바뀔 때 나타납니다.',
+      'graphics-driver':
+        '이 시간의 대부분 동안 게임이 그래픽 드라이버를 기다렸습니다. 그래픽 카드 제조사의 최신 드라이버가 도움이 될 수 있습니다.',
+      waiting: '이 시간의 대부분 동안 게임이 자체의 다른 작업을 기다렸습니다.',
+      loading: '이 시간의 대부분 동안 게임이 세계를 불러오고 있었습니다.',
+      game: '이 시간의 대부분 동안 게임이 자체 코드를 처리하고 있었습니다.',
+    },
+    freezeMod: (mod) => `처리 중이었을 가능성이 가장 높은 모드: ${mod}.`,
+    freezes: '멈춤',
+    freezesTotal: (count, seconds) =>
+      count === 1 ? `1회, ${seconds}초` : `${count}회, 총 ${seconds}초`,
+    noFreezes: '없음',
+    freezeLength: (seconds) => `${seconds}초`,
+    found: {
+      title: '추가로 발견된 항목',
+      freezes: (count, total, cause) =>
+        count === 1
+          ? `${total}초 멈춤 1회, 원인: ${cause}`
+          : `멈춤 ${count}회, 총 ${total}초, 주요 원인: ${cause}`,
+      slow: (seconds) => `${seconds}초 동안 평소 프레임률보다 크게 낮음, 한계에 도달한 부분 없음`,
+      slowPart: (seconds, part) =>
+        `${seconds}초 동안 평소 프레임률보다 크게 낮음, 주요 원인: ${part}`,
+      slowParts: {
+        processor: '프로세서',
+        graphics: '그래픽 카드',
+        'computer-memory': '컴퓨터 메모리',
+        'garbage-collection': 'Java 메모리 정리',
+      },
+      memoryLeft: (gb) => `컴퓨터의 남은 메모리가 ${gb}GB까지 감소`,
+      strongerCard: (used, other) =>
+        `게임이 사용하는 그래픽 카드: ${used}. 사용하지 않는 그래픽 카드: ${other}. 프로그램별 그래픽 카드는 시스템의 그래픽 설정에서 정합니다.`,
+      battery: '컴퓨터가 배터리로 실행되어 프로세서와 그래픽 카드가 느려짐',
+      clock: (percent) => `부하 시 프로세서 속도가 정격의 ${percent}까지 감소: 발열 또는 절전 모드`,
+      serverTick: (ms) => `서버 틱이 평균 최대 ${ms}ms: 50ms를 넘으면 세계 자체가 느려짐`,
     },
     fixLevel: {
       low: '[낮음] 그래픽 수준은 렌더 거리를 6청크로 줄이고 구름, 그림자, 부드러운 조명을 끄므로 프레임마다 처리할 작업이 줄어듭니다.',
@@ -1040,6 +1140,9 @@ export const ko: Translation = {
     memoryHas: (gameGb, computerGb) =>
       `게임에 이 컴퓨터의 메모리 ${computerGb}GB 중 ${gameGb}GB가 할당되어 있습니다.`,
     memoryLeaves: (gb) => `${gb}GB로 설정하면 시스템과 다른 프로그램에 더 많은 메모리가 남습니다.`,
+    memoryFull: (gameGb) =>
+      `게임이 할당된 ${gameGb}GB를 거의 모두 사용하여 Java가 메모리를 자주 정리해야 했습니다.`,
+    memoryMore: (gb) => `이 컴퓨터에는 ${gb}GB가 적합하며 Java에 더 많은 여유가 생깁니다.`,
     closePrograms: '웹 브라우저 등 다른 프로그램을 종료하면 게임에 더 많은 메모리가 남습니다.',
     apply: (level) => `${level} 적용`,
     giveMemory: (gb) => `게임에 ${gb}GB 할당`,
@@ -1050,6 +1153,12 @@ export const ko: Translation = {
     lengthSeconds: (minutes, seconds) => `${minutes}분 ${seconds}초`,
     average: (average, peak) => `평균 ${average}, 최대 ${peak}`,
     at: (time, value) => `${time} 시점: ${value}`,
+    noFigures: '게임 데이터 없음',
+    gaps: {
+      'not-focused': '게임이 백그라운드에 있음',
+      'screen-open': '메뉴 열림',
+      'no-world': '세계 밖',
+    },
     saveReport: '보고서 저장',
     saving: '저장 중',
     saved: {
@@ -1068,6 +1177,13 @@ export const ko: Translation = {
     computerMemoryOnly: (gb) => `메모리 ${gb}GB`,
     threads: (n) => `프로세서 스레드 ${n}개`,
     endedEarly: '일찍 종료됨',
+    renderDistance: (chunks) => `렌더 거리 ${chunks}청크`,
+    cap: {
+      limit: (fps) => `최대 ${fps}FPS`,
+      vsync: (fps) => `수직 동기화 ${fps}FPS`,
+    },
+    noCap: '프레임률 제한 없음',
+    shadersOn: '셰이더 켜짐',
     earlier: '이전 측정',
     show: '보기',
     back: '뒤로',
@@ -1084,18 +1200,21 @@ export const ko: Translation = {
         fps: '평균 FPS',
         low: '1% 최저 FPS',
         slowest: '가장 느린 프레임',
+        freezes: '멈춤',
         memory: '최대 메모리',
         join: '접속 시간',
         tick: '서버 틱',
       },
       length: (hours, minutes) =>
         hours === 0 ? (minutes === 0 ? '1분 미만' : `${minutes}분`) : `${hours}시간 ${minutes}분`,
+      saveNewest: '최신 세션 저장',
       running: '실행 중',
       stopped: (place) => `${place} 중지됨`,
       stoppedUnknown: '정상 종료되지 않음',
       ms: (ms) => `${ms}ms`,
       seconds: (seconds) => `${seconds}초`,
       gbOf: (used, max) => `${used}/${max}GB`,
+      freezes: (count, seconds) => (count === 0 ? '0' : `${count}(${seconds}초)`),
     },
     live: {
       waiting: '게임 로딩이 끝나면 게임의 수치가 표시됩니다.',

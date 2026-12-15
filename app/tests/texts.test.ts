@@ -45,6 +45,11 @@ describe.each(LANGUAGES.map((language) => [language, TEXTS[language]] as const))
       for (const [path, text] of entries) expect(text, path).not.toMatch(dashesAndEllipses);
     });
 
+    // A no-break space that lost its backslash shows as "00a0" in the middle of a sentence.
+    it('never show the code of a character', () => {
+      for (const [path, text] of entries) expect(text, path).not.toMatch(/u?00a0|\\u|&nbsp;/i);
+    });
+
     // Whole words only: Italian's "Annulla" and "nulla" are words of their own.
     it('never print a missing value', () => {
       for (const [path, text] of entries)
