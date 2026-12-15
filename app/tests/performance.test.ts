@@ -1,4 +1,4 @@
-import { appendFileSync } from 'node:fs';
+import { appendFileSync, existsSync } from 'node:fs';
 import { access, mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
@@ -58,6 +58,8 @@ interface ModGame {
   line?: (index: number) => Record<string, unknown>;
   /** Each look at the game finds one more line, as in a running game, rather than all of them. */
   paced?: boolean;
+  /** Lines an earlier check left, the last one a second before this one asks; the wait for a new one brings it. */
+  leftLines?: boolean;
 }
 
 async function setup(readings: number, installed = true, mod: ModGame | null = null) {
@@ -74,8 +76,11 @@ async function setup(readings: number, installed = true, mod: ModGame | null = n
         not_counted: i === 1 && mod.line === undefined ? 'screen open' : null,
         ...mod.line?.(i),
       });
-      if (mod.paced === true && i > 0) later.push(line);
+      if (mod.paced === true && (i > 0 || mod.leftLines === true)) later.push(line);
       else lines += line;
+    }
+    if (mod.leftLines === true) {
+      lines = liveLine(isoTime(T0 - 1000), { settings: { render_distance: 12 }, test: null });
     }
     await writeSessionFiles(gameDir, {
       'breadcrumb.json': breadcrumbJson('session-20261208-164000.json', 'in world', 'CosmioCraft'),
@@ -103,6 +108,13 @@ async function setup(readings: number, installed = true, mod: ModGame | null = n
   const settings = await SettingsStore.open(join(await tempFolder(), 'settings.json'));
   await settings.update({ gameDir });
   const home = await tempFolder();
+  let waitedForLine = false;
+  const nextLine = () => {
+    const next = later.shift();
+    if (next !== undefined) {
+      appendFileSync(join(gameDir, 'cosmiocraft', 'sessions', 'live.jsonl'), next);
+    }
+  };
   // The first call is the start; from then on the clock is far ahead, so every reading is due at once.
   let calls = 0;
   let clock = T0;
@@ -116,19 +128,20 @@ async function setup(readings: number, installed = true, mod: ModGame | null = n
     settings,
     probe: {
       heldElsewhere: () => Promise.resolve(mod?.running?.() ?? true),
-      wait: () => Promise.resolve(),
+      wait: () => {
+        if (mod?.leftLines === true && existsSync(liveRequestFile(gameDir))) {
+          waitedForLine = true;
+          nextLine();
+        }
+        return Promise.resolve();
+      },
     } as unknown as SystemProbe,
     perf: quietPerf({
       platform: 'windows',
       writeScript: () => Promise.resolve('read-game.ps1'),
       converse: () =>
         mod === null || mod.sampler
-          ? game(readings, () => {
-              const next = later.shift();
-              if (next !== undefined) {
-                appendFileSync(join(gameDir, 'cosmiocraft', 'sessions', 'live.jsonl'), next);
-              }
-            })
+          ? game(readings, nextLine)
           : { ask: () => Promise.resolve('none'), close: () => undefined },
       clock: () => clock,
       memory: () => ({ total: 16 * GB, available: 8 * GB }),
@@ -144,7 +157,7 @@ async function setup(readings: number, installed = true, mod: ModGame | null = n
           canSet: true,
         }),
     },
-    feed: createLiveFeed({ log: { info: vi.fn(), warn: vi.fn() }, now: () => clock }),
+    feed: createLiveFeed({ log: { info: vi.fn(), warn: vi.fn() }, now: () => T0 }),
     folder: join(home, 'checks'),
     reports: createReportFiles({
       folders: { desktop: join(home, 'Desktop'), downloads: join(home, 'Downloads') },
@@ -160,7 +173,14 @@ async function setup(readings: number, installed = true, mod: ModGame | null = n
       return calls <= (mod === null ? 1 : 2) ? T0 : T0 + 60 * 60 * 1000;
     },
   };
-  return { handlers: performanceHandlers(parts), emitted, home, gameDir, showItem };
+  return {
+    handlers: performanceHandlers(parts),
+    emitted,
+    home,
+    gameDir,
+    showItem,
+    waitedForLine: () => waitedForLine,
+  };
 }
 
 async function settled(get: () => Promise<PerformanceState>): Promise<PerformanceState> {
@@ -434,6 +454,21 @@ describe('the fixed test', () => {
     // The test lifts the game's frame rate limit.
     expect(check?.conditions?.cap).toBeNull();
     expect(state.checks[0]?.test?.fpsAverage).toBe(87.4);
+  });
+
+  it("waits for the game's answer to this request, not the last check's lines", async () => {
+    const { handlers: h, waitedForLine } = await setup(200, true, {
+      lines: 60,
+      sampler: true,
+      paced: true,
+      leftLines: true,
+      line: lines(5, 30, 'done'),
+    });
+    expect(await h['performance:start']('fixed')).toEqual({ ok: true });
+    expect(waitedForLine()).toBe(true);
+    const state = await settled(h['performance:get']);
+    expect(state.problem).toBeNull();
+    expect((await h['performance:check'](state.finished ?? ''))?.test).not.toBeNull();
   });
 
   it('has no result when the player stopped it', async () => {

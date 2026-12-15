@@ -137,7 +137,7 @@ function resultLines(check: PerformanceCheck, mod: boolean): string[] {
   return lines;
 }
 
-function testLines({ test }: PerformanceCheck): string[] {
+function testLines({ test, conditions }: PerformanceCheck): string[] {
   if (test === null || test === undefined) return [];
   const size =
     test.window === null
@@ -145,7 +145,7 @@ function testLines({ test }: PerformanceCheck): string[] {
       : `, window ${whole(test.window.width)} x ${whole(test.window.height)}`;
   return [
     `Fixed test: average ${whole(test.fpsAverage)} FPS, slowest 1% ${whole(test.fpsLow1) || UNKNOWN} FPS, slowest frame ${whole(test.msLongest) || UNKNOWN} ms`,
-    `Fixed test at: ${test.place === null ? UNKNOWN : test.place.join(', ')} in ${test.dimension ?? UNKNOWN}, render distance ${distance(test.renderDistance)}${size}, shaders ${yesNo(test.shaders)}`,
+    `Fixed test at: ${test.place === null ? UNKNOWN : test.place.join(', ')} in ${test.dimension ?? UNKNOWN}, render distance ${distance(test.renderDistance)}${size}, shaders ${yesNo(test.shaders ?? conditions?.shaders ?? null)}`,
   ];
 }
 

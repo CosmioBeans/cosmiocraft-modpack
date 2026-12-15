@@ -28,7 +28,8 @@ final class FreezeWatch {
     record Watched(double gcMs, double renderCpuMs, double stoppedMs, double memoryFreeMb, StackSamples.Result where) {
     }
 
-    private final Thread render;
+    /** The thread that draws the frames. The watch is made while mods load, on another thread; the first frame tells. */
+    private volatile Thread render;
     private final ThreadMXBean threads = ManagementFactory.getThreadMXBean();
     private final boolean cpuTimes = threads.isThreadCpuTimeSupported() && threads.isThreadCpuTimeEnabled();
     /** When the current frame started; 0 while frames aren't watched. */
@@ -44,16 +45,18 @@ final class FreezeWatch {
     private long nextSample;
     private long lastLook = System.nanoTime();
 
-    FreezeWatch(Thread render) {
-        this.render = render;
+    FreezeWatch() {
         Thread thread = new Thread(this::run, "CosmioCraft freeze watch");
         thread.setDaemon(true);
         thread.setPriority(Thread.MAX_PRIORITY);
         thread.start();
     }
 
-    /** A frame starts now; 0 says that frames aren't watched until the next call. */
+    /** A frame starts now; 0 says that frames aren't watched until the next call. Render thread only. */
     void frame(long now) {
+        if (render == null) {
+            render = Thread.currentThread();
+        }
         frameStart = now;
     }
 
@@ -120,7 +123,8 @@ final class FreezeWatch {
     }
 
     private long cpuNanos() {
-        return cpuTimes ? threads.getThreadCpuTime(render.threadId()) : -1;
+        Thread thread = render;
+        return cpuTimes && thread != null ? threads.getThreadCpuTime(thread.threadId()) : -1;
     }
 
     private static boolean isMod(String id) {

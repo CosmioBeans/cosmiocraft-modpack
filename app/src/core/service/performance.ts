@@ -382,7 +382,7 @@ export function performanceHandlers(parts: PerformanceParts): PerformanceHandler
       // The fixed test lifts the limit and vertical sync.
       cap: rec.test === null ? frameCap(settings) : null,
       capKnown: settings !== null,
-      shaders: session?.extras.shaders ?? null,
+      shaders: session?.extras.iris === false ? false : (session?.extras.shaders ?? null),
       distantHorizons: session?.extras.distantHorizons ?? null,
       graphicsCard: card,
       graphicsDriver: session?.graphicsDriver ?? null,
@@ -403,7 +403,10 @@ export function performanceHandlers(parts: PerformanceParts): PerformanceHandler
     await parts.feed.hold(HOLDER, gameDir, Number.POSITIVE_INFINITY);
     for (let attempt = 0; attempt < FIRST_LINE_TRIES; attempt++) {
       const last = (await readLiveLines(gameDir)).at(-1);
-      if (last !== undefined && last.at >= asked - FRESH_LINE_MS) {
+      // A line from before this request is the last check's: the mod may be about to start anew, and drops a fixed
+      // test's request from before that.
+      const from = Math.max(asked - FRESH_LINE_MS, parts.feed.since() ?? 0);
+      if (last !== undefined && last.at >= from) {
         return {
           gameDir,
           session: crumb.session?.replace(/\.json$/, '') ?? null,

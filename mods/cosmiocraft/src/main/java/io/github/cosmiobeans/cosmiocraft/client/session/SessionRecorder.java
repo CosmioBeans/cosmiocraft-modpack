@@ -72,7 +72,7 @@ public final class SessionRecorder {
         return thread;
     });
     private final FrameHistogram window = new FrameHistogram();
-    private final FreezeWatch freezeWatch = new FreezeWatch(Thread.currentThread());
+    private final FreezeWatch freezeWatch = new FreezeWatch();
     /** The freezes since the last live line; emptied every 2 s. */
     private final List<Freeze> newFreezes = new ArrayList<>();
     /** Made on the render thread once lines are asked for; null while none are. */
