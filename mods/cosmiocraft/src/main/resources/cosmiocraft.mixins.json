@@ -7,6 +7,7 @@
     "BrewinAndChewinStructuresMixin",
     "NetworkComponentNegotiatorMixin",
     "NetworkRegistryMixin",
+    "NorthstarStructuresLogMixin",
     "NorthstarWormNestMixin",
     "VeinminerUpdatesMixin"
   ],

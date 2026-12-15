@@ -30,8 +30,9 @@ the server, since a refused player's game has none of its files.
   that explains a refused join;
 - texts on the title and loading screens, and session files with real frame times for the app
   ([cosmiocraft/docs/session-files.md](cosmiocraft/docs/session-files.md));
-- fixes for Distant Horizons' fog, Northstar's Mars worm nests, Brewin' and Chewin's data fixer in structures and
-  Veinminer's update check, each active only when that mod is loaded;
+- fixes for Distant Horizons' fog, Northstar's Mars worm nests, Northstar Structures' repeated log lines, Brewin' and
+  Chewin's data fixer in structures and Veinminer's update check, each active only when that mod is loaded;
+- titles and subtitles drawn smaller where they would run past the window's edges;
 - data for the pack's mods: advancements (among them a hidden one for Emotecraft emotes, through the trigger
   `cosmiocraft:emote_played`), Northstar rocket fuel, Bountiful decrees, items hidden from recipe viewers and
   bastion loot. Each data file loads only when the mods it names are present (`neoforge:conditions`; Bountiful's

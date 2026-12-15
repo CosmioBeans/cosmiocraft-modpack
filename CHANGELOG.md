@@ -17,6 +17,7 @@ a performance check that finds freezes and their cause, and a redesigned server 
 - Keys that write text don't act while text is written in the chat, a sign, a book or a text field: Z doesn't speak, B
   doesn't open a backpack in an anvil's name, and Delete no longer deletes the item under the mouse while JEI's search
   is in use. With an inventory open and no text field in use, they work as before.
+- Announcements such as "Server stop in 10 seconds" fit the window, whatever its size.
 - Dropping an item with Q no longer opens the quiver's choice of arrows, which is on Alt+Q.
 - JEI's **+**, which moves a recipe's items into the crafting table, works on servers.
 - The CosmioCraft mod is 0.2.0. With it and app 0.7.0, the performance check names freezes with their likely cause and
@@ -37,6 +38,7 @@ a performance check that finds freezes and their cause, and a redesigned server 
 - **Players:** the whitelist turns on and off there, and the page follows who joins and leaves by itself.
 - **Logbook:** items under Needs attention can be dismissed, and kicks and bans keep their reason.
 - **Server** has two views, the game server and the dashboard, and shows the pack's versions, which were on Health.
+- The console no longer fills with "Luna Warm anchor scan skipped", a line Northstar Structures wrote every 10 seconds.
 - The updater's pruning (`KEEP_BACKUPS`) leaves backups marked to keep, and counts only the others.
 
 ## [1.4.2] - 2026-12-14

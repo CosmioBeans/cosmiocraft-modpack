@@ -19,6 +19,9 @@
 - Supplementaries' quiver key waits for its modifier, so dropping an item with Q no longer opens the choice on Alt+Q.
 - The comparison with the release data finds a mod whose file only wraps it, as MezzConfig's does. Such a mod counted
   as missing in the log, session files and crash reports.
+- Titles and subtitles too wide for the window, such as a server's stop and restart warnings, are drawn smaller
+  instead of running past its edges.
+- Northstar Structures no longer writes a line to the log every 10 seconds about its Luna Warm search.
 
 ## 0.1.3
 

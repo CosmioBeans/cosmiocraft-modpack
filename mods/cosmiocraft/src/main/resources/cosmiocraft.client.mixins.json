@@ -8,6 +8,7 @@
     "BackpackKeysMixin",
     "EditBoxMixin",
     "FogRendererMixin",
+    "GuiTitleMixin",
     "PushToTalkMixin",
     "QuarkInventoryKeysMixin",
     "QuiverKeyMixin",
