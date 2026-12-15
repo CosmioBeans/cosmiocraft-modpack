@@ -7,19 +7,23 @@ updated mod versions.
 
 ## [1.4.2] - 2026-12-14
 
-Everything in twelve languages except the server dashboard's newer texts, zoom back on C with the weapon abilities on
-the mouse's back side button, and a trash slot that a stray T no longer hides.
+Everything in twelve languages except the server dashboard's newer texts, zoom on C, no key that needs a mouse with
+side buttons, and a trash slot that a stray T no longer hides.
 
 ### For players
 
 - The texts that were in English and Spanish only are in the other ten languages too: German, French, Italian,
   Polish, Brazilian Portuguese, Turkish, Russian, Simplified Chinese, Japanese and Korean. That covers the quest book
-  (about 290 texts in each), the app (0.6.1), the crash advice, the key layout's names, lines and notes, and both CosmioCraft
-  mods. The server dashboard's newer texts are still in English and Spanish only.
-- Zoom (Ok Zoomer, an optional extra) is on C, Ok Zoomer's own key. The weapon abilities (Cataclysm, Simply Swords)
-  and a gun's fire mode, which shared C, are on the mouse's back side button (Mouse 4), beside a gun's melee strike
-  on the front one; with Alt, Simply Swords' off-hand ability and a gun's attachments. A key a player changed stays
-  as it is.
+  (about 290 texts in each), the app (0.6.1), the crash advice, the key layout's names, lines and notes, and both
+  CosmioCraft mods. The server dashboard's newer texts are still in English and Spanish only.
+- Zoom (Ok Zoomer, an optional extra) is on C, Ok Zoomer's own key, and no key needs a mouse with side buttons. Zoom
+  and a gun's melee strike did.
+- The weapon abilities (Cataclysm, Simply Swords) and a gun's fire mode move from C to G, and Simply Swords' off-hand
+  ability from Alt+C to Alt+G. A gun's melee strike is on Alt+N. A gun's attachments stay on Alt+C, which no longer
+  switches the fire mode as well.
+- The Curios slots move from G to Alt+H, beside the Accessories slots on H. The voice chat's groups, hidden icons and
+  off switch have no key of their own anymore: all three are in the voice chat menu (V).
+- A key a player changed stays as it is.
 - The trash slot's show and hide key is Ctrl+T in inventory screens. On T alone, a press in the inventory hid the
   slot, which then looked missing. A slot hidden that way comes back with Ctrl+T.
 

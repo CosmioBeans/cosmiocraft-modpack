@@ -519,7 +519,7 @@ text = "Runic Tablet'ler, demirci masasında bir silaha rastgele bir büyülü g
 title = "Adı sanı belli bir silah"
 text = [
   "Benzersiz silahlar (adı altın renkli olanlar) zindan ve yapı sandıklarında saklanır; her birinin kendine özgü bir yeteneği vardır.",
-  "Fare 4, yani arkadaki yan tuş, silahın yeteneğini kullanır. Koleksiyonlar bölümü bulunan her birini kaydeder.",
+  "G tuşu silahın yeteneğini kullanır. Koleksiyonlar bölümü bulunan her birini kaydeder.",
 ]
 loot_title = "Bir zindan sandığı dolusu"
 
@@ -533,7 +533,7 @@ title = "Gez göz arpacık"
 title = "Artifacts"
 text = [
   "Artifacts eşyaları sandıklardan çıkan büyülü takılardır: koşu ayakkabıları, şanslı atkı, gece görüş gözlüğü...",
-  "Bazı sandıklar ısırır: aralarında taklitçiler saklanır. G aksesuar yuvalarını açar.",
+  "Bazı sandıklar ısırır: aralarında taklitçiler saklanır. Alt+H aksesuar yuvalarını açar.",
 ]
 loot_title = "Bir maden sandığı dolusu"
 
@@ -1094,7 +1094,7 @@ text = [
 [quest.neighbors.voice_group]
 title = "Sesli sohbet grupları"
 text = [
-  "Alt+G sesli sohbet gruplarını açar. Bir grubun üyeleri birbirini her mesafeden duyar; bir grubun şifresi de olabilir.",
+  "Sesli sohbet grupları sesli sohbet menüsündedir (V). Bir grubun üyeleri birbirini her mesafeden duyar; bir grubun şifresi de olabilir.",
   "Normal bir grubun dışındaki oyuncular grubun üyelerini duyamaz, ama üyeler onları yine de duyar. Açık bir grubu yakındaki oyuncular da duyar; izole bir grup ise başka kimseyi duymaz.",
 ]
 
@@ -3286,7 +3286,7 @@ text = [
 title = "Savaş lordu"
 text = [
   "Silah Ustası Masası'ndan ilk silah. Bir Glock 17 on altı demir külçesi ister; daha büyük silahlar kütük, lapis lazuli ya da başka malzemeler de ister.",
-  "Sol fare tuşu ateş eder, sağ fare tuşu nişan alır, R yeniden doldurur ve Fare 4 (arkadaki yan tuş) atış modunu değiştirir. Bir silahın yeniden doldurulabilmesi için kendi mühimmatının envanterde olması gerekir.",
+  "Sol fare tuşu ateş eder, sağ fare tuşu nişan alır, R yeniden doldurur ve G atış modunu değiştirir. Bir silahın yeniden doldurulabilmesi için kendi mühimmatının envanterde olması gerekir.",
 ]
 
 [quest.guns.ammo_box]

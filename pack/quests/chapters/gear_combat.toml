@@ -57,7 +57,7 @@ title = "A weapon with a name"
 needs = "swing"
 text = [
   "Unique weapons (gold names) hide in dungeon and structure chests, each with its own ability.",
-  "Mouse 4, the back side button, uses a weapon's ability. The Collections chapter tracks every one found.",
+  "G uses a weapon's ability. The Collections chapter tracks every one found.",
 ]
 advancement = "simplyswords:simplyswords"
 loot = "minecraft:chests/simple_dungeon"
@@ -83,7 +83,7 @@ title = "Artifacts"
 needs = "swing"
 text = [
   "Artifacts are magic trinkets from chests: running shoes, a lucky scarf, night vision goggles...",
-  "Some chests bite back: mimics hide among them. G opens the accessory slots.",
+  "Some chests bite back: mimics hide among them. Alt+H opens the accessory slots.",
 ]
 kill = "artifacts:mimic"
 loot = "minecraft:chests/abandoned_mineshaft"

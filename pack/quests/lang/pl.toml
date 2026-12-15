@@ -519,7 +519,7 @@ text = "Runic Tablet nadaje broni na stole kowalskim losową magiczną moc."
 title = "Broń z imieniem"
 text = [
   "Unikatowa broń (ze złotą nazwą) kryje się w skrzyniach w lochach i budowlach; każda sztuka ma własną zdolność.",
-  "Przycisk myszy 4, tylny boczny, używa zdolności broni. Rozdział „Kolekcje” odnotowuje każdą znalezioną sztukę.",
+  "Klawisz G używa zdolności broni. Rozdział „Kolekcje” odnotowuje każdą znalezioną sztukę.",
 ]
 loot_title = "Zawartość skrzyni z lochu"
 
@@ -533,7 +533,7 @@ title = "Stara, dobra kusza"
 title = "Artefakty"
 text = [
   "Artefakty to magiczne błyskotki ze skrzyń: Buty Sportowe, Szczęśliwy Szalik, Gogle Widzenia w Ciemności...",
-  "Niektóre skrzynie gryzą: kryją się wśród nich mimiki. G otwiera sloty na akcesoria.",
+  "Niektóre skrzynie gryzą: kryją się wśród nich mimiki. Alt+H otwiera sloty na akcesoria.",
 ]
 loot_title = "Zawartość skrzyni z kopalni"
 
@@ -1094,7 +1094,7 @@ text = [
 [quest.neighbors.voice_group]
 title = "Grupy głosowe"
 text = [
-  "Alt+G otwiera grupy czatu głosowego. Członkowie grupy słyszą się nawzajem z dowolnej odległości, a grupa może mieć hasło.",
+  "Grupy czatu głosowego są w menu czatu głosowego (V). Członkowie grupy słyszą się nawzajem z dowolnej odległości, a grupa może mieć hasło.",
   "Gracze spoza grupy normalnej nie słyszą jej członków, ale członkowie nadal słyszą ich. Grupę otwartą słyszą też gracze w pobliżu; grupa odizolowana nie słyszy nikogo innego.",
 ]
 
@@ -3286,7 +3286,7 @@ text = [
 title = "Pan wojny"
 text = [
   "Pierwsza broń ze Stołu Rusznikarskiego. Glock 17 wymaga szesnastu sztabek żelaza; większa broń potrzebuje też pni, lazurytu lub innych materiałów.",
-  "Lewy przycisk strzela, prawy celuje, R przeładowuje, a przycisk myszy 4 (tylny boczny) zmienia tryb ognia. Do przeładowania broń potrzebuje własnej amunicji w ekwipunku.",
+  "Lewy przycisk strzela, prawy celuje, R przeładowuje, a G zmienia tryb ognia. Do przeładowania broń potrzebuje własnej amunicji w ekwipunku.",
 ]
 
 [quest.guns.ammo_box]

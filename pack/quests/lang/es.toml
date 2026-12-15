@@ -518,7 +518,7 @@ text = "Una Runic Tablet pone un poder mágico al azar en un arma, en la mesa de
 title = "Un arma con nombre"
 text = [
   "Las armas únicas (de nombre dorado) se esconden en cofres de mazmorras y estructuras, cada una con su propia habilidad.",
-  "El Mouse 4, el botón lateral de atrás, usa la habilidad de un arma. El capítulo Colecciones lleva la cuenta de todas las que se encuentran.",
+  "La G usa la habilidad de un arma. El capítulo Colecciones lleva la cuenta de todas las que se encuentran.",
 ]
 loot_title = "El contenido de un cofre de mazmorra"
 
@@ -532,7 +532,7 @@ title = "La vieja Betsy"
 title = "Artefactos"
 text = [
   "Los artefactos son baratijas mágicas de los cofres: zapatos de deporte, una bufanda de la suerte, gafas de visión nocturna...",
-  "Algunos cofres muerden: entre ellos se esconden mímics. G abre las ranuras de accesorios.",
+  "Algunos cofres muerden: entre ellos se esconden mímics. Alt+H abre las ranuras de accesorios.",
 ]
 loot_title = "El contenido de un cofre de mina abandonada"
 
@@ -1093,7 +1093,7 @@ text = [
 [quest.neighbors.voice_group]
 title = "Grupos de voz"
 text = [
-  "Alt+G abre los grupos de voz. Los miembros de un grupo se oyen entre sí a cualquier distancia, y un grupo puede tener contraseña.",
+  "Los grupos de voz están en el menú de voz (V). Los miembros de un grupo se oyen entre sí a cualquier distancia, y un grupo puede tener contraseña.",
   "Los jugadores de fuera de un grupo de tipo Normal no oyen a sus miembros, pero los miembros sí los oyen a ellos. A un grupo de tipo Abrir también lo oyen los jugadores cercanos; uno de tipo Aislado no oye a nadie más.",
 ]
 
@@ -3285,7 +3285,7 @@ text = [
 title = "Señor de la guerra"
 text = [
   "Una primera arma de la Mesa de armero. Una Glock 17 lleva dieciséis lingotes de hierro; las más grandes también piden troncos, lapislázuli u otros materiales.",
-  "El botón izquierdo dispara, el derecho apunta, la R recarga y el Mouse 4 (el botón lateral de atrás) cambia el modo de disparo. Para recargar, el arma necesita su propia munición en el inventario.",
+  "El botón izquierdo dispara, el derecho apunta, la R recarga y la G cambia el modo de disparo. Para recargar, el arma necesita su propia munición en el inventario.",
 ]
 
 [quest.guns.ammo_box]

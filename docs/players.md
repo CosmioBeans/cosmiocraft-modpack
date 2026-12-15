@@ -152,8 +152,9 @@ closes. Settings and the pack stay. A Mac app outside Applications can't replace
 
 ## Keys and settings
 
-The pack's key layout has no clashes: push-to-talk Z, ping X, voice chat menu V, world map M, backpack B, quest book
-Alt+J, shaders K, and rarer actions on Alt + a key. The full list is in [keys.md](keys.md).
+The pack's key layout has no clashes: push-to-talk Z, ping X, voice chat menu V, world map M, backpack B, weapon
+abilities G, zoom C (an optional extra), quest book Alt+J, shaders K, and rarer actions on Alt + a key. No key needs a
+mouse with side buttons. The full list is in [keys.md](keys.md).
 
 Each install or update sets the pack's keys and its few settings in mods' config files again, but keeps any key or
 setting changed in the game or on **Controls**. **Reset all keys to the pack layout** on **Controls** restores the

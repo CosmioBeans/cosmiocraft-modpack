@@ -519,7 +519,7 @@ text = "As Runic Tablets dão um poder mágico aleatório a uma arma na bancada 
 title = "Uma arma com nome"
 text = [
   "Armas únicas (de nome dourado) se escondem em baús de masmorras e estruturas, cada uma com uma habilidade própria.",
-  "O botão 4 do mouse, o lateral de trás, usa a habilidade de uma arma. O capítulo Coleções registra cada uma encontrada.",
+  "A tecla G usa a habilidade de uma arma. O capítulo Coleções registra cada uma encontrada.",
 ]
 loot_title = "O espólio de um baú de masmorra"
 
@@ -533,7 +533,7 @@ title = "Primeiro disparo"
 title = "Artefatos"
 text = [
   "Os artefatos são bugigangas mágicas que saem de baús: tênis de corrida, cachecol da sorte, óculos de visão noturna...",
-  "Alguns baús mordem de volta: há mímicos escondidos entre eles. G abre os slots de acessórios.",
+  "Alguns baús mordem de volta: há mímicos escondidos entre eles. Alt+H abre os slots de acessórios.",
 ]
 loot_title = "O espólio de um baú de mina abandonada"
 
@@ -1094,7 +1094,7 @@ text = [
 [quest.neighbors.voice_group]
 title = "Grupos de voz"
 text = [
-  "Alt+G abre os grupos de voz. Os membros de um grupo se ouvem a qualquer distância, e um grupo pode ter senha.",
+  "Os grupos de voz ficam no menu de voz (V). Os membros de um grupo se ouvem a qualquer distância, e um grupo pode ter senha.",
   "Os jogadores de fora de um grupo normal não ouvem os membros dele, mas os membros ainda os ouvem. Um grupo aberto também é ouvido pelos jogadores por perto; um grupo isolado não ouve mais ninguém.",
 ]
 
@@ -3286,7 +3286,7 @@ text = [
 title = "O senhor das armas"
 text = [
   "Uma primeira arma de fogo da Mesa de Armeiro. Uma Glock 17 leva dezesseis lingotes de ferro; armas maiores também pedem troncos, lápis-lazúli ou outros materiais.",
-  "O botão esquerdo atira, o botão direito mira, R recarrega e o botão 4 do mouse (o lateral de trás) troca o modo de disparo. Uma arma precisa da própria munição no inventário para recarregar.",
+  "O botão esquerdo atira, o botão direito mira, R recarrega e G troca o modo de disparo. Uma arma precisa da própria munição no inventário para recarregar.",
 ]
 
 [quest.guns.ammo_box]

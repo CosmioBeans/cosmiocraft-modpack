@@ -519,7 +519,7 @@ text = "Runic Tablets verleihen einer Waffe am Schmiedetisch eine zufällige mag
 title = "Eine Waffe mit Namen"
 text = [
   "Einzigartige Waffen (goldene Namen) verstecken sich in Truhen von Dungeons und Bauwerken, jede mit eigener Fähigkeit.",
-  "Maustaste 4, die hintere Seitentaste, setzt die Fähigkeit einer Waffe ein. Das Kapitel „Sammlungen“ hält jede gefundene fest.",
+  "G setzt die Fähigkeit einer Waffe ein. Das Kapitel „Sammlungen“ hält jede gefundene fest.",
 ]
 loot_title = "Der Inhalt einer Dungeon-Truhe"
 
@@ -533,7 +533,7 @@ title = "Die gute alte Betsy"
 title = "Artefakte"
 text = [
   "Artefakte sind magische Schmuckstücke aus Truhen: Laufschuhe, ein glücklicher Schal, eine Nachtsichtbrille ...",
-  "Manche Truhen beißen zurück: Mimics verstecken sich darunter. G öffnet die Accessoire-Slots.",
+  "Manche Truhen beißen zurück: Mimics verstecken sich darunter. Alt+H öffnet die Accessoire-Slots.",
 ]
 loot_title = "Der Inhalt einer Truhe aus einer Mine"
 
@@ -1094,7 +1094,7 @@ text = [
 [quest.neighbors.voice_group]
 title = "Sprachgruppen"
 text = [
-  "Alt+G öffnet die Sprachgruppen. Die Mitglieder einer Gruppe hören einander auf jede Entfernung, und eine Gruppe kann ein Passwort haben.",
+  "Die Sprachgruppen sind im Sprachchat-Menü (V). Die Mitglieder einer Gruppe hören einander auf jede Entfernung, und eine Gruppe kann ein Passwort haben.",
   "Spieler außerhalb einer normalen Gruppe hören deren Mitglieder nicht, die Mitglieder hören diese Spieler aber trotzdem. Eine offene Gruppe wird auch von Spielern in der Nähe gehört; eine isolierte Gruppe hört niemanden sonst.",
 ]
 
@@ -3286,7 +3286,7 @@ text = [
 title = "Lord of War"
 text = [
   "Eine erste Schusswaffe vom Waffen-Schmiedetisch. Eine Glock 17 kostet sechzehn Eisenbarren; größere Waffen verlangen auch Stämme, Lapislazuli oder andere Materialien.",
-  "Die linke Maustaste schießt, die rechte zielt, R lädt nach und Maustaste 4 (die hintere Seitentaste) wechselt den Feuermodus. Zum Nachladen braucht eine Waffe ihre eigene Munition im Inventar.",
+  "Die linke Maustaste schießt, die rechte zielt, R lädt nach und G wechselt den Feuermodus. Zum Nachladen braucht eine Waffe ihre eigene Munition im Inventar.",
 ]
 
 [quest.guns.ammo_box]

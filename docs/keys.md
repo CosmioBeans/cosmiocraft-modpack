@@ -23,11 +23,11 @@ back. Alt+X means hold Alt and press X.
 |---|---|---|---|
 | Z | Voice: push to talk (hold) | Sends the microphone to nearby players while held. |  |
 | Alt+Z | Voice: whisper (hold) | Talks in a whisper while held: only players very close by hear it. |  |
-| V | Voice chat menu | Opens Simple Voice Chat's menu, with its settings, volumes and groups. | settings, volumes and groups are in here |
+| V | Voice chat menu | Opens Simple Voice Chat's menu, with its settings, volumes and groups. | settings, volumes, groups, hiding the icons and turning voice chat off are in here |
 | N | Voice: mute microphone | Mutes or unmutes the microphone; other players are still heard. |  |
-| Alt+N | Voice: turn voice chat off (hear nobody) | Turns voice chat off or on entirely: nothing is sent or heard while it is off. |  |
-| Alt+G | Voice: groups | Opens the voice groups, where members hear each other at any distance. |  |
-| Alt+H | Voice: hide icons | Hides or shows voice chat's icons on screen and above players. |  |
+| *not bound* | Voice: turn voice chat off (hear nobody) | Turns voice chat off or on entirely: nothing is sent or heard while it is off. | in the V menu |
+| *not bound* | Voice: groups | Opens the voice groups, where members hear each other at any distance. | in the V menu |
+| *not bound* | Voice: hide icons | Hides or shows voice chat's icons on screen and above players. | in the V menu |
 | *not bound* | Voice: settings | Opens voice chat's settings, such as the microphone and its volume. | in the V menu |
 | *not bound* | Voice: adjust volumes | Sets how loud each player sounds in voice chat. | in the V menu |
 | *not bound* | Voice: record | Starts or stops recording voice chat to audio files. | rarely used |
@@ -91,7 +91,7 @@ back. Alt+X means hold Alt and press X.
 | Alt+3 | Backpack: upgrade 3 on/off | Turns the backpack's third upgrade on or off. |  |
 | Alt+4 | Backpack: upgrade 4 on/off | Turns the backpack's fourth upgrade on or off. |  |
 | Alt+5 | Backpack: upgrade 5 on/off | Turns the backpack's fifth upgrade on or off. |  |
-| G | Curios slots | Opens the Curios slots for worn items such as charms and rings. |  |
+| Alt+H | Curios slots | Opens the Curios slots for worn items such as charms and rings. | beside the Accessories slots on H |
 | H | Accessories slots | Opens the accessory slots for worn items. |  |
 | I | Aether accessories | Opens the Aether's accessory slots: gloves, rings, pendants and capes. |  |
 | ` (left of 1) | Hotbar swapper (hold ` then 1-3 or scroll) | Held, with 1 to 3 or the mouse wheel, swaps the hotbar with a row of the inventory. |  |
@@ -110,9 +110,9 @@ back. Alt+X means hold Alt and press X.
 
 | Key | Action | What it does | Note |
 |---|---|---|---|
-| Mouse 4 (back) | Weapon ability (Cataclysm weapons) | Uses the special ability of the Cataclysm weapon in hand. | shares Mouse 4 with Simply Swords on purpose: only the weapon in hand reacts |
-| Mouse 4 (back) | Weapon ability (Simply Swords, main hand) | Uses the special ability of the Simply Swords weapon in the main hand. | shares Mouse 4 with Cataclysm on purpose |
-| Alt+Mouse 4 (back) | Weapon ability (Simply Swords, off hand) | Uses the special ability of the Simply Swords weapon in the off hand. |  |
+| G | Weapon ability (Cataclysm weapons) | Uses the special ability of the Cataclysm weapon in hand. | shares G with Simply Swords on purpose: only the weapon in hand reacts |
+| G | Weapon ability (Simply Swords, main hand) | Uses the special ability of the Simply Swords weapon in the main hand. | shares G with Cataclysm on purpose |
+| Alt+G | Weapon ability (Simply Swords, off hand) | Uses the special ability of the Simply Swords weapon in the off hand. |  |
 | Alt+E | Cataclysm helmet ability | Uses the special ability of the Cataclysm helmet being worn. |  |
 | Alt+F | Cataclysm chestplate ability | Uses the special ability of the Cataclysm chestplate being worn. |  |
 | Alt+V | Cataclysm boots ability | Uses the special ability of the Cataclysm boots being worn. |  |
@@ -143,9 +143,9 @@ back. Alt+X means hold Alt and press X.
 | Left click | Gun: fire | With a gun in hand, fires it; it is the attack button. | same button as attack, as designed |
 | Right click | Gun: aim | With a gun in hand, aims down its sights; it is the use button. | same button as use, as designed |
 | R | Gun: reload | With a gun in hand, reloads it from the ammo in the inventory. | shares R with Quark's variant selector on purpose: only a gun reloads, and only a block with variants opens the selector |
-| Mouse 4 (back) | Gun: fire mode | With a gun in hand, switches between its fire modes, such as single shots and automatic. | shares Mouse 4 with the weapon abilities on purpose: only the item in hand reacts |
-| Alt+Mouse 4 (back) | Gun: attachments | With a gun in hand, opens the screen for fitting scopes, grips, magazines and other attachments. | shares Alt+Mouse 4 with Simply Swords' off-hand ability on purpose: only a gun in the main hand opens it |
-| Mouse 5 (forward) | Gun: melee strike | With a gun in hand, strikes with its stock or bayonet. | a mouse side button; default V, which the layout already uses |
+| G | Gun: fire mode | With a gun in hand, switches between its fire modes, such as single shots and automatic. | shares G with the weapon abilities on purpose: only the item in hand reacts |
+| Alt+C | Gun: attachments | With a gun in hand, opens the screen for fitting scopes, grips, magazines and other attachments. | only a gun in the main hand opens it |
+| Alt+N | Gun: melee strike | With a gun in hand, strikes with its stock or bayonet. | default V, which the layout already uses |
 | *not bound* | Gun: inspect | With a gun in hand, plays its inspect animation. | only an animation; default H, which the layout already uses |
 | *not bound* | Gun: scope magnification | While aiming, switches a scope between its magnifications. | only scopes with more than one magnification use it; default V, which the layout already uses |
 | *not bound* | Gun: use a block | With a gun in hand, uses the block or mob in sight, such as a door or a chest. | rarely needed: another hotbar slot opens doors and chests; default O, which the layout already uses |

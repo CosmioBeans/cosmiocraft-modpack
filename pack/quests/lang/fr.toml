@@ -519,7 +519,7 @@ text = "Les Runic Tablets donnent un pouvoir magique aléatoire à une arme, à 
 title = "Une arme qui a un nom"
 text = [
   "Les armes uniques (au nom doré) se cachent dans les coffres des donjons et des structures, chacune avec sa propre capacité.",
-  "Le bouton 4 de la souris, le bouton latéral arrière, utilise la capacité d'une arme. Le chapitre « Collections » garde la trace de chaque arme trouvée.",
+  "G utilise la capacité d'une arme. Le chapitre « Collections » garde la trace de chaque arme trouvée.",
 ]
 loot_title = "Le contenu d'un coffre de donjon"
 
@@ -533,7 +533,7 @@ title = "La vieille Bertha"
 title = "Artefacts"
 text = [
   "Les artefacts sont des babioles magiques trouvées dans les coffres : des chaussures de course, une écharpe porte-bonheur, des lunettes de vision nocturne...",
-  "Certains coffres mordent : des mimiques se cachent parmi eux. G ouvre les emplacements d'accessoires.",
+  "Certains coffres mordent : des mimiques se cachent parmi eux. Alt+H ouvre les emplacements d'accessoires.",
 ]
 loot_title = "Le contenu d'un coffre de puits de mine"
 
@@ -1094,7 +1094,7 @@ text = [
 [quest.neighbors.voice_group]
 title = "Groupes vocaux"
 text = [
-  "Alt+G ouvre les groupes vocaux. Les membres d'un groupe s'entendent à n'importe quelle distance, et un groupe peut avoir un mot de passe.",
+  "Les groupes vocaux sont dans le menu vocal (V). Les membres d'un groupe s'entendent à n'importe quelle distance, et un groupe peut avoir un mot de passe.",
   "Les joueurs extérieurs à un groupe normal n'entendent pas ses membres, mais les membres les entendent quand même. Un groupe ouvert est aussi entendu par les joueurs proches ; un groupe isolé n'entend personne d'autre.",
 ]
 
@@ -3286,7 +3286,7 @@ text = [
 title = "Lord of War"
 text = [
   "Une première arme à feu de la table d'armurier. Un Glock 17 demande seize lingots de fer ; les armes plus grandes demandent aussi des bûches, du lapis-lazuli ou d'autres matériaux.",
-  "Le clic gauche tire, le clic droit vise, R recharge et le bouton 4 de la souris (le bouton latéral arrière) change le mode de tir. Une arme a besoin de ses propres munitions dans l'inventaire pour recharger.",
+  "Le clic gauche tire, le clic droit vise, R recharge et G change le mode de tir. Une arme a besoin de ses propres munitions dans l'inventaire pour recharger.",
 ]
 
 [quest.guns.ammo_box]

@@ -529,10 +529,10 @@ describe('the pack data', () => {
       }),
     );
     expect(older.notClashes).toBe(today.notClashes);
-    // C was the weapon abilities' shared key then; today it is mouse 4, and C is Ok Zoomer's.
+    // C was the weapon abilities' shared key then; today it is G, and C is Ok Zoomer's.
     expect(older.sharedKeys).toEqual(
       [
-        ...today.sharedKeys.filter((k) => !k.startsWith('key.mouse.4')),
+        ...today.sharedKeys.filter((k) => k !== 'key.keyboard.g'),
         'key.keyboard.c',
         'key.keyboard.c:ALT',
       ].sort(),

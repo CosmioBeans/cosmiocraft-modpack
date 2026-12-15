@@ -518,7 +518,7 @@ text = "Le Runic Tablet danno a un'arma un potere magico casuale al banco da for
 title = "Un'arma con un nome"
 text = [
   "Le armi uniche (dal nome dorato) si nascondono nei bauli dei dungeon e delle strutture, ognuna con la sua abilità.",
-  "Il tasto 4 del mouse, quello laterale posteriore, usa l'abilità di un'arma. Il capitolo Collezioni tiene traccia di tutte quelle trovate.",
+  "Il tasto G usa l'abilità di un'arma. Il capitolo Collezioni tiene traccia di tutte quelle trovate.",
 ]
 loot_title = "Il contenuto di un baule di dungeon"
 
@@ -532,7 +532,7 @@ title = "La vecchia Betsy"
 title = "Artefatti"
 text = [
   "Gli artefatti sono ninnoli magici che si trovano nei bauli: scarpe da corsa, una sciarpa fortunata, un visore notturno...",
-  "Alcuni bauli mordono: tra loro si nascondono i mimic. G apre gli slot degli accessori.",
+  "Alcuni bauli mordono: tra loro si nascondono i mimic. Alt+H apre gli slot degli accessori.",
 ]
 loot_title = "Il contenuto di un baule di miniera"
 
@@ -1093,7 +1093,7 @@ text = [
 [quest.neighbors.voice_group]
 title = "Gruppi vocali"
 text = [
-  "Alt+G apre i gruppi vocali. I membri di un gruppo si sentono tra loro a qualsiasi distanza, e un gruppo può avere una password.",
+  "I gruppi vocali sono nel menu vocale (V). I membri di un gruppo si sentono tra loro a qualsiasi distanza, e un gruppo può avere una password.",
   "I giocatori fuori da un gruppo normale non ne sentono i membri, ma i membri li sentono comunque. Anche i giocatori vicini sentono un gruppo aperto; un gruppo isolato non sente nessun altro.",
 ]
 
@@ -3285,7 +3285,7 @@ text = [
 title = "Signore della guerra"
 text = [
   "Una prima arma dal banco dell'armaiolo. Una Glock 17 richiede sedici lingotti di ferro; le armi più grandi chiedono anche tronchi, lapislazzuli o altri materiali.",
-  "Il tasto sinistro del mouse spara, il destro mira, R ricarica e il tasto 4 del mouse (quello laterale posteriore) cambia la modalità di fuoco. Per ricaricare, un'arma deve avere le proprie munizioni nell'inventario.",
+  "Il tasto sinistro del mouse spara, il destro mira, R ricarica e G cambia la modalità di fuoco. Per ricaricare, un'arma deve avere le proprie munizioni nell'inventario.",
 ]
 
 [quest.guns.ammo_box]

@@ -37,7 +37,7 @@ title = "Voice groups"
 needs = "start"
 mods = ["simple-voice-chat"]
 text = [
-  "Alt+G opens the voice groups. Members of a group hear each other at any distance, and a group can have a password.",
+  "The voice menu (V) has the voice groups. Members of a group hear each other at any distance, and a group can have a password.",
   "Players outside a normal group can't hear its members, but the members still hear them. An open group is heard by players nearby too; an isolated group hears no one else.",
 ]
 advancement = "cosmiocraft:social/voice_group"
