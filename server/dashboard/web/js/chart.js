@@ -46,8 +46,12 @@ export function lineChart(o) {
     const svg = s('svg', { viewBox: `0 0 ${width} ${HEIGHT}`, height: HEIGHT, role: 'img', 'aria-hidden': 'true' });
     const grid = s('g', { class: 'grid' });
     const axis = s('g', { class: 'axis' });
+    // With a high top the low ticks run together: one closer than a line of text to the label below it goes without.
+    let below = Infinity;
     for (const v of o.ticks(top)) {
       grid.append(s('line', { x1: LEFT, x2: width - RIGHT, y1: y(v), y2: y(v) }));
+      if (below - y(v) < 14) continue;
+      below = y(v);
       const label = s('text', { x: LEFT - 8, y: y(v) + 4, 'text-anchor': 'end' });
       label.textContent = o.unit(v);
       axis.append(label);

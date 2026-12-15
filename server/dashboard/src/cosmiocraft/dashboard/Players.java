@@ -410,6 +410,8 @@ public final class Players {
             case "minecraft:the_end" -> "End";
             case "aether:the_aether" -> "Aether";
             case "deeperdarker:otherside" -> "Otherside";
+            case "undergarden:undergarden" -> "Undergarden";
+            case "the_bumblezone:the_bumblezone" -> "Bumblezone";
             case "northstar:earth_orbit" -> "Earth orbit";
             case "northstar:moon" -> "Moon";
             case "northstar:mars" -> "Mars";

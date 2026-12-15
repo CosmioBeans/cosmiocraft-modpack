@@ -82,6 +82,8 @@ export default {
     'minecraft:the_end': 'End',
     'aether:the_aether': 'Aether',
     'deeperdarker:otherside': 'Otherside',
+    'undergarden:undergarden': 'Undergarden',
+    'the_bumblezone:the_bumblezone': 'Bumblezone',
     'northstar:earth_orbit': 'Earth orbit',
     'northstar:moon': 'Moon',
     'northstar:mars': 'Mars',

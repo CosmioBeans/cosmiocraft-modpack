@@ -285,7 +285,7 @@ async function showWhitelist({ into, head, status, ctx, showAttempts }) {
     const place = p.online ? p.place : p.savedPlace;
     if (place) {
       stats.push([p.online ? P.position : P.lastPosition,
-        [placeName(place), ' ', h('span', { class: 'mono' }, `${place.x} ${place.y} ${place.z}`)]]);
+        [placeName(place), ' ', h('span', { class: 'mono coords' }, `${place.x} ${place.y} ${place.z}`)]]);
     }
     if (p.banned) {
       const ban = [];

@@ -1204,6 +1204,10 @@ a.button {
   grid-column: span 2;
 }
 
+.coords {
+  white-space: nowrap;
+}
+
 .detail-actions {
   display: flex;
   flex-wrap: wrap;
