@@ -248,7 +248,8 @@ belongs to whoever first registers it with EasyAuth.
 The **Addresses** view lists every name and address in two months of connection attempts, with each attempt's
 outcome, and the game's player and address bans. Banning an address uses the game's `ban-ip`: every connection from
 it is refused, whatever the name, and players connected from it are disconnected. The game bans IPv4 addresses only.
-Bans change only while the server runs and no update is in progress.
+Bans change only while the server runs and no update is in progress. A kicked player sees the reason given, and the
+Logbook keeps the reason of each kick and ban.
 
 An attempt under a name that has joined before, but never from that address, is marked, and Needs attention shows it
 for three days. After a join, the address counts as known for that name. The limits:

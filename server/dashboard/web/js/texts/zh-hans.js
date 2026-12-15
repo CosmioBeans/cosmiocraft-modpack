@@ -188,7 +188,6 @@ export default {
     advancement: (name, title) => `${name} 取得了进度“${title}”`,
     challenge: (name, title) => `${name} 完成了挑战“${title}”`,
     goal: (name, title) => `${name} 达成了目标“${title}”`,
-    command: (name, command) => `${name} 执行了 ${command}`,
     refusedEvent: (name, reason, address) => `使用名称 ${name} 的客户端被拒绝：${reason}${address ? `（${address}）` : ''}`,
     reasons: {
       whitelist: '不在白名单中',

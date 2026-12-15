@@ -65,6 +65,8 @@ public final class Tests {
             test("A log begun at midnight carries on the run", () -> midnight(root.resolve("midnight")));
             test("A log begun by the launcher is a new run", () -> restart(root.resolve("restart")));
             test("Midnight and a restart while the log is followed", () -> liveRoll(root.resolve("live")));
+            test("The reason for a kick or a ban in its event", Tests::because);
+            test("Who is playing, right after a join", () -> onlineAfterJoin(root.resolve("after-join")));
             test("Refusals keep the address of every attempt", () -> refusalAddresses(root.resolve("refusals")));
             test("Attempts from an address a name never joined from are flagged", () -> newAddresses(root.resolve("flagged")));
             test("The game's ban lists, and bans by address", () -> bans(root.resolve("bans")));
@@ -591,6 +593,64 @@ public final class Tests {
         same(millis(3, "23:30:00.000"), events.get(1).time());
         yes(log.online().isEmpty(), "nobody from the old run is online");
         same(millis(2, "08:01:00.000"), log.startedAt());
+    }
+
+    private static void because() {
+        Map<String, Object> detail = new java.util.HashMap<>();
+        same("", Dashboard.because(null, detail));
+        same("", Dashboard.because("  ", detail));
+        same(Map.of(), detail);
+        same(": griefing at spawn", Dashboard.because("griefing\nat spawn", detail));
+        same(Map.of("reason", "griefing at spawn"), detail);
+    }
+
+    /** The game is asked who is playing again right after a join, though it answered a moment before it. */
+    private static void onlineAfterJoin(Path server) throws Exception {
+        Path logs = server.resolve("logs");
+        Files.createDirectories(logs);
+        Path latest = logs.resolve("latest.log");
+        Files.writeString(server.resolve("server.properties"), "level-name=world\n");
+        Files.write(latest, List.of(at(1, "09:00:00.000") + LAUNCH, at(1, "09:01:00.000") + DONE), StandardCharsets.UTF_8);
+        LogBook log = new LogBook(server, ZoneId.of("UTC"));
+        log.loadHistory();
+        Config config = new Config(server);
+        Files.createDirectories(config.data);
+        String[] answer = {"There are 0 of a max of 20 players online: "};
+        try (ServerSocket listener = new ServerSocket(0, 5, InetAddress.getLoopbackAddress())) {
+            Thread console = Thread.ofVirtual().start(() -> listConsole(listener, answer));
+            int port = listener.getLocalPort();
+            Rcon rcon = new Rcon(() -> new Rcon.Login("127.0.0.1", port, "right"));
+            UpdateLock update = new UpdateLock(server);
+            Control control = new Control(config, c -> "", new ActionNotes(config.data, log), update, () -> true);
+            ServerState state = new ServerState(rcon, new ServerProperties(server), new Machine(server), control, log, update);
+            same(0, state.online().count());
+            answer[0] = "There are 1 of a max of 20 players online: Ana_Souza";
+            same(0, state.online().count());
+            Files.writeString(latest, at(1, "09:02:00.000") + MAIN + "Ana_Souza joined the game\n", StandardCharsets.UTF_8,
+                java.nio.file.StandardOpenOption.APPEND);
+            log.poll();
+            same(List.of("Ana_Souza"), state.online().names());
+            console.interrupt();
+        }
+    }
+
+    /** A console that takes any login and answers every command with what {@code answer} holds. */
+    private static void listConsole(ServerSocket listener, String[] answer) {
+        byte[] buf = new byte[1460];
+        while (!listener.isClosed()) {
+            try (Socket s = listener.accept()) {
+                InputStream in = s.getInputStream();
+                int read;
+                while ((read = in.read(buf, 0, buf.length)) >= 12) {
+                    ByteBuffer b = ByteBuffer.wrap(buf, 4, 8).order(ByteOrder.LITTLE_ENDIAN);
+                    int id = b.getInt();
+                    int type = b.getInt();
+                    packet(s.getOutputStream(), id, type == 3 ? 2 : 0, type == 3 ? "" : type == 2 ? answer[0] : "Unknown request c8");
+                }
+            } catch (IOException e) {
+                // the client hung up: wait for the next
+            }
+        }
     }
 
     /** The same, while the dashboard follows latest.log: at midnight sessions go on; at a new run they end. */

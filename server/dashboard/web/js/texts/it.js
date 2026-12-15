@@ -188,7 +188,6 @@ export default {
     advancement: (name, title) => `${name} ha compiuto il progresso ${title}`,
     challenge: (name, title) => `${name} ha completato l'impresa ${title}`,
     goal: (name, title) => `${name} ha raggiunto l'obiettivo ${title}`,
-    command: (name, command) => `${name} ha eseguito ${command}`,
     refusedEvent: (name, reason, address) => `Connessione rifiutata per un client con il nome ${name}: ${reason}${address ? ` (${address})` : ''}`,
     reasons: {
       whitelist: 'non è nella lista consentita',

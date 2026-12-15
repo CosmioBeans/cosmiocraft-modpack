@@ -192,7 +192,6 @@ export default {
     advancement: (name, title) => `Gracz ${name} dokonał postępu ${title}`,
     challenge: (name, title) => `Gracz ${name} ukończył wyzwanie ${title}`,
     goal: (name, title) => `Gracz ${name} osiągnął cel ${title}`,
-    command: (name, command) => `Gracz ${name} wykonał polecenie ${command}`,
     refusedEvent: (name, reason, address) => `Odrzucono klienta używającego nazwy ${name}: ${reason}${address ? ` (${address})` : ''}`,
     reasons: {
       whitelist: 'brak na białej liście',

@@ -181,7 +181,6 @@ export default {
     advancement: (name, title) => `${name} が進捗「${title}」を達成しました`,
     challenge: (name, title) => `${name} が挑戦「${title}」を完了しました`,
     goal: (name, title) => `${name} が目標「${title}」を達成しました`,
-    command: (name, command) => `${name} が ${command} を実行しました`,
     refusedEvent: (name, reason, address) => `名前 ${name} を使用したクライアントの接続を拒否：${reason}${address ? `（${address}）` : ''}`,
     reasons: {
       whitelist: 'ホワイトリスト未登録',

@@ -182,7 +182,6 @@ export default {
     advancement: (name, title) => `${name} hat den Fortschritt ${title} erzielt`,
     challenge: (name, title) => `${name} hat die Aufgabe ${title} erledigt`,
     goal: (name, title) => `${name} hat das Ziel ${title} erreicht`,
-    command: (name, command) => `${name} hat ${command} ausgeführt`,
     refusedEvent: (name, reason, address) => `Client mit dem Namen ${name} abgewiesen: ${reason}${address ? ` (${address})` : ''}`,
     reasons: {
       whitelist: 'nicht auf der Gästeliste',

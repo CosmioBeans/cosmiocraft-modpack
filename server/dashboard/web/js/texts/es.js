@@ -211,7 +211,6 @@ export default {
     advancement: (name, title) => `${name} consiguió el progreso ${title}`,
     challenge: (name, title) => `${name} completó el desafío ${title}`,
     goal: (name, title) => `${name} alcanzó el objetivo ${title}`,
-    command: (name, command) => `${name} ejecutó ${command}`,
     refusedEvent: (name, reason, address) => `Se rechazó a un cliente con el nombre ${name}: ${reason}${address ? ` (${address})` : ''}`,
     reasons: {
       whitelist: 'no está en la lista blanca',

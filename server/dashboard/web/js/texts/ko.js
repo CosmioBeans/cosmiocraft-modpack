@@ -182,7 +182,6 @@ export default {
     advancement: (name, title) => `${name} 발전 과제 달성: ${title}`,
     challenge: (name, title) => `${name} 도전 완료: ${title}`,
     goal: (name, title) => `${name} 목표 달성: ${title}`,
-    command: (name, command) => `${name} 명령어 실행: ${command}`,
     refusedEvent: (name, reason, address) => `이름 ${name}을(를) 사용한 클라이언트 접속 거부: ${reason}${address ? ` (${address})` : ''}`,
     reasons: {
       whitelist: '화이트리스트에 없음',

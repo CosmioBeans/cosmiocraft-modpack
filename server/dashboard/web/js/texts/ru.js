@@ -191,7 +191,6 @@ export default {
     advancement: (name, title) => `Получено достижение «${title}»: ${name}`,
     challenge: (name, title) => `Завершено испытание «${title}»: ${name}`,
     goal: (name, title) => `Достигнута цель «${title}»: ${name}`,
-    command: (name, command) => `Команда игрока ${name}: ${command}`,
     refusedEvent: (name, reason, address) => `Отклонён клиент с именем ${name}: ${reason}${address ? ` (${address})` : ''}`,
     reasons: {
       whitelist: 'нет в белом списке',

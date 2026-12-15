@@ -871,6 +871,14 @@ public final class Dashboard {
         return m;
     }
 
+    /** Keeps the reason given for a kick or a ban with its event; returns it as the event's text ends with it. */
+    static String because(String reason, Map<String, Object> detail) {
+        String why = reason == null ? "" : Rcon.cleanCommand(reason);
+        if (why.isEmpty()) return "";
+        detail.put("reason", why);
+        return ": " + why;
+    }
+
     public Players.Done addPlayer(String name, boolean hasAccount, String from) throws RequestError {
         Players.Done done = players.add(name, hasAccount, running());
         notes.note(name, hasAccount ? "added" : "addedOffline", "Added " + name + " to the whitelist"
@@ -890,11 +898,12 @@ public final class Dashboard {
         Players.Done done = players.act(name, action, reason, address, running());
         Map<String, Object> d = from(from);
         if ("approve".equals(action)) d.put("address", address);
+        String why = action.equals("kick") || action.equals("ban") ? because(reason, d) : "";
         switch (action) {
             case "op" -> notes.note(name, "op", "Made " + name + " an operator", d);
             case "deop" -> notes.note(name, "deop", "Removed operator status from " + name, d);
-            case "kick" -> notes.note(name, "kick", "Kicked " + name, d);
-            case "ban" -> notes.note(name, "ban", "Banned " + name, d);
+            case "kick" -> notes.note(name, "kick", "Kicked " + name + why, d);
+            case "ban" -> notes.note(name, "ban", "Banned " + name + why, d);
             case "pardon" -> notes.note(name, "pardon", "Unbanned " + name, d);
             case "reset-password" -> notes.note(name, "passwordCleared", "Cleared the password of " + name, d);
             case "approve" -> notes.note(name, "approve", "Approved the held login of " + name, d);
@@ -913,7 +922,7 @@ public final class Dashboard {
         Players.Done done = players.address(address, action, reason, running());
         Map<String, Object> d = from(from);
         d.put("address", address);
-        if (action.equals("ban")) notes.note(null, "banIp", "Banned the address " + address, d);
+        if (action.equals("ban")) notes.note(null, "banIp", "Banned the address " + address + because(reason, d), d);
         else notes.note(null, "pardonIp", "Unbanned the address " + address, d);
         state.forget();
         return done;

@@ -126,7 +126,11 @@ async function showWhitelist({ into, head, status, ctx, showAttempts }) {
     panels: [add, list, quests],
     status,
   });
-  const soon = coalesce(load, 700);
+  // A redraw would close a question being answered in a row, with the reason typed so far: it waits for the answer.
+  const soon = coalesce(() => {
+    if (into.querySelector('.confirm')) soon();
+    else load();
+  }, 700);
 
   function draw() {
     const allowed = data.players.filter((p) => p.whitelisted || p.operator);
@@ -495,10 +499,15 @@ async function showWhitelist({ into, head, status, ctx, showAttempts }) {
   const off = ctx.on('logbook', (e) => {
     if (['joined', 'left', 'dashboard'].includes(e.kind)) soon();
   });
+  // Where each player is, and how long ago the others were here, change without an event.
+  const every = setInterval(() => {
+    if (!document.hidden) soon();
+  }, 20_000);
 
   await load();
   return () => {
     off();
+    clearInterval(every);
     soon.cancel();
   };
 }

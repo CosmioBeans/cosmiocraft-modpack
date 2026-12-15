@@ -35,6 +35,10 @@ public final class ServerState {
         this.control = control;
         this.log = log;
         this.update = update;
+        // The pages read who is playing again right after a join or a departure: the answer from before it is old.
+        log.listen(o -> {
+            if (o instanceof LogBook.Event e && (e.kind().equals(LogBook.JOINED) || e.kind().equals(LogBook.LEFT))) forget();
+        });
     }
 
     /** Who is playing; null when the game doesn't answer. */

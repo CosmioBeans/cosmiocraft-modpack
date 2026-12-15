@@ -185,7 +185,6 @@ export default {
     advancement: (name, title) => `${name}, ${title} gelişimini yaptı`,
     challenge: (name, title) => `${name}, ${title} meydan okumasını tamamladı`,
     goal: (name, title) => `${name}, ${title} hedefine ulaştı`,
-    command: (name, command) => `${name} komut çalıştırdı: ${command}`,
     refusedEvent: (name, reason, address) => `${name} adını kullanan bir istemci reddedildi: ${reason}${address ? ` (${address})` : ''}`,
     reasons: {
       whitelist: 'beyaz listede değil',

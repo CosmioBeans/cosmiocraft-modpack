@@ -67,7 +67,7 @@ export function when(time) {
 export function ago(time) {
   const ms = Date.now() - time;
   const rel = intl('RelativeTimeFormat', { numeric: 'auto' });
-  if (ms < 60_000) return rel.format(0, 'second');
+  if (ms < 60_000) return rel.format(-Math.max(1, Math.floor(ms / 1000)), 'second');
   if (ms < 3_600_000) return rel.format(-Math.floor(ms / 60_000), 'minute');
   if (ms < DAY) return rel.format(-Math.floor(ms / 3_600_000), 'hour');
   const days = daysAgo(time);

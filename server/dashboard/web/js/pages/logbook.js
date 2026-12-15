@@ -59,6 +59,9 @@ export async function show(main, ctx) {
 
   // ---- state and controls -------------------------------------------------------------------------------------
 
+  /** What the controls were last drawn for. */
+  let controlsFor = '';
+
   function drawHead() {
     const s = overview.server;
     const F = t.logbook.facts;
@@ -78,7 +81,10 @@ export async function show(main, ctx) {
       restart ? [F.restart, h('span', { class: 'status' }, sq('warn'), restart)] : null,
       plan.maintenance ? [t.server.maintenance, h('span', { class: 'status' }, sq('warn'), t.common.on)] : null,
     ]));
-    redraw(head.actions, s.updating ? [] : controls(s));
+    // A redraw would close the question Restart or Stop asks: it stays while what it asks about stays.
+    const now = JSON.stringify([s.state, s.updating, s.control]);
+    if (now !== controlsFor || !head.actions.querySelector('.confirm')) redraw(head.actions, s.updating ? [] : controls(s));
+    controlsFor = now;
     head.el.querySelector(':scope > .message')?.remove();
     if (s.updating) note(head.el, t.control.updating);
     else if (s.control.error) note(head.el, `${t.control.failed} ${errorText({ problem: s.control.error })}`, true);
@@ -339,7 +345,8 @@ export async function show(main, ctx) {
     const list = overview.playing.list ?? [];
     online.count(list.length ? String(list.length) : '');
     if (overview.server.state !== 'running') {
-      showEmpty(online.body, t.logbook.serverStopped);
+      const between = ['starting', 'stopping'].includes(overview.server.state);
+      showEmpty(online.body, between ? errorText({ problem: 'server.starting' }) : t.logbook.serverStopped);
       return;
     }
     if (list.length === 0) {
@@ -430,7 +437,8 @@ export async function show(main, ctx) {
       case 'happening':
         return row('', e.text);
       case 'command':
-        return row('', L.command(e.player, e.text.startsWith('/') ? e.text : `/${e.text}`), 'minor');
+        // The game logs what an operator's command did, not the command itself.
+        return row('', `${e.player}: ${e.text}`, 'minor');
       case 'refused':
         return row('warn', L.refusedEvent(e.player, reasonText(d), d.address ?? ''));
       case 'lag':
@@ -496,7 +504,8 @@ export async function show(main, ctx) {
   /** A dashboard action asked for by a /cosmiocraft command says who asked: the server console, a name in game, RCON. */
   function dashboardText(e) {
     const d = e.detail ?? {};
-    const text = actionText(e);
+    // A kick or a ban with the reason that was given for it.
+    const text = d.reason && ['kick', 'ban', 'banIp'].includes(d.what) ? `${actionText(e)}: ${d.reason}` : actionText(e);
     if (!d.via) return text;
     const by = t.logbook.dashboard.by;
     const who = d.via === 'game' ? by.game(d.by ?? '') : d.via === 'console' ? by.console : by.rcon;

@@ -191,7 +191,6 @@ export default {
     advancement: (name, title) => `${name} a réalisé le progrès ${title}`,
     challenge: (name, title) => `${name} a accompli le défi ${title}`,
     goal: (name, title) => `${name} a atteint l'objectif ${title}`,
-    command: (name, command) => `${name} a exécuté ${command}`,
     refusedEvent: (name, reason, address) =>
       `Connexion refusée pour un client utilisant le nom ${name}\u00a0: ${reason}${address ? ` (${address})` : ''}`,
     reasons: {
