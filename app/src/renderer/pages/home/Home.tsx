@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
 import styles from './Home.module.css';
+import { offersInstall } from './offer.ts';
 import { ServerPanel, useServerStatus } from './ServerPanel.tsx';
 import { WhatsNew } from './WhatsNew.tsx';
 import { checkRelease, getHelp, getPackChanges } from '../../api.ts';
@@ -40,14 +41,17 @@ interface Target {
   reason: 'newest' | 'server' | 'back';
 }
 
-/** Whether a version is a published release; null until the core has said. */
-function useReleaseCheck(version: string | null): ReleaseCheck | null {
+/**
+ * Whether a version is a published release; null until the core has said. Asked again with each answer about the
+ * pack (`asked`): a server can run a version shortly before its release is out.
+ */
+function useReleaseCheck(version: string | null, asked: unknown): ReleaseCheck | null {
   const load = useCallback(
     () => (version === null ? Promise.resolve(null) : checkRelease(version)),
     [version],
   );
-  const check = useRequest(load, version);
-  return check.status === 'ready' && check.value?.version === version ? check.value : null;
+  const check = useRequest(load, asked);
+  return check.value?.version === version ? check.value : null;
 }
 
 function PackPanel({ serverPack }: { serverPack: string | null }) {
@@ -60,7 +64,7 @@ function PackPanel({ serverPack }: { serverPack: string | null }) {
     installedVersion !== null && serverPack !== null && serverPack !== installedVersion
       ? serverPack
       : null;
-  const release = useReleaseCheck(differs);
+  const release = useReleaseCheck(differs, status);
   // The way back is offered, then asked for: the player sees what changes before it starts.
   const [goingBack, setGoingBack] = useState(false);
 
@@ -220,15 +224,25 @@ function PackAction({
       </div>
     );
   }
-  if (target === null && install.phase.name !== 'done') return null;
+  const offers = offersInstall(install.phase, target?.version ?? null);
   // Exactly the version this page announces: never another one the core finds meanwhile.
   const update = () => {
     if (target !== null) install.begin({ kind: 'update', version: target.version }, true);
   };
+  // After a problem, the same install again, also when the page has another answer about the pack by then.
+  const retry = () => {
+    if (install.choice === null) update();
+    else install.begin(install.choice, true);
+  };
   return (
-    <div className={styles.actions}>
-      {install.phase.name === 'idle' && target !== null ? (
-        <>
+    <>
+      {install.phase.name !== 'idle' && (
+        <div className={styles.actions}>
+          <InstallView install={install} onCancel={install.reset} onRetry={retry} />
+        </div>
+      )}
+      {offers && target !== null && (
+        <div className={styles.actions}>
           <Button tone="warning" size="large" onClick={update}>
             {target.reason === 'newest' ? t.home.updateNow : t.home.installVersion(target.version)}
           </Button>
@@ -241,11 +255,9 @@ function PackAction({
               <TextButton onClick={onCancel}>{t.home.cancel}</TextButton>
             </>
           )}
-        </>
-      ) : (
-        <InstallView install={install} onCancel={install.reset} onRetry={update} />
+        </div>
       )}
-    </div>
+    </>
   );
 }
 

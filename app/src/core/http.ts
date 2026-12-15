@@ -110,7 +110,7 @@ export interface Http {
   getBytes(url: string, options?: GetOptions): Promise<Uint8Array>;
   /**
    * Asks whether a text changed since the copy with this ETag (If-None-Match). GitHub answers an unchanged list
-   * with 304, which doesn't count against its hourly limit. Without an ETag it is an ordinary request.
+   * with a short 304, which counts against its hourly limit too. Without an ETag it is an ordinary request.
    */
   getTextIfChanged(
     url: string,

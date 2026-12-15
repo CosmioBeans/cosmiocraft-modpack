@@ -136,6 +136,35 @@ describe('the service', () => {
     expect(loadLatest).toHaveBeenCalledTimes(3);
   });
 
+  it('tells about a release that came out after the app started', async () => {
+    let now = 0;
+    const release = (version: string): LatestPack => ({
+      data: null,
+      release: {
+        version,
+        tag: `v${version}`,
+        zipName: `CosmioCraft-${version}.zip`,
+        zipUrl: 'https://github.com/',
+        zipSha256: '0'.repeat(64),
+        page: 'https://github.com/',
+        notes: null,
+      },
+      problem: null,
+      appMin: null,
+      retryAt: null,
+      cached: null,
+    });
+    let latest = release('1.4.2');
+    const packSource = {
+      loadLatest: () => Promise.resolve(latest),
+    } as unknown as PackSource;
+    const { handlers } = await service({ now: () => now, packSource });
+    expect((await handlers['pack:status']()).latest?.version).toBe('1.4.2');
+    latest = release('1.4.3');
+    now = 11 * 60 * 1000;
+    expect((await handlers['pack:status']()).latest?.version).toBe('1.4.3');
+  });
+
   it("waits for GitHub's limit to end before asking again", async () => {
     let now = 0;
     const loadLatest = vi.fn(() =>

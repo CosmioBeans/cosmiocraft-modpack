@@ -3,6 +3,14 @@
 Versions of the CosmioCraft app (tags `app-vX.Y.Z`). The pack's own versions are in
 [the main changelog](../CHANGELOG.md). A version's section gets its date when it is released.
 
+## [Unreleased]
+
+- A pack release that comes out while the app is open shows on Home without a restart: within a quarter of an hour, or
+  when the window comes back to the front. Before, Home asked for the newest release only when the app started.
+- After an update, Home offers the next release below that update's result. Before, the result stayed in the button's
+  place until the app was closed.
+- A server version that wasn't published when Home first asked is asked about again.
+
 ## [0.7.0] - 2026-12-15
 
 - The performance check records freezes (every stop of a quarter of a second or more) with their likely cause, such

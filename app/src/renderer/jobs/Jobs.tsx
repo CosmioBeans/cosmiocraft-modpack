@@ -2,6 +2,7 @@
 // carries on, and can be followed, while the player opens other pages, and the sidebar shows whatever job runs.
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { JobsContext, type InstallStore, type Jobs } from './context.ts';
+import { ASK_EVERY_MS, ASK_OFFLINE_MS, keepAsking } from './keep-asking.ts';
 import {
   getRunningTask,
   getSettings,
@@ -60,6 +61,19 @@ export function JobsProvider({ children }: { children: ReactNode }) {
       stopProgress();
     };
   }, []);
+
+  // A release that comes out while the window is open shows without a restart. Not during a job or while Home asks
+  // about an install: what Home says about that install stays as it is until it ends, and then it is asked anyway.
+  const { reload } = pack;
+  const offline = pack.value?.latestProblem === 'offline';
+  const { name: phase } = state.phase;
+  const homeInstalls =
+    state.owner === 'home' && (phase === 'preparing' || phase === 'preview' || phase === 'running');
+  const asks = running === null && !homeInstalls;
+  useEffect(
+    () => (asks ? keepAsking(reload, offline ? ASK_OFFLINE_MS : ASK_EVERY_MS, window) : undefined),
+    [asks, reload, offline],
+  );
 
   const finished = useCallback(
     (owner: PageId, summary: InstallSummary) => {

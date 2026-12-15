@@ -152,7 +152,8 @@ Home offers **Update now** when a new pack version is out, or **Install** the se
 another published one (the server may refuse a different version), and lists what changes. Only changed mods are
 downloaded. Replaced mods go to `backups/mods-<date>` in the game folder: the newest of those folders stays for
 **Back to ...** (the version before the update), and older ones go to the Recycle Bin or Trash. Mods added by hand
-stay.
+stay. An open app looks for a new pack version again within a quarter of an hour, and when its window comes back to
+the front.
 
 The app updates itself: 10 seconds after it starts, and then every 6 hours, it downloads and checks any newer
 **CosmioCraft app** release in the background, and installs it on **Restart to update** in the sidebar or when it

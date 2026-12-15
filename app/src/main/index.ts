@@ -63,7 +63,7 @@ async function start(): Promise<void> {
     systemLanguage: matchLanguage(app.getPreferredSystemLanguages()),
   };
   // GitHub's release list is asked for by the pack status, the guide and the app's own updates: it is kept with
-  // its ETag, so asking again costs a short "not changed" that GitHub doesn't count against its hourly limit.
+  // its ETag, so asking again costs a short "not changed", and looks within a minute of each other share one.
   const http = withRevalidation(
     createHttp({
       userAgent: `CosmioCraft-App/${appInfo.version}`,
