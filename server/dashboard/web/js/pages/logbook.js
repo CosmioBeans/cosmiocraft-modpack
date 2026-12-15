@@ -346,7 +346,7 @@ export async function show(main, ctx) {
     online.count(list.length ? String(list.length) : '');
     if (overview.server.state !== 'running') {
       const between = ['starting', 'stopping'].includes(overview.server.state);
-      showEmpty(online.body, between ? errorText({ problem: 'server.starting' }) : t.logbook.serverStopped);
+      showEmpty(online.body, between ? errorText({ problem: { code: 'server.starting' } }) : t.logbook.serverStopped);
       return;
     }
     if (list.length === 0) {

@@ -17,6 +17,8 @@
   with JEI's search in use), and the open keys of Sophisticated Backpacks and the Aether's accessories and Quark's
   inventory keys stay out. With an inventory open and no text field in use, they work as before.
 - Supplementaries' quiver key waits for its modifier, so dropping an item with Q no longer opens the choice on Alt+Q.
+- The comparison with the release data finds a mod whose file only wraps it, as MezzConfig's does. Such a mod counted
+  as missing in the log, session files and crash reports.
 
 ## 0.1.3
 

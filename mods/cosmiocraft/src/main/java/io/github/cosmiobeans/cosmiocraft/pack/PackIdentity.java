@@ -17,6 +17,7 @@ import java.util.Optional;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.loading.FMLLoader;
 import net.neoforged.neoforgespi.language.IModFileInfo;
+import net.neoforged.neoforgespi.locating.IModFile;
 import org.slf4j.Logger;
 
 /**
@@ -98,8 +99,9 @@ public record PackIdentity(Optional<String> version, String versionSource, Strin
 
     /**
      * The jar files the game loaded, by file name: the mod files, and the language providers and libraries that
-     * NeoForge loads as plugins and leaves out of its mod list (Kotlin for Forge, for one). Mods from folders (in
-     * development) and nested jars are left out.
+     * NeoForge loads as plugins and leaves out of its mod list (Kotlin for Forge, for one). A jar that only wraps a mod
+     * (MezzConfig's standalone file, a game library) is in neither list: it counts when the mod inside it loaded. Mods
+     * from folders (in development) and nested jars are left out.
      */
     public static Map<String, Path> loadedModFiles() {
         Map<String, Path> files = new HashMap<>();
@@ -111,9 +113,11 @@ public record PackIdentity(Optional<String> version, String versionSource, Strin
         }
         for (IModFileInfo info : infos) {
             try {
-                Path path = info.getFile().getFilePath();
-                if (path.getFileSystem() == java.nio.file.FileSystems.getDefault() && Files.isRegularFile(path)) {
-                    files.putIfAbsent(path.getFileName().toString(), path);
+                for (IModFile file = info.getFile(); file != null; file = file.getDiscoveryAttributes().parent()) {
+                    Path path = file.getFilePath();
+                    if (path.getFileSystem() == java.nio.file.FileSystems.getDefault() && Files.isRegularFile(path)) {
+                        files.putIfAbsent(path.getFileName().toString(), path);
+                    }
                 }
             } catch (RuntimeException e) {
                 LOGGER.debug("CosmioCraft: can't tell where a mod file is", e);
