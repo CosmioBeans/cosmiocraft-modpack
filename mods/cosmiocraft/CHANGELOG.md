@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.0
 
 - Session files name the freezes of a session: every frame of 250 ms or more, with its likely cause (computer memory,
   garbage collection, loading, the graphics driver, the window, waiting or the game itself) and, where the render
@@ -13,8 +13,8 @@
 - Simple Voice Chat's push to talk and whisper wait for their modifier. With push to talk on Z and whisper on Alt+Z,
   a plain Z whispered, so speech reached half as far as the server allows.
 - Keys that write text no longer act while text is being written in the chat, a sign, a book or any text field: push to
-  talk and whisper don't speak, TrashSlot's Delete doesn't delete the item under the mouse (in the inventory it did, with
-  JEI's search in use), and the open keys of Sophisticated Backpacks and the Aether's accessories and Quark's
+  talk and whisper don't speak, TrashSlot's Delete doesn't delete the item under the mouse (in the inventory it did,
+  with JEI's search in use), and the open keys of Sophisticated Backpacks and the Aether's accessories and Quark's
   inventory keys stay out. With an inventory open and no text field in use, they work as before.
 - Supplementaries' quiver key waits for its modifier, so dropping an item with Q no longer opens the choice on Alt+Q.
 

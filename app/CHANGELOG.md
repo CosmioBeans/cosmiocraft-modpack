@@ -3,11 +3,11 @@
 Versions of the CosmioCraft app (tags `app-vX.Y.Z`). The pack's own versions are in
 [the main changelog](../CHANGELOG.md). A version's section gets its date when it is released.
 
-## [Unreleased]
+## [0.7.0] - 2026-12-15
 
 - The performance check records freezes (every stop of a quarter of a second or more) with their likely cause, such
   as computer memory, Java's memory cleanup, world loading or the graphics driver, and the mod they point to. This
-  needs the next version of the pack's CosmioCraft mod; with an older one, the check works as before.
+  needs the pack's CosmioCraft mod 0.2.0 (pack 1.4.3); with an older one, the check works as before.
 - The check names more than one problem. Beside what limits the frame rate, **Also found** lists freezes, moments well
   under the usual frame rate and the part behind them, little free memory, a game that runs on the weaker of two
   graphics cards, a laptop on its battery, a processor slowed by heat or a power saving mode, and slow server ticks.

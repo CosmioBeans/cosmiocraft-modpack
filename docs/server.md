@@ -500,8 +500,8 @@ free in `WORLD_BACKUPS`, and removes a `.part` file that a killed backup left fo
 
 ### Restoring the world
 
-The [World page](#the-world-page) restores a backup while no one is online. By hand: stop the server, then, in the server folder (the world folder is `world` unless `level-name` in
-`server.properties` names another):
+The [World page](#the-world-page) restores a backup while no one is online. By hand: stop the server, then, in the
+server folder (the world folder is `world` unless `level-name` in `server.properties` names another):
 
 ```sh
 mv world world-before-restore

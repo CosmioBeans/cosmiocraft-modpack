@@ -5,6 +5,40 @@ it applies to a modpack: a new major version for a change that needs a new world
 new Minecraft version), a minor version for added or removed mods and quests, and a patch version for fixes and
 updated mod versions.
 
+## [1.4.3] - 2026-12-15
+
+Push-to-talk at its full range, keys that stay out of the way while text is written, JEI's recipe transfer on servers,
+a performance check that finds freezes and their cause, and a redesigned server dashboard.
+
+### For players
+
+- Push-to-talk (Z) speaks at the voice chat's full range, 48 blocks. Simple Voice Chat ignored the Alt in Alt+Z, the
+  whisper key, so every Z was a whisper and reached 24. Alt+Z still whispers.
+- Keys that write text don't act while text is written in the chat, a sign, a book or a text field: Z doesn't speak, B
+  doesn't open a backpack in an anvil's name, and Delete no longer deletes the item under the mouse while JEI's search
+  is in use. With an inventory open and no text field in use, they work as before.
+- Dropping an item with Q no longer opens the quiver's choice of arrows, which is on Alt+Q.
+- JEI's **+**, which moves a recipe's items into the crafting table, works on servers.
+- The CosmioCraft mod is 0.2.0. With it and app 0.7.0, the performance check names freezes with their likely cause and
+  the mod they point to, has a fixed test of one minute whose results can be compared, and lists everything else it
+  finds, such as little free memory or a game on the weaker of two graphics cards.
+- A 1.4.2 game updates in the app before it joins a 1.4.3 server, since the server compares the mods both sides need.
+
+### For servers
+
+- JEI and MezzConfig, the library it needs, are now on the server too. The updater adds both.
+- CosmioCraft server tools are 0.3.0. The server always exits when it stops: an RCON command that arrived in its last
+  moments, such as the dashboard asking who is online, could keep it from ever exiting, with the world already saved.
+- The dashboard is redesigned. Every action is a button, figures are labeled values, and lists, dates and times have
+  pickers of their own. Its newer texts are in English and Spanish only for now.
+- **World:** one list of the dashboard's and the updater's backups, each of which can be restored, downloaded, kept or
+  deleted, with the schedule and the number kept set on the page. Every game rule, those of mods included, shows its
+  default and can be changed or reset. The check of the biomes around a new world's spawn is gone.
+- **Players:** the whitelist turns on and off there, and the page follows who joins and leaves by itself.
+- **Logbook:** items under Needs attention can be dismissed, and kicks and bans keep their reason.
+- **Server** has two views, the game server and the dashboard, and shows the pack's versions, which were on Health.
+- The updater's pruning (`KEEP_BACKUPS`) leaves backups marked to keep, and counts only the others.
+
 ## [1.4.2] - 2026-12-14
 
 Everything in twelve languages except the server dashboard's newer texts, zoom on C, no key that needs a mouse with
@@ -549,6 +583,7 @@ The first public release.
 - An updater that backs up what it replaces, warns players, restarts the server, and undoes an update that doesn't
   start; `--rollback` undoes the last update.
 
+[1.4.3]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.4.3
 [1.4.2]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.4.2
 [1.4.1]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.4.1
 [1.4.0]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.4.0

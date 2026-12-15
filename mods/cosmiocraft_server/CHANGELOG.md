@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.0
 
 - `rules.json` lists every game rule with its value and its default, those of mods included, for the dashboard's World
   page (docs/server-files.md).

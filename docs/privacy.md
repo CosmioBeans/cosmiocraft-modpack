@@ -137,7 +137,8 @@ The server dashboard and the updater (`server/`) run on the server, not on playe
 
 A problem report (Help), a performance check's report and a saved game session are saved on the Desktop or in
 Downloads. The problem report hides sign-in tokens, the signed-in players' names and account ids, the user's name and
-the home folder, as the log upload does. The other two leave out the names of the servers and worlds joined. The app sends none of these files: they leave the computer only when the player sends them.
+the home folder, as the log upload does. The other two leave out the names of the servers and worlds joined. The app
+sends none of these files: they leave the computer only when the player sends them.
 
 ## Removing it
 
