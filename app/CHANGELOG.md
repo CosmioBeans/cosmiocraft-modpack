@@ -3,7 +3,7 @@
 Versions of the CosmioCraft app (tags `app-vX.Y.Z`). The pack's own versions are in
 [the main changelog](../CHANGELOG.md). A version's section gets its date when it is released.
 
-## [Unreleased]
+## [0.6.1] - 2026-12-14
 
 - Controls shows each key's name, line and note, and each key group, in the app's language whenever the pack release
   has them, in all twelve languages; before, only Spanish. A missing text shows in English, marked as English.

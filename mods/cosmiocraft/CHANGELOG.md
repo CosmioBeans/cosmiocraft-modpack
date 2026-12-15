@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.3
 
 - Every text is in all twelve languages. Before, the texts added in English and Spanish only (the title screen's
   server line, the advancements, the refusal screens, the voice chat note and the loading tips) showed in English in

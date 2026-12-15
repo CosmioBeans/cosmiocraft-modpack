@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.1
 
 - Every text is in all twelve languages. Before, the texts added in English and Spanish only (the commands' answers
   and help, the countdown and the address alert) showed in English in the other ten.

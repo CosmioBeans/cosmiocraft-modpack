@@ -5,13 +5,13 @@ it applies to a modpack: a new major version for a change that needs a new world
 new Minecraft version), a minor version for added or removed mods and quests, and a patch version for fixes and
 updated mod versions.
 
-## [Unreleased]
+## [1.4.2] - 2026-12-14
 
 ### For players
 
 - The texts that were in English and Spanish only are in the other ten languages too: German, French, Italian,
   Polish, Brazilian Portuguese, Turkish, Russian, Simplified Chinese, Japanese and Korean. That covers the quest book
-  (about 290 texts in each), the app, the crash advice, the key layout's names, lines and notes, and both CosmioCraft
+  (about 290 texts in each), the app (0.6.1), the crash advice, the key layout's names, lines and notes, and both CosmioCraft
   mods. The server dashboard's newer texts are still in English and Spanish only.
 - Zoom (Ok Zoomer, an optional extra) is on C, Ok Zoomer's own key. The weapon abilities (Cataclysm, Simply Swords)
   and a gun's fire mode, which shared C, are on the mouse's back side button (Mouse 4), beside a gun's melee strike
@@ -542,6 +542,7 @@ The first public release.
 - An updater that backs up what it replaces, warns players, restarts the server, and undoes an update that doesn't
   start; `--rollback` undoes the last update.
 
+[1.4.2]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.4.2
 [1.4.1]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.4.1
 [1.4.0]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.4.0
 [1.3.1]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.3.1
