@@ -3,7 +3,6 @@ package cosmiocraft.dashboard;
 import java.io.IOException;
 import java.util.LinkedHashMap;
 import java.util.Map;
-import java.util.Optional;
 
 /**
  * Whether the game runs, and who is playing: asked of the game's console at most every few seconds. While the console
@@ -25,6 +24,8 @@ public final class ServerState {
     private volatile boolean reachable;
     private volatile boolean answered;
     private volatile long askedAt;
+    /** When the game last answered, or didn't: {@link #askedAt} without {@link #forget}. */
+    private volatile long heardAt;
 
     public ServerState(Rcon rcon, ServerProperties properties, Machine machine, Control control, LogBook log,
                        UpdateLock update) {
@@ -38,6 +39,21 @@ public final class ServerState {
 
     /** Who is playing; null when the game doesn't answer. */
     public Players.Online online() {
+        if (rcon.isQuiet()) {
+            // Stopping: the game isn't asked until it has exited (see Rcon), or has started again since.
+            Long started = log.startedAt();
+            if (started != null && started > rcon.quietSince() || !machine.serverUp() && !rcon.listening()) rcon.speak();
+            online = null;
+            reachable = false;
+            askedAt = 0;
+            return null;
+        }
+        // What the game said before a stop doesn't count after it, however short the stop was.
+        if (heardAt <= rcon.quietSince()) {
+            online = null;
+            reachable = false;
+            askedAt = 0;
+        }
         if (System.currentTimeMillis() - askedAt < FRESH_MS) return online;
         try {
             String answer = answered ? rcon.runIfFree("list", WAIT_MS) : rcon.run("list");
@@ -50,6 +66,7 @@ public final class ServerState {
         }
         answered = true;
         askedAt = System.currentTimeMillis();
+        heardAt = askedAt;
         return online;
     }
 
@@ -66,7 +83,8 @@ public final class ServerState {
 
     /** Whether the game is still there at all: its process, or its console. For waiting until it has exited. */
     public boolean gameUp() {
-        if (machine.serverProcess().isPresent()) return true;
+        if (machine.serverUp()) return true;
+        if (rcon.isQuiet()) return rcon.listening();
         forget();
         return running();
     }
@@ -80,14 +98,15 @@ public final class ServerState {
         Map<String, Object> m = new LinkedHashMap<>();
         Players.Online o = online();
         String service = control.serviceState();
-        Optional<ProcessHandle> process = o == null ? machine.serverProcess() : Optional.empty();
+        boolean process = o == null && machine.serverUp();
         String state;
         if (o != null) state = "running";
-        else if ("activating".equals(service) || (process.isPresent() && service == null)) state = "starting";
+        else if (process && service == null) state = rcon.isQuiet() ? "stopping" : "starting";
+        else if ("activating".equals(service)) state = "starting";
         else if ("deactivating".equals(service)) state = "stopping";
-        else if (process.isPresent() && "active".equals(service)) state = "starting";
+        else if (process && "active".equals(service)) state = "starting";
         else if ("failed".equals(service)) state = "failed";
-        else state = "stopped";
+        else state = control.justStarted() ? "starting" : "stopped";
         m.put("state", state);
         m.put("rcon", Rcon.loginFrom(properties.get()) != null);
         if (service != null) m.put("serviceState", service);

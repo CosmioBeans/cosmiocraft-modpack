@@ -73,6 +73,7 @@ export default {
     attempts: (n) => `${num(n)} deneme`,
     players: (n) => `${num(n)} oyuncu`,
     list,
+    set: 'Ayarla',
   },
 
   dimensions: {
@@ -118,11 +119,7 @@ export default {
 
   logbook: {
     title: 'Defter',
-    upSince: (when) => `Başlangıç: ${when}`,
-    downSince: (when) => `Kapanış: ${when}`,
-    slots: (count, max) => `${num(count)}/${num(max)} oyuncu çevrim içi`,
     backingUp: 'Yedekleme sürüyor',
-    nextBackup: (when) => `Sonraki yedek: ${when}`,
 
     needs: 'Dikkat gerektirenler',
     needsNone: 'Dikkat gerektiren bir şey yok.',
@@ -146,7 +143,6 @@ export default {
       verify: (name) => `Bir istemci ${name} adını doğrulanmış bir hesap olmadan kullandı`,
       other: (name) => `${name} adını kullanan bir istemci reddedildi`,
     },
-    from: (addresses) => `Adresler: ${addresses}.`,
     address: (address, notes) => (notes.length ? `${address} (${notes.join(', ')})` : address),
     joinedFrom: 'bu ad daha önce buradan katıldı',
     neoforgeDetail:
@@ -157,19 +153,9 @@ export default {
     verifyDetail:
       'Mojang kimlik doğrulama sunucuları hesabı doğrulamadı: ya bu sunuculara ulaşılamıyor ya da çevrim dışı bir oyuncu bir Microsoft hesabının adını kullanıyor. Böyle bir oyuncu çevrim dışı oyuncu olarak eklenebilir.',
     addToWhitelist: (name) => `${name} oyuncusunu beyaz listeye ekle`,
-    attemptFrom: (address) => `Son deneme adresi: ${address}.`,
-    attemptNoAddress: 'Günlük bu deneme için adres vermiyor.',
     offlineWarning: 'Beyaz listedeki çevrim dışı bir ad, onu EasyAuth ile ilk kaydeden kişiye ait olur.',
     // A name's account type on this server, from the UUID the game's lists hold for it.
-    profileLine: {
-      microsoft: 'Bu sunucuda Microsoft hesabı.',
-      none: 'Bu sunucuda çevrim dışı hesap.',
-      unknown: 'Bu sunucuda türü bilinmeyen hesap.',
-      missing: 'Bu sunucuda hesap yok.',
-    },
     newAddress: (name) => `Bu ad için daha önce görülmemiş bir adresten ${name} adıyla giriş denemesi`,
-    newAddressJoins: (n) => `Oyuna giren bağlantı: ${num(n)}.`,
-    newAddressRefused: (reasons) => `Reddedilme nedenleri: ${reasons}.`,
     unban: 'Yasağı kaldır',
     down: 'Sunucu beklenmedik şekilde durdu',
     downDetail: 'Genellikle bir çökme ya da elektrik kesintisi. Günlüğün son satırları Konsol sayfasında.',
@@ -188,8 +174,6 @@ export default {
     backUpNow: 'Şimdi yedekle',
     backupStarted: 'Yedekleme başladı. Bitince Dünya sayfasında görünür.',
     update: (latest, installed) => `CosmioCraft ${latest} kullanılabilir (yüklü sürüm: ${installed})`,
-    updateDetail: (command) =>
-      `Sunucu ${command} komutuyla güncellenir; ardından oyuncular paketi CosmioCraft uygulamasında günceller. Sürüm notları Durum sayfasında.`,
     rcon: 'RCON kapalı',
     rconDetail: (command) =>
       `Konsol ve oyuncu işlemleri RCON kullanır. Sunucuda, sunucu klasöründe ${command} komutu çalıştırılmalı, ardından sunucu yeniden başlatılmalı.`,
@@ -268,7 +252,6 @@ export default {
       worldRestoreFailed: 'Dünyanın geri yüklenmesi başarısız oldu; hiçbir şey değiştirilmedi',
       worldStartFailed: 'Dünya değişikliğinden sonra sunucu başlamadı',
       newWorld: 'Yeni dünya başladı',
-      newWorldReady: 'Yeni dünya çalışıyor ve denetlendi',
       newWorldRetry: 'Yeni dünya: başka bir tohum',
       newWorldKept: 'Yeni dünya tutuldu',
       newWorldFailed: 'Yeni dünya başarısız oldu',
@@ -282,9 +265,6 @@ export default {
   players: {
     title: 'Oyuncular',
     views: { label: 'Görünüm', whitelist: 'Beyaz liste', addresses: 'Adresler' },
-    onWhitelist: (n) => `Beyaz listede ${num(n)} oyuncu`,
-    whitelistOff: 'Beyaz liste kapalı: adresi bilen her oyuncu katılabilir',
-    onlineNow: (n) => `${num(n)} çevrim içi`,
     serverStopped: 'Sunucu çalışmıyor',
 
     add: 'Beyaz listeye ekle',
@@ -365,7 +345,6 @@ export default {
       addresses: 'Adresler',
       attempts: 'Denemeler',
       bans: 'Yasaklar',
-      span: (names, addresses) => `Günlükte ${num(addresses)} adresten ${num(names)} ad`,
       showAll: 'Tümünü göster',
       showAttempts: 'Denemeleri göster',
       hint: 'Bir ad ya da adres seçmek diğer listeyi daraltır.',
@@ -390,16 +369,7 @@ export default {
         unknown: 'türü bilinmeyen hesap',
         missing: 'bu sunucuda hesap yok',
       },
-      about: (profile, isNew) => (isNew ? `${profile}, bu ad için daha önce görülmemiş adres` : profile),
       // One attempt. address may be null: the log gives none for some refusals.
-      sentence: {
-        joined: (address, name, about) =>
-          `${address ? `${address} adresindeki bir istemci` : 'Bir istemci'} ${name} adını kullandı (${about}) ve oyuna katıldı.`,
-        refused: (address, name, about, reason) =>
-          `${address ? `${address} adresindeki bir istemci` : 'Bir istemci'} ${name} adını kullandı (${about}) ve reddedildi: ${reason}.`,
-        disconnected: (address, name, about) =>
-          `${address ? `${address} adresindeki bir istemci` : 'Bir istemci'} ${name} adını kullandı (${about}); bağlantı giriş sırasında kapandı.`,
-      },
       facts: {
         profile: 'Hesap',
         attempts: 'Deneme',
@@ -412,7 +382,6 @@ export default {
         last: 'Son görülme',
         joinedFrom: 'Katıldığı adresler',
       },
-      timesFrom: (address, n) => `${address} (${num(n)} kez)`,
       noName: 'Yok, yalnızca Minecraft dışı bağlantılar',
       ban: 'Adresi yasakla',
       confirmBan: (address, joined) =>
@@ -423,17 +392,13 @@ export default {
       bannedPlayers: 'Oyuncular',
       bannedAddresses: 'Adresler',
       bansEmpty: 'Yasak yok.',
-      banFacts: (created, source, until) =>
-        `${created ? `Yasaklanma: ${created}` : 'Yasaklı'}${source ? `, kaynak: ${source}` : ''}, ${until ? `bitiş: ${until}` : 'süresiz'}`,
     },
 
     former: 'Eski oyuncular',
     formerHint: 'Bu sunucuda oynamış, artık beyaz listede olmayan oyuncular.',
-    lastSeen: (ago) => `Son görülme: ${ago}`,
     addAgain: 'Yeniden ekle',
 
     quests: 'Görev ilerlemesi',
-    questsSize: (quests, chapters) => `${num(chapters)} bölümde ${num(quests)} görev`,
     questsShared: 'Gruplar ilerlemeyi paylaşır.',
     noQuestBook: 'Bu sunucuda görev kitabı yok.',
     noQuests: 'Henüz tamamlanan görev yok.',
@@ -472,12 +437,8 @@ export default {
 
   world: {
     title: 'Dünya',
-    facts: 'Dünya',
     backUpNow: 'Şimdi yedekle',
     backingUp: 'Yedekleniyor…',
-    schedule: (hours, keep) => `Sunucu çalışırken ${num(hours)} saatte bir yedek; en yeni ${num(keep)} yedek saklanır`,
-    next: (when) => `Sonraki: ${when}`,
-    scheduleOff: (setting, file) => `Zamanlanmış yedekleme kapalı (${file} dosyasında ${setting}).`,
     busy: 'Yedekleme sürüyor. Sunucu çalışmaya devam eder; kopyalama bitene kadar kaydetme duraklatılır.',
     failed: (problem) => `Son yedekleme başarısız oldu: ${problem}`,
 
@@ -485,33 +446,19 @@ export default {
     seed: 'Tohum',
     spawn: 'Doğma noktası',
     folder: 'Klasör',
-    minecraft: (version) => `Minecraft ${version}`,
     difficulty: { peaceful: 'Barışçıl', easy: 'Kolay', normal: 'Normal', hard: 'Zor' },
     locked: 'kilitli',
     hardcore: 'Hardcore',
-    lastPlayed: (ago) => `Son oynanma ${ago}`,
-    onDisk: (size) => `Diskte ${size}`,
     measuring: 'Boyut ölçülüyor',
     noWorld: (folder) => `Henüz ${folder} adlı bir dünya klasörü yok. Sunucu onu bir sonraki başlatmada oluşturur.`,
     noLevel: (folder) => `${folder} dünya klasöründe okunabilir bir level.dat yok.`,
-    noCurrent: 'Karşılaştırılacak geçerli bir dünya yok.',
-    checkSpawn: 'Doğma noktası çevresindeki biyomları denetle',
 
     // Backups, by the world they hold.
-    thisWorld: 'Bu dünyanın yedekleri',
-    thisEmpty: 'Bu dünyanın henüz yedeği yok.',
-    otherWorlds: 'Diğer yedekler',
-    otherEmpty: 'Başka dünyaların yedeği yok.',
-    readingNote: 'Etiketsiz yedeklerin içindeki dünya okunuyor. Her biri okununca kendi listesine geçer.',
     columns: { made: 'Oluşturulma', world: 'Dünya', by: 'Oluşturan', size: 'Boyut', rule: 'Kural', value: 'Değer' },
     by: { dashboard: 'Panel', updater: 'Güncelleyici' },
-    kept: 'saklanıyor',
     keep: 'Sakla',
     unkeep: 'Saklamayı bırak',
-    keepHint: (setting) =>
-      `Panel kendi yedeklerini sayıya göre temizler (${setting}) ve saklananları atlar. Güncelleyicinin temizliği ve diğer araçlar bu işareti dikkate almaz.`,
     download: 'İndir',
-    fromOther: (name, seed) => `Başka bir dünyadan: ${name}, tohum ${seed}`,
     reasons: {
       seed: 'farklı tohum',
       id: 'aynı tohum, farklı dünya',
@@ -522,8 +469,7 @@ export default {
     noArchive: 'Bu güncelleme yedeğinde dünyanın kopyası yok',
     noWorldInside: 'İçinde dünya yok',
     unreadable: (problem) => `Okunamıyor: ${problem}`,
-    fields: { world: 'Dünya', version: 'Sürüm', lastPlayed: 'Son oynanma', folder: 'Yedekteki klasör', file: 'Dosya' },
-    keptLong: 'Saklanıyor, bu yüzden temizlikte silinmez',
+    fields: { version: 'Sürüm', lastPlayed: 'Son oynanma', file: 'Dosya' },
 
     // Restoring.
     restoreSteps:
@@ -532,25 +478,9 @@ export default {
     withSettings: 'server.properties, beyaz liste, operatörler, yasaklar ve EasyAuth hesapları da geri yüklensin',
     settingsWarning:
       'Bunlar geçerli olanların yerini alır: bu yedekten sonra eklenen, çıkarılan veya yasaklanan oyuncular o zamanki durumlarına döner.',
-    confirmLabel: (name) => `Onay için yazılacak yedek adı: ${name}`,
-    restoreButton: 'Geri yükle',
-    byHand: 'Elle geri yükleme',
-    byHandRoot: (folder, account) => `root olarak, ${folder} içinde. runuser, dosyaları sunucunun hesabı ${account} adına bırakır.`,
-    byHandUser: (folder) => `${folder} içinde, sunucuyu çalıştıran hesapla.`,
-    handStop: (command) => `Sunucu durdurulur: ${command}`,
-    handStopPlain: 'Sunucu durdurulur.',
-    handAside: (command) => `Geçerli dünya kenara alınır: ${command}`,
-    handExtract: (command) => `Dünya yedekten açılır: ${command}`,
-    handRename: (command) => `Ona dünya klasörünün adı verilir: ${command}`,
-    handStart: (command) => `Sunucu başlatılır ve dünya denetlenir: ${command}`,
-    handStartPlain: 'Sunucu başlatılır ve dünya denetlenir.',
-    handDelete: (folder) => `Ardından ${folder} silinir.`,
-    checksum: (file) => `Panelin her yedeğinin yanında bir ${file} dosyası bulunur.`,
-    checksumWindows: (command) => `İndirilen bir kopya ${command} ile karşılaştırılarak doğrulanabilir.`,
-    checksumUnix: (command) => `Doğrulamak için klasöründe ${command} çalıştırılır.`,
 
     // The job under way.
-    jobs: { restore: 'Geri yükleme', newWorld: 'Yeni dünya', check: 'Doğma noktası çevresindeki biyomlar' },
+    jobs: { restore: 'Geri yükleme', newWorld: 'Yeni dünya' },
     close: 'Kapat',
     stepStates: { doing: 'Sürüyor', done: 'Tamam', failed: 'Başarısız', skipped: 'Atlandı' },
     steps: {
@@ -567,41 +497,26 @@ export default {
       spawn: 'Doğma noktasını ayarlama',
       rules: 'Oyun kurallarını ayarlama',
       save: 'Dünyayı kaydetme',
-      identity: 'Yeni dünyayı okuma',
-      check: 'Doğma noktası çevresindeki biyomları denetleme',
       remove: 'Deneme dünyasını silme',
     },
     skipped: { noWorld: 'geçerli dünya yok' },
     setAside: (folder) => `önceki klasörün adı artık ${folder}`,
-    jobDone: { restore: 'Dünya geri yüklendi.', newWorld: 'Yeni dünya tutuldu.', check: 'Biyomlar denetlendi.' },
-    clean: 'Doğma noktasında ve çevresindeki dört noktada istenmeyen biyomların hiçbiri yok.',
-    notClean: 'Doğma noktasının yakınında istenmeyen biyomlar var.',
-    points: { spawn: 'Doğma noktası', northWest: 'Kuzeybatı', northEast: 'Kuzeydoğu', southWest: 'Güneybatı', southEast: 'Güneydoğu' },
-    noneFound: 'yok',
-    unknownTags: (tags) => `Oyunun tanımadığı, bu yüzden denetlenmeyenler: ${tags}`,
-    checked: (tags) => `execute if biome ile doğma noktasında ve 12 blok ötedeki dört köşede denetlenenler: ${tags}`,
-    trialWorld: (level, seed) => `Yeni dünya ${level}, ${seed} tohumuyla çalışıyor.`,
+    jobDone: { restore: 'Dünya geri yüklendi.', newWorld: 'Yeni dünya tutuldu.' },
     keepWorld: 'Bu dünyayı tut',
     tryAnother: 'Başka bir tohum dene',
     anotherSeed: 'Tohum, rastgele için boş',
     trialNote: 'Başka bir tohum bu deneme dünyasını silip yenisini oluşturur. Önceki dünya saklanan yedeğinde kalır.',
 
     // A new world.
-    newWorld: 'Yeni dünya',
     newWorldNote: (folder) =>
       `Sunucu durur, geçerli dünya yedeklenip o yedek saklanır ve klasörü tarihle birlikte ${folder}-before- adıyla kenara alınır. Ardından sunucu yeni dünyayla başlar.`,
-    seedLabel: 'Tohum',
     seedHint: 'Değiştirilmezse geçerli tohum. Rastgele için boş.',
     levelName: 'Seviye adı (dünya klasörü)',
     keepSpawn: (position) => `Doğma noktası ${position} konumunda kalsın`,
-    rulesLabel: 'Oyun kuralları',
-    unwanted: 'Doğma noktası çevresinde istenmeyenler',
-    unwantedHint: 'Biyomlar veya biyom etiketleri, boşlukla ayrılmış.',
     makeWorld: 'Yeni dünyayı oluştur',
     confirmNew: 'Geçerli dünya değiştirilsin mi?',
 
     // Pregeneration with Chunky.
-    pregen: 'Ön oluşturma',
     noChunky: "Chunky sunucunun mods klasöründe değil ve ön oluşturma için gerekli.",
     pregenStopped: 'Ön oluşturma sunucu çalışırken yürür.',
     pregenEmpty: 'Geçerli sunucu günlüğünde ön oluşturma yok.',
@@ -611,10 +526,6 @@ export default {
     pregenCenter:
       "Dünya boyutunda doğma noktası, diğer boyutlarda 0, 0 çevresinde bir kare. İlerleme, sunucu günlüğündeki Chunky satırlarından gelir.",
     task: { running: 'Çalışıyor', paused: 'Duraklatıldı', stopped: 'Durdu', done: 'Bitti', cancelled: 'İptal edildi' },
-    chunks: (n) => `${num(n)} chunk`,
-    left: (duration) => `${duration} kaldı`,
-    rate: (rate) => `${rate} chunk/sn`,
-    took: (duration) => `${duration} sürdü`,
     pause: 'Duraklat',
     resume: 'Sürdür',
     cancelTask: 'Görevi iptal et',
@@ -622,25 +533,12 @@ export default {
       `${dimension} içindeki görev iptal edilsin mi? Oluşturulan chunk'lar kalır; görevin ilerlemesi silinir.`,
 
     // Game rules.
-    rules: 'Oyun kuralları',
     rulesEmpty: "level.dat içinde oyun kuralı yok.",
-    defaultIs: (value) => `varsayılan ${value}`,
   },
 
   health: {
     title: 'Durum',
-    keepingUp: (tps, ms) => `${tps} TPS, birim zaman başına ${ms}`,
-    withinBudget: '50 ms sınırının altında',
-    overBudget: '50 ms sınırının üstünde',
     noTicks: 'Birim zaman verisi yok: panel bu veriyi neoforge tps komutuyla okur, bunun için de RCON gerekir.',
-    stopped: 'Sunucu çalışmıyor. Aşağıdaki geçmiş, sunucunun çalıştığı zamana ait.',
-    memoryLine: (parts) => `Bellek: ${parts}`,
-    memoryServer: (used, heap) => (heap ? `sunucu ${used} (yığın sınırı: ${heap})` : `sunucu ${used}`),
-    memoryMachine: (free, total) => `bilgisayar ${free} boş, toplam ${total}`,
-    processorLine: (parts) => `İşlemci: ${parts}`,
-    cores: (n) => `${num(n)} çekirdek`,
-    cpuServer: (percent) => `sunucu ${percent}`,
-    cpuMachine: (percent) => `bilgisayar ${percent}`,
 
     dimensions: 'Boyutlara göre birim zaman süresi',
     dimensionsEmpty: 'Henüz birim zaman verisi yok. Panel, sunucu çalışırken bu veriyi dakikada bir okur.',
@@ -656,12 +554,9 @@ export default {
       source: 'Kaynak',
       warnings: 'Uyarılar',
       errors: 'Hatalar',
-      latest: 'En son',
     },
 
     day: 'Son 24 saat',
-    noLag: 'Son 24 saatte gecikme yok',
-    lagSummary: (times, seconds, when) => `Sunucu ${times} geri kaldı, en fazla ${seconds} sn; sonuncusu: ${when}`,
     tickChart: 'Birim zaman süresi, tüm boyutlar',
     tickChartOf: (name) => `Birim zaman süresi: ${name}`,
     since: (when) => `Kayıt başlangıcı: ${when}`,
@@ -691,17 +586,6 @@ export default {
     problemsSince: 'Son başlatmadan beri',
     problemsNone: 'Sunucu başladığından beri yok.',
 
-    pack: 'Paket',
-    installed: (name, version) => `${name} ${version}`,
-    unknownVersion: (name) => `${name}, sürüm bilinmiyor`,
-    minecraft: (version) => `Minecraft ${version}`,
-    neoforge: (version) => `NeoForge ${version}`,
-    available: (version, ago) => `${version} sürümü kullanılabilir${ago ? `, ${ago} yayımlandı` : ''}.`,
-    updateHow: (command) =>
-      `Sunucu ${command} komutuyla güncellenir; ardından oyuncular paketi CosmioCraft uygulamasında günceller.`,
-    notes: 'Sürüm notları',
-    upToDate: 'Güncel.',
-    checkFailed: (problem) => `Güncelleme kontrolü başarısız oldu: ${problem}`,
   },
 
   server: {
@@ -746,32 +630,20 @@ export default {
     certificate: 'Panel sertifikası',
     plainHttp: 'Panel düz HTTP ile çalışıyor (--http): kullanımda sertifika yok.',
     facts: {
-      inUse: 'Kullanımda',
-      names: 'Adlar',
       valid: 'Geçerlilik sonu',
       renewal: 'Yenileme',
-      authority: 'Sertifika yetkilisi',
-      fingerprint: 'SHA-256',
     },
-    byAuthority: 'Panelin kendi sertifika yetkilisi tarafından verildi',
     ownFile: (file) => `Sahibin sertifikası, dosya: ${file}`,
     ownPending: (file) => `Hazır bekleyen dosya, panelin bir sonraki başlatılmasında bu sertifikanın yerini alır: ${file}`,
     ownRenewal: 'Dosyayı hazırlayan kişiye ait; panel dosyayı başlarken okur.',
     renews: (when) => `Otomatik (sonraki: ${when}); bilgisayar yeni bir adres alınca daha erken`,
     renewFailed: (problem) => `Yeni sertifika oluşturulamadı: ${problem}`,
-    download: 'Sertifika yetkilisinin sertifikasını indir',
-    device:
-      "Bu dosya bir cihaza güvenilen kök sertifika olarak yüklendiğinde cihaz panele güvenir; iPhone ve iPad'de tam güven daha sonra Ayarlar, Genel, Hakkında, Sertifika Güven Ayarları altında açılır.",
-    hsts: 'Paneli daha önce açmış tarayıcılar bir yıl boyunca HTTPS kullanır (HSTS) ve güvenilmeyen bir sertifikayı devam etme seçeneği sunmadan reddeder.',
 
     history: 'Geçmişin başlangıcı',
-    historyAll: 'Sayfalar kaydedilen geçmişin tamamını gösteriyor.',
-    historyFrom: (when) => `Sayfalar geçmişi şu tarihten itibaren gösteriyor: ${when}`,
     startNow: 'Şimdi başlat',
     confirmNow: 'Şu andan önceki geçmiş gizlensin mi? Hiçbir dosya silinmez.',
     hide: 'Gizle',
     date: 'Başlangıç tarihi',
-    set: 'Ayarla',
     showAll: 'Tümünü göster',
     historyScope:
       'Sayfaların günlüklerden ve ölçümlerden okuduğu her şey için geçerlidir; Oyuncular sayfasındaki bağlantı denemeleri hariç. Hiçbir dosya silinmez: daha erken bir başlangıç eski geçmişi yeniden gösterir.',
@@ -784,6 +656,13 @@ export default {
     end: 'Kapat',
     endOthers: 'Diğerlerinin tümünü kapat',
     confirmEndOthers: (n) => `Diğer ${num(n)} oturum kapatılsın mı?`,
+    pack: 'Paket',
+    available: (version, ago) => `${version} sürümü kullanılabilir${ago ? `, ${ago} yayımlandı` : ''}.`,
+    updateHow: (command) =>
+      `Sunucu ${command} komutuyla güncellenir; ardından oyuncular paketi CosmioCraft uygulamasında günceller.`,
+    notes: 'Sürüm notları',
+    upToDate: 'Güncel.',
+    checkFailed: (problem) => `Güncelleme kontrolü başarısız oldu: ${problem}`,
   },
 
   // Errors from the dashboard, by their code. args holds the values named in each.
@@ -869,7 +748,6 @@ export default {
     'world.seed': 'Tohum, denetim karakteri olmadan en fazla 64 karakterdir.',
     'world.rule': (a) => `Bilinmeyen oyun kuralı: ${a.rule}`,
     'world.ruleValue': (a) => `${a.rule} için geçerli bir değer değil.`,
-    'world.biome': (a) => `Biyom veya biyom etiketi değil: ${a.biome}`,
     'world.noTrial': 'Yanıt bekleyen yeni bir dünya yok.',
     'world.notTrial': (a) => `${a.name} klasörü deneme dünyası değil, bu yüzden kalıyor.`,
     'world.stillUp': 'Sunucu durdurulduktan sonra hâlâ çalışıyordu.',

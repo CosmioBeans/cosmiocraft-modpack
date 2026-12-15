@@ -91,6 +91,11 @@ public final class ServerProperties {
         readAt = 0;
     }
 
+    /** Reads the file again at the next question: the game has just changed it. */
+    public void forget() {
+        readAt = 0;
+    }
+
     // ---- writing ------------------------------------------------------------------------------------------------
 
     /**

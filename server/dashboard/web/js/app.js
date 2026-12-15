@@ -1,8 +1,10 @@
 // The frame around every page: the server's name and state, the page list, the language, signing in and out, and
 // the live feed of log lines and logbook events.
 import { get, post, whenLoggedOut, LoggedOut } from './api.js';
-import { h, fill, sq, link, code, errorText, coalesce } from './ui.js';
+import { h, fill, sq, button, code, errorText, coalesce } from './ui.js';
+import { choice } from './pickers.js';
 import { t, loadTexts, chooseLanguage, LANGUAGES, NAMES, language } from './i18n.js';
+import { setClockLengths } from './format.js';
 import * as logbook from './pages/logbook.js';
 import * as players from './pages/players.js';
 import * as consolePage from './pages/console.js';
@@ -53,6 +55,7 @@ start();
 
 async function start() {
   await loadTexts();
+  setClockLengths();
   whenLoggedOut(() => showLogin());
   window.addEventListener('hashchange', () => route());
   let session;
@@ -116,9 +119,9 @@ async function showLogin(session) {
 }
 
 function languagePicker() {
-  const select = h('select', { class: 'input select', id: 'language', onchange: () => chooseLanguage(select.value) },
-    LANGUAGES.map((l) => h('option', { value: l, lang: l, selected: l === language }, NAMES[l])));
-  return h('div', { class: 'field language' }, h('label', { class: 'field-label', for: 'language' }, t.nav.language), select);
+  return h('div', { class: 'field language' },
+    h('label', { class: 'field-label', for: 'language' }, t.nav.language),
+    choice({ id: 'language', options: LANGUAGES.map((l) => ({ value: l, label: NAMES[l], lang: l })), value: language, onchange: chooseLanguage }));
 }
 
 // ---- the frame ------------------------------------------------------------------------------------------------
@@ -134,7 +137,7 @@ function showFrame(name) {
   nav = h('nav', { class: 'nav', 'aria-label': t.nav.label },
     PAGES.map((p) => h('a', { href: `#/${p.path}`, 'data-path': p.path }, h('span', { class: 'nav-mark', 'aria-hidden': 'true' }), t.nav[p.key])));
   main = h('main', { class: 'main', id: 'main' });
-  const signOut = link(t.nav.signOut, async () => {
+  const signOut = button(t.nav.signOut, async () => {
     try {
       await post('logout');
     } catch {
@@ -169,6 +172,8 @@ async function refreshState() {
   try {
     const s = await get('state');
     ctx.state = s;
+    // On its way up or down: the next answer soon, instead of at the timer's next turn.
+    if (s.state === 'starting' || s.state === 'stopping') stateLater();
     document.title = s.name;
     sideName.textContent = s.name;
     const state = s.server.state;

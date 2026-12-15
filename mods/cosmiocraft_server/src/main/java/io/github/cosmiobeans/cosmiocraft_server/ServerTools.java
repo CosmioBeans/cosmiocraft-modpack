@@ -19,6 +19,7 @@ import io.github.cosmiobeans.cosmiocraft_server.net.StatusField;
 import io.github.cosmiobeans.cosmiocraft_server.world.CommonWorks;
 import io.github.cosmiobeans.cosmiocraft_server.world.Milestones;
 import io.github.cosmiobeans.cosmiocraft_server.world.Pregen;
+import io.github.cosmiobeans.cosmiocraft_server.world.RulesFile;
 import io.github.cosmiobeans.cosmiocraft_server.world.WorldCertificate;
 import java.io.IOException;
 import java.nio.file.DirectoryStream;
@@ -75,6 +76,7 @@ public final class ServerTools {
     public final CommonWorks works;
     public final Health health;
     public final Pregen pregen;
+    private final RulesFile rules;
     public final DashboardLink dashboard;
     private final EventLog eventLog;
     private final String modVersion;
@@ -105,6 +107,7 @@ public final class ServerTools {
         this.works = new CommonWorks(this);
         this.health = new Health(this);
         this.pregen = new Pregen(this);
+        this.rules = new RulesFile(this);
         this.dashboard = new DashboardLink(paths, writer, task -> {
             MinecraftServer current = server;
             if (current != null) {
@@ -145,6 +148,8 @@ public final class ServerTools {
                 tools.onStopping(event)));
         NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> safely("the run stop", () ->
                 tools.onStopped(event)));
+        NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> safely("the last commands", () ->
+                runLastCommands(event.getServer())));
         NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post event) -> safely("the periodic update", () ->
                 tools.onTick(event)));
         NeoForge.EVENT_BUS.addListener((LevelEvent.CreateSpawnPosition event) -> safely("the spawn setting", () ->
@@ -289,6 +294,7 @@ public final class ServerTools {
         lastSnapshot = Instant.EPOCH;
         newWorld = false;
         spawnFromConfig = false;
+        rules.reset();
         Path world = server.getWorldPath(LevelResource.ROOT).toAbsolutePath().normalize();
         // A startup read, before any player can join: the world's own records.
         milestones.load(ModPaths.worldRecords(world));
@@ -336,6 +342,16 @@ public final class ServerTools {
         stopping = true;
         // The last snapshot is taken while the dimensions still exist; it is written once the server has stopped.
         finalState = snapshot(event.getServer(), Instant.now());
+    }
+
+    /**
+     * Runs what was handed to the server after its last tick. An RCON command that arrives just then waits for the
+     * server thread, and the server thread waits for RCON to end once this event is over: the game never exits
+     * (vanilla 1.21.1). The world is saved and closed by now, and no more can arrive: from here on the server runs what
+     * it is handed at once, on the thread that hands it over.
+     */
+    private static void runLastCommands(MinecraftServer server) {
+        server.managedBlock(() -> server.getPendingTasksCount() == 0);
     }
 
     private void onStopped(ServerStoppedEvent event) {
@@ -422,6 +438,7 @@ public final class ServerTools {
             milestones.flush(false);
             works.flush(false);
             connections.flush(false);
+            rules.poll(current, now);
         }
         if (lastHeartbeat != null && Duration.between(lastHeartbeat, now).toSeconds() >= 60) {
             lastHeartbeat = now;

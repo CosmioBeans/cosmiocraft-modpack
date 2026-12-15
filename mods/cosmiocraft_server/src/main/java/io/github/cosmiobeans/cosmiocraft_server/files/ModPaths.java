@@ -16,6 +16,11 @@ public record ModPaths(Path server) {
         return folder().resolve("state.json");
     }
 
+    /** Every game rule with its value and its default. */
+    public Path rules() {
+        return folder().resolve("rules.json");
+    }
+
     public Path control() {
         return folder().resolve("control.json");
     }

@@ -259,6 +259,62 @@ code {
   overscroll-behavior: contain;
 }
 
+/* ---- values: each under its label, side by side; or in pairs, one under the other ---------------------------- */
+
+.values {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 32px;
+}
+
+.values dt,
+.pairs dt {
+  color: var(--text-3);
+  font-size: 14px;
+}
+
+.values dd {
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+
+.pairs {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 4px 20px;
+}
+
+.pairs > div {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+  align-items: baseline;
+}
+
+.pairs dd {
+  overflow-wrap: anywhere;
+}
+
+/* In a panel's head: label and value on one line, small. */
+.panel-count .values {
+  gap: 2px 18px;
+}
+
+.panel-count .values > div {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+}
+
+.panel-count .values dt {
+  font: 400 14px/1.4 var(--font-body);
+}
+
+.panel-count .values dd {
+  color: var(--text-2);
+  font: 500 14px/1.4 var(--font-mono);
+}
+
 /* ---- pages ---------------------------------------------------------------------------------------------------- */
 
 /* A page takes the width of the window; on very wide screens it stops at 1760px and is centered. */
@@ -295,28 +351,12 @@ code {
   font-variant-ligatures: none;
 }
 
-.page-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 24px;
-  color: var(--text-2);
-  font-size: 15px;
-}
-
 .page-meta:empty {
   display: none;
 }
 
-.fact {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 8px;
-}
-
-.fact.strong {
-  color: var(--text);
-  font-weight: 600;
+.page-meta > * + * {
+  margin-top: 8px;
 }
 
 .page-status:empty {
@@ -333,11 +373,6 @@ code {
   grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
   align-items: start;
   gap: 20px;
-}
-
-.split.even {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: stretch;
 }
 
 /* Two columns sharing the height of a page that fits the window: in each, the growing panel takes what is left. */
@@ -367,14 +402,14 @@ code {
   }
 }
 
-/* The Server page: two even columns; only the sessions list scrolls. */
+/* The Server page: two even columns in each view; the server list and the sessions scroll when the window is short. */
 @media (min-width: 981px) {
   .server-page .columns {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .server-page .column > .panel.grow {
-    min-height: 136px;
+    min-height: 200px;
   }
 }
 
@@ -423,6 +458,30 @@ code {
   white-space: nowrap;
 }
 
+/* A link to a page or a file that looks like the buttons beside it. */
+a.button {
+  text-decoration: none;
+}
+
+/* Table rows, lists and panel heads: a smaller button. */
+.button.compact {
+  --edge: 2px;
+  min-height: 30px;
+  padding-inline: 11px;
+  font-size: 14px;
+}
+
+/* A finger needs more room than a pointer. */
+@media (pointer: coarse) {
+  .button.compact {
+    min-height: 36px;
+  }
+}
+
+.button[aria-expanded='true'] {
+  background: var(--face-hover);
+}
+
 /* A marker in a line of text sits one pixel up, level with the middle of the lowercase letters. */
 .marker {
   transform: translateY(-1px);
@@ -446,11 +505,247 @@ code {
   font-size: 15px;
 }
 
-.select {
+/* A number of a few digits. */
+.input.number {
+  width: 7rem;
   min-height: 36px;
-  padding: 0 10px;
+  padding-inline: 10px;
   font-size: 15px;
+}
+
+/* The browser's arrows on a number field: the keyboard's arrow keys do the same. */
+.input[type='number'] {
+  appearance: textfield;
+}
+
+.input[type='number']::-webkit-inner-spin-button,
+.input[type='number']::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+
+.input:disabled {
+  border-color: var(--line-strong);
+  color: var(--text-3);
+  cursor: not-allowed;
+}
+
+.input[type='search']::-webkit-search-cancel-button {
+  appearance: none;
+}
+
+/* The list and the calendar (pickers.js): a field that opens a popup over the page. */
+.picker-box {
+  min-width: 0;
+}
+
+.input.picker {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 36px;
+  padding: 0 12px;
+  font-size: 15px;
+  text-align: left;
   cursor: pointer;
+}
+
+.input.picker:hover:not(:disabled) {
+  border-color: var(--text-3);
+}
+
+.input.picker:disabled {
+  cursor: not-allowed;
+}
+
+.picker-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.picker-caret {
+  flex: none;
+  width: 0;
+  height: 0;
+  border-top: 6px solid var(--text-3);
+  border-inline: 4px solid transparent;
+}
+
+.popup {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--panel-head);
+  box-shadow: 0 6px 18px rgb(0 0 0 / 45%);
+  color: var(--text);
+}
+
+.option {
+  padding: 8px 12px;
+  font-size: 15px;
+  line-height: 1.3;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.option:hover,
+.option.active {
+  background: var(--button-hover);
+}
+
+.option[aria-selected='true'] {
+  font-weight: 700;
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.popup.calendar:popover-open {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 0 12px;
+  padding: 12px;
+}
+
+.calendar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+
+.calendar-month {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.calendar-month::first-letter {
+  text-transform: uppercase;
+}
+
+.calendar-days {
+  border-collapse: collapse;
+}
+
+.calendar-days th {
+  padding: 4px 0;
+  color: var(--text-3);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.calendar-days td {
+  padding: 0;
+}
+
+.calendar-day {
+  width: 38px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--text);
+  font: 500 14px/1 var(--font-mono);
+  cursor: pointer;
+}
+
+.calendar-day:hover:not(:disabled) {
+  background: var(--button-hover);
+}
+
+.calendar-day:disabled {
+  color: var(--disabled);
+  cursor: not-allowed;
+}
+
+.calendar-day[aria-current='date'] {
+  box-shadow: inset 0 0 0 1px var(--text-3);
+}
+
+[aria-selected='true'] > .calendar-day {
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 700;
+}
+
+.calendar-time {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 6px;
+}
+
+.calendar-column {
+  position: relative;
+  height: 260px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--line);
+  background: var(--field);
+}
+
+.calendar-column .option {
+  padding: 6px 14px;
+  font: 500 14px/1.3 var(--font-mono);
+  text-align: right;
+}
+
+.calendar-foot {
+  grid-column: 1 / -1;
+  margin-top: 12px;
+}
+
+/* A line of fields with their button, at the top of a panel or in it. */
+.panel-bar {
+  padding: 14px 16px 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.bar-fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 16px;
+}
+
+.bar-fields .field {
+  gap: 5px;
+}
+
+.bar-fields .field-label {
+  color: var(--text-2);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.bar-fields .picker-box {
+  min-width: 9rem;
+}
+
+.bar-fields .field.wide .picker-box {
+  min-width: 14rem;
+}
+
+.panel-bar .confirm,
+.bar-fields + .form-result .message {
+  margin-top: 12px;
+}
+
+.form-result:empty {
+  display: none;
+}
+
+/* A marker and the one sentence that says how something stands. */
+.state-line {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
 }
 
 .choice {
@@ -479,9 +774,10 @@ code {
   height: 16px;
 }
 
-/* A row of exclusive options that look like one control: the console's filters. */
+/* A row of exclusive options that look like one control: a page's views, the console's filters. */
 .segments {
   display: inline-flex;
+  flex-wrap: wrap;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius);
 }
@@ -574,6 +870,15 @@ code {
   font-size: 15px;
 }
 
+.need > .values {
+  gap: 6px 24px;
+  margin-top: 6px;
+}
+
+.need > .values dd {
+  font-size: 15px;
+}
+
 .need .actions,
 .need .confirm {
   margin-top: 10px;
@@ -586,8 +891,7 @@ code {
   gap: 2px 12px;
 }
 
-.online .who,
-.former .who {
+.online .who {
   font-weight: 600;
   overflow-wrap: anywhere;
 }
@@ -624,7 +928,8 @@ code {
 
 .entries li {
   display: grid;
-  grid-template-columns: 5.4rem 8px minmax(0, 1fr);
+  /* The time is in the 13 px mono font: 0.62 of its size a character. */
+  grid-template-columns: calc(var(--clock, 8) * 8.1px + 6px) 8px minmax(0, 1fr);
   align-items: baseline;
   gap: 12px;
   padding: 3px 16px;
@@ -696,7 +1001,7 @@ code {
 }
 
 .table th.num {
-  font: 600 14px var(--font-body);
+  font: 600 14px/1.5 var(--font-body);
 }
 
 .table .num.over {
@@ -713,19 +1018,33 @@ code {
   overflow-wrap: break-word;
 }
 
-/* An address breaks only where the page allows it (after an IPv6 colon), never inside a number. */
-.table .address {
+/* An address or an id breaks only where the page allows it (after a colon), never inside a number or a word. */
+.table .address,
+.table .id {
   overflow-wrap: normal;
 }
 
-/* A cell that takes the width the other columns leave and cuts its text there (the full text is its title), so the
+.table .date {
+  white-space: nowrap;
+}
+
+/* A name with a line of text under it, cut to the width the other columns leave (the full text is its title), so the
    table never scrolls sideways in a narrow panel. */
-.table .clip {
+.table .source {
   width: 100%;
   max-width: 0;
+}
+
+.source > span {
+  display: block;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.source .last {
+  color: var(--text-2);
+  font-size: 14px;
 }
 
 .table tr.open td {
@@ -778,9 +1097,57 @@ code {
   border-bottom: 0;
 }
 
-/* A rule's value (true, false, a number) never breaks; the name beside it does. */
-.rule-value > .mono {
+/* A mod's id has no spaces to break at. */
+.records .name {
+  overflow-wrap: anywhere;
+}
+
+/* A date keeps to one line. */
+.table .when {
+  width: 1%;
   white-space: nowrap;
+}
+
+/* The buttons of a row, at its end. */
+.table .row-actions {
+  width: 1%;
+  white-space: nowrap;
+}
+
+.row-actions .actions {
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.row-actions .confirm {
+  white-space: normal;
+}
+
+/* Rows under a heading of their own. */
+.table .group th {
+  position: static;
+  padding-top: 18px;
+  border-bottom: 0;
+  background: none;
+  color: var(--text-2);
+  font-weight: 700;
+}
+
+/* What opens under a row: a form with its question. */
+.row-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 8px;
+}
+
+.row-form > p {
+  max-width: 88ch;
+}
+
+.row-form .message {
+  margin-top: 0;
 }
 
 .tag {
@@ -815,6 +1182,11 @@ code {
   margin-top: 12px;
 }
 
+.panel-tools .form-result .message {
+  margin: 0;
+  font-size: 15px;
+}
+
 .player-detail {
   display: flex;
   flex-direction: column;
@@ -822,41 +1194,28 @@ code {
   padding-left: 14px;
 }
 
-.stats {
+/* The open row of a player: the values in columns over the row's width, then the actions. */
+.player-detail .values {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
+}
+
+.player-detail .values > .wide {
+  grid-column: span 2;
+}
+
+.detail-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 32px;
+  gap: 10px 24px;
 }
 
-.stats dt {
-  color: var(--text-3);
-  font-size: 13px;
-}
-
-.stats dd {
-  font-size: 15px;
+.actions.apart {
+  margin-left: auto;
 }
 
 .player-detail .message {
   margin-top: 0;
-}
-
-/* Former players sit in the narrow column: the name and its action on one line, the last visit under the name. */
-.former > li {
-  display: grid;
-  grid-template-columns: 8px minmax(0, 1fr) auto;
-  align-items: baseline;
-  gap: 4px 12px;
-}
-
-.former > li > .quiet {
-  grid-row: 2;
-  grid-column: 2;
-}
-
-.former > li > .row-action {
-  grid-row: 1;
-  grid-column: 3;
 }
 
 .row-action {
@@ -867,24 +1226,6 @@ code {
   display: flex;
   flex-direction: column;
   gap: 4px;
-}
-
-/* The server's records: what was done first, by whom (right), and when (below). */
-.records > li {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: baseline;
-  gap: 2px 16px;
-}
-
-.records .who {
-  font-weight: 600;
-  overflow-wrap: anywhere;
-  text-align: right;
-}
-
-.records > li > .quiet {
-  grid-column: 1 / -1;
 }
 
 /* The server mod's lag by dimension on Health: when, where, how long. */
@@ -1100,8 +1441,16 @@ details[open] summary {
 }
 
 /* An attempt from an address its name never joined from. */
-.entries .flagged .text {
-  color: var(--warn);
+/* One attempt: the name, the address, what became of it, and whether the address is new for the name. */
+.attempt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 12px;
+}
+
+.attempt .strong {
+  font-weight: 600;
 }
 
 .bans > li {
@@ -1128,10 +1477,14 @@ details[open] summary {
   font-weight: 500;
 }
 
-.bans > li > .quiet {
+.bans > li > .values {
   grid-row: 2;
   grid-column: 2 / 4;
-  font-size: 14px;
+  gap: 4px 24px;
+}
+
+.bans > li > .values dd {
+  font-size: 15px;
 }
 
 .bans > li > .row-action {
@@ -1170,7 +1523,7 @@ details[open] summary {
 
 .log-line {
   display: grid;
-  grid-template-columns: 6.6rem 8px 9.5rem minmax(0, 1fr);
+  grid-template-columns: calc(var(--clock-seconds, 11) * 1ch + 4px) 8px 9.5rem minmax(0, 1fr);
   align-items: baseline;
   gap: 10px;
   padding: 0 16px;
@@ -1323,103 +1676,46 @@ details[open] summary {
 
 /* ---- world ---------------------------------------------------------------------------------------------------- */
 
-/* The world's facts: its name large, then seed and spawn, then the rest smaller and quieter. A list, not a box. */
+/* The world's facts in three groups, side by side while there is room. */
 .world-facts {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+  gap: 20px 40px;
 }
 
-.world-name {
-  font: 600 24px/1.2 var(--font-display);
-  font-variant-ligatures: none;
-  overflow-wrap: anywhere;
-}
-
-.world-key,
-.world-more,
-.world-dims {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 24px;
-}
-
-.world-key .mono {
+.facts-title {
+  margin-bottom: 8px;
   font-size: 15px;
+  font-weight: 700;
 }
 
-.world-more {
-  color: var(--text-2);
-  font-size: 15px;
+/* One view over the whole width, under the job under way. */
+.world-columns {
+  grid-template-columns: minmax(0, 1fr);
 }
 
-.world-dims {
-  color: var(--text-3);
+/* Room for the sizes, which arrive after the rest: the view under them stays where it is. */
+@media (min-width: 981px) {
+  .world-facts {
+    min-height: 9.4rem;
+  }
+}
+
+.world-page > .panel {
+  flex-shrink: 0;
+}
+
+.panel-foot .pairs {
   font-size: 14px;
 }
 
-.world-dims .mono {
+.panel-foot .mono {
   font-size: 13px;
-}
-
-.warn-text {
-  color: var(--warn);
-}
-
-.backups .row-toggle {
-  font-weight: 400;
-}
-
-.backup-detail .restore {
-  padding: 16px;
-  border-top: 1px solid var(--row-line);
-}
-
-.restore {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  max-width: 76ch;
-}
-
-.restore .input.small {
-  width: 18rem;
-}
-
-.restore .actions .mono {
-  font-size: 13px;
-}
-
-.by-hand summary {
-  color: var(--link);
-  cursor: pointer;
-}
-
-.by-hand > * + * {
-  margin-top: 10px;
-}
-
-.steps {
-  max-width: 80ch;
-  padding-left: 1.4em;
-  color: var(--text-2);
-  list-style: decimal;
-}
-
-.steps li + li {
-  margin-top: 8px;
-}
-
-.steps li::marker {
-  color: var(--text-3);
-  font: 500 14px var(--font-mono);
 }
 
 .job-steps {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+  columns: 17rem;
+  column-gap: 32px;
   padding: 0;
   list-style: none;
 }
@@ -1428,24 +1724,24 @@ details[open] summary {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 4px 10px;
+  gap: 2px 10px;
+  padding-block: 3px;
+  break-inside: avoid;
 }
 
-.spawn-check {
-  margin-top: 14px;
+.step-detail {
+  flex-basis: 100%;
+  padding-left: 18px;
+  color: var(--text-3);
+  font-size: 14px;
 }
 
-.check-points {
-  display: grid;
-  grid-template-columns: auto auto minmax(0, 1fr);
-  gap: 4px 16px;
-  margin-top: 8px;
-  padding: 0;
-  list-style: none;
+.step-detail .mono {
+  font-size: 13px;
 }
 
-.check-points li {
-  display: contents;
+.job-done {
+  margin-bottom: 10px;
 }
 
 .trial {
@@ -1457,11 +1753,52 @@ details[open] summary {
   border-top: 1px solid var(--row-line);
 }
 
+/* A new world: its name and seed, then the rules, then what happens and the button. */
 .new-world {
+  display: grid;
+  grid-template-columns: minmax(16rem, 28rem) minmax(0, 1fr);
+  gap: 24px 48px;
+}
+
+.new-fields {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  max-width: 60ch;
+}
+
+.new-fields .hint {
+  margin-top: 0;
+}
+
+.new-go {
+  display: flex;
+  flex-direction: column;
+  grid-column: 1 / -1;
+  gap: 12px;
+  max-width: 88ch;
+}
+
+.new-world legend {
+  margin-bottom: 8px;
+}
+
+@media (max-width: 980px) {
+  .new-world {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.rule-value .choice {
+  min-width: 5rem;
+}
+
+.rules td {
+  padding-block: 5px;
+  vertical-align: middle;
+}
+
+.rules .input.number {
+  min-height: 32px;
 }
 
 .rule-grid {
@@ -1475,69 +1812,13 @@ details[open] summary {
   font-size: 14px;
 }
 
-/* Number rules have long names: each takes a whole row. */
+/* Number rules have long names: each takes a line of its own, under the others. */
 .rule-number {
-  grid-column: 1 / -1;
-  display: inline-flex;
+  display: flex;
+  margin-top: 6px;
   align-items: center;
   gap: 10px;
   min-height: 36px;
-}
-
-.rule-number .input.small {
-  width: 5.5rem;
-}
-
-.pregen-line {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 16px;
-}
-
-.pregen-dim {
-  min-width: 7rem;
-  font-weight: 600;
-}
-
-.pregen-facts {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 14px;
-  color: var(--text-2);
-}
-
-.pregen-state {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 8px;
-  color: var(--text);
-}
-
-.pregen-line .actions {
-  margin-left: auto;
-}
-
-.pregen-form {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 10px 14px;
-  padding: 12px 16px;
-  border-top: 1px solid var(--row-line);
-}
-
-.pregen-form .select {
-  min-width: 10rem;
-}
-
-.pregen-form .input.small {
-  width: 8rem;
-}
-
-.pregen-form + .form-result .message {
-  margin: 0 16px 12px;
 }
 
 .strong-value {
@@ -1669,37 +1950,6 @@ details[open] summary {
   display: block;
 }
 
-.hours {
-  padding: 10px 16px 14px;
-  border-top: 1px solid var(--row-line);
-}
-
-.hours-body {
-  max-height: 320px;
-  overflow: auto;
-  border: 1px solid var(--row-line);
-}
-
-.facts > div {
-  display: grid;
-  grid-template-columns: 8.5rem minmax(0, 1fr);
-  gap: 4px 16px;
-  padding: 11px 16px;
-  border-top: 1px solid var(--row-line);
-}
-
-.facts > div:first-child {
-  border-top: 0;
-}
-
-.facts dt {
-  color: var(--text-3);
-}
-
-.facts .line {
-  display: block;
-}
-
 .crashes > li {
   display: flex;
   flex-direction: column;
@@ -1730,33 +1980,11 @@ details[open] summary {
   white-space: pre-wrap;
 }
 
-.pack-facts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 20px;
-  font-weight: 600;
-}
-
-.pack-update {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  margin-top: 12px;
-}
-
-.pack-update + .quiet {
-  margin-top: 4px;
-}
-
 .panel .notes {
   max-height: 16rem;
   overflow: auto;
   color: var(--text-2);
   white-space: pre-line;
-}
-
-#root .pack details {
-  margin-top: 12px;
 }
 
 /* A heading in a panel's body, over one of its tables; flat: in a padded body. */
@@ -1873,54 +2101,12 @@ details[open] summary {
   outline-offset: 2px;
 }
 
-.history-form {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 14px 24px;
-  margin-top: 14px;
-}
-
-.history-date {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-}
-
-.history-date .field-label {
-  color: var(--text-2);
-  font-weight: 600;
-}
-
-.history-date .input.small {
-  width: 11rem;
-}
-
-/* The planned restart: the field takes a date and a time. */
-.history-date .input.small.when {
-  width: 15rem;
-}
-
-.plan-now {
-  justify-content: space-between;
-  margin-top: 0;
-}
-
-.plan-flag {
+.server-page .panel-body > * + * {
   margin-top: 12px;
 }
 
-.cert-notes {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 12px 16px 16px;
-  border-top: 1px solid var(--row-line);
-}
-
-.cert-notes p {
-  max-width: 76ch;
+.server-page .panel-body > .table {
+  margin-top: 0;
 }
 
 /* Minecraft's own text colors and styles, for the server-list preview: what players will see. */
@@ -2020,7 +2206,6 @@ details[open] summary {
 
 @media (max-width: 980px) {
   .split,
-  .split.even,
   .columns {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -2053,7 +2238,7 @@ details[open] summary {
   }
 
   /* The server list is a form: in one column it ends with its button instead of scrolling inside the page. */
-  .server-page .column:first-child > .panel.grow .panel-body {
+  .game-view .panel.grow .panel-body {
     max-height: none;
   }
 }
@@ -2097,7 +2282,41 @@ details[open] summary {
     box-shadow: inset 0 -3px 0 var(--accent);
   }
 
+  /* The language and Sign out sit at the band's right, beside the server's name. */
+  .side {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 16px;
+  }
+
+  .side-name,
+  .side-state {
+    grid-column: 1;
+  }
+
+  .side-state {
+    margin-top: 2px;
+  }
+
+  .nav {
+    grid-column: 1 / -1;
+  }
+
   .side-foot {
+    flex-direction: row;
+    grid-row: 1 / 3;
+    grid-column: 2;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+  }
+
+  .side-foot .language {
+    align-self: center;
+  }
+
+  .side-foot .field-label {
     display: none;
   }
 
@@ -2133,17 +2352,82 @@ details[open] summary {
     grid-column: 2;
   }
 
-  .facts > div {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
   .hide-small {
     display: none;
+  }
+
+  /* A table with buttons in its rows: each row becomes a block, its values with their labels, the buttons under them. */
+  .stack thead {
+    display: none;
+  }
+
+  .stack,
+  .stack tbody {
+    display: block;
+  }
+
+  .stack tr {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 20px;
+    padding: 12px 16px;
+    border-top: 1px solid var(--row-line);
+  }
+
+  .stack tbody > tr:first-child {
+    border-top: 0;
+  }
+
+  .stack td,
+  .stack td:first-child,
+  .stack .detail-row td {
+    padding: 0;
+    border: 0;
+    background: none;
+    text-align: left;
+  }
+
+  .stack .name,
+  .stack .row-actions,
+  .stack .detail-row td {
+    flex-basis: 100%;
+    width: auto;
+  }
+
+  .stack [data-label]::before {
+    content: attr(data-label) ' ';
+    color: var(--text-3);
+    font: 400 14px/1.5 var(--font-body);
+  }
+
+  .stack .row-actions .actions {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    margin-top: 6px;
+  }
+
+  .stack tr.open,
+  .stack .detail-row {
+    background: var(--row-hover);
+  }
+
+  .stack .detail-row {
+    border-top: 0;
+    padding-top: 0;
   }
 }
 
 /* Phone widths: tables keep their columns with less space between them. */
 @media (max-width: 480px) {
+  /* Views that wrap onto a second line fill their frame. */
+  .segments {
+    display: flex;
+  }
+
+  .segment {
+    flex: 1 1 auto;
+  }
+
   .table th,
   .table td {
     padding-right: 10px;

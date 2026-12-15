@@ -70,6 +70,7 @@ export default {
     attempts: (n) => `${num(n)} 回試行`,
     players: (n) => `プレイヤー ${num(n)} 人`,
     list,
+    set: '設定',
   },
 
   dimensions: {
@@ -115,11 +116,7 @@ export default {
 
   logbook: {
     title: '日誌',
-    upSince: (when) => `${when} から稼働中`,
-    downSince: (when) => `${when} から停止`,
-    slots: (count, max) => `オンライン ${num(count)}/${num(max)} 人`,
     backingUp: 'バックアップ中',
-    nextBackup: (when) => `次回のバックアップ：${when}`,
 
     needs: '要対応',
     needsNone: '対応が必要な項目はありません。',
@@ -142,7 +139,6 @@ export default {
       verify: (name) => `アカウント未検証のクライアントが名前 ${name} を使用`,
       other: (name) => `名前 ${name} を使用したクライアントの接続を拒否`,
     },
-    from: (addresses) => `接続元：${addresses}`,
     address: (address, notes) => (notes.length ? `${address}（${notes.join('、')}）` : address),
     joinedFrom: 'この名前で参加したことのあるアドレス',
     neoforgeDetail:
@@ -153,19 +149,9 @@ export default {
     verifyDetail:
       'Mojang のセッションサーバーがアカウントを検証できませんでした。セッションサーバーが利用できないか、オフラインのプレイヤーが Microsoft アカウントと同じ名前を使用しています。このようなプレイヤーは、オフラインプレイヤーとして追加できます。',
     addToWhitelist: (name) => `${name} をホワイトリストに追加`,
-    attemptFrom: (address) => `最後の試行の接続元：${address}。`,
-    attemptNoAddress: 'この試行の接続元アドレスはログにありません。',
     offlineWarning: 'ホワイトリストのオフラインの名前は、最初に EasyAuth で登録した人のものになります。',
     // A name's account type on this server, from the UUID the game's lists hold for it.
-    profileLine: {
-      microsoft: 'このサーバーでは Microsoft アカウント。',
-      none: 'このサーバーではオフラインアカウント。',
-      unknown: 'このサーバーでは種類不明のアカウント。',
-      missing: 'このサーバーにアカウントなし。',
-    },
     newAddress: (name) => `${name} として、この名前では初めてのアドレスからログイン試行`,
-    newAddressJoins: (n) => `${num(n)} 件の接続がゲームに参加しました。`,
-    newAddressRefused: (reasons) => `拒否の理由：${reasons}。`,
     unban: 'アクセス禁止を解除',
     down: 'サーバーが予期せず停止',
     downDetail: '主な原因はクラッシュまたは停電です。最後のログ行は「コンソール」ページにあります。',
@@ -184,8 +170,6 @@ export default {
     backUpNow: '今すぐバックアップ',
     backupStarted: 'バックアップを開始しました。完了すると「ワールド」ページに表示されます。',
     update: (latest, installed) => `CosmioCraft ${latest} が利用可能（インストール済み：${installed}）`,
-    updateDetail: (command) =>
-      `${command} でサーバーをアップデートします。その後、プレイヤーは CosmioCraft アプリでアップデートします。変更点は「稼働状況」ページにあります。`,
     rcon: 'RCON が無効',
     rconDetail: (command) =>
       `コンソールとプレイヤー操作は RCON を使用します。サーバー上のサーバーフォルダーで ${command} を実行し、サーバーを再起動します。`,
@@ -264,7 +248,6 @@ export default {
       worldRestoreFailed: 'ワールドの復元に失敗しました。何も置き換えていません',
       worldStartFailed: 'ワールドの変更後にサーバーが起動しませんでした',
       newWorld: '新しいワールドを開始しました',
-      newWorldReady: '新しいワールドが起動し、確認が済みました',
       newWorldRetry: '新しいワールド：別のシード',
       newWorldKept: '新しいワールドを保持しました',
       newWorldFailed: '新しいワールドに失敗しました',
@@ -278,9 +261,6 @@ export default {
   players: {
     title: 'プレイヤー',
     views: { label: '表示', whitelist: 'ホワイトリスト', addresses: 'アドレス' },
-    onWhitelist: (n) => `ホワイトリスト：${num(n)} 人`,
-    whitelistOff: 'ホワイトリスト無効：アドレスを知っているプレイヤーは誰でも参加可能',
-    onlineNow: (n) => `オンライン：${num(n)} 人`,
     serverStopped: 'サーバー停止',
 
     add: 'ホワイトリストに追加',
@@ -363,7 +343,6 @@ export default {
       addresses: 'アドレス',
       attempts: '試行',
       bans: 'アクセス禁止',
-      span: (names, addresses) => `ログ内の名前 ${num(names)} 件、アドレス ${num(addresses)} 件`,
       showAll: 'すべて表示',
       showAttempts: '試行を表示',
       hint: '名前またはアドレスを選ぶと、もう一方のリストが絞り込まれます。',
@@ -388,16 +367,7 @@ export default {
         unknown: '種類不明のアカウント',
         missing: 'このサーバーにアカウントなし',
       },
-      about: (profile, isNew) => (isNew ? `${profile}、この名前では初めてのアドレス` : profile),
       // One attempt. address may be null: the log gives none for some refusals.
-      sentence: {
-        joined: (address, name, about) =>
-          `${address ? `${address} のクライアント` : 'クライアント'}が名前 ${name}（${about}）を使用し、ゲームに参加しました。`,
-        refused: (address, name, about, reason) =>
-          `${address ? `${address} のクライアント` : 'クライアント'}が名前 ${name}（${about}）を使用し、拒否されました：${reason}。`,
-        disconnected: (address, name, about) =>
-          `${address ? `${address} のクライアント` : 'クライアント'}が名前 ${name}（${about}）を使用し、ログイン中に接続が終了しました。`,
-      },
       facts: {
         profile: 'アカウント',
         attempts: '試行',
@@ -410,7 +380,6 @@ export default {
         last: '最終',
         joinedFrom: '参加元',
       },
-      timesFrom: (address, n) => `${address}（${num(n)} 回）`,
       noName: 'なし（Minecraft 以外の接続のみ）',
       ban: 'アドレスをアクセス禁止',
       confirmBan: (address, joined) =>
@@ -421,17 +390,13 @@ export default {
       bannedPlayers: 'プレイヤー',
       bannedAddresses: 'アドレス',
       bansEmpty: 'アクセス禁止はありません。',
-      banFacts: (created, source, until) =>
-        `${created ? `${created} にアクセス禁止` : 'アクセス禁止'}${source ? `（${source}）` : ''}、${until ? `${until} まで` : '期限なし'}`,
     },
 
     former: '以前のプレイヤー',
     formerHint: 'このサーバーでプレイしたことがあり、現在はホワイトリストにないプレイヤー。',
-    lastSeen: (ago) => `最終オンライン：${ago}`,
     addAgain: '再追加',
 
     quests: 'クエストの進行状況',
-    questsSize: (quests, chapters) => `${num(chapters)} チャプター、${num(quests)} クエスト`,
     questsShared: 'パーティー内で進行状況を共有します。',
     noQuestBook: 'このサーバーにはクエストブックがありません。',
     noQuests: '完了したクエストはまだありません。',
@@ -470,12 +435,8 @@ export default {
 
   world: {
     title: 'ワールド',
-    facts: 'ワールド',
     backUpNow: '今すぐバックアップ',
     backingUp: 'バックアップ中…',
-    schedule: (hours, keep) => `サーバーの実行中に ${num(hours)} 時間ごとにバックアップ、最新 ${num(keep)} 個を保持`,
-    next: (when) => `次回：${when}`,
-    scheduleOff: (setting, file) => `定期バックアップは無効です（${file} の ${setting}）。`,
     busy: 'バックアップ中です。サーバーは実行を続けます。コピーが完了するまで、セーブは一時停止します。',
     failed: (problem) => `前回のバックアップに失敗しました：${problem}`,
 
@@ -483,33 +444,19 @@ export default {
     seed: 'シード',
     spawn: 'スポーン地点',
     folder: 'フォルダー',
-    minecraft: (version) => `Minecraft ${version}`,
     difficulty: { peaceful: 'ピースフル', easy: 'イージー', normal: 'ノーマル', hard: 'ハード' },
     locked: 'ロック済み',
     hardcore: 'ハードコア',
-    lastPlayed: (ago) => `最終プレイ ${ago}`,
-    onDisk: (size) => `ディスク上 ${size}`,
     measuring: 'サイズを計測中',
     noWorld: (folder) => `${folder} という名前のワールドフォルダーはまだありません。サーバーは次回の起動時に作成します。`,
     noLevel: (folder) => `ワールドフォルダー ${folder} に読み取れる level.dat がありません。`,
-    noCurrent: '比較する現在のワールドがありません。',
-    checkSpawn: 'スポーン地点周辺のバイオームを確認',
 
     // Backups, by the world they hold.
-    thisWorld: 'このワールドのバックアップ',
-    thisEmpty: 'このワールドのバックアップはまだありません。',
-    otherWorlds: 'その他のバックアップ',
-    otherEmpty: '他のワールドのバックアップはありません。',
-    readingNote: 'ラベルのないバックアップ内のワールドを読み取り中です。読み取りが済んだものから該当する一覧に移ります。',
     columns: { made: '作成日時', world: 'ワールド', by: '作成元', size: 'サイズ', rule: 'ルール', value: '値' },
     by: { dashboard: 'ダッシュボード', updater: 'アップデーター' },
-    kept: '保持',
     keep: '保持する',
     unkeep: '保持をやめる',
-    keepHint: (setting) =>
-      `ダッシュボードは自身のバックアップを個数（${setting}）で整理し、保持対象は残します。アップデーターの整理や他のツールはこの印を考慮しません。`,
     download: 'ダウンロード',
-    fromOther: (name, seed) => `別のワールド：${name}、シード ${seed}`,
     reasons: {
       seed: 'シードが異なる',
       id: '同じシード、別のワールド',
@@ -520,8 +467,7 @@ export default {
     noArchive: 'このアップデートのバックアップにはワールドのコピーがありません',
     noWorldInside: 'ワールドが含まれていません',
     unreadable: (problem) => `読み取れません：${problem}`,
-    fields: { world: 'ワールド', version: 'バージョン', lastPlayed: '最終プレイ', folder: 'バックアップ内のフォルダー', file: 'ファイル' },
-    keptLong: '保持対象のため、整理されません',
+    fields: { version: 'バージョン', lastPlayed: '最終プレイ', file: 'ファイル' },
 
     // Restoring.
     restoreSteps:
@@ -530,25 +476,9 @@ export default {
     withSettings: 'server.properties、ホワイトリスト、管理者、アクセス禁止、EasyAuth のアカウントも復元する',
     settingsWarning:
       '現在のものが置き換わります。このバックアップ以降に追加・削除・アクセス禁止されたプレイヤーは、当時の状態に戻ります。',
-    confirmLabel: (name) => `確認のためにバックアップ名を入力：${name}`,
-    restoreButton: '復元',
-    byHand: '手動での復元',
-    byHandRoot: (folder, account) => `root として ${folder} で実行。runuser により、ファイルの所有者はサーバーのアカウント ${account} のままになります。`,
-    byHandUser: (folder) => `${folder} で、サーバーを実行しているアカウントとして実行。`,
-    handStop: (command) => `サーバーを停止：${command}`,
-    handStopPlain: 'サーバーを停止。',
-    handAside: (command) => `現在のワールドを退避：${command}`,
-    handExtract: (command) => `バックアップからワールドを展開：${command}`,
-    handRename: (command) => `ワールドのフォルダー名に変更：${command}`,
-    handStart: (command) => `サーバーを起動してワールドを確認：${command}`,
-    handStartPlain: 'サーバーを起動してワールドを確認。',
-    handDelete: (folder) => `その後、${folder} を削除。`,
-    checksum: (file) => `ダッシュボードの各バックアップと同じ場所に ${file} ファイルがあります。`,
-    checksumWindows: (command) => `ダウンロードしたコピーは ${command} と比較して検証できます。`,
-    checksumUnix: (command) => `検証するには、そのフォルダーで ${command} を実行。`,
 
     // The job under way.
-    jobs: { restore: '復元', newWorld: '新しいワールド', check: 'スポーン地点周辺のバイオーム' },
+    jobs: { restore: '復元', newWorld: '新しいワールド' },
     close: '閉じる',
     stepStates: { doing: '実行中', done: '完了', failed: '失敗', skipped: 'スキップ' },
     steps: {
@@ -565,41 +495,26 @@ export default {
       spawn: 'スポーン地点を設定',
       rules: 'ゲームルールを設定',
       save: 'ワールドをセーブ',
-      identity: '新しいワールドを読み取り',
-      check: 'スポーン地点周辺のバイオームを確認',
       remove: '試しのワールドを削除',
     },
     skipped: { noWorld: '現在のワールドなし' },
     setAside: (folder) => `元のフォルダーは ${folder} になりました`,
-    jobDone: { restore: 'ワールドを復元しました。', newWorld: '新しいワールドを保持しました。', check: 'バイオームを確認しました。' },
-    clean: 'スポーン地点とその周囲の 4 点に、不要なバイオームはありません。',
-    notClean: 'スポーン地点の近くに不要なバイオームがあります。',
-    points: { spawn: 'スポーン地点', northWest: '北西', northEast: '北東', southWest: '南西', southEast: '南東' },
-    noneFound: 'なし',
-    unknownTags: (tags) => `ゲームが認識しないため未確認：${tags}`,
-    checked: (tags) => `execute if biome で、スポーン地点と 12 ブロック離れた四隅を確認した対象：${tags}`,
-    trialWorld: (level, seed) => `新しいワールド ${level} がシード ${seed} で起動しています。`,
+    jobDone: { restore: 'ワールドを復元しました。', newWorld: '新しいワールドを保持しました。' },
     keepWorld: 'このワールドを保持',
     tryAnother: '別のシードを試す',
     anotherSeed: 'シード（空欄でランダム）',
     trialNote: '別のシードにすると、この試しのワールドを削除して新しく作成します。以前のワールドは保持されたバックアップに残ります。',
 
     // A new world.
-    newWorld: '新しいワールド',
     newWorldNote: (folder) =>
       `サーバーを停止し、現在のワールドをバックアップしてそのバックアップを保持し、フォルダーを ${folder}-before- と日付の名前で退避します。その後、新しいワールドでサーバーを起動します。`,
-    seedLabel: 'シード',
     seedHint: '変更しなければ現在のシード。空欄でランダム。',
     levelName: 'レベル名（ワールドのフォルダー）',
     keepSpawn: (position) => `スポーン地点を ${position} のままにする`,
-    rulesLabel: 'ゲームルール',
-    unwanted: 'スポーン地点周辺で不要なもの',
-    unwantedHint: 'バイオームまたはバイオームタグ、スペース区切り。',
     makeWorld: '新しいワールドを作成',
     confirmNew: '現在のワールドを置き換えますか？',
 
     // Pregeneration with Chunky.
-    pregen: '事前生成',
     noChunky: 'サーバーの mods フォルダーに Chunky がありません。事前生成には Chunky が必要です。',
     pregenStopped: '事前生成はサーバーの実行中に行われます。',
     pregenEmpty: '現在のサーバーログに事前生成はありません。',
@@ -609,10 +524,6 @@ export default {
     pregenCenter:
       'オーバーワールドではスポーン地点、他のディメンションでは 0, 0 を中心とする正方形。進行状況はサーバーログの Chunky の行から読み取ります。',
     task: { running: '実行中', paused: '一時停止中', stopped: '停止中', done: '完了', cancelled: '取り消し済み' },
-    chunks: (n) => `${num(n)} チャンク`,
-    left: (duration) => `残り ${duration}`,
-    rate: (rate) => `${rate} チャンク/秒`,
-    took: (duration) => `所要 ${duration}`,
     pause: '一時停止',
     resume: '再開',
     cancelTask: 'タスクを取り消す',
@@ -620,25 +531,12 @@ export default {
       `${dimension} のタスクを取り消しますか？生成済みのチャンクは残り、タスクの進行状況は破棄されます。`,
 
     // Game rules.
-    rules: 'ゲームルール',
     rulesEmpty: 'level.dat にゲームルールがありません。',
-    defaultIs: (value) => `既定値 ${value}`,
   },
 
   health: {
     title: '稼働状況',
-    keepingUp: (tps, ms) => `${tps} TPS、1 ティックあたり ${ms}`,
-    withinBudget: '50 ms の上限内',
-    overBudget: '50 ms の上限超過',
     noTicks: 'ティックのデータがありません：ダッシュボードは neoforge tps で読み取るため、RCON が必要です。',
-    stopped: 'サーバーは停止しています。以下の履歴は稼働中のものです。',
-    memoryLine: (parts) => `メモリ：${parts}`,
-    memoryServer: (used, heap) => (heap ? `サーバー ${used}（ヒープ上限 ${heap}）` : `サーバー ${used}`),
-    memoryMachine: (free, total) => `マシン ${total} 中 ${free} 空き`,
-    processorLine: (parts) => `プロセッサー：${parts}`,
-    cores: (n) => `${num(n)} コア`,
-    cpuServer: (percent) => `サーバー ${percent}`,
-    cpuMachine: (percent) => `マシン ${percent}`,
 
     dimensions: 'ディメンション別のティック時間',
     dimensionsEmpty: 'ティックのデータはまだありません。サーバーの実行中、ダッシュボードは 1 分ごとに読み取ります。',
@@ -654,12 +552,9 @@ export default {
       source: 'ソース',
       warnings: '警告',
       errors: 'エラー',
-      latest: '最新',
     },
 
     day: '過去 24 時間',
-    noLag: '過去 24 時間に処理遅延なし',
-    lagSummary: (times, seconds, when) => `処理遅延 ${times}、最大 ${seconds} 秒、最終 ${when}`,
     tickChart: 'ティック時間（すべてのディメンション）',
     tickChartOf: (name) => `ティック時間：${name}`,
     since: (when) => `記録開始：${when}`,
@@ -689,17 +584,6 @@ export default {
     problemsSince: '前回の起動以降',
     problemsNone: 'サーバーの起動以降、ありません。',
 
-    pack: 'Mod パック',
-    installed: (name, version) => `${name} ${version}`,
-    unknownVersion: (name) => `${name}（バージョン不明）`,
-    minecraft: (version) => `Minecraft ${version}`,
-    neoforge: (version) => `NeoForge ${version}`,
-    available: (version, ago) => `${version} が利用可能です${ago ? `（${ago}にリリース）` : ''}。`,
-    updateHow: (command) =>
-      `${command} でサーバーをアップデートします。その後、プレイヤーは CosmioCraft アプリでアップデートします。`,
-    notes: '変更点',
-    upToDate: '最新です。',
-    checkFailed: (problem) => `アップデートの確認に失敗しました：${problem}`,
   },
 
   server: {
@@ -744,32 +628,20 @@ export default {
     certificate: 'ダッシュボードの証明書',
     plainHttp: 'ダッシュボードは通常の HTTP（--http）で動作しています。証明書は使われていません。',
     facts: {
-      inUse: '使用中',
-      names: '名前',
       valid: '有効期限',
       renewal: '更新',
-      authority: '認証局',
-      fingerprint: 'SHA-256',
     },
-    byAuthority: 'ダッシュボード独自の認証局が発行',
     ownFile: (file) => `所有者の証明書（${file}）`,
     ownPending: (file) => `${file} が用意されており、ダッシュボードの次回の起動時にこの証明書と置き換わります。`,
     ownRenewal: 'ファイルの作成者が行います。ダッシュボードは起動時にファイルを読み取ります。',
     renews: (when) => `自動（次回：${when}）。マシンに新しいアドレスが付くと早まります`,
     renewFailed: (problem) => `新しい証明書の発行に失敗しました：${problem}`,
-    download: '認証局の証明書をダウンロード',
-    device:
-      'このファイルを信頼されたルート証明書としてデバイスにインストールすると、そのデバイスはダッシュボードを信頼します。iPhone と iPad では、その後「設定」、「一般」、「情報」、「証明書信頼設定」で完全な信頼をオンにします。',
-    hsts: 'ダッシュボードを開いたことのあるブラウザーは 1 年間 HTTPS のみを使い（HSTS）、信頼されていない証明書は続行の手段なしに拒否します。',
 
     history: '履歴の開始',
-    historyAll: '各ページに記録済みの履歴がすべて表示されます。',
-    historyFrom: (when) => `各ページに ${when} 以降の履歴が表示されます。`,
     startNow: '今から開始',
     confirmNow: '現在より前の履歴を非表示にしますか？ファイルは削除されません。',
     hide: '非表示にする',
     date: '開始日',
-    set: '設定',
     showAll: 'すべて表示',
     historyScope:
       '各ページがログと計測から読み取るすべてに適用されます。ただし「プレイヤー」の接続の試行は除きます。ファイルは削除されません。開始をさかのぼると古い履歴が再び表示されます。',
@@ -782,6 +654,13 @@ export default {
     end: '終了',
     endOthers: 'ほかをすべて終了',
     confirmEndOthers: (n) => `ほかの ${num(n)} 件のセッションを終了しますか？`,
+    pack: 'Mod パック',
+    available: (version, ago) => `${version} が利用可能です${ago ? `（${ago}にリリース）` : ''}。`,
+    updateHow: (command) =>
+      `${command} でサーバーをアップデートします。その後、プレイヤーは CosmioCraft アプリでアップデートします。`,
+    notes: '変更点',
+    upToDate: '最新です。',
+    checkFailed: (problem) => `アップデートの確認に失敗しました：${problem}`,
   },
 
   // Errors from the dashboard, by their code. args holds the values named in each.
@@ -868,7 +747,6 @@ export default {
     'world.seed': 'シードは制御文字を含まない 64 文字以内です。',
     'world.rule': (a) => `不明なゲームルール：${a.rule}`,
     'world.ruleValue': (a) => `${a.rule} の値ではありません。`,
-    'world.biome': (a) => `バイオームでもバイオームタグでもありません：${a.biome}`,
     'world.noTrial': '回答を待っている新しいワールドはありません。',
     'world.notTrial': (a) => `フォルダー ${a.name} は試しのワールドではないため、残します。`,
     'world.stillUp': '停止後もサーバーが実行中でした。',

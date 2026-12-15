@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- `rules.json` lists every game rule with its value and its default, those of mods included, for the dashboard's World
+  page (docs/server-files.md).
+- The server always exits when it stops. Before, an RCON command that arrived in the server's last moments (the
+  dashboard asks who is online every few seconds) kept a stopped server from ever exiting: the world was saved, but the
+  log repeated "attempting force stop!" until the process was killed. A fault of the game itself.
+
 ## 0.2.1
 
 - Every text is in all twelve languages. Before, the texts added in English and Spanish only (the commands' answers

@@ -20,16 +20,16 @@ import java.util.function.Supplier;
 import java.util.regex.Pattern;
 
 /**
- * The World page's long jobs, one at a time, each a list of steps the page shows as they happen: restoring a backup,
- * making a new world, and checking the biomes around the spawn point.
+ * The World page's long jobs, one at a time, each a list of steps the page shows as they happen: restoring a backup
+ * and making a new world.
  *
  * <p>A restore and a new world run only while no one is online and the updater isn't at work. Both stop the server
  * first and back the current world up (marked to keep) before anything is replaced. A restore unpacks the backup
  * into cosmiocraft/dashboard/restore/ first, so a damaged archive changes nothing; then the world folder is swapped,
  * and put back when anything goes wrong before the swap is complete. A new world moves the old world folder aside
  * (NAME-before-STAMP), writes the seed and level name into server.properties, starts the server, waits for the game
- * to say Done, sets the spawn point and game rules over RCON and checks the biomes around the spawn. The page then
- * keeps the world or tries another seed, which deletes the trial world (only a folder this job made, by its id).
+ * to say Done, and sets the spawn point and game rules over RCON. The page then keeps the world or tries another seed,
+ * which deletes the trial world (only a folder this job made, by its id).
  */
 public final class WorldJobs {
     /** What the jobs need of the running server; the dashboard's own parts, or a stand-in in the tests. */
@@ -54,18 +54,11 @@ public final class WorldJobs {
         Long startedAt();
     }
 
-    /** Biome tags that make a poor spawn point: snow and ice, savanna, beach. */
-    static final List<String> DEFAULT_UNWANTED = List.of("#c:is_snowy", "#c:is_aquatic_icy", "#minecraft:is_savanna",
-        "#minecraft:is_beach");
-    static final Pattern BIOME = Pattern.compile("#?[a-z0-9_.-]+:[a-z0-9_./-]+");
     static final Pattern LEVEL_NAME = Pattern.compile("[A-Za-z0-9_-]([A-Za-z0-9 _.-]{0,62}[A-Za-z0-9_-])?");
     private static final DateTimeFormatter STAMP = DateTimeFormatter.ofPattern("yyyy-MM-dd-HHmm");
-    /** How far from the spawn point the four corners checked are, in blocks. */
-    static final int CORNER = 12;
     static long upWaitMs = 15 * 60_000L;
     static long downWaitMs = 90_000L;
     static long pollMs = 2000;
-    static long unloadedWaitMs = 20_000L;
 
     /** A job and its steps, as the page sees them. */
     public static final class Job {
@@ -75,14 +68,16 @@ public final class WorldJobs {
         private final List<Map<String, Object>> steps = new ArrayList<>();
         private volatile String state = "running";
         private volatile Problem error;
-        private volatile Map<String, Object> check;
         private volatile String backup;
+        /** The folder the world before this job was moved to. */
+        private volatile String aside;
+        /** When it was done or had failed. */
+        private volatile Long ended;
         // A new world:
         volatile String seed;
         volatile String levelName;
         volatile Map<String, String> rules = Map.of();
         volatile int[] spawn;
-        volatile List<String> unwanted = DEFAULT_UNWANTED;
         volatile String createdId;
         volatile int attempts;
         volatile boolean wasUp;
@@ -117,7 +112,15 @@ public final class WorldJobs {
         synchronized void end(Map<String, Object> detail) {
             Map<String, Object> s = steps.get(steps.size() - 1);
             s.put("state", "done");
-            if (detail != null && !detail.isEmpty()) s.put("detail", detail);
+            if (detail == null || detail.isEmpty()) return;
+            s.put("detail", detail);
+            Object folder = detail.get("aside".equals(s.get("step")) ? "folder" : "aside");
+            if (folder != null) aside = folder.toString();
+        }
+
+        void done() {
+            ended = System.currentTimeMillis();
+            state = "done";
         }
 
         synchronized void skip(String step, String why) {
@@ -132,13 +135,14 @@ public final class WorldJobs {
         synchronized void fail(Problem p) {
             for (Map<String, Object> s : steps) if ("doing".equals(s.get("state"))) s.put("state", "failed");
             error = p;
+            ended = System.currentTimeMillis();
             state = "failed";
         }
 
         synchronized void restart() {
             steps.clear();
             error = null;
-            check = null;
+            ended = null;
             state = "running";
         }
 
@@ -147,10 +151,11 @@ public final class WorldJobs {
             m.put("kind", kind);
             m.put("state", state);
             m.put("started", started);
+            if (ended != null) m.put("ended", ended);
             m.put("steps", steps());
             if (error != null) m.put("error", error.toJson());
-            if (check != null) m.put("check", check);
             if (backup != null) m.put("backup", backup);
+            if (aside != null) m.put("aside", aside);
             if (seed != null) m.put("seed", seed);
             if (levelName != null) m.put("levelName", levelName);
             if (attempts > 0) m.put("attempts", attempts);
@@ -356,7 +361,7 @@ public final class WorldJobs {
                 awaitUp(t0);
                 j.end(null);
             }
-            j.state = "done";
+            j.done();
         } catch (IOException | RequestError | InterruptedException | RuntimeException e) {
             Problem p = problem(e);
             j.fail(p);
@@ -418,10 +423,10 @@ public final class WorldJobs {
 
     /**
      * Makes a new world: seed (empty for a random one), the level name (its folder), game rules to set (only the
-     * common ones), whether to keep the current spawn point, and the biomes (tags) unwanted around the spawn.
+     * common ones), and whether to keep the current spawn point.
      */
-    public Job newWorld(String seed, String levelName, Map<String, String> rules, boolean keepSpawn, List<String> unwanted,
-                        String from) throws RequestError {
+    public Job newWorld(String seed, String levelName, Map<String, String> rules, boolean keepSpawn, String from)
+        throws RequestError {
         readyToStop(true);
         String current = worldName.get();
         String name = levelName == null || levelName.isBlank() ? current : levelName.strip();
@@ -434,7 +439,6 @@ public final class WorldJobs {
         }
         String s = checkSeed(seed);
         Map<String, String> r = checkRules(rules);
-        List<String> u = checkUnwanted(unwanted);
         int[] spawn = null;
         if (keepSpawn) {
             Level old = readLevel(server.resolve(current));
@@ -448,7 +452,6 @@ public final class WorldJobs {
         j.levelName = name;
         j.rules = r;
         j.spawn = spawn;
-        j.unwanted = u;
         j.attempts = 1;
         job = j;
         Map<String, Object> d = from(from);
@@ -497,7 +500,7 @@ public final class WorldJobs {
             setProperties(server.resolve("server.properties"), values);
             written = true;
             j.end(Map.of("seed", j.seed, "levelName", j.levelName));
-            startAndCheck(j);
+            startAndSet(j);
             j.state = "waiting";
             Map<String, Object> d = from(j.from);
             d.put("seed", j.seed);
@@ -574,7 +577,7 @@ public final class WorldJobs {
             j.begin("properties");
             setProperties(server.resolve("server.properties"), Map.of("level-seed", j.seed));
             j.end(Map.of("seed", j.seed));
-            startAndCheck(j);
+            startAndSet(j);
             j.state = "waiting";
         } catch (IOException | RequestError | InterruptedException | RuntimeException e) {
             Problem p = problem(e);
@@ -593,15 +596,15 @@ public final class WorldJobs {
         if (j == null || !j.kind.equals("newWorld") || !j.state().equals("waiting")) {
             throw new RequestError("world.noTrial", "No new world is waiting for an answer.");
         }
-        j.state = "done";
+        j.done();
         Map<String, Object> d = from(from);
         d.put("seed", j.seed);
         d.put("levelName", j.levelName);
         notes.note(null, "newWorldKept", "New world " + j.levelName + " with seed " + j.seed + " kept", d);
     }
 
-    /** Starts the server on the new world and checks it: up, spawn point, game rules, saved, its seed, its biomes. */
-    private void startAndCheck(Job j) throws IOException, RequestError, InterruptedException {
+    /** Starts the server on the new world: up, spawn point, game rules, saved, and its seed the one asked for. */
+    private void startAndSet(Job j) throws IOException, RequestError, InterruptedException {
         long t0 = System.currentTimeMillis();
         j.begin("start");
         game.start(j.from);
@@ -638,93 +641,6 @@ public final class WorldJobs {
         }
         j.createdId = labels.ensureId(world, level).id();
         j.end(Map.of("seed", level.seed()));
-        j.begin("check");
-        j.check = spawnCheck(level.spawnX(), level.spawnY(), level.spawnZ(), j.unwanted);
-        j.end(null);
-    }
-
-    // ---- the spawn's biomes -------------------------------------------------------------------------------------
-
-    /** Checks the running world's spawn now, in the background. */
-    public Job check(List<String> unwanted, String from) throws RequestError {
-        Job j = job;
-        if (j != null && (j.state().equals("running") || j.state().equals("waiting"))) {
-            throw new RequestError("world.busy", "A restore or a new world is in progress on the World page.");
-        }
-        if (game.online() == null) throw new RequestError("world.notRunning", "The server is not running.");
-        List<String> u = checkUnwanted(unwanted);
-        Level level = readLevel(server.resolve(worldName.get()));
-        if (level == null) throw new RequestError("world.noSpawn", "The current world's spawn point can't be read.");
-        Job c = new Job("check", from);
-        c.unwanted = u;
-        job = c;
-        Thread.ofVirtual().name("world-check").start(() -> {
-            try {
-                c.begin("check");
-                c.check = spawnCheck(level.spawnX(), level.spawnY(), level.spawnZ(), u);
-                c.end(null);
-                c.state = "done";
-            } catch (IOException | InterruptedException | RuntimeException e) {
-                c.fail(problem(e));
-            }
-        });
-        return c;
-    }
-
-    /**
-     * Tests the spawn point and four corners CORNER blocks away for each unwanted biome or tag, with the game's own
-     * {@code execute if biome}. A position the game hasn't loaded yet is asked again for a while.
-     */
-    Map<String, Object> spawnCheck(int x, int y, int z, List<String> unwanted) throws IOException, InterruptedException {
-        Object[][] points = {{"spawn", 0, 0}, {"northWest", -CORNER, -CORNER}, {"northEast", CORNER, -CORNER},
-            {"southWest", -CORNER, CORNER}, {"southEast", CORNER, CORNER}};
-        List<Map<String, Object>> out = new ArrayList<>();
-        List<String> unknown = new ArrayList<>();
-        boolean clean = true;
-        for (Object[] p : points) {
-            int px = x + (int) p[1];
-            int pz = z + (int) p[2];
-            List<String> found = new ArrayList<>();
-            for (String tag : unwanted) {
-                if (unknown.contains(tag)) continue;
-                String verdict = biomeTest(px, y, pz, tag);
-                if (verdict.equals("passed")) found.add(tag);
-                else if (!verdict.equals("failed")) unknown.add(tag);
-            }
-            if (!found.isEmpty()) clean = false;
-            Map<String, Object> m = new LinkedHashMap<>();
-            m.put("point", p[0]);
-            m.put("x", px);
-            m.put("y", y);
-            m.put("z", pz);
-            m.put("found", found);
-            out.add(m);
-        }
-        Map<String, Object> m = new LinkedHashMap<>();
-        m.put("points", out);
-        m.put("unwanted", unwanted);
-        m.put("unknown", unknown);
-        m.put("clean", clean && unknown.isEmpty());
-        m.put("time", System.currentTimeMillis());
-        return m;
-    }
-
-    private String biomeTest(int x, int y, int z, String tag) throws IOException, InterruptedException {
-        long until = System.currentTimeMillis() + unloadedWaitMs;
-        while (true) {
-            String verdict = biomeAnswer(game.run("execute in minecraft:overworld if biome " + x + " " + y + " " + z
-                + " " + tag));
-            if (!verdict.equals("unloaded") || System.currentTimeMillis() > until) return verdict;
-            Thread.sleep(1000);
-        }
-    }
-
-    /** The game's answer to {@code execute if biome}: passed, failed, unloaded, or unknown (a tag it doesn't know). */
-    static String biomeAnswer(String answer) {
-        if (answer.contains("Test passed")) return "passed";
-        if (answer.contains("Test failed")) return "failed";
-        if (answer.contains("not loaded")) return "unloaded";
-        return "unknown";
     }
 
     // ---- waiting for the game -----------------------------------------------------------------------------------
@@ -809,21 +725,6 @@ public final class WorldJobs {
             if (!v.equals(def)) out.put(r.getKey(), v);
         }
         return out;
-    }
-
-    /** The unwanted biomes and tags; the defaults when none are given. */
-    static List<String> checkUnwanted(List<String> unwanted) throws RequestError {
-        if (unwanted == null || unwanted.isEmpty()) return DEFAULT_UNWANTED;
-        List<String> out = new ArrayList<>();
-        for (String u : unwanted) {
-            String t = u.strip();
-            if (t.isEmpty()) continue;
-            if (!BIOME.matcher(t).matches() || out.size() >= 24) {
-                throw new RequestError("world.biome", "Not a biome or biome tag: " + t, "biome", t);
-            }
-            if (!out.contains(t)) out.add(t);
-        }
-        return out.isEmpty() ? DEFAULT_UNWANTED : out;
     }
 
     // ---- files --------------------------------------------------------------------------------------------------

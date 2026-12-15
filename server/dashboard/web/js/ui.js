@@ -53,6 +53,33 @@ export function fill(el, ...children) {
   return el;
 }
 
+const FOCUSABLE = 'button, a[href], input, summary, [tabindex="0"]';
+const labelOf = (el) => el.getAttribute('aria-label') ?? (el.id || el.textContent);
+
+/**
+ * fill() for a part of a page that is drawn again while it is in use: the scroll position stays, and so does the
+ * keyboard's place, on the control with the same label in the same row (an element with data-key).
+ */
+export function redraw(el, ...children) {
+  const top = el.scrollTop;
+  const on = document.activeElement;
+  let back = null;
+  if (on && on !== el && el.contains(on)) {
+    const row = on.closest('[data-key]');
+    const key = row && el.contains(row) ? row.dataset.key : null;
+    const alike = (scope) => [...scope.querySelectorAll(FOCUSABLE)].filter((x) => x.tagName === on.tagName && labelOf(x) === labelOf(on));
+    const nth = alike(key === null ? el : row).indexOf(on);
+    back = () => {
+      const scope = key === null ? el : [...el.querySelectorAll('[data-key]')].find((x) => x.dataset.key === key);
+      if (scope && document.activeElement === document.body) alike(scope)[nth]?.focus({ preventScroll: true });
+    };
+  }
+  fill(el, ...children);
+  el.scrollTop = top;
+  back?.();
+  return el;
+}
+
 /**
  * A text with values that are elements: words('Run {0} first.', code) puts the element where {0} is. Used where a
  * translated sentence holds a command or a link.
@@ -87,16 +114,47 @@ export function button(text, onclick, kind = '', props = {}) {
   return h('button', { type: 'button', class: `button small ${kind}`.trim(), onclick, ...props }, text);
 }
 
-export function link(text, onclick, props = {}) {
-  return h('button', { type: 'button', class: 'link', onclick, ...props }, text);
+/** The smaller button of table rows, lists and panel heads. */
+export function rowButton(text, onclick, kind = '', props = {}) {
+  return button(text, onclick, `compact ${kind}`.trim(), props);
+}
+
+/** A link that looks like a button: it opens a page or downloads a file. */
+export function linkButton(text, href, kind = '', props = {}) {
+  return h('a', { class: `button small ${kind}`.trim(), href, ...props }, text);
+}
+
+/** What an empty table cell or a value that isn't known shows. */
+export const NONE = '-';
+
+const blank = (v) => v === null || v === undefined || v === '' || v === false || (Array.isArray(v) && v.length === 0);
+
+/** A table cell, with "-" for no value. */
+export function cell(value, props = null) {
+  return h('td', props, blank(value) ? NONE : value);
+}
+
+/**
+ * Values under their labels, side by side: rows of [label, value], with null for one to leave out and "-" for a value
+ * that isn't known. A third item is the row's class. kind: 'pairs' puts each label beside its value, one under the
+ * other.
+ */
+export function values(rows, kind = 'values') {
+  return h('dl', { class: kind }, rows.filter(Boolean).map(([label, value, name = null]) => h('div', { class: name },
+    h('dt', null, label), h('dd', null, blank(value) ? NONE : value))));
+}
+
+/** A name's account type on this server, as a value; null for a name the server has no account for. */
+export function accountName(account) {
+  return { microsoft: t.players.accountMicrosoft, none: t.players.accountOffline }[account] ?? null;
 }
 
 export const code = (text) => h('code', null, text);
 
-/** The page's title, its actions at the right, and a line of facts under it. Returns { el, actions, meta }. */
+/** The page's title, its actions at the right, and its facts (values()) under it. Returns { el, actions, meta }. */
 export function pageHead(title) {
   const actions = h('div', { class: 'actions' });
-  const meta = h('p', { class: 'page-meta' });
+  const meta = h('div', { class: 'page-meta' });
   const el = h('header', { class: 'page-head' },
     h('div', { class: 'page-title-row' }, h('h1', { class: 'page-title' }, title), actions),
     meta);
@@ -119,11 +177,11 @@ let panels = 0;
 /**
  * A framed list, table, chart or log: a head with its title, a count and tools, then a body that scrolls inside the
  * frame when it is long. size: 'short', 'medium' or 'tall' limits the body's height; 'grow' fills the page.
- * Returns the frame, with .body, .count(text) and .tools.
+ * Returns the frame, with .body, .count(text or values()) and .tools.
  */
 export function panel(title, { size = '', tools = null, flush = false } = {}) {
   const id = `panel-${++panels}`;
-  const countEl = h('span', { class: 'panel-count' });
+  const countEl = h('div', { class: 'panel-count' });
   const toolsEl = h('div', { class: 'panel-tools' }, tools);
   const body = scrollArea(h('div', { class: `panel-body${flush ? '' : ' pad'}` }));
   const el = h('section', { class: `panel ${size}`.trim(), 'aria-labelledby': id },
@@ -132,7 +190,7 @@ export function panel(title, { size = '', tools = null, flush = false } = {}) {
   el.body = body;
   el.tools = toolsEl;
   el.count = (text) => {
-    countEl.textContent = text ?? '';
+    fill(countEl, text ?? '');
   };
   return el;
 }
@@ -166,15 +224,19 @@ export function showFailed(body, err, retry) {
 function failedLine(cls, err, retry) {
   return h('p', { class: `${cls} failed`, role: 'alert' },
     h('span', { class: 'error-text' }, errorText(err)),
-    retry ? [' ', link(t.common.retry, retry)] : null);
+    retry ? [' ', rowButton(t.common.retry, retry)] : null);
 }
+
+/** Whether a question is being answered, a reason typed or a list open: drawing the page again would take it away. */
+const answering = () => document.querySelector('.confirm, .popup:popover-open') !== null;
 
 /**
  * Loads a page's data into its panels and keeps their states. Until the first load ends, each panel in `panels` says
  * it is loading; when the first load fails, each shows the error and Retry. A later load that fails leaves the panels
  * as they are, and `status` (a line under the page's head) says what failed, with Retry, until a load works.
  * source: async () => data. draw(data) fills the panels, with showEmpty() for an empty one. When loads overlap, only
- * the newest draws. Returns load(), which resolves to true when it drew.
+ * the newest draws; while a question on the page is being answered, the drawing waits. Returns load(), which resolves
+ * to true when it drew or will.
  */
 export function loader({ source, draw, panels = [], status = null }) {
   let newest = 0;
@@ -192,10 +254,20 @@ export function loader({ source, draw, panels = [], status = null }) {
       return false;
     }
     if (mine !== newest) return false;
+    show(mine, data);
+    return true;
+  }
+  function show(mine, data) {
+    if (mine !== newest) return;
+    if (drawn && answering()) {
+      setTimeout(() => show(mine, data), 400);
+      return;
+    }
+    // The page was left meanwhile.
+    if (drawn && status && !status.isConnected) return;
     drawn = true;
     if (status) fill(status);
     draw(data);
-    return true;
   }
   return load;
 }
@@ -224,7 +296,7 @@ export function coalesce(fn, ms) {
  * A button that changes something on the server: disabled while it runs, then the result (or the error) shown in
  * `where`. run returns the text to show, or nothing. Returns the button.
  */
-export function action(make, label, run, { kind = '', where = null, after = null } = {}) {
+export function action(make, label, run, { kind = '', where = null, after = null, disabled = false } = {}) {
   const el = make(label, async () => {
     el.disabled = true;
     const into = where ?? el.parentElement;
@@ -238,26 +310,34 @@ export function action(make, label, run, { kind = '', where = null, after = null
       el.disabled = false;
     }
   }, kind);
+  el.disabled = disabled;
   return el;
 }
 
-/** Asks before an action that can't be undone, in place: the question and two buttons replace the trigger. */
+/**
+ * Asks before an action that can't be undone, in place: the question and two buttons replace the trigger. The keyboard
+ * starts on Cancel for a destructive one, so that pressing Enter twice does nothing.
+ */
 export function confirmInPlace(trigger, question, yesLabel, onYes, kind = 'danger') {
   const box = h('span', { class: 'confirm', role: 'group' },
     h('span', null, question),
     button(yesLabel, async () => {
       box.replaceWith(trigger);
+      trigger.focus();
       await onYes();
     }, kind),
-    link(t.common.cancel, () => box.replaceWith(trigger)),
+    button(t.common.cancel, () => {
+      box.replaceWith(trigger);
+      trigger.focus();
+    }),
   );
   trigger.replaceWith(box);
-  box.querySelector('button')?.focus();
+  box.querySelector(kind === 'danger' ? 'button:last-of-type' : 'button')?.focus();
 }
 
 /** "View report": loads a crash report into `into` below the trigger, or hides it again. */
 export function reportToggle(file, into, getText, open = null) {
-  const trigger = link(t.common.viewReport, async () => {
+  const trigger = rowButton(t.common.viewReport, async () => {
     if (into.firstChild) {
       fill(into);
       trigger.textContent = t.common.viewReport;

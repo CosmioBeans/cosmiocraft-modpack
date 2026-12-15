@@ -640,10 +640,7 @@ final class Update {
     // ---- rollback -----------------------------------------------------------------------------------------------
 
     int rollback() throws Stop, IOException {
-        UpdateBackup bk = null;
-        for (UpdateBackup b : UpdateBackup.own(settings.backups(), server)) {
-            if (!b.rolledBack()) bk = b;
-        }
+        UpdateBackup bk = UpdateBackup.undoable(settings.backups(), server);
         if (bk == null) throw new Stop("there is no update to undo in " + settings.backups() + ".");
         String fromVersion = orQuestion(bk.field("from"));
         String toVersion = orQuestion(bk.field("to"));
@@ -1973,8 +1970,7 @@ final class Update {
 
     /**
      * Whether a Java program works in the server folder: the game, before it has loaded the world. Linux shows each
-     * program's working folder in /proc, and macOS through lsof; on Windows the command line names NeoForge's start
-     * arguments and the folder. This process and the ones that started it (an update that runs the next release's
+     * program's working folder in /proc, and macOS through lsof; on Windows the game keeps the folder's log open. This process and the ones that started it (an update that runs the next release's
      * updater) don't count.
      */
     static boolean serverProcess(Path server) {
@@ -1999,7 +1995,8 @@ final class Update {
             }
             return false;
         }
-        if (!Machine.WINDOWS && lsofSees(server, skip)) return true;
+        if (Machine.WINDOWS) return Machine.logInUse(server);
+        if (lsofSees(server, skip)) return true;
         String folder = server.toString().toLowerCase(Locale.ROOT);
         return ProcessHandle.allProcesses().anyMatch(h -> {
             if (skip.contains(h.pid())) return false;

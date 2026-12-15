@@ -72,14 +72,16 @@ public final class Attention {
 
         Map<String, String> accounts = players.accountsByName();
         out.addAll(held(files.state(), now, accounts, approvals(log.eventsSince(now - DAY))));
-        out.addAll(newAddresses(log.attempts().flaggedSince(now - 3 * DAY), players.bannedAddressSet(), accounts));
+        // Like the events, nothing from before the history start.
+        long recent = Math.max(now - 3 * DAY, log.historyStart());
+        out.addAll(newAddresses(log.attempts().flaggedSince(recent), players.bannedAddressSet(), accounts));
         for (Map<String, Object> r : refusals(log.eventsSince(now - 3 * DAY), players.whitelistedNames(), log.attempts())) {
             r.put("account", accounts.get(((String) r.get("player")).toLowerCase(Locale.ROOT)));
             out.add(r);
         }
 
         for (Map<String, Object> c : crashes.list()) {
-            if ((long) c.get("time") > now - 3 * DAY) {
+            if ((long) c.get("time") > recent) {
                 Map<String, Object> m = new LinkedHashMap<>(c);
                 m.put("kind", "crash");
                 out.add(m);

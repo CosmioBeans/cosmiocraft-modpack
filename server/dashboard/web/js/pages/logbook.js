@@ -1,8 +1,8 @@
 // The logbook: the server's state and controls, what needs attention, who is online, and the event history by day.
 import { get, post, getText } from '../api.js';
 import {
-  h, fill, sq, button, link, code, words, action, confirmInPlace, pageHead, panel, note, errorText, reportToggle,
-  showEmpty, loader, coalesce,
+  h, fill, redraw, sq, button, linkButton, code, words, action, confirmInPlace, pageHead, panel, note, errorText,
+  reportToggle, showEmpty, loader, coalesce, values, accountName,
 } from '../ui.js';
 import { t } from '../i18n.js';
 import { clock, dayName, dayKey, duration, ago, when, seconds, bytes, ms, number, percent } from '../format.js';
@@ -61,24 +61,24 @@ export async function show(main, ctx) {
 
   function drawHead() {
     const s = overview.server;
-    const facts = [];
+    const F = t.logbook.facts;
     const mark = { running: 'good', starting: 'warn', stopping: 'warn' }[s.state] ?? 'bad';
-    facts.push(h('span', { class: 'fact' }, sq(mark), t.state[s.state] ?? t.state.stopped));
-    if (s.state === 'running' && s.since) facts.push(h('span', { class: 'fact' }, t.logbook.upSince(when(s.since))));
-    if (s.state !== 'running' && s.stoppedAt) facts.push(h('span', { class: 'fact' }, t.logbook.downSince(when(s.stoppedAt))));
-    if (s.state === 'running' && overview.playing.max) {
-      facts.push(h('span', { class: 'fact' }, t.logbook.slots(overview.playing.count, overview.playing.max)));
-    }
-    if (overview.backups.busy) facts.push(h('span', { class: 'fact' }, t.logbook.backingUp));
-    else if (overview.backups.next && s.state === 'running') facts.push(h('span', { class: 'fact' }, t.logbook.nextBackup(when(overview.backups.next))));
+    const running = s.state === 'running';
+    const B = overview.backups;
     const plan = s.plan ?? {};
-    if (plan.begun) facts.push(h('span', { class: 'fact' }, sq('warn'), t.logbook.restartBegun));
-    else if (plan.restartAt) {
-      facts.push(h('span', { class: 'fact' }, sq('warn'), t.logbook.restartAt(when(plan.restartAt), duration(plan.restartAt - Date.now()))));
-    }
-    if (plan.maintenance) facts.push(h('span', { class: 'fact' }, t.logbook.maintenanceFact));
-    fill(head.meta, facts);
-    fill(head.actions, s.updating ? [] : controls(s));
+    let restart = null;
+    if (plan.begun) restart = t.logbook.restartBegun;
+    else if (plan.restartAt) restart = t.logbook.restartAt(when(plan.restartAt), duration(plan.restartAt - Date.now()));
+    fill(head.meta, values([
+      [F.state, h('span', { class: 'status' }, sq(mark), t.state[s.state] ?? t.state.stopped)],
+      running && s.since ? [F.upSince, when(s.since)] : null,
+      !running && s.stoppedAt ? [F.downSince, when(s.stoppedAt)] : null,
+      running ? [t.players.title, overview.playing.max ? t.logbook.slots(overview.playing.count, overview.playing.max) : null] : null,
+      running || B.busy ? [F.nextBackup, B.busy ? t.logbook.backingUp : B.next ? when(B.next) : null] : null,
+      restart ? [F.restart, h('span', { class: 'status' }, sq('warn'), restart)] : null,
+      plan.maintenance ? [t.server.maintenance, h('span', { class: 'status' }, sq('warn'), t.common.on)] : null,
+    ]));
+    redraw(head.actions, s.updating ? [] : controls(s));
     head.el.querySelector(':scope > .message')?.remove();
     if (s.updating) note(head.el, t.control.updating);
     else if (s.control.error) note(head.el, `${t.control.failed} ${errorText({ problem: s.control.error })}`, true);
@@ -91,16 +91,17 @@ export async function show(main, ctx) {
       const update = () => {
         const left = c.due ? Math.max(0, Math.round((c.due - Date.now()) / 1000)) : 0;
         if (c.due && left > 0) label.textContent = c.doing === 'stopping' ? t.control.stoppingIn(left) : t.control.restartingIn(left);
-        else label.textContent = t.control[c.doing] ?? c.doing;
+        else {
+          label.textContent = t.control[c.doing] ?? c.doing;
+          cancel?.remove();
+        }
       };
+      const cancel = c.due && c.due > Date.now()
+        ? action(button, t.control.cancel, () => post('server', { action: 'cancel' }).then(() => ''), { where: head.el, after: afterControl }) : null;
       update();
       clearInterval(tick);
       tick = setInterval(update, 1000);
-      const out = [label];
-      if (c.due && c.due > Date.now()) {
-        out.push(action(button, t.control.cancel, () => post('server', { action: 'cancel' }).then(() => ''), { where: head.el, after: afterControl }));
-      }
-      return out;
+      return [label, cancel];
     }
     const warning = c.warnSeconds > 0 ? ` ${t.control.warning(c.warnSeconds)}` : '';
     const send = (what) => post('server', {
@@ -143,16 +144,20 @@ export async function show(main, ctx) {
       showEmpty(needs.body, t.logbook.needsNone);
       return;
     }
-    fill(needs.body, h('ul', { class: 'panel-rows needs' }, items.map(need)));
+    redraw(needs.body, h('ul', { class: 'panel-rows needs' }, items.map(need)));
   }
 
   function need(n) {
-    const li = h('li', { class: 'need' });
-    const add = (kind, title, meta, detail, actions = []) => {
+    const li = h('li', { class: 'need', 'data-key': n.dismiss ?? [n.kind, n.player, n.file].filter(Boolean).join('/') });
+    const add = (kind, title, meta, detail, actions = [], facts = null) => {
+      if (n.dismiss) {
+        actions.push(action(button, t.logbook.dismiss, () => post('dismiss', { key: n.dismiss }).then(() => ''), { where: li, after: afterControl }));
+      }
       li.append(...[
         sq(kind),
         h('p', { class: 'need-title' }, title),
         meta ? h('p', { class: 'need-meta' }, meta) : null,
+        facts ? values(facts) : null,
         detail && (!Array.isArray(detail) || detail.some(Boolean)) ? h('p', { class: 'need-detail' }, detail) : null,
         actions.length ? h('div', { class: 'actions' }, actions) : null,
       ].filter(Boolean));
@@ -168,10 +173,10 @@ export async function show(main, ctx) {
         refused(n, add, li);
         break;
       case 'held':
-        add('warn', L.held(n.player), n.time ? ago(n.time) : '',
-          [L.heldDetail(n.address), L.profileLine[n.account] ?? L.profileLine.missing].join(' '),
+        add('warn', L.held(n.player), n.time ? ago(n.time) : '', L.heldDetail,
           [action(button, L.approve, () => post('players', { name: n.player, action: 'approve', address: n.address }).then(doneText), { kind: 'primary', where: li, after: soon }),
-            h('a', { class: 'link', href: `#/players/addresses/name/${encodeURIComponent(n.player)}` }, t.players.addressView.showAttempts)]);
+            linkButton(t.players.addressView.showAttempts, `#/players/addresses/name/${encodeURIComponent(n.player)}`)],
+          [accountFact(n), [t.players.addressView.addresses, n.address && h('span', { class: 'mono' }, n.address)]]);
         break;
       case 'maintenance':
         add('warn', L.maintenance, '', L.maintenanceDetail,
@@ -227,12 +232,21 @@ export async function show(main, ctx) {
    */
   function newAddress(n, add) {
     const L = t.logbook;
-    const meta = n.count > 1 ? `${ago(n.time)}, ${t.common.attempts(n.count)}` : ago(n.time);
-    const detail = [addresses(n.addresses ?? []), L.profileLine[n.account] ?? L.profileLine.missing];
-    if (n.joins > 0) detail.push(L.newAddressJoins(n.joins));
-    if (n.reasons?.length) detail.push(L.newAddressRefused(t.common.list(n.reasons.map((w) => L.reasons[w] ?? w))));
-    add('warn', L.newAddress(n.player), meta, detail.join(' '),
-      [h('a', { class: 'link', href: `#/players/addresses/name/${encodeURIComponent(n.player)}` }, t.players.addressView.showAttempts)]);
+    const V = t.players.addressView.facts;
+    add('warn', L.newAddress(n.player), ago(n.time), '',
+      [linkButton(t.players.addressView.showAttempts, `#/players/addresses/name/${encodeURIComponent(n.player)}`)],
+      [
+        accountFact(n),
+        [V.attempts, number(n.count)],
+        [V.joins, number(n.joins)],
+        n.reasons?.length ? [V.reasons, t.common.list(n.reasons.map((w) => L.reasons[w] ?? w))] : null,
+        addressesFact(n),
+      ]);
+  }
+
+  /** The name's account type on this server. */
+  function accountFact(n) {
+    return [t.players.addressView.facts.profile, accountName(n.account)];
   }
 
   /**
@@ -242,56 +256,51 @@ export async function show(main, ctx) {
   function refused(n, add, li) {
     const name = n.player;
     const L = t.logbook;
-    const meta = n.count > 1 ? `${ago(n.time)}, ${t.common.attempts(n.count)}` : ago(n.time);
-    const from = addresses(n.addresses ?? []);
-    const detail = (text) => [text, text && from ? ' ' : '', from];
+    const facts = [accountFact(n), [t.players.addressView.facts.attempts, number(n.count)], addressesFact(n)];
+    const tell = (title, detail, actions = []) => add('warn', title, ago(n.time), detail, actions, facts);
     switch (n.why) {
       case 'whitelist':
-        add('warn', L.refused.whitelist(name), meta, detail(''), [letIn(n, li)]);
+        tell(L.refused.whitelist(name), '', [letIn(n, li)]);
         break;
       case 'neoforge':
-        add('warn', L.refused.neoforge(name), meta, detail(L.neoforgeDetail));
+        tell(L.refused.neoforge(name), L.neoforgeDetail);
         break;
       case 'mods':
-        add('warn', L.refused.mods(name), meta, detail(n.mods?.length ? L.modsNamed(n.mods) : L.modsDetail(n.message)));
+        tell(L.refused.mods(name), n.mods?.length ? L.modsNamed(n.mods) : L.modsDetail(n.message));
         break;
       case 'version':
-        add('warn', L.refused.version(name), meta, detail(L.serverMessage(n.message)));
+        tell(L.refused.version(name), L.serverMessage(n.message));
         break;
       case 'banned':
-        add('warn', L.refused.banned(name), meta, detail(''),
+        tell(L.refused.banned(name), '',
           [action(button, L.unban, () => post('players', { name, action: 'pardon' }).then(doneText), { where: li, after: load })]);
         break;
       case 'verify':
-        add('warn', L.refused.verify(name), meta, detail(L.verifyDetail));
+        tell(L.refused.verify(name), L.verifyDetail);
         break;
       default:
-        add('warn', L.refused.other(name), meta, detail(n.message ? L.serverMessage(n.message) : ''));
+        tell(L.refused.other(name), n.message ? L.serverMessage(n.message) : '');
     }
   }
 
-  /** Where a refused name's attempts came from: the most recent addresses, with their counts; the rest counted. */
-  function addresses(list) {
-    if (list.length === 0) return '';
+  /** Where the attempts came from: the most recent addresses, with their counts; the rest counted. */
+  function addressesFact(n) {
+    const list = n.addresses ?? [];
     const shown = list.slice(0, ADDRESSES).map((a) => t.logbook.address(a.address, [
       a.count > 1 ? t.common.attempts(a.count) : null,
       a.joined ? t.logbook.joinedFrom : null,
     ].filter(Boolean)));
     if (list.length > ADDRESSES) shown.push(t.logbook.andMore(list.length - ADDRESSES));
-    return t.logbook.from(t.common.list(shown));
+    return [t.players.addressView.addresses, shown.length ? t.common.list(shown) : null];
   }
 
   /**
-   * "Add to the whitelist": the latest attempt's address and the name's profile on this server beside it; then asks
-   * for the account type, with a warning while it is offline, and adds the player. The choice starts at the profile's
+   * "Add to the whitelist": asks for the account type, with a warning while it is offline, and adds the player. The choice starts at the profile's
    * type when the server knows the name.
    */
   function letIn(n, where) {
     const name = n.player;
     const L = t.logbook;
-    const last = n.addresses?.[0]?.address;
-    const facts = h('p', { class: 'need-detail' },
-      [last ? L.attemptFrom(last) : L.attemptNoAddress, L.profileLine[n.account] ?? L.profileLine.missing].join(' '));
     const trigger = button(L.addToWhitelist(name), () => {
       const group = `account-${name}`;
       const microsoft = h('input', { type: 'radio', name: group, value: 'microsoft', checked: n.account !== 'none' });
@@ -311,16 +320,17 @@ export async function show(main, ctx) {
           soon();
           return doneText(r);
         }, { kind: 'primary', where }),
-        link(t.common.cancel, () => {
+        button(t.common.cancel, () => {
           form.replaceWith(trigger);
           warning.remove();
+          trigger.focus();
         }),
       );
       trigger.replaceWith(form);
-      facts.after(warning);
+      form.after(warning);
       (offline.checked ? offline : microsoft).focus();
     });
-    return [trigger, facts];
+    return trigger;
   }
 
   // ---- online -------------------------------------------------------------------------------------------------
@@ -361,7 +371,7 @@ export async function show(main, ctx) {
     }
     const more = noMore
       ? h('p', { class: 'panel-empty' }, t.logbook.noEarlier)
-      : h('p', { class: 'more' }, link(t.logbook.earlier, async (e) => {
+      : h('p', { class: 'more' }, button(t.logbook.earlier, async (e) => {
         e.target.disabled = true;
         // The oldest event shown, by its number: events of one millisecond are neither skipped nor shown twice.
         const oldest = all[all.length - 1];
@@ -375,11 +385,9 @@ export async function show(main, ctx) {
           e.target.disabled = false;
         }
       }));
-    const scroll = book.body.scrollTop;
-    fill(book.body,
+    redraw(book.body,
       all.length === 0 ? h('p', { class: 'panel-empty' }, t.logbook.eventsNone) : h('ol', { class: 'days' }, days),
       all.length === 0 ? null : more);
-    book.body.scrollTop = scroll;
   }
 
   /** One day's entries, newest first. A day's scanner connections are one line, where the newest of them was. */
@@ -520,6 +528,12 @@ export async function show(main, ctx) {
       case 'banIp':
       case 'pardonIp':
         return text(d.address ?? '');
+      case 'backupDeleted':
+        return text(d.file ?? '');
+      case 'backupSettings':
+        return text(d.every ?? 0, d.keep ?? 0);
+      case 'gameRule':
+        return text(d.rule ?? '', d.value ?? '', d.before ?? '');
       case 'historyStart':
         return text(when(d.start));
       case 'sessionsEnded':

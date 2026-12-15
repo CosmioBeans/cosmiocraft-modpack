@@ -10,6 +10,7 @@ every file it reads and writes, every event and every field.
 |---|---|---|---|
 | `<server>/cosmiocraft/server-mod/events-YYYY-MM-DD.jsonl` | the mod (appends) | the dashboard | One event per line, one file per day |
 | `<server>/cosmiocraft/server-mod/state.json` | the mod, every 10 s | the dashboard | The server's state now |
+| `<server>/cosmiocraft/server-mod/rules.json` | the mod, when a rule changes | the dashboard | Every game rule, its value and its default |
 | `<server>/cosmiocraft/server-mod/addresses.json` | the mod | the mod | Each player name's addresses |
 | `<server>/cosmiocraft/server-mod/control.json` | the dashboard | the mod, every 5 s | A planned restart, the warning before a stop or restart, and the maintenance flag |
 | `<server>/cosmiocraft/server-mod/requests/<id>.json` | the mod | the dashboard, every second | A /cosmiocraft command for the dashboard |
@@ -55,13 +56,13 @@ server.properties). The world records travel with the world when it is copied or
   the network threads only hand it small copies. Its queue holds 4096 tasks; when it is full a task is dropped and
   counted (`writer.dropped` in state.json) instead of making the game wait.
 - The mod reads the world's records once while the server starts, before any player can join.
-- state.json and the world files are replaced whole: the writer writes `<name>.tmp`, makes sure it is on the disk,
+- state.json, rules.json and the world files are replaced whole: the writer writes `<name>.tmp`, makes sure it is on the disk,
   and moves it over the file in one step, so a reader never sees half a file and a power loss never leaves an empty
   one. A write the full queue dropped, or one that failed, is made again at the next flush.
 - Event files are only appended to, and each line is flushed as it is written, so a reader can follow them while the
   server runs.
 - While the dashboard has turned saving off (`save-off`, for a backup), the mod only appends events. It writes
-  state.json and the world files again once saving is back on, so during the pause state.json's `time` stops
+  state.json, rules.json and the world files again once saving is back on, so during the pause state.json's `time` stops
   advancing while heartbeats keep arriving in the event file.
 - Event files older than `eventDays` (60) days are deleted when a new day's file opens. Addresses unused for
   `addressDays` (90) days leave addresses.json.
@@ -221,6 +222,25 @@ Rewritten every 10 s, and a last time when the server stops (then `stopped` is s
   (heartbeats still arriving in the event file mean saving is paused).
 - `savingPaused` is true only in the last state written when the server stops while saving is off, because
   state.json is not rewritten during the pause.
+
+## rules.json
+
+Every game rule registered on the server, those of mods included. The mod writes it when the server has started and
+within a second of a change, whether the rule was set by a command, the dashboard or another mod.
+
+```json
+{
+  "v": 1,
+  "time": "2026-12-14T21:40:07.112-03:00",
+  "run": "5f0d3c1e-9b1c-4e53-8d55-0c6f1c3f8f55",
+  "rules": [
+    { "name": "keepInventory", "kind": "bool", "value": "true", "default": "false" }
+  ]
+}
+```
+
+`run` is the run in state.json: the values are the ones in use while both name the same run. `kind` is `bool`,
+`number` or `other`. `value` and `default` are text, as the `gamerule` command takes them.
 
 ## control.json
 

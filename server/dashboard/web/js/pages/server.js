@@ -1,32 +1,53 @@
-// Server: the server's line in players' server lists (its message and icon), a restart planned for a set time and the
-// maintenance flag, the dashboard's HTTPS certificate, where the history the pages show starts, and the signed-in
-// sessions. The page fits the window: the server list has its own column, and the sessions take the height left in
-// theirs; both scroll inside their frames when the window is short.
+// Server, in two views. The game server: the pack installed and its updates, a restart planned for a set time and the
+// maintenance flag, and the server's line in players' server lists (its message and icon). The dashboard: its HTTPS
+// certificate, where the history the pages show starts, and the signed-in sessions. The page fits the window: the
+// server list and the sessions take their column's height, and scroll inside their frames when the window is short.
+//
+// The view is in the page's address: #/server and #/server/dashboard.
 import { get, post, postFile } from '../api.js';
 import {
-  h, fill, button, link, code, words, action, confirmInPlace, pageHead, panel, note, errorText, showEmpty, loader, coalesce,
+  h, fill, redraw, sq, button, rowButton, linkButton, code, words, action, confirmInPlace, pageHead, panel, scrollArea,
+  note, errorText, showEmpty, loader, coalesce, values, cell,
 } from '../ui.js';
+import { dateField } from '../pickers.js';
 import { t, problemText } from '../i18n.js';
 import { when, ago, number, duration } from '../format.js';
 
 /** Minecraft's formatting codes: the colors, then the styles (k obfuscated, l bold, m strikethrough, n underlined, o italic, r reset). */
 const COLOURS = '0123456789abcdef';
 const STYLES = 'lonmkr';
+/** The addresses that mean the server itself on every machine: not worth a place in the certificate's list. */
+const LOOPBACK = new Set(['localhost', '127.0.0.1', '::1', '0:0:0:0:0:0:0:1']);
+const WEEK = 7 * 86_400_000;
 const OBFUSCATED = 'abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ0123456789#$%&@';
 
 export async function show(main, ctx) {
   const S = t.server;
   const head = pageHead(S.title);
+  const pack = panel(S.pack);
   const listing = panel(S.listing, { size: 'grow' });
   const restart = panel(S.plan);
   const history = panel(S.history);
-  const certificate = panel(S.certificate, { size: 'medium', flush: true });
+  const certificate = panel(S.certificate);
   const sessions = panel(S.sessions, { size: 'grow', flush: true });
   const status = h('div', { class: 'page-status' });
-  fill(main, h('div', { class: 'page fit server-page' }, head.el, status,
-    h('div', { class: 'columns' },
-      h('div', { class: 'column' }, listing),
-      h('div', { class: 'column' }, restart, history, certificate, sessions))));
+  const views = {
+    server: h('div', { class: 'columns game-view' }, h('div', { class: 'column' }, pack, restart), h('div', { class: 'column' }, listing)),
+    dashboard: h('div', { class: 'columns' }, h('div', { class: 'column' }, certificate, history), h('div', { class: 'column' }, sessions)),
+  };
+  const viewButtons = Object.keys(views).map((v) => h('button', {
+    type: 'button', class: 'segment', 'data-view': v, onclick: () => openView(v),
+  }, S.views[v]));
+  fill(head.actions, h('div', { class: 'segments', role: 'group', 'aria-label': S.views.label }, viewButtons));
+  fill(main, h('div', { class: 'page fit server-page' }, head.el, status, views.server, views.dashboard));
+
+  /** Shows a view in place of the other, the page's address kept in step. */
+  function openView(view) {
+    for (const [name, columns] of Object.entries(views)) columns.hidden = name !== view;
+    for (const b of viewButtons) b.setAttribute('aria-pressed', b.dataset.view === view ? 'true' : 'false');
+    window.history.replaceState(null, '', view === 'server' ? '#/server' : `#/server/${view}`);
+  }
+  openView(location.hash.split('/')[2] === 'dashboard' ? 'dashboard' : 'server');
 
   let data = null;
   let editor = null;
@@ -35,16 +56,54 @@ export async function show(main, ctx) {
     source: () => get('server'),
     draw: (d) => {
       data = d;
+      drawPack();
       drawListing();
       drawRestart();
       drawCertificate();
       drawHistory();
       drawSessions();
     },
-    panels: [listing, restart, history, certificate, sessions],
+    panels: [pack, listing, restart, history, certificate, sessions],
     status,
   });
   const soon = coalesce(load, 700);
+
+  // ---- the pack --------------------------------------------------------------------------------------------------
+
+  let notesOpen = false;
+
+  function drawPack() {
+    const p = data.pack;
+    const latest = p.latest?.version ? p.latest : null;
+    // An update downloaded while the server ran waits for its next start.
+    const waiting = p.pending && p.pending !== p.installed ? p.pending : null;
+    const ahead = latest && newer(latest.version, p.installed) ? latest : null;
+    const toUpdate = ahead && (!waiting || newer(ahead.version, waiting)) ? ahead : null;
+    const lines = [];
+    if (waiting) lines.push(h('p', { class: 'state-line' }, sq('warn'), S.pending(waiting)));
+    if (toUpdate) {
+      lines.push(h('p', { class: 'state-line' }, sq('warn'), S.available(toUpdate.version)),
+        h('p', { class: 'quiet' }, words(S.updateHow('{0}'), code(p.command))));
+    }
+    if (latest && !waiting && !toUpdate) lines.push(h('p', { class: 'state-line' }, sq('good'), S.upToDate));
+    if (p.checkError) lines.push(h('p', { class: 'error-text' }, S.checkFailed(errorText({ problem: p.checkError }))));
+    const text = latest?.notes ? scrollArea(h('p', { class: 'notes', tabindex: '0', hidden: !notesOpen }, latest.notes)) : null;
+    const toggle = text ? rowButton(S.notes, () => {
+      notesOpen = !notesOpen;
+      text.hidden = !notesOpen;
+      toggle.setAttribute('aria-expanded', String(notesOpen));
+    }, '', { 'aria-expanded': String(notesOpen) }) : null;
+    redraw(pack.tools, toggle);
+    fill(pack.body,
+      values([
+        [S.packFacts.installed, p.installed ? `${p.name} ${p.installed}` : null],
+        [S.packFacts.latest, latest ? [latest.version, latest.published ? h('span', { class: 'tag' }, ago(latest.published)) : null] : null],
+        ['Minecraft', p.minecraft],
+        ['NeoForge', p.neoforge],
+      ]),
+      lines,
+      text);
+  }
 
   // ---- the server list ------------------------------------------------------------------------------------------
 
@@ -168,84 +227,77 @@ export async function show(main, ctx) {
   function drawCertificate() {
     const c = data.certificate;
     if (!c.serving) {
+      fill(certificate.tools);
       showEmpty(certificate.body, S.plainHttp);
       return;
     }
     const F = S.facts;
-    const rows = [];
-    rows.push([F.inUse, c.own ? words(S.ownFile('{0}'), code(c.file)) : S.byAuthority]);
-    if (c.names) rows.push([F.names, h('span', { class: 'mono' }, c.names.join(', '))]);
-    if (c.validUntil) rows.push([F.valid, when(c.validUntil)]);
-    rows.push([F.renewal, c.own ? S.ownRenewal : c.renewsAt ? S.renews(when(c.renewsAt)) : '']);
-    if (c.authority) {
-      rows.push([F.authority, c.authority.name]);
-      if (c.authority.fingerprint) rows.push([F.fingerprint, h('span', { class: 'mono' }, c.authority.fingerprint)]);
-    }
+    const names = (c.names ?? []).filter((n) => !LOOPBACK.has(n));
+    redraw(certificate.tools, c.authority
+      ? linkButton(S.download, '/api/authority', 'compact', { download: 'cosmiocraft-dashboard-authority.crt' }) : null);
     fill(certificate.body,
-      c.problem ? h('p', { class: 'panel-empty failed' }, h('span', { class: 'error-text' }, S.renewFailed(c.problem))) : null,
-      h('dl', { class: 'facts' }, rows.map(([k, v]) => h('div', null, h('dt', null, k), h('dd', null, v)))),
-      h('div', { class: 'cert-notes' },
-        c.ownPending ? h('p', null, words(S.ownPending('{0}'), code(c.file))) : null,
-        c.authority ? h('p', null, h('a', { href: '/api/authority', download: 'cosmiocraft-dashboard-authority.crt' }, S.download)) : null,
-        c.authority ? h('p', { class: 'quiet' }, S.device) : null,
-        h('p', { class: 'quiet' }, S.hsts)));
+      c.problem ? h('p', { class: 'error-text' }, S.renewFailed(c.problem)) : null,
+      c.ownPending ? h('p', { class: 'warn-text' }, words(S.ownPending('{0}'), code(c.file))) : null,
+      values([
+        [F.issuer, c.own ? words(S.ownFile('{0}'), code(c.file)) : c.authority?.name],
+        [F.valid, c.validUntil ? when(c.validUntil) : null],
+        [F.renewal, c.own ? S.ownRenewal : c.renewsAt ? S.renews(when(c.renewsAt)) : null],
+        c.names ? [F.names, names.length ? h('span', { class: 'mono' }, names.join(', ')) : null] : null,
+        c.authority?.fingerprint ? [F.fingerprint, h('span', { class: 'mono' }, c.authority.fingerprint)] : null,
+      ], 'pairs'),
+      c.authority ? h('p', { class: 'hint' }, S.device) : null);
   }
 
   // ---- the history start ----------------------------------------------------------------------------------------
 
+  const historyResult = h('div', { class: 'form-result' });
+  const historyDate = dateField({ id: 'history-date', label: S.date, max: Date.now() });
+
   function drawHistory() {
     const start = data.history.start;
-    const result = h('div', { class: 'form-result' });
     const set = async (value) => {
       try {
         await post('history', { start: value });
+        historyDate.value = null;
+        note(historyResult, '');
         await load();
       } catch (err) {
-        note(result, errorText(err), true);
+        note(historyResult, errorText(err), true);
       }
     };
     const now = button(S.startNow, () => confirmInPlace(now, S.confirmNow, S.hide, () => set('now'), 'primary'));
-    const today = new Date();
-    const pad = (n) => String(n).padStart(2, '0');
-    const date = h('input', {
-      type: 'date', class: 'input small', id: 'history-date',
-      max: `${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`,
-    });
-    const setDate = button(S.set, () => {
-      if (!date.value) return date.focus();
-      return set(new Date(`${date.value}T00:00`).getTime());
-    });
     fill(history.body,
-      h('p', null, start ? S.historyFrom(when(start)) : S.historyAll),
-      h('div', { class: 'history-form' },
+      values([[S.historyShown, start ? S.historyFrom(when(start)) : S.historyAll]]),
+      h('div', { class: 'bar-fields' },
+        h('div', { class: 'field' }, h('label', { class: 'field-label', for: 'history-date' }, S.date), historyDate),
+        button(t.common.set, () => (historyDate.value === null ? historyDate.focus() : set(historyDate.value))),
         now,
-        h('div', { class: 'history-date' }, h('label', { class: 'field-label', for: 'history-date' }, S.date), date, setDate),
-        start ? link(S.showAll, () => set(0)) : null),
-      result,
+        start ? button(S.showAll, () => set(0)) : null),
+      historyResult,
       h('p', { class: 'hint' }, S.historyScope));
   }
 
   // ---- the planned restart --------------------------------------------------------------------------------------
 
   /** The restart planned, or a form to plan one; the maintenance flag, when the server mod is there to read it. */
+  const planAt = dateField({ id: 'plan-at', label: S.planAt, time: true, min: Date.now(), max: Date.now() + WEEK });
+
   function drawRestart() {
     const r = data.restart;
     const result = h('div', { class: 'form-result' });
     const parts = [];
     if (!r.canRestart) parts.push(h('p', null, t.control.noStartAgain));
-    else if (r.begun) parts.push(h('p', null, S.planBegun));
+    else if (r.begun) parts.push(h('p', { class: 'state-line' }, sq('warn'), S.planBegun));
     else if (r.restartAt) {
-      parts.push(h('div', { class: 'history-form plan-now' },
-        h('p', null, S.planned(when(r.restartAt), duration(r.restartAt - Date.now()))),
+      parts.push(h('div', { class: 'bar-fields' },
+        values([[S.planAt, when(r.restartAt)], [S.planLeft, duration(r.restartAt - Date.now())]]),
         action(button, S.unplan, () => post('server', { action: 'unplan' }).then(() => ''), { where: result, after: changed })));
     } else {
-      parts.push(h('p', null, S.planNone));
-      const at = h('input', { type: 'datetime-local', class: 'input small when', id: 'plan-at', step: '60' });
       const submit = button(S.planButton, async () => {
-        const time = at.value ? new Date(at.value).getTime() : NaN;
-        if (!(time >= Date.now() + 60_000)) {
+        const time = planAt.value ?? 0;
+        if (time < Date.now() + 60_000) {
           note(result, S.planTime, true);
-          at.focus();
+          planAt.focus();
           return;
         }
         submit.disabled = true;
@@ -254,6 +306,7 @@ export async function show(main, ctx) {
             action: 'plan', at: time, soon: t.control.notices.restartSoon, cancelled: t.control.notices.restartCancelled,
           });
           note(result, '');
+          planAt.value = null;
           await changed();
         } catch (err) {
           note(result, errorText(err), true);
@@ -261,8 +314,8 @@ export async function show(main, ctx) {
           submit.disabled = false;
         }
       }, 'primary');
-      parts.push(h('div', { class: 'history-form' },
-        h('div', { class: 'history-date' }, h('label', { class: 'field-label', for: 'plan-at' }, S.planAt), at, submit)));
+      parts.push(h('div', { class: 'bar-fields' },
+        h('div', { class: 'field wide' }, h('label', { class: 'field-label', for: 'plan-at' }, S.planAt), planAt), submit));
     }
     parts.push(result);
     if (r.canRestart) parts.push(h('p', { class: 'hint' }, `${S.planWarnings(r.mod, r.warnSeconds)} ${S.planRule}`));
@@ -304,23 +357,23 @@ export async function show(main, ctx) {
         note(sessions.body, errorText(err), true);
       }
     };
-    const endOthers = button(S.endOthers, () =>
+    const endOthers = rowButton(S.endOthers, () =>
       confirmInPlace(endOthers, S.confirmEndOthers(others), S.end, () => end({ action: 'endOthers' })));
-    fill(sessions.tools, others > 0 ? endOthers : null);
+    redraw(sessions.tools, others > 0 ? endOthers : null);
     if (list.length === 0) {
       showEmpty(sessions.body, S.sessionsNone);
       return;
     }
     // An IPv6 address may break after a colon in a narrow table; an IPv4 address stays whole.
     const breakable = (text) => text.split(':').flatMap((part, i, all) => (i < all.length - 1 ? [`${part}:`, h('wbr')] : [part]));
-    const row = (s) => h('tr', { class: s.current ? 'open' : null },
+    const row = (s) => h('tr', { class: s.current ? 'open' : null, 'data-key': s.id ?? 'current' },
       h('td', null, s.created ? when(s.created) : h('span', { class: 'faint' }, S.notRecorded)),
-      h('td', null, s.lastUsed ? ago(s.lastUsed) : ''),
-      h('td', { class: 'mono address' }, breakable(s.address ?? '')),
+      cell(s.lastUsed ? ago(s.lastUsed) : null),
+      cell(s.address ? breakable(s.address) : null, { class: 'mono address' }),
       h('td', { class: 'end' }, s.current
         ? h('span', { class: 'faint' }, S.current)
-        : link(S.end, () => end({ action: 'end', id: s.id }))));
-    fill(sessions.body, h('table', { class: 'table' },
+        : rowButton(S.end, () => end({ action: 'end', id: s.id }))));
+    redraw(sessions.body, h('table', { class: 'table' },
       h('thead', null, h('tr', null,
         h('th', { scope: 'col' }, S.columns.started),
         h('th', { scope: 'col' }, S.columns.used),
@@ -337,6 +390,17 @@ export async function show(main, ctx) {
     off();
     soon.cancel();
   };
+}
+
+/** Whether version a is later than b, number by number; any version is later than an unknown one. */
+function newer(a, b) {
+  if (!b) return true;
+  const parts = (v) => v.split(/[.-]/).map((x) => parseInt(x, 10) || 0);
+  const [x, y] = [parts(a), parts(b)];
+  for (let i = 0; i < Math.max(x.length, y.length); i++) {
+    if ((x[i] ?? 0) !== (y[i] ?? 0)) return (x[i] ?? 0) > (y[i] ?? 0);
+  }
+  return false;
 }
 
 /** The characters a line shows: without its formatting codes. */

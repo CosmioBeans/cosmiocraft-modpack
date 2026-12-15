@@ -22,6 +22,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -54,6 +55,38 @@ public final class ServerToolsGameTests {
                 "the Spanish text is missing from the jar");
         helper.assertTrue(ServerTools.active() != null, "the server tools did not start");
         helper.succeed();
+    }
+
+    /** rules.json lists every game rule with its default, and follows a change within seconds. */
+    @GameTest(template = "empty", timeoutTicks = 2000)
+    public static void aGameRuleChangeIsInTheRulesFile(GameTestHelper helper) {
+        ServerTools tools = ServerTools.active();
+        MinecraftServer server = helper.getLevel().getServer();
+        int before = server.getGameRules().getInt(GameRules.RULE_SPAWN_CHUNK_RADIUS);
+        int set = before == 4 ? 5 : 4;
+        helper.assertTrue(run(server, "gamerule spawnChunkRadius " + set) == set, "the command failed");
+        helper.succeedWhen(() -> {
+            JsonObject rule = rule(tools, "spawnChunkRadius");
+            helper.assertTrue(rule != null, "no spawnChunkRadius in rules.json");
+            helper.assertTrue("number".equals(Json.string(rule, "kind")), "kind: " + rule);
+            helper.assertTrue("2".equals(Json.string(rule, "default")), "default: " + rule);
+            helper.assertTrue(String.valueOf(set).equals(Json.string(rule, "value")), "value: " + rule);
+            run(server, "gamerule spawnChunkRadius " + before);
+        });
+    }
+
+    private static JsonObject rule(ServerTools tools, String name) {
+        try {
+            JsonObject file = Json.parseObject(Files.readString(tools.paths.rules(), StandardCharsets.UTF_8));
+            for (var item : Json.array(file, "rules")) {
+                if (name.equals(Json.string(item.getAsJsonObject(), "name"))) {
+                    return item.getAsJsonObject();
+                }
+            }
+        } catch (IOException e) {
+            throw new GameTestAssertException("no rules.json yet");
+        }
+        return null;
     }
 
     @GameTest(template = "empty", timeoutTicks = 200)

@@ -811,6 +811,10 @@ public final class LogBook {
         historyStart = time;
     }
 
+    public long historyStart() {
+        return historyStart;
+    }
+
     /** Who the log says is playing, and since when. */
     public synchronized Map<String, Long> online() {
         return new LinkedHashMap<>(onlineSince);

@@ -147,12 +147,7 @@ final class WorldTests {
         same("hard", json.get("difficulty"));
         same(true, json.get("difficultyLocked"));
         same(SEED, json.get("seed"));
-        List<Map<String, Object>> r = l.rules();
-        same("keepInventory", r.get(0).get("name"));
-        same(true, r.get(0).get("changed"));
-        same("someModRule", r.get(1).get("name"));
-        same(null, r.get(1).get("default"));
-        same(false, r.get(2).get("changed"));
+        same("5", l.gameRules().get("someModRule"));
         yes(Level.DEFAULT_RULES.containsKey("playersSleepingPercentage"), "the game's rules are known");
         for (String c : Level.COMMON_RULES) yes(Level.DEFAULT_RULES.containsKey(c), "a common rule has a default: " + c);
 
@@ -344,6 +339,155 @@ final class WorldTests {
         same(0, backups.kept().size());
     }
 
+    // ---- the World page's own actions ---------------------------------------------------------------------------
+
+    private static World world(Path root, Config config, Backups backups, WorldLabels labels) throws IOException {
+        ActionNotes notes = notes(root);
+        WorldJobs jobs = new WorldJobs(config.server, config.data, backups, labels, notes, new FakeServer(config.server), () -> "world");
+        return new World(config, new ServerProperties(config.server), backups, labels, jobs, new Pregen(config.server), notes,
+            new UpdateLock(config.server), new ServerFiles(config.server, () -> config.server.resolve("world")));
+    }
+
+    private static void refused(String code, Request r) throws Exception {
+        try {
+            r.run();
+        } catch (RequestError e) {
+            same(code, e.problem().code());
+            return;
+        }
+        throw new AssertionError("not refused as " + code);
+    }
+
+    private interface Request {
+        void run() throws Exception;
+    }
+
+    /** A folder as the updater leaves it: an update of this server, undone or not. */
+    private static Path updateBackup(Config config, String stamp, boolean undone) throws IOException {
+        Path folder = config.updateBackups.resolve("cosmiocraft-" + stamp);
+        Files.createDirectories(folder.resolve("mods"));
+        Files.writeString(folder.resolve("mods").resolve("old.jar"), "old");
+        Files.writeString(folder.resolve("manifest"), "server=" + config.server + "\nfrom=1.0.0\nto=1.1.0\n"
+            + (undone ? "rolled_back=2020-02-01 10:00:00\n" : ""));
+        return folder;
+    }
+
+    static void manage(Path root) throws Exception {
+        Path server = root.resolve("server");
+        Config config = server(server, 5, Long.parseLong(SEED), 1000);
+        Path conf = server.resolve("cosmiocraft").resolve("dashboard.conf");
+        Files.writeString(conf, "# kept as it is\nPORT=8443\n  KEEP_WORLD_BACKUPS = 5\nSERVICE=\n");
+        WorldLabels labels = new WorldLabels(config.data);
+        Backups backups = new Backups(config, ZoneId.of("UTC"), () -> "world", labels);
+        World world = world(root, config, backups, labels);
+
+        // The interval and the number kept: in force at once, and in dashboard.conf with the rest as it was.
+        world.backupSettings(12, 3, null);
+        same(12, config.backupEveryHours);
+        same(3, config.keepWorldBackups);
+        same("# kept as it is\nPORT=8443\n  KEEP_WORLD_BACKUPS = 3\nSERVICE=\nBACKUP_EVERY_HOURS=12\n", Files.readString(conf));
+        Config again = new Config(server);
+        same(12, again.backupEveryHours);
+        same(3, again.keepWorldBackups);
+        world.backupSettings(0, 3, null);
+        same(null, backups.nextDue(0));
+        refused("backup.settings", () -> world.backupSettings(-1, 3, null));
+        refused("backup.settings", () -> world.backupSettings(169, 3, null));
+        refused("backup.settings", () -> world.backupSettings(6, 0, null));
+        Files.delete(conf);
+        world.backupSettings(6, 4, null);
+        yes(Files.readString(conf).contains("PORT=8443\n") && Files.readString(conf).contains("KEEP_WORLD_BACKUPS=4\n"),
+            "a missing dashboard.conf is written whole");
+
+        // Deleting: a world backup with its files, an update's whole folder; only names from the list.
+        Backups.Backup made = backups.make(SAVES, true);
+        Path first = updateBackup(config, "2020-01-01_10-00-00", false);
+        Path second = updateBackup(config, "2020-01-02_10-00-00", false);
+        Path undone = updateBackup(config, "2020-01-03_10-00-00", true);
+        Map<String, Object> shown = world.backupsJson();
+        Map<String, Object> rollback = new LinkedHashMap<>();
+        for (Object o : Json.array(shown.get("list"))) {
+            Map<String, Object> b = Json.object(o);
+            if (Boolean.TRUE.equals(b.get("rollback"))) rollback = b;
+            if (b.get("kind").equals("world")) same("this", b.get("holds"));
+            else same("noArchive", b.get("problem"));
+        }
+        same(second.getFileName().toString(), rollback.get("name"));
+        refused("backup.missing", () -> world.delete("world", "../dashboard.conf", null));
+        refused("backup.missing", () -> world.delete("update", made.name(), null));
+        yes(backups.claim(), "the claim is free after a refusal");
+        refused("backup.busy", () -> world.delete("world", made.name(), null));
+        backups.release();
+        world.keep(made.name(), true, null);
+        world.keep(first.getFileName().toString(), true, null);
+        world.delete("world", made.name(), null);
+        yes(!Files.exists(made.path()) && !Files.exists(WorldLabels.labelFile(made.path()))
+            && !Files.exists(made.path().resolveSibling(made.name() + ".sha256")), "the backup went with its checksum and label");
+        same(List.of(first.getFileName().toString()), new ArrayList<>(backups.kept()));
+        world.delete("update", undone.getFileName().toString(), null);
+        yes(!Files.exists(undone), "the update's folder went");
+
+        // The updater's own pruning leaves what is marked to keep, and doesn't count it.
+        UpdateBackup current = new UpdateBackup(updateBackup(config, "2020-01-04_10-00-00", false));
+        UpdateBackup.prune(config.updateBackups, config.server, current, 1, w -> { });
+        yes(Files.isDirectory(first), "the kept update backup stays");
+        yes(!Files.exists(second), "the older one goes");
+        yes(Files.isDirectory(current.dir), "the current one stays");
+    }
+
+    static void rules(Path root) throws Exception {
+        Path server = root.resolve("server");
+        Config config = server(server, 5, Long.parseLong(SEED), 1000);
+        Path levelFile = server.resolve("world").resolve("level.dat");
+        Map<String, String> saved = new LinkedHashMap<>();
+        saved.put("keepInventory", "true");
+        saved.put("randomTickSpeed", "3");
+        saved.put("aModRule", "5");
+        Files.write(levelFile, levelDat("world", Long.parseLong(SEED), 0, 64, 0, 1000, saved));
+        ServerFiles files = new ServerFiles(server, () -> server.resolve("world"));
+        GameRules rules = new GameRules(files);
+        Level level = Level.read(Files.readAllBytes(levelFile));
+        long written = System.currentTimeMillis() - 60_000;
+
+        // From level.dat: the game's rules first, a mod's without a default.
+        List<GameRules.Rule> list = rules.list(level, written, true);
+        same(List.of("keepInventory", "randomTickSpeed", "aModRule"), list.stream().map(GameRules.Rule::name).toList());
+        same(new GameRules.Rule("keepInventory", "bool", "true", "false"), list.get(0));
+        yes(list.get(0).changed() && !list.get(1).changed(), "which rules are changed");
+        same(new GameRules.Rule("aModRule", "number", "5", null), list.get(2));
+        same(false, list.get(2).toJson().get("changed"));
+
+        // A change goes to the game, and shows until the game has saved it.
+        List<String> commands = new ArrayList<>();
+        Rcon.Console game = c -> {
+            commands.add(c);
+            return c.endsWith(" -1") ? "Integer must not be less than 0, found -1" : "Gamerule x is now set to: y";
+        };
+        same("true", rules.set(list, "keepInventory", "false", game).value());
+        same(List.of("gamerule keepInventory false"), commands);
+        same("false", rules.list(level, written, true).get(0).value());
+        same("true", rules.list(level, System.currentTimeMillis() + 1000, true).get(0).value());
+        refused("world.ruleValue", () -> rules.set(list, "keepInventory", "yes", game));
+        refused("world.ruleValue", () -> rules.set(list, "randomTickSpeed", "3 4", game));
+        refused("world.rule", () -> rules.set(list, "doFireTick", "true", game));
+        refused("world.answer", () -> rules.set(list, "randomTickSpeed", "-1", game));
+        same(2, commands.size());
+
+        // With the server mod's rules.json: the values in use, and the mods' defaults.
+        Path folder = files.folder();
+        Files.createDirectories(folder);
+        String now = java.time.OffsetDateTime.now().toString();
+        Files.writeString(folder.resolve("state.json"), "{\"v\":1,\"run\":\"r1\",\"time\":\"" + now + "\"}");
+        Files.writeString(folder.resolve("rules.json"), "{\"v\":1,\"run\":\"r1\",\"time\":\"" + now + "\",\"rules\":["
+            + "{\"name\":\"aModRule\",\"kind\":\"number\",\"value\":\"7\",\"default\":\"5\"},"
+            + "{\"name\":\"keepInventory\",\"kind\":\"bool\",\"value\":\"true\",\"default\":\"false\"}]}");
+        same(new GameRules.Rule("aModRule", "number", "7", "5"), rules.list(level, written, true).get(2));
+        // Stopped, or from another run: what the game saved, with the defaults still known.
+        same(new GameRules.Rule("aModRule", "number", "5", "5"), rules.list(level, written, false).get(2));
+        Files.writeString(folder.resolve("state.json"), "{\"v\":1,\"run\":\"run2\",\"time\":\"" + now + "\"}");
+        same("5", rules.list(level, written, true).get(2).value());
+    }
+
     // ---- restores and new worlds --------------------------------------------------------------------------------
 
     /** A stand-in for the server: a flag for up, and answers as the game gives them. */
@@ -355,8 +499,6 @@ final class WorldTests {
         volatile Long startedAt;
         /** Where the game would put the spawn point of a new world. */
         int[] spawn = {8, 70, -8};
-        /** Biome tags found at the north-east corner. */
-        List<String> northEast = List.of();
 
         FakeServer(Path server) {
             this.server = server;
@@ -409,15 +551,6 @@ final class WorldTests {
             if (command.startsWith("gamerule ")) {
                 String[] w = command.split(" ");
                 return "Gamerule " + w[1] + " is now set to: " + w[2];
-            }
-            if (command.startsWith("execute in minecraft:overworld if biome ")) {
-                String[] w = command.split(" ");
-                int x = Integer.parseInt(w[5]);
-                int z = Integer.parseInt(w[7]);
-                String tag = w[8];
-                if (tag.equals("#nope:missing")) return "Can't find tag 'nope:missing' of type 'minecraft:worldgen/biome'";
-                boolean corner = x == spawn[0] + WorldJobs.CORNER && z == spawn[2] - WorldJobs.CORNER;
-                return corner && northEast.contains(tag) ? "Test passed" : "Test failed";
             }
             return "";
         }
@@ -548,7 +681,6 @@ final class WorldTests {
         WorldLabels labels = new WorldLabels(config.data);
         Backups backups = new Backups(config, ZoneId.of("UTC"), () -> "world", labels);
         FakeServer game = new FakeServer(server);
-        game.northEast = List.of("#minecraft:is_beach");
         WorldJobs jobs = new WorldJobs(server, config.data, backups, labels, notes(root), game, () -> "world");
 
         WorldJobs.Job j = new WorldJobs.Job("newWorld", null);
@@ -557,7 +689,6 @@ final class WorldTests {
         j.levelName = "world";
         j.rules = WorldJobs.checkRules(Map.of("keepInventory", "true", "doFireTick", "true"));
         j.spawn = new int[] {8, 70, -8};
-        j.unwanted = WorldJobs.checkUnwanted(List.of("#minecraft:is_beach", "#nope:missing"));
         jobs.runNewWorld(j, "world");
         same(null, j.error());
         same("waiting", j.state());
@@ -573,16 +704,6 @@ final class WorldTests {
         yes(game.commands.contains("setworldspawn 8 70 -8"), "the old spawn point is set: " + game.commands);
         yes(game.commands.contains("gamerule keepInventory true"), "the rules are set: " + game.commands);
         yes(!game.commands.contains("gamerule doFireTick true"), "rules at their default are left: " + game.commands);
-        @SuppressWarnings("unchecked")
-        Map<String, Object> check = (Map<String, Object>) j.toJson().get("check");
-        same(false, check.get("clean"));
-        same(List.of("#nope:missing"), check.get("unknown"));
-        @SuppressWarnings("unchecked")
-        List<Map<String, Object>> points = (List<Map<String, Object>>) check.get("points");
-        same(5, points.size());
-        same(List.of("#minecraft:is_beach"), points.get(2).get("found"));
-        same("northEast", points.get(2).get("point"));
-        same(List.of(), points.get(0).get("found"));
         yes(backups.kept().contains((String) j.toJson().get("backup")), "the old world's backup is kept");
 
         // Another seed: the trial world goes, a new one is made.
@@ -606,24 +727,11 @@ final class WorldTests {
     }
 
     static void checks() throws Exception {
-        same("passed", WorldJobs.biomeAnswer("Test passed"));
-        same("failed", WorldJobs.biomeAnswer("Test failed"));
-        same("unloaded", WorldJobs.biomeAnswer("That position is not loaded"));
-        same("unknown", WorldJobs.biomeAnswer("Can't find tag 'x:y' of type 'minecraft:worldgen/biome'"));
         same(12345L, WorldJobs.parseSeed(" 12345 "));
         same((long) "abc".hashCode(), WorldJobs.parseSeed("abc"));
         same("x\\\\y \\u00e9", WorldJobs.escape("x\\y \u00e9"));
         same("\\ lead", WorldJobs.escape(" lead"));
         yes(WorldJobs.checkSeed("").matches("-?\\d+"), "an empty seed becomes a random number");
-        same(WorldJobs.DEFAULT_UNWANTED, WorldJobs.checkUnwanted(List.of()));
-        for (String bad : new String[] {"no colon", "#c:is snowy", "minecraft:Beach"}) {
-            try {
-                WorldJobs.checkUnwanted(List.of(bad));
-                throw new AssertionError("taken as a biome: " + bad);
-            } catch (RequestError expected) {
-                same("world.biome", expected.problem().code());
-            }
-        }
         try {
             WorldJobs.checkRules(Map.of("randomTickSpeed", "3"));
             throw new AssertionError("a rule outside the common ones was taken");
@@ -737,6 +845,22 @@ final class WorldTests {
                 yes(expected.problem().code().startsWith("pregen."), "refused: " + expected.problem().code());
             }
         }
+    }
+
+    /** The seed is compared before the world's id: two worlds of other seeds are never "the same seed". */
+    static void sameWorld() throws IOException {
+        Level now = Level.read(levelDat("world", 5, 0, 64, 0, 1000, Map.of()));
+        Level before = Level.read(levelDat("world", 5, 0, 64, 0, 400, Map.of()));
+        Level further = Level.read(levelDat("world", 5, 0, 64, 0, 2000, Map.of()));
+        Level other = Level.read(levelDat("world", 6, 0, 64, 0, 400, Map.of()));
+        WorldLabels.Id id = new WorldLabels.Id("a", 0, 500);
+        same("noWorld", World.sameWorld(new WorldLabels.Label("world", before, "a", "", false), null, id));
+        same("this", World.sameWorld(new WorldLabels.Label("world", before, "a", "", false), now, id));
+        same("id", World.sameWorld(new WorldLabels.Label("world", before, "b", "", false), now, id));
+        same("seed", World.sameWorld(new WorldLabels.Label("world", other, "b", "", false), now, id));
+        same("seed", World.sameWorld(new WorldLabels.Label("world", other, null, "", false), now, null));
+        same("this", World.sameWorld(new WorldLabels.Label("world", before, null, "", false), now, id));
+        same("later", World.sameWorld(new WorldLabels.Label("world", further, null, "", false), now, id));
     }
 
     /** Reading the names in a tar.gz with the dashboard's own reader. */

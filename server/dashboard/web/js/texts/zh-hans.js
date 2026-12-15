@@ -78,6 +78,7 @@ export default {
     attempts: (n) => `尝试 ${num(n)} 次`,
     players: (n) => `${num(n)} 名玩家`,
     list,
+    set: '设置',
   },
 
   dimensions: {
@@ -123,11 +124,7 @@ export default {
 
   logbook: {
     title: '运行记录',
-    upSince: (when) => `自 ${when} 起运行`,
-    downSince: (when) => `自 ${when} 起停止`,
-    slots: (count, max) => `在线玩家 ${num(count)}/${num(max)}`,
     backingUp: '正在备份',
-    nextBackup: (when) => `下次备份：${when}`,
 
     needs: '需要处理',
     needsNone: '没有需要处理的事项。',
@@ -150,7 +147,6 @@ export default {
       verify: (name) => `某客户端在账户未通过验证的情况下使用了名称 ${name}`,
       other: (name) => `使用名称 ${name} 的客户端被拒绝`,
     },
-    from: (addresses) => `来自 ${addresses}。`,
     address: (address, notes) => (notes.length ? `${address}（${notes.join('，')}）` : address),
     joinedFrom: '此名称曾从该地址加入',
     neoforgeDetail:
@@ -161,19 +157,9 @@ export default {
     verifyDetail:
       'Mojang 会话服务器未能验证该账户：可能是会话服务器不可用，也可能是离线玩家使用了某个 Microsoft 账户的名称。这类玩家可以作为离线玩家添加。',
     addToWhitelist: (name) => `将 ${name} 加入白名单`,
-    attemptFrom: (address) => `最近一次尝试来自 ${address}。`,
-    attemptNoAddress: '日志中没有此次尝试的地址。',
     offlineWarning: '白名单中的离线名称归最先用 EasyAuth 注册它的人所有。',
     // A name's account type on this server, from the UUID the game's lists hold for it.
-    profileLine: {
-      microsoft: '在此服务器上为 Microsoft 账户。',
-      none: '在此服务器上为离线账户。',
-      unknown: '在此服务器上为类型未知的账户。',
-      missing: '在此服务器上没有账户。',
-    },
     newAddress: (name) => `以名称 ${name} 从该名称未曾用过的地址尝试登录`,
-    newAddressJoins: (n) => `其中 ${num(n)} 个连接加入了游戏。`,
-    newAddressRefused: (reasons) => `拒绝原因：${reasons}。`,
     unban: '解封',
     down: '服务器意外停止',
     downDetail: '通常是崩溃或断电所致。最后几行日志在“控制台”页面。',
@@ -191,8 +177,6 @@ export default {
     backUpNow: '立即备份',
     backupStarted: '备份已开始。完成后显示在“世界”页面上。',
     update: (latest, installed) => `CosmioCraft ${latest} 已发布（已安装：${installed}）`,
-    updateDetail: (command) =>
-      `用 ${command} 更新服务器，然后玩家在 CosmioCraft 应用中更新。更新内容在“运行状况”页面。`,
     rcon: 'RCON 已禁用',
     rconDetail: (command) =>
       `控制台和玩家操作需要 RCON。在服务器上的服务器文件夹中运行 ${command}，然后重启服务器。`,
@@ -271,7 +255,6 @@ export default {
       worldRestoreFailed: '世界恢复失败，未替换任何内容',
       worldStartFailed: '更换世界后服务器未启动',
       newWorld: '新世界已开始',
-      newWorldReady: '新世界已运行并完成检查',
       newWorldRetry: '新世界：换一个种子',
       newWorldKept: '已保留新世界',
       newWorldFailed: '新世界失败',
@@ -285,9 +268,6 @@ export default {
   players: {
     title: '玩家',
     views: { label: '视图', whitelist: '白名单', addresses: '地址' },
-    onWhitelist: (n) => `白名单：${num(n)} 名玩家`,
-    whitelistOff: '白名单已关闭：任何知道地址的玩家都可以加入',
-    onlineNow: (n) => `在线：${num(n)} 名玩家`,
     serverStopped: '服务器已停止',
 
     add: '加入白名单',
@@ -366,7 +346,6 @@ export default {
       addresses: '地址',
       attempts: '尝试',
       bans: '封禁',
-      span: (names, addresses) => `日志中有来自 ${num(addresses)} 个地址的 ${num(names)} 个名称`,
       showAll: '显示全部',
       showAttempts: '显示尝试',
       hint: '选择一个名称或地址会筛选另一个列表。',
@@ -391,16 +370,7 @@ export default {
         unknown: '类型未知的账户',
         missing: '此服务器上没有账户',
       },
-      about: (profile, isNew) => (isNew ? `${profile}，此名称未曾用过的地址` : profile),
       // One attempt. address may be null: the log gives none for some refusals.
-      sentence: {
-        joined: (address, name, about) =>
-          `${address ? `位于 ${address} 的客户端` : '某客户端'}使用了名称 ${name}（${about}）并加入了游戏。`,
-        refused: (address, name, about, reason) =>
-          `${address ? `位于 ${address} 的客户端` : '某客户端'}使用了名称 ${name}（${about}）但被拒绝：${reason}。`,
-        disconnected: (address, name, about) =>
-          `${address ? `位于 ${address} 的客户端` : '某客户端'}使用了名称 ${name}（${about}），连接在登录过程中结束。`,
-      },
       facts: {
         profile: '账户',
         attempts: '尝试',
@@ -413,7 +383,6 @@ export default {
         last: '最近出现',
         joinedFrom: '加入地址',
       },
-      timesFrom: (address, n) => `${address}（${num(n)} 次）`,
       noName: '无，只有非 Minecraft 连接',
       ban: '封禁地址',
       confirmBan: (address, joined) =>
@@ -424,17 +393,13 @@ export default {
       bannedPlayers: '玩家',
       bannedAddresses: '地址',
       bansEmpty: '没有封禁。',
-      banFacts: (created, source, until) =>
-        `${created ? `封禁于 ${created}` : '已封禁'}${source ? `，来源：${source}` : ''}，${until ? `至 ${until}` : '永久'}`,
     },
 
     former: '以前的玩家',
     formerHint: '曾在此服务器上游玩，已不在白名单中。',
-    lastSeen: (ago) => `最后在线：${ago}`,
     addAgain: '重新添加',
 
     quests: '任务进度',
-    questsSize: (quests, chapters) => `${num(chapters)} 个章节，共 ${num(quests)} 个任务`,
     questsShared: '队伍成员共享进度。',
     noQuestBook: '此服务器没有任务书。',
     noQuests: '尚未完成任何任务。',
@@ -472,12 +437,8 @@ export default {
 
   world: {
     title: '世界',
-    facts: '世界',
     backUpNow: '立即备份',
     backingUp: '正在备份…',
-    schedule: (hours, keep) => `服务器运行期间每 ${num(hours)} 小时备份一次，保留最新的 ${num(keep)} 个`,
-    next: (when) => `下次：${when}`,
-    scheduleOff: (setting, file) => `定时备份已关闭（${file} 中的 ${setting}）。`,
     busy: '正在备份。服务器继续运行；复制完成前暂停保存。',
     failed: (problem) => `上次备份失败：${problem}`,
 
@@ -485,33 +446,19 @@ export default {
     seed: '种子',
     spawn: '出生点',
     folder: '文件夹',
-    minecraft: (version) => `Minecraft ${version}`,
     difficulty: { peaceful: '和平', easy: '简单', normal: '普通', hard: '困难' },
     locked: '已锁定',
     hardcore: '极限',
-    lastPlayed: (ago) => `上次游玩 ${ago}`,
-    onDisk: (size) => `占用磁盘 ${size}`,
     measuring: '正在计算大小',
     noWorld: (folder) => `还没有名为 ${folder} 的世界文件夹。服务器下次启动时会创建它。`,
     noLevel: (folder) => `世界文件夹 ${folder} 中没有可读取的 level.dat。`,
-    noCurrent: '没有可供比较的当前世界。',
-    checkSpawn: '检查出生点周围的生物群系',
 
     // Backups, by the world they hold.
-    thisWorld: '此世界的备份',
-    thisEmpty: '此世界还没有备份。',
-    otherWorlds: '其他备份',
-    otherEmpty: '没有其他世界的备份。',
-    readingNote: '正在读取无标签备份中的世界。每个备份读取后会移到对应的列表。',
     columns: { made: '创建时间', world: '世界', by: '创建者', size: '大小', rule: '规则', value: '值' },
     by: { dashboard: '控制面板', updater: '更新程序' },
-    kept: '保留',
     keep: '保留',
     unkeep: '取消保留',
-    keepHint: (setting) =>
-      `控制面板按数量（${setting}）清理自己的备份，并跳过保留的备份。更新程序的清理和其他工具不理会此标记。`,
     download: '下载',
-    fromOther: (name, seed) => `来自另一个世界：${name}，种子 ${seed}`,
     reasons: {
       seed: '种子不同',
       id: '种子相同，世界不同',
@@ -522,8 +469,7 @@ export default {
     noArchive: '此更新备份中没有世界的副本',
     noWorldInside: '其中没有世界',
     unreadable: (problem) => `无法读取：${problem}`,
-    fields: { world: '世界', version: '版本', lastPlayed: '上次游玩', folder: '备份中的文件夹', file: '文件' },
-    keptLong: '已保留，因此不会被清理',
+    fields: { version: '版本', lastPlayed: '上次游玩', file: '文件' },
 
     // Restoring.
     restoreSteps:
@@ -532,25 +478,9 @@ export default {
     withSettings: '同时恢复 server.properties、白名单、管理员、封禁和 EasyAuth 账户',
     settingsWarning:
       '这些会替换当前的设置：此备份之后添加、移除或封禁的玩家会回到当时的状态。',
-    confirmLabel: (name) => `输入备份名称以确认：${name}`,
-    restoreButton: '恢复',
-    byHand: '手动恢复',
-    byHandRoot: (folder, account) => `以 root 身份在 ${folder} 中执行。runuser 会让文件仍归服务器账户 ${account} 所有。`,
-    byHandUser: (folder) => `在 ${folder} 中，以运行服务器的账户执行。`,
-    handStop: (command) => `停止服务器：${command}`,
-    handStopPlain: '停止服务器。',
-    handAside: (command) => `将当前世界移开：${command}`,
-    handExtract: (command) => `从备份中解压世界：${command}`,
-    handRename: (command) => `改为世界文件夹的名称：${command}`,
-    handStart: (command) => `启动服务器并检查世界：${command}`,
-    handStartPlain: '启动服务器并检查世界。',
-    handDelete: (folder) => `然后删除 ${folder}。`,
-    checksum: (file) => `控制面板的每个备份旁边都有一个 ${file} 文件。`,
-    checksumWindows: (command) => `下载的副本可以与 ${command} 比对来校验。`,
-    checksumUnix: (command) => `校验方法：在其文件夹中运行 ${command}。`,
 
     // The job under way.
-    jobs: { restore: '恢复', newWorld: '新世界', check: '出生点周围的生物群系' },
+    jobs: { restore: '恢复', newWorld: '新世界' },
     close: '关闭',
     stepStates: { doing: '进行中', done: '完成', failed: '失败', skipped: '已跳过' },
     steps: {
@@ -567,41 +497,26 @@ export default {
       spawn: '设置出生点',
       rules: '设置游戏规则',
       save: '保存世界',
-      identity: '读取新世界',
-      check: '检查出生点周围的生物群系',
       remove: '删除试用世界',
     },
     skipped: { noWorld: '没有当前世界' },
     setAside: (folder) => `原来的文件夹现在是 ${folder}`,
-    jobDone: { restore: '世界已恢复。', newWorld: '已保留新世界。', check: '生物群系已检查。' },
-    clean: '出生点及其周围四个点都没有不需要的生物群系。',
-    notClean: '出生点附近有不需要的生物群系。',
-    points: { spawn: '出生点', northWest: '西北', northEast: '东北', southWest: '西南', southEast: '东南' },
-    noneFound: '无',
-    unknownTags: (tags) => `游戏无法识别，因此未检查：${tags}`,
-    checked: (tags) => `已用 execute if biome 在出生点和距其 12 格的四个角检查：${tags}`,
-    trialWorld: (level, seed) => `新世界 ${level} 已运行，种子为 ${seed}。`,
+    jobDone: { restore: '世界已恢复。', newWorld: '已保留新世界。' },
     keepWorld: '保留此世界',
     tryAnother: '换一个种子',
     anotherSeed: '种子，留空则随机',
     trialNote: '换一个种子会删除此试用世界并新建一个。之前的世界留在其保留的备份中。',
 
     // A new world.
-    newWorld: '新世界',
     newWorldNote: (folder) =>
       `服务器停止，当前世界被备份并保留该备份，其文件夹以 ${folder}-before- 加日期的名称移开。然后服务器在新世界上启动。`,
-    seedLabel: '种子',
     seedHint: '不修改则为当前种子。留空则随机。',
     levelName: '关卡名称（世界文件夹）',
     keepSpawn: (position) => `保持出生点在 ${position}`,
-    rulesLabel: '游戏规则',
-    unwanted: '出生点周围不需要的生物群系',
-    unwantedHint: '生物群系或生物群系标签，以空格分隔。',
     makeWorld: '创建新世界',
     confirmNew: '替换当前世界？',
 
     // Pregeneration with Chunky.
-    pregen: '预生成',
     noChunky: '服务器的 mods 文件夹中没有 Chunky，而预生成需要它。',
     pregenStopped: '预生成在服务器运行时进行。',
     pregenEmpty: '当前服务器日志中没有预生成。',
@@ -611,35 +526,18 @@ export default {
     pregenCenter:
       '在主世界以出生点为中心、在其他维度以 0, 0 为中心的正方形。进度来自服务器日志中 Chunky 的输出行。',
     task: { running: '运行中', paused: '已暂停', stopped: '已停止', done: '完成', cancelled: '已取消' },
-    chunks: (n) => `${num(n)} 个区块`,
-    left: (duration) => `剩余 ${duration}`,
-    rate: (rate) => `每秒 ${rate} 个区块`,
-    took: (duration) => `用时 ${duration}`,
     pause: '暂停',
     resume: '继续',
     cancelTask: '取消任务',
     confirmCancel: (dimension) => `取消 ${dimension} 中的任务？已生成的区块保留；任务进度将丢弃。`,
 
     // Game rules.
-    rules: '游戏规则',
     rulesEmpty: 'level.dat 中没有游戏规则。',
-    defaultIs: (value) => `默认 ${value}`,
   },
 
   health: {
     title: '运行状况',
-    keepingUp: (tps, ms) => `${tps} TPS，每刻 ${ms}`,
-    withinBudget: '未超过 50 毫秒上限',
-    overBudget: '超过 50 毫秒上限',
     noTicks: '没有每刻耗时数据：管理面板通过 neoforge tps 读取该数据，这需要 RCON。',
-    stopped: '服务器已停止。下方的历史记录来自其运行期间。',
-    memoryLine: (parts) => `内存：${parts}`,
-    memoryServer: (used, heap) => (heap ? `服务器 ${used}（堆上限 ${heap}）` : `服务器 ${used}`),
-    memoryMachine: (free, total) => `主机可用 ${free}，共 ${total}`,
-    processorLine: (parts) => `处理器：${parts}`,
-    cores: (n) => `${num(n)} 核`,
-    cpuServer: (percent) => `服务器 ${percent}`,
-    cpuMachine: (percent) => `主机 ${percent}`,
 
     dimensions: '各维度每刻耗时',
     dimensionsEmpty: '暂无每刻耗时数据。服务器运行期间，管理面板每分钟读取一次。',
@@ -655,12 +553,9 @@ export default {
       source: '来源',
       warnings: '警告',
       errors: '错误',
-      latest: '最近一次',
     },
 
     day: '过去 24 小时',
-    noLag: '过去 24 小时内没有卡顿',
-    lagSummary: (times, seconds, when) => `卡顿 ${times}，最长 ${seconds} 秒，最近一次：${when}`,
     tickChart: '每刻耗时，所有维度',
     tickChartOf: (name) => `每刻耗时：${name}`,
     since: (when) => `记录起点：${when}`,
@@ -689,16 +584,6 @@ export default {
     problemsSince: '自上次启动以来',
     problemsNone: '服务器启动以来没有。',
 
-    pack: '整合包',
-    installed: (name, version) => `${name} ${version}`,
-    unknownVersion: (name) => `${name}，版本未知`,
-    minecraft: (version) => `Minecraft ${version}`,
-    neoforge: (version) => `NeoForge ${version}`,
-    available: (version, ago) => `${version} 已发布${ago ? `（${ago}）` : ''}。`,
-    updateHow: (command) => `用 ${command} 更新服务器，然后玩家在 CosmioCraft 应用中更新。`,
-    notes: '更新内容',
-    upToDate: '已是最新版本。',
-    checkFailed: (problem) => `检查更新失败：${problem}`,
   },
 
   server: {
@@ -742,32 +627,20 @@ export default {
     certificate: '管理面板证书',
     plainHttp: '管理面板使用普通 HTTP（--http）：未使用证书。',
     facts: {
-      inUse: '使用中',
-      names: '名称',
       valid: '有效期至',
       renewal: '续签',
-      authority: '证书颁发机构',
-      fingerprint: 'SHA-256',
     },
-    byAuthority: '由管理面板自己的证书颁发机构签发',
     ownFile: (file) => `所有者的证书，来自 ${file}`,
     ownPending: (file) => `${file} 已就位，将在管理面板下次启动时替换此证书。`,
     ownRenewal: '由制作该文件的人负责；管理面板在启动时读取它。',
     renews: (when) => `自动（下次：${when}）；主机获得新地址时会提前`,
     renewFailed: (problem) => `签发新证书失败：${problem}`,
-    download: '下载证书颁发机构的证书',
-    device:
-      '将此文件作为受信任的根证书安装到设备上后，该设备即信任管理面板；在 iPhone 和 iPad 上，还需在“设置”、“通用”、“关于本机”、“证书信任设置”中开启完全信任。',
-    hsts: '打开过管理面板的浏览器会在一年内只使用 HTTPS（HSTS），并直接拒绝不受信任的证书，无法选择继续。',
 
     history: '历史起点',
-    historyAll: '各页面显示全部已记录的历史。',
-    historyFrom: (when) => `各页面显示自 ${when} 起的历史。`,
     startNow: '从现在开始',
     confirmNow: '隐藏此刻之前的历史？不会删除任何文件。',
     hide: '隐藏',
     date: '起始日期',
-    set: '设置',
     showAll: '全部显示',
     historyScope:
       '适用于各页面从日志和测量数据中读取的所有内容，“玩家”页面上的连接尝试除外。不会删除任何文件：设置更早的起点即可重新显示更早的历史。',
@@ -780,6 +653,12 @@ export default {
     end: '结束',
     endOthers: '结束其他所有会话',
     confirmEndOthers: (n) => `结束其他 ${num(n)} 个会话？`,
+    pack: '整合包',
+    available: (version, ago) => `${version} 已发布${ago ? `（${ago}）` : ''}。`,
+    updateHow: (command) => `用 ${command} 更新服务器，然后玩家在 CosmioCraft 应用中更新。`,
+    notes: '更新内容',
+    upToDate: '已是最新版本。',
+    checkFailed: (problem) => `检查更新失败：${problem}`,
   },
 
   // Errors from the dashboard, by their code. args holds the values named in each.
@@ -861,7 +740,6 @@ export default {
     'world.seed': '种子最多 64 个字符，不含控制字符。',
     'world.rule': (a) => `未知的游戏规则：${a.rule}`,
     'world.ruleValue': (a) => `不是 ${a.rule} 的有效值。`,
-    'world.biome': (a) => `不是生物群系或生物群系标签：${a.biome}`,
     'world.noTrial': '没有等待答复的新世界。',
     'world.notTrial': (a) => `文件夹 ${a.name} 不是试用世界，因此保留。`,
     'world.stillUp': '停止后服务器仍在运行。',

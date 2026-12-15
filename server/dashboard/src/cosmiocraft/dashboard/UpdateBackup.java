@@ -16,6 +16,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Set;
 import java.util.function.Consumer;
 import java.util.regex.Pattern;
 
@@ -162,9 +163,16 @@ final class UpdateBackup {
         return out;
     }
 
+    /** The backup that undoing the last update uses: the newest one not undone yet, or null. */
+    static UpdateBackup undoable(Path backups, Path server) throws IOException {
+        UpdateBackup found = null;
+        for (UpdateBackup b : own(backups, server)) if (!b.rolledBack()) found = b;
+        return found;
+    }
+
     /**
-     * Keeps the newest {@code keep} of this server's backups, counting {@code current}, which always stays, and removes
-     * the ones an update left unfinished.
+     * Keeps the newest {@code keep} of this server's backups, counting {@code current}, which always stays, and every
+     * one marked to keep on the dashboard's World page, which doesn't count; removes the ones an update left unfinished.
      */
     static void prune(Path backups, Path server, UpdateBackup current, int keep, Consumer<String> warn) throws IOException {
         for (Path p : unfinished(backups, server)) {
@@ -175,8 +183,10 @@ final class UpdateBackup {
                 warn.accept("couldn't remove the unfinished backup " + p + " (" + e.getMessage() + ")");
             }
         }
+        Set<String> marked = Backups.keptIn(server.resolve("cosmiocraft").resolve("dashboard"));
         List<UpdateBackup> others = new ArrayList<>();
         for (UpdateBackup b : own(backups, server)) {
+            if (marked.contains(b.dir.getFileName().toString())) continue;
             if (current == null || !samePath(b.dir, current.dir)) others.add(b);
         }
         int extra = others.size() - keep + (current == null ? 0 : 1);

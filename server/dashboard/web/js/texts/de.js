@@ -71,6 +71,7 @@ export default {
     attempts: (n) => `${num(n)} ${plural(n, { one: 'Versuch', other: 'Versuche' })}`,
     players: (n) => `${num(n)} Spieler`,
     list,
+    set: 'Festlegen',
   },
 
   dimensions: {
@@ -117,11 +118,7 @@ export default {
 
   logbook: {
     title: 'Logbuch',
-    upSince: (when) => `Läuft seit ${when}`,
-    downSince: (when) => `Gestoppt seit ${when}`,
-    slots: (count, max) => `${num(count)} von ${num(max)} ${plural(max, { one: 'Spieler', other: 'Spielern' })} online`,
     backingUp: 'Sicherung läuft',
-    nextBackup: (when) => `Nächste Sicherung: ${when}`,
 
     needs: 'Handlungsbedarf',
     needsNone: 'Kein Handlungsbedarf.',
@@ -144,7 +141,6 @@ export default {
       verify: (name) => `Ein Client hat den Namen ${name} ohne überprüftes Konto verwendet`,
       other: (name) => `Ein Client mit dem Namen ${name} wurde abgewiesen`,
     },
-    from: (addresses) => `Verbindungen von ${addresses}.`,
     address: (address, notes) => (notes.length ? `${address} (${notes.join(', ')})` : address),
     joinedFrom: 'mit diesem Namen schon von dort beigetreten',
     neoforgeDetail:
@@ -155,20 +151,9 @@ export default {
     verifyDetail:
       'Die Sitzungsserver von Mojang haben das Konto nicht überprüft: Entweder sind sie nicht verfügbar, oder ein Offline-Spieler verwendet den Namen eines Microsoft-Kontos. Ein solcher Spieler kann als Offline-Spieler hinzugefügt werden.',
     addToWhitelist: (name) => `${name} auf die Gästeliste setzen`,
-    attemptFrom: (address) => `Letzter Versuch von ${address}.`,
-    attemptNoAddress: 'Das Log nennt keine Adresse für den Versuch.',
     offlineWarning: 'Ein Offline-Name auf der Gästeliste gehört dem, der ihn zuerst bei EasyAuth registriert.',
     // A name's account type on this server, from the UUID the game's lists hold for it.
-    profileLine: {
-      microsoft: 'Microsoft-Konto auf diesem Server.',
-      none: 'Offline-Konto auf diesem Server.',
-      unknown: 'Konto unbekannten Typs auf diesem Server.',
-      missing: 'Kein Konto auf diesem Server.',
-    },
     newAddress: (name) => `Anmeldeversuch als ${name} von einer für diesen Namen neuen Adresse`,
-    newAddressJoins: (n) =>
-      `${num(n)} ${plural(n, { one: 'Verbindung ist', other: 'Verbindungen sind' })} dem Spiel beigetreten.`,
-    newAddressRefused: (reasons) => `Abgewiesen: ${reasons}.`,
     unban: 'Entsperren',
     down: 'Der Server ist unerwartet ausgefallen',
     downDetail: 'Meist ein Absturz oder ein Stromausfall. Die letzten Logzeilen stehen auf der Seite Konsole.',
@@ -186,8 +171,6 @@ export default {
     backUpNow: 'Jetzt sichern',
     backupStarted: 'Sicherung gestartet. Sie erscheint nach Abschluss auf der Seite Welt.',
     update: (latest, installed) => `CosmioCraft ${latest} ist verfügbar (installiert: ${installed})`,
-    updateDetail: (command) =>
-      `Den Server mit ${command} aktualisieren; danach aktualisieren die Spieler in der CosmioCraft-App. Die Versionshinweise stehen auf der Seite Zustand.`,
     rcon: 'RCON ist deaktiviert',
     rconDetail: (command) =>
       `Die Konsole und die Spieleraktionen nutzen RCON. Auf dem Server im Serverordner ${command} ausführen und den Server danach neu starten.`,
@@ -266,7 +249,6 @@ export default {
       worldRestoreFailed: 'Wiederherstellung der Welt fehlgeschlagen; nichts wurde ersetzt',
       worldStartFailed: 'Server nach einem Weltwechsel nicht gestartet',
       newWorld: 'Neue Welt begonnen',
-      newWorldReady: 'Neue Welt läuft und ist geprüft',
       newWorldRetry: 'Neue Welt: anderer Seed',
       newWorldKept: 'Neue Welt behalten',
       newWorldFailed: 'Neue Welt fehlgeschlagen',
@@ -280,9 +262,6 @@ export default {
   players: {
     title: 'Spieler',
     views: { label: 'Ansicht', whitelist: 'Gästeliste', addresses: 'Adressen' },
-    onWhitelist: (n) => `${num(n)} auf der Gästeliste`,
-    whitelistOff: 'Gästeliste deaktiviert: Jeder Spieler mit der Adresse kann beitreten',
-    onlineNow: (n) => `${num(n)} online`,
     serverStopped: 'Server gestoppt',
 
     add: 'Zur Gästeliste hinzufügen',
@@ -361,8 +340,6 @@ export default {
       addresses: 'Adressen',
       attempts: 'Versuche',
       bans: 'Sperren',
-      span: (names, addresses) =>
-        `${num(names)} ${plural(names, { one: 'Name', other: 'Namen' })} von ${num(addresses)} ${plural(addresses, { one: 'Adresse', other: 'Adressen' })} im Log`,
       showAll: 'Alle anzeigen',
       showAttempts: 'Versuche anzeigen',
       hint: 'Die Auswahl eines Namens oder einer Adresse grenzt die andere Liste ein.',
@@ -391,16 +368,7 @@ export default {
         unknown: 'Konto unbekannten Typs',
         missing: 'kein Konto auf diesem Server',
       },
-      about: (profile, isNew) => (isNew ? `${profile}, für diesen Namen neue Adresse` : profile),
       // One attempt. address may be null: the log gives none for some refusals.
-      sentence: {
-        joined: (address, name, about) =>
-          `${address ? `Ein Client von ${address}` : 'Ein Client'} hat den Namen ${name} verwendet (${about}) und ist dem Spiel beigetreten.`,
-        refused: (address, name, about, reason) =>
-          `${address ? `Ein Client von ${address}` : 'Ein Client'} hat den Namen ${name} verwendet (${about}) und wurde abgewiesen: ${reason}.`,
-        disconnected: (address, name, about) =>
-          `${address ? `Ein Client von ${address}` : 'Ein Client'} hat den Namen ${name} verwendet (${about}); die Verbindung endete während der Anmeldung.`,
-      },
       facts: {
         profile: 'Konto',
         attempts: 'Versuche',
@@ -413,7 +381,6 @@ export default {
         last: 'Zuletzt gesehen',
         joinedFrom: 'Beigetreten von',
       },
-      timesFrom: (address, n) => `${address} (${num(n)}-mal)`,
       noName: 'Keiner, nur Nicht-Minecraft-Verbindungen',
       ban: 'Adresse sperren',
       confirmBan: (address, joined) =>
@@ -424,18 +391,13 @@ export default {
       bannedPlayers: 'Spieler',
       bannedAddresses: 'Adressen',
       bansEmpty: 'Keine Sperren.',
-      banFacts: (created, source, until) =>
-        `${created ? `Gesperrt ${created}` : 'Gesperrt'}${source ? ` von ${source}` : ''}, ${until ? `bis ${until}` : 'ohne Ende'}`,
     },
 
     former: 'Ehemalige Spieler',
     formerHint: 'Haben auf diesem Server gespielt, stehen nicht mehr auf der Gästeliste.',
-    lastSeen: (ago) => `Zuletzt online: ${ago}`,
     addAgain: 'Wieder hinzufügen',
 
     quests: 'Quest-Fortschritt',
-    questsSize: (quests, chapters) =>
-      `${num(quests)} ${plural(quests, { one: 'Quest', other: 'Quests' })} in ${num(chapters)} ${plural(chapters, { one: 'Kapitel', other: 'Kapiteln' })}`,
     questsShared: 'Partys teilen ihren Fortschritt.',
     noQuestBook: 'Dieser Server hat kein Questbuch.',
     noQuests: 'Noch keine Quests abgeschlossen.',
@@ -478,13 +440,8 @@ export default {
 
   world: {
     title: 'Welt',
-    facts: 'Die Welt',
     backUpNow: 'Jetzt sichern',
     backingUp: 'Wird gesichert…',
-    schedule: (hours, keep) =>
-      `Sicherungen ${hours === 1 ? 'stündlich' : `alle ${num(hours)} h`}, solange der Server läuft; ${plural(keep, { one: 'nur die neueste bleibt erhalten', other: `die neuesten ${num(keep)} bleiben erhalten` })}`,
-    next: (when) => `Nächste Sicherung: ${when}`,
-    scheduleOff: (setting, file) => `Geplante Sicherungen sind deaktiviert (${setting} in ${file}).`,
     busy: 'Sicherung wird erstellt. Der Server läuft weiter; das Speichern der Welt ist pausiert, bis die Kopie fertig ist.',
     failed: (problem) => `Die letzte Sicherung ist fehlgeschlagen: ${problem}`,
 
@@ -492,33 +449,19 @@ export default {
     seed: 'Seed',
     spawn: 'Spawnpunkt',
     folder: 'Ordner',
-    minecraft: (version) => `Minecraft ${version}`,
     difficulty: { peaceful: 'Friedlich', easy: 'Einfach', normal: 'Normal', hard: 'Schwer' },
     locked: 'gesperrt',
     hardcore: 'Hardcore',
-    lastPlayed: (ago) => `Zuletzt gespielt ${ago}`,
-    onDisk: (size) => `${size} auf der Festplatte`,
     measuring: 'Größe wird gemessen',
     noWorld: (folder) => `Noch kein Weltordner namens ${folder}. Der Server legt ihn beim nächsten Start an.`,
     noLevel: (folder) => `Der Weltordner ${folder} hat keine lesbare level.dat.`,
-    noCurrent: 'Keine aktuelle Welt zum Vergleichen.',
-    checkSpawn: 'Biome um den Spawnpunkt prüfen',
 
     // Backups, by the world they hold.
-    thisWorld: 'Sicherungen dieser Welt',
-    thisEmpty: 'Noch keine Sicherungen dieser Welt.',
-    otherWorlds: 'Andere Sicherungen',
-    otherEmpty: 'Keine Sicherungen anderer Welten.',
-    readingNote: 'Die Welt in Sicherungen ohne Etikett wird gelesen. Jede kommt danach in ihre Liste.',
     columns: { made: 'Erstellt', world: 'Welt', by: 'Erstellt von', size: 'Größe', rule: 'Regel', value: 'Wert' },
     by: { dashboard: 'Dashboard', updater: 'Update-Programm' },
-    kept: 'behalten',
     keep: 'Behalten',
     unkeep: 'Nicht mehr behalten',
-    keepHint: (setting) =>
-      `Das Dashboard löscht eigene Sicherungen nach Anzahl (${setting}) und überspringt die behaltenen. Das Aufräumen des Update-Programms und andere Werkzeuge beachten die Markierung nicht.`,
     download: 'Herunterladen',
-    fromOther: (name, seed) => `Aus einer anderen Welt: ${name}, Seed ${seed}`,
     reasons: {
       seed: 'anderer Seed',
       id: 'gleicher Seed, andere Welt',
@@ -529,8 +472,7 @@ export default {
     noArchive: 'Keine Kopie der Welt in dieser Update-Sicherung',
     noWorldInside: 'Keine Welt enthalten',
     unreadable: (problem) => `Nicht lesbar: ${problem}`,
-    fields: { world: 'Welt', version: 'Version', lastPlayed: 'Zuletzt gespielt', folder: 'Ordner in der Sicherung', file: 'Datei' },
-    keptLong: 'Behalten, daher vom Aufräumen ausgenommen',
+    fields: { version: 'Version', lastPlayed: 'Zuletzt gespielt', file: 'Datei' },
 
     // Restoring.
     restoreSteps:
@@ -539,25 +481,9 @@ export default {
     withSettings: 'Auch server.properties, die Gästeliste, die Operatoren, die Sperren und die EasyAuth-Konten wiederherstellen',
     settingsWarning:
       'Diese ersetzen die aktuellen: Seit dieser Sicherung hinzugefügte, entfernte oder gesperrte Spieler sind wieder so wie damals.',
-    confirmLabel: (name) => `Name der Sicherung, zur Bestätigung eingetippt: ${name}`,
-    restoreButton: 'Wiederherstellen',
-    byHand: 'Wiederherstellen von Hand',
-    byHandRoot: (folder, account) => `Als root, in ${folder}. runuser lässt die Dateien dem Konto des Servers gehören, ${account}.`,
-    byHandUser: (folder) => `In ${folder}, als das Konto, unter dem der Server läuft.`,
-    handStop: (command) => `Den Server stoppen: ${command}`,
-    handStopPlain: 'Den Server stoppen.',
-    handAside: (command) => `Die aktuelle Welt beiseitelegen: ${command}`,
-    handExtract: (command) => `Die Welt aus der Sicherung entpacken: ${command}`,
-    handRename: (command) => `Ihr den Namen des Weltordners geben: ${command}`,
-    handStart: (command) => `Den Server starten und die Welt prüfen: ${command}`,
-    handStartPlain: 'Den Server starten und die Welt prüfen.',
-    handDelete: (folder) => `Danach ${folder} löschen.`,
-    checksum: (file) => `Neben jeder Sicherung des Dashboards liegt eine Datei ${file}.`,
-    checksumWindows: (command) => `Zum Prüfen einer heruntergeladenen Kopie mit ${command} vergleichen.`,
-    checksumUnix: (command) => `Zum Prüfen ${command} im Ordner der Sicherung ausführen.`,
 
     // The job under way.
-    jobs: { restore: 'Wiederherstellung', newWorld: 'Neue Welt', check: 'Biome um den Spawnpunkt' },
+    jobs: { restore: 'Wiederherstellung', newWorld: 'Neue Welt' },
     close: 'Schließen',
     stepStates: { doing: 'Läuft', done: 'Erledigt', failed: 'Fehlgeschlagen', skipped: 'Übersprungen' },
     steps: {
@@ -574,41 +500,26 @@ export default {
       spawn: 'Spawnpunkt setzen',
       rules: 'Spielregeln setzen',
       save: 'Welt speichern',
-      identity: 'Neue Welt lesen',
-      check: 'Biome um den Spawnpunkt prüfen',
       remove: 'Probewelt löschen',
     },
     skipped: { noWorld: 'keine aktuelle Welt' },
     setAside: (folder) => `der Ordner, der dort war, heißt jetzt ${folder}`,
-    jobDone: { restore: 'Welt wiederhergestellt.', newWorld: 'Neue Welt behalten.', check: 'Biome geprüft.' },
-    clean: 'Keines der unerwünschten Biome am Spawnpunkt oder an den vier Punkten um ihn herum.',
-    notClean: 'Unerwünschte Biome nahe dem Spawnpunkt.',
-    points: { spawn: 'Spawnpunkt', northWest: 'Nordwesten', northEast: 'Nordosten', southWest: 'Südwesten', southEast: 'Südosten' },
-    noneFound: 'keine',
-    unknownTags: (tags) => `Dem Spiel unbekannt, daher nicht geprüft: ${tags}`,
-    checked: (tags) => `Mit execute if biome geprüft, am Spawnpunkt und an den vier Ecken 12 Blöcke entfernt, auf: ${tags}`,
-    trialWorld: (level, seed) => `Die neue Welt ${level} läuft, mit Seed ${seed}.`,
+    jobDone: { restore: 'Welt wiederhergestellt.', newWorld: 'Neue Welt behalten.' },
     keepWorld: 'Diese Welt behalten',
     tryAnother: 'Anderen Seed versuchen',
     anotherSeed: 'Seed, leer für zufällig',
     trialNote: 'Ein anderer Seed löscht diese Probewelt und erstellt eine neue. Die Welt davor bleibt in ihrer behaltenen Sicherung.',
 
     // A new world.
-    newWorld: 'Neue Welt',
     newWorldNote: (folder) =>
       `Der Server stoppt, die aktuelle Welt wird gesichert und diese Sicherung behalten, und ihr Ordner wird als ${folder}-before- mit dem Datum beiseitegelegt. Danach startet der Server mit der neuen Welt.`,
-    seedLabel: 'Seed',
     seedHint: 'Der aktuelle Seed, sofern nicht geändert. Leer für einen zufälligen.',
     levelName: 'Levelname (der Weltordner)',
     keepSpawn: (position) => `Spawnpunkt bei ${position} beibehalten`,
-    rulesLabel: 'Spielregeln',
-    unwanted: 'Unerwünscht um den Spawnpunkt',
-    unwantedHint: 'Biome oder Biom-Tags, durch Leerzeichen getrennt.',
     makeWorld: 'Neue Welt erstellen',
     confirmNew: 'Die aktuelle Welt ersetzen?',
 
     // Pregeneration with Chunky.
-    pregen: 'Vorgenerierung',
     noChunky: 'Chunky ist nicht im Mod-Ordner des Servers, und die Vorgenerierung braucht es.',
     pregenStopped: 'Die Vorgenerierung läuft, während der Server läuft.',
     pregenEmpty: 'Keine Vorgenerierung im aktuellen Serverprotokoll.',
@@ -618,10 +529,6 @@ export default {
     pregenCenter:
       'Ein Quadrat um den Spawnpunkt in der Oberwelt, um 0, 0 in anderen Dimensionen. Der Fortschritt stammt aus den Zeilen von Chunky im Serverprotokoll.',
     task: { running: 'Läuft', paused: 'Pausiert', stopped: 'Angehalten', done: 'Fertig', cancelled: 'Abgebrochen' },
-    chunks: (n) => `${num(n)} ${plural(n, { one: 'Chunk', other: 'Chunks' })}`,
-    left: (duration) => `noch ${duration}`,
-    rate: (rate) => `${rate} Chunks/s`,
-    took: (duration) => `in ${duration}`,
     pause: 'Pausieren',
     resume: 'Fortsetzen',
     cancelTask: 'Aufgabe abbrechen',
@@ -629,25 +536,12 @@ export default {
       `Die Aufgabe in ${dimension} abbrechen? Erzeugte Chunks bleiben; der Fortschritt der Aufgabe geht verloren.`,
 
     // Game rules.
-    rules: 'Spielregeln',
     rulesEmpty: 'Keine Spielregeln in level.dat.',
-    defaultIs: (value) => `Standard ${value}`,
   },
 
   health: {
     title: 'Zustand',
-    keepingUp: (tps, ms) => `${tps} TPS, ${ms} pro Tick`,
-    withinBudget: 'innerhalb des Budgets von 50 ms',
-    overBudget: 'über dem Budget von 50 ms',
     noTicks: 'Keine Tick-Daten: Das Dashboard liest sie mit neoforge tps, und das erfordert RCON.',
-    stopped: 'Server gestoppt. Der Verlauf unten stammt aus der Zeit, in der er lief.',
-    memoryLine: (parts) => `Arbeitsspeicher: ${parts}`,
-    memoryServer: (used, heap) => (heap ? `Server ${used} (Heap-Limit ${heap})` : `Server ${used}`),
-    memoryMachine: (free, total) => `Rechner ${free} von ${total} frei`,
-    processorLine: (parts) => `Prozessor: ${parts}`,
-    cores: (n) => `${num(n)} ${plural(n, { one: 'Kern', other: 'Kerne' })}`,
-    cpuServer: (percent) => `Server ${percent}`,
-    cpuMachine: (percent) => `Rechner ${percent}`,
 
     dimensions: 'Tick-Zeit nach Dimension',
     dimensionsEmpty: 'Noch keine Tick-Daten. Das Dashboard liest sie einmal pro Minute, solange der Server läuft.',
@@ -663,12 +557,9 @@ export default {
       source: 'Quelle',
       warnings: 'Warnungen',
       errors: 'Fehler',
-      latest: 'Letzte Meldung',
     },
 
     day: 'Letzte 24 Stunden',
-    noLag: 'Kein Rückstand in den letzten 24 Stunden',
-    lagSummary: (times, seconds, when) => `${times} im Rückstand, um bis zu ${seconds} s, zuletzt ${when}`,
     tickChart: 'Zeit pro Tick, alle Dimensionen',
     tickChartOf: (name) => `Zeit pro Tick: ${name}`,
     since: (when) => `Erfasst seit ${when}`,
@@ -698,16 +589,6 @@ export default {
     problemsSince: 'Seit dem letzten Start',
     problemsNone: 'Keine seit dem Serverstart.',
 
-    pack: 'Pack',
-    installed: (name, version) => `${name} ${version}`,
-    unknownVersion: (name) => `${name}, Version unbekannt`,
-    minecraft: (version) => `Minecraft ${version}`,
-    neoforge: (version) => `NeoForge ${version}`,
-    available: (version, ago) => `${version} ist verfügbar${ago ? `, veröffentlicht ${ago}` : ''}.`,
-    updateHow: (command) => `Den Server mit ${command} aktualisieren; danach aktualisieren die Spieler in der CosmioCraft-App.`,
-    notes: 'Versionshinweise',
-    upToDate: 'Auf dem neuesten Stand.',
-    checkFailed: (problem) => `Update-Prüfung fehlgeschlagen: ${problem}`,
   },
 
   server: {
@@ -752,32 +633,20 @@ export default {
     certificate: 'Dashboard-Zertifikat',
     plainHttp: 'Das Dashboard läuft über einfaches HTTP (--http): Kein Zertifikat ist in Gebrauch.',
     facts: {
-      inUse: 'In Gebrauch',
-      names: 'Namen',
       valid: 'Gültig bis',
       renewal: 'Erneuerung',
-      authority: 'Zertifizierungsstelle',
-      fingerprint: 'SHA-256',
     },
-    byAuthority: 'Ausgestellt von der eigenen Zertifizierungsstelle des Dashboards',
     ownFile: (file) => `Eigenes Zertifikat aus ${file}`,
     ownPending: (file) => `${file} liegt bereit und ersetzt dieses Zertifikat beim nächsten Start des Dashboards.`,
     ownRenewal: 'Sache dessen, der die Datei erstellt hat; das Dashboard liest sie beim Start.',
     renews: (when) => `Automatisch (als Nächstes: ${when}); früher bei einer neuen Adresse des Rechners`,
     renewFailed: (problem) => `Ausstellen eines neuen Zertifikats fehlgeschlagen: ${problem}`,
-    download: 'Zertifikat der Zertifizierungsstelle herunterladen',
-    device:
-      'Ein Gerät vertraut dem Dashboard, sobald diese Datei dort als vertrauenswürdiges Stammzertifikat installiert ist; auf iPhone und iPad wird das volle Vertrauen danach unter Einstellungen, Allgemein, Info, Zertifikatsvertrauenseinstellungen eingeschaltet.',
-    hsts: 'Browser, die das Dashboard schon geöffnet haben, bleiben ein Jahr lang bei HTTPS (HSTS) und lehnen ein nicht vertrauenswürdiges Zertifikat ohne Möglichkeit zum Fortfahren ab.',
 
     history: 'Verlaufsbeginn',
-    historyAll: 'Die Seiten zeigen den gesamten erfassten Verlauf.',
-    historyFrom: (when) => `Die Seiten zeigen den Verlauf ab ${when}.`,
     startNow: 'Jetzt beginnen',
     confirmNow: 'Den Verlauf vor jetzt ausblenden? Keine Datei wird gelöscht.',
     hide: 'Ausblenden',
     date: 'Beginn am',
-    set: 'Festlegen',
     showAll: 'Alles anzeigen',
     historyScope:
       'Gilt für alles, was die Seiten aus Logs und Messungen lesen, außer den Verbindungsversuchen unter Spieler. Keine Datei wird gelöscht: Ein früherer Beginn zeigt den älteren Verlauf wieder.',
@@ -790,6 +659,12 @@ export default {
     end: 'Beenden',
     endOthers: 'Alle anderen beenden',
     confirmEndOthers: (n) => `${num(n)} ${plural(n, { one: 'andere Sitzung', other: 'andere Sitzungen' })} beenden?`,
+    pack: 'Pack',
+    available: (version, ago) => `${version} ist verfügbar${ago ? `, veröffentlicht ${ago}` : ''}.`,
+    updateHow: (command) => `Den Server mit ${command} aktualisieren; danach aktualisieren die Spieler in der CosmioCraft-App.`,
+    notes: 'Versionshinweise',
+    upToDate: 'Auf dem neuesten Stand.',
+    checkFailed: (problem) => `Update-Prüfung fehlgeschlagen: ${problem}`,
   },
 
   // Errors from the dashboard, by their code. args holds the values named in each.
@@ -875,7 +750,6 @@ export default {
     'world.seed': 'Ein Seed hat bis zu 64 Zeichen, ohne Steuerzeichen.',
     'world.rule': (a) => `Unbekannte Spielregel: ${a.rule}`,
     'world.ruleValue': (a) => `Kein Wert für ${a.rule}.`,
-    'world.biome': (a) => `Kein Biom und kein Biom-Tag: ${a.biome}`,
     'world.noTrial': 'Keine neue Welt wartet auf eine Antwort.',
     'world.notTrial': (a) => `Der Ordner ${a.name} ist nicht die Probewelt und bleibt daher.`,
     'world.stillUp': 'Der Server lief nach dem Stoppen noch.',

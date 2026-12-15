@@ -27,8 +27,11 @@ public final class Config {
     public final int warnSeconds;
     public final Path updateBackups;
     public final Path worldBackups;
-    public final int backupEveryHours;
-    public final int keepWorldBackups;
+    /** How often the dashboard backs the world up, in hours (0: only on demand), and how many it keeps. */
+    public volatile int backupEveryHours;
+    public volatile int keepWorldBackups;
+    public static final int BACKUP_HOURS_MAX = 168;
+    public static final int KEEP_BACKUPS_MAX = 1000;
 
     public static final Map<String, String> DEFAULTS = new LinkedHashMap<>();
 
@@ -77,8 +80,22 @@ public final class Config {
         updateBackups = folder(updater.getOrDefault("BACKUP_DIR", "cosmiocraft/backups"));
         String world = conf.get("WORLD_BACKUPS").trim();
         worldBackups = world.isEmpty() ? updateBackups.resolve("world") : folder(world);
-        backupEveryHours = whole(conf, "BACKUP_EVERY_HOURS", 0, 168);
-        keepWorldBackups = whole(conf, "KEEP_WORLD_BACKUPS", 1, 1000);
+        backupEveryHours = whole(conf, "BACKUP_EVERY_HOURS", 0, BACKUP_HOURS_MAX);
+        keepWorldBackups = whole(conf, "KEEP_WORLD_BACKUPS", 1, KEEP_BACKUPS_MAX);
+    }
+
+    /**
+     * Sets how often the dashboard backs the world up and how many of its backups it keeps: from now on, and in
+     * dashboard.conf, where only the two values change. The caller checks their ranges.
+     */
+    public synchronized void backupSettings(int everyHours, int keep) throws IOException {
+        String text = ConfigEdit.read(confFile);
+        if (text == null) text = ConfigEdit.bytes(defaultFile(port, service));
+        text = ConfigEdit.lineSet(text, "BACKUP_EVERY_HOURS", "=", String.valueOf(everyHours));
+        text = ConfigEdit.lineSet(text, "KEEP_WORLD_BACKUPS", "=", String.valueOf(keep));
+        ConfigEdit.write(confFile, text);
+        backupEveryHours = everyHours;
+        keepWorldBackups = keep;
     }
 
     /**
@@ -147,7 +164,7 @@ public final class Config {
     /** The settings file as the installer writes it, with what each setting does. */
     public static String defaultFile(int port, String service) {
         return """
-            # Settings for the server's web dashboard. One NAME=value per line; restart the dashboard after a change.
+            # Settings for the server's web dashboard. One NAME=value per line; restart the dashboard after a change here.
 
             # The port it listens on (https://<this machine>:<port>), and the network address to listen on. Empty: every
             # address this machine has. 127.0.0.1: only this machine.
@@ -159,7 +176,7 @@ public final class Config {
             SERVICE=%s
 
             # World backups: the folder they go in (empty: a "world" folder in the updater's BACKUP_DIR), how often the
-            # dashboard makes one, in hours (0: on demand only), and how many to keep.
+            # dashboard makes one, in hours (0: on demand only), and how many to keep. The World page sets the last two.
             WORLD_BACKUPS=
             BACKUP_EVERY_HOURS=6
             KEEP_WORLD_BACKUPS=12

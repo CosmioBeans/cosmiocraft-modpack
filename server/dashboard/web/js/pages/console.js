@@ -1,7 +1,7 @@
 // The console: the server log as it is written, with highlighting and filters, and a command line that sends
 // commands through RCON. The log scrolls inside its frame; the page itself does not scroll.
 import { get, post } from '../api.js';
-import { h, fill, sq, button, link, code, words, pageHead, panel, scrollArea, errorText, showEmpty, showLoading, loader } from '../ui.js';
+import { h, fill, sq, button, code, words, pageHead, panel, scrollArea, errorText, showEmpty, showLoading, loader } from '../ui.js';
 import { t } from '../i18n.js';
 import { clockSeconds } from '../format.js';
 import { highlight } from '../highlight.js';
@@ -58,6 +58,7 @@ export async function show(main, ctx) {
   fill(main, h('div', { class: 'page fit console-page' }, head.el, status, frame));
 
   function shows(line) {
+    if (line.own && filter !== 'all') return false;
     if (filter === 'problems' && !LEVEL[line.level]) return false;
     if (filter === 'chat' && !(line.source === 'MinecraftServer' && CHAT.test(line.text))) return false;
     if (search && !line.text.toLowerCase().includes(search) && !line.source.toLowerCase().includes(search)) return false;
@@ -65,6 +66,13 @@ export async function show(main, ctx) {
   }
 
   function lineEl(line) {
+    if (line.own) {
+      return h('div', { class: `log-line ${line.own}` },
+        h('time', null, clockSeconds(line.time)),
+        sq('none'),
+        h('span', { class: 'src' }, line.source),
+        h('span', { class: 'msg' }, line.own === 'answer' ? highlight(line.text, players) : line.text));
+    }
     return h('div', { class: `log-line ${LEVEL[line.level] ?? ''}`.trim() },
       h('time', null, clockSeconds(line.time)),
       sq(LEVEL[line.level] ?? 'none', LEVEL[line.level] ? line.level : null),
@@ -77,7 +85,7 @@ export async function show(main, ctx) {
   }
 
   function counted() {
-    frame.count(C.lines(lines.length));
+    frame.count(C.lines(lines.filter((l) => !l.own).length));
   }
 
   function render() {
@@ -108,6 +116,19 @@ export async function show(main, ctx) {
     log.append(lineEl(line));
     while (log.childElementCount > KEEP) log.firstElementChild.remove();
     if (stick) log.scrollTop = log.scrollHeight;
+  }
+
+  /** A command sent from this page, or its answer, kept among the log's lines: own is its look. */
+  function addOwn(own, source, text) {
+    const before = lines.length ? lines[lines.length - 1].seq : 0;
+    // Between the last line and the next: the log's lines are numbered 1, 2, 3.
+    const line = { own, source, text, time: Date.now(), seq: before + (Math.floor(before) + 1 - before) / 2 };
+    lines.push(line);
+    if (shows(line)) {
+      log.querySelector(':scope > .panel-empty')?.remove();
+      log.append(lineEl(line));
+    }
+    log.scrollTop = log.scrollHeight;
   }
 
   // ---- the command line ---------------------------------------------------------------------------------------
@@ -147,17 +168,21 @@ export async function show(main, ctx) {
         e.preventDefault();
         const command = input.value.trim().replace(/^\//, '');
         if (!command) return;
-        if (/^stop\s*$/i.test(command) && !warning.firstChild) {
+        if (/^stop$/i.test(command)) {
+          const cancel = button(t.common.cancel, () => {
+            fill(warning);
+            input.focus();
+          });
           fill(warning, h('div', { class: 'confirm' },
             h('span', null, C.confirmStop),
             button(C.stopNow, () => {
               fill(warning);
               run(command, input);
             }, 'danger'),
-            link(t.common.cancel, () => {
-              fill(warning);
-              input.focus();
-            })));
+            cancel));
+          // The question takes room from the log: its newest lines stay in sight.
+          log.scrollTop = log.scrollHeight;
+          cancel.focus();
           return;
         }
         fill(warning);
@@ -168,27 +193,20 @@ export async function show(main, ctx) {
     input.focus({ preventScroll: true });
   }
 
-  function special(cls, source, text) {
-    return h('div', { class: `log-line ${cls}` }, h('time', null, clockSeconds(Date.now())), sq('none'), h('span', { class: 'src' }, source), h('span', { class: 'msg' }, text));
-  }
-
   async function run(command, input) {
     if (history[history.length - 1] !== command) history.push(command);
     while (history.length > 100) history.shift();
     localStorage.setItem(HISTORY, JSON.stringify(history));
     back = -1;
     input.value = '';
-    log.querySelector(':scope > .panel-empty')?.remove();
-    log.append(special('sent', C.you, `/${command}`));
-    log.scrollTop = log.scrollHeight;
+    addOwn('sent', C.you, `/${command}`);
     try {
       const r = await post('console', { command });
       const answer = r.answer.trim();
-      log.append(special('answer', 'RCON', answer ? highlight(answer, players) : C.noAnswer));
+      addOwn('answer', 'RCON', answer || C.noAnswer);
     } catch (err) {
-      log.append(special('answer bad', 'RCON', errorText(err)));
+      addOwn('answer bad', 'RCON', errorText(err));
     }
-    log.scrollTop = log.scrollHeight;
     input.focus({ preventScroll: true });
   }
 
@@ -206,7 +224,7 @@ export async function show(main, ctx) {
       const bySeq = new Map(lines.map((l) => [l.seq, l]));
       for (const line of data.lines) bySeq.set(line.seq, line);
       lines = [...bySeq.values()].sort((a, b) => a.seq - b.seq).slice(-KEEP);
-      last = lines.length ? lines[lines.length - 1].seq : 0;
+      last = lines.length ? Math.floor(lines[lines.length - 1].seq) : 0;
       render();
       drawPrompt();
     },

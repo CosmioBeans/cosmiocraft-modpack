@@ -107,8 +107,8 @@ final class Commands implements Requests.Handler {
         List<Requests.Line> out = new ArrayList<>();
         out.add(Requests.Line.of("backups.title", Math.min(all.size(), BACKUPS_SHOWN), all.size()));
         for (Backups.Backup b : all.subList(0, Math.min(all.size(), BACKUPS_SHOWN))) {
-            String key = b.kind().equals("update") ? "backups.update_line"
-                : kept.contains(b.name()) ? "backups.kept_line" : "backups.line";
+            String key = kept.contains(b.name()) ? "backups.kept_line"
+                : b.kind().equals("update") ? "backups.update_line" : "backups.line";
             out.add(Requests.Line.of(key, b.name(), time(b.time()), size(b.bytes())));
         }
         return out;

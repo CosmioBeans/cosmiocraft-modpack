@@ -1,15 +1,15 @@
 // Health: how long the game's ticks take, overall and in each dimension, now and over the last day; on request, the
-// entities and block entities that cost the most; memory and processor in a line; crash reports, warnings and errors
-// by source, and the pack version. With the server mod's state.json fresh, the tick times come from it, with chunks,
-// entities and players by dimension; otherwise from neoforge tps, and the page says why. The page fits the window: the dimensions, the tracking results and the warnings
-// take the height left and scroll inside their frames.
+// entities and block entities that cost the most; memory and processor; crash reports, and warnings and errors by
+// source. With the server mod's state.json fresh, the tick times come from it, with chunks, entities and players by
+// dimension; otherwise from neoforge tps, and the page says why. The page fits the window: the dimensions, the
+// tracking results and the warnings take the height left and scroll inside their frames.
 import { get, post, getText } from '../api.js';
 import {
-  h, fill, sq, button, code, words, action, pageHead, panel, scrollArea, errorText, reportToggle, showEmpty, loader,
+  h, fill, redraw, sq, button, rowButton, action, pageHead, panel, errorText, reportToggle, showEmpty, loader, values, cell,
 } from '../ui.js';
 import { t } from '../i18n.js';
 import { lineChart } from '../chart.js';
-import { clock, clockSeconds, when, bytes, ago, dayName, number, percent, ms, micros, tps, seconds, duration } from '../format.js';
+import { clock, clockSeconds, when, bytes, ago, dayName, number, percent, ms, micros, tps, secondsLong, duration } from '../format.js';
 
 const BUDGET = 50;
 const HOUR = 3_600_000;
@@ -22,18 +22,15 @@ const LAGGING = 5;
 export async function show(main, ctx) {
   const H = t.health;
   const head = pageHead(H.title);
-  const machine = h('p', { class: 'page-meta' });
-  head.el.append(machine);
   const dims = panel(H.dimensions, { size: 'grow', flush: true });
   const day = panel(H.day, { flush: true });
-  const pack = panel(H.pack);
   const tracking = panel(H.tracking, { size: 'grow', flush: true });
   const crashes = panel(H.crashes, { size: 'short', flush: true });
   const problems = panel(H.problems, { size: 'grow', flush: true });
   const status = h('div', { class: 'page-status' });
   fill(main, h('div', { class: 'page fit health-page' }, head.el, status,
     h('div', { class: 'columns' },
-      h('div', { class: 'column' }, dims, day, pack),
+      h('div', { class: 'column' }, dims, day),
       h('div', { class: 'column' }, tracking, crashes, problems))));
 
   let data = null;
@@ -56,7 +53,7 @@ export async function show(main, ctx) {
       data = d;
       draw();
     },
-    panels: [dims, day, pack, tracking, crashes, problems],
+    panels: [dims, day, tracking, crashes, problems],
     status,
   });
 
@@ -67,7 +64,6 @@ export async function show(main, ctx) {
     drawTracking();
     drawCrashes();
     drawProblems();
-    drawPack();
   }
 
   /** A dimension's name in the page's language, or the server's name for it. */
@@ -87,25 +83,20 @@ export async function show(main, ctx) {
     });
     fill(head.actions, data.running ? refresh : null);
     const o = data.overall;
-    if (!data.running) fill(head.meta, h('span', { class: 'fact' }, sq('bad'), H.stopped));
-    else if (!o) fill(head.meta, h('span', { class: 'fact' }, sq('warn'), H.noTicks));
-    else {
-      const within = o.mspt <= BUDGET;
-      fill(head.meta,
-        h('span', { class: 'fact strong' }, sq(within ? 'good' : 'warn'), H.keepingUp(tps(o.tps), ms(o.mspt))),
-        h('span', { class: 'fact' }, within ? H.withinBudget : H.overBudget));
-    }
-
     const m = data.machine;
-    const memory = [];
-    if (data.running && m.serverMemory) memory.push(H.memoryServer(bytes(m.serverMemory), m.serverMaxHeap ? bytes(m.serverMaxHeap) : ''));
-    if (m.memoryTotal) memory.push(H.memoryMachine(bytes(m.memoryFree), bytes(m.memoryTotal)));
-    const cpu = [H.cores(m.cores)];
-    if (data.running && m.serverCpu >= 0) cpu.push(H.cpuServer(percent(m.serverCpu)));
-    if (m.cpu >= 0) cpu.push(H.cpuMachine(percent(m.cpu)));
-    fill(machine,
-      memory.length ? h('span', { class: 'fact' }, H.memoryLine(t.common.list(memory))) : null,
-      h('span', { class: 'fact' }, H.processorLine(t.common.list(cpu))));
+    const up = data.running;
+    const over = Boolean(o) && o.mspt > BUDGET;
+    fill(head.meta,
+      values([
+        [t.logbook.facts.state, h('span', { class: 'status' }, sq(up ? 'good' : 'bad'), up ? t.state.running : t.state.stopped)],
+        [H.facts.tps, up && o ? tps(o.tps) : null],
+        [H.facts.tick, up && o ? h('span', { class: over ? 'warn-text' : null }, H.ofBudget(ms(o.mspt), ms(BUDGET))) : null],
+        [H.facts.serverMemory, up && m.serverMemory ? (m.serverMaxHeap ? H.ofHeap(bytes(m.serverMemory), bytes(m.serverMaxHeap)) : bytes(m.serverMemory)) : null],
+        [H.facts.serverCpu, up && m.serverCpu >= 0 ? percent(m.serverCpu) : null],
+        [H.facts.machineMemory, m.memoryTotal ? H.ofTotal(bytes(m.memoryFree), bytes(m.memoryTotal)) : null],
+        [H.facts.machineCpu, m.cpu >= 0 ? H.ofCores(percent(m.cpu), m.cores) : null],
+      ]),
+      up && !o ? h('p', { class: 'warn-text' }, H.noTicks) : null);
   }
 
   // ---- by dimension ---------------------------------------------------------------------------------------------
@@ -136,19 +127,22 @@ export async function show(main, ctx) {
     const worstLabel = data.hourFrom > Date.now() - HOUR + SLACK ? H.columns.worstSince(clock(data.hourFrom)) : H.columns.worst;
     // From the server mod: chunks, entities and players in each dimension too.
     const more = data.source === 'mod';
-    const count = (v) => h('td', { class: 'num hide-small' }, v === undefined || v === null ? '' : number(v));
-    const row = (key, name, id, now, worst, r = null) => {
+    const count = (v) => cell(v === undefined || v === null ? null : number(v), { class: 'num hide-small' });
+    const all = (of) => (more ? rows.reduce((n, r) => n + (of(r) ?? 0), 0) : null);
+    const entities = (r) => (r.entities ?? 0) + (r.blockEntities ?? 0);
+    const row = (key, name, id, now, worst, [chunks, things, players], lagging = false) => {
       const chosen = key === series;
-      return h('tr', { class: chosen ? 'open' : null },
+      return h('tr', { class: chosen ? 'open' : null, 'data-key': key ?? 'all' },
         h('td', null,
           h('button', { type: 'button', class: 'row-toggle', 'aria-pressed': chosen ? 'true' : 'false', onclick: () => choose(key) }, name),
-          r?.lagging ? [' ', sq('warn', H.laggingMark)] : null,
-          id && id !== name ? [' ', h('span', { class: 'mono faint hide-small' }, id)] : null),
-        h('td', { class: `num${now > BUDGET ? ' over' : ''}` }, now >= 0 ? ms(now) : ''),
-        h('td', { class: `num${worst > BUDGET ? ' over' : ''}` }, worst >= 0 ? ms(worst) : ''),
-        more ? [count(r?.chunks), count(r ? (r.entities ?? 0) + (r.blockEntities ?? 0) : undefined), count(r?.players)] : null);
+          lagging ? [' ', sq('warn', H.laggingMark)] : null,
+          // A dimension with a name of its own in the page's language needs no id.
+          id && id !== name && !t.dimensions[id] ? [' ', h('span', { class: 'mono faint id hide-small' }, id.split(':').flatMap((part, i) => (i ? [':', h('wbr'), part] : [part])))] : null),
+        cell(now >= 0 ? ms(now) : null, { class: `num${now > BUDGET ? ' over' : ''}` }),
+        cell(worst >= 0 ? ms(worst) : null, { class: `num${worst > BUDGET ? ' over' : ''}` }),
+        more ? [count(chunks), count(things), count(players)] : null);
     };
-    fill(dims.body, sourceNote(), h('table', { class: 'table' },
+    redraw(dims.body, sourceNote(), h('table', { class: 'table' },
       h('thead', null, h('tr', null,
         h('th', { scope: 'col' }, H.columns.dimension),
         h('th', { scope: 'col', class: 'num' }, H.columns.now),
@@ -159,8 +153,8 @@ export async function show(main, ctx) {
           h('th', { scope: 'col', class: 'num hide-small' }, H.columns.players),
         ] : null)),
       h('tbody', null,
-        row(null, H.overall, null, data.overall?.mspt ?? -1, data.worstOverall ?? -1),
-        rows.map((r) => row(r.key, t.dimensions[r.id] ?? r.name, r.id, r.mspt ?? -1, r.worst ?? -1, r)))));
+        row(null, H.overall, null, data.overall?.mspt ?? -1, data.worstOverall ?? -1, [all((r) => r.chunks), all(entities), all((r) => r.players)]),
+        rows.map((r) => row(r.key, t.dimensions[r.id] ?? r.name, r.id, r.mspt ?? -1, r.worst ?? -1, [r.chunks, entities(r), r.players], r.lagging)))));
   }
 
   async function choose(key) {
@@ -197,13 +191,13 @@ export async function show(main, ctx) {
     const lag = data.lag;
     // The server mod's lag by dimension, newest first: when it began, how long, its worst tick.
     const lagging = [...(data.lagging ?? [])].reverse();
-    if (lag.length) {
-      const worst = Math.max(...lag.map((e) => e.detail?.ms ?? 0));
-      day.count(H.lagSummary(t.common.times(lag.length), seconds(worst), when(lag[lag.length - 1].time)));
-    } else if (lagging.length) {
-      const worst = Math.max(...lagging.map((e) => e.detail?.worstMs ?? 0));
-      day.count(H.laggingSummary(t.common.times(lagging.length), ms(worst), when(lagging[0].time)));
-    } else day.count(H.noLag);
+    const longest = (list, of) => Math.max(...list.map((e) => e.detail?.[of] ?? 0));
+    day.count(values([
+      [H.fellBehind, t.common.times(lag.length || lagging.length)],
+      lag.length ? [H.longest, secondsLong(longest(lag, 'ms'))] : null,
+      !lag.length && lagging.length ? [H.worstTick, ms(longest(lagging, 'worstMs'))] : null,
+      lag.length || lagging.length ? [H.lastTime, when(lag.length ? lag[lag.length - 1].time : lagging[0].time)] : null,
+    ]));
     const shown = lagging.slice(0, LAGGING);
     fill(day.body, figure, lagging.length ? [
       h('h3', { class: 'panel-subhead' }, H.lagging),
@@ -224,12 +218,12 @@ export async function show(main, ctx) {
   function drawTracking() {
     const tr = data.tracking;
     const running = tr.state === 'running';
-    const run = action(button, H.track(tr.seconds), async () => {
+    const run = action(rowButton, H.track(tr.seconds), async () => {
       await post('tracking');
       await load();
     }, { where: tracking.body });
     run.disabled = !data.running || running;
-    fill(tracking.tools, run);
+    redraw(tracking.tools, run);
     clearTimeout(poll);
     if (running) {
       tracking.count('');
@@ -300,42 +294,17 @@ export async function show(main, ctx) {
       showEmpty(problems.body, H.problemsNone);
       return;
     }
-    fill(problems.body, h('table', { class: 'table' },
+    redraw(problems.body, h('table', { class: 'table' },
       h('thead', null, h('tr', null,
         h('th', { scope: 'col' }, H.columns.source),
         h('th', { scope: 'col', class: 'num' }, H.columns.warnings),
-        h('th', { scope: 'col', class: 'num' }, H.columns.errors),
-        h('th', { scope: 'col', class: 'hide-small' }, H.columns.latest))),
+        h('th', { scope: 'col', class: 'num' }, H.columns.errors))),
       h('tbody', null, list.map((p) => h('tr', null,
-        h('td', { class: 'name' }, p.source),
-        h('td', { class: 'num' }, p.warnings ? number(p.warnings) : ''),
-        h('td', { class: 'num' }, p.errors ? number(p.errors) : ''),
-        h('td', { class: 'hide-small quiet clip', title: p.last }, h('span', { class: 'faint' }, `${ago(p.time)} `), p.last))))));
-  }
-
-  // ---- the pack ---------------------------------------------------------------------------------------------------
-
-  function drawPack() {
-    const p = data.pack;
-    const facts = [p.installed ? H.installed(p.name, p.installed) : H.unknownVersion(p.name)];
-    if (p.minecraft) facts.push(H.minecraft(p.minecraft));
-    if (p.neoforge) facts.push(H.neoforge(p.neoforge));
-    const out = [h('p', { class: 'pack-facts' }, facts.map((f) => h('span', null, f)))];
-    const latest = p.latest;
-    // An update downloaded while the server ran waits for its next start.
-    const waiting = p.pending && p.pending !== p.installed ? p.pending : null;
-    if (waiting) out.push(h('p', { class: 'pack-update' }, sq('warn'), H.pending(waiting)));
-    if (latest && latest.version && latest.version !== p.installed && newer(latest.version, p.installed)) {
-      if (!waiting || (latest.version !== waiting && newer(latest.version, waiting))) {
-        out.push(h('p', { class: 'pack-update' }, sq('warn'), H.available(latest.version, latest.published ? ago(latest.published) : '')),
-          h('p', { class: 'quiet' }, words(H.updateHow('{0}'), code(p.command))));
-      }
-      if (latest.notes) out.push(h('details', null, h('summary', null, H.notes), scrollArea(h('p', { class: 'notes' }, latest.notes))));
-    } else if (latest && latest.version && !waiting) {
-      out.push(h('p', { class: 'quiet' }, sq('good'), ' ', H.upToDate));
-    }
-    if (p.checkError) out.push(h('p', { class: 'faint' }, H.checkFailed(errorText({ problem: p.checkError }))));
-    fill(pack.body, out);
+        h('td', { class: 'source' },
+          h('span', { class: 'name' }, p.source),
+          h('span', { class: 'last', title: p.last }, h('span', { class: 'faint' }, `${ago(p.time)}  `), p.last)),
+        cell(p.warnings ? number(p.warnings) : null, { class: 'num' }),
+        cell(p.errors ? number(p.errors) : null, { class: 'num' }))))));
   }
 
   const every = setInterval(() => {
@@ -347,14 +316,4 @@ export async function show(main, ctx) {
     clearTimeout(poll);
     figure?.stop();
   };
-}
-
-function newer(a, b) {
-  if (!b) return true;
-  const pa = a.split(/[.-]/).map((x) => parseInt(x, 10) || 0);
-  const pb = b.split(/[.-]/).map((x) => parseInt(x, 10) || 0);
-  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
-    if ((pa[i] ?? 0) !== (pb[i] ?? 0)) return (pa[i] ?? 0) > (pb[i] ?? 0);
-  }
-  return false;
 }

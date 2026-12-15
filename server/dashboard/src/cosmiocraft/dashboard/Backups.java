@@ -40,11 +40,11 @@ import java.util.zip.GZIPOutputStream;
  * the game keeps running (saving is paused and the world written out first, the way the game's own backup advice
  * goes). They are named world-YYYY-MM-DD-HHMM.tar.gz, with a .sha256 beside each and a label naming the world
  * (NAME.label.json, see {@link WorldLabels}); the world's level.dat and id file come first in the archive. The
- * updater's own backups (one folder per update, with the world in world.tar.gz or world.zip) are listed too, but only
- * the updater makes and removes those.
+ * updater's own backups (one folder per update, with the world in world.tar.gz or world.zip) are listed too; only the
+ * updater makes those.
  *
- * <p>A backup can be marked to keep (cosmiocraft/dashboard/keep.json): the dashboard's pruning by count leaves it,
- * and counts only the others. Other tools that delete backups don't read the marks.
+ * <p>A backup of either kind can be marked to keep (cosmiocraft/dashboard/keep.json): the dashboard's pruning by count
+ * and the updater's leave it, and count only the others. Other tools that delete backups don't read the marks.
  */
 public final class Backups {
     private static final Pattern WORLD = Pattern.compile("world-(\\d{4}-\\d{2}-\\d{2}-\\d{4})\\.tar\\.gz");
@@ -99,7 +99,11 @@ public final class Backups {
         this.zone = zone;
         this.worldName = worldName;
         this.labels = labels;
-        this.keepFile = config.data.resolve("keep.json");
+        this.keepFile = keepFile(config.data);
+    }
+
+    private static Path keepFile(Path data) {
+        return data.resolve("keep.json");
     }
 
     public boolean busy() {
@@ -108,8 +112,17 @@ public final class Backups {
 
     // ---- keep marks ---------------------------------------------------------------------------------------------
 
-    /** The names of the world backups marked to keep. */
+    /** The names of the backups marked to keep. */
     public synchronized Set<String> kept() {
+        return kept(keepFile);
+    }
+
+    /** The names marked to keep in a server's dashboard folder (cosmiocraft/dashboard), for the updater. */
+    static Set<String> keptIn(Path data) {
+        return kept(keepFile(data));
+    }
+
+    private static Set<String> kept(Path keepFile) {
         Set<String> out = new TreeSet<>();
         try {
             for (Object o : Json.array(Json.parse(Files.readString(keepFile, StandardCharsets.UTF_8)))) {
@@ -121,18 +134,35 @@ public final class Backups {
         return out;
     }
 
-    /** Marks a world backup to keep, or takes the mark off. Marks of backups that are gone are dropped. */
+    /** Marks a backup to keep, or takes the mark off. Marks of backups that are gone are dropped. */
     public synchronized void keep(String name, boolean keep) throws IOException {
         Set<String> marks = kept();
         if (keep) marks.add(name);
         else marks.remove(name);
         Set<String> present = new TreeSet<>();
-        for (Backup b : list()) if (b.kind().equals("world")) present.add(b.name());
+        for (Backup b : list()) present.add(b.name());
         marks.retainAll(present);
         Files.createDirectories(keepFile.getParent());
         Path part = keepFile.resolveSibling("keep.json.part");
         Files.writeString(part, Json.pretty(new ArrayList<>(marks)), StandardCharsets.UTF_8);
         FileReplace.move(part, keepFile);
+    }
+
+    /**
+     * Deletes a backup: a world backup with its checksum and label, or the whole folder of an update. The caller holds
+     * the claim, so that no backup is written and none is restored meanwhile.
+     */
+    public void delete(Backup b) throws IOException {
+        if (b.kind().equals("update")) UpdateBackup.deleteTree(b.path());
+        else remove(b.path());
+        if (kept().contains(b.name())) keep(b.name(), false);
+    }
+
+    /** A world backup's archive, checksum and label. */
+    private static void remove(Path archive) throws IOException {
+        Files.deleteIfExists(archive);
+        Files.deleteIfExists(archive.resolveSibling(archive.getFileName() + ".sha256"));
+        Files.deleteIfExists(WorldLabels.labelFile(archive));
     }
 
     public Problem lastError() {
@@ -221,7 +251,7 @@ public final class Backups {
         return busy.compareAndSet(false, true);
     }
 
-    /** Lets a claim go that was taken for a restore or a new world. */
+    /** Lets a claim go that was taken for a restore, a new world or a deletion. */
     public void release() {
         busy.set(false);
     }
@@ -370,11 +400,8 @@ public final class Backups {
         List<Backup> worlds = new ArrayList<>();
         for (Backup b : list()) if (b.kind().equals("world") && !marked.contains(b.name())) worlds.add(b);
         for (int i = config.keepWorldBackups; i < worlds.size(); i++) {
-            Path p = worlds.get(i).path();
             try {
-                Files.deleteIfExists(p);
-                Files.deleteIfExists(p.resolveSibling(p.getFileName() + ".sha256"));
-                Files.deleteIfExists(WorldLabels.labelFile(p));
+                remove(worlds.get(i).path());
             } catch (IOException ignored) {
                 // tried again after the next backup
             }

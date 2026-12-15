@@ -116,19 +116,21 @@ The dashboard is a web page for running the server from any computer or phone on
 app's 12 languages. The **Logbook**, its home page, shows the server's state, who is online, Needs attention, and the
 events from two months of the game's logs. **Console** shows the live log, with a prompt for console commands (over
 RCON).
-**Health** shows performance by dimension, crash reports with the mods they name, the pack's versions, and a
-10-second tracking run (NeoForge's `neoforge track` over RCON) that names the entities and block entities costing the
-most tick time; online operators see its messages while the game's `broadcast-rcon-to-ops` is on (the default).
+**Health** shows performance by dimension, crash reports with the mods they name, the log's warnings and errors by
+source, and a 10-second tracking run (NeoForge's `neoforge track` over RCON) that names the entities and block entities
+costing the most tick time; online operators see its messages while the game's `broadcast-rcon-to-ops` is on (the
+default).
 [Players](#players-and-addresses), [World](#the-world-page) and [Server](#the-server-page) are described below.
 
 Needs attention lists what calls for an operator, such as refused joins, a known name from a new address, unexpected
 stops, crashes, lag, low disk space, backup problems, a new pack version or RCON turned off, with a button where one
-helps (**Add to whitelist**, **Unban**, **Back up now**).
+helps (**Add to whitelist**, **Unban**, **Back up now**). **Dismiss** takes a connection attempt or a crash off the
+list until something newer happens.
 
 The dashboard starts, stops and restarts the server, at once or at a planned time, after warning the players for
 `WARN_SECONDS`: with CosmioCraft server tools, a countdown in each player's language (10 and 5 minutes, 1 minute, 30
 and 10 seconds before); without it, an English chat line. While an update runs, the dashboard starts, stops, restarts
-and backs up nothing.
+and backs up nothing. From a stop until the game has exited, the dashboard sends it no commands.
 
 With CosmioCraft server tools, operators can ask the running dashboard for most of this from the game, the console or
 RCON:
@@ -197,8 +199,10 @@ sudo ufw allow from 192.168.1.0/24 to any port 8443 proto tcp
 | `ADDRESS` | empty | The address to listen on; empty is every address, `127.0.0.1` this machine only |
 | `SERVICE` | the installer's | The system service it starts, stops and restarts. Empty: it uses `START_COMMAND` and `STOP_COMMAND` from `settings.conf`, and with those empty can only stop the server (over RCON) |
 | `WORLD_BACKUPS` | empty | Where world backups go; empty is `world` in the updater's `BACKUP_DIR` |
-| `BACKUP_EVERY_HOURS` | `6` | How often it backs up the world while the server runs; `0`: only on request |
-| `KEEP_WORLD_BACKUPS` | `12` | How many world backups it keeps |
+| `BACKUP_EVERY_HOURS` | `6` | How often it backs up the world while the server runs, up to 168; `0`: only on request |
+| `KEEP_WORLD_BACKUPS` | `12` | How many world backups it keeps, up to 1000, besides those marked to keep |
+
+The World page also sets the last two, in this file and without a restart.
 
 A world backup, `world-<date>-<time>.tar.gz` with a `.sha256` beside it, holds the world, `server.properties`, the
 whitelist, operators and bans, and EasyAuth's data. Saving is off while the dashboard copies, so the world in it is
@@ -214,7 +218,7 @@ machine has an address it does not name. The authority lasts ten years and may s
 made with (addresses are not constrained). After a host name change, deleting `authority.p12` makes a new authority
 at the next start, which every device has to trust anew.
 
-Browsers warn until the device trusts the authority. **Download the authority's certificate** on the Server page
+Browsers warn until the device trusts the authority. **Download certificate** in the Server page's **Dashboard** view
 saves `cosmiocraft-dashboard-authority.crt`; install it on each device as a trusted root after checking its SHA-256
 fingerprint against the Server page's:
 
@@ -237,9 +241,9 @@ in `cosmiocraft/dashboard/tls.pass`, read when the dashboard starts and never re
 
 ### Players and addresses
 
-The **Whitelist** view adds players, with a Microsoft account or as offline players (EasyAuth), and manages them
-(with the server stopped, it can only remove them). An offline name on the whitelist belongs to whoever first
-registers it with EasyAuth.
+The **Whitelist** view turns the whitelist on or off, adds players, with a Microsoft account or as offline players
+(EasyAuth), and manages them (with the server stopped, it can only remove them). An offline name on the whitelist
+belongs to whoever first registers it with EasyAuth.
 
 The **Addresses** view lists every name and address in two months of connection attempts, with each attempt's
 outcome, and the game's player and address bans. Banning an address uses the game's `ban-ip`: every connection from
@@ -256,42 +260,54 @@ for three days. After a join, the address counts as known for that name. The lim
 
 ### The World page
 
-The page shows the world the server runs (`level-name` in `server.properties`), its game rules and its backups, each
-labeled with its world (in `<backup>.label.json` beside a dashboard backup, in `cosmiocraft/dashboard/labels.json` for
-the updater's); `cosmiocraft-world.json`, which the dashboard writes into a world folder, tells apart two worlds from
-one seed. A dashboard backup can be downloaded, with its `.sha256`.
+The page shows the world the server runs (`level-name` in `server.properties`) and has four views.
 
-**Keep** exempts a dashboard backup from the dashboard's pruning by count (`KEEP_WORLD_BACKUPS`). The marks are in
-`cosmiocraft/dashboard/keep.json`; the updater's pruning ignores them.
+**Backups** lists the dashboard's and the updater's backups together, and sets how often the dashboard makes one and
+how many it keeps. Each is labeled with its world (in `<backup>.label.json` beside a dashboard backup, in
+`cosmiocraft/dashboard/labels.json` for the updater's); `cosmiocraft-world.json`, which the dashboard writes into a
+world folder, tells apart two worlds from one seed. Any of them can be downloaded, restored, kept or deleted; deleting
+an update's backup removes the whole folder of that update, and with it the way to undo it.
 
-**Restore** works while no one is online and no update runs, after the backup's name is typed to confirm. The
-dashboard stops the server, backs up the current world (marked to keep), unpacks the backup into
-`cosmiocraft/dashboard/restore/` first (so a damaged archive changes nothing), puts its world in place, and starts
-the server again if it was running. An option also restores `server.properties`, the whitelist, operators, bans and
-EasyAuth accounts. A backup of another world restores after a warning.
+**Keep** exempts a backup from the dashboard's and the updater's pruning by count, which then count only the others. The
+marks are in `cosmiocraft/dashboard/keep.json`.
+
+**Restore** works while no one is online and no update runs. The dashboard stops the server, backs up the current world
+(marked to keep), unpacks the backup into `cosmiocraft/dashboard/restore/` first (so a damaged archive changes
+nothing), puts its world in place, and starts the server again if it was running. An option also restores
+`server.properties`, the whitelist, operators, bans and EasyAuth accounts. For a backup of another world, the form says
+so first.
+
+**Game rules** lists every rule, those of mods included, with its value and its default, and changes them while the
+server runs. With CosmioCraft server tools the values come from its `rules.json`; without it, from the world's
+`level.dat`, which the game writes when it saves.
 
 **New world** works while no one is online. The server stops, the current world is backed up (marked to keep) and
 set aside as `<level name>-before-<date>`, the seed (random when empty) and level name go into `server.properties`,
-and the server starts on the new world. The dashboard then sets the spawn point and the chosen game rules, and checks
-the biomes at the spawn and four points 12 blocks out with `execute if biome`; by default, `#c:is_snowy`,
-`#c:is_aquatic_icy`, `#minecraft:is_savanna` and `#minecraft:is_beach` are unwanted. The new world can be kept, or
-another seed tried, which deletes the trial world (only a folder that job made).
+and the server starts on the new world. The dashboard then sets the chosen game rules and, when asked to, the current
+world's spawn point. The new world can be kept, or another seed tried, which deletes the trial world (only a folder that
+job made).
 
 **Pregeneration** runs Chunky (which has to be in the mods folder) while the server runs, one task per dimension: a
 square of the chosen radius (16 to 100,000 blocks) around the spawn in the Overworld, and around 0, 0 elsewhere.
 
 ### The Server page
 
+The **Game server** view shows the pack's installed and newest versions and has:
+
 - **Server list:** the message under the server's name (`motd`, two lines at most) and the icon (`server-icon.png`, a
   64 by 64 PNG of at most 256 KB). The file replaced is copied to the updater's backup folder first. Both show from
-  the server's next start; until then, `/whitelist on` or `off` makes the game write its own copy of
-  `server.properties` back, without the new message.
+  the server's next start; until then, turning the whitelist on or off in the running game makes it write its own copy
+  of `server.properties` back, without the new message.
 - **Planned restart:** one minute to seven days ahead, with the usual warning, kept in
   `cosmiocraft/server-mod/control.json` so that it outlasts a dashboard restart. It is dropped when the restart fails,
   when the server is not running at that time, and when the time passed more than five minutes earlier (the
   dashboard was not running).
 - **Maintenance flag:** kept in the same file. With CosmioCraft server tools, the CosmioCraft app shows the server as
   in maintenance.
+
+The **Dashboard** view has:
+
+- **Dashboard certificate:** see [The certificate](#the-certificate).
 - **History start:** the logbook and Health leave out what comes before it (Players keeps every connection attempt).
   Nothing is deleted, so an earlier start or **Show all** brings the history back.
 - **Signed-in sessions**, each of which can be ended.
@@ -305,6 +321,7 @@ console.
 - **`state.json`**, rewritten every 10 seconds (except while saving is off for a backup): tick time, chunks,
   entities and players by dimension. Without it, or when it is stale, Health takes tick times from `neoforge tps`
   over RCON once a minute.
+- **`rules.json`**, written when a game rule changes: every rule with its value and default, for the World page.
 - **`events-<date>.jsonl`**, one a day: logbook events the game's log lacks, such as refusals with the mod's reason,
   held logins, firsts, lag by dimension, pregeneration progress (paused while players are online), throttled
   addresses and runs that ended without the game stopping.
@@ -445,7 +462,7 @@ updater refuses to run with a value it can't use, and names it.
 | `START_COMMAND` | empty | Starts the server, for the dashboard. On Windows the installer sets it to open `start.bat` in its own window. Empty: the dashboard can't start it |
 | `WARN_SECONDS` | `60` | How long the dashboard warns the players before it stops or restarts the server |
 | `BACKUP_DIR` | `cosmiocraft/backups` | Where backups go: a folder inside the server folder, or a full path. With a system service, a full path outside the server folder set after the install needs the installer run again as root, so the service may write there |
-| `KEEP_BACKUPS` | `3` | How many updates' backups to keep, and copies of each file the installer replaced; at least 1, since `--rollback` uses the newest |
+| `KEEP_BACKUPS` | `3` | How many updates' backups to keep, besides those marked to keep on the World page, and copies of each file the installer replaced; at least 1, since `--rollback` uses the newest |
 | `BACKUP_WORLD` | `yes` | `yes` or `no`: whether each backup also gets a copy of the world |
 | `START_TIMEOUT` | `900` | Windows only: seconds to wait for the server to finish starting when the install starts it |
 
@@ -482,8 +499,7 @@ free in `WORLD_BACKUPS`, and removes a `.part` file that a killed backup left fo
 
 ### Restoring the world
 
-The [World page](#the-world-page) restores a backup while no one is online, and shows the commands below for each
-backup. By hand: stop the server, then, in the server folder (the world folder is `world` unless `level-name` in
+The [World page](#the-world-page) restores a backup while no one is online. By hand: stop the server, then, in the server folder (the world folder is `world` unless `level-name` in
 `server.properties` names another):
 
 ```sh
@@ -494,7 +510,7 @@ tar xzf cosmiocraft/backups/world/world-<date>-<time>.tar.gz           # or a da
 
 Unpacked whole, a dashboard backup also puts back `server.properties`, the whitelist, operators, bans and EasyAuth's
 accounts; with the world folder's name after the file (`tar xzf <file> world`), only the world comes back. The world
-folder in a backup keeps the name it had when the backup was made, which the World page shows.
+folder in a backup keeps the name it had when the backup was made (`tar tzf <file>` lists it).
 
 With a system service, run both commands as the service's account (as root: `runuser -u <account> -- <command>`), so
 that the files belong to it. On Windows, the same `tar` command works in a command prompt; a backup that an older
@@ -513,7 +529,7 @@ delete `world-before-restore`.
 | `/etc/polkit-1/rules.d/50-<service>-dashboard.rules` | Lets the dashboard start, stop and restart the server's service |
 | `/var/lib/cosmiocraft/<service>.installed` | What the installer made for the service, for the uninstaller |
 | `cosmiocraft/settings.conf`, `cosmiocraft/dashboard.conf` | The updater's and the dashboard's settings |
-| `cosmiocraft/dashboard/` | The dashboard's data: password hash, sessions, certificates, a week of readings (`metrics.tsv`), two months of actions (`actions.tsv`), history start, keep marks, backup labels and biome list |
+| `cosmiocraft/dashboard/` | The dashboard's data: password hash, sessions, certificates, a week of readings (`metrics.tsv`), two months of actions (`actions.tsv`), history start, dismissed items, keep marks and backup labels |
 | `cosmiocraft/java.txt` | The Java the updater checked; `start.sh` and `start.bat` start the game with it (`start.bat` through `cosmiocraft\java-path.bat`, which reads it as UTF-8) |
 | `cosmiocraft/release/` | The installed release: its scripts and lists |
 | `cosmiocraft/state` | The installed version, NeoForge's version, the pack's mods and gun packs, and the settings the pack set |

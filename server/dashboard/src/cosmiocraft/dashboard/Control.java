@@ -21,6 +21,8 @@ import java.util.function.BooleanSupplier;
 public final class Control {
     /** How long a stop may take before a restart gives up on starting the server again. */
     private static final long STOP_WAIT_MS = 600_000;
+    /** How long after the start command the game's process may take to show itself. */
+    private static final long START_SHOWS_MS = 30_000;
 
     private final Config config;
     private final Rcon.Console console;
@@ -31,6 +33,7 @@ public final class Control {
     private volatile String doing;
     private volatile long doingSince;
     private volatile long due;
+    private volatile long startedAt;
     private volatile Problem lastError;
     private volatile Notices notices = Notices.ENGLISH;
     private Thread worker;
@@ -104,6 +107,11 @@ public final class Control {
         Result r = run(List.of("systemctl", "is-active", config.service), 10);
         String s = r.output().strip();
         return s.isEmpty() ? "unknown" : s.lines().findFirst().orElse("unknown");
+    }
+
+    /** Whether the start command ran moments ago: the game is on its way, though there is no sign of it yet. */
+    public boolean justStarted() {
+        return System.currentTimeMillis() - startedAt < START_SHOWS_MS;
     }
 
     public Map<String, Object> status() {
@@ -248,6 +256,7 @@ public final class Control {
     }
 
     private synchronized void letGo() {
+        console.speak();
         doing = null;
         due = 0;
     }
@@ -276,6 +285,7 @@ public final class Control {
                 }
                 default -> {
                     if (!config.service.isEmpty()) {
+                        console.quiet(STOP_WAIT_MS);
                         systemctl("restart");
                     } else {
                         // The old game must be gone before the new one starts: two on one world damage it.
@@ -309,8 +319,7 @@ public final class Control {
         } finally {
             setWarning(null);
             synchronized (this) {
-                doing = null;
-                due = 0;
+                letGo();
                 worker = null;
             }
         }
@@ -360,17 +369,22 @@ public final class Control {
     }
 
     private void start() throws IOException {
+        console.speak();
         if (!config.service.isEmpty()) {
             systemctl("start");
         } else {
             shell(config.commandNow("START_COMMAND", config.startCommand), false);
+            startedAt = System.currentTimeMillis();
         }
     }
 
     private void stop() throws IOException {
+        startedAt = 0;
         if (!config.service.isEmpty()) {
+            console.quiet(STOP_WAIT_MS);
             systemctl("stop");
         } else if (!config.commandNow("STOP_COMMAND", config.stopCommand).isEmpty()) {
+            console.quiet(STOP_WAIT_MS);
             shell(config.commandNow("STOP_COMMAND", config.stopCommand), true);
         } else {
             try {
@@ -379,6 +393,7 @@ public final class Control {
                 // The game may close the console before it answers "stop".
                 if (!p.code().equals("rcon.unknown")) throw p;
             }
+            console.quiet(STOP_WAIT_MS);
         }
     }
 

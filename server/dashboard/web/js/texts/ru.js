@@ -79,6 +79,7 @@ export default {
     attempts: (n) => `${num(n)} ${plural(n, { one: 'попытка', few: 'попытки', many: 'попыток', other: 'попытки' })}`,
     players: (n) => `${num(n)} ${plural(n, { one: 'игрок', few: 'игрока', many: 'игроков', other: 'игрока' })}`,
     list,
+    set: 'Задать',
   },
 
   dimensions: {
@@ -124,11 +125,7 @@ export default {
 
   logbook: {
     title: 'Журнал',
-    upSince: (when) => `Работает с ${when}`,
-    downSince: (when) => `Не работает с ${when}`,
-    slots: (count, max) => `Игроков онлайн: ${num(count)} из ${num(max)}`,
     backingUp: 'Идёт резервное копирование',
-    nextBackup: (when) => `Следующая резервная копия: ${when}`,
 
     needs: 'Требует внимания',
     needsNone: 'Ничто не требует внимания.',
@@ -152,7 +149,6 @@ export default {
       verify: (name) => `Клиент использовал имя ${name} без подтверждённой учётной записи`,
       other: (name) => `Отклонён клиент с именем ${name}`,
     },
-    from: (addresses) => `Подключения с ${addresses}.`,
     address: (address, notes) => (notes.length ? `${address} (${notes.join(', ')})` : address),
     joinedFrom: 'с него уже входили под этим именем',
     neoforgeDetail:
@@ -163,19 +159,9 @@ export default {
     verifyDetail:
       'Серверы аутентификации Mojang не подтвердили аккаунт: либо они недоступны, либо офлайн-игрок использует имя аккаунта Microsoft. Такого игрока можно добавить как офлайн-игрока.',
     addToWhitelist: (name) => `Добавить ${name} в белый список`,
-    attemptFrom: (address) => `Последняя попытка с адреса ${address}.`,
-    attemptNoAddress: 'В логе нет адреса этой попытки.',
     offlineWarning: 'Офлайн-имя в белом списке достаётся тому, кто первым зарегистрирует его в EasyAuth.',
     // A name's account type on this server, from the UUID the game's lists hold for it.
-    profileLine: {
-      microsoft: 'Аккаунт Microsoft на этом сервере.',
-      none: 'Офлайн-аккаунт на этом сервере.',
-      unknown: 'Аккаунт неизвестного типа на этом сервере.',
-      missing: 'Нет аккаунта на этом сервере.',
-    },
     newAddress: (name) => `Попытка входа под именем ${name} с адреса, нового для этого имени`,
-    newAddressJoins: (n) => `Входов в игру: ${num(n)}.`,
-    newAddressRefused: (reasons) => `Отклонено: ${reasons}.`,
     unban: 'Разблокировать',
     down: 'Сервер неожиданно остановился',
     downDetail: 'Обычно причина в сбое или отключении питания. Последние строки лога есть на странице «Консоль».',
@@ -194,8 +180,6 @@ export default {
     backUpNow: 'Создать резервную копию',
     backupStarted: 'Резервное копирование запущено. Готовая копия появится на странице «Мир».',
     update: (latest, installed) => `Доступна версия CosmioCraft ${latest} (установлена: ${installed})`,
-    updateDetail: (command) =>
-      `Сервер обновляется командой ${command}; затем игроки обновляют сборку в приложении CosmioCraft. Примечания к выпуску есть на странице «Состояние».`,
     rcon: 'RCON отключён',
     rconDetail: (command) =>
       `Консоль и действия с игроками используют RCON. Чтобы включить его, нужно выполнить ${command} на сервере в папке сервера, затем перезапустить сервер.`,
@@ -283,7 +267,6 @@ export default {
       worldRestoreFailed: 'Восстановление мира не удалось; ничего не заменено',
       worldStartFailed: 'Сервер не запустился после смены мира',
       newWorld: 'Начат новый мир',
-      newWorldReady: 'Новый мир запущен и проверен',
       newWorldRetry: 'Новый мир: другой сид',
       newWorldKept: 'Новый мир сохранён',
       newWorldFailed: 'Новый мир не удался',
@@ -297,9 +280,6 @@ export default {
   players: {
     title: 'Игроки',
     views: { label: 'Вид', whitelist: 'Белый список', addresses: 'Адреса' },
-    onWhitelist: (n) => `В белом списке: ${num(n)}`,
-    whitelistOff: 'Белый список отключён: войти может любой игрок, знающий адрес',
-    onlineNow: (n) => `Онлайн: ${num(n)}`,
     serverStopped: 'Сервер остановлен',
 
     add: 'Добавить в белый список',
@@ -381,7 +361,6 @@ export default {
       addresses: 'Адреса',
       attempts: 'Попытки',
       bans: 'Блокировки',
-      span: (names, addresses) => `В логе: имён ${num(names)}, адресов ${num(addresses)}`,
       showAll: 'Показать все',
       showAttempts: 'Показать попытки',
       hint: 'Выбор имени или адреса сужает другой список.',
@@ -406,16 +385,7 @@ export default {
         unknown: 'аккаунт неизвестного типа',
         missing: 'нет аккаунта на этом сервере',
       },
-      about: (profile, isNew) => (isNew ? `${profile}, адрес новый для этого имени` : profile),
       // One attempt. address may be null: the log gives none for some refusals.
-      sentence: {
-        joined: (address, name, about) =>
-          `${address ? `Клиент с адреса ${address}` : 'Клиент'} использовал имя ${name} (${about}) и вошёл в игру.`,
-        refused: (address, name, about, reason) =>
-          `${address ? `Клиент с адреса ${address}` : 'Клиент'} использовал имя ${name} (${about}) и был отклонён: ${reason}.`,
-        disconnected: (address, name, about) =>
-          `${address ? `Клиент с адреса ${address}` : 'Клиент'} использовал имя ${name} (${about}); соединение прервалось во время входа.`,
-      },
       facts: {
         profile: 'Аккаунт',
         attempts: 'Попытки',
@@ -428,8 +398,6 @@ export default {
         last: 'Последний раз',
         joinedFrom: 'Входы с адресов',
       },
-      timesFrom: (address, n) =>
-        `${address} (${num(n)} ${plural(n, { one: 'раз', few: 'раза', many: 'раз', other: 'раза' })})`,
       noName: 'Нет, только подключения не по протоколу Minecraft',
       ban: 'Заблокировать адрес',
       confirmBan: (address, joined) =>
@@ -440,18 +408,13 @@ export default {
       bannedPlayers: 'Игроки',
       bannedAddresses: 'Адреса',
       bansEmpty: 'Блокировок нет.',
-      banFacts: (created, source, until) =>
-        `${created ? `Заблокирован: ${created}` : 'Заблокирован'}${source ? `, источник: ${source}` : ''}, ${until ? `до ${until}` : 'бессрочно'}`,
     },
 
     former: 'Бывшие игроки',
     formerHint: 'Играли на этом сервере, но больше не в белом списке.',
-    lastSeen: (ago) => `Последний раз в игре: ${ago}`,
     addAgain: 'Добавить снова',
 
     quests: 'Прогресс квестов',
-    questsSize: (quests, chapters) =>
-      `${num(quests)} ${plural(quests, { one: 'квест', few: 'квеста', many: 'квестов', other: 'квеста' })} в ${num(chapters)} ${plural(chapters, { one: 'главе', few: 'главах', many: 'главах', other: 'главах' })}`,
     questsShared: 'У группы общий прогресс.',
     noQuestBook: 'На этом сервере нет книги квестов.',
     noQuests: 'Выполненных квестов пока нет.',
@@ -491,18 +454,8 @@ export default {
 
   world: {
     title: 'Мир',
-    facts: 'Мир',
     backUpNow: 'Создать резервную копию',
     backingUp: 'Создание копии…',
-    schedule: (hours, keep) =>
-      `Резервные копии раз в ${num(hours)} ч, пока сервер работает; ${plural(keep, {
-        one: `хранится ${num(keep)} последняя копия`,
-        few: `хранятся ${num(keep)} последние копии`,
-        many: `хранятся ${num(keep)} последних копий`,
-        other: `хранятся ${num(keep)} последние копии`,
-      })}`,
-    next: (when) => `Следующая копия: ${when}`,
-    scheduleOff: (setting, file) => `Резервное копирование по расписанию отключено (${setting} в ${file}).`,
     busy: 'Идёт резервное копирование. Сервер продолжает работать; сохранение мира приостановлено до завершения копирования.',
     failed: (problem) => `Последнее резервное копирование не удалось: ${problem}`,
 
@@ -510,33 +463,19 @@ export default {
     seed: 'Сид',
     spawn: 'Точка возрождения',
     folder: 'Папка',
-    minecraft: (version) => `Minecraft ${version}`,
     difficulty: { peaceful: 'Мирная', easy: 'Лёгкая', normal: 'Нормальная', hard: 'Сложная' },
     locked: 'заблокирована',
     hardcore: 'Хардкор',
-    lastPlayed: (ago) => `Последняя игра ${ago}`,
-    onDisk: (size) => `${size} на диске`,
     measuring: 'Размер измеряется',
     noWorld: (folder) => `Папки мира с именем ${folder} пока нет. Сервер создаст её при следующем запуске.`,
     noLevel: (folder) => `В папке мира ${folder} нет читаемого level.dat.`,
-    noCurrent: 'Нет текущего мира для сравнения.',
-    checkSpawn: 'Проверить биомы вокруг точки возрождения',
 
     // Backups, by the world they hold.
-    thisWorld: 'Резервные копии этого мира',
-    thisEmpty: 'Резервных копий этого мира пока нет.',
-    otherWorlds: 'Другие резервные копии',
-    otherEmpty: 'Резервных копий других миров нет.',
-    readingNote: 'Читается мир в резервных копиях без метки. Каждая после чтения переходит в свой список.',
     columns: { made: 'Создана', world: 'Мир', by: 'Кем создана', size: 'Размер', rule: 'Правило', value: 'Значение' },
     by: { dashboard: 'Панель управления', updater: 'Программа обновления' },
-    kept: 'хранится',
     keep: 'Хранить',
     unkeep: 'Не хранить',
-    keepHint: (setting) =>
-      `Панель управления удаляет свои резервные копии по количеству (${setting}) и пропускает отмеченные для хранения. Очистка программы обновления и другие инструменты эту отметку не учитывают.`,
     download: 'Скачать',
-    fromOther: (name, seed) => `Из другого мира: ${name}, сид ${seed}`,
     reasons: {
       seed: 'другой сид',
       id: 'тот же сид, другой мир',
@@ -547,8 +486,7 @@ export default {
     noArchive: 'В этой копии обновления нет копии мира',
     noWorldInside: 'Мира внутри нет',
     unreadable: (problem) => `Не читается: ${problem}`,
-    fields: { world: 'Мир', version: 'Версия', lastPlayed: 'Последняя игра', folder: 'Папка в копии', file: 'Файл' },
-    keptLong: 'Хранится, поэтому не удаляется при очистке',
+    fields: { version: 'Версия', lastPlayed: 'Последняя игра', file: 'Файл' },
 
     // Restoring.
     restoreSteps:
@@ -557,25 +495,9 @@ export default {
     withSettings: 'Также восстановить server.properties, белый список, операторов, блокировки и учётные записи EasyAuth',
     settingsWarning:
       'Они заменят текущие: игроки, добавленные, удалённые или заблокированные после этой копии, вернутся в прежнее состояние.',
-    confirmLabel: (name) => `Имя резервной копии, введённое для подтверждения: ${name}`,
-    restoreButton: 'Восстановить',
-    byHand: 'Восстановление вручную',
-    byHandRoot: (folder, account) => `От root, в ${folder}. runuser оставляет файлы за учётной записью сервера, ${account}.`,
-    byHandUser: (folder) => `В ${folder}, от учётной записи, под которой работает сервер.`,
-    handStop: (command) => `Остановить сервер: ${command}`,
-    handStopPlain: 'Остановить сервер.',
-    handAside: (command) => `Сохранить текущий мир под другим именем: ${command}`,
-    handExtract: (command) => `Распаковать мир из резервной копии: ${command}`,
-    handRename: (command) => `Дать ему имя папки мира: ${command}`,
-    handStart: (command) => `Запустить сервер и проверить мир: ${command}`,
-    handStartPlain: 'Запустить сервер и проверить мир.',
-    handDelete: (folder) => `Затем удалить ${folder}.`,
-    checksum: (file) => `Рядом с каждой резервной копией панели лежит файл ${file}.`,
-    checksumWindows: (command) => `Скачанную копию можно проверить, сравнив её с ${command}.`,
-    checksumUnix: (command) => `Копию можно проверить командой ${command} в её папке.`,
 
     // The job under way.
-    jobs: { restore: 'Восстановление', newWorld: 'Новый мир', check: 'Биомы вокруг точки возрождения' },
+    jobs: { restore: 'Восстановление', newWorld: 'Новый мир' },
     close: 'Закрыть',
     stepStates: { doing: 'Выполняется', done: 'Готово', failed: 'Ошибка', skipped: 'Пропущено' },
     steps: {
@@ -592,41 +514,26 @@ export default {
       spawn: 'Задать точку возрождения',
       rules: 'Задать игровые правила',
       save: 'Сохранить мир',
-      identity: 'Прочитать новый мир',
-      check: 'Проверить биомы вокруг точки возрождения',
       remove: 'Удалить пробный мир',
     },
     skipped: { noWorld: 'нет текущего мира' },
     setAside: (folder) => `прежняя папка теперь называется ${folder}`,
-    jobDone: { restore: 'Мир восстановлен.', newWorld: 'Новый мир сохранён.', check: 'Биомы проверены.' },
-    clean: 'Ни одного нежелательного биома в точке возрождения и в четырёх точках вокруг неё.',
-    notClean: 'Рядом с точкой возрождения есть нежелательные биомы.',
-    points: { spawn: 'Точка возрождения', northWest: 'Северо-запад', northEast: 'Северо-восток', southWest: 'Юго-запад', southEast: 'Юго-восток' },
-    noneFound: 'нет',
-    unknownTags: (tags) => `Неизвестны игре, поэтому не проверены: ${tags}`,
-    checked: (tags) => `Проверено командой execute if biome в точке возрождения и в четырёх углах в 12 блоках от неё, на: ${tags}`,
-    trialWorld: (level, seed) => `Новый мир ${level} запущен, сид ${seed}.`,
+    jobDone: { restore: 'Мир восстановлен.', newWorld: 'Новый мир сохранён.' },
     keepWorld: 'Оставить этот мир',
     tryAnother: 'Попробовать другой сид',
     anotherSeed: 'Сид, пусто для случайного',
     trialNote: 'Другой сид удаляет этот пробный мир и создаёт новый. Прежний мир остаётся в своей сохранённой резервной копии.',
 
     // A new world.
-    newWorld: 'Новый мир',
     newWorldNote: (folder) =>
       `Сервер останавливается, для текущего мира создаётся и сохраняется резервная копия, а его папка переименовывается в ${folder}-before- с датой. Затем сервер запускается с новым миром.`,
-    seedLabel: 'Сид',
     seedHint: 'Текущий сид, если его не изменить. Пусто для случайного.',
     levelName: 'Имя уровня (папка мира)',
     keepSpawn: (position) => `Оставить точку возрождения в ${position}`,
-    rulesLabel: 'Игровые правила',
-    unwanted: 'Нежелательные вокруг точки возрождения',
-    unwantedHint: 'Биомы или теги биомов через пробел.',
     makeWorld: 'Создать новый мир',
     confirmNew: 'Заменить текущий мир?',
 
     // Pregeneration with Chunky.
-    pregen: 'Предгенерация',
     noChunky: 'Chunky нет в папке модов сервера, а предгенерации он нужен.',
     pregenStopped: 'Предгенерация идёт, пока работает сервер.',
     pregenEmpty: 'В текущем журнале сервера нет предгенерации.',
@@ -636,10 +543,6 @@ export default {
     pregenCenter:
       'Квадрат вокруг точки возрождения в Обычном мире, вокруг 0, 0 в других измерениях. Ход работы берётся из строк Chunky в журнале сервера.',
     task: { running: 'Работает', paused: 'Приостановлена', stopped: 'Остановлена', done: 'Готово', cancelled: 'Отменена' },
-    chunks: (n) => `${num(n)} ${plural(n, { one: 'чанк', few: 'чанка', many: 'чанков', other: 'чанка' })}`,
-    left: (duration) => `осталось ${duration}`,
-    rate: (rate) => `${rate} чанков/с`,
-    took: (duration) => `за ${duration}`,
     pause: 'Приостановить',
     resume: 'Продолжить',
     cancelTask: 'Отменить задачу',
@@ -647,25 +550,12 @@ export default {
       `Отменить задачу в измерении ${dimension}? Созданные чанки остаются; ход задачи теряется.`,
 
     // Game rules.
-    rules: 'Игровые правила',
     rulesEmpty: 'В level.dat нет игровых правил.',
-    defaultIs: (value) => `по умолчанию ${value}`,
   },
 
   health: {
     title: 'Состояние',
-    keepingUp: (tps, ms) => `${tps} TPS, ${ms} на такт`,
-    withinBudget: 'в пределах лимита 50 мс',
-    overBudget: 'выше лимита 50 мс',
     noTicks: 'Нет данных о тактах: панель управления получает их командой neoforge tps, для которой нужен RCON.',
-    stopped: 'Сервер остановлен. История ниже относится ко времени его работы.',
-    memoryLine: (parts) => `Память: ${parts}`,
-    memoryServer: (used, heap) => (heap ? `сервер ${used} (лимит кучи ${heap})` : `сервер ${used}`),
-    memoryMachine: (free, total) => `компьютер: свободно ${free} из ${total}`,
-    processorLine: (parts) => `Процессор: ${parts}`,
-    cores: (n) => `${num(n)} ${plural(n, { one: 'ядро', few: 'ядра', many: 'ядер', other: 'ядра' })}`,
-    cpuServer: (percent) => `сервер ${percent}`,
-    cpuMachine: (percent) => `компьютер ${percent}`,
 
     dimensions: 'Время такта по измерениям',
     dimensionsEmpty: 'Данных о тактах пока нет. Панель управления получает их раз в минуту, пока сервер работает.',
@@ -681,12 +571,9 @@ export default {
       source: 'Источник',
       warnings: 'Предупреждения',
       errors: 'Ошибки',
-      latest: 'Последнее сообщение',
     },
 
     day: 'Последние 24 часа',
-    noLag: 'За последние 24 часа отставаний не было',
-    lagSummary: (times, seconds, when) => `Сервер отставал ${times}, максимум на ${seconds} с; последний раз: ${when}`,
     tickChart: 'Время такта, все измерения',
     tickChartOf: (name) => `Время такта: ${name}`,
     since: (when) => `Записывается с: ${when}`,
@@ -716,17 +603,6 @@ export default {
     problemsSince: 'С последнего запуска',
     problemsNone: 'С момента запуска сервера их нет.',
 
-    pack: 'Сборка',
-    installed: (name, version) => `${name} ${version}`,
-    unknownVersion: (name) => `${name}, версия неизвестна`,
-    minecraft: (version) => `Minecraft ${version}`,
-    neoforge: (version) => `NeoForge ${version}`,
-    available: (version, ago) => `Доступна версия ${version}${ago ? `, выпущена ${ago}` : ''}.`,
-    updateHow: (command) =>
-      `Сервер обновляется командой ${command}; затем игроки обновляют сборку в приложении CosmioCraft.`,
-    notes: 'Примечания к выпуску',
-    upToDate: 'Установлена последняя версия.',
-    checkFailed: (problem) => `Не удалось проверить обновления: ${problem}`,
   },
 
   server: {
@@ -771,32 +647,20 @@ export default {
     certificate: 'Сертификат панели управления',
     plainHttp: 'Панель управления работает по обычному HTTP (--http): сертификат не используется.',
     facts: {
-      inUse: 'Используется',
-      names: 'Имена',
       valid: 'Действует до',
       renewal: 'Обновление',
-      authority: 'Центр сертификации',
-      fingerprint: 'SHA-256',
     },
-    byAuthority: 'Выпущен собственным центром сертификации панели управления',
     ownFile: (file) => `Сертификат владельца из файла ${file}`,
     ownPending: (file) => `Файл ${file} на месте и заменит этот сертификат при следующем запуске панели управления.`,
     ownRenewal: 'Задача того, кто создал файл; панель управления читает его при запуске.',
     renews: (when) => `Автоматически (следующее: ${when}); раньше, если у компьютера появится новый адрес`,
     renewFailed: (problem) => `Не удалось выпустить новый сертификат: ${problem}`,
-    download: 'Скачать сертификат центра сертификации',
-    device:
-      'Устройство доверяет панели управления, когда этот файл установлен на нём как доверенный корневой сертификат; на iPhone и iPad полное доверие затем включается в разделе Настройки, Основные, Об этом устройстве, Доверие сертификатам.',
-    hsts: 'Браузеры, которые уже открывали панель управления, в течение года используют только HTTPS (HSTS) и отклоняют недоверенный сертификат без возможности продолжить.',
 
     history: 'Начало истории',
-    historyAll: 'Страницы показывают всю записанную историю.',
-    historyFrom: (when) => `Страницы показывают историю начиная с: ${when}.`,
     startNow: 'Начать сейчас',
     confirmNow: 'Скрыть историю до текущего момента? Файлы не удаляются.',
     hide: 'Скрыть',
     date: 'Начать с даты',
-    set: 'Задать',
     showAll: 'Показать всё',
     historyScope:
       'Относится ко всему, что страницы читают из логов и измерений, кроме попыток подключения на странице «Игроки». Файлы не удаляются: более раннее начало снова показывает старую историю.',
@@ -810,6 +674,13 @@ export default {
     endOthers: 'Завершить все остальные',
     confirmEndOthers: (n) =>
       `Завершить ${plural(n, { one: `${num(n)} другой сеанс`, few: `${num(n)} других сеанса`, many: `${num(n)} других сеансов`, other: `${num(n)} другого сеанса` })}?`,
+    pack: 'Сборка',
+    available: (version, ago) => `Доступна версия ${version}${ago ? `, выпущена ${ago}` : ''}.`,
+    updateHow: (command) =>
+      `Сервер обновляется командой ${command}; затем игроки обновляют сборку в приложении CosmioCraft.`,
+    notes: 'Примечания к выпуску',
+    upToDate: 'Установлена последняя версия.',
+    checkFailed: (problem) => `Не удалось проверить обновления: ${problem}`,
   },
 
   // Errors from the dashboard, by their code. args holds the values named in each.
@@ -895,7 +766,6 @@ export default {
     'world.seed': 'Сид содержит до 64 символов, без управляющих символов.',
     'world.rule': (a) => `Неизвестное игровое правило: ${a.rule}`,
     'world.ruleValue': (a) => `Недопустимое значение для ${a.rule}.`,
-    'world.biome': (a) => `Не биом и не тег биома: ${a.biome}`,
     'world.noTrial': 'Ни один новый мир не ждёт ответа.',
     'world.notTrial': (a) => `Папка ${a.name} не пробный мир, поэтому остаётся.`,
     'world.stillUp': 'Сервер всё ещё работал после остановки.',

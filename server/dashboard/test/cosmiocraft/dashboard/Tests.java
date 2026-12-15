@@ -24,6 +24,7 @@ import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -41,7 +42,7 @@ public final class Tests {
     private Tests() {}
 
     private static int passed;
-    private static int failed;
+    private static final List<String> failed = new ArrayList<>();
 
     interface Body {
         void run() throws Exception;
@@ -76,9 +77,13 @@ public final class Tests {
             test("A world backup is a tar.gz with a checksum, and old ones go", () -> backups(root.resolve("backup")));
             test("level.dat: name, seed, spawn, game rules and version", WorldTests::level);
             test("Backups are labeled with their world, without unpacking", () -> WorldTests.labels(root.resolve("labels")));
+            test("Attention items are dismissed until something newer happens", () -> dismissed(root.resolve("dismissed")));
+            test("Whether a backup holds the current world", WorldTests::sameWorld);
             test("Backups marked to keep outlast pruning", () -> WorldTests.keep(root.resolve("keep")));
             test("A restore backs up first, and changes nothing when it fails", () -> WorldTests.restore(root.resolve("restore")));
-            test("A new world, the biomes around its spawn, and another seed", () -> WorldTests.newWorld(root.resolve("new-world")));
+            test("Backups: the settings on the page, deleting one, and what the updater keeps", () -> WorldTests.manage(root.resolve("manage")));
+            test("Game rules: values, defaults and changes", () -> WorldTests.rules(root.resolve("rules")));
+            test("A new world, and another seed", () -> WorldTests.newWorld(root.resolve("new-world")));
             test("What the World page sends is checked", WorldTests::checks);
             test("A seed and a level name go into server.properties", () -> WorldTests.properties(root.resolve("seed")));
             test("Chunky's progress lines and answers", () -> WorldTests.chunky(root.resolve("chunky")));
@@ -87,6 +92,7 @@ public final class Tests {
             test("Changes come only from the dashboard's page", Tests::sameSite);
             test("server.properties is read as the game reads it", () -> serverProperties(root.resolve("properties")));
             test("Free memory, ban ends and place names", () -> smallFixes(root.resolve("small")));
+            test("A program's memory and processor use", () -> process(root.resolve("process")));
             test("The updater's lock", () -> updateLock(root.resolve("lock")));
             test("A restart waits for the old game to exit", () -> controlRestart(root.resolve("control")));
             test("server.properties lines are changed in place", Tests::properties);
@@ -99,8 +105,10 @@ public final class Tests {
         } finally {
             remove(root);
         }
-        System.out.println(passed + " passed, " + failed + " failed");
-        System.exit(failed == 0 ? 0 : 1);
+        // By name in the last line too, so that a failure that comes once can still be told from a shortened output.
+        System.out.println(passed + " passed, " + failed.size() + " failed"
+            + (failed.isEmpty() ? "" : ": " + String.join("; ", failed)));
+        System.exit(failed.isEmpty() ? 0 : 1);
     }
 
     private static void test(String name, Body body) {
@@ -109,7 +117,7 @@ public final class Tests {
             passed++;
             System.out.println("ok    " + name);
         } catch (Throwable t) {
-            failed++;
+            failed.add(name);
             System.out.println("FAIL  " + name + ": " + t);
             t.printStackTrace(System.out);
         }
@@ -264,6 +272,18 @@ public final class Tests {
             } catch (Rcon.RconException e) {
                 same("rcon.password", e.code());
             }
+            Rcon stopping = new Rcon(() -> new Rcon.Login("127.0.0.1", port, "right"));
+            stopping.run("stop");
+            yes(stopping.isQuiet() && stopping.listening(), "quiet after a stop, with the game still there");
+            try {
+                stopping.run("list");
+                throw new AssertionError("a command went to a server that is stopping");
+            } catch (Rcon.RconException e) {
+                same("rcon.closed", e.code());
+            }
+            stopping.speak();
+            same("There are 0 of a max of 20 players online: ", stopping.run("list"));
+            stopping.close();
             Rcon off = new Rcon(() -> null);
             try {
                 off.run("list");
@@ -1095,6 +1115,30 @@ public final class Tests {
         }
     }
 
+    private static void dismissed(Path data) throws Exception {
+        long now = System.currentTimeMillis();
+        java.util.function.LongFunction<List<Map<String, Object>>> items = time -> new ArrayList<>(List.of(
+            new LinkedHashMap<String, Object>(Map.of("kind", "new-address", "player", "Alpha", "time", time)),
+            new LinkedHashMap<String, Object>(Map.of("kind", "refused", "player", "Alpha", "why", "mods", "time", now)),
+            new LinkedHashMap<String, Object>(Map.of("kind", "maintenance"))));
+        Dismissed d = new Dismissed(data);
+        List<Map<String, Object>> shown = d.filter(items.apply(now - 5_000));
+        same(3, shown.size());
+        same("new-address/Alpha", shown.get(0).get("dismiss"));
+        same("refused/Alpha/mods", shown.get(1).get("dismiss"));
+        yes(!shown.get(2).containsKey("dismiss"), "a state can't be dismissed");
+        d.dismiss("new-address/Alpha", shown);
+        same(2, d.filter(items.apply(now - 5_000)).size());
+        same(3, d.filter(items.apply(now)).size());
+        same(2, new Dismissed(data).filter(items.apply(now - 5_000)).size());
+        try {
+            d.dismiss("crash/none.txt", shown);
+            throw new AssertionError("dismissed an item that isn't listed");
+        } catch (RequestError e) {
+            same("attention.gone", e.problem().code());
+        }
+    }
+
     private static void why() {
         same("whitelist", LogBook.why("You are not white-listed on this server!"));
         same("neoforge", LogBook.why("You are trying to connect to a server that is running NeoForge, but you are not."));
@@ -1110,6 +1154,29 @@ public final class Tests {
         same("none", Players.account(Players.offlineUuid("Steve").toString()));
         same("microsoft", Players.account(UUID.randomUUID().toString()));
         same("unknown", Players.account("not a uuid"));
+    }
+
+    /** The figures of a process come from /proc, ps or tasklist; on Windows the open log tells that the game is there. */
+    private static void process(Path folder) throws IOException {
+        Files.createDirectories(folder.resolve("logs"));
+        Machine machine = new Machine(folder);
+        long own = ProcessHandle.current().pid();
+        long memory = machine.serverMemory(own);
+        yes(memory > 10L << 20 && memory < 64L << 30, "its own memory, " + memory);
+        yes(machine.serverCpu(own) < 0, "no share of the processor from one reading");
+        double share = machine.serverCpu(own);
+        yes(share >= 0 && share <= 1, "a share of the processor from two, " + share);
+        same(1_234_567L, Machine.tasklistMemory("\r\n\"java.exe\",\"42\",\"Console\",\"1\",\"1.234.567 KB\"\r\n", "42"));
+        same(0L, Machine.tasklistMemory("INFO: No tasks are running which match the specified criteria.\r\n", "42"));
+
+        yes(!machine.serverUp(), "no server without a log");
+        if (!Machine.WINDOWS) return;
+        Path log = folder.resolve("logs").resolve("latest.log");
+        try (OutputStream out = Files.newOutputStream(log)) {
+            out.write(1);
+            yes(machine.serverUp(), "the log is open for writing");
+        }
+        yes(!machine.serverUp(), "the log is closed");
     }
 
     private static void ticks() {

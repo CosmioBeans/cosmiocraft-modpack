@@ -72,6 +72,7 @@ export default {
     attempts: (n) => `${num(n)}회 시도`,
     players: (n) => `플레이어 ${num(n)}명`,
     list,
+    set: '설정',
   },
 
   dimensions: {
@@ -117,11 +118,7 @@ export default {
 
   logbook: {
     title: '일지',
-    upSince: (when) => `${when}부터 실행 중`,
-    downSince: (when) => `${when}부터 중지 상태`,
-    slots: (count, max) => `온라인 플레이어 ${num(count)}/${num(max)}명`,
     backingUp: '백업 중',
-    nextBackup: (when) => `다음 백업: ${when}`,
 
     needs: '확인 필요',
     needsNone: '확인이 필요한 항목이 없습니다.',
@@ -144,7 +141,6 @@ export default {
       verify: (name) => `인증되지 않은 계정의 클라이언트가 이름 ${name}을(를) 사용함`,
       other: (name) => `이름 ${name}을(를) 사용한 클라이언트 접속 거부`,
     },
-    from: (addresses) => `접속 주소: ${addresses}`,
     address: (address, notes) => (notes.length ? `${address} (${notes.join(', ')})` : address),
     joinedFrom: '이 이름으로 접속한 적 있음',
     neoforgeDetail:
@@ -155,19 +151,9 @@ export default {
     verifyDetail:
       'Mojang 세션 서버가 계정을 인증하지 못했습니다. 세션 서버를 사용할 수 없거나, 오프라인 플레이어가 Microsoft 계정의 이름을 사용하고 있습니다. 이런 플레이어는 오프라인 플레이어로 추가할 수 있습니다.',
     addToWhitelist: (name) => `화이트리스트에 추가: ${name}`,
-    attemptFrom: (address) => `마지막 시도 주소: ${address}.`,
-    attemptNoAddress: '로그에 이 시도의 주소가 없습니다.',
     offlineWarning: '화이트리스트의 오프라인 이름은 EasyAuth에 먼저 등록하는 사람의 것이 됩니다.',
     // A name's account type on this server, from the UUID the game's lists hold for it.
-    profileLine: {
-      microsoft: '이 서버의 계정: Microsoft.',
-      none: '이 서버의 계정: 오프라인.',
-      unknown: '이 서버의 계정: 유형 알 수 없음.',
-      missing: '이 서버에 계정 없음.',
-    },
     newAddress: (name) => `이 이름으로는 처음 보는 주소에서 ${name} 이름으로 로그인 시도`,
-    newAddressJoins: (n) => `${num(n)}건의 접속이 게임에 참여했습니다.`,
-    newAddressRefused: (reasons) => `거부 사유: ${reasons}.`,
     unban: '차단 해제',
     down: '서버가 예기치 않게 중지됨',
     downDetail: '대개 크래시나 정전이 원인입니다. 마지막 로그 줄은 [콘솔] 페이지에 있습니다.',
@@ -185,8 +171,6 @@ export default {
     backUpNow: '지금 백업',
     backupStarted: '백업을 시작했습니다. 완료되면 세계 페이지에 표시됩니다.',
     update: (latest, installed) => `CosmioCraft ${latest} 버전 사용 가능(설치됨: ${installed})`,
-    updateDetail: (command) =>
-      `${command} 명령으로 서버를 업데이트하세요. 그런 다음 플레이어가 CosmioCraft 앱에서 업데이트합니다. 릴리스 노트는 [상태] 페이지에 있습니다.`,
     rcon: 'RCON 비활성화됨',
     rconDetail: (command) =>
       `콘솔과 플레이어 작업에는 RCON이 필요합니다. 서버의 서버 폴더에서 ${command} 명령을 실행한 후 서버를 다시 시작하세요.`,
@@ -265,7 +249,6 @@ export default {
       worldRestoreFailed: '세계 복원 실패, 아무것도 바꾸지 않음',
       worldStartFailed: '세계 변경 후 서버가 시작되지 않음',
       newWorld: '새 세계 시작',
-      newWorldReady: '새 세계가 실행되고 확인됨',
       newWorldRetry: '새 세계: 다른 시드',
       newWorldKept: '새 세계를 유지함',
       newWorldFailed: '새 세계 실패',
@@ -279,9 +262,6 @@ export default {
   players: {
     title: '플레이어',
     views: { label: '보기', whitelist: '화이트리스트', addresses: '주소' },
-    onWhitelist: (n) => `화이트리스트: ${num(n)}명`,
-    whitelistOff: '화이트리스트 꺼짐: 주소를 아는 플레이어는 누구나 참여 가능',
-    onlineNow: (n) => `온라인: ${num(n)}명`,
     serverStopped: '서버 중지됨',
 
     add: '화이트리스트에 추가',
@@ -364,7 +344,6 @@ export default {
       addresses: '주소',
       attempts: '시도',
       bans: '차단',
-      span: (names, addresses) => `로그의 이름 ${num(names)}개, 주소 ${num(addresses)}개`,
       showAll: '모두 보기',
       showAttempts: '시도 보기',
       hint: '이름이나 주소를 선택하면 다른 목록이 좁혀집니다.',
@@ -389,16 +368,7 @@ export default {
         unknown: '유형을 알 수 없는 계정',
         missing: '이 서버에 계정 없음',
       },
-      about: (profile, isNew) => (isNew ? `${profile}, 이 이름으로는 처음 보는 주소` : profile),
       // One attempt. address may be null: the log gives none for some refusals.
-      sentence: {
-        joined: (address, name, about) =>
-          `${address ? `${address}의 클라이언트가` : '클라이언트가'} 이름 ${name}(${about})을(를) 사용해 게임에 참여했습니다.`,
-        refused: (address, name, about, reason) =>
-          `${address ? `${address}의 클라이언트가` : '클라이언트가'} 이름 ${name}(${about})을(를) 사용했으나 거부되었습니다: ${reason}.`,
-        disconnected: (address, name, about) =>
-          `${address ? `${address}의 클라이언트가` : '클라이언트가'} 이름 ${name}(${about})을(를) 사용했으나 로그인 중에 접속이 끊겼습니다.`,
-      },
       facts: {
         profile: '계정',
         attempts: '시도',
@@ -411,7 +381,6 @@ export default {
         last: '마지막 확인',
         joinedFrom: '참여한 주소',
       },
-      timesFrom: (address, n) => `${address}(${num(n)}회)`,
       noName: '없음, Minecraft 외 접속만 있음',
       ban: '주소 차단',
       confirmBan: (address, joined) =>
@@ -422,17 +391,13 @@ export default {
       bannedPlayers: '플레이어',
       bannedAddresses: '주소',
       bansEmpty: '차단 없음.',
-      banFacts: (created, source, until) =>
-        `${created ? `${created}에 차단` : '차단'}${source ? `(${source})` : ''}, ${until ? `${until}까지` : '기한 없음'}`,
     },
 
     former: '이전 플레이어',
     formerHint: '이 서버에서 플레이한 적이 있지만 지금은 화이트리스트에 없는 플레이어입니다.',
-    lastSeen: (ago) => `마지막 접속: ${ago}`,
     addAgain: '다시 추가',
 
     quests: '퀘스트 진행도',
-    questsSize: (quests, chapters) => `챕터 ${num(chapters)}개, 퀘스트 ${num(quests)}개`,
     questsShared: '파티원은 진행도를 공유합니다.',
     noQuestBook: '이 서버에는 퀘스트 북이 없습니다.',
     noQuests: '아직 완료한 퀘스트가 없습니다.',
@@ -471,12 +436,8 @@ export default {
 
   world: {
     title: '세계',
-    facts: '세계',
     backUpNow: '지금 백업',
     backingUp: '백업 중…',
-    schedule: (hours, keep) => `서버 실행 중 ${num(hours)}시간마다 백업, 최신 ${num(keep)}개 보관`,
-    next: (when) => `다음: ${when}`,
-    scheduleOff: (setting, file) => `예약 백업이 꺼져 있습니다(${file}의 ${setting}).`,
     busy: '백업 중입니다. 서버는 계속 실행되며, 복사가 끝날 때까지 저장이 일시 중지됩니다.',
     failed: (problem) => `마지막 백업 실패: ${problem}`,
 
@@ -484,33 +445,19 @@ export default {
     seed: '시드',
     spawn: '스폰 지점',
     folder: '폴더',
-    minecraft: (version) => `Minecraft ${version}`,
     difficulty: { peaceful: '평화로움', easy: '쉬움', normal: '보통', hard: '어려움' },
     locked: '잠김',
     hardcore: '하드코어',
-    lastPlayed: (ago) => `마지막 플레이 ${ago}`,
-    onDisk: (size) => `디스크 사용량 ${size}`,
     measuring: '크기 측정 중',
     noWorld: (folder) => `${folder}(이)라는 세계 폴더가 아직 없습니다. 서버가 다음 시작 때 만듭니다.`,
     noLevel: (folder) => `세계 폴더 ${folder}에 읽을 수 있는 level.dat이 없습니다.`,
-    noCurrent: '비교할 현재 세계가 없습니다.',
-    checkSpawn: '스폰 지점 주변 생물 군계 확인',
 
     // Backups, by the world they hold.
-    thisWorld: '이 세계의 백업',
-    thisEmpty: '이 세계의 백업이 아직 없습니다.',
-    otherWorlds: '다른 백업',
-    otherEmpty: '다른 세계의 백업이 없습니다.',
-    readingNote: '라벨이 없는 백업 안의 세계를 읽는 중입니다. 읽은 백업은 해당 목록으로 옮겨집니다.',
     columns: { made: '생성 시각', world: '세계', by: '만든 곳', size: '크기', rule: '규칙', value: '값' },
     by: { dashboard: '대시보드', updater: '업데이터' },
-    kept: '보관',
     keep: '보관',
     unkeep: '보관 해제',
-    keepHint: (setting) =>
-      `대시보드는 자체 백업을 개수(${setting})에 따라 정리하며 보관 표시된 백업은 건너뜁니다. 업데이터의 정리와 다른 도구는 이 표시를 무시합니다.`,
     download: '다운로드',
-    fromOther: (name, seed) => `다른 세계: ${name}, 시드 ${seed}`,
     reasons: {
       seed: '다른 시드',
       id: '같은 시드, 다른 세계',
@@ -521,8 +468,7 @@ export default {
     noArchive: '이 업데이트 백업에는 세계 사본이 없습니다',
     noWorldInside: '세계가 들어 있지 않음',
     unreadable: (problem) => `읽을 수 없음: ${problem}`,
-    fields: { world: '세계', version: '버전', lastPlayed: '마지막 플레이', folder: '백업 안의 폴더', file: '파일' },
-    keptLong: '보관 표시되어 정리에서 제외됨',
+    fields: { version: '버전', lastPlayed: '마지막 플레이', file: '파일' },
 
     // Restoring.
     restoreSteps:
@@ -531,25 +477,9 @@ export default {
     withSettings: 'server.properties, 화이트리스트, 관리자, 차단, EasyAuth 계정도 복원',
     settingsWarning:
       '현재 것을 대체합니다. 이 백업 이후 추가, 제거 또는 차단된 플레이어는 그때 상태로 돌아갑니다.',
-    confirmLabel: (name) => `확인을 위해 입력할 백업 이름: ${name}`,
-    restoreButton: '복원',
-    byHand: '수동 복원',
-    byHandRoot: (folder, account) => `root로 ${folder}에서 실행. runuser를 쓰면 파일 소유자가 서버 계정 ${account}(으)로 유지됩니다.`,
-    byHandUser: (folder) => `${folder}에서 서버를 실행하는 계정으로 실행.`,
-    handStop: (command) => `서버 중지: ${command}`,
-    handStopPlain: '서버 중지.',
-    handAside: (command) => `현재 세계를 다른 이름으로 옮기기: ${command}`,
-    handExtract: (command) => `백업에서 세계 풀기: ${command}`,
-    handRename: (command) => `세계 폴더 이름으로 바꾸기: ${command}`,
-    handStart: (command) => `서버를 시작하고 세계 확인: ${command}`,
-    handStartPlain: '서버를 시작하고 세계 확인.',
-    handDelete: (folder) => `그다음 ${folder} 삭제.`,
-    checksum: (file) => `대시보드의 각 백업 옆에 ${file} 파일이 있습니다.`,
-    checksumWindows: (command) => `다운로드한 사본은 ${command}와(과) 비교해 확인할 수 있습니다.`,
-    checksumUnix: (command) => `확인하려면 해당 폴더에서 ${command} 실행.`,
 
     // The job under way.
-    jobs: { restore: '복원', newWorld: '새 세계', check: '스폰 지점 주변 생물 군계' },
+    jobs: { restore: '복원', newWorld: '새 세계' },
     close: '닫기',
     stepStates: { doing: '진행 중', done: '완료', failed: '실패', skipped: '건너뜀' },
     steps: {
@@ -566,41 +496,26 @@ export default {
       spawn: '스폰 지점 설정',
       rules: '게임 규칙 설정',
       save: '세계 저장',
-      identity: '새 세계 읽기',
-      check: '스폰 지점 주변 생물 군계 확인',
       remove: '시험 세계 삭제',
     },
     skipped: { noWorld: '현재 세계 없음' },
     setAside: (folder) => `원래 있던 폴더는 이제 ${folder}입니다`,
-    jobDone: { restore: '세계를 복원했습니다.', newWorld: '새 세계를 유지했습니다.', check: '생물 군계를 확인했습니다.' },
-    clean: '스폰 지점과 주변 네 지점에 원치 않는 생물 군계가 없습니다.',
-    notClean: '스폰 지점 근처에 원치 않는 생물 군계가 있습니다.',
-    points: { spawn: '스폰 지점', northWest: '북서', northEast: '북동', southWest: '남서', southEast: '남동' },
-    noneFound: '없음',
-    unknownTags: (tags) => `게임이 모르는 항목이라 확인하지 않음: ${tags}`,
-    checked: (tags) => `execute if biome으로 스폰 지점과 12블록 떨어진 네 모서리에서 확인한 대상: ${tags}`,
-    trialWorld: (level, seed) => `새 세계 ${level}이(가) 시드 ${seed}(으)로 실행 중입니다.`,
+    jobDone: { restore: '세계를 복원했습니다.', newWorld: '새 세계를 유지했습니다.' },
     keepWorld: '이 세계 유지',
     tryAnother: '다른 시드 시도',
     anotherSeed: '시드, 비우면 무작위',
     trialNote: '다른 시드를 쓰면 이 시험 세계를 삭제하고 새로 만듭니다. 이전 세계는 보관된 백업에 남습니다.',
 
     // A new world.
-    newWorld: '새 세계',
     newWorldNote: (folder) =>
       `서버가 멈추고, 현재 세계를 백업해 그 백업을 보관하며, 세계 폴더는 ${folder}-before-와 날짜를 붙인 이름으로 옮겨집니다. 그다음 서버가 새 세계로 시작합니다.`,
-    seedLabel: '시드',
     seedHint: '바꾸지 않으면 현재 시드. 비우면 무작위.',
     levelName: '레벨 이름(세계 폴더)',
     keepSpawn: (position) => `스폰 지점을 ${position}에 유지`,
-    rulesLabel: '게임 규칙',
-    unwanted: '스폰 지점 주변에서 원치 않는 것',
-    unwantedHint: '생물 군계 또는 생물 군계 태그, 공백으로 구분.',
     makeWorld: '새 세계 만들기',
     confirmNew: '현재 세계를 바꿀까요?',
 
     // Pregeneration with Chunky.
-    pregen: '사전 생성',
     noChunky: '서버의 mods 폴더에 Chunky가 없으며, 사전 생성에는 Chunky가 필요합니다.',
     pregenStopped: '사전 생성은 서버가 실행 중일 때 진행됩니다.',
     pregenEmpty: '현재 서버 로그에 사전 생성이 없습니다.',
@@ -610,10 +525,6 @@ export default {
     pregenCenter:
       '오버월드에서는 스폰 지점, 다른 차원에서는 0, 0을 중심으로 한 정사각형. 진행 상황은 서버 로그의 Chunky 줄에서 읽습니다.',
     task: { running: '실행 중', paused: '일시 중지됨', stopped: '멈춤', done: '완료', cancelled: '취소됨' },
-    chunks: (n) => `청크 ${num(n)}개`,
-    left: (duration) => `${duration} 남음`,
-    rate: (rate) => `초당 청크 ${rate}개`,
-    took: (duration) => `${duration} 걸림`,
     pause: '일시 중지',
     resume: '계속',
     cancelTask: '작업 취소',
@@ -621,25 +532,12 @@ export default {
       `${dimension}의 작업을 취소할까요? 생성된 청크는 남고, 작업의 진행 상황은 버려집니다.`,
 
     // Game rules.
-    rules: '게임 규칙',
     rulesEmpty: 'level.dat에 게임 규칙이 없습니다.',
-    defaultIs: (value) => `기본값 ${value}`,
   },
 
   health: {
     title: '상태',
-    keepingUp: (tps, ms) => `${tps} TPS, 틱당 ${ms}`,
-    withinBudget: '50ms 한도 이내',
-    overBudget: '50ms 한도 초과',
     noTicks: '틱 데이터 없음: 대시보드는 neoforge tps 명령으로 데이터를 읽으며, 이 명령에는 RCON이 필요합니다.',
-    stopped: '서버가 중지된 상태입니다. 아래 기록은 서버가 실행되던 동안의 것입니다.',
-    memoryLine: (parts) => `메모리: ${parts}`,
-    memoryServer: (used, heap) => (heap ? `서버 ${used}(힙 한도 ${heap})` : `서버 ${used}`),
-    memoryMachine: (free, total) => `머신 전체 ${total} 중 ${free} 사용 가능`,
-    processorLine: (parts) => `프로세서: ${parts}`,
-    cores: (n) => `${num(n)}코어`,
-    cpuServer: (percent) => `서버 ${percent}`,
-    cpuMachine: (percent) => `머신 ${percent}`,
 
     dimensions: '차원별 틱 시간',
     dimensionsEmpty: '아직 틱 데이터가 없습니다. 서버가 실행되는 동안 대시보드가 1분마다 읽습니다.',
@@ -655,12 +553,9 @@ export default {
       source: '출처',
       warnings: '경고',
       errors: '오류',
-      latest: '최근',
     },
 
     day: '지난 24시간',
-    noLag: '지난 24시간 동안 지연 없음',
-    lagSummary: (times, seconds, when) => `지연 ${times}, 최대 ${seconds}초, 마지막: ${when}`,
     tickChart: '틱당 시간, 모든 차원',
     tickChartOf: (name) => `틱당 시간: ${name}`,
     since: (when) => `기록 시작: ${when}`,
@@ -690,17 +585,6 @@ export default {
     problemsSince: '마지막 시작 이후',
     problemsNone: '서버 시작 이후 없음.',
 
-    pack: '팩',
-    installed: (name, version) => `${name} ${version}`,
-    unknownVersion: (name) => `${name}, 버전 알 수 없음`,
-    minecraft: (version) => `Minecraft ${version}`,
-    neoforge: (version) => `NeoForge ${version}`,
-    available: (version, ago) => `${version} 버전을 사용할 수 있습니다${ago ? `(${ago} 릴리스)` : ''}.`,
-    updateHow: (command) =>
-      `${command} 명령으로 서버를 업데이트하세요. 그런 다음 플레이어가 CosmioCraft 앱에서 업데이트합니다.`,
-    notes: '릴리스 노트',
-    upToDate: '최신 버전입니다.',
-    checkFailed: (problem) => `업데이트 확인 실패: ${problem}`,
   },
 
   server: {
@@ -745,32 +629,20 @@ export default {
     certificate: '대시보드 인증서',
     plainHttp: '대시보드가 일반 HTTP(--http)로 동작합니다. 사용 중인 인증서가 없습니다.',
     facts: {
-      inUse: '사용 중',
-      names: '이름',
       valid: '유효 기간',
       renewal: '갱신',
-      authority: '인증 기관',
-      fingerprint: 'SHA-256',
     },
-    byAuthority: '대시보드 자체 인증 기관에서 발급',
     ownFile: (file) => `소유자의 인증서(${file} 파일)`,
     ownPending: (file) => `${file} 파일이 준비되어 있으며, 대시보드를 다음에 시작할 때 이 인증서를 대체합니다.`,
     ownRenewal: '파일을 만든 사람이 담당합니다. 대시보드는 시작할 때 파일을 읽습니다.',
     renews: (when) => `자동(다음: ${when}). 머신에 새 주소가 생기면 더 일찍 갱신`,
     renewFailed: (problem) => `새 인증서 발급 실패: ${problem}`,
-    download: '인증 기관의 인증서 다운로드',
-    device:
-      '이 파일을 기기에 신뢰할 수 있는 루트 인증서로 설치하면 그 기기는 대시보드를 신뢰합니다. iPhone과 iPad에서는 그런 다음 [설정], [일반], [정보], [인증서 신뢰 설정]에서 완전한 신뢰를 켭니다.',
-    hsts: '대시보드를 연 적이 있는 브라우저는 1년 동안 HTTPS만 사용하며(HSTS), 신뢰할 수 없는 인증서는 계속할 방법 없이 거부합니다.',
 
     history: '기록 시작 지점',
-    historyAll: '페이지에 기록된 모든 내역이 표시됩니다.',
-    historyFrom: (when) => `페이지에 ${when} 이후의 내역이 표시됩니다.`,
     startNow: '지금부터 시작',
     confirmNow: '지금 이전의 기록을 숨기시겠습니까? 파일은 삭제되지 않습니다.',
     hide: '숨기기',
     date: '시작 날짜',
-    set: '설정',
     showAll: '모두 표시',
     historyScope:
       '페이지가 로그와 측정값에서 읽는 모든 내용에 적용됩니다. 단, [플레이어]의 접속 시도는 제외됩니다. 파일은 삭제되지 않으며, 시작 지점을 앞당기면 이전 기록이 다시 표시됩니다.',
@@ -783,6 +655,13 @@ export default {
     end: '종료',
     endOthers: '다른 세션 모두 종료',
     confirmEndOthers: (n) => `다른 세션 ${num(n)}개를 종료하시겠습니까?`,
+    pack: '팩',
+    available: (version, ago) => `${version} 버전을 사용할 수 있습니다${ago ? `(${ago} 릴리스)` : ''}.`,
+    updateHow: (command) =>
+      `${command} 명령으로 서버를 업데이트하세요. 그런 다음 플레이어가 CosmioCraft 앱에서 업데이트합니다.`,
+    notes: '릴리스 노트',
+    upToDate: '최신 버전입니다.',
+    checkFailed: (problem) => `업데이트 확인 실패: ${problem}`,
   },
 
   // Errors from the dashboard, by their code. args holds the values named in each.
@@ -868,7 +747,6 @@ export default {
     'world.seed': '시드는 제어 문자 없이 최대 64자입니다.',
     'world.rule': (a) => `알 수 없는 게임 규칙: ${a.rule}`,
     'world.ruleValue': (a) => `${a.rule}의 값이 아닙니다.`,
-    'world.biome': (a) => `생물 군계나 생물 군계 태그가 아닙니다: ${a.biome}`,
     'world.noTrial': '답을 기다리는 새 세계가 없습니다.',
     'world.notTrial': (a) => `폴더 ${a.name}은(는) 시험 세계가 아니므로 남겨 둡니다.`,
     'world.stillUp': '중지 후에도 서버가 실행 중이었습니다.',

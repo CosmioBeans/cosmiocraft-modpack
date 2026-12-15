@@ -17,7 +17,7 @@ release.
 Before it compiles anything it checks the page's texts (server/dashboard/web/js/texts/): every language file must be
 readable, and every text in it must be one en.js has, of the same kind (a text, a function or a group). A text a
 language lacks is not a problem: the page shows the English one (i18n.js), and the build lists how many each language
-lacks.
+lacks. Every text the page's scripts name must be in en.js, and with Node on PATH the scripts' syntax is checked too.
 """
 import hashlib, io, json, os, re, shutil, subprocess, sys, tempfile, time, urllib.request, zipfile
 
@@ -34,7 +34,8 @@ WEB_NAME = re.compile(r"[a-z0-9-]+(/[a-z0-9-]+)*\.[a-z0-9]+")   # what the dashb
 DESIGN = os.path.join(ROOT, "app", "src", "renderer", "design")
 SHARED = {name: os.path.join(DESIGN, name) for name in ("tokens.css", "base.css", "panel.css", "controls.css")}
 COPIED = ("fonts", "shared")   # folders in web/ that --prepare fills; the jar takes them from their sources
-TEXTS = os.path.join(HERE, "web", "js", "texts")
+SCRIPTS = os.path.join(HERE, "web", "js")
+TEXTS = os.path.join(SCRIPTS, "texts")
 
 
 class NoJdk(Exception):
@@ -209,10 +210,75 @@ def check_texts(folder=TEXTS):
     return problems, missing
 
 
+def scripts(folder=SCRIPTS):
+    """The page's scripts, without the texts: {name: source}."""
+    out = {}
+    for dirpath, dirs, names in os.walk(folder):
+        if dirpath == folder:
+            dirs[:] = [d for d in dirs if d != "texts"]
+        for n in sorted(names):
+            if n.endswith(".js"):
+                path = os.path.join(dirpath, n)
+                with open(path, encoding="utf-8") as f:
+                    out[os.path.relpath(path, folder).replace(os.sep, "/")] = f.read()
+    return out
+
+
+def used_texts(source):
+    """The dotted names of the texts a script reads: t.world.title, or W.title after "const W = t.world;"."""
+    groups = {"t": ""}
+    for name, base, rest in re.findall(r"\bconst (\w+) = (\w+)((?:\.\w+)+);", source):
+        if base in groups:
+            groups[name] = groups[base] + rest[1:] + "."
+    names = "|".join(map(re.escape, groups))
+    return {groups[m.group(1)] + m.group(2)
+            for m in re.finditer(rf"(?<![\w.$'])({names})\.(\w+(?:\.\w+)*)", source)}
+
+
+def check_used(folder=TEXTS):
+    """The texts the page's scripts name that en.js lacks."""
+    with open(os.path.join(folder, "en.js"), encoding="utf-8") as f:
+        english = text_keys(f.read())
+    problems = []
+    for script, source in scripts().items():
+        for name in sorted(used_texts(source)):
+            parts, key = name.split("."), ""
+            for part in parts:
+                key = f"{key}.{part}" if key else part
+                if key not in english:
+                    problems.append(f"{script}: {name} is not in en.js")
+                    break
+                if english[key] != "group":   # a text, then what the script does with it, such as .length
+                    break
+    return problems
+
+
+def check_syntax():
+    """Syntax errors in the page's scripts and texts, by Node; nothing without Node."""
+    node = shutil.which("node")
+    if not node:
+        return []
+    problems = []
+    with tempfile.TemporaryDirectory() as work:
+        copy = os.path.join(work, "js")
+        shutil.copytree(SCRIPTS, copy)
+        with open(os.path.join(copy, "package.json"), "w", encoding="utf-8") as f:
+            f.write('{"type": "module"}')
+        for dirpath, _, names in os.walk(copy):
+            for n in sorted(names):
+                if n.endswith(".js"):
+                    path = os.path.join(dirpath, n)
+                    r = subprocess.run([node, "--check", path], capture_output=True, text=True, encoding="utf-8")
+                    if r.returncode != 0:
+                        problems.append(r.stderr.strip().replace(copy + os.sep, "").split("\n    at ")[0])
+    return problems
+
+
 def texts_or_exit(verbose=False):
     problems, missing = check_texts()
+    problems += check_syntax() or check_used()
     if problems:
-        sys.exit("The dashboard's texts have problems:\n  " + "\n  ".join(problems))
+        sys.exit("The dashboard's page has problems:\n  " + "\n  ".join(problems))
     lacking = {code: keys for code, keys in missing.items() if keys}
     if lacking:
         print("dashboard texts shown in English until translated: "

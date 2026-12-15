@@ -22,8 +22,8 @@ import java.util.regex.Pattern;
  * The files of CosmioCraft server tools, a server-side mod, in {@code <server>/cosmiocraft/server-mod/}: state.json
  * (the server's state, rewritten every 10 s), the event files (read by {@link ModLog}) and control.json, which the
  * dashboard writes (a planned restart, the maintenance flag and the warning before a stop or restart; the mod reads it
- * every 5 s and shows the players the countdown). The world's own records
- * are in {@code <world>/cosmiocraft/}: world.json, records.json and works.json. Every file and event has "v", the
+ * every 5 s and shows the players the countdown), and rules.json (the game rules with their defaults, rewritten when
+ * one changes). The world's own records are in {@code <world>/cosmiocraft/}: world.json, records.json and works.json. Every file and event has "v", the
  * version of its format: the dashboard reads version 1 and skips anything else. Without the mod none of these files
  * exist, and every page works from the log and the console as before.
  */
@@ -142,6 +142,36 @@ public final class ServerFiles {
         }
         if (heartbeat > 0) m.put("heartbeat", heartbeat);
         return m;
+    }
+
+    // ---- rules.json -----------------------------------------------------------------------------------------------
+
+    /** A game rule: kind (bool, number or other), its value and its default, as the game writes them. */
+    public record Rule(String name, String kind, String value, String def) {}
+
+    /** rules.json: the server run it is from, when it was written, and the rules by name. */
+    public record Rules(String run, long time, Map<String, Rule> rules) {}
+
+    /** The game rules as the mod last wrote them; null without the file (server tools before 0.2.2). */
+    public Rules rules() {
+        Map<String, Object> json = read(folder.resolve("rules.json"));
+        if (json == null) return null;
+        Map<String, Rule> out = new LinkedHashMap<>();
+        for (Object o : Json.array(json.get("rules"))) {
+            Map<String, Object> r = Json.object(o);
+            if (r.get("name") instanceof String name && r.get("value") instanceof String value
+                && r.get("default") instanceof String def) {
+                String kind = Json.string(r.get("kind"));
+                out.put(name, new Rule(name, kind == null ? GameRules.kind(value) : kind, value, def));
+            }
+        }
+        return new Rules(Json.string(json.get("run")), time(json.get("time")), out);
+    }
+
+    /** Whether state.json is fresh and from this run of the server. */
+    boolean current(String run) {
+        State s = state();
+        return run != null && s != null && s.fresh(System.currentTimeMillis()) && run.equals(s.json().get("run"));
     }
 
     // ---- control.json ---------------------------------------------------------------------------------------------

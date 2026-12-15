@@ -33,6 +33,16 @@ export const clock = (time) => intl('DateTimeFormat', { timeStyle: 'short' }).fo
 
 export const clockSeconds = (time) => intl('DateTimeFormat', { timeStyle: 'medium' }).format(new Date(time));
 
+/** Gives the styles the length of the longest time of day in the page's language, for the columns of times. */
+export function setClockLengths() {
+  // Wide characters, as in Japanese times, take two places.
+  const places = (text) => [...text].reduce((n, c) => n + (c.codePointAt(0) >= 0x1100 ? 2 : 1), 0);
+  const longest = (format) => Math.max(...[10, 22].map((hour) => places(format(new Date(2026, 0, 1, hour, 58, 58)))));
+  const root = document.documentElement.style;
+  root.setProperty('--clock', longest(clock));
+  root.setProperty('--clock-seconds', longest(clockSeconds));
+}
+
 /** A day heading: Today, Yesterday, a weekday within the week, else the date. */
 export function dayName(time) {
   const days = daysAgo(time);
@@ -128,6 +138,10 @@ export const micros = (v) =>
 
 /** Ticks per second: 20.0, 18.4. */
 export const tps = (v) => decimal(Math.min(v, 20), 1);
+
+/** A short length of time with one decimal and its unit: 2.4 sec. */
+export const secondsLong = (msValue) =>
+  intl('NumberFormat', { style: 'unit', unit: 'second', unitDisplay: 'short', maximumFractionDigits: 1 }).format(msValue / 1000);
 
 /** Seconds with one decimal: 2.4. */
 export const seconds = (msValue) => decimal(msValue / 1000, 1);

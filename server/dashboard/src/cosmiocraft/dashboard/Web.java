@@ -232,6 +232,14 @@ public final class Web {
                     if (text == null) send(x, 404, new Problem("crash.missing", "No such crash report.").toJson());
                     else sendText(x, 200, text);
                 }
+                case "POST dismiss" -> {
+                    d.dismiss(Json.string(body(x).get("key")));
+                    send(x, 200, Map.of("done", true));
+                }
+                case "POST whitelist" -> {
+                    d.setWhitelist(Boolean.TRUE.equals(body(x).get("on")), address);
+                    send(x, 200, Map.of("done", true));
+                }
                 case "POST players" -> {
                     Map<String, Object> b = body(x);
                     String name = Json.string(b.get("name"));
@@ -408,16 +416,20 @@ public final class Web {
     }
 
     private void download(HttpExchange x, String name) throws IOException {
-        Backups.Backup b = d.backups.find(decode(name));
-        if (b == null) {
+        String wanted = decode(name);
+        Backups.Backup b = d.backups.find(Commands.kindOf(wanted), wanted);
+        if (b == null || b.world() == null) {
             send(x, 404, new Problem("backup.missing", "No such backup.").toJson());
             return;
         }
-        x.getResponseHeaders().set("Content-Type", "application/gzip");
-        x.getResponseHeaders().set("Content-Disposition", "attachment; filename=\"" + b.name() + "\"");
-        long size = Files.size(b.path());
+        // Of an update's backup, the copy of the world: cosmiocraft-<stamp>-world.tar.gz (or .zip).
+        Path file = b.world();
+        String as = b.kind().equals("world") ? b.name() : b.name() + "-" + file.getFileName();
+        x.getResponseHeaders().set("Content-Type", as.endsWith(".zip") ? "application/zip" : "application/gzip");
+        x.getResponseHeaders().set("Content-Disposition", "attachment; filename=\"" + as + "\"");
+        long size = Files.size(file);
         x.sendResponseHeaders(200, size);
-        try (InputStream in = Files.newInputStream(b.path())) {
+        try (InputStream in = Files.newInputStream(file)) {
             in.transferTo(x.getResponseBody());
         }
     }

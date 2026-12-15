@@ -1,13 +1,13 @@
 package cosmiocraft.dashboard;
 
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.FileVisitResult;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.SimpleFileVisitor;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -18,8 +18,8 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * The World page: the world the server plays (from its level.dat), its size, its backups told apart by the world
- * they hold (see {@link WorldLabels}), keep marks, restores and new worlds ({@link WorldJobs}), and pregeneration
- * ({@link Pregen}).
+ * they hold (see {@link WorldLabels}), what can be done with each backup, restores and new worlds ({@link WorldJobs}),
+ * the game rules ({@link GameRules}), and pregeneration ({@link Pregen}).
  */
 public final class World {
     private static final long SIZES_FRESH_MS = 10 * 60_000L;
@@ -31,7 +31,8 @@ public final class World {
     private final Pregen pregen;
     private final ActionNotes notes;
     private final UpdateLock update;
-    private final Path settingsFile;
+    private final Config config;
+    private final GameRules rules;
 
     private record Facts(Path file, long modified, Level level, String problem) {}
 
@@ -42,7 +43,7 @@ public final class World {
     private final AtomicBoolean measuring = new AtomicBoolean();
 
     public World(Config config, ServerProperties properties, Backups backups, WorldLabels labels, WorldJobs jobs,
-                 Pregen pregen, ActionNotes notes, UpdateLock update) {
+                 Pregen pregen, ActionNotes notes, UpdateLock update, ServerFiles files) {
         this.properties = properties;
         this.backups = backups;
         this.labels = labels;
@@ -50,11 +51,18 @@ public final class World {
         this.pregen = pregen;
         this.notes = notes;
         this.update = update;
-        this.settingsFile = config.data.resolve("world.json");
+        this.config = config;
+        this.rules = new GameRules(files);
     }
 
     /** Reads Chunky's lines the log already holds, then follows the new ones. */
     public void start(LogBook log) {
+        try {
+            // The list of biomes that dashboards before pack 1.4.3 checked the spawn point for.
+            Files.deleteIfExists(config.data.resolve("world.json"));
+        } catch (IOException ignored) {
+            // nothing reads it
+        }
         pregen.catchUp(log.linesAfter(0, 4000));
         log.listen(o -> {
             if (o instanceof LogBook.Line l) pregen.feed(l.text(), l.time());
@@ -92,7 +100,7 @@ public final class World {
         return f;
     }
 
-    /** The world's facts, game rules and size for the page. */
+    /** The world's facts and size for the page. */
     Map<String, Object> worldJson() {
         Path world = properties.world();
         Facts f = facts(world);
@@ -124,14 +132,24 @@ public final class World {
         return m;
     }
 
-    /** The world's size, measured in the background at most every ten minutes; null until first measured. */
+    /**
+     * The world's size, measured in the background at most every ten minutes; null until first measured. A restore or a
+     * new world puts another world in its place: no size while one runs, and a new one once it is done.
+     */
     private Sizes sizes(Path world) {
+        WorldJobs.Job job = jobs.job();
+        if (job != null && job.state().equals("running")) {
+            sizes = null;
+            return null;
+        }
+        String state = job == null ? "" : job.state();
         Sizes s = sizes;
         boolean fresh = s != null && s.world().equals(world) && System.currentTimeMillis() - s.at() < SIZES_FRESH_MS;
         if (!fresh && measuring.compareAndSet(false, true)) {
             Thread.ofVirtual().name("world-size").start(() -> {
                 try {
-                    sizes = measure(world);
+                    Sizes measured = measure(world);
+                    if (jobs.job() == job && (job == null || job.state().equals(state))) sizes = measured;
                 } finally {
                     measuring.set(false);
                 }
@@ -200,34 +218,46 @@ public final class World {
     // ---- backups by world ---------------------------------------------------------------------------------------
 
     /**
-     * Whether a backup holds the current world: "this", or why not: "id" (another world's id), "seed" (another
-     * seed), "later" (the same seed, but further played than this world was when it got its id, or than it is now,
+     * Whether a backup holds the current world: "this", or why not: "seed" (another seed), "id" (the same seed, but
+     * another world's id), "later" (the same seed, but further played than this world was when it got its id, or than it is now,
      * so from an earlier world made from the same seed), "noWorld" (there is no current world).
      */
     static String sameWorld(WorldLabels.Label b, Level current, WorldLabels.Id currentId) {
         if (current == null) return "noWorld";
-        if (b.id() != null && currentId != null) return b.id().equals(currentId.id()) ? "this" : "id";
+        if (b.id() != null && currentId != null && b.id().equals(currentId.id())) return "this";
         if (!b.level().seed().equals(current.seed())) return "seed";
+        if (b.id() != null && currentId != null) return "id";
         long limit = currentId != null ? currentId.time() : current.time();
         return b.level().time() <= limit ? "this" : "later";
     }
 
-    /** The backups for the page, by the world they hold. */
+    /**
+     * The backups for the page, the newest first. Each has its kind, file and size, whether it is kept, and "holds": the
+     * world in it against the current one ({@link #sameWorld}); without a label, "reading" or "problem" says why.
+     * "rollback" marks the update backup that undoing the last update uses.
+     */
     Map<String, Object> backupsJson() {
         Level current = level();
         WorldLabels.Id currentId = WorldLabels.readId(properties.world());
         Set<String> kept = backups.kept();
-        List<Map<String, Object>> mine = new ArrayList<>();
-        List<Map<String, Object>> other = new ArrayList<>();
+        String rollback = null;
+        try {
+            UpdateBackup last = UpdateBackup.undoable(config.updateBackups, config.server);
+            if (last != null) rollback = last.dir.getFileName().toString();
+        } catch (IOException ignored) {
+            // none is marked
+        }
+        List<Map<String, Object>> list = new ArrayList<>();
         Set<String> keys = new HashSet<>();
         int reading = 0;
         for (Backups.Backup b : backups.list()) {
             Map<String, Object> m = b.toJson();
-            if (b.kind().equals("world")) m.put("kept", kept.contains(b.name()));
+            list.add(m);
+            m.put("kept", kept.contains(b.name()));
+            if (b.name().equals(rollback)) m.put("rollback", true);
             m.put("file", (b.world() == null ? b.path() : b.world()).toAbsolutePath().toString());
             if (b.world() == null) {
                 m.put("problem", "noArchive");
-                other.add(m);
                 continue;
             }
             keys.add(b.key());
@@ -236,25 +266,16 @@ public final class World {
             if (r.reading()) {
                 m.put("reading", true);
                 reading++;
-                other.add(m);
             } else if (r.label() == null) {
                 m.put("problem", r.problem() == null ? "noWorld" : r.problem());
-                other.add(m);
             } else {
                 m.put("label", labelJson(r.label()));
-                String same = sameWorld(r.label(), current, currentId);
-                if (same.equals("this")) {
-                    mine.add(m);
-                } else {
-                    m.put("reason", same);
-                    other.add(m);
-                }
+                m.put("holds", sameWorld(r.label(), current, currentId));
             }
         }
         if (reading == 0) labels.retain(keys);
         Map<String, Object> out = new LinkedHashMap<>();
-        out.put("this", mine);
-        out.put("other", other);
+        out.put("list", list);
         out.put("reading", reading);
         return out;
     }
@@ -275,20 +296,19 @@ public final class World {
         Map<String, Object> world = worldJson();
         m.put("world", world);
         Level level = level();
-        m.put("rules", level == null ? List.of() : level.rules());
+        List<Map<String, Object>> shown = new ArrayList<>();
+        Map<String, String> values = new HashMap<>();
+        for (GameRules.Rule r : rules(running)) {
+            shown.add(r.toJson());
+            values.put(r.name(), r.value());
+        }
+        m.put("rules", shown);
         List<Map<String, Object>> common = new ArrayList<>();
         for (String name : Level.COMMON_RULES) {
             String def = Level.DEFAULT_RULES.get(name);
-            Map<String, Object> r = new LinkedHashMap<>();
-            r.put("name", name);
-            String value = level == null ? null : level.gameRules().get(name);
-            r.put("value", value == null ? def : value);
-            r.put("default", def);
-            r.put("kind", def.equals("true") || def.equals("false") ? "bool" : "number");
-            common.add(r);
+            common.add(new GameRules.Rule(name, GameRules.kind(def), values.getOrDefault(name, def), def).toJson());
         }
         m.put("common", common);
-        m.put("unwanted", unwanted());
         m.put("backups", backupsJson());
         WorldLabels.Id idNow = WorldLabels.readId(properties.world());
         m.put("hasId", idNow != null);
@@ -316,8 +336,73 @@ public final class World {
 
     // ---- what the page does -------------------------------------------------------------------------------------
 
+    private List<GameRules.Rule> rules(boolean running) {
+        Facts f = facts(properties.world());
+        return f.level() == null ? List.of() : rules.list(f.level(), f.modified(), running);
+    }
+
+    /** Sets a game rule in the running game. */
+    public void setRule(String name, String value, Rcon.Console console, boolean running, String from) throws RequestError {
+        if (!running) throw new RequestError("world.notRunning", "The server is not running.");
+        if (jobs.busy()) throw new RequestError("world.busy", "A restore or a new world is in progress on the World page.");
+        String v = value == null ? "" : value.strip();
+        GameRules.Rule before = rules.set(rules(true), name, v, console);
+        if (before.value().equals(v)) return;
+        Map<String, Object> d = new LinkedHashMap<>();
+        if (from != null) d.put("from", from);
+        d.put("rule", name);
+        d.put("value", v);
+        d.put("before", before.value());
+        notes.note(null, "gameRule", "Game rule " + name + " set to " + v + " (was " + before.value() + ")", d);
+    }
+
+    /** Sets how often the dashboard backs the world up (hours; 0: on demand only) and how many backups it keeps. */
+    public void backupSettings(long every, long keep, String from) throws RequestError {
+        if (every < 0 || every > Config.BACKUP_HOURS_MAX || keep < 1 || keep > Config.KEEP_BACKUPS_MAX) {
+            throw new RequestError("backup.settings", "The interval is 0 to " + Config.BACKUP_HOURS_MAX
+                + " hours and the number kept 1 to " + Config.KEEP_BACKUPS_MAX + ".", "hours", Config.BACKUP_HOURS_MAX,
+                "keep", Config.KEEP_BACKUPS_MAX);
+        }
+        if (every == config.backupEveryHours && keep == config.keepWorldBackups) return;
+        try {
+            config.backupSettings((int) every, (int) keep);
+        } catch (IOException e) {
+            throw new RequestError("file.write", "Writing dashboard.conf failed: " + e.getMessage(),
+                "file", "cosmiocraft/dashboard.conf", "detail", String.valueOf(e.getMessage()));
+        }
+        Map<String, Object> d = new LinkedHashMap<>();
+        if (from != null) d.put("from", from);
+        d.put("every", every);
+        d.put("keep", keep);
+        notes.note(null, "backupSettings", (every == 0 ? "Scheduled backups turned off" : "Backups every " + every + " h")
+            + ", newest " + keep + " kept", d);
+    }
+
+    /** Deletes a backup. Not while one is made or restored, nor while the updater is at work. */
+    public void delete(String kind, String name, String from) throws RequestError {
+        update.refuse();
+        jobs.refuseControl();
+        if (!backups.claim()) throw new RequestError("backup.busy", "A backup is already in progress.");
+        long bytes;
+        try {
+            Backups.Backup b = name == null ? null : backups.find(kind == null ? "world" : kind, name);
+            if (b == null) throw new RequestError("backup.missing", "No such backup.");
+            bytes = b.bytes();
+            backups.delete(b);
+        } catch (IOException e) {
+            throw RequestError.of(e);
+        } finally {
+            backups.release();
+        }
+        Map<String, Object> d = new LinkedHashMap<>();
+        if (from != null) d.put("from", from);
+        d.put("file", name);
+        d.put("bytes", bytes);
+        notes.note(null, "backupDeleted", "Backup deleted: " + name, d);
+    }
+
     public void keep(String name, boolean keep, String from) throws RequestError {
-        if (backups.find(name) == null) throw new RequestError("backup.missing", "No such backup.");
+        if (backups.find(Commands.kindOf(name), name) == null) throw new RequestError("backup.missing", "No such backup.");
         try {
             backups.keep(name, keep);
         } catch (IOException e) {
@@ -349,13 +434,10 @@ public final class World {
         return jobs.restore(b, r.label(), withSettings, mine ? currentId : null, from);
     }
 
-    public WorldJobs.Job newWorld(String seed, String levelName, Map<String, String> rules, boolean keepSpawn,
-                                  List<String> unwanted, String from) throws RequestError {
+    public WorldJobs.Job newWorld(String seed, String levelName, Map<String, String> rules, boolean keepSpawn, String from)
+        throws RequestError {
         update.refuse();
-        List<String> u = WorldJobs.checkUnwanted(unwanted);
-        WorldJobs.Job j = jobs.newWorld(seed, levelName, rules, keepSpawn, u, from);
-        saveUnwanted(u);
-        return j;
+        return jobs.newWorld(seed, levelName, rules, keepSpawn, from);
     }
 
     public WorldJobs.Job retry(String seed, String from) throws RequestError {
@@ -365,13 +447,6 @@ public final class World {
 
     public void keepNew(String from) throws RequestError {
         jobs.keepNew(from);
-    }
-
-    public WorldJobs.Job check(List<String> unwanted, String from) throws RequestError {
-        List<String> u = WorldJobs.checkUnwanted(unwanted);
-        WorldJobs.Job j = jobs.check(u, from);
-        saveUnwanted(u);
-        return j;
     }
 
     /** Starts, pauses, continues or cancels pregeneration in one dimension. */
@@ -416,30 +491,5 @@ public final class World {
             throw RequestError.of(e);
         }
         return answer;
-    }
-
-    // ---- settings -----------------------------------------------------------------------------------------------
-
-    /** The biomes and tags unwanted around the spawn, as last used; the defaults until then. */
-    List<String> unwanted() {
-        try {
-            List<String> out = new ArrayList<>();
-            Map<String, Object> m = Json.object(Json.parse(Files.readString(settingsFile, StandardCharsets.UTF_8)));
-            for (Object o : Json.array(m.get("unwanted"))) if (o instanceof String s) out.add(s);
-            return WorldJobs.checkUnwanted(out);
-        } catch (IOException | RuntimeException | RequestError e) {
-            return WorldJobs.DEFAULT_UNWANTED;
-        }
-    }
-
-    private void saveUnwanted(List<String> u) {
-        try {
-            Files.createDirectories(settingsFile.getParent());
-            Path part = settingsFile.resolveSibling("world.json.part");
-            Files.writeString(part, Json.pretty(Map.of("unwanted", u)), StandardCharsets.UTF_8);
-            FileReplace.move(part, settingsFile);
-        } catch (IOException ignored) {
-            // the defaults next time
-        }
     }
 }

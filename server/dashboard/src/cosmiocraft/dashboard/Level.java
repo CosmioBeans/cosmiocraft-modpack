@@ -3,8 +3,6 @@ package cosmiocraft.dashboard;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -25,7 +23,7 @@ public record Level(String name, String seed, int spawnX, int spawnY, int spawnZ
 
     /**
      * Minecraft 1.21.1's game rules and their defaults, as its GameRules class registers them. Mods add their own,
-     * whose defaults the dashboard doesn't know.
+     * whose defaults only CosmioCraft server tools can tell ({@link GameRules}).
      */
     static final Map<String, String> DEFAULT_RULES = new LinkedHashMap<>();
 
@@ -113,29 +111,5 @@ public record Level(String name, String seed, int spawnX, int spawnY, int spawnZ
         m.put("lastPlayed", lastPlayed);
         m.put("time", time);
         return m;
-    }
-
-    /**
-     * The game rules for the page: those that differ from the game's defaults first, then those mods added (default
-     * unknown), then the rest; by name within each. Each has its value, the default when known, and whether it differs.
-     */
-    public List<Map<String, Object>> rules() {
-        List<Map<String, Object>> out = new ArrayList<>();
-        for (Map.Entry<String, String> e : gameRules.entrySet()) {
-            Map<String, Object> m = new LinkedHashMap<>();
-            String def = DEFAULT_RULES.get(e.getKey());
-            m.put("name", e.getKey());
-            m.put("value", e.getValue());
-            m.put("default", def);
-            m.put("changed", def != null && !def.equals(e.getValue()));
-            out.add(m);
-        }
-        out.sort(Comparator.comparingInt((Map<String, Object> m) -> rank(m)).thenComparing(m -> (String) m.get("name")));
-        return out;
-    }
-
-    private static int rank(Map<String, Object> rule) {
-        if (Boolean.TRUE.equals(rule.get("changed"))) return 0;
-        return rule.get("default") == null ? 1 : 2;
     }
 }

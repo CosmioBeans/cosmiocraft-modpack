@@ -43,6 +43,7 @@ public final class Dashboard {
     final CrashReports crashes;
     final ServerState state;
     final Attention attention;
+    private final Dismissed dismissed;
     final HistoryStart history;
     final Dimensions dimensions;
     final Tracking tracking = new Tracking();
@@ -82,7 +83,7 @@ public final class Dashboard {
         this.metrics = new Metrics(config.data);
         this.update = new UpdateLock(config.server);
         this.files = new ServerFiles(config.server, properties::world);
-        this.control = new Control(config, rcon::run, notes, update, this::gameUp, new Control.Warnings() {
+        this.control = new Control(config, rcon.console(), notes, update, this::gameUp, new Control.Warnings() {
             @Override
             public void set(ServerFiles.Warning warning) throws IOException {
                 files.updateControl(c -> c.withWarning(warning));
@@ -99,6 +100,7 @@ public final class Dashboard {
         this.state = new ServerState(rcon, properties, machine, control, log, update);
         this.modLog = new ModLog(files.folder(), log, zone);
         this.attention = new Attention(config, log, players, crashes, machine, backups, pack, files);
+        this.dismissed = new Dismissed(config.data);
         this.history = new HistoryStart(config.data);
         this.dimensions = new Dimensions(config.server);
         this.serverList = new ServerList(config, properties);
@@ -147,7 +149,7 @@ public final class Dashboard {
                 return log.startedAt();
             }
         }, properties::worldName);
-        this.world = new World(config, properties, backups, labels, jobs, new Pregen(config.server), notes, update);
+        this.world = new World(config, properties, backups, labels, jobs, new Pregen(config.server), notes, update, files);
         this.requests = new Requests(config.server, config.data, new Commands(this));
         this.plan = new RestartPlan(files, notes, config.warnSeconds, new RestartPlan.Server() {
             @Override
@@ -326,8 +328,18 @@ public final class Dashboard {
         m.put("name", serverName());
         Map<String, Object> st = serverJson();
         m.put("server", st);
-        m.put("needs", attention.items(st).size());
+        m.put("needs", needs(st).size());
         return m;
+    }
+
+    /** What needs looking at, without what has been dismissed. */
+    private List<Map<String, Object>> needs(Map<String, Object> serverJson) {
+        return dismissed.filter(attention.items(serverJson));
+    }
+
+    /** Takes an item off the logbook's list until something newer happens. */
+    public void dismiss(String key) throws IOException, RequestError {
+        dismissed.dismiss(key, needs(serverJson()));
     }
 
     public Map<String, Object> overview() {
@@ -355,7 +367,7 @@ public final class Dashboard {
             playing.put("list", list);
         }
         m.put("playing", playing);
-        m.put("needs", attention.items(st));
+        m.put("needs", needs(st));
         m.put("events", json(log.newest(400)));
         Map<String, Object> b = new LinkedHashMap<>();
         b.put("newest", backups.newestWorldBackup());
@@ -628,8 +640,8 @@ public final class Dashboard {
     }
 
     /**
-     * The World page: the world and its facts, its backups by the world they hold, the job under way, pregeneration;
-     * with the server's state, the backup schedule and how to restore by hand.
+     * The World page: the world and its facts, the backups, the job under way, the game rules and pregeneration; with
+     * the server's state and the backup settings.
      */
     public Map<String, Object> worldPage() {
         boolean running = running();
@@ -650,14 +662,9 @@ public final class Dashboard {
         folders.put("world", shown(config.worldBackups));
         folders.put("update", shown(config.updateBackups));
         m.put("folders", folders);
-        Map<String, Object> shell = new LinkedHashMap<>();
-        shell.put("service", config.service.isEmpty() ? null : config.service);
-        shell.put("account", System.getProperty("user.name"));
-        shell.put("windows", Machine.WINDOWS);
-        shell.put("server", config.server.toAbsolutePath().normalize().toString());
-        m.put("shell", shell);
         return m;
     }
+
     /** A folder as the pages show it: from the server folder when it's inside it, else in full. */
     private String shown(Path folder) {
         Path a = folder.toAbsolutePath().normalize();
@@ -668,7 +675,7 @@ public final class Dashboard {
     /**
      * The Health page: the tick time overall and in each dimension now (read again when fresh, or when the last
      * reading is older than 15 seconds), each dimension's worst sample in the last hour, the last day of one series
-     * (series: a dimension's key; null: overall), lag, the machine, tracking, crash reports, warnings and the pack.
+     * (series: a dimension's key; null: overall), lag, the machine, tracking, crash reports and warnings.
      * Every history in it starts at the history start at the earliest, and "from" times say where each one begins.
      *
      * <p>With a fresh state.json from the server mod, the tick times come from it instead of the console, and each
@@ -781,9 +788,6 @@ public final class Dashboard {
         for (Map<String, Object> c : crashes.list()) if (Json.number(c.get("time")) >= start) crashList.add(c);
         m.put("crashes", crashList);
         m.put("problems", problems());
-        Map<String, Object> p = pack.status(true);
-        p.put("command", config.updateCommand());
-        m.put("pack", p);
         return m;
     }
 
@@ -1005,8 +1009,9 @@ public final class Dashboard {
     }
 
     /**
-     * What the World page asks for: action keep (name, keep), restore (kind, name, confirm, settings), new (seed,
-     * levelName, rules, keepSpawn, unwanted), retry (seed), keepNew, check (unwanted), pregen (what, dimension, radius).
+     * What the World page asks for: action keep (name, keep), delete (kind, name), schedule (every, keep), rule (name,
+     * value), restore (kind, name, confirm, settings), new (seed, levelName, rules, keepSpawn), retry (seed), keepNew,
+     * pregen (what, dimension, radius).
      */
     public Map<String, Object> worldAction(Map<String, Object> b, String from) throws RequestError {
         String action = Json.string(b.get("action"));
@@ -1014,6 +1019,21 @@ public final class Dashboard {
         switch (action == null ? "" : action) {
             case "keep" -> {
                 world.keep(Json.string(b.get("name")), Boolean.TRUE.equals(b.get("keep")), from);
+                return Map.of("done", true);
+            }
+            case "delete" -> {
+                world.delete(Json.string(b.get("kind")), Json.string(b.get("name")), from);
+                backupNamesAt = 0;
+                return Map.of("done", true);
+            }
+            case "schedule" -> {
+                world.backupSettings(b.get("every") instanceof Number n ? n.longValue() : -1,
+                    b.get("keep") instanceof Number n ? n.longValue() : -1, from);
+                return Map.of("done", true);
+            }
+            case "rule" -> {
+                Object value = b.get("value");
+                world.setRule(Json.string(b.get("name")), value == null ? null : String.valueOf(value), rcon::run, running(), from);
                 return Map.of("done", true);
             }
             case "restore" -> job = world.restore(Json.string(b.get("kind")), Json.string(b.get("name")),
@@ -1024,14 +1044,13 @@ public final class Dashboard {
                     rules.put(e.getKey(), e.getValue() == null ? null : String.valueOf(e.getValue()));
                 }
                 job = world.newWorld(Json.string(b.get("seed")), Json.string(b.get("levelName")), rules,
-                    Boolean.TRUE.equals(b.get("keepSpawn")), strings(b.get("unwanted")), from);
+                    Boolean.TRUE.equals(b.get("keepSpawn")), from);
             }
             case "retry" -> job = world.retry(Json.string(b.get("seed")), from);
             case "keepNew" -> {
                 world.keepNew(from);
                 return Map.of("done", true);
             }
-            case "check" -> job = world.check(strings(b.get("unwanted")), from);
             case "pregen" -> {
                 long radius = b.get("radius") instanceof Number n ? n.longValue() : 0;
                 String answer = world.pregen(Json.string(b.get("what")), Json.string(b.get("dimension")),
@@ -1042,12 +1061,6 @@ public final class Dashboard {
         }
         state.forget();
         return job.toJson();
-    }
-
-    private static List<String> strings(Object value) {
-        List<String> out = new ArrayList<>();
-        for (Object o : Json.array(value)) if (o instanceof String s) out.add(s);
-        return out;
     }
 
     private void scheduledBackup() {
@@ -1102,8 +1115,8 @@ public final class Dashboard {
     // ---- the Server page ----------------------------------------------------------------------------------------
 
     /**
-     * The Server page: the server-list line, the certificate, the history start, the sessions, and the planned restart
-     * with the maintenance flag.
+     * The Server page: the pack and its updates, the server-list line, the certificate, the history start, the sessions,
+     * and the planned restart with the maintenance flag.
      */
     public Map<String, Object> serverPage(String token) {
         Map<String, Object> m = new LinkedHashMap<>();
@@ -1114,6 +1127,9 @@ public final class Dashboard {
         String version = Json.string(release.get("version"));
         if (version != null && !version.isEmpty()) listing.put("version", version);
         m.put("listing", listing);
+        Map<String, Object> versions = pack.status(true);
+        versions.put("command", config.updateCommand());
+        m.put("pack", versions);
         m.put("certificate", tls.status());
         Map<String, Object> h = new LinkedHashMap<>();
         long start = history.get();
@@ -1127,6 +1143,23 @@ public final class Dashboard {
         restart.put("mod", files.present());
         m.put("restart", restart);
         return m;
+    }
+
+    /** Turns the whitelist on or off: through the game while it runs, else in server.properties, where it keeps it. */
+    public void setWhitelist(boolean on, String from) throws RequestError {
+        update.refuse();
+        try {
+            if (running()) rcon.run("whitelist " + (on ? "on" : "off"));
+            else if (state.gameUp()) throw new RequestError("server.starting", "The server is starting or stopping.");
+            else properties.set(Map.of("white-list", String.valueOf(on)));
+        } catch (Problem e) {
+            throw RequestError.of(e);
+        } catch (IOException e) {
+            throw new RequestError("file.write", "Writing server.properties failed: " + e.getMessage(),
+                "file", "server.properties", "detail", String.valueOf(e.getMessage()));
+        }
+        properties.forget();
+        notes.note(null, on ? "whitelistOn" : "whitelistOff", "Turned the whitelist " + (on ? "on" : "off"), from(from));
     }
 
     public void setMotd(String motd, String from) throws RequestError {

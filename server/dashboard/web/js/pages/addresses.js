@@ -1,11 +1,12 @@
 // The Players page's address view: every name a connection used and every address one came from, as the log shows
 // them, and the game's bans. Selecting a name narrows the addresses to those it came from; selecting an address
-// narrows the names to those it used. The attempts panel writes each matching attempt as one sentence, in the
-// warning color when the name had joined before but never from that address. The log only shows the name a client
-// gave, so the sentences say what a client did, not who it was.
+// narrows the names to those it used. The attempts panel lists each matching attempt with what became of it, and says
+// when the name had joined before but never from that address. The log only shows the name a client gave, not who it
+// was.
 import { get, post } from '../api.js';
 import {
-  h, fill, sq, button, link, panel, note, errorText, showEmpty, showLoading, showFailed, loader, coalesce,
+  h, fill, redraw, sq, button, rowButton, panel, note, errorText, showEmpty, showLoading, showFailed, loader, coalesce,
+  values, accountName,
 } from '../ui.js';
 import { t } from '../i18n.js';
 import { ago, when, clock, dayName, dayKey, number } from '../format.js';
@@ -33,7 +34,7 @@ export function showAddresses({ columns, head, status, ctx, selected = {}, onSel
   const V = P.addressView;
   const names = panel(V.names, { size: 'grow', flush: true });
   const addresses = panel(V.addresses, { size: 'grow', flush: true });
-  const showAll = link(V.showAll, () => select(null, null));
+  const showAll = rowButton(V.showAll, () => select(null, null));
   const attempts = panel(V.attempts, { size: 'grow', flush: true, tools: showAll });
   const bans = panel(V.bans, { size: 'short', flush: true });
   fill(columns,
@@ -111,7 +112,7 @@ export function showAddresses({ columns, head, status, ctx, selected = {}, onSel
   }
 
   function draw() {
-    fill(head.meta, h('span', { class: 'fact' }, V.span(data.names.length, data.addresses.length)));
+    fill(head.meta, values([[V.names, number(data.names.length)], [V.addresses, number(data.addresses.length)]]));
     drawLists();
     if (name || address) {
       if (picked) drawAttempts();
@@ -150,11 +151,11 @@ export function showAddresses({ columns, head, status, ctx, selected = {}, onSel
       return;
     }
     const isBanned = bannedNames();
-    keepScroll(names.body, () => fill(names.body, h('ul', { class: 'panel-rows picks' }, list.slice(0, ROWS).map((n) => {
+    redraw(names.body, h('ul', { class: 'panel-rows picks' }, list.slice(0, ROWS).map((n) => {
       const on = same(n.name, name);
       const here = from?.names.find((x) => same(x.name, n.name));
       const out = isBanned.has(n.name.toLowerCase());
-      return h('li', null, pick({
+      return h('li', { 'data-key': n.name }, pick({
         on,
         mark: n.flagged ? sq('warn', V.flaggedMark) : out ? sq('bad', P.banned) : sq('none'),
         main: [n.name, out ? h('span', { class: 'tag' }, P.banned) : null],
@@ -162,7 +163,7 @@ export function showAddresses({ columns, head, status, ctx, selected = {}, onSel
         sub: here ? V.fromThisAddress(here.attempts, here.joins) : V.nameLine(profile(n.account), n.attempts, n.joins),
         onclick: () => select(on ? null : n.name, address),
       }));
-    }))));
+    })));
   }
 
   function drawAddresses() {
@@ -177,14 +178,14 @@ export function showAddresses({ columns, head, status, ctx, selected = {}, onSel
       showEmpty(addresses.body, name ? V.noAddressesFor : V.addressesEmpty);
       return;
     }
-    keepScroll(addresses.body, () => fill(addresses.body, h('ul', { class: 'panel-rows picks' }, list.slice(0, ROWS).map((a) => {
+    redraw(addresses.body, h('ul', { class: 'panel-rows picks' }, list.slice(0, ROWS).map((a) => {
       const on = a.address === address;
       const as = name ? a.names.find((x) => same(x.name, name)) : null;
       let sub;
       if (as) sub = V.asThisName(as.attempts, as.joins);
       else if (a.names.length === 0) sub = V.scansOnly(a.scans);
       else sub = V.addressLine(claimed(a.names), a.attempts);
-      return h('li', null, pick({
+      return h('li', { 'data-key': a.address }, pick({
         on,
         mark: a.banned ? sq('bad', P.banned) : a.flagged ? sq('warn', V.flaggedMark) : sq('none'),
         main: [h('span', { class: 'mono' }, a.address), a.banned ? h('span', { class: 'tag' }, P.banned) : null],
@@ -192,7 +193,7 @@ export function showAddresses({ columns, head, status, ctx, selected = {}, onSel
         sub,
         onclick: () => select(name, on ? null : a.address),
       }));
-    }))));
+    })));
   }
 
   /** A row that selects: its marker, its main text and when it was last seen, and a line under them. */
@@ -226,11 +227,11 @@ export function showAddresses({ columns, head, status, ctx, selected = {}, onSel
     const list = selecting ? picked?.attempts ?? [] : data.attempts;
     attempts.count(number(list.length));
     const top = selecting ? selectionFacts() : [h('p', { class: 'panel-note' }, V.hint)];
-    keepScroll(attempts.body, () => fill(attempts.body,
+    redraw(attempts.body,
       top,
       list.length === 0
         ? h('p', { class: 'panel-empty' }, selecting ? V.noAttempts : V.attemptsEmpty)
-        : h('ol', { class: 'days' }, byDay(list))));
+        : h('ol', { class: 'days' }, byDay(list)));
   }
 
   function byDay(list) {
@@ -245,16 +246,18 @@ export function showAddresses({ columns, head, status, ctx, selected = {}, onSel
       h('ol', { class: 'entries' }, rows.map((x) => h('li', { class: x.newAddress ? 'flagged' : null },
         h('time', { datetime: new Date(x.time).toISOString() }, clock(x.time)),
         x.newAddress ? sq('warn', V.flaggedMark) : sq('none'),
-        h('span', { class: 'text' }, sentence(x)))))));
+        h('div', { class: 'attempt' },
+          name ? null : h('span', { class: 'strong' }, x.name),
+          address ? null : h('span', { class: 'mono' }, x.address ?? '-'),
+          h('span', { class: x.outcome === 'refused' ? 'error-text' : null }, outcome(x)),
+          x.newAddress ? h('span', { class: 'warn-text' }, V.newAddress) : null))))));
   }
 
-  /** One attempt as a sentence: where from, the name, its profile on this server, and what became of it. */
-  function sentence(x) {
-    const about = V.about(profile(x.account), x.newAddress);
-    const S = V.sentence;
-    if (x.outcome === 'joined') return S.joined(x.address, x.name, about);
-    if (x.outcome === 'refused') return S.refused(x.address, x.name, about, reasonText(x));
-    return S.disconnected(x.address, x.name, about);
+  /** What became of an attempt. */
+  function outcome(x) {
+    if (x.outcome === 'joined') return V.outcomes.joined;
+    if (x.outcome === 'refused') return V.outcomes.refused(reasonText(x));
+    return V.facts.ended;
   }
 
   /** What is known of the selected name and address, with the address's ban actions. */
@@ -262,7 +265,7 @@ export function showAddresses({ columns, head, status, ctx, selected = {}, onSel
     const out = [];
     if (name) {
       const n = nameInfo();
-      const rows = [[V.facts.profile, profile(n?.account ?? accountFromAttempts())]];
+      const rows = [[V.facts.profile, accountName(n?.account ?? accountFromAttempts())]];
       if (n) {
         rows.push(
           [V.facts.attempts, number(n.attempts)],
@@ -270,9 +273,6 @@ export function showAddresses({ columns, head, status, ctx, selected = {}, onSel
           [V.facts.refused, number(n.refusedCount)],
           [V.facts.first, when(n.first)],
           [V.facts.last, when(n.last)]);
-        if (n.joinedFrom?.length) {
-          rows.push([V.facts.joinedFrom, t.common.list(n.joinedFrom.map((u) => V.timesFrom(u.address, u.count)))]);
-        }
       }
       out.push(facts(name, false, n ? rows : null));
     }
@@ -306,9 +306,7 @@ export function showAddresses({ columns, head, status, ctx, selected = {}, onSel
   function facts(title, mono, rows) {
     return h('section', { class: 'selection', 'aria-label': title },
       h('h3', { class: mono ? 'selection-title mono' : 'selection-title' }, title),
-      rows
-        ? h('dl', { class: 'stats' }, rows.map(([k, v]) => h('div', null, h('dt', null, k), h('dd', null, v))))
-        : h('p', { class: 'faint' }, V.notInLog));
+      rows ? values(rows) : h('p', { class: 'faint' }, V.notInLog));
   }
 
   /** Ban or unban the selected address, when the game can. */
@@ -367,7 +365,10 @@ export function showAddresses({ columns, head, status, ctx, selected = {}, onSel
         h('span', null, V.confirmBan(addr, joined)),
         reason,
         h('button', { type: 'submit', class: 'button small danger' }, V.ban),
-        link(t.common.cancel, () => form.replaceWith(trigger)),
+        button(t.common.cancel, () => {
+          form.replaceWith(trigger);
+          trigger.focus();
+        }),
       );
       trigger.replaceWith(form);
       reason.focus();
@@ -403,26 +404,24 @@ export function showAddresses({ columns, head, status, ctx, selected = {}, onSel
     const told = said?.where === 'bans'
       ? h('p', { class: `panel-note ${said.bad ? 'error-text' : 'done-text'}`, role: said.bad ? 'alert' : 'status' }, said.text)
       : null;
-    keepScroll(bans.body, () => fill(bans.body,
+    redraw(bans.body,
       can ? null : h('p', { class: 'panel-note' }, banned.updating ? V.updatingNote : V.stoppedNote),
       told,
-      h('ul', { class: 'panel-rows bans' }, rows)));
+      h('ul', { class: 'panel-rows bans' }, rows));
   }
 
   function banRow(label, mono, b, unban) {
-    const facts = [V.banFacts(b.created ? when(b.created) : null, b.source, b.expires ? when(b.expires) : null)];
-    if (b.reason && b.reason !== 'Banned by an operator.') facts.push(P.banReason(b.reason));
     return h('li', null,
       sq('bad'),
       h('span', { class: mono ? 'who mono' : 'who' }, label),
-      h('span', { class: 'row-action' }, unban ? act(link, P.unban, unban, 'bans', null) : null),
-      h('span', { class: 'quiet' }, facts.join('. ')));
-  }
-
-  function keepScroll(el, redraw) {
-    const top = el.scrollTop;
-    redraw();
-    el.scrollTop = top;
+      h('span', { class: 'row-action' }, unban ? act(rowButton, P.unban, unban, 'bans', null) : null),
+      values([
+        [V.banFacts.created, b.created ? when(b.created) : null],
+        // The game's names for its console and for RCON, which the dashboard's actions go through.
+        [V.banFacts.by, b.source === 'Rcon' ? 'RCON' : b.source],
+        b.expires ? [V.banFacts.until, when(b.expires)] : null,
+        [t.common.reason, b.reason === 'Banned by an operator.' ? null : b.reason],
+      ]));
   }
 
   // ---- live ---------------------------------------------------------------------------------------------------

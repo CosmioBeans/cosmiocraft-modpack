@@ -8,7 +8,8 @@
 // #/players/addresses/name/<name>/address/<address> (either part may be left out), so a link can open them.
 import { get, post } from '../api.js';
 import {
-  h, fill, sq, button, link, code, words, action, confirmInPlace, pageHead, panel, note, errorText, showEmpty, loader, coalesce,
+  h, fill, redraw, sq, button, rowButton, code, words, action, confirmInPlace, pageHead, panel, note, errorText, showEmpty,
+  loader, coalesce, values, cell,
 } from '../ui.js';
 import { t, language } from '../i18n.js';
 import { ago, when, played, distance, number } from '../format.js';
@@ -130,10 +131,12 @@ async function showWhitelist({ into, head, status, ctx, showAttempts }) {
   function draw() {
     const allowed = data.players.filter((p) => p.whitelisted || p.operator);
     const onlineCount = data.players.filter((p) => p.online).length;
-    fill(head.meta,
-      h('span', { class: 'fact' }, data.whitelist ? P.onWhitelist(allowed.length) : P.whitelistOff),
-      h('span', { class: 'fact' }, data.running ? P.onlineNow(onlineCount) : P.serverStopped));
+    fill(head.meta, values([
+      [P.whitelist, data.whitelist ? number(allowed.length) : h('span', { class: 'warn-text' }, P.whitelistOff)],
+      [P.online, data.running ? number(onlineCount) : P.serverStopped],
+    ]));
     drawAdd();
+    drawSwitch();
     drawList(allowed);
     drawOthers(data.players.filter((p) => !p.whitelisted && !p.operator));
     drawWorks();
@@ -199,6 +202,25 @@ async function showWhitelist({ into, head, status, ctx, showAttempts }) {
 
   // ---- the whitelist ------------------------------------------------------------------------------------------
 
+  /** Turns the whitelist on, or off after a question. */
+  function drawSwitch() {
+    if (list.tools.querySelector('.confirm')) return;
+    const turn = (on) => post('whitelist', { on }).then(() => '');
+    if (!data.whitelist) {
+      redraw(list.tools, action(rowButton, P.turnOn, () => turn(true), { kind: 'primary', where: list.tools, after: load }));
+      return;
+    }
+    const off = rowButton(P.turnOff, () => confirmInPlace(off, P.confirmOff, P.turnOff, async () => {
+      try {
+        await turn(false);
+        await load();
+      } catch (err) {
+        note(list.tools, errorText(err), true);
+      }
+    }));
+    redraw(list.tools, off);
+  }
+
   function drawList(players) {
     list.count(number(players.length));
     if (players.length === 0) {
@@ -222,17 +244,16 @@ async function showWhitelist({ into, head, status, ctx, showAttempts }) {
       const tags = [];
       if (p.operator) tags.push(P.operator);
       if (p.banned) tags.push(P.banned);
-      rows.push(h('tr', { class: isOpen ? 'open' : null },
+      rows.push(h('tr', { class: isOpen ? 'open' : null, 'data-key': p.uuid },
         h('td', { class: 'name' }, nameButton, tags.length ? h('span', { class: 'tag' }, tags.join(', ')) : null),
         h('td', null, here(p)),
-        h('td', { class: 'num' }, p.playSeconds ? played(p.playSeconds) : ''),
-        h('td', { class: 'hide-small' }, p.account === 'none' ? P.accountOffline : p.account === 'microsoft' ? P.accountMicrosoft : ''),
-        h('td', { class: 'hide-small' }, party.get(p.name.toLowerCase()) ?? ''),
+        cell(p.playSeconds ? played(p.playSeconds) : null, { class: 'num' }),
+        cell(p.account === 'none' ? P.accountOffline : p.account === 'microsoft' ? P.accountMicrosoft : null, { class: 'hide-small' }),
+        cell(party.get(p.name.toLowerCase()), { class: 'hide-small' }),
       ));
-      if (isOpen) rows.push(h('tr', { class: 'detail-row' }, h('td', { colspan: '5' }, detail(p))));
+      if (isOpen) rows.push(h('tr', { class: 'detail-row', 'data-key': `${p.uuid}/open` }, h('td', { colspan: '5' }, detail(p))));
     }
-    const scroll = list.body.scrollTop;
-    fill(list.body, h('table', { class: 'table' },
+    redraw(list.body, h('table', { class: 'table' },
       h('thead', null, h('tr', null,
         h('th', { scope: 'col' }, P.columns.name),
         h('th', { scope: 'col' }, P.columns.status),
@@ -240,7 +261,6 @@ async function showWhitelist({ into, head, status, ctx, showAttempts }) {
         h('th', { scope: 'col', class: 'hide-small' }, P.columns.account),
         h('th', { scope: 'col', class: 'hide-small' }, P.columns.party))),
       h('tbody', null, rows)));
-    list.body.scrollTop = scroll;
   }
 
   function here(p) {
@@ -272,14 +292,13 @@ async function showWhitelist({ into, head, status, ctx, showAttempts }) {
     if (p.joinedFrom?.length) {
       const shown = p.joinedFrom.slice(0, JOINED_FROM);
       if (p.joinedFrom.length > JOINED_FROM) shown.push(t.logbook.andMore(p.joinedFrom.length - JOINED_FROM));
-      stats.push([P.addressView.facts.joinedFrom, [t.common.list(shown), ' ',
-        link(P.addressView.showAttempts, () => showAttempts(p.name))]]);
+      stats.push([P.addressView.facts.joinedFrom, t.common.list(shown), 'wide']);
     }
-    box.append(stats.length
-      ? h('dl', { class: 'stats' }, stats.map(([k, v]) => h('div', null, h('dt', null, k), h('dd', null, v))))
-      : h('p', { class: 'faint' }, P.noStats));
+    box.append(stats.length ? values(stats) : h('p', { class: 'faint' }, P.noStats));
 
+    // What is done often, then what shuts a player out, apart at the end of the line.
     const acts = h('div', { class: 'actions' });
+    const apart = h('div', { class: 'actions apart' });
     const done = () => load();
     if (!data.running) {
       box.append(h('p', { class: 'faint' }, P.stoppedNote));
@@ -288,19 +307,20 @@ async function showWhitelist({ into, head, status, ctx, showAttempts }) {
       if (p.operator) acts.append(action(button, P.removeOperator, () => post('players', { name: p.name, action: 'deop' }).then(doneText), { where: box, after: done }));
       else acts.append(action(button, P.makeOperator, () => post('players', { name: p.name, action: 'op' }).then(doneText), { where: box, after: done }));
       if (p.banned) acts.append(action(button, P.unban, () => post('players', { name: p.name, action: 'pardon' }).then(doneText), { where: box, after: done }));
-      else acts.append(withReason(P.ban, P.confirmBan(p.name), (reason) => post('players', { name: p.name, action: 'ban', reason }), box, 'danger'));
+      else apart.append(withReason(P.ban, P.confirmBan(p.name), (reason) => post('players', { name: p.name, action: 'ban', reason }), box, 'danger'));
       if (data.easyAuth && p.account === 'none') {
-        const reset = link(P.clearPassword, () => confirmInPlace(reset, P.confirmClear(p.name), P.clear,
+        const reset = button(P.clearPassword, () => confirmInPlace(reset, P.confirmClear(p.name), P.clear,
           () => post('players', { name: p.name, action: 'reset-password' }).then((r) => note(box, doneText(r)), (err) => note(box, errorText(err), true))));
         acts.append(reset);
       }
     }
+    if (p.joinedFrom?.length) acts.append(button(P.addressView.showAttempts, () => showAttempts(p.name)));
     if (p.whitelisted) {
-      const remove = link(P.remove, () => confirmInPlace(remove, P.confirmRemove(p.name), P.removeConfirm,
-        () => post('players', { name: p.name, action: 'remove' }).then(load, (err) => note(box, errorText(err), true))), { class: 'link danger' });
-      acts.append(remove);
+      const remove = button(P.remove, () => confirmInPlace(remove, P.confirmRemove(p.name), P.removeConfirm,
+        () => post('players', { name: p.name, action: 'remove' }).then(load, (err) => note(box, errorText(err), true))));
+      apart.prepend(remove);
     }
-    box.append(acts);
+    box.append(h('div', { class: 'detail-actions' }, acts, apart));
     return box;
   }
 
@@ -325,7 +345,10 @@ async function showWhitelist({ into, head, status, ctx, showAttempts }) {
         h('span', null, question),
         reason,
         h('button', { type: 'submit', class: `button small ${kind}`.trim() }, label),
-        link(t.common.cancel, () => form.replaceWith(trigger)),
+        button(t.common.cancel, () => {
+          form.replaceWith(trigger);
+          trigger.focus();
+        }),
       );
       trigger.replaceWith(form);
       reason.focus();
@@ -339,16 +362,21 @@ async function showWhitelist({ into, head, status, ctx, showAttempts }) {
     others.hidden = people.length === 0 || !data.whitelist;
     if (others.hidden) return;
     others.count(number(people.length));
-    fill(others.body,
+    const result = h('div', { class: 'form-result' });
+    redraw(others.body,
       h('p', { class: 'panel-note' }, P.formerHint),
-      h('ul', { class: 'panel-rows former' }, people.map((p) => h('li', null,
-        sq(p.banned ? 'bad' : 'hollow'),
-        h('span', { class: 'who' }, p.name),
-        h('span', { class: 'quiet' }, p.banned ? P.banned : p.lastSeen ? P.lastSeen(ago(p.lastSeen)) : ''),
-        h('span', { class: 'row-action' }, p.banned
-          ? (data.running ? action(link, P.unban, () => post('players', { name: p.name, action: 'pardon' }).then(doneText), { where: others.body, after: load }) : null)
-          : action(link, P.addAgain, () => post('players', { name: p.name, action: 'add', account: p.account === 'none' ? 'none' : 'microsoft' }).then(doneText), { where: others.body, after: load })),
-      ))));
+      result,
+      h('table', { class: 'table' },
+        h('thead', null, h('tr', null,
+          h('th', { scope: 'col' }, P.columns.name),
+          h('th', { scope: 'col' }, P.columns.lastSeen),
+          h('th', { scope: 'col' }, h('span', { class: 'visually-hidden' }, P.columns.actions)))),
+        h('tbody', null, people.map((p) => h('tr', { 'data-key': p.uuid },
+          h('td', { class: 'name' }, p.name, p.banned ? h('span', { class: 'tag' }, P.banned) : null),
+          cell(p.lastSeen ? ago(p.lastSeen) : null),
+          h('td', { class: 'row-actions' }, p.banned
+            ? action(rowButton, P.unban, () => post('players', { name: p.name, action: 'pardon' }).then(doneText), { where: result, after: load, disabled: !data.running })
+            : action(rowButton, P.addAgain, () => post('players', { name: p.name, action: 'add', account: p.account === 'none' ? 'none' : 'microsoft' }).then(doneText), { where: result, after: load })))))));
   }
 
   // ---- Common works and the server's records --------------------------------------------------------------------
@@ -384,25 +412,30 @@ async function showWhitelist({ into, head, status, ctx, showAttempts }) {
     records.hidden = !r;
     if (!r) return;
     const titles = new Map((data.quests?.chapters ?? []).filter((c) => c.id).map((c) => [c.id.toUpperCase(), c.title]));
-    const row = (what, who, time, more) => h('li', null,
-      h('span', null, what),
-      h('span', { class: 'who' }, who ?? ''),
-      h('span', { class: 'quiet' }, [time > 0 ? when(time) : '', more].filter(Boolean).join('; ')));
+    // Under a heading each, the newest first.
     const groups = [
-      [P.firstIn, r.dimensions.map((d) => row(t.dimensions[d.id] ?? d.id, d.name, d.time))],
-      [P.firstToEarn, r.advancements.map((a) => row(a.title ?? a.id, a.name, a.time))],
-      [P.firstChapter, r.chapters.map((c) => row(titles.get(c.id) ?? c.title ?? c.id, c.party, c.time, P.parties(c.parties)))],
+      [P.recordTypes.chapters, r.chapters.map((c) => [titles.get(c.id) ?? c.title ?? c.id, c.party, c.time])],
+      [P.recordTypes.advancements, r.advancements.map((a) => [a.title ?? a.id, a.name, a.time])],
+      [P.recordTypes.dimensions, r.dimensions.map((d) => [t.dimensions[d.id] ?? d.id, d.name, d.time])],
     ].filter(([, rows]) => rows.length);
-    const count = r.dimensions.length + r.advancements.length + r.chapters.length;
-    records.count(count ? number(count) : '');
-    if (!groups.length) {
+    const total = groups.reduce((sum, [, rows]) => sum + rows.length, 0);
+    records.count(total ? number(total) : '');
+    if (!total) {
       showEmpty(records.body, P.recordsEmpty);
       return;
     }
-    fill(records.body, groups.map(([title, rows]) => [
-      h('h3', { class: 'panel-subhead' }, title),
-      h('ul', { class: 'panel-rows records' }, rows),
-    ]));
+    redraw(records.body, h('table', { class: 'table records' },
+      h('thead', null, h('tr', null,
+        h('th', { scope: 'col' }, P.columns.record),
+        h('th', { scope: 'col' }, P.columns.firstBy),
+        h('th', { scope: 'col' }, P.columns.date))),
+      h('tbody', null, groups.map(([title, rows]) => [
+        h('tr', { class: 'group' }, h('th', { scope: 'colgroup', colspan: '3' }, title)),
+        rows.sort((a, b) => b[2] - a[2]).map(([what, who, time]) => h('tr', null,
+          h('td', { class: 'name' }, what),
+          cell(who),
+          cell(time > 0 ? when(time) : null, { class: 'when' }))),
+      ]))));
   }
 
   // ---- quest progress -----------------------------------------------------------------------------------------
@@ -423,10 +456,10 @@ async function showWhitelist({ into, head, status, ctx, showAttempts }) {
       showEmpty(quests.body, P.noQuestBook);
       return;
     }
-    quests.count(P.questsSize(q.total, q.chapters.length));
+    quests.count(values([[P.questFacts.quests, number(q.total)], [P.questFacts.chapters, number(q.chapters.length)]]));
     const teams = [...q.teams].sort((a, b) => b.done - a.done);
     const openChapters = new Set([...quests.body.querySelectorAll('details[open]')].map((d) => d.dataset.team));
-    fill(quests.body,
+    redraw(quests.body,
       h('p', { class: 'panel-note' }, P.questsShared),
       teams.length === 0
         ? h('p', { class: 'panel-empty' }, P.noQuests)

@@ -22,6 +22,10 @@ import java.util.regex.Pattern;
  * neoforge tps and the like): any other may already have run, and running a kick or a ban twice is worse than an
  * error. So that a connection left from before a restart of the server doesn't fail such a command, one that has been
  * idle a while is replaced before a command that changes something.
+ *
+ * <p>From a stop until the game has exited nothing is sent ({@link #quiet}). A command that reaches the game after its
+ * last tick waits for the game's main thread, while that thread waits for RCON to end: the world is saved by then, but
+ * the game never exits.
  */
 public final class Rcon implements AutoCloseable {
     private static final int LOGIN = 3;
@@ -37,6 +41,8 @@ public final class Rcon implements AutoCloseable {
     static final int MAX_PACKET = MAX_BODY + 10;
     /** A connection idle longer than this is replaced before a command that changes something. */
     private static final long IDLE_MS = 5_000;
+    /** How long nothing is sent after a "stop" at most, when nobody says earlier that the game has exited. */
+    private static final long STOP_QUIET_MS = 600_000;
     /** Commands that only read: sent again on a new connection when their exchange fails. */
     private static final Pattern READ_ONLY = Pattern.compile(
         "(list|list uuids|seed|banlist|banlist (players|ips)|whitelist list|data get .*|neoforge tps.*|forge tps.*"
@@ -56,6 +62,14 @@ public final class Rcon implements AutoCloseable {
     /** Something that runs a console command: RCON, or a stand-in in the tests. */
     public interface Console {
         String run(String command) throws IOException;
+
+        /** Nothing more for the game for this long, or until {@link #speak}: it is stopping. */
+        default void quiet(long ms) {
+        }
+
+        /** The game has exited, or didn't stop after all. */
+        default void speak() {
+        }
     }
 
     private final Supplier<Login> login;
@@ -65,6 +79,8 @@ public final class Rcon implements AutoCloseable {
     private OutputStream out;
     private int nextId = 1;
     private long usedAt;
+    private volatile long quietSince;
+    private volatile long quietUntil;
 
     public Rcon(Supplier<Login> login) {
         this.login = login;
@@ -73,6 +89,69 @@ public final class Rcon implements AutoCloseable {
     /** Whether a command only reads, so that sending it twice does no harm. */
     static boolean readOnly(String command) {
         return READ_ONLY.matcher(cleanCommand(command).toLowerCase(Locale.ROOT).replaceAll("\\s+", " ")).matches();
+    }
+
+    /** This connection, for the parts that also work with a stand-in. */
+    public Console console() {
+        return new Console() {
+            @Override
+            public String run(String command) throws IOException {
+                return Rcon.this.run(command);
+            }
+
+            @Override
+            public void quiet(long ms) {
+                Rcon.this.quiet(ms);
+            }
+
+            @Override
+            public void speak() {
+                Rcon.this.speak();
+            }
+        };
+    }
+
+    /** Waits for the command that runs, then closes the connection and opens no other. */
+    public void quiet(long ms) {
+        lock.lock();
+        try {
+            beQuiet(ms);
+            close();
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    /** Since when, for a stop asked for twice: the first time counts. */
+    private void beQuiet(long ms) {
+        long now = System.currentTimeMillis();
+        if (!isQuiet()) quietSince = now;
+        quietUntil = now + ms;
+    }
+
+    public void speak() {
+        quietUntil = 0;
+    }
+
+    public boolean isQuiet() {
+        return System.currentTimeMillis() < quietUntil;
+    }
+
+    /** When the stop was asked for that {@link #isQuiet} is about. */
+    public long quietSince() {
+        return quietSince;
+    }
+
+    /** Whether something listens on the RCON port; without signing in, which is safe while the game stops. */
+    public boolean listening() {
+        Login l = login.get();
+        if (l == null) return false;
+        try (Socket s = new Socket()) {
+            s.connect(new InetSocketAddress(l.host(), l.port()), 3000);
+            return true;
+        } catch (IOException e) {
+            return false;
+        }
     }
 
     /** Runs one command and returns what it printed, without the game's color codes. Waits while another runs. */
@@ -106,6 +185,8 @@ public final class Rcon implements AutoCloseable {
     private String runLocked(String command) throws IOException {
         String clean = cleanCommand(command);
         if (clean.isEmpty()) throw new RconException("command.empty", "Empty command.", false);
+        if (isQuiet()) throw new RconException("rcon.closed", "RCON is closed while the server stops.", true);
+        boolean stop = clean.equals("stop");
         boolean again = readOnly(clean);
         if (!again && socket != null && System.currentTimeMillis() - usedAt > IDLE_MS) close();
         for (int attempt = 0; ; attempt++) {
@@ -113,7 +194,9 @@ public final class Rcon implements AutoCloseable {
             try {
                 if (socket == null) connect();
                 sent = true;
+                if (stop) beQuiet(STOP_QUIET_MS);
                 String answer = strip(exchange(clean));
+                if (stop) close();
                 usedAt = System.currentTimeMillis();
                 return answer;
             } catch (RconException e) {
