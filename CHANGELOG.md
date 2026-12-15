@@ -5,12 +5,15 @@ it applies to a modpack: a new major version for a change that needs a new world
 new Minecraft version), a minor version for added or removed mods and quests, and a patch version for fixes and
 updated mod versions.
 
-## [Unreleased]
+## [1.4.4] - 2026-12-15
+
+Shader packs that can be applied on a server, and the server dashboard in twelve languages.
 
 ### For players
 
 - Applying a shader pack no longer ends in "Timed out" on a server. The game stands still while the shaders build, and
   a server dropped a player whose game was silent for 15 seconds; the CosmioCraft mod 0.2.1 keeps answering.
+- A 1.4.3 game updates in the app before it joins a 1.4.4 server, since the server compares the mods both sides need.
 
 ### For servers
 
@@ -599,6 +602,7 @@ The first public release.
 - An updater that backs up what it replaces, warns players, restarts the server, and undoes an update that doesn't
   start; `--rollback` undoes the last update.
 
+[1.4.4]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.4.4
 [1.4.3]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.4.3
 [1.4.2]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.4.2
 [1.4.1]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.4.1
