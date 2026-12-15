@@ -518,7 +518,7 @@ text = "Una Runic Tablet pone un poder mágico al azar en un arma, en la mesa de
 title = "Un arma con nombre"
 text = [
   "Las armas únicas (de nombre dorado) se esconden en cofres de mazmorras y estructuras, cada una con su propia habilidad.",
-  "C usa la habilidad de un arma. El capítulo Colecciones lleva la cuenta de todas las que se encuentran.",
+  "El Mouse 4, el botón lateral de atrás, usa la habilidad de un arma. El capítulo Colecciones lleva la cuenta de todas las que se encuentran.",
 ]
 loot_title = "El contenido de un cofre de mazmorra"
 
@@ -3285,7 +3285,7 @@ text = [
 title = "Señor de la guerra"
 text = [
   "Una primera arma de la Mesa de armero. Una Glock 17 lleva dieciséis lingotes de hierro; las más grandes también piden troncos, lapislázuli u otros materiales.",
-  "El botón izquierdo dispara, el derecho apunta, la R recarga y la C cambia el modo de disparo. Para recargar, el arma necesita su propia munición en el inventario.",
+  "El botón izquierdo dispara, el derecho apunta, la R recarga y el Mouse 4 (el botón lateral de atrás) cambia el modo de disparo. Para recargar, el arma necesita su propia munición en el inventario.",
 ]
 
 [quest.guns.ammo_box]

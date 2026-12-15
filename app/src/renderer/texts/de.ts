@@ -167,6 +167,16 @@ export const de: Translation = {
     closed: 'Minecraft ist geschlossen',
     retryNow: 'Die Änderung jetzt erneut versuchen.',
   },
+  gamePlace: {
+    loading: 'beim Laden',
+    titleScreen: 'im Titelbildschirm oder in einem Menü',
+    joining: 'beim Betreten einer Welt',
+    joiningServer: (server) => `beim Betreten von ${server}`,
+    inWorld: 'in einer Welt',
+    inServer: (server) => `in einer Welt auf ${server}`,
+    singleplayer: 'in einer Einzelspielerwelt',
+    closed: 'nach normalem Schließen',
+  },
 
   keyNames: {
     notSet: 'Nicht belegt',
@@ -301,6 +311,8 @@ export const de: Translation = {
     noRelease: 'Noch kein Release des Packs auf GitHub.',
     whatsNew: (version) => `Änderungen in ${version}`,
     allReleases: 'Alle Releases',
+    releasePage: 'Release-Seite',
+    noNotes: 'Dieses Release hat keine Versionshinweise.',
     serverTitle: 'Server auf einer anderen Version',
     serverLead: (server, installed) =>
       `Der Server läuft mit CosmioCraft ${server}; auf diesem Computer ist ${installed} installiert. Der Server kann eine andere Version ablehnen.`,
@@ -418,6 +430,7 @@ export const de: Translation = {
     newExtras: 'Neue optionale Mods',
     extras: 'Optionale Mods',
     needs: (names) => `Erfordert ${list(names)}.`,
+    comesWith: (names) => `Bringt ${list(names)} mit.`,
     noLauncherFolder:
       'Minecraft wurde auf diesem Computer noch nicht gestartet. Den Launcher einmal öffnen und anmelden, dann hierher zurückkehren.',
     launcherNotSetUp:
@@ -701,6 +714,20 @@ export const de: Translation = {
       start: 'Deinstallieren',
       question:
         'CosmioCraft deinstallieren? Die Welten bleiben im Spielordner, sofern sie nicht manuell gelöscht werden.',
+      setAside: {
+        windows: (count) =>
+          count === 1
+            ? 'Der bei einer sauberen Neuinstallation beiseitegelegte Ordner wird ebenfalls in den Papierkorb verschoben.'
+            : `Die ${String(count)} bei sauberen Neuinstallationen beiseitegelegten Ordner werden ebenfalls in den Papierkorb verschoben.`,
+        mac: (count) =>
+          count === 1
+            ? 'Der bei einer sauberen Neuinstallation beiseitegelegte Ordner wird ebenfalls in den Papierkorb verschoben.'
+            : `Die ${String(count)} bei sauberen Neuinstallationen beiseitegelegten Ordner werden ebenfalls in den Papierkorb verschoben.`,
+        linux: (count) =>
+          count === 1
+            ? 'Der bei einer sauberen Neuinstallation beiseitegelegte Ordner wird ebenfalls in den Papierkorb verschoben.'
+            : `Die ${String(count)} bei sauberen Neuinstallationen beiseitegelegten Ordner werden ebenfalls in den Papierkorb verschoben.`,
+      },
       folderToo: {
         windows:
           'Auch den gesamten Spielordner in den Papierkorb verschieben. Welten, Screenshots und Einstellungen werden vorher in den Ordner „Dokumente“ verschoben.',
@@ -718,6 +745,8 @@ export const de: Translation = {
         `Der Spielordner konnte nicht entfernt werden und befindet sich weiterhin in ${path}.`,
       modsLeft: (path) =>
         `Die Mods des Packs konnten nicht entfernt werden; sie befinden sich weiterhin in ${path}.`,
+      setAsideLeft: (paths) =>
+        `Ein bei einer sauberen Neuinstallation beiseitegelegter Ordner konnte nicht entfernt werden und ist weiterhin vorhanden: ${paths.join(', ')}.`,
     },
   },
 
@@ -735,6 +764,7 @@ export const de: Translation = {
     unfinished:
       'Die letzte Spielsitzung endete, ohne dass das Spiel geschlossen wurde: Es hat sich aufgehängt und wurde beendet, oder der Computer wurde ausgeschaltet.',
     crashed: 'Die letzte Spielsitzung ist abgestürzt',
+    stoppedAt: (place) => `Das Spiel endete ${place}.`,
     today: (time) => `Heute um ${time}`,
     yesterday: (time) => `Gestern um ${time}`,
     cause: {
@@ -807,6 +837,51 @@ export const de: Translation = {
     tools: 'Werkzeuge',
     repairHint:
       '„Prüfen und reparieren“ unten stellt jede fehlende oder beschädigte Pack-Datei wieder her.',
+    rule: {
+      jars: 'Dateien',
+      moveJars: (n) =>
+        plural(
+          n,
+          'In einen Sicherungsordner verschieben',
+          `${n} Dateien in einen Sicherungsordner verschieben`,
+        ),
+      shadersOff: 'Shader ausschalten',
+      shadersAreOff: 'Die Shader sind ausgeschaltet.',
+      moved: (n, folder) =>
+        plural(
+          n,
+          `1 Datei nach backups/${folder} im Spielordner verschoben.`,
+          `${n} Dateien nach backups/${folder} im Spielordner verschoben.`,
+        ),
+      restored: 'Die Dateien des Packs sind wiederhergestellt.',
+      undo: 'Rückgängig machen',
+      undone: 'Die Änderung ist rückgängig gemacht.',
+    },
+    upload: {
+      heading: 'Log hochladen',
+      about:
+        'Bereinigt das Spiellog und zeigt es an, bevor etwas hochgeladen wird. Spielernamen, der Benutzerordner, Adressen, Tokens und Sitzungs-IDs werden entfernt.',
+      prepare: 'Log bereinigen',
+      cleaning: 'Log wird bereinigt',
+      none: 'Noch kein Spiellog: Das Spiel wurde noch nicht mit dem Pack gestartet.',
+      notice:
+        'Das Hochladen legt diesen Text auf mclo.gs ab, einem externen Dienst, und erstellt einen Link, mit dem jeder, der ihn hat, den Text öffnen kann.',
+      preview: (file) => `Bereinigt: ${file}`,
+      lines: (n) => plural(n, '1 Zeile.', `${n} Zeilen.`),
+      linesCut: (n) =>
+        `${n} Zeilen. Das Log ist länger, als mclo.gs speichert; sein Anfang und sein Ende sind enthalten.`,
+      send: 'Auf mclo.gs hochladen',
+      sending: 'Wird hochgeladen',
+      cancel: 'Abbrechen',
+      sent: 'Log hochgeladen.',
+      sentNote: 'Der Link öffnet das Log auf mclo.gs. Jeder mit dem Link kann es lesen.',
+    },
+    startTime: {
+      last: (seconds, version) => `Letzter Start: ${seconds} s (Version ${version}).`,
+      lastNoVersion: (seconds) => `Letzter Start: ${seconds} s.`,
+      previous: (seconds, version) => `Version ${version}: ${seconds} s.`,
+      none: 'Startdauer: nicht in den Spiellogs.',
+    },
     repair: {
       heading: 'Prüfen und reparieren',
       about:
@@ -899,6 +974,9 @@ export const de: Translation = {
     otherMods: 'Weitere Mods',
     optional: 'Optional: wird auf der Seite Extras & Grafik ein- und ausgeschaltet.',
     library: 'Bibliothek: Andere Mods benötigen sie; sie fügt selbst nichts hinzu.',
+    shaderPack: 'Shaderpaket: wird im Spiel im Shaderpaket-Menü von Iris ausgewählt.',
+    gunPack: 'Waffenpaket für Timeless and Classics Zero, auf dem Server und in jedem Spiel.',
+    comesWith: (names) => `Wird mit ${list(names)} installiert, auf der Seite Extras & Grafik.`,
     page: 'Mod-Seite',
     chapters: 'Quest-Kapitel',
     chapterCount: (chapters, quests) =>
@@ -1007,6 +1085,11 @@ export const de: Translation = {
     thread: 'Prozessor (der am stärksten ausgelastete Thread des Spiels)',
     graphics: 'Grafikkarte',
     gameMemory: 'Vom Spiel belegter Arbeitsspeicher',
+    renderThread: 'Prozessor (der Render-Thread des Spiels)',
+    javaHeap: 'Vom Spiel belegter Arbeitsspeicher (Java-Heap)',
+    frameRate: 'Bildrate',
+    fps: (fps) => `${fps} FPS`,
+    fpsRange: (average, lowest) => `Durchschnitt ${average}, Minimum ${lowest}`,
     computerMemory: 'Belegter Arbeitsspeicher des Computers',
     notRead: 'Von diesem Computer nicht gemeldet',
     waiting: 'Erster Messwert in Kürze',
@@ -1033,6 +1116,14 @@ export const de: Translation = {
       memory: (share) =>
         `Während ${share} der Messdauer hatte der Computer kaum noch freien Arbeitsspeicher. Er lagert dann Arbeitsspeicher auf die Festplatte aus, wodurch das Spiel ruckelt.`,
       none: 'Keine Komponente blieb lange an ihrer Grenze. Die Bildrate wurde durch die maximale Bildrate oder VSync in den Grafikeinstellungen bestimmt, oder der Computer hatte Leistung übrig.',
+      renderProcessor: (share) =>
+        `Während ${share} der Messdauer hat der Render-Thread des Spiels einen Prozessorkern voll ausgelastet: Das Spiel hat auf den Prozessor gewartet.`,
+      renderThreadAverage: (average) =>
+        `Der Render-Thread des Spiels hat einen Prozessorkern im Durchschnitt zu ${average} ausgelastet.`,
+      renderProcessorOrGraphics: (share) =>
+        `Während ${share} der Messdauer hat der Render-Thread des Spiels einen Prozessorkern voll ausgelastet. Dieser Computer meldet nicht, wie stark seine Grafikkarte ausgelastet ist, und aus Sicht des Prozessors sieht eine ausgelastete Grafikkarte genauso aus.`,
+      frameRate: (average, lowest) =>
+        `Die Bildrate lag im Durchschnitt bei ${average} FPS; die langsamsten 2 Sekunden liefen mit ${lowest} FPS.`,
     },
     fixLevel: {
       low: 'Die Grafikstufe Niedrig verkürzt die Sichtweite auf 6 Chunks und schaltet Wolken, Schatten und weiche Beleuchtung aus, sodass pro Bild weniger zu tun ist.',
@@ -1084,6 +1175,57 @@ export const de: Translation = {
     earlier: 'Frühere Messungen',
     show: 'Anzeigen',
     back: 'Zurück',
+    view: 'Anzeigen',
+    views: { sessions: 'Spielsitzungen', check: 'Leistungsmessung' },
+    sessions: {
+      failed: 'Die Spielsitzungen konnten nicht gelesen werden.',
+      title: 'Letzte Sitzungen',
+      note: 'Die Werte zur Bildrate berücksichtigen nur die Zeit in einer Welt, mit dem Spielfenster im Vordergrund und ohne geöffnetes Menü. Der Arbeitsspeicher ist der Java-Heap.',
+      empty:
+        'Noch keine Spielsitzungen erfasst. Der CosmioCraft-Mod des Packs erfasst jede Sitzung vom Spielstart bis zum Beenden.',
+      columns: {
+        session: 'Sitzung',
+        fps: 'FPS im Durchschnitt',
+        low: '1\u00a0% Low FPS',
+        slowest: 'Langsamstes Bild',
+        memory: 'Spitzenwert Arbeitsspeicher',
+        join: 'Beitrittsdauer',
+        tick: 'Server-Tick',
+      },
+      length: (hours, minutes) =>
+        hours === 0
+          ? minutes === 0
+            ? 'unter 1 min'
+            : `${minutes} min`
+          : `${hours} h ${minutes} min`,
+      running: 'Läuft gerade',
+      stopped: (place) => `Beendet ${place}`,
+      stoppedUnknown: 'Nicht normal beendet',
+      ms: (ms) => `${ms} ms`,
+      seconds: (seconds) => `${seconds} s`,
+      gbOf: (used, max) => `${used} von ${max} GB`,
+      none: 'keine Daten',
+    },
+    live: {
+      waiting: 'Die Werte des Spiels erscheinen, sobald es fertig geladen ist.',
+      withoutMod:
+        'Das laufende Spiel sendet keine Werte: Es läuft ohne den CosmioCraft-Mod des Packs.',
+      slowest: (fps, ms) => `${fps} FPS, langsamstes Bild ${ms} ms`,
+      ago: (time, value) => `vor ${time}: ${value}`,
+      noFrames: 'Keine Bilder gezählt',
+      gameMemory: 'Arbeitsspeicher des Spiels',
+      renderThread: 'Render-Thread',
+      ofCore: (percent) => `${percent} eines Kerns`,
+      processor: 'Prozessor',
+      ofAll: (percent) => `${percent} aller Kerne`,
+      serverTick: 'Server-Tick',
+      notCounted: {
+        'not-focused': 'Bilder werden nicht gezählt, solange das Spielfenster im Hintergrund ist.',
+        'screen-open':
+          'Bilder werden nicht gezählt, solange ein Menü oder Bildschirm geöffnet ist.',
+        'no-world': 'Bilder werden nur in einer Welt gezählt.',
+      },
+    },
   },
 
   server: {
@@ -1110,5 +1252,19 @@ export const de: Translation = {
     maintenance: 'Wartungsarbeiten. Bis zu ihrem Ende ist Beitreten eventuell nicht möglich.',
     restart: (when) => `Geplanter Neustart: ${when}`,
     day: (day) => `Tag ${day} in der Welt`,
+    voice: {
+      checking: 'Sprachchat: wird geprüft',
+      failed: 'Sprachchat: Die Einstellungen konnten nicht gelesen werden.',
+      notInstalled: 'Sprachchat: Simple Voice Chat ist nicht installiert.',
+      disabled: 'Sprachchat: in seinen Einstellungen ausgeschaltet.',
+      connected: 'Sprachchat: in der letzten Spielsitzung verbunden.',
+      noAnswer: 'Sprachchat: keine Antwort vom Server in der letzten Spielsitzung.',
+      noAnswerHint:
+        'Meist bedeutet das, dass der UDP-Sprachport des Servers geschlossen ist. Nur der Serverbetreiber kann ihn öffnen.',
+      notTried: 'Sprachchat: keine Verbindung in der letzten Spielsitzung.',
+      pushToTalk: (key) => `Sprechtaste: ${key}`,
+      noKey: 'Sprechtaste: nicht belegt',
+      voiceActivated: 'Sprachaktiviert',
+    },
   },
 };

@@ -156,6 +156,17 @@ export const tr: Translation = {
     closed: 'Minecraft kapalı',
     retryNow: 'Değişiklik şimdi tekrar denenmeli.',
   },
+  // Placed before the verb: "Oyun yüklenirken durdu.", "Yüklenirken durdu".
+  gamePlace: {
+    loading: 'yüklenirken',
+    titleScreen: 'başlık ekranında ya da bir menüdeyken',
+    joining: 'bir dünyaya katılırken',
+    joiningServer: (server) => `${server} sunucusuna katılırken`,
+    inWorld: 'bir dünyadayken',
+    inServer: (server) => `${server} sunucusundaki bir dünyadayken`,
+    singleplayer: 'tek oyunculu bir dünyadayken',
+    closed: 'normal şekilde kapanarak',
+  },
 
   keyNames: {
     notSet: 'Atanmamış',
@@ -286,6 +297,8 @@ export const tr: Translation = {
     noRelease: "GitHub'da henüz paket sürümü yok.",
     whatsNew: (version) => `${version} sürümündeki değişiklikler`,
     allReleases: 'Tüm sürümler',
+    releasePage: 'Sürüm sayfası',
+    noNotes: 'Bu sürümün notu yok.',
     serverTitle: 'Sunucu başka bir sürümde',
     serverLead: (server, installed) =>
       `Sunucu CosmioCraft ${server} kullanıyor; bu bilgisayarda ${installed} var. Sunucu farklı bir sürümü reddedebilir.`,
@@ -381,6 +394,10 @@ export const tr: Translation = {
     extras: 'İsteğe bağlı modlar',
     needs: (names) =>
       names.length === 1 ? `Gereken mod: ${list(names)}.` : `Gereken modlar: ${list(names)}.`,
+    comesWith: (names) =>
+      names.length === 1
+        ? `Birlikte gelen mod: ${list(names)}.`
+        : `Birlikte gelen modlar: ${list(names)}.`,
     noLauncherFolder:
       'Minecraft bu bilgisayarda henüz başlatılmamış. Başlatıcı bir kez açılıp giriş yapılmalı, ardından buraya dönülmeli.',
     launcherNotSetUp:
@@ -632,6 +649,20 @@ export const tr: Translation = {
       notInstalled: 'Paket yüklü değil.',
       start: 'Kaldır',
       question: 'CosmioCraft kaldırılsın mı? Elle silinmedikçe dünyalar oyun klasöründe kalır.',
+      setAside: {
+        windows: (count) =>
+          count === 1
+            ? "Temiz yeniden yüklemenin kenara aldığı klasör de Geri Dönüşüm Kutusu'na taşınır."
+            : `Temiz yeniden yüklemelerin kenara aldığı ${String(count)} klasör de Geri Dönüşüm Kutusu'na taşınır.`,
+        mac: (count) =>
+          count === 1
+            ? "Temiz yeniden yüklemenin kenara aldığı klasör de Çöp Sepeti'ne taşınır."
+            : `Temiz yeniden yüklemelerin kenara aldığı ${String(count)} klasör de Çöp Sepeti'ne taşınır.`,
+        linux: (count) =>
+          count === 1
+            ? 'Temiz yeniden yüklemenin kenara aldığı klasör de çöpe taşınır.'
+            : `Temiz yeniden yüklemelerin kenara aldığı ${String(count)} klasör de çöpe taşınır.`,
+      },
       folderToo: {
         windows:
           "Tüm oyun klasörünü de Geri Dönüşüm Kutusu'na taşı. Dünyalar, ekran görüntüleri ve ayarlar önce Belgeler klasörüne taşınır.",
@@ -647,6 +678,8 @@ export const tr: Translation = {
       keptIn: (path) => `Dünyalar, ekran görüntüleri ve ayarlar şuraya taşındı: ${path}.`,
       folderLeft: (path) => `Oyun klasörü kaldırılamadı ve şu konumda duruyor: ${path}.`,
       modsLeft: (path) => `Paketin modları kaldırılamadı; şu konumda duruyorlar: ${path}.`,
+      setAsideLeft: (paths) =>
+        `Temiz yeniden yüklemenin kenara aldığı bir klasör kaldırılamadı ve yerinde duruyor: ${paths.join(', ')}.`,
     },
   },
 
@@ -662,6 +695,7 @@ export const tr: Translation = {
     unfinished:
       'Son oyun oturumu kapanmadan sona erdi: oyun dondu ve sonlandırıldı ya da bilgisayar kapandı.',
     crashed: 'Son oyun oturumu çöktü',
+    stoppedAt: (place) => `Oyun ${place} durdu.`,
     today: (time) => `Bugün saat ${time}`,
     yesterday: (time) => `Dün saat ${time}`,
     cause: {
@@ -736,6 +770,46 @@ export const tr: Translation = {
     tools: 'Araçlar',
     repairHint:
       'Aşağıdaki “Kontrol et ve onar” aracı, eksik ya da bozuk her paket dosyasını geri yükler.',
+    rule: {
+      jars: 'Dosyalar',
+      moveJars: (n) =>
+        n === 1 ? 'Bir yedek klasörüne taşı' : `${n} dosyayı bir yedek klasörüne taşı`,
+      shadersOff: 'Gölgelendiricileri kapat',
+      shadersAreOff: 'Gölgelendiriciler kapalı.',
+      moved: (n, folder) =>
+        n === 1
+          ? `1 dosya, oyun klasöründeki backups/${folder} klasörüne taşındı.`
+          : `${n} dosya, oyun klasöründeki backups/${folder} klasörüne taşındı.`,
+      restored: 'Paketin dosyaları geri yüklendi.',
+      undo: 'Geri al',
+      undone: 'Değişiklik geri alındı.',
+    },
+    upload: {
+      heading: 'Günlüğü karşıya yükle',
+      about:
+        'Oyun günlüğü, karşıya yüklenmeden önce temizlenir ve gösterilir. Oyuncu adları, kullanıcı klasörü, adresler, belirteçler ve oturum kimlikleri çıkarılır.',
+      prepare: 'Günlüğü temizle',
+      cleaning: 'Günlük temizleniyor',
+      none: 'Henüz oyun günlüğü yok: oyun paketle hiç başlatılmadı.',
+      notice:
+        'Karşıya yükleme, bu metni harici bir hizmet olan mclo.gs sitesine koyar ve bağlantıya sahip herkesin açabileceği bir bağlantı oluşturur.',
+      preview: (file) => `Temizlenmiş dosya: ${file}`,
+      lines: (n) => `${n} satır.`,
+      linesCut: (n) =>
+        `${n} satır. Günlük, mclo.gs sitesinin sakladığından uzun; başı ve sonu dahil edildi.`,
+      send: 'mclo.gs sitesine yükle',
+      sending: 'Karşıya yükleniyor',
+      cancel: 'İptal',
+      sent: 'Günlük karşıya yüklendi.',
+      sentNote:
+        'Bağlantı, günlüğü mclo.gs sitesinde açar. Bağlantıya sahip herkes günlüğü okuyabilir.',
+    },
+    startTime: {
+      last: (seconds, version) => `Son başlatma: ${seconds} sn (sürüm ${version}).`,
+      lastNoVersion: (seconds) => `Son başlatma: ${seconds} sn.`,
+      previous: (seconds, version) => `Sürüm ${version}: ${seconds} sn.`,
+      none: 'Başlatma süresi: oyun günlüklerinde yok.',
+    },
     repair: {
       heading: 'Kontrol et ve onar',
       about:
@@ -824,6 +898,10 @@ export const tr: Translation = {
     otherMods: 'Diğer modlar',
     optional: 'İsteğe bağlı: Ekstralar ve grafikler sayfasında açılıp kapatılır.',
     library: 'Kütüphane: diğer modlar buna ihtiyaç duyar; kendisi bir şey eklemez.',
+    shaderPack: "Gölgelendirici paketi: oyunda Iris'in Shader Paketleri menüsünden seçilir.",
+    gunPack: 'Timeless and Classics Zero için silah paketi: sunucuda ve her oyunda yüklüdür.',
+    comesWith: (names) =>
+      `${list(names)} ile birlikte, Ekstralar ve grafikler sayfasından yüklenir.`,
     page: 'Mod sayfası',
     chapters: 'Görev bölümleri',
     chapterCount: (chapters, quests) => `${chapters} bölüm, ${quests} görev`,
@@ -930,6 +1008,11 @@ export const tr: Translation = {
     thread: 'İşlemci (oyunun en yoğun iş parçacığı)',
     graphics: 'Ekran kartı',
     gameMemory: 'Oyunun kullandığı bellek',
+    renderThread: 'İşlemci (oyunun işleme iş parçacığı)',
+    javaHeap: 'Oyunun kullandığı bellek (Java heap)',
+    frameRate: 'Kare hızı',
+    fps: (fps) => `${fps} FPS`,
+    fpsRange: (average, lowest) => `ortalama ${average}, en düşük ${lowest}`,
     computerMemory: 'Bilgisayarda kullanılan bellek',
     notRead: 'Bu bilgisayar bu değeri bildirmiyor',
     waiting: 'İlk ölçüm birazdan alınacak',
@@ -955,6 +1038,14 @@ export const tr: Translation = {
       memory: (share) =>
         `Kontrol süresinin ${share} kadarında bilgisayarda az boş bellek kaldı. Bu durumda bilgisayar belleğin bir kısmını diske taşır ve oyun takılır.`,
       none: 'Hiçbir parça uzun süre sınırında kalmadı. Kare hızını oyundaki Görüntü Ayarları menüsünde yer alan kare hızı sınırı ya da dikey senkronizasyon belirledi; ya da bilgisayarın fazladan kare payı vardı.',
+      renderProcessor: (share) =>
+        `Kontrol süresinin ${share} kadarında oyunun işleme iş parçacığı bir işlemci çekirdeğini tamamen meşgul etti: oyun işlemciyi bekledi.`,
+      renderThreadAverage: (average) =>
+        `Oyunun işleme iş parçacığının ortalama işlemci çekirdeği kullanımı: ${average}.`,
+      renderProcessorOrGraphics: (share) =>
+        `Kontrol süresinin ${share} kadarında oyunun işleme iş parçacığı bir işlemci çekirdeğini tamamen meşgul etti. Bu bilgisayar ekran kartının ne kadar meşgul olduğunu bildirmiyor ve meşgul bir ekran kartı, işlemci tarafından bakıldığında aynı görünür.`,
+      frameRate: (average, lowest) =>
+        `Ortalama kare hızı ${average} FPS oldu; en yavaş 2 saniyede kare hızı ${lowest} FPS idi.`,
     },
     fixLevel: {
       low: 'Düşük grafik seviyesi görüş mesafesini 6 chunk değerine indirir ve bulutları, gölgeleri ve yumuşak ışıklandırmayı kapatır; böylece her karede daha az iş kalır.',
@@ -1005,6 +1096,56 @@ export const tr: Translation = {
     earlier: 'Önceki kontroller',
     show: 'Göster',
     back: 'Geri',
+    view: 'Göster',
+    views: { sessions: 'Oyun oturumları', check: 'Performans kontrolü' },
+    sessions: {
+      failed: 'Oyun oturumları okunamadı.',
+      title: 'Son oturumlar',
+      note: 'Kare değerleri yalnızca bir dünyada, oyun penceresi odaktayken ve hiçbir menü açık değilken geçen süreyi sayar. Bellek, Java heap değeridir.',
+      empty:
+        'Henüz kaydedilmiş oyun oturumu yok. Paketin CosmioCraft modu her oturumu oyunun açılışından kapanışına kadar kaydeder.',
+      columns: {
+        session: 'Oturum',
+        fps: 'Ortalama FPS',
+        low: '%1 düşük FPS',
+        slowest: 'En yavaş kare',
+        memory: 'En yüksek bellek',
+        join: 'Katılma süresi',
+        tick: 'Sunucu birim zaman süresi',
+      },
+      length: (hours, minutes) =>
+        hours === 0
+          ? minutes === 0
+            ? '1 dakikadan kısa'
+            : `${minutes} dk`
+          : `${hours} sa ${minutes} dk`,
+      running: 'Şu anda çalışıyor',
+      // The place starts the sentence ("Yüklenirken durdu"), so its first letter is capitalized.
+      stopped: (place) => `${place.charAt(0).toLocaleUpperCase('tr')}${place.slice(1)} durdu`,
+      stoppedUnknown: 'Normal şekilde kapanmadı',
+      ms: (ms) => `${ms} ms`,
+      seconds: (seconds) => `${seconds} sn`,
+      gbOf: (used, max) => `${used}/${max} GB`,
+      none: 'veri yok',
+    },
+    live: {
+      waiting: 'Oyunun değerleri, oyun yüklenmeyi bitirince gelmeye başlar.',
+      withoutMod: 'Çalışan oyun değer göndermiyor: paketin CosmioCraft modu olmadan çalışıyor.',
+      slowest: (fps, ms) => `${fps} FPS, en yavaş kare ${ms} ms`,
+      ago: (time, value) => `${time} önce: ${value}`,
+      noFrames: 'Sayılan kare yok',
+      gameMemory: 'Oyun belleği',
+      renderThread: 'İşleme iş parçacığı',
+      ofCore: (percent) => `bir çekirdeğin ${percent} kadarı`,
+      processor: 'İşlemci',
+      ofAll: (percent) => `tüm çekirdeklerin ${percent} kadarı`,
+      serverTick: 'Sunucu birim zaman süresi',
+      notCounted: {
+        'not-focused': 'Oyun penceresi arka plandayken kareler sayılmaz.',
+        'screen-open': 'Bir menü ya da ekran açıkken kareler sayılmaz.',
+        'no-world': 'Kareler yalnızca bir dünyadayken sayılır.',
+      },
+    },
   },
 
   server: {
@@ -1030,5 +1171,19 @@ export const tr: Translation = {
     maintenance: 'Bakımda. Bakım bitene kadar katılmak mümkün olmayabilir.',
     restart: (when) => `Planlanan yeniden başlatma: ${when}`,
     day: (day) => `Dünyada ${day}. gün`,
+    voice: {
+      checking: 'Sesli sohbet: kontrol ediliyor',
+      failed: 'Sesli sohbet: ayarlar okunamadı.',
+      notInstalled: 'Sesli sohbet: Simple Voice Chat yüklü değil.',
+      disabled: 'Sesli sohbet: kendi ayarlarında kapatılmış.',
+      connected: 'Sesli sohbet: son oyun oturumunda bağlandı.',
+      noAnswer: 'Sesli sohbet: son oyun oturumunda sunucudan yanıt gelmedi.',
+      noAnswerHint:
+        'Bu genellikle sunucunun UDP ses bağlantı noktasının kapalı olduğu anlamına gelir. Bu bağlantı noktasını yalnızca sunucu yöneticisi açabilir.',
+      notTried: 'Sesli sohbet: son oyun oturumunda bağlantı kurulmadı.',
+      pushToTalk: (key) => `Bas-konuş: ${key}`,
+      noKey: 'Bas-konuş: atanmış tuş yok',
+      voiceActivated: 'Sesle etkinleşir',
+    },
   },
 };

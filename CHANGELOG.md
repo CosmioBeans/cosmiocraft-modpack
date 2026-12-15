@@ -7,6 +7,19 @@ updated mod versions.
 
 ## [Unreleased]
 
+### For players
+
+- The texts that were in English and Spanish only are in the other ten languages too: German, French, Italian,
+  Polish, Brazilian Portuguese, Turkish, Russian, Simplified Chinese, Japanese and Korean. That covers the quest book
+  (about 290 texts in each), the app, the crash advice, the key layout's names, lines and notes, and both CosmioCraft
+  mods. The server dashboard's newer texts are still in English and Spanish only.
+- Zoom (Ok Zoomer, an optional extra) is on C, Ok Zoomer's own key. The weapon abilities (Cataclysm, Simply Swords)
+  and a gun's fire mode, which shared C, are on the mouse's back side button (Mouse 4), beside a gun's melee strike
+  on the front one; with Alt, Simply Swords' off-hand ability and a gun's attachments. A key a player changed stays
+  as it is.
+- The trash slot's show and hide key is Ctrl+T in inventory screens. On T alone, a press in the inventory hid the
+  slot, which then looked missing. A slot hidden that way comes back with Ctrl+T.
+
 ### For servers
 
 - Two updates that find the same stale lock at once (left by a killed update) no longer both take it over: one at a

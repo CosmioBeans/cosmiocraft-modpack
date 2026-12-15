@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Every text is in all twelve languages. Before, the texts added in English and Spanish only (the commands' answers
+  and help, the countdown and the address alert) showed in English in the other ten.
+
 ## 0.2.0
 
 - `/cosmiocraft` commands for operators (permission level 3): `status`, `restart` (with `in <time>`, `at <HH:MM>`

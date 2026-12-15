@@ -22,7 +22,7 @@ needs = "gun_smith_table"
 mods = ["daffasarsenal"]
 text = [
   "A first gun from the Gun Smith Table. A Glock 17 takes sixteen iron ingots; bigger guns also want logs, lapis or other materials.",
-  "The left button fires, the right button aims, R reloads and C switches the fire mode. A gun needs its own ammo in the inventory to reload.",
+  "The left button fires, the right button aims, R reloads and Mouse 4 (the back side button) switches the fire mode. A gun needs its own ammo in the inventory to reload.",
 ]
 advancement = "tacz:craft_first_gun"
 give = ["minecraft:glass*8", "minecraft:iron_ingot*4"]

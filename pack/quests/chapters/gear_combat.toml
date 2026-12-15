@@ -57,7 +57,7 @@ title = "A weapon with a name"
 needs = "swing"
 text = [
   "Unique weapons (gold names) hide in dungeon and structure chests, each with its own ability.",
-  "C uses a weapon's ability. The Collections chapter tracks every one found.",
+  "Mouse 4, the back side button, uses a weapon's ability. The Collections chapter tracks every one found.",
 ]
 advancement = "simplyswords:simplyswords"
 loot = "minecraft:chests/simple_dungeon"

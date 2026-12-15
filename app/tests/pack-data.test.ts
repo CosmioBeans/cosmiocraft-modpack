@@ -520,7 +520,7 @@ describe('the pack data', () => {
     expect(problemOf(() => readKeybinds(keys({}, { shared_keys: [1] })))).toBe('bad-data');
   });
 
-  it("gives older releases, which lack the clash rules, the rules of today's layout", () => {
+  it('gives older releases, which lack the clash rules, the rules their layout had', () => {
     const today = readKeybinds(packTexts()['keybinds.json']);
     const older = readKeybinds(
       JSON.stringify({
@@ -529,7 +529,14 @@ describe('the pack data', () => {
       }),
     );
     expect(older.notClashes).toBe(today.notClashes);
-    expect(older.sharedKeys).toEqual(today.sharedKeys);
+    // C was the weapon abilities' shared key then; today it is mouse 4, and C is Ok Zoomer's.
+    expect(older.sharedKeys).toEqual(
+      [
+        ...today.sharedKeys.filter((k) => !k.startsWith('key.mouse.4')),
+        'key.keyboard.c',
+        'key.keyboard.c:ALT',
+      ].sort(),
+    );
   });
 });
 

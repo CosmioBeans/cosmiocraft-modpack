@@ -28,9 +28,9 @@ title = "欢迎来到 CosmioCraft"
 subtitle = "先读这一篇"
 text = [
   "本书介绍整个整合包：每个模组都有一个章节或几个任务。",
-  "按 Alt+J，或点击物品栏里的任务书按钮即可打开。",
+  "Alt+J 可以打开本书，物品栏里的任务书按钮也可以。",
   "",
-  "做到任务要求的事，任务就会自动完成。然后领取奖励。",
+  "做完任务要求的事，任务就会自动完成。然后点击每个奖励即可领取。",
   "进度在队伍内共享，奖励则由每位玩家各自领取。",
   "“总有事可做”下的章节会一次又一次地重新开放。",
 ]
@@ -73,13 +73,16 @@ title = "打个招呼"
 text = [
   "近距离语音聊天：按住 Z 说话，V 打开语音菜单，N 静音麦克风。",
   "轻按 X 可为朋友标记一个位置；按住 X 打开标记轮盘。",
+  "在聊天中，:smile: 这样的代码会变成表情符号，聊天栏末端的按钮会列出全部表情符号。",
+  "发送一条聊天消息，或在语音聊天中说几句话，即可完成此任务。",
 ]
 
 [quest.welcome.emotes]
 title = "挥手致意"
 text = [
   "Emotecraft 的表情轮盘能播放周围所有人都看得到的表情动作。它的按键在“选项 > 按键控制”里。",
-  "Quark 在聊天界面的一个按钮后面还藏着几个表情动作。",
+  "与另一名玩家相距 16 格以内时播放一个 Emotecraft 表情动作，任务即自动完成。",
+  "Quark 的表情动作在聊天界面的一个按钮后面，属于额外内容，不计入此任务。",
 ]
 
 [quest.welcome.carry]
@@ -100,7 +103,7 @@ text = [
 [quest.welcome.veinmine]
 title = "连锁采矿"
 text = [
-  "给镐附上连锁采矿魔咒：可从附魔台、图书管理员或战利品中获得。",
+  "连锁采矿魔咒附在镐上，可从附魔台、图书管理员或战利品中获得。",
   "之后挖掉一块矿石，整条矿脉都会一起被挖掉。",
 ]
 
@@ -159,6 +162,28 @@ text = "附魔台需要书、钻石和黑曜石。周围摆上书架，能得到
 title = "钻石护体"
 text = "任意一件钻石盔甲。面对外面的世界，已经准备就绪。"
 loot_title = "铁匠的箱子"
+
+[quest.stone_age.iron_furnace]
+title = "更快的熔炉"
+text = [
+  "八个铁锭围住一个熔炉，即可合成 Iron Furnace，冶炼得更快。",
+  "铁、金、钻石、绿宝石，然后是黑曜石或水晶，最后是下界合金：每一级都比上一级更快。升级套件可以把已放置的熔炉升到下一级。",
+]
+
+[quest.stone_age.furnace_augments]
+title = "Augment"
+text = [
+  "Augment 放在熔炉的 Augment 槽里。Speed 让烹炼时间减半，燃料消耗翻倍；Fuel Efficiency 让燃料提供的热量翻倍，烹炼慢 25%。",
+  "Blasting 和 Smoking 会让熔炉只能处理高炉或烟熏炉的配方。",
+]
+
+[quest.stone_age.diamond_furnace]
+title = "Diamond Furnace"
+text = "用 Golden Furnace、钻石和玻璃合成。"
+
+[quest.stone_age.netherite_furnace]
+title = "Netherite Furnace"
+text = "最快的熔炉：由 Obsidian Furnace、下界合金锭、岩浆膏和灵魂火底座制成。"
 
 [chapter.farming_food]
 title = "农业与食物"
@@ -363,6 +388,7 @@ text = "在合成方格中升级背包：更多槽位，更多升级槽。"
 
 [quest.storage_travel.gold_backpack]
 title = "金制背包"
+loot_title = "小补给袋"
 
 [quest.storage_travel.diamond_backpack]
 title = "钻石背包"
@@ -478,6 +504,7 @@ text = [
 
 [quest.gear_combat.diamond_weapon]
 title = "重击手"
+loot_title = "小补给袋"
 
 [quest.gear_combat.netherite_weapon]
 title = "下界合金之刃"
@@ -491,7 +518,7 @@ text = "符文石板能在锻造台上为武器附上一种随机的魔法能力
 title = "有名字的武器"
 text = [
   "独特武器（金色名称）藏在地牢和结构的箱子里，每把都有自己的能力。",
-  "按 C 使用武器能力。“收藏”章节会记录找到的每一把。",
+  "按鼠标按键 4（后侧键）使用武器能力。“收藏”章节会记录找到的每一把。",
 ]
 loot_title = "一个地牢箱子的战利品"
 
@@ -524,6 +551,7 @@ text = "盔甲纹饰锻造模板来自世界各地的结构。"
 [quest.gear_combat.totem]
 title = "超越生死"
 text = "唤魔者会掉落不死图腾。手持一个，就能抵挡一次死亡。"
+loot_title = "小补给袋"
 
 [quest.gear_combat.trident]
 title = "抖包袱"
@@ -532,6 +560,7 @@ text = "溺尸有时会拿着三叉戟。"
 [quest.gear_combat.monsters_hunted]
 title = "资深怪物猎人"
 text = "击杀每一种原版敌对怪物各一只。"
+loot_title = "宝藏袋"
 
 [chapter.decoration]
 title = "家具与装饰"
@@ -770,6 +799,7 @@ text = [
 [quest.kitchen.bnc_chef]
 title = "千古名厨"
 text = "吃遍 Brewin' and Chewin' 的每道菜肴：果酱、发酵食品、奶酪菜品、披萨和奶酪火锅。"
+loot_title = "大补给袋"
 
 [quest.kitchen.bnc_drinks]
 title = "贪杯"
@@ -799,6 +829,7 @@ text = [
   "一个甜椒、稻米和一份馅料（肉、鱼、鸡蛋或蔬菜）能煮成填馅甜椒。",
   "绿、黄、红三色填馅甜椒放进碗里就是一份甜椒拼盘；淡色和暗色的也各有自己的拼盘。",
 ]
+loot_title = "大补给袋"
 
 [quest.kitchen.mnd_hoglin]
 title = "疣猪兽腰肉"
@@ -829,6 +860,7 @@ text = [
   "生填馅疣猪兽：一张疣猪兽皮、两块疣猪兽腰肉、四个火腿、一个绯红菌菌落和一个诡异菌菌落。",
   "再在厨锅里加一份辛辣调料（爆弹椒、Pepper Powder 或烈焰粉）、一个绯红菌和两份下界沙拉烹饪，就成了一份供全队享用的盛宴。",
 ]
+loot_title = "大补给袋"
 
 [quest.kitchen.ed_knife]
 title = "末地之刀"
@@ -865,6 +897,7 @@ text = [
   "黑曜石、四个末地水晶和一颗龙齿能合成一个无法孵化的龙蛋。在砧板上用下界之星切开，可得到龙蛋液和一个龙蛋壳。",
   "龙肉炖和龙蛋羹在锅里做好后，盛在龙蛋壳里上桌。",
 ]
+loot_title = "大补给袋"
 
 [chapter.arts_music]
 title = "艺术与音乐"
@@ -1103,6 +1136,7 @@ text = [
   "两条指令循环执行时，一列列车就能运送所有人的邮件。",
 ]
 check = "基地之间已有邮政列车运行"
+loot_title = "大补给袋"
 
 [quest.neighbors.shop]
 title = "开门营业"
@@ -1111,6 +1145,7 @@ text = [
   "对店长使用桌布（羊毛和安山合金制成），桌布就会成为一项交易。放置后，桌布会展示商品，侧面的栏位用来设置价格。",
   "买下的商品会装在包裹里离开商店的打包机，再由传送带或货物蛙港送到柜台。在店长界面中锁定网络后，其他玩家就只能使用采购清单。",
 ]
+loot_title = "大补给袋"
 
 [quest.neighbors.buying]
 title = "以物付款"
@@ -1134,6 +1169,7 @@ text = [
   "每个基地放一个仓储发报机，绑定到仓库的其中一个仓储链接站，即可以本基地的货物蛙港或邮箱为地址，从共享库存中下单。网络保持开放，以便所有人都能下单。",
 ]
 check = "各基地已从同一个仓库下单"
+loot_title = "大补给袋"
 
 [chapter.biomes]
 title = "生物群系"
@@ -1208,6 +1244,7 @@ text = "到访每一个原版主世界生物群系。"
 [quest.biomes.globetrotter]
 title = "群系大观"
 text = "到访每一个 Biomes O' Plenty 生物群系，下界和末地的也包括在内。"
+loot_title = "宝藏袋"
 
 [chapter.structures]
 title = "结构"
@@ -1328,6 +1365,7 @@ loot_title = "府邸的秘密"
 
 [quest.structures.all_illager]
 title = "灾厄猎人"
+text = "找到 Dungeons and Taverns 中的每一种灾厄村民和女巫结构；原版的沼泽小屋由 YUNG's 的女巫小屋代替。"
 
 [quest.structures.trail_ruins]
 title = "古迹废墟"
@@ -1353,6 +1391,7 @@ text = [
 
 [quest.structures.loot_25]
 title = "寻宝人"
+loot_title = "小补给袋"
 
 [quest.structures.loot_100]
 title = "宝藏囤积者"
@@ -1423,6 +1462,7 @@ text = "When Dungeons Arise 的一些堡垒高高漂浮在天空中。"
 
 [quest.dungeons.keep_kayra]
 title = "创世神殿"
+loot_title = "补给袋"
 
 [quest.dungeons.shiraz_palace]
 title = "繁花之宫"
@@ -1446,6 +1486,7 @@ title = "孤城"
 [quest.dungeons.shrine]
 title = "战斗神龛"
 text = "神龛是分为五个阶段的战斗，一阶比一阶难。"
+loot_title = "小补给袋"
 
 [quest.dungeons.spider_boss]
 title = "大蜘蛛"
@@ -1546,6 +1587,7 @@ text = "怒目怪生活在繁茂洞穴中，会指出黑暗的地方。用发光
 [quest.wildlife.rascal]
 title = "捉迷藏"
 text = "淘气鬼躲在废弃矿井里，想要玩耍。找到它三次。"
+loot_title = "小补给袋"
 
 [quest.wildlife.crab_claw]
 title = "长臂"
@@ -1579,6 +1621,31 @@ text = "从掠夺者前哨站或林地府邸中解救一只悦灵，并给它一
 [quest.wildlife.breed_all]
 title = "成双成对"
 text = "繁殖每一种原版动物。"
+loot_title = "大补给袋"
+
+[quest.wildlife.pearl]
+title = "采珠人"
+text = "珍珠蚌来自钓鱼、溺尸和沉船的箱子。水獭会撬开珍珠蚌，有些里面藏着珍珠。"
+
+[quest.wildlife.pearl_necklace]
+title = "珍珠项链"
+text = "四颗珍珠可以合成项链：游泳更快，溺尸和守卫者也更晚才会察觉佩戴者。每多加一颗珍珠可提升一级，最高三级。"
+
+[quest.wildlife.silk]
+title = "Silk"
+text = "Silk Cocoon 挂在一些森林和繁茂洞穴里。用剪刀剪下即可获得 Silk。"
+
+[quest.wildlife.grappling_hook]
+title = "Grappling Hook"
+text = "Silk 和一个铁锭可以合成 Grappling Hook。"
+
+[quest.wildlife.koi]
+title = "锦鲤"
+text = "用水桶捉到的一条锦鲤。"
+
+[quest.wildlife.sea_bunny]
+title = "海兔"
+text = "用水桶捉到的一只海兔。它的黏液可以装瓶。"
 
 [chapter.nether]
 title = "下界"
@@ -1665,6 +1732,7 @@ text = "Biomes O' Plenty 也加入了新的下界生物群系，比如内脏堆�
 [quest.nether.explore_nether]
 title = "热门景点"
 text = "到访每一个原版下界生物群系。"
+loot_title = "补给袋"
 
 [quest.nether.summon_wither]
 title = "凋零山庄"
@@ -1696,8 +1764,8 @@ text = "用末影之眼填满要塞传送门房间里的传送门框架。"
 [quest.the_end.enter]
 title = "结束了？"
 text = [
-  "走进传送门。YUNG's Better End Island 重建了末影龙的岛屿，连同那些高塔。",
-  "带上方块、一把弓和缓降药水。",
+  "穿过传送门：YUNG's Better End Island 重建了末影龙的岛屿，包括那些高塔。",
+  "值得带上方块、一把弓和缓降药水。",
 ]
 
 [quest.the_end.dragon]
@@ -1929,6 +1997,7 @@ title = "回响碎片"
 [quest.otherside.warden]
 title = "监守者"
 text = "一起挑战它，并带上大量的箭。它会掉落深渊之心。"
+loot_title = "宝藏袋"
 
 [quest.otherside.heart]
 title = "深渊之心"
@@ -1979,6 +2048,11 @@ title = "铿锵法杖"
 [quest.otherside.warden_armor]
 title = "监守者盔甲"
 text = "监守者盔甲，用监守者升级锻造模板从下界合金装备升级而来。"
+loot_title = "宝藏袋"
+
+[quest.otherside.warden_portrait]
+title = "监守者肖像"
+text = "在幽冥中拍下的一张监守者照片，监守者要在画面中。离得很远也没关系。"
 
 [quest.otherside.soul_elytra]
 title = "灵魂鞘翅"
@@ -1990,6 +2064,214 @@ title = "奇怪的渔获"
 [quest.otherside.soundproof]
 title = "隔音"
 text = "隔音玻璃能阻挡声音和振动穿过。"
+
+[chapter.undergarden]
+title = "深暗之园"
+subtitle = "世界之下的黑暗之地，经由石砖传送门前往"
+
+[quest.undergarden.catalyst]
+title = "催化石"
+text = "四个铜锭、四块石头和一颗末影珍珠。它能点燃用石砖或深板岩砖搭成的传送门框架，搭法和下界传送门一样。"
+
+[quest.undergarden.enter]
+title = "被遗忘的土地"
+text = [
+  "主世界之下有一片没有太阳的土地：烟梗森林、摇蜿森林、蘑菇塘沼和寒霜之地。",
+  "腐衰生物在黑暗中捕猎。火把在这里大有用处。",
+]
+loot_title = "矿工的剩余物资"
+
+[quest.undergarden.ores]
+title = "深层采掘"
+text = "扼塞是深园的铁。霜钢藏在寒霜生物群系的寒栗石中，霜钢武器会让被击中的目标减速。"
+
+[quest.undergarden.cloggrum_armor]
+title = "扼塞盔甲"
+text = "扼塞靴子还能让穿戴者不被蚙蜒黏浆减速。"
+
+[quest.undergarden.ore_blocks]
+title = "典藏系列"
+text = "深园每种金属和水晶的块各一个：扼塞块、霜钢块、御腐块、贵豪块、Block of Rogdorium 和遗忆块。"
+
+[quest.undergarden.underbeans]
+title = "深暗豆"
+text = "深暗豆灌木在野外生长。烤过的深暗豆是一顿不错的饭。"
+
+[quest.undergarden.gloomgourd]
+title = "黯瓜"
+text = "深园的南瓜：可以种植、雕刻，或者烤成派。"
+
+[quest.undergarden.gwibling]
+title = "奇怪的鱼"
+text = "用桶捉到的一条微深鱼。"
+
+[quest.undergarden.stoneborn]
+title = "跨维度事务"
+text = "石生体在森林和遗忆之地中游荡，会和旅行者交易。"
+
+[quest.undergarden.slingshot]
+title = "渊邃弹弓"
+text = "渊邃卵石是它的弹药，不过蚙蜒黏浆球、油绿蚧和腐坏的疱莓也能发射。"
+
+[quest.undergarden.rotling]
+title = "腐衰生物"
+text = "腐衰微体、腐衰行者、Rotbelcher 和腐衰凶兽：出门要带光源的原因。"
+
+[quest.undergarden.shard_torch]
+title = "破片火把"
+text = "会伤害附近所有腐衰生物的火把。"
+
+[quest.undergarden.rotbane]
+title = "腐衰杀手"
+text = "击杀每一种腐衰生物。御腐武器对它们造成的伤害提高一半。"
+
+[quest.undergarden.infection]
+title = "Utheric Infection"
+text = [
+  "Utherium Growth 会传播 Utheric Infection，感染过多会致命。",
+  "吃下 Rogdorium，或获得 Purity 效果，都能降低感染。",
+]
+loot_title = "小补给袋"
+
+[quest.undergarden.catacombs]
+title = "遗忆府第"
+text = "下僻巢穴由 Forgotten 和它们的守卫占据。其中的箱子里可能有遗忆工具的锻造模板。"
+
+[quest.undergarden.battleaxe]
+title = "从冰冷的手中夺来"
+text = "一把扼塞战斧，取自携带它的 Forgotten。"
+
+[quest.undergarden.guardian]
+title = "遗忆守卫"
+text = "它在下僻巢穴的隧道中守望，会掉落遗忆粒。"
+loot_title = "下僻巢穴战利品"
+
+[quest.undergarden.forgotten_ingot]
+title = "遗忆锭"
+text = "九个遗忆粒可以合成一个遗忆锭。配合锻造模板，它能把扼塞工具和武器升级为遗忆工具和武器：挖掘深园方块更快，还能破坏 Dreadrock。"
+
+[quest.undergarden.forgotten_tools]
+title = "遗忆军备"
+text = "全部六件遗忆工具和武器。"
+
+[quest.undergarden.minion]
+title = "自己的哨兵"
+text = "雕刻过的黯瓜放在遗忆块上，就会造出一个遗忆仆从，充当哨兵。"
+
+[quest.undergarden.depths]
+title = "深入渊底"
+text = "深园底部的 Dreadrock 地层只有遗忆工具才能破开。其下方就是 Depths。"
+loot_title = "下僻巢穴战利品"
+
+[quest.undergarden.infuser]
+title = "Infuser"
+text = "Dreadrock、Rogdorium 和一个 Utheric Cluster。以 Rogdorium 或御腐作燃料，它能把 Utheric Cluster 净化成御腐水晶，并为盔甲注能。"
+loot_title = "小补给袋"
+
+[quest.undergarden.denizen_camp]
+title = "结识当地人"
+text = "Denizen 在 Depths 中围着篝火扎营。破坏篝火会让整个营地变得敌对。"
+
+[quest.undergarden.mask]
+title = "自己人"
+text = "从 Denizen 那里得到的 Mysterious Mask。"
+
+[quest.undergarden.explore]
+title = "地下制图者"
+text = "深园的每一个生物群系，从远古之海到 Infected Depths。"
+
+[chapter.bumblezone]
+title = "蜜蜂领域"
+subtitle = "巨大蜂巢内部的一个维度"
+
+[quest.bumblezone.enter]
+title = "进入蜂巢"
+text = [
+  "向蜂巢或蜂箱投掷末影珍珠，就会落入蜜蜂领域，一个由蜜脾和蜜蜂构成的维度。",
+  "跌出它的底部或飞出它的顶部即可离开，不会受伤。",
+]
+
+[quest.bumblezone.leave]
+title = "俯冲出口"
+text = "从底部或顶部离开蜜蜂领域。"
+
+[quest.bumblezone.bed]
+title = "更甜蜜的梦"
+text = "在蜜蜂领域中，床会把重生点设在那里，而且不会爆炸。"
+
+[quest.bumblezone.protection]
+title = "赢得青睐"
+text = [
+  "从蜂巢中取走蜂蜜或攻击蜜蜂会招来蜂群之怒：附近所有蜜蜂都会发起攻击。",
+  "用蜂蜜或糖水喂蜜蜂或蜜脾幼虫块，则会获得蜂群之护，蜜蜂会保护它们的朋友。",
+]
+
+[quest.bumblezone.honey_permission]
+title = "只有友谊"
+text = "有蜂群之护时，从满多孔蜜脾块中取蜂蜜不会激怒任何蜜蜂。"
+
+[quest.bumblezone.honey_bucket]
+title = "一桶蜂蜜"
+
+[quest.bumblezone.honey_slime]
+title = "蜂蜜活了"
+text = "蜂蜜史莱姆：浸满蜂蜜的史莱姆。它的蜂蜜可以收集。"
+
+[quest.bumblezone.beehemoth]
+title = "巨蜂"
+text = "用蜂蜜桶驯服并装上鞍后，巨蜂就是一种会飞的坐骑。"
+
+[quest.bumblezone.honey_compass]
+title = "蜜蜂指南针"
+text = "一个指南针、一桶蜂蜜、蜂蜜结晶碎片和一个花粉球。在蜜蜂领域的空中使用时，它会指向一座巢室迷宫。"
+
+[quest.bumblezone.cell_maze]
+title = "迷失在巢室中"
+text = "由蜜脾巢室构成的迷宫。没有蜂群之护时，里面的蜜蜂并不友好。"
+
+[quest.bumblezone.throne_compass]
+title = "去见女王"
+text = "蜂巢结构中的蜂蜜茧有时装着一个指向蜂后王座尖柱的指南针。"
+
+[quest.bumblezone.queen]
+title = "蜂后"
+text = [
+  "蜂后会和带来她喜欢之物的人交易。她不时会点名要某样东西，并给出额外奖励。",
+  "与她的第一次交易会开启“女王的愿望”，这是一长串进度。",
+]
+loot_title = "大补给袋"
+
+[quest.bumblezone.royal_jelly]
+title = "蜂王浆"
+text = "一瓶蜂王浆，来自“女王的愿望”进度。"
+
+[quest.bumblezone.stinger_spear]
+title = "螫针矛"
+text = "矛尖装着蜂刺的长矛，可在蜂巢的结构中找到。它可以投掷。"
+loot_title = "小补给袋"
+
+[quest.bumblezone.bee_armor]
+title = "蜜蜂战士"
+text = "蜜蜂盔甲（每件都有自己的能力），以及蜜蜂最好的武器。它们都能在蜂巢的结构中找到。"
+
+[quest.bumblezone.shield]
+title = "蜂蜜结晶盾牌"
+text = "由蜂蜜结晶制成的盾牌，可以合成，也可以找到。在铁砧上修复会让它变得更坚固。"
+
+[quest.bumblezone.essence]
+title = "蜜蜂精华"
+text = [
+  "完成“女王的愿望”的全部进度后，蜂后会交出蜜蜂精华。",
+  "有了它，永恒圣所就会开放：六场试炼，每场都有自己的精华。",
+]
+
+[quest.bumblezone.sanctum]
+title = "古老的起源"
+text = "带着蜜蜂精华进入的一座永恒圣所。"
+
+[quest.bumblezone.explore]
+title = "蜜蜂地理学"
+text = "蜜蜂领域的每一个生物群系。"
 
 [chapter.space]
 title = "太空"
@@ -2087,6 +2369,7 @@ text = [
   "用强力胶把火箭控制台、Rocket Thruster 和燃料储罐粘在火箭上，在火箭核心处组装火箭，再从 Space Atlas 中选择目的地。",
   "船体上的金属方块能提供热防护。",
 ]
+loot_title = "大补给袋"
 
 [quest.space.orbit]
 title = "地球轨道"
@@ -2125,6 +2408,7 @@ text = "钛、粗火星铁和火山灰，在加热的工作盆中压缩而成。
 [quest.space.martian_base]
 title = "火星基地"
 text = "火星上废弃的基地里仍存有补给，还有种子。"
+loot_title = "小补给袋"
 
 [quest.space.strawberry]
 title = "火星草莓"
@@ -2157,6 +2441,7 @@ text = "前往水星需要 Space Atlas 中的 Science 达到 6。白天酷热，
 [quest.space.tungsten]
 title = "钨"
 text = "钨矿石只出现在水星上。"
+loot_title = "小补给袋"
 
 [quest.space.luna_chamber]
 title = "Luna Chamber"
@@ -2173,6 +2458,38 @@ text = [
   "Martian Compass 由火星钢围绕导航计算机合成，用来搜寻火星。",
 ]
 loot_title = "Martian Chamber 奖励"
+
+[quest.space.luna_vault]
+title = "Luna Chamber 宝库"
+text = "Luna Chamber 中的宝库用试炼钥匙开启，和地球上试炼密室里的一样。"
+
+[quest.space.mercury_night]
+title = "水星夜班"
+text = "日落后的水星一片冰冻。温度调节器让宇航服在整个夜里都保持可生存的温度。"
+
+[quest.space.grand_tour]
+title = "壮游"
+text = "在 Space Atlas 上的每个世界着陆：月球、火星、金星和水星。"
+loot_title = "宝藏袋"
+
+[quest.space.orbital_survey]
+title = "轨道勘测"
+text = "在每条轨道上各拍一张照片：地球、火星、金星和水星。"
+
+[quest.space.base_records]
+title = "基地档案"
+text = "在废弃的月球基地内拍下的一张照片，存档备查。"
+
+[quest.space.meals]
+title = "地外餐食"
+text = [
+  "在月球、火星、金星和水星上各吃一道 Delight 模组的餐食。",
+  "计入的餐食是 Delight 模组的完整菜肴：炖菜、汤、意面、米饭、烤肉之类。",
+]
+
+[quest.space.mars_tree]
+title = "火星之树"
+text = "一株 Biomes O' Plenty 树苗在火星上长成的树。有人站上它的树叶后，任务即自动完成。"
 
 [chapter.create]
 title = "Create"
@@ -2292,6 +2609,7 @@ title = "列车轨道"
 [quest.create.train]
 title = "全体上车"
 text = "组装一列列车：转向架、列车驾驶台和列车站点。"
+loot_title = "大补给袋"
 
 [quest.create.signals]
 title = "列车信号"
@@ -2447,6 +2765,20 @@ text = "由一个铜锭和一个分液池制成。放在流体储罐上后，右
 [quest.create.bulk_freezing]
 title = "批量冷冻"
 text = "鼓风机吹过细雪时会冷冻物品：冰变成浮冰，浮冰变成蓝冰，岩浆膏变成黏液球，烈焰棒变成旋风棒。"
+
+[quest.create.chunk_loader]
+title = "区块加载器"
+text = [
+  "对恶魂使用空的安山区块加载器即可捕获它。由传动杆以足够快的转速带动时，区块加载器会让自身所在的区块保持加载。",
+  "旋转停止后，区块会在短暂延迟后卸载。红石比较器可以读出它是否在工作。",
+]
+
+[quest.create.brass_chunk_loader]
+title = "黄铜区块加载器"
+text = [
+  "在动力合成器中制作。它的控制面板可以设置范围：1×1、3×3 或 5×5 个区块，范围越大，需要的转速越高。",
+  "在列车或其他动态结构上，它无需旋转动力即可加载周围 3×3 的区块。放在列车站旁边时，列车停靠期间它会加载该区域。",
+]
 
 [chapter.quark]
 title = "Quark"
@@ -2665,6 +2997,7 @@ text = "地下深处有一间密封的房间，里面放着一套盔甲。那套
 [quest.mowzies_mobs.wroughtnaut]
 title = "钢铁守护者"
 text = "躲开它的斧子，趁斧子卡住时攻击它的背部。"
+loot_title = "大补给袋"
 
 [quest.mowzies_mobs.wrought_axe]
 title = "千锻巨斧"
@@ -2692,6 +3025,7 @@ text = "霜冻巨兽睡在雪地里，身旁放着一颗结晶。在不惊醒它
 [quest.mowzies_mobs.frostmaw]
 title = "霜冻巨兽"
 text = "一头巨大的冰猿。保持移动，避开它的吐息。"
+loot_title = "大补给袋"
 
 [quest.mowzies_mobs.naga]
 title = "飞蛇"
@@ -2760,6 +3094,7 @@ title = "炽燃遗魂"
 [quest.cataclysm.ignis]
 title = "焰魔"
 text = "一名燃烧的骑士。焰魔会掉落腾炎锭。"
+loot_title = "宝藏袋"
 
 [quest.cataclysm.ignitium]
 title = "腾炎"
@@ -2769,6 +3104,7 @@ title = "古代工厂"
 
 [quest.cataclysm.harbinger]
 title = "先驱者"
+loot_title = "宝藏袋"
 
 [quest.cataclysm.find_sunken_city]
 title = "沉沦之城"
@@ -2779,6 +3115,7 @@ title = "巨钳守卫"
 
 [quest.cataclysm.leviathan]
 title = "利维坦"
+loot_title = "宝藏袋"
 
 [quest.cataclysm.find_pyramid]
 title = "被诅咒的金字塔"
@@ -2810,6 +3147,229 @@ loot_title = "巢穴宝藏"
 title = "灾变幸存者"
 text = "所有 Cataclysm Boss 均已击败。这个世界上已经没有什么值得害怕的了。"
 loot_title = "冠军的奖励"
+
+[chapter.born_in_chaos]
+title = "Born in Chaos"
+subtitle = "新怪物出没的夜晚，以及它们携带的 Dark Metal"
+
+[quest.born_in_chaos.start]
+title = "Born in Chaos"
+text = [
+  "Born in Chaos 为主世界的夜晚加入了新怪物：Barrel Zombie、Decrepit Skeleton、Dread Hound、Bonescaller 等等。",
+  "其中一些是很少出现的 Boss。本章节逐一介绍它们，以及用它们的掉落物制作的 Dark Metal 装备。",
+]
+
+[quest.born_in_chaos.dark_metal]
+title = "Dark Metal"
+text = "Piece of Dark Metal 会从 Door Knight、Skeleton Thrasher、Zombie Bruiser 和 Bonescaller 身上掉落，也存在于 Born in Chaos 结构中的 Dark Metal Deposit 里。"
+
+[quest.born_in_chaos.dark_ingot]
+title = "黑暗锻造"
+text = "Dark Metal 在高炉中冶炼可得到 Dark Metal Ingot。九个 Dark Metal Nugget 也能合成一个。"
+
+[quest.born_in_chaos.dark_weapon]
+title = "黑暗铁匠"
+text = "任意一件 Dark Metal 武器。每件都有自己的特殊效果，在物品提示框中按 Shift 即可查看。"
+
+[quest.born_in_chaos.dark_armor]
+title = "混沌骑士"
+text = [
+  "Dark Metal 盔甲由下界合金盔甲在锻造台上用 Dark Metal Armor Plate 升级而来。",
+  "整套盔甲提供凋零抗性，并在生命值低时进入 Rampage 状态。",
+]
+loot_title = "大补给袋"
+
+[quest.born_in_chaos.warblade]
+title = "正合我身"
+text = "Dark Warblade 太重，没有力量效果时很难挥舞自如。"
+
+[quest.born_in_chaos.bonescaller]
+title = "初级召唤师"
+text = "Bonescaller 会召唤 Baby Skeleton 为它作战。最好先击倒它。"
+
+[quest.born_in_chaos.bonescaller_staff]
+title = "袖珍死灵术"
+text = "Bonescaller Staff 召唤的 Baby Skeleton 会为持有者作战。"
+
+[quest.born_in_chaos.supreme_bonescaller]
+title = "高级召唤师"
+text = "Supreme Bonescaller 远比其他 Bonescaller 稀有，而且有第二阶段。"
+loot_title = "大补给袋"
+
+[quest.born_in_chaos.hound_leader]
+title = "大块头"
+text = "Dread Hound 成群捕猎。它们的首领 Dire Hound Leader 更稀有，也更大。"
+
+[quest.born_in_chaos.mother_spider]
+title = "蜘蛛恐惧症的噩梦"
+text = "Spiders Mother 会把 Baby Spider 召唤到身边，还会喷吐蜘蛛网。"
+
+[quest.born_in_chaos.spider_bite]
+title = "蜘蛛军阀"
+
+[quest.born_in_chaos.clown]
+title = "人生原来是一场喜剧"
+text = "Zombie Clown 在夜间游荡，守在它们的大篷车附近。"
+
+[quest.born_in_chaos.demoman]
+title = "好爆破手"
+
+[quest.born_in_chaos.missioner]
+title = "黑暗造物主"
+loot_title = "小补给袋"
+
+[quest.born_in_chaos.exorcism]
+title = "驱魔"
+text = "Spirit of Chaos 会附身在其他怪物身上。击杀一只被附身的怪物。"
+
+[quest.born_in_chaos.lifestealer]
+title = "斗篷下的恐怖"
+text = "Lifestealer 的攻击会吸取生命，而且它会以真身再次出现。"
+loot_title = "大补给袋"
+
+[quest.born_in_chaos.dark_atrium]
+title = "受黑暗庇护"
+text = "Dark Atrium 提供一小时的 Dark Ward，它能让持有者免于一死。"
+
+[quest.born_in_chaos.nightmare_stalker]
+title = "与噩梦搏斗"
+loot_title = "大补给袋"
+
+[quest.born_in_chaos.nightmare_armor]
+title = "与黑暗合一"
+text = "一整套 Nightmare 盔甲，由 Dark Metal Ingot 和 Monster Skin 制成。Dread Hound 会掉落 Monster Skin。"
+
+[quest.born_in_chaos.dark_vortex]
+title = "黑暗之风"
+
+[quest.born_in_chaos.glutton_fish]
+title = "深渊的恐怖"
+text = "Glutton Fish 生活在深海中。它的胃可以剖开，取出里面的东西。"
+
+[quest.born_in_chaos.thornshell_crab]
+title = "垃圾回收者"
+text = "用腐肉或 Rotten Fish 喂一只 Thornshell Crab。它有时会还回一块 Spiny Shell。"
+
+[quest.born_in_chaos.spiny_armor]
+title = "甲壳战士"
+text = "整套 Spiny Shell 盔甲会伤害攻击穿戴者的一切。"
+
+[quest.born_in_chaos.transmuting_elixir]
+title = "嬗变学"
+text = "Transmuting Elixir 能把某些生物和方块变成别的东西。"
+
+[quest.born_in_chaos.sir_pumpkinhead]
+title = "南瓜爵士"
+text = "Sir Pumpkinhead 只在万圣节期间出现：10 月 25 日至 11 月 5 日。"
+
+[quest.born_in_chaos.lord_pumpkinhead]
+title = "最后一夜"
+loot_title = "大补给袋"
+
+[quest.born_in_chaos.krampus]
+title = "冒牌圣诞老人"
+text = "恶行（例如杀死幼年动物）会累积淘气值，累积够了就会招来 Krampus。Creepy Cookies With Milk 可以降低淘气值。"
+
+[chapter.guns]
+title = "枪械"
+subtitle = "Timeless and Classics Zero、它的三种工作台，以及 LR Tactical 的装备"
+
+[quest.guns.gun_smith_table]
+title = "枪械工作台"
+text = [
+  "三块原木、四个铁锭和一个铁块可以合成枪械工作台，所有枪械都出自这里。",
+  "它的标签页列出手枪、步枪、霰弹枪、狙击枪等，来自 Timeless and Classics Zero 和 Daffa's Arsenal，每把枪都标明所需材料。",
+]
+
+[quest.guns.first_gun]
+title = "战争之王"
+text = [
+  "在枪械工作台制作第一把枪。格洛克 17 手枪需要十六个铁锭；更大的枪还需要原木、青金石或其他材料。",
+  "左键开火，右键瞄准，R 换弹，鼠标按键 4（后侧键）切换开火模式。物品栏中要有枪械对应的弹药才能换弹。",
+]
+
+[quest.guns.ammo_box]
+title = "弹药储备"
+text = "木板围住一个铁锭可以合成弹药盒，可存放一种弹药。它也是弹药装配台的材料之一。"
+
+[quest.guns.ammo_table]
+title = "子弹是笨蛋"
+text = [
+  "两个铜锭、一个铁锭和一个弹药盒可以合成弹药装配台，各种弹药都在这里制作。",
+  "弹药主要用铜和火药制作：十个铜锭加两份火药可以做出五十发 9mm 手枪弹。",
+]
+
+[quest.guns.first_kill]
+title = "时代变了"
+text = "用枪击倒一只怪物。在这里子弹不会破坏或点燃方块，所以在基地附近交火也不会损坏建筑。"
+
+[quest.guns.ammo_storage]
+title = "更大的弹药储备"
+text = "弹药库由八个铁块制成，之后可升级为金和钻石弹药库，能在一个方块里存放大量弹药。"
+
+[quest.guns.attachment_table]
+title = "锦上添花"
+text = "玻璃、一支红石火把、铁锭和一个箱子可以合成配件工作台：瞄准镜、枪口、枪托、握把、激光和扩容弹匣。"
+
+[quest.guns.first_attachment]
+title = "枪匠"
+text = "手持枪械按 Alt+C 打开它的配件界面，可以在这里装上或卸下瞄准镜、握把等配件。"
+
+[quest.guns.full_kit]
+title = "猛攻"
+text = "一把六个配件槽全部装满的枪。"
+loot_title = "大补给袋"
+
+[quest.guns.target]
+title = "靶场时间"
+text = "铁锭、红石和木板可以合成人形标靶，用于练习和校准瞄准镜。装在矿车上的标靶会移动。"
+
+[quest.guns.long_shot]
+title = "校正参数"
+text = "从 128 格外命中一个标靶。瞄准镜和稳定的瞄准会有帮助。"
+
+[quest.guns.display]
+title = "军火展览"
+text = "用来展示枪械的挂板、枪械展示柜或石像。挂板可以染色。"
+
+[quest.guns.sniper]
+title = "真·狙击手的对决"
+text = "从 100 格以外击倒一只骷髅。"
+
+[quest.guns.enderman]
+title = "Dodge This"
+text = "末影人会躲开箭，但不一定躲得开子弹。"
+
+[quest.guns.gunship]
+title = "空中炮艇"
+text = "使用鞘翅滑翔时用枪击倒一只生物。"
+
+[quest.guns.tactical_table]
+title = "战术锻造台"
+text = [
+  "LR Tactical 自己的工作台（游戏中名为锻造台）：三块原木、一座高炉、一个铁块、一个木桶和两个铁锭。",
+  "它可以制作手雷、近战武器、医疗物品和闪光盾。",
+]
+
+[quest.guns.grenade]
+title = "拔掉保险销"
+text = [
+  "在战术锻造台制作一颗手雷。破片手雷需要铁、火药和下界石英；烟雾弹、闪光弹和燃烧瓶各有自己的配方。",
+  "左键投掷。在这里手雷不会破坏方块。",
+]
+
+[quest.guns.medkit]
+title = "战地医疗"
+text = "一件医疗物品：急救包、血包、止痛药或手术包。每种都以自己的方式治疗或清除效果，见物品提示框。"
+
+[quest.guns.melee]
+title = "近身格斗"
+text = "军用匕首、爪刀或棒球棍。每种都有两种攻击，分别对应左键和右键。"
+
+[quest.guns.flash_shield]
+title = "闪光盾"
+text = "装有强光灯的盾牌：两个铁块、一个红石灯、一个紫水晶碎片和两根烈焰棒。"
+loot_title = "小补给袋"
 
 [chapter.bounties]
 title = "怪物狩猎"
@@ -2883,6 +3443,10 @@ title = "被跟踪了"
 [quest.bounties.sculk_snappers]
 title = "以牙还牙"
 
+[quest.bounties.rotspawn]
+title = "黑暗中的腐朽"
+text = "腐衰微体成群出没于深园的黑暗中。附近的破片火把会伤害它们。"
+
 [quest.bounties.draugr]
 title = "不得安息的亡者"
 
@@ -2912,6 +3476,13 @@ title = "酷热中的猛禽"
 title = "沼泽蜂群"
 text = "毒蜂成群出没于 Yagroot Swamp。在受到攻击之前，它们保持中立。"
 
+[quest.bounties.dread_hounds]
+title = "猎犬狩猎"
+text = "Born in Chaos 的 Dread Hound 在夜间成群捕猎。"
+
+[quest.bounties.bonescallers]
+title = "碎骨者"
+
 [chapter.bounty_boards]
 title = "悬赏板"
 subtitle = "Bountiful：村庄悬赏板上发布的委托，完成后有奖励"
@@ -2922,6 +3493,7 @@ text = [
   "Bountiful 会在村庄里放置悬赏板，也可以自己合成一块（需要一颗钻石）。",
   "从悬赏板上接取悬赏：在时限内带来所需的物品，或击杀指定的生物。",
 ]
+loot_title = "小补给袋"
 
 [quest.bounty_boards.first]
 title = "坦诚付出，坦诚工作"
@@ -2986,6 +3558,11 @@ loot_title = "要塞战利品"
 [quest.boss_rematches.warden]
 title = "再战监守者"
 loot_title = "远古城市战利品"
+
+[quest.boss_rematches.forgotten_guardian]
+title = "再战遗忆守卫"
+text = "其他下僻巢穴的隧道里还有更多守卫。"
+loot_title = "下僻巢穴战利品"
 
 [quest.boss_rematches.elder_guardian]
 title = "再战远古守卫者"
@@ -3057,12 +3634,28 @@ title = "再战狂瞳龙卷"
 text = "每座黄铜地牢都有自己的狂瞳龙卷。"
 loot_title = "黄铜地牢奖励"
 
+[quest.boss_rematches.lifestealer]
+title = "再战 Lifestealer"
+text = "Lifestealer 过一段时间会再次出现在主世界。"
+loot_title = "混沌战利品"
+
+[quest.boss_rematches.nightmare_stalker]
+title = "再战 Nightmare Stalker"
+loot_title = "混沌战利品"
+
 [chapter.lunar_events]
 title = "月亮事件"
 subtitle = "Enhanced Celestials：血月、丰收之月和蓝月"
 
 [quest.lunar_events.moon_watch]
 title = "观月"
+text = [
+  "有些夜晚月亮会发生变化，月亮升起时聊天栏会发布通知。",
+  "血月：亡灵成群出现，所有人都无法睡觉。丰收之月：作物产量更高。",
+  "蓝月：幸运提升，铁砧花费更低，经验获取更快，信标范围更远。",
+  "超级月亮：到处都是史莱姆。血月、丰收之月和蓝月也各有更罕见的“超级”版本。",
+  "这些任务会反复开放，每次对应的月亮出现时都会重新计数。",
+]
 check = "会留意夜空"
 
 [quest.lunar_events.blood_moon]
@@ -3087,12 +3680,15 @@ loot_title = "丰收节篮子"
 
 [quest.lunar_events.super_harvest_moon]
 title = "超级丰收之月"
+text = "度过超级丰收之月的整个夜晚，直到早晨：作物产量更高。"
 
 [quest.lunar_events.blue_moon]
 title = "蓝月"
+text = "在蓝月期间附魔任意物品；此时铁砧花费减半，经验获取速度翻倍。"
 
 [quest.lunar_events.super_blue_moon]
 title = "超级蓝月"
+text = "在超级蓝月期间附魔任意物品；此时铁砧花费只需四分之一，经验获取速度为四倍。"
 loot_title = "幸运之书"
 
 [quest.lunar_events.super_moon]
@@ -3145,6 +3741,7 @@ title = "Artifacts：实用"
 
 [quest.collections.artifacts_rare]
 title = "Artifacts：稀有珍品"
+loot_title = "宝藏袋"
 
 [quest.collections.unique_fire]
 title = "独特武器：火焰"

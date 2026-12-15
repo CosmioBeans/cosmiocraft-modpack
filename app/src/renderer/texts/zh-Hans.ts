@@ -150,6 +150,17 @@ export const zhHans: Translation = {
     closed: 'Minecraft 已关闭',
     retryNow: '现在重试此更改。',
   },
+  // Adverbial phrases that go before 停止: "游戏加载时停止。", "在世界中停止".
+  gamePlace: {
+    loading: '加载时',
+    titleScreen: '在标题界面或菜单中',
+    joining: '加入世界时',
+    joiningServer: (server) => `加入 ${server} 时`,
+    inWorld: '在世界中',
+    inServer: (server) => `在 ${server} 的世界中`,
+    singleplayer: '在单人游戏世界中',
+    closed: '在正常关闭时',
+  },
 
   keyNames: {
     notSet: '未指定',
@@ -278,6 +289,8 @@ export const zhHans: Translation = {
     noRelease: 'GitHub 上尚无整合包发布版本。',
     whatsNew: (version) => `${version} 中的更改`,
     allReleases: '所有版本',
+    releasePage: '发布页面',
+    noNotes: '此版本没有更新说明。',
     serverTitle: '服务器使用其他版本',
     serverLead: (server, installed) =>
       `服务器运行 CosmioCraft ${server}，这台电脑安装的是 ${installed}。服务器可能拒绝不同的版本。`,
@@ -368,6 +381,7 @@ export const zhHans: Translation = {
     newExtras: '新的可选模组',
     extras: '可选模组',
     needs: (names) => `需要 ${list(names)}。`,
+    comesWith: (names) => `附带 ${list(names)}。`,
     noLauncherFolder: '此电脑上尚未启动过 Minecraft。打开一次启动器并登录，然后返回此处。',
     launcherNotSetUp: 'Minecraft Launcher 尚未完成初始设置。打开一次、登录后关闭，然后返回此处。',
     missing: (names) => `${list(names)} 依赖另一个可选模组。两个都选，或都不选。`,
@@ -594,6 +608,20 @@ export const zhHans: Translation = {
       notInstalled: '整合包未安装。',
       start: '卸载',
       question: '卸载 CosmioCraft？除非手动删除，世界会保留在游戏文件夹中。',
+      setAside: {
+        windows: (count) =>
+          count === 1
+            ? '全新重装时移开的文件夹也会移到回收站。'
+            : `全新重装时移开的 ${String(count)} 个文件夹也会移到回收站。`,
+        mac: (count) =>
+          count === 1
+            ? '全新重装时移开的文件夹也会移到废纸篓。'
+            : `全新重装时移开的 ${String(count)} 个文件夹也会移到废纸篓。`,
+        linux: (count) =>
+          count === 1
+            ? '全新重装时移开的文件夹也会移到废纸篓。'
+            : `全新重装时移开的 ${String(count)} 个文件夹也会移到废纸篓。`,
+      },
       folderToo: {
         windows: '同时将整个游戏文件夹移到回收站。世界、截图和设置会先移到“文档”文件夹。',
         mac: '同时将整个游戏文件夹移到废纸篓。世界、截图和设置会先移到“文档”文件夹。',
@@ -607,6 +635,7 @@ export const zhHans: Translation = {
       keptIn: (path) => `世界、截图和设置已移到 ${path}。`,
       folderLeft: (path) => `游戏文件夹无法移除，仍位于 ${path}。`,
       modsLeft: (path) => `整合包的模组无法移除，仍位于 ${path}。`,
+      setAsideLeft: (paths) => `全新重装时移开的一个文件夹无法移除，仍位于 ${paths.join('、')}。`,
     },
   },
 
@@ -621,6 +650,7 @@ export const zhHans: Translation = {
     running: '游戏似乎正在运行。',
     unfinished: '上次游戏会话未正常关闭：游戏卡住后被强制结束，或电脑已关机。',
     crashed: '上次游戏会话崩溃',
+    stoppedAt: (place) => `游戏${place}停止。`,
     today: (time) => `今天 ${time}`,
     yesterday: (time) => `昨天 ${time}`,
     cause: {
@@ -674,6 +704,40 @@ export const zhHans: Translation = {
     from: (file) => `来自 ${file}`,
     tools: '工具',
     repairHint: '下方的“检查并修复”会恢复缺失或损坏的整合包文件。',
+    rule: {
+      jars: '文件',
+      moveJars: (n) => (n === 1 ? '移到备份文件夹' : `将 ${n} 个文件移到备份文件夹`),
+      shadersOff: '关闭光影',
+      shadersAreOff: '光影已关闭。',
+      moved: (n, folder) => `${n} 个文件已移到游戏文件夹中的 backups/${folder}。`,
+      restored: '整合包的文件已恢复。',
+      undo: '撤销',
+      undone: '更改已撤销。',
+    },
+    upload: {
+      heading: '上传日志',
+      about:
+        '清理游戏日志，并在上传前完整显示。玩家名称、用户文件夹、地址、令牌和会话 ID 会被移除。',
+      prepare: '清理日志',
+      cleaning: '正在清理日志',
+      none: '尚无游戏日志：尚未用此整合包启动过游戏。',
+      notice:
+        '上传会将这段文本放到外部服务 mclo.gs 上，并生成一个链接，任何拥有该链接的人都能打开。',
+      preview: (file) => `已清理的 ${file}`,
+      lines: (n) => `${n} 行。`,
+      linesCut: (n) => `${n} 行。日志超出 mclo.gs 保留的长度；已包含开头和结尾部分。`,
+      send: '上传到 mclo.gs',
+      sending: '正在上传',
+      cancel: '取消',
+      sent: '日志已上传。',
+      sentNote: '该链接会在 mclo.gs 上打开日志。任何拥有该链接的人都能查看。',
+    },
+    startTime: {
+      last: (seconds, version) => `上次启动：${seconds} 秒（版本 ${version}）。`,
+      lastNoVersion: (seconds) => `上次启动：${seconds} 秒。`,
+      previous: (seconds, version) => `版本 ${version}：${seconds} 秒。`,
+      none: '启动时间：游戏日志中没有记录。',
+    },
     repair: {
       heading: '检查并修复',
       about: '校验每个整合包文件和启动器中的启动配置，并恢复缺失或损坏的内容。',
@@ -760,6 +824,9 @@ export const zhHans: Translation = {
     otherMods: '其他模组',
     optional: '可选模组：在“可选模组与画质”中开启或关闭。',
     library: '前置库：其他模组依赖它，本身不添加任何内容。',
+    shaderPack: '光影包：在游戏中通过 Iris 的光影包菜单选择。',
+    gunPack: '用于 Timeless and Classics Zero 的枪械包，服务器和每位玩家的游戏中都有。',
+    comesWith: (names) => `随 ${list(names)} 一起安装（在“可选模组与画质”中选择）。`,
     page: '模组页面',
     chapters: '任务章节',
     chapterCount: (chapters, quests) => `${chapters} 个章节，${quests} 个任务`,
@@ -860,6 +927,11 @@ export const zhHans: Translation = {
     thread: '处理器（游戏最繁忙的线程）',
     graphics: '显卡',
     gameMemory: '游戏已用内存',
+    renderThread: '处理器（游戏的渲染线程）',
+    javaHeap: '游戏已用内存（Java 堆）',
+    frameRate: '帧率',
+    fps: (fps) => `${fps} FPS`,
+    fpsRange: (average, lowest) => `平均 ${average}，最低 ${lowest}`,
     computerMemory: '电脑已用内存',
     notRead: '此电脑未报告',
     waiting: '即将获得首个读数',
@@ -883,6 +955,12 @@ export const zhHans: Translation = {
       memory: (share) =>
         `在 ${share} 的检测时间里，电脑几乎没有剩余内存。此时系统会将内存数据移到磁盘，导致游戏卡顿。`,
       none: '没有部件长时间处于极限。帧率由游戏“视频设置”中的最大帧率或垂直同步决定，或者电脑仍有余力。',
+      renderProcessor: (share) =>
+        `在 ${share} 的检测时间里，游戏的渲染线程使一个处理器核心满负荷运行：游戏在等待处理器。`,
+      renderThreadAverage: (average) => `游戏的渲染线程平均占用一个处理器核心的 ${average}。`,
+      renderProcessorOrGraphics: (share) =>
+        `在 ${share} 的检测时间里，游戏的渲染线程使一个处理器核心满负荷运行。此电脑不报告显卡的占用率，而显卡繁忙时，从处理器一侧看也是同样的情况。`,
+      frameRate: (average, lowest) => `平均帧率为 ${average} FPS；最慢的 2 秒为 ${lowest} FPS。`,
     },
     fixLevel: {
       low: '“低”画质会将渲染距离缩短到 6 个区块，并关闭云、阴影和平滑光照，从而减少每一帧的工作量。',
@@ -929,6 +1007,54 @@ export const zhHans: Translation = {
     earlier: '以前的检测',
     show: '查看',
     back: '返回',
+    view: '显示',
+    views: { sessions: '游戏会话', check: '性能检测' },
+    sessions: {
+      failed: '无法读取游戏会话。',
+      title: '最近的会话',
+      note: '帧数据只统计在世界中、游戏窗口处于焦点且未打开菜单的时间。内存指 Java 堆。',
+      empty: '尚未记录任何游戏会话。整合包的 CosmioCraft 模组会记录从游戏启动到退出的每个会话。',
+      columns: {
+        session: '会话',
+        fps: '平均 FPS',
+        low: '1% 最低 FPS',
+        slowest: '最慢帧',
+        memory: '内存峰值',
+        join: '加入耗时',
+        tick: '服务器刻耗时',
+      },
+      length: (hours, minutes) =>
+        hours === 0
+          ? minutes === 0
+            ? '不到 1 分钟'
+            : `${minutes} 分钟`
+          : `${hours} 小时 ${minutes} 分钟`,
+      running: '正在运行',
+      stopped: (place) => `${place}停止`,
+      stoppedUnknown: '未正常关闭',
+      ms: (ms) => `${ms} ms`,
+      seconds: (seconds) => `${seconds} 秒`,
+      gbOf: (used, max) => `${used}/${max} GB`,
+      none: '无数据',
+    },
+    live: {
+      waiting: '游戏加载完成后开始显示数据。',
+      withoutMod: '运行中的游戏没有发送数据：它运行时没有整合包的 CosmioCraft 模组。',
+      slowest: (fps, ms) => `${fps} FPS，最慢帧 ${ms} ms`,
+      ago: (time, value) => `${time} 前：${value}`,
+      noFrames: '未统计到帧',
+      gameMemory: '游戏内存',
+      renderThread: '渲染线程',
+      ofCore: (percent) => `一个核心的 ${percent}`,
+      processor: '处理器',
+      ofAll: (percent) => `所有核心的 ${percent}`,
+      serverTick: '服务器刻耗时',
+      notCounted: {
+        'not-focused': '游戏窗口在后台时不统计帧。',
+        'screen-open': '打开菜单或界面时不统计帧。',
+        'no-world': '只在世界中统计帧。',
+      },
+    },
   },
 
   server: {
@@ -954,5 +1080,18 @@ export const zhHans: Translation = {
     maintenance: '正在维护。维护结束前可能无法加入。',
     restart: (when) => `计划重启：${when}`,
     day: (day) => `世界第 ${day} 天`,
+    voice: {
+      checking: '语音聊天：正在检查',
+      failed: '语音聊天：无法读取设置。',
+      notInstalled: '语音聊天：未安装 Simple Voice Chat。',
+      disabled: '语音聊天：已在其设置中关闭。',
+      connected: '语音聊天：上次游戏会话中已连接。',
+      noAnswer: '语音聊天：上次游戏会话中服务器没有响应。',
+      noAnswerHint: '这通常表示服务器的 UDP 语音端口未开放。只有服务器管理员能开放它。',
+      notTried: '语音聊天：上次游戏会话中没有连接。',
+      pushToTalk: (key) => `按键通话：${key}`,
+      noKey: '按键通话：未设置按键',
+      voiceActivated: '音量触发',
+    },
   },
 };

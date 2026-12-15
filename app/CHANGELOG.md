@@ -7,6 +7,8 @@ Versions of the CosmioCraft app (tags `app-vX.Y.Z`). The pack's own versions are
 
 - Controls shows each key's name, line and note, and each key group, in the app's language whenever the pack release
   has them, in all twelve languages; before, only Spanish. A missing text shows in English, marked as English.
+- The texts that were in English and Spanish only (about a hundred, on Help, Performance, Install, Guide and the
+  server's voice chat check) are in all twelve languages.
 
 ## [0.6.0] - 2026-12-14
 

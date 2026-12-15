@@ -3731,9 +3731,9 @@
       "requires": [],
       "license": "LicenseRef-All-Rights-Reserved",
       "page": "https://modrinth.com/mod/ok-zoomer",
-      "notes": "Zoom key. Optional: players choose it on Extras & graphics. The pack's layout puts it on the mouse's back side button (button 4), not Ok Zoomer's C: C is the weapon abilities' key.",
-      "about": "Zoom while holding the mouse's back side button, with a smooth transition, like a spyglass without the spyglass.",
-      "about_es": "Zoom mientras se mantiene apretado el botón lateral trasero del mouse, con una transición suave, como un catalejo sin el catalejo."
+      "notes": "Zoom key. Optional: players choose it on Extras & graphics. The pack's layout keeps Ok Zoomer's own C; the weapon abilities and the gun fire mode that shared C are on the mouse's back side button (Mouse 4).",
+      "about": "Zoom while holding C, with a smooth transition, like a spyglass without the spyglass.",
+      "about_es": "Zoom mientras se mantiene apretada la C, con una transición suave, como un catalejo sin el catalejo."
     },
     {
       "name": "Emojiful",

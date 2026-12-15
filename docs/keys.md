@@ -101,7 +101,7 @@ back. Alt+X means hold Alt and press X.
 | *not bound* | Quark: insert items | Moves items into the open container when it already holds the same kind. | use the buttons |
 | *not bound* | Quark: extract items | Takes items out of the open container when the inventory already holds the same kind. | use the buttons |
 | *not bound* | Carry On: pick up | Picks up a block or creature to carry; in this pack, sneak and right-click with empty hands. | sneak + right-click with empty hands, as designed |
-| T | Trash slot: show/hide | In inventory screens, shows or hides the trash slot. | inventory screens only, so it doesn't open the chat |
+| Ctrl+T | Trash slot: show/hide | In inventory screens, shows or hides the trash slot. | inventory screens only; with Ctrl, so the slot isn't hidden by accident |
 | Delete | Trash slot: delete the item under the cursor | In inventory screens, deletes the item under the cursor; the trash slot keeps the last one. | inventory screens only |
 | Shift+Delete | Trash slot: delete every item of that kind | In inventory screens, deletes every item of the same kind as the one under the cursor. | inventory screens only |
 | *not bound* | Trash slot: lock its position | Locks or unlocks where the trash slot sits on the screen. | rarely needed |
@@ -110,9 +110,9 @@ back. Alt+X means hold Alt and press X.
 
 | Key | Action | What it does | Note |
 |---|---|---|---|
-| C | Weapon ability (Cataclysm weapons) | Uses the special ability of the Cataclysm weapon in hand. | shares C with Simply Swords on purpose: only the weapon in your hand reacts |
-| C | Weapon ability (Simply Swords, main hand) | Uses the special ability of the Simply Swords weapon in the main hand. | shares C with Cataclysm on purpose |
-| Alt+C | Weapon ability (Simply Swords, off hand) | Uses the special ability of the Simply Swords weapon in the off hand. |  |
+| Mouse 4 (back) | Weapon ability (Cataclysm weapons) | Uses the special ability of the Cataclysm weapon in hand. | shares Mouse 4 with Simply Swords on purpose: only the weapon in hand reacts |
+| Mouse 4 (back) | Weapon ability (Simply Swords, main hand) | Uses the special ability of the Simply Swords weapon in the main hand. | shares Mouse 4 with Cataclysm on purpose |
+| Alt+Mouse 4 (back) | Weapon ability (Simply Swords, off hand) | Uses the special ability of the Simply Swords weapon in the off hand. |  |
 | Alt+E | Cataclysm helmet ability | Uses the special ability of the Cataclysm helmet being worn. |  |
 | Alt+F | Cataclysm chestplate ability | Uses the special ability of the Cataclysm chestplate being worn. |  |
 | Alt+V | Cataclysm boots ability | Uses the special ability of the Cataclysm boots being worn. |  |
@@ -143,8 +143,8 @@ back. Alt+X means hold Alt and press X.
 | Left click | Gun: fire | With a gun in hand, fires it; it is the attack button. | same button as attack, as designed |
 | Right click | Gun: aim | With a gun in hand, aims down its sights; it is the use button. | same button as use, as designed |
 | R | Gun: reload | With a gun in hand, reloads it from the ammo in the inventory. | shares R with Quark's variant selector on purpose: only a gun reloads, and only a block with variants opens the selector |
-| C | Gun: fire mode | With a gun in hand, switches between its fire modes, such as single shots and automatic. | shares C with the weapon abilities on purpose: only the item in hand reacts |
-| Alt+C | Gun: attachments | With a gun in hand, opens the screen for fitting scopes, grips, magazines and other attachments. | shares Alt+C with Simply Swords' off-hand ability on purpose: only a gun in the main hand opens it |
+| Mouse 4 (back) | Gun: fire mode | With a gun in hand, switches between its fire modes, such as single shots and automatic. | shares Mouse 4 with the weapon abilities on purpose: only the item in hand reacts |
+| Alt+Mouse 4 (back) | Gun: attachments | With a gun in hand, opens the screen for fitting scopes, grips, magazines and other attachments. | shares Alt+Mouse 4 with Simply Swords' off-hand ability on purpose: only a gun in the main hand opens it |
 | Mouse 5 (forward) | Gun: melee strike | With a gun in hand, strikes with its stock or bayonet. | a mouse side button; default V, which the layout already uses |
 | *not bound* | Gun: inspect | With a gun in hand, plays its inspect animation. | only an animation; default H, which the layout already uses |
 | *not bound* | Gun: scope magnification | While aiming, switches a scope between its magnifications. | only scopes with more than one magnification use it; default V, which the layout already uses |
@@ -198,7 +198,7 @@ back. Alt+X means hold Alt and press X.
 | Keypad 5 | Jade: read the tooltip aloud | Has the narrator read Jade's tooltip aloud. | Jade's default |
 | Keypad 0 | Jade: settings | Opens Jade's settings. | Jade's default |
 | F12 | Quark camera mode (for screenshots) | Hides the interface and adds camera tools, for screenshots. | Quark's default |
-| Mouse 4 (back) | Zoom (hold; Ok Zoomer, optional) | Zooms in while held. Only with Ok Zoomer, an optional extra. | a side mouse button: C belongs to the weapon abilities |
+| C | Zoom (hold; Ok Zoomer, optional) | Zooms in while held. Only with Ok Zoomer, an optional extra. |  |
 | *not bound* | Zoom: closer | While zooming, zooms in one more step. | rarely needed |
 | *not bound* | Zoom: farther | While zooming, zooms out one step. | rarely needed |
 | *not bound* | Zoom: back to the usual step | While zooming, goes back to the usual zoom. | rarely needed |

@@ -168,6 +168,16 @@ export const ja: Translation = {
     closed: 'Minecraft は閉じています',
     retryNow: 'もう一度変更を実行してください。',
   },
+  gamePlace: {
+    loading: '読み込み中',
+    titleScreen: 'タイトル画面またはメニュー',
+    joining: 'ワールドへの参加中',
+    joiningServer: (server) => `${server} への参加中`,
+    inWorld: 'ワールド内',
+    inServer: (server) => `${server} のワールド内`,
+    singleplayer: 'シングルプレイのワールド内',
+    closed: '正常終了の後',
+  },
 
   keyNames: {
     notSet: '未割り当て',
@@ -300,6 +310,8 @@ export const ja: Translation = {
     noRelease: 'GitHub に Mod パックのリリースはまだありません。',
     whatsNew: (version) => `${version} の変更点`,
     allReleases: 'すべてのリリース',
+    releasePage: 'リリースページ',
+    noNotes: 'このリリースにはリリースノートがありません。',
     serverTitle: 'サーバーは別のバージョンです',
     serverLead: (server, installed) =>
       `サーバーは CosmioCraft ${server} で、このコンピューターには ${installed} が入っています。バージョンが違うとサーバーに参加できないことがあります。`,
@@ -394,6 +406,7 @@ export const ja: Translation = {
     newExtras: '新しい追加 Mod',
     extras: '追加 Mod',
     needs: (names) => `${list(names)} が必要です。`,
+    comesWith: (names) => `${list(names)} も一緒にインストールされます。`,
     noLauncherFolder:
       'このコンピューターでは、まだ Minecraft が起動されていません。ランチャーを一度開いてサインインしてから、ここに戻ります。',
     launcherNotSetUp:
@@ -648,6 +661,20 @@ export const ja: Translation = {
       start: 'アンインストール',
       question:
         'CosmioCraft をアンインストールしますか？ワールドは、手動で削除しない限りゲームフォルダーに残ります。',
+      setAside: {
+        windows: (count) =>
+          count === 1
+            ? 'クリーン再インストールで残った以前のゲームフォルダーもごみ箱へ移動されます。'
+            : `クリーン再インストールで残った以前のゲームフォルダー ${String(count)} 個もごみ箱へ移動されます。`,
+        mac: (count) =>
+          count === 1
+            ? 'クリーン再インストールで残った以前のゲームフォルダーもゴミ箱へ移動されます。'
+            : `クリーン再インストールで残った以前のゲームフォルダー ${String(count)} 個もゴミ箱へ移動されます。`,
+        linux: (count) =>
+          count === 1
+            ? 'クリーン再インストールで残った以前のゲームフォルダーもゴミ箱へ移動されます。'
+            : `クリーン再インストールで残った以前のゲームフォルダー ${String(count)} 個もゴミ箱へ移動されます。`,
+      },
       folderToo: {
         windows:
           'ゲームフォルダー全体もごみ箱へ移動する。ワールド、スクリーンショット、設定は、先に「ドキュメント」へ移動されます。',
@@ -663,6 +690,8 @@ export const ja: Translation = {
       keptIn: (path) => `ワールド、スクリーンショット、設定は ${path} に移動されました。`,
       folderLeft: (path) => `ゲームフォルダーを削除できませんでした。${path} に残っています。`,
       modsLeft: (path) => `Mod パックの Mod を削除できませんでした。${path} に残っています。`,
+      setAsideLeft: (paths) =>
+        `クリーン再インストールで残った以前のゲームフォルダーを削除できませんでした。次の場所に残っています：${paths.join('、')}。`,
     },
   },
 
@@ -680,6 +709,7 @@ export const ja: Translation = {
     unfinished:
       '前回のゲームセッションは正常に終了していません。ゲームがフリーズして強制終了されたか、コンピューターの電源が切れました。',
     crashed: '前回のゲームセッションはクラッシュしました',
+    stoppedAt: (place) => `ゲーム停止時の状況：${place}。`,
     today: (time) => `今日 ${time}`,
     yesterday: (time) => `昨日 ${time}`,
     cause: {
@@ -751,6 +781,46 @@ export const ja: Translation = {
     tools: 'ツール',
     repairHint:
       '見つからない、または破損した Mod パックのファイルは、下の「チェックと修復」で復元できます。',
+    rule: {
+      jars: 'ファイル',
+      moveJars: (n) =>
+        n === 1
+          ? 'バックアップフォルダーに移動'
+          : `${n} 個のファイルをバックアップフォルダーに移動`,
+      shadersOff: 'シェーダーをオフ',
+      shadersAreOff: 'シェーダーはオフです。',
+      moved: (n, folder) =>
+        `${n} 個のファイルを、ゲームフォルダーの backups/${folder} に移動しました。`,
+      restored: 'Mod パックのファイルを復元しました。',
+      undo: '元に戻す',
+      undone: '変更を元に戻しました。',
+    },
+    upload: {
+      heading: 'ログのアップロード',
+      about:
+        'アップロードの前に、ゲームのログをクリーンアップして表示します。プレイヤー名、ユーザーフォルダー、アドレス、トークン、セッション ID は削除されます。',
+      prepare: 'ログをクリーンアップ',
+      cleaning: 'ログをクリーンアップ中',
+      none: 'ゲームのログはまだありません。Mod パックでゲームがまだ起動されていません。',
+      notice:
+        'アップロードすると、このテキストが外部サービスの mclo.gs に送信され、リンクを知っている人なら誰でも開けるリンクが作成されます。',
+      preview: (file) => `クリーンアップ済みの ${file}`,
+      lines: (n) => `${n} 行。`,
+      linesCut: (n) =>
+        `${n} 行。ログが mclo.gs で保存できる長さを超えているため、先頭と末尾の部分を含めています。`,
+      send: 'mclo.gs にアップロード',
+      sending: 'アップロード中',
+      cancel: 'キャンセル',
+      sent: 'ログをアップロードしました。',
+      sentNote:
+        'リンクから mclo.gs 上のログを開けます。リンクを知っている人は誰でも読むことができます。',
+    },
+    startTime: {
+      last: (seconds, version) => `前回の起動：${seconds} 秒（バージョン ${version}）。`,
+      lastNoVersion: (seconds) => `前回の起動：${seconds} 秒。`,
+      previous: (seconds, version) => `バージョン ${version}：${seconds} 秒。`,
+      none: '起動時間：ゲームのログに記録がありません。',
+    },
     repair: {
       heading: 'チェックと修復',
       about:
@@ -842,6 +912,9 @@ export const ja: Translation = {
     otherMods: 'その他の Mod',
     optional: '追加 Mod：「追加 Mod と画質」でオン／オフを切り替えます。',
     library: 'ライブラリ：ほかの Mod が必要とする Mod です。単独では何も追加しません。',
+    shaderPack: 'シェーダーパック：ゲーム内の Iris のシェーダーパックメニューで選択します。',
+    gunPack: 'Timeless and Classics Zero 用の銃パックです。サーバーとすべてのゲームに含まれます。',
+    comesWith: (names) => `「追加 Mod と画質」の ${list(names)} と一緒にインストールされます。`,
     page: 'Mod のページ',
     chapters: 'クエストチャプター',
     chapterCount: (chapters, quests) => `チャプター ${chapters} 個、クエスト ${quests} 個`,
@@ -948,6 +1021,11 @@ export const ja: Translation = {
     thread: 'プロセッサー（ゲームで最も負荷の高いスレッド）',
     graphics: 'グラフィックカード',
     gameMemory: 'ゲームのメモリ使用量',
+    renderThread: 'プロセッサー（ゲームの描画スレッド）',
+    javaHeap: 'ゲームのメモリ使用量（Java ヒープ）',
+    frameRate: 'フレームレート',
+    fps: (fps) => `${fps} FPS`,
+    fpsRange: (average, lowest) => `平均 ${average}、最低 ${lowest}`,
     computerMemory: 'コンピューターのメモリ使用量',
     notRead: 'このコンピューターでは取得できません',
     waiting: '最初の値をまもなく表示',
@@ -974,6 +1052,14 @@ export const ja: Translation = {
       memory: (share) =>
         `計測時間の ${share} の間、コンピューターの空きメモリがほとんどありませんでした。この状態ではメモリの内容がディスクに移され、ゲームがカクつきます。`,
       none: 'どの部分も、長時間上限に達することはありませんでした。フレームレートは、ゲームの「ビデオ設定」にある最大フレームレートまたは垂直同期によって決まっていたか、コンピューターの処理能力に余裕がありました。',
+      renderProcessor: (share) =>
+        `計測時間の ${share} の間、ゲームの描画スレッドがプロセッサーのコア 1 つをフル稼働させていました。ゲームはプロセッサーの処理を待っていました。`,
+      renderThreadAverage: (average) =>
+        `ゲームの描画スレッドは、平均でプロセッサーのコア 1 つの ${average} を使用していました。`,
+      renderProcessorOrGraphics: (share) =>
+        `計測時間の ${share} の間、ゲームの描画スレッドがプロセッサーのコア 1 つをフル稼働させていました。このコンピューターはグラフィックカードの使用率を報告しません。また、グラフィックカードの負荷が高い場合も、プロセッサー側からは同じように見えます。`,
+      frameRate: (average, lowest) =>
+        `フレームレートの平均は ${average} FPS で、最も遅い 2 秒間は ${lowest} FPS でした。`,
     },
     fixLevel: {
       low: '画質「低」では、描画距離を 6 チャンクに縮め、雲、影、スムーズライティングをオフにするため、1 フレームごとの処理が減ります。',
@@ -1023,6 +1109,56 @@ export const ja: Translation = {
     earlier: '以前の計測',
     show: '表示',
     back: '戻る',
+    view: '表示',
+    views: { sessions: 'ゲームセッション', check: 'パフォーマンスの計測' },
+    sessions: {
+      failed: 'ゲームセッションを読み込めませんでした。',
+      title: '最近のセッション',
+      note: 'フレームの数値は、ゲームウィンドウがアクティブでメニューが開いていない状態で、ワールド内にいた時間だけを集計します。メモリは Java ヒープの値です。',
+      empty:
+        'ゲームセッションはまだ記録されていません。Mod パックの CosmioCraft Mod が、ゲームの起動から終了までの各セッションを記録します。',
+      columns: {
+        session: 'セッション',
+        fps: '平均 FPS',
+        low: '下位 1% の FPS',
+        slowest: '最も遅いフレーム',
+        memory: 'メモリのピーク',
+        join: '参加時間',
+        tick: 'サーバーのティック',
+      },
+      length: (hours, minutes) =>
+        hours === 0
+          ? minutes === 0
+            ? '1 分未満'
+            : `${minutes} 分`
+          : `${hours} 時間 ${minutes} 分`,
+      running: '実行中',
+      stopped: (place) => `停止時：${place}`,
+      stoppedUnknown: '正常に終了しませんでした',
+      ms: (ms) => `${ms} ms`,
+      seconds: (seconds) => `${seconds} 秒`,
+      gbOf: (used, max) => `${used}/${max} GB`,
+      none: 'データなし',
+    },
+    live: {
+      waiting: 'ゲームの数値は、読み込みが完了すると表示されます。',
+      withoutMod:
+        '実行中のゲームから数値が送られていません。ゲームは Mod パックの CosmioCraft Mod なしで実行されています。',
+      slowest: (fps, ms) => `${fps} FPS、最も遅いフレーム ${ms} ms`,
+      ago: (time, value) => `${time} 前：${value}`,
+      noFrames: 'フレームの集計なし',
+      gameMemory: 'ゲームのメモリ',
+      renderThread: '描画スレッド',
+      ofCore: (percent) => `1 コアの ${percent}`,
+      processor: 'プロセッサー',
+      ofAll: (percent) => `全コアの ${percent}`,
+      serverTick: 'サーバーのティック',
+      notCounted: {
+        'not-focused': 'ゲームウィンドウがバックグラウンドにある間は、フレームを集計しません。',
+        'screen-open': 'メニューや画面が開いている間は、フレームを集計しません。',
+        'no-world': 'フレームはワールド内でのみ集計します。',
+      },
+    },
   },
 
   server: {
@@ -1048,5 +1184,19 @@ export const ja: Translation = {
     maintenance: 'メンテナンス中です。終わるまで参加できないことがあります。',
     restart: (when) => `再起動の予定: ${when}`,
     day: (day) => `ワールドの ${day} 日目`,
+    voice: {
+      checking: 'ボイスチャット：確認中',
+      failed: 'ボイスチャット：設定を読み込めませんでした。',
+      notInstalled: 'ボイスチャット：Simple Voice Chat がインストールされていません。',
+      disabled: 'ボイスチャット：設定でオフになっています。',
+      connected: 'ボイスチャット：前回のゲームセッションで接続しました。',
+      noAnswer: 'ボイスチャット：前回のゲームセッションでサーバーから応答がありませんでした。',
+      noAnswerHint:
+        '通常、サーバーのボイスチャット用 UDP ポートが閉じていることを示します。ポートを開けられるのはサーバー管理者だけです。',
+      notTried: 'ボイスチャット：前回のゲームセッションでは接続していません。',
+      pushToTalk: (key) => `プッシュトゥトーク：${key}`,
+      noKey: 'プッシュトゥトーク：キー未割り当て',
+      voiceActivated: '音声検出',
+    },
   },
 };

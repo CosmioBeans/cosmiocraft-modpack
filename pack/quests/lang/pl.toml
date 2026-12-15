@@ -74,13 +74,16 @@ title = "Przywitać się"
 text = [
   "Czat głosowy słychać tylko z bliska: Z trzeba przytrzymać, żeby mówić, V otwiera menu czatu głosowego, a N wycisza mikrofon.",
   "Krótkie naciśnięcie X oznacza miejsce dla znajomych; przytrzymanie X otwiera koło znaczników.",
+  "Na czacie kody takie jak :smile: zamieniają się w emoji, a przycisk na końcu wiersza czatu pokazuje je wszystkie.",
+  "Zadanie zalicza wiadomość na czacie albo kilka słów powiedzianych przez czat głosowy.",
 ]
 
 [quest.welcome.emotes]
 title = "Pomachać na powitanie"
 text = [
   "Koło emotek z Emotecraft odtwarza emotki widoczne dla wszystkich w pobliżu. Jego klawisz można znaleźć w menu Opcje > Sterowanie.",
-  "Quark ma jeszcze kilka emotek pod przyciskiem na ekranie czatu.",
+  "Zadanie zalicza się, gdy emotka z Emotecraft zostanie odtworzona razem z innym graczem w promieniu 16 bloków.",
+  "Emotki z Quarka, dostępne pod przyciskiem na ekranie czatu, są dodatkiem i tu się nie liczą.",
 ]
 
 [quest.welcome.carry]
@@ -101,8 +104,8 @@ text = [
 [quest.welcome.veinmine]
 title = "Całe żyły naraz"
 text = [
-  "Nałożyć na kilof zaklęcie Veinmine: można je zdobyć przy stole do zaklinania, od bibliotekarzy albo z łupów.",
-  "Wtedy wykopanie jednego bloku złoża wydobywa całą żyłę.",
+  "Zaklęcie Veinmine nakłada się na kilof. Można je zdobyć przy stole do zaklinania, od bibliotekarzy albo z łupów.",
+  "Wtedy wykopanie jednego bloku rudy wydobywa całą żyłę.",
 ]
 
 [chapter.stone_age]
@@ -160,6 +163,28 @@ text = "Stół do zaklinania wymaga książki, diamentów i obsydianu. Bibliotec
 title = "Lśniące wyposażenie"
 text = "Dowolna część diamentowej zbroi. Teraz można stawić czoła temu, co czeka w świecie."
 loot_title = "Skrzynka kowala"
+
+[quest.stone_age.iron_furnace]
+title = "Szybsze piece"
+text = [
+  "Osiem sztabek żelaza wokół pieca tworzy żelazny piec (Iron Furnace), który przetapia szybciej.",
+  "Żelazo, złoto, diament, szmaragd, potem obsydian lub kryształ, a na końcu netheryt: każdy poziom jest szybszy od poprzedniego. Ulepszenia (Furnace Upgrade) podnoszą postawiony piec na kolejny poziom.",
+]
+
+[quest.stone_age.furnace_augments]
+title = "Rozszerzenia"
+text = [
+  "Rozszerzenia (Augment) wkłada się do przeznaczonych na nie pól pieca. Speed skraca czas wypalania o połowę i zużywa dwa razy więcej paliwa; Fuel Efficiency podwaja ciepło z paliwa i wypala o 25% wolniej.",
+  "Rozszerzenia Blasting i Smoking ograniczają piec do przepisów pieca hutniczego i wędzarki.",
+]
+
+[quest.stone_age.diamond_furnace]
+title = "Diamentowy piec"
+text = "Powstaje ze złotego pieca, diamentów i szkła."
+
+[quest.stone_age.netherite_furnace]
+title = "Netherytowy piec"
+text = "Najszybszy piec: obsydianowy piec ze sztabkami netherytu, magmowym kremem i podstawą z ognia dusz."
 
 [chapter.farming_food]
 title = "Rolnictwo i jedzenie"
@@ -364,6 +389,7 @@ text = "Ulepszyć plecak w siatce wytwarzania: więcej slotów i więcej miejsc 
 
 [quest.storage_travel.gold_backpack]
 title = "Złoty plecak"
+loot_title = "Mały worek zaopatrzenia"
 
 [quest.storage_travel.diamond_backpack]
 title = "Diamentowy plecak"
@@ -479,6 +505,7 @@ text = [
 
 [quest.gear_combat.diamond_weapon]
 title = "Ciężki kaliber"
+loot_title = "Mały worek zaopatrzenia"
 
 [quest.gear_combat.netherite_weapon]
 title = "Netherytowe ostrze"
@@ -492,7 +519,7 @@ text = "Runic Tablet nadaje broni na stole kowalskim losową magiczną moc."
 title = "Broń z imieniem"
 text = [
   "Unikatowa broń (ze złotą nazwą) kryje się w skrzyniach w lochach i budowlach; każda sztuka ma własną zdolność.",
-  "C używa zdolności broni. Rozdział „Kolekcje” odnotowuje każdą znalezioną sztukę.",
+  "Przycisk myszy 4, tylny boczny, używa zdolności broni. Rozdział „Kolekcje” odnotowuje każdą znalezioną sztukę.",
 ]
 loot_title = "Zawartość skrzyni z lochu"
 
@@ -525,6 +552,7 @@ text = "Szablony kowalskie ze zdobieniami zbroi można znaleźć w budowlach na 
 [quest.gear_combat.totem]
 title = "Oszukać śmierć"
 text = "Przywoływacze upuszczają totemy nieśmiertelności. Totem trzymany w ręce raz ratuje przed śmiercią."
+loot_title = "Mały worek zaopatrzenia"
 
 [quest.gear_combat.trident]
 title = "Jak kamień w wodę"
@@ -533,6 +561,7 @@ text = "Utopce czasem noszą trójzęby."
 [quest.gear_combat.monsters_hunted]
 title = "Polowanie na potwory"
 text = "Zabić po jednym potworze z każdego wrogiego gatunku z podstawowej gry."
+loot_title = "Worek skarbów"
 
 [chapter.decoration]
 title = "Meble i dekoracje"
@@ -771,6 +800,7 @@ text = [
 [quest.kitchen.bnc_chef]
 title = "Szef kuchni wszech czasów"
 text = "Zjeść każde danie z Brewin' and Chewin': przetwory, potrawy fermentowane, dania z serem, pizzę i fondue."
+loot_title = "Duży worek zaopatrzenia"
 
 [quest.kitchen.bnc_drinks]
 title = "Problem z procentami"
@@ -800,6 +830,7 @@ text = [
   "Z Bell Pepper, ryżu i farszu (mięsa, ryby, jajka albo warzywa) powstaje Stuffed Bell Pepper.",
   "Stuffed Bell Pepper w kolorach zielonym, żółtym i czerwonym, podane w misce, dają Bell Pepper Medley; blade i ciemne kolory tworzą własne odmiany.",
 ]
+loot_title = "Duży worek zaopatrzenia"
 
 [quest.kitchen.mnd_hoglin]
 title = "Hoglin Loin"
@@ -830,6 +861,7 @@ text = [
   "Raw Stuffed Hoglin: Hoglin Hide, dwa Hoglin Loin, cztery szynki, Crimson Fungus Colony i Warped Fungus Colony.",
   "Przyrządzony w garnku z ostrą przyprawą (Bullet Pepper, Pepper Powder lub płomiennym proszkiem), szkarłatnym grzybem i dwiema netherowymi sałatkami staje się ucztą dla drużyny.",
 ]
+loot_title = "Duży worek zaopatrzenia"
 
 [quest.kitchen.ed_knife]
 title = "Nóż z Endu"
@@ -866,6 +898,7 @@ text = [
   "Z obsydianu, czterech kryształów Endu i Dragon Tooth powstaje Non Hatchable Dragon Egg. Rozcięte na desce do krojenia netherową gwiazdą daje Liquid Dragon Egg i Dragon Egg Shell.",
   "Dragon Meat Stew i Steamed Dragon Egg gotuje się w garnku i podaje w skorupce.",
 ]
+loot_title = "Duży worek zaopatrzenia"
 
 [chapter.arts_music]
 title = "Sztuka i muzyka"
@@ -1104,6 +1137,7 @@ text = [
   "Z obiema instrukcjami w pętli jeden pociąg wozi pocztę wszystkich.",
 ]
 check = "Pociąg pocztowy kursuje między bazami"
+loot_title = "Duży worek zaopatrzenia"
 
 [quest.neighbors.shop]
 title = "Otwarte dla klientów"
@@ -1112,6 +1146,7 @@ text = [
   "Obrus (wełna i stop andezytu) użyty na sprzedawcy staje się ofertą. Postawiony pokazuje towar, a slot z jego boku przyjmuje cenę.",
   "Kupiony towar opuszcza pakowacz sklepu w przesyłce, którą taśmociąg albo żabołap dowozi do lady. Zablokowanie sieci w oknie sprzedawcy zostawia innym graczom tylko listę zakupów.",
 ]
+loot_title = "Duży worek zaopatrzenia"
 
 [quest.neighbors.buying]
 title = "Zapłacić przedmiotami"
@@ -1135,6 +1170,7 @@ text = [
   "Licznik magazynowy w każdej bazie, połączony z jednym z łączników magazynowych w magazynie, zamawia ze wspólnych zapasów, a jako adres służy żabołap albo skrzynka pocztowa tej bazy. Sieć pozostaje odblokowana, żeby każdy mógł zamawiać.",
 ]
 check = "Bazy zamawiają z jednego magazynu"
+loot_title = "Duży worek zaopatrzenia"
 
 [chapter.biomes]
 title = "Biomy"
@@ -1209,6 +1245,7 @@ text = "Odwiedzić każdy biom zwykłego świata z vanilli."
 [quest.biomes.globetrotter]
 title = "Biomes O' Plenty pod dostatkiem"
 text = "Odwiedzić każdy biom z Biomes O' Plenty, łącznie z biomami Netheru i Endu."
+loot_title = "Worek skarbów"
 
 [chapter.structures]
 title = "Budowle"
@@ -1329,6 +1366,7 @@ loot_title = "Sekret rezydencji"
 
 [quest.structures.all_illager]
 title = "Łowca złosadników"
+text = "Znaleźć każdy rodzaj budowli złosadników i wiedźm z Dungeons and Taverns, z chatkami wiedźm od YUNG w miejscu chatki na bagnach z vanilli."
 
 [quest.structures.trail_ruins]
 title = "Ruiny szlaku"
@@ -1354,6 +1392,7 @@ text = [
 
 [quest.structures.loot_25]
 title = "Łowca skarbów"
+loot_title = "Mały worek zaopatrzenia"
 
 [quest.structures.loot_100]
 title = "Zbieracz skarbów"
@@ -1424,6 +1463,7 @@ text = "Niektóre fortece z When Dungeons Arise unoszą się wysoko na niebie."
 
 [quest.dungeons.keep_kayra]
 title = "Warownia Kayra"
+loot_title = "Worek zaopatrzenia"
 
 [quest.dungeons.shiraz_palace]
 title = "Pałac Shiraz"
@@ -1447,6 +1487,7 @@ title = "Samotna cytadela"
 [quest.dungeons.shrine]
 title = "Sanktuarium walki"
 text = "Sanktuaria to walki w pięciu poziomach, każdy trudniejszy od poprzedniego."
+loot_title = "Mały worek zaopatrzenia"
 
 [quest.dungeons.spider_boss]
 title = "Wielki pająk"
@@ -1547,6 +1588,7 @@ text = "Zerkacze żyją w bujnych jaskiniach i wskazują ciemne miejsca. Oswaja 
 [quest.wildlife.rascal]
 title = "Zabawa w chowanego"
 text = "Łotrzyk chowa się w kopalniach i chce się bawić. Trzeba go znaleźć trzy razy."
+loot_title = "Mały worek zaopatrzenia"
 
 [quest.wildlife.crab_claw]
 title = "Długie ręce"
@@ -1580,6 +1622,31 @@ text = "Uwolnić otuszka z posterunku rozbójników lub z leśnej rezydencji i d
 [quest.wildlife.breed_all]
 title = "Zakochana para"
 text = "Rozmnożyć każde zwierzę z vanilli."
+loot_title = "Duży worek zaopatrzenia"
+
+[quest.wildlife.pearl]
+title = "Poławiacz pereł"
+text = "Małże (Clam) pochodzą z wędkowania, od utopców i ze skrzyń we wrakach statków. Wydry (Otter) otwierają małże, a w niektórych jest perła (Pearl)."
+
+[quest.wildlife.pearl_necklace]
+title = "Naszyjnik z pereł"
+text = "Cztery perły tworzą naszyjnik (Pearl Necklace): szybsze pływanie, a utopce i strażnicy później dostrzegają osobę, która go nosi. Każda kolejna perła podnosi jego poziom, najwyżej do trzeciego."
+
+[quest.wildlife.silk]
+title = "Jedwab"
+text = "Kokony jedwabiu (Silk Cocoon) wiszą w niektórych lasach i w bujnych jaskiniach. Nożyce ścinają je, a z nich wypada jedwab (Silk)."
+
+[quest.wildlife.grappling_hook]
+title = "Hak z linką"
+text = "Jedwab i sztabka żelaza tworzą hak z linką (Grappling Hook)."
+
+[quest.wildlife.koi]
+title = "Koi"
+text = "Karp koi (Koi Fish) złowiony do wiadra wody."
+
+[quest.wildlife.sea_bunny]
+title = "Morski króliczek"
+text = "Morski króliczek (Sea Bunny) złowiony do wiadra wody. Jego śluz można zebrać do butelki."
 
 [chapter.nether]
 title = "Nether"
@@ -1666,6 +1733,7 @@ text = "Biomes O' Plenty dodaje też nowe biomy w Netherze, takie jak trzewna st
 [quest.nether.explore_nether]
 title = "Wycieczka w ciepłe kraje"
 text = "Odwiedzić każdy biom Netheru z vanilli."
+loot_title = "Worek zaopatrzenia"
 
 [quest.nether.summon_wither]
 title = "Witherowe wzgórza"
@@ -1930,6 +1998,7 @@ title = "Odłamki echa"
 [quest.otherside.warden]
 title = "Nadzorca"
 text = "Najlepiej walczyć wspólnie i zabrać dużo strzał. Upuszcza serce głębi."
+loot_title = "Worek skarbów"
 
 [quest.otherside.heart]
 title = "Serce głębi"
@@ -1980,6 +2049,11 @@ title = "Sonorous Staff"
 [quest.otherside.warden_armor]
 title = "Zbroja nadzorcy"
 text = "Zbroja nadzorcy, ulepszona z netherytowej szablonem Warden Upgrade."
+loot_title = "Worek skarbów"
+
+[quest.otherside.warden_portrait]
+title = "Portret Nadzorcy"
+text = "Fotografia nadzorcy na Drugiej Stronie, z nadzorcą w kadrze. Wystarczy nawet zdjęcie z daleka."
 
 [quest.otherside.soul_elytra]
 title = "Elytry dusz"
@@ -1991,6 +2065,214 @@ title = "Dziwny połów"
 [quest.otherside.soundproof]
 title = "Wygłuszenie"
 text = "Soundproof Glass nie przepuszcza dźwięków ani wibracji."
+
+[chapter.undergarden]
+title = "Undergarden"
+subtitle = "Mroczna kraina pod światem, za portalem z kamiennych cegieł"
+
+[quest.undergarden.catalyst]
+title = "Katalizator"
+text = "Cztery sztabki miedzi, cztery bloki kamienia i enderperła. Katalizator (Catalyst) zapala portal z ramą z kamiennych lub łupkowych cegieł, zbudowany jak netherowy portal."
+
+[quest.undergarden.enter]
+title = "Zapomniana kraina"
+text = [
+  "Pod zwykłym światem leży kraina bez słońca: lasy smogstem i wigglewood, grzybowe bagna i zamarznięte pola.",
+  "W ciemności polują Rotspawn. Pochodnie bardzo się tu przydają.",
+]
+loot_title = "Resztki po górnikach"
+
+[quest.undergarden.ores]
+title = "Głębokie wydobycie"
+text = "Cloggrum to żelazo Undergarden. Froststeel leży w zimnym shiverstone mroźnych biomów, a broń z niego spowalnia trafione cele."
+
+[quest.undergarden.cloggrum_armor]
+title = "Zbroja z cloggrum"
+text = "Cloggrum Boots chronią też przed spowolnieniem przez Scintling Goo."
+
+[quest.undergarden.ore_blocks]
+title = "Edycja kolekcjonerska"
+text = "Blok każdego metalu i kryształu z Undergarden: cloggrum, froststeel, utherium, regalium, rogdorium i Forgotten."
+
+[quest.undergarden.underbeans]
+title = "Underbeans"
+text = "Krzewy Underbean rosną dziko. Uprażona fasola (Roasted Underbeans) to przyzwoity posiłek."
+
+[quest.undergarden.gloomgourd]
+title = "Gloomgourds"
+text = "Dynia z Undergarden: do posadzenia, wykrojenia albo upieczenia w placku."
+
+[quest.undergarden.gwibling]
+title = "Dziwna ryba"
+text = "Gwibling złowiony do wiadra."
+
+[quest.undergarden.stoneborn]
+title = "Interesy międzywymiarowe"
+text = "Stoneborn wędrują po lasach i po Forgotten Field i handlują z podróżnymi."
+
+[quest.undergarden.slingshot]
+title = "Proca"
+text = "Amunicją są Depthrock Pebble, ale wystrzelić można też Goo Ball, Gronglet i Rotten Blisterberry."
+
+[quest.undergarden.rotling]
+title = "Rotspawn"
+text = "Rotling, Rotwalker, Rotbelcher i Rotbeast: powód, by podróżować ze światłem."
+
+[quest.undergarden.shard_torch]
+title = "Shard Torch"
+text = "Pochodnia, która rani każdego Rotspawn w pobliżu."
+
+[quest.undergarden.rotbane]
+title = "Pogromca zgnilizny"
+text = "Zabity każdy rodzaj Rotspawn. Broń z utherium zadaje im o połowę więcej obrażeń."
+
+[quest.undergarden.infection]
+title = "Utheric Infection"
+text = [
+  "Narośla utherium (Utherium Growth) szerzą Utheric Infection, a zbyt silne zakażenie zabija.",
+  "Zjedzenie rogdorium albo efekt Purity je zmniejsza.",
+]
+loot_title = "Mały worek zaopatrzenia"
+
+[quest.undergarden.catacombs]
+title = "Zapomniane sale"
+text = "Katakumby, w których rządzą Forgotten i ich strażnik. W ich skrzyniach może być szablon kowalski do narzędzi Forgotten."
+
+[quest.undergarden.battleaxe]
+title = "Z zimnych, martwych rąk"
+text = "Cloggrum Battleaxe odebrany jednemu z Forgotten, który go nosi."
+
+[quest.undergarden.guardian]
+title = "Forgotten Guardian"
+text = "Pilnuje tuneli katakumb i upuszcza Forgotten Nugget."
+loot_title = "Łupy z katakumb"
+
+[quest.undergarden.forgotten_ingot]
+title = "Forgotten Ingot"
+text = "Dziewięć Forgotten Nugget tworzy sztabkę. Z szablonem kowalskim zamienia narzędzia i broń z cloggrum w wersje Forgotten, które szybciej kopią bloki z Undergarden i kruszą dreadrock."
+
+[quest.undergarden.forgotten_tools]
+title = "Zapomniany arsenał"
+text = "Komplet sześciu narzędzi i broni Forgotten."
+
+[quest.undergarden.minion]
+title = "Własny wartownik"
+text = "Carved Gloomgourd na bloku Forgotten Metal tworzy Forgotten Minion, wartownika."
+
+[quest.undergarden.depths]
+title = "W głąb"
+text = "Dno z dreadrock na samym spodzie Undergarden ustępuje tylko narzędziom Forgotten. Pod nim leży Depths."
+loot_title = "Łupy z katakumb"
+
+[quest.undergarden.infuser]
+title = "Infuser"
+text = "Dreadrock, rogdorium i Utheric Cluster. Z rogdorium lub utherium jako paliwem oczyszcza Utheric Cluster w kryształy utherium i nasyca zbroje."
+loot_title = "Mały worek zaopatrzenia"
+
+[quest.undergarden.denizen_camp]
+title = "Poznać miejscowych"
+text = "Denizen obozują w Depths wokół ogniska. Zniszczenie ogniska sprawia, że cały obóz staje się wrogi."
+
+[quest.undergarden.mask]
+title = "Jeden z nas"
+text = "Tajemnicza maska Denizen (Mysterious Mask)."
+
+[quest.undergarden.explore]
+title = "Podziemny kartograf"
+text = "Każdy biom Undergarden, od Ancient Sea po Infected Depths."
+
+[chapter.bumblezone]
+title = "Bumblezone"
+subtitle = "Wymiar wewnątrz olbrzymiego ula"
+
+[quest.bumblezone.enter]
+title = "Do ula"
+text = [
+  "Enderperła rzucona w gniazdo pszczół lub ul przenosi do Bumblezone, wymiaru plastrów miodu i pszczół.",
+  "Spadnięcie poniżej jego dna albo wzlot ponad sklepienie wyprowadza z powrotem, bez obrażeń.",
+]
+
+[quest.bumblezone.leave]
+title = "Wyjście lotem nurkowym"
+text = "Wyjście z Bumblezone przez dno albo przez sklepienie."
+
+[quest.bumblezone.bed]
+title = "Słodsze sny"
+text = "Łóżko w Bumblezone ustawia tam punkt odrodzenia i nie wybucha."
+
+[quest.bumblezone.protection]
+title = "Zdobyć przychylność"
+text = [
+  "Zabranie miodu z ula albo uderzenie pszczoły wywołuje Wrath of the Hive: atakuje każda pszczoła w pobliżu.",
+  "Karmienie pszczół lub bloków Honeycomb Brood Block miodem albo wodą z cukrem daje za to Protection of the Hive, a pszczoły bronią swojego przyjaciela.",
+]
+
+[quest.bumblezone.honey_permission]
+title = "Tylko przyjaźń"
+text = "Z Protection of the Hive można brać miód z Filled Porous Honeycomb Block i nikogo przy tym nie rozzłościć."
+
+[quest.bumblezone.honey_bucket]
+title = "Wiadro miodu"
+
+[quest.bumblezone.honey_slime]
+title = "Miód żyje"
+text = "Szlam nasycony miodem (Honey Slime). Jego miód można zebrać."
+
+[quest.bumblezone.beehemoth]
+title = "Beehemoth"
+text = "Oswojony wiadrami miodu i osiodłany Beehemoth to latający wierzchowiec."
+
+[quest.bumblezone.honey_compass]
+title = "Honey Compass"
+text = "Kompas, wiadro miodu, Honey Crystal Shards i Pollen Puff. Użyty w powietrzu w Bumblezone wskazuje labirynt Cell Maze."
+
+[quest.bumblezone.cell_maze]
+title = "Zgubić się w komórkach"
+text = "Labirynt komórek plastra miodu. Bez Protection of the Hive tutejsze pszczoły nie są przyjazne."
+
+[quest.bumblezone.throne_compass]
+title = "Na audiencję u królowej"
+text = "Honey Cocoon w budowlach ula czasem kryją kompas, który wskazuje Throne Pillar, tron Bee Queen."
+
+[quest.bumblezone.queen]
+title = "Bee Queen"
+text = [
+  "Bee Queen handluje z każdym, kto przyniesie to, co lubi. Od czasu do czasu prosi o coś konkretnego, za premię.",
+  "Pierwsza wymiana z nią rozpoczyna Queen's Desire, długą serię postępów.",
+]
+loot_title = "Duży worek zaopatrzenia"
+
+[quest.bumblezone.royal_jelly]
+title = "Mleczko pszczele"
+text = "Royal Jelly Bottle, nagroda za postępy Queen's Desire."
+
+[quest.bumblezone.stinger_spear]
+title = "Stinger Spear"
+text = "Włócznia z pszczelim żądłem na grocie, do znalezienia w budowlach ula. Można nią rzucać."
+loot_title = "Mały worek zaopatrzenia"
+
+[quest.bumblezone.bee_armor]
+title = "Pszczeli wojownik"
+text = "Pszczela zbroja, w której każda część ma własną moc, i najlepsza broń pszczół. Wszystko to można znaleźć w budowlach ula."
+
+[quest.bumblezone.shield]
+title = "Honey Crystal Shield"
+text = "Tarcza z kryształów miodu, wytworzona lub znaleziona. Naprawiana na kowadle staje się mocniejsza."
+
+[quest.bumblezone.essence]
+title = "Essence of the Bees"
+text = [
+  "Po zdobyciu wszystkich postępów Queen's Desire królowa wręcza Essence of the Bees.",
+  "Dzięki niej otwierają się Sempiternal Sanctum: sześć prób, każda z własną esencją.",
+]
+
+[quest.bumblezone.sanctum]
+title = "Pradawne początki"
+text = "Sempiternal Sanctum, do którego wchodzi się z Essence of the Bees."
+
+[quest.bumblezone.explore]
+title = "Pszczelografia"
+text = "Każdy biom Bumblezone."
 
 [chapter.space]
 title = "Kosmos"
@@ -2088,6 +2370,7 @@ text = [
   "Przykleić do rakiety sterowanie, silniki i zbiorniki paliwa, złożyć ją w stacji i wybrać cel z atlasu.",
   "Metalowe bloki na kadłubie zwiększają osłonę termiczną.",
 ]
+loot_title = "Duży worek zaopatrzenia"
 
 [quest.space.orbit]
 title = "Orbita Ziemi"
@@ -2126,6 +2409,7 @@ text = "Tytan, Raw Martian Iron i Volcanic Ash, prasowane z podgrzewaniem."
 [quest.space.martian_base]
 title = "Baza marsjańska"
 text = "Opuszczone bazy na Marsie wciąż kryją zapasy, a także nasiona."
+loot_title = "Mały worek zaopatrzenia"
 
 [quest.space.strawberry]
 title = "Martian Strawberry"
@@ -2158,6 +2442,7 @@ text = "Merkury wymaga 6 punktów nauki w atlasie. Za dnia skwar, nocą mróz."
 [quest.space.tungsten]
 title = "Wolfram"
 text = "Rudę wolframu znajduje się tylko na Merkurym."
+loot_title = "Mały worek zaopatrzenia"
 
 [quest.space.luna_chamber]
 title = "Luna Chamber"
@@ -2174,6 +2459,38 @@ text = [
   "Martian Compass, czyli Martian Steel wokół Targeting Computer, przeszukuje Marsa.",
 ]
 loot_title = "Nagroda z Martian Chamber"
+
+[quest.space.luna_vault]
+title = "Skarbiec Luna Chamber"
+text = "Skarbce w Luna Chamber otwiera klucz próby, tak jak te w komnatach prób na Ziemi."
+
+[quest.space.mercury_night]
+title = "Nocna zmiana na Merkurym"
+text = "Po zachodzie słońca Merkury zamarza. Temperature Regulator utrzymuje w skafandrze znośne warunki przez całą noc."
+
+[quest.space.grand_tour]
+title = "Wielka podróż"
+text = "Lądowanie na każdym świecie z atlasu: na Księżycu, Marsie, Wenus i Merkurym."
+loot_title = "Worek skarbów"
+
+[quest.space.orbital_survey]
+title = "Przegląd orbitalny"
+text = "Fotografia zrobiona na każdej orbicie: Ziemi, Marsa, Wenus i Merkurego."
+
+[quest.space.base_records]
+title = "Archiwum bazy"
+text = "Fotografia zrobiona wewnątrz opuszczonej bazy księżycowej, do archiwum."
+
+[quest.space.meals]
+title = "Posiłki poza Ziemią"
+text = [
+  "Danie z modów Delight zjedzone na Księżycu, na Marsie, na Wenus i na Merkurym.",
+  "Liczą się pełne dania z modów Delight: gulasze, zupy, makarony, dania z ryżu, pieczenie i tym podobne.",
+]
+
+[quest.space.mars_tree]
+title = "Drzewo na Marsie"
+text = "Sadzonka z Biomes O' Plenty, która wyrosła w drzewo na Marsie. Zadanie zalicza się, gdy ktoś stanie na jego liściach."
 
 [chapter.create]
 title = "Create"
@@ -2293,6 +2610,7 @@ title = "Tory kolejowe"
 [quest.create.train]
 title = "Wszyscy na pokład"
 text = "Zbudować pociąg: potrzebne są wózki, kontroler pociągów i stacja kolejowa."
+loot_title = "Duży worek zaopatrzenia"
 
 [quest.create.signals]
 title = "Sygnały kolejowe"
@@ -2448,6 +2766,20 @@ text = "Sztabka miedzi i odpływ. Postawiony na zbiorniku, po kliknięciu prawym
 [quest.create.bulk_freezing]
 title = "Hurtowe zamrażanie"
 text = "Obudowany wiatrak wiejący przez sypki śnieg zamraża przedmioty: lód w zbity lód, zbity lód w niebieski lód lodowcowy, magmowy krem w kule szlamu, a płomienne różdżki w wichrowe różdżki."
+
+[quest.create.chunk_loader]
+title = "Chunk Loader"
+text = [
+  "Empty Andesite Chunk Loader użyty na ghaście chwyta go do środka. Obracany przez wał wystarczająco szybko, chunk loader utrzymuje swój chunk załadowany.",
+  "Gdy obrót ustaje, chunk wyładowuje się po krótkiej chwili. Komparator odczytuje, czy urządzenie działa.",
+]
+
+[quest.create.brass_chunk_loader]
+title = "Brass Chunk Loader"
+text = [
+  "Wytwarza się go w mechanicznych stołach rzemieślniczych. Jego panel wartości ustawia obszar: 1 na 1, 3 na 3 lub 5 na 5 chunków; większy obszar wymaga większej prędkości.",
+  "Na pociągu lub innej maszynie ładuje obszar 3 na 3 chunki wokół siebie bez obrotu. Obok stacji kolejowej ładuje ten obszar, dopóki stoi przy niej pociąg.",
+]
 
 [chapter.quark]
 title = "Quark"
@@ -2666,6 +2998,7 @@ text = "Głęboko pod ziemią: zamknięta komnata, a w niej zbroja. Nie jest pus
 [quest.mowzies_mobs.wroughtnaut]
 title = "Ferrous Wroughtnaut"
 text = "Uniknąć ciosu topora, a potem uderzyć w plecy, gdy topór utknie."
+loot_title = "Duży worek zaopatrzenia"
 
 [quest.mowzies_mobs.wrought_axe]
 title = "Axe of a Thousand Metals"
@@ -2693,6 +3026,7 @@ text = "Frostmaw śpi w śniegu z kryształem u boku. Trzeba zabrać kryształ, 
 [quest.mowzies_mobs.frostmaw]
 title = "Frostmaw"
 text = "Ogromna lodowa małpa. Trzeba być w ciągłym ruchu i unikać jej oddechu."
+loot_title = "Duży worek zaopatrzenia"
 
 [quest.mowzies_mobs.naga]
 title = "Naga"
@@ -2761,6 +3095,7 @@ title = "Ignited Revenant"
 [quest.cataclysm.ignis]
 title = "Ignis"
 text = "Płonący rycerz. Po pokonaniu Ignis zostawia Ignitium."
+loot_title = "Worek skarbów"
 
 [quest.cataclysm.ignitium]
 title = "Ignitium"
@@ -2770,6 +3105,7 @@ title = "Starożytna fabryka"
 
 [quest.cataclysm.harbinger]
 title = "The Harbinger"
+loot_title = "Worek skarbów"
 
 [quest.cataclysm.find_sunken_city]
 title = "Zatopione miasto"
@@ -2780,6 +3116,7 @@ title = "Clawdian"
 
 [quest.cataclysm.leviathan]
 title = "The Leviathan"
+loot_title = "Worek skarbów"
 
 [quest.cataclysm.find_pyramid]
 title = "Przeklęta piramida"
@@ -2811,6 +3148,229 @@ loot_title = "Skarb z gniazda"
 title = "Przetrwać Cataclysm"
 text = "Wszyscy bossowie z Cataclysm pokonani. Teraz nic na tym świecie nie powinno już budzić strachu."
 loot_title = "Nagroda mistrza"
+
+[chapter.born_in_chaos]
+title = "Born in Chaos"
+subtitle = "Noce z nowymi potworami i Dark Metal, który noszą przy sobie"
+
+[quest.born_in_chaos.start]
+title = "Born in Chaos"
+text = [
+  "Born in Chaos dodaje potwory do nocy w zwykłym świecie: zombie w beczkach, zgrzybiałe szkielety, Dread Hound, Bonescaller i inne.",
+  "Kilka z nich to bossowie, którzy pojawiają się rzadko. Ten rozdział omawia ich oraz sprzęt z Dark Metal, wytwarzany z tego, co upuszczają.",
+]
+
+[quest.born_in_chaos.dark_metal]
+title = "Mroczny metal"
+text = "Kawałki Dark Metal (Piece of Dark Metal) wypadają z Door Knight, Skeleton Thrasher, Zombie Bruiser i Bonescaller, a także leżą w Dark Metal Deposit w budowlach Born in Chaos."
+
+[quest.born_in_chaos.dark_ingot]
+title = "Mroczna kuźnia"
+text = "Dark Metal przetopiony w piecu hutniczym daje Dark Metal Ingot. Dziewięć bryłek również tworzy sztabkę."
+
+[quest.born_in_chaos.dark_weapon]
+title = "Mroczny kowal"
+text = "Dowolna broń z Dark Metal. Każda ma własną sztuczkę, opisaną w podpowiedzi po wciśnięciu Shift."
+
+[quest.born_in_chaos.dark_armor]
+title = "Rycerz chaosu"
+text = [
+  "Zbroja z Dark Metal to netherytowa zbroja ulepszona na stole kowalskim płytami Dark Metal Armor Plate.",
+  "Pełny komplet daje odporność na obumieranie, a przy niskim zdrowiu szał (Rampage).",
+]
+loot_title = "Duży worek zaopatrzenia"
+
+[quest.born_in_chaos.warblade]
+title = "W sam raz"
+text = "Dark Warblade jest za ciężki, by dobrze nim władać bez efektu siły."
+
+[quest.born_in_chaos.bonescaller]
+title = "Młodszy przywoływacz"
+text = "Bonescaller wskrzesza małe szkielety, które walczą za niego. Jego trzeba pokonać najpierw."
+
+[quest.born_in_chaos.bonescaller_staff]
+title = "Kieszonkowa nekromancja"
+text = "Bonescaller Staff wskrzesza małe szkielety, które walczą dla tego, kto go trzyma."
+
+[quest.born_in_chaos.supreme_bonescaller]
+title = "Starszy przywoływacz"
+text = "Supreme Bonescaller jest znacznie rzadszy od pozostałych i ma drugą fazę."
+loot_title = "Duży worek zaopatrzenia"
+
+[quest.born_in_chaos.hound_leader]
+title = "Wielkie psisko"
+text = "Dread Hound polują w stadach. Ich przywódca (Dire Hound Leader) jest rzadszy i większy."
+
+[quest.born_in_chaos.mother_spider]
+title = "Koszmar arachnofoba"
+text = "Mother Spider przywołuje do siebie małe pająki i pluje pajęczyną."
+
+[quest.born_in_chaos.spider_bite]
+title = "Pajęczy watażka"
+
+[quest.born_in_chaos.clown]
+title = "Życie okazało się komedią"
+text = "Zombie Clown krążą nocą i trzymają się swoich wozów."
+
+[quest.born_in_chaos.demoman]
+title = "Dobry saper"
+
+[quest.born_in_chaos.missioner]
+title = "Mroczny stwórca"
+loot_title = "Mały worek zaopatrzenia"
+
+[quest.born_in_chaos.exorcism]
+title = "Egzorcyzm"
+text = "Spirit of Chaos opętuje inne potwory. Zabity opętany potwór."
+
+[quest.born_in_chaos.lifestealer]
+title = "Groza pod płaszczem"
+text = "Lifestealer wysysa życie każdym ciosem i powraca w swojej prawdziwej postaci."
+loot_title = "Duży worek zaopatrzenia"
+
+[quest.born_in_chaos.dark_atrium]
+title = "Pod ochroną ciemności"
+text = "Dark Atrium daje na godzinę efekt Dark Ward, który może uratować przed śmiercią."
+
+[quest.born_in_chaos.nightmare_stalker]
+title = "Walka z koszmarami"
+loot_title = "Duży worek zaopatrzenia"
+
+[quest.born_in_chaos.nightmare_armor]
+title = "Jedność z ciemnością"
+text = "Pełny komplet zbroi Nightmare, z Dark Metal Ingot i Monster Skin. Skórę upuszczają Dread Hound."
+
+[quest.born_in_chaos.dark_vortex]
+title = "Ciemniejący wiatr"
+
+[quest.born_in_chaos.glutton_fish]
+title = "Groza głębin"
+text = "Glutton Fish żyje w głębokich oceanach. Jej żołądek można rozpruć, by wydobyć to, co jest w środku."
+
+[quest.born_in_chaos.thornshell_crab]
+title = "Recykling odpadów"
+text = "Thornshell Crab nakarmiony zgniłym mięsem lub zgniłą rybą. Czasem oddaje w zamian Spiny Shell."
+
+[quest.born_in_chaos.spiny_armor]
+title = "Wojownik w skorupie"
+text = "Pełny komplet zbroi ze Spiny Shell rani wszystko, co uderzy osobę, która ją nosi."
+
+[quest.born_in_chaos.transmuting_elixir]
+title = "Transmutologia"
+text = "Transmuting Elixir zamienia niektóre stworzenia i bloki w coś innego."
+
+[quest.born_in_chaos.sir_pumpkinhead]
+title = "Dyniowy jegomość"
+text = "Sir Pumpkinhead pojawia się tylko w okresie Halloween, od 25 października do 5 listopada."
+
+[quest.born_in_chaos.lord_pumpkinhead]
+title = "Ostatnia noc"
+loot_title = "Duży worek zaopatrzenia"
+
+[quest.born_in_chaos.krampus]
+title = "Nie ten Mikołaj"
+text = "Złe uczynki, takie jak zabijanie młodych zwierząt, zwiększają niegrzeczność (naughtiness), a gdy uzbiera się jej dość, przychodzi Krampus. Creepy Cookies With Milk ją obniżają."
+
+[chapter.guns]
+title = "Broń palna"
+subtitle = "Timeless and Classics Zero, jego trzy stoły i sprzęt z LR Tactical"
+
+[quest.guns.gun_smith_table]
+title = "Stół Rusznikarski"
+text = [
+  "Trzy pnie, cztery sztabki żelaza i blok żelaza tworzą Stół Rusznikarski, z którego pochodzi każda broń palna.",
+  "Jego karty pokazują pistolety, karabiny, strzelby, karabiny snajperskie i inne, z Timeless and Classics Zero i Daffa's Arsenal, każdą z potrzebnymi materiałami.",
+]
+
+[quest.guns.first_gun]
+title = "Pan wojny"
+text = [
+  "Pierwsza broń ze Stołu Rusznikarskiego. Glock 17 wymaga szesnastu sztabek żelaza; większa broń potrzebuje też pni, lazurytu lub innych materiałów.",
+  "Lewy przycisk strzela, prawy celuje, R przeładowuje, a przycisk myszy 4 (tylny boczny) zmienia tryb ognia. Do przeładowania broń potrzebuje własnej amunicji w ekwipunku.",
+]
+
+[quest.guns.ammo_box]
+title = "Zapas amunicji"
+text = "Deski wokół sztabki żelaza tworzą Żelazny pojemnik na amunicję, który mieści jeden rodzaj amunicji. Jest też częścią Stołu składania amunicji."
+
+[quest.guns.ammo_table]
+title = "Blask prochu"
+text = [
+  "Dwie sztabki miedzi, sztabka żelaza i pojemnik na amunicję tworzą Stół składania amunicji, na którym powstaje każdy rodzaj amunicji.",
+  "Amunicja to głównie miedź i proch: dziesięć sztabek miedzi i dwie porcje prochu dają pięćdziesiąt naboi 9 mm.",
+]
+
+[quest.guns.first_kill]
+title = "Czasy się zmieniły"
+text = "Potwór powalony z broni palnej. Kule nie niszczą tu bloków ani ich nie podpalają, więc walka w pobliżu bazy jej nie zrujnuje."
+
+[quest.guns.ammo_storage]
+title = "Większy zapas amunicji"
+text = "Ammo Storage z ośmiu bloków żelaza, później ulepszany do złotego i diamentowego, przechowuje dużo amunicji w jednym bloku."
+
+[quest.guns.attachment_table]
+title = "Ulepszać doskonałe"
+text = "Szkło, pochodnia redstone, sztabki żelaza i skrzynia tworzą Stół dodatków: celowniki, nasadki wylotowe, kolby, chwyty, lasery i powiększone magazynki."
+
+[quest.guns.first_attachment]
+title = "Rusznikarz"
+text = "Alt+C z bronią w ręce otwiera ekran jej dodatków, na którym zakłada się i zdejmuje celowniki, chwyty i resztę."
+
+[quest.guns.full_kit]
+title = "Pełne uzbrojenie"
+text = "Broń z zajętymi wszystkimi sześcioma polami na dodatki."
+loot_title = "Duży worek zaopatrzenia"
+
+[quest.guns.target]
+title = "Czas na strzelnicę"
+text = "Sztabki żelaza, redstone i deski tworzą Cel Człekopodobny, do ćwiczeń i do przystrzeliwania celownika. Cel na wagoniku się porusza."
+
+[quest.guns.long_shot]
+title = "Kalibracja parametrów"
+text = "Cel trafiony ze 128 bloków. Pomaga celownik i pewna ręka."
+
+[quest.guns.display]
+title = "Wystawa broni"
+text = "Pegboard, Gun Display Case albo Kamienny posąg do prezentowania broni. Pegboard można barwić."
+
+[quest.guns.sniper]
+title = "Prawdziwy pojedynek snajperów"
+text = "Szkielet powalony z odległości ponad 100 bloków."
+
+[quest.guns.enderman]
+title = "Nie do uniknięcia"
+text = "Endermani unikają strzał, ale nie zawsze kul."
+
+[quest.guns.gunship]
+title = "Kanonierka"
+text = "Stworzenie powalone z broni palnej w locie na elytrach."
+
+[quest.guns.tactical_table]
+title = "Stół taktyczny"
+text = [
+  "Własny stół LR Tactical (Smithing Table(LRT)): trzy pnie, piec hutniczy, blok żelaza, beczka i dwie sztabki żelaza.",
+  "Wytwarza granaty, broń do walki wręcz, przedmioty medyczne i tarczę błyskową (Flash Shield).",
+]
+
+[quest.guns.grenade]
+title = "Wyciągnąć zawleczkę"
+text = [
+  "Granat ze stołu taktycznego. Granaty odłamkowe wymagają żelaza, prochu i netherowego kwarcu; dymne, błyskowe i koktajle Mołotowa mają własne przepisy.",
+  "Lewy przycisk rzuca. Granaty nie niszczą tu bloków.",
+]
+
+[quest.guns.medkit]
+title = "Medycyna polowa"
+text = "Przedmiot medyczny: apteczka, worek krwi, środki przeciwbólowe lub zestaw chirurgiczny. Każdy leczy lub usuwa efekty na swój sposób, zgodnie z opisem w podpowiedzi."
+
+[quest.guns.melee]
+title = "Walka wręcz"
+text = "Sztylet, karambit lub kij baseballowy. Każdy ma dwa ataki, pod lewym i prawym przyciskiem."
+
+[quest.guns.flash_shield]
+title = "Tarcza błyskowa"
+text = "Tarcza z jasną lampą: dwa bloki żelaza, lampa redstone, odłamek ametystu i dwie płomienne różdżki."
+loot_title = "Mały worek zaopatrzenia"
 
 [chapter.bounties]
 title = "Polowania na potwory"
@@ -2884,6 +3444,10 @@ title = "Pod obserwacją"
 [quest.bounties.sculk_snappers]
 title = "Odgryźć się"
 
+[quest.bounties.rotspawn]
+title = "Zgnilizna w ciemności"
+text = "Rotlingi roją się w ciemnościach Undergarden. Shard Torch w pobliżu je rani."
+
 [quest.bounties.draugr]
 title = "Niespokojni zmarli"
 
@@ -2913,6 +3477,13 @@ title = "Raptory w upale"
 title = "Bagienny rój"
 text = "Stworzenia Venomite roją się nad biomem Yagroot Swamp. Są neutralne, dopóki nikt ich nie zaatakuje."
 
+[quest.bounties.dread_hounds]
+title = "Polowanie na ogary"
+text = "Dread Hound z Born in Chaos polują nocą w stadach."
+
+[quest.bounties.bonescallers]
+title = "Łamacze kości"
+
 [chapter.bounty_boards]
 title = "Tablice zleceń"
 subtitle = "Bountiful: zlecenia z nagrodami na tablicach w wioskach"
@@ -2923,6 +3494,7 @@ text = [
   "Bountiful umieszcza tablice zleceń (Bounty Board) w wioskach; można też wytworzyć własną (potrzebny jest diament).",
   "Z tablicy bierze się zlecenie (Bounty): trzeba dostarczyć przedmioty albo zabić stworzenia, których wymaga, zanim skończy się czas.",
 ]
+loot_title = "Mały worek zaopatrzenia"
 
 [quest.bounty_boards.first]
 title = "Uczciwa zapłata za uczciwą pracę"
@@ -2987,6 +3559,11 @@ loot_title = "Łupy z fortecy"
 [quest.boss_rematches.warden]
 title = "Znowu nadzorca"
 loot_title = "Łupy ze starożytnego miasta"
+
+[quest.boss_rematches.forgotten_guardian]
+title = "Znowu Forgotten Guardian"
+text = "W tunelach innych katakumb czekają kolejni strażnicy."
+loot_title = "Łupy z katakumb"
 
 [quest.boss_rematches.elder_guardian]
 title = "Znowu prastrażnik"
@@ -3058,12 +3635,28 @@ title = "Znowu Eye of the Storm"
 text = "Każdy mosiężny loch ma własnego bossa Eye of the Storm."
 loot_title = "Nagroda z mosiężnego lochu"
 
+[quest.boss_rematches.lifestealer]
+title = "Znowu Lifestealer"
+text = "Z czasem Lifestealer znów pojawia się w zwykłym świecie."
+loot_title = "Łupy chaosu"
+
+[quest.boss_rematches.nightmare_stalker]
+title = "Znowu Nightmare Stalker"
+loot_title = "Łupy chaosu"
+
 [chapter.lunar_events]
 title = "Wydarzenia księżycowe"
 subtitle = "Enhanced Celestials: Blood Moon, Harvest Moon i Blue Moon"
 
 [quest.lunar_events.moon_watch]
 title = "Obserwacja księżyca"
+text = [
+  "Niektórych nocy księżyc się zmienia, a czat ogłasza to, gdy wschodzi.",
+  "Blood Moon: nieumarli pojawiają się hordami i nie da się spać. Harvest Moon: uprawy dają więcej plonów.",
+  "Blue Moon: szczęście rośnie, kowadło kosztuje mniej, doświadczenie przybywa szybciej, a magiczne latarnie sięgają dalej.",
+  "Super Moon: wszędzie szlamy. Blood Moon, Harvest Moon i Blue Moon mają też rzadszą wersję „super”.",
+  "Te zadania wracają, a każde liczy się ponownie za każdym razem, gdy wraca jego księżyc.",
+]
 check = "Niebo pod obserwacją"
 
 [quest.lunar_events.blood_moon]
@@ -3088,12 +3681,15 @@ loot_title = "Kosz dożynkowy"
 
 [quest.lunar_events.super_harvest_moon]
 title = "Super Harvest Moon"
+text = "Cała noc Super Harvest Moon, aż do rana: uprawy dają jeszcze więcej plonów."
 
 [quest.lunar_events.blue_moon]
 title = "Blue Moon"
+text = "Zakląć cokolwiek podczas Blue Moon; kowadło kosztuje wtedy o połowę mniej, a doświadczenie przybywa dwa razy szybciej."
 
 [quest.lunar_events.super_blue_moon]
 title = "Super Blue Moon"
+text = "Zakląć cokolwiek podczas Super Blue Moon; kowadło kosztuje wtedy jedną czwartą zwykłej ceny, a doświadczenie przybywa cztery razy szybciej."
 loot_title = "Szczęśliwe książki"
 
 [quest.lunar_events.super_moon]
@@ -3146,6 +3742,7 @@ title = "Artefakty: przydatne"
 
 [quest.collections.artifacts_rare]
 title = "Artefakty: rzadkie znaleziska"
+loot_title = "Worek skarbów"
 
 [quest.collections.unique_fire]
 title = "Unikaty: ogień"

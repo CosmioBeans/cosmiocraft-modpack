@@ -19,6 +19,7 @@ dimensions = "Outros mundos"
 mods = "Mods grandes"
 ongoing = "Sempre há algo para fazer"
 
+
 [chapter.welcome]
 title = "Boas-vindas"
 subtitle = "Para começar: como funcionam o livro, os grupos e as ajudas do pack"
@@ -30,9 +31,9 @@ text = [
   "Este livro percorre o pack inteiro: cada mod tem um capítulo ou algumas missões.",
   "Ele abre com Alt+J ou com o botão do livro no inventário.",
   "",
-  "As missões se completam sozinhas quando o que pedem é feito. Depois, clicar na recompensa para resgatá-la.",
-  "O progresso é compartilhado com o grupo, e cada jogador resgata as próprias recompensas.",
-  "Os capítulos de \"Sempre há algo para fazer\" voltam sempre.",
+  "As missões se completam sozinhas quando a tarefa é feita. Depois, um clique em cada recompensa a resgata.",
+  "O progresso é compartilhado com o grupo, e as recompensas são resgatadas por cada jogador.",
+  "Os capítulos de \"Sempre há algo para fazer\" voltam repetidas vezes.",
 ]
 check = "Lido"
 
@@ -71,15 +72,18 @@ check = "Receita consultada"
 [quest.welcome.talk]
 title = "Dizer oi"
 text = [
-  "Chat de voz por proximidade: segurar Z para falar; V abre o menu de voz e N silencia o microfone.",
+  "Chat de voz por proximidade: Z é apertar para falar, V abre o menu de voz e N silencia o microfone.",
   "Um toque em X marca um lugar para os amigos; segurar X abre a roda de marcações.",
+  "No chat, códigos como :smile: viram emojis, e o botão no fim da linha do chat lista todos eles.",
+  "Uma mensagem no chat, ou algumas palavras pelo chat de voz, completa esta missão.",
 ]
 
 [quest.welcome.emotes]
 title = "Um aceno"
 text = [
   "A roda de emotes do Emotecraft faz emotes que todos por perto conseguem ver. A tecla dela fica em Opções > Controles.",
-  "O Quark tem mais alguns emotes atrás de um botão na tela do chat.",
+  "A missão se completa quando um emote do Emotecraft é feito com outro jogador a até 16 blocos.",
+  "Os emotes do Quark, atrás de um botão na tela do chat, são um extra e não contam aqui.",
 ]
 
 [quest.welcome.carry]
@@ -100,8 +104,8 @@ text = [
 [quest.welcome.veinmine]
 title = "Veios inteiros"
 text = [
-  "Colocar o encantamento Veinmine em uma picareta: ele vem da mesa de encantamentos, dos bibliotecários ou de saques.",
-  "Depois disso, quebrar um minério quebra o veio inteiro.",
+  "O encantamento Veinmine vai em uma picareta. Ele vem da mesa de encantamentos, dos bibliotecários ou de saques.",
+  "Depois, quebrar um minério quebra o veio inteiro.",
 ]
 
 [chapter.stone_age]
@@ -159,6 +163,28 @@ text = "Uma mesa de encantamentos pede um livro, diamantes e obsidiana. Estantes
 title = "Coberto de diamantes"
 text = "Qualquer peça de armadura de diamante. Hora de enfrentar o que há lá fora."
 loot_title = "Um caixote de ferreiro"
+
+[quest.stone_age.iron_furnace]
+title = "Fornalhas mais rápidas"
+text = [
+  "Oito lingotes de ferro em volta de uma fornalha fazem uma Iron Furnace, que funde mais rápido.",
+  "Ferro, ouro, diamante, esmeralda, depois obsidiana ou cristal, e por fim netherita: cada nível é mais rápido que o anterior. Os kits de melhoria levam uma fornalha já colocada ao nível seguinte.",
+]
+
+[quest.stone_age.furnace_augments]
+title = "Augments"
+text = [
+  "Os Augments vão nos slots de augment de uma fornalha. O de Speed corta pela metade o tempo de cozimento e gasta o dobro de combustível; o de Fuel Efficiency dobra o calor do combustível e cozinha 25% mais devagar.",
+  "Os augments de Blasting e de Smoking limitam a fornalha a essas receitas.",
+]
+
+[quest.stone_age.diamond_furnace]
+title = "Diamond Furnace"
+text = "Feita com uma Golden Furnace, diamantes e vidro."
+
+[quest.stone_age.netherite_furnace]
+title = "Netherite Furnace"
+text = "A fornalha mais rápida: uma Obsidian Furnace com lingotes de netherita, creme de magma e uma base de fogo das almas."
 
 [chapter.farming_food]
 title = "Agricultura e comida"
@@ -363,6 +389,7 @@ text = "Melhorar a mochila em uma grade de fabricação: mais slots e mais slots
 
 [quest.storage_travel.gold_backpack]
 title = "Mochila de ouro"
+loot_title = "Saco pequeno de suprimentos"
 
 [quest.storage_travel.diamond_backpack]
 title = "Mochila de diamante"
@@ -478,6 +505,7 @@ text = [
 
 [quest.gear_combat.diamond_weapon]
 title = "Peso pesado"
+loot_title = "Saco pequeno de suprimentos"
 
 [quest.gear_combat.netherite_weapon]
 title = "Lâmina de netherita"
@@ -491,7 +519,7 @@ text = "As Runic Tablets dão um poder mágico aleatório a uma arma na bancada 
 title = "Uma arma com nome"
 text = [
   "Armas únicas (de nome dourado) se escondem em baús de masmorras e estruturas, cada uma com uma habilidade própria.",
-  "C usa a habilidade de uma arma. O capítulo Coleções registra cada uma encontrada.",
+  "O botão 4 do mouse, o lateral de trás, usa a habilidade de uma arma. O capítulo Coleções registra cada uma encontrada.",
 ]
 loot_title = "O espólio de um baú de masmorra"
 
@@ -524,6 +552,7 @@ text = "Os moldes de ferraria de enfeite de armadura vêm de estruturas do mundo
 [quest.gear_combat.totem]
 title = "À beira da morte"
 text = "Invocadores deixam cair totens da imortalidade. Um deles, na mão, salva da morte uma vez."
+loot_title = "Saco pequeno de suprimentos"
 
 [quest.gear_combat.trident]
 title = "Jogada de mestre"
@@ -532,6 +561,7 @@ text = "Os afogados às vezes carregam tridentes."
 [quest.gear_combat.monsters_hunted]
 title = "Monstros caçados"
 text = "Matar um monstro hostil vanilla de cada tipo."
+loot_title = "Saco do tesouro"
 
 [chapter.decoration]
 title = "Móveis e decoração"
@@ -623,8 +653,8 @@ check = "Testado"
 [quest.decoration.furnished]
 title = "Totalmente mobiliado"
 text = "Todos os cômodos têm móveis, as janelas têm cortinas e o telhado está no lugar. Hora de celebrar a casa nova."
-loot_title = "Um presente de casa nova"
 check = "Casa mobiliada"
+loot_title = "Um presente de casa nova"
 
 [chapter.kitchen]
 title = "Cozinha e vinhedo"
@@ -770,6 +800,7 @@ text = [
 [quest.kitchen.bnc_chef]
 title = "Chef de todos os tempos"
 text = "Comer todas as refeições do Brewin' and Chewin': as conservas, os alimentos fermentados, os pratos com queijo, a pizza e o fondue."
+loot_title = "Saco grande de suprimentos"
 
 [quest.kitchen.bnc_drinks]
 title = "Mais uma saideira"
@@ -799,6 +830,7 @@ text = [
   "Um Bell Pepper, arroz e um recheio (carne, peixe, um ovo ou um legume) cozinham e viram um Stuffed Bell Pepper.",
   "Stuffed Bell Peppers verdes, amarelos e vermelhos em uma tigela fazem um Bell Pepper Medley; com as cores claras e com as escuras saem outros dois.",
 ]
+loot_title = "Saco grande de suprimentos"
 
 [quest.kitchen.mnd_hoglin]
 title = "Hoglin Loin"
@@ -829,6 +861,7 @@ text = [
   "Raw Stuffed Hoglin: uma Hoglin Hide, dois Hoglin Loins, quatro presuntos, uma Crimson Fungus Colony e uma Warped Fungus Colony.",
   "Cozido na panela com um tempero picante (Bullet Pepper, Pepper Powder ou pó de blaze), um fungo carmesim e duas saladas do Nether, ele vira um banquete para o grupo.",
 ]
+loot_title = "Saco grande de suprimentos"
 
 [quest.kitchen.ed_knife]
 title = "Uma faca do End"
@@ -865,6 +898,7 @@ text = [
   "Obsidiana, quatro cristais do End e um Dragon Tooth fazem um Non Hatchable Dragon Egg. Cortado em uma tábua de corte com uma estrela do Nether, ele dá Liquid Dragon Egg e uma casca.",
   "Dragon Meat Stew e Steamed Dragon Egg são cozidos na panela e servidos na casca.",
 ]
+loot_title = "Saco grande de suprimentos"
 
 [chapter.arts_music]
 title = "Artes e música"
@@ -939,8 +973,8 @@ title = "Toca-discos automático"
 [quest.arts_music.show]
 title = "Noite de estreia"
 text = "Pinturas e fotos nas paredes, uma banda e um disco próprio: montar um espetáculo."
-loot_title = "A bilheteria"
 check = "Espetáculo apresentado"
+loot_title = "A bilheteria"
 
 [chapter.dogs]
 title = "Cães"
@@ -1103,6 +1137,7 @@ text = [
   "Com as duas em loop, um só trem leva o correio de todos.",
 ]
 check = "Trem postal circulando entre as bases"
+loot_title = "Saco grande de suprimentos"
 
 [quest.neighbors.shop]
 title = "Loja aberta"
@@ -1111,6 +1146,7 @@ text = [
   "Uma toalha de mesa (lã e liga de andesito) usada no balconista vira uma oferta. Colocada, ela mostra a mercadoria, e o espaço na lateral recebe o preço.",
   "As mercadorias compradas saem da empacotadora da loja em um pacote, para uma esteira ou uma rã-porto levar até o balcão. Com a rede trancada na tela do balconista, os outros jogadores ficam só com a lista de compras.",
 ]
+loot_title = "Saco grande de suprimentos"
 
 [quest.neighbors.buying]
 title = "Pagar com itens"
@@ -1134,6 +1170,7 @@ text = [
   "Um telégrafo de estoque em cada base, vinculado a um dos conectores de estoque do armazém, faz pedidos do estoque compartilhado, com a rã-porto ou a caixa de correio da própria base como endereço. A rede fica destrancada para que todos possam fazer pedidos.",
 ]
 check = "Bases fazendo pedidos a um só armazém"
+loot_title = "Saco grande de suprimentos"
 
 [chapter.biomes]
 title = "Biomas"
@@ -1208,6 +1245,7 @@ text = "Visitar todos os biomas vanilla da Superfície."
 [quest.biomes.globetrotter]
 title = "Biomas de sobra"
 text = "Visitar todos os biomas do Biomes O' Plenty, incluindo os do Nether e do End."
+loot_title = "Saco do tesouro"
 
 [chapter.structures]
 title = "Estruturas"
@@ -1328,6 +1366,7 @@ loot_title = "O segredo da mansão"
 
 [quest.structures.all_illager]
 title = "Caçador de illagers"
+text = "Todos os tipos de estrutura de illagers e de bruxas do Dungeons and Taverns, encontrados, com as cabanas de bruxa do YUNG no lugar da cabana do pântano vanilla."
 
 [quest.structures.trail_ruins]
 title = "Ruínas de trilha"
@@ -1353,6 +1392,7 @@ text = [
 
 [quest.structures.loot_25]
 title = "Caçador de tesouros"
+loot_title = "Saco pequeno de suprimentos"
 
 [quest.structures.loot_100]
 title = "Acumulador de tesouros"
@@ -1423,6 +1463,7 @@ text = "Algumas fortalezas do When Dungeons Arise flutuam no alto do céu."
 
 [quest.dungeons.keep_kayra]
 title = "Keep Kayra"
+loot_title = "Saco de suprimentos"
 
 [quest.dungeons.shiraz_palace]
 title = "Palácio de Shiraz"
@@ -1446,6 +1487,7 @@ title = "Fortaleza solitária"
 [quest.dungeons.shrine]
 title = "Santuário de combate"
 text = "Os santuários são lutas em cinco níveis, cada um mais difícil que o anterior."
+loot_title = "Saco pequeno de suprimentos"
 
 [quest.dungeons.spider_boss]
 title = "Aranha gigante"
@@ -1546,6 +1588,7 @@ text = "Os glares vivem nas cavernas verdejantes e apontam os lugares escuros. B
 [quest.wildlife.rascal]
 title = "Esconde-esconde"
 text = "Um rascal se esconde nas minas e quer brincar. Encontrá-lo três vezes."
+loot_title = "Saco pequeno de suprimentos"
 
 [quest.wildlife.crab_claw]
 title = "Braço longo"
@@ -1579,6 +1622,31 @@ text = "Libertar um sereno de um posto avançado de saqueadores ou de uma mansã
 [quest.wildlife.breed_all]
 title = "De dois em dois"
 text = "Reproduzir todos os animais vanilla."
+loot_title = "Saco grande de suprimentos"
+
+[quest.wildlife.pearl]
+title = "Caçador de pérolas"
+text = "Os Clams vêm da pesca, dos afogados e dos baús de naufrágios. As Otters abrem os Clams, e alguns guardam uma Pearl."
+
+[quest.wildlife.pearl_necklace]
+title = "Pearl Necklace"
+text = "Quatro Pearls fazem um colar: nado mais rápido, e os afogados e os guardiões demoram mais para notar quem o usa. Mais uma Pearl sobe o nível dele, até três."
+
+[quest.wildlife.silk]
+title = "Silk"
+text = "Os Silk Cocoons ficam pendurados em algumas florestas e nas cavernas verdejantes. A tesoura os corta para obter Silk."
+
+[quest.wildlife.grappling_hook]
+title = "Grappling Hook"
+text = "Silk e um lingote de ferro fazem um Grappling Hook."
+
+[quest.wildlife.koi]
+title = "Koi"
+text = "Um Koi Fish, capturado em um balde de água."
+
+[quest.wildlife.sea_bunny]
+title = "Sea Bunny"
+text = "Um Sea Bunny, capturado em um balde de água. A gosma dele pode ser engarrafada."
 
 [chapter.nether]
 title = "O Nether"
@@ -1665,6 +1733,7 @@ text = "O Biomes O' Plenty também cria novos biomas no Nether, como o vale visc
 [quest.nether.explore_nether]
 title = "Destinos escaldantes"
 text = "Visitar todos os biomas vanilla do Nether."
+loot_title = "Saco de suprimentos"
 
 [quest.nether.summon_wither]
 title = "O morro do Wither uivante"
@@ -1929,6 +1998,7 @@ title = "Fragmentos de eco"
 [quest.otherside.warden]
 title = "A Sentinela"
 text = "Melhor lutar em grupo e levar muitas flechas. Ela deixa cair o coração das profundezas."
+loot_title = "Saco do tesouro"
 
 [quest.otherside.heart]
 title = "Coração das profundezas"
@@ -1979,6 +2049,11 @@ title = "Cajado sonoro"
 [quest.otherside.warden_armor]
 title = "Armadura do defensor"
 text = "A armadura do defensor, melhorada a partir da de netherita com um molde de ferraria de melhoria de defensor."
+loot_title = "Saco do tesouro"
+
+[quest.otherside.warden_portrait]
+title = "Retrato de um Sentinela"
+text = "Uma fotografia de um Sentinela no Otherside, com o Sentinela no quadro. De longe já serve."
 
 [quest.otherside.soul_elytra]
 title = "Élitros das almas"
@@ -1990,6 +2065,214 @@ title = "Uma pesca estranha"
 [quest.otherside.soundproof]
 title = "Isolamento acústico"
 text = "O vidro antiacústico impede a passagem de sons e vibrações."
+
+[chapter.undergarden]
+title = "The Undergarden"
+subtitle = "Uma terra escura abaixo do mundo, por um portal de tijolos de pedra"
+
+[quest.undergarden.catalyst]
+title = "O catalisador"
+text = "Quatro lingotes de cobre, quatro pedras e uma pérola de ender. Ele acende um portal com moldura de tijolos de pedra ou de tijolos de ardosiabissal, construído como um portal do Nether."
+
+[quest.undergarden.enter]
+title = "A terra esquecida"
+text = [
+  "Abaixo da Superfície há uma terra sem sol: florestas de fumaçária e de onduleira, brejos de cogumelos e campos congelados.",
+  "Os Apodrecidos caçam no escuro. Aqui, as tochas fazem muita diferença.",
+]
+loot_title = "Sobras dos mineiros"
+
+[quest.undergarden.ores]
+title = "Extração profunda"
+text = "O obstrúmio é o ferro do Undergarden. O aço gélido fica na pedra dos calafrios dos biomas gelados, e as armas dele deixam lento o que acertam."
+
+[quest.undergarden.cloggrum_armor]
+title = "Armadura de obstrúmio"
+text = "As botas de obstrúmio também impedem que a gosma cintilante deixe alguém mais lento."
+
+[quest.undergarden.ore_blocks]
+title = "Edição de colecionador"
+text = "Um bloco de cada metal e cristal do Undergarden: obstrúmio, aço gélido, utário, regálio, rogdório e metal esquecido."
+
+[quest.undergarden.underbeans]
+title = "Feijões subterrâneos"
+text = "Os arbustos de feijão subterrâneo crescem selvagens. Assados, os feijões são uma refeição razoável."
+
+[quest.undergarden.gloomgourd]
+title = "Jerimuns deprimidos"
+text = "A abóbora do Undergarden: para plantar, esculpir ou assar em uma torta."
+
+[quest.undergarden.gwibling]
+title = "Peixe estranho"
+text = "Um boixinho, capturado em um balde."
+
+[quest.undergarden.stoneborn]
+title = "Comércio interdimensional"
+text = "Os Pedrudos andam pelas florestas e pelos Campos Esquecidos, e negociam com os viajantes."
+
+[quest.undergarden.slingshot]
+title = "Estilingue"
+text = "Os seixos de rocha das profundezas são a munição dele, mas bolas de gosma, gronglitos e bagaxigas podres também voam."
+
+[quest.undergarden.rotling]
+title = "Apodrecidos"
+text = "Podritos, podreiros, podrômitos e podrões: o motivo para viajar com luz."
+
+[quest.undergarden.shard_torch]
+title = "Tocha de fragmento"
+text = "Uma tocha que fere qualquer Apodrecido perto dela."
+
+[quest.undergarden.rotbane]
+title = "Flagelo dos Apodrecidos"
+text = "Todos os tipos de Apodrecidos, abatidos. As armas de utário causam metade a mais de dano a eles."
+
+[quest.undergarden.infection]
+title = "A infecção utárica"
+text = [
+  "As gemas de utário espalham a infecção utárica, e infecção demais mata.",
+  "Comer rogdório, ou o efeito Purificação, faz a infecção baixar.",
+]
+loot_title = "Saco pequeno de suprimentos"
+
+[quest.undergarden.catacombs]
+title = "Corredores esquecidos"
+text = "Catacumbas, guardadas pelos Esquecidos e pelo guardião deles. Os baús delas podem ter o molde de ferraria das ferramentas esquecidas."
+
+[quest.undergarden.battleaxe]
+title = "As armas dos mortos"
+text = "Um machado de batalha de obstrúmio, tomado de um Esquecido que carregue um."
+
+[quest.undergarden.guardian]
+title = "O Guardião Esquecido"
+text = "Ele vigia os túneis das catacumbas e deixa cair pepitas esquecidas."
+loot_title = "Saque das catacumbas"
+
+[quest.undergarden.forgotten_ingot]
+title = "Lingote esquecido"
+text = "Nove pepitas esquecidas fazem um lingote. Com o molde de ferraria, ele transforma ferramentas e armas de obstrúmio em esquecidas, que mineram os blocos do Undergarden mais rápido e quebram pavorrocha."
+
+[quest.undergarden.forgotten_tools]
+title = "Arsenal esquecido"
+text = "As seis ferramentas e armas esquecidas."
+
+[quest.undergarden.minion]
+title = "Um vigia próprio"
+text = "Um jerimum deprimido esculpido sobre um bloco de metal esquecido constrói uma máquina esquecida, um vigia."
+
+[quest.undergarden.depths]
+title = "Cada vez mais fundo"
+text = "O chão de pavorrocha no fundo do Undergarden só cede às ferramentas esquecidas. Abaixo dele: as Profundezas."
+loot_title = "Saque das catacumbas"
+
+[quest.undergarden.infuser]
+title = "O infusor"
+text = "Pavorrocha, rogdório e um aglomerado utárico. Com rogdório ou utário como combustível, ele purifica aglomerados utáricos em cristais de utário e infunde armaduras."
+loot_title = "Saco pequeno de suprimentos"
+
+[quest.undergarden.denizen_camp]
+title = "Conhecendo o pessoal"
+text = "Os Cidadãos acampam nas Profundezas em volta de uma fogueira. Quebrá-la deixa o acampamento inteiro hostil."
+
+[quest.undergarden.mask]
+title = "Um de nós"
+text = "A máscara misteriosa de um Cidadão."
+
+[quest.undergarden.explore]
+title = "Cartógrafo subterrâneo"
+text = "Todos os biomas do Undergarden, do Mar Ancestral às Profundezas Infectadas."
+
+[chapter.bumblezone]
+title = "The Bumblezone"
+subtitle = "Uma dimensão dentro de uma colmeia gigante"
+
+[quest.bumblezone.enter]
+title = "Dentro da colmeia"
+text = [
+  "Uma pérola de ender arremessada em uma colmeia, natural ou artificial, cai dentro da Bumblezone, uma dimensão de favos de mel e abelhas.",
+  "Cair abaixo do chão dela ou voar acima do teto leva de volta para fora, sem dano.",
+]
+
+[quest.bumblezone.leave]
+title = "Saída em mergulho"
+text = "Fora da Bumblezone, pelo chão ou pelo teto."
+
+[quest.bumblezone.bed]
+title = "Sonhos mais doces"
+text = "Uma cama na Bumblezone define ali o ponto de renascimento, e não explode."
+
+[quest.bumblezone.protection]
+title = "Conquistando favores"
+text = [
+  "Tirar mel da colmeia ou bater em uma abelha traz a Fúria da Colmeia: todas as abelhas por perto atacam.",
+  "Alimentar abelhas ou blocos de cria de favo de mel com mel ou água com açúcar dá, em vez disso, a Proteção da Colmeia, e as abelhas defendem quem é amigo delas.",
+]
+
+[quest.bumblezone.honey_permission]
+title = "Apenas amizade"
+text = "Com a Proteção da Colmeia, é possível tirar mel dos blocos de favo de mel poroso cheios sem irritar ninguém."
+
+[quest.bumblezone.honey_bucket]
+title = "Um balde de mel"
+
+[quest.bumblezone.honey_slime]
+title = "O mel está vivo"
+text = "Um slime, infundido com mel. O mel dele pode ser colhido."
+
+[quest.bumblezone.beehemoth]
+title = "Beehemoth"
+text = "Domesticado com baldes de mel e selado, um beehemoth é uma montaria voadora."
+
+[quest.bumblezone.honey_compass]
+title = "Bússola de mel"
+text = "Uma bússola, um balde de mel, fragmentos de cristal de mel e uma bolha de pólen. Usada no ar da Bumblezone, ela aponta para um labirinto de células."
+
+[quest.bumblezone.cell_maze]
+title = "Perdido nas células"
+text = "Um labirinto de células de favo de mel. Sem a Proteção da Colmeia, as abelhas dele não são amigáveis."
+
+[quest.bumblezone.throne_compass]
+title = "Rumo à rainha"
+text = "Os casulos de mel nas estruturas da colmeia às vezes guardam uma bússola que aponta para o Pilar do Trono da Abelha Rainha."
+
+[quest.bumblezone.queen]
+title = "A Abelha Rainha"
+text = [
+  "A Abelha Rainha negocia com quem trouxer o que ela gosta. De vez em quando, ela pede algo em particular, em troca de um bônus.",
+  "A primeira troca com ela começa o Desejo da Rainha, uma longa sequência de progressos.",
+]
+loot_title = "Saco grande de suprimentos"
+
+[quest.bumblezone.royal_jelly]
+title = "Geleia real"
+text = "Um frasco de geleia real, dos progressos do Desejo da Rainha."
+
+[quest.bumblezone.stinger_spear]
+title = "Lança de ferrão"
+text = "Uma lança com ponta de ferrão de abelha, encontrada nas estruturas da colmeia. Ela pode ser arremessada."
+loot_title = "Saco pequeno de suprimentos"
+
+[quest.bumblezone.bee_armor]
+title = "A abelha guerreira"
+text = "A armadura de abelha, cada peça com um poder próprio, e a melhor arma das abelhas. Tudo isso é encontrado nas estruturas da colmeia."
+
+[quest.bumblezone.shield]
+title = "Escudo de cristal de mel"
+text = "Um escudo de cristais de mel, fabricado ou encontrado. Consertado em uma bigorna, ele fica mais forte."
+
+[quest.bumblezone.essence]
+title = "Essência das Abelhas"
+text = [
+  "Com todos os progressos do Desejo da Rainha feitos, a rainha entrega a Essência das Abelhas.",
+  "Com ela, os Santuários Sempiternos se abrem: seis provas, cada uma com uma essência própria.",
+]
+
+[quest.bumblezone.sanctum]
+title = "Origens antigas"
+text = "Um Santuário Sempiterno, onde se entra com a Essência das Abelhas."
+
+[quest.bumblezone.explore]
+title = "Abelhagrafia"
+text = "Todos os biomas da Bumblezone."
 
 [chapter.space]
 title = "Espaço"
@@ -2087,6 +2370,7 @@ text = [
   "Colar ao foguete os controles, os propulsores e os tanques de combustível, montá-lo na estação e escolher um destino no atlas.",
   "Blocos de metal no casco aumentam o escudo térmico.",
 ]
+loot_title = "Saco grande de suprimentos"
 
 [quest.space.orbit]
 title = "Órbita da Terra"
@@ -2125,6 +2409,7 @@ text = "Titânio, ferro marciano bruto e cinza vulcânica, compactados com calor
 [quest.space.martian_base]
 title = "Base marciana"
 text = "As bases abandonadas em Marte ainda guardam suprimentos, e sementes."
+loot_title = "Saco pequeno de suprimentos"
 
 [quest.space.strawberry]
 title = "Morangos marcianos"
@@ -2157,6 +2442,7 @@ text = "Mercúrio exige 6 de ciência no atlas. Escaldante de dia, congelado à 
 [quest.space.tungsten]
 title = "Tungstênio"
 text = "O minério de tungstênio só existe em Mercúrio."
+loot_title = "Saco pequeno de suprimentos"
 
 [quest.space.luna_chamber]
 title = "Câmara lunar"
@@ -2173,6 +2459,38 @@ text = [
   "A Martian Compass, aço marciano em volta de um computador de mira, faz a busca em Marte.",
 ]
 loot_title = "Recompensa da câmara marciana"
+
+[quest.space.luna_vault]
+title = "Cofre de uma câmara lunar"
+text = "Os cofres de uma câmara lunar se abrem com uma chave do desafio, como os das câmaras do desafio da Terra."
+
+[quest.space.mercury_night]
+title = "Turno da noite em Mercúrio"
+text = "Depois do pôr do sol, Mercúrio congela. O regulador de temperatura mantém o traje habitável durante a noite."
+
+[quest.space.grand_tour]
+title = "O grande tour"
+text = "Um pouso em cada mundo do atlas: a Lua, Marte, Vênus e Mercúrio."
+loot_title = "Saco do tesouro"
+
+[quest.space.orbital_survey]
+title = "Levantamento orbital"
+text = "Uma fotografia tirada em cada órbita: a da Terra, a de Marte, a de Vênus e a de Mercúrio."
+
+[quest.space.base_records]
+title = "Registros da base"
+text = "Uma fotografia tirada dentro de uma base lunar abandonada, para os registros."
+
+[quest.space.meals]
+title = "Refeições fora da Terra"
+text = [
+  "Uma refeição dos mods Delight comida na Lua, em Marte, em Vênus e em Mercúrio.",
+  "Contam os pratos completos dos mods Delight: ensopados, sopas, massas, arrozes, assados e afins.",
+]
+
+[quest.space.mars_tree]
+title = "Uma árvore em Marte"
+text = "Uma muda do Biomes O' Plenty crescida até virar árvore em Marte. A missão se completa quando alguém fica de pé sobre as folhas dela."
 
 [chapter.create]
 title = "Create"
@@ -2292,6 +2610,7 @@ title = "Trilhos de trem"
 [quest.create.train]
 title = "Todos a bordo"
 text = "Construir um trem: rodas de trem, controles de trem e uma estação."
+loot_title = "Saco grande de suprimentos"
 
 [quest.create.signals]
 title = "Sinais"
@@ -2447,6 +2766,20 @@ text = "Um lingote de cobre e um dreno de itens. Fica sobre um tanque de fluidos
 [quest.create.bulk_freezing]
 title = "Congelamento em massa"
 text = "Um ventilador revestido soprando através de neve em pó congela itens: gelo vira gelo compactado, gelo compactado vira gelo azul, creme de magma vira bolas de slime e varas de blaze viram varas de vórtice."
+
+[quest.create.chunk_loader]
+title = "Chunk Loader"
+text = [
+  "Um Empty Andesite Chunk Loader, usado em um ghast, o captura. Girado rápido o bastante por um eixo, o Chunk Loader mantém o próprio chunk carregado.",
+  "Quando a rotação para, o chunk é descarregado depois de um pequeno atraso. Um comparador lê se ele está funcionando.",
+]
+
+[quest.create.brass_chunk_loader]
+title = "Brass Chunk Loader"
+text = [
+  "Feito em fabricadores mecânicos. O painel de valores dele define a área: 1 por 1, 3 por 3 ou 5 por 5 chunks, e uma área maior precisa de mais velocidade.",
+  "Em um trem ou em outra engenhoca, ele carrega os 3 por 3 chunks em volta dele sem rotação. Ao lado de uma estação de trem, ele carrega essa área enquanto houver um trem nela.",
+]
 
 [chapter.quark]
 title = "Quark"
@@ -2665,6 +2998,7 @@ text = "Nas profundezas, uma sala selada com uma armadura dentro. Ela não está
 [quest.mowzies_mobs.wroughtnaut]
 title = "Ferrous Wroughtnaut"
 text = "Desviar do machado dele e golpeá-lo nas costas enquanto o machado está preso."
+loot_title = "Saco grande de suprimentos"
 
 [quest.mowzies_mobs.wrought_axe]
 title = "Axe of a Thousand Metals"
@@ -2692,6 +3026,7 @@ text = "O Frostmaw dorme na neve com um cristal ao lado. Pegar o cristal sem aco
 [quest.mowzies_mobs.frostmaw]
 title = "Frostmaw"
 text = "Um enorme macaco de gelo. Não parar de se mover e ficar longe do sopro dele."
+loot_title = "Saco grande de suprimentos"
 
 [quest.mowzies_mobs.naga]
 title = "Naga"
@@ -2760,6 +3095,7 @@ title = "Fantasma incendiado"
 [quest.cataclysm.ignis]
 title = "Ignis"
 text = "Um cavaleiro em chamas. Ignis deixa cair ignítio."
+loot_title = "Saco do tesouro"
 
 [quest.cataclysm.ignitium]
 title = "Ignítio"
@@ -2769,6 +3105,7 @@ title = "Fábrica ancestral"
 
 [quest.cataclysm.harbinger]
 title = "Wither robô-mecânico"
+loot_title = "Saco do tesouro"
 
 [quest.cataclysm.find_sunken_city]
 title = "Cidade abissal"
@@ -2779,6 +3116,7 @@ title = "Garradião"
 
 [quest.cataclysm.leviathan]
 title = "O Leviatã"
+loot_title = "Saco do tesouro"
 
 [quest.cataclysm.find_pyramid]
 title = "Pirâmide amaldiçoada"
@@ -2810,6 +3148,229 @@ loot_title = "Tesouro do ninho"
 title = "Sobrevivente do Cataclysm"
 text = "Todos os chefes do Cataclysm derrotados. Agora nada neste mundo deveria dar medo."
 loot_title = "A recompensa de um campeão"
+
+[chapter.born_in_chaos]
+title = "Born in Chaos"
+subtitle = "Noites com monstros novos, e o Dark Metal que eles carregam"
+
+[quest.born_in_chaos.start]
+title = "Born in Chaos"
+text = [
+  "O Born in Chaos adiciona monstros às noites da Superfície: Barrel Zombies, Decrepit Skeletons, Dread Hounds, Bonescallers e mais.",
+  "Alguns deles são chefes que aparecem raramente. Este capítulo passa por eles, e pelo equipamento de Dark Metal feito com o que eles deixam cair.",
+]
+
+[quest.born_in_chaos.dark_metal]
+title = "Dark Metal"
+text = "Pieces of Dark Metal caem de Door Knights, Skeleton Thrashers, Zombie Bruisers e Bonescallers, e ficam nos Dark Metal Deposits das estruturas do Born in Chaos."
+
+[quest.born_in_chaos.dark_ingot]
+title = "Forja sombria"
+text = "Dark Metal fundido em um alto-forno vira Dark Metal Ingots. Nove Dark Metal Nuggets também fazem um."
+
+[quest.born_in_chaos.dark_weapon]
+title = "Ferreiro sombrio"
+text = "Qualquer arma de Dark Metal. Cada uma tem um truque próprio, mostrado com Shift na descrição dela."
+
+[quest.born_in_chaos.dark_armor]
+title = "Cavaleiro do caos"
+text = [
+  "A armadura de Dark Metal é uma armadura de netherita melhorada em uma bancada de ferraria com Dark Metal Armor Plates.",
+  "O conjunto completo dá Wither Resistance, e o efeito Rampage quando a vida fica baixa.",
+]
+loot_title = "Saco grande de suprimentos"
+
+[quest.born_in_chaos.warblade]
+title = "Do meu tamanho"
+text = "A Dark Warblade é pesada demais para ser bem manejada sem um efeito de força."
+
+[quest.born_in_chaos.bonescaller]
+title = "Invocador júnior"
+text = "Um Bonescaller ergue Baby Skeletons para lutar por ele. Convém derrubá-lo primeiro."
+
+[quest.born_in_chaos.bonescaller_staff]
+title = "Necromancia compacta"
+text = "O Bonescaller Staff ergue Baby Skeletons que lutam por quem o segura."
+
+[quest.born_in_chaos.supreme_bonescaller]
+title = "Invocador sênior"
+text = "O Supreme Bonescaller é muito mais raro que os outros, e tem uma segunda fase."
+loot_title = "Saco grande de suprimentos"
+
+[quest.born_in_chaos.hound_leader]
+title = "Grandalhão"
+text = "Os Dread Hounds caçam em matilhas. O líder deles é mais raro, e maior."
+
+[quest.born_in_chaos.mother_spider]
+title = "O pesadelo do aracnofóbico"
+text = "A Spiders Mother chama Baby Spiders para o lado dela e cospe teias."
+
+[quest.born_in_chaos.spider_bite]
+title = "Senhor da guerra aracnídeo"
+
+[quest.born_in_chaos.clown]
+title = "A vida acabou sendo uma comédia"
+text = "Os Zombie Clowns andam à noite e ficam perto das caravanas deles."
+
+[quest.born_in_chaos.demoman]
+title = "Bom demolidor"
+
+[quest.born_in_chaos.missioner]
+title = "Criador sombrio"
+loot_title = "Saco pequeno de suprimentos"
+
+[quest.born_in_chaos.exorcism]
+title = "Exorcismo"
+text = "O Spirit of Chaos possui outros monstros. Um monstro possuído, abatido."
+
+[quest.born_in_chaos.lifestealer]
+title = "Horror sob o manto"
+text = "O Lifestealer drena vida com os golpes, e volta na forma verdadeira dele."
+loot_title = "Saco grande de suprimentos"
+
+[quest.born_in_chaos.dark_atrium]
+title = "Protegido pela escuridão"
+text = "Um Dark Atrium dá Dark Ward por uma hora, o que pode salvar da morte quem o usa."
+
+[quest.born_in_chaos.nightmare_stalker]
+title = "Enfrentando pesadelos"
+loot_title = "Saco grande de suprimentos"
+
+[quest.born_in_chaos.nightmare_armor]
+title = "União com a escuridão"
+text = "Um conjunto completo de armadura Nightmare, feito de Dark Metal Ingots e Monster Skin. Os Dread Hounds deixam cair a Monster Skin."
+
+[quest.born_in_chaos.dark_vortex]
+title = "O vento que escurece"
+
+[quest.born_in_chaos.glutton_fish]
+title = "Horror das profundezas"
+text = "O Glutton Fish vive nos oceanos profundos. O estômago dele pode ser aberto para pegar o que há dentro."
+
+[quest.born_in_chaos.thornshell_crab]
+title = "Reciclador de resíduos"
+text = "Um Thornshell Crab, alimentado com carne podre ou peixe podre. Às vezes ele devolve uma Spiny Shell."
+
+[quest.born_in_chaos.spiny_armor]
+title = "Guerreiro da carapaça"
+text = "Um conjunto completo de armadura Spiny Shell fere o que acertar quem a veste."
+
+[quest.born_in_chaos.transmuting_elixir]
+title = "Transmutalogia"
+text = "O Transmuting Elixir transforma algumas criaturas e blocos em outra coisa."
+
+[quest.born_in_chaos.sir_pumpkinhead]
+title = "Senhor abóbora"
+text = "O Sir Pumpkinhead só aparece no Halloween, de 25 de outubro a 5 de novembro."
+
+[quest.born_in_chaos.lord_pumpkinhead]
+title = "A última noite"
+loot_title = "Saco grande de suprimentos"
+
+[quest.born_in_chaos.krampus]
+title = "Papai Noel errado"
+text = "Más ações, como matar filhotes de animais, somam travessuras, e travessuras suficientes trazem o Krampus. Creepy Cookies With Milk as diminuem."
+
+[chapter.guns]
+title = "Armas de fogo"
+subtitle = "O Timeless and Classics Zero, as três mesas dele e o equipamento do LR Tactical"
+
+[quest.guns.gun_smith_table]
+title = "A Mesa de Armeiro"
+text = [
+  "Três troncos, quatro lingotes de ferro e um bloco de ferro fazem uma Mesa de Armeiro, a mesa de onde sai toda arma de fogo.",
+  "As abas dela listam pistolas, fuzis, espingardas, rifles de precisão e mais, do Timeless and Classics Zero e do Daffa's Arsenal, cada uma com os materiais que leva.",
+]
+
+[quest.guns.first_gun]
+title = "O senhor das armas"
+text = [
+  "Uma primeira arma de fogo da Mesa de Armeiro. Uma Glock 17 leva dezesseis lingotes de ferro; armas maiores também pedem troncos, lápis-lazúli ou outros materiais.",
+  "O botão esquerdo atira, o botão direito mira, R recarrega e o botão 4 do mouse (o lateral de trás) troca o modo de disparo. Uma arma precisa da própria munição no inventário para recarregar.",
+]
+
+[quest.guns.ammo_box]
+title = "Reserva de munição"
+text = "Tábuas em volta de um lingote de ferro fazem uma Caixa de Munição, que guarda um tipo de munição. Ela também é parte da Ammo Assembly Table."
+
+[quest.guns.ammo_table]
+title = "Brilho de pólvora"
+text = [
+  "Dois lingotes de cobre, um lingote de ferro e uma Caixa de Munição fazem a Ammo Assembly Table, onde todo tipo de munição é feito.",
+  "A munição é quase toda cobre e pólvora: dez lingotes de cobre e duas pólvoras fazem cinquenta balas de 9mm.",
+]
+
+[quest.guns.first_kill]
+title = "Os tempos mudaram"
+text = "Um monstro abatido com uma arma de fogo. Aqui as balas não quebram blocos nem os incendeiam, então um combate perto de uma base a deixa de pé."
+
+[quest.guns.ammo_storage]
+title = "Reserva de munição maior"
+text = "O Ammo Storage, feito de oito blocos de ferro e melhorado depois para ouro e diamante, guarda grandes quantidades de munição em um só bloco."
+
+[quest.guns.attachment_table]
+title = "Enfeitar o que já brilha"
+text = "Vidro, uma tocha de redstone, lingotes de ferro e um baú fazem a Attachment Table: miras, acessórios de cano, coronhas, empunhaduras, lasers e carregadores estendidos."
+
+[quest.guns.first_attachment]
+title = "Armeiro"
+text = "Alt+C com uma arma de fogo na mão abre a tela de acessórios dela, onde miras, empunhaduras e o resto são colocados e tirados."
+
+[quest.guns.full_kit]
+title = "Assalto completo"
+text = "Uma arma de fogo com os seis slots de acessório preenchidos."
+loot_title = "Saco grande de suprimentos"
+
+[quest.guns.target]
+title = "Hora do treino"
+text = "Lingotes de ferro, redstone e tábuas fazem um Alvo Humano, para treinar e para regular uma mira. Um alvo sobre um carrinho de mina se move."
+
+[quest.guns.long_shot]
+title = "Calibração de parâmetros"
+text = "Um alvo acertado a 128 blocos de distância. Uma mira e uma mão firme ajudam."
+
+[quest.guns.display]
+title = "Exposição de armas"
+text = "Um Pegboard, uma Gun Display Case ou uma Estátua de Pedra para expor armas de fogo. Os Pegboards podem ser tingidos."
+
+[quest.guns.sniper]
+title = "Verdadeiro duelo de atiradores"
+text = "Um esqueleto abatido a mais de 100 blocos de distância."
+
+[quest.guns.enderman]
+title = "Desta ele não escapa"
+text = "Os endermen desviam de flechas, mas nem sempre de balas."
+
+[quest.guns.gunship]
+title = "Canhoneira voadora"
+text = "Uma criatura abatida por uma arma de fogo durante um voo de élitros."
+
+[quest.guns.tactical_table]
+title = "A mesa tática"
+text = [
+  "A mesa própria do LR Tactical: três troncos, um alto-forno, um bloco de ferro, um barril e dois lingotes de ferro.",
+  "Ela faz granadas, armas corpo a corpo, itens médicos e o Flash Shield.",
+]
+
+[quest.guns.grenade]
+title = "Puxar o pino"
+text = [
+  "Uma granada da mesa tática. As granadas de fragmentação levam ferro, pólvora e quartzo do Nether; Smoke Grenades, Flash Grenades e Molotovs têm receitas próprias.",
+  "O botão esquerdo arremessa. Aqui as granadas não quebram blocos.",
+]
+
+[quest.guns.medkit]
+title = "Medicina de campo"
+text = "Um item médico: um kit de primeiros socorros, uma bolsa de sangue, analgésicos ou um kit cirúrgico. Cada um cura ou remove efeitos do próprio jeito, como diz a descrição dele."
+
+[quest.guns.melee]
+title = "Corpo a corpo"
+text = "Uma Dagger, um Karambit ou um Baseball Bat. Cada um tem dois ataques, nos botões esquerdo e direito."
+
+[quest.guns.flash_shield]
+title = "Flash Shield"
+text = "Um escudo com uma lâmpada forte: dois blocos de ferro, uma lâmpada de redstone, um fragmento de ametista e duas varas de blaze."
+loot_title = "Saco pequeno de suprimentos"
 
 [chapter.bounties]
 title = "Caçadas de monstros"
@@ -2883,6 +3444,10 @@ title = "À espreita"
 [quest.bounties.sculk_snappers]
 title = "Devolver a mordida"
 
+[quest.bounties.rotspawn]
+title = "Podridão no escuro"
+text = "Os podritos infestam o escuro do Undergarden. Uma tocha de fragmento por perto os fere."
+
 [quest.bounties.draugr]
 title = "Mortos sem descanso"
 
@@ -2912,6 +3477,13 @@ title = "Raptores no calor"
 title = "Enxame do pântano"
 text = "Venomitas formam enxames sobre os pântanos venenosos. São neutras até serem atacadas."
 
+[quest.bounties.dread_hounds]
+title = "Caça aos cães"
+text = "Os Dread Hounds do Born in Chaos caçam em matilhas à noite."
+
+[quest.bounties.bonescallers]
+title = "Quebra-ossos"
+
 [chapter.bounty_boards]
 title = "Quadros de recompensas"
 subtitle = "Bountiful: trabalhos anunciados nos quadros das vilas, com recompensas"
@@ -2922,6 +3494,7 @@ text = [
   "O Bountiful coloca quadros de recompensas nas vilas, e também é possível fabricar um (leva um diamante).",
   "Pegar um contrato no quadro: levar os itens ou matar as criaturas que ele pede antes que o tempo acabe.",
 ]
+loot_title = "Saco pequeno de suprimentos"
 
 [quest.bounty_boards.first]
 title = "Pagamento honesto por trabalho honesto"
@@ -2986,6 +3559,11 @@ loot_title = "Espólio da fortaleza"
 [quest.boss_rematches.warden]
 title = "Sentinela, de novo"
 loot_title = "Saque da cidade ancestral"
+
+[quest.boss_rematches.forgotten_guardian]
+title = "Guardião Esquecido, de novo"
+text = "Outras catacumbas têm mais guardiões nos túneis delas."
+loot_title = "Saque das catacumbas"
 
 [quest.boss_rematches.elder_guardian]
 title = "Guardião-mestre, de novo"
@@ -3057,12 +3635,28 @@ title = "Olho da Tempestade, de novo"
 text = "Cada masmorra de latão tem o próprio Olho da Tempestade."
 loot_title = "Recompensa da masmorra de latão"
 
+[quest.boss_rematches.lifestealer]
+title = "Lifestealer, de novo"
+text = "Com o tempo, o Lifestealer volta a aparecer na Superfície."
+loot_title = "Espólio do caos"
+
+[quest.boss_rematches.nightmare_stalker]
+title = "Nightmare Stalker, de novo"
+loot_title = "Espólio do caos"
+
 [chapter.lunar_events]
 title = "Eventos lunares"
 subtitle = "Enhanced Celestials: Blood Moons, Harvest Moons e Blue Moons"
 
 [quest.lunar_events.moon_watch]
 title = "De olho na lua"
+text = [
+  "Em algumas noites a lua muda, e o chat avisa quando ela nasce.",
+  "Blood Moon: os mortos-vivos surgem aos montes e ninguém consegue dormir. Harvest Moon: as plantações rendem mais.",
+  "Blue Moon: a sorte aumenta, as bigornas custam menos, a experiência vem mais rápido e os sinalizadores alcançam mais longe.",
+  "Super Moon: slimes por toda parte. Blood, Harvest e Blue Moon também têm uma versão \"super\" mais rara.",
+  "Estas missões voltam, e cada uma conta de novo toda vez que a lua dela volta.",
+]
 check = "De olho no céu"
 
 [quest.lunar_events.blood_moon]
@@ -3087,12 +3681,15 @@ loot_title = "Cesta da festa da colheita"
 
 [quest.lunar_events.super_harvest_moon]
 title = "Super Harvest Moon"
+text = "A noite inteira de uma Super Harvest Moon, até a manhã: as plantações rendem ainda mais."
 
 [quest.lunar_events.blue_moon]
 title = "Blue Moon"
+text = "Qualquer coisa encantada durante a Blue Moon; nesse período, as bigornas custam metade, e a experiência vem duas vezes mais rápido."
 
 [quest.lunar_events.super_blue_moon]
 title = "Super Blue Moon"
+text = "Qualquer coisa encantada durante a Super Blue Moon; nesse período, as bigornas custam um quarto, e a experiência vem quatro vezes mais rápido."
 loot_title = "Livros da sorte"
 
 [quest.lunar_events.super_moon]
@@ -3145,6 +3742,7 @@ title = "Artefatos: úteis"
 
 [quest.collections.artifacts_rare]
 title = "Artefatos: achados raros"
+loot_title = "Saco do tesouro"
 
 [quest.collections.unique_fire]
 title = "Armas únicas: fogo"

@@ -31,7 +31,7 @@ text = [
   "この本はパック全体を案内する。どのModにもチャプターか、いくつかのクエストがある。",
   "Alt+J、またはインベントリにある本のボタンで開く。",
   "",
-  "クエストは条件を満たすと自動で達成になる。あとは報酬をクリックして受け取る。",
+  "クエストは条件を満たすと自動で達成になる。あとは報酬をそれぞれクリックして受け取る。",
   "進行状況はパーティーで共有され、報酬はプレイヤーそれぞれが受け取る。",
   "「やることは尽きない」のチャプターは、何度でも繰り返し挑戦できる。",
 ]
@@ -72,15 +72,18 @@ check = "レシピを確認済み"
 [quest.welcome.talk]
 title = "声であいさつ"
 text = [
-  "近距離ボイスチャット：Zを押している間だけ話せる。Vでボイスメニューが開き、Nでミュートになる。",
+  "近距離ボイスチャット：Zを押している間だけ話せる。Vでボイスメニューが開き、Nでマイクがミュートになる。",
   "Xを軽く押すと、その場所をピンで仲間に知らせる。Xを長押しするとピンホイールが開く。",
+  "チャットでは、:smile:のようなコードが絵文字になる。チャット入力欄の端にあるボタンで、すべての絵文字を一覧表示できる。",
+  "チャットでメッセージを送るか、ボイスチャットで何か話すと、このクエストは達成になる。",
 ]
 
 [quest.welcome.emotes]
 title = "手を振ってあいさつ"
 text = [
   "Emotecraftのエモートホイールで、周りの全員に見えるエモートができる。キーは設定 > 操作設定にある。",
-  "Quarkにも、チャット画面のボタンから使えるエモートがいくつかある。",
+  "16ブロック以内にほかのプレイヤーがいる状態でEmotecraftのエモートをすると、クエストは達成になる。",
+  "チャット画面のボタンから使えるQuarkのエモートはおまけで、このクエストには数えられない。",
 ]
 
 [quest.welcome.carry]
@@ -101,10 +104,9 @@ text = [
 [quest.welcome.veinmine]
 title = "鉱脈ごと採掘"
 text = [
-  "ツルハシにVeinmineのエンチャントを付ける。エンチャントテーブル、司書の村人、戦利品から手に入る。",
+  "Veinmineのエンチャントはツルハシに付く。エンチャントテーブル、司書の村人、戦利品から手に入る。",
   "すると、鉱石を1つ壊すだけで鉱脈全体が壊れる。",
 ]
-
 
 [chapter.stone_age]
 title = "最初の日々"
@@ -162,6 +164,27 @@ title = "ダイヤモンドで私を覆って"
 text = "ダイヤモンドの防具ならどの部位でもよい。これで外の世界に挑む準備は整った。"
 loot_title = "鍛冶屋の木箱"
 
+[quest.stone_age.iron_furnace]
+title = "より速いかまど"
+text = [
+  "かまどの周りを鉄インゴット8個で囲むと、より速く精錬するIron Furnaceができる。",
+  "鉄、金、ダイヤモンド、エメラルド、次に黒曜石かクリスタル、最後にネザライト：段階が上がるごとに速くなる。Furnace Upgradeのアイテムで、設置済みのかまどを次の段階に上げられる。",
+]
+
+[quest.stone_age.furnace_augments]
+title = "オーグメント"
+text = [
+  "オーグメントはかまどのオーグメント用スロットに入れる。Speedは精錬時間を半分にし、燃料を2倍使う。Fuel Efficiencyは燃料1つあたりの熱量を2倍にし、精錬は25%遅くなる。",
+  "BlastingとSmokingのオーグメントは、かまどをそれぞれ溶鉱炉と燻製器のレシピ専用にする。",
+]
+
+[quest.stone_age.diamond_furnace]
+title = "Diamond Furnace"
+text = "Golden Furnace、ダイヤモンド、ガラスで作る。"
+
+[quest.stone_age.netherite_furnace]
+title = "Netherite Furnace"
+text = "最も速いかまど。Obsidian Furnaceにネザライトインゴット、マグマクリーム、ソウルサンドかソウルソイルを組み合わせる。"
 
 [chapter.farming_food]
 title = "農業と食べ物"
@@ -267,7 +290,6 @@ text = [
 title = "コーヒー豆"
 text = "野生のコーヒーはジャングルに生える。コーヒー豆はそのまま植えられる。"
 
-
 [chapter.building]
 title = "建築"
 subtitle = "ブロック、配色、自分らしい家づくり"
@@ -328,7 +350,6 @@ text = [
 ]
 check = "パーティーの家が完成"
 
-
 [chapter.storage_travel]
 title = "収納と移動"
 subtitle = "リュック、転移ポイント、あちこちへの移動手段"
@@ -368,6 +389,7 @@ text = "クラフトでリュックを強化する：スロットも機能スロ
 
 [quest.storage_travel.gold_backpack]
 title = "金のリュック"
+loot_title = "小さな物資袋"
 
 [quest.storage_travel.diamond_backpack]
 title = "ダイヤモンドのリュック"
@@ -463,7 +485,6 @@ text = [
   "Storage Connectorは集まりの隙間をつなぐ。ストレージツールで設定したストレージ連結装置を使うと、離れた別の集まりもつなげられる。",
 ]
 
-
 [chapter.gear_combat]
 title = "装備と戦闘"
 subtitle = "Better Combat、Simply Swords、Artifacts、その他の装備"
@@ -484,6 +505,7 @@ text = [
 
 [quest.gear_combat.diamond_weapon]
 title = "重い一撃"
+loot_title = "小さな物資袋"
 
 [quest.gear_combat.netherite_weapon]
 title = "ネザライトの刃"
@@ -497,7 +519,7 @@ text = "ルーンの刻まれた記された石板を鍛冶台で使うと、武
 title = "名のある武器"
 text = [
   "ユニーク武器（名前が金色）はダンジョンや構造物のチェストに眠っていて、それぞれ固有の能力を持つ。",
-  "Cで武器の能力を使う。「コレクション」のチャプターで、見つけた武器をすべて記録できる。",
+  "マウスのボタン4（後ろ側のサイドボタン）で武器の能力を使う。「コレクション」のチャプターで、見つけた武器をすべて記録できる。",
 ]
 loot_title = "ダンジョンのチェスト1つ分の戦利品"
 
@@ -530,6 +552,7 @@ text = "防具の装飾用の鍛冶型は、世界中の構造物で見つかる
 [quest.gear_combat.totem]
 title = "死を超えて"
 text = "エヴォーカーは不死のトーテムを落とす。手に持っていると、一度だけ死を免れる。"
+loot_title = "小さな物資袋"
 
 [quest.gear_combat.trident]
 title = "もったいぶった一言"
@@ -538,7 +561,7 @@ text = "ドラウンドはときどきトライデントを持っている。"
 [quest.gear_combat.monsters_hunted]
 title = "モンスター狩りの達人"
 text = "バニラの敵対モンスターをすべての種類で1体ずつ倒す。"
-
+loot_title = "宝の袋"
 
 [chapter.decoration]
 title = "家具と装飾"
@@ -632,7 +655,6 @@ title = "家具完備"
 text = "どの部屋にも家具があり、窓にはカーテン、屋根も完成した。引っ越し祝いの時間だ。"
 check = "我が家の家具がそろった"
 loot_title = "引っ越し祝いの贈り物"
-
 
 [chapter.kitchen]
 title = "キッチンとブドウ園"
@@ -778,6 +800,7 @@ text = [
 [quest.kitchen.bnc_chef]
 title = "時代を代表するシェフ"
 text = "Brewin' and Chewin'の料理をすべて食べる：ジャム類、発酵食品、チーズ料理、ピザ、フォンデュ。"
+loot_title = "大きな物資袋"
 
 [quest.kitchen.bnc_drinks]
 title = "クラフトの問題"
@@ -807,6 +830,7 @@ text = [
   "パプリカ、米、詰め物（肉、魚、卵、野菜のどれか）を調理すると、スタッフドグリーンベルなどの詰め物パプリカになる。",
   "緑、黄、赤の詰め物パプリカをボウルに盛ると盛り合わせになる。ペール系とダーク系の色も、それぞれの盛り合わせになる。",
 ]
+loot_title = "大きな物資袋"
 
 [quest.kitchen.mnd_hoglin]
 title = "ホグロイン"
@@ -837,6 +861,7 @@ text = [
   "生のスタッフドホグリン：ホグリンの皮、ホグロイン2個、ハム4個、群生した真紅のキノコと群生した歪んだキノコを1つずつ。",
   "鍋で辛いスパイス（バルペッパー、Pepper Powder、ブレイズパウダーのどれか）、真紅のキノコ、ネザーサラダ2個と一緒に調理すると、パーティーのごちそうになる。",
 ]
+loot_title = "大きな物資袋"
 
 [quest.kitchen.ed_knife]
 title = "ジ・エンドのナイフ"
@@ -873,7 +898,7 @@ text = [
   "黒曜石、エンドクリスタル4個、ドラゴンの牙でドラゴンの無精卵ができる。まな板の上でネザースターを使って割ると、割ったドラゴンエッグとドラゴンエッグの器が手に入る。",
   "ドラゴンミートシチューとドラゴンエッグの茶碗蒸しを鍋で作り、器に盛る。",
 ]
-
+loot_title = "大きな物資袋"
 
 [chapter.arts_music]
 title = "芸術と音楽"
@@ -951,7 +976,6 @@ text = "壁には絵と写真、そしてバンドと自作のレコード。シ
 check = "ショーを開いた"
 loot_title = "売上金"
 
-
 [chapter.dogs]
 title = "犬"
 subtitle = "Doggy Talents：レベルアップして才能を身につける犬"
@@ -996,7 +1020,6 @@ title = "取ってこい"
 title = "最優秀犬"
 text = "専用のベッド、ボウル、口笛がそろった、しつけの済んだ犬。"
 check = "犬に必要なものはすべてそろった"
-
 
 [chapter.fishing]
 title = "釣り"
@@ -1048,7 +1071,6 @@ text = "海はときどき手紙を届けてくれる。"
 title = "ネプチューンの賜物"
 text = "最も珍しい釣果、ネプチューンの賜物にはネプツニウムが入っている。海のための道具と防具の素材だ。"
 loot_title = "沈んだ宝"
-
 
 [chapter.neighbors]
 title = "ご近所"
@@ -1115,6 +1137,7 @@ text = [
   "この2つを繰り返すようにすれば、1本の列車でみんなの郵便を運べる。",
 ]
 check = "拠点間で郵便列車が運行中"
+loot_title = "大きな物資袋"
 
 [quest.neighbors.shop]
 title = "営業中"
@@ -1123,6 +1146,7 @@ text = [
   "テーブルクロス（羊毛と安山岩合金）を店員に使うと、取引になる。設置すると商品が表示され、側面のスロットに価格を入れる。",
   "買われた商品は小包に入ってショップの梱包機から出てくるので、メカニカルベルトか小包配送ガエルでカウンターまで運ぶ。店員の画面でネットワークをロックすると、ほかのプレイヤーは買い物リストしか使えなくなる。",
 ]
+loot_title = "大きな物資袋"
 
 [quest.neighbors.buying]
 title = "アイテムで支払う"
@@ -1146,7 +1170,7 @@ text = [
   "各拠点のストックティッカーを倉庫のストックリンクのどれかに紐づけると、その拠点の小包配送ガエルか郵便箱をアドレスにして、共有の在庫から注文できる。誰でも注文できるように、ネットワークはロックしないままにする。",
 ]
 check = "各拠点がひとつの倉庫から注文中"
-
+loot_title = "大きな物資袋"
 
 [chapter.biomes]
 title = "バイオーム"
@@ -1221,7 +1245,7 @@ text = "バニラのオーバーワールドのバイオームをすべて訪れ
 [quest.biomes.globetrotter]
 title = "Biomes O' Plentyを制覇"
 text = "Biomes O' Plentyのバイオームをすべて訪れる。ネザーとジ・エンドのものも含む。"
-
+loot_title = "宝の袋"
 
 [chapter.structures]
 title = "構造物"
@@ -1342,6 +1366,7 @@ loot_title = "洋館の秘密"
 
 [quest.structures.all_illager]
 title = "イリジャーハンター"
+text = "Dungeons and Tavernsのイリジャーとウィッチの構造物を、全種類見つける。バニラのウィッチの小屋の代わりに、YUNG'sのウィッチの小屋が対象になる。"
 
 [quest.structures.trail_ruins]
 title = "旅路の遺跡"
@@ -1367,12 +1392,12 @@ text = [
 
 [quest.structures.loot_25]
 title = "トレジャーハンター"
+loot_title = "小さな物資袋"
 
 [quest.structures.loot_100]
 title = "宝の収集家"
 text = "戦利品の入った容器を100個開ける。"
 loot_title = "自分だけの宝箱"
-
 
 [chapter.dungeons]
 title = "ダンジョン"
@@ -1438,6 +1463,7 @@ text = "When Dungeons Ariseの要塞には、空高く浮かぶものもある�
 
 [quest.dungeons.keep_kayra]
 title = "Keep Kayra"
+loot_title = "物資袋"
 
 [quest.dungeons.shiraz_palace]
 title = "Shiraz Palace"
@@ -1461,6 +1487,7 @@ title = "孤高の城塞"
 [quest.dungeons.shrine]
 title = "戦いの祠"
 text = "祠では5段階の戦いが待っている。段階が進むほど手強くなる。"
+loot_title = "小さな物資袋"
 
 [quest.dungeons.spider_boss]
 title = "大グモ"
@@ -1493,7 +1520,6 @@ text = "雪の中の小屋で暮らす、もうひとりの忘れられたイリ
 
 [quest.dungeons.kill_iceologer]
 title = "雪解け"
-
 
 [chapter.wildlife]
 title = "野生動物"
@@ -1562,6 +1588,7 @@ text = "グレアは繁茂した洞窟に住み、暗い場所を教えてくれ
 [quest.wildlife.rascal]
 title = "見ーつけた"
 text = "ラスカルは廃坑に隠れていて、遊び相手を探している。3回見つけ出す。"
+loot_title = "小さな物資袋"
 
 [quest.wildlife.crab_claw]
 title = "リーチを伸ばす"
@@ -1595,7 +1622,31 @@ text = "ピリジャーの前哨基地か森の洋館からアレイを助け出
 [quest.wildlife.breed_all]
 title = "2匹ずつ"
 text = "バニラの動物をすべて繁殖させる。"
+loot_title = "大きな物資袋"
 
+[quest.wildlife.pearl]
+title = "真珠採り"
+text = "Clamは釣り、ドラウンド、難破船のチェストから手に入る。OtterはClamを割って開け、中にPearlが入っていることもある。"
+
+[quest.wildlife.pearl_necklace]
+title = "Pearl Necklace"
+text = "Pearl4個でネックレスができる。泳ぐ速さが上がり、ドラウンドとガーディアンに気づかれにくくなる。Pearlを1個加えるごとにレベルが1つ上がる（最大3）。"
+
+[quest.wildlife.silk]
+title = "Silk"
+text = "Silk Cocoonは一部の森と繁茂した洞窟にぶら下がっている。ハサミで切り取るとSilkが手に入る。"
+
+[quest.wildlife.grappling_hook]
+title = "Grappling Hook"
+text = "Silkと鉄インゴットでGrappling Hookができる。"
+
+[quest.wildlife.koi]
+title = "Koi Fish"
+text = "Koi Fishを水入りバケツで捕まえる。"
+
+[quest.wildlife.sea_bunny]
+title = "Sea Bunny"
+text = "Sea Bunnyを水入りバケツで捕まえる。Sea Bunnyの粘液は瓶に詰められる。"
 
 [chapter.nether]
 title = "ネザー"
@@ -1682,6 +1733,7 @@ text = "Biomes O' Plentyはネザーにも、内臓塚や結晶の裂け目の�
 [quest.nether.explore_nether]
 title = "ホットな観光地"
 text = "バニラのネザーのバイオームをすべて訪れる。"
+loot_title = "物資袋"
 
 [quest.nether.summon_wither]
 title = "荒が丘"
@@ -1698,7 +1750,6 @@ title = "生活のビーコン"
 title = "ビーコネーター"
 text = "4段の完全なピラミッド。"
 
-
 [chapter.the_end]
 title = "ジ・エンド"
 subtitle = "ドラゴン、エンドシティ、そしてDungeons and Tavernsの城"
@@ -1714,8 +1765,8 @@ text = "要塞のポータル部屋にあるエンドポータルフレームを
 [quest.the_end.enter]
 title = "おしまい？"
 text = [
-  "ポータルに飛び込む。YUNG's Better End Islandによって、ドラゴンの島は塔も含めて作り直されている。",
-  "ブロック、弓、低速落下のポーションを持っていく。",
+  "ポータルの先では、YUNG's Better End Islandがドラゴンの島を塔も含めて作り直している。",
+  "ブロック、弓、低速落下のポーションを持っていくとよい。",
 ]
 
 [quest.the_end.dragon]
@@ -1773,7 +1824,6 @@ text = "Biomes O' Plentyはジ・エンドにも、エンドの荒野、エン�
 [quest.the_end.respawn]
 title = "おしまい…再び…"
 text = "出口ポータルにエンドクリスタルを4つ置くと、ドラゴンが復活する。「ボス再戦」チャプターで報酬がもらえる。"
-
 
 [chapter.aether]
 title = "エーテル界"
@@ -1926,7 +1976,6 @@ text = [
   "ノーダメージで倒すと、Eye Of The Slider、Medal of Honor、Sun Coreも落とす。",
 ]
 
-
 [chapter.otherside]
 title = "向こう側"
 subtitle = "Deeper and Darker：古代都市のポータルの向こうへ"
@@ -1949,6 +1998,7 @@ title = "残響の欠片"
 [quest.otherside.warden]
 title = "ウォーデン"
 text = "みんなで戦い、矢をたくさん持っていく。深層の心を落とす。"
+loot_title = "宝の袋"
 
 [quest.otherside.heart]
 title = "深層の心"
@@ -1999,6 +2049,11 @@ title = "響きの杖"
 [quest.otherside.warden_armor]
 title = "ウォーデンの防具"
 text = "ネザライトの防具を、鍛冶型（ウォーデン・アップグレード）でアップグレードしたもの。"
+loot_title = "宝の袋"
+
+[quest.otherside.warden_portrait]
+title = "ウォーデンの肖像"
+text = "向こう側でウォーデンの写真を撮る。ウォーデンがフレームに入っていればよく、遠くからでも構わない。"
 
 [quest.otherside.soul_elytra]
 title = "ソウルエリトラ"
@@ -2011,6 +2066,213 @@ title = "奇妙な獲物"
 title = "防音"
 text = "Soundproof Glassは音と振動を通さない。"
 
+[chapter.undergarden]
+title = "アンダーガーデン"
+subtitle = "石レンガのポータルの先、世界の下に広がる暗い土地"
+
+[quest.undergarden.catalyst]
+title = "カタリスト"
+text = "銅インゴット4個、石4個、エンダーパールで作る。ネザーポータルと同じ形に石レンガか深層岩レンガで組んだ枠に使うと、ポータルが開く。"
+
+[quest.undergarden.enter]
+title = "忘れ去られた土地"
+text = [
+  "オーバーワールドの下には、太陽のない土地が広がる。スモッグステムやくねった木の森、キノコの沼地、凍った平原。",
+  "暗闇ではロット族が獲物を狙っている。ここでは松明が大いに役立つ。",
+]
+loot_title = "鉱夫の残り物"
+
+[quest.undergarden.ores]
+title = "ディープな抽出術"
+text = "クログラムはアンダーガーデンの鉄にあたる。凍結鋼は寒冷なバイオームの冷石の中にあり、凍結鋼の武器は当たった相手の動きを遅くする。"
+
+[quest.undergarden.cloggrum_armor]
+title = "クログラムの防具"
+text = "クログラムのブーツを履いていると、シントリングの粘液で足が遅くならない。"
+
+[quest.undergarden.ore_blocks]
+title = "コレクターズエディション"
+text = "アンダーガーデンの金属とクリスタルのブロックを1つずつ：クログラム、凍結鋼、ユーサリウム、レガリウム、Rogdorium、忘れ去られた金属。"
+
+[quest.undergarden.underbeans]
+title = "アンダービーンズ"
+text = "アンダービーンズの茂みは野生で生えている。焼いた豆は、それなりの食事になる。"
+
+[quest.undergarden.gloomgourd]
+title = "グルームゴード"
+text = "アンダーガーデンのカボチャ。植えても、くり抜いても、パイに焼いてもよい。"
+
+[quest.undergarden.gwibling]
+title = "ヘンなお魚"
+text = "グウィブリングをバケツで捕まえる。"
+
+[quest.undergarden.stoneborn]
+title = "異世界ビジネス"
+text = "ストーンボーンは森や忘れ去られた土地を歩き回り、旅人と取引する。"
+
+[quest.undergarden.slingshot]
+title = "パチンコ"
+text = "弾は深奥石の小石だが、シントリングボール、Gronglet、腐ったブリスターベリーも飛ばせる。"
+
+[quest.undergarden.rotling]
+title = "ロット族"
+text = "ロットリング、ロットウォーカー、Rotbelcher、ロットビースト。明かりを持って旅をする理由がここにある。"
+
+[quest.undergarden.shard_torch]
+title = "破片の松明"
+text = "近くのロット族にダメージを与える松明。"
+
+[quest.undergarden.rotbane]
+title = "ロットは災いの元"
+text = "ロット族をすべての種類倒す。ユーサリウムの武器はロット族に1.5倍のダメージを与える。"
+
+[quest.undergarden.infection]
+title = "Utheric Infection"
+text = [
+  "Utherium GrowthはUtheric Infectionを広げ、感染が進みすぎると死に至る。",
+  "Rogdoriumを食べるか、Purityの効果を受けると、感染が下がる。",
+]
+loot_title = "小さな物資袋"
+
+[quest.undergarden.catacombs]
+title = "忘れ去られたホール"
+text = "Forgottenとその守護者が守るカタコンベ。チェストには、忘れ去られた金属の道具の鍛冶型が入っていることがある。"
+
+[quest.undergarden.battleaxe]
+title = "冷たい死者の手から"
+text = "クログラムの戦斧を持つForgottenから、それを奪う。"
+
+[quest.undergarden.guardian]
+title = "忘れ去られた守護者"
+text = "カタコンベのトンネルで見張りをしていて、忘れ去られた金属塊を落とす。"
+loot_title = "カタコンベの戦利品"
+
+[quest.undergarden.forgotten_ingot]
+title = "忘れ去られた金属インゴット"
+text = "忘れ去られた金属塊9個でインゴットになる。鍛冶型と組み合わせると、クログラムの道具と武器を忘れ去られた金属製にできる。アンダーガーデンのブロックを速く掘れて、Dreadrockも壊せる。"
+
+[quest.undergarden.forgotten_tools]
+title = "忘れ去られた武器庫"
+text = "忘れ去られた金属の道具と武器、全6種。"
+
+[quest.undergarden.minion]
+title = "自前の警備員"
+text = "忘れ去られた金属ブロックの上にくり抜かれたグルームゴードを置くと、警備役の忘れ去られたミニオンができる。"
+
+[quest.undergarden.depths]
+title = "深淵へ"
+text = "アンダーガーデンの底にあるDreadrockの床は、忘れ去られた金属の道具でしか壊せない。その下にはDepthsがある。"
+loot_title = "カタコンベの戦利品"
+
+[quest.undergarden.infuser]
+title = "Infuser"
+text = "Dreadrock、Rogdorium、Utheric Clusterで作る。Rogdoriumかユーサリウムを燃料に、Utheric Clusterを浄化してユーサリウムクリスタルにし、防具に力を注入する。"
+loot_title = "小さな物資袋"
+
+[quest.undergarden.denizen_camp]
+title = "地元民との出会い"
+text = "DenizenはDepthsで焚き火を囲んで野営している。焚き火を壊すと、野営地全体が敵対する。"
+
+[quest.undergarden.mask]
+title = "仲間入り"
+text = "DenizenのMysterious Mask。"
+
+[quest.undergarden.explore]
+title = "地下世界の製図家"
+text = "古代の深海からInfected Depthsまで、アンダーガーデンのすべてのバイオームを訪れる。"
+
+[chapter.bumblezone]
+title = "バンブルゾーン"
+subtitle = "巨大なハチの巣の中のディメンション"
+
+[quest.bumblezone.enter]
+title = "巣の中へ"
+text = [
+  "ミツバチの巣か養蜂箱にエンダーパールを投げると、ハニカムとミツバチのディメンション、バンブルゾーンに入る。",
+  "床より下に落ちるか、天井より上に飛ぶと、無傷で外に戻れる。",
+]
+
+[quest.bumblezone.leave]
+title = "急降下で脱出"
+text = "床か天井からバンブルゾーンを出る。"
+
+[quest.bumblezone.bed]
+title = "甘い夢"
+text = "バンブルゾーンのベッドでリスポーン地点を設定できる。爆発はしない。"
+
+[quest.bumblezone.protection]
+title = "好意を勝ち取る"
+text = [
+  "巣からハチミツを取ったりミツバチを叩いたりすると、ハチの巣の怒りを受け、近くのミツバチすべてが襲ってくる。",
+  "逆に、ミツバチや幼虫入りの巣房ハニカムブロックにハチミツか砂糖水を与えると、ハチの巣の守人の効果を得て、ミツバチが味方を守るようになる。",
+]
+
+[quest.bumblezone.honey_permission]
+title = "友情のみ"
+text = "ハチの巣の守人の効果がある間は、満たされた多孔質ハニカムブロックからハチミツを取っても、誰も怒らない。"
+
+[quest.bumblezone.honey_bucket]
+title = "ハチミツ入りバケツ"
+
+[quest.bumblezone.honey_slime]
+title = "生きてるハチミツ"
+text = "ハチミツが染み込んだスライム。そのハチミツは採取できる。"
+
+[quest.bumblezone.beehemoth]
+title = "ビーヒーモス"
+text = "ハチミツ入りバケツで飼いならしてサドルを付けると、ビーヒーモスは空飛ぶ乗り物になる。"
+
+[quest.bumblezone.honey_compass]
+title = "Honey Compass"
+text = "コンパス、ハチミツ入りバケツ、ハニークリスタルの欠片、花粉球で作る。バンブルゾーンの空中で使うと、Cell Mazeの方向を指す。"
+
+[quest.bumblezone.cell_maze]
+title = "巣房の中を彷徨う"
+text = "ハニカムの巣房でできた迷路。ハチの巣の守人の効果がなければ、中のミツバチは友好的ではない。"
+
+[quest.bumblezone.throne_compass]
+title = "女王に会いに"
+text = "巣の構造物にあるハチミツの繭には、Bee QueenのThrone Pillarを指すコンパスが入っていることがある。"
+
+[quest.bumblezone.queen]
+title = "Bee Queen"
+text = [
+  "Bee Queenは、好みの品を持ってきた者と取引する。ときどき特定の品を求め、それに応えるとおまけがもらえる。",
+  "最初の取引で、長い進捗の連なりであるQueen's Desireが始まる。",
+]
+loot_title = "大きな物資袋"
+
+[quest.bumblezone.royal_jelly]
+title = "ローヤルゼリー"
+text = "Queen's Desireの進捗で手に入るRoyal Jelly Bottle。"
+
+[quest.bumblezone.stinger_spear]
+title = "ミツバチの針の槍"
+text = "先端にミツバチの針が付いた槍で、巣の構造物で見つかる。投げることもできる。"
+loot_title = "小さな物資袋"
+
+[quest.bumblezone.bee_armor]
+title = "ハチの戦士"
+text = "部位ごとに固有の能力を持つハチ防具と、ハチが持つ最高の武器。どれも巣の構造物で見つかる。"
+
+[quest.bumblezone.shield]
+title = "ハニークリスタルの盾"
+text = "ハニークリスタルでできた盾で、クラフトでも作れ、見つかることもある。金床で修理すると強くなる。"
+
+[quest.bumblezone.essence]
+title = "Essence of the Bees"
+text = [
+  "Queen's Desireの進捗をすべて達成すると、女王がEssence of the Beesを授ける。",
+  "これでSempiternal Sanctumが開く。6つの試練があり、それぞれに固有のエッセンスがある。",
+]
+
+[quest.bumblezone.sanctum]
+title = "古代の起源"
+text = "Essence of the Beesの効果を得た状態で、Sempiternal Sanctumに入る。"
+
+[quest.bumblezone.explore]
+title = "ハチの地理学"
+text = "バンブルゾーンのすべてのバイオームを訪れる。"
 
 [chapter.space]
 title = "宇宙"
@@ -2108,6 +2370,7 @@ text = [
   "操作盤、Rocket Thruster、燃料タンクを超粘着剤でロケットに接着し、ロケットステーションで組み立てて、Atlasから目的地を選ぶ。",
   "船体に金属ブロックを付けるとHeat Shieldingが上がる。",
 ]
+loot_title = "大きな物資袋"
 
 [quest.space.orbit]
 title = "地球周回軌道"
@@ -2146,6 +2409,7 @@ text = "チタニウム、火星の鉄の原石、火山灰を、加熱しなが
 [quest.space.martian_base]
 title = "火星基地"
 text = "火星の廃基地には、今も物資と種が残っている。"
+loot_title = "小さな物資袋"
 
 [quest.space.strawberry]
 title = "火星のイチゴ"
@@ -2178,6 +2442,7 @@ text = "水星に行くには、AtlasにScienceが6必要。昼は灼熱、夜�
 [quest.space.tungsten]
 title = "タングステン"
 text = "タングステン鉱石は水星でしか見つからない。"
+loot_title = "小さな物資袋"
 
 [quest.space.luna_chamber]
 title = "ルナチャンバー"
@@ -2195,6 +2460,37 @@ text = [
 ]
 loot_title = "マーシャンチャンバーの報酬"
 
+[quest.space.luna_vault]
+title = "ルナチャンバーの宝物庫"
+text = "ルナチャンバーの宝物庫は、地球の試練の間と同じく、試練の鍵で開く。"
+
+[quest.space.mercury_night]
+title = "水星の夜勤"
+text = "日が沈むと水星は凍りつく。気温調整機があれば、夜の間も宇宙服の中で過ごせる。"
+
+[quest.space.grand_tour]
+title = "グランドツアー"
+text = "Atlasにあるすべての天体に着陸する：月、火星、金星、水星。"
+loot_title = "宝の袋"
+
+[quest.space.orbital_survey]
+title = "軌道調査"
+text = "地球、火星、金星、水星の各周回軌道で写真を撮る。"
+
+[quest.space.base_records]
+title = "基地の記録"
+text = "記録のため、放棄された月面基地の中で写真を撮る。"
+
+[quest.space.meals]
+title = "地球の外での食事"
+text = [
+  "Delight系Modの料理を、月、火星、金星、水星で食べる。",
+  "対象はDelight系Modの本格的な料理：シチュー、スープ、パスタ、ご飯もの、ロースト料理など。",
+]
+
+[quest.space.mars_tree]
+title = "火星の木"
+text = "火星でBiomes O' Plentyの苗木を木に育てる。誰かがその葉の上に立つと、クエストは達成になる。"
 
 [chapter.create]
 title = "Create"
@@ -2314,6 +2610,7 @@ title = "鉄道用線路"
 [quest.create.train]
 title = "出発進行"
 text = "列車を組み立てる。必要なのは台車、列車運転台、鉄道駅ブロック。"
+loot_title = "大きな物資袋"
 
 [quest.create.signals]
 title = "信号機"
@@ -2470,6 +2767,19 @@ text = "銅インゴットとアイテム排液口で作る。液体タンクに
 title = "一括凍結"
 text = "粉雪を通したケース入りファンの風はアイテムを凍らせる。氷は氷塊に、氷塊は青氷に、マグマクリームはスライムボールに、ブレイズロッドはブリーズロッドになる。"
 
+[quest.create.chunk_loader]
+title = "チャンクローダー"
+text = [
+  "空の安山岩チャンクローダーをガストに使うと、ガストを捕まえられる。シャフトで十分な速さで回すと、チャンクローダーは自分のあるチャンクを読み込んだままにする。",
+  "回転が止まると、少し間を置いてチャンクの読み込みが解除される。動作中かどうかはコンパレーターで読み取れる。",
+]
+
+[quest.create.brass_chunk_loader]
+title = "真鍮チャンクローダー"
+text = [
+  "メカニカルクラフターで作る。数値パネルで範囲を1×1、3×3、5×5チャンクから選べ、範囲が広いほど速い回転が必要になる。",
+  "列車などのからくりに載せると、回転なしで周囲3×3チャンクを読み込む。鉄道駅ブロックの隣に置くと、列車が停まっている間その範囲を読み込む。",
+]
 
 [chapter.quark]
 title = "Quark"
@@ -2576,7 +2886,6 @@ text = "ビームの通り道にコランダムの塊を置いて、ビーコン
 [quest.quark.rainbow]
 title = "全身を虹色に"
 
-
 [chapter.supplementaries]
 title = "Supplementaries"
 subtitle = "瓶、袋、看板、大砲など、便利なものいろいろ"
@@ -2659,7 +2968,6 @@ title = "砂時計"
 title = "飾って見せる"
 text = "台座と棚に、見つけたお宝を飾れる。"
 
-
 [chapter.mowzies_mobs]
 title = "Mowzie's Mobs"
 subtitle = "オーバーワールドの各地にいる、個性豊かなボスたち"
@@ -2690,6 +2998,7 @@ text = "地下深くにある封印された部屋で、中には鎧が一式置
 [quest.mowzies_mobs.wroughtnaut]
 title = "造られた騎士、フェラス"
 text = "斧の一撃をかわし、斧が刺さって動けない間に背中を攻撃する。"
+loot_title = "大きな物資袋"
 
 [quest.mowzies_mobs.wrought_axe]
 title = "千鋼の斧"
@@ -2717,6 +3026,7 @@ text = "霜食いの巨獣は雪の中で、クリスタルをそばに置いて
 [quest.mowzies_mobs.frostmaw]
 title = "霜食いの巨獣"
 text = "巨大な氷の猿。動き続け、吐く息に当たらないようにする。"
+loot_title = "大きな物資袋"
 
 [quest.mowzies_mobs.naga]
 title = "ナーガ"
@@ -2741,7 +3051,6 @@ loot_title = "僧院の財宝"
 
 [quest.mowzies_mobs.blowgun]
 title = "吹き筒"
-
 
 [chapter.cataclysm]
 title = "L_Ender's Cataclysm"
@@ -2786,6 +3095,7 @@ title = "燃え盛る霊魂"
 [quest.cataclysm.ignis]
 title = "イグニス"
 text = "炎をまとった騎士。イグニスはイグニチウムをドロップする。"
+loot_title = "宝の袋"
 
 [quest.cataclysm.ignitium]
 title = "イグニチウム"
@@ -2795,6 +3105,7 @@ title = "古代の工場"
 
 [quest.cataclysm.harbinger]
 title = "ハービンジャー"
+loot_title = "宝の袋"
 
 [quest.cataclysm.find_sunken_city]
 title = "沈没した都市"
@@ -2805,6 +3116,7 @@ title = "クローディアン"
 
 [quest.cataclysm.leviathan]
 title = "リヴァイアサン"
+loot_title = "宝の袋"
 
 [quest.cataclysm.find_pyramid]
 title = "呪われたピラミッド"
@@ -2837,6 +3149,228 @@ title = "Cataclysmを生き抜いた者"
 text = "Cataclysmのボスをすべて倒した。もうこの世界に恐れるものはない。"
 loot_title = "王者への報酬"
 
+[chapter.born_in_chaos]
+title = "Born in Chaos"
+subtitle = "新たなモンスターが現れる夜と、モンスターが持つDark Metal"
+
+[quest.born_in_chaos.start]
+title = "Born in Chaos"
+text = [
+  "Born in Chaosはオーバーワールドの夜にモンスターを追加する：Barrel Zombie、Decrepit Skeleton、Dread Hound、Bonescallerなど。",
+  "そのうちいくつかは、まれに現れるボス。このチャプターでは、それらのモンスターと、ドロップ品から作るDark Metalの装備を紹介する。",
+]
+
+[quest.born_in_chaos.dark_metal]
+title = "Dark Metal"
+text = "Pile of Dark MetalはDoor Knight、Skeleton Thrasher、Zombie Bruiser、Bonescallerが落とす。Born in Chaosの構造物にあるDark Metal Depositからも手に入る。"
+
+[quest.born_in_chaos.dark_ingot]
+title = "闇の鍛造"
+text = "Pile of Dark Metalを溶鉱炉で精錬すると、Dark Metal Ingotになる。Dark Metal Nugget9個からも作れる。"
+
+[quest.born_in_chaos.dark_weapon]
+title = "闇の鍛冶屋"
+text = "Dark Metalの武器ならどれでもよい。それぞれに固有の能力があり、ツールチップでShiftを押すと表示される。"
+
+[quest.born_in_chaos.dark_armor]
+title = "混沌の騎士"
+text = [
+  "Dark Metalの防具は、ネザライトの防具を鍛冶台でDark Metal Armor Plateを使ってアップグレードしたもの。",
+  "一式そろえるとウィザーへの耐性が付き、体力が減るとRampage状態になる。",
+]
+loot_title = "大きな物資袋"
+
+[quest.born_in_chaos.warblade]
+title = "ちょうどいい大きさ"
+text = "Dark Warbladeは重すぎて、攻撃力上昇の効果がないとうまく振れない。"
+
+[quest.born_in_chaos.bonescaller]
+title = "見習い召喚士"
+text = "BonescallerはBaby Skeletonを呼び出して戦わせる。まずBonescallerから倒す。"
+
+[quest.born_in_chaos.bonescaller_staff]
+title = "手軽な死霊術"
+text = "Bonescaller Staffは、持ち主のために戦うBaby Skeletonを呼び出す。"
+
+[quest.born_in_chaos.supreme_bonescaller]
+title = "熟練の召喚士"
+text = "Supreme Bonescallerはほかのものよりはるかにまれで、第2形態がある。"
+loot_title = "大きな物資袋"
+
+[quest.born_in_chaos.hound_leader]
+title = "大物"
+text = "Dread Houndは群れで狩りをする。群れのリーダーはより珍しく、より大きい。"
+
+[quest.born_in_chaos.mother_spider]
+title = "クモ恐怖症の悪夢"
+text = "Spiders MotherはBaby Spiderを呼び寄せ、クモの巣を吐く。"
+
+[quest.born_in_chaos.spider_bite]
+title = "クモの将軍"
+
+[quest.born_in_chaos.clown]
+title = "人生は喜劇だった"
+text = "Zombie Clownは夜に徘徊し、自分たちのキャラバンの近くから離れない。"
+
+[quest.born_in_chaos.demoman]
+title = "優秀な爆破屋"
+
+[quest.born_in_chaos.missioner]
+title = "闇の創造主"
+loot_title = "小さな物資袋"
+
+[quest.born_in_chaos.exorcism]
+title = "悪魔祓い"
+text = "Spirit of Chaosはほかのモンスターに憑依する。憑依されたモンスターを倒す。"
+
+[quest.born_in_chaos.lifestealer]
+title = "マントの下の恐怖"
+text = "Lifestealerは攻撃で体力を吸い取り、倒されると真の姿でよみがえる。"
+loot_title = "大きな物資袋"
+
+[quest.born_in_chaos.dark_atrium]
+title = "闇の加護"
+text = "Dark Atriumを使うと、1時間Dark Wardの効果を得る。この効果は死を防ぐことがある。"
+
+[quest.born_in_chaos.nightmare_stalker]
+title = "悪夢との戦い"
+loot_title = "大きな物資袋"
+
+[quest.born_in_chaos.nightmare_armor]
+title = "闇との一体化"
+text = "Dark Metal IngotとMonster Skinで作るNightmareの防具を一式そろえる。Monster SkinはDread Houndが落とす。"
+
+[quest.born_in_chaos.dark_vortex]
+title = "暗くなる風"
+
+[quest.born_in_chaos.glutton_fish]
+title = "深海の恐怖"
+text = "Glutton Fishは深い海に棲む。その胃袋は、引き裂いて中身を取り出せる。"
+
+[quest.born_in_chaos.thornshell_crab]
+title = "廃棄物リサイクル"
+text = "Thornshell Crabに腐った肉か腐った魚を与える。ときどきSpiny Shellを返してくれる。"
+
+[quest.born_in_chaos.spiny_armor]
+title = "甲羅の戦士"
+text = "Spiny Shellの防具を一式そろえると、着用者を攻撃した相手にダメージを与える。"
+
+[quest.born_in_chaos.transmuting_elixir]
+title = "変成学"
+text = "Transmuting Elixirは、一部のモブやブロックを別のものに変える。"
+
+[quest.born_in_chaos.sir_pumpkinhead]
+title = "カボチャの騎士"
+text = "Sir Pumpkinheadはハロウィンの時期、10月25日から11月5日の間にしか現れない。"
+
+[quest.born_in_chaos.lord_pumpkinhead]
+title = "最後の夜"
+loot_title = "大きな物資袋"
+
+[quest.born_in_chaos.krampus]
+title = "違うサンタ"
+text = "動物の子どもを倒すなどの悪い行いは「悪い子度」として積み重なり、一定以上たまるとKrampusがやって来る。Creepy Cookies With Milkで悪い子度を下げられる。"
+
+[chapter.guns]
+title = "銃"
+subtitle = "Timeless and Classics Zeroと3つの作業台、LR Tacticalの装備"
+
+[quest.guns.gun_smith_table]
+title = "ガンスミステーブル"
+text = [
+  "原木3個、鉄インゴット4個、鉄ブロック1個でガンスミステーブルができる。すべての銃はこの作業台で作る。",
+  "タブにはTimeless and Classics ZeroとDaffa's Arsenalのピストル、ライフル、ショットガン、スナイパーなどが並び、それぞれ必要な材料が表示される。",
+]
+
+[quest.guns.first_gun]
+title = "Lord of War"
+text = [
+  "ガンスミステーブルで最初の銃を作る。Glock 17は鉄インゴット16個で作れる。大きな銃には原木、ラピスラズリなどの材料も必要。",
+  "左ボタンで射撃、右ボタンで照準、Rでリロード、マウスのボタン4（後ろ側のサイドボタン）で射撃モードの切り替え。リロードには、その銃に合う弾薬がインベントリに必要。",
+]
+
+[quest.guns.ammo_box]
+title = "予備弾薬"
+text = "鉄インゴットの周りを板材で囲むと弾薬箱ができる。弾薬箱には1種類の弾薬を入れられ、弾薬作成テーブルの材料にもなる。"
+
+[quest.guns.ammo_table]
+title = "火薬の輝き"
+text = [
+  "銅インゴット2個、鉄インゴット1個、弾薬箱1個で弾薬作成テーブルができる。あらゆる弾薬はここで作る。",
+  "弾薬の材料はおもに銅と火薬。銅インゴット10個と火薬2個で9mm弾が50発できる。",
+]
+
+[quest.guns.first_kill]
+title = "時代は変わった"
+text = "銃でモンスターを倒す。このパックでは弾がブロックを壊したり燃やしたりしないので、拠点の近くで戦っても建物は無事。"
+
+[quest.guns.ammo_storage]
+title = "よりデカい予備弾薬"
+text = "鉄ブロック8個で作る弾薬ストレージは、1ブロックに大量の弾薬を保管できる。あとで金、ダイヤモンドにアップグレードできる。"
+
+[quest.guns.attachment_table]
+title = "過剰な装飾"
+text = "ガラス、レッドストーントーチ、鉄インゴット、チェストでアタッチメント作成テーブルができる。スコープ、マズル、ストック、グリップ、レーザー、拡張マガジンを作れる。"
+
+[quest.guns.first_attachment]
+title = "ガンスミス"
+text = "銃を手に持ってAlt+Cを押すとアタッチメント画面が開き、スコープやグリップなどを付け外しできる。"
+
+[quest.guns.full_kit]
+title = "総攻撃"
+text = "銃の6つのアタッチメントスロットをすべて埋める。"
+loot_title = "大きな物資袋"
+
+[quest.guns.target]
+title = "射撃場旅行"
+text = "鉄インゴット、レッドストーンダスト、板材で人型ターゲットができる。射撃練習やスコープの調整に使う。トロッコに載せたターゲットは動く。"
+
+[quest.guns.long_shot]
+title = "パラメーター調整"
+text = "128ブロック離れた場所からターゲットに命中させる。スコープと安定した狙いが助けになる。"
+
+[quest.guns.display]
+title = "武器の展示"
+text = "銃を飾るパンチングボード、銃のディスプレイケース、石像のいずれかを手に入れる。パンチングボードは染色できる。"
+
+[quest.guns.sniper]
+title = "真のスナイパー対決"
+text = "100ブロックより遠くからスケルトンを倒す。"
+
+[quest.guns.enderman]
+title = "避けてみろ"
+text = "エンダーマンは矢をかわすが、弾は必ずしもかわせない。"
+
+[quest.guns.gunship]
+title = "ガンシップ"
+text = "エリトラで滑空しながら、銃でモブを倒す。"
+
+[quest.guns.tactical_table]
+title = "タクティカル作業台"
+text = [
+  "LR Tactical専用の作業台（Smithing Table(LRT)）。原木3個、溶鉱炉、鉄ブロック、樽、鉄インゴット2個で作る。",
+  "手榴弾、近接武器、医療アイテム、Flash Shieldを作れる。",
+]
+
+[quest.guns.grenade]
+title = "ピンを抜く"
+text = [
+  "タクティカル作業台で手榴弾を作る。破片手榴弾には鉄、火薬、ネザークォーツが必要。スモーク、フラッシュグレネード、火炎瓶にはそれぞれ別のレシピがある。",
+  "左ボタンで投げる。このパックでは手榴弾でブロックは壊れない。",
+]
+
+[quest.guns.medkit]
+title = "野戦医療"
+text = "医療アイテムを1つ：救急キット、輸血パック、鎮痛剤、手術キットのいずれか。回復や効果の解除の仕方はそれぞれ異なり、ツールチップに書かれている。"
+
+[quest.guns.melee]
+title = "接近戦"
+text = "Dagger、Karambit、Baseball Batのいずれか。それぞれ左ボタンと右ボタンに1つずつ、2種類の攻撃がある。"
+
+[quest.guns.flash_shield]
+title = "Flash Shield"
+text = "強い光を放つランプ付きの盾。鉄ブロック2個、レッドストーンランプ、アメジストの欠片、ブレイズロッド2本で作る。"
+loot_title = "小さな物資袋"
 
 [chapter.bounties]
 title = "モンスター狩り"
@@ -2910,6 +3444,10 @@ title = "つけ狙われて"
 [quest.bounties.sculk_snappers]
 title = "噛みつき返し"
 
+[quest.bounties.rotspawn]
+title = "闇に潜む腐敗"
+text = "アンダーガーデンの暗闇には、ロットリングがうようよいる。近くに破片の松明があると、ダメージを受ける。"
+
 [quest.bounties.draugr]
 title = "眠れぬ死者"
 
@@ -2939,6 +3477,12 @@ title = "灼熱のラプトル"
 title = "沼に群がるもの"
 text = "ベノマイトはヤグルートの沼地の上を群れで飛び回る。攻撃されるまでは中立。"
 
+[quest.bounties.dread_hounds]
+title = "猟犬狩り"
+text = "Born in ChaosのDread Houndは、夜に群れで狩りをする。"
+
+[quest.bounties.bonescallers]
+title = "骨砕き"
 
 [chapter.bounty_boards]
 title = "Bounty Boardの依頼"
@@ -2950,6 +3494,7 @@ text = [
   "Bountifulは村にBounty Boardを置く。自分で作ることもできる（ダイヤモンドが必要）。",
   "Bounty Boardで依頼を受ける。制限時間内に、求められたアイテムを届けるか、モブを倒す。",
 ]
+loot_title = "小さな物資袋"
 
 [quest.bounty_boards.first]
 title = "正直な仕事に正当な報酬"
@@ -2991,7 +3536,6 @@ text = "残り時間が10秒を切ってから依頼を完了する。"
 title = "ただの「おつかい」クエスト"
 text = "ペットに依頼のモブを倒させる。"
 
-
 [chapter.boss_rematches]
 title = "ボス再戦"
 subtitle = "もう一度倒して、さらに戦利品を"
@@ -3015,6 +3559,11 @@ loot_title = "要塞の戦利品"
 [quest.boss_rematches.warden]
 title = "ウォーデン、再び"
 loot_title = "古代都市の戦利品"
+
+[quest.boss_rematches.forgotten_guardian]
+title = "忘れ去られた守護者、再び"
+text = "ほかのカタコンベのトンネルにも、守護者がいる。"
+loot_title = "カタコンベの戦利品"
 
 [quest.boss_rematches.elder_guardian]
 title = "エルダーガーディアン、再び"
@@ -3086,6 +3635,14 @@ title = "Eye of the Storm、再び"
 text = "Brass Dungeonには、それぞれにEye of the Stormがいる。"
 loot_title = "Brass Dungeonの報酬"
 
+[quest.boss_rematches.lifestealer]
+title = "Lifestealer、再び"
+text = "Lifestealerは時間がたつと、オーバーワールドに再び現れる。"
+loot_title = "混沌の戦利品"
+
+[quest.boss_rematches.nightmare_stalker]
+title = "Nightmare Stalker、再び"
+loot_title = "混沌の戦利品"
 
 [chapter.lunar_events]
 title = "月のイベント"
@@ -3093,6 +3650,13 @@ subtitle = "Enhanced Celestials：ブラッドムーン、ハーヴェストム�
 
 [quest.lunar_events.moon_watch]
 title = "月を見張る"
+text = [
+  "夜によっては月の様子が変わり、昇るときにチャットで知らされる。",
+  "ブラッドムーン：アンデッドが大量に湧き、誰も眠れない。ハーヴェストムーン：作物の収穫量が増える。",
+  "ブルームーン：幸運が上がり、金床のコストが下がり、経験値が早くたまり、ビーコンの効果範囲が広がる。",
+  "スーパームーン：スライムがどこにでも湧く。ブラッドムーン、ハーヴェストムーン、ブルームーンには、それぞれさらに珍しい「スーパー」版もある。",
+  "これらのクエストは繰り返し挑戦でき、その月が現れるたびに、また数えられる。",
+]
 check = "空を見張り中"
 
 [quest.lunar_events.blood_moon]
@@ -3117,18 +3681,20 @@ loot_title = "収穫祭のかご"
 
 [quest.lunar_events.super_harvest_moon]
 title = "スーパーハーヴェストムーン"
+text = "スーパーハーヴェストムーンの夜を朝まで過ごす。作物の収穫量がさらに増える。"
 
 [quest.lunar_events.blue_moon]
 title = "ブルームーン"
+text = "ブルームーンが出ている間に、何かをエンチャントする。その間、金床のコストは半分になり、経験値は2倍の速さでたまる。"
 
 [quest.lunar_events.super_blue_moon]
 title = "スーパーブルームーン"
+text = "スーパーブルームーンが出ている間に、何かをエンチャントする。その間、金床のコストは4分の1になり、経験値は4倍の速さでたまる。"
 loot_title = "幸運の本"
 
 [quest.lunar_events.super_moon]
 title = "スーパームーン"
 text = "スーパームーンの下では、スライムがどこにでも湧く。今のうちにスライムボールを集める。"
-
 
 [chapter.collections]
 title = "コレクション"
@@ -3176,6 +3742,7 @@ title = "アーティファクト：便利な道具"
 
 [quest.collections.artifacts_rare]
 title = "アーティファクト：珍しい発見"
+loot_title = "宝の袋"
 
 [quest.collections.unique_fire]
 title = "ユニーク武器：炎"
@@ -3213,7 +3780,6 @@ text = "バイオームごとに固有の魚がいる。河川、沼地、ジャ
 [quest.collections.wildlife_photos]
 title = "野生生物記録者"
 text = "Exposureのカメラで、すべての野生動物を撮影する。"
-
 
 [chapter.supply_runs]
 title = "納品"
@@ -3283,7 +3849,6 @@ loot_title = "釣り人からの感謝"
 [quest.supply_runs.vineyard]
 title = "ブドウの収穫"
 loot_title = "ワイン醸造家からの感謝"
-
 
 [chapter.common_works]
 title = "共同事業"

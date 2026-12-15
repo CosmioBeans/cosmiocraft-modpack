@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Every text is in all twelve languages. Before, the texts added in English and Spanish only (the title screen's
+  server line, the advancements, the refusal screens, the voice chat note and the loading tips) showed in English in
+  the other ten.
+
 ## 0.1.2
 
 - Veinminer's update check is matched by its whole signature, so a later Veinminer that changes it starts with its

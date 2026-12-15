@@ -167,6 +167,17 @@ export const ptBR: Translation = {
     retryNow: 'Tente a alteração de novo agora.',
   },
 
+  gamePlace: {
+    loading: 'durante o carregamento',
+    titleScreen: 'na tela de título ou em um menu',
+    joining: 'ao entrar em um mundo',
+    joiningServer: (server) => `ao entrar em ${server}`,
+    inWorld: 'em um mundo',
+    inServer: (server) => `em um mundo em ${server}`,
+    singleplayer: 'em um mundo de um jogador',
+    closed: 'depois de fechar normalmente',
+  },
+
   keyNames: {
     notSet: 'Não definida',
     words: {
@@ -297,6 +308,8 @@ export const ptBR: Translation = {
     noRelease: 'Ainda não há versões do modpack no GitHub.',
     whatsNew: (version) => `Mudanças na versão ${version}`,
     allReleases: 'Todas as versões',
+    releasePage: 'Página da versão',
+    noNotes: 'Esta versão não tem notas.',
     serverTitle: 'O servidor usa outra versão',
     serverLead: (server, installed) =>
       `O servidor usa o CosmioCraft ${server}; este computador tem a ${installed}. O servidor pode recusar uma versão diferente.`,
@@ -418,6 +431,7 @@ export const ptBR: Translation = {
     newExtras: 'Novos mods opcionais',
     extras: 'Mods opcionais',
     needs: (names) => `Requer ${list(names)}.`,
+    comesWith: (names) => `Vem com ${list(names)}.`,
     noLauncherFolder:
       'O Minecraft ainda não foi iniciado neste computador. Abra o launcher uma vez e entre na conta; depois, volte aqui.',
     launcherNotSetUp:
@@ -698,6 +712,20 @@ export const ptBR: Translation = {
       start: 'Desinstalar',
       question:
         'Desinstalar o CosmioCraft? Os mundos permanecem na pasta do jogo, a menos que sejam apagados manualmente.',
+      setAside: {
+        windows: (count) =>
+          count === 1
+            ? 'A pasta separada por uma reinstalação limpa também vai para a Lixeira.'
+            : `As ${String(count)} pastas separadas por reinstalações limpas também vão para a Lixeira.`,
+        mac: (count) =>
+          count === 1
+            ? 'A pasta separada por uma reinstalação limpa também vai para o Lixo.'
+            : `As ${String(count)} pastas separadas por reinstalações limpas também vão para o Lixo.`,
+        linux: (count) =>
+          count === 1
+            ? 'A pasta separada por uma reinstalação limpa também vai para a Lixeira.'
+            : `As ${String(count)} pastas separadas por reinstalações limpas também vão para a Lixeira.`,
+      },
       folderToo: {
         windows:
           'Mover também a pasta do jogo inteira para a Lixeira. Antes, os mundos, as capturas de tela e as configurações são movidos para Documentos.',
@@ -714,6 +742,8 @@ export const ptBR: Translation = {
         `Os mundos, as capturas de tela e as configurações foram movidos para ${path}.`,
       folderLeft: (path) => `Não foi possível remover a pasta do jogo; ela continua em ${path}.`,
       modsLeft: (path) => `Não foi possível remover os mods do modpack; eles continuam em ${path}.`,
+      setAsideLeft: (paths) =>
+        `Não foi possível remover uma pasta separada por uma reinstalação limpa; ela continua em ${paths.join(', ')}.`,
     },
   },
 
@@ -731,6 +761,7 @@ export const ptBR: Translation = {
     unfinished:
       'A última sessão de jogo terminou sem fechar: o jogo congelou e foi encerrado, ou o computador desligou.',
     crashed: 'A última sessão de jogo fechou com um erro',
+    stoppedAt: (place) => `O jogo parou ${place}.`,
     today: (time) => `Hoje às ${time}`,
     yesterday: (time) => `Ontem às ${time}`,
     cause: {
@@ -805,6 +836,47 @@ export const ptBR: Translation = {
     tools: 'Ferramentas',
     repairHint:
       'Verificar e reparar, abaixo, restaura qualquer arquivo do modpack ausente ou corrompido.',
+    rule: {
+      jars: 'Arquivos',
+      moveJars: (n) =>
+        plural(n, 'Mover para uma pasta de backup', `Mover ${n} arquivos para uma pasta de backup`),
+      shadersOff: 'Desativar os shaders',
+      shadersAreOff: 'Os shaders estão desativados.',
+      moved: (n, folder) =>
+        plural(
+          n,
+          `1 arquivo movido para backups/${folder} na pasta do jogo.`,
+          `${n} arquivos movidos para backups/${folder} na pasta do jogo.`,
+        ),
+      restored: 'Os arquivos do modpack foram restaurados.',
+      undo: 'Desfazer',
+      undone: 'A alteração foi desfeita.',
+    },
+    upload: {
+      heading: 'Enviar registro',
+      about:
+        'Limpa o registro do jogo e o mostra antes de qualquer envio. Os nomes de jogadores, a pasta do usuário, os endereços, os tokens e os ids de sessão são removidos.',
+      prepare: 'Limpar registro',
+      cleaning: 'Limpando o registro',
+      none: 'Ainda não há registro do jogo: o jogo não foi iniciado com o modpack.',
+      notice:
+        'O envio coloca este texto no mclo.gs, um serviço externo, e cria um link que qualquer pessoa com ele pode abrir.',
+      preview: (file) => `${file} limpo`,
+      lines: (n) => plural(n, '1 linha.', `${n} linhas.`),
+      linesCut: (n) =>
+        `${n} linhas. O registro é mais longo do que o mclo.gs guarda; o início e o fim estão incluídos.`,
+      send: 'Enviar para o mclo.gs',
+      sending: 'Enviando',
+      cancel: 'Cancelar',
+      sent: 'Registro enviado.',
+      sentNote: 'O link abre o registro no mclo.gs. Qualquer pessoa com o link pode lê-lo.',
+    },
+    startTime: {
+      last: (seconds, version) => `Último início: ${seconds} s (versão ${version}).`,
+      lastNoVersion: (seconds) => `Último início: ${seconds} s.`,
+      previous: (seconds, version) => `Versão ${version}: ${seconds} s.`,
+      none: 'Tempo de início: não consta nos registros do jogo.',
+    },
     repair: {
       heading: 'Verificar e reparar',
       about:
@@ -896,6 +968,10 @@ export const ptBR: Translation = {
     otherMods: 'Outros mods',
     optional: 'Opcional: ativado e desativado em Extras e gráficos.',
     library: 'Biblioteca: outros mods precisam dela; não adiciona nada por conta própria.',
+    shaderPack:
+      'Pacote de shaders: escolhido no menu de pacotes de shaders do Iris, dentro do jogo.',
+    gunPack: 'Pacote de armas para o Timeless and Classics Zero, no servidor e em cada jogo.',
+    comesWith: (names) => `Instalado com ${list(names)}, em Extras e gráficos.`,
     page: 'Página do mod',
     chapters: 'Capítulos de missões',
     chapterCount: (chapters, quests) =>
@@ -1004,6 +1080,11 @@ export const ptBR: Translation = {
     thread: 'Processador (a thread do jogo com mais carga)',
     graphics: 'Placa de vídeo',
     gameMemory: 'Memória do jogo em uso',
+    renderThread: 'Processador (a thread de renderização do jogo)',
+    javaHeap: 'Memória do jogo em uso (heap do Java)',
+    frameRate: 'Taxa de quadros',
+    fps: (fps) => `${fps} FPS`,
+    fpsRange: (average, lowest) => `média ${average}, mínimo ${lowest}`,
     computerMemory: 'Memória do computador em uso',
     notRead: 'Não informado por este computador',
     waiting: 'Primeira leitura em instantes',
@@ -1029,6 +1110,14 @@ export const ptBR: Translation = {
       memory: (share) =>
         `Durante ${share} da análise, o computador ficou com pouca memória livre. Nesse caso, ele passa memória para o disco, o que causa travamentos no jogo.`,
       none: 'Nenhuma parte ficou no limite por muito tempo. A taxa de quadros foi definida pelo limite de quadros ou pela sincronização vertical nos Ajustes gráficos, ou o computador tinha capacidade de sobra.',
+      renderProcessor: (share) =>
+        `Durante ${share} da análise, a thread de renderização do jogo manteve um núcleo do processador totalmente ocupado: o jogo teve que esperar pelo processador.`,
+      renderThreadAverage: (average) =>
+        `A thread de renderização do jogo usou em média ${average} de um núcleo do processador.`,
+      renderProcessorOrGraphics: (share) =>
+        `Durante ${share} da análise, a thread de renderização do jogo manteve um núcleo do processador totalmente ocupado. Este computador não informa o uso da placa de vídeo, e uma placa de vídeo sobrecarregada parece igual do ponto de vista do processador.`,
+      frameRate: (average, lowest) =>
+        `A taxa de quadros teve média de ${average} FPS; os 2 segundos mais lentos ficaram em ${lowest} FPS.`,
     },
     fixLevel: {
       low: 'O nível gráfico Baixo reduz a distância de renderização para 6 chunks e desativa nuvens, sombras e iluminação suave, o que deixa menos trabalho para cada quadro.',
@@ -1079,6 +1168,56 @@ export const ptBR: Translation = {
     earlier: 'Análises anteriores',
     show: 'Ver',
     back: 'Voltar',
+    view: 'Mostrar',
+    views: { sessions: 'Sessões de jogo', check: 'Análise de desempenho' },
+    sessions: {
+      failed: 'Não foi possível ler as sessões de jogo.',
+      title: 'Sessões recentes',
+      note: 'Os dados de quadros contam só o tempo em um mundo, com a janela do jogo em foco e nenhum menu aberto. A memória é o heap do Java.',
+      empty:
+        'Ainda não há sessões de jogo registradas. O mod CosmioCraft do modpack registra cada sessão, do início do jogo até o fechamento.',
+      columns: {
+        session: 'Sessão',
+        fps: 'FPS médio',
+        low: 'FPS 1% mais baixo',
+        slowest: 'Quadro mais lento',
+        memory: 'Pico de memória',
+        join: 'Tempo de entrada',
+        tick: 'Tique do servidor',
+      },
+      length: (hours, minutes) =>
+        hours === 0
+          ? minutes === 0
+            ? 'menos de 1 min'
+            : `${minutes} min`
+          : `${hours} h ${minutes} min`,
+      running: 'Em execução',
+      stopped: (place) => `Parou ${place}`,
+      stoppedUnknown: 'Não fechou normalmente',
+      ms: (ms) => `${ms} ms`,
+      seconds: (seconds) => `${seconds} s`,
+      gbOf: (used, max) => `${used} de ${max} GB`,
+      none: 'sem dados',
+    },
+    live: {
+      waiting: 'Os dados do jogo começam quando o carregamento termina.',
+      withoutMod: 'O jogo em execução não envia dados: ele roda sem o mod CosmioCraft do modpack.',
+      slowest: (fps, ms) => `${fps} FPS, quadro mais lento ${ms} ms`,
+      ago: (time, value) => `há ${time}: ${value}`,
+      noFrames: 'Nenhum quadro contado',
+      gameMemory: 'Memória do jogo',
+      renderThread: 'Thread de renderização',
+      ofCore: (percent) => `${percent} de um núcleo`,
+      processor: 'Processador',
+      ofAll: (percent) => `${percent} de todos os núcleos`,
+      serverTick: 'Tique do servidor',
+      notCounted: {
+        'not-focused':
+          'Os quadros não são contados enquanto a janela do jogo está em segundo plano.',
+        'screen-open': 'Os quadros não são contados enquanto um menu ou uma tela está aberta.',
+        'no-world': 'Os quadros só são contados em um mundo.',
+      },
+    },
   },
 
   server: {
@@ -1105,5 +1244,19 @@ export const ptBR: Translation = {
     maintenance: 'Em manutenção. Pode não ser possível entrar até o fim.',
     restart: (when) => `Reinício previsto: ${when}`,
     day: (day) => `Dia ${day} no mundo`,
+    voice: {
+      checking: 'Chat de voz: verificando',
+      failed: 'Chat de voz: não foi possível ler as configurações.',
+      notInstalled: 'Chat de voz: o Simple Voice Chat não está instalado.',
+      disabled: 'Chat de voz: desativado nas configurações dele.',
+      connected: 'Chat de voz: conectado na última sessão de jogo.',
+      noAnswer: 'Chat de voz: o servidor não respondeu na última sessão de jogo.',
+      noAnswerHint:
+        'Isso costuma indicar que a porta UDP de voz do servidor está fechada. Só o administrador do servidor pode abri-la.',
+      notTried: 'Chat de voz: sem conexão na última sessão de jogo.',
+      pushToTalk: (key) => `Apertar para falar: ${key}`,
+      noKey: 'Apertar para falar: nenhuma tecla definida',
+      voiceActivated: 'Ativado por voz',
+    },
   },
 };

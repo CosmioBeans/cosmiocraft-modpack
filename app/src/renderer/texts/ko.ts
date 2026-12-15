@@ -161,6 +161,17 @@ export const ko: Translation = {
     closed: 'Minecraft가 닫혀 있습니다',
     retryNow: '지금 다시 변경해 보세요.',
   },
+  // Adverbial phrases that go before 중지: "게임이 세계에서 중지되었습니다.", "불러오는 중에 중지됨".
+  gamePlace: {
+    loading: '불러오는 중에',
+    titleScreen: '타이틀 화면이나 메뉴에서',
+    joining: '세계에 접속하는 중에',
+    joiningServer: (server) => `${server} 서버에 접속하는 중에`,
+    inWorld: '세계에서',
+    inServer: (server) => `${server} 서버의 세계에서`,
+    singleplayer: '싱글플레이 세계에서',
+    closed: '정상 종료 후',
+  },
 
   keyNames: {
     notSet: '지정되지 않음',
@@ -290,6 +301,8 @@ export const ko: Translation = {
     noRelease: 'GitHub에 아직 팩 릴리스가 없습니다.',
     whatsNew: (version) => `${version} 버전의 변경 사항`,
     allReleases: '모든 릴리스',
+    releasePage: '릴리스 페이지',
+    noNotes: '이 릴리스에는 변경 사항 설명이 없습니다.',
     serverTitle: '서버가 다른 버전을 사용 중',
     serverLead: (server, installed) =>
       `서버는 CosmioCraft ${server} 버전을, 이 컴퓨터는 ${installed} 버전을 사용합니다. 버전이 다르면 서버가 접속을 거부할 수 있습니다.`,
@@ -382,6 +395,7 @@ export const ko: Translation = {
     newExtras: '새 선택 모드',
     extras: '선택 모드',
     needs: (names) => `필요한 모드: ${list(names)}`,
+    comesWith: (names) => `함께 설치되는 모드: ${list(names)}`,
     noLauncherFolder:
       '이 컴퓨터에서 아직 Minecraft를 실행한 적이 없습니다. 런처를 한 번 열어 로그인한 후 이 화면으로 돌아오세요.',
     launcherNotSetUp:
@@ -625,6 +639,20 @@ export const ko: Translation = {
       start: '제거',
       question:
         'CosmioCraft를 제거하시겠습니까? 세계는 수동으로 삭제하지 않는 한 게임 폴더에 남습니다.',
+      setAside: {
+        windows: (count) =>
+          count === 1
+            ? '클린 재설치로 따로 옮겨 둔 폴더도 휴지통으로 이동합니다.'
+            : `클린 재설치로 따로 옮겨 둔 폴더 ${String(count)}개도 휴지통으로 이동합니다.`,
+        mac: (count) =>
+          count === 1
+            ? '클린 재설치로 따로 옮겨 둔 폴더도 휴지통으로 이동합니다.'
+            : `클린 재설치로 따로 옮겨 둔 폴더 ${String(count)}개도 휴지통으로 이동합니다.`,
+        linux: (count) =>
+          count === 1
+            ? '클린 재설치로 따로 옮겨 둔 폴더도 휴지통으로 이동합니다.'
+            : `클린 재설치로 따로 옮겨 둔 폴더 ${String(count)}개도 휴지통으로 이동합니다.`,
+      },
       folderToo: {
         windows:
           '게임 폴더 전체도 휴지통으로 이동하기. 세계, 스크린샷, 설정은 먼저 문서 폴더로 옮겨집니다.',
@@ -640,6 +668,8 @@ export const ko: Translation = {
       keptIn: (path) => `세계, 스크린샷, 설정을 ${path} 폴더로 옮겼습니다.`,
       folderLeft: (path) => `게임 폴더를 제거할 수 없어 ${path}에 남아 있습니다.`,
       modsLeft: (path) => `팩의 모드를 제거할 수 없습니다. 모드는 ${path} 폴더에 남아 있습니다.`,
+      setAsideLeft: (paths) =>
+        `클린 재설치로 따로 옮겨 둔 폴더를 제거할 수 없어 남아 있습니다: ${paths.join(', ')}.`,
     },
   },
 
@@ -656,6 +686,7 @@ export const ko: Translation = {
     unfinished:
       '마지막 게임 세션이 정상적으로 종료되지 않았습니다. 게임이 멈춰 강제 종료되었거나 컴퓨터가 꺼졌습니다.',
     crashed: '마지막 게임 세션에서 크래시 발생',
+    stoppedAt: (place) => `게임이 ${place} 중지되었습니다.`,
     today: (time) => `오늘 ${time}`,
     yesterday: (time) => `어제 ${time}`,
     cause: {
@@ -723,6 +754,41 @@ export const ko: Translation = {
     from: (file) => `출처: ${file}`,
     tools: '도구',
     repairHint: '아래의 [검사 및 복구]는 없거나 손상된 팩 파일을 복원합니다.',
+    rule: {
+      jars: '파일',
+      moveJars: (n) => (n === 1 ? '백업 폴더로 이동' : `파일 ${n}개를 백업 폴더로 이동`),
+      shadersOff: '셰이더 끄기',
+      shadersAreOff: '셰이더가 꺼져 있습니다.',
+      moved: (n, folder) => `파일 ${n}개를 게임 폴더의 backups/${folder} 폴더로 옮겼습니다.`,
+      restored: '팩 파일을 복원했습니다.',
+      undo: '실행 취소',
+      undone: '변경을 취소했습니다.',
+    },
+    upload: {
+      heading: '로그 업로드',
+      about:
+        '업로드하기 전에 게임 로그를 정리해 표시합니다. 플레이어 이름, 사용자 폴더, 주소, 토큰, 세션 ID는 제거됩니다.',
+      prepare: '로그 정리',
+      cleaning: '로그 정리 중',
+      none: '아직 게임 로그가 없습니다. 팩으로 게임을 시작한 적이 없습니다.',
+      notice:
+        '업로드하면 이 텍스트가 외부 서비스인 mclo.gs에 올라가고, 링크를 가진 누구나 열 수 있는 링크가 만들어집니다.',
+      preview: (file) => `정리한 로그: ${file}`,
+      lines: (n) => `${n}줄.`,
+      linesCut: (n) =>
+        `${n}줄. 로그가 mclo.gs에 보관되는 길이보다 길어 처음과 끝 부분을 포함했습니다.`,
+      send: 'mclo.gs에 업로드',
+      sending: '업로드 중',
+      cancel: '취소',
+      sent: '로그를 업로드했습니다.',
+      sentNote: '링크를 열면 mclo.gs에서 로그가 열립니다. 링크를 가진 누구나 읽을 수 있습니다.',
+    },
+    startTime: {
+      last: (seconds, version) => `마지막 시작: ${seconds}초(${version} 버전).`,
+      lastNoVersion: (seconds) => `마지막 시작: ${seconds}초.`,
+      previous: (seconds, version) => `${version} 버전: ${seconds}초.`,
+      none: '시작 시간: 게임 로그에 없음.',
+    },
     repair: {
       heading: '검사 및 복구',
       about: '모든 팩 파일과 런처 설치 항목을 검사하고, 없거나 손상된 항목을 복원합니다.',
@@ -811,6 +877,9 @@ export const ko: Translation = {
     otherMods: '기타 모드',
     optional: '선택 모드: [추가 기능 및 그래픽]에서 켜고 끕니다.',
     library: '라이브러리: 다른 모드에 필요하며, 자체적으로 추가하는 내용은 없습니다.',
+    shaderPack: '셰이더 팩: 게임 안의 Iris 셰이더 팩 메뉴에서 선택합니다.',
+    gunPack: 'Timeless and Classics Zero용 총기 팩: 서버와 모든 게임에 설치됩니다.',
+    comesWith: (names) => `[추가 기능 및 그래픽]에서 ${list(names)} 모드와 함께 설치됩니다.`,
     page: '모드 페이지',
     chapters: '퀘스트 챕터',
     chapterCount: (chapters, quests) => `챕터 ${chapters}개, 퀘스트 ${quests}개`,
@@ -915,6 +984,11 @@ export const ko: Translation = {
     thread: '프로세서(게임에서 가장 바쁜 스레드)',
     graphics: '그래픽 카드',
     gameMemory: '게임 메모리 사용량',
+    renderThread: '프로세서(게임의 렌더 스레드)',
+    javaHeap: '게임 메모리 사용량(Java 힙)',
+    frameRate: '프레임률',
+    fps: (fps) => `${fps}FPS`,
+    fpsRange: (average, lowest) => `평균 ${average}, 최저 ${lowest}`,
     computerMemory: '컴퓨터 메모리 사용량',
     notRead: '이 컴퓨터에서 보고하지 않음',
     waiting: '잠시 후 첫 측정값 표시',
@@ -940,6 +1014,14 @@ export const ko: Translation = {
       memory: (share) =>
         `측정 시간의 ${share} 동안 컴퓨터에 남은 메모리가 거의 없었습니다. 이때 메모리 내용이 디스크로 옮겨지며, 이로 인해 게임이 끊깁니다.`,
       none: '어떤 부분도 오랫동안 한계에 머물지 않았습니다. 프레임률은 [비디오 설정]의 최대 프레임률 또는 수직 동기화에 따라 정해졌거나, 컴퓨터에 여유가 있었습니다.',
+      renderProcessor: (share) =>
+        `측정 시간의 ${share} 동안 게임의 렌더 스레드가 프로세서 코어 하나를 완전히 사용했습니다. 게임이 프로세서를 기다렸습니다.`,
+      renderThreadAverage: (average) =>
+        `게임의 렌더 스레드는 프로세서 코어 하나를 평균 ${average} 사용했습니다.`,
+      renderProcessorOrGraphics: (share) =>
+        `측정 시간의 ${share} 동안 게임의 렌더 스레드가 프로세서 코어 하나를 완전히 사용했습니다. 이 컴퓨터는 그래픽 카드 사용률을 보고하지 않으며, 그래픽 카드가 바쁠 때도 프로세서 쪽에서는 똑같이 보입니다.`,
+      frameRate: (average, lowest) =>
+        `프레임률은 평균 ${average}FPS였고, 가장 느린 2초 동안은 ${lowest}FPS였습니다.`,
     },
     fixLevel: {
       low: '[낮음] 그래픽 수준은 렌더 거리를 6청크로 줄이고 구름, 그림자, 부드러운 조명을 끄므로 프레임마다 처리할 작업이 줄어듭니다.',
@@ -989,6 +1071,52 @@ export const ko: Translation = {
     earlier: '이전 측정',
     show: '보기',
     back: '뒤로',
+    view: '보기',
+    views: { sessions: '게임 세션', check: '성능 측정' },
+    sessions: {
+      failed: '게임 세션을 읽을 수 없습니다.',
+      title: '최근 세션',
+      note: '프레임 수치는 게임 창이 활성 상태이고 메뉴가 열려 있지 않은 상태로 세계에 있던 시간만 집계합니다. 메모리는 Java 힙입니다.',
+      empty:
+        '아직 기록된 게임 세션이 없습니다. 팩의 CosmioCraft 모드가 게임 시작부터 종료까지 각 세션을 기록합니다.',
+      columns: {
+        session: '세션',
+        fps: '평균 FPS',
+        low: '1% 최저 FPS',
+        slowest: '가장 느린 프레임',
+        memory: '최대 메모리',
+        join: '접속 시간',
+        tick: '서버 틱',
+      },
+      length: (hours, minutes) =>
+        hours === 0 ? (minutes === 0 ? '1분 미만' : `${minutes}분`) : `${hours}시간 ${minutes}분`,
+      running: '실행 중',
+      stopped: (place) => `${place} 중지됨`,
+      stoppedUnknown: '정상 종료되지 않음',
+      ms: (ms) => `${ms}ms`,
+      seconds: (seconds) => `${seconds}초`,
+      gbOf: (used, max) => `${used}/${max}GB`,
+      none: '데이터 없음',
+    },
+    live: {
+      waiting: '게임 로딩이 끝나면 게임의 수치가 표시됩니다.',
+      withoutMod:
+        '실행 중인 게임이 수치를 보내지 않습니다. 팩의 CosmioCraft 모드 없이 실행되고 있습니다.',
+      slowest: (fps, ms) => `${fps}FPS, 가장 느린 프레임 ${ms}ms`,
+      ago: (time, value) => `${time} 전: ${value}`,
+      noFrames: '집계된 프레임 없음',
+      gameMemory: '게임 메모리',
+      renderThread: '렌더 스레드',
+      ofCore: (percent) => `코어 하나의 ${percent}`,
+      processor: '프로세서',
+      ofAll: (percent) => `전체 코어의 ${percent}`,
+      serverTick: '서버 틱',
+      notCounted: {
+        'not-focused': '게임 창이 백그라운드에 있는 동안에는 프레임을 집계하지 않습니다.',
+        'screen-open': '메뉴나 화면이 열려 있는 동안에는 프레임을 집계하지 않습니다.',
+        'no-world': '프레임은 세계 안에서만 집계합니다.',
+      },
+    },
   },
 
   server: {
@@ -1014,5 +1142,19 @@ export const ko: Translation = {
     maintenance: '점검 중입니다. 점검이 끝날 때까지 접속하지 못할 수 있습니다.',
     restart: (when) => `예정된 재시작: ${when}`,
     day: (day) => `월드의 ${day}일째`,
+    voice: {
+      checking: '음성 채팅: 확인 중',
+      failed: '음성 채팅: 설정을 읽을 수 없습니다.',
+      notInstalled: '음성 채팅: Simple Voice Chat이 설치되어 있지 않습니다.',
+      disabled: '음성 채팅: 설정에서 꺼져 있습니다.',
+      connected: '음성 채팅: 마지막 게임 세션에서 연결되었습니다.',
+      noAnswer: '음성 채팅: 마지막 게임 세션에서 서버의 응답이 없었습니다.',
+      noAnswerHint:
+        '대개 서버의 UDP 음성 포트가 닫혀 있다는 뜻입니다. 이 포트는 서버 운영자만 열 수 있습니다.',
+      notTried: '음성 채팅: 마지막 게임 세션에서 연결하지 않았습니다.',
+      pushToTalk: (key) => `눌러서 말하기: ${key}`,
+      noKey: '눌러서 말하기: 지정된 키 없음',
+      voiceActivated: '음성 감지로 활성화',
+    },
   },
 };

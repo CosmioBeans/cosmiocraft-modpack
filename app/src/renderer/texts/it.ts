@@ -182,6 +182,16 @@ export const it: Translation = {
     closed: 'Minecraft è chiuso',
     retryNow: 'Riprovare ora la modifica.',
   },
+  gamePlace: {
+    loading: 'durante il caricamento',
+    titleScreen: 'nella schermata del titolo o in un menu',
+    joining: "durante l'ingresso in un mondo",
+    joiningServer: (server) => `durante l'ingresso in ${server}`,
+    inWorld: 'in un mondo',
+    inServer: (server) => `in un mondo su ${server}`,
+    singleplayer: 'in un mondo in giocatore singolo',
+    closed: 'dopo una chiusura normale',
+  },
 
   keyNames: {
     notSet: 'Non assegnato',
@@ -315,6 +325,8 @@ export const it: Translation = {
     noRelease: 'Nessuna versione del modpack su GitHub per ora.',
     whatsNew: (version) => `Modifiche nella versione ${version}`,
     allReleases: 'Tutte le versioni',
+    releasePage: 'Pagina della versione',
+    noNotes: 'Questa versione non ha note.',
     serverTitle: "Il server usa un'altra versione",
     serverLead: (server, installed) =>
       `Il server usa CosmioCraft ${server}; questo computer ha la ${installed}. Il server può rifiutare una versione diversa.`,
@@ -438,6 +450,7 @@ export const it: Translation = {
     newExtras: 'Nuovi mod opzionali',
     extras: 'Mod opzionali',
     needs: (names) => `Richiede ${list(names)}.`,
+    comesWith: (names) => `Include ${list(names)}.`,
     noLauncherFolder:
       'Minecraft non è ancora stato avviato su questo computer. Aprire il launcher una volta e accedere, poi tornare qui.',
     launcherNotSetUp:
@@ -719,6 +732,20 @@ export const it: Translation = {
       start: 'Disinstalla',
       question:
         'Disinstallare CosmioCraft? I mondi restano nella cartella del gioco, salvo eliminazione manuale.',
+      setAside: {
+        windows: (count) =>
+          count === 1
+            ? 'Anche la cartella messa da parte da una reinstallazione pulita viene spostata nel Cestino.'
+            : `Anche le ${String(count)} cartelle messe da parte dalle reinstallazioni pulite vengono spostate nel Cestino.`,
+        mac: (count) =>
+          count === 1
+            ? 'Anche la cartella messa da parte da una reinstallazione pulita viene spostata nel Cestino.'
+            : `Anche le ${String(count)} cartelle messe da parte dalle reinstallazioni pulite vengono spostate nel Cestino.`,
+        linux: (count) =>
+          count === 1
+            ? 'Anche la cartella messa da parte da una reinstallazione pulita viene spostata nel Cestino.'
+            : `Anche le ${String(count)} cartelle messe da parte dalle reinstallazioni pulite vengono spostate nel Cestino.`,
+      },
       folderToo: {
         windows:
           'Sposta anche tutta la cartella del gioco nel Cestino. Mondi, schermate e impostazioni vengono prima spostati in Documenti.',
@@ -736,6 +763,8 @@ export const it: Translation = {
         `Non è stato possibile rimuovere la cartella del gioco, che resta in ${path}.`,
       modsLeft: (path) =>
         `Non è stato possibile rimuovere i mod del modpack, che restano in ${path}.`,
+      setAsideLeft: (paths) =>
+        `Non è stato possibile rimuovere una cartella messa da parte da una reinstallazione pulita, che resta: ${paths.join(', ')}.`,
     },
   },
 
@@ -753,6 +782,7 @@ export const it: Translation = {
     unfinished:
       "L'ultima sessione di gioco si è interrotta senza chiusura: il gioco si è bloccato ed è stato terminato, oppure il computer si è spento.",
     crashed: "L'ultima sessione di gioco si è conclusa con un arresto anomalo",
+    stoppedAt: (place) => `Il gioco si è fermato ${place}.`,
     today: (time) => `Oggi alle ${time}`,
     yesterday: (time) => `Ieri alle ${time}`,
     cause: {
@@ -828,6 +858,47 @@ export const it: Translation = {
     tools: 'Strumenti',
     repairHint:
       '“Controlla e ripara”, qui sotto, ripristina i file del modpack mancanti o danneggiati.',
+    rule: {
+      jars: 'File',
+      moveJars: (n) =>
+        plural(n, 'Sposta in una cartella di backup', `Sposta ${n} file in una cartella di backup`),
+      shadersOff: 'Disattiva gli shader',
+      shadersAreOff: 'Gli shader sono disattivati.',
+      moved: (n, folder) =>
+        plural(
+          n,
+          `1 file spostato in backups/${folder} nella cartella del gioco.`,
+          `${n} file spostati in backups/${folder} nella cartella del gioco.`,
+        ),
+      restored: 'I file del modpack sono stati ripristinati.',
+      undo: 'Ripristina',
+      undone: 'La modifica è stata annullata.',
+    },
+    upload: {
+      heading: 'Caricamento del log',
+      about:
+        'Pulisce il log del gioco e lo mostra prima di caricare qualsiasi cosa. Vengono rimossi i nomi dei giocatori, la cartella utente, gli indirizzi, i token e gli ID di sessione.',
+      prepare: 'Pulisci il log',
+      cleaning: 'Pulizia del log',
+      none: 'Ancora nessun log del gioco: il gioco non è stato avviato con il modpack.',
+      notice:
+        'Il caricamento pubblica questo testo su mclo.gs, un servizio esterno, e crea un link che chiunque lo possieda può aprire.',
+      preview: (file) => `${file} ripulito`,
+      lines: (n) => plural(n, '1 riga.', `${n} righe.`),
+      linesCut: (n) =>
+        `${n} righe. Il log è più lungo di quanto conserva mclo.gs; sono inclusi l'inizio e la fine.`,
+      send: 'Carica su mclo.gs',
+      sending: 'Caricamento',
+      cancel: 'Annulla',
+      sent: 'Log caricato.',
+      sentNote: 'Il link apre il log su mclo.gs. Chiunque abbia il link può leggerlo.',
+    },
+    startTime: {
+      last: (seconds, version) => `Ultimo avvio: ${seconds} s (versione ${version}).`,
+      lastNoVersion: (seconds) => `Ultimo avvio: ${seconds} s.`,
+      previous: (seconds, version) => `Versione ${version}: ${seconds} s.`,
+      none: 'Tempo di avvio: non presente nei log del gioco.',
+    },
     repair: {
       heading: 'Controlla e ripara',
       about:
@@ -919,6 +990,10 @@ export const it: Translation = {
     otherMods: 'Altri mod',
     optional: 'Opzionale: si attiva e si disattiva nella pagina Extra e grafica.',
     library: 'Libreria: serve ad altri mod e non aggiunge nulla di suo.',
+    shaderPack:
+      'Pacchetto di shader: si sceglie nel gioco, dal menu dei pacchetti di shader di Iris.',
+    gunPack: 'Pacchetto di armi per Timeless and Classics Zero, sul server e in ogni gioco.',
+    comesWith: (names) => `Installato con ${list(names)}, dalla pagina Extra e grafica.`,
     page: 'Pagina del mod',
     chapters: 'Capitoli delle missioni',
     chapterCount: (chapters, quests) =>
@@ -1027,6 +1102,11 @@ export const it: Translation = {
     thread: 'Processore (il thread del gioco con più carico)',
     graphics: 'Scheda grafica',
     gameMemory: 'Memoria del gioco in uso',
+    renderThread: 'Processore (il thread di rendering del gioco)',
+    javaHeap: 'Memoria del gioco in uso (heap Java)',
+    frameRate: 'Frame rate',
+    fps: (fps) => `${fps} FPS`,
+    fpsRange: (average, lowest) => `media ${average}, minimo ${lowest}`,
     computerMemory: 'Memoria del computer in uso',
     notRead: 'Dato non fornito da questo computer',
     waiting: 'Prima misurazione tra un istante',
@@ -1052,6 +1132,14 @@ export const it: Translation = {
       memory: (share) =>
         `Per ${il(share)} dell'analisi, il computer aveva poca memoria libera. In questi casi sposta parte della memoria sul disco, e questo provoca scatti nel gioco.`,
       none: 'Nessun componente è rimasto al limite a lungo. Il frame rate era determinato dal limite del frame rate o dalla sincronizzazione verticale nelle Impostazioni grafiche, oppure il computer aveva risorse in eccesso.',
+      renderProcessor: (share) =>
+        `Per ${il(share)} dell'analisi, il thread di rendering del gioco ha tenuto un core del processore completamente occupato: il gioco ha dovuto attendere il processore.`,
+      renderThreadAverage: (average) =>
+        `Il thread di rendering del gioco ha usato in media ${il(average)} di un core del processore.`,
+      renderProcessorOrGraphics: (share) =>
+        `Per ${il(share)} dell'analisi, il thread di rendering del gioco ha tenuto un core del processore completamente occupato. Questo computer non indica l'utilizzo della sua scheda grafica, e una scheda grafica sotto pieno carico appare allo stesso modo dal lato del processore.`,
+      frameRate: (average, lowest) =>
+        `Il frame rate medio è stato di ${average} FPS; i 2 secondi più lenti sono andati a ${lowest} FPS.`,
     },
     fixLevel: {
       low: 'Il livello grafico Basso riduce la visibilità a 6 chunk e disattiva nuvole, ombre e illuminazione uniforme, così resta meno lavoro per ogni frame.',
@@ -1103,6 +1191,57 @@ export const it: Translation = {
     earlier: 'Analisi precedenti',
     show: 'Mostra',
     back: 'Indietro',
+    view: 'Mostra',
+    views: { sessions: 'Sessioni di gioco', check: 'Analisi delle prestazioni' },
+    sessions: {
+      failed: 'Non è stato possibile leggere le sessioni di gioco.',
+      title: 'Sessioni recenti',
+      note: "I dati sui frame contano solo il tempo trascorso in un mondo, con la finestra del gioco in primo piano e nessun menu aperto. La memoria è l'heap Java.",
+      empty:
+        "Ancora nessuna sessione di gioco registrata. Il mod CosmioCraft del modpack registra ogni sessione, dall'avvio del gioco all'uscita.",
+      columns: {
+        session: 'Sessione',
+        fps: 'FPS medi',
+        low: 'FPS 1% low',
+        slowest: 'Frame più lento',
+        memory: 'Picco di memoria',
+        join: 'Tempo di ingresso',
+        tick: 'Tick del server',
+      },
+      length: (hours, minutes) =>
+        hours === 0
+          ? minutes === 0
+            ? 'meno di 1 min'
+            : `${minutes} min`
+          : `${hours} h ${minutes} min`,
+      running: 'In esecuzione',
+      stopped: (place) => `Interrotta ${place}`,
+      stoppedUnknown: 'Non chiusa normalmente',
+      ms: (ms) => `${ms} ms`,
+      seconds: (seconds) => `${seconds} s`,
+      gbOf: (used, max) => `${used} GB su ${max} GB`,
+      none: 'nessun dato',
+    },
+    live: {
+      waiting: 'I dati del gioco compaiono al termine del caricamento.',
+      withoutMod:
+        'Il gioco in esecuzione non invia dati: è avviato senza il mod CosmioCraft del modpack.',
+      slowest: (fps, ms) => `${fps} FPS, frame più lento ${ms} ms`,
+      ago: (time, value) => `${time} fa: ${value}`,
+      noFrames: 'Nessun frame contato',
+      gameMemory: 'Memoria del gioco',
+      renderThread: 'Thread di rendering',
+      ofCore: (percent) => `${percent} di un core`,
+      processor: 'Processore',
+      ofAll: (percent) => `${percent} di tutti i core`,
+      serverTick: 'Tick del server',
+      notCounted: {
+        'not-focused':
+          'I frame non vengono contati mentre la finestra del gioco è in secondo piano.',
+        'screen-open': 'I frame non vengono contati mentre è aperto un menu o una schermata.',
+        'no-world': 'I frame vengono contati solo in un mondo.',
+      },
+    },
   },
 
   server: {
@@ -1132,5 +1271,19 @@ export const it: Translation = {
     maintenance: 'In manutenzione. Potrebbe non essere possibile entrare fino alla fine.',
     restart: (when) => `Riavvio previsto: ${when}`,
     day: (day) => `Giorno ${day} nel mondo`,
+    voice: {
+      checking: 'Chat vocale: controllo in corso',
+      failed: 'Chat vocale: non è stato possibile leggere le impostazioni.',
+      notInstalled: 'Chat vocale: Simple Voice Chat non è installato.',
+      disabled: 'Chat vocale: disattivata nelle sue impostazioni.',
+      connected: "Chat vocale: connessa nell'ultima sessione di gioco.",
+      noAnswer: "Chat vocale: nessuna risposta dal server nell'ultima sessione di gioco.",
+      noAnswerHint:
+        "Di solito significa che la porta UDP del server per la voce è chiusa. Solo l'amministratore del server può aprirla.",
+      notTried: "Chat vocale: nessuna connessione nell'ultima sessione di gioco.",
+      pushToTalk: (key) => `Tasto per parlare: ${key}`,
+      noKey: 'Tasto per parlare: nessun tasto assegnato',
+      voiceActivated: 'Attivazione vocale',
+    },
   },
 };

@@ -191,8 +191,8 @@ function inLanguages(english: unknown, of: (language: Language) => unknown): Pac
 }
 
 /**
- * The clash rules of today's layout, for releases whose keybinds.json doesn't have them (the tests compare them with
- * pack/keybinds.json).
+ * The clash rules of the layout at the time, for releases whose keybinds.json doesn't have them: C was the weapon
+ * abilities' shared key then (today's layout shares mouse 4 instead).
  */
 const EARLIER_NOT_CLASHES = String.raw`^(key\.)?(jei|sophisticatedcore|ponder|simplytooltips|ftbquests\.gui|trashslot)|xaero_quick_confirm|quark\.keybind\.back`;
 const EARLIER_SHARED_KEYS = [

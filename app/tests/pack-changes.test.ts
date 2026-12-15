@@ -111,7 +111,7 @@ describe('the changes between two versions', () => {
       keysAdded:
         firstKey === undefined
           ? []
-          : [{ en: firstKey.label.en || firstKey.name, es: firstKey.label.es }],
+          : [{ ...firstKey.label, en: firstKey.label.en || firstKey.name }],
     });
   });
 

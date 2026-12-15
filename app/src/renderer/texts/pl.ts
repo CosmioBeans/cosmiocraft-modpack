@@ -175,6 +175,16 @@ export const pl: Translation = {
     closed: 'Minecraft jest zamknięty',
     retryNow: 'Spróbuj teraz ponownie wprowadzić zmianę.',
   },
+  gamePlace: {
+    loading: 'podczas wczytywania',
+    titleScreen: 'na ekranie tytułowym lub w menu',
+    joining: 'podczas dołączania do świata',
+    joiningServer: (server) => `podczas łączenia z serwerem ${server}`,
+    inWorld: 'w świecie',
+    inServer: (server) => `w świecie na serwerze ${server}`,
+    singleplayer: 'w świecie jednoosobowym',
+    closed: 'po normalnym zamknięciu',
+  },
 
   keyNames: {
     notSet: 'Nieprzypisany',
@@ -306,6 +316,8 @@ export const pl: Translation = {
     noRelease: 'W serwisie GitHub nie ma jeszcze żadnego wydania paczki.',
     whatsNew: (version) => `Zmiany w wersji ${version}`,
     allReleases: 'Wszystkie wydania',
+    releasePage: 'Strona wydania',
+    noNotes: 'To wydanie nie ma opisu zmian.',
     serverTitle: 'Serwer ma inną wersję',
     serverLead: (server, installed) =>
       `Serwer działa na CosmioCraft ${server}; na tym komputerze jest ${installed}. Serwer może odrzucić inną wersję.`,
@@ -431,6 +443,8 @@ export const pl: Translation = {
     extras: 'Dodatkowe mody',
     needs: (names) =>
       names.length > 1 ? `Wymaga modów ${list(names)}.` : `Wymaga modu ${list(names)}.`,
+    comesWith: (names) =>
+      names.length > 1 ? `Instaluje też mody ${list(names)}.` : `Instaluje też mod ${list(names)}.`,
     noLauncherFolder:
       'Gra Minecraft nie była jeszcze uruchamiana na tym komputerze. Otwórz launcher i zaloguj się, a potem wróć tutaj.',
     launcherNotSetUp:
@@ -724,6 +738,29 @@ export const pl: Translation = {
       start: 'Odinstaluj',
       question:
         'Odinstalować CosmioCraft? Światy pozostaną w folderze gry, o ile nie zostaną usunięte ręcznie.',
+      setAside: {
+        windows: (count) =>
+          plural(
+            count,
+            'Folder odłożony na bok przy czystej reinstalacji również trafi do Kosza.',
+            `${String(count)} foldery odłożone na bok przy czystych reinstalacjach również trafią do Kosza.`,
+            `${String(count)} folderów odłożonych na bok przy czystych reinstalacjach również trafi do Kosza.`,
+          ),
+        mac: (count) =>
+          plural(
+            count,
+            'Folder odłożony na bok przy czystej reinstalacji również trafi do Kosza.',
+            `${String(count)} foldery odłożone na bok przy czystych reinstalacjach również trafią do Kosza.`,
+            `${String(count)} folderów odłożonych na bok przy czystych reinstalacjach również trafi do Kosza.`,
+          ),
+        linux: (count) =>
+          plural(
+            count,
+            'Folder odłożony na bok przy czystej reinstalacji również trafi do Kosza.',
+            `${String(count)} foldery odłożone na bok przy czystych reinstalacjach również trafią do Kosza.`,
+            `${String(count)} folderów odłożonych na bok przy czystych reinstalacjach również trafi do Kosza.`,
+          ),
+      },
       folderToo: {
         windows:
           'Przenieś też cały folder gry do Kosza. Światy, zrzuty ekranu i ustawienia zostaną najpierw przeniesione do folderu Dokumenty.',
@@ -739,6 +776,8 @@ export const pl: Translation = {
       keptIn: (path) => `Światy, zrzuty ekranu i ustawienia przeniesiono do: ${path}.`,
       folderLeft: (path) => `Nie udało się usunąć folderu gry; pozostaje w lokalizacji: ${path}.`,
       modsLeft: (path) => `Nie udało się usunąć modów paczki; pozostają w lokalizacji: ${path}.`,
+      setAsideLeft: (paths) =>
+        `Nie udało się usunąć folderu odłożonego na bok przy czystej reinstalacji; pozostaje w lokalizacji: ${paths.join(', ')}.`,
     },
   },
 
@@ -755,6 +794,7 @@ export const pl: Translation = {
     unfinished:
       'Ostatnia sesja gry zakończyła się bez zamknięcia gry: gra się zawiesiła i została przerwana albo komputer się wyłączył.',
     crashed: 'Ostatnia sesja gry zakończyła się awarią',
+    stoppedAt: (place) => `Gra zatrzymała się ${place}.`,
     today: (time) => `Dzisiaj o ${time}`,
     yesterday: (time) => `Wczoraj o ${time}`,
     cause: {
@@ -834,6 +874,53 @@ export const pl: Translation = {
     tools: 'Narzędzia',
     repairHint:
       'Opcja „Sprawdź i napraw” poniżej przywraca każdy brakujący lub uszkodzony plik paczki.',
+    rule: {
+      jars: 'Pliki',
+      moveJars: (n) =>
+        plural(
+          n,
+          'Przenieś do folderu kopii zapasowej',
+          `Przenieś ${n} pliki do folderu kopii zapasowej`,
+          `Przenieś ${n} plików do folderu kopii zapasowej`,
+        ),
+      shadersOff: 'Wyłącz shadery',
+      shadersAreOff: 'Shadery są wyłączone.',
+      moved: (n, folder) =>
+        plural(
+          n,
+          `Przeniesiono 1 plik do backups/${folder} w folderze gry.`,
+          `Przeniesiono ${n} pliki do backups/${folder} w folderze gry.`,
+          `Przeniesiono ${n} plików do backups/${folder} w folderze gry.`,
+        ),
+      restored: 'Pliki paczki zostały przywrócone.',
+      undo: 'Cofnij',
+      undone: 'Zmiana została cofnięta.',
+    },
+    upload: {
+      heading: 'Prześlij log',
+      about:
+        'Czyści log gry i pokazuje go przed przesłaniem. Nazwy graczy, folder użytkownika, adresy, tokeny i identyfikatory sesji są usuwane.',
+      prepare: 'Wyczyść log',
+      cleaning: 'Czyszczenie logu',
+      none: 'Brak logu gry: gra nie była jeszcze uruchomiona z paczką.',
+      notice:
+        'Przesłanie umieszcza ten tekst w zewnętrznym serwisie mclo.gs i tworzy link dostępny dla każdego, kto go ma.',
+      preview: (file) => `Wyczyszczony plik ${file}`,
+      lines: (n) => plural(n, '1 wiersz.', `${n} wiersze.`, `${n} wierszy.`),
+      linesCut: (n) =>
+        `${plural(n, '1 wiersz', `${n} wiersze`, `${n} wierszy`)}. Log jest dłuższy, niż mclo.gs przechowuje; uwzględniono jego początek i koniec.`,
+      send: 'Prześlij do mclo.gs',
+      sending: 'Przesyłanie',
+      cancel: 'Anuluj',
+      sent: 'Przesłano log.',
+      sentNote: 'Link otwiera log w serwisie mclo.gs. Każdy, kto ma ten link, może go przeczytać.',
+    },
+    startTime: {
+      last: (seconds, version) => `Ostatnie uruchomienie: ${seconds}\u00a0s (wersja ${version}).`,
+      lastNoVersion: (seconds) => `Ostatnie uruchomienie: ${seconds}\u00a0s.`,
+      previous: (seconds, version) => `Wersja ${version}: ${seconds}\u00a0s.`,
+      none: 'Czas uruchamiania: brak w logach gry.',
+    },
     repair: {
       heading: 'Sprawdź i napraw',
       about:
@@ -926,6 +1013,12 @@ export const pl: Translation = {
     otherMods: 'Pozostałe mody',
     optional: 'Dodatkowy mod: włączany i wyłączany na stronie „Dodatki i grafika”.',
     library: 'Biblioteka: potrzebują jej inne mody; sama niczego nie dodaje.',
+    shaderPack: 'Pakiet shaderów: wybierany w grze, w menu pakietów shaderów Iris.',
+    gunPack: 'Pakiet broni do Timeless and Classics Zero: na serwerze i w grze każdego gracza.',
+    comesWith: (names) =>
+      names.length > 1
+        ? `Instalowany razem z modami ${list(names)} ze strony „Dodatki i grafika”.`
+        : `Instalowany razem z modem ${list(names)} ze strony „Dodatki i grafika”.`,
     page: 'Strona modu',
     chapters: 'Rozdziały zadań',
     chapterCount: (chapters, quests) =>
@@ -1033,6 +1126,11 @@ export const pl: Translation = {
     thread: 'Procesor (najbardziej obciążony wątek gry)',
     graphics: 'Karta graficzna',
     gameMemory: 'Pamięć używana przez grę',
+    renderThread: 'Procesor (wątek renderowania gry)',
+    javaHeap: 'Pamięć używana przez grę (sterta Java)',
+    frameRate: 'Liczba klatek na sekundę',
+    fps: (fps) => `${fps}\u00a0FPS`,
+    fpsRange: (average, lowest) => `średnio ${average}, najmniej ${lowest}`,
     computerMemory: 'Pamięć używana na komputerze',
     notRead: 'Ten komputer tego nie podaje',
     waiting: 'Pierwszy odczyt za chwilę',
@@ -1058,6 +1156,14 @@ export const pl: Translation = {
       memory: (share) =>
         `Przez ${share} czasu pomiaru komputerowi zostawało mało wolnej pamięci. Przenosi on wtedy część pamięci na dysk, przez co gra się przycina.`,
       none: 'Żaden podzespół nie pozostawał długo na granicy możliwości. Liczbę klatek na sekundę wyznaczał jej limit lub synchronizacja pionowa w menu „Ustawienia graficzne” albo komputer miał zapas mocy.',
+      renderProcessor: (share) =>
+        `Przez ${share} czasu pomiaru wątek renderowania gry w pełni zajmował jeden rdzeń procesora: gra czekała na procesor.`,
+      renderThreadAverage: (average) =>
+        `Wątek renderowania gry zajmował średnio ${average} rdzenia procesora.`,
+      renderProcessorOrGraphics: (share) =>
+        `Przez ${share} czasu pomiaru wątek renderowania gry w pełni zajmował jeden rdzeń procesora. Ten komputer nie podaje obciążenia karty graficznej, a z perspektywy procesora obciążona karta graficzna wygląda tak samo.`,
+      frameRate: (average, lowest) =>
+        `Średnia liczba klatek na sekundę wyniosła ${average}\u00a0FPS; najwolniejsze 2 sekundy miały ${lowest}\u00a0FPS.`,
     },
     fixLevel: {
       low: 'Poziom grafiki „Niski” zmniejsza zasięg renderowania do 6 chunków i wyłącza chmury, cienie oraz gładkie oświetlenie, dzięki czemu każda klatka wymaga mniej pracy.',
@@ -1116,6 +1222,55 @@ export const pl: Translation = {
     earlier: 'Wcześniejsze pomiary',
     show: 'Pokaż',
     back: 'Wstecz',
+    view: 'Widok',
+    views: { sessions: 'Sesje gry', check: 'Pomiar wydajności' },
+    sessions: {
+      failed: 'Nie udało się odczytać sesji gry.',
+      title: 'Ostatnie sesje',
+      note: 'Dane o klatkach obejmują tylko czas w świecie, gdy okno gry jest aktywne i nie jest otwarte żadne menu. Pamięć to sterta Java.',
+      empty:
+        'Nie zarejestrowano jeszcze żadnej sesji gry. Mod CosmioCraft z paczki rejestruje każdą sesję od uruchomienia gry do jej zamknięcia.',
+      columns: {
+        session: 'Sesja',
+        fps: 'Średnie FPS',
+        low: '1% najniższych FPS',
+        slowest: 'Najwolniejsza klatka',
+        memory: 'Najwyższe użycie pamięci',
+        join: 'Czas dołączania',
+        tick: 'Tik serwera',
+      },
+      length: (hours, minutes) =>
+        hours === 0
+          ? minutes === 0
+            ? 'poniżej 1\u00a0min'
+            : `${minutes}\u00a0min`
+          : `${hours}\u00a0h ${minutes}\u00a0min`,
+      running: 'Trwa teraz',
+      stopped: (place) => `Zakończona ${place}`,
+      stoppedUnknown: 'Nie zakończyła się normalnie',
+      ms: (ms) => `${ms}\u00a0ms`,
+      seconds: (seconds) => `${seconds}\u00a0s`,
+      gbOf: (used, max) => `${used} z ${max}\u00a0GB`,
+      none: 'brak danych',
+    },
+    live: {
+      waiting: 'Dane gry pojawią się, gdy zakończy się jej wczytywanie.',
+      withoutMod: 'Uruchomiona gra nie wysyła danych: działa bez modu CosmioCraft z paczki.',
+      slowest: (fps, ms) => `${fps}\u00a0FPS, najwolniejsza klatka ${ms}\u00a0ms`,
+      ago: (time, value) => `${time} temu: ${value}`,
+      noFrames: 'Brak policzonych klatek',
+      gameMemory: 'Pamięć gry',
+      renderThread: 'Wątek renderowania',
+      ofCore: (percent) => `${percent} jednego rdzenia`,
+      processor: 'Procesor',
+      ofAll: (percent) => `${percent} wszystkich rdzeni`,
+      serverTick: 'Tik serwera',
+      notCounted: {
+        'not-focused': 'Klatki nie są liczone, gdy okno gry jest w tle.',
+        'screen-open': 'Klatki nie są liczone, gdy otwarte jest menu lub inny ekran.',
+        'no-world': 'Klatki są liczone tylko w świecie.',
+      },
+    },
   },
 
   server: {
@@ -1144,5 +1299,19 @@ export const pl: Translation = {
     maintenance: 'Trwa konserwacja. Do jej końca dołączenie może się nie udać.',
     restart: (when) => `Planowany restart: ${when}`,
     day: (day) => `Dzień ${day} w świecie`,
+    voice: {
+      checking: 'Czat głosowy: sprawdzanie',
+      failed: 'Czat głosowy: nie udało się odczytać ustawień.',
+      notInstalled: 'Czat głosowy: Simple Voice Chat nie jest zainstalowany.',
+      disabled: 'Czat głosowy: wyłączony w ustawieniach.',
+      connected: 'Czat głosowy: połączony w ostatniej sesji gry.',
+      noAnswer: 'Czat głosowy: brak odpowiedzi serwera w ostatniej sesji gry.',
+      noAnswerHint:
+        'Zwykle oznacza to, że port UDP czatu głosowego na serwerze jest zamknięty. Otworzyć go może tylko administrator serwera.',
+      notTried: 'Czat głosowy: brak połączenia w ostatniej sesji gry.',
+      pushToTalk: (key) => `Naciśnij i mów: ${key}`,
+      noKey: 'Naciśnij i mów: brak przypisanego klawisza',
+      voiceActivated: 'Aktywacja głosem',
+    },
   },
 };
