@@ -86,18 +86,25 @@
       "why": "A hanging lantern still falls when the block holding it breaks, but a lit one landing from a height no longer explodes and sets a fire."
     },
     {
+      "file": "config/twilightforest-common.toml",
+      "section": "",
+      "key": "multiplayerFightAdjuster",
+      "value": "\"MORE_LOOT\"",
+      "why": "Twilight Forest bosses drop more scales, scepters, food and fur for each player in the fight, which every one of them needs to go on."
+    },
+    {
       "file": "config/aether-common.toml",
       "section": "Gameplay",
       "key": "\"Show Patreon message\"",
       "value": "false",
-      "why": "No chat message with the Aether team's Patreon and Discord links after an Aether boss fight (singleplayer and LAN worlds)."
+      "why": "No chat message with the Aether team's Patreon and Discord links after an Aether boss fight."
     },
     {
       "file": "config/aether-common.toml",
       "section": "Gameplay",
       "key": "\"Reposition attack message above hotbar\"",
       "value": "true",
-      "why": "The hint shown when the Slider is hit with the wrong tool appears above the hotbar instead of adding a chat line at every hit (singleplayer and LAN worlds)."
+      "why": "The hint shown when the Slider is hit with the wrong tool appears above the hotbar instead of adding a chat line at every hit."
     },
     {
       "file": "config/emojiful-client.toml",
@@ -133,6 +140,13 @@
       "key": "\"Double Door Opening\"",
       "value": "false",
       "why": "Open Together opens both halves of a double door, also by redstone; Quark's own feature, which works by hand only, stays off so two mods don't turn the same second door."
+    },
+    {
+      "file": "config/quark-common.toml",
+      "section": "experimental",
+      "key": "\"Variant Selector\"",
+      "value": "true",
+      "why": "Holding R with a block in hand chooses the variant it is placed as (slab, stairs, wall, fence); Quark ships this feature switched off."
     },
     {
       "file": "config/openpartiesandclaims-server.toml",
@@ -247,6 +261,41 @@
       "key": "falling_lanterns",
       "value": "\"NO_FIRE\"",
       "why": "A hanging lantern still falls when the block holding it breaks, but a lit one landing from a height no longer explodes and sets a fire."
+    },
+    {
+      "file": "config/twilightforest-common.toml",
+      "section": "",
+      "key": "multiplayerFightAdjuster",
+      "value": "\"MORE_LOOT\"",
+      "why": "Twilight Forest bosses drop more scales, scepters, food and fur for each player in the fight, which every one of them needs to go on."
+    },
+    {
+      "file": "config/aether-common.toml",
+      "section": "Gameplay",
+      "key": "\"Show Patreon message\"",
+      "value": "false",
+      "why": "No chat message with the Aether team's Patreon and Discord links after an Aether boss fight."
+    },
+    {
+      "file": "config/aether-common.toml",
+      "section": "Gameplay",
+      "key": "\"Reposition attack message above hotbar\"",
+      "value": "true",
+      "why": "The hint shown when the Slider is hit with the wrong tool appears above the hotbar instead of adding a chat line at every hit."
+    },
+    {
+      "file": "config/quark-common.toml",
+      "section": "tweaks",
+      "key": "\"Double Door Opening\"",
+      "value": "false",
+      "why": "Open Together opens both halves of a double door, also by redstone; Quark's own feature, which works by hand only, stays off so two mods don't turn the same second door."
+    },
+    {
+      "file": "config/quark-common.toml",
+      "section": "experimental",
+      "key": "\"Variant Selector\"",
+      "value": "true",
+      "why": "Holding R with a block in hand chooses the variant it is placed as (slab, stairs, wall, fence); Quark ships this feature switched off."
     }
   ],
   "client_other": [

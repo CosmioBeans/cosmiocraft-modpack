@@ -105,6 +105,7 @@ back. Alt+X means hold Alt and press X.
 | Delete | Trash slot: delete the item under the cursor | In inventory screens, deletes the item under the cursor; the trash slot keeps the last one. | inventory screens only |
 | Shift+Delete | Trash slot: delete every item of that kind | In inventory screens, deletes every item of the same kind as the one under the cursor. | inventory screens only |
 | *not bound* | Trash slot: lock its position | Locks or unlocks where the trash slot sits on the screen. | rarely needed |
+| Alt+. (period) | Traveller's Belt: swap hotbar | Swaps the hotbar with the one stored in a worn Traveller's Belt (The Twilight Forest). | default V, which the layout already uses |
 
 ## Combat & abilities
 
@@ -147,8 +148,8 @@ back. Alt+X means hold Alt and press X.
 | Alt+C | Gun: attachments | With a gun in hand, opens the screen for fitting scopes, grips, magazines and other attachments. | only a gun in the main hand opens it |
 | Alt+N | Gun: melee strike | With a gun in hand, strikes with its stock or bayonet. | default V, which the layout already uses |
 | *not bound* | Gun: inspect | With a gun in hand, plays its inspect animation. | only an animation; default H, which the layout already uses |
-| *not bound* | Gun: scope magnification | While aiming, switches a scope between its magnifications. | only scopes with more than one magnification use it; default V, which the layout already uses |
-| *not bound* | Gun: use a block | With a gun in hand, uses the block or mob in sight, such as a door or a chest. | rarely needed: another hotbar slot opens doors and chests; default O, which the layout already uses |
+| F6 | Gun: scope magnification | While aiming, switches a scope between its magnifications. | only scopes with more than one magnification use it; default V, which the layout already uses |
+| \ (backslash) | Gun: use a block | With a gun in hand, uses the block or mob in sight, such as a door or a chest. | with a gun in hand, the right button only aims; default O, which the layout already uses |
 | *not bound* | Gun: unload | With a gun in hand, takes the ammo out of it and puts it back in the inventory. | rarely needed; default Alt+R, which the layout already uses |
 | *not bound* | Gun: crawl | Lies down to crawl, for a steadier aim. | rarely needed; default C, which the layout already uses |
 | *not bound* | Gun settings | Opens Timeless and Classics Zero's settings. | the Mods list opens the same settings; default Alt+T, which the layout already uses |
@@ -164,8 +165,9 @@ back. Alt+X means hold Alt and press X.
 | Alt+W | Walk automatically | Walks forward without holding a key; any movement key stops it. |  |
 | *not bound* | Shift lock | Keeps the player sneaking without holding the key. | rarely needed |
 | Space | Bumblezone: beehemoth up | While riding a beehemoth, flies up; it is the jump key. | same key as jump, as designed |
-| Caps Lock | Bumblezone: beehemoth down | While riding a beehemoth, flies down. Sneak would get off it instead. | the mod's own key; nothing else uses it |
+| Left Ctrl | Bumblezone: beehemoth down | While riding a beehemoth, flies down. Sneak would get off it instead. | the sprint key, which does nothing on a mount; default Caps Lock, which leaves capitals on in chat |
 | *not bound* | Create: block rotation menu | Opens Create's menu for turning the block in view. | use the wrench |
+| [ | Create: toolbox wheel | Near a Create toolbox, opens the wheel that puts its items in the hotbar. | default Left Alt, the layout's modifier key: near a toolbox, any Alt + key would open the wheel |
 | *not bound* | Double doors: open together on or off | Turns off, or back on, opening matching doors, trapdoors and fence gates side by side together. | Open Together's own default: no key; rarely needed |
 
 ## Shaders (Iris)
@@ -198,6 +200,9 @@ back. Alt+X means hold Alt and press X.
 | Keypad 5 | Jade: read the tooltip aloud | Has the narrator read Jade's tooltip aloud. | Jade's default |
 | Keypad 0 | Jade: settings | Opens Jade's settings. | Jade's default |
 | F12 | Quark camera mode (for screenshots) | Hides the interface and adds camera tools, for screenshots. | Quark's default |
+| . (period) | Traveller's Goggles: zoom (hold) | Zooms in while held, with Traveller's Goggles on (The Twilight Forest). | default Z, which the layout already uses |
+| , (comma) | Traveller's Goggles: next map | Shows the next map stored in Traveller's Goggles that have the item display modifier (The Twilight Forest). | default C, which the layout already uses |
+| ; (semicolon) | Traveller's Goggles: see red thread | Turns red thread vision on or off, which makes placed red thread stand out, with Traveller's Goggles that have that modifier (The Twilight Forest). | no key by default, and no other way to turn it on |
 | C | Zoom (hold; Ok Zoomer, optional) | Zooms in while held. Only with Ok Zoomer, an optional extra. |  |
 | *not bound* | Zoom: closer | While zooming, zooms in one more step. | rarely needed |
 | *not bound* | Zoom: farther | While zooming, zooms out one step. | rarely needed |

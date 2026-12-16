@@ -182,6 +182,16 @@ class ReleaseFiles(unittest.TestCase):
         # A rejected shader pack would stop an older app from reading mods.json at all.
         rejected = entry("old-shaders", status="rejected", kind="shaderpack")
         self.assertEqual(build_release.format_for(manifest(plain + [rejected])), (3, "0.5.0"))
+        # A download site that older apps refuse: they are told to update. Servers read it from their own release.
+        maven = "https://maven.tamaized.com/releases/a/b/1.0/b-1.0.jar"
+        self.assertEqual(build_release.format_for(manifest(plain + [entry("forest", side="both", url=maven)])),
+                         (2, "0.7.4"))
+        self.assertEqual(build_release.format_for(manifest(base_mods() + [entry("forest", side="both", url=maven)])),
+                         (3, "0.7.4"))
+        self.assertEqual(build_release.format_for(manifest(plain + [entry("forest", side="server", url=maven)])),
+                         (2, "0.1.0"))
+        self.assertEqual(build_release.format_for(manifest(plain + [entry("forest", status="proposed", url=maven)])),
+                         (2, "0.1.0"))
 
     def test_server_lists(self):
         server, mods_tsv, packs_tsv = build_release.server_lists(manifest(base_mods()))
@@ -350,13 +360,17 @@ class OtherSettings(unittest.TestCase):
     def test_the_real_settings_pass(self):
         self.assertEqual(build_release.settings_problems(read_json("pack", "settings.json")), [])
 
-    def test_quoted_toml_keys_only_for_players_games(self):
+    def test_quoted_toml_names(self):
         entry = {"file": "config/aether-startup.toml", "section": "Gui", "key": '"Enables random trivia"',
                  "value": "false", "why": "One tip line."}
-        self.assertEqual(self.problems(entry, side="client"), [])
-        self.assertTrue(self.problems(entry, side="server"))
-        for key in ('"a\\"b"', '"a"b"', '""', '"tab\there"', "two words"):
-            self.assertTrue(self.problems(dict(entry, key=key), side="client"), key)
+        for side in ("client", "server"):
+            self.assertEqual(self.problems(entry, side=side), [])
+            for key in ('"a\\"b"', '"a"b"', '""', '"tab\there"', "two words"):
+                self.assertTrue(self.problems(dict(entry, key=key), side=side), key)
+            for section in ('"Portal Settings"', 'common."Portal Settings"', '"Portal Settings".fire'):
+                self.assertEqual(self.problems(dict(entry, section=section), side=side), [])
+            for section in ("Portal Settings", '"Portal Settings', '""', '"a".', '"a""b"', "a..b"):
+                self.assertTrue(self.problems(dict(entry, section=section), side=side), section)
 
     def test_json_rules(self):
         for bad in (other(format="yaml"), other(file="config/a.json5"), other(file="../a.json"), other(path=[]),

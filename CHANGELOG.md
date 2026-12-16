@@ -7,11 +7,34 @@ updated mod versions.
 
 ## [1.5.0] - Unreleased
 
+The Twilight Forest, a key layout checked again from end to end, and server settings in the dashboard.
+
+### For players
+
+- **The Twilight Forest** joins the pack: a forest dimension with its own bosses, each opening the way to the next, and
+  a portal made from a pool of water ringed with flowers and a diamond. Its bosses drop more of what the next step
+  needs when several players fight together. No new world is needed.
+- A quest chapter with 46 quests follows it from the portal to the final castle, and its bosses, mobs and finds are
+  also in Boss rematches, Bounties, Supply runs and Collections.
+- It needs app 0.7.4 or later, which downloads the mod from its team's own site. Update the app first, then the pack.
+- **Keys:** every key in the layout was checked against every other, and these changed:
+  - Create's toolbox wheel opens with `[`. It was on Left Alt, so near a toolbox no Alt + key shortcut worked.
+  - Doors, chests and other blocks can be used with a gun in hand: `\`. The key wasn't set, and the game showed "Not
+    bound" at every door.
+  - Scope magnification on guns that have it: F6, which wasn't set.
+  - The Bumblezone's beehemoth flies down with Left Ctrl instead of Caps Lock, which left capitals on in the chat.
+  - The Traveller's Goggles and Belt of the Twilight Forest use `.`, `,`, `;` and Alt+`.`.
+- Holding R with a block in hand picks the variant it is placed as, as its quest says: Quark ships that feature switched
+  off, and the pack now switches it on.
+
 ### For servers
 
 - **Server settings in the dashboard:** the Server page has a Settings view with PvP, difficulty, the player limit, game
   mode, spawn protection, view distance and more. Changes are in use at once, without a restart (CosmioCraft server
   tools 0.3.2).
+- The update sets three values on the server that only players' games had: the Aether's message with links after a boss
+  fight is off, its wrong-tool hint shows above the hotbar instead of in the chat, and Quark's own double doors stay off
+  in favor of Open Together's.
 
 ## [1.4.5] - 2026-12-15
 
@@ -630,6 +653,7 @@ The first public release.
 - An updater that backs up what it replaces, warns players, restarts the server, and undoes an update that doesn't
   start; `--rollback` undoes the last update.
 
+[1.5.0]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.5.0
 [1.4.5]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.4.5
 [1.4.4]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.4.4
 [1.4.3]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.4.3

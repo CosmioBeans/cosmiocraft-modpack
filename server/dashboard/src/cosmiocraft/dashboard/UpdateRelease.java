@@ -53,7 +53,8 @@ final class UpdateRelease {
     }
 
     /** The sites the pack's mods and NeoForge come from; on github.com, only the pack's own release files. */
-    static final Set<String> MOD_HOSTS = Set.of("cdn.modrinth.com", "maven.ftb.dev", "maven.neoforged.net");
+    static final Set<String> MOD_HOSTS = Set.of("cdn.modrinth.com", "maven.ftb.dev", "maven.tamaized.com",
+        "maven.neoforged.net");
 
     final Path dir;
     final String name;

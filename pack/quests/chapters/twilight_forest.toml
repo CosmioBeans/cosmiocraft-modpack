@@ -1,0 +1,458 @@
+title = "The Twilight Forest"
+subtitle = "An endless forest at dusk, and the bosses that keep its paths closed"
+icon = "twilightforest:twilight_oak_sapling"
+xp = 100
+
+[[quest]]
+key = "portal"
+title = "A pool of flowers"
+needs = "stone_age:diamonds"
+text = [
+  "A pool of water in the overworld, two blocks by two and one deep, in grass or dirt, with flowers, ferns or other plants all around its edge.",
+  "A diamond thrown into the water opens the portal. Lightning strikes the pool as it does, and hurts anyone within three blocks.",
+]
+advancement = "twilightforest:root"
+give = ["minecraft:torch*16", "minecraft:bread*8"]
+
+[[quest]]
+key = "enter"
+title = "Eternal dusk"
+needs = "portal"
+shape = "gear"
+text = [
+  "The whole dimension is one forest, where it is never quite day or night. The way back is the same portal.",
+  "Some biomes and buildings stay closed until a certain boss is beaten. The advancements screen (L) shows the order.",
+  "Each player has to open them, so a boss is best fought together: everyone who hits it gets the advancement.",
+]
+dimension = "twilightforest:twilight_forest"
+loot = "twilightforest:chests/basement"
+loot_title = "Forgotten cellar"
+xp_levels = 5
+
+[[quest]]
+key = "wildlife"
+title = "Forest game"
+needs = "enter"
+text = "Deer, boars, bighorn sheep and more. Ravens drop the feather that a magic map needs."
+advancement = "twilightforest:twilight_hunter"
+give = "twilightforest:cooked_venison*8"
+
+[[quest]]
+key = "map_focus"
+title = "Magic map focus"
+needs = "wildlife"
+text = "A raven feather, torchberries and glowstone dust. Torchberries hang from the ceilings underground and light up the dark."
+advancement = "twilightforest:magic_map_focus"
+give = "minecraft:paper*16"
+
+[[quest]]
+key = "magic_map"
+title = "Magic map"
+needs = "map_focus"
+text = "Eight sheets of paper around the focus. The map shows the biomes and marks every landmark: hills, courtyards, towers, labyrinths."
+advancement = "twilightforest:magic_map"
+give = ["minecraft:compass", "twilightforest:firefly_jar*4"]
+
+[[quest]]
+key = "small_hill"
+title = "Small hollow hill"
+needs = "enter"
+text = "Hollow hills hide ore and chests. Redcaps live inside: one slain in a small hill completes this."
+advancement = "twilightforest:hill1"
+give = "twilightforest:torchberries*16"
+
+[[quest]]
+key = "medium_hill"
+title = "Medium hollow hill"
+needs = "small_hill"
+text = "The redcap sappers in here carry explosives. Their chests can hold an uncrafting table."
+advancement = "twilightforest:hill2"
+give = "twilightforest:raw_ironwood*8"
+
+[[quest]]
+key = "large_hill"
+title = "Large hollow hill"
+needs = "medium_hill"
+text = "Home of the wraiths, which are hard to see and walk through walls."
+advancement = "twilightforest:hill3"
+loot = "cosmiocraft:chests/quest_bag_common"
+loot_title = "Small supply bag"
+
+[[quest]]
+key = "hedge_maze"
+title = "Hedge maze"
+needs = "enter"
+text = "The hedges sting whoever touches or cuts them. A spider slain inside completes this."
+advancement = "twilightforest:hedge"
+give = "minecraft:golden_apple"
+
+[[quest]]
+key = "quest_ram"
+title = "The Questing Ram"
+needs = "enter"
+optional = true
+text = "In a quest grove waits a ram that misses its colors: one wool of each, all sixteen."
+advancement = "twilightforest:quest_ram"
+xp_levels = 10
+
+[[quest]]
+key = "ironwood"
+title = "Ironwood"
+needs = "enter"
+text = "Liveroots grow among the roots underground. One with raw iron and a gold nugget makes raw ironwood, to be smelted. Ironwood tools and armor come with an enchantment."
+item = "twilightforest:ironwood_ingot*8"
+give = "twilightforest:ironwood_ingot*4"
+
+[[quest]]
+key = "steeleaf"
+title = "Steeleaf"
+needs = "enter"
+optional = true
+text = "It can't be crafted: hollow hills, labyrinths, strongholds and the dark tower hold it in their chests."
+item = "twilightforest:steeleaf_ingot*6"
+give = "minecraft:experience_bottle*8"
+
+[[quest]]
+key = "charms"
+title = "Charms"
+needs = "enter"
+text = [
+  "Found in chests all over the forest. A Charm of Life saves from a fatal blow, and a Charm of Keeping keeps part of the inventory after death.",
+  "Four of a kind combine into a stronger one.",
+]
+item = "twilightforest:charm_of_keeping_1"
+give = "twilightforest:charm_of_life_1"
+
+[[quest]]
+key = "uncrafting"
+title = "Uncrafting table"
+needs = ["medium_hill", "maze_map"]
+needs_any = true
+optional = true
+text = "Takes items back apart for some experience, and also repairs gear and moves enchantments. Found in chests, or crafted from eight crafting tables and a maze map focus."
+item = "twilightforest:uncrafting_table"
+give = "minecraft:experience_bottle*8"
+
+[[quest]]
+key = "magic_trees"
+title = "Magic trees"
+needs = "enter"
+optional = true
+text = "Chests hidden in hollow trees can hold the saplings of four magic trees: one speeds up time around it, one changes the biome, one pulls ore out of the ground and one sorts items into chests."
+items = ["twilightforest:time_sapling", "twilightforest:transformation_sapling", "twilightforest:mining_sapling",
+         "twilightforest:sorting_sapling"]
+loot = "cosmiocraft:chests/quest_bag_rare"
+loot_title = "Large supply bag"
+xp_levels = 10
+
+[[quest]]
+key = "traveller_gear"
+title = "Traveller's gear"
+needs = "enter"
+text = [
+  "Tannin and leather make treated leather, which turns into tanned leather on a drying rack.",
+  "From it come goggles, a vest, wings, a belt and boots.",
+]
+advancement = "twilightforest:craft_travellers_gear"
+give = "twilightforest:tanned_leather*4"
+
+[[quest]]
+key = "traveller_modifier"
+title = "Tailored"
+needs = "traveller_gear"
+text = [
+  "Modifiers are crafted onto the gear: a double jump, walking on water, gliding, invisibility while sneaking. JEI (U on the piece) lists them.",
+  "The goggles zoom in while . is held, and the belt holds a second hotbar that Alt+. swaps in. Two goggles modifiers have keys too: , for the next map and ; for red thread vision.",
+]
+advancement = "twilightforest:modify_travellers_gear"
+loot = "cosmiocraft:chests/quest_bag_common"
+loot_title = "Small supply bag"
+
+[[quest]]
+key = "naga"
+title = "The Naga"
+needs = "enter"
+shape = "hexagon"
+size = 1.25
+text = "A giant snake that circles its courtyard and charges. The magic in its scales undoes the barrier around the Lich's tower."
+advancement = "twilightforest:progress_naga"
+loot = "cosmiocraft:chests/quest_bag_rare"
+loot_title = "Large supply bag"
+xp_levels = 10
+
+[[quest]]
+key = "naga_armor"
+title = "Naga armor"
+needs = "naga"
+text = "A chestplate and leggings from naga scales, already enchanted with Fire Protection and Protection."
+advancement = "twilightforest:naga_armors"
+give = "twilightforest:naga_scale*4"
+
+[[quest]]
+key = "lich"
+title = "The Twilight Lich"
+needs = "naga"
+shape = "hexagon"
+size = 1.25
+text = [
+  "He waits at the top of his tower. His shield breaks only when his own bolts are hit back at him.",
+  "Once he falls, the swamp, the dark forest and the snowy forest are open.",
+]
+advancement = "twilightforest:progress_lich"
+loot = "twilightforest:chests/tower_room"
+loot_title = "Lich tower loot"
+xp_levels = 15
+
+[[quest]]
+key = "scepters"
+title = "Four scepters"
+needs = "lich"
+optional = true
+text = "Twilight, life draining, zombies and fortification. A Lich drops one, sometimes more when a group beats him, so the rest are in other towers."
+advancement = "twilightforest:lich_scepters"
+xp_levels = 15
+
+[[quest]]
+key = "labyrinth"
+title = "Mighty stroganoff"
+needs = "lich"
+shape = "hexagon"
+size = 1.25
+text = [
+  "Under the swamp lies a labyrinth full of minotaurs, and in it the Minoshroom.",
+  "Each player has to eat the Meef Stroganoff it drops: it protects from the heat of the fire swamp.",
+]
+advancement = "twilightforest:progress_labyrinth"
+loot = "cosmiocraft:chests/quest_bag_rare"
+loot_title = "Large supply bag"
+xp_levels = 10
+
+[[quest]]
+key = "maze_map"
+title = "Maze map"
+needs = "lich"
+text = "Minotaurs and the labyrinth's chests have the maze map focus. With eight sheets of paper around it, it makes a map of the labyrinth."
+advancement = "twilightforest:maze_map"
+give = "twilightforest:maze_wafer*16"
+
+[[quest]]
+key = "ore_map"
+title = "Ore map"
+needs = "maze_map"
+optional = true
+text = "A maze map with a block of diamond, one of gold and one of iron. It shows ore too."
+advancement = "twilightforest:ore_map"
+xp_levels = 10
+
+[[quest]]
+key = "mazebreaker"
+title = "Mazebreaker"
+needs = "labyrinth"
+optional = true
+text = "A hidden vault in the labyrinth holds a pickaxe that digs through mazestone sixteen times as fast."
+advancement = "twilightforest:mazebreaker"
+give = "twilightforest:steeleaf_ingot*6"
+
+[[quest]]
+key = "hydra"
+title = "The Hydra"
+needs = "labyrinth"
+shape = "hexagon"
+size = 1.25
+text = "In the fire swamp. A head with its mouth closed takes an eighth of the damage, so the time to strike is when it opens."
+advancement = "twilightforest:progress_hydra"
+loot = "cosmiocraft:chests/quest_bag_epic"
+loot_title = "Treasure bag"
+xp_levels = 20
+
+[[quest]]
+key = "fiery"
+title = "Fiery gear"
+needs = "hydra"
+text = "Fiery blood from the Hydra, or the Ur-Ghast's tears, with an iron ingot make a fiery ingot. The armor burns attackers, and the pickaxe smelts what it digs. One weapon or tool and one piece of armor complete this."
+advancement = "twilightforest:fiery_set"
+give = "minecraft:blaze_rod*4"
+
+[[quest]]
+key = "hydra_chop"
+title = "Hydra chop"
+needs = "hydra"
+optional = true
+text = "Best enjoyed on an empty hunger bar, which is also what completes this."
+advancement = "twilightforest:hydra_chop"
+xp_levels = 5
+
+[[quest]]
+key = "pedestal"
+title = "The trophy pedestal"
+needs = "lich"
+text = "Ruins in the dark forest hold a pedestal. A boss trophy placed on it opens the stronghold below."
+advancement = "twilightforest:progress_trophy_pedestal"
+give = ["minecraft:golden_carrot*8", "twilightforest:charm_of_keeping_1"]
+
+[[quest]]
+key = "knightmetal"
+title = "Knightmetal"
+needs = "pedestal"
+text = "The stronghold's goblin knights drop armor shards. Nine make a cluster, which smelts into an ingot."
+item = "twilightforest:knightmetal_ingot"
+give = "twilightforest:knightmetal_ingot*3"
+
+[[quest]]
+key = "knights"
+title = "The Knight Phantoms"
+needs = "pedestal"
+shape = "hexagon"
+size = 1.25
+text = "Six of them, deep in the stronghold. Until they rest, the devices in the dark tower don't answer."
+advancement = "twilightforest:progress_knights"
+loot = "cosmiocraft:chests/quest_bag_rare"
+loot_title = "Large supply bag"
+xp_levels = 15
+
+[[quest]]
+key = "experiment"
+title = "Experiment 115"
+needs = "knights"
+optional = true
+text = "It looks like cake. The dark tower's chests have it."
+advancement = "twilightforest:experiment_115"
+xp_levels = 5
+
+[[quest]]
+key = "ghast_trap"
+title = "Ghast trap"
+needs = "knights"
+text = "At the top of the dark tower, carminite ghastlings slain near a ghast trap charge it. Set off, it pulls the Ur-Ghast down from the sky."
+advancement = "twilightforest:ghast_trap"
+give = ["minecraft:arrow*32", "minecraft:golden_apple*2"]
+
+[[quest]]
+key = "ur_ghast"
+title = "The Ur-Ghast"
+needs = "ghast_trap"
+shape = "hexagon"
+size = 1.25
+text = "Now and then it throws a tantrum: tears rain down, and it takes only a tenth of the damage until it calms down. The tears make fiery ingots."
+advancement = "twilightforest:progress_ur_ghast"
+loot = "cosmiocraft:chests/quest_bag_epic"
+loot_title = "Treasure bag"
+xp_levels = 20
+
+[[quest]]
+key = "alpha_yeti"
+title = "The Alpha Yeti"
+needs = "lich"
+shape = "hexagon"
+size = 1.25
+text = "It lives in a cave in the snowy forest. Its fur keeps out the cold of the glacier."
+advancement = "twilightforest:progress_yeti"
+loot = "cosmiocraft:chests/quest_bag_rare"
+loot_title = "Large supply bag"
+xp_levels = 10
+
+[[quest]]
+key = "arctic_armor"
+title = "Dressed for the glacier"
+needs = "alpha_yeti"
+optional = true
+text = "Yetis drop arctic fur. Its armor takes dye: all four pieces, colored."
+advancement = "twilightforest:arctic_armor_dyed"
+give = "twilightforest:arctic_fur*6"
+
+[[quest]]
+key = "snow_queen"
+title = "The Snow Queen"
+needs = "alpha_yeti"
+shape = "hexagon"
+size = 1.25
+text = "On the glacier stands the Aurora Palace, and at its top its queen."
+advancement = "twilightforest:progress_glacier"
+loot = "cosmiocraft:chests/quest_bag_epic"
+loot_title = "Treasure bag"
+xp_levels = 20
+
+[[quest]]
+key = "highlands"
+title = "Clear skies over the highlands"
+needs = ["hydra", "ur_ghast", "snow_queen"]
+shape = "gear"
+text = "With the Hydra, the Ur-Ghast and the Snow Queen gone, the acid rain over the highlands stops."
+advancement = "twilightforest:progress_merge"
+give = ["twilightforest:charm_of_life_1", "minecraft:golden_carrot*16"]
+xp_levels = 10
+
+[[quest]]
+key = "troll"
+title = "Troll caves"
+needs = "highlands"
+text = "Trolls throw rocks in the caves under the highlands, and drop magic beans."
+advancement = "twilightforest:troll"
+give = "twilightforest:torchberries*16"
+
+[[quest]]
+key = "beanstalk"
+title = "The beanstalk"
+needs = "troll"
+text = "Magic beans planted on the glowing uberous soil of the troll caves grow up to the clouds."
+advancement = "twilightforest:beanstalk"
+give = "minecraft:bone_meal*16"
+
+[[quest]]
+key = "giants"
+title = "Giants in the clouds"
+needs = "beanstalk"
+text = "Up there, a giant miner carries a pickaxe of its own size. It breaks giant blocks, giant obsidian among them."
+advancement = "twilightforest:giants"
+item = "twilightforest:giant_pickaxe"
+loot = "cosmiocraft:chests/quest_bag_rare"
+loot_title = "Large supply bag"
+
+[[quest]]
+key = "lamp"
+title = "Lamp of Cinders"
+needs = "giants"
+text = "A vault of giant obsidian in the troll caves holds it. It burns away the thorns around the final plateau."
+advancement = "twilightforest:progress_troll"
+xp_levels = 15
+
+[[quest]]
+key = "plateau"
+title = "The final plateau"
+needs = "lamp"
+shape = "gear"
+size = 1.5
+text = "Beyond the thornlands stands the last castle. The path ends here for now: the mod's authors are still building the castle and its boss."
+advancement = "twilightforest:progression_end"
+loot = "cosmiocraft:chests/quest_bag_epic"
+loot_title = "Treasure bag"
+xp_levels = 25
+
+[[quest]]
+key = "trophies"
+title = "Trophy hall"
+needs = ["highlands", "quest_ram"]
+optional = true
+text = "Every trophy of the forest: eight bosses and the Questing Ram. Nothing here is handed in."
+items = ["twilightforest:naga_trophy", "twilightforest:lich_trophy", "twilightforest:minoshroom_trophy",
+         "twilightforest:hydra_trophy", "twilightforest:knight_phantom_trophy", "twilightforest:ur_ghast_trophy",
+         "twilightforest:alpha_yeti_trophy", "twilightforest:snow_queen_trophy", "twilightforest:quest_ram_trophy"]
+xp_levels = 20
+
+[[quest]]
+key = "dinner"
+title = "Dinner at dusk"
+needs = "hydra"
+optional = true
+text = "Everything the forest serves, eaten once: venison, meef and its stroganoff, hydra chop, maze wafers, Experiment 115, jerky, berries, a berry medley, slime drops and moss soup."
+advancement = "twilightforest:twilight_dinner"
+xp_levels = 15
+
+[[quest]]
+key = "arborist"
+title = "Maniacal dendrologist"
+needs = "enter"
+optional = true
+text = "Every plank, slab, sapling and leaf the forest's trees can give, more than two hundred items. The advancements screen shows how many are left."
+advancement = "twilightforest:arborist"
+xp_levels = 30

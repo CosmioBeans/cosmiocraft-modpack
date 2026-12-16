@@ -13,6 +13,7 @@ cleaned game log.
 | `objects.githubusercontent.com`, `release-assets.githubusercontent.com`, `github-releases.githubusercontent.com` | GitHub's download servers, where `github.com` sends release downloads |
 | `cdn.modrinth.com` | The mods |
 | `maven.ftb.dev` | FTB Library, FTB Teams and FTB Quests, which aren't on Modrinth |
+| `maven.tamaized.com` | The Twilight Forest, which isn't on Modrinth: the site its team publishes it on |
 | `maven.neoforged.net` | The NeoForge installer |
 | `api.adoptium.net` | Only on a computer with no Java 21: where to download Eclipse Temurin 21, which itself comes from GitHub |
 | `api.mclo.gs` | Only when the player sends a cleaned game log from Help (see [The log upload](#the-log-upload)) |

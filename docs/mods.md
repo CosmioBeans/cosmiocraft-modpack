@@ -2,11 +2,11 @@
 
 # Mods
 
-CosmioCraft is Minecraft **1.21.1** with **NeoForge 21.1.267**: 167 mods (108 on both the server and players' games, 31 for players only, 28 for the server only), and 4 optional extras for players, with 3 more mods that come with them. It also ships 6 shader packs.
+CosmioCraft is Minecraft **1.21.1** with **NeoForge 21.1.267**: 168 mods (109 on both the server and players' games, 31 for players only, 28 for the server only), and 4 optional extras for players, with 3 more mods that come with them. It also ships 6 shader packs.
 
-A player downloads 139 mods, about 821 MB. Every file is pinned by its exact version and SHA-512 in `pack/mods.json`, and is downloaded straight from where its author publishes it (cdn.modrinth.com, github.com, maven.ftb.dev); nothing is re-hosted.
+A player downloads 140 mods, about 848 MB. Every file is pinned by its exact version and SHA-512 in `pack/mods.json`, and is downloaded straight from where its author publishes it (cdn.modrinth.com, github.com, maven.ftb.dev, maven.tamaized.com); nothing is re-hosted.
 
-## On the server and in every player's game (108)
+## On the server and in every player's game (109)
 
 Content mods and the libraries they need: the server refuses a player whose game is missing one.
 
@@ -112,6 +112,7 @@ Content mods and the libraries they need: the server refuses a player whose game
 | [TerraBlender](https://modrinth.com/mod/terrablender) | 4.1.0.8 | 120 KB | LGPL-3.0-only |
 | [The Aether](https://modrinth.com/mod/aether) | 1.21.1-1.5.10-neoforge | 40.2 MB | Custom |
 | [The Bumblezone](https://modrinth.com/mod/the-bumblezone) | 7.20.2+1.21.1-neoforge | 83.7 MB | All Rights Reserved |
+| [The Twilight Forest](https://github.com/TeamTwilight/twilightforest) | 4.8.3853 | 27.2 MB | LGPL-2.1 (code), All Rights Reserved (assets) |
 | [The Undergarden](https://modrinth.com/mod/the-undergarden) | 0.9.6 | 45.3 MB | All Rights Reserved |
 | [Timeless and Classics Zero](https://modrinth.com/mod/timeless-and-classics-zero) | 1.2.0-hotfix2 | 68.6 MB | GPL-3.0-only |
 | [TrashSlot](https://modrinth.com/mod/trashslot) | 21.1.11+neoforge-1.21.1 | 78 KB | All Rights Reserved |

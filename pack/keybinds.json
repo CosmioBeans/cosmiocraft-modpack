@@ -4046,7 +4046,7 @@
     },
     {
       "name": "key.tacz.zoom.desc",
-      "key": "key.keyboard.unknown",
+      "key": "key.keyboard.f6",
       "modifier": "",
       "group": "Guns",
       "label": "Gun: scope magnification",
@@ -4088,7 +4088,7 @@
     },
     {
       "name": "key.tacz.interact.desc",
-      "key": "key.keyboard.unknown",
+      "key": "key.keyboard.backslash",
       "modifier": "",
       "group": "Guns",
       "label": "Gun: use a block",
@@ -4115,18 +4115,8 @@
       "about_zh-Hans": "手持枪械时使用视线中的方块或生物，例如门或箱子。",
       "about_ja": "銃を手に持っているとき、ドアやチェストなど、視線の先のブロックやモブを使います。",
       "about_ko": "총을 손에 들고 있으면 문이나 상자처럼 시야에 있는 블록이나 몹을 사용합니다.",
-      "note": "rarely needed: another hotbar slot opens doors and chests; default O, which the layout already uses",
-      "note_es": "casi nunca hace falta: otro espacio de la barra de ítems abre puertas y cofres; su predeterminada, O, ya la usa la distribución",
-      "note_de": "selten gebraucht: Ein anderer Slot der Schnellzugriffsleiste öffnet Türen und Truhen; Standard: O, in der Belegung schon vergeben",
-      "note_fr": "rarement nécessaire : une autre case de la barre d'action ouvre portes et coffres ; par défaut O, déjà prise par l'assignation",
-      "note_it": "serve di rado: un altro slot della barra rapida apre porte e bauli; predefinito: O, già usato dall'assegnazione dei tasti",
-      "note_pl": "rzadko potrzebny: drzwi i skrzynie otwiera inne pole paska; domyślnie O, którego układ już używa",
-      "note_pt-BR": "raramente necessária: outro espaço da barra rápida abre portas e baús; padrão O, que a configuração de teclas já usa",
-      "note_tr": "nadiren gerekir: kapıları ve sandıkları başka bir araç çubuğu yuvası açar; varsayılanı O, düzen bu tuşu zaten kullanıyor",
-      "note_ru": "нужна редко: двери и сундуки открываются с другим слотом панели быстрого доступа; по умолчанию O, а она уже занята в настройках сборки",
-      "note_zh-Hans": "很少需要：换到快捷栏的其他格子即可开门和箱子；默认是 O，布局已占用",
-      "note_ja": "必要な場面はまれ。ドアとチェストはほかのホットバースロットで開ける。初期設定は O で、このレイアウトではすでに使用中",
-      "note_ko": "거의 필요 없음: 단축 바의 다른 칸으로 문과 상자를 열 수 있음, 기본값 O는 이미 키 배치에서 사용 중"
+      "note": "with a gun in hand, the right button only aims; default O, which the layout already uses",
+      "note_es": "con un arma de fuego en la mano, el botón derecho solo apunta; su predeterminada, O, ya la usa la distribución"
     },
     {
       "name": "key.tacz.unload.desc",
@@ -4528,7 +4518,7 @@
     },
     {
       "name": "key.the_bumblezone.beehemoth_down",
-      "key": "key.keyboard.caps.lock",
+      "key": "key.keyboard.left.control",
       "modifier": "",
       "group": "Building & moving",
       "label": "Bumblezone: beehemoth down",
@@ -4555,18 +4545,8 @@
       "about_zh-Hans": "骑乘巨蜂时向下飞。按潜行则会从巨蜂上下来。",
       "about_ja": "ビーヒーモスに乗っている間、下降します。スニークでは降りてしまいます。",
       "about_ko": "비히모스를 탄 동안 아래로 내려갑니다. 웅크리기 키를 누르면 대신 비히모스에서 내립니다.",
-      "note": "the mod's own key; nothing else uses it",
-      "note_es": "la tecla propia del mod; ninguna otra acción la usa",
-      "note_de": "die eigene Taste des Mods; nichts anderes verwendet sie",
-      "note_fr": "touche propre au mod ; rien d'autre ne l'utilise",
-      "note_it": "il tasto proprio del mod; nient'altro lo usa",
-      "note_pl": "własny klawisz modu; nic innego go nie używa",
-      "note_pt-BR": "a tecla própria do mod; nada mais a usa",
-      "note_tr": "modun kendi tuşu; başka hiçbir şey kullanmıyor",
-      "note_ru": "собственная клавиша мода; больше нигде не используется",
-      "note_zh-Hans": "模组自带的按键；没有其他功能使用它",
-      "note_ja": "Mod 独自のキーで、ほかに同じキーを使うものはない",
-      "note_ko": "모드 전용 키, 다른 동작은 이 키를 쓰지 않음"
+      "note": "the sprint key, which does nothing on a mount; default Caps Lock, which leaves capitals on in chat",
+      "note_es": "la tecla de correr, que no hace nada sobre una montura; su predeterminada, Bloq Mayús, deja activadas las mayúsculas en el chat"
     },
     {
       "name": "create.keyinfo.rotate_menu",
@@ -4609,6 +4589,18 @@
       "note_zh-Hans": "可用扳手",
       "note_ja": "レンチで代用",
       "note_ko": "렌치 사용"
+    },
+    {
+      "name": "create.keyinfo.toolbelt",
+      "key": "key.keyboard.left.bracket",
+      "modifier": "",
+      "group": "Building & moving",
+      "label": "Create: toolbox wheel",
+      "label_es": "Create: rueda de la caja de herramientas",
+      "about": "Near a Create toolbox, opens the wheel that puts its items in the hotbar.",
+      "about_es": "Cerca de una caja de herramientas de Create, abre la rueda que pone sus ítems en la barra de ítems.",
+      "note": "default Left Alt, the layout's modifier key: near a toolbox, any Alt + key would open the wheel",
+      "note_es": "su predeterminada es Alt izquierdo, la tecla modificadora de la distribución: cerca de una caja de herramientas, cualquier Alt + tecla abriría la rueda"
     },
     {
       "name": "key.toggle_opening_blocks_together",
@@ -5500,6 +5492,54 @@
       "note_zh-Hans": "Quark 的默认按键",
       "note_ja": "Quark の初期設定",
       "note_ko": "Quark 기본값"
+    },
+    {
+      "name": "key.twilightforest.swap_hotbar",
+      "key": "key.keyboard.period",
+      "modifier": "ALT",
+      "group": "Inventory",
+      "label": "Traveller's Belt: swap hotbar",
+      "label_es": "Cinturón del viajero: cambiar barra de ítems",
+      "about": "Swaps the hotbar with the one stored in a worn Traveller's Belt (The Twilight Forest).",
+      "about_es": "Cambia la barra de ítems por la guardada en el cinturón del viajero puesto (The Twilight Forest).",
+      "note": "default V, which the layout already uses",
+      "note_es": "su predeterminada, V, ya la usa la distribución"
+    },
+    {
+      "name": "key.twilightforest.zoom",
+      "key": "key.keyboard.period",
+      "modifier": "",
+      "group": "Screens & info",
+      "label": "Traveller's Goggles: zoom (hold)",
+      "label_es": "Antiparras del viajero: zoom (mantener)",
+      "about": "Zooms in while held, with Traveller's Goggles on (The Twilight Forest).",
+      "about_es": "Acerca la vista mientras se mantiene apretada, con las antiparras del viajero puestas (The Twilight Forest).",
+      "note": "default Z, which the layout already uses",
+      "note_es": "su predeterminada, Z, ya la usa la distribución"
+    },
+    {
+      "name": "key.twilightforest.item_display_map_cycle",
+      "key": "key.keyboard.comma",
+      "modifier": "",
+      "group": "Screens & info",
+      "label": "Traveller's Goggles: next map",
+      "label_es": "Antiparras del viajero: mapa siguiente",
+      "about": "Shows the next map stored in Traveller's Goggles that have the item display modifier (The Twilight Forest).",
+      "about_es": "Muestra el siguiente mapa guardado en las antiparras del viajero con el modificador de visor de ítems (The Twilight Forest).",
+      "note": "default C, which the layout already uses",
+      "note_es": "su predeterminada, C, ya la usa la distribución"
+    },
+    {
+      "name": "key.twilightforest.red_thread_vision",
+      "key": "key.keyboard.semicolon",
+      "modifier": "",
+      "group": "Screens & info",
+      "label": "Traveller's Goggles: see red thread",
+      "label_es": "Antiparras del viajero: ver el hilo rojo",
+      "about": "Turns red thread vision on or off, which makes placed red thread stand out, with Traveller's Goggles that have that modifier (The Twilight Forest).",
+      "about_es": "Activa o desactiva la visión del hilo rojo, que hace resaltar el hilo colocado, con antiparras del viajero que tengan ese modificador (The Twilight Forest).",
+      "note": "no key by default, and no other way to turn it on",
+      "note_es": "sin tecla por defecto, y sin otra forma de activarla"
     },
     {
       "name": "key.ok_zoomer.zoom",

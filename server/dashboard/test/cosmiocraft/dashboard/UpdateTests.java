@@ -190,6 +190,13 @@ final class UpdateTests {
         same("top = 2\r\n[s]\r\n\tk = 1\r\n", ConfigEdit.tomlSet("top = 1\r\n[s]\r\n\tk = 1\r\n", "", "top", "2"));
         // A key's first copy in its section, as the game reads it; the section's first header.
         same("1", ConfigEdit.tomlGet("[s]\nk = 1\nk = 2\n[s]\nk = 3\n", "s", "k"));
+        // Names with spaces, quoted as Quark and The Aether write them.
+        String quoted = "[experimental]\n\t\"Variant Selector\" = false\n[\"Data Pack\"]\n\t\"Show message\" = true\n";
+        same("false", ConfigEdit.tomlGet(quoted, "experimental", "\"Variant Selector\""));
+        same(quoted.replace("= false", "= true"), ConfigEdit.tomlSet(quoted, "experimental", "\"Variant Selector\"", "true"));
+        same(quoted.replace("message\" = true", "message\" = false"),
+                ConfigEdit.tomlSet(quoted, "\"Data Pack\"", "\"Show message\"", "false"));
+        same("[s]\n\t\"A key\" = 1\n", ConfigEdit.tomlSet("[s]\n", "s", "\"A key\"", "1"));
         same("  [ s ]\n  \tk = 1\n", ConfigEdit.tomlSet("  [ s ]\n", "s", "k", "1"));
     }
 
@@ -390,6 +397,7 @@ final class UpdateTests {
         String r = REPO;
         yes(UpdateRelease.allowed("https://cdn.modrinth.com/data/a/versions/b/name%20[x].jar", r), "a Modrinth file");
         yes(UpdateRelease.allowed("https://maven.ftb.dev/releases/x/y.jar", r), "FTB's maven");
+        yes(UpdateRelease.allowed("https://maven.tamaized.com/releases/x/y.jar", r), "Twilight Forest's maven");
         yes(UpdateRelease.allowed("https://github.com/" + r + "/releases/download/cosmiocraft-0.2.0/a.jar", r), "the pack's release file");
         yes(!UpdateRelease.allowed("http://cdn.modrinth.com/data/a.jar", r), "plain http");
         yes(!UpdateRelease.allowed("https://cdn.modrinth.com.evil.example/a.jar", r), "another host");

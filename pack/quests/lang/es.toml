@@ -1975,6 +1975,230 @@ text = [
   "Las victorias sin daño también sueltan el Ojo del Slider, la Medalla de Honor y el Nucleo del Sol.",
 ]
 
+[chapter.twilight_forest]
+title = "El Bosque Crepuscular"
+subtitle = "Un bosque sin fin al atardecer, y los jefes que mantienen cerrados sus caminos"
+
+[quest.twilight_forest.portal]
+title = "Un estanque de flores"
+text = [
+  "Un estanque de agua en el mundo normal, de dos bloques por dos y uno de profundidad, en pasto o tierra, con flores, helechos u otras plantas en todo el borde.",
+  "Un diamante arrojado al agua abre el portal. En ese momento cae un rayo en el estanque, que lastima a quien esté a menos de tres bloques.",
+]
+
+[quest.twilight_forest.enter]
+title = "Atardecer eterno"
+text = [
+  "Toda la dimensión es un solo bosque, donde nunca es del todo de día ni de noche. Se vuelve por el mismo portal.",
+  "Algunos biomas y construcciones quedan cerrados hasta vencer a cierto jefe. La pantalla de progresos (L) muestra el orden.",
+  "Cada jugador tiene que abrirlos por su cuenta, así que conviene pelear en grupo: todos los que golpean al jefe reciben el progreso.",
+]
+loot_title = "Sótano olvidado"
+
+[quest.twilight_forest.wildlife]
+title = "Animales del bosque"
+text = "Ciervos, jabalíes, carneros y más. Los cuervos sueltan la pluma que pide el mapa mágico."
+
+[quest.twilight_forest.map_focus]
+title = "Enfoque del mapa mágico"
+text = "Una pluma de cuervo, bayas de antorcha y polvo de piedra luminosa. Las bayas de antorcha cuelgan de los techos bajo tierra e iluminan la oscuridad."
+
+[quest.twilight_forest.magic_map]
+title = "Mapa mágico"
+text = "Ocho papeles alrededor del enfoque. El mapa muestra los biomas y marca cada lugar importante: colinas, patios, torres, laberintos."
+
+[quest.twilight_forest.small_hill]
+title = "Colina hueca chica"
+text = "Las colinas huecas esconden minerales y cofres. Adentro viven goblins de gorro rojo: eliminar uno en una colina chica completa la misión."
+
+[quest.twilight_forest.medium_hill]
+title = "Colina hueca mediana"
+text = "Los zapadores de gorro rojo de acá llevan explosivos. Los cofres pueden tener una mesa de desfabricación."
+
+[quest.twilight_forest.large_hill]
+title = "Colina hueca grande"
+text = "Hogar de los espectros, que casi no se ven y atraviesan las paredes."
+loot_title = "Bolsa chica de suministros"
+
+[quest.twilight_forest.hedge_maze]
+title = "Laberinto de setos"
+text = "Los setos pinchan a quien los toca o los corta. Eliminar una araña adentro completa la misión."
+
+[quest.twilight_forest.quest_ram]
+title = "El Carnero de la Búsqueda"
+text = "En una arboleda espera un carnero al que le faltan sus colores: una lana de cada uno, las dieciséis."
+
+[quest.twilight_forest.ironwood]
+title = "Madera de hierro"
+text = "Las raíces vivas crecen entre las raíces bajo tierra. Una, con hierro en bruto y una pepita de oro, da madera de hierro en bruto, que después se funde. Sus herramientas y armaduras vienen con un encantamiento."
+
+[quest.twilight_forest.steeleaf]
+title = "Hoja de acero"
+text = "No se puede fabricar: está en los cofres de las colinas huecas, los laberintos, las fortalezas y la torre oscura."
+
+[quest.twilight_forest.charms]
+title = "Talismanes"
+text = [
+  "Aparecen en cofres por todo el bosque. El Talismán de Vida salva de un golpe mortal, y el de Conservación mantiene parte del inventario después de morir.",
+  "Cuatro iguales se combinan en uno más fuerte.",
+]
+
+[quest.twilight_forest.uncrafting]
+title = "Mesa de desfabricación"
+text = "Desarma ítems a cambio de algo de experiencia, y también repara equipo y pasa encantamientos. Está en cofres, o se fabrica con ocho mesas de trabajo y un enfoque del mapa del laberinto."
+
+[quest.twilight_forest.magic_trees]
+title = "Árboles mágicos"
+text = "Los cofres escondidos en árboles huecos pueden tener los brotes de cuatro árboles mágicos: uno acelera el tiempo a su alrededor, otro cambia el bioma, otro saca minerales del suelo y otro ordena ítems en cofres."
+loot_title = "Bolsa grande de suministros"
+
+[quest.twilight_forest.traveller_gear]
+title = "Equipo de viajero"
+text = [
+  "El tanino y el cuero dan cuero tratado, que en un secadero se convierte en cuero curtido.",
+  "Con él se hacen antiparras, un chaleco, alas, un cinturón y botas.",
+]
+
+[quest.twilight_forest.traveller_modifier]
+title = "A medida"
+text = [
+  "Los modificadores se agregan al equipo en la mesa de trabajo: doble salto, caminar sobre el agua, planear, invisibilidad al agacharse. JEI (U sobre la pieza) los lista.",
+  "Las antiparras acercan la vista mientras se mantiene . y el cinturón guarda una segunda barra de ítems que se cambia con Alt+. (punto). Dos modificadores de las antiparras también tienen tecla: , para el mapa siguiente y ; para la visión del hilo rojo.",
+]
+loot_title = "Bolsa chica de suministros"
+
+[quest.twilight_forest.naga]
+title = "La Naga"
+text = "Una serpiente gigante que da vueltas por su patio y embiste. La magia de sus escamas deshace la barrera que rodea la torre del Lich."
+loot_title = "Bolsa grande de suministros"
+
+[quest.twilight_forest.naga_armor]
+title = "Armadura de naga"
+text = "Una pechera y unos pantalones de escamas de naga, ya encantados con Protección contra el fuego y Protección."
+
+[quest.twilight_forest.lich]
+title = "El Twilight Lich"
+text = [
+  "Espera en lo alto de su torre. Su escudo solo se rompe cuando se le devuelven sus propios proyectiles de un golpe.",
+  "Cuando cae, quedan abiertos el pantano, el bosque oscuro y el bosque nevado.",
+]
+loot_title = "Botín de la torre del Lich"
+
+[quest.twilight_forest.scepters]
+title = "Cuatro cetros"
+text = "Crepuscular, de robo de vida, zombi y de fortificación. Un Lich suelta uno, a veces más si lo vence un grupo, así que los demás están en otras torres."
+
+[quest.twilight_forest.labyrinth]
+title = "El poderoso stroganoff"
+text = [
+  "Debajo del pantano hay un laberinto lleno de minotauros, y en él, el Minoshroom.",
+  "Cada jugador tiene que comer la carne stroganoff que suelta: protege del calor del pantano de fuego.",
+]
+loot_title = "Bolsa grande de suministros"
+
+[quest.twilight_forest.maze_map]
+title = "Mapa del laberinto"
+text = "Los minotauros y los cofres del laberinto tienen el enfoque. Con ocho papeles alrededor, da un mapa del laberinto."
+
+[quest.twilight_forest.ore_map]
+title = "Mapa de minerales"
+text = "Un mapa del laberinto con un bloque de diamante, uno de oro y uno de hierro. También muestra los minerales."
+
+[quest.twilight_forest.mazebreaker]
+title = "Rompe Laberintos"
+text = "Una bóveda oculta del laberinto guarda un pico que rompe sus paredes dieciséis veces más rápido."
+
+[quest.twilight_forest.hydra]
+title = "La Hidra"
+text = "En el pantano de fuego. Una cabeza con la boca cerrada recibe un octavo del daño, así que el momento de golpear es cuando la abre."
+loot_title = "Bolsa del tesoro"
+
+[quest.twilight_forest.fiery]
+title = "Equipo ardiente"
+text = "La sangre ardiente de la Hidra, o las lágrimas del Ur-Ghast, con un lingote de hierro dan un lingote ardiente. La armadura quema a quien ataca, y el pico funde lo que rompe. Un arma o herramienta y una pieza de armadura completan la misión."
+
+[quest.twilight_forest.hydra_chop]
+title = "Chuleta de hidra"
+text = "Se disfruta más con la barra de hambre vacía, que además es lo que completa la misión."
+
+[quest.twilight_forest.pedestal]
+title = "El pedestal para trofeos"
+text = "Unas ruinas del bosque oscuro tienen un pedestal. El trofeo de un jefe, colocado encima, abre la fortaleza de abajo."
+
+[quest.twilight_forest.knightmetal]
+title = "Metal de caballero"
+text = "Los goblins caballeros de la fortaleza sueltan fragmentos de armadura. Nueve forman un grupo, que se funde en un lingote."
+
+[quest.twilight_forest.knights]
+title = "Los Caballeros Fantasma"
+text = "Son seis, en lo profundo de la fortaleza. Hasta que descansen, los mecanismos de la torre oscura no responden."
+loot_title = "Bolsa grande de suministros"
+
+[quest.twilight_forest.experiment]
+title = "Experimento 115"
+text = "Parece torta. Está en los cofres de la torre oscura."
+
+[quest.twilight_forest.ghast_trap]
+title = "Trampa de ghast"
+text = "En lo alto de la torre oscura, los ghastlings de carminita eliminados cerca de una trampa de ghast la cargan. Al activarla, baja al Ur-Ghast del cielo."
+
+[quest.twilight_forest.ur_ghast]
+title = "El Ur-Ghast"
+text = "Cada tanto hace un berrinche: llueven lágrimas, y hasta que se calma recibe solo una décima parte del daño. Con las lágrimas se hacen lingotes ardientes."
+loot_title = "Bolsa del tesoro"
+
+[quest.twilight_forest.alpha_yeti]
+title = "El Alpha Yeti"
+text = "Vive en una cueva del bosque nevado. Su pelaje protege del frío del glaciar."
+loot_title = "Bolsa grande de suministros"
+
+[quest.twilight_forest.arctic_armor]
+title = "Ropa para el glaciar"
+text = "Los yetis sueltan pelaje del ártico. Su armadura se puede teñir: las cuatro piezas, de color."
+
+[quest.twilight_forest.snow_queen]
+title = "La Reina de las Nieves"
+text = "En el glaciar está el Palacio de la Aurora, y en lo más alto, su reina."
+loot_title = "Bolsa del tesoro"
+
+[quest.twilight_forest.highlands]
+title = "Cielo despejado en las tierras altas"
+text = "Sin la Hidra, el Ur-Ghast ni la Reina de las Nieves, se termina la lluvia ácida sobre las tierras altas."
+
+[quest.twilight_forest.troll]
+title = "Cuevas de troles"
+text = "Los troles tiran rocas en las cuevas que hay debajo de las tierras altas, y sueltan frijoles mágicos."
+
+[quest.twilight_forest.beanstalk]
+title = "El tallo gigante"
+text = "Los frijoles mágicos, plantados en la tierra brillante de las cuevas de troles, crecen hasta las nubes."
+
+[quest.twilight_forest.giants]
+title = "Gigantes en las nubes"
+text = "Ahí arriba, un minero gigante lleva un pico de su tamaño. Rompe bloques gigantes, incluida la obsidiana gigante."
+loot_title = "Bolsa grande de suministros"
+
+[quest.twilight_forest.lamp]
+title = "Lámpara de cenizas"
+text = "Está en una bóveda de obsidiana gigante, en las cuevas de troles. Quema las espinas que rodean la meseta final."
+
+[quest.twilight_forest.plateau]
+title = "La meseta final"
+text = "Más allá de las tierras espinosas está el último castillo. El camino termina acá por ahora: los autores del mod todavía construyen el castillo y su jefe."
+loot_title = "Bolsa del tesoro"
+
+[quest.twilight_forest.trophies]
+title = "Salón de trofeos"
+text = "Todos los trofeos del bosque: ocho jefes y el Carnero de la Búsqueda. Acá no se entrega nada."
+
+[quest.twilight_forest.dinner]
+title = "Cena al atardecer"
+text = "Todo lo que sirve el bosque, comido una vez: venado, carne de minotauro y su stroganoff, chuleta de hidra, obleas de laberinto, Experimento 115, carne seca, bayas, mezcla de bayas, gotas de slime y sopa de musgo."
+
+[quest.twilight_forest.arborist]
+title = "Dendrología maníaca"
+text = "Cada tabla, losa, brote y hoja que dan los árboles del bosque, más de doscientos ítems. La pantalla de progresos muestra cuántos faltan."
+
 [chapter.otherside]
 title = "El Más Allá"
 subtitle = "Deeper and Darker: a través del portal de la ciudad antigua"
@@ -3483,6 +3707,15 @@ text = "Los sabuesos del terror de Born in Chaos cazan en manada de noche."
 [quest.bounties.bonescallers]
 title = "Rompehuesos"
 
+[quest.bounties.redcaps]
+title = "Patrulla de las colinas huecas"
+
+[quest.bounties.minotaurs]
+title = "Toros en el laberinto"
+
+[quest.bounties.trolls]
+title = "Tiradores de rocas"
+
 [chapter.bounty_boards]
 title = "Tableros de recompensas"
 subtitle = "Bountiful: encargos publicados en los tableros de las aldeas, con recompensas"
@@ -3563,6 +3796,39 @@ loot_title = "Botín de la ciudad antigua"
 title = "Guardián Olvidado, otra vez"
 text = "Otras catacumbas tienen más guardianes en sus túneles."
 loot_title = "Botín de las catacumbas"
+
+[quest.boss_rematches.tf_naga]
+title = "Naga crepuscular, otra vez"
+text = "Cada patio del Bosque Crepuscular tiene su propia Naga, y un mapa mágico muestra dónde."
+loot_title = "Sótano olvidado"
+
+[quest.boss_rematches.tf_lich]
+title = "Twilight Lich, otra vez"
+loot_title = "Botín de la torre del Lich"
+
+[quest.boss_rematches.tf_minoshroom]
+title = "Minoshroom, otra vez"
+loot_title = "Sótano olvidado"
+
+[quest.boss_rematches.tf_knights]
+title = "Caballeros Fantasma, otra vez"
+loot_title = "Bolsa grande de suministros"
+
+[quest.boss_rematches.tf_yeti]
+title = "Alpha Yeti, otra vez"
+loot_title = "Alijo congelado"
+
+[quest.boss_rematches.tf_hydra]
+title = "Hidra, otra vez"
+loot_title = "Botín del pantano de fuego"
+
+[quest.boss_rematches.tf_ur_ghast]
+title = "Ur-Ghast, otra vez"
+loot_title = "Bolsa grande de suministros"
+
+[quest.boss_rematches.tf_snow_queen]
+title = "Reina de las Nieves, otra vez"
+loot_title = "Alijo congelado"
 
 [quest.boss_rematches.elder_guardian]
 title = "Guardián anciano, otra vez"
@@ -3718,6 +3984,10 @@ text = "Bastiones en ruinas, ciudades antiguas, fortalezas, cámaras de desafío
 [quest.collections.discs_aether]
 title = "Canciones del cielo"
 
+[quest.collections.discs_twilight]
+title = "Canciones del atardecer"
+text = "Las colinas huecas, los laberintos de setos, los pozos, las ruinas y los troncos caídos del Bosque Crepuscular tienen cada uno los suyos."
+
 [quest.collections.discs_cataclysm]
 title = "Temas de jefes"
 text = "Cada jefe de Cataclysm suelta su propio tema."
@@ -3832,6 +4102,10 @@ loot_title = "Provisiones del castillo del End"
 [quest.supply_runs.ambrosium]
 title = "Mercancías del Aether"
 loot_title = "Provisiones del cielo"
+
+[quest.supply_runs.twilight]
+title = "Mercadería del atardecer"
+loot_title = "Biblioteca de la torre"
 
 [quest.supply_runs.sculk]
 title = "Muestras de sculk"

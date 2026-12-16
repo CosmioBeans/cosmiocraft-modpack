@@ -60,6 +60,9 @@ RELEASE_FORMAT = 2
 APP_MIN = "0.1.0"
 TYPES_FORMAT = 3
 TYPES_APP_MIN = "0.5.0"
+# Download sites apps before the given version refuse (ALLOWED_HOSTS in app/src/core/http.ts): those apps are told to
+# update instead of failing in the middle of the downloads.
+HOST_APP_MIN = {"maven.tamaized.com": "0.7.4"}
 # What mods.json's other types must be. A shader pack comes with Iris (an optional extra), so it is a players' file
 # that requires Iris; a gun pack is read by Timeless and Classics Zero on the server and in every player's game. Neither
 # is an extra of its own.
@@ -76,11 +79,11 @@ LINES_FILE = re.compile(r".+\.(?:txt|properties|cfg|ini)", re.IGNORECASE)
 LINES_KEY = re.compile(r"[^\s:=#!][^\s:=]*")
 LINES_SEPARATOR = re.compile(r" *[:=] *")
 JSON_NAME = re.compile(r'[ !#-\[\]-~]+')   # printable ASCII but " and \, which the server updaters' readers rely on
-TOML_SECTION = re.compile(r"(?:[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*)?")
-TOML_KEY = re.compile(r"[A-Za-z0-9_-]+")
-# A quoted key, as mods such as the Aether write theirs ("Enables random trivia"), for players' games only: the app
-# matches the key as written, while the server scripts take bare keys.
-TOML_QUOTED_KEY = re.compile(r"\"[A-Za-z0-9 _.,'()-]+\"")
+# A section's or key's name, bare or quoted with spaces, as the mod writes it ("Portal Settings", "Enables random
+# trivia"): the app and the server updater find a name exactly as written.
+TOML_QUOTED = r"\"[A-Za-z0-9 _.,'()-]+\""
+TOML_SECTION = re.compile(rf"(?:(?:[A-Za-z0-9_-]+|{TOML_QUOTED})(?:\.(?:[A-Za-z0-9_-]+|{TOML_QUOTED}))*)?")
+TOML_KEY = re.compile(rf"[A-Za-z0-9_-]+|{TOML_QUOTED}")
 
 
 def load_module(name, filename):
@@ -375,10 +378,11 @@ def settings_problems(settings):
                 problems.append(f"{where}: file must be a path inside the {'game' if side == 'client' else 'server'} "
                                 f"folder, like config/mod.toml")
             if not TOML_SECTION.fullmatch(s["section"]):
-                problems.append(f"{where}: section must be names joined by dots, like client.visual_options, or \"\"")
-            if not (TOML_KEY.fullmatch(s["key"]) or side == "client" and TOML_QUOTED_KEY.fullmatch(s["key"])):
-                problems.append(f"{where}: key must be letters, digits, _ and -"
-                                + (", or in double quotes with spaces and . , ' ( ) as well" if side == "client" else ""))
+                problems.append(f"{where}: section must be names joined by dots, like client.visual_options, or \"\"; "
+                                f"a name with spaces in its own double quotes")
+            if not TOML_KEY.fullmatch(s["key"]):
+                problems.append(f"{where}: key must be letters, digits, _ and -, or in double quotes with spaces and "
+                                f". , ' ( ) as well")
             try:
                 tomllib.loads(f"k = {s['value']}\n")
             except tomllib.TOMLDecodeError:
@@ -567,9 +571,16 @@ def format_for(manifest):
     and would put what comes with an extra in every game."""
     check_mods = load_module("check_mods", "check-mods.py")
     by_slug = {m["slug"]: m for m in manifest["mods"]}
+    release_format, needs = RELEASE_FORMAT, [APP_MIN]
     if any(check_mods.file_type(m) != "mod" or check_mods.comes_with(m, by_slug) for m in manifest["mods"]):
-        return TYPES_FORMAT, TYPES_APP_MIN
-    return RELEASE_FORMAT, APP_MIN
+        release_format = TYPES_FORMAT
+        needs.append(TYPES_APP_MIN)
+    for m in manifest["mods"]:
+        if m["status"] in ("included", "optional") and m["side"] != "server":
+            host = re.match(r"https://([^/]+)/", m["url"])
+            if host and host[1] in HOST_APP_MIN:
+                needs.append(HOST_APP_MIN[host[1]])
+    return release_format, max(needs, key=lambda v: tuple(int(n) for n in v.split(".")))
 
 
 def server_lists(manifest):

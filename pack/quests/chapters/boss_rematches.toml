@@ -61,6 +61,95 @@ loot_title = "Catacomb loot"
 xp_levels = 12
 
 [[quest]]
+key = "tf_naga"
+title = "Twilight Naga, again"
+needs = ["hall", "twilight_forest:naga"]
+repeat = true
+cooldown = "1d"
+text = "Every courtyard in the Twilight Forest has its own Naga, and a magic map shows where."
+kill = "twilightforest:naga"
+loot = "twilightforest:chests/basement"
+loot_title = "Forgotten cellar"
+xp_levels = 8
+
+[[quest]]
+key = "tf_lich"
+title = "Twilight Lich, again"
+needs = ["hall", "twilight_forest:lich"]
+repeat = true
+cooldown = "1d"
+kill = "twilightforest:lich"
+loot = "twilightforest:chests/tower_room"
+loot_title = "Lich tower loot"
+xp_levels = 12
+
+[[quest]]
+key = "tf_minoshroom"
+title = "Minoshroom, again"
+needs = ["hall", "twilight_forest:labyrinth"]
+repeat = true
+cooldown = "1d"
+kill = "twilightforest:minoshroom"
+loot = "twilightforest:chests/basement"
+loot_title = "Forgotten cellar"
+xp_levels = 10
+
+[[quest]]
+key = "tf_knights"
+title = "Knight Phantoms, again"
+needs = ["hall", "twilight_forest:knights"]
+repeat = true
+cooldown = "2d"
+kill = "twilightforest:knight_phantom*6"
+loot = "cosmiocraft:chests/quest_bag_rare"
+loot_title = "Large supply bag"
+xp_levels = 12
+
+[[quest]]
+key = "tf_yeti"
+title = "Alpha Yeti, again"
+needs = ["hall", "twilight_forest:alpha_yeti"]
+repeat = true
+cooldown = "1d"
+kill = "twilightforest:alpha_yeti"
+loot = "minecraft:chests/igloo_chest"
+loot_title = "Frozen cache"
+xp_levels = 10
+
+[[quest]]
+key = "tf_hydra"
+title = "Hydra, again"
+needs = ["hall", "twilight_forest:hydra"]
+repeat = true
+cooldown = "2d"
+kill = "twilightforest:hydra"
+loot = "minecraft:chests/nether_bridge"
+loot_title = "Fire swamp spoils"
+xp_levels = 15
+
+[[quest]]
+key = "tf_ur_ghast"
+title = "Ur-Ghast, again"
+needs = ["hall", "twilight_forest:ur_ghast"]
+repeat = true
+cooldown = "2d"
+kill = "twilightforest:ur_ghast"
+loot = "cosmiocraft:chests/quest_bag_rare"
+loot_title = "Large supply bag"
+xp_levels = 15
+
+[[quest]]
+key = "tf_snow_queen"
+title = "Snow Queen, again"
+needs = ["hall", "twilight_forest:snow_queen"]
+repeat = true
+cooldown = "2d"
+kill = "twilightforest:snow_queen"
+loot = "minecraft:chests/igloo_chest"
+loot_title = "Frozen cache"
+xp_levels = 15
+
+[[quest]]
 key = "elder_guardian"
 title = "Elder guardian, again"
 needs = ["hall", "structures:elder_guardian"]

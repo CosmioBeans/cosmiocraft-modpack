@@ -35,7 +35,7 @@ Every mod, shader pack and gun pack is an entry in [`pack/mods.json`](pack/mods.
 |---|---|
 | `name`, `slug`, `page` | Name, Modrinth slug (or another unique id) and page |
 | `type` | `mod` (the default), `shaderpack` (an Iris zip) or `gunpack` (a Timeless and Classics Zero zip, for the server and every game). Other types need CosmioCraft app 0.5.0 or later |
-| `source`, `project_id`, `version_id`, `version`, `version_type` | The source (`modrinth`, `ftb-maven`, or `github` for the pack's own mods), its ids there and the version |
+| `source`, `project_id`, `version_id`, `version`, `version_type` | The source (`modrinth`, `ftb-maven`, `tf-maven`, or `github` for the pack's own mods), its ids there and the version |
 | `filename`, `url`, `sha512`, `size` | The exact file; a download whose SHA-512 doesn't match is refused |
 | `side` | `both` (the server and every player's game), `client` (players' games) or `server` |
 | `status` | `included`, `optional` (chosen by players on the app's Extras & graphics page), `proposed` (undecided) or `rejected` (reason in `notes`) |
@@ -50,12 +50,14 @@ Rules:
 2. **Pin exact files:** `version_id`, `filename`, `url`, `sha512` and `size` copied from the source's API, never
    "latest" or a URL edited by hand.
 3. **Modrinth first,** for its permanent, checksummed links; nothing is re-hosted. FTB Library, FTB Teams and FTB
-   Quests come from FTB's Maven (`maven.ftb.dev`), checked against its SHA-512. The two CosmioCraft mods are files
-   of this repository's pre-releases (tags `cosmiocraft-<version>` and `cosmiocraft_server-<version>`, never
-   "latest"), the only GitHub files `tools/check-mods.py` and the server updater (`UpdateRelease.java` in
-   `server/dashboard`) accept. A new download site goes in `MOD_HOSTS` in `tools/check-mods.py` and
-   `UpdateRelease.java`, in the app's `ALLOWED_HOSTS` (`app/src/core/http.ts`), and in
-   [docs/privacy.md](docs/privacy.md) with its reason.
+   Quests come from FTB's Maven (`maven.ftb.dev`) and The Twilight Forest from its team's (`maven.tamaized.com`),
+   checked against their SHA-512. CurseForge isn't used: its downloads need a key that a public app can't keep
+   secret. The two CosmioCraft mods are files of this repository's pre-releases (tags `cosmiocraft-<version>` and
+   `cosmiocraft_server-<version>`, never "latest"), the only GitHub files `tools/check-mods.py` and the server
+   updater (`UpdateRelease.java` in `server/dashboard`) accept. A new download site goes in `MOD_HOSTS` in
+   `tools/check-mods.py` and `UpdateRelease.java`, in the app's `ALLOWED_HOSTS` (`app/src/core/http.ts`), in
+   [docs/privacy.md](docs/privacy.md) with its reason, and in `HOST_APP_MIN` in `tools/build-release.py` with the
+   first app version that accepts it, so older apps are told to update.
 4. **Get `side` right:** content mods (blocks, items, mobs, dimensions) are `both`, since the server refuses players
    without them.
 5. **Every content mod gets quests** in the same change; libraries and mods with nothing to quest on go in
@@ -99,9 +101,9 @@ both with this file.
 [`pack/settings.json`](pack/settings.json) lists the values the pack sets in mods' TOML config files: `client` ones
 in players' games (by the app), `server` ones in the server folder (by the server updater). Each has the `file`
 (relative to the game or server folder), the `[section]`, the `key`, the `value` as written in TOML (strings quoted:
-`"\"ftb_teams\""`) and `why`, shown when it is set. A `key` is letters, digits, `_` and `-`; a `client` key may also
-be a quoted key with spaces, as the mod writes it (`"\"Enables random trivia\""`), which the server updater doesn't
-take.
+`"\"ftb_teams\""`) and `why`, shown when it is set. A `key`, and each name in a `section`, is letters, digits, `_`
+and `-`, or a quoted name with spaces, exactly as the mod writes it (`"\"Enables random trivia\""`,
+`"\"Portal Settings\""`).
 
 Only a value that is missing, still what the pack last set, or new in the pack is changed; any other value someone
 changed is kept. For a setting new in the pack, an owner's value can't be told from the mod's default, so both are

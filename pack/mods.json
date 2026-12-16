@@ -3870,6 +3870,27 @@
       "about_es": "The Undergarden: una dimensión oscura debajo del mundo, con sus propios bosques, minerales, criaturas y armas, a la que se llega por un portal de ladrillos de piedra encendido con un catalizador."
     },
     {
+      "name": "The Twilight Forest",
+      "slug": "twilight-forest",
+      "source": "tf-maven",
+      "project_id": "team-twilight:twilightforest",
+      "version_id": "4.8.3853",
+      "version": "4.8.3853",
+      "version_type": "release",
+      "filename": "twilightforest-4.8.3853-universal.jar",
+      "url": "https://maven.tamaized.com/releases/team-twilight/twilightforest/4.8.3853/twilightforest-4.8.3853-universal.jar",
+      "sha512": "a9e65c9e688c0c7ac12e39c0494754a70c4f32b154f7f01c62769976d2249796f2fceb16d4137c7112df0c5ee123fec16e7464a70010336f0c5c9cc5a301bc6a",
+      "size": 27154387,
+      "side": "both",
+      "status": "included",
+      "requires": [],
+      "license": "LGPL-2.1 (code), All Rights Reserved (assets)",
+      "page": "https://github.com/TeamTwilight/twilightforest",
+      "notes": "The Twilight Forest dimension: a progression of bosses, each opening the next biome. Reached through a pool of water framed with flowers, with a diamond thrown in. Not on Modrinth: its team publishes it on CurseForge, which the pack doesn't use, and on its own Maven (maven.tamaized.com), which its README names. Every copy is downloaded straight from that Maven (nothing is re-hosted), and the SHA-512 here matches the Maven's own .sha512 file. The site needs CosmioCraft app 0.7.4 or later. The version number doesn't tell the Minecraft version: 4.8.x is 1.21.1 (its mods.toml: minecraft [1.21.1], NeoForge 21.1.209 or later), while the later 4.7.x, such as 4.7.3394, are 1.21.4. 4.8.3853 is the newest for 1.21.1 (2026-11-04). Has its own support for Curios, JEI, Jade, Create, Farmer's Delight, the Aether and Artifacts.",
+      "about": "The Twilight Forest: an endless enchanted forest with hollow hills, mazes, castles and a chain of bosses, reached through a pool ringed with flowers.",
+      "about_es": "The Twilight Forest: un bosque encantado sin fin, con colinas huecas, laberintos, castillos y una cadena de jefes, al que se llega por un estanque rodeado de flores."
+    },
+    {
       "name": "The Bumblezone",
       "slug": "the-bumblezone",
       "source": "modrinth",

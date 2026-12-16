@@ -17,6 +17,7 @@ export const ALLOWED_HOSTS: ReadonlySet<string> = new Set([
   'cdn.modrinth.com',
   'maven.neoforged.net',
   'maven.ftb.dev',
+  'maven.tamaized.com',
   'api.adoptium.net',
   // The log upload on Help (help/log-upload.ts), only when the player sends a cleaned log.
   'api.mclo.gs',

@@ -135,6 +135,18 @@ loot_title = "Sky supplies"
 xp = 250
 
 [[quest]]
+key = "twilight"
+title = "Goods from the dusk"
+needs = ["depot", "twilight_forest:ironwood"]
+repeat = true
+cooldown = "1d"
+items = ["twilightforest:torchberries*32", "twilightforest:liveroot*16", "twilightforest:raven_feather*4"]
+consume = true
+loot = "twilightforest:chests/tower_library"
+loot_title = "Tower library"
+xp = 200
+
+[[quest]]
 key = "sculk"
 title = "Sculk samples"
 needs = ["depot", "otherside:enter"]

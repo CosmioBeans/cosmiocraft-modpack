@@ -1,8 +1,8 @@
 # CosmioCraft
 
 A Minecraft **1.21.1** modpack for **NeoForge**, made for playing together on a server: exploration and dungeons,
-building and home life, farming and cooking, Create, the Aether, space travel, a quest book that covers every content
-mod, and proximity voice chat.
+building and home life, farming and cooking, Create, the Aether, the Twilight Forest, space travel, a quest book that
+covers every content mod, and proximity voice chat.
 
 [![Latest release](https://img.shields.io/github/v/release/CosmioBeans/cosmiocraft-modpack)](https://github.com/CosmioBeans/cosmiocraft-modpack/releases/latest)
 [![Checks](https://github.com/CosmioBeans/cosmiocraft-modpack/actions/workflows/check.yml/badge.svg)](https://github.com/CosmioBeans/cosmiocraft-modpack/actions/workflows/check.yml)
@@ -60,7 +60,7 @@ The [server guide](docs/server.md) covers each of these.
 
 - **[Mods](docs/mods.md)**: the full list with versions and licenses, generated from [`pack/mods.json`](pack/mods.json).
 - **[Keys](docs/keys.md)**: the key layout, generated from [`pack/keybinds.json`](pack/keybinds.json).
-- **[Quest book](docs/quests.md)**: FTB Quests, 37 chapters in seven groups, from the first night to space travel,
+- **[Quest book](docs/quests.md)**: FTB Quests, 38 chapters in seven groups, from the first night to space travel,
   boss rematches and Common works, goals the whole server shares. Members of a party (FTB Teams) share quest progress
   and land claims.
 - **[Privacy](docs/privacy.md)**: what the app, the pack's mods and the server tools send, and where.

@@ -340,3 +340,33 @@ text = "Venomites swarm over yagroot swamps. They are neutral until attacked."
 kill = "deep_aether:venomite*10"
 xp = 200
 give = "minecraft:emerald*5"
+
+[[quest]]
+key = "redcaps"
+title = "Hollow hill patrol"
+needs = ["board", "twilight_forest:small_hill"]
+repeat = true
+cooldown = "6h"
+kill = "twilightforest:redcap*10"
+xp = 120
+give = "minecraft:emerald*3"
+
+[[quest]]
+key = "minotaurs"
+title = "Bulls in the maze"
+needs = ["board", "twilight_forest:labyrinth"]
+repeat = true
+cooldown = "12h"
+kill = "twilightforest:minotaur*8"
+xp = 200
+give = "minecraft:emerald*5"
+
+[[quest]]
+key = "trolls"
+title = "Rock throwers"
+needs = ["board", "twilight_forest:troll"]
+repeat = true
+cooldown = "1d"
+kill = "twilightforest:troll*6"
+xp = 300
+give = "minecraft:emerald*8"
