@@ -3,7 +3,7 @@
 Versions of the CosmioCraft app (tags `app-vX.Y.Z`). The pack's own versions are in
 [the main changelog](../CHANGELOG.md). A version's section gets its date when it is released.
 
-## [Unreleased]
+## [0.7.6] - 2026-12-16
 
 - The window opens at the size and place it had when it was last closed. The app saved them in the background while it
   closed, and often ended before they were written, which also left small `.tmp` files in its data folder. The next
