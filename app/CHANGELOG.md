@@ -3,6 +3,11 @@
 Versions of the CosmioCraft app (tags `app-vX.Y.Z`). The pack's own versions are in
 [the main changelog](../CHANGELOG.md). A version's section gets its date when it is released.
 
+## [Unreleased]
+
+- The app downloads mods from the Twilight Forest team's own site (`maven.tamaized.com`) too, checked against the
+  pack's SHA-512 like every other file. Pack 1.5.0 needs this version; an older app asks to be updated first.
+
 ## [0.7.3] - 2026-12-15
 
 - The Low graphics level is lighter. Besides the video settings, it now thins out the weather, turns off haze,
