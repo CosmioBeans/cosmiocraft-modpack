@@ -62,7 +62,7 @@ TYPES_FORMAT = 3
 TYPES_APP_MIN = "0.5.0"
 # Download sites apps before the given version refuse (ALLOWED_HOSTS in app/src/core/http.ts): those apps are told to
 # update instead of failing in the middle of the downloads.
-HOST_APP_MIN = {"maven.tamaized.com": "0.7.4"}
+HOST_APP_MIN = {"maven.tamaized.com": "0.7.5"}
 # What mods.json's other types must be. A shader pack comes with Iris (an optional extra), so it is a players' file
 # that requires Iris; a gun pack is read by Timeless and Classics Zero on the server and in every player's game. Neither
 # is an extra of its own.

@@ -16,7 +16,7 @@ The Twilight Forest, a key layout checked again from end to end, and server sett
   needs when several players fight together. No new world is needed.
 - A quest chapter with 46 quests follows it from the portal to the final castle, and its bosses, mobs and finds are
   also in Boss rematches, Bounties, Supply runs and Collections.
-- It needs app 0.7.4 or later, which downloads the mod from its team's own site. Update the app first, then the pack.
+- It needs app 0.7.5 or later, which downloads the mod from its team's own site. Update the app first, then the pack.
 - **Keys:** every key in the layout was checked against every other, and these changed:
   - Create's toolbox wheel opens with `[`. It was on Left Alt, so near a toolbox no Alt + key shortcut worked.
   - Doors, chests and other blocks can be used with a gun in hand: `\`. The key wasn't set, and the game showed "Not

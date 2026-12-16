@@ -185,9 +185,9 @@ class ReleaseFiles(unittest.TestCase):
         # A download site that older apps refuse: they are told to update. Servers read it from their own release.
         maven = "https://maven.tamaized.com/releases/a/b/1.0/b-1.0.jar"
         self.assertEqual(build_release.format_for(manifest(plain + [entry("forest", side="both", url=maven)])),
-                         (2, "0.7.4"))
+                         (2, "0.7.5"))
         self.assertEqual(build_release.format_for(manifest(base_mods() + [entry("forest", side="both", url=maven)])),
-                         (3, "0.7.4"))
+                         (3, "0.7.5"))
         self.assertEqual(build_release.format_for(manifest(plain + [entry("forest", side="server", url=maven)])),
                          (2, "0.1.0"))
         self.assertEqual(build_release.format_for(manifest(plain + [entry("forest", status="proposed", url=maven)])),
