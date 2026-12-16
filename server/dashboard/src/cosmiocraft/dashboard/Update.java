@@ -258,6 +258,7 @@ final class Update {
     int run() {
         UpdateLock lock = null;
         boolean ownLock = false;
+        boolean locked = false;
         boolean oneTry = false;
         try {
             prepare();
@@ -292,6 +293,7 @@ final class Update {
                     warn("Took over the lock of an update that was stopped part-way (process " + before + " is gone).");
                 }
             }
+            locked = true;
             oneTry = atStart;
             // At the start, a system service may keep the temporary folder read-only: the work folder is in the
             // server's own cosmiocraft folder then.
@@ -310,7 +312,8 @@ final class Update {
             stopped(e.getMessage() == null ? e.toString() : e.getMessage());
             return 1;
         } finally {
-            if (tool != null) {
+            // Without the lock, these folders belong to the update that holds it.
+            if (locked) {
                 quietly(() -> UpdateBackup.deleteTree(tool.resolve("staging")));
                 // incoming: the release this update came with (copied to cosmiocraft/release)
                 quietly(() -> UpdateBackup.deleteTree(tool.resolve("incoming")));

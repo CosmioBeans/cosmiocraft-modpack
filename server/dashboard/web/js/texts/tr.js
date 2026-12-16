@@ -18,7 +18,6 @@ const num = (n) => new Intl.NumberFormat('tr').format(n);
 const list = (items) => new Intl.ListFormat('tr', { type: 'conjunction' }).format(items);
 
 export default {
-  languageName: 'Türkçe',
   /** For numbers, dates and lists, by Intl. */
   locale: 'tr',
 
@@ -68,7 +67,6 @@ export default {
     hideReport: 'Raporu gizle',
     reasonPlaceholder: 'Neden (isteğe bağlı)',
     reason: 'Neden',
-    serverReply: 'Sunucu yanıtı',
     times: (n) => `${num(n)} kez`,
     attempts: (n) => `${num(n)} deneme`,
     players: (n) => `${num(n)} oyuncu`,
@@ -168,7 +166,6 @@ export default {
       'Mojang kimlik doğrulama sunucuları hesabı doğrulamadı: ya bu sunuculara ulaşılamıyor ya da çevrim dışı bir oyuncu bir Microsoft hesabının adını kullanıyor. Böyle bir oyuncu çevrim dışı oyuncu olarak eklenebilir.',
     addToWhitelist: (name) => `${name} oyuncusunu beyaz listeye ekle`,
     offlineWarning: 'Beyaz listedeki çevrim dışı bir ad, onu EasyAuth ile ilk kaydeden kişiye ait olur.',
-    // A name's account type on this server, from the UUID the game's lists hold for it.
     newAddress: (name) => `${name} adıyla, bu adın daha önce hiç katılmadığı bir adresten bağlantı denemesi`,
     unban: 'Yasağı kaldır',
     held: (name) => `${name} adıyla giriş onay bekliyor`,
@@ -937,7 +934,7 @@ export default {
       installed: 'Kurulu',
       latest: 'En son sürüm',
     },
-    available: (version, ago) => `${version} sürümü kullanılabilir${ago ? `, ${ago} yayımlandı` : ''}.`,
+    available: (version) => `${version} sürümü kullanılabilir.`,
     updateHow: (command) =>
       `Sunucu ${command} komutuyla güncellenir; ardından oyuncular paketi CosmioCraft uygulamasında günceller.`,
     pending: (version) => `${version} indirildi ve sunucunun sonraki başlatılışında, oyun başlamadan önce kurulacak.`,

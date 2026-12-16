@@ -9,7 +9,6 @@ const num = (n) => new Intl.NumberFormat('en').format(n);
 const list = (items) => new Intl.ListFormat('en', { type: 'conjunction' }).format(items);
 
 export default {
-  languageName: 'English',
   /** For numbers, dates and lists, by Intl. */
   locale: 'en',
 
@@ -59,7 +58,6 @@ export default {
     hideReport: 'Hide report',
     reasonPlaceholder: 'Reason (optional)',
     reason: 'Reason',
-    serverReply: 'Server reply',
     times: (n) => `${num(n)} ${plural(n, 'time', 'times')}`,
     attempts: (n) => `${num(n)} attempts`,
     players: (n) => `${num(n)} ${plural(n, 'player', 'players')}`,
@@ -158,7 +156,6 @@ export default {
       "Mojang's session servers did not verify the account: either they are unavailable, or an offline player is using a Microsoft account's name. Such a player can be added as an offline player.",
     addToWhitelist: (name) => `Add ${name} to the whitelist`,
     offlineWarning: 'An offline name on the whitelist belongs to whoever first registers it with EasyAuth.',
-    // A name's account type on this server, from the UUID the game's lists hold for it.
     newAddress: (name) => `Connection attempt as ${name} from an address this name never joined from`,
     unban: 'Unban',
     // A login the server mod's hold refused: an offline-account name from an address it never joined from.
@@ -675,7 +672,7 @@ export default {
 
     // A new world.
     newWorldNote: (folder) =>
-      `The server stops, the current world is backed up and that backup kept, and its folder is set aside as ${folder}-before- with the date. The server then starts on the new world.`,
+      `The server stops, and the current world is backed up and that backup kept. With the same level name, its folder is set aside as ${folder}-before- with the date; with another one, the folder stays. The server then starts on the new world.`,
     seedHint: 'The current seed unless changed. Empty for a random one.',
     levelName: 'Level name (the world folder)',
     keepSpawn: (position) => `Keep the spawn point at ${position}`,
@@ -841,12 +838,13 @@ export default {
       setLater: (name, value) => `${name}: ${value}, from the next start.`,
       atOnce: 'Saved in server.properties and in use at once. Greater distances need more memory and processor time.',
       stopped: 'Saved in server.properties and in use from the next start: the server is stopped.',
+      nextStart: 'Saved in server.properties and in use from the next start: CosmioCraft server tools is not running.',
     },
 
     pack: 'Pack',
     packFacts: { installed: 'Installed', latest: 'Latest release' },
     upToDate: 'Up to date.',
-    available: (version, ago) => `${version} is available${ago ? `, released ${ago}` : ''}.`,
+    available: (version) => `${version} is available.`,
     updateHow: (command) => `Update the server with ${command}; players then update in the CosmioCraft app.`,
     pending: (version) => `${version} is downloaded and installs at the server's next start, before the game starts.`,
     notes: 'Release notes',
@@ -951,6 +949,8 @@ export default {
     interrupted: 'Interrupted.',
     // A world job (a restore, a new world) whose thread was interrupted, as when the dashboard stops.
     'world.interrupted': 'Interrupted.',
+    'world.failed': (a) => `Unexpected error: ${a.detail}`,
+    'world.notBack': (a) => `${a.detail} The server stays stopped: ${a.at} could not be moved back to ${a.place}.`,
     'request.origin': 'The request did not come from the dashboard page.',
     'request.incomplete': 'The request is incomplete.',
     'request.json': 'The request must be JSON.',

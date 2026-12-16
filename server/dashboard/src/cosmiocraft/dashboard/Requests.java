@@ -165,7 +165,7 @@ public final class Requests {
         this.handler = handler;
     }
 
-    /** Takes the requests that came in, each on its own thread, and drops answers older than ten minutes. */
+    /** Takes the requests that came in, answered one after another, and drops answers older than ten minutes. */
     public void poll() {
         long now = System.currentTimeMillis();
         pruneAnswers(now);

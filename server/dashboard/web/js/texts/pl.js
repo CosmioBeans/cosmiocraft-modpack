@@ -17,7 +17,6 @@ const num = (n) => new Intl.NumberFormat('pl').format(n);
 const list = (items) => new Intl.ListFormat('pl', { type: 'conjunction' }).format(items);
 
 export default {
-  languageName: 'Polski',
   /** For numbers, dates and lists, by Intl. */
   locale: 'pl',
 
@@ -73,7 +72,6 @@ export default {
     hideReport: 'Ukryj raport',
     reasonPlaceholder: 'Powód (opcjonalnie)',
     reason: 'Powód',
-    serverReply: 'Odpowiedź serwera',
     times: (n) => `${num(n)} ${plural(n, { one: 'raz', few: 'razy', many: 'razy', other: 'raza' })}`,
     attempts: (n) => `${num(n)} ${plural(n, { one: 'próba', few: 'próby', many: 'prób', other: 'próby' })}`,
     players: (n) => `${num(n)} ${plural(n, { one: 'gracz', few: 'graczy', many: 'graczy', other: 'gracza' })}`,
@@ -173,7 +171,6 @@ export default {
       'Serwery sesji Mojang nie zweryfikowały konta: są niedostępne albo gracz offline używa nazwy konta Microsoft. Takiego gracza można dodać jako gracza offline.',
     addToWhitelist: (name) => `Dodaj gracza ${name} do białej listy`,
     offlineWarning: 'Nazwa offline na białej liście należy do tego, kto pierwszy zarejestruje ją w EasyAuth.',
-    // A name's account type on this server, from the UUID the game's lists hold for it.
     newAddress: (name) => `Próba połączenia jako ${name} z adresu, z którego ta nazwa nigdy nie dołączyła`,
     unban: 'Odblokuj',
     held: (name) => `Logowanie jako ${name} czeka na zatwierdzenie`,
@@ -958,7 +955,7 @@ export default {
       installed: 'Zainstalowana',
       latest: 'Najnowsze wydanie',
     },
-    available: (version, ago) => `Dostępna jest wersja ${version}${ago ? `, wydana ${ago}` : ''}.`,
+    available: (version) => `Dostępna jest wersja ${version}.`,
     updateHow: (command) =>
       `Zaktualizuj serwer poleceniem ${command}; potem gracze aktualizują paczkę w aplikacji CosmioCraft.`,
     pending: (version) =>

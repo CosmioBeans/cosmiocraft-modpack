@@ -129,8 +129,9 @@ list until something newer happens.
 
 The dashboard starts, stops and restarts the server, at once or at a planned time, after warning the players for
 `WARN_SECONDS`: with CosmioCraft server tools, a countdown in each player's language (10 and 5 minutes, 1 minute, 30
-and 10 seconds before); without it, an English chat line. While an update runs, the dashboard starts, stops, restarts
-and backs up nothing. From a stop until the game has exited, the dashboard sends it no commands.
+and 10 seconds before); without it, a chat line in the language of the page it was asked for on. While an update runs,
+the dashboard starts, stops, restarts and backs up nothing. From a stop until the game has exited, the dashboard sends
+it no commands.
 
 With CosmioCraft server tools, operators can ask the running dashboard for most of this from the game, the console or
 RCON:
@@ -283,11 +284,11 @@ so first.
 server runs. With CosmioCraft server tools the values come from its `rules.json`; without it, from the world's
 `level.dat`, which the game writes when it saves.
 
-**New world** works while no one is online. The server stops, the current world is backed up (marked to keep) and
-set aside as `<level name>-before-<date>`, the seed (random when empty) and level name go into `server.properties`,
-and the server starts on the new world. The dashboard then sets the chosen game rules and, when asked to, the current
-world's spawn point. The new world can be kept, or another seed tried, which deletes the trial world (only a folder that
-job made).
+**New world** works while no one is online. The server stops and the current world is backed up (marked to keep). With
+the same level name, its folder is set aside as `<level name>-before-<date>`; with another one, it stays. The seed
+(random when empty) and level name go into `server.properties`, and the server starts on the new world. The dashboard
+then sets the chosen game rules and, when asked to, the current world's spawn point. The new world can be kept, or
+another seed tried, which deletes the trial world (only a folder that job made).
 
 **Pregeneration** runs Chunky (which has to be in the mods folder) while the server runs, one task per dimension: a
 square of the chosen radius (16 to 100,000 blocks) around the spawn in the Overworld, and around 0, 0 elsewhere.
@@ -383,7 +384,7 @@ Console commands for accounts:
 - **A player who later buys the game** gets their Microsoft account's UUID, so they start with an empty inventory.
   Their old player data stays in `world/playerdata/<old UUID>.dat`.
 
-SkinRestorer gives a player without a stored skin the skin of the Microsoft account with the same name, so an offline
+Skin Restorer gives a player without a stored skin the skin of the Microsoft account with the same name, so an offline
 name that is also an account's name starts with that skin. Players without an account can set one with
 `/skin set web classic "<image URL>"` (or `slim`) or `/skin set mojang <name>`.
 
@@ -428,8 +429,9 @@ A new major version (2.0.0, for example) can need a new world, so the updater as
 
 Only one update runs at a time: the updater keeps its process id in `cosmiocraft/lock/pid`, and the next update takes
 over a lock whose process has gone (one taker at a time, through `cosmiocraft/lock.takeover`). Work folders that a
-killed update left behind go at the next update. When the server list's message (`motd`) names the pack with a version, such as
-`CosmioCraft 1.2.1`, each update writes the new version into it; nothing else in `server.properties` changes.
+killed update left behind go at the next update. When the server list's message (`motd`) names the pack with a
+version, such as `CosmioCraft 1.2.1`, each update writes the new version into it; nothing else in `server.properties`
+changes.
 
 Players need the same release as the server; the CosmioCraft app offers the update when it opens.
 
@@ -579,8 +581,9 @@ command, run `bash CosmioCraft/server/uninstall.sh <server folder>` from its rel
 The uninstaller asks whether to keep the world and the backups (both kept by default), lists what it will delete, and
 asks once more (No by default). It then deletes everything else in the server folder, and the folder itself when
 nothing in it is kept. Backups in a folder outside the server folder (`BACKUP_DIR`, `WORLD_BACKUPS`) are deleted one
-by one: this server's update backups, the installer's copies, and every `world-<date>-<time>.tar.gz` there. Those
-names carry no server's name, so two servers that share a `WORLD_BACKUPS` folder lose each other's.
+by one: this server's update backups, the copies made of files that were replaced (`server.properties-<date>`,
+`server-icon.png-<date>` and the installer's), and every `world-<date>-<time>.tar.gz` there. Copies and world backups
+carry no server's name, so two servers that share a backup folder lose each other's.
 
 With a system service, it also stops the server and the dashboard and removes what the installer made outside the
 folder, as recorded in `/var/lib/cosmiocraft/<service>.installed` (for an older install, by a line in each file that

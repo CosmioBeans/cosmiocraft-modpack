@@ -632,6 +632,17 @@ final class UpdateTests {
         yes(!Files.exists(backups(s).get(0).dir.resolve("world.tar.gz")), "an install doesn't back up the world");
         same(1, f.runs.size());
 
+        // While another update holds the lock, this one leaves that update's folders alone.
+        UpdateLock other = new UpdateLock(s);
+        same(UpdateLock.Taken.TAKEN, other.take());
+        write(s.resolve("cosmiocraft/staging/a.jar"), "theirs");
+        write(s.resolve("cosmiocraft/incoming/release.json"), "theirs");
+        Run busy = update(f, s, s.resolve("cosmiocraft/release"), "--apply", "--yes").expect(1);
+        yes(busy.err.contains("another update is running"), busy.err);
+        yes(Files.exists(s.resolve("cosmiocraft/staging/a.jar"))
+            && Files.exists(s.resolve("cosmiocraft/incoming/release.json")), "the other update's folders stay");
+        other.drop();
+
         // Running it again changes nothing.
         Run again = update(f, s, s.resolve("cosmiocraft/release"), "--apply", "--yes").expect(0);
         yes(again.out.contains("Nothing to change"), again.out);

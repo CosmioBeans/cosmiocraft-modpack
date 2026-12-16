@@ -276,7 +276,9 @@ def check_syntax():
 
 def texts_or_exit(verbose=False):
     problems, missing = check_texts()
-    problems += check_syntax() or check_used()
+    problems += check_syntax()
+    # Which texts the pages use can only be read from files that load.
+    problems = problems or check_used()
     if problems:
         sys.exit("The dashboard's page has problems:\n  " + "\n  ".join(problems))
     lacking = {code: keys for code, keys in missing.items() if keys}

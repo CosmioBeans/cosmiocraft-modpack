@@ -99,9 +99,9 @@ final class GameSettings {
         return clean != null ? clean : raw.strip();
     }
 
-    /** The settings for the page. started: when the running game finished starting, or null. */
-    List<Map<String, Object>> list(boolean running, Long started) {
-        if (!running) waiting.clear();
+    /** The settings for the page. down: the game isn't there at all. started: when it finished starting, or null. */
+    List<Map<String, Object>> list(boolean down, Long started) {
+        if (down) waiting.clear();
         else if (started != null) waiting.values().removeIf(at -> at < started);
         // The pack's starting values are the defaults here; Minecraft's where the pack has none.
         Properties pack = ServerProperties.read(packValues);

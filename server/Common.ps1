@@ -1,6 +1,6 @@
-# Helpers for server/update.ps1 and dashboard.ps1, which load it first. Windows PowerShell 5.1 (built into Windows 10
-# and 11), plain ASCII (5.1 misreads UTF-8 scripts without a BOM), CRLF line endings. Nothing here asks for or stores
-# a password.
+# Helpers for server/update.ps1, uninstall.ps1 and dashboard.ps1, which load it first. Windows PowerShell 5.1 (built
+# into Windows 10 and 11), plain ASCII (5.1 misreads UTF-8 scripts without a BOM), CRLF line endings. Nothing here asks
+# for or stores a password.
 
 Set-StrictMode -Version 2.0
 $ErrorActionPreference = 'Stop'

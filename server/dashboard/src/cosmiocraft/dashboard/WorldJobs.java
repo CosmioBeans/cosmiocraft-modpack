@@ -364,9 +364,12 @@ public final class WorldJobs {
             j.done();
         } catch (IOException | RequestError | InterruptedException | RuntimeException e) {
             Problem p = problem(e);
+            List<Path[]> stuck = swapped ? List.of() : undo(moved);
+            if (!stuck.isEmpty()) p = notBack(p, stuck);
             j.fail(p);
-            if (!swapped) {
-                undo(moved);
+            // With files missing from their places, the folder that holds them stays, and so does the server: without its
+            // world folder it would make a new world.
+            if (!swapped && stuck.isEmpty()) {
                 try {
                     deleteTree(stage);
                 } catch (IOException ignored) {
@@ -407,16 +410,26 @@ public final class WorldJobs {
         moved.add(new Path[] {from, to});
     }
 
-    /** Moves everything back, newest move first. */
-    private static void undo(List<Path[]> moved) {
+    /** Moves everything back, newest move first. Returns the moves that could not be undone. */
+    static List<Path[]> undo(List<Path[]> moved) {
+        List<Path[]> stuck = new ArrayList<>();
         for (int i = moved.size() - 1; i >= 0; i--) {
             Path[] m = moved.get(i);
             try {
                 Files.move(m[1], m[0], StandardCopyOption.ATOMIC_MOVE);
-            } catch (IOException ignored) {
-                // the rest still goes back
+            } catch (IOException e) {
+                stuck.add(m); // the rest still goes back
             }
         }
+        return stuck;
+    }
+
+    /** The problem of a job whose files did not all go back: what stopped it, and where the first of them is. */
+    static Problem notBack(Problem cause, List<Path[]> stuck) {
+        String at = stuck.get(0)[1].toString();
+        String place = stuck.get(0)[0].toString();
+        return new Problem("world.notBack", cause.getMessage() + " The server stays stopped: " + at
+            + " could not be moved back to " + place + ".", "detail", cause.getMessage(), "at", at, "place", place);
     }
 
     // ---- a new world --------------------------------------------------------------------------------------------
@@ -497,7 +510,7 @@ public final class WorldJobs {
             Map<String, String> values = new LinkedHashMap<>();
             values.put("level-seed", j.seed);
             values.put("level-name", j.levelName);
-            setProperties(server.resolve("server.properties"), values);
+            ServerProperties.write(server.resolve("server.properties"), values);
             written = true;
             j.end(Map.of("seed", j.seed, "levelName", j.levelName));
             startAndSet(j);
@@ -508,15 +521,15 @@ public final class WorldJobs {
             notes.note(null, "newWorldReady", "New world " + j.levelName + " is up with seed " + j.seed, d);
         } catch (IOException | RequestError | InterruptedException | RuntimeException e) {
             Problem p = problem(e);
+            List<Path[]> stuck = written ? List.of() : undo(moved);
+            if (!stuck.isEmpty()) p = notBack(p, stuck);
             j.fail(p);
-            if (!written) {
-                undo(moved);
-                if (stopped) {
-                    try {
-                        game.start(j.from);
-                    } catch (IOException | RequestError ignored) {
-                        // the page says the new world failed; the Server page starts it
-                    }
+            // Without its world folder the server would make a new world: it stays stopped then.
+            if (!written && stuck.isEmpty() && stopped) {
+                try {
+                    game.start(j.from);
+                } catch (IOException | RequestError ignored) {
+                    // the page says the new world failed; the Server page starts it
                 }
             }
             Map<String, Object> d = from(j.from);
@@ -575,7 +588,7 @@ public final class WorldJobs {
             }
             j.end(Map.of("folder", j.levelName));
             j.begin("properties");
-            setProperties(server.resolve("server.properties"), Map.of("level-seed", j.seed));
+            ServerProperties.write(server.resolve("server.properties"), Map.of("level-seed", j.seed));
             j.end(Map.of("seed", j.seed));
             startAndSet(j);
             j.state = "waiting";
@@ -737,29 +750,6 @@ public final class WorldJobs {
         }
     }
 
-    /** Sets values in server.properties, in place, escaped the way Properties reads them; the rest stays as it was. */
-    static void setProperties(Path file, Map<String, String> values) throws IOException {
-        List<String> lines = Files.isRegularFile(file)
-            ? new ArrayList<>(Files.readAllLines(file, StandardCharsets.ISO_8859_1)) : new ArrayList<>();
-        for (Map.Entry<String, String> v : values.entrySet()) Main.setProperty(lines, v.getKey(), escape(v.getValue()));
-        Path temp = file.resolveSibling("server.properties.dashboard");
-        Files.write(temp, lines, StandardCharsets.ISO_8859_1);
-        FileReplace.move(temp, file);
-    }
-
-    /** A value as a .properties file holds it: ASCII, with backslashes and anything else escaped. */
-    static String escape(String value) {
-        StringBuilder b = new StringBuilder();
-        for (int i = 0; i < value.length(); i++) {
-            char c = value.charAt(i);
-            if (c == '\\') b.append("\\\\");
-            else if (c == ' ' && i == 0) b.append("\\ ");
-            else if (c < 0x20 || c > 0x7e) b.append(String.format("\\u%04x", (int) c));
-            else b.append(c);
-        }
-        return b.toString();
-    }
-
     static void deleteTree(Path root) throws IOException {
         if (!Files.exists(root, java.nio.file.LinkOption.NOFOLLOW_LINKS)) return;
         Files.walkFileTree(root, new SimpleFileVisitor<>() {
@@ -788,6 +778,7 @@ public final class WorldJobs {
         if (e instanceof RequestError r) return r.problem();
         if (e instanceof IOException io) return Problem.of(io);
         if (e instanceof InterruptedException) return new Problem("world.interrupted", "Interrupted.");
-        return new Problem("world.failed", String.valueOf(e.getMessage() == null ? e : e.getMessage()));
+        String detail = String.valueOf(e.getMessage() == null ? e : e.getMessage());
+        return new Problem("world.failed", detail, "detail", detail);
     }
 }

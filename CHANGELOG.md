@@ -5,6 +5,33 @@ it applies to a modpack: a new major version for a change that needs a new world
 new Minecraft version), a minor version for added or removed mods and quests, and a patch version for fixes and
 updated mod versions.
 
+## [Unreleased]
+
+### For players
+
+- The quest about Quark's variant picker (R) and its key on **Controls** say how to get full blocks again. A picked
+  variant, such as stairs, stays for every block; a quick tap of R goes back to the full block.
+- The notes of the keys on **Controls** start with a capital letter, in every language that has them.
+
+### For servers
+
+- The dashboard's World page shows the next backup only while the server runs, when backups are made. With the server
+  stopped it showed the current time.
+- A backup whose connection to the game breaks off turns the world's saving on again, with several tries. Before, the
+  game could go on without saving the world until its next stop.
+- A restore or a new world that fails and cannot put the world's folder back says where the folder is and leaves the
+  server stopped. Before, the server started and made a new, empty world in its place.
+- An update that finds another one at work leaves that one's downloaded files alone.
+- **Back up now** and the server list's message wait while the server starts or stops, as the settings do.
+- The uninstaller finds a world whose name has special characters (`Lets Go!`) and asks whether to keep it. Before, it
+  was deleted without that question. It looks for a running server and a running update again right before it deletes
+  anything, and removes the copies of `server.properties` and the server icon with the other backups.
+- World backups and restored settings, which hold the RCON password, are readable only by the server's account.
+- On the Players page and between pages, a page that loads slowly no longer goes on in the background after another
+  one is opened.
+- The dashboard says **Stopping** while a server with a system service stops, names the server's state on the Health
+  page, and says that a setting waits for the next start when CosmioCraft server tools is not running.
+
 ## [1.5.0] - 2026-12-15
 
 The Twilight Forest, a key layout checked again from end to end, and server settings in the dashboard.

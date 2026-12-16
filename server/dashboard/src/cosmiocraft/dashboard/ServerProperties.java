@@ -136,11 +136,13 @@ public final class ServerProperties {
 
         String out = String.join(newline, lines) + newline;
         Path temp = file.resolveSibling(file.getFileName() + ".dashboard");
+        // The file may hold the RCON password: private from its first byte, then with the old file's permissions.
+        FileReplace.createPrivate(temp);
         Files.write(temp, out.getBytes(charset));
         try {
             Files.setPosixFilePermissions(temp, Files.getPosixFilePermissions(file));
         } catch (UnsupportedOperationException | IOException ignored) {
-            // Windows, or a new file
+            // Windows, or a new file, which stays private
         }
         FileReplace.move(temp, file);
     }

@@ -14,7 +14,8 @@ import java.util.function.BooleanSupplier;
  * which the installer allows for the server's account and this one service only. Without one it uses the updater's
  * START_COMMAND and STOP_COMMAND, and the game's own "stop" when there's no stop command. A stop or restart warns the
  * players first, for the updater's WARN_SECONDS: the warning goes into control.json, and CosmioCraft server tools shows
- * the countdown in each player's language; without the mod running, the warning is an English chat line instead.
+ * the countdown in each player's language; without the mod running, the warning is a chat line in the
+ * language of the page it was asked for on (English when asked for in the game).
  * Nothing starts or stops while the updater runs. Every start, stop and restart is recorded, with who asked for it,
  * whether it worked or not.
  */
@@ -327,8 +328,8 @@ public final class Control {
 
     /**
      * Warns the players, then waits WARN_SECONDS. The warning goes into control.json, where the mod counts down in each
-     * player's language (10 and 5 minutes, 1 minute, 30 and 10 seconds); without the mod, an English chat line now and
-     * ten seconds before.
+     * player's language (10 and 5 minutes, 1 minute, 30 and 10 seconds); without the mod, a chat line now and ten
+     * seconds before ({@link Notices}).
      */
     private void warn(String action, boolean mod) throws InterruptedException {
         int seconds = config.warnSeconds;

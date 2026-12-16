@@ -63,9 +63,12 @@ export async function show(main, ctx) {
 
   let columns = null;
   let leaveView = null;
+  // Counts the views opened: one that is still loading when the next one opens, or the page is left, ends at once.
+  let opened = 0;
 
   /** Shows a view in place of the other: a new set of columns, the page's address kept in step. */
   async function openView(view, selected) {
+    const mine = ++opened;
     leaveView?.();
     leaveView = null;
     for (const b of viewButtons) b.setAttribute('aria-pressed', b.dataset.view === view ? 'true' : 'false');
@@ -82,16 +85,19 @@ export async function show(main, ctx) {
         onSelect: (name, address) => history.replaceState(null, '', playersHash('addresses', { name, address })),
       });
     } else {
-      leaveView = await showWhitelist({
+      const end = await showWhitelist({
         into: columns, head, status, ctx,
         showAttempts: (name) => openView('addresses', { name }),
       });
+      if (mine === opened) leaveView = end;
+      else end?.();
     }
   }
 
   const start = readHash();
   await openView(start.view, start.selected);
   return () => {
+    opened++;
     leaveView?.();
     leaveView = null;
   };

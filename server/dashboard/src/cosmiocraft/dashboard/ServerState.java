@@ -108,7 +108,7 @@ public final class ServerState {
         else if (process && service == null) state = rcon.isQuiet() ? "stopping" : "starting";
         else if ("activating".equals(service)) state = "starting";
         else if ("deactivating".equals(service)) state = "stopping";
-        else if (process && "active".equals(service)) state = "starting";
+        else if (process && "active".equals(service)) state = rcon.isQuiet() ? "stopping" : "starting";
         else if ("failed".equals(service)) state = "failed";
         else state = control.justStarted() ? "starting" : "stopped";
         m.put("state", state);

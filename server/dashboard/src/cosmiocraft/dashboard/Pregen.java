@@ -5,6 +5,7 @@ import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -138,10 +139,10 @@ public final class Pregen {
         return Double.parseDouble(s.replace(',', '.'));
     }
 
-    /** The tasks seen, newest first. */
+    /** The tasks seen, newest first, and by dimension where two are from the same moment. */
     public List<Map<String, Object>> toJson(boolean serverRunning) {
         List<Task> list = new ArrayList<>(tasks.values());
-        list.sort((a, b) -> Long.compare(b.time(), a.time()));
+        list.sort(Comparator.comparingLong(Task::time).reversed().thenComparing(Task::dimension));
         List<Map<String, Object>> out = new ArrayList<>();
         for (Task t : list) out.add(t.toJson(serverRunning));
         return out;

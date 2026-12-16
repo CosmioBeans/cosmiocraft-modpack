@@ -17,7 +17,6 @@ const num = (n) => new Intl.NumberFormat('ko').format(n);
 const list = (items) => new Intl.ListFormat('ko', { type: 'conjunction' }).format(items);
 
 export default {
-  languageName: '한국어',
   /** For numbers, dates and lists, by Intl. */
   locale: 'ko',
 
@@ -67,7 +66,6 @@ export default {
     hideReport: '보고서 숨기기',
     reasonPlaceholder: '사유(선택)',
     reason: '사유',
-    serverReply: '서버 응답',
     times: (n) => `${num(n)}회`,
     attempts: (n) => `${num(n)}회 시도`,
     players: (n) => `플레이어 ${num(n)}명`,
@@ -165,7 +163,6 @@ export default {
       'Mojang 세션 서버가 계정을 인증하지 못했습니다. 세션 서버를 사용할 수 없거나, 오프라인 플레이어가 Microsoft 계정의 이름을 사용하고 있습니다. 이런 플레이어는 오프라인 플레이어로 추가할 수 있습니다.',
     addToWhitelist: (name) => `화이트리스트에 추가: ${name}`,
     offlineWarning: '화이트리스트의 오프라인 이름은 EasyAuth에 먼저 등록하는 사람의 것이 됩니다.',
-    // A name's account type on this server, from the UUID the game's lists hold for it.
     newAddress: (name) => `이 이름으로 접속한 적이 없는 주소에서 ${name} 이름으로 연결 시도`,
     unban: '차단 해제',
     held: (name) => `${name} 이름의 로그인이 승인될 때까지 보류됨`,
@@ -927,7 +924,7 @@ export default {
       installed: '설치됨',
       latest: '최신 릴리스',
     },
-    available: (version, ago) => `${version} 버전을 사용할 수 있습니다${ago ? `(${ago} 릴리스)` : ''}.`,
+    available: (version) => `${version} 버전을 사용할 수 있습니다.`,
     updateHow: (command) =>
       `${command} 명령으로 서버를 업데이트하세요. 그런 다음 플레이어가 CosmioCraft 앱에서 업데이트합니다.`,
     pending: (version) => `${version}이(가) 다운로드되었으며, 서버가 다음에 시작될 때 게임이 시작되기 전에 설치됩니다.`,

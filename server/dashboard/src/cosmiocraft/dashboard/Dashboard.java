@@ -999,11 +999,13 @@ public final class Dashboard {
 
     public void backupNow(String from, BackupDone then) throws RequestError {
         update.refuse();
+        // Between stopped and running the game writes its files without taking commands.
+        boolean running = running();
+        if (!running && state.gameUp()) throw new RequestError("server.starting", "The server is starting or stopping.");
         synchronized (actions) {
             refuseWhileControlling();
             if (!backups.claim()) throw new RequestError("backup.busy", "A backup is already in progress.");
         }
-        boolean running = running();
         Thread.ofVirtual().name("backup").start(() -> {
             Map<String, Object> d = from(from);
             try {
@@ -1012,10 +1014,11 @@ public final class Dashboard {
                 notes.note(null, "backup", "World backup " + b.name(), d);
                 backupNamesAt = 0; // the new backup completes in /cosmiocraft at the next heartbeat
                 then.done(b, null);
-            } catch (IOException e) {
-                d.put("problem", Problem.of(e).toJson());
-                notes.note(null, "backupFailed", "World backup failed: " + e.getMessage(), d);
-                then.done(null, Problem.of(e));
+            } catch (IOException | RuntimeException e) {
+                Problem p = Problem.of(e instanceof IOException io ? io : new IOException(e.toString(), e));
+                d.put("problem", p.toJson());
+                notes.note(null, "backupFailed", "World backup failed: " + p.getMessage(), d);
+                then.done(null, p);
             }
         });
     }
@@ -1155,7 +1158,7 @@ public final class Dashboard {
         restart.put("mod", files.present());
         m.put("restart", restart);
         m.put("running", running());
-        m.put("settings", settings.list(running(), log.startedAt()));
+        m.put("settings", settings.list(!state.gameUp(), log.startedAt()));
         return m;
     }
 
@@ -1193,6 +1196,9 @@ public final class Dashboard {
     }
 
     public void setMotd(String motd, String from) throws RequestError {
+        update.refuse();
+        // The game writes the whole file while it starts.
+        if (!running() && state.gameUp()) throw new RequestError("server.starting", "The server is starting or stopping.");
         String before = serverList.motd();
         serverList.setMotd(motd);
         // Read again by the game, the message outlasts the commands that write the file from memory.

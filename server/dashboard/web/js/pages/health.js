@@ -88,7 +88,7 @@ export async function show(main, ctx) {
     const over = Boolean(o) && o.mspt > BUDGET;
     fill(head.meta,
       values([
-        [t.logbook.facts.state, h('span', { class: 'status' }, sq(up ? 'good' : 'bad'), up ? t.state.running : t.state.stopped)],
+        [t.logbook.facts.state, h('span', { class: 'status' }, sq(up ? 'good' : 'bad'), up ? t.state.running : t.state[ctx.state?.server.state] ?? t.state.stopped)],
         [H.facts.tps, up && o ? tps(o.tps) : null],
         [H.facts.tick, up && o ? h('span', { class: over ? 'warn-text' : null }, H.ofBudget(ms(o.mspt), ms(BUDGET))) : null],
         [H.facts.serverMemory, up && m.serverMemory ? (m.serverMaxHeap ? H.ofHeap(bytes(m.serverMemory), bytes(m.serverMaxHeap)) : bytes(m.serverMemory)) : null],

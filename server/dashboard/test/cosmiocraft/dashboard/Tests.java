@@ -88,6 +88,7 @@ public final class Tests {
             test("A new world, and another seed", () -> WorldTests.newWorld(root.resolve("new-world")));
             test("What the World page sends is checked", WorldTests::checks);
             test("A seed and a level name go into server.properties", () -> WorldTests.properties(root.resolve("seed")));
+            test("A stopped restore puts the folders back", () -> WorldTests.undo(root.resolve("undo")));
             test("Chunky's progress lines and answers", () -> WorldTests.chunky(root.resolve("chunky")));
             test("Passwords and sessions", () -> auth(root.resolve("auth")));
             test("Sign-in attempts at once from one address", () -> signInRace(root.resolve("race")));
@@ -1284,6 +1285,7 @@ public final class Tests {
             return c.startsWith("save-all") ? "Saved the game" : "";
         }, true);
         same(List.of("save-off", "save-all flush", "save-on"), commands);
+        privateFile(b.path());
         List<String> names = tarNames(b.path());
         yes(names.contains("world/level.dat"), "the world is in it: " + names);
         yes(names.contains("world/region/" + longName), "long names survive: " + names);
@@ -1303,14 +1305,25 @@ public final class Tests {
         same(b.time(), backups.newestWorldBackup());
         same(null, backups.lastError());
 
+        // Any answer may get lost, the one to save-off too: the game's saving is turned on again, with more than one try.
+        Files.delete(b.path());
+        commands.clear();
         try {
             backups.make(c -> {
+                commands.add(c);
                 throw new IOException("the console went away");
             }, true);
             throw new AssertionError("a backup without a save went ahead");
         } catch (IOException expected) {
             yes(backups.lastError() != null, "the failure is remembered");
         }
+        same(List.of("save-off", "save-on", "save-on", "save-on"), commands);
+    }
+
+    /** Where files have permissions: one only its owner can read. */
+    static void privateFile(Path file) throws IOException {
+        if (!Files.getFileStore(file).supportsFileAttributeView("posix")) return;
+        same("rw-------", java.nio.file.attribute.PosixFilePermissions.toString(Files.getPosixFilePermissions(file)));
     }
 
     /** The names in a tar.gz, with GNU long names put back together. */

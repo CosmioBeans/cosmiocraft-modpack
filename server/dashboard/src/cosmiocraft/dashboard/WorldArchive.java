@@ -135,6 +135,8 @@ final class WorldArchive {
                 Files.createDirectories(target);
             } else {
                 Files.createDirectories(target.getParent());
+                // The settings hold the RCON password and the accounts.
+                if (settingsRoot != null && target.startsWith(settingsRoot)) FileReplace.createPrivate(target);
                 try (OutputStream out = Files.newOutputStream(target)) {
                     data.transferTo(out);
                 }

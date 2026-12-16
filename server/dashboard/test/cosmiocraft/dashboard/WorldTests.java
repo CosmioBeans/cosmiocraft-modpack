@@ -729,8 +729,6 @@ final class WorldTests {
     static void checks() throws Exception {
         same(12345L, WorldJobs.parseSeed(" 12345 "));
         same((long) "abc".hashCode(), WorldJobs.parseSeed("abc"));
-        same("x\\\\y \\u00e9", WorldJobs.escape("x\\y \u00e9"));
-        same("\\ lead", WorldJobs.escape(" lead"));
         yes(WorldJobs.checkSeed("").matches("-?\\d+"), "an empty seed becomes a random number");
         try {
             WorldJobs.checkRules(Map.of("randomTickSpeed", "3"));
@@ -754,12 +752,30 @@ final class WorldTests {
         Files.createDirectories(root);
         Path file = root.resolve("server.properties");
         Files.writeString(file, "#Minecraft server properties\nlevel-name=world\nmotd=A\\u00e9\nlevel-seed=\n");
-        WorldJobs.setProperties(file, Map.of("level-seed", "caf\u00e9 \\ seed", "level-name", "new world"));
+        ServerProperties.write(file, Map.of("level-seed", "caf\u00e9 \\ seed", "level-name", "new world"));
         java.util.Properties p = ServerProperties.read(file);
         same("caf\u00e9 \\ seed", p.getProperty("level-seed"));
         same("new world", p.getProperty("level-name"));
         same("A\u00e9", p.getProperty("motd"));
         same("#Minecraft server properties", Files.readAllLines(file, StandardCharsets.ISO_8859_1).get(0));
+    }
+
+    /** A restore or a new world that stops part-way puts the folders back, and says which one it could not. */
+    static void undo(Path root) throws IOException {
+        Files.createDirectories(root);
+        Path world = root.resolve("world");
+        Path aside = root.resolve("world-before");
+        Files.createDirectories(aside);
+        Path settings = root.resolve("whitelist.json");
+        Path kept = root.resolve("gone").resolve("whitelist.json");
+        List<Path[]> moved = List.of(new Path[] {world, aside}, new Path[] {settings, kept});
+        List<Path[]> stuck = WorldJobs.undo(moved);
+        yes(Files.isDirectory(world) && !Files.exists(aside), "the world's folder is back");
+        same(1, stuck.size());
+        Problem p = WorldJobs.notBack(new Problem("io", "Disk error.", "detail", "Disk error."), stuck);
+        same("world.notBack", p.code());
+        yes(p.getMessage().startsWith("Disk error. ") && p.getMessage().contains(kept.toString()), p.getMessage());
+        same(List.of(), WorldJobs.undo(List.of()));
     }
 
     // ---- Chunky -------------------------------------------------------------------------------------------------
@@ -819,8 +835,10 @@ final class WorldTests {
         same("chunky start minecraft:the_end square 0 0 2000", sent.get(sent.size() - 1));
         same(2000, pregen.task("minecraft:the_end").radius());
         same("running", pregen.task("minecraft:the_end").state());
-        Map<String, Object> shown = pregen.toJson(false).get(0);
-        same("stopped", shown.get("state"));
+        Map<String, Object> states = new LinkedHashMap<>();
+        for (Map<String, Object> shown : pregen.toJson(false)) states.put((String) shown.get("dimension"), shown.get("state"));
+        same("stopped", states.get("minecraft:the_end"));
+        same("cancelled", states.get("minecraft:overworld"));
 
         answers.put("chunky start", "[Chunky] A task was already started for this world. To continue running it, type "
             + "'/chunky continue'. To start a new task, type '/chunky confirm'.");

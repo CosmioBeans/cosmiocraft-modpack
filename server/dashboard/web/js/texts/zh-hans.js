@@ -23,7 +23,6 @@ const list = (items) => {
 };
 
 export default {
-  languageName: '简体中文',
   /** For numbers, dates and lists, by Intl. */
   locale: 'zh-Hans',
 
@@ -73,7 +72,6 @@ export default {
     hideReport: '隐藏报告',
     reasonPlaceholder: '原因（可选）',
     reason: '原因',
-    serverReply: '服务器回复',
     times: (n) => `${num(n)} 次`,
     attempts: (n) => `尝试 ${num(n)} 次`,
     players: (n) => `${num(n)} 名玩家`,
@@ -171,7 +169,6 @@ export default {
       'Mojang 会话服务器未能验证该账户：可能是会话服务器不可用，也可能是离线玩家使用了某个 Microsoft 账户的名称。这类玩家可以作为离线玩家添加。',
     addToWhitelist: (name) => `将 ${name} 加入白名单`,
     offlineWarning: '白名单中的离线名称归最先用 EasyAuth 注册它的人所有。',
-    // A name's account type on this server, from the UUID the game's lists hold for it.
     newAddress: (name) => `以名称 ${name} 从该名称从未加入过的地址尝试连接`,
     unban: '解封',
     held: (name) => `以 ${name} 名义的登录已暂停，等待批准`,
@@ -923,7 +920,7 @@ export default {
       installed: '已安装',
       latest: '最新版本',
     },
-    available: (version, ago) => `${version} 已发布${ago ? `（${ago}）` : ''}。`,
+    available: (version) => `${version} 已发布。`,
     updateHow: (command) => `用 ${command} 更新服务器，然后玩家在 CosmioCraft 应用中更新。`,
     pending: (version) => `${version} 已下载，将在服务器下次启动时、游戏启动前安装。`,
     notes: '更新内容',

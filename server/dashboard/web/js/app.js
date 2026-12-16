@@ -158,6 +158,7 @@ function showFrame(name) {
 }
 
 function stop() {
+  visit++;
   if (leave) leave();
   leave = null;
   stream?.close();
@@ -212,8 +213,12 @@ function openStream() {
   });
 }
 
+// Counts the pages opened: a page that is still loading when the next one opens is ended as soon as it has loaded.
+let visit = 0;
+
 async function route() {
   if (!main) return;
+  const mine = ++visit;
   const path = location.hash.replace(/^#\/?/, '').split('/')[0];
   const entry = PAGES.find((p) => p.path === path) ?? PAGES[0];
   for (const a of nav.querySelectorAll('a')) {
@@ -225,5 +230,7 @@ async function route() {
   for (const set of Object.values(listeners)) set.clear();
   fill(main);
   main.scrollTop = 0;
-  leave = (await entry.page.show(main, ctx)) ?? null;
+  const end = (await entry.page.show(main, ctx)) ?? null;
+  if (mine === visit) leave = end;
+  else end?.();
 }

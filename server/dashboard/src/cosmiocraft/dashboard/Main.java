@@ -8,7 +8,6 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.attribute.PosixFileAttributeView;
 import java.nio.file.attribute.PosixFileAttributes;
-import java.nio.file.attribute.PosixFilePermissions;
 import java.security.SecureRandom;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -174,8 +173,9 @@ public final class Main {
      */
     private static void keepOwner(Path like, Path file) throws IOException {
         if (!Files.exists(like)) return;
-        PosixFileAttributes was = Files.readAttributes(like, PosixFileAttributes.class);
         PosixFileAttributeView view = Files.getFileAttributeView(file, PosixFileAttributeView.class);
+        if (view == null) return; // Windows
+        PosixFileAttributes was = Files.readAttributes(like, PosixFileAttributes.class);
         try {
             view.setOwner(was.owner());
             view.setGroup(was.group());
@@ -212,15 +212,10 @@ public final class Main {
                 Files.copy(props, config.updateBackups.resolve("server.properties-" + stamp), StandardCopyOption.COPY_ATTRIBUTES);
             }
             // The RCON password lets whoever reads it run any console command: only the file's owner may read it.
-            // (On Windows the server folder is its owner's own.) The game rewrites the file in place, keeping that.
+            // The game rewrites the file in place, keeping that.
             Path temp = props.resolveSibling("server.properties.dashboard");
-            Files.deleteIfExists(temp);
-            try {
-                Files.createFile(temp, PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rw-------")));
-                keepOwner(props, temp);
-            } catch (UnsupportedOperationException e) {
-                Files.createFile(temp);
-            }
+            FileReplace.createPrivate(temp);
+            keepOwner(props, temp);
             Files.write(temp, lines, StandardCharsets.ISO_8859_1);
             try {
                 FileReplace.move(temp, props);

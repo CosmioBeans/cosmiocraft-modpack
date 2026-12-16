@@ -54,6 +54,7 @@ public final class Backups {
     private static final long SPARE = 256L << 20;
     /** A .part file untouched this long is from a backup that was killed: one at work writes to it all the time. */
     private static final long STALE_PART_MILLIS = 60 * 60 * 1000L;
+    private static final long SAVE_ON_WAIT_MS = 1000;
     private static final Pattern UPDATE = Pattern.compile("cosmiocraft-(\\d{4}-\\d{2}-\\d{2}_\\d{2}-\\d{2}-\\d{2})");
     private static final DateTimeFormatter WORLD_STAMP = DateTimeFormatter.ofPattern("yyyy-MM-dd-HHmm");
     private static final DateTimeFormatter UPDATE_STAMP = DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss");
@@ -306,8 +307,9 @@ public final class Backups {
         boolean paused = false;
         try {
             if (running) {
-                console.run("save-off");
+                // Before the command: an answer that gets lost doesn't mean the game didn't take it.
                 paused = true;
+                console.run("save-off");
                 String saved = console.run("save-all flush");
                 if (!saved.toLowerCase().contains("saved")) {
                     throw new Problem("backup.notSaved", "The server did not confirm the save: " + saved.strip(),
@@ -320,6 +322,7 @@ public final class Backups {
             } catch (NoSuchAlgorithmException e) {
                 throw new IOException(e);
             }
+            FileReplace.createPrivate(part); // it holds server.properties, with the RCON password
             try (OutputStream file = Files.newOutputStream(part);
                  OutputStream hashed = new java.security.DigestOutputStream(new BufferedOutputStream(file, 1 << 16), sha);
                  GZIPOutputStream gz = new GZIPOutputStream(hashed, 1 << 16);
@@ -367,15 +370,26 @@ public final class Backups {
             if (label != null) WorldLabels.write(WorldLabels.labelFile(target), label);
         } finally {
             Files.deleteIfExists(part);
-            if (paused) {
+            if (paused) saveOn(console);
+        }
+        return new Backup(name, "world", now.atZone(zone).toInstant().toEpochMilli(), Files.size(target), target, target);
+    }
+
+    /** Turns the game's saving on again, with three tries: left off, the world is saved only when the server stops. */
+    private static void saveOn(Rcon.Console console) {
+        for (int attempt = 1; attempt <= 3; attempt++) {
+            try {
+                console.run("save-on");
+                return;
+            } catch (IOException e) {
                 try {
-                    console.run("save-on");
-                } catch (IOException ignored) {
-                    // the server restarts with saving on anyway
+                    Thread.sleep(SAVE_ON_WAIT_MS);
+                } catch (InterruptedException interrupted) {
+                    Thread.currentThread().interrupt();
+                    return;
                 }
             }
         }
-        return new Backup(name, "world", now.atZone(zone).toInstant().toEpochMilli(), Files.size(target), target, target);
     }
 
     /**

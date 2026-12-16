@@ -261,7 +261,7 @@ final class ServerTests {
 
         // As the game reads them: case, numbers for names; the pack's defaults before Minecraft's.
         Map<String, Map<String, Object>> by = new LinkedHashMap<>();
-        for (Map<String, Object> s : settings.list(true, 1L)) by.put((String) s.get("key"), s);
+        for (Map<String, Object> s : settings.list(false, 1L)) by.put((String) s.get("key"), s);
         same(GameSettings.ALL.size(), by.size());
         same("true", by.get("pvp").get("value"));
         same("hard", by.get("difficulty").get("value"));
@@ -289,6 +289,9 @@ final class ServerTests {
         same(false, settings.set("max-players", "8", true, c -> "Unknown or incomplete command, see below for error").applied());
         same(true, waiting(settings, "max-players", System.currentTimeMillis() - 60_000));
         same(null, waiting(settings, "max-players", System.currentTimeMillis() + 1000));
+        // A game that is gone has nothing left to take over.
+        same(false, settings.set("max-players", "9", true, c -> "Unknown or incomplete command").applied());
+        yes(settings.list(true, null).stream().noneMatch(s -> s.containsKey("waiting")), "a stopped game clears the mark");
         same(false, settings.set("pvp", "true", true, c -> {
             throw new IOException("no answer");
         }).applied());
@@ -305,7 +308,7 @@ final class ServerTests {
     }
 
     private static Object waiting(GameSettings settings, String key, long started) {
-        for (Map<String, Object> s : settings.list(true, started)) if (key.equals(s.get("key"))) return s.get("waiting");
+        for (Map<String, Object> s : settings.list(false, started)) if (key.equals(s.get("key"))) return s.get("waiting");
         return null;
     }
 

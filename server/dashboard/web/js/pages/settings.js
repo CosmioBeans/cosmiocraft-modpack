@@ -36,7 +36,7 @@ export function settingsPanel(changed) {
       el.append(foot);
     }
     for (const s of data.settings) rows.get(s.key).update(s);
-    foot.textContent = data.running ? S.atOnce : S.stopped;
+    foot.textContent = !data.running ? S.stopped : data.restart.mod ? S.atOnce : S.nextStart;
   }
 
   /** A value as the page words it: a choice's name, on or off, or a number with its unit. */

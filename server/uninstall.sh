@@ -149,9 +149,16 @@ inside() { case $1 in "$SERVER_DIR"/*) return 0 ;; esac; return 1; }
 # dashboard's world backups (WORLD_BACKUPS in dashboard.conf, or a world folder in BACKUP_DIR).
 find_data() {
   local level wb
-  level=$(property "$SERVER_DIR/server.properties" level-name)
+  # The file holds some characters after a backslash, as Lets Go\! for the folder Lets Go!.
+  level=$(property "$SERVER_DIR/server.properties" level-name | sed 's/\\\(.\)/\1/g')
   case $level in ''|/*|*..*) level=world ;; esac
   WORLD="$SERVER_DIR/$level"
+  if [ ! -d "$WORLD" ]; then
+    # Another name, or one this can't read: the folder whose world was played last.
+    # shellcheck disable=SC2012 # find has no order by time that macOS knows
+    level=$(ls -t "$SERVER_DIR"/*/level.dat 2> /dev/null | head -n 1) || level=
+    [ -z "$level" ] || WORLD=${level%/level.dat}
+  fi
   BACKUPS=$( (load_settings "$TOOL/settings.conf" 2> /dev/null; printf '%s' "$CFG_BACKUP_DIR") ) || BACKUPS=
   [ -n "$BACKUPS" ] || BACKUPS="$TOOL/backups"
   BACKUPS=$(real "$BACKUPS")
@@ -166,8 +173,8 @@ find_data() {
 }
 
 # The backups, one path per line: a backup folder inside the server folder as a whole; in a folder outside it, only
-# what the pack put there (the update backups of this server, the installer's copies, the dashboard's world backups),
-# since such a folder may hold other backups too.
+# what the pack put there (the update backups of this server, the copies the installer and the dashboard made of files
+# they replaced, the dashboard's world backups), since such a folder may hold other backups too.
 backup_paths() {
   local d e n
   for d in "$BACKUPS" "$WORLD_BACKUPS"; do
@@ -189,7 +196,8 @@ backup_paths() {
       done
     done
     for n in "$SERVICE-update" "$SERVICE-uninstall" cosmiocraft-update.conf "$SERVICE-dashboard.service" \
-             "50-$SERVICE-dashboard.rules" "$SERVICE-dashboard-password" dashboard.sh start.sh update.sh; do
+             "50-$SERVICE-dashboard.rules" "$SERVICE-dashboard-password" dashboard.sh start.sh update.sh \
+             server.properties server-icon.png; do
       for e in "$d/$n"-$STAMP_GLOB; do [ ! -f "$e" ] || printf '%s\n' "$e"; done
     done
     for e in "$d"/world-[0-9]*.tar.gz "$d"/world-[0-9]*.tar.gz.*; do
@@ -373,6 +381,8 @@ EOF
   [ $DELETE_ACCOUNT = 0 ] || note "Deletes the account $RUN_USER."
   ask_yes_no "Uninstall now? Nothing deleted can be brought back." n || die "nothing was changed."
 
+  # An update, or the server, may have started while the questions waited for their answers.
+  check_busy
   # The lock keeps an update from starting meanwhile; it goes with the rest of cosmiocraft/.
   as_owner rm -rf -- "$TOOL/lock" < /dev/null
   as_owner mkdir "$TOOL/lock" < /dev/null || die "an install or update started in $SERVER_DIR meanwhile. Nothing was changed."

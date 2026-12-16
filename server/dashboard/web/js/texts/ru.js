@@ -18,7 +18,6 @@ const num = (n) => new Intl.NumberFormat('ru').format(n);
 const list = (items) => new Intl.ListFormat('ru', { type: 'conjunction' }).format(items);
 
 export default {
-  languageName: 'Русский',
   /** For numbers, dates and lists, by Intl. */
   locale: 'ru',
 
@@ -74,7 +73,6 @@ export default {
     hideReport: 'Скрыть отчёт',
     reasonPlaceholder: 'Причина (необязательно)',
     reason: 'Причина',
-    serverReply: 'Ответ сервера',
     times: (n) => `${num(n)} ${plural(n, { one: 'раз', few: 'раза', many: 'раз', other: 'раза' })}`,
     attempts: (n) => `${num(n)} ${plural(n, { one: 'попытка', few: 'попытки', many: 'попыток', other: 'попытки' })}`,
     players: (n) => `${num(n)} ${plural(n, { one: 'игрок', few: 'игрока', many: 'игроков', other: 'игрока' })}`,
@@ -174,7 +172,6 @@ export default {
       'Серверы аутентификации Mojang не подтвердили аккаунт: либо они недоступны, либо офлайн-игрок использует имя аккаунта Microsoft. Такого игрока можно добавить как офлайн-игрока.',
     addToWhitelist: (name) => `Добавить ${name} в белый список`,
     offlineWarning: 'Офлайн-имя в белом списке достаётся тому, кто первым зарегистрирует его в EasyAuth.',
-    // A name's account type on this server, from the UUID the game's lists hold for it.
     newAddress: (name) => `Попытка подключения под именем ${name} с адреса, с которого это имя никогда не входило`,
     unban: 'Разблокировать',
     held: (name) => `Вход под именем ${name} ожидает одобрения`,
@@ -956,7 +953,7 @@ export default {
       installed: 'Установлена',
       latest: 'Последний выпуск',
     },
-    available: (version, ago) => `Доступна версия ${version}${ago ? `, выпущена ${ago}` : ''}.`,
+    available: (version) => `Доступна версия ${version}.`,
     updateHow: (command) =>
       `Сервер обновляется командой ${command}; затем игроки обновляют сборку в приложении CosmioCraft.`,
     pending: (version) => `Версия ${version} загружена и установится при следующем запуске сервера, до запуска игры.`,

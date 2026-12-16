@@ -19,7 +19,6 @@ const num = (n) => new Intl.NumberFormat('fr').format(n);
 const list = (items) => new Intl.ListFormat('fr', { type: 'conjunction' }).format(items);
 
 export default {
-  languageName: 'Français',
   /** For numbers, dates and lists, by Intl. */
   locale: 'fr',
 
@@ -71,7 +70,6 @@ export default {
     hideReport: 'Masquer le rapport',
     reasonPlaceholder: 'Raison (facultative)',
     reason: 'Raison',
-    serverReply: 'Réponse du serveur',
     times: (n) => `${num(n)}\u00a0fois`,
     attempts: (n) => `${num(n)} ${plural(n, { one: 'tentative', other: 'tentatives' })}`,
     players: (n) => `${num(n)} ${plural(n, { one: 'joueur', other: 'joueurs' })}`,
@@ -172,7 +170,6 @@ export default {
       "Les serveurs de session de Mojang n'ont pas vérifié le compte\u00a0: soit ils sont indisponibles, soit un joueur hors ligne utilise le nom d'un compte Microsoft. Un tel joueur peut être ajouté comme joueur hors ligne.",
     addToWhitelist: (name) => `Ajouter ${name} à la liste blanche`,
     offlineWarning: "Un nom hors ligne sur la liste blanche appartient à qui l'enregistre en premier auprès d'EasyAuth.",
-    // A name's account type on this server, from the UUID the game's lists hold for it.
     newAddress: (name) =>
       `Tentative de connexion sous le nom ${name} depuis une adresse d'où ce nom ne s'est jamais connecté`,
     unban: 'Lever le bannissement',
@@ -964,7 +961,7 @@ export default {
       installed: 'Installée',
       latest: 'Dernière version',
     },
-    available: (version, ago) => `La version ${version} est disponible${ago ? `, publiée ${ago}` : ''}.`,
+    available: (version) => `La version ${version} est disponible.`,
     updateHow: (command) =>
       `Mettre à jour le serveur avec ${command}\u00a0; les joueurs mettent ensuite à jour dans l'application CosmioCraft.`,
     pending: (version) =>

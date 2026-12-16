@@ -16,7 +16,6 @@ const num = (n) => new Intl.NumberFormat('de').format(n);
 const list = (items) => new Intl.ListFormat('de', { type: 'conjunction' }).format(items);
 
 export default {
-  languageName: 'Deutsch',
   /** For numbers, dates and lists, by Intl. */
   locale: 'de',
 
@@ -66,7 +65,6 @@ export default {
     hideReport: 'Bericht ausblenden',
     reasonPlaceholder: 'Grund (optional)',
     reason: 'Grund',
-    serverReply: 'Antwort des Servers',
     times: (n) => `${num(n)}-mal`,
     attempts: (n) => `${num(n)} ${plural(n, { one: 'Versuch', other: 'Versuche' })}`,
     players: (n) => `${num(n)} Spieler`,
@@ -166,7 +164,6 @@ export default {
       'Die Sitzungsserver von Mojang haben das Konto nicht überprüft: Entweder sind sie nicht verfügbar, oder ein Offline-Spieler verwendet den Namen eines Microsoft-Kontos. Ein solcher Spieler kann als Offline-Spieler hinzugefügt werden.',
     addToWhitelist: (name) => `${name} auf die Gästeliste setzen`,
     offlineWarning: 'Ein Offline-Name auf der Gästeliste gehört dem, der ihn zuerst bei EasyAuth registriert.',
-    // A name's account type on this server, from the UUID the game's lists hold for it.
     newAddress: (name) =>
       `Verbindungsversuch als ${name} von einer Adresse, von der aus dieser Name noch nie beigetreten ist`,
     unban: 'Entsperren',
@@ -941,7 +938,7 @@ export default {
       installed: 'Installiert',
       latest: 'Neueste Version',
     },
-    available: (version, ago) => `${version} ist verfügbar${ago ? `, veröffentlicht ${ago}` : ''}.`,
+    available: (version) => `${version} ist verfügbar.`,
     updateHow: (command) => `Den Server mit ${command} aktualisieren; danach aktualisieren die Spieler in der CosmioCraft-App.`,
     pending: (version) =>
       `${version} ist heruntergeladen und wird beim nächsten Start des Servers installiert, bevor das Spiel startet.`,

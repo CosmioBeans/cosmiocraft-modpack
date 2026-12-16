@@ -7,6 +7,7 @@ import java.nio.file.FileSystemException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.nio.file.attribute.PosixFilePermissions;
 
 /**
  * Puts a finished file in place of the one it replaces, in one step, so nothing ever reads half of it. On Windows a
@@ -49,6 +50,19 @@ final class FileReplace {
                 deleteQuietly(temp);
                 throw e;
             }
+        }
+    }
+
+    /**
+     * Makes an empty file only its owner can read, in place of one left by an earlier run. On Windows it takes its
+     * folder's permissions: the server folder is its owner's own.
+     */
+    static void createPrivate(Path file) throws IOException {
+        Files.deleteIfExists(file);
+        try {
+            Files.createFile(file, PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rw-------")));
+        } catch (UnsupportedOperationException e) {
+            Files.createFile(file);
         }
     }
 

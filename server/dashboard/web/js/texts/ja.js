@@ -15,7 +15,6 @@ const num = (n) => new Intl.NumberFormat('ja').format(n);
 const list = (items) => new Intl.ListFormat('ja', { type: 'conjunction' }).format(items);
 
 export default {
-  languageName: '日本語',
   /** For numbers, dates and lists, by Intl. */
   locale: 'ja',
 
@@ -65,7 +64,6 @@ export default {
     hideReport: 'レポートを非表示',
     reasonPlaceholder: '理由（任意）',
     reason: '理由',
-    serverReply: 'サーバーの応答',
     times: (n) => `${num(n)} 回`,
     attempts: (n) => `${num(n)} 回試行`,
     players: (n) => `プレイヤー ${num(n)} 人`,
@@ -163,7 +161,6 @@ export default {
       'Mojang のセッションサーバーがアカウントを検証できませんでした。セッションサーバーが利用できないか、オフラインのプレイヤーが Microsoft アカウントと同じ名前を使用しています。このようなプレイヤーは、オフラインプレイヤーとして追加できます。',
     addToWhitelist: (name) => `${name} をホワイトリストに追加`,
     offlineWarning: 'ホワイトリストのオフラインの名前は、最初に EasyAuth で登録した人のものになります。',
-    // A name's account type on this server, from the UUID the game's lists hold for it.
     newAddress: (name) => `${name} として、この名前では一度も参加していないアドレスから接続試行`,
     unban: 'アクセス禁止を解除',
     held: (name) => `${name} としてのログインを承認まで保留中`,
@@ -927,7 +924,7 @@ export default {
       installed: 'インストール済み',
       latest: '最新リリース',
     },
-    available: (version, ago) => `${version} が利用可能です${ago ? `（${ago}にリリース）` : ''}。`,
+    available: (version) => `${version} が利用可能です。`,
     updateHow: (command) =>
       `${command} でサーバーをアップデートします。その後、プレイヤーは CosmioCraft アプリでアップデートします。`,
     pending: (version) => `${version} はダウンロード済みで、サーバーの次回起動時、ゲームの起動前にインストールされます。`,

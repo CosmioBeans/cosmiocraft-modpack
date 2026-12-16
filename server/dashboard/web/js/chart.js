@@ -19,7 +19,7 @@ function s(tag, attrs = {}) {
 }
 
 /**
- * lineChart({ title, samples, value(sample) -> number or null, from, to, top, ticks, unit(v), step, limit, kind, tip(sample) })
+ * lineChart({ title, samples, value(sample) -> number or null, from, to, top, ticks, unit(v), limit, kind, tip(sample) })
  * Returns the figure; it redraws itself when its width changes.
  */
 export function lineChart(o) {
@@ -86,7 +86,6 @@ export function lineChart(o) {
       }
       if (prev && p.t - prev.t > GAP) prev = null;
       if (!prev) d += `M${x(p.t).toFixed(1)},${y(p.v).toFixed(1)}`;
-      else if (o.step) d += `H${x(p.t).toFixed(1)}V${y(p.v).toFixed(1)}`;
       else d += `L${x(p.t).toFixed(1)},${y(p.v).toFixed(1)}`;
       prev = p;
     }

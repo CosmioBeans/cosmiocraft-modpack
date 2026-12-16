@@ -66,6 +66,19 @@ function Test-SamePath([string]$A, [string]$B) { [string]::Equals($A, $B, [Strin
 
 $level = Get-Setting (Join-Path $ServerDir 'server.properties') 'level-name'
 if (-not $level -or $level.Contains('..') -or [IO.Path]::IsPathRooted($level)) { $level = 'world' }
+# The file holds some characters after a backslash, as Lets Go\! for the folder Lets Go!.
+$level = [regex]::Replace($level, '\\(u([0-9A-Fa-f]{4})|.)', {
+    param($m)
+    if ($m.Groups[2].Success) { [string][char][Convert]::ToInt32($m.Groups[2].Value, 16) } else { $m.Groups[1].Value }
+})
+if ($level.Contains('..') -or [IO.Path]::IsPathRooted($level)) { $level = 'world' }
+if (-not (Test-Path -LiteralPath (Join-Path $ServerDir $level) -PathType Container)) {
+    # Another name, or one this can't read: the folder whose world was played last.
+    $played = @(Get-ChildItem -LiteralPath $ServerDir -Directory -Force |
+        ForEach-Object { Get-Item -LiteralPath (Join-Path $_.FullName 'level.dat') -Force -ErrorAction SilentlyContinue } |
+        Sort-Object LastWriteTime -Descending) | Select-Object -First 1
+    if ($played) { $level = $played.Directory.Name }
+}
 $World = Get-FolderPath $level
 $backupSetting = Get-Setting (Join-Path $Tool 'settings.conf') 'BACKUP_DIR'
 if (-not $backupSetting) { $backupSetting = 'cosmiocraft\backups' }
@@ -88,15 +101,21 @@ if (Test-Path -LiteralPath $lock) {
         Stop-Script "An update is at work in $ServerDir (process $holder). Run this again when it has finished."
     }
 }
-if ((Test-FileInUse (Join-Path $World 'session.lock')) -or (Test-FileInUse (Join-Path $ServerDir 'logs\latest.log'))) {
-    Stop-Script 'The server is running. Stop it first (type stop in its window), then run this again.'
+# What still runs here, as the message to stop with; nothing when all is stopped.
+function Get-Running {
+    if ((Test-FileInUse (Join-Path $World 'session.lock')) -or (Test-FileInUse (Join-Path $ServerDir 'logs\latest.log'))) {
+        return 'The server is running. Stop it first (type stop in its window), then run this again.'
+    }
+    if (Test-FileInUse (Join-Path $Tool 'dashboard\dashboard.jar')) {
+        return 'The dashboard is running. Stop it first (close its window), then run this again.'
+    }
 }
-if (Test-FileInUse (Join-Path $Tool 'dashboard\dashboard.jar')) {
-    Stop-Script 'The dashboard is running. Stop it first (close its window), then run this again.'
-}
+$running = Get-Running
+if ($running) { Stop-Script $running }
 
 # The backups: a backup folder inside the server folder as a whole; in a folder outside it, only what the pack put
-# there (this server's update backups and the dashboard's world backups), since such a folder may hold other backups.
+# there (this server's update backups, the dashboard's world backups and its copies of files it replaced), since such a
+# folder may hold other backups.
 $backupPaths = New-Object System.Collections.Generic.List[string]
 foreach ($d in @($Backups, $WorldBackups)) {
     if (-not (Test-Path -LiteralPath $d -PathType Container)) { continue }
@@ -118,6 +137,10 @@ foreach ($d in @($Backups, $WorldBackups)) {
     }
     foreach ($e in @(Get-ChildItem -LiteralPath $d -File -Force -Filter 'world-*.tar.gz*')) {
         if ($e.Name -match '^world-\d.*\.tar\.gz(\..+)?$' -and -not $backupPaths.Contains($e.FullName)) { $backupPaths.Add($e.FullName) }
+    }
+    foreach ($e in @(Get-ChildItem -LiteralPath $d -File -Force -Filter 'server*')) {
+        if ($e.Name -match '^(server\.properties|server-icon\.png)-\d{4}-\d\d-\d\d_\d\d-\d\d-\d\d$' -and
+            -not $backupPaths.Contains($e.FullName)) { $backupPaths.Add($e.FullName) }
     }
 }
 
@@ -184,6 +207,9 @@ if (-not $keepBackups -and @($backupPaths | Where-Object { -not (Test-Inside $_)
 if ($keepWorld) { Write-Note "Keeps the world: $World" }
 if ($keepBackups) { Write-Note "Keeps the backups: $where" }
 if (-not (Read-YesNo 'Uninstall now? Nothing deleted can be brought back.' $false)) { Stop-Script 'Nothing was changed.' }
+# Either may have started while the questions waited for their answers.
+$running = Get-Running
+if ($running) { Stop-Script "$running Nothing was changed." }
 
 # ---------------------------------------------------------------- removing
 

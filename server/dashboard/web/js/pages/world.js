@@ -405,7 +405,8 @@ export async function show(main, ctx) {
           keep.value = String(s.keep);
         }
         save.disabled = !differs();
-        fill(next, values([[W.fields.next, s.every > 0 && s.next ? when(s.next) : null]]));
+        // Scheduled backups are made only while the server runs.
+        fill(next, data.running ? values([[W.fields.next, s.every > 0 && s.next ? when(s.next) : null]]) : null);
       },
     };
   }

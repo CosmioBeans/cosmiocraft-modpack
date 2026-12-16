@@ -13,7 +13,7 @@ import java.util.Set;
 /**
  * What needs looking at, for the logbook's "Needs attention" panel and the count beside the page list. Each item is a
  * map with "kind" (rcon, down, held, new-address, refused, crash, lag, disk, backup-failed, backup-old, update,
- * maintenance) and what the page words it by.
+ * update-ready, maintenance) and what the page words it by.
  *
  * <p>A held item is a login the server mod's hold refused, waiting for an operator: {"kind": "held", "player",
  * "address", "time", "account"}. They come from state.json, while the server runs.

@@ -15,7 +15,6 @@ const num = (n) => new Intl.NumberFormat('es-AR').format(n);
 const list = (items) => new Intl.ListFormat('es-AR', { type: 'conjunction' }).format(items);
 
 export default {
-  languageName: 'Español',
   /** For numbers, dates and lists, by Intl. */
   locale: 'es-AR',
 
@@ -66,7 +65,6 @@ export default {
     hideReport: 'Ocultar informe',
     reasonPlaceholder: 'Motivo (opcional)',
     reason: 'Motivo',
-    serverReply: 'Respuesta del servidor',
     times: (n) => `${num(n)} ${plural(n, { one: 'vez', other: 'veces' })}`,
     attempts: (n) => `${num(n)} ${plural(n, { one: 'intento', other: 'intentos' })}`,
     players: (n) => `${num(n)} ${plural(n, { one: 'jugador', other: 'jugadores' })}`,
@@ -167,10 +165,9 @@ export default {
       'Los servidores de sesión de Mojang no verificaron la cuenta: o no están disponibles, o un jugador offline usa el nombre de una cuenta de Microsoft. En ese caso, se lo puede agregar como jugador offline.',
     addToWhitelist: (name) => `Agregar a ${name} a la lista blanca`,
     offlineWarning: 'Un nombre offline en la lista blanca queda para quien lo registre primero en EasyAuth.',
-    // A name's account type on this server, from the UUID the game's lists hold for it.
     newAddress: (name) => `Intento de conexión como ${name} desde una dirección con la que este nombre nunca entró`,
     unban: 'Desbloquear',
-    // A login the server mod's hold refused: an offline-account name from an address it never used.
+    // A login the server mod's hold refused: an offline-account name from an address it never joined from.
     held: (name) => `Inicio de sesión como ${name} en espera de aprobación`,
     heldDetail: 'La aprobación permite la entrada del nombre desde esta dirección.',
     approve: 'Aprobar',
@@ -362,7 +359,7 @@ export default {
       gameRule: (rule, value, before) => `Regla de juego ${rule} cambiada a ${value} (antes, ${before})`,
       setting: (key, value, before) => `Ajuste ${key} cambiado a ${value} (antes, ${before})`,
     },
-    facts: { state: 'Estado', upSince: 'Activo desde', downSince: 'Detenido desde', nextBackup: 'Próxima copia', restart: 'Reinicio programado' },
+    facts: { state: 'Estado', upSince: 'Activo desde', downSince: 'Detenido desde', nextBackup: 'Próxima copia', restart: 'Reinicio planificado' },
     slots: (count, max) => `${num(count)} de ${num(max)}`,
     restartAt: (when, left) => `${when}, en ${left}`,
   },
@@ -673,7 +670,7 @@ export default {
       aside: 'Apartar la carpeta del mundo anterior',
       properties: 'Escribir la semilla y el nombre del nivel',
       spawn: 'Fijar el punto de aparición',
-      rules: 'Fijar las reglas del juego',
+      rules: 'Fijar las reglas de juego',
       save: 'Guardar el mundo',
       identity: 'Leer el mundo nuevo',
       remove: 'Borrar el mundo de prueba',
@@ -690,7 +687,7 @@ export default {
 
     // A new world.
     newWorldNote: (folder) =>
-      `El servidor se detiene, se hace una copia de seguridad del mundo actual y se conserva, y su carpeta se aparta como ${folder}-before- con la fecha. Después el servidor inicia con el mundo nuevo.`,
+      `El servidor se detiene, y se hace y se conserva una copia de seguridad del mundo actual. Con el mismo nombre de nivel, su carpeta se aparta como ${folder}-before- con la fecha; con otro, la carpeta se queda. Después el servidor inicia con el mundo nuevo.`,
     seedHint: 'La semilla actual, salvo que se cambie. Vacía para una al azar.',
     levelName: 'Nombre del nivel (la carpeta del mundo)',
     keepSpawn: (position) => `Mantener el punto de aparición en ${position}`,
@@ -714,10 +711,10 @@ export default {
       `¿Cancelar la tarea en ${dimension}? Los chunks generados quedan; se descarta el progreso de la tarea.`,
 
     // Game rules.
-    rulesEmpty: 'No hay reglas del juego en level.dat.',
+    rulesEmpty: 'No hay reglas de juego en level.dat.',
     rulesStopped: 'Las reglas de juego se pueden cambiar mientras el servidor funciona.',
     findRule: 'Filtrar las reglas de juego',
-    noRule: (query) => `Ninguna regla de juego contiene «${query}».`,
+    noRule: (query) => `Ninguna regla de juego contiene “${query}”.`,
     modRules: 'Mods',
     ruleSet: (rule, value) => `${rule}: valor cambiado a ${value}.`,
     reset: 'Restablecer',
@@ -827,7 +824,7 @@ export default {
         'player-idle-timeout': 'Tiempo de inactividad antes de la expulsión',
         'hide-online-players': 'Nombres de jugadores ocultos en la lista de servidores',
         difficulty: 'Dificultad',
-        'spawn-protection': 'Protección del punto de aparición, salvo operadores',
+        'spawn-protection': 'Protección del punto de aparición, salvo administradores',
         'allow-nether': 'Nether',
         'enable-command-block': 'Bloques de comandos',
         'view-distance': 'Distancia de visión',
@@ -858,12 +855,13 @@ export default {
       setLater: (name, value) => `${name}: ${value}, desde el próximo inicio.`,
       atOnce: 'Se guarda en server.properties y se usa de inmediato. Las distancias mayores requieren más memoria y procesador.',
       stopped: 'Se guarda en server.properties y se usa desde el próximo inicio: el servidor está detenido.',
+      nextStart: 'Se guarda en server.properties y se usa desde el próximo inicio: CosmioCraft server tools no está en ejecución.',
     },
 
     pack: 'Pack',
     packFacts: { installed: 'Instalado', latest: 'Última versión' },
     upToDate: 'Actualizado.',
-    available: (version, ago) => `Está disponible la versión ${version}${ago ? `, publicada ${ago}` : ''}.`,
+    available: (version) => `Está disponible la versión ${version}.`,
     updateHow: (command) =>
       `Actualizar el servidor con ${command}; después, cada jugador actualiza el pack en la aplicación CosmioCraft.`,
     pending: (version) =>
@@ -970,6 +968,8 @@ export default {
     interrupted: 'Interrumpido.',
     // A world job (a restore, a new world) whose thread was interrupted, as when the dashboard stops.
     'world.interrupted': 'Interrumpido.',
+    'world.failed': (a) => `Error inesperado: ${a.detail}`,
+    'world.notBack': (a) => `${a.detail} El servidor queda detenido: ${a.at} no se pudo devolver a ${a.place}.`,
     'request.origin': 'La solicitud no vino de la página del panel.',
     'request.incomplete': 'La solicitud está incompleta.',
     'request.json': 'La solicitud tiene que estar en JSON.',
@@ -1060,7 +1060,7 @@ export default {
     'world.exists': (a) => `Ya existe una carpeta llamada ${a.name}.`,
     'world.noSpawn': 'No se puede leer el punto de aparición del mundo actual.',
     'world.seed': 'Una semilla tiene hasta 64 caracteres, sin caracteres de control.',
-    'world.rule': (a) => `Regla del juego desconocida: ${a.rule}`,
+    'world.rule': (a) => `Regla de juego desconocida: ${a.rule}`,
     'world.ruleValue': (a) => `No es un valor para ${a.rule}.`,
     'world.noTrial': 'No hay ningún mundo nuevo esperando una respuesta.',
     'world.notTrial': (a) => `La carpeta ${a.name} no es el mundo de prueba, así que se queda.`,
