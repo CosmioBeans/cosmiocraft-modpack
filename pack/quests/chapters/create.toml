@@ -27,7 +27,7 @@ give = ["create:shaft*16", "create:cogwheel*8"]
 key = "goggles"
 title = "Engineer's goggles"
 needs = "andesite_alloy"
-text = "The wrench rotates blocks; the goggles show speed and stress."
+text = "The wrench rotates blocks; the goggles show speed and stress. This quest wants both."
 advancement = "create:wrench_goggles"
 give = "create:andesite_alloy*16"
 
@@ -43,6 +43,7 @@ give = "create:white_sail*8"
 key = "andesite_casing"
 title = "Andesite casing"
 needs = "water_wheel"
+text = "Andesite alloy, used on a stripped log."
 advancement = "create:andesite_casing"
 give = ["create:andesite_alloy*16", "minecraft:dried_kelp*12"]
 
@@ -74,6 +75,7 @@ give = ["minecraft:lava_bucket*1", "create:fluid_tank*4"]
 key = "fan_processing"
 title = "Bulk processing"
 needs = "fan"
+text = "An encased fan that blows through water, fire, soul fire or lava washes, smokes, haunts or smelts items in its stream."
 advancement = "create:fan_processing"
 give = ["minecraft:powder_snow_bucket*1", "minecraft:iron_bars*8"]
 
@@ -81,6 +83,7 @@ give = ["minecraft:powder_snow_bucket*1", "minecraft:iron_bars*8"]
 key = "belt"
 title = "Conveyor belt"
 needs = "andesite_casing"
+text = "Two shafts, connected with a mechanical belt."
 advancement = "create:belt"
 give = ["create:andesite_alloy*8", "minecraft:dried_kelp*8"]
 
@@ -88,6 +91,7 @@ give = ["create:andesite_alloy*8", "minecraft:dried_kelp*8"]
 key = "funnel"
 title = "Funnels"
 needs = "belt"
+text = "A funnel on a container, moving items in or out."
 advancement = "create:funnel"
 give = "create:chute*4"
 
@@ -135,6 +139,7 @@ give = ["minecraft:stripped_oak_log*8", "minecraft:copper_block*1"]
 key = "brass_casing"
 title = "Brass casing"
 needs = "brass"
+text = "A brass ingot, used on a stripped log."
 advancement = "create:brass_casing"
 give = ["create:cogwheel*10", "create:large_cogwheel*10"]
 
@@ -158,6 +163,7 @@ give = ["create:brass_hand*2", "create:electron_tube*2"]
 key = "arm"
 title = "Mechanical arm"
 needs = "precision"
+text = "A mechanical arm that moves its first item."
 advancement = "create:mechanical_arm"
 give = "minecraft:bowl*16"
 
@@ -165,6 +171,7 @@ give = "minecraft:bowl*16"
 key = "crafter"
 title = "Mechanical crafters"
 needs = "precision"
+text = "Mechanical crafters, placed and powered."
 advancement = "create:mechanical_crafter"
 give = ["create:electron_tube*4", "create:brass_casing*4"]
 
@@ -189,6 +196,7 @@ xp_levels = 10
 key = "pump"
 title = "Pumped"
 needs = "andesite_casing"
+text = "A mechanical pump, placed and powered."
 advancement = "create:mechanical_pump_0"
 give = ["create:copper_casing*2", "create:fluid_pipe*16"]
 
@@ -213,6 +221,7 @@ key = "diving"
 title = "Diving suit"
 needs = "brass"
 optional = true
+text = "A dive with a copper diving helmet and a copper backtank on."
 advancement = "create:diving_suit"
 give = "create:copper_sheet*8"
 
@@ -221,6 +230,7 @@ key = "potato_cannon"
 title = "Potato cannon"
 needs = "precision"
 optional = true
+text = "An enemy, defeated with a potato cannon."
 advancement = "create:potato_cannon"
 give = "minecraft:potato*8"
 
@@ -229,6 +239,7 @@ key = "extendo_grip"
 title = "Extendo grip"
 needs = "precision"
 optional = true
+text = "An extendo grip in hand reaches blocks and mobs farther away."
 advancement = "create:extendo_grip"
 give = "create:builders_tea*4"
 
@@ -236,6 +247,7 @@ give = "create:builders_tea*4"
 key = "track"
 title = "Train tracks"
 needs = "brass_casing"
+text = "Train tracks, the start of a railway."
 advancement = "create:track_0"
 give = ["create:railway_casing*4", "minecraft:compass*1"]
 
@@ -255,6 +267,7 @@ loot_title = "Large supply bag"
 key = "signals"
 title = "Signals"
 needs = "train"
+text = "A train signal, placed on a track."
 advancement = "create:track_signal"
 give = "create:track*16"
 
@@ -262,7 +275,7 @@ give = "create:track*16"
 key = "long_travel"
 title = "Long distance"
 needs = "train"
-text = "A long trip by train."
+text = "A train ride that ends more than 5,000 blocks from where it began."
 advancement = "create:long_travel"
 xp_levels = 10
 
@@ -287,6 +300,7 @@ give = ["create:item_vault*2", "minecraft:slime_ball*2"]
 key = "frogport"
 title = "Package frogport"
 needs = "packager"
+text = "A frogport that catches a package from a chain conveyor."
 advancement = "create:frogport"
 give = ["create:transmitter*2", "create:item_vault*2"]
 
@@ -294,7 +308,7 @@ give = ["create:transmitter*2", "create:item_vault*2"]
 key = "stock_ticker"
 title = "Stock ticker"
 needs = "frogport"
-text = "Shows every linked storage at once, and orders from it."
+text = "Shows every linked storage at once, and orders from it. Orders need a mob seated at the ticker; this quest wants one sent."
 advancement = "create:stock_ticker"
 xp_levels = 10
 
@@ -437,6 +451,7 @@ needs = ["six_way_gearbox", "precision"]
 text = [
   "Stores rotation for later. Without a redstone signal it charges from the rotation at its front; with one, it gives stress capacity back at a fixed speed.",
   "A broken battery keeps its charge. A precision mechanism, brass casing, iron sheets and redstone make 8.",
+  "This quest wants one fully charged.",
 ]
 advancement = "create_connected:kinetic_battery"
 give = "create:large_cogwheel*4"

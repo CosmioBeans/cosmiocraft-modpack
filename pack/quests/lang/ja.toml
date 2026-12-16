@@ -192,7 +192,6 @@ subtitle = "作物、動物、Farmer's Delightの料理"
 
 [quest.farming_food.seeds]
 title = "種だらけの場所"
-text = "何かの種を植える。先に水のそばの土をクワで耕しておく。"
 
 [quest.farming_food.bread]
 title = "毎日のパン"
@@ -203,7 +202,6 @@ text = "2匹の動物に好物を与えて繁殖させる。"
 
 [quest.farming_food.fish]
 title = "生臭い仕事"
-text = "釣竿で魚を釣る。"
 
 [quest.farming_food.honey]
 title = "秘蜜の晩餐会"
@@ -1011,7 +1009,6 @@ title = "とってもいい子だ"
 
 [quest.dogs.charm]
 title = "あぁ、びっくりした"
-text = "犬のお守りで犬を呼び出す。"
 
 [quest.dogs.fetch]
 title = "取ってこい"
@@ -1276,7 +1273,6 @@ text = "Dungeons and Tavernsは人里離れた場所に酒場を建てる。酒�
 
 [quest.structures.tavern_quest]
 title = "店のおごり"
-text = "酒場の製図家と取引して、クエストの地図を手に入れる。"
 loot_title = "酒場の主人からのお礼"
 
 [quest.structures.outpost]
@@ -1302,7 +1298,6 @@ text = "YUNG's Better Desert Temples：パズル、罠、そしてファラオ�
 
 [quest.structures.desert_temple_clear]
 title = "墓荒らし"
-text = "ピラミッドを攻略する。"
 loot_title = "ファラオの黄金"
 
 [quest.structures.jungle_temple]
@@ -1500,7 +1495,6 @@ title = "瓶の中の嵐"
 
 [quest.dungeons.miner_outpost]
 title = "鉱夫の前哨基地"
-text = "荒野の鉱夫の前哨基地を奪還する。"
 
 [quest.dungeons.all_minibosses]
 title = "ボスハンター"
@@ -1550,7 +1544,6 @@ text = "シカは森で角を落とす。"
 
 [quest.wildlife.bear_honey]
 title = "甘いもの好き"
-text = "ヒグマにハニカムを与える。ヒグマがいつもこんなに友好的とは限らない。"
 
 [quest.wildlife.hippo]
 title = "腹ぺこカバ"
@@ -1575,7 +1568,6 @@ title = "黄色の染料"
 
 [quest.wildlife.beehive]
 title = "色とりどりの巣箱"
-text = "Friends & Foesはあらゆる木材の養蜂箱を追加する。"
 
 [quest.wildlife.copper_golem]
 title = "コッパーゴーレム"
@@ -1617,7 +1609,6 @@ text = "スニッファーの卵は暖かい海の海底遺跡で見つかる。
 
 [quest.wildlife.allay]
 title = "頼れるともだち"
-text = "ピリジャーの前哨基地か森の洋館からアレイを助け出し、アイテムを渡す。"
 
 [quest.wildlife.breed_all]
 title = "2匹ずつ"
@@ -1697,7 +1688,6 @@ loot_title = "砦の遺跡の財宝"
 
 [quest.nether.anchor]
 title = "人に九生なし"
-text = "リスポーンアンカーをグロウストーンでチャージし、ネザーでリスポーンできるようにする。"
 
 [quest.nether.keep]
 title = "ネザーの城砦"
@@ -2509,7 +2499,6 @@ text = "水車は流れる水の中で回る。最初の回転源になる。"
 
 [quest.create.goggles]
 title = "エンジニアのゴーグル"
-text = "レンチはブロックを回転させ、ゴーグルは回転速度と応力を表示する。"
 
 [quest.create.shifting_gears]
 title = "ギアシフト"
@@ -2617,7 +2606,6 @@ title = "信号機"
 
 [quest.create.long_travel]
 title = "長距離移動"
-text = "列車で遠くまで旅する。"
 
 [quest.create.display]
 title = "ディスプレイリンク"
@@ -2632,7 +2620,6 @@ title = "小包配送ガエル"
 
 [quest.create.stock_ticker]
 title = "ストックティッカー"
-text = "リンクしたすべての保管場所の中身を一度に確認し、注文できる。"
 
 [quest.create.rolling_mill]
 title = "圧延機"
@@ -2712,10 +2699,6 @@ text = [
 
 [quest.create.kinetic_battery]
 title = "キネティックバッテリー"
-text = [
-  "回転を蓄えて後で使える。レッドストーン信号がないときは前面の回転で充電し、信号があるときは一定の速度で許容応力を供給する。",
-  "壊しても充電は保たれる。精密機構、真鍮ケーシング、鉄の板、レッドストーンで8個作れる。",
-]
 
 [quest.create.pulse_generator]
 title = "シーケンスパルスジェネレーター"
@@ -2806,7 +2789,6 @@ text = "投げて使うツルハシ。壊したものを持って戻ってくる
 
 [quest.quark.flamerang]
 title = "フラメラン"
-text = "ネザー版で、ネザライトで作る。"
 
 [quest.quark.seed_pouch]
 title = "種入れ"
@@ -2830,7 +2812,6 @@ text = "Quarkのバックパック。襲撃で手に入るラヴェジャーの�
 
 [quest.quark.matrix]
 title = "マトリックスエンチャント"
-text = "Quarkのエンチャントテーブル。アイテムを入れて、付けるエンチャントを選んだり狙ったりできる。"
 
 [quest.quark.ancient_tome]
 title = "古代の書物"
@@ -2842,7 +2823,6 @@ text = "鍛冶台で鍛冶型（ルーンエッチング）と染料を使うと
 
 [quest.quark.shiba]
 title = "柴犬"
-text = "柴犬は山に住んでいる。飼いならした柴犬は矢を拾ってきてくれる。"
 
 [quest.quark.foxhound]
 title = "フォックスハウンド"
@@ -2945,7 +2925,6 @@ text = "数種類の矢をまとめて入れられる。Alt+Qを長押しする�
 
 [quest.supplementaries.cannon]
 title = "発射"
-text = "大砲は砲弾を撃ち出す。装填すれば、ほかのものもほとんど何でも撃てる。"
 
 [quest.supplementaries.wrench]
 title = "レンチ"
@@ -3005,7 +2984,6 @@ title = "千鋼の斧"
 
 [quest.mowzies_mobs.grove]
 title = "ウムヴーサナの木立"
-text = "仮面をかぶったウムヴーサナは、サバンナの木立に住んでいる。こっそり忍び込む。"
 
 [quest.mowzies_mobs.raptor]
 title = "ウムヴーサナ・ラプター"
@@ -3094,7 +3072,6 @@ title = "燃え盛る霊魂"
 
 [quest.cataclysm.ignis]
 title = "イグニス"
-text = "炎をまとった騎士。イグニスはイグニチウムをドロップする。"
 loot_title = "宝の袋"
 
 [quest.cataclysm.ignitium]
@@ -3542,10 +3519,6 @@ subtitle = "もう一度倒して、さらに戦利品を"
 
 [quest.boss_rematches.hall]
 title = "王者の殿堂"
-text = [
-  "ここにいるボスはどれも再戦できる。それぞれの戦いは、そのボスのチャプターで一度倒すと解放され、報酬を受け取ってから1日か2日でリセットされる。",
-  "ドラゴンは、出口ポータルにエンドクリスタルを4つ置くと復活する。Cataclysmのボスの多くは、祭壇で再び召喚できる。",
-]
 check = "再戦の準備完了"
 
 [quest.boss_rematches.dragon]
@@ -3725,11 +3698,9 @@ text = "Cataclysmのボスは、それぞれ自分のテーマ曲をドロップ
 
 [quest.collections.discs_quark]
 title = "環境音"
-text = "Quarkのアンビエンスレコード。これも、スケルトンに撃たれて倒れたクリーパーが落とすことがある。"
 
 [quest.collections.discs_misc]
 title = "その他いろいろ"
-text = "Naturalist、Friends & Foes、Mowzie's Mobs、Supplementariesのレコードを1枚ずつ。"
 
 [quest.collections.artifacts_movement]
 title = "アーティファクト：移動"

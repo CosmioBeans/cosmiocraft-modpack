@@ -191,7 +191,6 @@ subtitle = "작물, 동물, Farmer's Delight 요리"
 
 [quest.farming_food.seeds]
 title = "씨앗이 자라나는 곳"
-text = "아무 씨앗이나 심는다. 먼저 물 옆의 흙을 괭이로 간다."
 
 [quest.farming_food.bread]
 title = "일용할 빵"
@@ -202,7 +201,6 @@ text = "좋아하는 먹이로 동물 두 마리를 번식시킨다."
 
 [quest.farming_food.fish]
 title = "강태공이 세월을 낚듯"
-text = "낚싯대로 물고기를 낚는다."
 
 [quest.farming_food.honey]
 title = "벌집을 내 집처럼"
@@ -1010,7 +1008,6 @@ title = "아주 착한 강아지"
 
 [quest.dogs.charm]
 title = "깜짝이야"
-text = "멍멍 부적으로 개를 소환한다."
 
 [quest.dogs.fetch]
 title = "물어 오기"
@@ -1275,7 +1272,6 @@ text = "Dungeons and Taverns는 야생 곳곳에 선술집을 짓는다. 선술�
 
 [quest.structures.tavern_quest]
 title = "서비스 한 잔"
-text = "선술집의 지도 제작자와 거래해 퀘스트 지도를 얻는다."
 loot_title = "선술집 주인의 감사 인사"
 
 [quest.structures.outpost]
@@ -1301,7 +1297,6 @@ text = "YUNG's Better Desert Temples: 퍼즐, 함정, 파라오의 무덤."
 
 [quest.structures.desert_temple_clear]
 title = "툼 레이더"
-text = "사원을 공략한다."
 loot_title = "파라오의 황금"
 
 [quest.structures.jungle_temple]
@@ -1499,7 +1494,6 @@ title = "병 속의 폭풍"
 
 [quest.dungeons.miner_outpost]
 title = "광부 전초기지"
-text = "악지의 광부 전초기지를 되찾는다."
 
 [quest.dungeons.all_minibosses]
 title = "보스 사냥꾼"
@@ -1549,7 +1543,6 @@ text = "사슴은 숲에서 뿔을 떨군다."
 
 [quest.wildlife.bear_honey]
 title = "단것 사랑"
-text = "그리즐리 곰에게 벌집 조각을 먹인다. 곰이 늘 이렇게 순한 것은 아니다."
 
 [quest.wildlife.hippo]
 title = "배고픈 Hippo"
@@ -1574,7 +1567,6 @@ title = "노란색 염료"
 
 [quest.wildlife.beehive]
 title = "가지각색 벌통"
-text = "Friends & Foes는 나무 종류마다 벌통을 추가한다."
 
 [quest.wildlife.copper_golem]
 title = "구리 골렘"
@@ -1616,7 +1608,6 @@ text = "스니퍼 알은 따뜻한 바다의 해저 유적에서 나온다."
 
 [quest.wildlife.allay]
 title = "든든한 친구"
-text = "약탈자 전초기지나 삼림 대저택에서 알레이를 풀어 주고 아이템을 쥐여 준다."
 
 [quest.wildlife.breed_all]
 title = "둘씩 짝지어"
@@ -1696,7 +1687,6 @@ loot_title = "보루의 보물"
 
 [quest.nether.anchor]
 title = "목숨 충전"
-text = "발광석으로 리스폰 정박기를 충전하면 네더에서 리스폰할 수 있다."
 
 [quest.nether.keep]
 title = "네더 아성"
@@ -2508,7 +2498,6 @@ text = "물레바퀴는 흐르는 물속에서 돈다. 첫 회전력 공급원�
 
 [quest.create.goggles]
 title = "엔지니어의 고글"
-text = "렌치는 블록을 회전시키고, 고글은 속도와 피로도를 보여 준다."
 
 [quest.create.shifting_gears]
 title = "기어 변속"
@@ -2616,7 +2605,6 @@ title = "신호기"
 
 [quest.create.long_travel]
 title = "장거리 여행"
-text = "기차로 먼 거리를 이동한다."
 
 [quest.create.display]
 title = "디스플레이 링크"
@@ -2631,7 +2619,6 @@ title = "개구리포트"
 
 [quest.create.stock_ticker]
 title = "재고 확인기"
-text = "연결된 모든 저장소의 재고를 한 번에 보고 주문한다."
 
 [quest.create.rolling_mill]
 title = "압연기"
@@ -2711,10 +2698,6 @@ text = [
 
 [quest.create.kinetic_battery]
 title = "키네틱 배터리"
-text = [
-  "회전력을 저장해 두었다가 나중에 쓴다. 레드스톤 신호가 없으면 앞면으로 들어오는 회전력으로 충전하고, 신호가 있으면 일정한 속도로 피로도 용량을 되돌려준다.",
-  "부순 배터리도 충전량을 그대로 유지한다. 정밀 기계장치, 황동 케이스, 철 판, 레드스톤으로 8개를 만든다.",
-]
 
 [quest.create.pulse_generator]
 title = "순서 지정형 펄스 생성기"
@@ -2805,7 +2788,6 @@ text = "던지는 곡괭이다. 부순 것을 가지고 되돌아온다."
 
 [quest.quark.flamerang]
 title = "불꽃메랑"
-text = "네더라이트로 만드는 네더 버전이다."
 
 [quest.quark.seed_pouch]
 title = "씨앗 주머니"
@@ -2829,7 +2811,6 @@ text = "Quark의 배낭으로, 습격에서 얻는 파괴수 가죽으로 만든
 
 [quest.quark.matrix]
 title = "매트릭스 마법 부여"
-text = "Quark의 마법 부여대: 아이템을 넣어 부여할 마법을 고르고 원하는 쪽으로 이끈다."
 
 [quest.quark.ancient_tome]
 title = "고대 서적"
@@ -2841,7 +2822,6 @@ text = "대장장이 작업대에서 Runic Etching 대장장이 형판과 염료
 
 [quest.quark.shiba]
 title = "시바"
-text = "시바는 산에 산다. 길들인 시바는 화살을 물어 온다."
 
 [quest.quark.foxhound]
 title = "폭스하운드"
@@ -2944,7 +2924,6 @@ text = "여러 종류의 화살을 담는다. Alt+Q를 누르고 있으면 쏠 �
 
 [quest.supplementaries.cannon]
 title = "발사"
-text = "대포는 대포알을 쏘며, 장전한 것이라면 거의 무엇이든 쏠 수 있다."
 
 [quest.supplementaries.wrench]
 title = "렌치"
@@ -3004,7 +2983,6 @@ title = "천의 대도끼"
 
 [quest.mowzies_mobs.grove]
 title = "움부타나 마을"
-text = "가면을 쓴 움부타나는 사바나의 마을에 산다. 웅크린 채 몰래 숨어든다."
 
 [quest.mowzies_mobs.raptor]
 title = "움부타나 맹금"
@@ -3093,7 +3071,6 @@ title = "이그나이티드 레버넌트"
 
 [quest.cataclysm.ignis]
 title = "이그니스"
-text = "불타는 기사다. 이그니스는 이그니티움을 떨어뜨린다."
 loot_title = "보물 가방"
 
 [quest.cataclysm.ignitium]
@@ -3541,10 +3518,6 @@ subtitle = "다시 쓰러뜨리고 전리품을 더 얻는다"
 
 [quest.boss_rematches.hall]
 title = "챔피언의 전당"
-text = [
-  "이곳의 보스는 모두 다시 싸울 수 있다. 각 전투는 해당 챕터에서 그 보스를 한 번 쓰러뜨린 뒤에 열리며, 보상을 수령하고 하루나 이틀이 지나면 초기화된다.",
-  "출구 차원문 위에 엔드 수정 네 개를 놓으면 드래곤이 다시 나타난다. Cataclysm 보스는 대부분 각자의 제단에서 다시 소환할 수 있다.",
-]
 check = "재대결 준비 완료"
 
 [quest.boss_rematches.dragon]
@@ -3724,11 +3697,9 @@ text = "Cataclysm의 보스는 저마다 자기 테마곡 음반을 떨어뜨린
 
 [quest.collections.discs_quark]
 title = "환경음"
-text = "Quark의 환경음 음반도 스켈레톤이 쏜 화살에 크리퍼가 죽으면 나올 수 있다."
 
 [quest.collections.discs_misc]
 title = "이것저것"
-text = "Naturalist, Friends & Foes, Mowzie's Mobs, Supplementaries의 음반을 하나씩 모은다."
 
 [quest.collections.artifacts_movement]
 title = "아티팩트: 이동"

@@ -43,7 +43,7 @@ give = "minecraft:golden_helmet"
 key = "flamerang"
 title = "Flamarang"
 needs = ["pickarang", "nether:enter"]
-text = "The Nether version, made with netherite."
+text = "The Nether version, made with netherite. It has to come back on fire, after a flight through fire or lava, and bring an item along."
 advancement = "quark:content/retreive_flamerang"
 give = "quark:blaze_lantern*2"
 
@@ -92,8 +92,8 @@ give = "minecraft:torch*16"
 key = "matrix"
 title = "Matrix enchanting"
 needs = "stone_age:enchant"
-text = "Quark's enchanting table: items put in it pick and steer the enchantments."
-item = "quark:matrix_enchanter"
+text = "An enchanting table becomes Quark's matrix enchanting table once it is placed or opened. Items put in it pick and steer the enchantments."
+advancement = "cosmiocraft:tools/matrix_table"
 give = "minecraft:lapis_lazuli*8"
 
 [[quest]]
@@ -117,7 +117,7 @@ give = "minecraft:lapis_lazuli*8"
 key = "shiba"
 title = "Shiba"
 needs = "welcome:welcome"
-text = "Shibas live in the mountains. A tamed shiba fetches arrows back."
+text = "Shibas live in the mountains. While its owner holds a torch, a tamed shiba points at dark spots nearby; this quest wants one of them lit. A shiba also fetches arrows back."
 advancement = "quark:content/shiba_help"
 give = "minecraft:arrow*16"
 
@@ -133,6 +133,7 @@ give = "minecraft:cooked_porkchop*8"
 key = "crab"
 title = "Crab in a bucket"
 needs = "welcome:welcome"
+text = "A crab from the beach, caught in a water bucket."
 advancement = "quark:content/crab_in_a_bucket"
 give = "quark:cooked_crab_leg*4"
 
@@ -205,7 +206,8 @@ give = "minecraft:iron_ingot*4"
 [[quest]]
 key = "rainbow"
 title = "Dressed in every color"
-needs = "welcome:welcome"
+needs = "runes"
 optional = true
+text = "A full set of enchanted armor, worn with the rainbow rune on all four pieces. A runic etching smithing template and blaze powder add it at a smithing table."
 advancement = "quark:content/wear_full_rainbow"
 give = ["minecraft:yellow_dye*4", "minecraft:cyan_dye*4"]

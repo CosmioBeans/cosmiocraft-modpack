@@ -20,6 +20,7 @@ title = "Hajimemashite, buddy"
 needs = "treat"
 text = "A training treat, given to a tamed wolf."
 advancement = "doggytalents:dtn_core/train_dog"
+give = "doggytalents:doggy_charm"
 xp = 100
 
 [[quest]]
@@ -65,7 +66,7 @@ xp_levels = 10
 key = "charm"
 title = "Ah, what a fright"
 needs = "train"
-text = "A dog, summoned with a doggy charm."
+text = "A dog, summoned with the doggy charm that comes with the training quest."
 advancement = "doggytalents:dtn_core/summon_dog"
 give = "doggytalents:training_treat*3"
 

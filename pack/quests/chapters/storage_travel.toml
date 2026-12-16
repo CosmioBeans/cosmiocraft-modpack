@@ -197,6 +197,7 @@ key = "boat_goat"
 title = "Whatever floats a goat"
 needs = "saddle"
 optional = true
+text = "A boat ride with a goat on board."
 advancement = "minecraft:husbandry/ride_a_boat_with_a_goat"
 give = "minecraft:oak_chest_boat"
 

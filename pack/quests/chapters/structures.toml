@@ -11,7 +11,7 @@ text = [
   "Right-clicking an Explorer's Compass opens a list of structures to pick from, and the needle points the way.",
   "Every structure in this book can be found with it.",
 ]
-advancement = "explorerscompass:explorers_compass"
+item = "explorerscompass:explorerscompass"
 give = ["minecraft:cooked_porkchop*8", "minecraft:arrow*16"]
 
 [[quest]]
@@ -51,7 +51,7 @@ give = "minecraft:emerald*4"
 key = "tavern_quest"
 title = "On the house"
 needs = "tavern"
-text = "A trade with the tavern's cartographer, for a quest map."
+text = "A trade with the tavern's cartographer. After the first one, quest maps join its offers."
 advancement = "nova_structures:adventure/tavern_quest"
 loot = "minecraft:chests/village/village_weaponsmith"
 loot_title = "The barkeep's thanks"
@@ -103,7 +103,7 @@ give = ["minecraft:torch*16", "minecraft:cooked_mutton*8"]
 key = "desert_temple_clear"
 title = "Tomb raider"
 needs = "desert_temple"
-text = "The temple, cleared."
+text = "The temple, cleared: its pharaoh, defeated."
 advancement = "betterdeserttemples:temple_clear"
 loot = "minecraft:chests/desert_pyramid"
 loot_title = "Pharaoh's gold"
@@ -278,6 +278,7 @@ give = "minecraft:torch*16"
 key = "loot_25"
 title = "Treasure hunter"
 needs = "own_loot"
+text = "Twenty-five containers of loot, opened."
 advancement = "lootr:25loot"
 loot = "cosmiocraft:chests/quest_bag_common"
 loot_title = "Small supply bag"

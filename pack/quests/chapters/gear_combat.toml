@@ -59,7 +59,7 @@ text = [
   "Unique weapons (gold names) hide in dungeon and structure chests, each with its own ability.",
   "G uses a weapon's ability. The Collections chapter tracks every one found.",
 ]
-advancement = "simplyswords:simplyswords"
+advancement = "cosmiocraft:tools/unique_weapon"
 loot = "minecraft:chests/simple_dungeon"
 loot_title = "A dungeon chest's worth"
 
@@ -67,6 +67,7 @@ loot_title = "A dungeon chest's worth"
 key = "bow"
 title = "Taking aim"
 needs = "stone_age:wood"
+text = "Anything, hit with an arrow."
 advancement = "minecraft:adventure/shoot_arrow"
 give = ["minecraft:string*4", "minecraft:tripwire_hook"]
 
@@ -74,6 +75,7 @@ give = ["minecraft:string*4", "minecraft:tripwire_hook"]
 key = "crossbow"
 title = "Ol' Betsy"
 needs = "bow"
+text = "A crossbow, fired."
 advancement = "minecraft:adventure/ol_betsy"
 give = "minecraft:arrow*16"
 

@@ -55,6 +55,7 @@ give = "minecraft:glass_bottle*16"
 key = "honey_bucket"
 title = "A bucket of honey"
 needs = "enter"
+text = "A bucket, filled with the honey that flows in the Bumblezone."
 advancement = "the_bumblezone:honey_bucket/obtain_honey_bucket"
 give = ["the_bumblezone:pollen_puff*4", "minecraft:bucket*2"]
 

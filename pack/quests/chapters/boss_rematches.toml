@@ -10,7 +10,7 @@ needs = "welcome:welcome"
 shape = "gear"
 text = [
   "Every boss here can be fought again. Each fight unlocks once the boss is beaten in its own chapter, and resets a day or two after the reward is claimed.",
-  "The dragon comes back with four end crystals on the exit portal. Most Cataclysm bosses can be summoned again at their altar.",
+  "The dragon comes back with four end crystals on the exit portal. Cataclysm bosses come back where they were beaten: at their altar or tombstone, or at the block they leave behind, which takes the matching eye.",
 ]
 check = "Bring them on"
 reward = false

@@ -12,7 +12,7 @@ text = [
   "Right-clicking a Nature's Compass opens a list of biomes to pick from. The needle then points to the nearest one.",
   "Every quest in this chapter is easier with it.",
 ]
-advancement = "naturescompass:natures_compass"
+item = "naturescompass:naturescompass"
 give = ["minecraft:spyglass", "minecraft:cooked_chicken*8"]
 
 [[quest]]

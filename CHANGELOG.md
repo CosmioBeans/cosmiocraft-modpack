@@ -12,6 +12,19 @@ updated mod versions.
 - The quest about Quark's variant picker (R) and its key on **Controls** say how to get full blocks again. A picked
   variant, such as stairs, stays for every block; a quick tap of R goes back to the full block.
 - The notes of the keys on **Controls** start with a capital letter, in every language that has them.
+- **Quests that could not be finished** can be now:
+  - "Matrix enchanting", which "Ancient tomes" and "Color runes" wait for, asks for Quark's enchanting table to be
+    opened. It asked for an item the game never gives.
+  - "A weapon with a name" counts any of Simply Swords' unique weapons. It wanted a runic tablet.
+  - "Hajimemashite, buddy" also gives the doggy charm that "Ah, what a fright" needs. Nothing else in the game does.
+- The quests for Nature's Compass and the Explorer's Compass ask for those two compasses. A plain compass was enough.
+- Every quest that follows an advancement says what it asks for. 86 of them showed only its name, and 23 others left
+  out a condition or had it wrong, such as how a visit to the Umvuthana grove counts.
+- Seven quests open at the right point: the Valkyrie lance after the bronze dungeon, the clawdian after the Acropolis,
+  the ender golem after the ruined citadel, the Spider Queen after the toxic lair, Lord Pumpkinhead after the
+  transmuting elixir, the rainbow armor after the color runes, and the sniffer egg from the start.
+- The cartographers of Dungeons and Taverns' taverns offer their quest maps after the first trade, and When Dungeons
+  Arise's fishing hut and Thornborn Towers have their advancements again.
 
 ### For servers
 

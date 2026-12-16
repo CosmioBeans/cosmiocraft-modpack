@@ -72,6 +72,7 @@ give = "minecraft:writable_book"
 key = "globe"
 title = "Around the world"
 needs = "way_sign"
+text = "A globe, spun with click after click until it can't go any faster. Shipwreck treasure can hold one."
 advancement = "supplementaries:adventure/globe"
 give = "minecraft:compass"
 
@@ -96,6 +97,7 @@ key = "angry_birds"
 title = "Angry birds"
 needs = "slingshot"
 optional = true
+text = "A slingshot, fired with a parrot on the shoulder."
 advancement = "supplementaries:husbandry/angry_birds"
 give = "minecraft:egg*16"
 
@@ -118,7 +120,7 @@ give = ["minecraft:arrow*16", "minecraft:spectral_arrow*8"]
 key = "cannon"
 title = "Fire"
 needs = "bomb"
-text = "A cannon fires cannonballs, or almost anything else loaded into it."
+text = "A cannon fires cannonballs, or almost anything else loaded into it. This quest wants a player shot out of one."
 advancement = "supplementaries:adventure/cannon"
 give = "minecraft:gunpowder*8"
 
@@ -134,6 +136,7 @@ give = "minecraft:redstone*4"
 key = "turn_table"
 title = "Turn table"
 needs = "wrench"
+text = "A ride on a turn table that faces up and has a redstone signal."
 advancement = "supplementaries:husbandry/turn_table"
 give = "supplementaries:sconce*4"
 
@@ -150,6 +153,7 @@ key = "goblet"
 title = "Goblet"
 needs = "nether:enter"
 optional = true
+text = "A drink from a filled goblet."
 advancement = "supplementaries:nether/goblet"
 give = "minecraft:honey_bottle*4"
 

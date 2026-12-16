@@ -191,7 +191,6 @@ subtitle = "作物、动物和 Farmer's Delight 烹饪"
 
 [quest.farming_food.seeds]
 title = "开荒垦地"
-text = "种下任意一种种子。先用锄把水边的泥土耕好。"
 
 [quest.farming_food.bread]
 title = "每日面包"
@@ -202,7 +201,6 @@ text = "用两只动物爱吃的食物让它们繁殖。"
 
 [quest.farming_food.fish]
 title = "腥味十足的生意"
-text = "用钓鱼竿钓上一条鱼。"
 
 [quest.farming_food.honey]
 title = "与蜂共舞"
@@ -1010,7 +1008,6 @@ title = "超级好狗狗"
 
 [quest.dogs.charm]
 title = "吓了一跳"
-text = "用狗狗护符召唤狗。"
 
 [quest.dogs.fetch]
 title = "叼回来"
@@ -1275,7 +1272,6 @@ text = "Dungeons and Taverns 会在野外建起酒馆。酒馆老板手头有活
 
 [quest.structures.tavern_quest]
 title = "本店做东"
-text = "与酒馆的制图师交易，获得一张任务地图。"
 loot_title = "酒馆老板的谢礼"
 
 [quest.structures.outpost]
@@ -1301,7 +1297,6 @@ text = "YUNG's Better Desert Temples：谜题、陷阱，还有一座法老的�
 
 [quest.structures.desert_temple_clear]
 title = "盗墓者"
-text = "肃清神殿。"
 loot_title = "法老的黄金"
 
 [quest.structures.jungle_temple]
@@ -1499,7 +1494,6 @@ title = "瓶中风暴"
 
 [quest.dungeons.miner_outpost]
 title = "矿工前哨站"
-text = "夺回恶地的矿工前哨站。"
 
 [quest.dungeons.all_minibosses]
 title = "Boss 猎人"
@@ -1549,7 +1543,6 @@ text = "鹿会在森林里脱落鹿角。"
 
 [quest.wildlife.bear_honey]
 title = "爱吃甜食"
-text = "给灰熊喂一块蜜脾。灰熊可不总是这么友善。"
 
 [quest.wildlife.hippo]
 title = "饥饿的河马"
@@ -1574,7 +1567,6 @@ title = "黄色染料"
 
 [quest.wildlife.beehive]
 title = "蜂箱百态"
-text = "Friends & Foes 为每种木材都加入了蜂箱。"
 
 [quest.wildlife.copper_golem]
 title = "铜傀儡"
@@ -1616,7 +1608,6 @@ text = "嗅探兽蛋来自温水海底废墟。"
 
 [quest.wildlife.allay]
 title = "找到一个好朋友"
-text = "从掠夺者前哨站或林地府邸中解救一只悦灵，并给它一件物品。"
 
 [quest.wildlife.breed_all]
 title = "成双成对"
@@ -1696,7 +1687,6 @@ loot_title = "堡垒宝藏"
 
 [quest.nether.anchor]
 title = "锚没有九条命"
-text = "用荧石为重生锚充能，就能在下界重生。"
 
 [quest.nether.keep]
 title = "下界主堡"
@@ -2508,7 +2498,6 @@ text = "水车在流动的水中转动。这是最早的旋转动力源。"
 
 [quest.create.goggles]
 title = "工程师护目镜"
-text = "扳手可以旋转方块；护目镜可以显示转速和应力。"
 
 [quest.create.shifting_gears]
 title = "换挡，加速，起飞"
@@ -2616,7 +2605,6 @@ title = "列车信号"
 
 [quest.create.long_travel]
 title = "长途旅行"
-text = "乘列车远行。"
 
 [quest.create.display]
 title = "显示链接器"
@@ -2631,7 +2619,6 @@ title = "货物蛙港"
 
 [quest.create.stock_ticker]
 title = "仓储发报机"
-text = "一次查看所有已连接的存储，并从中下单。"
 
 [quest.create.rolling_mill]
 title = "轧机"
@@ -2711,10 +2698,6 @@ text = [
 
 [quest.create.kinetic_battery]
 title = "动力电池"
-text = [
-  "储存旋转动力留待以后使用。没有红石信号时，它从正面的旋转动力充能；有红石信号时，它以固定转速重新提供应力。",
-  "破坏后的电池会保留电量。精密构件、黄铜机壳、铁板和红石可以合成8个。",
-]
 
 [quest.create.pulse_generator]
 title = "可编程脉冲生成器"
@@ -2805,7 +2788,6 @@ text = "一把可以投掷的镐。飞回来时会带回它破坏的东西。"
 
 [quest.quark.flamerang]
 title = "界炎镖"
-text = "下界版本，用下界合金制作。"
 
 [quest.quark.seed_pouch]
 title = "种子袋"
@@ -2829,7 +2811,6 @@ text = "Quark 的背包，用袭击中得到的劫掠兽皮制作。"
 
 [quest.quark.matrix]
 title = "矩阵附魔"
-text = "Quark 的附魔台：放入物品来挑选和引导魔咒。"
 
 [quest.quark.ancient_tome]
 title = "古卷"
@@ -2841,7 +2822,6 @@ text = "在锻造台上用锻造模板（符文蚀刻）和染料，改变附魔
 
 [quest.quark.shiba]
 title = "柴犬"
-text = "柴犬生活在山地。驯服的柴犬会帮忙捡回箭矢。"
 
 [quest.quark.foxhound]
 title = "猎狐犬"
@@ -2944,7 +2924,6 @@ text = "能装多种箭。按住 Alt+Q 选择要射出的箭。"
 
 [quest.supplementaries.cannon]
 title = "开炮"
-text = "大炮可以发射炮弹，或几乎任何装进去的东西。"
 
 [quest.supplementaries.wrench]
 title = "扳手"
@@ -3004,7 +2983,6 @@ title = "千锻巨斧"
 
 [quest.mowzies_mobs.grove]
 title = "乌姆塔纳村落"
-text = "戴着面具的乌姆塔纳族人居住在热带草原的村落中。潜入其中。"
 
 [quest.mowzies_mobs.raptor]
 title = "乌姆塔纳猛禽"
@@ -3093,7 +3071,6 @@ title = "炽燃遗魂"
 
 [quest.cataclysm.ignis]
 title = "焰魔"
-text = "一名燃烧的骑士。焰魔会掉落腾炎锭。"
 loot_title = "宝藏袋"
 
 [quest.cataclysm.ignitium]
@@ -3541,10 +3518,6 @@ subtitle = "再次击败它们，赢取更多战利品"
 
 [quest.boss_rematches.hall]
 title = "冠军殿堂"
-text = [
-  "这里的每个 Boss 都可以再次挑战。每场战斗要在对应章节中首次击败该 Boss 后才会解锁，并在领取奖励一到两天后重置。",
-  "在返回传送门上放置四颗末地水晶，末影龙就会重新出现。大多数 Cataclysm Boss 可以在各自的祭坛重新召唤。",
-]
 check = "已准备好迎战"
 
 [quest.boss_rematches.dragon]
@@ -3724,11 +3697,9 @@ text = "每个 Cataclysm Boss 都会掉落自己的主题曲。"
 
 [quest.collections.discs_quark]
 title = "环境音"
-text = "Quark 的环境唱片：被骷髅射杀的苦力怕也可能掉落这些唱片。"
 
 [quest.collections.discs_misc]
 title = "零零碎碎"
-text = "Naturalist、Friends & Foes、Mowzie's Mobs 和 Supplementaries 各一张唱片。"
 
 [quest.collections.artifacts_movement]
 title = "Artifacts：行动"

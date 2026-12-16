@@ -61,6 +61,7 @@ key = "freezer"
 title = "Icestone"
 needs = "ambrosium"
 optional = true
+text = "Icestone, mined on the islands of the Aether. It fuels the freezer."
 advancement = "aether:icestone"
 give = "aether:freezer"
 
@@ -102,6 +103,7 @@ key = "black_moa"
 title = "The rarest moa"
 needs = "moa_egg"
 optional = true
+text = "A ride on a black moa, hatched from a black moa egg."
 advancement = "aether:black_moa"
 give = "deep_aether:moa_fodder*4"
 
@@ -120,6 +122,7 @@ key = "hammer"
 title = "Hammer of Kingbdogz"
 needs = "bronze_dungeon"
 optional = true
+text = "Found in the chests of the bronze dungeon."
 advancement = "aether:hammer_loot"
 give = "aether:enchanted_berry*8"
 
@@ -136,8 +139,9 @@ xp_levels = 15
 [[quest]]
 key = "valkyrie_lance"
 title = "Valkyrie lance"
-needs = "silver_dungeon"
+needs = "bronze_dungeon"
 optional = true
+text = "Found in the chests of the bronze dungeon."
 advancement = "aether:lance_loot"
 give = "minecraft:golden_apple*2"
 
@@ -153,6 +157,7 @@ give = ["aether:enchanted_gravitite*3", "aether:ambrosium_shard*8"]
 key = "gravitite_armor"
 title = "Defying gravity"
 needs = "gravitite"
+text = "A full set of gravitite armor."
 advancement = "aether:gravitite_armor"
 give = "deep_aether:sterling_aercloud*3"
 
@@ -181,6 +186,7 @@ key = "regen_stone"
 title = "Regeneration stone"
 needs = "silver_dungeon"
 optional = true
+text = "Found in the chests of the silver dungeon."
 advancement = "aether:regen_stone"
 give = "aether:healing_stone*2"
 

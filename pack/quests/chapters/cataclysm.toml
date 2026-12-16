@@ -28,7 +28,8 @@ give = "minecraft:diamond*2"
 [[quest]]
 key = "ender_golem"
 title = "Ender golem"
-needs = "start"
+needs = "find_citadel"
+text = "An ender golem, killed. Ender golems guard the ruined citadel."
 advancement = "cataclysm:kill_ender_golem"
 give = "minecraft:ender_pearl*2"
 
@@ -45,6 +46,7 @@ key = "ender_guardian"
 title = "Ender Guardian"
 needs = "find_citadel"
 shape = "hexagon"
+text = "It appears at the Altar of Void in the ruined citadel once someone comes close."
 advancement = "cataclysm:kill_ender_guardian"
 loot = "minecraft:chests/end_city_treasure"
 loot_title = "Citadel spoils"
@@ -63,6 +65,7 @@ key = "monstrosity"
 title = "Netherite Monstrosity"
 needs = "find_blacksmith"
 shape = "hexagon"
+text = "The giant in the Soul Forge, defeated."
 advancement = "cataclysm:kill_monstrosity"
 loot = "minecraft:chests/bastion_treasure"
 loot_title = "Forge spoils"
@@ -72,6 +75,7 @@ xp_levels = 20
 key = "find_arena"
 title = "Burning arena"
 needs = ["start", "nether:enter"]
+text = "A burning arena stands in the Nether wastes."
 advancement = "cataclysm:find_burning_arena"
 give = ["minecraft:magma_cream*3", "minecraft:golden_carrot*8"]
 
@@ -79,6 +83,7 @@ give = ["minecraft:magma_cream*3", "minecraft:golden_carrot*8"]
 key = "revenant"
 title = "Ignited revenant"
 needs = "find_arena"
+text = "An ignited revenant, killed. Ignited revenants guard the burning arena."
 advancement = "cataclysm:kill_revenant"
 give = "minecraft:magma_cream*3"
 
@@ -87,7 +92,10 @@ key = "ignis"
 title = "Ignis"
 needs = "find_arena"
 shape = "hexagon"
-text = "A flaming knight. Ignis drops ignitium."
+text = [
+  "A flaming knight, summoned with burning ashes on the Altar of Fire in the burning arena. Ignis drops ignitium.",
+  "Burning ashes drop from ignited revenants, and four dying embers make some too.",
+]
 advancement = "cataclysm:kill_ignis"
 xp_levels = 20
 loot = "cosmiocraft:chests/quest_bag_epic"
@@ -104,6 +112,7 @@ give = "minecraft:diamond*2"
 key = "find_factory"
 title = "Ancient factory"
 needs = "start"
+text = "An ancient factory, buried underground."
 advancement = "cataclysm:find_ancient_factory"
 give = ["minecraft:golden_apple*2", "minecraft:milk_bucket"]
 
@@ -112,6 +121,7 @@ key = "harbinger"
 title = "The Harbinger"
 needs = "find_factory"
 shape = "hexagon"
+text = "The machine in the ancient factory. A nether star wakes it."
 advancement = "cataclysm:kill_harbinger"
 xp_levels = 20
 loot = "cosmiocraft:chests/quest_bag_epic"
@@ -128,7 +138,8 @@ give = ["minecraft:pufferfish*3", "minecraft:golden_carrot*8"]
 [[quest]]
 key = "clawdian"
 title = "Clawdian"
-needs = "find_sunken_city"
+needs = "find_acropolis"
+text = "A clawdian, killed. Clawdians guard the Acropolis."
 advancement = "cataclysm:kill_clawdian"
 give = "minecraft:golden_carrot*8"
 
@@ -137,6 +148,7 @@ key = "leviathan"
 title = "The Leviathan"
 needs = "find_sunken_city"
 shape = "hexagon"
+text = "An abyssal sacrifice on the Altar of Abyss in the sunken city summons it."
 advancement = "cataclysm:kill_leviathan"
 xp_levels = 20
 loot = "cosmiocraft:chests/quest_bag_epic"
@@ -146,6 +158,7 @@ loot_title = "Treasure bag"
 key = "find_pyramid"
 title = "Cursed pyramid"
 needs = "start"
+text = "A cursed pyramid stands in the desert."
 advancement = "cataclysm:find_cursed_pyramid"
 give = ["minecraft:golden_apple*2", "minecraft:arrow*16"]
 
@@ -154,6 +167,7 @@ key = "remnant"
 title = "Ancient Remnant"
 needs = "find_pyramid"
 shape = "hexagon"
+text = "The necklace of the desert wakes it. The necklace hides in the suspicious sand of the cursed pyramid, where a brush brings it out."
 advancement = "cataclysm:kill_remnant"
 loot = "cataclysm:chests/desert_treasure"
 loot_title = "Desert treasure"
@@ -163,6 +177,7 @@ xp_levels = 20
 key = "find_prison"
 title = "Frosted prison"
 needs = "start"
+text = "A frosted prison stands in the snowy plains."
 advancement = "cataclysm:find_frosted_prison"
 give = ["minecraft:golden_apple*2", "minecraft:spectral_arrow*16"]
 
@@ -171,6 +186,7 @@ key = "maledictus"
 title = "Maledictus"
 needs = "find_prison"
 shape = "hexagon"
+text = "A right click on the cursed tombstone in the frosted prison wakes the boss. The stone first needs about a minute to gather its power."
 advancement = "cataclysm:kill_maledictus"
 loot = "cataclysm:chests/frosted_prison_treasure"
 loot_title = "Prison treasure"
@@ -180,6 +196,7 @@ xp_levels = 20
 key = "find_acropolis"
 title = "Acropolis"
 needs = "start"
+text = "An Acropolis stands in the warm ocean."
 advancement = "cataclysm:find_acropolis"
 give = ["minecraft:golden_apple*2", "minecraft:pufferfish*3"]
 
@@ -188,6 +205,7 @@ key = "scylla"
 title = "Scylla"
 needs = "find_acropolis"
 shape = "hexagon"
+text = "The storm empress of the Acropolis, defeated."
 advancement = "cataclysm:kill_scylla"
 loot = "cataclysm:chests/acropolis_treasure"
 loot_title = "Acropolis treasure"

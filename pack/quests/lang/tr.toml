@@ -192,7 +192,6 @@ subtitle = "Ekinler, hayvanlar ve Farmer's Delight mutfağı"
 
 [quest.farming_food.seeds]
 title = "Tohumlu bir yer"
-text = "Herhangi bir tohum ekilir. Önce suyun yanındaki toprak çapalanır."
 
 [quest.farming_food.bread]
 title = "Günlük ekmek"
@@ -203,7 +202,6 @@ text = "İki hayvan en sevdikleri yiyecekle çiftleştirilir."
 
 [quest.farming_food.fish]
 title = "Haydi rastgele"
-text = "Oltayla bir balık tutulur."
 
 [quest.farming_food.honey]
 title = "Bal tutan parmağını yalar"
@@ -1011,7 +1009,6 @@ title = "Çok akıllı köpek"
 
 [quest.dogs.charm]
 title = "Ah, ödüm koptu"
-text = "Köpek bir Doggy Charm ile çağrılır."
 
 [quest.dogs.fetch]
 title = "Kemik peşinde"
@@ -1276,7 +1273,6 @@ text = "Dungeons and Taverns, vahşi doğaya hanlar kurar. Hancının verecek i�
 
 [quest.structures.tavern_quest]
 title = "Müesseseden"
-text = "Bir görev haritası için hanın haritacısıyla takas yapılır."
 loot_title = "Hancının teşekkürü"
 
 [quest.structures.outpost]
@@ -1302,7 +1298,6 @@ text = "YUNG's Better Desert Temples: bulmacalar, tuzaklar ve bir firavun mezar�
 
 [quest.structures.desert_temple_clear]
 title = "Mezar soyguncusu"
-text = "Tapınak temizlenir."
 loot_title = "Firavunun altını"
 
 [quest.structures.jungle_temple]
@@ -1500,7 +1495,6 @@ title = "Şişedeki fırtına"
 
 [quest.dungeons.miner_outpost]
 title = "Madenci karakolu"
-text = "Kırgıbayırdaki madenci karakolu geri alınır."
 
 [quest.dungeons.all_minibosses]
 title = "Boss avcısı"
@@ -1550,7 +1544,6 @@ text = "Deer, boynuzlarını ormanda döker."
 
 [quest.wildlife.bear_honey]
 title = "Tatlı düşkünü"
-text = "Bir Bear, bal peteğiyle beslenir. Boz ayılar her zaman bu kadar uysal olmaz."
 
 [quest.wildlife.hippo]
 title = "Obur Hippo"
@@ -1575,7 +1568,6 @@ title = "Sarı boya"
 
 [quest.wildlife.beehive]
 title = "Çeşit çeşit kovan"
-text = "Friends & Foes, her ağaç türünden arı kovanı ekler."
 
 [quest.wildlife.copper_golem]
 title = "Bakır golem"
@@ -1617,7 +1609,6 @@ text = "Koklarca yumurtaları sıcak okyanus harabelerinden çıkar."
 
 [quest.wildlife.allay]
 title = "Can dostu"
-text = "Bir huzurveren, yağmacı karakolundan ya da orman malikanesinden kurtarılır ve ona bir eşya verilir."
 
 [quest.wildlife.breed_all]
 title = "İkişer ikişer"
@@ -1697,7 +1688,6 @@ loot_title = "Burç hazinesi"
 
 [quest.nether.anchor]
 title = "Pek de dokuz can değil"
-text = "Nether'da yeniden doğabilmek için diriltici, ışık taşıyla şarj edilir."
 
 [quest.nether.keep]
 title = "Nether şatosu"
@@ -2509,7 +2499,6 @@ text = "Su çarkı akan suda döner. İlk dönüş kaynağı budur."
 
 [quest.create.goggles]
 title = "Mühendis gözlüğü"
-text = "Ayarlı anahtar blokları döndürür; gözlük hızı ve gerilimi gösterir."
 
 [quest.create.shifting_gears]
 title = "Vites değiştirmek"
@@ -2617,7 +2606,6 @@ title = "Sinyaller"
 
 [quest.create.long_travel]
 title = "Uzun yol"
-text = "Trenle çok uzağa gidilir."
 
 [quest.create.display]
 title = "Ekran bağlantısı"
@@ -2632,7 +2620,6 @@ title = "Paketçi Vırakport"
 
 [quest.create.stock_ticker]
 title = "Stok gösterici"
-text = "Bağlı bütün depolar aynı anda görülür ve hepsinden sipariş verilebilir."
 
 [quest.create.rolling_mill]
 title = "Haddehane"
@@ -2712,10 +2699,6 @@ text = [
 
 [quest.create.kinetic_battery]
 title = "Kinetik pil"
-text = [
-  "Dönüşü sonrası için depolar. Redstone sinyali yokken önündeki dönüşle şarj olur; sinyal varken gerilim kapasitesini sabit bir hızda geri verir.",
-  "Kırılan pil şarjını korur. Bir hassas mekanizma, pirinç kasa, demir levhalar ve redstone 8 pil verir.",
-]
 
 [quest.create.pulse_generator]
 title = "Sıralı darbe jeneratörü"
@@ -2806,7 +2789,6 @@ text = "Fırlatılan bir kazma. Kırdığı şeyle birlikte geri döner."
 
 [quest.quark.flamerang]
 title = "Flamarang"
-text = "Nether sürümü, netheritle yapılır."
 
 [quest.quark.seed_pouch]
 title = "Seed Pouch"
@@ -2830,7 +2812,6 @@ text = "Quark'ın Backpack'i, baskınlardaki yıkıcılardan düşen Ravager Hid
 
 [quest.quark.matrix]
 title = "Matrix ile büyüleme"
-text = "Quark'ın büyü masası: içine konan eşyalarla büyüler seçilir ve yönlendirilir."
 
 [quest.quark.ancient_tome]
 title = "Ancient Tome'lar"
@@ -2842,7 +2823,6 @@ text = "Demirci masasında bir Runic Etching demirci şablonu ve bir boya, büy�
 
 [quest.quark.shiba]
 title = "Shiba"
-text = "Shiba'lar dağlarda yaşar. Evcilleştirilmiş bir Shiba, okları sahibine geri getirir."
 
 [quest.quark.foxhound]
 title = "Foxhound"
@@ -2945,7 +2925,6 @@ text = "Birkaç çeşit ok tutar. Hangisinin atılacağı Alt+Q basılı tutular
 
 [quest.supplementaries.cannon]
 title = "Ateş"
-text = "Cannon, Cannonball'ları ya da içine doldurulan neredeyse her şeyi ateşler."
 
 [quest.supplementaries.wrench]
 title = "Wrench"
@@ -3005,7 +2984,6 @@ title = "Axe of a Thousand Metals"
 
 [quest.mowzies_mobs.grove]
 title = "Umvuthana korusu"
-text = "Maskeli Umvuthana'lar savandaki korularda yaşar. Koruya gizlice sızılır."
 
 [quest.mowzies_mobs.raptor]
 title = "Umvuthana Raptor"
@@ -3094,7 +3072,6 @@ title = "Yanan hortlak"
 
 [quest.cataclysm.ignis]
 title = "Ignis"
-text = "Alevler içinde bir şövalye. Ignis, ignitium düşürür."
 loot_title = "Hazine kesesi"
 
 [quest.cataclysm.ignitium]
@@ -3542,10 +3519,6 @@ subtitle = "Daha fazla ganimet için bosslar yeniden yenilir"
 
 [quest.boss_rematches.hall]
 title = "Şampiyonlar salonu"
-text = [
-  "Buradaki her boss ile yeniden dövüşülebilir. Her dövüş, boss kendi bölümünde bir kez yenildikten sonra açılır, ödül talep edildikten bir iki gün sonra da yenilenir.",
-  "Ejderha, çıkış geçidine dört End kristali konunca geri gelir. Cataclysm bosslarının çoğu kendi sunaklarında yeniden çağrılabilir.",
-]
 check = "Gelsinler bakalım"
 
 [quest.boss_rematches.dragon]
@@ -3725,11 +3698,9 @@ text = "Her Cataclysm bossu kendi müziğini düşürür."
 
 [quest.collections.discs_quark]
 title = "Ortam sesleri"
-text = "Quark'ın ortam diskleri: iskeletlerin vurduğu creeperlar bunları da düşürebilir."
 
 [quest.collections.discs_misc]
 title = "Ivır zıvır"
-text = "Naturalist, Friends & Foes, Mowzie's Mobs ve Supplementaries modlarından birer disk."
 
 [quest.collections.artifacts_movement]
 title = "Artifacts: hareket hâlinde"

@@ -25,6 +25,7 @@ give = ["minecraft:snowball*16", "minecraft:cooked_porkchop*8"]
 key = "blaze_rod"
 title = "Into fire"
 needs = "fortress"
+text = "A blaze rod, dropped by the blazes of a Nether fortress."
 advancement = "minecraft:nether/obtain_blaze_rod"
 give = ["minecraft:nether_wart*4", "minecraft:magma_cream*2"]
 
@@ -40,6 +41,7 @@ give = "minecraft:glass_bottle*6"
 key = "wither_skull"
 title = "Spooky scary skeleton"
 needs = "fortress"
+text = "A wither skeleton's skull, a rare drop in Nether fortresses."
 advancement = "minecraft:nether/get_wither_skull"
 give = "minecraft:soul_sand*4"
 
@@ -63,6 +65,7 @@ give = "minecraft:spectral_arrow*8"
 key = "loot_bastion"
 title = "War pigs"
 needs = "bastion"
+text = "A chest in a bastion remnant, opened."
 advancement = "minecraft:nether/loot_bastion"
 give = "minecraft:soul_torch*16"
 
@@ -99,7 +102,7 @@ key = "anchor"
 title = "Not quite nine lives"
 needs = "enter"
 optional = true
-text = "A respawn anchor charged with glowstone sets the respawn point in the Nether."
+text = "A respawn anchor sets the respawn point in the Nether. This quest wants one charged all the way, with four blocks of glowstone."
 advancement = "minecraft:nether/charge_respawn_anchor"
 give = "minecraft:soul_lantern*4"
 
@@ -115,6 +118,7 @@ give = ["minecraft:arrow*16", "minecraft:cooked_beef*8"]
 key = "port"
 title = "Nether port"
 needs = "keep"
+text = "A port in the Nether, built by Dungeons and Taverns."
 advancement = "nova_structures:nether/find_port"
 give = "minecraft:magma_cream*2"
 
@@ -122,6 +126,7 @@ give = "minecraft:magma_cream*2"
 key = "donjon"
 title = "Piglin donjon"
 needs = "keep"
+text = "A tower of the piglins, built by Dungeons and Taverns."
 advancement = "nova_structures:nether/find_donjon"
 give = "minecraft:gold_ingot*4"
 
@@ -130,6 +135,7 @@ key = "skeleton_tower"
 title = "Skeleton tower"
 needs = "keep"
 optional = true
+text = "All four kinds of tower: in the Nether wastes, a soul sand valley, a crimson forest and a warped forest."
 advancement = "nova_structures:nether/find_skeleton_tower"
 give = "minecraft:arrow*16"
 
@@ -138,6 +144,7 @@ key = "hamlet"
 title = "Nether hamlet"
 needs = "keep"
 optional = true
+text = "A small settlement in the Nether, built by Dungeons and Taverns."
 advancement = "nova_structures:nether/find_hamlet"
 give = "minecraft:baked_potato*8"
 
@@ -153,6 +160,7 @@ give = "minecraft:golden_apple*2"
 key = "wildfire"
 title = "Wildfire"
 needs = "citadel"
+text = "The guardian of the citadel, defeated."
 advancement = "friendsandfoes:nether/kill_wildfire"
 give = "minecraft:cooked_mutton*8"
 
@@ -205,6 +213,7 @@ xp_levels = 20
 key = "beacon"
 title = "Bringing home the beacon"
 needs = "kill_wither"
+text = "A beacon, lit by a pyramid of at least nine blocks of iron, gold, emerald, diamond or netherite."
 advancement = "minecraft:nether/create_beacon"
 give = "minecraft:iron_ingot*8"
 

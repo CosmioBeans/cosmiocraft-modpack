@@ -47,6 +47,7 @@ give = "minecraft:iron_ingot*6"
 key = "iron_tools"
 title = "Isn't it iron pick"
 needs = "iron"
+text = "An iron pickaxe mines gold, redstone and diamonds."
 advancement = "minecraft:story/iron_tools"
 give = ["minecraft:torch*16", "minecraft:cooked_beef*6"]
 

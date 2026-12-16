@@ -75,6 +75,7 @@ give = ["minecraft:golden_carrot*8", "minecraft:water_bucket"]
 key = "end_city"
 title = "The city at the end of the game"
 needs = "gateway"
+text = "An End city, on the islands beyond the gateway."
 advancement = "minecraft:end/find_end_city"
 give = ["minecraft:golden_apple*2", "minecraft:phantom_membrane*3"]
 
@@ -115,6 +116,7 @@ loot_title = "Castle treasure"
 key = "end_lighthouse"
 title = "End lighthouse"
 needs = "end_castle"
+text = "A lighthouse on the outer islands."
 advancement = "nova_structures:end/find_end_lighthouse"
 give = "minecraft:sea_lantern*8"
 
@@ -122,6 +124,7 @@ give = "minecraft:sea_lantern*8"
 key = "end_ship"
 title = "Another ship"
 needs = "end_castle"
+text = "An End ship without a city, over the outer islands."
 advancement = "nova_structures:end/find_end_ship"
 give = "minecraft:firework_rocket*16"
 
@@ -129,6 +132,7 @@ give = "minecraft:firework_rocket*16"
 key = "phantom_boss"
 title = "Phantom of the End"
 needs = "end_castle"
+text = "The phantom that haunts the End castle, defeated."
 advancement = "nova_structures:end/kill_phantom_boss"
 xp_levels = 15
 

@@ -8,7 +8,7 @@ mods = ["farmers-delight"]
 key = "seeds"
 title = "A seedy place"
 needs = "welcome:welcome"
-text = "Any seed, planted in dirt hoed next to water."
+text = "Wheat, beetroot, pumpkin or melon seeds, planted in dirt hoed next to water."
 advancement = "minecraft:husbandry/plant_seed"
 give = ["minecraft:bone_meal*16", "minecraft:flint*2"]
 
@@ -31,7 +31,7 @@ give = ["minecraft:campfire", "minecraft:glass_bottle*4"]
 key = "fish"
 title = "Fishy business"
 needs = "seeds"
-text = "A fish, caught with a rod."
+text = "A cod, salmon, pufferfish or tropical fish, caught with a rod."
 advancement = "minecraft:husbandry/fishy_business"
 give = ["minecraft:string*4", "minecraft:raw_iron*3"]
 

@@ -191,7 +191,6 @@ subtitle = "Colture, animali e la cucina di Farmer's Delight"
 
 [quest.farming_food.seeds]
 title = "Un posto al sole"
-text = "Piantare un seme qualsiasi. Prima, zappare la terra vicino all'acqua."
 
 [quest.farming_food.bread]
 title = "Il pane quotidiano"
@@ -202,7 +201,6 @@ text = "Far accoppiare due animali con il loro cibo preferito."
 
 [quest.farming_food.fish]
 title = "Grazie per tutto il pesce"
-text = "Pescare un pesce con una canna."
 
 [quest.farming_food.honey]
 title = "Zzzei il benvenuto"
@@ -1010,7 +1008,6 @@ title = "Bravissimo"
 
 [quest.dogs.charm]
 title = "Ah, che spavento"
-text = "Evocare il proprio cane con un Doggy Charm."
 
 [quest.dogs.fetch]
 title = "Gioco del riporto"
@@ -1275,7 +1272,6 @@ text = "Dungeons and Taverns costruisce taverne in mezzo alla natura. Il taverni
 
 [quest.structures.tavern_quest]
 title = "Offre la casa"
-text = "Commerciare con il cartografo della taverna per avere una mappa della missione."
 loot_title = "Il grazie del taverniere"
 
 [quest.structures.outpost]
@@ -1301,7 +1297,6 @@ text = "YUNG's Better Desert Temples: enigmi, trappole e la tomba di un faraone.
 
 [quest.structures.desert_temple_clear]
 title = "Tombarolo"
-text = "Ripulire il tempio."
 loot_title = "L'oro del faraone"
 
 [quest.structures.jungle_temple]
@@ -1499,7 +1494,6 @@ title = "Tempesta in bottiglia"
 
 [quest.dungeons.miner_outpost]
 title = "Avamposto minerario"
-text = "Riconquistare l'avamposto minerario dei calanchi."
 
 [quest.dungeons.all_minibosses]
 title = "Cacciatore di boss"
@@ -1549,7 +1543,6 @@ text = "I cervi perdono le corna nella foresta."
 
 [quest.wildlife.bear_honey]
 title = "Goloso"
-text = "Dare un favo a un orso. Gli orsi bruni non sono sempre così amichevoli."
 
 [quest.wildlife.hippo]
 title = "Hippo affamato"
@@ -1574,7 +1567,6 @@ title = "Colorante giallo"
 
 [quest.wildlife.beehive]
 title = "Alveari per tutti i gusti"
-text = "Friends & Foes aggiunge alveari di ogni tipo di legno."
 
 [quest.wildlife.copper_golem]
 title = "Golem di rame"
@@ -1616,7 +1608,6 @@ text = "Le uova di fiutatore si trovano nelle rovine dell'oceano caldo."
 
 [quest.wildlife.allay]
 title = "Un amico fidato"
-text = "Liberare un alleviante da un avamposto dei predoni o da una magione della foresta e dargli un oggetto."
 
 [quest.wildlife.breed_all]
 title = "A due a due"
@@ -1696,7 +1687,6 @@ loot_title = "Tesoro del bastione"
 
 [quest.nether.anchor]
 title = "Sette vite o quasi"
-text = "Caricare un'ancora della rinascita con la luminite per rinascere nel Nether."
 
 [quest.nether.keep]
 title = "Mastio del Nether"
@@ -2508,7 +2498,6 @@ text = "Un mulino ad acqua gira nell'acqua corrente. È la prima fonte di rotazi
 
 [quest.create.goggles]
 title = "Occhiali da ingegnere"
-text = "La chiave a pappagallo ruota i blocchi; gli occhiali mostrano velocità e stress."
 
 [quest.create.shifting_gears]
 title = "Cambiare marcia"
@@ -2616,7 +2605,6 @@ title = "Semafori"
 
 [quest.create.long_travel]
 title = "Lunga distanza"
-text = "Viaggiare lontano in treno."
 
 [quest.create.display]
 title = "Lettore di dati"
@@ -2631,7 +2619,6 @@ title = "Ranaporto per pacchi"
 
 [quest.create.stock_ticker]
 title = "Gestore merci"
-text = "Vedere tutti i magazzini collegati e ordinare da tutti in una volta."
 
 [quest.create.rolling_mill]
 title = "Molino a Cilindri"
@@ -2711,10 +2698,6 @@ text = [
 
 [quest.create.kinetic_battery]
 title = "Batteria Cinetica"
-text = [
-  "Conserva la rotazione per dopo. Senza segnale di redstone si carica con la rotazione che riceve sul davanti; con il segnale, restituisce capacità di stress a velocità fissa.",
-  "Una batteria rotta conserva la carica. Un meccanismo di precisione, un rivestimento di ottone, lamiere di ferro e redstone ne danno 8.",
-]
 
 [quest.create.pulse_generator]
 title = "Generatore Di Pulse Sequenziato"
@@ -2805,7 +2788,6 @@ text = "Un piccone da lanciare. Torna indietro con ciò che ha rotto."
 
 [quest.quark.flamerang]
 title = "Fiammarang"
-text = "La versione del Nether, fatta con la netherite."
 
 [quest.quark.seed_pouch]
 title = "Sacchetto per semi"
@@ -2829,7 +2811,6 @@ text = "Lo zaino di Quark, fatto con la pelle di devastatore delle incursioni."
 
 [quest.quark.matrix]
 title = "Incantesimi matrix"
-text = "Il tavolo per incantesimi di Quark: inserendo oggetti si scelgono e si orientano gli incantesimi."
 
 [quest.quark.ancient_tome]
 title = "Tomi antichi"
@@ -2841,7 +2822,6 @@ text = "Su un banco da forgiatura, uno schema di forgiatura per l'incisione runi
 
 [quest.quark.shiba]
 title = "Shiba"
-text = "Gli shiba vivono in montagna. Uno shiba addomesticato riporta le frecce al padrone."
 
 [quest.quark.foxhound]
 title = "Volpe infernale"
@@ -2944,7 +2924,6 @@ text = "Contiene diversi tipi di freccia. Tenendo premuto Alt+Q si sceglie quale
 
 [quest.supplementaries.cannon]
 title = "Fuoco"
-text = "Un Cannon spara Cannonball, o quasi qualsiasi altra cosa ci si carichi dentro."
 
 [quest.supplementaries.wrench]
 title = "Chiave inglese"
@@ -3004,7 +2983,6 @@ title = "L'ascia dei mille metalli"
 
 [quest.mowzies_mobs.grove]
 title = "Boschetto degli Umvuthana"
-text = "Gli Umvuthana mascherati vivono in boschetti nella savana. Entrare di nascosto."
 
 [quest.mowzies_mobs.raptor]
 title = "Umvuthana Raptor"
@@ -3093,7 +3071,6 @@ title = "Revenant Fiammeggiante"
 
 [quest.cataclysm.ignis]
 title = "Ignis"
-text = "Un cavaliere in fiamme. Ignis rilascia ignitium."
 loot_title = "Sacco del tesoro"
 
 [quest.cataclysm.ignitium]
@@ -3541,10 +3518,6 @@ subtitle = "Sconfiggerli di nuovo per altro bottino"
 
 [quest.boss_rematches.hall]
 title = "Sala dei campioni"
-text = [
-  "Ogni boss di questo capitolo si può affrontare di nuovo. Ogni scontro si sblocca dopo aver battuto il boss una volta nel suo capitolo, e si azzera un giorno o due dopo aver riscosso la ricompensa.",
-  "Il drago torna con quattro cristalli dell'End sul portale d'uscita. La maggior parte dei boss di Cataclysm si può evocare di nuovo al proprio altare.",
-]
 check = "Pronti per la rivincita"
 
 [quest.boss_rematches.dragon]
@@ -3724,11 +3697,9 @@ text = "Ogni boss di Cataclysm rilascia il proprio tema."
 
 [quest.collections.discs_quark]
 title = "Suoni ambientali"
-text = "I dischi ambientali di Quark: anche questi cadono dai creeper colpiti dagli scheletri."
 
 [quest.collections.discs_misc]
 title = "Un po' di tutto"
-text = "Un disco ciascuno da Naturalist, Friends & Foes, Mowzie's Mobs e Supplementaries."
 
 [quest.collections.artifacts_movement]
 title = "Artefatti: in movimento"

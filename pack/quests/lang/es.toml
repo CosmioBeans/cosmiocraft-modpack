@@ -133,6 +133,7 @@ text = "Fundir hierro en bruto en un horno."
 
 [quest.stone_age.iron_tools]
 title = "¿No es hierrónico?"
+text = "Un pico de hierro sirve para extraer oro, redstone y diamantes."
 
 [quest.stone_age.armor]
 title = "A vestirse"
@@ -191,7 +192,7 @@ subtitle = "Cultivos, animales y la cocina de Farmer's Delight"
 
 [quest.farming_food.seeds]
 title = "Crecen tan rápido..."
-text = "Plantar cualquier semilla. Antes, arar con una azada la tierra junto al agua."
+text = "Plantar semillas de trigo, remolacha, calabaza o sandía. Antes, arar con una azada la tierra junto al agua."
 
 [quest.farming_food.bread]
 title = "El pan de cada día"
@@ -202,7 +203,7 @@ text = "Criar dos animales con su comida favorita."
 
 [quest.farming_food.fish]
 title = "Un asunto escamoso"
-text = "Pescar un pez con una caña."
+text = "Pescar con una caña un bacalao, un salmón, un pez globo o un pez tropical."
 
 [quest.farming_food.honey]
 title = "Miel sin picaduras"
@@ -451,6 +452,7 @@ text = "Las monturas aparecen en cofres de mazmorras y de aldeas, o al pescar y 
 
 [quest.storage_travel.boat_goat]
 title = "La cabra tira al... ¿océano?"
+text = "Navegar en un bote con una cabra a bordo."
 
 [quest.storage_travel.storage_chest]
 title = "Cofre sofisticado"
@@ -524,9 +526,11 @@ loot_title = "El contenido de un cofre de mazmorra"
 
 [quest.gear_combat.bow]
 title = "Diana"
+text = "Acertar con una flecha en cualquier criatura."
 
 [quest.gear_combat.crossbow]
 title = "La vieja Betsy"
+text = "Disparar una ballesta."
 
 [quest.gear_combat.artifact]
 title = "Artefactos"
@@ -1010,7 +1014,7 @@ title = "Muy buen perro"
 
 [quest.dogs.charm]
 title = "Ah, qué susto"
-text = "Invocar al perro con un Amuleto Canino."
+text = "Invocar a un perro con el Amuleto Canino que da la misión de entrenamiento."
 
 [quest.dogs.fetch]
 title = "A buscar"
@@ -1178,7 +1182,7 @@ subtitle = "Biomes O' Plenty y los rincones más lejanos del mapa"
 [quest.biomes.natures_compass]
 title = "Brújula de la naturaleza"
 text = [
-  "Fabricar una Brújula de la naturaleza, hacer clic derecho con ella y elegir un bioma. La aguja señala el más cercano.",
+  "Al hacer clic derecho con una Brújula de la naturaleza se abre una lista de biomas para elegir. La aguja señala el más cercano.",
   "Con ella, todas las misiones de este capítulo son más fáciles.",
 ]
 
@@ -1253,7 +1257,7 @@ subtitle = "Aldeas, ruinas, torres y templos"
 [quest.structures.explorers_compass]
 title = "Brújula de exploración"
 text = [
-  "Fabricar una Brújula de exploración, hacer clic derecho con ella y elegir una estructura: indica el camino.",
+  "Al hacer clic derecho con una Brújula de exploración se abre una lista de estructuras para elegir, y la aguja indica el camino.",
   "Todas las estructuras de este libro se pueden encontrar con ella.",
 ]
 
@@ -1275,7 +1279,7 @@ text = "Dungeons and Taverns construye tabernas en plena naturaleza. El taberner
 
 [quest.structures.tavern_quest]
 title = "Invita la casa"
-text = "Comerciar con el cartógrafo de la taberna para conseguir un mapa de misión."
+text = "Comerciar con el cartógrafo de la taberna. Tras el primer intercambio, ofrece también mapas de misiones."
 loot_title = "El agradecimiento del tabernero"
 
 [quest.structures.outpost]
@@ -1301,7 +1305,7 @@ text = "YUNG's Better Desert Temples: acertijos, trampas y la tumba de un faraó
 
 [quest.structures.desert_temple_clear]
 title = "Profanador de tumbas"
-text = "Despejar el templo."
+text = "Despejar el templo: vencer a su faraón."
 loot_title = "El oro del faraón"
 
 [quest.structures.jungle_temple]
@@ -1391,6 +1395,7 @@ text = [
 
 [quest.structures.loot_25]
 title = "Cazatesoros"
+text = "Abrir veinticinco contenedores con botín."
 loot_title = "Bolsa chica de suministros"
 
 [quest.structures.loot_100]
@@ -1475,6 +1480,7 @@ text = "Las mazmorras de Dungeons and Taverns tienen llaves, arcas y minijefes. 
 
 [quest.dungeons.toxic_lair]
 title = "Guarida tóxica"
+text = "Las guaridas tóxicas están en los pantanos."
 
 [quest.dungeons.trident_trial]
 title = "Prueba del tridente"
@@ -1482,6 +1488,7 @@ text = "Un monumento bajo el mar, con un guardián propio."
 
 [quest.dungeons.lone_citadel]
 title = "Ciudadela solitaria"
+text = "Las ciudadelas solitarias se alzan en tierras nevadas."
 
 [quest.dungeons.shrine]
 title = "Santuario de combate"
@@ -1490,16 +1497,19 @@ loot_title = "Bolsa chica de suministros"
 
 [quest.dungeons.spider_boss]
 title = "Araña gigante"
+text = "Vencer a la reina araña de la guarida tóxica."
 
 [quest.dungeons.guardian_boss]
 title = "Guardián de la prueba"
+text = "Vencer al guardián ancestral de la prueba del tridente."
 
 [quest.dungeons.breeze_boss]
 title = "Tormenta embotellada"
+text = "Vencer al jefe breeze de la ciudadela solitaria."
 
 [quest.dungeons.miner_outpost]
 title = "Puesto minero"
-text = "Recuperar el puesto minero de las tierras baldías."
+text = "Recuperar el puesto minero de las tierras baldías: abatir a su invocador."
 
 [quest.dungeons.all_minibosses]
 title = "Cazador de jefes"
@@ -1512,6 +1522,7 @@ text = "Friends & Foes recupera al ilusionista. Buscar su choza y su campo de en
 
 [quest.dungeons.kill_illusioner]
 title = "Se acabaron los trucos"
+text = "Abatir un ilusionista."
 
 [quest.dungeons.iceologer]
 title = "El escarchaldeano"
@@ -1519,6 +1530,7 @@ text = "Otro illager perdido, que vive en una cabaña en la nieve."
 
 [quest.dungeons.kill_iceologer]
 title = "Deshielo"
+text = "Abatir un escarchaldeano."
 
 [chapter.wildlife]
 title = "Vida salvaje"
@@ -1549,7 +1561,7 @@ text = "Los ciervos pierden las astas en el bosque."
 
 [quest.wildlife.bear_honey]
 title = "Goloso"
-text = "Dar un panal a un oso. Los osos pardos no siempre son tan amistosos."
+text = "Lanzarle un panal a un oso adulto. Los osos pardos no siempre son tan amistosos."
 
 [quest.wildlife.hippo]
 title = "Hipopótamo hambriento"
@@ -1571,10 +1583,11 @@ text = "A la vacaflor de Friends & Foes le crecen ranúnculos en el lomo. Esquil
 
 [quest.wildlife.buttercup]
 title = "Tinte amarillo"
+text = "Un ranúnculo, esquilado de una vacaflor. Con él se hace tinte amarillo."
 
 [quest.wildlife.beehive]
 title = "Apiarios de todo tipo"
-text = "Friends & Foes añade apiarios de cada tipo de madera."
+text = "Friends & Foes añade apiarios de cada tipo de madera. Esta misión pide los once."
 
 [quest.wildlife.copper_golem]
 title = "Gólem de cobre"
@@ -1602,9 +1615,11 @@ text = "El Barnacle acecha en el océano y arrastra a quien pase cerca."
 
 [quest.wildlife.tadpole]
 title = "Renacuajo al cubo"
+text = "Atrapar un renacuajo con un cubo de agua."
 
 [quest.wildlife.axolotl]
 title = "El depredador más adorable"
+text = "Atrapar un ajolote de una cueva frondosa con un cubo de agua."
 
 [quest.wildlife.froglights]
 title = "Nuestros poderes combinados"
@@ -1616,7 +1631,7 @@ text = "Los huevos de sniffer salen de las ruinas del océano cálido."
 
 [quest.wildlife.allay]
 title = "Hay un amigo en mí"
-text = "Liberar a un allay de un puesto de saqueadores o de una mansión del bosque y darle un objeto."
+text = "Liberar a un allay de un puesto de saqueadores o de una mansión del bosque. Si recibe un objeto, busca más iguales y los trae: cuenta la entrega."
 
 [quest.wildlife.breed_all]
 title = "De dos en dos"
@@ -1662,6 +1677,7 @@ text = "YUNG's Better Nether Fortresses: más grandes, más oscuras y llenas de 
 
 [quest.nether.blaze_rod]
 title = "Jugando con fuego"
+text = "Una vara de blaze, que sueltan los blazes de las fortalezas del Nether."
 
 [quest.nether.brew]
 title = "Destilería local"
@@ -1669,6 +1685,7 @@ text = "Un soporte para pociones necesita una vara de blaze; el polvo de blaze l
 
 [quest.nether.wither_skull]
 title = "Por una cabeza"
+text = "El cráneo de un esqueleto del Wither, un botín poco común de las fortalezas del Nether."
 
 [quest.nether.bastion]
 title = "Qué tiempos aquellos"
@@ -1680,6 +1697,7 @@ text = "Distraer a un piglin con oro."
 
 [quest.nether.loot_bastion]
 title = "Cerdos a la guerra"
+text = "Abrir un cofre en unas ruinas de bastión."
 
 [quest.nether.strider]
 title = "Esta barca tiene patas"
@@ -1696,7 +1714,7 @@ loot_title = "Tesoro del bastión"
 
 [quest.nether.anchor]
 title = "No «siete» vidas exactamente"
-text = "Cargar un nexo de reaparición con piedra luminosa para reaparecer en el Nether."
+text = "Un nexo de reaparición permite reaparecer en el Nether. Esta misión pide uno cargado por completo, con cuatro bloques de piedra luminosa."
 
 [quest.nether.keep]
 title = "Torreón del Nether"
@@ -1704,15 +1722,19 @@ text = "Dungeons and Taverns construye torreones, puertos, torres del homenaje y
 
 [quest.nether.port]
 title = "Puerto del Nether"
+text = "Un puerto en el Nether, obra de Dungeons and Taverns."
 
 [quest.nether.donjon]
 title = "Torre del homenaje piglin"
+text = "Una torre de los piglins, obra de Dungeons and Taverns."
 
 [quest.nether.skeleton_tower]
 title = "Torre de esqueletos"
+text = "Las cuatro clases de torre: en los desiertos del Nether, un valle de almas, un bosque carmesí y un bosque distorsionado."
 
 [quest.nether.hamlet]
 title = "Caserío del Nether"
+text = "Un pequeño poblado en el Nether, obra de Dungeons and Taverns."
 
 [quest.nether.citadel]
 title = "La ciudadela del Blaze real"
@@ -1720,6 +1742,7 @@ text = "Friends & Foes: una ciudadela en el Nether, custodiada por el Blaze real
 
 [quest.nether.wildfire]
 title = "Blaze real"
+text = "Vencer al guardián de la ciudadela."
 
 [quest.nether.wildfire_crown]
 title = "Coronado"
@@ -1744,6 +1767,7 @@ loot_title = "Botín de la fortaleza"
 
 [quest.nether.beacon]
 title = "Hágase la luz"
+text = "Un faro, encendido sobre una pirámide de al menos nueve bloques de hierro, oro, esmeralda, diamante o netherita."
 
 [quest.nether.full_beacon]
 title = "Faroneitor"
@@ -1787,6 +1811,7 @@ text = "Lanzar una perla de ender al pequeño nexo del End que deja el dragón."
 
 [quest.the_end.end_city]
 title = "La ciudad al final del juego"
+text = "Una ciudad del End, en las islas al otro lado del portal."
 
 [quest.the_end.levitate]
 title = "Buenas vistas desde lo alto"
@@ -1806,12 +1831,15 @@ loot_title = "Tesoro del castillo"
 
 [quest.the_end.end_lighthouse]
 title = "Faro del End"
+text = "Un faro en las islas exteriores."
 
 [quest.the_end.end_ship]
 title = "Otro barco"
+text = "Un barco del End sin ciudad, sobre las islas exteriores."
 
 [quest.the_end.phantom_boss]
 title = "El fantasma del End"
+text = "Vencer al fantasma que ronda el castillo del End."
 
 [quest.the_end.end_tower]
 title = "Torre del End"
@@ -1857,6 +1885,7 @@ text = "Las herramientas de zanita se vuelven más fuertes cuanto más desgastad
 
 [quest.aether.freezer]
 title = "Piedra helada"
+text = "Piedra helada, extraída de las islas del Aether. Es el combustible del congelador."
 
 [quest.aether.accessories]
 title = "Accesorios"
@@ -1876,6 +1905,7 @@ text = "Los Moas nacen de huevos en una incubadora. Montado, un Moa salta varias
 
 [quest.aether.black_moa]
 title = "El Moa más raro"
+text = "Montar un moa negro, nacido de un huevo de moa negro."
 
 [quest.aether.bronze_dungeon]
 title = "El Deslizante"
@@ -1884,6 +1914,7 @@ loot_title = "Recompensa de la mazmorra de bronce"
 
 [quest.aether.hammer]
 title = "Martillo de Kingbdogz"
+text = "Se encuentra en los cofres de la mazmorra de bronce."
 
 [quest.aether.silver_dungeon]
 title = "La Reina Valquiria"
@@ -1892,6 +1923,7 @@ loot_title = "Recompensa de la mazmorra de plata"
 
 [quest.aether.valkyrie_lance]
 title = "Lanza de Valquiria"
+text = "Se encuentra en los cofres de la mazmorra de bronce."
 
 [quest.aether.gravitite]
 title = "Gravitita"
@@ -1899,6 +1931,7 @@ text = "Encantar mineral de gravitita en el altar. El equipo de gravitita permit
 
 [quest.aether.gravitite_armor]
 title = "Desafiando la gravedad"
+text = "Una armadura completa de gravitita."
 
 [quest.aether.gold_dungeon]
 title = "El Espíritu del Sol"
@@ -1911,6 +1944,7 @@ text = "La armadura de Fénix da inmunidad al fuego y se convierte en armadura d
 
 [quest.aether.regen_stone]
 title = "Piedra de Regeneracion"
+text = "Se encuentra en los cofres de la mazmorra de plata."
 
 [quest.aether.aerglow_forest]
 title = "Bosque de Aerglow"
@@ -2245,6 +2279,7 @@ title = "Profundidades"
 
 [quest.otherside.explore]
 title = "Explorador del Más Allá"
+text = "Todos los biomas de Otherside."
 
 [quest.otherside.temple]
 title = "Templo antiguo"
@@ -2261,6 +2296,7 @@ text = "Las herramientas y la armadura de resonario son más silenciosas que cua
 
 [quest.otherside.reinforced_shard]
 title = "Fragmento resonante reforzado"
+text = "Un fragmento resonante, combinado con cuatro caparazones del warden y cuatro membranas de fantasma."
 
 [quest.otherside.transmitter]
 title = "Transmisor de sculk"
@@ -2268,6 +2304,7 @@ text = "Se vincula a un contenedor y lo abre a distancia: Alt+L."
 
 [quest.otherside.staff]
 title = "Bastón Sonoro"
+text = "Dos huesos de sculk, dos cristales de alma y un Corazón de las profundidades forman el bastón."
 
 [quest.otherside.warden_armor]
 title = "Armadura del warden"
@@ -2436,6 +2473,7 @@ text = "Con Protección de la Colmena, se puede sacar miel de los bloques de pan
 
 [quest.bumblezone.honey_bucket]
 title = "Un balde de miel"
+text = "Un cubo, lleno de la miel que fluye en la Bumblezone."
 
 [quest.bumblezone.honey_slime]
 title = "La miel está viva"
@@ -2732,7 +2770,7 @@ text = "Una rueda hidráulica gira en agua corriente. Es la primera fuente de ro
 
 [quest.create.goggles]
 title = "Gafas del ingeniero"
-text = "La llave inglesa gira bloques; las gafas muestran la velocidad y el estrés."
+text = "La llave inglesa gira bloques; las gafas muestran la velocidad y el estrés. Hacen falta las dos cosas."
 
 [quest.create.shifting_gears]
 title = "Cambiando de marcha"
@@ -2740,6 +2778,7 @@ text = "Un engranaje grande junto a uno pequeño cambia la velocidad."
 
 [quest.create.andesite_casing]
 title = "Revestimiento de Andesita"
+text = "Usar aleación de andesita sobre un tronco sin corteza."
 
 [quest.create.millstone]
 title = "Muela"
@@ -2755,12 +2794,15 @@ text = "El aire que pasa por lava funde; por fuego, ahúma; por agua, lava los o
 
 [quest.create.fan_processing]
 title = "Procesado a granel"
+text = "Un ventilador revestido que sopla a través de agua, fuego, fuego de almas o lava procesa los objetos que alcanza su corriente."
 
 [quest.create.belt]
 title = "Cinta transportadora"
+text = "Conectar dos ejes con una cinta mecánica."
 
 [quest.create.funnel]
 title = "Embudos"
+text = "Un embudo en un contenedor que mete o saca objetos."
 
 [quest.create.crushing_wheels]
 title = "Ruedas trituradoras"
@@ -2784,6 +2826,7 @@ text = "Cobre y cinc, mezclados con calor."
 
 [quest.create.brass_casing]
 title = "Revestimiento de Latón"
+text = "Usar un lingote de latón sobre un tronco sin corteza."
 
 [quest.create.precision]
 title = "Mecanismo de precisión"
@@ -2795,9 +2838,11 @@ text = "Una mano robótica que usa, coloca o golpea con lo que sostiene."
 
 [quest.create.arm]
 title = "Brazo mecánico"
+text = "Un brazo mecánico que mueve su primer objeto."
 
 [quest.create.crafter]
 title = "Ensambladores mecánicos"
+text = "Colocar ensambladores mecánicos y darles rotación."
 
 [quest.create.steam_engine]
 title = "Motor de vapor"
@@ -2809,6 +2854,7 @@ text = "Hacer funcionar una caldera en su nivel máximo."
 
 [quest.create.pump]
 title = "Bombeo"
+text = "Colocar una bomba mecánica y darle rotación."
 
 [quest.create.spout]
 title = "Surtidor"
@@ -2820,15 +2866,19 @@ text = "Los bloques pegados a un pistón, un rodamiento o una grúa se mueven co
 
 [quest.create.diving]
 title = "Traje de buceo"
+text = "Entrar al agua con el casco de buceo y el tanque trasero de cobre puestos."
 
 [quest.create.potato_cannon]
 title = "Lanzapatatas"
+text = "Abatir a un enemigo con un lanzapatatas."
 
 [quest.create.extendo_grip]
 title = "Agarre extensible"
+text = "Un agarre extensible en la mano alcanza bloques y criaturas más lejanos."
 
 [quest.create.track]
 title = "Vías de tren"
+text = "Vías de tren, el comienzo de un ferrocarril."
 
 [quest.create.train]
 title = "Todos a bordo"
@@ -2837,10 +2887,11 @@ loot_title = "Bolsa grande de suministros"
 
 [quest.create.signals]
 title = "Señales"
+text = "Colocar una señal de tren en una vía."
 
 [quest.create.long_travel]
 title = "Larga distancia"
-text = "Viajar lejos en tren."
+text = "Un viaje en tren que termina a más de 5.000 bloques de donde empezó."
 
 [quest.create.display]
 title = "Enlace de Visualización"
@@ -2852,10 +2903,11 @@ text = "La logística de Create: los empaquetadores envuelven objetos en cartón
 
 [quest.create.frogport]
 title = "Ranapuerto"
+text = "Un ranapuerto que atrapa un paquete de una cadena transportadora."
 
 [quest.create.stock_ticker]
 title = "Telégrafo de existencias"
-text = "Ver todos los almacenes vinculados y pedir de ellos a la vez."
+text = "Muestra todos los almacenes vinculados a la vez y hace pedidos. Los pedidos necesitan una criatura sentada junto al telégrafo; esta misión pide enviar uno."
 
 [quest.create.rolling_mill]
 title = "Laminador"
@@ -2938,6 +2990,7 @@ title = "Batería cinética"
 text = [
   "Guarda rotación para después. Sin señal de redstone, se carga con la rotación que recibe por delante; con señal, devuelve capacidad de estrés a una velocidad fija.",
   "Una batería rota conserva su carga. Un mecanismo de precisión, un revestimiento de latón, láminas de hierro y redstone dan 8.",
+  "Esta misión pide una cargada por completo.",
 ]
 
 [quest.create.pulse_generator]
@@ -3030,7 +3083,7 @@ text = "Un pico que se lanza. Vuelve con lo que haya roto."
 
 [quest.quark.flamerang]
 title = "Llamarang"
-text = "La versión del Nether, hecha con netherita."
+text = "La versión del Nether, hecha con netherita. Tiene que volver en llamas, tras atravesar fuego o lava, y traer un objeto."
 
 [quest.quark.seed_pouch]
 title = "Bolsa de semillas"
@@ -3054,7 +3107,7 @@ text = "La mochila de Quark, hecha con piel de devastador de las invasiones."
 
 [quest.quark.matrix]
 title = "Encantamiento matricial"
-text = "La mesa de encantamientos de Quark: se colocan objetos dentro para elegir y dirigir los encantamientos."
+text = "Una mesa de encantamientos pasa a ser la mesa de encantamientos matricial de Quark al colocarla o abrirla. Los objetos que se ponen dentro eligen y dirigen los encantamientos."
 
 [quest.quark.ancient_tome]
 title = "Tomos ancestrales"
@@ -3066,7 +3119,7 @@ text = "En una mesa de herrería, un molde de herrería de Runic Etching y un ti
 
 [quest.quark.shiba]
 title = "Shiba"
-text = "Los shibas viven en las montañas. Un shiba domesticado trae de vuelta las flechas."
+text = "Los shibas viven en las montañas. Mientras su dueño lleva una antorcha, un shiba domesticado señala los lugares oscuros cercanos: hay que iluminar uno. También trae de vuelta las flechas."
 
 [quest.quark.foxhound]
 title = "Sabueso"
@@ -3074,6 +3127,7 @@ text = "Los sabuesos recorren el Nether. Se domestican con carbón, pero solo ba
 
 [quest.quark.crab]
 title = "Cangrejo en un cubo"
+text = "Atrapar un cangrejo de la playa con un cubo de agua."
 
 [quest.quark.toretoise]
 title = "Tortumina"
@@ -3109,6 +3163,7 @@ text = "Desviar el rayo de un faro con un cúmulo de corindón puesto en su cami
 
 [quest.quark.rainbow]
 title = "Vestido de todos los colores"
+text = "Una armadura completa encantada, puesta y con la runa arcoíris en sus cuatro piezas. Se añade en una mesa de herrería, con un molde de herrería de Runic Etching y polvo de blaze."
 
 [chapter.supplementaries]
 title = "Supplementaries"
@@ -3148,6 +3203,7 @@ text = "Colgar en él un libro o un mapa para que todos lo lean."
 
 [quest.supplementaries.globe]
 title = "La vuelta al mundo"
+text = "Hacer girar un globo terráqueo, clic tras clic, hasta que no pueda ir más rápido. Puede haber uno en el tesoro de un naufragio."
 
 [quest.supplementaries.flag]
 title = "Izar la bandera"
@@ -3159,6 +3215,7 @@ text = "Dispara casi cualquier bloque u objeto."
 
 [quest.supplementaries.angry_birds]
 title = "Angry Birds"
+text = "Disparar un tirachinas con un loro en el hombro."
 
 [quest.supplementaries.bomb]
 title = "Bombas"
@@ -3169,7 +3226,7 @@ text = "Guarda varios tipos de flecha. Mantener Alt+Q para elegir cuál disparar
 
 [quest.supplementaries.cannon]
 title = "Fuego"
-text = "Un cañón dispara balas de cañón, o casi cualquier otra cosa que se cargue."
+text = "Un cañón dispara balas de cañón, o casi cualquier otra cosa que se cargue. Para esta misión, tiene que disparar a un jugador."
 
 [quest.supplementaries.wrench]
 title = "Llave de tuerca"
@@ -3177,6 +3234,7 @@ text = "Gira la mayoría de los bloques."
 
 [quest.supplementaries.turn_table]
 title = "Mesa giratoria"
+text = "Girar de pie sobre una mesa giratoria orientada hacia arriba y con señal de redstone."
 
 [quest.supplementaries.soap]
 title = "Limpio y reluciente"
@@ -3184,6 +3242,7 @@ text = "El jabón quita el tinte de los objetos, y de las ovejas. Esta misión p
 
 [quest.supplementaries.goblet]
 title = "Cáliz"
+text = "Beber de un cáliz lleno."
 
 [quest.supplementaries.hourglass]
 title = "Reloj de arena"
@@ -3229,7 +3288,7 @@ title = "Hacha pesada"
 
 [quest.mowzies_mobs.grove]
 title = "Arboleda de umvuthana"
-text = "Los Umvuthana enmascarados viven en arboledas de la sabana. Entrar sin ser visto."
+text = "Los Umvuthana enmascarados viven en arboledas de la sabana. Con una de sus máscaras puesta, su líder Umvuthi deja que se le acerquen: hay que llegar junto a Umvuthi así, sin pelear."
 
 [quest.mowzies_mobs.raptor]
 title = "Umvuthana rapaz"
@@ -3237,6 +3296,7 @@ text = "El rapaz guía cada manada."
 
 [quest.mowzies_mobs.suns_blessing]
 title = "Bendición del sol"
+text = "Umvuthi da su bendición a cambio de siete bloques de oro."
 
 [quest.mowzies_mobs.umvuthi]
 title = "Umvuthi"
@@ -3261,9 +3321,11 @@ title = "Colmillo de naga"
 
 [quest.mowzies_mobs.bluff]
 title = "Bluff"
+text = "Abatir un bluff. Viven en cuevas oscuras."
 
 [quest.mowzies_mobs.elokosa]
 title = "Elokosa Howler"
+text = "Abatir un Elokosa Howler. Los elokosa viven en las junglas."
 
 [quest.mowzies_mobs.monastery]
 title = "El monasterio del escultor"
@@ -3271,6 +3333,7 @@ text = "En lo alto de las montañas. El escultor propone un desafío de escalada
 
 [quest.mowzies_mobs.sculptor]
 title = "El desafío del escultor"
+text = "El escultor acepta una vara de bluff y se eleva sobre un pilar de roca. El desafío es escalarlo y hacer clic derecho en el escultor al llegar arriba."
 loot_title = "Tesoro del monasterio"
 
 [quest.mowzies_mobs.blowgun]
@@ -3293,6 +3356,7 @@ text = "El primer metal de Cataclysm, para herramientas y un escudo."
 
 [quest.cataclysm.ender_golem]
 title = "Gólem de ender"
+text = "Abatir un gólem de ender. Vigilan la ciudadela en ruinas."
 
 [quest.cataclysm.find_citadel]
 title = "Ciudadela en ruinas"
@@ -3300,6 +3364,7 @@ text = "Una ciudadela en ruinas en el End exterior."
 
 [quest.cataclysm.ender_guardian]
 title = "Guardián Ender"
+text = "Aparece en el altar del vacío de la ciudadela en ruinas cuando alguien se acerca."
 loot_title = "Botín de la ciudadela"
 
 [quest.cataclysm.find_blacksmith]
@@ -3308,17 +3373,23 @@ text = "Una forja en el Nether, con algo enorme trabajando en ella."
 
 [quest.cataclysm.monstrosity]
 title = "Monstruosidad de Netherita"
+text = "Vencer al gigante de la herrería de almas."
 loot_title = "Botín de la forja"
 
 [quest.cataclysm.find_arena]
 title = "Arena en llamas"
+text = "Hay una arena en llamas en los desiertos del Nether."
 
 [quest.cataclysm.revenant]
 title = "Renacido ignífugo"
+text = "Abatir un renacido ignífugo. Vigilan la arena en llamas."
 
 [quest.cataclysm.ignis]
 title = "Ignis"
-text = "Un caballero en llamas. Ignis suelta ignitio."
+text = [
+  "Un caballero en llamas. Se invoca con cenizas ardientes en el altar del fuego de la arena en llamas. Ignis suelta ignitio.",
+  "Las cenizas ardientes caen de los renacidos ignífugos, y también se hacen con cuatro brasas moribundas.",
+]
 loot_title = "Bolsa del tesoro"
 
 [quest.cataclysm.ignitium]
@@ -3326,9 +3397,11 @@ title = "Ignitio"
 
 [quest.cataclysm.find_factory]
 title = "Fábrica antigua"
+text = "Una fábrica antigua, enterrada bajo tierra."
 
 [quest.cataclysm.harbinger]
 title = "El Heraldo"
+text = "La máquina de la fábrica antigua. Una estrella del Nether la despierta."
 loot_title = "Bolsa del tesoro"
 
 [quest.cataclysm.find_sunken_city]
@@ -3337,30 +3410,38 @@ text = "Una ciudad en el fondo del océano. Llevar algo para respirar bajo el ag
 
 [quest.cataclysm.clawdian]
 title = "Pinzardián"
+text = "Abatir un pinzardián. Vigilan la Acrópolis."
 
 [quest.cataclysm.leviathan]
 title = "El Leviatán"
+text = "Se invoca con un sacrificio abisal en el altar del abismo de la ciudad hundida."
 loot_title = "Bolsa del tesoro"
 
 [quest.cataclysm.find_pyramid]
 title = "Pirámide maldita"
+text = "Hay una pirámide maldita en el desierto."
 
 [quest.cataclysm.remnant]
 title = "Remanente Antiguo"
+text = "Lo despierta el collar del desierto, oculto en la arena sospechosa de la pirámide maldita. Se saca con un pincel."
 loot_title = "Tesoro del desierto"
 
 [quest.cataclysm.find_prison]
 title = "Prisión helada"
+text = "Hay una prisión helada en las llanuras nevadas."
 
 [quest.cataclysm.maledictus]
 title = "Maledictus"
+text = "Se despierta con clic derecho en la lápida maldita de la prisión helada. Antes, la lápida necesita cerca de un minuto para reunir su poder."
 loot_title = "Tesoro de la prisión"
 
 [quest.cataclysm.find_acropolis]
 title = "Acrópolis"
+text = "Hay una Acrópolis en el océano cálido."
 
 [quest.cataclysm.scylla]
 title = "Scylla"
+text = "Vencer a la emperatriz de las tormentas de la Acrópolis."
 loot_title = "Tesoro de la Acrópolis"
 
 [quest.cataclysm.amethyst_crab]
@@ -3431,6 +3512,7 @@ text = "La araña madre llama arañas bebé a su lado y escupe telarañas."
 
 [quest.born_in_chaos.spider_bite]
 title = "Señor de la guerra arácnido"
+text = "Spider Bite: cuatro Spider Mandible, dos Dark Metal Ingot y un Bone Handle."
 
 [quest.born_in_chaos.clown]
 title = "La vida resultó ser una comedia"
@@ -3438,9 +3520,11 @@ text = "Los payasos zombis andan de noche y se quedan cerca de sus caravanas."
 
 [quest.born_in_chaos.demoman]
 title = "Buen demoledor"
+text = "Abatir un Skeleton Demoman. Aparece en la oscuridad."
 
 [quest.born_in_chaos.missioner]
 title = "Creador oscuro"
+text = "Abatir al Missionary. Aparece en la oscuridad, y solo a partir de la décima noche del mundo."
 loot_title = "Bolsa chica de suministros"
 
 [quest.born_in_chaos.exorcism]
@@ -3458,6 +3542,7 @@ text = "Un atrio oscuro da Guardia Oscura durante una hora, que puede salvar de 
 
 [quest.born_in_chaos.nightmare_stalker]
 title = "Pelear contra pesadillas"
+text = "Abatir al Nightmare Stalker. Aparece en la oscuridad, aunque rara vez."
 loot_title = "Bolsa grande de suministros"
 
 [quest.born_in_chaos.nightmare_armor]
@@ -3466,6 +3551,7 @@ text = "Un juego completo de armadura de pesadilla, hecha con lingotes de metal 
 
 [quest.born_in_chaos.dark_vortex]
 title = "El viento se oscurece"
+text = "Abatir un Dark Vortex. Aparece en la oscuridad."
 
 [quest.born_in_chaos.glutton_fish]
 title = "Horror de las profundidades"
@@ -3489,6 +3575,7 @@ text = "Sir Pumpkinhead solo viene en Halloween, del 25 de octubre al 5 de novie
 
 [quest.born_in_chaos.lord_pumpkinhead]
 title = "La última noche"
+text = "Un Transmuting Elixir, usado sobre una Infernal Evil Pumpkin, invoca a Lord Pumpkinhead."
 loot_title = "Bolsa grande de suministros"
 
 [quest.born_in_chaos.krampus]
@@ -3777,7 +3864,7 @@ subtitle = "Vencerlos de nuevo para conseguir más botín"
 title = "Salón de campeones"
 text = [
   "Todos los jefes de aquí se pueden volver a combatir. Cada combate se desbloquea tras vencer al jefe una vez en su propio capítulo, y se reinicia un día o dos después de reclamar la recompensa.",
-  "El dragón vuelve con cuatro cristales del End sobre el portal de salida. La mayoría de los jefes de Cataclysm se pueden invocar otra vez en su altar.",
+  "El dragón vuelve con cuatro cristales del End sobre el portal de salida. Los jefes de Cataclysm vuelven donde cayeron: en su altar o su lápida, o en el bloque que dejan, que pide el ojo correspondiente.",
 ]
 check = "Que vengan"
 
@@ -3995,11 +4082,16 @@ text = "Cada jefe de Cataclysm suelta su propio tema."
 
 [quest.collections.discs_quark]
 title = "Sonidos ambientales"
-text = "Los discos ambientales de Quark: también pueden caer de creepers abatidos por esqueletos."
+text = "Los discos ambientales de Quark. Una araña abatida por un esqueleto puede soltar uno."
 
 [quest.collections.discs_misc]
 title = "De todo un poco"
-text = "Un disco de cada uno: Naturalist, Friends & Foes, Mowzie's Mobs y Supplementaries."
+text = [
+  "Wild Ones: lo llevan algunos zorros adultos.",
+  "Around the Corner: en cofres de minas abandonadas.",
+  "Petiole: de un Frostmaw sin su cristal de hielo, abatido mientras llueve o nieva.",
+  "Heave Ho: de un creeper con toda su salud, abatido por una sola bala de cañón.",
+]
 
 [quest.collections.artifacts_movement]
 title = "Artefactos: en movimiento"
@@ -4020,12 +4112,15 @@ text = "Encontrar estas armas únicas de Simply Swords."
 
 [quest.collections.unique_storm]
 title = "Únicas: tormenta"
+text = "Cuatro armas únicas, en cofres de mazmorras y estructuras."
 
 [quest.collections.unique_frost]
 title = "Únicas: escarcha y viento"
+text = "Cuatro armas únicas, en cofres de mazmorras y estructuras."
 
 [quest.collections.unique_soul]
 title = "Únicas: almas"
+text = "Cuatro armas únicas, en cofres de mazmorras y estructuras."
 
 [quest.collections.trims_all]
 title = "Forjando con estilo"

@@ -96,6 +96,7 @@ give = "minecraft:golden_carrot*8"
 key = "explore"
 title = "Explorer of the Otherside"
 needs = ["echoing_forest", "overcast_columns", "blooming_caverns", "deeplands"]
+text = "Every biome of the Otherside."
 advancement = "deeperdarker:main/explore_otherside"
 give = "deeperdarker:sculk_gleam*8"
 
@@ -128,6 +129,7 @@ give = "minecraft:diamond*2"
 key = "reinforced_shard"
 title = "Reinforced echo shard"
 needs = "echo_shards"
+text = "An echo shard, crafted with four warden carapaces and four phantom membranes."
 advancement = "deeperdarker:main/obtain_reinforced_echo_shard"
 give = ["minecraft:echo_shard*2", "minecraft:phantom_membrane*4"]
 
@@ -143,6 +145,7 @@ give = "minecraft:barrel*4"
 key = "staff"
 title = "Sonorous staff"
 needs = "temple"
+text = "Two sculk bones, two soul crystals and a Heart of the Deep make the staff."
 advancement = "deeperdarker:main/obtain_sonorous_staff"
 give = "deeperdarker:soul_crystal*2"
 

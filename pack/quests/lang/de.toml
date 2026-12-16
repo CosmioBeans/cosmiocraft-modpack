@@ -192,7 +192,6 @@ subtitle = "Feldfrüchte, Tiere und die Küche von Farmer's Delight"
 
 [quest.farming_food.seeds]
 title = "Hobbygärtner"
-text = "Irgendeinen Samen pflanzen. Vorher die Erde neben Wasser mit einer Hacke bearbeiten."
 
 [quest.farming_food.bread]
 title = "Unser täglich Brot"
@@ -203,7 +202,6 @@ text = "Zwei Tiere mit ihrem Lieblingsfutter vermehren."
 
 [quest.farming_food.fish]
 title = "Anglerglück"
-text = "Mit einer Angel einen Fisch fangen."
 
 [quest.farming_food.honey]
 title = "Bienen zu Gast"
@@ -1011,7 +1009,6 @@ title = "Sehr braver Hund"
 
 [quest.dogs.charm]
 title = "Ach, hab ich mich erschreckt"
-text = "Den eigenen Hund mit „Erschaffe Hund“ herbeirufen."
 
 [quest.dogs.fetch]
 title = "Apportieren"
@@ -1276,7 +1273,6 @@ text = "Dungeons and Taverns baut Tavernen mitten in die Wildnis. Der Wirt hat A
 
 [quest.structures.tavern_quest]
 title = "Geht aufs Haus"
-text = "Mit einem Tavernenkartographen handeln, um eine Abenteuerkarte zu bekommen."
 loot_title = "Der Dank des Wirts"
 
 [quest.structures.outpost]
@@ -1302,7 +1298,6 @@ text = "YUNG's Better Desert Temples: Rätsel, Fallen und das Grab eines Pharaos
 
 [quest.structures.desert_temple_clear]
 title = "Grabräuber"
-text = "Den Tempel säubern."
 loot_title = "Das Gold des Pharaos"
 
 [quest.structures.jungle_temple]
@@ -1500,7 +1495,6 @@ title = "Sturm in der Flasche"
 
 [quest.dungeons.miner_outpost]
 title = "Bergarbeiter-Außenposten"
-text = "Den Bergarbeiter-Außenposten in den Tafelbergen zurückerobern."
 
 [quest.dungeons.all_minibosses]
 title = "Bossjäger"
@@ -1550,7 +1544,6 @@ text = "Im Wald werfen Deer ihre Antler ab."
 
 [quest.wildlife.bear_honey]
 title = "Naschkatze"
-text = "Einen Bear mit einer Honigwabe füttern. Braunbären sind nicht immer so freundlich."
 
 [quest.wildlife.hippo]
 title = "Hungriges Hippo"
@@ -1575,7 +1568,6 @@ title = "Gelber Farbstoff"
 
 [quest.wildlife.beehive]
 title = "Bienenstöcke aller Art"
-text = "Friends & Foes fügt Bienenstöcke aus jeder Holzart hinzu."
 
 [quest.wildlife.copper_golem]
 title = "Kupfergolem"
@@ -1617,7 +1609,6 @@ text = "Schnüffler-Eier stammen aus warmen Ozeanruinen."
 
 [quest.wildlife.allay]
 title = "Ein Freund, ein guter Freund"
-text = "Einen Hilfsgeist aus einem Plünderer-Außenposten oder einem Waldanwesen befreien und ihm einen Gegenstand geben."
 
 [quest.wildlife.breed_all]
 title = "Paarweise"
@@ -1697,7 +1688,6 @@ loot_title = "Bastionsschatz"
 
 [quest.nether.anchor]
 title = "Nicht ganz „sieben“ Leben"
-text = "Einen Seelenanker mit Leuchtstein aufladen, damit der Wiedereinstiegspunkt im Nether liegt."
 
 [quest.nether.keep]
 title = "Nether-Burg"
@@ -2509,7 +2499,6 @@ text = "Ein Wasserrad dreht sich in fließendem Wasser. Die erste Quelle für Ro
 
 [quest.create.goggles]
 title = "Ingenieursbrille"
-text = "Der Schraubenschlüssel dreht Blöcke; die Brille zeigt Geschwindigkeit und Belastung an."
 
 [quest.create.shifting_gears]
 title = "Gangwechsel"
@@ -2617,7 +2606,6 @@ title = "Signale"
 
 [quest.create.long_travel]
 title = "Langstrecke"
-text = "Mit dem Zug weit reisen."
 
 [quest.create.display]
 title = "Anzeige-Link"
@@ -2632,7 +2620,6 @@ title = "Frosch-Anschluss für Pakete"
 
 [quest.create.stock_ticker]
 title = "Lagerticker"
-text = "Alle verbundenen Lager auf einmal einsehen und daraus bestellen."
 
 [quest.create.rolling_mill]
 title = "Walzwerk"
@@ -2712,10 +2699,6 @@ text = [
 
 [quest.create.kinetic_battery]
 title = "Kinetische Batterie"
-text = [
-  "Speichert Rotation für später. Ohne Redstone-Signal lädt sie sich mit der Rotation an ihrer Vorderseite auf; mit Signal gibt sie Belastungskapazität mit fester Geschwindigkeit zurück.",
-  "Eine abgebaute Batterie behält ihre Ladung. Ein Präzisionsgetriebe, Messingrahmen, Eisenbleche und Redstone ergeben 8.",
-]
 
 [quest.create.pulse_generator]
 title = "Sequenzierter Impulsgenerator"
@@ -2806,7 +2789,6 @@ text = "Eine Spitzhacke zum Werfen. Sie kommt mit allem zurück, was sie abgebau
 
 [quest.quark.flamerang]
 title = "Flamerang"
-text = "Die Nether-Version, mit Netherit hergestellt."
 
 [quest.quark.seed_pouch]
 title = "Saatbeutel"
@@ -2830,7 +2812,6 @@ text = "Der Rucksack von Quark, hergestellt aus Verwüsterfell von Überfällen.
 
 [quest.quark.matrix]
 title = "Matrixverzauberung"
-text = "Der Zaubertisch von Quark: Gegenstände hineinlegen, um die Verzauberungen auszuwählen und zu lenken."
 
 [quest.quark.ancient_tome]
 title = "Alte Schinken"
@@ -2842,7 +2823,6 @@ text = "Am Schmiedetisch ändern eine Schmiedevorlage für Runengravur und ein F
 
 [quest.quark.shiba]
 title = "Shiba Inu"
-text = "Shiba Inus leben in den Bergen. Ein gezähmter Shiba Inu bringt Pfeile zurück."
 
 [quest.quark.foxhound]
 title = "Foxhound"
@@ -2945,7 +2925,6 @@ text = "Fasst mehrere Pfeilarten. Alt+Q gedrückt halten, um auszuwählen, welch
 
 [quest.supplementaries.cannon]
 title = "Feuer"
-text = "Eine Cannon verschießt Cannonballs oder fast alles andere, was man hineinlädt."
 
 [quest.supplementaries.wrench]
 title = "Wrench"
@@ -3005,7 +2984,6 @@ title = "Axt der Tausend Metalle"
 
 [quest.mowzies_mobs.grove]
 title = "Umvuthana-Hain"
-text = "Maskierte Umvuthana leben in Hainen in der Savanne. Unbemerkt hineinschleichen."
 
 [quest.mowzies_mobs.raptor]
 title = "Umvuthana Raptor"
@@ -3094,7 +3072,6 @@ title = "Ignited Revenant"
 
 [quest.cataclysm.ignis]
 title = "Ignis"
-text = "Ein flammender Ritter. Ignis lässt Ignitium fallen."
 loot_title = "Schatzbeutel"
 
 [quest.cataclysm.ignitium]
@@ -3542,10 +3519,6 @@ subtitle = "Noch einmal besiegen, für mehr Beute"
 
 [quest.boss_rematches.hall]
 title = "Halle der Champions"
-text = [
-  "Jeder Boss hier lässt sich erneut bekämpfen. Jeder Kampf wird freigeschaltet, sobald der Boss einmal in seinem eigenen Kapitel besiegt wurde, und wird ein bis zwei Tage nach dem Einfordern der Belohnung zurückgesetzt.",
-  "Der Drache kehrt mit vier Enderkristallen auf dem Ausgangsportal zurück. Die meisten Bosse aus Cataclysm lassen sich an ihrem Altar erneut beschwören.",
-]
 check = "Nur her damit"
 
 [quest.boss_rematches.dragon]
@@ -3725,11 +3698,9 @@ text = "Jeder Boss aus Cataclysm lässt seine eigene Melodie fallen."
 
 [quest.collections.discs_quark]
 title = "Umgebungsklänge"
-text = "Die Ambienteplatten von Quark: Auch sie können fallen, wenn Skelette Creeper erschießen."
 
 [quest.collections.discs_misc]
 title = "Krimskrams"
-text = "Je eine Platte aus Naturalist, Friends & Foes, Mowzie's Mobs und Supplementaries."
 
 [quest.collections.artifacts_movement]
 title = "Artefakte: in Bewegung"

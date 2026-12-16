@@ -193,7 +193,6 @@ subtitle = "Растения, животные и кухня Farmer's Delight"
 
 [quest.farming_food.seeds]
 title = "Поле чудес"
-text = "Посадить любые семена. Сначала вспахать мотыгой землю рядом с водой."
 
 [quest.farming_food.bread]
 title = "Хлеб насущный"
@@ -204,7 +203,6 @@ text = "Накормить двух животных их любимой едо�
 
 [quest.farming_food.fish]
 title = "На крючке"
-text = "Поймать рыбу удочкой."
 
 [quest.farming_food.honey]
 title = "Пора подкрепиться"
@@ -1012,7 +1010,6 @@ title = "Очень хороший пёс"
 
 [quest.dogs.charm]
 title = "Ах, как напугал"
-text = "Призвать свою собаку собачьим амулетом."
 
 [quest.dogs.fetch]
 title = "Апорт"
@@ -1277,7 +1274,6 @@ text = "Dungeons and Taverns строит таверны вдали от пос�
 
 [quest.structures.tavern_quest]
 title = "За счёт заведения"
-text = "Поторговать с картографом таверны, чтобы получить карту заданий."
 loot_title = "Благодарность трактирщика"
 
 [quest.structures.outpost]
@@ -1303,7 +1299,6 @@ text = "YUNG's Better Desert Temples: головоломки, ловушки и 
 
 [quest.structures.desert_temple_clear]
 title = "Расхититель гробниц"
-text = "Зачистить храм."
 loot_title = "Золото фараона"
 
 [quest.structures.jungle_temple]
@@ -1501,7 +1496,6 @@ title = "Буря в бутылке"
 
 [quest.dungeons.miner_outpost]
 title = "Шахтёрский аванпост"
-text = "Отбить шахтёрский аванпост в бесплодных землях."
 
 [quest.dungeons.all_minibosses]
 title = "Охотник на боссов"
@@ -1551,7 +1545,6 @@ text = "Олени сбрасывают рога в лесу."
 
 [quest.wildlife.bear_honey]
 title = "Сладкоежка"
-text = "Накормить медведя пчелиными сотами. Бурые медведи не всегда так дружелюбны."
 
 [quest.wildlife.hippo]
 title = "Голодный бегемот"
@@ -1576,7 +1569,6 @@ title = "Жёлтый краситель"
 
 [quest.wildlife.beehive]
 title = "Ульи на любой вкус"
-text = "Friends & Foes добавляет ульи из каждой породы дерева."
 
 [quest.wildlife.copper_golem]
 title = "Медный голем"
@@ -1618,7 +1610,6 @@ text = "Яйца нюхача находят в подводных руинах 
 
 [quest.wildlife.allay]
 title = "Просто так"
-text = "Освободить тихоню из аванпоста разбойников или лесного особняка и дать ему предмет."
 
 [quest.wildlife.breed_all]
 title = "Счастливый фермер"
@@ -1698,7 +1689,6 @@ loot_title = "Сокровища бастиона"
 
 [quest.nether.anchor]
 title = "Ларец Кощея"
-text = "Зарядить якорь возрождения светокамнем, чтобы возрождаться в Незере."
 
 [quest.nether.keep]
 title = "Цитадель Незера"
@@ -2510,7 +2500,6 @@ text = "Водяное колесо крутится в текущей воде.
 
 [quest.create.goggles]
 title = "Инженерные очки"
-text = "Гаечный ключ поворачивает блоки, а очки показывают скорость и нагрузку."
 
 [quest.create.shifting_gears]
 title = "Переключая передачи"
@@ -2618,7 +2607,6 @@ title = "Светофоры"
 
 [quest.create.long_travel]
 title = "Дальний путь"
-text = "Проехать на поезде большое расстояние."
 
 [quest.create.display]
 title = "Передатчик информации"
@@ -2633,7 +2621,6 @@ title = "Квакопорт"
 
 [quest.create.stock_ticker]
 title = "Складской тикер"
-text = "Видеть все связанные хранилища сразу и заказывать из них в одном месте."
 
 [quest.create.rolling_mill]
 title = "Прокатный стан"
@@ -2713,10 +2700,6 @@ text = [
 
 [quest.create.kinetic_battery]
 title = "Кинетический накопитель"
-text = [
-  "Запасает вращение на потом. Без редстоун-сигнала заряжается от вращения, поданного спереди; с сигналом отдаёт мощность обратно на постоянной скорости.",
-  "Сломанный накопитель сохраняет заряд. Из механизма точности, латунного корпуса, железных листов и редстоуна получается 8 штук.",
-]
 
 [quest.create.pulse_generator]
 title = "Последовательный генератор импульса"
@@ -2807,7 +2790,6 @@ text = "Кирка, которую бросают. Возвращается со
 
 [quest.quark.flamerang]
 title = "Пламеранг"
-text = "Версия для Незера, сделанная из незерита."
 
 [quest.quark.seed_pouch]
 title = "Мешочек для семян"
@@ -2831,7 +2813,6 @@ text = "Рюкзак из Quark, сделанный из шкуры разори
 
 [quest.quark.matrix]
 title = "Матрица чар"
-text = "Стол зачаровывания из Quark: в него кладут предметы, чтобы выбирать чары и управлять ими."
 
 [quest.quark.ancient_tome]
 title = "Древние фолианты"
@@ -2843,7 +2824,6 @@ text = "На столе кузнеца кузнечный шаблон «Рун�
 
 [quest.quark.shiba]
 title = "Сиба-ину"
-text = "Сиба-ину живут в горах. Прирученный сиба-ину приносит стрелы обратно."
 
 [quest.quark.foxhound]
 title = "Лисья гончая"
@@ -2946,7 +2926,6 @@ text = "Вмещает стрелы нескольких видов. При уд
 
 [quest.supplementaries.cannon]
 title = "Огонь"
-text = "Пушка стреляет пушечными ядрами или почти чем угодно, что в неё зарядят."
 
 [quest.supplementaries.wrench]
 title = "Гаечный ключ"
@@ -3006,7 +2985,6 @@ title = "Axe of a Thousand Metals"
 
 [quest.mowzies_mobs.grove]
 title = "Роща Umvuthana"
-text = "Umvuthana в масках живут в рощах среди саванны. Пробраться туда крадучись."
 
 [quest.mowzies_mobs.raptor]
 title = "Umvuthana Raptor"
@@ -3095,7 +3073,6 @@ title = "Огненный ревенант"
 
 [quest.cataclysm.ignis]
 title = "Игнис"
-text = "Пылающий рыцарь. С Игниса падает игнит."
 loot_title = "Мешок сокровищ"
 
 [quest.cataclysm.ignitium]
@@ -3543,10 +3520,6 @@ subtitle = "Победить их снова ради нового лута"
 
 [quest.boss_rematches.hall]
 title = "Зал чемпионов"
-text = [
-  "Любого босса здесь можно победить снова. Каждый бой открывается после первой победы над боссом в его собственной главе и обновляется через день-два после получения награды.",
-  "Дракон возвращается, если поставить четыре кристалла Энда на портал выхода. Большинство боссов Cataclysm можно снова призвать у их алтаря.",
-]
 check = "Пусть приходят"
 
 [quest.boss_rematches.dragon]
@@ -3726,11 +3699,9 @@ text = "С каждого босса Cataclysm падает пластинка �
 
 [quest.collections.discs_quark]
 title = "Звуки окружения"
-text = "Записи из Quark: их тоже роняют криперы, подстреленные скелетами."
 
 [quest.collections.discs_misc]
 title = "Всякая всячина"
-text = "По одной пластинке из Naturalist, Friends & Foes, Mowzie's Mobs и Supplementaries."
 
 [quest.collections.artifacts_movement]
 title = "Artifacts: в движении"
