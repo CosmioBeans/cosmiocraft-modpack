@@ -5,7 +5,13 @@ it applies to a modpack: a new major version for a change that needs a new world
 new Minecraft version), a minor version for added or removed mods and quests, and a patch version for fixes and
 updated mod versions.
 
-## [Unreleased]
+## [1.5.2] - 2026-12-16
+
+A dashboard that works on a phone, and fixes found in a review of its pages.
+
+### For players
+
+- Nothing changes in the game: the mods, quests, keys and settings are those of 1.5.1.
 
 ### For servers
 
@@ -716,6 +722,7 @@ The first public release.
 - An updater that backs up what it replaces, warns players, restarts the server, and undoes an update that doesn't
   start; `--rollback` undoes the last update.
 
+[1.5.2]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.5.2
 [1.5.1]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.5.1
 [1.5.0]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.5.0
 [1.4.5]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.4.5
