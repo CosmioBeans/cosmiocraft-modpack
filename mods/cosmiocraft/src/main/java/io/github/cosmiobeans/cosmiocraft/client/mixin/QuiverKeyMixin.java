@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * Supplementaries' quiver key (4.1.4) doesn't look at its modifier: with the quiver on Alt+Q, dropping an item with Q
- * opened the quiver's choice too. Without the modifier, pressing the key does nothing; letting go always counts, so
+ * would open the quiver's choice too. Without the modifier, pressing the key does nothing; letting go always counts, so
  * the choice closes whichever key is let go first. Applies only with Supplementaries, and leaves a later one without
  * this method as it is.
  */

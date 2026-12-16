@@ -13,8 +13,8 @@ import org.lwjgl.glfw.GLFW;
  * When Simple Voice Chat's two held keys count. It asks the keyboard itself whether each key is down, which leaves out
  * two things the game's own keys respect; PushToTalkMixin adds them:
  * <ul>
- * <li>The modifier. With push to talk on Z and whisper on Alt+Z, a plain Z was both, and whispering wins: everything
- * said reached half as far.</li>
+ * <li>The modifier. With push to talk on Z and whisper on Alt+Z, a plain Z counts as both for the voice chat, and
+ * whispering wins: everything said reaches half as far.</li>
  * <li>Typing. A key that writes text does not also speak while text is being written. A mouse button or a key such as
  * Caps Lock still does, and so does every key while an inventory or another screen without a text field in use is
  * open.</li>

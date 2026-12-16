@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.3
+
+- The Spanish answer of `/cosmiocraft update` is worded like the other answers.
+
 ## 0.3.2
 
 - `/cosmiocraft settings reload` reads `server.properties` again and uses its changes without a restart: PvP,

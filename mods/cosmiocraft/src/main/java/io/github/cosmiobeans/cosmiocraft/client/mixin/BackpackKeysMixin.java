@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * Sophisticated Backpacks' open key (3.26.25) acts before the screen gets it: a "b" written into a name or a search
- * opened the backpack under the mouse. While text is being written, it stays out. Applies only with Sophisticated
+ * would open the backpack under the mouse. While text is being written, it stays out. Applies only with Sophisticated
  * Backpacks, and leaves a later one without this method as it is.
  */
 @Pseudo

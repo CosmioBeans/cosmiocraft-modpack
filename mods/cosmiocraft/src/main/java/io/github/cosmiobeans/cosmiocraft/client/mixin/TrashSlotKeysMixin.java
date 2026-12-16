@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
  * TrashSlot's keys (21.1.11) act before the screen gets them, and it doesn't ask whether text is being written: in the
- * inventory, Delete in JEI's search deleted the item under the mouse instead of a letter. While text is being written,
+ * inventory, Delete in JEI's search would delete the item under the mouse instead of a letter. While text is being written,
  * they stay out. Applies only with TrashSlot, and leaves a later one without this method as it is.
  */
 @Pseudo

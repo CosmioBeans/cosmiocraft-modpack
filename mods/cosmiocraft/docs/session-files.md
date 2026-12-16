@@ -165,8 +165,8 @@ The same minute on every computer, so two results from the same place can be com
 while live lines run; the mod takes it with the next line. The test waits up to 120 s until a world shows, the window
 has the focus and no screen is open. Then the view turns around the player once every 20 s at the height of the
 horizon for 60 s, without a frame rate limit and without vertical sync; the first 5 s aren't counted. It stops when
-the player moves, attacks or uses something, is hurt, opens a screen, leaves the world or switches to another window.
-Both settings go back to the player's own in every case. A request from before the live lines started is dropped.
+the player moves, attacks or uses something, is hurt, opens a screen, leaves the world or switches to another window,
+and when the live lines end, also while it still waits. Both settings go back to the player's own in every case. A request from before the live lines started is dropped.
 
 ## Breadcrumb, format 1
 

@@ -17,13 +17,13 @@ import org.slf4j.Logger;
 /**
  * The app's fixed test: the same minute on every computer. The view turns around the player three times at the height
  * of the horizon, with no limit on the frame rate and without vertical sync, so two results from the same place can be
- * compared. It waits until the game has the focus and no screen is open, stops as soon as the player does something or
- * is hurt, and puts the two settings back in every case. Render thread only.
+ * compared. It waits until the game has the focus and no screen is open, stops as soon as the player moves, attacks,
+ * uses something or is hurt, and puts the two settings back in every case. Render thread only.
  */
 final class FixedTest {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final int SECONDS = 60;
-    /** The first turn of the view loads what it shows, so the first seconds aren't counted. */
+    /** The game loads much of what the view shows in its first seconds, so these aren't counted. */
     private static final int WARM_UP_SECONDS = 5;
     private static final double SECONDS_PER_TURN = 20;
     private static final int WAIT_SECONDS = 120;
@@ -101,7 +101,7 @@ final class FixedTest {
                 Component.translatable("cosmiocraft.test.running", SECONDS - (int) seconds), false);
     }
 
-    /** The test ends without a result: the game closes, or the player left the world. */
+    /** The test ends without a result: the player acted or left the world, the app stopped asking, or the game closes. */
     void stop() {
         if (state == State.RUNNING) {
             restore();

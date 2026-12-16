@@ -93,7 +93,7 @@
   "cosmiocraft_server.answer.update.newer": "Versión más nueva: CosmioCraft %s",
   "cosmiocraft_server.answer.update.current": "Esta es la versión más nueva.",
   "cosmiocraft_server.answer.update.waiting": "CosmioCraft %s está descargado y se instala en el próximo inicio.",
-  "cosmiocraft_server.answer.update.how": "Para actualizar, ejecutá %s en la computadora del servidor.",
+  "cosmiocraft_server.answer.update.how": "Para actualizar, ejecutar %s en la computadora del servidor.",
   "cosmiocraft_server.answer.logbook.line": "%s  %s",
   "cosmiocraft_server.answer.logbook.none": "Todavía no hay acciones del panel registradas.",
   "cosmiocraft_server.answer.maintenance.on": "Marca de mantenimiento activada.",

@@ -461,6 +461,11 @@ public final class SessionRecorder {
                     }
                 }
             } else {
+                // The app no longer measures, so nothing waits for a test's result.
+                testAsked = false;
+                if (test != null) {
+                    test.stop();
+                }
                 writer.execute(this::startLiveIfAsked);
             }
         }

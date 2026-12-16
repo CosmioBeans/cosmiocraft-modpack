@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.3
+
+- **Stop check** in the CosmioCraft app also ends a fixed test that still waits for the game to come to the front.
+  Before, it started anyway once the player was back in the game.
+- The fixed test's line in the game says what stops it: moving, attacking or using something.
+
 ## 0.2.2
 
 - A short hitch every two seconds is gone. On Windows, asking Java for the game's processor use took about 30 ms, and

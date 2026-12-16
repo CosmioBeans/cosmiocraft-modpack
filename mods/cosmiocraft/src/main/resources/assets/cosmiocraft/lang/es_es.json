@@ -12,7 +12,7 @@
   "cosmiocraft.refusal.details": "Detalles",
   "cosmiocraft.refusal.detail.server": "Servidor: CosmioCraft %s. Huella de los mods que necesitan ambos lados: %s.",
   "cosmiocraft.refusal.detail.server_unknown": "Servidor: CosmioCraft, versión desconocida. Huella de los mods que necesitan ambos lados: %s.",
-  "cosmiocraft.test.running": "Prueba de rendimiento: quedan %s s. Cualquier movimiento la detiene.",
+  "cosmiocraft.test.running": "Prueba de rendimiento: quedan %s s. Moverse, atacar o usar algo la detiene.",
   "cosmiocraft.test.stopped": "Prueba de rendimiento detenida",
   "cosmiocraft.test.done": "Prueba de rendimiento terminada: %s FPS en promedio",
   "cosmiocraft.title.join": "Entrar",

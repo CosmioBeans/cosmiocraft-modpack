@@ -20,7 +20,7 @@ import net.minecraft.server.players.PlayerList;
  *
  * <p>The game reads the file only when it starts, and writes the whole file from memory whenever a command changes the
  * whitelist or the idle time, which undoes a change made to the file in between. Reading it again therefore replaces
- * the properties in memory as well. The file itself is not written here.
+ * the properties in memory as well. The game writes the file here only with a changed idle time, from the new values.
  */
 public final class ServerSettings {
     private ServerSettings() {

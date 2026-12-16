@@ -2,7 +2,7 @@ package io.github.cosmiobeans.cosmiocraft.client;
 
 /**
  * The size of an announcement's title on the screen. The game draws a title at 4 times its text size and a subtitle at
- * twice, whatever the window's width, so "Server stop in 10 seconds" ran past both edges of a small window.
+ * twice, whatever the window's width: "Server stop in 10 seconds" is wider than a small window.
  */
 public final class TitleSize {
     /** Free space kept at each side, in the interface's own pixels. */
