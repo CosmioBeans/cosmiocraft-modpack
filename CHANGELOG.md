@@ -20,8 +20,9 @@ Every quest and advancement checked against the game, and fixes for the server a
   - "A weapon with a name" counts any of Simply Swords' unique weapons. It wanted a runic tablet.
   - "Hajimemashite, buddy" also gives the doggy charm that "Ah, what a fright" needs. Nothing else in the game does.
 - The quests for Nature's Compass and the Explorer's Compass ask for those two compasses. A plain compass was enough.
-- Every quest that follows an advancement says what it asks for. 86 of them showed only its name, and 23 others left
-  out a condition or had it wrong, such as how a visit to the Umvuthana grove counts.
+- Every quest that follows an advancement says what it asks for; 86 of them showed only its name. The texts of 23 more
+  quests are corrected where they left out a condition or had it wrong, such as how a visit to the Umvuthana grove
+  counts.
 - Seven quests open at the right point: the Valkyrie lance after the bronze dungeon, the clawdian after the Acropolis,
   the ender golem after the ruined citadel, the Spider Queen after the toxic lair, Lord Pumpkinhead after the
   transmuting elixir, the rainbow armor after the color runes, and the sniffer egg from the start.
