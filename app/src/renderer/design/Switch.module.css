@@ -1,7 +1,6 @@
 .switch {
   display: flex;
   flex: none;
-  justify-content: flex-start;
   width: 52px;
   height: 30px;
   padding: 3px;
@@ -9,10 +8,10 @@
   border-radius: var(--radius);
   background: var(--line-strong);
   cursor: pointer;
+  transition: background-color var(--quick);
 }
 
 .switch[aria-checked='true'] {
-  justify-content: flex-end;
   background: var(--accent);
 }
 
@@ -20,6 +19,12 @@
   width: 24px;
   height: 24px;
   background: var(--text);
+  transition: transform var(--quick) var(--ease-out);
+}
+
+/* Across the track: its width without the padding and the block. */
+.switch[aria-checked='true'] .thumb {
+  transform: translateX(22px);
 }
 
 .switch:disabled {

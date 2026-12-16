@@ -129,6 +129,38 @@
   gap: 4px 24px;
 }
 
+/* Enough height for a pointer, in a line of small text. */
+.releaseLinks a {
+  padding-block: 2px;
+}
+
+/* The points of one change: a line each, after a small square. */
+.points {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 6px;
+  padding: 0;
+  color: var(--text-2);
+  font-size: var(--size-detail);
+  list-style: none;
+}
+
+.points li {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.points li::before {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  background: var(--text-3);
+  content: '';
+  transform: translateY(-2px);
+}
+
 .summary {
   padding: 14px 16px 12px;
   border-bottom: 1px solid var(--row-line);

@@ -368,7 +368,6 @@ export const ptBR: Translation = {
     allGroups: 'Todas as teclas',
     find: 'Procurar uma tecla',
     findHint: 'Nome ou tecla, por exemplo Alt+J',
-    count: (n) => plural(n, '1 tecla', `${n} teclas`),
     noMatch: (query) => `Nenhuma tecla corresponde a “${query}”.`,
     notSet: 'Não definida',
     packKey: (name) => `Padrão do modpack: ${name}.`,
@@ -969,7 +968,6 @@ export const ptBR: Translation = {
     view: 'Mostrar',
     views: { mods: 'Mods', chapters: 'Capítulos de missões' },
     mods: 'Mods',
-    modCount: (n) => plural(n, '1 mod', `${n} mods`),
     libraries: 'Bibliotecas',
     find: 'Procurar um mod',
     findHint: 'Nome ou o que adiciona, por exemplo mochila',
@@ -1024,7 +1022,6 @@ export const ptBR: Translation = {
     tryAgain: 'Tentar novamente',
     notInstalled:
       'Primeiro, instale o modpack em Início. Depois, as capturas de tela do jogo aparecem aqui.',
-    count: (n) => plural(n, '1 imagem', `${n} imagens`),
     openFolder: 'Abrir pasta',
     empty: 'Ainda não há capturas de tela. No jogo, F2 salva uma.',
     emptyKey: (key) => `Ainda não há capturas de tela. No jogo, ${key} salva uma.`,

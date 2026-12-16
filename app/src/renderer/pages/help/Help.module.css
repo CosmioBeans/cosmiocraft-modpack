@@ -122,22 +122,21 @@
 }
 
 .tools {
-  margin-top: 44px;
+  margin-top: 36px;
 }
 
 .tool {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px 28px;
-  padding-block: 16px;
+  gap: 12px 24px;
 }
 
 .toolText {
   display: flex;
-  flex: 1 1 340px;
+  flex: 1 1 320px;
   flex-direction: column;
-  gap: 4px;
+  gap: 3px;
   min-width: 0;
 }
 
@@ -156,8 +155,8 @@
 }
 
 .toolHeading {
-  font-size: var(--size-large);
-  font-weight: 700;
+  font-size: var(--size-body);
+  font-weight: 600;
 }
 
 .toolAbout {
@@ -181,7 +180,7 @@
 }
 
 .common {
-  margin-top: 32px;
+  margin-top: 36px;
 }
 
 .problem {
@@ -193,7 +192,7 @@
   align-items: center;
   gap: 16px;
   min-height: 52px;
-  font-size: var(--size-large);
+  font-weight: 600;
   list-style: none;
   cursor: pointer;
 }

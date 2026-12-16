@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import styles from './Confirm.module.css';
 import { Button } from './Button.tsx';
+import { cx } from './cx.ts';
 
 interface ConfirmProps {
   /** What will happen, in a sentence, including what is kept. */
@@ -25,7 +26,7 @@ export function Confirm({
   onCancel,
 }: ConfirmProps) {
   return (
-    <div className={styles.confirm}>
+    <div className={cx(styles.confirm, 'unfold')}>
       <p className={styles.question}>{question}</p>
       <div className={styles.buttons}>
         <Button tone={tone} onClick={onConfirm} disabled={busy}>

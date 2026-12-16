@@ -24,8 +24,15 @@
   font-variant-ligatures: none;
 }
 
-.aside {
-  margin-top: 20px;
+/* The same space under the title on every page, whatever comes first, and the same between a page's sections. */
+.page > .title + * {
+  margin-top: 28px;
+}
+
+@media (max-height: 720px) {
+  .page > .title + * {
+    margin-top: 20px;
+  }
 }
 
 .section {

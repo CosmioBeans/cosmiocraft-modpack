@@ -18,6 +18,7 @@ import { Page } from '../../design/Page.tsx';
 import { Panel } from '../../design/Panel.tsx';
 import { Status } from '../../design/Status.tsx';
 import { TextField } from '../../design/TextField.tsx';
+import { useMovingMark } from '../../design/useMovingMark.ts';
 import { useNavigation } from '../../shell/navigation.ts';
 import { actionName } from '../../texts/actions.ts';
 import { bindingName, keyName, modifierName, type KeyboardLayout } from '../../texts/keys.ts';
@@ -237,6 +238,8 @@ function KeyList({ rows, busy, recording, onRecord, onRecorded, onUsePackKey }: 
   const [group, setGroup] = useState<string | null>(null);
   const [query, setQuery] = useState('');
   const deferredQuery = useDeferredValue(query);
+  const groupList = useRef<HTMLElement>(null);
+  useMovingMark(groupList, group ?? '');
 
   // Each group by its English name, which picks it, with its name as the page shows it and its number of keys.
   const groups = useMemo(() => {
@@ -273,7 +276,7 @@ function KeyList({ rows, busy, recording, onRecord, onRecorded, onUsePackKey }: 
     <div className={styles.columns}>
       <div className={styles.groups}>
         <Panel title={t.controls.groups} size="grow" flush>
-          <nav aria-label={t.controls.groups} className={styles.groupList}>
+          <nav ref={groupList} aria-label={t.controls.groups} className={styles.groupList}>
             <GroupButton
               name={t.controls.allGroups}
               lang={undefined}
@@ -302,7 +305,7 @@ function KeyList({ rows, busy, recording, onRecord, onRecorded, onUsePackKey }: 
       <div className={styles.keys}>
         <Panel
           title={groupTitle}
-          count={<span aria-live="polite">{t.controls.count(shown.length)}</span>}
+          count={<span aria-live="polite">{shown.length}</span>}
           tools={
             <div className={styles.find}>
               <TextField
@@ -357,7 +360,11 @@ function GroupButton(props: {
       aria-pressed={props.pressed}
       onClick={props.onPick}
     >
-      <span className={styles.groupMark} aria-hidden="true" />
+      <span
+        className={styles.groupMark}
+        data-chosen={props.pressed ? '' : undefined}
+        aria-hidden="true"
+      />
       <span className={styles.groupName} lang={props.lang}>
         {props.name}
       </span>

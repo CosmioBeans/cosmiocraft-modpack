@@ -366,7 +366,6 @@ export const de: Translation = {
     allGroups: 'Alle Tasten',
     find: 'Taste suchen',
     findHint: 'Name oder Taste, z. B. Alt+J',
-    count: (n) => plural(n, '1 Taste', `${n} Tasten`),
     noMatch: (query) => `Keine Taste passt zu „${query}“.`,
     notSet: 'Nicht belegt',
     packKey: (name) => `Standard des Packs: ${name}.`,
@@ -974,7 +973,6 @@ export const de: Translation = {
     view: 'Ansicht',
     views: { mods: 'Mods', chapters: 'Quest-Kapitel' },
     mods: 'Mods',
-    modCount: (n) => plural(n, '1 Mod', `${n} Mods`),
     libraries: 'Bibliotheken',
     find: 'Mod suchen',
     // The mods' descriptions are in English, so the example is an English word.
@@ -1029,7 +1027,6 @@ export const de: Translation = {
     tryAgain: 'Wiederholen',
     notInstalled:
       'Zuerst das Pack auf der Startseite installieren. Danach werden hier die Screenshots des Spiels aufgeführt.',
-    count: (n) => plural(n, '1 Bild', `${n} Bilder`),
     openFolder: 'Ordner öffnen',
     empty: 'Noch keine Screenshots. F2 nimmt im Spiel einen auf.',
     emptyKey: (key) => `Noch keine Screenshots. ${key} nimmt im Spiel einen auf.`,

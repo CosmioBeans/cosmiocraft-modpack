@@ -359,7 +359,6 @@ export const ja: Translation = {
     allGroups: 'すべてのキー',
     find: 'キーを検索',
     findHint: '名前またはキー（例：Alt+J）',
-    count: (n) => `キー ${n} 個`,
     noMatch: (query) => `「${query}」に一致するキーはありません。`,
     notSet: '未割り当て',
     packKey: (name) => `Mod パックの初期設定：${name}`,
@@ -913,7 +912,6 @@ export const ja: Translation = {
     view: '表示',
     views: { mods: 'Mod', chapters: 'クエストチャプター' },
     mods: 'Mod',
-    modCount: (n) => `Mod ${n} 個`,
     libraries: 'ライブラリ',
     find: 'Mod を検索',
     findHint: '名前または追加内容（例：backpack）',
@@ -966,7 +964,6 @@ export const ja: Translation = {
     tryAgain: '再試行',
     notInstalled:
       '先に「ホーム」から Mod パックをインストールする必要があります。ゲームのスクリーンショットは、その後ここに一覧表示されます。',
-    count: (n) => `${n} 枚`,
     openFolder: 'フォルダーを開く',
     empty: 'スクリーンショットはまだありません。ゲーム内で F2 を押すと保存されます。',
     emptyKey: (key) =>

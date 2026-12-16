@@ -346,7 +346,6 @@ export const tr: Translation = {
     allGroups: 'Tüm tuşlar',
     find: 'Tuş bul',
     findHint: 'Ad ya da tuş, örneğin Alt+J',
-    count: (n) => `${n} tuş`,
     noMatch: (query) => `“${query}” ile eşleşen tuş yok.`,
     notSet: 'Atanmamış',
     packKey: (name) => `Paket varsayılanı: ${name}.`,
@@ -899,7 +898,6 @@ export const tr: Translation = {
     view: 'Göster',
     views: { mods: 'Modlar', chapters: 'Görev bölümleri' },
     mods: 'Modlar',
-    modCount: (n) => `${n} mod`,
     libraries: 'Kütüphaneler',
     find: 'Mod bul',
     findHint: 'Ad ya da açıklamadaki bir sözcük, örneğin backpack',
@@ -953,7 +951,6 @@ export const tr: Translation = {
     tryAgain: 'Tekrar dene',
     notInstalled:
       'Önce paket Ana sayfadan yüklenmeli. Oyunun ekran görüntüleri daha sonra burada listelenir.',
-    count: (n) => `${n} görüntü`,
     openFolder: 'Klasörü aç',
     empty: 'Henüz ekran görüntüsü yok. Oyunda F2 tuşu bir ekran görüntüsü kaydeder.',
     emptyKey: (key) =>

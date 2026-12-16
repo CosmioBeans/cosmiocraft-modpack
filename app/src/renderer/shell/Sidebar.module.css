@@ -90,7 +90,8 @@
 
 .version {
   color: var(--text-3);
-  font: 500 var(--size-note)/1.4 var(--font-mono);
+  font-size: var(--size-note);
+  line-height: 1.4;
 }
 
 /* A ready update of the app: one line and the restart, in the sidebar's own type. */
@@ -101,6 +102,11 @@
   gap: 8px;
   color: var(--text);
   font: 400 var(--size-note)/1.4 var(--font-body);
+}
+
+/* Enough height for a pointer, in a line of small text. */
+.update a {
+  padding-block: 3px;
 }
 
 /* A line about the app's update that needs nothing from the player. */

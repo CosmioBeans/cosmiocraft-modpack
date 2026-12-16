@@ -24,7 +24,16 @@ export function WhatsNew({ release }: { release: Release }) {
         {changes.length > 0 ? (
           <ul className="panel-rows">
             {changes.map((change) => (
-              <li key={change}>{change}</li>
+              <li key={change.text}>
+                {change.text}
+                {change.points.length > 0 && (
+                  <ul className={styles.points}>
+                    {change.points.map((point) => (
+                      <li key={point}>{point}</li>
+                    ))}
+                  </ul>
+                )}
+              </li>
             ))}
           </ul>
         ) : (

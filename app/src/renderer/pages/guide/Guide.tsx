@@ -51,13 +51,6 @@ export function Guide() {
 
   return (
     <Page title={t.guide.title} fit>
-      <p className={styles.version}>
-        {state.installed
-          ? t.guide.installed(state.version)
-          : state.trouble === null
-            ? t.guide.latest(state.version)
-            : `${t.guide.cached(state.version)} ${releaseTroubleText(state.trouble, t)}`}
-      </p>
       <div className={styles.views}>
         <Choice
           label={t.guide.view}
@@ -68,6 +61,13 @@ export function Guide() {
           value={view}
           onChange={setView}
         />
+        <p className={styles.version}>
+          {state.installed
+            ? t.guide.installed(state.version)
+            : state.trouble === null
+              ? t.guide.latest(state.version)
+              : `${t.guide.cached(state.version)} ${releaseTroubleText(state.trouble, t)}`}
+        </p>
       </div>
       <div className={styles.frame}>
         {view === 'mods' ? (
@@ -117,7 +117,7 @@ function ModList({
   return (
     <Panel
       title={t.guide.mods}
-      count={<span aria-live="polite">{t.guide.modCount(shown.length)}</span>}
+      count={<span aria-live="polite">{shown.length}</span>}
       tools={
         <>
           <Tick label={t.guide.libraries} on={libraries} onChange={setLibraries} />
@@ -439,7 +439,11 @@ function GroupRows({
             >
               {head}
             </button>
-            {expanded && <QuestList id={listId} quests={chapter.quests} english={english} />}
+            {expanded && (
+              <div className="unfold">
+                <QuestList id={listId} quests={chapter.quests} english={english} />
+              </div>
+            )}
           </li>
         );
       })}

@@ -2,7 +2,6 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
-  margin-top: 24px;
 }
 
 .summary {
@@ -10,7 +9,6 @@
   flex: none;
   flex-direction: column;
   gap: 12px;
-  margin-top: 20px;
 }
 
 .statusLine {
@@ -180,6 +178,7 @@
 /* A key's caps are the button that records a new key for it. */
 .keyButton {
   padding: 4px;
+  font: inherit;
   border: 1px solid transparent;
   border-radius: var(--radius);
   background: none;

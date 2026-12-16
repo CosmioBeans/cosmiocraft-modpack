@@ -376,7 +376,6 @@ export const pl: Translation = {
     allGroups: 'Wszystkie klawisze',
     find: 'Znajdź klawisz',
     findHint: 'Nazwa lub klawisz, np. Alt+J',
-    count: (n) => plural(n, `${n} klawisz`, `${n} klawisze`, `${n} klawiszy`),
     noMatch: (query) => `Żaden klawisz nie pasuje do „${query}”.`,
     notSet: 'Nieprzypisany',
     packKey: (name) => `Domyślny klawisz paczki: ${name}.`,
@@ -1013,7 +1012,6 @@ export const pl: Translation = {
     view: 'Widok',
     views: { mods: 'Mody', chapters: 'Rozdziały zadań' },
     mods: 'Mody',
-    modCount: (n) => plural(n, `${n} mod`, `${n} mody`, `${n} modów`),
     libraries: 'Biblioteki',
     find: 'Znajdź mod',
     // The mods' descriptions are in English, so the example is an English word.
@@ -1071,7 +1069,6 @@ export const pl: Translation = {
     tryAgain: 'Ponów próbę',
     notInstalled:
       'Najpierw zainstaluj paczkę na stronie „Start”. Potem pojawią się tutaj zrzuty ekranu z gry.',
-    count: (n) => plural(n, `${n} obraz`, `${n} obrazy`, `${n} obrazów`),
     openFolder: 'Otwórz folder',
     empty: 'Nie ma jeszcze zrzutów ekranu. Klawisz F2 w grze zapisuje zrzut ekranu.',
     emptyKey: (key) =>

@@ -5,15 +5,18 @@
   margin-top: 24px;
 }
 
-.version {
+/* The switch between the mods and the quest book, and beside it the version the guide is about. */
+.views {
+  display: flex;
   flex: none;
-  margin-top: 14px;
-  color: var(--text-2);
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
 }
 
-.views {
-  flex: none;
-  margin-top: 24px;
+.version {
+  flex: 1 1 320px;
+  color: var(--text-2);
 }
 
 /* The list takes the window's height and scrolls inside its frame. */
@@ -150,7 +153,7 @@
 .quests {
   flex: none;
   color: var(--text-2);
-  font: 500 var(--size-note)/1.5 var(--font-mono);
+  font-size: var(--size-note);
   white-space: nowrap;
 }
 

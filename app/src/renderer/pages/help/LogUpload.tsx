@@ -64,6 +64,7 @@ export function LogUploadRow() {
       </div>
       {log === null && state.name !== 'sent' && (
         <Button
+          size="small"
           disabled={state.name === 'cleaning'}
           onClick={() => {
             void clean();

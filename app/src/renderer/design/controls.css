@@ -28,9 +28,10 @@
   color: var(--ink);
   font: 700 var(--size-body)/1.2 var(--font-body);
   cursor: pointer;
+  /* The color comes at once and leaves slowly, and so does the edge a press pushes in. */
   transition:
-    padding var(--press),
-    box-shadow var(--press);
+    background-color var(--quick),
+    box-shadow var(--quick) var(--ease-out);
 }
 
 .button.large {
@@ -48,6 +49,7 @@
 
 .button:hover:not(:disabled) {
   background: var(--face-hover);
+  transition-duration: 0s, var(--quick);
 }
 
 /* The edge halves and the label sinks by the same amount, so nothing around the button moves. */
@@ -57,6 +59,7 @@
   box-shadow:
     var(--ring),
     inset 0 -2px 0 var(--edge-color);
+  transition-duration: 0s;
 }
 
 .button.primary,

@@ -358,7 +358,6 @@ export const es: Texts = {
     allGroups: 'Todas las teclas',
     find: 'Buscar una tecla',
     findHint: 'Nombre o tecla, p. ej. Alt+J',
-    count: (n) => plural(n, '1 tecla', `${n} teclas`),
     noMatch: (query) => `Ninguna tecla coincide con “${query}”.`,
     notSet: 'Sin asignar',
     packKey: (name) => `Predeterminada del pack: ${name}.`,
@@ -965,7 +964,6 @@ export const es: Texts = {
     view: 'Mostrar',
     views: { mods: 'Mods', chapters: 'Capítulos de misiones' },
     mods: 'Mods',
-    modCount: (n) => plural(n, '1 mod', `${n} mods`),
     libraries: 'Bibliotecas',
     find: 'Buscar un mod',
     findHint: 'Nombre o lo que agrega, p. ej. mochila',
@@ -1020,7 +1018,6 @@ export const es: Texts = {
     tryAgain: 'Reintentar',
     notInstalled:
       'Primero, instalar el pack desde Inicio. Después, las capturas del juego se muestran acá.',
-    count: (n) => plural(n, '1 captura', `${n} capturas`),
     openFolder: 'Abrir carpeta',
     empty: 'Todavía no hay capturas. En el juego, F2 saca una.',
     emptyKey: (key) => `Todavía no hay capturas. En el juego, ${key} saca una.`,

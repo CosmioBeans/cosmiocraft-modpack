@@ -160,6 +160,16 @@ interface MemorySliderProps {
   onSaved: (memory: MemoryInfo) => void;
 }
 
+/** What the slider names: the suggested size and the ends, without an end whose label would run into it. */
+function memoryMarks({ minGb, maxGb, suggestedGb }: MemoryInfo): number[] {
+  const apart = (maxGb - minGb) / 10;
+  return [
+    ...(suggestedGb - minGb > apart ? [minGb] : []),
+    suggestedGb,
+    ...(maxGb - suggestedGb > apart ? [maxGb] : []),
+  ];
+}
+
 /** The memory, slid to a size, then saved: a slide alone changes nothing. */
 function MemorySlider({ memory, gameGb, onSaved }: MemorySliderProps) {
   const t = useTexts();
@@ -202,6 +212,11 @@ function MemorySlider({ memory, gameGb, onSaved }: MemorySliderProps) {
         min={memory.minGb}
         max={memory.maxGb}
         shown={t.settings.gb(gb)}
+        marks={memoryMarks(memory).map((value) => ({
+          value,
+          label: t.settings.gb(value),
+          good: value === memory.suggestedGb,
+        }))}
         disabled={busy}
         onChange={(value) => {
           setGb(value);

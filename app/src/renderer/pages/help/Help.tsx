@@ -12,6 +12,7 @@ import {
 } from '../../api.ts';
 import { useAppData } from '../../AppData.ts';
 import { Button } from '../../design/Button.tsx';
+import { cx } from '../../design/cx.ts';
 import { ExternalLink } from '../../design/ExternalLink.tsx';
 import { Marker } from '../../design/Marker.tsx';
 import { Page } from '../../design/Page.tsx';
@@ -231,7 +232,7 @@ function CrashView({
       {problem !== null && <ProblemNote problem={problem} />}
 
       {details && (
-        <div className={styles.excerpt}>
+        <div className={cx(styles.excerpt, 'unfold')}>
           <pre>{crash.excerpt.join('\n')}</pre>
           <span className={styles.file}>{t.help.from(fileName)}</span>
         </div>
@@ -586,6 +587,7 @@ function ReportRow() {
         )}
       </div>
       <Button
+        size="small"
         disabled={busy}
         onClick={() => {
           void make();
@@ -653,6 +655,7 @@ function RepairRow({ onDone }: { onDone: () => void }) {
       </div>
       {!working && (
         <Button
+          size="small"
           disabled={state.name === 'checking'}
           onClick={() => {
             void runCheck();

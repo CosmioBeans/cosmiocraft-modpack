@@ -80,8 +80,19 @@
   --control-pad: 20px;
   --link-height: 44px;
   --link-size: var(--size-body);
-  /* A press is quick and physical. Nothing else in the app moves. */
-  --press: 50ms ease-out;
+
+  /*
+   * Motion is quick and square, and only answers an action: a button sinks, a switch's block slides across, the
+   * green square moves to what was chosen, a question or a list opens out of its row. Text is readable from the
+   * first frame, and opening a page moves nothing but the square. base.css turns all of it off for a system set to
+   * reduced motion.
+   */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  /* A press, a switch, a change of color. */
+  --quick: 120ms;
+  /* A list or a question that opens, the square on its way, a bar that fills. */
+  --open: 180ms;
 }
 
 /* The pixel face has no Chinese, Japanese or Korean letters, and a monospace fallback would pick an old

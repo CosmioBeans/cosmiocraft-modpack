@@ -5,8 +5,6 @@ import { cx } from './cx.ts';
 
 interface PageProps {
   title: string;
-  /** Next to the title, on the same line when there is room: a status the whole page is about. */
-  aside?: ReactNode;
   /**
    * The page fills the window and does not scroll: its panel with size "grow" takes the height left and scrolls
    * inside. On a short or narrow window the page scrolls as usual.
@@ -19,11 +17,10 @@ interface PageProps {
  * A page: its title in the display face, then its sections. Every page has the same column, centered in the area
  * beside the sidebar (Shell), so the title stays in one place from page to page.
  */
-export function Page({ title, aside, fit = false, children }: PageProps) {
+export function Page({ title, fit = false, children }: PageProps) {
   return (
     <div className={cx(styles.page, fit && styles.fit)}>
       <h1 className={styles.title}>{title}</h1>
-      {aside !== undefined && <div className={styles.aside}>{aside}</div>}
       {children}
     </div>
   );

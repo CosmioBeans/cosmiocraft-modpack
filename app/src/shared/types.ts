@@ -71,14 +71,20 @@ export interface Settings {
   minecraftDir: string | null;
 }
 
+/** One change of a release, as plain text, with the points listed under it. */
+export interface ReleaseChange {
+  text: string;
+  points: string[];
+}
+
 export interface Release {
   version: string;
   /** The release's page on GitHub. */
   page: string;
   /** The first paragraph of the release notes, or "" if they start with a list. */
   summary: string;
-  /** The changes listed for players, as plain text. */
-  forPlayers: string[];
+  /** The changes listed for players. */
+  forPlayers: ReleaseChange[];
 }
 
 export interface InstalledPack {

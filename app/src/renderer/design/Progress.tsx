@@ -9,7 +9,7 @@ interface ProgressProps {
   amount?: string;
 }
 
-/** A flat bar that fills from the left. Without a value it stays empty and the words say what is going on. */
+/** A flat bar that fills from the left. Without a value a block goes along it while the words say what is going on. */
 export function Progress({ label, value, amount }: ProgressProps) {
   const percent = value === null ? null : Math.round(Math.min(1, Math.max(0, value)) * 100);
   return (
@@ -26,7 +26,11 @@ export function Progress({ label, value, amount }: ProgressProps) {
         aria-valuemax={100}
         aria-valuenow={percent ?? undefined}
       >
-        <div className={styles.fill} style={{ width: `${String(percent ?? 0)}%` }} />
+        {percent === null ? (
+          <div className={styles.working} />
+        ) : (
+          <div className={styles.fill} style={{ transform: `scaleX(${String(percent / 100)})` }} />
+        )}
       </div>
     </div>
   );

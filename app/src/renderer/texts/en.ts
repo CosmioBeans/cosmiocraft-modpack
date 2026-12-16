@@ -362,7 +362,6 @@ export const en = {
     allGroups: 'All keys',
     find: 'Find a key',
     findHint: 'Name or key, e.g. Alt+J',
-    count: (n: number) => plural(n, '1 key', `${n} keys`),
     noMatch: (query: string) => `No key matches "${query}".`,
     notSet: 'Not set',
     packKey: (name: string) => `Pack default: ${name}.`,
@@ -958,7 +957,6 @@ export const en = {
     view: 'Show',
     views: { mods: 'Mods', chapters: 'Quest chapters' },
     mods: 'Mods',
-    modCount: (n: number) => plural(n, '1 mod', `${n} mods`),
     libraries: 'Libraries',
     find: 'Find a mod',
     findHint: 'Name or what it adds, e.g. backpack',
@@ -1014,7 +1012,6 @@ export const en = {
     tryAgain: 'Retry',
     notInstalled:
       "Install the pack from Home first. The game's screenshots are listed here afterwards.",
-    count: (n: number) => plural(n, '1 screenshot', `${n} screenshots`),
     openFolder: 'Open folder',
     empty: 'No screenshots yet. F2 in the game saves one.',
     emptyKey: (key: string) => `No screenshots yet. ${key} in the game saves one.`,

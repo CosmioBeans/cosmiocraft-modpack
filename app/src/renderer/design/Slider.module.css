@@ -54,3 +54,58 @@
   background: var(--text-3);
   box-shadow: none;
 }
+
+/*
+ * Each label stands where the block's middle is at its value: the block is 22px wide and stays inside the track. The
+ * labels of the two ends line up with the track's ends.
+ */
+.marks {
+  position: relative;
+  height: 30px;
+  margin: -6px 11px 0;
+}
+
+.mark {
+  position: absolute;
+  left: calc(var(--share) * 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  color: var(--text-3);
+  font-size: var(--size-small);
+  line-height: 1.4;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.mark::before {
+  width: 2px;
+  height: 8px;
+  background: var(--line-strong);
+  content: '';
+}
+
+.mark.first {
+  align-items: flex-start;
+  transform: translateX(-11px);
+}
+
+.mark.last {
+  align-items: flex-end;
+  transform: translateX(calc(-100% + 11px));
+}
+
+.mark.first::before,
+.mark.last::before {
+  margin-inline: 10px;
+}
+
+.mark.good {
+  color: var(--text-2);
+}
+
+.mark.good::before {
+  width: 8px;
+  background: var(--accent);
+}

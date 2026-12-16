@@ -20,6 +20,7 @@
 
 .track {
   height: 12px;
+  overflow: hidden;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius);
   background: var(--field);
@@ -28,4 +29,28 @@
 .fill {
   height: 100%;
   background: var(--accent);
+  transform-origin: left;
+  transition: transform var(--open) var(--ease-out);
+}
+
+/*
+ * Working, without an amount: a block goes along the track, one place at a time. With reduced motion the track stays
+ * empty and the words say what is going on.
+ */
+.working {
+  width: 12.5%;
+  height: 100%;
+  background: var(--accent);
+  transform: translateX(-100%);
+  animation: along 1.6s steps(8, jump-none) infinite;
+}
+
+@keyframes along {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(700%);
+  }
 }

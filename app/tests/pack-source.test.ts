@@ -125,7 +125,7 @@ describe('the pack source', () => {
       version: '1.1.0',
       page: latest.page,
       summary: 'Changes in v1.1.0.',
-      forPlayers: ['Something new.'],
+      forPlayers: [{ text: 'Something new.', points: [] }],
     });
   });
 

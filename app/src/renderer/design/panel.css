@@ -32,7 +32,8 @@
 
 .panel-count {
   color: var(--text-3);
-  font: 500 var(--size-small)/1.4 var(--font-mono);
+  font-size: var(--size-note);
+  line-height: 1.4;
 }
 
 .panel-tools {

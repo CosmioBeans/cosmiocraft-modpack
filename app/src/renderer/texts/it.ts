@@ -386,7 +386,6 @@ export const it: Translation = {
     allGroups: 'Tutti i tasti',
     find: 'Cerca un tasto',
     findHint: 'Nome o tasto, ad es. Alt+J',
-    count: (n) => plural(n, '1 tasto', `${n} tasti`),
     noMatch: (query) => `Nessun tasto corrisponde a “${query}”.`,
     notSet: 'Non assegnato',
     packKey: (name) => `Tasto predefinito del modpack: ${name}.`,
@@ -991,7 +990,6 @@ export const it: Translation = {
     view: 'Mostra',
     views: { mods: 'Mod', chapters: 'Capitoli delle missioni' },
     mods: 'Mod',
-    modCount: (n) => plural(n, '1 mod', `${n} mod`),
     libraries: 'Librerie',
     find: 'Cerca un mod',
     findHint: 'Nome o ciò che aggiunge, ad es. backpack',
@@ -1046,7 +1044,6 @@ export const it: Translation = {
     tryAgain: 'Riprova',
     notInstalled:
       'Installare prima il modpack dalla pagina Home. Le schermate del gioco compaiono poi qui.',
-    count: (n) => plural(n, '1 immagine', `${n} immagini`),
     openFolder: 'Apri la cartella',
     empty: 'Ancora nessuna schermata. Nel gioco, F2 ne scatta una.',
     emptyKey: (key) => `Ancora nessuna schermata. Nel gioco, ${key} ne scatta una.`,

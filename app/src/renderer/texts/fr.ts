@@ -377,7 +377,6 @@ export const fr: Translation = {
     allGroups: 'Toutes les touches',
     find: 'Chercher une touche',
     findHint: 'Nom ou touche, par ex. Alt+J',
-    count: (n) => plural(n, `${n} touche`, `${n} touches`),
     noMatch: (query) => `Aucune touche ne correspond à «\u00a0${query}\u00a0».`,
     notSet: 'Non assignée',
     // A label, not a sentence: some key names end in a full stop ("Page préc.").
@@ -983,7 +982,6 @@ export const fr: Translation = {
     view: 'Affichage',
     views: { mods: 'Mods', chapters: 'Chapitres de quêtes' },
     mods: 'Mods',
-    modCount: (n) => plural(n, `${n} mod`, `${n} mods`),
     libraries: 'Bibliothèques',
     find: 'Chercher un mod',
     // The mods' descriptions are in English, so the example is an English word.
@@ -1042,7 +1040,6 @@ export const fr: Translation = {
     tryAgain: 'Réessayer',
     notInstalled:
       "Installer d'abord le pack depuis la page Accueil. Les captures d'écran du jeu sont ensuite listées ici.",
-    count: (n) => plural(n, `${n} image`, `${n} images`),
     openFolder: 'Ouvrir le dossier',
     empty: "Aucune capture d'écran pour l'instant. F2 en jeu en enregistre une.",
     emptyKey: (key) => `Aucune capture d'écran pour l'instant. ${key} en jeu en enregistre une.`,

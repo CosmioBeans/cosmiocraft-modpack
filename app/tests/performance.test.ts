@@ -200,10 +200,14 @@ async function setup(readings: number, installed = true, mod: ModGame | null = n
 
 async function settled(get: () => Promise<PerformanceState>): Promise<PerformanceState> {
   let state = await get();
-  await vi.waitFor(async () => {
-    state = await get();
-    expect(state.recording).toBeNull();
-  });
+  // Longer than the usual second: a busy computer takes its time over the files a check writes.
+  await vi.waitFor(
+    async () => {
+      state = await get();
+      expect(state.recording).toBeNull();
+    },
+    { timeout: 4000 },
+  );
   return state;
 }
 

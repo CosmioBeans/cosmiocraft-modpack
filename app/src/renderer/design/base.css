@@ -76,8 +76,60 @@ a:hover {
   }
 }
 
+/*
+ * What opens under a row: it grows out of the row and pushes the rest down. Only for something the user just opened:
+ * a part that is drawn again while it is open would grow again. A browser that can't animate to a height of its own
+ * shows it at once.
+ */
+@supports (interpolate-size: allow-keywords) {
+  .unfold {
+    /* In a column of a flex layout too, where the content would keep its full height. */
+    flex-shrink: 0;
+    min-height: 0;
+    overflow: clip;
+    /* Room for the focus ring of a control at the edge. */
+    overflow-clip-margin: 6px;
+    interpolate-size: allow-keywords;
+    transition: height var(--open) var(--ease-out);
+  }
+
+  @starting-style {
+    .unfold {
+      height: 0;
+    }
+  }
+}
+
+/* The text under a question or a heading opens out of it, and goes back into it. */
+@supports (interpolate-size: allow-keywords) and selector(::details-content) {
+  details {
+    interpolate-size: allow-keywords;
+  }
+
+  details::details-content {
+    height: 0;
+    overflow: clip;
+    transition:
+      height var(--quick) var(--ease-out),
+      content-visibility var(--quick) allow-discrete;
+  }
+
+  details[open]::details-content {
+    height: auto;
+    transition-duration: var(--open);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  * {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  /* Apart: a browser that doesn't know it leaves out the whole rule. */
+  details::details-content {
     transition: none !important;
   }
 }

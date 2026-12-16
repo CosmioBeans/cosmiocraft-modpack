@@ -4,7 +4,7 @@ import { isObject, stringOrNull } from '../files.ts';
 import type { Http } from '../http.ts';
 import { compareVersions } from '../versions.ts';
 import { REPOSITORY } from '../../shared/app.ts';
-import type { Release } from '../../shared/types.ts';
+import type { Release, ReleaseChange } from '../../shared/types.ts';
 
 /** Pack tags are "v1.2.3" or "v1.2.3-beta.1"; the version is the part after the "v". */
 export const PACK_TAG = /^v(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)$/;
@@ -76,9 +76,13 @@ export function releasePage(version: string): string {
 
 /**
  * The parts of a release's notes that players read: the opening paragraph and the "For players" list. The notes
- * are the release's section of CHANGELOG.md. Without a "For players" heading, every list item counts.
+ * are the release's section of CHANGELOG.md. Without a "For players" heading, every list item counts. A list
+ * under an item stays under it, one level deep.
  */
-export function parseReleaseNotes(markdown: string): { summary: string; forPlayers: string[] } {
+export function parseReleaseNotes(markdown: string): {
+  summary: string;
+  forPlayers: ReleaseChange[];
+} {
   const lines = markdown.replace(/\r\n?/g, '\n').split('\n');
 
   const summaryLines: string[] = [];
@@ -92,7 +96,7 @@ export function parseReleaseNotes(markdown: string): { summary: string; forPlaye
   }
 
   const hasPlayerSection = lines.some((l) => /^###\s+For players\s*$/i.test(l));
-  const items: string[] = [];
+  const items: ReleaseChange[] = [];
   let inSection = !hasPlayerSection;
   for (const line of lines) {
     if (/^#{1,6}\s/.test(line)) {
@@ -101,12 +105,27 @@ export function parseReleaseNotes(markdown: string): { summary: string; forPlaye
     }
     if (!inSection) continue;
     const item = /^[-*]\s+(.*)$/.exec(line);
-    if (item !== null) items.push(item[1] ?? '');
-    else if (/^\s{2,}\S/.test(line) && items.length > 0)
-      items.push(`${items.pop() ?? ''} ${line.trim()}`);
+    if (item !== null) {
+      items.push({ text: item[1] ?? '', points: [] });
+      continue;
+    }
+    const last = items.at(-1);
+    if (last === undefined || !/^\s{2,}\S/.test(line)) continue;
+    const point = /^\s{2,}[-*]\s+(.*)$/.exec(line);
+    if (point !== null) last.points.push(point[1] ?? '');
+    // A wrapped line goes on with the point above it, which is indented further than the item.
+    else if (last.points.length > 0 && /^\s{4,}/.test(line))
+      last.points.push(`${last.points.pop() ?? ''} ${line.trim()}`);
+    else last.text += ` ${line.trim()}`;
   }
 
-  return { summary: plainText(summaryLines.join(' ')), forPlayers: items.map(plainText) };
+  return {
+    summary: plainText(summaryLines.join(' ')),
+    forPlayers: items.map((item) => ({
+      text: plainText(item.text),
+      points: item.points.map(plainText),
+    })),
+  };
 }
 
 /** Markdown links, code and emphasis as plain text. */

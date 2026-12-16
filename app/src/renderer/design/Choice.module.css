@@ -13,6 +13,7 @@
   min-height: 48px;
   padding: 0 20px;
   border-right: 1px solid var(--line-strong);
+  transition: background-color var(--quick);
 }
 
 .row .option:last-child {
@@ -35,6 +36,9 @@
   display: inline-flex;
   flex-direction: column;
   align-items: center;
+  /* The square moves to a new choice behind the words. */
+  position: relative;
+  z-index: 1;
 }
 
 .row .label::after {

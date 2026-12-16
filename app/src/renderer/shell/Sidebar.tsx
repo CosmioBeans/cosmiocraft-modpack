@@ -1,9 +1,11 @@
+import { useRef } from 'react';
 import styles from './Sidebar.module.css';
 import { AppUpdateLine } from './AppUpdateLine.tsx';
 import { JobLine } from './JobLine.tsx';
 import { Logo } from './Logo.tsx';
 import { useAppData } from '../AppData.ts';
 import { useNavigation } from './navigation.ts';
+import { useMovingMark } from '../design/useMovingMark.ts';
 import { PAGE_ORDER, PAGES } from '../pages/index.ts';
 import { useTexts } from '../texts/index.tsx';
 import { APP_NAME } from '../../shared/app.ts';
@@ -13,6 +15,8 @@ export function Sidebar() {
   const { current, open } = useNavigation();
   const { info, pack } = useAppData();
   const installed = pack.value?.installed ?? null;
+  const pages = useRef<HTMLUListElement>(null);
+  useMovingMark(pages, current);
 
   return (
     <aside className={styles.sidebar}>
@@ -22,7 +26,7 @@ export function Sidebar() {
       </div>
 
       <nav aria-label={t.nav.label}>
-        <ul className={styles.nav}>
+        <ul ref={pages} className={styles.nav}>
           {PAGE_ORDER.map((id) => (
             <li key={id}>
               <button
@@ -33,7 +37,11 @@ export function Sidebar() {
                   open(id);
                 }}
               >
-                <span className={styles.navMark} aria-hidden="true" />
+                <span
+                  className={styles.navMark}
+                  data-chosen={id === current ? '' : undefined}
+                  aria-hidden="true"
+                />
                 {PAGES[id].title(t)}
               </button>
             </li>

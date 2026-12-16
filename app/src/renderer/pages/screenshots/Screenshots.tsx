@@ -124,7 +124,7 @@ function Grid({ shots, onOpen }: { shots: Screenshot[]; onOpen: (name: string) =
     <>
       <Panel
         title={t.screenshots.title}
-        count={t.screenshots.count(shots.length)}
+        count={shots.length}
         tools={
           <Button
             size="small"

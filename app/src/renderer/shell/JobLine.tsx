@@ -20,6 +20,9 @@ const JOB_PAGES: Record<TaskKind, PageId | null> = {
   check: 'help',
 };
 
+/** Jobs whose page follows them through the installs above the pages (jobs/Jobs.tsx). */
+const INSTALLS: ReadonlySet<TaskKind> = new Set(['install', 'update', 'extras']);
+
 /** The job's name and, when its step can be counted, how far it is. */
 export function jobLine(t: Texts, job: RunningTask): string {
   const name = t.jobs.kinds[job.task];
@@ -27,7 +30,10 @@ export function jobLine(t: Texts, job: RunningTask): string {
   return t.jobs.withPercent(name, Math.min(100, Math.floor((job.done / job.total) * 100)));
 }
 
-/** The running job, at the foot of the sidebar on every other page, with the way back to it. */
+/**
+ * The running job, at the foot of the sidebar on every other page, with the way back to it. An install that was
+ * already running when the window opened isn't on any page: its line shows on its own page too, without a way.
+ */
 export function JobLine() {
   const t = useTexts();
   const { current, open } = useNavigation();
@@ -36,11 +42,12 @@ export function JobLine() {
   const installed =
     install.phase.name === 'preparing' || install.phase.name === 'running' ? install.owner : null;
   const page = installed ?? JOB_PAGES[running.task];
-  if (page === current) return null;
+  const followed = installed !== null || !INSTALLS.has(running.task);
+  if (page === current && followed) return null;
   const line = jobLine(t, running);
   return (
     <div className={styles.update} aria-live="polite">
-      {page === null ? (
+      {page === null || page === current ? (
         <p>{line}</p>
       ) : (
         <PageLink

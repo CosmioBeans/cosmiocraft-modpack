@@ -3,6 +3,18 @@
 Versions of the CosmioCraft app (tags `app-vX.Y.Z`). The pack's own versions are in
 [the main changelog](../CHANGELOG.md). A version's section gets its date when it is released.
 
+## [Unreleased]
+
+- **Home** shows the points under a change in the release notes as a list of their own. Before, they ran together in
+  one paragraph.
+- The memory slider in **Settings** names its lowest, highest and suggested amount.
+- An install that was already running when the window opened shows its progress at the foot of the page list on every
+  page. On its own page it showed nothing.
+- The spaces between titles and sections are the same on every page, and the buttons in **Help** have the size of
+  those in **Settings**.
+- Opened answers, chapters and questions unfold, and the green square moves to the chosen page, key group or graphics
+  level. With reduced motion set in the system, they change at once.
+
 ## [0.7.6] - 2026-12-16
 
 - The window opens at the size and place it had when it was last closed. The app saved them in the background while it

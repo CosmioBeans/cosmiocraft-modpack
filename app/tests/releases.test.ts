@@ -37,8 +37,11 @@ describe('release notes', () => {
       summary:
         'Fixes for the menu, the server installer and the server updater. The mods are the same as in 1.0.1.',
       forPlayers: [
-        'On a server, Open Parties and Claims now uses FTB Teams parties, so one party shares both land claims and quest progress.',
-        "Problem reports no longer include the game's login token.",
+        {
+          text: 'On a server, Open Parties and Claims now uses FTB Teams parties, so one party shares both land claims and quest progress.',
+          points: [],
+        },
+        { text: "Problem reports no longer include the game's login token.", points: [] },
       ],
     });
   });
@@ -46,8 +49,32 @@ describe('release notes', () => {
   it('takes every list item when there is no section for players', () => {
     expect(parseReleaseNotes('- One\n- Two\n\n## Other\n\n* Three')).toEqual({
       summary: '',
-      forPlayers: ['One', 'Two', 'Three'],
+      forPlayers: [
+        { text: 'One', points: [] },
+        { text: 'Two', points: [] },
+        { text: 'Three', points: [] },
+      ],
     });
+  });
+
+  it('keeps the points of a change under it', () => {
+    const notes = [
+      '### For players',
+      '',
+      '- Quests that could not be finished',
+      '  can be now:',
+      '  - **Matrix** asks for the table to be',
+      '    opened.',
+      '  - `Runes` counts any rune.',
+      '- Another change.',
+    ].join('\n');
+    expect(parseReleaseNotes(notes).forPlayers).toEqual([
+      {
+        text: 'Quests that could not be finished can be now:',
+        points: ['Matrix asks for the table to be opened.', 'Runes counts any rune.'],
+      },
+      { text: 'Another change.', points: [] },
+    ]);
   });
 
   it('turns Markdown into plain text', () => {

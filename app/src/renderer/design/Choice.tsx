@@ -1,5 +1,6 @@
 import { useRef, type KeyboardEvent, type ReactNode } from 'react';
 import styles from './Choice.module.css';
+import { useMovingMark } from './useMovingMark.ts';
 
 export interface ChoiceOption<T extends string> {
   value: T;
@@ -32,6 +33,8 @@ export function Choice<T extends string>({
   layout = 'row',
 }: ChoiceProps<T>) {
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
+  const group = useRef<HTMLDivElement>(null);
+  useMovingMark(group, value);
   const enabled = options.filter((o) => o.disabled !== true);
   const focusable = value ?? enabled[0]?.value ?? null;
 
@@ -52,7 +55,7 @@ export function Choice<T extends string>({
   };
 
   return (
-    <div role="radiogroup" aria-label={label} className={styles[layout]}>
+    <div ref={group} role="radiogroup" aria-label={label} className={styles[layout]}>
       {options.map((option, index) => (
         <button
           key={option.value}
@@ -73,7 +76,12 @@ export function Choice<T extends string>({
             move(event, option.value);
           }}
         >
-          <span className={styles.mark} aria-hidden="true" />
+          {/* A strip has one square that moves to the chosen option; a list's options have a ring each, which fills. */}
+          <span
+            className={styles.mark}
+            data-chosen={layout === 'row' && option.value === value ? '' : undefined}
+            aria-hidden="true"
+          />
           <span className={styles.text}>
             <span className={styles.label} data-text={option.label}>
               {option.label}

@@ -22,7 +22,9 @@ describe("the pack's release notes", () => {
     expect(newest.forPlayers.length).toBeGreaterThan(0);
     for (const section of sections) {
       for (const change of parseReleaseNotes(section).forPlayers) {
-        expect(change).not.toMatch(/\]\(|`|\*\*|^\s|\s$/);
+        for (const text of [change.text, ...change.points]) {
+          expect(text).not.toMatch(/\]\(|`|\*\*|^\s|\s$/);
+        }
       }
     }
   });
