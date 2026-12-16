@@ -10,7 +10,7 @@ changes it.
 - Windows 10 or 11 (64-bit), macOS 12 or later, or 64-bit Linux. Nothing else needs installing.
 - Minecraft: Java Edition and a launcher: the Minecraft Launcher, SKlauncher, or one with its own instances, such as
   Prism Launcher.
-- At least 8 GB of memory (16 GB is better), and about 500 MB of downloads for the first install.
+- At least 8 GB of memory (16 GB is better), and about 900 MB of downloads for the first install.
 
 ## Installing the app
 
@@ -105,8 +105,9 @@ pack needs. The instance's memory is set in that launcher.
 server's status (see [On a server](#on-a-server)). **Pack guide** describes the pack's mods and quests.
 **Extras & graphics** sets the graphics level and the optional mods; a shader pack is chosen in the game, in Iris's
 shader pack menu. Low also thins out the weather, turns off haze, fireflies and other particles in the air, and has
-the game load models only when they are needed, which saves about 0.5 GB of memory; Medium and High bring them back. **Controls** shows and changes the pack's keys. **Settings** holds the launcher, game folder, game
-memory, server address, language, and Maintenance.
+the game load models only when they are needed, which saves about 0.5 GB of memory; Medium and High bring them back.
+**Controls** shows and changes the pack's keys. **Settings** holds the launcher, game folder, game memory, server
+address, language, and Maintenance.
 
 Under Maintenance, **Clean up old files** moves what earlier installs left behind (downloaded releases, helper
 scripts, temporary files, the old PowerShell menu, extra launcher installations, other game folders) to the Recycle

@@ -20,8 +20,8 @@ python tools/test-tools.py               # the tools' own tests
 python tools/build-release.py dev        # a test release in dist/
 ```
 
-The first run of `check-mods.py` and `check-quests.py` downloads every jar (about 600 MB) into `downloads/`, which
-git ignores.
+The first run of `check-mods.py` and `check-quests.py` downloads every jar (about 1 GB) into `downloads/`, which git
+ignores.
 
 The pack's own mods in `mods/` are a separate Gradle build (Java 21, NeoForge). On Windows,
 `.\mods\scripts\gradlew.ps1 build` and `.\mods\scripts\gradlew.ps1 runGameTestServer` build and test them;

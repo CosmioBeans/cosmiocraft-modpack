@@ -82,8 +82,9 @@ are reported privately: see [SECURITY.md](SECURITY.md).
 ## License
 
 The app, scripts, tools and documents in this repository are under the [MIT License](LICENSE). The mods are not part
-of this repository or its releases: they are downloaded from where their authors publish them (Modrinth, and FTB's
-Maven for the FTB mods), each under its own license, as listed in [docs/mods.md](docs/mods.md). The two CosmioCraft
-mods, the pack's own (MIT), are files of their own pre-releases in this repository.
+of this repository or its releases: they are downloaded from where their authors publish them (Modrinth, FTB's Maven
+for the FTB mods, and the Twilight Forest team's own), each under its own license, as listed in
+[docs/mods.md](docs/mods.md). The two CosmioCraft mods, the pack's own (MIT), are files of their own pre-releases in
+this repository.
 
 CosmioCraft is not affiliated with Mojang or Microsoft.

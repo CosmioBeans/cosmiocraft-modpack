@@ -3012,7 +3012,8 @@ subtitle = "Pequeños detalles que mejoran Minecraft"
 title = "Selector de variantes"
 text = [
   "Quark añade losas verticales, postes, setos, piedras nuevas y más bloques de construcción.",
-  "Con un bloque en la mano, mantener R para elegir una de sus variantes.",
+  "Con un bloque en la mano, mantener R para elegir la variante con la que se coloca, como escaleras. Una flecha junto a la mira la muestra, y queda para todos los bloques.",
+  "Un toque rápido de R vuelve al bloque entero.",
 ]
 
 [quest.quark.trowel]

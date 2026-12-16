@@ -9,7 +9,8 @@ title = "Variant selector"
 needs = "welcome:welcome"
 text = [
   "Quark adds vertical slabs, posts, hedges, new stones and more building blocks.",
-  "Holding R with a block in hand picks one of its variants.",
+  "Holding R with a block in hand picks the variant it is placed as, such as stairs. An arrow beside the crosshair shows it, and it stays for every block.",
+  "A quick tap of R goes back to the full block.",
 ]
 item = "quark:oak_vertical_slab*16"
 give = "minecraft:iron_ingot*2"

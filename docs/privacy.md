@@ -88,7 +88,12 @@ Still on:
 - Each game that plays an Etched music disc made from a web address (SoundCloud, Bandcamp and others) fetches the
   music from that address. Immersive Melodies' import screen sends the chosen file to api.conczin.net to convert it.
 
-Each of these sees the computer's IP address.
+- On the server, EasyAuth sends a joining player's name to Mojang (`api.minecraftservices.com`), to learn whether it
+  belongs to a Microsoft account. Skin Restorer asks Mojang for a joining player's skin by name. The `/skin` command
+  asks the site it names: Mojang, ely.by or, for an image on the web, `api.mineskin.org`, which gets the image's
+  address.
+
+Each of these sees the computer's IP address, or the server's for what the server asks.
 
 ## The server tools
 
