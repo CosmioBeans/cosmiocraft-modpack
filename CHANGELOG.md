@@ -5,6 +5,24 @@ it applies to a modpack: a new major version for a change that needs a new world
 new Minecraft version), a minor version for added or removed mods and quests, and a patch version for fixes and
 updated mod versions.
 
+## [Unreleased]
+
+### For servers
+
+- The dashboard on a phone: all six pages are in view and stay at the top while the page scrolls, and buttons and
+  fields have the size a finger needs. The language and **Sign out** are at the end of the page. Player lists, records
+  and tables no longer run past the edge.
+- Players: the line that adds a player is part of the **Whitelist** panel, above the list. Records show a day instead
+  of a day and time.
+- While the server starts or stops, the dashboard reads its state again after a moment, as it was meant to. Before,
+  the old state could stay on the page for a while.
+- Health: a crash report that was closed stays closed. It opened again the next time the page read its data.
+- World: when the page cannot load, its head no longer says that it is loading.
+- Server: **Save** for the server list's message is available once the message has changed.
+- In Spanish, days and seconds are written "4d" and "12s" instead of "4dd." and "12seg.".
+- An opened row, form or report unfolds, and the green square moves to the chosen page. With reduced motion set in the
+  system, both change at once.
+
 ## [1.5.1] - 2026-12-16
 
 Every quest and advancement checked against the game, and fixes for the server and its dashboard.

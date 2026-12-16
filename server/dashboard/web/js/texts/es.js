@@ -591,7 +591,7 @@ export default {
     difficulty: { peaceful: 'Pacífico', easy: 'Fácil', normal: 'Normal', hard: 'Difícil' },
     locked: 'bloqueada',
     hardcore: 'Extremo',
-    measuring: 'Midiendo el tamaño',
+    measuring: 'Midiendo',
     otherDimensions: (n) => `${num(n)} ${plural(n, { one: 'dimensión más', other: 'dimensiones más' })}`,
     noWorld: (folder) => `Todavía no hay una carpeta de mundo llamada ${folder}. El servidor la crea en el próximo inicio.`,
     noLevel: (folder) => `La carpeta de mundo ${folder} no tiene un level.dat legible.`,

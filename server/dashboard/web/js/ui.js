@@ -335,20 +335,42 @@ export function confirmInPlace(trigger, question, yesLabel, onYes, kind = 'dange
   box.querySelector(kind === 'danger' ? 'button:last-of-type' : 'button')?.focus();
 }
 
-/** "View report": loads a crash report into `into` below the trigger, or hides it again. */
-export function reportToggle(file, into, getText, open = null) {
-  const trigger = rowButton(t.common.viewReport, async () => {
+/**
+ * Lets a part the user just opened grow out of its row (shared/base.css), then calls `then`. Only then has it the
+ * class: a page is drawn again while the part is open, and it would grow again each time. Call it before anything
+ * reads the part's place on the page.
+ */
+export function unfold(el, then = null) {
+  el.classList.add('unfold');
+  requestAnimationFrame(async () => {
+    // None with reduced motion, or in a browser that can't animate to a height of its own.
+    await Promise.allSettled(el.getAnimations().map((a) => a.finished));
+    el.classList.remove('unfold');
+    then?.();
+  });
+  return el;
+}
+
+/** An id such as minecraft:villager, which breaks only after its colon, a slash or an underscore. */
+export const idText = (text) => text.split(/(?<=[:/_])/).flatMap((part, i) => (i ? [h('wbr'), part] : [part]));
+
+/** "View report": loads a crash report into `into` below the trigger, or hides it again; changed(open) after each. */
+export function reportToggle(file, into, getText, changed = null) {
+  const trigger = rowButton(t.common.viewReport, async (e) => {
     if (into.firstChild) {
       fill(into);
       trigger.textContent = t.common.viewReport;
+      changed?.(false);
       return;
     }
     trigger.disabled = true;
     try {
       const text = await getText(`crash/${encodeURIComponent(file)}`);
-      fill(into, scrollArea(h('pre', { class: 'report', tabindex: '0' }, text)));
+      const report = scrollArea(h('pre', { class: 'report', tabindex: '0' }, text));
+      // Not when a page opens it again after drawing.
+      fill(into, e.isTrusted ? unfold(report) : report);
       trigger.textContent = t.common.hideReport;
-      open?.(text);
+      changed?.(true);
     } catch (err) {
       fill(into, h('p', { class: 'message error-text' }, errorText(err)));
     } finally {

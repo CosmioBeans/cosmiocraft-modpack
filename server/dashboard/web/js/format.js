@@ -4,11 +4,14 @@ import { t } from './i18n.js';
 const DAY = 86_400_000;
 const cache = new Map();
 
-function intl(kind, options) {
-  const key = `${t.locale}|${kind}|${JSON.stringify(options)}`;
-  if (!cache.has(key)) cache.set(key, new Intl[kind](t.locale, options));
+function intl(kind, options, locale = t.locale) {
+  const key = `${locale}|${kind}|${JSON.stringify(options)}`;
+  if (!cache.has(key)) cache.set(key, new Intl[kind](locale, options));
   return cache.get(key);
 }
+
+/** Latin American Spanish shortens days to "dd." and seconds to "seg." beside "h" and "min"; Spanish itself to "d", "s". */
+const timeUnits = () => (t.locale.startsWith('es') ? 'es' : t.locale);
 
 function startOfDay(time) {
   const d = new Date(time);
@@ -63,6 +66,12 @@ export function when(time) {
   return intl('DateTimeFormat', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(time));
 }
 
+/** A day, for something that stays listed: 4 Dec this year, 4 Dec 2025 before. */
+export function date(time) {
+  const thisYear = new Date(time).getFullYear() === new Date().getFullYear();
+  return intl('DateTimeFormat', thisYear ? { day: 'numeric', month: 'short' } : { dateStyle: 'medium' }).format(new Date(time));
+}
+
 /** 12 minutes ago, yesterday, 5 days ago. */
 export function ago(time) {
   const ms = Date.now() - time;
@@ -84,10 +93,10 @@ export function duration(ms) {
   else if (s < 48 * 3600) parts = { hours: Math.floor(s / 3600), minutes: Math.floor((s % 3600) / 60) };
   else parts = { days: Math.floor(s / 86400), hours: Math.floor((s % 86400) / 3600) };
   for (const k of Object.keys(parts)) if (parts[k] === 0 && Object.keys(parts).length > 1) delete parts[k];
-  if (Intl.DurationFormat) return intl('DurationFormat', { style: 'narrow' }).format(parts);
+  if (Intl.DurationFormat) return intl('DurationFormat', { style: 'narrow' }, timeUnits()).format(parts);
   const unit = { seconds: 'second', minutes: 'minute', hours: 'hour', days: 'day' };
   return Object.entries(parts)
-    .map(([k, v]) => intl('NumberFormat', { style: 'unit', unit: unit[k], unitDisplay: 'narrow' }).format(v))
+    .map(([k, v]) => intl('NumberFormat', { style: 'unit', unit: unit[k], unitDisplay: 'narrow' }, timeUnits()).format(v))
     .join(' ');
 }
 
@@ -141,7 +150,7 @@ export const tps = (v) => decimal(Math.min(v, 20), 1);
 
 /** A short length of time with one decimal and its unit: 2.4 sec. */
 export const secondsLong = (msValue) =>
-  intl('NumberFormat', { style: 'unit', unit: 'second', unitDisplay: 'short', maximumFractionDigits: 1 }).format(msValue / 1000);
+  intl('NumberFormat', { style: 'unit', unit: 'second', unitDisplay: 'short', maximumFractionDigits: 1 }, timeUnits()).format(msValue / 1000);
 
 /** Seconds with one decimal: 2.4. */
 export const seconds = (msValue) => decimal(msValue / 1000, 1);

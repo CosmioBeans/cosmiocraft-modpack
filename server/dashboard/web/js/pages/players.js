@@ -1,5 +1,5 @@
-// Players, in two views. The whitelist view: adding players to the whitelist, the whitelist with each player's status
-// and actions, former players, Common works and the server's records (from the server mod's files, when it has
+// Players, in two views. The whitelist view: the whitelist with each player's status and actions and a line to add a
+// player, former players, Common works and the server's records (from the server mod's files, when it has
 // written them), and quest progress by party. The address view (addresses.js): every name and address
 // in the log's connection attempts, and the game's bans. The page fits the window: in each view the long lists take
 // the height left and scroll inside their frames.
@@ -9,10 +9,10 @@
 import { get, post } from '../api.js';
 import {
   h, fill, redraw, sq, button, rowButton, code, words, action, confirmInPlace, pageHead, panel, note, errorText, showEmpty,
-  loader, coalesce, values, cell,
+  loader, coalesce, values, cell, unfold,
 } from '../ui.js';
 import { t, language } from '../i18n.js';
-import { ago, when, played, distance, number } from '../format.js';
+import { ago, date, when, played, distance, number } from '../format.js';
 import { placeName, doneText } from './logbook.js';
 import { showAddresses } from './addresses.js';
 
@@ -75,7 +75,7 @@ export async function show(main, ctx) {
     history.replaceState(null, '', playersHash(view, selected));
     fill(head.meta);
     fill(status);
-    const next = h('div', { class: view === 'addresses' ? 'columns access' : 'columns' });
+    const next = h('div', { class: view === 'addresses' ? 'columns access' : 'columns players-columns' });
     if (columns) columns.replaceWith(next);
     else page.append(next);
     columns = next;
@@ -106,7 +106,6 @@ export async function show(main, ctx) {
 /** The whitelist view, drawn into `into`; returns the function that ends it. */
 async function showWhitelist({ into, head, status, ctx, showAttempts }) {
   const P = t.players;
-  const add = panel(P.add);
   const list = panel(P.whitelist, { size: 'grow', flush: true });
   const others = panel(P.former, { size: 'short', flush: true });
   const works = panel(P.works, { size: 'short', flush: true });
@@ -116,7 +115,7 @@ async function showWhitelist({ into, head, status, ctx, showAttempts }) {
   works.hidden = true;
   records.hidden = true;
   fill(into,
-    h('div', { class: 'column' }, add, list, others),
+    h('div', { class: 'column' }, list, others),
     h('div', { class: 'column progress-column' }, works, records, quests));
 
   let data = null;
@@ -129,7 +128,7 @@ async function showWhitelist({ into, head, status, ctx, showAttempts }) {
       data = d;
       draw();
     },
-    panels: [add, list, quests],
+    panels: [list, quests],
     status,
   });
   // A redraw would close a question being answered in a row, with the reason typed so far: it waits for the answer.
@@ -156,10 +155,19 @@ async function showWhitelist({ into, head, status, ctx, showAttempts }) {
 
   // ---- adding a player ----------------------------------------------------------------------------------------
 
+  let adding = null;
+
+  /** The line over the whitelist that adds a player. Made once, so a load keeps what is typed. */
   function drawAdd() {
-    if (add.body.querySelector('form')) return;
+    adding ??= makeAdd();
+    // With the whitelist off, turning it on is what the page asks for.
+    adding.submit.classList.toggle('primary', data.whitelist);
+    if (!adding.form.isConnected) list.body.before(adding.form);
+  }
+
+  function makeAdd() {
     const name = h('input', {
-      class: 'input',
+      class: 'input small',
       id: 'add-name',
       autocomplete: 'off',
       spellcheck: 'false',
@@ -169,10 +177,11 @@ async function showWhitelist({ into, head, status, ctx, showAttempts }) {
     });
     const microsoft = h('input', { type: 'radio', name: 'account', value: 'microsoft', checked: true });
     const offline = h('input', { type: 'radio', name: 'account', value: 'none' });
-    const submit = h('button', { type: 'submit', class: 'button primary' }, P.addButton);
+    const submit = h('button', { type: 'submit', class: 'button small' }, P.addButton);
     const result = h('div', { class: 'form-result' });
     const form = h('form', {
-      class: 'add-form',
+      class: 'panel-bar',
+      'aria-label': P.add,
       onsubmit: async (e) => {
         e.preventDefault();
         const value = name.value.trim();
@@ -194,20 +203,19 @@ async function showWhitelist({ into, head, status, ctx, showAttempts }) {
         }
       },
     },
-      h('div', { class: 'field name-field' }, h('label', { class: 'field-label', for: 'add-name' }, P.name), name),
-      data.easyAuth
-        ? h('fieldset', { class: 'field' },
-          h('legend', { class: 'field-label' }, P.account),
-          h('div', { class: 'choice-row' },
-            h('label', { class: 'choice' }, microsoft, P.microsoft),
-            h('label', { class: 'choice' }, offline, P.offline)))
-        : null,
-      submit,
-    );
-    fill(add.body,
-      form,
+      h('div', { class: 'bar-fields' },
+        h('div', { class: 'field' }, h('label', { class: 'field-label', for: 'add-name' }, P.add), name),
+        data.easyAuth
+          ? h('fieldset', { class: 'field' },
+            h('legend', { class: 'field-label' }, P.account),
+            h('div', { class: 'choice-row' },
+              h('label', { class: 'choice' }, microsoft, P.microsoft),
+              h('label', { class: 'choice' }, offline, P.offline)))
+          : null,
+        submit),
       data.easyAuth ? h('p', { class: 'hint' }, words(P.offlineHint('{0}', '{1}'), code('/register'), code('/login'))) : null,
       result);
+    return { form, submit };
   }
 
   // ---- the whitelist ------------------------------------------------------------------------------------------
@@ -231,7 +239,8 @@ async function showWhitelist({ into, head, status, ctx, showAttempts }) {
     redraw(list.tools, off);
   }
 
-  function drawList(players) {
+  /** justOpened: the player whose row was opened now. */
+  function drawList(players, justOpened = null) {
     list.count(number(players.length));
     if (players.length === 0) {
       showEmpty(list.body, P.whitelistEmpty);
@@ -246,9 +255,9 @@ async function showWhitelist({ into, head, status, ctx, showAttempts }) {
         class: 'row-toggle',
         'aria-expanded': isOpen ? 'true' : 'false',
         onclick: () => {
-          if (open.has(p.uuid)) open.delete(p.uuid);
-          else open.add(p.uuid);
-          drawList(players);
+          const opens = !open.delete(p.uuid);
+          if (opens) open.add(p.uuid);
+          drawList(players, opens ? p.uuid : null);
         },
       }, h('span', { class: 'caret', 'aria-hidden': 'true' }), p.name);
       const tags = [];
@@ -257,17 +266,22 @@ async function showWhitelist({ into, head, status, ctx, showAttempts }) {
       rows.push(h('tr', { class: isOpen ? 'open' : null, 'data-key': p.uuid },
         h('td', { class: 'name' }, nameButton, tags.length ? h('span', { class: 'tag' }, tags.join(', ')) : null),
         h('td', null, here(p)),
-        cell(p.playSeconds ? played(p.playSeconds) : null, { class: 'num' }),
+        // On a phone, in the open row only.
+        cell(p.playSeconds ? played(p.playSeconds) : null, { class: 'num hide-phone' }),
         cell(p.account === 'none' ? P.accountOffline : p.account === 'microsoft' ? P.accountMicrosoft : null, { class: 'hide-small' }),
         cell(party.get(p.name.toLowerCase()), { class: 'hide-small' }),
       ));
-      if (isOpen) rows.push(h('tr', { class: 'detail-row', 'data-key': `${p.uuid}/open` }, h('td', { colspan: '5' }, detail(p))));
+      if (isOpen) {
+        const box = detail(p);
+        rows.push(h('tr', { class: 'detail-row', 'data-key': `${p.uuid}/open` },
+          h('td', { colspan: '5' }, p.uuid === justOpened ? unfold(box) : box)));
+      }
     }
     redraw(list.body, h('table', { class: 'table players' },
       h('thead', null, h('tr', null,
         h('th', { scope: 'col' }, P.columns.name),
         h('th', { scope: 'col' }, P.columns.status),
-        h('th', { scope: 'col', class: 'num' }, P.columns.played),
+        h('th', { scope: 'col', class: 'num hide-phone' }, P.columns.played),
         h('th', { scope: 'col', class: 'hide-small' }, P.columns.account),
         h('th', { scope: 'col', class: 'hide-small' }, P.columns.party))),
       h('tbody', null, rows)));
@@ -434,7 +448,7 @@ async function showWhitelist({ into, head, status, ctx, showAttempts }) {
       showEmpty(records.body, P.recordsEmpty);
       return;
     }
-    redraw(records.body, h('table', { class: 'table records' },
+    redraw(records.body, h('table', { class: 'table stack records' },
       h('thead', null, h('tr', null,
         h('th', { scope: 'col' }, P.columns.record),
         h('th', { scope: 'col' }, P.columns.firstBy),
@@ -443,8 +457,8 @@ async function showWhitelist({ into, head, status, ctx, showAttempts }) {
         h('tr', { class: 'group' }, h('th', { scope: 'colgroup', colspan: '3' }, title)),
         rows.sort((a, b) => b[2] - a[2]).map(([what, who, time]) => h('tr', null,
           h('td', { class: 'name' }, what),
-          cell(who),
-          cell(time > 0 ? when(time) : null, { class: 'when' }))),
+          cell(who, { 'data-label': P.columns.firstBy }),
+          cell(time > 0 ? date(time) : null, { class: 'when', 'data-label': P.columns.date, title: time > 0 ? when(time) : null }))),
       ]))));
   }
 

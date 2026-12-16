@@ -5,7 +5,7 @@
 // tracking results and the warnings take the height left and scroll inside their frames.
 import { get, post, getText } from '../api.js';
 import {
-  h, fill, redraw, sq, button, rowButton, action, pageHead, panel, errorText, reportToggle, showEmpty, loader, values, cell,
+  h, fill, redraw, sq, button, rowButton, action, pageHead, panel, errorText, reportToggle, showEmpty, loader, values, cell, idText,
 } from '../ui.js';
 import { t } from '../i18n.js';
 import { lineChart } from '../chart.js';
@@ -24,6 +24,7 @@ export async function show(main, ctx) {
   const head = pageHead(H.title);
   const dims = panel(H.dimensions, { size: 'grow', flush: true });
   const day = panel(H.day, { flush: true });
+  day.classList.add('day');
   const tracking = panel(H.tracking, { size: 'grow', flush: true });
   const crashes = panel(H.crashes, { size: 'short', flush: true });
   const problems = panel(H.problems, { size: 'grow', flush: true });
@@ -137,7 +138,7 @@ export async function show(main, ctx) {
           h('button', { type: 'button', class: 'row-toggle', 'aria-pressed': chosen ? 'true' : 'false', onclick: () => choose(key) }, name),
           lagging ? [' ', sq('warn', H.laggingMark)] : null,
           // A dimension with a name of its own in the page's language needs no id.
-          id && id !== name && !t.dimensions[id] ? [' ', h('span', { class: 'mono faint id hide-small' }, id.split(':').flatMap((part, i) => (i ? [':', h('wbr'), part] : [part])))] : null),
+          id && id !== name && !t.dimensions[id] ? [' ', h('span', { class: 'mono faint id hide-small' }, idText(id))] : null),
         cell(now >= 0 ? ms(now) : null, { class: `num${now > BUDGET ? ' over' : ''}` }),
         cell(worst >= 0 ? ms(worst) : null, { class: `num${worst > BUDGET ? ' over' : ''}` }),
         more ? [count(chunks), count(things), count(players)] : null);
@@ -205,10 +206,9 @@ export async function show(main, ctx) {
         const d = e.detail ?? {};
         return h('li', null,
           h('span', { class: 'mono faint' }, clock(e.time)),
-          h('span', null, t.dimensions[d.dimension] ?? d.dimension),
-          h('span', { class: 'quiet' }, d.ended
+          h('p', null, t.dimensions[d.dimension] ?? d.dimension, ' ', h('span', { class: 'quiet' }, d.ended
             ? H.laggingRow(duration((d.seconds ?? 0) * 1000), ms(d.worstMs ?? 0))
-            : H.laggingNow(ms(d.worstMs ?? 0))));
+            : H.laggingNow(ms(d.worstMs ?? 0)))));
       }), lagging.length > shown.length ? h('li', { class: 'quiet' }, H.laggingMore(lagging.length - shown.length)) : null),
     ] : null);
   }
@@ -254,8 +254,8 @@ export async function show(main, ctx) {
           h('th', { scope: 'col' }, H.columns.where),
           h('th', { scope: 'col', class: 'num' }, H.columns.time))),
         h('tbody', null, list.map((e) => h('tr', null,
-          h('td', { class: 'mono' }, e.type),
-          h('td', null, t.dimensions[e.dimension] ?? e.dimension, ' ', h('span', { class: 'mono faint' }, `${e.x} ${e.y} ${e.z}`)),
+          h('td', { class: 'mono id' }, idText(e.type)),
+          h('td', null, t.dimensions[e.dimension] ?? e.dimension, ' ', h('span', { class: 'mono faint coords' }, `${e.x} ${e.y} ${e.z}`)),
           h('td', { class: 'num' }, micros(e.micros)))))),
     ];
     fill(tracking.body, table(H.entities, tr.entities), table(H.blockEntities, tr.blockEntities));
@@ -272,7 +272,7 @@ export async function show(main, ctx) {
     }
     fill(crashes.body, h('ul', { class: 'panel-rows crashes' }, list.map((c) => {
       const into = h('div');
-      const toggle = reportToggle(c.file, into, getText, () => openReports.add(c.file));
+      const toggle = reportToggle(c.file, into, getText, (open) => (open ? openReports.add(c.file) : openReports.delete(c.file)));
       if (openReports.has(c.file)) toggle.click();
       return h('li', null,
         h('p', { class: 'crash-title' }, sq('bad'),

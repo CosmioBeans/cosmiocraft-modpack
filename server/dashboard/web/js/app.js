@@ -134,7 +134,14 @@ let main;
 function showFrame(name) {
   sideName = h('p', { class: 'side-name' }, name);
   sideState = h('p', { class: 'side-state', role: 'status' }, h('span', { class: 'faint' }, t.state.checking));
-  nav = h('nav', { class: 'nav', 'aria-label': t.nav.label },
+  nav = h('nav', {
+    class: 'nav',
+    'aria-label': t.nav.label,
+    // A click has a count; a link opened from the keyboard has none.
+    onclick: (e) => {
+      clicked = e.detail > 0;
+    },
+  },
     PAGES.map((p) => h('a', { href: `#/${p.path}`, 'data-path': p.path }, h('span', { class: 'nav-mark', 'aria-hidden': 'true' }), t.nav[p.key])));
   main = h('main', { class: 'main', id: 'main' });
   const signOut = button(t.nav.signOut, async () => {
@@ -174,10 +181,10 @@ async function refreshState() {
     const s = await get('state');
     ctx.state = s;
     // On its way up or down: the next answer soon, instead of at the timer's next turn.
-    if (s.state === 'starting' || s.state === 'stopping') stateLater();
+    const state = s.server.state;
+    if (state === 'starting' || state === 'stopping') stateLater();
     document.title = s.name;
     sideName.textContent = s.name;
-    const state = s.server.state;
     fill(sideState, sq(MARKS[state] ?? ''), h('span', null, t.state[state] ?? state));
     nav.querySelector('a[data-path=""] .nav-count')?.remove();
     if (s.needs > 0) {
@@ -213,6 +220,28 @@ function openStream() {
   });
 }
 
+/** Where the green square of the page list is, measured from the list; null before the first page. */
+function markPlace() {
+  const mark = nav.querySelector('[aria-current] .nav-mark');
+  if (!mark) return null;
+  const inside = mark.getBoundingClientRect();
+  const around = nav.getBoundingClientRect();
+  return { mark, x: inside.x - around.x, y: inside.y - around.y };
+}
+
+/** Moves the square from the page left to the one opened. Only a click moves it, and not with reduced motion. */
+function moveMark(from) {
+  const to = markPlace();
+  if (!from || !to || from.mark === to.mark || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const style = getComputedStyle(to.mark);
+  to.mark.animate(
+    [{ transform: `translate(${from.x - to.x}px, ${from.y - to.y}px)` }, { transform: 'none' }],
+    { duration: parseFloat(style.getPropertyValue('--open')), easing: style.getPropertyValue('--ease-in-out').trim() },
+  );
+}
+
+let clicked = false;
+
 // Counts the pages opened: a page that is still loading when the next one opens is ended as soon as it has loaded.
 let visit = 0;
 
@@ -221,15 +250,20 @@ async function route() {
   const mine = ++visit;
   const path = location.hash.replace(/^#\/?/, '').split('/')[0];
   const entry = PAGES.find((p) => p.path === path) ?? PAGES[0];
+  const from = clicked ? markPlace() : null;
+  clicked = false;
   for (const a of nav.querySelectorAll('a')) {
     if (a.dataset.path === entry.path) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   }
+  moveMark(from);
   if (leave) leave();
   leave = null;
   for (const set of Object.values(listeners)) set.clear();
   fill(main);
   main.scrollTop = 0;
+  // On a phone the whole frame scrolls (style.css).
+  main.parentElement.scrollTop = 0;
   const end = (await entry.page.show(main, ctx)) ?? null;
   if (mine === visit) leave = end;
   else end?.();

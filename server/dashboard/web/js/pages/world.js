@@ -6,7 +6,7 @@
 import { get, post } from '../api.js';
 import {
   h, fill, redraw, sq, button, rowButton, linkButton, action, confirmInPlace, pageHead, panel, note, errorText,
-  showEmpty, loader, coalesce, values, cell, NONE,
+  showEmpty, loader, coalesce, values, cell, unfold, NONE,
 } from '../ui.js';
 import { choice } from '../pickers.js';
 import { t, problemText } from '../i18n.js';
@@ -38,7 +38,7 @@ export async function show(main, ctx) {
   let data = null;
   let poll = null;
   let view = VIEWS.includes(location.hash.split('/')[2]) ? location.hash.split('/')[2] : 'backups';
-  /** The backup whose row is open (kind/name), and for what: 'restore' or 'delete'. */
+  /** The backup whose row is open (kind/name), and for what: 'restore' or 'delete'; opening until it is drawn. */
   let open = null;
   /** The finished job closed on the page, by when it started. */
   let closedJob = null;
@@ -53,7 +53,15 @@ export async function show(main, ctx) {
   const jobRuns = () => Boolean(data.job && data.job.state === 'running');
 
   const load = loader({
-    source: () => get('world'),
+    source: async () => {
+      try {
+        return await get('world');
+      } catch (err) {
+        // The panel says what failed; the facts above it stop saying that they load.
+        if (!data) fill(facts);
+        throw err;
+      }
+    },
     draw: (d) => {
       data = d;
       draw();
@@ -222,9 +230,8 @@ export async function show(main, ctx) {
     const key = `${b.kind}/${b.name}`;
     const opened = open?.key === key ? open.what : null;
     const toggle = (what) => () => {
-      open = opened === what ? null : { key, what };
+      open = opened === what ? null : { key, what, opening: true };
       drawBackups();
-      backupList.querySelector('.detail-row')?.scrollIntoView({ block: 'nearest' });
     };
     const restore = rowButton(W.restore, toggle('restore'), '', { 'aria-expanded': String(opened === 'restore'), disabled: !b.label });
     const download = b.problem === 'noArchive'
@@ -247,8 +254,13 @@ export async function show(main, ctx) {
       cell(b.kept ? t.common.yes : null, { 'data-label': W.columns.kept }),
       h('td', { class: 'row-actions' }, h('div', { class: 'actions' }, restore, download, keep, remove)));
     if (!opened) return [row];
-    return [row, h('tr', { class: 'detail-row', 'data-key': `${key}/open` },
-      h('td', { colspan: '6' }, opened === 'restore' ? restoreForm(b) : deleteForm(b)))];
+    const form = opened === 'restore' ? restoreForm(b) : deleteForm(b);
+    const under = h('tr', { class: 'detail-row', 'data-key': `${key}/open` }, h('td', { colspan: '6' }, form));
+    if (open.opening) {
+      open.opening = false;
+      unfold(form, () => under.scrollIntoView({ block: 'nearest' }));
+    }
+    return [row, under];
   }
 
   function closeRow() {

@@ -576,7 +576,7 @@ export default {
     difficulty: { peaceful: 'Peaceful', easy: 'Easy', normal: 'Normal', hard: 'Hard' },
     locked: 'locked',
     hardcore: 'Hardcore',
-    measuring: 'Size being measured',
+    measuring: 'Measuring',
     otherDimensions: (n) => `${num(n)} ${plural(n, 'other dimension', 'other dimensions')}`,
     noWorld: (folder) => `No world folder named ${folder} yet. The server makes it at its next start.`,
     noLevel: (folder) => `The world folder ${folder} has no readable level.dat.`,

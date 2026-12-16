@@ -7,7 +7,7 @@
 import { get, post, postFile } from '../api.js';
 import {
   h, fill, redraw, sq, button, rowButton, linkButton, code, words, action, confirmInPlace, pageHead, panel, scrollArea,
-  note, errorText, showEmpty, loader, coalesce, values, cell,
+  note, errorText, showEmpty, loader, coalesce, values, cell, unfold,
 } from '../ui.js';
 import { dateField } from '../pickers.js';
 import { t, problemText } from '../i18n.js';
@@ -96,6 +96,7 @@ export async function show(main, ctx) {
     const toggle = text ? rowButton(S.notes, () => {
       notesOpen = !notesOpen;
       text.hidden = !notesOpen;
+      if (notesOpen) unfold(text);
       toggle.setAttribute('aria-expanded', String(notesOpen));
     }, '', { 'aria-expanded': String(notesOpen) }) : null;
     redraw(pack.tools, toggle);
@@ -155,12 +156,20 @@ export async function show(main, ctx) {
     const preview = h('div', { class: 'motd-text' });
     const token = h('p', { class: 'hint' });
     const result = h('div', { class: 'form-result' });
-    const save = action(button, S.save, async () => {
-      await post('motd', { motd: value() });
-      ed.dirty = false;
-      await load();
-      return S.saved;
-    }, { kind: 'primary', where: result });
+    // As with the other settings: nothing to save until something changes.
+    const save = button(S.save, async () => {
+      save.disabled = true;
+      try {
+        await post('motd', { motd: value() });
+        ed.dirty = false;
+        await load();
+        note(result, S.saved);
+      } catch (err) {
+        note(result, errorText(err), true);
+      } finally {
+        ed.update();
+      }
+    });
 
     const file = h('input', { type: 'file', accept: 'image/png,.png', class: 'visually-hidden', id: 'icon-file' });
     const iconResult = h('div', { class: 'form-result' });
@@ -192,6 +201,7 @@ export async function show(main, ctx) {
         lines[1].value = b;
       },
       update() {
+        save.disabled = !ed.dirty;
         const max = data.listing.lineWarning;
         fill(warnings, lines.map((input, i) => {
           const count = visible(input.value);
