@@ -9,7 +9,7 @@
 import { get, post } from '../api.js';
 import {
   h, fill, redraw, sq, button, rowButton, code, words, action, confirmInPlace, pageHead, panel, note, errorText, showEmpty,
-  loader, coalesce, values, cell, unfold,
+  loader, coalesce, values, cell, segments, unfold,
 } from '../ui.js';
 import { t, language } from '../i18n.js';
 import { ago, date, when, played, distance, number } from '../format.js';
@@ -52,14 +52,8 @@ export async function show(main, ctx) {
   const page = h('div', { class: 'page fit' }, head.el, status);
   fill(main, page);
 
-  const views = ['whitelist', 'addresses'];
-  const viewButtons = views.map((v) => h('button', {
-    type: 'button',
-    class: 'segment',
-    'data-view': v,
-    onclick: () => openView(v, {}),
-  }, P.views[v]));
-  fill(head.actions, h('div', { class: 'segments', role: 'group', 'aria-label': P.views.label }, viewButtons));
+  const views = segments(P.views.label, ['whitelist', 'addresses'].map((v) => [v, P.views[v]]), (v) => openView(v, {}));
+  fill(head.actions, views.el);
 
   let columns = null;
   let leaveView = null;
@@ -71,7 +65,7 @@ export async function show(main, ctx) {
     const mine = ++opened;
     leaveView?.();
     leaveView = null;
-    for (const b of viewButtons) b.setAttribute('aria-pressed', b.dataset.view === view ? 'true' : 'false');
+    views.choose(view);
     history.replaceState(null, '', playersHash(view, selected));
     fill(head.meta);
     fill(status);

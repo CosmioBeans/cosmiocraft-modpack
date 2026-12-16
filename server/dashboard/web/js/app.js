@@ -1,7 +1,7 @@
 // The frame around every page: the server's name and state, the page list, the language, signing in and out, and
 // the live feed of log lines and logbook events.
 import { get, post, whenLoggedOut, LoggedOut } from './api.js';
-import { h, fill, sq, button, code, errorText, coalesce } from './ui.js';
+import { h, fill, sq, button, code, errorText, coalesce, moveMark } from './ui.js';
 import { choice } from './pickers.js';
 import { t, loadTexts, chooseLanguage, LANGUAGES, NAMES, language } from './i18n.js';
 import { setClockLengths } from './format.js';
@@ -220,26 +220,6 @@ function openStream() {
   });
 }
 
-/** Where the green square of the page list is, measured from the list; null before the first page. */
-function markPlace() {
-  const mark = nav.querySelector('[aria-current] .nav-mark');
-  if (!mark) return null;
-  const inside = mark.getBoundingClientRect();
-  const around = nav.getBoundingClientRect();
-  return { mark, x: inside.x - around.x, y: inside.y - around.y };
-}
-
-/** Moves the square from the page left to the one opened. Only a click moves it, and not with reduced motion. */
-function moveMark(from) {
-  const to = markPlace();
-  if (!from || !to || from.mark === to.mark || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const style = getComputedStyle(to.mark);
-  to.mark.animate(
-    [{ transform: `translate(${from.x - to.x}px, ${from.y - to.y}px)` }, { transform: 'none' }],
-    { duration: parseFloat(style.getPropertyValue('--open')), easing: style.getPropertyValue('--ease-in-out').trim() },
-  );
-}
-
 let clicked = false;
 
 // Counts the pages opened: a page that is still loading when the next one opens is ended as soon as it has loaded.
@@ -250,13 +230,13 @@ async function route() {
   const mine = ++visit;
   const path = location.hash.replace(/^#\/?/, '').split('/')[0];
   const entry = PAGES.find((p) => p.path === path) ?? PAGES[0];
-  const from = clicked ? markPlace() : null;
+  moveMark(nav, '[aria-current] .nav-mark', clicked, () => {
+    for (const a of nav.querySelectorAll('a')) {
+      if (a.dataset.path === entry.path) a.setAttribute('aria-current', 'page');
+      else a.removeAttribute('aria-current');
+    }
+  });
   clicked = false;
-  for (const a of nav.querySelectorAll('a')) {
-    if (a.dataset.path === entry.path) a.setAttribute('aria-current', 'page');
-    else a.removeAttribute('aria-current');
-  }
-  moveMark(from);
   if (leave) leave();
   leave = null;
   for (const set of Object.values(listeners)) set.clear();

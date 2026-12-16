@@ -7,7 +7,7 @@
 import { get, post, postFile } from '../api.js';
 import {
   h, fill, redraw, sq, button, rowButton, linkButton, code, words, action, confirmInPlace, pageHead, panel, scrollArea,
-  note, errorText, showEmpty, loader, coalesce, values, cell, unfold,
+  note, errorText, showEmpty, loader, coalesce, values, cell, unfold, segments as viewStrip,
 } from '../ui.js';
 import { dateField } from '../pickers.js';
 import { t, problemText } from '../i18n.js';
@@ -38,16 +38,14 @@ export async function show(main, ctx) {
     settings: h('div', { class: 'columns one' }, h('div', { class: 'column' }, settings.el)),
     dashboard: h('div', { class: 'columns' }, h('div', { class: 'column' }, certificate, history), h('div', { class: 'column' }, sessions)),
   };
-  const viewButtons = Object.keys(views).map((v) => h('button', {
-    type: 'button', class: 'segment', 'data-view': v, onclick: () => openView(v),
-  }, S.views[v]));
-  fill(head.actions, h('div', { class: 'segments', role: 'group', 'aria-label': S.views.label }, viewButtons));
+  const strip = viewStrip(S.views.label, Object.keys(views).map((v) => [v, S.views[v]]), openView);
+  fill(head.actions, strip.el);
   fill(main, h('div', { class: 'page fit server-page' }, head.el, status, Object.values(views)));
 
   /** Shows a view in place of the other, the page's address kept in step. */
   function openView(view) {
     for (const [name, columns] of Object.entries(views)) columns.hidden = name !== view;
-    for (const b of viewButtons) b.setAttribute('aria-pressed', b.dataset.view === view ? 'true' : 'false');
+    strip.choose(view);
     window.history.replaceState(null, '', view === 'server' ? '#/server' : `#/server/${view}`);
   }
   const asked = location.hash.split('/')[2];

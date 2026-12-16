@@ -161,6 +161,51 @@ export function pageHead(title) {
   return { el, actions, meta };
 }
 
+/** Where the green square of a list's chosen item is, measured from the list; null without one. */
+function markPlace(list, chosenMark) {
+  const mark = list.querySelector(chosenMark);
+  if (!mark) return null;
+  const inside = mark.getBoundingClientRect();
+  const around = list.getBoundingClientRect();
+  return { mark, x: inside.x - around.x, y: inside.y - around.y };
+}
+
+/**
+ * Makes `change`, which chooses another item of the list, and moves the green square there from the last one.
+ * chosenMark: the selector of the chosen item's square. moves: true for a click; from the keyboard, and with reduced
+ * motion, the square changes at once.
+ */
+export function moveMark(list, chosenMark, moves, change) {
+  const from = moves ? markPlace(list, chosenMark) : null;
+  change();
+  const to = markPlace(list, chosenMark);
+  if (!from || !to || from.mark === to.mark || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const style = getComputedStyle(to.mark);
+  to.mark.animate(
+    [{ transform: `translate(${from.x - to.x}px, ${from.y - to.y}px)` }, { transform: 'none' }],
+    { duration: parseFloat(style.getPropertyValue('--open')), easing: style.getPropertyValue('--ease-in-out').trim() },
+  );
+}
+
+/**
+ * A row of exclusive options that looks like one control: a page's views, the console's filters. options: [key,
+ * label] pairs. onChoose(key) runs on a click and calls choose(key), which marks the option. Returns { el, choose }.
+ */
+export function segments(label, options, onChoose) {
+  const buttons = new Map(options.map(([key, text]) => [key, h('button', {
+    type: 'button',
+    class: 'segment',
+    'data-key': key,
+    'aria-pressed': 'false',
+    onclick: (e) => moveMark(el, "[aria-pressed='true'] > .segment-mark", e.detail > 0, () => onChoose(key)),
+  }, h('span', { class: 'segment-mark', 'aria-hidden': 'true' }), h('span', { class: 'segment-label' }, text))]));
+  const el = h('div', { class: 'segments', role: 'group', 'aria-label': label }, [...buttons.values()]);
+  const choose = (chosen) => {
+    for (const [key, b] of buttons) b.setAttribute('aria-pressed', String(key === chosen));
+  };
+  return { el, choose };
+}
+
 /**
  * Marks a scrolling area with data-overflows while its content is taller than the area. Only then does it keep the
  * mouse wheel (shared/panel.css); an area with room to spare passes the wheel on to the page.

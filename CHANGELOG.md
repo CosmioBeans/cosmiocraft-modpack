@@ -20,8 +20,10 @@ updated mod versions.
 - World: when the page cannot load, its head no longer says that it is loading.
 - Server: **Save** for the server list's message is available once the message has changed.
 - In Spanish, days and seconds are written "4d" and "12s" instead of "4dd." and "12seg.".
-- An opened row, form or report unfolds, and the green square moves to the chosen page. With reduced motion set in the
-  system, both change at once.
+- The chosen view, check boxes, options and chosen rows are marked as in the CosmioCraft app: a green square, a square
+  that fills, and a lit row.
+- An opened row, form or report unfolds, and the green square moves to the chosen page or view. With reduced motion set
+  in the system, both change at once.
 
 ## [1.5.1] - 2026-12-16
 

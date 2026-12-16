@@ -1,7 +1,9 @@
 // The console: the server log as it is written, with highlighting and filters, and a command line that sends
 // commands through RCON. The log scrolls inside its frame; the page itself does not scroll.
 import { get, post } from '../api.js';
-import { h, fill, sq, button, code, words, pageHead, panel, scrollArea, errorText, showEmpty, showLoading, loader } from '../ui.js';
+import {
+  h, fill, sq, button, code, words, pageHead, panel, scrollArea, errorText, showEmpty, showLoading, loader, segments,
+} from '../ui.js';
 import { t } from '../i18n.js';
 import { clockSeconds } from '../format.js';
 import { highlight } from '../highlight.js';
@@ -25,18 +27,12 @@ export async function show(main, ctx) {
   let back = -1;
 
   const head = pageHead(C.title);
-  const filterButtons = [['all', C.all], ['problems', C.problems], ['chat', C.chat]].map(([key, label]) =>
-    h('button', {
-      type: 'button',
-      class: 'segment',
-      'data-key': key,
-      'aria-pressed': key === filter ? 'true' : 'false',
-      onclick: () => {
-        filter = key;
-        for (const b of filterButtons) b.setAttribute('aria-pressed', b.dataset.key === filter ? 'true' : 'false');
-        render();
-      },
-    }, label));
+  const filters = segments(C.filters, [['all', C.all], ['problems', C.problems], ['chat', C.chat]], (key) => {
+    filter = key;
+    filters.choose(key);
+    render();
+  });
+  filters.choose(filter);
   const find = h('input', {
     class: 'input small',
     type: 'search',
@@ -47,7 +43,7 @@ export async function show(main, ctx) {
       render();
     },
   });
-  fill(head.actions, h('div', { class: 'segments', role: 'group', 'aria-label': C.filters }, filterButtons), find);
+  fill(head.actions, filters.el, find);
 
   const log = scrollArea(h('div', { class: 'log', tabindex: '0', role: 'log', 'aria-label': C.log, 'aria-live': 'off' }));
   const promptBox = h('div', { class: 'prompt-box' });

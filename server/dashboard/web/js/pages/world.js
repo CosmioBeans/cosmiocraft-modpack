@@ -6,7 +6,7 @@
 import { get, post } from '../api.js';
 import {
   h, fill, redraw, sq, button, rowButton, linkButton, action, confirmInPlace, pageHead, panel, note, errorText,
-  showEmpty, loader, coalesce, values, cell, unfold, NONE,
+  showEmpty, loader, coalesce, values, cell, segments, unfold, NONE,
 } from '../ui.js';
 import { choice } from '../pickers.js';
 import { t, problemText } from '../i18n.js';
@@ -85,15 +85,13 @@ export async function show(main, ctx) {
     ran = jobRuns();
   }
 
-  const viewButtons = VIEWS.map((v) => h('button', {
-    type: 'button', class: 'segment', 'data-view': v, onclick: () => showView(v),
-  }, W.views[v]));
-  fill(head.actions, h('div', { class: 'segments', role: 'group', 'aria-label': W.views.label }, viewButtons));
+  const views = segments(W.views.label, VIEWS.map((v) => [v, W.views[v]]), showView);
+  fill(head.actions, views.el);
 
   function showView(v) {
     view = v;
     history.replaceState(null, '', v === 'backups' ? '#/world' : `#/world/${v}`);
-    for (const b of viewButtons) b.setAttribute('aria-pressed', String(b.dataset.view === v));
+    views.choose(v);
     showFrame();
   }
 
