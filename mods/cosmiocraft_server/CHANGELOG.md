@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.1
+
+- No "a background task failed" in the log when the server stops with players online. Their leaving made the mod ask
+  Chunky about pre-generation after Chunky had closed. Nothing was lost by it.
+
 ## 0.3.0
 
 - `rules.json` lists every game rule with its value and its default, those of mods included, for the dashboard's World

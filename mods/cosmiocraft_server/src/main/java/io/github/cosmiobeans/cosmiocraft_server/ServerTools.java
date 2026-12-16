@@ -340,6 +340,8 @@ public final class ServerTools {
 
     private void onStopping(ServerStoppingEvent event) {
         stopping = true;
+        // Chunky closes now too, before the players are sent away, and then fails whoever asks it something.
+        pregen.detach();
         // The last snapshot is taken while the dimensions still exist; it is written once the server has stopped.
         finalState = snapshot(event.getServer(), Instant.now());
     }
@@ -379,7 +381,6 @@ public final class ServerTools {
         state.addProperty("time", Json.time(now));
         state.addProperty("stopped", Json.time(now));
         writeFile(paths.state(), state);
-        pregen.detach();
         writer.submit(() -> {
             try {
                 eventLog.close();
