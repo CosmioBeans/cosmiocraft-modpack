@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.2
+
+- A short hitch every two seconds is gone. On Windows, asking Java for the game's processor use took about 30 ms, and
+  the mod asked on the thread that draws the frames, for its session file. It now works the figure out from the
+  processor time, which takes a fiftieth of a millisecond.
+- All programs' processor use is known on Windows computers whose performance counters don't answer.
+- Session files count every freeze by its cause, not only the 20 longest, and say how often Java had to clean all of
+  its memory at once.
+
 ## 0.2.1
 
 - A server no longer drops a player ("Timed out") whose game stands still while a shader pack builds. Minecraft held

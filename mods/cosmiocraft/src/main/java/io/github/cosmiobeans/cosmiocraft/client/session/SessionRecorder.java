@@ -426,6 +426,7 @@ public final class SessionRecorder {
             nextSampleNanos = now + SAMPLE_NANOS;
             SessionData.ResourceSample sample = sample(now);
             data.resources.add(sample);
+            data.resources.fullGcCount = GameResources.fullCollections();
             flushDimension(now);
             if (visit != null) {
                 data.shaders = Extras.shadersOn();
@@ -559,6 +560,8 @@ public final class SessionRecorder {
             if (files.liveRequested()) {
                 files.startLive();
                 files.takeTestRequest();
+                // The first call loads the library it uses, and starts the 2 s of the first line.
+                GameResources.computerCpuPercent();
                 liveActive = true;
             }
         } catch (IOException e) {

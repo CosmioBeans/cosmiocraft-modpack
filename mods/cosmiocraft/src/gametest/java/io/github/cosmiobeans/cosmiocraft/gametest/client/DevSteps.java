@@ -137,6 +137,8 @@ import org.slf4j.Logger;
  * keys                                 logs every key binding: its name, key, modifier and where it works
  * census 128                           logs how many mobs of each kind are within 128 blocks of the player, by
  *                                      category (open singleplayer world only)
+ * models base                          writes what every item and block looks like to models-base.txt, one line each,
+ *                                      to compare two runs
  * quit                                 closes the game
  * </pre>
  * A title, world, screen, press or use step that hasn't happened after 3 minutes closes the game. While steps play, the
@@ -425,6 +427,10 @@ public final class DevSteps {
             }
             case "census" -> {
                 census(minecraft, step.length > 1 ? Integer.parseInt(step[1]) : 128);
+                yield true;
+            }
+            case "models" -> {
+                ModelDump.write(minecraft, FMLPaths.GAMEDIR.get().resolve("models-" + step[1] + ".txt"));
                 yield true;
             }
             case "quit" -> {

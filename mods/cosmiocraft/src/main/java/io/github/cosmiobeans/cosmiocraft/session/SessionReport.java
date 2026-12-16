@@ -107,6 +107,14 @@ public final class SessionReport {
         freezes.addProperty("from_ms", Freeze.THRESHOLD_MS);
         freezes.addProperty("count", log.count());
         freezes.addProperty("seconds", round(log.seconds(), 1));
+        JsonObject causes = new JsonObject();
+        log.causes().forEach((cause, total) -> {
+            JsonObject json = new JsonObject();
+            json.addProperty("count", total.count());
+            json.addProperty("seconds", round(total.seconds(), 1));
+            causes.add(cause, json);
+        });
+        freezes.add("causes", causes);
         // A stack takes about a KB, so only the longest freezes have theirs.
         List<Freeze> withStack = log.longest().stream()
                 .sorted(Comparator.comparingDouble(Freeze::ms).reversed()).limit(STACKS_LISTED).toList();
@@ -227,6 +235,7 @@ public final class SessionReport {
         memory.addProperty("gc_count", stats.gcCount);
         memory.addProperty("gc_ms", stats.gcMs);
         memory.addProperty("gc_ms_worst_2s", stats.gcMsWorstInterval);
+        memory.addProperty("gc_full_count", stats.fullGcCount);
         return memory;
     }
 

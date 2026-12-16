@@ -86,10 +86,14 @@ final class FrameMeter {
         Arrays.sort(sorted);
         long total = 0;
         int longFrames = 0;
+        int slowFrames = 0;
         for (long frame : sorted) {
             total += frame;
             if (frame > 50_000_000L) {
                 longFrames++;
+            }
+            if (frame > 25_000_000L) {
+                slowFrames++;
             }
         }
         // The average frame rate of the slowest 1% of frames, as benchmarks report it.
@@ -104,11 +108,11 @@ final class FrameMeter {
         String tick = server == null ? "-" : ms(server.getAverageTickTimeNanos());
         int entities = minecraft.level == null ? 0 : minecraft.level.getEntityCount();
         LOGGER.info(String.format(Locale.ROOT, "DevSteps: frames %s: %d frames, %.1f fps, 1%% low %.1f fps, "
-                + "p50 %s ms, p99 %s ms, max %s ms, %d over 50 ms; GC %d in %d ms; memory %d of %d MB; "
+                + "p50 %s ms, p99 %s ms, max %s ms, %d over 25 ms, %d over 50 ms; GC %d in %d ms; memory %d of %d MB; "
                 + "server tick %s ms; %d entities shown", label, count,
                 count == 0 ? 0.0 : count * (double) SECOND / total,
                 slowTotal == 0 ? 0.0 : slowest * (double) SECOND / slowTotal,
-                ms(at(sorted, 0.50)), ms(at(sorted, 0.99)), ms(count == 0 ? 0 : sorted[count - 1]), longFrames,
+                ms(at(sorted, 0.50)), ms(at(sorted, 0.99)), ms(count == 0 ? 0 : sorted[count - 1]), slowFrames, longFrames,
                 collections, collectionMillis, usedMb, runtime.maxMemory() >> 20, tick, entities));
     }
 

@@ -177,6 +177,8 @@ keyboard. DevSteps in the gametest source set defines the steps, among them:
   garbage collections, memory and server tick over that stretch.
 - `memory` logs the memory in use after a full collection.
 - `keys` logs every key binding with its key, modifier and context.
+- `models name` writes what every item and block looks like to `models-name.txt`, one line each, so two runs can be
+  compared.
 - `join 127.0.0.1:25590` joins a server, such as the local test server.
 - `key z down`, `mouse 0.5 0.9` and `click` send the window real key and mouse messages (Windows only), and `keystate`
   logs whether text is being typed and what the zoom and voice chat keys do, for checking keys with a screen open.
@@ -200,7 +202,8 @@ player set from `pack/mods.json` with the chosen extras, the key layout in `opti
 
 `-Pbinary_minecraft=true` runs the original game classes instead of recompiled ones, since mixins of other mods
 that target lambdas (Accessories, for one) find them only there. The game gets the CosmioCraft app's garbage
-collector flags (the Minecraft Launcher's G1 flags), or generational ZGC with `-Ppack_gc=zgc`. It also gets
+collector flags (the Minecraft Launcher's G1 flags), or generational ZGC with `-Ppack_gc=zgc`; `-Ppack_jvm="-Xmx4G"`
+adds JVM arguments, here the memory an 8 GB computer gives it. It also gets
 `-Dowo.debug=false`: oωo's debug mode, on in a development game, opens a handshake channel that a real server lacks,
 so the server would refuse the game.
 
@@ -214,10 +217,10 @@ GitHub files the pack's tools and the server updater (in `dashboard.jar`) accept
    `CHANGELOG.md`.
 2. Commit, then build and test: `.\scripts\gradlew.ps1 build` and `.\scripts\gradlew.ps1 runGameTestServer` (both
    mods' GameTests).
-3. Release the jar from `<mod>/build/libs/`, with the changelog section as the notes (here for `cosmiocraft` 0.2.1):
+3. Release the jar from `<mod>/build/libs/`, with the changelog section as the notes (here for `cosmiocraft` 0.2.2):
 
    ```powershell
-   gh release create cosmiocraft-0.2.1 cosmiocraft/build/libs/cosmiocraft-0.2.1.jar --repo CosmioBeans/cosmiocraft-modpack --prerelease --latest=false --title "CosmioCraft mod 0.2.1" --notes-file notes.md
+   gh release create cosmiocraft-0.2.2 cosmiocraft/build/libs/cosmiocraft-0.2.2.jar --repo CosmioBeans/cosmiocraft-modpack --prerelease --latest=false --title "CosmioCraft mod 0.2.2" --notes-file notes.md
    ```
 
 4. Pin it in the pack's `pack/mods.json` from the uploaded file: `source` `github`, `version_id` the tag, the

@@ -128,6 +128,9 @@ neoForge {
                         ? ['-XX:+UseZGC', '-XX:+ZGenerational']
                         : ['-XX:+UnlockExperimentalVMOptions', '-XX:+UseG1GC', '-XX:G1NewSizePercent=20',
                            '-XX:G1ReservePercent=20', '-XX:MaxGCPauseMillis=50', '-XX:G1HeapRegionSize=32M'])
+                // More of them, separated by spaces, with -Ppack_jvm=: the last of two that clash counts, so
+                // "-Xmx4G" here runs the game as on an 8 GB computer.
+                jvmArguments.addAll((project.findProperty('pack_jvm') ?: '').toString().tokenize(' '))
             }
         }
         configureEach {

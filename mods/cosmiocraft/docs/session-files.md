@@ -58,6 +58,7 @@ there are at most 30 with the new one.
   },
   "freezes": {
     "from_ms": 250, "count": 3, "seconds": 5.1,
+    "causes": { "loading": { "count": 2, "seconds": 1.2 }, "garbage collection": { "count": 1, "seconds": 3.9 } },
     "longest": [
       { "time": "2026-12-10T14:22:41+01:00", "ms": 3870, "cause": "garbage collection", "gc_ms": 3610, "render_cpu_ms": 120,
         "stopped_ms": 3500, "memory_free_mb": 5230, "dimension": "minecraft:overworld", "screen": null, "loading": null,
@@ -70,7 +71,8 @@ there are at most 30 with the new one.
       "window_width": 1920, "window_height": 1017, "shaders": false }
   ],
   "memory": { "samples": 2010, "heap_used_mb_average": 3210, "heap_used_mb_max": 5602, "heap_committed_mb_max": 6144,
-              "heap_max_mb": 8192, "gc_count": 410, "gc_ms": 5230, "gc_ms_worst_2s": 180 },
+              "heap_max_mb": 8192, "gc_count": 410, "gc_ms": 5230, "gc_ms_worst_2s": 180,
+              "gc_full_count": 1 },
   "cpu": { "process_percent_average": 31.2, "render_thread_percent_average": 78.4 },
   "worlds": [
     {
@@ -108,11 +110,12 @@ there are at most 30 with the new one.
 - `frames.buckets`: every bucket that counted frames, as `[upper edge in ms, frames]`. Buckets are 0.5 ms wide up to
   50 ms, 2 ms up to 150 ms, 10 ms up to 500 ms and 100 ms up to 2000 ms; `null` is the bucket of longer frames. A
   percentile is the upper edge of its bucket, never more than `ms_longest`.
-- `freezes`: see [Freezes](#freezes). `count` and `seconds` cover all of the session's; `longest` lists at most 20, in
+- `freezes`: see [Freezes](#freezes). `count`, `seconds` and `causes` cover all of the session's; `longest` lists at most 20, in
   the order they happened, and the five longest of those have the render thread's `stack`.
 - `tests`: the session's finished fixed tests. Their frames count in no other figure of the file.
 - `memory` and `cpu`: one sample every 2 s from game start. `gc_ms_worst_2s` is the most garbage collection time in
-  one 2-s interval. `process_percent_average` is the game's share of all processors; `render_thread_percent_average`
+  one 2-s interval. `gc_full_count` counts the collections of the whole heap since the game started, which stop the
+  game for longest; they mean that the heap is nearly full. `process_percent_average` is the game's share of all processors; `render_thread_percent_average`
   is the render thread's use of one processor (100 means it is never idle).
 - `worlds`: one entry per world joined. `kind` is `"server"` or `"singleplayer"`; `name` is the server's name in the
   server list; `app_server` is true when that name is `CosmioCraft`, the entry the app adds. `server_pack` is the pack
@@ -192,7 +195,8 @@ moment: `"not focused"`, `"screen open"` or `"no world"`. `gc_count` and `gc_ms`
 
 - `memory_free_mb`, `memory_total_mb`: the computer's memory. Free memory is `null` on macOS, where Java can't tell it
   from the file cache. `process_memory_mb`: all memory the game has asked the system for (Windows only).
-- `cpu_computer_percent`: all programs' share of all processors.
+- `cpu_computer_percent`: all programs' share of all processors. On Windows from the system's own totals, not from its
+  performance counters, which don't answer on every computer.
 - `graphics_lag_ms`: how far the graphics card trails the game on average, measured with OpenGL timestamps on about
   every eighth frame. A card that trails by a whole frame or more is what the game waits for. `null` when the driver
   has no timestamps (OpenGL 3.3 or `ARB_timer_query`) or no frame was measured.

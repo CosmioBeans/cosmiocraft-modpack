@@ -146,6 +146,15 @@ class SessionReportTest {
         JsonObject freezes = JsonParser.parseString(SessionReport.text(data, START.plusMinutes(62))).getAsJsonObject()
                 .getAsJsonObject("freezes");
         assertEquals(50, freezes.get("count").getAsInt());
+        JsonObject causes = freezes.getAsJsonObject("causes");
+        int counted = 0;
+        double seconds = 0;
+        for (String cause : causes.keySet()) {
+            counted += causes.getAsJsonObject(cause).get("count").getAsInt();
+            seconds += causes.getAsJsonObject(cause).get("seconds").getAsDouble();
+        }
+        assertEquals(50, counted, "the causes cover the freezes that aren't listed too");
+        assertEquals(freezes.get("seconds").getAsDouble(), seconds, 0.2);
         JsonArray longest = freezes.getAsJsonArray("longest");
         assertEquals(Freeze.Log.LISTED, longest.size());
         assertEquals(600, longest.get(0).getAsJsonObject().get("ms").getAsInt(), "the shorter ones are gone, the order stays");

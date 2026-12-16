@@ -113,6 +113,8 @@ public final class SessionData {
         public long gcCount;
         public long gcMs;
         public long gcMsWorstInterval;
+        /** Collections of the whole heap since the game started. */
+        public long fullGcCount;
         public double processCpuSum;
         public int processCpuSamples;
         public double renderThreadCpuSum;

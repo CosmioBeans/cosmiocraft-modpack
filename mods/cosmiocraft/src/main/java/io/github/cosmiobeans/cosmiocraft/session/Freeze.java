@@ -2,7 +2,10 @@ package io.github.cosmiobeans.cosmiocraft.session;
 
 import java.time.ZonedDateTime;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * One frame that took {@link #THRESHOLD_MS} or longer while a world showed and the window had the focus, with what was
@@ -79,17 +82,26 @@ public record Freeze(ZonedDateTime time, double ms, double gcMs, double renderCp
         return loading != null ? "loading" : "game";
     }
 
-    /** The freezes of a session: how many, how long together, and the longest ones. */
+    /** How many freezes had one cause, and how long they took together. */
+    public record Total(int count, double seconds) {
+        private static Total add(Total one, Total other) {
+            return new Total(one.count + other.count, one.seconds + other.seconds);
+        }
+    }
+
+    /** The freezes of a session: how many, how long together, by cause, and the longest ones. */
     public static final class Log {
         /** At most this many are listed, the longest. */
         public static final int LISTED = 20;
         private final List<Freeze> longest = new ArrayList<>();
+        private final Map<String, Total> causes = new LinkedHashMap<>();
         private int count;
         private double totalMs;
 
         public void add(Freeze freeze) {
             count++;
             totalMs += freeze.ms();
+            causes.merge(freeze.cause(), new Total(1, freeze.ms() / 1000), Total::add);
             longest.add(freeze);
             if (longest.size() > LISTED) {
                 Freeze shortest = longest.getFirst();
@@ -108,6 +120,11 @@ public record Freeze(ZonedDateTime time, double ms, double gcMs, double renderCp
 
         public double seconds() {
             return totalMs / 1000;
+        }
+
+        /** All of the freezes by cause, in the order the causes first came. */
+        public Map<String, Total> causes() {
+            return Collections.unmodifiableMap(causes);
         }
 
         /** The longest freezes, in the order they happened. */
