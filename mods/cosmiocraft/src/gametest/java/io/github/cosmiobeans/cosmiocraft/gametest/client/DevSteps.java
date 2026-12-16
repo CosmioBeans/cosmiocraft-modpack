@@ -115,9 +115,10 @@ import org.slf4j.Logger;
  * button 0                             presses that button of the open container screen (an enchanting table's
  *                                      first offer, a stonecutter's first recipe)
  * close                                closes the open screen
- * key c down                           presses that key (a letter, a digit, "delete", "alt" or "escape") with Windows'
- *                                      own message to the game's window, so everything that reads the keyboard sees
- *                                      it, with or without the focus; "up" lets go. Windows only
+ * key c down                           presses that key (a letter, a digit, one of ; , . [ \, "delete", "alt", "ctrl",
+ *                                      "f6" or "escape") with Windows' own message to the game's window, so everything
+ *                                      that reads the keyboard sees it, with or without the focus; "up" lets go.
+ *                                      Windows only
  * mouse 12                             moves the mouse over that slot of the open container screen, the same way
  * mouse 0.5 0.95                       moves it to that part of the window's width and height
  * click                                presses and lets go the left mouse button where the mouse is
@@ -469,9 +470,25 @@ public final class DevSteps {
                 glfwKey = GLFW.GLFW_KEY_ESCAPE;
                 windowsKey = User32.VK_ESCAPE;
             }
+            case "ctrl" -> {
+                glfwKey = GLFW.GLFW_KEY_LEFT_CONTROL;
+                windowsKey = User32.VK_CONTROL;
+            }
+            case "f6" -> {
+                glfwKey = GLFW.GLFW_KEY_F6;
+                windowsKey = User32.VK_F6;
+            }
             default -> {
+                // GLFW numbers the printed keys by their US character; Windows numbers the signs its own way.
                 glfwKey = Character.toUpperCase(name.charAt(0));
-                windowsKey = glfwKey;
+                windowsKey = switch (name) {
+                    case ";" -> User32.VK_OEM_1;
+                    case "," -> User32.VK_OEM_COMMA;
+                    case "." -> User32.VK_OEM_PERIOD;
+                    case "[" -> User32.VK_OEM_4;
+                    case "\\" -> User32.VK_OEM_5;
+                    default -> glfwKey;
+                };
             }
         }
         // One repeat, the key's place on the keyboard, and for a release the two bits that say so.
