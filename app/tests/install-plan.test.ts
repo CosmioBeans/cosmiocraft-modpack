@@ -5,8 +5,6 @@ import { describe, expect, it } from 'vitest';
 import { tempFolder } from './helpers.ts';
 import { packFile, releaseJson } from './pack-fixtures.ts';
 import {
-  changesNothing,
-  checkMods,
   currentExtras,
   downloadBytes,
   extraChoices,
@@ -14,7 +12,6 @@ import {
   listModFiles,
   makeModPlan,
   makePackFolderPlan,
-  modsNeedRepair,
   packExtras,
   withForeign,
 } from '../src/core/install/plan.ts';
@@ -122,7 +119,8 @@ describe('the plan for the mods folder', () => {
       state: state({ installed: ['a.jar'] }),
       launcher: 'official',
     });
-    expect(changesNothing(plan)).toBe(true);
+    expect(plan.toGet).toEqual([]);
+    expect(plan.toMove).toEqual([]);
   });
 
   it('moves a second copy whose name differs only in case, as Linux can have', () => {
@@ -272,41 +270,6 @@ describe('checking the mods', () => {
     await writeFile(join(dir, STATE_FILE), JSON.stringify(record));
     return dir;
   }
-
-  it('finds missing, damaged and old files', async () => {
-    const { pack } = smallPack();
-    const gameDir = await game(
-      { 'alpha.jar': 'alpha v1', 'beta.jar': 'beta v2', 'old.jar': 'x', 'mine.jar': 'y' },
-      { version: '1.0.0', installed: ['alpha.jar', 'beta.jar', 'old.jar'], extras: ['gamma'] },
-    );
-    const steps: (number | null | undefined)[] = [];
-    const check = await checkMods({ pack, gameDir, extras: null, hashes: true }, (_s, done) => {
-      steps.push(done);
-    });
-    expect(check).toEqual({
-      missing: ['gamma.jar'],
-      damaged: ['beta.jar'],
-      old: ['old.jar'],
-      intact: 1,
-    });
-    expect(modsNeedRepair(check)).toBe(true);
-    expect(steps).toEqual([0, 1, 2]);
-
-    // Sizes alone don't see a change of the same size.
-    const quick = await checkMods({ pack, gameDir, extras: [], hashes: false });
-    expect(quick).toEqual({ missing: [], damaged: [], old: ['old.jar'], intact: 2 });
-  });
-
-  it('says nothing is wrong when everything is there', async () => {
-    const { pack } = smallPack();
-    const gameDir = await game(
-      { 'alpha.jar': 'alpha v1', 'beta.jar': 'beta v1' },
-      { version: '1.0.0', installed: ['alpha.jar', 'beta.jar'] },
-    );
-    expect(modsNeedRepair(await checkMods({ pack, gameDir, extras: null, hashes: true }))).toBe(
-      false,
-    );
-  });
 
   it("lists only .jar files, and checks only the pack's own", async () => {
     const { pack } = smallPack();

@@ -120,11 +120,6 @@ export function packFilesCheckOut(check: Omit<FileCheckView, 'neoForge'>): boole
   return check.missing.length === 0 && check.changed.length === 0 && check.disabled.length === 0;
 }
 
-/** Nothing at all differs from the pack's list. */
-export function matchesPack(check: FileCheckView): boolean {
-  return packFilesCheckOut(check) && check.extra.length === 0 && check.neoForge === null;
-}
-
 export interface NeoForgeLookup {
   platform: Platform;
   minecraftDir: string;

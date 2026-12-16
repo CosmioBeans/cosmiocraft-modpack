@@ -1,7 +1,7 @@
 // Texts the app asks for again and again, such as GitHub's release list, are kept with the ETag they came with.
 // Asking again sends that ETag; an unchanged list comes back as a short 304 instead of the whole list. GitHub counts
 // a 304 against the address's hourly limit like any answer, so the callers space their looks (see service.ts). A
-// copy is never used in place of an answer: when GitHub can't be asked, the caller hears why, as before.
+// copy is never used in place of an answer: when GitHub can't be asked, the caller hears why.
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { readJsonObject, stringOrNull, writeFileAtomic } from './files.ts';

@@ -166,7 +166,7 @@ export interface Requests {
   'shots:open-folder': { args: []; result: Outcome<null> };
   /** The performance check: a recording, the last result, earlier checks. Changes arrive as performance:state. */
   'performance:get': { args: []; result: PerformanceState };
-  /** Starts recording the running game for a number of minutes. */
+  /** Starts recording the running game, for a number of minutes or for the fixed test. */
   'performance:start': { args: [kind: CheckKind]; result: CheckStart };
   /** Ends the recording now; what was recorded so far gives the result. */
   'performance:stop': { args: []; result: PerformanceState };
@@ -300,8 +300,6 @@ const EVENT_SET: Record<EventName, true> = {
   'app-update:state': true,
   'performance:state': true,
 };
-
-export const EVENT_NAMES = Object.keys(EVENT_SET) as readonly EventName[];
 
 export function isEventName(value: unknown): value is EventName {
   return typeof value === 'string' && Object.hasOwn(EVENT_SET, value);

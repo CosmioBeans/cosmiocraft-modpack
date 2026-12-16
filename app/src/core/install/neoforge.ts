@@ -125,7 +125,7 @@ export const startProgram: StartProgram = (file, args, cwd) => {
   };
 };
 
-/** The installer's arguments, as the earlier app ran it. */
+/** The installer's arguments. */
 export function neoForgeArguments(installer: string, minecraftDir: string): string[] {
   return [
     '-Dstdout.encoding=UTF-8',

@@ -57,6 +57,8 @@ export interface ProfileRef {
   file: string;
   key: string;
   name: string;
+  /** Its own game folder, or null when it uses the Minecraft folder. */
+  gameDir: string | null;
 }
 
 /** Every file's profiles at one moment, to put back after the NeoForge installer has run. */
@@ -267,7 +269,8 @@ export class LauncherProfiles {
       for (const [key, profile] of Object.entries(profiles)) {
         if (key.toLowerCase() === PACK_PROFILE_KEY || !isJsonObject(profile)) continue;
         if (profile.lastVersionId === versionId) {
-          found.push({ file, key, name: stringOf(profile.name) ?? key });
+          const gameDir = stringOf(profile.gameDir);
+          found.push({ file, key, name: stringOf(profile.name) ?? key, gameDir });
         }
       }
     }

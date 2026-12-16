@@ -11,18 +11,6 @@ export const PACK_TAG = /^v(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)$/;
 
 export const RELEASE_LIST_URL = `https://api.github.com/repos/${REPOSITORY}/releases?per_page=50`;
 
-/** The newest pack release on GitHub, or null if there is none. Throws HttpError when GitHub can't be reached. */
-export async function fetchLatestPackRelease(http: Http): Promise<Release | null> {
-  const text = await http.getText(RELEASE_LIST_URL, { accept: 'application/vnd.github+json' });
-  let list: unknown;
-  try {
-    list = JSON.parse(text);
-  } catch {
-    return null;
-  }
-  return pickLatestPackRelease(list);
-}
-
 /** The newest published pack release in GitHub's release list. Drafts and pre-releases are skipped. */
 export function pickLatestPackRelease(list: unknown): Release | null {
   const newest = findNewestPackRelease(list);

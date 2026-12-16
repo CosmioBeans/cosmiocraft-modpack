@@ -184,6 +184,20 @@ describe('looking for leftovers', () => {
     expect(new Set(found.map((l) => l.id)).size).toBe(found.length);
   });
 
+  it("doesn't tick an installation with a game folder of its own, which may be another modpack's", async () => {
+    const r = await rig();
+    await writeFile(
+      r.profiles,
+      JSON.stringify({
+        profiles: {
+          other: { name: 'Other pack', lastVersionId: NEOFORGE, gameDir: join(r.root, 'other') },
+        },
+      }),
+    );
+    const found = (await scan(r)).filter((l) => l.kind === 'launcher-profile');
+    expect(found).toMatchObject([{ name: 'Other pack', ticked: false }]);
+  });
+
   it('never lists the current game folder, what holds it, or the Minecraft folder', async () => {
     const r = await rig();
     // A temporary folder named like a leftover that is the game folder itself.

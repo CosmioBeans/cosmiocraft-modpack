@@ -102,10 +102,6 @@ export function renderLines(file: LinesFile): string {
   return file.lines.join(file.newLine) + file.newLine;
 }
 
-export function linesChanged(file: LinesFile): boolean {
-  return renderLines(file) !== file.original;
-}
-
 export async function saveLinesFile(file: LinesFile): Promise<void> {
   await fileStep(file.path, () => writeFileAtomic(file.path, renderLines(file)));
 }

@@ -8,7 +8,7 @@ import { dirname, join, resolve } from 'node:path';
 import { isObject, readJsonObject, renameWithRetry } from '../files.ts';
 import { applyClientSettings, type SettingsReport } from '../game/client-settings.ts';
 import { isInside, samePath, type UserDirs } from '../game/folders.ts';
-import { backupStamp } from '../game/options.ts';
+import { backupStamp, optionsPath } from '../game/options.ts';
 import { ensureClosed, type SystemProbe } from '../game/running.ts';
 import { applyKeyLayout, type KeysReport } from '../keys/layout.ts';
 import { writePackRecord } from '../keys/record.ts';
@@ -72,10 +72,10 @@ export interface CleanReinstallOptions<T> {
   gameDir: string;
   pack: PackDefaults;
   /**
-   * Installs the pack fresh into `gameDir`, which is missing by then, with the launcher and extras it had. Its
-   * result is passed on.
+   * Installs the pack fresh into `gameDir`, which is missing by then, with the launcher and extras it had.
+   * `optionsComeBack`: the player's options.txt is copied back afterwards. Its result is passed on.
    */
-  install: (gameDir: string) => Promise<T>;
+  install: (gameDir: string, optionsComeBack: boolean) => Promise<T>;
   /** True when the install changes a launcher's profiles file, so the launchers must be closed too. */
   launchers: boolean;
   probe: SystemProbe;
@@ -119,6 +119,7 @@ export async function cleanReinstall<T>(
     options.probe,
   );
 
+  const optionsComeBack = await exists(optionsPath(gameDir));
   report('moving');
   let oldFolder: string;
   try {
@@ -130,7 +131,7 @@ export async function cleanReinstall<T>(
 
   let installed: T;
   try {
-    installed = await install(gameDir);
+    installed = await install(gameDir, optionsComeBack);
   } catch (error) {
     report('moving');
     const putBack = await putOldFolderBack(gameDir, oldFolder, trash, log);
@@ -228,8 +229,7 @@ export function holdsMoreThanThePack(
 
 /**
  * The record of what the pack set (the "defaults" of cosmiocraft-installer.json) comes over from the old folder,
- * since the options.txt and config files that came back are the old folder's. Only when both folders have a
- * record, as the earlier app did.
+ * since the options.txt and config files that came back are the old folder's. Only when both folders have a record.
  */
 async function carryRecordOver(oldDir: string, newDir: string): Promise<void> {
   const old = await readJsonObject(join(oldDir, STATE_FILE));

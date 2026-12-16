@@ -1,7 +1,8 @@
-import { readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { tempFolder } from './helpers.ts';
+import { whenNotBusy } from '../src/core/files.ts';
 import { localTimestamp, recordInstall, saveInstallRecord } from '../src/core/install/state.ts';
 import { readPackRecord, writePackRecord } from '../src/core/keys/record.ts';
 import {
@@ -100,6 +101,30 @@ describe('reading the record', () => {
   it('knows only the launchers the app knows', () => {
     expect(parseInstallerState({ launcher: 'prism' }).launcher).toBeNull();
     expect(parseInstallerState({ launcher: 'SKlauncher' }).launcher).toBe('sklauncher');
+  });
+});
+
+describe('a record that is there and cannot be read', () => {
+  it('is never replaced, since it says what is installed', async () => {
+    const dir = await tempFolder();
+    // A folder in the file's place can't be read, like a file another program keeps locked.
+    await mkdir(join(dir, STATE_FILE));
+    expect(await readInstallerState(dir)).toBeNull();
+    await expect(readPackRecord(dir)).rejects.toThrow(STATE_FILE);
+    await expect(writePackRecord(dir, 'keys', [['a', 'b']])).rejects.toThrow(STATE_FILE);
+  });
+
+  it('is read once the other program lets go of it', async () => {
+    let tries = 0;
+    const text = await whenNotBusy(() =>
+      ++tries < 3
+        ? Promise.reject(Object.assign(new Error('locked'), { code: 'EBUSY' }))
+        : Promise.resolve('read'),
+    );
+    expect(text).toBe('read');
+    await expect(
+      whenNotBusy(() => Promise.reject(Object.assign(new Error('gone'), { code: 'ENOENT' }))),
+    ).rejects.toThrow('gone');
   });
 });
 

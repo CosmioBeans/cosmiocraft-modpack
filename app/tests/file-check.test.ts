@@ -8,7 +8,6 @@ import { packFile, releaseJson } from './pack-fixtures.ts';
 import {
   checkModsFolder,
   checkNeoForge,
-  matchesPack,
   neoForgeVersionOf,
   packFilesCheckOut,
 } from '../src/core/install/file-check.ts';
@@ -115,7 +114,6 @@ describe("the mods folder against the pack's list", () => {
       extra: [],
     });
     expect(packFilesCheckOut(check)).toBe(true);
-    expect(matchesPack({ ...check, neoForge: null })).toBe(true);
   });
 
   it('names missing, changed, switched-off and added files', async () => {
@@ -148,7 +146,6 @@ describe("the mods folder against the pack's list", () => {
       extra: ['mine.jar'],
     };
     expect(packFilesCheckOut(check)).toBe(true);
-    expect(matchesPack({ ...check, neoForge: null })).toBe(false);
   });
 
   it('checks an extra the record says the player chose', async () => {

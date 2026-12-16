@@ -24,9 +24,13 @@ export function SessionsView() {
   const request = useRequest(getSessions);
   const { reload } = request;
   const state = request.value;
+  const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
-    const timer = setInterval(reload, READ_EVERY_MS);
+    const timer = setInterval(() => {
+      setNow(Date.now());
+      reload();
+    }, READ_EVERY_MS);
     return () => {
       clearInterval(timer);
     };
@@ -63,15 +67,14 @@ export function SessionsView() {
     <>
       <LiveView />
       <div className={styles.sessions}>
-        <SessionList sessions={state.sessions} />
+        <SessionList sessions={state.sessions} now={now} />
       </div>
     </>
   );
 }
 
-function SessionList({ sessions }: { sessions: GameSession[] }) {
+function SessionList({ sessions, now }: { sessions: GameSession[]; now: number }) {
   const t = useTexts();
-  const [now] = useState(() => Date.now());
   const s = t.performance.sessions;
   const newest = sessions[0];
   return (
@@ -79,7 +82,14 @@ function SessionList({ sessions }: { sessions: GameSession[] }) {
       title={s.title}
       count={sessions.length === 0 ? undefined : sessions.length}
       tools={
-        newest && <SaveReport label={s.saveNewest} save={() => saveSessionReport(newest.id)} />
+        newest && (
+          // A new session, or a running one with new figures, can be saved again.
+          <SaveReport
+            key={`${newest.id} ${String(newest.updated)}`}
+            label={s.saveNewest}
+            save={() => saveSessionReport(newest.id)}
+          />
+        )
       }
       size="grow"
       flush

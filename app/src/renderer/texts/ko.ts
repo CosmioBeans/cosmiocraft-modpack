@@ -572,7 +572,6 @@ export const ko: Translation = {
     memorySaved: (gb) => `저장했습니다. 다음 시작부터 게임에 ${gb}GB가 할당됩니다.`,
     server: '서버',
     serverAddress: '서버 주소',
-    noServer: '설정되지 않음. 주소는 서버 운영자가 제공합니다.',
     change: '변경',
     app: '앱',
     language: '언어',

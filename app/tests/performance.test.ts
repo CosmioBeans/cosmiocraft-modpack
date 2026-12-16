@@ -109,6 +109,7 @@ async function setup(readings: number, installed = true, mod: ModGame | null = n
   await settings.update({ gameDir });
   const home = await tempFolder();
   let waitedForLine = false;
+  const readers = { opened: 0, closed: 0 };
   const nextLine = () => {
     const next = later.shift();
     if (next !== undefined) {
@@ -139,10 +140,22 @@ async function setup(readings: number, installed = true, mod: ModGame | null = n
     perf: quietPerf({
       platform: 'windows',
       writeScript: () => Promise.resolve('read-game.ps1'),
-      converse: () =>
-        mod === null || mod.sampler
-          ? game(readings, nextLine)
-          : { ask: () => Promise.resolve('none'), close: () => undefined },
+      converse: () => {
+        const reader =
+          mod === null || mod.sampler
+            ? game(readings, nextLine)
+            : { ask: () => Promise.resolve('none'), close: () => undefined };
+        readers.opened++;
+        let open = true;
+        return {
+          ask: (question, timeoutMs) => reader.ask(question, timeoutMs),
+          close: () => {
+            if (open) readers.closed++;
+            open = false;
+            reader.close();
+          },
+        };
+      },
       clock: () => clock,
       memory: () => ({ total: 16 * GB, available: 8 * GB }),
     }),
@@ -175,6 +188,8 @@ async function setup(readings: number, installed = true, mod: ModGame | null = n
   };
   return {
     handlers: performanceHandlers(parts),
+    parts,
+    readers,
     emitted,
     home,
     gameDir,
@@ -229,6 +244,24 @@ describe('a performance check', () => {
     expect(state.problem).toBe('too-short');
     expect(state.finished).toBeNull();
     expect(await readdir(join(home, 'checks')).catch(() => [])).toEqual([]);
+  });
+
+  it('starts once when asked twice, and closes its reader when the start fails', async () => {
+    const twice = await setup(200);
+    const starts = await Promise.all([
+      twice.handlers['performance:start'](2),
+      twice.handlers['performance:start'](2),
+    ]);
+    expect(starts).toEqual([{ ok: true }, { ok: false, problem: 'busy' }]);
+    await settled(twice.handlers['performance:get']);
+    expect(twice.readers).toEqual({ opened: 1, closed: 1 });
+
+    const failing = await setup(200);
+    failing.parts.memory.info = () => Promise.reject(new Error('no answer'));
+    await expect(failing.handlers['performance:start'](2)).rejects.toThrow('no answer');
+    expect(failing.readers).toEqual({ opened: 1, closed: 1 });
+    // The next start isn't kept out by the failed one.
+    await expect(failing.handlers['performance:start'](2)).rejects.toThrow('no answer');
   });
 
   it('needs the pack installed, a known length and a check id', async () => {

@@ -96,7 +96,7 @@ export function reinstallHandlers(parts: ReinstallParts): ReinstallHandlers {
             minecraftDir: folder,
             gameDir,
             pack,
-            install: async (dir) => {
+            install: async (dir, optionsComeBack) => {
               const plan = await planInstall(
                 env,
                 {
@@ -118,6 +118,7 @@ export function reinstallHandlers(parts: ReinstallParts): ReinstallHandlers {
                   moveForeign: false,
                   downloadJava: true,
                   closedConfirmed: game.closedConfirmed(),
+                  optionsComeBack,
                 },
                 report,
                 signal,

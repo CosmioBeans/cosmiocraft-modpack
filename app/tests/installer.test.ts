@@ -420,6 +420,14 @@ describe('a first install', () => {
     expect(await list(join(game, 'mods'))).toEqual(['alpha.jar', 'beta.jar', 'otherpack.jar']);
   });
 
+  it("chooses no graphics when the player's own options come back afterwards", async () => {
+    const rig = await Rig.make();
+    await rig.write(rig.profilesFile, '{"profiles":{}}');
+    const { result } = await rig.install(rig.request('official'), { optionsComeBack: true });
+    expect(result.graphics).toBeNull();
+    expect(getOption((await readOptions(rig.game)).lines, 'renderDistance')).toBeNull();
+  });
+
   it('gives SKlauncher a profiles file, but needs the Minecraft Launcher set up', async () => {
     const rig = await Rig.make();
     await mkdir(rig.minecraft, { recursive: true });

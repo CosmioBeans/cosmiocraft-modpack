@@ -3,6 +3,23 @@
 Versions of the CosmioCraft app (tags `app-vX.Y.Z`). The pack's own versions are in
 [the main changelog](../CHANGELOG.md). A version's section gets its date when it is released.
 
+## [Unreleased]
+
+- The window opens at the size and place it had when it was last closed. The app saved them in the background while it
+  closed, and often ended before they were written, which also left small `.tmp` files in its data folder. The next
+  start removes those.
+- A download that cannot be written to the disk ends with an error. Before, the progress stood still for good.
+- The app's record in the game folder (`cosmiocraft-installer.json`) is never replaced while another program holds it
+  closed. The app tries again for about a second, then says that the file cannot be read; before, it could start an
+  empty record and lose track of the files it had installed.
+- A clean reinstall that keeps the player's settings no longer chooses a graphics level over them.
+- **Clean up** only ticks the launcher installation that the NeoForge installer makes. One with a game folder of its
+  own may belong to another modpack, so it is listed unticked.
+- A performance check cannot be started twice at once, and one that fails to start stops reading the computer.
+- Memory being moved to the disk during a performance check is recognized on Windows, where only every second reading
+  says it. On Linux, a graphics card that reports no figure is shown as unknown, not as idle.
+- Without an internet connection, the app looks for one every 15 seconds and shows sooner that it is back.
+
 ## [0.7.5] - 2026-12-15
 
 - The app downloads mods from the Twilight Forest team's own site (`maven.tamaized.com`) too, checked against the

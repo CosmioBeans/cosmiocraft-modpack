@@ -25,8 +25,6 @@ export type FileLeftoverKind =
   /** The PowerShell menu's files next to the app, its .old and .new copies, and its state.json. */
   | 'old-menu';
 
-export type LeftoverKind = FileLeftoverKind | 'launcher-profile' | 'other-game-folder';
-
 interface LeftoverBase {
   /** Unique within a scan, so the screens can send back which ones the player ticked. */
   id: string;
@@ -178,13 +176,14 @@ export async function scanLeftovers(options: ScanOptions): Promise<Leftover[]> {
 
   const profiles = new LauncherProfiles(platform, minecraftDir);
   for (const versionId of new Set(neoForgeVersionIds)) {
-    for (const { file, key, name } of await profiles.profilesOnVersion(versionId)) {
+    for (const { file, key, name, gameDir } of await profiles.profilesOnVersion(versionId)) {
       found.push({
         id: `launcher-profile:${file}:${key}`,
         kind: 'launcher-profile',
         path: file,
         name,
-        ticked: true,
+        // The one the NeoForge installer leaves has no game folder; one that has may be another modpack's.
+        ticked: gameDir === null,
         key,
         versionId,
       });

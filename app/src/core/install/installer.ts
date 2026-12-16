@@ -208,6 +208,8 @@ export interface InstallAnswers {
   downloadJava?: boolean;
   /** The player says the game and the launchers are closed, after the app couldn't tell ('cant-tell'). */
   closedConfirmed?: boolean;
+  /** The player's own options.txt is copied in afterwards (a clean reinstall), so no graphics level is chosen. */
+  optionsComeBack?: boolean;
 }
 
 /** Something that stops the install as planned. runInstall refuses with the same problem. */
@@ -707,7 +709,10 @@ async function install(
       log,
     );
     await saveReleaseCopy(gameDir, pack, log);
-    const newOptions = plan.kind === 'install' && (await fileSize(optionsPath(gameDir))) === null;
+    const newOptions =
+      plan.kind === 'install' &&
+      answers.optionsComeBack !== true &&
+      (await fileSize(optionsPath(gameDir))) === null;
     const keys = await applyKeyLayout(gameDir, pack.keybinds, { stamp });
     let graphics: GraphicsLevel | null = null;
     if (newOptions) {

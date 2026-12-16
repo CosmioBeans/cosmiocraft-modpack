@@ -122,6 +122,12 @@ describe('freezes, slow moments and the frame rate limit', () => {
   it('names memory when the computer swaps for a tenth of the check', () => {
     const hot = { computerMemory: 15.6 * GB, paging: 40 * 1024 ** 2 };
     expect(judge(input(mix(30, 3, hot)))?.limit).toBe('computer-memory');
+    // On Windows, every second reading lacks the figure; those don't make the swapping look rarer.
+    const everySecond = mix(60, 8, hot).map((r, i) => ({
+      ...r,
+      paging: i % 2 === 0 ? (r.paging ?? 0) : null,
+    }));
+    expect(judge(input(everySecond))?.limit).toBe('computer-memory');
     // Short for a moment without swapping: noticed, not named.
     const result = judge(input(mix(30, 3, { computerMemory: 15.6 * GB })));
     expect(result?.limit).toBe('none');

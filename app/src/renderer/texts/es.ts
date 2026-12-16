@@ -103,7 +103,7 @@ export const es: Texts = {
     checkAgain: 'Volver a buscar',
     checking: 'Buscando actualizaciones de la aplicación',
     current: 'La aplicación está actualizada.',
-    downloading: (version, percent) => `Descargando la aplicación ${version}: ${percent} %`,
+    downloading: (version, percent) => `Descargando la aplicación ${version}: ${percent}\u00a0%`,
     downloadingAny: (version) => `Descargando la aplicación ${version}`,
     failed: {
       offline: 'No se pudo buscar actualizaciones de la aplicación: no se puede acceder a GitHub.',
@@ -145,7 +145,7 @@ export const es: Texts = {
     stopAndClose: 'Detener y cerrar',
     closeWhenDone: 'Cerrar cuando termine',
     keepOpen: 'Dejar la aplicación abierta',
-    closing: 'La app se cierra apenas termine esto.',
+    closing: 'La aplicación se cierra apenas termine esto.',
   },
   broken: {
     title: 'Esta página dejó de funcionar',
@@ -628,7 +628,6 @@ export const es: Texts = {
     memorySaved: (gb) => `Guardado. El juego usa ${gb} GB a partir del próximo inicio.`,
     server: 'Servidor',
     serverAddress: 'Dirección del servidor',
-    noServer: 'Sin configurar. El administrador del servidor proporciona la dirección.',
     change: 'Cambiar',
     app: 'Aplicación',
     language: 'Idioma',
@@ -678,7 +677,7 @@ export const es: Texts = {
         'La carpeta del juego también contiene archivos propios de Minecraft y no se puede apartar. Revisar y reparar, en la página Ayuda, arregla los archivos del pack.',
       start: 'Reinstalar',
       question:
-        '¿Reinstalar CosmioCraft desde cero? Todos los mods se vuelven a descargar, lo que tarda unos minutos. Primero, cerrar Minecraft y el launcher.',
+        '¿Reinstalar CosmioCraft desde cero? Todos los mods se vuelven a descargar, y también Java 21 (unos 50 MB) si NeoForge lo necesita, lo que tarda unos minutos. Primero, cerrar Minecraft y el launcher.',
       confirm: 'Reinstalar',
       cancel: 'Cancelar',
       stop: 'Detener',
@@ -741,11 +740,11 @@ export const es: Texts = {
         `No se pudo quitar una carpeta que apartó una reinstalación limpia; sigue en ${paths.join(', ')}.`,
     },
     appData: {
-      name: 'Datos de la app',
+      name: 'Datos de la aplicación',
       about:
-        'La configuración, las descargas, las comprobaciones de rendimiento y el registro, que quedan después de borrar la app. El pack instalado y los mundos no se modifican.',
+        'La configuración, las descargas, los análisis de rendimiento y el registro, que quedan después de borrar la aplicación. El pack instalado y los mundos no se modifican.',
       start: 'Borrar',
-      question: '¿Borrar los datos de la app? La app se cierra.',
+      question: '¿Borrar los datos de la aplicación? La aplicación se cierra.',
       confirm: 'Borrar y cerrar',
       cancel: 'Cancelar',
       working: 'Cerrando',

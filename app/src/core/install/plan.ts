@@ -1,7 +1,7 @@
 // What an install, update or repair does in a mods folder, and in the folders of the pack's other files (shader packs
 // in shaderpacks, gun packs in tacz), worked out before anything changes. The pack's own old files go to a backup
 // folder, files the player added are left alone, and nothing is ever deleted. Also which extras to ask the player
-// about, and a quick check of the pack's files for "Check and repair" and the home page.
+// about.
 import type { Dirent } from 'node:fs';
 import { readdir } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -14,16 +14,10 @@ import {
   TYPE_ENDINGS,
   TYPE_FOLDERS,
   typeFolder,
-  wantedMods,
   type ModEntry,
   type PackData,
 } from '../pack/data.ts';
-import {
-  hasModList,
-  PACK_FOLDERS,
-  readInstallerState,
-  type InstallerState,
-} from '../pack/installed.ts';
+import { hasModList, PACK_FOLDERS, type InstallerState } from '../pack/installed.ts';
 import type { Log } from '../log.ts';
 import type { Report } from '../tasks.ts';
 import { fileMatches } from './hash.ts';
@@ -62,7 +56,7 @@ export interface ModPlan {
 
 const lower = (name: string): string => name.toLowerCase();
 
-/** Names in a stable order that ignores case, as the earlier app sorted them. */
+/** Names in a stable order that ignores case. */
 function byName(a: string, b: string): number {
   const la = lower(a);
   const lb = lower(b);
@@ -207,10 +201,6 @@ export function downloadBytes(plan: ModPlan): number {
   return plan.toGet.reduce((sum, mod) => sum + mod.size, 0);
 }
 
-export function changesNothing(plan: ModPlan): boolean {
-  return plan.toGet.length === 0 && plan.toMove.length === 0;
-}
-
 // ---------------------------------------------------------------- extras
 
 /** One extra, and whether to ask the player about it. */
@@ -319,89 +309,4 @@ export async function intactFiles(
 /** Every file a player's game may have from this pack: core mods, extras and what comes with them. */
 export function packModsForPlayers(pack: PackData): ModEntry[] {
   return pack.mods.mods.filter((m) => isCoreMod(m) || isExtraMod(m) || comesWithExtra(m));
-}
-
-export interface ModCheckRequest {
-  pack: PackData;
-  gameDir: string;
-  /** The extras the game should have, by slug; null for the ones its record says. */
-  extras: readonly string[] | null;
-  /** Also compare every file's SHA-512, which reads them all (a few seconds); otherwise sizes only. */
-  hashes: boolean;
-}
-
-/**
- * What is wrong with a game folder's pack files. All lists hold file names: a mod's alone, any other file's with its
- * folder ("shaderpacks/name.zip").
- */
-export interface ModCheck {
-  /** Pack files the game should have and doesn't. */
-  missing: string[];
-  /** Pack files that are there with the wrong size or content. */
-  damaged: string[];
-  /** Files the pack put there before and no longer uses. */
-  old: string[];
-  /** Pack files that are fine. */
-  intact: number;
-}
-
-/** A repair would change something. */
-export function modsNeedRepair(check: ModCheck): boolean {
-  return check.missing.length > 0 || check.damaged.length > 0 || check.old.length > 0;
-}
-
-/** Checks a game folder's mods, shader packs and gun packs against the pack, changing nothing. */
-export async function checkMods(
-  request: ModCheckRequest,
-  report?: Report,
-  signal?: AbortSignal,
-): Promise<ModCheck> {
-  const { pack, gameDir } = request;
-  const state = await readInstallerState(gameDir);
-  const extras = request.extras ?? currentExtras(state, pack);
-  const wanted = wantedMods(pack, extras);
-  const mods = wanted.filter(inFolder(MODS_FOLDER));
-  const present = await listModFiles(gameDir);
-  const intact = await intactFiles(gameDir, present, mods, {
-    hashes: request.hashes,
-    ...(report === undefined ? {} : { report }),
-    ...(signal === undefined ? {} : { signal }),
-  });
-  const plan = makeModPlan({
-    wanted: mods,
-    present,
-    intact,
-    state,
-    launcher: state?.launcher ?? 'official',
-  });
-  const check: ModCheck = { missing: [], damaged: [], old: [], intact: plan.keep.length };
-  const add = (
-    found: Omit<PackFolderPlan, 'folder' | 'keep'>,
-    files: readonly string[],
-    prefix: string,
-  ) => {
-    const presentNames = new Set(files.map(lower));
-    const wantedNames = new Set(found.wanted.map((m) => lower(m.fileName)));
-    for (const mod of found.toGet) {
-      const list = presentNames.has(lower(mod.fileName)) ? check.damaged : check.missing;
-      list.push(prefix + mod.fileName);
-    }
-    // Only a record of an install says which files were the pack's.
-    if (hasModList(state)) {
-      check.old.push(
-        ...found.toMove.filter((f) => !wantedNames.has(lower(f))).map((f) => prefix + f),
-      );
-    }
-  };
-  add(plan, present, '');
-  const folders = await readPackFolders(gameDir, wanted, {
-    hashes: request.hashes,
-    ...(signal === undefined ? {} : { signal }),
-  });
-  for (const files of folders) {
-    const packs = makePackFolderPlan(files, wanted, state);
-    check.intact += packs.keep.length;
-    add(packs, files.present, `${files.folder}/`);
-  }
-  return check;
 }

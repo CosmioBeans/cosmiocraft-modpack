@@ -2,8 +2,9 @@
 // pack/settings.json), and JSON and plain "key: value" files (its "client_other" list). A value the player changed
 // is kept: only a value that is missing, or still what the pack set last time, is changed. A file that isn't valid
 // JSON is left alone. Its "client_low" list is for the Low graphics level alone: Medium and High put the mods' own
-// values back, and with the player's own mix of video settings they stay as they are. What the pack set is recorded with the keys (see keys/record.ts). The game must be closed
-// meanwhile, or a mod may write its own file over these when the game quits.
+// values back, and with the player's own mix of video settings they stay as they are. What the pack set is recorded
+// with the keys (see keys/record.ts). The game must be closed meanwhile, or a mod may write its own file over these
+// when the game quits.
 import { join } from 'node:path';
 import { readPackRecord, recordName, writePackRecord } from '../keys/record.ts';
 import {

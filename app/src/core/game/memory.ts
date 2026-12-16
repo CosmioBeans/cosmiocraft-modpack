@@ -1,5 +1,4 @@
 // How much memory the game gets: -Xmx in the Java arguments of the launcher's CosmioCraft installation.
-import { totalmem } from 'node:os';
 
 export const MIN_GB = 2;
 export const MAX_GB = 32;
@@ -17,11 +16,6 @@ const XMX = /-Xmx(\d+)([KkMmGg]?)(?![0-9A-Za-z])/;
 /** Memory in whole GB, rounded to the nearest, so a computer that reports 15.9 GB counts as 16. */
 export function totalGb(bytes: number): number {
   return roundHalfEven(bytes / BYTES_PER_GB);
-}
-
-/** This computer's memory in whole GB. */
-export function computerMemoryGb(): number {
-  return totalGb(totalmem());
 }
 
 /**
@@ -42,11 +36,6 @@ export function maxGb(totalGb: number): number {
 export function clampGb(gb: number): number {
   if (!Number.isFinite(gb)) return MIN_GB;
   return Math.min(MAX_GB, Math.max(MIN_GB, Math.round(gb)));
-}
-
-/** Where the memory question starts: what the installation has now, else the suggestion, within the limits. */
-export function defaultChoiceGb(currentGb: number | null, totalGb: number): number {
-  return Math.min(maxGb(totalGb), Math.max(MIN_GB, currentGb ?? suggestGb(totalGb)));
 }
 
 /** The -Xmx size in whole GB, at least 1, or null if the arguments have none. */

@@ -1,9 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   clampGb,
-  computerMemoryGb,
   DEFAULT_JAVA_ARGS,
-  defaultChoiceGb,
   maxGb,
   readXmxGb,
   suggestGb,
@@ -61,21 +59,10 @@ describe('memory', () => {
     expect(totalGb(3.5 * GB)).toBe(4);
   });
 
-  it('start the memory question at the current amount, within the limits', () => {
-    expect(defaultChoiceGb(null, 16)).toBe(6);
-    expect(defaultChoiceGb(null, 4)).toBe(2);
-    expect(defaultChoiceGb(8, 16)).toBe(8);
-    expect(defaultChoiceGb(20, 16)).toBe(14);
-  });
-
   it('keep a chosen amount within 2 and 32 GB', () => {
     expect(clampGb(1)).toBe(2);
     expect(clampGb(40)).toBe(32);
     expect(clampGb(5.4)).toBe(5);
     expect(clampGb(Number.NaN)).toBe(2);
-  });
-
-  it('know this computer has memory', () => {
-    expect(computerMemoryGb()).toBeGreaterThanOrEqual(1);
   });
 });

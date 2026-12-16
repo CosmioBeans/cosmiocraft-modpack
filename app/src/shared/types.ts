@@ -875,7 +875,7 @@ export interface PerformanceCheck {
   endedAt: number;
   /** The length the player chose, in minutes (the check may have ended earlier), or the fixed test. */
   length: CheckKind;
-  /** The game closed before the time was up. */
+  /** The game closed, or the player stopped the check, before the time was up. */
   endedEarly: boolean;
   packVersion: string | null;
   graphicsLevel: GraphicsLevel | null;

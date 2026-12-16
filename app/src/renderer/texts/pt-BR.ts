@@ -636,7 +636,6 @@ export const ptBR: Translation = {
     memorySaved: (gb) => `Salvo. O jogo usa ${gb} GB a partir do próximo início.`,
     server: 'Servidor',
     serverAddress: 'Endereço do servidor',
-    noServer: 'Não definido. O administrador do servidor fornece o endereço.',
     change: 'Alterar',
     app: 'Aplicativo',
     language: 'Idioma',

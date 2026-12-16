@@ -108,7 +108,7 @@ describe('the service', () => {
     expect(openLink).toHaveBeenCalledWith(page + '/tag/v1.0.2');
   });
 
-  it('asks GitHub at most every ten minutes, and after a failure again a minute later', async () => {
+  it('asks GitHub at most every ten minutes, and after a failure again within a minute', async () => {
     let now = 0;
     let latest: LatestPack = {
       data: null,
@@ -131,9 +131,17 @@ describe('the service', () => {
     latest = { ...latest, problem: 'offline' };
     expect((await handlers['pack:status']()).latestProblem).toBe('offline');
     expect(loadLatest).toHaveBeenCalledTimes(2);
-    now += 61 * 1000;
+    // Home asks every minute while it is offline, and at once when the computer is online again.
+    now += 16 * 1000;
+    latest = { ...latest, problem: 'bad-release' };
     await handlers['pack:status']();
     expect(loadLatest).toHaveBeenCalledTimes(3);
+    now += 16 * 1000;
+    await handlers['pack:status']();
+    expect(loadLatest).toHaveBeenCalledTimes(3);
+    now += 44 * 1000;
+    await handlers['pack:status']();
+    expect(loadLatest).toHaveBeenCalledTimes(4);
   });
 
   it('tells about a release that came out after the app started', async () => {

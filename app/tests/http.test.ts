@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { readdir, readFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import { tempFolder } from './helpers.ts';
@@ -250,6 +250,19 @@ describe('downloads', () => {
     expect(await readFile(file, 'utf8')).toBe('jar bytes');
     expect(progress.at(-1)).toBe(9);
     expect(await readdir(join(dir, 'mods'))).toEqual(['a.jar']);
+  });
+
+  it("end when the file can't be written, instead of waiting for it", async () => {
+    const dir = await tempFolder();
+    // A folder in the part's place refuses every write, as a full drive or an antivirus does.
+    await mkdir(join(dir, 'a.jar.part'));
+    const bytes = 'x'.repeat(300_000);
+    const http = createHttp({ userAgent: 'x', fetch: () => ok(bytes), ...noWait });
+    await expect(
+      http.download('https://cdn.modrinth.com/a.jar', join(dir, 'a.jar'), {
+        hash: { algorithm: 'sha512', hex: sha512(bytes) },
+      }),
+    ).rejects.toMatchObject({ problem: 'disk' });
   });
 
   it('never keep a damaged file, after trying again', async () => {

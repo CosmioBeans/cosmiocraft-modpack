@@ -657,7 +657,6 @@ export const pl: Translation = {
     memorySaved: (gb) => `Zapisano. Gra będzie używać ${gb}\u00a0GB od następnego uruchomienia.`,
     server: 'Serwer',
     serverAddress: 'Adres serwera',
-    noServer: 'Nie ustawiono. Adres podaje administrator serwera.',
     change: 'Zmień',
     app: 'Aplikacja',
     language: 'Język',

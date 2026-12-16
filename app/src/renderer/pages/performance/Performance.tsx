@@ -3,7 +3,7 @@ import styles from './Performance.module.css';
 import { ResultView } from './Result.tsx';
 import { SessionsView } from './Sessions.tsx';
 import { closeCheck, getPerformance, onPerformance, startCheck, stopCheck } from '../../api.ts';
-import { Button } from '../../design/Button.tsx';
+import { Button, PageLink } from '../../design/Button.tsx';
 import { Choice } from '../../design/Choice.tsx';
 import { Page } from '../../design/Page.tsx';
 import { Panel } from '../../design/Panel.tsx';
@@ -143,14 +143,13 @@ function NotInstalled() {
     <div className={styles.stack}>
       <Status tone="idle">{t.performance.notInstalled}</Status>
       <div>
-        <Button
-          size="small"
+        <PageLink
           onClick={() => {
             open('home');
           }}
         >
           {t.nav.home}
-        </Button>
+        </PageLink>
       </div>
     </div>
   );

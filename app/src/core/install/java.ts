@@ -2,7 +2,8 @@
 // (JAVA_HOME, PATH, the usual folders of each system), then a copy the app downloaded itself. A Java whose
 // "release" file or launcher folder names another version is skipped without running it; any other is asked its
 // version with "java -version", which also shows it runs on this computer. When there is none, the app downloads
-// Eclipse Temurin's Java 21 from api.adoptium.net into its own data folder, only after the player agrees.
+// Eclipse Temurin's Java 21 from api.adoptium.net into its own data folder, only after the player agrees: in Set up,
+// or with a clean reinstall.
 import { execFile } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import type { Dirent } from 'node:fs';

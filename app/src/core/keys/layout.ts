@@ -348,13 +348,3 @@ export function keyRows(layout: KeyLayout, optionLines: readonly string[]): KeyR
     };
   });
 }
-
-/** keyRows for a game folder; without an options.txt every key shows the pack's binding only. */
-export async function readKeyRows(gameDir: string, layout: KeyLayout): Promise<KeyRow[]> {
-  return keyRows(layout, (await readOptions(gameDir)).lines);
-}
-
-/** findClashes for a game folder; none without an options.txt. */
-export async function readClashes(gameDir: string, rules: ClashRules): Promise<KeyClash[]> {
-  return findClashes((await readOptions(gameDir)).lines, rules);
-}

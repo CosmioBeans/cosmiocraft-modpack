@@ -654,7 +654,6 @@ export const ru: Translation = {
     memorySaved: (gb) => `Сохранено. Со следующего запуска игра будет использовать ${gb}\u00a0ГБ.`,
     server: 'Сервер',
     serverAddress: 'Адрес сервера',
-    noServer: 'Не указан. Адрес сообщает администратор сервера.',
     change: 'Изменить',
     app: 'Приложение',
     language: 'Язык',

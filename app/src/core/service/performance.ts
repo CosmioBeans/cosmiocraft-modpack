@@ -30,9 +30,11 @@ import {
   CHECK_INTERVAL_S,
   CHECK_LENGTHS,
   type CheckConditions,
+  type CheckKind,
   type CheckProblem,
   type CheckReading,
   type CheckRecording,
+  type CheckStart,
   type CheckSummary,
   type FixedTestResult,
   type Freeze,
@@ -138,12 +140,10 @@ type TestState = NonNullable<LiveLine['test']>['state'] | null;
 export function performanceHandlers(parts: PerformanceParts): PerformanceHandlers {
   const { settings, log } = parts;
   let recording: Recording | null = null;
+  /** A check is being started, which takes a few seconds. */
+  let starting = false;
   let finished: string | null = null;
   let problem: CheckProblem | null = null;
-
-  function isRecording(): boolean {
-    return recording !== null;
-  }
 
   async function installedGameDir(): Promise<string | null> {
     const { gameDir } = settings.current;
@@ -425,6 +425,93 @@ export function performanceHandlers(parts: PerformanceParts): PerformanceHandler
     return null;
   }
 
+  async function start(kind: CheckKind): Promise<CheckStart> {
+    const gameDir = await installedGameDir();
+    if (gameDir === null) return { ok: false, problem: 'not-installed' };
+    const running = await checkGame(parts.platform, gameDir, parts.probe).catch(() => null);
+    if (running?.state === 'closed') return { ok: false, problem: 'game-not-running' };
+
+    const mod = await findMod(gameDir);
+    if (kind === 'fixed' && mod?.knowsTest !== true) {
+      if (mod !== null) await parts.feed.letGo(HOLDER);
+      problem = 'test-needs-mod';
+      await tell();
+      return { ok: false, problem };
+    }
+    const pid = await findGamePid(parts.platform, gameDir, parts.probe).catch(() => null);
+    const opened = await openSampler(parts.perf, pid).catch((error: unknown) => {
+      log.warn("The performance check couldn't start reading the game", error);
+      return { ok: false as const, problem: 'cant-measure' as const };
+    });
+    if (!opened.ok && mod === null) {
+      problem = opened.problem;
+      await tell();
+      return opened;
+    }
+    const sampler = opened.ok ? opened.sampler : null;
+    if (sampler === null) log.info('The performance check reads the game from its mod alone');
+    try {
+      await record(kind, gameDir, mod, sampler);
+    } catch (error) {
+      sampler?.close();
+      if (mod !== null) await parts.feed.letGo(HOLDER);
+      throw error;
+    }
+    return { ok: true };
+  }
+
+  async function record(
+    kind: CheckKind,
+    gameDir: string,
+    mod: ModFeed | null,
+    sampler: Sampler | null,
+  ): Promise<void> {
+    const [installed, graphicsLevel, memory, cards] = await Promise.all([
+      readInstallerState(gameDir),
+      readGraphicsLevel(gameDir).catch(() => null),
+      parts.memory.info(),
+      sampler?.cards().catch((): string[] => []) ?? [],
+    ]);
+    const before = mod === null ? null : ((await readLiveLines(mod.gameDir)).at(-1)?.test ?? null);
+    if (kind === 'fixed' && mod !== null) await requestTest(mod.gameDir);
+    const rec: Recording = {
+      view: {
+        length: kind,
+        test: kind === 'fixed' ? 'waiting' : null,
+        startedAt: parts.now(),
+        elapsed: 0,
+        now: null,
+        computerMemoryBytes: parts.computer.totalMemoryBytes,
+        gameMemoryGb: memory.gameGb,
+        source: mod === null ? 'system' : 'mod',
+      },
+      sampler,
+      mod,
+      looks: 0,
+      readings: [],
+      test: kind === 'fixed' ? { before: before?.state ?? null, result: null } : null,
+      context: {
+        packVersion: installed?.version ?? null,
+        graphicsLevel,
+        shaders: installed?.extras?.some((slug) => slug.toLowerCase() === 'iris') === true,
+        memory,
+        cards,
+        onBattery: parts.perf.onBattery(),
+      },
+      timer: null,
+      ending: false,
+    };
+    if (mod !== null) mod.seen = rec.view.startedAt;
+    recording = rec;
+    finished = null;
+    problem = null;
+    log.info(
+      `Performance check started: ${kind === 'fixed' ? 'fixed test' : `${String(kind)} minutes`}, ${rec.view.source} figures`,
+    );
+    schedule(rec);
+    await tell();
+  }
+
   return {
     'performance:get': state,
 
@@ -432,82 +519,13 @@ export function performanceHandlers(parts: PerformanceParts): PerformanceHandler
       if (kind !== 'fixed' && !CHECK_LENGTHS.includes(kind)) {
         throw new RequestError(`Not a kind of check: ${JSON.stringify(kind)}`);
       }
-      if (recording !== null) return { ok: false, problem: 'busy' };
-      const gameDir = await installedGameDir();
-      if (gameDir === null) return { ok: false, problem: 'not-installed' };
-      const running = await checkGame(parts.platform, gameDir, parts.probe).catch(() => null);
-      if (running?.state === 'closed') return { ok: false, problem: 'game-not-running' };
-
-      const mod = await findMod(gameDir);
-      if (kind === 'fixed' && mod?.knowsTest !== true) {
-        if (mod !== null) await parts.feed.letGo(HOLDER);
-        problem = 'test-needs-mod';
-        await tell();
-        return { ok: false, problem };
+      if (starting || recording !== null) return { ok: false, problem: 'busy' };
+      starting = true;
+      try {
+        return await start(kind);
+      } finally {
+        starting = false;
       }
-      const pid = await findGamePid(parts.platform, gameDir, parts.probe).catch(() => null);
-      const opened = await openSampler(parts.perf, pid).catch((error: unknown) => {
-        log.warn("The performance check couldn't start reading the game", error);
-        return { ok: false as const, problem: 'cant-measure' as const };
-      });
-      if (!opened.ok && mod === null) {
-        problem = opened.problem;
-        await tell();
-        return opened;
-      }
-      const sampler = opened.ok ? opened.sampler : null;
-      if (sampler === null) log.info('The performance check reads the game from its mod alone');
-      // Another start may have begun while this one looked for the game.
-      if (isRecording()) {
-        sampler?.close();
-        return { ok: false, problem: 'busy' };
-      }
-      const [installed, graphicsLevel, memory, cards] = await Promise.all([
-        readInstallerState(gameDir),
-        readGraphicsLevel(gameDir).catch(() => null),
-        parts.memory.info(),
-        sampler?.cards().catch((): string[] => []) ?? [],
-      ]);
-      const before =
-        mod === null ? null : ((await readLiveLines(mod.gameDir)).at(-1)?.test ?? null);
-      if (kind === 'fixed' && mod !== null) await requestTest(mod.gameDir);
-      const rec: Recording = {
-        view: {
-          length: kind,
-          test: kind === 'fixed' ? 'waiting' : null,
-          startedAt: parts.now(),
-          elapsed: 0,
-          now: null,
-          computerMemoryBytes: parts.computer.totalMemoryBytes,
-          gameMemoryGb: memory.gameGb,
-          source: mod === null ? 'system' : 'mod',
-        },
-        sampler,
-        mod,
-        looks: 0,
-        readings: [],
-        test: kind === 'fixed' ? { before: before?.state ?? null, result: null } : null,
-        context: {
-          packVersion: installed?.version ?? null,
-          graphicsLevel,
-          shaders: installed?.extras?.some((slug) => slug.toLowerCase() === 'iris') === true,
-          memory,
-          cards,
-          onBattery: parts.perf.onBattery(),
-        },
-        timer: null,
-        ending: false,
-      };
-      if (mod !== null) mod.seen = rec.view.startedAt;
-      recording = rec;
-      finished = null;
-      problem = null;
-      log.info(
-        `Performance check started: ${kind === 'fixed' ? 'fixed test' : `${String(kind)} minutes`}, ${rec.view.source} figures`,
-      );
-      schedule(rec);
-      await tell();
-      return { ok: true };
     },
 
     'performance:stop': async () => {

@@ -576,7 +576,6 @@ export const tr: Translation = {
     memorySaved: (gb) => `Kaydedildi. Oyun bir sonraki açılışından itibaren ${gb} GB kullanır.`,
     server: 'Sunucu',
     serverAddress: 'Sunucu adresi',
-    noServer: 'Ayarlanmadı. Adresi sunucu yöneticisi verir.',
     change: 'Değiştir',
     app: 'Uygulama',
     language: 'Dil',

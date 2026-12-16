@@ -100,7 +100,7 @@ async function rig(): Promise<Rig> {
 
 function options<T>(
   r: Rig,
-  install: (gameDir: string) => Promise<T>,
+  install: (gameDir: string, optionsComeBack: boolean) => Promise<T>,
   extra: Partial<CleanReinstallOptions<T>> = {},
 ): CleanReinstallOptions<T> & { steps: TaskStep[] } {
   const steps: TaskStep[] = [];
@@ -154,10 +154,21 @@ describe('a clean reinstall', () => {
         ),
       },
     };
-    const o = options(r, freshInstall(newPack), { pack: newPack });
+    const fresh = freshInstall(newPack);
+    const optionsComeBack: boolean[] = [];
+    const o = options(
+      r,
+      async (dir, comeBack) => {
+        optionsComeBack.push(comeBack);
+        return await fresh(dir);
+      },
+      { pack: newPack },
+    );
 
     const result = await cleanReinstall(o);
 
+    // The player's own graphics are in those options, so the install chooses none.
+    expect(optionsComeBack).toEqual([true]);
     expect(result.installed).toBe('installed');
     expect(result.oldFolder).toBe(
       join(r.mc, 'instances', 'CosmioCraft (before reinstall 2026-12-05 14-30)'),

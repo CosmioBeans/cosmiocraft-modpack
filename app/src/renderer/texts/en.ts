@@ -630,7 +630,6 @@ export const en = {
     memorySaved: (gb: number) => `Saved. The game uses ${gb} GB from its next start.`,
     server: 'Server',
     serverAddress: 'Server address',
-    noServer: 'Not set. The server operator provides the address.',
     change: 'Change',
     app: 'App',
     language: 'Language',
@@ -678,7 +677,7 @@ export const en = {
         "The game folder also contains Minecraft's own files and cannot be set aside. Check and repair on the Help page fixes the pack's files.",
       start: 'Reinstall',
       question:
-        'Reinstall CosmioCraft from scratch? All mods are downloaded again, which takes a few minutes. Close Minecraft and the launcher first.',
+        'Reinstall CosmioCraft from scratch? All mods are downloaded again, and Java 21 (about 50 MB) if NeoForge needs it, which takes a few minutes. Close Minecraft and the launcher first.',
       confirm: 'Reinstall',
       cancel: 'Cancel',
       stop: 'Stop',

@@ -10,8 +10,6 @@ import {
   keyRows,
   keyValue,
   parseKeyValue,
-  readClashes,
-  readKeyRows,
   resetKey,
   resetKeys,
   setKey,
@@ -312,10 +310,6 @@ describe('clashes', () => {
     expect(error).toBeInstanceOf(KeyLayoutError);
     expect((error as KeyLayoutError).problem).toBe('bad-pattern');
   });
-
-  it('find none in a game folder without options.txt', async () => {
-    expect(await readClashes(await tempFolder(), RULES)).toEqual([]);
-  });
 });
 
 describe('the Controls page rows', () => {
@@ -345,8 +339,8 @@ describe('the Controls page rows', () => {
     expect(rows[3]).toMatchObject({ current: null, changed: false });
   });
 
-  it("show the pack's keys in a folder the game hasn't started in", async () => {
-    const rows = await readKeyRows(await tempFolder(), LAYOUT);
+  it("show the pack's keys in a folder the game hasn't started in", () => {
+    const rows = keyRows(LAYOUT, []);
     expect(rows.every((r) => r.current === null && !r.changed)).toBe(true);
   });
 });

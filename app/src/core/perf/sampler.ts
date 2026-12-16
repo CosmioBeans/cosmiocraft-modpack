@@ -506,10 +506,13 @@ async function linuxGraphics(system: PerfSystem): Promise<() => Promise<number |
     .filter((name) => /^card\d+$/.test(name))
     .map((name) => posix.join('/sys/class/drm', name, 'device', 'gpu_busy_percent'));
   const amd = async () => {
-    const values = await Promise.all(
-      cards.map(async (file) => Number((await system.readFile(file).catch(() => '')).trim())),
+    const texts = await Promise.all(
+      cards.map(async (file) => (await system.readFile(file).catch(() => '')).trim()),
     );
-    const read = values.filter((v) => Number.isFinite(v) && v >= 0 && v <= 100);
+    const read = texts
+      .filter((text) => /^\d+$/.test(text))
+      .map(Number)
+      .filter((v) => v <= 100);
     return read.length === 0 ? null : Math.max(...read);
   };
   if (cards.length > 0 && (await amd()) !== null) return amd;

@@ -101,7 +101,9 @@ export interface ServiceParts {
 /** GitHub allows 60 requests an hour without signing in, so the newest release is asked for at most this often. */
 const RELEASE_CHECK_INTERVAL_MS = 10 * 60 * 1000;
 /** After a failed look, the next one waits this long, or until GitHub's limit ends (an hour at most). */
-const FAILED_CHECK_INTERVAL_MS = 60 * 1000;
+const FAILED_CHECK_INTERVAL_MS = 50 * 1000;
+/** The same when GitHub couldn't be reached, so that a connection that is back shows soon. */
+const OFFLINE_CHECK_INTERVAL_MS = 15 * 1000;
 
 export function createService(parts: ServiceParts): Handlers {
   const { appInfo, settings, http, log, openLink } = parts;
@@ -140,7 +142,9 @@ export function createService(parts: ServiceParts): Handlers {
         let wait = RELEASE_CHECK_INTERVAL_MS;
         if (latest.problem !== null) {
           const limit = latest.retryAt === null ? 0 : Math.min(latest.retryAt - now(), 3_600_000);
-          wait = Math.max(FAILED_CHECK_INTERVAL_MS, limit);
+          const pause =
+            latest.problem === 'offline' ? OFFLINE_CHECK_INTERVAL_MS : FAILED_CHECK_INTERVAL_MS;
+          wait = Math.max(pause, limit);
         }
         look.until = now() + wait;
       },

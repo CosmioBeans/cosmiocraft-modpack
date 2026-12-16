@@ -270,4 +270,23 @@ describe('opening a reader', () => {
     });
     expect(start.sampler.graphicsMissing()).toBeNull();
   });
+
+  it("on Linux, doesn't take a graphics card without a figure for an idle one", async () => {
+    const system = quietPerf({
+      platform: 'linux',
+      readFile: (path) =>
+        path === '/proc/4242/status'
+          ? Promise.resolve('VmRSS:\t2097152 kB\n')
+          : path === '/proc/4242/task/4242/stat'
+            ? Promise.resolve(`4242 (java) S ${'0 '.repeat(10)}100 0 0`)
+            : Promise.reject(new Error('none')),
+      readdir: (path) =>
+        Promise.resolve(
+          path === '/proc/4242/task' ? ['4242'] : path === '/sys/class/drm' ? ['card0'] : [],
+        ),
+    });
+    const start = await openSampler(system, 4242);
+    if (!start.ok) throw new Error(start.problem);
+    expect((await start.sampler.read())?.graphics).toBeNull();
+  });
 });

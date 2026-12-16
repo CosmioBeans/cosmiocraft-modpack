@@ -592,7 +592,6 @@ export const ja: Translation = {
     memorySaved: (gb) => `保存しました。次回の起動から、ゲームは ${gb} GB を使用します。`,
     server: 'サーバー',
     serverAddress: 'サーバーアドレス',
-    noServer: '未設定。アドレスはサーバー管理者から提供されます。',
     change: '変更',
     app: 'アプリ',
     language: '言語',

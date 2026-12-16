@@ -648,7 +648,6 @@ export const fr: Translation = {
     memorySaved: (gb) => `Enregistré. Le jeu utilise ${go(gb)} à partir de son prochain lancement.`,
     server: 'Serveur',
     serverAddress: 'Adresse du serveur',
-    noServer: "Non définie. L'administrateur du serveur fournit l'adresse.",
     change: 'Modifier',
     app: 'Application',
     language: 'Langue',

@@ -94,7 +94,7 @@
   cursor: not-allowed;
 }
 
-/* ---- links: a small action that reads as a link, next to the thing it acts on ------------------------------ */
+/* ---- links: they open another page; actions are buttons ----------------------------------------------------- */
 
 .link {
   min-height: var(--link-height);
@@ -111,15 +111,6 @@
 
 .link:hover:not(:disabled) {
   color: var(--link-hover);
-}
-
-/* The start of something that can't be undone, such as Uninstall or Remove. */
-.link.danger {
-  color: var(--danger);
-}
-
-.link.danger:hover:not(:disabled) {
-  color: var(--danger-hover);
 }
 
 .link:disabled {

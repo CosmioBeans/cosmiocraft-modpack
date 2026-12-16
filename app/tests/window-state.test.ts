@@ -1,5 +1,5 @@
 import { join } from 'node:path';
-import { writeFile } from 'node:fs/promises';
+import { readdir, writeFile } from 'node:fs/promises';
 import { describe, expect, it } from 'vitest';
 import { tempFolder } from './helpers.ts';
 import {
@@ -10,6 +10,7 @@ import {
   placeWindow,
   readWindowState,
   saveWindowState,
+  saveWindowStateSync,
 } from '../src/core/window-state.ts';
 
 const MIN = { width: 860, height: 600 };
@@ -87,5 +88,25 @@ describe('the window state file', () => {
     expect(await readWindowState(file)).toEqual(state);
     await writeFile(file, '{ not json');
     expect(await readWindowState(file)).toEqual(DEFAULT_WINDOW_STATE);
+  });
+
+  it('is complete as soon as a closing window has saved it', async () => {
+    const folder = await tempFolder();
+    const file = join(folder, 'window.json');
+    const state = { bounds: { x: 5, y: 6, width: 900, height: 700 }, maximized: true, zoom: 1 };
+    saveWindowStateSync(file, DEFAULT_WINDOW_STATE);
+    saveWindowStateSync(file, state);
+    expect(await readdir(folder)).toEqual(['window.json']);
+    expect(await readWindowState(file)).toEqual(state);
+  });
+
+  it('is read without what an unfinished write left, and nothing else is removed', async () => {
+    const folder = await tempFolder();
+    const file = join(folder, 'window.json');
+    const others = ['settings.json', 'settings.json.0c573b5e.tmp', 'window.json.backup.tmp'];
+    for (const name of [...others, 'window.json.0c573b5e.tmp', 'window.json.bbf0c015.tmp'])
+      await writeFile(join(folder, name), '');
+    expect(await readWindowState(file)).toEqual(DEFAULT_WINDOW_STATE);
+    expect((await readdir(folder)).sort()).toEqual(others.sort());
   });
 });

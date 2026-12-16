@@ -1,6 +1,11 @@
 // Where the window was, how large, and how far its page was zoomed, so it opens the same way next time. A screen
 // may be gone or smaller since, so a saved place is only used where the window can still be seen and moved.
-import { readJsonObject, writeFileAtomic } from './files.ts';
+import {
+  readJsonObject,
+  removeUnfinishedWrites,
+  writeFileAtomic,
+  writeFileAtomicSync,
+} from './files.ts';
 
 export interface Rect {
   x: number;
@@ -101,9 +106,19 @@ export function placeWindow(
 }
 
 export async function readWindowState(file: string): Promise<WindowState> {
+  await removeUnfinishedWrites(file);
   return parseWindowState(await readJsonObject(file).catch(() => null));
 }
 
+function asText(state: WindowState): string {
+  return `${JSON.stringify(state, null, 2)}\n`;
+}
+
 export async function saveWindowState(file: string, state: WindowState): Promise<void> {
-  await writeFileAtomic(file, `${JSON.stringify(state, null, 2)}\n`);
+  await writeFileAtomic(file, asText(state));
+}
+
+/** Saves before it returns, for a closing window: the app can exit before a write in the background is done. */
+export function saveWindowStateSync(file: string, state: WindowState): void {
+  writeFileAtomicSync(file, asText(state));
 }

@@ -544,7 +544,6 @@ export const zhHans: Translation = {
     memorySaved: (gb) => `已保存。游戏从下次启动起使用 ${gb} GB。`,
     server: '服务器',
     serverAddress: '服务器地址',
-    noServer: '未设置。地址由服务器管理员提供。',
     change: '更改',
     app: '应用',
     language: '语言',

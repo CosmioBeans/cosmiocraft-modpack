@@ -5,7 +5,7 @@
 // it is. This side only reads it; an install writes it with install/state.ts.
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { isObject, stringOrNull, type JsonObject } from '../files.ts';
+import { isObject, stringOrNull, whenNotBusy, type JsonObject } from '../files.ts';
 import type { Log } from '../log.ts';
 import { isSafeFileName, TYPE_FOLDERS } from './data.ts';
 import { LAUNCHER_IDS, type InstalledPack, type LauncherId } from '../../shared/types.ts';
@@ -48,15 +48,26 @@ export function stateFile(gameDir: string): string {
 
 /** The file's JSON object, or null if there is none or it can't be read; a damaged file is logged. */
 export async function readStateObject(gameDir: string, log?: Log): Promise<JsonObject | null> {
+  try {
+    return await readStateForChange(gameDir, log);
+  } catch (error) {
+    log?.warn(`${stateFile(gameDir)} can't be read; it is treated as missing`, error);
+    return null;
+  }
+}
+
+/**
+ * The same for a change to the file: null only if there is none or it is damaged. Throws when the file is there and
+ * can't be read, since writing it anew would lose the install it records.
+ */
+export async function readStateForChange(gameDir: string, log?: Log): Promise<JsonObject | null> {
   const file = stateFile(gameDir);
   let text: string;
   try {
-    text = await readFile(file, 'utf8');
+    text = await whenNotBusy(() => readFile(file, 'utf8'));
   } catch (error) {
-    if (!isObject(error) || error.code !== 'ENOENT') {
-      log?.warn(`${file} can't be read; it is treated as missing`, error);
-    }
-    return null;
+    if (isObject(error) && error.code === 'ENOENT') return null;
+    throw error;
   }
   try {
     // Windows PowerShell wrote it with a byte order mark.

@@ -3,6 +3,7 @@
 // request to another site, which covers each step of a redirect (src/main/security.ts).
 
 import { createHash, type Hash } from 'node:crypto';
+import { once } from 'node:events';
 import { createReadStream, createWriteStream } from 'node:fs';
 import { mkdir, rename, rm, stat } from 'node:fs/promises';
 import { dirname } from 'node:path';
@@ -347,6 +348,8 @@ export function createHttp({
       out.on('finish', resolve);
       out.on('error', reject);
     });
+    // Awaited once everything has arrived; a failure before that ends the loop below.
+    written.catch(() => undefined);
     let received = start;
     let failure: unknown = null;
     if (start > 0) onProgress?.(received, total);
@@ -362,13 +365,20 @@ export function createHttp({
             throw new HttpError('too-big', `${url} is larger than ${maxBytes} bytes`);
           }
           digest.update(value);
+          // A stream that failed never drains.
           if (!out.write(value)) {
-            await new Promise<void>((resolve) => out.once('drain', resolve));
+            await Promise.race([
+              once(out, 'drain', signal === undefined ? {} : { signal }),
+              written,
+            ]);
           }
           onProgress?.(received, total);
         }
       } catch (error) {
-        failure = error;
+        failure =
+          out.errored === null
+            ? error
+            : new HttpError('disk', `Can't write ${part}`, { cause: out.errored });
         await reader.cancel().catch(() => undefined);
       }
     }

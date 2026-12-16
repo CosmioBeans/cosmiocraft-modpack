@@ -656,7 +656,6 @@ export const it: Translation = {
     memorySaved: (gb) => `Salvato. Il gioco usa ${gb} GB dal prossimo avvio.`,
     server: 'Server',
     serverAddress: 'Indirizzo del server',
-    noServer: "Non impostato. L'indirizzo è fornito dall'amministratore del server.",
     change: 'Cambia',
     app: 'App',
     language: 'Lingua',

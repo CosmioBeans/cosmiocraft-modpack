@@ -7,8 +7,8 @@ import {
   addVersionIfNew,
   backupStamp,
   getOption,
-  linesChanged,
   readLinesFile,
+  renderLines,
   readOptions,
   saveLinesFile,
   setOption,
@@ -40,7 +40,8 @@ describe('lines files', () => {
   it('see no change in an unchanged file', async () => {
     const path = join(await tempFolder(), 'x.txt');
     await writeFile(path, 'a\nb\n');
-    expect(linesChanged(await readLinesFile(path))).toBe(false);
+    const file = await readLinesFile(path);
+    expect(renderLines(file)).toBe(file.original);
   });
 
   it('drop a byte order mark', async () => {

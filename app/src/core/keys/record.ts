@@ -1,17 +1,16 @@
 // What the pack last set in a game folder. It tells a value the player changed apart from one the pack set and the
 // player never touched: only the second follows a new layout. It lives in the game folder's
 // cosmiocraft-installer.json, under "defaults": "keys" maps each key's options.txt name to the value the pack set,
-// and "settings" maps "file|section|key" to the TOML value the pack set. The PowerShell menu and the earlier Windows
-// app wrote the same fields, so their format never changes. Everything else in the file is kept.
-import { join } from 'node:path';
-import { isObject, readJsonObject, writeFileAtomic, type JsonObject } from '../files.ts';
+// and "settings" maps "file|section|key" to the TOML value the pack set. The PowerShell menu and the Windows app
+// before this one wrote the same fields, so their format never changes. Everything else in the file is kept.
+import { isObject, writeFileAtomic, type JsonObject } from '../files.ts';
 import { fileStep } from '../game/options.ts';
-import { STATE_FILE } from '../pack/installed.ts';
+import { readStateForChange, stateFile } from '../pack/installed.ts';
 import { PACK_NAME } from '../../shared/app.ts';
 
 export type RecordPart = 'keys' | 'settings';
 
-/** Names to values, found whatever the case of the name, as the earlier apps did. */
+/** Names to values, found whatever the case of the name. */
 export type PackRecord = Record<RecordPart, ReadonlyMap<string, string>>;
 
 /** How a name is looked up in a PackRecord. */
@@ -28,8 +27,9 @@ function values(source: unknown): Map<string, string> {
   return map;
 }
 
+/** Throws GameFileError when the file is there and can't be read: without the record, no value is known as the player's. */
 export async function readPackRecord(gameDir: string): Promise<PackRecord> {
-  const state = await readJsonObject(join(gameDir, STATE_FILE));
+  const state = await fileStep(stateFile(gameDir), () => readStateForChange(gameDir));
   const defaults = state !== null && isObject(state.defaults) ? state.defaults : {};
   return { keys: values(defaults.keys), settings: values(defaults.settings) };
 }
@@ -42,11 +42,13 @@ async function changeRecord(
   part: RecordPart,
   change: (before: JsonObject) => JsonObject,
 ): Promise<void> {
-  const file = join(gameDir, STATE_FILE);
+  const file = stateFile(gameDir);
   const save = async () => {
-    // A missing or unreadable state starts again, as it did in the earlier app. One written only for keys and
-    // settings has no mod list, so it never counts as an install.
-    const state: JsonObject = (await readJsonObject(file)) ?? { pack: PACK_NAME };
+    // A missing or damaged state starts again. One written only for keys and settings has no mod list, so it never
+    // counts as an install.
+    const state: JsonObject = (await fileStep(file, () => readStateForChange(gameDir))) ?? {
+      pack: PACK_NAME,
+    };
     const defaults = isObject(state.defaults) ? state.defaults : {};
     const before = defaults[part];
     state.defaults = { ...defaults, [part]: change(isObject(before) ? before : {}) };

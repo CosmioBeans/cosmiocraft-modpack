@@ -5,7 +5,7 @@
 import { writeFileAtomic, type JsonObject } from '../files.ts';
 import { fileStep } from '../game/options.ts';
 import type { Log } from '../log.ts';
-import { readStateObject, stateFile } from '../pack/installed.ts';
+import { readStateForChange, stateFile } from '../pack/installed.ts';
 import type { LauncherId } from '../../shared/types.ts';
 
 /** What an install records. */
@@ -74,13 +74,14 @@ export function recordInstall(before: JsonObject | null, record: InstallRecord):
   return next;
 }
 
-/** Records an install in a game folder. Throws GameFileError when the file can't be written. */
+/** Records an install in a game folder. Throws GameFileError when the file can't be read or written. */
 export async function saveInstallRecord(
   gameDir: string,
   record: InstallRecord,
   log?: Log,
 ): Promise<void> {
   const file = stateFile(gameDir);
-  const next = recordInstall(await readStateObject(gameDir, log), record);
+  const before = await fileStep(file, () => readStateForChange(gameDir, log));
+  const next = recordInstall(before, record);
   await fileStep(file, () => writeFileAtomic(file, JSON.stringify(next, null, 2) + '\n'));
 }

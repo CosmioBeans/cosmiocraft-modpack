@@ -241,7 +241,7 @@ describe('launcher profiles', () => {
     const profiles = new LauncherProfiles(here, mc);
     const file = join(mc, PROFILES_FILE);
     expect(await profiles.profilesOnVersion('neoforge-21.1.267')).toEqual([
-      { file, key: 'NeoForge', name: 'NeoForge' },
+      { file, key: 'NeoForge', name: 'NeoForge', gameDir: '/a' },
     ]);
     expect(await profiles.packGameDir()).toBe('/pack');
     expect(await profiles.gameDirs()).toEqual(['/a', '/pack']);

@@ -7,6 +7,7 @@ import {
   placeWindow,
   readWindowState,
   saveWindowState,
+  saveWindowStateSync,
   type WindowState,
 } from '../core/window-state.ts';
 
@@ -100,7 +101,16 @@ export function createMainWindow(): BrowserWindow {
 
   // Where the window is when it closes, unmaximized, for the next start.
   window.on('close', () => {
-    remember({ bounds: window.getNormalBounds(), maximized: window.isMaximized() });
+    remembered = {
+      ...remembered,
+      bounds: window.getNormalBounds(),
+      maximized: window.isMaximized(),
+    };
+    try {
+      saveWindowStateSync(stateFile(), remembered);
+    } catch (error) {
+      console.warn('The window state could not be saved', error);
+    }
   });
   void window.loadURL(appPageUrl());
   return window;

@@ -71,9 +71,9 @@ export function judge(input: JudgeInput): CheckResult | null {
 
   const short = (r: CheckReading) => memoryIsShort(r.computerMemory, computerMemoryBytes);
   const memoryShare = share(readings, short);
-  const pagingShare = share(
-    readings,
-    (r) => short(r) && r.paging !== null && r.paging !== undefined && r.paging >= PAGING_BYTES,
+  // On Windows only every second reading says how much was swapped in; the others don't count.
+  const pagingShare = share(readings, (r) =>
+    r.paging === null || r.paging === undefined ? null : short(r) && r.paging >= PAGING_BYTES,
   );
   const threadShare = share(readings, (r) => (r.thread === null ? null : r.thread >= AT_LIMIT));
   // The graphics card counts when it was read for most of the check.
