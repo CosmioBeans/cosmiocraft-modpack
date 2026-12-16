@@ -19,12 +19,15 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Consumer;
 import net.minecraft.advancements.AdvancementHolder;
+import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.advancements.Criterion;
 import net.minecraft.advancements.critereon.ConsumeItemTrigger;
 import net.minecraft.advancements.critereon.EntityPredicate;
+import net.minecraft.advancements.critereon.InventoryChangeTrigger;
 import net.minecraft.advancements.critereon.SimpleCriterionTrigger;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -131,6 +134,32 @@ public final class GameContentGameTests {
     }
 
     /**
+     * Four advancements of Dungeons and Taverns and When Dungeons Arise name a parent their mod doesn't have, and the
+     * game leaves an advancement without its parent out. This mod adds both parents, each with its mod only.
+     */
+    @GameTest(template = "empty")
+    public static void missingParentsLoadWithTheirMods(GameTestHelper helper) {
+        MinecraftServer server = helper.getLevel().getServer();
+        Map<ResourceLocation, String> parents = Map.of(
+                id("minecraft", "root"), "mr_dungeons_andtaverns",
+                id("dungeons_arise", "find_small_prairie_house"), "dungeons_arise");
+        Map<ResourceLocation, String> children = Map.of(
+                id("minecraft", "give_quest_trader_trade"), "mr_dungeons_andtaverns",
+                id("minecraft", "wander_add_map"), "mr_dungeons_andtaverns",
+                id("dungeons_arise", "find_fishing_hut"), "dungeons_arise",
+                id("dungeons_arise", "find_thornborn_towers"), "dungeons_arise");
+        for (Map<ResourceLocation, String> group : List.of(parents, children)) {
+            group.forEach((advancement, mod) -> helper.assertTrue(
+                    (server.getAdvancements().tree().get(advancement) != null) == loaded(mod),
+                    advancement + (loaded(mod) ? " is not in the advancement tree" : " loaded without " + mod)));
+        }
+        parents.keySet().stream().map(server.getAdvancements()::get).filter(Objects::nonNull)
+                .forEach(parent -> helper.assertTrue(parent.value().display().isEmpty(),
+                        parent.id() + " shows in the advancements screen"));
+        helper.succeed();
+    }
+
+    /**
      * The emote trigger counts the other players within 16 blocks of the player, spectators excepted, and its
      * {@code players_nearby} condition reads that count. Runs without Emotecraft.
      */
@@ -228,6 +257,12 @@ public final class GameContentGameTests {
         }
         if (loaded("brewinandchewin")) {
             tests.add(test("keghandsspiritstopipes", GameContentGameTests::kegHandsSpiritsToPipes));
+        }
+        if (loaded("quark")) {
+            tests.add(test("openingthematrixtable", GameContentGameTests::openingTheMatrixTable));
+        }
+        if (loaded("simplyswords")) {
+            tests.add(test("holdingauniqueweapon", GameContentGameTests::holdingAUniqueWeapon));
         }
         if (loaded(Emotes.MOD_ID)) {
             tests.add(test("wavinghello", GameContentGameTests::wavingHello));
@@ -413,6 +448,43 @@ public final class GameContentGameTests {
             for (ServerPlayer player : List.of(waving, friend, stranger)) {
                 player.getAdvancements().stopListening();
             }
+        }
+        helper.succeed();
+    }
+
+    /** Opening Quark's matrix enchanting table grants {@code cosmiocraft:tools/matrix_table}; a vanilla one doesn't. */
+    private static void openingTheMatrixTable(GameTestHelper helper) {
+        BlockPos table = helper.absolutePos(BlockPos.ZERO);
+        ServerPlayer player = player(helper.getLevel().getServer(), helper.getLevel(), "matrix", table, 1);
+        AdvancementHolder matrix = helper.getLevel().getServer().getAdvancements()
+                .get(id(CosmioCraft.MOD_ID, "tools/matrix_table"));
+        helper.assertTrue(matrix != null, "tools/matrix_table did not load");
+        try {
+            helper.setBlock(BlockPos.ZERO, Blocks.ENCHANTING_TABLE);
+            CriteriaTriggers.DEFAULT_BLOCK_USE.trigger(player, table);
+            helper.assertFalse(player.getAdvancements().getOrStartProgress(matrix).isDone(),
+                    "a vanilla enchanting table counted");
+            helper.setBlock(BlockPos.ZERO, BuiltInRegistries.BLOCK.get(id("quark", "matrix_enchanter")));
+            CriteriaTriggers.DEFAULT_BLOCK_USE.trigger(player, table);
+            helper.assertTrue(player.getAdvancements().getOrStartProgress(matrix).isDone(),
+                    "the matrix enchanting table did not count");
+        } finally {
+            player.getAdvancements().stopListening();
+        }
+        helper.succeed();
+    }
+
+    /** Any of Simply Swords' unique weapons counts for {@code cosmiocraft:tools/unique_weapon}; its tablet doesn't. */
+    private static void holdingAUniqueWeapon(GameTestHelper helper) {
+        InventoryChangeTrigger.TriggerInstance unique = (InventoryChangeTrigger.TriggerInstance)
+                criteria(helper, "tools/unique_weapon", "unique_weapon").asLoaded();
+        ServerPlayer player = standOn(helper, Blocks.STONE.defaultBlockState());
+        for (Map.Entry<String, Boolean> item : Map.of("emberblade", true, "brimstone_claymore", true,
+                "runic_tablet", false, "iron_claymore", false).entrySet()) {
+            ItemStack stack = new ItemStack(BuiltInRegistries.ITEM.get(id("simplyswords", item.getKey())));
+            helper.assertFalse(stack.isEmpty(), "Simply Swords has no " + item.getKey());
+            helper.assertTrue(unique.matches(player.getInventory(), stack, 0, 0, 0) == item.getValue(),
+                    item.getKey() + (item.getValue() ? " did not count" : " counted"));
         }
         helper.succeed();
     }

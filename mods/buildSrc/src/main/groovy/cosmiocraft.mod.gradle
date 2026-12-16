@@ -163,6 +163,18 @@ tasks.named('test', Test) {
     }
 }
 
+// A GameTest server that stops while its mods load, for a missing dependency for one, still exits without an error.
+// Its log has to say that the tests passed.
+def gameTestLog = project.file('run/gametest/logs/latest.log')
+tasks.matching { it.name == 'runGameTestServer' }.configureEach {
+    doFirst { gameTestLog.delete() }
+    doLast {
+        if (!gameTestLog.exists() || !(gameTestLog.getText('UTF-8') =~ /All \d+ required tests passed/)) {
+            throw new GradleException("No GameTest passed: the server stopped before them. See ${gameTestLog}")
+        }
+    }
+}
+
 // neoforge.mods.toml and other templates in src/main/templates, with ${...} replaced by these properties.
 def templateProperties = [
         'mod_id', 'mod_name', 'mod_version', 'mod_description', 'mod_license', 'mod_authors', 'mod_url',

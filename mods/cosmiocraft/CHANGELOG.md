@@ -5,6 +5,11 @@
 - **Stop check** in the CosmioCraft app also ends a fixed test that still waits for the game to come to the front.
   Before, it started anyway once the player was back in the game.
 - The fixed test's line in the game says what stops it: moving, attacking or using something.
+- Goals for two quests that couldn't be finished: opening Quark's matrix enchanting table, and holding any of Simply
+  Swords' unique weapons.
+- The tavern cartographers of Dungeons and Taverns offer their quest maps after the first trade, and When Dungeons
+  Arise's fishing hut and Thornborn Towers have their advancements again. The game left these out because their mods
+  name two parent advancements they don't have; this mod adds both, without showing them.
 
 ## 0.2.2
 
