@@ -6,6 +6,7 @@
   "client": [
     "AetherAccessoriesKeyMixin",
     "BackpackKeysMixin",
+    "BarrelPicturesMixin",
     "EditBoxMixin",
     "FogRendererMixin",
     "GuiTitleMixin",

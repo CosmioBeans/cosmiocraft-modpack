@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.4
+
+- The items shown on Sophisticated Storage's barrels are no longer black with smooth lighting off, which is how the Low
+  graphics level of the CosmioCraft app sets it. Barrels facing north or south were right before; those facing east,
+  west, up or down took the light from inside the barrel.
+
 ## 0.2.3
 
 - **Stop check** in the CosmioCraft app also ends a fixed test that still waits for the game to come to the front.
