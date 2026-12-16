@@ -87,6 +87,7 @@ export function controlsHandlers(game: GameAccess, tasks: Tasks, log: Log): Cont
           found.pack.settings.client,
           stamp,
           found.pack.settings.clientOther,
+          found.pack.settings.clientLow,
         );
       }),
   };

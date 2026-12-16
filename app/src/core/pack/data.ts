@@ -241,11 +241,19 @@ export type PackOtherSetting =
   | { format: 'json'; file: string; path: string[]; value: string; why: string }
   | { format: 'lines'; file: string; key: string; separator: string; value: string; why: string };
 
+/**
+ * One entry of settings.json's "client_low": a setting in any of those files that only the Low graphics level uses.
+ * `value` is what Low sets, and `normal` the mod's own default, which comes back with Medium or High.
+ */
+export type PackLowSetting = (PackSetting | PackOtherSetting) & { normal: string };
+
 export interface SettingsFile {
   client: PackSetting[];
   server: PackSetting[];
   clientOther: PackOtherSetting[];
   serverOther: PackOtherSetting[];
+  /** Empty for a release before 1.4.5. */
+  clientLow: PackLowSetting[];
 }
 
 /** Everything the app knows about one pack release. */
@@ -533,22 +541,26 @@ function readSettingList(value: unknown, file: string, side: string): PackSettin
   return value.map((item: unknown, index) => {
     const where = `${side} entry ${index + 1}`;
     if (!isObject(item)) throw bad(file, `${where} is not an object`);
-    const setting: PackSetting = {
-      file: text(item, 'file', file, where),
-      section: text(item, 'section', file, where, true),
-      key: text(item, 'key', file, where),
-      value: text(item, 'value', file, where),
-      why: optionalText(item.why),
-    };
-    if (!isSafeRelativePath(setting.file) || !setting.file.toLowerCase().endsWith('.toml')) {
-      throw bad(file, `${where} names a file the app won't touch: ${setting.file}`);
-    }
-    // Each setting is written as one line of a TOML file.
-    if ([setting.section, setting.key, setting.value].some((t) => /[\r\n]/.test(t))) {
-      throw bad(file, `${where} has a line break in it`);
-    }
-    return setting;
+    return readTomlSetting(item, file, where);
   });
+}
+
+function readTomlSetting(item: JsonObject, file: string, where: string): PackSetting {
+  const setting: PackSetting = {
+    file: text(item, 'file', file, where),
+    section: text(item, 'section', file, where, true),
+    key: text(item, 'key', file, where),
+    value: text(item, 'value', file, where),
+    why: optionalText(item.why),
+  };
+  if (!isSafeRelativePath(setting.file) || !setting.file.toLowerCase().endsWith('.toml')) {
+    throw bad(file, `${where} names a file the app won't touch: ${setting.file}`);
+  }
+  // Each setting is written as one line of a TOML file.
+  if ([setting.section, setting.key, setting.value].some((t) => /[\r\n]/.test(t))) {
+    throw bad(file, `${where} has a line break in it`);
+  }
+  return setting;
 }
 
 const LINES_FILE = /\.(txt|properties|cfg|ini)$/i;
@@ -556,46 +568,63 @@ const LINES_FILE = /\.(txt|properties|cfg|ini)$/i;
 function readOtherSettingList(value: unknown, file: string, side: string): PackOtherSetting[] {
   if (value === undefined) return [];
   if (!Array.isArray(value)) throw bad(file, `"${side}" is not a list`);
-  const settings: PackOtherSetting[] = [];
-  value.forEach((item: unknown, index) => {
+  return value.flatMap((item: unknown, index) => {
     const where = `${side} entry ${index + 1}`;
     if (!isObject(item)) throw bad(file, `${where} is not an object`);
-    const target = text(item, 'file', file, where);
-    const why = optionalText(item.why);
-    const settingValue = text(item, 'value', file, where, true);
-    if (item.format === 'json') {
-      const path = item.path;
-      if (
-        !Array.isArray(path) ||
-        path.length === 0 ||
-        !path.every((p) => typeof p === 'string' && p !== '')
-      ) {
-        throw bad(file, `${where} needs "path", a list of member names`);
-      }
-      if (!isSafeRelativePath(target) || !target.toLowerCase().endsWith('.json')) {
-        throw bad(file, `${where} names a file the app won't touch: ${target}`);
-      }
-      if (!isJsonValueText(settingValue))
-        throw bad(file, `${where} has a value that isn't JSON on one line`);
-      settings.push({
-        format: 'json',
-        file: target,
-        path: path as string[],
-        value: settingValue,
-        why,
-      });
-    } else if (item.format === 'lines') {
-      const key = text(item, 'key', file, where);
-      const separator = text(item, 'separator', file, where);
-      if (!isSafeRelativePath(target) || !LINES_FILE.test(target)) {
-        throw bad(file, `${where} names a file the app won't touch: ${target}`);
-      }
-      if (!isLineSetting(key, separator, settingValue))
-        throw bad(file, `${where} can't be written as one line`);
-      settings.push({ format: 'lines', file: target, key, separator, value: settingValue, why });
-    }
+    return readOtherSetting(item, file, where) ?? [];
   });
-  return settings;
+}
+
+/** null for a format this app doesn't know. */
+function readOtherSetting(item: JsonObject, file: string, where: string): PackOtherSetting | null {
+  const target = text(item, 'file', file, where);
+  const why = optionalText(item.why);
+  const value = text(item, 'value', file, where, true);
+  if (item.format === 'json') {
+    const path = item.path;
+    if (
+      !Array.isArray(path) ||
+      path.length === 0 ||
+      !path.every((p) => typeof p === 'string' && p !== '')
+    ) {
+      throw bad(file, `${where} needs "path", a list of member names`);
+    }
+    if (!isSafeRelativePath(target) || !target.toLowerCase().endsWith('.json')) {
+      throw bad(file, `${where} names a file the app won't touch: ${target}`);
+    }
+    if (!isJsonValueText(value))
+      throw bad(file, `${where} has a value that isn't JSON on one line`);
+    return { format: 'json', file: target, path: path as string[], value, why };
+  }
+  if (item.format === 'lines') {
+    const key = text(item, 'key', file, where);
+    const separator = text(item, 'separator', file, where);
+    if (!isSafeRelativePath(target) || !LINES_FILE.test(target)) {
+      throw bad(file, `${where} names a file the app won't touch: ${target}`);
+    }
+    if (!isLineSetting(key, separator, value))
+      throw bad(file, `${where} can't be written as one line`);
+    return { format: 'lines', file: target, key, separator, value, why };
+  }
+  return null;
+}
+
+/** "client_low": TOML settings have no format, the others have theirs. */
+function readLowSettingList(value: unknown, file: string): PackLowSetting[] {
+  if (value === undefined) return [];
+  if (!Array.isArray(value)) throw bad(file, '"client_low" is not a list');
+  return value.flatMap((item: unknown, index) => {
+    const where = `client_low entry ${index + 1}`;
+    if (!isObject(item)) throw bad(file, `${where} is not an object`);
+    const read = (one: JsonObject) =>
+      one.format === undefined
+        ? readTomlSetting(one, file, where)
+        : readOtherSetting(one, file, where);
+    const setting = read(item);
+    // The normal value is written the same way, so it has to pass the same checks.
+    const normal = read({ ...item, value: item.normal });
+    return setting === null || normal === null ? [] : { ...setting, normal: normal.value };
+  });
 }
 
 export function readSettings(content: string): SettingsFile {
@@ -606,6 +635,7 @@ export function readSettings(content: string): SettingsFile {
     server: readSettingList(root.server, F, 'server'),
     clientOther: readOtherSettingList(root.client_other, F, 'client_other'),
     serverOther: readOtherSettingList(root.server_other, F, 'server_other'),
+    clientLow: readLowSettingList(root.client_low, F),
   };
 }
 

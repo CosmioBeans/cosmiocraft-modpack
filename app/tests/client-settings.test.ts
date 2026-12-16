@@ -1,4 +1,4 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
@@ -6,9 +6,12 @@ import { tempFolder } from './helpers.ts';
 import {
   applyClientSettings,
   settingId,
+  lowSettingsMissing,
   type ClientSetting,
+  type LowSetting,
   type OtherClientSetting,
 } from '../src/core/game/client-settings.ts';
+import { applyGraphicsLevel } from '../src/core/game/graphics.ts';
 import { GameFileError } from '../src/core/game/options.ts';
 import { getTomlValue, setTomlValue } from '../src/core/game/toml.ts';
 import { readPackRecord } from '../src/core/keys/record.ts';
@@ -183,5 +186,105 @@ describe('client settings', () => {
         setting.value,
       );
     }
+  });
+});
+
+describe('the settings of the Low graphics level', () => {
+  const HAZE: LowSetting = {
+    format: 'json',
+    file: 'config/fog.json',
+    path: ['airHazeEnabled'],
+    value: 'false',
+    normal: 'true',
+    why: 'No haze.',
+  };
+  const LIGHT: LowSetting = {
+    file: 'config/lights.toml',
+    section: 'lights',
+    key: 'mode',
+    value: '"FAST"',
+    normal: '"REALTIME"',
+    why: 'Light in short steps.',
+  };
+  const LOW = [HAZE, LIGHT];
+
+  async function game(haze: string, mode: string): Promise<string> {
+    const dir = await tempFolder();
+    await mkdir(join(dir, 'config'));
+    await write(dir, haze, mode);
+    return dir;
+  }
+  async function write(dir: string, haze: string, mode: string): Promise<void> {
+    await writeFile(join(dir, 'config', 'fog.json'), `{\n  "airHazeEnabled": ${haze}\n}\n`);
+    await writeFile(join(dir, 'config', 'lights.toml'), `[lights]\n\tmode = "${mode}"\n`);
+  }
+  async function read(dir: string): Promise<string> {
+    const haze = await readFile(join(dir, 'config', 'fog.json'), 'utf8');
+    const mode = await readFile(join(dir, 'config', 'lights.toml'), 'utf8');
+    return `${/: (\w+)/.exec(haze)?.[1] ?? '-'} ${/"(\w+)"/.exec(mode)?.[1] ?? '-'}`;
+  }
+  const apply = (dir: string) => applyClientSettings(dir, [], 's', [], LOW);
+
+  it('are set at Low, and go back to normal at another level', async () => {
+    const dir = await game('true', 'REALTIME');
+    await applyGraphicsLevel(dir, 'low', 3955);
+    expect(await lowSettingsMissing(dir, LOW)).toBe(true);
+    expect((await apply(dir)).applied).toEqual(LOW);
+    expect(await read(dir)).toBe('false FAST');
+    expect(await lowSettingsMissing(dir, LOW)).toBe(false);
+    expect((await apply(dir)).applied).toEqual([]);
+
+    await applyGraphicsLevel(dir, 'high', 3955);
+    expect((await apply(dir)).applied).toEqual(LOW);
+    expect(await read(dir)).toBe('true REALTIME');
+  });
+
+  it('make the TOML and plain files of a new game folder at Low only', async () => {
+    const medium = await tempFolder();
+    await applyGraphicsLevel(medium, 'medium', 3955);
+    expect(await apply(medium)).toEqual({ applied: [], kept: [], backup: null });
+    const low = await tempFolder();
+    await applyGraphicsLevel(low, 'low', 3955);
+    expect((await apply(low)).applied).toEqual([LIGHT]);
+    expect(await readdir(join(low, 'config'))).toEqual(['lights.toml']);
+    expect(await lowSettingsMissing(low, LOW)).toBe(false);
+
+    // The mod made its file at the first start: now its value can be set, and it isn't taken for the player's.
+    await write(low, 'true', 'FAST');
+    expect(await lowSettingsMissing(low, LOW)).toBe(true);
+    expect(await apply(low)).toMatchObject({ applied: [HAZE], kept: [] });
+    expect(await read(low)).toBe('false FAST');
+  });
+
+  it('leave a value the player chose, at every level and the first time too', async () => {
+    const dir = await game('true', 'SLOW');
+    await applyGraphicsLevel(dir, 'low', 3955);
+    expect(await apply(dir)).toMatchObject({ applied: [HAZE], kept: [LIGHT] });
+    expect(await lowSettingsMissing(dir, LOW)).toBe(false);
+    await write(dir, 'true', 'SLOW');
+    expect((await apply(dir)).kept).toEqual(LOW);
+
+    await applyGraphicsLevel(dir, 'medium', 3955);
+    await apply(dir);
+    expect(await read(dir)).toBe('true SLOW');
+    // Nothing of the pack's is left in the folder, so another level has nothing to say about them.
+    await write(dir, 'false', 'OFF');
+    expect(await apply(dir)).toEqual({ applied: [], kept: [], backup: null });
+  });
+
+  it("stay with the player's own mix of video settings, and go back after it", async () => {
+    const dir = await game('true', 'REALTIME');
+    await applyGraphicsLevel(dir, 'low', 3955);
+    await apply(dir);
+    const options = join(dir, 'options.txt');
+    await writeFile(
+      options,
+      (await readFile(options, 'utf8')).replace('renderDistance:6', 'renderDistance:7'),
+    );
+    expect((await apply(dir)).applied).toEqual([]);
+    expect(await read(dir)).toBe('false FAST');
+    await applyGraphicsLevel(dir, 'medium', 3955);
+    await apply(dir);
+    expect(await read(dir)).toBe('true REALTIME');
   });
 });

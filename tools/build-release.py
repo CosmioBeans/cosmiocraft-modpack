@@ -391,7 +391,27 @@ def settings_problems(settings):
             seen.add((s["file"], s["section"], s["key"]))
     for side in ("client_other", "server_other"):
         problems += other_settings_problems(side, settings.get(side, []))
+    if "client_low" in settings:
+        problems += low_settings_problems(settings)
     return problems
+
+
+def low_settings_problems(settings):
+    """settings.json's "client_low": settings of the Low graphics level, TOML ones as in "client" and the others as in
+    "client_other", each with "normal", the value at the other levels. None may be in those two lists as well."""
+    entries = settings["client_low"]
+    if not isinstance(entries, list) or not all(isinstance(s, dict) for s in entries):
+        return ['settings.json: "client_low" must be a list of objects']
+    problems = []
+    toml, other = [s for s in entries if "format" not in s], [s for s in entries if "format" in s]
+    # The normal value is written the same way, so it goes through the same checks.
+    for values in (entries, [dict(s, value=s.get("normal")) for s in entries]):
+        problems += settings_problems({"client": settings.get("client", []) + [s for s in values if "format" not in s],
+                                       "client_other": settings.get("client_other", [])
+                                       + [s for s in values if "format" in s]})
+    problems += [f"settings.json: client_low: {s.get('file')} {s.get('key') or s.get('path')}: value and normal are "
+                 f"the same" for s in toml + other if s.get("value") == s.get("normal")]
+    return list(dict.fromkeys(problems))
 
 
 def other_settings_problems(side, entries):

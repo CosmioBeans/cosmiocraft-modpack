@@ -177,6 +177,7 @@ export async function restoreAfterReinstall(
     pack.settings.client,
     stamp,
     pack.settings.clientOther,
+    pack.settings.clientLow,
   );
   return { copied, keys, settings };
 }

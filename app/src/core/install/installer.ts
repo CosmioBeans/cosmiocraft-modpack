@@ -683,8 +683,8 @@ async function install(
       );
     }
 
-    // 4. The record and the copy of the release data the pack's own mod reads, then keys and settings. A new game
-    // starts with graphics that suit the computer.
+    // 4. The record and the copy of the release data the pack's own mod reads, then keys, graphics and
+    // settings. A new game starts with graphics that suit the computer.
     report('settings');
     await saveInstallRecord(
       gameDir,
@@ -709,17 +709,19 @@ async function install(
     await saveReleaseCopy(gameDir, pack, log);
     const newOptions = plan.kind === 'install' && (await fileSize(optionsPath(gameDir))) === null;
     const keys = await applyKeyLayout(gameDir, pack.keybinds, { stamp });
-    const settings = await applyClientSettings(
-      gameDir,
-      pack.settings.client,
-      stamp,
-      pack.settings.clientOther,
-    );
     let graphics: GraphicsLevel | null = null;
     if (newOptions) {
       graphics = suggestGraphicsLevel(env.computer);
       await applyGraphicsLevel(gameDir, graphics, pack.keybinds.optionsVersion);
     }
+    // After the graphics level, since Low has mod settings of its own.
+    const settings = await applyClientSettings(
+      gameDir,
+      pack.settings.client,
+      stamp,
+      pack.settings.clientOther,
+      pack.settings.clientLow,
+    );
 
     const addedFiles = filesToGet(mods, packs).map(({ mod, folder }) =>
       shownName(folder, mod.fileName),

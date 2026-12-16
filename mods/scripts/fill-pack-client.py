@@ -2,7 +2,7 @@
 gradlew -Pbinary_minecraft=true :cosmiocraft:runClientPack.
 
     python scripts/fill-pack-client.py [--pack <folder>] [--extras iris,ok-zoomer] [--without slug,slug]
-                                       [--steps steps.txt]
+                                       [--steps steps.txt] [--low]
 
 - mods/: every pack/mods.json entry of type mod for the client or both sides that is included, plus the chosen
   optional extras and the included entries that come with them (whose requires names a chosen extra). Jars come from
@@ -15,6 +15,8 @@ gradlew -Pbinary_minecraft=true :cosmiocraft:runClientPack.
 - options.txt: the pack's key layout (key_<name>:<key>[:<MODIFIER>]) and options version; other lines stay.
 - config/: the client values of pack/settings.json, written into their TOML, JSON and plain files (made when
   missing). A JSON file is written again with two spaces per level, so its spacing can change; its values don't.
+  --low adds the mod settings of the Low graphics level; without it they go back to the mods' own defaults. The video
+  settings in options.txt stay.
 - cosmiocraft-dev-steps.txt: a copy of --steps, which DevSteps plays; removed when --steps is not given.
 
 The pack is --pack, else COSMIOCRAFT_PACK, else the repository this mods folder is in. The game's own folders
@@ -39,11 +41,13 @@ OWN_SLUGS = {"cosmiocraft", "cosmiocraft-server"}
 
 def parse_args():
     options = {"pack": os.environ.get("COSMIOCRAFT_PACK") or os.path.dirname(REPO),
-               "extras": set(), "without": set(), "steps": None}
+               "extras": set(), "without": set(), "steps": None, "low": False}
     rest = sys.argv[1:]
     while rest:
         flag = rest.pop(0)
-        if flag in ("--extras", "--without") and rest:
+        if flag == "--low":
+            options["low"] = True
+        elif flag in ("--extras", "--without") and rest:
             options[flag[2:]] = {slug for slug in rest.pop(0).split(",") if slug}
         elif flag in ("--pack", "--steps") and rest:
             options[flag[2:]] = rest.pop(0)
@@ -196,10 +200,17 @@ def set_line(path, key, separator, value):
         f.write("\n".join(lines) + "\n")
 
 
-def write_settings(settings):
+def write_settings(settings, at_low):
     other = settings.get("client_other", [])
-    for s in settings["client"] + other:
+    low = settings.get("client_low", [])
+    for s in settings["client"] + other + low:
         path = os.path.join(RUN, s["file"])
+        if "normal" in s:
+            # As in the app: a JSON file waits until its mod has made it.
+            if not os.path.isfile(path) and (not at_low or s.get("format") == "json"):
+                continue
+            if not at_low:
+                s = dict(s, value=s["normal"])
         os.makedirs(os.path.dirname(path), exist_ok=True)
         if s.get("format") == "json":
             set_json(path, s["path"], s["value"])
@@ -207,7 +218,8 @@ def write_settings(settings):
             set_line(path, s["key"], s["separator"], s["value"])
         else:
             set_toml(path, s.get("section", ""), s["key"], s["value"])
-    print(f"settings: {len(settings['client'])} TOML values, {len(other)} others")
+    print(f"settings: {len(settings['client'])} TOML values, {len(other)} others"
+          + (f", {len(low)} for Low graphics" if at_low else ""))
 
 
 def main():
@@ -230,7 +242,7 @@ def main():
     write_mods(pack, [m for m in chosen if m.get("type", "mod") == "mod"])
     write_pack_files(pack, mods, chosen)
     write_options(load("keybinds.json"))
-    write_settings(load("settings.json"))
+    write_settings(load("settings.json"), options["low"])
     target = os.path.join(RUN, "cosmiocraft-dev-steps.txt")
     if options["steps"]:
         shutil.copyfile(options["steps"], target)

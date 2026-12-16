@@ -573,7 +573,7 @@ export const es: Texts = {
     level: 'Nivel de gráficos',
     levels: { low: 'Bajo', medium: 'Medio', high: 'Alto' },
     levelNotes: {
-      low: 'Para notebooks antiguas: poca distancia de renderizado, hojas rápidas, sin nubes ni sombras.',
+      low: 'Para notebooks antiguas: poca distancia de renderizado, hojas rápidas, efectos livianos, sin nubes ni sombras.',
       medium:
         'Para la mayoría de las computadoras: la distancia de renderizado completa del servidor, con una tasa de fotogramas estable.',
       high: 'Para computadoras para juegos: mucha distancia de renderizado, nubes 3D y todos los efectos.',
@@ -1224,7 +1224,7 @@ export const es: Texts = {
         `Ticks del servidor de hasta ${ms} ms en promedio: por encima de 50 ms, el propio mundo se vuelve lento`,
     },
     fixLevel: {
-      low: 'El nivel de gráficos Bajo reduce la distancia de renderizado a 6 chunks y desactiva las nubes, las sombras y la iluminación suave, lo que deja menos trabajo en cada fotograma.',
+      low: 'El nivel de gráficos Bajo reduce la distancia de renderizado a 6 chunks y los efectos del clima y del aire, y desactiva las nubes, las sombras y la iluminación suave, lo que deja menos trabajo en cada fotograma.',
       medium:
         'El nivel de gráficos Medio reduce la distancia de renderizado a 10 chunks y muestra nubes planas, lo que deja menos trabajo en cada fotograma.',
       high: 'El nivel de gráficos Alto muestra más elementos en cada fotograma.',

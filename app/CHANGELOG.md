@@ -3,6 +3,15 @@
 Versions of the CosmioCraft app (tags `app-vX.Y.Z`). The pack's own versions are in
 [the main changelog](../CHANGELOG.md). A version's section gets its date when it is released.
 
+## [0.7.3] - 2026-12-15
+
+- The Low graphics level is lighter. Besides the video settings, it now thins out the weather, turns off haze,
+  fireflies and other particles in the air, and has the game load models only when they are needed. In the test of pack
+  1.4.5, the frame rate rose by about a sixth and the game needed about 0.5 GB less memory. Medium and High bring
+  everything back, and a setting changed in a mod's own menu is kept. This needs pack 1.4.5.
+- A game already at Low gets these settings with the update to pack 1.4.5. If that update was made with an older app,
+  **Extras & graphics** offers **Apply** for Low again.
+
 ## [0.7.2] - 2026-12-15
 
 - On macOS and Linux, where deleting the app leaves its settings, downloads and log behind, **App data** in Settings,

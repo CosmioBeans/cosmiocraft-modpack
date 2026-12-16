@@ -196,6 +196,7 @@ player set from `pack/mods.json` with the chosen extras, the key layout in `opti
 
 - `--without slug,slug` leaves mods out, to find which one causes something.
 - `--steps` copies a DevSteps file in; without it, any earlier one is removed.
+- `--low` adds the mod settings of the Low graphics level.
 - The jars come from the pack's `downloads` folder (filled by its `tools/check-mods.py`); the pack is `--pack`,
   `COSMIOCRAFT_PACK` or the repository around this folder. A development game loads every mod's GameTest classes,
   so the copied jars leave out those written for mods the pack lacks.

@@ -1,4 +1,5 @@
-// The graphics level on Extras & graphics: Low, Medium or High, written to the game's options.txt.
+// The graphics level on Extras & graphics: Low, Medium or High, written to the game's options.txt, and the mod settings
+// that go with Low.
 import type { GameAccess } from './game.ts';
 import { ActionError, attempt } from './problems.ts';
 import {
@@ -7,6 +8,8 @@ import {
   suggestGraphicsLevel,
   type ComputerSize,
 } from '../game/graphics.ts';
+import { applyClientSettings, lowSettingsMissing } from '../game/client-settings.ts';
+import { backupStamp } from '../game/options.ts';
 import type { Log } from '../log.ts';
 import { RequestError } from '../request-error.ts';
 import type { Tasks } from '../tasks.ts';
@@ -27,7 +30,10 @@ export function graphicsHandlers(
     const found = await game.find();
     if (found.state === 'not-installed') return { state: 'not-installed' };
     // The level is read from the game's own file, so it shows even without the pack's data.
-    return { state: 'ready', level: await readGraphicsLevel(found.gameDir), suggested };
+    const incomplete =
+      found.state === 'ready' &&
+      (await lowSettingsMissing(found.gameDir, found.pack.settings.clientLow));
+    return { state: 'ready', level: await readGraphicsLevel(found.gameDir), incomplete, suggested };
   }
 
   return {
@@ -49,7 +55,17 @@ export function graphicsHandlers(
             level,
             found.pack.keybinds.optionsVersion,
           );
-          log.info(`Graphics set to ${level}: ${String(changed)} options changed`);
+          const { settings } = found.pack;
+          const { applied } = await applyClientSettings(
+            found.gameDir,
+            settings.client,
+            backupStamp(),
+            settings.clientOther,
+            settings.clientLow,
+          );
+          log.info(
+            `Graphics set to ${level}: ${String(changed)} options and ${String(applied.length)} mod settings changed`,
+          );
           return await state();
         }),
       );

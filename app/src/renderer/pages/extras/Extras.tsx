@@ -57,7 +57,12 @@ export function Extras() {
 
   return (
     <Page title={t.extras.title}>
-      <Graphics saved={state.level} suggested={state.suggested} onSaved={setAfter} />
+      <Graphics
+        saved={state.level}
+        incomplete={state.incomplete}
+        suggested={state.suggested}
+        onSaved={setAfter}
+      />
       <OptionalMods />
     </Page>
   );
@@ -178,18 +183,20 @@ function NotInstalled() {
 interface GraphicsProps {
   /** The level the game is at now, or null for the player's own mix. */
   saved: GraphicsLevel | null;
+  /** The saved level lacks some of its mod settings, so it can be applied again. */
+  incomplete: boolean;
   suggested: GraphicsLevel;
   onSaved: (state: GraphicsState) => void;
 }
 
 /** The three levels. A pick is only a choice until Apply, so trying the notes out changes nothing. */
-function Graphics({ saved, suggested, onSaved }: GraphicsProps) {
+function Graphics({ saved, incomplete, suggested, onSaved }: GraphicsProps) {
   const t = useTexts();
   const [picked, setPicked] = useState<GraphicsLevel | null>(saved);
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
   const [problem, setProblem] = useState<ActionProblem | null>(null);
-  const changed = picked !== null && picked !== saved;
+  const changed = picked !== null && (picked !== saved || incomplete);
 
   const apply = async (level: GraphicsLevel) => {
     setBusy(true);
@@ -240,15 +247,17 @@ function Graphics({ saved, suggested, onSaved }: GraphicsProps) {
           >
             {busy ? t.extras.saving : t.extras.apply}
           </Button>
-          <Button
-            disabled={busy}
-            onClick={() => {
-              setPicked(saved);
-              setProblem(null);
-            }}
-          >
-            {t.extras.undo}
-          </Button>
+          {picked !== saved && (
+            <Button
+              disabled={busy}
+              onClick={() => {
+                setPicked(saved);
+                setProblem(null);
+              }}
+            >
+              {t.extras.undo}
+            </Button>
+          )}
         </div>
       )}
       {done && !changed && (

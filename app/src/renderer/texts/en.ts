@@ -576,7 +576,7 @@ export const en = {
     level: 'Graphics level',
     levels: { low: 'Low', medium: 'Medium', high: 'High' } satisfies Record<GraphicsLevel, string>,
     levelNotes: {
-      low: 'For older laptops: short view distance, fast leaves, no clouds or shadows.',
+      low: 'For older laptops: short view distance, fast leaves, light effects, no clouds or shadows.',
       medium: "For most computers: the server's full view distance at a stable frame rate.",
       high: 'For gaming computers: long view distance, 3D clouds and all effects.',
     } satisfies Record<GraphicsLevel, string>,
@@ -1219,7 +1219,7 @@ export const en = {
         `Server ticks up to ${ms} ms on average: over 50 ms, the world itself runs slow`,
     },
     fixLevel: {
-      low: 'The Low graphics level shortens the view distance to 6 chunks and turns off clouds, shadows and smooth lighting, which leaves less to do each frame.',
+      low: 'The Low graphics level shortens the view distance to 6 chunks, reduces weather and air effects and turns off clouds, shadows and smooth lighting, which leaves less to do each frame.',
       medium:
         'The Medium graphics level shortens the view distance to 10 chunks and draws flat clouds, which leaves less to do each frame.',
       high: 'The High graphics level draws more each frame.',

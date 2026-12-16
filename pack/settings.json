@@ -1,5 +1,5 @@
 {
-  "about": "Settings the pack puts in mods' config files. \"client\" and \"server\" each set one key in one [section] of a TOML file. \"client_other\" and \"server_other\" set one value in a JSON file (format json: the member names that lead to it) or one key in a plain key and value file (format lines: the key and the separator between it and its value); older apps and server updaters never read these two lists. The CosmioCraft app sets the client ones in every player's game, and the server updater sets the server ones in the server folder. A value someone changed themselves is kept: only a value that is missing, or still what the pack last set, is changed.",
+  "about": "Settings the pack puts in mods' config files. \"client\" and \"server\" each set one key in one [section] of a TOML file. \"client_other\" and \"server_other\" set one value in a JSON file (format json: the member names that lead to it) or one key in a plain key and value file (format lines: the key and the separator between it and its value); older apps and server updaters never read these two lists. \"client_low\" holds settings of both kinds that only the Low graphics level uses (app 0.7.3 and later): \"value\" at Low, \"normal\", the mod's own default, at Medium and High. The CosmioCraft app sets the client ones in every player's game, and the server updater sets the server ones in the server folder. A value someone changed themselves is kept: only a value that is missing, or still what the pack last set, is changed.",
   "client": [
     {
       "file": "config/advancementplaques.toml",
@@ -497,6 +497,89 @@
       ],
       "value": "true",
       "why": "Veinminer shows no update notices: the pack pins its version."
+    }
+  ],
+  "client_low": [
+    {
+      "format": "lines",
+      "file": "config/modernfix-mixins.properties",
+      "key": "mixin.perf.dynamic_resources",
+      "separator": "=",
+      "value": "true",
+      "normal": "false",
+      "why": "ModernFix loads item and block models when they are first needed instead of all at the start: about 0.5 GB less memory, and a shorter start."
+    },
+    {
+      "format": "json",
+      "file": "config/ambientfog/biome_fog.json",
+      "path": [
+        "airHazeEnabled"
+      ],
+      "value": "false",
+      "normal": "true",
+      "why": "ATMOSPHERICS draws no drifting haze in the air; its sky and fog colors stay."
+    },
+    {
+      "format": "json",
+      "file": "config/particlerain/config.json",
+      "path": [
+        "perf",
+        "particleAmount"
+      ],
+      "value": "400",
+      "normal": "1500",
+      "why": "Particle Rain shows fewer drops, flakes and mist at a time."
+    },
+    {
+      "format": "json",
+      "file": "config/particlerain/config.json",
+      "path": [
+        "perf",
+        "particleDistance"
+      ],
+      "value": "10",
+      "normal": "16",
+      "why": "Particle Rain's weather falls closer around the player."
+    },
+    {
+      "file": "config/sodiumdynamiclights-client.toml",
+      "section": "sodiumdynamiclights",
+      "key": "mode",
+      "value": "\"FAST\"",
+      "normal": "\"REALTIME\"",
+      "why": "Light from held torches follows in short steps instead of at every frame."
+    },
+    {
+      "file": "config/subtle_effects/environment.toml",
+      "section": "fireflies",
+      "key": "firefliesEnabled",
+      "value": "false",
+      "normal": "true",
+      "why": "Subtle Effects adds no fireflies, which it looks for around the player all the time."
+    },
+    {
+      "file": "config/subtle_effects/environment.toml",
+      "section": "biomes",
+      "key": "pollenDensity",
+      "value": "0.0",
+      "normal": "0.75",
+      "why": "No pollen in the air of flower biomes."
+    },
+    {
+      "file": "config/subtle_effects/environment.toml",
+      "section": "biomes",
+      "key": "mushroomSporeDensity",
+      "value": "0.0",
+      "normal": "0.5",
+      "why": "No spores in the air of mushroom fields."
+    },
+    {
+      "file": "config/subtle_effects/environment.toml",
+      "section": "biomes",
+      "key": "sculkDustDensity",
+      "value": "0.0",
+      "normal": "0.25",
+      "why": "No sculk dust in the air of the deep dark."
     }
   ]
 }

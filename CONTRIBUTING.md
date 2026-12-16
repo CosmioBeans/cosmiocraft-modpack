@@ -118,6 +118,13 @@ release read them, older ones never see them. Each has a `format`, `file`, `valu
   `separator` written when the line is added (`": "`, `"="`, `" = "`). The key's last line changes, keeping its
   indent and separator.
 
+`client_low` holds settings of both kinds that only the Low graphics level uses (app 0.7.3 and later; older ones never
+see it). An entry without a `format` is a TOML one. `value` is what Low sets, and `normal`, the mod's own default, comes
+back with Medium or High. With the player's own mix of video settings they stay as they are, and a value that is neither
+`normal` nor what the pack set is the player's and is kept. Low never makes a JSON file or adds a value to one: some
+mods take everything a JSON file lacks as off, so those values wait until the mod has made its file, and the app offers
+to apply Low again.
+
 A missing file is made from the pack's values alone; most mods fill in the rest at their next start.
 BadOptimizations ignores a file that lacks any key, so the pack lists every key of its template
 (`bo-config-template.txt` in its jar), at the template's default unless the pack changes it, and

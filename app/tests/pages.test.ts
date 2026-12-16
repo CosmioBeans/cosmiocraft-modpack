@@ -250,15 +250,35 @@ describe('the graphics level', () => {
     expect(await handlers['graphics:get']()).toEqual({
       state: 'ready',
       level: null,
+      incomplete: false,
       suggested: 'medium',
     });
     expect(await handlers['graphics:set']('high')).toEqual({
       ok: true,
-      value: { state: 'ready', level: 'high', suggested: 'medium' },
+      value: { state: 'ready', level: 'high', incomplete: false, suggested: 'medium' },
     });
     const options = await readFile(join(gameDir, 'options.txt'), 'utf8');
     expect(options).toContain('renderDistance:16');
     expect(options).toMatch(/^version:\d+$/m);
+  });
+
+  it('sets the mod settings that go with Low, and puts them back with another level', async () => {
+    const { handlers, gameDir } = await setUp();
+    const modernFix = join(gameDir, 'config', 'modernfix-mixins.properties');
+    expect(await handlers['graphics:set']('low')).toMatchObject({
+      value: { level: 'low', incomplete: false },
+    });
+    expect(await readFile(modernFix, 'utf8')).toContain('mixin.perf.dynamic_resources=true');
+
+    // As after an update by an app that doesn't know them: Low can be applied again.
+    await writeFile(modernFix, '# nothing here\n');
+    expect(await handlers['graphics:get']()).toMatchObject({ level: 'low', incomplete: true });
+    await handlers['graphics:set']('low');
+    expect(await handlers['graphics:get']()).toMatchObject({ level: 'low', incomplete: false });
+
+    await handlers['graphics:set']('medium');
+    expect(await readFile(modernFix, 'utf8')).toContain('mixin.perf.dynamic_resources=false');
+    expect(await handlers['graphics:get']()).toMatchObject({ level: 'medium', incomplete: false });
   });
 
   it('changes nothing while the game is running', async () => {

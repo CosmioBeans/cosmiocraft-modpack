@@ -374,6 +374,17 @@ class OtherSettings(unittest.TestCase):
                     other("lines", value="a\nb")):
             self.assertTrue(self.problems(bad), bad)
 
+    def test_low_graphics_settings(self):
+        toml = {"file": "config/a.toml", "section": "fireflies", "key": "enabled", "value": "false", "normal": "true",
+                "why": "Fewer particles."}
+        good = [toml, other(normal="true"), other("lines", normal="true")]
+        self.assertEqual(self.problems(*good, side="client_low"), [])
+        for bad in (dict(toml, normal="false"), dict(toml, normal="tr ue"), other(normal="yes"), other(),
+                    other("lines", normal=" x"), other(format="yaml", normal="true")):
+            self.assertTrue(self.problems(bad, side="client_low"), bad)
+        # A setting the pack sets at every level can't be one of Low's too.
+        self.assertTrue(build_release.settings_problems({"client_other": [other()], "client_low": [other(normal="true")]}))
+
     def test_server_tsv(self):
         tsv = build_release.other_settings_tsv([other(path=["client", "allow"]), other("lines")])
         self.assertEqual(tsv.splitlines(), [

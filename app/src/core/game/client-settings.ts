@@ -1,7 +1,8 @@
 // The pack's settings in mods' config files in a player's game folder: TOML files (the "client" list of
 // pack/settings.json), and JSON and plain "key: value" files (its "client_other" list). A value the player changed
 // is kept: only a value that is missing, or still what the pack set last time, is changed. A file that isn't valid
-// JSON is left alone. What the pack set is recorded with the keys (see keys/record.ts). The game must be closed
+// JSON is left alone. Its "client_low" list is for the Low graphics level alone: Medium and High put the mods' own
+// values back, and with the player's own mix of video settings they stay as they are. What the pack set is recorded with the keys (see keys/record.ts). The game must be closed
 // meanwhile, or a mod may write its own file over these when the game quits.
 import { join } from 'node:path';
 import { readPackRecord, recordName, writePackRecord } from '../keys/record.ts';
@@ -16,7 +17,8 @@ import {
 import { JsonConfigError, getJsonValue, sameJsonValue, setJsonValue } from './json-config.ts';
 import { getLineValue, setLineValue } from './lines-config.ts';
 import { getTomlValue, setTomlValue } from './toml.ts';
-import type { PackOtherSetting } from '../pack/data.ts';
+import { readGraphicsLevel } from './graphics.ts';
+import type { PackLowSetting, PackOtherSetting } from '../pack/data.ts';
 
 /** One "client" entry of pack/settings.json: one key in one [section] of a TOML file. */
 export interface ClientSetting {
@@ -33,6 +35,9 @@ export interface ClientSetting {
 
 /** A setting in a JSON or plain file (the "client_other" list of pack/settings.json). */
 export type OtherClientSetting = PackOtherSetting;
+
+/** A setting of the Low graphics level (the "client_low" list of pack/settings.json). */
+export type LowSetting = PackLowSetting;
 
 /** What setting the pack's settings did. */
 export interface SettingsReport {
@@ -77,7 +82,11 @@ function same(a: string, b: string): boolean {
 }
 
 /** The value as the file has it: null when it isn't there, undefined when the file isn't valid JSON. */
-function otherValue(file: LinesFile, setting: OtherClientSetting): string | null | undefined {
+function valueNow(
+  file: LinesFile,
+  setting: ClientSetting | OtherClientSetting,
+): string | null | undefined {
+  if (!('format' in setting)) return getTomlValue(file.lines, setting.section, setting.key);
   if (setting.format === 'lines') return getLineValue(file.lines, setting.key);
   try {
     return getJsonValue(file.lines.join('\n'), setting.path);
@@ -87,27 +96,59 @@ function otherValue(file: LinesFile, setting: OtherClientSetting): string | null
   }
 }
 
-function setOtherValue(file: LinesFile, setting: OtherClientSetting): void {
-  if (setting.format === 'lines') {
-    setLineValue(file.lines, setting.key, setting.separator, setting.value);
-    return;
-  }
-  file.lines = setJsonValue(file.lines.join('\n'), setting.path, setting.value).split('\n');
+function setValue(
+  file: LinesFile,
+  setting: ClientSetting | OtherClientSetting,
+  value: string,
+): void {
+  if (!('format' in setting)) setTomlValue(file.lines, setting.section, setting.key, value);
+  else if (setting.format === 'lines')
+    setLineValue(file.lines, setting.key, setting.separator, value);
+  else file.lines = setJsonValue(file.lines.join('\n'), setting.path, value).split('\n');
 }
 
-function sameOther(setting: OtherClientSetting, a: string, b: string): boolean {
-  return setting.format === 'json' ? sameJsonValue(a, b) : same(a, b);
+function sameValue(setting: ClientSetting | OtherClientSetting, a: string, b: string): boolean {
+  return 'format' in setting && setting.format === 'json' ? sameJsonValue(a, b) : same(a, b);
 }
 
 /**
- * Sets the pack's client settings in a game folder: `settings` in TOML files, `other` in JSON and plain files.
- * `stamp` names the backup folder (see backupStamp).
+ * A JSON value that isn't there yet waits for the mod to make its file: ATMOSPHERICS takes whatever a file lacks as
+ * off, its whole sky included. Mods fill in what a TOML or plain file lacks.
+ */
+function leftToMod(setting: LowSetting): boolean {
+  return 'format' in setting && setting.format === 'json';
+}
+
+/**
+ * Whether the game is at the Low graphics level without all of that level's mod settings, as after a pack update by an
+ * app that doesn't know them. One the player changed themselves doesn't count.
+ */
+export async function lowSettingsMissing(
+  gameDir: string,
+  low: readonly LowSetting[],
+): Promise<boolean> {
+  if (low.length === 0 || (await readGraphicsLevel(gameDir)) !== 'low') return false;
+  const record = await readPackRecord(gameDir);
+  for (const setting of low) {
+    const now = valueNow(await readLinesFile(settingPath(gameDir, setting.file)), setting);
+    if (now === undefined || (now === null && leftToMod(setting))) continue;
+    if (now !== null && sameValue(setting, now, setting.value)) continue;
+    const before = record.settings.get(recordName(settingId(setting))) ?? setting.normal;
+    if (now === null || sameValue(setting, now, before)) return true;
+  }
+  return false;
+}
+
+/**
+ * Sets the pack's client settings in a game folder: `settings` in TOML files, `other` in JSON and plain files, and
+ * `low` as the folder's graphics level asks. `stamp` names the backup folder (see backupStamp).
  */
 export async function applyClientSettings(
   gameDir: string,
   settings: readonly ClientSetting[],
   stamp: string,
   other: readonly OtherClientSetting[] = [],
+  low: readonly LowSetting[] = [],
 ): Promise<SettingsReport> {
   const record = await readPackRecord(gameDir);
   const files = new Map<string, LinesFile>();
@@ -123,34 +164,47 @@ export async function applyClientSettings(
     return file;
   };
 
-  for (const setting of settings) {
+  for (const setting of [...settings, ...other]) {
     const file = await read(setting.file);
-    const now = getTomlValue(file.lines, setting.section, setting.key);
-    if (now !== null && same(now, setting.value)) continue;
-    const before = record.settings.get(recordName(settingId(setting)));
-    if (now !== null && before !== undefined && !same(now, before)) {
-      kept.push(setting);
-      continue;
-    }
-    setTomlValue(file.lines, setting.section, setting.key, setting.value);
-    changed.add(setting.file);
-    applied.push(setting);
-  }
-
-  for (const setting of other) {
-    const file = await read(setting.file);
-    const now = otherValue(file, setting);
+    const now = valueNow(file, setting);
     if (now === undefined) {
       kept.push(setting);
       continue;
     }
-    if (now !== null && sameOther(setting, now, setting.value)) continue;
+    if (now !== null && sameValue(setting, now, setting.value)) continue;
     const before = record.settings.get(recordName(settingId(setting)));
-    if (now !== null && before !== undefined && !sameOther(setting, now, before)) {
+    if (now !== null && before !== undefined && !sameValue(setting, now, before)) {
       kept.push(setting);
       continue;
     }
-    setOtherValue(file, setting);
+    setValue(file, setting, setting.value);
+    changed.add(setting.file);
+    applied.push(setting);
+  }
+
+  // The Low level's own settings. Their normal values are known, so one that is neither that nor what the pack set is
+  // the player's, the first time too. At another level only what the pack set here before goes back.
+  const level = low.length === 0 ? null : await readGraphicsLevel(gameDir);
+  const recorded: [string, string][] = [];
+  for (const setting of low) {
+    const id = settingId(setting);
+    const before = record.settings.get(recordName(id));
+    if (level !== 'low' && before === undefined) continue;
+    if (level === null) {
+      if (before !== undefined) recorded.push([id, before]);
+      continue;
+    }
+    const file = await read(setting.file);
+    const now = valueNow(file, setting);
+    const wanted = level === 'low' ? setting.value : setting.normal;
+    if (now === null && (level !== 'low' || leftToMod(setting))) continue;
+    if (level === 'low') recorded.push([id, setting.value]);
+    if (now !== null && now !== undefined && sameValue(setting, now, wanted)) continue;
+    if (now === undefined || (now !== null && !sameValue(setting, now, before ?? setting.normal))) {
+      kept.push(setting);
+      continue;
+    }
+    setValue(file, setting, wanted);
     changed.add(setting.file);
     applied.push(setting);
   }
@@ -168,10 +222,9 @@ export async function applyClientSettings(
   }
 
   // What the pack set, for every setting: the ones kept as the player's too.
-  await writePackRecord(
-    gameDir,
-    'settings',
-    [...settings, ...other].map((s) => [settingId(s), s.value] as const),
-  );
+  await writePackRecord(gameDir, 'settings', [
+    ...[...settings, ...other].map((s) => [settingId(s), s.value] as const),
+    ...recorded,
+  ]);
   return { applied, kept, backup };
 }

@@ -268,7 +268,13 @@ export const GRAPHICS_LEVELS: readonly GraphicsLevel[] = ['low', 'medium', 'high
 /** The game's graphics level. level is null when the player's video settings match none of them. */
 export type GraphicsState =
   | { state: 'not-installed' }
-  | { state: 'ready'; level: GraphicsLevel | null; suggested: GraphicsLevel };
+  | {
+      state: 'ready';
+      level: GraphicsLevel | null;
+      /** The game is at Low without all of the mod settings that go with it: applying Low again sets them. */
+      incomplete: boolean;
+      suggested: GraphicsLevel;
+    };
 
 /** A key and its modifier as the game stores them: 'key.keyboard.j' and 'ALT', or '' for none. */
 export interface Binding {

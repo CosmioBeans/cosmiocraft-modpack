@@ -429,7 +429,29 @@ describe('the pack data', () => {
       server: [],
       clientOther: [],
       serverOther: [],
+      clientLow: [],
     });
+  });
+
+  it("reads the Low graphics level's settings, each with its normal value", () => {
+    const toml = { file: 'config/a.toml', section: '', key: 'b', value: 'false', normal: 'true' };
+    const json = { format: 'json', file: 'config/a.json', path: ['c'], value: '4', normal: '15' };
+    const read = (...client_low: object[]) => readSettings(JSON.stringify({ client_low }));
+    expect(read(toml, json, { ...json, format: 'yaml' }).clientLow).toEqual([
+      { ...toml, why: '' },
+      { ...json, why: '' },
+    ]);
+    for (const wrong of [
+      { ...toml, normal: undefined },
+      { ...toml, normal: 'true\nevil = 1' },
+      { ...json, normal: 'yes' },
+      { ...json, file: '../a.json' },
+    ]) {
+      expect(
+        problemOf(() => read(wrong)),
+        JSON.stringify(wrong),
+      ).toBe('bad-data');
+    }
   });
 
   it('reads JSON and plain-file settings, and leaves out formats it does not know', () => {
