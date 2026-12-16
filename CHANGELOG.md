@@ -5,7 +5,7 @@ it applies to a modpack: a new major version for a change that needs a new world
 new Minecraft version), a minor version for added or removed mods and quests, and a patch version for fixes and
 updated mod versions.
 
-## [1.5.0] - Unreleased
+## [1.5.0] - 2026-12-15
 
 The Twilight Forest, a key layout checked again from end to end, and server settings in the dashboard.
 

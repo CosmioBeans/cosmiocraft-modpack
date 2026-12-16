@@ -169,7 +169,7 @@ World generation, server tools and libraries players don't need.
 | [Alternate Current](https://modrinth.com/mod/alternate-current) | neoforge-mc1.21-1.9.0 | 50 KB | MIT |
 | [Chunky](https://modrinth.com/mod/chunky) | 1.4.23 | 341 KB | GPL-3.0-only |
 | [Clumps](https://modrinth.com/mod/clumps) | 19.0.0.1 | 18 KB | MIT |
-| [CosmioCraft server tools](https://github.com/CosmioBeans/cosmiocraft-modpack) | 0.3.1 | 230 KB | MIT |
+| [CosmioCraft server tools](https://github.com/CosmioBeans/cosmiocraft-modpack) | 0.3.2 | 236 KB | MIT |
 | [Cristel Lib](https://modrinth.com/mod/cristel-lib) | neoforge-1.21.1-3.1.7 | 584 KB | CC-BY-NC-ND-4.0 |
 | [Dungeons and Taverns](https://modrinth.com/mod/dungeons-and-taverns) | v4.4.4+mod | 24.9 MB | All Rights Reserved |
 | [EasyAuth](https://modrinth.com/mod/easyauth) | 3.5.2 (mc1.21 build) | 22.8 MB | MIT |
