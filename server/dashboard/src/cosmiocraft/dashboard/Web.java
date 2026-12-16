@@ -202,6 +202,11 @@ public final class Web {
                     d.setMotd(Json.string(body(x).get("motd")), address);
                     send(x, 200, Map.of("done", true));
                 }
+                case "POST setting" -> {
+                    Map<String, Object> b = body(x);
+                    Object value = b.get("value");
+                    send(x, 200, d.setSetting(Json.string(b.get("key")), value == null ? null : String.valueOf(value), address));
+                }
                 case "POST icon" -> {
                     d.setIcon(png(x), address);
                     send(x, 200, Map.of("done", true));

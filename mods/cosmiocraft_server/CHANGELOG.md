@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.2
+
+- `/cosmiocraft settings reload` reads `server.properties` again and uses its changes without a restart: PvP,
+  difficulty, game mode, player limit, spawn protection, distances and more. The dashboard sends it after changing a
+  setting. The game no longer writes its old copy of the file over such a change.
+
 ## 0.3.1
 
 - No "a background task failed" in the log when the server stops with players online. Their leaving made the mod ask

@@ -408,6 +408,10 @@ code {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .server-page .columns.one {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .server-page .column > .panel.grow {
     min-height: 200px;
   }
@@ -1820,6 +1824,38 @@ details[open] summary {
   min-height: 32px;
 }
 
+/* The Server page's settings: a name, the setting's key in server.properties under it, and the unit by the field. */
+.settings .setting-name {
+  display: block;
+}
+
+.settings .setting-key {
+  color: var(--text-3);
+  font-size: 13px;
+}
+
+.settings .setting-value {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+@media (max-width: 620px) {
+  .settings :is(th, td):nth-child(3):not([colspan]) {
+    display: none;
+  }
+
+  .settings .setting-value {
+    flex-wrap: wrap;
+    gap: 4px 10px;
+  }
+}
+
+.settings .input.picker {
+  min-width: 10rem;
+  min-height: 32px;
+}
+
 .rule-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
@@ -2254,6 +2290,11 @@ details[open] summary {
   /* The console's log fills its frame, however few lines it has yet. */
   .console-page .panel.grow .panel-body {
     height: 60vh;
+  }
+
+  /* The settings end with their last row too. */
+  .settings-panel.grow .panel-body {
+    max-height: none;
   }
 
   /* The server list is a form: in one column it ends with its button instead of scrolling inside the page. */

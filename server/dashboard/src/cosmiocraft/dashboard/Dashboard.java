@@ -48,6 +48,7 @@ public final class Dashboard {
     final Dimensions dimensions;
     final Tracking tracking = new Tracking();
     final ServerList serverList;
+    final GameSettings settings;
     final Tls tls;
     final ServerFiles files;
     final ModLog modLog;
@@ -104,6 +105,7 @@ public final class Dashboard {
         this.history = new HistoryStart(config.data);
         this.dimensions = new Dimensions(config.server);
         this.serverList = new ServerList(config, properties);
+        this.settings = new GameSettings(config.server, properties);
         this.tls = new Tls(config.data);
         log.historyStart(history.get());
         metrics.historyStart(history.get());
@@ -1125,8 +1127,8 @@ public final class Dashboard {
     // ---- the Server page ----------------------------------------------------------------------------------------
 
     /**
-     * The Server page: the pack and its updates, the server-list line, the certificate, the history start, the sessions,
-     * and the planned restart with the maintenance flag.
+     * The Server page: the pack and its updates, the server-list line, the game's settings, the certificate, the history
+     * start, the sessions, and the planned restart with the maintenance flag.
      */
     public Map<String, Object> serverPage(String token) {
         Map<String, Object> m = new LinkedHashMap<>();
@@ -1152,6 +1154,8 @@ public final class Dashboard {
         restart.put("warnSeconds", config.warnSeconds);
         restart.put("mod", files.present());
         m.put("restart", restart);
+        m.put("running", running());
+        m.put("settings", settings.list(running(), log.startedAt()));
         return m;
     }
 
@@ -1172,9 +1176,27 @@ public final class Dashboard {
         notes.note(null, on ? "whitelistOn" : "whitelistOff", "Turned the whitelist " + (on ? "on" : "off"), from(from));
     }
 
+    /** Changes a setting of server.properties; says whether the running game uses it already. */
+    public Map<String, Object> setSetting(String key, String value, String from) throws RequestError {
+        update.refuse();
+        boolean running = running();
+        // The game writes the whole file while it starts.
+        if (!running && state.gameUp()) throw new RequestError("server.starting", "The server is starting or stopping.");
+        GameSettings.Change change = settings.set(key, value, running, rcon::run);
+        if (change == null) return Map.of("done", true, "applied", true);
+        Map<String, Object> d = from(from);
+        d.put("setting", change.key());
+        d.put("value", change.after());
+        d.put("before", change.before());
+        notes.note(null, "setting", "Setting " + change.key() + " set to " + change.after() + " (was " + change.before() + ")", d);
+        return Map.of("done", true, "applied", change.applied());
+    }
+
     public void setMotd(String motd, String from) throws RequestError {
         String before = serverList.motd();
         serverList.setMotd(motd);
+        // Read again by the game, the message outlasts the commands that write the file from memory.
+        if (running()) GameSettings.reload(rcon::run);
         Map<String, Object> d = from(from);
         d.put("before", before);
         d.put("after", serverList.motd());

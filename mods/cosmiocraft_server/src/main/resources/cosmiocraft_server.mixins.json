@@ -4,7 +4,10 @@
   "package": "io.github.cosmiobeans.cosmiocraft_server.mixin",
   "compatibilityLevel": "JAVA_21",
   "server": [
+    "DedicatedServerAccessor",
+    "DedicatedServerSettingsAccessor",
     "LevelTickersAccessor",
+    "PlayerListAccessor",
     "ServerCommonPacketListenerImplMixin",
     "ServerConfigurationAccessor",
     "ServerConfigurationPacketListenerImplMixin",

@@ -144,11 +144,12 @@ RCON:
 | `/cosmiocraft keep <backup>`, `unkeep <backup>` | Exempts a backup from automatic cleanup, or ends the exemption |
 | `/cosmiocraft restore <backup>` | Describes the restore; with `confirm` after it, restores as the World page does (nobody may be online) |
 | `/cosmiocraft maintenance on`, `off` | Sets the maintenance flag |
+| `/cosmiocraft settings reload` | Reads `server.properties` again and uses its changes without a restart |
 | `/cosmiocraft update` | Installed and newest pack versions, and how to update |
 | `/cosmiocraft logbook [count]` | The dashboard's latest actions (1 to 50) |
 
 `/cosmiocraft` alone lists them; from the console or RCON, answers go to the server log. Only
-`/cosmiocraft approve <name> [<address>]` works without the dashboard (see
+`/cosmiocraft settings reload` and `/cosmiocraft approve <name> [<address>]` work without the dashboard (see
 [With CosmioCraft server tools](#with-cosmiocraft-server-tools)).
 
 ### Setting it up
@@ -297,14 +298,27 @@ The **Game server** view shows the pack's installed and newest versions and has:
 
 - **Server list:** the message under the server's name (`motd`, two lines at most) and the icon (`server-icon.png`, a
   64 by 64 PNG of at most 256 KB). The file replaced is copied to the updater's backup folder first. Both show from
-  the server's next start; until then, turning the whitelist on or off in the running game makes it write its own copy
-  of `server.properties` back, without the new message.
+  the server's next start.
 - **Planned restart:** one minute to seven days ahead, with the usual warning, kept in
   `cosmiocraft/server-mod/control.json` so that it outlasts a dashboard restart. It is dropped when the restart fails,
   when the server is not running at that time, and when the time passed more than five minutes earlier (the
   dashboard was not running).
 - **Maintenance flag:** kept in the same file. With CosmioCraft server tools, the CosmioCraft app shows the server as
   in maintenance.
+
+The **Settings** view changes the game's settings in `server.properties`, each with its default beside it:
+
+- **Players:** PvP, the player limit, the game mode of new players and whether each join resets it, the idle time before
+  a kick, and whether the server list hides players' names.
+- **World:** difficulty, spawn protection, the Nether and command blocks.
+- **Distances:** view distance, simulation distance and the distance at which entities are sent.
+
+With CosmioCraft server tools 0.3.2 or later a change is in use at once. Without it, or while the server is stopped, it
+is in use from the next start; until then, a command that changes the whitelist or the idle time in the running game
+writes the game's own copy of `server.properties` back, without the change. The whitelist is on the Players page, and
+rules such as `keepInventory` are in the World page's game rules. `spawn-animals` and `spawn-npcs` are left out because
+turning them off deletes the animals and villagers already in the world, and `allow-flight` because the pack's mods need
+it.
 
 The **Dashboard** view has:
 

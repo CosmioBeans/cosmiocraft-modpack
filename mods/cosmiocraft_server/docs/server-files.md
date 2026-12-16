@@ -396,12 +396,13 @@ and the command that lets it in.
 | `keep <backup>`, `unkeep <backup>` | Keeps a backup from automatic cleanup, or no longer |
 | `restore <backup>` | Says what restoring it does; `restore <backup> confirm` restores it (the World page's restore, without the settings) |
 | `maintenance on`, `maintenance off` | The maintenance flag |
+| `settings reload` | Reads `server.properties` again and puts its changes to use without a restart: PvP, difficulty, game mode, player limit, flying, idle time, spawn protection, the Nether, command blocks, view, simulation and entity distances, and hidden player names. Everything else in the file waits for a start. The dashboard sends it after changing a setting |
 | `update` | The installed, newest and waiting pack versions, and the update command |
 | `logbook [count]` | The dashboard's latest actions (10, at most 50), in English as recorded |
 | `approve <name> [<address>]` | Lets a login the hold refused for that name in the last 24 hours join from its address, and adds the address to the name's history. The address is needed when the name was held from more than one; the dashboard always names it |
 
-Backup names complete from the dashboard's list. `approve` and the first part of `status` are the mod's own; every
-other command is the dashboard's work, passed to it in files:
+Backup names complete from the dashboard's list. `approve`, `settings reload` and the first part of `status` are the mod's
+own; every other command is the dashboard's work, passed to it in files:
 
 1. The mod writes `<server>/cosmiocraft/server-mod/requests/<id>.json`, where the id is a random UUID:
 

@@ -5,6 +5,14 @@ it applies to a modpack: a new major version for a change that needs a new world
 new Minecraft version), a minor version for added or removed mods and quests, and a patch version for fixes and
 updated mod versions.
 
+## [1.5.0] - Unreleased
+
+### For servers
+
+- **Server settings in the dashboard:** the Server page has a Settings view with PvP, difficulty, the player limit, game
+  mode, spawn protection, view distance and more. Changes are in use at once, without a restart (CosmioCraft server
+  tools 0.3.2).
+
 ## [1.4.5] - 2026-12-15
 
 A smoother game for everyone, and a lighter Low graphics level.

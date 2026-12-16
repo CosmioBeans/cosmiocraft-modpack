@@ -9,10 +9,12 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.logging.LogUtils;
 import io.github.cosmiobeans.cosmiocraft_server.control.ControlFile;
 import io.github.cosmiobeans.cosmiocraft_server.control.DashboardLink;
+import io.github.cosmiobeans.cosmiocraft_server.control.ServerSettings;
 import io.github.cosmiobeans.cosmiocraft_server.control.TimeArgs;
 import io.github.cosmiobeans.cosmiocraft_server.files.Event;
 import io.github.cosmiobeans.cosmiocraft_server.health.Health;
 import io.github.cosmiobeans.cosmiocraft_server.net.Holds;
+import java.io.IOException;
 import java.time.Instant;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
@@ -27,15 +29,17 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.dedicated.DedicatedServer;
 import net.minecraft.server.level.ServerPlayer;
 import org.slf4j.Logger;
 
 /**
  * {@code /cosmiocraft}, for operators (permission level 3): the server's state, stops and restarts, backups, the
- * maintenance flag, the pack version and the dashboard's logbook, plus {@code approve} for a held login. Everything
- * that changes the server goes to the server dashboard ({@link DashboardLink}), which does it as its pages do; the
- * answer comes back within a second or two, in the language of the operator who asked. Answers to the console and to
- * RCON go to the server log, since an RCON client only gets the lines its own command prints at once.
+ * maintenance flag, the pack version and the dashboard's logbook, plus {@code approve} for a held login and
+ * {@code settings reload} for a changed server.properties, which the mod does itself. Everything else that changes the
+ * server goes to the server dashboard ({@link DashboardLink}), which does it as its pages do; the answer comes back
+ * within a second or two, in the language of the operator who asked. Answers to the console and to RCON go to the
+ * server log, since an RCON client only gets the lines its own command prints at once.
  */
 public final class ServerToolsCommands {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -44,7 +48,7 @@ public final class ServerToolsCommands {
     /** Problem codes whose texts take values, and the values' names in order. */
     private static final Map<String, List<String>> PROBLEM_VALUES = Map.of("world.online", List.of("count"));
     private static final List<String> HELP = List.of("status", "restart", "stop", "backup", "keep", "restore",
-            "maintenance", "update", "logbook", "approve");
+            "maintenance", "settings", "update", "logbook", "approve");
 
     private ServerToolsCommands() {
     }
@@ -77,6 +81,8 @@ public final class ServerToolsCommands {
                 .then(op("maintenance")
                         .then(Commands.literal("on").executes(c -> maintenance(tools, c, true)))
                         .then(Commands.literal("off").executes(c -> maintenance(tools, c, false))))
+                .then(op("settings")
+                        .then(Commands.literal("reload").executes(c -> reloadSettings(c.getSource()))))
                 .then(op("update").executes(c -> request(tools, c, "update", new JsonObject())))
                 .then(op("logbook")
                         .executes(c -> logbook(tools, c, 10))
@@ -323,6 +329,26 @@ public final class ServerToolsCommands {
             values.add(problem.values().getOrDefault(name, ""));
         }
         return Translations.text(language, key, values.toArray());
+    }
+
+    /** Answers at once, to RCON too: the dashboard reads from the answer whether the running game took the change. */
+    private static int reloadSettings(CommandSourceStack source) {
+        String language = language(source);
+        if (!(source.getServer() instanceof DedicatedServer server)) {
+            source.sendFailure(Component.literal(Translations.text(language, "settings.failed", "not a server")));
+            return 0;
+        }
+        try {
+            List<String> changed = ServerSettings.reload(server);
+            String text = changed.isEmpty() ? Translations.text(language, "settings.same")
+                    : Translations.text(language, "settings.reloaded", String.join(", ", changed));
+            source.sendSuccess(() -> Component.literal(text), true);
+            return 1;
+        } catch (IOException e) {
+            LOGGER.warn("Reading server.properties again failed", e);
+            source.sendFailure(Component.literal(Translations.text(language, "settings.failed", e.getMessage())));
+            return 0;
+        }
     }
 
     private static String language(CommandSourceStack source) {

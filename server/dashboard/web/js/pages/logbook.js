@@ -546,6 +546,8 @@ export async function show(main, ctx) {
         return text(d.every ?? 0, d.keep ?? 0);
       case 'gameRule':
         return text(d.rule ?? '', d.value ?? '', d.before ?? '');
+      case 'setting':
+        return text(d.setting ?? '', d.value ?? '', d.before ?? '');
       case 'historyStart':
         return text(when(d.start));
       case 'sessionsEnded':

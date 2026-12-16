@@ -1,9 +1,9 @@
-// Server, in two views. The game server: the pack installed and its updates, a restart planned for a set time and the
-// maintenance flag, and the server's line in players' server lists (its message and icon). The dashboard: its HTTPS
-// certificate, where the history the pages show starts, and the signed-in sessions. The page fits the window: the
+// Server, in three views. The game server: the pack installed and its updates, a restart planned for a set time and the
+// maintenance flag, and the server's line in players' server lists (its message and icon). Settings: PvP, difficulty
+// and the other settings of server.properties (settings.js). The dashboard: its HTTPS certificate, where the history the pages show starts, and the signed-in sessions. The page fits the window: the
 // server list and the sessions take their column's height, and scroll inside their frames when the window is short.
 //
-// The view is in the page's address: #/server and #/server/dashboard.
+// The view is in the page's address: #/server, #/server/settings and #/server/dashboard.
 import { get, post, postFile } from '../api.js';
 import {
   h, fill, redraw, sq, button, rowButton, linkButton, code, words, action, confirmInPlace, pageHead, panel, scrollArea,
@@ -12,6 +12,7 @@ import {
 import { dateField } from '../pickers.js';
 import { t, problemText } from '../i18n.js';
 import { when, ago, number, duration } from '../format.js';
+import { settingsPanel } from './settings.js';
 
 /** Minecraft's formatting codes: the colors, then the styles (k obfuscated, l bold, m strikethrough, n underlined, o italic, r reset). */
 const COLOURS = '0123456789abcdef';
@@ -27,19 +28,21 @@ export async function show(main, ctx) {
   const pack = panel(S.pack);
   const listing = panel(S.listing, { size: 'grow' });
   const restart = panel(S.plan);
+  const settings = settingsPanel(() => soon());
   const history = panel(S.history);
   const certificate = panel(S.certificate);
   const sessions = panel(S.sessions, { size: 'grow', flush: true });
   const status = h('div', { class: 'page-status' });
   const views = {
     server: h('div', { class: 'columns game-view' }, h('div', { class: 'column' }, pack, restart), h('div', { class: 'column' }, listing)),
+    settings: h('div', { class: 'columns one' }, h('div', { class: 'column' }, settings.el)),
     dashboard: h('div', { class: 'columns' }, h('div', { class: 'column' }, certificate, history), h('div', { class: 'column' }, sessions)),
   };
   const viewButtons = Object.keys(views).map((v) => h('button', {
     type: 'button', class: 'segment', 'data-view': v, onclick: () => openView(v),
   }, S.views[v]));
   fill(head.actions, h('div', { class: 'segments', role: 'group', 'aria-label': S.views.label }, viewButtons));
-  fill(main, h('div', { class: 'page fit server-page' }, head.el, status, views.server, views.dashboard));
+  fill(main, h('div', { class: 'page fit server-page' }, head.el, status, Object.values(views)));
 
   /** Shows a view in place of the other, the page's address kept in step. */
   function openView(view) {
@@ -47,7 +50,8 @@ export async function show(main, ctx) {
     for (const b of viewButtons) b.setAttribute('aria-pressed', b.dataset.view === view ? 'true' : 'false');
     window.history.replaceState(null, '', view === 'server' ? '#/server' : `#/server/${view}`);
   }
-  openView(location.hash.split('/')[2] === 'dashboard' ? 'dashboard' : 'server');
+  const asked = location.hash.split('/')[2];
+  openView(Object.hasOwn(views, asked ?? '') ? asked : 'server');
 
   let data = null;
   let editor = null;
@@ -59,11 +63,12 @@ export async function show(main, ctx) {
       drawPack();
       drawListing();
       drawRestart();
+      settings.draw(data);
       drawCertificate();
       drawHistory();
       drawSessions();
     },
-    panels: [pack, listing, restart, history, certificate, sessions],
+    panels: [pack, listing, restart, settings.el, history, certificate, sessions],
     status,
   });
   const soon = coalesce(load, 700);

@@ -58,6 +58,7 @@ final class ServerTests {
         r.test("The history start leaves earlier history out, and deletes nothing", () -> historyStart(root.resolve("history")));
         r.test("The motd is written with escapes, keeping comments and order", () -> motdWriter(root.resolve("motd")));
         r.test("The motd check", ServerTests::motdCheck);
+        r.test("Server settings: limits, defaults, and a change the running game takes or not", () -> settings(root.resolve("settings")));
         r.test("Only a whole 64 x 64 PNG becomes the icon", () -> icon(root.resolve("icon")));
         r.test("A certificate chain from the dashboard's own authority", ServerTests::chain);
         r.test("The dashboard's certificate files, renewal and the owner's own", () -> tls(root.resolve("tls")));
@@ -246,6 +247,66 @@ final class ServerTests {
         same(" lead", ServerProperties.read(lf).getProperty("motd"));
         same(null, ServerProperties.keyOf(List.of("# x"), 0, 1));
         same("a b", ServerProperties.keyOf(List.of("a\\ b = c"), 0, 1));
+    }
+
+    private static void settings(Path server) throws Exception {
+        Path pack = server.resolve("cosmiocraft").resolve("release").resolve("pack");
+        Files.createDirectories(pack);
+        Files.writeString(pack.resolve("server.properties"), "simulation-distance=8\n");
+        Path file = server.resolve("server.properties");
+        Files.writeString(file, "#Minecraft server properties\npvp=TRUE\ndifficulty=3\nsimulation-distance=8\nview-distance=2\n"
+            + "rcon.password=secret\n");
+        ServerProperties properties = new ServerProperties(server);
+        GameSettings settings = new GameSettings(server, properties);
+
+        // As the game reads them: case, numbers for names; the pack's defaults before Minecraft's.
+        Map<String, Map<String, Object>> by = new LinkedHashMap<>();
+        for (Map<String, Object> s : settings.list(true, 1L)) by.put((String) s.get("key"), s);
+        same(GameSettings.ALL.size(), by.size());
+        same("true", by.get("pvp").get("value"));
+        same("hard", by.get("difficulty").get("value"));
+        same(true, by.get("difficulty").get("changed"));
+        same("8", by.get("simulation-distance").get("default"));
+        same(false, by.get("simulation-distance").get("changed"));
+        // Below the page's limit, written by hand: shown as it is.
+        same("2", by.get("view-distance").get("value"));
+        same("20", by.get("max-players").get("value"));
+
+        // The game takes the change at once with the mod's command.
+        List<String> commands = new java.util.ArrayList<>();
+        Rcon.Console game = c -> {
+            commands.add(c);
+            return "server.properties read again; changed: pvp";
+        };
+        same(new GameSettings.Change("pvp", "true", "false", true), settings.set("pvp", "false", true, game));
+        same(List.of("cosmiocraft settings reload"), commands);
+        same("#Minecraft server properties\npvp=false\ndifficulty=3\nsimulation-distance=8\nview-distance=2\n"
+            + "rcon.password=secret\n", Files.readString(file));
+        same(null, settings.set("pvp", "false", true, game));
+        same(1, commands.size());
+
+        // Without it, or with no answer, the change waits for a start after it.
+        same(false, settings.set("max-players", "8", true, c -> "Unknown or incomplete command, see below for error").applied());
+        same(true, waiting(settings, "max-players", System.currentTimeMillis() - 60_000));
+        same(null, waiting(settings, "max-players", System.currentTimeMillis() + 1000));
+        same(false, settings.set("pvp", "true", true, c -> {
+            throw new IOException("no answer");
+        }).applied());
+        same(false, settings.set("pvp", "false", false, game).applied());
+        same(1, commands.size());
+
+        // Only the listed settings, and only values the game takes.
+        refused("setting.unknown", () -> settings.set("online-mode", "false", false, game));
+        refused("setting.unknown", () -> settings.set(null, "false", false, game));
+        refused("setting.value", () -> settings.set("pvp", "yes", false, game));
+        refused("setting.value", () -> settings.set("difficulty", "hard\nonline-mode=false", false, game));
+        refused("setting.range", () -> settings.set("view-distance", "64", false, game));
+        refused("setting.range", () -> settings.set("max-players", "0", false, game));
+    }
+
+    private static Object waiting(GameSettings settings, String key, long started) {
+        for (Map<String, Object> s : settings.list(true, started)) if (key.equals(s.get("key"))) return s.get("waiting");
+        return null;
     }
 
     private static void motdCheck() throws Exception {
