@@ -31,7 +31,8 @@ the server, since a refused player's game has none of its files.
 - texts on the title and loading screens, and session files with real frame times for the app
   ([cosmiocraft/docs/session-files.md](cosmiocraft/docs/session-files.md));
 - fixes for Distant Horizons' fog, Northstar's Mars worm nests, Northstar Structures' repeated log lines, Brewin' and
-  Chewin's data fixer in structures and Veinminer's update check, each active only when that mod is loaded;
+  Chewin's data fixer in structures, Veinminer's update check and the items shown on Sophisticated Storage's barrels,
+  each active only when that mod is loaded;
 - keys: Simple Voice Chat's push to talk and whisper, and Supplementaries' quiver key, wait for their modifier, and
   the inventory keys of TrashSlot, Sophisticated Backpacks, the Aether and Quark stay out while text is being written;
 - titles and subtitles drawn smaller where they would run past the window's edges;

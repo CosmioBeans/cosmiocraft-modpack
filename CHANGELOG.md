@@ -5,6 +5,19 @@ it applies to a modpack: a new major version for a change that needs a new world
 new Minecraft version), a minor version for added or removed mods and quests, and a patch version for fixes and
 updated mod versions.
 
+## [1.5.3] - 2026-12-16
+
+The items shown on barrels are no longer black at Low graphics.
+
+### For players
+
+- The items shown on Sophisticated Storage's barrels have their colors with **Smooth Lighting** off, which is how the
+  Low graphics level sets it. Before, they were black on barrels facing east, west, up or down.
+
+### For servers
+
+- The CosmioCraft mod is 0.2.4. Both sides need the same file, so a game on 1.5.3 joins once the server runs 1.5.3 too.
+
 ## [1.5.2] - 2026-12-16
 
 A dashboard that works on a phone, and fixes found in a review of its pages.
@@ -722,6 +735,7 @@ The first public release.
 - An updater that backs up what it replaces, warns players, restarts the server, and undoes an update that doesn't
   start; `--rollback` undoes the last update.
 
+[1.5.3]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.5.3
 [1.5.2]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.5.2
 [1.5.1]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.5.1
 [1.5.0]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.5.0
