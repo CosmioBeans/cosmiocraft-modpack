@@ -183,6 +183,8 @@ keyboard. DevSteps in the gametest source set defines the steps, among them:
 - `keys` logs every key binding with its key, modifier and context.
 - `models name` writes what every item and block looks like to `models-name.txt`, one line each, so two runs can be
   compared.
+- `hud off`, `fov 45`, `shaders BSL_v10.1.9.zip` and `screenshot name` take pictures without the interface, with the
+  field of view and the shader pack chosen. Shaders need Iris (`--extras iris` below).
 - `join 127.0.0.1:25590` joins a server, such as the local test server.
 - `key z down`, `mouse 0.5 0.9` and `click` send the window real key and mouse messages (Windows only), and `keystate`
   logs whether text is being typed and what the zoom and voice chat keys do, for checking keys with a screen open.

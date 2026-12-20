@@ -103,6 +103,9 @@ import org.slf4j.Logger;
  * disconnect                           leaves the world, as the pause menu does
  * window 1280 720                      sets the window's size (not fullscreen)
  * guiscale 3                           sets the GUI scale (0 is Auto)
+ * hud off                              hides everything drawn over the world, as F1 does ("on" shows it), for pictures
+ * fov 70                               sets the field of view, in degrees
+ * shaders BSL_v10.1.9.zip              switches Iris to that shader pack ("off" for none); Iris has to be installed
  * command time set night               runs a command as the player (no slash)
  * chat hello :smile:                   sends a chat message
  * type :smile: hi                      opens the chat line with that text typed, unsent
@@ -303,6 +306,18 @@ public final class DevSteps {
             case "guiscale" -> {
                 minecraft.options.guiScale().set(Integer.parseInt(step[1]));
                 minecraft.resizeDisplay();
+                yield true;
+            }
+            case "hud" -> {
+                minecraft.options.hideGui = step[1].equals("off");
+                yield true;
+            }
+            case "fov" -> {
+                minecraft.options.fov().set(Integer.parseInt(step[1]));
+                yield true;
+            }
+            case "shaders" -> {
+                shaders(rest(step));
                 yield true;
             }
             case "command", "chat" -> {
@@ -652,6 +667,24 @@ public final class DevSteps {
                 WorldDataConfiguration.DEFAULT);
         minecraft.createWorldOpenFlows().createFreshLevel(name, settings, new WorldOptions(20261210L, false, false),
                 WorldPresets::createNormalWorldDimensions, new TitleScreen());
+    }
+
+    /** By name: Iris is an optional extra, so the development game is built without it. */
+    private static void shaders(String pack) {
+        try {
+            Class<?> iris = Class.forName("net.irisshaders.iris.Iris");
+            Object config = iris.getMethod("getIrisConfig").invoke(null);
+            boolean on = !pack.equals("off");
+            if (on) {
+                config.getClass().getMethod("setShaderPackName", String.class).invoke(config, pack);
+            }
+            config.getClass().getMethod("setShadersEnabled", boolean.class).invoke(config, on);
+            config.getClass().getMethod("save").invoke(config);
+            iris.getMethod("reload").invoke(null);
+            LOGGER.info("DevSteps: shaders {}", pack);
+        } catch (ReflectiveOperationException e) {
+            LOGGER.error("DevSteps: can't switch to the shader pack {}", pack, e);
+        }
     }
 
     private static void listen(Minecraft minecraft, int port) {
