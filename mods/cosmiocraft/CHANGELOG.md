@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.5
+
+- The worlds of other mods have their own skies again. ATMOSPHERICS drew its sky over them: the Moon had the
+  Overworld's sky, without stars or the Earth, and the Aether and the Twilight Forest lost theirs. The Overworld's night
+  sky shows Northstar's planets again, and the sky turns dark with stars while a rocket leaves.
+- The six shader packs treat each of Northstar's worlds as what it is. The Moon, Mercury and the orbits have a black sky
+  with stars, no haze, no clouds and no moon of the pack's own; Mars and Venus have their own sky colors. Before, the
+  packs drew all of them as the Overworld.
+- The sun stands in the sky of Northstar's worlds, which left it out. Venus stays under its clouds.
+- Rain and storms no longer dim the Moon, Mercury and the orbits, and AmbientSounds is silent there.
+
 ## 0.2.4
 
 - The items shown on Sophisticated Storage's barrels are no longer black with smooth lighting off, which is how the Low

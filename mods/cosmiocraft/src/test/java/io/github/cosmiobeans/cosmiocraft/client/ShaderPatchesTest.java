@@ -1,0 +1,108 @@
+package io.github.cosmiobeans.cosmiocraft.client;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import io.github.cosmiobeans.cosmiocraft.client.sky.ShaderPatches;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.Reader;
+import java.io.StringReader;
+import java.nio.charset.StandardCharsets;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import org.junit.jupiter.api.Test;
+
+class ShaderPatchesTest {
+    private static final String FILE = """
+            {"worlds": {"a:moon": "space", "a:mars": "air"},
+             "packs": [{
+               "name": "Test", "has": ["ONE", "TWO"],
+               "options": {"both": {"CLOUDS": "0", "SUN": "1"}, "space": {"SUN": "2"}},
+               "programs": {"stars.fsh": ["#version 130", "void main() {}"]},
+               "code": [
+                 {"world": "space", "function": "sky", "start": "return vec3(0.0);"},
+                 {"world": "air", "function": "sky", "start": "return fogColor;", "needs": ["uniform vec3 fogColor"]},
+                 {"file": ".*ground\\\\.fsh", "replace": "fog = (\\\\w+);", "with": "fog = 0.5 * $1;"}
+               ]}]}
+            """;
+    private static final String SOURCE = """
+            #version 130
+            #extension GL_ARB_shader_texture_lod : enable
+            vec3 sky(vec3 dir,
+                     float light) {
+                return dir;
+            }
+            vec3 skyLight() { return sky(vec3(1.0), 1.0); }
+            """;
+
+    private static ShaderPatches.Pack pack() {
+        return ShaderPatches.read(new StringReader(FILE)).pack(Set.of("ONE", "TWO", "THREE")).orElseThrow();
+    }
+
+    @Test
+    void onlyTheListedWorldsAndPacksAreChanged() {
+        ShaderPatches patches = ShaderPatches.read(new StringReader(FILE));
+        assertEquals(Optional.of("space"), patches.world("a:moon"));
+        assertEquals(Optional.empty(), patches.world("minecraft:overworld"));
+        assertEquals(Optional.empty(), patches.pack(Set.of("ONE")).map(ShaderPatches.Pack::name));
+    }
+
+    @Test
+    void aWorldsOwnOptionsWinOverTheSharedOnes() {
+        assertEquals(Map.of("CLOUDS", "0", "SUN", "2"), pack().options("space"));
+        assertEquals(Map.of("CLOUDS", "0", "SUN", "1"), pack().options("air"));
+    }
+
+    @Test
+    void aFunctionGetsItsNewStartWhereItIsWrittenAndNotWhereItIsCalled() {
+        String changed = pack().change("/world0/any.fsh", SOURCE, "space");
+        assertTrue(changed.contains("float light) { return vec3(0.0);"));
+        assertTrue(changed.contains("vec3 skyLight() { return sky(vec3(1.0), 1.0); }"));
+    }
+
+    @Test
+    void aMissingDeclarationComesAfterTheVersionAndTheExtensions() {
+        String changed = pack().change("/any.fsh", SOURCE, "air");
+        assertTrue(changed.startsWith("#version 130\n#extension GL_ARB_shader_texture_lod : enable\nuniform vec3 fogColor;\n"));
+        String declared = SOURCE.replace("vec3 sky(", "uniform vec3 skyColor, fogColor;\nvec3 sky(");
+        assertFalse(pack().change("/any.fsh", declared, "air").contains("uniform vec3 fogColor;"));
+    }
+
+    @Test
+    void aProgramWithNothingToChangeStaysAsItIs() {
+        String other = "#version 130\nvoid main() {}\n";
+        assertEquals(other, pack().change("/any.fsh", other, "air"));
+        assertNull(pack().change("/any.fsh", null, "air"));
+    }
+
+    @Test
+    void aPatternChangesOnlyTheFilesItNames() {
+        assertEquals("fog = 0.5 * far;", pack().change("/ground.fsh", "fog = far;", "space"));
+        assertEquals("fog = far;", pack().change("/water.fsh", "fog = far;", "space"));
+    }
+
+    @Test
+    void anOwnProgramTakesThePlaceOfThePacksOrOfNone() {
+        assertEquals("#version 130\nvoid main() {}\n", pack().change("/world0/stars.fsh", null, "space"));
+    }
+
+    /** Every planet of the file has a kind the code knows, and every pack a name, options that mark it and changes. */
+    @Test
+    void theShippedFileIsComplete() throws IOException {
+        try (Reader reader = new InputStreamReader(
+                ShaderPatchesTest.class.getResourceAsStream("/assets/cosmiocraft/planet_shaders.json"), StandardCharsets.UTF_8)) {
+            ShaderPatches patches = ShaderPatches.read(reader);
+            assertEquals(Optional.of(ShaderPatches.SPACE), patches.world("northstar:moon"));
+            assertEquals(Optional.of(ShaderPatches.AIR), patches.world("northstar:mars"));
+            assertEquals(5, patches.packs().size());
+            for (ShaderPatches.Pack pack : patches.packs()) {
+                assertFalse(pack.name().isEmpty());
+                assertFalse(pack.options(ShaderPatches.SPACE).isEmpty(), pack.name());
+            }
+        }
+    }
+}

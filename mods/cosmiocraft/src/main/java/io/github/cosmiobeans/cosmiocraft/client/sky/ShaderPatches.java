@@ -1,0 +1,148 @@
+package io.github.cosmiobeans.cosmiocraft.client.sky;
+
+import com.google.gson.Gson;
+import com.google.gson.annotations.SerializedName;
+import java.io.Reader;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * What each shader pack needs on another planet, read from {@code planet_shaders.json}. A shader pack knows three worlds
+ * and treats every other one as the Overworld: the Moon gets a blue sky, clouds, fog and a moon. Each pack here has the
+ * options to set and the changes to its code for a {@code world} with or without air. The colors come from the game:
+ * the planet's own sky and fog colors, which Iris hands to every pack.
+ *
+ * <p>No Minecraft or Iris types here, so the plain unit tests cover it.
+ */
+public final class ShaderPatches {
+    /** The kinds of worlds, as the file names them. */
+    public static final String SPACE = "space";
+    public static final String AIR = "air";
+
+    private final File file;
+
+    private ShaderPatches(File file) {
+        this.file = file;
+    }
+
+    public static ShaderPatches read(Reader reader) {
+        return new ShaderPatches(new Gson().fromJson(reader, File.class));
+    }
+
+    /** {@link #SPACE}, {@link #AIR}, or empty for a world the shader packs draw as they like. */
+    public Optional<String> world(String id) {
+        return Optional.ofNullable(file.worlds.get(id));
+    }
+
+    /** The entry of the pack with these options, if the file has one. */
+    public Optional<Pack> pack(Set<String> options) {
+        return file.packs.stream().filter(pack -> options.containsAll(pack.has)).findFirst();
+    }
+
+    public List<Pack> packs() {
+        return file.packs;
+    }
+
+    private static final class File {
+        private Map<String, String> worlds = Map.of();
+        private List<Pack> packs = List.of();
+    }
+
+    /** One shader pack, or several that share their code. */
+    public static final class Pack {
+        private String name = "";
+        /** Options only this pack has. */
+        private List<String> has = List.of();
+        private Map<String, Map<String, String>> options = Map.of();
+        private List<Change> code = List.of();
+        /** Programs of this mod in place of the pack's, by their file name. */
+        private Map<String, List<String>> programs = Map.of();
+
+        public String name() {
+            return name;
+        }
+
+        /** The options for a kind of world: the ones for both kinds, then its own. */
+        public Map<String, String> options(String world) {
+            Map<String, String> result = new LinkedHashMap<>(options.getOrDefault("both", Map.of()));
+            result.putAll(options.getOrDefault(world, Map.of()));
+            return result;
+        }
+
+        /**
+         * The source of one program with this pack's changes, or null where the pack has none and needs none.
+         *
+         * @param path the program's file in the pack
+         */
+        public String change(String path, String source, String world) {
+            List<String> own = programs.get(path.substring(path.lastIndexOf('/') + 1));
+            if (own != null) {
+                return String.join("\n", own) + "\n";
+            }
+            if (source == null) {
+                return null;
+            }
+            String result = source;
+            for (Change change : code) {
+                if ((change.world == null || change.world.equals(world)) && path.matches(change.file)) {
+                    result = change.apply(result);
+                }
+            }
+            return result;
+        }
+    }
+
+    /** One change to a program's code. A program without the place it names stays as it is. */
+    private static final class Change {
+        /** A pattern for the path of the programs it is for; all of them without one. */
+        private String file = ".*";
+        private String world;
+        /** A function's name: {@code start} is put at the start of its body. */
+        private String function;
+        private String start;
+        /** Or a pattern, with what it becomes. */
+        private String replace;
+        @SerializedName("with")
+        private String replacement;
+        /** What the new code needs declared, where the program doesn't yet: {@code "uniform vec3 skyColor"}. */
+        private List<String> needs = List.of();
+
+        private String apply(String source) {
+            String changed;
+            if (function != null) {
+                Matcher body = Pattern.compile("\\b(?:void|float|int|vec[234]|mat2x3)\\s+" + Pattern.quote(function)
+                        + "\\s*\\([^;{}]*\\)\\s*\\{").matcher(source);
+                changed = body.replaceAll(found -> Matcher.quoteReplacement(found.group() + " " + start + "\n"));
+            } else {
+                changed = Pattern.compile(replace).matcher(source).replaceAll(replacement);
+            }
+            return changed.equals(source) ? source : declare(changed);
+        }
+
+        private String declare(String source) {
+            StringBuilder missing = new StringBuilder();
+            for (String need : needs) {
+                String[] parts = need.split(" ");
+                if (!Pattern.compile(parts[0] + "\\s+(?:\\w+\\s+)?" + parts[1] + "\\s+[^;]*\\b" + parts[2] + "\\b")
+                        .matcher(source).find()) {
+                    missing.append(need).append(";\n");
+                }
+            }
+            if (missing.isEmpty()) {
+                return source;
+            }
+            // After the last line that has to come first: the version and the extensions.
+            Matcher first = Pattern.compile("(?m)^\\s*#(?:version|extension)[^\\n]*\\n").matcher(source);
+            int at = 0;
+            while (first.find()) {
+                at = first.end();
+            }
+            return source.substring(0, at) + missing + source.substring(at);
+        }
+    }
+}

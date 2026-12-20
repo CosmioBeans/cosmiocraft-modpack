@@ -1,0 +1,12 @@
+{
+    "name": "cosmiocraft",
+    "dimension-names": [
+        "northstar:moon",
+        "northstar:mercury",
+        "northstar:*_orbit"
+    ],
+    "mute": true,
+    "biome-selector": {
+        "always": false
+    }
+}

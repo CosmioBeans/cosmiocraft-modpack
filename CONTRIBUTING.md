@@ -69,7 +69,8 @@ Rules:
    side has `about` and `about_es` (one plain sentence each, no "you", Argentine Spanish) or `"library": true`;
    `tools/build-release.py` refuses to build without them.
 9. **Shader packs:** `shaderpack`, side `client`, `included`, requiring `iris`, with `about` and `about_es`; a zip
-   with a `shaders` folder. No quests.
+   with a `shaders` folder. No quests. Its look on the planets is set in the CosmioCraft mod
+   ([mods/README.md](mods/README.md#shader-packs-on-planets)).
 10. **Gun packs:** `gunpack`, side `both`, `included`, requiring `timeless-and-classics-zero`, with `about` and
     `about_es`; a zip with `gunpack.meta.json` at its top (TaCZ 1.1 format). They get quests (a quest with the slug
     in `mods`) or a `no-quests.toml` entry.

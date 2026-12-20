@@ -1,0 +1,497 @@
+{
+  "worlds": {
+    "northstar:moon": "space",
+    "northstar:mercury": "space",
+    "northstar:earth_orbit": "space",
+    "northstar:mars_orbit": "space",
+    "northstar:mercury_orbit": "space",
+    "northstar:venus_orbit": "space",
+    "northstar:mars": "air",
+    "northstar:venus": "air"
+  },
+  "packs": [
+    {
+      "name": "Complementary",
+      "has": [
+        "CLOUD_STYLE_DEFINE",
+        "SUN_MOON_STYLE_DEFINE"
+      ],
+      "options": {
+        "both": {
+          "CLOUD_STYLE_DEFINE": "0",
+          "AURORA_STYLE_DEFINE": "0",
+          "RAINBOWS": "0",
+          "NIGHT_STAR_AMOUNT": "0",
+          "SUN_ANGLE": "0",
+          "SUN_MOON_STYLE_DEFINE": "1",
+          "LENSFLARE_MODE": "0"
+        },
+        "space": {
+          "LIGHTSHAFT_QUALI_DEFINE": "0",
+          "ATMOSPHERIC_FOG": "false",
+          "BLOOM_FOG": "false"
+        }
+      },
+      "code": [
+        {
+          "world": "space",
+          "function": "GetSky",
+          "start": "return vec3(0.0);"
+        },
+        {
+          "world": "space",
+          "function": "GetLowQualitySky",
+          "start": "return vec3(0.0);"
+        },
+        {
+          "world": "air",
+          "function": "GetSky",
+          "start": "return 1.5 * mix(pow(fogColor, vec3(2.2)), pow(skyColor, vec3(2.2)), sqrt(clamp(VdotU, 0.0, 1.0)));",
+          "needs": [
+            "uniform vec3 skyColor",
+            "uniform vec3 fogColor"
+          ]
+        },
+        {
+          "world": "air",
+          "function": "GetLowQualitySky",
+          "start": "return 1.5 * mix(pow(fogColor, vec3(2.2)), pow(skyColor, vec3(2.2)), sqrt(clamp(VdotU, 0.0, 1.0)));",
+          "needs": [
+            "uniform vec3 skyColor",
+            "uniform vec3 fogColor"
+          ]
+        },
+        {
+          "world": "air",
+          "function": "GetAtmFogColor",
+          "start": "return 1.5 * pow(fogColor, vec3(2.2));",
+          "needs": [
+            "uniform vec3 skyColor",
+            "uniform vec3 fogColor"
+          ]
+        },
+        {
+          "world": "space",
+          "replace": "vec3 lightColor\\s*=\\s*mix\\(clearLightColor, rainLightColor, rainFactor\\);",
+          "with": "vec3 lightColor = vec3(1.35, 1.3, 1.22) * sunVisibility2;"
+        },
+        {
+          "world": "space",
+          "replace": "vec3 ambientColor\\s*=\\s*mix\\(clearAmbientColor, rainAmbientColor, rainFactor\\);",
+          "with": "vec3 ambientColor = vec3(0.24, 0.25, 0.28) * (0.5 + 0.5 * sunVisibility2);"
+        },
+        {
+          "file": ".*gbuffers_skybasic\\.fsh",
+          "function": "main",
+          "start": "if (renderStage == COSMIOCRAFT_STARS) { gl_FragData[0] = vec4(vec3(0.9), 0.9 * glColor.a); return; }",
+          "needs": [
+            "uniform int renderStage"
+          ]
+        },
+        {
+          "file": ".*gbuffers_skytextured\\.fsh",
+          "function": "main",
+          "start": "if (renderStage == COSMIOCRAFT_STARS || renderStage == COSMIOCRAFT_SKY) { vec4 planet = texture2D(tex, texCoord) * glColor; gl_FragData[0] = vec4(pow(planet.rgb, vec3(1.6)) * (min(planet.r, min(planet.g, planet.b)) > 0.85 ? 4.0 : 1.1), planet.a); return; }",
+          "needs": [
+            "uniform int renderStage"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "BSL",
+      "has": [
+        "FOG_DENSITY_NETHER",
+        "SKY_DESATURATION",
+        "CLOUDS"
+      ],
+      "options": {
+        "both": {
+          "CLOUDS": "0",
+          "AURORA": "0",
+          "sunPathRotation": "0.0",
+          "SKY_DESATURATION": "false",
+          "SHADER_SUN_MOON": "false",
+          "STARS": "false",
+          "LENS_FLARE": "false"
+        },
+        "space": {
+          "LIGHT_SHAFT": "false",
+          "LIGHT_MR": "255",
+          "LIGHT_MG": "244",
+          "LIGHT_MB": "228",
+          "LIGHT_MI": "1.15",
+          "LIGHT_ER": "255",
+          "LIGHT_EG": "244",
+          "LIGHT_EB": "228",
+          "LIGHT_EI": "1.15",
+          "LIGHT_DR": "255",
+          "LIGHT_DG": "248",
+          "LIGHT_DB": "236",
+          "LIGHT_NI": "0.05",
+          "AMBIENT_MR": "200",
+          "AMBIENT_MG": "208",
+          "AMBIENT_MB": "224",
+          "AMBIENT_MI": "0.35",
+          "AMBIENT_ER": "200",
+          "AMBIENT_EG": "208",
+          "AMBIENT_EB": "224",
+          "AMBIENT_EI": "0.35",
+          "AMBIENT_DR": "200",
+          "AMBIENT_DG": "208",
+          "AMBIENT_DB": "224",
+          "AMBIENT_DI": "0.35",
+          "AMBIENT_NR": "180",
+          "AMBIENT_NG": "196",
+          "AMBIENT_NB": "224",
+          "AMBIENT_NI": "0.60",
+          "LIGHT_DI": "1.15"
+        },
+        "air": {
+          "AMBIENT_MR": "224",
+          "AMBIENT_MG": "212",
+          "AMBIENT_MB": "196",
+          "AMBIENT_DR": "224",
+          "AMBIENT_DG": "212",
+          "AMBIENT_DB": "196",
+          "AMBIENT_ER": "224",
+          "AMBIENT_EG": "212",
+          "AMBIENT_EB": "196",
+          "AMBIENT_NR": "224",
+          "AMBIENT_NG": "212",
+          "AMBIENT_NB": "196"
+        }
+      },
+      "code": [
+        {
+          "world": "space",
+          "function": "GetSkyColor",
+          "start": "return vec3(0.0);"
+        },
+        {
+          "world": "space",
+          "function": "GetFogColor",
+          "start": "return vec3(0.0);"
+        },
+        {
+          "world": "space",
+          "function": "NormalFog",
+          "start": "return;"
+        },
+        {
+          "world": "space",
+          "function": "SunGlare",
+          "start": "return;"
+        },
+        {
+          "world": "air",
+          "function": "GetSkyColor",
+          "start": "return 0.55 * mix(pow(fogColor, vec3(2.2)), pow(skyColor, vec3(2.2)), sqrt(clamp(dot(normalize(viewPos), upVec), 0.0, 1.0)));",
+          "needs": [
+            "uniform vec3 skyColor",
+            "uniform vec3 fogColor"
+          ]
+        },
+        {
+          "world": "air",
+          "function": "GetFogColor",
+          "start": "return 0.55 * mix(pow(fogColor, vec3(2.2)), pow(skyColor, vec3(2.2)), sqrt(clamp(dot(normalize(viewPos), upVec), 0.0, 1.0)));",
+          "needs": [
+            "uniform vec3 skyColor",
+            "uniform vec3 fogColor"
+          ]
+        },
+        {
+          "file": ".*gbuffers_skybasic\\.fsh",
+          "function": "main",
+          "start": "if (renderStage == COSMIOCRAFT_STARS) { gl_FragData[0] = vec4(vec3(0.9), 0.9 * starLight); return; }",
+          "needs": [
+            "uniform int renderStage",
+            "varying float starLight"
+          ]
+        },
+        {
+          "file": ".*gbuffers_skybasic\\.vsh",
+          "function": "main",
+          "start": "starLight = gl_Color.a;",
+          "needs": [
+            "varying float starLight"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Solas",
+      "has": [
+        "VC_DYNAMIC_WEATHER",
+        "SUN_ANGLE_OVERWORLD"
+      ],
+      "options": {
+        "both": {
+          "VOLUMETRIC_CLOUDS": "false",
+          "PLANAR_CLOUDS": "false",
+          "VC_SHADOWS": "false",
+          "AURORA": "false",
+          "RAINBOW": "false",
+          "MILKY_WAY": "false",
+          "STARS": "false",
+          "ROUND_SUN_MOON": "false",
+          "SUN_ANGLE_OVERWORLD": "0",
+          "LENS_FLARE": "false"
+        },
+        "space": {
+          "VL": "false"
+        }
+      },
+      "programs": {
+        "gbuffers_skybasic.vsh": [
+          "#version 130",
+          "out float light;",
+          "void main() {",
+          "    light = gl_Color.a;",
+          "    gl_Position = ftransform();",
+          "}"
+        ],
+        "gbuffers_skybasic.fsh": [
+          "#version 130",
+          "in float light;",
+          "uniform int renderStage;",
+          "void main() {",
+          "    /* DRAWBUFFERS:0 */",
+          "    gl_FragData[0] = renderStage == COSMIOCRAFT_STARS ? vec4(vec3(0.9), 0.9 * light * light) : vec4(0.0, 0.0, 0.0, 1.0);",
+          "}"
+        ],
+        "gbuffers_skytextured.vsh": [
+          "#version 130",
+          "out vec2 texCoord;",
+          "out vec4 color;",
+          "void main() { texCoord = (gl_TextureMatrix[0] * gl_MultiTexCoord0).xy; color = gl_Color; gl_Position = ftransform(); }"
+        ],
+        "gbuffers_skytextured.fsh": [
+          "#version 130",
+          "in vec2 texCoord;",
+          "in vec4 color;",
+          "uniform sampler2D gtexture;",
+          "void main() {",
+          "    vec4 planet = texture2D(gtexture, texCoord) * color;",
+          "    /* DRAWBUFFERS:0 */",
+          "    gl_FragData[0] = vec4(pow(planet.rgb, vec3(1.7)) * 1.2, planet.a);",
+          "}"
+        ]
+      },
+      "code": [
+        {
+          "world": "space",
+          "function": "getAtmosphere",
+          "start": "atmosphereHardMixFactor = 0.0; return vec3(0.0);"
+        },
+        {
+          "world": "air",
+          "function": "getAtmosphere",
+          "start": "atmosphereHardMixFactor = 0.0; return 0.75 * mix(pow(fogColor, vec3(2.2)), pow(skyColor, vec3(2.2)), sqrt(clamp(normalize(worldPos).y, 0.0, 1.0)));",
+          "needs": [
+            "uniform vec3 skyColor",
+            "uniform vec3 fogColor"
+          ]
+        },
+        {
+          "world": "space",
+          "function": "getNormalFog",
+          "start": "return;"
+        },
+        {
+          "file": ".*deferred1\\.fsh",
+          "replace": "(z0 == 1\\.0\\)) color = skyColor;",
+          "with": "$1 color += skyColor;"
+        },
+        {
+          "world": "space",
+          "replace": "vec3 lightCol\\s*=\\s*pow\\([^;]*;",
+          "with": "vec3 lightCol = vec3(1.0, 0.96, 0.9) * 1.15 * sunVisibility;"
+        },
+        {
+          "world": "space",
+          "replace": "vec3 ambientCol\\s*=\\s*ambientColSqrt[^;]*;",
+          "with": "vec3 ambientCol = vec3(0.16, 0.17, 0.2) * (0.5 + 0.5 * sunVisibility);"
+        }
+      ]
+    },
+    {
+      "name": "Photon",
+      "has": [
+        "CLOUDS_CUMULUS_CONGESTUS",
+        "CREPUSCULAR_RAYS"
+      ],
+      "options": {
+        "both": {
+          "CLOUDS_CUMULUS": "false",
+          "CLOUDS_CUMULUS_CONGESTUS": "false",
+          "CLOUDS_ALTOCUMULUS": "false",
+          "CLOUDS_CIRRUS": "false",
+          "CLOUDS_NOCTILUCENT": "false",
+          "CLOUD_SHADOWS": "false",
+          "CREPUSCULAR_RAYS": "false",
+          "RAINBOWS": "false",
+          "AURORA_NORMAL": "AURORA_NEVER",
+          "AURORA_SNOW": "AURORA_NEVER",
+          "STARS": "false",
+          "GALAXY": "false",
+          "sunPathRotation": "0.0"
+        },
+        "space": {
+          "VL": "false"
+        }
+      },
+      "programs": {
+        "gbuffers_skybasic.vsh": [
+          "#version 400 compatibility",
+          "out float light;",
+          "void main() {",
+          "    light = gl_Color.a;",
+          "    gl_Position = ftransform();",
+          "}"
+        ],
+        "gbuffers_skybasic.fsh": [
+          "#version 400 compatibility",
+          "layout(location = 0) out vec4 frag_color;",
+          "in float light;",
+          "uniform int renderStage;",
+          "/* RENDERTARGETS: 0 */",
+          "void main() {",
+          "    if (renderStage != COSMIOCRAFT_STARS) discard;",
+          "    frag_color = vec4(vec3(0.7), 0.9 * light);",
+          "}"
+        ],
+        "gbuffers_skytextured.vsh": [
+          "#version 400 compatibility",
+          "out vec2 uv;",
+          "out vec4 tint;",
+          "void main() { uv = (gl_TextureMatrix[0] * gl_MultiTexCoord0).xy; tint = gl_Color; gl_Position = ftransform(); }"
+        ],
+        "gbuffers_skytextured.fsh": [
+          "#version 400 compatibility",
+          "layout(location = 0) out vec4 frag_color;",
+          "in vec2 uv;",
+          "in vec4 tint;",
+          "uniform sampler2D gtexture;",
+          "/* RENDERTARGETS: 0 */",
+          "void main() {",
+          "    vec4 planet = texture(gtexture, uv) * tint;",
+          "    // Photon works in Rec. 2020",
+          "    frag_color = vec4(mat3(0.6274, 0.0691, 0.0164, 0.3293, 0.9195, 0.0880, 0.0433, 0.0114, 0.8956) * pow(planet.rgb, vec3(2.0)) * 1.8, planet.a);",
+          "}"
+        ]
+      },
+      "code": [
+        {
+          "function": "draw_sun",
+          "start": "return vec3(0.0);"
+        },
+        {
+          "function": "draw_moon",
+          "start": "return vec4(0.0);"
+        },
+        {
+          "function": "get_moon_exposure",
+          "start": "return 0.02;"
+        },
+        {
+          "world": "space",
+          "function": "atmosphere_scattering",
+          "start": "return vec3(0.0);"
+        },
+        {
+          "world": "space",
+          "function": "atmosphere_transmittance",
+          "start": "return vec3(1.0);"
+        },
+        {
+          "world": "space",
+          "function": "get_sun_tint",
+          "start": "return vec3(0.92, 1.0, 0.96);"
+        },
+        {
+          "world": "space",
+          "function": "air_fog_analytic",
+          "start": "return mat2x3(vec3(0.0), vec3(1.0));"
+        },
+        {
+          "world": "space",
+          "function": "raymarch_air_fog",
+          "start": "return mat2x3(vec3(0.0), vec3(1.0));"
+        },
+        {
+          "world": "air",
+          "replace": "vec3 atmosphere_scattering\\(\\s*float nu,\\s*float mu,\\s*float mu_s,[^)]*\\)\\s*\\{",
+          "with": "$0 return 2.0 * mix(pow(fogColor, vec3(2.2)), pow(skyColor, vec3(2.2)), sqrt(clamp(mu, 0.0, 1.0)));",
+          "needs": [
+            "uniform vec3 skyColor",
+            "uniform vec3 fogColor"
+          ]
+        },
+        {
+          "world": "air",
+          "replace": "vec3 atmosphere_scattering\\(\\s*vec3 ray_dir,\\s*vec3 sun_color,[^)]*\\)\\s*\\{",
+          "with": "$0 return 2.0 * mix(pow(fogColor, vec3(2.2)), pow(skyColor, vec3(2.2)), sqrt(clamp(ray_dir.y, 0.0, 1.0)));",
+          "needs": [
+            "uniform vec3 skyColor",
+            "uniform vec3 fogColor"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "MakeUp",
+      "has": [
+        "V_CLOUDS",
+        "COLOR_SCHEME",
+        "VOL_LIGHT"
+      ],
+      "options": {
+        "both": {
+          "sunPathRotation": "0.0"
+        }
+      },
+      "code": [
+        {
+          "file": ".*gbuffers_skytextured\\.vsh",
+          "replace": "sky_luma_correction\\s*=\\s*1\\.0;",
+          "with": "sky_luma_correction = 0.5;"
+        },
+        {
+          "file": ".*gbuffers_skybasic\\.vsh",
+          "function": "main",
+          "start": "starLight = gl_Color.a;",
+          "needs": [
+            "varying float starLight"
+          ]
+        },
+        {
+          "file": ".*gbuffers_skybasic\\.fsh",
+          "function": "main",
+          "start": "if (renderStage == COSMIOCRAFT_STARS) { gl_FragData[0] = vec4(vec3(0.9), 0.9 * starLight); return; }",
+          "needs": [
+            "uniform int renderStage",
+            "varying float starLight"
+          ]
+        },
+        {
+          "world": "space",
+          "file": ".*composite\\.fsh",
+          "replace": "abs\\(dayNightMix \\* 2\\.0 - 1\\.0\\)",
+          "with": "0.0"
+        },
+        {
+          "file": ".*composite\\.vsh",
+          "replace": "exposure = \\(exp\\(-exposure\\) \\* 3\\.03\\) \\+ 0\\.6;",
+          "with": "exposure = min((exp(-exposure) * 3.03) + 0.6, 1.5);"
+        },
+        {
+          "file": ".*gbuffers_skytextured\\.fsh",
+          "replace": "blockColor\\.rgb \\*= sky_luma_correction;",
+          "with": "blockColor.rgb *= min(blockColor.r, min(blockColor.g, blockColor.b)) > 0.85 ? 4.0 : sky_luma_correction;"
+        }
+      ]
+    }
+  ]
+}

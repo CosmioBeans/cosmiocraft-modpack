@@ -33,6 +33,9 @@ the server, since a refused player's game has none of its files.
 - fixes for Distant Horizons' fog, Northstar's Mars worm nests, Northstar Structures' repeated log lines, Brewin' and
   Chewin's data fixer in structures, Veinminer's update check and the items shown on Sophisticated Storage's barrels,
   each active only when that mod is loaded;
+- the skies of other worlds: ATMOSPHERICS leaves them to the mods they belong to, Northstar's worlds have a sun and no
+  weather where there is no air, and the pack's shader packs get the options and code changes each planet needs from
+  `assets/cosmiocraft/planet_shaders.json` ([Shader packs on planets](#shader-packs-on-planets));
 - keys: Simple Voice Chat's push to talk and whisper, and Supplementaries' quiver key, wait for their modifier, and
   the inventory keys of TrashSlot, Sophisticated Backpacks, the Aether and Quark stay out while text is being written;
 - titles and subtitles drawn smaller where they would run past the window's edges;
@@ -65,6 +68,22 @@ scripts/                the local test server, gradlew.ps1, and fill-pack-client
 
 The repository's `Checks` workflow builds and tests both mods (the `mods` job). Java packages are
 `io.github.cosmiobeans.<mod id>`; the two jars never share a package.
+
+## Shader packs on planets
+
+A shader pack knows the Overworld, the Nether and the End, and draws every other world as the Overworld.
+`planet_shaders.json` says which of Northstar's worlds have air (`air`) and which have none (`space`), and what each
+shader pack needs there:
+
+- `has`: options that only this pack has, by which the mod recognizes it, also with Euphoria Patches or a new version;
+- `options`: the pack's options to set, for `space`, `air` or `both`;
+- `code`: changes to its programs, as a pattern to replace or a line at the start of a function;
+- `programs`: programs of the mod's own in place of the pack's.
+
+A change whose pattern isn't in the pack does nothing, and where the changed programs don't compile, the pack's own are
+used. A shader pack added to the pack or updated is checked on the Moon and on Mars, by day and by night
+(`fill-pack-client.py --extras iris` and the steps `shaders` and `screenshot` under
+[With the pack's mods](#with-the-packs-mods)).
 
 ## Requirements
 
@@ -186,6 +205,8 @@ keyboard. DevSteps in the gametest source set defines the steps, among them:
 - `hud off`, `fov 45`, `shaders BSL_v10.1.9.zip` and `screenshot name` take pictures without the interface, with the
   field of view and the shader pack chosen. Shaders need Iris (`--extras iris` below).
 - `join 127.0.0.1:25590` joins a server, such as the local test server.
+- `more` keeps the game open for further steps: it plays `cosmiocraft-dev-more.txt` from the game folder, deletes it and
+  waits for the next one.
 - `key z down`, `mouse 0.5 0.9` and `click` send the window real key and mouse messages (Windows only), and `keystate`
   logs whether text is being typed and what the zoom and voice chat keys do, for checking keys with a screen open.
 

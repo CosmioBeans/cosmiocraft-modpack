@@ -143,6 +143,8 @@ import org.slf4j.Logger;
  *                                      category (open singleplayer world only)
  * models base                          writes what every item and block looks like to models-base.txt, one line each,
  *                                      to compare two runs
+ * more                                 waits for cosmiocraft-dev-more.txt in the game folder, plays its steps, deletes
+ *                                      it and waits for the next one, so a running game takes new steps
  * quit                                 closes the game
  * </pre>
  * A title, world, screen, press or use step that hasn't happened after 3 minutes closes the game. While steps play, the
@@ -152,6 +154,7 @@ import org.slf4j.Logger;
 public final class DevSteps {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final String FILE = "cosmiocraft-dev-steps.txt";
+    private static final String MORE = "cosmiocraft-dev-more.txt";
     private static final long GIVE_UP_NANOS = 180_000_000_000L;
     private final List<String[]> steps = new ArrayList<>();
     private int next;
@@ -168,17 +171,7 @@ public final class DevSteps {
             return;
         }
         try {
-            for (String line : Files.readAllLines(file, StandardCharsets.UTF_8)) {
-                String trimmed = line.strip();
-                if (!trimmed.isEmpty() && !trimmed.startsWith("#")) {
-                    String[] step = trimmed.split("\\s+");
-                    if (step[0].equals("server") && step.length == 3) {
-                        addServer(step[1], step[2]);
-                    } else {
-                        steps.add(step);
-                    }
-                }
-            }
+            steps.addAll(read(file));
         } catch (IOException e) {
             LOGGER.error("DevSteps: can't read {}", file, e);
             return;
@@ -186,6 +179,37 @@ public final class DevSteps {
         LOGGER.info("DevSteps: {} steps", steps.size());
         frameMeter = new FrameMeter();
         NeoForge.EVENT_BUS.addListener(this::onTick);
+    }
+
+    private static List<String[]> read(Path file) throws IOException {
+        List<String[]> result = new ArrayList<>();
+        for (String line : Files.readAllLines(file, StandardCharsets.UTF_8)) {
+            String trimmed = line.strip();
+            if (!trimmed.isEmpty() && !trimmed.startsWith("#")) {
+                String[] step = trimmed.split("\\s+");
+                if (step[0].equals("server") && step.length == 3) {
+                    addServer(step[1], step[2]);
+                } else {
+                    result.add(step);
+                }
+            }
+        }
+        return result;
+    }
+
+    /** Puts the steps of {@link #MORE} before the one that waits for it; that one then waits for the next file. */
+    private void more() {
+        Path file = FMLPaths.GAMEDIR.get().resolve(MORE);
+        if (!Files.isRegularFile(file)) {
+            return;
+        }
+        try {
+            steps.addAll(next, read(file));
+            Files.delete(file);
+            stepStarted = 0;
+        } catch (IOException e) {
+            LOGGER.error("DevSteps: can't read {}", file, e);
+        }
     }
 
     private static void addServer(String name, String address) {
@@ -269,6 +293,10 @@ public final class DevSteps {
                             mapping.getKeyModifier(), mapping.getKeyConflictContext());
                 }
                 yield true;
+            }
+            case "more" -> {
+                more();
+                yield false;
             }
             case "screenshot" -> {
                 Screenshot.grab(minecraft.gameDirectory, step[1] + ".png", minecraft.getMainRenderTarget(),
@@ -462,7 +490,7 @@ public final class DevSteps {
             LOGGER.info("DevSteps: done: {}", String.join(" ", step));
             next++;
             stepStarted = 0;
-        } else if (!name.equals("wait") && now - stepStarted > GIVE_UP_NANOS) {
+        } else if (!name.equals("wait") && !name.equals("more") && now - stepStarted > GIVE_UP_NANOS) {
             LOGGER.error("DevSteps: gave up on: {}; closing the game", String.join(" ", step));
             next = steps.size();
             minecraft.stop();

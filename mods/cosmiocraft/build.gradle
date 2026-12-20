@@ -10,4 +10,5 @@ dependencies {
     compileOnly("dev.ftb.mods:ftb-library-neoforge:${ftb_library_version}") { transitive = false }
     compileOnly("dev.architectury:architectury-neoforge:${architectury_version}") { transitive = false }
     compileOnly("de.maxhenkel.voicechat:voicechat-api:${voicechat_api_version}") { transitive = false }
+    compileOnly("maven.modrinth:iris:${iris_version}") { transitive = false }
 }
