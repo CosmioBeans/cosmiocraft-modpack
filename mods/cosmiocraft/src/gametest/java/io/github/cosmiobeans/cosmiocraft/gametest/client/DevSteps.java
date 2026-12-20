@@ -59,6 +59,7 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.multiplayer.ServerData;
@@ -138,6 +139,7 @@ import org.slf4j.Logger;
  *                                      garbage collections, one after another (gc)
  * freeze input 45000                   holds it for 45 s inside a key press, as a shader pack built from its screen
  *                                      does: the game then counts its window as stuck. Windows only
+ * widgets                              logs the open screen's buttons and texts: place, size, class and text
  * keys                                 logs every key binding: its name, key, modifier and where it works
  * census 128                           logs how many mobs of each kind are within 128 blocks of the player, by
  *                                      category (open singleplayer world only)
@@ -209,6 +211,19 @@ public final class DevSteps {
             stepStarted = 0;
         } catch (IOException e) {
             LOGGER.error("DevSteps: can't read {}", file, e);
+        }
+    }
+
+    private static void widgets(Minecraft minecraft) {
+        if (minecraft.screen == null) {
+            LOGGER.info("DevSteps: widgets: no screen is open");
+            return;
+        }
+        for (GuiEventListener child : minecraft.screen.children()) {
+            if (child instanceof AbstractWidget widget) {
+                LOGGER.info("DevSteps: widgets: {},{} {}x{} {} \"{}\"", widget.getX(), widget.getY(), widget.getWidth(),
+                        widget.getHeight(), widget.getClass().getName(), widget.getMessage().getString());
+            }
         }
     }
 
@@ -467,6 +482,10 @@ public final class DevSteps {
                 } else {
                     minecraft.gameMode.handleInventoryButtonClick(containerId, number);
                 }
+                yield true;
+            }
+            case "widgets" -> {
+                widgets(minecraft);
                 yield true;
             }
             case "census" -> {

@@ -200,6 +200,7 @@ keyboard. DevSteps in the gametest source set defines the steps, among them:
 - `frames 30 name` (or `frames begin name` and later `frames end`) logs the frame rate, 1% low, slowest frames,
   garbage collections, memory and server tick over that stretch.
 - `memory` logs the memory in use after a full collection.
+- `widgets` logs the open screen's buttons and texts with their places and sizes.
 - `keys` logs every key binding with its key, modifier and context.
 - `models name` writes what every item and block looks like to `models-name.txt`, one line each, so two runs can be
   compared.
