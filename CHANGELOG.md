@@ -5,6 +5,49 @@ it applies to a modpack: a new major version for a change that needs a new world
 new Minecraft version), a minor version for added or removed mods and quests, and a patch version for fixes and
 updated mod versions.
 
+## [1.6.0] - 2026-12-20
+
+The pack's own main menu, pause menu and loading screen, and twelve new mods for exploring.
+
+### For players
+
+- The pack has its own main menu, pause menu and loading screen: the Moon base behind a dark band with the pack's
+  name and the buttons. The other menus show the Moon turning behind them, and every button and slider is dark. Buttons
+  that other mods add to the main menu and the pause menu are left out.
+- Mindful Darkness gives inventories, containers and mod windows a dark look.
+- The app turns on two resource packs that come with mods: Cultural Delights' models for beans on Supplementaries'
+  ropes and sticks, which have none without it, and ATMOSPHERICS' sun and clouds. A pack the player turns off stays off,
+  and the player's own resource packs stay as they are. This needs app 0.7.8. NeoForge's first loading window is dark.
+- The title screen no longer shows the server's status line and its Join button. The multiplayer list and the app's
+  Home show the server.
+- Twelve new mods for exploring, with two libraries:
+  - Moog's Voyager Structures, Moog's Ocean Structures, Moog's Nether Structures and Moog's End Structures add
+    landmarks, ships, temples and towers to every dimension. Their mega fortress is turned off, since the Nether
+    already has Better Fortresses.
+  - Bygone Nether adds piglin manors, catacombs, bunkers, citadels and portlets to the Nether's biomes.
+  - Better Archeology adds dig sites with artifact shards and fossils, the archeology table and three enchantments.
+  - Illager Invasion adds forts, a labyrinth, towers and huts with new illagers, platinum, the hallowed gem and the
+    imbuing table. Its invoker joins village raids in this pack, since no structure has one and the imbuing table
+    needs its primal essence.
+  - Mutant Monsters adds mutant zombies, skeletons, creepers and endermen, Chemical X and their gear.
+  - Creeper Overhaul and Enderman Overhaul give biomes their own creepers and endermen.
+  - More Armor Trims adds thirteen armor trim templates. Witness is in woodland mansion chests and Myth in trail ruins.
+  - Structure Layout Optimizer makes structures with many pieces faster to generate.
+- A new quest chapter, **Finds and digs**, in the exploration group, with 21 quests for Moog's landmarks, the sea
+  floor and Better Archeology, and new quests in Structures, The Nether, The End, Gear and combat, Wildlife and
+  Collections for the other mods.
+- The creeper, enderman and illager hunts count every kind: the biome creepers and endermen, and every illager,
+  among them Illager Invasion's. The pillager hunt is now **Wanted: illagers**. A new hunt, **Mutant hunt**, asks for
+  two mutants. Partial progress on the three changed hunts starts over.
+- Two quest texts corrected: **Resonarium** armor absorbs a quarter of a hit per piece and isn't quieter than other
+  armor, and **Rocket fuel** names liquid hydrocarbons as the fuel with the most energy. Methane can't be obtained.
+
+### For servers
+
+- The CosmioCraft mod is 0.2.6, and the new exploration mods run on both sides, so a game on 1.6.0 joins once the
+  server runs 1.6.0 too. A world made before keeps working; the new structures appear in land generated after the
+  update.
+
 ## [1.5.4] - 2026-12-20
 
 Leaving a world no longer hangs on "Saving world", and each of Northstar's planets has its own sky.
@@ -757,6 +800,7 @@ The first public release.
 - An updater that backs up what it replaces, warns players, restarts the server, and undoes an update that doesn't
   start; `--rollback` undoes the last update.
 
+[1.6.0]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.6.0
 [1.5.4]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.5.4
 [1.5.3]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.5.3
 [1.5.2]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.5.2

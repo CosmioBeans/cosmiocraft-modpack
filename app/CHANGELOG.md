@@ -3,6 +3,14 @@
 Versions of the CosmioCraft app (tags `app-vX.Y.Z`). The pack's own versions are in
 [the main changelog](../CHANGELOG.md). A version's section gets its date when it is released.
 
+## [0.7.8] - 2026-12-20
+
+- The pack can turn resource packs that come with mods on or off, as it does with Cultural Delights' models for
+  Supplementaries' ropes. The player's own resource packs stay as they are, and a pack the player turns the other way
+  stays so.
+- A quest that counts every mob of a kind, such as the creeper hunt with Creeper Overhaul's creepers, names that kind
+  in **Pack guide**. Before, it named a zombie.
+
 ## [0.7.7] - 2026-12-16
 
 - **Home** shows the points under a change in the release notes as a list of their own. Before, they ran together in
