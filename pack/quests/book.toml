@@ -26,7 +26,7 @@ chapters = ["decoration", "kitchen", "arts_music", "dogs", "fishing", "neighbors
 [[group]]
 key = "exploration"
 title = "Exploration"
-chapters = ["biomes", "structures", "dungeons", "wildlife"]
+chapters = ["biomes", "structures", "finds", "dungeons", "wildlife"]
 
 [[group]]
 key = "dimensions"

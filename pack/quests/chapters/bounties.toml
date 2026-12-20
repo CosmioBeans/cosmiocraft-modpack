@@ -53,7 +53,10 @@ title = "That's a nice base there"
 needs = "board"
 repeat = true
 cooldown = "6h"
-kill = "minecraft:creeper*10"
+text = "Creeper Overhaul's creepers of each biome count too."
+mods = ["creeper-overhaul"]
+kill = "#cosmiocraft:creepers*10"
+kill_title = "Creepers of any kind"
 xp = 120
 give = "minecraft:emerald*3"
 
@@ -73,9 +76,29 @@ title = "No eye contact"
 needs = "board"
 repeat = true
 cooldown = "12h"
-kill = "minecraft:enderman*10"
+text = [
+  "Enderman Overhaul gives most biomes an enderman of their own, and they all count. Some drop pearls of their own instead of ender pearls; any of them crafts into an ender pearl.",
+  "A badlands, savanna or snowy hood, from the endermen of those biomes, lets its wearer look at endermen without angering them.",
+]
+kill = "#cosmiocraft:endermen*10"
+kill_title = "Endermen of any kind"
 xp = 150
 give = "minecraft:emerald*4"
+
+[[quest]]
+key = "mutants"
+title = "Mutant hunt"
+needs = "board"
+repeat = true
+cooldown = "1d"
+text = [
+  "Mutant zombies, skeletons, creepers and endermen are rare and strong. With the game rule mobGriefing off, they break no blocks on their own.",
+  "Three things break blocks even then, all started by a player: Chemical X thrown at a mob, which clears the space the mutant grows into; a creeper minion egg, which explodes like TNT when broken; and the Hulk Hammer and creeper shard in a player's hands.",
+]
+kill = "#mutantmonsters:mutants*2"
+kill_title = "Mutants of any kind"
+xp = 300
+give = "minecraft:emerald*8"
 
 [[quest]]
 key = "witches"
@@ -89,11 +112,13 @@ give = "minecraft:emerald*4"
 
 [[quest]]
 key = "pillagers"
-title = "Wanted: pillagers"
+title = "Wanted: illagers"
 needs = "board"
 repeat = true
 cooldown = "12h"
-kill = "minecraft:pillager*15"
+text = "Every illager counts: pillagers, vindicators and evokers, and Illager Invasion's bashers, provokers, sorcerers, marauders and the rest."
+kill = "#minecraft:illager*15"
+kill_title = "Illagers of any kind"
 xp = 150
 give = "minecraft:emerald*4"
 

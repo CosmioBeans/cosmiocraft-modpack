@@ -2,11 +2,11 @@
 
 # Mods
 
-CosmioCraft is Minecraft **1.21.1** with **NeoForge 21.1.267**: 168 mods (109 on both the server and players' games, 31 for players only, 28 for the server only), and 4 optional extras for players, with 3 more mods that come with them. It also ships 6 shader packs.
+CosmioCraft is Minecraft **1.21.1** with **NeoForge 21.1.267**: 182 mods (117 on both the server and players' games, 31 for players only, 34 for the server only), and 4 optional extras for players, with 3 more mods that come with them. It also ships 6 shader packs.
 
-A player downloads 140 mods, about 848 MB. Every file is pinned by its exact version and SHA-512 in `pack/mods.json`, and is downloaded straight from where its author publishes it (cdn.modrinth.com, github.com, maven.ftb.dev, maven.tamaized.com); nothing is re-hosted.
+A player downloads 148 mods, about 867 MB. Every file is pinned by its exact version and SHA-512 in `pack/mods.json`, and is downloaded straight from where its author publishes it (cdn.modrinth.com, github.com, maven.ftb.dev, maven.tamaized.com); nothing is re-hosted.
 
-## On the server and in every player's game (109)
+## On the server and in every player's game (117)
 
 Content mods and the libraries they need: the server refuses a player whose game is missing one.
 
@@ -19,11 +19,13 @@ Content mods and the libraries they need: the server refuses a player whose game
 | [Architectury API](https://modrinth.com/mod/architectury-api) | 13.0.12+neoforge | 585 KB | LGPL-3.0-only |
 | [Artifacts](https://modrinth.com/mod/artifacts) | 13.2.5 | 1.1 MB | MIT |
 | [Balm](https://modrinth.com/mod/balm) | 21.0.68+neoforge-1.21.1 | 786 KB | All Rights Reserved |
+| [Better Archeology](https://modrinth.com/mod/better-archeology) | 1.21.1-1.3.9 | 3.1 MB | MIT |
 | [Better Combat](https://modrinth.com/mod/better-combat) | 2.4.0+1.21.1-neoforge | 1.0 MB | All Rights Reserved |
 | [Biomes O' Plenty](https://modrinth.com/mod/biomes-o-plenty) | 21.1.0.14 | 22.3 MB | All Rights Reserved |
 | [Born in Chaos](https://modrinth.com/mod/borninchaos) | 1.7.6 | 11.8 MB | All Rights Reserved |
 | [Bountiful](https://modrinth.com/mod/bountiful) | 8.0.0-beta.2 | 721 KB | LGPL-3.0-only |
 | [Brewin' And Chewin'](https://modrinth.com/mod/brewin-and-chewin) | 4.5.0+1.21.1-neoforge | 1.6 MB | All Rights Reserved |
+| [Bygone Nether](https://modrinth.com/mod/bygone-nether) | 1.4.0 | 9.1 MB | MIT |
 | [Carry On](https://modrinth.com/mod/carry-on) | 2.2.6 | 361 KB | LGPL-3.0-only |
 | [Chipped](https://modrinth.com/mod/chipped) | 4.0.2 | 15.0 MB | All Rights Reserved |
 | [Cloth Config API](https://modrinth.com/mod/cloth-config) | 15.0.140+neoforge | 1.2 MB | LGPL-3.0-only |
@@ -40,6 +42,7 @@ Content mods and the libraries they need: the server refuses a player whose game
 | [Create: Northstar Structures](https://modrinth.com/mod/create-northstar-structures) | 1.1.0 | 4.7 MB | MIT |
 | [Create: Power Loader](https://modrinth.com/mod/create-power-loader) | 2.0.5-mc1.21.1 | 442 KB | MIT |
 | [Create Slice & Dice](https://modrinth.com/mod/slice-and-dice) | 4.3.4 | 1.4 MB | Custom |
+| [Creeper Overhaul](https://modrinth.com/mod/creeper-overhaul) | 4.0.6 | 1.2 MB | All Rights Reserved |
 | [Critters and Companions](https://modrinth.com/mod/critters-and-companions) | 2.7.1 | 2.1 MB | All Rights Reserved |
 | [Cultural Delights](https://modrinth.com/mod/cultural-delights) | 0.19.8-1.21.1 | 1.0 MB | All Rights Reserved |
 | [Curios API](https://modrinth.com/mod/curios) | 9.6.1+1.21.1 | 412 KB | LGPL-3.0-or-later |
@@ -50,6 +53,7 @@ Content mods and the libraries they need: the server refuses a player whose game
 | [Doggy Talents Next](https://modrinth.com/mod/doggy-talents-next) | 1.19.3 | 11.2 MB | LGPL-3.0-only |
 | [Emojiful](https://modrinth.com/mod/emojiful) | 1.21-5.2.5a | 261 KB | MIT |
 | [Emotecraft](https://modrinth.com/mod/emotecraft) | 2.4.12+1.21.1-forge | 862 KB | GPL-3.0-or-later |
+| [Enderman Overhaul](https://modrinth.com/mod/enderman-overhaul) | 2.0.3 | 1.3 MB | All Rights Reserved |
 | [End's Delight](https://modrinth.com/mod/ends-delight) | 2.6.1+neoforge.1.21.1 | 258 KB | MIT |
 | [Enhanced Celestials 2: Core](https://modrinth.com/mod/enhanced-celestials-2-core) | 2.0.3.4-neoforge | 406 KB | All Rights Reserved |
 | [Enhanced Celestials 2: Default Lunar Events](https://modrinth.com/mod/enhanced-celestials-2-default-lunar-events) | 2.0.1.4-neoforge | 1.5 MB | All Rights Reserved |
@@ -66,6 +70,7 @@ Content mods and the libraries they need: the server refuses a player whose game
 | [Geckolib](https://modrinth.com/mod/geckolib) | 4.9.6 | 639 KB | MIT |
 | [GlitchCore](https://modrinth.com/mod/glitchcore) | 2.1.0.2 | 91 KB | All Rights Reserved |
 | [Handcrafted](https://modrinth.com/mod/handcrafted) | 4.0.3 | 7.1 MB | Terrarium Licence |
+| [Illager Invasion](https://modrinth.com/mod/illager-invasion) | v21.1.6-1.21.1-NeoForge | 2.4 MB | MIT |
 | [Immersive Melodies](https://modrinth.com/mod/immersive-melodies) | 0.8.5+1.21.1 | 5.6 MB | GPL-3.0-only |
 | [Iron Furnaces](https://modrinth.com/mod/iron-furnaces) | 4.3.2 | 577 KB | Apache-2.0 |
 | [Jade](https://modrinth.com/mod/jade) | 15.10.6+neoforge | 727 KB | CC-BY-NC-SA-4.0 |
@@ -86,7 +91,9 @@ Content mods and the libraries they need: the server refuses a player whose game
 | [MezzConfig](https://modrinth.com/mod/mezzconfig) | 0.7.1 | 347 KB | MIT |
 | [ModernFix](https://modrinth.com/mod/modernfix) | 5.28.0+mc1.21.1 | 643 KB | LGPL-3.0-only |
 | [Moonlight Lib](https://modrinth.com/mod/moonlight) | 1.21.1-3.9.2 | 2.4 MB | LGPL with additional dependency clause |
+| [More Armor Trims](https://modrinth.com/mod/more-armor-trims) | 1.5.4.1-1.21.1 | 168 KB | GPL-3.0-or-later |
 | [Mowzie's Mobs](https://modrinth.com/mod/mowzies-mobs) | 1.8.2 | 36.0 MB | Mowzies Mobs License |
+| [Mutant Monsters](https://modrinth.com/mod/mutant-monsters) | v21.1.1-1.21.1-NeoForge | 1.3 MB | AGPL-3.0-only |
 | [My Nether's Delight](https://modrinth.com/mod/my-nethers-delight) | 1.10.4.1 | 905 KB | All Rights Reserved |
 | [Naturalist](https://modrinth.com/mod/naturalist) | 2.0.7+1.21.1-neoforge | 11.3 MB | Custom |
 | [Nature's Compass](https://modrinth.com/mod/natures-compass) | 1.21.1-3.4.0-neoforge | 225 KB | CC-BY-NC-SA-4.0 |
@@ -100,6 +107,7 @@ Content mods and the libraries they need: the server refuses a player whose game
 | [Polymorph](https://modrinth.com/mod/polymorph) | 1.1.0+1.21.1 | 175 KB | LGPL-3.0-or-later |
 | [Puzzles Lib](https://modrinth.com/mod/puzzles-lib) | 21.1.66 | 1.5 MB | MPL-2.0 |
 | [Quark](https://modrinth.com/mod/quark) | 4.1-489 | 13.8 MB | CC-BY-NC-SA-3.0 |
+| [Resourceful Config](https://modrinth.com/mod/resourceful-config) | 3.0.11 | 341 KB | MIT |
 | [Resourceful Lib](https://modrinth.com/mod/resourceful-lib) | 3.0.12 | 484 KB | MIT |
 | [Rustic Delight](https://modrinth.com/mod/rustic-delight) | 1.7.1 | 1.0 MB | MIT |
 | [Simple Voice Chat](https://modrinth.com/mod/simple-voice-chat) | neoforge-1.21.1-2.6.22 | 4.9 MB | All Rights Reserved |
@@ -160,7 +168,7 @@ Performance, looks, sound, maps and menus.
 | [Xaero's Minimap](https://modrinth.com/mod/xaeros-minimap) | neoforge-1.21.1-26.6.0 | 2.2 MB | All Rights Reserved |
 | [Xaero's World Map](https://modrinth.com/mod/xaeros-world-map) | neoforge-1.21.1-1.47.0 | 1.4 MB | All Rights Reserved |
 
-## On the server only (28)
+## On the server only (34)
 
 World generation, server tools and libraries players don't need.
 
@@ -175,11 +183,17 @@ World generation, server tools and libraries players don't need.
 | [EasyAuth](https://modrinth.com/mod/easyauth) | 3.5.2 (mc1.21 build) | 22.8 MB | MIT |
 | [FallingTree](https://modrinth.com/mod/fallingtree) | 1.21.1-1.21.1.11 | 496 KB | LGPL-3.0-only |
 | [Ksyxis](https://modrinth.com/mod/ksyxis) | 1.4.6 | 24 KB | MIT |
+| [MES - Moog's End Structures](https://modrinth.com/mod/mes-moogs-end-structures) | 2.2.1 | 3.4 MB | LGPL-3.0-only |
+| [MNS - Moog's Nether Structures](https://modrinth.com/mod/mns-moogs-nether-structures) | 3.2.1 | 5.0 MB | LGPL-3.0-only |
+| [Moog's Structure Lib (moogs_structures)](https://modrinth.com/mod/moogs-structure-lib) | 4.1.1-neoforge-1.21.1 | 1.2 MB | LGPL-3.0-only |
+| [MOS - Moog's Ocean Structures](https://modrinth.com/mod/mos-moogs-ocean-structures) | 1.2.1 | 1.8 MB | LGPL 3.0 only with structures ARR |
+| [MVS - Moog's Voyager Structures](https://modrinth.com/mod/moogs-voyager-structures) | 5.2.1 | 2.3 MB | MIT |
 | [No Chat Reports](https://modrinth.com/mod/no-chat-reports) | NeoForge-1.21.1-v2.9.1 | 307 KB | WTFPL |
 | [Skin Restorer](https://modrinth.com/mod/skinrestorer) | 2.11.1+1.21-neoforge | 286 KB | MIT |
 | [spark](https://modrinth.com/mod/spark) | 1.10.124-neoforge | 3.6 MB | GPL-3.0-only |
 | [Structory](https://modrinth.com/mod/structory) | 1.3.17 | 1.3 MB | Stardust Labs License |
 | [Structory: Towers](https://modrinth.com/mod/structory-towers) | 1.0.15 | 492 KB | Stardust Labs License |
+| [Structure Layout Optimizer](https://modrinth.com/mod/structure-layout-optimizer) | 1.0.14+1.21.1-neoforge | 95 KB | MIT |
 | [Towns and Towers](https://modrinth.com/mod/towns-and-towers) | 1.13.11 | 3.6 MB | CC-BY-NC-SA-4.0 |
 | [When Dungeons Arise](https://modrinth.com/mod/when-dungeons-arise) | 2.1.68 | 11.8 MB | All Rights Reserved |
 | [YUNG's API](https://modrinth.com/mod/yungs-api) | 1.21.1-NeoForge-5.1.9 | 414 KB | LGPL-3.0-only |

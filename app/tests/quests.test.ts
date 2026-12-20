@@ -75,6 +75,7 @@ const DETAILS = `{
 \t\t\t\t{ id: "BBBBBBBBBBBBBBB3", type: "advancement", advancement: "minecraft:story/mine_stone" }
 \t\t\t\t{ id: "BBBBBBBBBBBBBBB4", type: "structure", structure: "#minecraft:village" }
 \t\t\t\t{ id: "BBBBBBBBBBBBBBB5", type: "checkmark" }
+\t\t\t\t{ id: "BBBBBBBBBBBBBBB6", type: "kill", entity: "minecraft:zombie", entityTypeTag: "minecraft:raiders", value: 10L }
 \t\t\t]
 \t\t}
 \t\t{
@@ -157,6 +158,7 @@ describe('the quest book', () => {
           { kind: 'advancement', what: 'minecraft:story/mine_stone', count: 1 },
           { kind: 'structure', what: '#minecraft:village', count: 1 },
           { kind: 'checkmark', what: 'Read the rules', count: 1 },
+          { kind: 'kill', what: '#minecraft:raiders', count: 10 },
         ],
         after: [],
       },

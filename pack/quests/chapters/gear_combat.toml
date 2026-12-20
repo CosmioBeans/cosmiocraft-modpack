@@ -144,3 +144,36 @@ advancement = "minecraft:adventure/kill_all_mobs"
 xp_levels = 20
 loot = "cosmiocraft:chests/quest_bag_epic"
 loot_title = "Treasure bag"
+
+[[quest]]
+key = "hulk_hammer"
+title = "Hulk smash"
+needs = "totem"
+optional = true
+text = "The mutant zombie drops the Hulk Hammer. Its slam breaks blocks, also with the game rule mobGriefing off, since a player swings it."
+item = "mutantmonsters:hulk_hammer"
+give = "minecraft:golden_apple"
+
+[[quest]]
+key = "mutant_armor"
+title = "No bones about it"
+needs = "totem"
+optional = true
+text = [
+  "A mutant skeleton falls apart when it dies: limbs, ribs, a pelvis, shoulder pads and its skull.",
+  "Six ribs make a rib cage, and limbs, shoulder pads and the pelvis make arms, leggings and boots. Arms and the rib cage make the chestplate; the skull is the helmet.",
+]
+item = "mutantmonsters:mutant_skeleton_chestplate"
+give = "minecraft:arrow*32"
+
+[[quest]]
+key = "corrupted_blade"
+title = "Corrupted blade"
+needs = "the_end:enter"
+optional = true
+text = [
+  "The endermen of the End drop enderman teeth. Two teeth and a stick make the corrupted blade, which teleports what it hits to a random place.",
+  "The corrupted shield, of teeth, iron and planks, teleports attackers instead.",
+]
+item = "endermanoverhaul:corrupted_blade"
+give = "minecraft:ender_pearl*2"

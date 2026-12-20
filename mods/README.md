@@ -46,9 +46,11 @@ the server, since a refused player's game has none of its files.
   the next tick, and the chunks are finished in between;
 - data for the pack's mods: advancements (among them a hidden one for Emotecraft emotes, through the trigger
   `cosmiocraft:emote_played`, and two parents that Dungeons and Taverns and When Dungeons Arise name but don't have),
-  Northstar rocket fuel, Bountiful decrees, items hidden from recipe viewers and bastion loot. Each data file loads
-  only when the mods it names are present (`neoforge:conditions`; Bountiful's own `requires`), and tag entries are
-  optional (`"required": false`).
+  Northstar rocket fuel, Bountiful decrees, items hidden from recipe viewers, bastion loot, sources for More Armor
+  Trims' Witness and Myth templates (woodland mansion chests and trail ruins), and the mob tags `cosmiocraft:creepers`
+  and `cosmiocraft:endermen` that the quest book's hunts count, with every creeper and enderman of the pack's mods.
+  Each data file loads only when the mods it names are present (`neoforge:conditions`; Bountiful's own `requires`),
+  and tag entries are optional (`"required": false`).
 
 ## Layout
 

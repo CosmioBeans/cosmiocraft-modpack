@@ -168,8 +168,15 @@ function readTask(task: SnbtObject, titles: SnbtObject): QuestTaskInfo {
       const what = typeof item === 'string' ? item : isObject(item) ? field(item, 'id') : '';
       return { kind, what, count: amount(task.count) };
     }
-    case 'kill':
-      return { kind, what: field(task, 'entity'), count: amount(task.value) };
+    case 'kill': {
+      // A task can count every mob in a tag instead of one mob; the entity is then only a placeholder.
+      const tag = field(task, 'entityTypeTag').replace(/^#/, '');
+      return {
+        kind,
+        what: tag !== '' ? `#${tag}` : field(task, 'entity'),
+        count: amount(task.value),
+      };
+    }
     case 'advancement':
       return { kind, what: field(task, 'advancement'), count: 1 };
     case 'structure':

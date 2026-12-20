@@ -169,6 +169,31 @@ advancement = "minecraft:adventure/trim_with_all_exclusive_armor_patterns"
 xp_levels = 20
 
 [[quest]]
+key = "trims_more"
+title = "New patterns"
+needs = ["start", "gear_combat:trim"]
+optional = true
+text = [
+  "More Armor Trims adds thirteen templates, each found in its own way:",
+  "Beast in half of igloo chests. Fever in ruined portal chests in the Nether. Greed in mineshaft chests in the badlands. Horizon by brushing the ruins of cold oceans. Nihility from breaking a monster spawner in the Overworld. Origin from sniffers digging in old growth taigas.",
+  "Ram from an evoker riding a ravager, or the ravager under it. Storm from fishing in open water in a thunderstorm. Twilight as a cat's morning gift. Parasite from an endermite that a plain enderman kills. Wraith from the Wither, killed in a soul sand valley.",
+  "Witness in a third of woodland mansion chests, and Myth among the rare finds of the suspicious gravel in trail ruins.",
+  "Any one of them, used once, counts here.",
+]
+advancement = "more_armor_trims:trim_with_any_armor_pattern"
+give = "minecraft:diamond*2"
+
+[[quest]]
+key = "trims_every"
+title = "Every last pattern"
+needs = ["trims_all", "trims_more"]
+optional = true
+text = "Every armor trim in the game, the vanilla ones and More Armor Trims' thirteen, used at least once."
+advancement = "more_armor_trims:trim_with_all_armor_patterns"
+loot = "cosmiocraft:chests/quest_bag_epic"
+loot_title = "Smith's bag"
+
+[[quest]]
 key = "cats"
 title = "A complete catalogue"
 needs = "start"

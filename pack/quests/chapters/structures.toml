@@ -231,6 +231,79 @@ advancement = "cosmiocraft:world/illager_structures"
 xp_levels = 15
 
 [[quest]]
+key = "illager_fort"
+title = "Illager fort"
+needs = "outpost"
+text = "Illager Invasion builds forts in taigas and snowy plains: walls, a tower, and pillagers, marauders, provokers and bashers to hold them."
+structure = "illagerinvasion:illager_fort"
+give = ["minecraft:arrow*16", "minecraft:shield"]
+
+[[quest]]
+key = "labyrinth"
+title = "Labyrinth"
+needs = "illager_fort"
+text = "A maze under a stone entrance, in taigas, jungles, forests and savannas, with rooms of illagers and chests."
+structure = "illagerinvasion:labyrinth"
+loot = "cosmiocraft:chests/quest_bag_uncommon"
+loot_title = "Spoils of the maze"
+
+[[quest]]
+key = "illusioner_tower"
+title = "Illusioner tower"
+needs = "illager_fort"
+text = "A tower of illusioners, in taigas, dark forests and swamps. Illusioners drop illusionary dust."
+structure = "illagerinvasion:illusioner_tower"
+give = "minecraft:spectral_arrow*16"
+
+[[quest]]
+key = "sorcerer_hut"
+title = "Sorcerer's hut"
+needs = "illager_fort"
+text = "A sorcerer's hut in the dark forest. Sorcerers drop unusual dust."
+structure = "illagerinvasion:sorcerer_hut"
+give = "minecraft:amethyst_shard*4"
+
+[[quest]]
+key = "firecaller_hut"
+title = "Firecaller's hut"
+needs = "illager_fort"
+optional = true
+text = "A firecaller's hut in the badlands."
+structure = "illagerinvasion:firecaller_hut"
+give = "minecraft:magma_cream*2"
+
+[[quest]]
+key = "hallowed_gem"
+title = "Hallowed gem"
+needs = ["illusioner_tower", "sorcerer_hut"]
+text = "Amethyst shards, unusual dust, illusionary dust and a diamond."
+item = "illagerinvasion:hallowed_gem"
+give = "minecraft:experience_bottle*4"
+
+[[quest]]
+key = "imbuing_table"
+title = "Imbuing table"
+needs = "hallowed_gem"
+text = [
+  "Copper blocks, paper, dark oak logs, a bottle o' enchanting and primal essence. The invoker, the strongest illager, drops the essence; in this pack it joins village raids.",
+  "The table takes an enchanted book with a single enchantment at its highest level, an item enchanted with it, and a hallowed gem, and raises the enchantment on the item past its usual highest level. Each use takes a gem.",
+]
+item = "illagerinvasion:imbuing_table"
+xp_levels = 10
+
+[[quest]]
+key = "platinum"
+title = "Platinum"
+needs = "illager_fort"
+optional = true
+text = [
+  "Pillagers, ravagers and inquisitors drop platinum chunks; four make a platinum sheet, a material for armor trims.",
+  "A platinum trim gives an effect by piece: more experience from mobs on the helmet, faster mining without the right tool on the chestplate, slower hunger on the leggings, and no trampled farmland on the boots.",
+]
+item = "illagerinvasion:platinum_sheet"
+give = "minecraft:iron_ingot*4"
+
+[[quest]]
 key = "trail_ruins"
 title = "Trail ruins"
 needs = "explorers_compass"

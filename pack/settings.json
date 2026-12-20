@@ -296,6 +296,13 @@
       "key": "\"Variant Selector\"",
       "value": "true",
       "why": "Holding R with a block in hand chooses the variant it is placed as (slab, stairs, wall, fence); Quark ships this feature switched off."
+    },
+    {
+      "file": "config/illagerinvasion-server.toml",
+      "section": "invoker",
+      "key": "participate_in_raids",
+      "value": "true",
+      "why": "Illager Invasion's invoker joins village raids. No structure of the mod places it and it stays out of raids by default, so without this it never appears, and its primal essence, which the imbuing table needs, can't be had."
     }
   ],
   "client_other": [
@@ -546,6 +553,15 @@
       ],
       "value": "true",
       "why": "Veinminer shows no update notices: the pack pins its version."
+    },
+    {
+      "format": "json",
+      "file": "config/moogs_structures.json",
+      "path": [
+        "disabled_structures"
+      ],
+      "value": "[\"mns:mega_fortress\"]",
+      "why": "Moog's mega fortress is off: in the tests it ran into YUNG's Nether fortresses and other structures each time it appeared."
     }
   ],
   "client_low": [

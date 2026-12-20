@@ -566,6 +566,24 @@ title = "Sin piedad"
 text = "Matar a uno de cada monstruo hostil vanilla."
 loot_title = "Bolsa del tesoro"
 
+[quest.gear_combat.hulk_hammer]
+title = "Golpe mutante"
+text = "El zombi mutante suelta el martillo mutante. Su golpe rompe bloques, también con la regla mobGriefing desactivada, porque lo blande un jugador."
+
+[quest.gear_combat.mutant_armor]
+title = "Sin huesos de más"
+text = [
+  "Un esqueleto mutante se desarma al morir: extremidades, costillas, una pelvis, hombreras y su cráneo.",
+  "Seis costillas forman una caja torácica, y las extremidades, las hombreras y la pelvis forman los brazos, las grebas y las botas. Los brazos y la caja torácica forman la pechera; el cráneo es el casco.",
+]
+
+[quest.gear_combat.corrupted_blade]
+title = "Hoja corrupta"
+text = [
+  "Los endermen del End sueltan dientes de enderman (Enderman Tooth). Dos dientes y un palo forman la hoja corrupta (Corrupted Blade), que teletransporta lo que golpea a un lugar al azar.",
+  "El escudo corrupto, de dientes, hierro y tablones, teletransporta en cambio a quien ataca.",
+]
+
 [chapter.decoration]
 title = "Muebles y decoración"
 subtitle = "Sillas, cocinas, ventanas, techos y nuevos aspectos para los bloques vanilla"
@@ -1403,6 +1421,151 @@ title = "Acaparador de tesoros"
 text = "Abrir cien contenedores de botín."
 loot_title = "Un cofre del tesoro propio"
 
+[quest.structures.illager_fort]
+title = "Fuerte illager"
+text = "Illager Invasion construye fuertes en las taigas y las llanuras nevadas: murallas, una torre, y saqueadores, marauders, provokers y bashers que los defienden."
+
+[quest.structures.labyrinth]
+title = "Laberinto"
+text = "Un laberinto bajo una entrada de piedra, en taigas, junglas, bosques y sabanas, con salas llenas de illagers y cofres."
+loot_title = "Botín del laberinto"
+
+[quest.structures.illusioner_tower]
+title = "Torre de ilusionistas"
+text = "Una torre de ilusionistas, en taigas, bosques oscuros y pantanos. Los ilusionistas sueltan polvo ilusorio (Illusionary Dust)."
+
+[quest.structures.sorcerer_hut]
+title = "Choza del hechicero"
+text = "La choza de un hechicero en el bosque oscuro. Los hechiceros sueltan polvo inusual (Unusual Dust)."
+
+[quest.structures.firecaller_hut]
+title = "Choza del firecaller"
+text = "La choza de un firecaller en las badlands."
+
+[quest.structures.hallowed_gem]
+title = "Gema consagrada"
+text = "Fragmentos de amatista, polvo inusual, polvo ilusorio y un diamante."
+
+[quest.structures.imbuing_table]
+title = "Mesa de imbuir"
+text = [
+  "Bloques de cobre, papel, troncos de roble oscuro, una botella de experiencia y esencia primigenia (Primal Essence). La suelta el invoker, el illager más fuerte; en este pack se suma a las invasiones de las aldeas.",
+  "La mesa toma un libro encantado con un solo encantamiento en su nivel máximo, un objeto que ya lo tiene y una gema consagrada, y sube ese encantamiento del objeto por encima de su nivel máximo habitual. Cada uso gasta una gema.",
+]
+
+[quest.structures.platinum]
+title = "Platino"
+text = [
+  "Los saqueadores, los devastadores y los inquisitors sueltan trozos de platino; con cuatro se hace una lámina de platino, un material para los diseños de armadura.",
+  "Un diseño de platino da un efecto según la pieza: más experiencia de las criaturas en el casco, minar más rápido sin la herramienta correcta en la pechera, menos hambre en las grebas y nada de cultivos pisoteados en las botas.",
+]
+
+[chapter.finds]
+title = "Hallazgos y excavaciones"
+subtitle = "Los monumentos de Moog, el fondo del mar y la arqueología"
+
+[quest.finds.voyager]
+title = "Fuera del camino"
+text = [
+  "Moog's Voyager Structures reparte más de cien construcciones pequeñas por el mundo normal: pozos, campamentos, carretas, molinos, puestos de mercado, ruinas y torres. Cualquiera de ellas cuenta.",
+  "La Brújula de exploración encuentra por su nombre cada hallazgo de este capítulo.",
+]
+
+[quest.finds.cartographer_tower]
+title = "Torre del cartógrafo"
+text = "Una torre de Moog's Voyager Structures, en el mundo normal."
+
+[quest.finds.cathedral]
+title = "Catedral"
+text = "Una catedral de Moog's Voyager Structures, en el mundo normal."
+
+[quest.finds.floating_islands]
+title = "En las nubes"
+text = "Islas que flotan sobre la tierra, de un tipo pequeño y uno grande. Cualquiera de las dos cuenta."
+
+[quest.finds.ocean_tower]
+title = "Torre en el mar"
+text = "Una torre que se levanta en el océano."
+
+[quest.finds.duck]
+title = "Un pato"
+text = "Un pato hecho de bloques, en algún lugar del mundo normal."
+
+[quest.finds.landmarks]
+title = "Gran viajero"
+text = [
+  "Los siete monumentos de Moog's Voyager Structures: la catedral, el cristal, la torre de la jungla, la torre roja de la taiga, la torre del océano y el hongo gigante del campo fúngico.",
+  "El séptimo, el diablo del Nether, está en el Nether.",
+]
+loot_title = "Bolsa del viajero"
+
+[quest.finds.wrecks]
+title = "Buceo entre naufragios"
+text = "Moog's Ocean Structures hunde más barcos: naufragios de roble, abeto y roble oscuro, un barco hundido, un barco de carga, un barco pequeño y un drakkar. Cualquiera cuenta."
+
+[quest.finds.travel_ship]
+title = "Cuaderno de bitácora"
+text = "El raro barco de viaje de Moog's Ocean Structures."
+
+[quest.finds.atlantis]
+title = "Perdida y encontrada"
+text = "Las ruinas de la Atlántida, o su tribuna, en el fondo del mar."
+
+[quest.finds.sea_temple]
+title = "Templo hundido"
+text = "Un templo bajo el mar, de un tipo grande y uno pequeño. Cualquiera de los dos cuenta."
+
+[quest.finds.sea_bones]
+title = "Huesos de las profundidades"
+text = "El esqueleto de un dragón, o de un dragón marino, en el fondo del mar."
+
+[quest.finds.all_seas]
+title = "Veinte mil leguas"
+text = "Uno de cada uno: un naufragio, el raro barco de viaje, la Atlántida, un templo hundido, un esqueleto de dragón y la estatua del perro de prismarina."
+loot_title = "Bolsa del buzo"
+
+[quest.finds.shards]
+title = "Fragmentos del pasado"
+text = [
+  "Los sitios de Better Archeology en desiertos, badlands, llanuras y taigas, y bajo el mar, esconden fragmentos de artefactos (Artifact Shards) en arena, arena roja, grava y tierra sospechosas.",
+  "Un pincel los saca a la luz.",
+]
+
+[quest.finds.artifact]
+title = "Algo antiguo"
+text = "Nueve fragmentos de artefactos forman un artefacto sin identificar (Unidentified Artifact)."
+
+[quest.finds.archeology_table]
+title = "Mesa de arqueología"
+text = [
+  "Un pincel, fragmentos de artefactos y tablones de madera.",
+  "La mesa limpia con el pincel un artefacto sin identificar, que se vuelve un libro encantado con uno de los tres encantamientos de Better Archeology: Tunneling rompe también el bloque de abajo del que se mina, Penetrating Strike atraviesa en parte la Protección y Soaring Winds da impulso a los élitros al empezar un vuelo.",
+]
+
+[quest.finds.iron_brush]
+title = "Un pincel mejor"
+text = "Una pluma, un lingote de hierro y un palo. Con un diamante en lugar del hierro se hace un pincel de diamante."
+
+[quest.finds.fossil]
+title = "Cazador de fósiles"
+text = [
+  "Los sitios de fósiles de Better Archeology tienen tierra fosilífera. Usar el pincel en ella saca la cabeza o el cuerpo fósil de una gallina, un creeper, un guardián, un ocelote, una oveja, un aldeano o un lobo.",
+  "Una cabeza y un cuerpo juntos forman el fósil entero, un bloque para exhibir.",
+]
+
+[quest.finds.all_fossils]
+title = "Historia natural"
+text = "Encontrar cada cabeza y cada cuerpo fósil."
+loot_title = "Bolsa del curador"
+
+[quest.finds.catacombs]
+title = "Catacumbas"
+text = "Las catacumbas de Better Archeology, en taigas y junglas."
+
+[quest.finds.light_temple]
+title = "Templo de la luz"
+text = "Un templo de Better Archeology, en taigas y llanuras."
+
 [chapter.dungeons]
 title = "Mazmorras"
 subtitle = "When Dungeons Arise, Dungeons and Taverns, cámaras de desafío y más"
@@ -1662,6 +1825,21 @@ text = "Un pez koi, atrapado en un cubo de agua."
 title = "Conejo de mar"
 text = "Un conejo de mar, atrapado en un cubo de agua. Su baba se puede embotellar."
 
+[quest.wildlife.chemical_x]
+title = "Pólvora y especias"
+text = [
+  "Una poción de Chemical X. Lanzada a un muñeco de nieve lo vuelve un muñeco de nieve mutante, y lanzada a un cerdo que comió un ojo de araña fermentado lo vuelve un cerdo-araña.",
+  "El mutante que nace despeja los bloques rompibles del espacio en el que crece, también con la regla mobGriefing desactivada: conviene lanzarla lejos de las construcciones.",
+]
+
+[quest.wildlife.creeper_minion]
+title = "Creeper-seguidor"
+text = "Un creeper-seguidor nacido de su huevo sigue al jugador que lo hizo nacer. Romper el huevo en cambio lo hace explotar como TNT."
+
+[quest.wildlife.ancient_pearl]
+title = "Un amigo de las islas"
+text = "Los endermen de las islas exteriores del End sueltan la perla antigua (Ancient Pearl). Al lanzarla llama a un enderman aliado que pelea por su dueño; usar la perla en ese enderman agachado la recupera."
+
 [chapter.nether]
 title = "El Nether"
 subtitle = "Fortalezas, bastiones, torreones y el Wither"
@@ -1773,6 +1951,65 @@ text = "Un faro, encendido sobre una pirámide de al menos nueve bloques de hier
 title = "Faroneitor"
 text = "Una pirámide completa de cuatro niveles."
 
+[quest.nether.piglin_manor]
+title = "Mansión piglin"
+text = "Bygone Nether construye mansiones piglin en los bosques carmesí."
+
+[quest.nether.piglin_prisoner]
+title = "Rescate porcino"
+text = "Liberar a un piglin prisionero haciendo sonar una Netherite Bell cerca de él."
+
+[quest.nether.catacomb]
+title = "Catacumba"
+text = "Las catacumbas de Bygone Nether están en los valles de almas."
+
+[quest.nether.bunker]
+title = "Búnker"
+text = "Un búnker piglin en los deltas de basalto, con una forja, un depósito y un tesoro."
+
+[quest.nether.bygone_citadel]
+title = "Ciudadela distorsionada"
+text = "Una ciudadela de Bygone Nether en el bosque distorsionado."
+
+[quest.nether.portlet]
+title = "Puerto en la tormenta de fuego"
+text = "Un pequeño puerto en los desiertos del Nether o en un bosque carmesí, con un establo y una bodega de carga."
+
+[quest.nether.wither_horse]
+title = "Caballo oscuro"
+text = "Montar un caballo esqueleto del Wither."
+
+[quest.nether.bygone_all]
+title = "Cada rincón del Nether"
+text = "Visitar las cinco estructuras de Bygone Nether."
+loot_title = "Bolsa del explorador del Nether"
+
+[quest.nether.mns_arena]
+title = "Arena"
+text = "Moog's Nether Structures construye una arena pequeña, una grande y una arena del dragón. Cualquiera cuenta."
+
+[quest.nether.dragon_hoard]
+title = "El tesoro del dragón"
+text = "Abrir el tesoro de la arena del dragón."
+loot_title = "Una parte del tesoro"
+
+[quest.nether.hanging_spire]
+title = "Aguja colgante"
+text = "Una aguja de Moog's Nether Structures que cuelga del techo del Nether."
+
+[quest.nether.giant_bones]
+title = "Huesos de gigante"
+text = "Los huesos de un gigante: un cráneo gigante, una caja torácica gigante o un cráneo en la arena."
+
+[quest.nether.fungus_landmarks]
+title = "¿Hongo o casa?"
+text = "Una mansión carmesí, una biblioteca carmesí, una ciudadela distorsionada o una torre distorsionada de Moog's Nether Structures."
+
+[quest.nether.nether_tour]
+title = "Gira infernal"
+text = "Siete lugares de Moog's Nether Structures: una arena, la aguja colgante, huesos de gigante, un monumento de hongo, la torre del Nether, la torre de cobre y el tren."
+loot_title = "Bolsa del guía"
+
 [chapter.the_end]
 title = "El End"
 subtitle = "El dragón, las ciudades y los castillos de Dungeons and Taverns"
@@ -1851,6 +2088,32 @@ text = "Biomes O' Plenty añade biomas nuevos al End: selvas del End, arrecife d
 [quest.the_end.respawn]
 title = "El End... de nuevo"
 text = "Cuatro cristales del End sobre el portal de salida reviven al dragón. El capítulo Revanchas contra jefes lo recompensa."
+
+[quest.the_end.mega_ship]
+title = "Barcos enormes"
+text = "Moog's End Structures amarra grandes barcos en el End exterior: comunes, de pizarra profunda, reales, y uno llamado Bloody Mary. Cualquiera cuenta."
+
+[quest.the_end.ship_treasure]
+title = "Tesoro a bordo"
+text = "Abrir el cofre del tesoro de un gran barco."
+loot_title = "La parte del marinero"
+
+[quest.the_end.crashed_ship]
+title = "Aterrizaje forzoso"
+text = "Un gran barco que se estrelló."
+
+[quest.the_end.phantom_citadel]
+title = "Ciudadela fantasma"
+text = "Una ciudadela de Moog's End Structures, en el End exterior."
+
+[quest.the_end.enderskog]
+title = "El árbol correcto"
+text = "El enderskog, un gran árbol del End exterior."
+
+[quest.the_end.end_landmarks]
+title = "De punta a punta"
+text = "Siete monumentos del End exterior: el patio del enderkeep, la ciudadela fantasma, el arco místico, un gran barco, el enderskog, el starlight voyager y el jardín mítico."
+loot_title = "Bolsa del navegante"
 
 [chapter.aether]
 title = "El Aether"
@@ -3706,18 +3969,27 @@ title = "Ocho patas de más"
 
 [quest.bounties.creepers]
 title = "Qué base tan bonita"
+text = "También cuentan los creepers de cada bioma de Creeper Overhaul."
+kill_title = "Creepers de cualquier tipo"
 
 [quest.bounties.drowned]
 title = "Marea baja"
 
 [quest.bounties.endermen]
 title = "No mirar"
+text = [
+  "Enderman Overhaul le da a la mayoría de los biomas un enderman propio, y todos cuentan. Algunos sueltan perlas propias en lugar de perlas de ender; cualquiera de ellas se convierte en una perla de ender en la mesa de trabajo.",
+  "Una capucha de las badlands, la sabana o la nieve, de los endermen de esos biomas, deja mirar a los endermen sin enojarlos.",
+]
+kill_title = "Endermen de cualquier tipo"
 
 [quest.bounties.witches]
 title = "Caza de brujas"
 
 [quest.bounties.pillagers]
-title = "Se buscan saqueadores"
+title = "Se buscan illagers"
+text = "Cuenta cualquier illager: saqueadores, vindicadores e invocadores, y los bashers, provokers, hechiceros, marauders y demás de Illager Invasion."
+kill_title = "Illagers de cualquier tipo"
 
 [quest.bounties.phantoms]
 title = "Hay que dormir"
@@ -3803,6 +4075,14 @@ title = "Toros en el laberinto"
 
 [quest.bounties.trolls]
 title = "Tiradores de rocas"
+
+[quest.bounties.mutants]
+title = "Caza de mutantes"
+text = [
+  "Los zombis, esqueletos, creepers y endermen mutantes son raros y fuertes. Con la regla mobGriefing desactivada, no rompen bloques por sí solos.",
+  "Tres cosas rompen bloques aun así, todas empezadas por un jugador: Chemical X lanzado a una criatura, que despeja el espacio en el que crece el mutante; un huevo de creeper-seguidor, que explota como TNT al romperse; y el martillo mutante y el trozo de creeper en manos de un jugador.",
+]
+kill_title = "Mutantes de cualquier tipo"
 
 [chapter.bounty_boards]
 title = "Tableros de recompensas"
@@ -4145,6 +4425,21 @@ text = "Cada bioma tiene sus propios peces. Estos se pescan en ríos, pantanos, 
 [quest.collections.wildlife_photos]
 title = "Archivista de la vida salvaje"
 text = "Fotografiar todos los animales salvajes con una cámara de Exposure."
+
+[quest.collections.trims_more]
+title = "Diseños nuevos"
+text = [
+  "More Armor Trims agrega trece moldes de herrería, cada uno con su propia forma de conseguirlo:",
+  "Beast en la mitad de los cofres de los iglús. Fever en los cofres de los portales en ruinas del Nether. Greed en los cofres de las minas abandonadas de las badlands. Horizon al usar el pincel en las ruinas de los océanos fríos. Nihility al romper un generador de criaturas en el mundo normal. Origin de los sniffers que escarban en las taigas ancestrales.",
+  "Ram de un invocador que monta un devastador, o del devastador que lo lleva. Storm al pescar en aguas abiertas durante una tormenta eléctrica. Twilight como regalo matutino de un gato. Parasite de un endermite que mata un enderman común. Wraith del Wither, derrotado en un valle de almas.",
+  "Witness en un tercio de los cofres de las mansiones del bosque, y Myth entre los hallazgos raros de la grava sospechosa de las ruinas de senderos.",
+  "Cualquiera de ellos, aplicado una vez, cuenta aquí.",
+]
+
+[quest.collections.trims_every]
+title = "Hasta el último diseño"
+text = "Aplicar cada diseño de armadura del juego al menos una vez: los del juego base y los trece de More Armor Trims."
+loot_title = "Bolsa del herrero"
 
 [chapter.supply_runs]
 title = "Entregas de suministros"

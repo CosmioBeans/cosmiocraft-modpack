@@ -91,8 +91,8 @@ SHAPES = {"circle", "square", "rsquare", "diamond", "pentagon", "hexagon", "octa
 STAGE = re.compile(r"^[a-z0-9_.-]+$")   # stage names: a vanilla /tag takes letters, digits and _ . - +
 
 # Quest keys in chapter files, and what they become. Anything else is a typo and is reported.
-TASK_KEYS = {"item", "items", "count", "consume", "kill", "kills", "advancement", "structure", "biome", "dimension",
-             "check", "stat", "value", "has_stage", "team_stage"}
+TASK_KEYS = {"item", "items", "count", "consume", "kill", "kills", "kill_title", "advancement", "structure", "biome",
+             "dimension", "check", "stat", "value", "has_stage", "team_stage"}
 REWARD_KEYS = {"xp", "xp_levels", "give", "loot", "loot_title", "reward", "command", "stage"}
 OTHER_KEYS = {"key", "title", "subtitle", "text", "needs", "needs_any", "icon", "shape", "size", "optional",
               "repeat", "cooldown", "mods", "x", "y"}
@@ -295,7 +295,9 @@ class Book:
                     yield base + ("text",), f"quest.{qid}.quest_desc", q.text
                 checks = 0
                 for t, tid in zip(q.tasks, q.task_ids):
-                    if t.title:
+                    if t.title and t.kind == "kill":
+                        yield base + ("kill_title",), f"task.{hexid(tid)}.title", t.title
+                    elif t.title:
                         yield base + ("check", checks), f"task.{hexid(tid)}.title", t.title
                         checks += 1
                 numbers = {}
@@ -341,10 +343,11 @@ def is_number(value):
     return isinstance(value, (int, float)) and not isinstance(value, bool)
 
 
-def counted(value, where, problems, what):
-    """"ns:path" or "ns:path*N" -> (id, N). Tags (#...) aren't taken: FTB Quests wants one item or mob here."""
+def counted(value, where, problems, what, tags=False):
+    """"ns:path" or "ns:path*N" -> (id, N). Tags (#...) only where tags is true: FTB Quests wants one item here, and
+    a mob or a mob tag."""
     m = COUNTED.match(str(value))
-    if not m or m.group(1).startswith("#"):
+    if not m or (m.group(1).startswith("#") and not tags):
         problems.add(where, f"{what} {value!r} is not an id like mod:name (or mod:name*count)")
         return None
     return m.group(1), int(m.group(2) or 1)
@@ -487,10 +490,23 @@ def read_quest(chapter, data, problems):
         if c:
             q.tasks.append(Task("item", c[0], c[1], consume=consume))
     kills = positive_int(data.get("kills", 1), w, problems, "kills")
+    kill_title = data.get("kill_title")
+    if kill_title is not None and (not isinstance(kill_title, str) or not kill_title.strip()):
+        problems.add(w, "kill_title must be a text")
+        kill_title = None
+    tagged = False
     for raw in as_list(data.get("kill")):
-        c = counted(raw, w, problems, "mob")
+        c = counted(raw, w, problems, "mob", tags=True)
         if c:
-            q.tasks.append(Task("kill", c[0], c[1] if c[1] > 1 else kills))
+            # A mob tag counts every mob in it; FTB Quests would title the task with the tag's id, so it gets a
+            # title of its own (kill_title).
+            tag = c[0].startswith("#")
+            tagged = tagged or tag
+            q.tasks.append(Task("kill", c[0], c[1] if c[1] > 1 else kills, title=kill_title if tag else None))
+    if tagged and kill_title is None:
+        problems.add(w, "a kill of a mob tag (#...) needs kill_title, the task's name in the book")
+    elif kill_title is not None and not tagged:
+        problems.add(w, "kill_title names a kill of a mob tag (#...), and this quest has none")
     for kind in ("advancement", "structure", "biome", "dimension"):
         for raw in as_list(data.get(kind)):
             if not RID.match(str(raw)) or (raw.startswith("#") and kind not in ("structure", "biome")):
@@ -733,7 +749,7 @@ def check_english(book, problems, kept_checks):
 # --- Translations (pack/quests/lang/<code>.toml) --------------------------------------------------------------------
 
 CHAPTER_TEXTS = {"title", "subtitle"}
-QUEST_TEXTS = {"title", "subtitle", "text", "check", "loot_title", "command", "stage"}
+QUEST_TEXTS = {"title", "subtitle", "text", "check", "kill_title", "loot_title", "command", "stage"}
 NUMBERED = {"check", "command", "stage"}     # one text per check task, command reward or stage reward, in order
 
 
@@ -948,7 +964,11 @@ def task_nbt(t, tid):
         if t.consume:
             n["consume_items"] = True
     elif t.kind == "kill":
-        n["entity"] = t.value
+        if t.value.startswith("#"):
+            n["entity"] = "minecraft:zombie"    # FTB Quests' own default; a tag task matches by the tag alone
+            n["entityTypeTag"] = t.value[1:]
+        else:
+            n["entity"] = t.value
         n["value"] = L(t.count)
     elif t.kind == "advancement":
         n["advancement"] = t.value
@@ -1126,6 +1146,15 @@ has_stage = "works_open"
 team_stage = true
 loot = "minecraft:chests/simple_dungeon"
 loot_title = "Spoils"
+
+[[quest]]
+key = "hunt"
+title = "Hunt"
+needs = "after"
+repeat = true
+cooldown = "6h"
+kill = "#minecraft:raiders*10"
+kill_title = "Raiders of any kind"
 '''
 TEST_LANG = '''title = "Prueba"
 [group]
@@ -1140,6 +1169,8 @@ command = "Suma a las obras"
 stage = ["Abre las obras"]
 [quest.c.after]
 loot_title = "Botín"
+[quest.c.hunt]
+kill_title = "Asaltantes de cualquier tipo"
 '''
 # Each broken piece, and a part of the problem it must cause.
 TEST_BROKEN = [
@@ -1165,6 +1196,10 @@ TEST_BROKEN = [
     ("chapter", 'subtitle = "Sub"', 'subtitle = "Sub — more"', "an em dash"),
     ("chapter", 'check = ["First", "Second"]', 'check = ["First", "You next"]', "never addresses the reader"),
     ("chapter", 'loot_title = "Spoils"', 'loot_title = "Spoils!"', "an exclamation mark"),
+    ("chapter", 'kill_title = "Raiders of any kind"\n', "", "needs kill_title"),
+    ("chapter", 'kill = "#minecraft:raiders*10"', 'kill = "minecraft:pillager*10"', "this quest has none"),
+    ("chapter", 'kill_title = "Raiders of any kind"', 'kill_title = "Your raiders"', "never addresses the reader"),
+    ("lang", 'kill_title = "Asaltantes de cualquier tipo"', 'kill_title = ["A", "B"]', "must be a string"),
 ]
 
 
@@ -1194,7 +1229,7 @@ def self_test():
     expect(not problems, f"the test book has problems: {problems}")
     if problems:
         return failures
-    works, after = book.chapters[0].quests
+    works, after, hunt = book.chapters[0].quests
     nbt = [reward_nbt(r, rid) for r, rid in zip(works.rewards, works.reward_ids)]
     command = next(n for n in nbt if n["type"] == "command")
     expect(command["command"] == "/scoreboard players add {team_id} works 100%%", f"command written as {command}")
@@ -1206,13 +1241,16 @@ def self_test():
     task = next(task_nbt(t, tid) for t, tid in zip(after.tasks, after.task_ids) if t.kind == "gamestage")
     expect(task == {"id": task["id"], "type": "gamestage", "stage": "works_open", "team_stage": True},
            f"stage task written as {task}")
+    kill = task_nbt(hunt.tasks[0], hunt.task_ids[0])
+    expect(kill == {"id": kill["id"], "type": "kill", "entity": "minecraft:zombie", "entityTypeTag": "minecraft:raiders",
+                    "value": L(10)}, f"tag kill task written as {kill}")
     expect(Task("item", "minecraft:stone").signature() == "item:minecraft:stone:1" and
            Reward("xp", None, 50).signature() == "xp:None:50", "the ids of existing tasks and rewards changed")
     files = lang_files(book)
     expect(sorted(files) == sorted([FALLBACK_LOCALE] + LANGUAGES["es"]), f"lang files {sorted(files)}")
     en, es = files[FALLBACK_LOCALE], files["es_ar"]
     expect(all(files[loc] == es for loc in LANGUAGES["es"]), "the Spanish locales differ")
-    expect(len(en) == 12 and set(es) <= set(en), f"{len(en)} English texts (12 wanted), or Spanish has others")
+    expect(len(en) == 14 and set(es) <= set(en), f"{len(en)} English texts (14 wanted), or Spanish has others")
     qid, cid = hexid(works.id), hexid(book.chapters[0].id)
     expect(es.get(f"quest.{qid}.quest_desc") == ["Uno.", "Dos."], f"text: {es.get(f'quest.{qid}.quest_desc')}")
     expect(es.get(f"chapter.{cid}.title") == "Capítulo" and f"chapter.{cid}.chapter_subtitle" not in es,
@@ -1222,8 +1260,10 @@ def self_test():
     expect({"Suma a las obras", "Abre las obras", "Botín"} <= titles, f"reward titles {titles}")
     checks = [es.get(f"task.{hexid(tid)}.title") for tid in works.task_ids]
     expect(checks == ["Primero", "Segundo"], f"check titles {checks}")
+    hunt_title = es.get(f"task.{hexid(hunt.task_ids[0])}.title")
+    expect(hunt_title == "Asaltantes de cualquier tipo", f"tag kill title {hunt_title}")
     report = "\n".join(translation_report(book))
-    expect("es: 2 of 12 texts missing" in report, f"report: {report}")
+    expect("es: 3 of 14 texts missing" in report, f"report: {report}")
     for where, old, new, want in TEST_BROKEN:
         source = TEST_CHAPTER if where == "chapter" else TEST_LANG
         if old not in source:

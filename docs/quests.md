@@ -69,6 +69,7 @@ structure = "betterfortresses:fortress"
 | `items = ["mod:a*4", "mod:b"]` | Several items, each with its own count |
 | `consume = true` | Items are handed in (taken) with the Submit button, for repeatable supply runs |
 | `kill = "mod:mob"` or `"mod:mob*10"` | Kill a mob (`kills = 10` also works) |
+| `kill = "#mod:tag*10"` + `kill_title = "..."` | Kill mobs of any kind in an entity tag; `kill_title` names the task, since the game would show the tag's id |
 | `advancement = "mod:path"` | Earn an advancement (FTB Quests ticks it off for the whole party) |
 | `structure = "mod:id"` or `"#mod:tag"` | Stand inside a structure, or any structure in a tag |
 | `biome = "mod:id"` or `"#mod:tag"` | Stand in a biome |
@@ -77,7 +78,7 @@ structure = "betterfortresses:fortress"
 | `stat = "minecraft:fish_caught"` + `value = 10` | A statistic reaches a value (not for repeatable quests) |
 | `has_stage = "name"` (or a list) | The player has the stage; with `team_stage = true`, the party has it (FTB Teams' party stages) |
 
-Item and mob tags aren't accepted: name one item or mob.
+Item tags aren't accepted: name one item. A kill takes a mob tag only with `kill_title`.
 
 ### Rewards (each player in the party claims their own)
 

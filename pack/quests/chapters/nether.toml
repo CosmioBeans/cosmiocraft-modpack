@@ -225,3 +225,124 @@ optional = true
 text = "A full four-layer pyramid."
 advancement = "minecraft:nether/create_full_beacon"
 xp_levels = 10
+
+[[quest]]
+key = "piglin_manor"
+title = "Piglin manor"
+needs = "enter"
+text = "Bygone Nether builds piglin manors in crimson forests."
+advancement = "bygonenether:piglin_manor"
+give = "minecraft:gold_ingot*4"
+
+[[quest]]
+key = "piglin_prisoner"
+title = "Saving private swine"
+needs = "piglin_manor"
+optional = true
+text = "A piglin prisoner, set free by ringing a netherite bell near it."
+advancement = "bygonenether:rescue_piglin_prisoner"
+give = "minecraft:cooked_porkchop*8"
+
+[[quest]]
+key = "catacomb"
+title = "Catacomb"
+needs = "enter"
+text = "Bygone Nether's catacombs lie in soul sand valleys."
+advancement = "bygonenether:catacomb"
+give = "minecraft:soul_torch*16"
+
+[[quest]]
+key = "bunker"
+title = "Bunker down"
+needs = "enter"
+text = "A piglin bunker in the basalt deltas, with a forge, a storeroom and a treasury."
+advancement = "bygonenether:bunker"
+give = "minecraft:magma_cream*4"
+
+[[quest]]
+key = "bygone_citadel"
+title = "Warped citadel"
+needs = "enter"
+text = "A citadel of Bygone Nether in the warped forest."
+advancement = "bygonenether:citadel"
+give = "minecraft:ender_pearl*2"
+
+[[quest]]
+key = "portlet"
+title = "Any port in a firestorm"
+needs = "enter"
+text = "A portlet in the Nether wastes or a crimson forest, with a stable and a hold of cargo."
+advancement = "bygonenether:portlet"
+give = "minecraft:warped_fungus_on_a_stick"
+
+[[quest]]
+key = "wither_horse"
+title = "Dark horse"
+needs = "catacomb"
+optional = true
+text = "A ride on a wither skeleton horse."
+advancement = "bygonenether:ride_wither_skeleton_horse"
+give = "minecraft:saddle"
+
+[[quest]]
+key = "bygone_all"
+title = "Every corner of the Nether"
+needs = ["piglin_manor", "catacomb", "bunker", "bygone_citadel", "portlet"]
+optional = true
+text = "All five of Bygone Nether's structures, visited."
+advancement = "bygonenether:explore_structures"
+loot = "cosmiocraft:chests/quest_bag_rare"
+loot_title = "Nether explorer's bag"
+
+[[quest]]
+key = "mns_arena"
+title = "Arena"
+needs = "enter"
+text = "Moog's Nether Structures builds a small arena, a large arena and a dragon arena. Any one counts."
+advancement = "mns:arena"
+give = "minecraft:arrow*16"
+
+[[quest]]
+key = "dragon_hoard"
+title = "Hoard to please"
+needs = "mns_arena"
+text = "The hoard of the dragon arena, opened."
+advancement = "mns:dragon_hoard"
+loot = "cosmiocraft:chests/quest_bag_uncommon"
+loot_title = "A piece of the hoard"
+
+[[quest]]
+key = "hanging_spire"
+title = "Hang in there"
+needs = "enter"
+text = "A spire of Moog's Nether Structures that hangs from the roof of the Nether."
+advancement = "mns:hanging_spire"
+give = "minecraft:feather*8"
+
+[[quest]]
+key = "giant_bones"
+title = "Bone to be wild"
+needs = "enter"
+optional = true
+text = "The bones of a giant: a giant skull, a giant ribcage or a sandy skull."
+advancement = "mns:giant_bones"
+give = "minecraft:bone_block*4"
+
+[[quest]]
+key = "fungus_landmarks"
+title = "Fungus or a home"
+needs = "enter"
+optional = true
+text = "A crimson manor, a crimson library, a warped citadel or a warped tower of Moog's Nether Structures."
+advancement = "mns:fungus_landmarks"
+give = "minecraft:shroomlight*4"
+
+[[quest]]
+key = "nether_tour"
+title = "Hell of a tour"
+needs = ["dragon_hoard", "hanging_spire", "giant_bones", "fungus_landmarks"]
+optional = true
+text = "Seven sights of Moog's Nether Structures: an arena, the hanging spire, giant bones, a fungus landmark, the Nether tower, the copper tower and the train."
+advancement = "mns:nether_tour"
+loot = "cosmiocraft:chests/quest_bag_rare"
+loot_title = "Tour guide's bag"

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.6
+
+- More Armor Trims' Witness and Myth templates can be found. Witness comes from a block that Minecraft 1.21.1 doesn't
+  have, the creaking heart of the pale garden, and Myth had no source at all, so the advancement for using every trim
+  couldn't be completed. Witness is now in a third of woodland mansion chests, the dark forest's own structure, and Myth
+  among the rare finds of suspicious gravel in trail ruins.
+- Two mob tags for the quest book's monster hunts: `cosmiocraft:creepers` holds the creeper and Creeper Overhaul's
+  creepers, and `cosmiocraft:endermen` the enderman, Enderman Overhaul's endermen and Bygone Nether's warped enderman.
+  Enderman Overhaul takes the plain enderman out of most biomes, so a hunt that counted only it would hardly move.
+
 ## 0.2.5
 
 - Leaving a world no longer hangs on "Saving world". When a world closed right after fast travel over new land,

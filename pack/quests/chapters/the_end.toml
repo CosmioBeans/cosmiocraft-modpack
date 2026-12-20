@@ -160,3 +160,56 @@ optional = true
 text = "Four end crystals on the exit portal bring the dragon back. The Boss rematches chapter rewards it."
 advancement = "minecraft:end/respawn_dragon"
 give = "minecraft:golden_apple*2"
+
+[[quest]]
+key = "mega_ship"
+title = "Ship shape"
+needs = "gateway"
+text = "Moog's End Structures moors great ships in the outer End: plain ones, deepslate ones, royal ones, and one named the Bloody Mary. Any one counts."
+advancement = "mes:mega_ship"
+give = "minecraft:ender_pearl*4"
+
+[[quest]]
+key = "ship_treasure"
+title = "Loot and behold"
+needs = "mega_ship"
+text = "The treasure chest of a great ship, opened."
+advancement = "mes:ship_treasure"
+loot = "cosmiocraft:chests/quest_bag_uncommon"
+loot_title = "Deckhand's share"
+
+[[quest]]
+key = "crashed_ship"
+title = "Crash course"
+needs = "mega_ship"
+optional = true
+text = "A great ship that crashed."
+advancement = "mes:crashed_ship"
+give = "minecraft:phantom_membrane*2"
+
+[[quest]]
+key = "phantom_citadel"
+title = "Phantom citadel"
+needs = "gateway"
+text = "A citadel of Moog's End Structures, in the outer End."
+advancement = "mes:phantom_citadel"
+give = "minecraft:phantom_membrane*2"
+
+[[quest]]
+key = "enderskog"
+title = "Barking up the right tree"
+needs = "gateway"
+optional = true
+text = "The enderskog, a great tree of the outer End."
+advancement = "mes:enderskog"
+give = "minecraft:chorus_fruit*8"
+
+[[quest]]
+key = "end_landmarks"
+title = "End to end"
+needs = ["ship_treasure", "phantom_citadel", "enderskog"]
+optional = true
+text = "Seven landmarks of the outer End: the enderkeep courtyard, the phantom citadel, the mystical archway, a great ship, the enderskog, the starlight voyager and the mythic garden."
+advancement = "mes:all_landmarks"
+loot = "cosmiocraft:chests/quest_bag_rare"
+loot_title = "Voyager's bag"
