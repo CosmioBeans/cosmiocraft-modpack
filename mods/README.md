@@ -41,6 +41,9 @@ the server, since a refused player's game has none of its files.
 - titles and subtitles drawn smaller where they would run past the window's edges;
 - answers to the server while the window is stuck, as a shader pack built from its screen holds it, so the server
   doesn't drop the player ("Timed out");
+- a world that closes while land is still being generated, in a player's game or on the server: Minecraft can take the
+  same unfinished chunk in and out of its queue without end, and the closing never finishes. Such a chunk now waits for
+  the next tick, and the chunks are finished in between;
 - data for the pack's mods: advancements (among them a hidden one for Emotecraft emotes, through the trigger
   `cosmiocraft:emote_played`, and two parents that Dungeons and Taverns and When Dungeons Arise name but don't have),
   Northstar rocket fuel, Bountiful decrees, items hidden from recipe viewers and bastion loot. Each data file loads

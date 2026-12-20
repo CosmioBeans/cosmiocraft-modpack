@@ -5,6 +5,7 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "BrewinAndChewinStructuresMixin",
+    "ChunkMapUnloadMixin",
     "NetworkComponentNegotiatorMixin",
     "NetworkRegistryMixin",
     "NorthstarStructuresLogMixin",

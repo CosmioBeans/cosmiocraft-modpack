@@ -2,6 +2,9 @@
 
 ## 0.2.5
 
+- Leaving a world no longer hangs on "Saving world". When a world closed right after fast travel over new land,
+  Minecraft could wait forever for chunks it was still generating, and ending the game there lost what had changed in
+  the world since its last save. The same fix covers a server that stops while it generates land.
 - The worlds of other mods have their own skies again. ATMOSPHERICS drew its sky over them: the Moon had the
   Overworld's sky, without stars or the Earth, and the Aether and the Twilight Forest lost theirs. The Overworld's night
   sky shows Northstar's planets again, and the sky turns dark with stars while a rocket leaves.

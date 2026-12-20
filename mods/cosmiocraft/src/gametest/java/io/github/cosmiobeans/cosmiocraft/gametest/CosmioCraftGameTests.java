@@ -8,12 +8,17 @@ import io.github.cosmiobeans.cosmiocraft.pack.PackFingerprint;
 import io.github.cosmiobeans.cosmiocraft.pack.PackIdentity;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.util.List;
 import java.util.Optional;
+import java.util.Queue;
+import java.util.function.BooleanSupplier;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ChunkMap;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -116,6 +121,42 @@ public final class CosmioCraftGameTests {
         PackIdentity identity = CosmioCraft.identity();
         helper.assertTrue(identity.fingerprintKind() == PackFingerprint.Kind.CORE, "fingerprint " + identity.fingerprint());
         helper.assertTrue(identity.version().isEmpty(), "a pack version without release data");
+        helper.succeed();
+    }
+
+    /**
+     * An unfinished chunk that goes back into the queue of chunks to unload waits for the next tick, also when the tick
+     * has no time limit, as while a world closes (ChunkMapUnloadMixin). Without that, this tick would never end; the
+     * stand-in here gives up after 1000 rounds, so the test fails instead.
+     */
+    @GameTest(template = "empty")
+    public static void unfinishedChunkWaitsForTheNextTick(GameTestHelper helper) throws ReflectiveOperationException {
+        ChunkMap chunks = helper.getLevel().getChunkSource().chunkMap;
+        Field field = ChunkMap.class.getDeclaredField("unloadQueue");
+        field.setAccessible(true);
+        @SuppressWarnings("unchecked")
+        Queue<Runnable> queue = (Queue<Runnable>) field.get(chunks);
+        Method tick = ChunkMap.class.getDeclaredMethod("tick", BooleanSupplier.class);
+        tick.setAccessible(true);
+        int[] rounds = {0};
+        Runnable unfinished = new Runnable() {
+            @Override
+            public void run() {
+                if (++rounds[0] < 1000) {
+                    queue.add(this);
+                }
+            }
+        };
+        queue.add(unfinished);
+        try {
+            BooleanSupplier noLimit = () -> true;
+            tick.invoke(chunks, noLimit);
+            helper.assertTrue(rounds[0] == 1, "an unfinished chunk was taken " + rounds[0] + " times in one tick");
+            tick.invoke(chunks, noLimit);
+            helper.assertTrue(rounds[0] == 2, "an unfinished chunk was not taken up in the next tick");
+        } finally {
+            queue.remove(unfinished);
+        }
         helper.succeed();
     }
 }
