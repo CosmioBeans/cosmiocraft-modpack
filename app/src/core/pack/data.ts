@@ -234,12 +234,14 @@ export interface PackSetting {
 
 /**
  * One entry of settings.json's "client_other" or "server_other": a setting in a mod's JSON file (one value, found by
- * the member names leading to it) or plain file ("key<separator>value" lines). Entries of a format this app doesn't
- * know are left out when it reads the file, so a later pack can add formats.
+ * the member names leading to it) or plain file ("key<separator>value" lines), or, in "client_other", a built-in
+ * resource pack turned "on" or "off" in options.txt. Entries of a format this app doesn't know are left out when it
+ * reads the file, so a later pack can add formats.
  */
 export type PackOtherSetting =
   | { format: 'json'; file: string; path: string[]; value: string; why: string }
-  | { format: 'lines'; file: string; key: string; separator: string; value: string; why: string };
+  | { format: 'lines'; file: string; key: string; separator: string; value: string; why: string }
+  | { format: 'resource_pack'; file: string; pack: string; value: 'on' | 'off'; why: string };
 
 /**
  * One entry of settings.json's "client_low": a setting in any of those files that only the Low graphics level uses.
@@ -606,7 +608,23 @@ function readOtherSetting(item: JsonObject, file: string, where: string): PackOt
       throw bad(file, `${where} can't be written as one line`);
     return { format: 'lines', file: target, key, separator, value, why };
   }
+  if (item.format === 'resource_pack') {
+    const pack = text(item, 'pack', file, where);
+    if (target !== 'options.txt') {
+      throw bad(file, `${where} names a file the app won't touch: ${target}`);
+    }
+    if (!isResourcePackId(pack))
+      throw bad(file, `${where} names a resource pack the app won't touch`);
+    if (value !== 'on' && value !== 'off')
+      throw bad(file, `${where} has a value other than on or off`);
+    return { format: 'resource_pack', file: target, pack, value, why };
+  }
   return null;
+}
+
+/** A built-in resource pack's id as options.txt lists it; the player's own packs ("file/...") stay theirs. */
+function isResourcePackId(id: string): boolean {
+  return /^[^\s"\\]+$/.test(id) && !id.startsWith('file/');
 }
 
 /** "client_low": TOML settings have no format, the others have theirs. */
@@ -620,6 +638,8 @@ function readLowSettingList(value: unknown, file: string): PackLowSetting[] {
       one.format === undefined
         ? readTomlSetting(one, file, where)
         : readOtherSetting(one, file, where);
+    if (item.format === 'resource_pack')
+      throw bad(file, `${where} is a resource pack, which no level changes`);
     const setting = read(item);
     // The normal value is written the same way, so it has to pass the same checks.
     const normal = read({ ...item, value: item.normal });

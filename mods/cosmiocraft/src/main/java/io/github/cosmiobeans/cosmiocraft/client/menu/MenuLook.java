@@ -1,0 +1,82 @@
+package io.github.cosmiobeans.cosmiocraft.client.menu;
+
+import com.mojang.blaze3d.platform.Window;
+import com.mojang.blaze3d.systems.RenderSystem;
+import io.github.cosmiobeans.cosmiocraft.CosmioCraft;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.resources.ResourceLocation;
+
+/**
+ * The colors and pictures the pack's menus share, and the band across the bottom of the main menu and the pause menu.
+ * Measures are in the menus' own units ({@link MenuSpace}).
+ */
+final class MenuLook {
+    static final int GROUND = 0xFF171614;
+    static final int SIDE = 0xFF1D1B18;
+    static final int FIELD = 0xFF121110;
+    static final int LINE = 0xFF33302A;
+    static final int STRONG = 0xFF45413A;
+    static final int TEXT = 0xFFEEE8DC;
+    static final int TEXT_SOFT = 0xFFB9B2A3;
+    static final int TEXT_DIM = 0xFF948D7F;
+    static final int ACCENT = 0xFF3FCB7E;
+    static final int ACCENT_HOVER = 0xFF55D68E;
+    static final int ACCENT_EDGE = 0xFF24834F;
+    static final int INK = 0xFF0C1A11;
+    static final int CELL_HOVER = 0xFF35312B;
+
+    /** The cube and the name, 673 by 88 pixels, drawn 168 by 22 units. */
+    static final ResourceLocation BRAND = texture("brand.png");
+    static final int BRAND_WIDTH = 168;
+    static final int BRAND_HEIGHT = 22;
+    /** The cube alone, 88 by 88 pixels. */
+    static final ResourceLocation CUBE = texture("cube.png");
+    /** The Moon base, 3840 by 1080 pixels. */
+    static final ResourceLocation MOON = texture("moon.png");
+    private static final int MOON_WIDTH = 3840;
+    private static final int MOON_HEIGHT = 1080;
+
+    /** Height of the band, its top line included. */
+    static final int BAND = 56;
+    /** Top of a button in the band, from the bottom of the window. */
+    static final int ROW_TOP = 39;
+    static final int ROW_HEIGHT = 22;
+
+    private MenuLook() {
+    }
+
+    private static ResourceLocation texture(String name) {
+        return ResourceLocation.fromNamespaceAndPath(CosmioCraft.MOD_ID, "textures/menu/" + name);
+    }
+
+    /** The band across the bottom, {@code width} by {@code height} units being the whole window. */
+    static void band(GuiGraphics graphics, int width, int height) {
+        graphics.fill(0, height - BAND, width, height - BAND + 1, LINE);
+        graphics.fill(0, height - BAND + 1, width, height, SIDE);
+    }
+
+    /** A picture with transparent parts, {@code pixelsWide} by {@code pixelsHigh}, drawn {@code width} by {@code height}. */
+    static void picture(GuiGraphics graphics, ResourceLocation picture, int x, int y, int width, int height, int pixelsWide,
+            int pixelsHigh) {
+        RenderSystem.enableBlend();
+        graphics.blit(picture, x, y, width, height, 0, 0, pixelsWide, pixelsHigh, pixelsWide, pixelsHigh);
+        RenderSystem.disableBlend();
+    }
+
+    /** The Moon base, filling the window and cut evenly at the sides or at the top and bottom. */
+    static void moon(GuiGraphics graphics) {
+        Window window = Minecraft.getInstance().getWindow();
+        int width = window.getWidth();
+        int height = window.getHeight();
+        double scale = Math.max((double) width / MOON_WIDTH, (double) height / MOON_HEIGHT);
+        int drawnWidth = (int) Math.ceil(MOON_WIDTH * scale);
+        int drawnHeight = (int) Math.ceil(MOON_HEIGHT * scale);
+        float pixel = (float) (1 / window.getGuiScale());
+        graphics.pose().pushPose();
+        graphics.pose().scale(pixel, pixel, 1);
+        graphics.blit(MOON, (width - drawnWidth) / 2, (height - drawnHeight) / 2, drawnWidth, drawnHeight, 0, 0,
+                MOON_WIDTH, MOON_HEIGHT, MOON_WIDTH, MOON_HEIGHT);
+        graphics.pose().popPose();
+    }
+}

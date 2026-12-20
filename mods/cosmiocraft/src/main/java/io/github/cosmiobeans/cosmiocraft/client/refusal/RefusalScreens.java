@@ -3,7 +3,6 @@ package io.github.cosmiobeans.cosmiocraft.client.refusal;
 import com.mojang.logging.LogUtils;
 import io.github.cosmiobeans.cosmiocraft.CosmioCraft;
 import io.github.cosmiobeans.cosmiocraft.client.session.SessionRecorder;
-import io.github.cosmiobeans.cosmiocraft.client.title.TitleServerLine;
 import io.github.cosmiobeans.cosmiocraft.refusal.RefusalFacts;
 import java.lang.reflect.Field;
 import java.util.Collections;
@@ -59,8 +58,7 @@ public final class RefusalScreens {
             Optional<Screen> parent = field(mismatch, ModMismatchDisconnectedScreen.class, "parent", Screen.class);
             RefusalFacts facts = RefusalFacts.read(failures);
             Optional<String> serverVersion = facts.serverVersion()
-                    .or(() -> parent.flatMap(RefusalScreens::versionInScreen))
-                    .or(RefusalScreens::versionFromLastPing);
+                    .or(() -> parent.flatMap(RefusalScreens::versionInScreen));
             Screen back = parent.flatMap(RefusalScreens::backOf).orElseGet(RefusalScreens::serverList);
             event.setNewScreen(new RefusalScreen(mismatch, back, serverVersion, CosmioCraft.identity().version(), facts.packDiffers()));
             LOGGER.info("CosmioCraft: refused join; server pack {}, this game {}, fingerprints {} and {}",
@@ -83,11 +81,6 @@ public final class RefusalScreens {
     /** The CosmioCraft version a disconnect screen's text names, as the CosmioCraft server tools write it. */
     private static Optional<String> versionInScreen(Screen screen) {
         return screen instanceof DisconnectedScreen ? RefusalFacts.versionInText(screen.getNarrationMessage().getString()) : Optional.empty();
-    }
-
-    private static Optional<String> versionFromLastPing() {
-        SessionRecorder recorder = SessionRecorder.get();
-        return recorder == null ? Optional.empty() : TitleServerLine.lastKnownPack(recorder.lastServerAddress());
     }
 
     /** Where a disconnect screen's own button goes: the screen the join started from. */

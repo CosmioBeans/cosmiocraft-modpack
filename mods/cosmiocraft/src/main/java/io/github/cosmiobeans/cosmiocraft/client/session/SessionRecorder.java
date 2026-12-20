@@ -104,8 +104,6 @@ public final class SessionRecorder {
     private double lastServerTickMs = -1;
     private Optional<String> pendingServerPack = Optional.empty();
     private int serverVoicePort = -1;
-    private String lastServerAddress;
-    private String pendingAddress;
     private String dimension;
     private long dimensionSinceNanos;
     private volatile boolean liveActive;
@@ -195,19 +193,6 @@ public final class SessionRecorder {
     /** A join started and the world doesn't show yet. */
     public boolean isJoining() {
         return "joining".equals(phase);
-    }
-
-    /**
-     * The address of the server the game last joined, or tried to join from the title screen's server line; null when
-     * unknown. A join from the server list is known only once it reaches the world.
-     */
-    public String lastServerAddress() {
-        return lastServerAddress;
-    }
-
-    /** The title screen's server line starts a join to {@code address}. */
-    public void joiningAddress(String address) {
-        pendingAddress = address;
     }
 
     // ---------------------------------------------------------------- frames
@@ -331,8 +316,6 @@ public final class SessionRecorder {
     private void startJoin(String place) {
         joinStartNanos = System.nanoTime();
         joinStartTime = ZonedDateTime.now();
-        lastServerAddress = pendingAddress;
-        pendingAddress = null;
         pendingServerPack = Optional.empty();
         serverVoicePort = -1;
         setPhase("joining", place);
@@ -342,9 +325,6 @@ public final class SessionRecorder {
         ServerData server = minecraft.getCurrentServer();
         boolean local = minecraft.isLocalServer();
         String name = local ? "singleplayer" : server != null ? server.name : "server";
-        if (!local && server != null) {
-            lastServerAddress = server.ip;
-        }
         if (joinStartTime == null) {
             joinStartNanos = System.nanoTime();
             joinStartTime = ZonedDateTime.now();

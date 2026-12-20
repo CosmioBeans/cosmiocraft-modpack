@@ -447,7 +447,7 @@
       "requires": [],
       "license": "MIT",
       "page": "https://github.com/CosmioBeans/cosmiocraft-modpack",
-      "notes": "The pack's own mod (MIT), released as a pre-release in the pack's repository (tag cosmiocraft-<version>, never latest). Mission log and quest task advancements, loading screen tips, the title screen's server line, refused join reasons, session files and a fixed performance test for the app, answers to the server while the window is stuck (a shader pack being built), keys that write text kept out while text is written (Simple Voice Chat, TrashSlot, Sophisticated Backpacks, the Aether, Quark, Supplementaries), titles that fit the window, and fixes for Northstar Structures' repeated log lines, Distant Horizons' fog, Northstar's Mars worm nests, Brewin' and Chewin's data fixer, Veinminer's update check, My Nether's Delight's loot, Iron Furnaces in JEI and the items shown on Sophisticated Storage's barrels, each planet's own sky with ATMOSPHERICS and the six shader packs, and a world that never finished closing while land was still being generated.",
+      "notes": "The pack's own mod (MIT), released as a pre-release in the pack's repository (tag cosmiocraft-<version>, never latest). Mission log and quest task advancements, the pack's main menu, pause menu and loading screen, loading screen tips, refused join reasons, session files and a fixed performance test for the app, answers to the server while the window is stuck (a shader pack being built), keys that write text kept out while text is written (Simple Voice Chat, TrashSlot, Sophisticated Backpacks, the Aether, Quark, Supplementaries), titles that fit the window, and fixes for Northstar Structures' repeated log lines, Distant Horizons' fog, Northstar's Mars worm nests, Brewin' and Chewin's data fixer, Veinminer's update check, My Nether's Delight's loot, Iron Furnaces in JEI and the items shown on Sophisticated Storage's barrels, each planet's own sky with ATMOSPHERICS and the six shader packs, and a world that never finished closing while land was still being generated.",
       "about": "The pack's own additions: the mission log of space milestones, loading screen tips, the server's status on the title screen, and fixes for other mods.",
       "about_es": "Lo propio del pack: la bitácora de misión con los hitos del espacio, consejos en las pantallas de carga, el estado del servidor en la pantalla de título y arreglos para otros mods."
     },
@@ -3533,7 +3533,7 @@
       "requires": [],
       "license": "MPL-2.0",
       "page": "https://modrinth.com/mod/puzzles-lib",
-      "notes": "Library required by Pick Up Notifier (players only) and Open Together (both sides; 21.1.48 or later).",
+      "notes": "Library required by Pick Up Notifier and Mindful Darkness (players only), and by Open Together (21.1.48 or later), Illager Invasion and Mutant Monsters (both sides).",
       "library": true
     },
     {
@@ -4285,6 +4285,29 @@
       "license": "MIT",
       "page": "https://modrinth.com/mod/structure-layout-optimizer",
       "notes": "Faster structure generation (jigsaw layouts), server only."
+    },
+    {
+      "name": "Mindful Darkness",
+      "slug": "mindful-darkness",
+      "source": "modrinth",
+      "project_id": "pzCY6C3e",
+      "version_id": "sGVDl8zH",
+      "version": "v21.1.0-1.21.1-NeoForge",
+      "version_type": "release",
+      "filename": "MindfulDarkness-v21.1.0-1.21.1-NeoForge.jar",
+      "url": "https://cdn.modrinth.com/data/pzCY6C3e/versions/sGVDl8zH/MindfulDarkness-v21.1.0-1.21.1-NeoForge.jar",
+      "sha512": "619b5edd1e23fe772ecc467714333a61a37786e25218701ce2512a31e8b41f879ff37e4af1a6ff2109700351f8c540b169aaac56447b983f1cb9d33ae0122f96",
+      "size": 98913,
+      "side": "client",
+      "status": "included",
+      "requires": [
+        "puzzles-lib"
+      ],
+      "license": "MPL-2.0",
+      "page": "https://modrinth.com/mod/mindful-darkness",
+      "notes": "Dark inventories, containers and mod windows to match the pack's menus, drawn from the light gray ones as they load. Client only. Its own switch on the screens is off, and the pack's dark buttons and sliders are left as they are.",
+      "about": "Gives inventories, containers and mod windows a dark look in place of the light gray one.",
+      "about_es": "Les da a los inventarios, los contenedores y las ventanas de los mods un aspecto oscuro en lugar del gris claro."
     }
   ]
 }

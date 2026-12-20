@@ -388,6 +388,17 @@ class OtherSettings(unittest.TestCase):
                     other("lines", value="a\nb")):
             self.assertTrue(self.problems(bad), bad)
 
+    def test_resource_pack_rules(self):
+        pack = {"format": "resource_pack", "file": "options.txt", "value": "on", "why": "Bean models on ropes.",
+                "pack": "mod/culturaldelights:resourcepacks/supplementaries"}
+        self.assertEqual(self.problems(pack, dict(pack, pack="mod/atmospherics:a", value="off")), [])
+        for bad in (dict(pack, file="config/options.txt"), dict(pack, value="true"), dict(pack, pack="file/Music.zip"),
+                    dict(pack, pack="two words"), dict(pack, pack='a"b'), dict(pack, pack=""), dict(pack, why=" ")):
+            self.assertTrue(self.problems(bad), bad)
+        self.assertTrue(any("listed twice" in p for p in self.problems(pack, dict(pack, value="off"))))
+        self.assertTrue(self.problems(pack, side="server_other"))
+        self.assertTrue(self.problems(dict(pack, normal="off"), side="client_low"))
+
     def test_low_graphics_settings(self):
         toml = {"file": "config/a.toml", "section": "fireflies", "key": "enabled", "value": "false", "normal": "true",
                 "why": "Fewer particles."}

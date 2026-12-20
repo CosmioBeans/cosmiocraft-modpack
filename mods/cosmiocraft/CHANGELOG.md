@@ -2,6 +2,13 @@
 
 ## 0.2.6
 
+- The pack's own main menu, pause menu and loading screen. The main menu shows the Moon base behind a dark band with the
+  pack's name, Singleplayer, Multiplayer, Mods, Options and Quit Game, and the pack and game versions above it. The
+  pause menu has the same band over the blurred world, with Back to Game in green. Buttons that other mods add to these
+  two menus are left out. Both keep their proportions at any window size and GUI scale.
+- The game's buttons and sliders are dark in every menu, and the panorama behind the other menus is the Moon.
+- The title screen's server line and its Join button are gone, with the reading of the server tools' object in a
+  server's status answer that only the line used. The multiplayer list and the app's Home show the server.
 - More Armor Trims' Witness and Myth templates can be found. Witness comes from a block that Minecraft 1.21.1 doesn't
   have, the creaking heart of the pale garden, and Myth had no source at all, so the advancement for using every trim
   couldn't be completed. Witness is now in a third of woodland mansion chests, the dark forest's own structure, and Myth

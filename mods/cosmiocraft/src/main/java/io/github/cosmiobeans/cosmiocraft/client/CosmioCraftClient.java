@@ -4,9 +4,9 @@ import com.mojang.logging.LogUtils;
 import io.github.cosmiobeans.cosmiocraft.CosmioCraft;
 import io.github.cosmiobeans.cosmiocraft.client.keys.Typing;
 import io.github.cosmiobeans.cosmiocraft.client.keys.VoiceKeys;
+import io.github.cosmiobeans.cosmiocraft.client.menu.Menus;
 import io.github.cosmiobeans.cosmiocraft.client.refusal.RefusalScreens;
 import io.github.cosmiobeans.cosmiocraft.client.session.SessionRecorder;
-import io.github.cosmiobeans.cosmiocraft.client.title.TitleServerLine;
 import io.github.cosmiobeans.cosmiocraft.crash.CrashSection;
 import io.github.cosmiobeans.cosmiocraft.integration.Extras;
 import io.github.cosmiobeans.cosmiocraft.network.ClientReceiver;
@@ -46,7 +46,7 @@ public final class CosmioCraftClient {
             }
         });
         RefusalScreens.register();
-        TitleServerLine.register();
+        Menus.register();
         VoiceChatHint.register();
         Typing.register();
         VoiceKeys.register();

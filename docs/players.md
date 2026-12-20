@@ -188,8 +188,7 @@ keys. The app copies every file it changes in the game folder to its `backups` f
 - **Home's server panel** shows the server's status, and whether Simple Voice Chat connected in the last game. A
   voice chat "No answer from the server" usually means the server's UDP voice port is closed, which only the server
   operator can open.
-- **The title screen** shows the status of the server-list entry named `CosmioCraft`, with a **Join** button. A join
-  refused because the packs differ shows both versions and the fix; **Details** lists the mods.
+- **A join refused** because the packs differ shows both versions and the fix; **Details** lists the mods.
 
 ## When something goes wrong
 

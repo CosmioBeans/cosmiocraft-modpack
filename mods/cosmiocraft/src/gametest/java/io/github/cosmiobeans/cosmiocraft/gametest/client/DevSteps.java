@@ -89,7 +89,7 @@ import org.slf4j.Logger;
  * world 25                             waits until a world shows, then 25 s
  * screen RefusalScreen 2               waits for a screen of that class name, then 2 s
  * wait 3                               waits 3 s
- * press cosmiocraft.title.join         presses the button whose text has that translation key
+ * press menu.singleplayer             presses the button whose text has that translation key
  * focus                                asks for the window to have the focus
  * focused                              from here on, the game takes its window to have the focus, so frames are
  *                                      counted and the fixed test runs behind other windows

@@ -13,7 +13,6 @@
     "VeinminerUpdatesMixin"
   ],
   "client": [
-    "ClientboundStatusResponsePacketMixin",
     "CommonHooksMixin"
   ],
   "injectors": {

@@ -28,7 +28,10 @@ the server, since a refused player's game has none of its files.
 - language files for the pack's own content;
 - the `cosmiocraft:pack` network channel, whose version is the fingerprint of the mods both sides need, and a screen
   that explains a refused join;
-- texts on the title and loading screens, and session files with real frame times for the app
+- the pack's main menu, pause menu and loading screen, drawn by the mod in place of the game's: the Moon base behind a
+  band with the pack's name and the buttons, the turning Moon behind the other menus, dark buttons and sliders
+  everywhere ([The menus](#the-menus));
+- tips on the screens that load a world, and session files with real frame times for the app
   ([cosmiocraft/docs/session-files.md](cosmiocraft/docs/session-files.md));
 - fixes for Distant Horizons' fog, Northstar's Mars worm nests, Northstar Structures' repeated log lines, Brewin' and
   Chewin's data fixer in structures, Veinminer's update check and the items shown on Sophisticated Storage's barrels,
@@ -92,6 +95,25 @@ A change whose pattern isn't in the pack does nothing, and where the changed pro
 used. A shader pack added to the pack or updated is checked on the Moon, on Mars and in Noctilume, by day and by night
 (`fill-pack-client.py --extras iris` and the steps `shaders` and `screenshot` under
 [With the pack's mods](#with-the-packs-mods)).
+
+## The menus
+
+The main menu and the pause menu are the game's own screens with the mod's parts (`client/menu`), so mods that look
+for those screens still find them. The main menu shows the Moon base behind a band with the pack's name and Singleplayer,
+Multiplayer, Mods, Options and Quit Game, the pack and game versions above the band on the left and the copyright line
+on the right. The pause menu shows the world blurred behind the same band with the cube, Back to Game in green, and
+Advancements, Statistics, Options, Mods, Open to LAN (in a world of one's own) and Save and Quit to Title or Disconnect.
+Buttons other mods add to these two screens are taken away, and a title screen another mod picks (Cumulus, with the
+Aether's menu) gives way to the pack's. The demo and the pause without a menu (F3 and Esc) keep the game's screens.
+
+Both menus measure in units of their own: the window's height holds 360, each a whole number of pixels, whatever GUI
+scale the player chose, and a unit gets smaller when the row wouldn't fit across the window. The loading screen, shown
+while the game loads its mods and whenever it reloads its resources, has the pack's name, a green bar and a line with
+the progress on the same dark ground, in the same units; the line shows once the game's font has loaded. The early
+window before it is NeoForge's.
+
+The pictures are in `assets/cosmiocraft/textures/menu`. The game's buttons, sliders and title panorama (the turning
+Moon behind every other menu) are replaced in `assets/minecraft/textures/gui`, below the player's resource packs.
 
 ## Requirements
 

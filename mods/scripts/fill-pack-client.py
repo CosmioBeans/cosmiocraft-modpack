@@ -14,7 +14,7 @@ gradlew -Pbinary_minecraft=true :cosmiocraft:runClientPack.
   isn't in the set any more goes.
 - options.txt: the pack's key layout (key_<name>:<key>[:<MODIFIER>]) and options version; other lines stay.
 - config/: the client values of pack/settings.json, written into their TOML, JSON and plain files (made when
-  missing). A JSON file is written again with two spaces per level, so its spacing can change; its values don't.
+  missing), and its resource packs turned on or off in options.txt, below the player's own ("file/..."). A JSON file is written again with two spaces per level, so its spacing can change; its values don't.
   --low adds the mod settings of the Low graphics level; without it they go back to the mods' own defaults. The video
   settings in options.txt stay.
 - cosmiocraft-dev-steps.txt: a copy of --steps, which DevSteps plays; removed when --steps is not given.
@@ -200,6 +200,24 @@ def set_line(path, key, separator, value):
         f.write("\n".join(lines) + "\n")
 
 
+def set_resource_pack(path, pack, on):
+    """As in the app: a pack turned on goes below the first of the player's own ("file/..."), else at the end."""
+    lines = open(path, encoding="utf-8").read().splitlines() if os.path.isfile(path) else []
+    at = next((i for i in range(len(lines) - 1, -1, -1) if lines[i].startswith("resourcePacks:")), None)
+    packs = json.loads(lines[at].split(":", 1)[1]) if at is not None else []
+    packs = [p for p in packs if p != pack]
+    if on:
+        own = next((i for i, p in enumerate(packs) if p.startswith("file/")), len(packs))
+        packs.insert(own, pack)
+    line = "resourcePacks:" + json.dumps(packs, separators=(",", ":"), ensure_ascii=False)
+    if at is None:
+        lines.append(line)
+    else:
+        lines[at] = line
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write("\n".join(lines) + "\n")
+
+
 def write_settings(settings, at_low):
     other = settings.get("client_other", [])
     low = settings.get("client_low", [])
@@ -212,7 +230,9 @@ def write_settings(settings, at_low):
             if not at_low:
                 s = dict(s, value=s["normal"])
         os.makedirs(os.path.dirname(path), exist_ok=True)
-        if s.get("format") == "json":
+        if s.get("format") == "resource_pack":
+            set_resource_pack(path, s["pack"], s["value"] == "on")
+        elif s.get("format") == "json":
             set_json(path, s["path"], s["value"])
         elif s.get("format") == "lines":
             set_line(path, s["key"], s["separator"], s["value"])

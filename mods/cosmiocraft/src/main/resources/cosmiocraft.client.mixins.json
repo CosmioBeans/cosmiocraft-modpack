@@ -17,6 +17,8 @@
     "KeepAliveMixin",
     "LevelRendererSkyMixin",
     "LevelWeatherMixin",
+    "LoadingOverlayMixin",
+    "NeoForgeLoadingOverlayMixin",
     "NorthstarSunMixin",
     "PushToTalkMixin",
     "QuarkInventoryKeysMixin",

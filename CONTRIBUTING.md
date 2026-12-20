@@ -120,6 +120,10 @@ release read them, older ones never see them. Each has a `format`, `file`, `valu
 - `lines`: one `key` in a plain `key: value` or `key=value` file (`.txt`, `.properties`, `.cfg`, `.ini`), with the
   `separator` written when the line is added (`": "`, `"="`, `" = "`). The key's last line changes, keeping its
   indent and separator.
+- `resource_pack` (`client_other` only, app 0.7.8 and later): one built-in resource pack, by its id in `options.txt`
+  (`"pack": "mod/culturaldelights:resourcepacks/supplementaries"`), turned `on` or `off`; `file` is `options.txt`. A
+  pack turned on goes below the player's own packs (`file/...`), which are never touched, and above the rest. The
+  player turning it the other way counts as a value they changed.
 
 `client_low` holds settings of both kinds that only the Low graphics level uses (app 0.7.3 and later; older ones never
 see it). An entry without a `format` is a TOML one. `value` is what Low sets, and `normal`, the mod's own default, comes

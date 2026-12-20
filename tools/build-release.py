@@ -74,7 +74,11 @@ TYPE_RULES = {
 SETTING_FIELDS = ("file", "section", "key", "value", "why")
 # settings.json's "client_other" and "server_other": settings in JSON files (one value, found by the member names
 # leading to it) and in plain "key<separator>value" files, which the app and the server updaters edit the same way.
-OTHER_FORMATS = ("json", "lines")
+# "client_other" also turns built-in resource packs on or off in options.txt, one pack each ("resource_pack").
+OTHER_FORMATS = ("json", "lines", "resource_pack")
+# A resource pack's id as options.txt lists it, such as "mod/culturaldelights:resourcepacks/supplementaries". The
+# player's own packs ("file/...") stay theirs.
+RESOURCE_PACK_ID = re.compile(r'(?!file/)[^\s"\\]+')
 LINES_FILE = re.compile(r".+\.(?:txt|properties|cfg|ini)", re.IGNORECASE)
 LINES_KEY = re.compile(r"[^\s:=#!][^\s:=]*")
 LINES_SEPARATOR = re.compile(r" *[:=] *")
@@ -408,6 +412,8 @@ def low_settings_problems(settings):
         return ['settings.json: "client_low" must be a list of objects']
     problems = []
     toml, other = [s for s in entries if "format" not in s], [s for s in entries if "format" in s]
+    problems += [f"settings.json: client_low: {s.get('pack')}: resource packs don't change with the graphics level"
+                 for s in other if s.get("format") == "resource_pack"]
     # The normal value is written the same way, so it goes through the same checks.
     for values in (entries, [dict(s, value=s.get("normal")) for s in entries]):
         problems += settings_problems({"client": settings.get("client", []) + [s for s in values if "format" not in s],
@@ -420,7 +426,8 @@ def low_settings_problems(settings):
 
 def other_settings_problems(side, entries):
     """settings.json's "client_other" or "server_other": each entry a JSON setting (format json: file, path, value,
-    why) or a plain-file one (format lines: file, key, separator, value, why)."""
+    why), a plain-file one (format lines: file, key, separator, value, why) or, in "client_other", a built-in resource
+    pack turned on or off (format resource_pack: file options.txt, pack, value on or off, why)."""
     if not isinstance(entries, list):
         return [f"settings.json: \"{side}\" must be a list"]
     problems, seen = [], set()
@@ -430,12 +437,16 @@ def other_settings_problems(side, entries):
             problems.append(f"settings.json: {side}: every entry must be an object")
             continue
         kind = s.get("format")
-        target = s.get("path") if kind == "json" else s.get("key")
+        target = s.get("path") if kind == "json" else s.get("pack") if kind == "resource_pack" else s.get("key")
         where = f"settings.json: {side}: {s.get('file')} {target}"
         if kind not in OTHER_FORMATS:
             problems.append(f"{where}: format must be one of {', '.join(OTHER_FORMATS)}")
             continue
-        fields = ("file", "value", "why") + (("key", "separator") if kind == "lines" else ())
+        if kind == "resource_pack" and side != "client_other":
+            problems.append(f"{where}: resource packs are turned on or off in players' games only (client_other)")
+            continue
+        fields = ("file", "value", "why") + (("key", "separator") if kind == "lines" else
+                                             ("pack",) if kind == "resource_pack" else ())
         bad = [f for f in fields if not isinstance(s.get(f), str)]
         if bad:
             problems.append(f"{where}: {', '.join(bad)} must be text (a JSON string)")
@@ -461,6 +472,15 @@ def other_settings_problems(side, entries):
             except ValueError:
                 problems.append(f"{where}: value {s['value']!r} isn't JSON (text needs its own quotes: \"\\\"on\\\"\")")
             key = (s["file"], tuple(path))
+        elif kind == "resource_pack":
+            if s["file"] != "options.txt":
+                problems.append(f"{where}: a resource_pack setting's file is options.txt")
+            if not RESOURCE_PACK_ID.fullmatch(s["pack"]):
+                problems.append(f"{where}: pack must be a built-in pack's id as options.txt lists it, without spaces, "
+                                f"\" or \\, and not one of the player's own (file/...)")
+            if s["value"] not in ("on", "off"):
+                problems.append(f"{where}: value must be on or off")
+            key = (s["file"], "resourcePacks", s["pack"])
         else:
             if not LINES_FILE.fullmatch(s["file"]):
                 problems.append(f"{where}: a lines setting's file ends in .txt, .properties, .cfg or .ini")

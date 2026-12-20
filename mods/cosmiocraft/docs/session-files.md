@@ -260,13 +260,3 @@ CosmioCraft: pack 1.2.1 (the app's record), 1.2.1 (release); fingerprint r1-3f9c
 
 It compares the mods folder with the app's record (`"installed"`, `"extras"` of `cosmiocraft-installer.json`) by file
 name, and with the sizes in the release data copy when there is one. Lists are cut after 12 names.
-
-## Server status
-
-The title screen pings the server-list entry named `CosmioCraft` with the game's own pinger, as the server list does,
-when the title screen opens (at most every 30 s). It shows one line, for example `CosmioCraft server: online, 3
-playing: Ana, Beto, Caro`, with a Join button. When the status answer has the CosmioCraft server tools' object
-`"cosmiocraft": {"v": 1, "pack": "1.2.2", "restartAt": <seconds since 1970 or null>, "maintenance": false}`, a
-second line shows the server's pack version, maintenance, and a planned restart in the player's local time.
-`restartAt` may also be milliseconds or ISO-8601 text. Without a `CosmioCraft` entry in the server list there is no
-line and no ping. The pack version (`CosmioCraft 1.2.2`) shows above the copyright line in the bottom right corner.

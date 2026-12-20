@@ -1,10 +1,11 @@
 // The pack's settings in mods' config files in a player's game folder: TOML files (the "client" list of
 // pack/settings.json), and JSON and plain "key: value" files (its "client_other" list). A value the player changed
 // is kept: only a value that is missing, or still what the pack set last time, is changed. A file that isn't valid
-// JSON is left alone. Its "client_low" list is for the Low graphics level alone: Medium and High put the mods' own
-// values back, and with the player's own mix of video settings they stay as they are. What the pack set is recorded
-// with the keys (see keys/record.ts). The game must be closed meanwhile, or a mod may write its own file over these
-// when the game quits.
+// JSON is left alone. "client_other" also turns built-in resource packs on or off, one by one, in options.txt's list;
+// the player's own packs stay as they are. Its "client_low" list is for the Low graphics level alone: Medium and High
+// put the mods' own values back, and with the player's own mix of video settings they stay as they are. What the pack
+// set is recorded with the keys (see keys/record.ts). The game must be closed meanwhile, or a mod may write its own
+// file over these when the game quits.
 import { join } from 'node:path';
 import { readPackRecord, recordName, writePackRecord } from '../keys/record.ts';
 import {
@@ -51,14 +52,44 @@ export interface SettingsReport {
 }
 
 /**
- * How a setting is named in the record: "file|section|key" for TOML, "file|name.name" (the JSON path) or "file|key"
- * for the others. The file's ending keeps them apart.
+ * How a setting is named in the record: "file|section|key" for TOML, "file|name.name" (the JSON path), "file|key"
+ * for plain files and "options.txt|resourcePacks|id" for a resource pack. The file's ending keeps them apart.
  */
 export function settingId(setting: ClientSetting | OtherClientSetting): string {
   if (!('format' in setting)) return `${setting.file}|${setting.section}|${setting.key}`;
+  if (setting.format === 'resource_pack')
+    return `${setting.file}|${RESOURCE_PACKS}|${setting.pack}`;
   return setting.format === 'json'
     ? `${setting.file}|${setting.path.join('.')}`
     : `${setting.file}|${setting.key}`;
+}
+
+/** The options.txt line with the resource packs that are on, lowest first: resourcePacks:["vanilla","file/a.zip"]. */
+const RESOURCE_PACKS = 'resourcePacks';
+
+/** The packs the resourcePacks line lists: null without the line, undefined when it isn't a list of names. */
+function resourcePacks(file: LinesFile): string[] | null | undefined {
+  const text = getLineValue(file.lines, RESOURCE_PACKS);
+  if (text === null) return null;
+  try {
+    const list: unknown = JSON.parse(text);
+    return Array.isArray(list) && list.every((p) => typeof p === 'string') ? list : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * Turns one resource pack on or off. One turned on goes below the player's own packs ("file/..."), which stay on top,
+ * and above the rest.
+ */
+function setResourcePack(file: LinesFile, pack: string, on: boolean): void {
+  const list = (resourcePacks(file) ?? []).filter((p) => p !== pack);
+  if (on) {
+    const own = list.findIndex((p) => p.startsWith('file/'));
+    list.splice(own === -1 ? list.length : own, 0, pack);
+  }
+  setLineValue(file.lines, RESOURCE_PACKS, ':', JSON.stringify(list));
 }
 
 /** The setting's file in the game folder. The pack's data may never reach outside it. */
@@ -89,6 +120,10 @@ function valueNow(
 ): string | null | undefined {
   if (!('format' in setting)) return getTomlValue(file.lines, setting.section, setting.key);
   if (setting.format === 'lines') return getLineValue(file.lines, setting.key);
+  if (setting.format === 'resource_pack') {
+    const list = resourcePacks(file);
+    return list === null || list === undefined ? list : list.includes(setting.pack) ? 'on' : 'off';
+  }
   try {
     return getJsonValue(file.lines.join('\n'), setting.path);
   } catch (error) {
@@ -105,6 +140,7 @@ function setValue(
   if (!('format' in setting)) setTomlValue(file.lines, setting.section, setting.key, value);
   else if (setting.format === 'lines')
     setLineValue(file.lines, setting.key, setting.separator, value);
+  else if (setting.format === 'resource_pack') setResourcePack(file, setting.pack, value === 'on');
   else file.lines = setJsonValue(file.lines.join('\n'), setting.path, value).split('\n');
 }
 

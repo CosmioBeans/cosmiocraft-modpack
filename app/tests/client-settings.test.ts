@@ -43,6 +43,22 @@ const LINES_SETTING: OtherClientSetting = {
   why: 'ATMOSPHERICS sets the sky color itself.',
 };
 
+const ROPES: OtherClientSetting = {
+  format: 'resource_pack',
+  file: 'options.txt',
+  pack: 'mod/culturaldelights:resourcepacks/supplementaries',
+  value: 'on',
+  why: "Cultural Delights' crops on Supplementaries' ropes.",
+};
+
+const PROGRAMMER_ART: OtherClientSetting = {
+  format: 'resource_pack',
+  file: 'options.txt',
+  pack: 'programmer_art',
+  value: 'off',
+  why: 'The pack is drawn with the current textures.',
+};
+
 async function lines(dir: string, setting: ClientSetting): Promise<string[]> {
   const text = await readFile(join(dir, ...setting.file.split('/')), 'utf8');
   return text.split('\n');
@@ -174,6 +190,48 @@ describe('client settings', () => {
     expect(await readFile(join(dir, 'config', 'Veinminer', 'settings.json'), 'utf8')).toBe(
       '{"metrics": true,',
     );
+  });
+
+  it("turn resource packs on and off, below and apart from the player's own", async () => {
+    const dir = await tempFolder();
+    await writeFile(
+      join(dir, 'options.txt'),
+      'version:3955\nresourcePacks:["vanilla","mod_resources","programmer_art","file/Music Discs.zip"]\nfov:0.0\n',
+    );
+    const report = await applyClientSettings(dir, [], 's1', [ROPES, PROGRAMMER_ART]);
+    expect(report.applied).toEqual([ROPES, PROGRAMMER_ART]);
+    expect(await readFile(join(dir, 'options.txt'), 'utf8')).toBe(
+      'version:3955\nresourcePacks:["vanilla","mod_resources","mod/culturaldelights:resourcepacks/supplementaries",' +
+        '"file/Music Discs.zip"]\nfov:0.0\n',
+    );
+    expect(settingId(ROPES)).toBe(
+      'options.txt|resourcePacks|mod/culturaldelights:resourcepacks/supplementaries',
+    );
+    expect(await applyClientSettings(dir, [], 's2', [ROPES, PROGRAMMER_ART])).toEqual({
+      applied: [],
+      kept: [],
+      backup: null,
+    });
+
+    // The player turns the ropes pack off and programmer art back on: both stay their choice.
+    await writeFile(
+      join(dir, 'options.txt'),
+      'resourcePacks:["vanilla","programmer_art","mod_resources","file/Music Discs.zip"]\n',
+    );
+    const later = await applyClientSettings(dir, [], 's3', [ROPES, PROGRAMMER_ART]);
+    expect(later).toEqual({ applied: [], kept: [ROPES, PROGRAMMER_ART], backup: null });
+  });
+
+  it('add the resource packs to an options.txt without the list, and leave a broken list alone', async () => {
+    const dir = await tempFolder();
+    await writeFile(join(dir, 'options.txt'), 'version:3955\n');
+    await applyClientSettings(dir, [], 's1', [ROPES]);
+    expect(await readFile(join(dir, 'options.txt'), 'utf8')).toBe(
+      'version:3955\nresourcePacks:["mod/culturaldelights:resourcepacks/supplementaries"]\n',
+    );
+    await writeFile(join(dir, 'options.txt'), 'resourcePacks:["vanilla"\n');
+    const report = await applyClientSettings(dir, [], 's2', [ROPES]);
+    expect(report).toEqual({ applied: [], kept: [ROPES], backup: null });
   });
 
   it("put the pack's own settings in place", async () => {
