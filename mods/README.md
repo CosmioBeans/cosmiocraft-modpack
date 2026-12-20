@@ -72,16 +72,17 @@ The repository's `Checks` workflow builds and tests both mods (the `mods` job). 
 ## Shader packs on planets
 
 A shader pack knows the Overworld, the Nether and the End, and draws every other world as the Overworld.
-`planet_shaders.json` says which of Northstar's worlds have air (`air`) and which have none (`space`), and what each
-shader pack needs there:
+`planet_shaders.json` says which worlds have air (`air`) and which have none (`space`), and what each shader pack needs
+there. Noctilume is also `glow`: its dim light is teal, where shader packs make all light from blocks orange. So far
+only Complementary has a change for that.
 
 - `has`: options that only this pack has, by which the mod recognizes it, also with Euphoria Patches or a new version;
-- `options`: the pack's options to set, for `space`, `air` or `both`;
+- `options`: the pack's options to set, for `space`, `air`, `glow` or, in every world listed, `both`;
 - `code`: changes to its programs, as a pattern to replace or a line at the start of a function;
 - `programs`: programs of the mod's own in place of the pack's.
 
 A change whose pattern isn't in the pack does nothing, and where the changed programs don't compile, the pack's own are
-used. A shader pack added to the pack or updated is checked on the Moon and on Mars, by day and by night
+used. A shader pack added to the pack or updated is checked on the Moon, on Mars and in Noctilume, by day and by night
 (`fill-pack-client.py --extras iris` and the steps `shaders` and `screenshot` under
 [With the pack's mods](#with-the-packs-mods)).
 

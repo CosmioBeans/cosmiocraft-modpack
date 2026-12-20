@@ -7,7 +7,8 @@
     "northstar:mercury_orbit": "space",
     "northstar:venus_orbit": "space",
     "northstar:mars": "air",
-    "northstar:venus": "air"
+    "northstar:venus": "air",
+    "noctilume:noctilume": "air glow"
   },
   "packs": [
     {
@@ -30,6 +31,9 @@
           "LIGHTSHAFT_QUALI_DEFINE": "0",
           "ATMOSPHERIC_FOG": "false",
           "BLOOM_FOG": "false"
+        },
+        "glow": {
+          "NIGHT_STAR_AMOUNT": "2"
         }
       },
       "code": [
@@ -95,6 +99,11 @@
           "needs": [
             "uniform int renderStage"
           ]
+        },
+        {
+          "world": "glow",
+          "replace": "vec3 blockLighting = lightmapXM \\* blocklightCol;",
+          "with": "vec3 blockLighting = mix(1.8 * pow(clamp(lightmap.x, 0.0, 1.0), 1.5) * vec3(0.10, 0.74, 0.66), lightmapXM * blocklightCol, smoothstep(0.60, 0.80, lightmap.x));"
         }
       ]
     },

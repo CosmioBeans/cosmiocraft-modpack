@@ -23,6 +23,7 @@ public final class ShaderPatches {
     /** The kinds of worlds, as the file names them. */
     public static final String SPACE = "space";
     public static final String AIR = "air";
+    public static final String GLOW = "glow";
 
     private final File file;
 
@@ -34,9 +35,16 @@ public final class ShaderPatches {
         return new ShaderPatches(new Gson().fromJson(reader, File.class));
     }
 
-    /** {@link #SPACE}, {@link #AIR}, or empty for a world the shader packs draw as they like. */
+    /**
+     * The kinds of a world, separated by spaces: {@link #SPACE} or {@link #AIR}, and {@link #GLOW} where what glows
+     * lights the land in its own color. Empty for a world the shader packs draw as they like.
+     */
     public Optional<String> world(String id) {
         return Optional.ofNullable(file.worlds.get(id));
+    }
+
+    private static List<String> kinds(String world) {
+        return List.of(world.split(" "));
     }
 
     /** The entry of the pack with these options, if the file has one. */
@@ -67,10 +75,12 @@ public final class ShaderPatches {
             return name;
         }
 
-        /** The options for a kind of world: the ones for both kinds, then its own. */
+        /** The options for a world: the ones every listed world gets, then those of its kinds. */
         public Map<String, String> options(String world) {
             Map<String, String> result = new LinkedHashMap<>(options.getOrDefault("both", Map.of()));
-            result.putAll(options.getOrDefault(world, Map.of()));
+            for (String kind : kinds(world)) {
+                result.putAll(options.getOrDefault(kind, Map.of()));
+            }
             return result;
         }
 
@@ -89,7 +99,7 @@ public final class ShaderPatches {
             }
             String result = source;
             for (Change change : code) {
-                if ((change.world == null || change.world.equals(world)) && path.matches(change.file)) {
+                if ((change.world == null || kinds(world).contains(change.world)) && path.matches(change.file)) {
                     result = change.apply(result);
                 }
             }

@@ -18,14 +18,15 @@ import org.junit.jupiter.api.Test;
 
 class ShaderPatchesTest {
     private static final String FILE = """
-            {"worlds": {"a:moon": "space", "a:mars": "air"},
+            {"worlds": {"a:moon": "space", "a:mars": "air", "b:meadow": "air glow"},
              "packs": [{
                "name": "Test", "has": ["ONE", "TWO"],
-               "options": {"both": {"CLOUDS": "0", "SUN": "1"}, "space": {"SUN": "2"}},
+               "options": {"both": {"CLOUDS": "0", "SUN": "1"}, "space": {"SUN": "2"}, "glow": {"SUN": "3"}},
                "programs": {"stars.fsh": ["#version 130", "void main() {}"]},
                "code": [
                  {"world": "space", "function": "sky", "start": "return vec3(0.0);"},
                  {"world": "air", "function": "sky", "start": "return fogColor;", "needs": ["uniform vec3 fogColor"]},
+                 {"world": "glow", "replace": "lamp = warm;", "with": "lamp = teal;"},
                  {"file": ".*ground\\\\.fsh", "replace": "fog = (\\\\w+);", "with": "fog = 0.5 * $1;"}
                ]}]}
             """;
@@ -55,6 +56,15 @@ class ShaderPatchesTest {
     void aWorldsOwnOptionsWinOverTheSharedOnes() {
         assertEquals(Map.of("CLOUDS", "0", "SUN", "2"), pack().options("space"));
         assertEquals(Map.of("CLOUDS", "0", "SUN", "1"), pack().options("air"));
+    }
+
+    @Test
+    void aWorldOfTwoKindsGetsWhatBothNeed() {
+        String meadow = ShaderPatches.read(new StringReader(FILE)).world("b:meadow").orElseThrow();
+        assertEquals(Map.of("CLOUDS", "0", "SUN", "3"), pack().options(meadow));
+        String changed = pack().change("/any.fsh", SOURCE + "lamp = warm;", meadow);
+        assertTrue(changed.contains("return fogColor;") && changed.contains("lamp = teal;"));
+        assertTrue(pack().change("/any.fsh", "lamp = warm;", "air").contains("lamp = warm;"));
     }
 
     @Test
@@ -98,6 +108,7 @@ class ShaderPatchesTest {
             ShaderPatches patches = ShaderPatches.read(reader);
             assertEquals(Optional.of(ShaderPatches.SPACE), patches.world("northstar:moon"));
             assertEquals(Optional.of(ShaderPatches.AIR), patches.world("northstar:mars"));
+            assertEquals(Optional.of("air glow"), patches.world("noctilume:noctilume"));
             assertEquals(5, patches.packs().size());
             for (ShaderPatches.Pack pack : patches.packs()) {
                 assertFalse(pack.name().isEmpty());
