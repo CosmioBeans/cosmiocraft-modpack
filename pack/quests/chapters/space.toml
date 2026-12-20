@@ -128,7 +128,7 @@ key = "fuel"
 title = "Rocket fuel"
 needs = "create:blaze_burner"
 text = [
-  "Biofuel: dried kelp and bone meal, compacted over heat. Hydrogen gas, liquid hydrogen, liquid hydrocarbons and methane burn too; methane holds the most energy.",
+  "Biofuel: dried kelp and bone meal, compacted over heat. Hydrogen gas, liquid hydrogen and liquid hydrocarbons burn too; liquid hydrocarbons hold the most energy.",
   "The fuel a trip takes depends on the distance and on the gravity at both ends.",
 ]
 item = "northstar:biofuel_bucket"

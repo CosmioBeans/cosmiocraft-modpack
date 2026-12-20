@@ -2023,7 +2023,6 @@ text = "모든 스컬크 생물을 한 마리씩 처치한다. 스토커, 스컬
 
 [quest.otherside.resonarium]
 title = "Resonarium"
-text = "Resonarium 도구와 방어구는 다른 어떤 장비보다도 조용하다."
 
 [quest.otherside.reinforced_shard]
 title = "강화된 메아리 조각"
@@ -2333,10 +2332,6 @@ text = [
 
 [quest.space.fuel]
 title = "로켓 연료"
-text = [
-  "Biofuel: 말린 켈프와 뼛가루를 가열하며 압축한다. Hydrogen Gas, Liquid Hydrogen, Liquid Hydrocarbons, Methane도 연료로 쓸 수 있으며, 에너지는 Methane이 가장 크다.",
-  "비행에 드는 연료는 거리와 출발지, 도착지의 중력에 따라 달라진다.",
-]
 
 [quest.space.suit]
 title = "우주복"

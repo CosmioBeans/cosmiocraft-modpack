@@ -2023,7 +2023,6 @@ text = "击杀每一种幽匿生物各一只：潜行者、幽匿啃啮兽、幽
 
 [quest.otherside.resonarium]
 title = "谐振素"
-text = "谐振素工具和盔甲比其他任何装备都安静。"
 
 [quest.otherside.reinforced_shard]
 title = "强化回响碎片"
@@ -2333,10 +2332,6 @@ text = [
 
 [quest.space.fuel]
 title = "火箭燃料"
-text = [
-  "生物燃料：干海带和骨粉，在加热的工作盆中压缩而成。氢气、液态氢、液态碳氢化合物和甲烷也能燃烧；甲烷蕴含的能量最多。",
-  "一趟旅程消耗的燃料取决于距离，以及出发地和目的地的重力。",
-]
 
 [quest.space.suit]
 title = "宇航服"

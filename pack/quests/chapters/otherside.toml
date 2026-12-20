@@ -121,7 +121,7 @@ xp_levels = 10
 key = "resonarium"
 title = "Resonarium"
 needs = "enter"
-text = "Resonarium tools and armor are quieter than any other."
+text = "Sludges drop it, and four pieces with four scutes make a plate. Each piece of resonarium armor absorbs a quarter of a hit."
 item = "deeperdarker:resonarium_plate*4"
 give = "minecraft:diamond*2"
 

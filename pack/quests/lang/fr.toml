@@ -2024,7 +2024,6 @@ text = "Tuer une créature de sculk de chaque sorte : stalkers, mordeurs, sangsu
 
 [quest.otherside.resonarium]
 title = "Résonarium"
-text = "Les outils et l'armure en résonarium sont plus silencieux que tous les autres."
 
 [quest.otherside.reinforced_shard]
 title = "Éclat d'écho renforcé"
@@ -2334,10 +2333,6 @@ text = [
 
 [quest.space.fuel]
 title = "Carburant de fusée"
-text = [
-  "Biofuel : de l'algue séchée et de la poudre d'os, compactées à chaud. L'Hydrogen Gas, le Liquid Hydrogen, les Liquid Hydrocarbons et le Methane brûlent aussi ; le Methane contient le plus d'énergie.",
-  "La quantité de carburant d'un voyage dépend de la distance et de la gravité au départ et à l'arrivée.",
-]
 
 [quest.space.suit]
 title = "Combinaison spatiale"

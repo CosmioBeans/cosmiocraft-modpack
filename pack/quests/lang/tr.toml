@@ -2024,7 +2024,6 @@ text = "Her sculk yaratığından biri öldürülür: takipçiler, ısırganlar,
 
 [quest.otherside.resonarium]
 title = "Resonarium"
-text = "Resonarium aletleri ve zırhı, tüm diğerlerinden daha sessizdir."
 
 [quest.otherside.reinforced_shard]
 title = "Güçlendirilmiş yankı parçası"
@@ -2334,10 +2333,6 @@ text = [
 
 [quest.space.fuel]
 title = "Roket yakıtı"
-text = [
-  "Biyo-yakıt: kurutulmuş su yosunu ve kemik tozu, ısı üzerinde sıkıştırılır. Hidrojen gazı, sıvı hidrojen, sıvı hidrokarbon ve metan da yanar; en çok enerjiyi metan taşır.",
-  "Bir yolculuğun harcadığı yakıt, mesafeye ve iki uçtaki yer çekimine bağlıdır.",
-]
 
 [quest.space.suit]
 title = "Uzay giysisi"

@@ -2024,7 +2024,6 @@ text = "Matar uma criatura de sculk de cada tipo: stalkers, agarradores, sangues
 
 [quest.otherside.resonarium]
 title = "Ressonita"
-text = "As ferramentas e a armadura de ressonita são as mais silenciosas de todas."
 
 [quest.otherside.reinforced_shard]
 title = "Fragmento de eco reforçado"
@@ -2334,10 +2333,6 @@ text = [
 
 [quest.space.fuel]
 title = "Combustível de foguete"
-text = [
-  "Biocombustível: algas secas e farinha de osso, compactadas com calor. Gás hidrogênio, hidrogênio líquido, hidrocarbonetos líquidos e metano também queimam; o metano é o que tem mais energia.",
-  "O combustível que uma viagem gasta depende da distância e da gravidade nas duas pontas.",
-]
 
 [quest.space.suit]
 title = "Traje espacial"

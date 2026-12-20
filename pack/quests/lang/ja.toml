@@ -2024,7 +2024,6 @@ text = "スカルクの生き物を全種類1体ずつ倒す。ストーカー�
 
 [quest.otherside.resonarium]
 title = "Resonarium"
-text = "Resonariumの道具と防具は、ほかのどれよりも静か。"
 
 [quest.otherside.reinforced_shard]
 title = "強化された残響の欠片"
@@ -2334,10 +2333,6 @@ text = [
 
 [quest.space.fuel]
 title = "ロケット燃料"
-text = [
-  "バイオ燃料：乾燥した昆布と骨粉を、加熱しながら圧縮する。水素ガス、液体水素、液体炭化水素、メタンも燃料になり、最もエネルギーが多いのはメタン。",
-  "移動に必要な燃料は、距離と、出発地と目的地の両方の重力で決まる。",
-]
 
 [quest.space.suit]
 title = "宇宙服"

@@ -2292,7 +2292,7 @@ text = "Matar a una de cada criatura de sculk: asechadores, mordedores, sanguiju
 
 [quest.otherside.resonarium]
 title = "Resonario"
-text = "Las herramientas y la armadura de resonario son más silenciosas que cualquier otra."
+text = "Lo sueltan los sludges, y cuatro unidades con cuatro escamas hacen una placa. Cada pieza de armadura de resonario absorbe un cuarto del golpe."
 
 [quest.otherside.reinforced_shard]
 title = "Fragmento resonante reforzado"
@@ -2606,7 +2606,7 @@ text = [
 [quest.space.fuel]
 title = "Combustible para cohetes"
 text = [
-  "Biocombustible: algas secas y polvo de hueso, compactados con calor. El hidrógeno, el hidrógeno líquido, los hidrocarburos y el metano también arden; el metano es el que más energía tiene.",
+  "Biocombustible: algas secas y polvo de hueso, compactados con calor. El hidrógeno, el hidrógeno líquido y los hidrocarburos también arden; los hidrocarburos son los que más energía tienen.",
   "El combustible que gasta un viaje depende de la distancia y de la gravedad en ambos extremos.",
 ]
 

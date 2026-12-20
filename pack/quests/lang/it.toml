@@ -2023,7 +2023,6 @@ text = "Uccidere una creatura di sculk di ogni tipo: persecutori, Sculk Snapper,
 
 [quest.otherside.resonarium]
 title = "Resonarium"
-text = "Gli attrezzi e l'armatura di Resonarium sono i più silenziosi di tutti."
 
 [quest.otherside.reinforced_shard]
 title = "Reinforced Echo Shard"
@@ -2333,10 +2332,6 @@ text = [
 
 [quest.space.fuel]
 title = "Carburante per razzi"
-text = [
-  "Biofuel: alga essiccata e farina d'ossa, compattate a caldo. Bruciano anche Hydrogen Gas, Liquid Hydrogen, Liquid Hydrocarbons e Methane; il Methane è quello con più energia.",
-  "Il carburante necessario per un viaggio dipende dalla distanza e dalla gravità alla partenza e all'arrivo.",
-]
 
 [quest.space.suit]
 title = "Tuta spaziale"

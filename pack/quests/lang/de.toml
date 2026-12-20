@@ -2024,7 +2024,6 @@ text = "Von jeder Sculk-Kreatur eine töten: Beobachter, Sculk-Schnapper, Sculk-
 
 [quest.otherside.resonarium]
 title = "Resonarium"
-text = "Resonarium-Werkzeuge und -Rüstung sind leiser als alle anderen."
 
 [quest.otherside.reinforced_shard]
 title = "Verstärkte Echoscherbe"
@@ -2334,10 +2333,6 @@ text = [
 
 [quest.space.fuel]
 title = "Raketentreibstoff"
-text = [
-  "Biofuel: getrockneter Seetang und Knochenmehl, unter Hitze komprimiert. Auch Hydrogen Gas, Liquid Hydrogen, Liquid Hydrocarbons und Methane brennen; Methane enthält die meiste Energie.",
-  "Wie viel Treibstoff eine Reise braucht, hängt von der Entfernung und von der Schwerkraft an Start und Ziel ab.",
-]
 
 [quest.space.suit]
 title = "Raumanzug"

@@ -2024,7 +2024,6 @@ text = "Zabić po jednym z każdego rodzaju sculkowych stworzeń: prześladowcę
 
 [quest.otherside.resonarium]
 title = "Resonarium"
-text = "Narzędzia i zbroja z Resonarium są cichsze od wszystkich innych."
 
 [quest.otherside.reinforced_shard]
 title = "Wzmocniony odłamek pogłosu"
@@ -2334,10 +2333,6 @@ text = [
 
 [quest.space.fuel]
 title = "Paliwo rakietowe"
-text = [
-  "Biofuel: suszony wodorost i mączka kostna, prasowane z podgrzewaniem. Palą się też wodór (Hydrogen Gas), ciekły wodór (Liquid Hydrogen), ciekłe węglowodory (Liquid Hydrocarbons) i metan (Methane); najwięcej energii ma metan.",
-  "Ilość paliwa na podróż zależy od odległości i od grawitacji na obu końcach trasy.",
-]
 
 [quest.space.suit]
 title = "Skafander"
