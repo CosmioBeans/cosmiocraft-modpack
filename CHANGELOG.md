@@ -5,6 +5,28 @@ it applies to a modpack: a new major version for a change that needs a new world
 new Minecraft version), a minor version for added or removed mods and quests, and a patch version for fixes and
 updated mod versions.
 
+## [1.5.4] - 2026-12-20
+
+Leaving a world no longer hangs on "Saving world", and each of Northstar's planets has its own sky.
+
+### For players
+
+- Leaving a world right after fast travel over new land no longer hangs on "Saving world". Before, the game could wait
+  forever for land it was still generating, and ending it there lost what had changed in the world since its last save.
+- The worlds of other mods have their own skies again: the Moon has its stars and the Earth, and the Aether and the
+  Twilight Forest have their own. The Overworld's night sky shows Northstar's planets again, and the sky turns dark with
+  stars while a rocket leaves.
+- The six shader packs draw each of Northstar's worlds as what it is. The Moon, Mercury and the orbits have a black sky
+  with stars, no haze, no clouds and no moon; Mars and Venus have their own sky colors. Before, the packs drew all of
+  them as the Overworld.
+- The sun stands in the sky of Northstar's worlds. Rain and storms no longer reach the Moon, Mercury and the orbits, and
+  AmbientSounds is silent there.
+
+### For servers
+
+- The CosmioCraft mod is 0.2.5. Both sides need the same file, so a game on 1.5.4 joins once the server runs 1.5.4 too.
+- The same fix applies to a server that stops while it generates land, since it runs the same code.
+
 ## [1.5.3] - 2026-12-16
 
 The items shown on barrels are no longer black at Low graphics.
@@ -735,6 +757,7 @@ The first public release.
 - An updater that backs up what it replaces, warns players, restarts the server, and undoes an update that doesn't
   start; `--rollback` undoes the last update.
 
+[1.5.4]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.5.4
 [1.5.3]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.5.3
 [1.5.2]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.5.2
 [1.5.1]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.5.1
