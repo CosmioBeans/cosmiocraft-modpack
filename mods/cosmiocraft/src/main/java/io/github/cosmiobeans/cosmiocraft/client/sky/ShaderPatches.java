@@ -56,9 +56,26 @@ public final class ShaderPatches {
         return file.packs;
     }
 
+    /** The values the changed code can use in a world, in the order they build on each other. */
+    public List<Uniform> uniforms(String world) {
+        return file.uniforms.stream().filter(uniform -> uniform.world == null || kinds(world).contains(uniform.world)).toList();
+    }
+
     private static final class File {
         private Map<String, String> worlds = Map.of();
+        private List<Uniform> uniforms = List.of();
         private List<Pack> packs = List.of();
+    }
+
+    /**
+     * A value that the game works out and every pack's changed code can use, such as the color of the glow where the
+     * player is.
+     *
+     * @param world the kind of world it is for; all of them without one
+     * @param type  its type in a shader
+     * @param value how it is worked out, as a custom uniform in a pack's {@code shaders.properties}
+     */
+    public record Uniform(String world, String type, String name, String value) {
     }
 
     /** One shader pack, or several that share their code. */

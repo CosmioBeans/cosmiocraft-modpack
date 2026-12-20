@@ -10,6 +10,20 @@
     "northstar:venus": "air",
     "noctilume:noctilume": "air glow"
   },
+  "uniforms": [
+    {
+      "world": "glow",
+      "type": "float",
+      "name": "helixForest",
+      "value": "smooth(if(rainfall > 0.8, 1.0, 0.0), 15, 15)"
+    },
+    {
+      "world": "glow",
+      "type": "vec3",
+      "name": "glowColor",
+      "value": "vec3(0.10 + 0.14 * helixForest, 0.74 - 0.34 * helixForest, 0.66 + 0.44 * helixForest)"
+    }
+  ],
   "packs": [
     {
       "name": "Complementary",
@@ -103,7 +117,10 @@
         {
           "world": "glow",
           "replace": "vec3 blockLighting = lightmapXM \\* blocklightCol;",
-          "with": "vec3 blockLighting = mix(1.8 * pow(clamp(lightmap.x, 0.0, 1.0), 1.5) * vec3(0.10, 0.74, 0.66), lightmapXM * blocklightCol, smoothstep(0.60, 0.80, lightmap.x));"
+          "with": "vec3 blockLighting = mix(1.8 * pow(clamp(lightmap.x, 0.0, 1.0), 1.5) * glowColor, lightmapXM * blocklightCol, smoothstep(0.60, 0.80, lightmap.x));",
+          "needs": [
+            "uniform vec3 glowColor"
+          ]
         }
       ]
     },
@@ -230,7 +247,10 @@
         {
           "world": "glow",
           "replace": "vec3 blockLighting = blocklightCol \\* newLightmap \\* newLightmap;",
-          "with": "vec3 blockLighting = mix(0.45 * pow(clamp(lightmap.x, 0.0, 1.0), 1.5) * vec3(0.10, 0.74, 0.66), blocklightCol * newLightmap * newLightmap, smoothstep(0.60, 0.80, lightmap.x));"
+          "with": "vec3 blockLighting = mix(0.45 * pow(clamp(lightmap.x, 0.0, 1.0), 1.5) * glowColor, blocklightCol * newLightmap * newLightmap, smoothstep(0.60, 0.80, lightmap.x));",
+          "needs": [
+            "uniform vec3 glowColor"
+          ]
         }
       ]
     },
@@ -331,7 +351,10 @@
         {
           "world": "glow",
           "replace": "vec3 blockLighting = blockLightCol \\* blockLightMap \\* \\(1\\.0 - emission\\);",
-          "with": "vec3 blockLighting = mix(0.45 * pow(clamp(lightmap.x, 0.0, 1.0), 1.5) * vec3(0.10, 0.74, 0.66), blockLightCol * blockLightMap, smoothstep(0.60, 0.80, lightmap.x)) * (1.0 - emission);"
+          "with": "vec3 blockLighting = mix(0.45 * pow(clamp(lightmap.x, 0.0, 1.0), 1.5) * glowColor, blockLightCol * blockLightMap, smoothstep(0.60, 0.80, lightmap.x)) * (1.0 - emission);",
+          "needs": [
+            "uniform vec3 glowColor"
+          ]
         },
         {
           "world": "glow",
@@ -465,7 +488,10 @@
         {
           "world": "glow",
           "replace": "lighting \\+= (?:mc_blocklight|get_lpv_blocklight\\([^;]*\\));",
-          "with": "$0 lighting = mix(3.2 * pow(clamp(light_levels.x, 0.0, 1.0), 1.5) * directional_lighting * ao * vec3(0.335, 0.695, 0.658), lighting, smoothstep(0.60, 0.80, light_levels.x));"
+          "with": "$0 lighting = mix(3.2 * pow(clamp(light_levels.x, 0.0, 1.0), 1.5) * directional_lighting * ao * (glowColor * mat3(0.627, 0.329, 0.043, 0.069, 0.920, 0.011, 0.016, 0.088, 0.896)), lighting, smoothstep(0.60, 0.80, light_levels.x));",
+          "needs": [
+            "uniform vec3 glowColor"
+          ]
         },
         {
           "world": "glow",
@@ -540,7 +566,10 @@
         {
           "world": "glow",
           "replace": "candleColor = [^;]*illumination\\.x[^;]*;",
-          "with": "$0 candleColor = mix(0.30 * pow(clamp(illumination.x, 0.0, 1.0), 1.5) * vec3(0.10, 0.74, 0.66), candleColor, smoothstep(0.60, 0.80, illumination.x)); if (illumination.x > 0.98) candleColor = vec3(0.64);"
+          "with": "$0 candleColor = mix(0.30 * pow(clamp(illumination.x, 0.0, 1.0), 1.5) * glowColor, candleColor, smoothstep(0.60, 0.80, illumination.x)); if (illumination.x > 0.98) candleColor = vec3(0.64);",
+          "needs": [
+            "uniform vec3 glowColor"
+          ]
         },
         {
           "world": "glow",

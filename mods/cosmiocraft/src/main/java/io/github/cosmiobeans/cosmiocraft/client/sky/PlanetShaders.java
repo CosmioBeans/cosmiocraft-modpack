@@ -80,7 +80,7 @@ public final class PlanetShaders {
             }
             ProgramSet planet = origin.planets.get(kind.get());
             if (planet == null) {
-                planet = build(origin, known.get(), kind.get());
+                planet = build(origin, patches, known.get(), kind.get());
                 origin.planets.put(kind.get(), planet);
             }
             LOGGER.info("{}: {} with the settings for a world with {}", world, known.get().name(),
@@ -93,13 +93,15 @@ public final class PlanetShaders {
         }
     }
 
-    private static ProgramSet build(Origin origin, ShaderPatches.Pack known, String kind) throws IOException {
+    private static ProgramSet build(Origin origin, ShaderPatches patches, ShaderPatches.Pack known, String kind) throws IOException {
         Map<String, String> settings = new HashMap<>(origin.settings);
         settings.putAll(known.options(kind));
         ShaderPack pack = new ShaderPack(origin.root, settings, StandardMacros.createStandardEnvironmentDefines(),
                 origin.zip);
         Opened opened = (Opened) pack;
         Function<AbsolutePackPath, String> sources = opened.cosmiocraft$sources();
+        patches.uniforms(kind).forEach(uniform -> opened.cosmiocraft$properties().getCustomUniforms()
+                .addVariable(uniform.type(), uniform.name(), uniform.value(), true));
         String folder = pack.getDimensionMap().getOrDefault(EVERY_WORLD, "");
         return new ProgramSet(AbsolutePackPath.fromAbsolutePath("/" + folder),
                 path -> stages(known.change(path.getPathString(), sources.apply(path), kind)),

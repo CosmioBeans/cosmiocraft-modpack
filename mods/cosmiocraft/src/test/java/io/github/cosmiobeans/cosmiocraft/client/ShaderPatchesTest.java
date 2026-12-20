@@ -11,6 +11,7 @@ import java.io.InputStreamReader;
 import java.io.Reader;
 import java.io.StringReader;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -19,6 +20,8 @@ import org.junit.jupiter.api.Test;
 class ShaderPatchesTest {
     private static final String FILE = """
             {"worlds": {"a:moon": "space", "a:mars": "air", "b:meadow": "air glow"},
+             "uniforms": [{"type": "float", "name": "dusk", "value": "sunAngle"},
+                          {"world": "glow", "type": "vec3", "name": "glowColor", "value": "vec3(dusk, 1.0, 1.0)"}],
              "packs": [{
                "name": "Test", "has": ["ONE", "TWO"],
                "options": {"both": {"CLOUDS": "0", "SUN": "1"}, "space": {"SUN": "2"}, "glow": {"SUN": "3"}},
@@ -51,6 +54,13 @@ class ShaderPatchesTest {
         assertEquals(Optional.of("space"), patches.world("a:moon"));
         assertEquals(Optional.empty(), patches.world("minecraft:overworld"));
         assertEquals(Optional.empty(), patches.pack(Set.of("ONE")).map(ShaderPatches.Pack::name));
+    }
+
+    @Test
+    void aWorldGetsTheValuesOfItsKinds() {
+        ShaderPatches patches = ShaderPatches.read(new StringReader(FILE));
+        assertEquals(List.of("dusk", "glowColor"), patches.uniforms("air glow").stream().map(ShaderPatches.Uniform::name).toList());
+        assertEquals(List.of("dusk"), patches.uniforms("space").stream().map(ShaderPatches.Uniform::name).toList());
     }
 
     @Test
