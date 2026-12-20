@@ -27,6 +27,7 @@ class ShaderPatchesTest {
                  {"world": "space", "function": "sky", "start": "return vec3(0.0);"},
                  {"world": "air", "function": "sky", "start": "return fogColor;", "needs": ["uniform vec3 fogColor"]},
                  {"world": "glow", "replace": "lamp = warm;", "with": "lamp = teal;"},
+                 {"world": "glow", "file": ".*stars\\\\.fsh", "replace": "\\\\{\\\\}", "with": "{ dim(); }"},
                  {"file": ".*ground\\\\.fsh", "replace": "fog = (\\\\w+);", "with": "fog = 0.5 * $1;"}
                ]}]}
             """;
@@ -98,6 +99,11 @@ class ShaderPatchesTest {
     @Test
     void anOwnProgramTakesThePlaceOfThePacksOrOfNone() {
         assertEquals("#version 130\nvoid main() {}\n", pack().change("/world0/stars.fsh", null, "space"));
+    }
+
+    @Test
+    void anOwnProgramIsChangedForAWorldLikeAnyOther() {
+        assertEquals("#version 130\nvoid main() { dim(); }\n", pack().change("/world0/stars.fsh", null, "air glow"));
     }
 
     /** Every planet of the file has a kind the code knows, and every pack a name, options that mark it and changes. */

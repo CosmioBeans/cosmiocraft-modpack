@@ -91,13 +91,10 @@ public final class ShaderPatches {
          */
         public String change(String path, String source, String world) {
             List<String> own = programs.get(path.substring(path.lastIndexOf('/') + 1));
-            if (own != null) {
-                return String.join("\n", own) + "\n";
-            }
-            if (source == null) {
+            String result = own == null ? source : String.join("\n", own) + "\n";
+            if (result == null) {
                 return null;
             }
-            String result = source;
             for (Change change : code) {
                 if ((change.world == null || kinds(world).contains(change.world)) && path.matches(change.file)) {
                     result = change.apply(result);

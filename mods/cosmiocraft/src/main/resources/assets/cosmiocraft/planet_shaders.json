@@ -226,6 +226,11 @@
           "needs": [
             "varying float starLight"
           ]
+        },
+        {
+          "world": "glow",
+          "replace": "vec3 blockLighting = blocklightCol \\* newLightmap \\* newLightmap;",
+          "with": "vec3 blockLighting = mix(0.45 * pow(clamp(lightmap.x, 0.0, 1.0), 1.5) * vec3(0.10, 0.74, 0.66), blocklightCol * newLightmap * newLightmap, smoothstep(0.60, 0.80, lightmap.x));"
         }
       ]
     },
@@ -322,6 +327,16 @@
           "world": "space",
           "replace": "vec3 ambientCol\\s*=\\s*ambientColSqrt[^;]*;",
           "with": "vec3 ambientCol = vec3(0.16, 0.17, 0.2) * (0.5 + 0.5 * sunVisibility);"
+        },
+        {
+          "world": "glow",
+          "replace": "vec3 blockLighting = blockLightCol \\* blockLightMap \\* \\(1\\.0 - emission\\);",
+          "with": "vec3 blockLighting = mix(0.45 * pow(clamp(lightmap.x, 0.0, 1.0), 1.5) * vec3(0.10, 0.74, 0.66), blockLightCol * blockLightMap, smoothstep(0.60, 0.80, lightmap.x)) * (1.0 - emission);"
+        },
+        {
+          "world": "glow",
+          "replace": "mixFactor \\* 0\\.95\\);",
+          "with": "mixFactor * 0.95 * smoothstep(0.60, 0.80, lightmap.x));"
         }
       ]
     },
@@ -446,6 +461,22 @@
             "uniform vec3 skyColor",
             "uniform vec3 fogColor"
           ]
+        },
+        {
+          "world": "glow",
+          "replace": "lighting \\+= (?:mc_blocklight|get_lpv_blocklight\\([^;]*\\));",
+          "with": "$0 lighting = mix(3.2 * pow(clamp(light_levels.x, 0.0, 1.0), 1.5) * directional_lighting * ao * vec3(0.335, 0.695, 0.658), lighting, smoothstep(0.60, 0.80, light_levels.x));"
+        },
+        {
+          "world": "glow",
+          "file": ".*gbuffers_skytextured\\.fsh",
+          "replace": "frag_color = vec4\\((.*) \\* 1\\.8, planet\\.a\\);",
+          "with": "if (planet.a < 0.004) discard; frag_color = vec4($1 * 1.1 * vec3(0.86, 0.98, 1.35) * planet.a, 1.0);"
+        },
+        {
+          "world": "glow",
+          "function": "get_moon_exposure",
+          "start": "return 0.28;"
         }
       ]
     },
@@ -496,9 +527,25 @@
           "with": "exposure = min((exp(-exposure) * 3.03) + 0.6, 1.5);"
         },
         {
+          "world": "glow",
+          "file": ".*gbuffers_skytextured\\.fsh",
+          "replace": "blockColor\\.rgb \\*= sky_luma_correction;",
+          "with": "blockColor.rgb *= 0.4;"
+        },
+        {
           "file": ".*gbuffers_skytextured\\.fsh",
           "replace": "blockColor\\.rgb \\*= sky_luma_correction;",
           "with": "blockColor.rgb *= min(blockColor.r, min(blockColor.g, blockColor.b)) > 0.85 ? 4.0 : sky_luma_correction;"
+        },
+        {
+          "world": "glow",
+          "replace": "candleColor = [^;]*illumination\\.x[^;]*;",
+          "with": "$0 candleColor = mix(0.30 * pow(clamp(illumination.x, 0.0, 1.0), 1.5) * vec3(0.10, 0.74, 0.66), candleColor, smoothstep(0.60, 0.80, illumination.x)); if (illumination.x > 0.98) candleColor = vec3(0.64);"
+        },
+        {
+          "world": "glow",
+          "replace": "directLightColor = texture2D\\(lightmap, vec2\\(0\\.0, lmcoord\\.y\\)\\)\\.rgb;",
+          "with": "$0 directLightColor = pow(directLightColor, vec3(3.4)) * mix(vec3(0.6, 0.85, 1.2), vec3(1.0), directLightColor.g * directLightColor.g);"
         }
       ]
     }

@@ -10,7 +10,7 @@
   packs drew all of them as the Overworld.
 - The sun stands in the sky of Northstar's worlds, which left it out. Venus stays under its clouds.
 - Rain and storms no longer dim the Moon, Mercury and the orbits, and AmbientSounds is silent there.
-- The Noctilume mod's dimension has its own sky with the shader packs, and its glow stays teal with Complementary.
+- The Noctilume mod's dimension has its own sky with the shader packs, and its glow stays teal.
 
 ## 0.2.4
 
