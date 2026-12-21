@@ -32,9 +32,9 @@ public final class LoadingLook {
             "textures/menu/brand_large.png");
     private static final ResourceLocation BRAND = ResourceLocation.fromNamespaceAndPath(CosmioCraft.MOD_ID,
             "menu/loading_brand");
-    /** The name, 1082 by 144 pixels, drawn 270 by 36 units. */
-    private static final int BRAND_PIXELS_WIDE = 1082;
-    private static final int BRAND_PIXELS_HIGH = 144;
+    /** The block and the name, 2048 by 288 pixels, drawn 256 by 36 units. */
+    private static final int BRAND_PIXELS_WIDE = 2048;
+    private static final int BRAND_PIXELS_HIGH = 288;
     private static final int BAR_WIDTH = 262;
     private static boolean brandTried;
     private static boolean brandLoaded;
@@ -68,7 +68,7 @@ public final class LoadingLook {
         graphics.pose().scale(factor, factor, 1);
         if (brand(minecraft)) {
             graphics.setColor(1, 1, 1, contentAlpha);
-            MenuLook.picture(graphics, BRAND, -135, -58, 270, 36, BRAND_PIXELS_WIDE, BRAND_PIXELS_HIGH);
+            MenuLook.picture(graphics, BRAND, -128, -58, 256, 36, BRAND_PIXELS_WIDE, BRAND_PIXELS_HIGH);
             graphics.setColor(1, 1, 1, 1);
         }
         int filled = Mth.ceil(260 * Mth.clamp(progress, 0, 1));

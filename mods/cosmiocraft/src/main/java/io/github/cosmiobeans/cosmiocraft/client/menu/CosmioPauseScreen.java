@@ -21,7 +21,7 @@ import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.client.gui.ModListScreen;
 
 /**
- * The pack's pause menu: the world blurred behind a band across the bottom with the cube, the green Back to Game button
+ * The pack's pause menu: the world blurred behind a band across the bottom with the block, the green Back to Game button
  * and the others in a row (Advancements, Statistics, Options, Mods, Open to LAN in a world of one's own, and Save and
  * Quit to Title or Disconnect). It is the game's pause screen with its own parts, so whatever looks for the pause screen
  * still finds it; the feedback, bug report, server links and player reporting buttons are left out. The pause without a
@@ -134,7 +134,8 @@ public final class CosmioPauseScreen extends PauseScreen implements MenuScreen {
         space.begin(graphics);
         int height = space.height();
         MenuLook.band(graphics, space.width(), height);
-        MenuLook.picture(graphics, MenuLook.CUBE, cubeX, height - MenuLook.ROW_TOP, CUBE, CUBE, 88, 88);
+        MenuLook.picture(graphics, MenuLook.CUBE, cubeX, height - MenuLook.ROW_TOP, CUBE, CUBE, MenuLook.CUBE_PIXELS,
+                MenuLook.CUBE_PIXELS);
         int x = space.toUnits(mouseX);
         int y = space.toUnits(mouseY);
         for (AbstractWidget widget : own) {

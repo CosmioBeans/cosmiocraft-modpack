@@ -105,7 +105,7 @@ used. A shader pack added to the pack or updated is checked on the Moon, on Mars
 The main menu and the pause menu are the game's own screens with the mod's parts (`client/menu`), so mods that look
 for those screens still find them. The main menu shows the Moon base behind a band with the pack's name and Singleplayer,
 Multiplayer, Mods, Options and Quit Game, the pack and game versions above the band on the left and the copyright line
-on the right. The pause menu shows the world blurred behind the same band with the cube, Back to Game in green, and
+on the right. The pause menu shows the world blurred behind the same band with the block, Back to Game in green, and
 Advancements, Statistics, Options, Mods, Open to LAN (in a world of one's own) and Save and Quit to Title or Disconnect.
 Buttons other mods add to these two screens are taken away, and a title screen another mod picks (Cumulus, with the
 Aether's menu) gives way to the pack's. The demo and the pause without a menu (F3 and Esc) keep the game's screens.

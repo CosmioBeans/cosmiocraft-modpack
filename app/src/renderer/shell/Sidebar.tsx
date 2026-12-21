@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import styles from './Sidebar.module.css';
 import { AppUpdateLine } from './AppUpdateLine.tsx';
 import { JobLine } from './JobLine.tsx';
-import { Logo } from './Logo.tsx';
+import { Logo, Wordmark } from './Logo.tsx';
 import { useAppData } from '../AppData.ts';
 import { useNavigation } from './navigation.ts';
 import { useMovingMark } from '../design/useMovingMark.ts';
@@ -22,7 +22,7 @@ export function Sidebar() {
     <aside className={styles.sidebar}>
       <div className={styles.brand}>
         <Logo />
-        <span className={styles.wordmark}>{APP_NAME}</span>
+        <Wordmark label={APP_NAME} />
       </div>
 
       <nav aria-label={t.nav.label}>

@@ -1,10 +1,22 @@
-/** The CosmioCraft cube: three faces of one block, lit from the top left. */
+import block from './brand/block.svg';
+import wordmark from './brand/wordmark.svg';
+
+// Both pictures are drawn by tools/draw-brand.py, with the game's menus and the installers' icons.
+
+/** The CosmioCraft block: a grass block whose sides are the night sky. */
 export function Logo({ size = 28 }: { size?: number }) {
+  return <img src={block} width={size} height={size} alt="" draggable={false} />;
+}
+
+/** The pack's name in its own pixel letters, 106 by 15 pixels, `height` pixels tall. */
+export function Wordmark({ label, height = 20 }: { label: string; height?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M12 2 21 7 12 12 3 7z" fill="#6fe0a0" />
-      <path d="M3 7l9 5v10l-9-5z" fill="#3fcb7e" />
-      <path d="M21 7l-9 5v10l9-5z" fill="#24834f" />
-    </svg>
+    <img
+      src={wordmark}
+      width={Math.round((106 * height) / 15)}
+      height={height}
+      alt={label}
+      draggable={false}
+    />
   );
 }

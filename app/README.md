@@ -13,8 +13,8 @@ Electron, TypeScript and React. How players use it is in the [players' guide](..
 | `src/renderer/` | The screens (React): the pages in `pages/`, the shell, the design tokens and parts in `design/`, and every text in `texts/` |
 | `src/shared/` | What both sides use: the types, the list of requests (`ipc.ts`) and facts about the app and the pack |
 | `tests/` | Vitest tests: the core against stand-in game folders, a stand-in GitHub and the real data in `pack/` |
-| `scripts/` | `npm run dev`, `npm run build` and `npm run icons`, how Vite builds each part (`targets.ts`), and the installer's THIRD-PARTY-NOTICES.txt from what the build bundles (`notices.ts`) |
-| `build/` | The icons the installers use, and `installer.nsh`, the Windows uninstaller's own step |
+| `scripts/` | `npm run dev` and `npm run build`, how Vite builds each part (`targets.ts`), and the installer's THIRD-PARTY-NOTICES.txt from what the build bundles (`notices.ts`) |
+| `build/` | The icons the installers use (drawn by `tools/draw-brand.py`), and `installer.nsh`, the Windows uninstaller's own step |
 | `electron-builder.yml` | The installers: a one-click Windows setup, a Mac `.dmg` and `.zip` for Apple Silicon and Intel, and a Linux AppImage |
 | `CHANGELOG.md` | The app's own versions (tags `app-vX.Y.Z`) |
 

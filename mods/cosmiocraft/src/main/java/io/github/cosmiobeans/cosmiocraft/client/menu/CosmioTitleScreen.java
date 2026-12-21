@@ -110,7 +110,7 @@ public final class CosmioTitleScreen extends TitleScreen implements MenuScreen {
         int height = space.height();
         MenuLook.band(graphics, space.width(), height);
         MenuLook.picture(graphics, MenuLook.BRAND, brandX, height - MenuLook.ROW_TOP, MenuLook.BRAND_WIDTH,
-                MenuLook.BRAND_HEIGHT, 673, 88);
+                MenuLook.BRAND_HEIGHT, MenuLook.BRAND_PIXELS_WIDE, MenuLook.BRAND_PIXELS_HIGH);
         graphics.drawString(font, version, TEXT_SIDE, textY(), MenuLook.TEXT, true);
         int x = space.toUnits(mouseX);
         int y = space.toUnits(mouseY);

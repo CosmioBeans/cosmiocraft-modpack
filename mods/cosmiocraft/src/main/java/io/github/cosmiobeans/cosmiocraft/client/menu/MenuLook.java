@@ -26,12 +26,18 @@ final class MenuLook {
     static final int INK = 0xFF0C1A11;
     static final int CELL_HOVER = 0xFF35312B;
 
-    /** The cube and the name, 673 by 88 pixels, drawn 168 by 22 units. */
+    /**
+     * The block and the name, 1280 by 176 pixels, drawn 160 by 22 units: twice the pixels most windows need, smoothed
+     * down. tools/draw-brand.py draws it, and the other pictures of the block and the name.
+     */
     static final ResourceLocation BRAND = texture("brand.png");
-    static final int BRAND_WIDTH = 168;
+    static final int BRAND_WIDTH = 160;
     static final int BRAND_HEIGHT = 22;
-    /** The cube alone, 88 by 88 pixels. */
+    static final int BRAND_PIXELS_WIDE = 1280;
+    static final int BRAND_PIXELS_HIGH = 176;
+    /** The block alone, 176 by 176 pixels. */
     static final ResourceLocation CUBE = texture("cube.png");
+    static final int CUBE_PIXELS = 176;
     /** The Moon base, 3840 by 1080 pixels. */
     static final ResourceLocation MOON = texture("moon.png");
     private static final int MOON_WIDTH = 3840;

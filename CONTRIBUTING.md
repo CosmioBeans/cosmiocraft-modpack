@@ -6,7 +6,7 @@ mod or report a problem, or a pull request with a fix. The maintainer decides wh
 ## Setting up
 
 The tools need Git and Python 3.11 or newer (on Linux and macOS the command may be `python3`), with only its
-standard library. Building the server dashboard, and so a release, also needs JDK 21 or newer; the app needs Node.js
+standard library; `tools/draw-brand.py` also needs Pillow. Building the server dashboard, and so a release, also needs JDK 21 or newer; the app needs Node.js
 24 or newer.
 
 ```sh
@@ -16,6 +16,7 @@ python tools/build-quests.py --check     # quest book source; missing texts per 
 python tools/check-crash-rules.py        # the app's crash rules; missing texts per language
 python tools/build-dashboard.py --texts  # dashboard language files; texts still in English
 python tools/make-docs.py                # regenerates docs/keys.md and docs/mods.md
+python tools/draw-brand.py --check       # the pack's icon and name in the app, the game and the dashboard
 python tools/test-tools.py               # the tools' own tests
 python tools/build-release.py dev        # a test release in dist/
 ```

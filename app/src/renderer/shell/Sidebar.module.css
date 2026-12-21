@@ -14,11 +14,6 @@
   gap: 10px;
 }
 
-.wordmark {
-  font: 600 var(--size-heading)/1 var(--font-display);
-  font-variant-ligatures: none;
-}
-
 .nav {
   display: flex;
   flex-direction: column;

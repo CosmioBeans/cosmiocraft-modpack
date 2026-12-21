@@ -5,7 +5,7 @@ appId: io.github.cosmiobeans.cosmiocraft
 productName: CosmioCraft
 copyright: Copyright (c) CosmioBeans
 directories:
-  # build/icon.png and build/icon-mac.png, drawn by `npm run icons`.
+  # build/icon.png and build/icon-mac.png, drawn by tools/draw-brand.py.
   buildResources: build
   output: release
 files:
