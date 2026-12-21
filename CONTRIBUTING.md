@@ -6,8 +6,8 @@ mod or report a problem, or a pull request with a fix. The maintainer decides wh
 ## Setting up
 
 The tools need Git and Python 3.11 or newer (on Linux and macOS the command may be `python3`), with only its
-standard library; `tools/draw-brand.py` also needs Pillow. Building the server dashboard, and so a release, also needs JDK 21 or newer; the app needs Node.js
-24 or newer.
+standard library; `tools/draw-brand.py` also needs Pillow. Building the server dashboard, and so a release, also needs
+JDK 21 or newer; the app needs Node.js 24 or newer.
 
 ```sh
 python tools/check-mods.py               # mod jars' metadata: conflicts, missing or wrong-version dependencies

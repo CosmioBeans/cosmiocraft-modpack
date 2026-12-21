@@ -60,7 +60,7 @@ The [server guide](docs/server.md) covers each of these.
 
 - **[Mods](docs/mods.md)**: the full list with versions and licenses, generated from [`pack/mods.json`](pack/mods.json).
 - **[Keys](docs/keys.md)**: the key layout, generated from [`pack/keybinds.json`](pack/keybinds.json).
-- **[Quest book](docs/quests.md)**: FTB Quests, 38 chapters in seven groups, from the first night to space travel,
+- **[Quest book](docs/quests.md)**: FTB Quests, 39 chapters in seven groups, from the first night to space travel,
   boss rematches and Common works, goals the whole server shares. Members of a party (FTB Teams) share quest progress
   and land claims.
 - **[Privacy](docs/privacy.md)**: what the app, the pack's mods and the server tools send, and where.

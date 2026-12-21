@@ -535,7 +535,7 @@ text = "Disparar una ballesta."
 [quest.gear_combat.artifact]
 title = "Artefactos"
 text = [
-  "Los artefactos son baratijas mágicas de los cofres: zapatos de deporte, una bufanda de la suerte, gafas de visión nocturna...",
+  "Los artefactos son baratijas mágicas de los cofres: zapatos de deporte, una bufanda de la suerte, gafas de visión nocturna y más.",
   "Algunos cofres muerden: entre ellos se esconden mímics. Alt+H abre las ranuras de accesorios.",
 ]
 loot_title = "El contenido de un cofre de mina abandonada"

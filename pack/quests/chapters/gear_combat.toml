@@ -84,7 +84,7 @@ key = "artifact"
 title = "Artifacts"
 needs = "swing"
 text = [
-  "Artifacts are magic trinkets from chests: running shoes, a lucky scarf, night vision goggles...",
+  "Artifacts are magic trinkets from chests: running shoes, a lucky scarf, night vision goggles and more.",
   "Some chests bite back: mimics hide among them. Alt+H opens the accessory slots.",
 ]
 kill = "artifacts:mimic"

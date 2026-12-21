@@ -882,7 +882,7 @@
       "key": "key.keyboard.keypad.add",
       "modifier": "",
       "group": "Maps & claims",
-      "label": "Instant waypoint where you stand",
+      "label": "Instant waypoint at the player's position",
       "label_es": "Punto de ruta instantáneo donde está el jugador",
       "label_de": "Sofort-Wegpunkt am eigenen Standort",
       "label_fr": "Point de navigation instantané à la position du joueur",

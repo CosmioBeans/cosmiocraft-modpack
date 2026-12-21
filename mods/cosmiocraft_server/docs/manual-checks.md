@@ -37,7 +37,7 @@ Each check names what to do and what to see. Run them on a test server, never on
    a password; after `/cosmiocraft approve <name>` (`approve <name> <address>` when the name was held from two
    addresses) the next login reaches EasyAuth's password prompt as usual.
    EasyAuth asks for the password after the join, so its kicks are not refusals: they write `join` and `leave`
-   events and do not count towards the throttle.
+   events and do not count toward the throttle.
 10. **Proxy.** Behind a proxy (all players share one address), set `throttle = false` or list the proxy's address in
     `throttleExempt`, and check that refusals of one player never block the others.
 11. **Save-off.** Run `save-off`, wait 30 s, and check that state.json's `time` stops changing while the event file

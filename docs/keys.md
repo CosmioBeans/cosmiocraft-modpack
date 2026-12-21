@@ -44,7 +44,7 @@ back. Alt+X means hold Alt and press X.
 | Alt+Y | Show/hide minimap | Hides or shows the minimap. |  |
 | U | Waypoints list | Opens the list of saved waypoints. |  |
 | Alt+U | New waypoint | Makes a waypoint here, with a name and color to choose. |  |
-| Keypad + | Instant waypoint where you stand | Places a waypoint where the player stands, without asking for a name. | Xaero's default; laptops: Alt+U |
+| Keypad + | Instant waypoint at the player's position | Places a waypoint where the player stands, without asking for a name. | Xaero's default; laptops: Alt+U |
 | = (equals) | Minimap zoom in | Zooms the minimap in. |  |
 | - (minus) | Minimap zoom out | Zooms the minimap out. |  |
 | ' (apostrophe) | Claims & parties menu (Open Parties and Claims) | Opens the claims menu, to claim chunks and choose who may build in them. |  |

@@ -70,9 +70,8 @@ be turned off without losing a feature:
 
 The CosmioCraft mod also stops Veinminer's update checker, which otherwise asks Modrinth for the newest version at
 every start and downloads files into `config/Veinminer/update/` whatever its settings say. It patches the pinned
-Veinminer's code, so a different Veinminer would check again; the pin changes only with the mod tested. The mod's
-title-screen line asks the server the app put in the game's server list for its status, with the game's own status
-ping, and contacts nothing else.
+Veinminer's code, so a different Veinminer would check again; the pin changes only with the mod tested. The mod itself
+contacts nothing.
 
 Still on:
 
@@ -82,12 +81,19 @@ Still on:
   server; Moonlight's credits, CorgiLib's announcements and Exposure's supporters from their authors' sites. The
   Aether asks GitHub for its supporter list when a player joins a world it hasn't looked up yet (on the server, or in
   single player).
+- Creeper Overhaul reads its list of cosmetics, and which players wear which, from its author's site
+  (`creeperoverhaul.thatgravyboat.tech`) at every start, and downloads the pictures of those it shows. Its cosmetics
+  screen, opened from the mod's settings, signs in there with the player's Minecraft name, only on a click.
 - Better Clouds contacts its author's servers only after a cloud shader fails to compile or the graphics driver
   reports an error: it then reads a list from Google Cloud Storage and, when the list allows it, sends that error.
   Its issue report screen asks first.
 - Each game that plays an Etched music disc made from a web address (SoundCloud, Bandcamp and others) fetches the
   music from that address. Immersive Melodies' import screen sends the chosen file to api.conczin.net to convert it.
-
+- What Are They Up To shares, through the server, what a player is doing with the players nearby: typing (not the
+  text), which screen is open, a picture of that screen's middle (an inventory or a chest, for example) about twice a
+  second, the mouse's movement and clicks in it, the items moved, and being idle. Each kind can be turned off in
+  `config/watut-client.toml` in the game folder, and the server's `config/watut-server.toml` turns any of them off for
+  everyone.
 - On the server, EasyAuth sends a joining player's name to Mojang (`api.minecraftservices.com`), to learn whether it
   belongs to a Microsoft account. Skin Restorer asks Mojang for a joining player's skin by name. The `/skin` command
   asks the site it names: Mojang, ely.by or, for an image on the web, `api.mineskin.org`, which gets the image's
