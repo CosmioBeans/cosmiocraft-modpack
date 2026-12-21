@@ -948,7 +948,12 @@ public final class Dashboard {
         world.jobs().refuseControl();
         synchronized (actions) {
             refuseWhileBackingUp();
-            control.begin(action, running(), notices, from);
+            boolean running = running();
+            // Started moments ago, or up without its console yet: a second start would run beside it.
+            if (action.equals("start") && !running && (control.justStarted() || state.gameUp())) {
+                throw new RequestError("server.starting", "The server is starting or stopping.");
+            }
+            control.begin(action, running, notices, from);
         }
     }
 

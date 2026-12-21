@@ -33,6 +33,8 @@ public final class Pregen {
     private static final Pattern CONTINUING = Pattern.compile("Task continuing for (\\S+)\\.");
     private static final Pattern CANCELLED = Pattern.compile("Task cancelled for (\\S+)\\.");
     private static final Pattern DIMENSION = Pattern.compile("[a-z0-9_.-]+:[a-z0-9_./-]+");
+    /** A player's chat line or emote, which can hold the same words as Chunky's. */
+    private static final Pattern CHAT = Pattern.compile("^(?:\\[Not Secure\\] )?(?:<[^>\\s]+> |\\* \\S+ )");
 
     /**
      * A dimension's task as last seen. state: running, paused, stopped (by something else than the dashboard, or the
@@ -86,8 +88,20 @@ public final class Pregen {
         for (LogBook.Line l : lines) feed(l.text(), l.time());
     }
 
-    /** Takes one line of the log, or an answer to a command; returns whether it was one of Chunky's task lines. */
+    /**
+     * Takes one line of the log, or an answer to a command; returns whether it was one of Chunky's task lines. A chat
+     * line never counts, and neither does a line with a number too long to be Chunky's.
+     */
     public boolean feed(String text, long time) {
+        if (CHAT.matcher(text).lookingAt()) return false;
+        try {
+            return read(text, time);
+        } catch (NumberFormatException e) {
+            return false;
+        }
+    }
+
+    private boolean read(String text, long time) {
         Matcher m = RUNNING.matcher(text);
         if (m.find()) {
             Task old = tasks.get(m.group(1));

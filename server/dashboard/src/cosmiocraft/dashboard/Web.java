@@ -78,19 +78,22 @@ public final class Web {
 
     private void handle(HttpExchange x) throws IOException {
         try (x) {
-            String path = x.getRequestURI().getRawPath();
-            headers(x);
-            if (path.startsWith("/api/")) {
-                api(x, path.substring(5));
-            } else {
-                file(x, path);
-            }
-        } catch (RuntimeException e) {
-            System.err.println("dashboard: " + e);
+            // Caught inside: the exchange is still open, so the page gets the error and not a broken answer.
             try {
-                send(x, 500, new Problem("internal", "Internal error: " + e, "detail", String.valueOf(e)).toJson());
-            } catch (IOException | RuntimeException ignored) {
-                // the answer had already started
+                String path = x.getRequestURI().getRawPath();
+                headers(x);
+                if (path.startsWith("/api/")) {
+                    api(x, path.substring(5));
+                } else {
+                    file(x, path);
+                }
+            } catch (RuntimeException | IOException e) {
+                System.err.println("dashboard: " + e);
+                try {
+                    send(x, 500, new Problem("internal", "Internal error: " + e, "detail", String.valueOf(e)).toJson());
+                } catch (IOException | RuntimeException ignored) {
+                    // the answer had already started, or the page is gone
+                }
             }
         }
     }

@@ -135,14 +135,18 @@ public final class Backups {
         return out;
     }
 
-    /** Marks a backup to keep, or takes the mark off. Marks of backups that are gone are dropped. */
+    /**
+     * Marks a backup to keep, or takes the mark off. Marks of backups that are gone are dropped; those in a folder that
+     * isn't there now (a backup disk not mounted) stay.
+     */
     public synchronized void keep(String name, boolean keep) throws IOException {
         Set<String> marks = kept();
         if (keep) marks.add(name);
         else marks.remove(name);
         Set<String> present = new TreeSet<>();
         for (Backup b : list()) present.add(b.name());
-        marks.retainAll(present);
+        marks.removeIf(m -> !present.contains(m)
+            && Files.isDirectory(m.startsWith("world-") ? config.worldBackups : config.updateBackups));
         Files.createDirectories(keepFile.getParent());
         Path part = keepFile.resolveSibling("keep.json.part");
         Files.writeString(part, Json.pretty(new ArrayList<>(marks)), StandardCharsets.UTF_8);
@@ -425,7 +429,7 @@ public final class Backups {
     private static long folderSize(Path folder) {
         long[] total = {0};
         try {
-            Files.walkFileTree(folder, new SimpleFileVisitor<>() {
+            Files.walkFileTree(Files.isSymbolicLink(folder) ? folder.toRealPath() : folder, new SimpleFileVisitor<>() {
                 @Override
                 public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) {
                     total[0] += attrs.size();
@@ -458,27 +462,37 @@ public final class Backups {
             onBytes = listener;
         }
 
-        /** Adds a folder and everything in it (or one file), leaving out the files in skip (already added). */
+        /**
+         * Adds a folder and everything in it (or one file), leaving out the files in skip (already added). A folder
+         * that is a link (a world kept on another disk) is read where it leads, under its own name.
+         */
         void addTree(Path base, Path start, Set<Path> skip) throws IOException {
+            Path walked = Files.isSymbolicLink(start) ? start.toRealPath() : start;
             boolean[] firstFolder = {!skip.isEmpty()};
-            Files.walkFileTree(start, new SimpleFileVisitor<>() {
+            Files.walkFileTree(walked, new SimpleFileVisitor<>() {
+                /** Where a file read is in the archive: under start, as the server knows it. */
+                private Path named(Path p) {
+                    return start.resolve(walked.relativize(p).toString());
+                }
+
                 @Override
                 public FileVisitResult preVisitDirectory(Path dir, BasicFileAttributes attrs) throws IOException {
                     // With files added first, the folder itself was added with them.
-                    if (firstFolder[0] && dir.equals(start)) {
+                    if (firstFolder[0] && dir.equals(walked)) {
                         firstFolder[0] = false;
                         return FileVisitResult.CONTINUE;
                     }
-                    entry(base.relativize(dir).toString().replace('\\', '/') + "/", '5', 0, attrs.lastModifiedTime().toMillis(), null, null);
+                    entry(base.relativize(named(dir)).toString().replace('\\', '/') + "/", '5', 0, attrs.lastModifiedTime().toMillis(), null, null);
                     return FileVisitResult.CONTINUE;
                 }
 
                 @Override
                 public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) throws IOException {
-                    if (!attrs.isRegularFile() || skip.contains(file)) return FileVisitResult.CONTINUE;
+                    Path name = named(file);
+                    if (!attrs.isRegularFile() || skip.contains(name)) return FileVisitResult.CONTINUE;
                     // session.lock is held by the running game; the game makes a new one anyway.
                     if (file.getFileName().toString().equals("session.lock")) return FileVisitResult.CONTINUE;
-                    entry(base.relativize(file).toString().replace('\\', '/'), '0', attrs.size(),
+                    entry(base.relativize(name).toString().replace('\\', '/'), '0', attrs.size(),
                         attrs.lastModifiedTime().toMillis(), file, null);
                     return FileVisitResult.CONTINUE;
                 }

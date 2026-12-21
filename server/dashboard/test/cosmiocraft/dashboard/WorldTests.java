@@ -337,6 +337,46 @@ final class WorldTests {
         yes(!left.contains("world-2020-01-02-0000.tar.gz.label.json"), "their labels go with them: " + left);
         backups.keep("world-2020-01-01-0000.tar.gz", false);
         same(0, backups.kept().size());
+
+        // With the backup folder away (a disk not mounted), marking an update's backup keeps the world's marks.
+        backups.keep("world-2020-01-04-0000.tar.gz", true);
+        Path away = config.worldBackups.resolveSibling("away");
+        Files.move(config.worldBackups, away);
+        backups.keep("cosmiocraft-1.0.0-2020-01-05-0000", true);
+        Files.move(away, config.worldBackups);
+        yes(backups.kept().contains("world-2020-01-04-0000.tar.gz"), "the mark stays: " + backups.kept());
+
+        // A blank BACKUP_DIR is the default folder, not the server folder (which would put backups in the world).
+        Files.writeString(server.resolve("cosmiocraft").resolve("settings.conf"), "BACKUP_DIR=\n");
+        same(server.resolve("cosmiocraft").resolve("backups").resolve("world").normalize(), new Config(server).worldBackups);
+    }
+
+    /** A world folder that is a link to another disk is backed up with what it leads to. */
+    static void linkedWorld(Path root) throws Exception {
+        Path server = root.resolve("server");
+        Config config = server(server, 2, 1L, 100);
+        Path world = server.resolve("world");
+        Path elsewhere = root.resolve("disk").resolve("world");
+        Files.createDirectories(elsewhere.getParent());
+        Files.move(world, elsewhere);
+        try {
+            Files.createSymbolicLink(world, elsewhere);
+        } catch (IOException | UnsupportedOperationException e) {
+            System.out.println("      (links can't be made here: " + e + ")");
+            return;
+        }
+        Backups backups = new Backups(config, ZoneId.of("UTC"), () -> "world", new WorldLabels(config.data));
+        backups.make(SAVES, true);
+        List<String> names = new ArrayList<>();
+        try (Stream<Path> files = Files.list(config.worldBackups)) {
+            for (Path p : files.filter(p -> p.toString().endsWith(".tar.gz")).toList()) {
+                WorldArchive.read(p, (entry, data) -> {
+                    names.add(entry.path());
+                    return false;
+                });
+            }
+        }
+        yes(names.contains("world/level.dat") && names.contains("world/region/r.0.0.mca"), "the world is in it: " + names);
     }
 
     // ---- the World page's own actions ---------------------------------------------------------------------------
@@ -788,6 +828,12 @@ final class WorldTests {
         Files.writeString(server.resolve("mods").resolve("Chunky-NeoForge-1.4.23.jar"), "");
         yes(pregen.installed(), "Chunky's jar is found");
 
+        // A player's chat is never Chunky's, and a number too long for Chunky stops nothing.
+        String forged = "Task running for minecraft:overworld. Processed: 99999999999999999999 chunks (1%), ETA: 0:0:0, Rate: 1 cps";
+        yes(!pregen.feed("<Bob> " + forged, 900), "chat is not a progress line");
+        yes(!pregen.feed("[Not Secure] <Bob> " + forged, 900), "unsigned chat is not one either");
+        yes(!pregen.feed("[Chunky] " + forged, 900), "a number too long is no progress");
+        same(null, pregen.task("minecraft:overworld"));
         yes(pregen.feed("[Chunky] Task running for minecraft:overworld. Processed: 1234 chunks (5.67%), ETA: 1:02:03, "
             + "Rate: 98.7 cps, Current: 12, -34", 1000), "a progress line");
         Pregen.Task t = pregen.task("minecraft:overworld");

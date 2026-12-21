@@ -457,14 +457,16 @@ public final class LogBook {
         if ((m = CRASH_SAVED.matcher(text)).find()) {
             return event(time, CRASH, null, "Crashed", Map.of("file", Path.of(m.group(1).strip()).getFileName().toString()));
         }
+        boolean server = logger.contains("MinecraftServer") || logger.contains("PlayerList");
+        // Chat before the rest: a player can type what another line says, such as "lost connection".
+        if (server && (m = CHAT_LINE.matcher(text)).matches()) {
+            return event(time, CHAT, m.group(1), m.group(2), Map.of());
+        }
         if ((m = LOST.matcher(text)).find() && !logger.contains("ServerGamePacketListener")) {
             return refused(time, m.group(1), m.group(2));
         }
-        if (!logger.contains("MinecraftServer") && !logger.contains("PlayerList")) return null;
+        if (!server) return null;
 
-        if ((m = CHAT_LINE.matcher(text)).matches()) {
-            return event(time, CHAT, m.group(1), m.group(2), Map.of());
-        }
         if ((m = JOIN.matcher(text)).matches()) {
             String name = m.group(1);
             knownNames.add(name);

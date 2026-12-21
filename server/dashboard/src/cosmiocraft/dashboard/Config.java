@@ -77,7 +77,9 @@ public final class Config {
             warn = 60;
         }
         warnSeconds = Math.max(0, Math.min(warn, 600));
-        updateBackups = folder(updater.getOrDefault("BACKUP_DIR", "cosmiocraft/backups"));
+        // Blank is the default: the server folder itself would put the world's backups inside the world.
+        String backups = updater.getOrDefault("BACKUP_DIR", "").trim();
+        updateBackups = folder(backups.isEmpty() ? "cosmiocraft/backups" : backups);
         String world = conf.get("WORLD_BACKUPS").trim();
         worldBackups = world.isEmpty() ? updateBackups.resolve("world") : folder(world);
         backupEveryHours = whole(conf, "BACKUP_EVERY_HOURS", 0, BACKUP_HOURS_MAX);

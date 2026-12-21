@@ -1091,6 +1091,12 @@ final class Update {
         }
 
         if (later) return waitForStart(oldVersion, dl);
+        // Started by hand while the files downloaded: nothing goes in under a running game.
+        if (!atStart && !install
+            && (outside.serverRunning(server) || heldOpen(server.resolve("logs").resolve("latest.log")))) {
+            throw new Stop("the server was started while the update downloaded. Nothing was changed: run this again, and the\n"
+                + "   update waits for the server's next start.");
+        }
 
         // Whatever waited in pending/files is in staging now, and the update that waited is this one or one this
         // replaces. At the start, this release itself is still in pending: it moves to cosmiocraft/release once the
@@ -1428,7 +1434,8 @@ final class Update {
     }
 
     private static long treeSize(Path dir) throws IOException {
-        try (var s = Files.walk(dir)) {
+        // A world folder that is a link counts what it leads to.
+        try (var s = Files.walk(Files.isSymbolicLink(dir) ? dir.toRealPath() : dir)) {
             return s.filter(Files::isRegularFile).mapToLong(f -> {
                 try {
                     return Files.size(f);

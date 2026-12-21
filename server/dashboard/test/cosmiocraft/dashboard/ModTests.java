@@ -572,10 +572,13 @@ final class ModTests {
         same(new ServerFiles.Control(null, true), files.control());
         same("restartUnplanned", first(log, LogBook.DASHBOARD).detail().get("what"));
 
-        // The server is not running at the time: nothing to restart.
+        // The server is not running at the time: nothing to restart. One reading isn't proof (heavy lag), three are.
         plan.plan(at, null, null);
         game.running = false;
         plan.tick(at - 30_000);
+        same(at, files.control().restartAt());
+        plan.tick(at - 25_000);
+        plan.tick(at - 20_000);
         same(1, game.restarts);
         same(null, files.control().restartAt());
         same("restartSkipped", first(log, LogBook.DASHBOARD).detail().get("what"));

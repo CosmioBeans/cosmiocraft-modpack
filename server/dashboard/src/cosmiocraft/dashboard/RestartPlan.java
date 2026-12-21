@@ -59,6 +59,8 @@ public final class RestartPlan {
     private volatile long begun;
     /** Whether the planned restart waited for a world backup: then it isn't late, however long the backup took. */
     private volatile boolean held;
+    /** Readings in a row that found the server stopped at the planned time. */
+    private int stoppedReadings;
 
     public RestartPlan(ServerFiles files, ActionNotes notes, int warnSeconds, Server server) {
         this.files = files;
@@ -149,12 +151,15 @@ public final class RestartPlan {
             return;
         }
         if (!server.running()) {
+            // One reading can fail under heavy lag: the plan is skipped once the server reads as stopped three times.
+            if (++stoppedReadings < 3) return;
             clear(c);
             Map<String, Object> d = new LinkedHashMap<>();
             d.put("at", c.restartAt());
             notes.note(null, "restartSkipped", "Planned restart skipped: the server was not running", d);
             return;
         }
+        stoppedReadings = 0;
         try {
             server.restart(notices);
             begun = now;
@@ -173,6 +178,7 @@ public final class RestartPlan {
 
     private void clear(ServerFiles.Control c) {
         held = false;
+        stoppedReadings = 0;
         try {
             write(x -> x.withRestartAt(null));
         } catch (RequestError e) {

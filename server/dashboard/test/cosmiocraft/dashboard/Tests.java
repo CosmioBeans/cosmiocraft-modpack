@@ -82,6 +82,7 @@ public final class Tests {
             test("Attention items are dismissed until something newer happens", () -> dismissed(root.resolve("dismissed")));
             test("Whether a backup holds the current world", WorldTests::sameWorld);
             test("Backups marked to keep outlast pruning", () -> WorldTests.keep(root.resolve("keep")));
+            test("A world folder that is a link is backed up", () -> WorldTests.linkedWorld(root.resolve("linked")));
             test("A restore backs up first, and changes nothing when it fails", () -> WorldTests.restore(root.resolve("restore")));
             test("Backups: the settings on the page, deleting one, and what the updater keeps", () -> WorldTests.manage(root.resolve("manage")));
             test("Game rules: values, defaults and changes", () -> WorldTests.rules(root.resolve("rules")));
@@ -489,6 +490,8 @@ public final class Tests {
             "[" + day + "09:05:00.000] " + list + "Alexandra_Rios[/203.0.113.5:50000] logged in with entity id 1 at (1.0, 64.0, 2.0)",
             "[" + day + "09:05:00.100] " + main + "Alexandra_Rios joined the game",
             "[" + day + "09:06:00.000] " + main + "<Alexandra_Rios> hello",
+            // Chat that reads like a refused login stays chat.
+            "[" + day + "09:06:30.000] " + main + "<Alexandra_Rios> (/203.0.113.9) lost connection: You are banned",
             "[" + day + "09:07:00.000] " + login + "Ferret_99 (/198.51.100.2:1234) lost connection: You are not white-listed on this server!",
             "[" + day + "09:08:00.000] " + login + "com.mojang.authlib.GameProfile@1a2b3c[id=0b0e9a6a-53b8-3ad5-9d0d-1b2a6e3f0c11,name=Tomasz_W,properties={}] lost connection: You are trying to connect to a server that is running NeoForge, but you are not. Please install NeoForge Version: 21.1.267 to connect to this server.",
             "[" + day + "09:09:00.000] " + login + "/192.0.2.77:61467 lost connection: Internal Exception: io.netty.handler.codec.DecoderException: java.io.IOException: Packet login/serverbound/minecraft:hello (ServerboundHelloPacket) was larger than I expected",
@@ -503,15 +506,16 @@ public final class Tests {
         List<String> kinds = new ArrayList<>();
         List<LogBook.Event> events = log.newest(100);
         for (LogBook.Event e : events) kinds.add(e.kind());
-        same(List.of("stopped", "left", "death", "advancement", "lag", "scanner", "refused", "refused", "chat", "joined", "started"), kinds);
-        same("203.0.113.5", events.get(9).detail().get("address"));
+        same(List.of("stopped", "left", "death", "advancement", "lag", "scanner", "refused", "refused", "chat", "chat", "joined", "started"), kinds);
+        same("Alexandra_Rios", events.get(8).player());
+        same("203.0.113.5", events.get(10).detail().get("address"));
         same("neoforge", events.get(6).detail().get("why"));
         same("Tomasz_W", events.get(6).player());
         same("whitelist", events.get(7).detail().get("why"));
         same("198.51.100.2", events.get(7).detail().get("address"));
         same("192.0.2.77", events.get(5).detail().get("address"));
         same(5000L, events.get(4).detail().get("ms"));
-        same(12, log.linesAfter(0, 100).size());
+        same(13, log.linesAfter(0, 100).size());
         yes(log.online().isEmpty(), "nobody is online after the server stopped");
         same(null, log.startedAt());
     }
