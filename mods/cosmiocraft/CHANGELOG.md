@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.8
+
+- The loading screen has a ring of squares that turns as long as the game draws frames, so a game that is still loading
+  is told apart from one that is stuck, and a note to leave the mouse and keyboard alone until loading ends. Its line
+  with the progress and the note show from the start of the first load, drawn with the game's font pictures before the
+  game's own font has loaded.
+- The game's window has the pack's icon in place of the game's grass block: in the taskbar, the window's corner and a
+  Mac's dock.
+- A server without a server-icon.png of its own shows the pack's icon in the server list.
+
 ## 0.2.7
 
 - The menus and the loading screen show the pack's new icon and name: a grass block whose sides are the night sky,

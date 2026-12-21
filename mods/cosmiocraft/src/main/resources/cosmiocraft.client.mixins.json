@@ -23,7 +23,8 @@
     "PushToTalkMixin",
     "QuarkInventoryKeysMixin",
     "QuiverKeyMixin",
-    "TrashSlotKeysMixin"
+    "TrashSlotKeysMixin",
+    "WindowIconMixin"
   ],
   "injectors": {
     "defaultRequire": 1

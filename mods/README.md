@@ -31,6 +31,9 @@ the server, since a refused player's game has none of its files.
 - the pack's main menu, pause menu and loading screen, drawn by the mod in place of the game's: the Moon base behind a
   band with the pack's name and the buttons, the turning Moon behind the other menus, dark buttons and sliders
   everywhere ([The menus](#the-menus));
+- the pack's icon in place of the game's grass block: on the game's window (the taskbar and the window's corner on
+  Windows and Linux, the dock on a Mac), and in the server list for a server without a `server-icon.png` of its own.
+  The pictures are in `assets/cosmiocraft/icons`, drawn by `tools/draw-brand.py`;
 - tips on the screens that load a world, and session files with real frame times for the app
   ([cosmiocraft/docs/session-files.md](cosmiocraft/docs/session-files.md));
 - fixes for Distant Horizons' fog, Northstar's Mars worm nests, Northstar Structures' repeated log lines, Brewin' and
@@ -113,9 +116,12 @@ Aether's menu) gives way to the pack's. The demo and the pause without a menu (F
 
 Both menus measure in units of their own: the window's height holds 360, each a whole number of pixels, whatever GUI
 scale the player chose, and a unit gets smaller when the row wouldn't fit across the window. The loading screen, shown
-while the game loads its mods and whenever it reloads its resources, has the pack's name, a green bar and a line with
-the progress on the same dark ground, in the same units; the line shows once the game's font has loaded. The early
-window before it is NeoForge's.
+while the game loads its mods and whenever it reloads its resources, has the pack's name, a green bar, a line with
+the progress, a ring of squares that turns with every frame the game draws, and a note to leave the mouse and keyboard
+alone, on the same dark ground and in the same units. Until the game's own font and texts have loaded, late in the
+first load, the line and the note are drawn with the letters of the game's font pictures and the pack's language
+files, read straight from the resources (`EarlyText`); a language whose letters aren't in those pictures shows English
+until then. The early window before it is NeoForge's.
 
 The pictures are in `assets/cosmiocraft/textures/menu`. The game's buttons, sliders and title panorama (the turning
 Moon behind every other menu) are replaced in `assets/minecraft/textures/gui`, below the player's resource packs.

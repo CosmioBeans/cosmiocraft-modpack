@@ -19,6 +19,7 @@
   "cosmiocraft.menu.version_unknown": "CosmioCraft, Minecraft %s",
   "cosmiocraft.loading.mods": "Loading mods, %s%%",
   "cosmiocraft.loading.resources": "Loading resources, %s%%",
+  "cosmiocraft.loading.hands_off": "Leave the mouse and keyboard alone until loading ends. A click or a key press before then can make the window stop responding.",
   "cosmiocraft.voice.not_connected": "Voice chat is not connected. The server's UDP port %s may be closed; the owner can check it.",
   "fml.menu.mods.info.description.cosmiocraft": "The CosmioCraft modpack's own mod, for the server and every player's game.",
   "advancement.cosmiocraft.mission.root.title": "Mission log",

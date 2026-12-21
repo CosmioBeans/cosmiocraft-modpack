@@ -10,6 +10,7 @@
     "NetworkRegistryMixin",
     "NorthstarStructuresLogMixin",
     "NorthstarWormNestMixin",
+    "ServerIconMixin",
     "VeinminerUpdatesMixin"
   ],
   "client": [

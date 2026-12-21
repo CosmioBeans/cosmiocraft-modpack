@@ -5,6 +5,22 @@ it applies to a modpack: a new major version for a change that needs a new world
 new Minecraft version), a minor version for added or removed mods and quests, and a patch version for fixes and
 updated mod versions.
 
+## [1.6.2] - 2026-12-21
+
+A loading screen that shows the game is still working, and what other players are doing.
+
+### For players
+
+- The loading screen has a turning ring of squares, so a game that is still loading is told apart from a stuck one,
+  and a note to leave the mouse and keyboard alone until loading ends. Its progress line and the note show from the
+  start of the first load.
+- The game's window has the pack's icon in the taskbar, in place of the game's grass block.
+
+### For servers
+
+- A server without a `server-icon.png` of its own shows the pack's icon in the server list. A server's own icon stays,
+  and the **Server list** section of the dashboard's **Server** page still replaces it.
+
 ## [1.6.1] - 2026-12-20
 
 The pack's new icon and name, and ambient sounds that suit each dimension.
@@ -815,6 +831,7 @@ The first public release.
 - An updater that backs up what it replaces, warns players, restarts the server, and undoes an update that doesn't
   start; `--rollback` undoes the last update.
 
+[1.6.2]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.6.2
 [1.6.1]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.6.1
 [1.6.0]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.6.0
 [1.5.4]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.5.4

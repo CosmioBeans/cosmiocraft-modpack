@@ -8,6 +8,7 @@ pixel, its color in PALETTE. Change a pixel here, run this tool, and every pictu
   app/src/renderer/shell/brand/*.svg         the app's sidebar
   server/dashboard/web/icon.svg              the dashboard's tab icon
   mods/cosmiocraft/.../textures/menu/        the game's main menu, pause menu and loading screen
+  mods/cosmiocraft/.../icons/                the game window's icon, and the server list's for a server without its own
 
   python tools/draw-brand.py           draw them all
   python tools/draw-brand.py --check   only say whether the files match these pixels
@@ -233,6 +234,7 @@ def social():
 
 
 MENU = 'mods/cosmiocraft/src/main/resources/assets/cosmiocraft/textures/menu/'
+ICONS = 'mods/cosmiocraft/src/main/resources/assets/cosmiocraft/icons/'
 BLUR = '{\n  "texture": {\n    "blur": true\n  }\n}\n'
 
 
@@ -253,6 +255,11 @@ def outputs():
         # drawn 22 by 22 units in the pause menu's band
         (MENU + 'cube.png', block_png(176)),
         (MENU + 'cube.png.mcmeta', BLUR),
+        # the game window's icon in the sizes the game gives Windows and Linux, and a Mac's dock tile
+        *[(ICONS + f'icon_{n}x{n}.png', block_png(n)) for n in (16, 32, 48, 128, 256)],
+        (ICONS + 'icon_mac.png', mac_icon().resize((512, 512), Image.LANCZOS)),
+        # the server list's icon, which the game requires to be 64 by 64
+        (ICONS + 'server_icon.png', block_png(64)),
     ]
 
 
