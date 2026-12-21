@@ -11,7 +11,7 @@ Updated mods with fixes for crashes and for lost or doubled items and mobs, and 
 
 ### For players
 
-- 43 mods updated. The fixes that matter most in play:
+- 41 mods updated. The fixes that matter most in play:
   - Carry On: placing a carried block no longer crashes with mods that hook into placing, picking up a part of a
     multipart mob no longer doubles the mob, and stairs face the way they were placed.
   - Friends&Foes: no crash when a citadel generates in the Nether, or with a zombie horse trap on a server.
@@ -25,7 +25,7 @@ Updated mods with fixes for crashes and for lost or doubled items and mobs, and 
   - The Undergarden: no crash from cloggrum buckets with some other mods' fluids.
   - Distant Horizons (an extra): corrupted far terrain is deleted and built again, and far terrain loads faster.
   - Polymorph (a beta): a crafting grid filled from JEI makes the recipe picked in JEI again, when two recipes share
-    the same ingredients. With the JEI in 1.6.2 that part never loaded.
+    the same ingredients. In 1.6.2 that part never loaded.
   - Simple Voice Chat (a beta): joining a group from another group no longer leaves the groups shown wrong, and bad
     data from a player no longer drops them from voice chat.
   - FTB Quests: the quest book shows a quest's prerequisites and the quests after it in side panels, and the pinned

@@ -4,7 +4,7 @@
 
 CosmioCraft is Minecraft **1.21.1** with **NeoForge 21.1.267**: 185 mods (119 on both the server and players' games, 32 for players only, 34 for the server only), and 4 optional extras for players, with 3 more mods that come with them. It also ships 6 shader packs.
 
-A player downloads 151 mods, about 883 MB. Every file is pinned by its exact version and SHA-512 in `pack/mods.json`, and is downloaded straight from where its author publishes it (cdn.modrinth.com, github.com, maven.ftb.dev, maven.tamaized.com); nothing is re-hosted.
+A player downloads 151 mods, about 879 MB. Every file is pinned by its exact version and SHA-512 in `pack/mods.json`, and is downloaded straight from where its author publishes it (cdn.modrinth.com, github.com, maven.ftb.dev, maven.tamaized.com); nothing is re-hosted.
 
 ## On the server and in every player's game (119)
 
@@ -76,7 +76,7 @@ Content mods and the libraries they need: the server refuses a player whose game
 | [Iron Furnaces](https://modrinth.com/mod/iron-furnaces) | 4.3.2 | 577 KB | Apache-2.0 |
 | [Jade](https://modrinth.com/mod/jade) | 15.11.0+neoforge | 738 KB | CC-BY-NC-SA-4.0 |
 | [Joy of Painting](https://modrinth.com/mod/joy-of-painting) | 1.21.1-3.0.0 | 622 KB | GPL-3.0-or-later |
-| [Just Enough Items (JEI)](https://modrinth.com/mod/jei) | 19.76.1.484 | 7.1 MB | MIT |
+| [Just Enough Items (JEI)](https://modrinth.com/mod/jei) | 19.64.0.455 | 2.4 MB | MIT |
 | [Kambrik](https://modrinth.com/mod/kambrik) | 8.0.0-beta.2 | 436 KB | MPL-2.0 |
 | [Kotlin for Forge](https://modrinth.com/mod/kotlin-for-forge) | 5.13.0 | 7.4 MB | LGPL-2.1-only |
 | [KotlinLangForge](https://modrinth.com/mod/kotlin-lang-forge) | 2.21.0-k2.5.0-3.0+neoforge | 8.5 MB | GPL-3.0-only |
@@ -89,7 +89,7 @@ Content mods and the libraries they need: the server refuses a player whose game
 | [Macaw's Furniture](https://modrinth.com/mod/macaws-furniture) | 3.4.1 | 2.1 MB | All Rights Reserved |
 | [Macaw's Roofs](https://modrinth.com/mod/macaws-roofs) | 2.3.2 | 1.8 MB | All Rights Reserved |
 | [Macaw's Windows](https://modrinth.com/mod/macaws-windows) | 2.4.2 | 1.3 MB | All Rights Reserved |
-| [MezzConfig](https://modrinth.com/mod/mezzconfig) | 0.7.6 | 348 KB | MIT |
+| [MezzConfig](https://modrinth.com/mod/mezzconfig) | 0.7.1 | 347 KB | MIT |
 | [ModernFix](https://modrinth.com/mod/modernfix) | 5.28.0+mc1.21.1 | 643 KB | LGPL-3.0-only |
 | [Moonlight Lib](https://modrinth.com/mod/moonlight) | 1.21.1-3.9.6 | 2.4 MB | LGPL with additional dependency clause |
 | [More Armor Trims](https://modrinth.com/mod/more-armor-trims) | 1.5.4.1-1.21.1 | 168 KB | GPL-3.0-or-later |
