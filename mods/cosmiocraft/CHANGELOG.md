@@ -7,6 +7,8 @@
 - AmbientSounds is silent in the Undergarden and the Bumblezone, which have ambient sounds of their own. It played the
   Overworld's there by biome name, so forest birds could sing in the Undergarden's forests. The Otherside has the deep
   dark's drone and dripping water.
+- With the shader packs, the glow of the Noctilume mod's mineral pools is rose and that of its caves star white, as they
+  are without them.
 
 ## 0.2.6
 

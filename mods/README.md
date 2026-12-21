@@ -88,7 +88,8 @@ A shader pack knows the Overworld, the Nether and the End, and draws every other
 there. Noctilume, a dimension of the pack's own that isn't released yet, is also `glow`: its dim light has the color of
 the place the player is in, where shader packs make all light from blocks orange. `uniforms` holds the values the
 changed code can use, such as that color, written like the custom uniforms of a shader pack. Iris tells packs a biome's
-`downfall`, so each place in Noctilume has another one.
+`downfall` and `temperature`, so each place on Noctilume's land has a downfall of its own, and its caves are colder
+than the land.
 
 - `has`: options that only this pack has, by which the mod recognizes it, also with Euphoria Patches or a new version;
 - `options`: the pack's options to set, for `space`, `air`, `glow` or, in every world listed, `both`;

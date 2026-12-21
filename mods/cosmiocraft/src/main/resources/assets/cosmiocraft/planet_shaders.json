@@ -19,9 +19,21 @@
     },
     {
       "world": "glow",
+      "type": "float",
+      "name": "mineralPools",
+      "value": "smooth(if(rainfall < 0.45, 1.0, 0.0), 15, 15)"
+    },
+    {
+      "world": "glow",
+      "type": "float",
+      "name": "starlitHollows",
+      "value": "smooth(if(temperature < 0.5, 1.0, 0.0), 15, 15)"
+    },
+    {
+      "world": "glow",
       "type": "vec3",
       "name": "glowColor",
-      "value": "vec3(0.10 + 0.14 * helixForest, 0.74 - 0.34 * helixForest, 0.66 + 0.44 * helixForest)"
+      "value": "vec3(0.10 + 0.14 * helixForest + 0.56 * mineralPools + 0.52 * starlitHollows, 0.74 - 0.34 * helixForest - 0.44 * mineralPools + 0.02 * starlitHollows, 0.66 + 0.44 * helixForest - 0.21 * mineralPools + 0.32 * starlitHollows)"
     }
   ],
   "packs": [
