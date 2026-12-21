@@ -15,9 +15,13 @@ A loading screen that shows the game is still working, and what other players ar
   and a note to leave the mouse and keyboard alone until loading ends. Its progress line and the note show from the
   start of the first load.
 - The game's window has the pack's icon in the taskbar, in place of the game's grass block.
+- **What Are They Up To** shows what other players are doing: typing, looking at a screen such as their inventory or a
+  chest, or idle and asleep, with "Zz" in the player list. Each player can turn off what their game shares in the
+  mod's settings. Its library CoroUtil comes with it.
 
 ### For servers
 
+- What Are They Up To and CoroUtil are new on the server too: the server passes each player's state on to the others.
 - A server without a `server-icon.png` of its own shows the pack's icon in the server list. A server's own icon stays,
   and the **Server list** section of the dashboard's **Server** page still replaces it.
 

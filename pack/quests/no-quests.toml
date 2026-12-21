@@ -54,6 +54,7 @@ ok-zoomer = "optional client: zoom key"
 trashslot = "comfort: a trash slot in inventory screens"
 polymorph = "comfort: picks between recipes with the same ingredients"
 open-together = "comfort: matching doors, trapdoors and fence gates open together"
+what-are-they-up-to = "multiplayer visuals: shows players typing, in a screen or idle"
 
 # Libraries
 architectury-api = "library for several mods"
@@ -86,3 +87,4 @@ mezzconfig = "client config library (JEI)"
 prickle = "client library"
 yacl = "client config library"
 puzzles-lib = "library (Pick Up Notifier, Mindful Darkness, Illager Invasion, Mutant Monsters)"
+coroutil = "library (What Are They Up To)"
