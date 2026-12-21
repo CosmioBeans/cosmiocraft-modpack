@@ -192,8 +192,8 @@ build does. Its rules:
   log and console. There it writes only `control.json` and the answers in `requests/`
   ([formats](mods/cosmiocraft_server/docs/server-files.md)).
 - **The app's design rules and styles apply** ([The CosmioCraft app](#the-cosmiocraft-app)), with type and spacing
-  for hierarchy. `tokens.css`, `base.css`, `panel.css` and `controls.css` come from `app/src/renderer/design`; `--prepare` and the
-  jar build copy them into `web/shared/` (ignored by git), so they change in the app only.
+  for hierarchy. `tokens.css`, `base.css`, `panel.css` and `controls.css` come from `app/src/renderer/design`;
+  `--prepare` and the jar build copy them into `web/shared/` (ignored by git), so they change in the app only.
 - **Lists, tables, logs and charts sit in a panel** (`panel()` in `web/js/ui.js`): a head with the title, count and
   tools, and a body that scrolls inside the frame. Pages fit the window; only the area under the mouse scrolls.
 - **Every text is in `web/js/texts/en.js`.** Every build first checks the other language files against it and stops
