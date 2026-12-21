@@ -39,6 +39,10 @@ the server, since a refused player's game has none of its files.
 - the skies of other worlds: ATMOSPHERICS leaves them to the mods they belong to, Northstar's worlds have a sun and no
   weather where there is no air, and the pack's shader packs get the options and code changes each planet needs from
   `assets/cosmiocraft/planet_shaders.json` ([Shader packs on planets](#shader-packs-on-planets));
+- AmbientSounds' sounds by dimension (`assets/ambientsounds/basic/dimensions`): silent on the Moon, Mercury and the
+  orbits, which have no air, and in the Undergarden and the Bumblezone, which have ambient sounds of their own; the
+  deep dark's drone and dripping water in the Otherside. Its own files give the Nether and the End their low drones
+  and Mars and Venus wind; the other worlds take the Overworld's sounds by biome;
 - keys: Simple Voice Chat's push to talk and whisper, and Supplementaries' quiver key, wait for their modifier, and
   the inventory keys of TrashSlot, Sophisticated Backpacks, the Aether and Quark stay out while text is being written;
 - titles and subtitles drawn smaller where they would run past the window's edges;

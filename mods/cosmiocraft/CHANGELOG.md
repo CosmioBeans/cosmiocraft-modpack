@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.7
+
+- AmbientSounds is silent in the Undergarden and the Bumblezone, which have ambient sounds of their own. It played the
+  Overworld's there by biome name, so forest birds could sing in the Undergarden's forests. The Otherside has the deep
+  dark's drone and dripping water.
+
 ## 0.2.6
 
 - The pack's own main menu, pause menu and loading screen. The main menu shows the Moon base behind a dark band with the

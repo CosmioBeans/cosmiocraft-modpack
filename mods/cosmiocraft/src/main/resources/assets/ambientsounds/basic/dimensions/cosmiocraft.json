@@ -3,7 +3,9 @@
     "dimension-names": [
         "northstar:moon",
         "northstar:mercury",
-        "northstar:*_orbit"
+        "northstar:*_orbit",
+        "undergarden:undergarden",
+        "the_bumblezone:the_bumblezone"
     ],
     "mute": true,
     "biome-selector": {

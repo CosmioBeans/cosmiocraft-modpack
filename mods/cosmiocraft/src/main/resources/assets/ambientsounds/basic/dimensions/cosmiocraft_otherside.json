@@ -1,0 +1,38 @@
+{
+    "name": "cosmiocraft_otherside",
+    "dimension-names": [
+        "deeperdarker:otherside"
+    ],
+    "rain": false,
+    "storm": false,
+    "biome-selector": {
+        "always": false
+    },
+    "regions": [
+        {
+            "name": "otherside",
+            "sounds": [
+                {
+                    "name": "deep-dark",
+                    "category": "cave",
+                    "files": [
+                        "ambientsounds:cave.deep-dark"
+                    ],
+                    "volume": 0.7
+                },
+                {
+                    "name": "water-droplets",
+                    "category": "cave",
+                    "files": [
+                        "ambientsounds:cave.cave-water5"
+                    ],
+                    "length": {
+                        "min": 400,
+                        "max": 700
+                    },
+                    "volume": 0.2
+                }
+            ]
+        }
+    ]
+}
