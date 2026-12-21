@@ -1,6 +1,6 @@
 // The graphics level on Extras & graphics: Low, Medium or High, written to the game's options.txt, and the mod settings
 // that go with Low.
-import type { GameAccess } from './game.ts';
+import { ownData, type GameAccess } from './game.ts';
 import { ActionError, attempt } from './problems.ts';
 import {
   applyGraphicsLevel,
@@ -48,7 +48,8 @@ export function graphicsHandlers(
         tasks.run('settings', async () => {
           const found = await game.find();
           if (found.state === 'not-installed') throw new ActionError('not-installed', what);
-          if (found.state === 'no-pack-data') throw new ActionError('offline', what);
+          if (found.state === 'no-pack-data' || !ownData(found))
+            throw new ActionError('offline', what);
           await game.ensureClosed(found.gameDir);
           const changed = await applyGraphicsLevel(
             found.gameDir,

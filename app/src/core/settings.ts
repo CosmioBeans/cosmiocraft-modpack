@@ -5,6 +5,8 @@ import { LANGUAGES, LAUNCHER_IDS, type Settings } from '../shared/types.ts';
 export class SettingsStore {
   readonly #file: string;
   #data: JsonObject;
+  /** The change being saved; the next waits for it. */
+  #saving: Promise<unknown> = Promise.resolve();
 
   private constructor(file: string, data: JsonObject) {
     this.#file = file;
@@ -38,13 +40,20 @@ export class SettingsStore {
     };
   }
 
-  async update(patch: Partial<Settings>): Promise<Settings> {
-    // null removes a setting.
-    const next: JsonObject = Object.fromEntries(
-      Object.entries({ ...this.#data, ...patch }).filter(([, value]) => value !== null),
-    );
-    await writeFileAtomic(this.#file, JSON.stringify(next, null, 2) + '\n');
-    this.#data = next;
-    return this.current;
+  /**
+   * Saves a change. Changes are saved one after another, each on top of the one before, so two at the same moment
+   * both count. null removes a setting.
+   */
+  update(patch: Partial<Settings>): Promise<Settings> {
+    const run = this.#saving.then(async () => {
+      const next: JsonObject = Object.fromEntries(
+        Object.entries({ ...this.#data, ...patch }).filter(([, value]) => value !== null),
+      );
+      await writeFileAtomic(this.#file, JSON.stringify(next, null, 2) + '\n');
+      this.#data = next;
+      return this.current;
+    });
+    this.#saving = run.catch(() => undefined);
+    return run;
   }
 }

@@ -2,7 +2,7 @@
 // will happen, and the install itself as a task the screens follow.
 import type { RepairRecord } from './crash-fix.ts';
 import { basename } from 'node:path';
-import type { GameAccess } from './game.ts';
+import { ownData, type GameAccess } from './game.ts';
 import { packToInstall } from './pack-data.ts';
 import { ActionError, attempt } from './problems.ts';
 import {
@@ -194,7 +194,7 @@ export function installHandlers(parts: InstallParts): InstallHandlers {
       case 'extras': {
         const { gameDir, launcher } = await installed();
         const found = await game.find();
-        if (found.state !== 'ready')
+        if (found.state !== 'ready' || !ownData(found))
           throw new ActionError('offline', 'No data for the installed pack');
         return {
           ...base,
@@ -351,7 +351,7 @@ export function installHandlers(parts: InstallParts): InstallHandlers {
         tasks.run('check', async (report, signal) => {
           const { launcher } = await installed();
           const found = await game.find();
-          if (found.state !== 'ready')
+          if (found.state !== 'ready' || !ownData(found))
             throw new ActionError('offline', 'No data for the installed pack');
           const files = await checkModsFolder(found.gameDir, found.pack, { report, signal, log });
           const neoForge = await checkNeoForge({

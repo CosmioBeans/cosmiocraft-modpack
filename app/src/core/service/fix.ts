@@ -1,6 +1,6 @@
 // "Fix or remove" on Settings: cleaning up what older installs left behind, and uninstalling the pack.
 import { join } from 'node:path';
-import type { GameAccess } from './game.ts';
+import { ownData, type GameAccess } from './game.ts';
 import { ActionError, attempt } from './problems.ts';
 import { readJsonObject } from '../files.ts';
 import { isInside, minecraftDir, type UserDirs } from '../game/folders.ts';
@@ -66,7 +66,9 @@ export function fixHandlers(parts: FixParts): FixHandlers {
         // The pack's NeoForge installation is only a leftover when it isn't the one the pack uses: the
         // installer's own "NeoForge" profile on the pack's version.
         const neoForge =
-          found.state === 'ready' ? [`neoforge-${found.pack.release.neoForge.version}`] : [];
+          found.state === 'ready' && ownData(found)
+            ? [`neoforge-${found.pack.release.neoForge.version}`]
+            : [];
         const menuFolder =
           places.localAppData === null
             ? null

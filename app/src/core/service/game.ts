@@ -15,6 +15,14 @@ export interface InstalledGame {
   pack: PackData;
 }
 
+/**
+ * Whether the data is the installed version's own. When that version's data can't be had, the newest cached version
+ * stands in: it describes the game, and nothing that changes the game uses it.
+ */
+export function ownData(found: InstalledGame): boolean {
+  return found.pack.release.version === found.version;
+}
+
 export type GameLookup =
   | { state: 'not-installed' }
   /** Installed, but its version's data couldn't be fetched or found in the cache. */

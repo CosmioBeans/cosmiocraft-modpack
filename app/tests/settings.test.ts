@@ -21,6 +21,17 @@ describe('settings', () => {
     expect(again.current).toMatchObject({ language: 'es', serverAddress: 'play.example.com' });
   });
 
+  it('keep both of two changes made at the same moment', async () => {
+    const file = join(await tempFolder(), 'settings.json');
+    const store = await SettingsStore.open(file);
+    await Promise.all([
+      store.update({ gameDir: '/games/CosmioCraft', launcher: 'official' }),
+      store.update({ language: 'es' }),
+    ]);
+    const saved: unknown = JSON.parse(await readFile(file, 'utf8'));
+    expect(saved).toEqual({ gameDir: '/games/CosmioCraft', launcher: 'official', language: 'es' });
+  });
+
   it('forget a setting set to null, and keep fields this version does not know', async () => {
     const file = join(await tempFolder(), 'settings.json');
     await writeFile(file, JSON.stringify({ serverAddress: 'a.example.com', future: { x: 1 } }));

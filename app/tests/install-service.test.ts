@@ -11,10 +11,11 @@ import type { SystemProbe } from '../src/core/game/running.ts';
 import type { DownloadOptions } from '../src/core/http.ts';
 import type { InstallEnv } from '../src/core/install/installer.ts';
 import type { JavaFinder } from '../src/core/install/java.ts';
-import { packDataFromTexts } from '../src/core/pack/data.ts';
+import { packDataFromTexts, type PackData } from '../src/core/pack/data.ts';
 import type { PackSource } from '../src/core/pack/source.ts';
 import { createService } from '../src/core/service.ts';
 import { SettingsStore } from '../src/core/settings.ts';
+import type { InstallChoice } from '../src/shared/types.ts';
 
 const GB = 1024 ** 3;
 // The folder checks follow the system's own paths, so the test runs as this computer's system.
@@ -105,18 +106,20 @@ async function setUp(shaders = false) {
   const emit = vi.fn();
   const showItem = vi.fn();
   const trash = vi.fn((path: string) => rm(path, { recursive: true, force: true }));
+  const source = {
+    loadLatest: () =>
+      Promise.resolve({ data: pack.data, release: null, problem: null, appMin: null }),
+    findVersion: (version: string) => Promise.resolve({ version }),
+    load: () => Promise.resolve(pack.data),
+    loadCached: () => Promise.resolve(null as PackData | null),
+    loadNewestCached: () => Promise.resolve(null as PackData | null),
+  };
   const handlers = createService({
     appInfo: { version: '0.2.0', platform: PLATFORM, systemLanguage: 'en' },
     settings,
     http,
     log: { info: vi.fn(), warn: vi.fn() },
-    packSource: {
-      loadLatest: () =>
-        Promise.resolve({ data: pack.data, release: null, problem: null, appMin: null }),
-      findVersion: () => Promise.resolve({ version: '1.0.0' }),
-      load: () => Promise.resolve(pack.data),
-      loadNewestCached: () => Promise.resolve(null),
-    } as unknown as PackSource,
+    packSource: source as unknown as PackSource,
     dirs: userDirs(PLATFORM, home, { APPDATA: join(home, 'AppData', 'Roaming') }),
     probe,
     emit,
@@ -132,7 +135,7 @@ async function setUp(shaders = false) {
     openLink: vi.fn(),
     ...quietParts(home),
   });
-  return { handlers, instance, settings, emit, showItem, trash };
+  return { handlers, instance, settings, emit, showItem, trash, source, pack };
 }
 
 describe('installing from the screens', () => {
@@ -188,6 +191,27 @@ describe('installing from the screens', () => {
     expect(fewer).toMatchObject({ ok: true, value: { move: 1 } });
     expect(await handlers['install:run']({})).toMatchObject({ ok: true });
     expect((await readdir(join(instance, 'mods'))).sort()).toEqual(['alpha.jar', 'beta.jar']);
+  });
+
+  it("changes nothing with another version's data in place of the installed one's", async () => {
+    const { handlers, instance, source, pack } = await setUp();
+    await handlers['setup:pick-folder']();
+    await handlers['install:prepare']({
+      kind: 'install',
+      launcher: 'other',
+      gameDir: instance,
+      extras: [],
+    });
+    expect(await handlers['install:run']({})).toMatchObject({ ok: true });
+    // GitHub can't be reached and the installed version isn't cached: the newest cached one, 2.0.0, stands in.
+    source.findVersion = () => Promise.reject(new Error('offline'));
+    const newer: PackData = { ...pack.data, release: { ...pack.data.release, version: '2.0.0' } };
+    source.loadNewestCached = () => Promise.resolve(newer);
+    const choices: InstallChoice[] = [{ kind: 'repair' }, { kind: 'extras', extras: [] }];
+    for (const choice of choices) {
+      expect(await handlers['install:prepare'](choice)).toEqual({ ok: false, problem: 'offline' });
+    }
+    expect(await handlers['files:check']()).toMatchObject({ ok: false, problem: 'offline' });
   });
 
   it('names what comes with an extra, and counts its files with the mods', async () => {

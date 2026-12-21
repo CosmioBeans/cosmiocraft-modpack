@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, type RefObject } from 'react';
+import { milliseconds } from './time.ts';
 
 interface Place {
   x: number;
@@ -54,7 +55,7 @@ export function useMovingMark(list: RefObject<HTMLElement | null>, chosen: strin
         { transform: 'none' },
       ],
       {
-        duration: Number.parseFloat(style.getPropertyValue('--open')),
+        duration: milliseconds(style.getPropertyValue('--open')),
         easing: style.getPropertyValue('--ease-in-out').trim(),
       },
     );

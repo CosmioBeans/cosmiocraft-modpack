@@ -49,6 +49,8 @@ export const KEEP_ITEMS: readonly string[] = [
   'config/jade',
   'config/emotecraft.json',
   'config/emotecraft_emote_map.json',
+  // What Are They Up To: what the player's game shares with others (typing, screens, items moved, idle).
+  'config/watut-client.toml',
 
   // CurseForge keeps its record of an instance in the game folder itself. Without it, CurseForge no longer lists
   // the instance after a clean reinstall.

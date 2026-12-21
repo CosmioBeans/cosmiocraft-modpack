@@ -1,6 +1,6 @@
 // The Controls page: the pack's key layout next to the player's keys, changing a key, and putting keys back to the
 // pack's.
-import type { GameAccess } from './game.ts';
+import { ownData, type GameAccess } from './game.ts';
 import { ActionError, attempt } from './problems.ts';
 import { applyClientSettings } from '../game/client-settings.ts';
 import { backupStamp, readOptions } from '../game/options.ts';
@@ -42,7 +42,8 @@ export function controlsHandlers(game: GameAccess, tasks: Tasks, log: Log): Cont
       tasks.run('settings', async () => {
         const found = await game.find();
         if (found.state === 'not-installed') throw new ActionError('not-installed', what);
-        if (found.state === 'no-pack-data') throw new ActionError('offline', what);
+        if (found.state === 'no-pack-data' || !ownData(found))
+          throw new ActionError('offline', what);
         await game.ensureClosed(found.gameDir);
         await apply(found.gameDir, found);
         return await state();
