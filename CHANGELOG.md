@@ -279,7 +279,8 @@ A smoother game for everyone, and a lighter Low graphics level.
   in the air, and loads models only when they are needed. In a test with 4 GB for the game, the frame rate rose by about
   a sixth, the game needed about 0.5 GB less memory, and it started about 10 seconds sooner. Medium and High are as
   before.
-- Update the app first, then the pack. After an update with an older app, **Extras & graphics** offers **Apply** for Low.
+- Update the app first, then the pack. After an update with an older app, **Extras & graphics** offers **Apply** for
+  Low.
 - Session files, which the app's performance check reads, count every freeze by its cause.
 - A 1.4.4 game updates in the app before it joins a 1.4.5 server, since the server compares the mods both sides need.
 
