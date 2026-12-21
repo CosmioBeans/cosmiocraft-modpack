@@ -3,6 +3,15 @@
 Versions of the CosmioCraft app (tags `app-vX.Y.Z`). The pack's own versions are in
 [the main changelog](../CHANGELOG.md). A version's section gets its date when it is released.
 
+## [0.7.10] - 2026-12-21
+
+- The green square moves from the last choice to the new one again. Since 0.7.7 it jumped there at once.
+- Offline, with the installed version's details not saved on the computer, **Repair**, **Extras**, **Check files**
+  and changes to keys and graphics wait for a connection. Before, they used the details of the newest saved version,
+  which can be another version than the installed one.
+- A clean reinstall keeps the settings of What Are They Up To: what the game shares with players nearby.
+- Two settings saved at the same moment are both kept.
+
 ## [0.7.9] - 2026-12-20
 
 - The app's icon and the name at the top of its sidebar are the pack's new ones: a grass block whose sides are the

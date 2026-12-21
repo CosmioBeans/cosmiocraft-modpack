@@ -5,6 +5,55 @@ it applies to a modpack: a new major version for a change that needs a new world
 new Minecraft version), a minor version for added or removed mods and quests, and a patch version for fixes and
 updated mod versions.
 
+## [1.6.3] - 2026-12-21
+
+Updated mods with fixes for crashes and for lost or doubled items and mobs, and fixes for the server's dashboard.
+
+### For players
+
+- 43 mods updated. The fixes that matter most in play:
+  - Carry On: placing a carried block no longer crashes with mods that hook into placing, picking up a part of a
+    multipart mob no longer doubles the mob, and stairs face the way they were placed.
+  - Friends&Foes: no crash when a citadel generates in the Nether, or with a zombie horse trap on a server.
+  - Sophisticated Storage, Core and Backpacks: machines no longer double the contents of storage that drops packed,
+    crafting upgrades no longer leave empty results, magnet upgrades count all the experience of merged orbs, and
+    closed storage screens no longer hold on to memory.
+  - AmbientSounds: no crash when entering the Nether.
+  - Supplementaries, Amendments and Moonlight: pulleys, pistons and the saving of blocks' contents fixed, and rare
+    crashes.
+  - Lootr: opened loot barrels look opened.
+  - The Undergarden: no crash from cloggrum buckets with some other mods' fluids.
+  - Distant Horizons (an extra): corrupted far terrain is deleted and built again, and far terrain loads faster.
+  - Polymorph (a beta): a crafting grid filled from JEI makes the recipe picked in JEI again, when two recipes share
+    the same ingredients. With the JEI in 1.6.2 that part never loaded.
+  - Simple Voice Chat (a beta): joining a group from another group no longer leaves the groups shown wrong, and bad
+    data from a player no longer drops them from voice chat.
+  - FTB Quests: the quest book shows a quest's prerequisites and the quests after it in side panels, and the pinned
+    quests list can be moved while the book is open.
+- New in some mods:
+  - Joy of Painting 3.0: canvases in every painting size, painting straight on a wall, redo, and shortcuts that can be
+    changed in its painting screen.
+  - Daffa's Arsenal 4.0: the AKS-74U and a reworked AK47 family. Guns already made stay.
+  - Cultural Delights: the oven works without a heat source below it, like Farmer's Delight's stove.
+  - Ping Wheel: pinging a ping again keeps it from fading.
+
+### For servers
+
+- The dashboard reads a player's chat as chat only. Chat that reads like a refused login no longer shows as one with
+  the address it names, chat that reads like Chunky's progress no longer changes the pregeneration shown, and such a
+  line with a very long number no longer stops the dashboard from starting.
+- **Start** is refused while the server is still starting, so a second click or a second tab can't start it twice.
+- An error inside the dashboard shows on the page as an error. Before, the page showed the server as unreachable.
+- A world folder that is a link to another folder, on another disk for example, is backed up with what it holds, by
+  the dashboard and by the updater. Before, such a backup held only the server's settings.
+- A blank `BACKUP_DIR` in `cosmiocraft/settings.conf` is the default backup folder for the dashboard too. Before, the
+  dashboard put the world's backups in the server folder, inside the world itself.
+- Backups marked to keep stay marked while their folder is away, such as a backup disk that is not mounted.
+- A planned restart is skipped only when the server reads as stopped three times in a row: one slow answer under
+  heavy lag no longer skips it.
+- An update run while the server is stopped changes nothing when the server was started during its downloads. It
+  stops with a message, and run again it waits for the server's next start.
+
 ## [1.6.2] - 2026-12-21
 
 A loading screen that shows the game is still working, and what other players are doing.
@@ -835,6 +884,7 @@ The first public release.
 - An updater that backs up what it replaces, warns players, restarts the server, and undoes an update that doesn't
   start; `--rollback` undoes the last update.
 
+[1.6.3]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.6.3
 [1.6.2]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.6.2
 [1.6.1]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.6.1
 [1.6.0]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.6.0
