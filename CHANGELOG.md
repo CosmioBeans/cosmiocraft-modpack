@@ -5,6 +5,21 @@ it applies to a modpack: a new major version for a change that needs a new world
 new Minecraft version), a minor version for added or removed mods and quests, and a patch version for fixes and
 updated mod versions.
 
+## [1.6.1] - 2026-12-20
+
+The pack's new icon and name, and ambient sounds that suit each dimension.
+
+### For players
+
+- A new icon and name for the pack: a grass block whose sides are the night sky, and "CosmioCraft" in pixel letters
+  with a grass top, in the game's menus and loading screen and, with app 0.7.9, in the app.
+- No birds or crickets in the Undergarden: AmbientSounds now leaves it and the Bumblezone to their own ambient sounds,
+  and the Otherside has the deep dark's drone and dripping water.
+
+### For servers
+
+- The dashboard's tab shows the pack's new icon.
+
 ## [1.6.0] - 2026-12-20
 
 The pack's own main menu, pause menu and loading screen, and twelve new mods for exploring.
@@ -800,6 +815,7 @@ The first public release.
 - An updater that backs up what it replaces, warns players, restarts the server, and undoes an update that doesn't
   start; `--rollback` undoes the last update.
 
+[1.6.1]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.6.1
 [1.6.0]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.6.0
 [1.5.4]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.5.4
 [1.5.3]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.5.3

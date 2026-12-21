@@ -3,6 +3,11 @@
 Versions of the CosmioCraft app (tags `app-vX.Y.Z`). The pack's own versions are in
 [the main changelog](../CHANGELOG.md). A version's section gets its date when it is released.
 
+## [0.7.9] - 2026-12-20
+
+- The app's icon and the name at the top of its sidebar are the pack's new ones: a grass block whose sides are the
+  night sky, and "CosmioCraft" in pixel letters with a grass top.
+
 ## [0.7.8] - 2026-12-20
 
 - The pack can turn resource packs that come with mods on or off, as it does with Cultural Delights' models for
