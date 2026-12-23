@@ -18,6 +18,7 @@ python tools/build-dashboard.py --texts  # dashboard language files; texts still
 python tools/make-docs.py                # regenerates docs/keys.md and docs/mods.md
 python tools/draw-brand.py --check       # the pack's icon and name in the app, the game and the dashboard
 python tools/test-tools.py               # the tools' own tests
+python tools/check-upkeep.py             # before a release: mods whose project was given up, and newer files
 python tools/build-release.py dev        # a test release in dist/
 ```
 
@@ -257,6 +258,12 @@ New texts are written in English and Spanish only for now; the other ten languag
 existing translations stay as they are.
 
 ## Releases
+
+Before a pack release, `python tools/check-upkeep.py` asks Modrinth about every mod in use. It needs the network, so
+the checks of a push do not run it. A mod it lists as given up (archived, withdrawn, gone, or unlisted and unchanged
+for a year) is replaced, left out or kept on the maintainer's word before the release goes on. Its other two lists
+are for reading: projects that have not changed for a year, most of them finished, and files newer than the pinned
+ones, which go in with a change of their own.
 
 1. Rename the `## [Unreleased]` section at the top of [CHANGELOG.md](CHANGELOG.md) to `## [x.y.z] - YYYY-MM-DD` (or
    add that section), and add its link

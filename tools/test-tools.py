@@ -29,6 +29,7 @@ check_quests = load_module("check_quests", "check-quests.py")
 build_release = load_module("build_release", "build-release.py")
 build_dashboard = load_module("build_dashboard", "build-dashboard.py")
 make_docs = load_module("make_docs", "make-docs.py")
+check_upkeep = load_module("check_upkeep", "check-upkeep.py")
 
 
 def read_json(*parts):
@@ -792,6 +793,62 @@ class ReleaseSamples(unittest.TestCase):
         self.assertEqual(names[0], "valid")
         self.assertEqual(listed["samples"][0]["changes"], [])
         self.assertEqual(len(set(names)), len(names), "two samples share a name")
+
+
+class UpkeepChecks(unittest.TestCase):
+    """tools/check-upkeep.py: what counts as given up, as quiet and as a newer file, on made-up answers."""
+
+    TODAY = check_upkeep.datetime.date(2026, 12, 23)
+
+    def project(self, status="approved", updated="2026-12-01T10:00:00.000000Z"):
+        return {"id": "P1", "status": status, "updated": updated}
+
+    def entry(self, **changes):
+        return dict({"name": "Example", "slug": "example", "source": "modrinth", "status": "included",
+                     "project_id": "P1", "version_id": "V1", "version": "1.0", "sha512": "aa"}, **changes)
+
+    def test_given_up(self):
+        judge = check_upkeep.judge
+        self.assertEqual(judge(None, self.TODAY)[0], "given up")
+        self.assertEqual(judge(self.project("archived"), self.TODAY), ("given up", "archived by its author"))
+        self.assertEqual(judge(self.project("withdrawn"), self.TODAY)[0], "given up")
+        # Noisium on the day it was found: unlisted, and unchanged for a year and a half.
+        self.assertEqual(judge(self.project("unlisted", "2025-06-24T08:00:00.000000Z"), self.TODAY),
+                         ("given up", "unlisted, and unchanged since 2025-06-24"))
+
+    def test_not_given_up(self):
+        judge = check_upkeep.judge
+        self.assertIsNone(judge(self.project(), self.TODAY))
+        # A library its author keeps out of the search and still updates.
+        self.assertIsNone(judge(self.project("unlisted"), self.TODAY))
+        self.assertEqual(judge(self.project(updated="2025-01-04T08:00:00.000000Z"), self.TODAY),
+                         ("quiet", "unchanged since 2025-01-04"))
+        # Exactly a year is not yet over a year.
+        self.assertIsNone(judge(self.project(updated="2025-12-23T23:59:59.000000Z"), self.TODAY))
+
+    def test_newer_file(self):
+        newer = check_upkeep.newer_file
+        pinned = {"id": "V1", "date_published": "2026-10-16T09:00:00.000000Z"}
+        later = {"id": "V2", "version_number": "1.1", "version_type": "release",
+                 "date_published": "2026-12-22T09:00:00.000000Z"}
+        self.assertEqual(newer(self.entry(), pinned, later), "1.0 (2026-10-16) -> 1.1, release, 2026-12-22")
+        self.assertIsNone(newer(self.entry(), pinned, None))
+        self.assertIsNone(newer(self.entry(), pinned, dict(later, id="V1")))
+        # Another file of the same game version that is older than the pinned one is not an update.
+        self.assertIsNone(newer(self.entry(), pinned, dict(later, date_published="2026-01-01T09:00:00.000000Z")))
+        self.assertEqual(newer(self.entry(), None, later), "1.0 -> 1.1, release, 2026-12-22")
+
+    def test_report_asks_only_about_modrinth_entries_in_use(self):
+        mods = [self.entry(),
+                self.entry(name="Gone", slug="gone", project_id="P2", version_id="V9", sha512="bb"),
+                self.entry(name="Turned down", slug="turned-down", project_id="P3", status="rejected"),
+                self.entry(name="From GitHub", slug="from-github", source="github")]
+        pack = {"minecraft": "1.21.1", "loader": {"name": "neoforge"}, "mods": mods}
+        self.assertEqual(([m["slug"] for m in check_upkeep.asked(pack)[0]], check_upkeep.asked(pack)[1]),
+                         (["example", "gone"], 1))
+        given_up, quiet, newer = check_upkeep.report(pack, {"P1": self.project()}, {}, {}, self.TODAY)
+        self.assertEqual(given_up, ["Gone (gone): Modrinth has no such project any more"])
+        self.assertEqual((quiet, newer), ([], []))
 
 
 if __name__ == "__main__":
