@@ -24,6 +24,8 @@ Versions of the CosmioCraft app (tags `app-vX.Y.Z`). The pack's own versions are
   sessions. Before, Help set the last start beside one start of the version before, which said nothing about the
   versions: the starts of one version spread as widely as two versions differ. Without the pack's session files, Help
   shows the two starts from the logs as before.
+- For development, `npm run pages` serves the screens to a browser on a made-up computer, in named states (first
+  start, up to date, update available, offline, crashed, long lists), with the real core behind them.
 - Electron 45.8.2, with Chromium's security fixes.
 
 ## [0.7.10] - 2026-12-21

@@ -13,7 +13,7 @@ Electron, TypeScript and React. How players use it is in the [players' guide](..
 | `src/renderer/` | The screens (React): the pages in `pages/`, the shell, the design tokens and parts in `design/`, and every text in `texts/` |
 | `src/shared/` | What both sides use: the types, the list of requests (`ipc.ts`) and facts about the app and the pack |
 | `tests/` | Vitest tests: the core against stand-in game folders, a stand-in GitHub and the real data in `pack/` |
-| `scripts/` | `npm run dev` and `npm run build`, how Vite builds each part (`targets.ts`), and the installer's THIRD-PARTY-NOTICES.txt from what the build bundles (`notices.ts`) |
+| `scripts/` | `npm run dev`, `npm run build` and `npm run pages` (its made-up computer and named states are in `pages/`), how Vite builds each part (`targets.ts`), and the installer's THIRD-PARTY-NOTICES.txt from what the build bundles (`notices.ts`) |
 | `build/` | The icons the installers use (drawn by `tools/draw-brand.py`), and `installer.nsh`, the Windows uninstaller's own step |
 | `electron-builder.yml` | The installers: a one-click Windows setup, a Mac `.dmg` and `.zip` for Apple Silicon and Intel, and a Linux AppImage |
 | `CHANGELOG.md` | The app's own versions (tags `app-vX.Y.Z`) |
@@ -26,6 +26,7 @@ Node.js 24 or newer. In `app/`:
 npm ci           # installs the build tools
 npm run check    # type checks, style checks, formatting check and tests
 npm run dev      # runs the app; a change to a screen shows at once, other changes need a restart
+npm run pages    # serves the screens to a browser, on a made-up computer (see Sample pages)
 npm run build    # builds the app into out/
 npm run dist     # builds the app, then the installer for this system into release/
 ```
@@ -33,6 +34,33 @@ npm run dist     # builds the app, then the installer for this system into relea
 CI runs `npm run check`, the build and the installers on Windows, macOS and Linux for every push to `main` and every
 pull request (`.github/workflows/check.yml`), and keeps the installers for 7 days under the run's *Artifacts*.
 `app-vX.Y.Z` tags on `main` publish them (`app-release.yml`).
+
+## Sample pages
+
+`npm run pages` serves the app's screens to a browser at `http://127.0.0.1:5273/sample/`, without Electron and
+without the computer's own launcher, game folder or settings. The screens' requests are answered by the real core
+(`src/core/service.ts`), which runs on a home folder in the system's temporary folder: what a screen changes, such
+as a key, the server address or the game's memory, is changed there. The folder is removed when the server stops.
+
+The stand-ins are in `scripts/pages/`:
+
+- `computer.ts` is the made-up computer: the Minecraft Launcher's folder, a web with two pack releases, a server
+  that answers as a state says, and Java and NeoForge's installer as already run. The releases are made from the
+  zip `python tools/build-release.py` leaves in `dist/`, so the Pack guide, Controls and Extras show the
+  repository's pack; without a zip they are made from `tools/release-samples`. Every mod file is a few bytes with
+  the checksum its release pins, so an install downloads, checks and places real files.
+- `states.ts` has the named states the list offers: `first-start` (Setup and an install that runs with a pause
+  before each file), `empty`, `up-to-date`, `update-available`, `offline`, `crashed` and `long-lists`. A state is
+  the few files and answers that make it; the app's own code makes the rest. **Start over** in the list gives a
+  state back as it was.
+- `window.ts` is the browser's `window.cosmio`, in place of the preload: it sends each request to the server.
+
+A page's address names its state and language (`/?state=crashed&lang=es`); the pages are reached through the app's
+own sidebar. `tests/sample-pages.test.ts` builds every state and asks each page's first request, so a change to the
+core that the sample can't follow fails `npm run check`.
+
+The sample has no running game, so it shows no live figures and runs no performance check, and the app's own
+update is not part of it.
 
 ## Rules
 

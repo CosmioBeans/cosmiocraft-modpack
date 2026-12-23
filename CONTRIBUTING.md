@@ -219,10 +219,11 @@ build does. Its rules:
 
 [`app/`](app/README.md) is the program players use to install and update the pack on Windows, macOS and Linux
 (Electron, TypeScript and React; Node.js 24 or newer). In `app/`, `npm ci` installs the build tools, `npm run check`
-runs every check and `npm run dev` runs the app ([app/README.md](app/README.md#building)). Every change to the app
-follows [its rules](app/README.md#rules): the core never uses Electron, no administrator rights, every text in
-`en.ts` and `es.ts`, the design rules, no reading other programs' command lines, every download checked, no
-telemetry, and tests that never touch a real game folder.
+runs every check and `npm run dev` runs the app ([app/README.md](app/README.md#building)). `npm run pages` shows its
+screens in a browser on a made-up computer, in named states such as a first start, an update or a crash
+([app/README.md](app/README.md#sample-pages)). Every change to the app follows [its rules](app/README.md#rules): the
+core never uses Electron, no administrator rights, every text in `en.ts` and `es.ts`, the design rules, no reading
+other programs' command lines, every download checked, no telemetry, and tests that never touch a real game folder.
 
 ## Testing a build
 
