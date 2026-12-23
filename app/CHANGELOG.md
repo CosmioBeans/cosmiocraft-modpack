@@ -15,6 +15,7 @@ Versions of the CosmioCraft app (tags `app-vX.Y.Z`). The pack's own versions are
   one that used the most memory.
 - The start time on **Help** skips an archived log that unpacks to more than 64 MB, instead of unpacking it whole.
 - A mod's page opens only on Modrinth or GitHub.
+- Electron 45.8.2, with Chromium's security fixes.
 
 ## [0.7.10] - 2026-12-21
 
