@@ -115,7 +115,7 @@ public final class ServerState {
         m.put("state", state);
         m.put("rcon", Rcon.loginFrom(properties.get()) != null);
         if (service != null) m.put("serviceState", service);
-        if (control.gaveUp(service)) m.put("gaveUp", true);
+        if (control.gaveUp()) m.put("gaveUp", true);
         Long started = log.startedAt();
         if (o != null && started != null) m.put("since", started);
         if (!state.equals("running")) {

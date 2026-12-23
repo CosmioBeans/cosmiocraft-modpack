@@ -264,7 +264,7 @@ export async function show(main, ctx) {
   // ---- the history start ----------------------------------------------------------------------------------------
 
   const historyResult = h('div', { class: 'form-result' });
-  const historyDate = dateField({ id: 'history-date', label: S.date, max: Date.now() });
+  const historyDate = dateField({ id: 'history-date', label: S.date, max: () => Date.now() });
 
   function drawHistory() {
     const start = data.history.start;
@@ -293,7 +293,7 @@ export async function show(main, ctx) {
   // ---- the planned restart --------------------------------------------------------------------------------------
 
   /** The restart planned, or a form to plan one; the maintenance flag, when the server mod is there to read it. */
-  const planAt = dateField({ id: 'plan-at', label: S.planAt, time: true, min: Date.now(), max: Date.now() + WEEK });
+  const planAt = dateField({ id: 'plan-at', label: S.planAt, time: true, min: () => Date.now(), max: () => Date.now() + WEEK });
 
   function drawRestart() {
     const r = data.restart;

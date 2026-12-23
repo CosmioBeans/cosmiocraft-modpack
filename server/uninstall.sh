@@ -131,7 +131,7 @@ check_busy() {
     [ ! -f "$TOOL/lock/pid" ] || holder=$(head -n 1 "$TOOL/lock/pid" | tr -cd '0-9')
     [ -n "$holder" ] || die "an install or update is at work in $SERVER_DIR: it holds cosmiocraft/lock. If none is
    (one that was stopped part-way leaves the folder behind), delete that folder and run this again."
-    ! ps -p "$holder" > /dev/null 2>&1 ||
+    ! lock_holder_runs "$TOOL/lock" "$holder" ||
       die "an update is at work in $SERVER_DIR (process $holder). Run this again when it has finished."
   fi
   # With a service, the uninstall stops the server and the dashboard itself.

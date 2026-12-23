@@ -92,6 +92,30 @@ public final class Players {
         }
     }
 
+    /**
+     * One of the game's lists as it is on disk, to change and write back. Where {@link #list} takes a file it can't
+     * read for an empty one, this refuses: written back, the "empty" list would drop every entry the file still
+     * holds. No file, or an empty one, is an empty list.
+     */
+    static List<Object> editable(Path file) throws RequestError {
+        String name = file.getFileName().toString();
+        if (!Files.isRegularFile(file)) return new ArrayList<>();
+        String why;
+        try {
+            String text = Files.readString(file, StandardCharsets.UTF_8);
+            if (text.isBlank()) return new ArrayList<>();
+            Object value = Json.parse(text);
+            if (value instanceof List<?> entries && entries.stream().allMatch(e -> e instanceof Map<?, ?>)) {
+                return new ArrayList<>(Json.array(value));
+            }
+            why = "it is not a list of entries";
+        } catch (IOException | RuntimeException e) {
+            why = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
+        }
+        throw new RequestError("file.unreadable", name + " can't be read as it is, so it was left unchanged: " + why,
+            "file", name, "detail", why);
+    }
+
     /** UUID to name, from every list the game keeps; the whitelist's spelling wins. */
     public Map<String, String> namesByUuid() {
         Map<String, String> out = new LinkedHashMap<>();
@@ -495,7 +519,7 @@ public final class Players {
 
     public Done remove(String name, boolean running) throws RequestError {
         Path file = server.resolve("whitelist.json");
-        List<Object> entries = new ArrayList<>(list("whitelist.json"));
+        List<Object> entries = editable(file);
         boolean removed = entries.removeIf(o -> name.equalsIgnoreCase(Json.string(Json.object(o).get("name"))));
         if (!removed) throw new RequestError("whitelist.absent", name + " is not on the whitelist.", "name", name);
         writeJson(file, entries);
@@ -590,7 +614,7 @@ public final class Players {
     }
 
     private void writeWhitelist(String name, String uuid) throws RequestError {
-        List<Object> entries = new ArrayList<>(list("whitelist.json"));
+        List<Object> entries = editable(server.resolve("whitelist.json"));
         for (Object o : entries) {
             Map<String, Object> e = Json.object(o);
             if (uuid.equalsIgnoreCase(Json.string(e.get("uuid")))) {

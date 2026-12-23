@@ -114,12 +114,27 @@ public final class Web {
             } catch (RuntimeException | IOException e) {
                 System.err.println("dashboard: " + e);
                 try {
-                    send(x, 500, new Problem("internal", "Internal error: " + e, "detail", String.valueOf(e)).toJson());
+                    boolean signedIn;
+                    try {
+                        signedIn = loggedIn(x);
+                    } catch (RuntimeException unknown) {
+                        signedIn = false;
+                    }
+                    send(x, 500, internal(e, signedIn).toJson());
                 } catch (IOException | RuntimeException ignored) {
                     // the answer had already started, or the page is gone
                 }
             }
         }
+    }
+
+    /**
+     * An internal error as the page gets it: with the exception's text for someone signed in, who can act on it, and
+     * without it for anyone else (it may name files and folders of the server). The dashboard's log has it either way.
+     */
+    static Problem internal(Throwable e, boolean signedIn) {
+        if (!signedIn) return new Problem("internal.hidden", "Internal error. The dashboard's log has the details.");
+        return new Problem("internal", "Internal error: " + e, "detail", String.valueOf(e));
     }
 
     private static void headers(HttpExchange x) {

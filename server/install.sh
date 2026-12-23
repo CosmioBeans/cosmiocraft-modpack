@@ -369,7 +369,7 @@ STALE_HOLDER=
 stale_lock() {
   local holder=
   [ ! -f "$TOOL/lock/pid" ] || holder=$(head -n 1 "$TOOL/lock/pid" | tr -cd '0-9')
-  [ -n "$holder" ] && ! ps -p "$holder" > /dev/null 2>&1 && STALE_HOLDER=$holder
+  [ -n "$holder" ] && ! lock_holder_runs "$TOOL/lock" "$holder" && STALE_HOLDER=$holder
 }
 take_lock() {
   local got=1

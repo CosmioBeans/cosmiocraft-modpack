@@ -950,6 +950,8 @@ export default {
   problems: {
     io: (a) => a.detail,
     internal: (a) => `Internal error: ${a.detail}`,
+    // The same error for a request without a sign-in, which gets no detail.
+    'internal.hidden': "Internal error. The dashboard's log has the details.",
     interrupted: 'Interrupted.',
     // A world job (a restore, a new world) whose thread was interrupted, as when the dashboard stops.
     'world.interrupted': 'Interrupted.',
@@ -1004,6 +1006,7 @@ export default {
     'server.starting': 'The server is starting or stopping.',
     'action.unknown': 'Unknown action.',
     'file.write': (a) => `Writing ${a.file} failed: ${a.detail}`,
+    'file.unreadable': (a) => `${a.file} can't be read as it is, so it was left unchanged: ${a.detail}`,
     'control.busy': 'A start, stop or restart is already in progress.',
     'plan.soon': 'The restart time must be at least a minute ahead.',
     'plan.far': 'The restart time must be at most seven days ahead.',

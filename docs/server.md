@@ -440,10 +440,11 @@ A new major version (2.0.0, for example) can need a new world, so the updater as
 `--yes` never does. Read its release notes, then update with `--version`.
 
 Only one update runs at a time: the updater keeps its process id in `cosmiocraft/lock/pid`, and the next update takes
-over a lock whose process has gone (one taker at a time, through `cosmiocraft/lock.takeover`). Work folders that a
-killed update left behind go at the next update. When the server list's message (`motd`) names the pack with a
-version, such as `CosmioCraft 1.2.1`, each update writes the new version into it; nothing else in `server.properties`
-changes.
+over a lock whose process has gone (one taker at a time, through `cosmiocraft/lock.takeover`). A second line in that
+file tells the updater from a program that got the same id after the machine restarted, so a power cut during an
+update leaves no lock to remove by hand. Work folders that a killed update left behind go at the next update. When the
+server list's message (`motd`) names the pack with a version, such as `CosmioCraft 1.2.1`, each update writes the new
+version into it; nothing else in `server.properties` changes.
 
 Players need the same release as the server; the CosmioCraft app offers the update when it opens.
 
@@ -564,7 +565,7 @@ delete `world-before-restore`.
 | `cosmiocraft/state` | The installed version, NeoForge's version, the pack's mods and gun packs, and the settings the pack set |
 | `cosmiocraft/backups/` | One folder per update, and, by default, the dashboard's world backups in `world/` |
 | `cosmiocraft/pending/` | A waiting update: the release, its checked files, and `ready`, written last |
-| `cosmiocraft/lock/` | Exists while an install or update runs, with its process id in `pid` (`lock.takeover` for a moment while one takes over a stale lock) |
+| `cosmiocraft/lock/` | Exists while an install or update runs, with its process id in `pid`, and under it a line that tells the process from a later one with the same id (`lock.takeover` for a moment while one takes over a stale lock) |
 | `cosmiocraft/server-mod/` | [CosmioCraft server tools'](#with-cosmiocraft-server-tools) files, including `addresses.json` |
 | `world/cosmiocraft/` | CosmioCraft server tools' records for the world (`world.json`, `records.json`, `works.json`, `players.json`), kept in world backups |
 | `world/cosmiocraft-world.json` | The world's id, written by the dashboard |

@@ -185,7 +185,9 @@ function addMonths(d, n) {
 }
 
 /**
- * A field for a day, or with `time` a day and a time of day in steps of five minutes. min and max (ms) bound the days.
+ * A field for a day, or with `time` a day and a time of day in steps of five minutes. min and max bound the days: a
+ * time in ms, or a function that gives one, read each time the calendar is drawn (a page left open keeps its limits
+ * at the present).
  * In the calendar, arrow keys move by a day or a week, Page Up and Page Down by a month, Home and End within the
  * week. Returns the element, with .value (ms, or null) and .focus().
  */
@@ -223,8 +225,10 @@ export function dateField({ id, label, time = false, min = null, max = null, onc
       control.focus();
     }, 'primary')) : null);
 
+  const bound = (limit) => (typeof limit === 'function' ? limit() : limit);
+
   function opened() {
-    const from = new Date(value ?? (time ? Date.now() + 3_600_000 : Math.min(Date.now(), max ?? Infinity)));
+    const from = new Date(value ?? (time ? Date.now() + 3_600_000 : Math.min(Date.now(), bound(max) ?? Infinity)));
     day = dayStart(from);
     hour = from.getHours();
     minute = value === null ? 0 : Math.floor(from.getMinutes() / 5) * 5;
@@ -235,7 +239,11 @@ export function dateField({ id, label, time = false, min = null, max = null, onc
     grid.querySelector('button[tabindex="0"]')?.focus();
   }
 
-  const allowed = (d) => (min === null || addDays(d, 1).getTime() > min) && (max === null || d.getTime() <= max);
+  const allowed = (d) => {
+    const from = bound(min);
+    const to = bound(max);
+    return (from === null || addDays(d, 1).getTime() > from) && (to === null || d.getTime() <= to);
+  };
 
   function draw() {
     month.textContent = new Intl.DateTimeFormat(t.locale, { month: 'long', year: 'numeric' }).format(day);

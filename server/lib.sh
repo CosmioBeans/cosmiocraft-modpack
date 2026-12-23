@@ -152,6 +152,22 @@ java_pids_in() {
 # Whether the server runs: a Java program works in the server folder.
 server_running() { [ -n "$(java_pids_in "$SERVER_DIR")" ]; }
 
+# Whether the process that took the lock in the folder $1 (cosmiocraft/lock) still runs: lock_holder_runs LOCK PID.
+# A process id names a process only until the machine restarts, and after a power cut during an update another
+# program has that id. The updater writes a second line under its id in lock/pid, on Linux boot:<the machine's boot
+# id>:<its start>, and a lock from another boot is nobody's, whatever runs under its id now. Without that line (a
+# script's lock, another system), the id alone decides.
+lock_holder_runs() {
+  local mark boot
+  ps -p "$2" > /dev/null 2>&1 || return 1
+  mark=$(sed -n '2p' "$1/pid" 2>/dev/null) || mark=
+  case $mark in boot:*) ;; *) return 0 ;; esac
+  boot=$(cat /proc/sys/kernel/random/boot_id 2>/dev/null) || boot=
+  [ -n "$boot" ] || return 0
+  case $mark in "boot:$boot:"*) return 0 ;; esac
+  return 1
+}
+
 # made_here FILE: whether the installer made FILE, which says so in its first lines.
 made_here() { head -n 3 "$1" 2>/dev/null | grep -iF -- "made by $PACK_NAME's install.sh" > /dev/null; }
 

@@ -10,6 +10,21 @@ import { highlight } from '../highlight.js';
 
 const KEEP = 4000;
 const HISTORY = 'dashboard.commands';
+
+/** The last commands sent from this browser, oldest first; a stored value that isn't a list of texts counts as none. */
+function storedCommands() {
+  try {
+    const kept = JSON.parse(localStorage.getItem(HISTORY) ?? '[]');
+    return Array.isArray(kept) ? kept.filter((c) => typeof c === 'string').slice(-100) : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Removes the stored commands: at sign-out, so the next person at this browser doesn't get them. */
+export function forgetCommands() {
+  localStorage.removeItem(HISTORY);
+}
 const CHAT = /^(<\S+> |\[[^\]]+\] )/;
 const LEVEL = { WARN: 'warn', ERROR: 'bad', FATAL: 'bad' };
 
@@ -23,7 +38,7 @@ export async function show(main, ctx) {
   let dashboardRun = 0;
   let info = null;
   let players = [];
-  const history = JSON.parse(localStorage.getItem(HISTORY) ?? '[]');
+  const history = storedCommands();
   let back = -1;
 
   const head = pageHead(C.title);

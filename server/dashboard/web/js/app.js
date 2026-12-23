@@ -150,6 +150,7 @@ function showFrame(name) {
     } catch {
       // Signed out either way: the session cookie is cleared below by the login page.
     }
+    consolePage.forgetCommands();
     showLogin();
   });
   fill(root, h('div', { class: 'frame' },

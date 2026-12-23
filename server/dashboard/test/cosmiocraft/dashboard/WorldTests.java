@@ -240,6 +240,15 @@ final class WorldTests {
             tarEntry(out, "./world/level.dat", '0', otherLevel);
             out.write(new byte[1024]);
         }
+        // An update backup's size is added up once a minute, not at every look at the list.
+        long before = backups.find("update", update.getFileName().toString()).bytes();
+        same(Files.size(update.resolve("world.tar.gz")), before);
+        Files.writeString(update.resolve("more.txt"), "twelve bytes");
+        same(before, backups.find("update", update.getFileName().toString()).bytes());
+        backups.sizeFreshMs = 0;
+        same(before + 12, backups.find("update", update.getFileName().toString()).bytes());
+        backups.sizeFreshMs = 60_000;
+        Files.delete(update.resolve("more.txt"));
         Path zipped = config.updateBackups.resolve("cosmiocraft-2024-06-01_10-00-00");
         Files.createDirectories(zipped);
         try (ZipOutputStream zip = new ZipOutputStream(Files.newOutputStream(zipped.resolve("world.zip")))) {

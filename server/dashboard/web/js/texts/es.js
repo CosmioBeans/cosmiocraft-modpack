@@ -968,6 +968,7 @@ export default {
   problems: {
     io: (a) => a.detail,
     internal: (a) => `Error interno: ${a.detail}`,
+    'internal.hidden': 'Error interno. Los detalles están en el registro del panel.',
     interrupted: 'Interrumpido.',
     // A world job (a restore, a new world) whose thread was interrupted, as when the dashboard stops.
     'world.interrupted': 'Interrumpido.',
@@ -1025,6 +1026,7 @@ export default {
     'server.starting': 'El servidor se está iniciando o deteniendo.',
     'action.unknown': 'Acción desconocida.',
     'file.write': (a) => `No se pudo escribir ${a.file}: ${a.detail}`,
+    'file.unreadable': (a) => `${a.file} no se puede leer como está, así que no se modificó: ${a.detail}`,
     'control.busy': 'Ya hay un inicio, una detención o un reinicio en curso.',
     'plan.soon': 'El reinicio tiene que ser al menos un minuto después del momento actual.',
     'plan.far': 'El reinicio tiene que ser como mucho siete días después del momento actual.',

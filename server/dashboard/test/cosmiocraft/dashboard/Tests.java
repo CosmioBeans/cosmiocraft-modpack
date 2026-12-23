@@ -104,6 +104,8 @@ public final class Tests {
             test("Names are looked up, addresses never are", Tests::noReverseLookups);
             test("A file held open for a moment is still replaced", () -> fileReplace(root.resolve("replace")));
             test("A file is written whole and keeps its permissions", () -> fileWrite(root.resolve("written")));
+            test("A whitelist that can't be read is left as it is", () -> unreadableList(root.resolve("unreadable")));
+            test("A command that never left isn't recorded, and an error before sign-in has no detail", Tests::smallAnswers);
             ServerTests.all(root, Tests::test);
             ModTests.all(root, Tests::test);
             CommandTests.all(root, Tests::test);
@@ -236,6 +238,57 @@ public final class Tests {
         FileReplace.write(link, "motd=linked\n");
         yes(Files.isSymbolicLink(link), "the link is still a link");
         same("motd=linked\n", Files.readString(file));
+    }
+
+    /**
+     * A list of the game's that the dashboard changes: a damaged one is refused and stays as it is (read as empty and
+     * written back, it would lose every entry it still holds); none, an empty file and a good one are lists.
+     */
+    private static void unreadableList(Path server) throws Exception {
+        Files.createDirectories(server);
+        Path file = server.resolve("whitelist.json");
+        same(List.of(), Players.editable(file));
+        Files.writeString(file, " \n");
+        same(List.of(), Players.editable(file));
+        Files.writeString(file, "[{\"uuid\": \"u\", \"name\": \"Kim_Lee\"}]");
+        same(1, Players.editable(file).size());
+        Players.editable(file).add("the list can be changed");
+        for (String damaged : new String[] {"[{\"uuid\": \"u\", \"name\": \"Kim_Lee\"}", "{\"name\": \"Kim_Lee\"}", "[\"Kim_Lee\"]"}) {
+            Files.writeString(file, damaged);
+            try {
+                Players.editable(file);
+                throw new AssertionError("a damaged list was read: " + damaged);
+            } catch (RequestError e) {
+                same("file.unreadable", e.problem().code());
+                same("whitelist.json", e.problem().toJson().get("args") instanceof Map<?, ?> a ? a.get("file") : null);
+            }
+        }
+        // Through the Players page's own action, with the server stopped: refused, and the file is untouched.
+        String damaged = "[{\"uuid\": \"u\", \"name\": \"Kim_Lee\"},";
+        Files.writeString(file, damaged);
+        Players players = new Players(server, () -> server.resolve("world"), new Rcon(() -> null));
+        try {
+            players.remove("Kim_Lee", false);
+            throw new AssertionError("a name was removed from a damaged list");
+        } catch (RequestError e) {
+            same("file.unreadable", e.problem().code());
+        }
+        same(damaged, Files.readString(file));
+    }
+
+    private static void smallAnswers() {
+        // Sent without an answer: it may have run, so the logbook has it. Never sent: it has not.
+        yes(Dashboard.mayHaveRun(new Rcon.RconException("rcon.unknown", "RCON stopped responding.", true)), "sent");
+        yes(!Dashboard.mayHaveRun(new Rcon.RconException("rcon.closed", "RCON refused the connection.", true)), "never sent");
+        yes(!Dashboard.mayHaveRun(new IOException("anything else")), "another error");
+        // An internal error names files and classes: only someone signed in gets that.
+        RuntimeException e = new IllegalStateException("/srv/minecraft/server/whitelist.json");
+        Problem hidden = Web.internal(e, false);
+        same("internal.hidden", hidden.code());
+        yes(!Json.write(hidden.toJson()).contains("whitelist"), "no detail before sign-in: " + Json.write(hidden.toJson()));
+        Problem shown = Web.internal(e, true);
+        same("internal", shown.code());
+        yes(Json.write(shown.toJson()).contains("whitelist.json"), "the detail for someone signed in");
     }
 
     // ---- the parsers ---------------------------------------------------------------------------------------------
@@ -1173,6 +1226,28 @@ public final class Tests {
         while (ProcessHandle.of(gone).isPresent()) gone++;
         Files.writeString(folder.resolve("pid"), gone + "\n");
         yes(!lock.running(), "a lock whose process has gone is stale");
+
+        // After a power cut another program has the updater's number: the mark under the number tells them apart.
+        long me = ProcessHandle.current().pid();
+        String mark = UpdateLock.mark(ProcessHandle.current());
+        yes(mark != null && mark.matches("(boot|start):\\S+"), "this process has a mark: " + mark);
+        same(mark, UpdateLock.mark(ProcessHandle.current()));
+        Files.writeString(folder.resolve("pid"), me + "\n" + mark + "\n");
+        yes(lock.running(), "a lock with this process's number and mark");
+        String other = mark.startsWith("boot:") ? "boot:00000000-0000-0000-0000-000000000000:1" : "start:1";
+        Files.writeString(folder.resolve("pid"), me + "\n" + other + "\n");
+        yes(!lock.running(), "a lock with this process's number and another process's mark is stale");
+        same(UpdateLock.Taken.TAKEN_OVER, lock.take());
+        List<String> written = Files.readAllLines(folder.resolve("pid"));
+        same(List.of(String.valueOf(me), mark), written);
+        same(me, lock.holder());
+        yes(lock.running(), "the lock is this process's now");
+        same(UpdateLock.Taken.BUSY, new UpdateLock(server).take());
+        // A mark of a kind this system doesn't have says nothing: the number decides, as for a script's lock.
+        Files.writeString(folder.resolve("pid"), me + "\n" + (mark.startsWith("boot:") ? "start:1" : "boot:x:1") + "\n");
+        yes(lock.running(), "a mark of another kind leaves the number to decide");
+        lock.drop();
+        yes(!lock.running(), "dropped");
     }
 
     /** The action log keeps its recent lines, in order, and drops old and damaged ones; a file with nothing to drop stays. */

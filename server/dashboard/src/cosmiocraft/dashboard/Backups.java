@@ -29,6 +29,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Supplier;
 import java.util.regex.Matcher;
@@ -90,6 +91,13 @@ public final class Backups {
     private final Path keepFile;
     private final AtomicBoolean busy = new AtomicBoolean();
     private volatile Problem lastError;
+    /**
+     * The size of each update backup's folder with when it was added up, by the folder's name. Adding one up reads
+     * every file's size in it, and the list is read at every refresh of a page and for every look at the newest world
+     * backup: a size is good for {@link #sizeFreshMs}.
+     */
+    private final Map<String, long[]> updateSizes = new ConcurrentHashMap<>();
+    long sizeFreshMs = 60_000;
 
     public Backups(Config config, ZoneId zone, Supplier<String> worldName) {
         this(config, zone, worldName, null);
@@ -203,7 +211,7 @@ public final class Backups {
                         long time = LocalDateTime.parse(m.group(1), UPDATE_STAMP).atZone(zone).toInstant().toEpochMilli();
                         Path archive = p.resolve("world.tar.gz");
                         if (!Files.isRegularFile(archive)) archive = p.resolve("world.zip");
-                        out.add(new Backup(p.getFileName().toString(), "update", time, folderSize(p), p,
+                        out.add(new Backup(p.getFileName().toString(), "update", time, updateSize(p), p,
                             Files.isRegularFile(archive) ? archive : null));
                     } catch (DateTimeParseException ignored) {
                         // not one of the updater's
@@ -213,8 +221,21 @@ public final class Backups {
                 // none, then
             }
         }
+        Set<String> present = new HashSet<>();
+        for (Backup b : out) present.add(b.name());
+        updateSizes.keySet().retainAll(present);
         out.sort(Comparator.comparingLong(Backup::time).reversed());
         return out;
+    }
+
+    private long updateSize(Path folder) {
+        String name = folder.getFileName().toString();
+        long now = System.currentTimeMillis();
+        long[] known = updateSizes.get(name);
+        if (known != null && now >= known[1] && now - known[1] < sizeFreshMs) return known[0];
+        long size = folderSize(folder);
+        updateSizes.put(name, new long[] {size, now});
+        return size;
     }
 
     /** A world backup by its file name, or null: only names from the list, so no path can reach anything else. */

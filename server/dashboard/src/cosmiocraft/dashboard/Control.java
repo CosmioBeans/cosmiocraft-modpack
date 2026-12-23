@@ -104,10 +104,7 @@ public final class Control {
 
     /** What systemd says about the service: active, activating, deactivating, inactive, failed; or null without one. */
     public String serviceState() {
-        if (config.service.isEmpty()) return null;
-        Result r = run(List.of("systemctl", "is-active", config.service), 10);
-        String s = r.output().strip();
-        return s.isEmpty() ? "unknown" : s.lines().findFirst().orElse("unknown");
+        return config.service.isEmpty() ? null : service().state();
     }
 
     /** Restarts by the service that mean it gave up on a failing server: install.sh's start limit allows five starts. */
@@ -118,10 +115,33 @@ public final class Control {
      * installer sets): its state is failed, and systemd has restarted it at least {@link #GAVE_UP_RESTARTS} times
      * since its last start by hand.
      */
-    public boolean gaveUp(String serviceState) {
-        if (!"failed".equals(serviceState)) return false;
-        Result r = run(List.of("systemctl", "show", "-p", "NRestarts", "--value", config.service), 10);
-        return restartsFrom(r.output()) >= GAVE_UP_RESTARTS;
+    public boolean gaveUp() {
+        return !config.service.isEmpty() && service().gaveUp();
+    }
+
+    /** What systemd said about the service, and when it was asked. */
+    private record Service(String state, boolean gaveUp, long at) {}
+
+    /** How long systemd's answer is good for: every open page asks for the server's state every few seconds. */
+    private static final long SERVICE_FRESH_MS = 2000;
+    private volatile Service service;
+
+    /** Asks systemd, or gives its answer of the last two seconds; a start or stop from here asks anew. */
+    private Service service() {
+        Service known = service;
+        long now = System.currentTimeMillis();
+        if (known != null && now >= known.at() && now - known.at() < SERVICE_FRESH_MS) return known;
+        Result r = run(List.of("systemctl", "is-active", config.service), 10);
+        String out = r.output().strip();
+        String state = out.isEmpty() ? "unknown" : out.lines().findFirst().orElse("unknown");
+        boolean gaveUp = false;
+        if (state.equals("failed")) {
+            Result n = run(List.of("systemctl", "show", "-p", "NRestarts", "--value", config.service), 10);
+            gaveUp = restartsFrom(n.output()) >= GAVE_UP_RESTARTS;
+        }
+        known = new Service(state, gaveUp, System.currentTimeMillis());
+        service = known;
+        return known;
     }
 
     /** systemd's NRestarts as "systemctl show --value" prints it; 0 for anything else. */
@@ -440,7 +460,9 @@ public final class Control {
         if (!verb.equals("stop")) run(List.of("systemctl", "--no-ask-password", "reset-failed", config.service), 10);
         // A start puts in an update downloaded while the server ran first (the service's drop-in from install.sh, up to
         // 30 minutes with the copy of the world), and systemctl waits for that.
+        service = null;
         Result r = run(List.of("systemctl", "--no-ask-password", verb, config.service), verb.equals("stop") ? 600 : 1800);
+        service = null;
         if (r.code() != 0) {
             String out = r.output().strip();
             if (out.toLowerCase(Locale.ROOT).contains("access denied") || out.contains("authentication")) {

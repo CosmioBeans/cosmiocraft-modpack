@@ -102,11 +102,25 @@ function New-LockFolder([string]$Path) {
 function Get-StaleLockHolder([string]$Path) {
     $pidFile = Join-Path $Path 'pid'
     if (-not (Test-Path -LiteralPath $pidFile)) { return 0 }
-    $old = [string](Get-Content -LiteralPath $pidFile -TotalCount 1 -ErrorAction SilentlyContinue) -replace '[^0-9]', ''
+    $lines = @(Get-Content -LiteralPath $pidFile -TotalCount 2 -ErrorAction SilentlyContinue)
+    if ($lines.Count -eq 0) { return 0 }
+    $old = [string]$lines[0] -replace '[^0-9]', ''
     $holder = 0
     if (-not [int]::TryParse($old, [ref]$holder)) { return 0 }
-    if (Get-Process -Id $holder -ErrorAction SilentlyContinue) { return 0 }
-    return $holder
+    $process = Get-Process -Id $holder -ErrorAction SilentlyContinue
+    if (-not $process) { return $holder }
+    # A process id names a process only until the machine restarts: after a power cut during an update another program
+    # has that id. The updater writes the moment its process started under its id (start:<milliseconds since 1970>),
+    # and a process that runs under the id but started at another moment is that other program. Without the line (a
+    # script's lock), or where the start can't be read (another account's process), the id alone decides.
+    if ($lines.Count -gt 1 -and [string]$lines[1] -match '^start:(\d+)$') {
+        $written = [long]$Matches[1]
+        try {
+            $started = ([DateTimeOffset]$process.StartTime).ToUnixTimeMilliseconds()
+            if ([Math]::Abs($started - $written) -gt 1000) { return $holder }
+        } catch { }
+    }
+    return 0
 }
 # One install or update at a time: the folder cosmiocraft\lock, with this process's id in lock\pid so that the
 # dashboard knows an update is at work. A lock whose process has gone (an update that was killed) is taken over; one

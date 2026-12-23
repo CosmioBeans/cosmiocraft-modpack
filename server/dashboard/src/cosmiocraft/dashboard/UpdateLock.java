@@ -11,6 +11,12 @@ import java.nio.file.Path;
  * process has gone is stale: an install or update that was killed. A lock without a pid file (the install.sh and
  * updaters of older releases, or one that has just made the folder) counts for twelve hours here, and stands for the
  * updater.
+ *
+ * <p>A process id alone names a process only until the machine restarts: after a power cut in the middle of an
+ * update, another program has that number (the low numbers go to the same services at every start), and the lock
+ * would stand until someone removed it by hand. So this updater writes a second line under its id, its {@link
+ * #mark}, and a lock whose process runs but has another mark is stale too. The scripts write the id alone and read
+ * the first line alone.
  */
 public final class UpdateLock {
     private static final long NO_PID_COUNTS_MS = 12L * 3_600_000;
@@ -29,8 +35,8 @@ public final class UpdateLock {
         Path pid = folder.resolve("pid");
         try {
             if (Files.isRegularFile(pid)) {
-                String first = Files.readString(pid, StandardCharsets.UTF_8).strip().split("\\s+")[0];
-                return ProcessHandle.of(Long.parseLong(first)).map(ProcessHandle::isAlive).orElse(false);
+                String[] words = Files.readString(pid, StandardCharsets.UTF_8).strip().split("\\s+");
+                return holds(Long.parseLong(words[0]), words.length > 1 ? words[1] : null);
             }
             long age = System.currentTimeMillis() - Files.getLastModifiedTime(folder).toMillis();
             return age < NO_PID_COUNTS_MS;
@@ -76,13 +82,57 @@ public final class UpdateLock {
     }
 
     private void writePid() throws IOException {
-        Files.writeString(folder.resolve("pid"), ProcessHandle.current().pid() + "\n", StandardCharsets.UTF_8);
+        String mark = mark(ProcessHandle.current());
+        Files.writeString(folder.resolve("pid"), ProcessHandle.current().pid() + "\n" + (mark == null ? "" : mark + "\n"),
+            StandardCharsets.UTF_8);
     }
 
     /** Whether the lock names a process that has gone (not one without a pid, which stands for an installer). */
     private boolean stale() {
-        Long holder = holder();
-        return holder != null && !ProcessHandle.of(holder).map(ProcessHandle::isAlive).orElse(false);
+        try {
+            String[] words = Files.readString(folder.resolve("pid"), StandardCharsets.UTF_8).strip().split("\\s+");
+            return !holds(Long.parseLong(words[0]), words.length > 1 ? words[1] : null);
+        } catch (IOException | RuntimeException e) {
+            return false;
+        }
+    }
+
+    /**
+     * Whether the process with this id is the one that took the lock: it runs, and its mark is the one written with
+     * the id. Without a written mark (a script's lock), or where this process's mark can't be read or is of another
+     * kind, the id alone decides, as it did.
+     */
+    static boolean holds(long pid, String mark) {
+        ProcessHandle p = ProcessHandle.of(pid).orElse(null);
+        if (p == null || !p.isAlive()) return false;
+        if (mark == null) return true;
+        String now = mark(p);
+        return now == null || !kind(now).equals(kind(mark)) || now.equals(mark);
+    }
+
+    private static String kind(String mark) {
+        int colon = mark.indexOf(':');
+        return colon < 0 ? "" : mark.substring(0, colon);
+    }
+
+    /**
+     * What tells a process from a later one with the same id, in one word; null when it can't be read. On Linux the
+     * machine's boot id and the process's start in clock ticks since that boot ("boot:..."), neither of which a
+     * change of the clock moves; elsewhere the moment the system recorded for its start ("start:...").
+     */
+    static String mark(ProcessHandle p) {
+        try {
+            Path boot = Path.of("/proc/sys/kernel/random/boot_id");
+            if (Files.isRegularFile(boot)) {
+                // The name in the second field may hold spaces and brackets: the fields are counted after its end.
+                String stat = Files.readString(Path.of("/proc/" + p.pid() + "/stat"), StandardCharsets.ISO_8859_1);
+                String[] fields = stat.substring(stat.lastIndexOf(')') + 2).split(" ");
+                return "boot:" + Files.readString(boot, StandardCharsets.US_ASCII).strip() + ":" + fields[19];
+            }
+        } catch (IOException | RuntimeException e) {
+            return null;
+        }
+        return p.info().startInstant().map(start -> "start:" + start.toEpochMilli()).orElse(null);
     }
 
     private static boolean makeGuard(Path guard) throws IOException {

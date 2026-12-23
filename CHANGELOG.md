@@ -25,6 +25,21 @@ updated mod versions.
 - The updater and the dashboard write `server.properties`, the mods' settings they edit, `dashboard.conf`, a file
   put back by a rollback and the start files as a new file that then takes the old one's place, with its owner and
   permissions. Before, these were written in place, and a power cut or a full disk in that moment left half a file.
+- After a power cut during an update, the next update and the dashboard no longer take the update for still
+  running. The lock held only a process id, which another program has after a restart of the machine, and stood
+  until `cosmiocraft/lock` was removed by hand; it now also holds a line that tells the two apart.
+- The dashboard refuses to change a `whitelist.json` it can't read and leaves the file as it is. Before, with the
+  server stopped, it took a damaged file for an empty list and wrote back only the new entry.
+- The logbook records a console command once it was sent. A command typed while the server was stopped was recorded
+  as run.
+- The Console page's list of earlier commands is removed from the browser at sign-out, and a damaged list there no
+  longer stops the page from opening.
+- The calendars for a planned restart and the history start take their limits from the present each time they open.
+  Before, a Server page left open kept the limits from when it was opened.
+- An internal error answers a request without a sign-in with no detail; the dashboard's log has it. A signed-in page
+  shows the detail as before.
+- The dashboard asks systemd for the service's state at most every two seconds and adds up each update backup's size
+  at most once a minute. Before, each refresh of a page did both.
 
 ## [1.6.3] - 2026-12-21
 

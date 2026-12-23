@@ -941,12 +941,25 @@ public final class Dashboard {
         String clean = Rcon.cleanCommand(command);
         Map<String, Object> d = from(from);
         d.put("command", clean);
-        notes.note(null, "console", "Console command: " + clean, d);
         try {
-            return rcon.run(clean);
+            String answer = rcon.run(clean);
+            notes.note(null, "console", "Console command: " + clean, d);
+            return answer;
+        } catch (IOException e) {
+            if (mayHaveRun(e)) notes.note(null, "console", "Console command: " + clean, d);
+            throw e;
         } finally {
             state.forget();
         }
+    }
+
+    /**
+     * Whether a console command that failed this way is recorded all the same: one that was sent and got no answer
+     * may have run (a stop that ends the game before it answers). One that never left (the server is stopped, RCON is
+     * off) is not recorded: the logbook says what was done.
+     */
+    static boolean mayHaveRun(IOException e) {
+        return e instanceof Problem p && p.code().equals("rcon.unknown");
     }
 
     public void control(String action, Control.Notices notices, String from) throws RequestError {
