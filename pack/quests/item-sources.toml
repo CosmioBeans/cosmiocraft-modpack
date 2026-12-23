@@ -1,0 +1,27 @@
+# Items a quest asks for that no recipe makes and no loot table or loot modifier gives, each with where players
+# get it. tools/check-quests.py fails for a quest item without a recipe or loot that isn't named here, for an item
+# named here that has one, and for one no quest asks for.
+
+[items]
+"aquaculture:worm" = "Aquaculture: a worm farm, filled like a composter, gives worms"
+"create:shopping_list" = "Create: a click on a shop's table cloth with an empty hand starts one"
+"crittersandcompanions:koi_fish_bucket" = "Critters and Companions: a koi fish caught with a water bucket"
+"crittersandcompanions:pearl" = "Critters and Companions: an otter cracks clams open, and some hold a pearl"
+"crittersandcompanions:sea_bunny_bucket" = "Critters and Companions: a sea bunny caught with a water bucket"
+"etched:etched_music_disc" = "Etched: an etching table makes it from a blank disc and a music label"
+"naturalist:butterfly" = "Naturalist: a butterfly caught with a capture net"
+"naturalist:duck_egg" = "Naturalist: ducks lay them"
+"naturalist:firefly" = "Naturalist: a firefly caught with a capture net"
+"northstar:astronomical_reading" = "Northstar: a telescope takes one of a world, for a sheet of paper"
+"northstar:biofuel_bucket" = "Northstar: a bucket of biofuel, compacted from dried kelp and bone meal over heat"
+"quark:music_disc_chatter" = "Quark: a spider killed by a skeleton can drop an ambient disc"
+"quark:music_disc_clock" = "Quark: a spider killed by a skeleton can drop an ambient disc"
+"quark:music_disc_crickets" = "Quark: a spider killed by a skeleton can drop an ambient disc"
+"quark:music_disc_drips" = "Quark: a spider killed by a skeleton can drop an ambient disc"
+"quark:music_disc_fire" = "Quark: a spider killed by a skeleton can drop an ambient disc"
+"quark:music_disc_ocean" = "Quark: a spider killed by a skeleton can drop an ambient disc"
+"quark:music_disc_rain" = "Quark: a spider killed by a skeleton can drop an ambient disc"
+"quark:music_disc_wind" = "Quark: a spider killed by a skeleton can drop an ambient disc"
+"simplyswords:runic_tablet" = "Simply Swords: its code adds runic tablets to chests (runicLootTableWeight)"
+"sliceanddice:fertilizer_bucket" = "Slice and Dice: a bucket of liquid fertilizer, mixed from compost and water"
+"supplementaries:music_disc_heave_ho" = "Supplementaries: a creeper at full health killed by one cannonball drops it"

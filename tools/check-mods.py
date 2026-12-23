@@ -26,9 +26,14 @@ when:
   - pack/settings.json makes a config file that its mod reads only whole (WHOLE_FILES) without every key of the
     mod's own template, or with a key the template doesn't have;
   - a setting in pack/settings.json whose value is one of the pack's file names (NAMED_FILES: the shader pack Iris
-    starts with) names a file the pack doesn't have.
+    starts with) names a file the pack doesn't have;
+  - two crafting recipes of the server's set (the game's own included) take the same ingredients and give different
+    items, and pack/recipe-clashes.toml doesn't list those items; or that file lists items that no longer clash.
+    Polymorph lets players choose between such recipes, so a clash blocks nobody, but a new one is looked at before
+    a release. Only exact matches count (a tag and an item of that tag are different ingredients), and the check
+    goes by the jars' files: a recipe a mod's own setting turns off still counts.
 """
-import hashlib, io, json, os, re, sys, time, tomllib, urllib.request, zipfile
+import hashlib, importlib.util, io, json, os, re, sys, time, tomllib, urllib.request, zipfile
 from urllib.parse import urlparse
 
 TOOLS = os.path.dirname(os.path.abspath(__file__))
@@ -305,6 +310,192 @@ def read_jar(zf, label, mods, deps, info, top=True):
             read_jar(inner, label, mods, deps, info, top=False)
 
 
+# ---- Crafting recipes that take the same ingredients ----
+
+def condition_holds(condition, mod_ids):
+    """Whether a NeoForge condition on a data file holds in a set with these mod ids: True or False where the mod
+    ids decide it, None for any other kind of condition (a mod's own setting, an empty tag)."""
+    kind = condition.get("type") if isinstance(condition, dict) else None
+    if kind == "neoforge:mod_loaded":
+        return condition.get("modid") in mod_ids
+    if kind in ("neoforge:true", "neoforge:false"):
+        return kind == "neoforge:true"
+    if kind == "neoforge:not":
+        inner = condition_holds(condition.get("value"), mod_ids)
+        return None if inner is None else not inner
+    if kind in ("neoforge:and", "neoforge:or"):
+        values = condition.get("values")
+        inner = [condition_holds(c, mod_ids) for c in (values if isinstance(values, list) else [])]
+        decides = kind == "neoforge:or"       # one True settles an "or", one False an "and"
+        return decides if decides in inner else (None if None in inner else not decides)
+    return None
+
+
+def ingredient(value):
+    """One ingredient as text, the same however its recipe file writes it."""
+    if isinstance(value, list):
+        return "|".join(sorted(ingredient(v) for v in value))
+    if isinstance(value, dict):
+        if list(value) == ["item"]:
+            return str(value["item"])
+        if list(value) == ["tag"]:
+            return "#" + str(value["tag"])
+        return json.dumps(value, sort_keys=True)
+    return str(value)
+
+
+def crafting_keys(recipe):
+    """What a crafting recipe takes, as the keys two recipes share when the crafting grid can't tell them apart:
+    a shaped recipe's grid (trimmed, and the same mirrored) and its ingredients in any order, which is all a
+    shapeless recipe has. Empty for any other kind of recipe."""
+    kind = str(recipe.get("type", "")).removeprefix("minecraft:")
+    if kind == "crafting_shapeless" and isinstance(recipe.get("ingredients"), list):
+        return [("any order", tuple(sorted(ingredient(v) for v in recipe["ingredients"])))]
+    if kind != "crafting_shaped" or not isinstance(recipe.get("pattern"), list) \
+            or not isinstance(recipe.get("key"), dict):
+        return []
+    rows = [str(row) for row in recipe["pattern"]]
+    width = max(map(len, rows), default=0)
+    rows = [row.ljust(width) for row in rows if width]
+    while rows and not rows[0].strip():
+        rows.pop(0)
+    while rows and not rows[-1].strip():
+        rows.pop()
+    while rows and rows[0] and all(row[0] == " " for row in rows):
+        rows = [row[1:] for row in rows]
+    while rows and rows[0] and all(row[-1] == " " for row in rows):
+        rows = [row[:-1] for row in rows]
+    if not rows or not rows[0]:
+        return []
+    grid = tuple(tuple("" if c == " " else ingredient(recipe["key"].get(c)) for c in row) for row in rows)
+    mirrored = tuple(tuple(reversed(row)) for row in grid)
+    return [("grid", min(grid, mirrored)), ("any order", tuple(sorted(c for row in grid for c in row if c)))]
+
+
+def recipe_result(recipe):
+    result = recipe.get("result")
+    if isinstance(result, dict):
+        result = result.get("id") or result.get("item")
+    return result if isinstance(result, str) else None
+
+
+def read_recipes(zf, label, recipes, mod_ids):
+    """Adds a jar's recipes (id -> (label, recipe)) and its mod ids, with the jars nested inside it. A recipe with
+    an id that is already there replaces it, as a later data pack does."""
+    for name in zf.namelist():
+        if name.startswith("META-INF/jarjar/") and name.endswith(".jar"):
+            with zipfile.ZipFile(io.BytesIO(zf.read(name))) as inner:
+                read_recipes(inner, label, recipes, mod_ids)
+        elif name == "META-INF/neoforge.mods.toml":
+            mod_ids.update(re.findall(r'(?m)^\s*modId\s*=\s*"([^"]+)"', zf.read(name).decode("utf-8", "replace")))
+        else:
+            found = re.fullmatch(r"data/([^/]+)/recipe/(.+)\.json", name)
+            if found:
+                try:
+                    recipe = json.loads(zf.read(name).decode("utf-8-sig", "replace"))
+                except ValueError:
+                    continue
+                if isinstance(recipe, dict):
+                    recipes[f"{found.group(1)}:{found.group(2)}"] = (label, recipe)
+
+
+def recipe_clashes(recipes, mod_ids):
+    """The groups of crafting recipes that take the same ingredients and give different items:
+    {the items, sorted: [(recipe id, label, item)]}. A shapeless recipe clashes with a shaped one of the same
+    ingredients; two shaped ones only with the same grid."""
+    groups = {}
+    for rid, (label, recipe) in sorted(recipes.items()):
+        conditions = recipe.get("neoforge:conditions")
+        if any(condition_holds(c, mod_ids) is False for c in (conditions if isinstance(conditions, list) else [])):
+            continue
+        item = recipe_result(recipe)
+        keys = crafting_keys(recipe)
+        if item is None or not keys:
+            continue
+        shaped = len(keys) > 1
+        for key in keys:
+            groups.setdefault(key, []).append((rid, label, item, shaped))
+    clashes = {}
+    for (kind, _), found in groups.items():
+        if kind == "any order":
+            # Two shaped recipes with other grids don't clash; each does with a shapeless one of its ingredients.
+            if all(shaped for _, _, _, shaped in found):
+                continue
+        items = tuple(sorted({item for _, _, item, _ in found}))
+        if len(items) > 1:
+            clashes.setdefault(items, [])
+            for rid, label, item, _ in found:
+                if (rid, label, item) not in clashes[items]:
+                    clashes[items].append((rid, label, item))
+    return clashes
+
+
+def accepted_clashes(path=os.path.join(ROOT, "pack", "recipe-clashes.toml")):
+    """pack/recipe-clashes.toml: the clashes that were looked at. Returns the sets of items, and what is wrong with
+    the file."""
+    try:
+        with open(path, "rb") as f:
+            groups = tomllib.load(f).get("accepted", [])
+    except (OSError, tomllib.TOMLDecodeError) as e:
+        return set(), [f"pack/recipe-clashes.toml: {e}"]
+    accepted, problems = set(), []
+    for group in groups:
+        about, items = group.get("about"), group.get("items")
+        if not isinstance(about, str) or not about.strip() or not isinstance(items, list) or not items:
+            problems.append(f"pack/recipe-clashes.toml: a group needs 'about' and 'items' ({str(about)[:40]})")
+            continue
+        for entry in items:
+            if not isinstance(entry, list) or len(entry) < 2 or not all(isinstance(i, str) for i in entry):
+                problems.append(f"pack/recipe-clashes.toml: {entry!r} isn't a list of two or more items")
+            elif tuple(sorted(entry)) in accepted:
+                problems.append(f"pack/recipe-clashes.toml: {' and '.join(sorted(entry))} are listed twice")
+            else:
+                accepted.add(tuple(sorted(entry)))
+    return accepted, problems
+
+
+def clash_problems(clashes, accepted):
+    problems = []
+    for items, found in sorted(clashes.items()):
+        if items not in accepted:
+            recipes = ", ".join(f"{rid} ({label}) gives {item}" for rid, label, item in found)
+            problems.append(f"crafting recipes take the same ingredients and give different items: {recipes}. Turn one "
+                            f"off where its mod has a setting for it, or list {json.dumps(list(items))} in "
+                            f"pack/recipe-clashes.toml with a word about it")
+    for items in sorted(accepted - set(clashes)):
+        problems.append(f"pack/recipe-clashes.toml: {' and '.join(items)} no longer clash: the entry is out of date")
+    return problems
+
+
+def vanilla_jar():
+    """Minecraft's own server jar, which tools/check-quests.py pins and downloads."""
+    spec = importlib.util.spec_from_file_location("check_quests", os.path.join(TOOLS, "check-quests.py"))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.vanilla_jar()
+
+
+def check_recipes(entries):
+    """The server set's crafting recipes against pack/recipe-clashes.toml."""
+    recipes, mod_ids = {}, set(BUILTIN)
+    with zipfile.ZipFile(vanilla_jar()) as outer:
+        inner_name = next(n for n in outer.namelist() if n.startswith("META-INF/versions/") and n.endswith(".jar"))
+        with zipfile.ZipFile(io.BytesIO(outer.read(inner_name))) as zf:
+            read_recipes(zf, "minecraft", recipes, mod_ids)
+    for m in entries:
+        if file_type(m) == "mod":
+            with zipfile.ZipFile(jar(m)) as zf:
+                read_recipes(zf, m["slug"], recipes, mod_ids)
+    clashes = recipe_clashes(recipes, mod_ids)
+    accepted, problems = accepted_clashes()
+    problems += clash_problems(clashes, accepted)
+    for p in problems:
+        print("  PROBLEM:", p)
+    print(f"crafting recipes that take the same ingredients: {len(clashes)} clashes among {len(recipes)} recipes, "
+          f"{len(problems)} problems")
+    return not problems
+
+
 def vkey(v):
     """Sort key close to Maven's: 1.0 == 1, and 1.2-beta < 1.2 (pre-release qualifiers sort before the release)."""
     rel, _, qual = v.split("+")[0].lower().partition("-")
@@ -404,8 +595,9 @@ def main():
     client_java, server_java = int(manifest["java"]["client"]), int(manifest["java"]["server"])
     ok = True
     if which in ("all", "server"):
-        ok &= check("server set", [m for m in mods if m["side"] in ("server", "both") and m["status"] == "included"],
-                    "SERVER", server_java, "the server runs")
+        server = [m for m in mods if m["side"] in ("server", "both") and m["status"] == "included"]
+        ok &= check("server set", server, "SERVER", server_java, "the server runs")
+        ok &= check_recipes(server)
     if which in ("all", "client"):
         by_slug = {m["slug"]: m for m in mods}
         ok &= check("players' set (every optional extra included)",

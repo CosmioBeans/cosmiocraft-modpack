@@ -11,7 +11,7 @@ keybinds.json's Spanish texts, settings.json's JSON and plain-file settings, the
 the app, the dashboard and the server scripts hold, and the sample releases in tools/release-samples/, which the
 app's and the server updater's tests read too.
 """
-import copy, importlib.util, io, json, os, re, sys, tempfile, unittest, zipfile
+import copy, importlib.util, io, json, os, re, sys, tempfile, types, unittest, zipfile
 
 TOOLS = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(TOOLS)
@@ -27,6 +27,7 @@ def load_module(name, filename):
 check_mods = load_module("check_mods", "check-mods.py")
 check_quests = load_module("check_quests", "check-quests.py")
 build_release = load_module("build_release", "build-release.py")
+build_dashboard = load_module("build_dashboard", "build-dashboard.py")
 make_docs = load_module("make_docs", "make-docs.py")
 
 
@@ -280,6 +281,155 @@ class FileChecks(unittest.TestCase):
         self.assertIn("gunpack.meta.json", check_mods.pack_problems(pack, self.write("b.zip", nested))[0])
 
 
+def shaped(pattern, key, result, **more):
+    return {"type": "minecraft:crafting_shaped", "pattern": pattern,
+            "key": {letter: {"item": item} for letter, item in key.items()}, "result": {"id": result}, **more}
+
+
+def shapeless(items, result, **more):
+    return {"type": "minecraft:crafting_shapeless", "ingredients": [{"item": item} for item in items],
+            "result": {"id": result, "count": 8}, **more}
+
+
+class RecipeClashes(unittest.TestCase):
+    def test_conditions_the_mod_ids_decide(self):
+        holds = lambda condition: check_mods.condition_holds(condition, {"minecraft", "here"})
+        here, away = {"type": "neoforge:mod_loaded", "modid": "here"}, {"type": "neoforge:mod_loaded", "modid": "away"}
+        own = {"type": "somemod:setting_on"}
+        self.assertIs(holds(here), True)
+        self.assertIs(holds(away), False)
+        self.assertIs(holds({"type": "neoforge:not", "value": away}), True)
+        self.assertIs(holds({"type": "neoforge:and", "values": [here, away]}), False)
+        self.assertIs(holds({"type": "neoforge:or", "values": [away, here]}), True)
+        # A mod's own condition is not known, and neither is anything that depends on it.
+        self.assertIsNone(holds(own))
+        self.assertIsNone(holds({"type": "neoforge:not", "value": own}))
+        self.assertIsNone(holds({"type": "neoforge:and", "values": [here, own]}))
+        self.assertIs(holds({"type": "neoforge:and", "values": [away, own]}), False)
+
+    def test_the_same_grid_is_the_same_recipe(self):
+        table = shaped(["###", "S S"], {"#": "m:planks", "S": "m:stick"}, "a:table")
+        padded = shaped(["   ", " PPP", " | |"], {"P": "m:planks", "|": "m:stick"}, "b:table")
+        hoe, mirrored = shaped(["##", " S"], {"#": "m:iron", "S": "m:stick"}, "a:hoe"), \
+            shaped(["II", "/ "], {"I": "m:iron", "/": "m:stick"}, "b:hoe")
+        self.assertEqual(check_mods.crafting_keys(table), check_mods.crafting_keys(padded))
+        self.assertEqual(check_mods.crafting_keys(hoe), check_mods.crafting_keys(mirrored))
+        self.assertNotEqual(check_mods.crafting_keys(table)[0], check_mods.crafting_keys(hoe)[0])
+        self.assertEqual(check_mods.crafting_keys({"type": "minecraft:smelting", "ingredient": {"item": "m:ore"}}), [])
+        self.assertEqual(check_mods.crafting_keys(shaped(["   "], {}, "a:nothing")), [])
+
+    def test_clashes(self):
+        wool = ["m:wool"] * 3
+        recipes = {
+            "a:table": ("a", shaped(["###", "S S"], {"#": "m:planks", "S": "m:stick"}, "a:table")),
+            "b:table": ("b", shaped([" ###", " S S"], {"#": "m:planks", "S": "m:stick"}, "b:table")),
+            # Three in a column and three in a row are different grids; three in any order takes both.
+            "a:bag": ("a", shaped(["#", "#", "#"], {"#": "m:wool"}, "a:bag")),
+            "a:carpet": ("a", shaped(["###"], {"#": "m:wool"}, "a:carpet")),
+            "b:nuggets": ("b", shapeless(["m:ingot"], "b:nugget")),
+            "c:nuggets": ("c", shapeless(["m:ingot"], "b:nugget")),              # the same item: no clash
+            "c:gone": ("c", shapeless(["m:ingot"], "c:other", **{"neoforge:conditions": [
+                {"type": "neoforge:mod_loaded", "modid": "away"}]})),          # its mod isn't in the set
+            "c:tagged": ("c", {"type": "crafting_shapeless", "ingredients": [{"tag": "c:ingots"}],
+                               "result": {"id": "c:tagged"}}),                  # a tag is another ingredient
+        }
+        self.assertEqual(check_mods.recipe_clashes(recipes, {"a", "b", "c"}), {
+            ("a:table", "b:table"): [("a:table", "a", "a:table"), ("b:table", "b", "b:table")]})
+        recipes["b:sheet"] = ("b", shapeless(wool, "b:sheet"))
+        clashes = check_mods.recipe_clashes(recipes, {"a", "b", "c"})
+        self.assertEqual(sorted(clashes), [("a:bag", "a:carpet", "b:sheet"), ("a:table", "b:table")])
+        # The mod that was away is in the set: its recipe counts.
+        self.assertIn(("b:nugget", "c:other"), check_mods.recipe_clashes(recipes, {"a", "b", "c", "away"}))
+
+    def test_a_clash_is_listed_or_a_problem(self):
+        clashes = {("a:table", "b:table"): [("a:table", "a", "a:table"), ("b:table", "b", "b:table")]}
+        self.assertEqual(check_mods.clash_problems(clashes, {("a:table", "b:table")}), [])
+        problems = check_mods.clash_problems(clashes, {("a:bag", "b:sheet")})
+        self.assertEqual(len(problems), 2, problems)
+        self.assertIn("a:table (a) gives a:table, b:table (b) gives b:table", problems[0])
+        self.assertIn('["a:table", "b:table"]', problems[0])
+        self.assertIn("a:bag and b:sheet no longer clash", problems[1])
+
+    def test_the_list_of_clashes(self):
+        accepted, problems = check_mods.accepted_clashes()
+        self.assertEqual(problems, [])
+        self.assertTrue(accepted)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "recipe-clashes.toml")
+            with open(path, "w", encoding="utf-8") as f:
+                f.write('[[accepted]]\nabout = "Tables"\nitems = [["b:table", "a:table"], ["a:table", "b:table"], '
+                        '["a:alone"]]\n[[accepted]]\nitems = [["a:x", "b:x"]]\n')
+            accepted, problems = check_mods.accepted_clashes(path)
+            self.assertEqual(accepted, {("a:table", "b:table")})
+            self.assertEqual(len(problems), 3, problems)
+            self.assertIn("listed twice", problems[0])
+            self.assertIn("isn't a list of two or more items", problems[1])
+            self.assertIn("needs 'about' and 'items'", problems[2])
+
+    def test_recipes_are_read_from_a_jar_and_the_jars_in_it(self):
+        inner = io.BytesIO()
+        with zipfile.ZipFile(inner, "w") as z:
+            z.writestr("META-INF/neoforge.mods.toml", '[[mods]]\nmodId = "inner"\n')
+            z.writestr("data/inner/recipe/tools/hoe.json", json.dumps(shapeless(["m:iron"], "inner:hoe")))
+        outer = io.BytesIO()
+        with zipfile.ZipFile(outer, "w") as z:
+            z.writestr("META-INF/neoforge.mods.toml", 'modLoader = "javafml"\n[[mods]]\n  modId = "outer"\n')
+            z.writestr("META-INF/jarjar/inner-1.0.jar", inner.getvalue())
+            z.writestr("data/outer/recipe/table.json", json.dumps(shapeless(["m:planks"], "outer:table")))
+            z.writestr("data/outer/recipe/broken.json", "{")
+            z.writestr("data/outer/advancement/recipes/table.json", "{}")
+        recipes, mod_ids = {}, set()
+        with zipfile.ZipFile(outer) as z:
+            check_mods.read_recipes(z, "outer-mod", recipes, mod_ids)
+        self.assertEqual(mod_ids, {"inner", "outer"})
+        self.assertEqual(sorted(recipes), ["inner:tools/hoe", "outer:table"])
+        self.assertEqual(recipes["inner:tools/hoe"][0], "outer-mod")
+
+
+class DashboardProblemCodes(unittest.TestCase):
+    def test_codes_are_read_from_the_first_argument(self):
+        source = """
+            throw new RequestError("backup.busy", "A backup, already (in progress).");
+            throw new RequestError(ban && isAddress(a) ? "address.ipv6" : "address.invalid",
+                ban ? "The game's \\"bans\\" apply." : "Not an address: " + a, "address", a);
+            send(x, 404, new Problem("icon.missing", "No server icon.").toJson());
+            throw new RconException(
+                "rcon.refused", "The server refused: wrong.password");
+            this(new Problem(code, english, values));
+            lastError = new RequestError(Problem.of(e));
+            new Other("not.a.problem", "x");
+        """
+        self.assertEqual(build_dashboard.problem_codes(source),
+                         {"backup.busy", "address.ipv6", "address.invalid", "icon.missing", "rcon.refused"})
+
+    def test_codes_and_texts_are_compared(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            java, texts = os.path.join(tmp, "src"), os.path.join(tmp, "texts")
+            os.makedirs(java)
+            os.makedirs(texts)
+            with open(os.path.join(java, "A.java"), "w", encoding="utf-8") as f:
+                f.write('throw new Problem("a.known", "Known."); throw new Problem("a.new", "New.");\n'
+                        'throw new Problem("a.link", "Answers a link.");')
+            with open(os.path.join(texts, "en.js"), "w", encoding="utf-8") as f:
+                f.write("export default {\n  title: 'Dashboard',\n  problems: {\n    'a.known': 'Known.',\n"
+                        "    'a.gone': (a) => `Gone: ${a.detail}`,\n  },\n};\n")
+            check = lambda no_text: build_dashboard.check_problem_codes(java, texts, no_text)
+            problems = check({"a.link": "answers a link"})
+            self.assertEqual(len(problems), 2, problems)
+            self.assertIn("A.java: the problem a.new has no text", problems[0])
+            self.assertIn("problems.a.gone is the text of a problem the Java code doesn't have", problems[1])
+            # The list of codes without a text names only codes that exist and have none.
+            problems = check({"a.link": "", "a.new": "", "a.known": "", "a.other": ""})
+            self.assertEqual(len(problems), 3, problems)
+            self.assertIn("NO_PAGE_TEXT names a.known, which has a text in en.js", problems[1])
+            self.assertIn("NO_PAGE_TEXT names a.other, which the Java code doesn't have", problems[2])
+
+    def test_the_dashboard_has_a_text_for_every_problem(self):
+        self.assertEqual(build_dashboard.check_problem_codes(), [])
+        unlisted = build_dashboard.check_problem_codes(no_text={})
+        self.assertEqual(len(unlisted), len(build_dashboard.NO_PAGE_TEXT), unlisted)
+
+
 class FakeBook:
     def __init__(self, claims=(), no_quests=None):
         self.claims = list(claims)
@@ -322,6 +472,59 @@ class QuestChecks(unittest.TestCase):
         with zipfile.ZipFile(buf) as z:
             index.read_jar(z, "guns")
         self.assertEqual(index.ids["advancement"], {"guns:root", "guns:old_layout", "guns:first_gun"})
+
+    def test_a_quest_item_needs_a_recipe_loot_or_a_named_source(self):
+        names = ("made", "dropped", "tagged", "added", "caught", "sold")
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w") as z:
+            z.writestr("assets/m/lang/en_us.json", json.dumps({f"item.m.{name}": name for name in names}))
+            z.writestr("data/m/recipe/made.json", '{"type": "crafting_shapeless", "result": {"id": "m:made"}}')
+            z.writestr("data/m/loot_table/chests/a.json", json.dumps({"pools": [{"entries": [
+                {"type": "minecraft:item", "name": "m:dropped"}, {"type": "minecraft:tag", "name": "m:loot"}]}]}))
+            z.writestr("data/m/tags/item/loot.json", '{"values": ["#m:inner"]}')
+            z.writestr("data/m/tags/item/inner.json", '{"values": ["m:tagged", {"id": "m:other", "required": false}]}')
+            z.writestr("data/m/loot_modifiers/add.json", '{"type": "m:add", "item": "m:added"}')
+            z.writestr("data/m/recipe/broken.json", "{")
+            # A file in the folder of older versions is not loaded, so what it gives is not counted.
+            z.writestr("data/m/recipes/old.json", '{"type": "crafting_shapeless", "result": {"id": "m:sold"}}')
+        index = check_quests.Index()
+        with zipfile.ZipFile(buf) as z:
+            index.read_jar(z, "m")
+        index.finish()
+        self.assertEqual(index.recipes, {"m:made", "m:broken"})
+        self.assertEqual(index.obtainable(), {"m:made", "m:dropped", "m:tagged", "m:other", "m:added"})
+
+        def book(*items):
+            tasks = [types.SimpleNamespace(kind="item", value=item) for item in items]
+            tasks.append(types.SimpleNamespace(kind="item", value="#m:loot"))
+            tasks.append(types.SimpleNamespace(kind="kill", value="m:sold"))
+            quest = types.SimpleNamespace(key="q", tasks=tasks)
+            return types.SimpleNamespace(chapters=[types.SimpleNamespace(key="c", quests=[quest])])
+
+        every = [f"m:{name}" for name in names]
+        asked, problems = check_quests.check_obtainable(book(*every), index, {"m:caught": "caught with a net"})
+        self.assertEqual(asked, 6)
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn("c.q: no recipe makes m:sold", problems[0])
+        # The list names only what needs it: an item with a recipe, or one no quest asks for, is a problem too.
+        _, problems = check_quests.check_obtainable(book("m:made"), index, {"m:made": "x", "m:caught": "y"})
+        self.assertEqual(len(problems), 2, problems)
+        self.assertIn("no quest asks for m:caught", problems[0])
+        self.assertIn("m:made has a recipe or loot now", problems[1])
+
+    def test_the_pack_names_a_source_for_each_listed_item(self):
+        sources, problems = check_quests.item_sources()
+        self.assertEqual(problems, [])
+        self.assertTrue(sources)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "item-sources.toml")
+            with open(path, "w", encoding="utf-8") as f:
+                f.write('[items]\n"m:a" = ""\n"m:b" = "from a chest"\n')
+            sources, problems = check_quests.item_sources(path)
+            self.assertEqual(sorted(sources), ["m:a", "m:b"])
+            self.assertEqual(len(problems), 1)
+            self.assertIn("m:a: say where players get it", problems[0])
+            self.assertIn("item-sources.toml", check_quests.item_sources(os.path.join(tmp, "missing.toml"))[1][0])
 
 
 class Docs(unittest.TestCase):

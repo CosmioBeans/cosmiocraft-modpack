@@ -27,9 +27,15 @@ It fails (exit 1) when:
     pack/quests/no-quests.toml with a reason, or a mod in no-quests.toml adds items, blocks, mobs, structures or biomes
     of its own (content mods get quests). Shader packs need neither: they only change how the game looks;
   - a quest's `mods` or no-quests.toml names a mod that isn't in the pack (not in mods.json, or proposed or rejected);
+  - a quest asks for an item that no recipe in the server's set makes and no loot table or loot modifier in it
+    gives, and that pack/quests/item-sources.toml doesn't name with where players get it; or that file names an
+    item that has a recipe or loot, or that no quest asks for. The check knows what the data files say, so it is
+    lenient: a recipe a config turns off still counts. A mod update that takes away a quest item's recipe fails it;
   - pack/quests/ itself is broken (see build-quests.py), a language file included.
 
-It also lists, for information, how many texts each language in pack/quests/lang/ still lacks (they show in English).
+It also lists, for information, how many texts each language in pack/quests/lang/ still lacks (they show in English),
+and how many recipes, advancements and loot tables the server's jars hold (the files; a mod's conditions and the
+CosmioCraft mod leave some out when the server loads them).
 
 A quest covers a mod when it names one of that mod's own ids, or lists the mod's slug in `mods` (for mods that add a
 mechanic but no ids, like Better Combat or FallingTree, and for gun packs).
@@ -52,6 +58,52 @@ VANILLA_DIMENSIONS = {"minecraft:overworld", "minecraft:the_nether", "minecraft:
 SHARED_NS = {"minecraft", "c", "neoforge", "forge", "fabric", "common", "curios", "accessories", "jei", "patchouli"}
 KINDS = ("item", "block", "entity", "advancement", "loot_table", "structure", "structure_tag", "biome", "biome_tag",
          "dimension", "stat", "item_tag", "entity_tag")
+
+
+# Where a recipe names what it gives, and where a loot modifier names what it adds: the member names the mods of
+# the server's set use. A string, a stack ({"id": ...} or {"item": ...}) or a list of them.
+RESULT_KEYS = ("result", "results", "output", "outputs")
+MODIFIER_KEYS = ("item", "id", "added_item", "addition", "slice", "drop")
+
+
+def parsed(raw):
+    try:
+        return json.loads(raw.decode("utf-8-sig", "replace"))
+    except ValueError:
+        return None
+
+
+def as_dict(value):
+    return value if isinstance(value, dict) else {}
+
+
+def as_list(value):
+    return value if isinstance(value, list) else []
+
+
+def collect(value, keys, out):
+    """Adds to `out` the ids under the members named `keys`, anywhere in a JSON value."""
+    def take(found):
+        if isinstance(found, str):
+            out.add(found)
+        elif isinstance(found, dict):
+            for key in ("id", "item", "name"):
+                if isinstance(found.get(key), str):
+                    out.add(found[key])
+            if isinstance(found.get("item"), dict):
+                take(found["item"])
+        elif isinstance(found, list):
+            for inner in found:
+                take(inner)
+
+    if isinstance(value, dict):
+        for key, inner in value.items():
+            if key in keys:
+                take(inner)
+            collect(inner, keys, out)
+    elif isinstance(value, list):
+        for inner in value:
+            collect(inner, keys, out)
 
 
 def load_module(name, filename):
@@ -86,6 +138,10 @@ class Index:
         self.jar_ns = defaultdict(set)   # slug -> namespaces of the data/ and assets/ folders in its own jar
         # (ns, path) -> {"item_lang", "block_lang", "item_model", "blockstate", "data_ref"}
         self._evidence = defaultdict(set)
+        self.recipes = set()             # ids of the recipes the game loads (not a gun pack's own)
+        self.made = set()                # items some recipe gives
+        self.dropped = set()             # items, and "#tags" of items, that a loot table or a loot modifier gives
+        self.tag_items = defaultdict(set)   # item tag -> its values (items, and "#tags")
 
     def add(self, kind, rid, slug):
         self.ids[kind].add(rid)
@@ -157,11 +213,60 @@ class Index:
                 if kind == "loot_table" and path.startswith("loot_table/entities/"):
                     self.add("entity", f"{ns}:{path[len('loot_table/entities/'):]}", slug)
                 if kind in ("loot_table", "item_tag") or folder == "advancement/":
-                    self.read_refs(zf.read(name))
+                    raw = zf.read(name)
+                    self.read_refs(raw)
+                    if kind == "loot_table":
+                        self.read_loot(parsed(raw))
+                    elif kind == "item_tag":
+                        self.tag_items[rid].update(v if isinstance(v, str) else str(v.get("id", ""))
+                                                   for v in as_list(as_dict(parsed(raw)).get("values"))
+                                                   if isinstance(v, (str, dict)))
                 break
         else:
             if path.startswith(("recipe/", "recipes/")):
-                self.read_refs(zf.read(name))
+                raw = zf.read(name)
+                self.read_refs(raw)
+                # The game loads recipes from recipe/ only (a file in recipes/ is a leftover of an older version);
+                # TaCZ reads a gun pack's recipes, for its gun smith table, from either folder.
+                in_gun_pack = not name.startswith("data/")
+                if in_gun_pack or path.startswith("recipe/"):
+                    collect(parsed(raw), RESULT_KEYS, self.made)
+                    if not in_gun_pack:
+                        self.recipes.add(f"{ns}:{path[len('recipe/'):]}")
+            elif path.startswith(("loot_modifiers/", "loot_modifier/")):
+                collect(parsed(zf.read(name)), MODIFIER_KEYS, self.dropped)
+
+    def read_loot(self, value):
+        """The items and item tags a loot table's entries name."""
+        if isinstance(value, dict):
+            kind, name = value.get("type"), value.get("name")
+            if isinstance(kind, str) and isinstance(name, str):
+                if kind.endswith("item"):
+                    self.dropped.add(name)
+                elif kind.endswith("tag"):
+                    self.dropped.add("#" + name)
+            for inner in value.values():
+                self.read_loot(inner)
+        elif isinstance(value, list):
+            for inner in value:
+                self.read_loot(inner)
+
+    def tag_members(self, tag, seen=()):
+        """An item tag's items, through the tags it holds."""
+        out = set()
+        for value in self.tag_items.get(tag, ()):
+            if not value.startswith("#"):
+                out.add(value)
+            elif value[1:] not in seen:
+                out |= self.tag_members(value[1:], seen + (tag,))
+        return out
+
+    def obtainable(self):
+        """Every item with a recipe or with loot, as far as the data files say."""
+        out = set(self.made)
+        for name in self.dropped:
+            out |= self.tag_members(name[1:]) if name.startswith("#") else {name}
+        return out
 
     LANG = re.compile(r'"(item|block|entity|biome|stat)\.([a-z0-9_.-]+?)\.([a-z0-9_./-]+)"\s*:')
 
@@ -309,10 +414,17 @@ def main():
     index = build_index(server_set(mods), extra_jars)
     problems += check_ids(book, index)
     problems += check_coverage(book, index, mods)
+    sources, source_problems = item_sources()
+    asked, found = check_obtainable(book, index, sources)
+    problems += source_problems + found
     quests = sum(len(c.quests) for c in book.chapters) if book else 0
     print(f"quest book: {len(book.chapters) if book else 0} chapters, {quests} quests, {len(problems)} problems")
     for p in problems:
         print("  PROBLEM:", p)
+    print(f"quest items: {asked} asked for, {len(sources)} of them without a recipe or loot and named in "
+          f"pack/quests/item-sources.toml")
+    print(f"the server's jars hold {len(index.recipes)} recipes, {len(index.ids['advancement'])} advancements and "
+          f"{len(index.ids['loot_table'])} loot tables")
     if book:
         for line in build.translation_report(book):
             print(line)
@@ -343,6 +455,44 @@ def check_ids(book, index):
                 else " (no mod in the server's set has that namespace)"
             problems.append(f"{where}: no {want} {rid}{hint}")
     return problems
+
+
+def item_sources(path=os.path.join(ROOT, "pack", "quests", "item-sources.toml")):
+    """pack/quests/item-sources.toml: the quest items that have no recipe and no loot, each with where players get
+    it. Returns the items with their sources, and what is wrong with the file."""
+    try:
+        with open(path, "rb") as f:
+            items = tomllib.load(f).get("items", {})
+    except (OSError, tomllib.TOMLDecodeError) as e:
+        return {}, [f"pack/quests/item-sources.toml: {e}"]
+    problems = [f"pack/quests/item-sources.toml: {item}: say where players get it"
+                for item, source in items.items() if not isinstance(source, str) or not source.strip()]
+    return dict(items), problems
+
+
+def check_obtainable(book, index, sources):
+    """Every item a quest asks for has a recipe, loot, or a source named in item-sources.toml; and the file names
+    nothing else. Returns the number of different items asked for, and the problems."""
+    if book is None:
+        return 0, []
+    asked = defaultdict(list)
+    for chapter in book.chapters:
+        for quest in chapter.quests:
+            for task in quest.tasks:
+                if task.kind == "item" and not task.value.startswith("#"):
+                    asked[task.value].append(f"{chapter.key}.{quest.key}")
+    have, problems = index.obtainable(), []
+    for item, quests in sorted(asked.items()):
+        if item not in have and item not in sources and item in index.ids["item"]:
+            problems.append(f"{quests[0]}: no recipe makes {item} and no loot gives it in the server's set: name where "
+                            f"players get it in pack/quests/item-sources.toml, or change the quest")
+    for item in sorted(sources):
+        if item not in asked:
+            problems.append(f"pack/quests/item-sources.toml: no quest asks for {item}")
+        elif item in have:
+            problems.append(f"pack/quests/item-sources.toml: {item} has a recipe or loot now: the entry is out of "
+                            f"date")
+    return len(asked), problems
 
 
 def check_coverage(book, index, mods):

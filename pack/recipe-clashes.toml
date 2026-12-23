@@ -1,0 +1,117 @@
+# Crafting recipes in the server's set that take the same ingredients and give different items. Polymorph lets a
+# player choose which one to craft, so none of these blocks anybody. tools/check-mods.py fails for a clash that
+# isn't listed here, so a new one is looked at before a release (where a mod has a setting that turns its side
+# off, that is the better fix), and for items listed here that no longer clash.
+# The check goes by the jars' files: a recipe that a mod's own setting turns off still counts.
+
+[[accepted]]
+about = "Tables of Another Furniture and of Handcrafted, one pair per wood"
+items = [
+    ["another_furniture:acacia_table", "handcrafted:acacia_table"],
+    ["another_furniture:bamboo_table", "handcrafted:bamboo_table"],
+    ["another_furniture:birch_table", "handcrafted:birch_table"],
+    ["another_furniture:cherry_table", "handcrafted:cherry_table"],
+    ["another_furniture:crimson_table", "handcrafted:crimson_table"],
+    ["another_furniture:dark_oak_table", "handcrafted:dark_oak_table"],
+    ["another_furniture:jungle_table", "handcrafted:jungle_table"],
+    ["another_furniture:mangrove_table", "handcrafted:mangrove_table"],
+    ["another_furniture:oak_table", "handcrafted:oak_table"],
+    ["another_furniture:spruce_table", "handcrafted:spruce_table"],
+    ["another_furniture:warped_table", "handcrafted:warped_table"],
+]
+
+[[accepted]]
+about = """\
+    Sleeping bags of Comforts (three wool in a column) and sheets of Handcrafted (three wool in any order), one pair \
+    per colour"""
+items = [
+    ["comforts:sleeping_bag_black", "handcrafted:black_sheet"],
+    ["comforts:sleeping_bag_blue", "handcrafted:blue_sheet"],
+    ["comforts:sleeping_bag_brown", "handcrafted:brown_sheet"],
+    ["comforts:sleeping_bag_cyan", "handcrafted:cyan_sheet"],
+    ["comforts:sleeping_bag_gray", "handcrafted:gray_sheet"],
+    ["comforts:sleeping_bag_green", "handcrafted:green_sheet"],
+    ["comforts:sleeping_bag_light_blue", "handcrafted:light_blue_sheet"],
+    ["comforts:sleeping_bag_light_gray", "handcrafted:light_gray_sheet"],
+    ["comforts:sleeping_bag_lime", "handcrafted:lime_sheet"],
+    ["comforts:sleeping_bag_magenta", "handcrafted:magenta_sheet"],
+    ["comforts:sleeping_bag_orange", "handcrafted:orange_sheet"],
+    ["comforts:sleeping_bag_pink", "handcrafted:pink_sheet"],
+    ["comforts:sleeping_bag_purple", "handcrafted:purple_sheet"],
+    ["comforts:sleeping_bag_red", "handcrafted:red_sheet"],
+    ["comforts:sleeping_bag_white", "handcrafted:white_sheet"],
+    ["comforts:sleeping_bag_yellow", "handcrafted:yellow_sheet"],
+]
+
+[[accepted]]
+about = "Pillar trims of Handcrafted and vertical planks of Quark, one pair per wood"
+items = [
+    ["handcrafted:acacia_pillar_trim", "quark:vertical_acacia_planks"],
+    ["handcrafted:bamboo_pillar_trim", "quark:vertical_bamboo_planks"],
+    ["handcrafted:birch_pillar_trim", "quark:vertical_birch_planks"],
+    ["handcrafted:cherry_pillar_trim", "quark:vertical_cherry_planks"],
+    ["handcrafted:crimson_pillar_trim", "quark:vertical_crimson_planks"],
+    ["handcrafted:dark_oak_pillar_trim", "quark:vertical_dark_oak_planks"],
+    ["handcrafted:jungle_pillar_trim", "quark:vertical_jungle_planks"],
+    ["handcrafted:mangrove_pillar_trim", "quark:vertical_mangrove_planks"],
+    ["handcrafted:oak_pillar_trim", "quark:vertical_oak_planks"],
+    ["handcrafted:spruce_pillar_trim", "quark:vertical_spruce_planks"],
+    ["handcrafted:warped_pillar_trim", "quark:vertical_warped_planks"],
+]
+
+[[accepted]]
+about = "Louvered shutters of Macaw's Windows and vertical slabs of Quark, one pair per wood or stone"
+items = [
+    ["mcwwindows:acacia_louvered_shutter", "quark:acacia_vertical_slab"],
+    ["mcwwindows:andesite_louvered_shutter", "quark:andesite_vertical_slab"],
+    ["mcwwindows:birch_louvered_shutter", "quark:birch_vertical_slab"],
+    ["mcwwindows:cherry_louvered_shutter", "quark:cherry_vertical_slab"],
+    ["mcwwindows:crimson_louvered_shutter", "quark:crimson_vertical_slab"],
+    ["mcwwindows:dark_oak_louvered_shutter", "quark:dark_oak_vertical_slab"],
+    ["mcwwindows:diorite_louvered_shutter", "quark:diorite_vertical_slab"],
+    ["mcwwindows:granite_louvered_shutter", "quark:granite_vertical_slab"],
+    ["mcwwindows:jungle_louvered_shutter", "quark:jungle_vertical_slab"],
+    ["mcwwindows:mangrove_louvered_shutter", "quark:mangrove_vertical_slab"],
+    ["mcwwindows:oak_louvered_shutter", "quark:oak_vertical_slab"],
+    ["mcwwindows:spruce_louvered_shutter", "quark:spruce_vertical_slab"],
+    ["mcwwindows:warped_louvered_shutter", "quark:warped_vertical_slab"],
+]
+
+[[accepted]]
+about = """\
+    Nine of one crop: the crates of Farmer's Delight and End's Delight and Vinery's apple bag against Quark's, and \
+    the game's nether wart block against Quark's nether wart sack"""
+items = [
+    ["ends_delight:chorus_fruit_crate", "quark:chorus_fruit_block"],
+    ["farmersdelight:beetroot_crate", "quark:beetroot_crate"],
+    ["farmersdelight:carrot_crate", "quark:carrot_crate"],
+    ["farmersdelight:potato_crate", "quark:potato_crate"],
+    ["minecraft:nether_wart_block", "quark:nether_wart_sack"],
+    ["quark:apple_crate", "vinery:apple_bag"],
+]
+
+[[accepted]]
+about = """\
+    Two mods' versions of one thing: stone tiles (L_Ender's Cataclysm, Supplementaries), copper nuggets (Create, The \
+    Twilight Forest), gold bars (Quark, Supplementaries)"""
+items = [
+    ["cataclysm:stone_tiles", "supplementaries:stone_tile"],
+    ["create:copper_nugget", "twilightforest:copper_nugget"],
+    ["quark:gold_bars", "supplementaries:gold_bars"],
+]
+
+[[accepted]]
+about = """\
+    Other things from the same ingredients: a wood plate and an item shelf, a bamboo shutter and a flute, sticks \
+    from two logs (Quark) and Vinery's grapevine stem"""
+items = [
+    ["handcrafted:wood_plate", "supplementaries:item_shelf"],
+    ["mcwwindows:bamboo_shutter", "supplementaries:flute"],
+    ["minecraft:stick", "vinery:grapevine_stem"],
+]
+
+[[accepted]]
+about = "Create: Connected's two ways to turn its vertical step back; its own conditions let only one of them load"
+items = [
+    ["copycats:copycat_vertical_step", "create:copycat_step"],
+]

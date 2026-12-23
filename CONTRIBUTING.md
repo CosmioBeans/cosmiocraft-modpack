@@ -10,8 +10,8 @@ standard library; `tools/draw-brand.py` also needs Pillow. Building the server d
 JDK 21 or newer; the app needs Node.js 24 or newer.
 
 ```sh
-python tools/check-mods.py               # mod jars' metadata: conflicts, missing or wrong-version dependencies
-python tools/check-quests.py             # quest book ids against the jars; every mod covered
+python tools/check-mods.py               # mod jars: conflicts, missing or wrong-version dependencies, recipe clashes
+python tools/check-quests.py             # quest book ids against the jars; every mod covered, every item obtainable
 python tools/build-quests.py --check     # quest book source; missing texts per language
 python tools/check-crash-rules.py        # the app's crash rules; missing texts per language
 python tools/build-dashboard.py --texts  # dashboard language files; texts still in English
@@ -78,6 +78,11 @@ Rules:
     in `mods`) or a `no-quests.toml` entry.
 11. **What comes with an extra** is side `client`, and an entry that requires it also requires the extra. An
     included entry never requires a proposed, rejected or server-only one.
+12. **A crafting recipe that clashes is looked at:** `tools/check-mods.py` fails when two crafting recipes in the
+    server's set take the same ingredients and give different items, as a new or updated mod can bring. Where
+    the mod has a setting that turns its recipe or block off, that goes in `pack/settings.json`; otherwise the
+    items go in [`pack/recipe-clashes.toml`](pack/recipe-clashes.toml) with a word about them. Polymorph lets
+    players choose between the recipes that stay.
 
 Then run the checks above until they pass, run `tools/make-docs.py`, and test in a real game and on a server
 ([Testing a build](#testing-a-build)) before the change goes into a release.
@@ -202,6 +207,11 @@ build does. Its rules:
   stops on a text the scripts name that en.js lacks and, with Node on PATH, on a syntax error in a script. Counts
   arrive as numbers; each language formats them and picks its plural forms. Wording is neutral and technical and does
   not address the reader.
+- **Every error has a code and a text.** The Java code reports an error as a `Problem` with a code and an English
+  sentence, and the page words it from `problems` in en.js by that code. The build stops on a code without a text
+  (the page would show the English sentence in every language) and on a text whose code the Java code no longer
+  has. A code that only answers a link, a picture or the server tools mod is listed with its reason in
+  `NO_PAGE_TEXT` in `tools/build-dashboard.py`.
 - To try it, run `python tools/build-dashboard.py --prepare`, then `cosmiocraft.dashboard.Main` from the compiled
   classes with `--server <a test server folder> --web server/dashboard/web --http` (HTTP on 127.0.0.1 only).
 

@@ -18,6 +18,9 @@ Before it compiles anything it checks the page's texts (server/dashboard/web/js/
 readable, and every text in it must be one en.js has, of the same kind (a text, a function or a group). A text a
 language lacks is not a problem: the page shows the English one (i18n.js), and the build lists how many each language
 lacks. Every text the page's scripts name must be in en.js, and with Node on PATH the scripts' syntax is checked too.
+The errors are compared as well: every code the Java code gives a Problem needs its text under "problems" in en.js
+(without one the page shows the dashboard's English sentence in every language) or a line in NO_PAGE_TEXT below, and
+every text there needs a code that the Java code still uses.
 """
 import hashlib, io, json, os, re, shutil, subprocess, sys, tempfile, time, urllib.request, zipfile
 
@@ -36,6 +39,14 @@ SHARED = {name: os.path.join(DESIGN, name) for name in ("tokens.css", "base.css"
 COPIED = ("fonts", "shared")   # folders in web/ that --prepare fills; the jar takes them from their sources
 SCRIPTS = os.path.join(HERE, "web", "js")
 TEXTS = os.path.join(SCRIPTS, "texts")
+# The classes whose first argument is a problem's code, and the codes the page never words, each with the reason.
+PROBLEM_CLASSES = ("Problem", "RequestError", "RconException")
+NO_PAGE_TEXT = {
+    "certificate.own": "answers the certificate's download link, which shows no text",
+    "icon.missing": "answers the server icon's picture, which shows no text",
+    "control.nothing": "answers the server tools mod, which has its own texts",
+    "request.unknown": "answers the server tools mod, which has its own texts",
+}
 
 
 class NoJdk(Exception):
@@ -253,6 +264,54 @@ def check_used(folder=TEXTS):
     return problems
 
 
+def problem_codes(source):
+    """The problem codes a Java source names: the text literals in the first argument of each new Problem(...),
+    RequestError(...) and RconException(...), which is one code or a choice between codes."""
+    codes = set()
+    for found in re.finditer(r"\bnew\s+(?:%s)\(" % "|".join(PROBLEM_CLASSES), source):
+        start = i = found.end()
+        depth, in_text = 0, False
+        while i < len(source):
+            c = source[i]
+            if in_text:
+                if c == "\\":
+                    i += 1
+                elif c == '"':
+                    in_text = False
+            elif c == '"':
+                in_text = True
+            elif c in "([{":
+                depth += 1
+            elif c in ")]}" and depth:
+                depth -= 1
+            elif c in "),":
+                break
+            i += 1
+        codes.update(re.findall(r'"([a-z][A-Za-z0-9]*(?:\.[A-Za-z0-9]+)*)"', source[start:i]))
+    return codes
+
+
+def check_problem_codes(java=os.path.join(HERE, "src"), folder=TEXTS, no_text=None):
+    """The Java code's problem codes against the texts under "problems" in en.js."""
+    no_text = NO_PAGE_TEXT if no_text is None else no_text
+    codes = {}
+    for path in sources(java):
+        with open(path, encoding="utf-8") as f:
+            for code in problem_codes(f.read()):
+                codes.setdefault(code, os.path.basename(path))
+    with open(os.path.join(folder, "en.js"), encoding="utf-8") as f:
+        texts = {key[len("problems."):] for key in text_keys(f.read()) if key.startswith("problems.")}
+    problems = [f"{name}: the problem {code} has no text under problems in en.js, so the page shows it in English in "
+                f"every language (a code the page never words goes in NO_PAGE_TEXT in tools/build-dashboard.py)"
+                for code, name in sorted(codes.items()) if code not in texts and code not in no_text]
+    problems += [f"en.js: problems.{code} is the text of a problem the Java code doesn't have"
+                 for code in sorted(texts - set(codes))]
+    problems += [f"tools/build-dashboard.py: NO_PAGE_TEXT names {code}, which "
+                 + ("has a text in en.js" if code in texts else "the Java code doesn't have")
+                 for code in sorted(no_text) if code in texts or code not in codes]
+    return problems
+
+
 def check_syntax():
     """Syntax errors in the page's scripts and texts, by Node; nothing without Node."""
     node = shutil.which("node")
@@ -278,7 +337,7 @@ def texts_or_exit(verbose=False):
     problems, missing = check_texts()
     problems += check_syntax()
     # Which texts the pages use can only be read from files that load.
-    problems = problems or check_used()
+    problems = problems or check_used() + check_problem_codes()
     if problems:
         sys.exit("The dashboard's page has problems:\n  " + "\n  ".join(problems))
     lacking = {code: keys for code, keys in missing.items() if keys}
