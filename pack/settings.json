@@ -585,6 +585,14 @@
     },
     {
       "format": "lines",
+      "file": "config/modernfix-mixins.properties",
+      "key": "mixin.perf.dynamic_resources",
+      "separator": "=",
+      "value": "true",
+      "why": "ModernFix loads item and block models when they are first needed instead of all at the start: about 0.5 GB less memory, and a start about 6 seconds shorter in the pack's test."
+    },
+    {
+      "format": "lines",
       "file": "options.txt",
       "key": "darkMojangStudiosBackground",
       "separator": ":",
@@ -636,15 +644,6 @@
     }
   ],
   "client_low": [
-    {
-      "format": "lines",
-      "file": "config/modernfix-mixins.properties",
-      "key": "mixin.perf.dynamic_resources",
-      "separator": "=",
-      "value": "true",
-      "normal": "false",
-      "why": "ModernFix loads item and block models when they are first needed instead of all at the start: about 0.5 GB less memory, and a shorter start."
-    },
     {
       "format": "json",
       "file": "config/ambientfog/biome_fog.json",

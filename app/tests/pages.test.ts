@@ -267,20 +267,20 @@ describe('the graphics level', () => {
 
   it('sets the mod settings that go with Low, and puts them back with another level', async () => {
     const { handlers, gameDir } = await setUp();
-    const modernFix = join(gameDir, 'config', 'modernfix-mixins.properties');
+    const lights = join(gameDir, 'config', 'sodiumdynamiclights-client.toml');
     expect(await handlers['graphics:set']('low')).toMatchObject({
       value: { level: 'low', incomplete: false },
     });
-    expect(await readFile(modernFix, 'utf8')).toContain('mixin.perf.dynamic_resources=true');
+    expect(await readFile(lights, 'utf8')).toContain('mode = "FAST"');
 
     // As after an update by an app that doesn't know them: Low can be applied again.
-    await writeFile(modernFix, '# nothing here\n');
+    await writeFile(lights, '# nothing here\n');
     expect(await handlers['graphics:get']()).toMatchObject({ level: 'low', incomplete: true });
     await handlers['graphics:set']('low');
     expect(await handlers['graphics:get']()).toMatchObject({ level: 'low', incomplete: false });
 
     await handlers['graphics:set']('medium');
-    expect(await readFile(modernFix, 'utf8')).toContain('mixin.perf.dynamic_resources=false');
+    expect(await readFile(lights, 'utf8')).toContain('mode = "REALTIME"');
     expect(await handlers['graphics:get']()).toMatchObject({ level: 'medium', incomplete: false });
   });
 

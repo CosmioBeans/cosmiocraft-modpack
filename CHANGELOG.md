@@ -13,6 +13,12 @@ updated mod versions.
   everyone online while the server read more than 8,000 recipe advancements from the joining player's file. Quark
   unlocks every recipe at login, so they did nothing, and they are no longer loaded (CosmioCraft mod 0.2.9). Recipes
   stay unlocked.
+- The game starts sooner and needs about 0.5 GB less memory at every graphics level: item and block models are loaded
+  when they are first needed instead of all at the start (ModernFix's `mixin.perf.dynamic_resources`). Low has had
+  this since 1.4.5; Medium and High now get it too, set by the CosmioCraft app with the update. In the pack's test
+  the start took 61.0 seconds instead of 66.9 (the median of six starts each way) and a world needed 2.0 GB instead
+  of 2.6, at the same frame rates. Every item and block model, and pictures of blocks from 13 mods, came out the
+  same with and without it.
 - The common works board has its title in the game's language. Before, every game showed it in English.
 - Updated: ModernFix 5.29.0 and KotlinLangForge 2.21.1. Nothing changes in play. ModernFix's settings file,
   `config/modernfix-mixins.properties`, now lists every option with its description and default; the game

@@ -105,8 +105,9 @@ pack needs. The instance's memory is set in that launcher.
 **Home** shows the installed, newest and server versions with the next action (see [Updating](#updating)), and the
 server's status (see [On a server](#on-a-server)). **Pack guide** describes the pack's mods and quests.
 **Extras & graphics** sets the graphics level and the optional mods; a shader pack is chosen in the game, in Iris's
-shader pack menu. Low also thins out the weather, turns off haze, fireflies and other particles in the air, and has
-the game load models only when they are needed, which saves about 0.5 GB of memory; Medium and High bring them back.
+shader pack menu. Low also thins out the weather and turns off haze, fireflies and other particles in the air;
+Medium and High bring them back. At every level the pack has the game load item and block models only when they are
+needed, which saves about 0.5 GB of memory and shortens the start.
 **Controls** shows and changes the pack's keys. **Settings** holds the launcher, game folder, game memory, server
 address, language, and Maintenance.
 

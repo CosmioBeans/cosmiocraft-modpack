@@ -345,4 +345,52 @@ describe('the settings of the Low graphics level', () => {
     await apply(dir);
     expect(await read(dir)).toBe('true REALTIME');
   });
+
+  it('follow the pack when it moves one from Low alone to every level', async () => {
+    // As ModernFix's models setting, which pack 1.4.5 gave Low and a later one gave every level.
+    const EVERYWHERE: OtherClientSetting = {
+      format: 'lines',
+      file: 'config/models.properties',
+      key: 'load_when_needed',
+      separator: '=',
+      value: 'true',
+      why: 'Models load when they are first needed.',
+    };
+    const AT_LOW: LowSetting = { ...EVERYWHERE, normal: 'false' };
+    const before = (dir: string) => applyClientSettings(dir, [], 's', [], [AT_LOW]);
+    const after = (dir: string) => applyClientSettings(dir, [], 's', [EVERYWHERE], []);
+    const file = (dir: string) => readFile(join(dir, 'config', 'models.properties'), 'utf8');
+
+    // At Low the value is there already.
+    const low = await tempFolder();
+    await applyGraphicsLevel(low, 'low', 3955);
+    await before(low);
+    expect(await after(low)).toMatchObject({ applied: [], kept: [] });
+    expect(await file(low)).toBe('load_when_needed=true\n');
+
+    // A game that went from Low to Medium holds the mod's own value, which the app put back: it changes.
+    const medium = await tempFolder();
+    await applyGraphicsLevel(medium, 'low', 3955);
+    await before(medium);
+    await applyGraphicsLevel(medium, 'medium', 3955);
+    await before(medium);
+    expect(await file(medium)).toBe('load_when_needed=false\n');
+    expect((await after(medium)).applied).toEqual([EVERYWHERE]);
+    expect(await file(medium)).toBe('load_when_needed=true\n');
+
+    // A game that was never at Low has no such line, and gets it.
+    const high = await tempFolder();
+    await applyGraphicsLevel(high, 'high', 3955);
+    await before(high);
+    expect((await after(high)).applied).toEqual([EVERYWHERE]);
+    expect(await file(high)).toBe('load_when_needed=true\n');
+
+    // A player at Low who turned it off after the pack had set it keeps it off.
+    const own = await tempFolder();
+    await applyGraphicsLevel(own, 'low', 3955);
+    await before(own);
+    await writeFile(join(own, 'config', 'models.properties'), 'load_when_needed=false\n');
+    expect(await after(own)).toMatchObject({ applied: [], kept: [EVERYWHERE] });
+    expect(await file(own)).toBe('load_when_needed=false\n');
+  });
 });
