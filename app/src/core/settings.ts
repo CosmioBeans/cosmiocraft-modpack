@@ -1,16 +1,47 @@
 // The app's own settings, in settings.json in its data folder. Fields this version doesn't know are kept.
-import { readJsonObject, stringOrNull, writeFileAtomic, type JsonObject } from './files.ts';
+import { readFile, rename } from 'node:fs/promises';
+import { basename } from 'node:path';
+import { isObject, stringOrNull, whenNotBusy, writeFileAtomic, type JsonObject } from './files.ts';
 import { LANGUAGES, LAUNCHER_IDS, type Settings } from '../shared/types.ts';
+
+/** What a settings file that can't be read is renamed to: the file's name with this after it. */
+export const SET_ASIDE = '.damaged';
+
+/**
+ * The settings in a file: 'none' when there is no file (a first start), 'damaged' when there is one and it isn't a
+ * JSON object (cut short by a full disk or a power cut, or edited by hand).
+ */
+async function readSettingsFile(file: string): Promise<JsonObject | 'none' | 'damaged'> {
+  let text: string;
+  try {
+    text = await whenNotBusy(() => readFile(file, 'utf8'));
+  } catch {
+    return 'none';
+  }
+  try {
+    // Windows PowerShell wrote some of these files with a byte order mark.
+    const value: unknown = JSON.parse(text.replace(/^\uFEFF/, ''));
+    return isObject(value) ? value : 'damaged';
+  } catch {
+    return 'damaged';
+  }
+}
 
 export class SettingsStore {
   readonly #file: string;
   #data: JsonObject;
   /** The change being saved; the next waits for it. */
   #saving: Promise<unknown> = Promise.resolve();
+  /**
+   * The name a damaged settings file was kept under at this start, or null. The settings start anew then, and the
+   * setup says why it is back.
+   */
+  readonly setAside: string | null;
 
-  private constructor(file: string, data: JsonObject) {
+  private constructor(file: string, data: JsonObject, setAside: string | null = null) {
     this.#file = file;
     this.#data = data;
+    this.setAside = setAside;
   }
 
   /**
@@ -21,9 +52,19 @@ export class SettingsStore {
     file: string,
     firstRun?: () => Promise<Partial<Settings> | null>,
   ): Promise<SettingsStore> {
-    const data = await readJsonObject(file);
-    if (data !== null) return new SettingsStore(file, data);
-    const store = new SettingsStore(file, {});
+    const data = await readSettingsFile(file);
+    if (data !== 'none' && data !== 'damaged') return new SettingsStore(file, data);
+    let setAside: string | null = null;
+    if (data === 'damaged') {
+      // Kept under another name: the first change saved would replace it, and with it what a person could still
+      // read in it. Where it can't be renamed, it stays until then.
+      const kept = file + SET_ASIDE;
+      setAside = await whenNotBusy(() => rename(file, kept)).then(
+        () => basename(kept),
+        () => null,
+      );
+    }
+    const store = new SettingsStore(file, {}, setAside);
     const start = firstRun === undefined ? null : await firstRun();
     if (start !== null) await store.update(start);
     return store;

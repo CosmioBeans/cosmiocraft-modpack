@@ -199,6 +199,20 @@ describe('opening a reader', () => {
     expect(talk.asked).toEqual(['find', 'read', 'cards', 'read', 'read']);
   });
 
+  it("on Windows, asks for the process the pack's mod named", async () => {
+    const talk = scripted(['pid 4242', 'gone']);
+    const system = quietPerf({
+      platform: 'windows',
+      writeScript: () => Promise.resolve('x.ps1'),
+      converse: () => talk,
+    });
+    await openSampler(system, 4242);
+    expect(talk.asked[0]).toBe('find 4242');
+    // The reader takes a named process only when it is a Java program, and falls back to the largest with a window.
+    expect(WINDOWS_READER).toContain("$line.StartsWith('find ')");
+    expect(WINDOWS_READER).toContain('Get-Process -Id $named');
+  });
+
   it('on Windows, says when the game is not running or the reader cannot start', async () => {
     const none = scripted(['none']);
     const system = quietPerf({

@@ -8,6 +8,13 @@ Versions of the CosmioCraft app (tags `app-vX.Y.Z`). The pack's own versions are
 - The newest pack release and the app's own update are found beyond the newest 50 releases on GitHub. The pack, the
   app and the pack's mods share one list of releases, and the app read only its first page: after 50 releases of
   the other kinds, an install or update found no pack release, or the app showed itself as up to date.
+- A settings file that can't be read (cut short by a full disk or a power cut) is kept as `settings.json.damaged`,
+  and the setup says why it is back. Before, the app started the setup again without a word and replaced the file
+  at the first change.
+- The performance check on Windows measures the game the pack's mod names. Before, with two games open, it took the
+  one that used the most memory.
+- The start time on **Help** skips an archived log that unpacks to more than 64 MB, instead of unpacking it whole.
+- A mod's page opens only on Modrinth or GitHub.
 
 ## [0.7.10] - 2026-12-21
 

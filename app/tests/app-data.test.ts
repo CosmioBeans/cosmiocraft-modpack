@@ -80,7 +80,12 @@ describe('the request that deletes the data of the app', () => {
     const settings = await SettingsStore.open(join(await tempFolder(), 'settings.json'));
     await settings.update({ gameDir });
     return createService({
-      appInfo: { version: '0.8.0', platform: 'linux', systemLanguage: 'en' },
+      appInfo: {
+        version: '0.8.0',
+        platform: 'linux',
+        systemLanguage: 'en',
+        settingsSetAside: null,
+      },
       settings,
       http: fakeHttp({}),
       log: { info: vi.fn(), warn: vi.fn() },

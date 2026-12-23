@@ -519,6 +519,8 @@ export const en = {
     },
     steps: { launcher: 'Launcher', server: 'Server', install: 'Install' },
     stepsLabel: 'Setup steps',
+    settingsSetAside: (file: string) =>
+      `The app's settings file could not be read and was kept as ${file}. The setup starts again; an existing installation is found below.`,
     looking: 'Searching for launchers',
     launcherTitle: 'Minecraft launcher',
     launcherLead:

@@ -20,7 +20,12 @@ async function service(overrides: Partial<ServiceParts> = {}) {
   const openLink = vi.fn(() => Promise.resolve());
   const home = await tempFolder();
   const parts: ServiceParts = {
-    appInfo: { version: '0.2.0', platform: 'windows', systemLanguage: 'en' },
+    appInfo: {
+      version: '0.2.0',
+      platform: 'windows',
+      systemLanguage: 'en',
+      settingsSetAside: null,
+    },
     settings,
     http,
     log: { info: vi.fn(), warn: vi.fn() },

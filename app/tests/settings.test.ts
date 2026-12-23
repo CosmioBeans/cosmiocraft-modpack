@@ -40,6 +40,30 @@ describe('settings', () => {
     expect(JSON.parse(await readFile(file, 'utf8'))).toEqual({ future: { x: 1 } });
   });
 
+  it('set a file that cannot be read aside, and start anew', async () => {
+    const dir = await tempFolder();
+    const file = join(dir, 'settings.json');
+    // Cut short, as a full disk or a power cut leaves it.
+    const cut = '{"language": "es", "gameDir": "/games/Cosm';
+    await writeFile(file, cut);
+    const store = await SettingsStore.open(file);
+    expect(store.setAside).toBe('settings.json.damaged');
+    expect(store.current.language).toBeNull();
+    expect(await readFile(join(dir, 'settings.json.damaged'), 'utf8')).toBe(cut);
+    // The next save does not touch what was kept, and the start after it is an ordinary one.
+    await store.update({ language: 'en' });
+    expect(await readFile(join(dir, 'settings.json.damaged'), 'utf8')).toBe(cut);
+    const again = await SettingsStore.open(file);
+    expect(again.setAside).toBeNull();
+    expect(again.current.language).toBe('en');
+
+    // JSON that is not an object is as unreadable; no file at all is a first start, with nothing set aside.
+    await writeFile(file, '[]');
+    expect((await SettingsStore.open(file)).setAside).toBe('settings.json.damaged');
+    expect(await readFile(join(dir, 'settings.json.damaged'), 'utf8')).toBe('[]');
+    expect((await SettingsStore.open(join(dir, 'none', 'settings.json'))).setAside).toBeNull();
+  });
+
   it('ignore values that are not valid', async () => {
     const file = join(await tempFolder(), 'settings.json');
     await writeFile(

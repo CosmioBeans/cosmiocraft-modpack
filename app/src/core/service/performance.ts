@@ -97,6 +97,8 @@ interface ModFeed {
   gameDir: string;
   /** The mod's session: the name of its file without ".json". */
   session: string | null;
+  /** The game's process, as the mod's breadcrumb names it. */
+  pid: number | null;
   /** The mod knows the fixed test and sends the game's settings. */
   knowsTest: boolean;
   /** Readings in a row that found no line. */
@@ -410,6 +412,7 @@ export function performanceHandlers(parts: PerformanceParts): PerformanceHandler
         return {
           gameDir,
           session: crumb.session?.replace(/\.json$/, '') ?? null,
+          pid: crumb.pid,
           knowsTest: last.settings !== null,
           missed: 0,
           seen: 0,
@@ -438,7 +441,12 @@ export function performanceHandlers(parts: PerformanceParts): PerformanceHandler
       await tell();
       return { ok: false, problem };
     }
-    const pid = await findGamePid(parts.platform, gameDir, parts.probe).catch(() => null);
+    // The system names the game's process on macOS and Linux. On Windows the pack's mod does, when it answers:
+    // its breadcrumb is this run's then.
+    const pid =
+      (await findGamePid(parts.platform, gameDir, parts.probe).catch(() => null)) ??
+      mod?.pid ??
+      null;
     const opened = await openSampler(parts.perf, pid).catch((error: unknown) => {
       log.warn("The performance check couldn't start reading the game", error);
       return { ok: false as const, problem: 'cant-measure' as const };

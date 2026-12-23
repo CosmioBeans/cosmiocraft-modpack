@@ -184,6 +184,7 @@ function LauncherStep({
   onUsed: (settings: Settings) => void;
 }) {
   const t = useTexts();
+  const { info } = useAppData();
   const scan = useRequest(findLaunchers);
   const [picked, setPicked] = useState<LauncherId | null>(initial?.launcher ?? null);
   const [folder, setFolder] = useState<string | null>(initial?.gameDir ?? null);
@@ -243,6 +244,9 @@ function LauncherStep({
       <h1 className={styles.title}>{t.setup.launcherTitle}</h1>
       <p className={styles.lead}>{t.setup.launcherLead}</p>
       <div className={styles.body}>
+        {info.settingsSetAside !== null && (
+          <Status tone="warning">{t.setup.settingsSetAside(info.settingsSetAside)}</Status>
+        )}
         {found.existing.found === 'installed' && (
           <Existing existing={found.existing} onUsed={onUsed} />
         )}

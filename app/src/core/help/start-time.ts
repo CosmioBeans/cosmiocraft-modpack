@@ -17,6 +17,11 @@ const STARTED = /\bGame took (\d+(?:\.\d+)?) seconds to start\b/;
 const HEAD_BYTES = 16 * 1024 * 1024;
 /** Archived logs looked at for the previous version, newest first. */
 const ARCHIVES_TRIED = 8;
+/**
+ * The most of an archived log that is unpacked. Logs pack to a twentieth of their size or less, and a game that
+ * logged the same error all evening leaves hundreds of megabytes in one archive; a larger one is skipped.
+ */
+const ARCHIVE_BYTES = 4 * HEAD_BYTES;
 const unzip = promisify(gunzip);
 
 /** The start time in a log, in seconds; null when the game never reached the title screen in it. */
@@ -39,21 +44,23 @@ async function archivedStart(logs: string, before: number): Promise<number | nul
     n.endsWith('.log.gz'),
   );
   const dated = await Promise.all(
-    names.map(async (name) => ({
-      name,
-      mtime: (await stat(join(logs, name)).catch(() => null))?.mtimeMs ?? 0,
-    })),
+    names.map(async (name) => {
+      const info = await stat(join(logs, name)).catch(() => null);
+      return { name, mtime: info?.mtimeMs ?? 0, size: info?.size ?? 0 };
+    }),
   );
   const older = dated
     .filter((d) => d.mtime > 0 && d.mtime < before)
     .sort((a, b) => b.mtime - a.mtime);
-  for (const { name } of older.slice(0, ARCHIVES_TRIED)) {
+  for (const { name, size } of older.slice(0, ARCHIVES_TRIED)) {
+    if (size > ARCHIVE_BYTES) continue;
     try {
-      const text = (await unzip(await readFile(join(logs, name)))).toString('utf8');
+      const packed = await readFile(join(logs, name));
+      const text = (await unzip(packed, { maxOutputLength: ARCHIVE_BYTES })).toString('utf8');
       const seconds = startSeconds(text);
       if (seconds !== null) return seconds;
     } catch {
-      // A damaged archive is skipped.
+      // A damaged archive, or one that unpacks to more than the limit, is skipped.
     }
   }
   return null;

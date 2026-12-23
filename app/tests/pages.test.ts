@@ -92,7 +92,7 @@ async function setUp({
   };
   const showItem = vi.fn();
   const handlers = createService({
-    appInfo: { version: '0.2.0', platform: here, systemLanguage: 'en' },
+    appInfo: { version: '0.2.0', platform: here, systemLanguage: 'en', settingsSetAside: null },
     settings,
     http: fakeHttp({}),
     log: { info: vi.fn(), warn: vi.fn() },

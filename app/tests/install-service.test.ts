@@ -115,7 +115,7 @@ async function setUp(shaders = false) {
     loadNewestCached: () => Promise.resolve(null as PackData | null),
   };
   const handlers = createService({
-    appInfo: { version: '0.2.0', platform: PLATFORM, systemLanguage: 'en' },
+    appInfo: { version: '0.2.0', platform: PLATFORM, systemLanguage: 'en', settingsSetAside: null },
     settings,
     http,
     log: { info: vi.fn(), warn: vi.fn() },

@@ -1,8 +1,9 @@
 // Reads how the running game is doing: its busiest thread, its memory, the graphics card and the computer's memory.
 // Each system is asked its own way, and none of them is asked for another program's command line (the game's holds
 // the player's login):
-// - Windows: one Windows PowerShell that stays open for the check. It picks the game (the Java process with a window
-//   that uses the most memory), then answers each request with the game's thread times and memory (Get-Process)
+// - Windows: one Windows PowerShell that stays open for the check. It picks the game (the process the pack's mod
+//   names in its breadcrumb, or without one the Java process with a window that uses the most memory), then answers
+//   each request with the game's thread times and memory (Get-Process)
 //   and its use of the graphics card (the GPU Engine figures through CIM, whose names are the same in every
 //   language of Windows). Memory read back from the disk and the processor's speed come the same way, in turns: each
 //   of these questions keeps a processor core busy for a third of a second or more.
@@ -61,11 +62,14 @@ export type SamplerProblem = 'game-not-running' | 'cant-measure';
 
 export type SamplerStart = { ok: true; sampler: Sampler } | { ok: false; problem: SamplerProblem };
 
-/** `pid` is the game's process where the system can name it (macOS and Linux); Windows finds it itself. */
+/**
+ * `pid` is the game's process where something names it: the system on macOS and Linux, the pack's mod on Windows,
+ * which finds the game itself without one.
+ */
 export async function openSampler(system: PerfSystem, pid: number | null): Promise<SamplerStart> {
   switch (system.platform) {
     case 'windows':
-      return await openWindows(system);
+      return await openWindows(system, pid);
     case 'mac':
       return pid === null ? { ok: false, problem: 'game-not-running' } : await openMac(system, pid);
     case 'linux':
@@ -121,8 +125,9 @@ function rateMeter(clock: () => number) {
 // ---------------------------------------------------------------- Windows
 
 /**
- * Windows PowerShell 5.1, ASCII. "find" picks the game and prints "pid <id>" or "none". "cards" prints the graphics
- * cards' names between bars. "read" prints "gone" once the game has ended, else
+ * Windows PowerShell 5.1, ASCII. "find" picks the game and prints "pid <id>" or "none"; "find <id>" takes that process
+ * when it is a Java program that runs (the one the pack's mod names: with two games open, the larger one may be the
+ * other). "cards" prints the graphics cards' names between bars. "read" prints "gone" once the game has ended, else
  * "m <bytes> g <percent> x <why> p <pages> c <percent> t <id>:<ms>,<id>:<ms>...", where a value the computer didn't
  * give is empty: the game's memory, its use of the graphics card, why that is missing (none: Windows has no figure;
  * failed), the pages read back from the disk since Windows started, the processor's speed, and the thread times.
@@ -137,9 +142,17 @@ $turn = 0
 while ($true) {
   $line = [Console]::In.ReadLine()
   if ($null -eq $line) { break }
-  if ($line -eq 'find') {
-    $game = Get-Process -Name java, javaw | Where-Object { $_.MainWindowHandle -ne 0 } |
-      Sort-Object -Property WorkingSet64 -Descending | Select-Object -First 1
+  if ($line -eq 'find' -or $line.StartsWith('find ')) {
+    $game = $null
+    $named = 0
+    if ($line.Length -gt 5 -and [int]::TryParse($line.Substring(5), [ref]$named) -and $named -gt 0) {
+      $game = Get-Process -Id $named | Where-Object { $_.ProcessName -eq 'java' -or $_.ProcessName -eq 'javaw' } |
+        Select-Object -First 1
+    }
+    if ($null -eq $game) {
+      $game = Get-Process -Name java, javaw | Where-Object { $_.MainWindowHandle -ne 0 } |
+        Sort-Object -Property WorkingSet64 -Descending | Select-Object -First 1
+    }
     if ($null -eq $game) { [Console]::Out.WriteLine('none') } else { [Console]::Out.WriteLine('pid ' + $game.Id) }
   } elseif ($line -eq 'cards') {
     $cards = @(Get-CimInstance -ClassName Win32_VideoController -Property Name | ForEach-Object { $_.Name -replace '[|\r\n]', ' ' })
@@ -233,7 +246,7 @@ export function parseWindowsReading(line: string): WindowsReading | 'gone' | nul
 /** PowerShell takes a few seconds to start on a busy computer, and the first CIM query is slow. */
 const WINDOWS_ANSWER_MS = 20_000;
 
-async function openWindows(system: PerfSystem): Promise<SamplerStart> {
+async function openWindows(system: PerfSystem, pid: number | null): Promise<SamplerStart> {
   let script: string;
   try {
     script = await system.writeScript('read-game.ps1', WINDOWS_READER.replace(/\r?\n/g, '\r\n'));
@@ -256,7 +269,7 @@ async function openWindows(system: PerfSystem): Promise<SamplerStart> {
     '-File',
     script,
   ]);
-  const found = await talk.ask('find', WINDOWS_ANSWER_MS);
+  const found = await talk.ask(pid === null ? 'find' : `find ${pid}`, WINDOWS_ANSWER_MS);
   if (found?.startsWith('pid ') !== true) {
     talk.close();
     return { ok: false, problem: found === 'none' ? 'game-not-running' : 'cant-measure' };

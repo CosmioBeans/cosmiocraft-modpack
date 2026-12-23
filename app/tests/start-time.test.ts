@@ -68,6 +68,36 @@ describe('the start times of the game folder', () => {
     });
   });
 
+  it('skips an archived log that unpacks to more than the limit', async () => {
+    const game = await tempFolder();
+    await mkdir(join(game, 'logs'));
+    await writeFile(
+      join(game, STATE_FILE),
+      JSON.stringify({
+        version: '1.2.1',
+        previous: '1.2.0',
+        updated: '2026-12-09T20:00:00',
+        installed: [],
+      }),
+    );
+    const at = (text: string) => new Date(text);
+    // The newest archive from before the update is a log of the same line all evening: 65 MB that pack to 70 KB.
+    const huge = join(game, 'logs', '2026-12-09-1.log.gz');
+    const older = join(game, 'logs', '2026-12-08-1.log.gz');
+    await writeFile(
+      huge,
+      gzipSync(Buffer.concat([Buffer.from(took('99.0')), Buffer.alloc(65 * 1024 * 1024, 0x20)])),
+    );
+    await writeFile(older, gzipSync(took('70.0')));
+    await utimes(huge, at('2026-12-09T10:00:00'), at('2026-12-09T10:00:00'));
+    await utimes(older, at('2026-12-08T10:00:00'), at('2026-12-08T10:00:00'));
+
+    expect(await readStartTimes(game)).toEqual({
+      last: null,
+      previous: { seconds: 70, version: '1.2.0' },
+    });
+  });
+
   it("takes the start times from the mod's session files when they cover the runs", async () => {
     const game = await tempFolder();
     await mkdir(join(game, 'logs'));

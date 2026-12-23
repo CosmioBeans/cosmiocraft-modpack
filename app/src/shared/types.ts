@@ -57,6 +57,8 @@ export interface AppInfo {
   platform: Platform;
   /** The computer's own language, used until the player picks one. */
   systemLanguage: Language;
+  /** The name a settings file that couldn't be read was kept under at this start, or null. */
+  settingsSetAside: string | null;
 }
 
 export interface Settings {

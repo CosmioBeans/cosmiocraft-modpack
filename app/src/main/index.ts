@@ -66,6 +66,7 @@ async function start(): Promise<void> {
     version: app.getVersion(),
     platform: platform(),
     systemLanguage: matchLanguage(app.getPreferredSystemLanguages()),
+    settingsSetAside: settings.setAside,
   };
   // GitHub's release list is asked for by the pack status, the guide and the app's own updates: it is kept with
   // its ETag, so asking again costs a short "not changed", and looks within a minute of each other share one.

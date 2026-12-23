@@ -42,7 +42,12 @@ async function setUp({ options, gameHeld = false }: { options?: string[]; gameHe
     systemRoot: 'C:\\Windows',
   };
   const handlers = createService({
-    appInfo: { version: '0.2.0', platform: 'windows', systemLanguage: 'en' },
+    appInfo: {
+      version: '0.2.0',
+      platform: 'windows',
+      systemLanguage: 'en',
+      settingsSetAside: null,
+    },
     settings,
     http: fakeHttp({}),
     log: { info: vi.fn(), warn: vi.fn() },

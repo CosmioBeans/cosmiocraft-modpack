@@ -35,7 +35,7 @@ function game(count: number, onRead?: () => void): Conversation {
   let read = 0;
   return {
     ask(line) {
-      if (line === 'find') return Promise.resolve('pid 4242');
+      if (line === 'find' || line.startsWith('find ')) return Promise.resolve('pid 4242');
       if (line === 'cards')
         return Promise.resolve('cards NVIDIA GeForce RTX 3050|Intel(R) UHD Graphics 620');
       read++;

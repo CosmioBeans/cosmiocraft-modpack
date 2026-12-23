@@ -122,7 +122,8 @@ The server dashboard and the updater (`server/`) run on the server, not on playe
 
 - **The app's data folder** (`%APPDATA%\CosmioCraft` on Windows, `~/Library/Application Support/CosmioCraft` on
   macOS, `~/.config/CosmioCraft` on Linux):
-  - `settings.json`: the language, server address, launcher, and game and Minecraft folders;
+  - `settings.json`: the language, server address, launcher, and game and Minecraft folders (a file the app can't
+    read is kept beside it as `settings.json.damaged`);
   - `window.json`: the window's size and place;
   - `cache`: each release's pack data (for use while GitHub can't be reached), GitHub's list of releases, and the
     NeoForge installer;
