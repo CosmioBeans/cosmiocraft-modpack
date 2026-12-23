@@ -226,6 +226,14 @@ telemetry, and tests that never touch a real game folder.
   the installer for the current system into `app/release/`. CI keeps every system's installers for 7 days
   ([app/README.md](app/README.md#building)).
 
+A release's files are written by `tools/build-release.py` and read by the app and by the server updater, in three
+languages. `tools/release-samples/` holds one set of samples for all three: `valid/pack` is what the tool makes of
+the small made-up pack in `source/`, and `samples.json` lists that release with one thing wrong at a time (a newer
+format, a mod from another site, a missing file) with what each reader makes of it. `tools/test-tools.py`,
+`npm run check` and the dashboard's tests read them. A change to what a release holds is made in
+`build-release.py`, `python tools/test-tools.py --write-samples` writes the valid sample again, and the readers'
+tests then show what the change means for each of them; a new way for a release to be wrong gets a sample.
+
 ## Languages
 
 The quest book (`pack/quests/lang/<code>.toml`), the dashboard (`server/dashboard/web/js/texts/`), the app

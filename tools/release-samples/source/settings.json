@@ -1,0 +1,84 @@
+{
+  "about": "Sample settings: one of each kind the pack sets in mods' config files.",
+  "client": [
+    {
+      "file": "config/sample-client.toml",
+      "section": "client.visual",
+      "key": "hide",
+      "value": "true",
+      "why": "A sample TOML setting in a section."
+    }
+  ],
+  "server": [
+    {
+      "file": "config/sample-server.toml",
+      "section": "",
+      "key": "limit",
+      "value": "16",
+      "why": "A sample TOML setting at the top of its file."
+    },
+    {
+      "file": "config/sample-server.toml",
+      "section": "general",
+      "key": "name",
+      "value": "\"sample\"",
+      "why": "A sample TOML setting with a quoted value."
+    }
+  ],
+  "client_other": [
+    {
+      "format": "json",
+      "file": "config/sample/client.json",
+      "path": [
+        "reports",
+        "send"
+      ],
+      "value": "false",
+      "why": "A sample JSON setting two members deep."
+    },
+    {
+      "format": "lines",
+      "file": "config/sample.txt",
+      "key": "enable_cache",
+      "separator": ": ",
+      "value": "true",
+      "why": "A sample plain-file setting."
+    },
+    {
+      "format": "resource_pack",
+      "file": "options.txt",
+      "pack": "mod/sample:resourcepacks/extra",
+      "value": "on",
+      "why": "A sample built-in resource pack turned on."
+    }
+  ],
+  "server_other": [
+    {
+      "format": "json",
+      "file": "config/sample/server.json",
+      "path": [
+        "metrics"
+      ],
+      "value": "false",
+      "why": "A sample JSON setting on the server."
+    },
+    {
+      "format": "lines",
+      "file": "config/sample.properties",
+      "key": "sample.mode",
+      "separator": "=",
+      "value": "fast",
+      "why": "A sample plain-file setting on the server."
+    }
+  ],
+  "client_low": [
+    {
+      "file": "config/sample-client.toml",
+      "section": "client.visual",
+      "key": "mode",
+      "value": "\"FAST\"",
+      "normal": "\"FANCY\"",
+      "why": "A sample setting of the Low graphics level."
+    }
+  ]
+}

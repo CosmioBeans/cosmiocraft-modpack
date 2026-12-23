@@ -1,0 +1,328 @@
+{
+  "about": "Sample releases for the tests of everything that writes or reads a release: tools/build-release.py (tools/test-tools.py), the app (app/tests/release-samples.test.ts) and the server updater (server/dashboard/test, UpdateTests.java). 'valid/pack' is what build-release.py makes of the small made-up pack in 'source'; tools/test-tools.py fails when it would make anything else, and 'python tools/test-tools.py --write-samples' writes it again. Every other sample is that folder with its 'changes': 'find' is in the file exactly once and becomes 'put', 'text' is the file's new content, 'remove' takes the file away. 'app' and 'updater' say what each reader makes of the sample: 'reads' with its counts (the app: every entry, the players' core mods, the optional extras, and the players' files whose address the app would not download from; the updater: the server's mods, its other files, its settings), or 'refuses' with the app's problem and file, or with words of the updater's message.",
+  "version": "1.0.0",
+  "app_version": "0.7.10",
+  "samples": [
+    {
+      "name": "valid",
+      "about": "The release as the tool writes it.",
+      "changes": [],
+      "app": {
+        "reads": {
+          "mods": 11,
+          "core": 5,
+          "extras": 1,
+          "blocked": 0
+        }
+      },
+      "updater": {
+        "reads": {
+          "mods": 4,
+          "packs": 1,
+          "settings": 4
+        }
+      }
+    },
+    {
+      "name": "older-format",
+      "about": "A release from before release.json had a format and an oldest app version.",
+      "changes": [
+        {
+          "file": "release.json",
+          "find": ",\n  \"format\": 3,\n  \"app_min\": \"0.5.0\"",
+          "put": ""
+        }
+      ],
+      "app": {
+        "reads": {
+          "mods": 11,
+          "core": 5,
+          "extras": 1,
+          "blocked": 0
+        }
+      },
+      "updater": {
+        "reads": {
+          "mods": 4,
+          "packs": 1,
+          "settings": 4
+        }
+      }
+    },
+    {
+      "name": "newer-format",
+      "about": "A release of a format this app doesn't know. The updater has no format to check: an update is done by the new release's own updater.",
+      "changes": [
+        {
+          "file": "release.json",
+          "find": "\"format\": 3",
+          "put": "\"format\": 4"
+        }
+      ],
+      "app": {
+        "refuses": "needs-newer-app",
+        "file": "release.json"
+      },
+      "updater": {
+        "reads": {
+          "mods": 4,
+          "packs": 1,
+          "settings": 4
+        }
+      }
+    },
+    {
+      "name": "needs-a-newer-app",
+      "about": "A release that names a newer app than the one reading it.",
+      "changes": [
+        {
+          "file": "release.json",
+          "find": "\"app_min\": \"0.5.0\"",
+          "put": "\"app_min\": \"99.0.0\""
+        }
+      ],
+      "app": {
+        "refuses": "needs-newer-app",
+        "file": "release.json"
+      },
+      "updater": {
+        "reads": {
+          "mods": 4,
+          "packs": 1,
+          "settings": 4
+        }
+      }
+    },
+    {
+      "name": "release-not-json",
+      "about": "release.json cut off.",
+      "changes": [
+        {
+          "file": "release.json",
+          "text": "{\n  \"name\": \"CosmioCraft\",\n"
+        }
+      ],
+      "app": {
+        "refuses": "bad-data",
+        "file": "release.json"
+      },
+      "updater": {
+        "refuses": "isn't valid JSON"
+      }
+    },
+    {
+      "name": "mod-from-another-site",
+      "about": "A mod on a site the pack doesn't use. The app reads the release and refuses that download when it comes to it; the updater refuses the release.",
+      "changes": [
+        {
+          "file": "mods.json",
+          "find": "https://maven.ftb.dev/",
+          "put": "https://files.example.org/"
+        },
+        {
+          "file": "server-mods.tsv",
+          "find": "https://maven.ftb.dev/",
+          "put": "https://files.example.org/"
+        }
+      ],
+      "app": {
+        "reads": {
+          "mods": 11,
+          "core": 5,
+          "extras": 1,
+          "blocked": 1
+        }
+      },
+      "updater": {
+        "refuses": "a site the pack doesn't use"
+      }
+    },
+    {
+      "name": "mod-over-http",
+      "about": "A mod's address without https.",
+      "changes": [
+        {
+          "file": "mods.json",
+          "find": "https://maven.ftb.dev/",
+          "put": "http://maven.ftb.dev/"
+        },
+        {
+          "file": "server-mods.tsv",
+          "find": "https://maven.ftb.dev/",
+          "put": "http://maven.ftb.dev/"
+        }
+      ],
+      "app": {
+        "refuses": "bad-data",
+        "file": "mods.json"
+      },
+      "updater": {
+        "refuses": "a site the pack doesn't use"
+      }
+    },
+    {
+      "name": "mod-without-checksum",
+      "about": "A mod with no SHA-512.",
+      "changes": [
+        {
+          "file": "mods.json",
+          "find": "6674622d6c6962726172796674622d6c6962726172796674622d6c6962726172796674622d6c6962726172796674622d6c6962726172796674622d6c69627261",
+          "put": ""
+        },
+        {
+          "file": "server-mods.tsv",
+          "find": "6674622d6c6962726172796674622d6c6962726172796674622d6c6962726172796674622d6c6962726172796674622d6c6962726172796674622d6c69627261",
+          "put": ""
+        }
+      ],
+      "app": {
+        "refuses": "bad-data",
+        "file": "mods.json"
+      },
+      "updater": {
+        "refuses": "without a SHA-512"
+      }
+    },
+    {
+      "name": "mod-file-in-another-folder",
+      "about": "A mod whose file name leads out of the mods folder.",
+      "changes": [
+        {
+          "file": "mods.json",
+          "find": "\"filename\": \"ftb-library-1.0.jar\"",
+          "put": "\"filename\": \"../ftb-library-1.0.jar\""
+        },
+        {
+          "file": "server-mods.tsv",
+          "find": "\nftb-library-1.0.jar\t",
+          "put": "\n../ftb-library-1.0.jar\t"
+        }
+      ],
+      "app": {
+        "refuses": "bad-data",
+        "file": "mods.json"
+      },
+      "updater": {
+        "refuses": "isn't a plain .jar name"
+      }
+    },
+    {
+      "name": "two-mods-one-file",
+      "about": "Two mods with one file name: two of the players' mods in mods.json, two lines of the server's list. The app refuses the release. The updater reads both lines: it leaves this to build-release.py, which refuses to build such a release.",
+      "changes": [
+        {
+          "file": "mods.json",
+          "find": "\"filename\": \"sodium-1.0.jar\"",
+          "put": "\"filename\": \"ftb-library-1.0.jar\""
+        },
+        {
+          "file": "server-mods.tsv",
+          "find": "\nworldgen-1.0.jar\t",
+          "put": "\nftb-library-1.0.jar\t"
+        }
+      ],
+      "app": {
+        "refuses": "bad-data",
+        "file": "mods.json"
+      },
+      "updater": {
+        "reads": {
+          "mods": 4,
+          "packs": 1,
+          "settings": 4
+        }
+      }
+    },
+    {
+      "name": "no-key-layout",
+      "about": "A release without keybinds.json, which only the app reads.",
+      "changes": [
+        {
+          "file": "keybinds.json",
+          "remove": true
+        }
+      ],
+      "app": {
+        "refuses": "missing",
+        "file": "keybinds.json"
+      },
+      "updater": {
+        "reads": {
+          "mods": 4,
+          "packs": 1,
+          "settings": 4
+        }
+      }
+    },
+    {
+      "name": "no-server-list",
+      "about": "A release without the server's list of mods, which only the updater reads.",
+      "changes": [
+        {
+          "file": "server-mods.tsv",
+          "remove": true
+        }
+      ],
+      "app": {
+        "reads": {
+          "mods": 11,
+          "core": 5,
+          "extras": 1,
+          "blocked": 0
+        }
+      },
+      "updater": {
+        "refuses": "has no pack/server-mods.tsv"
+      }
+    },
+    {
+      "name": "setting-outside-the-folder",
+      "about": "A setting in a file outside the game or server folder. The app refuses the release; the updater leaves that setting out.",
+      "changes": [
+        {
+          "file": "settings.json",
+          "find": "\"file\": \"config/sample/client.json\"",
+          "put": "\"file\": \"../client.json\""
+        },
+        {
+          "file": "server-settings.tsv",
+          "find": "config/sample-server.toml\t\tlimit",
+          "put": "../sample-server.toml\t\tlimit"
+        }
+      ],
+      "app": {
+        "refuses": "bad-data",
+        "file": "settings.json"
+      },
+      "updater": {
+        "reads": {
+          "mods": 4,
+          "packs": 1,
+          "settings": 3
+        }
+      }
+    },
+    {
+      "name": "pack-file-in-another-folder",
+      "about": "A gun pack for a folder outside the server folder.",
+      "changes": [
+        {
+          "file": "server-packs.tsv",
+          "find": "tacz\ttacz-extra-guns",
+          "put": "../tacz\ttacz-extra-guns"
+        }
+      ],
+      "app": {
+        "reads": {
+          "mods": 11,
+          "core": 5,
+          "extras": 1,
+          "blocked": 0
+        }
+      },
+      "updater": {
+        "refuses": "isn't a plain folder name"
+      }
+    }
+  ]
+}

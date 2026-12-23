@@ -36,6 +36,7 @@ final class UpdateTests {
         r.test("Config edits keep every byte they don't change", () -> bytes(root.resolve("update-bytes")));
         r.test("A release's lists and addresses are checked", () -> releaseChecks(root.resolve("update-release")));
         r.test("The pack's own mods pass the updater's checks", () -> packMods(root.resolve("update-pack")));
+        r.test("The sample releases are read or refused as their list says", () -> samples(root.resolve("update-samples")));
         r.test("settings.conf is read and checked", () -> settings(root.resolve("update-settings")));
         r.test("The updater's lock is taken, taken over and let go", () -> lock(root.resolve("update-lock")));
         r.test("Work folders that killed updates left are removed, and nothing else", () -> leftWork(root));
@@ -480,6 +481,72 @@ final class UpdateTests {
         write(dir.resolve("pack/server-mods.tsv"), tsv.toString());
         same(count, UpdateRelease.read(dir).mods().size());
         yes(count > 50, "the pack has its server mods");
+    }
+
+    /**
+     * tools/release-samples/: what tools/build-release.py makes of a small made-up pack, and that release with one
+     * thing wrong at a time. The tools' tests keep the valid one current and the app's tests read the same samples;
+     * samples.json says what each reader makes of each.
+     */
+    private static void samples(Path folder) throws Exception {
+        Path repo = Path.of("").toAbsolutePath();
+        while (repo != null && !Files.isRegularFile(repo.resolve("tools/release-samples/samples.json"))) repo = repo.getParent();
+        if (repo == null) return;   // the tests run outside the repository
+        Path home = repo.resolve("tools/release-samples");
+        List<Path> valid;
+        try (java.util.stream.Stream<Path> files = Files.list(home.resolve("valid/pack"))) {
+            valid = files.toList();
+        }
+        int read = 0;
+        int refused = 0;
+        for (Object o : Json.array(Json.object(Json.parse(Files.readString(home.resolve("samples.json")))).get("samples"))) {
+            Map<String, Object> sample = Json.object(o);
+            String name = Json.string(sample.get("name"));
+            Path pack = folder.resolve(name).resolve("pack");
+            Files.createDirectories(pack);
+            for (Path f : valid) Files.copy(f, pack.resolve(f.getFileName()));
+            for (Object c : Json.array(sample.get("changes"))) {
+                Map<String, Object> change = Json.object(c);
+                Path file = pack.resolve(Json.string(change.get("file")));
+                if (change.containsKey("remove")) {
+                    Files.delete(file);
+                } else if (change.containsKey("text")) {
+                    write(file, Json.string(change.get("text")));
+                } else {
+                    String text = Files.readString(file).replace("\r\n", "\n");
+                    String find = Json.string(change.get("find"));
+                    yes(text.contains(find) && text.indexOf(find) == text.lastIndexOf(find),
+                        name + ": " + file.getFileName() + " has what the change looks for once");
+                    write(file, text.replace(find, Json.string(change.get("put"))));
+                }
+            }
+            Map<String, Object> want = Json.object(sample.get("updater"));
+            String got;
+            try {
+                UpdateRelease release = UpdateRelease.read(pack.getParent());
+                Map<String, Object> counts = new LinkedHashMap<>();
+                counts.put("mods", release.mods().size());
+                counts.put("packs", release.packs().size());
+                counts.put("settings", release.settings().size());
+                release.mirrors();
+                got = "reads " + counts;
+            } catch (UpdateRelease.BadRelease e) {
+                got = "refuses: " + e.getMessage();
+            }
+            if (want.containsKey("reads")) {
+                Map<String, Object> counts = new LinkedHashMap<>();
+                for (String key : List.of("mods", "packs", "settings")) {
+                    counts.put(key, ((Number) Json.object(want.get("reads")).get(key)).intValue());
+                }
+                same(name + " reads " + counts, name + " " + got);
+                read++;
+            } else {
+                String words = Json.string(want.get("refuses"));
+                yes(got.startsWith("refuses: ") && got.contains(words), name + ": expected a refusal with \"" + words + "\", got: " + got);
+                refused++;
+            }
+        }
+        yes(read > 0 && refused > 0, "the samples have one the updater reads and one it refuses");
     }
 
     private static Update.Settings loadSettings(Path server, String conf) throws Exception {

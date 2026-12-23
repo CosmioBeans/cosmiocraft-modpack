@@ -1,0 +1,60 @@
+{
+  "about": "A sample key layout with three keys, two of them on one shared key.",
+  "options_version": 3955,
+  "not_clashes": "^key\\.sample\\.confirm$",
+  "shared_keys": [
+    "key.keyboard.g"
+  ],
+  "groups_es": {
+    "Vanilla": "Vanilla",
+    "Sample": "Muestra"
+  },
+  "keys": [
+    {
+      "name": "key.jump",
+      "key": "key.keyboard.space",
+      "modifier": "",
+      "group": "Vanilla",
+      "label": "Jump",
+      "label_es": "Saltar",
+      "note": "",
+      "about": "Jumps.",
+      "about_es": "Salta."
+    },
+    {
+      "name": "key.sample.open",
+      "key": "key.keyboard.g",
+      "modifier": "",
+      "group": "Sample",
+      "label": "Open the sample",
+      "label_es": "Abrir la muestra",
+      "note": "Shares G with the key below: only one of the two acts at a time.",
+      "note_es": "Comparte G con la tecla de abajo: solo una de las dos actúa a la vez.",
+      "about": "Opens the sample.",
+      "about_es": "Abre la muestra."
+    },
+    {
+      "name": "key.sample.close",
+      "key": "key.keyboard.g",
+      "modifier": "",
+      "group": "Sample",
+      "label": "Close the sample",
+      "label_es": "Cerrar la muestra",
+      "note": "",
+      "about": "Closes the sample.",
+      "about_es": "Cierra la muestra."
+    },
+    {
+      "name": "key.sample.unbound",
+      "key": "key.keyboard.unknown",
+      "modifier": "",
+      "group": "Sample",
+      "label": "Sample without a key",
+      "label_es": "Muestra sin tecla",
+      "note": "Left unbound: the sample has a button for it.",
+      "note_es": "Sin tecla: la muestra tiene un botón para esto.",
+      "about": "Does nothing in the sample.",
+      "about_es": "No hace nada en la muestra."
+    }
+  ]
+}

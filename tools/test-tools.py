@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 """Tests for the tools' own rules, on made-up mods.json entries: nothing is downloaded and pack/ is only read.
 
-    tools/test-tools.py        run them (CI runs this on every push)
+    tools/test-tools.py                    run them (CI runs this on every push)
+    tools/test-tools.py --write-samples    write tools/release-samples/valid again, after a change to what
+                                           build-release.py makes or to the samples' source
 
 They cover what each kind of entry ("type": mod, shaderpack, gunpack) must be, what comes with an optional extra
 (an included entry that requires one), the release's format, the server's lists, the zip checks, docs/mods.md,
-keybinds.json's Spanish texts, settings.json's JSON and plain-file settings, and the copies of pack/facts.conf that
-the app, the dashboard and the server scripts hold.
+keybinds.json's Spanish texts, settings.json's JSON and plain-file settings, the copies of pack/facts.conf that
+the app, the dashboard and the server scripts hold, and the sample releases in tools/release-samples/, which the
+app's and the server updater's tests read too.
 """
 import copy, importlib.util, io, json, os, re, sys, tempfile, unittest, zipfile
 
@@ -497,5 +500,99 @@ class SharedFacts(unittest.TestCase):
                          "the scripts that start the dashboard's jar changed: name them in pack/facts.conf")
 
 
+SAMPLES = os.path.join(TOOLS, "release-samples")
+SAMPLE_SOURCES = ("mods.json", "keybinds.json", "settings.json")
+
+
+def sample_release():
+    """The valid sample's pack/ folder, by file name: the made-up pack in release-samples/source as it is, and what
+    build-release.py makes of it. samples.json names the version."""
+    files, parsed = {}, {}
+    for name in SAMPLE_SOURCES:
+        with open(os.path.join(SAMPLES, "source", name), "rb") as f:
+            files[name] = f.read().replace(b"\r\n", b"\n")
+        parsed[name] = json.loads(files[name].decode("utf-8"))
+    version = read_json("tools", "release-samples", "samples.json")["version"]
+    made, _, _ = build_release.made_files(version, check_mods.PACK_REPOSITORY, parsed["mods.json"],
+                                          parsed["settings.json"])
+    files.update({path.removeprefix("pack/"): data for path, data in made.items()})
+    return files, parsed
+
+
+def write_samples():
+    folder = os.path.join(SAMPLES, "valid", "pack")
+    os.makedirs(folder, exist_ok=True)
+    files, _ = sample_release()
+    for name in set(os.listdir(folder)) - set(files):
+        os.remove(os.path.join(folder, name))
+    for name, data in files.items():
+        with open(os.path.join(folder, name), "wb") as f:
+            f.write(data)
+    print(f"wrote {len(files)} files to {os.path.relpath(folder, ROOT)}")
+
+
+class ReleaseSamples(unittest.TestCase):
+    """tools/release-samples/: the valid sample is what build-release.py writes today, and every other sample is a
+    change that applies to it. What the readers make of each sample is tested where the readers are."""
+
+    def valid(self):
+        folder, files = os.path.join(SAMPLES, "valid", "pack"), {}
+        for name in os.listdir(folder):
+            with open(os.path.join(folder, name), "rb") as f:
+                files[name] = f.read().replace(b"\r\n", b"\n")
+        return files
+
+    def test_the_source_is_a_pack_the_release_checks_accept(self):
+        _, parsed = sample_release()
+        self.assertEqual(build_release.check_pack(*(parsed[name] for name in SAMPLE_SOURCES)), [])
+
+    def test_the_valid_sample_is_what_the_tool_writes(self):
+        files, _ = sample_release()
+        valid = self.valid()
+        self.assertEqual(sorted(valid), sorted(files), "run tools/test-tools.py --write-samples")
+        for name in files:
+            self.assertEqual(valid[name], files[name],
+                             f"release-samples/valid/pack/{name} differs: run tools/test-tools.py --write-samples, "
+                             f"and check the samples that change this file")
+
+    def test_the_sample_has_every_kind_of_entry(self):
+        files, parsed = sample_release()
+        mods = parsed["mods.json"]["mods"]
+        self.assertEqual({check_mods.file_type(m) for m in mods}, set(check_mods.TYPES))
+        self.assertEqual({m["status"] for m in mods}, build_release.STATUSES)
+        self.assertEqual({m["side"] for m in mods}, build_release.SIDES)
+        hosts = {m["url"].split("/")[2] for m in mods}
+        self.assertTrue({"cdn.modrinth.com", "maven.ftb.dev", "github.com"} <= hosts)
+        self.assertEqual(json.loads(files["release.json"])["format"], int(check_mods.FACTS["release_format"]))
+        other = [s["format"] for s in parsed["settings.json"]["client_other"]]
+        self.assertEqual(sorted(other), sorted(build_release.OTHER_FORMATS))
+        self.assertTrue(all(files[name].strip() for name in files), "a file of the sample is empty")
+
+    def test_every_sample_is_a_change_to_the_valid_one(self):
+        listed, valid, names = read_json("tools", "release-samples", "samples.json"), self.valid(), []
+        for sample in listed["samples"]:
+            names.append(sample["name"])
+            self.assertTrue(sample["about"].strip(), sample["name"])
+            self.assertEqual(set(sample), {"name", "about", "changes", "app", "updater"}, sample["name"])
+            for reader in ("app", "updater"):
+                self.assertTrue(set(sample[reader]) in ({"reads"}, {"refuses"}, {"refuses", "file"}),
+                                f"{sample['name']}: {reader} says neither reads nor refuses")
+            for change in sample["changes"]:
+                where = f"{sample['name']}: {change.get('file')}"
+                self.assertIn(change.get("file"), valid, where)
+                if "find" in change:
+                    self.assertEqual(set(change), {"file", "find", "put"}, where)
+                    text = valid[change["file"]].decode("utf-8")
+                    self.assertEqual(text.count(change["find"]), 1, f"{where}: 'find' must be in the file once")
+                else:
+                    self.assertTrue(set(change) in ({"file", "text"}, {"file", "remove"}), where)
+        self.assertEqual(names[0], "valid")
+        self.assertEqual(listed["samples"][0]["changes"], [])
+        self.assertEqual(len(set(names)), len(names), "two samples share a name")
+
+
 if __name__ == "__main__":
-    unittest.main(verbosity=1)
+    if sys.argv[1:] == ["--write-samples"]:
+        write_samples()
+    else:
+        unittest.main(verbosity=1)

@@ -519,7 +519,6 @@ def build_folder(version, repo, manifest, keybinds, settings, stage):
     quests = load_module("build_quests", "build-quests.py")
     dashboard = load_module("build_dashboard", "build-dashboard.py")
     name = manifest["name"]
-    loader = manifest["loader"]
     files = {}   # path inside the release folder -> bytes
 
     def add_file(rel, src):
@@ -536,27 +535,8 @@ def build_folder(version, repo, manifest, keybinds, settings, stage):
     if jar:
         files["server/dashboard.jar"] = jar
 
-    release_format, app_min = format_for(manifest)
-    release = {
-        "name": name, "version": version, "repository": repo, "minecraft": manifest["minecraft"],
-        "neoforge": {"version": loader["version"], "installer_url": loader["installer_url"],
-                     "installer_sha256": loader["installer_sha256"]},
-        "client_java": manifest["java"]["client"], "server_java": manifest["java"]["server"],
-        "format": release_format, "app_min": app_min,
-    }
-    files["pack/release.json"] = (json.dumps(release, indent=2) + "\n").encode()
-    env = {"NAME": name, "VERSION": version, "REPOSITORY": repo, "MINECRAFT": manifest["minecraft"],
-           "NEOFORGE_VERSION": loader["version"], "NEOFORGE_INSTALLER_URL": loader["installer_url"],
-           "NEOFORGE_INSTALLER_SHA256": loader["installer_sha256"], "SERVER_JAVA": manifest["java"]["server"]}
-    files["pack/release.env"] = "".join(f"{k}={v}\n" for k, v in env.items()).encode()
-    server, mods_tsv, packs_tsv = server_lists(manifest)
-    files["pack/server-mods.tsv"] = mods_tsv.encode()
-    files["pack/server-packs.tsv"] = packs_tsv.encode()
-    # For the server updater, like server-mods.tsv: check_pack refused tabs and line breaks, and paths out of the folder.
-    files["pack/server-settings.tsv"] = "".join(
-        "\t".join(s[f] for f in SETTING_FIELDS) + "\n" for s in settings.get("server", [])).encode()
-    files["pack/server-other-settings.tsv"] = other_settings_tsv(settings.get("server_other", [])).encode()
-    files["pack/server-mirror.txt"] = "".join(p + "\n" for p in MIRRORS).encode()
+    made, release, server_mods = made_files(version, repo, manifest, settings)
+    files.update(made)
     files["README.txt"] = readme_text(release, repo).encode("ascii")
 
     book, problems = quests.load_book(os.path.join(ROOT, "pack", "quests"))
@@ -583,7 +563,37 @@ def build_folder(version, repo, manifest, keybinds, settings, stage):
             except UnicodeDecodeError:
                 sys.exit(f"{rel} isn't plain ASCII (Windows PowerShell 5.1 misreads anything else)")
         files[rel] = data
-    return name, files, len(server)
+    return name, files, server_mods
+
+
+def made_files(version, repo, manifest, settings):
+    """The files of a release's pack/ folder that are made from mods.json and settings.json: release.json, which the
+    app and the server updater read, and release.env and the server's lists for the server scripts and the updater.
+    Returns them by their path in the release, release.json's content, and the number of the server's mods.
+    tools/release-samples/ holds what this makes of a small made-up pack, for every reader's tests."""
+    name, loader, files = manifest["name"], manifest["loader"], {}
+    release_format, app_min = format_for(manifest)
+    release = {
+        "name": name, "version": version, "repository": repo, "minecraft": manifest["minecraft"],
+        "neoforge": {"version": loader["version"], "installer_url": loader["installer_url"],
+                     "installer_sha256": loader["installer_sha256"]},
+        "client_java": manifest["java"]["client"], "server_java": manifest["java"]["server"],
+        "format": release_format, "app_min": app_min,
+    }
+    files["pack/release.json"] = (json.dumps(release, indent=2) + "\n").encode()
+    env = {"NAME": name, "VERSION": version, "REPOSITORY": repo, "MINECRAFT": manifest["minecraft"],
+           "NEOFORGE_VERSION": loader["version"], "NEOFORGE_INSTALLER_URL": loader["installer_url"],
+           "NEOFORGE_INSTALLER_SHA256": loader["installer_sha256"], "SERVER_JAVA": manifest["java"]["server"]}
+    files["pack/release.env"] = "".join(f"{k}={v}\n" for k, v in env.items()).encode()
+    server, mods_tsv, packs_tsv = server_lists(manifest)
+    files["pack/server-mods.tsv"] = mods_tsv.encode()
+    files["pack/server-packs.tsv"] = packs_tsv.encode()
+    # For the server updater, like server-mods.tsv: check_pack refused tabs and line breaks, and paths out of the folder.
+    files["pack/server-settings.tsv"] = "".join(
+        "\t".join(s[f] for f in SETTING_FIELDS) + "\n" for s in settings.get("server", [])).encode()
+    files["pack/server-other-settings.tsv"] = other_settings_tsv(settings.get("server_other", [])).encode()
+    files["pack/server-mirror.txt"] = "".join(p + "\n" for p in MIRRORS).encode()
+    return files, release, len(server)
 
 
 def format_for(manifest):

@@ -1,0 +1,2 @@
+config/sample-server.toml		limit	16	A sample TOML setting at the top of its file.
+config/sample-server.toml	general	name	"sample"	A sample TOML setting with a quoted value.

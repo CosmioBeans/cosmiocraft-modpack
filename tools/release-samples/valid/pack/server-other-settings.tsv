@@ -1,0 +1,2 @@
+json	config/sample/server.json	["metrics"]		false	A sample JSON setting on the server.
+lines	config/sample.properties	sample.mode	=	fast	A sample plain-file setting on the server.
