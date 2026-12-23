@@ -7,6 +7,10 @@ updated mod versions.
 
 ## [Unreleased]
 
+### For players
+
+- The common works board has its title in the game's language. Before, every game showed it in English.
+
 ### For servers
 
 - On Linux with a system service, a server that fails at every start stays stopped after five starts in half an
@@ -40,6 +44,8 @@ updated mod versions.
   shows the detail as before.
 - The dashboard asks systemd for the service's state at most every two seconds and adds up each update backup's size
   at most once a minute. Before, each refresh of a page did both.
+- The update files Veinminer downloaded into `config/Veinminer/update/` under an earlier pack are removed when the
+  server or the game starts (CosmioCraft mod 0.2.9). Nothing used them.
 
 ## [1.6.3] - 2026-12-21
 

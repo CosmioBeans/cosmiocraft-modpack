@@ -6,10 +6,14 @@ import io.github.cosmiobeans.cosmiocraft.network.PackPayload;
 import io.github.cosmiobeans.cosmiocraft.network.ServerTickPayload;
 import io.github.cosmiobeans.cosmiocraft.pack.PackFingerprint;
 import io.github.cosmiobeans.cosmiocraft.pack.PackIdentity;
+import io.github.cosmiobeans.cosmiocraft.pack.VeinminerDownloads;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
+import java.io.IOException;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
 import java.util.Queue;
@@ -121,6 +125,44 @@ public final class CosmioCraftGameTests {
         PackIdentity identity = CosmioCraft.identity();
         helper.assertTrue(identity.fingerprintKind() == PackFingerprint.Kind.CORE, "fingerprint " + identity.fingerprint());
         helper.assertTrue(identity.version().isEmpty(), "a pack version without release data");
+        helper.succeed();
+    }
+
+    /**
+     * Veinminer's downloaded update jars are removed with their folder; a folder that holds anything else stays, with
+     * that file, and so does a folder named like a jar (VeinminerDownloads).
+     */
+    @GameTest(template = "empty")
+    public static void veinminerDownloadsRemoved(GameTestHelper helper) {
+        try {
+            Path config = Files.createTempDirectory("cosmiocraft-veinminer");
+            helper.assertTrue(VeinminerDownloads.remove(config) == 0, "nothing to remove without the folder");
+
+            Path update = Files.createDirectories(config.resolve("Veinminer").resolve("update"));
+            Files.writeString(config.resolve("Veinminer").resolve("settings.json"), "{}");
+            Files.writeString(update.resolve("veinminer-neoforge-2.15.0.jar"), "jar");
+            Files.writeString(update.resolve("veinminer-client-2.15.0.JAR"), "jar");
+            helper.assertTrue(VeinminerDownloads.remove(config) == 2, "both jars removed");
+            helper.assertTrue(!Files.exists(update), "the empty folder is removed");
+            helper.assertTrue(Files.exists(config.resolve("Veinminer").resolve("settings.json")), "Veinminer's settings stay");
+
+            Files.createDirectories(update.resolve("kept.jar"));
+            Files.writeString(update.resolve("notes.txt"), "kept");
+            Files.writeString(update.resolve("veinminer-neoforge-2.15.0.jar"), "jar");
+            helper.assertTrue(VeinminerDownloads.remove(config) == 1, "the jar removed");
+            helper.assertTrue(Files.exists(update.resolve("notes.txt")), "another file stays");
+            helper.assertTrue(Files.isDirectory(update.resolve("kept.jar")), "a folder stays, whatever its name");
+
+            Files.delete(update.resolve("notes.txt"));
+            Files.delete(update.resolve("kept.jar"));
+            Files.delete(update);
+            Files.delete(config.resolve("Veinminer").resolve("settings.json"));
+            Files.delete(config.resolve("Veinminer"));
+            Files.delete(config);
+        } catch (IOException e) {
+            helper.fail("the test's folder: " + e);
+            return;
+        }
         helper.succeed();
     }
 

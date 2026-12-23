@@ -124,5 +124,6 @@
   "cosmiocraft.tip.bumblezone": "벌집이나 벌통에 엔더 진주를 던지면 Bumblezone 안에 떨어집니다. 바닥이나 천장을 통해 다시 나올 수 있습니다.",
   "cosmiocraft.tip.undergarden": "지하정원 포탈은 석재 벽돌로 만든 틀로, 네더 차원문처럼 쌓고 카탈리스트로 엽니다.",
   "cosmiocraft.tip.space": "Northstar 로켓은 Create의 움직이는 장치로, 달, 화성, 금성, 수성으로 날아갑니다.",
-  "cosmiocraft.tip.app": "CosmioCraft 앱은 팩을 설치하고 업데이트하며, 플레이어마다 바꾼 설정과 키를 그대로 유지합니다."
+  "cosmiocraft.tip.app": "CosmioCraft 앱은 팩을 설치하고 업데이트하며, 플레이어마다 바꾼 설정과 키를 그대로 유지합니다.",
+  "cosmiocraft.common_works": "공동 작업"
 }

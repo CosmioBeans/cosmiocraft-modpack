@@ -70,8 +70,9 @@ be turned off without losing a feature:
 
 The CosmioCraft mod also stops Veinminer's update checker, which otherwise asks Modrinth for the newest version at
 every start and downloads files into `config/Veinminer/update/` whatever its settings say. It patches the pinned
-Veinminer's code, so a different Veinminer would check again; the pin changes only with the mod tested. The mod itself
-contacts nothing.
+Veinminer's code, so a different Veinminer would check again; the pin changes only with the mod tested. Files an
+earlier pack's Veinminer downloaded there are removed when the game or the server starts. The mod itself contacts
+nothing.
 
 Still on:
 

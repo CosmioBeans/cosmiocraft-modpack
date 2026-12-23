@@ -9,6 +9,7 @@ import io.github.cosmiobeans.cosmiocraft.integration.QuestRepeats;
 import io.github.cosmiobeans.cosmiocraft.integration.Speaking;
 import io.github.cosmiobeans.cosmiocraft.network.Networking;
 import io.github.cosmiobeans.cosmiocraft.pack.PackIdentity;
+import io.github.cosmiobeans.cosmiocraft.pack.VeinminerDownloads;
 import io.github.cosmiobeans.cosmiocraft.spawn.SpawnModifiers;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -39,6 +40,7 @@ public final class CosmioCraft {
         LOGGER.info("CosmioCraft {} loaded ({}): pack {} ({}), fingerprint {}", modVersion, FMLEnvironment.dist,
                 identity.version().orElse("unknown"), identity.versionSource(), identity.fingerprint());
         identity.differences().forEach(d -> LOGGER.warn("CosmioCraft: a mod both sides need differs from the release data: {}", d));
+        VeinminerDownloads.remove(FMLPaths.CONFIGDIR.get());
         Networking.register(modBus);
         Triggers.register(modBus);
         SpawnModifiers.register(modBus);

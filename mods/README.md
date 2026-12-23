@@ -38,7 +38,8 @@ the server, since a refused player's game has none of its files.
   ([cosmiocraft/docs/session-files.md](cosmiocraft/docs/session-files.md));
 - fixes for Distant Horizons' fog, Northstar's Mars worm nests, Northstar Structures' repeated log lines, Brewin' and
   Chewin's data fixer in structures, Veinminer's update check and the items shown on Sophisticated Storage's barrels,
-  each active only when that mod is loaded;
+  each active only when that mod is loaded. The jars that update check downloaded into `config/Veinminer/update/`
+  under an earlier pack are removed as the mod loads (`VeinminerDownloads`);
 - the skies of other worlds: ATMOSPHERICS leaves them to the mods they belong to, Northstar's worlds have a sun and no
   weather where there is no air, and the pack's shader packs get the options and code changes each planet needs from
   `assets/cosmiocraft/planet_shaders.json` ([Shader packs on planets](#shader-packs-on-planets));

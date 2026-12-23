@@ -124,5 +124,6 @@
   "cosmiocraft.tip.bumblezone": "ミツバチの巣か養蜂箱にエンダーパールを投げると、バンブルゾーンに入ります。床か天井から外に戻れます。",
   "cosmiocraft.tip.undergarden": "アンダーガーデンのポータルは、ネザーポータルと同じ形に組んだ石レンガの枠で、カタリストで起動します。",
   "cosmiocraft.tip.space": "Northstar のロケットは Create のからくりで、月、火星、金星、水星へ飛べます。",
-  "cosmiocraft.tip.app": "CosmioCraft アプリは Mod パックのインストールとアップデートを行い、各プレイヤーが変更した設定とキーを保持します。"
+  "cosmiocraft.tip.app": "CosmioCraft アプリは Mod パックのインストールとアップデートを行い、各プレイヤーが変更した設定とキーを保持します。",
+  "cosmiocraft.common_works": "共同事業"
 }

@@ -124,5 +124,6 @@
   "cosmiocraft.tip.bumblezone": "Bir arı yuvasına ya da arı kovanına fırlatılan Ender incisi, atanı Bumblezone'un içine indirir; boyutun tabanı ve tavanı dışarı çıkarır.",
   "cosmiocraft.tip.undergarden": "Undergarden geçidi, Nether geçidi gibi kurulup Catalyst ile yakılan taş tuğla bir çerçevedir.",
   "cosmiocraft.tip.space": "Northstar roketleri Create mekanizmalarıdır; Ay'a, Mars'a, Venüs'e ve Merkür'e uçarlar.",
-  "cosmiocraft.tip.app": "CosmioCraft uygulaması paketi yükler ve günceller; her oyuncunun değiştirdiği ayarları ve tuşları da korur."
+  "cosmiocraft.tip.app": "CosmioCraft uygulaması paketi yükler ve günceller; her oyuncunun değiştirdiği ayarları ve tuşları da korur.",
+  "cosmiocraft.common_works": "Ortak işler"
 }

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.9
+
+- The common works board (the scoreboard objective `cc_works` of the server tools mod) has its title in the game's
+  language. The server tools mod names it with the text key `cosmiocraft.common_works`, which no language file had, so
+  every game showed the English title.
+- The update files Veinminer downloaded into `config/Veinminer/update/` before the mod stopped its update checker
+  are removed as the mod loads, on the server and in players' games, and the folder with them once it is empty. A
+  file there that is not a jar stays.
+
 ## 0.2.8
 
 - The loading screen has a ring of squares that turns as long as the game draws frames, so a game that is still loading
