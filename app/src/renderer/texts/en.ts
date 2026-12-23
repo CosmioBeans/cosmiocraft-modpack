@@ -1347,6 +1347,8 @@ export const en = {
   server: {
     heading: 'Server',
     askAddress: 'Enter the server address. The server operator provides it.',
+    noAddress: 'No server address set. The server operator provides it.',
+    setAddress: 'Enter address',
     addressLabel: 'Server address',
     save: 'Save',
     cancel: 'Cancel',

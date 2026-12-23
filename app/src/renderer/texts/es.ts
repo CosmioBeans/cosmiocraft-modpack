@@ -1348,6 +1348,8 @@ export const es: Texts = {
   server: {
     heading: 'Servidor',
     askAddress: 'Escribir la dirección del servidor. La proporciona el administrador del servidor.',
+    noAddress: 'Sin dirección de servidor. La proporciona el administrador del servidor.',
+    setAddress: 'Escribir dirección',
     addressLabel: 'Dirección del servidor',
     save: 'Guardar',
     cancel: 'Cancelar',

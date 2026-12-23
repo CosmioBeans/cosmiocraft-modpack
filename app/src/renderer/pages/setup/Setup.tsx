@@ -14,7 +14,7 @@ import { ProblemNote } from '../../shell/ProblemNote.tsx';
 import type { Texts } from '../../texts/en.ts';
 import { useTexts } from '../../texts/index.tsx';
 import { useRequest } from '../../useRequest.ts';
-import { AddressForm } from '../home/ServerPanel.tsx';
+import { AddressForm } from '../settings/AddressForm.tsx';
 import {
   LAUNCHER_IDS,
   type ActionProblem,

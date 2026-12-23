@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { AddressForm } from './AddressForm.tsx';
 import { AppDataRow, CleanupRow, ReinstallRow, UninstallRow } from './Fix.tsx';
 import styles from './Settings.module.css';
 import { getMemory, openGameFolder, setLanguage, setMemory } from '../../api.ts';
@@ -8,10 +9,10 @@ import { Choice } from '../../design/Choice.tsx';
 import { Page, Row, Section } from '../../design/Page.tsx';
 import { Slider } from '../../design/Slider.tsx';
 import { Status } from '../../design/Status.tsx';
+import { useNavigation } from '../../shell/navigation.ts';
 import { ProblemNote } from '../../shell/ProblemNote.tsx';
 import { TEXTS, useTexts } from '../../texts/index.tsx';
 import { useRequest } from '../../useRequest.ts';
-import { AddressForm } from '../home/ServerPanel.tsx';
 import { LANGUAGES, type ActionProblem, type MemoryInfo } from '../../../shared/types.ts';
 
 export function Settings() {
@@ -263,10 +264,12 @@ function MemorySlider({ memory, gameGb, onSaved }: MemorySliderProps) {
   );
 }
 
+/** The server's address and its form. A button on Home opens the page here, with the field ready for typing. */
 function ServerRow() {
   const t = useTexts();
   const { settings } = useAppData();
-  const [editing, setEditing] = useState(false);
+  const led = useNavigation().part === 'server-address';
+  const [editing, setEditing] = useState(led);
   const address = settings.serverAddress;
 
   if (editing || address === null) {
@@ -275,6 +278,7 @@ function ServerRow() {
         <AddressForm
           initial={address ?? ''}
           canCancel={address !== null}
+          focus={led || address !== null}
           onDone={() => {
             setEditing(false);
           }}

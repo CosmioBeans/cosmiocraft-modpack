@@ -74,7 +74,8 @@ settings. Otherwise setup has three steps:
 
 1. **Launcher:** the **Minecraft Launcher**, **SKlauncher** or **Another launcher** (an instance it finds, or any
    instance folder).
-2. **Server:** the server's address, from the server operator. **Skip** leaves it for later, in Home or Settings.
+2. **Server:** the server's address, from the server operator. **Skip** leaves it for later, in Settings; Home's
+   server panel has a button that opens the field there.
 3. **Install:** the optional mods (Iris Shaders, Distant Horizons, Sodium Extra and Ok Zoomer; Iris and Distant
    Horizons need a good graphics card and more memory), then **Install**. Mods from elsewhere already in the folder
    can be moved to a backup folder, since another pack's mods usually crash the game. A computer with no Java 21 also
@@ -185,7 +186,8 @@ keys. The app copies every file it changes in the game folder to its `backups` f
   copy a player's skin.
 - **Parties** share quest progress and land claims. The **My Team** button in the inventory creates a party and
   invites friends (or `/ftbteams party create <name>` and `/ftbteams party invite <player>`).
-- **Home's server panel** shows the server's status, and whether Simple Voice Chat connected in the last game. A
+- **Home's server panel** shows the server's status, and whether Simple Voice Chat connected in the last game. The
+  address is set and changed in Settings, where the panel's **Enter address** and **Change** buttons lead. A
   voice chat "No answer from the server" usually means the server's UDP voice port is closed, which only the server
   operator can open.
 - **A join refused** because the packs differ shows both versions and the fix; **Details** lists the mods.

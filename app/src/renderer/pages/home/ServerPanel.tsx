@@ -1,17 +1,16 @@
-import { useEffect, useState, type SubmitEvent } from 'react';
+import { useEffect, useState } from 'react';
 import styles from './ServerPanel.module.css';
-import { getServerStatus, getVoiceChat, setServerAddress } from '../../api.ts';
+import { getServerStatus, getVoiceChat } from '../../api.ts';
 import { useAppData } from '../../AppData.ts';
 import { Button } from '../../design/Button.tsx';
 import { Marker, type MarkerTone } from '../../design/Marker.tsx';
 import { Panel } from '../../design/Panel.tsx';
-import { TextField } from '../../design/TextField.tsx';
+import { useNavigation } from '../../shell/navigation.ts';
 import { useTexts } from '../../texts/index.tsx';
 import { bindingName } from '../../texts/keys.ts';
 import { whenText } from '../../texts/time.ts';
 import { useKeyboardLayout } from '../../useKeyboardLayout.ts';
 import { useRequest, type Request } from '../../useRequest.ts';
-import { parseServerAddress } from '../../../shared/server-address.ts';
 import type { ServerProblem, ServerStatus, VoiceChatView } from '../../../shared/types.ts';
 
 /** How often the status is asked again while Home is open. */
@@ -40,95 +39,36 @@ export function useServerStatus(address: string | null): Request<ServerStatus> {
   return server;
 }
 
+/**
+ * The server and its state. The address is set and changed in one place, the Settings page: the buttons here open
+ * that page at its field.
+ */
 export function ServerPanel({ server }: { server: Request<ServerStatus> }) {
   const t = useTexts();
   const { settings } = useAppData();
-  const [editing, setEditing] = useState(false);
+  const { open } = useNavigation();
   const address = settings.serverAddress;
+  const toField = () => {
+    open('settings', 'server-address');
+  };
 
   return (
     <aside className={styles.server}>
       <Panel title={t.server.heading}>
         <div className={styles.body}>
-          {address === null || editing ? (
-            <AddressForm
-              initial={address ?? ''}
-              canCancel={address !== null}
-              onDone={() => {
-                setEditing(false);
-              }}
-            />
+          {address === null ? (
+            <>
+              <p>{t.server.noAddress}</p>
+              <div>
+                <Button onClick={toField}>{t.server.setAddress}</Button>
+              </div>
+            </>
           ) : (
-            <ServerStatusView
-              address={address}
-              server={server}
-              onChange={() => {
-                setEditing(true);
-              }}
-            />
+            <ServerStatusView address={address} server={server} onChange={toField} />
           )}
         </div>
       </Panel>
     </aside>
-  );
-}
-
-interface AddressFormProps {
-  initial: string;
-  /** False the first time, when there is no address to go back to. */
-  canCancel: boolean;
-  onDone: () => void;
-}
-
-export function AddressForm({ initial, canCancel, onDone }: AddressFormProps) {
-  const t = useTexts();
-  const { updateSettings } = useAppData();
-  const [text, setText] = useState(initial);
-  const [error, setError] = useState<string | null>(null);
-  const [saving, setSaving] = useState(false);
-
-  const save = (event: SubmitEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (parseServerAddress(text) === null) {
-      setError(t.server.invalid);
-      return;
-    }
-    setSaving(true);
-    setServerAddress(text).then(
-      (next) => {
-        updateSettings(next);
-        onDone();
-      },
-      () => {
-        setSaving(false);
-        setError(t.server.saveFailed);
-      },
-    );
-  };
-
-  return (
-    <form className={styles.form} onSubmit={save} noValidate>
-      {!canCancel && <p>{t.server.askAddress}</p>}
-      <TextField
-        label={t.server.addressLabel}
-        value={text}
-        onChange={(value) => {
-          setText(value);
-          setError(null);
-        }}
-        error={error}
-        mono
-        placeholder="play.example.com"
-        inputMode="url"
-        autoFocus={canCancel}
-      />
-      <div className={styles.actions}>
-        <Button type="submit" disabled={saving}>
-          {t.server.save}
-        </Button>
-        {canCancel && <Button onClick={onDone}>{t.server.cancel}</Button>}
-      </div>
-    </form>
   );
 }
 

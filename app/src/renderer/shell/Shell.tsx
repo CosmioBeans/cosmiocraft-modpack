@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CloseQuestion } from './CloseQuestion.tsx';
-import { NavigationContext } from './navigation.ts';
+import { NavigationContext, type PagePart } from './navigation.ts';
 import { PageError } from './PageError.tsx';
 import styles from './Shell.module.css';
 import { Sidebar } from './Sidebar.tsx';
@@ -10,8 +10,18 @@ import { useTexts } from '../texts/index.tsx';
 
 export function Shell() {
   const t = useTexts();
-  const [current, setCurrent] = useState<PageId>('home');
-  const navigation = useMemo(() => ({ current, open: setCurrent }), [current]);
+  const [place, setPlace] = useState<{ page: PageId; part: PagePart | null }>({
+    page: 'home',
+    part: null,
+  });
+  const current = place.page;
+  const open = useCallback((page: PageId, part: PagePart | null = null) => {
+    setPlace({ page, part });
+  }, []);
+  const navigation = useMemo(
+    () => ({ current, part: place.part, open }),
+    [current, place.part, open],
+  );
   const { Page } = PAGES[current];
   const main = useRef<HTMLElement>(null);
   const opened = useRef(false);
@@ -23,18 +33,20 @@ export function Shell() {
   }, [t, pageTitle]);
 
   // A page opened from the sidebar or a link starts at its heading, so a screen reader reads the new page and the
-  // keyboard goes on from there. The first page keeps the focus where the window put it.
+  // keyboard goes on from there. The first page keeps the focus where the window put it, and a page opened at one
+  // of its parts gives the keyboard to that part itself.
   useEffect(() => {
     if (!opened.current) {
       opened.current = true;
       return;
     }
+    if (place.part !== null) return;
     const area = main.current;
     if (area === null) return;
     const heading = area.querySelector('h1') ?? area;
     heading.setAttribute('tabindex', '-1');
     heading.focus({ preventScroll: true });
-  }, [current]);
+  }, [place]);
 
   return (
     <NavigationContext value={navigation}>
@@ -51,7 +63,7 @@ export function Shell() {
                   current === 'home'
                     ? null
                     : () => {
-                        setCurrent('home');
+                        open('home');
                       }
                 }
               >
