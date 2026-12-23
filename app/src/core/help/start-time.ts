@@ -39,7 +39,7 @@ function localTime(text: string | null): number | null {
   return Number.isNaN(time) ? null : time;
 }
 
-async function archivedStart(logs: string, before: number): Promise<number | null> {
+async function archivedStart(logs: string, before: number, limit: number): Promise<number | null> {
   const names = (await readdir(logs).catch(() => [] as string[])).filter((n) =>
     n.endsWith('.log.gz'),
   );
@@ -53,10 +53,10 @@ async function archivedStart(logs: string, before: number): Promise<number | nul
     .filter((d) => d.mtime > 0 && d.mtime < before)
     .sort((a, b) => b.mtime - a.mtime);
   for (const { name, size } of older.slice(0, ARCHIVES_TRIED)) {
-    if (size > ARCHIVE_BYTES) continue;
+    if (size > limit) continue;
     try {
       const packed = await readFile(join(logs, name));
-      const text = (await unzip(packed, { maxOutputLength: ARCHIVE_BYTES })).toString('utf8');
+      const text = (await unzip(packed, { maxOutputLength: limit })).toString('utf8');
       const seconds = startSeconds(text);
       if (seconds !== null) return seconds;
     } catch {
@@ -79,6 +79,7 @@ function sessionSeconds(record: SessionRecord | undefined): number | null {
 export async function readStartTimes(
   gameDir: string,
   sessions: readonly SessionRecord[] = [],
+  archiveBytes: number = ARCHIVE_BYTES,
 ): Promise<StartTimeView | null> {
   const state = await readInstallerState(gameDir);
   const logs = join(gameDir, 'logs');
@@ -116,7 +117,9 @@ export async function readStartTimes(
         );
   const previousSeconds =
     previousSession ??
-    (previousVersion !== null && updated !== null ? await archivedStart(logs, updated) : null);
+    (previousVersion !== null && updated !== null
+      ? await archivedStart(logs, updated, archiveBytes)
+      : null);
   if (seconds === null && previousSeconds === null) return null;
   return {
     last: seconds === null ? null : { seconds, version },

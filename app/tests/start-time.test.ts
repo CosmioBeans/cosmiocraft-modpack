@@ -81,20 +81,27 @@ describe('the start times of the game folder', () => {
       }),
     );
     const at = (text: string) => new Date(text);
-    // The newest archive from before the update is a log of the same line all evening: 65 MB that pack to 70 KB.
+    // The newest archive from before the update unpacks to more than the limit (here 64 KB, to keep the test
+    // quick): a log of the same line all evening packs to a thousandth of its size.
+    const limit = 64 * 1024;
     const huge = join(game, 'logs', '2026-12-09-1.log.gz');
     const older = join(game, 'logs', '2026-12-08-1.log.gz');
     await writeFile(
       huge,
-      gzipSync(Buffer.concat([Buffer.from(took('99.0')), Buffer.alloc(65 * 1024 * 1024, 0x20)])),
+      gzipSync(Buffer.concat([Buffer.from(took('99.0')), Buffer.alloc(4 * limit, 0x20)])),
     );
     await writeFile(older, gzipSync(took('70.0')));
     await utimes(huge, at('2026-12-09T10:00:00'), at('2026-12-09T10:00:00'));
     await utimes(older, at('2026-12-08T10:00:00'), at('2026-12-08T10:00:00'));
 
-    expect(await readStartTimes(game)).toEqual({
+    expect(await readStartTimes(game, [], limit)).toEqual({
       last: null,
       previous: { seconds: 70, version: '1.2.0' },
+    });
+    // Within the limit, the same archive is read.
+    expect((await readStartTimes(game, [], 8 * limit))?.previous).toEqual({
+      seconds: 99,
+      version: '1.2.0',
     });
   });
 
