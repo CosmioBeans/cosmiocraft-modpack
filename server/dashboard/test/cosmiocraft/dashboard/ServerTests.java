@@ -58,11 +58,90 @@ final class ServerTests {
         r.test("The history start leaves earlier history out, and deletes nothing", () -> historyStart(root.resolve("history")));
         r.test("The motd is written with escapes, keeping comments and order", () -> motdWriter(root.resolve("motd")));
         r.test("The motd check", ServerTests::motdCheck);
+        r.test("The web server closes a request that doesn't arrive, and connections past its limit", ServerTests::webLimits);
         r.test("Server settings: limits, defaults, and a change the running game takes or not", () -> settings(root.resolve("settings")));
         r.test("Only a whole 64 x 64 PNG becomes the icon", () -> icon(root.resolve("icon")));
         r.test("A certificate chain from the dashboard's own authority", ServerTests::chain);
         r.test("The dashboard's certificate files, renewal and the owner's own", () -> tls(root.resolve("tls")));
         r.test("Sessions are listed and ended", () -> sessions(root.resolve("sessions")));
+    }
+
+    /**
+     * The JDK reads its web server's limits once, at the server's first use, and no other test opens one: this is that
+     * first use, as in the dashboard. The request time is given beforehand, as a start line's -D would (and short,
+     * to keep the test short); the connection limit is the dashboard's own.
+     */
+    private static void webLimits() throws Exception {
+        System.setProperty("sun.net.httpserver.maxReqTime", "2");
+        InetAddress loopback = InetAddress.getByAddress(new byte[] {127, 0, 0, 1});
+        com.sun.net.httpserver.HttpServer server = Web.open(new InetSocketAddress(loopback, 0), null);
+        same("2", System.getProperty("sun.net.httpserver.maxReqTime"));
+        same(Web.MAX_CONNECTIONS, System.getProperty("jdk.httpserver.maxConnections"));
+        same("200", Web.MAX_CONNECTIONS);
+        same("30", Web.MAX_REQUEST_SECONDS);
+        server.createContext("/", x -> {
+            x.sendResponseHeaders(204, -1);
+            x.close();
+        });
+        server.start();
+        int port = server.getAddress().getPort();
+        byte[] whole = "GET / HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n".getBytes(StandardCharsets.US_ASCII);
+        List<Socket> held = new ArrayList<>();
+        try {
+            same("answered", webAnswer(loopback, port, whole, 5000));
+            // As many connections as the limit, each silent; the next one is closed without an answer.
+            int limit = Integer.parseInt(Web.MAX_CONNECTIONS);
+            for (int i = 0; i < limit; i++) held.add(webConnect(loopback, port));
+            same("closed", webAnswer(loopback, port, whole, 5000));
+            for (Socket s : held) s.close();
+            held.clear();
+            // Once they are gone, requests are answered again.
+            String again = "closed";
+            for (int tries = 0; tries < 100 && !again.equals("answered"); tries++) {
+                Thread.sleep(50);
+                again = webAnswer(loopback, port, whole, 5000);
+            }
+            same("answered", again);
+            // A request that starts and never ends is closed, here after the 2 seconds given.
+            long before = System.nanoTime();
+            same("closed", webAnswer(loopback, port, "GET / HTTP/1.1\r\n".getBytes(StandardCharsets.US_ASCII), 20_000));
+            long took = (System.nanoTime() - before) / 1_000_000;
+            yes(took >= 1000, "not before its time: " + took + " ms");
+        } finally {
+            for (Socket s : held) s.close();
+            server.stop(0);
+        }
+    }
+
+    /** A connection to the test's web server; the listener's queue may be full for a moment, so with more than one try. */
+    private static Socket webConnect(InetAddress host, int port) throws Exception {
+        for (int tries = 0; ; tries++) {
+            Socket s = new Socket();
+            try {
+                s.connect(new InetSocketAddress(host, port), 5000);
+                return s;
+            } catch (IOException e) {
+                s.close();
+                if (tries >= 20) throw e;
+                Thread.sleep(50);
+            }
+        }
+    }
+
+    /** Sends these bytes and waits: "answered", "closed" (no answer, the connection ended) or "silent" (still open). */
+    private static String webAnswer(InetAddress host, int port, byte[] request, int waitMs) throws Exception {
+        try (Socket s = webConnect(host, port)) {
+            s.setSoTimeout(waitMs);
+            try {
+                s.getOutputStream().write(request);
+                s.getOutputStream().flush();
+                return s.getInputStream().read() >= 0 ? "answered" : "closed";
+            } catch (java.net.SocketTimeoutException e) {
+                return "silent";
+            } catch (IOException e) {
+                return "closed";
+            }
+        }
     }
 
     private static void same(Object want, Object got) {

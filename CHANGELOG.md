@@ -19,6 +19,9 @@ updated mod versions.
   saving each time, and showed nothing. A world file dated before 1970 no longer causes such an error.
 - A tracking run on **Health** that ends in an unexpected error shows as failed and can be started again. Before, it
   stayed in progress until the dashboard restarted.
+- The dashboard holds at most 200 connections at once and closes a request that hasn't arrived in full after 30
+  seconds. Before, a device on the network could open any number of connections, send a byte on each and hold them
+  open, before any sign-in. The limits are in `dashboard.jar`, so every way of starting it has them.
 
 ## [1.6.3] - 2026-12-21
 

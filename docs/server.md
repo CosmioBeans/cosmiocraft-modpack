@@ -182,7 +182,10 @@ then the same with `password`, then with nothing after `.`.
 Open `https://<server address>:8443` (see [The certificate](#the-certificate) for the browser's warning). The password
 is kept only as a hash, in `cosmiocraft/dashboard/password`. After five wrong passwords from one address, its next
 try has to wait; after 50 in an hour from all addresses together, every address waits. A sign-in lasts 30 days, and a
-new password ends every session. The dashboard's Java gets at most 256 MB of memory (`-Xmx256m`).
+new password ends every session. The dashboard's Java gets at most 256 MB of memory (`-Xmx256m`). It holds at most
+200 connections at once and closes a request that hasn't arrived in full after 30 seconds, so a device that opens
+connections and sends nothing can't use up its memory (`-Djdk.httpserver.maxConnections` and
+`-Dsun.net.httpserver.maxReqTime` on its start line set other values).
 
 Keep ports 8443 and 25575 to the local network: open 8443 only for the LAN (or a VPN), and forward neither on the
 router.

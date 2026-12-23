@@ -57,23 +57,47 @@ public final class Web {
         InetSocketAddress at = tls == null ? new InetSocketAddress("127.0.0.1", d.config.port)
             : d.config.address.isEmpty() ? new InetSocketAddress(d.config.port)
             : new InetSocketAddress(d.config.address, d.config.port);
-        if (tls != null) {
-            HttpsServer https = HttpsServer.create(at, 64);
-            https.setHttpsConfigurator(new HttpsConfigurator(tls) {
-                @Override
-                public void configure(HttpsParameters params) {
-                    SSLParameters p = tls.getDefaultSSLParameters();
-                    p.setProtocols(new String[] {"TLSv1.3", "TLSv1.2"});
-                    params.setSSLParameters(p);
-                }
-            });
-            server = https;
-        } else {
-            server = HttpServer.create(at, 64);
-        }
+        server = open(at, tls);
         server.createContext("/", this::handle);
         server.setExecutor(Executors.newVirtualThreadPerTaskExecutor());
         server.start();
+    }
+
+    /** The longest a request may take to arrive, in seconds: every request here is at most a server icon. */
+    static final String MAX_REQUEST_SECONDS = "30";
+
+    /** The most connections open at once; a browser keeps a handful per page. */
+    static final String MAX_CONNECTIONS = "200";
+
+    /**
+     * The limits the JDK's web server lacks unless they are set: without them, a device that opens connections and
+     * sends a byte on each holds them open for good, and any number of them, before any sign-in. The JDK reads both
+     * once, when its server is first used, so they are set here, before that; a value given on the start line
+     * (-D) stays. No limit on an answer's time: a backup's download and the live log take as long as they take.
+     */
+    static void limits() {
+        if (System.getProperty("sun.net.httpserver.maxReqTime") == null) {
+            System.setProperty("sun.net.httpserver.maxReqTime", MAX_REQUEST_SECONDS);
+        }
+        if (System.getProperty("jdk.httpserver.maxConnections") == null) {
+            System.setProperty("jdk.httpserver.maxConnections", MAX_CONNECTIONS);
+        }
+    }
+
+    /** The web server at this address, not started yet: with these limits, and with TLS 1.2 and 1.3 when given. */
+    static HttpServer open(InetSocketAddress at, SSLContext tls) throws IOException {
+        limits();
+        if (tls == null) return HttpServer.create(at, 64);
+        HttpsServer https = HttpsServer.create(at, 64);
+        https.setHttpsConfigurator(new HttpsConfigurator(tls) {
+            @Override
+            public void configure(HttpsParameters params) {
+                SSLParameters p = tls.getDefaultSSLParameters();
+                p.setProtocols(new String[] {"TLSv1.3", "TLSv1.2"});
+                params.setSSLParameters(p);
+            }
+        });
+        return https;
     }
 
     private void handle(HttpExchange x) throws IOException {
