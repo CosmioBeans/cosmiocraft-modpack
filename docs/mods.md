@@ -33,7 +33,7 @@ Content mods and the libraries they need: the server refuses a player whose game
 | [Cooking for Blockheads](https://modrinth.com/mod/cooking-for-blockheads) | 21.1.26+neoforge-1.21.1 | 1.3 MB | All Rights Reserved |
 | [CorgiLib](https://modrinth.com/mod/corgilib) | 1.21.1-5.0.0.10-NeoForge | 310 KB | LGPL-3.0-only |
 | [CoroUtil](https://modrinth.com/mod/coroutil) | 1.21.0-1.3.8 | 64 KB | All Rights Reserved |
-| [CosmioCraft](https://github.com/CosmioBeans/cosmiocraft-modpack) | 0.2.8 | 9.5 MB | MIT |
+| [CosmioCraft](https://github.com/CosmioBeans/cosmiocraft-modpack) | 0.2.9 | 9.5 MB | MIT |
 | [Create](https://modrinth.com/mod/create) | 6.0.10+mc1.21.1 | 19.1 MB | Create Mod License |
 | [Create: Central Kitchen](https://modrinth.com/mod/create-central-kitchen) | 2.6.2b | 512 KB | LGPL-3.0-or-later |
 | [Create: Connected](https://modrinth.com/mod/create-connected) | 1.3.4-mc1.21.1 | 6.8 MB | AGPL-3.0-or-later |
@@ -180,7 +180,7 @@ World generation, server tools and libraries players don't need.
 | [Alternate Current](https://modrinth.com/mod/alternate-current) | neoforge-mc1.21-1.9.0 | 50 KB | MIT |
 | [Chunky](https://modrinth.com/mod/chunky) | 1.4.23 | 341 KB | GPL-3.0-only |
 | [Clumps](https://modrinth.com/mod/clumps) | 19.0.0.1 | 18 KB | MIT |
-| [CosmioCraft server tools](https://github.com/CosmioBeans/cosmiocraft-modpack) | 0.3.3 | 236 KB | MIT |
+| [CosmioCraft server tools](https://github.com/CosmioBeans/cosmiocraft-modpack) | 0.3.4 | 241 KB | MIT |
 | [Cristel Lib](https://modrinth.com/mod/cristel-lib) | neoforge-1.21.1-3.1.7 | 584 KB | CC-BY-NC-ND-4.0 |
 | [Dungeons and Taverns](https://modrinth.com/mod/dungeons-and-taverns) | v4.4.4+mod | 24.9 MB | All Rights Reserved |
 | [EasyAuth](https://modrinth.com/mod/easyauth) | 3.5.2 (mc1.21 build) | 22.8 MB | MIT |

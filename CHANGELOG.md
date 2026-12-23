@@ -5,7 +5,10 @@ it applies to a modpack: a new major version for a change that needs a new world
 new Minecraft version), a minor version for added or removed mods and quests, and a patch version for fixes and
 updated mod versions.
 
-## [Unreleased]
+## [1.6.4] - 2026-12-23
+
+A player joining no longer freezes the server, the game starts sooner with less memory, and fixes for the server's
+dashboard and updater from a review of the whole pack.
 
 ### For players
 
@@ -963,6 +966,7 @@ The first public release.
 - An updater that backs up what it replaces, warns players, restarts the server, and undoes an update that doesn't
   start; `--rollback` undoes the last update.
 
+[1.6.4]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.6.4
 [1.6.3]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.6.3
 [1.6.2]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.6.2
 [1.6.1]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.6.1

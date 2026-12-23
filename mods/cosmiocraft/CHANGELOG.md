@@ -7,8 +7,9 @@
   Advancements", both on by default (in Quark 4.1-490 that filter changes nothing). The pack has more than 8,000 of
   them, every player had completed each one, and the game read them from the joining player's file on the server
   thread, in a step whose time grows with the square of their number. Their entries are also taken out of a player's
-  file before the game reads it, so the first join after the update is as quick as the later ones. An advancement
-  that another one hangs from stays, and so does one that rewards a recipe on Quark's "Ignored Recipes" list.
+  file before the game reads it, so the first join after the update does not wait for them one last time. An
+  advancement that another one hangs from stays, and so does one that rewards a recipe on Quark's "Ignored Recipes"
+  list.
 - The common works board (the scoreboard objective `cc_works` of the server tools mod) has its title in the game's
   language. The server tools mod names it with the text key `cosmiocraft.common_works`, which no language file had, so
   every game showed the English title.
