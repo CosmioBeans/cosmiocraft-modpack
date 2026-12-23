@@ -2,11 +2,11 @@
 
 # Mods
 
-CosmioCraft is Minecraft **1.21.1** with **NeoForge 21.1.267**: 185 mods (119 on both the server and players' games, 32 for players only, 34 for the server only), and 4 optional extras for players, with 3 more mods that come with them. It also ships 6 shader packs.
+CosmioCraft is Minecraft **1.21.1** with **NeoForge 21.1.267**: 184 mods (118 on both the server and players' games, 32 for players only, 34 for the server only), and 4 optional extras for players, with 3 more mods that come with them. It also ships 6 shader packs.
 
-A player downloads 151 mods, about 879 MB. Every file is pinned by its exact version and SHA-512 in `pack/mods.json`, and is downloaded straight from where its author publishes it (cdn.modrinth.com, github.com, maven.ftb.dev, maven.tamaized.com); nothing is re-hosted.
+A player downloads 150 mods, about 879 MB. Every file is pinned by its exact version and SHA-512 in `pack/mods.json`, and is downloaded straight from where its author publishes it (cdn.modrinth.com, github.com, maven.ftb.dev, maven.tamaized.com); nothing is re-hosted.
 
-## On the server and in every player's game (119)
+## On the server and in every player's game (118)
 
 Content mods and the libraries they need: the server refuses a player whose game is missing one.
 
@@ -98,7 +98,6 @@ Content mods and the libraries they need: the server refuses a player whose game
 | [My Nether's Delight](https://modrinth.com/mod/my-nethers-delight) | 1.10.4.1 | 905 KB | All Rights Reserved |
 | [Naturalist](https://modrinth.com/mod/naturalist) | 2.0.7+1.21.1-neoforge | 11.3 MB | Custom |
 | [Nature's Compass](https://modrinth.com/mod/natures-compass) | 1.21.1-3.4.0-neoforge | 225 KB | CC-BY-NC-SA-4.0 |
-| [Noisium](https://modrinth.com/mod/noisium) | 2.3.0+mc1.21-1.21.1 | 60 KB | LGPL-3.0-only |
 | [Ocean's Delight](https://modrinth.com/mod/oceans-delight) | 1.0.4 | 117 KB | MIT |
 | [Open Parties and Claims](https://modrinth.com/mod/open-parties-and-claims) | neoforge-1.21.1-0.34.1 | 2.1 MB | LGPL-3.0-only |
 | [Open Together](https://modrinth.com/mod/open-together) | 21.1.2 | 60 KB | MPL-2.0 |
@@ -246,9 +245,10 @@ They come with Iris: the app puts every one in the game's `shaderpacks` folder w
 | [Photon Shaders](https://modrinth.com/shader/photon-shader) | v1.4 | 3.9 MB | Photon Shaders License |
 | [Solas Shader](https://modrinth.com/shader/solas-shader) | 3.9 | 1.2 MB | All Rights Reserved |
 
-## Left out (2)
+## Left out (3)
 
 Tried or considered, and kept out of the pack:
 
 - **[LambDynamicLights - Dynamic Lights](https://modrinth.com/mod/lambdynamiclights)**: Its NeoForge build needs Forgified Fabric API, and it declares Sodium Dynamic Lights incompatible. The pack has Sodium Dynamic Lights 2.0, a port of it that needs neither.
+- **[Noisium](https://modrinth.com/mod/noisium)**: Left out on 2026-12-23. Nobody maintains it (unlisted on Modrinth, its repository archived), and in a chunk generation series of that day the pack was as fast without it: 27.8 chunks a second either way, with Lithium and Structure Layout Optimizer in place. Fast Noise, its maintained successor, gained 1.8%, too little for another mod in world generation.
 - **[Reese's Sodium Options](https://modrinth.com/mod/reeses-sodium-options)**: Declares itself incompatible with Sodium Options API, which Sodium Dynamic Lights needs; the game refused to start with both (Modrinth's metadata doesn't show the conflict). Sodium Extra covers the extra video settings.

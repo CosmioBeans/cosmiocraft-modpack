@@ -213,13 +213,11 @@
       "sha512": "b50c37d2f69d51742d4407d272cea525b428784d2a39338d34b692937320495cd77d47b2d2321b3976713447028f50823e9ba44ca618900eba4ced907985ec84",
       "size": 60296,
       "side": "both",
-      "status": "included",
+      "status": "rejected",
       "requires": [],
       "license": "LGPL-3.0-only",
       "page": "https://modrinth.com/mod/noisium",
-      "notes": "Faster world generation, on the server and in singleplayer and LAN worlds.",
-      "about": "Generates new terrain faster in singleplayer worlds.",
-      "about_es": "Genera terreno nuevo más rápido en los mundos de un jugador."
+      "notes": "Left out on 2026-12-23. Nobody maintains it (unlisted on Modrinth, its repository archived), and in a chunk generation series of that day the pack was as fast without it: 27.8 chunks a second either way, with Lithium and Structure Layout Optimizer in place. Fast Noise, its maintained successor, gained 1.8%, too little for another mod in world generation."
     },
     {
       "name": "Skin Restorer",
