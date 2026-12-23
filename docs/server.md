@@ -38,8 +38,9 @@ The installer asks for:
 4. **The whitelist:** whether only listed players can join.
 5. **A system service** (as root, on Linux with systemd): its name and account (the installer can create the
    account), or an existing service that already runs this folder's server. The service starts the server with the
-   machine, restarts it after a crash, and runs it as that account, which can write only to the server folder. Three
-   commands for root go in `/usr/local/sbin`: `<service>-update`, `<service>-console` and `<service>-uninstall`.
+   machine, restarts it after a crash ([up to a limit](#updating)), and runs it as that account, which can write only
+   to the server folder. Three commands for root go in `/usr/local/sbin`: `<service>-update`, `<service>-console` and
+   `<service>-uninstall`.
 
 Nothing changes, not even the folder, until every question is answered. The installer then puts in NeoForge, the
 mods and the quest book, and can start the server (the first start makes the world in a few minutes). Run again, an
@@ -424,6 +425,14 @@ With a system service, the start step is a drop-in the installer makes,
 `<service>-update` refuses while it runs: stop the service, run `<service>-update`,
 [run the new release's installer as root](#running-the-installer-again), and start the service.
 
+The same drop-in sets a start limit. The service restarts a server 20 seconds after it fails, and a server that fails
+at every start (a mod that doesn't load, a damaged world) would be restarted without end, with a crash report and a log
+each time. After five starts in half an hour the service stays stopped, and the dashboard's **Needs attention** says
+that the server stopped after repeated failed starts. Starts by hand count too: `<service>-update` and the
+dashboard's **Start** and **Restart** clear the count first, and `systemctl reset-failed <service>` clears it after
+several `systemctl restart` in a row. A service from a release without the limit gets it when
+[the installer runs again](#running-the-installer-again).
+
 A new major version (2.0.0, for example) can need a new world, so the updater asks before it installs one, and
 `--yes` never does. Read its release notes, then update with `--version`.
 
@@ -542,8 +551,8 @@ delete `world-before-restore`.
 |---|---|
 | `start.sh`, `update.sh`, `dashboard.sh` (`.bat` on Windows) | Start the server, update it, and run the dashboard or set its password (without a system service) |
 | `/usr/local/sbin/<service>-update`, `-console`, `-uninstall`, `-dashboard-password` | Root's commands for a server with a system service |
-| `/etc/systemd/system/<service>.service.d/cosmiocraft-update.conf` | The service's start step (puts in a waiting update), with a 30-minute start timeout |
-| `/etc/polkit-1/rules.d/50-<service>-dashboard.rules` | Lets the dashboard start, stop and restart the server's service |
+| `/etc/systemd/system/<service>.service.d/cosmiocraft-update.conf` | The service's start step (puts in a waiting update), with a 30-minute start timeout, and its start limit |
+| `/etc/polkit-1/rules.d/50-<service>-dashboard.rules` | Lets the dashboard start, stop and restart the server's service and clear its count of failed starts |
 | `/var/lib/cosmiocraft/<service>.installed` | What the installer made for the service, for the uninstaller |
 | `cosmiocraft/settings.conf`, `cosmiocraft/dashboard.conf` | The updater's and the dashboard's settings |
 | `cosmiocraft/dashboard/` | The dashboard's data: password hash, sessions, certificates, a week of readings (`metrics.tsv`), two months of actions (`actions.tsv`), history start, dismissed items, keep marks and backup labels |

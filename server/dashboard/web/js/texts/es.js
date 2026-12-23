@@ -178,6 +178,9 @@ export default {
     down: 'El servidor se detuvo inesperadamente',
     downDetail:
       'Suele deberse a un cierre por un error o a un corte de luz. Las últimas líneas del registro están en la página Consola.',
+    downGaveUp: 'El servidor se detuvo tras varios inicios fallidos',
+    downGaveUpDetail:
+      'El servicio lo reinició varias veces y ya no lo reinicia. El informe de errores más reciente y las últimas líneas del registro en la página Consola muestran la causa.',
     crash: (when, description) => `Cierre del servidor por un error (${when})${description ? `: ${description}` : ''}`,
     crashMods: (mods) => `Mods mencionados en el informe: ${list(mods)}.`,
     lag: (times, seconds) => `El servidor se retrasó ${times} en la última hora, hasta ${seconds} s`,

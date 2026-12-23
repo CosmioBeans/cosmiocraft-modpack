@@ -67,6 +67,8 @@ public final class Attention {
             Map<String, Object> m = new LinkedHashMap<>();
             m.put("kind", "down");
             if (state.get("stoppedAt") != null) m.put("time", state.get("stoppedAt"));
+            // The service restarted it several times and no longer does: it stays down until someone starts it.
+            if (Boolean.TRUE.equals(state.get("gaveUp"))) m.put("gaveUp", true);
             out.add(m);
         }
 

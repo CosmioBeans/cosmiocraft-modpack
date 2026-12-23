@@ -95,8 +95,9 @@ public final class ServerState {
 
     /**
      * The server's state for the pages: state (running, starting, stopping, stopped, failed), rcon (whether it's set
-     * up), serviceState, since (when this run started), stoppedAt and unexpected (how the last run ended), updating
-     * (the updater is at work), and control (a start, stop or restart under way).
+     * up), serviceState, gaveUp (the service restarted a failing server several times and no longer does), since
+     * (when this run started), stoppedAt and unexpected (how the last run ended), updating (the updater is at work),
+     * and control (a start, stop or restart under way).
      */
     public Map<String, Object> toJson() {
         Map<String, Object> m = new LinkedHashMap<>();
@@ -114,6 +115,7 @@ public final class ServerState {
         m.put("state", state);
         m.put("rcon", Rcon.loginFrom(properties.get()) != null);
         if (service != null) m.put("serviceState", service);
+        if (control.gaveUp(service)) m.put("gaveUp", true);
         Long started = log.startedAt();
         if (o != null && started != null) m.put("since", started);
         if (!state.equals("running")) {

@@ -55,6 +55,7 @@ public final class Tests {
             test("SNBT from FTB Quests and FTB Teams", Tests::snbt);
             test("Where a player left the game, from their .dat file", () -> savedPlace(root.resolve("place")));
             test("Commands lose control characters and the slash", Tests::cleanCommand);
+            test("The service's count of restarts, from systemctl's answer", Tests::serviceRestarts);
             test("The action log drops lines older than two months", () -> actionLog(root.resolve("actions")));
             test("RCON: log in, an answer in two packets, and a refused password", Tests::rcon);
             test("RCON: an answer of 4096 three-byte characters, and no larger", Tests::rconLimit);
@@ -1455,6 +1456,17 @@ public final class Tests {
     }
 
     /** A change must carry the page's header and come from the same site. */
+    private static void serviceRestarts() {
+        same(4, Control.restartsFrom("4\n"));
+        same(0, Control.restartsFrom("0\n"));
+        same(12, Control.restartsFrom("  12  \nsomething after it\n"));
+        // No systemd, a unit it doesn't know, or a refusal: no restarts known, so nothing is said about them.
+        same(0, Control.restartsFrom(""));
+        same(0, Control.restartsFrom("Failed to get properties: Access denied"));
+        same(0, Control.restartsFrom("-3"));
+        yes(Control.GAVE_UP_RESTARTS < 5, "fewer than the five starts install.sh's start limit allows");
+    }
+
     private static void sameSite() {
         com.sun.net.httpserver.Headers h = new com.sun.net.httpserver.Headers();
         h.add("X-Dashboard", "1");

@@ -168,6 +168,10 @@ export default {
     turnOff: 'Turn off',
     down: 'The server stopped unexpectedly',
     downDetail: 'Usually a crash or a power loss. The last log lines are on the Console page.',
+    // The service's start limit: systemd restarted a server that failed at every start, then stopped trying.
+    downGaveUp: 'The server stopped after repeated failed starts',
+    downGaveUpDetail:
+      'The service restarted it several times and no longer does. The newest crash report and the last log lines on the Console page show the cause.',
     crash: (when, description) => `Server crash ${when}${description ? `: ${description}` : ''}`,
     crashMods: (mods) => `Mods named in the report: ${list(mods)}.`,
     lag: (times, seconds) => `The server fell behind ${times} in the last hour, by up to ${seconds} s`,

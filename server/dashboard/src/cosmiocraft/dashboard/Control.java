@@ -110,6 +110,29 @@ public final class Control {
         return s.isEmpty() ? "unknown" : s.lines().findFirst().orElse("unknown");
     }
 
+    /** Restarts by the service that mean it gave up on a failing server: install.sh's start limit allows five starts. */
+    static final int GAVE_UP_RESTARTS = 3;
+
+    /**
+     * Whether the service restarted a failing server again and again and then stopped trying (the start limit the
+     * installer sets): its state is failed, and systemd has restarted it at least {@link #GAVE_UP_RESTARTS} times
+     * since its last start by hand.
+     */
+    public boolean gaveUp(String serviceState) {
+        if (!"failed".equals(serviceState)) return false;
+        Result r = run(List.of("systemctl", "show", "-p", "NRestarts", "--value", config.service), 10);
+        return restartsFrom(r.output()) >= GAVE_UP_RESTARTS;
+    }
+
+    /** systemd's NRestarts as "systemctl show --value" prints it; 0 for anything else. */
+    static int restartsFrom(String output) {
+        try {
+            return Math.max(0, Integer.parseInt(output.strip().lines().findFirst().orElse("").strip()));
+        } catch (NumberFormatException e) {
+            return 0;
+        }
+    }
+
     /** Whether the start command ran moments ago: the game is on its way, though there is no sign of it yet. */
     public boolean justStarted() {
         return System.currentTimeMillis() - startedAt < START_SHOWS_MS;
@@ -411,6 +434,10 @@ public final class Control {
     }
 
     private void systemctl(String verb) throws IOException {
+        // A start from here is a new attempt: it first clears systemd's count of failed starts. The installer's start
+        // limit counts starts by hand too, and refuses one for up to half an hour after a server that failed at every
+        // start. Where the dashboard isn't allowed to (a polkit rule from before the limit), there is no limit either.
+        if (!verb.equals("stop")) run(List.of("systemctl", "--no-ask-password", "reset-failed", config.service), 10);
         // A start puts in an update downloaded while the server ran first (the service's drop-in from install.sh, up to
         // 30 minutes with the copy of the world), and systemctl waits for that.
         Result r = run(List.of("systemctl", "--no-ask-password", verb, config.service), verb.equals("stop") ? 600 : 1800);

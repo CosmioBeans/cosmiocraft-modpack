@@ -544,7 +544,9 @@ mkfifo -m 600 "$ctl/request" "$ctl/reply" && chown "$user" "$ctl/request" "$ctl/
 while :; do
   IFS=' ' read -r verb text < "$ctl/request" || continue
   case $verb in
-    stop|start) systemctl "$verb" "$service" ;;
+    stop) systemctl stop "$service" ;;
+    # A start by hand is a new attempt: it first clears the count of failed starts behind the service's start limit.
+    start) systemctl reset-failed "$service" 2> /dev/null; systemctl start "$service" ;;
     say) text=$(printf '%s' "$text" | tr -cd 'A-Za-z0-9 .,:;!?()+-' | cut -c1-200)
          [ -x "$console" ] && "$console" "say $text" > /dev/null 2>&1 ;;
     *) false ;;
@@ -572,10 +574,19 @@ EOF
   # runs as the service's account, in its working folder (the server folder). An update that doesn't go in is undone,
   # and the game starts all the same (the "-": its failure doesn't stop the start). A drop-in file, so the service's
   # own unit file stays as it is.
+  # The start limit is in the same file: a server that fails at every start (a mod that doesn't load, a damaged world)
+  # is restarted by the service 20 seconds after each failure, with a crash report and a log each time, for as long as
+  # nobody looks. After five starts in half an hour the service stays stopped. The limit counts starts by hand too,
+  # so the update command and the dashboard clear the count (systemctl reset-failed) before they start the server.
   mkdir -p "/etc/systemd/system/$SERVICE.service.d"
   {
     printf "# Made by %s's install.sh: an update that %s downloaded while the server was running goes in at the\n" "$PACK_NAME" "$SERVICE-update"
-    printf "# service's next start, before the game starts.\n"
+    printf "# service's next start, before the game starts. A server that fails at every start stays stopped after\n"
+    printf '# five starts in half an hour; systemctl reset-failed %s clears that count.\n' "$SERVICE"
+    printf '[Unit]\n'
+    printf 'StartLimitIntervalSec=1800\n'
+    printf 'StartLimitBurst=5\n'
+    printf '\n'
     printf '[Service]\n'
     printf "ExecStartPre=-/bin/sh -c '[ ! -f cosmiocraft/pending/ready ] || exec bash cosmiocraft/pending/%s/server/update.sh --server-dir . --at-start'\n" "$PACK_NAME"
     printf '# The update, with a copy of the world first, takes longer than a start on its own.\n'
@@ -663,16 +674,17 @@ ProtectControlGroups=true
 WantedBy=multi-user.target
 EOF
   unit_changed=$CHANGED
-  # Lets the dashboard's account start, stop and restart the server's service, and nothing else.
+  # Lets the dashboard's account start, stop and restart the server's service and clear its count of failed starts,
+  # and nothing else.
   if [ -d /etc/polkit-1 ]; then
     mkdir -p /etc/polkit-1/rules.d
     put_root "/etc/polkit-1/rules.d/50-$SERVICE-dashboard.rules" 644 <<EOF
 // Made by $PACK_NAME's install.sh: the $SERVICE dashboard, running as $RUN_USER, may start, stop and restart
-// $SERVICE.service, and nothing else.
+// $SERVICE.service and clear its count of failed starts (reset-failed), and nothing else.
 polkit.addRule(function (action, subject) {
   if (action.id === "org.freedesktop.systemd1.manage-units" && subject.user === "$RUN_USER" &&
       action.lookup("unit") === "$SERVICE.service" &&
-      ["start", "stop", "restart"].indexOf(action.lookup("verb")) >= 0) {
+      ["start", "stop", "restart", "reset-failed"].indexOf(action.lookup("verb")) >= 0) {
     return polkit.Result.YES;
   }
 });

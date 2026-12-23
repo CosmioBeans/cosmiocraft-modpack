@@ -5,6 +5,16 @@ it applies to a modpack: a new major version for a change that needs a new world
 new Minecraft version), a minor version for added or removed mods and quests, and a patch version for fixes and
 updated mod versions.
 
+## [Unreleased]
+
+### For servers
+
+- On Linux with a system service, a server that fails at every start stays stopped after five starts in half an
+  hour, and the dashboard's **Needs attention** says that it stopped after repeated failed starts. Before, the service
+  restarted it every 20 seconds without end, with a crash report each time. `<service>-update` and the dashboard's
+  **Start** and **Restart** clear the count first. An installed server gets the limit when the release's installer
+  runs again (`docs/server.md`, "Running the installer again").
+
 ## [1.6.3] - 2026-12-21
 
 Updated mods with fixes for crashes and for lost or doubled items and mobs, and fixes for the server's dashboard.

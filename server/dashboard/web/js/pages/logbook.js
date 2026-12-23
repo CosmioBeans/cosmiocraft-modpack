@@ -189,7 +189,7 @@ export async function show(main, ctx) {
           [action(button, L.turnOff, () => post('server', { action: 'maintenance', on: false }).then(() => ''), { where: li, after: afterControl })]);
         break;
       case 'down':
-        add('bad', L.down, n.time ? ago(n.time) : '', L.downDetail,
+        add('bad', n.gaveUp ? L.downGaveUp : L.down, n.time ? ago(n.time) : '', n.gaveUp ? L.downGaveUpDetail : L.downDetail,
           overview.server.control.canStart && !updating
             ? [action(button, t.control.start, () => post('server', { action: 'start' }).then(() => ''), { kind: 'primary', where: li, after: afterControl })]
             : []);
