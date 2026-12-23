@@ -640,8 +640,6 @@ export default {
     },
     by: { dashboard: 'Panel', updater: 'Güncelleyici' },
     current: 'Bu dünya',
-    keep: 'Sakla',
-    unkeep: 'Saklamayı bırak',
     delete: 'Sil',
     confirmDelete: (date, size) => `${date} tarihli yedek (${size}) silinsin mi? Geri getirilemez.`,
     deleteRollback: 'Son paket güncellemesini geri almak bu yedeği kullanır. Yedek olmadan o güncelleme artık geri alınamaz.',

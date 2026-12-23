@@ -277,8 +277,8 @@ how many it keeps. Each is labeled with its world (in `<backup>.label.json` besi
 world folder, tells apart two worlds from one seed. Any of them can be downloaded, restored, kept or deleted; deleting
 an update's backup removes the whole folder of that update, and with it the way to undo it.
 
-**Keep** exempts a backup from the dashboard's and the updater's pruning by count, which then count only the others. The
-marks are in `cosmiocraft/dashboard/keep.json`.
+**Kept**, the check box in a backup's row, exempts it from the dashboard's and the updater's pruning by count, which
+then count only the others. The marks are in `cosmiocraft/dashboard/keep.json`.
 
 **Restore** works while no one is online and no update runs. The dashboard stops the server, backs up the current world
 (marked to keep), unpacks the backup into `cosmiocraft/dashboard/restore/` first (so a damaged archive changes

@@ -660,8 +660,6 @@ export default {
     },
     by: { dashboard: 'Tableau de bord', updater: 'Programme de mise à jour' },
     current: 'Ce monde',
-    keep: 'Conserver',
-    unkeep: 'Ne plus conserver',
     delete: 'Supprimer',
     confirmDelete: (date, size) =>
       `Supprimer la sauvegarde du ${date} (${size})\u00a0? Elle ne pourra pas être récupérée.`,

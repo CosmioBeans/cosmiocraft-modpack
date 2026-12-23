@@ -486,6 +486,37 @@ code {
   }
 }
 
+/* A window between 981 and 1199 wide has no room for the players' five columns beside the records: the second column
+   goes under the first, as in a narrow window, and the page scrolls. */
+@media (min-width: 981px) and (max-width: 1199px) {
+  .page.fit.whitelist-view {
+    height: auto;
+    min-height: 0;
+  }
+
+  .players-columns {
+    flex: none;
+    grid-template-rows: none;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .players-columns .panel.grow {
+    flex: none;
+    min-height: 0;
+  }
+
+  .players-columns .panel.grow .panel-body {
+    flex: none;
+    max-height: 60vh;
+  }
+}
+
+/* "6 minutes ago" and "Never joined" stay on one line; a dimension's name after "Online in" may break. */
+.players .quiet,
+.players .faint {
+  white-space: nowrap;
+}
+
 /* ---- panels: shared/panel.css; here only what the dashboard adds -------------------------------------------- */
 
 .panel .more {
@@ -1257,14 +1288,75 @@ a.button {
   white-space: normal;
 }
 
-/* A backup has four buttons: in a narrow window they go on two lines rather than past the panel's edge. */
+/* A backup's Kept cell is its check box, at the height of the row's text. */
+.backups .kept .choice {
+  min-height: 0;
+  vertical-align: middle;
+}
+
+.backups tr.open .kept input {
+  --behind: var(--row-hover);
+}
+
+/* A backup's row in a window of medium width: each column is as wide as its text and the three buttons get the rest,
+   on one line where the language's words allow and on two where they don't. Another world's name and seed break
+   instead of widening the table. */
 @media (min-width: 821px) and (max-width: 1340px) {
+  .backups th:not(:last-child),
+  .backups tr:not(.detail-row) > td:not(.row-actions) {
+    width: 1%;
+  }
+
+  .backups .holds.this,
+  .backups .by {
+    white-space: nowrap;
+  }
+
   .backups .row-actions {
     width: auto;
   }
 
   .backups .row-actions .actions {
     flex-wrap: wrap;
+  }
+
+  /* A backup of another world: its seed and what sets it apart go on a line of their own under the row's values,
+     from the World column to the right, so the column stays as narrow as the world's name. */
+  .backups tr.another > td {
+    padding-bottom: 37px;
+  }
+
+  .backups .holds {
+    position: relative;
+  }
+
+  .backups .holds .other {
+    position: absolute;
+    bottom: 11px;
+    left: 0;
+    white-space: nowrap;
+  }
+}
+
+/* Beside the sidebar in a window around 1024 wide, the columns stand closer, the buttons are narrower, and who made
+   the backup is left out: the restore form names its file, and the delete form says when an update's undo goes with
+   it. */
+@media (min-width: 821px) and (max-width: 1199px) {
+  .backups .by {
+    display: none;
+  }
+
+  .backups th,
+  .backups tr:not(.detail-row) > td {
+    padding-right: 10px;
+  }
+
+  .backups .row-actions .actions {
+    gap: 6px;
+  }
+
+  .backups .row-actions .button {
+    padding-inline: 8px;
   }
 }
 
@@ -1696,6 +1788,14 @@ details[open] summary {
   white-space: nowrap;
 }
 
+/* Beside the sidebar in a window around 1024 wide, the source's column gives the line its room: a long name is cut
+   there, and its title has it whole. */
+@media (min-width: 821px) and (max-width: 1199px) {
+  .log-line {
+    grid-template-columns: calc(var(--clock-seconds, 11) * 1ch + 4px) 8px 6rem minmax(0, 1fr);
+  }
+}
+
 .log-line.warn .msg {
   color: var(--warn);
 }
@@ -1825,7 +1925,8 @@ details[open] summary {
 /* The world's facts in three groups, side by side while there is room. */
 .world-facts {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+  /* Three groups fit beside the sidebar from a window 1024 wide. */
+  grid-template-columns: repeat(auto-fit, minmax(12.5rem, 1fr));
   gap: 20px 40px;
 }
 

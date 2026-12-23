@@ -650,8 +650,6 @@ export default {
     },
     by: { dashboard: 'Painel', updater: 'Atualizador' },
     current: 'Este mundo',
-    keep: 'Manter',
-    unkeep: 'Deixar de manter',
     delete: 'Excluir',
     confirmDelete: (date, size) => `Excluir o backup de ${date} (${size})? Ele não poderá ser recuperado.`,
     deleteRollback: 'Desfazer a última atualização do modpack usa este backup. Sem ele, essa atualização não pode mais ser desfeita.',

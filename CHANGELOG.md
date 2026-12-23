@@ -64,6 +64,13 @@ updated mod versions.
   it and the time its login step took on the server thread, and the worst of them in the list's head. A tick of a
   second or more is marked. CosmioCraft server tools 0.3.4 times each join and writes it as a `join-time` event
   (`mods/cosmiocraft_server/docs/server-files.md`).
+- The dashboard in a window about as wide as a small laptop's screen (1024 to 1340 pixels): a backup's row on **World**
+  is one line, so the list shows several backups where it showed one, and the world's facts stand in three columns.
+  The whitelist's rows on **Players** are one line. In a window under 1200 pixels the records and the quest progress
+  stand under the whitelist, a backup's row leaves out who made it, and a line on **Console** has more room beside a
+  shorter source column.
+- A backup's **Kept** cell on **World** is a check box, in place of the **Keep** and **Stop keeping** buttons. A backup
+  older than a week shows its date as "Dec 10, 3:00 AM".
 
 ## [1.6.3] - 2026-12-21
 

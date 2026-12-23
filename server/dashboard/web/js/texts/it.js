@@ -652,8 +652,6 @@ export default {
     },
     by: { dashboard: 'Dashboard', updater: 'Programma di aggiornamento' },
     current: 'Questo mondo',
-    keep: 'Conserva',
-    unkeep: 'Non conservare più',
     delete: 'Elimina',
     confirmDelete: (date, size) => `Eliminare il backup del ${date} (${size})? Non potrà essere recuperato.`,
     deleteRollback: "L'annullamento dell'ultimo aggiornamento del modpack usa questo backup. Senza di esso, quell'aggiornamento non può più essere annullato.",

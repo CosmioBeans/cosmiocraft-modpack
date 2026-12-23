@@ -631,8 +631,6 @@ export default {
     },
     by: { dashboard: '대시보드', updater: '업데이터' },
     current: '이 세계',
-    keep: '보관',
-    unkeep: '보관 해제',
     delete: '삭제',
     confirmDelete: (date, size) => `${date} 백업(${size})을 삭제하시겠습니까? 복구할 수 없습니다.`,
     deleteRollback: '마지막 팩 업데이트를 되돌리려면 이 백업이 필요합니다. 백업이 없으면 해당 업데이트를 더 이상 되돌릴 수 없습니다.',

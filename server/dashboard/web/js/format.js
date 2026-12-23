@@ -72,6 +72,12 @@ export function date(time) {
   return intl('DateTimeFormat', thisYear ? { day: 'numeric', month: 'short' } : { dateStyle: 'medium' }).format(new Date(time));
 }
 
+/** A day with its time, for a row: Today, 21:17; Monday, 21:17 within a week; 4 Dec, 21:17 before. */
+export function dayTime(time) {
+  const days = daysAgo(time);
+  return `${days >= 0 && days < 7 ? dayName(time) : date(time)}, ${clock(time)}`;
+}
+
 /** 12 minutes ago, yesterday, 5 days ago. */
 export function ago(time) {
   const ms = Date.now() - time;

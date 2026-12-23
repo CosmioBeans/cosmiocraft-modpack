@@ -632,8 +632,6 @@ export default {
     },
     by: { dashboard: 'ダッシュボード', updater: 'アップデーター' },
     current: 'このワールド',
-    keep: '保持する',
-    unkeep: '保持をやめる',
     delete: '削除',
     confirmDelete: (date, size) => `${date} のバックアップ（${size}）を削除しますか？元に戻すことはできません。`,
     deleteRollback: '前回の Mod パックのアップデートを元に戻すには、このバックアップが必要です。削除すると、そのアップデートは元に戻せなくなります。',

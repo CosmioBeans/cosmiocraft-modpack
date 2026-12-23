@@ -626,8 +626,6 @@ export default {
     noWorldInside: 'No world inside',
     unreadable: (problem) => `Unreadable: ${problem}`,
     download: 'Download',
-    keep: 'Keep',
-    unkeep: 'Stop keeping',
     delete: 'Delete',
     confirmDelete: (date, size) => `Delete the backup of ${date} (${size})? It cannot be recovered.`,
     deleteRollback: 'Undoing the last pack update uses this backup. Without it, that update can no longer be undone.',

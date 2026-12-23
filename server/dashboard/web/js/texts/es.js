@@ -640,8 +640,6 @@ export default {
     noWorldInside: 'No contiene ningún mundo',
     unreadable: (problem) => `Ilegible: ${problem}`,
     download: 'Descargar',
-    keep: 'Conservar',
-    unkeep: 'Dejar de conservar',
     delete: 'Eliminar',
     confirmDelete: (date, size) => `¿Eliminar la copia de ${date} (${size})? No se puede recuperar.`,
     deleteRollback: 'Esta copia permite deshacer la última actualización del pack. Sin ella, esa actualización ya no se puede deshacer.',

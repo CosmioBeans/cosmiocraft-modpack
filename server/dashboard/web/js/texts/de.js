@@ -644,8 +644,6 @@ export default {
     },
     by: { dashboard: 'Dashboard', updater: 'Update-Programm' },
     current: 'Diese Welt',
-    keep: 'Behalten',
-    unkeep: 'Nicht mehr behalten',
     delete: 'Löschen',
     confirmDelete: (date, size) => `Sicherung vom ${date} (${size}) löschen? Sie lässt sich nicht wiederherstellen.`,
     deleteRollback: 'Das Zurücknehmen des letzten Pack-Updates verwendet diese Sicherung. Ohne sie lässt sich dieses Update nicht mehr zurücknehmen.',

@@ -70,6 +70,8 @@ export async function show(main, ctx) {
     fill(head.meta);
     fill(status);
     const next = h('div', { class: view === 'addresses' ? 'columns access' : 'columns players-columns' });
+    // The whitelist's columns go one under the other in a window of medium width, and the page then scrolls.
+    page.classList.toggle('whitelist-view', view !== 'addresses');
     if (columns) columns.replaceWith(next);
     else page.append(next);
     columns = next;

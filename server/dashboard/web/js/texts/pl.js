@@ -660,8 +660,6 @@ export default {
     },
     by: { dashboard: 'Panel', updater: 'Aktualizator' },
     current: 'Ten świat',
-    keep: 'Zachowaj',
-    unkeep: 'Nie zachowuj',
     delete: 'Usuń',
     confirmDelete: (date, size) => `Usunąć kopię zapasową z ${date} (${size})? Nie da się jej odzyskać.`,
     deleteRollback: 'Cofnięcie ostatniej aktualizacji paczki korzysta z tej kopii zapasowej. Bez niej tej aktualizacji nie da się już cofnąć.',

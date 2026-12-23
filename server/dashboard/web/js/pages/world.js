@@ -10,7 +10,7 @@ import {
 } from '../ui.js';
 import { choice } from '../pickers.js';
 import { t, problemText } from '../i18n.js';
-import { when, ago, bytes, dayName, clock, number, decimal, duration } from '../format.js';
+import { when, ago, bytes, dayName, dayTime, clock, number, decimal, duration } from '../format.js';
 
 const STEP_MARK = { done: 'good', doing: 'warn', failed: 'bad', skipped: 'hollow' };
 const TASK_MARK = { running: 'good', paused: 'warn', stopped: 'warn', done: '', cancelled: 'hollow' };
@@ -197,7 +197,7 @@ export async function show(main, ctx) {
         h('thead', null, h('tr', null,
           h('th', { scope: 'col' }, W.columns.made),
           h('th', { scope: 'col' }, W.columns.world),
-          h('th', { scope: 'col' }, W.columns.by),
+          h('th', { scope: 'col', class: 'by' }, W.columns.by),
           h('th', { scope: 'col', class: 'num' }, W.columns.size),
           h('th', { scope: 'col' }, W.columns.kept),
           h('th', { scope: 'col' }, h('span', { class: 'visually-hidden' }, W.columns.actions)))),
@@ -217,7 +217,8 @@ export async function show(main, ctx) {
   function holds(b) {
     if (b.holds === 'this') return W.current;
     if (b.label) {
-      return [b.label.name || b.label.folder, ' ', mono(b.label.seed), h('span', { class: 'tag' }, W.reasons[b.holds] ?? '')];
+      return [b.label.name || b.label.folder, ' ',
+        h('span', { class: 'other' }, mono(b.label.seed), h('span', { class: 'tag' }, W.reasons[b.holds] ?? ''))];
     }
     if (b.reading) return h('span', { class: 'faint' }, W.reading);
     if (b.problem === 'noArchive') return h('span', { class: 'faint' }, W.noArchive);
@@ -235,22 +236,35 @@ export async function show(main, ctx) {
     const download = b.problem === 'noArchive'
       ? rowButton(W.download, null, '', { disabled: true })
       : linkButton(W.download, `/api/backup/${encodeURIComponent(b.name)}`, 'compact', { download: '' });
-    const keep = action(rowButton, b.kept ? W.unkeep : W.keep, async () => {
-      await post('world', { action: 'keep', name: b.name, keep: !b.kept });
-      await load();
-    }, { where: backupResult });
+    // The Kept cell is the control, as a chosen row is in the app: checked, no later backup removes this one.
+    const keep = h('input', { type: 'checkbox', checked: b.kept });
+    keep.addEventListener('change', async () => {
+      keep.disabled = true;
+      try {
+        await post('world', { action: 'keep', name: b.name, keep: keep.checked });
+        note(backupResult, '');
+        await load();
+      } catch (err) {
+        keep.checked = b.kept;
+        keep.disabled = false;
+        note(backupResult, errorText(err), true);
+      }
+    });
     const remove = rowButton(W.delete, toggle('delete'), '', {
       'aria-expanded': String(opened === 'delete'), disabled: data.busy || data.updating || jobRuns(),
     });
-    // Read aloud, each button says which backup it is for.
-    for (const x of [restore, download, keep, remove]) x.setAttribute('aria-label', `${x.textContent}: ${made(b.time)}`);
-    const row = h('tr', { class: opened ? 'open' : null, 'data-key': key },
-      h('td', { class: 'name date' }, made(b.time)),
-      cell(holds(b), { 'data-label': W.columns.world }),
-      cell(b.kind === 'world' ? W.by.dashboard : W.by.updater, { 'data-label': W.columns.by }),
+    // Read aloud, each control says which backup it is for.
+    for (const x of [restore, download, remove]) x.setAttribute('aria-label', `${x.textContent}: ${made(b.time)}`);
+    keep.setAttribute('aria-label', `${W.columns.kept}: ${made(b.time)}`);
+    const another = b.holds !== 'this' && Boolean(b.label);
+    const row = h('tr', { class: [opened ? 'open' : '', another ? 'another' : ''].join(' ').trim() || null, 'data-key': key },
+      // The row has the short date; the forms under it and the labels read aloud have the day's name.
+      h('td', { class: 'name date', title: made(b.time) }, dayTime(b.time)),
+      cell(holds(b), { class: b.holds === 'this' ? 'holds this' : 'holds', 'data-label': W.columns.world }),
+      cell(b.kind === 'world' ? W.by.dashboard : W.by.updater, { class: 'by', 'data-label': W.columns.by }),
       cell(bytes(b.bytes), { class: 'num', 'data-label': W.columns.size }),
-      cell(b.kept ? t.common.yes : null, { 'data-label': W.columns.kept }),
-      h('td', { class: 'row-actions' }, h('div', { class: 'actions' }, restore, download, keep, remove)));
+      h('td', { class: 'kept', 'data-label': W.columns.kept }, h('label', { class: 'choice' }, keep)),
+      h('td', { class: 'row-actions' }, h('div', { class: 'actions' }, restore, download, remove)));
     if (!opened) return [row];
     const form = opened === 'restore' ? restoreForm(b) : deleteForm(b);
     const under = h('tr', { class: 'detail-row', 'data-key': `${key}/open` }, h('td', { colspan: '6' }, form));

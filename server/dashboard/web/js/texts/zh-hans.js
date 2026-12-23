@@ -631,8 +631,6 @@ export default {
     },
     by: { dashboard: '控制面板', updater: '更新程序' },
     current: '此世界',
-    keep: '保留',
-    unkeep: '取消保留',
     delete: '删除',
     confirmDelete: (date, size) => `删除 ${date} 的备份（${size}）？删除后无法恢复。`,
     deleteRollback: '撤销上次整合包更新需要使用此备份。没有它，该更新将无法再撤销。',
