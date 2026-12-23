@@ -4103,7 +4103,7 @@
       ],
       "license": "LGPL-3.0-only",
       "page": "https://modrinth.com/mod/mns-moogs-nether-structures",
-      "notes": "Nether structures (world generation, server only). Its mega fortress is off (settings.json): it ran into YUNG's fortresses and other structures. 3.2.2 only adds Minecraft 26.4, so 3.2.1 stays."
+      "notes": "Nether structures (world generation, server only). Its mega fortress is off (settings.json): it ran into YUNG's fortresses and other structures."
     },
     {
       "name": "MES - Moog's End Structures",
