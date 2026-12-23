@@ -14,6 +14,11 @@ updated mod versions.
   restarted it every 20 seconds without end, with a crash report each time. `<service>-update` and the dashboard's
   **Start** and **Restart** clear the count first. An installed server gets the limit when the release's installer
   runs again (`docs/server.md`, "Running the installer again").
+- A scheduled world backup that fails with an unexpected error counts as failed: **Needs attention** shows it and
+  the next try waits a quarter of an hour. Before, the dashboard started it again every minute, pausing the game's
+  saving each time, and showed nothing. A world file dated before 1970 no longer causes such an error.
+- A tracking run on **Health** that ends in an unexpected error shows as failed and can be started again. Before, it
+  stayed in progress until the dashboard restarted.
 
 ## [1.6.3] - 2026-12-21
 

@@ -283,11 +283,16 @@ public final class Dashboard {
         timers.schedule(safely(this::sample), 2, TimeUnit.SECONDS);
     }
 
-    private Runnable safely(Runnable r) {
+    /**
+     * A timed task that never ends its own schedule: the timer drops a task for good once a run of it throws, and an
+     * Error (a class missing after a half-replaced jar, memory used up for a moment) would do that as a
+     * RuntimeException would.
+     */
+    private static Runnable safely(Runnable r) {
         return () -> {
             try {
                 r.run();
-            } catch (RuntimeException e) {
+            } catch (Throwable e) {
                 System.err.println("dashboard: " + e);
             }
         };

@@ -1323,6 +1323,25 @@ public final class Tests {
             yes(backups.lastError() != null, "the failure is remembered");
         }
         same(List.of("save-off", "save-on", "save-on", "save-on"), commands);
+
+        // An error nobody foresaw is remembered like any other: unrecorded, the schedule tried again every minute.
+        try {
+            backups.make(c -> {
+                throw new IllegalStateException("not foreseen");
+            }, true);
+            throw new AssertionError("a backup went ahead after an unexpected error");
+        } catch (IOException expected) {
+            yes(backups.lastError() != null && backups.lastError().getMessage().contains("not foreseen"),
+                "the unexpected failure is remembered: " + backups.lastError());
+        }
+        yes(backups.claim(), "the claim is free after an unexpected error");
+        backups.release();
+
+        // A world file dated before 1970 (a clock that was wrong) is backed up like any other.
+        Files.setLastModifiedTime(world.resolve("level.dat"), java.nio.file.attribute.FileTime.fromMillis(-86_400_000L));
+        Backups.Backup old = backups.make(c -> c.startsWith("save-all") ? "Saved the game" : "", true);
+        yes(tarNames(old.path()).contains("world/level.dat"), "the old file is in the backup");
+        same(null, backups.lastError());
     }
 
     /** Where files have permissions: one only its owner can read. */

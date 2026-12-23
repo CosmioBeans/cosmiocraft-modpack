@@ -271,6 +271,11 @@ public final class Backups {
         } catch (IOException e) {
             lastError = Problem.of(e);
             throw lastError;
+        } catch (RuntimeException e) {
+            // An error nobody foresaw is the backup's error like any other. Left unrecorded, it made the schedule take
+            // the backup for never tried and start it again every minute, without a word on the page.
+            lastError = Problem.of(new IOException("unexpected error: " + e, e));
+            throw lastError;
         } finally {
             busy.set(false);
         }
@@ -540,6 +545,8 @@ public final class Backups {
         }
 
         private void header(String name, char type, long size, long modified) throws IOException {
+            // The header's size field holds eleven octal digits.
+            if (size >= 1L << 33) throw new IOException(name + " is 8 GiB or larger: too large for the backup's archive.");
             byte[] h = new byte[512];
             byte[] n = name.getBytes(StandardCharsets.UTF_8);
             System.arraycopy(n, 0, h, 0, Math.min(n.length, 100));
@@ -547,7 +554,8 @@ public final class Backups {
             octal(h, 108, 8, 0);
             octal(h, 116, 8, 0);
             octal(h, 124, 12, size);
-            octal(h, 136, 12, Instant.ofEpochMilli(modified).getEpochSecond());
+            // A date before 1970 (a file from a machine whose clock was wrong) has no place in the header: 1970 it is.
+            octal(h, 136, 12, Math.max(0, Instant.ofEpochMilli(modified).getEpochSecond()));
             java.util.Arrays.fill(h, 148, 156, (byte) ' ');
             h[156] = (byte) type;
             System.arraycopy("ustar\0".getBytes(StandardCharsets.US_ASCII), 0, h, 257, 6);

@@ -72,6 +72,9 @@ public final class Tracking {
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
                 finish(List.of(), List.of(), new Problem("interrupted", "Interrupted."));
+            } catch (RuntimeException e) {
+                // Left "running", the run could never be started again.
+                finish(List.of(), List.of(), Problem.of(new IOException("unexpected error: " + e, e)));
             }
             if (after != null) after.run();
         });
