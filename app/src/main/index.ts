@@ -24,7 +24,7 @@ import { createHttp } from '../core/http.ts';
 import { withRevalidation } from '../core/http-cache.ts';
 import { createInstallEnv } from '../core/install/installer.ts';
 import { createFileLog } from '../core/log.ts';
-import { RELEASE_LIST_URL } from '../core/pack/releases.ts';
+import { isReleaseListPage } from '../core/pack/releases.ts';
 import { createPackSource } from '../core/pack/source.ts';
 import { createPerfSystem } from '../core/perf/sampler.ts';
 import { createService } from '../core/service.ts';
@@ -76,7 +76,7 @@ async function start(): Promise<void> {
     }),
     {
       folder: join(app.getPath('userData'), 'cache', 'http'),
-      keeps: (url) => url === RELEASE_LIST_URL,
+      keeps: isReleaseListPage,
       log,
     },
   );

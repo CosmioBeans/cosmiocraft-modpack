@@ -21,7 +21,8 @@ import {
   findNewestPackRelease,
   PACK_TAG,
   parseReleaseNotes,
-  RELEASE_LIST_URL,
+  readReleaseList,
+  ReleaseListError,
   releasePage,
 } from './releases.ts';
 import { PACK_NAME, REPOSITORY } from '../../shared/app.ts';
@@ -180,18 +181,16 @@ export function createPackSource({
   }
 
   async function findLatest(): Promise<PackReleaseRef> {
-    const text = await http.getText(RELEASE_LIST_URL, {
-      accept: 'application/vnd.github+json',
-      maxBytes: 8 * 1024 * 1024,
-    });
-    let list: unknown;
+    let list: unknown[];
     try {
-      list = JSON.parse(text);
+      list = await readReleaseList(http, (entries) => findNewestPackRelease(entries) !== null, {
+        maxBytes: 8 * 1024 * 1024,
+      });
     } catch (error) {
-      throw new PackDataError('bad-data', "GitHub's release list isn't JSON", { cause: error });
+      if (error instanceof ReleaseListError)
+        throw new PackDataError('bad-data', error.message, { cause: error.cause ?? error });
+      throw error;
     }
-    if (!Array.isArray(list))
-      throw new PackDataError('bad-data', "GitHub's release list is not a list");
     const newest = findNewestPackRelease(list);
     if (newest === null) throw new PackDataError('no-release', 'GitHub has no pack release yet');
     return await resolveRelease(newest.version, newest.page, newest.notes);

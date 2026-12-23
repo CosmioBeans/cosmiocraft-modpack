@@ -12,10 +12,11 @@ import { promisify } from 'node:util';
 import { HttpError, type Http } from '../http.ts';
 import { fileMatches } from '../install/hash.ts';
 import type { Log } from '../log.ts';
-import { RELEASE_LIST_URL } from '../pack/releases.ts';
+import { readReleaseList } from '../pack/releases.ts';
 import {
   CHECKSUMS_FILE,
   findNewestAppRelease,
+  hasAppRelease,
   parseChecksums,
   updateFileName,
   type AppRelease,
@@ -117,9 +118,7 @@ export function createAppUpdater(options: AppUpdaterOptions): AppUpdater {
   }
 
   async function look(at: AppInstall): Promise<void> {
-    const list: unknown = JSON.parse(
-      await http.getText(RELEASE_LIST_URL, { accept: 'application/vnd.github+json' }),
-    );
+    const list = await readReleaseList(http, (entries) => hasAppRelease(entries, current));
     const release = findNewestAppRelease(list, current);
     if (release === null) {
       await clearDownloads(folder, null);

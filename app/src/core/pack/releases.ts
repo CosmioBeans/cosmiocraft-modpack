@@ -1,5 +1,6 @@
-// Pack releases on GitHub. App releases ("app-v...") live in the same repository, so the release list is read
-// rather than GitHub's "latest".
+// Pack releases on GitHub. App releases ("app-v...") and the mods' releases ("<mod id>-...") live in the same
+// repository, so the release list is read rather than GitHub's "latest", and read on past its first page when
+// that page lacks the release looked for.
 import { isObject, stringOrNull } from '../files.ts';
 import type { Http } from '../http.ts';
 import { compareVersions } from '../versions.ts';
@@ -9,7 +10,62 @@ import type { Release, ReleaseChange } from '../../shared/types.ts';
 /** Pack tags are "v1.2.3" or "v1.2.3-beta.1"; the version is the part after the "v". */
 export const PACK_TAG = /^v(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)$/;
 
-export const RELEASE_LIST_URL = `https://api.github.com/repos/${REPOSITORY}/releases?per_page=50`;
+/** Releases on one page of GitHub's list. */
+const PER_PAGE = 50;
+
+/** The first page of GitHub's release list, newest first. */
+export const RELEASE_LIST_URL = `https://api.github.com/repos/${REPOSITORY}/releases?per_page=${PER_PAGE}`;
+
+/** Pages read at most: the newest 300 releases of all three kinds. */
+export const RELEASE_PAGES = 6;
+
+/** The address of a page of GitHub's release list; page 1 is RELEASE_LIST_URL. */
+export function releaseListPage(page: number): string {
+  return page <= 1 ? RELEASE_LIST_URL : `${RELEASE_LIST_URL}&page=${page}`;
+}
+
+/** Whether an address is a page of GitHub's release list. */
+export function isReleaseListPage(url: string): boolean {
+  return url === RELEASE_LIST_URL || url.startsWith(`${RELEASE_LIST_URL}&page=`);
+}
+
+/** GitHub answered the release list with something that isn't a list of releases. */
+export class ReleaseListError extends Error {
+  constructor(message: string, options?: ErrorOptions) {
+    super(message, options);
+    this.name = 'ReleaseListError';
+  }
+}
+
+/**
+ * GitHub's release list, newest first: pages are read until `found` accepts the entries read so far, the list ends
+ * or RELEASE_PAGES pages are read. Pack, app and mod releases share the list, so the release looked for can be
+ * past the first page. Throws HttpError when GitHub can't be reached and ReleaseListError for an answer that isn't
+ * a list.
+ */
+export async function readReleaseList(
+  http: Http,
+  found: (entries: readonly unknown[]) => boolean,
+  options: { maxBytes?: number } = {},
+): Promise<unknown[]> {
+  const entries: unknown[] = [];
+  for (let page = 1; page <= RELEASE_PAGES; page++) {
+    const text = await http.getText(releaseListPage(page), {
+      accept: 'application/vnd.github+json',
+      ...(options.maxBytes === undefined ? {} : { maxBytes: options.maxBytes }),
+    });
+    let list: unknown;
+    try {
+      list = JSON.parse(text);
+    } catch (error) {
+      throw new ReleaseListError("GitHub's release list isn't JSON", { cause: error });
+    }
+    if (!Array.isArray(list)) throw new ReleaseListError("GitHub's release list is not a list");
+    entries.push(...(list as unknown[]));
+    if (list.length < PER_PAGE || found(entries)) break;
+  }
+  return entries;
+}
 
 /** The newest published pack release in GitHub's release list. Drafts and pre-releases are skipped. */
 export function pickLatestPackRelease(list: unknown): Release | null {
@@ -61,11 +117,15 @@ export function findPackReleaseBefore(list: unknown, version: string): string | 
 
 /** The pack release before `version`, from GitHub's list. Throws HttpError when GitHub can't be reached. */
 export async function fetchPackReleaseBefore(http: Http, version: string): Promise<string | null> {
-  const text = await http.getText(RELEASE_LIST_URL, { accept: 'application/vnd.github+json' });
   try {
-    return findPackReleaseBefore(JSON.parse(text), version);
-  } catch {
-    return null;
+    const list = await readReleaseList(
+      http,
+      (entries) => findPackReleaseBefore(entries, version) !== null,
+    );
+    return findPackReleaseBefore(list, version);
+  } catch (error) {
+    if (error instanceof ReleaseListError) return null;
+    throw error;
   }
 }
 

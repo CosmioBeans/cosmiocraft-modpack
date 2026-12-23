@@ -50,6 +50,16 @@ export function quietPerf(overrides: Partial<PerfSystem> = {}): PerfSystem {
 }
 
 /** A stand-in for the web: only the given requests work; anything else fails the test. */
+/**
+ * One page of GitHub's release list, as text: 50 entries a page, as the app asks for them. The address is the
+ * first page's or one with "&page=N". Something that isn't a list is answered as it is.
+ */
+export function releaseListAnswer(list: unknown, url: string): string {
+  if (!Array.isArray(list)) return JSON.stringify(list);
+  const page = Number(/&page=(\d+)$/.exec(url)?.[1] ?? 1);
+  return JSON.stringify(list.slice((page - 1) * 50, page * 50));
+}
+
 export function fakeHttp(parts: Partial<Http>): Http {
   const missing = (name: string) => () =>
     Promise.reject(new Error(`The test didn't expect ${name}`));

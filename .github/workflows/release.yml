@@ -51,7 +51,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           version="${GITHUB_REF_NAME#v}"
-          app_tag="$(gh release list --repo "$GITHUB_REPOSITORY" --limit 100 --exclude-drafts --json tagName \
+          app_tag="$(gh release list --repo "$GITHUB_REPOSITORY" --limit 1000 --exclude-drafts --json tagName \
             --jq '[.[].tagName | select(test("^app-v[0-9]+[.][0-9]+[.][0-9]+$"))][0] // ""')"
           if [ -z "$app_tag" ]; then
             echo "::error::No app release (app-v*) to link to."

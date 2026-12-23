@@ -3,9 +3,10 @@ import { createHash } from 'node:crypto';
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
-import { fakeHttp, tempFolder } from './helpers.ts';
+import { fakeHttp, releaseListAnswer, tempFolder } from './helpers.ts';
 import {
   findNewestAppRelease,
+  hasAppRelease,
   parseChecksums,
   updateFileName,
 } from '../src/core/app-update/release.ts';
@@ -17,7 +18,7 @@ import {
   type UpdateProcesses,
 } from '../src/core/app-update/updater.ts';
 import { HttpError, type Http } from '../src/core/http.ts';
-import { RELEASE_LIST_URL } from '../src/core/pack/releases.ts';
+import { isReleaseListPage, RELEASE_LIST_URL } from '../src/core/pack/releases.ts';
 import { appUpdateHandlers } from '../src/core/service/app-update.ts';
 import { createTasks } from '../src/core/tasks.ts';
 import type { AppUpdateState } from '../src/shared/update.ts';
@@ -63,6 +64,13 @@ describe('app releases', () => {
     expect(findNewestAppRelease(list, '0.2.0')?.version).toBe('0.2.1');
     expect(findNewestAppRelease(list, '0.2.1')).toBeNull();
     expect(findNewestAppRelease('not a list', '0.2.0')).toBeNull();
+    // The list is read on until it holds an app release this copy takes, newer or not.
+    expect(hasAppRelease(list, '0.2.1')).toBe(true);
+    expect(hasAppRelease([list[0], release('0.3.0', { draft: true })], '0.2.0')).toBe(false);
+    expect(hasAppRelease([release('1.1.0-beta.1', { prerelease: true })], '1.0.0')).toBe(false);
+    expect(hasAppRelease([release('1.1.0-beta.1', { prerelease: true })], '1.0.0-beta.2')).toBe(
+      true,
+    );
   });
 
   it('takes pre-releases before 1.0, and after it only on a pre-release copy', () => {
@@ -122,7 +130,7 @@ async function updater(setup: Setup) {
         : 'CosmioCraft-Setup.exe';
   const sums = setup.sums ?? `${sha256(content)}  ${name}\n`;
   const getText = vi.fn<Http['getText']>((url) => {
-    if (url === RELEASE_LIST_URL) return Promise.resolve(JSON.stringify(list));
+    if (isReleaseListPage(url)) return Promise.resolve(releaseListAnswer(list, url));
     if (url.endsWith('/SHA256SUMS')) return Promise.resolve(sums);
     return Promise.reject(new Error(`unexpected ${url}`));
   });
@@ -321,6 +329,21 @@ describe('the app updating itself', () => {
       warn: vi.fn(),
     });
     expect(await handlers['app-update:check']()).toEqual({ state: 'current' });
+  });
+
+  it('finds its update behind a first page of pack and mod releases', async () => {
+    const others = Array.from({ length: 60 }, (_, i) => ({
+      tag_name: i % 2 === 0 ? `v1.0.${i}` : `cosmiocraft-0.3.${i}`,
+      draft: false,
+      prerelease: i % 2 === 1,
+      assets: [],
+    }));
+    const { app, getText } = await updater({
+      install: { kind: 'windows' },
+      list: [...others, release('0.2.1'), release('0.2.0')],
+    });
+    expect(await app.check()).toEqual({ state: 'ready', version: '0.2.1' });
+    expect(getText.mock.calls.filter(([url]) => isReleaseListPage(url))).toHaveLength(2);
   });
 
   it('never runs two looks at once', async () => {

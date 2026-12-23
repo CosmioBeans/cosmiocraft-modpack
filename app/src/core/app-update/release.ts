@@ -44,13 +44,10 @@ export function updateFileName(platform: Platform, arch: string): string | null 
  */
 export function findNewestAppRelease(list: unknown, current: string): AppRelease | null {
   if (!Array.isArray(list)) return null;
-  const onPreRelease = current.includes('-');
   let best: AppRelease | null = null;
   for (const entry of list) {
-    if (!isObject(entry) || entry.draft === true) continue;
-    const version = APP_TAG.exec(stringOrNull(entry.tag_name) ?? '')?.[1];
-    if (version === undefined || !isNewer(version, current)) continue;
-    if (entry.prerelease === true && !onPreRelease && parseVersion(version)?.[0] !== 0) continue;
+    const version = appVersionFor(entry, current);
+    if (version === null || !isObject(entry) || !isNewer(version, current)) continue;
     if (best !== null && !isNewer(version, best.version)) continue;
     best = {
       version,
@@ -61,6 +58,24 @@ export function findNewestAppRelease(list: unknown, current: string): AppRelease
     };
   }
   return best;
+}
+
+/**
+ * Whether the list holds an app release this copy takes updates from, newer or not. GitHub lists releases newest
+ * first and the pack's and the mods' releases share the list, so the list is read on until this is true.
+ */
+export function hasAppRelease(list: readonly unknown[], current: string): boolean {
+  return list.some((entry) => appVersionFor(entry, current) !== null);
+}
+
+/** The version of an entry of GitHub's list when it is an app release this copy takes updates from, or null. */
+function appVersionFor(entry: unknown, current: string): string | null {
+  if (!isObject(entry) || entry.draft === true) return null;
+  const version = APP_TAG.exec(stringOrNull(entry.tag_name) ?? '')?.[1];
+  if (version === undefined) return null;
+  const onPreRelease = current.includes('-');
+  if (entry.prerelease === true && !onPreRelease && parseVersion(version)?.[0] !== 0) return null;
+  return version;
 }
 
 function releaseFiles(assets: unknown): AppReleaseFile[] {

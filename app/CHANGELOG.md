@@ -3,6 +3,12 @@
 Versions of the CosmioCraft app (tags `app-vX.Y.Z`). The pack's own versions are in
 [the main changelog](../CHANGELOG.md). A version's section gets its date when it is released.
 
+## [Unreleased]
+
+- The newest pack release and the app's own update are found beyond the newest 50 releases on GitHub. The pack, the
+  app and the pack's mods share one list of releases, and the app read only its first page: after 50 releases of
+  the other kinds, an install or update found no pack release, or the app showed itself as up to date.
+
 ## [0.7.10] - 2026-12-21
 
 - The green square moves from the last choice to the new one again. Since 0.7.7 it jumped there at once.

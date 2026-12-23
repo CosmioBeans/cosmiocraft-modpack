@@ -4,14 +4,14 @@ import { dirname, join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { HttpError, type Http } from '../src/core/http.ts';
 import type { Log } from '../src/core/log.ts';
-import { RELEASE_LIST_URL } from '../src/core/pack/releases.ts';
+import { isReleaseListPage } from '../src/core/pack/releases.ts';
 import {
   createPackSource,
   parseSha256Sums,
   toRelease,
   type PackSource,
 } from '../src/core/pack/source.ts';
-import { fakeHttp, tempFolder } from './helpers.ts';
+import { fakeHttp, releaseListAnswer, tempFolder } from './helpers.ts';
 import { packTexts, releaseJson, releaseZip } from './pack-fixtures.ts';
 
 const APP = '0.2.0';
@@ -40,7 +40,7 @@ function fakeGitHub(
   ];
   const http = fakeHttp({
     getText: (url) => {
-      if (url === RELEASE_LIST_URL) return Promise.resolve(JSON.stringify(list));
+      if (isReleaseListPage(url)) return Promise.resolve(releaseListAnswer(list, url));
       const sums = /\/v([^/]+)\/SHA256SUMS$/.exec(url);
       const version = sums?.[1];
       if (version !== undefined && version in zips) {
@@ -136,6 +136,17 @@ describe('the pack source', () => {
       `${DOWNLOADS}/v1.0.2/CosmioCraft-1.0.2.zip`,
     );
     await expect(source.findVersion('../1.0.2')).rejects.toThrow(RangeError);
+  });
+
+  it('finds the newest pack release behind a first page of app and mod releases', async () => {
+    const others = Array.from({ length: 60 }, (_, i) =>
+      release(i % 2 === 0 ? `app-v0.9.${i}` : `cosmiocraft-0.3.${i}`, { prerelease: true }),
+    );
+    const { http } = fakeGitHub(
+      { '1.0.2': zipFor('1.0.2') },
+      { list: [...others, release('v1.0.2'), release('v1.0.1')] },
+    );
+    expect((await (await sourceWith(http)).findLatest()).version).toBe('1.0.2');
   });
 
   it('says when GitHub has no pack release, or a release has no checksum for its zip', async () => {
