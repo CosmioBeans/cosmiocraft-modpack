@@ -514,7 +514,7 @@ export const es: Texts = {
     steps: { launcher: 'Launcher', server: 'Servidor', install: 'Instalación' },
     stepsLabel: 'Pasos de la configuración',
     settingsSetAside: (file: string) =>
-      `No se pudo leer el archivo de configuración de la aplicación; se conservó como ${file}. La configuración inicial empieza de nuevo; una instalación existente aparece abajo.`,
+      `No se pudo leer el archivo de configuración de la aplicación; se conservó como ${file}. La configuración inicial empieza de nuevo.`,
     looking: 'Buscando launchers',
     launcherTitle: 'Launcher de Minecraft',
     launcherLead:
