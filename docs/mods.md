@@ -79,7 +79,7 @@ Content mods and the libraries they need: the server refuses a player whose game
 | [Just Enough Items (JEI)](https://modrinth.com/mod/jei) | 19.64.0.455 | 2.4 MB | MIT |
 | [Kambrik](https://modrinth.com/mod/kambrik) | 8.0.0-beta.2 | 436 KB | MPL-2.0 |
 | [Kotlin for Forge](https://modrinth.com/mod/kotlin-for-forge) | 5.13.0 | 7.4 MB | LGPL-2.1-only |
-| [KotlinLangForge](https://modrinth.com/mod/kotlin-lang-forge) | 2.21.0-k2.5.0-3.0+neoforge | 8.5 MB | GPL-3.0-only |
+| [KotlinLangForge](https://modrinth.com/mod/kotlin-lang-forge) | 2.21.1-k2.5.0-3.0+neoforge | 8.5 MB | GPL-3.0-only |
 | [L_Ender's Cataclysm](https://modrinth.com/mod/l_enders-cataclysm) | 3.33 | 73.4 MB | CC-BY-NC-ND-4.0 |
 | [\[Let's Do\] Vinery](https://modrinth.com/mod/lets-do-vinery) | 1.5.6 | 2.6 MB | Custom |
 | [Lionfish-API](https://modrinth.com/mod/lionfish-api) | 3.1 | 92 KB | LGPL-3.0-only |
@@ -90,7 +90,7 @@ Content mods and the libraries they need: the server refuses a player whose game
 | [Macaw's Roofs](https://modrinth.com/mod/macaws-roofs) | 2.3.2 | 1.8 MB | All Rights Reserved |
 | [Macaw's Windows](https://modrinth.com/mod/macaws-windows) | 2.4.2 | 1.3 MB | All Rights Reserved |
 | [MezzConfig](https://modrinth.com/mod/mezzconfig) | 0.7.1 | 347 KB | MIT |
-| [ModernFix](https://modrinth.com/mod/modernfix) | 5.28.0+mc1.21.1 | 643 KB | LGPL-3.0-only |
+| [ModernFix](https://modrinth.com/mod/modernfix) | 5.29.0+mc1.21.1 | 633 KB | LGPL-3.0-only |
 | [Moonlight Lib](https://modrinth.com/mod/moonlight) | 1.21.1-3.9.6 | 2.4 MB | LGPL with additional dependency clause |
 | [More Armor Trims](https://modrinth.com/mod/more-armor-trims) | 1.5.4.1-1.21.1 | 168 KB | GPL-3.0-or-later |
 | [Mowzie's Mobs](https://modrinth.com/mod/mowzies-mobs) | 1.8.2 | 36.0 MB | Mowzies Mobs License |

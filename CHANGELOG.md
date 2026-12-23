@@ -14,6 +14,9 @@ updated mod versions.
   unlocks every recipe at login, so they did nothing, and they are no longer loaded (CosmioCraft mod 0.2.9). Recipes
   stay unlocked.
 - The common works board has its title in the game's language. Before, every game showed it in English.
+- Updated: ModernFix 5.29.0 and KotlinLangForge 2.21.1. Nothing changes in play. ModernFix's settings file,
+  `config/modernfix-mixins.properties`, now lists every option with its description and default; the game
+  rewrites it at the first start and keeps the settings that were changed.
 
 ### For servers
 
