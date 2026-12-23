@@ -18,16 +18,24 @@ RELEASE_DIR=$(dirname "$SCRIPT_DIR")
 if [ "$(id -u)" = 0 ]; then
   up=(); p=$RELEASE_DIR
   while [ "$p" != / ]; do p=$(dirname "$p"); up+=("$p"); done
-  # What stops it: a file or folder that belongs to another account or that every account can change (except a
-  # folder with the sticky bit, such as /tmp, where each account changes only its own entries), a link inside the
-  # release, or a find that fails.
-  bad=$( { find "${up[@]}" -prune \( ! -user root ! -user "${SUDO_USER:-root}" -o -perm -0002 ! -perm -1000 \) -print &&
-           find "$RELEASE_DIR" \( -type l -o ! -user root ! -user "${SUDO_USER:-root}" -o -perm -0002 ! -perm -1000 \) -print
+  # What stops it: a file or folder that belongs to another account, or that every account or a group can change
+  # (except a folder with the sticky bit, such as /tmp, where each account changes only its own entries), a link
+  # inside the release, or a find that fails. Two groups may have the right to write: root's, and the own group of
+  # the account that became root, which is the group named after it (on Debian, Ubuntu and Fedora an account's
+  # files are writable by that group). A group accounts share, such as "users" or macOS's "staff", is not its own.
+  own=0
+  if [ -n "${SUDO_USER:-}" ] && [ "$(id -gn "$SUDO_USER" 2> /dev/null)" = "$SUDO_USER" ]; then
+    own=$(id -g "$SUDO_USER" 2> /dev/null) || own=0
+  fi
+  open=( -perm -0002 ! -perm -1000 -o -perm -0020 ! -perm -1000 ! -group 0 ! -group "$own" )
+  bad=$( { find "${up[@]}" -prune \( ! -user root ! -user "${SUDO_USER:-root}" -o "${open[@]}" \) -print &&
+           find "$RELEASE_DIR" \( -type l -o ! -user root ! -user "${SUDO_USER:-root}" -o "${open[@]}" \) -print
          } 2> /dev/null ) || bad=$RELEASE_DIR
   bad=${bad%%$'\n'*}
   if [ -n "$bad" ]; then
     printf '\nSTOPPED: as root, the uninstaller runs only from a release that no other account can change, and\n' >&2
-    printf '   %s is not one: it belongs to another account, every account can write to it, or it is a link.\n' "$bad" >&2
+    printf '   %s is not one: it belongs to another account, every account or another group can write\n' "$bad" >&2
+    printf '   to it, or it is a link.\n' >&2
     printf '   For a system service, run /usr/local/sbin/<service>-uninstall. For one installed before that command,\n' >&2
     printf '   unzip its release as root and run: bash <that folder>/server/uninstall.sh <server folder>\n' >&2
     exit 1

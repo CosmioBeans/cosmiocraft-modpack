@@ -44,6 +44,9 @@ updated mod versions.
   shows the detail as before.
 - The dashboard asks systemd for the service's state at most every two seconds and adds up each update backup's size
   at most once a minute. Before, each refresh of a page did both.
+- As root, the installer and the uninstaller also refuse a release that a group can write to, unless the group is
+  root's or the one named after the account that runs `sudo`. Before, they refused files of another account and files
+  every account can write, and accepted a release that a shared group such as `users` could change.
 - The update files Veinminer downloaded into `config/Veinminer/update/` under an earlier pack are removed when the
   server or the game starts (CosmioCraft mod 0.2.9). Nothing used them.
 

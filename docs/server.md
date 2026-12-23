@@ -27,7 +27,9 @@ bash CosmioCraft/server/install.sh
 ```
 
 To install as root, unpack the archive as root (or as the account that runs `sudo`): as root, the installer refuses
-a release in a folder that another account owns or every account can write to.
+a release in a folder that another account owns, or that every account or a group can write to. Root's group may
+have that right, and so may the group named after the account that runs `sudo`; a group that accounts share, such
+as `users`, may not (`chmod -R g-w` on the unpacked release takes the right away).
 
 The installer asks for:
 
