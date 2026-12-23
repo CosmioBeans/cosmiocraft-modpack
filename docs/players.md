@@ -119,7 +119,9 @@ Bin or Trash. **Clean reinstall**, for an install that **Check and repair** can'
 
 **Game sessions** lists the last 10 sessions with their frame rate, freezes, memory and server tick; while the game
 runs, **Now** shows the last two minutes. Both need the pack's CosmioCraft mod in the game. **Save newest session**
-saves the last session's figures to the Desktop or Downloads.
+saves the last session's figures to the Desktop or Downloads. Over the list, a small table gives the median start
+time and the median server-join time of each pack version's sessions, with how many each is of, for the version
+played last and the one before it.
 
 **Performance check** has two kinds:
 
@@ -137,7 +139,9 @@ check to the Desktop or Downloads.
 
 After the game stops, Help shows how the last session ended and, for a crash, the cause it finds in the crash report
 and the game's log, such as memory, mismatched mods, the wrong Java or the graphics driver. For known crashes it
-offers a fix (for example **Move to a backup folder** or **Turn shaders off**) with an **Undo**.
+offers a fix (for example **Move to a backup folder** or **Turn shaders off**) with an **Undo**. Under it are the last
+start's time and, per pack version, the median start and server-join times of the recent sessions: one start says
+little, since the starts of one version spread as widely as two versions differ.
 
 Its tools:
 

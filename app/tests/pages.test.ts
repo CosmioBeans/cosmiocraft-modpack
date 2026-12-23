@@ -166,7 +166,10 @@ describe('the Help page', () => {
       where: 'CosmioCraft',
       since: Date.parse('2026-12-10T14:04:28+01:00'),
     });
-    expect(help.startTime).toEqual({ last: { seconds: 61.234, version: '1.2.1' }, previous: null });
+    expect(help.startTime).toMatchObject({
+      last: { seconds: 61.234, version: '1.2.1' },
+      previous: null,
+    });
   });
 
   it('has no last game when the pack is not installed', async () => {

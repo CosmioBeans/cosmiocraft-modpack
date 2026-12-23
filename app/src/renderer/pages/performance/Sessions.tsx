@@ -12,7 +12,7 @@ import type { Texts } from '../../texts/en.ts';
 import { placeText } from '../../texts/place.ts';
 import { whenText } from '../../texts/time.ts';
 import { useRequest } from '../../useRequest.ts';
-import type { GameSession, SessionWorld } from '../../../shared/types.ts';
+import type { GameSession, RunMedian, SessionWorld, VersionTimes } from '../../../shared/types.ts';
 
 /** The sessions are read again this often: a running session's figures change, and a new one may start. */
 const READ_EVERY_MS = 10_000;
@@ -67,13 +67,21 @@ export function SessionsView() {
     <>
       <LiveView />
       <div className={styles.sessions}>
-        <SessionList sessions={state.sessions} now={now} />
+        <SessionList sessions={state.sessions} versions={state.versions} now={now} />
       </div>
     </>
   );
 }
 
-function SessionList({ sessions, now }: { sessions: GameSession[]; now: number }) {
+function SessionList({
+  sessions,
+  versions,
+  now,
+}: {
+  sessions: GameSession[];
+  versions: VersionTimes[];
+  now: number;
+}) {
   const t = useTexts();
   const s = t.performance.sessions;
   const newest = sessions[0];
@@ -98,6 +106,7 @@ function SessionList({ sessions, now }: { sessions: GameSession[]; now: number }
         <p className="panel-empty">{s.empty}</p>
       ) : (
         <>
+          <VersionTimesTable versions={versions} />
           <p className="panel-note">{s.note}</p>
           <table className={styles.sessionTable}>
             <thead>
@@ -121,6 +130,55 @@ function SessionList({ sessions, now }: { sessions: GameSession[]; now: number }
         </>
       )}
     </Panel>
+  );
+}
+
+/**
+ * What two pack versions are compared by: the medians of the kept sessions' starts and server joins, each with
+ * how many sessions it is of, in columns.
+ */
+function VersionTimesTable({ versions }: { versions: VersionTimes[] }) {
+  const t = useTexts();
+  const s = t.performance.sessions;
+  if (versions.length === 0) return null;
+  const format = new Intl.NumberFormat(t.locale, {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  });
+  const cells = (time: RunMedian | null, count: (n: number) => string) =>
+    time === null ? (
+      <td className={styles.sessionNone} colSpan={2}>
+        -
+      </td>
+    ) : (
+      <>
+        <td className={styles.sessionFigure}>{s.seconds(format.format(time.seconds))}</td>
+        <td className={styles.timesCount}>{count(time.count)}</td>
+      </>
+    );
+  return (
+    <table className={styles.versionTimes}>
+      <thead>
+        <tr>
+          <th scope="col">{s.times.version}</th>
+          <th scope="col" colSpan={2}>
+            {s.times.start}
+          </th>
+          <th scope="col" colSpan={2}>
+            {s.times.join}
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {versions.map((times) => (
+          <tr key={times.version}>
+            <th scope="row">{times.version}</th>
+            {cells(times.starts, s.times.starts)}
+            {cells(times.joins, s.times.joins)}
+          </tr>
+        ))}
+      </tbody>
+    </table>
   );
 }
 

@@ -49,6 +49,7 @@ import type {
   Outcome,
   SavedReport,
   StartTimeView,
+  VersionTimes,
 } from '../../../shared/types.ts';
 
 type Crash = Extract<LastGame, { state: 'crashed' }>;
@@ -241,7 +242,11 @@ function CrashView({
   );
 }
 
-/** How long the last start took, from the game's logs, beside the previous pack version's. */
+/**
+ * How long the last start took, then a line per pack version with the medians of its recent starts and server
+ * joins. Without session files there are no medians, and the one start the logs have of the version before stands
+ * beside the last.
+ */
 function StartTimeLine({ view }: { view: StartTimeView | null }) {
   const t = useTexts();
   const s = t.help.startTime;
@@ -250,19 +255,31 @@ function StartTimeLine({ view }: { view: StartTimeView | null }) {
     minimumFractionDigits: 1,
     maximumFractionDigits: 1,
   });
-  const parts: string[] = [];
+  let last = s.none;
   if (view.last !== null) {
     const seconds = format.format(view.last.seconds);
-    parts.push(
-      view.last.version === null ? s.lastNoVersion(seconds) : s.last(seconds, view.last.version),
+    last =
+      view.last.version === null ? s.lastNoVersion(seconds) : s.last(seconds, view.last.version);
+  }
+  const versionLine = ({ version, starts, joins }: VersionTimes) =>
+    s.version(
+      version,
+      starts === null ? null : s.versionStart(format.format(starts.seconds), starts.count),
+      joins === null ? null : s.versionJoin(format.format(joins.seconds), joins.count),
     );
-  } else {
-    parts.push(s.none);
-  }
-  if (view.previous !== null) {
-    parts.push(s.previous(format.format(view.previous.seconds), view.previous.version));
-  }
-  return <p className={styles.startTime}>{parts.join(' ')}</p>;
+  const lines =
+    view.versions.length > 0
+      ? [last, ...view.versions.map(versionLine)]
+      : view.previous === null
+        ? [last]
+        : [`${last} ${s.previous(format.format(view.previous.seconds), view.previous.version)}`];
+  return (
+    <div className={styles.startTime}>
+      {lines.map((line) => (
+        <p key={line}>{line}</p>
+      ))}
+    </div>
+  );
 }
 
 /** A crash rule's words in the shown language, else in English. */

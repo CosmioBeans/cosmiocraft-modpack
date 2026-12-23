@@ -877,6 +877,17 @@ export const en = {
       last: (seconds: string, version: string) => `Last start: ${seconds} s (version ${version}).`,
       lastNoVersion: (seconds: string) => `Last start: ${seconds} s.`,
       previous: (seconds: string, version: string) => `Version ${version}: ${seconds} s.`,
+      /**
+       * A pack version's recent starts and server joins: `start` and `join` are the two texts under this one, or
+       * null for a time no session has.
+       */
+      version: (version: string, start: string | null, join: string | null) =>
+        `Version ${version}: ${[start, join].filter((part) => part !== null).join(', ')}.`,
+      /** The median of a version's starts, and how many starts it is of. */
+      versionStart: (seconds: string, count: number) =>
+        `start ${seconds} s (${plural(count, '1 start', `median of ${count} starts`)})`,
+      versionJoin: (seconds: string, count: number) =>
+        `server join ${seconds} s (${plural(count, '1 join', `median of ${count} joins`)})`,
       none: 'Start time: not in the game logs.',
     },
     repair: {
@@ -1305,6 +1316,14 @@ export const en = {
         memory: 'Memory peak',
         join: 'Join time',
         tick: 'Server tick',
+      },
+      /** The kept sessions' start and server-join times by pack version: column heads, and what a median is of. */
+      times: {
+        version: 'Pack version',
+        start: 'Game start, median',
+        join: 'Server join, median',
+        starts: (count: number) => plural(count, '1 start', `${count} starts`),
+        joins: (count: number) => plural(count, '1 join', `${count} joins`),
       },
       /** A session's length: under a minute, minutes, or hours and minutes. */
       length: (hours: number, minutes: number) =>

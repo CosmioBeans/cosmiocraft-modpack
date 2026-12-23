@@ -2,7 +2,9 @@
 // start of Java to the first title screen) with the pack version it ran. Without a session file, the logs say it:
 // ModernFix (in the pack) logs "Game took 85.558 seconds to start" when the title screen shows, counted the same
 // way. The last start is the newest session, or logs/latest.log; the previous pack version's is its newest session,
-// or the newest archived log (logs/*.log.gz) from before the last update.
+// or the newest archived log (logs/*.log.gz) from before the last update. The session files also give the medians
+// of the recent starts and server joins by pack version (shared/run-times.ts), which is what two versions are
+// compared by.
 import { readdir, readFile, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
@@ -10,6 +12,7 @@ import { gunzip } from 'node:zlib';
 import { readHeadAndTail } from './crashes.ts';
 import { isSameRun, type SessionRecord } from '../game/sessions.ts';
 import { readInstallerState } from '../pack/installed.ts';
+import { versionTimes } from '../../shared/run-times.ts';
 import type { StartTimeView } from '../../shared/types.ts';
 
 const STARTED = /\bGame took (\d+(?:\.\d+)?) seconds to start\b/;
@@ -73,8 +76,8 @@ function sessionSeconds(record: SessionRecord | undefined): number | null {
 }
 
 /**
- * The last start time and, when the pack was updated since, the previous version's; null without either.
- * `sessions` are the mod's session files, newest first.
+ * The last start time, the previous version's when the pack was updated since, and the recent sessions' medians by
+ * version; null without any of them. `sessions` are the mod's session files, newest first.
  */
 export async function readStartTimes(
   gameDir: string,
@@ -120,12 +123,14 @@ export async function readStartTimes(
     (previousVersion !== null && updated !== null
       ? await archivedStart(logs, updated, archiveBytes)
       : null);
-  if (seconds === null && previousSeconds === null) return null;
+  const versions = versionTimes(sessions.map((record) => record.session));
+  if (seconds === null && previousSeconds === null && versions.length === 0) return null;
   return {
     last: seconds === null ? null : { seconds, version },
     previous:
       previousVersion === null || previousSeconds === null
         ? null
         : { seconds: previousSeconds, version: previousVersion },
+    versions,
   };
 }

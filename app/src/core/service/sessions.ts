@@ -3,6 +3,7 @@
 import { checkGame, type SystemProbe } from '../game/running.ts';
 import { readLiveLines, type LiveFeed } from '../game/live.ts';
 import {
+  KEPT_SESSIONS,
   readBreadcrumb,
   readSessionRecords,
   shareableSession,
@@ -15,6 +16,7 @@ import { readInstalledPack } from '../pack/installed.ts';
 import { RequestError } from '../request-error.ts';
 import type { SettingsStore } from '../settings.ts';
 import type { Handlers } from '../../shared/ipc.ts';
+import { versionTimes } from '../../shared/run-times.ts';
 import { LIVE_WINDOW_S, type LiveLine, type Platform } from '../../shared/types.ts';
 
 export interface SessionsParts {
@@ -32,7 +34,7 @@ type SessionsHandlers = Pick<
   'sessions:list' | 'sessions:save-report' | 'live:read' | 'live:stop'
 >;
 
-/** The recent sessions the page lists. The mod keeps 30. */
+/** The recent sessions the page lists. The mod keeps 30, and the times by pack version are of all of them. */
 export const SHOWN_SESSIONS = 10;
 /** The page asks every 2 s; a hold it doesn't renew ends after this, as when the window closes. */
 const PAGE_HOLD_MS = 10_000;
@@ -66,11 +68,16 @@ export function sessionsHandlers(parts: SessionsParts): SessionsHandlers {
       const gameDir = await installedGameDir();
       if (gameDir === null) return { state: 'not-installed' };
       const [records, breadcrumb, game] = await Promise.all([
-        readSessionRecords(gameDir, SHOWN_SESSIONS),
+        readSessionRecords(gameDir, KEPT_SESSIONS),
         readBreadcrumb(gameDir),
         gameState(gameDir),
       ]);
-      return { state: 'ready', game, sessions: withEnds(records, breadcrumb, game !== 'closed') };
+      return {
+        state: 'ready',
+        game,
+        sessions: withEnds(records.slice(0, SHOWN_SESSIONS), breadcrumb, game !== 'closed'),
+        versions: versionTimes(records.map((record) => record.session)),
+      };
     },
 
     'sessions:save-report': (id) =>

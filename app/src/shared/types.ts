@@ -399,7 +399,23 @@ export interface MemoryInfo {
   canSet: boolean;
 }
 
-/** How long the game took to start, from its logs (ModernFix's "Game took N seconds to start"). */
+/** A time over several game runs: their median in seconds, and how many runs it is of. */
+export interface RunMedian {
+  seconds: number;
+  count: number;
+}
+
+/** One pack version's start and server-join times over its recent sessions; null for a time no session has. */
+export interface VersionTimes {
+  version: string;
+  starts: RunMedian | null;
+  joins: RunMedian | null;
+}
+
+/**
+ * How long the game took to start: the last start, and the medians of the recent sessions by pack version. From
+ * the mod's session files, else from the logs (ModernFix's "Game took N seconds to start").
+ */
 export interface StartTimeView {
   /**
    * The last start, from the mod's newest session file or latest.log. `version` is the pack version the session
@@ -408,6 +424,8 @@ export interface StartTimeView {
   last: { seconds: number; version: string | null } | null;
   /** The version the last update replaced, from its newest session file or the newest archived log before the update. */
   previous: { seconds: number; version: string } | null;
+  /** The recent sessions' times by pack version, newest version first (shared/run-times.ts); empty without sessions. */
+  versions: VersionTimes[];
 }
 
 /** Simple Voice Chat in the game folder, as the app can see it. */
@@ -1226,6 +1244,8 @@ export type SessionsState =
       /** Whether Minecraft runs from the pack's game folder now; unknown when the computer can't tell. */
       game: 'running' | 'closed' | 'unknown';
       sessions: GameSession[];
+      /** The start and join times by pack version, over every session the mod keeps (shared/run-times.ts). */
+      versions: VersionTimes[];
     };
 
 /** Why the mod isn't counting frames at a moment. */

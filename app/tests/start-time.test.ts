@@ -8,6 +8,7 @@ import { sessionJson } from './session-fixtures.ts';
 import { parseSession } from '../src/core/game/sessions.ts';
 import { readStartTimes, startSeconds } from '../src/core/help/start-time.ts';
 import { STATE_FILE } from '../src/core/pack/installed.ts';
+import { median, versionTimes } from '../src/shared/run-times.ts';
 
 /** A session file as the mod writes it, read. */
 function record(id: string, changes: Record<string, unknown>) {
@@ -65,6 +66,7 @@ describe('the start times of the game folder', () => {
     expect(await readStartTimes(game)).toEqual({
       last: { seconds: 85.558, version: '1.2.1' },
       previous: { seconds: 80.25, version: '1.2.0' },
+      versions: [],
     });
   });
 
@@ -97,6 +99,7 @@ describe('the start times of the game folder', () => {
     expect(await readStartTimes(game, [], limit)).toEqual({
       last: null,
       previous: { seconds: 70, version: '1.2.0' },
+      versions: [],
     });
     // Within the limit, the same archive is read.
     expect((await readStartTimes(game, [], 8 * limit))?.previous).toEqual({
@@ -135,6 +138,19 @@ describe('the start times of the game folder', () => {
     expect(await readStartTimes(game, sessions)).toEqual({
       last: { seconds: 61.234, version: '1.2.1' },
       previous: { seconds: 70.5, version: '1.2.0' },
+      // Each session of the fixture joined its server once, in 18.5 s.
+      versions: [
+        {
+          version: '1.2.1',
+          starts: { seconds: 61.234, count: 1 },
+          joins: { seconds: 18.5, count: 1 },
+        },
+        {
+          version: '1.2.0',
+          starts: { seconds: 70.5, count: 1 },
+          joins: { seconds: 18.5, count: 2 },
+        },
+      ],
     });
 
     // A newest session that didn't reach the title screen leaves the log to say it.
@@ -153,11 +169,87 @@ describe('the start times of the game folder', () => {
     });
   });
 
+  it('has the medians of the sessions when neither the last start nor the logs say anything', async () => {
+    const game = await tempFolder();
+    // The newest session never reached the title screen and there are no logs; an older one did.
+    const sessions = [
+      record('session-20261210-140305', { startup_ms: null, worlds: [] }),
+      record('session-20261209-100000', { startup_ms: 64000, worlds: [] }),
+    ];
+    expect(await readStartTimes(game, sessions)).toEqual({
+      last: null,
+      previous: null,
+      versions: [{ version: '1.2.1', starts: { seconds: 64, count: 1 }, joins: null }],
+    });
+  });
+
   it('has nothing to say without a start time', async () => {
     const game = await tempFolder();
     expect(await readStartTimes(game)).toBeNull();
     await mkdir(join(game, 'logs'));
     await writeFile(join(game, 'logs', 'latest.log'), 'loading');
     expect(await readStartTimes(game)).toBeNull();
+  });
+});
+
+describe('the start and join times by pack version', () => {
+  const world = (kind: string, joinMs: number | null) => ({ kind, join_ms: joinMs });
+  /** A session of a pack version with its start time and the join times of its worlds, as the mod's file read. */
+  const run = (
+    n: number,
+    version: string | null,
+    startupMs: number | null,
+    worlds: unknown[] = [],
+  ) =>
+    record(`session-202612${String(n).padStart(2, '0')}-100000`, {
+      startup_ms: startupMs,
+      pack: { version },
+      worlds,
+    }).session;
+
+  it('takes the median, which one slow run does not move', () => {
+    expect(median([])).toBeNull();
+    expect(median([80_000])).toEqual({ seconds: 80, count: 1 });
+    expect(median([90_000, 80_000])).toEqual({ seconds: 85, count: 2 });
+    // The 15 starts of the owner's logs ran from 77 to 132 seconds; one of 132 leaves the middle where it was.
+    expect(median([78_000, 132_000, 77_000, 81_000, 79_000])).toEqual({ seconds: 79, count: 5 });
+    // A time that is no time is left out.
+    expect(median([0, -5, Number.NaN, 60_000])).toEqual({ seconds: 60, count: 1 });
+  });
+
+  it('gives the version of the newest session and the one played before it', () => {
+    const sessions = [
+      run(20, '1.6.3', 86_300, [world('server', 41_000)]),
+      // A start that never reached the title screen, and a join that never finished, count for nothing.
+      run(19, '1.6.3', null, [world('server', null)]),
+      run(18, '1.6.3', 84_000, [world('server', 39_000), world('server', 45_000)]),
+      // A world of one's own loads from the disk: not a server join.
+      run(17, '1.6.3', 90_000, [world('singleplayer', 12_000)]),
+      run(16, '1.6.1', 78_900, [world('server', 38_000)]),
+      run(15, '1.6.1', 80_100),
+      // A session of a game without the pack's version, and a third version, are left out.
+      run(14, null, 50_000),
+      run(13, '1.6.0', 70_000),
+      run(12, '1.6.1', 79_000),
+    ];
+    expect(versionTimes(sessions)).toEqual([
+      {
+        version: '1.6.3',
+        starts: { seconds: 86.3, count: 3 },
+        joins: { seconds: 41, count: 3 },
+      },
+      {
+        version: '1.6.1',
+        starts: { seconds: 79, count: 3 },
+        joins: { seconds: 38, count: 1 },
+      },
+    ]);
+  });
+
+  it('leaves out a version whose sessions have neither time', () => {
+    expect(versionTimes([run(20, '1.6.3', null), run(19, '1.6.1', 70_000)])).toEqual([
+      { version: '1.6.1', starts: { seconds: 70, count: 1 }, joins: null },
+    ]);
+    expect(versionTimes([])).toEqual([]);
   });
 });

@@ -28,6 +28,8 @@ export const BREADCRUMB_FILE = 'breadcrumb.json';
 const FORMAT = 1;
 /** "session-20261210-140305.json", and "-2", "-3" for more runs started in the same second. */
 const SESSION_FILE = /^(session-(\d{8})-(\d{6})(?:-(\d+))?)\.json$/;
+/** The session files the mod keeps: the most that the start and join times by pack version can rest on. */
+export const KEPT_SESSIONS = 30;
 /** Far more than any session file holds (a few KB); anything bigger isn't one. */
 const MAX_SESSION_BYTES = 1024 * 1024;
 

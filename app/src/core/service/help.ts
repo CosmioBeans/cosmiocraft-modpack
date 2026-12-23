@@ -8,7 +8,7 @@ import type { CrashRule } from '../help/crash-rules.ts';
 import { lastGame } from '../help/crashes.ts';
 import { gatherReport, reportFileName } from '../help/report.ts';
 import { readStartTimes } from '../help/start-time.ts';
-import { lastStop, readBreadcrumb, readSessionRecords } from '../game/sessions.ts';
+import { KEPT_SESSIONS, lastStop, readBreadcrumb, readSessionRecords } from '../game/sessions.ts';
 import type { Log } from '../log.ts';
 import { readInstalledPack } from '../pack/installed.ts';
 import type { SettingsStore } from '../settings.ts';
@@ -33,9 +33,6 @@ export interface HelpParts {
 }
 
 type HelpHandlers = Pick<Handlers, 'help:get' | 'help:make-report' | 'help:show-report'>;
-
-/** The mod keeps 30 session files; all of them may hold the previous version's start. */
-const KEPT_SESSIONS = 30;
 
 export function helpHandlers(parts: HelpParts): HelpHandlers {
   const { settings, log } = parts;

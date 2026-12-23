@@ -527,6 +527,7 @@ describe("the Performance page's sessions and live figures", () => {
       state: 'ready',
       game: 'closed',
       sessions: [],
+      versions: [],
     });
     await writeSessionFiles(game, {
       'session-20261210-140305.json': sessionJson('session-20261210-140305', { ended: null }),
@@ -539,6 +540,25 @@ describe("the Performance page's sessions and live figures", () => {
       end: 'stopped',
       stoppedAt: { phase: 'in-world', where: 'CosmioCraft' },
     });
+    expect(list.versions).toEqual([
+      {
+        version: '1.2.1',
+        starts: { seconds: 61.234, count: 1 },
+        joins: { seconds: 18.5, count: 1 },
+      },
+    ]);
+
+    // The list shows the newest ten; the times by version are of every session the mod keeps.
+    const files: Record<string, string> = {};
+    for (let day = 1; day <= 12; day++) {
+      const id = `session-202611${String(day).padStart(2, '0')}-100000`;
+      files[`${id}.json`] = sessionJson(id, { startup_ms: 60_000 + day * 1000 });
+    }
+    await writeSessionFiles(game, files);
+    const many = await handlers['sessions:list']();
+    if (many.state !== 'ready') throw new Error('Not ready');
+    expect(many.sessions).toHaveLength(10);
+    expect(many.versions[0]?.starts?.count).toBe(13);
 
     const none = await setUp({ installed: false });
     expect(await none.handlers['sessions:list']()).toEqual({ state: 'not-installed' });

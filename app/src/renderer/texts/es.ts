@@ -883,6 +883,12 @@ export const es: Texts = {
       last: (seconds, version) => `Último inicio: ${seconds} s (versión ${version}).`,
       lastNoVersion: (seconds) => `Último inicio: ${seconds} s.`,
       previous: (seconds, version) => `Versión ${version}: ${seconds} s.`,
+      version: (version, start, join) =>
+        `Versión ${version}: ${[start, join].filter((part) => part !== null).join(', ')}.`,
+      versionStart: (seconds, count) =>
+        `inicio ${seconds} s (${plural(count, '1 inicio', `mediana de ${count} inicios`)})`,
+      versionJoin: (seconds, count) =>
+        `entrada al servidor ${seconds} s (${plural(count, '1 entrada', `mediana de ${count} entradas`)})`,
       none: 'Tiempo de inicio: no figura en los registros del juego.',
     },
     repair: {
@@ -1308,6 +1314,13 @@ export const es: Texts = {
         memory: 'Memoria máxima',
         join: 'Tiempo de entrada',
         tick: 'Tick del servidor',
+      },
+      times: {
+        version: 'Versión del pack',
+        start: 'Inicio del juego, mediana',
+        join: 'Entrada al servidor, mediana',
+        starts: (count) => plural(count, '1 inicio', `${count} inicios`),
+        joins: (count) => plural(count, '1 entrada', `${count} entradas`),
       },
       length: (hours, minutes) =>
         hours === 0

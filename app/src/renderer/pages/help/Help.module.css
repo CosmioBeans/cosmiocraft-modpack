@@ -254,3 +254,7 @@
   color: var(--text-2);
   font-size: var(--size-detail);
 }
+
+.startTime p + p {
+  margin-top: 4px;
+}

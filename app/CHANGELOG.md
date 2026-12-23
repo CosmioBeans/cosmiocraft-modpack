@@ -18,6 +18,12 @@ Versions of the CosmioCraft app (tags `app-vX.Y.Z`). The pack's own versions are
 - The server's address is set and changed in one place, **Settings**. Home's server panel shows the address and the
   server's state; its **Change** button, and **Enter address** when none is saved, open Settings with the field ready
   for typing. Before, Home and Settings each had the same form.
+- **Help** and **Performance** give the start and server-join times as medians per pack version, with how many
+  sessions each is of, for the version played last and the one before it: Help in a line each ("Version 1.6.3: start
+  84.2 s (median of 9 starts), server join 41.0 s (median of 7 joins)"), Performance in a small table over the
+  sessions. Before, Help set the last start beside one start of the version before, which said nothing about the
+  versions: the starts of one version spread as widely as two versions differ. Without the pack's session files, Help
+  shows the two starts from the logs as before.
 - Electron 45.8.2, with Chromium's security fixes.
 
 ## [0.7.10] - 2026-12-21
