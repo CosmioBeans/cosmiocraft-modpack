@@ -327,6 +327,7 @@ export default {
       historyCleared: 'Se quitó el inicio del historial',
       sessionEnded: 'Se cerró una sesión iniciada',
       sessionsEnded: (n) => `${plural(n, { one: 'Se cerró', other: 'Se cerraron' })} ${num(n)} ${plural(n, { one: 'otra sesión iniciada', other: 'otras sesiones iniciadas' })}`,
+      passwordChanged: (address) => `Se cambió la contraseña del panel desde ${address}`,
       tracking: 'Se ejecutó una medición de entidades',
       certificate: (reason) =>
         reason === 'new'
@@ -963,6 +964,18 @@ export default {
     end: 'Cerrar',
     endOthers: 'Cerrar todas las demás',
     confirmEndOthers: (n) => `¿Cerrar ${plural(n, { one: 'otra sesión', other: `otras ${num(n)} sesiones` })}?`,
+
+    password: 'Contraseña del panel',
+    passwordSet: 'Último cambio',
+    passwordFields: { current: 'Contraseña actual', next: 'Contraseña nueva', again: 'Confirmar la contraseña nueva' },
+    passwordOpen: 'Cambiar',
+    passwordChange: 'Cambiar la contraseña',
+    passwordRule: (min) => `Al menos ${num(min)} caracteres. El cambio cierra todas las demás sesiones iniciadas.`,
+    passwordMismatch: 'Las dos contraseñas nuevas no coinciden.',
+    passwordChanged: (n) =>
+      n > 0
+        ? `Contraseña cambiada. ${plural(n, { one: 'Se cerró otra sesión', other: `Se cerraron otras ${num(n)} sesiones` })}.`
+        : 'Contraseña cambiada.',
   },
 
   // Errors from the dashboard, by their code. args holds the values named in each.
@@ -985,6 +998,9 @@ export default {
     'login.noPassword': 'El panel no tiene contraseña.',
     'login.wrong': 'Contraseña incorrecta.',
     'login.busy': 'Todavía se está comprobando otro intento de inicio de sesión. Volver a intentar en un momento.',
+    'password.wrong': 'La contraseña actual es incorrecta.',
+    'password.short': (a) => `La contraseña nueva necesita al menos ${num(a.min)} caracteres.`,
+    'password.same': 'La contraseña nueva es la actual.',
     'session.current': 'Esta sesión se cierra con Cerrar sesión.',
     'session.missing': 'La sesión ya se cerró.',
     'setting.unknown': (a) => `Ajuste desconocido: ${a.setting}`,

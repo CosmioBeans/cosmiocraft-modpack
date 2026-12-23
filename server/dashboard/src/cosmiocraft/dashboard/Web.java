@@ -272,6 +272,21 @@ public final class Web {
                         throw new RequestError("action.unknown", "Unknown action.");
                     }
                 }
+                case "POST password" -> {
+                    Map<String, Object> b = body(x);
+                    Auth.Change change = d.changePassword(Json.string(b.get("current")), Json.string(b.get("password")),
+                        cookie(x), address);
+                    Auth.SignIn checked = change.signIn();
+                    switch (checked.outcome()) {
+                        case OK -> send(x, 200, Map.of("ended", change.ended()));
+                        case WAIT -> send(x, 429, waitProblem(checked).toJson());
+                        case BUSY -> send(x, 429, busyProblem().toJson());
+                        case NO_PASSWORD -> send(x, 403,
+                            new Problem("login.noPassword", "No dashboard password is set.").toJson());
+                        case WRONG, LOCKED -> send(x, 403,
+                            new Problem("password.wrong", "The current password is incorrect.").toJson());
+                    }
+                }
                 case "GET stream" -> stream(x);
                 case "GET backup" -> download(x, route.startsWith("backup/") ? route.substring("backup/".length()) : "");
                 case "GET crash" -> {
@@ -377,13 +392,8 @@ public final class Web {
                     COOKIE + "=" + token + "; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=2592000");
                 send(x, 200, Map.of("loggedIn", true));
             }
-            case WAIT -> {
-                long seconds = Math.max(1, result.waitMs() / 1000);
-                send(x, 429, new Problem("login.wait", "Too many failed attempts. Retry in " + seconds + " s.",
-                    "seconds", seconds).toJson());
-            }
-            case BUSY -> send(x, 429, new Problem("login.busy",
-                "Another sign-in attempt is still being checked. Retry in a moment.").toJson());
+            case WAIT -> send(x, 429, waitProblem(result).toJson());
+            case BUSY -> send(x, 429, busyProblem().toJson());
             case NO_PASSWORD -> send(x, 403, new Problem("login.noPassword", "No dashboard password is set.").toJson());
             case WRONG, LOCKED -> {
                 if (result.outcome() == Auth.Outcome.LOCKED) {
@@ -394,6 +404,16 @@ public final class Web {
                 send(x, 403, new Problem("login.wrong", "Incorrect password.").toJson());
             }
         }
+    }
+
+    /** The answer to a password sent while its address must wait, at the sign-in and in the password form. */
+    private static Problem waitProblem(Auth.SignIn result) {
+        long seconds = Math.max(1, result.waitMs() / 1000);
+        return new Problem("login.wait", "Too many failed attempts. Retry in " + seconds + " s.", "seconds", seconds);
+    }
+
+    private static Problem busyProblem() {
+        return new Problem("login.busy", "Another sign-in attempt is still being checked. Retry in a moment.");
     }
 
     private boolean loggedIn(HttpExchange x) {

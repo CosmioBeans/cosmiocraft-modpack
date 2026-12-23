@@ -486,26 +486,27 @@ code {
   }
 }
 
-/* A window between 981 and 1199 wide has no room for the players' five columns beside the records: the second column
-   goes under the first, as in a narrow window, and the page scrolls. */
+/* A window between 981 and 1199 wide has no room for a table of four or five columns beside a second column (the
+   players beside the records, the dashboard's sessions beside its certificate): there the second column goes under
+   the first, as in a narrow window, and the page scrolls. */
 @media (min-width: 981px) and (max-width: 1199px) {
-  .page.fit.whitelist-view {
+  .page.fit.stacks-early {
     height: auto;
     min-height: 0;
   }
 
-  .players-columns {
+  .columns.stack-early {
     flex: none;
     grid-template-rows: none;
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .players-columns .panel.grow {
+  .columns.stack-early .panel.grow {
     flex: none;
     min-height: 0;
   }
 
-  .players-columns .panel.grow .panel-body {
+  .columns.stack-early .panel.grow .panel-body {
     flex: none;
     max-height: 60vh;
   }
@@ -829,6 +830,36 @@ a.button {
 
 .bar-fields .field.wide .picker-box {
   min-width: 14rem;
+}
+
+/* The password form, in columns of one width: the current password on its line, the new one and its confirmation
+   on the next where the panel has two columns; the rule and the buttons under them. */
+.password-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.password-form[hidden] {
+  display: none;
+}
+
+.password-form .bar-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+}
+
+.password-form .field:nth-child(-n + 2) {
+  grid-column-start: 1;
+}
+
+.password-form .input {
+  width: 100%;
+}
+
+.password-form .hint {
+  margin: 0;
 }
 
 .panel-bar .confirm,

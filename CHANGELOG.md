@@ -71,6 +71,11 @@ updated mod versions.
   shorter source column.
 - A backup's **Kept** cell on **World** is a check box, in place of the **Keep** and **Stop keeping** buttons. A backup
   older than a week shows its date as "Dec 10, 3:00 AM".
+- The dashboard's password can be changed on the page: **Dashboard password** in the Server page's **Dashboard** view
+  shows when it was last changed, and **Change** asks for the current password and the new one twice. The change ends
+  every other signed-in session and is in the logbook. A wrong current password counts as a wrong sign-in from that
+  address does. Before, only the `password` command in a terminal on the server changed it. In a window under 1200
+  pixels wide the view's panels stand one under the other.
 
 ## [1.6.3] - 2026-12-21
 

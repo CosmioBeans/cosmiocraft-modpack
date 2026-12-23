@@ -536,6 +536,7 @@ export async function show(main, ctx) {
       case 'signIn':
       case 'signInFailed':
       case 'lockout':
+      case 'passwordChanged':
         return text(d.from ?? '');
       case 'banIp':
       case 'pardonIp':

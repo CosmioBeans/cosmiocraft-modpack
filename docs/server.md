@@ -184,7 +184,8 @@ then the same with `password`, then with nothing after `.`.
 Open `https://<server address>:8443` (see [The certificate](#the-certificate) for the browser's warning). The password
 is kept only as a hash, in `cosmiocraft/dashboard/password`. After five wrong passwords from one address, its next
 try has to wait; after 50 in an hour from all addresses together, every address waits. A sign-in lasts 30 days, and a
-new password ends every session. The dashboard's Java gets at most 256 MB of memory (`-Xmx256m`). It holds at most
+new password set with the `password` command ends every session. The password can also be changed on the page, in the
+Server page's **Dashboard** view. The dashboard's Java gets at most 256 MB of memory (`-Xmx256m`). It holds at most
 200 connections at once and closes a request that hasn't arrived in full after 30 seconds, so a device that opens
 connections and sends nothing can't use up its memory (`-Djdk.httpserver.maxConnections` and
 `-Dsun.net.httpserver.maxReqTime` on its start line set other values).
@@ -332,6 +333,10 @@ The **Dashboard** view has:
 - **Dashboard certificate:** see [The certificate](#the-certificate).
 - **History start:** the logbook and Health leave out what comes before it (Players keeps every connection attempt).
   Nothing is deleted, so an earlier start or **Show all** brings the history back.
+- **Dashboard password:** when it was last changed, and **Change**, which asks for the current password and the new
+  one twice (at least 10 characters). The change ends every other signed-in session and is written to the logbook.
+  The current password is checked as a sign-in is: a wrong one is in the logbook, and after five from one address
+  that address waits before its next try. A password that is lost is set again with the `password` command.
 - **Signed-in sessions**, each of which can be ended.
 
 ### With CosmioCraft server tools

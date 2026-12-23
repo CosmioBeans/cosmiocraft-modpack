@@ -317,6 +317,7 @@ export default {
       historyCleared: 'Cleared the history start',
       sessionEnded: 'Ended a signed-in session',
       sessionsEnded: (n) => `Ended ${num(n)} other signed-in ${plural(n, 'session', 'sessions')}`,
+      passwordChanged: (address) => `Changed the dashboard password from ${address}`,
       tracking: 'Ran entity tracking',
       certificate: (reason) =>
         reason === 'new'
@@ -945,6 +946,16 @@ export default {
     end: 'End',
     endOthers: 'End all others',
     confirmEndOthers: (n) => `End ${num(n)} other ${plural(n, 'session', 'sessions')}?`,
+
+    password: 'Dashboard password',
+    passwordSet: 'Last changed',
+    passwordFields: { current: 'Current password', next: 'New password', again: 'Confirm new password' },
+    passwordOpen: 'Change',
+    passwordChange: 'Change password',
+    passwordRule: (min) => `At least ${num(min)} characters. A change ends every other signed-in session.`,
+    passwordMismatch: 'The two new passwords differ.',
+    passwordChanged: (n) =>
+      n > 0 ? `Password changed. ${num(n)} other ${plural(n, 'session', 'sessions')} ended.` : 'Password changed.',
   },
 
   // Errors from the dashboard, by their code. args holds the values named in each.
@@ -968,6 +979,9 @@ export default {
     'login.noPassword': 'No dashboard password is set.',
     'login.wrong': 'Incorrect password.',
     'login.busy': 'Another sign-in attempt is still being checked. Retry in a moment.',
+    'password.wrong': 'The current password is incorrect.',
+    'password.short': (a) => `The new password needs at least ${num(a.min)} characters.`,
+    'password.same': 'The new password is the current one.',
     'session.current': 'This session ends with Sign out.',
     'session.missing': 'The session has ended already.',
     'setting.unknown': (a) => `Unknown setting: ${a.setting}`,

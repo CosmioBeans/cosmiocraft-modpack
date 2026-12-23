@@ -1,7 +1,8 @@
 // Server, in three views. The game server: the pack installed and its updates, a restart planned for a set time and the
 // maintenance flag, and the server's line in players' server lists (its message and icon). Settings: PvP, difficulty
-// and the other settings of server.properties (settings.js). The dashboard: its HTTPS certificate, where the history the pages show starts, and the signed-in sessions. The page fits the window: the
-// server list and the sessions take their column's height, and scroll inside their frames when the window is short.
+// and the other settings of server.properties (settings.js). The dashboard: its HTTPS certificate, where the history
+// the pages show starts, its password, and the signed-in sessions. The page fits the window: the server list and the
+// sessions take their column's height, and scroll inside their frames when the window is short.
 //
 // The view is in the page's address: #/server, #/server/settings and #/server/dashboard.
 import { get, post, postFile } from '../api.js';
@@ -31,20 +32,25 @@ export async function show(main, ctx) {
   const settings = settingsPanel(() => soon());
   const history = panel(S.history);
   const certificate = panel(S.certificate);
+  const password = panel(S.password);
   const sessions = panel(S.sessions, { size: 'grow', flush: true });
   const status = h('div', { class: 'page-status' });
   const views = {
     server: h('div', { class: 'columns game-view' }, h('div', { class: 'column' }, pack, restart), h('div', { class: 'column' }, listing)),
     settings: h('div', { class: 'columns one' }, h('div', { class: 'column' }, settings.el)),
-    dashboard: h('div', { class: 'columns' }, h('div', { class: 'column' }, certificate, history), h('div', { class: 'column' }, sessions)),
+    dashboard: h('div', { class: 'columns stack-early' },
+      h('div', { class: 'column' }, certificate, history), h('div', { class: 'column' }, password, sessions)),
   };
   const strip = viewStrip(S.views.label, Object.keys(views).map((v) => [v, S.views[v]]), openView);
   fill(head.actions, strip.el);
-  fill(main, h('div', { class: 'page fit server-page' }, head.el, status, Object.values(views)));
+  const page = h('div', { class: 'page fit server-page' }, head.el, status, Object.values(views));
+  fill(main, page);
 
   /** Shows a view in place of the other, the page's address kept in step. */
   function openView(view) {
     for (const [name, columns] of Object.entries(views)) columns.hidden = name !== view;
+    // The dashboard's columns go one under the other in a window of medium width, and the page then scrolls.
+    page.classList.toggle('stacks-early', view === 'dashboard');
     strip.choose(view);
     window.history.replaceState(null, '', view === 'server' ? '#/server' : `#/server/${view}`);
   }
@@ -64,9 +70,10 @@ export async function show(main, ctx) {
       settings.draw(data);
       drawCertificate();
       drawHistory();
+      drawPassword();
       drawSessions();
     },
-    panels: [pack, listing, restart, settings.el, history, certificate, sessions],
+    panels: [pack, listing, restart, settings.el, history, certificate, password, sessions],
     status,
   });
   const soon = coalesce(load, 700);
@@ -354,6 +361,82 @@ export async function show(main, ctx) {
   async function changed() {
     await load();
     ctx.refreshState();
+  }
+
+  // ---- the password ---------------------------------------------------------------------------------------------
+
+  /**
+   * When the password was last changed, and the form that changes it, opened by the button in the panel's head. The
+   * form is made once, so a load keeps what is typed. The dashboard checks the current password as it checks a
+   * sign-in, with the same waits, and gives the shortest length it takes.
+   */
+  const passwordForm = (() => {
+    const P = S.passwordFields;
+    const field = (id, label, autocomplete) => {
+      const input = h('input', { class: 'input', type: 'password', id, autocomplete, required: true });
+      return { input, el: h('div', { class: 'field' }, h('label', { class: 'field-label', for: id }, label), input) };
+    };
+    const current = field('password-current', P.current, 'current-password');
+    const next = field('password-new', P.next, 'new-password');
+    const again = field('password-again', P.again, 'new-password');
+    const facts = h('div');
+    const result = h('div', { class: 'form-result' });
+    const rule = h('p', { class: 'hint' });
+    const submit = h('button', { type: 'submit', class: 'button small' }, S.passwordChange);
+    const opener = rowButton(S.passwordOpen, () => show(true));
+    for (const f of [current, next, again]) f.input.addEventListener('input', () => note(result, ''));
+
+    /** Opens the form, or closes it and forgets what was typed. */
+    function show(open) {
+      el.reset();
+      el.hidden = !open;
+      redraw(password.tools, open ? null : opener);
+      if (open) {
+        note(result, '');
+        unfold(el);
+        current.input.focus();
+      } else {
+        opener.focus();
+      }
+    }
+
+    async function change(e) {
+      e.preventDefault();
+      if (!el.reportValidity()) return;
+      if (next.input.value !== again.input.value) {
+        note(result, S.passwordMismatch, true);
+        again.input.select();
+        return;
+      }
+      submit.disabled = true;
+      try {
+        const done = await post('password', { current: current.input.value, password: next.input.value });
+        show(false);
+        note(result, S.passwordChanged(done.ended ?? 0));
+        await load();
+      } catch (err) {
+        note(result, errorText(err), true);
+        const code = err?.problem?.code ?? '';
+        if (code === 'password.wrong') current.input.select();
+        else if (code.startsWith('password.')) next.input.select();
+      } finally {
+        submit.disabled = false;
+      }
+    }
+
+    const el = h('form', { class: 'password-form', hidden: true, onsubmit: change },
+      h('div', { class: 'bar-fields' }, current.el, next.el, again.el),
+      rule,
+      h('div', { class: 'actions' }, submit, button(t.common.cancel, () => show(false))));
+    redraw(password.tools, opener);
+    return { el, facts, result, rule };
+  })();
+
+  function drawPassword() {
+    const f = passwordForm;
+    fill(f.facts, values([[S.passwordSet, data.password.changed ? when(data.password.changed) : null]]));
+    fill(f.rule, S.passwordRule(data.password.min));
+    if (!f.el.isConnected) fill(password.body, f.facts, f.el, f.result);
   }
 
   // ---- sessions -------------------------------------------------------------------------------------------------

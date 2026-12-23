@@ -1178,6 +1178,11 @@ public final class Dashboard {
         if (start > 0) h.put("start", start);
         m.put("history", h);
         m.put("sessions", auth.list(token));
+        Map<String, Object> password = new LinkedHashMap<>();
+        password.put("min", Auth.MIN_LENGTH);
+        long changed = auth.passwordSet();
+        if (changed > 0) password.put("changed", changed);
+        m.put("password", password);
         // The planned restart ({@link RestartPlan}), with what the page needs to offer one.
         Map<String, Object> restart = plan.toJson();
         restart.put("canRestart", control.canStart());
@@ -1268,5 +1273,27 @@ public final class Dashboard {
         d.put("count", ended);
         notes.note(null, "sessionsEnded", "Other signed-in sessions ended (" + ended + ")", d);
         return ended;
+    }
+
+    /**
+     * Changes the dashboard's password from the page. A wrong current password is recorded as a wrong sign-in from
+     * that address is, and counts toward the same wait.
+     */
+    public Auth.Change changePassword(String current, String next, String token, String from)
+            throws IOException, RequestError {
+        Auth.Change change = auth.change(from, current == null ? null : current.toCharArray(),
+            next == null ? null : next.toCharArray(), token);
+        Map<String, Object> d = from(from);
+        switch (change.signIn().outcome()) {
+            case OK -> {
+                d.put("count", change.ended());
+                notes.note(null, "passwordChanged", "Dashboard password changed from " + from, d);
+            }
+            case LOCKED ->
+                notes.note(null, "lockout", "Sign-in locked for " + from + " after repeated wrong passwords", d);
+            case WRONG -> notes.note(null, "signInFailed", "Wrong password from " + from, d);
+            default -> { }
+        }
+        return change;
     }
 }

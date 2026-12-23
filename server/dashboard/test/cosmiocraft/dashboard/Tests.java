@@ -94,6 +94,7 @@ public final class Tests {
             test("Chunky's progress lines and answers", () -> WorldTests.chunky(root.resolve("chunky")));
             test("Passwords and sessions", () -> auth(root.resolve("auth")));
             test("Sign-in attempts at once from one address", () -> signInRace(root.resolve("race")));
+            test("The password changed from the page", () -> passwordChange(root.resolve("change")));
             test("Changes come only from the dashboard's page", Tests::sameSite);
             test("server.properties is read as the game reads it", () -> serverProperties(root.resolve("properties")));
             test("Free memory, ban ends and place names", () -> smallFixes(root.resolve("small")));
@@ -1596,6 +1597,52 @@ public final class Tests {
         same(20, outcomes.size());
         // The rest were turned away without a check.
         yes(outcomes.stream().allMatch(o -> o != Auth.Outcome.OK), "no wrong password got in");
+    }
+
+    /**
+     * The page's password form: the current password is checked as a sign-in from that address is, and the new one
+     * ends every session but the one that set it.
+     */
+    private static void passwordChange(Path data) throws Exception {
+        Files.createDirectories(data);
+        quickPassword(data, "the current password");
+        Auth auth = new Auth(data);
+        String mine = auth.open("192.0.2.10");
+        String phone = auth.open("192.0.2.20");
+        String tablet = auth.open("192.0.2.30");
+        char[] current = "the current password".toCharArray();
+        char[] next = "a new long password".toCharArray();
+
+        refused(() -> auth.change("192.0.2.10", current, "too short".toCharArray(), mine), "password.short");
+        refused(() -> auth.change("192.0.2.10", current, null, mine), "password.short");
+        refused(() -> auth.change("192.0.2.10", current, current, mine), "password.same");
+
+        // A wrong current password changes nothing, and counts as a wrong sign-in from that address does.
+        for (int i = 0; i < 4; i++) {
+            Auth.Change wrong = auth.change("192.0.2.10", "a wrong guess".toCharArray(), next, mine);
+            same(Auth.Outcome.WRONG, wrong.signIn().outcome());
+        }
+        same(Auth.Outcome.LOCKED, auth.change("192.0.2.10", null, next, mine).signIn().outcome());
+        Auth.Change waiting = auth.change("192.0.2.10", current, next, mine);
+        same(Auth.Outcome.WAIT, waiting.signIn().outcome());
+        yes(waiting.signIn().waitMs() > 0, "the wait is given");
+        same(Auth.Outcome.WAIT, auth.signIn("192.0.2.10", current).outcome());
+        yes(auth.check(current) && !auth.check(next), "the password is unchanged");
+        yes(auth.valid(mine) && auth.valid(phone) && auth.valid(tablet), "and no session ended");
+
+        // With the right one, from an address that need not wait: the others end, this one stays.
+        Auth.Change changed = auth.change("192.0.2.11", current, next, mine);
+        same(Auth.Outcome.OK, changed.signIn().outcome());
+        same(2, changed.ended());
+        yes(auth.check(next) && !auth.check(current), "the new password is the password");
+        yes(Math.abs(auth.passwordSet() - System.currentTimeMillis()) < 60_000, "and the page can say since when");
+        yes(!Files.readString(data.resolve("password")).contains("a new long password"), "only a hash is kept");
+        yes(auth.valid(mine), "the session that changed it stays");
+        yes(!auth.valid(phone) && !auth.valid(tablet), "the others end");
+        // The kept session belongs to the new password: the dashboard's next start keeps it too.
+        Auth restarted = new Auth(data);
+        yes(restarted.valid(mine), "the kept session survives a restart");
+        yes(!restarted.valid(phone), "an ended one doesn't come back");
     }
 
     private static void quickPassword(Path data, String password) throws Exception {

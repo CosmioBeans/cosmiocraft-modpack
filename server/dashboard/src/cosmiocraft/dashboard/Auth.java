@@ -36,6 +36,8 @@ import javax.crypto.spec.PBEKeySpec;
  */
 public final class Auth {
     private static final int ITERATIONS = 600_000;
+    /** The shortest password the password command and the page's form take. */
+    static final int MIN_LENGTH = 10;
     private static final long SESSION_MS = 30L * 24 * 3_600_000;
     private static final int FREE_TRIES = 5;
     /** Wrong passwords from all addresses together in an hour, before every sign-in waits. */
@@ -47,6 +49,9 @@ public final class Auth {
 
     /** An outcome, and for WAIT how long, in milliseconds. */
     public record SignIn(Outcome outcome, long waitMs) {}
+
+    /** How a password change went: the check of the current password, and with OK how many other sessions ended. */
+    public record Change(SignIn signIn, int ended) {}
 
     /** How often a session's last use is written to the file. */
     private static final long USE_SAVED_MS = 10 * 60_000;
@@ -88,9 +93,10 @@ public final class Auth {
 
     /** Ends every session when the password has changed since they were opened. */
     private void followPassword() {
-        String now = mark(passwordFile);
-        if (now.equals(passwordMark)) return;
+        if (mark(passwordFile).equals(passwordMark)) return;
         synchronized (this) {
+            // Read again: a change made by this dashboard writes the file and its mark together, under this lock.
+            String now = mark(passwordFile);
             if (now.equals(passwordMark)) return;
             passwordMark = now;
             sessions.clear();
@@ -100,6 +106,15 @@ public final class Auth {
 
     public boolean hasPassword() {
         return Files.isRegularFile(passwordFile);
+    }
+
+    /** When the password was set: its file's time, in milliseconds; 0 when that can't be read. */
+    public long passwordSet() {
+        try {
+            return Files.getLastModifiedTime(passwordFile).toMillis();
+        } catch (IOException | RuntimeException e) {
+            return 0;
+        }
     }
 
     // ---- the password -------------------------------------------------------------------------------------------
@@ -115,6 +130,15 @@ public final class Auth {
     }
 
     public void setPassword(char[] password) throws IOException {
+        replacePassword(password, null);
+    }
+
+    /**
+     * Writes a new password and ends every session but the one with this token (null: every session). The file and
+     * its mark change together, so a request that arrives meanwhile doesn't take the change for the password command's
+     * and end the kept session too. Returns how many sessions ended.
+     */
+    private int replacePassword(char[] password, String token) throws IOException {
         byte[] salt = new byte[16];
         RANDOM.nextBytes(salt);
         String line;
@@ -124,13 +148,33 @@ public final class Auth {
         } catch (GeneralSecurityException e) {
             throw new IOException(e);
         }
-        writePrivate(passwordFile, line);
-        // A new password ends every session.
+        String mine = token == null ? null : digest(token);
         synchronized (this) {
+            writePrivate(passwordFile, line);
             passwordMark = mark(passwordFile);
-            sessions.clear();
+            int before = sessions.size();
+            sessions.keySet().removeIf(key -> !key.equals(mine));
             saveSessions();
+            return before - sessions.size();
         }
+    }
+
+    /**
+     * Changes the password from a signed-in session. The current password is checked as a sign-in from this address
+     * is, with the same tries, waits and limits; a wrong one changes nothing. With the right one the new password
+     * replaces it and every session but the one with this token ends.
+     */
+    public Change change(String address, char[] current, char[] next, String token) throws IOException, RequestError {
+        if (next == null || next.length < MIN_LENGTH) {
+            throw new RequestError("password.short", "The new password needs at least " + MIN_LENGTH + " characters.",
+                "min", MIN_LENGTH);
+        }
+        SignIn checked = signIn(address, current);
+        if (checked.outcome() != Outcome.OK) return new Change(checked, 0);
+        if (Arrays.equals(current, next)) {
+            throw new RequestError("password.same", "The new password is the current one.");
+        }
+        return new Change(checked, replacePassword(next, token));
     }
 
     /** Checks a password against the stored hash, taking the same time whatever it is. */
@@ -160,12 +204,12 @@ public final class Auth {
         Auth auth = new Auth(data);
         System.out.println(auth.hasPassword()
             ? "New dashboard password. It replaces the current one and ends every session."
-            : "Dashboard password: at least 10 characters, not used for any other account.");
+            : "Dashboard password: at least " + MIN_LENGTH + " characters, not used for any other account.");
         for (int tries = 0; tries < 3; tries++) {
             char[] first = console.readPassword("Password: ");
             if (first == null) return 1;
-            if (first.length < 10) {
-                System.out.println("Too short: " + first.length + " characters, 10 is the minimum.");
+            if (first.length < MIN_LENGTH) {
+                System.out.println("Too short: " + first.length + " characters, " + MIN_LENGTH + " is the minimum.");
                 Arrays.fill(first, '\0');
                 continue;
             }

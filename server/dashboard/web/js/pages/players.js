@@ -69,9 +69,9 @@ export async function show(main, ctx) {
     history.replaceState(null, '', playersHash(view, selected));
     fill(head.meta);
     fill(status);
-    const next = h('div', { class: view === 'addresses' ? 'columns access' : 'columns players-columns' });
+    const next = h('div', { class: view === 'addresses' ? 'columns access' : 'columns players-columns stack-early' });
     // The whitelist's columns go one under the other in a window of medium width, and the page then scrolls.
-    page.classList.toggle('whitelist-view', view !== 'addresses');
+    page.classList.toggle('stacks-early', view !== 'addresses');
     if (columns) columns.replaceWith(next);
     else page.append(next);
     columns = next;
