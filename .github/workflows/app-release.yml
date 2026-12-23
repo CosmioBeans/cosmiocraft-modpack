@@ -60,12 +60,24 @@ jobs:
       - name: Checksums and release notes
         run: |
           cd artifacts/installer || exit 1
-          files=(
-            CosmioCraft-Setup.exe
+          # Windows and Linux are always built. The Mac files come from check.yml's app job on macOS, which is out
+          # of its list for now: they are published when all four are there.
+          mac=(
             CosmioCraft-mac-arm64.dmg CosmioCraft-mac-x64.dmg
             CosmioCraft-mac-arm64.zip CosmioCraft-mac-x64.zip
-            CosmioCraft-linux-x86_64.AppImage
           )
+          built=0
+          for f in "${mac[@]}"; do
+            if [ -f "$f" ]; then built=$((built + 1)); fi
+          done
+          files=(CosmioCraft-Setup.exe)
+          if [ "$built" -eq "${#mac[@]}" ]; then
+            files+=("${mac[@]}")
+          elif [ "$built" -ne 0 ]; then
+            echo "::error::Only $built of the ${#mac[@]} Mac files were built"
+            exit 1
+          fi
+          files+=(CosmioCraft-linux-x86_64.AppImage)
           for f in "${files[@]}"; do
             if [ ! -f "$f" ]; then echo "::error::$f wasn't built"; exit 1; fi
           done
@@ -83,9 +95,15 @@ jobs:
 
           - **Windows:** download `CosmioCraft-Setup.exe` and run it. It needs no administrator rights. It isn't
             signed, so Windows may say it "protected your PC": choose *More info*, then *Run anyway*.
+          EOF
+          if [ "$built" -ne 0 ]; then
+            cat >> notes.md <<'EOF'
           - **Mac:** download `CosmioCraft-mac-arm64.dmg` (Apple M1 and newer) or `CosmioCraft-mac-x64.dmg` (Intel),
             open it and drag CosmioCraft into Applications. It isn't signed by Apple, so the first time it opens,
             go to System Settings, Privacy & Security, and choose *Open Anyway*.
+          EOF
+          fi
+          cat >> notes.md <<'EOF'
           - **Linux:** download `CosmioCraft-linux-x86_64.AppImage`, allow it to run as a program
             (`chmod +x CosmioCraft-linux-x86_64.AppImage`), and open it. AppImages need FUSE 2, which Ubuntu 22.04 and
             newer leave out: `sudo apt install libfuse2t64` (`libfuse2` on 22.04).

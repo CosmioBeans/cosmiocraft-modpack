@@ -58,12 +58,18 @@ jobs:
             exit 1
           fi
           releases="https://github.com/$GITHUB_REPOSITORY/releases"
+          # That app release has Mac installers only when check.yml's app job built them (app-release.yml).
+          others="macOS and Linux"
+          if ! gh release view "$app_tag" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' \
+            | grep -qx 'CosmioCraft-mac-arm64.dmg'; then
+            others="Linux"
+          fi
           {
             echo
             echo "### Downloads"
             echo
             echo "- Players: the CosmioCraft app ${app_tag#app-v} installs the pack and keeps it updated:" \
-              "[Windows]($releases/download/$app_tag/CosmioCraft-Setup.exe), [macOS and Linux]($releases/tag/$app_tag)."
+              "[Windows]($releases/download/$app_tag/CosmioCraft-Setup.exe), [$others]($releases/tag/$app_tag)."
             echo "- Servers: \`CosmioCraft-$version.zip\` for Windows, \`CosmioCraft-$version.tar.gz\` for Linux and macOS;" \
               "\`SHA256SUMS\` holds their checksums."
           } >> dist/release-notes.md

@@ -270,10 +270,12 @@ The app has its own versions:
 1. Set `"version"` in `app/package.json` (and `app/package-lock.json`), and rename the `## [Unreleased]` section at
    the top of [app/CHANGELOG.md](app/CHANGELOG.md) to `## [x.y.z] - YYYY-MM-DD` (or add that section).
 2. Commit, then tag and push: `git tag app-vx.y.z && git push origin main app-vx.y.z`. The tag must be on `main`.
-3. The app release workflow runs every check, builds `CosmioCraft-Setup.exe`, the Mac `.dmg` and `.zip` for Apple
-   Silicon and Intel and the Linux AppImage, with their `SHA256SUMS`, and publishes them as a separate release (a
-   pre-release for 0.x versions), where installed apps find their updates by these file names. It is never marked
-   "latest": that stays the newest pack release, which the server updater looks for.
+3. The app release workflow runs every check, builds `CosmioCraft-Setup.exe` and the Linux AppImage, with their
+   `SHA256SUMS`, and publishes them as a separate release (a pre-release for 0.x versions), where installed apps
+   find their updates by these file names. It is never marked "latest": that stays the newest pack release, which
+   the server updater looks for. The Mac `.dmg` and `.zip` for Apple Silicon and Intel are built and published with
+   them when `macos-latest` is in the app job's list in `.github/workflows/check.yml`. It is out of the list for
+   now: GitHub's macOS runners took no job on 2026-12-23.
 
 The pack's own mods are released by hand as pre-releases tagged `<mod id>-<version>` and pinned in `pack/mods.json`
 like any other mod ([mods/README.md](mods/README.md#releasing)), before any pack release that needs them.

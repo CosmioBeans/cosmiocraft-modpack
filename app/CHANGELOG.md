@@ -27,6 +27,8 @@ Versions of the CosmioCraft app (tags `app-vX.Y.Z`). The pack's own versions are
 - For development, `npm run pages` serves the screens to a browser on a made-up computer, in named states (first
   start, up to date, update available, offline, crashed, long lists), with the real core behind them.
 - Electron 45.8.2, with Chromium's security fixes.
+- This version has no Mac build: GitHub's Mac build machines took no job on the release day. The newest version for
+  a Mac is 0.7.10.
 
 ## [0.7.10] - 2026-12-21
 
