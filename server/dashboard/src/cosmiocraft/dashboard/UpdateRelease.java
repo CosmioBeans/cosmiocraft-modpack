@@ -52,7 +52,10 @@ final class UpdateRelease {
         }
     }
 
-    /** The sites the pack's mods and NeoForge come from; on github.com, only the pack's own release files. */
+    /**
+     * The sites the pack's mods and NeoForge come from; on github.com, only the pack's own release files. A copy of
+     * mod_hosts and loader_host in pack/facts.conf, which tools/test-tools.py compares with it.
+     */
     static final Set<String> MOD_HOSTS = Set.of("cdn.modrinth.com", "maven.ftb.dev", "maven.tamaized.com",
         "maven.neoforged.net");
 

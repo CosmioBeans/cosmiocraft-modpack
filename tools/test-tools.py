@@ -5,9 +5,10 @@
 
 They cover what each kind of entry ("type": mod, shaderpack, gunpack) must be, what comes with an optional extra
 (an included entry that requires one), the release's format, the server's lists, the zip checks, docs/mods.md,
-keybinds.json's Spanish texts, and settings.json's JSON and plain-file settings.
+keybinds.json's Spanish texts, settings.json's JSON and plain-file settings, and the copies of pack/facts.conf that
+the app, the dashboard and the server scripts hold.
 """
-import copy, importlib.util, io, json, os, sys, tempfile, unittest, zipfile
+import copy, importlib.util, io, json, os, re, sys, tempfile, unittest, zipfile
 
 TOOLS = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(TOOLS)
@@ -416,6 +417,84 @@ class OtherSettings(unittest.TestCase):
             'json\tconfig/Veinminer/settings.json\t["client", "allow"]\t\tfalse\tNo usage figures.',
             "lines\tconfig/badoptimizations.txt\tenable_sky_color_caching\t: \tfalse\tATMOSPHERICS sets the sky color.",
         ])
+
+
+def source(*parts):
+    """A file of the repository as text."""
+    with open(os.path.join(ROOT, *parts), encoding="utf-8") as f:
+        return f.read()
+
+
+class SharedFacts(unittest.TestCase):
+    """pack/facts.conf against the copies that the programs in other languages hold. A failure names the copy."""
+    FACTS = check_mods.FACTS
+    SITES = set(FACTS["mod_hosts"].split()) | {FACTS["loader_host"]}
+    SCRIPTS = ("install.sh", "update.sh", "dashboard.sh", "lib.sh", "uninstall.sh", "Common.ps1", "update.ps1",
+               "dashboard.ps1", "uninstall.ps1")
+
+    def test_the_file_has_every_fact(self):
+        self.assertEqual(set(self.FACTS), {"mod_hosts", "loader_host", "release_format", "server_java_start_memory",
+                                           "server_java_options", "dashboard_java_memory"})
+        self.assertTrue(all(self.FACTS.values()))
+        self.assertTrue(set(os.listdir(os.path.join(ROOT, "server"))) >= set(self.SCRIPTS))
+
+    def test_the_server_updater_takes_files_from_the_same_sites(self):
+        java = source("server", "dashboard", "src", "cosmiocraft", "dashboard", "UpdateRelease.java")
+        found = re.search(r"MOD_HOSTS\s*=\s*Set\.of\((.*?)\);", java, re.S)
+        self.assertIsNotNone(found, "UpdateRelease.java: MOD_HOSTS = Set.of(...) not found")
+        self.assertEqual(set(re.findall(r'"([^"]+)"', found[1])), self.SITES,
+                         "UpdateRelease.java: MOD_HOSTS differs from mod_hosts and loader_host in pack/facts.conf")
+
+    def app_sites(self):
+        ts = source("app", "src", "core", "http.ts")
+        found = re.search(r"ALLOWED_HOSTS[^=]*=\s*new Set\(\[(.*?)\]\)", ts, re.S)
+        self.assertIsNotNone(found, "app/src/core/http.ts: ALLOWED_HOSTS = new Set([...]) not found")
+        return set(re.findall(r"'([^']+)'", re.sub(r"//[^\n]*", "", found[1])))
+
+    def test_the_app_allows_the_same_sites(self):
+        missing = self.SITES - self.app_sites()
+        self.assertFalse(missing, f"app/src/core/http.ts: ALLOWED_HOSTS lacks {sorted(missing)} of pack/facts.conf")
+
+    def test_the_privacy_notes_name_every_site(self):
+        notes = source("docs", "privacy.md")
+        missing = sorted(site for site in self.SITES | self.app_sites() if f"`{site}`" not in notes)
+        self.assertFalse(missing, f"docs/privacy.md doesn't name {missing}")
+
+    def test_older_apps_are_only_warned_of_the_pack_s_sites(self):
+        unknown = set(build_release.HOST_APP_MIN) - set(self.FACTS["mod_hosts"].split())
+        self.assertFalse(unknown, f"build-release.py: HOST_APP_MIN names {sorted(unknown)}, not in pack/facts.conf")
+
+    def test_the_release_format(self):
+        newest = int(self.FACTS["release_format"])
+        self.assertEqual(max(build_release.RELEASE_FORMAT, build_release.TYPES_FORMAT), newest,
+                         "build-release.py's newest format differs from release_format in pack/facts.conf")
+        found = re.search(r"export const SUPPORTED_FORMAT = (\d+);", source("app", "src", "core", "pack", "data.ts"))
+        self.assertIsNotNone(found, "app/src/core/pack/data.ts: SUPPORTED_FORMAT not found")
+        self.assertEqual(int(found[1]), newest,
+                         "app/src/core/pack/data.ts: SUPPORTED_FORMAT differs from release_format in pack/facts.conf")
+
+    def test_both_installers_write_the_same_java_options(self):
+        options = [self.FACTS["server_java_start_memory"], "-Xmx<memory>G"] + self.FACTS["server_java_options"].split()
+        found = re.search(r'user_jvm_args\.txt" <<EOF\n(.*?)\nEOF\n', source("server", "install.sh"), re.S)
+        self.assertIsNotNone(found, "install.sh: the lines written to user_jvm_args.txt not found")
+        lines = [line.replace("${MEMORY}", "<memory>") for line in found[1].split("\n") if not line.startswith("#")]
+        self.assertEqual(lines, options, "install.sh: the server's Java options differ from pack/facts.conf")
+        found = re.search(r"Write-Text \$jvmPath \(\(@\((.*?)\) -join", source("server", "update.ps1"), re.S)
+        self.assertIsNotNone(found, "update.ps1: the lines written to user_jvm_args.txt not found")
+        lines = [a or b for a, b in re.findall(r"'([^']*)'|\"([^\"]*)\"", found[1])]
+        lines = [line.replace("${memory}", "<memory>") for line in lines if not line.startswith("#")]
+        self.assertEqual(lines, options, "update.ps1: the server's Java options differ from pack/facts.conf")
+
+    def test_the_dashboard_and_the_updater_get_the_same_memory(self):
+        want, seen = self.FACTS["dashboard_java_memory"], {}
+        for name in self.SCRIPTS:
+            # The server's own -Xmx is written with the installer's variable, and read back with a pattern.
+            seen[name] = re.findall(r"-Xmx\d+[kmgKMG]\b", source("server", name))
+            self.assertTrue(all(found == want for found in seen[name]),
+                            f"server/{name}: {seen[name]} differs from dashboard_java_memory in pack/facts.conf")
+        with_one = sorted(name for name, found in seen.items() if found)
+        self.assertEqual(with_one, ["dashboard.ps1", "dashboard.sh", "install.sh", "update.ps1", "update.sh"],
+                         "the scripts that start the dashboard's jar changed: name them in pack/facts.conf")
 
 
 if __name__ == "__main__":

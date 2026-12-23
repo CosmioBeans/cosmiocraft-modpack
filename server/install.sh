@@ -410,6 +410,7 @@ if [ $EXISTING = 0 ] && [ ! -f "$SERVER_DIR/server.properties" ]; then
   { cat "$RELEASE_DIR/pack/server.properties"; [ "$WHITELIST" = no ] || printf 'white-list=true\nenforce-whitelist=true\n'; } |
     write_file "$SERVER_DIR/server.properties"
 fi
+# The options are a copy of pack/facts.conf, as are update.ps1's; tools/test-tools.py compares the three.
 if [ -n "$MEMORY" ]; then
   write_file "$SERVER_DIR/user_jvm_args.txt" <<EOF
 # Java settings for the server, read by run.sh. -Xmx is the most memory it may use.

@@ -34,15 +34,32 @@ from urllib.parse import urlparse
 TOOLS = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(TOOLS)
 CACHE = os.path.join(ROOT, "downloads")
+
+
+def read_facts(path=os.path.join(ROOT, "pack", "facts.conf")):
+    """pack/facts.conf as a dict: the facts that programs in other languages hold copies of, name=value a line.
+    tools/test-tools.py compares the copies with it."""
+    facts = {}
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if line and not line.startswith("#"):
+                name, _, value = line.partition("=")
+                facts[name.strip()] = value.strip()
+    return facts
+
+
+FACTS = read_facts()
 # Where the pack's files may come from, and what a mod file may be called. tools/build-release.py checks mods.json
-# against these same rules, and the app and the server updaters refuse anything else too: a new site also goes in the
-# app's ALLOWED_HOSTS (app/src/core/http.ts) and the server updater's MOD_HOSTS (server/dashboard, UpdateRelease.java).
-MOD_HOSTS = {"cdn.modrinth.com", "maven.ftb.dev", "maven.tamaized.com"}
+# against these same rules, and the app and the server updaters refuse anything else too: they hold copies of the
+# list in pack/facts.conf (ALLOWED_HOSTS in app/src/core/http.ts, MOD_HOSTS in server/dashboard's
+# UpdateRelease.java), which tools/test-tools.py compares with it.
+MOD_HOSTS = set(FACTS["mod_hosts"].split())
 # The pack's own mods (the CosmioCraft mods) come from pre-releases in the pack's repository: a file there, and nothing
 # else on GitHub. The updaters allow the same path, of the repository their release names.
 PACK_REPOSITORY = "CosmioBeans/cosmiocraft-modpack"
 PACK_RELEASE_FILE = re.compile(r"/" + re.escape(PACK_REPOSITORY) + r"/releases/download/[^/]+/[^/]+")
-LOADER_HOST = "maven.neoforged.net"
+LOADER_HOST = FACTS["loader_host"]
 PLAIN_NAME = re.compile(r'[^\\/:*?"<>|\x00-\x1f]+')
 # The kinds of file mods.json pins ("type"; an entry without one is a mod): the folder each goes in, in players' games
 # and on the server, and the ending its file name has. Iris lists the zips in shaderpacks; Timeless and Classics Zero

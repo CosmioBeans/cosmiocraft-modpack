@@ -171,6 +171,7 @@ function Install-Server {
         Write-Text $props $text
     }
     if ($memory) {
+        # The options are a copy of pack/facts.conf, as are install.sh's; tools/test-tools.py compares the three.
         Write-Text $jvmPath ((@('# Java settings for the server, read by run.bat. -Xmx is the most memory it may use.', '-Xms2G', "-Xmx${memory}G",
             '-XX:+UseG1GC', '-XX:+ParallelRefProcEnabled', '-XX:MaxGCPauseMillis=200', '-XX:+UnlockExperimentalVMOptions',
             '-XX:+DisableExplicitGC', '-XX:G1NewSizePercent=30', '-XX:G1MaxNewSizePercent=40', '-XX:G1HeapRegionSize=8M',

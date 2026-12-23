@@ -55,10 +55,11 @@ Rules:
    checked against their SHA-512. CurseForge isn't used: its downloads need a key that a public app can't keep
    secret. The two CosmioCraft mods are files of this repository's pre-releases (tags `cosmiocraft-<version>` and
    `cosmiocraft_server-<version>`, never "latest"), the only GitHub files `tools/check-mods.py` and the server
-   updater (`UpdateRelease.java` in `server/dashboard`) accept. A new download site goes in `MOD_HOSTS` in
-   `tools/check-mods.py` and `UpdateRelease.java`, in the app's `ALLOWED_HOSTS` (`app/src/core/http.ts`), in
-   [docs/privacy.md](docs/privacy.md) with its reason, and in `HOST_APP_MIN` in `tools/build-release.py` with the
-   first app version that accepts it, so older apps are told to update.
+   updater (`UpdateRelease.java` in `server/dashboard`) accept. A new download site goes in `mod_hosts` in
+   [pack/facts.conf](pack/facts.conf), which the tools read, and in the two copies that file names (the server
+   updater's and the app's); `tools/test-tools.py` fails while a copy differs. It also needs its reason in
+   [docs/privacy.md](docs/privacy.md), and in `HOST_APP_MIN` in `tools/build-release.py` the first app version that
+   accepts it, so older apps are told to update.
 4. **Get `side` right:** content mods (blocks, items, mobs, dimensions) are `both`, since the server refuses players
    without them.
 5. **Every content mod gets quests** in the same change; libraries and mods with nothing to quest on go in
