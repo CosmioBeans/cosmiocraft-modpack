@@ -9,6 +9,10 @@ updated mod versions.
 
 ### For players
 
+- A player joining no longer freezes the server for about three seconds. Before, mobs and blocks stood still for
+  everyone online while the server read more than 8,000 recipe advancements from the joining player's file. Quark
+  unlocks every recipe at login, so they did nothing, and they are no longer loaded (CosmioCraft mod 0.2.9). Recipes
+  stay unlocked.
 - The common works board has its title in the game's language. Before, every game showed it in English.
 
 ### For servers
@@ -47,6 +51,10 @@ updated mod versions.
 - As root, the installer and the uninstaller also refuse a release that a group can write to, unless the group is
   root's or the one named after the account that runs `sudo`. Before, they refused files of another account and files
   every account can write, and accepted a release that a shared group such as `users` could change.
+- A player's file in `world/advancements/` loses its recipe entries, which are most of the file, at the first save
+  after the player's next join, and the log says how many were left out. The server's start log names the number of
+  advancements it doesn't load. With Quark's Automatic Recipe Unlock or its "Filter Recipe Advancements" switched
+  off in `config/quark-common.toml`, recipe advancements load as before.
 - The update files Veinminer downloaded into `config/Veinminer/update/` under an earlier pack are removed when the
   server or the game starts (CosmioCraft mod 0.2.9). Nothing used them.
 

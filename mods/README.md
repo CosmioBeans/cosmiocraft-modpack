@@ -55,6 +55,10 @@ the server, since a refused player's game has none of its files.
 - a world that closes while land is still being generated, in a player's game or on the server: Minecraft can take the
   same unfinished chunk in and out of its queue without end, and the closing never finishes. Such a chunk now waits for
   the next tick, and the chunks are finished in between;
+- joins that don't hold the server: advancements that only unlock recipes are not loaded while Quark unlocks every
+  recipe at login, and their entries are taken out of a player's file before the game reads it
+  (`RecipeAdvancements`). With the pack's mods a player's file held more than 8,000 of them, and the game reads that
+  file on the server thread in a step whose time grows with the square of the number of entries;
 - data for the pack's mods: advancements (among them a hidden one for Emotecraft emotes, through the trigger
   `cosmiocraft:emote_played`, and two parents that Dungeons and Taverns and When Dungeons Arise name but don't have),
   Northstar rocket fuel, Bountiful decrees, items hidden from recipe viewers, bastion loot, sources for More Armor

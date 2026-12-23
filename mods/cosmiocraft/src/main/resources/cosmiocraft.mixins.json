@@ -10,6 +10,8 @@
     "NetworkRegistryMixin",
     "NorthstarStructuresLogMixin",
     "NorthstarWormNestMixin",
+    "PlayerAdvancementsMixin",
+    "ServerAdvancementManagerMixin",
     "ServerIconMixin",
     "VeinminerUpdatesMixin"
   ],
