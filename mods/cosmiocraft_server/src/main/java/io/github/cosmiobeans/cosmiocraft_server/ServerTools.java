@@ -12,6 +12,7 @@ import io.github.cosmiobeans.cosmiocraft_server.files.Json;
 import io.github.cosmiobeans.cosmiocraft_server.files.ModPaths;
 import io.github.cosmiobeans.cosmiocraft_server.files.Writer;
 import io.github.cosmiobeans.cosmiocraft_server.health.Health;
+import io.github.cosmiobeans.cosmiocraft_server.health.JoinTimes;
 import io.github.cosmiobeans.cosmiocraft_server.integration.ChunkyHooks;
 import io.github.cosmiobeans.cosmiocraft_server.integration.FtbQuestsHooks;
 import io.github.cosmiobeans.cosmiocraft_server.net.Connections;
@@ -75,6 +76,7 @@ public final class ServerTools {
     public final Milestones milestones;
     public final CommonWorks works;
     public final Health health;
+    private final JoinTimes joinTimes = new JoinTimes();
     public final Pregen pregen;
     private final RulesFile rules;
     public final DashboardLink dashboard;
@@ -150,12 +152,16 @@ public final class ServerTools {
                 tools.onStopped(event)));
         NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> safely("the last commands", () ->
                 runLastCommands(event.getServer())));
+        NeoForge.EVENT_BUS.addListener((ServerTickEvent.Pre event) -> safely("the join times", () ->
+                tools.onTickStart()));
         NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post event) -> safely("the periodic update", () ->
                 tools.onTick(event)));
         NeoForge.EVENT_BUS.addListener((LevelEvent.CreateSpawnPosition event) -> safely("the spawn setting", () ->
                 tools.onCreateSpawn(event)));
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedInEvent event) -> safely("a join", () -> {
             if (event.getEntity() instanceof ServerPlayer player) {
+                tools.joinTimes.joined(player.getUUID(), player.getGameProfile().getName(), Instant.now(),
+                        System.nanoTime());
                 tools.milestones.onJoin(player);
             }
         }));
@@ -358,6 +364,7 @@ public final class ServerTools {
 
     private void onStopped(ServerStoppedEvent event) {
         Instant now = Instant.now();
+        joinTimes.clear();
         boolean clean = stopping;
         String run = runId;
         long uptime = runStart == null ? 0 : Duration.between(runStart, now).toSeconds();
@@ -416,6 +423,28 @@ public final class ServerTools {
     }
 
     // Ticks
+
+    /**
+     * The game starts to finish this player's login; the join times count from here (see {@link JoinTimes}). The
+     * game calls its method on a network thread first, which is not the start.
+     */
+    public static void loginStarts(UUID id) {
+        ServerTools tools = active;
+        MinecraftServer current = tools == null ? null : tools.server;
+        if (current != null && current.isSameThread()) {
+            safely("a login's start", () -> tools.joinTimes.started(id, System.nanoTime()));
+        }
+    }
+
+    private void onTickStart() {
+        for (JoinTimes.Time time : joinTimes.tick(System.nanoTime())) {
+            event(Event.of("join-time", time.joined())
+                    .put("name", time.name())
+                    .put("uuid", time.id().toString())
+                    .put("loginMs", time.loginMs() < 0 ? null : Health.round(time.loginMs()))
+                    .put("worstTickMs", Health.round(time.worstTickMs())));
+        }
+    }
 
     private void onTick(ServerTickEvent.Post event) {
         MinecraftServer current = event.getServer();

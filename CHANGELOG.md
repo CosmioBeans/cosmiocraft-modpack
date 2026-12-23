@@ -57,6 +57,10 @@ updated mod versions.
   off in `config/quark-common.toml`, recipe advancements load as before.
 - The update files Veinminer downloaded into `config/Veinminer/update/` under an earlier pack are removed when the
   server or the game starts (CosmioCraft mod 0.2.9). Nothing used them.
+- The dashboard's **Health** page has a **Joins** list: each join of the last 24 hours with the longest tick around
+  it and the time its login step took on the server thread, and the worst of them in the list's head. A tick of a
+  second or more is marked. CosmioCraft server tools 0.3.4 times each join and writes it as a `join-time` event
+  (`mods/cosmiocraft_server/docs/server-files.md`).
 
 ## [1.6.3] - 2026-12-21
 

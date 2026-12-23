@@ -8,6 +8,7 @@ import java.nio.file.Path;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.format.DateTimeParseException;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -23,14 +24,30 @@ import java.util.regex.Matcher;
  * shows (starts, stops, refused connections, announced advancements) joins the log's own entry (see
  * {@link LogBook.ModEvent}); the rest (throttles, address alerts, approvals, firsts, chapters, Common works, restart
  * notices, lag by dimension, pregeneration) becomes entries of its own. Heartbeats, joins, departures and dimension
- * changes add no entry.
+ * changes add no entry. The times of the last joins are kept for Health ({@link #joinTimes}).
  *
  * <p>Runs: a run-start whose run has no run-stop before the next run-start ended without the game stopping (the
  * process was ended, or the machine stopped). Such a run gets a stop entry, marked "killed", at its last heartbeat;
  * so does the latest run once {@link #endRun} hears that the game is gone.
  */
 public final class ModLog {
+    /**
+     * One join as the mod timed it: how long the server thread took to finish the login ({@code loginMs}, below zero
+     * when the mod didn't see its start) and the longest tick around the join.
+     */
+    public record JoinTime(long time, String name, double loginMs, double worstTickMs) {
+        Map<String, Object> toJson() {
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("time", time);
+            m.put("name", name);
+            if (loginMs >= 0) m.put("loginMs", loginMs);
+            m.put("worstTickMs", worstTickMs);
+            return m;
+        }
+    }
+
     private static final int HISTORY_DAYS = 60;
+    private static final int KEEP_JOINS = 200;
     /** How far apart in time the mod's event and the log's line about the same thing may be. */
     static final long SAME_MS = 10_000;
 
@@ -48,6 +65,7 @@ public final class ModLog {
     private long runStart;
     private long runLast;
     private volatile long lastHeartbeat;
+    private final ArrayDeque<JoinTime> joins = new ArrayDeque<>();
 
     public ModLog(Path folder, LogBook log, ZoneId zone) {
         this.folder = folder;
@@ -58,6 +76,13 @@ public final class ModLog {
     /** The newest heartbeat in the files: the server ran then. */
     public long lastHeartbeat() {
         return lastHeartbeat;
+    }
+
+    /** The joins the mod timed at or after that moment, oldest first; at most the last 200. */
+    public synchronized List<JoinTime> joinTimes(long since) {
+        List<JoinTime> out = new ArrayList<>();
+        for (JoinTime j : joins) if (j.time() >= since) out.add(j);
+        return out;
     }
 
     /** Reads the last two months of event files into the logbook, before following the newest one. */
@@ -181,6 +206,14 @@ public final class ModLog {
                     x -> true));
             }
             case "heartbeat" -> lastHeartbeat = Math.max(lastHeartbeat, time);
+            case "join-time" -> {
+                String name = Json.string(e.get("name"));
+                if (name != null && e.get("worstTickMs") instanceof Number worst) {
+                    joins.addLast(new JoinTime(time, name, e.get("loginMs") instanceof Number n ? n.doubleValue() : -1,
+                        worst.doubleValue()));
+                    while (joins.size() > KEEP_JOINS) joins.removeFirst();
+                }
+            }
             case "run-stop" -> {
                 Map<String, Object> d = detail(type, e, "run", "uptimeSeconds", "clean", "crashReport");
                 if (Objects.equals(e.get("run"), run) || run == null) run = null;

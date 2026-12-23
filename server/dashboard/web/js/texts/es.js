@@ -775,6 +775,9 @@ export default {
     laggingRow: (length, worst) => `durante ${length}; peor tick: ${worst}`,
     laggingNow: (worst) => `todavía retrasada; peor tick: ${worst}`,
     laggingMore: (n) => `${num(n)} más en las últimas 24 horas`,
+    joins: 'Entradas',
+    joinsNone: 'Ninguna entrada medida en las últimas 24 horas. CosmioCraft server tools 0.3.4 o posterior mide cada entrada.',
+    joinColumns: { time: 'Hora', player: 'Jugador', worst: 'Peor tick', login: 'Inicio de sesión' },
 
     day: 'Últimas 24 horas',
     fellBehind: 'Se atrasó',

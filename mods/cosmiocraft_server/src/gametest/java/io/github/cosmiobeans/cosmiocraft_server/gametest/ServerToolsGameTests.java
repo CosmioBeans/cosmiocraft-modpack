@@ -12,7 +12,9 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.lang.reflect.Method;
 import java.time.LocalDate;
+import java.util.Arrays;
 import java.util.List;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.gametest.framework.GameTest;
@@ -22,6 +24,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.ServerConfigurationPacketListenerImpl;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.neoforged.fml.ModList;
@@ -198,6 +201,41 @@ public final class ServerToolsGameTests {
             helper.fail("file trouble: " + e);
         }
         helper.succeed();
+    }
+
+    /**
+     * A second after a join, its times are in the event file. The test server runs its ticks without a pause, so the
+     * test holds the server thread for that second, as a slow login would: that is the long tick it then finds. The
+     * mock player joins without the game's login step, so that step's time is empty; its hook is in the game's class
+     * (the class would not load with a failed one).
+     */
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void aJoinIsTimed(GameTestHelper helper) {
+        ServerTools tools = ServerTools.active();
+        MinecraftServer server = helper.getLevel().getServer();
+        helper.assertTrue(tools != null, "no server tools");
+        helper.assertTrue(Arrays.stream(ServerConfigurationPacketListenerImpl.class.getDeclaredMethods())
+                .map(Method::getName).anyMatch(name -> name.contains("cosmiocraft_server$loginStarts")),
+                "the game's login step has no hook");
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        String uuid = player.getUUID().toString();
+        server.getPlayerList().remove(player);
+        helper.assertTrue(findEvent(tools, "join-time", uuid) == null, "the join was timed before its second was over");
+        try {
+            Thread.sleep(1100);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+        helper.succeedWhen(() -> {
+            JsonObject time = findEvent(tools, "join-time", uuid);
+            helper.assertTrue(time != null, "no join-time event for the mock player");
+            helper.assertTrue(time.has("loginMs") && time.get("loginMs").isJsonNull(), "a login time out of nowhere: "
+                    + time);
+            helper.assertTrue(time.get("worstTickMs").getAsDouble() >= 1000, "the long tick was not counted: " + time);
+            JsonObject join = findEvent(tools, "join", uuid);
+            helper.assertTrue(join != null && Json.string(join, "time").equals(Json.string(time, "time")),
+                    "the times of the join and of its timing differ");
+        });
     }
 
     /** Runs a task on the mod's writer thread and waits for it, as the mod's own timers would. */

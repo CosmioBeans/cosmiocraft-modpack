@@ -121,6 +121,24 @@ final class ModTests {
         same(List.of(), mod.take(event(t, "heartbeat", "run", "r1", "uptimeSeconds", 60)));
         same(t, mod.lastHeartbeat());
 
+        // The times of a join add no entry; Health asks for them.
+        same(List.of(), mod.joinTimes(0));
+        same(List.of(), mod.take(event(t, "join-time", "name", "Ferret_99", "uuid", "u1", "loginMs", 3012.5,
+            "worstTickMs", 3050.25)));
+        same(List.of(), mod.take(event(t + 5000, "join-time", "name", "Tomasz_W", "uuid", "u2", "loginMs", null,
+            "worstTickMs", 61)));
+        same(List.of(), mod.take(event(t + 6000, "join-time", "name", "Ferret_99")));
+        same(List.of(), mod.take(event(t + 7000, "join-time", "worstTickMs", 50)));
+        same(List.of(new ModLog.JoinTime(t, "Ferret_99", 3012.5, 3050.25), new ModLog.JoinTime(t + 5000, "Tomasz_W", -1, 61)),
+            mod.joinTimes(0));
+        same(List.of(new ModLog.JoinTime(t + 5000, "Tomasz_W", -1, 61)), mod.joinTimes(t + 1));
+        same(Map.of("time", t, "name", "Ferret_99", "loginMs", 3012.5, "worstTickMs", 3050.25),
+            mod.joinTimes(0).get(0).toJson());
+        same(Map.of("time", t + 5000, "name", "Tomasz_W", "worstTickMs", 61.0), mod.joinTimes(0).get(1).toJson());
+        for (int i = 0; i < 250; i++) mod.take(event(t + 10_000 + i, "join-time", "name", "Ferret_99", "worstTickMs", 50));
+        same(200, mod.joinTimes(0).size());
+        same(t + 10_050, mod.joinTimes(0).get(0).time());
+
         List<LogBook.ModEvent> refused = mod.take(event(t, "refused", "name", "Tomasz_W", "address", "203.0.113.4",
             "reason", "channels", "text", "Mismatched mod channel list", "mods", List.of("Create", "Supplementaries")));
         same(1, refused.size());

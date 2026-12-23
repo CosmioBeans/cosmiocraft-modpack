@@ -119,10 +119,10 @@ The dashboard is a web page for running the server from any computer or phone on
 app's 12 languages. The **Logbook**, its home page, shows the server's state, who is online, Needs attention, and the
 events from two months of the game's logs. **Console** shows the live log, with a prompt for console commands (over
 RCON).
-**Health** shows performance by dimension, crash reports with the mods they name, the log's warnings and errors by
-source, and a 10-second tracking run (NeoForge's `neoforge track` over RCON) that names the entities and block entities
-costing the most tick time; online operators see its messages while the game's `broadcast-rcon-to-ops` is on (the
-default).
+**Health** shows performance by dimension, the joins of the last 24 hours with the longest tick around each, crash
+reports with the mods they name, the log's warnings and errors by source, and a 10-second tracking run (NeoForge's
+`neoforge track` over RCON) that names the entities and block entities costing the most tick time; online operators see
+its messages while the game's `broadcast-rcon-to-ops` is on (the default).
 [Players](#players-and-addresses), [World](#the-world-page) and [Server](#the-server-page) are described below.
 
 Needs attention lists what calls for an operator, such as refused joins, a known name from a new address, unexpected
@@ -344,9 +344,9 @@ console.
   entities and players by dimension. Without it, or when it is stale, Health takes tick times from `neoforge tps`
   over RCON once a minute.
 - **`rules.json`**, written when a game rule changes: every rule with its value and default, for the World page.
-- **`events-<date>.jsonl`**, one a day: logbook events the game's log lacks, such as refusals with the mod's reason,
-  held logins, firsts, lag by dimension, pregeneration progress (paused while players are online), throttled
-  addresses and runs that ended without the game stopping.
+- **`events-<date>.jsonl`**, one a day: events the game's log lacks, such as refusals with the mod's reason, held
+  logins, firsts, lag by dimension, the time each join took, pregeneration progress (paused while players are online),
+  throttled addresses and runs that ended without the game stopping.
 - **Held logins:** with the hold on (`connections.hold` in `config/cosmiocraft_server-common.toml`), a whitelisted
   offline name arriving from an address it never joined from is refused until an operator approves it. Needs
   attention shows each held login of the last day with **Approve**, which runs `cosmiocraft approve <name> <address>`

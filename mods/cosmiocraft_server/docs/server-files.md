@@ -158,8 +158,11 @@ and outside the "since the last session" line.
 |---|---|---|
 | `lag` | A dimension's mean tick time has stayed above `lagMilliseconds` (50) for `lagSeconds` (10) | `dimension`, `meanMs`, `worstMs` (worst tick in the lag so far), `seconds`, `players` |
 | `lag-end` | That dimension is back below the threshold | `dimension`, `meanMs`, `worstMs` (worst tick in the whole lag), `seconds` (the lag's length), `players` |
+| `join-time` | One second after a player has joined; its `time` is the join's | `name`, `uuid`, `loginMs` (how long the server thread took to finish the login: reading the player's files, building the player and placing it in the world; null when the start was not seen), `worstTickMs` (the longest tick from the one the join fell in until a second after it) |
 
 The tick times are the ones NeoForge keeps for each dimension: the last 100 ticks, as `/neoforge tps` shows them.
+A tick in `join-time` is the time from one tick's start to the next one's, 50 ms on a server that keeps up: no tick
+runs while the game finishes a login, so a slow login shows as one long tick.
 
 ### Pregeneration (Chunky)
 

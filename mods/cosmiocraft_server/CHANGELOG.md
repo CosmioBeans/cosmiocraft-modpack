@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.4
+
+- Each join is timed. A second after a player has joined, the event `join-time` records how long the server thread
+  took to finish the login and the longest tick around it (docs/server-files.md). No tick runs while the game
+  finishes a login, so this is the freeze the players online see at a join. The dashboard's Health page lists the
+  last joins with it.
+
 ## 0.3.3
 
 - The Spanish answer of `/cosmiocraft update` is worded like the other answers.

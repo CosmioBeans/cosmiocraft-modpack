@@ -786,6 +786,10 @@ public final class Dashboard {
         m.put("lag", lag);
         // The server mod's lag by dimension: when each lag began, how long it lasted, its worst tick.
         m.put("lagging", lagging);
+        // The joins the server mod timed: how long each one held the server.
+        List<Map<String, Object>> joins = new ArrayList<>();
+        for (ModLog.JoinTime j : modLog.joinTimes(Math.max(now - DAY, start))) joins.add(j.toJson());
+        m.put("joins", joins);
 
         Map<String, Object> machineNow = machine.snapshot();
         Metrics.Sample last = metrics.latest();

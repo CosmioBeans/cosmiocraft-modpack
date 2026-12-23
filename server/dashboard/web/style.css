@@ -425,6 +425,44 @@ code {
   }
 }
 
+/* The timed joins take five rows and scroll inside their frame. In a window too short for the column, this panel
+   gives up height before the page scrolls, down to two rows under its head. */
+.health-page .joins .panel-body {
+  max-height: 212px;
+}
+
+/* A player's name takes the width the other columns leave and is cut there (the full name is its title), so the
+   table never scrolls sideways. */
+.health-page .joins .player {
+  width: 100%;
+  max-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (min-width: 981px) {
+  .health-page .column > .panel.joins {
+    flex-shrink: 1;
+    min-height: auto;
+  }
+
+  .health-page .joins .panel-head {
+    flex-shrink: 0;
+  }
+
+  .health-page .joins.timed .panel-body {
+    min-height: 125px;
+  }
+}
+
+/* Beside the first column in a window of medium width, the frame has room for three columns: the login's goes. */
+@media (min-width: 981px) and (max-width: 1340px) {
+  .health-page .joins .login {
+    display: none;
+  }
+}
+
 /* Room for the chart before it arrives: the dimensions over it stay where they are. */
 .health-page .day .panel-body {
   min-height: 196px;

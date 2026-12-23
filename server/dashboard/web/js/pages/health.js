@@ -18,6 +18,10 @@ const DAY = 24 * HOUR;
 const SLACK = 2 * 60_000;
 /** Lags by dimension listed under the chart; the rest are counted. */
 const LAGGING = 5;
+/** A join whose worst tick is this long or longer is marked: the players online saw the server stand still. */
+const FREEZE = 1000;
+/** A tick or a login from a second on reads in seconds: 3.4 sec, 310 ms. */
+const held = (v) => (v >= 1000 ? secondsLong(v) : ms(v));
 
 export async function show(main, ctx) {
   const H = t.health;
@@ -26,13 +30,15 @@ export async function show(main, ctx) {
   const day = panel(H.day, { flush: true });
   day.classList.add('day');
   const tracking = panel(H.tracking, { size: 'grow', flush: true });
+  const joins = panel(H.joins, { flush: true });
+  joins.classList.add('joins');
   const crashes = panel(H.crashes, { size: 'short', flush: true });
   const problems = panel(H.problems, { size: 'grow', flush: true });
   const status = h('div', { class: 'page-status' });
   fill(main, h('div', { class: 'page fit health-page' }, head.el, status,
     h('div', { class: 'columns' },
       h('div', { class: 'column' }, dims, day),
-      h('div', { class: 'column' }, tracking, crashes, problems))));
+      h('div', { class: 'column' }, tracking, joins, crashes, problems))));
 
   let data = null;
   /** The chart's series: a dimension's key, or null for the overall tick time. */
@@ -54,7 +60,7 @@ export async function show(main, ctx) {
       data = d;
       draw();
     },
-    panels: [dims, day, tracking, crashes, problems],
+    panels: [dims, day, tracking, joins, crashes, problems],
     status,
   });
 
@@ -63,6 +69,7 @@ export async function show(main, ctx) {
     drawDimensions();
     drawDay();
     drawTracking();
+    drawJoins();
     drawCrashes();
     drawProblems();
   }
@@ -259,6 +266,34 @@ export async function show(main, ctx) {
           h('td', { class: 'num' }, micros(e.micros)))))),
     ];
     fill(tracking.body, table(H.entities, tr.entities), table(H.blockEntities, tr.blockEntities));
+  }
+
+  // ---- joins ------------------------------------------------------------------------------------------------------
+
+  /** The joins the server mod timed in the last day, newest first: the worst tick around each, and its login step. */
+  function drawJoins() {
+    const list = [...(data.joins ?? [])].reverse();
+    joins.classList.toggle('timed', list.length > 0);
+    if (list.length === 0) {
+      joins.count('');
+      showEmpty(joins.body, H.joinsNone);
+      return;
+    }
+    joins.count(values([
+      [H.day, number(list.length)],
+      [H.worstTick, held(Math.max(...list.map((j) => j.worstTickMs)))],
+    ]));
+    redraw(joins.body, h('table', { class: 'table' },
+      h('thead', null, h('tr', null,
+        h('th', { scope: 'col' }, H.joinColumns.time),
+        h('th', { scope: 'col', class: 'player' }, H.joinColumns.player),
+        h('th', { scope: 'col', class: 'num' }, H.joinColumns.worst),
+        h('th', { scope: 'col', class: 'num login' }, H.joinColumns.login))),
+      h('tbody', null, list.map((j) => h('tr', null,
+        h('td', { class: 'mono faint date' }, clock(j.time)),
+        h('td', { class: 'player', title: j.name }, j.name),
+        cell(held(j.worstTickMs), { class: `num${j.worstTickMs >= FREEZE ? ' over' : ''}` }),
+        cell(j.loginMs === undefined ? null : held(j.loginMs), { class: 'num login' }))))));
   }
 
   // ---- crash reports ----------------------------------------------------------------------------------------------
