@@ -1492,7 +1492,7 @@ final class Update {
         int status = outside.run(List.of(java, "-Djava.io.tmpdir=" + temp, "-jar", "neoforge-installer.jar", "--installServer",
             target), staging, Map.of(), log);
         Path savedArgs = bk.dir.resolve("files").resolve("user_jvm_args.txt");
-        if (Files.isRegularFile(savedArgs)) Files.write(server.resolve("user_jvm_args.txt"), Files.readAllBytes(savedArgs));
+        if (Files.isRegularFile(savedArgs)) FileReplace.write(server.resolve("user_jvm_args.txt"), Files.readAllBytes(savedArgs));
         if (status != 0 || !Files.isRegularFile(neoforgeArgs())) {
             if (Files.isRegularFile(log)) {
                 List<String> lines = Files.readAllLines(log, StandardCharsets.UTF_8);
@@ -1580,7 +1580,8 @@ final class Update {
             Files.copy(props, bk.dir.resolve("files").resolve("server.properties"), StandardCopyOption.REPLACE_EXISTING);
             bk.note("file", "server.properties");
         }
-        Files.write(props, String.join("\n", lines).getBytes(StandardCharsets.ISO_8859_1));   // in place: owner and mode stay
+        // The file holds the RCON password: the new one is private until it has the old one's owner and permissions.
+        FileReplace.write(props, String.join("\n", lines).getBytes(StandardCharsets.ISO_8859_1));
         note("Server list message: now names " + release.name + " " + release.version);
     }
 
@@ -1682,19 +1683,19 @@ final class Update {
         if (java != null) {
             Path file = tool.resolve("java.txt");
             byte[] text = (java + "\n").getBytes(StandardCharsets.UTF_8);
-            if (!Files.isRegularFile(file) || !Arrays.equals(Files.readAllBytes(file), text)) Files.write(file, text);
+            if (!Files.isRegularFile(file) || !Arrays.equals(Files.readAllBytes(file), text)) FileReplace.write(file, text);
         }
         if (windows) {
             Path helper = tool.resolve("java-path.bat");
             String javaPath = javaPathBat();
             if (!Files.isRegularFile(helper) || !Files.readString(helper, StandardCharsets.UTF_8).equals(javaPath)) {
-                Files.writeString(helper, javaPath, StandardCharsets.UTF_8);
+                FileReplace.write(helper, javaPath);
             }
             Path bat = server.resolve("start.bat");
             String text = startBat(release.name);
             boolean had = Files.isRegularFile(bat);
             if (!had || !Files.readString(bat, StandardCharsets.UTF_8).equals(text)) {
-                Files.writeString(bat, text, StandardCharsets.UTF_8);
+                FileReplace.write(bat, text);
                 note(had ? "Updated start.bat." : "Made start.bat, which starts the server from now on (it puts a waiting update in first).");
             }
             // START_COMMAND as the installer of 1.2.1 and earlier wrote it (with run.bat) now runs start.bat.
@@ -1711,7 +1712,7 @@ final class Update {
                 }
             }
             if (changed) {
-                Files.writeString(conf, f.text(), StandardCharsets.UTF_8);
+                FileReplace.write(conf, f.text());
                 note("settings.conf: START_COMMAND now runs start.bat instead of run.bat.");
             }
             return;

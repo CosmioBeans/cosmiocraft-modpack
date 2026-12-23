@@ -22,6 +22,9 @@ updated mod versions.
 - The dashboard holds at most 200 connections at once and closes a request that hasn't arrived in full after 30
   seconds. Before, a device on the network could open any number of connections, send a byte on each and hold them
   open, before any sign-in. The limits are in `dashboard.jar`, so every way of starting it has them.
+- The updater and the dashboard write `server.properties`, the mods' settings they edit, `dashboard.conf`, a file
+  put back by a rollback and the start files as a new file that then takes the old one's place, with its owner and
+  permissions. Before, these were written in place, and a power cut or a full disk in that moment left half a file.
 
 ## [1.6.3] - 2026-12-21
 

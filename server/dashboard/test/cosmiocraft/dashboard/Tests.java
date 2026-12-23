@@ -103,6 +103,7 @@ public final class Tests {
             test("server.properties lines are changed in place", Tests::properties);
             test("Names are looked up, addresses never are", Tests::noReverseLookups);
             test("A file held open for a moment is still replaced", () -> fileReplace(root.resolve("replace")));
+            test("A file is written whole and keeps its permissions", () -> fileWrite(root.resolve("written")));
             ServerTests.all(root, Tests::test);
             ModTests.all(root, Tests::test);
             CommandTests.all(root, Tests::test);
@@ -181,6 +182,60 @@ public final class Tests {
         } catch (java.nio.file.NoSuchFileException expected) {
             yes(!Files.exists(orphan), "the temporary file of a failed move is deleted");
         }
+    }
+
+    /**
+     * FileReplace.write: the content is there whole with no new file left beside it, a file keeps its permissions
+     * (where there are any), a link still leads to its file, and a file whose folder takes no new file is written.
+     */
+    private static void fileWrite(Path folder) throws Exception {
+        Path file = folder.resolve("deep").resolve("server.properties");
+        FileReplace.write(file, "motd=one\n");
+        same("motd=one\n", Files.readString(file));
+        FileReplace.write(file, "motd=two\n".getBytes(StandardCharsets.ISO_8859_1));
+        same("motd=two\n", Files.readString(file));
+        Path beside = file.resolveSibling("server.properties" + FileReplace.NEW);
+        yes(!Files.exists(beside), "no new file is left beside it");
+        // One left by a run that was killed is no obstacle.
+        Files.writeString(beside, "half");
+        FileReplace.write(file, "motd=three\n");
+        same("motd=three\n", Files.readString(file));
+        yes(!Files.exists(beside), "the leftover is gone");
+
+        // The dashboard's own writers go through it.
+        ConfigEdit.write(file, ConfigEdit.bytes("motd=four\n"));
+        same("motd=four\n", Files.readString(file));
+        yes(!Files.exists(beside), "no new file after a config edit");
+
+        if (Files.getFileStore(file).supportsFileAttributeView("posix")) {
+            // The password in it stays its owner's: the file keeps the permissions it had.
+            Files.setPosixFilePermissions(file, java.nio.file.attribute.PosixFilePermissions.fromString("rw-r-----"));
+            FileReplace.write(file, "motd=five\n");
+            same("rw-r-----", java.nio.file.attribute.PosixFilePermissions.toString(Files.getPosixFilePermissions(file)));
+            Files.setPosixFilePermissions(file, java.nio.file.attribute.PosixFilePermissions.fromString("rwxr-xr-x"));
+            FileReplace.write(file, "motd=six\n");
+            same("rwxr-xr-x", java.nio.file.attribute.PosixFilePermissions.toString(Files.getPosixFilePermissions(file)));
+            // A folder that takes no new file: the file is written in place, as before.
+            Files.setPosixFilePermissions(file, java.nio.file.attribute.PosixFilePermissions.fromString("rw-r--r--"));
+            Files.setPosixFilePermissions(file.getParent(), java.nio.file.attribute.PosixFilePermissions.fromString("r-xr-xr-x"));
+            try {
+                FileReplace.write(file, "motd=seven\n");
+                same("motd=seven\n", Files.readString(file));
+            } finally {
+                Files.setPosixFilePermissions(file.getParent(), java.nio.file.attribute.PosixFilePermissions.fromString("rwxr-xr-x"));
+            }
+        }
+
+        Path link = folder.resolve("link.properties");
+        try {
+            Files.createSymbolicLink(link, file);
+        } catch (IOException | UnsupportedOperationException e) {
+            System.out.println("      (links can't be made here: " + e + ")");
+            return;
+        }
+        FileReplace.write(link, "motd=linked\n");
+        yes(Files.isSymbolicLink(link), "the link is still a link");
+        same("motd=linked\n", Files.readString(file));
     }
 
     // ---- the parsers ---------------------------------------------------------------------------------------------

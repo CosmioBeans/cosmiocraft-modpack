@@ -264,8 +264,8 @@ final class UpdateBackup {
                         if (Files.isRegularFile(saved)) {
                             Path live = server.resolve(value);
                             Files.createDirectories(live.getParent());
-                            // In place, when the file is there, so that it keeps its owner and permissions.
-                            if (Files.isRegularFile(live)) Files.write(live, Files.readAllBytes(saved));
+                            // A file that is there keeps its owner and permissions.
+                            if (Files.isRegularFile(live)) FileReplace.write(live, Files.readAllBytes(saved));
                             else Files.copy(saved, live, StandardCopyOption.COPY_ATTRIBUTES);
                         }
                     }

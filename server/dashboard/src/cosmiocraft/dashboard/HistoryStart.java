@@ -30,9 +30,8 @@ public final class HistoryStart {
         if (time < 0 || time > System.currentTimeMillis() + 60_000) {
             throw new RequestError("history.invalid", "The history start must be a moment in the past.");
         }
-        Files.createDirectories(file.getParent());
         // An empty file is no start: the setting itself is kept, like every other file.
-        Files.writeString(file, time == 0 ? "" : time + "\n", StandardCharsets.UTF_8);
+        FileReplace.write(file, time == 0 ? "" : time + "\n");
         start = time;
     }
 

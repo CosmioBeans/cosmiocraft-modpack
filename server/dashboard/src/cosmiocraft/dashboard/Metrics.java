@@ -110,7 +110,7 @@ public final class Metrics {
             // Written again without what's too old, in this format.
             StringBuilder out = new StringBuilder(HEADER).append('\n');
             for (Sample s : samples) out.append(s.tsv()).append('\n');
-            Files.writeString(file, out.toString(), StandardCharsets.UTF_8);
+            FileReplace.write(file, out.toString());
         } catch (IOException ignored) {
             // a new history, then
         }

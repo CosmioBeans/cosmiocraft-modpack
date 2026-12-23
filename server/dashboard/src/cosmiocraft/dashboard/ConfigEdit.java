@@ -38,11 +38,9 @@ final class ConfigEdit {
         return new String(Files.readAllBytes(file), StandardCharsets.ISO_8859_1);
     }
 
-    /** Writes the file in place, so that it keeps its owner and permissions; makes it and its folders when missing. */
+    /** Writes the file whole, keeping its owner and permissions; makes it and its folders when missing. */
     static void write(Path file, String bytes) throws IOException {
-        Path parent = file.getParent();
-        if (parent != null) Files.createDirectories(parent);
-        Files.write(file, bytes.getBytes(StandardCharsets.ISO_8859_1));
+        FileReplace.write(file, bytes.getBytes(StandardCharsets.ISO_8859_1));
     }
 
     // ---- lines --------------------------------------------------------------------------------------------------
