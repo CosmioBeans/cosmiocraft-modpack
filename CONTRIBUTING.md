@@ -153,14 +153,14 @@ Rules:
     [`pack/data-overrides.toml`](pack/data-overrides.toml) doesn't list them for that namespace. Read what each
     copy does first: what it takes away from the game or from the other mod is fixed in the CosmioCraft mod, which
     can ship the file again, or told to players in a quest or a mod page.
-14. **A chest in a structure has its loot table:** the game fills a chest, a barrel, a pot or a vault with nothing,
-    and logs nothing, when the loot table its structure piece names doesn't exist: a misspelled or renamed table,
-    or one of a mod the pack lacks. `tools/check-mods.py` reads every structure piece of the server's set and fails
-    for such a table. A piece that generates gets a stand-in, a loot table of that name in the CosmioCraft mod
-    (`mods/cosmiocraft/src/main/resources/data/<namespace>/loot_table/`) that loads only with the piece's mod and
-    rolls the table that was meant; a piece that never generates goes in
-    [`pack/missing-loot.toml`](pack/missing-loot.toml) with a word about it. The check also fails for a table
-    listed there that is no longer missing.
+14. **A chest in a structure has its loot table:** the game fills a chest, a barrel, a pot or a vault with nothing, and
+    logs nothing, when the loot table its structure piece names doesn't exist: a misspelled or renamed table, or one of
+    a mod the pack lacks. `tools/check-mods.py` reads every structure piece of the server's set, the rewards of its
+    trial spawners and what they drop while ominous included, and fails for such a table. A piece that generates gets a
+    stand-in, a loot table of that name in the CosmioCraft mod
+    (`mods/cosmiocraft/src/main/resources/data/<namespace>/loot_table/`) that loads only with the piece's mod and rolls
+    the table that was meant; a piece that never generates goes in [`pack/missing-loot.toml`](pack/missing-loot.toml)
+    with a word about it. The check also fails for a table listed there that is no longer missing.
 15. **Every ore is in the block tag `c:ores`:** the Veinmine enchantment mines the blocks of that tag as one vein.
     `tools/check-mods.py` fails for a block of the server's set that is named as an ore (`..._ore`) or sits in a
     tag named for ores and is outside `c:ores`. The CosmioCraft mod's `data/c/tags/block/ores.json` adds it; a

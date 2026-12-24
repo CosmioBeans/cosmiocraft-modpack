@@ -70,9 +70,10 @@ the server, since a refused player's game has none of its files.
   of the six dimensions that mods add, in `data/cosmiocraft/neoforge/biome_modifier`;
 - the same files hold wild monsters back at a portal (`OwnDimensions`): a monster of a mod outside a file's list does
   not travel to a dimension of the mods the file names, unless it never despawns (a name tag);
-- stand-ins for 26 loot tables that other mods' structures name and no mod has, which leaves their chests empty
-  (`data/<the named namespace>/loot_table`): each rolls the table that was meant and loads only with its mod. A unit
-  test fails once a mod ships such a table itself, or a stand-in points at a table that is gone;
+- stand-ins for 28 loot tables that other mods' structures name and no mod has (`data/<the named
+  namespace>/loot_table`): 26 that left chests, barrels and pots empty, and two for what seven of Dungeons and
+  Taverns' trial spawners drop on players while ominous. Each rolls the table that was meant and loads only with its
+  mod. A unit test fails once a mod ships such a table itself, or a stand-in points at a table that is gone;
 - four data files that other mods ship in a folder the game no longer reads (`loot_tables`, `tags/fluids`), under
   the name it reads: the drop of Enderman Overhaul's tiny skull (`data/endermanoverhaul/loot_table/blocks`, which
   loads only with its mod and is held to the same unit test), lava as the booster of My Nether's Delight's Leteos

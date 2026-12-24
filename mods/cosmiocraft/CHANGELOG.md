@@ -30,6 +30,9 @@
   compost of My Nether's Delight 1.10.4.1 is its booster again. The honey and sugar water of the Bumblezone 7.20.2
   are fluids that Create's hose pulley draws without end from a large body, and sugar water washes items in front
   of an encased fan.
+- Two more stand-in loot tables, for Dungeons and Taverns 4.4.4: six trial spawners of its shrine and the shulker boss
+  spawner of its End castle name a table that does not exist for what they drop on players while ominous, so they
+  dropped nothing. They drop the potions of the shrine and of the End castle now.
 
 ## 0.2.10
 

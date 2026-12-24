@@ -25,3 +25,15 @@ tables = ["dungeons_arise:chests/mushroom_village/mushroom_village_normal"]
 about = """\
     Two houses in the folder mushroom_village_old. The mushroom village's pools name the pieces of the newer \
     folder, so these never generate."""
+
+[[accepted]]
+mod = "dungeons-and-taverns"
+tables = [
+    "nova_structures:spawner_projectile/shrine/projectile_shrine",
+    "nova_structures:spawner_projectile/toxic_lair/items_to_drop_when_ominous",
+]
+about = """\
+    What a trial spawner drops on players while it is ominous: six spawners of the shrine misspell the shrine's \
+    table (projectiles_shrine), and the shulker boss spawner of the End castle names one that does not exist, so \
+    these seven drop nothing. The CosmioCraft mod ships stand-ins from 0.2.11: this group goes when that version \
+    is pinned."""

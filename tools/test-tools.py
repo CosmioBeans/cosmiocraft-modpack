@@ -498,6 +498,21 @@ class RecipeClashes(unittest.TestCase):
 
         self.assertEqual(list(check_mods.named_loot_tables(piece("pies:chests/oven", "chests/simple_dungeon", ""))),
                          ["pies:chests/oven", "minecraft:chests/simple_dungeon"])
+
+        def spawner(ominous, *rewards):
+            # A trial spawner's configuration: what it drops while ominous, and a list of rewards with weights. A
+            # "data" outside the list is not a reward.
+            ejected = b"".join(b"\x08" + text("data") + text(table) + b"\x03" + text("weight") + b"\x00\x00\x00\x01"
+                               + b"\x00" for table in rewards)
+            return (b"\x0a\x00\x00\x0a" + text("ominous_config")
+                    + b"\x08" + text("items_to_drop_when_ominous") + text(ominous)
+                    + b"\x09" + text("loot_tables_to_eject") + b"\x0a" + len(rewards).to_bytes(4, "big") + ejected
+                    + b"\x00" + b"\x08" + text("data") + text("pies:not_a_reward") + b"\x00")
+
+        self.assertEqual(list(check_mods.named_loot_tables(spawner("pies:spawners/flour", "pies:spawners/keys",
+                                                                   "spawners/trial_chamber/consumables"))),
+                         ["pies:spawners/flour", "pies:spawners/keys", "minecraft:spawners/trial_chamber/consumables"])
+        self.assertEqual(list(check_mods.named_loot_tables(spawner("pies:spawners/flour"))), ["pies:spawners/flour"])
         condition = '{"neoforge:conditions": [{"type": "neoforge:mod_loaded", "modid": "%s"}], "pools": []}'
         inner = io.BytesIO()
         with zipfile.ZipFile(inner, "w") as z:

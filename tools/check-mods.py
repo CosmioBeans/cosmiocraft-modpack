@@ -43,7 +43,8 @@ when:
     generation can change without a line in any log. Tags don't count: they merge;
   - a structure piece of the server's set names a loot table that no mod has, and pack/missing-loot.toml doesn't
     list it; or that file lists one that is no longer missing. The game fills such a chest with nothing and logs
-    nothing, so a renamed table shows only when a player opens the chest;
+    nothing, so a renamed table shows only when a player opens the chest. A trial spawner's rewards and what it
+    drops on players while ominous are read the same way;
   - a mod of the server's set ships a data file under a folder name the game read before 1.21 and no longer reads
     (loot_tables, structures, recipes, advancements, tags/items and the like), the set has it nowhere under the name
     the game reads now, and pack/unread-data.toml doesn't list it; or that file lists one that is no longer lost.
@@ -839,18 +840,38 @@ NOT_ORES = set()
 # The CosmioCraft mod's biome modifier that keeps a dimension to the mobs of its own mods.
 OWN_SPAWNS = "cosmiocraft:own_spawns"
 # A text value in NBT: its tag (8), the length of its name and the name, then the length of the text and the text.
-# These are the names under which a chest, a chest minecart, a vault and a trial spawner keep their loot table.
-NAMED_TABLE = re.compile(rb"\x08\x00(?:\x09LootTable|\x0aloot_table)(..)", re.S)
+# These are the names under which a chest, a chest minecart and a vault keep their loot table, and a trial spawner
+# the table of what it drops on players while it is ominous.
+NAMED_TABLE = re.compile(rb"\x08\x00(?:\x09LootTable|\x0aloot_table|\x1aitems_to_drop_when_ominous)(..)", re.S)
+# A trial spawner's rewards: a list (9) of compounds (10), its length, and in each compound the table as "data".
+EJECTED = re.compile(rb"\x09\x00\x14loot_tables_to_eject\x0a(....)", re.S)
+EJECTED_TABLE = re.compile(rb"\x08\x00\x04data(..)", re.S)
+# How far past one reward the next is looked for: a reward is its table's name and a weight.
+EJECTED_REACH = 400
+
+
+def nbt_text(piece, found):
+    """The text value whose length the match's group holds and which follows the match, and where it ends."""
+    end = found.end() + struct.unpack(">H", found.group(1))[0]
+    return piece[found.end():end].decode("utf-8", "replace"), end
 
 
 def named_loot_tables(piece):
     """The loot tables a structure piece (unpacked NBT) names, wherever they sit in it. The bytes are searched, not
     read as a tree: the server set's pieces with loot are a gigabyte unpacked."""
     for found in NAMED_TABLE.finditer(piece):
-        size = struct.unpack(">H", found.group(1))[0]
-        table = piece[found.end():found.end() + size].decode("utf-8", "replace")
+        table = nbt_text(piece, found)[0]
         if table:
             yield table if ":" in table else "minecraft:" + table
+    for rewards in EJECTED.finditer(piece):
+        at = rewards.end()
+        for _ in range(struct.unpack(">i", rewards.group(1))[0]):
+            found = EJECTED_TABLE.search(piece, at, at + EJECTED_REACH)
+            if not found:
+                break
+            table, at = nbt_text(piece, found)
+            if table:
+                yield table if ":" in table else "minecraft:" + table
 
 
 def new_world():
@@ -960,7 +981,7 @@ def loot_problems(world, mod_ids, accepted):
         if table not in accepted.get(label, ()):
             more = f" and {len(pieces) - 1} more" if len(pieces) > 1 else ""
             problems.append(f"{label}: the structure piece {sorted(pieces)[0]}{more} names the loot table {table}, "
-                            f"which no mod has: its chest is empty. A stand-in in the CosmioCraft mod fills it, or "
+                            f"which no mod has: what rolls it gets nothing. A stand-in in the CosmioCraft mod fills it, or "
                             f"pack/missing-loot.toml lists it")
     for label, tables in sorted(accepted.items()):
         for table in sorted(tables):
