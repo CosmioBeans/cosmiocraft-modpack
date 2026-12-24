@@ -94,7 +94,7 @@ Content mods and the libraries they need: the server refuses a player whose game
 | [Macaw's Windows](https://modrinth.com/mod/macaws-windows) | 2.4.2 | 1.3 MB | All Rights Reserved |
 | [MezzConfig](https://modrinth.com/mod/mezzconfig) | 0.7.1 | 347 KB | MIT |
 | [ModernFix](https://modrinth.com/mod/modernfix) | 5.29.1+mc1.21.1 | 633 KB | LGPL-3.0-only |
-| [Moonlight Lib](https://modrinth.com/mod/moonlight) | 1.21.1-3.9.6 | 2.4 MB | LGPL with additional dependency clause |
+| [Moonlight Lib](https://modrinth.com/mod/moonlight) | 1.21.1-3.9.7 | 2.4 MB | LGPL with additional dependency clause |
 | [More Armor Trims](https://modrinth.com/mod/more-armor-trims) | 1.5.4.1-1.21.1 | 168 KB | GPL-3.0-or-later |
 | [Mowzie's Mobs](https://modrinth.com/mod/mowzies-mobs) | 1.8.2 | 36.0 MB | Mowzies Mobs License |
 | [Mutant Monsters](https://modrinth.com/mod/mutant-monsters) | v21.1.1-1.21.1-NeoForge | 1.3 MB | AGPL-3.0-only |
