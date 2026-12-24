@@ -64,6 +64,14 @@ public final class Pack {
         return Json.string(release().get("version"));
     }
 
+    /** The newest release as a check found it: the tests name it, without asking GitHub. */
+    synchronized void latest(String version) {
+        Map<String, Object> l = new LinkedHashMap<>();
+        l.put("version", version);
+        latest = l;
+        checkedAt = System.currentTimeMillis();
+    }
+
     public synchronized Map<String, Object> status(boolean ask) {
         Map<String, Object> release = release();
         Map<String, Object> m = new LinkedHashMap<>();

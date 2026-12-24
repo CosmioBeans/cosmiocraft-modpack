@@ -302,8 +302,16 @@ square of the chosen radius (16 to 100,000 blocks) around the spawn in the Overw
 
 ### The Server page
 
-The **Game server** view shows the pack's installed and newest versions and has:
+The **Game server** view has:
 
+- **Pack:** the installed and newest versions, and the newest release's notes. With a newer release, **Show changes**
+  compares it with the server and lists what an update would add, replace, remove and set, and changes nothing.
+  **Update at next start** downloads the release while the server runs, to go in at its next start; **Update now**
+  installs it while the server is stopped. Both run the updater of [Updating](#updating) with `--yes`, as the account
+  the dashboard runs as; the panel shows the step the updater is at and, when it stops, its reason, and the logbook
+  records the result. Nothing else starts, stops or backs up the server meanwhile. Where the dashboard can't run the
+  updater, the panel names the terminal's command instead: on a system service without the updater's start step (set
+  up by 1.2.1 or earlier).
 - **Server list:** the message under the server's name (`motd`, two lines at most) and the icon (`server-icon.png`, a
   64 by 64 PNG of at most 256 KB). The file replaced is copied to the updater's backup folder first. Both show from
   the server's next start.
@@ -414,6 +422,9 @@ In the server folder:
 
 With a system service, run `<service>-update` as root instead, with the same options. On Windows, `update.bat` takes
 `-Check`, `-Version 1.2.0`, `-Rollback`, `-Yes` and `-From <file.zip>`.
+
+The dashboard's [Server page](#the-server-page) runs the first two of these from its **Pack** panel. A chosen version,
+a rollback, a release file and a new major version need the terminal.
 
 The updater never runs as root in a folder that another account owns, since that account could change the updater's
 files there to gain root. `<service>-update` runs the update as the service's account; as root, it only stops the

@@ -218,7 +218,9 @@ export async function show(main, ctx) {
           updating ? [] : [action(button, L.backUpNow, () => post('backups').then(() => L.backupStarted), { where: li })]);
         break;
       case 'update':
-        add('warn', L.update(n.latest, n.installed), '', words(L.updateDetail('{0}'), code(n.command)));
+        // Where the dashboard can run the updater, the Server page does it; elsewhere the terminal's command.
+        if (n.here) add('warn', L.update(n.latest, n.installed), '', L.updateDetailHere, [linkButton(L.updateOpen, '#/server')]);
+        else add('warn', L.update(n.latest, n.installed), '', words(L.updateDetail('{0}'), code(n.command)));
         break;
       case 'update-ready':
         add('warn', L.updateReady(n.pending), '', L.updateReadyDetail(n.installed));
@@ -555,6 +557,11 @@ export async function show(main, ctx) {
         return text(d.count ?? 0);
       case 'certificate':
         return text(d.reason ?? '');
+      case 'updateDownloaded':
+      case 'updateInstalled':
+        return text(d.version ?? '');
+      case 'updateFailed':
+        return text(d.version ?? '', d.detail ?? '');
       case 'restartPlanned':
       case 'restartUnplanned':
       case 'restartSkipped':

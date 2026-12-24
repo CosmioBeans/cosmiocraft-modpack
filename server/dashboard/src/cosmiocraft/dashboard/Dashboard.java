@@ -40,6 +40,7 @@ public final class Dashboard {
     final Pack pack;
     final Auth auth;
     final UpdateLock update;
+    final PackUpdate packUpdate;
     final CrashReports crashes;
     final ServerState state;
     final Attention attention;
@@ -193,6 +194,26 @@ public final class Dashboard {
                 return control.outcome();
             }
         });
+        this.packUpdate = new PackUpdate(config, pack, update, notes, new PackUpdate.Server() {
+            @Override
+            public void refuseBusy() throws RequestError {
+                if (control.busy()) throw new RequestError("control.busy", "A start, stop or restart is already in progress.");
+                if (backups.busy()) throw new RequestError("backup.busy", "A backup is already in progress.");
+                world.jobs().refuseControl();
+            }
+
+            @Override
+            public boolean running() {
+                return Dashboard.this.running();
+            }
+
+            @Override
+            public String serviceState() {
+                return control.serviceState();
+            }
+        });
+        attention.updatesHere(packUpdate::can);
+        update.alsoWhile(packUpdate::busy);
     }
 
     private boolean gameUp() {
@@ -243,7 +264,10 @@ public final class Dashboard {
      * starts the new release's. It waits until the update is done and nothing here is under way.
      */
     private void releaseChanged() {
-        if (releaseAtStart == null || update.running() || control.busy() || backups.busy() || world.jobs().busy()) return;
+        if (releaseAtStart == null || update.running() || packUpdate.busy() || control.busy() || backups.busy()
+            || world.jobs().busy()) {
+            return;
+        }
         String now = Json.string(pack.release().get("version"));
         if (now == null || now.equals(releaseAtStart)) return;
         System.out.println("The pack's release changed from " + releaseAtStart + " to " + now + ": the dashboard restarts with it.");
@@ -1172,6 +1196,7 @@ public final class Dashboard {
         Map<String, Object> versions = pack.status(true);
         versions.put("command", config.updateCommand());
         m.put("pack", versions);
+        m.put("update", packUpdate.toJson());
         m.put("certificate", tls.status());
         Map<String, Object> h = new LinkedHashMap<>();
         long start = history.get();
@@ -1192,6 +1217,11 @@ public final class Dashboard {
         m.put("running", running());
         m.put("settings", settings.list(!state.gameUp(), log.startedAt()));
         return m;
+    }
+
+    /** Starts a check of the newest release against this server, or the update to it ({@link PackUpdate}). */
+    public void packUpdate(String kind, String from) throws RequestError {
+        packUpdate.start(kind, from);
     }
 
     /** Turns the whitelist on or off: through the game while it runs, else in server.properties, where it keeps it. */

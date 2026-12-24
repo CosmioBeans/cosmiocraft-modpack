@@ -348,6 +348,9 @@ public final class Web {
                         send(x, 200, Map.of("done", true));
                     } else if ("unplan".equals(action)) {
                         send(x, 200, Map.of("done", d.unplanRestart(address)));
+                    } else if ("update".equals(action) || "update-check".equals(action)) {
+                        d.packUpdate(action.equals("update") ? "update" : "check", address);
+                        send(x, 200, Map.of("done", true));
                     } else if ("maintenance".equals(action)) {
                         d.maintenance(Boolean.TRUE.equals(b.get("on")), address);
                         send(x, 200, Map.of("done", true));

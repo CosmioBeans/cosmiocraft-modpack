@@ -62,6 +62,9 @@ final class UpdateApply extends UpdatePart {
             note("Not part of the pack, left in place:");
             for (String f : p.theirs) note("  " + f);
         }
+        // The dashboard's Server page shows the plan before an update, and names the file to write it to.
+        String report = env.get(UpdateReport.ENV);
+        if (report != null && !report.isBlank()) quietly(() -> UpdateReport.write(Path.of(report), release, oldVersion, p));
 
         if (p.nothing()) {
             if (!check) {

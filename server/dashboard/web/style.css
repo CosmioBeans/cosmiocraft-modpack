@@ -2315,6 +2315,30 @@ details[open] summary {
   border-top: 1px solid var(--row-line);
 }
 
+/*
+ * What an update changes, in the Pack panel's padded body. A setting's name can be one long word, which breaks rather
+ * than widening the list. rows: the changes as a table, which starts where the text above it does.
+ */
+.panel .changes {
+  overflow-wrap: anywhere;
+}
+
+.panel .changes.rows {
+  white-space: normal;
+}
+
+.changes .table th:first-child,
+.changes .table td:first-child {
+  padding-left: 0;
+  white-space: nowrap;
+}
+
+/* The file's name takes the width the two short columns leave. */
+.changes .table th:nth-child(2),
+.changes .table td:nth-child(2) {
+  width: 100%;
+}
+
 .warn-text {
   color: var(--warn);
 }

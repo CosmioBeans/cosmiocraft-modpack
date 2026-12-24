@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.BooleanSupplier;
 
 /**
  * What needs looking at, for the logbook's "Needs attention" panel and the count beside the page list. Each item is a
@@ -41,6 +42,7 @@ public final class Attention {
     private final Backups backups;
     private final Pack pack;
     private final ServerFiles files;
+    private volatile BooleanSupplier updatesHere = () -> false;
 
     public Attention(Config config, LogBook log, Players players, CrashReports crashes, Machine machine, Backups backups,
                      Pack pack, ServerFiles files) {
@@ -52,6 +54,11 @@ public final class Attention {
         this.backups = backups;
         this.pack = pack;
         this.files = files;
+    }
+
+    /** Tells whether the Server page can update the pack here; without it the item names the terminal's command. */
+    void updatesHere(BooleanSupplier can) {
+        updatesHere = can;
     }
 
     /** What needs looking at now, given the server's state (from {@link ServerState#toJson}). */
@@ -138,6 +145,7 @@ public final class Attention {
             m.put("installed", installed);
             m.put("latest", latest.get("version"));
             m.put("command", config.updateCommand());
+            m.put("here", updatesHere.getAsBoolean());
             out.add(m);
         }
         if (files.control().maintenance()) out.add(Map.of("kind", "maintenance"));

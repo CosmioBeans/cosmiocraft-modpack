@@ -38,6 +38,7 @@ final class UpdateTests {
         r.test("Update: one for a running server waits for its next start", () -> later(root.resolve("update-later")));
         r.test("Update: new major versions, downloads and the next release's own updater", () -> fetch(root.resolve("update-fetch")));
         r.test("Update on Windows: start.bat and START_COMMAND", () -> windows(root.resolve("update-windows")));
+        r.test("Update from the dashboard: the plan as a file, the job, and what the page gets", () -> fromDashboard(root.resolve("update-dashboard")));
         r.test("The dashboard's setup turns RCON on in a server.properties only its owner reads", () -> setup(root.resolve("update-setup")));
         r.test("Update output: colors and meters on a terminal, plain lines elsewhere", () -> terminal(root.resolve("update-terminal")));
     }
@@ -637,6 +638,168 @@ final class UpdateTests {
         Run q = new Run(h, piped, first(piped).make(h), "", false, Map.of("COSMIOCRAFT_COLOR", "1"), "--apply", "--install", "--yes")
             .expect(0);
         yes(!q.out.contains("\u001b") && !rewrites(q.out), "no terminal, no colors:\n" + q.out);
+    }
+
+    /**
+     * The update as the Server page runs it. The updater writes its plan to the file the dashboard names; the
+     * dashboard's job gives the page the plan, where the job is and what stopped it, and an update is an action in the
+     * logbook. The launcher here stands in for the update script.
+     */
+    private static void fromDashboard(Path folder) throws Exception {
+        Path s = server(folder);
+        Fake f = new Fake();
+        update(f, s, first(s).make(f), "--apply", "--install", "--yes").expect(0);
+
+        // A check with the file named writes the plan, and changes nothing.
+        Path planFile = folder.resolve("plan.json");
+        new Run(f, s, second(s).make(f), "", false, Map.of(UpdateReport.ENV, planFile.toString()), "--apply", "--check").expect(0);
+        Map<String, Object> plan = Json.object(Json.parse(text(planFile)));
+        same("1.0.0", plan.get("from"));
+        same("1.1.0", plan.get("to"));
+        same(false, plan.get("nothing"));
+        Map<String, Object> mods = Json.object(plan.get("mods"));
+        same(List.of("a.jar", "c.jar"), Json.array(mods.get("add")).stream().map(m -> Json.object(m).get("file")).toList());
+        same(List.of(true, false), Json.array(mods.get("add")).stream().map(m -> Json.object(m).get("replaces")).toList());
+        same(List.of("b.jar"), mods.get("remove"));
+        same(List.of("own-mod.jar"), mods.get("own"));
+        same(1, Json.array(plan.get("folders")).size());
+        same("config/x-server.toml", Json.object(Json.array(plan.get("settings")).get(0)).get("file"));
+        yes(!plan.containsKey("neoforge"), "NeoForge stays as it is");
+        same("A1", text(s.resolve("mods/a.jar")));
+
+        // The stages the page shows, and the updater's own words for a stop.
+        same(Map.of("stage", "start"), PackUpdate.stage(""));
+        same(Map.of("stage", "release"), PackUpdate.stage("\n== Downloading CosmioCraft 1.1.0\n"));
+        same(Map.of("stage", "compare"), PackUpdate.stage("== Downloading CosmioCraft 1.1.0\n\n== CosmioCraft 1.0.0 -> 1.1.0\n   Mods: 1\n"));
+        same(Map.of("stage", "mods", "done", 2, "total", 12), PackUpdate.stage("== Downloading 12 mods\n   [1/12] A\n   [2/12] B\n"));
+        same(Map.of("stage", "world"), PackUpdate.stage("== Downloading 1 mod\n   [1/1] A\n\n== Backing up the world (1.2 GB)\n"));
+        same(Map.of("stage", "files"), PackUpdate.stage("== Updating\n"));
+        same("the disk is full. Nothing was changed.", PackUpdate.stopped("== Updating\n\nSTOPPED: the disk is full.\n   Nothing was changed.\n", 1));
+        same("no Java was found", PackUpdate.stopped("no Java was found\n", 1));
+        same("the updater ended with status 3.", PackUpdate.stopped("", 3));
+        same(List.of("Mods: 1 up to date, 2 to add or replace (1 MB), 1 to take out.", "+ c.jar"),
+            PackUpdate.planLines("== Downloading CosmioCraft 1.1.0\n== CosmioCraft 1.0.0 -> 1.1.0\n   Server folder: /srv\n"
+                + "   Mods: 1 up to date, 2 to add or replace (1 MB), 1 to take out.\n   + c.jar\n   Check only: nothing was changed.\n"));
+        Path scripts = s.resolve("cosmiocraft").resolve("release").resolve("server");
+        same(List.of("bash", scripts.resolve("update.sh").toString(), "--server-dir", s.toString(), "--yes", "--check"),
+            PackUpdate.command(s, false, true, Map.of()));
+        List<String> ps = PackUpdate.command(s, true, false, Map.of("SystemRoot", "W"));
+        yes(ps.get(0).endsWith("powershell.exe") && ps.contains(scripts.resolve("update.ps1").toString()), ps.toString());
+        same(List.of("-ServerDir", s.toString(), "-Yes"), ps.subList(ps.size() - 3, ps.size()));
+
+        // The job. Without the release's update script the page keeps the terminal's way.
+        Config config = new Config(s);
+        Files.createDirectories(config.data);
+        LogBook log = new LogBook(s, java.time.ZoneId.of("UTC"));
+        Pack pack = new Pack(s);
+        boolean[] gameRuns = {true};
+        String[] busy = {null};
+        String[] service = {null};
+        String[] says = {""};
+        int[] status = {0};
+        java.util.concurrent.CountDownLatch[] go = {new java.util.concurrent.CountDownLatch(1)};
+        List<List<String>> ran = java.util.Collections.synchronizedList(new ArrayList<>());
+        PackUpdate job = new PackUpdate(config, pack, new UpdateLock(s), new ActionNotes(config.data, log), new PackUpdate.Server() {
+            @Override
+            public void refuseBusy() throws RequestError {
+                if (busy[0] != null) throw new RequestError(busy[0], "Busy.");
+            }
+
+            @Override
+            public boolean running() {
+                return gameRuns[0];
+            }
+
+            @Override
+            public String serviceState() {
+                return service[0];
+            }
+        }, (command, dir, env, output) -> {
+            ran.add(command);
+            Files.writeString(output, says[0]);
+            if (command.contains("--check") || command.contains("-Check")) Files.copy(planFile, Path.of(env.get(UpdateReport.ENV)));
+            else if (status[0] == 0) write(s.resolve("cosmiocraft/pending/ready"), "version=1.1.0\n");
+            go[0].await();
+            return status[0];
+        });
+        same(false, job.toJson().get("can"));
+        same("script", job.toJson().get("cannot"));
+        refused("update.cannot", () -> job.start("check", null));
+        write(scripts.resolve("update.sh"), "#!/bin/sh\n");
+        write(scripts.resolve("update.ps1"), "\r\n");
+        write(scripts.resolve("dashboard.jar"), "jar");
+        same(true, job.toJson().get("can"));
+        pack.latest("1.0.0");
+        refused("update.none", () -> job.start("check", null));
+        pack.latest("1.1.0");
+        busy[0] = "backup.busy";
+        refused("backup.busy", () -> job.start("update", null));
+        busy[0] = null;
+        gameRuns[0] = false;
+        service[0] = "activating";
+        refused("control.busy", () -> job.start("update", null));
+        gameRuns[0] = true;
+        service[0] = null;
+        refused("request.incomplete", () -> job.start("rollback", null));
+        same(0, ran.size());
+
+        // A check: the page sees the stage while it runs, then the plan. Nothing goes in the logbook.
+        says[0] = "\n== Downloading CosmioCraft 1.1.0\n\n== CosmioCraft 1.0.0 -> 1.1.0\n\n== Downloading 2 mods\n   [1/2] A\n";
+        job.start("check", "192.0.2.7");
+        for (int i = 0; i < 100 && ran.isEmpty(); i++) Thread.sleep(20);
+        Map<String, Object> under = Json.object(job.toJson().get("job"));
+        same("check", under.get("kind"));
+        same("1.1.0", under.get("version"));
+        same("mods", under.get("stage"));
+        same(1, under.get("done"));
+        refused("update.running", () -> job.start("update", null));
+        go[0].countDown();
+        for (int i = 0; i < 100 && job.busy(); i++) Thread.sleep(20);
+        Map<String, Object> last = Json.object(job.toJson().get("last"));
+        same(true, last.get("ok"));
+        same("1.1.0", Json.object(last.get("plan")).get("to"));
+        yes(!job.toJson().containsKey("job"), "the job has ended");
+        yes(ran.get(0).contains("--check") || ran.get(0).contains("-Check"), ran.toString());
+        yes(log.newest(10).stream().noneMatch(e -> e.kind().equals(LogBook.DASHBOARD)), "a check is not an action");
+
+        // An update that stops: its reason, and an action in the logbook.
+        go[0] = new java.util.concurrent.CountDownLatch(0);
+        status[0] = 1;
+        says[0] = "== Downloading CosmioCraft 1.1.0\n\nSTOPPED: there isn't enough free space for the downloads.\n   Nothing was changed.\n";
+        job.start("update", "192.0.2.7");
+        for (int i = 0; i < 100 && job.busy(); i++) Thread.sleep(20);
+        last = Json.object(job.toJson().get("last"));
+        same(false, last.get("ok"));
+        same("there isn't enough free space for the downloads. Nothing was changed.", last.get("message"));
+        same("updateFailed", log.newest(10).get(0).detail().get("what"));
+
+        // One that downloads while the game runs waits for the next start; after that there is nothing newer to get.
+        status[0] = 0;
+        says[0] = "== Ready for the next start\n";
+        job.start("update", "192.0.2.7");
+        for (int i = 0; i < 100 && job.busy(); i++) Thread.sleep(20);
+        last = Json.object(job.toJson().get("last"));
+        same(true, last.get("ok"));
+        same("waiting", last.get("outcome"));
+        LogBook.Event noted = log.newest(10).get(0);
+        same("updateDownloaded", noted.detail().get("what"));
+        same("1.1.0", noted.detail().get("version"));
+        same("192.0.2.7", noted.detail().get("from"));
+        refused("update.none", () -> job.start("update", null));
+    }
+
+    private interface Asked {
+        void run() throws RequestError;
+    }
+
+    private static void refused(String code, Asked asked) {
+        try {
+            asked.run();
+        } catch (RequestError e) {
+            same(code, e.problem().code());
+            return;
+        }
+        throw new AssertionError("not refused with " + code);
     }
 
     private static boolean rewrites(String out) {

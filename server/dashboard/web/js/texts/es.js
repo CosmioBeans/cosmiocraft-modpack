@@ -198,6 +198,9 @@ export default {
     update: (latest, installed) => `Está disponible CosmioCraft ${latest} (versión instalada: ${installed})`,
     updateDetail: (command) =>
       `El servidor se actualiza con ${command}; después, los jugadores actualizan en la aplicación CosmioCraft. Las notas de la versión están en la página Servidor.`,
+    updateDetailHere:
+      'La página Servidor lista los cambios y actualiza el servidor; después, los jugadores actualizan en la aplicación CosmioCraft.',
+    updateOpen: 'Página Servidor',
     updateReady: (version) => `CosmioCraft ${version} está descargada y se instala en el próximo inicio del servidor`,
     updateReadyDetail: (installed) => installed
       ? `Hasta entonces queda instalada la versión ${installed}. La actualización se instala antes de que arranque el juego.`
@@ -313,6 +316,9 @@ export default {
       restartUnplanned: (when) => `Se canceló el reinicio planificado (${when})`,
       restartSkipped: (when) => `Se omitió el reinicio planificado (${when}): el servidor no estaba en ejecución`,
       restartMissed: (when) => `No se hizo el reinicio planificado (${when}): el panel no estaba en ejecución`,
+      updateDownloaded: (version) => `Se descargó CosmioCraft ${version} para el próximo inicio del servidor`,
+      updateInstalled: (version) => `Se actualizó el servidor a CosmioCraft ${version}`,
+      updateFailed: (version, message) => `La actualización a CosmioCraft ${version} se detuvo: ${message}`,
       maintenanceOn: 'Se activó el indicador de mantenimiento',
       maintenanceOff: 'Se desactivó el indicador de mantenimiento',
       approve: (name) => `Se aprobó el inicio de sesión en espera de ${name}`,
@@ -873,6 +879,48 @@ export default {
       `La versión ${version} ya está descargada y se instala en el próximo inicio del servidor, antes de que arranque el juego.`,
     notes: 'Notas de la versión',
     checkFailed: (problem) => `Falló la búsqueda de actualizaciones: ${problem}`,
+    showChanges: 'Ver cambios',
+    updateAtStart: 'Actualizar en el próximo inicio',
+    updateNow: 'Actualizar ahora',
+    updateNowAsk: (version) => `¿Actualizar el servidor a la versión ${version} ahora?`,
+    updateAtStartHint:
+      'La actualización se descarga ahora y se instala en el próximo inicio del servidor, antes de que arranque el juego.',
+    updateNowHint:
+      'El servidor está detenido: la actualización se instala ahora, con una copia del mundo y de cada archivo que reemplaza.',
+    updateJob: {
+      check: (version) => `Comparando la versión ${version} con este servidor`,
+      update: (version) => `Actualizando a la versión ${version}`,
+    },
+    updateStages: {
+      start: 'Iniciando el actualizador',
+      release: 'Descargando la versión',
+      compare: 'Comparando archivos',
+      mods: (done, total) => (total ? `Descargando mods: ${num(done)} de ${num(total)}` : 'Descargando mods'),
+      packs: (done, total) =>
+        total ? `Descargando packs de armas: ${num(done)} de ${num(total)}` : 'Descargando packs de armas',
+      world: 'Copiando el mundo',
+      files: 'Instalando archivos',
+    },
+    updateStopped: (message) => `La actualización se detuvo: ${message}`,
+    compareStopped: (message) => `La comparación se detuvo: ${message}`,
+    changes: (version) => `Cambios con la versión ${version}`,
+    changesNone: 'El servidor ya tiene todos los archivos y ajustes de esta versión.',
+    changeFacts: {
+      added: 'Archivos nuevos',
+      removed: 'Quitados',
+      unchanged: 'Sin cambios',
+      download: 'Descarga',
+    },
+    changeColumns: { change: 'Cambio', file: 'Archivo', size: 'Tamaño' },
+    changeKinds: {
+      add: 'Agregado',
+      replace: 'Reemplazado',
+      remove: 'Quitado',
+      folder: 'Carpeta',
+      setting: 'Ajuste',
+      neoforge: 'Instalado',
+      own: 'Se conserva',
+    },
 
     listing: 'Lista de servidores',
     line: (n) => `Línea ${num(n)}`,
@@ -1052,6 +1100,8 @@ export default {
     'hold.oldMod': 'El servidor tiene una versión de CosmioCraft server tools anterior a 0.2.0, que aprueba un inicio de sesión en espera solo por nombre: /cosmiocraft approve <nombre> en el juego o en la consola del servidor.',
     'control.stopTimeout': 'El servidor seguía en ejecución diez minutos después de la detención.',
     'update.running': 'Hay una actualización del servidor en curso. El inicio, la detención, el reinicio y las copias de seguridad esperan a que termine.',
+    'update.none': 'No se conoce una versión más nueva del pack.',
+    'update.cannot': (a) => `Este servidor se actualiza desde una terminal, con ${a.command}.`,
     'attention.gone': 'Este elemento ya no figura en la lista.',
     'control.running': 'El servidor ya está en ejecución.',
     'control.noStart':

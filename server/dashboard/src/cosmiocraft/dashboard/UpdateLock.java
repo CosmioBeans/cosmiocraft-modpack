@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.function.BooleanSupplier;
 
 /**
  * Whether the server's updater (this jar's update command, or the update.sh and update.ps1 of older releases) is at
@@ -17,6 +18,9 @@ import java.nio.file.Path;
  * would stand until someone removed it by hand. So this updater writes a second line under its id, its {@link
  * #mark}, and a lock whose process runs but has another mark is stale too. The scripts write the id alone and read
  * the first line alone.
+ *
+ * <p>An update the dashboard started itself ({@link PackUpdate}) counts from the moment it starts, before its updater
+ * has taken the lock.
  */
 public final class UpdateLock {
     private static final long NO_PID_COUNTS_MS = 12L * 3_600_000;
@@ -25,12 +29,19 @@ public final class UpdateLock {
     private static final long TAKEOVER_LEFT_MS = 60_000;
 
     private final Path folder;
+    private volatile BooleanSupplier ownJob = () -> false;
 
     public UpdateLock(Path server) {
         this.folder = server.resolve("cosmiocraft").resolve("lock");
     }
 
+    /** Names the dashboard's own update job, which counts as a running update while it is under way. */
+    void alsoWhile(BooleanSupplier job) {
+        ownJob = job;
+    }
+
     public boolean running() {
+        if (ownJob.getAsBoolean()) return true;
         if (!Files.isDirectory(folder)) return false;
         Path pid = folder.resolve("pid");
         try {
