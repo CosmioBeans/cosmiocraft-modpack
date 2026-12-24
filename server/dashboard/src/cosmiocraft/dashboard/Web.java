@@ -184,6 +184,10 @@ public final class Web {
 
     // ---- the API ------------------------------------------------------------------------------------------------
 
+    /**
+     * Answers a request under the API's path. A POST must come from the dashboard's own page. The session's state
+     * and the login are open; every other route needs a session, and is named by its method and first path part.
+     */
     private void api(HttpExchange x, String route) throws IOException {
         x.getResponseHeaders().set("Cache-Control", "no-store");
         String method = x.getRequestMethod();

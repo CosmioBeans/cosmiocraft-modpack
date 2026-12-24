@@ -317,6 +317,12 @@ public final class Backups {
         return b;
     }
 
+    /**
+     * Makes a backup of the world under this minute's name. The free space is checked first. While the server runs
+     * (running, with its console), the game's saving is switched off and a full save confirmed before the world is
+     * read, and switched on again whatever happens. The archive is written as a .part file and moved into place once
+     * whole, with its checksum and the world's label beside it.
+     */
     private Backup makeNow(Rcon.Console console, boolean running) throws IOException {
         Path folder = config.worldBackups;
         Files.createDirectories(folder);

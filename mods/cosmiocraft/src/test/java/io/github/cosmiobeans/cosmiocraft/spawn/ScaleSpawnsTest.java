@@ -4,6 +4,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.junit.jupiter.api.Test;
 
+/**
+ * Multiplying a spawn weight: halved and rounded, never below one, and raised by a factor above one.
+ */
 class ScaleSpawnsTest {
     @Test
     void halvesAndRounds() {

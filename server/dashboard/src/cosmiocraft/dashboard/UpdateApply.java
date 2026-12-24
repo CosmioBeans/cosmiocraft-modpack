@@ -36,6 +36,12 @@ final class UpdateApply extends UpdatePart {
         return (bytes + 1_048_575) / 1_048_576;
     }
 
+    /**
+     * Applies the release that was read, and returns the exit code. It plans what changes and shows the plan (or writes
+     * it for the dashboard), asks where somebody is there to answer, and downloads and checks every file before
+     * anything changes. Then the update goes in now (at an install, at the server's start, or while it is stopped) or
+     * waits for the server's next start: a running server is never stopped for an update.
+     */
     int applyRelease() throws Update.Stop, IOException {
         UpdateState state = UpdateState.read(tool.resolve("state"));
         String oldVersion = state.version();

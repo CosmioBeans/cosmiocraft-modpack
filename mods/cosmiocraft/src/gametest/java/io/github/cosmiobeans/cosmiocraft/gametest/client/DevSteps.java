@@ -246,6 +246,10 @@ public final class DevSteps {
         list.save();
     }
 
+    /**
+     * Works on the current step once a tick: waits for what the step waits for and for its seconds, does what it
+     * does, and goes on to the next step.
+     */
     private void onTick(ClientTickEvent.Post event) {
         if (next >= steps.size()) {
             return;

@@ -17,6 +17,11 @@ import java.util.Optional;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 
+/**
+ * The changes the mod makes to shader packs' programs for Northstar's worlds: only the listed worlds and packs, a
+ * world's own options before the shared ones, a function's new start and a missing declaration in the right place, and
+ * an own program in place of the pack's.
+ */
 class ShaderPatchesTest {
     private static final String FILE = """
             {"worlds": {"a:moon": "space", "a:mars": "air", "b:meadow": "air glow"},

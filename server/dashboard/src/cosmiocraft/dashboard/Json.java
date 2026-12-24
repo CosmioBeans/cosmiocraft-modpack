@@ -41,6 +41,11 @@ public final class Json {
         return out.append('\n').toString();
     }
 
+    /**
+     * Appends a value as JSON. current is the indent of the line the value starts on; a map's or a list's members
+     * go one indent deeper, one a line, or all on one line when indent is null. A number that is whole is written
+     * without a fraction, and one that JSON cannot hold (not a number, infinite) as null.
+     */
     private static void write(Object value, StringBuilder out, String indent, String current) {
         if (value == null) {
             out.append("null");

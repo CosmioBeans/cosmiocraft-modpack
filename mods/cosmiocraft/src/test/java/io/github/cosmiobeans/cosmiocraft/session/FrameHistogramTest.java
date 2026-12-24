@@ -4,6 +4,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.junit.jupiter.api.Test;
 
+/**
+ * The record of frame times: the documented bucket edges, averages and percentiles, a percentile never above the
+ * longest frame, and adding, clearing and the empty record.
+ */
 class FrameHistogramTest {
     private static long ms(double ms) {
         return (long) (ms * 1_000_000);

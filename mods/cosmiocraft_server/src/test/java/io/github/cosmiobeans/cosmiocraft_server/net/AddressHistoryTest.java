@@ -11,6 +11,11 @@ import java.time.Instant;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
+/**
+ * The addresses a name has joined from: no alert for an unknown name, one alert for a known name from a new address or
+ * IPv6 network within the quiet time, approvals, pruning, the file read back as written, and the kind of account from
+ * the UUID's version.
+ */
 class AddressHistoryTest {
     private static final Instant T0 = Instant.parse("2026-12-01T12:00:00Z");
     private static final Duration QUIET = Duration.ofMinutes(10);

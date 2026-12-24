@@ -14,6 +14,10 @@ import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
+/**
+ * The report of a play session as JSON: small and versioned, nulls and not zeros for an empty session, the live line
+ * as one line, the longest freezes with a few stacks, and the result of the fixed test.
+ */
 class SessionReportTest {
     private static final ZonedDateTime START = ZonedDateTime.of(2026, 12, 10, 14, 3, 5, 0, ZoneOffset.ofHours(1));
 

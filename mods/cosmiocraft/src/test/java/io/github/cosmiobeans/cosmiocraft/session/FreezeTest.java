@@ -7,6 +7,10 @@ import java.time.ZonedDateTime;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
+/**
+ * Naming the cause of a freeze from what was measured: garbage collection, a full computer, a pause of everything, the
+ * window or the graphics driver in the stack, and loading right after a join.
+ */
 class FreezeTest {
     private static final ZonedDateTime TIME = ZonedDateTime.of(2026, 12, 14, 20, 21, 0, 0, ZoneOffset.UTC);
     private static final double EIGHT_GB = 8064;

@@ -6,6 +6,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
+/**
+ * Which mobs a dimension keeps: its own mods' mobs, the game's where the dimension lists them, none from elsewhere; a
+ * wild monster enters only a dimension that lists its mod, and the game's own dimensions take every monster.
+ */
 class OwnSpawnsTest {
     private static final List<String> AETHER = List.of("aether", "deep_aether");
 

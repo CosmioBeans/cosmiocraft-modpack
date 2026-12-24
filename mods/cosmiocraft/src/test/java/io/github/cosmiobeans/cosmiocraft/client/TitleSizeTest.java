@@ -5,6 +5,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
+/**
+ * The size of the title screen's texts: the game's size where a text has room, smaller for a text wider than the
+ * window, and never too small to read.
+ */
 class TitleSizeTest {
     @Test
     void keepsTheGamesSizeWhereTheTextHasRoom() {

@@ -72,6 +72,10 @@ public final class Dashboard {
     /** The pack's release when the dashboard started: see {@link #releaseChanged}. */
     private volatile String releaseAtStart;
 
+    /**
+     * Makes every part of the dashboard for one server folder, in the order the parts need one another, and hands
+     * each the parts it works with. The pages' parts come last. Nothing runs yet: {@link #start()} does that.
+     */
     public Dashboard(Config config) throws IOException {
         this.config = config;
         Files.createDirectories(config.data);

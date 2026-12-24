@@ -10,6 +10,10 @@ import java.util.List;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 
+/**
+ * Naming a mod from the stacks sampled during a freeze: the mod near the top, the mod that added a method with a
+ * mixin, not a mod at the bottom of every stack, and the driver and the window.
+ */
 class StackSamplesTest {
     private static final Set<String> MODS = Set.of("distanthorizons", "quark", "iris");
 

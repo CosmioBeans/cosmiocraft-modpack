@@ -17,6 +17,10 @@ import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
 
+/**
+ * The facts a server sends with a refused login and a game reads from it: the server's entry after the network's,
+ * inside other text, added to what is there, and the version in the server tools' text.
+ */
 class RefusalFactsTest {
     private static Component overTheNetwork(Component component) {
         JsonElement json = ComponentSerialization.CODEC.encodeStart(JsonOps.INSTANCE, component).getOrThrow();

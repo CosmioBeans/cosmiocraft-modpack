@@ -5,6 +5,10 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
 import org.junit.jupiter.api.Test;
 
+/**
+ * Picking a language for a player: a shipped language whatever its case, English otherwise, a file for every shipped
+ * language, one Spanish for every Spanish locale, and an unknown key back as itself.
+ */
 class TranslationsTest {
     private static final String KEY = "fml.menu.mods.info.description.cosmiocraft_server";
 

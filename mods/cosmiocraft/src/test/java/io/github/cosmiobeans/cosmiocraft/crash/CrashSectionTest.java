@@ -14,6 +14,10 @@ import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+/**
+ * The pack's section of a crash report: what differs from the record the CosmioCraft app left of its install, and what
+ * it says without that record.
+ */
 class CrashSectionTest {
     @TempDir
     Path game;

@@ -8,6 +8,10 @@ import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
+/**
+ * Measuring a join: its login step and the longest tick after it, two joins apart, a join without a start, a start
+ * without a join, and clearing.
+ */
 class JoinTimesTest {
     private static final Instant T0 = Instant.parse("2026-12-23T12:00:00Z");
     private static final UUID ANA = UUID.nameUUIDFromBytes(new byte[] {1});

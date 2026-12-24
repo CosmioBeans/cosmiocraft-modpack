@@ -5,6 +5,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.concurrent.CompletableFuture;
 import org.junit.jupiter.api.Test;
 
+/**
+ * The watch for freezes follows the thread that draws frames, not the one that made the watch: its stack and its
+ * processor time are what a freeze is explained with.
+ */
 class FreezeWatchTest {
     /** The game makes the watch while mods load, on a thread of the loader. */
     @Test

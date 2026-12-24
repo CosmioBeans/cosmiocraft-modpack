@@ -10,6 +10,11 @@ import java.time.Instant;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
+/**
+ * Blocking an address after refused logins: the fifth refusal within ten minutes blocks for fifteen, per address, not
+ * when disabled, counted anew after a block. And the logins held for an operator's approval ({@link Holds}): they
+ * expire after a day, an approval names the address when a name has two, and a name keeps its newest addresses.
+ */
 class ThrottleTest {
     private static final Instant T0 = Instant.parse("2026-12-01T12:00:00Z");
     private static final String ADDRESS = "203.0.113.5";
