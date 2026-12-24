@@ -80,7 +80,7 @@ Content mods and the libraries they need: the server refuses a player whose game
 | [Just Enough Items (JEI)](https://modrinth.com/mod/jei) | 19.64.0.455 | 2.4 MB | MIT |
 | [Kambrik](https://modrinth.com/mod/kambrik) | 8.0.0-beta.2 | 436 KB | MPL-2.0 |
 | [Kotlin for Forge](https://modrinth.com/mod/kotlin-for-forge) | 5.13.0 | 7.4 MB | LGPL-2.1-only |
-| [KotlinLangForge](https://modrinth.com/mod/kotlin-lang-forge) | 2.21.1-k2.5.0-3.0+neoforge | 8.5 MB | GPL-3.0-only |
+| [KotlinLangForge](https://modrinth.com/mod/kotlin-lang-forge) | 2.22.0-k2.5.0-3.0+neoforge | 8.6 MB | GPL-3.0-only |
 | [L_Ender's Cataclysm](https://modrinth.com/mod/l_enders-cataclysm) | 3.33 | 73.4 MB | CC-BY-NC-ND-4.0 |
 | [Let Me Despawn](https://modrinth.com/mod/lmd) | 1.26.11.1 | 30 KB | LGPL-3.0-only |
 | [\[Let's Do\] Foundation](https://modrinth.com/mod/lets-do-foundation) | 1.1.3-neoforge | 1.3 MB | All Rights Reserved |
