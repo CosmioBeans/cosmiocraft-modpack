@@ -544,6 +544,71 @@ class RecipeClashes(unittest.TestCase):
             self.assertIn("needs 'about', 'mod' and one or more 'tables'", problems[0])
             self.assertIn("missing-loot.toml", check_mods.accepted_missing_loot(os.path.join(tmp, "none.toml"))[1][0])
 
+    def test_data_under_folder_names_the_game_no_longer_reads(self):
+        def jars(*given):
+            old, read = {}, {}
+            for label, files in given:
+                data = io.BytesIO()
+                with zipfile.ZipFile(data, "w") as z:
+                    for name, content in files.items():
+                        z.writestr(name, content)
+                with zipfile.ZipFile(io.BytesIO(data.getvalue())) as z:
+                    check_mods.read_renamed(z, label, old, read)
+            return old, read
+
+        inner = io.BytesIO()
+        with zipfile.ZipFile(inner, "w") as z:
+            z.writestr("data/pies/loot_tables/blocks/tin.json", "{}")
+        old, read = jars(
+            ("pies", {"META-INF/jarjar/inner.jar": inner.getvalue(),
+                      "data/pies/loot_tables/blocks/oven.json": "{}",        # lost
+                      "data/pies/loot_tables/blocks/rack.json": "{}",        # the same jar has it under the new name
+                      "data/pies/loot_table/blocks/rack.json": "{}",
+                      "data/pies/loot_tables/blocks/shelf.json": "{}",       # another jar has it under the new name
+                      "data/pies/structures/bakery.nbt": b"\x0a\x00\x00\x00",
+                      "data/minecraft/tags/blocks/mineable/axe.json": '{"values": ["pies:rack", "pies:shelf"]}',
+                      "data/minecraft/tags/items/planks.json": '{"values": ["pies:board"]}',
+                      "data/pies/recipe/tart.json": "{}",                    # not an old name
+                      "data/pies/tags/item/crusts.json": '{"values": ["pies:crust"]}'}),
+            ("fixes", {"data/pies/loot_table/blocks/shelf.json": "{}",
+                       # Tags merge: the copy under the new name has one of the two blocks, and all the planks.
+                       "data/minecraft/tags/block/mineable/axe.json":
+                           '{"values": [{"id": "pies:rack", "required": false}]}',
+                       "data/minecraft/tags/item/planks.json": '{"values": ["pies:board", "minecraft:oak_planks"]}'}))
+        self.assertEqual(len(old), 7)
+        lost = check_mods.unread_data(old, read)
+        self.assertEqual(sorted(lost), ["pies"])
+        self.assertEqual(sorted(lost["pies"]), [
+            "data/minecraft/tags/blocks/mineable/axe.json", "data/pies/loot_tables/blocks/oven.json",
+            "data/pies/loot_tables/blocks/tin.json", "data/pies/structures/bakery.nbt"])
+        self.assertIn("the tag lacks pies:shelf", lost["pies"]["data/minecraft/tags/blocks/mineable/axe.json"])
+        problems = check_mods.unread_problems(lost, {
+            "pies": {"data/pies/structures/bakery.nbt", "data/pies/loot_tables/blocks/tin.json",
+                     "data/pies/loot_tables/blocks/rack.json"},
+            "tarts": {"data/tarts/recipes/tin.json"}})
+        self.assertEqual(len(problems), 4, problems)
+        self.assertIn("pies: data/minecraft/tags/blocks/mineable/axe.json is in a folder", problems[0])
+        self.assertIn("pies: data/pies/loot_tables/blocks/oven.json is in a folder", problems[1])
+        self.assertIn("lists data/pies/loot_tables/blocks/rack.json for pies, which is no longer lost", problems[2])
+        self.assertIn("lists data/tarts/recipes/tin.json for tarts, which is no longer lost", problems[3])
+
+    def test_the_list_of_unread_data_files(self):
+        accepted, problems = check_mods.accepted_unread()
+        self.assertEqual(problems, [])
+        self.assertTrue(accepted)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "unread-data.toml")
+            with open(path, "w", encoding="utf-8") as f:
+                f.write('[[accepted]]\nmod = "pies"\nfiles = ["data/pies/structures/a.nbt"]\nabout = "Unused"\n'
+                        '[[accepted]]\nmod = "pies"\nfiles = ["data/pies/recipes/b.json"]\nabout = "Nor this"\n'
+                        '[[accepted]]\nmod = "tarts"\nfiles = []\nabout = "No files"\n'
+                        '[[accepted]]\nmod = "tarts"\nfiles = ["data/tarts/recipes/tin.json"]\n')
+            accepted, problems = check_mods.accepted_unread(path)
+            self.assertEqual(accepted, {"pies": {"data/pies/structures/a.nbt", "data/pies/recipes/b.json"}})
+            self.assertEqual(len(problems), 2, problems)
+            self.assertIn("needs 'about', 'mod' and one or more 'files'", problems[0])
+            self.assertIn("unread-data.toml", check_mods.accepted_unread(os.path.join(tmp, "none.toml"))[1][0])
+
     def test_ores_outside_the_tag_that_veinmine_reads(self):
         def tag(*values):
             return json.dumps({"values": list(values)})

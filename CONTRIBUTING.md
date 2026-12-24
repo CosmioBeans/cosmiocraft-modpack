@@ -56,6 +56,7 @@ What has gone wrong, and what catches it now:
 | Two recipes that take the same ingredients | `tools/check-mods.py`; accepted in `pack/recipe-clashes.toml` |
 | A mod that replaces a recipe, a drop or an enchantment of the game or of another mod, silently | `tools/check-mods.py`; accepted in `pack/data-overrides.toml`, and told to players in a quest |
 | An empty chest: a structure names a loot table that no mod has | `tools/check-mods.py`; accepted in `pack/missing-loot.toml` |
+| A file that a mod ships in a folder the game no longer reads: a block without its drop, a tag without its entries | `tools/check-mods.py`; accepted in `pack/unread-data.toml` |
 | An ore that Veinmine skips, and mobs of one mod in another mod's dimension | `tools/check-mods.py`, fixed in the CosmioCraft mod |
 | A quest that names something no mod has, or a mod without quests | `tools/check-quests.py`; accepted in `pack/quests/no-quests.toml` |
 | A quest for an item that nothing makes or drops | `tools/check-quests.py`; accepted in `pack/quests/item-sources.toml` |
@@ -169,8 +170,18 @@ Rules:
     `cosmiocraft:own_spawns` biome modifier of the CosmioCraft mod names (`data/cosmiocraft/neoforge/biome_modifier/`
     in the mod; [mods/README.md](mods/README.md) says how the files work), and when such a file names biomes or
     mobs of a mod the set doesn't have.
+17. **A data file sits in a folder the game reads:** before 1.21 the game read `loot_tables`, `structures`,
+    `recipes`, `advancements`, `tags/items` and their like; it reads `loot_table`, `structure`, `recipe`,
+    `advancement` and `tags/item` now. A file that a mod still ships under an old name is skipped without a line in
+    any log: a block that drops nothing, a tag without the mod's entries. `tools/check-mods.py` fails for such a
+    file of the server's set that the set has nowhere under the new name, and for a tag whose entries the tag
+    lacks. A loss that shows in play gets a copy under the right name in the CosmioCraft mod
+    (`mods/cosmiocraft/src/main/resources/data/<namespace>/`); the rest goes in
+    [`pack/unread-data.toml`](pack/unread-data.toml) with a word about it. The check also fails for a file listed
+    there that is no longer lost.
 
-Rules 14 to 16 are fixed in the CosmioCraft mod, so the check passes once the mod's new release is pinned.
+Rules 14 to 17 are fixed in the CosmioCraft mod, so the check passes once the mod's new release is pinned. For rule
+17 the file stays in `pack/unread-data.toml` until then, and the check asks for it to be taken out at the pin.
 
 Then run the checks above until they pass, run `tools/make-docs.py`, and test in a real game and on a server
 ([Testing a build](#testing-a-build)) before the change goes into a release.

@@ -461,15 +461,18 @@ class GameContentTest {
     }
 
     /**
-     * The loot tables the mod ships under other mods' names stand in for tables that structures name and no mod has,
-     * which leaves their chests empty. Each loads only with its mod, points at a table that exists, and is still
-     * missing from the mod it stands in for: once that mod ships the table itself, the stand-in goes.
+     * The loot tables the mod ships under other mods' names stand in for tables that the game looks for and no mod
+     * has. Each loads only with its mod and is still missing from the mod it stands in for: once that mod ships the
+     * table itself, the stand-in goes. A chest's stand-in points at one table that exists, for a structure that names
+     * a table no mod has. A block's stand-in (under blocks/) drops the block itself, for a mod whose own file is in
+     * a folder the game no longer reads.
      */
     @Test
     void lootTableStandInsPointAtTablesThatExist() throws IOException {
         Optional<Path> downloads = packDownloads();
         assumeTrue(downloads.isPresent(), "The modpack's downloads folder is not here; loot tables are not checked");
         Set<String> tables = lootTablesOfJars(downloads.get());
+        Set<String> items = indexJars(downloads.get()).get(Kind.ITEM);
         Path data = RESOURCES.resolve("data");
         List<Path> standIns;
         try (Stream<Path> files = Files.walk(data)) {
@@ -485,15 +488,25 @@ class GameContentTest {
             JsonObject json = read(file);
             assertTrue(json.has("neoforge:conditions"), id + " loads without its mod");
             assertFalse(lootTableExists(id, tables), id + " exists in its mod now: the stand-in is no longer needed");
+            boolean block = path.startsWith("blocks/");
             List<String> targets = new ArrayList<>();
             for (JsonElement pool : json.getAsJsonArray("pools")) {
                 for (JsonElement entry : pool.getAsJsonObject().getAsJsonArray("entries")) {
-                    assertEquals("minecraft:loot_table", entry.getAsJsonObject().get("type").getAsString(), id);
-                    targets.add(entry.getAsJsonObject().get("value").getAsString());
+                    String type = entry.getAsJsonObject().get("type").getAsString();
+                    assertEquals(block ? "minecraft:item" : "minecraft:loot_table", type, id);
+                    targets.add(entry.getAsJsonObject().get(block ? "name" : "value").getAsString());
                 }
             }
-            assertEquals(1, targets.size(), id + " points at one table");
-            assertTrue(lootTableExists(targets.get(0), tables), id + " points at a missing table " + targets.get(0));
+            assertEquals(1, targets.size(), id + " has one entry");
+            if (block) {
+                String blockId = relative.getName(0) + ":"
+                        + path.substring("blocks/".length(), path.length() - ".json".length());
+                assertEquals(blockId, targets.get(0), id + " drops the block itself");
+                assertTrue(items.contains(blockId), id + " drops an item that no jar has");
+            } else {
+                assertTrue(lootTableExists(targets.get(0), tables),
+                        id + " points at a missing table " + targets.get(0));
+            }
         }
     }
 

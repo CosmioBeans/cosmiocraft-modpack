@@ -73,6 +73,12 @@ the server, since a refused player's game has none of its files.
 - stand-ins for 26 loot tables that other mods' structures name and no mod has, which leaves their chests empty
   (`data/<the named namespace>/loot_table`): each rolls the table that was meant and loads only with its mod. A unit
   test fails once a mod ships such a table itself, or a stand-in points at a table that is gone;
+- four data files that other mods ship in a folder the game no longer reads (`loot_tables`, `tags/fluids`), under
+  the name it reads: the drop of Enderman Overhaul's tiny skull (`data/endermanoverhaul/loot_table/blocks`, which
+  loads only with its mod and is held to the same unit test), lava as the booster of My Nether's Delight's Leteos
+  compost (`data/mynethersdelight/tags/fluid`), and the Bumblezone's honey and sugar water in Create's tags of
+  bottomless fluids and of fluids that wash (`data/create/tags/fluid`). The pack's `pack/unread-data.toml` lists
+  the files of that kind that are left as they are;
 - joins that don't hold the server: advancements that only unlock recipes are not loaded while Quark unlocks every
   recipe at login, and their entries are taken out of a player's file before the game reads it
   (`RecipeAdvancements`). With the pack's mods a player's file held more than 8,000 of them, and the game reads that

@@ -264,8 +264,9 @@ public final class GameContentGameTests {
     }
 
     /**
-     * The loot tables that stand in for the ones other mods' structures name and no mod has read as loot tables.
-     * Each loads only with its mod, so here they are read from their files, their conditions left aside.
+     * The loot tables that stand in for the ones other mods lack read as loot tables. Each loads only with its mod,
+     * so here they are read from their files, their conditions left aside. A stand-in for a block's own drop names
+     * an item of its mod, which this server does not have: it is counted and not read.
      */
     @GameTest(template = "empty")
     public static void lootTableStandInsAreLootTables(GameTestHelper helper) {
@@ -285,6 +286,10 @@ public final class GameContentGameTests {
                 continue;
             }
             standIns++;
+            if (file.getKey().getPath().startsWith("loot_table/blocks/")
+                    && !ModList.get().isLoaded(file.getKey().getNamespace())) {
+                continue;
+            }
             helper.assertTrue(LootTable.DIRECT_CODEC.parse(ops, json).isSuccess(), file.getKey() + " is no loot table");
         }
         helper.assertTrue(standIns >= 20, "only " + standIns + " stand-in loot tables found");

@@ -25,6 +25,11 @@
   mineshafts, dungeons, strongholds, outposts, mansions, end cities, and the matching chests of When Dungeons Arise,
   Northstar's bases and YUNG's Better Strongholds and Better Desert Temples. Each file loads only with the mods it
   names.
+- Four data files that other mods ship in a folder the game no longer reads are there under the name it reads. A
+  tiny skull of Enderman Overhaul 2.0.3 drops itself when broken, where it dropped nothing. Lava beside the Leteos
+  compost of My Nether's Delight 1.10.4.1 is its booster again. The honey and sugar water of the Bumblezone 7.20.2
+  are fluids that Create's hose pulley draws without end from a large body, and sugar water washes items in front
+  of an encased fan.
 
 ## 0.2.10
 

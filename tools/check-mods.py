@@ -44,6 +44,11 @@ when:
   - a structure piece of the server's set names a loot table that no mod has, and pack/missing-loot.toml doesn't
     list it; or that file lists one that is no longer missing. The game fills such a chest with nothing and logs
     nothing, so a renamed table shows only when a player opens the chest;
+  - a mod of the server's set ships a data file under a folder name the game read before 1.21 and no longer reads
+    (loot_tables, structures, recipes, advancements, tags/items and the like), the set has it nowhere under the name
+    the game reads now, and pack/unread-data.toml doesn't list it; or that file lists one that is no longer lost.
+    The game skips such a file and logs nothing, so a block that drops nothing or a tag without its entries shows
+    only in play;
   - a block that is named or tagged as an ore is outside the block tag c:ores, which Veinmine's ore group works on;
   - a mod of the server's set adds a dimension that no cosmiocraft:own_spawns biome modifier of the CosmioCraft mod
     covers (other mods' mobs would spawn there), or such a modifier names biomes or mobs the set doesn't have.
@@ -700,6 +705,124 @@ def check_data_files(entries):
     return not problems
 
 
+# ---- Data under folder names the game no longer reads ----
+
+# The data folders that got a new name in 1.21, old name -> the name the game reads. A file under the old name is
+# skipped without a line in any log.
+RENAMED_FOLDERS = {
+    "loot_tables": "loot_table", "structures": "structure", "recipes": "recipe", "advancements": "advancement",
+    "functions": "function", "predicates": "predicate", "item_modifiers": "item_modifier",
+    "tags/items": "tags/item", "tags/blocks": "tags/block", "tags/entity_types": "tags/entity_type",
+    "tags/fluids": "tags/fluid", "tags/game_events": "tags/game_event", "tags/functions": "tags/function",
+}
+DATA_FILE = re.compile(r"data/([^/]+)/(.+)")
+
+
+def tag_entries(raw):
+    """The entries of a tag file: ids and "#tags", whether written as text or as {"id": ..., "required": ...}."""
+    try:
+        values = json.loads(raw.decode("utf-8-sig", "replace")).get("values", [])
+    except (ValueError, AttributeError):
+        return set()
+    return {v if isinstance(v, str) else str(v.get("id", "")) for v in values if isinstance(v, (str, dict))}
+
+
+def read_renamed(zf, label, old, read):
+    """Adds a jar's files under an old folder name to "old" ((label, name) -> its tag entries, or None for a file
+    that is no tag), and to "read" what the game reads: name -> the entries of every copy of a tag, or an empty
+    set for another file. Jars nested inside it count as its own."""
+    for name in zf.namelist():
+        if name.startswith("META-INF/jarjar/") and name.endswith(".jar"):
+            with zipfile.ZipFile(io.BytesIO(zf.read(name))) as inner:
+                read_renamed(inner, label, old, read)
+            continue
+        found = DATA_FILE.fullmatch(name)
+        if not found or name.endswith("/"):
+            continue
+        rest = found.group(2)
+        for before, now in RENAMED_FOLDERS.items():
+            tag = before.startswith("tags/") and name.endswith(".json")
+            if rest.startswith(before + "/"):
+                old[(label, name)] = tag_entries(zf.read(name)) if tag else None
+            elif rest.startswith(now + "/"):
+                read.setdefault(name, set()).update(tag_entries(zf.read(name)) if tag else ())
+
+
+def unread_data(old, read):
+    """The files under an old folder name that the game loses: {label: {name: what is lost}}. A tag is lost by the
+    entries that no copy of it under the new name has, in any mod, since tags merge; another file is lost when no
+    mod has it under the new name."""
+    lost = {}
+    for (label, name), entries in sorted(old.items()):
+        found = DATA_FILE.fullmatch(name)
+        before = next(b for b in RENAMED_FOLDERS if found.group(2).startswith(b + "/"))
+        now = f"data/{found.group(1)}/{RENAMED_FOLDERS[before]}{found.group(2)[len(before):]}"
+        if entries is None:
+            if now not in read:
+                lost.setdefault(label, {})[name] = "the game reads no file of that name"
+        elif entries - read.get(now, set()):
+            missing = sorted(entries - read.get(now, set()))
+            more = f" and {len(missing) - 3} more" if len(missing) > 3 else ""
+            lost.setdefault(label, {})[name] = f"the tag lacks {', '.join(missing[:3])}{more}"
+    return lost
+
+
+def accepted_unread(path=os.path.join(ROOT, "pack", "unread-data.toml")):
+    """pack/unread-data.toml: the lost files that were looked at. Returns a dict of mod -> its files, and what is
+    wrong with the file."""
+    try:
+        with open(path, "rb") as f:
+            groups = tomllib.load(f).get("accepted", [])
+    except (OSError, tomllib.TOMLDecodeError) as e:
+        return {}, [f"pack/unread-data.toml: {e}"]
+    accepted, problems = {}, []
+    for group in groups:
+        about, mod, files = group.get("about"), group.get("mod"), group.get("files")
+        if (not isinstance(about, str) or not about.strip() or not isinstance(mod, str) or not mod
+                or not isinstance(files, list) or not files or not all(isinstance(f, str) for f in files)):
+            problems.append(f"pack/unread-data.toml: a group needs 'about', 'mod' and one or more 'files' "
+                            f"({str(mod)[:40]})")
+        else:
+            accepted.setdefault(mod, set()).update(files)
+    return accepted, problems
+
+
+def unread_problems(lost, accepted):
+    """The lost files against the accepted list."""
+    problems = []
+    for label, files in sorted(lost.items()):
+        for name, what in sorted(files.items()):
+            if name not in accepted.get(label, ()):
+                problems.append(f"{label}: {name} is in a folder the game no longer reads ({what}). A copy under "
+                                f"the name the game reads, in the CosmioCraft mod, restores it, or "
+                                f"pack/unread-data.toml lists it")
+    for label, files in sorted(accepted.items()):
+        for name in sorted(files):
+            if name not in lost.get(label, {}):
+                problems.append(f"pack/unread-data.toml lists {name} for {label}, which is no longer lost: take it "
+                                f"out")
+    return problems
+
+
+def check_unread_data(entries):
+    """The server set's data files under old folder names against pack/unread-data.toml."""
+    old, read = {}, {}
+    with vanilla_files() as zf:
+        read_renamed(zf, "minecraft", old, read)
+    for m in entries:
+        if file_type(m) == "mod":
+            with zipfile.ZipFile(jar(m)) as zf:
+                read_renamed(zf, m["slug"], old, read)
+    lost = unread_data(old, read)
+    accepted, problems = accepted_unread()
+    problems += unread_problems(lost, accepted)
+    for p in problems:
+        print("  PROBLEM:", p)
+    print(f"data files under folder names the game no longer reads: {len(old)} files, "
+          f"{sum(len(files) for files in lost.values())} that the game loses, {len(problems)} problems")
+    return not problems
+
+
 # ---- The world's data: loot tables that structures name, ores, and the mobs of modded dimensions ----
 
 LOOT_TABLE = re.compile(r"data/([^/]+)/loot_table/(.+)\.json")
@@ -1037,6 +1160,7 @@ def main():
         ok &= check("server set", server, "SERVER", server_java, "the server runs")
         ok &= check_recipes(server)
         ok &= check_data_files(server)
+        ok &= check_unread_data(server)
         ok &= check_world(server, manifest)
     if which in ("all", "client"):
         by_slug = {m["slug"]: m for m in mods}
