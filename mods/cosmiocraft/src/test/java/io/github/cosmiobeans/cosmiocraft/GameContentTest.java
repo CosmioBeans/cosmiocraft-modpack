@@ -18,6 +18,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Enumeration;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -458,6 +459,76 @@ class GameContentTest {
                 assertTrue(exists, "unknown " + where);
             }
         }
+    }
+
+    /**
+     * The loot tables the mod ships under other mods' names stand in for tables that structures name and no mod has,
+     * which leaves their chests empty. Each loads only with its mod, points at a table that exists, and is still
+     * missing from the mod it stands in for: once that mod ships the table itself, the stand-in goes.
+     */
+    @Test
+    void lootTableStandInsPointAtTablesThatExist() throws IOException {
+        Optional<Path> downloads = packDownloads();
+        assumeTrue(downloads.isPresent(), "The modpack's downloads folder is not here; loot tables are not checked");
+        Set<String> tables = lootTablesOfJars(downloads.get());
+        Path data = RESOURCES.resolve("data");
+        List<Path> standIns;
+        try (Stream<Path> files = Files.walk(data)) {
+            standIns = files.filter(file -> file.toString().endsWith(".json") && !file.startsWith(DATA)
+                    && data.relativize(file).getNameCount() > 2
+                    && data.relativize(file).getName(1).toString().equals("loot_table")).toList();
+        }
+        assertFalse(standIns.isEmpty(), "no loot table stand-ins found");
+        for (Path file : standIns) {
+            Path relative = data.relativize(file);
+            String path = relative.subpath(2, relative.getNameCount()).toString().replace('\\', '/');
+            String id = relative.getName(0) + ":" + path.substring(0, path.length() - ".json".length());
+            JsonObject json = read(file);
+            assertTrue(json.has("neoforge:conditions"), id + " loads without its mod");
+            assertFalse(lootTableExists(id, tables), id + " exists in its mod now: the stand-in is no longer needed");
+            List<String> targets = new ArrayList<>();
+            for (JsonElement pool : json.getAsJsonArray("pools")) {
+                for (JsonElement entry : pool.getAsJsonObject().getAsJsonArray("entries")) {
+                    assertEquals("minecraft:loot_table", entry.getAsJsonObject().get("type").getAsString(), id);
+                    targets.add(entry.getAsJsonObject().get("value").getAsString());
+                }
+            }
+            assertEquals(1, targets.size(), id + " points at one table");
+            assertTrue(lootTableExists(targets.get(0), tables), id + " points at a missing table " + targets.get(0));
+        }
+    }
+
+    private static boolean lootTableExists(String id, Set<String> tables) throws IOException {
+        if (!id.startsWith("minecraft:")) {
+            return tables.contains(id);
+        }
+        // The game's data is on the class path, and so is this mod's: a stand-in under the game's name counts once.
+        String name = "data/minecraft/loot_table/" + id.substring("minecraft:".length()) + ".json";
+        int copies = Collections.list(GameContentTest.class.getClassLoader().getResources(name)).size();
+        return copies > (Files.isRegularFile(RESOURCES.resolve(name)) ? 1 : 0);
+    }
+
+    /** The ids of the loot tables in the pack's jars, the mod's own released jars left out. */
+    private static Set<String> lootTablesOfJars(Path downloads) throws IOException {
+        Pattern table = Pattern.compile("data/([a-z0-9_.-]+)/loot_table/(.+)\\.json");
+        Set<String> tables = new HashSet<>();
+        List<Path> jars;
+        try (Stream<Path> files = Files.list(downloads)) {
+            jars = files.filter(file -> file.getFileName().toString().endsWith(".jar")
+                    && !file.getFileName().toString().startsWith("cosmiocraft")).toList();
+        }
+        for (Path jar : jars) {
+            try (ZipFile zip = new ZipFile(jar.toFile())) {
+                Enumeration<? extends ZipEntry> entries = zip.entries();
+                while (entries.hasMoreElements()) {
+                    Matcher matcher = table.matcher(entries.nextElement().getName());
+                    if (matcher.matches()) {
+                        tables.add(matcher.group(1) + ":" + matcher.group(2));
+                    }
+                }
+            }
+        }
+        return tables;
     }
 
     private static boolean vanillaData(String path) {

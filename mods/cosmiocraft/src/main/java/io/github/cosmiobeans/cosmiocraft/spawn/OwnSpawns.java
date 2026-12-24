@@ -4,10 +4,12 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.MobSpawnSettings;
 import net.neoforged.neoforge.common.world.BiomeModifier;
 import net.neoforged.neoforge.common.world.ModifiableBiomeInfo;
 
@@ -21,6 +23,8 @@ import net.neoforged.neoforge.common.world.ModifiableBiomeInfo;
  * the monsters that would walk in through a portal.
  */
 public record OwnSpawns(List<String> biomesOf, List<String> mobsOf) implements BiomeModifier {
+    private static final AtomicInteger TAKEN_OUT = new AtomicInteger();
+
     public static final MapCodec<OwnSpawns> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             Codec.STRING.listOf().fieldOf("biomes_of").forGetter(OwnSpawns::biomesOf),
             Codec.STRING.listOf().fieldOf("mobs_of").forGetter(OwnSpawns::mobsOf)
@@ -36,9 +40,17 @@ public record OwnSpawns(List<String> biomesOf, List<String> mobsOf) implements B
             return;
         }
         for (MobCategory category : MobCategory.values()) {
-            builder.getMobSpawnSettings().getSpawner(category).removeIf(
+            List<MobSpawnSettings.SpawnerData> spawners = builder.getMobSpawnSettings().getSpawner(category);
+            int before = spawners.size();
+            spawners.removeIf(
                     spawner -> !stays(BuiltInRegistries.ENTITY_TYPE.getKey(spawner.type).getNamespace(), mobsOf));
+            TAKEN_OUT.addAndGet(before - spawners.size());
         }
+    }
+
+    /** How many spawns the rules have taken out since this was last asked; the count starts again. */
+    public static int takenOut() {
+        return TAKEN_OUT.getAndSet(0);
     }
 
     /** Whether a mob of this mod keeps its spawn in a biome that only {@code mobsOf} may spawn in. */

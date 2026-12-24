@@ -70,8 +70,9 @@ the server, since a refused player's game has none of its files.
   of the six dimensions that mods add, in `data/cosmiocraft/neoforge/biome_modifier`;
 - the same files hold wild monsters back at a portal (`OwnDimensions`): a monster of a mod outside a file's list does
   not travel to a dimension of the mods the file names, unless it never despawns (a name tag);
-- My Nether's Delight's two additions to bastion chests with the key that Farmer's Delight reads
-  (`data/mynethersdelight/loot_modifiers`); the mod loads after My Nether's Delight, so its copies are the ones kept;
+- stand-ins for 26 loot tables that other mods' structures name and no mod has, which leaves their chests empty
+  (`data/<the named namespace>/loot_table`): each rolls the table that was meant and loads only with its mod. A unit
+  test fails once a mod ships such a table itself, or a stand-in points at a table that is gone;
 - joins that don't hold the server: advancements that only unlock recipes are not loaded while Quark unlocks every
   recipe at login, and their entries are taken out of a player's file before the game reads it
   (`RecipeAdvancements`). With the pack's mods a player's file held more than 8,000 of them, and the game reads that

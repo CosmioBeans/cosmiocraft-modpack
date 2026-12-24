@@ -68,6 +68,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.storage.loot.LootTable;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.common.CommonHooks;
@@ -259,6 +260,34 @@ public final class GameContentGameTests {
         creeper.setPersistenceRequired();
         helper.assertTrue(CommonHooks.onTravelToDimension(creeper, dimension("aether", "the_aether")),
                 "a creeper that never despawns is held back from the Aether");
+        helper.succeed();
+    }
+
+    /**
+     * The loot tables that stand in for the ones other mods' structures name and no mod has read as loot tables.
+     * Each loads only with its mod, so here they are read from their files, their conditions left aside.
+     */
+    @GameTest(template = "empty")
+    public static void lootTableStandInsAreLootTables(GameTestHelper helper) {
+        MinecraftServer server = helper.getLevel().getServer();
+        RegistryOps<JsonElement> ops = RegistryOps.create(JsonOps.INSTANCE, server.registryAccess());
+        Map<ResourceLocation, Resource> files = server.getResourceManager().listResources("loot_table",
+                file -> !file.getNamespace().equals(CosmioCraft.MOD_ID) && file.getPath().endsWith(".json"));
+        int standIns = 0;
+        for (Map.Entry<ResourceLocation, Resource> file : files.entrySet()) {
+            JsonObject json;
+            try (Reader reader = file.getValue().openAsReader()) {
+                json = JsonParser.parseReader(reader).getAsJsonObject();
+            } catch (IOException | RuntimeException e) {
+                throw new IllegalStateException(file.getKey() + " is not readable", e);
+            }
+            if (json.remove("neoforge:conditions") == null) {
+                continue;
+            }
+            standIns++;
+            helper.assertTrue(LootTable.DIRECT_CODEC.parse(ops, json).isSuccess(), file.getKey() + " is no loot table");
+        }
+        helper.assertTrue(standIns >= 20, "only " + standIns + " stand-in loot tables found");
         helper.succeed();
     }
 

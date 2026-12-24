@@ -64,13 +64,3 @@ type="optional"
 versionRange="[0,)"
 ordering="AFTER"
 side="BOTH"
-
-# My Nether's Delight 1.10.4.1 writes its two additions to bastion chests with a key that Farmer's Delight 1.3.4 does
-# not read ("lootTable" for "table"), so neither loads. This mod ships both files with the key that is read
-# (data/mynethersdelight/loot_modifiers): loading after it makes this mod's copies the ones the game keeps.
-[[dependencies.${mod_id}]]
-modId="mynethersdelight"
-type="optional"
-versionRange="[0,)"
-ordering="AFTER"
-side="BOTH"

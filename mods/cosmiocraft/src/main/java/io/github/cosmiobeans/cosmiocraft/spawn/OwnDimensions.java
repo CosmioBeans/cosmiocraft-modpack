@@ -1,5 +1,6 @@
 package io.github.cosmiobeans.cosmiocraft.spawn;
 
+import com.mojang.logging.LogUtils;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.core.Registry;
@@ -9,7 +10,9 @@ import net.minecraft.world.entity.MobCategory;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.world.BiomeModifier;
 import net.neoforged.neoforge.event.entity.EntityTravelToDimensionEvent;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
+import org.slf4j.Logger;
 
 /**
  * Keeps wild monsters from walking into a dimension that {@link OwnSpawns} leaves to its own mobs. A portal takes
@@ -20,11 +23,21 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
  * player can still bring one along. Animals, villagers and other mobs that are not monsters are not held back.
  */
 public final class OwnDimensions {
+    private static final Logger LOGGER = LogUtils.getLogger();
+
     private OwnDimensions() {
     }
 
     public static void register() {
         NeoForge.EVENT_BUS.addListener(EntityTravelToDimensionEvent.class, OwnDimensions::onTravel);
+        // One line a start, so a log shows that the rules on spawns found something to take out.
+        NeoForge.EVENT_BUS.addListener(ServerStartedEvent.class, event -> {
+            int takenOut = OwnSpawns.takenOut();
+            if (takenOut > 0) {
+                LOGGER.info("CosmioCraft: {} spawns of other mods' mobs taken out of dimensions that keep their own",
+                        takenOut);
+            }
+        });
     }
 
     private static void onTravel(EntityTravelToDimensionEvent event) {

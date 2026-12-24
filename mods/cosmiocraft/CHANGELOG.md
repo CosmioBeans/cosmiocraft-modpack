@@ -21,14 +21,17 @@
   the game's own where the dimension lists them itself (a new kind of biome modifier, `cosmiocraft:own_spawns`).
   Born in Chaos adds 45 of its mobs to every biome there is and limits about half of them to the Overworld in its
   code, and Creeper Overhaul added three of its creepers to the caves of the Moon and Mars. Mobs from spawners and
-  structures are not affected.
+  structures are not affected. The log says at each start how many spawns were taken out.
 - A wild monster of another mod no longer walks into those six dimensions through a portal either. A portal takes
   any mob that steps into it, so a creeper that follows a player into the Aether's portal arrived there: no mod gives
   the game's creeper a spawn in the Aether. A monster that never despawns, as one with a name tag, still travels, and
   so do animals, villagers and every other mob that is not a monster.
-- My Nether's Delight's loot reaches the bastions. Its two additions to a bastion's treasure and hoglin stable chests
-  are written with a key that Farmer's Delight 1.3.4 does not read (`lootTable` for `table`), so the game refused
-  both at every start. The mod ships both files with the key that is read and loads after My Nether's Delight.
+- 63 chests, barrels and pots in the pieces of other mods' structures, always empty until now, hold loot. Structures of
+  When Dungeons Arise (the bandit towers, illager fort and hall, mushroom houses, giant mushrooms, greenwood towers),
+  Dungeons and Taverns (the illager hideout), Towns and Towers (the forest ruins and two houses), Deep Aether (the altar
+  camp) and Cataclysm (a desert village house) name 26 loot tables that no mod has: misspelled, renamed or left behind.
+  The game fills such a container with nothing. The mod ships each of the 26 as a stand-in that rolls the table that was
+  meant, or the nearest table of the same structure, and loads only with its mod.
 
 ## 0.2.9
 
