@@ -56,6 +56,9 @@ VANILLA = {  # Minecraft 1.21.1 dedicated server, from Mojang's version manifest
 VANILLA_DIMENSIONS = {"minecraft:overworld", "minecraft:the_nether", "minecraft:the_end"}
 # Namespaces shared by many jars: a jar's files there don't make them its own content.
 SHARED_NS = {"minecraft", "c", "neoforge", "forge", "fabric", "common", "curios", "accessories", "jei", "patchouli"}
+# The pack's own mods repair other mods' data inside those mods' namespaces (a parent advancement that is missing, loot
+# tables that a structure names and no mod has), which doesn't make such a namespace one that two mods share.
+REPAIRING = {"cosmiocraft", "cosmiocraft-server"}
 KINDS = ("item", "block", "entity", "advancement", "loot_table", "structure", "structure_tag", "biome", "biome_tag",
          "dimension", "stat", "item_tag", "entity_tag")
 
@@ -304,12 +307,15 @@ class Index:
         some recipe, tag or loot table uses as an item (blocks with no item, like wall torches or crops, have none); or
         a translated block name with an item model and the block's own blockstate.
         A namespace that no mod declares and only one jar ships files for belongs to that jar: Dungeons and Taverns
-        keeps its structures in nova_structures, Towns and Towers in towns_and_towers."""
+        keeps its structures in nova_structures, Towns and Towers in towns_and_towers. The pack's own mods don't
+        count beside another jar (REPAIRING)."""
         users = defaultdict(set)
         for slug, namespaces in self.jar_ns.items():
             for ns in namespaces - SHARED_NS:
                 users[ns].add(slug)
         for ns, slugs in users.items():
+            if len(slugs) > 1:
+                slugs = slugs - REPAIRING
             if len(slugs) == 1 and ns not in self.ns_owner:
                 slug = next(iter(slugs))
                 self.ns_owner[ns] = slug
