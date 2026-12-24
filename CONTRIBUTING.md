@@ -16,6 +16,7 @@ python tools/build-quests.py --check     # quest book source; missing texts per 
 python tools/check-crash-rules.py        # the app's crash rules; missing texts per language
 python tools/build-dashboard.py --texts  # dashboard language files; texts still in English
 python tools/make-docs.py                # regenerates docs/keys.md and docs/mods.md
+python tools/check-docs.py               # the guides: every link, path, command and option they name exists
 python tools/draw-brand.py --check       # the pack's icon and name in the app, the game and the dashboard
 python tools/test-tools.py               # the tools' own tests
 python tools/check-upkeep.py             # before a release: mods whose project was given up, and newer files
@@ -260,6 +261,18 @@ format, a mod from another site, a missing file) with what each reader makes of 
 `npm run check` and the dashboard's tests read them. A change to what a release holds is made in
 `build-release.py`, `python tools/test-tools.py --write-samples` writes the valid sample again, and the readers'
 tests then show what the change means for each of them; a new way for a release to be wrong gets a sample.
+
+## Guides
+
+The guides are README.md, this file, SECURITY.md, `docs/`, `app/README.md`, `mods/README.md` and the documents in
+each mod's own `docs` folder. They describe what exists now, in the present tense: a change corrects the guides it
+makes wrong in the same commit, and the changelog says what changed. `docs/keys.md` and `docs/mods.md` are written
+by `tools/make-docs.py`, never by hand.
+
+`python tools/check-docs.py` reads every Markdown file and fails when a link leads to a file or a heading that isn't
+there, when a path in a code span leads nowhere, when a command names a script of `tools/` or an option the script
+doesn't read, or when `npm run` names a script that `app/package.json` lacks. CI runs it. It reads what a guide
+names, not what it says: a guide that names nothing wrong can still be out of date.
 
 ## Languages
 

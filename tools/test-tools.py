@@ -33,6 +33,7 @@ make_docs = load_module("make_docs", "make-docs.py")
 check_upkeep = load_module("check_upkeep", "check-upkeep.py")
 sign_release = load_module("sign_release", "sign-release.py")
 check_keys = load_module("check_keys", "check-keys.py")
+check_docs = load_module("check_docs", "check-docs.py")
 
 
 def read_json(*parts):
@@ -1097,6 +1098,83 @@ class GameKeys(unittest.TestCase):
     def test_the_games_own_keys(self):
         self.assertEqual(len(check_keys.VANILLA), 34)
         self.assertIn("key.hotbar.9", check_keys.VANILLA)
+
+
+class GuideReferences(unittest.TestCase):
+    """tools/check-docs.py: what the guides name is there."""
+
+    FILES = {"README.md", "docs/server.md", "docs/players.md", "tools/check-mods.py", "app/package.json",
+             "app/README.md", "app/src/core/service.ts", "mods/README.md", "mods/scripts/gradlew.ps1", "CHANGELOG.md"}
+
+    def setUp(self):
+        self.dirs = check_docs.folders(self.FILES)
+
+    def test_headings_get_githubs_addresses(self):
+        text = ("# The `server` (and its *files*)\n## Shader packs on planets\n## What's new?\n"
+                "## [Releases](docs/releases.md) and tags\n```\n# a comment in a code block\n```\n"
+                "## Shader packs on planets\n## snake_case stays\n")
+        self.assertEqual(check_docs.anchors(text), {
+            "the-server-and-its-files", "shader-packs-on-planets", "whats-new", "releases-and-tags",
+            "shader-packs-on-planets-1", "snake_case-stays"})
+
+    def test_links_lead_to_files_and_headings(self):
+        def anchors_of(path):
+            return {"docs/server.md": {"backups"}, "README.md": {"the-pack"}}.get(path, set())
+        text = ("[server](docs/server.md) [backups](docs/server.md#backups) [folder](tools/) [top](#the-pack)\n"
+                "[site](https://example.com/x.md) [mail](mailto:a@example.com) [code](app/src/core/service.ts#L10)\n"
+                "[gone](docs/gone.md) [no heading](docs/server.md#restores) [out](../other/file.md) [here](#nowhere)\n")
+        problems = check_docs.link_problems("README.md", text, self.FILES, self.dirs, anchors_of)
+        self.assertEqual(len(problems), 4, problems)
+        self.assertIn("README.md:3: the link to docs/gone.md leads to no file", problems[0])
+        self.assertIn("docs/server.md#restores leads to a heading docs/server.md doesn't have", problems[1])
+        self.assertIn("../other/file.md leads to no file", problems[2])
+        self.assertIn("#nowhere leads to a heading README.md doesn't have", problems[3])
+        # A link is read from the folder its document is in.
+        self.assertEqual(check_docs.link_problems("docs/players.md", "[server](server.md) [app](../app/README.md)",
+                                                  self.FILES, self.dirs, anchors_of), [])
+        self.assertEqual(len(check_docs.link_problems("docs/players.md", "[server](docs/server.md)",
+                                                      self.FILES, self.dirs, anchors_of)), 1)
+
+    def test_paths_in_code_spans_exist(self):
+        def ignored(paths):
+            return {path for path in paths if path.startswith(("downloads", "dist/", "app/node_modules"))}
+        text = ("`tools/check-mods.py` `tools/` `app/src/core` `mods\\scripts\\gradlew.ps1` `.\\mods\\scripts\\gradlew.ps1`\n"
+                "`downloads/` `dist/release.json` `pack/guide.json` `app/src/core/service.ts:12`\n"
+                "`config/sodium-options.json` `logs/latest.log` `/srv/minecraft/server` `tools/check-<name>.py`\n"
+                "`server/*.sh` `python tools/check-mods.py` `https://example.com/tools/x` `README.md`\n"
+                "`tools/check-gone.py` and `app/src/gone/`\n"
+                "```\n`tools/inside-a-code-block.py`\n```\n")
+        problems = check_docs.path_problems("README.md", text, self.FILES, self.dirs, ignored)
+        self.assertEqual(problems, ["README.md:5: `tools/check-gone.py` is no file or folder of the repository",
+                                    "README.md:5: `app/src/gone/` is no file or folder of the repository"])
+        # A guide in a folder may write paths from that folder, or from the top.
+        here = "`src/core/service.ts` `app/src/core/service.ts` `src/gone.ts` `scripts/x.ps1`"
+        self.assertEqual(check_docs.path_problems("app/README.md", here, self.FILES, self.dirs, ignored),
+                         ["app/README.md:1: `src/gone.ts` is no file or folder of the repository"])
+
+    def test_commands_name_real_scripts_and_options(self):
+        def source_of(path):
+            return 'parser.add_argument("--check")\nif "--out" in sys.argv:\n'
+        text = ("`python tools/check-mods.py --check` and `python3 ../tools/check-mods.py --out dist/x.jar`\n"
+                "```sh\npython tools/check-mods.py --fast   # a comment --with dashes\npython tools/gone.py\n```\n"
+                "`npm run check` and `npm run pages`, never `npm run gone`\n")
+        problems = check_docs.command_problems("README.md", text, self.FILES, source_of, {"check", "pages"})
+        self.assertEqual(problems, ["README.md:3: tools/check-mods.py reads no option --fast",
+                                    "README.md:4: tools/gone.py doesn't exist",
+                                    "README.md:6: app/package.json has no script 'gone'"])
+
+    def test_the_real_guides(self):
+        files = check_docs.tracked()
+        self.assertIn("tools/check-docs.py", files)
+        self.assertTrue(check_docs.is_changelog("app/CHANGELOG.md") and not check_docs.is_changelog("README.md"))
+        for name in check_docs.ONLY_IN_A_RELEASE:
+            self.assertNotIn(name, files, f"{name} is in the repository now: take it off ONLY_IN_A_RELEASE")
+            self.assertIn(f'"{name}"', build_release_source(), f"{name} is no longer built into a release")
+
+
+def build_release_source():
+    with open(os.path.join(TOOLS, "build-release.py"), encoding="utf-8") as f:
+        return f.read()
 
 
 if __name__ == "__main__":

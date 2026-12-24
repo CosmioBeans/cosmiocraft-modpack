@@ -74,7 +74,7 @@ The [server guide](docs/server.md) covers each of these.
 | `app/` | The CosmioCraft app for Windows, macOS and Linux (Electron, TypeScript and React) |
 | `server/` | The server's install, update, uninstall and dashboard scripts, and the dashboard and updater (`server/dashboard/`, Java) |
 | `mods/` | The pack's own two mods, `cosmiocraft` (both sides) and `cosmiocraft_server` (server tools) |
-| `tools/` | Python scripts that check the pack against the real mod files, build the quest book and the dashboard, generate the docs, and build and sign releases |
+| `tools/` | Python scripts that check the pack against the real mod files, build the quest book and the dashboard, generate the docs and check the guides, and build and sign releases |
 | `docs/` | Guides for players and server owners, and the generated mod and key lists |
 
 Releases are built by GitHub Actions from version tags; see [CONTRIBUTING.md](CONTRIBUTING.md). Security problems

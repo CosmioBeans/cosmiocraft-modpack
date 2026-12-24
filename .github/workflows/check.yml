@@ -33,6 +33,9 @@ jobs:
       - name: Generated docs are current
         run: python tools/make-docs.py --check
 
+      - name: The guides name files, headings, commands and options that exist
+        run: python tools/check-docs.py
+
       - name: Crash rules (the app's Help page)
         run: python tools/check-crash-rules.py
 
