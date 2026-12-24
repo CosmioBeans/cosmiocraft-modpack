@@ -297,6 +297,12 @@ remove_outside() {
 }
 
 delete_account() {
+  local tmp="/tmp/hsperfdata_$RUN_USER"
+  # Java keeps a folder for each account that ran it in /tmp, and the dashboard and the updater ran as this one. It
+  # is removed as the account itself, which can delete nothing but its own files.
+  if [ -d "$tmp" ] && [ ! -L "$tmp" ]; then
+    if as_owner rm -rf -- "$tmp" < /dev/null 2> /dev/null && [ ! -e "$tmp" ]; then note "Removed $tmp"; fi
+  fi
   if ! userdel "$RUN_USER"; then warn "couldn't delete the account $RUN_USER (userdel failed)."; return 0; fi
   note "Deleted the account $RUN_USER."
   # useradd --user-group made a group of the same name, which userdel leaves when other accounts are in it.

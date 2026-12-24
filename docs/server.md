@@ -625,8 +625,8 @@ With a system service, it also stops the server and the dashboard and removes wh
 folder, as recorded in `/var/lib/cosmiocraft/<service>.installed` (for an older install, by a line in each file that
 says the installer made it): the services and their socket, the start step's drop-in, the polkit rule, the commands
 in `/usr/local/sbin`, the uninstaller's copy, that record, and, after asking, the account, when nothing of the server
-stays. A service, console command or account that existed before the install stays: the uninstaller only stops that
-service and says how to turn it off.
+stays, with the folder Java kept for that account (`/tmp/hsperfdata_<account>`). A service, console command or account
+that existed before the install stays: the uninstaller only stops that service and says how to turn it off.
 
 Without a service, it refuses while the server or the dashboard runs. On Windows, the firewall rule that Windows made
 for Java stays; Windows Defender Firewall lists it.

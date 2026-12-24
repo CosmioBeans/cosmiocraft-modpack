@@ -68,6 +68,7 @@ What has gone wrong, and what catches it now:
 | A guide that names a file, a heading, a command or an option that is gone | `tools/check-docs.py` |
 | A generated file edited by hand or left behind | `tools/make-docs.py --check` |
 | A release file that the app, the updater and the tools read differently | the samples in `tools/release-samples/`, read by all three |
+| Something an install leaves on a Linux machine after its uninstall | `tools/test-server-install.py`, run on GitHub by hand ([Server scripts](#server-scripts)) |
 | A dashboard text that a language file or the page lacks, an error without a text | `tools/build-dashboard.py`, before its tests |
 | A server script that Windows PowerShell 5.1 or bash 3.2 can't run | CI: the scripts parsed by Windows PowerShell and checked as ASCII, `shellcheck` |
 | A mod's data file that names an item or a table the pack lacks | the mods' unit tests, which read the pinned jars, and their GameTests |
@@ -283,6 +284,14 @@ exclamation marks, em or en dashes or "...". CI and the release build run it; ev
   A change that makes the installer add something outside the server folder adds its removal in the same change;
   `install.sh` records it in `/var/lib/cosmiocraft/<service>.installed` unless it is a file marked "Made by
   CosmioCraft's install.sh".
+- `tools/test-server-install.py` tries the scripts as a whole on a fresh Linux machine. It installs the release
+  before the newest as a system service under a new account, updates it from the dashboard, runs the newest
+  release's installer on it and uninstalls it, with this repository's `server/*.sh` in place of that release's own,
+  and fails when a file, an account, a group or a unit is left behind or missing afterwards. A question of the
+  installer that the test has no answer for fails it too. It makes an account and services, so it runs on GitHub
+  and never on a machine in use: after a change to `install.sh`, `uninstall.sh` or `lib.sh`, push the commit and
+  start it there (Actions, **Server install test**, **Run workflow**, on that branch). The game is never started;
+  the installer's question about Minecraft's EULA is answered yes, which the pack's owner agreed to for this test.
 - Only the dashboard has passwords: its own PBKDF2 hash (set with its `password` command, never by a script), and a
   random RCON password that its `setup` command writes into `server.properties` after backing that file up.
 

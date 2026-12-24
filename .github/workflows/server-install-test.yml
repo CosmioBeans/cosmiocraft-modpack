@@ -1,0 +1,56 @@
+name: Server install test
+
+# Installs a pack release as a system service on a fresh Linux machine, updates it from its dashboard, uninstalls it,
+# and fails when the machine is not what it was before (tools/test-server-install.py). The releases come from
+# GitHub; the shell scripts of this commit's server/ folder take the place of the newer release's own, so a change to
+# the installer or the uninstaller is tested before it is released. It is started by hand, since it downloads every
+# server mod: Actions, "Server install test", "Run workflow". A push to the branch server-install-test starts it
+# too, for trying a change on that branch.
+#
+# The game is never started. The installer's question about Minecraft's EULA is answered yes, which the pack's
+# owner agreed to for this test.
+on:
+  workflow_dispatch:
+    inputs:
+      from:
+        description: "Release to install first (empty: the one before the newest)"
+        required: false
+        default: ""
+      to:
+        description: "Release to update to (empty: the newest)"
+        required: false
+        default: ""
+  push:
+    branches: [server-install-test]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The Java a server needs is in pack/mods.json.
+      - name: The server's Java version
+        id: java
+        run: echo "version=$(python3 -c "import json; print(json.load(open('pack/mods.json'))['java']['server'])")" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: ${{ steps.java.outputs.version }}
+
+      - name: Install, update from the dashboard, uninstall
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          FROM: ${{ inputs.from }}
+          TO: ${{ inputs.to }}
+        run: >
+          sudo --preserve-env=GITHUB_TOKEN,GITHUB_REPOSITORY
+          python3 tools/test-server-install.py --throwaway --java "$JAVA_HOME/bin/java" --from "$FROM" --to "$TO"
+          --scripts server
