@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.2.12
+
+- The fifteen mobs of Northstar's planets drop items. Northstar 0.6.6 ships an empty loot table for each of them, so
+  a fight on the Moon, Mars, Mercury or Venus left nothing. Each mob now leaves what fits it and its planet, with
+  Looting counting as for the game's own mobs:
+  - **Moon.** Moon snail: slime balls, rarely a lunar sapphire shard. Moon eel: glowstone dust, a bone. Lunargrade:
+    titanium nuggets, rarely a lunar sapphire shard. Frozen zombie: rotten flesh, ice, and rarely one broken piece of
+    an iron space suit.
+  - **Mars.** Cobra: leather, a spider eye. Devil moth: string, gunpowder. Root toad: slime balls, a Mars sprout
+    seed, sometimes a Martian strawberry. Echo worm: raw Martian iron, rarely an echo shard.
+  - **Mercury.** Raptor: bones, leather. Roach: tungsten nuggets. Tortoise: tungsten nuggets, a turtle scute.
+  - **Venus.** Mimic: one raw ore or gem (titanium, gold, copper, quartz, seldom a diamond). Scorpion: spider eyes,
+    titanium nuggets. Stone bull: leather, beef (cooked when it burns), volcanic ash. Vulture: feathers, a bone,
+    rotten flesh.
+
+  The rare drops (a sapphire shard, a suit piece, an echo shard) need a player's kill. The drops are added to
+  Northstar's tables, so a later Northstar with drops of its own keeps them.
+- Villages build Etched's bard's house again. Etched 5.1.0 keeps the five templates of that house in the folder the
+  game read before 1.21 (`data/etched/structures`), so the game found none of them and no plains, desert, savanna,
+  snowy or taiga village had the house. The mod gives the game those templates from Etched's own file under the
+  name it reads now; nothing of Etched is copied. It stops by itself when an Etched update moves the files.
+
 ## 0.2.11
 
 - Two more decrees for Bountiful's bounty boards. **Cooking** posts jobs for Farmer's Delight's dishes and pays with

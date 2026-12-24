@@ -4,6 +4,8 @@
 # so a mod update that ships one is read when the mod is pinned, and for one here that is no longer lost.
 # A file whose loss shows in play gets a copy under the right name in the CosmioCraft mod instead
 # (mods/cosmiocraft/src/main/resources/data/<namespace>/): a tag there adds its entries to the tag, since tags merge.
+# Where the mod's licence rules out a copy, the CosmioCraft mod gives the game the mod's own file under the right
+# name as the game runs, and the file stays listed here with a word about it.
 
 [[accepted]]
 mod = "etched"
@@ -16,9 +18,11 @@ files = [
 ]
 about = """\
     The bard's house, which Etched adds to the house pools of five kinds of village. Without its template the piece \
-    has nothing to attach with, so the village takes another house and no bard's house is built. A bard still takes \
-    up the job at a placed job block. Etched is under the GPL, so its templates are not copied into the CosmioCraft \
-    mod."""
+    has nothing to attach with, so the village takes another house and no bard's house is built. Etched is under the \
+    GPL, so its templates are not copied into the CosmioCraft mod. That mod gives the game Etched's own files under \
+    the name it reads now instead (EtchedStructures.java), so the houses are built; the files stay listed here \
+    because no jar has them under that name. When an Etched update moves them, this check says so and the entry \
+    goes."""
 
 [[accepted]]
 mod = "ftb-quests"

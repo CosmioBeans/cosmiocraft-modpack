@@ -84,6 +84,10 @@ the server, since a refused player's game has none of its files.
   recipe at login, and their entries are taken out of a player's file before the game reads it
   (`RecipeAdvancements`). With the pack's mods a player's file held more than 8,000 of them, and the game reads that
   file on the server thread in a step whose time grows with the square of the number of entries;
+- Etched's bard's house in villages (`EtchedStructures`). Etched keeps the house's five templates in
+  `data/etched/structures`, a folder the game has not read since 1.21. A hidden data pack that holds no file of its
+  own answers for `etched:structure/...` with those files from Etched's jar, so nothing of Etched, which is under
+  the GPL, is copied;
 - data for the pack's mods. Each file loads only when the mods it names are present (`neoforge:conditions`;
   Bountiful's own `requires`), and tag entries are optional (`"required": false`):
   - advancements, among them a hidden one for Emotecraft emotes, through the trigger `cosmiocraft:emote_played`, and
@@ -95,6 +99,8 @@ the server, since a refused player's game has none of its files.
     ruins);
   - the Endersoul Hand as the mutant enderman's drop: Mutant Monsters ships an empty loot table for it, so nothing
     gave the item;
+  - drops for the fifteen mobs of Northstar's planets, whose loot tables Northstar ships empty: one table each in
+    `loot_table/entities/northstar`, added to Northstar's by the `planet_*` loot modifiers;
   - one stack of the pack's mods' items in the large supply bag and the treasure bag. The four quest loot bags
     themselves, `cosmiocraft:chests/quest_bag_*`, name only the game's items and load everywhere;
   - one stack of sixteen mods' items in some of the world's chests: nine tables in `loot_table/chests/world`, which

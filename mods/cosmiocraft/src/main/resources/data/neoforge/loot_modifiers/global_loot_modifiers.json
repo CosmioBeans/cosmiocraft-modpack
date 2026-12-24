@@ -23,6 +23,21 @@
     "cosmiocraft:world_kennel",
     "cosmiocraft:world_armory",
     "cosmiocraft:world_armory_betterstrongholds",
-    "cosmiocraft:world_armory_dungeons_arise"
+    "cosmiocraft:world_armory_dungeons_arise",
+    "cosmiocraft:planet_moon_snail",
+    "cosmiocraft:planet_moon_eel",
+    "cosmiocraft:planet_moon_lunargrade",
+    "cosmiocraft:planet_frozen_zombie",
+    "cosmiocraft:planet_mars_cobra",
+    "cosmiocraft:planet_mars_moth",
+    "cosmiocraft:planet_mars_toad",
+    "cosmiocraft:planet_mars_worm",
+    "cosmiocraft:planet_mercury_raptor",
+    "cosmiocraft:planet_mercury_roach",
+    "cosmiocraft:planet_mercury_tortoise",
+    "cosmiocraft:planet_venus_mimic",
+    "cosmiocraft:planet_venus_scorpion",
+    "cosmiocraft:planet_venus_stone_bull",
+    "cosmiocraft:planet_venus_vulture"
   ]
 }
