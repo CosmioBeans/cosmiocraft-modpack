@@ -5,6 +5,125 @@ it applies to a modpack: a new major version for a change that needs a new world
 new Minecraft version), a minor version for added or removed mods and quests, and a patch version for fixes and
 updated mod versions.
 
+## [1.6.5] - 2026-12-24
+
+The quest book opens with Y, three mods for performance join the pack, dimensions keep to their own mobs, 63
+containers that were always empty hold loot, and the dashboard's Server page updates the pack.
+
+### For players
+
+- Noisium is no longer part of the pack, in players' games or on servers. Nobody maintains it, and generating 2,401
+  chunks took the pack the same time without it (27.8 chunks a second either way). Worlds are not affected: it added
+  no blocks or items, and terrain comes out the same.
+- Let's Do Vinery 1.5.7. Grapevine pots placed side by side join into one pot of any shape, which holds six grapes
+  for each pot in it. Chorus Wine teleports forward, in the direction of the look. Fixed: Creeper's Crush exploded on
+  every tick while its effect lasted and now explodes once, when the effect ends; the Experience effect of Mojang Noir
+  gives bonus XP again; a potted dark cherry sapling drops its pot and its sapling; mobs no longer walk into pale
+  stems.
+- Create's own four keys are in the key list and on the app's Controls page, each on Create's default: Left Alt for
+  the schematic tools, Left Ctrl and Left Shift with the scroll wheel, and an Alt key kept for add-ons. They work as
+  before.
+- Let's Do Foundation 1.1.3 joins the pack as a library: the shared code of the Let's Do mods, which Vinery carried
+  inside its own file until now. Tooltips write an item's attributes out, each with its icon, and items that the Let's
+  Do mods give a rarity get a framed tooltip. The mod also holds eight gift items that only a code from its authors
+  gives (`/letsdo redeem`), and land claims of its own, which the pack keeps off: its claims are Open Parties and
+  Claims.
+- In a world played alone, Illager Invasion's invoker joins village raids and Moog's mega fortress is off, as on
+  servers. The pack made both settings on servers only, so such a world had no invoker and no primal essence for the
+  imbuing table, and its Nether had the mega fortress beside Better Fortresses. The fortress setting counts for
+  chunks made from now on.
+- Five quest texts say what they left out. **Squid rings**, **Roll of elder guardian** and **Stuffed hoglin** (Kitchen
+  and vineyard) name the knife: tentacles, the elder guardian slab, and a hoglin's ham and hide drop only when a knife
+  makes the kill. **Something's cooking** says that mushroom stew, beetroot soup and rabbit stew come from the cooking
+  pot, since the crafting grid no longer makes them. **Looking it up** names Polymorph's button, which chooses between
+  results where the same ingredients make more than one thing.
+- The quest book opens with **Y**. It was on Alt+J, the most used screen of the pack behind two keys. The minimap's
+  settings move from Y to Alt+Y, and showing or hiding the minimap, which was on Alt+Y, is done in those settings.
+- Optimized Block Entities 1.3.4 and Ixeris 4.7.1 join players' games. With the first, chests, shulker boxes, signs,
+  banners, bells and beds are drawn with the terrain while they stand still: a room of many chests ran at four times
+  the frame rate, with the same picture. With the second, the game's window keeps responding while the game is
+  busy, as at a join.
+- Let Me Despawn 1.26.11.1 joins the pack, with its library Almanac: a mob that picked up an item can despawn again,
+  and drops the item when it does. In the game such a mob stays for ever.
+- **Saying hello** (Welcome) names Quark's item links: Shift+T with the cursor over an item puts it in chat.
+- BSL Shaders 10.1.10 and Solas Shader 3.10, the newer files of two of the shader packs that come with Iris.
+- A trident with Loyalty I comes back again. Northstar Structures changes the enchantment for its Medusa sword, and
+  with it Loyalty I returned nothing and II and III each worked one level lower, on every trident. CosmioCraft mod
+  0.2.10 puts the game's own count back; only the Medusa sword keeps the other.
+- Carry On no longer lifts the blocks that hold a place's loot or its fight: Lootr's chests, barrels and shulker
+  boxes, trial spawners and vaults, Quark's monster box, the Aether's treasure chest, and Cataclysm's altars and boss
+  respawner. A plain monster spawner can still be carried.
+- A dimension keeps to its own mobs. In the Aether, the Twilight Forest, the Undergarden, the Bumblezone, the
+  Otherside and Northstar's moons and planets, mobs of other mods no longer spawn: Born in Chaos added 45 of its mobs
+  to every biome there is, and Creeper Overhaul three creepers to the caves of the Moon and Mars. A wild monster no
+  longer follows a player through a portal into those dimensions either, as a creeper did into the Aether. Animals,
+  villagers and a monster with a name tag still travel, and mobs from spawners and structures are as before.
+- 63 chests, barrels and pots that were always empty hold loot: in When Dungeons Arise's bandit towers, illager fort
+  and hall, mushroom houses, giant mushrooms and greenwood towers, Dungeons and Taverns' illager hideout, Towns and
+  Towers' forest ruins and two houses, Deep Aether's altar camp and a desert village house of Cataclysm. Their pieces
+  named 26 loot tables that no mod has. A container opened before the update stays as it was.
+- The Veinmine enchantment also works on Born in Chaos's two infected diamond ores and its dark metal deposit. Every
+  other ore of the pack, in every dimension, worked already.
+- Almanac's key for its settings is in the key list and on the app's Controls page, not bound: its own default is
+  Ctrl+K, and K is the shader switch. The Mods list opens the same settings.
+
+### For servers
+
+- Two new files on a server, Let Me Despawn and its library Almanac. The updater adds both.
+- The dashboard's **Server** page updates the pack. With a newer release, **Show changes** compares it with the server
+  and lists the files and settings an update would add, replace, remove or set, and changes nothing. **Update at next
+  start** downloads the release while the server runs, to go in at its next start; **Update now** installs it while
+  the server is stopped. Both run the release's own updater, the one `update.sh` and `update.bat` run, and show the
+  step it is at and, when it stops, its reason; the logbook records the result. **Needs attention** leads to the page
+  when a release is out. A system service set up by 1.2.1 or earlier, which lacks the updater's start step, keeps the
+  terminal's command on the page.
+- The server updater can require a signed release. Once a release lists a public key (`pack/release-keys.json`,
+  inside the dashboard's jar), the updater installs a later release only when its `SHA256SUMS` carries a signature by
+  that key (`SHA256SUMS.sig`), or is that of a release from before signing, and stops otherwise with nothing changed.
+  The key is kept off GitHub, so access to the repository alone no longer publishes a release that servers install.
+  No key is listed yet, and updates are checked against `SHA256SUMS` as before; `--from <file>` stays unchecked.
+- A new server is set up with compact object headers (`-XX:+UseCompactObjectHeaders` in `user_jvm_args.txt`), a
+  standard option of Java 25, which the server needs. The pack's server held 8% less memory in live objects with it
+  (1,228 MB instead of 1,330 MB after 1,089 new chunks), with the same start and generation times. An existing
+  server keeps its file: adding that line to it and restarting gives the same.
+- Let's Do Foundation's land claims are off on a server (`enableClaims = false` in `config/foundation-common.toml`),
+  as the mod ships them, so that Open Parties and Claims stays the one claim system. The mod adds the commands
+  `/claims` and `/letsdo redeem`.
+
+### For contributors
+
+- A new check before a release, `tools/check-upkeep.py`, asks Modrinth about every mod in use and lists the ones whose
+  project was given up (archived, withdrawn, gone, or unlisted and unchanged for a year), the ones unchanged for a
+  year, and files newer than the pinned ones.
+- The server updater's code is in parts. `Update.java` keeps the options, the lock and `settings.conf`,
+  and each part of an update has a class of its own beside it in `server/dashboard`: `UpdateFetch`, `UpdatePlan`,
+  `UpdateApply`, `UpdateChecks`, `UpdateFiles`, `UpdateStartFiles`, `UpdateServer`, `UpdateRollback`, `UpdateOutput`,
+  and `UpdateOutside` with `UpdateLive`. Every method moved as it was. The tests of single parts are in
+  `UpdatePartsTests`, and whole updates stay in `UpdateTests`.
+- `tools/check-mods.py` refuses a setting that `pack/settings.json` makes on servers and not in players' games, or
+  with another value there: a world played alone would differ from the server. The settings that mean nothing in a
+  game are named in the script (`SERVER_ONLY`).
+- `tools/check-mods.py` also finds the data files that two mods ship under one name with different content, of which
+  the game keeps one and says nothing: recipes, loot tables, enchantments, world generation. The 96 files of today's
+  set are listed by namespace and mods in the new `pack/data-overrides.toml`, each group with what it changes; a
+  pair that isn't listed fails the check, and so does a group that no longer replaces anything.
+- A new check for the guides, `tools/check-docs.py`, reads every Markdown file and fails when a link leads to a file
+  or a heading that isn't there, a path in a code span leads nowhere, a command names a script or an option that
+  doesn't exist, or `npm run` names a script the app lacks. CI runs it. Today's 18 documents pass: 93 links, 98 paths
+  and 42 commands. CONTRIBUTING.md has a section on the guides.
+- A new check for keys, `tools/check-keys.py`, reads the keys a test game of the pack registers (the DevSteps step
+  `keys`, which now also logs each key's own default and category) and lists the ones `pack/keybinds.json` leaves
+  out and the ones that clash, by where each key works. It runs by hand after mods change, since it needs a game.
+- Release signing: `tools/sign-release.py` makes and lists the key (`key new`, `key pin`), signs and publishes a draft
+  release (`sign <tag>`, which first builds a pack release again from the tagged commit and compares the two file by
+  file), and checks a published one (`verify <tag>`); `tools/ReleaseKey.java` does its Ed25519 work. The release
+  workflows leave a release as a draft once `pack/release-keys.json` lists a key. The updater's side is
+  `ReleaseKeys.java`, the app's `src/core/release-signature.ts` with `release-keys.ts`, a copy of the list that the
+  checks compare. CONTRIBUTING.md has the steps under **Signed releases**.
+- The dashboard runs the release's update script as a job of its own (`PackUpdate`). An apply writes its plan as
+  JSON to the file that the environment variable `COSMIOCRAFT_REPORT` names (`UpdateReport`), which the Server page
+  shows; a release whose updater writes none gives the page its printed lines instead.
+
 ## [1.6.4] - 2026-12-23
 
 A player joining no longer freezes the server, the game starts sooner with less memory, and fixes for the server's
@@ -966,6 +1085,7 @@ The first public release.
 - An updater that backs up what it replaces, warns players, restarts the server, and undoes an update that doesn't
   start; `--rollback` undoes the last update.
 
+[1.6.5]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.6.5
 [1.6.4]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.6.4
 [1.6.3]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.6.3
 [1.6.2]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.6.2

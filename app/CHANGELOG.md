@@ -3,7 +3,21 @@
 Versions of the CosmioCraft app (tags `app-vX.Y.Z`). The pack's own versions are in
 [the main changelog](../CHANGELOG.md). A version's section gets its date when it is released.
 
-## [0.7.11] - 2026-12-23
+## [0.7.12] - 2026-12-24
+
+- **Open the launcher** on Home, once the pack is installed and up to date: it starts the launcher the pack is
+  installed in, with the CosmioCraft installation selected, so that Play there starts the game. The app marks the
+  installation as the last one used only while no launcher is open, and starts nothing while an install or update
+  runs. The button shows where the app finds the launcher's program: the Minecraft Launcher on Windows (the Microsoft
+  Store one or the older one), macOS and Linux, and SKlauncher 3 on Windows. Elsewhere Home says how to start the
+  game, as before.
+- The app can require signed releases. Once it is built with a public key (`src/core/release-keys.ts`), it installs a
+  pack release only when the release's `SHA256SUMS` carries a signature by that key, or is that of a release from
+  before signing, and it updates itself only to a signed version; a newer version without that signature is left
+  alone, and the foot of the sidebar says so. The key is kept off GitHub. No key is listed yet, and downloads are
+  checked against `SHA256SUMS` as before.
+- Three packages of the build tools with open advisories (`tar`, `minimatch`, `semver`) are pinned to fixed
+  versions. None of them is part of the app that players run.## [0.7.11] - 2026-12-23
 
 - The newest pack release and the app's own update are found beyond the newest 50 releases on GitHub. The pack, the
   app and the pack's mods share one list of releases, and the app read only its first page: after 50 releases of

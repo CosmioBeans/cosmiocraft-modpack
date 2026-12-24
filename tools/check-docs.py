@@ -7,9 +7,9 @@ sends its reader nowhere, and nothing else notices.
 Reads every Markdown file that git tracks. This fails (exit 1) when:
   - a link leads to a file or folder the repository doesn't have, or to a heading its target doesn't have;
   - a path in a code span (`tools/check-mods.py`) starts in one of the repository's folders and leads nowhere. A
-    path with a placeholder or a wildcard (`pack/guide/<mod>.toml`, `server/*.sh`) is not checked, a path git
-    ignores is a file of a working copy (`downloads/`, `dist/`), and the files a release is built with are named
-    in ONLY_IN_A_RELEASE;
+    path with a placeholder or a wildcard (`pack/quests/chapters/<chapter>.toml`, `server/*.sh`) is not checked,
+    a path git ignores is a file of a working copy (`downloads/`, `dist/`), and the files a release is built
+    with are named in ONLY_IN_A_RELEASE;
   - a command names a script of tools/ that doesn't exist, or gives it an option the script doesn't read;
   - `npm run <name>` names a script that app/package.json doesn't have.
 
@@ -24,7 +24,7 @@ import json, os, re, subprocess, sys
 TOOLS = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(TOOLS)
 # Files a release is built with and the repository doesn't hold (tools/build-release.py writes them).
-ONLY_IN_A_RELEASE = {"pack/crash-rules.json", "pack/guide.json"}
+ONLY_IN_A_RELEASE = {"pack/crash-rules.json"}
 LINK = re.compile(r"\[[^\]]*\]\(\s*<?([^)\s>]+)>?(?:\s+\"[^\"]*\")?\s*\)")
 # A link that leaves the repository: another site, or mail.
 EXTERNAL = re.compile(r"[a-zA-Z][a-zA-Z0-9+.\-]*:")
