@@ -230,7 +230,7 @@ release read them, older ones never see them. Each has a `format`, `file`, `valu
 - `lines`: one `key` in a plain `key: value` or `key=value` file (`.txt`, `.properties`, `.cfg`, `.ini`), with the
   `separator` written when the line is added (`": "`, `"="`, `" = "`). The key's last line changes, keeping its
   indent and separator.
-- `ini` (`client_other` and `client_low` only, the app after 0.7.12): one `key` in one `section` of an `.ini` file
+- `ini` (`client_other` and `client_low` only, app 0.7.13 and later): one `key` in one `section` of an `.ini` file
   that has sections, written as `key = value` under `[section]`; the section and the key are added when the file
   lacks them. For a mod that reads a key only in its section, as Just Enough Items does. Earlier apps leave such an
   entry out, and the server updaters don't know the format.

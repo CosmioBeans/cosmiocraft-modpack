@@ -5,6 +5,127 @@ it applies to a modpack: a new major version for a change that needs a new world
 new Minecraft version), a minor version for added or removed mods and quests, and a patch version for fixes and
 updated mod versions.
 
+## [1.7.0] - 2026-12-24
+
+36 more optional quests, two more kinds of decree on the bounty boards, things of the pack's mods in the world's
+chests and in the supply bags, a dark look that reaches more windows, and a search in Just Enough Items that no
+longer freezes the game at each join.
+
+### For players
+
+- The **Tortoise egg** quest says where tortoises lay their eggs, and that an egg drops only when a tool with Silk
+  Touch breaks it.
+- The dark look reaches more windows: Just Enough Items' recipe window and the recipe views other mods add to it,
+  the Curios panel beside the inventory, and the Aether's altar, freezer and incubator. On the Aether's windows the
+  labels were light gray on light gray and could not be read. The CosmioCraft app sets this in players' games at
+  the update.
+- Just Enough Items' search reads names and no longer the text of tooltips. Reading every item's tooltip froze the
+  game for 2.0 to 2.8 seconds at each join; without it that step takes 0.3 seconds. The CosmioCraft app 0.7.13 sets
+  this in players' games, and a search mode a player chose in JEI's own settings stays.
+- Two more kinds of decree for bounty boards, with the CosmioCraft mod 0.2.11. **Cooking** posts jobs for Farmer's
+  Delight's dishes, and **Carpentry** for furniture, windows and roofs. The optional quest **95 theses** asks for
+  every kind of decree on one board, so it now needs these two as well.
+- The **Town crier** quest names kinds of decree the pack has: it named mob hunting and masonry, which no decree
+  covers.
+- 33 more optional quests for five mods. **Simply Swords**: the runic weapon, the runic forge, the Sword on a
+  Stick, four quests on reach and on one-handed and two-handed kinds, and five more collections of unique weapons.
+  **Mutant Monsters**: the spider pig, the mutant snow golem, the fire that keeps a mutant zombie down, the creeper
+  shard, the Endersoul Hand and a crossbow challenge. **Enderman Overhaul**: the seven special pearls, the three
+  hoods and the corrupted shield. **Creeper Overhaul**: the tiny cactus and a hunt for six kinds of creeper.
+  **Create: Dragons Plus**: liquid dye, dragon's breath as a fluid, and bulk coloring, ending and enchanting.
+- A mutant enderman leaves its **Endersoul Hand** when it dies, with the CosmioCraft mod 0.2.11. Nothing in the
+  game gave the item: Mutant Monsters ships an empty loot table for the mutant enderman.
+- The **Creeper minion** quest and the **Mutant hunt** say what a broken creeper minion egg does: it leaves
+  gunpowder or a creeper shard, and only an egg that lightning has struck explodes. Both said every egg explodes
+  like TNT.
+- The **large supply bag** and the **treasure bag** hold one more stack, from the pack's mods, with the CosmioCraft
+  mod 0.2.11: Create parts, Waystones scrolls, dishes, wine and cheese, fishing hooks, a furnace augment, a
+  backpack upgrade and the like. Both bags held only the game's own items.
+- 32 quests pay with a thing of their own mod where they paid arrows, torches, golden apples or cooked meat: Biomes
+  O' Plenty saplings for its forests, shard torches and roasted underbeans in the Undergarden, dark metal ingots
+  from Born in Chaos, bloom berries, echo planks and soul dust in the Otherside, a honey compass and royal jelly
+  in the Bumblezone, Waystones warp scrolls, corundum clusters for the beacon quest, and more. A party that had
+  claimed one of these rewards can claim the new one.
+- Chests in the world can hold things of sixteen mods that no chest held, with the CosmioCraft mod 0.2.11: wine,
+  beer and cheese in village houses, outposts and mansions; crops and seeds of Cultural Delights and Rustic Delight
+  in village houses and shipwrecks; sea food and fishing hooks in shipwrecks and ocean ruins; End's Delight dishes
+  in end cities; Create parts in mineshafts, dungeons and the bases on the Moon and Mars; storage upgrades and
+  furnace augments at village smiths; Waystones scrolls and a sleeping bag in strongholds, temples and ruined
+  portals; dog treats at butchers and shepherds; ammunition in outposts, mansions and strongholds. One stack, in
+  about one chest in four of those kinds, in chunks that generate from then on and chests nobody has opened.
+- Five quests say what mods change in the game itself. Two new optional quests in Kitchen and vineyard, **The vat**
+  and **The oven**: with Cultural Delights, fermented spider eyes are aged in the vat with vinegar and the game's own
+  recipe is gone; apple pie, chocolate pie, sweet berry cheesecake and stuffed potatoes are baked in the oven and no
+  longer crafted; pie crust takes wheat and butter. **Squid rings** says that a squid drops whole and its ink sacs
+  come from cutting it on the cutting board. **Hive of variety** says that the game's own beehive takes oak planks
+  only, and **Woodland mansion** that mansions share their places with illager manors. **In a pickle** names the
+  vat.
+- Quest texts write **Overworld** with a capital letter throughout, as the game does. Seven texts did not.
+- Five quests name what Quark and Supplementaries add to the game's own advancements. **Adventuring time** also asks
+  for the glimmering weald; **A balanced diet** for crab legs, enchanted fruit, candy, soap and a lumisene bottle;
+  **Monsters hunted** for the forgotten, the foxhound, the wraith and the plunderer; **Two by two** for the crab, the
+  foxhound and the shiba; **A furious cocktail** for Resilience. The texts named the vanilla lists alone.
+- A new optional quest, **Galleon**, in Supplementaries: the ships that plunderers and pillagers sail on the oceans,
+  with the Blast armor trim in their safes.
+- Four things that mods lost to a folder name the game no longer reads work again, with the CosmioCraft mod 0.2.11.
+  A **tiny skull** (Enderman Overhaul) drops itself when broken; it dropped nothing. Lava beside **Leteos compost**
+  (My Nether's Delight) speeds it up as much as it is meant to. Create's hose pulley draws the Bumblezone's **honey**
+  and **sugar water** without end from a large body, and sugar water washes items in front of an encased fan.
+- Seven **ominous trial spawners** of Dungeons and Taverns, six in its shrine and the shulker boss spawner of its End
+  castle, drop potions on players as the mod's other spawners do. They dropped nothing.
+
+### For servers
+
+- With the server tools 0.3.5, an address counts as a name's own once the player has signed in to EasyAuth, not at
+  the join before the password. A player who joins under a known name from a new address and leaves without the
+  password adds no address, so the hold (`hold` in the server tools' settings) refuses that address later as it
+  should.
+- With the server tools 0.3.5, Chunky's pregeneration no longer stays paused after an update: when the last player
+  left while the update's lock existed, the tasks stayed paused until the next join and leave.
+- A planned restart that other work held back until it was too late (a start or stop, a world job, an update) is
+  given up with a Logbook line that says so. It was logged as missed because the dashboard was not running.
+- The dashboard waits up to five minutes for the game to confirm a full save before a backup, where it gave up
+  after half a minute. A large world on a slow disk can take longer than that.
+- The server guide says what the log's `Error sending packet clientbound/minecraft:disconnect` traces are: status
+  requests that broke off, mostly from scanners. They concern no player.
+- In a window about 1,000 to 1,200 pixels wide, the dashboard's **New world** view shows its game rules whole (the
+  column was cut off, with a sideways scroll bar under it), and the Pack panel's list of what an update changes gives
+  each file's name a line of its own (a name wrapped over four or five lines beside the kind of change and the size).
+
+### For contributors
+
+- The guides were read through for wording and order. The privacy guide keeps its sections on the app together,
+  before the game's and the server tools'; the players' guide lists the app's pages one by one; the quest guide
+  lists what `tools/check-quests.py` fails for; the mods' guide lists the pack's data files by kind. No fact
+  changed.
+- CONTRIBUTING.md has a section **Keeping faults out**: a fault is fixed together with the check, the accepted
+  list, the rule or the look that catches it the next time, with a table of what has gone wrong and what catches
+  it now, and the looks in a running game or a browser with when each is due.
+- Four standing checks. `tools/check-mods.py` fails for a loot table that a structure piece names and no mod has
+  (the chest would be empty; `pack/missing-loot.toml` lists the ones in pieces that never generate), for an ore
+  outside the block tag `c:ores`, which the Veinmine enchantment reads, and for a dimension of a mod that no
+  `cosmiocraft:own_spawns` file of the CosmioCraft mod keeps to its own mobs. `tools/check-quests.py` fails for a
+  quest that asks for an item players get only with a certain tool in hand (a knife, shears, Silk Touch) until
+  `pack/quests/tool-drops.toml` names the quest, which it does once the quest's text says so.
+- `python tools/check-mods.py old` lists the jars and zips in `downloads/` that nothing reads any more, and
+  `old --delete` removes them.
+- `mods\scripts\testserver.ps1 -ServerSet` starts the local test server with every mod a CosmioCraft server runs,
+  and the CosmioCraft mod's data test reads only the jars that `pack/mods.json` pins.
+- `pack/settings.json` takes a new kind of entry in `client_other` and `client_low`, `ini`: one key in one section
+  of an INI file. App 0.7.13 sets it; earlier apps leave it out.
+- The dashboard's World and Server pages are in parts. Each was one function with everything inside (World 767
+  lines, Server 555); now `pages/world.js` and `pages/server.js` keep the page's frame, loading and shared state,
+  and each view or panel is a module in `pages/world/` or `pages/server/`. The pages behave as before.
+- The dashboard's `Dashboard.java` is in parts too: one class per page beside it (`LogbookPage`, `PlayersPage`,
+  `ConsolePage`, `HealthPage`, `WorldPage`, `ServerPage`, each a `DashboardPart`) with what the page shows and does,
+  and `Dashboard` keeps the wiring, the timed tasks and what the parts share.
+- `tools/check-mods.py` fails for a data file of the server's set in a folder that the game read before 1.21 and no
+  longer reads (`loot_tables`, `structures`, `recipes`, `advancements`, `tags/items` and the like), when the set has
+  it nowhere under the new name and `pack/unread-data.toml` does not list it. The set has 83 such files; the game
+  loses 31, of which the CosmioCraft mod 0.2.11 restores four. CONTRIBUTING.md has the rule.
+- The check for loot tables that structure pieces name reads trial spawners too: their rewards and what they drop
+  while ominous. It found two more tables that no mod has, 854 names read in all.
+
 ## [1.6.5] - 2026-12-24
 
 The quest book opens with Y, three mods for performance join the pack, dimensions keep to their own mobs, 63
@@ -1085,6 +1206,7 @@ The first public release.
 - An updater that backs up what it replaces, warns players, restarts the server, and undoes an update that doesn't
   start; `--rollback` undoes the last update.
 
+[1.7.0]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.7.0
 [1.6.5]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.6.5
 [1.6.4]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.6.4
 [1.6.3]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.6.3
