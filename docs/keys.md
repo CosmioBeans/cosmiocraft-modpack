@@ -212,6 +212,7 @@ back. Alt+X means hold Alt and press X.
 | *not bound* | Zoom: farther | While zooming, zooms out one step. | Rarely needed |
 | *not bound* | Zoom: back to the usual step | While zooming, goes back to the usual zoom. | Rarely needed |
 | *not bound* | Atmospherics editor | Opens the editor for each biome's fog, sky, haze and stars. | For preset makers; frees B for backpacks |
+| *not bound* | Almanac: settings | Opens the settings of Almanac and Let Me Despawn. The Mods list on the title screen opens the same settings. | Almanac's default is Ctrl+K; K alone is the shader switch, and the settings are rarely needed |
 
 ## Emotes
 

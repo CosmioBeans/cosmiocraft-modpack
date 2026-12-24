@@ -120,13 +120,18 @@ import org.slf4j.Logger;
  *                                      first offer, a stonecutter's first recipe)
  * close                                closes the open screen
  * key c down                           presses that key (a letter, a digit, one of ; , . [ \, "delete", "alt", "ctrl",
- *                                      "f6" or "escape") with Windows' own message to the game's window, so everything
- *                                      that reads the keyboard sees it, with or without the focus; "up" lets go.
+ *                                      "shift", "f6" or "escape") with Windows' own message to the game's window,
+ *                                      so everything that reads the keyboard sees it, with or without the focus;
+ *                                      "up" lets go.
  *                                      Windows only
  * mouse 12                             moves the mouse over that slot of the open container screen, the same way
  * mouse 0.5 0.95                       moves it to that part of the window's width and height
  * click                                presses and lets go the left mouse button where the mouse is
  * keystate                             logs whether text is being typed, the zoom key and voice chat's two keys
+ * held                                 logs the key bindings that count as held down now, to see which of two
+ *                                      bindings on one key a press reaches
+ * binding key.use down                 sets that key binding as held, whatever key or button it is on ("up" lets
+ *                                      go): a held right mouse button charges a trident
  * slots                                logs the items in the open container screen, by slot
  * quiver                               logs whether Supplementaries' quiver shows its choice
  * frames 30 still                      measures every frame for 30 s and logs the frame rate, frame times, garbage
@@ -428,6 +433,25 @@ public final class DevSteps {
                 keyState(minecraft);
                 yield true;
             }
+            case "held" -> {
+                List<String> held = new ArrayList<>();
+                for (KeyMapping mapping : minecraft.options.keyMappings) {
+                    if (mapping.isDown()) {
+                        held.add(mapping.getName());
+                    }
+                }
+                LOGGER.info("DevSteps: held {} {}", minecraft.screen == null ? "no screen"
+                        : minecraft.screen.getClass().getSimpleName(), held);
+                yield true;
+            }
+            case "binding" -> {
+                for (KeyMapping mapping : minecraft.options.keyMappings) {
+                    if (mapping.getName().equals(step[1])) {
+                        mapping.setDown(step[2].equals("down"));
+                    }
+                }
+                yield true;
+            }
             case "quiver" -> {
                 try {
                     Object hud = Class.forName("net.mehvahdjukaar.supplementaries.client.hud.SelectableContainerItemHud")
@@ -539,6 +563,10 @@ public final class DevSteps {
             case "ctrl" -> {
                 glfwKey = GLFW.GLFW_KEY_LEFT_CONTROL;
                 windowsKey = User32.VK_CONTROL;
+            }
+            case "shift" -> {
+                glfwKey = GLFW.GLFW_KEY_LEFT_SHIFT;
+                windowsKey = User32.VK_SHIFT;
             }
             case "f6" -> {
                 glfwKey = GLFW.GLFW_KEY_F6;

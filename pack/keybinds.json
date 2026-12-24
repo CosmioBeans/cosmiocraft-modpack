@@ -5800,6 +5800,18 @@
       "note_ko": "프리셋 제작자용, B 키를 배낭용으로 비움"
     },
     {
+      "name": "key.dungeonconfig.open",
+      "key": "key.keyboard.unknown",
+      "modifier": "",
+      "group": "Screens & info",
+      "label": "Almanac: settings",
+      "label_es": "Almanac: ajustes",
+      "about": "Opens the settings of Almanac and Let Me Despawn. The Mods list on the title screen opens the same settings.",
+      "about_es": "Abre los ajustes de Almanac y Let Me Despawn. La lista de mods de la pantalla de título abre los mismos ajustes.",
+      "note": "Almanac's default is Ctrl+K; K alone is the shader switch, and the settings are rarely needed",
+      "note_es": "La predeterminada de Almanac es Ctrl+K; la K sola es el interruptor de shaders, y los ajustes se necesitan pocas veces"
+    },
+    {
       "name": "quark.emote.no",
       "key": "key.keyboard.unknown",
       "modifier": "",

@@ -276,6 +276,8 @@ keyboard. DevSteps in the gametest source set defines the steps, among them:
   waits for the next one.
 - `key z down`, `mouse 0.5 0.9` and `click` send the window real key and mouse messages (Windows only), and `keystate`
   logs whether text is being typed and what the zoom and voice chat keys do, for checking keys with a screen open.
+- `held` logs the key bindings that count as held down, which shows which of two bindings on one key a press reaches,
+  and `binding key.use down` holds a binding whatever key or button it is on (`up` lets go).
 
 ### With the pack's mods
 
