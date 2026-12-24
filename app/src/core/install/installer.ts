@@ -267,7 +267,10 @@ export interface InstallResult {
   /** Old pack files moved to `movedTo`, named as in `added`; the others than mods are in a folder of their own name. */
   moved: string[];
   movedTo: string | null;
-  /** Older mod backup folders moved to the Trash, by name: only the newest is kept, and none go until the new set checks out. */
+  /**
+   * Older mod backup folders moved to the Trash, by name: only the newest is kept, and none go until the new set
+   * checks out.
+   */
   removedBackups: string[];
   /** The player's own files, left where they are (or moved to `addedTo`, when the request said so). */
   theirs: string[];

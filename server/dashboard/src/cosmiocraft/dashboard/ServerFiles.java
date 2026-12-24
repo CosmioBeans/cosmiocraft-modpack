@@ -23,9 +23,9 @@ import java.util.regex.Pattern;
  * (the server's state, rewritten every 10 s), the event files (read by {@link ModLog}) and control.json, which the
  * dashboard writes (a planned restart, the maintenance flag and the warning before a stop or restart; the mod reads it
  * every 5 s and shows the players the countdown), and rules.json (the game rules with their defaults, rewritten when
- * one changes). The world's own records are in {@code <world>/cosmiocraft/}: world.json, records.json and works.json. Every file and event has "v", the
- * version of its format: the dashboard reads version 1 and skips anything else. Without the mod none of these files
- * exist, and every page works from the log and the console as before.
+ * one changes). The world's own records are in {@code <world>/cosmiocraft/}: world.json, records.json and works.json.
+ * Every file and event has "v", the version of its format: the dashboard reads version 1 and skips anything else.
+ * Without the mod none of these files exist, and every page works from the log and the console as before.
  */
 public final class ServerFiles {
     static final int VERSION = 1;

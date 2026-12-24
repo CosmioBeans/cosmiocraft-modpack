@@ -1,3 +1,6 @@
+// The Screenshots page: the pictures in the game folder's screenshots folder, as a grid of small copies and a viewer
+// for one at a time. The files are read in the app's main process (src/core/service/screenshots.ts); this page only
+// asks.
 import { useEffect, useRef, useState } from 'react';
 import styles from './Screenshots.module.css';
 import {
@@ -24,6 +27,10 @@ import { useKeyboardLayout } from '../../useKeyboardLayout.ts';
 import { useRequest } from '../../useRequest.ts';
 import type { ActionProblem, Screenshot, ScreenshotsState } from '../../../shared/types.ts';
 
+/**
+ * The page: the grid, or the viewer on the picture the player opened. The list is read again whenever the app's
+ * window comes back to the front.
+ */
 export function Screenshots() {
   const t = useTexts();
   const request = useRequest(getScreenshots);
@@ -96,6 +103,7 @@ export function Screenshots() {
   );
 }
 
+/** Without a game folder there is nothing to show: a note, and a button to Home, which installs the pack. */
 function NotInstalled() {
   const t = useTexts();
   const { open } = useNavigation();
@@ -115,6 +123,7 @@ function NotInstalled() {
   );
 }
 
+/** Every picture as a tile, newest first, with the time it was taken; a tile opens the viewer. */
 function Grid({ shots, onOpen }: { shots: Screenshot[]; onOpen: (name: string) => void }) {
   const t = useTexts();
   const [problem, setProblem] = useState<ActionProblem | null>(null);
@@ -205,10 +214,15 @@ const waiting: (() => void)[] = [];
 let making = 0;
 const AT_ONCE = 3;
 
+/** A picture's small copy is kept under its name, time and size: a changed file gets a new one. */
 function thumbnailKey(shot: Screenshot): string {
   return `${shot.name}\n${String(shot.at)}\n${String(shot.size)}`;
 }
 
+/**
+ * Asks for a picture's small copy, AT_ONCE at a time; the others wait their turn. The function it returns calls the
+ * request off, for a tile that left the screen before its turn came.
+ */
 function queueThumbnail(shot: Screenshot, done: (url: string | null) => void): () => void {
   let canceled = false;
   const run = () => {
@@ -235,6 +249,7 @@ function queueThumbnail(shot: Screenshot, done: (url: string | null) => void): (
   };
 }
 
+/** Starts waiting requests while there is room. */
 function next() {
   while (making < AT_ONCE && waiting.length > 0) waiting.shift()?.();
 }
@@ -277,6 +292,11 @@ function Thumbnail({ shot }: { shot: Screenshot }) {
   );
 }
 
+/**
+ * One picture at its full size, with its time, size and place in the list, and what can be done with it: copy it,
+ * open it, show it in its folder, move it to the Recycle Bin or the Trash. The arrow keys move to the pictures beside
+ * it and Escape goes back to the grid. The small copy stands in until the full picture has loaded.
+ */
 function Viewer({
   shots,
   index,
@@ -345,6 +365,7 @@ function Viewer({
       ? t.screenshots.megabytes(decimal(t.locale, shot.size / 1024 / 1024))
       : t.screenshots.kilobytes(String(Math.max(1, Math.round(shot.size / 1024))));
 
+  // Runs one of the picture's actions and keeps its outcome: a line that says it is done, or the problem.
   const act = async (
     action: () => Promise<{ ok: boolean; problem?: ActionProblem }>,
     done: string,
@@ -363,6 +384,7 @@ function Viewer({
     }
   };
 
+  // After a picture went to the Trash the viewer moves to the one after it, else the one before, else the grid.
   const trash = async () => {
     setBusy(true);
     setProblem(null);

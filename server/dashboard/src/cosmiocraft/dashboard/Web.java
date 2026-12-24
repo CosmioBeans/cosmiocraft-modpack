@@ -433,7 +433,10 @@ public final class Web {
         return null;
     }
 
-    /** A change must come from the dashboard's own page: its script sends this header, and the browser says where it came from. */
+    /**
+     * A change must come from the dashboard's own page: its script sends this header, and the browser says where it
+     * came from.
+     */
     static boolean sameSite(Headers h) {
         if (!"1".equals(h.getFirst("X-Dashboard"))) return false;
         String site = h.getFirst("Sec-Fetch-Site");

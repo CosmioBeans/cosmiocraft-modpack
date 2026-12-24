@@ -15,6 +15,7 @@ export interface AppData {
 
 export const AppDataContext = createContext<AppData | null>(null);
 
+/** The shared data, for any screen inside App, which loads it. */
 export function useAppData(): AppData {
   const data = use(AppDataContext);
   if (data === null) throw new Error('useAppData outside App');

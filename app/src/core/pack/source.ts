@@ -1,6 +1,6 @@
 // Where the pack's data comes from: the newest pack release on GitHub, its zip checked against the release's
-// SHA256SUMS, and SHA256SUMS against the keys releases are signed with. The data is kept in a cache folder per version, so the app still knows the pack when GitHub can't be
-// reached.
+// SHA256SUMS, and SHA256SUMS against the keys releases are signed with. The data is kept in a cache folder per
+// version, so the app still knows the pack when GitHub can't be reached.
 import { mkdir, readdir, readFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { ArchiveError } from '../archive/common.ts';

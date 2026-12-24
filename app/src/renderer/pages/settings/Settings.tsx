@@ -1,3 +1,6 @@
+// The Settings page: the launcher and the game folder, the game's memory, the server's address, the app's language
+// and version, and the repair rows (Fix.tsx). Each row carries its own buttons: nothing is saved for the page as a
+// whole.
 import { useState } from 'react';
 import { AddressForm } from './AddressForm.tsx';
 import { AppDataRow, CleanupRow, ReinstallRow, UninstallRow } from './Fix.tsx';
@@ -15,6 +18,7 @@ import { TEXTS, useTexts } from '../../texts/index.tsx';
 import { useRequest } from '../../useRequest.ts';
 import { LANGUAGES, type ActionProblem, type MemoryInfo } from '../../../shared/types.ts';
 
+/** The page's four sections: the game, the server, the app, and repairs. */
 export function Settings() {
   const t = useTexts();
   const { info, settings } = useAppData();
@@ -73,6 +77,7 @@ function LanguageRow() {
   );
 }
 
+/** Where the game is installed, with a button that opens the folder. */
 function GameFolderRow() {
   const t = useTexts();
   const { info, settings } = useAppData();
@@ -124,6 +129,10 @@ function GameFolderRow() {
   );
 }
 
+/**
+ * The memory the launcher gives the game. The app sets it only where it can write the launcher's profile; with
+ * another launcher the row names the size to set there, and before an install there is no profile to set it in.
+ */
 function MemoryRow() {
   const t = useTexts();
   const request = useRequest(getMemory);

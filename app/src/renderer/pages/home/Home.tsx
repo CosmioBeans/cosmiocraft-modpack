@@ -1,3 +1,5 @@
+// Home: the pack on this computer and the server it is played on. The page announces one version to install and
+// installs exactly that one; everything else about the pack is on the other pages.
 import { useCallback, useState } from 'react';
 import styles from './Home.module.css';
 import { offersInstall } from './offer.ts';
@@ -60,6 +62,10 @@ function useReleaseCheck(version: string | null, asked: unknown): ReleaseCheck |
   return check.value?.version === version ? check.value : null;
 }
 
+/**
+ * The pack's side of Home: the installed version and what it needs, the one action that brings it to the version to
+ * play on, the way back to the version before the last update, and the button that opens the launcher.
+ */
 function PackPanel({ serverPack }: { serverPack: string | null }) {
   const t = useTexts();
   const { pack } = useAppData();
@@ -192,6 +198,7 @@ function PackPanel({ serverPack }: { serverPack: string | null }) {
   );
 }
 
+/** The sentence under the pack's name: not installed, an update waits, or ready (with the launcher button or not). */
 function lead(t: ReturnType<typeof useTexts>, status: PackStatus, opens: boolean): string {
   const { installed, latest } = status;
   if (installed === null) return t.home.notInstalledLead;
@@ -377,9 +384,11 @@ function Changes({ version }: { version: string }) {
   );
 }
 
+/** The kinds of change between two pack versions, in the order the list shows them. */
 type ChangeKind =
   'added' | 'removed' | 'updated' | 'chaptersAdded' | 'chaptersRemoved' | 'keysAdded';
 
+/** What changed, by kind, as names in the player's language. */
 function changeLines(changes: PackChanges, language: Language): [ChangeKind, string[]][] {
   return [
     ['added', changes.added],

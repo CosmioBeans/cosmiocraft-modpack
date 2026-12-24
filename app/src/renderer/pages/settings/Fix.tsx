@@ -1,3 +1,6 @@
+// The repair rows at the foot of Settings: cleaning up what earlier installs left, the clean reinstall, the
+// uninstall and, on macOS and Linux, the removal of the app's own data. Each row shows what it is about to do and
+// waits for the player's yes; the work itself is the core's, asked for through the requests in api.ts.
 import { useEffect, useState } from 'react';
 import styles from './Settings.module.css';
 import {
@@ -60,11 +63,17 @@ function useAction() {
   return { busy, problem, run };
 }
 
+/** The problem of a row's last action, or nothing. */
 function ProblemLine({ problem }: { problem: ActionProblem | null }) {
   if (problem === null) return null;
   return <ProblemNote problem={problem} />;
 }
 
+/**
+ * Clean up old files. A search lists what earlier installs left, each with its size and its place, ticked where
+ * the core judges it safe to remove; the ticked ones are then moved to the Recycle Bin or the Trash. Another game
+ * folder may hold worlds, so ticking one shows a warning first.
+ */
 export function CleanupRow() {
   const t = useTexts();
   const c = t.settings.cleanup;
@@ -188,6 +197,11 @@ export function CleanupRow() {
   );
 }
 
+/**
+ * Clean reinstall. The core sets the game folder aside, installs the pack fresh and puts worlds, screenshots,
+ * settings and keys back; the row asks first, then follows the work step by step, and lists the folders that
+ * earlier reinstalls set aside. A game folder that also holds Minecraft's own files can't be set aside.
+ */
 export function ReinstallRow() {
   const t = useTexts();
   const r = t.settings.reinstall;
@@ -210,6 +224,7 @@ export function ReinstallRow() {
       void getSettings().then(updateSettings);
     }
   }
+  // The step to show: what this page was told, else what the core says of a reinstall it already runs.
   const shown: TaskProgress | null =
     progress ??
     (running?.task === 'reinstall' && running.step !== null
@@ -305,6 +320,7 @@ export function ReinstallRow() {
   );
 }
 
+/** The game folders earlier clean reinstalls set aside, each with a button that shows it and one that removes it. */
 function OldFolders({
   folders,
   platform,
@@ -360,6 +376,10 @@ function OldFolders({
   );
 }
 
+/**
+ * Uninstall. Removes the pack's mods and its launcher installation, and the game folder too when the player
+ * switches that on (only a folder the pack has to itself). Afterwards the row says what stayed and where.
+ */
 export function UninstallRow() {
   const t = useTexts();
   const u = t.settings.uninstall;
@@ -502,6 +522,7 @@ export function AppDataRow() {
   );
 }
 
+/** A size in the unit that reads best: KB, MB, or GB with one decimal. */
 function sizeText(bytes: number): string {
   if (bytes < 1024 * 1024) return `${String(Math.max(1, Math.round(bytes / 1024)))} KB`;
   if (bytes < 1024 ** 3) return `${String(Math.round(bytes / 1024 / 1024))} MB`;

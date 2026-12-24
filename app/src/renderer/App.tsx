@@ -1,3 +1,4 @@
+// The app's root: the data every page shares (AppData.ts), the texts in the chosen language, and the shell.
 import { useState } from 'react';
 import { getAppInfo, getPackStatus, getSettings } from './api.ts';
 import { AppDataContext } from './AppData.ts';
@@ -6,8 +7,13 @@ import { TEXTS, TextsProvider } from './texts/index.tsx';
 import { useRequest } from './useRequest.ts';
 import { matchLanguage, type Settings } from '../shared/types.ts';
 
+/** What every page needs before it can show anything: the app's facts and the saved settings. */
 const loadStart = () => Promise.all([getAppInfo(), getSettings()]);
 
+/**
+ * Loads the app's data, then shows the shell in the player's language: the saved one, else the computer's. A start
+ * that fails says so in the language the browser reports, since no setting has been read.
+ */
 export function App() {
   const start = useRequest(loadStart);
   const pack = useRequest(getPackStatus);

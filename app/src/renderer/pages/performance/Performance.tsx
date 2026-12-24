@@ -1,3 +1,6 @@
+// The Performance page. Two views: the sessions the pack's CosmioCraft mod recorded while the game was played
+// (Sessions.tsx), and the performance check, which records the processor, the graphics card and the memory for some
+// minutes and then names what limits the frame rate (Readings.tsx and Result.tsx show what it found).
 import { useCallback, useEffect, useState } from 'react';
 import styles from './Performance.module.css';
 import { ResultView } from './Result.tsx';
@@ -30,6 +33,11 @@ const LOOK_EVERY_MS = 4000;
 /** The page's two views: the sessions the pack's CosmioCraft mod recorded, and the performance check. */
 type View = 'sessions' | 'check';
 
+/**
+ * The page shows one thing at a time, in this order: a check that is recording, a check's result (the one that just
+ * finished, or an earlier one opened from the list), else the player's pick of the two views. The core reports every
+ * change of a running check; while none runs the page asks again by itself.
+ */
 export function Performance() {
   const t = useTexts();
   const [state, setState] = useState<PerformanceState | null>(null);
@@ -136,6 +144,7 @@ export function Performance() {
   );
 }
 
+/** Without an installed pack there is no game to record: a note, and a button to Home, which installs it. */
 function NotInstalled() {
   const t = useTexts();
   const { open } = useNavigation();
@@ -155,6 +164,10 @@ function NotInstalled() {
   );
 }
 
+/**
+ * No check is running: the choice between a check during normal play, of a chosen length, and the fixed test, with
+ * whether the game is running now, the Start button and the earlier checks.
+ */
 function ReadyView({ state, onOpen }: { state: PerformanceState; onOpen: (id: string) => void }) {
   const t = useTexts();
   const [kind, setKind] = useState<'play' | 'fixed'>('play');
@@ -244,6 +257,7 @@ function ReadyView({ state, onOpen }: { state: PerformanceState; onOpen: (id: st
   );
 }
 
+/** The checks kept on this computer, newest first; a row opens that check's result. */
 function EarlierChecks({
   checks,
   onOpen,
@@ -299,6 +313,11 @@ function testFigures(t: Texts, test: FixedTestResult): string {
     : `${average} (${p.sessions.columns.low} ${String(Math.round(test.fpsLow1))})`;
 }
 
+/**
+ * A check under way: how far it is, the readings as they come in, and Stop. The fixed test waits for the game's
+ * window first. Where the pack's CosmioCraft mod sends the game's figures, the rows are the frame rate, the render
+ * thread and the Java heap; without it the computer gives the game's busiest thread and its memory, and no frame rate.
+ */
 function RecordingView({
   recording,
   onStopped,
@@ -392,6 +411,7 @@ function RecordingView({
   );
 }
 
+/** One reading of a running check, by name: its value, that it is still awaited, or why there is none. */
 function NowRow({
   name,
   value,

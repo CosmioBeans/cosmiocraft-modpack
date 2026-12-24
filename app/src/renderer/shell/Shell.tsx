@@ -1,3 +1,4 @@
+// The app's frame: which page is open, the window's title, and where the keyboard's focus goes when a page opens.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CloseQuestion } from './CloseQuestion.tsx';
 import { NavigationContext, type PagePart } from './navigation.ts';
@@ -8,6 +9,7 @@ import { JobsProvider } from '../jobs/Jobs.tsx';
 import { PAGES, type PageId } from '../pages/index.ts';
 import { useTexts } from '../texts/index.tsx';
 
+/** The window's layout: the sidebar, and the page it has open. Pages reach each other through useNavigation. */
 export function Shell() {
   const t = useTexts();
   const [place, setPlace] = useState<{ page: PageId; part: PagePart | null }>({

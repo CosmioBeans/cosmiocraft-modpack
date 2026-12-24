@@ -15,7 +15,10 @@ import { t, problemText } from '../i18n.js';
 import { when, ago, number, duration, bytes } from '../format.js';
 import { settingsPanel } from './settings.js';
 
-/** Minecraft's formatting codes: the colors, then the styles (k obfuscated, l bold, m strikethrough, n underlined, o italic, r reset). */
+/**
+ * Minecraft's formatting codes: the colors, then the styles (k obfuscated, l bold, m strikethrough, n underlined,
+ * o italic, r reset).
+ */
 const COLOURS = '0123456789abcdef';
 const STYLES = 'lonmkr';
 /** The addresses that mean the server itself on every machine: not worth a place in the certificate's list. */

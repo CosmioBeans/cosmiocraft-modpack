@@ -1,3 +1,5 @@
+// The Pack guide: the pack's mods and the quest book's chapters, as two lists, read from the release the installed
+// pack was built from.
 import { useDeferredValue, useId, useMemo, useState } from 'react';
 import styles from './Guide.module.css';
 import { getGuide, openModPage } from '../../api.ts';
@@ -15,8 +17,13 @@ import { releaseTroubleText } from '../../texts/release.ts';
 import { useRequest } from '../../useRequest.ts';
 import type { GuideGroup, GuideMod, GuideQuest, GuideQuestTask } from '../../../shared/types.ts';
 
+/** The guide's two lists. */
 type View = 'mods' | 'chapters';
 
+/**
+ * The page: one of the two lists, or the page of the mod the player opened from the mod list. A mod's page can send
+ * the reader to a quest chapter, which the chapter list then opens.
+ */
 export function Guide() {
   const t = useTexts();
   const request = useRequest(getGuide);
@@ -85,6 +92,7 @@ function normalize(text: string): string {
   return text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
 }
 
+/** The pack's mods by name, with a search over names and descriptions. Libraries are hidden until the tick asks. */
 function ModList({
   mods,
   version,
@@ -156,6 +164,10 @@ function ModList({
   );
 }
 
+/**
+ * One mod: its name, what it adds, what kind it is (optional, a library, a shader pack, a gun pack) and which mods
+ * need it, with a button to its page on the web.
+ */
 function ModRow({ mod }: { mod: GuideMod }) {
   const t = useTexts();
   const { language } = useAppData();
@@ -273,6 +285,10 @@ function questText(t: Texts, quest: GuideQuest): string {
   );
 }
 
+/**
+ * The quest book's chapters in their groups, each folded shut until opened, with a search over the quests' titles,
+ * texts and tasks.
+ */
 function ChapterList({ groups, version }: { groups: GuideGroup[]; version: string }) {
   const t = useTexts();
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
@@ -366,6 +382,7 @@ function ChapterList({ groups, version }: { groups: GuideGroup[]; version: strin
   );
 }
 
+/** One group of chapters: a row per chapter, and under an open one its quests. */
 function GroupRows({
   group,
   version,
@@ -451,6 +468,7 @@ function GroupRows({
   );
 }
 
+/** A chapter's quests: each with its title, its tasks, and whether it is optional or can be done again. */
 function QuestList({
   id,
   quests,

@@ -1,3 +1,5 @@
+// The Setup page: the pack's first install on this computer, in three steps (the launcher, the server's address,
+// the install). The install is the core's (src/core/install); it goes on when the player leaves the page.
 import { useState } from 'react';
 import styles from './Setup.module.css';
 import { findLaunchers, getSettings, pickGameFolder, adoptExistingInstall } from '../../api.ts';
@@ -27,9 +29,11 @@ import {
   type Settings,
 } from '../../../shared/types.ts';
 
+/** The steps in their order, as the numbered line above the page shows them; one is open at a time. */
 type Step = 'launcher' | 'server' | 'install';
 const STEPS: readonly Step[] = ['launcher', 'server', 'install'];
 
+/** The launcher's answer: where the pack goes. */
 interface Where {
   launcher: LauncherId;
   /** For another launcher: its instance folder. */
@@ -173,6 +177,11 @@ export function Setup() {
   );
 }
 
+/**
+ * The first step: which launcher the game is started with. The app looks for the ones it knows and starts from the
+ * first it finds; another launcher is a folder the player picks, whose NeoForge the app reads if it can. An install
+ * the app finds already there can be taken over as it is.
+ */
 function LauncherStep({
   initial,
   onContinue,
@@ -457,6 +466,7 @@ function instanceDetail(t: Texts, instance: InstanceView): string {
     : t.setup.loader.listVersion(launcher, instance.loader.neoForge);
 }
 
+/** What a launcher's choice says under its name: found, where, or not found. */
 function launcherDetail(
   t: ReturnType<typeof useTexts>,
   id: LauncherId,

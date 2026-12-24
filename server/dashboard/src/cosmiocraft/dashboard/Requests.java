@@ -23,9 +23,10 @@ import java.util.regex.Pattern;
  * server tools writes each one to {@code cosmiocraft/server-mod/requests/<id>.json}; the dashboard takes it within a
  * second and runs it with the same code as its pages ({@link Commands}), so the one-at-a-time rules, the updater's
  * lock and the logbook apply alike. Requests run one after another in the order they were typed, so "maintenance on"
- * and "off", or a stop and its call-off, end the way they were meant to; each handler only begins long work. Answers go to {@code cosmiocraft/dashboard/answers/<id>-<n>.json}, which the mod
- * turns into text in the language of whoever asked: a short job answers once, a long one (a backup) when it begins and
- * again when it ends. running.json, rewritten every five seconds, tells the mod whether anyone would take a request.
+ * and "off", or a stop and its call-off, end the way they were meant to; each handler only begins long work. Answers
+ * go to {@code cosmiocraft/dashboard/answers/<id>-<n>.json}, which the mod turns into text in the language of whoever
+ * asked: a short job answers once, a long one (a backup) when it begins and again when it ends. running.json,
+ * rewritten every five seconds, tells the mod whether anyone would take a request.
  *
  * <p>Each folder has one writer: the mod writes and deletes requests, the dashboard writes and deletes answers. A
  * request older than eight seconds is never run, since the mod has given up on it or soon will, and a request that

@@ -1,3 +1,6 @@
+// The Help page: what happened to the last game, the tools that mend an installation, and answers to common
+// problems. The core reads the game's logs and crash reports (src/core/help) and matches them with the pack's crash
+// rules (pack/crash-rules.toml in the repository); this page shows the result and offers the fixes.
 import { useState, type ReactNode } from 'react';
 import styles from './Help.module.css';
 import {
@@ -52,8 +55,13 @@ import type {
   VersionTimes,
 } from '../../../shared/types.ts';
 
+/** The last game, when it ended in a crash. */
 type Crash = Extract<LastGame, { state: 'crashed' }>;
 
+/**
+ * The page, top to bottom: how the last game ended and how long its start took, the tools (problem report, check and
+ * repair, log upload), then the common problems. The tools that need a game folder show only when there is one.
+ */
 export function Help() {
   const t = useTexts();
   const help = useRequest(getHelp);
@@ -100,6 +108,10 @@ export function Help() {
   );
 }
 
+/**
+ * How the last game ended, in one line: normally, still running, never played, or without a proper end. A crash gets
+ * the view below in its place. Under the line, where the player stood when the game stopped, if the game wrote it.
+ */
 function LastGameView({ state, onChanged }: { state: HelpState; onChanged: () => void }) {
   const t = useTexts();
   const game = state.lastGame;
@@ -132,6 +144,10 @@ function LastGameView({ state, onChanged }: { state: HelpState; onChanged: () =>
   );
 }
 
+/**
+ * A crash: when it happened, its cause and what to do about it in plain words, the fix the app can make itself (more
+ * memory, or a crash rule's fix), and the raw details on request.
+ */
 function CrashView({
   crash,
   memory,
@@ -437,6 +453,7 @@ function CrashRuleView({
   );
 }
 
+/** What a crash rule's fix did, as a line for the player. */
 function fixedText(t: Texts, done: CrashFixDone): string {
   switch (done.fix) {
     case 'move-added-jars':
@@ -474,6 +491,7 @@ function memoryTarget(
   return target > had ? target : null;
 }
 
+/** The memory the crashed game had, in GB with one decimal, when the log gave it. */
 function hadGb(cause: { memoryMB: number | null }): number | null {
   return cause.memoryMB === null ? null : Math.round((cause.memoryMB / 1024) * 10) / 10;
 }
@@ -544,6 +562,7 @@ function explain(
   }
 }
 
+/** Where a newer graphics driver comes from, by the card's maker; Apple's come with the system. */
 function DriverFix({ vendor }: { vendor: GpuVendor | null }) {
   const t = useTexts();
   if (vendor === null) return <>{t.help.driverFixUnknown}</>;
@@ -556,6 +575,10 @@ function DriverFix({ vendor }: { vendor: GpuVendor | null }) {
   );
 }
 
+/**
+ * Problem report: one file with logs, crash reports and the pack's details, with sign-in tokens, user names and
+ * folder names taken out, for the player to send to the server's operator. The row shows where it was saved.
+ */
 function ReportRow() {
   const t = useTexts();
   const [busy, setBusy] = useState(false);
@@ -711,6 +734,10 @@ function RepairRow({ onDone }: { onDone: () => void }) {
   );
 }
 
+/**
+ * The questions players ask most, each folded shut until opened. The answers name this player's own keys and the
+ * memory that suits this computer.
+ */
 function CommonProblems({ suggestedGb }: { suggestedGb: number | null }) {
   const t = useTexts();
   const { language } = useAppData();
@@ -762,6 +789,7 @@ function CommonProblems({ suggestedGb }: { suggestedGb: number | null }) {
   );
 }
 
+/** One question with its answer, folded shut until opened. */
 function Problem({ question, children }: { question: string; children: ReactNode }) {
   return (
     <details className={styles.problem}>

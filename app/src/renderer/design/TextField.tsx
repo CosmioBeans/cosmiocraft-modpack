@@ -18,6 +18,7 @@ interface TextFieldProps extends NativeProps {
   mono?: boolean;
 }
 
+/** A text field under its label. An error shows under the field and is read out with it. */
 export function TextField({
   label,
   value,

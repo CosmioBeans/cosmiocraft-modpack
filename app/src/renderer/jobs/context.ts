@@ -32,6 +32,7 @@ export interface Jobs {
 
 export const JobsContext = createContext<Jobs | null>(null);
 
+/** The jobs as the screens follow them, for anything inside JobsProvider. */
 export function useJobs(): Jobs {
   const jobs = use(JobsContext);
   if (jobs === null) throw new Error('useJobs outside JobsProvider');

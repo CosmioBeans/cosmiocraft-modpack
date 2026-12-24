@@ -1,3 +1,6 @@
+// The Controls page: the game's keys as the pack lays them out (pack/keybinds.json in the repository), by group,
+// with the keys this player changed. A key is changed by pressing it here; the core writes it to the game's
+// options.txt (src/core/keys), so the game must be closed to take it.
 import {
   useDeferredValue,
   useEffect,
@@ -37,8 +40,13 @@ import type {
   PackText,
 } from '../../../shared/types.ts';
 
+/** The key Minecraft writes for an action that has none. */
 const NOT_SET = 'key.keyboard.unknown';
 
+/**
+ * The page: how many keys differ from the pack's layout and how many clash, the reset of all of them to the pack's
+ * layout (asked first), then the list. One key is recorded at a time.
+ */
 export function Controls() {
   const t = useTexts();
   const request = useRequest(getControls);
@@ -53,6 +61,7 @@ export function Controls() {
   const [recording, setRecording] = useState<string | null>(null);
   const state = after ?? request.value;
 
+  // Runs a change of keys and takes the keys as they are after it; false when it failed.
   const act = async (action: () => Promise<Outcome<ControlsState>>) => {
     setBusy(true);
     setProblem(null);
@@ -182,6 +191,7 @@ export function Controls() {
   );
 }
 
+/** Why there are no keys to show: no pack installed, or its key layout can't be read; each with a way on. */
 function NotReady({
   state,
   onRetry,
@@ -222,6 +232,7 @@ function NotReady({
 /** A recorded key and modifier; a null key when recording was canceled. */
 type OnRecorded = (name: string, key: string | null, modifier: string) => void;
 
+/** The keys with what the page does with one: start recording, take the recorded key, or go back to the pack's. */
 interface KeyListProps {
   rows: KeyRowView[];
   busy: boolean;
@@ -231,6 +242,10 @@ interface KeyListProps {
   onUsePackKey: (name: string) => void;
 }
 
+/**
+ * Every key in the pack's groups, with a search over names and keys. The group buttons on the left filter the list;
+ * a search looks through all groups at once.
+ */
 function KeyList({ rows, busy, recording, onRecord, onRecorded, onUsePackKey }: KeyListProps) {
   const t = useTexts();
   const { language } = useAppData();
@@ -345,6 +360,7 @@ function KeyList({ rows, busy, recording, onRecord, onRecorded, onUsePackKey }: 
   );
 }
 
+/** One group of keys with its number of keys; pressed while its keys are the ones listed. */
 function GroupButton(props: {
   name: string;
   /** "en" when the name is the English one standing in for the app's language. */
@@ -384,6 +400,10 @@ interface KeyLineProps {
   onUsePackKey: (name: string) => void;
 }
 
+/**
+ * One key: its name and what it does, the key it has now, and a button that records another. A key the player
+ * changed names the pack's key with a way back to it, and a key shared with another action names that action.
+ */
 function KeyLine({
   row,
   language,
@@ -570,6 +590,7 @@ function KeyRecorder({
   );
 }
 
+/** A binding as keycaps: the modifier, a plus and the key, in the names of the player's keyboard layout. */
 function Keys({
   binding,
   language,
@@ -603,6 +624,7 @@ function Keys({
   );
 }
 
+/** A text from the pack in the app's language, else in English and marked as English for screen readers. */
 function PackText({
   text,
   language,
@@ -627,6 +649,7 @@ function keyLabel(key: { name: string; label: PackText | null }, language: Langu
   return label || (actionName(key.name, language) ?? key.name);
 }
 
+/** Text as a search compares it: small letters, single spaces. */
 const normalize = (text: string) => text.toLowerCase().replaceAll(/\s+/g, ' ').trim();
 
 /** Everything a search can match on one row: its words as shown, and its key as written ("alt+j"). */

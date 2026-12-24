@@ -1,3 +1,4 @@
+// The sidebar: the way to every page.
 import { useRef } from 'react';
 import styles from './Sidebar.module.css';
 import { AppUpdateLine } from './AppUpdateLine.tsx';
@@ -10,6 +11,7 @@ import { PAGE_ORDER, PAGES } from '../pages/index.ts';
 import { useTexts } from '../texts/index.tsx';
 import { APP_NAME } from '../../shared/app.ts';
 
+/** The pack's name, the pages in their order with a mark on the open one, and the pack's and the app's versions. */
 export function Sidebar() {
   const t = useTexts();
   const { current, open } = useNavigation();

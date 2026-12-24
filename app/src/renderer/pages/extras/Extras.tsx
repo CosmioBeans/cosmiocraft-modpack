@@ -1,3 +1,5 @@
+// The Extras page: the graphics level (Low, Medium or High, each a set of game and mod settings) and the optional
+// mods, shader packs and gun packs a player can add to the pack. Nothing changes in the game until Apply.
 import { useState } from 'react';
 import styles from './Extras.module.css';
 import { getExtras, getGraphics, setGraphics } from '../../api.ts';
@@ -19,6 +21,7 @@ import {
   type GraphicsState,
 } from '../../../shared/types.ts';
 
+/** The page: the graphics levels, then the optional mods. Both need the pack installed. */
 export function Extras() {
   const t = useTexts();
   const request = useRequest(getGraphics);
@@ -161,6 +164,7 @@ function OptionalMods() {
   );
 }
 
+/** Without an installed pack there is nothing to switch: a note, and a button to Home, which installs it. */
 function NotInstalled() {
   const t = useTexts();
   const { open } = useNavigation();

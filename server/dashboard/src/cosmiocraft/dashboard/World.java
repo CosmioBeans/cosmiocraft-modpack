@@ -219,8 +219,8 @@ public final class World {
 
     /**
      * Whether a backup holds the current world: "this", or why not: "seed" (another seed), "id" (the same seed, but
-     * another world's id), "later" (the same seed, but further played than this world was when it got its id, or than it is now,
-     * so from an earlier world made from the same seed), "noWorld" (there is no current world).
+     * another world's id), "later" (the same seed, but further played than this world was when it got its id, or than
+     * it is now, so from an earlier world made from the same seed), "noWorld" (there is no current world).
      */
     static String sameWorld(WorldLabels.Label b, Level current, WorldLabels.Id currentId) {
         if (current == null) return "noWorld";

@@ -1,3 +1,5 @@
+// An install as every page shows it: the plan with its questions, the progress, the result or the problem. Home,
+// Setup, Extras and Help each start installs (useInstall.ts); this view draws whichever state theirs is in.
 import { useState } from 'react';
 import { checkDiffers, FileCheckResult } from './FileCheckResult.tsx';
 import styles from './InstallView.module.css';
@@ -21,6 +23,7 @@ import type {
   TaskProgress,
 } from '../../shared/types.ts';
 
+/** The install as useInstall holds it, and the two ways out of it. */
 interface InstallViewProps {
   install: Install;
   /** Back from the preview without installing. */
@@ -118,6 +121,10 @@ export function Working({
   );
 }
 
+/**
+ * The result: what was installed, updated or repaired, then what happened to the player's own files (kept, moved to
+ * a backup folder) and which old backups were removed.
+ */
 function Done({
   t,
   summary,
@@ -155,6 +162,7 @@ function Done({
   );
 }
 
+/** The plan the core made, and the answers to its questions on Start. */
 interface PreviewProps {
   preview: InstallPreview;
   onStart: (answers: { extras?: string[]; moveForeign?: boolean }) => void;
@@ -255,6 +263,10 @@ function aboutLine(
   return { text: extra.about.en, lang: language === 'en' ? undefined : 'en' };
 }
 
+/**
+ * One extra with its switch: its name, what it does, its size, and the extras it needs, which are named when one of
+ * them is switched off.
+ */
 export function ExtraLine({
   extra,
   all,
@@ -307,6 +319,7 @@ export function missingNeeds(all: readonly ExtraView[], chosen: ReadonlySet<stri
     .map((extra) => extra.name);
 }
 
+/** Why the plan can't start, as a line for the player. */
 function problemText(t: Texts, problem: PlanProblemView): string {
   switch (problem.problem) {
     case 'no-minecraft-folder':
