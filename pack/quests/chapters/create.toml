@@ -374,7 +374,7 @@ text = [
   "A redstone signal makes it shock players and mobs nearby.",
 ]
 item = "createaddition:tesla_coil"
-give = "minecraft:gold_ingot*8"
+give = "createaddition:electrum_ingot*4"
 
 [[quest]]
 key = "electrum"

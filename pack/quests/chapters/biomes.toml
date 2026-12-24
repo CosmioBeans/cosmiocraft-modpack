@@ -58,7 +58,7 @@ key = "redwood_forest"
 title = "Giants"
 needs = "natures_compass"
 biome = "biomesoplenty:redwood_forest"
-give = "minecraft:cooked_beef*8"
+give = "biomesoplenty:redwood_sapling*4"
 
 [[quest]]
 key = "lavender_field"
@@ -73,7 +73,7 @@ title = "Mystic grove"
 needs = "natures_compass"
 text = "Magic trees, glowing flowers and a strange calm."
 biome = "biomesoplenty:mystic_grove"
-give = "minecraft:golden_carrot*6"
+give = "biomesoplenty:magic_sapling*2"
 
 [[quest]]
 key = "origin_valley"
@@ -88,7 +88,7 @@ key = "rainforest"
 title = "Rainforest"
 needs = "natures_compass"
 biome = "biomesoplenty:rainforest"
-give = "minecraft:arrow*16"
+give = "biomesoplenty:mahogany_sapling*4"
 
 [[quest]]
 key = "volcano"
@@ -117,7 +117,7 @@ key = "jacaranda"
 title = "Jacaranda glade"
 needs = "natures_compass"
 biome = "biomesoplenty:jacaranda_glade"
-give = "minecraft:cooked_porkchop*8"
+give = "biomesoplenty:jacaranda_sapling*4"
 
 [[quest]]
 key = "snowblossom"

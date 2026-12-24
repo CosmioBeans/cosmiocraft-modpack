@@ -160,7 +160,7 @@ needs = ["nourishing", "feast", "skillet"]
 shape = "hexagon"
 text = "Every meal Farmer's Delight has to offer, eaten."
 advancement = "farmersdelight:main/master_chef"
-give = "minecraft:golden_carrot*32"
+give = ["farmersdelight:honey_glazed_ham_block", "farmersdelight:roast_chicken_block"]
 xp_levels = 10
 
 [[quest]]

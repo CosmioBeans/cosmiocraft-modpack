@@ -52,7 +52,7 @@ title = "Good dog"
 needs = "train"
 text = "Treats level dogs up. Higher levels need better treats."
 item = "doggytalents:super_treat"
-give = "minecraft:golden_apple"
+give = "doggytalents:super_treat*2"
 
 [[quest]]
 key = "master_treat"

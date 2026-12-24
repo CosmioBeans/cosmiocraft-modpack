@@ -48,7 +48,7 @@ title = "Antlers"
 needs = "welcome:welcome"
 text = "Deer shed their antlers in the forest."
 item = "naturalist:antler"
-give = "minecraft:cooked_mutton*8"
+give = "naturalist:cooked_venison*8"
 
 [[quest]]
 key = "bear_honey"

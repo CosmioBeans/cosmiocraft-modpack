@@ -178,7 +178,7 @@ title = "Strange Nether"
 needs = "enter"
 text = "Biomes O' Plenty grows new Nether biomes too, like the visceral heap and the crystalline chasm."
 biome = "biomesoplenty:crystalline_chasm"
-give = "minecraft:golden_carrot*6"
+give = "biomesoplenty:rose_quartz_chunk*4"
 
 [[quest]]
 key = "explore_nether"
@@ -265,7 +265,7 @@ title = "Warped citadel"
 needs = "enter"
 text = "A citadel of Bygone Nether in the warped forest."
 advancement = "bygonenether:citadel"
-give = "minecraft:ender_pearl*2"
+give = "bygonenether:warped_ender_pearl*2"
 
 [[quest]]
 key = "portlet"

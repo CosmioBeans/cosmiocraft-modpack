@@ -301,7 +301,7 @@ text = [
   "A platinum trim gives an effect by piece: more experience from mobs on the helmet, faster mining without the right tool on the chestplate, slower hunger on the leggings, and no trampled farmland on the boots.",
 ]
 item = "illagerinvasion:platinum_sheet"
-give = "minecraft:iron_ingot*4"
+give = "illagerinvasion:platinum_chunk*4"
 
 [[quest]]
 key = "trail_ruins"

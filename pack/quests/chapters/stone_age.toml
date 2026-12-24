@@ -140,7 +140,7 @@ needs = ["iron_furnace", "diamonds"]
 optional = true
 text = "Made from a gold furnace, diamonds and glass."
 item = "ironfurnaces:diamond_furnace"
-give = "minecraft:emerald*8"
+give = "ironfurnaces:augment_fuel"
 
 [[quest]]
 key = "netherite_furnace"

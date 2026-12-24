@@ -36,7 +36,7 @@ title = "Picking it all up"
 needs = "upgrade_base"
 text = "The pickup upgrade puts items straight into the backpack."
 item = "sophisticatedbackpacks:pickup_upgrade"
-give = "minecraft:ender_pearl*2"
+give = "sophisticatedbackpacks:upgrade_base*2"
 
 [[quest]]
 key = "magnet"
@@ -82,7 +82,7 @@ key = "diamond_backpack"
 title = "Diamond backpack"
 needs = "gold_backpack"
 item = "sophisticatedbackpacks:diamond_backpack"
-give = "minecraft:golden_carrot*8"
+give = "sophisticatedbackpacks:stack_upgrade_starter_tier"
 
 [[quest]]
 key = "netherite_backpack"
@@ -152,7 +152,7 @@ needs = "waystone"
 optional = true
 text = "A return scroll teleports back to the last waystone."
 item = "waystones:return_scroll*4"
-give = "minecraft:cooked_porkchop*8"
+give = "waystones:warp_scroll*2"
 
 [[quest]]
 key = "rails"

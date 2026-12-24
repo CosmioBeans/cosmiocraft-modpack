@@ -9,6 +9,12 @@
   Blockheads had no decree that used them, and are part of these two.
 - A mutant enderman leaves its Endersoul Hand when it dies. Mutant Monsters 21.1.1 ships an empty loot table for
   the mutant enderman, so nothing in the game gave the item.
+- The large supply bag (`quest_bag_rare`) and the treasure bag (`quest_bag_epic`) roll one more stack, from a table
+  of the pack's mods: Create and Crafts & Additions parts, Waystones scrolls and warp dust, food and drink of
+  Farmer's Delight, Brewin' and Chewin' and Let's Do Vinery, Aquaculture hooks and neptunium nuggets, an Iron
+  Furnaces augment, a Sophisticated Backpacks stack upgrade, Quark's torch arrows and diamond heart, and Exposure
+  film. Loot modifiers add the two tables (`quest_bag_rare_mods`, `quest_bag_epic_mods`), which load only with
+  those mods; the bags themselves still name only the game's own items. No item in them is one a quest asks for.
 
 ## 0.2.10
 

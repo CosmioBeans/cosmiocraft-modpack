@@ -220,7 +220,8 @@ class GameContentTest {
         List<Path> conditioned = new ArrayList<>(jsonFiles("advancement"));
         conditioned.addAll(jsonFiles("northstar"));
         conditioned.addAll(jsonFiles("loot_modifiers"));
-        // The quest loot bags load everywhere, so they name only vanilla content and carry no conditions.
+        // The quest loot bags load everywhere: they name only vanilla content and carry no conditions. The tables
+        // that loot modifiers add to them name other mods and load only with those.
         conditioned.addAll(jsonFiles("loot_table"));
         for (Path file : conditioned) {
             JsonObject json = read(file);

@@ -61,7 +61,7 @@ needs = "dark_weapon"
 optional = true
 text = "The dark warblade is too heavy to swing well without a strength effect."
 advancement = "born_in_chaos_v1:my_size"
-give = "minecraft:golden_apple*2"
+give = "born_in_chaos_v1:dark_metal_ingot*2"
 
 [[quest]]
 key = "bonescaller"
@@ -168,7 +168,7 @@ needs = "lifestealer"
 optional = true
 text = "A dark atrium grants Dark Ward for an hour, which can save its holder from death."
 advancement = "born_in_chaos_v1:protectedby_darkness"
-give = "minecraft:golden_apple*2"
+give = "born_in_chaos_v1:dark_metal_ingot*3"
 
 [[quest]]
 key = "nightmare_stalker"

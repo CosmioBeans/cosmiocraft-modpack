@@ -86,7 +86,7 @@ needs = "structures:hero"
 optional = true
 text = "Quark's backpack, made with ravager hide from raids."
 item = "quark:backpack"
-give = "minecraft:torch*16"
+give = "quark:torch_arrow*16"
 
 [[quest]]
 key = "matrix"
@@ -201,7 +201,7 @@ needs = "nether:beacon"
 optional = true
 text = "A beacon beam, redirected by a corundum cluster placed in its path."
 advancement = "quark:content/redirect_beacon"
-give = "minecraft:iron_ingot*4"
+give = ["quark:red_corundum_cluster*2", "quark:blue_corundum_cluster*2"]
 
 [[quest]]
 key = "rainbow"

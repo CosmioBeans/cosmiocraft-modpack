@@ -69,7 +69,7 @@ key = "echoing_forest"
 title = "Echoing forest"
 needs = "enter"
 biome = "deeperdarker:echoing_forest"
-give = "minecraft:cooked_beef*8"
+give = "deeperdarker:echo_planks*32"
 
 [[quest]]
 key = "overcast_columns"
@@ -83,14 +83,14 @@ key = "blooming_caverns"
 title = "Blooming caverns"
 needs = "enter"
 biome = "deeperdarker:blooming_caverns"
-give = "minecraft:cooked_porkchop*8"
+give = "deeperdarker:bloom_berries*8"
 
 [[quest]]
 key = "deeplands"
 title = "Deeplands"
 needs = "enter"
 biome = "deeperdarker:deeplands"
-give = "minecraft:golden_carrot*8"
+give = "deeperdarker:soul_dust*4"
 
 [[quest]]
 key = "explore"

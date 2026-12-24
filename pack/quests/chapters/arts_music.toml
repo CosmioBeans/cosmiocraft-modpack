@@ -67,7 +67,7 @@ title = "Photo album"
 needs = "print"
 optional = true
 item = "exposure:album"
-give = "minecraft:paper*8"
+give = "exposure:color_film*2"
 
 [[quest]]
 key = "flash"
