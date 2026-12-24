@@ -31,10 +31,9 @@ npm run build    # builds the app into out/
 npm run dist     # builds the app, then the installer for this system into release/
 ```
 
-CI runs `npm run check`, the build and the installers on Windows and Linux for every push to `main` and every pull
-request (`.github/workflows/check.yml`), and keeps the installers for 7 days under the run's *Artifacts*.
-`app-vX.Y.Z` tags on `main` publish them (`app-release.yml`). macOS is out of that list for now, because GitHub's
-macOS runners took no job on 2026-12-23: the Mac is not checked there, and a release has no Mac files.
+CI runs `npm run check`, the build and the installers on Windows, macOS and Linux for every push to `main` and every
+pull request (`.github/workflows/check.yml`), and keeps the installers for 7 days under the run's *Artifacts*.
+`app-vX.Y.Z` tags on `main` publish them (`app-release.yml`).
 
 ## Sample pages
 
