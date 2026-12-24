@@ -103,7 +103,7 @@ Content mods and the libraries they need: the server refuses a player whose game
 | [Nature's Compass](https://modrinth.com/mod/natures-compass) | 1.21.1-3.4.0-neoforge | 225 KB | CC-BY-NC-SA-4.0 |
 | [Ocean's Delight](https://modrinth.com/mod/oceans-delight) | 1.0.4 | 117 KB | MIT |
 | [Open Parties and Claims](https://modrinth.com/mod/open-parties-and-claims) | neoforge-1.21.1-0.34.1 | 2.1 MB | LGPL-3.0-only |
-| [Open Together](https://modrinth.com/mod/open-together) | 21.1.2 | 60 KB | MPL-2.0 |
+| [Open Together](https://modrinth.com/mod/open-together) | 21.1.3 | 60 KB | MPL-2.0 |
 | [owo-lib](https://modrinth.com/mod/owo-lib) | 0.12.15.6-beta.1+1.21 | 1.2 MB | MIT |
 | [Ping Wheel](https://modrinth.com/mod/ping-wheel) | 1.13.1 | 165 KB | MIT |
 | [playerAnimator](https://modrinth.com/mod/playeranimator) | 2.0.4+1.21.1-forge | 203 KB | MIT |
