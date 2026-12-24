@@ -91,6 +91,11 @@ sudo firewall-cmd --permanent --add-port=25565/tcp --add-port=24454/udp && sudo 
 On Windows, allow Java when Windows Defender Firewall asks at the server's first start. For players outside the local
 network, also forward both ports on the router to the server machine.
 
+A server open to the internet gets status requests from scanners as well as from players' server lists. When such a
+connection breaks off, the game logs `Error sending packet clientbound/minecraft:disconnect` with
+`Sending unknown packet` and a long trace: it tries to send a disconnect message, which a status request has no
+packet for, and closes the connection anyway. The line is the game's own, concerns no player, and needs nothing done.
+
 ## Running the server
 
 ### With a system service
