@@ -4123,7 +4123,7 @@ loot_title = "El agradecimiento de la aldea"
 [quest.bounty_boards.decree]
 title = "Pregonero"
 text = [
-  "Los decretos deciden qué tipo de encargos publica un tablero: agricultura, pesca, caza de criaturas, albañilería y más.",
+  "Los decretos deciden qué tipo de encargos publica un tablero: agricultura, pesca, cocina, carpintería y más.",
   "Fabricar uno y colocarlo en un tablero.",
 ]
 

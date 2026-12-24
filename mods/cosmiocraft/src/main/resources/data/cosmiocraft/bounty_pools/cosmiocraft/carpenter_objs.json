@@ -1,0 +1,110 @@
+{
+  "requires": [
+    "handcrafted",
+    "another_furniture",
+    "mcwfurnitures",
+    "mcwwindows",
+    "mcwroofs"
+  ],
+  "content": {
+    "handcrafted_chair": {
+      "type": "item",
+      "content": "handcrafted:oak_chair",
+      "amount": {
+        "min": 1,
+        "max": 4
+      },
+      "unitWorth": 200
+    },
+    "handcrafted_table": {
+      "type": "item",
+      "content": "handcrafted:oak_table",
+      "amount": {
+        "min": 1,
+        "max": 3
+      },
+      "unitWorth": 250
+    },
+    "handcrafted_bench": {
+      "type": "item",
+      "content": "handcrafted:oak_bench",
+      "amount": {
+        "min": 1,
+        "max": 3
+      },
+      "unitWorth": 250
+    },
+    "handcrafted_shelf": {
+      "type": "item",
+      "content": "handcrafted:oak_shelf",
+      "amount": {
+        "min": 1,
+        "max": 4
+      },
+      "unitWorth": 200
+    },
+    "handcrafted_cupboard": {
+      "type": "item",
+      "content": "handcrafted:oak_cupboard",
+      "amount": {
+        "min": 1,
+        "max": 2
+      },
+      "unitWorth": 400
+    },
+    "shutter": {
+      "type": "item",
+      "content": "another_furniture:oak_shutter",
+      "amount": {
+        "min": 2,
+        "max": 8
+      },
+      "unitWorth": 120
+    },
+    "flower_box": {
+      "type": "item",
+      "content": "another_furniture:oak_flower_box",
+      "amount": {
+        "min": 2,
+        "max": 6
+      },
+      "unitWorth": 120
+    },
+    "wardrobe": {
+      "type": "item",
+      "content": "mcwfurnitures:oak_wardrobe",
+      "amount": {
+        "min": 1,
+        "max": 2
+      },
+      "unitWorth": 500
+    },
+    "desk": {
+      "type": "item",
+      "content": "mcwfurnitures:oak_desk",
+      "amount": {
+        "min": 1,
+        "max": 2
+      },
+      "unitWorth": 350
+    },
+    "window": {
+      "type": "item",
+      "content": "mcwwindows:oak_window",
+      "amount": {
+        "min": 2,
+        "max": 8
+      },
+      "unitWorth": 120
+    },
+    "roof": {
+      "type": "item",
+      "content": "mcwroofs:oak_roof",
+      "amount": {
+        "min": 8,
+        "max": 32
+      },
+      "unitWorth": 60
+    }
+  }
+}

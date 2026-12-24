@@ -49,7 +49,7 @@ key = "decree"
 title = "Town crier"
 needs = "first"
 text = [
-  "Decrees decide what kind of bounties a board posts: farming, fishing, mob hunting, masonry and more.",
+  "Decrees decide what kind of bounties a board posts: farming, fishing, cooking, carpentry and more.",
   "This quest wants one crafted and put on a board.",
 ]
 advancement = "bountiful:bountiful/town_crier"

@@ -1,0 +1,87 @@
+{
+  "requires": [
+    "handcrafted",
+    "another_furniture",
+    "chipped",
+    "supplementaries"
+  ],
+  "content": {
+    "oak_log": {
+      "type": "item",
+      "content": "minecraft:oak_log",
+      "amount": {
+        "min": 16,
+        "max": 64
+      },
+      "unitWorth": 60
+    },
+    "timber_frame": {
+      "type": "item",
+      "content": "supplementaries:timber_frame",
+      "amount": {
+        "min": 8,
+        "max": 24
+      },
+      "unitWorth": 80
+    },
+    "carpenters_table": {
+      "type": "item",
+      "content": "chipped:carpenters_table",
+      "amount": {
+        "min": 1,
+        "max": 1
+      },
+      "unitWorth": 600
+    },
+    "furniture_hammer": {
+      "type": "item",
+      "content": "another_furniture:furniture_hammer",
+      "amount": {
+        "min": 1,
+        "max": 1
+      },
+      "unitWorth": 800,
+      "rarity": "UNCOMMON"
+    },
+    "handcrafted_hammer": {
+      "type": "item",
+      "content": "handcrafted:hammer",
+      "amount": {
+        "min": 1,
+        "max": 1
+      },
+      "unitWorth": 800,
+      "rarity": "UNCOMMON"
+    },
+    "fancy_bed": {
+      "type": "item",
+      "content": "handcrafted:oak_fancy_bed",
+      "amount": {
+        "min": 1,
+        "max": 1
+      },
+      "unitWorth": 900,
+      "rarity": "UNCOMMON"
+    },
+    "iron_axe": {
+      "type": "item",
+      "content": "minecraft:iron_axe",
+      "amount": {
+        "min": 1,
+        "max": 1
+      },
+      "unitWorth": 2700,
+      "rarity": "UNCOMMON"
+    },
+    "diamond_axe": {
+      "type": "item",
+      "content": "minecraft:diamond_axe",
+      "amount": {
+        "min": 1,
+        "max": 1
+      },
+      "unitWorth": 9000,
+      "rarity": "RARE"
+    }
+  }
+}

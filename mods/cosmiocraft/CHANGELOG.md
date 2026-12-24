@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.11
+
+- Two more decrees for Bountiful's bounty boards. **Cooking** posts jobs for Farmer's Delight's dishes and pays with
+  kitchen tools, rich soil and feasts; **Carpentry** asks for furniture, windows and roofs of Handcrafted, Another
+  Furniture and Macaw's mods, and pays with logs, timber frames, the furniture hammers, Chipped's carpenter's table
+  and axes. Bountiful's own chef and carpenter pools for Farmer's Delight, Supplementaries and Cooking for
+  Blockheads had no decree that used them, and are part of these two.
+
 ## 0.2.10
 
 - A trident with Loyalty I comes back again. Northstar Structures replaces the game's Loyalty enchantment so that its
