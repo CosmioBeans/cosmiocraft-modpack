@@ -246,7 +246,9 @@ keyboard. DevSteps in the gametest source set defines the steps, among them:
   garbage collections, memory and server tick over that stretch.
 - `memory` logs the memory in use after a full collection.
 - `widgets` logs the open screen's buttons and texts with their places and sizes.
-- `keys` logs every key binding with its key, modifier and context.
+- `keys` logs every key binding with its key, modifier and context, its mod's own default and its category. In a
+  game with the pack's mods (below), `python tools/check-keys.py <the game's log>` in the pack compares them with
+  `pack/keybinds.json`: a key the layout leaves out, and two keys that clash.
 - `models name` writes what every item and block looks like to `models-name.txt`, one line each, so two runs can be
   compared.
 - `hud off`, `fov 45`, `shaders BSL_v10.1.9.zip` and `screenshot name` take pictures without the interface, with the

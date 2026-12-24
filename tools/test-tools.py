@@ -7,10 +7,10 @@
 
 They cover what each kind of entry ("type": mod, shaderpack, gunpack) must be, what comes with an optional extra
 (an included entry that requires one), the release's format, the server's lists, the zip checks, docs/mods.md,
-keybinds.json's Spanish texts, settings.json's JSON and plain-file settings, the copies of pack/facts.conf that
-the app, the dashboard and the server scripts hold, and the sample releases in tools/release-samples/, which the
-app's and the server updater's tests read too; also the key list releases are signed with, the app's copy of it,
-and how tools/sign-release.py compares a release with a build.
+keybinds.json's Spanish texts, settings.json's JSON and plain-file settings, the copies of pack/facts.conf that the
+app, the dashboard and the server scripts hold, and the sample releases in tools/release-samples/, which the app's
+and the server updater's tests read too; also the key list releases are signed with, the app's copy of it, how
+tools/sign-release.py compares a release with a build, and what tools/check-keys.py makes of a game's key list.
 """
 import copy, hashlib, importlib.util, io, json, os, re, sys, tarfile, tempfile, types, unittest, zipfile
 
@@ -32,6 +32,7 @@ build_dashboard = load_module("build_dashboard", "build-dashboard.py")
 make_docs = load_module("make_docs", "make-docs.py")
 check_upkeep = load_module("check_upkeep", "check-upkeep.py")
 sign_release = load_module("sign_release", "sign-release.py")
+check_keys = load_module("check_keys", "check-keys.py")
 
 
 def read_json(*parts):
@@ -947,6 +948,74 @@ class ReleaseSigning(unittest.TestCase):
             release_tar(runs, 0o755)
             release_tar(plain, 0o644)
             self.assertNotEqual(sign_release.contents(runs), sign_release.contents(plain))
+
+
+class GameKeys(unittest.TestCase):
+    """tools/check-keys.py, on made-up lines of a game's log."""
+
+    LAYOUT = {"not_clashes": r"^(key\.)?(jei|ftbquests\.gui)", "shared_keys": ["key.keyboard.g"],
+              "keys": [{"name": "key.example.open", "key": "key.keyboard.b", "modifier": "", "label": "Open"},
+                       {"name": "key.example.dash", "key": "key.keyboard.r", "modifier": "ALT", "label": "Dash"},
+                       {"name": "key.extra.zoom", "key": "key.keyboard.c", "modifier": "", "label": "Zoom"}]}
+
+    def game(self, *lines):
+        return check_keys.read_log("\n".join(
+            "[23Dec2026 18:41:07.123] [Render thread/INFO] [DevSteps/]: DevSteps: key " + line for line in lines))
+
+    BASE = ("key.jump key.keyboard.space NONE IN_GAME default key.keyboard.space NONE category key.categories.movement",
+            "key.example.open key.keyboard.b NONE UNIVERSAL default key.keyboard.b NONE category Example Mod",
+            "key.example.dash key.keyboard.r ALT IN_GAME default key.keyboard.v NONE category Example Mod",
+            "key.jei.showRecipe key.keyboard.r NONE JEI_GUI_HOVER default key.keyboard.r NONE category jei.key.category")
+
+    def test_reads_a_line_with_and_without_defaults(self):
+        game = self.game(*self.BASE, "key.old.style key.keyboard.unknown NONE some.Mod$Context@1e0cd44d")
+        self.assertEqual(game["key.example.dash"],
+                         {"key": "key.keyboard.r", "modifier": "ALT", "context": "IN_GAME",
+                          "default_key": "key.keyboard.v", "default_modifier": "", "category": "Example Mod"})
+        self.assertEqual(game["key.old.style"],
+                         {"key": "key.keyboard.unknown", "modifier": "", "context": "some.Mod$Context@1e0cd44d",
+                          "default_key": None, "default_modifier": None, "category": None})
+        self.assertEqual(check_keys.read_log("no such lines"), {})
+
+    def test_a_layout_that_covers_the_game(self):
+        problems, notes = check_keys.check(self.LAYOUT, self.game(*self.BASE))
+        self.assertEqual(problems, [])
+        # The optional extra's key is only named: a game without the extra is not a fault of the layout.
+        self.assertEqual(len(notes), 1)
+        self.assertIn("key.extra.zoom", notes[0])
+        self.assertEqual(check_keys.changed_defaults(self.LAYOUT, self.game(*self.BASE)), ["Dash: v -> Alt+r"])
+        self.assertIsNone(check_keys.changed_defaults(self.LAYOUT, self.game("key.jump key.keyboard.space NONE IN_GAME")))
+
+    def test_a_key_the_layout_leaves_out(self):
+        game = self.game(*self.BASE, "key.example.new key.keyboard.n NONE IN_GAME default key.keyboard.n NONE category Example Mod",
+                         "key.ftbquests.gui.zoom_in key.keyboard.equal NONE GUI default key.keyboard.equal NONE category FTB")
+        problems, _ = check_keys.check(self.LAYOUT, game)
+        self.assertEqual(problems, ["key.example.new (n, Example Mod) is not in pack/keybinds.json"])
+
+    def test_clashes(self):
+        def clashes(*more):
+            layout = copy.deepcopy(self.LAYOUT)
+            game = self.game(*self.BASE, *more)
+            layout["keys"] += [{"name": n, "key": g["key"], "modifier": g["modifier"], "label": n}
+                               for n, g in game.items() if n.startswith("key.more.")]
+            return check_keys.check(layout, game)[0]
+        # The same key in the world and in a screen never meet; in the world twice, or once everywhere, they do.
+        self.assertEqual(clashes("key.more.a key.keyboard.k NONE IN_GAME", "key.more.b key.keyboard.k NONE GUI"), [])
+        self.assertEqual(clashes("key.more.a key.keyboard.k NONE IN_GAME", "key.more.b key.keyboard.k NONE IN_GAME"),
+                         ["k is the key of key.more.a, key.more.b"])
+        self.assertEqual(clashes("key.more.a key.keyboard.b NONE GUI"),
+                         ["b is the key of key.example.open, key.more.a"])
+        # A mod's own context is taken as everywhere.
+        self.assertEqual(len(clashes("key.more.a key.keyboard.k NONE GUI", "key.more.b key.keyboard.k NONE a.Mod$Context@1f")), 1)
+        # Another modifier is another key; a shared key, an unbound key and a screen's own key are no clash.
+        self.assertEqual(clashes("key.more.a key.keyboard.r NONE IN_GAME",
+                                 "key.more.b key.keyboard.g NONE IN_GAME", "key.more.c key.keyboard.g NONE IN_GAME",
+                                 "key.more.d key.keyboard.unknown NONE IN_GAME", "key.more.e key.keyboard.unknown NONE IN_GAME",
+                                 "key.jei.showUses key.keyboard.b NONE JEI_GUI_HOVER"), [])
+
+    def test_the_games_own_keys(self):
+        self.assertEqual(len(check_keys.VANILLA), 34)
+        self.assertIn("key.hotbar.9", check_keys.VANILLA)
 
 
 if __name__ == "__main__":

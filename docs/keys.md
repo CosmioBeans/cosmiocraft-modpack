@@ -168,6 +168,10 @@ back. Alt+X means hold Alt and press X.
 | Left Ctrl | Bumblezone: beehemoth down | While riding a beehemoth, flies down. Sneak would get off it instead. | The sprint key, which does nothing on a mount; default Caps Lock, which leaves capitals on in chat |
 | *not bound* | Create: block rotation menu | Opens Create's menu for turning the block in view. | Use the wrench |
 | [ | Create: toolbox wheel | Near a Create toolbox, opens the wheel that puts its items in the hotbar. | Default Left Alt, the layout's modifier key: near a toolbox, any Alt + key would open the wheel |
+| Left Alt | Create: schematic tools (hold) | With a placed schematic in hand, holding it brings up the list of schematic tools, and the scroll wheel chooses one. | Create's default; shares Left Alt with the layout's Alt combinations on purpose: it acts only while a placed schematic is held |
+| Left Ctrl | Create: Ctrl with the scroll wheel (hold) | Held while scrolling, it moves, turns or flips a schematic and sizes a Schematic and Quill selection; held on a chassis, it sets the range of all connected chassis. | Create's default; shares Left Ctrl with sprint on purpose: it acts with the scroll wheel |
+| Left Shift | Create: Shift with the scroll wheel (hold) | Held while scrolling over a value in one of Create's screens, the value changes faster. | Create's default; shares Left Shift with sneak on purpose: it acts in Create's screens |
+| Left Alt | Create: Alt for add-ons | Create's own Alt key, kept for its add-ons. Nothing in the pack reads it. | Create's default; shares Left Alt with the layout's Alt combinations: nothing reads it |
 | *not bound* | Double doors: open together on or off | Turns off, or back on, opening matching doors, trapdoors and fence gates side by side together. | Open Together's own default: no key; rarely needed |
 
 ## Shaders (Iris)

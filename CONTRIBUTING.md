@@ -66,7 +66,12 @@ Rules:
 5. **Every content mod gets quests** in the same change; libraries and mods with nothing to quest on go in
    `pack/quests/no-quests.toml` with the reason ([docs/quests.md](docs/quests.md)).
 6. **Every key gets a place** in [`pack/keybinds.json`](pack/keybinds.json): a key no other in-game action uses, or
-   *not bound* with the reason in `note`. Check key names against a real `options.txt`.
+   *not bound* with the reason in `note`. The game is asked which keys there are: a test game with the pack's mods
+   plays the step `keys` ([mods/README.md](mods/README.md#with-the-packs-mods)), and
+   `python tools/check-keys.py <its log>` lists every key the layout leaves out and every two that clash, counting
+   where each key works (in the world, in screens, everywhere). The game's own keys and the keys of single screens
+   (`not_clashes`) need no entry. A new version of a mod can add, rename or drop a key, so the check also runs
+   after mod updates, before a release.
 7. **Rejected entries stay,** with the reason in `notes`, so the same mod isn't tried twice.
 8. **Every mod players get has a line or is a library:** an `included` or `optional` mod on the `client` or `both`
    side has `about` and `about_es` (one plain sentence each, no "you", Argentine Spanish) or `"library": true`;

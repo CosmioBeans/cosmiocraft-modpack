@@ -4603,6 +4603,54 @@
       "note_es": "Su predeterminada es Alt izquierdo, la tecla modificadora de la distribución: cerca de una caja de herramientas, cualquier Alt + tecla abriría la rueda"
     },
     {
+      "name": "create.keyinfo.toolmenu",
+      "key": "key.keyboard.left.alt",
+      "modifier": "",
+      "group": "Building & moving",
+      "label": "Create: schematic tools (hold)",
+      "label_es": "Create: herramientas del esquema (mantener)",
+      "about": "With a placed schematic in hand, holding it brings up the list of schematic tools, and the scroll wheel chooses one.",
+      "about_es": "Con un esquema colocado en la mano, mantenerla muestra la lista de herramientas del esquema, y la rueda del mouse elige una.",
+      "note": "Create's default; shares Left Alt with the layout's Alt combinations on purpose: it acts only while a placed schematic is held",
+      "note_es": "La predeterminada de Create; comparte Alt izquierdo con las combinaciones con Alt de la distribución a propósito: solo actúa con un esquema colocado en la mano"
+    },
+    {
+      "name": "create.keyinfo.ctrl_modifier",
+      "key": "key.keyboard.left.control",
+      "modifier": "",
+      "group": "Building & moving",
+      "label": "Create: Ctrl with the scroll wheel (hold)",
+      "label_es": "Create: Ctrl con la rueda del mouse (mantener)",
+      "about": "Held while scrolling, it moves, turns or flips a schematic and sizes a Schematic and Quill selection; held on a chassis, it sets the range of all connected chassis.",
+      "about_es": "Mantenida mientras gira la rueda, mueve, gira o voltea un esquema y ajusta la selección del Esquema y pluma; sobre un chasis, fija el alcance de todos los chasis conectados.",
+      "note": "Create's default; shares Left Ctrl with sprint on purpose: it acts with the scroll wheel",
+      "note_es": "La predeterminada de Create; comparte Ctrl izquierdo con correr a propósito: actúa con la rueda del mouse"
+    },
+    {
+      "name": "create.keyinfo.shift_modifier",
+      "key": "key.keyboard.left.shift",
+      "modifier": "",
+      "group": "Building & moving",
+      "label": "Create: Shift with the scroll wheel (hold)",
+      "label_es": "Create: Mayús con la rueda del mouse (mantener)",
+      "about": "Held while scrolling over a value in one of Create's screens, the value changes faster.",
+      "about_es": "Mantenida mientras gira la rueda sobre un valor en una pantalla de Create, el valor cambia más rápido.",
+      "note": "Create's default; shares Left Shift with sneak on purpose: it acts in Create's screens",
+      "note_es": "La predeterminada de Create; comparte Mayús izquierdo con agacharse a propósito: actúa en las pantallas de Create"
+    },
+    {
+      "name": "create.keyinfo.alt_modifier",
+      "key": "key.keyboard.left.alt",
+      "modifier": "",
+      "group": "Building & moving",
+      "label": "Create: Alt for add-ons",
+      "label_es": "Create: Alt para complementos",
+      "about": "Create's own Alt key, kept for its add-ons. Nothing in the pack reads it.",
+      "about_es": "La tecla Alt propia de Create, reservada para sus complementos. Nada en el pack la usa.",
+      "note": "Create's default; shares Left Alt with the layout's Alt combinations: nothing reads it",
+      "note_es": "La predeterminada de Create; comparte Alt izquierdo con las combinaciones con Alt de la distribución: nada la usa"
+    },
+    {
       "name": "key.toggle_opening_blocks_together",
       "key": "key.keyboard.unknown",
       "modifier": "",

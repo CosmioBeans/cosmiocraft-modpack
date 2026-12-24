@@ -303,9 +303,13 @@ public final class DevSteps {
                 yield true;
             }
             case "keys" -> {
+                // One line a key, which the pack's tools/check-keys.py reads: what it is bound to now, where it
+                // works, and what its mod binds it to.
                 for (KeyMapping mapping : minecraft.options.keyMappings) {
-                    LOGGER.info("DevSteps: key {} {} {} {}", mapping.getName(), mapping.saveString(),
-                            mapping.getKeyModifier(), mapping.getKeyConflictContext());
+                    LOGGER.info("DevSteps: key {} {} {} {} default {} {} category {}", mapping.getName(),
+                            mapping.saveString(), mapping.getKeyModifier(), mapping.getKeyConflictContext(),
+                            mapping.getDefaultKey().getName(), mapping.getDefaultKeyModifier(),
+                            mapping.getCategory());
                 }
                 yield true;
             }
