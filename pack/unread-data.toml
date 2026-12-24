@@ -6,32 +6,6 @@
 # (mods/cosmiocraft/src/main/resources/data/<namespace>/): a tag there adds its entries to the tag, since tags merge.
 
 [[accepted]]
-mod = "enderman-overhaul"
-files = ["data/endermanoverhaul/loot_tables/blocks/tiny_skull.json"]
-about = """\
-    A tiny skull that is placed and broken drops nothing. The CosmioCraft mod ships the table under the name the \
-    game reads from 0.2.11: this group goes when that version is pinned."""
-
-[[accepted]]
-mod = "my-nethers-delight"
-files = ["data/mynethersdelight/tags/fluids/leteos_booster.json"]
-about = """\
-    Lava beside Leteos compost counts as a flame and no longer as the booster it is meant to be, so the compost \
-    turns into resurgent soil more slowly. The CosmioCraft mod ships the tag under the name the game reads from \
-    0.2.11: this group goes when that version is pinned."""
-
-[[accepted]]
-mod = "the-bumblezone"
-files = [
-    "data/create/tags/fluids/bottomless/allow.json",
-    "data/create/tags/fluids/fan_processing_catalysts/splashing.json",
-]
-about = """\
-    The Bumblezone's honey and sugar water are not among the fluids Create's hose pulley draws without end from a \
-    large body, and sugar water does not wash items in front of an encased fan. The CosmioCraft mod ships both tags \
-    under the name the game reads from 0.2.11: this group goes when that version is pinned."""
-
-[[accepted]]
 mod = "etched"
 files = [
     "data/etched/structures/village/desert/houses/desert_bard_house_1.nbt",
