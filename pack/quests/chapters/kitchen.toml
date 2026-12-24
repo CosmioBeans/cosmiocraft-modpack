@@ -204,7 +204,11 @@ key = "vin_lattice"
 title = "Overgrown lattices"
 needs = "vin_stem"
 optional = true
-text = "Jungle grapes climb lattices. This quest wants some grown on an oak lattice."
+mods = ["lets-do-foundation"]
+text = [
+  "Jungle grapes climb lattices. This quest wants some grown on an oak lattice.",
+  "The straw hat is one of four winemaker pieces. Its tooltip lists the set and what wearing all four does.",
+]
 advancement = "vinery:main/overgrown_lattices"
 give = "vinery:straw_hat"
 

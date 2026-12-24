@@ -2,11 +2,11 @@
 
 # Mods
 
-CosmioCraft is Minecraft **1.21.1** with **NeoForge 21.1.267**: 184 mods (118 on both the server and players' games, 32 for players only, 34 for the server only), and 4 optional extras for players, with 3 more mods that come with them. It also ships 6 shader packs.
+CosmioCraft is Minecraft **1.21.1** with **NeoForge 21.1.267**: 185 mods (119 on both the server and players' games, 32 for players only, 34 for the server only), and 4 optional extras for players, with 3 more mods that come with them. It also ships 6 shader packs.
 
-A player downloads 150 mods, about 879 MB. Every file is pinned by its exact version and SHA-512 in `pack/mods.json`, and is downloaded straight from where its author publishes it (cdn.modrinth.com, github.com, maven.ftb.dev, maven.tamaized.com); nothing is re-hosted.
+A player downloads 151 mods, about 880 MB. Every file is pinned by its exact version and SHA-512 in `pack/mods.json`, and is downloaded straight from where its author publishes it (cdn.modrinth.com, github.com, maven.ftb.dev, maven.tamaized.com); nothing is re-hosted.
 
-## On the server and in every player's game (118)
+## On the server and in every player's game (119)
 
 Content mods and the libraries they need: the server refuses a player whose game is missing one.
 
@@ -81,7 +81,8 @@ Content mods and the libraries they need: the server refuses a player whose game
 | [Kotlin for Forge](https://modrinth.com/mod/kotlin-for-forge) | 5.13.0 | 7.4 MB | LGPL-2.1-only |
 | [KotlinLangForge](https://modrinth.com/mod/kotlin-lang-forge) | 2.21.1-k2.5.0-3.0+neoforge | 8.5 MB | GPL-3.0-only |
 | [L_Ender's Cataclysm](https://modrinth.com/mod/l_enders-cataclysm) | 3.33 | 73.4 MB | CC-BY-NC-ND-4.0 |
-| [\[Let's Do\] Vinery](https://modrinth.com/mod/lets-do-vinery) | 1.5.6 | 2.6 MB | Custom |
+| [\[Let's Do\] Foundation](https://modrinth.com/mod/lets-do-foundation) | 1.1.3-neoforge | 1.3 MB | All Rights Reserved |
+| [\[Let's Do\] Vinery](https://modrinth.com/mod/lets-do-vinery) | 1.5.7 | 2.1 MB | Custom |
 | [Lionfish-API](https://modrinth.com/mod/lionfish-api) | 3.1 | 92 KB | LGPL-3.0-only |
 | [Lithium](https://modrinth.com/mod/lithium) | mc1.21.1-0.15.4-neoforge | 774 KB | LGPL-3.0-only |
 | [Lootr](https://modrinth.com/mod/lootr) | 1.21.1-1.11.38.128 | 1.2 MB | All Rights Reserved |

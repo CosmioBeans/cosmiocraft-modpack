@@ -252,6 +252,13 @@
       "key": "\"Enable Onboarding\"",
       "value": "false",
       "why": "No Quark message about its settings on the first start."
+    },
+    {
+      "file": "config/foundation-common.toml",
+      "section": "Claims",
+      "key": "enableClaims",
+      "value": "false",
+      "why": "Let's Do Foundation's own land claims stay off in singleplayer and LAN worlds too, as on the server: the pack's claims are Open Parties and Claims."
     }
   ],
   "server": [
@@ -352,6 +359,13 @@
       "key": "participate_in_raids",
       "value": "true",
       "why": "Illager Invasion's invoker joins village raids. No structure of the mod places it and it stays out of raids by default, so without this it never appears, and its primal essence, which the imbuing table needs, can't be had."
+    },
+    {
+      "file": "config/foundation-common.toml",
+      "section": "Claims",
+      "key": "enableClaims",
+      "value": "false",
+      "why": "Let's Do Foundation's own land claims stay off: the pack's claims are Open Parties and Claims, and two claim systems would each protect land the other doesn't know."
     }
   ],
   "client_other": [

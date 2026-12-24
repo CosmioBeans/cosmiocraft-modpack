@@ -776,7 +776,10 @@ text = "Prensar manzanas en una prensa de manzanas para obtener puré de manzana
 
 [quest.kitchen.vin_lattice]
 title = "Celosías cubiertas"
-text = "Las uvas de jungla trepan por las celosías. Cultivar algunas en una celosía de roble."
+text = [
+  "Las uvas de jungla trepan por las celosías. Cultivar algunas en una celosía de roble.",
+  "El sombrero de paja es una de las cuatro prendas de enólogo. Su descripción muestra el conjunto y su bonus.",
+]
 
 [quest.kitchen.vin_cherry]
 title = "Recolector de cerezas"
