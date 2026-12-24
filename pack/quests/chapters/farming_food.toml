@@ -168,7 +168,10 @@ key = "balanced_diet"
 title = "A balanced diet"
 needs = "master_chef"
 optional = true
-text = "Everything edible, eaten. Yes, even the spider eye."
+text = [
+  "Every vanilla food, eaten. Yes, even the spider eye.",
+  "Six more count here: Quark's raw and cooked crab legs and enchanted fruit, and Supplementaries' candy, soap and lumisene bottle. The foods of the other mods are not asked for.",
+]
 advancement = "minecraft:husbandry/balanced_diet"
 xp_levels = 15
 

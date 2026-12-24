@@ -275,7 +275,10 @@ text = "Comer todos los platos que ofrece Farmer's Delight."
 
 [quest.farming_food.balanced_diet]
 title = "Una dieta equilibrada"
-text = "Comer todo lo comestible. Sí, incluso el ojo de araña."
+text = [
+  "Comer todos los alimentos vanilla. Sí, incluso el ojo de araña.",
+  "Aquí cuentan seis más: la pata de cangrejo cruda, la pata de cangrejo cocinada y la fruta ancestral de Quark, y el caramelo, el jabón y la Lumisene Bottle de Supplementaries. Los alimentos de los demás mods no se piden.",
+]
 
 [quest.farming_food.rd_cotton]
 title = "Algodón"
@@ -568,7 +571,10 @@ text = "Los ahogados a veces llevan tridentes."
 
 [quest.gear_combat.monsters_hunted]
 title = "Sin piedad"
-text = "Matar a uno de cada monstruo hostil vanilla."
+text = [
+  "Matar a uno de cada monstruo hostil vanilla.",
+  "Aquí cuentan cuatro más: el olvidado, el sabueso y el espectro de Quark, y el Plunderer, que tripula los galeones de Supplementaries.",
+]
 loot_title = "Bolsa del tesoro"
 
 [quest.gear_combat.hulk_hammer]
@@ -1363,7 +1369,7 @@ text = "El bioma subterráneo luminoso de Quark, muy por debajo de la superficie
 
 [quest.biomes.adventuring_time]
 title = "Hora de aventuras"
-text = "Visitar todos los biomas vanilla del mundo normal."
+text = "Visitar todos los biomas vanilla del mundo normal, y la floresta centelleante de Quark."
 
 [quest.biomes.globetrotter]
 title = "Biomes O' Plenty a montones"
@@ -1907,7 +1913,10 @@ text = "Liberar a un allay de un puesto de saqueadores o de una mansión del bos
 
 [quest.wildlife.breed_all]
 title = "De dos en dos"
-text = "Criar todos los animales de vanilla."
+text = [
+  "Criar todos los animales de vanilla.",
+  "Aquí cuentan tres más: el cangrejo, el sabueso y el shiba de Quark. Los cangrejos aceptan trigo, pollo crudo o pescado; un sabueso o un shiba domesticados aceptan carne, como un lobo.",
+]
 loot_title = "Bolsa grande de suministros"
 
 [quest.wildlife.pearl]
@@ -3675,6 +3684,13 @@ text = "Guarda varios tipos de flecha. Mantener Alt+Q para elegir cuál disparar
 title = "Fuego"
 text = "Un cañón dispara balas de cañón, o casi cualquier otra cosa que se cargue. Para esta misión, tiene que disparar a un jugador."
 
+[quest.supplementaries.galleon]
+title = "Galeón"
+text = [
+  "Los galeones navegan los océanos, lejos de las aldeas y de los monumentos oceánicos. Los tripulan Plunderers y saqueadores.",
+  "A bordo hay cofres, cañones y cajas fuertes. Las cajas fuertes guardan lo mejor: diamantes y, a veces, el Blast Armor Trim, que no se encuentra en ningún otro lugar.",
+]
+
 [quest.supplementaries.wrench]
 title = "Llave de tuerca"
 text = "Gira la mayoría de los bloques."
@@ -4600,7 +4616,7 @@ text = "Domesticar un lobo de cada especie."
 
 [quest.collections.potions]
 title = "Mezcla explosiva"
-text = "Tener todos los efectos de pociones a la vez."
+text = "Tener todos los efectos de pociones a la vez. La Resiliencia de Quark, que se elabora con un caparazón de cangrejo, es uno de ellos."
 
 [quest.collections.fish_world]
 title = "Peces del mundo"

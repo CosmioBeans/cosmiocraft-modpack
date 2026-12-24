@@ -216,7 +216,7 @@ key = "potions"
 title = "A furious cocktail"
 needs = ["start", "nether:brew"]
 optional = true
-text = "Every potion effect active at once."
+text = "Every potion effect active at once. Quark's Resilience, brewed with a crab shell, is one of them."
 advancement = "minecraft:nether/all_potions"
 xp_levels = 20
 

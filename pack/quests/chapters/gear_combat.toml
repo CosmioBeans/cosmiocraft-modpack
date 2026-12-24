@@ -139,7 +139,10 @@ title = "Monsters hunted"
 needs = "totem"
 optional = true
 shape = "hexagon"
-text = "One of every hostile vanilla monster, killed."
+text = [
+  "One of every hostile vanilla monster, killed.",
+  "Four more count here: Quark's forgotten, foxhound and wraith, and the plunderer, which crews Supplementaries' galleons.",
+]
 advancement = "minecraft:adventure/kill_all_mobs"
 xp_levels = 20
 loot = "cosmiocraft:chests/quest_bag_epic"

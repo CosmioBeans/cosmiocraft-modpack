@@ -217,7 +217,10 @@ title = "Two by two"
 needs = ["tame", "bear_honey", "hippo"]
 optional = true
 shape = "hexagon"
-text = "Every vanilla animal, bred."
+text = [
+  "Every vanilla animal, bred.",
+  "Three more count here: Quark's crab, foxhound and shiba. Crabs take wheat, raw chicken or fish; a tamed foxhound or shiba takes meat, as a wolf does.",
+]
 advancement = "minecraft:husbandry/bred_all_animals"
 xp_levels = 15
 loot = "cosmiocraft:chests/quest_bag_rare"
