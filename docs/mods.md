@@ -222,7 +222,7 @@ Players choose these on the CosmioCraft app's **Extras & graphics** page. Iris a
 
 | Mod | Version | Size | License |
 |---|---|---:|---|
-| [Distant Horizons](https://modrinth.com/mod/distanthorizons) | 3.4.1-1.21.1 | 30.2 MB | LGPL-3.0-only |
+| [Distant Horizons](https://modrinth.com/mod/distanthorizons) | 3.5.0-1.21.1 | 30.3 MB | LGPL-3.0-only |
 | [Iris Shaders](https://modrinth.com/mod/iris) | 1.8.14-beta.1+1.21.1-neoforge | 2.5 MB | LGPL-3.0-only |
 | [Ok Zoomer](https://modrinth.com/mod/ok-zoomer) | 10.0.0-beta.15 | 217 KB | All Rights Reserved |
 | [Sodium Extra](https://modrinth.com/mod/sodium-extra) | mc1.21.1-0.9.7+neoforge | 483 KB | LGPL-3.0-only |
