@@ -14,7 +14,8 @@ better).
 
 1. Download the CosmioCraft app from the newest **CosmioCraft app** release on the
    [releases page](https://github.com/CosmioBeans/cosmiocraft-modpack/releases): **CosmioCraft-Setup.exe** for
-   Windows or the AppImage for Linux. For a Mac (Apple Silicon or Intel), the newest release with a `.dmg` is
+   Windows, the `.dmg` for a Mac (Apple Silicon or Intel), or the AppImage for Linux. App releases 0.7.11 to 0.7.13
+   have no Mac files: the newest one before them is
    [CosmioCraft app 0.7.10](https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/app-v0.7.10).
 2. Open it and press **Set up** on Home: pick the launcher, enter the server's address, choose the extras and install.
 3. Press **Open the launcher** on Home, start the **CosmioCraft** installation there and join the server.

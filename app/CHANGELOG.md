@@ -3,6 +3,11 @@
 Versions of the CosmioCraft app (tags `app-vX.Y.Z`). The pack's own versions are in
 [the main changelog](../CHANGELOG.md). A version's section gets its date when it is released.
 
+## Unreleased
+
+- The app is built for the Mac again: a release has the `.dmg` and `.zip` for Apple Silicon and Intel beside the
+  Windows and Linux files. Releases 0.7.11 to 0.7.13 have none.
+
 ## [0.7.13] - 2026-12-24
 
 - The pack's settings reach INI files that have sections: a release can set one key in one section, which is how

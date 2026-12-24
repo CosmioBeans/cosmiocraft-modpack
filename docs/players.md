@@ -26,10 +26,9 @@ The app for each system is in the *Assets* of the newest **CosmioCraft app** rel
   [report it](#reporting-a-problem).
 - **macOS:** download `CosmioCraft-mac-arm64.dmg` (Apple Silicon, M1 and newer) or `CosmioCraft-mac-x64.dmg` (Intel),
   open it and drag **CosmioCraft** into **Applications**. The app isn't signed by Apple, so the Mac refuses it the
-  first time: in **System Settings**, **Privacy & Security**, choose **Open Anyway** for CosmioCraft. The newest
-  release with the Mac files is
-  [CosmioCraft app 0.7.10](https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/app-v0.7.10); the
-  releases after it have none for now.
+  first time: in **System Settings**, **Privacy & Security**, choose **Open Anyway** for CosmioCraft. App releases
+  0.7.11 to 0.7.13 have no Mac files: the newest one before them is
+  [CosmioCraft app 0.7.10](https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/app-v0.7.10).
 - **Linux:** download `CosmioCraft-linux-x86_64.AppImage`, make it executable (in the file's properties, or with
   `chmod +x`) and open it. AppImages need FUSE 2, which Ubuntu 22.04 and newer leave out:
   `sudo apt install libfuse2t64` (`libfuse2` on 22.04).
