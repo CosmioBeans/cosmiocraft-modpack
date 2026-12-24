@@ -23,6 +23,11 @@
     Mods from the pack to add, by their slug in pack/mods.json. Mods they require are added too, so 'ftb-quests'
     brings FTB Library, FTB Teams and Architectury API. Client-only mods are skipped.
 
+.PARAMETER ServerSet
+    Add every mod a CosmioCraft server runs: the entries of pack/mods.json that are included and not for players'
+    games only. The pack's own two mods come from this repository's build. The server set needs the Java that
+    pack/mods.json names for servers, which is newer than the JDK the mods are built with: pass -Java.
+
 .PARAMETER Mods
     Which of this repository's mods to install. Default: both.
 
@@ -56,11 +61,15 @@
 
 .EXAMPLE
     .\scripts\testserver.ps1 -SkipBuild -Mods cosmiocraft_server -FreshWorld
+
+.EXAMPLE
+    .\scripts\testserver.ps1 -ServerSet -Java 'C:\Program Files\Java\jdk-25\bin\java.exe' -TimeoutSeconds 1500
 #>
 [CmdletBinding()]
 param(
     [string[]]$Commands = @(),
     [string[]]$Extras = @(),
+    [switch]$ServerSet,
     [string[]]$Mods = @('cosmiocraft_server', 'cosmiocraft'),
     [switch]$SkipBuild,
     [switch]$FreshWorld,
@@ -108,6 +117,17 @@ function Test-PortOpen {
     }
 }
 
+# The Java version a java.exe reports, as a number: 21 for "21.0.5", 8 for "1.8.0_402".
+function Get-JavaMajor {
+    param([string]$Path)
+    $previous = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try { $text = (& $Path -version 2>&1 | Out-String) } finally { $ErrorActionPreference = $previous }
+    if ($text -match 'version "1\.(\d+)') { return [int]$Matches[1] }
+    if ($text -match 'version "(\d+)') { return [int]$Matches[1] }
+    throw "$Path did not say which Java version it is."
+}
+
 $paths = Get-TestServerPaths -Tools $Tools -Java $Java -Pack $Pack
 $server = $paths.Server
 $propertiesFile = Join-Path $server 'server.properties'
@@ -149,12 +169,24 @@ foreach ($mod in $Mods) {
     $installed.Add((Split-Path -Leaf $jar))
 }
 
-if ($Extras.Count -gt 0) {
+if ($Extras.Count -gt 0 -or $ServerSet) {
     $manifestFile = Join-Path $paths.Pack 'pack\mods.json'
     if (-not (Test-Path -LiteralPath $manifestFile)) { throw "No $manifestFile; pass -Pack with the pack repository." }
     $manifest = Get-Content -LiteralPath $manifestFile -Raw -Encoding UTF8 | ConvertFrom-Json
     if ($manifest.loader.version -ne $paths.NeoVersion) {
         Write-Warning "The pack pins NeoForge $($manifest.loader.version); this repository builds for $($paths.NeoVersion)."
+    }
+    $named = @()
+    if ($ServerSet) {
+        $needed = [int]$manifest.java.server
+        $found = Get-JavaMajor -Path $paths.Java
+        if ($found -lt $needed) {
+            throw "The pack's server set needs Java $needed or newer, and $($paths.Java) is Java $found. Pass -Java."
+        }
+        # What the caller named is still warned about below; what the server set brings along is not.
+        $named = @($Extras)
+        $Extras = @($Extras) + @($manifest.mods |
+            Where-Object { $_.status -eq 'included' -and $_.side -ne 'client' } | ForEach-Object { $_.slug })
     }
     $bySlug = @{}
     foreach ($entry in $manifest.mods) { $bySlug[$entry.slug] = $entry }
@@ -172,12 +204,17 @@ if ($Extras.Count -gt 0) {
         }
     }
     foreach ($entry in $chosen.Values) {
+        # With the server set, a library for players' games that a mod requires and the pack's own mods are every
+        # run's case, not a mistake in the list of extras.
+        $warn = -not $ServerSet -or ($named -contains $entry.slug)
         if ($entry.side -eq 'client') {
-            Write-Warning "$($entry.name) runs only in players' games; not added."
+            if ($warn) { Write-Warning "$($entry.name) runs only in players' games; not added." }
             continue
         }
         if (@('cosmiocraft', 'cosmiocraft-server') -contains $entry.slug) {
-            Write-Warning "$($entry.name) comes from this repository's build (-Mods); the pack's copy is not added."
+            if ($warn) {
+                Write-Warning "$($entry.name) comes from this repository's build (-Mods); the pack's copy is not added."
+            }
             continue
         }
         $file = Join-Path $paths.Pack "downloads\$($entry.filename)"

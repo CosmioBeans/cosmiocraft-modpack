@@ -231,13 +231,15 @@ Installing it accepts the Minecraft EULA for that server ([aka.ms/MinecraftEULA]
 .\scripts\testserver.ps1          # builds, installs both jars, starts, waits for "Done", stops
 .\scripts\testserver.ps1 -Extras chunky,ftb-quests -Commands 'neoforge tps','chunky radius 64'
 .\scripts\testserver.ps1 -SkipBuild -Mods cosmiocraft_server -FreshWorld -HoldSeconds 120
+.\scripts\testserver.ps1 -ServerSet -Java 'C:\Program Files\Java\jdk-25\bin\java.exe' -TimeoutSeconds 1500
 ```
 
 Each run of `testserver.ps1`:
 
 1. empties the server's `mods` folder and copies in the built jars and any `-Extras`: mods from the pack's
    `downloads` folder by their `pack/mods.json` slug, checked against its SHA-512, with the mods they require (the
-   pack is the repository around this folder, or `-Pack`);
+   pack is the repository around this folder, or `-Pack`). `-ServerSet` adds every mod a CosmioCraft server runs,
+   153 beside the pack's own two; it needs the server's Java (25 or newer) through `-Java`;
 2. runs each `-Commands` entry through RCON, prints the answers and waits `-HoldSeconds`;
 3. stops the server and copies `console.log`, `latest.log`, `debug.log`, `rcon.log` and any new crash report into
    `cosmiocraft-mods-tools\testserver-runs\<date-time>`.
@@ -293,6 +295,8 @@ player set from `pack/mods.json` with the chosen extras, the key layout in `opti
 - `--without slug,slug` leaves mods out, to find which one causes something.
 - `--steps` copies a DevSteps file in; without it, any earlier one is removed.
 - `--low` adds the mod settings of the Low graphics level.
+- A new folder's `options.txt` gets `onboardAccessibility:false`, so the game's first start goes to the title
+  screen and not to its accessibility screen, where a steps file would wait.
 - The jars come from the pack's `downloads` folder (filled by its `tools/check-mods.py`); the pack is `--pack`,
   `COSMIOCRAFT_PACK` or the repository around this folder. A development game loads every mod's GameTest classes,
   so the copied jars leave out those written for mods the pack lacks.

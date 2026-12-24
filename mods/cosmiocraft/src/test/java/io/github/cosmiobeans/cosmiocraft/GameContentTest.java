@@ -512,11 +512,8 @@ class GameContentTest {
     private static Set<String> lootTablesOfJars(Path downloads) throws IOException {
         Pattern table = Pattern.compile("data/([a-z0-9_.-]+)/loot_table/(.+)\\.json");
         Set<String> tables = new HashSet<>();
-        List<Path> jars;
-        try (Stream<Path> files = Files.list(downloads)) {
-            jars = files.filter(file -> file.getFileName().toString().endsWith(".jar")
-                    && !file.getFileName().toString().startsWith("cosmiocraft")).toList();
-        }
+        List<Path> jars = pinnedJars(downloads).stream()
+                .filter(file -> !file.getFileName().toString().startsWith("cosmiocraft")).toList();
         for (Path jar : jars) {
             try (ZipFile zip = new ZipFile(jar.toFile())) {
                 Enumeration<? extends ZipEntry> entries = zip.entries();
@@ -568,10 +565,7 @@ class GameContentTest {
         constant[1] = (byte) (name.length >> 8);
         constant[2] = (byte) name.length;
         System.arraycopy(name, 0, constant, 3, name.length);
-        List<Path> jars;
-        try (Stream<Path> files = Files.list(downloads)) {
-            jars = files.filter(file -> file.toString().endsWith(".jar")).toList();
-        }
+        List<Path> jars = pinnedJars(downloads);
         for (Path jar : jars) {
             try (ZipFile zip = new ZipFile(jar.toFile())) {
                 boolean owns = zip.stream().map(ZipEntry::getName).anyMatch(entry ->
@@ -619,6 +613,26 @@ class GameContentTest {
         return Optional.empty();
     }
 
+    /**
+     * The jars of the mods the pack includes or offers as an option, as pack/mods.json pins them. The downloads folder
+     * also keeps the files of earlier versions and of mods that were tried and left out: an id that only one of those
+     * has is not in the pack.
+     */
+    private static List<Path> pinnedJars(Path downloads) throws IOException {
+        List<Path> jars = new ArrayList<>();
+        for (JsonElement element : read(downloads.resolveSibling("pack").resolve("mods.json")).getAsJsonArray("mods")) {
+            JsonObject mod = element.getAsJsonObject();
+            String status = mod.get("status").getAsString();
+            String name = mod.has("filename") ? mod.get("filename").getAsString() : "";
+            Path jar = downloads.resolve(name);
+            if ((status.equals("included") || status.equals("optional")) && name.endsWith(".jar")
+                    && Files.isRegularFile(jar)) {
+                jars.add(jar);
+            }
+        }
+        return jars;
+    }
+
     /** What the jars hold, by kind: item models and names, block states, entity names, fluids, structures, ... */
     private static Map<Kind, Set<String>> indexJars(Path downloads) throws IOException {
         Map<Kind, Set<String>> known = new HashMap<>();
@@ -626,10 +640,7 @@ class GameContentTest {
             known.put(kind, new HashSet<>());
         }
         Pattern asset = Pattern.compile("(assets|data)/([a-z0-9_.-]+)/(.+)\\.json");
-        List<Path> jars;
-        try (Stream<Path> files = Files.list(downloads)) {
-            jars = files.filter(file -> file.toString().endsWith(".jar")).toList();
-        }
+        List<Path> jars = pinnedJars(downloads);
         assertFalse(jars.isEmpty(), "no jars in " + downloads);
         for (Path jar : jars) {
             try (ZipFile zip = new ZipFile(jar.toFile())) {
