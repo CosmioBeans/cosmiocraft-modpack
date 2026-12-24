@@ -940,6 +940,20 @@ class OtherSettings(unittest.TestCase):
                     other("lines", value="a\nb")):
             self.assertTrue(self.problems(bad), bad)
 
+    def test_ini_rules(self):
+        ini = {"format": "ini", "file": "config/jei/client/default/jei-client.ini", "section": "search",
+               "key": "tooltipSearchMode", "value": "DISABLED", "why": "The search reads names, not tooltips."}
+        self.assertEqual(self.problems(ini, dict(ini, key="tagSearchMode"), dict(ini, section="lists")), [])
+        for bad in (dict(ini, file="config/a.txt"), dict(ini, file="../a.ini"), dict(ini, section=""),
+                    dict(ini, section="two words"), dict(ini, key="a=b"), dict(ini, value=""), dict(ini, value=" x"),
+                    dict(ini, value="a # b"), dict(ini, value="a\nb"), dict(ini, why=" ")):
+            self.assertTrue(self.problems(bad), bad)
+        self.assertTrue(any("listed twice" in p for p in self.problems(ini, dict(ini, value="ENABLED"))))
+        # The server updaters don't know the format; the Low graphics level may use it.
+        self.assertTrue(any("players' games only" in p for p in self.problems(ini, side="server_other")))
+        self.assertEqual(build_release.settings_problems({"client": [], "server": [],
+                                                          "client_low": [dict(ini, normal="ENABLED")]}), [])
+
     def test_resource_pack_rules(self):
         pack = {"format": "resource_pack", "file": "options.txt", "value": "on", "why": "Bean models on ropes.",
                 "pack": "mod/culturaldelights:resourcepacks/supplementaries"}

@@ -15,7 +15,7 @@ gradlew -Pbinary_minecraft=true :cosmiocraft:runClientPack.
 - options.txt: the pack's key layout (key_<name>:<key>[:<MODIFIER>]) and options version; other lines stay. A file
   without an onboardAccessibility line gets onboardAccessibility:false: the game's first start in a new folder would
   open its accessibility screen before the title screen, where the steps of --steps wait for the title screen.
-- config/: the client values of pack/settings.json, written into their TOML, JSON and plain files (made when
+- config/: the client values of pack/settings.json, written into their TOML, JSON, INI and plain files (made when
   missing), and its resource packs turned on or off in options.txt, below the player's own ("file/..."). A JSON file is written again with two spaces per level, so its spacing can change; its values don't.
   --low adds the mod settings of the Low graphics level; without it they go back to the mods' own defaults. The video
   settings in options.txt stay.
@@ -242,6 +242,9 @@ def write_settings(settings, at_low):
             set_json(path, s["path"], s["value"])
         elif s.get("format") == "lines":
             set_line(path, s["key"], s["separator"], s["value"])
+        elif s.get("format") == "ini":
+            # As in the app: "key = value" under a [section], which the TOML writer's lines are too.
+            set_toml(path, s["section"], s["key"], s["value"])
         else:
             set_toml(path, s.get("section", ""), s["key"], s["value"])
     print(f"settings: {len(settings['client'])} TOML values, {len(other)} others"

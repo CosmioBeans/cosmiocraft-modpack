@@ -74,14 +74,17 @@ TYPE_RULES = {
 SETTING_FIELDS = ("file", "section", "key", "value", "why")
 # settings.json's "client_other" and "server_other": settings in JSON files (one value, found by the member names
 # leading to it) and in plain "key<separator>value" files, which the app and the server updaters edit the same way.
-# "client_other" also turns built-in resource packs on or off in options.txt, one pack each ("resource_pack").
-OTHER_FORMATS = ("json", "lines", "resource_pack")
+# "client_other" also sets one key in one [section] of an INI file ("ini"; the server updaters don't know it) and
+# turns built-in resource packs on or off in options.txt, one pack each ("resource_pack").
+OTHER_FORMATS = ("json", "lines", "ini", "resource_pack")
 # A resource pack's id as options.txt lists it, such as "mod/culturaldelights:resourcepacks/supplementaries". The
 # player's own packs ("file/...") stay theirs.
 RESOURCE_PACK_ID = re.compile(r'(?!file/)[^\s"\\]+')
 LINES_FILE = re.compile(r".+\.(?:txt|properties|cfg|ini)", re.IGNORECASE)
 LINES_KEY = re.compile(r"[^\s:=#!][^\s:=]*")
 LINES_SEPARATOR = re.compile(r" *[:=] *")
+INI_NAME = re.compile(r"[A-Za-z0-9_.-]+")
+INI_VALUE = re.compile(r"[^\s#;](?:[^#;]*[^\s#;])?")
 JSON_NAME = re.compile(r'[ !#-\[\]-~]+')   # printable ASCII but " and \, which the server updaters' readers rely on
 # A section's or key's name, bare or quoted with spaces, as the mod writes it ("Portal Settings", "Enables random
 # trivia"): the app and the server updater find a name exactly as written.
@@ -426,8 +429,9 @@ def low_settings_problems(settings):
 
 def other_settings_problems(side, entries):
     """settings.json's "client_other" or "server_other": each entry a JSON setting (format json: file, path, value,
-    why), a plain-file one (format lines: file, key, separator, value, why) or, in "client_other", a built-in resource
-    pack turned on or off (format resource_pack: file options.txt, pack, value on or off, why)."""
+    why), a plain-file one (format lines: file, key, separator, value, why) or, in "client_other", one key in one
+    section of an INI file (format ini: file, section, key, value, why) or a built-in resource pack turned on or off
+    (format resource_pack: file options.txt, pack, value on or off, why)."""
     if not isinstance(entries, list):
         return [f"settings.json: \"{side}\" must be a list"]
     problems, seen = [], set()
@@ -445,7 +449,12 @@ def other_settings_problems(side, entries):
         if kind == "resource_pack" and side != "client_other":
             problems.append(f"{where}: resource packs are turned on or off in players' games only (client_other)")
             continue
+        if kind == "ini" and side != "client_other":
+            problems.append(f"{where}: an ini setting is for players' games only (client_other): the server updaters "
+                            f"don't know the format")
+            continue
         fields = ("file", "value", "why") + (("key", "separator") if kind == "lines" else
+                                             ("section", "key") if kind == "ini" else
                                              ("pack",) if kind == "resource_pack" else ())
         bad = [f for f in fields if not isinstance(s.get(f), str)]
         if bad:
@@ -481,6 +490,14 @@ def other_settings_problems(side, entries):
             if s["value"] not in ("on", "off"):
                 problems.append(f"{where}: value must be on or off")
             key = (s["file"], "resourcePacks", s["pack"])
+        elif kind == "ini":
+            if not s["file"].lower().endswith(".ini"):
+                problems.append(f"{where}: an ini setting's file ends in .ini")
+            if not INI_NAME.fullmatch(s["section"]) or not INI_NAME.fullmatch(s["key"]):
+                problems.append(f"{where}: section and key must be letters, digits, _ . and -")
+            if not INI_VALUE.fullmatch(s["value"]):
+                problems.append(f"{where}: value must be one line without # or ;, with no spaces around it")
+            key = (s["file"], s["section"], s["key"])
         else:
             if not LINES_FILE.fullmatch(s["file"]):
                 problems.append(f"{where}: a lines setting's file ends in .txt, .properties, .cfg or .ini")

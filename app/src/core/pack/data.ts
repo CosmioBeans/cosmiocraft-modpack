@@ -236,13 +236,14 @@ export interface PackSetting {
 
 /**
  * One entry of settings.json's "client_other" or "server_other": a setting in a mod's JSON file (one value, found by
- * the member names leading to it) or plain file ("key<separator>value" lines), or, in "client_other", a built-in
- * resource pack turned "on" or "off" in options.txt. Entries of a format this app doesn't know are left out when it
- * reads the file, so a later pack can add formats.
+ * the member names leading to it), plain file ("key<separator>value" lines) or INI file ("key = value" under a
+ * [section]), or, in "client_other", a built-in resource pack turned "on" or "off" in options.txt. Entries of a format
+ * this app doesn't know are left out when it reads the file, so a later pack can add formats.
  */
 export type PackOtherSetting =
   | { format: 'json'; file: string; path: string[]; value: string; why: string }
   | { format: 'lines'; file: string; key: string; separator: string; value: string; why: string }
+  | { format: 'ini'; file: string; section: string; key: string; value: string; why: string }
   | { format: 'resource_pack'; file: string; pack: string; value: 'on' | 'off'; why: string };
 
 /**
@@ -568,6 +569,10 @@ function readTomlSetting(item: JsonObject, file: string, where: string): PackSet
 }
 
 const LINES_FILE = /\.(txt|properties|cfg|ini)$/i;
+/** A section's or key's name in an INI file. */
+const INI_NAME = /^[A-Za-z0-9_.-]+$/;
+/** A value in an INI file: one line without a comment sign, the same after trimming. */
+const INI_VALUE = /^[^\s#;]([^\r\n#;]*[^\s#;])?$/;
 
 function readOtherSettingList(value: unknown, file: string, side: string): PackOtherSetting[] {
   if (value === undefined) return [];
@@ -609,6 +614,16 @@ function readOtherSetting(item: JsonObject, file: string, where: string): PackOt
     if (!isLineSetting(key, separator, value))
       throw bad(file, `${where} can't be written as one line`);
     return { format: 'lines', file: target, key, separator, value, why };
+  }
+  if (item.format === 'ini') {
+    const section = text(item, 'section', file, where);
+    const key = text(item, 'key', file, where);
+    if (!isSafeRelativePath(target) || !target.toLowerCase().endsWith('.ini')) {
+      throw bad(file, `${where} names a file the app won't touch: ${target}`);
+    }
+    if (!INI_NAME.test(section) || !INI_NAME.test(key) || !INI_VALUE.test(value))
+      throw bad(file, `${where} can't be written as one line of a section`);
+    return { format: 'ini', file: target, section, key, value, why };
   }
   if (item.format === 'resource_pack') {
     const pack = text(item, 'pack', file, where);

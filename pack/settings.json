@@ -1,5 +1,5 @@
 {
-  "about": "Settings the pack puts in mods' config files. \"client\" and \"server\" each set one key in one [section] of a TOML file. \"client_other\" and \"server_other\" set one value in a JSON file (format json: the member names that lead to it) or one key in a plain key and value file (format lines: the key and the separator between it and its value); older apps and server updaters never read these two lists. \"client_low\" holds settings of both kinds that only the Low graphics level uses (app 0.7.3 and later): \"value\" at Low, \"normal\", the mod's own default, at Medium and High. The CosmioCraft app sets the client ones in every player's game, and the server updater sets the server ones in the server folder. A value someone changed themselves is kept: only a value that is missing, or still what the pack last set, is changed.",
+  "about": "Settings the pack puts in mods' config files. \"client\" and \"server\" each set one key in one [section] of a TOML file. \"client_other\" and \"server_other\" set one value in a JSON file (format json: the member names that lead to it) or one key in a plain key and value file (format lines: the key and the separator between it and its value); older apps and server updaters never read these two lists. \"client_other\" also sets one key in one [section] of an INI file (format ini; the app after 0.7.12, earlier ones leave it out). \"client_low\" holds settings of both kinds that only the Low graphics level uses (app 0.7.3 and later): \"value\" at Low, \"normal\", the mod's own default, at Medium and High. The CosmioCraft app sets the client ones in every player's game, and the server updater sets the server ones in the server folder. A value someone changed themselves is kept: only a value that is missing, or still what the pack last set, is changed.",
   "client": [
     {
       "file": "config/advancementplaques.toml",
@@ -642,6 +642,14 @@
       "pack": "mod/atmospherics:resourcepacks/atmospherics_pack",
       "value": "on",
       "why": "ATMOSPHERICS' own sun and clouds, which its sky is drawn for."
+    },
+    {
+      "format": "ini",
+      "file": "config/jei/client/default/jei-client.ini",
+      "section": "search",
+      "key": "tooltipSearchMode",
+      "value": "DISABLED",
+      "why": "Just Enough Items' search reads names and not tooltips: reading every item's tooltip froze the game for about two seconds at each join."
     }
   ],
   "server_other": [
