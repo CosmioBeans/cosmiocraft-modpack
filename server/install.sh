@@ -426,6 +426,7 @@ if [ -n "$MEMORY" ]; then
 -XX:G1HeapRegionSize=8M
 -XX:G1ReservePercent=20
 -XX:InitiatingHeapOccupancyPercent=15
+-XX:+UseCompactObjectHeaders
 EOF
 fi
 
