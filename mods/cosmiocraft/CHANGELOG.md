@@ -5,7 +5,8 @@
 - The windows of the game and its mods have the pack's own dark look: the night sky with a few stars under a rim of
   grass, like a face of the pack's block. The mod repaints the windows' pictures as the game reads them from its
   resource packs, so a window is dark whichever mod draws it: the panels' gray becomes the sky, the white top edge
-  grass, slots darker fields, and gray arrows and flames a light blue. Colors stay. Dark text in a screen turns to
+  grass, slots darker fields, and gray arrows and flames a light blue. Colors stay, but for the enchanting table's
+  tan and brown rows, which become lighter and darker fields of the sky. Dark text in a screen turns to
   the menus' cream, and the box around an item's description has the night's colors. A mod's windows in the usual
   folder (`textures/gui`) are found by their grays without being named; the list in `LookSettings` names the rest
   and what stays light (books' pages, signs). `config/cosmiocraft-look.json` turns the look off (`"dark": false`)

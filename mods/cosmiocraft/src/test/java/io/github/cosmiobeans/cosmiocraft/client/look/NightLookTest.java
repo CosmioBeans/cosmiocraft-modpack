@@ -132,6 +132,26 @@ class NightLookTest {
     }
 
     @Test
+    void aPictureTakenWholeTurnsItsRowsIntoFieldsOfTheSky() {
+        int[] pixels = window();
+        for (int x = 10; x < 60; x++) {
+            pixels[20 * SIZE + x] = 0xFFA09172;
+            pixels[40 * SIZE + x] = 0xFF51493A;
+            pixels[60 * SIZE + x] = 0xFFD02020;
+        }
+        int[] plain = Arrays.copyOf(pixels, pixels.length);
+        NightLook.apply(plain, SIZE, SIZE);
+        assertEquals(0xFFA09172, plain[20 * SIZE + 30]);
+        NightLook.apply(pixels, SIZE, SIZE, true);
+        int row = pixels[20 * SIZE + 30];
+        int offRow = pixels[40 * SIZE + 30];
+        assertTrue((row & 0xFF) > (row >> 16 & 0xFF) + 40, "the row is " + Integer.toHexString(row));
+        assertTrue(light(row) > light(offRow) + 25, light(row) + " against " + light(offRow));
+        assertTrue(light(row) > light(0xFF142347), "lighter than the panel: " + light(row));
+        assertEquals(0xFFD02020, pixels[60 * SIZE + 30]);
+    }
+
+    @Test
     void aWindowIsKnownByItsGrays() {
         assertTrue(NightLook.isWindow(window(), SIZE, SIZE));
         int[] colors = new int[SIZE * SIZE];

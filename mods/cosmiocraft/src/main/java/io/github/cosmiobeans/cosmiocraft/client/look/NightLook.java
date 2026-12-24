@@ -72,6 +72,10 @@ public final class NightLook {
     private static final int COOL_TINT = 36;
     private static final int COOL_COLOR = 50;
     private static final int AREA = 300;
+    /** The same for any color of a picture that is taken whole, and how much lighter such a color comes out. */
+    private static final int WHOLE_TINT = 40;
+    private static final int WHOLE_COLOR = 55;
+    private static final int RAISE = 70;
     /** A picture with fewer pixels drawn than this is too small to be judged a window by its grays. */
     private static final int SMALLEST = 64;
     /** A gray darker than this is the line of a dark sign, in a picture no larger than {@link #SIGN_SIZE}. */
@@ -83,6 +87,16 @@ public final class NightLook {
 
     /** Changes the pixels of a picture, row by row from the top, {@code 0xAARRGGBB} each, to the look. */
     public static void apply(int[] pixels, int width, int height) {
+        apply(pixels, width, height, false);
+    }
+
+    /**
+     * Repaints a picture, as {@link #apply(int[], int, int)} does. With {@code whole}, its colors take the look as
+     * well, each a step lighter than it is: in such a picture a colored part is a row or a button to press, like
+     * the three rows of the enchanting table, and it comes out as a lighter field of the sky that stands out from
+     * the panel as the colored one did. Only a strong color stays.
+     */
+    public static void apply(int[] pixels, int width, int height, boolean whole) {
         if (width <= 0 || height <= 0 || pixels.length < width * height || isLightDrawing(pixels, width, height)) {
             return;
         }
@@ -114,9 +128,15 @@ public final class NightLook {
                     color = GRASS[noise(x, y, 1) * GRASS.length >>> 16];
                 } else if (!isGray(pixel)) {
                     boolean panel = cool.contains(pixel & 0xFFFFFF);
-                    // A blue-gray is as light as its blue, or a panel of it would come out darker than its slots.
-                    int light = panel ? blue(pixel) : lightness(pixel);
-                    color = mix(pixel, ramp(RAMP, light), share(pixel, panel));
+                    if (whole && !panel) {
+                        int light = Math.min(255, strongest(pixel) + RAISE);
+                        color = mix(pixel, ramp(RAMP, light), share(pixel, WHOLE_TINT, WHOLE_COLOR));
+                    } else if (panel) {
+                        // A blue-gray is as light as its blue, or a panel of it would come out darker than its slots.
+                        color = mix(pixel, ramp(RAMP, blue(pixel)), share(pixel, COOL_TINT, COOL_COLOR));
+                    } else {
+                        color = mix(pixel, ramp(RAMP, lightness(pixel)), share(pixel, TINT, COLOR));
+                    }
                 } else if (drawing[i]) {
                     color = INK;
                 } else if (filled[i]) {
@@ -352,12 +372,13 @@ public final class NightLook {
     }
 
     /** How much of the look a pixel takes, 0 to 256: all of it for a gray, none for a clear color. */
-    private static int share(int pixel, boolean coolPanel) {
-        int strongest = Math.max(red(pixel), Math.max(green(pixel), blue(pixel)));
-        int strength = spread(pixel) * 100 / Math.max(strongest, 1);
-        int tint = coolPanel ? COOL_TINT : TINT;
-        int color = coolPanel ? COOL_COLOR : COLOR;
+    private static int share(int pixel, int tint, int color) {
+        int strength = spread(pixel) * 100 / Math.max(strongest(pixel), 1);
         return strength <= tint ? 256 : strength >= color ? 0 : (color - strength) * 256 / (color - tint);
+    }
+
+    private static int strongest(int pixel) {
+        return Math.max(red(pixel), Math.max(green(pixel), blue(pixel)));
     }
 
     /** The blue-grays of a picture that fill {@link #AREA} pixels or more of it. */

@@ -17,13 +17,15 @@ class PictureListTest {
 
     @Test
     void theLastEntryThatFitsDecides() {
-        PictureList list = new PictureList(List.of("textures/gui/*", "!a:textures/gui/page.png", "?b:*", " c:x.png "));
+        PictureList list = new PictureList(List.of("textures/gui/*", "!a:textures/gui/page.png", "?b:*", " c:x.png ",
+                "+d:rows*.png"));
+        assertEquals(Answer.WHOLE, list.answer("d", "rows_1.png"));
         assertEquals(Answer.YES, list.answer("a", "textures/gui/deep/window.png"));
         assertEquals(Answer.NO, list.answer("a", "textures/gui/page.png"));
         assertEquals(Answer.WINDOWS, list.answer("b", "textures/gui/window.png"));
         assertEquals(Answer.YES, list.answer("c", "x.png"));
         assertEquals(Answer.NO, list.answer("c", "y.png"));
-        assertEquals(4, list.size());
+        assertEquals(5, list.size());
     }
 
     @Test
@@ -41,6 +43,10 @@ class PictureListTest {
         assertEquals(Answer.YES, pack("minecraft:textures/gui/sprites/container/slot.png"));
         assertEquals(Answer.YES, pack("minecraft:textures/gui/advancements/window.png"));
         assertEquals(Answer.YES, pack("minecraft:textures/gui/sprites/hud/hotbar.png"));
+        assertEquals(Answer.WHOLE, pack("minecraft:textures/gui/container/enchanting_table.png"));
+        assertEquals(Answer.WHOLE,
+                pack("minecraft:textures/gui/sprites/container/enchanting_table/enchantment_slot_disabled.png"));
+        assertEquals(Answer.YES, pack("minecraft:textures/gui/sprites/container/enchanting_table/level_1.png"));
     }
 
     @Test

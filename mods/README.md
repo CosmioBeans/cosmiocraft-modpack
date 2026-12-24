@@ -194,8 +194,9 @@ grass along its top edge (`client/look`). The look has three parts, all in a pla
 `LookSettings` holds the pack's list of pictures. An entry names files in a resource pack, `namespace:path` with `*`
 for any run of characters; one without a namespace holds for every mod. Entries are read in order and the last one
 that fits a picture decides. A mark in front says what happens: none, the pictures take the look; `?`, each takes it
-if it holds a window (300 pixels of the panels' gray, or a quarter of it in the panels' and slots' grays); `!`, they
-stay. The list starts with `?textures/gui/*`, so a mod's windows in the usual folder are found without being named,
+if it holds a window (300 pixels of the panels' gray, or a quarter of it in the panels' and slots' grays); `+`, they
+take it with their colors as well, each a step lighter, for a picture whose colored parts are rows or buttons (the
+enchanting table's three rows become lighter and darker fields of the sky); `!`, they stay. The list starts with `?textures/gui/*`, so a mod's windows in the usual folder are found without being named,
 and then names what that search can't find (JEI's parts, Create's windows in their own colors, Sophisticated's sheets
 of controls) and what stays: the game's display over the world except the hotbar, titles, books' pages, and the
 mods that draw a dark look themselves (FTB's, Xaero's maps, Timeless and Classics Zero).

@@ -95,7 +95,7 @@ public final class Look {
         if (answer == PictureList.Answer.NO) {
             return stream;
         }
-        return () -> repainted(location, stream, answer == PictureList.Answer.WINDOWS);
+        return () -> repainted(location, stream, answer);
     }
 
     /** The color to write with, for the color a screen asks for. */
@@ -103,8 +103,8 @@ public final class Look {
         return window ? LabelColor.lift(color) : color;
     }
 
-    private static InputStream repainted(ResourceLocation location, IoSupplier<InputStream> stream, boolean ifWindow)
-            throws IOException {
+    private static InputStream repainted(ResourceLocation location, IoSupplier<InputStream> stream,
+            PictureList.Answer answer) throws IOException {
         byte[] file;
         try (InputStream in = stream.get()) {
             file = in.readAllBytes();
@@ -118,10 +118,10 @@ public final class Look {
             for (int i = 0; i < pixels.length; i++) {
                 pixels[i] = redAndBlueSwapped(pixels[i]);
             }
-            if (ifWindow && !NightLook.isWindow(pixels, width, height)) {
+            if (answer == PictureList.Answer.WINDOWS && !NightLook.isWindow(pixels, width, height)) {
                 return new ByteArrayInputStream(file);
             }
-            NightLook.apply(pixels, width, height);
+            NightLook.apply(pixels, width, height, answer == PictureList.Answer.WHOLE);
             for (int y = 0; y < height; y++) {
                 for (int x = 0; x < width; x++) {
                     image.setPixelRGBA(x, y, redAndBlueSwapped(pixels[y * width + x]));
