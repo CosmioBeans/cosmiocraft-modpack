@@ -133,12 +133,15 @@ export function packView(pack, page) {
         [counts.unchanged, number((mods.keep ?? 0) + (packs.keep ?? 0))],
         [counts.download, size ? bytes(size) : null],
       ]),
-      scrollArea(h('div', { class: 'notes changes rows', tabindex: '0' }, h('table', { class: 'table' },
-        h('thead', null, h('tr', null,
-          h('th', { scope: 'col' }, heads.change), h('th', { scope: 'col' }, heads.file),
-          h('th', { scope: 'col', class: 'num' }, heads.size))),
-        h('tbody', null, rows.map(([kind, file, bytesOf]) => h('tr', null,
-          h('td', null, kind), h('td', { class: 'mono' }, file), cell(bytesOf ? bytes(bytesOf) : null, { class: 'num' })))))))];
+      // In a narrow panel the style sheet lays a row out as two lines; the roles keep it a table for a screen reader.
+      scrollArea(h('div', { class: 'notes changes rows', tabindex: '0' }, h('table', { class: 'table', role: 'table' },
+        h('thead', { role: 'rowgroup' }, h('tr', { role: 'row' },
+          h('th', { scope: 'col', role: 'columnheader' }, heads.change),
+          h('th', { scope: 'col', role: 'columnheader' }, heads.file),
+          h('th', { scope: 'col', role: 'columnheader', class: 'num' }, heads.size))),
+        h('tbody', { role: 'rowgroup' }, rows.map(([kind, file, bytesOf]) => h('tr', { role: 'row' },
+          h('td', { role: 'cell' }, kind), h('td', { role: 'cell', class: 'mono' }, file),
+          cell(bytesOf ? bytes(bytesOf) : null, { class: 'num', role: 'cell' })))))))];
   }
 
   return {
