@@ -5,6 +5,45 @@ it applies to a modpack: a new major version for a change that needs a new world
 new Minecraft version), a minor version for added or removed mods and quests, and a patch version for fixes and
 updated mod versions.
 
+## [1.8.0] - 2026-12-24
+
+The pack's own dark look for the windows of the game and its mods, in place of Mindful Darkness, items from the mobs
+of Northstar's planets, Etched's bard's house in villages again, and five updated mods.
+
+### For players
+
+- The windows of the game and its mods have the pack's own dark look, with the CosmioCraft mod 0.2.12: the night sky
+  with a few stars under a rim of grass, like a face of the pack's block. It reaches the windows and buttons that
+  stayed light gray until now (JEI's page arrows, settings and bookmark buttons, Waystones' buttons, the windows of
+  mods nobody had listed), since a mod's windows are found by their grays. The tan rows and buttons of the enchanting
+  table, the stonecutter, the loom and an anvil's name field are fields of the same sky, and the slot under the mouse
+  has a thin light over it in place of a bright square. Mindful Darkness, which darkened the windows until now, is no
+  longer in the pack. `"dark": false` in `config/cosmiocraft-look.json` brings the light gray windows back.
+- The mobs of Northstar's planets drop items, with the CosmioCraft mod 0.2.12: slime, glowstone dust, titanium and
+  tungsten nuggets, raw Martian iron, leather, bones, string and more, each by mob and planet, with a few rare ones
+  (a lunar sapphire shard, a broken piece of an iron space suit, an echo shard) for a player's kill. Northstar ships
+  its fifteen planet mobs with empty loot tables, so they left nothing.
+- Villages build Etched's bard's house again, with the CosmioCraft mod 0.2.12, in plains, deserts, savannas, snow
+  and taiga. Etched keeps the house's templates in a folder the game stopped reading in 1.21, so no village has had
+  it. Villages that already stand are not changed.
+- Updated: ModernFix 5.29.1, KotlinLangForge 2.22.0, Moonlight Lib 3.9.7, Open Together 21.1.3 and, of the optional
+  mods, Distant Horizons 3.5.0. With Open Together 21.1.3, an explosion next to a double door or a pair of trapdoors
+  moves one of them, not both. Distant Horizons 3.5.0 keeps its far terrain in about a third of the graphics memory
+  and draws glass and water see-through.
+
+### For servers
+
+- On Linux, uninstalling a server that ran as a system service also removes `/tmp/hsperfdata_<account>`, the folder
+  Java keeps for the account that ran the dashboard and the updater. It stayed behind, owned by an account that no
+  longer existed.
+
+### For contributors
+
+- A test for the server scripts as a whole, `tools/test-server-install.py`, started by hand on GitHub (**Server
+  install test**). On a fresh Linux machine it installs a release as a system service, updates it from the
+  dashboard, uninstalls it, and fails when the machine is not what it was before. Its first run found the folder
+  above.
+
 ## [1.7.0] - 2026-12-24
 
 36 more optional quests, two more kinds of decree on the bounty boards, things of the pack's mods in the world's
@@ -1206,6 +1245,7 @@ The first public release.
 - An updater that backs up what it replaces, warns players, restarts the server, and undoes an update that doesn't
   start; `--rollback` undoes the last update.
 
+[1.8.0]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.8.0
 [1.7.0]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.7.0
 [1.6.5]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.6.5
 [1.6.4]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.6.4
