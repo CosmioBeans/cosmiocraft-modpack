@@ -280,9 +280,9 @@ public final class Tests {
 
     private static void smallAnswers() {
         // Sent without an answer: it may have run, so the logbook has it. Never sent: it has not.
-        yes(Dashboard.mayHaveRun(new Rcon.RconException("rcon.unknown", "RCON stopped responding.", true)), "sent");
-        yes(!Dashboard.mayHaveRun(new Rcon.RconException("rcon.closed", "RCON refused the connection.", true)), "never sent");
-        yes(!Dashboard.mayHaveRun(new IOException("anything else")), "another error");
+        yes(ConsolePage.mayHaveRun(new Rcon.RconException("rcon.unknown", "RCON stopped responding.", true)), "sent");
+        yes(!ConsolePage.mayHaveRun(new Rcon.RconException("rcon.closed", "RCON refused the connection.", true)), "never sent");
+        yes(!ConsolePage.mayHaveRun(new IOException("anything else")), "another error");
         // An internal error names files and classes: only someone signed in gets that.
         RuntimeException e = new IllegalStateException("/srv/minecraft/server/whitelist.json");
         Problem hidden = Web.internal(e, false);
@@ -713,10 +713,10 @@ public final class Tests {
 
     private static void because() {
         Map<String, Object> detail = new java.util.HashMap<>();
-        same("", Dashboard.because(null, detail));
-        same("", Dashboard.because("  ", detail));
+        same("", PlayersPage.because(null, detail));
+        same("", PlayersPage.because("  ", detail));
         same(Map.of(), detail);
-        same(": griefing at spawn", Dashboard.because("griefing\nat spawn", detail));
+        same(": griefing at spawn", PlayersPage.because("griefing\nat spawn", detail));
         same(Map.of("reason", "griefing at spawn"), detail);
     }
 

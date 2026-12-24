@@ -243,6 +243,10 @@ build does. Its rules:
   `--prepare` and the jar build copy them into `web/shared/` (ignored by git), so they change in the app only.
 - **Lists, tables, logs and charts sit in a panel** (`panel()` in `web/js/ui.js`): a head with the title, count and
   tools, and a body that scrolls inside the frame. Pages fit the window; only the area under the mouse scrolls.
+- **A page has a class of its own** in `src/`, a `DashboardPart` (`LogbookPage`, `PlayersPage`, `ConsolePage`,
+  `HealthPage`, `WorldPage`, `ServerPage`): what the page shows, as one answer, and what it does, each action recorded
+  with the address it came from. `Dashboard` makes what the parts work on, runs the timed tasks and keeps what the
+  parts share; `Web` turns requests into calls on them.
 - **A page is one script in `web/js/pages/`.** A page with views or several panels keeps its frame, what it loads
   and the state its parts share in that script, and each view or panel is a module in a folder of the page's name
   (`pages/world/`, `pages/server/`): a function that takes its panel and the shared state and returns `draw`, which

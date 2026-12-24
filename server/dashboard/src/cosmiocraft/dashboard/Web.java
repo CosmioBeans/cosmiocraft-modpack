@@ -194,7 +194,7 @@ public final class Web {
         String address = x.getRemoteAddress().getAddress().getHostAddress();
 
         if (route.equals("session") && method.equals("GET")) {
-            send(x, 200, d.session(loggedIn(x)));
+            send(x, 200, d.logbookPage.session(loggedIn(x)));
             return;
         }
         if (route.equals("login") && method.equals("POST")) {
@@ -212,61 +212,62 @@ public final class Web {
                     x.getResponseHeaders().add("Set-Cookie", COOKIE + "=; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=0");
                     send(x, 200, Map.of());
                 }
-                case "GET state" -> send(x, 200, d.sidebar());
-                case "GET overview" -> send(x, 200, d.overview());
+                case "GET state" -> send(x, 200, d.logbookPage.sidebar());
+                case "GET overview" -> send(x, 200, d.logbookPage.overview());
                 case "GET events" -> {
                     Map<String, String> q = query(x);
-                    send(x, 200, d.events(number(q.get("before")), number(q.get("seq"))));
+                    send(x, 200, d.logbookPage.events(number(q.get("before")), number(q.get("seq"))));
                 }
                 case "GET attempts" -> {
                     Map<String, String> q = query(x);
-                    send(x, 200, d.attempts(blankless(q.get("address")), blankless(q.get("name"))));
+                    send(x, 200, d.playersPage.attempts(blankless(q.get("address")), blankless(q.get("name"))));
                 }
-                case "GET players" -> send(x, 200, d.playersPage(blankless(query(x).get("lang"))));
-                case "GET bans" -> send(x, 200, d.bansPage());
+                case "GET players" -> send(x, 200, d.playersPage.page(blankless(query(x).get("lang"))));
+                case "GET bans" -> send(x, 200, d.playersPage.bans());
                 case "GET console" -> {
                     Map<String, String> q = query(x);
-                    send(x, 200, d.consolePage(number(q.get("after")), number(q.get("run"))));
+                    send(x, 200, d.consolePage.page(number(q.get("after")), number(q.get("run"))));
                 }
-                case "GET world" -> send(x, 200, d.worldPage());
+                case "GET world" -> send(x, 200, d.worldPage.page());
                 case "GET health" -> {
                     Map<String, String> q = query(x);
-                    send(x, 200, d.healthPage("1".equals(q.get("fresh")), blankless(q.get("series"))));
+                    send(x, 200, d.healthPage.page("1".equals(q.get("fresh")), blankless(q.get("series"))));
                 }
                 case "POST tracking" -> {
-                    d.track(address);
+                    d.healthPage.track(address);
                     send(x, 200, Map.of("done", true));
                 }
-                case "GET server" -> send(x, 200, d.serverPage(cookie(x)));
+                case "GET server" -> send(x, 200, d.serverPage.page(cookie(x)));
                 case "GET icon" -> icon(x);
                 case "GET authority" -> authority(x);
                 case "POST motd" -> {
-                    d.setMotd(Json.string(body(x).get("motd")), address);
+                    d.serverPage.setMotd(Json.string(body(x).get("motd")), address);
                     send(x, 200, Map.of("done", true));
                 }
                 case "POST setting" -> {
                     Map<String, Object> b = body(x);
                     Object value = b.get("value");
-                    send(x, 200, d.setSetting(Json.string(b.get("key")), value == null ? null : String.valueOf(value), address));
+                    String text = value == null ? null : String.valueOf(value);
+                    send(x, 200, d.serverPage.setSetting(Json.string(b.get("key")), text, address));
                 }
                 case "POST icon" -> {
-                    d.setIcon(png(x), address);
+                    d.serverPage.setIcon(png(x), address);
                     send(x, 200, Map.of("done", true));
                 }
                 case "POST history" -> {
                     Object start = body(x).get("start");
                     long time = "now".equals(start) ? System.currentTimeMillis()
                         : start instanceof Number n ? n.longValue() : -1;
-                    d.setHistoryStart(time, address);
+                    d.serverPage.setHistoryStart(time, address);
                     send(x, 200, Map.of("done", true));
                 }
                 case "POST sessions" -> {
                     Map<String, Object> b = body(x);
                     String action = Json.string(b.get("action"));
                     if ("endOthers".equals(action)) {
-                        send(x, 200, Map.of("ended", d.endOtherSessions(cookie(x), address)));
+                        send(x, 200, Map.of("ended", d.serverPage.endOtherSessions(cookie(x), address)));
                     } else if ("end".equals(action)) {
-                        d.endSession(Json.string(b.get("id")), cookie(x), address);
+                        d.serverPage.endSession(Json.string(b.get("id")), cookie(x), address);
                         send(x, 200, Map.of("ended", 1));
                     } else {
                         throw new RequestError("action.unknown", "Unknown action.");
@@ -274,8 +275,8 @@ public final class Web {
                 }
                 case "POST password" -> {
                     Map<String, Object> b = body(x);
-                    Auth.Change change = d.changePassword(Json.string(b.get("current")), Json.string(b.get("password")),
-                        cookie(x), address);
+                    Auth.Change change = d.serverPage.changePassword(Json.string(b.get("current")),
+                        Json.string(b.get("password")), cookie(x), address);
                     Auth.SignIn checked = change.signIn();
                     switch (checked.outcome()) {
                         case OK -> send(x, 200, Map.of("ended", change.ended()));
@@ -290,16 +291,17 @@ public final class Web {
                 case "GET stream" -> stream(x);
                 case "GET backup" -> download(x, route.startsWith("backup/") ? route.substring("backup/".length()) : "");
                 case "GET crash" -> {
-                    String text = route.startsWith("crash/") ? d.crashReport(decode(route.substring(6))) : null;
+                    String text = route.startsWith("crash/")
+                        ? d.healthPage.crashReport(decode(route.substring(6))) : null;
                     if (text == null) send(x, 404, new Problem("crash.missing", "No such crash report.").toJson());
                     else sendText(x, 200, text);
                 }
                 case "POST dismiss" -> {
-                    d.dismiss(Json.string(body(x).get("key")));
+                    d.logbookPage.dismiss(Json.string(body(x).get("key")));
                     send(x, 200, Map.of("done", true));
                 }
                 case "POST whitelist" -> {
-                    d.setWhitelist(Boolean.TRUE.equals(body(x).get("on")), address);
+                    d.playersPage.setWhitelist(Boolean.TRUE.equals(body(x).get("on")), address);
                     send(x, 200, Map.of("done", true));
                 }
                 case "POST players" -> {
@@ -309,10 +311,11 @@ public final class Web {
                     if (name == null || action == null) {
                         throw new RequestError("request.incomplete", "The request needs a name and an action.");
                     }
+                    boolean hasAccount = !"none".equals(Json.string(b.get("account")));
                     Players.Done done = switch (action) {
-                        case "add" -> d.addPlayer(name.strip(), !"none".equals(Json.string(b.get("account"))), address);
-                        case "remove" -> d.removePlayer(name.strip(), address);
-                        default -> d.act(name.strip(), action, Json.string(b.get("reason")),
+                        case "add" -> d.playersPage.addPlayer(name.strip(), hasAccount, address);
+                        case "remove" -> d.playersPage.removePlayer(name.strip(), address);
+                        default -> d.playersPage.act(name.strip(), action, Json.string(b.get("reason")),
                             Json.string(b.get("address")), address);
                     };
                     send(x, 200, done.toJson());
@@ -324,7 +327,8 @@ public final class Web {
                     if (target == null || action == null) {
                         throw new RequestError("request.incomplete", "The request needs an address and an action.");
                     }
-                    send(x, 200, d.address(target.strip(), action, Json.string(b.get("reason")), address).toJson());
+                    String reason = Json.string(b.get("reason"));
+                    send(x, 200, d.playersPage.address(target.strip(), action, reason, address).toJson());
                 }
                 case "POST console" -> {
                     String command = Json.string(body(x).get("command"));
@@ -332,7 +336,7 @@ public final class Web {
                         throw new RequestError("command.empty", "Empty command.");
                     }
                     try {
-                        send(x, 200, Map.of("answer", d.command(command, address)));
+                        send(x, 200, Map.of("answer", d.consolePage.command(command, address)));
                     } catch (IOException e) {
                         throw RequestError.of(e);
                     }
@@ -349,7 +353,7 @@ public final class Web {
                     } else if ("unplan".equals(action)) {
                         send(x, 200, Map.of("done", d.unplanRestart(address)));
                     } else if ("update".equals(action) || "update-check".equals(action)) {
-                        d.packUpdate(action.equals("update") ? "update" : "check", address);
+                        d.serverPage.packUpdate(action.equals("update") ? "update" : "check", address);
                         send(x, 200, Map.of("done", true));
                     } else if ("maintenance".equals(action)) {
                         d.maintenance(Boolean.TRUE.equals(b.get("on")), address);
@@ -360,10 +364,10 @@ public final class Web {
                     }
                 }
                 case "POST backups" -> {
-                    d.backupNow(address);
+                    d.worldPage.backupNow(address);
                     send(x, 200, Map.of("done", true));
                 }
-                case "POST world" -> send(x, 200, d.worldAction(body(x), address));
+                case "POST world" -> send(x, 200, d.worldPage.action(body(x), address));
                 default -> send(x, 404, new Problem("request.route", "Unknown request: " + route, "route", route).toJson());
             }
         } catch (RequestError e) {

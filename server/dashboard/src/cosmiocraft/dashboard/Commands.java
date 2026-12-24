@@ -92,7 +92,7 @@ final class Commands implements Requests.Handler {
     /** Answers when the backup begins and again when it ends; a small world's end may not overtake its beginning. */
     private void backup(Requests.Request r, Requests.Reply reply) throws RequestError {
         synchronized (reply) {
-            d.backupNow(r.from(), (b, problem) -> {
+            d.worldPage.backupNow(r.from(), (b, problem) -> {
                 if (b != null) reply.send(true, Requests.Line.of("backup.done", b.name(), size(b.bytes())));
                 else reply.fail(problem);
             });
@@ -139,7 +139,7 @@ final class Commands implements Requests.Handler {
         b.put("name", name);
         b.put("confirm", name);
         b.put("settings", false);
-        d.worldAction(b, r.from());
+        d.worldPage.action(b, r.from());
         reply.send(true, Requests.Line.of("restore.begins", name));
     }
 
