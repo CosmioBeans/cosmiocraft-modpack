@@ -55,6 +55,10 @@ public final class Main {
         }
     }
 
+    /**
+     * Runs one command with its options and returns the program's exit code: {@code update} (the updater, which reads
+     * its own options), {@code password}, {@code setup} or {@code run}. A command line it cannot read gives 2.
+     */
     static int run(String[] args) throws Exception {
         // The updater reads its own options.
         if (args.length > 0 && args[0].equals("update")) return Update.main(List.of(args).subList(1, args.length));

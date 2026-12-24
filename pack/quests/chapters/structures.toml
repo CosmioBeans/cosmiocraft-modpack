@@ -216,7 +216,10 @@ give = ["minecraft:emerald*6", "minecraft:compass"]
 key = "mansion"
 title = "Woodland mansion"
 needs = "illager_manor"
-text = "Deep in a dark forest. Cartographers sell maps to it."
+text = [
+  "Deep in a dark forest. Cartographers sell maps to it.",
+  "Mansions share their places with Dungeons and Taverns' illager manors: where one would stand, the other may stand instead, so mansions lie farther apart than in the plain game.",
+]
 structure = "minecraft:mansion"
 loot = "minecraft:chests/illager_mansion/secret_room"
 loot_title = "The mansion's secret"
@@ -301,7 +304,7 @@ text = [
   "A platinum trim gives an effect by piece: more experience from mobs on the helmet, faster mining without the right tool on the chestplate, slower hunger on the leggings, and no trampled farmland on the boots.",
 ]
 item = "illagerinvasion:platinum_sheet"
-give = "minecraft:iron_ingot*4"
+give = "illagerinvasion:platinum_chunk*4"
 
 [[quest]]
 key = "trail_ruins"

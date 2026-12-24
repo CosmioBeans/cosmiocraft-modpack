@@ -12,8 +12,10 @@ gradlew -Pbinary_minecraft=true :cosmiocraft:runClientPack.
 - shaderpacks/, tacz/: the shader packs and gun packs of the same set. As in the app, a file the pack doesn't list
   stays (the player's own, and what mods make there, such as Euphoria Patches' patched copies); a pack file that
   isn't in the set any more goes.
-- options.txt: the pack's key layout (key_<name>:<key>[:<MODIFIER>]) and options version; other lines stay.
-- config/: the client values of pack/settings.json, written into their TOML, JSON and plain files (made when
+- options.txt: the pack's key layout (key_<name>:<key>[:<MODIFIER>]) and options version; other lines stay. A file
+  without an onboardAccessibility line gets onboardAccessibility:false: the game's first start in a new folder would
+  open its accessibility screen before the title screen, where the steps of --steps wait for the title screen.
+- config/: the client values of pack/settings.json, written into their TOML, JSON, INI and plain files (made when
   missing), and its resource packs turned on or off in options.txt, below the player's own ("file/..."). A JSON file is written again with two spaces per level, so its spacing can change; its values don't.
   --low adds the mod settings of the Low graphics level; without it they go back to the mods' own defaults. The video
   settings in options.txt stay.
@@ -145,6 +147,10 @@ def write_options(keybinds):
     lines = open(path, encoding="utf-8").read().splitlines() if os.path.isfile(path) else []
     out = [f"version:{keybinds['options_version']}"]
     out += [line for line in lines if not line.startswith("key_") and not line.startswith("version:")]
+    # The game writes this line itself once its first-start accessibility screen was closed: a file that has it is
+    # left alone.
+    if not any(line.startswith("onboardAccessibility:") for line in lines):
+        out.append("onboardAccessibility:false")
     for key in keybinds["keys"]:
         out.append(f"key_{key['name']}:{key['key']}" + (f":{key['modifier']}" if key.get("modifier") else ""))
     with open(path, "w", encoding="utf-8", newline="\n") as f:
@@ -236,6 +242,9 @@ def write_settings(settings, at_low):
             set_json(path, s["path"], s["value"])
         elif s.get("format") == "lines":
             set_line(path, s["key"], s["separator"], s["value"])
+        elif s.get("format") == "ini":
+            # As in the app: "key = value" under a [section], which the TOML writer's lines are too.
+            set_toml(path, s["section"], s["key"], s["value"])
         else:
             set_toml(path, s.get("section", ""), s["key"], s["value"])
     print(f"settings: {len(settings['client'])} TOML values, {len(other)} others"

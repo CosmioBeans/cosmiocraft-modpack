@@ -14,6 +14,10 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+/**
+ * The files of a play session: ids that are unique and sort in order, a write that replaces the whole file, pruning
+ * that keeps the newest, live lines only on request, and the breadcrumb read back as written.
+ */
 class SessionFilesTest {
     private static final ZonedDateTime START = ZonedDateTime.of(2026, 12, 10, 14, 3, 5, 0, ZoneOffset.UTC);
 

@@ -37,6 +37,7 @@ public final class SessionReport {
         return BUCKET.matcher(GSON.toJson(json(data, now))).replaceAll("[$1, $2]") + "\n";
     }
 
+    /** The session as a JSON object with its format's version. What was not measured is null, not zero. */
     public static JsonObject json(SessionData data, ZonedDateTime now) {
         JsonObject root = new JsonObject();
         root.addProperty("format", FORMAT);

@@ -7,6 +7,9 @@
                                    with every optional extra and with none (what players can pick, at both ends).
                                    An included entry that requires an optional extra comes with that extra, so it
                                    is only in the first of the two.
+    tools/check-mods.py old        list the jars and zips in downloads/ that nothing reads any more: files of
+                                   earlier versions and of mods that were tried and left out. Checks nothing.
+    tools/check-mods.py old --delete   the same, and deletes them. Each can be downloaded again from its source.
 
 Every file is downloaded into downloads/ (in the repo root, SHA-512 checked). Each mod's META-INF/neoforge.mods.toml
 is read, including the jars nested inside it; so is NeoForge's installer (SHA-256 checked). Shader packs and gun packs
@@ -37,9 +40,22 @@ when:
   - two mods of the server's set (the game's own files included) ship a data file under one name with different
     content, and pack/data-overrides.toml doesn't list them for that namespace; or that file lists mods that no
     longer do. The game keeps the later mod's copy and says nothing, so a recipe, a loot table or a piece of world
-    generation can change without a line in any log. Tags don't count: they merge.
+    generation can change without a line in any log. Tags don't count: they merge;
+  - a structure piece of the server's set names a loot table that no mod has, and pack/missing-loot.toml doesn't
+    list it; or that file lists one that is no longer missing. The game fills such a chest with nothing and logs
+    nothing, so a renamed table shows only when a player opens the chest. A trial spawner's rewards and what it
+    drops on players while ominous are read the same way;
+  - a mod of the server's set ships a data file under a folder name the game read before 1.21 and no longer reads
+    (loot_tables, structures, recipes, advancements, tags/items and the like), the set has it nowhere under the name
+    the game reads now, and pack/unread-data.toml doesn't list it; or that file lists one that is no longer lost.
+    The game skips such a file and logs nothing, so a block that drops nothing or a tag without its entries shows
+    only in play;
+  - a block that is named or tagged as an ore is outside the block tag c:ores, which Veinmine's ore group works on;
+  - a mod of the server's set adds a dimension that no cosmiocraft:own_spawns biome modifier of the CosmioCraft mod
+    covers (other mods' mobs would spawn there), or such a modifier names biomes or mobs the set doesn't have.
 """
-import contextlib, hashlib, importlib.util, io, json, os, re, sys, time, tomllib, urllib.request, zipfile
+import contextlib, gzip, hashlib, importlib.util, io, json, os, re, struct, sys, time, tomllib, urllib.request
+import zipfile
 from urllib.parse import urlparse
 
 TOOLS = os.path.dirname(os.path.abspath(__file__))
@@ -259,6 +275,40 @@ def installer_filename(manifest):
     return os.path.basename(urlparse(manifest["loader"]["installer_url"]).path)
 
 
+def old_files(manifest, folder=CACHE):
+    """
+    The jars and zips in downloads/ that nothing reads any more, by name. A file stays when an included or optional
+    entry pins it, and when a tool fetches it under a fixed name: NeoForge's installer (here), its universal jar
+    (a tool that is not released yet) and Minecraft's own server jar (tools/check-quests.py). Fonts, license
+    texts and language files are other tools' and are not jars or zips.
+    """
+    kept = {m["filename"] for m in manifest["mods"] if m["status"] in ("included", "optional")}
+    kept.add(installer_filename(manifest))
+    kept.add(f"neoforge-{manifest['loader']['version']}-universal.jar")
+    kept.add(os.path.basename(vanilla_jar_name()))
+    if not os.path.isdir(folder):
+        return []
+    return sorted(name for name in os.listdir(folder) if name.endswith((".jar", ".zip")) and name not in kept
+                  and os.path.isfile(os.path.join(folder, name)))
+
+
+def list_old_files(manifest, delete):
+    names = old_files(manifest)
+    total = 0
+    for name in names:
+        path = os.path.join(CACHE, name)
+        size = os.path.getsize(path)
+        total += size
+        print(f"  {size / 1e6:7.1f} MB  {name}")
+        if delete:
+            os.remove(path)
+    if not names:
+        print("downloads/: every jar and zip is pinned by the pack or kept by a tool")
+    else:
+        print(f"downloads/: {len(names)} files that nothing reads, {total / 1e6:.0f} MB"
+              + (", deleted" if delete else "; tools/check-mods.py old --delete removes them"))
+
+
 def installer(manifest):
     """NeoForge's installer in downloads/, SHA-256 checked as the app and the updaters check it."""
     problems = loader_problems(manifest)
@@ -415,6 +465,16 @@ def recipe_result(recipe):
     return result if isinstance(result, str) else None
 
 
+def mod_ids_of(text):
+    """The mod ids in a neoforge.mods.toml, however it is written: a data pack published as a mod lists its mods in
+    one line, with single quotes."""
+    try:
+        mods = tomllib.loads(text).get("mods", [])
+        return {str(mod["modId"]) for mod in mods if isinstance(mod, dict) and mod.get("modId")}
+    except (tomllib.TOMLDecodeError, AttributeError):
+        return set(re.findall(r"""modId\s*=\s*["']([^"']+)["']""", text))
+
+
 def read_recipes(zf, label, recipes, mod_ids):
     """Adds a jar's recipes (id -> (label, recipe)) and its mod ids, with the jars nested inside it. A recipe with
     an id that is already there replaces it, as a later data pack does."""
@@ -423,7 +483,7 @@ def read_recipes(zf, label, recipes, mod_ids):
             with zipfile.ZipFile(io.BytesIO(zf.read(name))) as inner:
                 read_recipes(inner, label, recipes, mod_ids)
         elif name == "META-INF/neoforge.mods.toml":
-            mod_ids.update(re.findall(r'(?m)^\s*modId\s*=\s*"([^"]+)"', zf.read(name).decode("utf-8", "replace")))
+            mod_ids.update(mod_ids_of(zf.read(name).decode("utf-8", "replace")))
         else:
             found = re.fullmatch(r"data/([^/]+)/recipe/(.+)\.json", name)
             if found:
@@ -503,12 +563,21 @@ def clash_problems(clashes, accepted):
     return problems
 
 
-def vanilla_jar():
-    """Minecraft's own server jar, which tools/check-quests.py pins and downloads."""
+def quests_tool():
     spec = importlib.util.spec_from_file_location("check_quests", os.path.join(TOOLS, "check-quests.py"))
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    return module.vanilla_jar()
+    return module
+
+
+def vanilla_jar():
+    """Minecraft's own server jar, which tools/check-quests.py pins and downloads."""
+    return quests_tool().vanilla_jar()
+
+
+def vanilla_jar_name():
+    """That jar's file name in downloads/, without downloading it."""
+    return quests_tool().VANILLA["filename"]
 
 
 @contextlib.contextmanager
@@ -637,6 +706,374 @@ def check_data_files(entries):
     return not problems
 
 
+# ---- Data under folder names the game no longer reads ----
+
+# The data folders that got a new name in 1.21, old name -> the name the game reads. A file under the old name is
+# skipped without a line in any log.
+RENAMED_FOLDERS = {
+    "loot_tables": "loot_table", "structures": "structure", "recipes": "recipe", "advancements": "advancement",
+    "functions": "function", "predicates": "predicate", "item_modifiers": "item_modifier",
+    "tags/items": "tags/item", "tags/blocks": "tags/block", "tags/entity_types": "tags/entity_type",
+    "tags/fluids": "tags/fluid", "tags/game_events": "tags/game_event", "tags/functions": "tags/function",
+}
+DATA_FILE = re.compile(r"data/([^/]+)/(.+)")
+
+
+def tag_entries(raw):
+    """The entries of a tag file: ids and "#tags", whether written as text or as {"id": ..., "required": ...}."""
+    try:
+        values = json.loads(raw.decode("utf-8-sig", "replace")).get("values", [])
+    except (ValueError, AttributeError):
+        return set()
+    return {v if isinstance(v, str) else str(v.get("id", "")) for v in values if isinstance(v, (str, dict))}
+
+
+def read_renamed(zf, label, old, read):
+    """Adds a jar's files under an old folder name to "old" ((label, name) -> its tag entries, or None for a file
+    that is no tag), and to "read" what the game reads: name -> the entries of every copy of a tag, or an empty
+    set for another file. Jars nested inside it count as its own."""
+    for name in zf.namelist():
+        if name.startswith("META-INF/jarjar/") and name.endswith(".jar"):
+            with zipfile.ZipFile(io.BytesIO(zf.read(name))) as inner:
+                read_renamed(inner, label, old, read)
+            continue
+        found = DATA_FILE.fullmatch(name)
+        if not found or name.endswith("/"):
+            continue
+        rest = found.group(2)
+        for before, now in RENAMED_FOLDERS.items():
+            tag = before.startswith("tags/") and name.endswith(".json")
+            if rest.startswith(before + "/"):
+                old[(label, name)] = tag_entries(zf.read(name)) if tag else None
+            elif rest.startswith(now + "/"):
+                read.setdefault(name, set()).update(tag_entries(zf.read(name)) if tag else ())
+
+
+def unread_data(old, read):
+    """The files under an old folder name that the game loses: {label: {name: what is lost}}. A tag is lost by the
+    entries that no copy of it under the new name has, in any mod, since tags merge; another file is lost when no
+    mod has it under the new name."""
+    lost = {}
+    for (label, name), entries in sorted(old.items()):
+        found = DATA_FILE.fullmatch(name)
+        before = next(b for b in RENAMED_FOLDERS if found.group(2).startswith(b + "/"))
+        now = f"data/{found.group(1)}/{RENAMED_FOLDERS[before]}{found.group(2)[len(before):]}"
+        if entries is None:
+            if now not in read:
+                lost.setdefault(label, {})[name] = "the game reads no file of that name"
+        elif entries - read.get(now, set()):
+            missing = sorted(entries - read.get(now, set()))
+            more = f" and {len(missing) - 3} more" if len(missing) > 3 else ""
+            lost.setdefault(label, {})[name] = f"the tag lacks {', '.join(missing[:3])}{more}"
+    return lost
+
+
+def accepted_unread(path=os.path.join(ROOT, "pack", "unread-data.toml")):
+    """pack/unread-data.toml: the lost files that were looked at. Returns a dict of mod -> its files, and what is
+    wrong with the file."""
+    try:
+        with open(path, "rb") as f:
+            groups = tomllib.load(f).get("accepted", [])
+    except (OSError, tomllib.TOMLDecodeError) as e:
+        return {}, [f"pack/unread-data.toml: {e}"]
+    accepted, problems = {}, []
+    for group in groups:
+        about, mod, files = group.get("about"), group.get("mod"), group.get("files")
+        if (not isinstance(about, str) or not about.strip() or not isinstance(mod, str) or not mod
+                or not isinstance(files, list) or not files or not all(isinstance(f, str) for f in files)):
+            problems.append(f"pack/unread-data.toml: a group needs 'about', 'mod' and one or more 'files' "
+                            f"({str(mod)[:40]})")
+        else:
+            accepted.setdefault(mod, set()).update(files)
+    return accepted, problems
+
+
+def unread_problems(lost, accepted):
+    """The lost files against the accepted list."""
+    problems = []
+    for label, files in sorted(lost.items()):
+        for name, what in sorted(files.items()):
+            if name not in accepted.get(label, ()):
+                problems.append(f"{label}: {name} is in a folder the game no longer reads ({what}). A copy under "
+                                f"the name the game reads, in the CosmioCraft mod, restores it, or "
+                                f"pack/unread-data.toml lists it")
+    for label, files in sorted(accepted.items()):
+        for name in sorted(files):
+            if name not in lost.get(label, {}):
+                problems.append(f"pack/unread-data.toml lists {name} for {label}, which is no longer lost: take it "
+                                f"out")
+    return problems
+
+
+def check_unread_data(entries):
+    """The server set's data files under old folder names against pack/unread-data.toml."""
+    old, read = {}, {}
+    with vanilla_files() as zf:
+        read_renamed(zf, "minecraft", old, read)
+    for m in entries:
+        if file_type(m) == "mod":
+            with zipfile.ZipFile(jar(m)) as zf:
+                read_renamed(zf, m["slug"], old, read)
+    lost = unread_data(old, read)
+    accepted, problems = accepted_unread()
+    problems += unread_problems(lost, accepted)
+    for p in problems:
+        print("  PROBLEM:", p)
+    print(f"data files under folder names the game no longer reads: {len(old)} files, "
+          f"{sum(len(files) for files in lost.values())} that the game loses, {len(problems)} problems")
+    return not problems
+
+
+# ---- The world's data: loot tables that structures name, ores, and the mobs of modded dimensions ----
+
+LOOT_TABLE = re.compile(r"data/([^/]+)/loot_table/(.+)\.json")
+STRUCTURE = re.compile(r"data/([^/]+)/structure/(.+)\.nbt")
+BLOCK_TAG = re.compile(r"data/([^/]+)/tags/block/(.+)\.json")
+BLOCK_STATE = re.compile(r"assets/([^/]+)/blockstates/([^/]+)\.json")
+DIMENSION = re.compile(r"data/([^/]+)/dimension/.+\.json")
+BIOME = re.compile(r"data/([^/]+)/worldgen/biome/.+\.json")
+BIOME_MODIFIER = re.compile(r"data/[^/]+/neoforge/biome_modifier/.+\.json")
+# The block tag that Veinmine's ore group works on (the CosmioCraft mod adds to it what mods leave out).
+ORES = "c:ores"
+# Blocks that are named or tagged like an ore and are none: they stay outside the tag on purpose.
+NOT_ORES = set()
+# The CosmioCraft mod's biome modifier that keeps a dimension to the mobs of its own mods.
+OWN_SPAWNS = "cosmiocraft:own_spawns"
+# A text value in NBT: its tag (8), the length of its name and the name, then the length of the text and the text.
+# These are the names under which a chest, a chest minecart and a vault keep their loot table, and a trial spawner
+# the table of what it drops on players while it is ominous.
+NAMED_TABLE = re.compile(rb"\x08\x00(?:\x09LootTable|\x0aloot_table|\x1aitems_to_drop_when_ominous)(..)", re.S)
+# A trial spawner's rewards: a list (9) of compounds (10), its length, and in each compound the table as "data".
+EJECTED = re.compile(rb"\x09\x00\x14loot_tables_to_eject\x0a(....)", re.S)
+EJECTED_TABLE = re.compile(rb"\x08\x00\x04data(..)", re.S)
+# How far past one reward the next is looked for: a reward is its table's name and a weight.
+EJECTED_REACH = 400
+
+
+def nbt_text(piece, found):
+    """The text value whose length the match's group holds and which follows the match, and where it ends."""
+    end = found.end() + struct.unpack(">H", found.group(1))[0]
+    return piece[found.end():end].decode("utf-8", "replace"), end
+
+
+def named_loot_tables(piece):
+    """The loot tables a structure piece (unpacked NBT) names, wherever they sit in it. The bytes are searched, not
+    read as a tree: the server set's pieces with loot are a gigabyte unpacked."""
+    for found in NAMED_TABLE.finditer(piece):
+        table = nbt_text(piece, found)[0]
+        if table:
+            yield table if ":" in table else "minecraft:" + table
+    for rewards in EJECTED.finditer(piece):
+        at = rewards.end()
+        for _ in range(struct.unpack(">i", rewards.group(1))[0]):
+            found = EJECTED_TABLE.search(piece, at, at + EJECTED_REACH)
+            if not found:
+                break
+            table, at = nbt_text(piece, found)
+            if table:
+                yield table if ":" in table else "minecraft:" + table
+
+
+def new_world():
+    """What read_world gathers. tables: id -> the load conditions of each copy. named: table -> the (label, piece)
+    pairs that name it. tags: block tag -> its entries. blocks: block -> the label of its jar. dimensions:
+    namespace -> label. biomes: namespaces. own: the (file, biomes_of, mobs_of) of each OWN_SPAWNS modifier."""
+    return {"tables": {}, "named": {}, "tags": {}, "blocks": {}, "dimensions": {}, "biomes": set(), "own": []}
+
+
+def read_world(zf, label, world, mod_ids):
+    """Adds what a jar says about the world, with the jars nested inside it."""
+    for name in zf.namelist():
+        if name.startswith("META-INF/jarjar/") and name.endswith(".jar"):
+            with zipfile.ZipFile(io.BytesIO(zf.read(name))) as inner:
+                read_world(inner, label, world, mod_ids)
+            continue
+        if name == "META-INF/neoforge.mods.toml":
+            mod_ids.update(mod_ids_of(zf.read(name).decode("utf-8", "replace")))
+            continue
+        found = BLOCK_STATE.fullmatch(name)
+        if found:
+            world["blocks"].setdefault(f"{found.group(1)}:{found.group(2)}", label)
+            continue
+        if not name.startswith("data/"):
+            continue
+        found = LOOT_TABLE.fullmatch(name)
+        if found:
+            raw, conditions = zf.read(name), []
+            if b"neoforge:conditions" in raw:
+                try:
+                    conditions = json.loads(raw.decode("utf-8-sig", "replace")).get("neoforge:conditions") or []
+                except (ValueError, AttributeError):
+                    pass
+            world["tables"].setdefault(f"{found.group(1)}:{found.group(2)}", []).append(conditions)
+            continue
+        found = STRUCTURE.fullmatch(name)
+        if found:
+            raw = zf.read(name)
+            try:
+                raw = gzip.decompress(raw)
+            except OSError:
+                pass
+            for table in named_loot_tables(raw):
+                world["named"].setdefault(table, set()).add((label, f"{found.group(1)}:{found.group(2)}"))
+            continue
+        found = BLOCK_TAG.fullmatch(name)
+        if found:
+            try:
+                tag = json.loads(zf.read(name).decode("utf-8-sig", "replace"))
+            except ValueError:
+                continue
+            entries = world["tags"].setdefault(f"{found.group(1)}:{found.group(2)}", [])
+            if tag.get("replace") is True:
+                entries.clear()
+            entries += [v.get("id", "") if isinstance(v, dict) else v for v in tag.get("values", [])]
+            continue
+        found = DIMENSION.fullmatch(name)
+        if found:
+            world["dimensions"].setdefault(found.group(1), label)
+            continue
+        found = BIOME.fullmatch(name)
+        if found:
+            world["biomes"].add(found.group(1))
+            continue
+        if BIOME_MODIFIER.fullmatch(name):
+            raw = zf.read(name)
+            if OWN_SPAWNS.encode() in raw:
+                try:
+                    modifier = json.loads(raw.decode("utf-8-sig", "replace"))
+                except ValueError:
+                    continue
+                if modifier.get("type") == OWN_SPAWNS:
+                    world["own"].append((name, modifier.get("biomes_of") or [], modifier.get("mobs_of") or []))
+
+
+def accepted_missing_loot(path=os.path.join(ROOT, "pack", "missing-loot.toml")):
+    """pack/missing-loot.toml: the missing loot tables that were looked at. Returns a dict of mod -> its tables,
+    and what is wrong with the file."""
+    try:
+        with open(path, "rb") as f:
+            groups = tomllib.load(f).get("accepted", [])
+    except (OSError, tomllib.TOMLDecodeError) as e:
+        return {}, [f"pack/missing-loot.toml: {e}"]
+    accepted, problems = {}, []
+    for group in groups:
+        about, mod, tables = group.get("about"), group.get("mod"), group.get("tables")
+        if (not isinstance(about, str) or not about.strip() or not isinstance(mod, str) or not mod
+                or not isinstance(tables, list) or not tables or not all(isinstance(t, str) for t in tables)):
+            problems.append(f"pack/missing-loot.toml: a group needs 'about', 'mod' and one or more 'tables' "
+                            f"({str(mod)[:40]})")
+        else:
+            accepted.setdefault(mod, set()).update(tables)
+    return accepted, problems
+
+
+def loot_problems(world, mod_ids, accepted):
+    """The loot tables that structure pieces name and no mod has, against the accepted list. A table is there when
+    one of its copies loads: a condition the mod ids don't decide counts as met."""
+    have = {table for table, copies in world["tables"].items()
+            if any(all(condition_holds(c, mod_ids) is not False for c in conditions) for conditions in copies)}
+    problems, missing = [], {}
+    for table, pieces in world["named"].items():
+        if table not in have:
+            for label, piece in pieces:
+                missing.setdefault((label, table), []).append(piece)
+    for (label, table), pieces in sorted(missing.items()):
+        if table not in accepted.get(label, ()):
+            more = f" and {len(pieces) - 1} more" if len(pieces) > 1 else ""
+            problems.append(f"{label}: the structure piece {sorted(pieces)[0]}{more} names the loot table {table}, "
+                            f"which no mod has: what rolls it gets nothing. A stand-in in the CosmioCraft mod fills it, or "
+                            f"pack/missing-loot.toml lists it")
+    for label, tables in sorted(accepted.items()):
+        for table in sorted(tables):
+            if (label, table) not in missing:
+                problems.append(f"pack/missing-loot.toml lists {table} for {label}, which is no longer missing: "
+                                f"take it out")
+    return problems, len(missing)
+
+
+def tag_blocks(tags, tag, seen=()):
+    """The blocks of a block tag, through the tags it names."""
+    found = set()
+    for entry in tags.get(tag, ()):
+        if entry.startswith("#"):
+            if entry[1:] not in seen:
+                found |= tag_blocks(tags, entry[1:], seen + (tag,))
+        elif entry:
+            found.add(entry)
+    return found
+
+
+def ore_problems(world):
+    """The set's blocks that are named as an ore (..._ore, ore_...) or sit in a tag named for ores, and are outside
+    the tag that Veinmine reads. Only blocks a jar of the set has: tags also name blocks of mods the pack lacks."""
+    ores = tag_blocks(world["tags"], ORES)
+    like = {b for b in world["blocks"] if re.search(r"(^|_)ore($|_)", b.split(":", 1)[1])}
+    for tag in world["tags"]:
+        if re.search(r"(^|/)ores(/|$)|_ores$", tag.split(":", 1)[1]):
+            like |= tag_blocks(world["tags"], tag) & set(world["blocks"])
+    outside = sorted(like - ores - NOT_ORES)
+    return [f"{world['blocks'][block]}: {block} is named or tagged as an ore and is outside the block tag {ORES}, "
+            f"so Veinmine takes it one block at a time. The CosmioCraft mod's data/c/tags/block/ores.json adds it, "
+            f"or NOT_ORES in tools/check-mods.py lists it" for block in outside], len(ores & set(world["blocks"]))
+
+
+def dimension_problems(world, mod_ids):
+    """Every dimension a mod adds is kept to its own mobs by one of the CosmioCraft mod's OWN_SPAWNS modifiers, and
+    each of those names biomes and mobs that the set has."""
+    problems = []
+    covered = {namespace for _, biomes_of, _ in world["own"] for namespace in biomes_of}
+    for namespace, label in sorted(world["dimensions"].items()):
+        if namespace != "minecraft" and namespace not in covered:
+            problems.append(f"{label} adds a dimension under {namespace}, and no {OWN_SPAWNS} biome modifier of the "
+                            f"CosmioCraft mod names it in biomes_of: other mods' mobs spawn there")
+    for name, biomes_of, mobs_of in world["own"]:
+        for namespace in biomes_of:
+            if namespace not in world["biomes"]:
+                problems.append(f"{name}: biomes_of names {namespace}, and the set has no biome of it")
+        for namespace in mobs_of:
+            if namespace not in mod_ids:
+                problems.append(f"{name}: mobs_of names {namespace}, and the set has no mod of that id")
+    return problems
+
+
+def universal_jar(manifest):
+    """NeoForge's own data (the tags mods share), from the library list in its installer, which has its checksum."""
+    with zipfile.ZipFile(installer(manifest)) as zf:
+        libraries = json.loads(zf.read("install_profile.json"))["libraries"]
+    for library in libraries:
+        if library["name"].endswith(":universal"):
+            artifact = library["downloads"]["artifact"]
+            return fetch(artifact["url"], os.path.join(CACHE, os.path.basename(artifact["path"])), "sha1",
+                         artifact["sha1"], "NeoForge's data")
+    sys.exit("NeoForge's installer lists no universal jar")
+
+
+def check_world(entries, manifest):
+    """The server set's world data: loot tables against pack/missing-loot.toml, ores, and modded dimensions."""
+    world, mod_ids = new_world(), set(BUILTIN)
+    with vanilla_files() as zf:
+        read_world(zf, "minecraft", world, mod_ids)
+    with zipfile.ZipFile(universal_jar(manifest)) as zf:
+        read_world(zf, "neoforge", world, mod_ids)
+    for m in entries:
+        if file_type(m) == "mod":
+            with zipfile.ZipFile(jar(m)) as zf:
+                read_world(zf, m["slug"], world, mod_ids)
+    accepted, problems = accepted_missing_loot()
+    loot, missing = loot_problems(world, mod_ids, accepted)
+    problems += loot
+    ores, in_tag = ore_problems(world)
+    dimensions = dimension_problems(world, mod_ids)
+    for p in problems + ores + dimensions:
+        print("  PROBLEM:", p)
+    print(f"loot tables that structure pieces name: {len(world['named'])} tables, {missing} that no mod has, "
+          f"{len(problems)} problems")
+    print(f"ores: {in_tag} blocks of the set in {ORES}, {len(ores)} outside")
+    print(f"dimensions that mods add: {len(world['dimensions']) - ('minecraft' in world['dimensions'])} namespaces, "
+          f"{len(world['own'])} files of the CosmioCraft mod that keep one to its own mobs, {len(dimensions)} problems")
+    return not problems and not ores and not dimensions
+
+
 def vkey(v):
     """Sort key close to Maven's: 1.0 == 1, and 1.2-beta < 1.2 (pre-release qualifiers sort before the release)."""
     rel, _, qual = v.split("+")[0].lower().partition("-")
@@ -726,10 +1163,14 @@ def check(label, entries, side, java, runs):
 
 def main():
     which = sys.argv[1] if len(sys.argv) > 1 else "all"
-    if which not in ("all", "server", "client") or len(sys.argv) > 2:
-        sys.exit("usage: tools/check-mods.py [all|server|client]")
+    rest = sys.argv[2:]
+    if which not in ("all", "server", "client", "old") or rest not in ([], ["--delete"]) or (rest and which != "old"):
+        sys.exit("usage: tools/check-mods.py [all|server|client|old [--delete]]")
     with open(os.path.join(ROOT, "pack", "mods.json"), encoding="utf-8") as f:
         manifest = json.load(f)
+    if which == "old":
+        list_old_files(manifest, delete=bool(rest))
+        return
     mods = manifest["mods"]
     installer(manifest)
     print(f"NeoForge {manifest['loader']['version']} installer: SHA-256 matches")
@@ -740,6 +1181,8 @@ def main():
         ok &= check("server set", server, "SERVER", server_java, "the server runs")
         ok &= check_recipes(server)
         ok &= check_data_files(server)
+        ok &= check_unread_data(server)
+        ok &= check_world(server, manifest)
     if which in ("all", "client"):
         by_slug = {m["slug"]: m for m in mods}
         ok &= check("players' set (every optional extra included)",

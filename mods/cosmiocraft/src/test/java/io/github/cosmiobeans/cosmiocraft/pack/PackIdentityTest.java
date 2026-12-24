@@ -13,6 +13,10 @@ import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+/**
+ * What an install says it is: the release data it reads, the fingerprint of matching, changed and missing files, and
+ * the version it gives without release data or without a version in it.
+ */
 class PackIdentityTest {
     private static final String SHA_A = "a".repeat(128);
     private static final String SHA_B = "b".repeat(128);

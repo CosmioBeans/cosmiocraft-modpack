@@ -473,6 +473,14 @@ describe('the pack data', () => {
             value: 'false',
           },
           { format: 'resource_pack', file: 'options.txt', pack: 'mod/a:b', value: 'on', why: 'w' },
+          {
+            format: 'ini',
+            file: 'config/jei/client/default/jei-client.ini',
+            section: 'search',
+            key: 'tooltipSearchMode',
+            value: 'DISABLED',
+            why: 'w',
+          },
           { format: 'yaml', file: 'config/x.yml', key: 'a', value: 'b' },
         ],
         server_other: [
@@ -497,6 +505,14 @@ describe('the pack data', () => {
         why: '',
       },
       { format: 'resource_pack', file: 'options.txt', pack: 'mod/a:b', value: 'on', why: 'w' },
+      {
+        format: 'ini',
+        file: 'config/jei/client/default/jei-client.ini',
+        section: 'search',
+        key: 'tooltipSearchMode',
+        value: 'DISABLED',
+        why: 'w',
+      },
     ]);
     expect(read.serverOther).toHaveLength(1);
   });
@@ -513,6 +529,15 @@ describe('the pack data', () => {
       { format: 'lines', file: 'config/a.txt', key: 'two words', separator: '=', value: 'b' },
       { format: 'lines', file: 'config/a.txt', key: 'a', separator: ' - ', value: 'b' },
       { format: 'lines', file: 'config/a.txt', key: 'a', separator: '=', value: 'b\nc=d' },
+      { format: 'ini', file: 'config/a.txt', section: 's', key: 'a', value: 'b' },
+      { format: 'ini', file: '../a.ini', section: 's', key: 'a', value: 'b' },
+      { format: 'ini', file: 'config/a.ini', section: '', key: 'a', value: 'b' },
+      { format: 'ini', file: 'config/a.ini', section: 's]\n[t', key: 'a', value: 'b' },
+      { format: 'ini', file: 'config/a.ini', section: 's', key: 'two words', value: 'b' },
+      { format: 'ini', file: 'config/a.ini', section: 's', key: 'a', value: 'b # c' },
+      { format: 'ini', file: 'config/a.ini', section: 's', key: 'a', value: 'b\nc = d' },
+      { format: 'ini', file: 'config/a.ini', section: 's', key: 'a', value: ' b' },
+      { format: 'ini', file: 'config/a.ini', section: 's', key: 'a', value: '' },
       { format: 'resource_pack', file: 'config/options.txt', pack: 'mod/a:b', value: 'on' },
       { format: 'resource_pack', file: 'options.txt', pack: 'file/Music.zip', value: 'on' },
       { format: 'resource_pack', file: 'options.txt', pack: 'two words', value: 'on' },

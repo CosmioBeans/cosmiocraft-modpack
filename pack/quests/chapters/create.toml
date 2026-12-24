@@ -374,7 +374,7 @@ text = [
   "A redstone signal makes it shock players and mobs nearby.",
 ]
 item = "createaddition:tesla_coil"
-give = "minecraft:gold_ingot*8"
+give = "createaddition:electrum_ingot*4"
 
 [[quest]]
 key = "electrum"
@@ -569,3 +569,57 @@ text = [
 ]
 item = "create_power_loader:brass_chunk_loader"
 give = "create:brass_ingot*8"
+
+[[quest]]
+key = "liquid_dye"
+title = "Liquid dye"
+needs = "mixer"
+optional = true
+text = [
+  "A dye and a quarter bucket of water, mixed in a basin, make a quarter bucket of liquid dye of that color. A heated mixer turns it back into the dye.",
+  "Poured out, liquid dye colors the items and mobs that touch it, and where it meets lava it sets into concrete of its color. This quest wants a bucket of the red.",
+]
+item = "create_dragons_plus:red_dye_bucket"
+give = "create:fluid_pipe*8"
+
+[[quest]]
+key = "bulk_coloring"
+title = "Bulk coloring"
+needs = ["fan_processing", "liquid_dye"]
+optional = true
+mods = ["create-dragons-plus"]
+text = "An encased fan blowing through liquid dye colors the items in its stream as crafting with that dye would, wool for one. Sheep and other mobs in the stream are colored too, with the armor they wear. This quest wants 16 red wool."
+item = "minecraft:red_wool*16"
+give = "minecraft:white_wool*16"
+
+[[quest]]
+key = "dragon_breath"
+title = "Dragon's breath on tap"
+needs = ["spout", "the_end:dragon"]
+optional = true
+text = [
+  "An item drain empties a bottle of dragon's breath into a quarter bucket of the fluid, and a spout bottles it again.",
+  "Flowing dragon's breath that meets lava sets into end stone.",
+]
+item = "create_dragons_plus:dragon_breath_bucket"
+give = "minecraft:glass_bottle*8"
+
+[[quest]]
+key = "bulk_ending"
+title = "Bulk ending"
+needs = ["fan_processing", "dragon_breath"]
+optional = true
+mods = ["create-dragons-plus"]
+text = "An encased fan blowing through dragon's breath or a dragon head turns cobblestone into end stone, stone bricks into end stone bricks, apples into chorus fruit and leather into phantom membranes. This quest wants 16 end stone bricks."
+item = "minecraft:end_stone_bricks*16"
+give = "minecraft:phantom_membrane*4"
+
+[[quest]]
+key = "bulk_enchanting"
+title = "Bulk enchanting"
+needs = ["fan_processing", "aether:altar"]
+optional = true
+mods = ["create-dragons-plus"]
+text = "An encased fan blowing through a golden aercloud does the work of the Aether's altar on the items in its stream, repairs included, and hatches moa eggs. This quest wants four healing stones."
+item = "aether:healing_stone*4"
+give = "aether:ambrosium_shard*8"

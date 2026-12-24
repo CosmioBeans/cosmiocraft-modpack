@@ -143,7 +143,7 @@ needs = "bronze_dungeon"
 optional = true
 text = "Found in the chests of the bronze dungeon."
 advancement = "aether:lance_loot"
-give = "minecraft:golden_apple*2"
+give = "aether:enchanted_berry*8"
 
 [[quest]]
 key = "gravitite"
@@ -296,7 +296,7 @@ text = [
   "The full set gives a high jump and a dash.",
 ]
 advancement = "deep_aether:stratus_armor"
-give = "minecraft:golden_apple*2"
+give = "aether:white_apple*4"
 
 [[quest]]
 key = "champion"

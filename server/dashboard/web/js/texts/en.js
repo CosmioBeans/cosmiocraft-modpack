@@ -305,6 +305,7 @@ export default {
       restartUnplanned: (when) => `Canceled the restart planned for ${when}`,
       restartSkipped: (when) => `Planned restart for ${when} skipped: the server was not running`,
       restartMissed: (when) => `Planned restart for ${when} missed: the dashboard was not running`,
+      restartHeldBack: (when) => `Planned restart for ${when} not done: other work on the server was in progress`,
       updateDownloaded: (version) => `Downloaded CosmioCraft ${version} for the server's next start`,
       updateInstalled: (version) => `Updated the server to CosmioCraft ${version}`,
       updateFailed: (version, message) => `Update to CosmioCraft ${version} stopped: ${message}`,

@@ -14,7 +14,7 @@ better).
 
 1. Download the CosmioCraft app from the newest **CosmioCraft app** release on the
    [releases page](https://github.com/CosmioBeans/cosmiocraft-modpack/releases): **CosmioCraft-Setup.exe** for
-   Windows, the `.dmg` for a Mac (Apple Silicon or Intel), or the AppImage for Linux. App releases 0.7.11 and 0.7.12
+   Windows, the `.dmg` for a Mac (Apple Silicon or Intel), or the AppImage for Linux. App releases 0.7.11 to 0.7.13
    have no Mac files: the newest one before them is
    [CosmioCraft app 0.7.10](https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/app-v0.7.10).
 2. Open it and press **Set up** on Home: pick the launcher, enter the server's address, choose the extras and install.
@@ -71,7 +71,7 @@ The [server guide](docs/server.md) covers each of these.
 
 | Path | Contents |
 |---|---|
-| `pack/` | The pack itself: the mod list, the key layout, the settings the pack sets in mods' config files, the crash rules the app recognizes, the server's starting `server.properties`, the quest book's source with its translations, the crafting recipes known to take the same ingredients (`recipe-clashes.toml`), the data files that mods replace (`data-overrides.toml`), the keys releases are signed with (`release-keys.json`), and the facts that programs in several languages share (`facts.conf`) |
+| `pack/` | The pack itself: the mod list, the key layout, the settings the pack sets in mods' config files, the crash rules the app recognizes, the server's starting `server.properties`, the quest book's source with its translations, the crafting recipes known to take the same ingredients (`recipe-clashes.toml`), the data files that mods replace (`data-overrides.toml`), the loot tables that structures name and no mod has (`missing-loot.toml`), the data files in folders the game no longer reads (`unread-data.toml`), the keys releases are signed with (`release-keys.json`), and the facts that programs in several languages share (`facts.conf`) |
 | `app/` | The CosmioCraft app for Windows, macOS and Linux (Electron, TypeScript and React) |
 | `server/` | The server's install, update, uninstall and dashboard scripts, and the dashboard and updater (`server/dashboard/`, Java) |
 | `mods/` | The pack's own two mods, `cosmiocraft` (both sides) and `cosmiocraft_server` (server tools) |

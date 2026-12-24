@@ -213,3 +213,12 @@ text = "Seven landmarks of the outer End: the enderkeep courtyard, the phantom c
 advancement = "mes:all_landmarks"
 loot = "cosmiocraft:chests/quest_bag_rare"
 loot_title = "Voyager's bag"
+
+[[quest]]
+key = "corrupted_pearl"
+title = "Corrupted pearl"
+needs = "enter"
+optional = true
+text = "The endermen of the End drop the corrupted pearl. Thrown, it teleports what it hits to a random place."
+item = "endermanoverhaul:corrupted_pearl"
+give = "minecraft:end_rod*4"

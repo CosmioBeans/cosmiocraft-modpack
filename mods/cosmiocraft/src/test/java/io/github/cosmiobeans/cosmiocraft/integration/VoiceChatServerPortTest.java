@@ -8,6 +8,9 @@ import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+/**
+ * Reading the port from Simple Voice Chat's server settings.
+ */
 class VoiceChatServerPortTest {
     @TempDir
     Path folder;

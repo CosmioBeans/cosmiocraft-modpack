@@ -43,6 +43,15 @@ const LINES_SETTING: OtherClientSetting = {
   why: 'ATMOSPHERICS sets the sky color itself.',
 };
 
+const INI_SETTING: OtherClientSetting = {
+  format: 'ini',
+  file: 'config/jei/client/default/jei-client.ini',
+  section: 'search',
+  key: 'tooltipSearchMode',
+  value: 'DISABLED',
+  why: 'The search reads names, not tooltips.',
+};
+
 const ROPES: OtherClientSetting = {
   format: 'resource_pack',
   file: 'options.txt',
@@ -179,6 +188,41 @@ describe('client settings', () => {
     );
     const report = await applyClientSettings(dir, [], 's2', [JSON_SETTING, LINES_SETTING]);
     expect(report).toEqual({ applied: [], kept: [JSON_SETTING, LINES_SETTING], backup: null });
+  });
+
+  it('set a key in its section of an INI file, and write the section into a new file', async () => {
+    const dir = await tempFolder();
+    const file = join(dir, 'config', 'jei', 'client', 'default', 'jei-client.ini');
+    const first = await applyClientSettings(dir, [], 's1', [INI_SETTING]);
+    expect(first.applied).toEqual([INI_SETTING]);
+    expect(await readFile(file, 'utf8')).toBe('[search]\ntooltipSearchMode = DISABLED\n');
+    expect(settingId(INI_SETTING)).toBe(
+      'config/jei/client/default/jei-client.ini|search|tooltipSearchMode',
+    );
+
+    // As the mod writes it: tabs, comments, and a key of the same name in another section.
+    const written =
+      '[search]\n\t# Valid Values: [ENABLED, REQUIRE_PREFIX, DISABLED]\n\ttooltipSearchMode = ENABLED\n\n' +
+      '[lists]\n\ttooltipSearchMode = ENABLED\n';
+    const other = await tempFolder();
+    const otherFile = join(other, 'config', 'jei', 'client', 'default', 'jei-client.ini');
+    await mkdir(join(other, 'config', 'jei', 'client', 'default'), { recursive: true });
+    await writeFile(otherFile, written);
+    expect((await applyClientSettings(other, [], 's1', [INI_SETTING])).applied).toEqual([
+      INI_SETTING,
+    ]);
+    expect(await readFile(otherFile, 'utf8')).toBe(
+      written.replace('\ttooltipSearchMode = ENABLED\n\n', '\ttooltipSearchMode = DISABLED\n\n'),
+    );
+    expect(await applyClientSettings(other, [], 's2', [INI_SETTING])).toEqual({
+      applied: [],
+      kept: [],
+      backup: null,
+    });
+
+    // The player's own choice stays.
+    await writeFile(otherFile, written.replaceAll('ENABLED\n', 'REQUIRE_PREFIX\n'));
+    expect((await applyClientSettings(other, [], 's3', [INI_SETTING])).kept).toEqual([INI_SETTING]);
   });
 
   it('leave a JSON file that is not valid JSON alone', async () => {

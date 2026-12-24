@@ -24,11 +24,68 @@ python tools/build-release.py dev        # a test release in dist/
 ```
 
 The first run of `check-mods.py` and `check-quests.py` downloads every jar (about 1 GB) into `downloads/`, which git
-ignores.
+ignores. Files of earlier versions stay there after an update: `python tools/check-mods.py old` lists the jars and
+zips that nothing reads any more, and `python tools/check-mods.py old --delete` removes them.
 
 The pack's own mods in `mods/` are a separate Gradle build (Java 21, NeoForge). On Windows,
 `.\mods\scripts\gradlew.ps1 build` and `.\mods\scripts\gradlew.ps1 runGameTestServer` build and test them;
 [mods/README.md](mods/README.md) covers the rest.
+
+## Keeping faults out
+
+A fault is fixed together with the thing that catches it the next time. There are four such things, in this order
+of choice:
+
+1. **A check**, when files can show the fault: a script in `tools/`, or a test of the app, the dashboard or the
+   pack's mods. CI runs them on every pull request, on `main`, and on the tagged commit before a release is built.
+   The head of each script says what it fails on.
+2. **An accepted list**, when the fault is known and stays: a file in `pack/` that names the case with its reason.
+   The check stays strict for everything else, and it fails again for an entry that is out of date.
+3. **A rule in this guide**, when only a habit prevents the fault.
+4. **A look** in a running game or a browser, when nothing else can tell. The looks are listed below, with when each
+   is due.
+
+A change that adds a check names it under "For contributors" in the changelog.
+
+What has gone wrong, and what catches it now:
+
+| Fault | Caught by |
+|---|---|
+| Two mods that refuse each other, a missing dependency, a file for another loader or a newer Java | `tools/check-mods.py`, from each jar's own metadata |
+| A setting of the server that players' own worlds don't get | `tools/check-mods.py`, against `pack/settings.json` |
+| Two recipes that take the same ingredients | `tools/check-mods.py`; accepted in `pack/recipe-clashes.toml` |
+| A mod that replaces a recipe, a drop or an enchantment of the game or of another mod, silently | `tools/check-mods.py`; accepted in `pack/data-overrides.toml`, and told to players in a quest |
+| An empty chest: a structure names a loot table that no mod has | `tools/check-mods.py`; accepted in `pack/missing-loot.toml` |
+| A file that a mod ships in a folder the game no longer reads: a block without its drop, a tag without its entries | `tools/check-mods.py`; accepted in `pack/unread-data.toml` |
+| An ore that Veinmine skips, and mobs of one mod in another mod's dimension | `tools/check-mods.py`, fixed in the CosmioCraft mod |
+| A quest that names something no mod has, or a mod without quests | `tools/check-quests.py`; accepted in `pack/quests/no-quests.toml` |
+| A quest for an item that nothing makes or drops | `tools/check-quests.py`; accepted in `pack/quests/item-sources.toml` |
+| A quest for an item that drops only with a certain tool, without a word about the tool | `tools/check-quests.py`; `pack/quests/tool-drops.toml` |
+| A broken quest book: a loop, a duplicate key, a bad reward, a text for a quest that is gone | `tools/build-quests.py --check` |
+| A renamed chapter or quest key, which starts players' progress on it over | no check: the rule in [docs/quests.md](docs/quests.md) |
+| A key that a mod adds or moves in an update, and two actions on one key | `tools/check-keys.py`, with the log of a test game |
+| A mod whose author has given it up | `tools/check-upkeep.py`, before a release |
+| A guide that names a file, a heading, a command or an option that is gone | `tools/check-docs.py` |
+| A generated file edited by hand or left behind | `tools/make-docs.py --check` |
+| A release file that the app, the updater and the tools read differently | the samples in `tools/release-samples/`, read by all three |
+| A dashboard text that a language file or the page lacks, an error without a text | `tools/build-dashboard.py`, before its tests |
+| A server script that Windows PowerShell 5.1 or bash 3.2 can't run | CI: the scripts parsed by Windows PowerShell and checked as ASCII, `shellcheck` |
+| A mod's data file that names an item or a table the pack lacks | the mods' unit tests, which read the pinned jars, and their GameTests |
+
+The looks, and when each is due:
+
+- **A game with the whole pack**, after mods were added or updated and before a release: it starts, a world opens,
+  and the step `keys` gives `tools/check-keys.py` its log ([mods/README.md](mods/README.md#with-the-packs-mods)).
+- **The local test server with the server's whole set** (`mods\scripts\testserver.ps1 -ServerSet`), after a change
+  to the mods' data: loot tables rolled, recipes and commands tried, the log read for errors.
+- **The dashboard's pages in a browser** on a test server folder, after a change to a page or to what it is sent
+  ([The server dashboard](#the-server-dashboard)).
+- **The app's screens**, after a change to a screen: `npm run pages` in `app/` shows them in a browser on a made-up
+  computer ([app/README.md](app/README.md)).
+- **An install, an update and a rollback** of a test release, after a change to the updater or the server scripts
+  ([Testing a build](#testing-a-build)).
+- **The wording**: `tools/check-docs.py` reads what a guide names, not what it says, and no tool reads a quest's
+  text for sense. A change to how something works is followed by a search for the texts that describe it.
 
 ## Adding or changing a mod
 
@@ -96,6 +153,35 @@ Rules:
     [`pack/data-overrides.toml`](pack/data-overrides.toml) doesn't list them for that namespace. Read what each
     copy does first: what it takes away from the game or from the other mod is fixed in the CosmioCraft mod, which
     can ship the file again, or told to players in a quest or a mod page.
+14. **A chest in a structure has its loot table:** the game fills a chest, a barrel, a pot or a vault with nothing, and
+    logs nothing, when the loot table its structure piece names doesn't exist: a misspelled or renamed table, or one of
+    a mod the pack lacks. `tools/check-mods.py` reads every structure piece of the server's set, the rewards of its
+    trial spawners and what they drop while ominous included, and fails for such a table. A piece that generates gets a
+    stand-in, a loot table of that name in the CosmioCraft mod
+    (`mods/cosmiocraft/src/main/resources/data/<namespace>/loot_table/`) that loads only with the piece's mod and rolls
+    the table that was meant; a piece that never generates goes in [`pack/missing-loot.toml`](pack/missing-loot.toml)
+    with a word about it. The check also fails for a table listed there that is no longer missing.
+15. **Every ore is in the block tag `c:ores`:** the Veinmine enchantment mines the blocks of that tag as one vein.
+    `tools/check-mods.py` fails for a block of the server's set that is named as an ore (`..._ore`) or sits in a
+    tag named for ores and is outside `c:ores`. The CosmioCraft mod's `data/c/tags/block/ores.json` adds it; a
+    block that only looks like an ore by name goes in `NOT_ORES` in the tool.
+16. **A dimension keeps to its own mobs:** a mod that adds mobs to every biome would put them in another mod's
+    dimension too. `tools/check-mods.py` fails when a mod of the server's set adds a dimension that no
+    `cosmiocraft:own_spawns` biome modifier of the CosmioCraft mod names (`data/cosmiocraft/neoforge/biome_modifier/`
+    in the mod; [mods/README.md](mods/README.md) says how the files work), and when such a file names biomes or
+    mobs of a mod the set doesn't have.
+17. **A data file sits in a folder the game reads:** before 1.21 the game read `loot_tables`, `structures`,
+    `recipes`, `advancements`, `tags/items` and their like; it reads `loot_table`, `structure`, `recipe`,
+    `advancement` and `tags/item` now. A file that a mod still ships under an old name is skipped without a line in
+    any log: a block that drops nothing, a tag without the mod's entries. `tools/check-mods.py` fails for such a
+    file of the server's set that the set has nowhere under the new name, and for a tag whose entries the tag
+    lacks. A loss that shows in play gets a copy under the right name in the CosmioCraft mod
+    (`mods/cosmiocraft/src/main/resources/data/<namespace>/`); the rest goes in
+    [`pack/unread-data.toml`](pack/unread-data.toml) with a word about it. The check also fails for a file listed
+    there that is no longer lost.
+
+Rules 14 to 17 are fixed in the CosmioCraft mod, so the check passes once the mod's new release is pinned. For rule
+17 the file stays in `pack/unread-data.toml` until then, and the check asks for it to be taken out at the pin.
 
 Then run the checks above until they pass, run `tools/make-docs.py`, and test in a real game and on a server
 ([Testing a build](#testing-a-build)) before the change goes into a release.
@@ -144,6 +230,10 @@ release read them, older ones never see them. Each has a `format`, `file`, `valu
 - `lines`: one `key` in a plain `key: value` or `key=value` file (`.txt`, `.properties`, `.cfg`, `.ini`), with the
   `separator` written when the line is added (`": "`, `"="`, `" = "`). The key's last line changes, keeping its
   indent and separator.
+- `ini` (`client_other` and `client_low` only, app 0.7.13 and later): one `key` in one `section` of an `.ini` file
+  that has sections, written as `key = value` under `[section]`; the section and the key are added when the file
+  lacks them. For a mod that reads a key only in its section, as Just Enough Items does. Earlier apps leave such an
+  entry out, and the server updaters don't know the format.
 - `resource_pack` (`client_other` only, app 0.7.8 and later): one built-in resource pack, by its id in `options.txt`
   (`"pack": "mod/culturaldelights:resourcepacks/supplementaries"`), turned `on` or `off`; `file` is `options.txt`. A
   pack turned on goes below the player's own packs (`file/...`), which are never touched, and above the rest. The
@@ -219,6 +309,14 @@ build does. Its rules:
   `--prepare` and the jar build copy them into `web/shared/` (ignored by git), so they change in the app only.
 - **Lists, tables, logs and charts sit in a panel** (`panel()` in `web/js/ui.js`): a head with the title, count and
   tools, and a body that scrolls inside the frame. Pages fit the window; only the area under the mouse scrolls.
+- **A page has a class of its own** in `src/`, a `DashboardPart` (`LogbookPage`, `PlayersPage`, `ConsolePage`,
+  `HealthPage`, `WorldPage`, `ServerPage`): what the page shows, as one answer, and what it does, each action recorded
+  with the address it came from. `Dashboard` makes what the parts work on, runs the timed tasks and keeps what the
+  parts share; `Web` turns requests into calls on them.
+- **A page is one script in `web/js/pages/`.** A page with views or several panels keeps its frame, what it loads
+  and the state its parts share in that script, and each view or panel is a module in a folder of the page's name
+  (`pages/world/`, `pages/server/`): a function that takes its panel and the shared state and returns `draw`, which
+  the page calls after every load.
 - **Every text is in `web/js/texts/en.js`.** Every build first checks the other language files against it and stops
   on a file it can't read, a text en.js lacks, or a text of another kind (a text, a function or a group). It also
   stops on a text the scripts name that en.js lacks and, with Node on PATH, on a syntax error in a script. Counts
@@ -312,7 +410,7 @@ The app has its own versions:
    pre-release for 0.x versions), where installed apps find their updates by these file names. It is never marked
    "latest": that stays the newest pack release, which the server updater looks for. The Mac files come from the
    `macos-latest` entry of the app job's list in `.github/workflows/check.yml`: without that entry a release has
-   the Windows and Linux files alone, as 0.7.11 and 0.7.12 do.
+   the Windows and Linux files alone, as 0.7.11 to 0.7.13 do.
 4. Once releases are signed, the workflow leaves the release as a draft, and
    `python tools/sign-release.py sign app-vx.y.z` signs and publishes it.
 

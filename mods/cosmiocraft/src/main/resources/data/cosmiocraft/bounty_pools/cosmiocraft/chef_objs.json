@@ -1,0 +1,88 @@
+{
+  "requires": [
+    "farmersdelight"
+  ],
+  "content": {
+    "vegetable_soup": {
+      "type": "item",
+      "content": "farmersdelight:vegetable_soup",
+      "amount": {
+        "min": 1,
+        "max": 4
+      },
+      "unitWorth": 300
+    },
+    "beef_stew": {
+      "type": "item",
+      "content": "farmersdelight:beef_stew",
+      "amount": {
+        "min": 1,
+        "max": 4
+      },
+      "unitWorth": 350
+    },
+    "fried_rice": {
+      "type": "item",
+      "content": "farmersdelight:fried_rice",
+      "amount": {
+        "min": 1,
+        "max": 4
+      },
+      "unitWorth": 300
+    },
+    "pasta_with_meatballs": {
+      "type": "item",
+      "content": "farmersdelight:pasta_with_meatballs",
+      "amount": {
+        "min": 1,
+        "max": 4
+      },
+      "unitWorth": 400
+    },
+    "egg_sandwich": {
+      "type": "item",
+      "content": "farmersdelight:egg_sandwich",
+      "amount": {
+        "min": 2,
+        "max": 6
+      },
+      "unitWorth": 250
+    },
+    "dumplings": {
+      "type": "item",
+      "content": "farmersdelight:dumplings",
+      "amount": {
+        "min": 2,
+        "max": 6
+      },
+      "unitWorth": 350
+    },
+    "ratatouille": {
+      "type": "item",
+      "content": "farmersdelight:ratatouille",
+      "amount": {
+        "min": 1,
+        "max": 4
+      },
+      "unitWorth": 350
+    },
+    "apple_pie": {
+      "type": "item",
+      "content": "farmersdelight:apple_pie",
+      "amount": {
+        "min": 1,
+        "max": 2
+      },
+      "unitWorth": 900
+    },
+    "roast_chicken": {
+      "type": "item",
+      "content": "farmersdelight:roast_chicken_block",
+      "amount": {
+        "min": 1,
+        "max": 1
+      },
+      "unitWorth": 1500
+    }
+  }
+}

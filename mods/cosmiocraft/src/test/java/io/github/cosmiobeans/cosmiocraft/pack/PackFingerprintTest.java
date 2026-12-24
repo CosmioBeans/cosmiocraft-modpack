@@ -8,6 +8,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
+/**
+ * The fingerprints a game and a server compare: their fixed format, that the order of files does not matter and their
+ * content does, and the kinds and sources of files that count.
+ */
 class PackFingerprintTest {
     private static final String A = "a".repeat(128);
     private static final String B = "B".repeat(128);

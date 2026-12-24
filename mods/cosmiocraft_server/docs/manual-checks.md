@@ -37,7 +37,8 @@ Each check names what to do and what to see. Run them on a test server, never on
    a password; after `/cosmiocraft approve <name>` (`approve <name> <address>` when the name was held from two
    addresses) the next login reaches EasyAuth's password prompt as usual.
    EasyAuth asks for the password after the join, so its kicks are not refusals: they write `join` and `leave`
-   events and do not count toward the throttle.
+   events and do not count toward the throttle. Such a join adds no address to addresses.json; a join whose player
+   gives the password adds it within a second of the login.
 10. **Proxy.** Behind a proxy (all players share one address), set `throttle = false` or list the proxy's address in
     `throttleExempt`, and check that refusals of one player never block the others.
 11. **Save-off.** Run `save-off`, wait 30 s, and check that state.json's `time` stops changing while the event file
@@ -47,7 +48,8 @@ Each check names what to do and what to see. Run them on a test server, never on
     book's own translations, or English).
 13. **Chunky with players.** Start a Chunky task (`chunky radius 500`, `chunky start`), join: the task pauses
     (`pregen-paused`). Leave: it continues (`pregen-continued`). Create `<server>/cosmiocraft/lock` and repeat:
-    nothing is paused or continued.
+    nothing is paused or continued while the file is there. Delete it: within a second the task is paused or
+    continued as the players online ask for.
 14. **Crash.** End the server process from the task manager. The next start's events have a `run-start` and no
     `run-stop` for the earlier run. A crash that writes a crash report gives `run-stop` with `clean` false and the
     report's name.

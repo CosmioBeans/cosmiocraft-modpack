@@ -33,6 +33,7 @@ final class UpdateReport {
 
     private UpdateReport() {}
 
+    /** The report of a plan, with its members in the order of the example above. */
     static Map<String, Object> of(UpdateRelease release, String from, UpdatePlan.Plan p) {
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("name", release.name);

@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#the_bumblezone:honey",
+      "required": false
+    },
+    {
+      "id": "#the_bumblezone:sugar_water",
+      "required": false
+    }
+  ]
+}

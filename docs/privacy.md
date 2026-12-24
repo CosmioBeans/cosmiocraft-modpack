@@ -56,6 +56,47 @@ Nothing has left the computer at that point. **Upload to mclo.gs** then sends ex
 answers with a link that anyone can open. Only the first 1 MiB and the last 4 MiB of the file are read, and a log
 longer than mclo.gs keeps (25,000 lines) is sent as its first 2,000 lines and its end.
 
+## What it keeps on the computer
+
+- **The app's data folder** (`%APPDATA%\CosmioCraft` on Windows, `~/Library/Application Support/CosmioCraft` on
+  macOS, `~/.config/CosmioCraft` on Linux):
+  - `settings.json`: the language, server address, launcher, and game and Minecraft folders (a file the app can't
+    read is kept beside it as `settings.json.damaged`);
+  - `window.json`: the window's size and place;
+  - `cache`: each release's pack data (for use while GitHub can't be reached), GitHub's list of releases, and the
+    NeoForge installer;
+  - `java` and `updates`: the Java the app downloaded, if any, and a downloaded app update until it is installed;
+  - `performance`: the last 12 performance checks, and on Windows the script the check runs.
+- **The log**, `cosmiocraft.log` (in `logs` in the data folder on Windows and Linux, in `~/Library/Logs/CosmioCraft`
+  on macOS), which becomes `cosmiocraft.old.log` at 1 MB. It hides sign-in tokens and account ids, but shows folder
+  paths, which can contain the computer's user name.
+- **In the game folder:**
+  - `cosmiocraft-installer.json`: which files are the pack's, the optional mods chosen, and the keys and settings the
+    pack set;
+  - `backups`: copies of files the app changed, and mods it moved aside;
+  - `servers.dat`, the game's Multiplayer list: the saved server address, at the top;
+  - `cosmiocraft/release/pack/`: the installed release's `release.json` and `mods.json`, from which the CosmioCraft
+    mod takes the pack version and the mods' fingerprint, rewritten at every install, update, repair and way back.
+    **Uninstall CosmioCraft** removes it with the pack's mods;
+  - `cosmiocraft/sessions/live.request`: present only while the Performance page is open or a check records, asking
+    the CosmioCraft mod for the running game's figures every 2 seconds;
+  - `cosmiocraft/sessions/test.request`: present for a moment as a fixed test is started, asking the mod to run it;
+  - `cosmiocraft/sessions/`: the CosmioCraft mod's file for each game session (frame times, freezes with their likely
+    cause, memory, processor use, the graphics card's name and driver, video settings, the place of each fixed test,
+    the worlds joined and how the game ended), where the game is now, and the live figures, which the app reads for
+    the Performance and Help pages.
+
+A problem report (Help), a performance check's report and a saved game session are saved on the Desktop or in
+Downloads. The problem report hides sign-in tokens, the signed-in players' names and account ids, the user's name and
+the home folder, as the log upload does. The other two leave out the names of the servers and worlds joined. The app
+sends none of these files: they leave the computer only when the player sends them.
+
+## Removing it
+
+**Uninstall CosmioCraft** (Settings, Maintenance) removes the pack from the game, keeping the worlds (see
+[Uninstalling](players.md#uninstalling)). Uninstalling the app on Windows also deletes its data folder and log. On
+macOS and Linux, **App data** (Settings, Maintenance) deletes them and closes the app.
+
 ## The game
 
 Some of the pack's mods reach the internet on their own. The pack's settings (`pack/settings.json`) turn off what can
@@ -118,44 +159,3 @@ The server dashboard and the updater (`server/`) run on the server, not on playe
   days. Its event files there keep the address of each join and refused connection for `eventDays` (60) days, and
   `state.json` the address and position of each player online. These files keep addresses whatever `log-ips` in
   `server.properties` says: that setting only hides them from the server's log.
-
-## What it keeps on the computer
-
-- **The app's data folder** (`%APPDATA%\CosmioCraft` on Windows, `~/Library/Application Support/CosmioCraft` on
-  macOS, `~/.config/CosmioCraft` on Linux):
-  - `settings.json`: the language, server address, launcher, and game and Minecraft folders (a file the app can't
-    read is kept beside it as `settings.json.damaged`);
-  - `window.json`: the window's size and place;
-  - `cache`: each release's pack data (for use while GitHub can't be reached), GitHub's list of releases, and the
-    NeoForge installer;
-  - `java` and `updates`: the Java the app downloaded, if any, and a downloaded app update until it is installed;
-  - `performance`: the last 12 performance checks, and on Windows the script the check runs.
-- **The log**, `cosmiocraft.log` (in `logs` in the data folder on Windows and Linux, in `~/Library/Logs/CosmioCraft`
-  on macOS), which becomes `cosmiocraft.old.log` at 1 MB. It hides sign-in tokens and account ids, but shows folder
-  paths, which can contain the computer's user name.
-- **In the game folder:**
-  - `cosmiocraft-installer.json`: which files are the pack's, the optional mods chosen, and the keys and settings the
-    pack set;
-  - `backups`: copies of files the app changed, and mods it moved aside;
-  - `servers.dat`, the game's Multiplayer list: the saved server address, at the top;
-  - `cosmiocraft/release/pack/`: the installed release's `release.json` and `mods.json`, from which the CosmioCraft
-    mod takes the pack version and the mods' fingerprint, rewritten at every install, update, repair and way back.
-    **Uninstall CosmioCraft** removes it with the pack's mods;
-  - `cosmiocraft/sessions/live.request`: present only while the Performance page is open or a check records, asking
-    the CosmioCraft mod for the running game's figures every 2 seconds;
-  - `cosmiocraft/sessions/test.request`: present for a moment as a fixed test is started, asking the mod to run it;
-  - `cosmiocraft/sessions/`: the CosmioCraft mod's file for each game session (frame times, freezes with their likely
-    cause, memory, processor use, the graphics card's name and driver, video settings, the place of each fixed test,
-    the worlds joined and how the game ended), where the game is now, and the live figures, which the app reads for
-    the Performance and Help pages.
-
-A problem report (Help), a performance check's report and a saved game session are saved on the Desktop or in
-Downloads. The problem report hides sign-in tokens, the signed-in players' names and account ids, the user's name and
-the home folder, as the log upload does. The other two leave out the names of the servers and worlds joined. The app
-sends none of these files: they leave the computer only when the player sends them.
-
-## Removing it
-
-**Uninstall CosmioCraft** (Settings, Maintenance) removes the pack from the game, keeping the worlds (see
-[Uninstalling](players.md#uninstalling)). Uninstalling the app on Windows also deletes its data folder and log. On
-macOS and Linux, **App data** (Settings, Maintenance) deletes them and closes the app.

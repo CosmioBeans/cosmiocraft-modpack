@@ -20,10 +20,10 @@ Everything is in `<game>/cosmiocraft/sessions/`:
 | `live.jsonl` | the mod | The live lines. Emptied when a request starts; starts again when it passes 1 MiB. |
 | `test.request` | the app | Asks for one fixed test (see [Fixed test](#fixed-test)). The mod deletes it as it takes it. Its content doesn't matter. |
 
-A session file is a few KB, up to about 15 KB with many freezes. It is written when the game starts, when the title screen first shows, when a world
-finishes loading or is left, every 60 s, and when the game closes. Every write replaces the whole file (a temporary
-file, then a move), so a reader never sees half a file. At each start the mod keeps the 29 newest session files, so
-there are at most 30 with the new one.
+A session file is a few KB, up to about 15 KB with many freezes. It is written when the game starts, when the title
+screen first shows, when a world finishes loading or is left, every 60 s, and when the game closes. Every write replaces
+the whole file (a temporary file, then a move), so a reader never sees half a file. At each start the mod keeps the 29
+newest session files, so there are at most 30 with the new one.
 
 ## Session file, format 1
 
@@ -110,13 +110,13 @@ there are at most 30 with the new one.
 - `frames.buckets`: every bucket that counted frames, as `[upper edge in ms, frames]`. Buckets are 0.5 ms wide up to
   50 ms, 2 ms up to 150 ms, 10 ms up to 500 ms and 100 ms up to 2000 ms; `null` is the bucket of longer frames. A
   percentile is the upper edge of its bucket, never more than `ms_longest`.
-- `freezes`: see [Freezes](#freezes). `count`, `seconds` and `causes` cover all of the session's; `longest` lists at most 20, in
-  the order they happened, and the five longest of those have the render thread's `stack`.
+- `freezes`: see [Freezes](#freezes). `count`, `seconds` and `causes` cover all of the session's; `longest` lists at
+  most 20, in the order they happened, and the five longest of those have the render thread's `stack`.
 - `tests`: the session's finished fixed tests. Their frames count in no other figure of the file.
-- `memory` and `cpu`: one sample every 2 s from game start. `gc_ms_worst_2s` is the most garbage collection time in
-  one 2-s interval. `gc_full_count` counts the collections of the whole heap since the game started, which stop the
-  game for longest; they mean that the heap is nearly full. `process_percent_average` is the game's share of all processors; `render_thread_percent_average`
-  is the render thread's use of one processor (100 means it is never idle).
+- `memory` and `cpu`: one sample every 2 s from game start. `gc_ms_worst_2s` is the most garbage collection time in one
+  2-s interval. `gc_full_count` counts the collections of the whole heap since the game started, which stop the game for
+  longest; they mean that the heap is nearly full. `process_percent_average` is the game's share of all processors;
+  `render_thread_percent_average` is the render thread's use of one processor (100 means it is never idle).
 - `worlds`: one entry per world joined. `kind` is `"server"` or `"singleplayer"`; `name` is the server's name in the
   server list; `app_server` is true when that name is `CosmioCraft`, the entry the app adds. `server_pack` is the pack
   version the server's CosmioCraft mod reported. `join_ms` runs from the connect (or world loading) screen to the
@@ -163,10 +163,11 @@ has lasted 150 ms.
 
 The same minute on every computer, so two results from the same place can be compared. The app writes `test.request`
 while live lines run; the mod takes it with the next line. The test waits up to 120 s until a world shows, the window
-has the focus and no screen is open. Then the view turns around the player once every 20 s at the height of the
-horizon for 60 s, without a frame rate limit and without vertical sync; the first 5 s aren't counted. It stops when
-the player moves, attacks or uses something, is hurt, opens a screen, leaves the world or switches to another window,
-and when the live lines end, also while it still waits. Both settings go back to the player's own in every case. A request from before the live lines started is dropped.
+has the focus and no screen is open. Then the view turns around the player once every 20 s at the height of the horizon
+for 60 s, without a frame rate limit and without vertical sync; the first 5 s aren't counted. It stops when the player
+moves, attacks or uses something, is hurt, opens a screen, leaves the world or switches to another window, and when the
+live lines end, also while it still waits. Both settings go back to the player's own in every case. A request from
+before the live lines started is dropped.
 
 ## Breadcrumb, format 1
 
@@ -177,9 +178,8 @@ and when the live lines end, also while it still waits. Both settings go back to
 
 `phase` is `"loading"`, `"title screen"` (any menu outside a world), `"joining"`, `"in world"` or `"clean exit"`.
 `where` is the server's name in the server list or `"singleplayer"` in a world, and while joining once the game
-knows it, else `null`. A
-breadcrumb that isn't `"clean exit"` while process `pid` no longer runs belongs to a game that crashed or was
-killed; the next run copies it into its session file as `previous`.
+knows it, else `null`. A breadcrumb that isn't `"clean exit"` while process `pid` no longer runs belongs to a game
+that crashed or was killed; the next run copies it into its session file as `previous`.
 
 ## Live lines, format 1
 
@@ -208,8 +208,8 @@ moment: `"not focused"`, `"screen open"` or `"no world"`. `gc_count` and `gc_ms`
   `{"state":"waiting" | "running" | "done" | "stopped","seconds":<seconds run>,"result":<as in tests, or null>}`. The
   last test's state stays in the lines until the next one is taken.
 
-The first line comes 2 to 4 s after `live.request` appears. The app deletes `live.request` when it
-no longer wants lines; the mod stops at the next 2-s mark.
+The first line comes 2 to 4 s after `live.request` appears. The app deletes `live.request` when it no longer wants
+lines; the mod stops at the next 2-s mark.
 
 ## Versions of these formats
 

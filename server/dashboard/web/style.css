@@ -2032,9 +2032,10 @@ details[open] summary {
 }
 
 /* A new world: its name and seed, then the rules, then what happens and the button. */
+/* The rules keep the width of one of their columns: the fields give way first. */
 .new-world {
   display: grid;
-  grid-template-columns: minmax(16rem, 28rem) minmax(0, 1fr);
+  grid-template-columns: minmax(16rem, 28rem) minmax(15rem, 1fr);
   gap: 24px 48px;
 }
 
@@ -2125,10 +2126,16 @@ details[open] summary {
 /* Number rules have long names: each takes a line of its own, under the others. */
 .rule-number {
   display: flex;
+  flex-wrap: wrap;
   margin-top: 6px;
   align-items: center;
-  gap: 10px;
+  gap: 2px 10px;
   min-height: 36px;
+}
+
+/* A name that doesn't fit beside its field goes under it, whole. */
+.rule-number span {
+  white-space: nowrap;
 }
 
 .strong-value {
@@ -2327,8 +2334,9 @@ details[open] summary {
   white-space: normal;
 }
 
-.changes .table th:first-child,
-.changes .table td:first-child {
+/* The panel's name is in the selector so that the phone's indent for a table's first column gives way to this. */
+.panel .changes .table th:first-child,
+.panel .changes .table td:first-child {
   padding-left: 0;
   white-space: nowrap;
 }
@@ -2337,6 +2345,64 @@ details[open] summary {
 .changes .table th:nth-child(2),
 .changes .table td:nth-child(2) {
   width: 100%;
+}
+
+/*
+ * Beside the server list in a narrow window, and on a phone, three columns leave a file's name a few letters to a
+ * line. There the name takes a line of its own, under the kind of change and the size.
+ */
+@media (max-width: 620px), (min-width: 981px) and (max-width: 1199px) {
+  .changes .table,
+  .changes .table tbody {
+    display: block;
+  }
+
+  /* The heading stays in view as a whole: a cell can't stick past its own row. */
+  .changes .table thead {
+    display: block;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+  }
+
+  .changes .table tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .changes .table th {
+    position: static;
+  }
+
+  /* The file's heading has no line of its own to stand over: it is read out, not drawn. */
+  .changes .table th:nth-child(2) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    padding: 0;
+    border: 0;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .changes .table td:nth-child(1),
+  .changes .table td:nth-child(3) {
+    grid-row: 1;
+    padding-bottom: 0;
+  }
+
+  .changes .table td:nth-child(3) {
+    grid-column: 2;
+  }
+
+  .changes .table td:nth-child(2) {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    width: auto;
+    padding-top: 2px;
+    border-top: 0;
+  }
 }
 
 .warn-text {

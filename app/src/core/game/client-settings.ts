@@ -1,5 +1,5 @@
 // The pack's settings in mods' config files in a player's game folder: TOML files (the "client" list of
-// pack/settings.json), and JSON and plain "key: value" files (its "client_other" list). A value the player changed
+// pack/settings.json), and JSON, plain "key: value" and INI files (its "client_other" list). A value the player changed
 // is kept: only a value that is missing, or still what the pack set last time, is changed. A file that isn't valid
 // JSON is left alone. "client_other" also turns built-in resource packs on or off, one by one, in options.txt's list;
 // the player's own packs stay as they are. Its "client_low" list is for the Low graphics level alone: Medium and High
@@ -35,7 +35,7 @@ export interface ClientSetting {
   why: string;
 }
 
-/** A setting in a JSON or plain file (the "client_other" list of pack/settings.json). */
+/** A setting in a JSON, plain or INI file (the "client_other" list of pack/settings.json). */
 export type OtherClientSetting = PackOtherSetting;
 
 /** A setting of the Low graphics level (the "client_low" list of pack/settings.json). */
@@ -52,11 +52,12 @@ export interface SettingsReport {
 }
 
 /**
- * How a setting is named in the record: "file|section|key" for TOML, "file|name.name" (the JSON path), "file|key"
- * for plain files and "options.txt|resourcePacks|id" for a resource pack. The file's ending keeps them apart.
+ * How a setting is named in the record: "file|section|key" for TOML and INI, "file|name.name" (the JSON path),
+ * "file|key" for plain files and "options.txt|resourcePacks|id" for a resource pack. The file's ending keeps them
+ * apart.
  */
 export function settingId(setting: ClientSetting | OtherClientSetting): string {
-  if (!('format' in setting)) return `${setting.file}|${setting.section}|${setting.key}`;
+  if (inSection(setting)) return `${setting.file}|${setting.section}|${setting.key}`;
   if (setting.format === 'resource_pack')
     return `${setting.file}|${RESOURCE_PACKS}|${setting.pack}`;
   return setting.format === 'json'
@@ -113,12 +114,22 @@ function same(a: string, b: string): boolean {
   return a.toLowerCase() === b.toLowerCase();
 }
 
+/**
+ * A setting written as "key = value" under a [section]: a TOML one, and an INI one, which the same line-by-line
+ * reader finds and sets (an INI file's sections and keys look the same, and its values have no quotes to keep).
+ */
+function inSection(
+  setting: ClientSetting | OtherClientSetting,
+): setting is ClientSetting | Extract<OtherClientSetting, { format: 'ini' }> {
+  return !('format' in setting) || setting.format === 'ini';
+}
+
 /** The value as the file has it: null when it isn't there, undefined when the file isn't valid JSON. */
 function valueNow(
   file: LinesFile,
   setting: ClientSetting | OtherClientSetting,
 ): string | null | undefined {
-  if (!('format' in setting)) return getTomlValue(file.lines, setting.section, setting.key);
+  if (inSection(setting)) return getTomlValue(file.lines, setting.section, setting.key);
   if (setting.format === 'lines') return getLineValue(file.lines, setting.key);
   if (setting.format === 'resource_pack') {
     const list = resourcePacks(file);
@@ -137,7 +148,7 @@ function setValue(
   setting: ClientSetting | OtherClientSetting,
   value: string,
 ): void {
-  if (!('format' in setting)) setTomlValue(file.lines, setting.section, setting.key, value);
+  if (inSection(setting)) setTomlValue(file.lines, setting.section, setting.key, value);
   else if (setting.format === 'lines')
     setLineValue(file.lines, setting.key, setting.separator, value);
   else if (setting.format === 'resource_pack') setResourcePack(file, setting.pack, value === 'on');

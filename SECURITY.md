@@ -4,7 +4,7 @@
 
 Vulnerabilities are reported privately, through GitHub's private vulnerability reporting: the repository's
 **Security** tab, then **Report a vulnerability**
-([direct link](https://github.com/CosmioBeans/cosmiocraft-modpack/security/advisories/new)). Not as a public issue.
+([direct link](https://github.com/CosmioBeans/cosmiocraft-modpack/security/advisories/new)), never as a public issue.
 
 A report names:
 

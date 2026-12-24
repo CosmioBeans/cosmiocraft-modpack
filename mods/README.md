@@ -70,20 +70,37 @@ the server, since a refused player's game has none of its files.
   of the six dimensions that mods add, in `data/cosmiocraft/neoforge/biome_modifier`;
 - the same files hold wild monsters back at a portal (`OwnDimensions`): a monster of a mod outside a file's list does
   not travel to a dimension of the mods the file names, unless it never despawns (a name tag);
-- stand-ins for 26 loot tables that other mods' structures name and no mod has, which leaves their chests empty
-  (`data/<the named namespace>/loot_table`): each rolls the table that was meant and loads only with its mod. A unit
-  test fails once a mod ships such a table itself, or a stand-in points at a table that is gone;
+- stand-ins for 28 loot tables that other mods' structures name and no mod has (`data/<the named
+  namespace>/loot_table`): 26 that left chests, barrels and pots empty, and two for what seven of Dungeons and
+  Taverns' trial spawners drop on players while ominous. Each rolls the table that was meant and loads only with its
+  mod. A unit test fails once a mod ships such a table itself, or a stand-in points at a table that is gone;
+- four data files that other mods ship in a folder the game no longer reads (`loot_tables`, `tags/fluids`), under
+  the name it reads: the drop of Enderman Overhaul's tiny skull (`data/endermanoverhaul/loot_table/blocks`, which
+  loads only with its mod and is held to the same unit test), lava as the booster of My Nether's Delight's Leteos
+  compost (`data/mynethersdelight/tags/fluid`), and the Bumblezone's honey and sugar water in Create's tags of
+  bottomless fluids and of fluids that wash (`data/create/tags/fluid`). The pack's `pack/unread-data.toml` lists
+  the files of that kind that are left as they are;
 - joins that don't hold the server: advancements that only unlock recipes are not loaded while Quark unlocks every
   recipe at login, and their entries are taken out of a player's file before the game reads it
   (`RecipeAdvancements`). With the pack's mods a player's file held more than 8,000 of them, and the game reads that
   file on the server thread in a step whose time grows with the square of the number of entries;
-- data for the pack's mods: advancements (among them a hidden one for Emotecraft emotes, through the trigger
-  `cosmiocraft:emote_played`, and two parents that Dungeons and Taverns and When Dungeons Arise name but don't have),
-  Northstar rocket fuel, Bountiful decrees, items hidden from recipe viewers, bastion loot, sources for More Armor
-  Trims' Witness and Myth templates (woodland mansion chests and trail ruins), and the mob tags `cosmiocraft:creepers`
-  and `cosmiocraft:endermen` that the quest book's hunts count, with every creeper and enderman of the pack's mods.
-  Each data file loads only when the mods it names are present (`neoforge:conditions`; Bountiful's own `requires`),
-  and tag entries are optional (`"required": false`).
+- data for the pack's mods. Each file loads only when the mods it names are present (`neoforge:conditions`;
+  Bountiful's own `requires`), and tag entries are optional (`"required": false`):
+  - advancements, among them a hidden one for Emotecraft emotes, through the trigger `cosmiocraft:emote_played`, and
+    two parents that Dungeons and Taverns and When Dungeons Arise name but don't have;
+  - Northstar rocket fuel, and items hidden from recipe viewers;
+  - Bountiful decrees: three expeditions, cooking and carpentry, the last two with Bountiful's own chef and carpenter
+    pools, which no decree of its own uses;
+  - bastion loot, and sources for More Armor Trims' Witness and Myth templates (woodland mansion chests and trail
+    ruins);
+  - the Endersoul Hand as the mutant enderman's drop: Mutant Monsters ships an empty loot table for it, so nothing
+    gave the item;
+  - one stack of the pack's mods' items in the large supply bag and the treasure bag. The four quest loot bags
+    themselves, `cosmiocraft:chests/quest_bag_*`, name only the game's items and load everywhere;
+  - one stack of sixteen mods' items in some of the world's chests: nine tables in `loot_table/chests/world`, which
+    the `world_*` loot modifiers add to chests of a fitting kind, 15 to 50 in a hundred;
+  - the mob tags `cosmiocraft:creepers` and `cosmiocraft:endermen` that the quest book's hunts count, with every
+    creeper and enderman of the pack's mods.
 
 ## Layout
 
@@ -231,14 +248,17 @@ Installing it accepts the Minecraft EULA for that server ([aka.ms/MinecraftEULA]
 .\scripts\testserver.ps1          # builds, installs both jars, starts, waits for "Done", stops
 .\scripts\testserver.ps1 -Extras chunky,ftb-quests -Commands 'neoforge tps','chunky radius 64'
 .\scripts\testserver.ps1 -SkipBuild -Mods cosmiocraft_server -FreshWorld -HoldSeconds 120
+.\scripts\testserver.ps1 -ServerSet -Java 'C:\Program Files\Java\jdk-25\bin\java.exe' -TimeoutSeconds 1500
 ```
 
 Each run of `testserver.ps1`:
 
 1. empties the server's `mods` folder and copies in the built jars and any `-Extras`: mods from the pack's
    `downloads` folder by their `pack/mods.json` slug, checked against its SHA-512, with the mods they require (the
-   pack is the repository around this folder, or `-Pack`);
-2. runs each `-Commands` entry through RCON, prints the answers and waits `-HoldSeconds`;
+   pack is the repository around this folder, or `-Pack`). `-ServerSet` adds every mod a CosmioCraft server runs,
+   153 beside the pack's own two; it needs the server's Java (25 or newer) through `-Java`;
+2. runs each `-Commands` entry through RCON, prints the answers and waits `-HoldSeconds`. An entry such as
+   `wait 15` pauses that many seconds before the next command;
 3. stops the server and copies `console.log`, `latest.log`, `debug.log`, `rcon.log` and any new crash report into
    `cosmiocraft-mods-tools\testserver-runs\<date-time>`.
 
@@ -293,6 +313,8 @@ player set from `pack/mods.json` with the chosen extras, the key layout in `opti
 - `--without slug,slug` leaves mods out, to find which one causes something.
 - `--steps` copies a DevSteps file in; without it, any earlier one is removed.
 - `--low` adds the mod settings of the Low graphics level.
+- A new folder's `options.txt` gets `onboardAccessibility:false`, so the game's first start goes to the title
+  screen and not to its accessibility screen, where a steps file would wait.
 - The jars come from the pack's `downloads` folder (filled by its `tools/check-mods.py`); the pack is `--pack`,
   `COSMIOCRAFT_PACK` or the repository around this folder. A development game loads every mod's GameTest classes,
   so the copied jars leave out those written for mods the pack lacks.
@@ -300,9 +322,8 @@ player set from `pack/mods.json` with the chosen extras, the key layout in `opti
 `-Pbinary_minecraft=true` runs the original game classes instead of recompiled ones, since mixins of other mods
 that target lambdas (Accessories, for one) find them only there. The game gets the CosmioCraft app's garbage
 collector flags (the Minecraft Launcher's G1 flags), or generational ZGC with `-Ppack_gc=zgc`; `-Ppack_jvm="-Xmx4G"`
-adds JVM arguments, here the memory an 8 GB computer gives it. It also gets
-`-Dowo.debug=false`: oωo's debug mode, on in a development game, opens a handshake channel that a real server lacks,
-so the server would refuse the game.
+adds JVM arguments, here the memory an 8 GB computer gives it. It also gets `-Dowo.debug=false`: oωo's debug mode,
+on in a development game, opens a handshake channel that a real server lacks, so the server would refuse the game.
 
 ## Releasing
 

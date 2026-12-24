@@ -1,0 +1,27 @@
+# Loot tables that a structure piece of the server's set names and no mod has. The game fills such a chest with
+# nothing and logs nothing. tools/check-mods.py fails for a missing table that isn't listed here, so a mod update
+# that renames a table is caught when the mod is pinned, and for a table here that is no longer missing.
+# A piece that generates gets a stand-in instead: a loot table of that name in the CosmioCraft mod
+# (mods/cosmiocraft/src/main/resources/data/<namespace>/loot_table/), which loads only with the piece's mod.
+
+[[accepted]]
+mod = "dungeons-and-taverns"
+tables = [
+    "nova_structures:chests/ruin_loot_1",
+    "nova_structures:chests/ruin_loot_2",
+    "nova_structures:chests/ruin_loot_3",
+    "nova_structures:chests/ruin_loot_4",
+    "nova_structures:chests/ruin_loot_5",
+    "nova_structures:chests/ruin_loot_6",
+    "nova_structures:chests/ruin_loot_7",
+]
+about = """\
+    The seven loot chest pieces of the ruined town (ruin_town/ruin_town_loot_chest_1 to 7). No template pool names \
+    them, so they never generate."""
+
+[[accepted]]
+mod = "when-dungeons-arise"
+tables = ["dungeons_arise:chests/mushroom_village/mushroom_village_normal"]
+about = """\
+    Two houses in the folder mushroom_village_old. The mushroom village's pools name the pieces of the newer \
+    folder, so these never generate."""

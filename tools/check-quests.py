@@ -31,6 +31,10 @@ It fails (exit 1) when:
     gives, and that pack/quests/item-sources.toml doesn't name with where players get it; or that file names an
     item that has a recipe or loot, or that no quest asks for. The check knows what the data files say, so it is
     lenient: a recipe a config turns off still counts. A mod update that takes away a quest item's recipe fails it;
+  - a quest asks for an item players get only with a certain tool in hand (every loot table and loot modifier that
+    gives it has a tool condition: a knife, shears, Silk Touch), or one that can only be made from such a drop, and
+    pack/quests/tool-drops.toml doesn't name the quest; or that file names a quest that asks for no such item. A
+    quest is named there once its text says which tool, so no player kills a squid with a sword for nothing;
   - pack/quests/ itself is broken (see build-quests.py), a language file included.
 
 It also lists, for information, how many texts each language in pack/quests/lang/ still lacks (they show in English),
@@ -109,6 +113,69 @@ def collect(value, keys, out):
             collect(inner, keys, out)
 
 
+# The members of a recipe that hold a list of slots, each to be filled; a list anywhere else is a choice.
+SLOT_LISTS = ("ingredients", "inputs")
+
+
+def recipe_slots(value, key=None):
+    """What a recipe takes, slot by slot: each a set of items and "#tags" of which one fills it. Members that name
+    what the recipe gives are left out."""
+    def option(found):
+        if isinstance(found, dict):
+            if isinstance(found.get("item"), str):
+                return found["item"]
+            if isinstance(found.get("tag"), str):
+                return "#" + found["tag"]
+        return None
+
+    if isinstance(value, dict):
+        if option(value):
+            yield {option(value)}
+        else:
+            for name, inner in value.items():
+                if name not in RESULT_KEYS:
+                    yield from recipe_slots(inner, name)
+    elif isinstance(value, list):
+        if key not in SLOT_LISTS and value and all(option(inner) for inner in value):
+            yield {option(inner) for inner in value}
+        else:
+            for inner in value:
+                if isinstance(inner, list) and inner and all(option(o) for o in inner):
+                    yield {option(o) for o in inner}
+                else:
+                    yield from recipe_slots(inner, key if isinstance(inner, list) else None)
+
+
+def tools_needed(condition):
+    """The tools of which one must be in the hand for a loot condition, or a list of them, to hold: the items, tags
+    or enchantments it names. Empty when it holds without one."""
+    if isinstance(condition, list):
+        return frozenset().union(*[tools_needed(c) for c in condition])
+    if not isinstance(condition, dict):
+        return frozenset()
+    kind = condition.get("condition")
+    predicate = as_dict(condition.get("predicate"))
+    if kind == "minecraft:entity_properties" and condition.get("entity") != "this":
+        # A kill: loot has no tool there, so the mod asks for what the attacker holds.
+        predicate, kind = as_dict(as_dict(predicate.get("equipment")).get("mainhand")), "minecraft:match_tool"
+        if not predicate:
+            return frozenset()
+    if kind == "minecraft:match_tool":
+        def several(found):
+            return found if isinstance(found, list) else [found]
+
+        names = several(predicate.get("items")) + [predicate.get("tag") and "#" + str(predicate["tag"])]
+        for found in as_list(as_dict(predicate.get("predicates")).get("minecraft:enchantments")):
+            names += several(as_dict(found).get("enchantments"))
+        return frozenset(n for n in names if isinstance(n, str) and n) or frozenset({"a certain tool"})
+    if kind == "minecraft:all_of":
+        return tools_needed(as_list(condition.get("terms")))
+    if kind == "minecraft:any_of":
+        terms = [tools_needed(c) for c in as_list(condition.get("terms"))]
+        return frozenset().union(*terms) if terms and all(terms) else frozenset()
+    return frozenset()
+
+
 def load_module(name, filename):
     spec = importlib.util.spec_from_file_location(name, os.path.join(TOOLS, filename))
     module = importlib.util.module_from_spec(spec)
@@ -144,6 +211,9 @@ class Index:
         self.recipes = set()             # ids of the recipes the game loads (not a gun pack's own)
         self.made = set()                # items some recipe gives
         self.dropped = set()             # items, and "#tags" of items, that a loot table or a loot modifier gives
+        self.free = set()                # those of them that some drop gives whatever the player holds
+        self.bound = defaultdict(set)    # those that a drop gives only with a tool in hand -> the tools it names
+        self.ways = defaultdict(list)    # item -> its recipes, each a list of slots (the items and "#tags" one takes)
         self.tag_items = defaultdict(set)   # item tag -> its values (items, and "#tags")
 
     def add(self, kind, rid, slug):
@@ -233,26 +303,45 @@ class Index:
                 # TaCZ reads a gun pack's recipes, for its gun smith table, from either folder.
                 in_gun_pack = not name.startswith("data/")
                 if in_gun_pack or path.startswith("recipe/"):
-                    collect(parsed(raw), RESULT_KEYS, self.made)
+                    recipe, results = parsed(raw), set()
+                    collect(recipe, RESULT_KEYS, results)
+                    self.made |= results
+                    slots = list(recipe_slots(recipe))
+                    for item in results:
+                        self.ways[item].append(slots)
                     if not in_gun_pack:
                         self.recipes.add(f"{ns}:{path[len('recipe/'):]}")
             elif path.startswith(("loot_modifiers/", "loot_modifier/")):
-                collect(parsed(zf.read(name)), MODIFIER_KEYS, self.dropped)
+                modifier, given = parsed(zf.read(name)), set()
+                collect(modifier, MODIFIER_KEYS, given)
+                tools = tools_needed(as_dict(modifier).get("conditions"))
+                for item in given:
+                    self.drop(item, tools)
 
-    def read_loot(self, value):
-        """The items and item tags a loot table's entries name."""
+    def drop(self, name, tools):
+        """Notes an item, or a "#tag" of items, that loot gives: only with one of `tools` in hand, or freely."""
+        self.dropped.add(name)
+        if tools:
+            self.bound[name] |= tools
+        else:
+            self.free.add(name)
+
+    def read_loot(self, value, tools=frozenset()):
+        """The items and item tags a loot table's entries name. A tool condition on a pool or an entry holds for
+        everything under it."""
         if isinstance(value, dict):
+            tools = tools | tools_needed(value.get("conditions"))
             kind, name = value.get("type"), value.get("name")
             if isinstance(kind, str) and isinstance(name, str):
                 if kind.endswith("item"):
-                    self.dropped.add(name)
+                    self.drop(name, tools)
                 elif kind.endswith("tag"):
-                    self.dropped.add("#" + name)
+                    self.drop("#" + name, tools)
             for inner in value.values():
-                self.read_loot(inner)
+                self.read_loot(inner, tools)
         elif isinstance(value, list):
             for inner in value:
-                self.read_loot(inner)
+                self.read_loot(inner, tools)
 
     def tag_members(self, tag, seen=()):
         """An item tag's items, through the tags it holds."""
@@ -270,6 +359,65 @@ class Index:
         for name in self.dropped:
             out |= self.tag_members(name[1:]) if name.startswith("#") else {name}
         return out
+
+    def tool_bound(self, named=()):
+        """The items players get only with a certain tool in hand, as far as the data files say: an item that every
+        drop gives under a tool condition and no recipe makes, and what can only be made from such items. Returns
+        item -> the drops it goes back to, each with its tools. `named` are items with a source of another kind.
+
+        Lenient where the files don't say: an item without a recipe and without loot counts as there (a bucket of
+        milk), and so does a recipe whose ingredients this can't read."""
+        members = {}
+
+        def items_of(name):
+            if not name.startswith("#"):
+                return {name}
+            if name not in members:
+                members[name] = self.tag_members(name[1:])
+            return members[name]
+
+        def remaining(held):
+            # What stays out of reach: an item leaves once one of its recipes has every slot filled from outside.
+            changed = True
+            while changed:
+                changed = False
+                for item in list(held):
+                    for slots in self.ways.get(item, ()):
+                        if all(any(not items_of(o) or items_of(o) - held for o in slot) for slot in slots):
+                            held.discard(item)
+                            changed = True
+                            break
+            return held
+
+        free = set(named)
+        for name in self.free:
+            free |= items_of(name)
+        drops = {}
+        for name, tools in self.bound.items():
+            for item in items_of(name) - free:
+                drops.setdefault(item, set()).update(tools)
+        # Recipes that only lead to each other (a honey block and its bottles) have a source the files don't
+        # show: with the tool drops counted as there, what still can't be made is that, and is left alone.
+        free |= remaining(set(self.ways) - free - set(drops))
+        held = remaining((set(self.ways) | set(drops)) - free)
+        found = {}
+        for item in held:
+            back, seen, todo = {}, set(), [item]
+            while todo:
+                one = todo.pop()
+                if one in seen:
+                    continue
+                seen.add(one)
+                if one in drops:
+                    # Its own drop is the way to it: a recipe it has as well only leads back here.
+                    back[one] = drops[one]
+                    continue
+                for slots in self.ways.get(one, ()):
+                    for slot in slots:
+                        if not any(not items_of(o) or items_of(o) - held for o in slot):
+                            todo += [i for o in slot for i in items_of(o)]
+            found[item] = back
+        return found
 
     LANG = re.compile(r'"(item|block|entity|biome|stat)\.([a-z0-9_.-]+?)\.([a-z0-9_./-]+)"\s*:')
 
@@ -423,12 +571,15 @@ def main():
     sources, source_problems = item_sources()
     asked, found = check_obtainable(book, index, sources)
     problems += source_problems + found
+    read, read_problems = tool_drop_quests()
+    problems += read_problems + check_tool_drops(book, index, sources, read)
     quests = sum(len(c.quests) for c in book.chapters) if book else 0
     print(f"quest book: {len(book.chapters) if book else 0} chapters, {quests} quests, {len(problems)} problems")
     for p in problems:
         print("  PROBLEM:", p)
     print(f"quest items: {asked} asked for, {len(sources)} of them without a recipe or loot and named in "
           f"pack/quests/item-sources.toml")
+    print(f"quests for an item that needs a tool in hand: {len(read)}, named in pack/quests/tool-drops.toml")
     print(f"the server's jars hold {len(index.recipes)} recipes, {len(index.ids['advancement'])} advancements and "
           f"{len(index.ids['loot_table'])} loot tables")
     if book:
@@ -499,6 +650,50 @@ def check_obtainable(book, index, sources):
             problems.append(f"pack/quests/item-sources.toml: {item} has a recipe or loot now: the entry is out of "
                             f"date")
     return len(asked), problems
+
+
+def tool_drop_quests(path=os.path.join(ROOT, "pack", "quests", "tool-drops.toml")):
+    """pack/quests/tool-drops.toml: the quests that ask for an item players get only with a certain tool in hand,
+    each with what its text says about the tool. Returns the quests, and what is wrong with the file."""
+    try:
+        with open(path, "rb") as f:
+            quests = tomllib.load(f).get("quests", {})
+    except (OSError, tomllib.TOMLDecodeError) as e:
+        return {}, [f"pack/quests/tool-drops.toml: {e}"]
+    problems = [f"pack/quests/tool-drops.toml: {quest}: say what the quest's text tells about the tool"
+                for quest, about in quests.items() if not isinstance(about, str) or not about.strip()]
+    return dict(quests), problems
+
+
+def check_tool_drops(book, index, sources, read):
+    """Every quest that asks for an item players get only with a certain tool in hand is named in tool-drops.toml,
+    and the file names no other quest. A task that takes a tag counts when every item of the tag is such an item."""
+    if book is None:
+        return []
+    bound, needing = index.tool_bound(sources), {}
+    for chapter in book.chapters:
+        for quest in chapter.quests:
+            for task in quest.tasks:
+                if task.kind == "item":
+                    items = index.tag_members(task.value[1:]) if task.value.startswith("#") else {task.value}
+                    if items and all(item in bound for item in items):
+                        needing.setdefault(f"{chapter.key}.{quest.key}", (task.value, bound[min(items)]))
+    def drops(tools):
+        return f"drops only with {' or '.join(sorted(tools))} in hand"
+
+    problems = []
+    for quest, (item, back) in sorted(needing.items()):
+        if quest not in read:
+            what = f"{item} {drops(back[item])}" if list(back) == [item] else (
+                f"{item} is made only from "
+                + " and ".join(f"{drop}, which {drops(tools)}" for drop, tools in sorted(back.items())))
+            problems.append(f"{quest}: {what}: say so in the quest's text, then name the quest in "
+                            f"pack/quests/tool-drops.toml")
+    for quest in sorted(read):
+        if quest not in needing:
+            problems.append(f"pack/quests/tool-drops.toml: {quest} asks for no item that needs a tool in hand: the "
+                            f"entry is out of date")
+    return problems
 
 
 def check_coverage(book, index, mods):

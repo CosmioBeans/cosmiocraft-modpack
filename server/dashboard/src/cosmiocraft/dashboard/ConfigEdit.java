@@ -314,6 +314,11 @@ final class ConfigEdit {
             return false;
         }
 
+        /**
+         * Reads the object at p, member by member. onPath: this object is level k of the path. Then where it opens and
+         * closes and where its last member ends are noted, and the member named path[k] is followed: its value is
+         * what the edit looks for (found, start, end), or what stands in the way when it is no object (blocked).
+         */
         private void object(int k, boolean onPath) {
             int last = path.length;
             if (onPath) {

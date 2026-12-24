@@ -125,6 +125,18 @@ advancement = "supplementaries:adventure/cannon"
 give = "minecraft:gunpowder*8"
 
 [[quest]]
+key = "galleon"
+title = "Galleon"
+needs = "cannon"
+optional = true
+text = [
+  "Galleons sail the oceans, away from villages and ocean monuments. Plunderers and pillagers crew them.",
+  "On board are chests, cannons and safes. The safes hold the best of it: diamonds, and sometimes the Blast armor trim, which is found nowhere else.",
+]
+structure = "supplementaries:galleon"
+give = "supplementaries:cannonball*8"
+
+[[quest]]
 key = "wrench"
 title = "Wrench"
 needs = "welcome:welcome"

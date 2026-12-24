@@ -445,8 +445,8 @@ final class ModTests {
         ServerFiles files = new ServerFiles(server, () -> world);
         same(List.of(100, 250, 500, 1000, 2500), files.thresholds().get("shared"));
         same(Map.of(), files.thresholds().get("goals"));
-        same(null, Dashboard.records(files));
-        same(null, Dashboard.works(files));
+        same(null, PlayersPage.records(files));
+        same(null, PlayersPage.works(files));
 
         Files.createDirectories(server.resolve("config"));
         Files.writeString(server.resolve("config").resolve("cosmiocraft_server-common.toml"), String.join("\n",
@@ -470,7 +470,7 @@ final class ModTests {
                     "members", List.of("Ferret_99"), "time", iso(t + 5_000), "first", true),
                 Map.of("chapter", "0A1B2C3D4E5F6071", "title", "Getting started", "party", Map.of("id", "p2", "name", "Night Shift"),
                     "members", List.of("Tomasz_W"), "time", iso(t + 7_000), "first", false)))), StandardCharsets.UTF_8);
-        Map<String, Object> r = Dashboard.records(files);
+        Map<String, Object> r = PlayersPage.records(files);
         List<Object> dims = Json.array(r.get("dimensions"));
         same("minecraft:the_nether", Json.object(dims.get(0)).get("id"));
         same("Tomasz_W", Json.object(dims.get(1)).get("name"));
@@ -483,13 +483,13 @@ final class ModTests {
 
         Files.writeString(records.resolve("works.json"), Json.write(Map.of("v", 1,
             "goals", Map.of("bridge", Map.of("reached", Map.of("5", iso(t)))))), StandardCharsets.UTF_8);
-        List<Map<String, Object>> w = Dashboard.works(files);
+        List<Map<String, Object>> w = PlayersPage.works(files);
         same(1, w.size());
         same(null, w.get(0).get("score"));
         same(List.of(5, 15), w.get(0).get("thresholds"));
         same(Map.of("5", t), w.get(0).get("reached"));
         stateFiles(server, stateJson(System.currentTimeMillis(), "works", Map.of("bridge", 12, "mill", 3)));
-        w = Dashboard.works(files);
+        w = PlayersPage.works(files);
         same(List.of("bridge", "mill"), List.of(w.get(0).get("goal"), w.get(1).get("goal")));
         same(12L, w.get(0).get("score"));
         same(List.of(10, 20), w.get(1).get("thresholds"));
@@ -504,6 +504,8 @@ final class ModTests {
         String outcome;
         Long startedAt;
         int restarts;
+        /** Another start or stop, a world job or the updater is at work: a restart is refused. */
+        boolean refuses;
 
         @Override
         public boolean running() {
@@ -521,7 +523,8 @@ final class ModTests {
         }
 
         @Override
-        public void restart(Control.Notices notices) {
+        public void restart(Control.Notices notices) throws RequestError {
+            if (refuses) throw new RequestError("control.busy", "A start, stop or restart is already in progress.");
             restarts++;
             busy = true;
         }
@@ -628,6 +631,28 @@ final class ModTests {
         game.backingUp = false;
         plan.tick(at + 21 * 60_000);
         same(3, game.restarts);
+
+        // Other work refuses the restart until it is too late: the plan is given up, and the Logbook says why. It is
+        // not a restart the dashboard missed.
+        game.busy = false;
+        game.outcome = "done";
+        game.startedAt = at + 22 * 60_000;
+        plan.tick(at + 22 * 60_000);
+        same(null, files.control().restartAt());
+        plan.plan(at, null, null);
+        game.refuses = true;
+        plan.tick(at - 60_000);
+        plan.tick(at);
+        same(at, files.control().restartAt());
+        plan.tick(at + RestartPlan.LATE + 1_000);
+        same(3, game.restarts);
+        same(null, files.control().restartAt());
+        same("restartHeldBack", first(log, LogBook.DASHBOARD).detail().get("what"));
+        // The next plan starts afresh: a late one without a refusal is a missed one.
+        game.refuses = false;
+        files.writeControl(new ServerFiles.Control(now - 600_000, true));
+        plan.tick(now);
+        same("restartMissed", first(log, LogBook.DASHBOARD).detail().get("what"));
     }
 
     // ---- held logins --------------------------------------------------------------------------------------------
@@ -709,7 +734,7 @@ final class ModTests {
             "players", List.of(
                 Map.of("name", "Alexandra_Rios", "dimension", "minecraft:the_nether", "x", 10.6, "y", 64.0, "z", -3.2),
                 Map.of("name", "Nowhere_1"))));
-        List<Metrics.Tick> ticks = Dashboard.ticksFrom(files.state());
+        List<Metrics.Tick> ticks = HealthPage.ticksFrom(files.state());
         same(3, ticks.size());
         same("minecraft:overworld", ticks.get(0).where());
         same(20.0, ticks.get(0).tps());

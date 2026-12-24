@@ -1,5 +1,5 @@
 {
-  "about": "Settings the pack puts in mods' config files. \"client\" and \"server\" each set one key in one [section] of a TOML file. \"client_other\" and \"server_other\" set one value in a JSON file (format json: the member names that lead to it) or one key in a plain key and value file (format lines: the key and the separator between it and its value); older apps and server updaters never read these two lists. \"client_low\" holds settings of both kinds that only the Low graphics level uses (app 0.7.3 and later): \"value\" at Low, \"normal\", the mod's own default, at Medium and High. The CosmioCraft app sets the client ones in every player's game, and the server updater sets the server ones in the server folder. A value someone changed themselves is kept: only a value that is missing, or still what the pack last set, is changed.",
+  "about": "Settings the pack puts in mods' config files. \"client\" and \"server\" each set one key in one [section] of a TOML file. \"client_other\" and \"server_other\" set one value in a JSON file (format json: the member names that lead to it) or one key in a plain key and value file (format lines: the key and the separator between it and its value); older apps and server updaters never read these two lists. \"client_other\" also sets one key in one [section] of an INI file (format ini; app 0.7.13 and later, earlier ones leave it out). \"client_low\" holds settings of both kinds that only the Low graphics level uses (app 0.7.3 and later): \"value\" at Low, \"normal\", the mod's own default, at Medium and High. The CosmioCraft app sets the client ones in every player's game, and the server updater sets the server ones in the server folder. A value someone changed themselves is kept: only a value that is missing, or still what the pack last set, is changed.",
   "client": [
     {
       "file": "config/advancementplaques.toml",
@@ -222,8 +222,8 @@
       "file": "config/mindfuldarkness-client.toml",
       "section": "",
       "key": "paths",
-      "value": "[\"minecraft:textures/gui/advancements/window.png\", \"textures/gui/\", \"!minecraft:textures/gui/book.png\", \"textures/gui/container/*\", \"textures/gui/sprites/advancements/*\", \"textures/gui/sprites/boss_bar/*\", \"textures/gui/sprites/container/*\", \"textures/gui/sprites/dialog/*\", \"textures/gui/sprites/gamemode_switcher/*\", \"textures/gui/sprites/hud/*\", \"textures/gui/sprites/popup/*\", \"textures/gui/sprites/recipe_book/*\", \"textures/gui/sprites/social_interactions/*\", \"textures/gui/sprites/toast/*\", \"textures/gui/sprites/tooltip/*\", \"textures/gui/sprites/transferable_list/*\", \"textures/gui/sprites/world_list/*\", \"trinkets:textures/gui/slots/*\", \"craftingtweaks:gui.png\", \"dankstorage:textures/container/gui/*\", \"ae2:textures/guis/*\", \"!modmenu:textures/gui/mod_configuration.png\", \"!dynamiccrosshair:textures/gui/crosshairs.png\", \"quark:textures/misc/backpack_gui.png\", \"quark:textures/misc/matrix_enchanting.png\", \"quark:textures/misc/shulker_widget.png\", \"jei:textures/jei/atlas/gui/*\", \"jei:textures/gui/sprites/button_enabled_v2.png\", \"jei:textures/gui/sprites/button_highlight_v2.png\", \"jei:textures/gui/sprites/button_disabled_v2.png\"]",
-      "why": "Mindful Darkness darkens its own list of window pictures, plus JEI's buttons, and leaves the game's buttons and sliders alone: the pack's are already dark."
+      "value": "[\"minecraft:textures/gui/advancements/window.png\", \"textures/gui/\", \"!minecraft:textures/gui/book.png\", \"textures/gui/container/*\", \"textures/gui/sprites/advancements/*\", \"textures/gui/sprites/boss_bar/*\", \"textures/gui/sprites/container/*\", \"textures/gui/sprites/dialog/*\", \"textures/gui/sprites/gamemode_switcher/*\", \"textures/gui/sprites/hud/*\", \"textures/gui/sprites/popup/*\", \"textures/gui/sprites/recipe_book/*\", \"textures/gui/sprites/social_interactions/*\", \"textures/gui/sprites/toast/*\", \"textures/gui/sprites/tooltip/*\", \"textures/gui/sprites/transferable_list/*\", \"textures/gui/sprites/world_list/*\", \"trinkets:textures/gui/slots/*\", \"craftingtweaks:gui.png\", \"dankstorage:textures/container/gui/*\", \"ae2:textures/guis/*\", \"!modmenu:textures/gui/mod_configuration.png\", \"!dynamiccrosshair:textures/gui/crosshairs.png\", \"quark:textures/misc/backpack_gui.png\", \"quark:textures/misc/matrix_enchanting.png\", \"quark:textures/misc/shulker_widget.png\", \"jei:gui_background_v2\", \"jei:single_recipe_background_v2\", \"jei:recipe_preview_background_v2\", \"jei:catalyst_tab_v2\", \"jei:recipe_options_tab_v2\", \"jei:tab_selected\", \"jei:tab_unselected\", \"jei:slot\", \"jei:output_slot\", \"jei:recipe_catalyst_slot_background_v2\", \"jei:ingredient_list_background_v2\", \"jei:bookmark_list_background_v2\", \"jei:scrollbar_background_v2\", \"jei:scrollbar_marker_v2\", \"textures/gui/jei/*\", \"curios:textures/gui/curios/*\", \"polymorph:selector_button\", \"aether:textures/gui/menu/*\", \"!aether:textures/gui/menu/lore_book.png\", \"aether:textures/gui/inventory/*\", \"aether:textures/gui/perks/skins/*\", \"waystones:textures/gui/menu/*\"]",
+      "why": "Mindful Darkness darkens its own list of window pictures, plus the windows it misses: JEI's own, the recipe views that mods give JEI, the Curios panel, Polymorph's button, and the Aether's and Waystones' windows. A picture file is listed by its path, and a mod's interface sprite by the sprite's name (jei:gui_background_v2): its path does not reach it. It leaves the game's buttons and sliders alone: the pack's are already dark."
     },
     {
       "file": "config/mindfuldarkness-client.toml",
@@ -642,6 +642,14 @@
       "pack": "mod/atmospherics:resourcepacks/atmospherics_pack",
       "value": "on",
       "why": "ATMOSPHERICS' own sun and clouds, which its sky is drawn for."
+    },
+    {
+      "format": "ini",
+      "file": "config/jei/client/default/jei-client.ini",
+      "section": "search",
+      "key": "tooltipSearchMode",
+      "value": "DISABLED",
+      "why": "Just Enough Items' search reads names and not tooltips: reading every item's tooltip froze the game for about two seconds at each join."
     }
   ],
   "server_other": [

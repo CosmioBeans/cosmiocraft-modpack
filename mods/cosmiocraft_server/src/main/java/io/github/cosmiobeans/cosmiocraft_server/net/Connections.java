@@ -10,6 +10,7 @@ import io.github.cosmiobeans.cosmiocraft_server.Translations;
 import io.github.cosmiobeans.cosmiocraft_server.files.Event;
 import io.github.cosmiobeans.cosmiocraft_server.files.Json;
 import io.github.cosmiobeans.cosmiocraft_server.files.StoredFile;
+import io.github.cosmiobeans.cosmiocraft_server.integration.EasyAuthHooks;
 import io.github.cosmiobeans.cosmiocraft_server.mixin.ServerConfigurationAccessor;
 import java.lang.reflect.Field;
 import java.time.Duration;
@@ -31,6 +32,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerConfigurationPacketListenerImpl;
 import net.minecraft.util.StringUtil;
 import net.neoforged.fml.ModList;
@@ -99,6 +101,8 @@ public final class Connections {
     private final Map<String, Instant> notes = new java.util.HashMap<>();
     private final Throttle throttle = new Throttle();
     private final Holds holds = new Holds();
+    /** Server thread only. */
+    private final SignIns signIns = new SignIns();
     private volatile AddressHistory history = new AddressHistory();
     private volatile Set<String> whitelist = Set.of();
     private Instant lastPrune = Instant.EPOCH;
@@ -176,9 +180,35 @@ public final class Connections {
         return state;
     }
 
-    /** Records a completed join; server thread. */
-    public void joined(String name, String address, Instant now) {
-        history.recordJoin(name, address, now);
+    /**
+     * Records a completed join; server thread. The address counts as the name's own from now on if the player has
+     * signed in, and otherwise once {@link #signIns} finds that the player has.
+     */
+    public void joined(UUID id, String name, String address, Instant now, boolean signedIn) {
+        if (signedIn) {
+            signIns.left(id);
+            history.recordJoin(name, address, now);
+        } else {
+            signIns.joined(id, name, address);
+        }
+    }
+
+    /** A player left; server thread. A join that still waited for the sign-in records no address. */
+    public void left(UUID id) {
+        signIns.left(id);
+    }
+
+    /** Server thread, once a second: records the joins whose player has signed in since. */
+    public void signIns(MinecraftServer server, Instant now) {
+        if (signIns.isEmpty()) {
+            return;
+        }
+        for (SignIns.Join join : signIns.signedIn(id -> {
+            ServerPlayer player = server.getPlayerList().getPlayer(id);
+            return player != null && EasyAuthHooks.signedIn(player);
+        })) {
+            history.recordJoin(join.name(), join.address(), now);
+        }
     }
 
     // Called by the login mixin

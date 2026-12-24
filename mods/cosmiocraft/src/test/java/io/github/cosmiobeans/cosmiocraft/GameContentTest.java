@@ -220,6 +220,9 @@ class GameContentTest {
         List<Path> conditioned = new ArrayList<>(jsonFiles("advancement"));
         conditioned.addAll(jsonFiles("northstar"));
         conditioned.addAll(jsonFiles("loot_modifiers"));
+        // The quest loot bags load everywhere: they name only vanilla content and carry no conditions. The tables
+        // that loot modifiers add to them name other mods and load only with those.
+        conditioned.addAll(jsonFiles("loot_table"));
         for (Path file : conditioned) {
             JsonObject json = read(file);
             Set<String> mods = new HashSet<>();
@@ -246,10 +249,6 @@ class GameContentTest {
             Set<String> requires = new HashSet<>();
             json.getAsJsonArray("requires").forEach(mod -> requires.add(mod.getAsString()));
             assertTrue(requires.containsAll(otherNamespaces(json)), file.getFileName() + " requires " + requires);
-        }
-        // The quest loot bags load everywhere, so they name only vanilla content.
-        for (Path file : jsonFiles("loot_table")) {
-            assertTrue(otherNamespaces(read(file)).isEmpty(), file.getFileName() + " names another mod's content");
         }
         // Tags take no load conditions, so every entry of another mod is optional.
         List<Path> tags = new ArrayList<>(jsonFiles("tags"));
@@ -462,15 +461,18 @@ class GameContentTest {
     }
 
     /**
-     * The loot tables the mod ships under other mods' names stand in for tables that structures name and no mod has,
-     * which leaves their chests empty. Each loads only with its mod, points at a table that exists, and is still
-     * missing from the mod it stands in for: once that mod ships the table itself, the stand-in goes.
+     * The loot tables the mod ships under other mods' names stand in for tables that the game looks for and no mod
+     * has. Each loads only with its mod and is still missing from the mod it stands in for: once that mod ships the
+     * table itself, the stand-in goes. A chest's stand-in points at one table that exists, for a structure that names
+     * a table no mod has. A block's stand-in (under blocks/) drops the block itself, for a mod whose own file is in
+     * a folder the game no longer reads.
      */
     @Test
     void lootTableStandInsPointAtTablesThatExist() throws IOException {
         Optional<Path> downloads = packDownloads();
         assumeTrue(downloads.isPresent(), "The modpack's downloads folder is not here; loot tables are not checked");
         Set<String> tables = lootTablesOfJars(downloads.get());
+        Set<String> items = indexJars(downloads.get()).get(Kind.ITEM);
         Path data = RESOURCES.resolve("data");
         List<Path> standIns;
         try (Stream<Path> files = Files.walk(data)) {
@@ -486,15 +488,25 @@ class GameContentTest {
             JsonObject json = read(file);
             assertTrue(json.has("neoforge:conditions"), id + " loads without its mod");
             assertFalse(lootTableExists(id, tables), id + " exists in its mod now: the stand-in is no longer needed");
+            boolean block = path.startsWith("blocks/");
             List<String> targets = new ArrayList<>();
             for (JsonElement pool : json.getAsJsonArray("pools")) {
                 for (JsonElement entry : pool.getAsJsonObject().getAsJsonArray("entries")) {
-                    assertEquals("minecraft:loot_table", entry.getAsJsonObject().get("type").getAsString(), id);
-                    targets.add(entry.getAsJsonObject().get("value").getAsString());
+                    String type = entry.getAsJsonObject().get("type").getAsString();
+                    assertEquals(block ? "minecraft:item" : "minecraft:loot_table", type, id);
+                    targets.add(entry.getAsJsonObject().get(block ? "name" : "value").getAsString());
                 }
             }
-            assertEquals(1, targets.size(), id + " points at one table");
-            assertTrue(lootTableExists(targets.get(0), tables), id + " points at a missing table " + targets.get(0));
+            assertEquals(1, targets.size(), id + " has one entry");
+            if (block) {
+                String blockId = relative.getName(0) + ":"
+                        + path.substring("blocks/".length(), path.length() - ".json".length());
+                assertEquals(blockId, targets.get(0), id + " drops the block itself");
+                assertTrue(items.contains(blockId), id + " drops an item that no jar has");
+            } else {
+                assertTrue(lootTableExists(targets.get(0), tables),
+                        id + " points at a missing table " + targets.get(0));
+            }
         }
     }
 
@@ -512,11 +524,8 @@ class GameContentTest {
     private static Set<String> lootTablesOfJars(Path downloads) throws IOException {
         Pattern table = Pattern.compile("data/([a-z0-9_.-]+)/loot_table/(.+)\\.json");
         Set<String> tables = new HashSet<>();
-        List<Path> jars;
-        try (Stream<Path> files = Files.list(downloads)) {
-            jars = files.filter(file -> file.getFileName().toString().endsWith(".jar")
-                    && !file.getFileName().toString().startsWith("cosmiocraft")).toList();
-        }
+        List<Path> jars = pinnedJars(downloads).stream()
+                .filter(file -> !file.getFileName().toString().startsWith("cosmiocraft")).toList();
         for (Path jar : jars) {
             try (ZipFile zip = new ZipFile(jar.toFile())) {
                 Enumeration<? extends ZipEntry> entries = zip.entries();
@@ -568,10 +577,7 @@ class GameContentTest {
         constant[1] = (byte) (name.length >> 8);
         constant[2] = (byte) name.length;
         System.arraycopy(name, 0, constant, 3, name.length);
-        List<Path> jars;
-        try (Stream<Path> files = Files.list(downloads)) {
-            jars = files.filter(file -> file.toString().endsWith(".jar")).toList();
-        }
+        List<Path> jars = pinnedJars(downloads);
         for (Path jar : jars) {
             try (ZipFile zip = new ZipFile(jar.toFile())) {
                 boolean owns = zip.stream().map(ZipEntry::getName).anyMatch(entry ->
@@ -619,6 +625,26 @@ class GameContentTest {
         return Optional.empty();
     }
 
+    /**
+     * The jars of the mods the pack includes or offers as an option, as pack/mods.json pins them. The downloads folder
+     * also keeps the files of earlier versions and of mods that were tried and left out: an id that only one of those
+     * has is not in the pack.
+     */
+    private static List<Path> pinnedJars(Path downloads) throws IOException {
+        List<Path> jars = new ArrayList<>();
+        for (JsonElement element : read(downloads.resolveSibling("pack").resolve("mods.json")).getAsJsonArray("mods")) {
+            JsonObject mod = element.getAsJsonObject();
+            String status = mod.get("status").getAsString();
+            String name = mod.has("filename") ? mod.get("filename").getAsString() : "";
+            Path jar = downloads.resolve(name);
+            if ((status.equals("included") || status.equals("optional")) && name.endsWith(".jar")
+                    && Files.isRegularFile(jar)) {
+                jars.add(jar);
+            }
+        }
+        return jars;
+    }
+
     /** What the jars hold, by kind: item models and names, block states, entity names, fluids, structures, ... */
     private static Map<Kind, Set<String>> indexJars(Path downloads) throws IOException {
         Map<Kind, Set<String>> known = new HashMap<>();
@@ -626,10 +652,7 @@ class GameContentTest {
             known.put(kind, new HashSet<>());
         }
         Pattern asset = Pattern.compile("(assets|data)/([a-z0-9_.-]+)/(.+)\\.json");
-        List<Path> jars;
-        try (Stream<Path> files = Files.list(downloads)) {
-            jars = files.filter(file -> file.toString().endsWith(".jar")).toList();
-        }
+        List<Path> jars = pinnedJars(downloads);
         assertFalse(jars.isEmpty(), "no jars in " + downloads);
         for (Path jar : jars) {
             try (ZipFile zip = new ZipFile(jar.toFile())) {

@@ -4,6 +4,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.junit.jupiter.api.Test;
 
+/**
+ * The share of the processor the game used: each call covers the time since the last, and an unknown time gives no
+ * share.
+ */
 class ProcessorUseTest {
     @Test
     void eachCallCoversTheTimeSinceTheLastOne() {

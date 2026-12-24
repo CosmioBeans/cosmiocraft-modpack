@@ -1,5 +1,5 @@
 title = "Mowzie's Mobs"
-subtitle = "Bosses with personality, all over the overworld"
+subtitle = "Bosses with personality, all over the Overworld"
 icon = "mowziesmobs:wrought_helmet"
 xp = 100
 
@@ -22,7 +22,7 @@ title = "Foliaath"
 needs = "start"
 text = "A carnivorous plant in jungles. It hides as a bush until someone comes close."
 advancement = "mowziesmobs:kill_foliaath"
-give = "minecraft:cooked_porkchop*8"
+give = "mowziesmobs:foliaath_seed*2"
 
 [[quest]]
 key = "grottol"
@@ -73,7 +73,7 @@ title = "Umvuthana grove"
 needs = "start"
 text = "Masked Umvuthana live in groves in the savanna. With one of their masks on, their leader Umvuthi lets visitors come close; this quest wants such a visit, without a fight."
 advancement = "mowziesmobs:sneak_grove"
-give = ["minecraft:arrow*16", "minecraft:cooked_beef*8"]
+give = ["mowziesmobs:dart*16", "minecraft:cooked_beef*8"]
 
 [[quest]]
 key = "raptor"
@@ -144,7 +144,7 @@ title = "Bluff"
 needs = "start"
 text = "A bluff, killed. Bluffs live in dark caves."
 advancement = "mowziesmobs:kill_bluff"
-give = "minecraft:cooked_beef*8"
+give = "mowziesmobs:glowing_jelly*4"
 
 [[quest]]
 key = "elokosa"

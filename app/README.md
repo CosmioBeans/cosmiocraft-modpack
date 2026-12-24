@@ -80,10 +80,9 @@ update is not part of it.
   the player's login. The app finds a running game by its open files. The programs it starts: Java for the NeoForge
   installer; `tasklist`, `ps` or `lsof` to see whether the game or a launcher runs; the player's launcher, from
   Home's button (its own program, through `explorer.exe` for the Microsoft Store one and `open` on macOS;
-  `src/core/game/open-launcher.ts`); for a performance check,
-  Windows PowerShell on Windows, `ps`, `ioreg` and `vm_stat` on macOS, and `nvidia-smi` on Linux; for its own
-  update, the new setup on Windows, and `ditto` and `/bin/sh` on macOS; and `/bin/sh` to delete its data folder on
-  macOS and Linux.
+  `src/core/game/open-launcher.ts`); for a performance check, Windows PowerShell on Windows, `ps`, `ioreg` and
+  `vm_stat` on macOS, and `nvidia-smi` on Linux; for its own update, the new setup on Windows, and `ditto` and
+  `/bin/sh` on macOS; and `/bin/sh` to delete its data folder on macOS and Linux.
 - **Every text a player sees** is in `src/renderer/texts/en.ts` and, in Argentine Spanish with *vos*, in `es.ts`,
   which has every text. The ten other languages may lack texts, which then show in English (`texts/all.ts`). For
   now, new texts are written in English and Spanish only.

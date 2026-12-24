@@ -7,6 +7,10 @@ import com.mojang.blaze3d.platform.InputConstants;
 import org.junit.jupiter.api.Test;
 import org.lwjgl.glfw.GLFW;
 
+/**
+ * Which keys write text, and so stay silent for voice chat while a text field has the keyboard: letters, digits, signs
+ * and the number pad. Other keys and mouse buttons still speak.
+ */
 class VoiceKeysTest {
     @Test
     void lettersDigitsSignsAndTheNumberPadWriteText() {

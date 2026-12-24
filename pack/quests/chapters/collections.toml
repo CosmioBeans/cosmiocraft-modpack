@@ -216,7 +216,7 @@ key = "potions"
 title = "A furious cocktail"
 needs = ["start", "nether:brew"]
 optional = true
-text = "Every potion effect active at once."
+text = "Every potion effect active at once. Quark's Resilience, brewed with a crab shell, is one of them."
 advancement = "minecraft:nether/all_potions"
 xp_levels = 20
 
@@ -240,3 +240,58 @@ optional = true
 text = "Every wild animal, photographed with an Exposure camera."
 advancement = "exposure:adventure/wildlife_archivist"
 xp_levels = 20
+
+[[quest]]
+key = "unique_hive"
+title = "Unique: hive and wax"
+needs = ["start", "gear_combat:unique"]
+optional = true
+text = "Four unique weapons, found in dungeon and structure chests."
+advancement = ["simplyswords:hiveheart", "simplyswords:waxweaver", "simplyswords:wickpiercer", "simplyswords:bramblethorn"]
+xp_levels = 10
+
+[[quest]]
+key = "unique_stars"
+title = "Unique: stars"
+needs = ["start", "gear_combat:unique"]
+optional = true
+text = "Four unique weapons, found in dungeon and structure chests."
+advancement = ["simplyswords:arcanethyst", "simplyswords:caelestis", "simplyswords:stars_edge", "simplyswords:dawnquiver"]
+xp_levels = 10
+
+[[quest]]
+key = "unique_sea"
+title = "Unique: deep water"
+needs = ["start", "gear_combat:unique"]
+optional = true
+text = "Four unique weapons, found in dungeon and structure chests."
+advancement = ["simplyswords:bloodwake", "simplyswords:livyatan", "simplyswords:chompolotl", "simplyswords:stormscale"]
+xp_levels = 10
+
+[[quest]]
+key = "unique_shadow"
+title = "Unique: shadows"
+needs = ["start", "gear_combat:unique"]
+optional = true
+text = "Four unique weapons, found in dungeon and structure chests."
+advancement = ["simplyswords:shadowsting", "simplyswords:the_watcher", "simplyswords:watching_warglaive", "simplyswords:wraithfang"]
+xp_levels = 10
+
+[[quest]]
+key = "unique_odd"
+title = "Unique: oddities"
+needs = ["start", "gear_combat:unique"]
+optional = true
+text = "Six unique weapons, found in dungeon and structure chests."
+advancement = ["simplyswords:ribboncleaver", "simplyswords:twisted_blade", "simplyswords:longsword_plague",
+               "simplyswords:riftmane", "simplyswords:emberlash", "simplyswords:flamewind"]
+xp_levels = 15
+
+[[quest]]
+key = "enderman_hoods"
+title = "Hoods of three lands"
+needs = "start"
+optional = true
+text = "A hood lets its wearer look at endermen without angering them. About one in ten of the badlands, savanna and snowy plains endermen drops its hood."
+items = ["endermanoverhaul:badlands_hood", "endermanoverhaul:savanna_hood", "endermanoverhaul:snowy_hood"]
+xp_levels = 10

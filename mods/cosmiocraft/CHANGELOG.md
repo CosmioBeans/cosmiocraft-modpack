@@ -1,5 +1,39 @@
 # Changelog
 
+## 0.2.11
+
+- Two more decrees for Bountiful's bounty boards. **Cooking** posts jobs for Farmer's Delight's dishes and pays with
+  kitchen tools, rich soil and feasts; **Carpentry** asks for furniture, windows and roofs of Handcrafted, Another
+  Furniture and Macaw's mods, and pays with logs, timber frames, the furniture hammers, Chipped's carpenter's table
+  and axes. Bountiful's own chef and carpenter pools for Farmer's Delight, Supplementaries and Cooking for
+  Blockheads had no decree that used them, and are part of these two.
+- A mutant enderman leaves its Endersoul Hand when it dies. Mutant Monsters 21.1.1 ships an empty loot table for
+  the mutant enderman, so nothing in the game gave the item.
+- The large supply bag (`quest_bag_rare`) and the treasure bag (`quest_bag_epic`) roll one more stack, from a table
+  of the pack's mods: Create and Crafts & Additions parts, Waystones scrolls and warp dust, food and drink of
+  Farmer's Delight, Brewin' and Chewin' and Let's Do Vinery, Aquaculture hooks and neptunium nuggets, an Iron
+  Furnaces augment, a Sophisticated Backpacks stack upgrade, Quark's torch arrows and diamond heart, and Exposure
+  film. Loot modifiers add the two tables (`quest_bag_rare_mods`, `quest_bag_epic_mods`), which load only with
+  those mods; the bags themselves still name only the game's own items. No item in them is one a quest asks for.
+- Chests in the world can hold items of sixteen of the pack's mods, which no chest held. Nine tables
+  (`cosmiocraft:chests/world/...`) hold them by kind: wine, beer and cheese (Let's Do Vinery, Brewin' and Chewin');
+  crops and seeds (Cultural Delights, Rustic Delight); sea food, hooks and bobbers (Ocean's Delight, Aquaculture);
+  End's Delight dishes; Create and Crafts & Additions parts; Sophisticated Storage and Backpacks upgrade bases and
+  Iron Furnaces augments; Waystones scrolls and warp dust with Comforts' sleeping bag; Doggy Talents Next treats;
+  and Timeless and Classics Zero ammunition. Loot modifiers (`world_*`) add one stack from a table to some of the
+  chests of a fitting kind, 15 to 50 in a hundred: village houses and workshops, shipwrecks and ocean ruins,
+  mineshafts, dungeons, strongholds, outposts, mansions, end cities, and the matching chests of When Dungeons Arise,
+  Northstar's bases and YUNG's Better Strongholds and Better Desert Temples. Each file loads only with the mods it
+  names.
+- Four data files that other mods ship in a folder the game no longer reads are there under the name it reads. A
+  tiny skull of Enderman Overhaul 2.0.3 drops itself when broken, where it dropped nothing. Lava beside the Leteos
+  compost of My Nether's Delight 1.10.4.1 is its booster again. The honey and sugar water of the Bumblezone 7.20.2
+  are fluids that Create's hose pulley draws without end from a large body, and sugar water washes items in front
+  of an encased fan.
+- Two more stand-in loot tables, for Dungeons and Taverns 4.4.4: six trial spawners of its shrine and the shulker boss
+  spawner of its End castle name a table that does not exist for what they drop on players while ominous, so they
+  dropped nothing. They drop the potions of the shrine and of the End castle now.
+
 ## 0.2.10
 
 - A trident with Loyalty I comes back again. Northstar Structures replaces the game's Loyalty enchantment so that its

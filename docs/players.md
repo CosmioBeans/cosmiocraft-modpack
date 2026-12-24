@@ -27,7 +27,7 @@ The app for each system is in the *Assets* of the newest **CosmioCraft app** rel
 - **macOS:** download `CosmioCraft-mac-arm64.dmg` (Apple Silicon, M1 and newer) or `CosmioCraft-mac-x64.dmg` (Intel),
   open it and drag **CosmioCraft** into **Applications**. The app isn't signed by Apple, so the Mac refuses it the
   first time: in **System Settings**, **Privacy & Security**, choose **Open Anyway** for CosmioCraft. App releases
-  0.7.11 and 0.7.12 have no Mac files: the newest one before them is
+  0.7.11 to 0.7.13 have no Mac files: the newest one before them is
   [CosmioCraft app 0.7.10](https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/app-v0.7.10).
 - **Linux:** download `CosmioCraft-linux-x86_64.AppImage`, make it executable (in the file's properties, or with
   `chmod +x`) and open it. AppImages need FUSE 2, which Ubuntu 22.04 and newer leave out:
@@ -107,15 +107,16 @@ pack needs. The instance's memory is set in that launcher.
 
 ## The app's pages
 
-**Home** shows the installed, newest and server versions with the next action (set up, update, or **Open the launcher**;
-see [Updating](#updating)), and the server's status (see [On a server](#on-a-server)). **Pack guide** describes the
-pack's mods and quests.
-**Extras & graphics** sets the graphics level and the optional mods; a shader pack is chosen in the game, in Iris's
-shader pack menu. Low also thins out the weather and turns off haze, fireflies and other particles in the air;
-Medium and High bring them back. At every level the pack has the game load item and block models only when they are
-needed, which saves about 0.5 GB of memory and shortens the start.
-**Controls** shows and changes the pack's keys. **Settings** holds the launcher, game folder, game memory, server
-address, language, and Maintenance.
+- **Home** shows the installed, newest and server versions with the next action (set up, update, or **Open the
+  launcher**; see [Updating](#updating)), and the server's status (see [On a server](#on-a-server)).
+- **Pack guide** describes the pack's mods and quests.
+- **Extras & graphics** sets the graphics level and the optional mods; a shader pack is chosen in the game, in Iris's
+  shader pack menu. Low also thins out the weather and turns off haze, fireflies and other particles in the air;
+  Medium and High bring them back. At every level the pack has the game load item and block models only when they are
+  needed, which saves about 0.5 GB of memory and shortens the start.
+- **Controls** shows and changes the pack's keys.
+- **Performance** and **Help** are described below.
+- **Settings** holds the launcher, game folder, game memory, server address, language, and Maintenance.
 
 Under Maintenance, **Clean up old files** moves what earlier installs left behind (downloaded releases, helper
 scripts, temporary files, the old PowerShell menu, extra launcher installations, other game folders) to the Recycle

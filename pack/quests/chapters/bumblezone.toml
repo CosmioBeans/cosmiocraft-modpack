@@ -90,7 +90,7 @@ title = "Lost in the cells"
 needs = "honey_compass"
 text = "A maze of honeycomb cells. Without Protection of the Hive, its bees are not friendly."
 advancement = "the_bumblezone:structures/enter_cell_maze"
-give = "minecraft:torch*16"
+give = "the_bumblezone:honey_compass"
 
 [[quest]]
 key = "throne_compass"
@@ -171,7 +171,7 @@ needs = "essence"
 optional = true
 text = "A Sempiternal Sanctum, entered with the Essence of the Bees."
 advancement = "the_bumblezone:structures/enter_sempiternal_sanctum"
-give = "minecraft:golden_apple*2"
+give = "the_bumblezone:royal_jelly_bottle*2"
 
 [[quest]]
 key = "explore"

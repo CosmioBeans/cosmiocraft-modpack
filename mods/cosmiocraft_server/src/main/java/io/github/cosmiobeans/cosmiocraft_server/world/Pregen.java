@@ -23,8 +23,9 @@ import org.slf4j.Logger;
 
 /**
  * Pregeneration while the server is empty: pauses running Chunky tasks when a player joins and continues them when
- * the last player leaves, unless the pack updater's lock exists. Records Chunky's progress. Works through
- * {@link Tasks}, which the Chunky integration provides; without Chunky it does nothing.
+ * the last player leaves. While the pack updater's lock exists the tasks are left alone, and the change is made
+ * once the lock is gone. Records Chunky's progress. Works through {@link Tasks}, which the Chunky integration
+ * provides; without Chunky it does nothing.
  */
 public final class Pregen {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -39,12 +40,75 @@ public final class Pregen {
         boolean resume(String world);
     }
 
+    /**
+     * Which worlds this mod paused, and the change that waits for the update lock to go. It knows no threads and no
+     * files; {@link Pregen} uses it on the writer thread only.
+     */
+    static final class Paused {
+        private final Set<String> worlds = new TreeSet<>();
+        private int waitingPlayers = -1;
+        private List<String> waitingWorlds = List.of();
+
+        /**
+         * Acts on a number of players online: with players, pauses the running tasks of the worlds given; with none,
+         * continues the tasks this mod paused. Returns the worlds whose task changed. With the lock nothing changes,
+         * and the number waits until {@link #retry} is called without it.
+         */
+        List<String> apply(Tasks chunky, int players, List<String> all, boolean lock) {
+            if (lock) {
+                waitingPlayers = players;
+                waitingWorlds = List.copyOf(all);
+                return List.of();
+            }
+            waitingPlayers = -1;
+            waitingWorlds = List.of();
+            List<String> changed = new ArrayList<>();
+            if (players > 0) {
+                for (String world : all) {
+                    if (!worlds.contains(world) && chunky.isRunning(world) && chunky.pause(world)) {
+                        worlds.add(world);
+                        changed.add(world);
+                    }
+                }
+            } else {
+                for (String world : worlds) {
+                    if (chunky.resume(world)) {
+                        changed.add(world);
+                    }
+                }
+                worlds.clear();
+            }
+            return changed;
+        }
+
+        /** Whether a change waits for the lock to go. */
+        boolean waits() {
+            return waitingPlayers >= 0;
+        }
+
+        /** The number of players the waiting change was for, or -1. */
+        int waitingPlayers() {
+            return waitingPlayers;
+        }
+
+        /** Makes the waiting change, if there is one: see {@link #apply}. */
+        List<String> retry(Tasks chunky, boolean lock) {
+            return waits() ? apply(chunky, waitingPlayers, waitingWorlds, lock) : List.of();
+        }
+
+        List<String> worlds() {
+            return List.copyOf(worlds);
+        }
+    }
+
     private final ServerTools tools;
     private volatile Tasks tasks;
-    /** Worlds this mod paused; writer thread only. */
-    private final Set<String> paused = new TreeSet<>();
+    /** Writer thread only. */
+    private final Paused paused = new Paused();
     private volatile List<String> pausedView = List.of();
     private volatile boolean lockHeld;
+    /** A change waits for the update lock to go: {@link #poll} looks for it. */
+    private volatile boolean waiting;
     private final Map<String, JsonObject> progress = new ConcurrentHashMap<>();
     private final Map<String, Instant> lastProgressEvent = new ConcurrentHashMap<>();
 
@@ -72,6 +136,23 @@ public final class Pregen {
         tools.writer.submit(() -> apply(players, worlds));
     }
 
+    /**
+     * Server thread, once a second. A change that waited for the update lock is made once the lock is gone: without
+     * this, tasks paused for players stayed paused after the last player left during an update, until the next join.
+     */
+    public void poll() {
+        if (waiting && tasks != null) {
+            tools.writer.submit(() -> {
+                Tasks chunky = tasks;
+                if (chunky != null && paused.waits()) {
+                    int players = paused.waitingPlayers();
+                    lockHeld = Files.exists(tools.paths.updateLock());
+                    report(players, paused.retry(chunky, lockHeld));
+                }
+            });
+        }
+    }
+
     private void apply(int players, List<String> worlds) {
         Tasks chunky = tasks;
         if (chunky == null) {
@@ -79,34 +160,25 @@ public final class Pregen {
         }
         lockHeld = Files.exists(tools.paths.updateLock());
         if (lockHeld) {
-            LOGGER.debug("CosmioCraft server tools: the update lock exists; Chunky's tasks are left alone");
+            LOGGER.debug("CosmioCraft server tools: the update lock exists; Chunky's tasks are left alone for now");
+        }
+        report(players, paused.apply(chunky, players, worlds, lockHeld));
+    }
+
+    /** Writer thread: records what a change did, and what waits. */
+    private void report(int players, List<String> changed) {
+        waiting = paused.waits();
+        pausedView = paused.worlds();
+        if (changed.isEmpty()) {
             return;
         }
-        List<String> changed = new ArrayList<>();
         if (players > 0) {
-            for (String world : worlds) {
-                if (!paused.contains(world) && chunky.isRunning(world) && chunky.pause(world)) {
-                    paused.add(world);
-                    changed.add(world);
-                }
-            }
-            if (!changed.isEmpty()) {
-                tools.event(Event.of("pregen-paused").put("worlds", changed).put("players", players));
-                LOGGER.info("CosmioCraft server tools: paused Chunky in {} while players are online", changed);
-            }
+            tools.event(Event.of("pregen-paused").put("worlds", changed).put("players", players));
+            LOGGER.info("CosmioCraft server tools: paused Chunky in {} while players are online", changed);
         } else {
-            for (String world : paused) {
-                if (chunky.resume(world)) {
-                    changed.add(world);
-                }
-            }
-            paused.clear();
-            if (!changed.isEmpty()) {
-                tools.event(Event.of("pregen-continued").put("worlds", changed));
-                LOGGER.info("CosmioCraft server tools: continued Chunky in {}; no players online", changed);
-            }
+            tools.event(Event.of("pregen-continued").put("worlds", changed));
+            LOGGER.info("CosmioCraft server tools: continued Chunky in {}; no players online", changed);
         }
-        pausedView = List.copyOf(paused);
     }
 
     /** Chunky's thread: a task reported progress. One event a minute per world, and one when it finishes. */

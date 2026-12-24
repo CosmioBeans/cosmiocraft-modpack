@@ -1,0 +1,106 @@
+# Data files of the server's set under a folder name the game read before 1.21 and no longer reads (loot_tables,
+# structures, recipes, advancements, tags/items and the like), which the set has nowhere under the name the game
+# reads now. The game skips such a file and logs nothing. tools/check-mods.py fails for one that isn't listed here,
+# so a mod update that ships one is read when the mod is pinned, and for one here that is no longer lost.
+# A file whose loss shows in play gets a copy under the right name in the CosmioCraft mod instead
+# (mods/cosmiocraft/src/main/resources/data/<namespace>/): a tag there adds its entries to the tag, since tags merge.
+
+[[accepted]]
+mod = "etched"
+files = [
+    "data/etched/structures/village/desert/houses/desert_bard_house_1.nbt",
+    "data/etched/structures/village/plains/houses/plains_bard_house_1.nbt",
+    "data/etched/structures/village/savanna/houses/savanna_bard_house_1.nbt",
+    "data/etched/structures/village/snowy/houses/snowy_bard_house_1.nbt",
+    "data/etched/structures/village/taiga/houses/taiga_bard_house_1.nbt",
+]
+about = """\
+    The bard's house, which Etched adds to the house pools of five kinds of village. Without its template the piece \
+    has nothing to attach with, so the village takes another house and no bard's house is built. A bard still takes \
+    up the job at a placed job block. Etched is under the GPL, so its templates are not copied into the CosmioCraft \
+    mod."""
+
+[[accepted]]
+mod = "ftb-quests"
+files = [
+    "data/minecraft/tags/blocks/mineable/axe.json",
+    "data/minecraft/tags/blocks/mineable/pickaxe.json",
+    "data/minecraft/tags/blocks/needs_iron_tool.json",
+    "data/minecraft/tags/blocks/needs_stone_tool.json",
+]
+about = """\
+    The task screens and the loot crate opener have no tool that breaks them faster and need no tool of a tier. The \
+    quest book uses neither block."""
+
+[[accepted]]
+mod = "amendments"
+files = ["data/minecraft/tags/entity_types/impact_projectiles.json"]
+about = """\
+    Amendments' medium fireball and medium dragon fireball are not in the game's list of projectiles that act on \
+    the block they hit."""
+
+[[accepted]]
+mod = "explorers-compass"
+files = ["data/minecraft/tags/items/compasses.json"]
+about = "The Explorer's Compass is not in the game's item tag of compasses. No data file of the pack's mods uses that tag."
+
+[[accepted]]
+mod = "natures-compass"
+files = ["data/minecraft/tags/items/compasses.json"]
+about = "Nature's Compass is not in the game's item tag of compasses. No data file of the pack's mods uses that tag."
+
+[[accepted]]
+mod = "deep-aether"
+files = ["data/curios/tags/items/aether_gloves.json", "data/curios/tags/items/aether_ring.json"]
+about = """\
+    Tags for Curios slots. The Aether keeps its accessories in its own slots, and Deep Aether's gloves and rings \
+    are in the Aether's own tags for them, under the name the game reads."""
+
+[[accepted]]
+mod = "iron-furnaces"
+files = ["data/ironfurnaces/advancements/coal.json"]
+about = "The advancement for the rainbow coal is not loaded. Nothing asks for it."
+
+[[accepted]]
+mod = "create-power-loader"
+files = ["data/create_power_loader/advancements/recipes/misc/crafting/empty_andesite_chunk_loader.json"]
+about = "An advancement that only unlocks a recipe. The pack loads none of those: Quark unlocks every recipe."
+
+[[accepted]]
+mod = "moogs-structure-lib"
+files = ["data/moogs_structures/structures/barn.nbt"]
+about = "A sample piece of the library. No structure of the pack names it."
+
+[[accepted]]
+mod = "chipped"
+files = ["data/chipped/recipes/compat/conversion.json"]
+about = "A recipe for the metal blocks of mods the pack does not have (aluminum, bronze and the like)."
+
+[[accepted]]
+mod = "rustic-delight"
+files = ["data/rusticdelight/recipes/brewing/coffee.json"]
+about = "A recipe for Farmer's Respite's kettle. The pack does not have that mod."
+
+[[accepted]]
+mod = "simply-swords"
+files = ["data/simplyswords/recipes/eldritch_end/dreadtide_recipe.json"]
+about = "A recipe for Eldritch End. The pack does not have that mod."
+
+[[accepted]]
+mod = "supplementaries"
+files = [
+    "data/supplementaries/recipes/inspirations/blackboard_clear.json",
+    "data/supplementaries/recipes/inspirations/flag_clear.json",
+    "data/supplementaries/recipes/inspirations/flag_dye.json",
+]
+about = "Recipes for Inspirations' cauldrons. The pack does not have that mod."
+
+[[accepted]]
+mod = "oceans-delight"
+files = [
+    "data/diet/tags/items/grains.json",
+    "data/diet/tags/items/proteins.json",
+    "data/diet/tags/items/sugars.json",
+    "data/diet/tags/items/vegetables.json",
+]
+about = "Food groups for the Diet mod. The pack does not have that mod."

@@ -50,6 +50,14 @@
       "pack": "mod/sample:resourcepacks/extra",
       "value": "on",
       "why": "A sample built-in resource pack turned on."
+    },
+    {
+      "format": "ini",
+      "file": "config/sample/client.ini",
+      "section": "search",
+      "key": "tooltipSearchMode",
+      "value": "DISABLED",
+      "why": "A sample setting in a section of an INI file."
     }
   ],
   "server_other": [

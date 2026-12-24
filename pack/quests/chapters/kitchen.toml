@@ -35,7 +35,7 @@ xp = 100
 key = "cd_pickle"
 title = "In a pickle"
 needs = "cd_crops"
-text = "Cucumbers ferment into pickles. JEI shows how."
+text = "Cucumbers ferment into pickles in the vat, with vinegar and salt. JEI shows how."
 item = "culturaldelights:pickle*4"
 give = "minecraft:pointed_dripstone*4"
 
@@ -57,12 +57,41 @@ text = "A beanstalk, grown all the way to the top of the world."
 advancement = "culturaldelights:main/beanstalk"
 xp_levels = 10
 
+[[quest]]
+key = "cd_vat"
+title = "The vat"
+needs = "cd_crops"
+optional = true
+text = [
+  "Cultural Delights' vat ages what goes into it: it ferments as it stands, distills over a heat source and chills over ice.",
+  "Vinegar is the first thing to make: a water bucket, sugar and a brown mushroom, taken out with a glass bottle.",
+  "Fermented spider eyes come from the vat now: three spider eyes with vinegar. The game's own recipe is gone.",
+]
+item = "culturaldelights:vat"
+give = "culturaldelights:vinegar*2"
+
+[[quest]]
+key = "cd_oven"
+title = "The oven"
+needs = "cd_crops"
+optional = true
+text = [
+  "Cultural Delights' oven bakes on its own, like Farmer's Delight's stove. JEI shows what it bakes.",
+  "Apple pie, chocolate pie, sweet berry cheesecake and stuffed potatoes are baked in it now: the crafting table no longer makes them.",
+  "Pie crust takes wheat and butter, and butter is milk and salt.",
+]
+item = "culturaldelights:oven"
+give = "culturaldelights:butter*4"
+
 # Ocean's Delight
 [[quest]]
 key = "od_squid"
 title = "Squid rings"
 needs = "farming_food:cooking_pot"
-text = "With Ocean's Delight, a squid killed with a knife drops tentacles. The cooking pot turns them into squid rings."
+text = [
+  "With Ocean's Delight, a squid killed with a knife drops tentacles. The cooking pot turns them into squid rings.",
+  "With Cultural Delights, a squid drops whole and without its ink sac. A knife on the cutting board cuts it into calamari and, half the time, three ink sacs. A glow squid gives glow ink sacs the same way.",
+]
 item = "oceansdelight:squid_rings*4"
 give = ["farmersdelight:tomato*4", "farmersdelight:onion*2"]
 

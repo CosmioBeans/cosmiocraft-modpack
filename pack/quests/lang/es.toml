@@ -275,7 +275,10 @@ text = "Comer todos los platos que ofrece Farmer's Delight."
 
 [quest.farming_food.balanced_diet]
 title = "Una dieta equilibrada"
-text = "Comer todo lo comestible. Sí, incluso el ojo de araña."
+text = [
+  "Comer todos los alimentos vanilla. Sí, incluso el ojo de araña.",
+  "Aquí cuentan seis más: la pata de cangrejo cruda, la pata de cangrejo cocinada y la fruta ancestral de Quark, y el caramelo, el jabón y la Lumisene Bottle de Supplementaries. Los alimentos de los demás mods no se piden.",
+]
 
 [quest.farming_food.rd_cotton]
 title = "Algodón"
@@ -568,12 +571,15 @@ text = "Los ahogados a veces llevan tridentes."
 
 [quest.gear_combat.monsters_hunted]
 title = "Sin piedad"
-text = "Matar a uno de cada monstruo hostil vanilla."
+text = [
+  "Matar a uno de cada monstruo hostil vanilla.",
+  "Aquí cuentan cuatro más: el olvidado, el sabueso y el espectro de Quark, y el Plunderer, que tripula los galeones de Supplementaries.",
+]
 loot_title = "Bolsa del tesoro"
 
 [quest.gear_combat.hulk_hammer]
 title = "Golpe mutante"
-text = "El zombi mutante suelta el martillo mutante. Su golpe rompe bloques, también con la regla mobGriefing desactivada, porque lo blande un jugador."
+text = "El zombi mutante suelta el martillo mutante. Su golpe rompe bloques, incluso con la regla mobGriefing desactivada, porque lo blande un jugador."
 
 [quest.gear_combat.mutant_armor]
 title = "Sin huesos de más"
@@ -588,6 +594,79 @@ text = [
   "Los endermen del End sueltan dientes de enderman (Enderman Tooth). Dos dientes y un palo forman la hoja corrupta (Corrupted Blade), que teletransporta lo que golpea a un lugar al azar.",
   "El escudo corrupto, de dientes, hierro y tablones, teletransporta en cambio a quien ataca.",
 ]
+
+[quest.gear_combat.corrupted_shield]
+title = "Escudo corrupto"
+text = "Cuatro dientes de enderman (Enderman Tooth), cuatro lingotes de hierro y un tablón forman el escudo corrupto (Corrupted Shield). El atacante que bloquea es teletransportado a un lugar al azar."
+
+[quest.gear_combat.runic_weapon]
+title = "Grabado rúnico"
+text = [
+  "Una Runic Tablet, un arma de netherita de Simply Swords y un diamante, en la mesa de herrería, forman un arma rúnica, que lleva un poder rúnico al azar.",
+  "Una Runic Tablet también vuelve a sortear el poder de un arma rúnica, y repara las armas únicas.",
+]
+
+[quest.gear_combat.runic_forge]
+title = "Forja rúnica"
+text = [
+  "Cuatro lingotes de oro, dos fragmentos de amatista, una obsidiana, una mesa de herrería y una Runic Tablet forman la forja rúnica (Runic Forge), que despierta las armas únicas.",
+  "La descripción de un arma única muestra su nivel de despertar. Algunas habilidades quedan selladas hasta alcanzar un nivel.",
+]
+
+[quest.gear_combat.sword_on_a_stick]
+title = "Maravilla de la ingeniería"
+text = "Una Iron Longsword, un hilo y un palo, de arriba abajo en una columna de la mesa de trabajo, forman la Sword on a Stick: un arma única que se fabrica, no se encuentra."
+
+[quest.gear_combat.long_reach]
+title = "Largo alcance"
+text = [
+  "Better Combat da a cada tipo de arma su propio alcance. El de una halberd es un bloque y medio mayor que el alcance base, y el de un sai es menor que el base.",
+  "Esta misión pide una Iron Halberd y una Iron Glaive.",
+]
+
+[quest.gear_combat.both_hands]
+title = "A dos manos"
+text = [
+  "Las claymores, greataxes, greathammers, halberds, katanas y twinblades son armas a dos manos: junto a ellas no pelea una segunda arma en la otra mano.",
+  "Esta misión pide una Iron Greataxe y una Iron Twinblade.",
+]
+
+[quest.gear_combat.quick_hands]
+title = "Manos rápidas"
+text = [
+  "Los sais, rapiers y cutlasses son armas de una mano. Con una en cada mano, Better Combat golpea por turnos con la mano principal y con la otra.",
+  "Esta misión pide un Iron Sai, un Iron Rapier y un Iron Cutlass.",
+]
+
+[quest.gear_combat.chakram]
+title = "Ida y vuelta"
+text = "El golpe de un chakram lo lanza y lo trae de vuelta, lo que le da un alcance largo: dos bloques y medio sobre el alcance base."
+
+[quest.gear_combat.burn_zombie]
+title = "Arde, zombi, arde"
+text = [
+  "Un zombi mutante que cae no está muerto. A los siete segundos se levanta con un cuarto de su vida, hasta tres veces.",
+  "Un mechero o una carga ígnea, usados sobre él mientras está caído, lo prenden fuego y ya no se levanta. Tampoco se levanta si muere mientras arde.",
+]
+
+[quest.gear_combat.endersoul_hand]
+title = "Una mano amiga"
+text = [
+  "Un enderman mutante deja su mano de alma de ender (Endersoul Hand) al morir. Al usarla, teletransporta a quien la sostiene al bloque que mira, hasta a 256 bloques, y después descansa diez segundos.",
+  "Usada sobre un bloque estando agachado, levanta el bloque para lanzarlo.",
+]
+
+[quest.gear_combat.creeper_shard]
+title = "Mecha corta"
+text = [
+  "Un huevo de creeper-seguidor roto deja un trozo de creeper (Creeper Shard) una de cada tres veces, y pólvora las demás. Un huevo al que le cayó un rayo siempre deja el trozo, y explota.",
+  "Cada golpe con el trozo lo carga. Al usarlo después, suelta la carga como una explosión.",
+]
+
+[quest.gear_combat.no_bones]
+title = "Hueso duro de roer"
+text = "Matar a un esqueleto mutante con una ballesta llevando puesto el conjunto completo de esqueleto mutante: cráneo, pechera, grebas y botas."
+loot_title = "Bolsa del cazador"
 
 [chapter.decoration]
 title = "Muebles y decoración"
@@ -703,7 +782,23 @@ text = "Elote de la olla, un Fish Taco y una Eggplant Burger. JEI muestra cómo 
 
 [quest.kitchen.cd_pickle]
 title = "En salmuera"
-text = "El Cucumber fermenta y se convierte en Pickle. JEI muestra cómo."
+text = "El Cucumber fermenta en el Vat, con Vinegar y sal, y se convierte en Pickle. JEI muestra cómo."
+
+[quest.kitchen.cd_vat]
+title = "El Vat"
+text = [
+  "El Vat de Cultural Delights añeja lo que se le pone: fermenta tal como está, destila sobre una fuente de calor y enfría sobre hielo.",
+  "Lo primero es el Vinegar: un cubo de agua, azúcar y un champiñón marrón, que se saca con una botella de cristal.",
+  "Los ojos de araña fermentados salen ahora del Vat: tres ojos de araña con Vinegar. La receta propia del juego ya no existe.",
+]
+
+[quest.kitchen.cd_oven]
+title = "El Oven"
+text = [
+  "El Oven de Cultural Delights hornea por sí solo, como la parrilla de Farmer's Delight. JEI muestra qué hornea.",
+  "La tarta de manzana, la tarta de chocolate, el cheesecake de bayas dulces y la papa rellena se hornean ahí ahora: la mesa de trabajo ya no los hace.",
+  "La masa de tarta lleva trigo y Butter, y la Butter es leche y sal.",
+]
 
 [quest.kitchen.cd_salt]
 title = "¿Por qué tan salado?"
@@ -715,7 +810,10 @@ text = "Hacer crecer un Beanstalk hasta lo más alto del mundo."
 
 [quest.kitchen.od_squid]
 title = "Anillos de Calamar"
-text = "Con Ocean's Delight, un calamar matado con un cuchillo suelta tentáculos. En la olla se cocinan como Anillos de Calamar."
+text = [
+  "Con Ocean's Delight, un calamar matado con un cuchillo suelta tentáculos. En la olla se cocinan como Anillos de Calamar.",
+  "Con Cultural Delights, un calamar cae entero y sin su saco de tinta. Un cuchillo sobre la tabla de picar lo corta en Raw Calamari y, la mitad de las veces, tres sacos de tinta. Un calamar luminoso da sacos de tinta luminosa de la misma forma.",
+]
 
 [quest.kitchen.od_guardian]
 title = "Sopa de Guardián"
@@ -1271,7 +1369,7 @@ text = "El bioma subterráneo luminoso de Quark, muy por debajo de la superficie
 
 [quest.biomes.adventuring_time]
 title = "Hora de aventuras"
-text = "Visitar todos los biomas vanilla del mundo normal."
+text = "Visitar todos los biomas vanilla del mundo normal, y la floresta centelleante de Quark."
 
 [quest.biomes.globetrotter]
 title = "Biomes O' Plenty a montones"
@@ -1392,7 +1490,10 @@ text = "Las casas señoriales illager de Dungeons and Taverns son más pequeñas
 
 [quest.structures.mansion]
 title = "Mansión del bosque"
-text = "En lo profundo de un bosque oscuro. Los cartógrafos venden mapas que llevan hasta ella."
+text = [
+  "En lo profundo de un bosque oscuro. Los cartógrafos venden mapas que llevan hasta ella.",
+  "Las mansiones comparten sus lugares con las casas señoriales illager de Dungeons and Taverns: donde iría una puede estar la otra, así que las mansiones quedan más lejos entre sí que en el juego base.",
+]
 loot_title = "El secreto de la mansión"
 
 [quest.structures.all_illager]
@@ -1746,6 +1847,7 @@ text = "Montar una jirafa con un mapa en la mano."
 
 [quest.wildlife.tortoise]
 title = "Tortoise Egg"
+text = "Las Tortoise ponen sus huevos sobre hierba, tierra, arena o barro. El huevo solo cae cuando lo rompe una herramienta con Toque de seda."
 
 [quest.wildlife.duck]
 title = "Duck Egg"
@@ -1760,7 +1862,10 @@ text = "Un ranúnculo, esquilado de una vacaflor. Con él se hace tinte amarillo
 
 [quest.wildlife.beehive]
 title = "Apiarios de todo tipo"
-text = "Friends & Foes añade apiarios de cada tipo de madera. Esta misión pide los once."
+text = [
+  "Friends & Foes añade apiarios de cada tipo de madera. Esta misión pide los once.",
+  "Cada uno se hace con sus propios tablones: el apiario propio del juego ahora lleva solo tablones de roble.",
+]
 
 [quest.wildlife.copper_golem]
 title = "Gólem de cobre"
@@ -1808,7 +1913,10 @@ text = "Liberar a un allay de un puesto de saqueadores o de una mansión del bos
 
 [quest.wildlife.breed_all]
 title = "De dos en dos"
-text = "Criar todos los animales de vanilla."
+text = [
+  "Criar todos los animales de vanilla.",
+  "Aquí cuentan tres más: el cangrejo, el sabueso y el shiba de Quark. Los cangrejos aceptan trigo, pollo crudo o pescado; un sabueso o un shiba domesticados aceptan carne, como un lobo.",
+]
 loot_title = "Bolsa grande de suministros"
 
 [quest.wildlife.pearl]
@@ -1839,16 +1947,53 @@ text = "Un conejo de mar, atrapado en un cubo de agua. Su baba se puede embotell
 title = "Pólvora y especias"
 text = [
   "Una poción de Chemical X. Lanzada a un muñeco de nieve lo vuelve un muñeco de nieve mutante, y lanzada a un cerdo que comió un ojo de araña fermentado lo vuelve un cerdo-araña.",
-  "El mutante que nace despeja los bloques rompibles del espacio en el que crece, también con la regla mobGriefing desactivada: conviene lanzarla lejos de las construcciones.",
+  "El mutante que nace despeja los bloques rompibles del espacio en el que crece, incluso con la regla mobGriefing desactivada: conviene lanzarla lejos de las construcciones.",
 ]
 
 [quest.wildlife.creeper_minion]
 title = "Creeper-seguidor"
-text = "Un creeper-seguidor nacido de su huevo sigue al jugador que lo hizo nacer. Romper el huevo en cambio lo hace explotar como TNT."
+text = "Un creeper-seguidor nacido de su huevo sigue al jugador que lo hizo nacer. Romper el huevo en cambio deja pólvora o un trozo de creeper."
 
 [quest.wildlife.ancient_pearl]
 title = "Un amigo de las islas"
 text = "Los endermen de las islas exteriores del End sueltan la perla antigua (Ancient Pearl). Al lanzarla llama a un enderman aliado que pelea por su dueño; usar la perla en ese enderman agachado la recupera."
+
+[quest.wildlife.spider_pig]
+title = "Cerdo-araña"
+text = [
+  "Un cerdo que comió un ojo de araña fermentado y recibe después Chemical X se vuelve un cerdo-araña. Trepa paredes, deja telarañas, y vuelve cerdos-araña a las arañas y los cerdos que mata.",
+  "Una muerte lo doma: cuando mata a un creeper-seguidor que pertenece a un jugador, pasa a ser de ese jugador. Su dueño puede ensillarlo y montarlo, y la comida lo cura.",
+]
+
+[quest.wildlife.mutant_snow_golem]
+title = "Frosty"
+text = "Chemical X lanzado a un muñeco de nieve lo vuelve un muñeco de nieve mutante, que arroja bloques de hielo a los monstruos. El primer jugador que le hace clic derecho pasa a ser su dueño, y unas tijeras le quitan la calabaza iluminada."
+
+[quest.wildlife.tiny_cactus]
+title = "Afeitado al ras"
+text = "Unas tijeras usadas sobre un creeper del desierto o de las tierras baldías le cortan su cactus diminuto (Tiny Cactus), una planta pequeña que también entra en una maceta."
+
+[quest.wildlife.creeper_kinds]
+title = "Creepers de cada tierra"
+text = [
+  "Creeper Overhaul da a los desiertos, las junglas, las taigas, los bosques de abedules, los pantanos, las cuevas y más tierras un creeper propio. Esta misión pide uno de cada uno de esos seis.",
+  "Algunos pelean a su manera. Los creepers del bambú, de la sabana y de la nieve golpean con los brazos, el del bosque oscuro ciega, y el de los hongos envenena y vuelve micelio la hierba y la tierra.",
+]
+
+[quest.wildlife.icy_pearl]
+title = "Ola de frío"
+text = [
+  "Enderman Overhaul da a muchas tierras un enderman propio, y varios llevan una perla propia. Los endermen de las llanuras nevadas y de los picos de hielo sueltan la perla helada (Icy Pearl): al lanzarla, congela a las criaturas cercanas al lugar donde cae.",
+  "Cualquiera de estas perlas se puede convertir en una perla de ender común en la mesa de trabajo, y sirve igual que una para hacer un ojo de ender.",
+]
+
+[quest.wildlife.bubble_pearl]
+title = "Tiro recto"
+text = "Los endermen de coral de los océanos cálidos sueltan la perla de burbuja (Bubble Pearl), una perla de ender que vuela en línea recta y no cae."
+
+[quest.wildlife.summoner_pearl]
+title = "Perla invocadora"
+text = "Los endermen de los pantanos y de las colinas ventosas sueltan la perla invocadora (Summoner Pearl). Al lanzarla, teletransporta a las criaturas cercanas al lugar donde cae."
 
 [chapter.nether]
 title = "El Nether"
@@ -2020,6 +2165,14 @@ title = "Gira infernal"
 text = "Siete lugares de Moog's Nether Structures: una arena, la aguja colgante, huesos de gigante, un monumento de hongo, la torre del Nether, la torre de cobre y el tren."
 loot_title = "Bolsa del guía"
 
+[quest.nether.forest_pearls]
+title = "Perlas del bosque"
+text = "Los endermen del bosque carmesí sueltan la perla carmesí (Crimson Pearl), y los del bosque distorsionado la perla distorsionada (Warped Pearl). Las dos teletransportan como una perla de ender: la carmesí da Fuerza II al llegar, la distorsionada Resistencia II."
+
+[quest.nether.soul_pearl]
+title = "Alma atada"
+text = "Los endermen del valle de almas sueltan la perla de alma (Soul Pearl). Usada sobre una criatura estando agachado, ata a esa criatura. Al lanzarla, lleva a la criatura atada al lugar donde cae."
+
 [chapter.the_end]
 title = "El End"
 subtitle = "El dragón, las ciudades y los castillos de Dungeons and Taverns"
@@ -2124,6 +2277,10 @@ text = "El enderskog, un gran árbol del End exterior."
 title = "De punta a punta"
 text = "Siete monumentos del End exterior: el patio del enderkeep, la ciudadela fantasma, el arco místico, un gran barco, el enderskog, el starlight voyager y el jardín mítico."
 loot_title = "Bolsa del navegante"
+
+[quest.the_end.corrupted_pearl]
+title = "Perla corrupta"
+text = "Los endermen del End sueltan la perla corrupta (Corrupted Pearl). Al lanzarla, teletransporta lo que golpea a un lugar al azar."
 
 [chapter.aether]
 title = "El Aether"
@@ -3330,6 +3487,32 @@ text = [
   "En un tren u otro artefacto animado carga los 3 por 3 chunks a su alrededor sin rotación. Junto a una estación de tren carga esa área mientras haya un tren.",
 ]
 
+[quest.create.liquid_dye]
+title = "Tinte líquido"
+text = [
+  "Un tinte y un cuarto de cubo de agua, mezclados en una cuenca, forman un cuarto de cubo de tinte líquido de ese color. Una mezcladora con calor lo vuelve a convertir en el tinte.",
+  "Derramado, el tinte líquido tiñe los objetos y las criaturas que lo tocan, y donde se encuentra con lava se vuelve hormigón de su color. Esta misión pide un cubo del rojo.",
+]
+
+[quest.create.bulk_coloring]
+title = "Teñido a granel"
+text = "Un ventilador revestido que sopla a través de tinte líquido tiñe los objetos de su corriente como lo haría fabricarlos con ese tinte, la lana por ejemplo. Las ovejas y otras criaturas en la corriente también se tiñen, con la armadura que llevan. Esta misión pide 16 lanas rojas."
+
+[quest.create.dragon_breath]
+title = "Aliento de dragón de grifo"
+text = [
+  "Un escurridor vacía un frasco de aliento de dragón en un cuarto de cubo del fluido, y un surtidor lo vuelve a embotellar.",
+  "El aliento de dragón que fluye y se encuentra con lava se vuelve piedra del End.",
+]
+
+[quest.create.bulk_ending]
+title = "Transformación del End a granel"
+text = "Un ventilador revestido que sopla a través de aliento de dragón o de una cabeza de dragón vuelve la roca (Cobblestone) en piedra del End, los ladrillos de piedra en ladrillos de piedra del End, las manzanas en fruta chorus y el cuero en membranas de phantom. Esta misión pide 16 ladrillos de piedra del End."
+
+[quest.create.bulk_enchanting]
+title = "Encantamiento a granel"
+text = "Un ventilador revestido que sopla a través de una nube dorada (Golden Aercloud) hace el trabajo del altar del Aether sobre los objetos de su corriente, reparaciones incluidas, e incuba huevos de moa. Esta misión pide cuatro Healing Stone."
+
 [chapter.quark]
 title = "Quark"
 subtitle = "Pequeños detalles que mejoran Minecraft"
@@ -3500,6 +3683,13 @@ text = "Guarda varios tipos de flecha. Mantener Alt+Q para elegir cuál disparar
 [quest.supplementaries.cannon]
 title = "Fuego"
 text = "Un cañón dispara balas de cañón, o casi cualquier otra cosa que se cargue. Para esta misión, tiene que disparar a un jugador."
+
+[quest.supplementaries.galleon]
+title = "Galeón"
+text = [
+  "Los galeones navegan los océanos, lejos de las aldeas y de los monumentos oceánicos. Los tripulan Plunderers y saqueadores.",
+  "A bordo hay cofres, cañones y cajas fuertes. Las cajas fuertes guardan lo mejor: diamantes y, a veces, el Blast Armor Trim, que no se encuentra en ningún otro lugar.",
+]
 
 [quest.supplementaries.wrench]
 title = "Llave de tuerca"
@@ -4090,7 +4280,7 @@ title = "Tiradores de rocas"
 title = "Caza de mutantes"
 text = [
   "Los zombis, esqueletos, creepers y endermen mutantes son raros y fuertes. Con la regla mobGriefing desactivada, no rompen bloques por sí solos.",
-  "Tres cosas rompen bloques aun así, todas empezadas por un jugador: Chemical X lanzado a una criatura, que despeja el espacio en el que crece el mutante; un huevo de creeper-seguidor, que explota como TNT al romperse; y el martillo mutante y el trozo de creeper en manos de un jugador.",
+  "Tres cosas rompen bloques aun así, todas empezadas por un jugador: Chemical X lanzado a una criatura, que despeja el espacio en el que crece el mutante; un huevo de creeper-seguidor al que le cayó un rayo, que explota al romperse; y el martillo mutante y el trozo de creeper en manos de un jugador.",
 ]
 kill_title = "Mutantes de cualquier tipo"
 
@@ -4122,7 +4312,7 @@ loot_title = "El agradecimiento de la aldea"
 [quest.bounty_boards.decree]
 title = "Pregonero"
 text = [
-  "Los decretos deciden qué tipo de encargos publica un tablero: agricultura, pesca, caza de criaturas, albañilería y más.",
+  "Los decretos deciden qué tipo de encargos publica un tablero: agricultura, pesca, cocina, carpintería y más.",
   "Fabricar uno y colocarlo en un tablero.",
 ]
 
@@ -4426,7 +4616,7 @@ text = "Domesticar un lobo de cada especie."
 
 [quest.collections.potions]
 title = "Mezcla explosiva"
-text = "Tener todos los efectos de pociones a la vez."
+text = "Tener todos los efectos de pociones a la vez. La Resiliencia de Quark, que se elabora con un caparazón de cangrejo, es uno de ellos."
 
 [quest.collections.fish_world]
 title = "Peces del mundo"
@@ -4450,6 +4640,30 @@ text = [
 title = "Hasta el último diseño"
 text = "Aplicar cada diseño de armadura del juego al menos una vez: los del juego base y los trece de More Armor Trims."
 loot_title = "Bolsa del herrero"
+
+[quest.collections.unique_hive]
+title = "Únicas: colmena y cera"
+text = "Cuatro armas únicas, que aparecen en cofres de mazmorras y estructuras."
+
+[quest.collections.unique_stars]
+title = "Únicas: estrellas"
+text = "Cuatro armas únicas, que aparecen en cofres de mazmorras y estructuras."
+
+[quest.collections.unique_sea]
+title = "Únicas: aguas profundas"
+text = "Cuatro armas únicas, que aparecen en cofres de mazmorras y estructuras."
+
+[quest.collections.unique_shadow]
+title = "Únicas: sombras"
+text = "Cuatro armas únicas, que aparecen en cofres de mazmorras y estructuras."
+
+[quest.collections.unique_odd]
+title = "Únicas: rarezas"
+text = "Seis armas únicas, que aparecen en cofres de mazmorras y estructuras."
+
+[quest.collections.enderman_hoods]
+title = "Capuchas de tres tierras"
+text = "Una capucha deja a quien la lleva mirar a los endermen sin enfurecerlos. Más o menos uno de cada diez endermen de las tierras baldías, de la sabana y de las llanuras nevadas suelta su capucha."
 
 [chapter.supply_runs]
 title = "Entregas de suministros"

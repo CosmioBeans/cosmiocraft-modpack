@@ -7,6 +7,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
+/**
+ * Reading and comparing pack versions: three numbers, no other format, compared as numbers and not as text.
+ */
 class PackVersionTest {
     private static PackVersion version(String text) {
         return PackVersion.parse(text).orElseThrow();

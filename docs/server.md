@@ -70,11 +70,11 @@ bash <server folder>/cosmiocraft/release/server/install.sh   # without a service
 bash CosmioCraft/server/install.sh <server folder>           # with a service: that release unpacked as root, as root
 ```
 
-Root never runs the copy in the server folder, which belongs to the server's account; the release is on
-`releases/tag/v<version>`. The run leaves the server, world and settings as they are (the server can keep running),
-offers the dashboard if it is missing, and updates what the installer made outside the folder: the commands in
-`/usr/local/sbin`, the service's start step, the dashboard's service and its polkit rule, each replaced file copied
-to the updater's backup folder first. An installer from another release refuses and names the one to run.
+Root never runs the copy in the server folder, which belongs to the server's account; the release's archive is on
+the repository's `releases/tag/v<version>` page. The run leaves the server, world and settings as they are (the server
+can keep running), offers the dashboard if it is missing, and updates what the installer made outside the folder: the
+commands in `/usr/local/sbin`, the service's start step, the dashboard's service and its polkit rule, each replaced
+file copied to the updater's backup folder first. An installer from another release refuses and names the one to run.
 
 ### Ports and firewall
 
@@ -90,6 +90,11 @@ sudo firewall-cmd --permanent --add-port=25565/tcp --add-port=24454/udp && sudo 
 
 On Windows, allow Java when Windows Defender Firewall asks at the server's first start. For players outside the local
 network, also forward both ports on the router to the server machine.
+
+A server open to the internet gets status requests from scanners as well as from players' server lists. When such a
+connection breaks off, the game logs `Error sending packet clientbound/minecraft:disconnect` with
+`Sending unknown packet` and a long trace: it tries to send a disconnect message, which a status request has no
+packet for, and closes the connection anyway. The line is the game's own, concerns no player, and needs nothing done.
 
 ## Running the server
 
@@ -118,11 +123,10 @@ after logout. Both scripts first put in a waiting update (see [Updating](#updati
 The dashboard is a web page for running the server from any computer or phone on the local network, in the CosmioCraft
 app's 12 languages. The **Logbook**, its home page, shows the server's state, who is online, Needs attention, and the
 events from two months of the game's logs. **Console** shows the live log, with a prompt for console commands (over
-RCON).
-**Health** shows performance by dimension, the joins of the last 24 hours with the longest tick around each, crash
-reports with the mods they name, the log's warnings and errors by source, and a 10-second tracking run (NeoForge's
-`neoforge track` over RCON) that names the entities and block entities costing the most tick time; online operators see
-its messages while the game's `broadcast-rcon-to-ops` is on (the default).
+RCON). **Health** shows performance by dimension, the joins of the last 24 hours with the longest tick around each,
+crash reports with the mods they name, the log's warnings and errors by source, and a 10-second tracking run
+(NeoForge's `neoforge track` over RCON) that names the entities and block entities costing the most tick time; online
+operators see its messages while the game's `broadcast-rcon-to-ops` is on (the default).
 [Players](#players-and-addresses), [World](#the-world-page) and [Server](#the-server-page) are described below.
 
 Needs attention lists what calls for an operator, such as refused joins, a known name from a new address, unexpected
@@ -432,9 +436,9 @@ service when the update asks (for `--rollback`, for example).
 
 An update never stops or starts the server. Before anything changes, it checks the release against its `SHA256SUMS`
 (and, once the pack's releases are signed, `SHA256SUMS` against the keys the installed release lists:
-[SECURITY.md](../SECURITY.md#how-releases-are-checked)), works out what changes (mods and gun packs in `tacz`, NeoForge, the quest book, the pack's settings), and downloads
-and checks every new file. Mods and gun packs added by hand are never taken out; the updater lists those mods, since
-players' games won't have them.
+[SECURITY.md](../SECURITY.md#how-releases-are-checked)), works out what changes (mods and gun packs in `tacz`,
+NeoForge, the quest book, the pack's settings), and downloads and checks every new file. Mods and gun packs added by
+hand are never taken out; the updater lists those mods, since players' games won't have them.
 
 While the server runs, the checked files wait in `cosmiocraft/pending/` and go in at its next start, before the game
 starts (`start.sh`, `start.bat`, or the service's start step); while it is stopped, they go in at once. Either way,
@@ -544,7 +548,7 @@ console (then `save-on`).
 
 An update first checks that the disks have room for its downloads and the world's backup, with 512 MB to spare; a
 download larger than the release lists stops at once. The dashboard's world backup needs the world's size and 256 MB
-free in `WORLD_BACKUPS`, and removes a `.part` file that a killed backup left for an hour.
+free in `WORLD_BACKUPS`, and removes the `.part` file of a killed backup once nothing has written to it for an hour.
 
 ### Restoring the world
 

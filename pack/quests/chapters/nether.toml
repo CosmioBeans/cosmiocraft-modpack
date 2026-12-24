@@ -178,7 +178,7 @@ title = "Strange Nether"
 needs = "enter"
 text = "Biomes O' Plenty grows new Nether biomes too, like the visceral heap and the crystalline chasm."
 biome = "biomesoplenty:crystalline_chasm"
-give = "minecraft:golden_carrot*6"
+give = "biomesoplenty:rose_quartz_chunk*4"
 
 [[quest]]
 key = "explore_nether"
@@ -265,7 +265,7 @@ title = "Warped citadel"
 needs = "enter"
 text = "A citadel of Bygone Nether in the warped forest."
 advancement = "bygonenether:citadel"
-give = "minecraft:ender_pearl*2"
+give = "bygonenether:warped_ender_pearl*2"
 
 [[quest]]
 key = "portlet"
@@ -346,3 +346,21 @@ text = "Seven sights of Moog's Nether Structures: an arena, the hanging spire, g
 advancement = "mns:nether_tour"
 loot = "cosmiocraft:chests/quest_bag_rare"
 loot_title = "Tour guide's bag"
+
+[[quest]]
+key = "forest_pearls"
+title = "Forest pearls"
+needs = "enter"
+optional = true
+text = "The endermen of the crimson forest drop the crimson pearl, and those of the warped forest the warped pearl. Both teleport as an ender pearl does: the crimson one gives Strength II on arrival, the warped one Resistance II."
+items = ["endermanoverhaul:crimson_pearl", "endermanoverhaul:warped_pearl"]
+give = "minecraft:blaze_powder*4"
+
+[[quest]]
+key = "soul_pearl"
+title = "Bound soul"
+needs = "enter"
+optional = true
+text = "The endermen of the soul sand valley drop the soul pearl. Used on a mob while crouching, it binds that mob. Thrown, it brings the bound mob to where it lands."
+item = "endermanoverhaul:soul_pearl"
+give = "minecraft:soul_lantern*2"

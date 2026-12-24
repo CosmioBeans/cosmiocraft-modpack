@@ -56,9 +56,9 @@ server.properties). The world records travel with the world when it is copied or
   the network threads only hand it small copies. Its queue holds 4096 tasks; when it is full a task is dropped and
   counted (`writer.dropped` in state.json) instead of making the game wait.
 - The mod reads the world's records once while the server starts, before any player can join.
-- state.json, rules.json and the world files are replaced whole: the writer writes `<name>.tmp`, makes sure it is on the disk,
-  and moves it over the file in one step, so a reader never sees half a file and a power loss never leaves an empty
-  one. A write the full queue dropped, or one that failed, is made again at the next flush.
+- state.json, rules.json and the world files are replaced whole: the writer writes `<name>.tmp`, makes sure it is on the
+  disk, and moves it over the file in one step, so a reader never sees half a file and a power loss never leaves an
+  empty one. A write the full queue dropped, or one that failed, is made again at the next flush.
 - Event files are only appended to, and each line is flushed as it is written, so a reader can follow them while the
   server runs.
 - While the dashboard has turned saving off (`save-off`, for a backup), the mod only appends events. It writes
@@ -168,8 +168,8 @@ runs while the game finishes a login, so a slow login shows as one long tick.
 
 | Type | When | Fields |
 |---|---|---|
-| `pregen-paused` | A player joined; the mod paused Chunky's running tasks | `worlds` (dimension ids), `players` |
-| `pregen-continued` | The last player left; the mod continued the tasks it paused | `worlds` |
+| `pregen-paused` | A player joined; the mod paused Chunky's running tasks. While the pack updater's lock exists, once it is gone | `worlds` (dimension ids), `players` |
+| `pregen-continued` | The last player left; the mod continued the tasks it paused. While the pack updater's lock exists, once it is gone | `worlds` |
 | `pregen-progress` | At most once a minute per task | `world`, `chunks`, `percent`, `rate` (chunks per second), `etaSeconds` |
 | `pregen-done` | A task finished | the same fields as `pregen-progress` |
 
@@ -277,10 +277,9 @@ The server's status answer (what the multiplayer list and the app read) gets one
 ```
 
 `pack` comes from release.json, `restartAt` (a restart under way, else the planned one) and `maintenance` from
-control.json, `day` from the overworld. Unknown
-values are null. Everything else in the answer is NeoForge's, unchanged. Anyone who can reach the port can read it,
-so it holds nothing private. If the object cannot be added (the server has not started yet, or the answer would get
-too long), the server answers without it.
+control.json, `day` from the overworld. Unknown values are null. Everything else in the answer is NeoForge's,
+unchanged. Anyone who can reach the port can read it, so it holds nothing private. If the object cannot be added (the
+server has not started yet, or the answer would get too long), the server answers without it.
 
 ## addresses.json
 
@@ -289,12 +288,13 @@ too long), the server answers without it.
   "203.0.113.10": {"first": "...", "last": "...", "joins": 14, "approved": false}}}}}
 ```
 
-Names are keyed in lower case. An address is added when a player joins from it, or when an operator approves it
-with `/cosmiocraft approve`. When someone tries to log in with a known name from an address the name never used, the
-mod writes an `address-alert` event and a log line, and, if `alertOperators` is on, sends one chat line to each online
-operator in the operator's language. The same name alerts again from the same network (an IPv4 address, or an IPv6
-/64) after 10 minutes at the earliest, and the chat line comes at most once in 10 minutes for each name, however many
-networks the attempts come from.
+Names are keyed in lower case. An address is added when a player joins from it, or when an operator approves it with
+`/cosmiocraft approve`. With EasyAuth the join counts once the player has signed in: EasyAuth asks for the password
+after the join, so a player who leaves or is kicked before giving it adds no address. When someone tries to log in with
+a known name from an address the name never used, the mod writes an `address-alert` event and a log line, and, if
+`alertOperators` is on, sends one chat line to each online operator in the operator's language. The same name alerts
+again from the same network (an IPv4 address, or an IPv6 /64) after 10 minutes at the earliest, and the chat line comes
+at most once in 10 minutes for each name, however many networks the attempts come from.
 
 ## world.json
 
@@ -404,8 +404,8 @@ and the command that lets it in.
 | `logbook [count]` | The dashboard's latest actions (10, at most 50), in English as recorded |
 | `approve <name> [<address>]` | Lets a login the hold refused for that name in the last 24 hours join from its address, and adds the address to the name's history. The address is needed when the name was held from more than one; the dashboard always names it |
 
-Backup names complete from the dashboard's list. `approve`, `settings reload` and the first part of `status` are the mod's
-own; every other command is the dashboard's work, passed to it in files:
+Backup names complete from the dashboard's list. `approve`, `settings reload` and the first part of `status` are the
+mod's own; every other command is the dashboard's work, passed to it in files:
 
 1. The mod writes `<server>/cosmiocraft/server-mod/requests/<id>.json`, where the id is a random UUID:
 

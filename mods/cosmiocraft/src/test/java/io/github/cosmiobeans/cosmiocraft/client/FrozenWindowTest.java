@@ -5,6 +5,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
+/**
+ * How long the window keeps answering the system while the game stands still: through a long freeze, not past the
+ * point where the window has hung, and counted for each freeze from its own start.
+ */
 class FrozenWindowTest {
     @Test
     void answersThroughALongFreeze() {

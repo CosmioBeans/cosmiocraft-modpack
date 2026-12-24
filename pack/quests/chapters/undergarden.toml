@@ -17,7 +17,7 @@ title = "The forgotten land"
 needs = "catalyst"
 shape = "gear"
 text = [
-  "Below the overworld lies a land with no sun: forests of smogstem and wigglewood, mushroom bogs and frozen fields.",
+  "Below the Overworld lies a land with no sun: forests of smogstem and wigglewood, mushroom bogs and frozen fields.",
   "The Rotspawn hunt in the dark. Torches go a long way here.",
 ]
 advancement = "undergarden:undergarden/enter_undergarden"
@@ -99,7 +99,7 @@ title = "Rotspawn"
 needs = "enter"
 text = "Rotlings, rotwalkers, rotbelchers and rotbeasts: the reason to travel with light."
 advancement = "undergarden:undergarden/kill_rotling"
-give = ["minecraft:torch*16", "minecraft:golden_carrot*8"]
+give = ["undergarden:shard_torch*16", "undergarden:roasted_underbeans*8"]
 
 [[quest]]
 key = "shard_torch"
@@ -136,7 +136,7 @@ title = "Forgotten halls"
 needs = "enter"
 text = "Catacombs, held by the Forgotten and their guardian. Their chests can hold the smithing template for Forgotten tools."
 advancement = "undergarden:undergarden/catacombs"
-give = ["minecraft:golden_apple*2", "minecraft:torch*16"]
+give = ["minecraft:golden_apple*2", "undergarden:shard_torch*16"]
 
 [[quest]]
 key = "battleaxe"
