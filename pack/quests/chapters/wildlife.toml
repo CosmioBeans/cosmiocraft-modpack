@@ -113,7 +113,10 @@ give = "minecraft:honey_bottle*2"
 key = "beehive"
 title = "Hive of variety"
 needs = "welcome:welcome"
-text = "Friends & Foes adds beehives in every wood. This quest wants all eleven."
+text = [
+  "Friends & Foes adds beehives in every wood. This quest wants all eleven.",
+  "Each is made from its own planks: the game's own beehive takes oak planks only now.",
+]
 advancement = "friendsandfoes:husbandry/beehive"
 give = "minecraft:campfire"
 

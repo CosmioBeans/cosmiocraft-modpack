@@ -776,7 +776,23 @@ text = "Elote de la olla, un Fish Taco y una Eggplant Burger. JEI muestra cómo 
 
 [quest.kitchen.cd_pickle]
 title = "En salmuera"
-text = "El Cucumber fermenta y se convierte en Pickle. JEI muestra cómo."
+text = "El Cucumber fermenta en el Vat, con Vinegar y sal, y se convierte en Pickle. JEI muestra cómo."
+
+[quest.kitchen.cd_vat]
+title = "El Vat"
+text = [
+  "El Vat de Cultural Delights añeja lo que se le pone: fermenta tal como está, destila sobre una fuente de calor y enfría sobre hielo.",
+  "Lo primero es el Vinegar: un cubo de agua, azúcar y un champiñón marrón, que se saca con una botella de cristal.",
+  "Los ojos de araña fermentados salen ahora del Vat: tres ojos de araña con Vinegar. La receta propia del juego ya no existe.",
+]
+
+[quest.kitchen.cd_oven]
+title = "El Oven"
+text = [
+  "El Oven de Cultural Delights hornea por sí solo, como la parrilla de Farmer's Delight. JEI muestra qué hornea.",
+  "La tarta de manzana, la tarta de chocolate, el cheesecake de bayas dulces y la papa rellena se hornean ahí ahora: la mesa de trabajo ya no los hace.",
+  "La masa de tarta lleva trigo y Butter, y la Butter es leche y sal.",
+]
 
 [quest.kitchen.cd_salt]
 title = "¿Por qué tan salado?"
@@ -788,7 +804,10 @@ text = "Hacer crecer un Beanstalk hasta lo más alto del mundo."
 
 [quest.kitchen.od_squid]
 title = "Anillos de Calamar"
-text = "Con Ocean's Delight, un calamar matado con un cuchillo suelta tentáculos. En la olla se cocinan como Anillos de Calamar."
+text = [
+  "Con Ocean's Delight, un calamar matado con un cuchillo suelta tentáculos. En la olla se cocinan como Anillos de Calamar.",
+  "Con Cultural Delights, un calamar cae entero y sin su saco de tinta. Un cuchillo sobre la tabla de picar lo corta en Raw Calamari y, la mitad de las veces, tres sacos de tinta. Un calamar luminoso da sacos de tinta luminosa de la misma forma.",
+]
 
 [quest.kitchen.od_guardian]
 title = "Sopa de Guardián"
@@ -1465,7 +1484,10 @@ text = "Las casas señoriales illager de Dungeons and Taverns son más pequeñas
 
 [quest.structures.mansion]
 title = "Mansión del bosque"
-text = "En lo profundo de un bosque oscuro. Los cartógrafos venden mapas que llevan hasta ella."
+text = [
+  "En lo profundo de un bosque oscuro. Los cartógrafos venden mapas que llevan hasta ella.",
+  "Las mansiones comparten sus lugares con las casas señoriales illager de Dungeons and Taverns: donde iría una puede estar la otra, así que las mansiones quedan más lejos entre sí que en el juego base.",
+]
 loot_title = "El secreto de la mansión"
 
 [quest.structures.all_illager]
@@ -1834,7 +1856,10 @@ text = "Un ranúnculo, esquilado de una vacaflor. Con él se hace tinte amarillo
 
 [quest.wildlife.beehive]
 title = "Apiarios de todo tipo"
-text = "Friends & Foes añade apiarios de cada tipo de madera. Esta misión pide los once."
+text = [
+  "Friends & Foes añade apiarios de cada tipo de madera. Esta misión pide los once.",
+  "Cada uno se hace con sus propios tablones: el apiario propio del juego ahora lleva solo tablones de roble.",
+]
 
 [quest.wildlife.copper_golem]
 title = "Gólem de cobre"
