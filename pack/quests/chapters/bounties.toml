@@ -93,7 +93,7 @@ repeat = true
 cooldown = "1d"
 text = [
   "Mutant zombies, skeletons, creepers and endermen are rare and strong. With the game rule mobGriefing off, they break no blocks on their own.",
-  "Three things break blocks even then, all started by a player: Chemical X thrown at a mob, which clears the space the mutant grows into; a creeper minion egg, which explodes like TNT when broken; and the Hulk Hammer and creeper shard in a player's hands.",
+  "Three things break blocks even then, all started by a player: Chemical X thrown at a mob, which clears the space the mutant grows into; a creeper minion egg that lightning has struck, which explodes when broken; and the Hulk Hammer and creeper shard in a player's hands.",
 ]
 kill = "#mutantmonsters:mutants*2"
 kill_title = "Mutants of any kind"

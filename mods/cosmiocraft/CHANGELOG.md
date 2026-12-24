@@ -7,6 +7,8 @@
   Furniture and Macaw's mods, and pays with logs, timber frames, the furniture hammers, Chipped's carpenter's table
   and axes. Bountiful's own chef and carpenter pools for Farmer's Delight, Supplementaries and Cooking for
   Blockheads had no decree that used them, and are part of these two.
+- A mutant enderman leaves its Endersoul Hand when it dies. Mutant Monsters 21.1.1 ships an empty loot table for
+  the mutant enderman, so nothing in the game gave the item.
 
 ## 0.2.10
 

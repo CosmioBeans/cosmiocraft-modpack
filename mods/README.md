@@ -82,7 +82,8 @@ the server, since a refused player's game has none of its files.
   Northstar rocket fuel, Bountiful decrees (three expeditions, cooking and carpentry, the last two with
   Bountiful's own chef and carpenter pools, which no decree of its own uses), items hidden from recipe viewers,
   bastion loot, sources for More Armor Trims' Witness and Myth templates (woodland mansion chests and trail ruins),
-  and the mob tags `cosmiocraft:creepers` and `cosmiocraft:endermen` that the quest book's hunts count, with every
+  the Endersoul Hand as the mutant enderman's drop (Mutant Monsters ships an empty loot table for it, so nothing
+  gave the item), and the mob tags `cosmiocraft:creepers` and `cosmiocraft:endermen` that the quest book's hunts count, with every
   creeper and enderman of the pack's mods.
   Each data file loads only when the mods it names are present (`neoforge:conditions`; Bountiful's own `requires`),
   and tag entries are optional (`"required": false`).
@@ -242,7 +243,8 @@ Each run of `testserver.ps1`:
    `downloads` folder by their `pack/mods.json` slug, checked against its SHA-512, with the mods they require (the
    pack is the repository around this folder, or `-Pack`). `-ServerSet` adds every mod a CosmioCraft server runs,
    153 beside the pack's own two; it needs the server's Java (25 or newer) through `-Java`;
-2. runs each `-Commands` entry through RCON, prints the answers and waits `-HoldSeconds`;
+2. runs each `-Commands` entry through RCON, prints the answers and waits `-HoldSeconds`. An entry such as
+   `wait 15` pauses that many seconds before the next command;
 3. stops the server and copies `console.log`, `latest.log`, `debug.log`, `rcon.log` and any new crash report into
    `cosmiocraft-mods-tools\testserver-runs\<date-time>`.
 

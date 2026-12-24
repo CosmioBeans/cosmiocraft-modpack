@@ -220,6 +220,8 @@ class GameContentTest {
         List<Path> conditioned = new ArrayList<>(jsonFiles("advancement"));
         conditioned.addAll(jsonFiles("northstar"));
         conditioned.addAll(jsonFiles("loot_modifiers"));
+        // The quest loot bags load everywhere, so they name only vanilla content and carry no conditions.
+        conditioned.addAll(jsonFiles("loot_table"));
         for (Path file : conditioned) {
             JsonObject json = read(file);
             Set<String> mods = new HashSet<>();
@@ -246,10 +248,6 @@ class GameContentTest {
             Set<String> requires = new HashSet<>();
             json.getAsJsonArray("requires").forEach(mod -> requires.add(mod.getAsString()));
             assertTrue(requires.containsAll(otherNamespaces(json)), file.getFileName() + " requires " + requires);
-        }
-        // The quest loot bags load everywhere, so they name only vanilla content.
-        for (Path file : jsonFiles("loot_table")) {
-            assertTrue(otherNamespaces(read(file)).isEmpty(), file.getFileName() + " names another mod's content");
         }
         // Tags take no load conditions, so every entry of another mod is optional.
         List<Path> tags = new ArrayList<>(jsonFiles("tags"));

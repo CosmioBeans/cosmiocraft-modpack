@@ -18,6 +18,7 @@
 
 .PARAMETER Commands
     Console commands to run once the server is up, without the leading slash. Example: 'neoforge tps','list'.
+    An entry such as 'wait 15' pauses that many seconds before the next command.
 
 .PARAMETER Extras
     Mods from the pack to add, by their slug in pack/mods.json. Mods they require are added too, so 'ftb-quests'
@@ -290,6 +291,10 @@ try {
         foreach ($command in $Commands) {
             $line = $command.Trim().TrimStart('/')
             if (-not $line) { continue }
+            if ($line -match '^wait (\d+)$') {
+                Start-Sleep -Seconds ([int]$Matches[1])
+                continue
+            }
             $answer = Invoke-RconCommand -Connection $rcon -Command $line
             $text = "> $line" + [Environment]::NewLine + $answer
             Add-Content -LiteralPath $rconLog -Value $text -Encoding UTF8

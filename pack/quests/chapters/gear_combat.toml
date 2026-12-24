@@ -177,3 +177,138 @@ text = [
 ]
 item = "endermanoverhaul:corrupted_blade"
 give = "minecraft:ender_pearl*2"
+
+[[quest]]
+key = "corrupted_shield"
+title = "Corrupted shield"
+needs = "corrupted_blade"
+optional = true
+text = "Four enderman teeth, four iron ingots and a plank make the corrupted shield. An attacker it blocks is teleported to a random place."
+item = "endermanoverhaul:corrupted_shield"
+xp_levels = 5
+
+[[quest]]
+key = "runic_weapon"
+title = "Rune etching"
+needs = "runic"
+optional = true
+text = [
+  "A runic tablet, a netherite Simply Swords weapon and a diamond at the smithing table make a runic weapon, which carries one random runic power.",
+  "A tablet also rolls a runic weapon's power again, and repairs unique weapons.",
+]
+advancement = "simplyswords:runic_weapon"
+xp_levels = 10
+
+[[quest]]
+key = "runic_forge"
+title = "Runic forge"
+needs = ["runic", "unique"]
+optional = true
+text = [
+  "Four gold ingots, two amethyst shards, an obsidian, a smithing table and a runic tablet make the runic forge, which awakens unique weapons.",
+  "A unique weapon's tooltip shows its awakening level. Some abilities stay sealed until a level is reached.",
+]
+item = "simplyswords:runic_forge"
+give = "minecraft:amethyst_shard*4"
+
+[[quest]]
+key = "sword_on_a_stick"
+title = "Engineering marvel"
+needs = "swing"
+optional = true
+text = "An iron longsword, a string and a stick, top to bottom in one column of the crafting grid, make the Sword on a Stick: a unique weapon that is crafted, not found."
+advancement = "simplyswords:sword_on_a_stick"
+xp_levels = 3
+
+[[quest]]
+key = "long_reach"
+title = "Long reach"
+needs = "pick_a_weapon"
+optional = true
+text = [
+  "Better Combat gives every kind of weapon its own reach. A halberd's is a block and a half longer than the base reach, and a sai's is shorter than it.",
+  "This quest wants an iron halberd and an iron glaive.",
+]
+items = ["simplyswords:iron_halberd", "simplyswords:iron_glaive"]
+xp_levels = 3
+
+[[quest]]
+key = "both_hands"
+title = "Both hands"
+needs = "pick_a_weapon"
+optional = true
+text = [
+  "Claymores, greataxes, greathammers, halberds, katanas and twinblades are two-handed: no second weapon fights in the off hand beside them.",
+  "This quest wants an iron greataxe and an iron twinblade.",
+]
+items = ["simplyswords:iron_greataxe", "simplyswords:iron_twinblade"]
+xp_levels = 3
+
+[[quest]]
+key = "quick_hands"
+title = "Quick hands"
+needs = "pick_a_weapon"
+optional = true
+text = [
+  "Sais, rapiers and cutlasses are one-handed. With one in each hand, Better Combat swings the main hand and the off hand in turn.",
+  "This quest wants an iron sai, an iron rapier and an iron cutlass.",
+]
+items = ["simplyswords:iron_sai", "simplyswords:iron_rapier", "simplyswords:iron_cutlass"]
+xp_levels = 3
+
+[[quest]]
+key = "chakram"
+title = "Out and back"
+needs = "pick_a_weapon"
+optional = true
+text = "A chakram's swing throws it out and back, which gives it a long reach: two and a half blocks over the base."
+item = "simplyswords:iron_chakram"
+xp_levels = 3
+
+[[quest]]
+key = "burn_zombie"
+title = "Burn, zombie, burn"
+needs = "totem"
+optional = true
+text = [
+  "A mutant zombie that goes down is not dead. After seven seconds it gets up with a quarter of its health, up to three times.",
+  "Flint and steel or a fire charge, used on it while it is down, sets it on fire, and it stays down. So does a death while it burns.",
+]
+advancement = "mutantmonsters:burn_zombie_burn"
+give = "minecraft:fire_charge*8"
+
+[[quest]]
+key = "endersoul_hand"
+title = "A helping hand"
+needs = "totem"
+optional = true
+text = [
+  "A mutant enderman leaves its endersoul hand when it dies. Used, the hand teleports its holder to the block looked at, up to 256 blocks away, and then rests for ten seconds.",
+  "Used on a block while crouching, it lifts the block to throw it.",
+]
+item = "mutantmonsters:endersoul_hand"
+give = "minecraft:ender_pearl*4"
+
+[[quest]]
+key = "creeper_shard"
+title = "Short fuse"
+needs = "wildlife:creeper_minion"
+optional = true
+text = [
+  "A broken creeper minion egg leaves a creeper shard one time in three, and gunpowder otherwise. An egg that lightning has struck always leaves the shard, and explodes.",
+  "Each hit with the shard charges it. Using it then releases the charge as an explosion.",
+]
+item = "mutantmonsters:creeper_shard"
+give = "minecraft:gunpowder*8"
+
+[[quest]]
+key = "no_bones"
+title = "A bone to pick"
+needs = "mutant_armor"
+optional = true
+shape = "hexagon"
+text = "A mutant skeleton, killed with a crossbow while wearing the whole mutant skeleton set: skull, chestplate, leggings and boots."
+advancement = "mutantmonsters:no_bones_about_it"
+xp_levels = 10
+loot = "cosmiocraft:chests/quest_bag_rare"
+loot_title = "Hunter's bag"

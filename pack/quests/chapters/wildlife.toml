@@ -287,7 +287,7 @@ key = "creeper_minion"
 title = "Creeper minion"
 needs = "welcome:welcome"
 optional = true
-text = "A creeper minion, hatched from its egg, follows the player who hatched it. Breaking the egg instead makes it explode like TNT."
+text = "A creeper minion, hatched from its egg, follows the player who hatched it. Breaking the egg instead leaves gunpowder or a creeper shard."
 advancement = "mutantmonsters:you_da_bomby"
 give = "minecraft:gunpowder*4"
 
@@ -299,3 +299,77 @@ optional = true
 text = "The endermen of the End's outer islands drop the ancient pearl. Thrown, it calls a friendly enderman that fights for its owner; using the pearl on that enderman while crouching takes it back."
 item = "endermanoverhaul:ancient_pearl"
 give = "minecraft:chorus_fruit*8"
+
+[[quest]]
+key = "spider_pig"
+title = "Spider pig"
+needs = "chemical_x"
+optional = true
+text = [
+  "A pig that was fed a fermented spider eye and is then hit with Chemical X turns into a spider pig. It climbs walls, leaves cobwebs, and turns the spiders and pigs it kills into spider pigs.",
+  "A kill tames it: when it kills a creeper minion that belongs to a player, it becomes that player's. Its owner can saddle and ride it, and food heals it.",
+]
+advancement = "mutantmonsters:spider_pig_spider_pig"
+give = "minecraft:saddle"
+
+[[quest]]
+key = "mutant_snow_golem"
+title = "Frosty"
+needs = "chemical_x"
+optional = true
+text = "Chemical X thrown at a snow golem makes a mutant snow golem, which hurls blocks of ice at monsters. The first player to right-click it becomes its owner, and shears take off its jack o'lantern."
+advancement = "mutantmonsters:frosty_the_snow_golem"
+give = "minecraft:blue_ice*4"
+
+[[quest]]
+key = "tiny_cactus"
+title = "A close shave"
+needs = "welcome:welcome"
+optional = true
+text = "Shears used on a desert or badlands creeper cut off its tiny cactus, a small plant that also fits a flower pot."
+item = "creeperoverhaul:tiny_cactus"
+give = "minecraft:flower_pot*2"
+
+[[quest]]
+key = "creeper_kinds"
+title = "Creepers of every land"
+needs = "welcome:welcome"
+optional = true
+text = [
+  "Creeper Overhaul gives deserts, jungles, taigas, birch forests, swamps, caves and more a creeper of their own. This quest wants one of each of those six.",
+  "Some fight in their own way. The bamboo, savannah and snowy creepers hit with their arms, the dark oak creeper blinds, and the mushroom creeper poisons and turns grass and dirt into mycelium.",
+]
+kill = ["creeperoverhaul:desert_creeper", "creeperoverhaul:jungle_creeper", "creeperoverhaul:spruce_creeper",
+        "creeperoverhaul:birch_creeper", "creeperoverhaul:swamp_creeper", "creeperoverhaul:cave_creeper"]
+xp_levels = 5
+give = "minecraft:tnt*4"
+
+[[quest]]
+key = "icy_pearl"
+title = "Cold snap"
+needs = "welcome:welcome"
+optional = true
+text = [
+  "Enderman Overhaul gives many lands an enderman of their own, and several carry a pearl of their own. The endermen of snowy plains and ice spikes drop the icy pearl: thrown, it freezes the mobs near where it lands.",
+  "Any of these pearls can be crafted into an ordinary ender pearl, and makes an eye of ender as one does.",
+]
+item = "endermanoverhaul:icy_pearl"
+give = "minecraft:ender_pearl*2"
+
+[[quest]]
+key = "bubble_pearl"
+title = "Straight shot"
+needs = "welcome:welcome"
+optional = true
+text = "The coral endermen of warm oceans drop the bubble pearl, an ender pearl that flies straight and does not fall."
+item = "endermanoverhaul:bubble_pearl"
+give = "minecraft:ender_pearl*2"
+
+[[quest]]
+key = "summoner_pearl"
+title = "Summoner pearl"
+needs = "welcome:welcome"
+optional = true
+text = "The endermen of swamps and windswept hills drop the summoner pearl. Thrown, it teleports the mobs near where it lands."
+item = "endermanoverhaul:summoner_pearl"
+give = "minecraft:ender_pearl*2"

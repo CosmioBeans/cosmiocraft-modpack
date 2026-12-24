@@ -5,10 +5,13 @@
 [items]
 "aquaculture:worm" = "Aquaculture: a worm farm, filled like a composter, gives worms"
 "create:shopping_list" = "Create: a click on a shop's table cloth with an empty hand starts one"
+"create_dragons_plus:dragon_breath_bucket" = "Create: Dragons Plus: dragon's breath that an item drain emptied out of bottles"
+"create_dragons_plus:red_dye_bucket" = "Create: Dragons Plus: a bucket of liquid red dye, mixed from red dye and water"
 "crittersandcompanions:koi_fish_bucket" = "Critters and Companions: a koi fish caught with a water bucket"
 "crittersandcompanions:pearl" = "Critters and Companions: an otter cracks clams open, and some hold a pearl"
 "crittersandcompanions:sea_bunny_bucket" = "Critters and Companions: a sea bunny caught with a water bucket"
 "etched:etched_music_disc" = "Etched: an etching table makes it from a blank disc and a music label"
+"mutantmonsters:creeper_shard" = "Mutant Monsters: a broken creeper minion egg can leave one"
 "naturalist:butterfly" = "Naturalist: a butterfly caught with a capture net"
 "naturalist:duck_egg" = "Naturalist: ducks lay them"
 "naturalist:firefly" = "Naturalist: a firefly caught with a capture net"
