@@ -29,7 +29,7 @@ title = "Bienvenue dans CosmioCraft"
 subtitle = "À lire en premier"
 text = [
   "Ce livre fait le tour de tout le pack : chaque mod a un chapitre ou quelques quêtes.",
-  "Il s'ouvre avec Alt+J, ou avec le bouton du livre dans l'inventaire.",
+  "Il s'ouvre avec la touche Y, ou avec le bouton du livre dans l'inventaire.",
   "",
   "Les quêtes se cochent toutes seules une fois la chose faite. Ensuite, un clic sur chaque récompense la récupère.",
   "La progression est partagée avec l'équipe, et chaque joueur récupère ses propres récompenses.",

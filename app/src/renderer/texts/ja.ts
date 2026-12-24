@@ -358,7 +358,7 @@ export const ja: Translation = {
     groups: 'キーのグループ',
     allGroups: 'すべてのキー',
     find: 'キーを検索',
-    findHint: '名前またはキー（例：Alt+J）',
+    findHint: '名前またはキー（例：Alt+Y）',
     noMatch: (query) => `「${query}」に一致するキーはありません。`,
     notSet: '未割り当て',
     packKey: (name) => `Mod パックの初期設定：${name}`,

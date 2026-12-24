@@ -377,7 +377,7 @@ export const en = {
     groups: 'Key groups',
     allGroups: 'All keys',
     find: 'Find a key',
-    findHint: 'Name or key, e.g. Alt+J',
+    findHint: 'Name or key, e.g. Alt+Y',
     noMatch: (query: string) => `No key matches "${query}".`,
     notSet: 'Not set',
     packKey: (name: string) => `Pack default: ${name}.`,

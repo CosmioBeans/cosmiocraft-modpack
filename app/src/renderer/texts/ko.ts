@@ -348,7 +348,7 @@ export const ko: Translation = {
     groups: '키 그룹',
     allGroups: '모든 키',
     find: '키 찾기',
-    findHint: '이름 또는 키(예: Alt+J)',
+    findHint: '이름 또는 키(예: Alt+Y)',
     noMatch: (query) => `“${query}”에 해당하는 키가 없습니다.`,
     notSet: '지정되지 않음',
     packKey: (name) => `팩 기본값: ${name}`,

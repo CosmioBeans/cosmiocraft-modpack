@@ -385,7 +385,7 @@ export const it: Translation = {
     groups: 'Gruppi di tasti',
     allGroups: 'Tutti i tasti',
     find: 'Cerca un tasto',
-    findHint: 'Nome o tasto, ad es. Alt+J',
+    findHint: 'Nome o tasto, ad es. Alt+Y',
     noMatch: (query) => `Nessun tasto corrisponde a “${query}”.`,
     notSet: 'Non assegnato',
     packKey: (name) => `Tasto predefinito del modpack: ${name}.`,

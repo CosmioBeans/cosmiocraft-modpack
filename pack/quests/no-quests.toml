@@ -9,6 +9,9 @@ modernfix = "performance: faster loading, less memory"
 alternate-current = "performance: faster redstone dust, same behavior"
 lithium = "performance: game logic optimizations"
 ksyxis = "performance: faster world loading"
+obe = "performance: chests, signs and banners are drawn with the terrain while they stand still"
+ixeris = "performance: the window keeps responding while the game is busy"
+lmd = "performance: mobs that picked up an item can despawn again"
 structure-layout-optimizer = "performance: faster structure generation"
 clumps = "performance: groups XP orbs into one"
 badoptimizations = "client performance tweaks"
@@ -55,6 +58,7 @@ open-together = "comfort: matching doors, trapdoors and fence gates open togethe
 what-are-they-up-to = "multiplayer visuals: shows players typing, in a screen or idle"
 
 # Libraries
+almanac = "library (Let Me Despawn)"
 architectury-api = "library for several mods"
 balm = "library (Waystones, TrashSlot)"
 cloth-config = "config screen library"

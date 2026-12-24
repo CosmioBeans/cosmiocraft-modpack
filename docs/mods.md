@@ -2,16 +2,17 @@
 
 # Mods
 
-CosmioCraft is Minecraft **1.21.1** with **NeoForge 21.1.267**: 185 mods (119 on both the server and players' games, 32 for players only, 34 for the server only), and 4 optional extras for players, with 3 more mods that come with them. It also ships 6 shader packs.
+CosmioCraft is Minecraft **1.21.1** with **NeoForge 21.1.267**: 189 mods (121 on both the server and players' games, 34 for players only, 34 for the server only), and 4 optional extras for players, with 3 more mods that come with them. It also ships 6 shader packs.
 
-A player downloads 151 mods, about 880 MB. Every file is pinned by its exact version and SHA-512 in `pack/mods.json`, and is downloaded straight from where its author publishes it (cdn.modrinth.com, github.com, maven.ftb.dev, maven.tamaized.com); nothing is re-hosted.
+A player downloads 155 mods, about 881 MB. Every file is pinned by its exact version and SHA-512 in `pack/mods.json`, and is downloaded straight from where its author publishes it (cdn.modrinth.com, github.com, maven.ftb.dev, maven.tamaized.com); nothing is re-hosted.
 
-## On the server and in every player's game (119)
+## On the server and in every player's game (121)
 
 Content mods and the libraries they need: the server refuses a player whose game is missing one.
 
 | Mod | Version | Size | License |
 |---|---|---:|---|
+| [Almanac](https://modrinth.com/mod/almanac) | 1.26.11.1 | 431 KB | LGPL-3.0-only |
 | [Amendments](https://modrinth.com/mod/amendments) | 1.21-2.3.7 | 1.3 MB | Supplementaries Team License 1.1 |
 | [Another Furniture](https://modrinth.com/mod/another-furniture) | 4.0.3 | 2.4 MB | Custom |
 | [AppleSkin](https://modrinth.com/mod/appleskin) | 3.0.9+mc1.21 | 76 KB | Unlicense |
@@ -81,6 +82,7 @@ Content mods and the libraries they need: the server refuses a player whose game
 | [Kotlin for Forge](https://modrinth.com/mod/kotlin-for-forge) | 5.13.0 | 7.4 MB | LGPL-2.1-only |
 | [KotlinLangForge](https://modrinth.com/mod/kotlin-lang-forge) | 2.21.1-k2.5.0-3.0+neoforge | 8.5 MB | GPL-3.0-only |
 | [L_Ender's Cataclysm](https://modrinth.com/mod/l_enders-cataclysm) | 3.33 | 73.4 MB | CC-BY-NC-ND-4.0 |
+| [Let Me Despawn](https://modrinth.com/mod/lmd) | 1.26.11.1 | 30 KB | LGPL-3.0-only |
 | [\[Let's Do\] Foundation](https://modrinth.com/mod/lets-do-foundation) | 1.1.3-neoforge | 1.3 MB | All Rights Reserved |
 | [\[Let's Do\] Vinery](https://modrinth.com/mod/lets-do-vinery) | 1.5.7 | 2.1 MB | Custom |
 | [Lionfish-API](https://modrinth.com/mod/lionfish-api) | 3.1 | 92 KB | LGPL-3.0-only |
@@ -132,7 +134,7 @@ Content mods and the libraries they need: the server refuses a player whose game
 | [YetAnotherConfigLib (YACL)](https://modrinth.com/mod/yacl) | 3.8.2+1.21.1-neoforge | 1.1 MB | LGPL-3.0-or-later |
 | [Zeta](https://modrinth.com/mod/zeta) | 1.1-41 | 764 KB | CC-BY-NC-SA-3.0 |
 
-## In players' games only (32)
+## In players' games only (34)
 
 Performance, looks, sound, maps and menus.
 
@@ -153,10 +155,12 @@ Performance, looks, sound, maps and menus.
 | [Entity Culling](https://modrinth.com/mod/entityculling) | 1.12.3 | 1.5 MB | Tr7zw Protective License |
 | [Iceberg](https://modrinth.com/mod/iceberg) | 1.3.3 | 213 KB | CC-BY-NC-ND-4.0 |
 | [ImmediatelyFast](https://modrinth.com/mod/immediatelyfast) | 1.6.15+1.21.1-neoforge | 369 KB | LGPL-3.0-or-later |
+| [Ixeris](https://modrinth.com/mod/ixeris) | 4.7.1+1.21.1-neoforge | 699 KB | LGPL-3.0-only |
 | [Mindful Darkness](https://modrinth.com/mod/mindful-darkness) | v21.1.0-1.21.1-NeoForge | 99 KB | MPL-2.0 |
 | [More Culling](https://modrinth.com/mod/moreculling) | 1.0.11 | 337 KB | GPL-3.0-only |
 | [Mouse Tweaks](https://modrinth.com/mod/mouse-tweaks) | 1.21-2.26.1-neoforge | 74 KB | BSD-3-Clause |
 | [MRU](https://modrinth.com/mod/mru) | 1.0.41+1.21.1-neoforge | 152 KB | All Rights Reserved |
+| [Optimized Block Entities](https://modrinth.com/mod/obe) | 1.3.4 | 296 KB | LGPL-3.0-or-later |
 | [Particle Rain](https://modrinth.com/mod/particle-rain) | v4.0.5+1.21.1-neoforge | 627 KB | MIT |
 | [Pick Up Notifier](https://modrinth.com/mod/pick-up-notifier) | v21.1.1-1.21.1-NeoForge | 97 KB | MPL-2.0 |
 | [Prickle](https://modrinth.com/mod/prickle) | 21.1.11 | 85 KB | LGPL-2.1-only |

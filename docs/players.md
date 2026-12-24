@@ -178,7 +178,7 @@ closes. Settings and the pack stay. A Mac app outside Applications can't replace
 ## Keys and settings
 
 The pack's key layout has no clashes: push-to-talk Z, ping X, voice chat menu V, world map M, backpack B, weapon
-abilities G, zoom C (an optional extra), quest book Alt+J, shaders K, and rarer actions on Alt + a key. No key needs a
+abilities G, zoom C (an optional extra), quest book Y, shaders K, and rarer actions on Alt + a key. No key needs a
 mouse with side buttons. The full list is in [keys.md](keys.md).
 
 Keys that write text don't act while text is being written: in the chat, a sign, a book or a text field, Z is a

@@ -12,7 +12,7 @@ shape = "gear"
 size = 1.5
 text = [
   "This book walks through the whole pack: every mod has a chapter or a few quests.",
-  "Alt+J opens it, and so does the book button in the inventory.",
+  "Y opens it, and so does the book button in the inventory.",
   "",
   "Quests tick off by themselves once the thing is done. Then a click on each reward claims it.",
   "Progress is shared with the party, and rewards are claimed by each player.",
@@ -76,11 +76,12 @@ give = "minecraft:book*3"
 key = "talk"
 title = "Saying hello"
 needs = "welcome"
-mods = ["simple-voice-chat", "ping-wheel", "emojiful"]
+mods = ["simple-voice-chat", "ping-wheel", "emojiful", "quark"]
 text = [
   "Proximity voice chat: push-to-talk is Z, V opens the voice menu, N mutes the microphone.",
   "Tapping X pings a spot for friends; holding X opens the ping wheel.",
   "In chat, codes such as :smile: turn into emoji, and the button at the end of the chat line lists them all.",
+  "Shift+T with the cursor over an item links it in chat (Quark): the others hover over its name to see it.",
   "A chat message, or a few words over voice chat, completes this quest.",
 ]
 advancement = "cosmiocraft:social/talk"

@@ -375,7 +375,7 @@ export const pl: Translation = {
     groups: 'Grupy klawiszy',
     allGroups: 'Wszystkie klawisze',
     find: 'Znajdź klawisz',
-    findHint: 'Nazwa lub klawisz, np. Alt+J',
+    findHint: 'Nazwa lub klawisz, np. Alt+Y',
     noMatch: (query) => `Żaden klawisz nie pasuje do „${query}”.`,
     notSet: 'Nieprzypisany',
     packKey: (name) => `Domyślny klawisz paczki: ${name}.`,

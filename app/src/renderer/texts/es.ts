@@ -372,7 +372,7 @@ export const es: Texts = {
     groups: 'Grupos de teclas',
     allGroups: 'Todas las teclas',
     find: 'Buscar una tecla',
-    findHint: 'Nombre o tecla, p. ej. Alt+J',
+    findHint: 'Nombre o tecla, p. ej. Alt+Y',
     noMatch: (query) => `Ninguna tecla coincide con “${query}”.`,
     notSet: 'Sin asignar',
     packKey: (name) => `Predeterminada del pack: ${name}.`,

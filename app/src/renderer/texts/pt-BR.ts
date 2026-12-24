@@ -367,7 +367,7 @@ export const ptBR: Translation = {
     groups: 'Grupos de teclas',
     allGroups: 'Todas as teclas',
     find: 'Procurar uma tecla',
-    findHint: 'Nome ou tecla, por exemplo Alt+J',
+    findHint: 'Nome ou tecla, por exemplo Alt+Y',
     noMatch: (query) => `Nenhuma tecla corresponde a “${query}”.`,
     notSet: 'Não definida',
     packKey: (name) => `Padrão do modpack: ${name}.`,

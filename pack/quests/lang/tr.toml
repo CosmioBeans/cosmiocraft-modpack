@@ -29,7 +29,7 @@ title = "Burası CosmioCraft"
 subtitle = "Önce bu okunur"
 text = [
   "Bu kitap bütün mod paketini baştan sona gezer: her modun bir bölümü ya da birkaç görevi vardır.",
-  "Kitap Alt+J ile ya da envanterdeki kitap düğmesiyle açılır.",
+  "Kitap Y tuşuyla ya da envanterdeki kitap düğmesiyle açılır.",
   "",
   "Görevler, istenen şey yapılınca kendiliğinden tamamlanır. Ardından her ödül bir tıklamayla talep edilir.",
   "İlerleme grupla paylaşılır; ödülleri ise her oyuncu kendisi talep eder.",

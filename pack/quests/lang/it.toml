@@ -28,7 +28,7 @@ title = "Questo è CosmioCraft"
 subtitle = "Da leggere per primo"
 text = [
   "Questo libro guida attraverso tutto il modpack: ogni mod ha un capitolo o qualche missione.",
-  "Si apre con Alt+J o con il pulsante del libro nell'inventario.",
+  "Si apre con il tasto Y o con il pulsante del libro nell'inventario.",
   "",
   "Le missioni si completano da sole quando si fa ciò che chiedono. Poi si fa clic su ogni ricompensa per riscuoterla.",
   "L'avanzamento è condiviso con il gruppo, mentre ogni giocatore riscuote le proprie ricompense.",

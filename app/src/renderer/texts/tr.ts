@@ -345,7 +345,7 @@ export const tr: Translation = {
     groups: 'Tuş grupları',
     allGroups: 'Tüm tuşlar',
     find: 'Tuş bul',
-    findHint: 'Ad ya da tuş, örneğin Alt+J',
+    findHint: 'Ad ya da tuş, örneğin Alt+Y',
     noMatch: (query) => `“${query}” ile eşleşen tuş yok.`,
     notSet: 'Atanmamış',
     packKey: (name) => `Paket varsayılanı: ${name}.`,

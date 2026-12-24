@@ -376,7 +376,7 @@ export const fr: Translation = {
     groups: 'Groupes de touches',
     allGroups: 'Toutes les touches',
     find: 'Chercher une touche',
-    findHint: 'Nom ou touche, par ex. Alt+J',
+    findHint: 'Nom ou touche, par ex. Alt+Y',
     noMatch: (query) => `Aucune touche ne correspond à «\u00a0${query}\u00a0».`,
     notSet: 'Non assignée',
     // A label, not a sentence: some key names end in a full stop ("Page préc.").

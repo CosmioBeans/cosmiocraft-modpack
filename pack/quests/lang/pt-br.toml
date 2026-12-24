@@ -29,7 +29,7 @@ title = "Boas-vindas ao CosmioCraft"
 subtitle = "Para ler primeiro"
 text = [
   "Este livro percorre o pack inteiro: cada mod tem um capítulo ou algumas missões.",
-  "Ele abre com Alt+J ou com o botão do livro no inventário.",
+  "Ele abre com a tecla Y ou com o botão do livro no inventário.",
   "",
   "As missões se completam sozinhas quando a tarefa é feita. Depois, um clique em cada recompensa a resgata.",
   "O progresso é compartilhado com o grupo, e as recompensas são resgatadas por cada jogador.",

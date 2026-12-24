@@ -28,7 +28,7 @@ title = "Esto es CosmioCraft"
 subtitle = "Leer primero"
 text = [
   "Este libro recorre todo el pack: cada mod tiene un capítulo o algunas misiones.",
-  "Se abre con Alt+J o con el botón del libro en el inventario.",
+  "Se abre con la tecla Y o con el botón del libro en el inventario.",
   "",
   "Las misiones se marcan solas al hacer lo que piden. Luego, cada recompensa se reclama con un clic.",
   "El progreso se comparte con el grupo, y cada jugador reclama sus propias recompensas.",
@@ -75,6 +75,7 @@ text = [
   "Chat de voz por proximidad: mantener Z para hablar; V abre el menú de voz y N silencia el micrófono.",
   "Tocar X marca un lugar para los amigos; mantener X abre la rueda de marcas.",
   "En el chat, códigos como :smile: se vuelven emojis, y el botón al final de la línea del chat los muestra todos.",
+  "Shift+T con el cursor sobre un objeto lo enlaza en el chat (Quark): los demás pasan el cursor sobre su nombre para verlo.",
   "Un mensaje en el chat, o unas palabras por el chat de voz, completan esta misión.",
 ]
 

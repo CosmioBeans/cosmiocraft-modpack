@@ -370,7 +370,7 @@ export const ru: Translation = {
     groups: 'Группы клавиш',
     allGroups: 'Все клавиши',
     find: 'Найти клавишу',
-    findHint: 'Название или клавиша, например Alt+J',
+    findHint: 'Название или клавиша, например Alt+Y',
     noMatch: (query) => `Ни одна клавиша не подходит под «${query}».`,
     notSet: 'Не назначена',
     packKey: (name) => `По умолчанию в сборке: ${name}.`,

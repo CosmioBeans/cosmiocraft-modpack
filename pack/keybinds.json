@@ -756,7 +756,7 @@
     {
       "name": "gui.xaero_minimap_settings",
       "key": "key.keyboard.y",
-      "modifier": "",
+      "modifier": "ALT",
       "group": "Maps & claims",
       "label": "Minimap settings",
       "label_es": "Ajustes del minimapa",
@@ -786,8 +786,8 @@
     },
     {
       "name": "gui.xaero_toggle_map",
-      "key": "key.keyboard.y",
-      "modifier": "ALT",
+      "key": "key.keyboard.unknown",
+      "modifier": "",
       "group": "Maps & claims",
       "label": "Show/hide minimap",
       "label_es": "Mostrar/ocultar el minimapa",
@@ -813,7 +813,18 @@
       "about_zh-Hans": "隐藏或显示小地图。",
       "about_ja": "ミニマップを隠すか表示します。",
       "about_ko": "미니맵을 숨기거나 표시합니다.",
-      "note": ""
+      "note": "In the minimap/map settings",
+      "note_es": "En los ajustes del minimapa o del mapa",
+      "note_de": "In den Einstellungen der Minimap oder der Karte",
+      "note_fr": "Dans les paramètres de la mini-carte ou de la carte",
+      "note_it": "Nelle impostazioni della minimappa o della mappa",
+      "note_pl": "W ustawieniach minimapy i mapy",
+      "note_pt-BR": "Nas configurações do minimapa ou do mapa",
+      "note_tr": "Mini harita ya da harita ayarlarında",
+      "note_ru": "В настройках мини-карты и карты",
+      "note_zh-Hans": "在小地图/地图设置中",
+      "note_ja": "ミニマップ／マップの設定内",
+      "note_ko": "미니맵/지도 설정 안에 있음"
     },
     {
       "name": "gui.xaero_waypoints_key",
@@ -1927,8 +1938,8 @@
     },
     {
       "name": "key.ftbquests.quests",
-      "key": "key.keyboard.j",
-      "modifier": "ALT",
+      "key": "key.keyboard.y",
+      "modifier": "",
       "group": "Quests & teams",
       "label": "Quest book (FTB Quests)",
       "label_es": "Libro de misiones (FTB Quests)",

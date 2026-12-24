@@ -335,7 +335,7 @@ export const zhHans: Translation = {
     groups: '按键分组',
     allGroups: '所有按键',
     find: '查找按键',
-    findHint: '名称或按键，例如 Alt+J',
+    findHint: '名称或按键，例如 Alt+Y',
     noMatch: (query) => `没有与“${query}”匹配的按键。`,
     notSet: '未指定',
     packKey: (name) => `整合包默认：${name}。`,

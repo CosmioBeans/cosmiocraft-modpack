@@ -365,7 +365,7 @@ export const de: Translation = {
     groups: 'Tastengruppen',
     allGroups: 'Alle Tasten',
     find: 'Taste suchen',
-    findHint: 'Name oder Taste, z. B. Alt+J',
+    findHint: 'Name oder Taste, z. B. Alt+Y',
     noMatch: (query) => `Keine Taste passt zu „${query}“.`,
     notSet: 'Nicht belegt',
     packKey: (name) => `Standard des Packs: ${name}.`,

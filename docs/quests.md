@@ -1,6 +1,6 @@
 # Quest book
 
-The CosmioCraft quest book (FTB Quests, opened in game with Alt+J) is written in `pack/quests/` as plain TOML, one
+The CosmioCraft quest book (FTB Quests, opened in game with Y) is written in `pack/quests/` as plain TOML, one
 file per chapter. FTB Quests' own files are built from it, so don't edit them by hand or with the in-game editor:
 the next release that changes the book replaces them on every server.
 

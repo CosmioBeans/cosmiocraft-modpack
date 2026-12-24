@@ -40,8 +40,8 @@ back. Alt+X means hold Alt and press X.
 |---|---|---|---|
 | M | World map | Opens the full-screen world map. |  |
 | Alt+M | Enlarge minimap | Shows a larger minimap while held. |  |
-| Y | Minimap settings | Opens the minimap's settings. |  |
-| Alt+Y | Show/hide minimap | Hides or shows the minimap. |  |
+| Alt+Y | Minimap settings | Opens the minimap's settings. |  |
+| *not bound* | Show/hide minimap | Hides or shows the minimap. | In the minimap/map settings |
 | U | Waypoints list | Opens the list of saved waypoints. |  |
 | Alt+U | New waypoint | Makes a waypoint here, with a name and color to choose. |  |
 | Keypad + | Instant waypoint at the player's position | Places a waypoint where the player stands, without asking for a name. | Xaero's default; laptops: Alt+U |
@@ -75,7 +75,7 @@ back. Alt+X means hold Alt and press X.
 
 | Key | Action | What it does | Note |
 |---|---|---|---|
-| Alt+J | Quest book (FTB Quests) | Opens the quest book, with the pack's chapters and quests. | Also the book button on the inventory screen |
+| Y | Quest book (FTB Quests) | Opens the quest book, with the pack's chapters and quests. | Also the book button on the inventory screen |
 | *not bound* | Show or hide the pinned-quest list | Shows or hides the list of pinned quests on screen. | Pin quests in the book |
 | *not bound* | Party screen (FTB Teams) | Opens the party screen, to invite players and share quest progress. | Inventory button or /ftbteams |
 
