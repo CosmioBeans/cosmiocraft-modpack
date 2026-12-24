@@ -32,7 +32,7 @@
         },
         {
           "type": "minecraft:item",
-          "name": "oceansdelight:squid_rings",
+          "name": "oceansdelight:braised_sea_pickle",
           "weight": 4,
           "functions": [
             {
