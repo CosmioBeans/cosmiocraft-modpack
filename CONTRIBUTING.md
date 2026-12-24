@@ -243,6 +243,10 @@ build does. Its rules:
   `--prepare` and the jar build copy them into `web/shared/` (ignored by git), so they change in the app only.
 - **Lists, tables, logs and charts sit in a panel** (`panel()` in `web/js/ui.js`): a head with the title, count and
   tools, and a body that scrolls inside the frame. Pages fit the window; only the area under the mouse scrolls.
+- **A page is one script in `web/js/pages/`.** A page with views or several panels keeps its frame, what it loads
+  and the state its parts share in that script, and each view or panel is a module in a folder of the page's name
+  (`pages/world/`, `pages/server/`): a function that takes its panel and the shared state and returns `draw`, which
+  the page calls after every load.
 - **Every text is in `web/js/texts/en.js`.** Every build first checks the other language files against it and stops
   on a file it can't read, a text en.js lacks, or a text of another kind (a text, a function or a group). It also
   stops on a text the scripts name that en.js lacks and, with Node on PATH, on a syntax error in a script. Counts
