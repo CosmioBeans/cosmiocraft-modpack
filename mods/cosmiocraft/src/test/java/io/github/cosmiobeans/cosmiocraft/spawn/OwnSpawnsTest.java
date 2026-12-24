@@ -26,4 +26,22 @@ class OwnSpawnsTest {
     void theGamesMobsStayWhereTheDimensionListsThem() {
         assertTrue(OwnSpawns.stays("minecraft", List.of("twilightforest", "minecraft")));
     }
+
+    @Test
+    void aWildMonsterEntersOnlyADimensionThatListsItsMod() {
+        List<OwnSpawns> rules = List.of(new OwnSpawns(AETHER, AETHER),
+                new OwnSpawns(List.of("twilightforest"), List.of("twilightforest", "minecraft")));
+        assertFalse(OwnDimensions.mayEnter("minecraft", "aether", rules));
+        assertFalse(OwnDimensions.mayEnter("born_in_chaos_v1", "twilightforest", rules));
+        assertTrue(OwnDimensions.mayEnter("minecraft", "twilightforest", rules));
+        assertTrue(OwnDimensions.mayEnter("deep_aether", "aether", rules));
+    }
+
+    @Test
+    void theGamesOwnDimensionsTakeEveryMonster() {
+        List<OwnSpawns> rules = List.of(new OwnSpawns(AETHER, AETHER));
+        assertTrue(OwnDimensions.mayEnter("aether", "minecraft", rules));
+        assertTrue(OwnDimensions.mayEnter("born_in_chaos_v1", "minecraft", rules));
+        assertTrue(OwnDimensions.mayEnter("minecraft", "aether", List.of()));
+    }
 }

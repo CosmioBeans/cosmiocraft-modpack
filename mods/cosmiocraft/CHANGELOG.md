@@ -21,7 +21,14 @@
   the game's own where the dimension lists them itself (a new kind of biome modifier, `cosmiocraft:own_spawns`).
   Born in Chaos adds 45 of its mobs to every biome there is and limits about half of them to the Overworld in its
   code, and Creeper Overhaul added three of its creepers to the caves of the Moon and Mars. Mobs from spawners and
-  structures, and mobs that walk through a portal, are not affected.
+  structures are not affected.
+- A wild monster of another mod no longer walks into those six dimensions through a portal either. A portal takes
+  any mob that steps into it, so a creeper that follows a player into the Aether's portal arrived there: no mod gives
+  the game's creeper a spawn in the Aether. A monster that never despawns, as one with a name tag, still travels, and
+  so do animals, villagers and every other mob that is not a monster.
+- My Nether's Delight's loot reaches the bastions. Its two additions to a bastion's treasure and hoglin stable chests
+  are written with a key that Farmer's Delight 1.3.4 does not read (`lootTable` for `table`), so the game refused
+  both at every start. The mod ships both files with the key that is read and loads after My Nether's Delight.
 
 ## 0.2.9
 

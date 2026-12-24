@@ -17,7 +17,8 @@ import net.neoforged.neoforge.common.world.ModifiableBiomeInfo;
  * lists hold namespaces. It runs once every mod has added and changed its spawns (the AFTER_EVERYTHING phase), so it
  * also catches spawns that a mod adds in code or to every biome there is, as Born in Chaos does with 45 of its mobs.
  * A mod that isn't installed matches nothing. {@code data/cosmiocraft/neoforge/biome_modifier} holds one file for
- * each dimension. Spawners, structures and mobs that walk through a portal are not biome spawns and stay as they are.
+ * each dimension. Spawners and structures are not biome spawns and stay as they are; {@link OwnDimensions} holds back
+ * the monsters that would walk in through a portal.
  */
 public record OwnSpawns(List<String> biomesOf, List<String> mobsOf) implements BiomeModifier {
     public static final MapCodec<OwnSpawns> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(

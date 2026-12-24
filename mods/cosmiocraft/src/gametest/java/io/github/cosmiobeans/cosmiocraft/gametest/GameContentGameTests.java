@@ -52,6 +52,9 @@ import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.players.PlayerList;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.animal.Cow;
+import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.projectile.ThrownTrident;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -59,6 +62,7 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
@@ -66,6 +70,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.common.CommonHooks;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
@@ -228,6 +233,37 @@ public final class GameContentGameTests {
         helper.assertTrue(new ItemStack(Items.TRIDENT).supportsEnchantment(loyalty), "Loyalty is refused on a trident");
         helper.assertTrue(!new ItemStack(Items.DIAMOND_SWORD).supportsEnchantment(loyalty), "Loyalty goes on a sword");
         helper.succeed();
+    }
+
+    /**
+     * A wild monster does not walk through a portal into a dimension that is left to its own mobs: the game's creeper
+     * is held back from the Aether and let into the Twilight Forest, whose own lists hold it, and into the Nether.
+     * One with a name tag travels anywhere. The mod's rules for the six dimensions load without those mods, and the
+     * event is the one a portal fires, so this runs without the dimensions.
+     */
+    @GameTest(template = "empty")
+    public static void wildMonstersStayOutOfOtherModsDimensions(GameTestHelper helper) {
+        // Made by hand: a mob that the test helper spawns is marked as never despawning.
+        Creeper creeper = Objects.requireNonNull(EntityType.CREEPER.create(helper.getLevel()));
+        helper.assertTrue(!CommonHooks.onTravelToDimension(creeper, dimension("aether", "the_aether")),
+                "a wild creeper may walk into the Aether");
+        helper.assertTrue(!CommonHooks.onTravelToDimension(creeper, dimension("northstar", "moon")),
+                "a wild creeper may walk onto the Moon");
+        helper.assertTrue(CommonHooks.onTravelToDimension(creeper, dimension("twilightforest", "twilight_forest")),
+                "a creeper is held back from the Twilight Forest, which lists it");
+        helper.assertTrue(CommonHooks.onTravelToDimension(creeper, Level.NETHER),
+                "a creeper is held back from the Nether");
+        Cow cow = Objects.requireNonNull(EntityType.COW.create(helper.getLevel()));
+        helper.assertTrue(CommonHooks.onTravelToDimension(cow, dimension("aether", "the_aether")),
+                "a cow is held back from the Aether");
+        creeper.setPersistenceRequired();
+        helper.assertTrue(CommonHooks.onTravelToDimension(creeper, dimension("aether", "the_aether")),
+                "a creeper that never despawns is held back from the Aether");
+        helper.succeed();
+    }
+
+    private static ResourceKey<Level> dimension(String namespace, String path) {
+        return ResourceKey.create(Registries.DIMENSION, id(namespace, path));
     }
 
     /**

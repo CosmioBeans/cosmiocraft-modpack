@@ -10,6 +10,7 @@ import io.github.cosmiobeans.cosmiocraft.integration.Speaking;
 import io.github.cosmiobeans.cosmiocraft.network.Networking;
 import io.github.cosmiobeans.cosmiocraft.pack.PackIdentity;
 import io.github.cosmiobeans.cosmiocraft.pack.VeinminerDownloads;
+import io.github.cosmiobeans.cosmiocraft.spawn.OwnDimensions;
 import io.github.cosmiobeans.cosmiocraft.spawn.SpawnModifiers;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -44,6 +45,7 @@ public final class CosmioCraft {
         Networking.register(modBus);
         Triggers.register(modBus);
         SpawnModifiers.register(modBus);
+        OwnDimensions.register();
         Emotes.register(modBus);
         Speaking.register();
         Claims.register();

@@ -68,6 +68,10 @@ the server, since a refused player's game has none of its files.
   a file names, a spawn stays only if its mob is from one of the mods the file lists. It runs after every other
   change to the spawns, so it also takes out what a mod adds in code or to every biome there is. One file for each
   of the six dimensions that mods add, in `data/cosmiocraft/neoforge/biome_modifier`;
+- the same files hold wild monsters back at a portal (`OwnDimensions`): a monster of a mod outside a file's list does
+  not travel to a dimension of the mods the file names, unless it never despawns (a name tag);
+- My Nether's Delight's two additions to bastion chests with the key that Farmer's Delight reads
+  (`data/mynethersdelight/loot_modifiers`); the mod loads after My Nether's Delight, so its copies are the ones kept;
 - joins that don't hold the server: advancements that only unlock recipes are not loaded while Quark unlocks every
   recipe at login, and their entries are taken out of a player's file before the game reads it
   (`RecipeAdvancements`). With the pack's mods a player's file held more than 8,000 of them, and the game reads that
