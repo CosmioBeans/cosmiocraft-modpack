@@ -31,6 +31,61 @@ The pack's own mods in `mods/` are a separate Gradle build (Java 21, NeoForge). 
 `.\mods\scripts\gradlew.ps1 build` and `.\mods\scripts\gradlew.ps1 runGameTestServer` build and test them;
 [mods/README.md](mods/README.md) covers the rest.
 
+## Keeping faults out
+
+A fault is fixed together with the thing that catches it the next time. There are four such things, in this order
+of choice:
+
+1. **A check**, when files can show the fault: a script in `tools/`, or a test of the app, the dashboard or the
+   pack's mods. CI runs them on every pull request, on `main`, and on the tagged commit before a release is built.
+   The head of each script says what it fails on.
+2. **An accepted list**, when the fault is known and stays: a file in `pack/` that names the case with its reason.
+   The check stays strict for everything else, and it fails again for an entry that is out of date.
+3. **A rule in this guide**, when only a habit prevents the fault.
+4. **A look** in a running game or a browser, when nothing else can tell. The looks are listed below, with when each
+   is due.
+
+A change that adds a check names it under "For contributors" in the changelog.
+
+What has gone wrong, and what catches it now:
+
+| Fault | Caught by |
+|---|---|
+| Two mods that refuse each other, a missing dependency, a file for another loader or a newer Java | `tools/check-mods.py`, from each jar's own metadata |
+| A setting of the server that players' own worlds don't get | `tools/check-mods.py`, against `pack/settings.json` |
+| Two recipes that take the same ingredients | `tools/check-mods.py`; accepted in `pack/recipe-clashes.toml` |
+| A mod that replaces a recipe, a drop or an enchantment of the game or of another mod, silently | `tools/check-mods.py`; accepted in `pack/data-overrides.toml`, and told to players in a quest |
+| An empty chest: a structure names a loot table that no mod has | `tools/check-mods.py`; accepted in `pack/missing-loot.toml` |
+| An ore that Veinmine skips, and mobs of one mod in another mod's dimension | `tools/check-mods.py`, fixed in the CosmioCraft mod |
+| A quest that names something no mod has, or a mod without quests | `tools/check-quests.py`; accepted in `pack/quests/no-quests.toml` |
+| A quest for an item that nothing makes or drops | `tools/check-quests.py`; accepted in `pack/quests/item-sources.toml` |
+| A quest for an item that drops only with a certain tool, without a word about the tool | `tools/check-quests.py`; `pack/quests/tool-drops.toml` |
+| A broken quest book: a loop, a duplicate key, a bad reward, a text for a quest that is gone | `tools/build-quests.py --check` |
+| A renamed chapter or quest key, which starts players' progress on it over | no check: the rule in [docs/quests.md](docs/quests.md) |
+| A key that a mod adds or moves in an update, and two actions on one key | `tools/check-keys.py`, with the log of a test game |
+| A mod whose author has given it up | `tools/check-upkeep.py`, before a release |
+| A guide that names a file, a heading, a command or an option that is gone | `tools/check-docs.py` |
+| A generated file edited by hand or left behind | `tools/make-docs.py --check` |
+| A release file that the app, the updater and the tools read differently | the samples in `tools/release-samples/`, read by all three |
+| A dashboard text that a language file or the page lacks, an error without a text | `tools/build-dashboard.py`, before its tests |
+| A server script that Windows PowerShell 5.1 or bash 3.2 can't run | CI: the scripts parsed by Windows PowerShell and checked as ASCII, `shellcheck` |
+| A mod's data file that names an item or a table the pack lacks | the mods' unit tests, which read the pinned jars, and their GameTests |
+
+The looks, and when each is due:
+
+- **A game with the whole pack**, after mods were added or updated and before a release: it starts, a world opens,
+  and the step `keys` gives `tools/check-keys.py` its log ([mods/README.md](mods/README.md#with-the-packs-mods)).
+- **The local test server with the server's whole set** (`mods\scripts\testserver.ps1 -ServerSet`), after a change
+  to the mods' data: loot tables rolled, recipes and commands tried, the log read for errors.
+- **The dashboard's pages in a browser** on a test server folder, after a change to a page or to what it is sent
+  ([The server dashboard](#the-server-dashboard)).
+- **The app's screens**, after a change to a screen: `npm run pages` in `app/` shows them in a browser on a made-up
+  computer ([app/README.md](app/README.md)).
+- **An install, an update and a rollback** of a test release, after a change to the updater or the server scripts
+  ([Testing a build](#testing-a-build)).
+- **The wording**: `tools/check-docs.py` reads what a guide names, not what it says, and no tool reads a quest's
+  text for sense. A change to how something works is followed by a search for the texts that describe it.
+
 ## Adding or changing a mod
 
 Every mod, shader pack and gun pack is an entry in [`pack/mods.json`](pack/mods.json):
