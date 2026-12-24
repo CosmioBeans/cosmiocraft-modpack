@@ -5,12 +5,13 @@
 - The windows of the game and its mods have the pack's own dark look: the night sky with a few stars under a rim of
   grass, like a face of the pack's block. The mod repaints the windows' pictures as the game reads them from its
   resource packs, so a window is dark whichever mod draws it: the panels' gray becomes the sky, the white top edge
-  grass, slots darker fields, and gray arrows and flames a light blue. Colors stay, but for the enchanting table's
-  tan and brown rows, which become lighter and darker fields of the sky. Dark text in a screen turns to
-  the menus' cream, and the box around an item's description has the night's colors. A mod's windows in the usual
-  folder (`textures/gui`) are found by their grays without being named; the list in `LookSettings` names the rest
-  and what stays light (books' pages, signs). `config/cosmiocraft-look.json` turns the look off (`"dark": false`)
-  and adds entries. With Mindful Darkness in the game the look stays off.
+  grass, slots darker fields, and gray arrows and flames a light blue. Colors stay, but for the tan and brown of the
+  game's rows and buttons (the enchanting table, stonecutter, loom, an anvil's name field, and mods' rows in the same
+  colors), which become lighter and darker fields of the sky. Dark text in a screen turns to the menus' cream, the box
+  around an item's description has the night's colors, and the slot under the mouse has a thin light over it in place of
+  a bright square. A mod's windows in the usual folder (`textures/gui`) are found by their grays without being named;
+  the list in `LookSettings` names the rest and what stays light (books' pages, signs). `config/cosmiocraft-look.json`
+  turns the look off (`"dark": false`) and adds entries. With Mindful Darkness in the game the look stays off.
 - The fifteen mobs of Northstar's planets drop items. Northstar 0.6.6 ships an empty loot table for each of them, so
   a fight on the Moon, Mars, Mercury or Venus left nothing. Each mob now leaves what fits it and its planet, with
   Looting counting as for the game's own mobs:

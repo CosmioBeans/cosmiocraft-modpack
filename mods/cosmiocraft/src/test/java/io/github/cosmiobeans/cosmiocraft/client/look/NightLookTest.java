@@ -104,6 +104,54 @@ class NightLookTest {
     }
 
     @Test
+    void aSlotWithASignInItStaysDarkAndTheSignTurnsLight() {
+        int[] pixels = window();
+        for (int k = 19; k < 37; k++) {
+            pixels[19 * SIZE + k] = 0xFF373737;
+            pixels[k * SIZE + 19] = 0xFF373737;
+            pixels[36 * SIZE + k] = WHITE;
+            pixels[k * SIZE + 36] = WHITE;
+        }
+        for (int y = 20; y < 36; y++) {
+            for (int x = 20; x < 36; x++) pixels[y * SIZE + x] = SLOT;
+        }
+        // A pipe leaves the slot through its right edge, as at a brewing stand.
+        pixels[30 * SIZE + 36] = SLOT;
+        // The sign: a ring of a darker gray, with slot gray closed in at its middle.
+        for (int y = 23; y < 33; y++) {
+            for (int x = 23; x < 33; x++) {
+                boolean middle = x >= 26 && x < 30 && y >= 26 && y < 30;
+                if (!middle) pixels[y * SIZE + x] = 0xFF686868;
+            }
+        }
+        NightLook.apply(pixels, SIZE, SIZE);
+        int slot = light(pixels[21 * SIZE + 21]);
+        int middle = light(pixels[27 * SIZE + 27]);
+        int sign = light(pixels[24 * SIZE + 24]);
+        assertTrue(slot < 40, "the slot is " + slot);
+        assertEquals(slot, middle, "the gray closed in by the sign is the slot's");
+        assertTrue(sign > slot + 30 && sign < 130, "the sign is " + sign);
+    }
+
+    @Test
+    void aPictureThatIsASlotsInsideWithASignStaysDark() {
+        int[] pixels = new int[16 * 16];
+        Arrays.fill(pixels, SLOT);
+        for (int k = 4; k < 12; k++) {
+            pixels[4 * 16 + k] = 0xFF373737;
+            pixels[11 * 16 + k] = 0xFF373737;
+            pixels[k * 16 + 4] = 0xFF373737;
+            pixels[k * 16 + 11] = 0xFF373737;
+        }
+        NightLook.apply(pixels, 16, 16);
+        int slot = light(pixels[0]);
+        int sign = light(pixels[4 * 16 + 6]);
+        assertTrue(slot < 40, "the slot is " + slot);
+        assertEquals(slot, light(pixels[7 * 16 + 7]), "the gray closed in by the sign is the slot's");
+        assertTrue(sign > slot + 30, "the sign is " + sign);
+    }
+
+    @Test
     void aWhiteDrawingOnNothingStays() {
         int[] pixels = new int[16 * 16];
         for (int x = 2; x < 14; x++) pixels[8 * 16 + x] = WHITE;
@@ -132,22 +180,38 @@ class NightLookTest {
     }
 
     @Test
-    void aPictureTakenWholeTurnsItsRowsIntoFieldsOfTheSky() {
+    void theGamesRowsAndButtonsBecomeFieldsOfTheSky() {
         int[] pixels = window();
         for (int x = 10; x < 60; x++) {
             pixels[20 * SIZE + x] = 0xFFA09172;
             pixels[40 * SIZE + x] = 0xFF51493A;
+            pixels[50 * SIZE + x] = 0xFFB688AE;
+            pixels[60 * SIZE + x] = 0xFFD02020;
+        }
+        NightLook.apply(pixels, SIZE, SIZE);
+        int row = pixels[20 * SIZE + 30];
+        int offRow = pixels[40 * SIZE + 30];
+        int overRow = pixels[50 * SIZE + 30];
+        assertTrue((row & 0xFF) > (row >> 16 & 0xFF) + 40, "the row is " + Integer.toHexString(row));
+        assertTrue(light(row) > light(offRow) + 25, light(row) + " against " + light(offRow));
+        assertTrue(light(row) > light(0xFF142347), "lighter than the panel: " + light(row));
+        assertTrue(light(overRow) > light(row), "the row under the mouse is the lightest: " + light(overRow));
+        assertEquals(0xFFD02020, pixels[60 * SIZE + 30]);
+    }
+
+    @Test
+    void aPictureTakenWholeTurnsItsOtherTintsToo() {
+        int[] pixels = window();
+        for (int x = 10; x < 60; x++) {
+            pixels[20 * SIZE + x] = 0xFF6F9A7A;
             pixels[60 * SIZE + x] = 0xFFD02020;
         }
         int[] plain = Arrays.copyOf(pixels, pixels.length);
         NightLook.apply(plain, SIZE, SIZE);
-        assertEquals(0xFFA09172, plain[20 * SIZE + 30]);
+        assertEquals(0xFF6F9A7A, plain[20 * SIZE + 30]);
         NightLook.apply(pixels, SIZE, SIZE, true);
         int row = pixels[20 * SIZE + 30];
-        int offRow = pixels[40 * SIZE + 30];
         assertTrue((row & 0xFF) > (row >> 16 & 0xFF) + 40, "the row is " + Integer.toHexString(row));
-        assertTrue(light(row) > light(offRow) + 25, light(row) + " against " + light(offRow));
-        assertTrue(light(row) > light(0xFF142347), "lighter than the panel: " + light(row));
         assertEquals(0xFFD02020, pixels[60 * SIZE + 30]);
     }
 

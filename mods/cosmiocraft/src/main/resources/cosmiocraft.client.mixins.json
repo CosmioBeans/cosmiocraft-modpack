@@ -4,6 +4,7 @@
   "package": "io.github.cosmiobeans.cosmiocraft.client.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
+    "AbstractContainerScreenAccessor",
     "AetherAccessoriesKeyMixin",
     "AtmosphericsColorsMixin",
     "AtmosphericsMixin",
@@ -24,6 +25,7 @@
     "NorthstarSunMixin",
     "PushToTalkMixin",
     "QuarkInventoryKeysMixin",
+    "QuarkPieceListMixin",
     "QuiverKeyMixin",
     "TrashSlotKeysMixin",
     "WindowIconMixin"

@@ -43,6 +43,8 @@ public record LookSettings(boolean dark, List<String> pictures, List<String> own
             "?textures/gui/*",
             "textures/gui/container/*",
             "textures/gui/jei/*",
+            // The signs mods draw in an empty slot (Moonlight's folder: a banner or a flag in a loom's slot).
+            "textures/item/gui_slots/*",
             "!textures/gui/title/*",
             "!textures/gui/sprites/hud/*",
             "!textures/gui/hud/*",
@@ -66,9 +68,6 @@ public record LookSettings(boolean dark, List<String> pictures, List<String> own
             "minecraft:textures/gui/sprites/hud/hotbar.png",
             "minecraft:textures/gui/sprites/hud/hotbar_offhand_left.png",
             "minecraft:textures/gui/sprites/hud/hotbar_offhand_right.png",
-            // The enchanting table's three rows are tan and brown: they become lighter and darker fields of the sky.
-            "+minecraft:textures/gui/container/enchanting_table.png",
-            "+minecraft:textures/gui/sprites/container/enchanting_table/enchantment_slot*.png",
             // Mods whose windows have parts of their own or colors of their own.
             "jei:textures/gui/sprites/*",
             "curios:textures/gui/*",

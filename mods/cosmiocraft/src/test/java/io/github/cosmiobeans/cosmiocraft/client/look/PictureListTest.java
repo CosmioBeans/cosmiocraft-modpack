@@ -43,10 +43,9 @@ class PictureListTest {
         assertEquals(Answer.YES, pack("minecraft:textures/gui/sprites/container/slot.png"));
         assertEquals(Answer.YES, pack("minecraft:textures/gui/advancements/window.png"));
         assertEquals(Answer.YES, pack("minecraft:textures/gui/sprites/hud/hotbar.png"));
-        assertEquals(Answer.WHOLE, pack("minecraft:textures/gui/container/enchanting_table.png"));
-        assertEquals(Answer.WHOLE,
-                pack("minecraft:textures/gui/sprites/container/enchanting_table/enchantment_slot_disabled.png"));
-        assertEquals(Answer.YES, pack("minecraft:textures/gui/sprites/container/enchanting_table/level_1.png"));
+        assertEquals(Answer.YES, pack("minecraft:textures/gui/container/enchanting_table.png"));
+        assertEquals(Answer.YES, pack("quark:textures/misc/matrix_enchanting.png"));
+        assertEquals(Answer.YES, pack("supplementaries:textures/item/gui_slots/empty_slot_flag.png"));
     }
 
     @Test

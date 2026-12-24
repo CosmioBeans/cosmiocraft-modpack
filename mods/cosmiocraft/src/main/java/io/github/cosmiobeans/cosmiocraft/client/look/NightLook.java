@@ -1,8 +1,10 @@
 package io.github.cosmiobeans.cosmiocraft.client.look;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -52,6 +54,9 @@ public final class NightLook {
     private static final int SLOT_HIGH = 160;
     /** A shape of the slots' gray with a square of this size in it is a slot or a field, not a drawing. */
     private static final int FIELD = 12;
+    /** The side of a slot's inside, and how light a sign drawn in one is: so much of the ink over the slot. */
+    private static final int SLOT_SIDE = 16;
+    private static final int HINT = 150;
     /** A shape of white is filled, not an edge, with a square of this size in it; an edge is one or two pixels. */
     private static final int FILL = 3;
     /** A filled white shape larger than this in both directions is a light area of a window, not a drawing. */
@@ -73,6 +78,14 @@ public final class NightLook {
     private static final int COOL_COLOR = 50;
     private static final int AREA = 300;
     /** The same for any color of a picture that is taken whole, and how much lighter such a color comes out. */
+    /**
+     * The colors of the game's own rows, lists and buttons: the tan of an enchanting table's rows, of a
+     * stonecutter's and a loom's buttons and of an anvil's name field, with their edges, their dark and their
+     * highlighted forms. Mods draw their rows with the same colors. They become fields of the sky in any picture,
+     * as every tint does in a picture taken whole.
+     */
+    private static final Set<Integer> BUTTONS = Set.of(0xA09172, 0xE0CA9F, 0x544C3B, 0x51493A, 0x332E24, 0x6B614C,
+            0x4E4737, 0x6D634D, 0xB688AE, 0xFAB9EF, 0x654C61);
     private static final int WHOLE_TINT = 40;
     private static final int WHOLE_COLOR = 55;
     private static final int RAISE = 70;
@@ -113,8 +126,9 @@ public final class NightLook {
         int[] source = Arrays.copyOf(pixels, width * height);
         Set<Integer> cool = coolPanels(source);
         boolean[] rim = topRim(source, width, height);
-        boolean[] drawing = shapes(source, width, height, false);
-        boolean[] filled = shapes(source, width, height, true);
+        boolean[] hints = new boolean[width * height];
+        boolean[] drawing = shapes(source, width, height, false, hints);
+        boolean[] filled = shapes(source, width, height, true, null);
         boolean stars = width >= STARS_FROM && height >= STARS_FROM;
         for (int y = 0; y < height; y++) {
             for (int x = 0; x < width; x++) {
@@ -128,7 +142,7 @@ public final class NightLook {
                     color = GRASS[noise(x, y, 1) * GRASS.length >>> 16];
                 } else if (!isGray(pixel)) {
                     boolean panel = cool.contains(pixel & 0xFFFFFF);
-                    if (whole && !panel) {
+                    if ((whole || BUTTONS.contains(pixel & 0xFFFFFF)) && !panel) {
                         int light = Math.min(255, strongest(pixel) + RAISE);
                         color = mix(pixel, ramp(RAMP, light), share(pixel, WHOLE_TINT, WHOLE_COLOR));
                     } else if (panel) {
@@ -137,6 +151,8 @@ public final class NightLook {
                     } else {
                         color = mix(pixel, ramp(RAMP, lightness(pixel)), share(pixel, TINT, COLOR));
                     }
+                } else if (hints[i]) {
+                    color = mix(ramp(RAMP, (SLOT_LOW + SLOT_HIGH) / 2), INK, HINT);
                 } else if (drawing[i]) {
                     color = INK;
                 } else if (filled[i]) {
@@ -286,12 +302,16 @@ public final class NightLook {
      *
      * <p>In the slots' gray ({@code white} false): a shape of that gray that neither holds a square of
      * {@link #FIELD} pixels nor fills nine tenths of the box around it. A slot, a list's ground and a bar's track are
-     * such squares or boxes, and stay dark.
+     * such squares or boxes, and stay dark. So does a slot with a sign drawn in it, such as a brewing stand's slot
+     * for blaze powder: the gray is cut up by the sign, but its box is a slot's inside, {@link #SLOT_SIDE} pixels
+     * each way or a pixel or two more where a pipe leaves it, under and beside a slot's dark edges, or the picture is
+     * nothing but a slot's inside (a loom's signs for banner, dye and pattern). The sign's darker grays are marked in
+     * {@code hints}, to be drawn light on the dark slot.
      *
      * <p>In white ({@code white} true): a shape of white that holds a square of {@link #FILL} pixels, so it is no
      * edge, and is no larger than {@link #FILL_LIMIT} in one direction, so it is no light area of a window.
      */
-    private static boolean[] shapes(int[] source, int width, int height, boolean white) {
+    private static boolean[] shapes(int[] source, int width, int height, boolean white, boolean[] hints) {
         // The side of the largest square of the shapes' color that ends at each pixel.
         int[] square = new int[width * height];
         for (int y = 0; y < height; y++) {
@@ -304,6 +324,7 @@ public final class NightLook {
             }
         }
         boolean[] drawing = new boolean[width * height];
+        List<int[]> slots = new ArrayList<>();
         boolean[] seen = new boolean[width * height];
         int[] shape = new int[width * height];
         for (int first = 0; first < square.length; first++) {
@@ -349,13 +370,48 @@ public final class NightLook {
             int boxHeight = bottom - top + 1;
             boolean is = white ? largest >= FILL && Math.min(boxWidth, boxHeight) <= FILL_LIMIT
                     : largest < FIELD && count * 10 < boxWidth * boxHeight * 9;
+            if (is && !white && boxWidth >= SLOT_SIDE && boxWidth <= SLOT_SIDE + 2 && boxHeight >= SLOT_SIDE
+                    && boxHeight <= SLOT_SIDE + 2 && count * 2 >= SLOT_SIDE * SLOT_SIDE
+                    && (isFramed(source, width, height, left, top) || width == SLOT_SIDE && height == SLOT_SIDE)) {
+                slots.add(new int[] {left, top});
+                is = false;
+            }
             if (is) {
                 for (int k = 0; k < count; k++) {
                     drawing[shape[k]] = true;
                 }
             }
         }
+        // Inside a slot with a sign in it nothing is a drawing of its own, and the sign's grays are the hint.
+        for (int[] slot : slots) {
+            for (int y = slot[1]; y < slot[1] + SLOT_SIDE; y++) {
+                for (int x = slot[0]; x < slot[0] + SLOT_SIDE; x++) {
+                    int i = y * width + x;
+                    int pixel = source[i];
+                    drawing[i] = false;
+                    hints[i] = alpha(pixel) > 200 && isGray(pixel) && lightness(pixel) < SLOT_LOW;
+                }
+            }
+        }
         return drawing;
+    }
+
+    /** Whether a slot's dark edges lie above and to the left of the square that starts at a place. */
+    private static boolean isFramed(int[] source, int width, int height, int left, int top) {
+        if (left == 0 || top == 0 || left + SLOT_SIDE > width || top + SLOT_SIDE > height) {
+            return false;
+        }
+        int above = 0;
+        int beside = 0;
+        for (int k = 0; k < SLOT_SIDE; k++) {
+            above += isDarkEdge(source[(top - 1) * width + left + k]) ? 1 : 0;
+            beside += isDarkEdge(source[(top + k) * width + left - 1]) ? 1 : 0;
+        }
+        return above >= SLOT_SIDE - 4 && beside >= SLOT_SIDE - 4;
+    }
+
+    private static boolean isDarkEdge(int pixel) {
+        return alpha(pixel) > 200 && isGray(pixel) && lightness(pixel) < 80;
     }
 
     private static boolean isSlotGray(int pixel) {

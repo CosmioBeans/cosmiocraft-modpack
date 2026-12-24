@@ -2,6 +2,7 @@ package io.github.cosmiobeans.cosmiocraft.client.look;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.logging.LogUtils;
+import io.github.cosmiobeans.cosmiocraft.client.mixin.AbstractContainerScreenAccessor;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -23,10 +24,11 @@ import org.slf4j.Logger;
  * The pack's dark look for the windows of the game and its mods: every window is a face of the pack's block, the
  * night sky under a rim of grass.
  *
- * <p>It has three parts. Pictures are repainted as the game reads them from its resource packs
+ * <p>It has four parts. Pictures are repainted as the game reads them from its resource packs
  * ({@link #picture}, {@link NightLook}), so a window and its parts are dark whoever draws them. The dark text of a
  * window turns light while a screen is drawn ({@link #text}, {@link LabelColor}). The box around an item's
- * description takes the night's colors. {@link LookSettings} says which pictures and screens, and turns it off.
+ * description takes the night's colors, and the slot under the mouse a thin starlight in place of the game's half
+ * white. {@link LookSettings} says which pictures and screens, and turns it off.
  *
  * <p>With the mod Mindful Darkness in the game the look stays off: two dark looks would paint over each other.
  */
@@ -35,6 +37,11 @@ public final class Look {
     /** The box around an item's description: the night behind it, a line in the sky's blue around it. */
     private static final int TOOLTIP_GROUND = 0xF0070C1A;
     private static final int TOOLTIP_LINE = 0xFF28447C;
+    /** What lies over the slot under the mouse: the game's half white, and the look's starlight, thinner. */
+    private static final int GAME_SLOT_LIGHT = 0x80FFFFFF;
+    private static final int SLOT_LIGHT = 0x48C9D4F2;
+    /** The ground of a list that a mod fills in with a color of its own: darker than a slot. */
+    private static final int LIST_GROUND = 0xFF0A1226;
 
     /** Whether the screen being drawn takes the look for its text. Read and written by the render thread only. */
     private static boolean window;
@@ -80,6 +87,7 @@ public final class Look {
                 event -> window = Settings.ON && !hasOwnText(event.getScreen()));
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, ScreenEvent.Render.Post.class, event -> window = false);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, RenderTooltipEvent.Color.class, Look::tooltip);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOW, ScreenEvent.Init.Post.class, Look::slotLight);
     }
 
     /**
@@ -154,6 +162,19 @@ public final class Look {
             }
         }
         return judgedOwnText;
+    }
+
+    /** The color for the ground of a list a mod fills in itself: the look's, or the mod's with the look off. */
+    public static int listGround(int color) {
+        return Settings.ON ? LIST_GROUND : color;
+    }
+
+    /** Sets the light over the slot under the mouse in a window with slots, unless a mod has set its own. */
+    private static void slotLight(ScreenEvent.Init.Post event) {
+        if (Settings.ON && event.getScreen() instanceof AbstractContainerScreenAccessor screen
+                && screen.cosmiocraft$slotColor() == GAME_SLOT_LIGHT) {
+            screen.cosmiocraft$setSlotColor(SLOT_LIGHT);
+        }
     }
 
     /** Colors the box around a description, unless another mod has colored it already. */
