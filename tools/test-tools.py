@@ -394,6 +394,20 @@ class RecipeClashes(unittest.TestCase):
             self.assertIn("isn't a list of two or more items", problems[1])
             self.assertIn("needs 'about' and 'items'", problems[2])
 
+    def test_old_files_in_the_downloads_folder(self):
+        manifest = {"loader": {"version": "21.1.267",
+                               "installer_url": "https://example.org/neoforge-21.1.267-installer.jar"},
+                    "mods": [{"filename": "kept-2.jar", "status": "included"},
+                             {"filename": "extra-1.zip", "status": "optional"},
+                             {"filename": "left-out-1.jar", "status": "rejected"}]}
+        with tempfile.TemporaryDirectory() as folder:
+            for name in ("kept-1.jar", "kept-2.jar", "extra-1.zip", "left-out-1.jar", "neoforge-21.1.267-installer.jar",
+                         "neoforge-21.1.267-universal.jar", "minecraft-server-1.21.1.jar", "font.woff2", "license.txt"):
+                open(os.path.join(folder, name), "w").close()
+            os.mkdir(os.path.join(folder, "folder.jar"))
+            self.assertEqual(check_mods.old_files(manifest, folder), ["kept-1.jar", "left-out-1.jar"])
+        self.assertEqual(check_mods.old_files(manifest, os.path.join(folder, "gone")), [])
+
     def test_data_files_that_mods_replace(self):
         def jar_of(files):
             data = io.BytesIO()

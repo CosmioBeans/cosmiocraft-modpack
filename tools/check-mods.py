@@ -7,6 +7,9 @@
                                    with every optional extra and with none (what players can pick, at both ends).
                                    An included entry that requires an optional extra comes with that extra, so it
                                    is only in the first of the two.
+    tools/check-mods.py old        list the jars and zips in downloads/ that nothing reads any more: files of
+                                   earlier versions and of mods that were tried and left out. Checks nothing.
+    tools/check-mods.py old --delete   the same, and deletes them. Each can be downloaded again from its source.
 
 Every file is downloaded into downloads/ (in the repo root, SHA-512 checked). Each mod's META-INF/neoforge.mods.toml
 is read, including the jars nested inside it; so is NeoForge's installer (SHA-256 checked). Shader packs and gun packs
@@ -259,6 +262,40 @@ def installer_filename(manifest):
     return os.path.basename(urlparse(manifest["loader"]["installer_url"]).path)
 
 
+def old_files(manifest, folder=CACHE):
+    """
+    The jars and zips in downloads/ that nothing reads any more, by name. A file stays when an included or optional
+    entry pins it, and when a tool fetches it under a fixed name: NeoForge's installer (here), its universal jar
+    (tools/build-guide-items.py) and Minecraft's own server jar (tools/check-quests.py). Fonts, license texts and
+    language files are other tools' and are not jars or zips.
+    """
+    kept = {m["filename"] for m in manifest["mods"] if m["status"] in ("included", "optional")}
+    kept.add(installer_filename(manifest))
+    kept.add(f"neoforge-{manifest['loader']['version']}-universal.jar")
+    kept.add(os.path.basename(vanilla_jar_name()))
+    if not os.path.isdir(folder):
+        return []
+    return sorted(name for name in os.listdir(folder) if name.endswith((".jar", ".zip")) and name not in kept
+                  and os.path.isfile(os.path.join(folder, name)))
+
+
+def list_old_files(manifest, delete):
+    names = old_files(manifest)
+    total = 0
+    for name in names:
+        path = os.path.join(CACHE, name)
+        size = os.path.getsize(path)
+        total += size
+        print(f"  {size / 1e6:7.1f} MB  {name}")
+        if delete:
+            os.remove(path)
+    if not names:
+        print("downloads/: every jar and zip is pinned by the pack or kept by a tool")
+    else:
+        print(f"downloads/: {len(names)} files that nothing reads, {total / 1e6:.0f} MB"
+              + (", deleted" if delete else "; tools/check-mods.py old --delete removes them"))
+
+
 def installer(manifest):
     """NeoForge's installer in downloads/, SHA-256 checked as the app and the updaters check it."""
     problems = loader_problems(manifest)
@@ -503,12 +540,21 @@ def clash_problems(clashes, accepted):
     return problems
 
 
-def vanilla_jar():
-    """Minecraft's own server jar, which tools/check-quests.py pins and downloads."""
+def quests_tool():
     spec = importlib.util.spec_from_file_location("check_quests", os.path.join(TOOLS, "check-quests.py"))
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    return module.vanilla_jar()
+    return module
+
+
+def vanilla_jar():
+    """Minecraft's own server jar, which tools/check-quests.py pins and downloads."""
+    return quests_tool().vanilla_jar()
+
+
+def vanilla_jar_name():
+    """That jar's file name in downloads/, without downloading it."""
+    return quests_tool().VANILLA["filename"]
 
 
 @contextlib.contextmanager
@@ -726,10 +772,14 @@ def check(label, entries, side, java, runs):
 
 def main():
     which = sys.argv[1] if len(sys.argv) > 1 else "all"
-    if which not in ("all", "server", "client") or len(sys.argv) > 2:
-        sys.exit("usage: tools/check-mods.py [all|server|client]")
+    rest = sys.argv[2:]
+    if which not in ("all", "server", "client", "old") or rest not in ([], ["--delete"]) or (rest and which != "old"):
+        sys.exit("usage: tools/check-mods.py [all|server|client|old [--delete]]")
     with open(os.path.join(ROOT, "pack", "mods.json"), encoding="utf-8") as f:
         manifest = json.load(f)
+    if which == "old":
+        list_old_files(manifest, delete=bool(rest))
+        return
     mods = manifest["mods"]
     installer(manifest)
     print(f"NeoForge {manifest['loader']['version']} installer: SHA-256 matches")

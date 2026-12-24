@@ -24,7 +24,8 @@ python tools/build-release.py dev        # a test release in dist/
 ```
 
 The first run of `check-mods.py` and `check-quests.py` downloads every jar (about 1 GB) into `downloads/`, which git
-ignores.
+ignores. Files of earlier versions stay there after an update: `python tools/check-mods.py old` lists the jars and
+zips that nothing reads any more, and `python tools/check-mods.py old --delete` removes them.
 
 The pack's own mods in `mods/` are a separate Gradle build (Java 21, NeoForge). On Windows,
 `.\mods\scripts\gradlew.ps1 build` and `.\mods\scripts\gradlew.ps1 runGameTestServer` build and test them;
