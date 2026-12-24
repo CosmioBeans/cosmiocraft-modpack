@@ -237,6 +237,23 @@ export class LauncherProfiles {
   }
 
   /**
+   * Marks the pack's installation as the last one used, in every file that has it: the launcher opens with that
+   * installation selected. True if one was there.
+   */
+  async markPackUsed(now: Date): Promise<boolean> {
+    let marked = false;
+    for (const file of await this.existingFiles()) {
+      const contents = await read(file);
+      const profile = packProfileIn(contents.root);
+      if (profile === null) continue;
+      profile.lastUsed = now.toISOString();
+      await write(file, contents);
+      marked = true;
+    }
+    return marked;
+  }
+
+  /**
    * Removes the pack's installation from every profiles file, except one for which `keep` answers true when given
    * the installation's game folder (null when it names none). True if one was removed.
    */

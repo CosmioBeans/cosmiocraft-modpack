@@ -3,7 +3,7 @@ import styles from './Home.module.css';
 import { offersInstall } from './offer.ts';
 import { ServerPanel, useServerStatus } from './ServerPanel.tsx';
 import { WhatsNew } from './WhatsNew.tsx';
-import { checkRelease, getHelp, getPackChanges } from '../../api.ts';
+import { canOpenLauncher, checkRelease, getHelp, getPackChanges, openLauncher } from '../../api.ts';
 import { useAppData } from '../../AppData.ts';
 import { Button, PageLink } from '../../design/Button.tsx';
 import { cx } from '../../design/cx.ts';
@@ -15,7 +15,13 @@ import { useTexts } from '../../texts/index.tsx';
 import { shownText } from '../../texts/pack-text.ts';
 import { releaseTroubleText } from '../../texts/release.ts';
 import { useRequest } from '../../useRequest.ts';
-import type { Language, PackChanges, PackStatus, ReleaseCheck } from '../../../shared/types.ts';
+import type {
+  ActionProblem,
+  Language,
+  PackChanges,
+  PackStatus,
+  ReleaseCheck,
+} from '../../../shared/types.ts';
 
 /** The pack on the left, the server on the right. The server's answer also says which pack version it runs. */
 export function Home() {
@@ -67,6 +73,8 @@ function PackPanel({ serverPack }: { serverPack: string | null }) {
   const release = useReleaseCheck(differs, status);
   // The way back is offered, then asked for: the player sees what changes before it starts.
   const [goingBack, setGoingBack] = useState(false);
+  // Whether the app found the launcher's program; asked again with each answer about the pack.
+  const launcher = useRequest(canOpenLauncher, status);
 
   if (status === undefined) {
     if (pack.status === 'failed') {
@@ -98,6 +106,8 @@ function PackPanel({ serverPack }: { serverPack: string | null }) {
           : null;
   const offerBack =
     status.back !== null && status.state === 'ready' && forServer === null && !goingBack;
+  // The way into the game is offered only for a pack that needs nothing first.
+  const opens = status.state === 'ready' && target === null && launcher.value === true;
 
   return (
     <section className={styles.pack}>
@@ -107,7 +117,7 @@ function PackPanel({ serverPack }: { serverPack: string | null }) {
       <p className={styles.lead}>
         {forServer !== null && installedVersion !== null
           ? t.home.serverLead(forServer, installedVersion)
-          : lead(t, status)}
+          : lead(t, status, opens)}
       </p>
       {installedVersion !== null && (
         <dl className={styles.versions}>
@@ -140,6 +150,7 @@ function PackPanel({ serverPack }: { serverPack: string | null }) {
           setGoingBack(false);
         }}
       />
+      {opens && <OpenLauncher />}
       {target !== null && <Changes version={target.version} />}
       {offerBack && status.back !== null && (
         <div className={styles.back}>
@@ -181,13 +192,61 @@ function PackPanel({ serverPack }: { serverPack: string | null }) {
   );
 }
 
-function lead(t: ReturnType<typeof useTexts>, status: PackStatus): string {
+function lead(t: ReturnType<typeof useTexts>, status: PackStatus, opens: boolean): string {
   const { installed, latest } = status;
   if (installed === null) return t.home.notInstalledLead;
   if (status.state === 'update' && latest !== null) {
     return t.home.updateLead(installed.version, latest.version);
   }
-  return t.home.readyLead(installed.version, installed.launcher);
+  return opens
+    ? t.home.openLead(installed.version, installed.launcher)
+    : t.home.readyLead(installed.version, installed.launcher);
+}
+
+/**
+ * The way into the game: starts the launcher the pack is installed in, with CosmioCraft selected. While the
+ * launcher starts, the button waits; a launcher that doesn't start leaves a note that says so.
+ */
+function OpenLauncher() {
+  const t = useTexts();
+  const [opening, setOpening] = useState(false);
+  const [problem, setProblem] = useState<ActionProblem | null>(null);
+
+  const open = async () => {
+    setOpening(true);
+    setProblem(null);
+    try {
+      const outcome = await openLauncher();
+      if (!outcome.ok) setProblem(outcome.problem);
+    } catch {
+      setProblem('unknown');
+    } finally {
+      setOpening(false);
+    }
+  };
+
+  return (
+    <>
+      <div className={styles.actions}>
+        <Button
+          tone="primary"
+          size="large"
+          disabled={opening}
+          onClick={() => {
+            void open();
+          }}
+        >
+          {opening ? t.home.openingLauncher : t.home.openLauncher}
+        </Button>
+      </div>
+      {problem !== null && (
+        <p className={styles.note} role="alert">
+          <Marker tone="warning" />
+          <span>{t.problems[problem]}</span>
+        </p>
+      )}
+    </>
+  );
 }
 
 /**

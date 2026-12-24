@@ -135,6 +135,13 @@ export interface Requests {
   'app:remove-data': { args: []; result: Outcome<true> };
   /** Opens the game folder in the computer's file manager. */
   'game:open-folder': { args: []; result: Outcome<null> };
+  /** Whether the app can start the launcher the pack is installed in: it found the launcher's program. */
+  'game:can-open-launcher': { args: []; result: boolean };
+  /**
+   * Starts that launcher, with the pack's installation marked as the last one used while no launcher is open. It
+   * answers once the launcher is among the running programs.
+   */
+  'game:open-launcher': { args: []; result: Outcome<null> };
   /** Sets the game's video settings to a level, with the game closed. */
   'graphics:set': { args: [level: GraphicsLevel]; result: Outcome<GraphicsState> };
   /** Sets the memory the launcher gives the game, in GB. */
@@ -222,6 +229,8 @@ const CHANNEL_SET: Record<Channel, true> = {
   'memory:get': true,
   'graphics:get': true,
   'game:open-folder': true,
+  'game:can-open-launcher': true,
+  'game:open-launcher': true,
   'extras:get': true,
   'setup:launchers': true,
   'setup:pick-folder': true,

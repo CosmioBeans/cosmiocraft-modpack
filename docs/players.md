@@ -87,7 +87,10 @@ settings. Otherwise setup has three steps:
 The app then installs the mods and NeoForge, adds a **CosmioCraft** installation with its own game folder
 (`instances/CosmioCraft` in the Minecraft folder) to the launcher, and adds the server to the game's server list.
 Other installations and worlds stay as they are. To play, start **CosmioCraft** in the launcher; the first start
-takes a few minutes.
+takes a few minutes. **Open the launcher** on Home opens the launcher with CosmioCraft selected. The button is there
+when the pack needs nothing first and the app finds the launcher's program: the Minecraft Launcher on Windows (from
+the Microsoft Store, or the older one under Program Files), on macOS (`Minecraft.app`) and on Linux
+(`minecraft-launcher`), and SKlauncher 3 on Windows. With another launcher, Home says how to start the game.
 
 ### SKlauncher
 
@@ -105,8 +108,9 @@ pack needs. The instance's memory is set in that launcher.
 
 ## The app's pages
 
-**Home** shows the installed, newest and server versions with the next action (see [Updating](#updating)), and the
-server's status (see [On a server](#on-a-server)). **Pack guide** describes the pack's mods and quests.
+**Home** shows the installed, newest and server versions with the next action (set up, update, or **Open the launcher**;
+see [Updating](#updating)), and the server's status (see [On a server](#on-a-server)). **Pack guide** describes the
+pack's mods and quests.
 **Extras & graphics** sets the graphics level and the optional mods; a shader pack is chosen in the game, in Iris's
 shader pack menu. Low also thins out the weather and turns off haze, fireflies and other particles in the air;
 Medium and High bring them back. At every level the pack has the game load item and block models only when they are

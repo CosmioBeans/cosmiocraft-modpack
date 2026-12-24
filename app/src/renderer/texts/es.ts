@@ -31,6 +31,13 @@ const launcher: Texts['launcher'] = {
   other: 'el launcher',
 };
 
+/** Los mismos nombres al comienzo de una oración. */
+const launcherOpens: Texts['launcher'] = {
+  official: 'El Minecraft Launcher',
+  sklauncher: 'SKlauncher',
+  other: 'El launcher',
+};
+
 export const es: Texts = {
   languageName: 'Español',
   locale: 'es-AR',
@@ -75,6 +82,8 @@ export const es: Texts = {
       'La configuración inicial del Minecraft Launcher está incompleta. Abrirlo una vez, iniciar sesión y cerrarlo; después, volver a intentar.',
     'launcher-file':
       'No se pudo leer ni modificar la lista de instalaciones del launcher. Cerrar el launcher y volver a intentar.',
+    'launcher-start':
+      'No se pudo iniciar el launcher desde la aplicación. Abrirlo desde el menú del sistema.',
     'missing-requirement':
       'Un mod opcional seleccionado requiere otro. Seleccionar los dos, o ninguno.',
     'not-enough-space':
@@ -286,6 +295,10 @@ export const es: Texts = {
       name === 'other'
         ? `CosmioCraft ${version} está instalado. Para jugar, iniciar su instancia en el launcher.`
         : `CosmioCraft ${version} está instalado. Para jugar, abrir ${launcher[name ?? 'official']}, seleccionar CosmioCraft y presionar Jugar.`,
+    openLead: (version, name) =>
+      `CosmioCraft ${version} está instalado. ${launcherOpens[name ?? 'official']} se abre con CosmioCraft seleccionado; Jugar inicia el juego.`,
+    openLauncher: 'Abrir el launcher',
+    openingLauncher: 'Abriendo el launcher',
     updateLead: (installed, latest) =>
       `Está disponible CosmioCraft ${latest} (versión instalada: ${installed}). El servidor puede rechazar un pack anterior.`,
     notInstalledLead:

@@ -38,6 +38,13 @@ const launcher = {
   other: 'the launcher',
 } satisfies Record<LauncherId, string>;
 
+/** The same names at the start of a sentence. */
+const launcherOpens = {
+  official: 'The Minecraft Launcher',
+  sklauncher: 'SKlauncher',
+  other: 'The launcher',
+} satisfies Record<LauncherId, string>;
+
 export const en = {
   languageName: 'English',
   /** For numbers, dates and lists, by Intl. */
@@ -83,6 +90,8 @@ export const en = {
       'The Minecraft Launcher setup is incomplete. Open it once, sign in and close it, then retry.',
     'launcher-file':
       "The launcher's installation list could not be read or modified. Close the launcher and retry.",
+    'launcher-start':
+      "The launcher could not be started from the app. Open it from the system's own menu.",
     'missing-requirement': 'A selected optional mod requires another one. Select both, or neither.',
     'not-enough-space': 'Not enough disk space for the pack. Free some space and retry.',
     'java-download':
@@ -286,6 +295,11 @@ export const en = {
       name === 'other'
         ? `CosmioCraft ${version} is installed. To play, start its instance in the launcher.`
         : `CosmioCraft ${version} is installed. To play, open ${launcher[name ?? 'official']}, select CosmioCraft and press Play.`,
+    /** With the button that opens the launcher. */
+    openLead: (version: string, name: LauncherId | null) =>
+      `CosmioCraft ${version} is installed. ${launcherOpens[name ?? 'official']} opens with CosmioCraft selected; Play starts the game.`,
+    openLauncher: 'Open the launcher',
+    openingLauncher: 'Opening the launcher',
     updateLead: (installed: string, latest: string) =>
       `CosmioCraft ${latest} is available (installed: ${installed}). The server may refuse an older pack.`,
     notInstalledLead:

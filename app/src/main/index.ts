@@ -19,6 +19,7 @@ import { appDataPaths, removeAfterClosing } from '../core/app-data.ts';
 import { createAppUpdater, type AppInstall } from '../core/app-update/updater.ts';
 import { earlierAppSettingsFile, readEarlierAppSettings } from '../core/earlier-app.ts';
 import { userDirs } from '../core/game/folders.ts';
+import { launcherPlaces, startDetached } from '../core/game/open-launcher.ts';
 import { createSystemProbe } from '../core/game/running.ts';
 import { createHttp } from '../core/http.ts';
 import { withRevalidation } from '../core/http-cache.ts';
@@ -191,6 +192,7 @@ async function start(): Promise<void> {
           },
     openFolder: openPath,
     openFile: openPath,
+    launcher: { places: launcherPlaces(dirs, process.env), startProgram: startDetached },
     pictures: {
       thumbnail,
       copy: async (path) => {

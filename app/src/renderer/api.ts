@@ -41,6 +41,8 @@ export const showReport = () => window.cosmio.invoke('help:show-report');
 export const getMemory = () => window.cosmio.invoke('memory:get');
 export const getGraphics = () => window.cosmio.invoke('graphics:get');
 export const openGameFolder = () => window.cosmio.invoke('game:open-folder');
+export const canOpenLauncher = () => window.cosmio.invoke('game:can-open-launcher');
+export const openLauncher = () => window.cosmio.invoke('game:open-launcher');
 export const getExtras = () => window.cosmio.invoke('extras:get');
 export const findLaunchers = () => window.cosmio.invoke('setup:launchers');
 export const pickGameFolder = () => window.cosmio.invoke('setup:pick-folder');

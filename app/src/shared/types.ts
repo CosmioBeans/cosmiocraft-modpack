@@ -252,6 +252,8 @@ export type ActionProblem =
   | 'launcher-not-set-up'
   /** The launcher's profiles file can't be read or written. */
   | 'launcher-file'
+  /** The launcher's program wasn't found, didn't start, or never appeared among the running programs. */
+  | 'launcher-start'
   /** An extra needs a mod that isn't chosen. */
   | 'missing-requirement'
   | 'not-enough-space'

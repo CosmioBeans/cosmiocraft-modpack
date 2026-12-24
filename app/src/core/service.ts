@@ -2,6 +2,12 @@
 // screens are never trusted. Each page's requests are answered in its own file under service/.
 import { isFolder } from './files.ts';
 import type { UserDirs } from './game/folders.ts';
+import {
+  launcherPlaces,
+  type DiskLook,
+  type LauncherPlaces,
+  type StartProgram,
+} from './game/open-launcher.ts';
 import type { SystemProbe } from './game/running.ts';
 import type { Http } from './http.ts';
 import type { Log } from './log.ts';
@@ -31,6 +37,7 @@ import { checkRelease, createPackDataAccess } from './service/pack-data.ts';
 import { performanceHandlers } from './service/performance.ts';
 import { createReportFiles } from './service/reports.ts';
 import { ActionError, attempt } from './service/problems.ts';
+import { launcherHandlers } from './service/launcher.ts';
 import { screenshotHandlers, type Pictures } from './service/screenshots.ts';
 import { sessionsHandlers } from './service/sessions.ts';
 import { createLiveFeed, removeLeftRequest } from './game/live.ts';
@@ -67,6 +74,11 @@ export interface ServiceParts {
   openFolder: (path: string) => Promise<void>;
   /** Opens a file with the computer's own program for it, such as a picture viewer. Rejects if it can't. */
   openFile: (path: string) => Promise<void>;
+  /**
+   * Starting the player's launcher from Home: where its program is looked for, and how a program is started.
+   * Without it (in tests), the app starts no launcher.
+   */
+  launcher?: { places: LauncherPlaces; startProgram: StartProgram; disk?: DiskLook };
   /** Small copies of pictures and the clipboard, for the screenshots. */
   pictures: Pictures;
   /** How the performance check reads the running game. */
@@ -335,6 +347,17 @@ export function createService(parts: ServiceParts): Handlers {
         await parts.openFolder(gameDir);
         return null;
       }),
+    ...launcherHandlers({
+      settings,
+      dirs: parts.dirs,
+      probe: parts.probe,
+      places: parts.launcher?.places ?? launcherPlaces(parts.dirs, {}),
+      startProgram: parts.launcher?.startProgram ?? null,
+      ...(parts.launcher?.disk === undefined ? {} : { disk: parts.launcher.disk }),
+      busy: () => tasks.current !== null,
+      log,
+      now: () => new Date(now()),
+    }),
     ...screenshotHandlers({
       settings,
       pictures: parts.pictures,

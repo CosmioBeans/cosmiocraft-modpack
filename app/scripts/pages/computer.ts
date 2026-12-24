@@ -8,6 +8,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readZip } from '../../src/core/archive/zip.ts';
 import { defaultMinecraftDir, packInstanceDir, userDirs } from '../../src/core/game/folders.ts';
+import type { DiskLook, LauncherPlaces } from '../../src/core/game/open-launcher.ts';
 import type { SystemProbe } from '../../src/core/game/running.ts';
 import { HttpError, type DownloadOptions, type Http } from '../../src/core/http.ts';
 import type { InstallEnv } from '../../src/core/install/installer.ts';
@@ -370,6 +371,48 @@ const probe: SystemProbe = {
   systemRoot: 'C:\\Windows',
 };
 
+/**
+ * The same computer with the made-up Minecraft Launcher on it: where its program is on the disk, and a list of
+ * programs that names it whenever `shows` says so, the way this system lists it (tasklist, ps or /proc).
+ */
+function launcherOn(home: string, shows: () => boolean) {
+  const program =
+    PLATFORM === 'windows'
+      ? join(home, 'Program Files', 'Minecraft Launcher', 'MinecraftLauncher.exe')
+      : PLATFORM === 'mac'
+        ? '/Applications/Minecraft.app'
+        : '/usr/bin/minecraft-launcher';
+  const places: LauncherPlaces = {
+    localAppData: null,
+    programFiles: [join(home, 'Program Files')],
+    systemRoot: probe.systemRoot,
+    path: ['/usr/bin'],
+  };
+  const disk: DiskLook = {
+    kind: (path) =>
+      Promise.resolve(path !== program ? null : PLATFORM === 'mac' ? 'folder' : 'file'),
+    files: () => Promise.resolve([]),
+  };
+  const withLauncher: SystemProbe = {
+    ...probe,
+    run: (file) => {
+      const listed =
+        file.endsWith('tasklist.exe') && shows()
+          ? '"MinecraftLauncher.exe","600","Console","1","1 K"\r\n'
+          : file === '/bin/ps' && shows()
+            ? '  600 /Applications/Minecraft.app/Contents/MacOS/launcher\n'
+            : '';
+      return Promise.resolve({ code: 0, stdout: listed });
+    },
+    proc: {
+      readdir: (path) => Promise.resolve(path === '/proc' && shows() ? ['600'] : []),
+      readFile: () => Promise.resolve('minecraft-launc\n'),
+      readlink: () => Promise.resolve(program),
+    },
+  };
+  return { places, disk, probe: withLauncher };
+}
+
 /** A computer whose running programs can't be measured: a performance check finds no game. */
 function perf(): PerfSystem {
   const nothing = () => Promise.reject(new Error('The sample measures nothing'));
@@ -413,6 +456,14 @@ export async function createComputer(
   };
   const http = web(packs, world);
   const listeners = new Set<Listener>();
+  // The made-up launcher is among the running programs for one look after Home's button starts it, which ends
+  // the button's wait; after that the computer has no launcher open again, and installs go on as before.
+  let launcherShows = false;
+  const launcher = launcherOn(home, () => {
+    const shows = launcherShows;
+    launcherShows = false;
+    return shows;
+  });
   const trash = (path: string) => rm(path, { recursive: true, force: true });
   const java = join(app, 'java', 'jdk-21');
   const installEnv: InstallEnv = {
@@ -461,7 +512,7 @@ export async function createComputer(
     log: quiet,
     packSource: packSource(packs, world, () => installedVersion),
     dirs,
-    probe,
+    probe: launcher.probe,
     emit: (event, payload) => {
       for (const listener of listeners) listener(event, payload);
     },
@@ -469,6 +520,14 @@ export async function createComputer(
     showItem: () => undefined,
     openFolder: () => Promise.resolve(),
     openFile: () => Promise.resolve(),
+    launcher: {
+      places: launcher.places,
+      disk: launcher.disk,
+      startProgram: () => {
+        launcherShows = true;
+        return Promise.resolve();
+      },
+    },
     pictures: {
       // The picture itself: the sample's screenshots are small.
       thumbnail: async (path) =>

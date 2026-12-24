@@ -17,7 +17,7 @@ better).
    Windows or the AppImage for Linux. For a Mac (Apple Silicon or Intel), the newest release with a `.dmg` is
    [CosmioCraft app 0.7.10](https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/app-v0.7.10).
 2. Open it and press **Set up** on Home: pick the launcher, enter the server's address, choose the extras and install.
-3. Start the **CosmioCraft** installation in the launcher and join the server.
+3. Press **Open the launcher** on Home, start the **CosmioCraft** installation there and join the server.
 
 The app installs NeoForge and every mod (each file checked against its SHA-512) with a key layout where nothing
 clashes, and offers optional extras: shader packs, distant terrain, more video settings and a zoom key. It updates the
