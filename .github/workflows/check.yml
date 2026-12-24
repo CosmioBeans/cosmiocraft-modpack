@@ -148,15 +148,14 @@ jobs:
           if ($failed) { exit 1 }
 
   app:
-    # The CosmioCraft app in app/: type checks, style checks, formatting, tests, a build and the installers, on
-    # Windows and Linux. macOS is out of the list for now: on 2026-12-23 GitHub's macOS runners took no job, and a
-    # job that no runner takes fails its run after 15 minutes, a release's run included. With macos-latest back in
-    # the list the Mac is checked and its installers are built again; app-release.yml publishes them when they are
-    # there.
+    # The CosmioCraft app in app/: type checks, style checks, formatting, tests, a build and the installers, on every
+    # system it runs on. A job that no runner takes fails its run after 15 minutes, a release's run included: on
+    # 2026-12-23 GitHub's macOS runners took none, and macos-latest was out of the list for a day. Without it,
+    # app-release.yml publishes the Windows and Linux files alone.
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, ubuntu-latest]
+        os: [windows-latest, macos-latest, ubuntu-latest]
     runs-on: ${{ matrix.os }}
     defaults:
       run:
