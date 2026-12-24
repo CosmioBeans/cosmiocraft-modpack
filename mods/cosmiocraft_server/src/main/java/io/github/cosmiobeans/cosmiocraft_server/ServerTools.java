@@ -14,6 +14,7 @@ import io.github.cosmiobeans.cosmiocraft_server.files.Writer;
 import io.github.cosmiobeans.cosmiocraft_server.health.Health;
 import io.github.cosmiobeans.cosmiocraft_server.health.JoinTimes;
 import io.github.cosmiobeans.cosmiocraft_server.integration.ChunkyHooks;
+import io.github.cosmiobeans.cosmiocraft_server.integration.EasyAuthHooks;
 import io.github.cosmiobeans.cosmiocraft_server.integration.FtbQuestsHooks;
 import io.github.cosmiobeans.cosmiocraft_server.net.Connections;
 import io.github.cosmiobeans.cosmiocraft_server.net.StatusField;
@@ -341,6 +342,10 @@ public final class ServerTools {
         if (OptionalMods.isLoaded(OptionalMods.CHUNKY)) {
             pregen.attach(ChunkyHooks.register(pregen));
         }
+        if (EasyAuthHooks.present()) {
+            LOGGER.info("CosmioCraft server tools: with EasyAuth, an address counts as a name's own once the player"
+                    + " has signed in");
+        }
         updateStatusField();
     }
 
@@ -460,6 +465,8 @@ public final class ServerTools {
         savingPaused = current.overworld().noSave;
         updateStatusField();
         connections.refreshWhitelist(current);
+        connections.signIns(current, now);
+        pregen.poll();
         health.checkLag(current, now);
         works.poll(current, now);
         milestones.tick(current, now);

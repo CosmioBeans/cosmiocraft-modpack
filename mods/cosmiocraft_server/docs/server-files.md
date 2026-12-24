@@ -168,8 +168,8 @@ runs while the game finishes a login, so a slow login shows as one long tick.
 
 | Type | When | Fields |
 |---|---|---|
-| `pregen-paused` | A player joined; the mod paused Chunky's running tasks | `worlds` (dimension ids), `players` |
-| `pregen-continued` | The last player left; the mod continued the tasks it paused | `worlds` |
+| `pregen-paused` | A player joined; the mod paused Chunky's running tasks. While the pack updater's lock exists, once it is gone | `worlds` (dimension ids), `players` |
+| `pregen-continued` | The last player left; the mod continued the tasks it paused. While the pack updater's lock exists, once it is gone | `worlds` |
 | `pregen-progress` | At most once a minute per task | `world`, `chunks`, `percent`, `rate` (chunks per second), `etaSeconds` |
 | `pregen-done` | A task finished | the same fields as `pregen-progress` |
 
@@ -288,12 +288,13 @@ server has not started yet, or the answer would get too long), the server answer
   "203.0.113.10": {"first": "...", "last": "...", "joins": 14, "approved": false}}}}}
 ```
 
-Names are keyed in lower case. An address is added when a player joins from it, or when an operator approves it
-with `/cosmiocraft approve`. When someone tries to log in with a known name from an address the name never used, the
-mod writes an `address-alert` event and a log line, and, if `alertOperators` is on, sends one chat line to each online
-operator in the operator's language. The same name alerts again from the same network (an IPv4 address, or an IPv6
-/64) after 10 minutes at the earliest, and the chat line comes at most once in 10 minutes for each name, however many
-networks the attempts come from.
+Names are keyed in lower case. An address is added when a player joins from it, or when an operator approves it with
+`/cosmiocraft approve`. With EasyAuth the join counts once the player has signed in: EasyAuth asks for the password
+after the join, so a player who leaves or is kicked before giving it adds no address. When someone tries to log in with
+a known name from an address the name never used, the mod writes an `address-alert` event and a log line, and, if
+`alertOperators` is on, sends one chat line to each online operator in the operator's language. The same name alerts
+again from the same network (an IPv4 address, or an IPv6 /64) after 10 minutes at the earliest, and the chat line comes
+at most once in 10 minutes for each name, however many networks the attempts come from.
 
 ## world.json
 

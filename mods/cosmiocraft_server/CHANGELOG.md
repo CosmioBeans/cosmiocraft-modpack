@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.3.5
+
+- An address counts as a name's own once the player has signed in. With EasyAuth a player is in the world before
+  the password is given, and the join alone put the address in addresses.json: whoever joined under a known name
+  from a new address, with the hold off, was let through from that address once the hold was on. Now a player who
+  leaves or is kicked before signing in adds no address. Without EasyAuth, and for Microsoft accounts, nothing
+  changes.
+- Chunky's tasks no longer stay paused after an update. While the pack updater's lock exists the mod leaves the
+  tasks alone; when the last player left during that time, the tasks it had paused stayed paused until the next
+  join and leave. The mod now makes the change within a second of the lock going.
+
 ## 0.3.4
 
 - Each join is timed. A second after a player has joined, the event `join-time` records how long the server thread

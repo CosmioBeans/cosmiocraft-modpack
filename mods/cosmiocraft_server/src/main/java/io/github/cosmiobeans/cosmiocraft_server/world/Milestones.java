@@ -9,6 +9,7 @@ import io.github.cosmiobeans.cosmiocraft_server.Translations;
 import io.github.cosmiobeans.cosmiocraft_server.files.Event;
 import io.github.cosmiobeans.cosmiocraft_server.files.Json;
 import io.github.cosmiobeans.cosmiocraft_server.files.StoredFile;
+import io.github.cosmiobeans.cosmiocraft_server.integration.EasyAuthHooks;
 import io.github.cosmiobeans.cosmiocraft_server.net.Accounts;
 import io.github.cosmiobeans.cosmiocraft_server.world.Records.Since;
 import java.nio.file.Path;
@@ -108,7 +109,7 @@ public final class Milestones {
         String address = Accounts.address(player.connection.getRemoteAddress());
         String language = player.clientInformation().language();
         joinedAt.put(player.getUUID(), now);
-        tools.connections.joined(name, address, now);
+        tools.connections.joined(player.getUUID(), name, address, now, EasyAuthHooks.signedIn(player));
         tools.event(Event.of("join", now)
                 .put("name", name)
                 .put("uuid", player.getUUID().toString())
@@ -139,6 +140,7 @@ public final class Milestones {
                 .put("dimension", player.level().dimension().location().toString())
                 .put("sessionSeconds", joined == null ? null : Duration.between(joined, now).toSeconds()));
         records.left(player.getUUID().toString(), name, now);
+        tools.connections.left(player.getUUID());
         MinecraftServer server = player.getServer();
         if (server != null) {
             // The leaving player is still in the list while this event runs.
