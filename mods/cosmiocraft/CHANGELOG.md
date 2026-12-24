@@ -15,6 +15,16 @@
   Furnaces augment, a Sophisticated Backpacks stack upgrade, Quark's torch arrows and diamond heart, and Exposure
   film. Loot modifiers add the two tables (`quest_bag_rare_mods`, `quest_bag_epic_mods`), which load only with
   those mods; the bags themselves still name only the game's own items. No item in them is one a quest asks for.
+- Chests in the world can hold items of sixteen of the pack's mods, which no chest held. Nine tables
+  (`cosmiocraft:chests/world/...`) hold them by kind: wine, beer and cheese (Let's Do Vinery, Brewin' and Chewin');
+  crops and seeds (Cultural Delights, Rustic Delight); sea food, hooks and bobbers (Ocean's Delight, Aquaculture);
+  End's Delight dishes; Create and Crafts & Additions parts; Sophisticated Storage and Backpacks upgrade bases and
+  Iron Furnaces augments; Waystones scrolls and warp dust with Comforts' sleeping bag; Doggy Talents Next treats;
+  and Timeless and Classics Zero ammunition. Loot modifiers (`world_*`) add one stack from a table to some of the
+  chests of a fitting kind, 15 to 50 in a hundred: village houses and workshops, shipwrecks and ocean ruins,
+  mineshafts, dungeons, strongholds, outposts, mansions, end cities, and the matching chests of When Dungeons Arise,
+  Northstar's bases and YUNG's Better Strongholds and Better Desert Temples. Each file loads only with the mods it
+  names.
 
 ## 0.2.10
 
