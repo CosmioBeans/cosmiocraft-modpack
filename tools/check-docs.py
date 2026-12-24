@@ -164,12 +164,17 @@ def tracked():
 
 
 def git_ignored(paths):
-    """The paths git ignores, whether or not they exist."""
+    """
+    The paths git ignores, whether or not they exist. Each is asked about as a folder too: a rule for a folder
+    (`app/release/`) covers a path that isn't there only when the path ends in a slash, and a fresh checkout has
+    none of the folders that builds make.
+    """
     if not paths:
         return set()
+    asked = [form for path in paths for form in (path, path + "/")]
     out = subprocess.run(["git", "check-ignore", "--stdin", "-z"], cwd=ROOT, capture_output=True,
-                         input="\0".join(paths).encode("utf-8")).stdout
-    return {name for name in out.decode("utf-8").split("\0") if name}
+                         input="\0".join(asked).encode("utf-8")).stdout
+    return {name.rstrip("/") for name in out.decode("utf-8").split("\0") if name}
 
 
 def read(path):

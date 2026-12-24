@@ -1167,6 +1167,9 @@ class GuideReferences(unittest.TestCase):
         files = check_docs.tracked()
         self.assertIn("tools/check-docs.py", files)
         self.assertTrue(check_docs.is_changelog("app/CHANGELOG.md") and not check_docs.is_changelog("README.md"))
+        # A folder a build makes is ignored also where it doesn't exist yet, as in a fresh checkout.
+        self.assertEqual(check_docs.git_ignored(["app/no-such-folder", "app/release", "tools/check-docs.py"]),
+                         {"app/release"})
         for name in check_docs.ONLY_IN_A_RELEASE:
             self.assertNotIn(name, files, f"{name} is in the repository now: take it off ONLY_IN_A_RELEASE")
             self.assertIn(f'"{name}"', build_release_source(), f"{name} is no longer built into a release")
