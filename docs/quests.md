@@ -15,17 +15,21 @@ the next release that changes the book replaces them on every server.
 
 The tools (in `tools/`; Python 3.11 or newer):
 
-- `tools/check-quests.py` checks every id in the book (items, mobs, advancements, structures, biomes, dimensions,
-  loot tables) against the real jars of the server's mod set plus the vanilla 1.21.1 server jar, and fails if any mod
-  in `mods.json` has no quests and isn't in `no-quests.toml`. It also fails for a quest that asks for an item no
-  recipe makes and no loot table or loot modifier gives, unless `item-sources.toml` names where players get it (a
-  caught animal, a drop a mod's code decides), so a mod update that takes a quest item's recipe away is seen before
-  the release. It goes by the jars' data files: a recipe a setting turns off still counts. And it fails for a quest
-  that asks for an item players get only with a certain tool in hand (every loot table and loot modifier that gives
-  it asks for a knife, shears or Silk Touch, and no recipe makes it), or for one that can only be made from such a
-  drop, unless `tool-drops.toml` names the quest. Its last lines give the
-  number of recipes, advancements and loot tables in the server's jars. CI runs it on every push to main and every
-  pull request, and a release isn't built unless it passes.
+- `tools/check-quests.py` reads the real jars of the server's mod set and the vanilla 1.21.1 server jar. CI runs it
+  on every push to main and every pull request, and a release isn't built unless it passes. Its last lines give the
+  number of recipes, advancements and loot tables in the server's jars. It fails for:
+  - an id in the book (an item, a mob, an advancement, a structure, a biome, a dimension, a loot table) that no jar
+    has;
+  - a mod in `mods.json` that has no quests and isn't in `no-quests.toml`;
+  - a quest that asks for an item no recipe makes and no loot table or loot modifier gives, unless
+    `item-sources.toml` names where players get it (a caught animal, a drop a mod's code decides). A mod update that
+    takes a quest item's recipe away is seen before the release. The check goes by the jars' data files: a recipe a
+    setting turns off still counts;
+  - a quest that asks for an item players get only with a certain tool in hand (every loot table and loot modifier
+    that gives it asks for a knife, shears or Silk Touch, and no recipe makes it), or for one that can only be made
+    from such a drop, unless `tool-drops.toml` names the quest;
+  - an entry of `item-sources.toml` or `tool-drops.toml` that is out of date: the item has a recipe or loot now, or
+    no quest asks for it.
 - `tools/check-quests.py --ids <slug>` lists the ids of those kinds that a mod adds, to copy into quests.
 - `--with-jar <slug>=<path>` (with either form, repeatable) also reads a local jar, for a mod that isn't pinned yet:
   the CosmioCraft mods' advancements are checked against their built jar before the release that pins them.
@@ -48,11 +52,11 @@ Every content mod gets quests. When a mod goes into `mods.json`:
    dimensions. Gun packs get quests like mods (the slug in `mods`); shader packs need none.
 4. A quest item that comes from a mod's own mechanic and not from a recipe or loot (the checker names it) gets a
    line in `item-sources.toml` that says where players get it.
-   A quest item that drops only with a certain tool in hand, or is made only from such a drop (the checker names
+5. A quest item that drops only with a certain tool in hand, or is made only from such a drop (the checker names
    it and the tool), has the tool in the quest's text; then the quest gets a line in `tool-drops.toml`.
-5. Run `tools/check-quests.py` until it reports 0 problems. The next release carries the new quests: servers get
+6. Run `tools/check-quests.py` until it reports 0 problems. The next release carries the new quests: servers get
    them when they update, and players when they next join. Progress on existing quests carries over.
-6. After updating a test server, look in its log for `Tried to load invalid item`. The checker reads the jars'
+7. After updating a test server, look in its log for `Tried to load invalid item`. The checker reads the jars'
    files, and a mod can ship names for things it never registers (Another Furniture 4.0.3's awnings, under
    `blockstates/unused/`). FTB Quests logs each such id once at start; replace it in `pack/quests/`.
 

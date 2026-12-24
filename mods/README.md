@@ -77,19 +77,23 @@ the server, since a refused player's game has none of its files.
   recipe at login, and their entries are taken out of a player's file before the game reads it
   (`RecipeAdvancements`). With the pack's mods a player's file held more than 8,000 of them, and the game reads that
   file on the server thread in a step whose time grows with the square of the number of entries;
-- data for the pack's mods: advancements (among them a hidden one for Emotecraft emotes, through the trigger
-  `cosmiocraft:emote_played`, and two parents that Dungeons and Taverns and When Dungeons Arise name but don't have),
-  Northstar rocket fuel, Bountiful decrees (three expeditions, cooking and carpentry, the last two with
-  Bountiful's own chef and carpenter pools, which no decree of its own uses), items hidden from recipe viewers,
-  bastion loot, sources for More Armor Trims' Witness and Myth templates (woodland mansion chests and trail ruins),
-  the Endersoul Hand as the mutant enderman's drop (Mutant Monsters ships an empty loot table for it, so nothing
-  gave the item), one stack of the pack's mods' items in the large supply bag and the treasure bag (the four quest
-  loot bags themselves, `cosmiocraft:chests/quest_bag_*`, name only the game's items and load everywhere), one
-  stack of sixteen mods' items in some of the world's chests (nine tables in `loot_table/chests/world`, which the
-  `world_*` loot modifiers add to chests of a fitting kind, 15 to 50 in a hundred), and the mob tags `cosmiocraft:creepers` and `cosmiocraft:endermen` that the quest book's hunts count, with every
-  creeper and enderman of the pack's mods.
-  Each data file loads only when the mods it names are present (`neoforge:conditions`; Bountiful's own `requires`),
-  and tag entries are optional (`"required": false`).
+- data for the pack's mods. Each file loads only when the mods it names are present (`neoforge:conditions`;
+  Bountiful's own `requires`), and tag entries are optional (`"required": false`):
+  - advancements, among them a hidden one for Emotecraft emotes, through the trigger `cosmiocraft:emote_played`, and
+    two parents that Dungeons and Taverns and When Dungeons Arise name but don't have;
+  - Northstar rocket fuel, and items hidden from recipe viewers;
+  - Bountiful decrees: three expeditions, cooking and carpentry, the last two with Bountiful's own chef and carpenter
+    pools, which no decree of its own uses;
+  - bastion loot, and sources for More Armor Trims' Witness and Myth templates (woodland mansion chests and trail
+    ruins);
+  - the Endersoul Hand as the mutant enderman's drop: Mutant Monsters ships an empty loot table for it, so nothing
+    gave the item;
+  - one stack of the pack's mods' items in the large supply bag and the treasure bag. The four quest loot bags
+    themselves, `cosmiocraft:chests/quest_bag_*`, name only the game's items and load everywhere;
+  - one stack of sixteen mods' items in some of the world's chests: nine tables in `loot_table/chests/world`, which
+    the `world_*` loot modifiers add to chests of a fitting kind, 15 to 50 in a hundred;
+  - the mob tags `cosmiocraft:creepers` and `cosmiocraft:endermen` that the quest book's hunts count, with every
+    creeper and enderman of the pack's mods.
 
 ## Layout
 
@@ -311,9 +315,8 @@ player set from `pack/mods.json` with the chosen extras, the key layout in `opti
 `-Pbinary_minecraft=true` runs the original game classes instead of recompiled ones, since mixins of other mods
 that target lambdas (Accessories, for one) find them only there. The game gets the CosmioCraft app's garbage
 collector flags (the Minecraft Launcher's G1 flags), or generational ZGC with `-Ppack_gc=zgc`; `-Ppack_jvm="-Xmx4G"`
-adds JVM arguments, here the memory an 8 GB computer gives it. It also gets
-`-Dowo.debug=false`: oωo's debug mode, on in a development game, opens a handshake channel that a real server lacks,
-so the server would refuse the game.
+adds JVM arguments, here the memory an 8 GB computer gives it. It also gets `-Dowo.debug=false`: oωo's debug mode,
+on in a development game, opens a handshake channel that a real server lacks, so the server would refuse the game.
 
 ## Releasing
 
