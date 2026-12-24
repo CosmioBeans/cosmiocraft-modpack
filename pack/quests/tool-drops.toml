@@ -1,0 +1,9 @@
+# Quests that ask for an item players get only with a certain tool in hand: an item that every loot table and loot
+# modifier gives under a tool condition (a knife, shears, Silk Touch) and no recipe makes, or one that can only be
+# made from such a drop. Each with what the quest's text says about the tool. tools/check-quests.py fails for such
+# a quest that isn't named here, and for a quest named here that asks for no such item.
+
+[quests]
+"kitchen.od_elder" = "The text names the knife that makes an elder guardian drop its slab"
+"kitchen.od_squid" = "The text names the knife that makes a squid drop tentacles"
+"wildlife.tortoise" = "The text names Silk Touch, without which the egg breaks"

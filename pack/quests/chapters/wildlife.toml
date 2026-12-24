@@ -78,6 +78,7 @@ give = "minecraft:golden_carrot*4"
 [[quest]]
 key = "tortoise"
 title = "Tortoise egg"
+text = "Tortoises lay their eggs on grass, dirt, sand or mud. An egg drops only when a tool with Silk Touch breaks it."
 needs = "tame"
 optional = true
 item = "naturalist:tortoise_egg"

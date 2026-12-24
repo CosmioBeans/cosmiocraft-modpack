@@ -1746,6 +1746,7 @@ text = "Montar una jirafa con un mapa en la mano."
 
 [quest.wildlife.tortoise]
 title = "Tortoise Egg"
+text = "Las Tortoise ponen sus huevos sobre hierba, tierra, arena o barro. El huevo solo cae cuando lo rompe una herramienta con Toque de seda."
 
 [quest.wildlife.duck]
 title = "Duck Egg"

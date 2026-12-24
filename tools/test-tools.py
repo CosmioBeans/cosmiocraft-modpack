@@ -12,7 +12,7 @@ app, the dashboard and the server scripts hold, and the sample releases in tools
 and the server updater's tests read too; also the key list releases are signed with, the app's copy of it, how
 tools/sign-release.py compares a release with a build, and what tools/check-keys.py makes of a game's key list.
 """
-import copy, hashlib, importlib.util, io, json, os, re, sys, tarfile, tempfile, types, unittest, zipfile
+import copy, gzip, hashlib, importlib.util, io, json, os, re, sys, tarfile, tempfile, types, unittest, zipfile
 
 TOOLS = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(TOOLS)
@@ -466,6 +466,132 @@ class RecipeClashes(unittest.TestCase):
             self.assertIn("needs 'about', 'namespace' and two or more 'mods'", problems[2])
             self.assertIn("data-overrides.toml", check_mods.accepted_overrides(os.path.join(tmp, "none.toml"))[1][0])
 
+    def test_mod_ids_however_the_file_is_written(self):
+        self.assertEqual(check_mods.mod_ids_of('modLoader = "javafml"\n[[mods]]\nmodId = "pies"\n[[mods]]\n'
+                                               'modId = "tarts"\n'), {"pies", "tarts"})
+        # A data pack published as a mod: one line, single quotes.
+        self.assertEqual(check_mods.mod_ids_of("mods = [\n\t{ modId = 'mr_pies', version = '1' }\n]\n"), {"mr_pies"})
+        self.assertEqual(check_mods.mod_ids_of('this is not TOML [[\nmodId = "pies"\n'), {"pies"})
+
+    def world_of(self, jars):
+        """What read_world gathers from jars given as (label, {name: content}), and the mod ids."""
+        world, mod_ids = check_mods.new_world(), set()
+        for label, files in jars:
+            data = io.BytesIO()
+            with zipfile.ZipFile(data, "w") as z:
+                for name, content in files.items():
+                    z.writestr(name, content)
+            with zipfile.ZipFile(io.BytesIO(data.getvalue())) as z:
+                check_mods.read_world(z, label, world, mod_ids)
+        return world, mod_ids
+
+    def test_loot_tables_that_structure_pieces_name(self):
+        def text(value):
+            raw = value.encode()
+            return len(raw).to_bytes(2, "big") + raw
+
+        def piece(*tables):
+            # A compound with one text per table, as a chest, a minecart and a vault keep it, and a look-alike.
+            names = ["LootTable", "LootTable", "loot_table"]
+            body = b"".join(b"\x08" + text(names[i % 3]) + text(table) for i, table in enumerate(tables))
+            return b"\x0a\x00\x00" + body + b"\x08" + text("LootTableSeed") + text("pies:not_a_table") + b"\x00"
+
+        self.assertEqual(list(check_mods.named_loot_tables(piece("pies:chests/oven", "chests/simple_dungeon", ""))),
+                         ["pies:chests/oven", "minecraft:chests/simple_dungeon"])
+        condition = '{"neoforge:conditions": [{"type": "neoforge:mod_loaded", "modid": "%s"}], "pools": []}'
+        inner = io.BytesIO()
+        with zipfile.ZipFile(inner, "w") as z:
+            z.writestr("data/pies/loot_table/chests/cellar.json", "{}")
+        world, mod_ids = self.world_of([
+            ("pies", {"META-INF/neoforge.mods.toml": '[[mods]]\nmodId = "pies"\n',
+                      "META-INF/jarjar/inner.jar": inner.getvalue(),
+                      "data/pies/loot_table/chests/oven.json": "{}",
+                      "data/pies/structure/bakery/front.nbt": gzip.compress(piece("pies:chests/oven",
+                                                                                 "pies:chests/till")),
+                      "data/pies/structure/bakery/back.nbt": piece("pies:chests/till", "pies:chests/cellar",
+                                                                   "pies:chests/shelf", "pies:chests/attic"),
+                      "data/pies/structure/bakery/yard.nbt": piece("pies:chests/gone")}),
+            ("fixes", {"data/pies/loot_table/chests/shelf.json": condition % "pies",
+                       "data/pies/loot_table/chests/attic.json": condition % "tarts"})])
+        self.assertEqual(mod_ids, {"pies"})
+        # The oven and the cellar are there, the shelf's stand-in loads with its mod, the attic's does not.
+        problems, missing = check_mods.loot_problems(world, mod_ids, {"pies": {"pies:chests/gone"}})
+        self.assertEqual(missing, 3)
+        self.assertEqual(len(problems), 2, problems)
+        self.assertIn("pies: the structure piece pies:bakery/back names the loot table pies:chests/attic", problems[0])
+        self.assertIn("pies:bakery/back and 1 more names the loot table pies:chests/till", problems[1])
+        problems, _ = check_mods.loot_problems(world, mod_ids, {
+            "pies": {"pies:chests/gone", "pies:chests/till", "pies:chests/attic", "pies:chests/oven"},
+            "tarts": {"tarts:chests/tin"}})
+        self.assertEqual(len(problems), 2, problems)
+        self.assertIn("lists pies:chests/oven for pies, which is no longer missing", problems[0])
+        self.assertIn("lists tarts:chests/tin for tarts, which is no longer missing", problems[1])
+
+    def test_the_list_of_missing_loot_tables(self):
+        accepted, problems = check_mods.accepted_missing_loot()
+        self.assertEqual(problems, [])
+        self.assertTrue(accepted)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "missing-loot.toml")
+            with open(path, "w", encoding="utf-8") as f:
+                f.write('[[accepted]]\nmod = "pies"\ntables = ["pies:chests/gone"]\nabout = "Never generates"\n'
+                        '[[accepted]]\nmod = "pies"\ntables = ["pies:chests/old"]\nabout = "Nor this"\n'
+                        '[[accepted]]\nmod = "tarts"\ntables = []\nabout = "No tables"\n'
+                        '[[accepted]]\nmod = "tarts"\ntables = ["tarts:chests/tin"]\n')
+            accepted, problems = check_mods.accepted_missing_loot(path)
+            self.assertEqual(accepted, {"pies": {"pies:chests/gone", "pies:chests/old"}})
+            self.assertEqual(len(problems), 2, problems)
+            self.assertIn("needs 'about', 'mod' and one or more 'tables'", problems[0])
+            self.assertIn("missing-loot.toml", check_mods.accepted_missing_loot(os.path.join(tmp, "none.toml"))[1][0])
+
+    def test_ores_outside_the_tag_that_veinmine_reads(self):
+        def tag(*values):
+            return json.dumps({"values": list(values)})
+        states = "assets/pies/blockstates/"
+        world, _ = self.world_of([
+            ("minecraft", {"data/c/tags/block/ores.json": tag("#c:ores/tin", "pies:salt_ore"),
+                           "data/c/tags/block/ores/tin.json": tag("pies:tin_ore", "#c:ores")}),
+            ("pies", {states + "tin_ore.json": "{}", states + "salt_ore.json": "{}",
+                      states + "deepslate_zinc_ore.json": "{}", states + "ore_crusher_block.json": "{}",
+                      states + "sugar_rock.json": "{}", states + "bore.json": "{}", states + "explorer.json": "{}",
+                      "data/pies/tags/block/ores/sugar.json": tag("pies:sugar_rock", {"id": "tarts:sugar_rock",
+                                                                                     "required": False}),
+                      "data/pies/tags/block/storage.json": tag("pies:bore")})])
+        problems, in_tag = check_mods.ore_problems(world)
+        self.assertEqual(in_tag, 2)
+        # Named as an ore, or in a tag named for ores; "bore" and "explorer" are neither, and tarts isn't in the set.
+        self.assertEqual([p.split(" is named")[0] for p in problems],
+                         ["pies: pies:deepslate_zinc_ore", "pies: pies:ore_crusher_block", "pies: pies:sugar_rock"])
+        check_mods.NOT_ORES.add("pies:ore_crusher_block")
+        try:
+            self.assertEqual(len(check_mods.ore_problems(world)[0]), 2)
+        finally:
+            check_mods.NOT_ORES.discard("pies:ore_crusher_block")
+        world, _ = self.world_of([("late", {"data/c/tags/block/ores.json": '{"replace": true, "values": []}'})])
+        self.assertEqual(check_mods.tag_blocks(world["tags"], "c:ores"), set())
+
+    def test_a_dimension_keeps_to_its_own_mobs(self):
+        def own(biomes_of, mobs_of):
+            return json.dumps({"type": "cosmiocraft:own_spawns", "biomes_of": biomes_of, "mobs_of": mobs_of})
+        modifiers = "data/cosmiocraft/neoforge/biome_modifier/"
+        jars = [("minecraft", {"data/minecraft/dimension/overworld.json": "{}"}),
+                ("sky", {"META-INF/neoforge.mods.toml": '[[mods]]\nmodId = "sky"\n',
+                         "data/sky/dimension/sky.json": "{}", "data/sky/worldgen/biome/cloud.json": "{}"}),
+                ("deep", {"META-INF/neoforge.mods.toml": '[[mods]]\nmodId = "deep"\n',
+                          "data/deep/dimension/deep.json": "{}", "data/deep/worldgen/biome/cave.json": "{}"}),
+                ("cosmiocraft", {modifiers + "own_spawns_sky.json": own(["sky"], ["sky"]),
+                                 modifiers + "scale.json": '{"type": "cosmiocraft:scale_spawns", "factor": 0.5}'})]
+        world, mod_ids = self.world_of(jars)
+        problems = check_mods.dimension_problems(world, mod_ids)
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn("deep adds a dimension under deep, and no cosmiocraft:own_spawns biome modifier", problems[0])
+        jars[-1][1][modifiers + "own_spawns_deep.json"] = own(["deep", "abyss"], ["deep", "sky", "tide"])
+        world, mod_ids = self.world_of(jars)
+        problems = check_mods.dimension_problems(world, mod_ids)
+        self.assertEqual(len(problems), 2, problems)
+        self.assertIn("own_spawns_deep.json: biomes_of names abyss, and the set has no biome of it", problems[0])
+        self.assertIn("own_spawns_deep.json: mobs_of names tide, and the set has no mod of that id", problems[1])
+
     def test_recipes_are_read_from_a_jar_and_the_jars_in_it(self):
         inner = io.BytesIO()
         with zipfile.ZipFile(inner, "w") as z:
@@ -611,6 +737,125 @@ class QuestChecks(unittest.TestCase):
         self.assertEqual(len(problems), 2, problems)
         self.assertIn("no quest asks for m:caught", problems[0])
         self.assertIn("m:made has a recipe or loot now", problems[1])
+
+    def test_the_tools_a_loot_condition_asks_for(self):
+        def tool(**predicate):
+            return {"condition": "minecraft:match_tool", "predicate": predicate}
+        silk = tool(predicates={"minecraft:enchantments": [{"enchantments": "minecraft:silk_touch"}]})
+        knife, shears = tool(items="#m:knives"), tool(items=["minecraft:shears"])
+        killer = {"condition": "minecraft:entity_properties", "entity": "attacker",
+                  "predicate": {"equipment": {"mainhand": {"items": "#m:knives"}}}}
+        burning = {"condition": "minecraft:entity_properties", "entity": "this", "predicate": {"flags": {}}}
+        chance = {"condition": "minecraft:random_chance", "chance": 0.5}
+        needed = check_quests.tools_needed
+        self.assertEqual(needed(knife), {"#m:knives"})
+        self.assertEqual(needed([chance, killer]), {"#m:knives"})
+        self.assertEqual(needed(tool(tag="m:old_knives")), {"#m:old_knives"})
+        self.assertEqual(needed(tool()), {"a certain tool"})
+        self.assertEqual(needed({"condition": "minecraft:any_of", "terms": [shears, silk]}),
+                         {"minecraft:shears", "minecraft:silk_touch"})
+        self.assertEqual(needed({"condition": "minecraft:all_of", "terms": [chance, silk]}), {"minecraft:silk_touch"})
+        # No tool: one of the ways holds without it, the condition is turned around, or it is about the mob itself.
+        for free in ({"condition": "minecraft:any_of", "terms": [shears, chance]}, burning, chance, None, [],
+                     {"condition": "minecraft:inverted", "term": silk},
+                     {"condition": "minecraft:entity_properties", "entity": "attacker", "predicate": {"type": "m:x"}}):
+            self.assertEqual(needed(free), frozenset(), free)
+
+    def test_what_a_recipe_takes_slot_by_slot(self):
+        slots = lambda recipe: sorted(sorted(slot) for slot in check_quests.recipe_slots(recipe))
+        self.assertEqual(slots({"type": "minecraft:crafting_shaped", "pattern": ["ab"], "result": {"id": "m:made"},
+                                "key": {"a": {"item": "m:a"}, "b": [{"item": "m:b"}, {"tag": "m:bs"}]}}),
+                         [["#m:bs", "m:b"], ["m:a"]])
+        self.assertEqual(slots({"ingredients": [{"item": "m:a"}, [{"item": "m:b"}, {"item": "m:c"}], {"item": "m:d"}],
+                                "tool": {"tag": "m:knives"}, "result": [{"item": {"id": "m:made"}}]}),
+                         [["#m:knives"], ["m:a"], ["m:b", "m:c"], ["m:d"]])
+        self.assertEqual(slots({"ingredient": [{"item": "m:a"}, {"item": "m:b"}], "result": {"id": "m:made"}}),
+                         [["m:a", "m:b"]])
+        self.assertEqual(slots({"ingredients": [{"type": "neoforge:compound", "children": [{"item": "m:a"},
+                                                                                          {"tag": "m:as"}]},
+                                                {"fluid": "m:milk", "amount": 250}], "results": [{"id": "m:made"}]}),
+                         [["#m:as", "m:a"]])
+        self.assertEqual(slots(None), [])
+
+    def test_quest_items_that_need_a_tool_in_hand(self):
+        def drop(name, *conditions, kind="minecraft:item"):
+            return {"pools": [{"entries": [{"type": kind, "name": name, "conditions": list(conditions)}]}]}
+
+        def recipe(result, *slots):
+            return {"type": "m:cooking", "ingredients": [s if isinstance(s, list) else {"item": s} for s in slots],
+                    "result": {"id": result}}
+        knife = {"condition": "minecraft:match_tool", "predicate": {"items": "#m:knives"}}
+        silk = {"condition": "minecraft:match_tool",
+                "predicate": {"predicates": {"minecraft:enchantments": [{"enchantments": "minecraft:silk_touch"}]}}}
+        files = {
+            "loot_table/entities/squid.json": {"pools": [{"conditions": [knife], "entries": [
+                {"type": "minecraft:item", "name": "m:tentacles"}, {"type": "minecraft:item", "name": "m:ham"}]}]},
+            "loot_table/chests/butcher.json": drop("m:ham"),
+            "loot_table/blocks/egg.json": drop("m:egg", silk),
+            "loot_table/blocks/moss.json": drop("m:mosses", silk, kind="minecraft:tag"),
+            "tags/item/mosses.json": {"values": ["m:moss", "m:lichen"]},
+            "loot_table/blocks/lichen.json": drop("m:lichen"),
+            "loot_modifiers/gristle.json": {"type": "m:add", "conditions": [knife], "item": "m:gristle"},
+            "loot_modifiers/straw.json": {"type": "m:add", "conditions": [knife], "item": "m:straw"},
+            "recipe/rings.json": recipe("m:rings", "m:tentacles", "m:flour"),
+            "recipe/platter.json": recipe("m:platter", "m:rings", "m:gristle"),
+            "recipe/stew.json": recipe("m:stew", [{"item": "m:tentacles"}, {"item": "m:ham"}]),
+            "recipe/straw.json": recipe("m:straw", "m:wheat"),
+            "recipe/bale.json": recipe("m:bale", "m:straw"),
+            "recipe/gristle_block.json": recipe("m:gristle_block", "m:gristle"),
+            "recipe/gristle.json": recipe("m:gristle", "m:gristle_block"),
+            # Each made only from the other, with a source the files don't show.
+            "recipe/honey_block.json": recipe("m:honey_block", "m:honey_bottle"),
+            "recipe/honey_bottle.json": recipe("m:honey_bottle", "m:honey_block"),
+            "recipe/cake.json": recipe("m:cake", "m:honey_bottle", "m:milk")}
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w") as z:
+            for name, content in files.items():
+                z.writestr("data/m/" + name, json.dumps(content))
+        index = check_quests.Index()
+        with zipfile.ZipFile(buf) as z:
+            index.read_jar(z, "m")
+        index.finish()
+        bound = index.tool_bound()
+        self.assertEqual(bound, {
+            "m:tentacles": {"m:tentacles": {"#m:knives"}}, "m:rings": {"m:tentacles": {"#m:knives"}},
+            "m:egg": {"m:egg": {"minecraft:silk_touch"}}, "m:moss": {"m:moss": {"minecraft:silk_touch"}},
+            "m:gristle": {"m:gristle": {"#m:knives"}}, "m:gristle_block": {"m:gristle": {"#m:knives"}},
+            "m:platter": {"m:tentacles": {"#m:knives"}, "m:gristle": {"#m:knives"}}})
+        self.assertNotIn("m:egg", index.tool_bound({"m:egg": "a tortoise lays it"}))
+
+        def book(*items):
+            quests = [types.SimpleNamespace(key=f"q{i}", tasks=[types.SimpleNamespace(kind="item", value=item)])
+                      for i, item in enumerate(items)]
+            quests.append(types.SimpleNamespace(key="kill", tasks=[types.SimpleNamespace(kind="kill", value="m:egg")]))
+            return types.SimpleNamespace(chapters=[types.SimpleNamespace(key="c", quests=quests)])
+
+        asking = book("m:egg", "m:platter", "m:stew", "m:bale", "m:cake", "#m:mosses", "m:rings")
+        problems = check_quests.check_tool_drops(asking, index, {}, {"c.q6": "The text names the knife"})
+        self.assertEqual(len(problems), 2, problems)
+        self.assertEqual(problems[0], "c.q0: m:egg drops only with minecraft:silk_touch in hand: say so in the "
+                                      "quest's text, then name the quest in pack/quests/tool-drops.toml")
+        self.assertIn("c.q1: m:platter is made only from m:gristle, which drops only with #m:knives in hand and "
+                      "m:tentacles, which drops only with #m:knives in hand: say so", problems[1])
+        problems = check_quests.check_tool_drops(book("m:stew"), index, {}, {"c.q0": "x", "c.gone": "y"})
+        self.assertEqual(len(problems), 2, problems)
+        self.assertIn("c.gone asks for no item that needs a tool in hand", problems[0])
+        self.assertIn("c.q0 asks for no item that needs a tool in hand", problems[1])
+        self.assertEqual(check_quests.check_tool_drops(None, index, {}, {}), [])
+
+    def test_the_list_of_quests_that_need_a_tool(self):
+        quests, problems = check_quests.tool_drop_quests()
+        self.assertEqual(problems, [])
+        self.assertTrue(quests)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "tool-drops.toml")
+            with open(path, "w", encoding="utf-8") as f:
+                f.write('[quests]\n"c.a" = ""\n"c.b" = "The text names the knife"\n')
+            quests, problems = check_quests.tool_drop_quests(path)
+            self.assertEqual(sorted(quests), ["c.a", "c.b"])
+            self.assertEqual(len(problems), 1)
+            self.assertIn("c.a: say what the quest's text tells about the tool", problems[0])
+            self.assertIn("tool-drops.toml", check_quests.tool_drop_quests(os.path.join(tmp, "none.toml"))[1][0])
 
     def test_the_pack_names_a_source_for_each_listed_item(self):
         sources, problems = check_quests.item_sources()

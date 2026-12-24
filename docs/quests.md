@@ -11,6 +11,7 @@ the next release that changes the book replaces them on every server.
 | `lang/<code>.toml` | One language: its texts by chapter key and quest key (see [Languages](#languages)) |
 | `no-quests.toml` | Mods with no quests, each with the reason (libraries, performance, client looks and sounds, admin tools) |
 | `item-sources.toml` | Quest items that no recipe makes and no loot gives, each with where players get it |
+| `tool-drops.toml` | Quests for an item that drops only with a certain tool in hand, each with what its text says about the tool |
 
 The tools (in `tools/`; Python 3.11 or newer):
 
@@ -19,7 +20,10 @@ The tools (in `tools/`; Python 3.11 or newer):
   in `mods.json` has no quests and isn't in `no-quests.toml`. It also fails for a quest that asks for an item no
   recipe makes and no loot table or loot modifier gives, unless `item-sources.toml` names where players get it (a
   caught animal, a drop a mod's code decides), so a mod update that takes a quest item's recipe away is seen before
-  the release. It goes by the jars' data files: a recipe a setting turns off still counts. Its last lines give the
+  the release. It goes by the jars' data files: a recipe a setting turns off still counts. And it fails for a quest
+  that asks for an item players get only with a certain tool in hand (every loot table and loot modifier that gives
+  it asks for a knife, shears or Silk Touch, and no recipe makes it), or for one that can only be made from such a
+  drop, unless `tool-drops.toml` names the quest. Its last lines give the
   number of recipes, advancements and loot tables in the server's jars. CI runs it on every push to main and every
   pull request, and a release isn't built unless it passes.
 - `tools/check-quests.py --ids <slug>` lists the ids of those kinds that a mod adds, to copy into quests.
@@ -44,6 +48,8 @@ Every content mod gets quests. When a mod goes into `mods.json`:
    dimensions. Gun packs get quests like mods (the slug in `mods`); shader packs need none.
 4. A quest item that comes from a mod's own mechanic and not from a recipe or loot (the checker names it) gets a
    line in `item-sources.toml` that says where players get it.
+   A quest item that drops only with a certain tool in hand, or is made only from such a drop (the checker names
+   it and the tool), has the tool in the quest's text; then the quest gets a line in `tool-drops.toml`.
 5. Run `tools/check-quests.py` until it reports 0 problems. The next release carries the new quests: servers get
    them when they update, and players when they next join. Progress on existing quests carries over.
 6. After updating a test server, look in its log for `Tried to load invalid item`. The checker reads the jars'

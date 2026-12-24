@@ -97,6 +97,25 @@ Rules:
     [`pack/data-overrides.toml`](pack/data-overrides.toml) doesn't list them for that namespace. Read what each
     copy does first: what it takes away from the game or from the other mod is fixed in the CosmioCraft mod, which
     can ship the file again, or told to players in a quest or a mod page.
+14. **A chest in a structure has its loot table:** the game fills a chest, a barrel, a pot or a vault with nothing,
+    and logs nothing, when the loot table its structure piece names doesn't exist: a misspelled or renamed table,
+    or one of a mod the pack lacks. `tools/check-mods.py` reads every structure piece of the server's set and fails
+    for such a table. A piece that generates gets a stand-in, a loot table of that name in the CosmioCraft mod
+    (`mods/cosmiocraft/src/main/resources/data/<namespace>/loot_table/`) that loads only with the piece's mod and
+    rolls the table that was meant; a piece that never generates goes in
+    [`pack/missing-loot.toml`](pack/missing-loot.toml) with a word about it. The check also fails for a table
+    listed there that is no longer missing.
+15. **Every ore is in the block tag `c:ores`:** the Veinmine enchantment mines the blocks of that tag as one vein.
+    `tools/check-mods.py` fails for a block of the server's set that is named as an ore (`..._ore`) or sits in a
+    tag named for ores and is outside `c:ores`. The CosmioCraft mod's `data/c/tags/block/ores.json` adds it; a
+    block that only looks like an ore by name goes in `NOT_ORES` in the tool.
+16. **A dimension keeps to its own mobs:** a mod that adds mobs to every biome would put them in another mod's
+    dimension too. `tools/check-mods.py` fails when a mod of the server's set adds a dimension that no
+    `cosmiocraft:own_spawns` biome modifier of the CosmioCraft mod names (`data/cosmiocraft/neoforge/biome_modifier/`
+    in the mod; [mods/README.md](mods/README.md) says how the files work), and when such a file names biomes or
+    mobs of a mod the set doesn't have.
+
+Rules 14 to 16 are fixed in the CosmioCraft mod, so the check passes once the mod's new release is pinned.
 
 Then run the checks above until they pass, run `tools/make-docs.py`, and test in a real game and on a server
 ([Testing a build](#testing-a-build)) before the change goes into a release.
