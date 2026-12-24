@@ -65,6 +65,7 @@ text = [
   "La lista de objetos junto al inventario es JEI: R sobre un objeto muestra su receta, U muestra para qué se usa.",
   "Jade nombra el bloque o la criatura que se está mirando. AppleSkin muestra cuánto llena cada comida.",
   "Con el cursor sobre un libro encantado se lee qué hace cada encantamiento.",
+  "Cuando los mismos ingredientes hacen más de una cosa, Polymorph pone un botón pequeño sobre el resultado: muestra los resultados para elegir.",
 ]
 check = "Receta consultada"
 
@@ -230,7 +231,10 @@ text = "Cortar hierba alta o trigo con un cuchillo para conseguir paja."
 
 [quest.farming_food.cooking_pot]
 title = "Algo se está cocinando"
-text = "La olla prepara sopas, guisos y comidas. Se coloca sobre una fuente de calor, como una hoguera o una parrilla."
+text = [
+  "La olla prepara sopas, guisos y comidas. Se coloca sobre una fuente de calor, como una hoguera o una parrilla.",
+  "El estofado de champiñones, la sopa de remolacha y el estofado de conejo también se cocinan en ella: en este pack ya no salen de la cuadrícula de fabricación.",
+]
 
 [quest.farming_food.skillet]
 title = "Chisporroteo"
@@ -710,7 +714,7 @@ text = "Hacer crecer un Beanstalk hasta lo más alto del mundo."
 
 [quest.kitchen.od_squid]
 title = "Anillos de Calamar"
-text = "Con Ocean's Delight, los calamares sueltan tentáculos. En la olla se cocinan como Anillos de Calamar."
+text = "Con Ocean's Delight, un calamar matado con un cuchillo suelta tentáculos. En la olla se cocinan como Anillos de Calamar."
 
 [quest.kitchen.od_guardian]
 title = "Sopa de Guardián"
@@ -718,6 +722,7 @@ text = "Los guardianes de los monumentos oceánicos sueltan su Cola de Guardián
 
 [quest.kitchen.od_elder]
 title = "Roll of Elder Guardian"
+text = "El roll empieza por un Elder Guardian Slab, que un guardián anciano suelta solo cuando lo mata un cuchillo."
 
 [quest.kitchen.cfb_book]
 title = "¿Qué hay de cena?"
@@ -884,6 +889,7 @@ title = "Hoglin relleno"
 text = [
   "Hoglin relleno crudo: una Piel de Hoglin, dos Lomo de Hoglin, cuatro jamones, una colonia de hongo carmesí y una de hongo distorsionado.",
   "Cocinado en la olla con una especia picante (pimiento bala, polvo de pimienta o polvo de blaze), un hongo carmesí y dos ensaladas del Nether, es un festín para el grupo.",
+  "Un hoglin matado con un cuchillo, y sin estar en llamas, suelta un jamón y, a veces, su piel.",
 ]
 loot_title = "Bolsa grande de suministros"
 

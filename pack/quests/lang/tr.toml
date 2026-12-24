@@ -687,7 +687,6 @@ text = "Bir Beanstalk dünyanın en tepesine kadar büyütülür."
 
 [quest.kitchen.od_squid]
 title = "Squid Rings"
-text = "Ocean's Delight ile mürekkep balıkları Tentacles düşürür. Bunlar tencerede pişirilerek Squid Rings yapılır."
 
 [quest.kitchen.od_guardian]
 title = "Guardian Soup"
@@ -855,10 +854,6 @@ text = [
 
 [quest.kitchen.mnd_feast]
 title = "Stuffed Hoglin"
-text = [
-  "Raw Stuffed Hoglin: bir Hoglin Hide, iki Hoglin Loin, dört jambon, bir Crimson Fungus Colony ve bir Warped Fungus Colony.",
-  "Tencerede acı bir baharat (Bullet Pepper, Pepper Powder ya da Blaze tozu), bir kızıl mantar ve iki Nether salatasıyla pişirilince bütün gruba yetecek bir ziyafet olur.",
-]
 loot_title = "Büyük tedarik kesesi"
 
 [quest.kitchen.ed_knife]

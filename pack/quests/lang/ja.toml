@@ -687,7 +687,6 @@ text = "Beanstalkを世界のてっぺんまで育てる。"
 
 [quest.kitchen.od_squid]
 title = "イカリング"
-text = "Ocean's Delightがあると、イカが触手を落とす。鍋で調理してイカリングにする。"
 
 [quest.kitchen.od_guardian]
 title = "ガーディアンスープ"
@@ -855,10 +854,6 @@ text = [
 
 [quest.kitchen.mnd_feast]
 title = "スタッフドホグリン"
-text = [
-  "生のスタッフドホグリン：ホグリンの皮、ホグロイン2個、ハム4個、群生した真紅のキノコと群生した歪んだキノコを1つずつ。",
-  "鍋で辛いスパイス（バルペッパー、Pepper Powder、ブレイズパウダーのどれか）、真紅のキノコ、ネザーサラダ2個と一緒に調理すると、パーティーのごちそうになる。",
-]
 loot_title = "大きな物資袋"
 
 [quest.kitchen.ed_knife]

@@ -687,7 +687,6 @@ text = "Einen Beanstalk bis ganz nach oben an die Obergrenze der Welt wachsen la
 
 [quest.kitchen.od_squid]
 title = "Squid Rings"
-text = "Mit Ocean's Delight lassen Tintenfische Tentacles fallen. Im Kochtopf werden daraus Squid Rings."
 
 [quest.kitchen.od_guardian]
 title = "Guardian Soup"
@@ -855,10 +854,6 @@ text = [
 
 [quest.kitchen.mnd_feast]
 title = "Stuffed Hoglin"
-text = [
-  "Raw Stuffed Hoglin: eine Hoglin Hide, zwei Hoglin Loins, vier Schinken, eine Crimson Fungus Colony und eine Warped Fungus Colony.",
-  "Im Kochtopf mit einem scharfen Gewürz (Bullet Pepper, Pepper Powder oder Lohenstaub), einem Karmesinpilz und zwei Nether Salaten gekocht, wird daraus ein Festmahl für das Team.",
-]
 loot_title = "Großer Vorratsbeutel"
 
 [quest.kitchen.ed_knife]

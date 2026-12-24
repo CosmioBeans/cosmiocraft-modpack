@@ -686,7 +686,6 @@ text = "Beanstalk을 세계 꼭대기까지 키운다."
 
 [quest.kitchen.od_squid]
 title = "Squid Rings"
-text = "Ocean's Delight에서는 오징어가 Tentacles를 떨어뜨린다. 조리용 냄비에서 요리하면 Squid Rings가 된다."
 
 [quest.kitchen.od_guardian]
 title = "Guardian Soup"
@@ -854,10 +853,6 @@ text = [
 
 [quest.kitchen.mnd_feast]
 title = "Stuffed Hoglin"
-text = [
-  "Raw Stuffed Hoglin: Hoglin Hide 한 개, Hoglin Loin 두 개, 햄 네 개, Crimson Fungus Colony와 Warped Fungus Colony 하나씩.",
-  "조리용 냄비에서 매운 향신료(Bullet Pepper, Pepper Powder, 블레이즈 가루 중 하나), 진홍빛 균, 네더 샐러드 두 개와 함께 조리하면 파티를 위한 잔치 요리가 된다.",
-]
 loot_title = "큰 보급품 가방"
 
 [quest.kitchen.ed_knife]

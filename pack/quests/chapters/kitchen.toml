@@ -62,7 +62,7 @@ xp_levels = 10
 key = "od_squid"
 title = "Squid rings"
 needs = "farming_food:cooking_pot"
-text = "With Ocean's Delight, squid drop tentacles. The cooking pot turns them into squid rings."
+text = "With Ocean's Delight, a squid killed with a knife drops tentacles. The cooking pot turns them into squid rings."
 item = "oceansdelight:squid_rings*4"
 give = ["farmersdelight:tomato*4", "farmersdelight:onion*2"]
 
@@ -79,6 +79,7 @@ key = "od_elder"
 title = "Roll of elder guardian"
 needs = ["od_guardian", "structures:elder_guardian"]
 optional = true
+text = "The roll starts from an elder guardian slab, which an elder guardian drops only when a knife kills it."
 item = "oceansdelight:elder_guardian_roll"
 xp_levels = 5
 
@@ -402,6 +403,7 @@ shape = "hexagon"
 text = [
   "Raw stuffed hoglin: a hoglin hide, two hoglin loins, four hams, a crimson and a warped fungus colony.",
   "Cooked in the cooking pot with a hot spice (bullet pepper, pepper powder or blaze powder), a crimson fungus and two nether salads, it is a feast for the party.",
+  "A hoglin killed with a knife, and not on fire, drops a ham and, at times, its hide.",
 ]
 item = "mynethersdelight:roast_stuffed_hoglin"
 xp = 150

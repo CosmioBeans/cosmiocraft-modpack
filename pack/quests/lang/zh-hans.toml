@@ -686,7 +686,6 @@ text = "种一株 Beanstalk，让它一直长到世界顶端。"
 
 [quest.kitchen.od_squid]
 title = "鱿鱼圈"
-text = "有了 Ocean's Delight，鱿鱼会掉落鱿鱼须。在厨锅里把它们做成鱿鱼圈。"
 
 [quest.kitchen.od_guardian]
 title = "守卫者浓汤"
@@ -854,10 +853,6 @@ text = [
 
 [quest.kitchen.mnd_feast]
 title = "填馅疣猪兽"
-text = [
-  "生填馅疣猪兽：一张疣猪兽皮、两块疣猪兽腰肉、四个火腿、一个绯红菌菌落和一个诡异菌菌落。",
-  "再在厨锅里加一份辛辣调料（爆弹椒、Pepper Powder 或烈焰粉）、一个绯红菌和两份下界沙拉烹饪，就成了一份供全队享用的盛宴。",
-]
 loot_title = "大补给袋"
 
 [quest.kitchen.ed_knife]

@@ -82,7 +82,10 @@ give = ["minecraft:bone_meal*8", "minecraft:rotten_flesh*4"]
 key = "cooking_pot"
 title = "Something's cooking"
 needs = "cutting_board"
-text = "The cooking pot makes soups, stews and meals. It sits over a heat source like a campfire or stove."
+text = [
+  "The cooking pot makes soups, stews and meals. It sits over a heat source like a campfire or stove.",
+  "Mushroom stew, beetroot soup and rabbit stew are cooked in it too: in this pack the crafting grid no longer makes them.",
+]
 advancement = "farmersdelight:main/place_cooking_pot"
 give = ["minecraft:carrot*8", "minecraft:potato*8"]
 

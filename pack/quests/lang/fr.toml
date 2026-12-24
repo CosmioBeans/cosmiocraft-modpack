@@ -687,7 +687,6 @@ text = "Faire pousser un Beanstalk jusqu'au sommet du monde."
 
 [quest.kitchen.od_squid]
 title = "Squid Rings"
-text = "Avec Ocean's Delight, les poulpes lâchent des Tentacles. À la marmite, on en fait des Squid Rings."
 
 [quest.kitchen.od_guardian]
 title = "Guardian Soup"
@@ -855,10 +854,6 @@ text = [
 
 [quest.kitchen.mnd_feast]
 title = "Stuffed Hoglin"
-text = [
-  "Raw Stuffed Hoglin : une Hoglin Hide, deux Hoglin Loins, quatre jambons, une Crimson Fungus Colony et une Warped Fungus Colony.",
-  "Cuit dans la marmite avec une épice forte (Bullet Pepper, Pepper Powder ou poudre de blaze), un champignon carmin et deux salades du Nether, c'est un festin pour l'équipe.",
-]
 loot_title = "Grand sac de ravitaillement"
 
 [quest.kitchen.ed_knife]

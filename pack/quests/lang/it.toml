@@ -686,7 +686,6 @@ text = "Far crescere un Beanstalk fino in cima al mondo."
 
 [quest.kitchen.od_squid]
 title = "Squid Rings"
-text = "Con Ocean's Delight, i calamari lasciano cadere Tentacles. Nella pentola si cucinano in Squid Rings."
 
 [quest.kitchen.od_guardian]
 title = "Guardian Soup"
@@ -854,10 +853,6 @@ text = [
 
 [quest.kitchen.mnd_feast]
 title = "Stuffed Hoglin"
-text = [
-  "Raw Stuffed Hoglin: una Hoglin Hide, due Hoglin Loin, quattro prosciutti, una Crimson Fungus Colony e una Warped Fungus Colony.",
-  "Cotto nella pentola con una spezia piccante (Bullet Pepper, Pepper Powder o polvere di blaze), un fungo cremisi e due insalate del Nether, diventa un banchetto per il gruppo.",
-]
 loot_title = "Grande sacco di provviste"
 
 [quest.kitchen.ed_knife]

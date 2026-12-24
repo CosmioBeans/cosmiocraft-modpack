@@ -62,11 +62,12 @@ give = "minecraft:spyglass"
 key = "look_it_up"
 title = "Looking it up"
 needs = "welcome"
-mods = ["jei", "jade", "appleskin", "simply-tooltips", "enchantment-descriptions"]
+mods = ["jei", "jade", "appleskin", "simply-tooltips", "enchantment-descriptions", "polymorph"]
 text = [
   "The item list beside the inventory is JEI: R on an item shows its recipe, U shows what it's used in.",
   "Jade names whatever block or mob is under the crosshair. AppleSkin shows how filling each food is.",
   "Hovering over an enchanted book shows what each enchantment does.",
+  "Where the same ingredients make more than one thing, Polymorph puts a small button above the result: it lists the results to choose from.",
 ]
 check = "I looked up a recipe"
 give = "minecraft:book*3"

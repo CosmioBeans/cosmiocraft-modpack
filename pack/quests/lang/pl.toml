@@ -687,7 +687,6 @@ text = "Wyhodować Beanstalk aż na sam szczyt świata."
 
 [quest.kitchen.od_squid]
 title = "Squid Rings"
-text = "Z Ocean's Delight kałamarnice upuszczają Tentacles. W garnku przyrządza się z nich Squid Rings."
 
 [quest.kitchen.od_guardian]
 title = "Guardian Soup"
@@ -855,10 +854,6 @@ text = [
 
 [quest.kitchen.mnd_feast]
 title = "Stuffed Hoglin"
-text = [
-  "Raw Stuffed Hoglin: Hoglin Hide, dwa Hoglin Loin, cztery szynki, Crimson Fungus Colony i Warped Fungus Colony.",
-  "Przyrządzony w garnku z ostrą przyprawą (Bullet Pepper, Pepper Powder lub płomiennym proszkiem), szkarłatnym grzybem i dwiema netherowymi sałatkami staje się ucztą dla drużyny.",
-]
 loot_title = "Duży worek zaopatrzenia"
 
 [quest.kitchen.ed_knife]
