@@ -201,7 +201,7 @@ property() {
 # server runs, an update waits in cosmiocraft/pending: start.sh runs that release's update.sh with --at-start first.
 # (A system service has the same step from its own drop-in file, made by install.sh.) The script is one block, which sh
 # reads whole before it runs it: the update at start can rewrite start.sh while it runs. The updater writes the same
-# text (startScript in server/dashboard's Update.java) and brings start.sh up to date with it.
+# text (startScript in server/dashboard's UpdateStartFiles.java) and brings start.sh up to date with it.
 start_script() {
   cat <<EOF
 #!/bin/sh
