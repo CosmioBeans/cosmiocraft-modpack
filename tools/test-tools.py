@@ -9,9 +9,10 @@ They cover what each kind of entry ("type": mod, shaderpack, gunpack) must be, w
 (an included entry that requires one), the release's format, the server's lists, the zip checks, docs/mods.md,
 keybinds.json's Spanish texts, settings.json's JSON and plain-file settings, the copies of pack/facts.conf that
 the app, the dashboard and the server scripts hold, and the sample releases in tools/release-samples/, which the
-app's and the server updater's tests read too.
+app's and the server updater's tests read too; also the key list releases are signed with, the app's copy of it,
+and how tools/sign-release.py compares a release with a build.
 """
-import copy, importlib.util, io, json, os, re, sys, tempfile, types, unittest, zipfile
+import copy, hashlib, importlib.util, io, json, os, re, sys, tarfile, tempfile, types, unittest, zipfile
 
 TOOLS = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(TOOLS)
@@ -30,6 +31,7 @@ build_release = load_module("build_release", "build-release.py")
 build_dashboard = load_module("build_dashboard", "build-dashboard.py")
 make_docs = load_module("make_docs", "make-docs.py")
 check_upkeep = load_module("check_upkeep", "check-upkeep.py")
+sign_release = load_module("sign_release", "sign-release.py")
 
 
 def read_json(*parts):
@@ -849,6 +851,102 @@ class UpkeepChecks(unittest.TestCase):
         given_up, quiet, newer = check_upkeep.report(pack, {"P1": self.project()}, {}, {}, self.TODAY)
         self.assertEqual(given_up, ["Gone (gone): Modrinth has no such project any more"])
         self.assertEqual((quiet, newer), ([], []))
+
+
+class ReleaseSigning(unittest.TestCase):
+    """pack/release-keys.json and tools/sign-release.py, without a key: no signature is made here (the dashboard's
+    and the app's tests do that)."""
+
+    KEY = "6vIIX0WKHs9UEQ8Rm2yPkPvnvk1ITY2F6c6NwnnSNXA="   # of a pair made for a test; its private half is gone
+
+    def problem(self, **file):
+        return build_dashboard.release_keys_problem(json.dumps(file).encode())
+
+    def test_key_list(self):
+        digest = "ab" * 32
+        self.assertIsNone(self.problem(keys=[], unsigned={}))
+        self.assertIsNone(self.problem(keys=[self.KEY], unsigned={"1.6.4": digest}))
+        for wrong in ({"keys": []}, {"keys": [], "unsigned": {}, "more": 1}, {"keys": {}, "unsigned": {}},
+                      {"keys": ["c2hvcnQ="], "unsigned": {}}, {"keys": ["not base64"], "unsigned": {}},
+                      {"keys": [self.KEY, self.KEY], "unsigned": {}},
+                      {"keys": [self.KEY], "unsigned": {"1.6.4": digest.upper()}},
+                      {"keys": [self.KEY], "unsigned": {"1.6.4": "ab"}},
+                      # A list of old releases with no key would be read by nobody.
+                      {"keys": [], "unsigned": {"1.6.4": digest}}):
+            self.assertIsNotNone(self.problem(**wrong), wrong)
+        self.assertIsNotNone(build_dashboard.release_keys_problem(b"[]"))
+        self.assertIsNotNone(build_dashboard.release_keys_problem(b"{"))
+
+    def test_the_apps_copy_is_the_packs(self):
+        with open(sign_release.KEYS, encoding="utf-8") as f:
+            keys = json.load(f)
+        with open(sign_release.APP_KEYS, encoding="utf-8", newline="") as f:
+            self.assertEqual(f.read(), sign_release.app_module(keys),
+                             "app/src/core/release-keys.ts is not what tools/sign-release.py writes for "
+                             "pack/release-keys.json")
+        listed = sign_release.app_module({"keys": [self.KEY], "unsigned": {"1.6.4": "ab" * 32}})
+        self.assertIn(f"    '{self.KEY}',\n", listed)
+        self.assertIn(f"    '1.6.4': '{'ab' * 32}',\n", listed)
+
+    def test_sums(self):
+        a, b = "ab" * 32, "CD" * 32
+        self.assertEqual(sign_release.parse_sums(f"{a}  CosmioCraft-1.0.0.zip\n{b} *CosmioCraft-Setup.exe\r\nnot a line\n"),
+                         {"CosmioCraft-1.0.0.zip": a, "CosmioCraft-Setup.exe": b.lower()})
+        with tempfile.TemporaryDirectory() as folder:
+            def write(name, data):
+                with open(os.path.join(folder, name), "wb") as f:
+                    f.write(data)
+            write("a.zip", b"one")
+            write("b.tar.gz", b"two")
+            sums = f"{hashlib.sha256(b'one').hexdigest()}  a.zip\n{hashlib.sha256(b'two').hexdigest()}  b.tar.gz\n"
+            write("SHA256SUMS", sums.encode())
+            names = ["a.zip", "b.tar.gz", "SHA256SUMS"]
+            self.assertEqual(sign_release.check_sums(folder, names), ["a.zip", "b.tar.gz"])
+            # A file the list doesn't name, a file that changed, and a listed file the release lacks.
+            write("c.exe", b"three")
+            with self.assertRaises(SystemExit):
+                sign_release.check_sums(folder, names + ["c.exe"])
+            write("a.zip", b"other")
+            with self.assertRaises(SystemExit):
+                sign_release.check_sums(folder, names)
+            write("a.zip", b"one")
+            with self.assertRaises(SystemExit):
+                sign_release.check_sums(folder, ["a.zip", "SHA256SUMS"])
+
+    def test_archives_compare_by_what_they_hold(self):
+        def jar(method, text=b"class bytes"):
+            data = io.BytesIO()
+            with zipfile.ZipFile(data, "w", method) as z:
+                z.writestr("cosmiocraft/Main.class", text)
+            return data.getvalue()
+
+        def release_zip(path, inner):
+            with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
+                z.writestr("CosmioCraft/server/dashboard.jar", inner)
+                z.writestr("CosmioCraft/server/update.sh", b"#!/usr/bin/env bash\n")
+
+        def release_tar(path, mode):
+            with tarfile.open(path, "w:gz") as t:
+                info = tarfile.TarInfo("CosmioCraft/server/update.sh")
+                data = b"#!/usr/bin/env bash\n"
+                info.size, info.mode = len(data), mode
+                t.addfile(info, io.BytesIO(data))
+
+        with tempfile.TemporaryDirectory() as folder:
+            one, two, three = (os.path.join(folder, n) for n in ("1.zip", "2.zip", "3.zip"))
+            release_zip(one, jar(zipfile.ZIP_STORED))
+            release_zip(two, jar(zipfile.ZIP_DEFLATED))
+            release_zip(three, jar(zipfile.ZIP_STORED, b"other bytes"))
+            # The same classes packed into other bytes are the same release; another class is not.
+            self.assertNotEqual(sign_release.file_hash(one), sign_release.file_hash(two))
+            self.assertEqual(sign_release.contents(one), sign_release.contents(two))
+            self.assertIn("CosmioCraft/server/dashboard.jar!/cosmiocraft/Main.class", sign_release.contents(one))
+            self.assertNotEqual(sign_release.contents(one), sign_release.contents(three))
+            # In a tar.gz, whether a script may be run is part of it.
+            runs, plain = os.path.join(folder, "1.tar.gz"), os.path.join(folder, "2.tar.gz")
+            release_tar(runs, 0o755)
+            release_tar(plain, 0o644)
+            self.assertNotEqual(sign_release.contents(runs), sign_release.contents(plain))
 
 
 if __name__ == "__main__":

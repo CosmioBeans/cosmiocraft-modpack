@@ -138,6 +138,8 @@ final class UpdateTests {
         final Map<String, Long> sizes = new HashMap<>();
         final List<List<String>> runs = new ArrayList<>();
         long free = Long.MAX_VALUE;
+        /** The keys the updater under test pins; none: releases are not signed. */
+        ReleaseKeys keys = ReleaseKeys.none();
         boolean running;
         String latest;
         int installStatus;
@@ -224,6 +226,7 @@ final class UpdateTests {
             List<String> a = new ArrayList<>(List.of("--server", server.toString(), "--release", release.toString()));
             a.addAll(List.of(args));
             yes(u.options(a), "options read");
+            u.keys = f.keys;
             status = u.run();
             out = o.toString(StandardCharsets.UTF_8);
             err = e.toString(StandardCharsets.UTF_8);
@@ -552,6 +555,45 @@ final class UpdateTests {
         yes(!Files.exists(s.resolve("cosmiocraft/incoming")) && !Files.exists(s.resolve("cosmiocraft/lock")), "cleaned up");
         yes(handed.out.contains("Downloading " + NAME + " 1.2.0"), handed.out);
 
+        // With keys pinned, the release needs a signature of its SHA256SUMS by one of them.
+        String sums = new String(f.files.get(base + "SHA256SUMS"), StandardCharsets.UTF_8);
+        java.security.KeyPair pair = java.security.KeyPairGenerator.getInstance("Ed25519").generateKeyPair();
+        java.security.KeyPair other = java.security.KeyPairGenerator.getInstance("Ed25519").generateKeyPair();
+        byte[] encoded = pair.getPublic().getEncoded();
+        String pinned = java.util.Base64.getEncoder().encodeToString(java.util.Arrays.copyOfRange(encoded, encoded.length - 32, encoded.length));
+        f.keys = ReleaseKeys.parse("{\"keys\": [\"" + pinned + "\"], \"unsigned\": {\"1.1.0\": \"" + "0".repeat(64) + "\"}}");
+        int runsBefore = f.runs.size();
+        Run unsigned = update(f, s, current, "--yes").expect(1);
+        yes(unsigned.err.contains("has no signature") && unsigned.err.contains("Nothing was changed"), unsigned.err);
+        f.files.put(base + "SHA256SUMS.sig", (sign(other, sums) + "\n").getBytes(StandardCharsets.UTF_8));
+        Run forged = update(f, s, current, "--yes").expect(1);
+        yes(forged.err.contains("isn't by one of the pack's keys"), forged.err);
+        f.files.put(base + "SHA256SUMS.sig", "not base64 !".getBytes(StandardCharsets.UTF_8));
+        update(f, s, current, "--yes").expect(1);
+        same(runsBefore, f.runs.size());
+        f.files.put(base + "SHA256SUMS.sig", (sign(pair, sums) + "\n").getBytes(StandardCharsets.UTF_8));
+        Run trusted = update(f, s, current, "--yes").expect(7);
+        yes(trusted.out.contains("Signature: checked."), trusted.out);
+        // A changed SHA256SUMS no longer fits its signature.
+        f.files.put(base + "SHA256SUMS", (sums + "\n").getBytes(StandardCharsets.UTF_8));
+        update(f, s, current, "--yes").expect(1);
+        f.files.put(base + "SHA256SUMS", sums.getBytes(StandardCharsets.UTF_8));
+        // A release from before signing passes by the checksum of its SHA256SUMS, and only with that one.
+        f.files.remove(base + "SHA256SUMS.sig");
+        f.keys = ReleaseKeys.parse("{\"keys\": [\"" + pinned + "\"], \"unsigned\": {\"1.2.0\": \""
+            + hex("SHA-256", sums.getBytes(StandardCharsets.UTF_8)) + "\"}}");
+        update(f, s, current, "--yes").expect(7);
+        f.keys = ReleaseKeys.parse("{\"keys\": [\"" + pinned + "\"], \"unsigned\": {\"1.2.0\": \"" + "0".repeat(64) + "\"}}");
+        update(f, s, current, "--yes").expect(1);
+        same(true, ReleaseKeys.parse("{\"keys\": [], \"unsigned\": {}}").open());
+        try {
+            ReleaseKeys.parse("{\"keys\": [\"c2hvcnQ=\"], \"unsigned\": {}}");
+            throw new AssertionError("a key of the wrong length was read");
+        } catch (IllegalArgumentException expected) {
+            // a key is 32 bytes
+        }
+        f.keys = ReleaseKeys.none();
+
         // A damaged download is refused; so is an archive with a way out of its folder.
         f.files.put(base + NAME + "-1.2.0.tar.gz", "damaged".getBytes(StandardCharsets.UTF_8));
         Run damaged = update(f, s, current, "--yes").expect(1);
@@ -786,6 +828,14 @@ final class UpdateTests {
         same("1.1.0", noted.detail().get("version"));
         same("192.0.2.7", noted.detail().get("from"));
         refused("update.none", () -> job.start("update", null));
+    }
+
+    /** An Ed25519 signature of a text, in base64, as SHA256SUMS.sig holds it. */
+    private static String sign(java.security.KeyPair pair, String text) throws Exception {
+        java.security.Signature s = java.security.Signature.getInstance("Ed25519");
+        s.initSign(pair.getPrivate());
+        s.update(text.getBytes(StandardCharsets.UTF_8));
+        return java.util.Base64.getEncoder().encodeToString(s.sign());
     }
 
     private interface Asked {

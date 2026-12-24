@@ -14,8 +14,9 @@ import java.util.regex.Pattern;
 
 /**
  * Gets the release to apply: the newest one, or the one --version names, from the pack's GitHub releases, checked
- * against that release's SHA256SUMS; or the archive --from names. It is unpacked into cosmiocraft/incoming, and that
- * release's own updater applies it.
+ * against that release's SHA256SUMS, and SHA256SUMS against the keys this release pins ({@link ReleaseKeys}); or the
+ * archive --from names, which is the owner's own file and is taken as it is. It is unpacked into
+ * cosmiocraft/incoming, and that release's own updater applies it.
  */
 final class UpdateFetch extends UpdatePart {
     UpdateFetch(Update run) {
@@ -62,6 +63,7 @@ final class UpdateFetch extends UpdatePart {
             } catch (IOException e) {
                 throw new Update.Stop("there is no release " + want + " (or GitHub can't be reached).");
             }
+            signed(want, base, sums);
             String archive = release.name + "-" + want + (windows ? ".zip" : ".tar.gz");
             String hash = sha256From(sums, archive);
             if (hash == null) throw new Update.Stop("release " + want + " has no " + archive + ".");
@@ -97,6 +99,27 @@ final class UpdateFetch extends UpdatePart {
         // The next release's script looks for Java again; this one was found already.
         ProcessHandle.current().info().command().ifPresent(java -> childEnv.put("JAVA", java));
         return outside.run(cmd, tool, childEnv, null);
+    }
+
+    /**
+     * Stops unless the release's SHA256SUMS is signed by one of the pack's keys, or is that of a release from before
+     * signing. Everything else of the release is checked against SHA256SUMS, so this covers the release.
+     */
+    private void signed(String want, String base, String sums) throws Update.Stop {
+        if (keys.open() || keys.listed(want, sums)) return;
+        String signature;
+        try {
+            signature = outside.text(base + "/" + ReleaseKeys.SIGNATURE_FILE);
+        } catch (IOException e) {
+            throw new Update.Stop("release " + want + " has no signature (" + ReleaseKeys.SIGNATURE_FILE + "), or GitHub can't be reached.\n"
+                + "   " + release.name + " releases are signed with a key that GitHub doesn't hold, so this one isn't installed.\n"
+                + "   Nothing was changed.");
+        }
+        if (!keys.signed(sums, signature)) {
+            throw new Update.Stop("the signature of release " + want + " isn't by one of the pack's keys, so it isn't installed.\n"
+                + "   Nothing was changed.");
+        }
+        note("Signature: checked.");
     }
 
     private String powershell() {

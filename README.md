@@ -70,11 +70,11 @@ The [server guide](docs/server.md) covers each of these.
 
 | Path | Contents |
 |---|---|
-| `pack/` | The pack itself: the mod list, the key layout, the settings the pack sets in mods' config files, the crash rules the app recognizes, the server's starting `server.properties`, the quest book's source with its translations, the crafting recipes known to take the same ingredients (`recipe-clashes.toml`), and the facts that programs in several languages share (`facts.conf`) |
+| `pack/` | The pack itself: the mod list, the key layout, the settings the pack sets in mods' config files, the crash rules the app recognizes, the server's starting `server.properties`, the quest book's source with its translations, the crafting recipes known to take the same ingredients (`recipe-clashes.toml`), the keys releases are signed with (`release-keys.json`), and the facts that programs in several languages share (`facts.conf`) |
 | `app/` | The CosmioCraft app for Windows, macOS and Linux (Electron, TypeScript and React) |
 | `server/` | The server's install, update, uninstall and dashboard scripts, and the dashboard and updater (`server/dashboard/`, Java) |
 | `mods/` | The pack's own two mods, `cosmiocraft` (both sides) and `cosmiocraft_server` (server tools) |
-| `tools/` | Python scripts that check the pack against the real mod files, build the quest book and the dashboard, generate the docs and build releases |
+| `tools/` | Python scripts that check the pack against the real mod files, build the quest book and the dashboard, generate the docs, and build and sign releases |
 | `docs/` | Guides for players and server owners, and the generated mod and key lists |
 
 Releases are built by GitHub Actions from version tags; see [CONTRIBUTING.md](CONTRIBUTING.md). Security problems

@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
+import { createHash, generateKeyPairSync, sign } from 'node:crypto';
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
@@ -116,6 +116,9 @@ interface Setup {
   list?: unknown[];
   sums?: string;
   content?: string;
+  /** The keys the updater pins, and the text of the release's SHA256SUMS.sig, if it has one. */
+  releaseKeys?: AppUpdaterOptions['releaseKeys'];
+  signature?: string;
 }
 
 async function updater(setup: Setup) {
@@ -132,6 +135,9 @@ async function updater(setup: Setup) {
   const getText = vi.fn<Http['getText']>((url) => {
     if (isReleaseListPage(url)) return Promise.resolve(releaseListAnswer(list, url));
     if (url.endsWith('/SHA256SUMS')) return Promise.resolve(sums);
+    if (url.endsWith('/SHA256SUMS.sig') && setup.signature !== undefined) {
+      return Promise.resolve(setup.signature);
+    }
     return Promise.reject(new Error(`unexpected ${url}`));
   });
   const download = vi.fn<Http['download']>(async (_url, file, options) => {
@@ -162,11 +168,59 @@ async function updater(setup: Setup) {
     pid: 4242,
     onChange: (state) => states.push(state),
     processes,
+    releaseKeys: setup.releaseKeys,
   });
   return { app, folder, getText, download, run, startDetached, states, log };
 }
 
 describe('the app updating itself', () => {
+  it('with keys, takes only a version that one of them signed', async () => {
+    const { publicKey, privateKey } = generateKeyPairSync('ed25519');
+    const releaseKeys = {
+      keys: [publicKey.export({ format: 'der', type: 'spki' }).subarray(-32).toString('base64')],
+      unsigned: {},
+    };
+    const sums = `${sha256('new version')}  CosmioCraft-Setup.exe\n`;
+    const signature = `${sign(null, Buffer.from(sums), privateKey).toString('base64')}\n`;
+    const files = ['CosmioCraft-Setup.exe', 'SHA256SUMS', 'SHA256SUMS.sig'];
+    const list = [release('0.2.1', {}, files), release('0.2.0')];
+    const unsigned = { state: 'failed', problem: 'unsigned', retryAt: null };
+
+    // No signature in the release: nothing is downloaded, and the release's page isn't offered either.
+    const none = await updater({ install: { kind: 'windows' }, releaseKeys });
+    expect(await none.app.check()).toEqual(unsigned);
+    expect(none.download).not.toHaveBeenCalled();
+    // A signature by another key, and one of a SHA256SUMS that changed since.
+    const other = sign(null, Buffer.from(sums), generateKeyPairSync('ed25519').privateKey);
+    const forged = await updater({
+      install: { kind: 'windows' },
+      releaseKeys,
+      list,
+      signature: other.toString('base64'),
+    });
+    expect(await forged.app.check()).toEqual(unsigned);
+    const changed = await updater({
+      install: { kind: 'windows' },
+      releaseKeys,
+      list,
+      content: 'another file',
+      signature,
+    });
+    expect(await changed.app.check()).toEqual(unsigned);
+    expect(changed.download).not.toHaveBeenCalled();
+    // A Mac copy that can't replace itself is sent to the page only of a signed release.
+    const manual = await updater({
+      install: { kind: 'mac', bundle: '/Volumes/CosmioCraft/CosmioCraft.app' },
+      platform: 'mac',
+      releaseKeys,
+    });
+    expect(await manual.app.check()).toEqual(unsigned);
+
+    const signed = await updater({ install: { kind: 'windows' }, releaseKeys, list, signature });
+    expect(await signed.app.check()).toEqual({ state: 'ready', version: '0.2.1' });
+    expect(signed.download).toHaveBeenCalledTimes(1);
+  });
+
   it('stays off in a development build', async () => {
     const { app, getText } = await updater({ install: null });
     expect(await app.check()).toEqual({ state: 'off' });

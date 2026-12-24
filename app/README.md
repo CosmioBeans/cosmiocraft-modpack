@@ -74,7 +74,9 @@ update is not part of it.
   versions.
 - **Every download is checked.** Only the hosts in `ALLOWED_HOSTS` (`src/core/http.ts`), over HTTPS; the main
   process refuses every other request, redirects included. Every file is checked against its hash before it is
-  moved into place.
+  moved into place. Once `src/core/release-keys.ts` lists a key, a pack release and a newer app version are taken
+  only when that key signed their `SHA256SUMS` (`src/core/release-signature.ts`); the list is a copy of
+  `pack/release-keys.json`, written by `tools/sign-release.py`.
 - **Never reads other programs' command lines.** Antivirus programs treat that as suspicious, and the game's holds
   the player's login. The app finds a running game by its open files. The programs it starts: Java for the NeoForge
   installer; `tasklist`, `ps` or `lsof` to see whether the game or a launcher runs; the player's launcher, from

@@ -17,6 +17,7 @@ abstract class UpdatePart {
     final PrintStream err;
     final boolean windows;
     final Map<String, String> env;
+    final ReleaseKeys keys;
 
     /** The server folder, its cosmiocraft folder, the folder of an update that waits, and this run's work folder. */
     final Path server;
@@ -45,6 +46,7 @@ abstract class UpdatePart {
         err = run.err;
         windows = run.windows;
         env = run.env;
+        keys = run.keys;
         server = run.server;
         tool = run.tool;
         pending = run.pending;

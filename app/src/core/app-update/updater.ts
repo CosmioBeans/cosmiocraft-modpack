@@ -1,5 +1,6 @@
 // The app updates itself, the way chat apps do: now and then it looks for a newer version, downloads it in the
-// background and checks it against the release's SHA256SUMS. A restart puts it in place, and so does closing the
+// background and checks it against the release's SHA256SUMS, and SHA256SUMS against the keys releases are signed
+// with (release-signature.ts). A restart puts it in place, and so does closing the
 // app. How it goes in depends on how the app was installed:
 // - Windows: the new setup runs silently once the app has closed, and starts the app again after a restart.
 // - Mac: the new app is unpacked next to the download, and a small script swaps it in once the app has closed.
@@ -13,6 +14,13 @@ import { HttpError, type Http } from '../http.ts';
 import { fileMatches } from '../install/hash.ts';
 import type { Log } from '../log.ts';
 import { readReleaseList } from '../pack/releases.ts';
+import {
+  isSigned,
+  SIGNATURE_FILE,
+  SIGNATURE_MAX_BYTES,
+  signingOff,
+  type ReleaseKeys,
+} from '../release-signature.ts';
 import {
   CHECKSUMS_FILE,
   findNewestAppRelease,
@@ -56,6 +64,8 @@ export interface AppUpdaterOptions {
   /** Tells the screens. */
   onChange: (state: AppUpdateState) => void;
   processes?: UpdateProcesses;
+  /** The keys a release must be signed with; the app's own unless a test names others. */
+  releaseKeys?: ReleaseKeys | undefined;
 }
 
 export interface AppUpdater {
@@ -105,7 +115,8 @@ if [ "$start" = 1 ]; then open "$app"; fi
 `;
 
 export function createAppUpdater(options: AppUpdaterOptions): AppUpdater {
-  const { http, log, current, platform, arch, install, folder, pid, onChange } = options;
+  const { http, log, current, platform, arch, install, folder, pid, onChange, releaseKeys } =
+    options;
   const processes = options.processes ?? nodeProcesses(log);
   let state: AppUpdateState = install === null ? { state: 'off' } : { state: 'idle' };
   let looking: Promise<AppUpdateState> | null = null;
@@ -131,6 +142,30 @@ export function createAppUpdater(options: AppUpdaterOptions): AppUpdater {
     const name = updateFileName(platform, arch);
     const file = release.files.find((f) => f.name === name);
     const sums = release.files.find((f) => f.name === CHECKSUMS_FILE);
+    const readSums = (from: { url: string }) =>
+      http.getText(from.url, { maxBytes: 64 * 1024, retry: true });
+    let sumsText: string | null = null;
+    // Before anything is offered, even the release's page: a release that isn't the pack's own is left alone.
+    if (!signingOff(releaseKeys)) {
+      const signature = release.files.find((f) => f.name === SIGNATURE_FILE);
+      if (sums !== undefined) sumsText = await readSums(sums);
+      const signed =
+        sumsText !== null &&
+        signature !== undefined &&
+        isSigned(
+          sumsText,
+          await http.getText(signature.url, { maxBytes: SIGNATURE_MAX_BYTES, retry: true }),
+          releaseKeys,
+        );
+      if (!signed) {
+        log.warn(
+          `App ${release.version} on GitHub isn't signed by one of the app's keys: left alone`,
+        );
+        await clearDownloads(folder, null);
+        set({ state: 'failed', problem: 'unsigned', retryAt: null });
+        return;
+      }
+    }
     if (file === undefined || sums === undefined) {
       log.warn(`App ${release.version} has no ${name ?? 'build'} or ${CHECKSUMS_FILE} for here`);
       manual();
@@ -141,9 +176,8 @@ export function createAppUpdater(options: AppUpdaterOptions): AppUpdater {
       manual();
       return;
     }
-    const hex = parseChecksums(
-      await http.getText(sums.url, { maxBytes: 64 * 1024, retry: true }),
-    ).get(file.name);
+    sumsText ??= await readSums(sums);
+    const hex = parseChecksums(sumsText).get(file.name);
     if (hex === undefined) {
       log.warn(`${CHECKSUMS_FILE} of app ${release.version} doesn't list ${file.name}`);
       manual();

@@ -76,11 +76,20 @@ jobs:
 
       # --latest: the server updater asks for /releases/latest, which must always be the newest pack
       # release, never an app release (app-release.yml).
+      # Once pack/release-keys.json lists a key, the app and the server updater install only a release whose
+      # SHA256SUMS that key signed. The key is on the releaser's computer and never here, so the release stays a
+      # draft, which nobody is offered, until tools/sign-release.py has checked, signed and published it (as the
+      # latest, too).
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           version="${GITHUB_REF_NAME#v}"
+          how=(--latest)
+          if [ "$(jq '.keys | length' pack/release-keys.json)" -gt 0 ]; then
+            how=(--draft)
+            echo "::notice::$GITHUB_REF_NAME is a draft. Sign and publish it: python tools/sign-release.py sign $GITHUB_REF_NAME"
+          fi
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
             "dist/CosmioCraft-$version.zip" "dist/CosmioCraft-$version.tar.gz" dist/SHA256SUMS \
-            --title "CosmioCraft $version" --notes-file dist/release-notes.md --verify-tag --latest
+            --title "CosmioCraft $version" --notes-file dist/release-notes.md --verify-tag "${how[@]}"

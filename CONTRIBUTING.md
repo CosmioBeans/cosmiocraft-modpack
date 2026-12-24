@@ -271,6 +271,8 @@ ones, which go in with a change of their own.
 2. Commit, then tag and push: `git tag vx.y.z && git push origin main vx.y.z`.
 3. The release workflow runs every check, builds the zip, the tar.gz and `SHA256SUMS`, and publishes them as the
    GitHub release with the changelog section as its notes.
+4. Once releases are signed, the workflow leaves the release as a draft, and `python tools/sign-release.py sign vx.y.z`
+   checks, signs and publishes it ([Signed releases](#signed-releases)).
 
 The app has its own versions:
 
@@ -283,6 +285,46 @@ The app has its own versions:
    the server updater looks for. The Mac `.dmg` and `.zip` for Apple Silicon and Intel are built and published with
    them when `macos-latest` is in the app job's list in `.github/workflows/check.yml`. It is out of the list for
    now: GitHub's macOS runners took no job on 2026-12-23.
+4. Once releases are signed, the workflow leaves the release as a draft, and
+   `python tools/sign-release.py sign app-vx.y.z` signs and publishes it.
+
+### Signed releases
+
+A release's `SHA256SUMS` lists the checksums of its files, and the app and the server updater check every download
+against it. Both come from GitHub, so a checksum shows that a file arrived whole, not who published it. A signature
+shows that: `SHA256SUMS.sig`, beside it, is an Ed25519 signature of `SHA256SUMS` by a key that is on the maintainer's
+computer and never on GitHub.
+
+[`pack/release-keys.json`](pack/release-keys.json) lists the public keys (`keys`) and the pack releases from before
+signing, each by the checksum of its `SHA256SUMS` (`unsigned`). `app/src/core/release-keys.ts` is the app's copy, and
+`python tools/test-tools.py` and `npm run check` compare the two. The app and the dashboard's jar carry the list they
+were built with. No key is listed yet, so nothing is signed or checked. With a key listed:
+
+- the app and the server updater install only a release that a listed key signed, or a pack release on the `unsigned`
+  list; `update.sh --from <file>` installs the file it is given, unchecked;
+- the two release workflows leave a release as a draft, which no app or server is offered, until it is signed.
+
+`tools/sign-release.py` does the signing, with Java 17 or newer and the `gh` command:
+
+- `key new` makes the key in `~/.cosmiocraft/release-key.pem`. The file is not encrypted: it belongs to the
+  maintainer's account alone, with a copy somewhere safe and off the computer.
+- `key pin` adds the public key to both lists and, with the first key, every published pack release to `unsigned`.
+  Both files are committed. A second key (`key new --key <file>`, then `key pin --key <file>`) is a spare: any listed
+  key signs.
+- `sign vx.y.z`, once the workflow has finished: downloads the draft's files, checks them against `SHA256SUMS`,
+  builds the release again from the tagged commit and compares the two file by file (a jar by its entries), signs
+  `SHA256SUMS`, uploads `SHA256SUMS.sig` and publishes the release. The build is made in a checkout of the tag in a
+  temporary folder, whatever branch is checked out, with the JDK 21 in `cosmiocraft-mods-tools\jdk-21` beside the
+  repository or the one `JAVA_HOME` names: another Java version compiles the dashboard into other class files, which
+  the comparison then lists.
+- `sign app-vx.y.z` does the same without the comparison: the installers are built on GitHub's machines, one system
+  each, and can't be built again on one computer.
+- `compare vx.y.z` only compares a release with a build made on the computer, and `verify <tag>` checks a published
+  release against the list.
+
+A key leaves the list in a release that another listed key signed. With one key and no spare, a lost key means that
+installed apps and servers take no later release: each app is installed again by hand, and each server updated with
+`--from`.
 
 The pack's own mods are released by hand as pre-releases tagged `<mod id>-<version>` and pinned in `pack/mods.json`
 like any other mod ([mods/README.md](mods/README.md#releasing)), before any pack release that needs them.

@@ -4,7 +4,7 @@ name: App release
 # Tag app-vX.Y.Z on main, where app/package.json's "version" is X.Y.Z and app/CHANGELOG.md has a dated
 # "## [X.Y.Z] - YYYY-MM-DD" section. Pack tags (vX.Y.Z) are release.yml's.
 # Installed apps find their updates in these releases (app/src/core/app-update/release.ts): keep the file names and
-# SHA256SUMS, and never make an app release GitHub's "latest".
+# SHA256SUMS (and, once releases are signed, SHA256SUMS.sig), and never make an app release GitHub's "latest".
 
 on:
   push:
@@ -114,15 +114,22 @@ jobs:
           cat notes.md
 
       # --latest=false: /releases/latest must stay the newest pack release (the server updater uses it).
+      # Once pack/release-keys.json lists a key, installed apps take only an app release whose SHA256SUMS that key
+      # signed. The key is on the releaser's computer and never here, so the release stays a draft, which no app is
+      # offered, until tools/sign-release.py has signed and published it (never as the latest).
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           cd artifacts/installer || exit 1
-          extra=()
+          extra=(--latest=false)
           case "$VERSION" in 0.*) extra+=(--prerelease) ;; esac
+          if [ "$(jq '.keys | length' "$GITHUB_WORKSPACE/pack/release-keys.json")" -gt 0 ]; then
+            extra[0]=--draft
+            echo "::notice::$GITHUB_REF_NAME is a draft. Sign and publish it: python tools/sign-release.py sign $GITHUB_REF_NAME"
+          fi
           read -r -a files <<< "$FILES"
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
             "${files[@]}" SHA256SUMS \
             --title "CosmioCraft app $VERSION" --notes-file notes.md \
-            --verify-tag --latest=false "${extra[@]}"
+            --verify-tag "${extra[@]}"

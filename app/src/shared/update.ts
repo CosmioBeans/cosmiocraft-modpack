@@ -1,7 +1,14 @@
 // The app's own updates: where one stands, for the screens.
 
 /** Why the last look for, or download of, a newer app failed. */
-export type AppUpdateProblem = 'offline' | 'rate-limited' | 'damaged' | 'disk' | 'unknown';
+export type AppUpdateProblem =
+  | 'offline'
+  | 'rate-limited'
+  | 'damaged'
+  /** The newer version on GitHub isn't signed by one of the app's keys: it is left alone. */
+  | 'unsigned'
+  | 'disk'
+  | 'unknown';
 
 export type AppUpdateState =
   /** A development build, which never updates itself. */

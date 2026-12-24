@@ -120,6 +120,8 @@ export const es: Texts = {
         'No se pudo buscar actualizaciones de la aplicación: GitHub está limitando las solicitudes por ahora.',
       damaged:
         'La actualización de la aplicación llegó dañada. Se vuelve a descargar en la próxima búsqueda.',
+      unsigned:
+        'La versión más nueva de la aplicación en GitHub no está firmada con la clave del pack. No se instaló.',
       disk: 'No se pudo guardar la actualización de la aplicación. Revisar el espacio libre en el disco.',
       unknown:
         'La actualización de la aplicación falló. La aplicación vuelve a intentar más tarde.',

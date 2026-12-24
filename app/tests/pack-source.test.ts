@@ -1,16 +1,19 @@
-import { createHash } from 'node:crypto';
+import { createHash, generateKeyPairSync, sign } from 'node:crypto';
 import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { HttpError, type Http } from '../src/core/http.ts';
 import type { Log } from '../src/core/log.ts';
+import { PackDataError } from '../src/core/pack/data.ts';
 import { isReleaseListPage } from '../src/core/pack/releases.ts';
 import {
   createPackSource,
   parseSha256Sums,
+  releaseFailure,
   toRelease,
   type PackSource,
 } from '../src/core/pack/source.ts';
+import type { ReleaseKeys } from '../src/core/release-signature.ts';
 import { fakeHttp, releaseListAnswer, tempFolder } from './helpers.ts';
 import { packTexts, releaseJson, releaseZip } from './pack-fixtures.ts';
 
@@ -31,7 +34,12 @@ const release = (tag: string, extra: Record<string, unknown> = {}) => ({
 /** GitHub with these pack versions released, each with a zip and SHA256SUMS. */
 function fakeGitHub(
   zips: Record<string, Uint8Array>,
-  options: { list?: unknown; sums?: Record<string, string> } = {},
+  options: {
+    list?: unknown;
+    sums?: Record<string, string>;
+    /** Each version's SHA256SUMS.sig, for the versions that have one. */
+    signatures?: Record<string, string>;
+  } = {},
 ) {
   const downloads: string[] = [];
   const list = options.list ?? [
@@ -41,6 +49,10 @@ function fakeGitHub(
   const http = fakeHttp({
     getText: (url) => {
       if (isReleaseListPage(url)) return Promise.resolve(releaseListAnswer(list, url));
+      const signature = /\/v([^/]+)\/SHA256SUMS\.sig$/.exec(url)?.[1];
+      if (signature !== undefined && options.signatures?.[signature] !== undefined) {
+        return Promise.resolve(options.signatures[signature]);
+      }
       const sums = /\/v([^/]+)\/SHA256SUMS$/.exec(url);
       const version = sums?.[1];
       if (version !== undefined && version in zips) {
@@ -77,14 +89,62 @@ const quietLog: Log = { info: () => undefined, warn: () => undefined };
 const zipFor = (version: string, extra: Record<string, unknown> = {}) =>
   releaseZip(packTexts(releaseJson(version, extra)));
 
-async function sourceWith(http: Http, cacheDir?: string): Promise<PackSource> {
+async function sourceWith(
+  http: Http,
+  cacheDir?: string,
+  releaseKeys?: ReleaseKeys,
+): Promise<PackSource> {
   return createPackSource({
     http,
     cacheDir: cacheDir ?? join(await tempFolder(), 'cache'),
     appVersion: APP,
     log: quietLog,
+    releaseKeys,
   });
 }
+
+describe('a signed pack', () => {
+  it('takes a release that a key signed, or that is listed from before signing', async () => {
+    const { publicKey, privateKey } = generateKeyPairSync('ed25519');
+    const key = publicKey.export({ format: 'der', type: 'spki' }).subarray(-32).toString('base64');
+    const zip = zipFor('1.0.2');
+    const sums = `${sha256(zip)}  CosmioCraft-1.0.2.zip\n`;
+    const signature = `${sign(null, Buffer.from(sums), privateKey).toString('base64')}\n`;
+    const keys = { keys: [key], unsigned: {} };
+    const notSigned = { problem: 'not-signed', file: 'SHA256SUMS.sig' };
+
+    const bare = fakeGitHub({ '1.0.2': zip }, { sums: { '1.0.2': sums } });
+    await expect((await sourceWith(bare.http, undefined, keys)).findLatest()).rejects.toMatchObject(
+      notSigned,
+    );
+    const forged = fakeGitHub(
+      { '1.0.2': zip },
+      { sums: { '1.0.2': `${sums}\n` }, signatures: { '1.0.2': signature } },
+    );
+    await expect(
+      (await sourceWith(forged.http, undefined, keys)).findLatest(),
+    ).rejects.toMatchObject(notSigned);
+    expect(releaseFailure(new PackDataError('not-signed', 'x')).problem).toBe('bad-release');
+
+    const signed = fakeGitHub(
+      { '1.0.2': zip },
+      { sums: { '1.0.2': sums }, signatures: { '1.0.2': signature } },
+    );
+    const latest = await (await sourceWith(signed.http, undefined, keys)).findLatest();
+    expect(latest.version).toBe('1.0.2');
+    // From before signing: by the checksum of its SHA256SUMS, and with no other.
+    const listed = { keys: [key], unsigned: { '1.0.2': sha256(Buffer.from(sums)) } };
+    expect((await (await sourceWith(bare.http, undefined, listed)).findLatest()).version).toBe(
+      '1.0.2',
+    );
+    const other = { keys: [key], unsigned: { '1.0.2': '0'.repeat(64) } };
+    await expect(
+      (await sourceWith(bare.http, undefined, other)).findLatest(),
+    ).rejects.toMatchObject(notSigned);
+    // With no key, nothing is asked for beyond SHA256SUMS.
+    expect((await (await sourceWith(bare.http)).findLatest()).version).toBe('1.0.2');
+  });
+});
 
 describe('SHA256SUMS', () => {
   it('is read as sha256sum writes it, names ignoring case', () => {

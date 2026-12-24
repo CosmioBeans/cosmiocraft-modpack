@@ -11,7 +11,8 @@ It compiles server/dashboard/src for Java 21 with javac (from a JDK 21 or newer,
 tests in server/dashboard/test, and downloads the fonts pinned in server/dashboard/fonts.json into downloads/
 (SHA-512 and size checked). The dashboard shares the app's design tokens, base styles, panels and controls: they are
 copied from app/src/renderer/design into web/shared/. The jar holds the classes, the page (server/dashboard/web), the
-shared styles and the fonts, and runs with "java -jar dashboard.jar". tools/build-release.py calls build() for every
+shared styles, the fonts and the keys that releases are signed with (pack/release-keys.json), and runs with
+"java -jar dashboard.jar". tools/build-release.py calls build() for every
 release.
 
 Before it compiles anything it checks the page's texts (server/dashboard/web/js/texts/): every language file must be
@@ -22,7 +23,7 @@ The errors are compared as well: every code the Java code gives a Problem needs 
 (without one the page shows the dashboard's English sentence in every language) or a line in NO_PAGE_TEXT below, and
 every text there needs a code that the Java code still uses.
 """
-import hashlib, io, json, os, re, shutil, subprocess, sys, tempfile, time, urllib.request, zipfile
+import base64, hashlib, io, json, os, re, shutil, subprocess, sys, tempfile, time, urllib.request, zipfile
 
 TOOLS = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(TOOLS)
@@ -434,9 +435,45 @@ def shared():
     return out
 
 
+def release_keys_problem(data):
+    """What is wrong with these bytes as pack/release-keys.json, or None: {"keys": [the base64 of a 32-byte Ed25519
+    public key, ...], "unsigned": {pack version: the SHA-256 of its SHA256SUMS in lowercase hex, ...}}."""
+    try:
+        file = json.loads(data)
+        if not isinstance(file, dict) or set(file) != {"keys", "unsigned"}:
+            return "it holds \"keys\" and \"unsigned\", and nothing else"
+        keys, unsigned = file["keys"], file["unsigned"]
+        if not isinstance(keys, list) or not isinstance(unsigned, dict):
+            return "\"keys\" is a list and \"unsigned\" an object"
+        for k in keys:
+            if not isinstance(k, str) or len(base64.b64decode(k, validate=True)) != 32:
+                return f"{k!r} is not the base64 of a 32-byte key"
+        if len(set(keys)) != len(keys):
+            return "a key is listed twice"
+        for version, digest in unsigned.items():
+            if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest):
+                return f"unsigned.{version} is not a SHA-256 in lowercase hex"
+        if unsigned and not keys:
+            return "\"unsigned\" lists releases, and there is no key"
+    except ValueError as e:   # not JSON, or not base64
+        return str(e)
+    return None
+
+
+def release_keys():
+    """pack/release-keys.json as the jar carries it: the keys a release must be signed with (ReleaseKeys.java).
+    Stops on a file that isn't in its form, since an updater that can't read it trusts no release."""
+    with open(os.path.join(ROOT, "pack", "release-keys.json"), "rb") as f:
+        data = f.read()
+    problem = release_keys_problem(data)
+    if problem:
+        sys.exit(f"pack/release-keys.json: {problem}")
+    return data
+
+
 def pack(classes, font_files, mtime):
-    """The jar: the manifest first, then the classes, the services they register, the page, the shared styles and
-    the fonts, in a fixed order with fixed times."""
+    """The jar: the manifest first, then the classes, the services they register, the keys releases are signed
+    with, the page, the shared styles and the fonts, in a fixed order with fixed times."""
     stamp = time.gmtime(max(mtime, 315532800))[:6]
     entries = {}
     for dirpath, _, names in os.walk(classes):
@@ -447,6 +484,7 @@ def pack(classes, font_files, mtime):
         if name.replace(".", "/") + ".class" not in entries:
             sys.exit(f"{service}: {name} isn't among the compiled classes")
         entries["META-INF/services/" + service] = (name + "\n").encode()
+    entries["release-keys.json"] = release_keys()
     web = os.path.join(HERE, "web")
     for dirpath, dirs, names in os.walk(web):
         if dirpath == web:

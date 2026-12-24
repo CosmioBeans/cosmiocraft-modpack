@@ -430,8 +430,9 @@ The updater never runs as root in a folder that another account owns, since that
 files there to gain root. `<service>-update` runs the update as the service's account; as root, it only stops the
 service when the update asks (for `--rollback`, for example).
 
-An update never stops or starts the server. Before anything changes, it checks the release against its `SHA256SUMS`,
-works out what changes (mods and gun packs in `tacz`, NeoForge, the quest book, the pack's settings), and downloads
+An update never stops or starts the server. Before anything changes, it checks the release against its `SHA256SUMS`
+(and, once the pack's releases are signed, `SHA256SUMS` against the keys the installed release lists:
+[SECURITY.md](../SECURITY.md#how-releases-are-checked)), works out what changes (mods and gun packs in `tacz`, NeoForge, the quest book, the pack's settings), and downloads
 and checks every new file. Mods and gun packs added by hand are never taken out; the updater lists those mods, since
 players' games won't have them.
 

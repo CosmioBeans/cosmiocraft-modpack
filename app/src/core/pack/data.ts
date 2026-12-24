@@ -39,6 +39,8 @@ export type PackDataProblem =
   | 'no-release'
   /** The release's SHA256SUMS has no line for its zip. */
   | 'no-checksum'
+  /** The release isn't signed by one of the app's keys (release-signature.ts). */
+  | 'not-signed'
   /** The files can't be read or written. */
   | 'disk';
 

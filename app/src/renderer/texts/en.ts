@@ -125,6 +125,8 @@ export const en = {
       offline: 'App update check failed: GitHub is unreachable.',
       'rate-limited': 'App update check failed: GitHub is limiting requests for now.',
       damaged: 'The app update arrived damaged. It is downloaded again at the next check.',
+      unsigned:
+        "The newer app version on GitHub is not signed with the pack's key. It was not installed.",
       disk: 'The app update could not be saved. Check the free disk space.',
       unknown: 'The app update failed. The app tries again later.',
     } satisfies Record<AppUpdateProblem, string>,

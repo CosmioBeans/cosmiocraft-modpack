@@ -87,6 +87,8 @@ final class Update {
     final PrintStream err;
     final boolean windows;
     final Map<String, String> env;
+    /** The keys a downloaded release must be signed with: this release's own. The tests set theirs. */
+    ReleaseKeys keys = ReleaseKeys.bundled();
 
     Path server;
     Path tool;

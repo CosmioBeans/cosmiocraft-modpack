@@ -15,6 +15,17 @@ A report names:
 
 The report stays private until a release with the fix is out.
 
+## How releases are checked
+
+The app and the server updater download a release's files from GitHub and check each against the release's
+`SHA256SUMS`, and every mod against the checksum that the release pins for it.
+
+A release can also be signed: `SHA256SUMS.sig` is an Ed25519 signature of `SHA256SUMS` by a key that is kept off
+GitHub. An app or server whose own release lists a public key in `pack/release-keys.json` installs only a release that
+a listed key signed, so that access to the GitHub repository alone is not enough to publish one
+([CONTRIBUTING.md](CONTRIBUTING.md#signed-releases)). No key is listed yet: the releases so far are checked against
+their checksums only.
+
 ## Scope
 
 Fixes go into new releases, not into old ones: the newest pack release, app release and release of each of the

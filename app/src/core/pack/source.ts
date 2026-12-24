@@ -1,5 +1,5 @@
 // Where the pack's data comes from: the newest pack release on GitHub, its zip checked against the release's
-// SHA256SUMS. The data is kept in a cache folder per version, so the app still knows the pack when GitHub can't be
+// SHA256SUMS, and SHA256SUMS against the keys releases are signed with. The data is kept in a cache folder per version, so the app still knows the pack when GitHub can't be
 // reached.
 import { mkdir, readdir, readFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -8,6 +8,13 @@ import { readZip } from '../archive/zip.ts';
 import { writeFileAtomic } from '../files.ts';
 import { HttpError, type DownloadOptions, type Http } from '../http.ts';
 import type { Log } from '../log.ts';
+import {
+  checkReleaseSums,
+  ReleaseSignatureError,
+  SIGNATURE_FILE,
+  SIGNATURE_MAX_BYTES,
+  type ReleaseKeys,
+} from '../release-signature.ts';
 import { compareVersions } from '../versions.ts';
 import {
   isSafeFileName,
@@ -107,6 +114,8 @@ export interface PackSourceOptions {
   /** The app's own version, to refuse releases made for a newer app. */
   appVersion: string;
   log?: Log;
+  /** The keys a release must be signed with; the app's own unless a test names others. */
+  releaseKeys?: ReleaseKeys | undefined;
 }
 
 /** Written last, holding the zip's SHA-256: a version folder without it is incomplete. */
@@ -144,9 +153,40 @@ export function createPackSource({
   cacheDir,
   appVersion,
   log,
+  releaseKeys,
 }: PackSourceOptions): PackSource {
   /** Each version's zip checksum, once read: a published release's files don't change. */
   const checksums = new Map<string, string>();
+
+  /**
+   * Throws 'not-signed' unless the release's SHA256SUMS is signed by one of the app's keys, or is that of a release
+   * from before signing. The zip is checked against SHA256SUMS, so this covers the release.
+   */
+  async function signed(version: string, base: string, sums: string): Promise<void> {
+    const readSignature = async (): Promise<string | null> => {
+      try {
+        return await http.getText(base + SIGNATURE_FILE, {
+          maxBytes: SIGNATURE_MAX_BYTES,
+          retry: true,
+        });
+      } catch (error) {
+        // GitHub answers 404 for a file the release doesn't have; anything else is the connection.
+        if (error instanceof HttpError && error.problem === 'status' && error.status === 404) {
+          return null;
+        }
+        throw error;
+      }
+    };
+    try {
+      await checkReleaseSums(sums, readSignature, { packVersion: version, keys: releaseKeys });
+    } catch (error) {
+      if (!(error instanceof ReleaseSignatureError)) throw error;
+      throw new PackDataError('not-signed', `Pack ${version}: ${error.message}`, {
+        file: SIGNATURE_FILE,
+        cause: error,
+      });
+    }
+  }
 
   async function resolveRelease(
     version: string,
@@ -158,9 +198,12 @@ export function createPackSource({
     const zipName = `${PACK_NAME}-${version}.zip`;
     let zipSha256 = checksums.get(version);
     if (zipSha256 === undefined) {
-      const sums = parseSha256Sums(
-        await http.getText(`${base}SHA256SUMS`, { maxBytes: 64 * 1024, retry: true }),
-      );
+      const sumsText = await http.getText(`${base}SHA256SUMS`, {
+        maxBytes: 64 * 1024,
+        retry: true,
+      });
+      await signed(version, base, sumsText);
+      const sums = parseSha256Sums(sumsText);
       zipSha256 = sums.get(zipName.toLowerCase());
       if (zipSha256 === undefined) {
         throw new PackDataError('no-checksum', `SHA256SUMS: has no line for ${zipName}`, {
