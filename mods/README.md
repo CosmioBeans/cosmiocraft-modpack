@@ -55,6 +55,10 @@ the server, since a refused player's game has none of its files.
 - a world that closes while land is still being generated, in a player's game or on the server: Minecraft can take the
   same unfinished chunk in and out of its queue without end, and the closing never finishes. Such a chunk now waits for
   the next tick, and the chunks are finished in between;
+- the game's Loyalty enchantment, shipped again after Northstar Structures' copy (`data/minecraft/enchantment`):
+  that copy counts the return speed from zero for its Medusa sword, which left a trident with Loyalty I lying where
+  it landed. Every thrown weapon returns as in the game itself, and the entity types in the tag
+  `cosmiocraft:loyalty_from_zero` keep the other count;
 - joins that don't hold the server: advancements that only unlock recipes are not loaded while Quark unlocks every
   recipe at login, and their entries are taken out of a player's file before the game reads it
   (`RecipeAdvancements`). With the pack's mods a player's file held more than 8,000 of them, and the game reads that

@@ -439,11 +439,62 @@ class GameContentTest {
                 continue;
             }
             String id = ref.plainId();
-            if (!known.getOrDefault(ref.kind(), Set.of()).contains(id)) {
+            if (!known.getOrDefault(ref.kind(), Set.of()).contains(id)
+                    && !(ref.kind() == Kind.ENTITY && registeredInCode(downloads.get(), id))) {
                 missing.add(ref.kind() + " " + ref.id() + " in " + ref.file().getFileName());
             }
         }
         assertTrue(missing.isEmpty(), "Not found in the pinned jars:\n" + String.join("\n", missing));
+    }
+
+    /**
+     * An entity that players never see named, a thrown weapon for one, has no line in a language file. It counts as
+     * known when a class in a jar that holds its namespace's files has its registry name as a text constant.
+     */
+    private static boolean registeredInCode(Path downloads, String id) throws IOException {
+        String namespace = id.substring(0, id.indexOf(':'));
+        byte[] name = id.substring(id.indexOf(':') + 1).getBytes(StandardCharsets.UTF_8);
+        // A text constant in a class file: the tag 1, the length in two bytes, the text.
+        byte[] constant = new byte[name.length + 3];
+        constant[0] = 1;
+        constant[1] = (byte) (name.length >> 8);
+        constant[2] = (byte) name.length;
+        System.arraycopy(name, 0, constant, 3, name.length);
+        List<Path> jars;
+        try (Stream<Path> files = Files.list(downloads)) {
+            jars = files.filter(file -> file.toString().endsWith(".jar")).toList();
+        }
+        for (Path jar : jars) {
+            try (ZipFile zip = new ZipFile(jar.toFile())) {
+                boolean owns = zip.stream().map(ZipEntry::getName).anyMatch(entry ->
+                        entry.startsWith("data/" + namespace + "/") || entry.startsWith("assets/" + namespace + "/"));
+                if (!owns) {
+                    continue;
+                }
+                Enumeration<? extends ZipEntry> entries = zip.entries();
+                while (entries.hasMoreElements()) {
+                    ZipEntry entry = entries.nextElement();
+                    if (entry.getName().endsWith(".class")
+                            && contains(zip.getInputStream(entry).readAllBytes(), constant)) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    private static boolean contains(byte[] bytes, byte[] part) {
+        for (int start = 0; start <= bytes.length - part.length; start++) {
+            int at = 0;
+            while (at < part.length && bytes[start + at] == part[at]) {
+                at++;
+            }
+            if (at == part.length) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static Optional<Path> packDownloads() {

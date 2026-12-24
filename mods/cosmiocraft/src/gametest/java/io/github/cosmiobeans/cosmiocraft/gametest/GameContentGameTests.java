@@ -31,9 +31,11 @@ import net.minecraft.advancements.critereon.InventoryChangeTrigger;
 import net.minecraft.advancements.critereon.SimpleCriterionTrigger;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestGenerator;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -48,7 +50,14 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.players.PlayerList;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.projectile.ThrownTrident;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -191,6 +200,37 @@ public final class GameContentGameTests {
     }
 
     /**
+     * Loyalty returns a thrown weapon as the game itself does: one step of speed for each level. Northstar Structures
+     * replaces the enchantment and counts from zero for its Medusa sword, so a trident with Loyalty I never came back.
+     * The mod's own copy keeps that count for the entity types in its tag alone, which is empty without that mod. Runs
+     * without Northstar Structures.
+     */
+    @GameTest(template = "empty")
+    public static void loyaltyBringsATridentBack(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        Holder<Enchantment> loyalty = level.registryAccess().registryOrThrow(Registries.ENCHANTMENT)
+                .getHolderOrThrow(Enchantments.LOYALTY);
+        BlockPos floor = helper.absolutePos(BlockPos.ZERO);
+        for (int enchanted = 0; enchanted <= 3; enchanted++) {
+            ItemStack trident = new ItemStack(Items.TRIDENT);
+            if (enchanted > 0) {
+                trident.enchant(loyalty, enchanted);
+            }
+            ThrownTrident thrown = new ThrownTrident(level, floor.getX(), floor.getY(), floor.getZ(), trident);
+            int speed = EnchantmentHelper.getTridentReturnToOwnerAcceleration(level, trident, thrown);
+            helper.assertTrue(speed == enchanted, "Loyalty " + enchanted + " returns a trident at speed " + speed);
+        }
+        // The mod's copy is the one loaded, in place of the game's: it alone names the mod's item tag.
+        ResourceLocation items = id(CosmioCraft.MOD_ID, "enchantable/loyalty");
+        helper.assertTrue(loyalty.value().definition().supportedItems().unwrapKey()
+                        .filter(tag -> tag.location().equals(items)).isPresent(),
+                "the game's own Loyalty is loaded, not the mod's");
+        helper.assertTrue(new ItemStack(Items.TRIDENT).supportsEnchantment(loyalty), "Loyalty is refused on a trident");
+        helper.assertTrue(!new ItemStack(Items.DIAMOND_SWORD).supportsEnchantment(loyalty), "Loyalty goes on a sword");
+        helper.succeed();
+    }
+
+    /**
      * The triggers behind the quests' hidden advancements are registered and read their conditions: a chat message
      * shares a waypoint only when Xaero's Minimap wrote it, and a lunar event condition names one event. Runs without
      * the mods that fire them.
@@ -267,11 +307,40 @@ public final class GameContentGameTests {
         if (loaded(Emotes.MOD_ID)) {
             tests.add(test("wavinghello", GameContentGameTests::wavingHello));
         }
+        if (loaded("northstar_structures")) {
+            tests.add(test("loyaltyonthemedusasword", GameContentGameTests::loyaltyOnTheMedusaSword));
+        }
         return tests;
     }
 
     private static TestFunction test(String name, Consumer<GameTestHelper> body) {
         return new TestFunction("cosmiocraftcontent", "gamecontentgametests." + name, TEMPLATE, 400, 0L, true, body);
+    }
+
+    /**
+     * With Northstar Structures loaded, the mod's Loyalty is the one the game keeps (loyaltyBringsATridentBack runs
+     * too, and fails on that mod's copy), the Medusa sword takes the enchantment, and the sword as thrown keeps that
+     * mod's count from zero: its own code adds what it needs to the number.
+     */
+    private static void loyaltyOnTheMedusaSword(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        Holder<Enchantment> loyalty = level.registryAccess().registryOrThrow(Registries.ENCHANTMENT)
+                .getHolderOrThrow(Enchantments.LOYALTY);
+        ItemStack sword = new ItemStack(BuiltInRegistries.ITEM.get(id("northstar_structures", "medusa_sword")));
+        helper.assertTrue(!sword.isEmpty(), "Northstar Structures has no medusa_sword");
+        helper.assertTrue(sword.supportsEnchantment(loyalty), "Loyalty is refused on the Medusa sword");
+        Entity thrown = BuiltInRegistries.ENTITY_TYPE.get(id("northstar_structures", "medusa_projectile"))
+                .create(level);
+        helper.assertTrue(thrown != null && thrown.getType().is(TagKey.create(Registries.ENTITY_TYPE,
+                id(CosmioCraft.MOD_ID, "loyalty_from_zero"))), "the thrown Medusa sword is not in loyalty_from_zero");
+        for (int enchanted = 1; enchanted <= 3; enchanted++) {
+            ItemStack stack = sword.copy();
+            stack.enchant(loyalty, enchanted);
+            int speed = EnchantmentHelper.getTridentReturnToOwnerAcceleration(level, stack, thrown);
+            helper.assertTrue(speed == enchanted - 1,
+                    "Loyalty " + enchanted + " returns the Medusa sword at speed " + speed);
+        }
+        helper.succeed();
     }
 
     /**

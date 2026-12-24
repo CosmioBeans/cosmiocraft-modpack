@@ -55,3 +55,12 @@ type="optional"
 versionRange="[${voicechat_version},)"
 ordering="NONE"
 side="BOTH"
+
+# Northstar Structures replaces the game's Loyalty enchantment, and so does this mod (data/minecraft/enchantment):
+# loading after it makes this mod's copy the one the game keeps.
+[[dependencies.${mod_id}]]
+modId="northstar_structures"
+type="optional"
+versionRange="[0,)"
+ordering="AFTER"
+side="BOTH"

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.10
+
+- A trident with Loyalty I comes back again. Northstar Structures replaces the game's Loyalty enchantment so that its
+  Medusa sword can take it, and counts the return speed from zero: Loyalty I returned nothing, II worked as I and III
+  as II, on every trident. The mod ships the enchantment again and loads after Northstar Structures, so its copy is
+  the one the game keeps: every thrown weapon returns as in the game itself, one step of speed for each level, and
+  only the Medusa sword keeps Northstar Structures' count (the entity types in the tag
+  `cosmiocraft:loyalty_from_zero`). Loyalty goes on tridents and on what Northstar Structures lists for it (the item
+  tag `cosmiocraft:enchantable/loyalty`), and costs in the anvil what it costs in the game.
+
 ## 0.2.9
 
 - A player joining no longer holds the server for about three seconds. Advancements that only unlock recipes are

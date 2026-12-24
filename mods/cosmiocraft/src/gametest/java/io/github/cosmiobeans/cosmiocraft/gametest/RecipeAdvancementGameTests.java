@@ -103,7 +103,7 @@ public final class RecipeAdvancementGameTests {
     public static void recipeAdvancementsAreNotLoaded(GameTestHelper helper) throws ReflectiveOperationException {
         MinecraftServer server = helper.getLevel().getServer();
         Map<ResourceLocation, JsonElement> files = files(server);
-        Set<ResourceLocation> out = RecipeAdvancements.unlockOnly(files, Set.of());
+        Set<ResourceLocation> out = new HashSet<>(RecipeAdvancements.unlockOnly(files, Set.of()));
         Field source = QuarkRecipes.class.getDeclaredField("source");
         source.setAccessible(true);
         Object before = source.get(null);
@@ -118,6 +118,8 @@ public final class RecipeAdvancementGameTests {
             source.set(null, before);
             RecipeAdvancements.leaveOut(Set.of());
         }
+        // A file whose load conditions fail, a recipe for a mod that is not here, is in neither load: Create has 43.
+        out.removeIf(id -> without.get(id) == null && files.get(id).getAsJsonObject().has("neoforge:conditions"));
         helper.assertTrue(without.getAllAdvancements().size() - with.getAllAdvancements().size() == out.size(),
                 "left out of the load: " + (without.getAllAdvancements().size() - with.getAllAdvancements().size())
                         + " of " + out.size());
