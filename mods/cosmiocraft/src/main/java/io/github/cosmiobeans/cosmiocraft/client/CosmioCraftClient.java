@@ -4,6 +4,7 @@ import com.mojang.logging.LogUtils;
 import io.github.cosmiobeans.cosmiocraft.CosmioCraft;
 import io.github.cosmiobeans.cosmiocraft.client.keys.Typing;
 import io.github.cosmiobeans.cosmiocraft.client.keys.VoiceKeys;
+import io.github.cosmiobeans.cosmiocraft.client.look.Look;
 import io.github.cosmiobeans.cosmiocraft.client.menu.Menus;
 import io.github.cosmiobeans.cosmiocraft.client.refusal.RefusalScreens;
 import io.github.cosmiobeans.cosmiocraft.client.session.SessionRecorder;
@@ -51,6 +52,7 @@ public final class CosmioCraftClient {
         Typing.register();
         VoiceKeys.register();
         LoadingTips.register();
+        Look.register();
         Map<String, Path> loadedFiles = PackIdentity.loadedModFiles();
         CrashReportCallables.registerCrashCallable("CosmioCraft", () -> CrashSection.text(FMLPaths.GAMEDIR.get(),
                 FMLPaths.MODSDIR.get(), loadedFiles, CosmioCraft.identity(), Extras::shadersOn, recorder.phaseText()));

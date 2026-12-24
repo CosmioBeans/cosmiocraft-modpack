@@ -2,9 +2,9 @@
 
 # Mods
 
-CosmioCraft is Minecraft **1.21.1** with **NeoForge 21.1.267**: 189 mods (121 on both the server and players' games, 34 for players only, 34 for the server only), and 4 optional extras for players, with 3 more mods that come with them. It also ships 6 shader packs.
+CosmioCraft is Minecraft **1.21.1** with **NeoForge 21.1.267**: 188 mods (121 on both the server and players' games, 33 for players only, 34 for the server only), and 4 optional extras for players, with 3 more mods that come with them. It also ships 6 shader packs.
 
-A player downloads 155 mods, about 881 MB. Every file is pinned by its exact version and SHA-512 in `pack/mods.json`, and is downloaded straight from where its author publishes it (cdn.modrinth.com, github.com, maven.ftb.dev, maven.tamaized.com); nothing is re-hosted.
+A player downloads 154 mods, about 881 MB. Every file is pinned by its exact version and SHA-512 in `pack/mods.json`, and is downloaded straight from where its author publishes it (cdn.modrinth.com, github.com, maven.ftb.dev, maven.tamaized.com); nothing is re-hosted.
 
 ## On the server and in every player's game (121)
 
@@ -134,7 +134,7 @@ Content mods and the libraries they need: the server refuses a player whose game
 | [YetAnotherConfigLib (YACL)](https://modrinth.com/mod/yacl) | 3.8.2+1.21.1-neoforge | 1.1 MB | LGPL-3.0-or-later |
 | [Zeta](https://modrinth.com/mod/zeta) | 1.1-41 | 764 KB | CC-BY-NC-SA-3.0 |
 
-## In players' games only (34)
+## In players' games only (33)
 
 Performance, looks, sound, maps and menus.
 
@@ -156,7 +156,6 @@ Performance, looks, sound, maps and menus.
 | [Iceberg](https://modrinth.com/mod/iceberg) | 1.3.3 | 213 KB | CC-BY-NC-ND-4.0 |
 | [ImmediatelyFast](https://modrinth.com/mod/immediatelyfast) | 1.6.15+1.21.1-neoforge | 369 KB | LGPL-3.0-or-later |
 | [Ixeris](https://modrinth.com/mod/ixeris) | 4.7.1+1.21.1-neoforge | 699 KB | LGPL-3.0-only |
-| [Mindful Darkness](https://modrinth.com/mod/mindful-darkness) | v21.1.0-1.21.1-NeoForge | 99 KB | MPL-2.0 |
 | [More Culling](https://modrinth.com/mod/moreculling) | 1.0.11 | 337 KB | GPL-3.0-only |
 | [Mouse Tweaks](https://modrinth.com/mod/mouse-tweaks) | 1.21-2.26.1-neoforge | 74 KB | BSD-3-Clause |
 | [MRU](https://modrinth.com/mod/mru) | 1.0.41+1.21.1-neoforge | 152 KB | All Rights Reserved |
@@ -250,10 +249,11 @@ They come with Iris: the app puts every one in the game's `shaderpacks` folder w
 | [Photon Shaders](https://modrinth.com/shader/photon-shader) | v1.4 | 3.9 MB | Photon Shaders License |
 | [Solas Shader](https://modrinth.com/shader/solas-shader) | 3.10 | 1.3 MB | All Rights Reserved |
 
-## Left out (3)
+## Left out (4)
 
 Tried or considered, and kept out of the pack:
 
 - **[LambDynamicLights - Dynamic Lights](https://modrinth.com/mod/lambdynamiclights)**: Its NeoForge build needs Forgified Fabric API, and it declares Sodium Dynamic Lights incompatible. The pack has Sodium Dynamic Lights 2.0, a port of it that needs neither.
+- **[Mindful Darkness](https://modrinth.com/mod/mindful-darkness)**: Left out on 2026-12-24: the CosmioCraft mod draws the pack's own dark look (0.2.12), which also reaches the windows and buttons that stayed light with this mod. With this mod in the game, the pack's look stays off.
 - **[Noisium](https://modrinth.com/mod/noisium)**: Left out on 2026-12-23. Nobody maintains it (unlisted on Modrinth, its repository archived), and in a chunk generation series of that day the pack was as fast without it: 27.8 chunks a second either way, with Lithium and Structure Layout Optimizer in place. Fast Noise, its maintained successor, gained 1.8%, too little for another mod in world generation.
 - **[Reese's Sodium Options](https://modrinth.com/mod/reeses-sodium-options)**: Declares itself incompatible with Sodium Options API, which Sodium Dynamic Lights needs; the game refused to start with both (Modrinth's metadata doesn't show the conflict). Sodium Extra covers the extra video settings.

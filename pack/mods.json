@@ -3684,7 +3684,7 @@
       "requires": [],
       "license": "MPL-2.0",
       "page": "https://modrinth.com/mod/puzzles-lib",
-      "notes": "Library required by Pick Up Notifier and Mindful Darkness (players only), and by Open Together (21.1.48 or later), Illager Invasion and Mutant Monsters (both sides).",
+      "notes": "Library required by Pick Up Notifier (players only), and by Open Together (21.1.48 or later), Illager Invasion and Mutant Monsters (both sides).",
       "library": true
     },
     {
@@ -4450,13 +4450,13 @@
       "sha512": "619b5edd1e23fe772ecc467714333a61a37786e25218701ce2512a31e8b41f879ff37e4af1a6ff2109700351f8c540b169aaac56447b983f1cb9d33ae0122f96",
       "size": 98913,
       "side": "client",
-      "status": "included",
+      "status": "rejected",
       "requires": [
         "puzzles-lib"
       ],
       "license": "MPL-2.0",
       "page": "https://modrinth.com/mod/mindful-darkness",
-      "notes": "Dark inventories, containers and mod windows to match the pack's menus, drawn from the light gray ones as they load. Client only. Its own switch on the screens is off, and the pack's dark buttons and sliders are left as they are.",
+      "notes": "Left out on 2026-12-24: the CosmioCraft mod draws the pack's own dark look (0.2.12), which also reaches the windows and buttons that stayed light with this mod. With this mod in the game, the pack's look stays off.",
       "about": "Gives inventories, containers and mod windows a dark look in place of the light gray one.",
       "about_es": "Les da a los inventarios, los contenedores y las ventanas de los mods un aspecto oscuro en lugar del gris claro."
     }

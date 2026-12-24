@@ -212,41 +212,6 @@
       "why": "Nature's Compass's search text starts below the two rows of status effect icons at the top right."
     },
     {
-      "file": "config/mindfuldarkness-client.toml",
-      "section": "",
-      "key": "dark_theme",
-      "value": "true",
-      "why": "Inventories, containers and mod windows are dark, like the pack's menus."
-    },
-    {
-      "file": "config/mindfuldarkness-client.toml",
-      "section": "",
-      "key": "paths",
-      "value": "[\"minecraft:textures/gui/advancements/window.png\", \"textures/gui/\", \"!minecraft:textures/gui/book.png\", \"textures/gui/container/*\", \"textures/gui/sprites/advancements/*\", \"textures/gui/sprites/boss_bar/*\", \"textures/gui/sprites/container/*\", \"textures/gui/sprites/dialog/*\", \"textures/gui/sprites/gamemode_switcher/*\", \"textures/gui/sprites/hud/*\", \"textures/gui/sprites/popup/*\", \"textures/gui/sprites/recipe_book/*\", \"textures/gui/sprites/social_interactions/*\", \"textures/gui/sprites/toast/*\", \"textures/gui/sprites/tooltip/*\", \"textures/gui/sprites/transferable_list/*\", \"textures/gui/sprites/world_list/*\", \"trinkets:textures/gui/slots/*\", \"craftingtweaks:gui.png\", \"dankstorage:textures/container/gui/*\", \"ae2:textures/guis/*\", \"!modmenu:textures/gui/mod_configuration.png\", \"!dynamiccrosshair:textures/gui/crosshairs.png\", \"quark:textures/misc/backpack_gui.png\", \"quark:textures/misc/matrix_enchanting.png\", \"quark:textures/misc/shulker_widget.png\", \"jei:gui_background_v2\", \"jei:single_recipe_background_v2\", \"jei:recipe_preview_background_v2\", \"jei:catalyst_tab_v2\", \"jei:recipe_options_tab_v2\", \"jei:tab_selected\", \"jei:tab_unselected\", \"jei:slot\", \"jei:output_slot\", \"jei:recipe_catalyst_slot_background_v2\", \"jei:ingredient_list_background_v2\", \"jei:bookmark_list_background_v2\", \"jei:scrollbar_background_v2\", \"jei:scrollbar_marker_v2\", \"textures/gui/jei/*\", \"curios:textures/gui/curios/*\", \"polymorph:selector_button\", \"aether:textures/gui/menu/*\", \"!aether:textures/gui/menu/lore_book.png\", \"aether:textures/gui/inventory/*\", \"aether:textures/gui/perks/skins/*\", \"waystones:textures/gui/menu/*\"]",
-      "why": "Mindful Darkness darkens its own list of window pictures, plus the windows it misses: JEI's own, the recipe views that mods give JEI, the Curios panel, Polymorph's button, and the Aether's and Waystones' windows. A picture file is listed by its path, and a mod's interface sprite by the sprite's name (jei:gui_background_v2): its path does not reach it. It leaves the game's buttons and sliders alone: the pack's are already dark."
-    },
-    {
-      "file": "config/mindfuldarkness-client.toml",
-      "section": "",
-      "key": "hide_in_game_switcher",
-      "value": "true",
-      "why": "No Mindful Darkness switch on the screens: the windows stay dark."
-    },
-    {
-      "file": "config/mindfuldarkness-client.toml",
-      "section": "",
-      "key": "dark_mode_toggle_screens",
-      "value": "\"NONE\"",
-      "why": "No Mindful Darkness switch on the screens: the windows stay dark."
-    },
-    {
-      "file": "config/mindfuldarkness-client.toml",
-      "section": "",
-      "key": "font_color_blacklist",
-      "value": "[\"chat_screen.title\", \"sign.edit\", \"hanging_sign.edit\", \"book.edit.title\", \"book.view.title\", \"narrator.screen.title\", \"menu.game\"]",
-      "why": "Mindful Darkness leaves the text colors of the pack's main menu and pause menu as they are: it would lighten the dark label of the green button."
-    },
-    {
       "file": "config/cumulus_menus-client.toml",
       "section": "Menu",
       "key": "\"Active Menu\"",

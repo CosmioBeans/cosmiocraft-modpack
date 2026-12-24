@@ -31,6 +31,8 @@ the server, since a refused player's game has none of its files.
 - the pack's main menu, pause menu and loading screen, drawn by the mod in place of the game's: the Moon base behind a
   band with the pack's name and the buttons, the turning Moon behind the other menus, dark buttons and sliders
   everywhere ([The menus](#the-menus));
+- the dark look of the windows of the game and its mods: the night sky under a rim of grass, painted onto their
+  pictures as the game reads them ([The dark look](#the-dark-look));
 - the pack's icon in place of the game's grass block: on the game's window (the taskbar and the window's corner on
   Windows and Linux, the dock on a Mac), and in the server list for a server without a `server-icon.png` of its own.
   The pictures are in `assets/cosmiocraft/icons`, drawn by `tools/draw-brand.py`;
@@ -171,6 +173,49 @@ until then. The early window before it is NeoForge's.
 
 The pictures are in `assets/cosmiocraft/textures/menu`. The game's buttons, sliders and title panorama (the turning
 Moon behind every other menu) are replaced in `assets/minecraft/textures/gui`, below the player's resource packs.
+
+## The dark look
+
+Every window of the game and its mods is a face of the pack's block: the night sky with a few stars, under a rim of
+grass along its top edge (`client/look`). The look has three parts, all in a player's game only.
+
+- **Pictures.** `FallbackResourceManagerMixin` passes every file the game takes from its resource packs to `Look`,
+  and the pictures the list names are repainted before the game sees them (`NightLook`): the panels' gray becomes the
+  sky, a slot a darker field, the white top edge grass, and a gray arrow or flame a light blue so it still shows. Colors
+  stay, so a mod's wood, brass or red keeps its place; a cream page and the blue-gray panels of Create go dark with
+  the grays. A white drawing on nothing (a progress arrow, a selection frame) stays as it is, and a small dark sign on
+  nothing (the sign on a button) turns light. The same picture comes out the same every time.
+- **Text.** While a screen is drawn, `FontMixin` passes the color of each text to `Look`, and a dark color turns
+  light (`LabelColor`): a gray or black becomes the menus' soft cream, a dark color keeps its hue. Text outside a
+  screen, and text that is light already, is not touched.
+- **Descriptions.** The box around an item's description has the night behind it and a line in the sky's blue around
+  it, unless another mod has colored it.
+
+`LookSettings` holds the pack's list of pictures. An entry names files in a resource pack, `namespace:path` with `*`
+for any run of characters; one without a namespace holds for every mod. Entries are read in order and the last one
+that fits a picture decides. A mark in front says what happens: none, the pictures take the look; `?`, each takes it
+if it holds a window (300 pixels of the panels' gray, or a quarter of it in the panels' and slots' grays); `!`, they
+stay. The list starts with `?textures/gui/*`, so a mod's windows in the usual folder are found without being named,
+and then names what that search can't find (JEI's parts, Create's windows in their own colors, Sophisticated's sheets
+of controls) and what stays: the game's display over the world except the hotbar, titles, books' pages, and the
+mods that draw a dark look themselves (FTB's, Xaero's maps, Timeless and Classics Zero).
+
+The same class names the screens whose text keeps its colors (signs, books, the Aether's Book of Lore, the chat, the
+pack's two menus), each by the key of its title or by the name of its class or of one it extends.
+
+A player's `config/cosmiocraft-look.json` is read once, as the game starts, and written on the first start:
+
+```json
+{
+  "dark": true,
+  "pictures": [],
+  "own_text": []
+}
+```
+
+`"dark": false` turns all three parts off. Entries in `pictures` and `own_text` come after the pack's, so they have
+the last word: `"somemod:textures/screens/*"` adds a mod's windows kept in another folder, `"!somemod:*"` leaves a
+mod alone. With Mindful Darkness in the game the look stays off, since two dark looks would paint over each other.
 
 ## Requirements
 

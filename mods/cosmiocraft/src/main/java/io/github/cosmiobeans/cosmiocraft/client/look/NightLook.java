@@ -1,0 +1,439 @@
+package io.github.cosmiobeans.cosmiocraft.client.look;
+
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * The pack's dark look for a window's picture: the night sky of the pack's icon under a rim of its grass.
+ *
+ * <p>The game and nearly every mod draw their windows in one set of grays: a light panel with a white edge at the top
+ * and left and a dark one at the bottom and right, slots a step darker, a black outline. {@link #apply} gives each of
+ * those grays its place in the icon's sky, darkest for the outline and lightest for the white edge, so a window keeps
+ * its shape. Three things go beyond a plain change of colors:
+ * <ul>
+ * <li>the white edge along a window's top becomes a row of the icon's grass, and a few pixels of it hang into the
+ * panel, as the grass hangs over the block's side;
+ * <li>the panel itself gets the sky's texture: two close blues, and in a picture large enough to be a window a
+ * sparse field of stars, the same for a picture every time;
+ * <li>a drawing in the slots' gray that is no slot (an arrow, a flame's outline) turns light, so it shows on the dark
+ * panel as it showed on the light one, and a small shape filled with white (the arrow that fills as a furnace
+ * works) takes the cream of the pack's menus.
+ * </ul>
+ * A pixel with a clear color of its own (an item, a colored bar) is left as it is, one with a faint tint takes part
+ * of the look, and a light drawing on nothing (a white arrow that fills, a frame that marks a slot) is not touched.
+ *
+ * <p>The class works on plain numbers, one {@code 0xAARRGGBB} per pixel, and needs nothing of the game: its tests
+ * run without one. The colors are those of {@code tools/draw-brand.py}.
+ */
+public final class NightLook {
+    /** A gray's lightness and its color in the look, darkest first: outline, slot edge, shadow, slot, panel, edge. */
+    private static final int[][] RAMP = {
+        {0, 0x04070E}, {55, 0x070C1A}, {85, 0x0A1226}, {139, 0x0C1630}, {198, 0x142347}, {225, 0x1D3465},
+        {255, 0x2A477F},
+    };
+    private static final int[] GRASS = {0x1F7A49, 0x2A9A5C, 0x3FCB7E, 0x2A9A5C, 0x3FCB7E, 0x56D690};
+    private static final int GRASS_DARK = 0x1F7A49;
+    private static final int SKY_LIGHT = 0x182B55;
+    private static final int SKY_DARK = 0x101D3C;
+    private static final int STAR_DIM = 0x4A69A6;
+    private static final int STAR = 0xC9D4F2;
+    private static final int STAR_WARM = 0xD9A85A;
+    private static final int INK = 0x5873AB;
+    private static final int CREAM = 0xE6DFD0;
+
+    /** The panel's gray, and how far a pixel may be from it. */
+    private static final int PANEL = 198;
+    private static final int PANEL_RANGE = 5;
+    /** The grays of a slot's inside. */
+    private static final int SLOT_LOW = 120;
+    private static final int SLOT_HIGH = 160;
+    /** A shape of the slots' gray with a square of this size in it is a slot or a field, not a drawing. */
+    private static final int FIELD = 12;
+    /** A shape of white is filled, not an edge, with a square of this size in it; an edge is one or two pixels. */
+    private static final int FILL = 3;
+    /** A filled white shape larger than this in both directions is a light area of a window, not a drawing. */
+    private static final int FILL_LIMIT = 32;
+    /** A run of white at the top of a window is its edge from this length on; a button's is shorter. */
+    private static final int RIM = 24;
+    /** Stars are drawn in a picture at least this wide and high: smaller ones are tiles, and a star would repeat. */
+    private static final int STARS_FROM = 96;
+    /** The difference between a pixel's largest and smallest part up to which it is a gray, and from which a color. */
+    private static final int GRAY = 14;
+    /**
+     * How strong a color may be, as a percentage of its strongest part, to count as a tinted gray that takes the look
+     * in full, and from where on it is a color that stays. A cream page is a tinted gray; wood and brass are colors.
+     */
+    private static final int TINT = 17;
+    private static final int COLOR = 24;
+    /** The same for a blue-gray that fills {@link #AREA} pixels of a picture: the panels of mods such as Create. */
+    private static final int COOL_TINT = 36;
+    private static final int COOL_COLOR = 50;
+    private static final int AREA = 300;
+    /** A picture with fewer pixels drawn than this is too small to be judged a window by its grays. */
+    private static final int SMALLEST = 64;
+    /** A gray darker than this is the line of a dark sign, in a picture no larger than {@link #SIGN_SIZE}. */
+    private static final int SIGN = 110;
+    private static final int SIGN_SIZE = 24;
+
+    private NightLook() {
+    }
+
+    /** Changes the pixels of a picture, row by row from the top, {@code 0xAARRGGBB} each, to the look. */
+    public static void apply(int[] pixels, int width, int height) {
+        if (width <= 0 || height <= 0 || pixels.length < width * height || isLightDrawing(pixels, width, height)) {
+            return;
+        }
+        if (isDarkDrawing(pixels, width, height)) {
+            // A dark sign made for a light button: it turns light, as dark as it was.
+            for (int i = 0; i < width * height; i++) {
+                int pixel = pixels[i];
+                if (alpha(pixel) != 0 && isGray(pixel) && lightness(pixel) < SIGN) {
+                    pixels[i] = withAlpha(mix(CREAM, INK, lightness(pixel) * 256 / SIGN), pixel);
+                }
+            }
+            return;
+        }
+        int[] source = Arrays.copyOf(pixels, width * height);
+        Set<Integer> cool = coolPanels(source);
+        boolean[] rim = topRim(source, width, height);
+        boolean[] drawing = shapes(source, width, height, false);
+        boolean[] filled = shapes(source, width, height, true);
+        boolean stars = width >= STARS_FROM && height >= STARS_FROM;
+        for (int y = 0; y < height; y++) {
+            for (int x = 0; x < width; x++) {
+                int i = y * width + x;
+                int pixel = source[i];
+                if (alpha(pixel) == 0) {
+                    continue;
+                }
+                int color;
+                if (rim[i]) {
+                    color = GRASS[noise(x, y, 1) * GRASS.length >>> 16];
+                } else if (!isGray(pixel)) {
+                    boolean panel = cool.contains(pixel & 0xFFFFFF);
+                    // A blue-gray is as light as its blue, or a panel of it would come out darker than its slots.
+                    int light = panel ? blue(pixel) : lightness(pixel);
+                    color = mix(pixel, ramp(RAMP, light), share(pixel, panel));
+                } else if (drawing[i]) {
+                    color = INK;
+                } else if (filled[i]) {
+                    color = CREAM;
+                } else if (isPanel(pixel)) {
+                    color = panel(x, y, stars, y > 0 && rim[i - width]);
+                } else {
+                    color = ramp(RAMP, lightness(pixel));
+                }
+                pixels[i] = withAlpha(color, pixel);
+            }
+        }
+    }
+
+    /** One pixel of the panel: the sky's two blues, a star now and then, and grass that hangs from the rim. */
+    private static int panel(int x, int y, boolean stars, boolean underRim) {
+        if (underRim && noise(x, y, 2) < 0.3 * 65536) {
+            return GRASS_DARK;
+        }
+        int n = noise(x, y, 0);
+        if (stars && n < 0.0016 * 65536) {
+            return noise(x, y, 3) < 0.25 * 65536 ? STAR_WARM : STAR;
+        }
+        if (stars && n < 0.007 * 65536) {
+            return STAR_DIM;
+        }
+        if (n < 0.13 * 65536) {
+            return SKY_LIGHT;
+        }
+        return n < 0.22 * 65536 ? SKY_DARK : ramp(RAMP, PANEL);
+    }
+
+    /**
+     * Whether the picture holds a window of the game's kind: {@link #AREA} pixels of the panels' gray, or a quarter
+     * of it in the panels' and the slots' grays. A mod's sheet of signs, and a picture in colors of its own, do not.
+     */
+    public static boolean isWindow(int[] pixels, int width, int height) {
+        int opaque = 0;
+        int panel = 0;
+        int slot = 0;
+        for (int i = 0; i < Math.min(pixels.length, width * height); i++) {
+            int pixel = pixels[i];
+            if (alpha(pixel) <= 200) {
+                continue;
+            }
+            opaque++;
+            if (isPanel(pixel) && isGray(pixel)) {
+                panel++;
+            } else if (isSlotGray(pixel)) {
+                slot++;
+            }
+        }
+        return panel >= AREA || opaque >= SMALLEST && (panel + slot) * 4 >= opaque;
+    }
+
+    /**
+     * Whether the picture is a dark sign on nothing: no larger than a button, a fifth or more of it clear, and four
+     * fifths or more of the rest a dark gray. Such a picture is the sign on a light button.
+     */
+    private static boolean isDarkDrawing(int[] pixels, int width, int height) {
+        if (width > SIGN_SIZE || height > SIGN_SIZE) {
+            return false;
+        }
+        int clear = 0;
+        int dark = 0;
+        for (int i = 0; i < width * height; i++) {
+            int pixel = pixels[i];
+            if (alpha(pixel) < 40) {
+                clear++;
+            } else if (isGray(pixel) && lightness(pixel) < SIGN) {
+                dark++;
+            }
+        }
+        int drawn = width * height - clear;
+        return clear * 5 >= width * height && drawn > 0 && dark * 5 >= drawn * 4;
+    }
+
+    /**
+     * Whether the picture is a light drawing on nothing: a quarter or more of it is clear, and half or more of its
+     * grays are near white. Such a picture is drawn over a window to mark or fill something, and stays as it is.
+     */
+    private static boolean isLightDrawing(int[] pixels, int width, int height) {
+        int clear = 0;
+        int grays = 0;
+        int light = 0;
+        for (int i = 0; i < width * height; i++) {
+            int pixel = pixels[i];
+            if (alpha(pixel) < 40) {
+                clear++;
+            } else if (isGray(pixel)) {
+                grays++;
+                if (lightness(pixel) >= 230) {
+                    light++;
+                }
+            }
+        }
+        return clear * 4 >= width * height && grays > 0 && light * 2 >= grays;
+    }
+
+    /**
+     * The white edge along a window's top: runs of white, {@link #RIM} pixels or longer, in the one or two rows
+     * right under the outline, where the outline has nothing above it.
+     */
+    private static boolean[] topRim(int[] source, int width, int height) {
+        boolean[] rim = new boolean[width * height];
+        for (int y = 0; y < height; y++) {
+            int x = 0;
+            while (x < width) {
+                if (!isRimPixel(source, width, height, x, y)) {
+                    x++;
+                    continue;
+                }
+                int start = x;
+                while (x < width && isRimPixel(source, width, height, x, y)) {
+                    x++;
+                }
+                if (x - start >= RIM) {
+                    Arrays.fill(rim, y * width + start, y * width + x, true);
+                }
+            }
+        }
+        return rim;
+    }
+
+    private static boolean isRimPixel(int[] source, int width, int height, int x, int y) {
+        return isWhite(source, width, height, x, y) && (isEdge(source, width, height, x, y - 1)
+                || isWhite(source, width, height, x, y - 1) && isEdge(source, width, height, x, y - 2));
+    }
+
+    private static boolean isWhite(int[] source, int width, int height, int x, int y) {
+        int pixel = at(source, width, height, x, y);
+        return alpha(pixel) > 200 && Math.min(red(pixel), Math.min(green(pixel), blue(pixel))) >= 245;
+    }
+
+    /** The window's outline with nothing above it, or nothing at all. */
+    private static boolean isEdge(int[] source, int width, int height, int x, int y) {
+        int pixel = at(source, width, height, x, y);
+        if (alpha(pixel) < 40) {
+            return true;
+        }
+        boolean outline = Math.max(red(pixel), Math.max(green(pixel), blue(pixel))) <= 24;
+        return outline && alpha(at(source, width, height, x, y - 1)) < 40;
+    }
+
+    /**
+     * The pixels of the drawings in a picture, of one of two kinds.
+     *
+     * <p>In the slots' gray ({@code white} false): a shape of that gray that neither holds a square of
+     * {@link #FIELD} pixels nor fills nine tenths of the box around it. A slot, a list's ground and a bar's track are
+     * such squares or boxes, and stay dark.
+     *
+     * <p>In white ({@code white} true): a shape of white that holds a square of {@link #FILL} pixels, so it is no
+     * edge, and is no larger than {@link #FILL_LIMIT} in one direction, so it is no light area of a window.
+     */
+    private static boolean[] shapes(int[] source, int width, int height, boolean white) {
+        // The side of the largest square of the shapes' color that ends at each pixel.
+        int[] square = new int[width * height];
+        for (int y = 0; y < height; y++) {
+            for (int x = 0; x < width; x++) {
+                int i = y * width + x;
+                if (white ? isWhite(source, width, height, x, y) : isSlotGray(source[i])) {
+                    square[i] = x > 0 && y > 0
+                            ? 1 + Math.min(square[i - 1], Math.min(square[i - width], square[i - width - 1])) : 1;
+                }
+            }
+        }
+        boolean[] drawing = new boolean[width * height];
+        boolean[] seen = new boolean[width * height];
+        int[] shape = new int[width * height];
+        for (int first = 0; first < square.length; first++) {
+            if (square[first] == 0 || seen[first]) {
+                continue;
+            }
+            int count = 0;
+            int done = 0;
+            shape[count++] = first;
+            seen[first] = true;
+            int largest = 0;
+            int left = width;
+            int right = 0;
+            int top = height;
+            int bottom = 0;
+            while (done < count) {
+                int i = shape[done++];
+                int x = i % width;
+                int y = i / width;
+                largest = Math.max(largest, square[i]);
+                left = Math.min(left, x);
+                right = Math.max(right, x);
+                top = Math.min(top, y);
+                bottom = Math.max(bottom, y);
+                if (x > 0 && square[i - 1] != 0 && !seen[i - 1]) {
+                    seen[i - 1] = true;
+                    shape[count++] = i - 1;
+                }
+                if (x < width - 1 && square[i + 1] != 0 && !seen[i + 1]) {
+                    seen[i + 1] = true;
+                    shape[count++] = i + 1;
+                }
+                if (y > 0 && square[i - width] != 0 && !seen[i - width]) {
+                    seen[i - width] = true;
+                    shape[count++] = i - width;
+                }
+                if (y < height - 1 && square[i + width] != 0 && !seen[i + width]) {
+                    seen[i + width] = true;
+                    shape[count++] = i + width;
+                }
+            }
+            int boxWidth = right - left + 1;
+            int boxHeight = bottom - top + 1;
+            boolean is = white ? largest >= FILL && Math.min(boxWidth, boxHeight) <= FILL_LIMIT
+                    : largest < FIELD && count * 10 < boxWidth * boxHeight * 9;
+            if (is) {
+                for (int k = 0; k < count; k++) {
+                    drawing[shape[k]] = true;
+                }
+            }
+        }
+        return drawing;
+    }
+
+    private static boolean isSlotGray(int pixel) {
+        int light = lightness(pixel);
+        return alpha(pixel) > 200 && isGray(pixel) && light >= SLOT_LOW && light <= SLOT_HIGH;
+    }
+
+    private static boolean isPanel(int pixel) {
+        return alpha(pixel) > 200 && Math.abs(lightness(pixel) - PANEL) <= PANEL_RANGE;
+    }
+
+    private static boolean isGray(int pixel) {
+        return spread(pixel) <= GRAY;
+    }
+
+    /** How much of the look a pixel takes, 0 to 256: all of it for a gray, none for a clear color. */
+    private static int share(int pixel, boolean coolPanel) {
+        int strongest = Math.max(red(pixel), Math.max(green(pixel), blue(pixel)));
+        int strength = spread(pixel) * 100 / Math.max(strongest, 1);
+        int tint = coolPanel ? COOL_TINT : TINT;
+        int color = coolPanel ? COOL_COLOR : COLOR;
+        return strength <= tint ? 256 : strength >= color ? 0 : (color - strength) * 256 / (color - tint);
+    }
+
+    /** The blue-grays of a picture that fill {@link #AREA} pixels or more of it. */
+    private static Set<Integer> coolPanels(int[] source) {
+        Map<Integer, Integer> counts = new HashMap<>();
+        for (int pixel : source) {
+            if (alpha(pixel) > 200 && !isGray(pixel) && blue(pixel) >= green(pixel) && green(pixel) + 8 >= red(pixel)) {
+                counts.merge(pixel & 0xFFFFFF, 1, Integer::sum);
+            }
+        }
+        Set<Integer> panels = new HashSet<>();
+        counts.forEach((color, count) -> {
+            if (count >= AREA) {
+                panels.add(color);
+            }
+        });
+        return panels;
+    }
+
+    private static int spread(int pixel) {
+        int r = red(pixel);
+        int g = green(pixel);
+        int b = blue(pixel);
+        return Math.max(r, Math.max(g, b)) - Math.min(r, Math.min(g, b));
+    }
+
+    private static int lightness(int pixel) {
+        return (red(pixel) + green(pixel) + blue(pixel)) / 3;
+    }
+
+    private static int ramp(int[][] ramp, int lightness) {
+        for (int i = 1; i < ramp.length; i++) {
+            if (lightness <= ramp[i][0]) {
+                int span = ramp[i][0] - ramp[i - 1][0];
+                return mix(ramp[i - 1][1], ramp[i][1], (lightness - ramp[i - 1][0]) * 256 / span);
+            }
+        }
+        return ramp[ramp.length - 1][1];
+    }
+
+    /** A color between two, {@code share} of 256 parts of the second. */
+    private static int mix(int from, int to, int share) {
+        int r = red(from) + (red(to) - red(from)) * share / 256;
+        int g = green(from) + (green(to) - green(from)) * share / 256;
+        int b = blue(from) + (blue(to) - blue(from)) * share / 256;
+        return r << 16 | g << 8 | b;
+    }
+
+    /** A number from 0 to 65535 that is the same for a place every time, and looks random from place to place. */
+    static int noise(int x, int y, int salt) {
+        int n = x * 374761393 + y * 668265263 + salt * 0x7FFFFFFF;
+        n = (n ^ n >>> 13) * 1274126177;
+        return (n ^ n >>> 16) & 0xFFFF;
+    }
+
+    private static int at(int[] source, int width, int height, int x, int y) {
+        return x >= 0 && y >= 0 && x < width && y < height ? source[y * width + x] : 0;
+    }
+
+    private static int withAlpha(int color, int pixel) {
+        return pixel & 0xFF000000 | color & 0xFFFFFF;
+    }
+
+    private static int alpha(int pixel) {
+        return pixel >>> 24;
+    }
+
+    private static int red(int pixel) {
+        return pixel >> 16 & 0xFF;
+    }
+
+    private static int green(int pixel) {
+        return pixel >> 8 & 0xFF;
+    }
+
+    private static int blue(int pixel) {
+        return pixel & 0xFF;
+    }
+}
