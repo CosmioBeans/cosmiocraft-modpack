@@ -156,6 +156,13 @@
       "why": "Open Parties and Claims uses FTB Teams parties in singleplayer and LAN worlds too, as on the server, so the party a claim lets in is the one that shares quest progress."
     },
     {
+      "file": "config/illagerinvasion-server.toml",
+      "section": "invoker",
+      "key": "participate_in_raids",
+      "value": "true",
+      "why": "Illager Invasion's invoker joins village raids. No structure of the mod places it and it stays out of raids by default, so without this it never appears, and its primal essence, which the imbuing table needs, can't be had."
+    },
+    {
       "file": "config/supplementaries-client.toml",
       "section": "tweaks",
       "key": "send_chat_on_death",
@@ -530,6 +537,15 @@
       ],
       "value": "true",
       "why": "Veinminer shows no update notices: the pack pins its version."
+    },
+    {
+      "format": "json",
+      "file": "config/moogs_structures.json",
+      "path": [
+        "disabled_structures"
+      ],
+      "value": "[\"mns:mega_fortress\"]",
+      "why": "Moog's mega fortress is off: in the tests it ran into YUNG's Nether fortresses and other structures each time it appeared."
     },
     {
       "format": "lines",

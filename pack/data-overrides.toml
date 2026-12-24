@@ -1,0 +1,107 @@
+# Data files (recipes, loot tables, world generation, enchantments and the like) that two mods of the server's set
+# ship under one name with different content, the game's own files included ("minecraft" in a list of mods). The
+# game keeps the copy of the mod that loads later and says nothing. tools/check-mods.py fails for mods that aren't
+# listed here for a namespace, so a new or updated mod's replacement is read before a release, and for a group here
+# that no longer replaces anything. A group covers every file of its namespace that only its mods ship.
+# Tags don't count: they merge. NeoForge's data maps and its list of loot modifiers merge too, unless a copy says
+# "replace": true.
+
+[[accepted]]
+namespace = "minecraft"
+mods = ["minecraft", "create-northstar-structures", "cosmiocraft"]
+about = """\
+    The Loyalty enchantment: Northstar Structures lets its Medusa sword take it and counts the return speed from \
+    zero, so a trident with Loyalty I no longer comes back. The CosmioCraft mod's own copy, from 0.2.10, loads \
+    after it and returns every thrown weapon but the Medusa sword as the game itself does."""
+
+[[accepted]]
+namespace = "minecraft"
+mods = ["minecraft", "cultural-delights"]
+about = """\
+    Squids and glow squids drop Cultural Delights' squid item, which a cutting board turns into calamari and, \
+    half the time, three ink sacs; mushroom stew, beetroot soup and both rabbit stews leave the crafting grid for \
+    Farmer's Delight's cooking pot; fermented spider eyes are aged with vinegar."""
+
+[[accepted]]
+namespace = "minecraft"
+mods = ["minecraft", "naturalist"]
+about = """\
+    Cake, leather, pumpkin pie and spectral arrows keep the game's ingredients and get a recipe book group, shared \
+    with Naturalist's own recipes for them."""
+
+[[accepted]]
+namespace = "minecraft"
+mods = ["minecraft", "friends-and-foes-forge"]
+about = "The beehive takes oak planks only: Friends and Foes adds a beehive for every other wood."
+
+[[accepted]]
+namespace = "minecraft"
+mods = ["minecraft", "biomes-o-plenty"]
+about = "Each of the nine wolf variants spawns by a biome tag, which holds Biomes O' Plenty's biomes too."
+
+[[accepted]]
+namespace = "minecraft"
+mods = ["minecraft", "twilight-forest"]
+about = "Flower forest flowers, tall grass and large ferns keep off The Twilight Forest's structures."
+
+[[accepted]]
+namespace = "minecraft"
+mods = ["minecraft", "dungeons-and-taverns"]
+about = """\
+    Dungeons and Taverns' illager manor shares the woodland mansion's places, and taiga villages reach every taiga \
+    biome."""
+
+[[accepted]]
+namespace = "minecraft"
+mods = ["minecraft", "illager-invasion"]
+about = "Thirteen woodland mansion rooms, rebuilt by Illager Invasion."
+
+[[accepted]]
+namespace = "minecraft"
+mods = ["minecraft", "deeperdarker"]
+about = "Seventeen ancient city wall pieces, rebuilt by Deeper and Darker."
+
+[[accepted]]
+namespace = "minecraft"
+mods = ["minecraft", "yungs-better-nether-fortresses"]
+about = "The advancement A Terrible Fortress counts YUNG's fortress."
+
+[[accepted]]
+namespace = "minecraft"
+mods = ["minecraft", "yungs-better-strongholds"]
+about = "The advancement Eye Spy counts YUNG's stronghold."
+
+[[accepted]]
+namespace = "farmersdelight"
+mods = ["farmers-delight", "cultural-delights", "rustic-delight"]
+about = """\
+    Both add-ons rewrite Farmer's Delight recipes for their own ingredients: Cultural Delights bakes the pies in its \
+    own way, makes pie crust with butter and the mutton wrap with a tortilla; Rustic Delight opens five cooking pot \
+    dishes to its tags. Fried rice is in both, and Rustic Delight's copy, with cooking oil, is the one that counts."""
+
+[[accepted]]
+namespace = "create"
+mods = ["create", "createaddition"]
+about = "Crushing ochrum and tuff also gives Crafts & Additions' electrum nuggets."
+
+[[accepted]]
+namespace = "create"
+mods = ["create", "slice-and-dice"]
+about = "The slime ball from dough and lime dye takes any dough of the dough tag."
+
+[[accepted]]
+namespace = "northstar"
+mods = ["northstar-redux", "create-northstar-structures"]
+about = """\
+    Northstar Structures rewrites seven moon biomes and ten placed features of Northstar for its own craters, lava \
+    tubes and canyons. The two are updated together: its copies are made for Northstar 0.6."""
+
+[[accepted]]
+namespace = "aether"
+mods = ["aether", "deep-aether"]
+about = "Deep Aether's copy of the Aether's terrain settings, with its own noise router."
+
+[[accepted]]
+namespace = "c"
+mods = ["structory", "structory-towers"]
+about = "Each lists an item as the icon of each of its own structures; the game keeps one of the two lists."

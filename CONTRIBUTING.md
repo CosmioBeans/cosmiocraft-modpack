@@ -89,6 +89,12 @@ Rules:
     the mod has a setting that turns its recipe or block off, that goes in `pack/settings.json`; otherwise the
     items go in [`pack/recipe-clashes.toml`](pack/recipe-clashes.toml) with a word about them. Polymorph lets
     players choose between the recipes that stay.
+13. **A data file that a mod replaces is read:** the game keeps one copy of a recipe, a loot table, an enchantment
+    or a piece of world generation that two mods ship under one name, the later mod's, and says nothing.
+    `tools/check-mods.py` fails when mods of the server's set do that, the game's own files included, and
+    [`pack/data-overrides.toml`](pack/data-overrides.toml) doesn't list them for that namespace. Read what each
+    copy does first: what it takes away from the game or from the other mod is fixed in the CosmioCraft mod, which
+    can ship the file again, or told to players in a quest or a mod page.
 
 Then run the checks above until they pass, run `tools/make-docs.py`, and test in a real game and on a server
 ([Testing a build](#testing-a-build)) before the change goes into a release.
@@ -118,6 +124,10 @@ in players' games (by the app), `server` ones in the server folder (by the serve
 `"\"ftb_teams\""`) and `why`, shown when it is set. A `key`, and each name in a `section`, is letters, digits, `_`
 and `-`, or a quoted name with spaces, exactly as the mod writes it (`"\"Enables random trivia\""`,
 `"\"Portal Settings\""`).
+
+A setting that changes how the game plays is in both lists with the same value, so that a world a player opens alone
+plays like the server. `tools/check-mods.py` refuses a `server` or `server_other` setting that the client lists lack
+or set differently; the few that mean nothing in a game are named in that script (`SERVER_ONLY`).
 
 Only a value that is missing, still what the pack last set, or new in the pack is changed; any other value someone
 changed is kept. For a setting new in the pack, an owner's value can't be told from the mod's default, so both are

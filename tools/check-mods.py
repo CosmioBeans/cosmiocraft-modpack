@@ -27,13 +27,19 @@ when:
     mod's own template, or with a key the template doesn't have;
   - a setting in pack/settings.json whose value is one of the pack's file names (NAMED_FILES: the shader pack Iris
     starts with) names a file the pack doesn't have;
+  - pack/settings.json sets a value on servers that players' games don't get, or get differently: a world a player
+    opens alone would then play unlike the server (SERVER_ONLY lists the settings that mean nothing in a game);
   - two crafting recipes of the server's set (the game's own included) take the same ingredients and give different
     items, and pack/recipe-clashes.toml doesn't list those items; or that file lists items that no longer clash.
     Polymorph lets players choose between such recipes, so a clash blocks nobody, but a new one is looked at before
     a release. Only exact matches count (a tag and an item of that tag are different ingredients), and the check
-    goes by the jars' files: a recipe a mod's own setting turns off still counts.
+    goes by the jars' files: a recipe a mod's own setting turns off still counts;
+  - two mods of the server's set (the game's own files included) ship a data file under one name with different
+    content, and pack/data-overrides.toml doesn't list them for that namespace; or that file lists mods that no
+    longer do. The game keeps the later mod's copy and says nothing, so a recipe, a loot table or a piece of world
+    generation can change without a line in any log. Tags don't count: they merge.
 """
-import hashlib, importlib.util, io, json, os, re, sys, time, tomllib, urllib.request, zipfile
+import contextlib, hashlib, importlib.util, io, json, os, re, sys, time, tomllib, urllib.request, zipfile
 from urllib.parse import urlparse
 
 TOOLS = os.path.dirname(os.path.abspath(__file__))
@@ -138,6 +144,36 @@ def named_file_problems(mods, settings):
                     and s["value"] not in names:
                 problems.append(f"settings.json: client_other: {file} {key} is {s['value']}, which isn't a {kind} "
                                 f"in the pack ({', '.join(sorted(names)) or 'it has none'})")
+    return problems
+
+
+# Server settings that mean nothing in a player's game: every other one is set there too, for worlds played alone.
+# (file, the key or the path's names joined with "/")
+SERVER_ONLY = [("config/neoforge-server.toml", "advertiseDedicatedServerToLan")]
+
+
+def setting_id(s):
+    """What one settings.json entry sets: its file, its [section] and its key (or its path's names)."""
+    return s["file"], s.get("section", ""), s.get("key") or "/".join(str(name) for name in s.get("path", []))
+
+
+def server_only_problems(settings):
+    """The server's settings that players' games lack or have with another value."""
+    games = {setting_id(s): s["value"] for part in ("client", "client_other") for s in settings.get(part, [])}
+    problems = []
+    for part in ("server", "server_other"):
+        for s in settings.get(part, []):
+            file, section, key = setting_id(s)
+            if (file, key) in SERVER_ONLY:
+                continue
+            where = f"{file} {('[' + section + '] ') if section else ''}{key}"
+            if (file, section, key) not in games:
+                problems.append(f"settings.json: {part} sets {where}, and players' games don't: a world played "
+                                f"alone would differ from the server (add it to the client lists, or to SERVER_ONLY "
+                                f"in this script if it means nothing in a game)")
+            elif games[(file, section, key)] != s["value"]:
+                problems.append(f"settings.json: {where} is {s['value']} on servers and "
+                                f"{games[(file, section, key)]} in players' games")
     return problems
 
 
@@ -475,13 +511,20 @@ def vanilla_jar():
     return module.vanilla_jar()
 
 
-def check_recipes(entries):
-    """The server set's crafting recipes against pack/recipe-clashes.toml."""
-    recipes, mod_ids = {}, set(BUILTIN)
+@contextlib.contextmanager
+def vanilla_files():
+    """The game's own files: the jar inside Minecraft's server jar, open for reading."""
     with zipfile.ZipFile(vanilla_jar()) as outer:
         inner_name = next(n for n in outer.namelist() if n.startswith("META-INF/versions/") and n.endswith(".jar"))
         with zipfile.ZipFile(io.BytesIO(outer.read(inner_name))) as zf:
-            read_recipes(zf, "minecraft", recipes, mod_ids)
+            yield zf
+
+
+def check_recipes(entries):
+    """The server set's crafting recipes against pack/recipe-clashes.toml."""
+    recipes, mod_ids = {}, set(BUILTIN)
+    with vanilla_files() as zf:
+        read_recipes(zf, "minecraft", recipes, mod_ids)
     for m in entries:
         if file_type(m) == "mod":
             with zipfile.ZipFile(jar(m)) as zf:
@@ -493,6 +536,104 @@ def check_recipes(entries):
         print("  PROBLEM:", p)
     print(f"crafting recipes that take the same ingredients: {len(clashes)} clashes among {len(recipes)} recipes, "
           f"{len(problems)} problems")
+    return not problems
+
+
+# Data files the game merges where several mods ship them: NeoForge's data maps and its list of loot modifiers. A
+# copy that says "replace": true replaces the others all the same. (Tags merge too and are left out as a whole.)
+MERGED = re.compile(r"data/[^/]+/data_maps/.+\.json|data/neoforge/loot_modifiers/global_loot_modifiers\.json")
+
+
+def read_data_files(zf, label, files, replacing):
+    """Adds a jar's data files (name -> {label: its checksum}), with the jars nested inside it, and to "replacing"
+    the names in MERGED of which this jar's copy replaces the others."""
+    for info in zf.infolist():
+        name = info.filename
+        if name.startswith("META-INF/jarjar/") and name.endswith(".jar"):
+            with zipfile.ZipFile(io.BytesIO(zf.read(name))) as inner:
+                read_data_files(inner, label, files, replacing)
+        elif name.startswith("data/") and not info.is_dir() and name.count("/") >= 3 and "/tags/" not in name:
+            if MERGED.fullmatch(name):
+                try:
+                    content = json.loads(zf.read(name).decode("utf-8-sig", "replace"))
+                except ValueError:
+                    content = None
+                if isinstance(content, dict) and content.get("replace") is True:
+                    replacing.add(name)
+            files.setdefault(name, {})[label] = info.CRC
+
+
+def replaced_files(files, replacing):
+    """The data files of which the game keeps one mod's copy and drops another's: {(namespace, the mods that ship
+    the file): [names]}, for every file that two or more ship with different content."""
+    found = {}
+    for name, copies in files.items():
+        if len(set(copies.values())) < 2 or (MERGED.fullmatch(name) and name not in replacing):
+            continue
+        found.setdefault((name.split("/")[1], tuple(sorted(copies))), []).append(name)
+    return found
+
+
+def accepted_overrides(path=os.path.join(ROOT, "pack", "data-overrides.toml")):
+    """pack/data-overrides.toml: the replaced files that were looked at. Returns a list of (namespace, the set of
+    mods that may ship one file of it), and what is wrong with the file."""
+    try:
+        with open(path, "rb") as f:
+            groups = tomllib.load(f).get("accepted", [])
+    except (OSError, tomllib.TOMLDecodeError) as e:
+        return [], [f"pack/data-overrides.toml: {e}"]
+    accepted, problems = [], []
+    for group in groups:
+        about, namespace, mods = group.get("about"), group.get("namespace"), group.get("mods")
+        if (not isinstance(about, str) or not about.strip() or not isinstance(namespace, str) or not namespace
+                or not isinstance(mods, list) or len(mods) < 2 or not all(isinstance(m, str) for m in mods)):
+            problems.append(f"pack/data-overrides.toml: a group needs 'about', 'namespace' and two or more 'mods' "
+                            f"({str(namespace)[:40]})")
+        elif (namespace, set(mods)) in accepted:
+            problems.append(f"pack/data-overrides.toml: {' and '.join(sorted(mods))} are listed twice for "
+                            f"{namespace}")
+        else:
+            accepted.append((namespace, set(mods)))
+    return accepted, problems
+
+
+def override_problems(replaced, accepted):
+    problems, used = [], set()
+    for (namespace, mods), names in sorted(replaced.items()):
+        entry = next((n for n, (space, allowed) in enumerate(accepted) if space == namespace and set(mods) <= allowed),
+                     None)
+        if entry is not None:
+            used.add(entry)
+            continue
+        shown = ", ".join(name.split("/", 2)[2] for name in sorted(names)[:3])
+        more = f" and {len(names) - 3} more" if len(names) > 3 else ""
+        problems.append(f"{' and '.join(mods)} ship {len(names)} data file(s) of {namespace} under one name ({shown}"
+                        f"{more}): the game keeps one copy and says nothing. Look at what each copy does, then list "
+                        f"namespace {json.dumps(namespace)} with mods {json.dumps(list(mods))} in "
+                        f"pack/data-overrides.toml with a word about it")
+    for n, (space, allowed) in enumerate(accepted):
+        if n not in used:
+            problems.append(f"pack/data-overrides.toml: {' and '.join(sorted(allowed))} no longer ship a file of "
+                            f"{space} under one name: the entry is out of date")
+    return problems
+
+
+def check_data_files(entries):
+    """The server set's data files against pack/data-overrides.toml."""
+    files, replacing = {}, set()
+    with vanilla_files() as zf:
+        read_data_files(zf, "minecraft", files, replacing)
+    for m in entries:
+        if file_type(m) == "mod":
+            with zipfile.ZipFile(jar(m)) as zf:
+                read_data_files(zf, m["slug"], files, replacing)
+    replaced = replaced_files(files, replacing)
+    accepted, problems = accepted_overrides()
+    problems += override_problems(replaced, accepted)
+    for p in problems:
+        print("  PROBLEM:", p)
+    print(f"data files that mods replace: {sum(len(names) for names in replaced.values())} files in "
+          f"{len(replaced)} groups among {len(files)} files, {len(problems)} problems")
     return not problems
 
 
@@ -598,6 +739,7 @@ def main():
         server = [m for m in mods if m["side"] in ("server", "both") and m["status"] == "included"]
         ok &= check("server set", server, "SERVER", server_java, "the server runs")
         ok &= check_recipes(server)
+        ok &= check_data_files(server)
     if which in ("all", "client"):
         by_slug = {m["slug"]: m for m in mods}
         ok &= check("players' set (every optional extra included)",
@@ -619,7 +761,12 @@ def main():
         for p in named:
             print(f"  PROBLEM: {p}")
         print(f"settings that name pack files: {len(NAMED_FILES)} checked, {len(named)} problems")
-        ok &= not problems and not named
+        alone = server_only_problems(settings)
+        for p in alone:
+            print(f"  PROBLEM: {p}")
+        count = len(settings.get("server", [])) + len(settings.get("server_other", []))
+        print(f"server settings in players' games too: {count} checked, {len(alone)} problems")
+        ok &= not problems and not named and not alone
     print(f"Java versions: read the classes of {len(JAVA_LEVEL)} files in {SCAN_SECONDS[0]:.1f} s")
     sys.exit(0 if ok else 1)
 

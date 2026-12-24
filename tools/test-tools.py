@@ -263,6 +263,29 @@ class FileChecks(unittest.TestCase):
         self.assertEqual(check_mods.named_file_problems(read_json("pack", "mods.json")["mods"],
                                                         read_json("pack", "settings.json")), [])
 
+    def test_server_settings_reach_players_games(self):
+        raids = {"file": "config/illagerinvasion-server.toml", "section": "invoker", "key": "participate_in_raids",
+                 "value": "true", "why": ""}
+        fortress = {"format": "json", "file": "config/moogs_structures.json", "path": ["disabled_structures"],
+                    "value": "[\"mns:mega_fortress\"]", "why": ""}
+        lan = {"file": "config/neoforge-server.toml", "section": "", "key": "advertiseDedicatedServerToLan",
+               "value": "false", "why": ""}
+        both = {"server": [raids, lan], "server_other": [fortress], "client": [raids], "client_other": [fortress]}
+        self.assertEqual(check_mods.server_only_problems(both), [])
+        self.assertEqual(check_mods.server_only_problems({"client": [raids]}), [])
+        missing = check_mods.server_only_problems({"server": [raids, lan], "server_other": [fortress]})
+        self.assertEqual(len(missing), 2)
+        self.assertIn("[invoker] participate_in_raids", missing[0])
+        self.assertIn("config/moogs_structures.json disabled_structures", missing[1])
+        other = check_mods.server_only_problems({"server": [raids], "client": [dict(raids, value="false")]})
+        self.assertIn("is true on servers and false in players' games", other[0])
+        # The same key in another [section] is another setting.
+        moved = check_mods.server_only_problems({"server": [raids], "client": [dict(raids, section="general")]})
+        self.assertEqual(len(moved), 1)
+
+    def test_the_real_server_settings_reach_players_games(self):
+        self.assertEqual(check_mods.server_only_problems(read_json("pack", "settings.json")), [])
+
     def test_comes_with(self):
         by_slug = {m["slug"]: m for m in base_mods()}
         self.assertEqual(check_mods.comes_with(by_slug["colorwheel"], by_slug), ["iris"])
@@ -369,6 +392,64 @@ class RecipeClashes(unittest.TestCase):
             self.assertIn("listed twice", problems[0])
             self.assertIn("isn't a list of two or more items", problems[1])
             self.assertIn("needs 'about' and 'items'", problems[2])
+
+    def test_data_files_that_mods_replace(self):
+        def jar_of(files):
+            data = io.BytesIO()
+            with zipfile.ZipFile(data, "w") as z:
+                for name, text in files.items():
+                    z.writestr(name, text)
+            return zipfile.ZipFile(io.BytesIO(data.getvalue()))
+        nested = io.BytesIO()
+        with zipfile.ZipFile(nested, "w") as z:
+            z.writestr("data/base/recipe/pie.json", '{"with": "butter"}')
+        maps = "data/neoforge/data_maps/item/compostables.json"
+        files, replacing = {}, set()
+        check_mods.read_data_files(jar_of({
+            "data/base/recipe/pie.json": '{"with": "milk"}', "data/base/recipe/same.json": "{}",
+            "data/base/tags/item/pies.json": '{"values": []}', maps: '{"values": {}}',
+            "data/base/loot_table/": "", "data/base/pack.json": "{}"}), "base", files, replacing)
+        check_mods.read_data_files(jar_of({
+            "META-INF/jarjar/inner.jar": nested.getvalue(), "data/base/recipe/same.json": "{}",
+            "data/base/tags/item/pies.json": '{"values": ["a:pie"]}', maps: '{"values": {"a:pie": {}}}',
+            "data/addon/recipe/own.json": "{}"}), "addon", files, replacing)
+        # Only the recipe counts: the same content, a tag and a data map replace nothing.
+        self.assertEqual(check_mods.replaced_files(files, replacing),
+                         {("base", ("addon", "base")): ["data/base/recipe/pie.json"]})
+        check_mods.read_data_files(jar_of({maps: '{"replace": true, "values": {}}'}), "third", files, replacing)
+        self.assertEqual(replacing, {maps})
+        self.assertEqual(check_mods.replaced_files(files, replacing)[("neoforge", ("addon", "base", "third"))], [maps])
+
+    def test_a_replaced_file_is_listed_or_a_problem(self):
+        replaced = {("base", ("addon", "base")): ["data/base/recipe/pie.json", "data/base/recipe/cake.json",
+                                                  "data/base/recipe/tart.json", "data/base/loot_table/pie.json"]}
+        self.assertEqual(check_mods.override_problems(replaced, [("base", {"base", "addon", "other"})]), [])
+        problems = check_mods.override_problems(replaced, [("other", {"base", "addon"}), ("base", {"base", "third"})])
+        self.assertEqual(len(problems), 3, problems)
+        self.assertIn("addon and base ship 4 data file(s) of base under one name (loot_table/pie.json, "
+                      "recipe/cake.json, recipe/pie.json and 1 more)", problems[0])
+        self.assertIn('namespace "base" with mods ["addon", "base"]', problems[0])
+        self.assertIn("addon and base no longer ship a file of other", problems[1])
+        self.assertIn("base and third no longer ship a file of base", problems[2])
+
+    def test_the_list_of_replaced_files(self):
+        accepted, problems = check_mods.accepted_overrides()
+        self.assertEqual(problems, [])
+        self.assertTrue(accepted)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "data-overrides.toml")
+            with open(path, "w", encoding="utf-8") as f:
+                f.write('[[accepted]]\nnamespace = "base"\nmods = ["base", "addon"]\nabout = "Pies"\n'
+                        '[[accepted]]\nnamespace = "base"\nmods = ["addon", "base"]\nabout = "Again"\n'
+                        '[[accepted]]\nnamespace = "base"\nmods = ["alone"]\nabout = "One mod"\n'
+                        '[[accepted]]\nnamespace = "base"\nmods = ["base", "third"]\n')
+            accepted, problems = check_mods.accepted_overrides(path)
+            self.assertEqual(accepted, [("base", {"base", "addon"})])
+            self.assertEqual(len(problems), 3, problems)
+            self.assertIn("listed twice for base", problems[0])
+            self.assertIn("needs 'about', 'namespace' and two or more 'mods'", problems[1])
+            self.assertIn("needs 'about', 'namespace' and two or more 'mods'", problems[2])
+            self.assertIn("data-overrides.toml", check_mods.accepted_overrides(os.path.join(tmp, "none.toml"))[1][0])
 
     def test_recipes_are_read_from_a_jar_and_the_jars_in_it(self):
         inner = io.BytesIO()
