@@ -59,6 +59,8 @@ public final class RestartPlan {
     private volatile long begun;
     /** Whether the planned restart waited for a world backup: then it isn't late, however long the backup took. */
     private volatile boolean held;
+    /** Whether other work on the server refused the planned restart: a plan given up for that is not a missed one. */
+    private volatile boolean refused;
     /** Readings in a row that found the server stopped at the planned time. */
     private int stoppedReadings;
 
@@ -147,7 +149,8 @@ public final class RestartPlan {
             return;
         }
         if (now > c.restartAt() + LATE && !held) {
-            missed(c);
+            if (refused) heldBack(c);
+            else missed(c);
             return;
         }
         if (!server.running()) {
@@ -165,7 +168,9 @@ public final class RestartPlan {
             begun = now;
             held = false;
         } catch (RequestError e) {
-            // Another start or stop, or the updater, is at work: the next tick tries again, until it's too late.
+            // Another start or stop, a world job or the updater is at work: the next tick tries again, until it's too
+            // late.
+            refused = true;
         }
     }
 
@@ -176,8 +181,17 @@ public final class RestartPlan {
         notes.note(null, "restartMissed", "Planned restart missed: the dashboard was not running at the time", d);
     }
 
+    /** The plan is given up: other work on the server refused the restart until it was too late. */
+    private void heldBack(ServerFiles.Control c) {
+        clear(c);
+        Map<String, Object> d = new LinkedHashMap<>();
+        d.put("at", c.restartAt());
+        notes.note(null, "restartHeldBack", "Planned restart not done: other work on the server was in progress", d);
+    }
+
     private void clear(ServerFiles.Control c) {
         held = false;
+        refused = false;
         stoppedReadings = 0;
         try {
             write(x -> x.withRestartAt(null));

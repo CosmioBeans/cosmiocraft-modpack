@@ -573,6 +573,10 @@ public final class Tests {
             console.interrupt();
         }
         yes(Rcon.readOnly("/list"), "list reads");
+        same(Rcon.SAVE_ANSWER_MS, Rcon.answerWait("save-all flush"));
+        same(Rcon.SAVE_ANSWER_MS, Rcon.answerWait("save-all"));
+        same(Rcon.ANSWER_MS, Rcon.answerWait("save-off"));
+        same(Rcon.ANSWER_MS, Rcon.answerWait("list"));
         yes(Rcon.readOnly("data get entity Tomasz_W Pos"), "data get reads");
         yes(Rcon.readOnly("neoforge tps"), "neoforge tps reads");
         yes(!Rcon.readOnly("ban Tomasz_W"), "ban changes something");

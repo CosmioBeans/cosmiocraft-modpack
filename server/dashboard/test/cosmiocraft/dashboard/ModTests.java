@@ -504,6 +504,8 @@ final class ModTests {
         String outcome;
         Long startedAt;
         int restarts;
+        /** Another start or stop, a world job or the updater is at work: a restart is refused. */
+        boolean refuses;
 
         @Override
         public boolean running() {
@@ -521,7 +523,8 @@ final class ModTests {
         }
 
         @Override
-        public void restart(Control.Notices notices) {
+        public void restart(Control.Notices notices) throws RequestError {
+            if (refuses) throw new RequestError("control.busy", "A start, stop or restart is already in progress.");
             restarts++;
             busy = true;
         }
@@ -628,6 +631,28 @@ final class ModTests {
         game.backingUp = false;
         plan.tick(at + 21 * 60_000);
         same(3, game.restarts);
+
+        // Other work refuses the restart until it is too late: the plan is given up, and the Logbook says why. It is
+        // not a restart the dashboard missed.
+        game.busy = false;
+        game.outcome = "done";
+        game.startedAt = at + 22 * 60_000;
+        plan.tick(at + 22 * 60_000);
+        same(null, files.control().restartAt());
+        plan.plan(at, null, null);
+        game.refuses = true;
+        plan.tick(at - 60_000);
+        plan.tick(at);
+        same(at, files.control().restartAt());
+        plan.tick(at + RestartPlan.LATE + 1_000);
+        same(3, game.restarts);
+        same(null, files.control().restartAt());
+        same("restartHeldBack", first(log, LogBook.DASHBOARD).detail().get("what"));
+        // The next plan starts afresh: a late one without a refusal is a missed one.
+        game.refuses = false;
+        files.writeControl(new ServerFiles.Control(now - 600_000, true));
+        plan.tick(now);
+        same("restartMissed", first(log, LogBook.DASHBOARD).detail().get("what"));
     }
 
     // ---- held logins --------------------------------------------------------------------------------------------

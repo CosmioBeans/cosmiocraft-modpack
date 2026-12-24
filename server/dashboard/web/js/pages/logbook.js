@@ -566,6 +566,7 @@ export async function show(main, ctx) {
       case 'restartUnplanned':
       case 'restartSkipped':
       case 'restartMissed':
+      case 'restartHeldBack':
         return text(d.at ? when(d.at) : '');
       default:
         return text(e.player);

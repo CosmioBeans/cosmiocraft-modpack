@@ -41,6 +41,10 @@ public final class Rcon implements AutoCloseable {
     static final int MAX_PACKET = MAX_BODY + 10;
     /** A connection idle longer than this is replaced before a command that changes something. */
     private static final long IDLE_MS = 5_000;
+    /** How long an answer is waited for. */
+    static final int ANSWER_MS = 30_000;
+    /** How long the answer to a save is waited for: the game answers once every chunk is on the disk. */
+    static final int SAVE_ANSWER_MS = 300_000;
     /** How long nothing is sent after a "stop" at most, when nobody says earlier that the game has exited. */
     private static final long STOP_QUIET_MS = 600_000;
     /** Commands that only read: sent again on a new connection when their exchange fails. */
@@ -182,6 +186,14 @@ public final class Rcon implements AutoCloseable {
         }
     }
 
+    /**
+     * How long the answer to a command is waited for, in milliseconds. A full save of a large world on a slow disk
+     * can take longer than other commands' half minute, and a backup that gave up on it would fail for nothing.
+     */
+    static int answerWait(String clean) {
+        return clean.equals("save-all") || clean.startsWith("save-all ") ? SAVE_ANSWER_MS : ANSWER_MS;
+    }
+
     private String runLocked(String command) throws IOException {
         String clean = cleanCommand(command);
         if (clean.isEmpty()) throw new RconException("command.empty", "Empty command.", false);
@@ -195,6 +207,7 @@ public final class Rcon implements AutoCloseable {
                 if (socket == null) connect();
                 sent = true;
                 if (stop) beQuiet(STOP_QUIET_MS);
+                socket.setSoTimeout(answerWait(clean));
                 String answer = strip(exchange(clean));
                 if (stop) close();
                 usedAt = System.currentTimeMillis();
@@ -227,7 +240,7 @@ public final class Rcon implements AutoCloseable {
             s.close();
             throw new RconException("rcon.closed", "RCON refused the connection: the server is stopped or still starting.", true);
         }
-        s.setSoTimeout(30_000);
+        s.setSoTimeout(ANSWER_MS);
         s.setTcpNoDelay(true);
         socket = s;
         in = new DataInputStream(s.getInputStream());

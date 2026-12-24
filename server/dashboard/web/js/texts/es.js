@@ -316,6 +316,7 @@ export default {
       restartUnplanned: (when) => `Se canceló el reinicio planificado (${when})`,
       restartSkipped: (when) => `Se omitió el reinicio planificado (${when}): el servidor no estaba en ejecución`,
       restartMissed: (when) => `No se hizo el reinicio planificado (${when}): el panel no estaba en ejecución`,
+      restartHeldBack: (when) => `No se hizo el reinicio planificado (${when}): había otra tarea en curso en el servidor`,
       updateDownloaded: (version) => `Se descargó CosmioCraft ${version} para el próximo inicio del servidor`,
       updateInstalled: (version) => `Se actualizó el servidor a CosmioCraft ${version}`,
       updateFailed: (version, message) => `La actualización a CosmioCraft ${version} se detuvo: ${message}`,
