@@ -243,12 +243,12 @@ They come with Iris: the app puts every one in the game's `shaderpacks` folder w
 
 | Shader pack | Version | Size | License |
 |---|---|---:|---|
-| [BSL Shaders](https://modrinth.com/shader/bsl-shaders) | 10.1.9 | 1.1 MB | All Rights Reserved |
+| [BSL Shaders](https://modrinth.com/shader/bsl-shaders) | 10.1.10 | 1.1 MB | All Rights Reserved |
 | [Complementary Shaders - Reimagined](https://modrinth.com/shader/complementary-reimagined) | r5.10.1 | 568 KB | Custom |
 | [Complementary Shaders - Unbound](https://modrinth.com/shader/complementary-unbound) | r5.10.1 | 568 KB | Custom |
 | [MakeUp - Ultra Fast](https://modrinth.com/shader/makeup-ultra-fast-shaders) | 9.6b | 407 KB | LGPL-3.0-or-later |
 | [Photon Shaders](https://modrinth.com/shader/photon-shader) | v1.4 | 3.9 MB | Photon Shaders License |
-| [Solas Shader](https://modrinth.com/shader/solas-shader) | 3.9 | 1.2 MB | All Rights Reserved |
+| [Solas Shader](https://modrinth.com/shader/solas-shader) | 3.10 | 1.3 MB | All Rights Reserved |
 
 ## Left out (3)
 
