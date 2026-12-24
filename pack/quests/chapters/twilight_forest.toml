@@ -8,7 +8,7 @@ key = "portal"
 title = "A pool of flowers"
 needs = "stone_age:diamonds"
 text = [
-  "A pool of water in the overworld, two blocks by two and one deep, in grass or dirt, with flowers, ferns or other plants all around its edge.",
+  "A pool of water in the Overworld, two blocks by two and one deep, in grass or dirt, with flowers, ferns or other plants all around its edge.",
   "A diamond thrown into the water opens the portal. Lightning strikes the pool as it does, and hurts anyone within three blocks.",
 ]
 advancement = "twilightforest:root"

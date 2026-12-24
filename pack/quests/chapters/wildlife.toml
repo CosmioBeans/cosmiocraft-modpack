@@ -280,7 +280,7 @@ needs = "welcome:welcome"
 optional = true
 text = [
   "A potion of Chemical X. Thrown at a snow golem it makes a mutant snow golem, and at a pig fed a fermented spider eye it makes a spider pig.",
-  "The mutant it makes clears the breakable blocks in the space it grows into, also with the game rule mobGriefing off: best thrown far from buildings.",
+  "The mutant it makes clears the breakable blocks in the space it grows into, even with the game rule mobGriefing off: best thrown far from buildings.",
 ]
 advancement = "mutantmonsters:gunpowder_spice"
 give = "minecraft:fermented_spider_eye*2"

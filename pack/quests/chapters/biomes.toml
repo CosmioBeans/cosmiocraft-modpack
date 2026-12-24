@@ -139,7 +139,7 @@ key = "adventuring_time"
 title = "Adventuring time"
 needs = ["cherry_grove", "mushroom_fields", "ice_spikes", "badlands", "lush_caves"]
 optional = true
-text = "A visit to every vanilla overworld biome."
+text = "A visit to every vanilla Overworld biome."
 advancement = "minecraft:adventure/adventuring_time"
 xp_levels = 20
 

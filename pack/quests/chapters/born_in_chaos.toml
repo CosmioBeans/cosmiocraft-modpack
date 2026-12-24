@@ -9,7 +9,7 @@ title = "Born in Chaos"
 needs = "gear_combat:swing"
 shape = "gear"
 text = [
-  "Born in Chaos adds monsters to the overworld's nights: zombies in barrels, decrepit skeletons, dread hounds, bonescallers and more.",
+  "Born in Chaos adds monsters to the Overworld's nights: zombies in barrels, decrepit skeletons, dread hounds, bonescallers and more.",
   "A few of them are bosses that turn up rarely. This chapter goes through them, and through the dark metal gear made from what they drop.",
 ]
 advancement = "born_in_chaos_v1:bornin_chaos"

@@ -573,7 +573,7 @@ loot_title = "Bolsa del tesoro"
 
 [quest.gear_combat.hulk_hammer]
 title = "Golpe mutante"
-text = "El zombi mutante suelta el martillo mutante. Su golpe rompe bloques, también con la regla mobGriefing desactivada, porque lo blande un jugador."
+text = "El zombi mutante suelta el martillo mutante. Su golpe rompe bloques, incluso con la regla mobGriefing desactivada, porque lo blande un jugador."
 
 [quest.gear_combat.mutant_armor]
 title = "Sin huesos de más"
@@ -1938,7 +1938,7 @@ text = "Un conejo de mar, atrapado en un cubo de agua. Su baba se puede embotell
 title = "Pólvora y especias"
 text = [
   "Una poción de Chemical X. Lanzada a un muñeco de nieve lo vuelve un muñeco de nieve mutante, y lanzada a un cerdo que comió un ojo de araña fermentado lo vuelve un cerdo-araña.",
-  "El mutante que nace despeja los bloques rompibles del espacio en el que crece, también con la regla mobGriefing desactivada: conviene lanzarla lejos de las construcciones.",
+  "El mutante que nace despeja los bloques rompibles del espacio en el que crece, incluso con la regla mobGriefing desactivada: conviene lanzarla lejos de las construcciones.",
 ]
 
 [quest.wildlife.creeper_minion]

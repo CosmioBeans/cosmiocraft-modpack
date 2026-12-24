@@ -15,7 +15,7 @@ give = ["minecraft:white_wool*16", "minecraft:torch*16"]
 key = "ancient_city"
 title = "Ancient city"
 needs = "deep_dark"
-text = "Ancient cities hold the best loot in the overworld, and a warden for anyone loud."
+text = "Ancient cities hold the best loot in the Overworld, and a warden for anyone loud."
 advancement = "deeperdarker:main/find_ancient_city"
 give = ["minecraft:arrow*16", "minecraft:golden_apple*2"]
 

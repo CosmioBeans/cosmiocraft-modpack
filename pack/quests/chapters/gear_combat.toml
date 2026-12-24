@@ -150,7 +150,7 @@ key = "hulk_hammer"
 title = "Hulk smash"
 needs = "totem"
 optional = true
-text = "The mutant zombie drops the Hulk Hammer. Its slam breaks blocks, also with the game rule mobGriefing off, since a player swings it."
+text = "The mutant zombie drops the Hulk Hammer. Its slam breaks blocks, even with the game rule mobGriefing off, since a player swings it."
 item = "mutantmonsters:hulk_hammer"
 give = "minecraft:golden_apple"
 

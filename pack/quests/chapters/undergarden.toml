@@ -17,7 +17,7 @@ title = "The forgotten land"
 needs = "catalyst"
 shape = "gear"
 text = [
-  "Below the overworld lies a land with no sun: forests of smogstem and wigglewood, mushroom bogs and frozen fields.",
+  "Below the Overworld lies a land with no sun: forests of smogstem and wigglewood, mushroom bogs and frozen fields.",
   "The Rotspawn hunt in the dark. Torches go a long way here.",
 ]
 advancement = "undergarden:undergarden/enter_undergarden"
