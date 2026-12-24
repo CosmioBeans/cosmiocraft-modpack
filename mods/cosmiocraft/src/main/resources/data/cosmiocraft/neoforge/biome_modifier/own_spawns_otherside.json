@@ -1,0 +1,10 @@
+{
+  "type": "cosmiocraft:own_spawns",
+  "biomes_of": [
+    "deeperdarker"
+  ],
+  "mobs_of": [
+    "deeperdarker",
+    "minecraft"
+  ]
+}

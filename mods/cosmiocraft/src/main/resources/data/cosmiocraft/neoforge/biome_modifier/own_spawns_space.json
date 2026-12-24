@@ -1,0 +1,9 @@
+{
+  "type": "cosmiocraft:own_spawns",
+  "biomes_of": [
+    "northstar"
+  ],
+  "mobs_of": [
+    "northstar"
+  ]
+}

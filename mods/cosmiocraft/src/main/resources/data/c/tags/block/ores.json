@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "born_in_chaos_v1:infected_diamond_ore",
+      "required": false
+    },
+    {
+      "id": "born_in_chaos_v1:infected_deepslate_diamond_ore",
+      "required": false
+    },
+    {
+      "id": "born_in_chaos_v1:dark_metal_deposit",
+      "required": false
+    }
+  ]
+}

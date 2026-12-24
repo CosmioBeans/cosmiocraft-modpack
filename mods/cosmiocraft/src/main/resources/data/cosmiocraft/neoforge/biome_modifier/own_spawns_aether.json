@@ -1,0 +1,11 @@
+{
+  "type": "cosmiocraft:own_spawns",
+  "biomes_of": [
+    "aether",
+    "deep_aether"
+  ],
+  "mobs_of": [
+    "aether",
+    "deep_aether"
+  ]
+}

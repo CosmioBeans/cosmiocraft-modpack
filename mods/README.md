@@ -59,6 +59,15 @@ the server, since a refused player's game has none of its files.
   that copy counts the return speed from zero for its Medusa sword, which left a trident with Loyalty I lying where
   it landed. Every thrown weapon returns as in the game itself, and the entity types in the tag
   `cosmiocraft:loyalty_from_zero` keep the other count;
+- what Carry On may not lift (`data/carryon/tags/block/block_blacklist.json`): Lootr's loot containers, Quark's
+  chests in their Lootr form and its monster box, trial spawners and vaults, the Aether's treasure chest, and
+  Cataclysm's altars and boss respawner. A plain monster spawner stays liftable;
+- Born in Chaos's three ores in the block tag `c:ores` (`data/c/tags/block/ores.json`), the tag VeinMiner's group of
+  ores is, so the Veinmine enchantment works on every ore of the pack;
+- a dimension's own mobs only (`OwnSpawns`, the biome modifier `cosmiocraft:own_spawns`): in the biomes of the mods
+  a file names, a spawn stays only if its mob is from one of the mods the file lists. It runs after every other
+  change to the spawns, so it also takes out what a mod adds in code or to every biome there is. One file for each
+  of the six dimensions that mods add, in `data/cosmiocraft/neoforge/biome_modifier`;
 - joins that don't hold the server: advancements that only unlock recipes are not loaded while Quark unlocks every
   recipe at login, and their entries are taken out of a player's file before the game reads it
   (`RecipeAdvancements`). With the pack's mods a player's file held more than 8,000 of them, and the game reads that

@@ -9,6 +9,19 @@
   only the Medusa sword keeps Northstar Structures' count (the entity types in the tag
   `cosmiocraft:loyalty_from_zero`). Loyalty goes on tridents and on what Northstar Structures lists for it (the item
   tag `cosmiocraft:enchantable/loyalty`), and costs in the anvil what it costs in the game.
+- Carry On no longer lifts the blocks that hold a place's loot or its fight: Lootr's chests, barrels, shulker boxes
+  and brushable blocks, Quark's chests in their Lootr form, trial spawners and vaults, Quark's monster box, the
+  Aether's treasure chest, and Cataclysm's four altars and its boss respawner (the block tag
+  `carryon:block_blacklist`). A plain monster spawner can still be carried.
+- The Veinmine enchantment works on Born in Chaos's three ores: both infected diamond ores and the dark metal
+  deposit join the block tag `c:ores`, which VeinMiner's group of ores is. Every other ore of the pack, in every
+  dimension, is in that tag already (131 blocks).
+- A dimension keeps to its own mobs. In the biomes of the Aether, the Twilight Forest, the Undergarden, the
+  Bumblezone, the Otherside and Northstar's moons and planets, only mobs of that dimension's own mods spawn, and
+  the game's own where the dimension lists them itself (a new kind of biome modifier, `cosmiocraft:own_spawns`).
+  Born in Chaos adds 45 of its mobs to every biome there is and limits about half of them to the Overworld in its
+  code, and Creeper Overhaul added three of its creepers to the caves of the Moon and Mars. Mobs from spawners and
+  structures, and mobs that walk through a portal, are not affected.
 
 ## 0.2.9
 

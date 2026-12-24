@@ -1,0 +1,10 @@
+{
+  "type": "cosmiocraft:own_spawns",
+  "biomes_of": [
+    "the_bumblezone"
+  ],
+  "mobs_of": [
+    "the_bumblezone",
+    "minecraft"
+  ]
+}

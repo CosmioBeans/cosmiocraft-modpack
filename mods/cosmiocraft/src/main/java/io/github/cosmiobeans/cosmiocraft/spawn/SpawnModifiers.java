@@ -16,6 +16,9 @@ public final class SpawnModifiers {
     public static final DeferredHolder<MapCodec<? extends BiomeModifier>, MapCodec<ScaleSpawns>> SCALE_SPAWNS =
             MODIFIERS.register("scale_spawns", () -> ScaleSpawns.CODEC);
 
+    public static final DeferredHolder<MapCodec<? extends BiomeModifier>, MapCodec<OwnSpawns>> OWN_SPAWNS =
+            MODIFIERS.register("own_spawns", () -> OwnSpawns.CODEC);
+
     private SpawnModifiers() {
     }
 

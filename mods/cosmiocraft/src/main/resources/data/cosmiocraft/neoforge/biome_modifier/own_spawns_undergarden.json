@@ -1,0 +1,9 @@
+{
+  "type": "cosmiocraft:own_spawns",
+  "biomes_of": [
+    "undergarden"
+  ],
+  "mobs_of": [
+    "undergarden"
+  ]
+}

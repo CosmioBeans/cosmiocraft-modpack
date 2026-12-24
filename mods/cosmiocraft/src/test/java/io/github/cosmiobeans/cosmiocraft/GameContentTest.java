@@ -380,13 +380,23 @@ class GameContentTest {
         }
     }
 
-    /** Every biome modifier of the mod names its mobs by one of the mod's own entity tags, which exists. */
+    /**
+     * Every biome modifier of the mod is one of its two kinds. One that scales spawns names its mobs by one of the
+     * mod's own entity tags, which exists; one that leaves a dimension its own mobs lets that dimension's mods spawn.
+     */
     @Test
     void biomeModifiersNameOwnEntityTags() throws IOException {
         List<Path> modifiers = jsonFiles("neoforge/biome_modifier");
         assertFalse(modifiers.isEmpty(), "no biome modifiers found");
         for (Path file : modifiers) {
             JsonObject json = read(file);
+            if (json.get("type").getAsString().equals("cosmiocraft:own_spawns")) {
+                List<String> biomesOf = strings(json.getAsJsonArray("biomes_of"));
+                List<String> mobsOf = strings(json.getAsJsonArray("mobs_of"));
+                assertFalse(biomesOf.isEmpty(), file.getFileName() + " names no dimension");
+                assertTrue(mobsOf.containsAll(biomesOf), file.getFileName() + " shuts a dimension's own mobs out");
+                continue;
+            }
             assertEquals("cosmiocraft:scale_spawns", json.get("type").getAsString(), file.getFileName() + " type");
             String entities = json.get("entities").getAsString();
             assertTrue(entities.startsWith("#cosmiocraft:"), file.getFileName() + " names " + entities);
@@ -395,6 +405,33 @@ class GameContentTest {
             float factor = json.get("factor").getAsFloat();
             assertTrue(factor > 0 && factor <= 16, file.getFileName() + " factor " + factor);
         }
+    }
+
+    /** Every mod that a dimension's spawns are left to has mobs in the pack's jars: a renamed mod would empty it. */
+    @Test
+    void ownSpawnsNameModsOfThePack() throws IOException {
+        Optional<Path> downloads = packDownloads();
+        assumeTrue(downloads.isPresent(), "The modpack's downloads folder is not here; the mods are not checked");
+        Set<String> withMobs = new TreeSet<>();
+        for (String id : indexJars(downloads.get()).getOrDefault(Kind.ENTITY, Set.of())) {
+            withMobs.add(id.substring(0, id.indexOf(':')));
+        }
+        for (Path file : jsonFiles("neoforge/biome_modifier")) {
+            JsonObject json = read(file);
+            if (!json.get("type").getAsString().equals("cosmiocraft:own_spawns")) {
+                continue;
+            }
+            for (String mod : strings(json.getAsJsonArray("mobs_of"))) {
+                assertTrue(mod.equals("minecraft") || withMobs.contains(mod),
+                        file.getFileName() + " names " + mod + ", which has no mobs in the pinned jars");
+            }
+        }
+    }
+
+    private static List<String> strings(JsonArray array) {
+        List<String> out = new ArrayList<>();
+        array.forEach(element -> out.add(element.getAsString()));
+        return out;
     }
 
     @Test

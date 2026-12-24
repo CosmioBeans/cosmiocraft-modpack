@@ -1,0 +1,10 @@
+{
+  "type": "cosmiocraft:own_spawns",
+  "biomes_of": [
+    "twilightforest"
+  ],
+  "mobs_of": [
+    "twilightforest",
+    "minecraft"
+  ]
+}
