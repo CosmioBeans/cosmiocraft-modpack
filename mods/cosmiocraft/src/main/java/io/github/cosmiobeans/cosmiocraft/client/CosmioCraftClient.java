@@ -24,7 +24,10 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.CrashReportCallables;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.loading.FMLPaths;
+import net.neoforged.neoforge.client.gui.ConfigurationScreen;
+import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import org.slf4j.Logger;
 
 /**
@@ -57,7 +60,10 @@ public final class CosmioCraftClient {
         LoadingTips.register();
         Look.register();
         ClientLinks.register(modBus);
-        PackMusic.register(modBus, container);
+        // The mod's settings for the player, with NeoForge's screen for them behind Config in the mod list.
+        container.registerConfig(ModConfig.Type.CLIENT, ClientSettings.SPEC);
+        container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
+        PackMusic.register(modBus);
         Map<String, Path> loadedFiles = PackIdentity.loadedModFiles();
         CrashReportCallables.registerCrashCallable("CosmioCraft", () -> CrashSection.text(FMLPaths.GAMEDIR.get(),
                 FMLPaths.MODSDIR.get(), loadedFiles, CosmioCraft.identity(), Extras::shadersOn, recorder.phaseText()));

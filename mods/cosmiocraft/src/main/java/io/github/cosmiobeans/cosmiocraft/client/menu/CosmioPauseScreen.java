@@ -1,6 +1,7 @@
 package io.github.cosmiobeans.cosmiocraft.client.menu;
 
 import com.mojang.realmsclient.RealmsMainScreen;
+import io.github.cosmiobeans.cosmiocraft.client.ClientSettings;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
@@ -23,9 +24,10 @@ import net.neoforged.neoforge.client.gui.ModListScreen;
 /**
  * The pack's pause menu: the world blurred behind a band across the bottom with the block, the green Back to Game button
  * and the others in a row (Advancements, Statistics, Options, Mods, Open to LAN in a world of one's own, and Save and
- * Quit to Title or Disconnect). It is the game's pause screen with its own parts, so whatever looks for the pause screen
- * still finds it; the feedback, bug report, server links and player reporting buttons are left out. The pause without a
- * menu (F3 and Esc) stays the game's own.
+ * Quit to Title or Disconnect), and above the band the facts of {@link PauseFacts}: the place and the world's time on
+ * the left, the local time and the session on the right. It is the game's pause screen with its own parts, so whatever
+ * looks for the pause screen still finds it; the feedback, bug report, server links and player reporting buttons are
+ * left out. The pause without a menu (F3 and Esc) stays the game's own.
  */
 public final class CosmioPauseScreen extends PauseScreen implements MenuScreen {
     private static final int PADDING = 8;
@@ -134,7 +136,11 @@ public final class CosmioPauseScreen extends PauseScreen implements MenuScreen {
         space.begin(graphics);
         int height = space.height();
         MenuLook.band(graphics, space.width(), height);
-        MenuLook.music(graphics, font, height, 0);
+        if (ClientSettings.SPEC.isLoaded() && ClientSettings.PAUSE_FACTS.get()) {
+            PauseFacts.draw(graphics, font, minecraft, space.width(), height);
+        } else {
+            MenuLook.music(graphics, font, height, 0);
+        }
         MenuLook.picture(graphics, MenuLook.CUBE, cubeX, height - MenuLook.ROW_TOP, CUBE, CUBE, MenuLook.CUBE_PIXELS,
                 MenuLook.CUBE_PIXELS);
         int x = space.toUnits(mouseX);

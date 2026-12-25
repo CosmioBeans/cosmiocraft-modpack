@@ -1895,6 +1895,71 @@ class Titles(unittest.TestCase):
             wrong = {key: titles.title_case(text) for key, text in names.items() if titles.problems(text)}
             self.assertEqual(wrong, {}, f"{'/'.join(path)}: names not in Title Case (tools/titles.py)")
 
+    # Every text of a screen that is not a sentence is a label, in Title Case: a button, a link, a column, an option,
+    # a status. The exceptions are pieces of sentences that start with a capital, and the dashboard's records: the
+    # logbook's lines (what needs attention and what happened) and the problems it reports are statements, written
+    # without a full stop.
+    APP_PIECES = {"Saved to the Desktop as", "Saved to the Downloads folder as"}        # a file's name follows
+    LOGBOOK_LABELS = {"logbook." + key for key in (
+        "title", "backingUp", "restartBegun", "needs", "online", "events", "chat", "earlier", "addToWhitelist", "unban",
+        "approve", "dismiss", "turnOff", "backUpNow", "updateOpen", "facts")}
+    MOD_MESSAGES = {"cosmiocraft_server.link.unsent"}
+
+    def label_problems(self, texts, record=lambda path, text: False):
+        """{place: the text in Title Case} for each label of [(line, path, text)] that is not in it."""
+        return {f"{line} {path}": titles.title_case(text) for line, path, text in texts
+                if titles.is_label(text) and titles.problems(text) and not record(path, text)}
+
+    def test_labels_of_the_app_the_dashboard_and_the_mods(self):
+        with open(os.path.join(ROOT, "app", "src", "renderer", "texts", "en.ts"), encoding="utf-8") as f:
+            source = f.read()
+        texts = titles.script_texts(source[source.index("export const en = {"):source.index("export type Texts")])
+        self.assertGreater(len(texts), 800)
+        self.assertEqual(self.label_problems(texts, lambda path, text: text in self.APP_PIECES
+                                             or path.startswith("performance.found.slowParts")), {},
+                         "app/src/renderer/texts/en.ts: labels not in Title Case (tools/titles.py)")
+        with open(os.path.join(ROOT, "server", "dashboard", "web", "js", "texts", "en.js"), encoding="utf-8") as f:
+            texts = titles.script_texts(f.read())
+        self.assertGreater(len(texts), 800)
+        self.assertEqual(self.label_problems(
+            texts, lambda path, text: path.startswith("logbook") and path not in self.LOGBOOK_LABELS
+            or path.startswith(("problems", "players.addressView.profiles"))), {},
+            "server/dashboard/web/js/texts/en.js: labels not in Title Case (tools/titles.py)")
+        for mod in ("cosmiocraft", "cosmiocraft_server"):
+            path = ("mods", mod, "src", "main", "resources", "assets", mod, "lang", "en_us.json")
+            texts = [(0, key, re.sub(r"%(\d\$)?[sd]", "0", text).strip("[]")) for key, text in read_json(*path).items()]
+            self.assertEqual(self.label_problems(texts, lambda key, text: key in self.MOD_MESSAGES), {},
+                             f"{'/'.join(path)}: labels not in Title Case (tools/titles.py)")
+        labels = [(0, key["name"], key["label"]) for key in read_json("pack", "keybinds.json")["keys"]]
+        self.assertEqual(self.label_problems(labels), {},
+                         "pack/keybinds.json: key labels not in Title Case (tools/titles.py)")
+        with open(os.path.join(ROOT, "pack", "crash-rules.toml"), encoding="utf-8") as f:
+            crash_titles = [(n, "title", line.split('"')[1]) for n, line in enumerate(f, 1) if line.startswith('en = "')]
+        self.assertGreater(len(crash_titles), 10)
+        self.assertEqual(self.label_problems(crash_titles), {},
+                         "pack/crash-rules.toml: a failure's English title not in Title Case (tools/titles.py)")
+
+    def test_a_label_a_sentence_and_a_piece_of_one(self):
+        for label in ("Check Again", "Online, No Players", "Voice Chat: Checking", "12 Quests", "Backing Up…"):
+            self.assertTrue(titles.is_label(label) or label[0].isdigit(), label)
+        for other in ("The settings could not be read.", "Close the game?", "and 3 more", "3 more", "Saved as ",
+                      "These files differ:", "Found. Game Folder: C:", " shows the server status"):
+            self.assertFalse(titles.is_label(other), other)
+        # A unit after a figure stays as written, wherever it stands.
+        self.assertEqual(titles.title_case("4, 12 s in total"), "4, 12 s in Total")
+        self.assertEqual(titles.title_case("under 1 min"), "Under 1 min")
+        self.assertEqual(titles.problems("3 h 20 min"), [])
+        self.assertEqual(titles.problems("Slowest Frame 31 ms"), [])
+        self.assertEqual(titles.problems("The last s"), ["last", "s"])
+
+    def test_the_texts_of_a_script(self):
+        source = ("// 'a comment'\nexport default {\n  nav: {\n    home: 'Home',\n    'not-found': \"It's gone.\",\n"
+                  "    /* 'another' */\n    online: (n) =>\n      n === 0 ? 'Online, no players' : `Online, ${plural(n, 'one', `${n} "
+                  "many`)} here`,\n    facts: { state: 'State', since: 'Up since' },\n  },\n};\n")
+        self.assertEqual(titles.script_texts(source), [
+            (4, "nav.home", "Home"), (5, "nav.not-found", "It's gone."), (8, "nav.online", "Online, no players"),
+            (8, "nav.online", "Online, 0 here"), (9, "nav.facts", "State"), (9, "nav.facts", "Up since")])
+
     def test_headings_and_table_headers_of_a_guide(self):
         text = ("# Server guide\n\n## Setting It Up\n\n| Setting | What it does |\n|---|---|\n| `a` | what it does |\n\n"
                 "```\n# a comment in a code block\n```\n\n### [Signed releases](#x) and `state.json`\n\n"

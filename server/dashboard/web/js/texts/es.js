@@ -971,7 +971,7 @@ export default {
     ownFile: (file) => `Certificado propio de ${file}`,
     ownPending: (file) => `${file} está listo y reemplaza este certificado en el próximo inicio del panel.`,
     ownRenewal: 'Fuera del panel; el panel lee el archivo al iniciarse.',
-    renews: (when) => `Automática (próxima: ${when}); antes si el equipo tiene una dirección nueva`,
+    renews: (when) => `Automática (próxima: ${when}); antes si el equipo tiene una dirección nueva.`,
     renewFailed: (problem) => `Falló la emisión de un certificado nuevo: ${problem}`,
     download: 'Descargar certificado',
     device:

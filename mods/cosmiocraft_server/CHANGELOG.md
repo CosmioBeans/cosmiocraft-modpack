@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.7
+
+- English labels are in Title Case: the restart and stop notices ("Restart in 5 Minutes", "Server Stop Canceled")
+  and the lines of the status answer ("Players Online: 3 of 20", "Mean Tick Time: 12 ms", "Maintenance Flag On").
+
 ## 0.3.6
 
 - A new world lets one player in bed skip the night: `newWorld.gameRules` has `playersSleepingPercentage=1` beside

@@ -68,7 +68,7 @@ What has gone wrong, and what catches it now:
 | A key that a mod adds or moves in an update, and two actions on one key | `tools/check-keys.py`, with the log of a test game |
 | A mod whose author has given it up | `tools/check-upkeep.py`, before a release |
 | A guide that names a file, a heading, a command or an option that is gone | `tools/check-docs.py` |
-| A name or a heading that is not in Title Case | `tools/build-quests.py --check` (the quest book), `tools/check-docs.py` (the guides), `tools/test-tools.py` (the app's and the dashboard's pages, views, headings and columns); [`tools/titles.py`](tools/titles.py) has the rule |
+| A name, a heading or a label that is not in Title Case | `tools/build-quests.py --check` (the quest book), `tools/check-docs.py` (the guides), `tools/test-tools.py` (every label of the app, the dashboard and the mods, and the key labels); [`tools/titles.py`](tools/titles.py) has the rule |
 | A generated file edited by hand or left behind | `tools/make-docs.py --check`, `tools/build-sources.py --check`, `tools/build-music.py --check` |
 | A track without a license that lets the pack ship it, or a disc without its song | `tools/build-music.py --check`; the mod's GameTest `everyMusicDiscHasItsSong` |
 | A release file that the app, the updater and the tools read differently | the samples in `tools/release-samples/`, read by all three |
@@ -436,11 +436,20 @@ Polish, Brazilian Portuguese, Turkish, Russian, Japanese, Korean and Simplified 
 text another language lacks shows in English (`all.ts` in the app, `web/js/i18n.js` in the dashboard). The app and
 the crash rules also require Spanish. The checks in [Setting Up](#setting-up) list what each language lacks.
 
-English names are in Title Case, as the game writes its own ("We Need to Go Deeper"): quest, chapter and group names,
-the names the pack's own mods show in the game (advancements, keys), the key layout's groups, and the headings and
-table headers of the guides, the app and the dashboard. Every word takes a capital but the small ones inside a name;
-[`tools/titles.py`](tools/titles.py) has the rule. Sentences stay sentences: quest texts and subtitles, descriptions,
-messages, and the labels of single keys and buttons. Other languages keep their own conventions.
+English names and labels are in Title Case, as the game writes its own ("We Need to Go Deeper", "Open Inventory"):
+quest, chapter and group names, the names the pack's own mods show in the game (advancements, keys), the key layout's
+groups and key labels, and the headings and table headers of the guides. In the app, the dashboard and the mods,
+every text that is not a sentence is a label and takes it too: a heading, a button, a link, a column, an option and
+a status ("Check Again", "Online, No Players", "Voice Chat: Checking"). Every word takes a capital but the small ones
+inside a name, and a unit after a figure stays as written ("12 s"); [`tools/titles.py`](tools/titles.py) has the
+rule.
+
+Sentences stay sentences: quest texts and subtitles, descriptions and messages. On a screen a sentence ends with a
+full stop, a question mark or an exclamation mark, or leads to a list with a colon; a short label in front of one
+takes Title Case, and the sentence starts with a capital ("Voice Chat: Connected in the last game session."). A
+piece of a sentence, which another text is put around, starts with a small letter or a figure ("and 3 more"). The
+dashboard's records are statements without a full stop and stay as written: the logbook's lines (what needs
+attention and what happened) and the problems it reports. Other languages keep their own conventions.
 
 New texts are written in English and Spanish only for now; the other ten languages follow later in one pass, and
 existing translations stay as they are.

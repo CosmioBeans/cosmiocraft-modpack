@@ -266,6 +266,13 @@
       "key": "all_player_cannot_attack_dog",
       "value": "true",
       "why": "A player's hit does not hurt a Doggy Talents dog in singleplayer and LAN worlds either, as on the server: a sword swing in a fight beside one's own dog, or a friend's, costs it no health."
+    },
+    {
+      "file": "config/waystones-common.toml",
+      "section": "worldGen",
+      "key": "wildWaystonesDimensionAllowList",
+      "value": "[]",
+      "why": "Wild waystones stand in the pack's other dimensions too, not only in the Overworld, the Nether and the End: Waystones' own list of dimensions is emptied, and the CosmioCraft mod's biome tags name the other dimensions' biomes. Chunks made before keep what they have."
     }
   ],
   "server": [
@@ -394,6 +401,13 @@
       "key": "all_player_cannot_attack_dog",
       "value": "true",
       "why": "A player's hit does not hurt a Doggy Talents dog: a sword swing in a fight beside one's own dog, or a friend's, costs it no health. Mobs hurt dogs as before."
+    },
+    {
+      "file": "config/waystones-common.toml",
+      "section": "worldGen",
+      "key": "wildWaystonesDimensionAllowList",
+      "value": "[]",
+      "why": "Wild waystones stand in the pack's other dimensions too, not only in the Overworld, the Nether and the End: Waystones' own list of dimensions is emptied, and the CosmioCraft mod's biome tags name the other dimensions' biomes. Chunks made before keep what they have."
     }
   ],
   "client_other": [
@@ -587,7 +601,9 @@
     {
       "format": "json",
       "file": "config/betterclouds-v1.json",
-      "path": ["irisSupport"],
+      "path": [
+        "irisSupport"
+      ],
       "value": "false",
       "why": "With shaders on, the shader pack draws the clouds and Better Clouds draws none, so the two kinds of cloud don't show at once; with shaders off, Better Clouds draws them."
     },

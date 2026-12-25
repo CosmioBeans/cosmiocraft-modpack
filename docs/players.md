@@ -69,12 +69,12 @@ then add an exclusion for that one folder.
 
 Close Minecraft and the launcher before an install, update or repair; the app checks and names what is still open.
 
-**Set up** on Home starts the setup. When CosmioCraft is already on the computer (installed by an earlier app, the old
-PowerShell menu or by hand), **Use this installation** lets the app manage it where it is, with its keys, extras and
+**Set Up** on Home starts the setup. When CosmioCraft is already on the computer (installed by an earlier app, the old
+PowerShell menu or by hand), **Use This Installation** lets the app manage it where it is, with its keys, extras and
 settings. Setup also lists the folders the pack was played in; installing into one of them keeps its worlds and
 settings. Otherwise setup has three steps:
 
-1. **Launcher:** the **Minecraft Launcher**, **SKlauncher** or **Another launcher** (an instance it finds, or any
+1. **Launcher:** the **Minecraft Launcher**, **SKlauncher** or **Another Launcher** (an instance it finds, or any
    instance folder).
 2. **Server:** the server's address, from the server operator. **Skip** leaves it for later, in Settings; Home's
    server panel has a button that opens the field there.
@@ -86,7 +86,7 @@ settings. Otherwise setup has three steps:
 The app then installs the mods and NeoForge, adds a **CosmioCraft** installation with its own game folder
 (`instances/CosmioCraft` in the Minecraft folder) to the launcher, and adds the server to the game's server list.
 Other installations and worlds stay as they are. To play, start **CosmioCraft** in the launcher; the first start
-takes a few minutes. **Open the launcher** on Home opens the launcher with CosmioCraft selected. The button is there
+takes a few minutes. **Open the Launcher** on Home opens the launcher with CosmioCraft selected. The button is there
 when the pack needs nothing first and the app finds the launcher's program: the Minecraft Launcher on Windows (from
 the Microsoft Store, or the older one under Program Files), on macOS (`Minecraft.app`) and on Linux
 (`minecraft-launcher`), and SKlauncher 3 on Windows. With another launcher, Home says how to start the game.
@@ -102,7 +102,7 @@ the Microsoft Store, or the older one under Program Files), on macOS (`Minecraft
 ### Another Launcher
 
 In that launcher, create an instance with the Minecraft and NeoForge versions the app shows, start it once and close
-it. Then choose **Another launcher** and pick the instance; the app says whether its NeoForge version is the one the
+it. Then choose **Another Launcher** and pick the instance; the app says whether its NeoForge version is the one the
 pack needs. The instance's memory is set in that launcher.
 
 ## The App's Pages
@@ -119,52 +119,52 @@ pack needs. The instance's memory is set in that launcher.
 - **Performance** and **Help** are described below.
 - **Settings** holds the launcher, game folder, game memory, server address, language, and Maintenance.
 
-Under Maintenance, **Clean up old files** moves what earlier installs left behind (downloaded releases, helper
+Under Maintenance, **Clean Up Old Files** moves what earlier installs left behind (downloaded releases, helper
 scripts, temporary files, the old PowerShell menu, extra launcher installations, other game folders) to the Recycle
-Bin or Trash. **Clean reinstall**, for an install that **Check and Repair** can't fix, sets the game folder aside
+Bin or Trash. **Clean Reinstall**, for an install that **Check and Repair** can't fix, sets the game folder aside
 (nothing is deleted), installs the pack fresh, and copies back worlds, screenshots, settings and keys.
 
 ### Performance
 
 **Game Sessions** lists the last 10 sessions with their frame rate, freezes, memory and server tick; while the game
-runs, **Now** shows the last two minutes. Both need the pack's CosmioCraft mod in the game. **Save newest session**
+runs, **Now** shows the last two minutes. Both need the pack's CosmioCraft mod in the game. **Save Newest Session**
 saves the last session's figures to the Desktop or Downloads. Over the list, a small table gives the median start
 time and the median server-join time of each pack version's sessions, with how many each is of, for the version
 played last and the one before it.
 
 **Performance Check** has two kinds:
 
-- **Normal play** records the processor, graphics card, memory and freezes for 2, 5 or 10 minutes of play.
-- **Fixed test** turns the view around the player for one minute without a frame rate limit. Results from the same
+- **Normal Play** records the processor, graphics card, memory and freezes for 2, 5 or 10 minutes of play.
+- **Fixed Test** turns the view around the player for one minute without a frame rate limit. Results from the same
   place can be compared, such as before and after a change of settings. Moving, taking damage or opening a menu stops
   it.
 
 The result names what limits the frame rate and the change that helps (such as a lower graphics level or more memory),
 which the app can apply. **Also Found** lists what else the check noticed: freezes and their likely cause, a game that
-runs on the weaker of two graphics cards, a laptop on its battery, a processor slowed by heat. **Save report** saves a
+runs on the weaker of two graphics cards, a laptop on its battery, a processor slowed by heat. **Save Report** saves a
 check to the Desktop or Downloads.
 
 ### Help
 
 After the game stops, Help shows how the last session ended and, for a crash, the cause it finds in the crash report
 and the game's log, such as memory, mismatched mods, the wrong Java or the graphics driver. For known crashes it
-offers a fix (for example **Move to a backup folder** or **Turn shaders off**) with an **Undo**. Under it are the last
+offers a fix (for example **Move to a Backup Folder** or **Turn Shaders Off**) with an **Undo**. Under it are the last
 start's time and, per pack version, the median start and server-join times of the recent sessions: one start says
 little, since the starts of one version spread as widely as two versions differ.
 
 Its tools:
 
-- **Check and Repair:** **Check files** compares every pack file and the launcher installation with the release;
-  **Restore the pack's files** downloads only what's missing or damaged, and moves mods that aren't part of the pack
+- **Check and Repair:** **Check Files** compares every pack file and the launcher installation with the release;
+  **Restore the Pack's Files** downloads only what's missing or damaged, and moves mods that aren't part of the pack
   to a backup folder in the game folder.
-- **Problem Report:** **Create report** saves `cosmiocraft-report-<date>.zip` to the Desktop or Downloads: the game's
+- **Problem Report:** **Create Report** saves `cosmiocraft-report-<date>.zip` to the Desktop or Downloads: the game's
   logs and crash reports, the pack's details and the app's log, without sign-in tokens, user names or folder names.
-- **Upload Log:** **Clean log** cleans the game's log and shows it; **Upload to mclo.gs** then uploads that text and
+- **Upload Log:** **Clean Log** cleans the game's log and shows it; **Upload to mclo.gs** then uploads that text and
   gives a link to share (see [privacy.md](privacy.md#the-log-upload)).
 
 ## Updating
 
-Home offers **Update now** when a new pack version is out, or **Install** the server's version when the server runs
+Home offers **Update Now** when a new pack version is out, or **Install** the server's version when the server runs
 another published one (the server may refuse a different version), and lists what changes. Only changed mods are
 downloaded. Replaced mods go to `backups/mods-<date>` in the game folder: the newest of those folders stays for
 **Back to ...** (the version before the update), and older ones go to the Recycle Bin or Trash. Mods added by hand
@@ -172,7 +172,7 @@ stay. An open app looks for a new pack version again within a quarter of an hour
 the front.
 
 The app updates itself: 10 seconds after it starts, and then every 6 hours, it downloads and checks any newer
-**CosmioCraft app** release in the background, and installs it on **Restart to update** in the sidebar or when it
+**CosmioCraft app** release in the background, and installs it on **Restart to Update** in the sidebar or when it
 closes. Settings and the pack stay. A Mac app outside Applications can't replace itself: the sidebar offers
 **Download** instead.
 
@@ -187,7 +187,7 @@ letter. With an inventory open and no text field in use, Z still speaks. Push-to
 (Alt+Z) 24, unless the server sets other ranges.
 
 Each install or update sets the pack's keys and its few settings in mods' config files again, but keeps any key or
-setting changed in the game or on **Controls**. **Reset all keys to the pack layout** on **Controls** restores the
+setting changed in the game or on **Controls**. **Reset All Keys to the Pack Layout** on **Controls** restores the
 keys. The app copies every file it changes in the game folder to its `backups` folder first.
 
 The windows of the game and its mods (inventories, chests, machines, recipe views) are dark: the night sky under a rim
@@ -209,7 +209,7 @@ the tracks, their licenses and the settings.
 - **Parties** share quest progress and land claims. The **My Team** button in the inventory creates a party and
   invites friends (or `/ftbteams party create <name>` and `/ftbteams party invite <player>`).
 - **Home's server panel** shows the server's status, and whether Simple Voice Chat connected in the last game. The
-  address is set and changed in Settings, where the panel's **Enter address** and **Change** buttons lead. A
+  address is set and changed in Settings, where the panel's **Enter Address** and **Change** buttons lead. A
   voice chat "No answer from the server" usually means the server's UDP voice port is closed, which only the server
   operator can open.
 - **A join refused** because the packs differ shows both versions and the fix; **Details** lists the mods.
@@ -217,7 +217,7 @@ the tracks, their licenses and the settings.
 ## When Something Goes Wrong
 
 - **The game crashes or won't start.** Open **Help** for the cause and a fix. Take mods added by hand out of the
-  game folder's `mods` folder, then use **Check files** and **Restore the pack's files**. If the game still crashes,
+  game folder's `mods` folder, then use **Check Files** and **Restore the Pack's Files**. If the game still crashes,
   [report it](#reporting-a-problem).
 - **The server says the mods don't match.** The pack version must match the server's: see [Updating](#updating).
 - **An install, update or repair stops.** Close Minecraft and the launcher, then press the button on Home again. The
@@ -231,7 +231,7 @@ Report through the project's [issues page](https://github.com/CosmioBeans/cosmio
 server's owner, with:
 
 1. **What was done and what happened.** A screenshot helps.
-2. **A problem report** from **Help**, **Create report** (see [Help](#help) for what it holds).
+2. **A problem report** from **Help**, **Create Report** (see [Help](#help) for what it holds).
 3. The system and its version, the launcher, and the antivirus.
 
 ## Uninstalling
@@ -245,5 +245,5 @@ server's owner, with:
   **Uninstall** (on Windows 10: **Apps & features**, CosmioCraft, **Uninstall**). On macOS, move CosmioCraft from
   Applications to the Trash; on Linux, delete the AppImage. This removes the app, not the pack: to remove both,
   uninstall the pack first. On Windows the uninstall also deletes the app's data folder and log. On macOS and Linux,
-  delete them before the app itself with **Settings**, Maintenance, **App data**, which closes the app (what they hold
+  delete them before the app itself with **Settings**, Maintenance, **App Data**, which closes the app (what they hold
   is in [privacy.md](privacy.md#what-it-keeps-on-the-computer)).

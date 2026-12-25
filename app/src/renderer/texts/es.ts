@@ -1220,28 +1220,28 @@ export const es: Texts = {
       freezes: (count, total, cause) =>
         plural(
           count,
-          `1 congelamiento de ${total} s, causa: ${cause}`,
-          `${count} congelamientos, ${total} s en total, causa principal: ${cause}`,
+          `1 congelamiento de ${total} s, causa: ${cause}.`,
+          `${count} congelamientos, ${total} s en total, causa principal: ${cause}.`,
         ),
       slow: (seconds) =>
-        `${seconds} s muy por debajo de la tasa de fotogramas habitual, sin ninguna parte al límite`,
+        `${seconds} s muy por debajo de la tasa de fotogramas habitual, sin ninguna parte al límite.`,
       slowPart: (seconds, part) =>
-        `${seconds} s muy por debajo de la tasa de fotogramas habitual, sobre todo por: ${part}`,
+        `${seconds} s muy por debajo de la tasa de fotogramas habitual, sobre todo por: ${part}.`,
       slowParts: {
         processor: 'procesador',
         graphics: 'placa de video',
         'computer-memory': 'memoria de la computadora',
         'garbage-collection': 'limpieza de memoria de Java',
       },
-      memoryLeft: (gb) => `La memoria libre de la computadora bajó hasta ${gb} GB`,
+      memoryLeft: (gb) => `La memoria libre de la computadora bajó hasta ${gb} GB.`,
       strongerCard: (used, other) =>
         `El juego usa ${used} y no ${other}. La configuración de gráficos del sistema elige la placa de cada programa.`,
       battery:
-        'La computadora funcionó con la batería, lo que reduce la velocidad del procesador y de la placa de video',
+        'La computadora funcionó con la batería, lo que reduce la velocidad del procesador y de la placa de video.',
       clock: (percent) =>
-        `El procesador bajó hasta el ${percent} de su velocidad nominal bajo carga: calor o un modo de ahorro de energía`,
+        `El procesador bajó hasta el ${percent} de su velocidad nominal bajo carga: calor o un modo de ahorro de energía.`,
       serverTick: (ms) =>
-        `Ticks del servidor de hasta ${ms} ms en promedio: por encima de 50 ms, el propio mundo se vuelve lento`,
+        `Ticks del servidor de hasta ${ms} ms en promedio: por encima de 50 ms, el propio mundo se vuelve lento.`,
     },
     fixLevel: {
       low: 'El nivel de gráficos Bajo reduce la distancia de renderizado a 6 chunks y los efectos del clima y del aire, y desactiva las nubes, las sombras y la iluminación suave, lo que deja menos trabajo en cada fotograma.',

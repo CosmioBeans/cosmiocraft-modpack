@@ -39,7 +39,7 @@ the server, since a refused player's game has none of its files.
 - pages in EMI, the pack's recipe viewer, on where an item comes from other than a recipe: the mobs that drop it,
   fishing, brushing, and for an item without a recipe the blocks that drop it and the mods whose structures hold it
   in their chests ([Where Items Come From](#where-items-come-from));
-- one chat line at the first join after a pack update, "CosmioCraft 1.9.0 is installed." with **[What changed]**,
+- one chat line at the first join after a pack update, "CosmioCraft 1.9.0 is installed." with **[What Changed]**,
   which opens that release's page. The version last told about is in `pack-seen.json`, in the game folder beside
   the session files; a new install and a game without a pack version show nothing;
 - the pack's music: where the tracks of the mod CosmioCraft Music play (only they in the menus and in space, in
@@ -120,7 +120,14 @@ the server, since a refused player's game has none of its files.
   - one stack of sixteen mods' items in some of the world's chests: nine tables in `loot_table/chests/world`, which
     the `world_*` loot modifiers add to chests of a fitting kind, 15 to 50 in a hundred;
   - the mob tags `cosmiocraft:creepers` and `cosmiocraft:endermen` that the quest book's hunts count, with every
-    creeper and enderman of the pack's mods.
+    creeper and enderman of the pack's mods;
+  - wild waystones in the pack's other dimensions: Waystones adds each kind of wild waystone to the biomes of a tag
+    (`waystones:has_structure/...`), which name only the game's own biomes. The mod's copies of seven of those tags
+    add the Aether (stone), the Twilight Forest (mossy), the Undergarden and the Otherside (deepslate), the Moon
+    (end stone), Mars (red nether bricks), Mercury (blackstone) and Venus (sandstone). The pack's setting that
+    empties Waystones' list of dimensions (`wildWaystonesDimensionAllowList` in `pack/settings.json`) lets them
+    generate there. The Bumblezone gets none: its world generator places none, with or without a tag. The orbits
+    have no ground. A waystone a player places works in all of them.
 
 ## Music
 
@@ -137,9 +144,9 @@ only): the tracks as Ogg Vorbis, the list of sounds and the credits, made by `py
 - When one of the tracks starts in a world, a line above the hotbar names it and its artist ("Now playing: In Time,
   by Stellardrone"), the credit its license asks for; the main menu and the pause menu show the line for as long as
   the track plays. Titles and artists come from the music file's `tracks.json`, read with the game's resources.
-- The settings are NeoForge's client settings of the mod, `config/cosmiocraft-client.toml`, with a screen behind
-  **Mods**, **CosmioCraft**, **Config**: `menus`, `overworldShare` (of 100 songs, how many are the pack's), `space`
-  and `nowPlaying`.
+- The settings are NeoForge's client settings of the mod (`client/ClientSettings`), `config/cosmiocraft-client.toml`,
+  with a screen behind **Mods**, **CosmioCraft**, **Config**: `menus`, `overworldShare` (of 100 songs, how many are
+  the pack's), `space` and `nowPlaying`.
 - `music/MusicDiscs` registers a music disc for each track, the mod's first items, on both sides. A disc's song is a
   jukebox song of the mod (`data/cosmiocraft/jukebox_song/`) whose sound is the music file's `disc.<key>`, in mono so
   that a jukebox's sound has its place in the world. The discs are in `#c:music_discs`, and two loot modifiers add
@@ -198,6 +205,14 @@ those screens still find them. The main menu shows the Moon base behind a band w
 Multiplayer, Mods, Options and Quit Game, the pack and game versions above the band on the left and the copyright line
 on the right. The pause menu shows the world blurred behind the same band with the block, Back to Game in green, and
 Advancements, Statistics, Options, Mods, Open to LAN (in a world of one's own) and Save and Quit to Title or Disconnect.
+Above the band it says where and when the player is (`PauseFacts`). On the left, from the band up: the dimension and
+the biome ("The Moon, Lunar Plains"), the world's day and time of day ("Day 34, 2:20 PM"; the day alone in a
+dimension without a day), and the track of the pack's music that plays. On the right: the local time, how long this
+visit to the world has lasted, and the world's name or the server's with the players there and the delay to it. A
+dimension is named by the mod's text `cosmiocraft.dimension.<namespace>.<path>`, which exists for the pack's
+dimensions, and otherwise by the words of its id; a biome by the game's own text for it. Times are written as the
+computer writes them. A window too narrow for both sides keeps the left one, and `facts = false` under `pauseMenu`
+in `config/cosmiocraft-client.toml` (**Place and Time** on the mod's settings screen) leaves only the track.
 Buttons other mods add to these two screens are taken away, and a title screen another mod picks (Cumulus, with the
 Aether's menu) gives way to the pack's. The demo and the pause without a menu (F3 and Esc) keep the game's screens.
 
@@ -318,7 +333,7 @@ Stoneling" on the heart of diamond. A page has a line for each kind of source:
 
 - **Dropped by**: the mobs whose loot table holds the item, with the tables that table draws from and the drops the
   pack adds with its loot modifiers. For every item, with or without a recipe.
-- **Caught by fishing** and **Brushed out of suspicious blocks**: also for every item.
+- **Caught by Fishing** and **Brushed Out of Suspicious Blocks**: also for every item.
 - **From breaking**: the blocks that drop the item, other than its own block. Only for an item without a recipe.
 - **In structure chests of**: the mods whose chest loot tables hold the item. Only for an item without a recipe.
 

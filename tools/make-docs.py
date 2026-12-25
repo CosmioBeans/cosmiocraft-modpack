@@ -60,7 +60,7 @@ def keys_markdown(keybinds, pack_name):
            "rarer ones are Alt + a key, and a few are left unbound on purpose (each with the reason). Everything not",
            "listed keeps its usual key (WASD, E, F, Q, T, Tab, F5 and so on).", "",
            "The CosmioCraft app sets these keys when it installs or updates the pack. A key a player changed in game",
-           "is kept. **Reset all keys to the pack layout**, on the app's **Controls** page, puts the whole layout",
+           "is kept. **Reset All Keys to the Pack Layout**, on the app's **Controls** page, puts the whole layout",
            "back. Alt+X means hold Alt and press X.", ""]
     for g in groups(keys):
         members = [k for k in keys if k["group"] == g]

@@ -106,9 +106,9 @@ describe('key names', () => {
     expect(keyName('key.keyboard.semicolon', 'en')).toBe(';');
     expect(keyName('key.keyboard.grave.accent', 'es')).toBe('`');
     expect(keyName('key.keyboard.page.up', 'es')).toBe('Re Pág');
-    expect(keyName('key.mouse.middle', 'en')).toBe('Middle click');
+    expect(keyName('key.mouse.middle', 'en')).toBe('Middle Click');
     expect(keyName('key.mouse.left', 'es')).toBe('Clic izquierdo');
-    expect(keyName('key.keyboard.unknown', 'en')).toBe('Not set');
+    expect(keyName('key.keyboard.unknown', 'en')).toBe('Not Set');
     expect(keyName('key.keyboard.unknown', 'es')).toBe('Sin asignar');
   });
 
@@ -140,7 +140,7 @@ describe('key names', () => {
     expect(bindingName('key.keyboard.z', 'CONTROL', 'es')).toBe('Ctrl+Z');
     expect(bindingName('key.keyboard.z', 'CONTROL', 'de')).toBe('Strg+Z');
     expect(bindingName('key.keyboard.z', 'SHIFT', 'fr')).toBe('Maj+Z');
-    expect(bindingName('key.mouse.middle', '', 'en')).toBe('Middle click');
+    expect(bindingName('key.mouse.middle', '', 'en')).toBe('Middle Click');
     expect(bindingName('key.keyboard.unknown', 'ALT', 'es')).toBe('Sin asignar');
   });
 });

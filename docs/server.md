@@ -131,7 +131,7 @@ operators see its messages while the game's `broadcast-rcon-to-ops` is on (the d
 
 Needs Attention lists what calls for an operator, such as refused joins, a known name from a new address, unexpected
 stops, crashes, lag, low disk space, backup problems, a new pack version or RCON turned off, with a button where one
-helps (**Add to whitelist**, **Unban**, **Back up now**). **Dismiss** takes a connection attempt or a crash off the
+helps (**Add to Whitelist**, **Unban**, **Back Up Now**). **Dismiss** takes a connection attempt or a crash off the
 list until something newer happens.
 
 The dashboard starts, stops and restarts the server, at once or at a planned time, after warning the players for
@@ -231,7 +231,7 @@ machine has an address it does not name. The authority lasts ten years and may s
 made with (addresses are not constrained). After a host name change, deleting `authority.p12` makes a new authority
 at the next start, which every device has to trust anew.
 
-Browsers warn until the device trusts the authority. **Download certificate** in the Server page's **Dashboard** view
+Browsers warn until the device trusts the authority. **Download Certificate** in the Server page's **Dashboard** view
 saves `cosmiocraft-dashboard-authority.crt`; install it on each device as a trusted root after checking its SHA-256
 fingerprint against the Server page's:
 
@@ -308,9 +308,9 @@ square of the chosen radius (16 to 100,000 blocks) around the spawn in the Overw
 
 The **Game Server** view has:
 
-- **Pack:** the installed and newest versions, and the newest release's notes. With a newer release, **Show changes**
+- **Pack:** the installed and newest versions, and the newest release's notes. With a newer release, **Show Changes**
   compares it with the server and lists what an update would add, replace, remove and set, and changes nothing.
-  **Update at next start** downloads the release while the server runs, to go in at its next start; **Update now**
+  **Update at Next Start** downloads the release while the server runs, to go in at its next start; **Update Now**
   installs it while the server is stopped. Both run the updater of [Updating](#updating) with `--yes`, as the account
   the dashboard runs as; the panel shows the step the updater is at and, when it stops, its reason, and the logbook
   records the result. Nothing else starts, stops or backs up the server meanwhile. Where the dashboard can't run the
@@ -344,7 +344,7 @@ The **Dashboard** view has:
 
 - **Dashboard Certificate:** see [The Certificate](#the-certificate).
 - **History Start:** the logbook and Health leave out what comes before it (Players keeps every connection attempt).
-  Nothing is deleted, so an earlier start or **Show all** brings the history back.
+  Nothing is deleted, so an earlier start or **Show All** brings the history back.
 - **Dashboard Password:** when it was last changed, and **Change**, which asks for the current password and the new
   one twice (at least 10 characters). The change ends every other signed-in session and is written to the logbook.
   The current password is checked as a sign-in is: a wrong one is in the logbook, and after five from one address

@@ -22,8 +22,9 @@
 #     shaders-off       turns shaders off in config/iris.properties
 # - [rule.title] and [rule.advice]: the words, by app language code (see LANGUAGES in app/src/shared/types.ts).
 #   English and Spanish are required; a language without the text shows the English one. Plain text in the app's
-#   tone: neutral and technical, sentence case, no addressing the reader, no exclamation marks, no em dashes.
-#   The title names the failure; the advice says why it happens and what solves it.
+#   tone: neutral and technical, no addressing the reader, no exclamation marks, no em dashes. The title names
+#   the failure, in English in Title Case (tools/titles.py); the advice says in sentences why it happens and what
+#   solves it.
 
 format = 1
 
@@ -33,7 +34,7 @@ added_jar = 'optifine'
 fix = "move-added-jars"
 
 [rule.title]
-en = "OptiFine in the mods folder"
+en = "OptiFine in the Mods Folder"
 es = "OptiFine en la carpeta de mods"
 de = "OptiFine im Mod-Ordner"
 fr = "OptiFine dans le dossier des mods"
@@ -66,7 +67,7 @@ text = ['java\.lang\.OutOfMemoryError: (?:Java heap space|GC overhead limit exce
 fix = "raise-memory"
 
 [rule.title]
-en = "Out of memory"
+en = "Out of Memory"
 es = "Sin memoria"
 de = "Zu wenig Arbeitsspeicher"
 fr = "Mémoire insuffisante"
@@ -106,7 +107,7 @@ text = [
 fix = "shaders-off"
 
 [rule.title]
-en = "Shader crash on a built-in graphics chip"
+en = "Shader Crash on a Built-in Graphics Chip"
 es = "Cierre por shaders en un chip gráfico integrado"
 de = "Shader-Absturz auf einem integrierten Grafikchip"
 fr = "Plantage des shaders sur une puce graphique intégrée"
@@ -141,7 +142,7 @@ named_added_jar = true
 fix = "move-added-jars"
 
 [rule.title]
-en = "Incompatible mod added by hand"
+en = "Incompatible Mod Added by Hand"
 es = "Mod agregado a mano incompatible"
 de = "Inkompatibler, manuell hinzugefügter Mod"
 fr = "Mod incompatible ajouté manuellement"
@@ -175,7 +176,7 @@ missing_pinned_jar = true
 fix = "restore-pinned"
 
 [rule.title]
-en = "Pack mod missing"
+en = "Pack Mod Missing"
 es = "Falta un mod del pack"
 de = "Mod des Packs fehlt"
 fr = "Mod du pack manquant"
@@ -208,7 +209,7 @@ text = ['UnsupportedClassVersionError|compiled by a more recent version of the J
 fix = ""
 
 [rule.title]
-en = "Wrong Java version"
+en = "Wrong Java Version"
 es = "Versión de Java incorrecta"
 de = "Falsche Java-Version"
 fr = "Mauvaise version de Java"

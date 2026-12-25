@@ -1,6 +1,7 @@
 package io.github.cosmiobeans.cosmiocraft.client.music;
 
 import com.mojang.logging.LogUtils;
+import io.github.cosmiobeans.cosmiocraft.client.ClientSettings;
 import io.github.cosmiobeans.cosmiocraft.client.music.MusicChoice.Place;
 import io.github.cosmiobeans.cosmiocraft.client.music.MusicChoice.Track;
 import java.io.IOException;
@@ -22,12 +23,8 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.RandomSource;
 import net.neoforged.bus.api.IEventBus;
-import net.neoforged.fml.ModContainer;
-import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.SelectMusicEvent;
-import net.neoforged.neoforge.client.gui.ConfigurationScreen;
-import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.common.NeoForge;
 import org.slf4j.Logger;
 
@@ -65,9 +62,7 @@ public final class PackMusic {
     private PackMusic() {
     }
 
-    public static void register(IEventBus modBus, ModContainer container) {
-        container.registerConfig(ModConfig.Type.CLIENT, MusicSettings.SPEC);
-        container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
+    public static void register(IEventBus modBus) {
         modBus.addListener(PackMusic::onReloadListeners);
         NeoForge.EVENT_BUS.addListener(PackMusic::onSelectMusic);
     }
@@ -107,7 +102,7 @@ public final class PackMusic {
     private static void onSelectMusic(SelectMusicEvent event) {
         Minecraft minecraft = Minecraft.getInstance();
         boolean inWorld = minecraft.level != null && minecraft.player != null;
-        if (!MusicSettings.SPEC.isLoaded()) {
+        if (!ClientSettings.SPEC.isLoaded()) {
             return;
         }
         name(minecraft, event.getPlayingMusic(), inWorld);
@@ -120,17 +115,17 @@ public final class PackMusic {
         Place place = MusicChoice.place(inWorld, menuMusic, dimension.getNamespace(), dimension.getPath());
         switch (place) {
             case MENU -> {
-                if (MusicSettings.MENUS.get() && known(minecraft, MENU)) {
+                if (ClientSettings.MENUS.get() && known(minecraft, MENU)) {
                     event.setMusic(MENU);
                 }
             }
             case SPACE -> {
-                if (MusicSettings.SPACE.get() && known(minecraft, SPACE)) {
+                if (ClientSettings.SPACE.get() && known(minecraft, SPACE)) {
                     event.setMusic(SPACE);
                 }
             }
             case OVERWORLD -> {
-                boolean ours = MIX.ours(event.getPlayingMusic() != null, MusicSettings.OVERWORLD_SHARE.get(),
+                boolean ours = MIX.ours(event.getPlayingMusic() != null, ClientSettings.OVERWORLD_SHARE.get(),
                         () -> RANDOM.nextInt(100));
                 if (ours && known(minecraft, overworld)) {
                     event.setMusic(overworld(original));
@@ -169,7 +164,7 @@ public final class PackMusic {
         } else if (now != null && instance != named) {
             named = instance;
             LOGGER.debug("CosmioCraft music: {} by {} plays as {}", now.title(), now.artist(), instance.getLocation());
-            if (inWorld && MusicSettings.NOW_PLAYING.get()) {
+            if (inWorld && ClientSettings.NOW_PLAYING.get()) {
                 minecraft.gui.setOverlayMessage(line(now), false);
             }
         }

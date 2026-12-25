@@ -56,7 +56,7 @@ class GameContentTest {
     private static final Path RESOURCES = findResources();
     private static final Path DATA = RESOURCES.resolve("data/cosmiocraft");
 
-    enum Kind { ITEM, ITEM_TAG, BLOCK, ENTITY, FLUID, STRUCTURE, DIMENSION, ADVANCEMENT }
+    enum Kind { ITEM, ITEM_TAG, BLOCK, ENTITY, FLUID, STRUCTURE, DIMENSION, ADVANCEMENT, BIOME, BIOME_TAG }
 
     record Ref(Kind kind, String id, Path file) {
         String namespace() {
@@ -315,6 +315,17 @@ class GameContentTest {
                 refs.add(new Ref(kind, id, file));
             }
         }
+        // Biome tags under any mod's name: the biomes that get Waystones' wild waystones are tags of Waystones.
+        Path data = RESOURCES.resolve("data");
+        try (Stream<Path> files = Files.walk(data)) {
+            for (Path file : files.filter(file -> file.toString().endsWith(".json")
+                    && data.relativize(file).toString().replace('\\', '/').matches("[^/]+/tags/worldgen/biome/.+")).sorted().toList()) {
+                for (JsonElement value : read(file).getAsJsonArray("values")) {
+                    String id = value.isJsonObject() ? value.getAsJsonObject().get("id").getAsString() : value.getAsString();
+                    refs.add(new Ref(id.startsWith("#") ? Kind.BIOME_TAG : Kind.BIOME, id, file));
+                }
+            }
+        }
         for (Path file : jsonFiles("loot_table")) {
             for (JsonElement pool : read(file).getAsJsonArray("pools")) {
                 for (JsonElement entry : pool.getAsJsonObject().getAsJsonArray("entries")) {
@@ -469,6 +480,8 @@ class GameContentTest {
                     case ITEM_TAG -> vanillaData("tags/item/" + id.getPath());
                     case STRUCTURE -> vanillaData("worldgen/structure/" + id.getPath());
                     case ADVANCEMENT -> vanillaData("advancement/" + id.getPath());
+                    case BIOME -> vanillaData("worldgen/biome/" + id.getPath());
+                    case BIOME_TAG -> vanillaData("tags/worldgen/biome/" + id.getPath());
                 };
                 assertTrue(exists, "unknown " + where);
             }
@@ -692,6 +705,10 @@ class GameContentTest {
                         known.get(Kind.STRUCTURE).add(namespace + ":" + path.substring("worldgen/structure/".length()));
                     } else if (path.startsWith("dimension/")) {
                         known.get(Kind.DIMENSION).add(namespace + ":" + path.substring("dimension/".length()));
+                    } else if (path.startsWith("worldgen/biome/")) {
+                        known.get(Kind.BIOME).add(namespace + ":" + path.substring("worldgen/biome/".length()));
+                    } else if (path.startsWith("tags/worldgen/biome/")) {
+                        known.get(Kind.BIOME_TAG).add(namespace + ":" + path.substring("tags/worldgen/biome/".length()));
                     } else if (path.startsWith("tags/item/")) {
                         known.get(Kind.ITEM_TAG).add(namespace + ":" + path.substring("tags/item/".length()));
                     } else if (path.startsWith("tags/fluid/")) {

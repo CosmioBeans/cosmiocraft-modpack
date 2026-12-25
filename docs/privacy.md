@@ -40,7 +40,7 @@ nothing private. The server sees the computer's IP address.
 ### The Log Upload
 
 Help's **Upload Log** sends the game's `logs/latest.log` to mclo.gs, a site for sharing Minecraft logs, in two steps.
-First, **Clean log** cleans the log on the computer and shows the result, with these taken out:
+First, **Clean Log** cleans the log on the computer and shows the result, with these taken out:
 
 - sign-in tokens, session ids and account ids, including any id given as a `uuid` value;
 - the names and account ids of the accounts that signed in to the game, everywhere in the log, as found at the starts
@@ -97,7 +97,7 @@ sends none of these files: they leave the computer only when the player sends th
 
 **Uninstall CosmioCraft** (Settings, Maintenance) removes the pack from the game, keeping the worlds (see
 [Uninstalling](players.md#uninstalling)). Uninstalling the app on Windows also deletes its data folder and log. On
-macOS and Linux, **App data** (Settings, Maintenance) deletes them and closes the app.
+macOS and Linux, **App Data** (Settings, Maintenance) deletes them and closes the app.
 
 ## The Game
 

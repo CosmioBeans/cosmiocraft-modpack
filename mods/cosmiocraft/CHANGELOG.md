@@ -15,6 +15,17 @@
   file's. They are in `#c:music_discs` and in the creative inventory's Tools and Utilities. Two loot modifiers add
   one at a chance to the chests of Northstar's bases on the Moon and Mars (15 of 100) and to the vault rewards of
   Northstar Structures' Luna and Martian chambers (25 of 100).
+- The pause menu says where and when the player is, above its band: the dimension and the biome, the world's day
+  and time of day and the track that plays on the left; the local time, the length of the session and the world or
+  the server, with its players and the delay to it, on the right. The pack's dimensions have names in English and
+  Spanish (`cosmiocraft.dimension.*`). `facts` under `pauseMenu` in the client settings turns it off.
+- English labels are in Title Case: **[What Changed]** and the release's page after an update, **Now Playing**, the
+  loading lines, the title of the screen for a pack that does not match the server, the lines of the performance
+  test, and the lines of an item's Info page that say where it comes from.
+- Wild waystones for the pack's other dimensions: seven of Waystones' biome tags (`waystones:has_structure/...`)
+  get the biomes of the Aether, the Twilight Forest, the Undergarden, the Otherside, the Moon, Mars, Mercury and
+  Venus, each in a kind of stone that suits the place. Every entry is optional. They generate there with the pack's
+  setting that empties Waystones' own list of dimensions.
 
 ## 0.2.14
 
