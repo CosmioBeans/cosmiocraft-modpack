@@ -144,6 +144,10 @@ class GameContentTest {
         }
     }
 
+    /** The words that stay lowercase inside an English name, as in tools/titles.py. */
+    private static final Set<String> SMALL_WORDS = Set.of("a", "an", "the", "and", "but", "or", "nor", "for", "as",
+            "at", "by", "in", "of", "on", "to", "with", "from", "into", "onto", "per", "via", "vs");
+
     @Test
     void textsFollowTheHouseStyle() throws IOException {
         Map<String, Map<String, String>> languages = languages();
@@ -172,14 +176,14 @@ class GameContentTest {
             String spanish = languages.get("es_es").get(key);
             assertFalse(spanishAddressing.matcher(spanish).find(), "Spanish text addresses the reader: " + spanish);
             if (key.endsWith(".title") || key.endsWith(".name")) {
-                // Sentence case: no word after the first starts with a capital, except names (which have one in en_us).
+                // Title Case, as the game writes its own names: every word takes a capital but the small ones
+                // inside a name. tools/titles.py has the whole rule; this holds its main part for the mod's texts.
                 String[] words = english.split(" ");
-                for (int i = 1; i < words.length; i++) {
-                    String word = words[i].replaceAll("[^\\p{L}']", "");
-                    if (!word.isEmpty() && Character.isUpperCase(word.charAt(0))) {
-                        assertTrue(Set.of("Moon", "Mars", "Venus", "Mercury", "Mercury's", "Earth", "Luna", "Martian",
-                                "Chamber", "Warden", "Blood", "Blue", "Harvest", "Super").contains(word),
-                                "Title Case in " + english);
+                for (int i = 0; i < words.length; i++) {
+                    String word = words[i].replaceAll("[^\\p{L}\\p{N}']", "");
+                    boolean small = i > 0 && i < words.length - 1 && SMALL_WORDS.contains(word.toLowerCase(Locale.ROOT));
+                    if (!word.isEmpty() && Character.isLetter(word.charAt(0)) && !small) {
+                        assertTrue(Character.isUpperCase(word.charAt(0)), "not in Title Case: " + english);
                     }
                 }
             }

@@ -138,7 +138,7 @@ public final class GameContentGameTests {
         helper.assertTrue(present >= 1, "not even the mission log's root loaded");
         // The server writes announced advancements to its log in English, from this mod's en_us.json.
         String title = Component.translatable("advancement.cosmiocraft.mission.root.title").getString();
-        helper.assertTrue(title.equals("Mission log"), "the server reads the root's title as " + title);
+        helper.assertTrue(title.equals("Mission Log"), "the server reads the root's title as " + title);
         if (loaded("northstar")) {
             Registry<?> fuels = server.registryAccess()
                     .registryOrThrow(ResourceKey.createRegistryKey(id("northstar", "fuel_type")));
