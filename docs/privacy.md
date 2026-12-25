@@ -78,6 +78,8 @@ longer than mclo.gs keeps (25,000 lines) is sent as its first 2,000 lines and it
   - `cosmiocraft/release/pack/`: the installed release's `release.json` and `mods.json`, from which the CosmioCraft
     mod takes the pack version and the mods' fingerprint, rewritten at every install, update, repair and way back.
     **Uninstall CosmioCraft** removes it with the pack's mods;
+  - `cosmiocraft/pack-seen.json`: the pack version the game last told its player about, written by the CosmioCraft
+    mod, so that the chat line after a pack update shows once;
   - `cosmiocraft/sessions/live.request`: present only while the Performance page is open or a check records, asking
     the CosmioCraft mod for the running game's figures every 2 seconds;
   - `cosmiocraft/sessions/test.request`: present for a moment as a fixed test is started, asking the mod to run it;

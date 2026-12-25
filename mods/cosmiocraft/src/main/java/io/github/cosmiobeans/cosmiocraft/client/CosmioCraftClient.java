@@ -50,6 +50,7 @@ public final class CosmioCraftClient {
         RefusalScreens.register();
         Menus.register();
         VoiceChatHint.register();
+        UpdateNote.register();
         Typing.register();
         VoiceKeys.register();
         LoadingTips.register();

@@ -82,8 +82,10 @@ public final class ServerToolsConfig {
 
         builder.comment("A new world: applied once, when the server creates the world").push("newWorld");
         GAME_RULES = builder
-                .comment("Game rules set when the world is created, as name=value.")
-                .defineListAllowEmpty("gameRules", List.of("keepInventory=true"), () -> "keepInventory=true",
+                .comment("Game rules set when the world is created, as name=value.",
+                        "playersSleepingPercentage=1: one player in bed skips the night, however many are online.")
+                .defineListAllowEmpty("gameRules", List.of("keepInventory=true", "playersSleepingPercentage=1"),
+                        () -> "keepInventory=true",
                         o -> o instanceof String s && s.matches("[A-Za-z0-9_.:-]+=[A-Za-z0-9_.-]+"));
         SPAWN = builder
                 .comment("The world spawn as x,y,z, for example 120,72,-48, to reproduce an earlier world's spawn.",

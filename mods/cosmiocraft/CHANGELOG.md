@@ -6,6 +6,15 @@
   mouse in EMI's list, its favorites and its recipes, and a click on a link in chat opens the item's recipes in EMI,
   the other mouse button what it is used in. The loading tip about recipes names EMI's keys. The mod no longer has
   a part for Just Enough Items.
+- Pages in EMI on where an item comes from other than a recipe: the mobs that drop it, fishing, brushing, and for an
+  item without a recipe the blocks that drop it and the mods whose structures hold it in their chests. The data is
+  the mod's `assets/cosmiocraft/emi/sources.json`, which the pack's `tools/build-sources.py` writes from the loot
+  tables of the pack's mods; a game without EMI never loads the pages. English and Spanish. Twilight Forest's
+  Uncrafting tab comes after EMI's other tabs (`assets/emi/category/properties/cosmiocraft.json`).
+- One chat line at the first join after a pack update: the installed version and **[What changed]**, which opens
+  that release's page on GitHub. The version last told about is kept in `cosmiocraft/pack-seen.json` in the game
+  folder. A new install, an earlier pack put back and a game that does not know its pack version show nothing.
+  English and Spanish.
 - Names are in Title Case, as the game writes its own: the pack's advancements ("Night Shift on Mercury"), the
   Bountiful decrees of the pack, and the key **Link Item in Chat**. English only.
 

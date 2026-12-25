@@ -168,6 +168,10 @@ final class UpdatePartsTests {
         same("[general]\n\tlimit = 1\n", ConfigEdit.tomlSet(null, "general", "limit", "1"));
         same("limit = 1\n", ConfigEdit.tomlSet(null, "", "limit", "1"));
         same("top = 2\r\n[s]\r\n\tk = 1\r\n", ConfigEdit.tomlSet("top = 1\r\n[s]\r\n\tk = 1\r\n", "", "top", "2"));
+        // A section whose name has a space is in double quotes, in the file and in the pack's settings alike.
+        same("[\"Dog Constants\"]\n\tsafe = true\n",
+            ConfigEdit.tomlSet("[\"Dog Constants\"]\n\tsafe = false\n", "\"Dog Constants\"", "safe", "true"));
+        same("true", ConfigEdit.tomlGet("[\"Dog Constants\"]\n\tsafe = true\n", "\"Dog Constants\"", "safe"));
         // A key's first copy in its section, as the game reads it; the section's first header.
         same("1", ConfigEdit.tomlGet("[s]\nk = 1\nk = 2\n[s]\nk = 3\n", "s", "k"));
         // Names with spaces, quoted as Quark and The Aether write them.

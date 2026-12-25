@@ -66,6 +66,9 @@ jobs:
       - name: Quest ids and coverage
         run: python tools/check-quests.py
 
+      - name: Where items come from (the recipe viewer's pages, made from the jars' loot tables)
+        run: python tools/build-sources.py --check
+
       # Runs before the cache is saved (at the end of the job), so old mod versions don't pile up in it.
       - name: Keep only the current files in the download cache
         run: |

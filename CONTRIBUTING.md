@@ -16,6 +16,7 @@ python tools/build-quests.py --check     # quest book source; missing texts per 
 python tools/check-crash-rules.py        # the app's crash rules; missing texts per language
 python tools/build-dashboard.py --texts  # dashboard language files; texts still in English
 python tools/make-docs.py                # regenerates docs/keys.md and docs/mods.md
+python tools/build-sources.py            # regenerates where items come from, for the recipe viewer's pages
 python tools/check-docs.py               # the guides: every link, path, command and option they name exists
 python tools/draw-brand.py --check       # the pack's icon and name in the app, the game and the dashboard
 python tools/test-tools.py               # the tools' own tests
@@ -67,7 +68,7 @@ What has gone wrong, and what catches it now:
 | A mod whose author has given it up | `tools/check-upkeep.py`, before a release |
 | A guide that names a file, a heading, a command or an option that is gone | `tools/check-docs.py` |
 | A name or a heading that is not in Title Case | `tools/build-quests.py --check` (the quest book), `tools/check-docs.py` (the guides), `tools/test-tools.py` (the app's and the dashboard's pages, views, headings and columns); [`tools/titles.py`](tools/titles.py) has the rule |
-| A generated file edited by hand or left behind | `tools/make-docs.py --check` |
+| A generated file edited by hand or left behind | `tools/make-docs.py --check`, `tools/build-sources.py --check` |
 | A release file that the app, the updater and the tools read differently | the samples in `tools/release-samples/`, read by all three |
 | Something an install leaves on a Linux machine after its uninstall | `tools/test-server-install.py`, run on GitHub by hand ([Server Scripts](#server-scripts)) |
 | A dashboard text that a language file or the page lacks, an error without a text | `tools/build-dashboard.py`, before its tests |
@@ -186,8 +187,13 @@ Rules:
 Rules 14 to 17 are fixed in the CosmioCraft mod, so the check passes once the mod's new release is pinned. For rule
 17 the file stays in `pack/unread-data.toml` until then, and the check asks for it to be taken out at the pin.
 
-Then run the checks above until they pass, run `tools/make-docs.py`, and test in a real game and on a server
-([Testing a Build](#testing-a-build)) before the change goes into a release.
+Then run the checks above until they pass, run `tools/make-docs.py` and `tools/build-sources.py`, and test in a real
+game and on a server ([Testing a Build](#testing-a-build)) before the change goes into a release.
+
+`tools/build-sources.py` reads every recipe and loot table of the pack's mods and writes where items come from other
+than a recipe into the CosmioCraft mod's source (`assets/cosmiocraft/emi/sources.json`), which the mod shows as pages
+in EMI ([mods/README.md](mods/README.md#where-items-come-from)). A mod's new file can change it; the changed file
+reaches players with the mod's next release.
 
 ## Keys and Settings
 

@@ -36,6 +36,12 @@ the server, since a refused player's game has none of its files.
 - item links in chat: Shift+T links the item under the mouse in any window, an opening bracket in the chat line
   lists items to link by name, and a link shows the item's picture and description to everyone
   ([Item Links in Chat](#item-links-in-chat));
+- pages in EMI, the pack's recipe viewer, on where an item comes from other than a recipe: the mobs that drop it,
+  fishing, brushing, and for an item without a recipe the blocks that drop it and the mods whose structures hold it
+  in their chests ([Where Items Come From](#where-items-come-from));
+- one chat line at the first join after a pack update, "CosmioCraft 1.9.0 is installed." with **[What changed]**,
+  which opens that release's page. The version last told about is in `pack-seen.json`, in the game folder beside
+  the session files; a new install and a game without a pack version show nothing;
 - the pack's icon in place of the game's grass block: on the game's window (the taskbar and the window's corner on
   Windows and Linux, the dock on a Mac), and in the server list for a server without a `server-icon.png` of its own.
   The pictures are in `assets/cosmiocraft/icons`, drawn by `tools/draw-brand.py`;
@@ -273,6 +279,33 @@ player's game sends the optional channel `cosmiocraft:item_links` (`LinkPayload`
 Every player sees a link's name in the language of their own game. The picture in a chat line is drawn by
 `ChatPictures` in the room the server leaves after the bracket (`ChatComponentMixin` wraps the game's drawing of a
 line); a game without the mod shows the room as three spaces.
+
+## Where Items Come From
+
+EMI shows how an item is made. What a mob drops, what is fished or brushed up, and what only a structure's chest or
+a block gives has no recipe to show, so the mod adds an information page to such an item in EMI: "Dropped by:
+Stoneling" on the heart of diamond. A page has a line for each kind of source:
+
+- **Dropped by**: the mobs whose loot table holds the item, with the tables that table draws from and the drops the
+  pack adds with its loot modifiers. For every item, with or without a recipe.
+- **Caught by fishing** and **Brushed out of suspicious blocks**: also for every item.
+- **From breaking**: the blocks that drop the item, other than its own block. Only for an item without a recipe.
+- **In structure chests of**: the mods whose chest loot tables hold the item. Only for an item without a recipe.
+
+The page is EMI's **Info** tab on the item. Twilight Forest's **Uncrafting** tab, which has an entry for nearly
+every item and opened first, comes after it: `assets/emi/category/properties/cosmiocraft.json` in the mod gives it
+its place in EMI's order of tabs.
+
+A line names ten mobs, blocks or mods and counts the rest. An item, mob, block or mod that the game does not have
+(an optional mod left out) is skipped, and a page without a line left is not added.
+
+The data is `mods/cosmiocraft/src/main/resources/assets/cosmiocraft/emi/sources.json`, which
+`python tools/build-sources.py` writes from the recipes and loot tables of the pack's mods, of the game and of this
+mod's own source; `--check` says whether it is out of date, and the `Checks` workflow runs that. The file is never
+edited by hand. What a mod adds to loot in code, or with a loot modifier of a kind of its own, is not in the loot
+tables: a page can lack a source, and never names a wrong one. `ItemSources` reads the file and
+`client/emi/SourcePages` is the EMI plugin, which EMI loads by its `@EmiEntrypoint` annotation: a game without EMI
+never loads it.
 
 ## Requirements
 

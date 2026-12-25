@@ -2,6 +2,9 @@
 
 ## 0.3.6
 
+- A new world lets one player in bed skip the night: `newWorld.gameRules` has `playersSleepingPercentage=1` beside
+  `keepInventory=true` by default. A settings file that exists keeps its list, and a world that exists keeps its
+  rules: there the rule is set with `/gamerule playersSleepingPercentage 1` or on the dashboard's World page.
 - The shared goals are named **Common Works**, in Title Case like the quest chapter, in the scoreboard title and
   in the chat line for a passed threshold. English only.
 

@@ -366,7 +366,7 @@ up to three firsts and chapter completions since they last left.
 | `connections.throttleBlockMinutes` | 15 | Minutes the throttle refuses the address |
 | `connections.throttleExempt` | [] | Addresses the throttle never refuses (a proxy's) |
 | `connections.hold` | false | Holds a whitelisted offline-account name arriving from an address it never joined from until `/cosmiocraft approve <name> [<address>]` |
-| `newWorld.gameRules` | ["keepInventory=true"] | Game rules set when the world is created |
+| `newWorld.gameRules` | ["keepInventory=true", "playersSleepingPercentage=1"] | Game rules set when the world is created: items are kept at death, and one player in bed skips the night |
 | `newWorld.spawn` | "" | The new world's spawn as `x,y,z`; empty lets the game choose |
 | `milestones.announceFirsts` | true | Announces server firsts in chat |
 | `milestones.advancementNamespaces` | ["cosmiocraft"] | Advancement namespaces whose first earners are recorded |

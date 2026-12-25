@@ -12,6 +12,7 @@ import io.github.cosmiobeans.cosmiocraft.advancement.SpokeTrigger;
 import io.github.cosmiobeans.cosmiocraft.advancement.Triggers;
 import io.github.cosmiobeans.cosmiocraft.integration.Emotes;
 import io.github.cosmiobeans.cosmiocraft.integration.Speaking;
+import io.github.cosmiobeans.cosmiocraft.sources.ItemSources;
 import java.io.IOException;
 import java.io.Reader;
 import java.lang.reflect.Field;
@@ -661,5 +662,39 @@ public final class GameContentGameTests {
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException("Emotecraft's server API changed", e);
         }
+    }
+
+    /**
+     * The recipe viewer's "where it comes from" file names real things: every item, mob and block of the game itself
+     * that it names is in this game. (Other mods' ids can only be checked in a game that has those mods.)
+     */
+    @GameTest(template = "empty")
+    public static void theSourcesFileNamesTheGamesOwnThings(GameTestHelper helper) {
+        List<ItemSources> all = ItemSources.load();
+        helper.assertTrue(all.size() > 500, "sources.json has " + all.size() + " entries");
+        int checked = 0;
+        for (ItemSources sources : all) {
+            if (sources.item().startsWith("minecraft:")) {
+                helper.assertTrue(BuiltInRegistries.ITEM.getOptional(ResourceLocation.parse(sources.item())).isPresent(),
+                        "no item " + sources.item());
+                checked++;
+            }
+            for (String mob : sources.mobs()) {
+                if (mob.startsWith("minecraft:")) {
+                    helper.assertTrue(BuiltInRegistries.ENTITY_TYPE.getOptional(ResourceLocation.parse(mob)).isPresent(),
+                            "no mob " + mob);
+                    checked++;
+                }
+            }
+            for (String block : sources.blocks()) {
+                if (block.startsWith("minecraft:")) {
+                    helper.assertTrue(BuiltInRegistries.BLOCK.getOptional(ResourceLocation.parse(block)).isPresent(),
+                            "no block " + block);
+                    checked++;
+                }
+            }
+        }
+        helper.assertTrue(checked > 200, "only " + checked + " of the game's own ids were named");
+        helper.succeed();
     }
 }

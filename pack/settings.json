@@ -259,6 +259,13 @@
       "key": "enableClaims",
       "value": "false",
       "why": "Let's Do Foundation's own land claims stay off in singleplayer and LAN worlds too, as on the server: the pack's claims are Open Parties and Claims."
+    },
+    {
+      "file": "config/doggytalents-server.toml",
+      "section": "\"Dog Constants\"",
+      "key": "all_player_cannot_attack_dog",
+      "value": "true",
+      "why": "A player's hit does not hurt a Doggy Talents dog in singleplayer and LAN worlds either, as on the server: a sword swing in a fight beside one's own dog, or a friend's, costs it no health."
     }
   ],
   "server": [
@@ -380,6 +387,13 @@
       "key": "enableClaims",
       "value": "false",
       "why": "Let's Do Foundation's own land claims stay off: the pack's claims are Open Parties and Claims, and two claim systems would each protect land the other doesn't know."
+    },
+    {
+      "file": "config/doggytalents-server.toml",
+      "section": "\"Dog Constants\"",
+      "key": "all_player_cannot_attack_dog",
+      "value": "true",
+      "why": "A player's hit does not hurt a Doggy Talents dog: a sword swing in a fight beside one's own dog, or a friend's, costs it no health. Mobs hurt dogs as before."
     }
   ],
   "client_other": [

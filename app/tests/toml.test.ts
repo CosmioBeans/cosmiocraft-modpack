@@ -35,6 +35,20 @@ describe('TOML', () => {
     expect(lines[1]).toBe("\t\thide_waila = true # Jade's tooltip");
   });
 
+  it('find a section whose name is in double quotes, as a name with a space is', () => {
+    const lines = [
+      '["Dog Constants"]',
+      '\tall_player_cannot_attack_dog = false',
+      '',
+      '[other]',
+      'x = 1',
+    ];
+    setTomlValue(lines, '"Dog Constants"', 'all_player_cannot_attack_dog', 'true');
+    expect(lines[1]).toBe('\tall_player_cannot_attack_dog = true');
+    expect(getTomlValue(lines, '"Dog Constants"', 'all_player_cannot_attack_dog')).toBe('true');
+    expect(lines).toHaveLength(5);
+  });
+
   it('put a new key right after its header', () => {
     const lines = ['[client]', '\ta = 1', '\t[client.visual_options]', '\t\tb = 2'];
     setTomlValue(lines, 'client.visual_options', 'hide_waila', 'true');

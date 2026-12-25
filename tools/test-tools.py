@@ -35,6 +35,7 @@ sign_release = load_module("sign_release", "sign-release.py")
 check_keys = load_module("check_keys", "check-keys.py")
 check_docs = load_module("check_docs", "check-docs.py")
 titles = load_module("titles", "titles.py")
+build_sources = load_module("build_sources", "build-sources.py")
 
 
 def read_json(*parts):
@@ -1577,6 +1578,104 @@ def build_release_source():
     with open(os.path.join(TOOLS, "build-release.py"), encoding="utf-8") as f:
         return f.read()
 
+
+
+class Sources(unittest.TestCase):
+    """tools/build-sources.py: where items come from other than a recipe, read from loot tables."""
+
+    @staticmethod
+    def data(files):
+        d = build_sources.Data()
+        for name, content in files.items():
+            d.add(name, lambda content=content: json.dumps(content).encode("utf-8"))
+        return d
+
+    @staticmethod
+    def table(*entries):
+        return {"type": "minecraft:entity", "pools": [{"rolls": 1, "entries": list(entries)}]}
+
+    @staticmethod
+    def item(name):
+        return {"type": "minecraft:item", "name": name}
+
+    def test_a_recipes_results_in_the_mods_formats(self):
+        made = set()
+        build_sources.results({"type": "minecraft:crafting_shaped", "key": {"a": {"item": "minecraft:stick"}},
+                               "result": {"id": "minecraft:ladder", "count": 3}}, made)
+        build_sources.results({"type": "create:crushing", "ingredients": [{"item": "minecraft:gravel"}],
+                               "results": [{"id": "minecraft:flint", "chance": 0.25}, {"item": "clay_ball"}]}, made)
+        build_sources.results({"type": "minecraft:smelting", "ingredient": {"item": "minecraft:raw_iron"},
+                               "result": "minecraft:iron_ingot"}, made)
+        self.assertEqual({"minecraft:ladder", "minecraft:flint", "minecraft:clay_ball", "minecraft:iron_ingot"}, made)
+
+    def test_a_tables_items_with_the_tables_it_draws_from(self):
+        tables = {
+            "a:entities/boss": self.table(self.item("a:trophy"), {"type": "minecraft:loot_table", "value": "a:shared"},
+                                          {"type": "minecraft:alternatives", "children": [self.item("bone")]},
+                                          {"type": "minecraft:tag", "name": "c:gems"}),
+            "a:shared": self.table(self.item("a:scale"), {"type": "minecraft:loot_table", "value": "a:entities/boss"}),
+        }
+        self.assertEqual({"a:trophy", "a:scale", "minecraft:bone"},
+                         build_sources.table_items(tables["a:entities/boss"], tables, ("a:entities/boss",)))
+
+    def test_sources_by_kind_and_only_what_the_game_names(self):
+        d = self.data({
+            "assets/a/lang/en_us.json": {"entity.a.boss": "Boss", "block.a.bush": "Bush", "block.a.rose": "Rose",
+                                         "block.a.potted_rose": "Potted Rose", "item.a.x": "X"},
+            "data/a/loot_table/entities/boss.json": self.table(self.item("a:trophy"), self.item("a:ingot")),
+            "data/a/loot_table/entities/unnamed.json": self.table(self.item("a:trophy")),
+            "data/a/loot_table/entities/sheep/white.json": self.table(self.item("a:trophy")),
+            "data/a/loot_table/gameplay/fishing/fish.json": self.table(self.item("a:carp")),
+            "data/a/loot_table/archaeology/ruin.json": self.table(self.item("a:sherd")),
+            "data/a/loot_table/chests/tower.json": self.table(self.item("a:relic"), self.item("a:ingot")),
+            "data/a/loot_table/blocks/bush.json": self.table(self.item("a:berry"), self.item("a:ingot")),
+            "data/a/loot_table/blocks/rose.json": self.table(self.item("a:rose")),
+            "data/a/loot_table/blocks/potted_rose.json": self.table(self.item("a:rose"), self.item("air")),
+            "data/a/recipe/ingot.json": {"type": "minecraft:smelting", "result": {"id": "a:ingot"}},
+        })
+        self.assertEqual({
+            "a:berry": {"blocks": ["a:bush"]},
+            "a:carp": {"fishing": True},
+            # A recipe makes the ingot: the mob that drops it is still named, the chest and the block are not.
+            "a:ingot": {"mobs": ["a:boss"]},
+            "a:relic": {"chests": ["a"]},
+            "a:sherd": {"brushing": True},
+            "a:trophy": {"mobs": ["a:boss"]},
+        }, build_sources.sources(d))
+
+    def test_the_packs_own_tables_count_where_a_listed_modifier_adds_them(self):
+        modifier = {"type": "neoforge:add_table", "table": "cosmiocraft:entities/a/boss",
+                    "conditions": [{"condition": "neoforge:loot_table_id", "loot_table_id": "a:entities/boss"}]}
+        files = {
+            "assets/a/lang/en_us.json": {"entity.a.boss": "Boss"},
+            "data/a/loot_table/entities/boss.json": self.table(self.item("a:scale")),
+            "data/cosmiocraft/loot_table/entities/a/boss.json": self.table(self.item("minecraft:diamond")),
+            "data/cosmiocraft/loot_table/chests/quest_bag.json": self.table(self.item("minecraft:emerald")),
+            "data/cosmiocraft/loot_modifiers/boss.json": modifier,
+            "data/cosmiocraft/loot_modifiers/unlisted.json": dict(modifier, table="cosmiocraft:chests/quest_bag"),
+            "data/neoforge/loot_modifiers/global_loot_modifiers.json": {"entries": ["cosmiocraft:boss"]},
+        }
+        self.assertEqual({"a:scale": {"mobs": ["a:boss"]}, "minecraft:diamond": {"mobs": ["a:boss"]}},
+                         build_sources.sources(self.data(files)))
+
+    def test_a_blocks_own_item_and_the_files_text(self):
+        self.assertTrue(build_sources.own_block("a:rose", "a:rose"))
+        self.assertTrue(build_sources.own_block("a:rose", "a:potted_rose"))
+        self.assertTrue(build_sources.own_block("a:naga_trophy", "a:naga_wall_trophy"))
+        self.assertFalse(build_sources.own_block("a:berry", "a:berry_bush"))
+        self.assertFalse(build_sources.own_block("a:rose", "b:rose"))
+        text = build_sources.text({"a:berry": {"blocks": ["a:bush"]}, "a:carp": {"fishing": True}})
+        self.assertEqual({"a:berry": {"blocks": ["a:bush"]}, "a:carp": {"fishing": True}}, json.loads(text)["items"])
+        # One item a line, so that a change shows as the lines it touches.
+        self.assertEqual(['    "a:berry": {"blocks": ["a:bush"]},', '    "a:carp": {"fishing": true}'],
+                         text.splitlines()[3:5])
+
+    def test_the_mods_file_is_the_one_the_tool_writes(self):
+        with open(build_sources.OUT, encoding="utf-8") as f:
+            file = json.load(f)
+        self.assertEqual(build_sources.ABOUT, file["about"])
+        self.assertIn("quark:stoneling", file["items"]["quark:diamond_heart"]["mobs"])
+        self.assertEqual(sorted(file["items"]), list(file["items"]))
 
 
 class Titles(unittest.TestCase):
