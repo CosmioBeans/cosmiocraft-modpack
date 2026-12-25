@@ -4,7 +4,12 @@ on:
   push:
     branches: [main]
   pull_request:
-  workflow_call:   # the release workflow runs these on the tagged commit before it builds anything
+  workflow_call:   # the release workflows run these on the tagged commit before they build anything
+    inputs:
+      app-without-mac:
+        description: Leaves the app's macOS job out. The pack's release sets it; it publishes no app.
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -149,13 +154,16 @@ jobs:
 
   app:
     # The CosmioCraft app in app/: type checks, style checks, formatting, tests, a build and the installers, on every
-    # system it runs on. A job that no runner takes fails its run after 15 minutes, a release's run included: on
+    # system it runs on. A job that no runner takes fails its run after 15 minutes, the app's release run included: on
     # 2026-12-23 GitHub's macOS runners took none, and macos-latest was out of the list for a day. Without it,
     # app-release.yml publishes the Windows and Linux files alone.
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest, ubuntu-latest]
+        # A pack release (release.yml) leaves macOS out: it publishes no app, and a run waits as long as GitHub has
+        # no macOS runner free, which held the releases of pack 1.8.0 and 1.8.1. Pull requests, pushes to main and
+        # the app's release (app-release.yml) run all three.
+        os: ${{ fromJSON(inputs.app-without-mac && '["windows-latest", "ubuntu-latest"]' || '["windows-latest", "macos-latest", "ubuntu-latest"]') }}
     runs-on: ${{ matrix.os }}
     defaults:
       run:

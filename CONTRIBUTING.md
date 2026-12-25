@@ -405,8 +405,10 @@ ones, which go in with a change of their own.
    add that section), and add its link
    (`[x.y.z]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/vx.y.z`) at the bottom.
 2. Commit, then tag and push: `git tag vx.y.z && git push origin main vx.y.z`.
-3. The release workflow runs every check, builds the zip, the tar.gz and `SHA256SUMS`, and publishes them as the
-   GitHub release with the changelog section as its notes.
+3. The release workflow runs every check but the app's on macOS, builds the zip, the tar.gz and `SHA256SUMS`, and
+   publishes them as the GitHub release with the changelog section as its notes. A pack release publishes no app,
+   and its run would wait for as long as GitHub has no macOS runner free; the push to `main` runs the app's checks
+   on all three systems.
 4. Once releases are signed, the workflow leaves the release as a draft, and `python tools/sign-release.py sign vx.y.z`
    checks, signs and publishes it ([Signed releases](#signed-releases)).
 

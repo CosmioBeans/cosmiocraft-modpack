@@ -10,7 +10,11 @@ permissions:
 jobs:
   check:
     # Every check in check.yml, on the tagged commit (it downloads and reads the mod jars; the release job doesn't).
+    # The app's macOS job is left out: this release publishes no app, and the job waits as long as GitHub has no
+    # macOS runner free. The push of the commit to main runs all three systems.
     uses: ./.github/workflows/check.yml
+    with:
+      app-without-mac: true
 
   release:
     needs: check
