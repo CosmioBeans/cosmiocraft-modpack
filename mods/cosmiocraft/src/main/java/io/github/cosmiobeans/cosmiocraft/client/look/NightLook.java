@@ -94,6 +94,21 @@ public final class NightLook {
     /** A gray darker than this is the line of a dark sign, in a picture no larger than {@link #SIGN_SIZE}. */
     private static final int SIGN = 110;
     private static final int SIGN_SIZE = 24;
+    /**
+     * A bar's grays and their colors, darkest first: the outline, the frame's dark line, the lines between its
+     * slots, and its light line. A lighter gray is the frame's shine in one corner and takes the light line's
+     * color, so the frame is the same from end to end.
+     */
+    private static final int[][] BAR = {
+        {0, 0x04070E}, {93, 0x142347}, {126, 0x1D3465}, {147, 0x2A477F}, {255, 0x2A477F},
+    };
+    /** The same for a marker drawn over a bar, the frame around the slot in use: the stars' light. */
+    private static final int[][] MARKER = {
+        {0, 0x04070E}, {98, 0x5873AB}, {165, 0x8EA3CF}, {217, 0xC9D4F2}, {255, 0xC9D4F2},
+    };
+    /** A marker's grays are light from here on, and a bar's see-through inside is darker than {@link #SHADE}. */
+    private static final int MARKER_LIGHT = 150;
+    private static final int SHADE = 64;
 
     private NightLook() {
     }
@@ -165,6 +180,57 @@ public final class NightLook {
                 pixels[i] = withAlpha(color, pixel);
             }
         }
+    }
+
+    /**
+     * Repaints a bar the game draws over the world: the row of nine slots at the foot of the screen, the slot of
+     * the other hand beside it, and the frame around the slot in use. Its frame is a band of grays that differ a
+     * little from pixel to pixel, and {@link #apply(int[], int, int, boolean)} would read some of them as a drawing
+     * and the rest as a slot's edge, which leaves the frame in pieces. Here every gray takes one of the sky's blues
+     * by its lightness alone, so the frame is the same from the first slot to the last, and the dark, see-through
+     * inside takes the sky's darkest. A marker, the frame around the slot in use, takes the stars' light.
+     */
+    public static void bar(int[] pixels, int width, int height) {
+        if (width <= 0 || height <= 0 || pixels.length < width * height) {
+            return;
+        }
+        int[][] colors = isMarker(pixels, width, height) ? MARKER : BAR;
+        for (int i = 0; i < width * height; i++) {
+            int pixel = pixels[i];
+            if (alpha(pixel) == 0) {
+                continue;
+            }
+            int color;
+            if (alpha(pixel) <= 200 && strongest(pixel) < SHADE) {
+                // The game's own inside is a dark olive. It is too dark to show on gray, and shows beside blue.
+                color = ramp(RAMP, strongest(pixel));
+            } else {
+                color = mix(pixel, ramp(colors, lightness(pixel)), share(pixel, TINT, COLOR));
+            }
+            pixels[i] = withAlpha(color, pixel);
+        }
+    }
+
+    /**
+     * Whether a bar's picture is a marker: a quarter or more of it is clear, and half or more of what is drawn in
+     * it, the outline aside, is light.
+     */
+    private static boolean isMarker(int[] pixels, int width, int height) {
+        int clear = 0;
+        int drawn = 0;
+        int light = 0;
+        for (int i = 0; i < width * height; i++) {
+            int pixel = pixels[i];
+            if (alpha(pixel) < 40) {
+                clear++;
+            } else if (alpha(pixel) > 200 && strongest(pixel) > 24) {
+                drawn++;
+                if (lightness(pixel) >= MARKER_LIGHT) {
+                    light++;
+                }
+            }
+        }
+        return clear * 4 >= width * height && drawn > 0 && light * 2 >= drawn;
     }
 
     /** One pixel of the panel: the sky's two blues, a star now and then, and grass that hangs from the rim. */

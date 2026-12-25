@@ -129,7 +129,11 @@ public final class Look {
             if (answer == PictureList.Answer.WINDOWS && !NightLook.isWindow(pixels, width, height)) {
                 return new ByteArrayInputStream(file);
             }
-            NightLook.apply(pixels, width, height, answer == PictureList.Answer.WHOLE);
+            if (answer == PictureList.Answer.BAR) {
+                NightLook.bar(pixels, width, height);
+            } else {
+                NightLook.apply(pixels, width, height, answer == PictureList.Answer.WHOLE);
+            }
             for (int y = 0; y < height; y++) {
                 for (int x = 0; x < width; x++) {
                     image.setPixelRGBA(x, y, redAndBlueSwapped(pixels[y * width + x]));

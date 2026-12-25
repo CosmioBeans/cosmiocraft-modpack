@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.13
+
+- The hotbar's frame is the same from the first slot to the last. The dark look read some of the frame's grays as a
+  drawing and painted only those light, which left the frame in pieces: a corner here, half a line there. The hotbar,
+  the slot of the other hand beside it and the frame around the slot in use now have a painter of their own
+  (`NightLook.bar`, the mark `=` in the look's list): the frame in one blue of the sky, the slots' inside without the
+  game's dark olive, and the frame around the slot in use in the stars' light in place of the game's faint green.
+
 ## 0.2.12
 
 - The windows of the game and its mods have the pack's own dark look: the night sky with a few stars under a rim of

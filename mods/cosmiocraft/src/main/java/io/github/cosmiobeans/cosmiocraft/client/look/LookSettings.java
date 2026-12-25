@@ -65,9 +65,11 @@ public record LookSettings(boolean dark, List<String> pictures, List<String> own
             "minecraft:textures/gui/sprites/statistics/*",
             "minecraft:textures/gui/sprites/transferable_list/*",
             "minecraft:textures/gui/sprites/world_list/*",
-            "minecraft:textures/gui/sprites/hud/hotbar.png",
-            "minecraft:textures/gui/sprites/hud/hotbar_offhand_left.png",
-            "minecraft:textures/gui/sprites/hud/hotbar_offhand_right.png",
+            // The hotbar, the slot of the other hand beside it, and the frame around the slot in use.
+            "=minecraft:textures/gui/sprites/hud/hotbar.png",
+            "=minecraft:textures/gui/sprites/hud/hotbar_offhand_left.png",
+            "=minecraft:textures/gui/sprites/hud/hotbar_offhand_right.png",
+            "=minecraft:textures/gui/sprites/hud/hotbar_selection.png",
             // Mods whose windows have parts of their own or colors of their own.
             "jei:textures/gui/sprites/*",
             "curios:textures/gui/*",

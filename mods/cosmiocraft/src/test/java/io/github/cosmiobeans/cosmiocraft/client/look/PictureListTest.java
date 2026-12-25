@@ -18,14 +18,15 @@ class PictureListTest {
     @Test
     void theLastEntryThatFitsDecides() {
         PictureList list = new PictureList(List.of("textures/gui/*", "!a:textures/gui/page.png", "?b:*", " c:x.png ",
-                "+d:rows*.png"));
+                "+d:rows*.png", "=e:bar.png"));
+        assertEquals(Answer.BAR, list.answer("e", "bar.png"));
         assertEquals(Answer.WHOLE, list.answer("d", "rows_1.png"));
         assertEquals(Answer.YES, list.answer("a", "textures/gui/deep/window.png"));
         assertEquals(Answer.NO, list.answer("a", "textures/gui/page.png"));
         assertEquals(Answer.WINDOWS, list.answer("b", "textures/gui/window.png"));
         assertEquals(Answer.YES, list.answer("c", "x.png"));
         assertEquals(Answer.NO, list.answer("c", "y.png"));
-        assertEquals(5, list.size());
+        assertEquals(6, list.size());
     }
 
     @Test
@@ -42,7 +43,9 @@ class PictureListTest {
         assertEquals(Answer.YES, pack("minecraft:textures/gui/container/furnace.png"));
         assertEquals(Answer.YES, pack("minecraft:textures/gui/sprites/container/slot.png"));
         assertEquals(Answer.YES, pack("minecraft:textures/gui/advancements/window.png"));
-        assertEquals(Answer.YES, pack("minecraft:textures/gui/sprites/hud/hotbar.png"));
+        assertEquals(Answer.BAR, pack("minecraft:textures/gui/sprites/hud/hotbar.png"));
+        assertEquals(Answer.BAR, pack("minecraft:textures/gui/sprites/hud/hotbar_offhand_left.png"));
+        assertEquals(Answer.BAR, pack("minecraft:textures/gui/sprites/hud/hotbar_selection.png"));
         assertEquals(Answer.YES, pack("minecraft:textures/gui/container/enchanting_table.png"));
         assertEquals(Answer.YES, pack("quark:textures/misc/matrix_enchanting.png"));
         assertEquals(Answer.YES, pack("supplementaries:textures/item/gui_slots/empty_slot_flag.png"));
@@ -51,7 +54,7 @@ class PictureListTest {
     @Test
     void theRestOfTheGameStays() {
         assertEquals(Answer.NO, pack("minecraft:textures/gui/sprites/hud/heart/full.png"));
-        assertEquals(Answer.NO, pack("minecraft:textures/gui/sprites/hud/hotbar_selection.png"));
+        assertEquals(Answer.NO, pack("minecraft:textures/gui/sprites/hud/hotbar_attack_indicator_progress.png"));
         assertEquals(Answer.NO, pack("minecraft:textures/gui/sprites/widget/button.png"));
         assertEquals(Answer.NO, pack("minecraft:textures/gui/title/minecraft.png"));
         assertEquals(Answer.NO, pack("minecraft:textures/gui/book.png"));

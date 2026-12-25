@@ -202,8 +202,12 @@ grass along its top edge (`client/look`). The look has four parts, all in a play
 any run of characters; one without a namespace holds for every mod. Entries are read in order and the last one that fits
 a picture decides. A mark in front says what happens: none, the pictures take the look; `?`, each takes it if it holds a
 window (300 pixels of the panels' gray, or a quarter of it in the panels' and slots' grays); `+`, they take it with all
-their colors, each a step lighter, for a picture whose rows or buttons have colors other than the game's; `!`, they
-stay. The list starts with `?textures/gui/*`, so a mod's windows in the usual folder are found without being named, and
+their colors, each a step lighter, for a picture whose rows or buttons have colors other than the game's; `=`, they
+take it as a bar over the world (`NightLook.bar`): every gray of the frame takes one of the sky's blues by its lightness
+alone, so the frame is the same from end to end, the dark see-through inside takes the sky's darkest, and a frame that
+marks a slot takes the stars' light; `!`, they stay. The hotbar, the slot of the other hand and the frame around the
+slot in use are bars: read as a window, the grays of the hotbar's frame count partly as a drawing and come out in
+pieces. The list starts with `?textures/gui/*`, so a mod's windows in the usual folder are found without being named, and
 then names what that search can't find (JEI's parts, Create's windows in their own colors, Sophisticated's sheets of
 controls) and what stays: the game's display over the world except the hotbar, titles, books' pages, and the mods that
 draw a dark look themselves (FTB's, Xaero's maps, Timeless and Classics Zero).

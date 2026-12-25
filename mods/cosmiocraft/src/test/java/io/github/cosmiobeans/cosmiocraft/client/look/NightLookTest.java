@@ -35,6 +35,77 @@ class NightLookTest {
         return ((pixel >> 16 & 0xFF) + (pixel >> 8 & 0xFF) + (pixel & 0xFF)) / 3;
     }
 
+    /**
+     * A bar as the game draws its hotbar: a black line around it, a frame of grays that differ a little from pixel
+     * to pixel (a light line, a dark line beside it, and the lines between the slots), and inside the frame the
+     * dark, see-through olive of each slot. Some of the frame's grays are the grays of a window's slots.
+     */
+    private static int[] bar(int width, int height) {
+        int[] pixels = new int[width * height];
+        for (int y = 0; y < height; y++) {
+            for (int x = 0; x < width; x++) {
+                boolean line = x == 0 || y == 0 || x == width - 1 || y == height - 1;
+                boolean frame = x <= 2 || y <= 2 || x >= width - 3 || y >= height - 3 || x % 20 <= 2;
+                int gray = (y == 1 || x == 1 ? 0x93 : y == 2 || x % 20 == 1 ? 0x5D : 0x7E)
+                        + NightLook.noise(x, y, 9) % 9 - 4;
+                pixels[y * width + x] = line ? BLACK : frame ? 0xFF000000 | gray * 0x010101 : 0xBA272505;
+            }
+        }
+        return pixels;
+    }
+
+    @Test
+    void aBarsFrameIsTheSameFromEndToEnd() {
+        int width = 182;
+        int height = 22;
+        int[] pixels = bar(width, height);
+        NightLook.bar(pixels, width, height);
+        // The frame's light line along the top: one blue from the first slot to the last.
+        int first = pixels[width + 5];
+        for (int x = 2; x < width - 2; x++) {
+            int pixel = pixels[width + x];
+            assertEquals(0xFF, pixel >>> 24, "opaque at " + x);
+            assertTrue((pixel & 0xFF) > (pixel >> 16 & 0xFF), "blue at " + x);
+            assertTrue(Math.abs(light(pixel) - light(first)) <= 6, "even at " + x);
+        }
+        // The lines between the slots: the same at every slot.
+        for (int slot = 1; slot < 9; slot++) {
+            assertTrue(Math.abs(light(pixels[10 * width + slot * 20 + 1]) - light(pixels[10 * width + 21])) <= 8,
+                    "line of slot " + slot);
+        }
+        // No piece of the frame is read as a drawing and painted in its ink: nothing is lighter than the light line.
+        for (int i = 0; i < width * height; i++) {
+            assertTrue(light(pixels[i]) <= light(0x2A477F) + 1, "at " + i % width + "," + i / width);
+        }
+        // A slot's inside stays see-through and gives up its olive for the sky's darkest.
+        int inside = pixels[10 * width + 10];
+        assertEquals(0xBA, inside >>> 24);
+        assertTrue((inside & 0xFF) >= (inside >> 16 & 0xFF) && light(inside) < 24, Integer.toHexString(inside));
+        assertEquals(0xFF04070E, pixels[0]);
+    }
+
+    @Test
+    void theFrameAroundTheSlotInUseTakesTheStarsLight() {
+        // The game's frame: 24 by 23, a light ring of faintly green grays around nothing.
+        int width = 24;
+        int height = 23;
+        int[] pixels = new int[width * height];
+        for (int y = 0; y < height; y++) {
+            for (int x = 0; x < width; x++) {
+                int ring = Math.min(Math.min(x, y), Math.min(width - 1 - x, height - 1 - y));
+                pixels[y * width + x] = ring == 0 ? BLACK : ring == 1 ? 0xFFD5E8D0 : ring == 2 ? 0xFFA1B29D
+                        : ring == 3 ? 0xFF5F6D5C : 0;
+            }
+        }
+        NightLook.bar(pixels, width, height);
+        assertEquals(0xFFC9D4F2, pixels[width + 5]);
+        int middle = pixels[2 * width + 5];
+        int inner = pixels[3 * width + 5];
+        assertTrue(light(middle) < light(pixels[width + 5]) && light(inner) < light(middle));
+        assertTrue((inner & 0xFF) > (inner >> 16 & 0xFF), "blue " + Integer.toHexString(inner));
+        assertEquals(0, pixels[10 * width + 10]);
+    }
+
     @Test
     void aPanelBecomesTheNightSky() {
         int[] pixels = window();
