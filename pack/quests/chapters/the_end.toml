@@ -6,7 +6,7 @@ mods = ["yungs-better-end-island"]
 
 [[quest]]
 key = "eyes"
-title = "Eyes of ender"
+title = "Eyes of Ender"
 needs = "nether:blaze_rod"
 text = "Ender pearls and blaze powder. A thrown eye flies toward the nearest stronghold."
 item = "minecraft:ender_eye*12"
@@ -14,7 +14,7 @@ give = ["minecraft:ender_eye*2", "minecraft:torch*16"]
 
 [[quest]]
 key = "stronghold"
-title = "Finding the portal"
+title = "Finding the Portal"
 needs = ["eyes", "structures:stronghold"]
 text = "Eyes fill the portal frame in the stronghold's portal room."
 advancement = "cosmiocraft:world/end_portal"
@@ -42,12 +42,12 @@ size = 1.5
 text = "The crystals on the towers come down first, then the dragon, together."
 kill = "minecraft:ender_dragon"
 loot = "minecraft:chests/end_city_treasure"
-loot_title = "Dragon's hoard"
+loot_title = "Dragon's Hoard"
 xp_levels = 30
 
 [[quest]]
 key = "egg"
-title = "The next generation"
+title = "The Next Generation"
 needs = "dragon"
 optional = true
 text = "The egg teleports when hit. A piston, or a torch under it, does the trick."
@@ -56,7 +56,7 @@ give = "minecraft:end_rod*8"
 
 [[quest]]
 key = "breath"
-title = "In need of a mint"
+title = "In Need of a Mint"
 needs = "dragon"
 optional = true
 text = "Dragon's breath, caught in a glass bottle."
@@ -65,7 +65,7 @@ give = "minecraft:gunpowder*8"
 
 [[quest]]
 key = "gateway"
-title = "Remote getaway"
+title = "Remote Getaway"
 needs = "dragon"
 text = "An ender pearl, thrown into the small gateway the dragon leaves behind."
 advancement = "minecraft:end/enter_end_gateway"
@@ -73,7 +73,7 @@ give = ["minecraft:golden_carrot*8", "minecraft:water_bucket"]
 
 [[quest]]
 key = "end_city"
-title = "The city at the end of the game"
+title = "The City at the End of the Game"
 needs = "gateway"
 text = "An End city, on the islands beyond the gateway."
 advancement = "minecraft:end/find_end_city"
@@ -81,7 +81,7 @@ give = ["minecraft:golden_apple*2", "minecraft:phantom_membrane*3"]
 
 [[quest]]
 key = "levitate"
-title = "Great view from up here"
+title = "Great View from Up Here"
 needs = "end_city"
 text = "Shulker bullets make their targets float. Best not to look down."
 advancement = "minecraft:end/levitate"
@@ -89,14 +89,14 @@ give = "minecraft:golden_carrot*8"
 
 [[quest]]
 key = "shulker_box"
-title = "Portable storage"
+title = "Portable Storage"
 needs = "end_city"
 item = "minecraft:shulker_box"
 give = "minecraft:shulker_shell*2"
 
 [[quest]]
 key = "elytra"
-title = "Sky's the limit"
+title = "Sky's the Limit"
 needs = "end_city"
 shape = "hexagon"
 text = "An elytra, found on an End ship."
@@ -105,16 +105,16 @@ give = "minecraft:firework_rocket*64"
 
 [[quest]]
 key = "end_castle"
-title = "End castle"
+title = "End Castle"
 needs = "gateway"
 text = "Dungeons and Taverns hides castles, lighthouses and ships in the outer End."
 advancement = "nova_structures:end/find_end_castle"
 loot = "nova_structures:chests/end_castle/greater_loot"
-loot_title = "Castle treasure"
+loot_title = "Castle Treasure"
 
 [[quest]]
 key = "end_lighthouse"
-title = "End lighthouse"
+title = "End Lighthouse"
 needs = "end_castle"
 text = "A lighthouse on the outer islands."
 advancement = "nova_structures:end/find_end_lighthouse"
@@ -122,7 +122,7 @@ give = "minecraft:sea_lantern*8"
 
 [[quest]]
 key = "end_ship"
-title = "Another ship"
+title = "Another Ship"
 needs = "end_castle"
 text = "An End ship without a city, over the outer islands."
 advancement = "nova_structures:end/find_end_ship"
@@ -138,7 +138,7 @@ xp_levels = 15
 
 [[quest]]
 key = "end_tower"
-title = "End tower"
+title = "End Tower"
 needs = "gateway"
 optional = true
 structure = "structory_towers:end/end_tower"
@@ -146,7 +146,7 @@ give = "minecraft:ender_pearl*2"
 
 [[quest]]
 key = "end_wilds"
-title = "End wilds"
+title = "End Wilds"
 needs = "gateway"
 text = "Biomes O' Plenty grows new End biomes: the wilds, the reef and the corruption."
 biome = "biomesoplenty:end_wilds"
@@ -154,16 +154,16 @@ give = "minecraft:chorus_fruit*8"
 
 [[quest]]
 key = "respawn"
-title = "The End... again"
+title = "The End... Again"
 needs = "dragon"
 optional = true
-text = "Four end crystals on the exit portal bring the dragon back. The Boss rematches chapter rewards it."
+text = "Four end crystals on the exit portal bring the dragon back. The Boss Rematches chapter rewards it."
 advancement = "minecraft:end/respawn_dragon"
 give = "minecraft:golden_apple*2"
 
 [[quest]]
 key = "mega_ship"
-title = "Ship shape"
+title = "Ship Shape"
 needs = "gateway"
 text = "Moog's End Structures moors great ships in the outer End: plain ones, deepslate ones, royal ones, and one named the Bloody Mary. Any one counts."
 advancement = "mes:mega_ship"
@@ -171,16 +171,16 @@ give = "minecraft:ender_pearl*4"
 
 [[quest]]
 key = "ship_treasure"
-title = "Loot and behold"
+title = "Loot and Behold"
 needs = "mega_ship"
 text = "The treasure chest of a great ship, opened."
 advancement = "mes:ship_treasure"
 loot = "cosmiocraft:chests/quest_bag_uncommon"
-loot_title = "Deckhand's share"
+loot_title = "Deckhand's Share"
 
 [[quest]]
 key = "crashed_ship"
-title = "Crash course"
+title = "Crash Course"
 needs = "mega_ship"
 optional = true
 text = "A great ship that crashed."
@@ -189,7 +189,7 @@ give = "minecraft:phantom_membrane*2"
 
 [[quest]]
 key = "phantom_citadel"
-title = "Phantom citadel"
+title = "Phantom Citadel"
 needs = "gateway"
 text = "A citadel of Moog's End Structures, in the outer End."
 advancement = "mes:phantom_citadel"
@@ -197,7 +197,7 @@ give = "minecraft:phantom_membrane*2"
 
 [[quest]]
 key = "enderskog"
-title = "Barking up the right tree"
+title = "Barking Up the Right Tree"
 needs = "gateway"
 optional = true
 text = "The enderskog, a great tree of the outer End."
@@ -206,17 +206,17 @@ give = "minecraft:chorus_fruit*8"
 
 [[quest]]
 key = "end_landmarks"
-title = "End to end"
+title = "End to End"
 needs = ["ship_treasure", "phantom_citadel", "enderskog"]
 optional = true
 text = "Seven landmarks of the outer End: the enderkeep courtyard, the phantom citadel, the mystical archway, a great ship, the enderskog, the starlight voyager and the mythic garden."
 advancement = "mes:all_landmarks"
 loot = "cosmiocraft:chests/quest_bag_rare"
-loot_title = "Voyager's bag"
+loot_title = "Voyager's Bag"
 
 [[quest]]
 key = "corrupted_pearl"
-title = "Corrupted pearl"
+title = "Corrupted Pearl"
 needs = "enter"
 optional = true
 text = "The endermen of the End drop the corrupted pearl. Thrown, it teleports what it hits to a random place."

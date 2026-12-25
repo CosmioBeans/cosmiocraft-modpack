@@ -1,5 +1,5 @@
 // Players, in two views. The whitelist view: the whitelist with each player's status and actions and a line to add a
-// player, former players, Common works and the server's records (from the server mod's files, when it has
+// player, former players, Common Works and the server's records (from the server mod's files, when it has
 // written them), and quest progress by party. The address view (addresses.js): every name and address
 // in the log's connection attempts, and the game's bans. The page fits the window: in each view the long lists take
 // the height left and scroll inside their frames.
@@ -399,7 +399,7 @@ async function showWhitelist({ into, head, status, ctx, showAttempts }) {
             : action(rowButton, P.addAgain, () => post('players', { name: p.name, action: 'add', account: p.account === 'none' ? 'none' : 'microsoft' }).then(doneText), { where: result, after: load })))))));
   }
 
-  // ---- Common works and the server's records --------------------------------------------------------------------
+  // ---- Common Works and the server's records --------------------------------------------------------------------
 
   /** Each goal's score against its next threshold, and when it passed the ones behind it. */
   function drawWorks() {

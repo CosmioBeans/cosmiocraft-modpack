@@ -1,4 +1,4 @@
-title = "Gear and combat"
+title = "Gear and Combat"
 subtitle = "Better Combat, Simply Swords, Artifacts and the rest of the kit"
 icon = "simplyswords:iron_longsword"
 xp = 60
@@ -6,7 +6,7 @@ mods = ["better-combat", "curios"]
 
 [[quest]]
 key = "swing"
-title = "In full swing"
+title = "In Full Swing"
 needs = "stone_age:iron"
 text = [
   "Better Combat gives every weapon its own swings and combos. Clicking again and again chains them.",
@@ -17,7 +17,7 @@ give = "minecraft:iron_ingot*4"
 
 [[quest]]
 key = "pick_a_weapon"
-title = "Weapon of choice"
+title = "Weapon of Choice"
 needs = "swing"
 text = [
   "Simply Swords has katanas, spears, glaives, scythes, greathammers, twinblades and more.",
@@ -28,15 +28,15 @@ give = ["minecraft:golden_apple", "minecraft:cooked_beef*8"]
 
 [[quest]]
 key = "diamond_weapon"
-title = "Heavy hitter"
+title = "Heavy Hitter"
 needs = "pick_a_weapon"
 item = "simplyswords:diamond_greathammer"
 loot = "cosmiocraft:chests/quest_bag_common"
-loot_title = "Small supply bag"
+loot_title = "Small Supply Bag"
 
 [[quest]]
 key = "netherite_weapon"
-title = "Netherite edge"
+title = "Netherite Edge"
 needs = "diamond_weapon"
 text = "A diamond weapon upgrades at a smithing table with a netherite upgrade template."
 item = "simplyswords:netherite_claymore"
@@ -44,7 +44,7 @@ xp_levels = 10
 
 [[quest]]
 key = "runic"
-title = "Runic power"
+title = "Runic Power"
 needs = "diamond_weapon"
 optional = true
 text = "Runic tablets put a random magic power on a weapon at the smithing table."
@@ -53,7 +53,7 @@ give = "minecraft:lapis_lazuli*8"
 
 [[quest]]
 key = "unique"
-title = "A weapon with a name"
+title = "A Weapon with a Name"
 needs = "swing"
 text = [
   "Unique weapons (gold names) hide in dungeon and structure chests, each with its own ability.",
@@ -61,11 +61,11 @@ text = [
 ]
 advancement = "cosmiocraft:tools/unique_weapon"
 loot = "minecraft:chests/simple_dungeon"
-loot_title = "A dungeon chest's worth"
+loot_title = "A Dungeon Chest's Worth"
 
 [[quest]]
 key = "bow"
-title = "Taking aim"
+title = "Taking Aim"
 needs = "stone_age:wood"
 text = "Anything, hit with an arrow."
 advancement = "minecraft:adventure/shoot_arrow"
@@ -89,7 +89,7 @@ text = [
 ]
 kill = "artifacts:mimic"
 loot = "minecraft:chests/abandoned_mineshaft"
-loot_title = "A mineshaft chest's worth"
+loot_title = "A Mineshaft Chest's Worth"
 
 [[quest]]
 key = "bookshelves"
@@ -109,7 +109,7 @@ give = ["minecraft:smithing_table", "minecraft:amethyst_shard*4"]
 
 [[quest]]
 key = "trim"
-title = "Crafting a new look"
+title = "Crafting a New Look"
 needs = "anvil"
 text = "Armor trim templates come from structures all over the world."
 advancement = "minecraft:adventure/trim_with_any_armor_pattern"
@@ -122,11 +122,11 @@ needs = "pick_a_weapon"
 text = "Evokers drop totems of undying. One held in hand cheats death once."
 advancement = "minecraft:adventure/totem_of_undying"
 loot = "cosmiocraft:chests/quest_bag_common"
-loot_title = "Small supply bag"
+loot_title = "Small Supply Bag"
 
 [[quest]]
 key = "trident"
-title = "A throwaway joke"
+title = "A Throwaway Joke"
 needs = "pick_a_weapon"
 optional = true
 text = "Drowned sometimes carry tridents."
@@ -135,7 +135,7 @@ give = "minecraft:turtle_helmet"
 
 [[quest]]
 key = "monsters_hunted"
-title = "Monsters hunted"
+title = "Monsters Hunted"
 needs = "totem"
 optional = true
 shape = "hexagon"
@@ -146,11 +146,11 @@ text = [
 advancement = "minecraft:adventure/kill_all_mobs"
 xp_levels = 20
 loot = "cosmiocraft:chests/quest_bag_epic"
-loot_title = "Treasure bag"
+loot_title = "Treasure Bag"
 
 [[quest]]
 key = "hulk_hammer"
-title = "Hulk smash"
+title = "Hulk Smash"
 needs = "totem"
 optional = true
 text = "The mutant zombie drops the Hulk Hammer. Its slam breaks blocks, even with the game rule mobGriefing off, since a player swings it."
@@ -159,7 +159,7 @@ give = "minecraft:golden_apple"
 
 [[quest]]
 key = "mutant_armor"
-title = "No bones about it"
+title = "No Bones About It"
 needs = "totem"
 optional = true
 text = [
@@ -171,7 +171,7 @@ give = "minecraft:arrow*32"
 
 [[quest]]
 key = "corrupted_blade"
-title = "Corrupted blade"
+title = "Corrupted Blade"
 needs = "the_end:enter"
 optional = true
 text = [
@@ -183,7 +183,7 @@ give = "minecraft:ender_pearl*2"
 
 [[quest]]
 key = "corrupted_shield"
-title = "Corrupted shield"
+title = "Corrupted Shield"
 needs = "corrupted_blade"
 optional = true
 text = "Four enderman teeth, four iron ingots and a plank make the corrupted shield. An attacker it blocks is teleported to a random place."
@@ -192,7 +192,7 @@ xp_levels = 5
 
 [[quest]]
 key = "runic_weapon"
-title = "Rune etching"
+title = "Rune Etching"
 needs = "runic"
 optional = true
 text = [
@@ -204,7 +204,7 @@ xp_levels = 10
 
 [[quest]]
 key = "runic_forge"
-title = "Runic forge"
+title = "Runic Forge"
 needs = ["runic", "unique"]
 optional = true
 text = [
@@ -216,7 +216,7 @@ give = "minecraft:amethyst_shard*4"
 
 [[quest]]
 key = "sword_on_a_stick"
-title = "Engineering marvel"
+title = "Engineering Marvel"
 needs = "swing"
 optional = true
 text = "An iron longsword, a string and a stick, top to bottom in one column of the crafting grid, make the Sword on a Stick: a unique weapon that is crafted, not found."
@@ -225,7 +225,7 @@ xp_levels = 3
 
 [[quest]]
 key = "long_reach"
-title = "Long reach"
+title = "Long Reach"
 needs = "pick_a_weapon"
 optional = true
 text = [
@@ -237,7 +237,7 @@ xp_levels = 3
 
 [[quest]]
 key = "both_hands"
-title = "Both hands"
+title = "Both Hands"
 needs = "pick_a_weapon"
 optional = true
 text = [
@@ -249,7 +249,7 @@ xp_levels = 3
 
 [[quest]]
 key = "quick_hands"
-title = "Quick hands"
+title = "Quick Hands"
 needs = "pick_a_weapon"
 optional = true
 text = [
@@ -261,7 +261,7 @@ xp_levels = 3
 
 [[quest]]
 key = "chakram"
-title = "Out and back"
+title = "Out and Back"
 needs = "pick_a_weapon"
 optional = true
 text = "A chakram's swing throws it out and back, which gives it a long reach: two and a half blocks over the base."
@@ -270,7 +270,7 @@ xp_levels = 3
 
 [[quest]]
 key = "burn_zombie"
-title = "Burn, zombie, burn"
+title = "Burn, Zombie, Burn"
 needs = "totem"
 optional = true
 text = [
@@ -282,7 +282,7 @@ give = "minecraft:fire_charge*8"
 
 [[quest]]
 key = "endersoul_hand"
-title = "A helping hand"
+title = "A Helping Hand"
 needs = "totem"
 optional = true
 text = [
@@ -294,7 +294,7 @@ give = "minecraft:ender_pearl*4"
 
 [[quest]]
 key = "creeper_shard"
-title = "Short fuse"
+title = "Short Fuse"
 needs = "wildlife:creeper_minion"
 optional = true
 text = [
@@ -306,7 +306,7 @@ give = "minecraft:gunpowder*8"
 
 [[quest]]
 key = "no_bones"
-title = "A bone to pick"
+title = "A Bone to Pick"
 needs = "mutant_armor"
 optional = true
 shape = "hexagon"
@@ -314,4 +314,4 @@ text = "A mutant skeleton, killed with a crossbow while wearing the whole mutant
 advancement = "mutantmonsters:no_bones_about_it"
 xp_levels = 10
 loot = "cosmiocraft:chests/quest_bag_rare"
-loot_title = "Hunter's bag"
+loot_title = "Hunter's Bag"

@@ -16,7 +16,7 @@ give = ["minecraft:cooked_porkchop*8", "minecraft:arrow*16"]
 
 [[quest]]
 key = "village"
-title = "Village life"
+title = "Village Life"
 needs = "welcome:welcome"
 text = "Towns and Towers rebuilds the villages in many new styles, from Tudor to Mediterranean."
 structure = "#minecraft:village"
@@ -24,7 +24,7 @@ give = "minecraft:emerald*3"
 
 [[quest]]
 key = "town"
-title = "A proper town"
+title = "A Proper Town"
 needs = "village"
 optional = true
 text = "Towns and Towers' biggest villages."
@@ -33,7 +33,7 @@ give = "minecraft:pumpkin_pie*4"
 
 [[quest]]
 key = "trade"
-title = "What a deal"
+title = "What a Deal"
 needs = "village"
 text = "Any trade with a villager."
 advancement = "minecraft:adventure/trade"
@@ -41,7 +41,7 @@ give = "minecraft:cooked_chicken*8"
 
 [[quest]]
 key = "tavern"
-title = "Pulling up a chair"
+title = "Pulling Up a Chair"
 needs = "village"
 text = "Dungeons and Taverns builds taverns out in the wild. The barkeep has jobs to hand out."
 advancement = "nova_structures:adventure/find_tavern"
@@ -49,16 +49,16 @@ give = "minecraft:emerald*4"
 
 [[quest]]
 key = "tavern_quest"
-title = "On the house"
+title = "On the House"
 needs = "tavern"
 text = "A trade with the tavern's cartographer. After the first one, quest maps join its offers."
 advancement = "nova_structures:adventure/tavern_quest"
 loot = "minecraft:chests/village/village_weaponsmith"
-loot_title = "The barkeep's thanks"
+loot_title = "The Barkeep's Thanks"
 
 [[quest]]
 key = "outpost"
-title = "Bad neighbors"
+title = "Bad Neighbors"
 needs = "village"
 text = "Pillager outposts come in many styles too. The banner carrier is the one to watch."
 structure = "#minecraft:pillager_outpost"
@@ -66,7 +66,7 @@ give = "minecraft:arrow*16"
 
 [[quest]]
 key = "voluntary_exile"
-title = "Voluntary exile"
+title = "Voluntary Exile"
 needs = "outpost"
 text = "A raid captain, killed. The catch: drinking the ominous bottle starts a raid at the next village."
 advancement = "minecraft:adventure/voluntary_exile"
@@ -74,18 +74,18 @@ give = ["minecraft:golden_apple*2", "minecraft:cooked_beef*8"]
 
 [[quest]]
 key = "hero"
-title = "Hero of the village"
+title = "Hero of the Village"
 needs = "voluntary_exile"
 shape = "hexagon"
 text = "A village defended from a raid, start to finish."
 advancement = "minecraft:adventure/hero_of_the_village"
 loot = "minecraft:chests/pillager_outpost"
-loot_title = "Pillager plunder"
+loot_title = "Pillager Plunder"
 xp_levels = 10
 
 [[quest]]
 key = "mineshaft"
-title = "Down the mine"
+title = "Down the Mine"
 needs = "explorers_compass"
 text = "YUNG's Better Mineshafts: proper timber supports, minecarts and ore deposits."
 structure = "#bettermineshafts:better_mineshafts"
@@ -93,7 +93,7 @@ give = "minecraft:torch*16"
 
 [[quest]]
 key = "desert_temple"
-title = "Desert temple"
+title = "Desert Temple"
 needs = "explorers_compass"
 text = "YUNG's Better Desert Temples: puzzles, traps and a pharaoh's tomb."
 structure = "betterdeserttemples:desert_temple"
@@ -101,32 +101,32 @@ give = ["minecraft:torch*16", "minecraft:cooked_mutton*8"]
 
 [[quest]]
 key = "desert_temple_clear"
-title = "Tomb raider"
+title = "Tomb Raider"
 needs = "desert_temple"
 text = "The temple, cleared: its pharaoh, defeated."
 advancement = "betterdeserttemples:temple_clear"
 loot = "minecraft:chests/desert_pyramid"
-loot_title = "Pharaoh's gold"
+loot_title = "Pharaoh's Gold"
 
 [[quest]]
 key = "jungle_temple"
-title = "Jungle temple"
+title = "Jungle Temple"
 needs = "explorers_compass"
 text = "YUNG's Better Jungle Temples, traps and all."
 structure = "betterjungletemples:jungle_temple"
 loot = "minecraft:chests/jungle_temple"
-loot_title = "Jungle treasure"
+loot_title = "Jungle Treasure"
 
 [[quest]]
 key = "witch_hut"
-title = "Witch hut"
+title = "Witch Hut"
 needs = "explorers_compass"
 structure = "betterwitchhuts:witch_hut"
 give = "minecraft:milk_bucket"
 
 [[quest]]
 key = "monument"
-title = "Ocean monument"
+title = "Ocean Monument"
 needs = "explorers_compass"
 text = "YUNG's Better Ocean Monuments. Water breathing helps; the guardians hit hard."
 structure = "betteroceanmonuments:ocean_monument"
@@ -134,11 +134,11 @@ give = "minecraft:pufferfish*2"
 
 [[quest]]
 key = "elder_guardian"
-title = "The elder"
+title = "The Elder"
 needs = "monument"
 kill = "minecraft:elder_guardian"
 loot = "minecraft:chests/underwater_ruin_big"
-loot_title = "Sunken treasure"
+loot_title = "Sunken Treasure"
 
 [[quest]]
 key = "stronghold"
@@ -150,11 +150,11 @@ text = [
 ]
 structure = "betterstrongholds:stronghold"
 loot = "minecraft:chests/stronghold_library"
-loot_title = "Forgotten books"
+loot_title = "Forgotten Books"
 
 [[quest]]
 key = "bridges"
-title = "Over the river"
+title = "Over the River"
 needs = "explorers_compass"
 mods = ["yungs-bridges", "yungs-extras"]
 text = [
@@ -166,7 +166,7 @@ give = "minecraft:cooked_salmon*8"
 
 [[quest]]
 key = "structory"
-title = "Ruins and outcasts"
+title = "Ruins and Outcasts"
 needs = "explorers_compass"
 text = "Structory adds ruins, graveyards, old manors and the camps of outcast villagers."
 structure = "structory:old_manor"
@@ -182,7 +182,7 @@ give = "minecraft:torch*16"
 
 [[quest]]
 key = "wizard_tower"
-title = "Wizard tower"
+title = "Wizard Tower"
 needs = "explorers_compass"
 text = "Structory: Towers puts towers all over the world. This one belongs to a wizard."
 structure = "structory_towers:wizard_tower"
@@ -206,7 +206,7 @@ give = "minecraft:water_bucket"
 
 [[quest]]
 key = "illager_manor"
-title = "Illager manor"
+title = "Illager Manor"
 needs = "outpost"
 text = "Dungeons and Taverns' illager manors are smaller than mansions, but just as nasty."
 advancement = "nova_structures:adventure/find_illager_manor"
@@ -214,7 +214,7 @@ give = ["minecraft:emerald*6", "minecraft:compass"]
 
 [[quest]]
 key = "mansion"
-title = "Woodland mansion"
+title = "Woodland Mansion"
 needs = "illager_manor"
 text = [
   "Deep in a dark forest. Cartographers sell maps to it.",
@@ -222,11 +222,11 @@ text = [
 ]
 structure = "minecraft:mansion"
 loot = "minecraft:chests/illager_mansion/secret_room"
-loot_title = "The mansion's secret"
+loot_title = "The Mansion's Secret"
 
 [[quest]]
 key = "all_illager"
-title = "Illager hunter"
+title = "Illager Hunter"
 needs = ["mansion", "illager_manor", "outpost"]
 optional = true
 text = "Every kind of illager and witch structure Dungeons and Taverns knows of, found, with YUNG's witch huts in place of the vanilla swamp hut."
@@ -235,7 +235,7 @@ xp_levels = 15
 
 [[quest]]
 key = "illager_fort"
-title = "Illager fort"
+title = "Illager Fort"
 needs = "outpost"
 text = "Illager Invasion builds forts in taigas and snowy plains: walls, a tower, and pillagers, marauders, provokers and bashers to hold them."
 structure = "illagerinvasion:illager_fort"
@@ -248,11 +248,11 @@ needs = "illager_fort"
 text = "A maze under a stone entrance, in taigas, jungles, forests and savannas, with rooms of illagers and chests."
 structure = "illagerinvasion:labyrinth"
 loot = "cosmiocraft:chests/quest_bag_uncommon"
-loot_title = "Spoils of the maze"
+loot_title = "Spoils of the Maze"
 
 [[quest]]
 key = "illusioner_tower"
-title = "Illusioner tower"
+title = "Illusioner Tower"
 needs = "illager_fort"
 text = "A tower of illusioners, in taigas, dark forests and swamps. Illusioners drop illusionary dust."
 structure = "illagerinvasion:illusioner_tower"
@@ -260,7 +260,7 @@ give = "minecraft:spectral_arrow*16"
 
 [[quest]]
 key = "sorcerer_hut"
-title = "Sorcerer's hut"
+title = "Sorcerer's Hut"
 needs = "illager_fort"
 text = "A sorcerer's hut in the dark forest. Sorcerers drop unusual dust."
 structure = "illagerinvasion:sorcerer_hut"
@@ -268,7 +268,7 @@ give = "minecraft:amethyst_shard*4"
 
 [[quest]]
 key = "firecaller_hut"
-title = "Firecaller's hut"
+title = "Firecaller's Hut"
 needs = "illager_fort"
 optional = true
 text = "A firecaller's hut in the badlands."
@@ -277,7 +277,7 @@ give = "minecraft:magma_cream*2"
 
 [[quest]]
 key = "hallowed_gem"
-title = "Hallowed gem"
+title = "Hallowed Gem"
 needs = ["illusioner_tower", "sorcerer_hut"]
 text = "Amethyst shards, unusual dust, illusionary dust and a diamond."
 item = "illagerinvasion:hallowed_gem"
@@ -285,7 +285,7 @@ give = "minecraft:experience_bottle*4"
 
 [[quest]]
 key = "imbuing_table"
-title = "Imbuing table"
+title = "Imbuing Table"
 needs = "hallowed_gem"
 text = [
   "Copper blocks, paper, dark oak logs, a bottle o' enchanting and primal essence. The invoker, the strongest illager, drops the essence; in this pack it joins village raids.",
@@ -308,7 +308,7 @@ give = "illagerinvasion:platinum_chunk*4"
 
 [[quest]]
 key = "trail_ruins"
-title = "Trail ruins"
+title = "Trail Ruins"
 needs = "explorers_compass"
 text = "Brushing the suspicious gravel turns up sherds and trims."
 advancement = "minecraft:adventure/salvage_sherd"
@@ -323,7 +323,7 @@ give = "minecraft:iron_shovel"
 
 [[quest]]
 key = "buried_treasure"
-title = "X marks the spot"
+title = "X Marks the Spot"
 needs = "shipwreck"
 text = "Shipwreck maps lead to buried treasure, and a heart of the sea."
 item = "minecraft:heart_of_the_sea"
@@ -340,7 +340,7 @@ give = "farmersdelight:hot_cocoa*2"
 
 [[quest]]
 key = "own_loot"
-title = "Everyone gets loot"
+title = "Everyone Gets Loot"
 needs = "explorers_compass"
 mods = ["lootr"]
 text = [
@@ -352,20 +352,20 @@ give = "minecraft:torch*16"
 
 [[quest]]
 key = "loot_25"
-title = "Treasure hunter"
+title = "Treasure Hunter"
 needs = "own_loot"
 text = "Twenty-five containers of loot, opened."
 advancement = "lootr:25loot"
 loot = "cosmiocraft:chests/quest_bag_common"
-loot_title = "Small supply bag"
+loot_title = "Small Supply Bag"
 
 [[quest]]
 key = "loot_100"
-title = "Treasure hoarder"
+title = "Treasure Hoarder"
 needs = "loot_25"
 shape = "hexagon"
 text = "A hundred loot containers, opened."
 advancement = "lootr:100loot"
 loot = "minecraft:chests/buried_treasure"
-loot_title = "A private treasure chest"
+loot_title = "A Private Treasure Chest"
 xp_levels = 15

@@ -11,7 +11,7 @@ import java.time.Instant;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
-/** Server firsts, chapter completions, Common works thresholds and the "since the last session" list. */
+/** Server firsts, chapter completions, Common Works thresholds and the "since the last session" list. */
 class RecordsTest {
     private static final Instant T0 = Instant.parse("2026-12-01T12:00:00Z");
     private static final List<Integer> THRESHOLDS = List.of(100, 250, 500, 1000, 2500);

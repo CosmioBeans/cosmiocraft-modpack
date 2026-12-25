@@ -22,7 +22,7 @@ import java.util.regex.Matcher;
  * The event files of CosmioCraft server tools ({@code events-YYYY-MM-DD.jsonl}, one JSON event a line), read into
  * the logbook: the last two months at the start, then the newest file as the mod appends to it. What the log already
  * shows (starts, stops, refused connections, announced advancements) joins the log's own entry (see
- * {@link LogBook.ModEvent}); the rest (throttles, address alerts, approvals, firsts, chapters, Common works, restart
+ * {@link LogBook.ModEvent}); the rest (throttles, address alerts, approvals, firsts, chapters, Common Works, restart
  * notices, lag by dimension, pregeneration) becomes entries of its own. Heartbeats, joins, departures and dimension
  * changes add no entry. The times of the last joins are kept for Health ({@link #joinTimes}).
  *

@@ -26,7 +26,7 @@ pack or installs the version the server runs, repairs damaged files, explains cr
 with the Minecraft Launcher, SKlauncher and launchers with instances of their own, in twelve languages. The
 [players' guide](docs/players.md) covers installing, the app's pages and troubleshooting.
 
-## Running a server
+## Running a Server
 
 Each pack release includes an installer, an updater and an uninstaller for servers on Linux, macOS and Windows.
 
@@ -58,16 +58,16 @@ After that:
 
 The [server guide](docs/server.md) covers each of these.
 
-## What's in it
+## What's in It
 
 - **[Mods](docs/mods.md)**: the full list with versions and licenses, generated from [`pack/mods.json`](pack/mods.json).
 - **[Keys](docs/keys.md)**: the key layout, generated from [`pack/keybinds.json`](pack/keybinds.json).
-- **[Quest book](docs/quests.md)**: FTB Quests, 39 chapters in seven groups, from the first night to space travel,
-  boss rematches and Common works, goals the whole server shares. Members of a party (FTB Teams) share quest progress
+- **[Quest Book](docs/quests.md)**: FTB Quests, 39 chapters in seven groups, from the first night to space travel,
+  boss rematches and Common Works, goals the whole server shares. Members of a party (FTB Teams) share quest progress
   and land claims.
 - **[Privacy](docs/privacy.md)**: what the app, the pack's mods and the server tools send, and where.
 
-## Repository layout
+## Repository Layout
 
 | Path | Contents |
 |---|---|

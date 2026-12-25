@@ -5,7 +5,7 @@ xp = 75
 
 [[quest]]
 key = "enter"
-title = "Hostile paradise"
+title = "Hostile Paradise"
 needs = "stone_age:iron"
 shape = "gear"
 text = [
@@ -42,7 +42,7 @@ give = "aether:holystone*16"
 
 [[quest]]
 key = "altar"
-title = "Enchanter's altar"
+title = "Enchanter's Altar"
 needs = "ambrosium"
 text = "The altar enchants and repairs Aether gear with ambrosium."
 advancement = "aether:craft_altar"
@@ -75,7 +75,7 @@ give = "aether:zanite_ring"
 
 [[quest]]
 key = "lore"
-title = "Reading the lore"
+title = "Reading the Lore"
 needs = "enter"
 optional = true
 text = "The Book of Lore describes any item put in it."
@@ -84,7 +84,7 @@ give = "aether:skyroot_bookshelf*4"
 
 [[quest]]
 key = "phyg"
-title = "When phygs fly"
+title = "When Phygs Fly"
 needs = "enter"
 text = "A saddled phyg takes to the air."
 advancement = "aether:mount_phyg"
@@ -92,7 +92,7 @@ give = "aether:golden_parachute"
 
 [[quest]]
 key = "moa_egg"
-title = "Moa egg"
+title = "Moa Egg"
 needs = "enter"
 text = "Moas hatch from eggs in an incubator. A moa with a rider jumps several times in mid air, then glides down."
 advancement = "aether:incubate_moa"
@@ -100,7 +100,7 @@ give = "aether:aechor_petal*8"
 
 [[quest]]
 key = "black_moa"
-title = "The rarest moa"
+title = "The Rarest Moa"
 needs = "moa_egg"
 optional = true
 text = "A ride on a black moa, hatched from a black moa egg."
@@ -114,7 +114,7 @@ needs = "zanite"
 text = "The bronze dungeon hides inside an island. Its boss, the Slider, only takes damage from pickaxes."
 kill = "aether:slider"
 loot = "aether:chests/dungeon/bronze/bronze_dungeon_reward"
-loot_title = "Bronze dungeon reward"
+loot_title = "Bronze Dungeon Reward"
 xp_levels = 10
 
 [[quest]]
@@ -133,12 +133,12 @@ needs = "bronze_dungeon"
 text = "The silver dungeon floats on its own cloud. The valkyries fall first, then their queen."
 kill = "aether:valkyrie_queen"
 loot = "aether:chests/dungeon/silver/silver_dungeon_reward"
-loot_title = "Silver dungeon reward"
+loot_title = "Silver Dungeon Reward"
 xp_levels = 15
 
 [[quest]]
 key = "valkyrie_lance"
-title = "Valkyrie lance"
+title = "Valkyrie Lance"
 needs = "bronze_dungeon"
 optional = true
 text = "Found in the chests of the bronze dungeon."
@@ -155,7 +155,7 @@ give = ["aether:enchanted_gravitite*3", "aether:ambrosium_shard*8"]
 
 [[quest]]
 key = "gravitite_armor"
-title = "Defying gravity"
+title = "Defying Gravity"
 needs = "gravitite"
 text = "A full set of gravitite armor."
 advancement = "aether:gravitite_armor"
@@ -170,12 +170,12 @@ size = 1.5
 text = "The gold dungeon is inside the largest island. The Sun Spirit is the Aether's final boss."
 kill = "aether:sun_spirit"
 loot = "aether:chests/dungeon/gold/gold_dungeon_reward"
-loot_title = "Gold dungeon reward"
+loot_title = "Gold Dungeon Reward"
 xp_levels = 25
 
 [[quest]]
 key = "phoenix"
-title = "Phoenix armor"
+title = "Phoenix Armor"
 needs = "gold_dungeon"
 text = "Phoenix armor makes its wearer immune to fire, and turns to obsidian armor in water."
 advancement = "aether:phoenix_armor"
@@ -183,7 +183,7 @@ give = "aether:healing_stone*2"
 
 [[quest]]
 key = "regen_stone"
-title = "Regeneration stone"
+title = "Regeneration Stone"
 needs = "silver_dungeon"
 optional = true
 text = "Found in the chests of the silver dungeon."
@@ -194,7 +194,7 @@ give = "aether:healing_stone*2"
 
 [[quest]]
 key = "aerglow_forest"
-title = "Aerglow forest"
+title = "Aerglow Forest"
 needs = "enter"
 text = "Deep Aether adds new biomes to the Aether. Aerglow forests grow roseroot trees, whose flowering leaves give light."
 biome = "deep_aether:aerglow_forest"
@@ -202,7 +202,7 @@ give = "deep_aether:cooked_quail*8"
 
 [[quest]]
 key = "yagroot_swamp"
-title = "Yagroot swamp"
+title = "Yagroot Swamp"
 needs = "enter"
 text = [
   "Pools of poison and suffocating virulent quicksand lie among the yagroot trees.",
@@ -222,7 +222,7 @@ give = "deep_aether:antidote*2"
 
 [[quest]]
 key = "explorer"
-title = "Aether explorer"
+title = "Aether Explorer"
 needs = ["aerglow_forest", "yagroot_swamp"]
 optional = true
 text = "A visit to the four skyroot biomes and Deep Aether's six: three aerglow forests, the aerlavender fields, the yagroot swamp and the golden heights."
@@ -241,7 +241,7 @@ give = ["minecraft:coal*16", "aether:golden_amber*8"]
 
 [[quest]]
 key = "skyjade_tools"
-title = "Skyjade tools"
+title = "Skyjade Tools"
 needs = "skyjade"
 text = "Skyjade tools and armor start out stronger than diamond and weaken as they wear down: the reverse of zanite."
 item = "deep_aether:skyjade_pickaxe"
@@ -271,7 +271,7 @@ text = [
 ]
 kill = "deep_aether:eots_controller"
 loot = "deep_aether:chests/dungeon/brass/brass_dungeon_reward"
-loot_title = "Brass dungeon reward"
+loot_title = "Brass Dungeon Reward"
 xp_levels = 12
 
 [[quest]]
@@ -288,7 +288,7 @@ give = "deep_aether:chromatic_aercloud*3"
 
 [[quest]]
 key = "stratus_armor"
-title = "Stratus armor"
+title = "Stratus Armor"
 needs = ["stratus", "gravitite_armor"]
 optional = true
 text = [

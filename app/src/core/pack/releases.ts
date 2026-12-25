@@ -135,9 +135,10 @@ export function releasePage(version: string): string {
 }
 
 /**
- * The parts of a release's notes that players read: the opening paragraph and the "For players" list. The notes
- * are the release's section of CHANGELOG.md. Without a "For players" heading, every list item counts. A list
- * under an item stays under it, one level deep.
+ * The parts of a release's notes that players read: the opening paragraph and the "For Players" list. The notes
+ * are the release's section of CHANGELOG.md. Without a "For Players" heading, every list item counts; releases up
+ * to pack 1.8.1 write it "For players", so capitals don't count. A list under an item stays under it, one level
+ * deep.
  */
 export function parseReleaseNotes(markdown: string): {
   summary: string;

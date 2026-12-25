@@ -1,4 +1,4 @@
-# Manual checks
+# Manual Checks
 
 The JUnit tests, the GameTests and the raw-protocol runs on the local test server cover most of the mod. These
 checks need real players' games or a real server setup, so they are done by hand before a release that changes the
@@ -6,7 +6,7 @@ parts they cover.
 
 Each check names what to do and what to see. Run them on a test server, never on the real one.
 
-## With real games
+## With Real Games
 
 1. **NeoForge refusal text, NeoForge client.** Join with a NeoForge game whose mods differ from the server's (one
    mod missing). The disconnect screen shows NeoForge's list of failing mods and, as the reason, this mod's text:
@@ -20,7 +20,7 @@ Each check names what to do and what to see. Run them on a test server, never on
 4. **Ping.** Open the multiplayer list with the server in it: it shows the server as usual (description, players,
    version). The app reads the `cosmiocraft` object.
 5. **Chat lines.** With two players in different languages: enter the Nether for the first time on a new world (one
-   chat line for each player in their language), pass a Common works threshold
+   chat line for each player in their language), pass a Common Works threshold
    (`scoreboard players set #bridge cc_works 260`), and leave and rejoin after a first to see the "since the last
    session" line.
 6. **Countdown titles.** Write control.json with `restartAt` 11 minutes ahead. Titles show at 10, 5 and 1 minutes,
@@ -28,7 +28,7 @@ Each check names what to do and what to see. Run them on a test server, never on
 7. **Address alert.** Join as an operator. Log in with a second game under a name that has joined before, from
    another machine on the network. The operator gets one chat line in their language.
 
-## Server setups
+## Server Setups
 
 8. **Online mode.** With `online-mode=true`, Microsoft accounts join normally, `account` is `microsoft`, and an
    offline game is refused with `reason` `unverified` or at encryption.

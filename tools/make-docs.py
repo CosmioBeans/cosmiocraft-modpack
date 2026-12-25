@@ -63,7 +63,7 @@ def keys_markdown(keybinds, pack_name):
            "back. Alt+X means hold Alt and press X.", ""]
     for g in groups(keys):
         members = [k for k in keys if k["group"] == g]
-        out += [f"## {g}", "", "| Key | Action | What it does | Note |", "|---|---|---|---|"]
+        out += [f"## {g}", "", "| Key | Action | What It Does | Note |", "|---|---|---|---|"]
         for k in members:
             name = key_name(k["key"], k["modifier"])
             cells = [k["label"], k.get("about", ""), k["note"]]
@@ -155,22 +155,22 @@ def mods_markdown(manifest):
            f"pinned by its exact version and SHA-512 in `pack/mods.json`, and is downloaded straight from where its "
            f"author publishes it ({', '.join(hosts)}); nothing is re-hosted.", ""]
     sections = [
-        ("On the server and in every player's game", "Content mods and the libraries they need: the server refuses a player "
+        ("On the Server and in Every Player's Game", "Content mods and the libraries they need: the server refuses a player "
                                                      "whose game is missing one.", both, "Mod", False),
-        ("In players' games only", "Performance, looks, sound, maps and menus.", client, "Mod", False),
-        ("On the server only", "World generation, server tools and libraries players don't need.", server, "Mod", False),
-        ("Optional extras", "Players choose these on the CosmioCraft app's **Extras & graphics** page. Iris adds shaders and "
+        ("In Players' Games Only", "Performance, looks, sound, maps and menus.", client, "Mod", False),
+        ("On the Server Only", "World generation, server tools and libraries players don't need.", server, "Mod", False),
+        ("Optional Extras", "Players choose these on the CosmioCraft app's **Extras & graphics** page. Iris adds shaders and "
                             "Distant Horizons adds far terrain; both need a capable graphics card.", optional, "Mod",
          False),
-        ("With an optional extra", "Each comes with the optional extra it needs: the app installs it in a player's "
+        ("With an Optional Extra", "Each comes with the optional extra it needs: the app installs it in a player's "
                                    "game when the player chooses that extra, and removes it with the extra.",
          with_extra, "Mod", True),
-        ("Shader packs", "They come with Iris: the app puts every one in the game's `shaderpacks` folder when a player "
+        ("Shader Packs", "They come with Iris: the app puts every one in the game's `shaderpacks` folder when a player "
                          "chooses Iris, and takes them out with it. Players pick one in Iris's shader pack menu in "
-                         "the game.", shaderpacks, "Shader pack", False),
-        ("Gun packs", "Guns for Timeless and Classics Zero (TaCZ), in the `tacz` folder of the server and of every "
+                         "the game.", shaderpacks, "Shader Pack", False),
+        ("Gun Packs", "Guns for Timeless and Classics Zero (TaCZ), in the `tacz` folder of the server and of every "
                       "player's game: the server reads their data and sends it to players, whose games need the "
-                      "same packs for the guns' models, textures and sounds.", gunpacks, "Gun pack", False),
+                      "same packs for the guns' models, textures and sounds.", gunpacks, "Gun Pack", False),
     ]
     for title, text, rows, head, extras in sections:
         if rows:
@@ -178,7 +178,7 @@ def mods_markdown(manifest):
     if proposed:
         out += [f"## Proposed ({len(proposed)})", "", "Suggested, not decided yet.", ""] + table(proposed, True) + [""]
     if rejected:
-        out += [f"## Left out ({len(rejected)})", "", "Tried or considered, and kept out of the pack:", ""]
+        out += [f"## Left Out ({len(rejected)})", "", "Tried or considered, and kept out of the pack:", ""]
         for m in sorted(rejected, key=order):
             out.append(f"- **{link(m)}**: {m.get('notes', '').strip()}")
         out.append("")

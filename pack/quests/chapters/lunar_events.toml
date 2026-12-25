@@ -1,4 +1,4 @@
-title = "Lunar events"
+title = "Lunar Events"
 subtitle = "Enhanced Celestials: blood moons, harvest moons and blue moons"
 icon = "minecraft:clock"
 xp = 100
@@ -6,7 +6,7 @@ mods = ["enhanced-celestials-2-core", "enhanced-celestials-2-default-lunar-event
 
 [[quest]]
 key = "moon_watch"
-title = "Moon watch"
+title = "Moon Watch"
 needs = "welcome:welcome"
 shape = "gear"
 text = [
@@ -28,19 +28,19 @@ cooldown = "1d"
 text = "Morning is the goal. Staying inside works, and so does going out to fight for the loot."
 advancement = "cosmiocraft:lunar/blood_moon"
 loot = "minecraft:chests/simple_dungeon"
-loot_title = "Blood Moon spoils"
+loot_title = "Blood Moon Spoils"
 xp = 200
 
 [[quest]]
 key = "blood_moon_hunt"
-title = "Blood Moon hunt"
+title = "Blood Moon Hunt"
 needs = "blood_moon"
 repeat = true
 cooldown = "1d"
 text = "Zombies pour out during a Blood Moon: a chance worth taking."
 kill = "minecraft:zombie*40"
 loot = "minecraft:chests/pillager_outpost"
-loot_title = "Hunter's spoils"
+loot_title = "Hunter's Spoils"
 xp = 300
 
 [[quest]]
@@ -52,7 +52,7 @@ cooldown = "2d"
 text = "Even worse than a Blood Moon. The whole night, survived."
 advancement = "cosmiocraft:lunar/super_blood_moon"
 loot = "minecraft:chests/ancient_city"
-loot_title = "Super Blood Moon spoils"
+loot_title = "Super Blood Moon Spoils"
 xp_levels = 10
 
 [[quest]]
@@ -65,7 +65,7 @@ text = "A harvest brought in under the Harvest Moon: 64 wheat, handed in."
 item = "minecraft:wheat*64"
 consume = true
 loot = "minecraft:chests/village/village_plains_house"
-loot_title = "Harvest festival basket"
+loot_title = "Harvest Festival Basket"
 xp = 200
 
 [[quest]]
@@ -99,7 +99,7 @@ cooldown = "2d"
 text = "Anything enchanted while the Super Blue Moon is up; anvils cost a quarter then, and XP comes four times as fast."
 advancement = "cosmiocraft:lunar/super_blue_moon"
 loot = "minecraft:chests/stronghold_library"
-loot_title = "Lucky books"
+loot_title = "Lucky Books"
 xp_levels = 10
 
 [[quest]]

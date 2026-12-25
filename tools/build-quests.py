@@ -53,7 +53,7 @@ Command rewards, stages and party rewards
 -----------------------------------------
     [[quest]]
     key = "andesite_casings"
-    title = "Casings for the common works"
+    title = "Casings for the Common Works"
     item = "create:andesite_casing*32"
     consume = true
     repeat = true
@@ -79,6 +79,8 @@ party's name, which may have spaces), {team_id} (the party's short name, no spac
 command that adds to a shared score wants team = true, or every member's claim runs it again.
 """
 import hashlib, os, re, shutil, sys, tomllib
+
+from titles import problems as name_problems, title_case   # tools/titles.py: the form of the English names
 
 TOOLS = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(TOOLS)
@@ -722,9 +724,18 @@ def english_where(path):
     return f"quests/chapters/{path[1]}.toml quest {path[2]} {path[3]}" + (f" {path[4] + 1}" if len(path) > 4 else "")
 
 
+def is_name(path):
+    """Whether a text of the English book (a path as in Book.texts) is a name, written in Title Case: the book's
+    title, a group's or a chapter's, a quest's, and the names of a quest's kill task and loot reward. Subtitles,
+    texts, check texts and the lines on what a command or stage reward does are sentences."""
+    return (path[0] in ("title", "group") or (path[0] == "chapter" and path[2] == "title")
+            or (path[0] == "quest" and len(path) == 4 and path[3] in ("title", "kill_title", "loot_title")))
+
+
 def check_english(book, problems, kept_checks):
     """Every English title and text against the wording rules: no exclamation marks, no em dashes (FORBIDDEN) and
-    no "you" or "your" (SECOND_PERSON). Check texts in kept_checks are left alone (see ENGLISH_CHECKS_KEPT)."""
+    no "you" or "your" (SECOND_PERSON), and every name in Title Case (is_name, tools/titles.py). Check texts in
+    kept_checks are left alone (see ENGLISH_CHECKS_KEPT)."""
     matched = set()
     for path, text in book.english().items():
         joined = "\n".join(text) if isinstance(text, list) else text
@@ -741,6 +752,9 @@ def check_english(book, problems, kept_checks):
         if word:
             problems.add(where, f"says {word.group(0)!r}: the book never addresses the reader (the pack's wording "
                          f"rules)")
+        if is_name(path) and name_problems(joined):
+            problems.add(where, f"is a name and not in Title Case: {title_case(joined)!r} (tools/titles.py has "
+                         f"the rule; lowercase now: {', '.join(name_problems(joined))})")
     for chapter, quest, text in sorted(set(kept_checks) - matched):
         problems.add("tools/build-quests.py ENGLISH_CHECKS_KEPT", f"({chapter!r}, {quest!r}, {text!r}) matches no "
                      f"check text in the book: take it out of the list")
@@ -1154,7 +1168,7 @@ needs = "after"
 repeat = true
 cooldown = "6h"
 kill = "#minecraft:raiders*10"
-kill_title = "Raiders of any kind"
+kill_title = "Raiders of Any Kind"
 '''
 TEST_LANG = '''title = "Prueba"
 [group]
@@ -1191,14 +1205,19 @@ TEST_BROKEN = [
     ("lang", 'title = "Obras"', 'title = "Obras — más"', "an em dash"),
     ("lang", 'title = "Obras"', 'title = " "', "is empty"),
     ("lang", "[group]", "[groups]", "unknown setting groups"),
-    ("chapter", 'title = "Works"', 'title = "Your works"', "never addresses the reader"),
+    ("chapter", 'title = "Works"', 'title = "Your Works"', "never addresses the reader"),
+    ("chapter", 'title = "Works"', 'title = "The common works"', "not in Title Case: 'The Common Works'"),
+    ("chapter", 'title = "After"', 'title = "After the works"', "not in Title Case"),
+    ("chapter", 'loot_title = "Spoils"', 'loot_title = "Spoils of war"', "lowercase now: war"),
+    ("chapter", 'kill_title = "Raiders of Any Kind"', 'kill_title = "Raiders of any Kind"', "lowercase now: any"),
+    ("book", 'title = "Group"', 'title = "A group"', "not in Title Case"),
     ("chapter", 'text = ["One.", "Two."]', 'text = ["One.", "Two!"]', "an exclamation mark"),
     ("chapter", 'subtitle = "Sub"', 'subtitle = "Sub — more"', "an em dash"),
     ("chapter", 'check = ["First", "Second"]', 'check = ["First", "You next"]', "never addresses the reader"),
     ("chapter", 'loot_title = "Spoils"', 'loot_title = "Spoils!"', "an exclamation mark"),
-    ("chapter", 'kill_title = "Raiders of any kind"\n', "", "needs kill_title"),
+    ("chapter", 'kill_title = "Raiders of Any Kind"\n', "", "needs kill_title"),
     ("chapter", 'kill = "#minecraft:raiders*10"', 'kill = "minecraft:pillager*10"', "this quest has none"),
-    ("chapter", 'kill_title = "Raiders of any kind"', 'kill_title = "Your raiders"', "never addresses the reader"),
+    ("chapter", 'kill_title = "Raiders of Any Kind"', 'kill_title = "Your raiders"', "never addresses the reader"),
     ("lang", 'kill_title = "Asaltantes de cualquier tipo"', 'kill_title = ["A", "B"]', "must be a string"),
 ]
 
@@ -1208,12 +1227,12 @@ def self_test():
     import tempfile
     failures = []
 
-    def build(chapter=TEST_CHAPTER, lang=TEST_LANG, lang_name="es.toml", kept=frozenset()):
+    def build(chapter=TEST_CHAPTER, lang=TEST_LANG, lang_name="es.toml", kept=frozenset(), book=TEST_BOOK):
         folder = tempfile.mkdtemp(prefix="cosmiocraft-quests-test-")
         try:
             os.makedirs(os.path.join(folder, "chapters"))
             os.makedirs(os.path.join(folder, "lang"))
-            for name, text in (("book.toml", TEST_BOOK), ("chapters/c.toml", chapter),
+            for name, text in (("book.toml", book), ("chapters/c.toml", chapter),
                                ("lang/" + lang_name, lang), ("no-quests.toml", "")):
                 with open(os.path.join(folder, name), "w", encoding="utf-8") as f:
                     f.write(text)
@@ -1265,7 +1284,7 @@ def self_test():
     report = "\n".join(translation_report(book))
     expect("es: 3 of 14 texts missing" in report, f"report: {report}")
     for where, old, new, want in TEST_BROKEN:
-        source = TEST_CHAPTER if where == "chapter" else TEST_LANG
+        source = {"chapter": TEST_CHAPTER, "lang": TEST_LANG, "book": TEST_BOOK}[where]
         if old not in source:
             failures.append(f"test case {want!r}: {old!r} is not in the test {where}")
             continue

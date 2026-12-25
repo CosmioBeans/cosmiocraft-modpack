@@ -1,12 +1,12 @@
-# Server files
+# Server Files
 
 CosmioCraft server tools talks to the server's dashboard and to the CosmioCraft app through files and through the
 status ping. It never opens a port, never calls a web address and never looks anything up in DNS. This page lists
 every file it reads and writes, every event and every field.
 
-## Where the files are
+## Where the Files Are
 
-| File | Written by | Read by | What it holds |
+| File | Written By | Read By | What It Holds |
 |---|---|---|---|
 | `<server>/cosmiocraft/server-mod/events-YYYY-MM-DD.jsonl` | the mod (appends) | the dashboard | One event per line, one file per day |
 | `<server>/cosmiocraft/server-mod/state.json` | the mod, every 10 s | the dashboard | The server's state now |
@@ -20,13 +20,13 @@ every file it reads and writes, every event and every field.
 | `<server>/cosmiocraft/lock` | the pack updater | the mod | While it exists, Chunky's tasks are left alone |
 | `<world>/cosmiocraft/world.json` | the mod, once | anyone | The world's birth certificate |
 | `<world>/cosmiocraft/records.json` | the mod | the mod, anyone | Server firsts and quest chapter completions |
-| `<world>/cosmiocraft/works.json` | the mod | the mod, anyone | When each Common works goal passed each threshold |
+| `<world>/cosmiocraft/works.json` | the mod | the mod, anyone | When each Common Works goal passed each threshold |
 | `<world>/cosmiocraft/players.json` | the mod | the mod | When each player last left |
 
 `<server>` is the server's folder (the game directory) and `<world>` is the world folder (`level-name` in
 server.properties). The world records travel with the world when it is copied or backed up.
 
-## Rules all files follow
+## Rules All Files Follow
 
 - UTF-8, JSON. Event files have one compact JSON object per line; the other files are indented.
 - Every object at the top of a file, and every event, has `"v"`: the major version of its format, now 1.
@@ -50,7 +50,7 @@ server.properties). The world records travel with the world when it is copied or
   damaged addresses.json therefore starts an empty history: with the hold on, each offline name waits for an
   approval once more.
 
-### How the files are written
+### How the Files Are Written
 
 - One background thread (the writer) does every file read and write while the server runs; the server thread and
   the network threads only hand it small copies. Its queue holds 4096 tasks; when it is full a task is dropped and
@@ -105,7 +105,7 @@ in offline mode anyone can claim any name.
 
 `reason` is one of:
 
-| Reason | Meaning | Counts for the throttle |
+| Reason | Meaning | Counts for the Throttle |
 |---|---|---|
 | `no-neoforge` | A client without NeoForge, on a server that needs it | for an account Mojang did not verify |
 | `channels` | A NeoForge client whose mods do not match the server's | for an account Mojang did not verify |
@@ -144,12 +144,12 @@ The first arrival in the overworld is the first join; it is recorded but not ann
 does not announce either (tab roots, `announce_to_chat` false) are recorded the same way, without an announcement
 and outside the "since the last session" line.
 
-### The world
+### The World
 
 | Type | When | Fields |
 |---|---|---|
 | `world-certificate` | world.json has just been written | `name`, `seed` (a string), `seenCreation` |
-| `works` | A Common works goal passed a threshold | `goal`, `threshold`, `score`, `announced` (false for thresholds passed while the mod was not watching, and for all but the highest of several passed at once) |
+| `works` | A Common Works goal passed a threshold | `goal`, `threshold`, `score`, `announced` (false for thresholds passed while the mod was not watching, and for all but the highest of several passed at once) |
 | `countdown` | Players were told of a stop or restart a minute or more ahead | `kind` (`stop` or `restart`), `restartAt` (null for a stop), `minutes` (the time left, rounded), `players` |
 
 ### Health
@@ -268,7 +268,7 @@ after the players were told, they read that it was called off. Notices a minute 
 events (`kind`, `restartAt`, `minutes`, `players`). The dashboard skips its own English chat warning while state.json
 is fresh and from this mod 0.2.0 or later.
 
-## The status ping
+## The Status Ping
 
 The server's status answer (what the multiplayer list and the app read) gets one more object:
 
@@ -354,7 +354,7 @@ up to three firsts and chapter completions since they last left.
 
 `<server>/config/cosmiocraft_server-common.toml` (COMMON settings, read by the server only):
 
-| Setting | Default | What it does |
+| Setting | Default | What It Does |
 |---|---|---|
 | `logOptionalModEvents` | false | Logs each event from FTB Quests and Chunky |
 | `files.eventDays` | 60 | Days of event files to keep |
@@ -381,12 +381,12 @@ a check and changes nothing else; EasyAuth and online mode work as before. The h
 apart (up to 8 for a name), and tells the operators once for each name and address in 10 minutes, with the address
 and the command that lets it in.
 
-## The commands
+## The Commands
 
 `/cosmiocraft` is for operators (permission level 3), in game, on the server console and over RCON. Alone, or with
 `help`, it lists its subcommands.
 
-| Command | What it does |
+| Command | What It Does |
 |---|---|
 | `status` | The pack version, players online, the mean tick time, a warning under way, the planned restart and the maintenance flag; then, from the dashboard, a stop or restart under way, the newest and next backup, and a newer or waiting pack version |
 | `restart` | Restarts the server after the warning |
@@ -440,9 +440,9 @@ says that it runs: `{"v": 1, "time": <ms>, "pid": 4242, "backups": ["…"], "war
 than 20 seconds, the commands that need the dashboard are refused at once. At its start the mod deletes requests
 left from an earlier run.
 
-## Common works
+## Common Works
 
-The mod makes sure the scoreboard objective `cc_works` exists (a dummy objective titled "Common works"; the
+The mod makes sure the scoreboard objective `cc_works` exists (a dummy objective titled "Common Works"; the
 CosmioCraft mod translates the title in players' games through the key `cosmiocraft.common_works`). Every fake
 holder whose name starts with `#` is a goal: quest rewards add to it with commands such as
 `scoreboard players add #bridge cc_works 10`. When a goal passes one of its thresholds, every online player gets one

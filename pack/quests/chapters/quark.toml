@@ -5,7 +5,7 @@ xp = 50
 
 [[quest]]
 key = "variants"
-title = "Variant selector"
+title = "Variant Selector"
 needs = "welcome:welcome"
 text = [
   "Quark adds vertical slabs, posts, hedges, new stones and more building blocks.",
@@ -25,7 +25,7 @@ give = "minecraft:mossy_cobblestone*16"
 
 [[quest]]
 key = "hollow_log"
-title = "Hollow logs"
+title = "Hollow Logs"
 needs = "welcome:welcome"
 text = "A crawl through a hollow log."
 advancement = "quark:content/crawl_in_hollow_log"
@@ -49,7 +49,7 @@ give = "quark:blaze_lantern*2"
 
 [[quest]]
 key = "seed_pouch"
-title = "Seed pouch"
+title = "Seed Pouch"
 needs = "welcome:welcome"
 text = "Holds a lot of one kind of seed and plants a 3x3 patch at once."
 item = "quark:seed_pouch"
@@ -57,7 +57,7 @@ give = "minecraft:wheat_seeds*16"
 
 [[quest]]
 key = "bottled_cloud"
-title = "Cloud in a bottle"
+title = "Cloud in a Bottle"
 needs = "welcome:welcome"
 text = "A glass bottle, used high in the clouds, catches a cloud. It places a block in mid air."
 advancement = "quark:content/get_bottled_cloud"
@@ -65,7 +65,7 @@ give = "minecraft:glass_bottle*4"
 
 [[quest]]
 key = "crate"
-title = "Storage crate"
+title = "Storage Crate"
 needs = "welcome:welcome"
 text = "A storage crate holds a lot of different items in one block."
 item = "quark:crate"
@@ -81,7 +81,7 @@ give = "minecraft:hopper"
 
 [[quest]]
 key = "backpack"
-title = "Ravager hide backpack"
+title = "Ravager Hide Backpack"
 needs = "structures:hero"
 optional = true
 text = "Quark's backpack, made with ravager hide from raids."
@@ -90,7 +90,7 @@ give = "quark:torch_arrow*16"
 
 [[quest]]
 key = "matrix"
-title = "Matrix enchanting"
+title = "Matrix Enchanting"
 needs = "stone_age:enchant"
 text = "An enchanting table becomes Quark's matrix enchanting table once it is placed or opened. Items put in it pick and steer the enchantments."
 advancement = "cosmiocraft:tools/matrix_table"
@@ -98,7 +98,7 @@ give = "minecraft:lapis_lazuli*8"
 
 [[quest]]
 key = "ancient_tome"
-title = "Ancient tomes"
+title = "Ancient Tomes"
 needs = "matrix"
 text = "Ancient tomes from dungeon chests raise an enchantment above its usual maximum."
 advancement = "quark:content/overlevel_enchant"
@@ -106,7 +106,7 @@ xp_levels = 10
 
 [[quest]]
 key = "runes"
-title = "Color runes"
+title = "Color Runes"
 needs = "matrix"
 optional = true
 text = "At a smithing table, a runic etching smithing template and a dye change the color of an enchanted item's glint."
@@ -131,7 +131,7 @@ give = "minecraft:cooked_porkchop*8"
 
 [[quest]]
 key = "crab"
-title = "Crab in a bucket"
+title = "Crab in a Bucket"
 needs = "welcome:welcome"
 text = "A crab from the beach, caught in a water bucket."
 advancement = "quark:content/crab_in_a_bucket"
@@ -179,7 +179,7 @@ give = "quark:paper_lantern*4"
 
 [[quest]]
 key = "blossom"
-title = "Trumpet trees"
+title = "Trumpet Trees"
 needs = "welcome:welcome"
 optional = true
 text = "A sapling of every trumpet tree color."
@@ -188,7 +188,7 @@ give = "minecraft:bone_meal*16"
 
 [[quest]]
 key = "tiny_potato"
-title = "Tiny potato"
+title = "Tiny Potato"
 needs = "welcome:welcome"
 text = "It believes in everyone."
 advancement = "quark:content/pat_potato"
@@ -196,7 +196,7 @@ give = "minecraft:baked_potato*8"
 
 [[quest]]
 key = "beacon_redirect"
-title = "Bending the light"
+title = "Bending the Light"
 needs = "nether:beacon"
 optional = true
 text = "A beacon beam, redirected by a corundum cluster placed in its path."
@@ -205,7 +205,7 @@ give = ["quark:red_corundum_cluster*2", "quark:blue_corundum_cluster*2"]
 
 [[quest]]
 key = "rainbow"
-title = "Dressed in every color"
+title = "Dressed in Every Color"
 needs = "runes"
 optional = true
 text = "A full set of enchanted armor, worn with the rainbow rune on all four pieces. A runic etching smithing template and blaze powder add it at a smithing table."

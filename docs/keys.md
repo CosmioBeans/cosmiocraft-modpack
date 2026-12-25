@@ -12,14 +12,14 @@ back. Alt+X means hold Alt and press X.
 
 ## Vanilla
 
-| Key | Action | What it does | Note |
+| Key | Action | What It Does | Note |
 |---|---|---|---|
 | *not bound* | Save Hotbar (creative only) | Creative mode only: with a number key, saves the hotbar to use again later. | Frees C on a survival server |
 | *not bound* | Load Hotbar (creative only) | Creative mode only: with a number key, brings back a saved hotbar. | Frees X on a survival server |
 
-## Talk & pings
+## Talk & Pings
 
-| Key | Action | What it does | Note |
+| Key | Action | What It Does | Note |
 |---|---|---|---|
 | Z | Voice: push to talk (hold) | Sends the microphone to nearby players while held. |  |
 | Alt+Z | Voice: whisper (hold) | Talks in a whisper while held: only players very close by hear it. |  |
@@ -34,9 +34,9 @@ back. Alt+X means hold Alt and press X.
 | X | Ping the spot or mob in view | Marks the spot or mob in view for other players. Holding the player list key (Tab) shows who placed each ping. |  |
 | *not bound* | Ping Wheel settings | Opens Ping Wheel's settings. | Mods menu |
 
-## Maps & claims
+## Maps & Claims
 
-| Key | Action | What it does | Note |
+| Key | Action | What It Does | Note |
 |---|---|---|---|
 | M | World map | Opens the full-screen world map. |  |
 | Alt+M | Enlarge minimap | Shows a larger minimap while held. |  |
@@ -71,9 +71,9 @@ back. Alt+X means hold Alt and press X.
 | *not bound* | Tracked players in world | Shows or hides markers for tracked players in the world. | In the minimap/map settings |
 | *not bound* | Show claims on the minimap | Shows or hides claimed chunks on the minimap. | In the minimap/map settings |
 
-## Quests & teams
+## Quests & Teams
 
-| Key | Action | What it does | Note |
+| Key | Action | What It Does | Note |
 |---|---|---|---|
 | Y | Quest book (FTB Quests) | Opens the quest book, with the pack's chapters and quests. | Also the book button on the inventory screen |
 | *not bound* | Show or hide the pinned-quest list | Shows or hides the list of pinned quests on screen. | Pin quests in the book |
@@ -81,7 +81,7 @@ back. Alt+X means hold Alt and press X.
 
 ## Inventory
 
-| Key | Action | What it does | Note |
+| Key | Action | What It Does | Note |
 |---|---|---|---|
 | B | Open backpack | Opens the backpack worn on the back or carried in the inventory. |  |
 | Alt+B | Backpack: run inventory-interaction upgrades | Runs the backpack's upgrades, such as deposit and restock, on the container in view. |  |
@@ -108,9 +108,9 @@ back. Alt+X means hold Alt and press X.
 | *not bound* | Trash slot: lock its position | Locks or unlocks where the trash slot sits on the screen. | Rarely needed |
 | Alt+. (period) | Traveller's Belt: swap hotbar | Swaps the hotbar with the one stored in a worn Traveller's Belt (The Twilight Forest). | Default V, which the layout already uses |
 
-## Combat & abilities
+## Combat & Abilities
 
-| Key | Action | What it does | Note |
+| Key | Action | What It Does | Note |
 |---|---|---|---|
 | G | Weapon ability (Cataclysm weapons) | Uses the special ability of the Cataclysm weapon in hand. | Shares G with Simply Swords on purpose: only the weapon in hand reacts |
 | G | Weapon ability (Simply Swords, main hand) | Uses the special ability of the Simply Swords weapon in the main hand. | Shares G with Cataclysm on purpose |
@@ -140,7 +140,7 @@ back. Alt+X means hold Alt and press X.
 
 ## Guns
 
-| Key | Action | What it does | Note |
+| Key | Action | What It Does | Note |
 |---|---|---|---|
 | Left click | Gun: fire | With a gun in hand, fires it; it is the attack button. | Same button as attack, as designed |
 | Right click | Gun: aim | With a gun in hand, aims down its sights; it is the use button. | Same button as use, as designed |
@@ -157,9 +157,9 @@ back. Alt+X means hold Alt and press X.
 | Left click | LR Tactical: attack or throw | With an LR Tactical knife, bat or grenade in hand, attacks or throws; it is the attack button. | Same button as attack, as designed |
 | Right click | LR Tactical: second action | With an LR Tactical item in hand, does its second action, such as a melee weapon's other attack. | Same button as use, as designed |
 
-## Building & moving
+## Building & Moving
 
-| Key | Action | What it does | Note |
+| Key | Action | What It Does | Note |
 |---|---|---|---|
 | R | Block variant selector (hold) | Held, chooses the variant blocks are placed as, such as stairs or slabs; a quick tap goes back to the full block. | Quark's default |
 | Alt+K | Rotation lock | Locks the way blocks face when placed, to build rows that all face the same way. |  |
@@ -177,16 +177,16 @@ back. Alt+X means hold Alt and press X.
 
 ## Shaders (Iris)
 
-| Key | Action | What it does | Note |
+| Key | Action | What It Does | Note |
 |---|---|---|---|
 | K | Shaders on/off | Turns the shader pack on or off. |  |
 | O | Shader pack screen | Opens the screen for choosing a shader pack. |  |
 | *not bound* | Reload shaders | Reloads the shader pack after its files change. | For shader authors |
 | *not bound* | Wireframe | Draws the world as lines, in single-player only. | Single-player debug |
 
-## Screens & info
+## Screens & Info
 
-| Key | Action | What it does | Note |
+| Key | Action | What It Does | Note |
 |---|---|---|---|
 | Tab | Next tooltip tab (in item tooltips) | Shows the next tab of an item's tooltip. |  |
 | *not bound* | Capture tooltip GIF | Records the item tooltip on screen as a GIF. | Debug |
@@ -217,7 +217,7 @@ back. Alt+X means hold Alt and press X.
 
 ## Emotes
 
-| Key | Action | What it does | Note |
+| Key | Action | What It Does | Note |
 |---|---|---|---|
 | *not bound* | Emote: no | Plays Quark's “no” emote, which nearby players see. | Quark emote buttons are in the chat screen |
 | *not bound* | Emote: yes | Plays Quark's “yes” emote, which nearby players see. | Quark emote buttons are in the chat screen |

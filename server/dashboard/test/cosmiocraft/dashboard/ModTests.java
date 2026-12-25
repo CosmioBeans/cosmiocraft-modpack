@@ -22,7 +22,7 @@ import java.util.zip.GZIPOutputStream;
 /**
  * Tests of what the dashboard reads from CosmioCraft server tools, the server mod: its event lines into the logbook
  * (without telling anything twice), state.json and how fresh it is, control.json and the planned restart, the world's
- * records and Common works, held logins. Tests.main runs them with its own runner.
+ * records and Common Works, held logins. Tests.main runs them with its own runner.
  */
 final class ModTests {
     private ModTests() {}
@@ -43,7 +43,7 @@ final class ModTests {
         r.test("Server mod: a lag and pregeneration progress stay one entry", () -> collapse(root.resolve("mod-collapse")));
         r.test("Server mod: state.json fresh, paused, stale, stopped or unreadable", () -> state(root.resolve("mod-state")));
         r.test("Server mod: control.json is written whole", () -> control(root.resolve("mod-control")));
-        r.test("Server mod: Common works thresholds, records and scores", () -> works(root.resolve("mod-works")));
+        r.test("Server mod: Common Works thresholds, records and scores", () -> works(root.resolve("mod-works")));
         r.test("Server mod: a planned restart begins on time and is cleared after", () -> plan(root.resolve("mod-plan")));
         r.test("Server mod: held logins need attention, the hold's refusals don't", () -> held(root.resolve("mod-held")));
         r.test("Server mod: tick times and places from state.json", () -> fromState(root.resolve("mod-ticks")));

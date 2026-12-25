@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.6
+
+- The shared goals are named **Common Works**, in Title Case like the quest chapter, in the scoreboard title and
+  in the chat line for a passed threshold. English only.
+
 ## 0.3.5
 
 - An address counts as a name's own once the player has signed in. With EasyAuth a player is in the world before

@@ -1,10 +1,10 @@
-# Quest book
+# Quest Book
 
 The CosmioCraft quest book (FTB Quests, opened in game with Y) is written in `pack/quests/` as plain TOML, one
 file per chapter. FTB Quests' own files are built from it, so don't edit them by hand or with the in-game editor:
 the next release that changes the book replaces them on every server.
 
-| File in `pack/quests/` | What it is |
+| File in `pack/quests/` | What It Is |
 |---|---|
 | `book.toml` | The book's title, the default XP reward, and the chapter groups with their chapters in order |
 | `chapters/<key>.toml` | One chapter: its title, icon, and its quests. These are the book's English texts |
@@ -37,7 +37,7 @@ The tools (in `tools/`; Python 3.11 or newer):
   problems, and lists each language's missing texts. `tools/build-release.py` builds the same files into each
   release, and the server updater installs them in the server's `config/ftbquests/quests/`.
 
-## Adding quests for a new mod
+## Adding Quests for a New Mod
 
 Every content mod gets quests. When a mod goes into `mods.json`:
 
@@ -45,7 +45,7 @@ Every content mod gets quests. When a mod goes into `mods.json`:
 2. Add a chapter for a big mod (and list it in a `[[group]]` in `book.toml`), or a few quests in the chapter it fits
    best: a new biome mod in `biomes.toml`, a structure mod in `structures.toml` or `dungeons.toml`, a mob mod in
    `wildlife.toml`. Give bosses a rematch in `boss_rematches.toml` and common monsters a repeatable hunt in
-   `bounties.toml` (the "Monster hunts" chapter; Bountiful's boards have their own, `bounty_boards.toml`).
+   `bounties.toml` (the "Monster Hunts" chapter; Bountiful's boards have their own, `bounty_boards.toml`).
 3. A mod with nothing to put in a task (a library, a performance or client-only mod, a mechanic like Carry On) either
    goes in `no-quests.toml` with the reason, or is named in a quest's (or chapter's) `mods = [...]` when a quest
    explains it. The checker refuses `no-quests.toml` for a mod that adds items, mobs, structures, biomes or
@@ -60,7 +60,7 @@ Every content mod gets quests. When a mod goes into `mods.json`:
    files, and a mod can ship names for things it never registers (Another Furniture 4.0.3's awnings, under
    `blockstates/unused/`). FTB Quests logs each such id once at start; replace it in `pack/quests/`.
 
-## Chapter format
+## Chapter Format
 
 ```toml
 title = "The Nether"
@@ -72,13 +72,15 @@ shape = "square"                # optional: default shape of its quests
 
 [[quest]]
 key = "fortress"                # lowercase letters, digits and _; unique in the chapter. Never rename it (see below)
-title = "A terrible fortress"
+title = "A Terrible Fortress"
 needs = "enter"                 # quest keys this one follows: "key" in this chapter, "chapter:key" in another
 text = "One line, or a list of lines."
 structure = "betterfortresses:fortress"
 ```
 
-### Tasks (a quest needs at least one; it completes when all are done)
+### Tasks
+
+A quest needs at least one task, and completes when all are done.
 
 | Setting | Task |
 |---|---|
@@ -97,7 +99,9 @@ structure = "betterfortresses:fortress"
 
 Item tags aren't accepted: name one item. A kill takes a mob tag only with `kill_title`.
 
-### Rewards (each player in the party claims their own)
+### Rewards
+
+Each player in the party claims their own.
 
 | Setting | Reward |
 |---|---|
@@ -131,7 +135,7 @@ The command runs as the player who claims the reward. FTB Quests fills in `{p}` 
 member's claim runs it again. A command that a player can't run (`/scoreboard`, `/give`, `/function` and most
 others) needs `elevate_perms = true`; the check reports one without it.
 
-### Other settings
+### Other Settings
 
 | Setting | Meaning |
 |---|---|
@@ -173,11 +177,17 @@ Minecraft locale of it (Spanish for `es_es`, `es_mx`, `es_ar` and the others, Br
 `pt_pt`); any other locale shows English. For now, new quests are written in English and Spanish only, and the other
 languages follow later.
 
+English names are in Title Case, as the game writes its own ("We Need to Go Deeper"): a group's, a chapter's and a
+quest's `title`, a `kill_title` and a `loot_title`. Every word takes a capital but the small ones inside a name (a,
+an, the, and, or, of, in, on, to, for, with and the like); [`tools/titles.py`](../tools/titles.py) has the rule, and
+the build fails on a name that is not in it. Subtitles, texts, check texts and the titles of command and stage
+rewards are sentences. Other languages keep their own conventions.
+
 No language has exclamation marks or em dashes, and the English never addresses the reader ("you", "your"): the
 check reports them. An English check text that breaks this can stay as it is, listed in `ENGLISH_CHECKS_KEPT` in
 `build-quests.py`, since new wording would start its progress over (see below); the list is empty now.
 
-## Ids and progress
+## Ids and Progress
 
 FTB Quests keeps each party's progress in the world, by the id of each quest and task. `build-quests.py` makes those
 ids from the chapter key, the quest key and what each task asks, so building again gives the same ids and progress

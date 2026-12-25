@@ -1,11 +1,11 @@
-# CosmioCraft app
+# CosmioCraft App
 
 The program players use to install, update, repair and remove the CosmioCraft pack, on Windows, macOS and Linux:
 Electron, TypeScript and React. How players use it is in the [players' guide](../docs/players.md).
 
 ## Layout
 
-| Path | What it is |
+| Path | What It Is |
 | --- | --- |
 | `src/core/` | The work: the pack's releases and data, installs, updates and repairs, launchers and game folders, keys and settings, the server's status, crashes and the crash rules, game sessions, performance readings, and the app's own updates. Plain Node, never Electron |
 | `src/main/` | Electron's main process: opens the window, locks it down (`security.ts`) and connects the core to the screens (`ipc.ts`) |
@@ -35,7 +35,7 @@ CI runs `npm run check`, the build and the installers on Windows, macOS and Linu
 pull request (`.github/workflows/check.yml`), and keeps the installers for 7 days under the run's *Artifacts*.
 `app-vX.Y.Z` tags on `main` publish them (`app-release.yml`).
 
-## Sample pages
+## Sample Pages
 
 `npm run pages` serves the app's screens to a browser at `http://127.0.0.1:5273/sample/`, without Electron and
 without the computer's own launcher, game folder or settings. The screens' requests are answered by the real core

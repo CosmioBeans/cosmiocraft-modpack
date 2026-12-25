@@ -1,11 +1,11 @@
-title = "Finds and digs"
+title = "Finds and Digs"
 subtitle = "Moog's landmarks, the sea floor and archaeology"
 icon = "minecraft:brush"
 xp = 60
 
 [[quest]]
 key = "voyager"
-title = "Off the beaten path"
+title = "Off the Beaten Path"
 needs = "structures:explorers_compass"
 shape = "gear"
 text = [
@@ -17,7 +17,7 @@ give = ["minecraft:bread*8", "minecraft:torch*16"]
 
 [[quest]]
 key = "cartographer_tower"
-title = "Cartographer's tower"
+title = "Cartographer's Tower"
 needs = "voyager"
 text = "A tower of Moog's Voyager Structures, out in the Overworld."
 structure = "mvs:cartographer_tower"
@@ -33,7 +33,7 @@ give = "minecraft:candle*4"
 
 [[quest]]
 key = "floating_islands"
-title = "Head in the clouds"
+title = "Head in the Clouds"
 needs = "cartographer_tower"
 text = "Islands that float above the land, in a small and a large kind. Either counts."
 advancement = "mvs:floating_islands"
@@ -41,7 +41,7 @@ give = "minecraft:phantom_membrane*2"
 
 [[quest]]
 key = "ocean_tower"
-title = "Tower at sea"
+title = "Tower at Sea"
 needs = "voyager"
 text = "A tower that stands in the ocean."
 structure = "mvs:ocean_tower"
@@ -49,7 +49,7 @@ give = "minecraft:cooked_cod*8"
 
 [[quest]]
 key = "duck"
-title = "What the duck"
+title = "What the Duck"
 needs = "voyager"
 optional = true
 text = "A duck, built of blocks, somewhere in the Overworld."
@@ -58,7 +58,7 @@ give = "minecraft:feather*8"
 
 [[quest]]
 key = "landmarks"
-title = "Well traveled"
+title = "Well Traveled"
 needs = ["cathedral", "ocean_tower"]
 optional = true
 text = [
@@ -67,11 +67,11 @@ text = [
 ]
 advancement = "mvs:landmarks"
 loot = "cosmiocraft:chests/quest_bag_rare"
-loot_title = "Traveler's bag"
+loot_title = "Traveler's Bag"
 
 [[quest]]
 key = "wrecks"
-title = "Wreck diving"
+title = "Wreck Diving"
 needs = "structures:shipwreck"
 text = "Moog's Ocean Structures sinks more ships: wrecks of oak, spruce and dark oak, a sunken ship, a hauling ship, a small ship and a longship. Any one counts."
 advancement = "mos:wrecks"
@@ -79,7 +79,7 @@ give = "minecraft:pufferfish*2"
 
 [[quest]]
 key = "travel_ship"
-title = "Captain's log"
+title = "Captain's Log"
 needs = "wrecks"
 optional = true
 text = "The rare travel ship of Moog's Ocean Structures."
@@ -88,7 +88,7 @@ give = "minecraft:gold_ingot*4"
 
 [[quest]]
 key = "atlantis"
-title = "Lost and found"
+title = "Lost and Found"
 needs = "wrecks"
 text = "The ruins of Atlantis, or its tribune, on the sea floor."
 advancement = "mos:atlantis"
@@ -96,7 +96,7 @@ give = ["minecraft:prismarine_shard*8", "minecraft:sea_lantern*2"]
 
 [[quest]]
 key = "sea_temple"
-title = "Sunken temple"
+title = "Sunken Temple"
 needs = "wrecks"
 text = "A temple under the sea, in a large and a small kind. Either counts."
 advancement = "mos:ocean_temple"
@@ -104,7 +104,7 @@ give = "minecraft:pufferfish*2"
 
 [[quest]]
 key = "sea_bones"
-title = "Bones of the deep"
+title = "Bones of the Deep"
 needs = "wrecks"
 optional = true
 text = "The skeleton of a dragon, or of a sea dragon, on the sea floor."
@@ -113,17 +113,17 @@ give = "minecraft:bone_block*4"
 
 [[quest]]
 key = "all_seas"
-title = "Twenty thousand leagues"
+title = "Twenty Thousand Leagues"
 needs = ["atlantis", "sea_temple", "travel_ship", "sea_bones"]
 optional = true
 text = "One of each: a wreck, the rare travel ship, Atlantis, a sunken temple, a dragon skeleton and the prismarine dog statue."
 advancement = "mos:all_seas"
 loot = "cosmiocraft:chests/quest_bag_rare"
-loot_title = "Diver's bag"
+loot_title = "Diver's Bag"
 
 [[quest]]
 key = "shards"
-title = "Shards of the past"
+title = "Shards of the Past"
 needs = "structures:trail_ruins"
 text = [
   "Better Archeology's sites in deserts, badlands, plains and taigas, and under the sea, hide artifact shards in suspicious sand, red sand, gravel and dirt.",
@@ -134,7 +134,7 @@ give = "minecraft:bread*6"
 
 [[quest]]
 key = "artifact"
-title = "Something old"
+title = "Something Old"
 needs = "shards"
 text = "Nine artifact shards make an unidentified artifact."
 item = "betterarcheology:unidentified_artifact"
@@ -142,7 +142,7 @@ give = "minecraft:experience_bottle*4"
 
 [[quest]]
 key = "archeology_table"
-title = "Archeology table"
+title = "Archeology Table"
 needs = "shards"
 text = [
   "A brush, artifact shards and wooden planks.",
@@ -153,7 +153,7 @@ give = "minecraft:lapis_lazuli*8"
 
 [[quest]]
 key = "iron_brush"
-title = "A better brush"
+title = "A Better Brush"
 needs = "shards"
 optional = true
 text = "A feather, an iron ingot and a stick. A diamond in place of the iron makes a diamond brush."
@@ -162,7 +162,7 @@ give = "minecraft:iron_ingot*2"
 
 [[quest]]
 key = "fossil"
-title = "Fossil hunter"
+title = "Fossil Hunter"
 needs = "shards"
 text = [
   "Better Archeology's fossil sites hold fossiliferous dirt. Brushing it turns up the fossil head or body of a chicken, a creeper, a guardian, an ocelot, a sheep, a villager or a wolf.",
@@ -173,13 +173,13 @@ give = "minecraft:bone_meal*16"
 
 [[quest]]
 key = "all_fossils"
-title = "Natural history"
+title = "Natural History"
 needs = "fossil"
 optional = true
 text = "Every fossil head and body, found."
 advancement = "betterarcheology:all_fossils_found"
 loot = "cosmiocraft:chests/quest_bag_rare"
-loot_title = "Curator's bag"
+loot_title = "Curator's Bag"
 
 [[quest]]
 key = "catacombs"
@@ -192,7 +192,7 @@ give = "minecraft:torch*16"
 
 [[quest]]
 key = "light_temple"
-title = "Temple of light"
+title = "Temple of Light"
 needs = "shards"
 optional = true
 text = "A temple of Better Archeology, in taigas and plains."

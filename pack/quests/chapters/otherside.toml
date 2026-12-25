@@ -5,7 +5,7 @@ xp = 100
 
 [[quest]]
 key = "deep_dark"
-title = "The deep dark"
+title = "The Deep Dark"
 needs = "stone_age:diamonds"
 text = "The deep dark lies far underground, usually below mountains. Sneaking pays off: the sculk is listening."
 biome = "minecraft:deep_dark"
@@ -13,7 +13,7 @@ give = ["minecraft:white_wool*16", "minecraft:torch*16"]
 
 [[quest]]
 key = "ancient_city"
-title = "Ancient city"
+title = "Ancient City"
 needs = "deep_dark"
 text = "Ancient cities hold the best loot in the Overworld, and a warden for anyone loud."
 advancement = "deeperdarker:main/find_ancient_city"
@@ -30,7 +30,7 @@ give = "minecraft:golden_carrot*8"
 
 [[quest]]
 key = "echo_shards"
-title = "Echo shards"
+title = "Echo Shards"
 needs = "ancient_city"
 item = "minecraft:echo_shard*4"
 give = "minecraft:phantom_membrane*4"
@@ -45,7 +45,7 @@ text = "It takes the whole party and a lot of arrows. It drops the Heart of the 
 advancement = "deeperdarker:main/kill_warden"
 xp_levels = 20
 loot = "cosmiocraft:chests/quest_bag_epic"
-loot_title = "Treasure bag"
+loot_title = "Treasure Bag"
 
 [[quest]]
 key = "heart"
@@ -62,25 +62,25 @@ shape = "gear"
 text = "The Heart of the Deep, used on the portal frame in the middle of the ancient city, opens the way."
 advancement = "deeperdarker:main/enter_otherside"
 loot = "minecraft:chests/ancient_city"
-loot_title = "Ancient city loot"
+loot_title = "Ancient City Loot"
 
 [[quest]]
 key = "echoing_forest"
-title = "Echoing forest"
+title = "Echoing Forest"
 needs = "enter"
 biome = "deeperdarker:echoing_forest"
 give = "deeperdarker:echo_planks*32"
 
 [[quest]]
 key = "overcast_columns"
-title = "Overcast columns"
+title = "Overcast Columns"
 needs = "enter"
 biome = "deeperdarker:overcast_columns"
 give = "minecraft:torch*16"
 
 [[quest]]
 key = "blooming_caverns"
-title = "Blooming caverns"
+title = "Blooming Caverns"
 needs = "enter"
 biome = "deeperdarker:blooming_caverns"
 give = "deeperdarker:bloom_berries*8"
@@ -102,16 +102,16 @@ give = "deeperdarker:sculk_gleam*8"
 
 [[quest]]
 key = "temple"
-title = "Ancient temple"
+title = "Ancient Temple"
 needs = "enter"
 text = "A sculk temple, deep in the Otherside, full of traps."
 advancement = "deeperdarker:main/find_ancient_temple"
 loot = "deeperdarker:chests/ancient_temple_apex"
-loot_title = "Temple treasure"
+loot_title = "Temple Treasure"
 
 [[quest]]
 key = "sculk_mobs"
-title = "Sculk hunter"
+title = "Sculk Hunter"
 needs = "enter"
 text = "One of every sculk creature, killed: stalkers, snappers, leeches, centipedes and more."
 advancement = "deeperdarker:main/kill_all_sculk_mobs"
@@ -127,7 +127,7 @@ give = "minecraft:diamond*2"
 
 [[quest]]
 key = "reinforced_shard"
-title = "Reinforced echo shard"
+title = "Reinforced Echo Shard"
 needs = "echo_shards"
 text = "An echo shard, crafted with four warden carapaces and four phantom membranes."
 advancement = "deeperdarker:main/obtain_reinforced_echo_shard"
@@ -135,7 +135,7 @@ give = ["minecraft:echo_shard*2", "minecraft:phantom_membrane*4"]
 
 [[quest]]
 key = "transmitter"
-title = "Sculk transmitter"
+title = "Sculk Transmitter"
 needs = "reinforced_shard"
 text = "Links to a container and opens it from a distance: Alt+L."
 advancement = "deeperdarker:main/obtain_sculk_transmitter"
@@ -143,7 +143,7 @@ give = "minecraft:barrel*4"
 
 [[quest]]
 key = "staff"
-title = "Sonorous staff"
+title = "Sonorous Staff"
 needs = "temple"
 text = "Two sculk bones, two soul crystals and a Heart of the Deep make the staff."
 advancement = "deeperdarker:main/obtain_sonorous_staff"
@@ -151,14 +151,14 @@ give = "deeperdarker:soul_crystal*2"
 
 [[quest]]
 key = "warden_armor"
-title = "Warden armor"
+title = "Warden Armor"
 needs = ["reinforced_shard", "temple"]
 shape = "hexagon"
 text = "Warden armor, upgraded from netherite with a warden upgrade template."
 advancement = "deeperdarker:main/warden_armor"
 xp_levels = 20
 loot = "cosmiocraft:chests/quest_bag_epic"
-loot_title = "Treasure bag"
+loot_title = "Treasure Bag"
 
 [[quest]]
 key = "warden_portrait"
@@ -171,7 +171,7 @@ give = "exposure:black_and_white_film"
 
 [[quest]]
 key = "soul_elytra"
-title = "Soul elytra"
+title = "Soul Elytra"
 needs = "sculk_mobs"
 optional = true
 text = "An elytra with a boost of its own, on J."
@@ -180,7 +180,7 @@ give = "minecraft:golden_apple*2"
 
 [[quest]]
 key = "anglerfish"
-title = "Strange catch"
+title = "Strange Catch"
 needs = "enter"
 optional = true
 item = "deeperdarker:cooked_angler_fish*4"

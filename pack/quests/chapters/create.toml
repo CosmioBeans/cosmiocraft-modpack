@@ -5,7 +5,7 @@ xp = 60
 
 [[quest]]
 key = "andesite_alloy"
-title = "Andesite alloy"
+title = "Andesite Alloy"
 needs = "stone_age:iron"
 shape = "gear"
 text = [
@@ -17,7 +17,7 @@ give = "create:andesite_alloy*16"
 
 [[quest]]
 key = "water_wheel"
-title = "Water power"
+title = "Water Power"
 needs = "andesite_alloy"
 text = "A water wheel turns in flowing water. The first source of rotation."
 advancement = "create:water_wheel"
@@ -25,7 +25,7 @@ give = ["create:shaft*16", "create:cogwheel*8"]
 
 [[quest]]
 key = "goggles"
-title = "Engineer's goggles"
+title = "Engineer's Goggles"
 needs = "andesite_alloy"
 text = "The wrench rotates blocks; the goggles show speed and stress. This quest wants both."
 advancement = "create:wrench_goggles"
@@ -33,7 +33,7 @@ give = "create:andesite_alloy*16"
 
 [[quest]]
 key = "shifting_gears"
-title = "Shifting gears"
+title = "Shifting Gears"
 needs = "water_wheel"
 text = "A large cogwheel against a small one changes the speed."
 advancement = "create:shifting_gears"
@@ -41,7 +41,7 @@ give = "create:white_sail*8"
 
 [[quest]]
 key = "andesite_casing"
-title = "Andesite casing"
+title = "Andesite Casing"
 needs = "water_wheel"
 text = "Andesite alloy, used on a stripped log."
 advancement = "create:andesite_casing"
@@ -57,7 +57,7 @@ give = "create:andesite_alloy*16"
 
 [[quest]]
 key = "press"
-title = "Mechanical press"
+title = "Mechanical Press"
 needs = "andesite_casing"
 text = "Presses ingots into sheets."
 advancement = "create:mechanical_press"
@@ -65,7 +65,7 @@ give = ["create:whisk*1", "create:basin*1"]
 
 [[quest]]
 key = "fan"
-title = "Encased fan"
+title = "Encased Fan"
 needs = "andesite_casing"
 text = "Air through lava smelts, through fire smokes, through water washes."
 advancement = "create:encased_fan"
@@ -73,7 +73,7 @@ give = ["minecraft:lava_bucket*1", "create:fluid_tank*4"]
 
 [[quest]]
 key = "fan_processing"
-title = "Bulk processing"
+title = "Bulk Processing"
 needs = "fan"
 text = "An encased fan that blows through water, fire, soul fire or lava washes, smokes, haunts or smelts items in its stream."
 advancement = "create:fan_processing"
@@ -81,7 +81,7 @@ give = ["minecraft:powder_snow_bucket*1", "minecraft:iron_bars*8"]
 
 [[quest]]
 key = "belt"
-title = "Conveyor belt"
+title = "Conveyor Belt"
 needs = "andesite_casing"
 text = "Two shafts, connected with a mechanical belt."
 advancement = "create:belt"
@@ -97,7 +97,7 @@ give = "create:chute*4"
 
 [[quest]]
 key = "crushing_wheels"
-title = "Crushing wheels"
+title = "Crushing Wheels"
 needs = "millstone"
 text = "Crushed ore gives more ingots than smelting the ore directly."
 advancement = "create:crushing_wheel"
@@ -113,7 +113,7 @@ give = "create:gearbox*2"
 
 [[quest]]
 key = "mixer"
-title = "Mechanical mixer"
+title = "Mechanical Mixer"
 needs = "press"
 text = "With a basin under it, it mixes. Brass needs heat from a blaze burner."
 advancement = "create:mechanical_mixer"
@@ -121,7 +121,7 @@ give = "create:empty_blaze_burner*1"
 
 [[quest]]
 key = "blaze_burner"
-title = "Blaze burner"
+title = "Blaze Burner"
 needs = ["mixer", "nether:blaze_rod"]
 text = "A blaze, caught in an empty blaze burner."
 advancement = "create:burner"
@@ -137,7 +137,7 @@ give = ["minecraft:stripped_oak_log*8", "minecraft:copper_block*1"]
 
 [[quest]]
 key = "brass_casing"
-title = "Brass casing"
+title = "Brass Casing"
 needs = "brass"
 text = "A brass ingot, used on a stripped log."
 advancement = "create:brass_casing"
@@ -145,7 +145,7 @@ give = ["create:cogwheel*10", "create:large_cogwheel*10"]
 
 [[quest]]
 key = "precision"
-title = "Precision mechanism"
+title = "Precision Mechanism"
 needs = "brass_casing"
 text = "Made on a belt: deployers add a cogwheel, a large cogwheel and an iron nugget to a golden sheet, five times over. JEI shows the whole sequence."
 advancement = "create:precision_mechanism"
@@ -161,7 +161,7 @@ give = ["create:brass_hand*2", "create:electron_tube*2"]
 
 [[quest]]
 key = "arm"
-title = "Mechanical arm"
+title = "Mechanical Arm"
 needs = "precision"
 text = "A mechanical arm that moves its first item."
 advancement = "create:mechanical_arm"
@@ -169,7 +169,7 @@ give = "minecraft:bowl*16"
 
 [[quest]]
 key = "crafter"
-title = "Mechanical crafters"
+title = "Mechanical Crafters"
 needs = "precision"
 text = "Mechanical crafters, placed and powered."
 advancement = "create:mechanical_crafter"
@@ -177,7 +177,7 @@ give = ["create:electron_tube*4", "create:brass_casing*4"]
 
 [[quest]]
 key = "steam_engine"
-title = "Steam engine"
+title = "Steam Engine"
 needs = ["brass", "fan"]
 text = "A fluid tank boiler, water and heat. The engine sits on the tank."
 advancement = "create:steam_engine"
@@ -185,7 +185,7 @@ give = ["create:fluid_tank*8", "create:fluid_pipe*16"]
 
 [[quest]]
 key = "steam_maxed"
-title = "Max steam"
+title = "Max Steam"
 needs = "steam_engine"
 optional = true
 text = "A boiler running at its highest level."
@@ -210,7 +210,7 @@ give = ["create:item_drain*1", "minecraft:lava_bucket*1"]
 
 [[quest]]
 key = "contraption"
-title = "Moving parts"
+title = "Moving Parts"
 needs = "andesite_casing"
 text = "Blocks glued to a piston, bearing or gantry move as one."
 advancement = "create:super_glue"
@@ -218,7 +218,7 @@ give = "create:linear_chassis*4"
 
 [[quest]]
 key = "diving"
-title = "Diving suit"
+title = "Diving Suit"
 needs = "brass"
 optional = true
 text = "A dive with a copper diving helmet and a copper backtank on."
@@ -227,7 +227,7 @@ give = "create:copper_sheet*8"
 
 [[quest]]
 key = "potato_cannon"
-title = "Potato cannon"
+title = "Potato Cannon"
 needs = "precision"
 optional = true
 text = "An enemy, defeated with a potato cannon."
@@ -236,7 +236,7 @@ give = "minecraft:potato*8"
 
 [[quest]]
 key = "extendo_grip"
-title = "Extendo grip"
+title = "Extendo Grip"
 needs = "precision"
 optional = true
 text = "An extendo grip in hand reaches blocks and mobs farther away."
@@ -245,7 +245,7 @@ give = "create:builders_tea*4"
 
 [[quest]]
 key = "track"
-title = "Train tracks"
+title = "Train Tracks"
 needs = "brass_casing"
 text = "Train tracks, the start of a railway."
 advancement = "create:track_0"
@@ -253,7 +253,7 @@ give = ["create:railway_casing*4", "minecraft:compass*1"]
 
 [[quest]]
 key = "train"
-title = "All aboard the train"
+title = "All Aboard the Train"
 needs = ["track", "precision"]
 shape = "hexagon"
 size = 1.25
@@ -261,7 +261,7 @@ text = "A train: bogeys, a controls block and a station."
 advancement = "create:train"
 xp_levels = 15
 loot = "cosmiocraft:chests/quest_bag_rare"
-loot_title = "Large supply bag"
+loot_title = "Large Supply Bag"
 
 [[quest]]
 key = "signals"
@@ -273,7 +273,7 @@ give = "create:track*16"
 
 [[quest]]
 key = "long_travel"
-title = "Long distance"
+title = "Long Distance"
 needs = "train"
 text = "A train ride that ends more than 5,000 blocks from where it began."
 advancement = "create:long_travel"
@@ -281,7 +281,7 @@ xp_levels = 10
 
 [[quest]]
 key = "display"
-title = "Display link"
+title = "Display Link"
 needs = "brass_casing"
 optional = true
 text = "Shows machine information on signs and boards."
@@ -298,7 +298,7 @@ give = ["create:item_vault*2", "minecraft:slime_ball*2"]
 
 [[quest]]
 key = "frogport"
-title = "Package frogport"
+title = "Package Frogport"
 needs = "packager"
 text = "A frogport that catches a package from a chain conveyor."
 advancement = "create:frogport"
@@ -306,7 +306,7 @@ give = ["create:transmitter*2", "create:item_vault*2"]
 
 [[quest]]
 key = "stock_ticker"
-title = "Stock ticker"
+title = "Stock Ticker"
 needs = "frogport"
 text = "Shows every linked storage at once, and orders from it. Orders need a mob seated at the ticker; this quest wants one sent."
 advancement = "create:stock_ticker"
@@ -316,7 +316,7 @@ xp_levels = 10
 
 [[quest]]
 key = "rolling_mill"
-title = "Rolling mill"
+title = "Rolling Mill"
 needs = "press"
 text = [
   "Create Crafts & Additions brings electricity to Create, and its wire starts at the rolling mill.",
@@ -327,7 +327,7 @@ give = ["create:copper_sheet*16", "createaddition:spool*8"]
 
 [[quest]]
 key = "copper_spool"
-title = "Copper spool"
+title = "Copper Spool"
 needs = "rolling_mill"
 text = "Four copper wires around an empty spool. Two iron sheets and an iron rod make 24 empty spools."
 item = "createaddition:copper_spool"
@@ -343,7 +343,7 @@ give = ["minecraft:slime_ball*4", "createaddition:copper_rod*4"]
 
 [[quest]]
 key = "connectors"
-title = "Connectors and wire"
+title = "Connectors and Wire"
 needs = "alternator"
 text = [
   "Small connectors carry electricity along wires. A copper spool used on two connectors strings a wire between them; each one links to up to 4 others.",
@@ -355,7 +355,7 @@ give = ["create:brass_sheet*8", "createaddition:capacitor*2"]
 
 [[quest]]
 key = "electric_motor"
-title = "Electric motor"
+title = "Electric Motor"
 needs = "connectors"
 shape = "gear"
 text = [
@@ -367,7 +367,7 @@ xp = 150
 
 [[quest]]
 key = "tesla_coil"
-title = "Tesla coil"
+title = "Tesla Coil"
 needs = "connectors"
 text = [
   "Charges what sits under it: items that store energy, and the recipes in JEI's Charging category.",
@@ -378,7 +378,7 @@ give = "createaddition:electrum_ingot*4"
 
 [[quest]]
 key = "electrum"
-title = "High current"
+title = "High Current"
 needs = "tesla_coil"
 text = [
   "A gold ingot charged under a tesla coil becomes electrum. Pressed into a sheet and rolled, it gives electrum wire.",
@@ -400,7 +400,7 @@ give = "createaddition:connector*6"
 
 [[quest]]
 key = "liquid_fuel"
-title = "Liquid fuel"
+title = "Liquid Fuel"
 needs = ["rolling_mill", "blaze_burner"]
 optional = true
 text = [
@@ -414,7 +414,7 @@ give = "createaddition:bioethanol_bucket*1"
 
 [[quest]]
 key = "six_way_gearbox"
-title = "More gearboxes"
+title = "More Gearboxes"
 needs = "andesite_casing"
 text = [
   "Create: Connected adds more kinetic and logistics parts. The 6-way gearbox has shafts on all six sides; its top and bottom turn at half speed.",
@@ -425,7 +425,7 @@ give = ["create:cogwheel*8", "minecraft:redstone*8"]
 
 [[quest]]
 key = "brass_gearbox"
-title = "Brass gearbox"
+title = "Brass Gearbox"
 needs = ["six_way_gearbox", "precision"]
 optional = true
 text = "A rotation speed controller and four cogwheels. A wrench sets the turning direction of each of its four sides on its own."
@@ -434,7 +434,7 @@ give = "create_connected:parallel_gearbox*2"
 
 [[quest]]
 key = "shear_pin"
-title = "Shear pin"
+title = "Shear Pin"
 needs = ["six_way_gearbox", "press"]
 optional = true
 text = [
@@ -446,7 +446,7 @@ give = "create:shaft*16"
 
 [[quest]]
 key = "kinetic_battery"
-title = "Kinetic battery"
+title = "Kinetic Battery"
 needs = ["six_way_gearbox", "precision"]
 text = [
   "Stores rotation for later. Without a redstone signal it charges from the rotation at its front; with one, it gives stress capacity back at a fixed speed.",
@@ -458,7 +458,7 @@ give = "create:large_cogwheel*4"
 
 [[quest]]
 key = "pulse_generator"
-title = "Sequenced pulse generator"
+title = "Sequenced Pulse Generator"
 needs = ["six_way_gearbox", "precision"]
 text = [
   "Its control chip is a sequenced assembly on a golden sheet: an electron tube, redstone, then a press, three times over.",
@@ -469,7 +469,7 @@ give = "create:redstone_link*2"
 
 [[quest]]
 key = "fan_catalyst"
-title = "Fan catalysts"
+title = "Fan Catalysts"
 needs = ["six_way_gearbox", "fan_processing", "spout"]
 optional = true
 text = [
@@ -483,7 +483,7 @@ give = "create_connected:empty_fan_catalyst*1"
 
 [[quest]]
 key = "central_kitchen"
-title = "Central kitchen"
+title = "Central Kitchen"
 needs = ["farming_food:cooking_pot", "farming_food:cutting_board", "arm"]
 mods = ["create-central-kitchen"]
 text = [
@@ -517,7 +517,7 @@ give = "create:tree_fertilizer*4"
 
 [[quest]]
 key = "liquid_fertilizer"
-title = "Liquid fertilizer"
+title = "Liquid Fertilizer"
 needs = ["sprinkler", "mixer"]
 optional = true
 text = [
@@ -531,7 +531,7 @@ give = "farmersdelight:organic_compost*4"
 
 [[quest]]
 key = "fluid_hatch"
-title = "Fluid hatch"
+title = "Fluid Hatch"
 needs = "spout"
 optional = true
 text = "A copper ingot and an item drain. Placed on a fluid tank, it empties a held bucket or bottle into the tank with a right click, or fills it from the tank."
@@ -540,7 +540,7 @@ give = "create:fluid_tank*4"
 
 [[quest]]
 key = "bulk_freezing"
-title = "Bulk freezing"
+title = "Bulk Freezing"
 needs = "fan_processing"
 optional = true
 mods = ["create-dragons-plus"]
@@ -550,7 +550,7 @@ give = "minecraft:packed_ice*8"
 
 [[quest]]
 key = "chunk_loader"
-title = "Chunk loader"
+title = "Chunk Loader"
 needs = ["andesite_casing", "nether:anchor"]
 text = [
   "An empty andesite chunk loader, used on a ghast, captures it. Turned fast enough by a shaft, the chunk loader keeps its own chunk loaded.",
@@ -561,7 +561,7 @@ give = "create:precision_mechanism*3"
 
 [[quest]]
 key = "brass_chunk_loader"
-title = "Brass chunk loader"
+title = "Brass Chunk Loader"
 needs = ["chunk_loader", "crafter", "train"]
 text = [
   "Made in mechanical crafters. Its value panel sets the area: 1 by 1, 3 by 3 or 5 by 5 chunks, and a bigger area needs a faster speed.",
@@ -572,7 +572,7 @@ give = "create:brass_ingot*8"
 
 [[quest]]
 key = "liquid_dye"
-title = "Liquid dye"
+title = "Liquid Dye"
 needs = "mixer"
 optional = true
 text = [
@@ -584,7 +584,7 @@ give = "create:fluid_pipe*8"
 
 [[quest]]
 key = "bulk_coloring"
-title = "Bulk coloring"
+title = "Bulk Coloring"
 needs = ["fan_processing", "liquid_dye"]
 optional = true
 mods = ["create-dragons-plus"]
@@ -594,7 +594,7 @@ give = "minecraft:white_wool*16"
 
 [[quest]]
 key = "dragon_breath"
-title = "Dragon's breath on tap"
+title = "Dragon's Breath on Tap"
 needs = ["spout", "the_end:dragon"]
 optional = true
 text = [
@@ -606,7 +606,7 @@ give = "minecraft:glass_bottle*8"
 
 [[quest]]
 key = "bulk_ending"
-title = "Bulk ending"
+title = "Bulk Ending"
 needs = ["fan_processing", "dragon_breath"]
 optional = true
 mods = ["create-dragons-plus"]
@@ -616,7 +616,7 @@ give = "minecraft:phantom_membrane*4"
 
 [[quest]]
 key = "bulk_enchanting"
-title = "Bulk enchanting"
+title = "Bulk Enchanting"
 needs = ["fan_processing", "aether:altar"]
 optional = true
 mods = ["create-dragons-plus"]

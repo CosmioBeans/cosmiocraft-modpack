@@ -101,7 +101,7 @@ public final class ServerToolsConfig {
                         o -> o instanceof String s && s.matches("[a-z0-9_.-]+"));
         builder.pop();
 
-        builder.comment("Common works: the cc_works scoreboard objective").push("commonWorks");
+        builder.comment("Common Works: the cc_works scoreboard objective").push("commonWorks");
         WORKS_THRESHOLDS = builder
                 .comment("Scores at which every goal is announced, unless goalThresholds names the goal.")
                 .defineListAllowEmpty("thresholds", List.of(100, 250, 500, 1000, 2500), () -> 100,

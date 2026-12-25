@@ -1,18 +1,18 @@
-# Players' guide
+# Players' Guide
 
 The **CosmioCraft app** installs CosmioCraft on Windows, macOS and Linux, keeps it up to date, explains crashes, and
 repairs or removes it. It never asks for a password, downloads only from the sites in [privacy.md](privacy.md), and
 checks every file against its checksum before using it. It starts in the system's language (one of 12); Settings
 changes it.
 
-## What is needed
+## What Is Needed
 
 - Windows 10 or 11 (64-bit), macOS 12 or later, or 64-bit Linux. Nothing else needs installing.
 - Minecraft: Java Edition and a launcher: the Minecraft Launcher, SKlauncher, or one with its own instances, such as
   Prism Launcher.
 - At least 8 GB of memory (16 GB is better), and about 900 MB of downloads for the first install.
 
-## Installing the app
+## Installing the App
 
 The app for each system is in the *Assets* of the newest **CosmioCraft app** release on the
 [releases page](https://github.com/CosmioBeans/cosmiocraft-modpack/releases). The releases called just
@@ -33,7 +33,7 @@ The app for each system is in the *Assets* of the newest **CosmioCraft app** rel
   `chmod +x`) and open it. AppImages need FUSE 2, which Ubuntu 22.04 and newer leave out:
   `sudo apt install libfuse2t64` (`libfuse2` on 22.04).
 
-### Browser warnings
+### Browser Warnings
 
 The app has no paid signing certificate and few downloads, so a browser may warn before keeping it. For a file from
 the releases page above:
@@ -50,7 +50,7 @@ for a single app, only turning Smart App Control off for the whole PC
 ([Microsoft's FAQ](https://support.microsoft.com/en-us/windows/smart-app-control-frequently-asked-questions-285ea03d-fa88-4d56-882e-6698afdb7003)).
 Leave it on and report the block instead.
 
-### Antivirus programs
+### Antivirus Programs
 
 An antivirus can flag a new unsigned program, even a clean one. If **360 Total Security** blocks or removes the setup
 or the app:
@@ -65,7 +65,7 @@ or the app:
 Button names vary a little between versions of 360. In other antivirus programs, restore the file from quarantine,
 then add an exclusion for that one folder.
 
-## Installing the pack
+## Installing the Pack
 
 Close Minecraft and the launcher before an install, update or repair; the app checks and names what is still open.
 
@@ -99,16 +99,16 @@ the Microsoft Store, or the older one under Program Files), on macOS (`Minecraft
 - **SKlauncher 4** imports instances as copies, which updates wouldn't reach. Create a NeoForge instance in
   SKlauncher and continue as for [another launcher](#another-launcher).
 
-### Another launcher
+### Another Launcher
 
 In that launcher, create an instance with the Minecraft and NeoForge versions the app shows, start it once and close
 it. Then choose **Another launcher** and pick the instance; the app says whether its NeoForge version is the one the
 pack needs. The instance's memory is set in that launcher.
 
-## The app's pages
+## The App's Pages
 
 - **Home** shows the installed, newest and server versions with the next action (set up, update, or **Open the
-  launcher**; see [Updating](#updating)), and the server's status (see [On a server](#on-a-server)).
+  launcher**; see [Updating](#updating)), and the server's status (see [On a Server](#on-a-server)).
 - **Pack guide** describes the pack's mods and quests. A mod's row opens its page in the browser, and its own wiki
   or documentation where the mod has one.
 - **Extras & graphics** sets the graphics level and the optional mods; a shader pack is chosen in the game, in Iris's
@@ -176,7 +176,7 @@ The app updates itself: 10 seconds after it starts, and then every 6 hours, it d
 closes. Settings and the pack stay. A Mac app outside Applications can't replace itself: the sidebar offers
 **Download** instead.
 
-## Keys and settings
+## Keys and Settings
 
 The pack's key layout has no clashes: push-to-talk Z, ping X, voice chat menu V, world map M, backpack B, weapon
 abilities G, zoom C (an optional extra), quest book Y, shaders K, and rarer actions on Alt + a key. No key needs a
@@ -194,7 +194,7 @@ The windows of the game and its mods (inventories, chests, machines, recipe view
 of grass, like the pack's block. The light gray windows come back with `"dark": false` in
 `config/cosmiocraft-look.json` in the game folder, from the next start of the game.
 
-## On a server
+## On a Server
 
 - **Logging in.** Microsoft accounts are logged in automatically. A server with EasyAuth also lets in players without
   one: `/register <password> <password>` the first time, then `/login <password>` on each join. The password is for
@@ -209,7 +209,7 @@ of grass, like the pack's block. The light gray windows come back with `"dark": 
   operator can open.
 - **A join refused** because the packs differ shows both versions and the fix; **Details** lists the mods.
 
-## When something goes wrong
+## When Something Goes Wrong
 
 - **The game crashes or won't start.** Open **Help** for the cause and a fix. Take mods added by hand out of the
   game folder's `mods` folder, then use **Check files** and **Restore the pack's files**. If the game still crashes,
@@ -220,7 +220,7 @@ of grass, like the pack's block. The light gray windows come back with `"dark": 
 - **Low frame rate.** Run a check on **Performance**, choose Low or Medium on **Extras & graphics**, turn shaders off
   with K, and give the game the memory **Settings** suggests.
 
-### Reporting a problem
+### Reporting a Problem
 
 Report through the project's [issues page](https://github.com/CosmioBeans/cosmiocraft-modpack/issues), or to the
 server's owner, with:

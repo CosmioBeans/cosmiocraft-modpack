@@ -1,4 +1,4 @@
-title = "Storage and travel"
+title = "Storage and Travel"
 subtitle = "Backpacks, waystones and getting around"
 icon = "sophisticatedbackpacks:backpack"
 xp = 50
@@ -6,7 +6,7 @@ mods = ["sophisticated-core"]
 
 [[quest]]
 key = "chests"
-title = "Somewhere to put it"
+title = "Somewhere to Put It"
 needs = "welcome:welcome"
 item = "minecraft:chest*4"
 give = ["minecraft:leather*4", "minecraft:string*4"]
@@ -24,7 +24,7 @@ give = "minecraft:raw_iron*8"
 
 [[quest]]
 key = "upgrade_base"
-title = "Upgrade base"
+title = "Upgrade Base"
 needs = "backpack"
 text = "Every backpack upgrade starts from an upgrade base."
 item = "sophisticatedbackpacks:upgrade_base*2"
@@ -32,7 +32,7 @@ give = ["minecraft:sticky_piston", "minecraft:redstone*4"]
 
 [[quest]]
 key = "pickup"
-title = "Picking it all up"
+title = "Picking It All Up"
 needs = "upgrade_base"
 text = "The pickup upgrade puts items straight into the backpack."
 item = "sophisticatedbackpacks:pickup_upgrade"
@@ -48,7 +48,7 @@ give = "sophisticatedbackpacks:upgrade_base"
 
 [[quest]]
 key = "feeding"
-title = "Snack time"
+title = "Snack Time"
 needs = "upgrade_base"
 text = "Hands out food from the backpack when hunger strikes."
 item = "sophisticatedbackpacks:feeding_upgrade"
@@ -56,14 +56,14 @@ give = "minecraft:cooked_beef*8"
 
 [[quest]]
 key = "crafting"
-title = "Crafting on the go"
+title = "Crafting on the Go"
 needs = "upgrade_base"
 item = "sophisticatedbackpacks:crafting_upgrade"
 give = "sophisticatedbackpacks:stonecutter_upgrade"
 
 [[quest]]
 key = "iron_backpack"
-title = "Iron backpack"
+title = "Iron Backpack"
 needs = "backpack"
 text = "The backpack upgrades in a crafting grid: more slots, more upgrade slots."
 item = "sophisticatedbackpacks:iron_backpack"
@@ -71,22 +71,22 @@ give = "minecraft:gold_ingot*8"
 
 [[quest]]
 key = "gold_backpack"
-title = "Gold backpack"
+title = "Gold Backpack"
 needs = "iron_backpack"
 item = "sophisticatedbackpacks:gold_backpack"
 loot = "cosmiocraft:chests/quest_bag_common"
-loot_title = "Small supply bag"
+loot_title = "Small Supply Bag"
 
 [[quest]]
 key = "diamond_backpack"
-title = "Diamond backpack"
+title = "Diamond Backpack"
 needs = "gold_backpack"
 item = "sophisticatedbackpacks:diamond_backpack"
 give = "sophisticatedbackpacks:stack_upgrade_starter_tier"
 
 [[quest]]
 key = "netherite_backpack"
-title = "Netherite backpack"
+title = "Netherite Backpack"
 needs = "diamond_backpack"
 optional = true
 text = "Fireproof, and the biggest of them all."
@@ -95,14 +95,14 @@ xp_levels = 10
 
 [[quest]]
 key = "stack_upgrade"
-title = "Bigger stacks"
+title = "Bigger Stacks"
 needs = "iron_backpack"
 item = "sophisticatedbackpacks:stack_upgrade_tier_1"
 give = "sophisticatedbackpacks:upgrade_base"
 
 [[quest]]
 key = "ender_chest"
-title = "Pocket dimension"
+title = "Pocket Dimension"
 needs = "chests"
 text = "An ender chest opens the same inventory wherever it is placed."
 item = "minecraft:ender_chest"
@@ -122,7 +122,7 @@ mods = ["waystones"]
 
 [[quest]]
 key = "warp_stone"
-title = "Warp stone"
+title = "Warp Stone"
 needs = "waystone"
 text = "A warp stone teleports to any activated waystone, from anywhere."
 item = "waystones:warp_stone"
@@ -130,7 +130,7 @@ give = "waystones:warp_scroll*2"
 
 [[quest]]
 key = "own_waystone"
-title = "A waystone of our own"
+title = "A Waystone of Our Own"
 needs = "waystone"
 text = "A crafted waystone, set up at the base."
 item = "waystones:waystone"
@@ -138,7 +138,7 @@ give = ["minecraft:purple_dye*4", "minecraft:emerald*2"]
 
 [[quest]]
 key = "sharestone"
-title = "Party network"
+title = "Party Network"
 needs = "own_waystone"
 optional = true
 text = "Sharestones of the same color link to each other, for everyone."
@@ -156,7 +156,7 @@ give = "waystones:warp_scroll*2"
 
 [[quest]]
 key = "rails"
-title = "All aboard"
+title = "All Aboard"
 needs = "chests"
 text = "Powered rails keep a minecart moving."
 item = "minecraft:powered_rail*16"
@@ -164,7 +164,7 @@ give = "minecraft:rail*16"
 
 [[quest]]
 key = "sleeping_bag"
-title = "Sleeping bag"
+title = "Sleeping Bag"
 needs = "welcome:welcome"
 text = [
   "Comforts: a bed for the road. Using it while crouching puts it down, and after a night's sleep it can be picked up again.",
@@ -186,7 +186,7 @@ give = "minecraft:campfire"
 
 [[quest]]
 key = "saddle"
-title = "Saddled up"
+title = "Saddled Up"
 needs = "welcome:welcome"
 text = "Saddles turn up in dungeon and village chests, or from fishing and trading."
 item = "minecraft:saddle"
@@ -194,7 +194,7 @@ give = ["minecraft:lead*2", "minecraft:wheat*8"]
 
 [[quest]]
 key = "boat_goat"
-title = "Whatever floats a goat"
+title = "Whatever Floats a Goat"
 needs = "saddle"
 optional = true
 text = "A boat ride with a goat on board."
@@ -205,7 +205,7 @@ give = "minecraft:oak_chest_boat"
 
 [[quest]]
 key = "storage_chest"
-title = "Sophisticated chest"
+title = "Sophisticated Chest"
 needs = "chests"
 text = [
   "Planks around a lever make a Sophisticated Storage chest; with slabs above and below the lever, a barrel. Upgrades go in their slots, as in a backpack.",
@@ -216,7 +216,7 @@ give = "minecraft:raw_iron*8"
 
 [[quest]]
 key = "storage_tiers"
-title = "Storage tiers"
+title = "Storage Tiers"
 needs = "storage_chest"
 text = [
   "Tier upgrades raise a placed chest or barrel to a better tier: copper, iron, gold, diamond and netherite.",
@@ -227,7 +227,7 @@ give = "minecraft:gold_ingot*8"
 
 [[quest]]
 key = "storage_stack"
-title = "Stack upgrade"
+title = "Stack Upgrade"
 needs = ["storage_chest", "upgrade_base"]
 text = [
   "Storage upgrades use Sophisticated Storage's own upgrade base. Most convert to the backpack version in a crafting grid, and back.",
@@ -238,7 +238,7 @@ give = ["minecraft:hopper", "minecraft:redstone*4"]
 
 [[quest]]
 key = "storage_hopper"
-title = "Hopper upgrade"
+title = "Hopper Upgrade"
 needs = "storage_stack"
 optional = true
 text = "Pulls items from the block above and pushes them into the block below."
@@ -247,7 +247,7 @@ give = "sophisticatedstorage:upgrade_base"
 
 [[quest]]
 key = "storage_controller"
-title = "Storage controller"
+title = "Storage Controller"
 needs = "storage_chest"
 text = [
   "A controller joins a connected group of chests and barrels into one storage, for depositing by hand or piping items in and out.",

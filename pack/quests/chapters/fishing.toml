@@ -5,7 +5,7 @@ xp = 50
 
 [[quest]]
 key = "rod"
-title = "A better rod"
+title = "A Better Rod"
 needs = "farming_food:fish"
 text = [
   "Aquaculture adds fish for every biome, and rods that take a hook, bait, a fishing line and a bobber.",
@@ -16,7 +16,7 @@ give = "minecraft:iron_ingot*8"
 
 [[quest]]
 key = "tackle_box"
-title = "Tackle box"
+title = "Tackle Box"
 needs = "rod"
 text = "A rod in a tackle box takes its hook, bait, line and bobber."
 item = "aquaculture:tackle_box"
@@ -32,7 +32,7 @@ give = "aquaculture:gold_hook"
 
 [[quest]]
 key = "worm_farm"
-title = "Worm farm"
+title = "Worm Farm"
 needs = "tackle_box"
 text = "Bait makes fish bite sooner. A worm farm turns scraps into worms."
 item = "aquaculture:worm_farm"
@@ -40,14 +40,14 @@ give = "minecraft:wheat*16"
 
 [[quest]]
 key = "bait"
-title = "Can of worms"
+title = "Can of Worms"
 needs = "worm_farm"
 item = "aquaculture:worm*8"
 give = "aquaculture:fishing_line"
 
 [[quest]]
 key = "fillet"
-title = "Fish fillets"
+title = "Fish Fillets"
 needs = "rod"
 text = "A fillet knife cuts fish into fillets in a crafting grid. This quest wants them cooked."
 items = ["aquaculture:iron_fillet_knife", "aquaculture:fish_fillet_cooked*8"]
@@ -55,7 +55,7 @@ give = "aquaculture:sushi*4"
 
 [[quest]]
 key = "river"
-title = "River catch"
+title = "River Catch"
 needs = "rod"
 text = "Four freshwater fish. Each biome has its own, so rivers, lakes and swamps in different places are worth a try."
 items = ["aquaculture:smallmouth_bass", "aquaculture:bluegill", "aquaculture:brown_trout", "aquaculture:perch"]
@@ -63,7 +63,7 @@ xp = 100
 
 [[quest]]
 key = "sea"
-title = "Sea catch"
+title = "Sea Catch"
 needs = "rod"
 text = "Four sea fish, from warm and cold oceans."
 items = ["aquaculture:atlantic_cod", "aquaculture:pollock", "aquaculture:atlantic_herring", "aquaculture:tuna"]
@@ -71,7 +71,7 @@ xp = 100
 
 [[quest]]
 key = "mount"
-title = "The one that didn't get away"
+title = "The One That Didn't Get Away"
 needs = ["river", "sea"]
 optional = true
 text = "The best catch, mounted on the wall."
@@ -80,7 +80,7 @@ give = "minecraft:cooked_salmon*8"
 
 [[quest]]
 key = "bottle"
-title = "Message in a bottle"
+title = "Message in a Bottle"
 needs = "rod"
 optional = true
 text = "The sea sends a message now and then."
@@ -89,11 +89,11 @@ give = "aquaculture:bobber"
 
 [[quest]]
 key = "neptunium"
-title = "Neptune's bounty"
+title = "Neptune's Bounty"
 needs = ["hook", "bait"]
 shape = "hexagon"
 text = "Neptune's Bounty, the rarest catch of all, holds neptunium: tools and armor made for the sea."
 item = "aquaculture:neptunium_ingot"
 loot = "minecraft:chests/buried_treasure"
-loot_title = "Sunken treasure"
+loot_title = "Sunken Treasure"
 xp_levels = 10

@@ -3,7 +3,7 @@
 Suggestions and fixes are welcome: an [issue](https://github.com/CosmioBeans/cosmiocraft-modpack/issues) to suggest a
 mod or report a problem, or a pull request with a fix. The maintainer decides what goes into the pack.
 
-## Setting up
+## Setting Up
 
 The tools need Git and Python 3.11 or newer (on Linux and macOS the command may be `python3`), with only its
 standard library; `tools/draw-brand.py` also needs Pillow. Building the server dashboard, and so a release, also needs
@@ -31,7 +31,7 @@ The pack's own mods in `mods/` are a separate Gradle build (Java 21, NeoForge). 
 `.\mods\scripts\gradlew.ps1 build` and `.\mods\scripts\gradlew.ps1 runGameTestServer` build and test them;
 [mods/README.md](mods/README.md) covers the rest.
 
-## Keeping faults out
+## Keeping Faults Out
 
 A fault is fixed together with the thing that catches it the next time. There are four such things, in this order
 of choice:
@@ -45,11 +45,11 @@ of choice:
 4. **A look** in a running game or a browser, when nothing else can tell. The looks are listed below, with when each
    is due.
 
-A change that adds a check names it under "For contributors" in the changelog.
+A change that adds a check names it under "For Contributors" in the changelog.
 
 What has gone wrong, and what catches it now:
 
-| Fault | Caught by |
+| Fault | Caught By |
 |---|---|
 | Two mods that refuse each other, a missing dependency, a file for another loader or a newer Java | `tools/check-mods.py`, from each jar's own metadata |
 | A setting of the server that players' own worlds don't get | `tools/check-mods.py`, against `pack/settings.json` |
@@ -66,9 +66,10 @@ What has gone wrong, and what catches it now:
 | A key that a mod adds or moves in an update, and two actions on one key | `tools/check-keys.py`, with the log of a test game |
 | A mod whose author has given it up | `tools/check-upkeep.py`, before a release |
 | A guide that names a file, a heading, a command or an option that is gone | `tools/check-docs.py` |
+| A name or a heading that is not in Title Case | `tools/build-quests.py --check` (the quest book), `tools/check-docs.py` (the guides); [`tools/titles.py`](tools/titles.py) has the rule |
 | A generated file edited by hand or left behind | `tools/make-docs.py --check` |
 | A release file that the app, the updater and the tools read differently | the samples in `tools/release-samples/`, read by all three |
-| Something an install leaves on a Linux machine after its uninstall | `tools/test-server-install.py`, run on GitHub by hand ([Server scripts](#server-scripts)) |
+| Something an install leaves on a Linux machine after its uninstall | `tools/test-server-install.py`, run on GitHub by hand ([Server Scripts](#server-scripts)) |
 | A dashboard text that a language file or the page lacks, an error without a text | `tools/build-dashboard.py`, before its tests |
 | A server script that Windows PowerShell 5.1 or bash 3.2 can't run | CI: the scripts parsed by Windows PowerShell and checked as ASCII, `shellcheck` |
 | A mod's data file that names an item or a table the pack lacks | the mods' unit tests, which read the pinned jars, and their GameTests |
@@ -80,15 +81,15 @@ The looks, and when each is due:
 - **The local test server with the server's whole set** (`mods\scripts\testserver.ps1 -ServerSet`), after a change
   to the mods' data: loot tables rolled, recipes and commands tried, the log read for errors.
 - **The dashboard's pages in a browser** on a test server folder, after a change to a page or to what it is sent
-  ([The server dashboard](#the-server-dashboard)).
+  ([The Server Dashboard](#the-server-dashboard)).
 - **The app's screens**, after a change to a screen: `npm run pages` in `app/` shows them in a browser on a made-up
   computer ([app/README.md](app/README.md)).
 - **An install, an update and a rollback** of a test release, after a change to the updater or the server scripts
-  ([Testing a build](#testing-a-build)).
+  ([Testing a Build](#testing-a-build)).
 - **The wording**: `tools/check-docs.py` reads what a guide names, not what it says, and no tool reads a quest's
   text for sense. A change to how something works is followed by a search for the texts that describe it.
 
-## Adding or changing a mod
+## Adding or Changing a Mod
 
 Every mod, shader pack and gun pack is an entry in [`pack/mods.json`](pack/mods.json):
 
@@ -186,9 +187,9 @@ Rules 14 to 17 are fixed in the CosmioCraft mod, so the check passes once the mo
 17 the file stays in `pack/unread-data.toml` until then, and the check asks for it to be taken out at the pin.
 
 Then run the checks above until they pass, run `tools/make-docs.py`, and test in a real game and on a server
-([Testing a build](#testing-a-build)) before the change goes into a release.
+([Testing a Build](#testing-a-build)) before the change goes into a release.
 
-## Keys and settings
+## Keys and Settings
 
 Each key the pack sets is an entry in [`pack/keybinds.json`](pack/keybinds.json):
 
@@ -254,7 +255,7 @@ BadOptimizations ignores a file that lacks any key, so the pack lists every key 
 `tools/check-mods.py` compares the list with the pinned version's template. A new mod like it goes in `WHOLE_FILES`
 there.
 
-## Crash rules
+## Crash Rules
 
 [`pack/crash-rules.toml`](pack/crash-rules.toml) lists known ways the game fails, for the app's Help page to
 recognize after a crash and offer a fix. Its header describes the format: the patterns, the conditions on the mods
@@ -265,7 +266,7 @@ read alike, English and Spanish texts for every rule, only the app's languages, 
 exclamation marks, em or en dashes or "...". CI and the release build run it; every release carries the file as
 `pack/crash-rules.json`.
 
-## Server scripts
+## Server Scripts
 
 - `server/*.sh` run on bash 3.2, with GNU and BSD tools.
 - `server/*.ps1` run on Windows PowerShell 5.1, and CI parses them with it: plain ASCII only (5.1 misreads other
@@ -296,7 +297,7 @@ exclamation marks, em or en dashes or "...". CI and the release build run it; ev
 - Only the dashboard has passwords: its own PBKDF2 hash (set with its `password` command, never by a script), and a
   random RCON password that its `setup` command writes into `server.properties` after backing that file up.
 
-## The server dashboard
+## The Server Dashboard
 
 `server/dashboard/` is the server's web dashboard ([docs/server.md](docs/server.md#the-dashboard)): Java in `src/`,
 tests in `test/` (the updater's, `UpdateTests.java`, install, update and roll back stand-in servers with a
@@ -314,7 +315,7 @@ build does. Its rules:
   `cosmiocraft/` folder in format version 1 (`"v": 1`), skips anything else, and works without them from the game's
   log and console. There it writes only `control.json` and the answers in `requests/`
   ([formats](mods/cosmiocraft_server/docs/server-files.md)).
-- **The app's design rules and styles apply** ([The CosmioCraft app](#the-cosmiocraft-app)), with type and spacing
+- **The app's design rules and styles apply** ([The CosmioCraft App](#the-cosmiocraft-app)), with type and spacing
   for hierarchy. `tokens.css`, `base.css`, `panel.css` and `controls.css` come from `app/src/renderer/design`;
   `--prepare` and the jar build copy them into `web/shared/` (ignored by git), so they change in the app only.
 - **Lists, tables, logs and charts sit in a panel** (`panel()` in `web/js/ui.js`): a head with the title, count and
@@ -340,7 +341,7 @@ build does. Its rules:
 - To try it, run `python tools/build-dashboard.py --prepare`, then `cosmiocraft.dashboard.Main` from the compiled
   classes with `--server <a test server folder> --web server/dashboard/web --http` (HTTP on 127.0.0.1 only).
 
-## The CosmioCraft app
+## The CosmioCraft App
 
 [`app/`](app/README.md) is the program players use to install and update the pack on Windows, macOS and Linux
 (Electron, TypeScript and React; Node.js 24 or newer). In `app/`, `npm ci` installs the build tools, `npm run check`
@@ -350,7 +351,7 @@ screens in a browser on a made-up computer, in named states such as a first star
 core never uses Electron, no administrator rights, every text in `en.ts` and `es.ts`, the design rules, no reading
 other programs' command lines, every download checked, no telemetry, and tests that never touch a real game folder.
 
-## Testing a build
+## Testing a Build
 
 `python tools/build-release.py dev` builds `dist/CosmioCraft-dev.zip` and `dist/CosmioCraft-dev.tar.gz`.
 
@@ -388,7 +389,13 @@ The quest book (`pack/quests/lang/<code>.toml`), the dashboard (`server/dashboar
 (`app/src/renderer/texts/`) and the crash rules are in 12 languages: English, Spanish, German, French, Italian,
 Polish, Brazilian Portuguese, Turkish, Russian, Japanese, Korean and Simplified Chinese. English is the source, and a
 text another language lacks shows in English (`all.ts` in the app, `web/js/i18n.js` in the dashboard). The app and
-the crash rules also require Spanish. The checks in [Setting up](#setting-up) list what each language lacks.
+the crash rules also require Spanish. The checks in [Setting Up](#setting-up) list what each language lacks.
+
+English names are in Title Case, as the game writes its own ("We Need to Go Deeper"): quest, chapter and group names,
+the names the pack's own mods show in the game (advancements, keys), the key layout's groups, and the headings and
+table headers of the guides, the app and the dashboard. Every word takes a capital but the small ones inside a name;
+[`tools/titles.py`](tools/titles.py) has the rule. Sentences stay sentences: quest texts and subtitles, descriptions,
+messages, and the labels of single keys and buttons. Other languages keep their own conventions.
 
 New texts are written in English and Spanish only for now; the other ten languages follow later in one pass, and
 existing translations stay as they are.
@@ -410,7 +417,7 @@ ones, which go in with a change of their own.
    and its run would wait for as long as GitHub has no macOS runner free; the push to `main` runs the app's checks
    on all three systems.
 4. Once releases are signed, the workflow leaves the release as a draft, and `python tools/sign-release.py sign vx.y.z`
-   checks, signs and publishes it ([Signed releases](#signed-releases)).
+   checks, signs and publishes it ([Signed Releases](#signed-releases)).
 
 The app has its own versions:
 
@@ -426,7 +433,7 @@ The app has its own versions:
 4. Once releases are signed, the workflow leaves the release as a draft, and
    `python tools/sign-release.py sign app-vx.y.z` signs and publishes it.
 
-### Signed releases
+### Signed Releases
 
 A release's `SHA256SUMS` lists the checksums of its files, and the app and the server updater check every download
 against it. Both come from GitHub, so a checksum shows that a file arrived whole, not who published it. A signature

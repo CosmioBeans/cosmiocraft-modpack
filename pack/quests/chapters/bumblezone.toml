@@ -5,7 +5,7 @@ xp = 100
 
 [[quest]]
 key = "enter"
-title = "Into the hive"
+title = "Into the Hive"
 needs = "farming_food:honey"
 shape = "gear"
 text = [
@@ -17,7 +17,7 @@ give = "minecraft:honey_bottle*4"
 
 [[quest]]
 key = "leave"
-title = "Dive bombing exit"
+title = "Dive Bombing Exit"
 needs = "enter"
 text = "Out of the Bumblezone through its floor or its ceiling."
 advancement = "the_bumblezone:teleportation/teleport_out_of_bumblezone"
@@ -25,7 +25,7 @@ give = "minecraft:ender_pearl*2"
 
 [[quest]]
 key = "bed"
-title = "Sweeter dreams"
+title = "Sweeter Dreams"
 needs = "enter"
 optional = true
 text = "A bed in the Bumblezone sets the respawn point there, and doesn't explode."
@@ -34,7 +34,7 @@ give = "the_bumblezone:bee_soup*4"
 
 [[quest]]
 key = "protection"
-title = "Winning favors"
+title = "Winning Favors"
 needs = "enter"
 text = [
   "Taking honey from the hive or hitting a bee brings Wrath of the Hive: every bee nearby attacks.",
@@ -45,7 +45,7 @@ give = "the_bumblezone:sugar_water_bottle*8"
 
 [[quest]]
 key = "honey_permission"
-title = "Only friendship"
+title = "Only Friendship"
 needs = "protection"
 text = "With Protection of the Hive, honey can be taken from filled porous honeycomb without angering anyone."
 advancement = "the_bumblezone:effects/honey_permission"
@@ -53,7 +53,7 @@ give = "minecraft:glass_bottle*16"
 
 [[quest]]
 key = "honey_bucket"
-title = "A bucket of honey"
+title = "A Bucket of Honey"
 needs = "enter"
 text = "A bucket, filled with the honey that flows in the Bumblezone."
 advancement = "the_bumblezone:honey_bucket/obtain_honey_bucket"
@@ -61,7 +61,7 @@ give = ["the_bumblezone:pollen_puff*4", "minecraft:bucket*2"]
 
 [[quest]]
 key = "honey_slime"
-title = "The honey is alive"
+title = "The Honey Is Alive"
 needs = "honey_bucket"
 optional = true
 text = "A slime, infused with honey. Its honey can be harvested."
@@ -78,7 +78,7 @@ give = "the_bumblezone:bee_bread*4"
 
 [[quest]]
 key = "honey_compass"
-title = "Honey compass"
+title = "Honey Compass"
 needs = "honey_bucket"
 text = "A compass, a bucket of honey, honey crystal shards and a pollen puff. Used in the air of the Bumblezone, it points to a cell maze."
 advancement = "the_bumblezone:tools/craft_honey_compass"
@@ -86,7 +86,7 @@ give = ["the_bumblezone:sugar_water_bottle*4", "minecraft:golden_carrot*8"]
 
 [[quest]]
 key = "cell_maze"
-title = "Lost in the cells"
+title = "Lost in the Cells"
 needs = "honey_compass"
 text = "A maze of honeycomb cells. Without Protection of the Hive, its bees are not friendly."
 advancement = "the_bumblezone:structures/enter_cell_maze"
@@ -94,7 +94,7 @@ give = "the_bumblezone:honey_compass"
 
 [[quest]]
 key = "throne_compass"
-title = "Off to see the queen"
+title = "Off to See the Queen"
 needs = "cell_maze"
 text = "Honey cocoons in the hive's structures sometimes hold a compass that points to the Bee Queen's throne pillar."
 advancement = "the_bumblezone:tools/obtain_throne_honey_compass"
@@ -113,11 +113,11 @@ text = [
 advancement = "the_bumblezone:the_queens_desire/the_beginning"
 xp_levels = 10
 loot = "cosmiocraft:chests/quest_bag_rare"
-loot_title = "Large supply bag"
+loot_title = "Large Supply Bag"
 
 [[quest]]
 key = "royal_jelly"
-title = "Royal jelly"
+title = "Royal Jelly"
 needs = "queen"
 optional = true
 text = "A bottle of royal jelly, from the Queen's Desire advancements."
@@ -126,16 +126,16 @@ give = "the_bumblezone:glistering_honey_crystal*4"
 
 [[quest]]
 key = "stinger_spear"
-title = "Stinger spear"
+title = "Stinger Spear"
 needs = "enter"
 text = "A spear tipped with a bee stinger, found in the hive's structures. It can be thrown."
 advancement = "the_bumblezone:stinger_spear/obtain_stinger_spear"
 loot = "cosmiocraft:chests/quest_bag_common"
-loot_title = "Small supply bag"
+loot_title = "Small Supply Bag"
 
 [[quest]]
 key = "bee_armor"
-title = "The bee warrior"
+title = "The Bee Warrior"
 needs = "stinger_spear"
 optional = true
 text = "Bee armor, each piece with its own power, and the best weapon the bees have. All of it is found in the hive's structures."
@@ -144,7 +144,7 @@ xp_levels = 10
 
 [[quest]]
 key = "shield"
-title = "Honey crystal shield"
+title = "Honey Crystal Shield"
 needs = "enter"
 optional = true
 text = "A shield of honey crystals, crafted or found. Repaired at an anvil, it grows stronger."
@@ -166,7 +166,7 @@ xp_levels = 20
 
 [[quest]]
 key = "sanctum"
-title = "Ancient origins"
+title = "Ancient Origins"
 needs = "essence"
 optional = true
 text = "A Sempiternal Sanctum, entered with the Essence of the Bees."

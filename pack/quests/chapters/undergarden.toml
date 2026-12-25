@@ -5,7 +5,7 @@ xp = 100
 
 [[quest]]
 key = "catalyst"
-title = "The catalyst"
+title = "The Catalyst"
 needs = "stone_age:iron"
 text = "Four copper ingots, four stone and an ender pearl. It lights a portal framed with stone bricks or deepslate bricks, built like a Nether portal."
 advancement = "undergarden:undergarden/catalyst"
@@ -13,7 +13,7 @@ give = ["minecraft:stone_bricks*16", "minecraft:torch*16"]
 
 [[quest]]
 key = "enter"
-title = "The forgotten land"
+title = "The Forgotten Land"
 needs = "catalyst"
 shape = "gear"
 text = [
@@ -22,11 +22,11 @@ text = [
 ]
 advancement = "undergarden:undergarden/enter_undergarden"
 loot = "undergarden:chests/depleted_mine/normal"
-loot_title = "Miner's leftovers"
+loot_title = "Miner's Leftovers"
 
 [[quest]]
 key = "ores"
-title = "Deep extraction"
+title = "Deep Extraction"
 needs = "enter"
 text = "Cloggrum is the Undergarden's iron. Froststeel lies in the cold shiverstone of the frost biomes, and its weapons slow what they hit."
 advancement = "undergarden:undergarden/mine_ore"
@@ -34,7 +34,7 @@ give = ["undergarden:cloggrum_ingot*8", "minecraft:coal*16"]
 
 [[quest]]
 key = "cloggrum_armor"
-title = "Cloggrum armor"
+title = "Cloggrum Armor"
 needs = "ores"
 text = "Cloggrum boots also keep scintling goo from slowing anyone down."
 advancement = "undergarden:undergarden/cloggrum_armor"
@@ -42,7 +42,7 @@ give = "undergarden:froststeel_ingot*4"
 
 [[quest]]
 key = "ore_blocks"
-title = "Collector's edition"
+title = "Collector's Edition"
 needs = "ores"
 optional = true
 text = "A block of each Undergarden metal and crystal: cloggrum, froststeel, utherium, regalium, rogdorium and Forgotten."
@@ -69,7 +69,7 @@ give = "undergarden:gloomgourd_pie*4"
 
 [[quest]]
 key = "gwibling"
-title = "Weird fish"
+title = "Weird Fish"
 needs = "enter"
 optional = true
 text = "A gwibling, caught in a bucket."
@@ -78,7 +78,7 @@ give = "undergarden:cooked_gwibling*6"
 
 [[quest]]
 key = "stoneborn"
-title = "Interdimensional business"
+title = "Interdimensional Business"
 needs = "enter"
 optional = true
 text = "Stoneborn walk the forests and the Forgotten Fields, and trade with travelers."
@@ -103,7 +103,7 @@ give = ["undergarden:shard_torch*16", "undergarden:roasted_underbeans*8"]
 
 [[quest]]
 key = "shard_torch"
-title = "Shard torch"
+title = "Shard Torch"
 needs = "rotling"
 text = "A torch that hurts any Rotspawn near it."
 advancement = "undergarden:undergarden/shard_torch"
@@ -120,7 +120,7 @@ xp_levels = 10
 
 [[quest]]
 key = "infection"
-title = "The Utheric infection"
+title = "The Utheric Infection"
 needs = "enter"
 text = [
   "Utherium growths spread the Utheric infection, and too much of it kills.",
@@ -128,11 +128,11 @@ text = [
 ]
 advancement = "undergarden:undergarden/cure_utheric_infection"
 loot = "cosmiocraft:chests/quest_bag_common"
-loot_title = "Small supply bag"
+loot_title = "Small Supply Bag"
 
 [[quest]]
 key = "catacombs"
-title = "Forgotten halls"
+title = "Forgotten Halls"
 needs = "enter"
 text = "Catacombs, held by the Forgotten and their guardian. Their chests can hold the smithing template for Forgotten tools."
 advancement = "undergarden:undergarden/catacombs"
@@ -140,7 +140,7 @@ give = ["minecraft:golden_apple*2", "undergarden:shard_torch*16"]
 
 [[quest]]
 key = "battleaxe"
-title = "Cold dead hands"
+title = "Cold Dead Hands"
 needs = "catacombs"
 optional = true
 text = "A cloggrum battleaxe, taken from a Forgotten that carries one."
@@ -156,12 +156,12 @@ size = 1.25
 text = "It stands watch in the catacombs' tunnels, and drops Forgotten nuggets."
 advancement = "undergarden:undergarden/kill_forgotten_guardian"
 loot = "undergarden:chests/catacombs"
-loot_title = "Catacomb loot"
+loot_title = "Catacomb Loot"
 xp_levels = 15
 
 [[quest]]
 key = "forgotten_ingot"
-title = "Forgotten ingot"
+title = "Forgotten Ingot"
 needs = "guardian"
 text = "Nine Forgotten nuggets make an ingot. With the smithing template, it turns cloggrum tools and weapons into Forgotten ones, which mine Undergarden blocks faster and break dreadrock."
 advancement = "undergarden:undergarden/forgotten_ingot"
@@ -169,7 +169,7 @@ give = "undergarden:forgotten_upgrade_smithing_template"
 
 [[quest]]
 key = "forgotten_tools"
-title = "Forgotten arsenal"
+title = "Forgotten Arsenal"
 needs = "forgotten_ingot"
 optional = true
 text = "All six Forgotten tools and weapons."
@@ -178,7 +178,7 @@ xp_levels = 15
 
 [[quest]]
 key = "minion"
-title = "A sentry of their own"
+title = "A Sentry of Their Own"
 needs = "forgotten_ingot"
 optional = true
 text = "A carved gloomgourd on a block of Forgotten metal builds a Forgotten minion, a sentry."
@@ -187,27 +187,27 @@ give = "undergarden:gloom_o_lantern*4"
 
 [[quest]]
 key = "depths"
-title = "Into the depths"
+title = "Into the Depths"
 needs = "forgotten_ingot"
 shape = "gear"
 text = "The dreadrock floor at the bottom of the Undergarden gives way only to Forgotten tools. Below it: the Depths."
 advancement = "undergarden:undergarden/enter_depths"
 loot = "undergarden:chests/catacombs"
-loot_title = "Catacomb loot"
+loot_title = "Catacomb Loot"
 xp_levels = 10
 
 [[quest]]
 key = "infuser"
-title = "The infuser"
+title = "The Infuser"
 needs = "depths"
 text = "Dreadrock, rogdorium and a utheric cluster. With rogdorium or utherium as fuel, it purifies utheric clusters into utherium crystals and infuses armor."
 advancement = "undergarden:undergarden/craft_infuser"
 loot = "cosmiocraft:chests/quest_bag_common"
-loot_title = "Small supply bag"
+loot_title = "Small Supply Bag"
 
 [[quest]]
 key = "denizen_camp"
-title = "Meeting the locals"
+title = "Meeting the Locals"
 needs = "depths"
 text = "Denizens camp in the Depths around a fire. Breaking it turns the whole camp hostile."
 advancement = "undergarden:undergarden/enter_denizen_camp"
@@ -215,7 +215,7 @@ give = ["minecraft:golden_apple*2", "minecraft:arrow*16"]
 
 [[quest]]
 key = "mask"
-title = "One of us"
+title = "One of Us"
 needs = "denizen_camp"
 optional = true
 text = "A Denizen's mysterious mask."
@@ -224,7 +224,7 @@ give = "undergarden:dweller_steak*8"
 
 [[quest]]
 key = "explore"
-title = "Subterranean cartographer"
+title = "Subterranean Cartographer"
 needs = "depths"
 optional = true
 text = "Every Undergarden biome, from the Ancient Sea to the Infected Depths."

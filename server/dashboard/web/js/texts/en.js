@@ -255,7 +255,7 @@ export default {
     chapter: (party, title) => `${party} completed the chapter ${title}`,
     chapterFirst: (party, title) => `${party} completed the chapter ${title}, the first party to do so`,
     worldRecorded: (name, seed) => `World ${name} recorded; seed ${seed}`,
-    works: (goal, threshold, score) => `Common works: ${goal} passed ${num(threshold)} (score ${num(score)})`,
+    works: (goal, threshold, score) => `Common Works: ${goal} passed ${num(threshold)} (score ${num(score)})`,
     countdown: (minutes, players) =>
       `Restart notice shown to ${num(players)} ${plural(players, 'player', 'players')}: ${num(minutes)} min left`,
     countdownStop: (minutes, players) =>
@@ -523,7 +523,7 @@ export default {
     // From the server mod's records.json and works.json.
     records: 'Server records',
     recordsEmpty: 'No records yet.',
-    works: 'Common works',
+    works: 'Common Works',
     worksNote: 'Goals every player adds to; passing a threshold is announced on the server.',
     worksScore: (score, next) => (next ? `${num(score)} / ${num(next)}` : `${num(score)}, all passed`),
     worksNoScore: 'Score not known while the server is stopped',

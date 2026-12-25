@@ -67,7 +67,8 @@ describe('release notes', () => {
 
   it('keeps the points of a change under it', () => {
     const notes = [
-      '### For players',
+      // The heading in Title Case, as the changelog writes it after pack 1.8.1; the notes above have the older one.
+      '### For Players',
       '',
       '- Quests that could not be finished',
       '  can be now:',

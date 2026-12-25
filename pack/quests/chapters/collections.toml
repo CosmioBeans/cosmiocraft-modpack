@@ -17,7 +17,7 @@ reward = false
 
 [[quest]]
 key = "discs_classic"
-title = "Classic records"
+title = "Classic Records"
 needs = "start"
 text = "Creepers killed by skeletons drop these. Dungeons have them too."
 items = ["minecraft:music_disc_13", "minecraft:music_disc_cat", "minecraft:music_disc_blocks", "minecraft:music_disc_chirp",
@@ -28,7 +28,7 @@ xp_levels = 10
 
 [[quest]]
 key = "discs_rare"
-title = "Rare records"
+title = "Rare Records"
 needs = "discs_classic"
 text = "Bastions, ancient cities, strongholds, trial chambers and trail ruins."
 items = ["minecraft:music_disc_pigstep", "minecraft:music_disc_otherside", "minecraft:music_disc_5", "minecraft:music_disc_relic",
@@ -37,7 +37,7 @@ xp_levels = 20
 
 [[quest]]
 key = "discs_aether"
-title = "Songs of the sky"
+title = "Songs of the Sky"
 needs = ["start", "aether:enter"]
 items = ["aether:music_disc_aether_tune", "aether:music_disc_ascending_dawn", "aether:music_disc_chinchilla",
          "aether:music_disc_high", "aether:music_disc_klepto", "aether:music_disc_sliders_wrath"]
@@ -45,7 +45,7 @@ xp_levels = 15
 
 [[quest]]
 key = "discs_twilight"
-title = "Songs of the dusk"
+title = "Songs of the Dusk"
 needs = ["start", "twilight_forest:enter"]
 text = "Hollow hills, hedge mazes, wells, ruins and fallen trunks of the Twilight Forest each have their own."
 items = ["twilightforest:music_disc_findings", "twilightforest:music_disc_wayfarer", "twilightforest:music_disc_maker",
@@ -56,7 +56,7 @@ xp_levels = 20
 
 [[quest]]
 key = "discs_cataclysm"
-title = "Boss themes"
+title = "Boss Themes"
 needs = ["start", "cataclysm:start"]
 text = "Every Cataclysm boss drops its own theme."
 items = ["cataclysm:music_disc_ender_guardian", "cataclysm:music_disc_netherite_monstrosity", "cataclysm:music_disc_ignis",
@@ -66,7 +66,7 @@ xp_levels = 25
 
 [[quest]]
 key = "discs_quark"
-title = "Ambient sounds"
+title = "Ambient Sounds"
 needs = "start"
 text = "Quark's ambient discs. A spider killed by a skeleton can drop one of them."
 items = ["quark:music_disc_drips", "quark:music_disc_ocean", "quark:music_disc_rain", "quark:music_disc_wind",
@@ -75,7 +75,7 @@ xp_levels = 10
 
 [[quest]]
 key = "discs_misc"
-title = "Odds and ends"
+title = "Odds and Ends"
 needs = "start"
 optional = true
 text = [
@@ -90,7 +90,7 @@ xp_levels = 10
 
 [[quest]]
 key = "artifacts_movement"
-title = "Artifacts: on the move"
+title = "Artifacts: On the Move"
 needs = ["start", "gear_combat:artifact"]
 items = ["artifacts:running_shoes", "artifacts:bunny_hoppers", "artifacts:aqua_dashers", "artifacts:cloud_in_a_bottle",
          "artifacts:flippers"]
@@ -98,7 +98,7 @@ xp_levels = 10
 
 [[quest]]
 key = "artifacts_combat"
-title = "Artifacts: in a fight"
+title = "Artifacts: In a Fight"
 needs = ["start", "gear_combat:artifact"]
 items = ["artifacts:power_glove", "artifacts:feral_claws", "artifacts:fire_gauntlet", "artifacts:vampiric_glove",
          "artifacts:cross_necklace", "artifacts:thorn_pendant"]
@@ -106,7 +106,7 @@ xp_levels = 10
 
 [[quest]]
 key = "artifacts_utility"
-title = "Artifacts: handy"
+title = "Artifacts: Handy"
 needs = ["start", "gear_combat:artifact"]
 items = ["artifacts:night_vision_goggles", "artifacts:digging_claws", "artifacts:universal_attractor", "artifacts:lucky_scarf",
          "artifacts:snorkel", "artifacts:umbrella"]
@@ -114,18 +114,18 @@ xp_levels = 10
 
 [[quest]]
 key = "artifacts_rare"
-title = "Artifacts: rare finds"
+title = "Artifacts: Rare Finds"
 needs = ["artifacts_movement", "artifacts_combat", "artifacts_utility"]
 shape = "hexagon"
 items = ["artifacts:crystal_heart", "artifacts:chorus_totem", "artifacts:withered_bracelet", "artifacts:helium_flamingo",
          "artifacts:eternal_steak"]
 xp_levels = 20
 loot = "cosmiocraft:chests/quest_bag_epic"
-loot_title = "Treasure bag"
+loot_title = "Treasure Bag"
 
 [[quest]]
 key = "unique_fire"
-title = "Unique: fire"
+title = "Unique: Fire"
 needs = ["start", "gear_combat:unique"]
 optional = true
 text = "These unique Simply Swords weapons, found."
@@ -134,7 +134,7 @@ xp_levels = 10
 
 [[quest]]
 key = "unique_storm"
-title = "Unique: storm"
+title = "Unique: Storm"
 needs = ["start", "gear_combat:unique"]
 optional = true
 text = "Four unique weapons, found in dungeon and structure chests."
@@ -143,7 +143,7 @@ xp_levels = 10
 
 [[quest]]
 key = "unique_frost"
-title = "Unique: frost and wind"
+title = "Unique: Frost and Wind"
 needs = ["start", "gear_combat:unique"]
 optional = true
 text = "Four unique weapons, found in dungeon and structure chests."
@@ -152,7 +152,7 @@ xp_levels = 10
 
 [[quest]]
 key = "unique_soul"
-title = "Unique: souls"
+title = "Unique: Souls"
 needs = ["start", "gear_combat:unique"]
 optional = true
 text = "Four unique weapons, found in dungeon and structure chests."
@@ -161,7 +161,7 @@ xp_levels = 10
 
 [[quest]]
 key = "trims_all"
-title = "Smithing with style"
+title = "Smithing with Style"
 needs = ["start", "gear_combat:trim"]
 optional = true
 text = "Every rare armor trim, used at least once: spire, snout, rib, ward, silence, vex, tide and wayfinder."
@@ -170,7 +170,7 @@ xp_levels = 20
 
 [[quest]]
 key = "trims_more"
-title = "New patterns"
+title = "New Patterns"
 needs = ["start", "gear_combat:trim"]
 optional = true
 text = [
@@ -185,17 +185,17 @@ give = "minecraft:diamond*2"
 
 [[quest]]
 key = "trims_every"
-title = "Every last pattern"
+title = "Every Last Pattern"
 needs = ["trims_all", "trims_more"]
 optional = true
 text = "Every armor trim in the game, the vanilla ones and More Armor Trims' thirteen, used at least once."
 advancement = "more_armor_trims:trim_with_all_armor_patterns"
 loot = "cosmiocraft:chests/quest_bag_epic"
-loot_title = "Smith's bag"
+loot_title = "Smith's Bag"
 
 [[quest]]
 key = "cats"
-title = "A complete catalogue"
+title = "A Complete Catalogue"
 needs = "start"
 optional = true
 text = "One of every cat, tamed."
@@ -204,7 +204,7 @@ xp_levels = 15
 
 [[quest]]
 key = "wolves"
-title = "The whole pack"
+title = "The Whole Pack"
 needs = "start"
 optional = true
 text = "One of every kind of wolf, tamed."
@@ -213,7 +213,7 @@ xp_levels = 15
 
 [[quest]]
 key = "potions"
-title = "A furious cocktail"
+title = "A Furious Cocktail"
 needs = ["start", "nether:brew"]
 optional = true
 text = "Every potion effect active at once. Quark's Resilience, brewed with a crab shell, is one of them."
@@ -222,7 +222,7 @@ xp_levels = 20
 
 [[quest]]
 key = "fish_world"
-title = "Fish of the world"
+title = "Fish of the World"
 needs = ["start", "fishing:rod"]
 optional = true
 text = "Every biome has its own fish. These come from rivers, swamps, jungles and seas."
@@ -234,7 +234,7 @@ xp_levels = 15
 
 [[quest]]
 key = "wildlife_photos"
-title = "Wildlife archivist"
+title = "Wildlife Archivist"
 needs = ["start", "arts_music:photo"]
 optional = true
 text = "Every wild animal, photographed with an Exposure camera."
@@ -243,7 +243,7 @@ xp_levels = 20
 
 [[quest]]
 key = "unique_hive"
-title = "Unique: hive and wax"
+title = "Unique: Hive and Wax"
 needs = ["start", "gear_combat:unique"]
 optional = true
 text = "Four unique weapons, found in dungeon and structure chests."
@@ -252,7 +252,7 @@ xp_levels = 10
 
 [[quest]]
 key = "unique_stars"
-title = "Unique: stars"
+title = "Unique: Stars"
 needs = ["start", "gear_combat:unique"]
 optional = true
 text = "Four unique weapons, found in dungeon and structure chests."
@@ -261,7 +261,7 @@ xp_levels = 10
 
 [[quest]]
 key = "unique_sea"
-title = "Unique: deep water"
+title = "Unique: Deep Water"
 needs = ["start", "gear_combat:unique"]
 optional = true
 text = "Four unique weapons, found in dungeon and structure chests."
@@ -270,7 +270,7 @@ xp_levels = 10
 
 [[quest]]
 key = "unique_shadow"
-title = "Unique: shadows"
+title = "Unique: Shadows"
 needs = ["start", "gear_combat:unique"]
 optional = true
 text = "Four unique weapons, found in dungeon and structure chests."
@@ -279,7 +279,7 @@ xp_levels = 10
 
 [[quest]]
 key = "unique_odd"
-title = "Unique: oddities"
+title = "Unique: Oddities"
 needs = ["start", "gear_combat:unique"]
 optional = true
 text = "Six unique weapons, found in dungeon and structure chests."
@@ -289,7 +289,7 @@ xp_levels = 15
 
 [[quest]]
 key = "enderman_hoods"
-title = "Hoods of three lands"
+title = "Hoods of Three Lands"
 needs = "start"
 optional = true
 text = "A hood lets its wearer look at endermen without angering them. About one in ten of the badlands, savanna and snowy plains endermen drops its hood."

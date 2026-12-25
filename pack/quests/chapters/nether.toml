@@ -5,17 +5,17 @@ xp = 75
 
 [[quest]]
 key = "enter"
-title = "We need to go deeper"
+title = "We Need to Go Deeper"
 needs = "stone_age:obsidian"
 shape = "gear"
 text = "A 4 by 5 obsidian frame, lit."
 advancement = "minecraft:story/enter_the_nether"
 loot = "minecraft:chests/ruined_portal"
-loot_title = "Ruined portal stash"
+loot_title = "Ruined Portal Stash"
 
 [[quest]]
 key = "fortress"
-title = "A terrible fortress"
+title = "A Terrible Fortress"
 needs = "enter"
 text = "YUNG's Better Nether Fortresses: bigger, darker and full of blazes and wither skeletons."
 structure = "betterfortresses:fortress"
@@ -23,7 +23,7 @@ give = ["minecraft:snowball*16", "minecraft:cooked_porkchop*8"]
 
 [[quest]]
 key = "blaze_rod"
-title = "Into fire"
+title = "Into Fire"
 needs = "fortress"
 text = "A blaze rod, dropped by the blazes of a Nether fortress."
 advancement = "minecraft:nether/obtain_blaze_rod"
@@ -31,7 +31,7 @@ give = ["minecraft:nether_wart*4", "minecraft:magma_cream*2"]
 
 [[quest]]
 key = "brew"
-title = "Local brewery"
+title = "Local Brewery"
 needs = "blaze_rod"
 text = "A brewing stand needs a blaze rod; blaze powder fuels it."
 advancement = "minecraft:nether/brew_potion"
@@ -39,7 +39,7 @@ give = "minecraft:glass_bottle*6"
 
 [[quest]]
 key = "wither_skull"
-title = "Spooky scary skeleton"
+title = "Spooky Scary Skeleton"
 needs = "fortress"
 text = "A wither skeleton's skull, a rare drop in Nether fortresses."
 advancement = "minecraft:nether/get_wither_skull"
@@ -47,7 +47,7 @@ give = "minecraft:soul_sand*4"
 
 [[quest]]
 key = "bastion"
-title = "Those were the days"
+title = "Those Were the Days"
 needs = "enter"
 text = "Bastion remnants are piglin strongholds, where something gold is worth wearing."
 advancement = "minecraft:nether/find_bastion"
@@ -55,7 +55,7 @@ give = "minecraft:golden_helmet"
 
 [[quest]]
 key = "barter"
-title = "Oh shiny"
+title = "Oh Shiny"
 needs = "bastion"
 text = "A piglin, distracted with gold."
 advancement = "minecraft:nether/distract_piglin"
@@ -63,7 +63,7 @@ give = "minecraft:spectral_arrow*8"
 
 [[quest]]
 key = "loot_bastion"
-title = "War pigs"
+title = "War Pigs"
 needs = "bastion"
 text = "A chest in a bastion remnant, opened."
 advancement = "minecraft:nether/loot_bastion"
@@ -71,7 +71,7 @@ give = "minecraft:soul_torch*16"
 
 [[quest]]
 key = "strider"
-title = "This boat has legs"
+title = "This Boat Has Legs"
 needs = "enter"
 optional = true
 text = "A strider ride, steered with a warped fungus on a stick."
@@ -80,7 +80,7 @@ give = "minecraft:warped_fungus*8"
 
 [[quest]]
 key = "debris"
-title = "Hidden in the depths"
+title = "Hidden in the Depths"
 needs = "enter"
 text = "Ancient debris sits low in the Nether, around Y 15. Beds explode here; that can help."
 advancement = "minecraft:nether/obtain_ancient_debris"
@@ -88,18 +88,18 @@ give = ["minecraft:tnt*4", "minecraft:gold_ingot*4"]
 
 [[quest]]
 key = "netherite"
-title = "Covered in debris"
+title = "Covered in Debris"
 needs = "debris"
 shape = "hexagon"
 text = "A full set of netherite armor."
 advancement = "minecraft:nether/netherite_armor"
 loot = "minecraft:chests/bastion_treasure"
-loot_title = "Bastion treasure"
+loot_title = "Bastion Treasure"
 xp_levels = 15
 
 [[quest]]
 key = "anchor"
-title = "Not quite nine lives"
+title = "Not Quite Nine Lives"
 needs = "enter"
 optional = true
 text = "A respawn anchor sets the respawn point in the Nether. This quest wants one charged all the way, with four blocks of glowstone."
@@ -108,7 +108,7 @@ give = "minecraft:soul_lantern*4"
 
 [[quest]]
 key = "keep"
-title = "Nether keep"
+title = "Nether Keep"
 needs = "enter"
 text = "Dungeons and Taverns builds keeps, ports, donjons and skeleton towers in the Nether."
 advancement = "nova_structures:nether/find_keep"
@@ -116,7 +116,7 @@ give = ["minecraft:arrow*16", "minecraft:cooked_beef*8"]
 
 [[quest]]
 key = "port"
-title = "Nether port"
+title = "Nether Port"
 needs = "keep"
 text = "A port in the Nether, built by Dungeons and Taverns."
 advancement = "nova_structures:nether/find_port"
@@ -124,7 +124,7 @@ give = "minecraft:magma_cream*2"
 
 [[quest]]
 key = "donjon"
-title = "Piglin donjon"
+title = "Piglin Donjon"
 needs = "keep"
 text = "A tower of the piglins, built by Dungeons and Taverns."
 advancement = "nova_structures:nether/find_donjon"
@@ -132,7 +132,7 @@ give = "minecraft:gold_ingot*4"
 
 [[quest]]
 key = "skeleton_tower"
-title = "Skeleton tower"
+title = "Skeleton Tower"
 needs = "keep"
 optional = true
 text = "All four kinds of tower: in the Nether wastes, a soul sand valley, a crimson forest and a warped forest."
@@ -141,7 +141,7 @@ give = "minecraft:arrow*16"
 
 [[quest]]
 key = "hamlet"
-title = "Nether hamlet"
+title = "Nether Hamlet"
 needs = "keep"
 optional = true
 text = "A small settlement in the Nether, built by Dungeons and Taverns."
@@ -150,7 +150,7 @@ give = "minecraft:baked_potato*8"
 
 [[quest]]
 key = "citadel"
-title = "Wildfire's citadel"
+title = "Wildfire's Citadel"
 needs = "fortress"
 text = "Friends & Foes: a citadel in the Nether, guarded by the Wildfire and its shields."
 advancement = "friendsandfoes:nether/find_citadel"
@@ -182,17 +182,17 @@ give = "biomesoplenty:rose_quartz_chunk*4"
 
 [[quest]]
 key = "explore_nether"
-title = "Hot tourist destinations"
+title = "Hot Tourist Destinations"
 needs = ["bastion", "fortress", "bop_nether"]
 optional = true
 text = "A visit to every vanilla Nether biome."
 advancement = "minecraft:nether/explore_nether"
 loot = "cosmiocraft:chests/quest_bag_uncommon"
-loot_title = "Supply bag"
+loot_title = "Supply Bag"
 
 [[quest]]
 key = "summon_wither"
-title = "Withering heights"
+title = "Withering Heights"
 needs = "wither_skull"
 text = "Three wither skulls on soul sand. Best done far from home, ideally underground."
 advancement = "minecraft:nether/summon_wither"
@@ -206,12 +206,12 @@ shape = "hexagon"
 size = 1.25
 kill = "minecraft:wither"
 loot = "minecraft:chests/nether_bridge"
-loot_title = "Fortress spoils"
+loot_title = "Fortress Spoils"
 xp_levels = 20
 
 [[quest]]
 key = "beacon"
-title = "Bringing home the beacon"
+title = "Bringing Home the Beacon"
 needs = "kill_wither"
 text = "A beacon, lit by a pyramid of at least nine blocks of iron, gold, emerald, diamond or netherite."
 advancement = "minecraft:nether/create_beacon"
@@ -228,7 +228,7 @@ xp_levels = 10
 
 [[quest]]
 key = "piglin_manor"
-title = "Piglin manor"
+title = "Piglin Manor"
 needs = "enter"
 text = "Bygone Nether builds piglin manors in crimson forests."
 advancement = "bygonenether:piglin_manor"
@@ -236,7 +236,7 @@ give = "minecraft:gold_ingot*4"
 
 [[quest]]
 key = "piglin_prisoner"
-title = "Saving private swine"
+title = "Saving Private Swine"
 needs = "piglin_manor"
 optional = true
 text = "A piglin prisoner, set free by ringing a netherite bell near it."
@@ -253,7 +253,7 @@ give = "minecraft:soul_torch*16"
 
 [[quest]]
 key = "bunker"
-title = "Bunker down"
+title = "Bunker Down"
 needs = "enter"
 text = "A piglin bunker in the basalt deltas, with a forge, a storeroom and a treasury."
 advancement = "bygonenether:bunker"
@@ -261,7 +261,7 @@ give = "minecraft:magma_cream*4"
 
 [[quest]]
 key = "bygone_citadel"
-title = "Warped citadel"
+title = "Warped Citadel"
 needs = "enter"
 text = "A citadel of Bygone Nether in the warped forest."
 advancement = "bygonenether:citadel"
@@ -269,7 +269,7 @@ give = "bygonenether:warped_ender_pearl*2"
 
 [[quest]]
 key = "portlet"
-title = "Any port in a firestorm"
+title = "Any Port in a Firestorm"
 needs = "enter"
 text = "A portlet in the Nether wastes or a crimson forest, with a stable and a hold of cargo."
 advancement = "bygonenether:portlet"
@@ -277,7 +277,7 @@ give = "minecraft:warped_fungus_on_a_stick"
 
 [[quest]]
 key = "wither_horse"
-title = "Dark horse"
+title = "Dark Horse"
 needs = "catacomb"
 optional = true
 text = "A ride on a wither skeleton horse."
@@ -286,13 +286,13 @@ give = "minecraft:saddle"
 
 [[quest]]
 key = "bygone_all"
-title = "Every corner of the Nether"
+title = "Every Corner of the Nether"
 needs = ["piglin_manor", "catacomb", "bunker", "bygone_citadel", "portlet"]
 optional = true
 text = "All five of Bygone Nether's structures, visited."
 advancement = "bygonenether:explore_structures"
 loot = "cosmiocraft:chests/quest_bag_rare"
-loot_title = "Nether explorer's bag"
+loot_title = "Nether Explorer's Bag"
 
 [[quest]]
 key = "mns_arena"
@@ -304,16 +304,16 @@ give = "minecraft:arrow*16"
 
 [[quest]]
 key = "dragon_hoard"
-title = "Hoard to please"
+title = "Hoard to Please"
 needs = "mns_arena"
 text = "The hoard of the dragon arena, opened."
 advancement = "mns:dragon_hoard"
 loot = "cosmiocraft:chests/quest_bag_uncommon"
-loot_title = "A piece of the hoard"
+loot_title = "A Piece of the Hoard"
 
 [[quest]]
 key = "hanging_spire"
-title = "Hang in there"
+title = "Hang In There"
 needs = "enter"
 text = "A spire of Moog's Nether Structures that hangs from the roof of the Nether."
 advancement = "mns:hanging_spire"
@@ -321,7 +321,7 @@ give = "minecraft:feather*8"
 
 [[quest]]
 key = "giant_bones"
-title = "Bone to be wild"
+title = "Bone to Be Wild"
 needs = "enter"
 optional = true
 text = "The bones of a giant: a giant skull, a giant ribcage or a sandy skull."
@@ -330,7 +330,7 @@ give = "minecraft:bone_block*4"
 
 [[quest]]
 key = "fungus_landmarks"
-title = "Fungus or a home"
+title = "Fungus or a Home"
 needs = "enter"
 optional = true
 text = "A crimson manor, a crimson library, a warped citadel or a warped tower of Moog's Nether Structures."
@@ -339,17 +339,17 @@ give = "minecraft:shroomlight*4"
 
 [[quest]]
 key = "nether_tour"
-title = "Hell of a tour"
+title = "Hell of a Tour"
 needs = ["dragon_hoard", "hanging_spire", "giant_bones", "fungus_landmarks"]
 optional = true
 text = "Seven sights of Moog's Nether Structures: an arena, the hanging spire, giant bones, a fungus landmark, the Nether tower, the copper tower and the train."
 advancement = "mns:nether_tour"
 loot = "cosmiocraft:chests/quest_bag_rare"
-loot_title = "Tour guide's bag"
+loot_title = "Tour Guide's Bag"
 
 [[quest]]
 key = "forest_pearls"
-title = "Forest pearls"
+title = "Forest Pearls"
 needs = "enter"
 optional = true
 text = "The endermen of the crimson forest drop the crimson pearl, and those of the warped forest the warped pearl. Both teleport as an ender pearl does: the crimson one gives Strength II on arrival, the warped one Resistance II."
@@ -358,7 +358,7 @@ give = "minecraft:blaze_powder*4"
 
 [[quest]]
 key = "soul_pearl"
-title = "Bound soul"
+title = "Bound Soul"
 needs = "enter"
 optional = true
 text = "The endermen of the soul sand valley drop the soul pearl. Used on a mob while crouching, it binds that mob. Thrown, it brings the bound mob to where it lands."

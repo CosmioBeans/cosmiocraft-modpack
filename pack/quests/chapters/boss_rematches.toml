@@ -1,11 +1,11 @@
-title = "Boss rematches"
+title = "Boss Rematches"
 subtitle = "Old bosses, beaten again for more loot"
 icon = "minecraft:wither_skeleton_skull"
 xp = 300
 
 [[quest]]
 key = "hall"
-title = "Hall of champions"
+title = "Hall of Champions"
 needs = "welcome:welcome"
 shape = "gear"
 text = [
@@ -17,346 +17,346 @@ reward = false
 
 [[quest]]
 key = "dragon"
-title = "Dragon, again"
+title = "Dragon, Again"
 needs = ["hall", "the_end:dragon"]
 repeat = true
 cooldown = "1d"
 kill = "minecraft:ender_dragon"
 loot = "minecraft:chests/end_city_treasure"
-loot_title = "Dragon's hoard"
+loot_title = "Dragon's Hoard"
 xp_levels = 20
 
 [[quest]]
 key = "wither"
-title = "Wither, again"
+title = "Wither, Again"
 needs = ["hall", "nether:kill_wither"]
 repeat = true
 cooldown = "1d"
 kill = "minecraft:wither"
 loot = "minecraft:chests/nether_bridge"
-loot_title = "Fortress spoils"
+loot_title = "Fortress Spoils"
 xp_levels = 15
 
 [[quest]]
 key = "warden"
-title = "Warden, again"
+title = "Warden, Again"
 needs = ["hall", "otherside:warden"]
 repeat = true
 cooldown = "1d"
 kill = "minecraft:warden"
 loot = "minecraft:chests/ancient_city"
-loot_title = "Ancient city loot"
+loot_title = "Ancient City Loot"
 xp_levels = 15
 
 [[quest]]
 key = "forgotten_guardian"
-title = "Forgotten Guardian, again"
+title = "Forgotten Guardian, Again"
 needs = ["hall", "undergarden:guardian"]
 repeat = true
 cooldown = "1d"
 text = "Other catacombs have more guardians in their tunnels."
 kill = "undergarden:forgotten_guardian"
 loot = "undergarden:chests/catacombs"
-loot_title = "Catacomb loot"
+loot_title = "Catacomb Loot"
 xp_levels = 12
 
 [[quest]]
 key = "tf_naga"
-title = "Twilight Naga, again"
+title = "Twilight Naga, Again"
 needs = ["hall", "twilight_forest:naga"]
 repeat = true
 cooldown = "1d"
 text = "Every courtyard in the Twilight Forest has its own Naga, and a magic map shows where."
 kill = "twilightforest:naga"
 loot = "twilightforest:chests/basement"
-loot_title = "Forgotten cellar"
+loot_title = "Forgotten Cellar"
 xp_levels = 8
 
 [[quest]]
 key = "tf_lich"
-title = "Twilight Lich, again"
+title = "Twilight Lich, Again"
 needs = ["hall", "twilight_forest:lich"]
 repeat = true
 cooldown = "1d"
 kill = "twilightforest:lich"
 loot = "twilightforest:chests/tower_room"
-loot_title = "Lich tower loot"
+loot_title = "Lich Tower Loot"
 xp_levels = 12
 
 [[quest]]
 key = "tf_minoshroom"
-title = "Minoshroom, again"
+title = "Minoshroom, Again"
 needs = ["hall", "twilight_forest:labyrinth"]
 repeat = true
 cooldown = "1d"
 kill = "twilightforest:minoshroom"
 loot = "twilightforest:chests/basement"
-loot_title = "Forgotten cellar"
+loot_title = "Forgotten Cellar"
 xp_levels = 10
 
 [[quest]]
 key = "tf_knights"
-title = "Knight Phantoms, again"
+title = "Knight Phantoms, Again"
 needs = ["hall", "twilight_forest:knights"]
 repeat = true
 cooldown = "2d"
 kill = "twilightforest:knight_phantom*6"
 loot = "cosmiocraft:chests/quest_bag_rare"
-loot_title = "Large supply bag"
+loot_title = "Large Supply Bag"
 xp_levels = 12
 
 [[quest]]
 key = "tf_yeti"
-title = "Alpha Yeti, again"
+title = "Alpha Yeti, Again"
 needs = ["hall", "twilight_forest:alpha_yeti"]
 repeat = true
 cooldown = "1d"
 kill = "twilightforest:alpha_yeti"
 loot = "minecraft:chests/igloo_chest"
-loot_title = "Frozen cache"
+loot_title = "Frozen Cache"
 xp_levels = 10
 
 [[quest]]
 key = "tf_hydra"
-title = "Hydra, again"
+title = "Hydra, Again"
 needs = ["hall", "twilight_forest:hydra"]
 repeat = true
 cooldown = "2d"
 kill = "twilightforest:hydra"
 loot = "minecraft:chests/nether_bridge"
-loot_title = "Fire swamp spoils"
+loot_title = "Fire Swamp Spoils"
 xp_levels = 15
 
 [[quest]]
 key = "tf_ur_ghast"
-title = "Ur-Ghast, again"
+title = "Ur-Ghast, Again"
 needs = ["hall", "twilight_forest:ur_ghast"]
 repeat = true
 cooldown = "2d"
 kill = "twilightforest:ur_ghast"
 loot = "cosmiocraft:chests/quest_bag_rare"
-loot_title = "Large supply bag"
+loot_title = "Large Supply Bag"
 xp_levels = 15
 
 [[quest]]
 key = "tf_snow_queen"
-title = "Snow Queen, again"
+title = "Snow Queen, Again"
 needs = ["hall", "twilight_forest:snow_queen"]
 repeat = true
 cooldown = "2d"
 kill = "twilightforest:snow_queen"
 loot = "minecraft:chests/igloo_chest"
-loot_title = "Frozen cache"
+loot_title = "Frozen Cache"
 xp_levels = 15
 
 [[quest]]
 key = "elder_guardian"
-title = "Elder guardian, again"
+title = "Elder Guardian, Again"
 needs = ["hall", "structures:elder_guardian"]
 repeat = true
 cooldown = "1d"
 kill = "minecraft:elder_guardian"
 loot = "minecraft:chests/underwater_ruin_big"
-loot_title = "Sunken treasure"
+loot_title = "Sunken Treasure"
 xp_levels = 10
 
 [[quest]]
 key = "slider"
-title = "Slider, again"
+title = "Slider, Again"
 needs = ["hall", "aether:bronze_dungeon"]
 repeat = true
 cooldown = "2d"
 text = "Every bronze dungeon has its own Slider."
 kill = "aether:slider"
 loot = "aether:chests/dungeon/bronze/bronze_dungeon_reward"
-loot_title = "Bronze dungeon reward"
+loot_title = "Bronze Dungeon Reward"
 xp_levels = 10
 
 [[quest]]
 key = "valkyrie_queen"
-title = "Valkyrie Queen, again"
+title = "Valkyrie Queen, Again"
 needs = ["hall", "aether:silver_dungeon"]
 repeat = true
 cooldown = "2d"
 kill = "aether:valkyrie_queen"
 loot = "aether:chests/dungeon/silver/silver_dungeon_reward"
-loot_title = "Silver dungeon reward"
+loot_title = "Silver Dungeon Reward"
 xp_levels = 15
 
 [[quest]]
 key = "sun_spirit"
-title = "Sun Spirit, again"
+title = "Sun Spirit, Again"
 needs = ["hall", "aether:gold_dungeon"]
 repeat = true
 cooldown = "2d"
 kill = "aether:sun_spirit"
 loot = "aether:chests/dungeon/gold/gold_dungeon_reward"
-loot_title = "Gold dungeon reward"
+loot_title = "Gold Dungeon Reward"
 xp_levels = 20
 
 [[quest]]
 key = "frostmaw"
-title = "Frostmaw, again"
+title = "Frostmaw, Again"
 needs = ["hall", "mowzies_mobs:frostmaw"]
 repeat = true
 cooldown = "2d"
 kill = "mowziesmobs:frostmaw"
 loot = "minecraft:chests/igloo_chest"
-loot_title = "Frozen cache"
+loot_title = "Frozen Cache"
 xp_levels = 15
 
 [[quest]]
 key = "wroughtnaut"
-title = "Wroughtnaut, again"
+title = "Wroughtnaut, Again"
 needs = ["hall", "mowzies_mobs:wroughtnaut"]
 repeat = true
 cooldown = "2d"
 kill = "mowziesmobs:ferrous_wroughtnaut"
 loot = "minecraft:chests/village/village_weaponsmith"
-loot_title = "Armory crate"
+loot_title = "Armory Crate"
 xp_levels = 10
 
 [[quest]]
 key = "umvuthi"
-title = "Umvuthi, again"
+title = "Umvuthi, Again"
 needs = ["hall", "mowzies_mobs:umvuthi"]
 repeat = true
 cooldown = "2d"
 kill = "mowziesmobs:umvuthi"
 loot = "mowziesmobs:chests/umvuthana_grove_chest"
-loot_title = "Grove treasure"
+loot_title = "Grove Treasure"
 xp_levels = 15
 
 [[quest]]
 key = "naga"
-title = "Naga hunt"
+title = "Naga Hunt"
 needs = ["hall", "mowzies_mobs:naga"]
 repeat = true
 cooldown = "1d"
 kill = "mowziesmobs:naga*2"
 loot = "minecraft:chests/shipwreck_treasure"
-loot_title = "Coastal treasure"
+loot_title = "Coastal Treasure"
 xp_levels = 10
 
 [[quest]]
 key = "ignis"
-title = "Ignis, again"
+title = "Ignis, Again"
 needs = ["hall", "cataclysm:ignis"]
 repeat = true
 cooldown = "2d"
 kill = "cataclysm:ignis"
 loot = "minecraft:chests/bastion_treasure"
-loot_title = "Burning arena spoils"
+loot_title = "Burning Arena Spoils"
 xp_levels = 20
 
 [[quest]]
 key = "monstrosity"
-title = "Monstrosity, again"
+title = "Monstrosity, Again"
 needs = ["hall", "cataclysm:monstrosity"]
 repeat = true
 cooldown = "2d"
 kill = "cataclysm:netherite_monstrosity"
 loot = "minecraft:chests/bastion_treasure"
-loot_title = "Forge spoils"
+loot_title = "Forge Spoils"
 xp_levels = 20
 
 [[quest]]
 key = "ender_guardian"
-title = "Ender Guardian, again"
+title = "Ender Guardian, Again"
 needs = ["hall", "cataclysm:ender_guardian"]
 repeat = true
 cooldown = "2d"
 kill = "cataclysm:ender_guardian"
 loot = "minecraft:chests/end_city_treasure"
-loot_title = "Citadel spoils"
+loot_title = "Citadel Spoils"
 xp_levels = 20
 
 [[quest]]
 key = "harbinger"
-title = "Harbinger, again"
+title = "Harbinger, Again"
 needs = ["hall", "cataclysm:harbinger"]
 repeat = true
 cooldown = "2d"
 kill = "cataclysm:the_harbinger"
 loot = "minecraft:chests/ancient_city"
-loot_title = "Factory spoils"
+loot_title = "Factory Spoils"
 xp_levels = 20
 
 [[quest]]
 key = "leviathan"
-title = "Leviathan, again"
+title = "Leviathan, Again"
 needs = ["hall", "cataclysm:leviathan"]
 repeat = true
 cooldown = "2d"
 kill = "cataclysm:the_leviathan"
 loot = "minecraft:chests/buried_treasure"
-loot_title = "Deep-sea treasure"
+loot_title = "Deep-Sea Treasure"
 xp_levels = 20
 
 [[quest]]
 key = "remnant"
-title = "Ancient Remnant, again"
+title = "Ancient Remnant, Again"
 needs = ["hall", "cataclysm:remnant"]
 repeat = true
 cooldown = "2d"
 kill = "cataclysm:ancient_remnant"
 loot = "cataclysm:chests/desert_treasure"
-loot_title = "Desert treasure"
+loot_title = "Desert Treasure"
 xp_levels = 20
 
 [[quest]]
 key = "maledictus"
-title = "Maledictus, again"
+title = "Maledictus, Again"
 needs = ["hall", "cataclysm:maledictus"]
 repeat = true
 cooldown = "2d"
 kill = "cataclysm:maledictus"
 loot = "cataclysm:chests/frosted_prison_treasure"
-loot_title = "Prison treasure"
+loot_title = "Prison Treasure"
 xp_levels = 20
 
 [[quest]]
 key = "scylla"
-title = "Scylla, again"
+title = "Scylla, Again"
 needs = ["hall", "cataclysm:scylla"]
 repeat = true
 cooldown = "2d"
 kill = "cataclysm:scylla"
 loot = "cataclysm:chests/acropolis_treasure"
-loot_title = "Acropolis treasure"
+loot_title = "Acropolis Treasure"
 xp_levels = 20
 
 [[quest]]
 key = "eye_of_the_storm"
-title = "Eye of the Storm, again"
+title = "Eye of the Storm, Again"
 needs = ["hall", "aether:brass_dungeon"]
 repeat = true
 cooldown = "2d"
 text = "Every brass dungeon has its own Eye of the Storm."
 kill = "deep_aether:eots_controller"
 loot = "deep_aether:chests/dungeon/brass/brass_dungeon_reward"
-loot_title = "Brass dungeon reward"
+loot_title = "Brass Dungeon Reward"
 xp_levels = 12
 
 [[quest]]
 key = "lifestealer"
-title = "Lifestealer, again"
+title = "Lifestealer, Again"
 needs = ["hall", "born_in_chaos:lifestealer"]
 repeat = true
 cooldown = "1d"
 text = "The lifestealer turns up in the Overworld again in time."
 kill = "born_in_chaos_v1:lifestealer_true_form"
 loot = "minecraft:chests/chest_level_3"
-loot_title = "Chaos spoils"
+loot_title = "Chaos Spoils"
 xp_levels = 12
 
 [[quest]]
 key = "nightmare_stalker"
-title = "Nightmare stalker, again"
+title = "Nightmare Stalker, Again"
 needs = ["hall", "born_in_chaos:nightmare_stalker"]
 repeat = true
 cooldown = "1d"
 kill = "born_in_chaos_v1:nightmare_stalker"
 loot = "minecraft:chests/chest_level_3"
-loot_title = "Chaos spoils"
+loot_title = "Chaos Spoils"
 xp_levels = 12

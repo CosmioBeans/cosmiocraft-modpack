@@ -16,7 +16,7 @@ text = [
   "",
   "Quests tick off by themselves once the thing is done. Then a click on each reward claims it.",
   "Progress is shared with the party, and rewards are claimed by each player.",
-  "The chapters under \"Always something to do\" come back again and again.",
+  "The chapters under \"Always Something to Do\" come back again and again.",
 ]
 check = "I've read this"
 give = ["minecraft:stone_axe", "minecraft:cooked_chicken*8"]
@@ -24,7 +24,7 @@ xp_levels = 3
 
 [[quest]]
 key = "party"
-title = "Joining a party"
+title = "Joining a Party"
 needs = "welcome"
 mods = ["ftb-teams", "open-parties-and-claims"]
 text = [
@@ -36,7 +36,7 @@ give = "minecraft:cake"
 
 [[quest]]
 key = "claim"
-title = "Claiming the base"
+title = "Claiming the Base"
 needs = "party"
 mods = ["open-parties-and-claims"]
 text = [
@@ -48,7 +48,7 @@ give = "minecraft:campfire"
 
 [[quest]]
 key = "map"
-title = "Finding the way"
+title = "Finding the Way"
 needs = "welcome"
 mods = ["xaeros-minimap", "xaeros-world-map"]
 text = [
@@ -60,7 +60,7 @@ give = "minecraft:spyglass"
 
 [[quest]]
 key = "look_it_up"
-title = "Looking it up"
+title = "Looking It Up"
 needs = "welcome"
 mods = ["jei", "jade", "appleskin", "simply-tooltips", "enchantment-descriptions", "polymorph"]
 text = [
@@ -74,7 +74,7 @@ give = "minecraft:book*3"
 
 [[quest]]
 key = "talk"
-title = "Saying hello"
+title = "Saying Hello"
 needs = "welcome"
 mods = ["simple-voice-chat", "ping-wheel", "emojiful", "quark"]
 text = [
@@ -89,7 +89,7 @@ give = "minecraft:cookie*8"
 
 [[quest]]
 key = "emotes"
-title = "Waving hello"
+title = "Waving Hello"
 needs = "welcome"
 mods = ["emotecraft"]
 text = [
@@ -126,7 +126,7 @@ give = "minecraft:iron_axe"
 
 [[quest]]
 key = "veinmine"
-title = "Vein mining"
+title = "Vein Mining"
 needs = "welcome"
 mods = ["veinminer", "veinminer-enchantment"]
 text = [

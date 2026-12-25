@@ -1,11 +1,11 @@
-title = "First days"
+title = "First Days"
 subtitle = "From punching trees to diamonds"
 icon = "minecraft:stone_pickaxe"
 xp = 25
 
 [[quest]]
 key = "wood"
-title = "Wood and a workbench"
+title = "Wood and a Workbench"
 needs = "welcome:welcome"
 text = "Logs make planks, planks make a crafting table. Everything starts here."
 item = "minecraft:crafting_table"
@@ -21,7 +21,7 @@ give = "minecraft:coal*8"
 
 [[quest]]
 key = "bed"
-title = "Off to bed"
+title = "Off to Bed"
 needs = "wood"
 text = "Three wool and three planks make a bed. Sleeping sets the spawn point and skips the night."
 advancement = "minecraft:adventure/sleep_in_bed"
@@ -29,7 +29,7 @@ give = "minecraft:cooked_mutton*6"
 
 [[quest]]
 key = "torches"
-title = "Lighting the way"
+title = "Lighting the Way"
 needs = "stone_tools"
 text = "Monsters spawn in the dark. Coal (or charcoal) and sticks make torches."
 item = "minecraft:torch*32"
@@ -37,7 +37,7 @@ give = "minecraft:ladder*16"
 
 [[quest]]
 key = "iron"
-title = "Hardware acquired"
+title = "Hardware Acquired"
 needs = "stone_tools"
 text = "A furnace smelts raw iron into ingots."
 advancement = "minecraft:story/smelt_iron"
@@ -45,7 +45,7 @@ give = "minecraft:iron_ingot*6"
 
 [[quest]]
 key = "iron_tools"
-title = "Isn't it iron pick"
+title = "Isn't It Iron Pick"
 needs = "iron"
 text = "An iron pickaxe mines gold, redstone and diamonds."
 advancement = "minecraft:story/iron_tools"
@@ -53,7 +53,7 @@ give = ["minecraft:torch*16", "minecraft:cooked_beef*6"]
 
 [[quest]]
 key = "armor"
-title = "Suited up"
+title = "Suited Up"
 needs = "iron"
 text = "Any piece of iron armor."
 advancement = "minecraft:story/obtain_armor"
@@ -61,7 +61,7 @@ give = "minecraft:iron_ingot*4"
 
 [[quest]]
 key = "shield"
-title = "Holding the line"
+title = "Holding the Line"
 needs = "iron"
 text = "A shield blocks arrows, creeper blasts and the worst of a sword swing."
 item = "minecraft:shield"
@@ -69,7 +69,7 @@ give = "minecraft:arrow*16"
 
 [[quest]]
 key = "bucket"
-title = "Hot stuff"
+title = "Hot Stuff"
 needs = "iron"
 text = "A bucket of lava: fuel for days, or a moat."
 advancement = "minecraft:story/lava_bucket"
@@ -77,7 +77,7 @@ give = "minecraft:water_bucket"
 
 [[quest]]
 key = "obsidian"
-title = "Ice bucket challenge"
+title = "Ice Bucket Challenge"
 needs = "bucket"
 text = "Water on still lava makes obsidian. A Nether portal takes ten."
 advancement = "minecraft:story/form_obsidian"
@@ -101,18 +101,18 @@ give = "minecraft:lapis_lazuli*8"
 
 [[quest]]
 key = "diamond_gear"
-title = "Covered with diamonds"
+title = "Covered with Diamonds"
 needs = "diamonds"
 shape = "hexagon"
 text = "Any piece of diamond armor. Ready for what's out there."
 advancement = "minecraft:story/shiny_gear"
 loot = "minecraft:chests/village/village_weaponsmith"
-loot_title = "A blacksmith's crate"
+loot_title = "A Blacksmith's Crate"
 xp = 100
 
 [[quest]]
 key = "iron_furnace"
-title = "Faster furnaces"
+title = "Faster Furnaces"
 needs = "iron"
 text = [
   "Eight iron ingots around a furnace make an iron furnace, which smelts faster.",
@@ -135,7 +135,7 @@ give = "minecraft:coal*16"
 
 [[quest]]
 key = "diamond_furnace"
-title = "Diamond furnace"
+title = "Diamond Furnace"
 needs = ["iron_furnace", "diamonds"]
 optional = true
 text = "Made from a gold furnace, diamonds and glass."
@@ -144,7 +144,7 @@ give = "ironfurnaces:augment_fuel"
 
 [[quest]]
 key = "netherite_furnace"
-title = "Netherite furnace"
+title = "Netherite Furnace"
 needs = ["diamond_furnace", "nether:netherite"]
 optional = true
 text = "The fastest furnace: an obsidian furnace with netherite ingots, magma cream and a soul fire base."

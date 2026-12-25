@@ -230,7 +230,7 @@ public final class ServerFiles {
     }
 
     /**
-     * The thresholds of every Common works goal, from the mod's settings: "shared" (commonWorks.thresholds) and
+     * The thresholds of every Common Works goal, from the mod's settings: "shared" (commonWorks.thresholds) and
      * "goals" (commonWorks.goalThresholds, by goal); the mod's defaults where the file has none.
      */
     public Map<String, Object> thresholds() {

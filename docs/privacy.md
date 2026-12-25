@@ -5,7 +5,7 @@ analytics and no account, and never sends crash reports. It goes online only to 
 needs and its own updates; to ask the player's server for its status; and, when the player sends one, to upload a
 cleaned game log.
 
-## What it connects to
+## What It Connects To
 
 | Site | Why |
 |---|---|
@@ -16,7 +16,7 @@ cleaned game log.
 | `maven.tamaized.com` | The Twilight Forest, which isn't on Modrinth: the site its team publishes it on |
 | `maven.neoforged.net` | The NeoForge installer |
 | `api.adoptium.net` | Only on a computer with no Java 21: where to download Eclipse Temurin 21, which itself comes from GitHub |
-| `api.mclo.gs` | Only when the player sends a cleaned game log from Help (see [The log upload](#the-log-upload)) |
+| `api.mclo.gs` | Only when the player sends a cleaned game log from Help (see [The Log Upload](#the-log-upload)) |
 
 Every web request uses HTTPS, carries no account or login, and goes only to these sites: the app refuses any other
 address, and its main process checks every request and every redirect step again. Requests name the app and its
@@ -28,7 +28,7 @@ To add NeoForge, the app runs NeoForge's own installer, which downloads Minecraf
 Mojang's and NeoForge's servers. The Minecraft launcher is a separate program with its own privacy terms. Web pages
 (a release page, a mod's page, a log on mclo.gs) open in the browser, and only on a click.
 
-### The server's status
+### The Server's Status
 
 With a server address saved, Home asks that server for its status every minute while Home is open, as the game's
 server list does: a Minecraft status request over TCP, not a web request. As in the game, a name without a port may
@@ -37,7 +37,7 @@ and its message and icon; CosmioCraft server tools add a `cosmiocraft` object wi
 restart, the maintenance flag and the world's day. Anyone who can reach the server can read this answer, so it holds
 nothing private. The server sees the computer's IP address.
 
-### The log upload
+### The Log Upload
 
 Help's **Upload log** sends the game's `logs/latest.log` to mclo.gs, a site for sharing Minecraft logs, in two steps.
 First, **Clean log** cleans the log on the computer and shows the result, with these taken out:
@@ -56,7 +56,7 @@ Nothing has left the computer at that point. **Upload to mclo.gs** then sends ex
 answers with a link that anyone can open. Only the first 1 MiB and the last 4 MiB of the file are read, and a log
 longer than mclo.gs keeps (25,000 lines) is sent as its first 2,000 lines and its end.
 
-## What it keeps on the computer
+## What It Keeps on the Computer
 
 - **The app's data folder** (`%APPDATA%\CosmioCraft` on Windows, `~/Library/Application Support/CosmioCraft` on
   macOS, `~/.config/CosmioCraft` on Linux):
@@ -91,13 +91,13 @@ Downloads. The problem report hides sign-in tokens, the signed-in players' names
 the home folder, as the log upload does. The other two leave out the names of the servers and worlds joined. The app
 sends none of these files: they leave the computer only when the player sends them.
 
-## Removing it
+## Removing It
 
 **Uninstall CosmioCraft** (Settings, Maintenance) removes the pack from the game, keeping the worlds (see
 [Uninstalling](players.md#uninstalling)). Uninstalling the app on Windows also deletes its data folder and log. On
 macOS and Linux, **App data** (Settings, Maintenance) deletes them and closes the app.
 
-## The game
+## The Game
 
 Some of the pack's mods reach the internet on their own. The pack's settings (`pack/settings.json`) turn off what can
 be turned off without losing a feature:
@@ -143,7 +143,7 @@ Still on:
 
 Each of these sees the computer's IP address, or the server's for what the server asks.
 
-## The server tools
+## The Server Tools
 
 The server dashboard and the updater (`server/`) run on the server, not on players' computers:
 

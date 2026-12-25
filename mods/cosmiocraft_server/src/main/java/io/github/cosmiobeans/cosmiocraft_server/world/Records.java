@@ -14,7 +14,7 @@ import java.util.TreeMap;
 
 /**
  * The world's records, kept in {@code <world>/cosmiocraft/}: server firsts and chapter completions
- * (records.json), Common works thresholds (works.json) and when each player last left (players.json). Used on the
+ * (records.json), Common Works thresholds (works.json) and when each player last left (players.json). Used on the
  * server thread only; the writer thread gets copies.
  */
 public final class Records {

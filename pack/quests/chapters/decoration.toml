@@ -1,11 +1,11 @@
-title = "Furniture and decoration"
+title = "Furniture and Decoration"
 subtitle = "Chairs, kitchens, windows, roofs, and new looks for vanilla blocks"
 icon = "handcrafted:oak_chair"
 xp = 50
 
 [[quest]]
 key = "start"
-title = "Making it a home"
+title = "Making It a Home"
 needs = "welcome:welcome"
 shape = "gear"
 text = [
@@ -20,7 +20,7 @@ reward = false
 # Handcrafted
 [[quest]]
 key = "hc_seat"
-title = "A seat at the table"
+title = "A Seat at the Table"
 needs = "start"
 text = "Handcrafted's chairs and tables. Chairs are sat on with a right-click."
 items = ["handcrafted:oak_chair*2", "handcrafted:oak_table"]
@@ -28,7 +28,7 @@ give = ["minecraft:white_wool*8", "minecraft:calcite*8"]
 
 [[quest]]
 key = "hc_couch"
-title = "Living room"
+title = "Living Room"
 needs = "hc_seat"
 items = ["handcrafted:oak_couch", "handcrafted:oak_side_table"]
 give = "handcrafted:fancy_painting"
@@ -43,14 +43,14 @@ give = "handcrafted:oak_drawer*2"
 
 [[quest]]
 key = "hc_kitchen"
-title = "Counter space"
+title = "Counter Space"
 needs = "hc_seat"
 items = ["handcrafted:oak_counter*4", "handcrafted:oak_cupboard*2"]
 give = ["minecraft:terracotta*8", "minecraft:white_dye*4"]
 
 [[quest]]
 key = "hc_crockery"
-title = "Setting the table"
+title = "Setting the Table"
 needs = "hc_kitchen"
 text = "Plates and cups go on tables and counters."
 items = ["handcrafted:white_plate*4", "handcrafted:white_cup*4"]
@@ -67,14 +67,14 @@ give = ["minecraft:oak_log*16", "minecraft:cauldron"]
 
 [[quest]]
 key = "mcw_kitchen"
-title = "Fitted kitchen"
+title = "Fitted Kitchen"
 needs = "mcw_furniture"
 items = ["mcwfurnitures:oak_kitchen_cabinet*4", "mcwfurnitures:oak_kitchen_sink"]
 give = "mcwfurnitures:oak_glass_kitchen_cabinet*2"
 
 [[quest]]
 key = "mcw_windows"
-title = "Windows and curtains"
+title = "Windows and Curtains"
 needs = "start"
 text = "Macaw's Windows: windows, curtains, shutters and blinds."
 items = ["mcwwindows:oak_window*4", "mcwwindows:white_curtain*2"]
@@ -99,7 +99,7 @@ give = "mcwwindows:white_mosaic_glass_pane*8"
 
 [[quest]]
 key = "mcw_roof"
-title = "A proper roof"
+title = "A Proper Roof"
 needs = "start"
 text = "Macaw's Roofs: roof blocks in many materials and shapes (plain, steep, lower, top and attic) that fit together into a real roof."
 item = "mcwroofs:oak_planks_roof*32"
@@ -107,7 +107,7 @@ give = ["minecraft:hay_block*16", "minecraft:iron_nugget*16"]
 
 [[quest]]
 key = "mcw_thatch"
-title = "Thatched cottage"
+title = "Thatched Cottage"
 needs = "mcw_roof"
 optional = true
 item = "mcwroofs:thatch_roof*32"
@@ -124,7 +124,7 @@ give = "mcwroofs:gutter_middle*8"
 # Another Furniture
 [[quest]]
 key = "af_shelves"
-title = "Shelves and flower boxes"
+title = "Shelves and Flower Boxes"
 needs = "start"
 text = "Another Furniture: shelves, flower boxes, sofas, lamps, stools and more."
 items = ["another_furniture:oak_shelf*2", "another_furniture:oak_flower_box*2"]
@@ -132,14 +132,14 @@ give = "minecraft:white_wool*8"
 
 [[quest]]
 key = "af_sofa"
-title = "Sofa and lamp"
+title = "Sofa and Lamp"
 needs = "af_shelves"
 items = ["another_furniture:white_sofa*2", "another_furniture:white_lamp"]
 give = "another_furniture:oak_bench*2"
 
 [[quest]]
 key = "af_shop"
-title = "Open for business"
+title = "Open for Business"
 needs = "af_shelves"
 optional = true
 text = "Tall stools at the counter and a bell to ring for service."
@@ -149,7 +149,7 @@ give = "another_furniture:oak_shutter*4"
 # Chipped
 [[quest]]
 key = "chipped_bench"
-title = "A new look"
+title = "A New Look"
 needs = "start"
 text = [
   "Chipped's workbenches turn a block into one of its many variants: the block goes in, and a look is picked.",
@@ -160,7 +160,7 @@ give = ["minecraft:iron_ingot*8", "minecraft:redstone*4"]
 
 [[quest]]
 key = "chipped_all"
-title = "The full workshop"
+title = "The Full Workshop"
 needs = "chipped_bench"
 text = "All seven Chipped workbenches."
 items = ["chipped:mason_table", "chipped:carpenters_table", "chipped:loom_table", "chipped:glassblower",
@@ -170,7 +170,7 @@ xp_levels = 5
 # Amendments
 [[quest]]
 key = "amendments"
-title = "Small touches"
+title = "Small Touches"
 needs = "start"
 mods = ["amendments"]
 text = "Amendments lets vanilla blocks do a little more: lanterns hang on walls, candles sit on skulls, banners hang from ceilings and flower pots hang from above. Any one of them counts."
@@ -179,11 +179,11 @@ give = "minecraft:candle*4"
 
 [[quest]]
 key = "furnished"
-title = "Fully furnished"
+title = "Fully Furnished"
 needs = ["hc_couch", "hc_bedroom", "hc_crockery", "mcw_kitchen", "mcw_windows", "mcw_roof", "af_sofa", "chipped_bench"]
 shape = "hexagon"
 text = "Every room has furniture, the windows have curtains and the roof is on. Time for a housewarming."
 check = "Our home is furnished"
 loot = "minecraft:chests/woodland_mansion"
-loot_title = "A housewarming gift"
+loot_title = "A Housewarming Gift"
 xp_levels = 5

@@ -1,4 +1,4 @@
-title = "Arts and music"
+title = "Arts and Music"
 subtitle = "Paintings, photographs, instruments and homemade records"
 icon = "immersive_melodies:lute"
 xp = 50
@@ -6,7 +6,7 @@ xp = 50
 # Joy of Painting
 [[quest]]
 key = "paint_kit"
-title = "Easel and palette"
+title = "Easel and Palette"
 needs = "welcome:welcome"
 text = "Joy of Painting: a canvas goes on the easel, and with the palette in hand, the painting starts."
 items = ["xercapaint:item_easel", "xercapaint:item_palette", "xercapaint:item_canvas"]
@@ -22,7 +22,7 @@ xp = 100
 
 [[quest]]
 key = "big_canvas"
-title = "A bigger canvas"
+title = "A Bigger Canvas"
 needs = "painting"
 optional = true
 item = "xercapaint:item_canvas_large"
@@ -47,7 +47,7 @@ give = ["minecraft:paper*8", "minecraft:black_dye*4"]
 
 [[quest]]
 key = "print"
-title = "A moment in time"
+title = "A Moment in Time"
 needs = "photo"
 text = "The film is developed (JEI shows how), then a lightroom prints the photograph."
 advancement = "exposure:adventure/moment_in_time"
@@ -63,7 +63,7 @@ give = "minecraft:item_frame*4"
 
 [[quest]]
 key = "album"
-title = "Photo album"
+title = "Photo Album"
 needs = "print"
 optional = true
 item = "exposure:album"
@@ -71,7 +71,7 @@ give = "exposure:color_film*2"
 
 [[quest]]
 key = "flash"
-title = "Lights up"
+title = "Lights Up"
 needs = "photo"
 optional = true
 text = "A picture in the dark, taken with a redstone lamp in the camera's flash slot."
@@ -89,7 +89,7 @@ give = "exposure:color_film"
 
 [[quest]]
 key = "family_portrait"
-title = "Family portrait"
+title = "Family Portrait"
 needs = "photo"
 optional = true
 text = "A photograph, taken with a camera stand, of a player with a tamed cat and a tamed wolf."
@@ -99,7 +99,7 @@ xp_levels = 5
 # Immersive Melodies
 [[quest]]
 key = "instrument"
-title = "Striking up the band"
+title = "Striking Up the Band"
 needs = "welcome:welcome"
 text = "Immersive Melodies: using an instrument picks a melody and plays it for everyone nearby."
 item = "immersive_melodies:lute"
@@ -107,7 +107,7 @@ give = ["minecraft:bone*4", "minecraft:copper_ingot*4"]
 
 [[quest]]
 key = "band"
-title = "The band"
+title = "The Band"
 needs = "instrument"
 text = "Four more instruments: one for everyone in the party."
 items = ["immersive_melodies:flute", "immersive_melodies:tiny_drum", "immersive_melodies:piano",
@@ -117,7 +117,7 @@ xp = 150
 # Etched
 [[quest]]
 key = "etching_table"
-title = "Etching table"
+title = "Etching Table"
 needs = "welcome:welcome"
 text = "Etched: an etching table puts a link to a song onto a blank disc and gives it a label."
 items = ["etched:etching_table", "etched:blank_music_disc", "etched:music_label"]
@@ -125,7 +125,7 @@ give = "etched:blank_music_disc*2"
 
 [[quest]]
 key = "own_record"
-title = "A record of our own"
+title = "A Record of Our Own"
 needs = "etching_table"
 text = "An etched disc plays in any jukebox."
 item = "etched:etched_music_disc"
@@ -142,7 +142,7 @@ give = "etched:blank_music_disc"
 
 [[quest]]
 key = "album_jukebox"
-title = "Album jukebox"
+title = "Album Jukebox"
 needs = "own_record"
 optional = true
 item = "etched:album_jukebox"
@@ -150,11 +150,11 @@ give = "etched:blank_music_disc"
 
 [[quest]]
 key = "show"
-title = "Opening night"
+title = "Opening Night"
 needs = ["painting", "frame", "band", "own_record"]
 shape = "hexagon"
 text = "Paintings and photos on the walls, a band and a record of the party's own: time for a show."
 check = "We put on a show"
 loot = "minecraft:chests/woodland_mansion"
-loot_title = "The takings"
+loot_title = "The Takings"
 xp_levels = 5

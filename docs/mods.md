@@ -6,7 +6,7 @@ CosmioCraft is Minecraft **1.21.1** with **NeoForge 21.1.267**: 188 mods (121 on
 
 A player downloads 154 mods, about 881 MB. Every file is pinned by its exact version and SHA-512 in `pack/mods.json`, and is downloaded straight from where its author publishes it (cdn.modrinth.com, github.com, maven.ftb.dev, maven.tamaized.com); nothing is re-hosted.
 
-## On the server and in every player's game (121)
+## On the Server and in Every Player's Game (121)
 
 Content mods and the libraries they need: the server refuses a player whose game is missing one.
 
@@ -134,7 +134,7 @@ Content mods and the libraries they need: the server refuses a player whose game
 | [YetAnotherConfigLib (YACL)](https://modrinth.com/mod/yacl) | 3.8.2+1.21.1-neoforge | 1.1 MB | LGPL-3.0-or-later | [wiki](https://docs.isxander.dev/yet-another-config-lib) |
 | [Zeta](https://modrinth.com/mod/zeta) | 1.1-41 | 764 KB | CC-BY-NC-SA-3.0 | - |
 
-## In players' games only (33)
+## In Players' Games Only (33)
 
 Performance, looks, sound, maps and menus.
 
@@ -174,7 +174,7 @@ Performance, looks, sound, maps and menus.
 | [Xaero's Minimap](https://modrinth.com/mod/xaeros-minimap) | neoforge-1.21.1-26.6.0 | 2.2 MB | All Rights Reserved | - |
 | [Xaero's World Map](https://modrinth.com/mod/xaeros-world-map) | neoforge-1.21.1-1.47.0 | 1.4 MB | All Rights Reserved | - |
 
-## On the server only (34)
+## On the Server Only (34)
 
 World generation, server tools and libraries players don't need.
 
@@ -215,7 +215,7 @@ World generation, server tools and libraries players don't need.
 | [YUNG's Bridges](https://modrinth.com/mod/yungs-bridges) | 1.21.1-NeoForge-5.1.1 | 137 KB | LGPL-3.0-only | - |
 | [YUNG's Extras](https://modrinth.com/mod/yungs-extras) | 1.21.1-NeoForge-5.1.1 | 198 KB | LGPL-3.0-only | - |
 
-## Optional extras (4)
+## Optional Extras (4)
 
 Players choose these on the CosmioCraft app's **Extras & graphics** page. Iris adds shaders and Distant Horizons adds far terrain; both need a capable graphics card.
 
@@ -226,7 +226,7 @@ Players choose these on the CosmioCraft app's **Extras & graphics** page. Iris a
 | [Ok Zoomer](https://modrinth.com/mod/ok-zoomer) | 10.0.0-beta.15 | 217 KB | All Rights Reserved | - |
 | [Sodium Extra](https://modrinth.com/mod/sodium-extra) | mc1.21.1-0.9.7+neoforge | 483 KB | LGPL-3.0-only | - |
 
-## With an optional extra (3)
+## With an Optional Extra (3)
 
 Each comes with the optional extra it needs: the app installs it in a player's game when the player chooses that extra, and removes it with the extra.
 
@@ -236,11 +236,11 @@ Each comes with the optional extra it needs: the app installs it in a player's g
 | [Enhanced Celestials 2: Shader Support](https://modrinth.com/mod/enhanced-celestials-2-shader-support) | 2.0.0.4-neoforge | Iris Shaders | 117 KB | All Rights Reserved | - |
 | [Euphoria Patches](https://modrinth.com/mod/euphoria-patches) | 1.11.8-r5.10.1-neoforge | Iris Shaders | 4.1 MB | MPL-2.0 | [wiki](https://euphoriapatches.com) |
 
-## Shader packs (6)
+## Shader Packs (6)
 
 They come with Iris: the app puts every one in the game's `shaderpacks` folder when a player chooses Iris, and takes them out with it. Players pick one in Iris's shader pack menu in the game.
 
-| Shader pack | Version | Size | License | Wiki |
+| Shader Pack | Version | Size | License | Wiki |
 |---|---|---:|---|---|
 | [BSL Shaders](https://modrinth.com/shader/bsl-shaders) | 10.1.10 | 1.1 MB | All Rights Reserved | - |
 | [Complementary Shaders - Reimagined](https://modrinth.com/shader/complementary-reimagined) | r5.10.1 | 568 KB | Custom | - |
@@ -249,7 +249,7 @@ They come with Iris: the app puts every one in the game's `shaderpacks` folder w
 | [Photon Shaders](https://modrinth.com/shader/photon-shader) | v1.4 | 3.9 MB | Photon Shaders License | - |
 | [Solas Shader](https://modrinth.com/shader/solas-shader) | 3.10 | 1.3 MB | All Rights Reserved | - |
 
-## Left out (4)
+## Left Out (4)
 
 Tried or considered, and kept out of the pack:
 

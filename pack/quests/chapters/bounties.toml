@@ -1,25 +1,25 @@
 # Keys stay "bounties" and "board" (they were deployed under those names); the titles changed on 2026-12-04, when
 # Bountiful's bounty boards (bounty_boards.toml) arrived.
-title = "Monster hunts"
+title = "Monster Hunts"
 subtitle = "Kill lists that come back every few hours"
 icon = "minecraft:iron_sword"
 xp = 100
 
 [[quest]]
 key = "board"
-title = "The hunting list"
+title = "The Hunting List"
 needs = "welcome:welcome"
 shape = "gear"
 text = [
   "Every hunt here can be done again: it resets a few hours after it is claimed.",
-  "Kills count for the whole party. Village jobs are in the Bounty boards chapter.",
+  "Kills count for the whole party. Village jobs are in the Bounty Boards chapter.",
 ]
 check = "Show me the bounties"
 reward = false
 
 [[quest]]
 key = "zombies"
-title = "Zombie cull"
+title = "Zombie Cull"
 needs = "board"
 repeat = true
 cooldown = "6h"
@@ -29,7 +29,7 @@ give = "minecraft:emerald*2"
 
 [[quest]]
 key = "skeletons"
-title = "Bone collectors"
+title = "Bone Collectors"
 needs = "board"
 repeat = true
 cooldown = "6h"
@@ -39,7 +39,7 @@ give = "minecraft:emerald*2"
 
 [[quest]]
 key = "spiders"
-title = "Eight legs too many"
+title = "Eight Legs Too Many"
 needs = "board"
 repeat = true
 cooldown = "6h"
@@ -49,20 +49,20 @@ give = "minecraft:emerald*2"
 
 [[quest]]
 key = "creepers"
-title = "That's a nice base there"
+title = "That's a Nice Base There"
 needs = "board"
 repeat = true
 cooldown = "6h"
 text = "Creeper Overhaul's creepers of each biome count too."
 mods = ["creeper-overhaul"]
 kill = "#cosmiocraft:creepers*10"
-kill_title = "Creepers of any kind"
+kill_title = "Creepers of Any Kind"
 xp = 120
 give = "minecraft:emerald*3"
 
 [[quest]]
 key = "drowned"
-title = "Low tide"
+title = "Low Tide"
 needs = "board"
 repeat = true
 cooldown = "6h"
@@ -72,7 +72,7 @@ give = "minecraft:emerald*3"
 
 [[quest]]
 key = "endermen"
-title = "No eye contact"
+title = "No Eye Contact"
 needs = "board"
 repeat = true
 cooldown = "12h"
@@ -81,13 +81,13 @@ text = [
   "A badlands, savanna or snowy hood, from the endermen of those biomes, lets its wearer look at endermen without angering them.",
 ]
 kill = "#cosmiocraft:endermen*10"
-kill_title = "Endermen of any kind"
+kill_title = "Endermen of Any Kind"
 xp = 150
 give = "minecraft:emerald*4"
 
 [[quest]]
 key = "mutants"
-title = "Mutant hunt"
+title = "Mutant Hunt"
 needs = "board"
 repeat = true
 cooldown = "1d"
@@ -96,13 +96,13 @@ text = [
   "Three things break blocks even then, all started by a player: Chemical X thrown at a mob, which clears the space the mutant grows into; a creeper minion egg that lightning has struck, which explodes when broken; and the Hulk Hammer and creeper shard in a player's hands.",
 ]
 kill = "#mutantmonsters:mutants*2"
-kill_title = "Mutants of any kind"
+kill_title = "Mutants of Any Kind"
 xp = 300
 give = "minecraft:emerald*8"
 
 [[quest]]
 key = "witches"
-title = "Witch hunt"
+title = "Witch Hunt"
 needs = "board"
 repeat = true
 cooldown = "12h"
@@ -112,19 +112,19 @@ give = "minecraft:emerald*4"
 
 [[quest]]
 key = "pillagers"
-title = "Wanted: illagers"
+title = "Wanted: Illagers"
 needs = "board"
 repeat = true
 cooldown = "12h"
 text = "Every illager counts: pillagers, vindicators and evokers, and Illager Invasion's bashers, provokers, sorcerers, marauders and the rest."
 kill = "#minecraft:illager*15"
-kill_title = "Illagers of any kind"
+kill_title = "Illagers of Any Kind"
 xp = 150
 give = "minecraft:emerald*4"
 
 [[quest]]
 key = "phantoms"
-title = "Lost sleep"
+title = "Lost Sleep"
 needs = "board"
 repeat = true
 cooldown = "12h"
@@ -134,7 +134,7 @@ give = "minecraft:emerald*3"
 
 [[quest]]
 key = "slimes"
-title = "Slime time"
+title = "Slime Time"
 needs = "board"
 repeat = true
 cooldown = "12h"
@@ -144,7 +144,7 @@ give = "minecraft:emerald*2"
 
 [[quest]]
 key = "blazes"
-title = "Blaze patrol"
+title = "Blaze Patrol"
 needs = ["board", "nether:fortress"]
 repeat = true
 cooldown = "12h"
@@ -154,7 +154,7 @@ give = "minecraft:emerald*5"
 
 [[quest]]
 key = "wither_skeletons"
-title = "Skull hunters"
+title = "Skull Hunters"
 needs = ["board", "nether:fortress"]
 repeat = true
 cooldown = "12h"
@@ -164,7 +164,7 @@ give = "minecraft:emerald*5"
 
 [[quest]]
 key = "ghasts"
-title = "Crying in the dark"
+title = "Crying in the Dark"
 needs = ["board", "nether:enter"]
 repeat = true
 cooldown = "12h"
@@ -174,7 +174,7 @@ give = "minecraft:emerald*5"
 
 [[quest]]
 key = "hoglins"
-title = "Pork chop shop"
+title = "Pork Chop Shop"
 needs = ["board", "nether:enter"]
 repeat = true
 cooldown = "12h"
@@ -184,7 +184,7 @@ give = "minecraft:emerald*4"
 
 [[quest]]
 key = "wraiths"
-title = "Ghost busting"
+title = "Ghost Busting"
 needs = ["board", "nether:enter"]
 repeat = true
 cooldown = "12h"
@@ -194,7 +194,7 @@ give = "minecraft:emerald*5"
 
 [[quest]]
 key = "shulkers"
-title = "Box breakers"
+title = "Box Breakers"
 needs = ["board", "the_end:end_city"]
 repeat = true
 cooldown = "1d"
@@ -204,7 +204,7 @@ give = "minecraft:emerald*8"
 
 [[quest]]
 key = "zephyrs"
-title = "Ill wind"
+title = "Ill Wind"
 needs = ["board", "aether:enter"]
 repeat = true
 cooldown = "12h"
@@ -214,7 +214,7 @@ give = "minecraft:emerald*5"
 
 [[quest]]
 key = "cockatrices"
-title = "Cockatrice hunt"
+title = "Cockatrice Hunt"
 needs = ["board", "aether:enter"]
 repeat = true
 cooldown = "12h"
@@ -234,7 +234,7 @@ give = "minecraft:emerald*8"
 
 [[quest]]
 key = "sculk_snappers"
-title = "Snap back"
+title = "Snap Back"
 needs = ["board", "otherside:enter"]
 repeat = true
 cooldown = "12h"
@@ -244,7 +244,7 @@ give = "minecraft:emerald*5"
 
 [[quest]]
 key = "rotspawn"
-title = "Rot in the dark"
+title = "Rot in the Dark"
 needs = ["board", "undergarden:rotling"]
 repeat = true
 cooldown = "12h"
@@ -255,7 +255,7 @@ give = "minecraft:emerald*5"
 
 [[quest]]
 key = "draugr"
-title = "Restless dead"
+title = "Restless Dead"
 needs = ["board", "cataclysm:start"]
 repeat = true
 cooldown = "12h"
@@ -265,7 +265,7 @@ give = "minecraft:emerald*6"
 
 [[quest]]
 key = "deeplings"
-title = "From the deep"
+title = "From the Deep"
 needs = ["board", "cataclysm:find_sunken_city"]
 repeat = true
 cooldown = "1d"
@@ -275,7 +275,7 @@ give = "minecraft:emerald*8"
 
 [[quest]]
 key = "koboletons"
-title = "Desert bones"
+title = "Desert Bones"
 needs = ["board", "cataclysm:start"]
 repeat = true
 cooldown = "12h"
@@ -296,7 +296,7 @@ give = "minecraft:emerald*4"
 
 [[quest]]
 key = "dread_hounds"
-title = "Hound hunt"
+title = "Hound Hunt"
 needs = ["board", "born_in_chaos:start"]
 repeat = true
 cooldown = "12h"
@@ -307,7 +307,7 @@ give = "minecraft:emerald*5"
 
 [[quest]]
 key = "bonescallers"
-title = "Bone breakers"
+title = "Bone Breakers"
 needs = ["board", "born_in_chaos:bonescaller"]
 repeat = true
 cooldown = "1d"
@@ -317,7 +317,7 @@ give = "minecraft:emerald*4"
 
 [[quest]]
 key = "lunargrades"
-title = "Moon patrol"
+title = "Moon Patrol"
 needs = ["board", "space:moon"]
 repeat = true
 cooldown = "1d"
@@ -327,7 +327,7 @@ give = "minecraft:emerald*8"
 
 [[quest]]
 key = "mars_cobras"
-title = "Red planet cobras"
+title = "Red Planet Cobras"
 needs = ["board", "space:mars"]
 repeat = true
 cooldown = "1d"
@@ -337,7 +337,7 @@ give = "minecraft:emerald*10"
 
 [[quest]]
 key = "venus_scorpions"
-title = "Venus stings"
+title = "Venus Stings"
 needs = ["board", "space:venus"]
 repeat = true
 cooldown = "1d"
@@ -347,7 +347,7 @@ give = "minecraft:emerald*12"
 
 [[quest]]
 key = "mercury_raptors"
-title = "Raptors in the heat"
+title = "Raptors in the Heat"
 needs = ["board", "space:mercury"]
 repeat = true
 cooldown = "1d"
@@ -357,7 +357,7 @@ give = "minecraft:emerald*12"
 
 [[quest]]
 key = "venomites"
-title = "Swamp swarm"
+title = "Swamp Swarm"
 needs = ["board", "aether:yagroot_swamp"]
 repeat = true
 cooldown = "12h"
@@ -368,7 +368,7 @@ give = "minecraft:emerald*5"
 
 [[quest]]
 key = "redcaps"
-title = "Hollow hill patrol"
+title = "Hollow Hill Patrol"
 needs = ["board", "twilight_forest:small_hill"]
 repeat = true
 cooldown = "6h"
@@ -378,7 +378,7 @@ give = "minecraft:emerald*3"
 
 [[quest]]
 key = "minotaurs"
-title = "Bulls in the maze"
+title = "Bulls in the Maze"
 needs = ["board", "twilight_forest:labyrinth"]
 repeat = true
 cooldown = "12h"
@@ -388,7 +388,7 @@ give = "minecraft:emerald*5"
 
 [[quest]]
 key = "trolls"
-title = "Rock throwers"
+title = "Rock Throwers"
 needs = ["board", "twilight_forest:troll"]
 repeat = true
 cooldown = "1d"

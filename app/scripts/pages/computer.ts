@@ -180,17 +180,17 @@ const NOTES: Readonly<Record<string, string>> = {
   [CURRENT]: [
     'Two more mods, three updates and a fix for the server list.',
     '',
-    '### For players',
+    '### For Players',
     '',
     '- Two mods join the pack, each with a quest chapter of its own.',
     '- Three mods are updated to their newest versions.',
     "- The server's entry in the multiplayer list keeps its place after an update.",
     '',
-    '### For servers',
+    '### For Servers',
     '',
     '- The server files follow the same mod list.',
   ].join('\n'),
-  [OLDER]: ['### For players', '', '- The first release of the sample.'].join('\n'),
+  [OLDER]: ['### For Players', '', '- The first release of the sample.'].join('\n'),
 };
 
 /**

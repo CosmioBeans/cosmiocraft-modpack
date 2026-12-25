@@ -1,4 +1,4 @@
-# What the CosmioCraft mod writes and reads in a player's game
+# What the CosmioCraft Mod Writes and Reads in a Player's Game
 
 The both-sides mod `cosmiocraft` measures each session for the CosmioCraft app and leaves a few facts where the app
 and a crash report can find them. It writes only inside the game folder, sends nothing anywhere, and contacts no
@@ -12,20 +12,20 @@ A field the mod can't know is `null`, never 0.
 
 Everything is in `<game>/cosmiocraft/sessions/`:
 
-| File | Written by | What it is |
+| File | Written By | What It Is |
 |---|---|---|
 | `session-20261210-140305.json` | the mod | One game run, from start to close. A second run in the same second gets `-2`, then `-3`. |
 | `breadcrumb.json` | the mod | Where the game is now: loading, title screen, joining, in a world, or closed cleanly. |
 | `live.request` | the app | While this file exists, the mod adds a line to `live.jsonl` every 2 s. Its content doesn't matter. |
 | `live.jsonl` | the mod | The live lines. Emptied when a request starts; starts again when it passes 1 MiB. |
-| `test.request` | the app | Asks for one fixed test (see [Fixed test](#fixed-test)). The mod deletes it as it takes it. Its content doesn't matter. |
+| `test.request` | the app | Asks for one fixed test (see [Fixed Test](#fixed-test)). The mod deletes it as it takes it. Its content doesn't matter. |
 
 A session file is a few KB, up to about 15 KB with many freezes. It is written when the game starts, when the title
 screen first shows, when a world finishes loading or is left, every 60 s, and when the game closes. Every write replaces
 the whole file (a temporary file, then a move), so a reader never sees half a file. At each start the mod keeps the 29
 newest session files, so there are at most 30 with the new one.
 
-## Session file, format 1
+## Session File, Format 1
 
 ```json
 {
@@ -92,7 +92,7 @@ newest session files, so there are at most 30 with the new one.
   crashed or was killed.
 - `pack.version`: the pack version, from the copy of the release data in the game folder (`version_from`
   `"release"`) or else from the app's record (`"installer"`); `null` and `"none"` without either.
-- `pack.fingerprint`: the version of the `cosmiocraft:pack` channel (see [Pack fingerprint](#pack-fingerprint)).
+- `pack.fingerprint`: the version of the `cosmiocraft:pack` channel (see [Pack Fingerprint](#pack-fingerprint)).
 - `pack.differences`: mods both sides need whose loaded file is not the one the release data pins, as
   `"slug: why"`.
 - `game.mods`: mods NeoForge loaded, Minecraft and NeoForge included.
@@ -159,7 +159,7 @@ has lasted 150 ms.
 | `"loading"` | It worked, with `loading` set |
 | `"game"` | It worked |
 
-## Fixed test
+## Fixed Test
 
 The same minute on every computer, so two results from the same place can be compared. The app writes `test.request`
 while live lines run; the mod takes it with the next line. The test waits up to 120 s until a world shows, the window
@@ -169,7 +169,7 @@ moves, attacks or uses something, is hurt, opens a screen, leaves the world or s
 live lines end, also while it still waits. Both settings go back to the player's own in every case. A request from
 before the live lines started is dropped.
 
-## Breadcrumb, format 1
+## Breadcrumb, Format 1
 
 ```json
 { "format": 1, "session": "session-20261210-140305.json", "phase": "in world", "where": "CosmioCraft",
@@ -181,7 +181,7 @@ before the live lines started is dropped.
 knows it, else `null`. A breadcrumb that isn't `"clean exit"` while process `pid` no longer runs belongs to a game
 that crashed or was killed; the next run copies it into its session file as `previous`.
 
-## Live lines, format 1
+## Live Lines, Format 1
 
 One JSON object per line, every 2 s while `live.request` exists:
 
@@ -211,12 +211,12 @@ moment: `"not focused"`, `"screen open"` or `"no world"`. `gc_count` and `gc_ms`
 The first line comes 2 to 4 s after `live.request` appears. The app deletes `live.request` when it no longer wants
 lines; the mod stops at the next 2-s mark.
 
-## Versions of these formats
+## Versions of These Formats
 
 `format` changes only when a field is removed or changes meaning. New fields can appear in the same format, so a
 reader ignores fields it doesn't know.
 
-## Pack fingerprint
+## Pack Fingerprint
 
 The required channel `cosmiocraft:pack` has the fingerprint of the mods both sides need as its version. NeoForge
 refuses a join when the server's and the game's channel versions differ, and sends the game the list of failed
@@ -244,7 +244,7 @@ When a join is refused, the server's mod adds one entry, `cosmiocraft:server_pac
 the server's pack version and fingerprint. It is information, not a failed channel. The refusal screen names both
 versions and what fixes it; its Details button opens NeoForge's own list.
 
-## Crash reports
+## Crash Reports
 
 A crash report has a `CosmioCraft` line in its system details, for example:
 

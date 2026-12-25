@@ -34,6 +34,7 @@ check_upkeep = load_module("check_upkeep", "check-upkeep.py")
 sign_release = load_module("sign_release", "sign-release.py")
 check_keys = load_module("check_keys", "check-keys.py")
 check_docs = load_module("check_docs", "check-docs.py")
+titles = load_module("titles", "titles.py")
 
 
 def read_json(*parts):
@@ -968,11 +969,11 @@ class QuestChecks(unittest.TestCase):
 class Docs(unittest.TestCase):
     def test_sections(self):
         text = make_docs.mods_markdown(manifest(base_mods()))
-        self.assertIn("## Shader packs (1)", text)
-        self.assertIn("## Gun packs (1)", text)
-        self.assertIn("## With an optional extra (1)", text)
+        self.assertIn("## Shader Packs (1)", text)
+        self.assertIn("## Gun Packs (1)", text)
+        self.assertIn("## With an Optional Extra (1)", text)
         self.assertIn("| [Colorwheel](https://modrinth.com/mod/colorwheel) | 1.0 | Iris |", text)
-        players_only = text.split("## In players' games only")[1].split("##")[0]
+        players_only = text.split("## In Players' Games Only")[1].split("##")[0]
         self.assertIn("Sodium", players_only)
         self.assertNotIn("Colorwheel", players_only)
         self.assertIn("It also ships 1 shader pack and 1 gun pack.", text)
@@ -980,7 +981,7 @@ class Docs(unittest.TestCase):
 
     def test_real_pack(self):
         text = make_docs.mods_markdown(read_json("pack", "mods.json"))
-        self.assertIn("## With an optional extra", text)
+        self.assertIn("## With an Optional Extra", text)
         self.assertIn("[Colorwheel](https://modrinth.com/mod/colorwheel)", text)
 
 
@@ -1544,6 +1545,64 @@ class GuideReferences(unittest.TestCase):
 def build_release_source():
     with open(os.path.join(TOOLS, "build-release.py"), encoding="utf-8") as f:
         return f.read()
+
+
+
+class Titles(unittest.TestCase):
+    """tools/titles.py: Title Case, the form of the project's English names."""
+
+    def test_names_as_the_game_writes_them(self):
+        for plain, name in (("True coal miner", "True Coal Miner"), ("Somewhere to put it", "Somewhere to Put It"),
+                            ("We need to go deeper", "We Need to Go Deeper"), ("the end", "The End"),
+                            ("A friend in", "A Friend In"), ("Wanted: illagers", "Wanted: Illagers"),
+                            ("Artifacts: on the move", "Artifacts: On the Move"),
+                            ("Just a 'fetch' quest", "Just a 'Fetch' Quest"), ("Deep-sea treasure", "Deep-Sea Treasure"),
+                            ("Fee-fi-fo-fum", "Fee-Fi-Fo-Fum"), ("Show/hide minimap", "Show/Hide Minimap"),
+                            ("2x2 grid of JEI", "2x2 Grid of JEI"), ("Extras & graphics", "Extras & Graphics"),
+                            ("What's for dinner?", "What's for Dinner?"), ("Why so salty?", "Why So Salty?"),
+                            ("records.json, works.json and players.json", "records.json, works.json and players.json"),
+                            ("The `cc_works` objective", "The `cc_works` Objective"),
+                            ("File in `pack/quests/`", "File in `pack/quests/`"),
+                            ("Settings of `a b` and more", "Settings of `a b` and More"),
+                            ("On the server only (34)", "On the Server Only (34)")):
+            self.assertEqual(titles.title_case(plain), name)
+            self.assertEqual(titles.problems(name), [], name)
+            if plain != name:
+                self.assertTrue(titles.problems(plain), plain)
+
+    def test_a_small_word_inside_a_name_is_right_either_way(self):
+        for name in ("Hang In There", "Hang in There", "A Friend in Me", "Turn On the Lights"):
+            self.assertEqual(titles.problems(name), [], name)
+            self.assertEqual(titles.title_case(name), name)
+        self.assertEqual(titles.problems("Hang in there"), ["there"])
+        self.assertEqual(titles.problems("on the Move"), ["on"])
+        self.assertEqual(titles.problems("Look-out"), ["Look-out"])
+
+    def test_the_books_names_and_the_generated_lists(self):
+        build_quests = load_module("build_quests", "build-quests.py")
+        self.assertTrue(build_quests.is_name(("quest", "c", "q", "title")))
+        self.assertTrue(build_quests.is_name(("quest", "c", "q", "loot_title")))
+        self.assertTrue(build_quests.is_name(("chapter", "c", "title")))
+        self.assertTrue(build_quests.is_name(("group", "g")))
+        for sentence in (("chapter", "c", "subtitle"), ("quest", "c", "q", "text"), ("quest", "c", "q", "check", 0),
+                         ("quest", "c", "q", "command", 0)):
+            self.assertFalse(build_quests.is_name(sentence), sentence)
+        # The key layout's groups are headings of docs/keys.md and of the app's Controls page.
+        for group in sorted({key["group"] for key in read_json("pack", "keybinds.json")["keys"]}):
+            self.assertEqual(titles.problems(group), [], group)
+
+    def test_headings_and_table_headers_of_a_guide(self):
+        text = ("# Server guide\n\n## Setting It Up\n\n| Setting | What it does |\n|---|---|\n| `a` | what it does |\n\n"
+                "```\n# a comment in a code block\n```\n\n### [Signed releases](#x) and `state.json`\n\n"
+                "| not a header | row |\n")
+        self.assertEqual(check_docs.title_problems("docs/x.md", text), [
+            "docs/x.md:1: 'Server guide' is a heading and not in Title Case: 'Server Guide' (tools/titles.py has the "
+            "rule)",
+            "docs/x.md:5: 'What it does' is a heading and not in Title Case: 'What It Does' (tools/titles.py has the "
+            "rule)",
+            "docs/x.md:13: '[Signed releases](#x) and `state.json`' is a heading and not in Title Case: 'Signed "
+            "Releases and `state.json`' (tools/titles.py has the rule)"])
+        self.assertEqual(check_docs.title_problems("mods/noctilume/docs/x.md", text), [])
 
 
 if __name__ == "__main__":

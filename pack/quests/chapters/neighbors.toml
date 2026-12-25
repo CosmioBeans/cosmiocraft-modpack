@@ -5,7 +5,7 @@ xp = 75
 
 [[quest]]
 key = "start"
-title = "Good neighbors"
+title = "Good Neighbors"
 needs = "welcome:welcome"
 shape = "gear"
 size = 1.25
@@ -21,7 +21,7 @@ xp_levels = 3
 
 [[quest]]
 key = "waypoint"
-title = "Sharing a waypoint"
+title = "Sharing a Waypoint"
 needs = "start"
 mods = ["xaeros-minimap"]
 text = [
@@ -33,7 +33,7 @@ give = "minecraft:compass"
 
 [[quest]]
 key = "voice_group"
-title = "Voice groups"
+title = "Voice Groups"
 needs = "start"
 mods = ["simple-voice-chat"]
 text = [
@@ -47,7 +47,7 @@ give = "minecraft:cookie*8"
 
 [[quest]]
 key = "present"
-title = "Gift wrapping"
+title = "Gift Wrapping"
 needs = "start"
 text = [
   "Eight paper make a present, and a dye colors it. The items go inside, the To: line takes a player's name, and the Pack button wraps it.",
@@ -73,7 +73,7 @@ give = ["create:andesite_casing*4", "minecraft:chain*8"]
 
 [[quest]]
 key = "chain_mail"
-title = "Mail next door"
+title = "Mail Next Door"
 needs = ["addresses", "create:frogport"]
 text = [
   "Chain conveyors (four andesite casings around a large cogwheel) are linked with chains, and carry rotation and packages between nearby bases.",
@@ -97,7 +97,7 @@ give = "create:schedule"
 
 [[quest]]
 key = "mail_train"
-title = "The mail train"
+title = "The Mail Train"
 needs = "postbox"
 shape = "hexagon"
 text = [
@@ -107,13 +107,13 @@ text = [
 check = "A mail train runs between our bases"
 xp = 200
 loot = "cosmiocraft:chests/quest_bag_rare"
-loot_title = "Large supply bag"
+loot_title = "Large Supply Bag"
 
 # ---- Create: shops ------------------------------------------------------------------------------------------------
 
 [[quest]]
 key = "shop"
-title = "Open for business"
+title = "Open for Business"
 needs = ["start", "create:stock_ticker"]
 shape = "hexagon"
 text = [
@@ -124,11 +124,11 @@ text = [
 advancement = "create:table_cloth_shop"
 xp = 150
 loot = "cosmiocraft:chests/quest_bag_rare"
-loot_title = "Large supply bag"
+loot_title = "Large Supply Bag"
 
 [[quest]]
 key = "buying"
-title = "Paying with items"
+title = "Paying with Items"
 needs = "start"
 text = [
   "A right-click on a table cloth with an empty hand starts a shopping list; right-clicks on other cloths of the same shop add to it.",
@@ -140,7 +140,7 @@ give = "minecraft:emerald*4"
 
 [[quest]]
 key = "speaker"
-title = "Speaker block"
+title = "Speaker Block"
 needs = "shop"
 optional = true
 text = [
@@ -152,7 +152,7 @@ give = "create:white_table_cloth*2"
 
 [[quest]]
 key = "warehouse"
-title = "One warehouse"
+title = "One Warehouse"
 needs = ["addresses", "create:stock_ticker"]
 shape = "hexagon"
 text = [
@@ -162,4 +162,4 @@ text = [
 check = "Our bases order from one warehouse"
 xp = 200
 loot = "cosmiocraft:chests/quest_bag_rare"
-loot_title = "Large supply bag"
+loot_title = "Large Supply Bag"

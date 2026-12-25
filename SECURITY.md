@@ -1,6 +1,6 @@
 # Security
 
-## Reporting a vulnerability
+## Reporting a Vulnerability
 
 Vulnerabilities are reported privately, through GitHub's private vulnerability reporting: the repository's
 **Security** tab, then **Report a vulnerability**
@@ -15,7 +15,7 @@ A report names:
 
 The report stays private until a release with the fix is out.
 
-## How releases are checked
+## How Releases Are Checked
 
 The app and the server updater download a release's files from GitHub and check each against the release's
 `SHA256SUMS`, and every mod against the checksum that the release pins for it.

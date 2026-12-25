@@ -475,7 +475,7 @@ code {
   }
 }
 
-/* Players: the records and the quest progress share what Common works leaves. */
+/* Players: the records and the quest progress share what Common Works leaves. */
 @media (min-width: 981px) {
   .progress-column > .panel.short .panel-body {
     max-height: 240px;

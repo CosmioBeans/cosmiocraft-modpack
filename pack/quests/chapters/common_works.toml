@@ -12,14 +12,14 @@
 #   #holystone   holystone bricks          64 per hand-in
 #   #echo_logs   echo logs                 32 per hand-in
 
-title = "Common works"
+title = "Common Works"
 subtitle = "One goal shared by everyone on the server"
 icon = "minecraft:bell"
 xp = 50
 
 [[quest]]
 key = "works"
-title = "The common works"
+title = "The Common Works"
 needs = "welcome:welcome"
 shape = "gear"
 size = 1.5
@@ -35,7 +35,7 @@ xp_levels = 3
 
 [[quest]]
 key = "casings"
-title = "Andesite casings"
+title = "Andesite Casings"
 needs = ["works", "create:andesite_casing"]
 repeat = true
 cooldown = "30m"
@@ -73,7 +73,7 @@ silent = true
 
 [[quest]]
 key = "meals"
-title = "Meals for the crew"
+title = "Meals for the Crew"
 needs = ["works", "farming_food:cooking_pot"]
 repeat = true
 cooldown = "30m"
@@ -92,7 +92,7 @@ silent = true
 
 [[quest]]
 key = "holystone"
-title = "Holystone bricks"
+title = "Holystone Bricks"
 needs = ["works", "aether:holystone"]
 repeat = true
 cooldown = "30m"
@@ -111,7 +111,7 @@ silent = true
 
 [[quest]]
 key = "echo_logs"
-title = "Echo logs"
+title = "Echo Logs"
 needs = ["works", "otherside:echoing_forest"]
 repeat = true
 cooldown = "30m"

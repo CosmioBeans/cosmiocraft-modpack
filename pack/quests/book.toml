@@ -10,7 +10,7 @@ xp = 50
 
 [[group]]
 key = "start"
-title = "Getting started"
+title = "Getting Started"
 chapters = ["welcome"]
 
 [[group]]
@@ -20,7 +20,7 @@ chapters = ["stone_age", "farming_food", "building", "storage_travel", "gear_com
 
 [[group]]
 key = "home"
-title = "Home life"
+title = "Home Life"
 chapters = ["decoration", "kitchen", "arts_music", "dogs", "fishing", "neighbors"]
 
 [[group]]
@@ -30,15 +30,15 @@ chapters = ["biomes", "structures", "finds", "dungeons", "wildlife"]
 
 [[group]]
 key = "dimensions"
-title = "Other worlds"
+title = "Other Worlds"
 chapters = ["nether", "the_end", "aether", "twilight_forest", "otherside", "undergarden", "bumblezone", "space"]
 
 [[group]]
 key = "mods"
-title = "Big mods"
+title = "Big Mods"
 chapters = ["create", "quark", "supplementaries", "mowzies_mobs", "cataclysm", "born_in_chaos", "guns"]
 
 [[group]]
 key = "ongoing"
-title = "Always something to do"
+title = "Always Something to Do"
 chapters = ["bounties", "bounty_boards", "boss_rematches", "lunar_events", "collections", "supply_runs", "common_works"]

@@ -17,14 +17,14 @@ give = ["minecraft:spyglass", "minecraft:cooked_chicken*8"]
 
 [[quest]]
 key = "cherry_grove"
-title = "Pink everywhere"
+title = "Pink Everywhere"
 needs = "natures_compass"
 biome = "minecraft:cherry_grove"
 give = "farmersdelight:honey_cookie*8"
 
 [[quest]]
 key = "mushroom_fields"
-title = "Mooshroom island"
+title = "Mooshroom Island"
 needs = "natures_compass"
 text = "Far out at sea. No monsters spawn here."
 biome = "minecraft:mushroom_fields"
@@ -32,7 +32,7 @@ give = "minecraft:oak_boat"
 
 [[quest]]
 key = "ice_spikes"
-title = "Ice spikes"
+title = "Ice Spikes"
 needs = "natures_compass"
 biome = "minecraft:ice_spikes"
 give = "minecraft:leather_boots"
@@ -47,7 +47,7 @@ give = "minecraft:cooked_mutton*8"
 
 [[quest]]
 key = "lush_caves"
-title = "Lush caves"
+title = "Lush Caves"
 needs = "natures_compass"
 text = "Azalea trees on the surface give it away: the cave is right below."
 biome = "minecraft:lush_caves"
@@ -62,14 +62,14 @@ give = "biomesoplenty:redwood_sapling*4"
 
 [[quest]]
 key = "lavender_field"
-title = "Lavender fields"
+title = "Lavender Fields"
 needs = "natures_compass"
 biome = "biomesoplenty:lavender_field"
 give = "farmersdelight:sweet_berry_cookie*8"
 
 [[quest]]
 key = "mystic_grove"
-title = "Mystic grove"
+title = "Mystic Grove"
 needs = "natures_compass"
 text = "Magic trees, glowing flowers and a strange calm."
 biome = "biomesoplenty:mystic_grove"
@@ -77,7 +77,7 @@ give = "biomesoplenty:magic_sapling*2"
 
 [[quest]]
 key = "origin_valley"
-title = "Back to the beginning"
+title = "Back to the Beginning"
 needs = "natures_compass"
 text = "Origin valleys look like Minecraft did long ago."
 biome = "biomesoplenty:origin_valley"
@@ -114,21 +114,21 @@ give = "farmersdelight:melon_juice*4"
 
 [[quest]]
 key = "jacaranda"
-title = "Jacaranda glade"
+title = "Jacaranda Glade"
 needs = "natures_compass"
 biome = "biomesoplenty:jacaranda_glade"
 give = "biomesoplenty:jacaranda_sapling*4"
 
 [[quest]]
 key = "snowblossom"
-title = "Snowblossom grove"
+title = "Snowblossom Grove"
 needs = "natures_compass"
 biome = "biomesoplenty:snowblossom_grove"
 give = "minecraft:baked_potato*8"
 
 [[quest]]
 key = "glimmering_weald"
-title = "Glimmering weald"
+title = "Glimmering Weald"
 needs = "lush_caves"
 text = "Quark's glowing underground biome, deep below the surface."
 biome = "quark:glimmering_weald"
@@ -136,7 +136,7 @@ give = "minecraft:glow_berries*8"
 
 [[quest]]
 key = "adventuring_time"
-title = "Adventuring time"
+title = "Adventuring Time"
 needs = ["cherry_grove", "mushroom_fields", "ice_spikes", "badlands", "lush_caves"]
 optional = true
 text = "A visit to every vanilla Overworld biome, and to Quark's glimmering weald."
@@ -145,7 +145,7 @@ xp_levels = 20
 
 [[quest]]
 key = "globetrotter"
-title = "Biomes O' Plenty of them"
+title = "Biomes O' Plenty of Them"
 needs = ["redwood_forest", "lavender_field", "mystic_grove", "origin_valley", "rainforest", "volcano", "tundra", "wasteland", "jacaranda", "snowblossom"]
 optional = true
 shape = "hexagon"
@@ -154,4 +154,4 @@ text = "A visit to every Biomes O' Plenty biome, Nether and End ones included."
 advancement = "biomesoplenty:biomesoplenty/all_biomes"
 xp_levels = 30
 loot = "cosmiocraft:chests/quest_bag_epic"
-loot_title = "Treasure bag"
+loot_title = "Treasure Bag"

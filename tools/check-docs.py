@@ -11,15 +11,19 @@ Reads every Markdown file that git tracks. This fails (exit 1) when:
     a path git ignores is a file of a working copy (`downloads/`, `dist/`), and the files a release is built
     with are named in ONLY_IN_A_RELEASE;
   - a command names a script of tools/ that doesn't exist, or gives it an option the script doesn't read;
-  - `npm run <name>` names a script that app/package.json doesn't have.
+  - `npm run <name>` names a script that app/package.json doesn't have;
+  - a heading or a table's header cell is not in Title Case (tools/titles.py has the rule). Code spans, file names
+    and the small words inside a name stay as written.
 
-Changelogs are history: their links are checked, and their paths and commands are not, since a past entry names
-files that were there then.
+Changelogs are history: their links and headings are checked, and their paths and commands are not, since a past
+entry names files that were there then.
 
 What the guides say is not checked, only that what they name is there. tools/make-docs.py keeps the two generated
 documents (docs/keys.md, docs/mods.md) in step with the pack's data.
 """
 import json, os, re, subprocess, sys
+
+from titles import problems as name_problems, title_case   # tools/titles.py
 
 TOOLS = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(TOOLS)
@@ -177,6 +181,40 @@ def git_ignored(paths):
     return {name.rstrip("/") for name in out.decode("utf-8").split("\0") if name}
 
 
+HEADING = re.compile(r"^#{1,6} (.+?)\s*$")
+TABLE_RULE = re.compile(r"^\s*\|(\s*:?-{3,}:?\s*\|)+\s*$")
+LINKED = re.compile(r"\[([^\]]*)\]\([^)]*\)")
+# Guides not held to Title Case yet: the dimension mod's, which is not in the pack and is written apart from it.
+TITLES_LATER = ("mods/noctilume/",)
+
+
+def title_problems(doc, text):
+    """Headings and table header cells that are not in Title Case, outside code blocks."""
+    if doc.startswith(TITLES_LATER):
+        return []
+    found, fenced = [], False
+    lines = text.split("\n")
+    for number, line in enumerate(lines, 1):
+        if line.lstrip().startswith("```"):
+            fenced = not fenced
+            continue
+        if fenced:
+            continue
+        heading = HEADING.match(line)
+        if heading:
+            names = [heading.group(1)]
+        elif line.lstrip().startswith("|") and number < len(lines) and TABLE_RULE.match(lines[number]):
+            names = [cell.strip() for cell in line.strip().strip("|").split("|")]
+        else:
+            continue
+        for name in names:
+            plain = LINKED.sub(r"\1", name)
+            if name_problems(plain):
+                found.append(f"{doc}:{number}: {name!r} is a heading and not in Title Case: {title_case(plain)!r} "
+                             f"(tools/titles.py has the rule)")
+    return found
+
+
 def read(path):
     with open(os.path.join(ROOT, path), encoding="utf-8") as f:
         return f.read()
@@ -200,6 +238,7 @@ def main():
         text = read(doc)
         links += sum(1 for found in LINK.finditer(text) if not EXTERNAL.match(found.group(1)))
         problems += link_problems(doc, text, files, dirs, anchors_of)
+        problems += title_problems(doc, text)
         if not is_changelog(doc):
             paths += len(path_spans(doc, text, files, dirs))
             commands += len(PYTHON.findall(text)) + len(NPM.findall(text))

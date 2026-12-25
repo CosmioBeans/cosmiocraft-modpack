@@ -5,7 +5,7 @@ xp = 50
 
 [[quest]]
 key = "treat"
-title = "Training treat"
+title = "Training Treat"
 needs = "wildlife:tame"
 text = [
   "Doggy Talents: a tamed wolf gets a training treat.",
@@ -16,7 +16,7 @@ give = "minecraft:bone*8"
 
 [[quest]]
 key = "train"
-title = "Hajimemashite, buddy"
+title = "Hajimemashite, Buddy"
 needs = "treat"
 text = "A training treat, given to a tamed wolf."
 advancement = "doggytalents:dtn_core/train_dog"
@@ -25,14 +25,14 @@ xp = 100
 
 [[quest]]
 key = "bed"
-title = "A bed of its own"
+title = "A Bed of Its Own"
 needs = "train"
 item = "doggytalents:dog_bed"
 give = "doggytalents:wool_collar"
 
 [[quest]]
 key = "bowl"
-title = "Dinner time"
+title = "Dinner Time"
 needs = "train"
 text = "Dogs eat from the bowl once there is food in it."
 item = "doggytalents:food_bowl"
@@ -40,7 +40,7 @@ give = "minecraft:cooked_beef*8"
 
 [[quest]]
 key = "whistle"
-title = "Here, boy"
+title = "Here, Boy"
 needs = "train"
 text = "A whistle calls the dogs and gives them orders."
 item = "doggytalents:whistle"
@@ -48,7 +48,7 @@ give = "doggytalents:radio_collar"
 
 [[quest]]
 key = "super_treat"
-title = "Good dog"
+title = "Good Dog"
 needs = "train"
 text = "Treats level dogs up. Higher levels need better treats."
 item = "doggytalents:super_treat"
@@ -56,7 +56,7 @@ give = "doggytalents:super_treat*2"
 
 [[quest]]
 key = "master_treat"
-title = "Very good dog"
+title = "Very Good Dog"
 needs = "super_treat"
 optional = true
 item = "doggytalents:master_treat"
@@ -64,7 +64,7 @@ xp_levels = 10
 
 [[quest]]
 key = "charm"
-title = "Ah, what a fright"
+title = "Ah, What a Fright"
 needs = "train"
 text = "A dog, summoned with the doggy charm that comes with the training quest."
 advancement = "doggytalents:dtn_core/summon_dog"
@@ -80,7 +80,7 @@ give = "doggytalents:frisbee"
 
 [[quest]]
 key = "pack"
-title = "Best in show"
+title = "Best in Show"
 needs = ["bed", "bowl", "whistle", "super_treat"]
 shape = "hexagon"
 text = "A trained dog with its own bed, bowl and whistle."

@@ -553,7 +553,7 @@ public final class GameContentGameTests {
     }
 
     /**
-     * Waving hello: Emotecraft's own server event, fired for a player who has another player 8 blocks away, grants
+     * Waving Hello: Emotecraft's own server event, fired for a player who has another player 8 blocks away, grants
      * {@code cosmiocraft:social/emote}; with the only other player 40 blocks away it does not. The players are made
      * here and put in the player list and the level only for the moment of the check: a mock player that joins the
      * server fails as soon as a mod sends it a network payload, and a fake player cannot earn advancements.

@@ -89,7 +89,7 @@ text = "A gun with all six of its attachment slots filled."
 advancement = "tacz:full_assault"
 xp_levels = 10
 loot = "cosmiocraft:chests/quest_bag_rare"
-loot_title = "Large supply bag"
+loot_title = "Large Supply Bag"
 
 [[quest]]
 key = "target"
@@ -147,7 +147,7 @@ xp_levels = 5
 
 [[quest]]
 key = "tactical_table"
-title = "The tactical smith table"
+title = "The Tactical Smith Table"
 needs = "gun_smith_table"
 text = [
   "LR Tactical's own table: three logs, a blast furnace, a block of iron, a barrel and two iron ingots.",
@@ -159,7 +159,7 @@ give = "minecraft:gunpowder*12"
 
 [[quest]]
 key = "grenade"
-title = "Pull the pin"
+title = "Pull the Pin"
 needs = "tactical_table"
 text = [
   "A grenade from the tactical smith table. Frag grenades take iron, gunpowder and Nether quartz; smoke, flash grenades and molotovs have their own recipes.",
@@ -171,7 +171,7 @@ give = ["minecraft:gunpowder*6", "minecraft:quartz*2"]
 
 [[quest]]
 key = "medkit"
-title = "Field medicine"
+title = "Field Medicine"
 needs = "tactical_table"
 text = "A medical item: a first aid kit, a blood pack, painkillers or a surgical kit. Each heals or clears effects in its own way, as its tooltip says."
 item = "lrtactical:consumable"
@@ -180,7 +180,7 @@ give = ["minecraft:leather*4", "minecraft:paper*4"]
 
 [[quest]]
 key = "melee"
-title = "Close quarters"
+title = "Close Quarters"
 needs = "tactical_table"
 optional = true
 text = "A dagger, a karambit or a baseball bat. Each has two attacks, on the left and right buttons."
@@ -190,11 +190,11 @@ give = ["minecraft:iron_ingot*4", "minecraft:leather*2"]
 
 [[quest]]
 key = "flash_shield"
-title = "Flash shield"
+title = "Flash Shield"
 needs = "tactical_table"
 optional = true
 text = "A shield with a bright lamp: two blocks of iron, a redstone lamp, an amethyst shard and two blaze rods."
 item = "lrtactical:flash_shield"
 icon = "minecraft:shield"
 loot = "cosmiocraft:chests/quest_bag_common"
-loot_title = "Small supply bag"
+loot_title = "Small Supply Bag"

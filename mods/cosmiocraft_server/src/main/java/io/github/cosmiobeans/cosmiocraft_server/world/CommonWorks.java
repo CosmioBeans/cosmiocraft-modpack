@@ -22,7 +22,7 @@ import net.minecraft.world.scores.criteria.ObjectiveCriteria;
 import org.slf4j.Logger;
 
 /**
- * Common works: the scoreboard objective {@code cc_works}, whose fake holders {@code #<goal>} are shared goals that
+ * Common Works: the scoreboard objective {@code cc_works}, whose fake holders {@code #<goal>} are shared goals that
  * quest rewards add to. When a goal's score passes one of its thresholds, the mod announces it once, records the
  * date in works.json and writes an event. Server thread only.
  */

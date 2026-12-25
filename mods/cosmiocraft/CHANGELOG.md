@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.14
+
+- Names are in Title Case, as the game writes its own: the pack's advancements ("Night Shift on Mercury"), the
+  Bountiful decrees of the pack, and the key **Link Item in Chat**. English only.
+
 ## 0.2.13
 
 - Item links in chat. Shift+T with the mouse over an item links it: in an inventory, a chest, a backpack, the recipe

@@ -1,11 +1,11 @@
-title = "Bounty boards"
+title = "Bounty Boards"
 subtitle = "Bountiful: jobs posted on village boards, with rewards"
 icon = "bountiful:bountyboard"
 xp = 75
 
 [[quest]]
 key = "board"
-title = "The bounty board"
+title = "The Bounty Board"
 needs = "welcome:welcome"
 text = [
   "Bountiful puts bounty boards in villages, and one can be crafted (it takes a diamond).",
@@ -13,11 +13,11 @@ text = [
 ]
 advancement = "bountiful:bountiful/bounty_taken"
 loot = "cosmiocraft:chests/quest_bag_common"
-loot_title = "Small supply bag"
+loot_title = "Small Supply Bag"
 
 [[quest]]
 key = "first"
-title = "Honest pay for honest work"
+title = "Honest Pay for Honest Work"
 needs = "board"
 text = "A right-click on a bounty board with the finished bounty claims its reward."
 advancement = "bountiful:bountiful/bounty_complete"
@@ -34,19 +34,19 @@ xp_levels = 5
 
 [[quest]]
 key = "fifty"
-title = "Local legend"
+title = "Local Legend"
 needs = "ten"
 shape = "hexagon"
 text = "Fifty bounties, finished."
 stat = "bountiful:bounties_done"
 value = 50
 loot = "minecraft:chests/village/village_weaponsmith"
-loot_title = "The village's thanks"
+loot_title = "The Village's Thanks"
 xp_levels = 15
 
 [[quest]]
 key = "decree"
-title = "Town crier"
+title = "Town Crier"
 needs = "first"
 text = [
   "Decrees decide what kind of bounties a board posts: farming, fishing, cooking, carpentry and more.",
@@ -57,7 +57,7 @@ give = ["minecraft:gold_ingot*2", "minecraft:purple_dye*2"]
 
 [[quest]]
 key = "printing_press"
-title = "Printing press"
+title = "Printing Press"
 needs = "decree"
 optional = true
 text = "Two decrees, combined at an anvil."
@@ -66,7 +66,7 @@ give = ["minecraft:gold_ingot*4", "minecraft:purple_dye*4"]
 
 [[quest]]
 key = "all_decrees"
-title = "95 theses"
+title = "95 Theses"
 needs = "printing_press"
 optional = true
 text = "Every kind of decree on one bounty board at once."
@@ -75,7 +75,7 @@ xp_levels = 10
 
 [[quest]]
 key = "rush"
-title = "Rush order"
+title = "Rush Order"
 needs = "first"
 optional = true
 text = "A bounty, finished in under a minute."
@@ -84,7 +84,7 @@ give = "minecraft:emerald*3"
 
 [[quest]]
 key = "procrastinator"
-title = "Master procrastinator"
+title = "Master Procrastinator"
 needs = "first"
 optional = true
 text = "A bounty, finished with less than ten seconds left."
@@ -93,7 +93,7 @@ give = "minecraft:clock"
 
 [[quest]]
 key = "fetch"
-title = "Just a 'fetch' quest"
+title = "Just a 'Fetch' Quest"
 needs = ["first", "dogs:train"]
 optional = true
 text = "A mob for a bounty, killed by a pet."

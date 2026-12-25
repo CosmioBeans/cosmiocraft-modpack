@@ -1,10 +1,10 @@
-# CosmioCraft mods
+# CosmioCraft Mods
 
 The CosmioCraft modpack's own two mods, for NeoForge 21.1.267 on Minecraft 1.21.1. This folder (`mods/` in the
 pack's repository) is a Gradle project of its own, and the paths below are relative to it. The mods are released as
 pre-releases in the pack's repository ([Releasing](#releasing)) and pinned in the pack like any other mod.
 
-| Mod | Mod id | Runs on | Purpose |
+| Mod | Mod Id | Runs On | Purpose |
 |---|---|---|---|
 | CosmioCraft server tools | `cosmiocraft_server` | The server only | Facts only the game holds, for the server's dashboard and the CosmioCraft app |
 | CosmioCraft | `cosmiocraft` | The server and every player's game | What players' games must have: translations, the pack channel and in-game help |
@@ -12,7 +12,7 @@ pre-releases in the pack's repository ([Releasing](#releasing)) and pinned in th
 The pack pins each mod's released version (`pack/mods.json`); the version in the mod's `gradle.properties` is the
 next one, listed in its `CHANGELOG.md` until it is released.
 
-## What the mods are for
+## What the Mods Are For
 
 **CosmioCraft server tools** gives the dashboard and the app what only the game knows: one JSON line per event
 (server runs, refused connections with their address, planet arrivals, quest completions) and a `state.json`
@@ -30,12 +30,12 @@ the server, since a refused player's game has none of its files.
   that explains a refused join;
 - the pack's main menu, pause menu and loading screen, drawn by the mod in place of the game's: the Moon base behind a
   band with the pack's name and the buttons, the turning Moon behind the other menus, dark buttons and sliders
-  everywhere ([The menus](#the-menus));
+  everywhere ([The Menus](#the-menus));
 - the dark look of the windows of the game and its mods: the night sky under a rim of grass, painted onto their
-  pictures as the game reads them ([The dark look](#the-dark-look));
+  pictures as the game reads them ([The Dark Look](#the-dark-look));
 - item links in chat: Shift+T links the item under the mouse in any window, an opening bracket in the chat line
   lists items to link by name, and a link shows the item's picture and description to everyone
-  ([Item links in chat](#item-links-in-chat));
+  ([Item Links in Chat](#item-links-in-chat));
 - the pack's icon in place of the game's grass block: on the game's window (the taskbar and the window's corner on
   Windows and Linux, the dock on a Mac), and in the server list for a server without a `server-icon.png` of its own.
   The pictures are in `assets/cosmiocraft/icons`, drawn by `tools/draw-brand.py`;
@@ -47,7 +47,7 @@ the server, since a refused player's game has none of its files.
   under an earlier pack are removed as the mod loads (`VeinminerDownloads`);
 - the skies of other worlds: ATMOSPHERICS leaves them to the mods they belong to, Northstar's worlds have a sun and no
   weather where there is no air, and the pack's shader packs get the options and code changes each planet needs from
-  `assets/cosmiocraft/planet_shaders.json` ([Shader packs on planets](#shader-packs-on-planets));
+  `assets/cosmiocraft/planet_shaders.json` ([Shader Packs on Planets](#shader-packs-on-planets));
 - AmbientSounds' sounds by dimension (`assets/ambientsounds/basic/dimensions`): silent on the Moon, Mercury and the
   orbits, which have no air, and in the Undergarden and the Bumblezone, which have ambient sounds of their own; the
   deep dark's drone and dripping water in the Otherside. Its own files give the Nether and the End their low drones
@@ -135,7 +135,7 @@ scripts/                the local test server, gradlew.ps1, and fill-pack-client
 The repository's `Checks` workflow builds and tests both mods (the `mods` job). Java packages are
 `io.github.cosmiobeans.<mod id>`; the two jars never share a package.
 
-## Shader packs on planets
+## Shader Packs on Planets
 
 A shader pack knows the Overworld, the Nether and the End, and draws every other world as the Overworld.
 `planet_shaders.json` says which worlds have air (`air`) and which have none (`space`), and what each shader pack needs
@@ -153,9 +153,9 @@ than the land.
 A change whose pattern isn't in the pack does nothing, and where the changed programs don't compile, the pack's own are
 used. A shader pack added to the pack or updated is checked on the Moon, on Mars and in Noctilume, by day and by night
 (`fill-pack-client.py --extras iris` and the steps `shaders` and `screenshot` under
-[With the pack's mods](#with-the-packs-mods)).
+[With the Pack's Mods](#with-the-packs-mods)).
 
-## The menus
+## The Menus
 
 The main menu and the pause menu are the game's own screens with the mod's parts (`client/menu`), so mods that look for
 those screens still find them. The main menu shows the Moon base behind a band with the pack's name and Singleplayer,
@@ -177,7 +177,7 @@ until then. The early window before it is NeoForge's.
 The pictures are in `assets/cosmiocraft/textures/menu`. The game's buttons, sliders and title panorama (the turning
 Moon behind every other menu) are replaced in `assets/minecraft/textures/gui`, below the player's resource packs.
 
-## The dark look
+## The Dark Look
 
 Every window of the game and its mods is a face of the pack's block: the night sky with a few stars, under a rim of
 grass along its top edge (`client/look`). The look has four parts, all in a player's game only.
@@ -232,7 +232,7 @@ A player's `config/cosmiocraft-look.json` is read once, as the game starts, and 
 the last word: `"somemod:textures/screens/*"` adds a mod's windows kept in another folder, `"!somemod:*"` leaves a
 mod alone. With Mindful Darkness in the game the look stays off, since two dark looks would paint over each other.
 
-## Item links in chat
+## Item Links in Chat
 
 A link is an item's name in brackets in a chat message, with the item's small picture in front. The mouse over it
 shows the item as an inventory does, a click opens its recipes in Just Enough Items, the other mouse button what it
@@ -286,7 +286,7 @@ On Windows, `scripts/gradlew.ps1` runs the wrapper with the JDK in `cosmiocraft-
 repository (or in the folder named by `COSMIOCRAFT_MODS_TOOLS`), and sets `JAVA_HOME` only while Gradle runs.
 Elsewhere, point `JAVA_HOME` at a JDK 21 and use `./gradlew`.
 
-## Build and test
+## Build and Test
 
 ```powershell
 .\scripts\gradlew.ps1 build               # both jars, JUnit tests and checks
@@ -326,7 +326,7 @@ written in English and Spanish first; a key another language lacks shows in Engl
 own language files with `Translations.get(language, key)`, because texts it sends to players must arrive as plain
 text. The description in NeoForge's mod list comes from the key `fml.menu.mods.info.description.<mod id>`.
 
-## Optional mods
+## Optional Mods
 
 Both mods work without the other mods they use: code for those runs only when `ModList.get().isLoaded(...)` finds
 them, and mixins into their classes are `@Pseudo`, so they apply only when the class exists.
@@ -345,7 +345,7 @@ that uses them lives in an `integration` package. Each repository may serve only
 | Simple Voice Chat API 2.6.20, inside Simple Voice Chat 2.6.22 (both-sides mod only) | `de.maxhenkel.voicechat:voicechat-api` | maven.maxhenkel.de |
 | Just Enough Items 19.64.0.455 (both-sides mod only; named by its file's id, and not in `neoforge.mods.toml`: it finds the mod's plugin itself) | `maven.modrinth:jei` | api.modrinth.com/maven |
 
-## The local test server
+## The Local Test Server
 
 The test server, in `cosmiocraft-mods-tools\testserver` next to the repository, is a NeoForge 21.1.267 dedicated
 server on 127.0.0.1:25590 only, with RCON on 127.0.0.1:25591 and a random RCON password in its `server.properties`.
@@ -374,7 +374,7 @@ Each run of `testserver.ps1`:
 It exits with 1 when the server did not start, crashed, or a command was unknown.
 `Get-Help .\scripts\testserver.ps1 -Full` lists every option.
 
-## The development client
+## The Development Client
 
 ```powershell
 .\scripts\gradlew.ps1 :cosmiocraft:runClient       # the game with the both-sides mod, as player Dev
@@ -408,7 +408,7 @@ keyboard. DevSteps in the gametest source set defines the steps, among them:
 - `held` logs the key bindings that count as held down, which shows which of two bindings on one key a press reaches,
   and `binding key.use down` holds a binding whatever key or button it is on (`up` lets go).
 
-### With the pack's mods
+### With the Pack's Mods
 
 ```powershell
 python scripts\fill-pack-client.py --extras ok-zoomer --steps steps.txt

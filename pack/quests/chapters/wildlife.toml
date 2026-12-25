@@ -5,7 +5,7 @@ xp = 40
 
 [[quest]]
 key = "tame"
-title = "Best friends forever"
+title = "Best Friends Forever"
 needs = "welcome:welcome"
 text = "Any animal, tamed: a wolf with bones, a cat with fish, a horse by riding it."
 advancement = "minecraft:husbandry/tame_an_animal"
@@ -13,7 +13,7 @@ give = ["minecraft:wheat*16", "minecraft:carrot*8"]
 
 [[quest]]
 key = "net"
-title = "Capture net"
+title = "Capture Net"
 needs = "welcome:welcome"
 text = "Naturalist's capture net catches butterflies, fireflies and other small critters."
 item = "naturalist:capture_net"
@@ -21,7 +21,7 @@ give = "minecraft:baked_potato*8"
 
 [[quest]]
 key = "butterfly"
-title = "Butterfly collector"
+title = "Butterfly Collector"
 needs = "net"
 item = "naturalist:butterfly"
 give = "minecraft:bone_meal*16"
@@ -36,7 +36,7 @@ give = "minecraft:glow_ink_sac*4"
 
 [[quest]]
 key = "snail"
-title = "Slow and steady"
+title = "Slow and Steady"
 needs = "welcome:welcome"
 text = "Snails come out in the rain. Their shells are left behind when they're done with them."
 item = "naturalist:snail_shell"
@@ -52,7 +52,7 @@ give = "naturalist:cooked_venison*8"
 
 [[quest]]
 key = "bear_honey"
-title = "Sweet tooth"
+title = "Sweet Tooth"
 needs = "tame"
 text = "A honeycomb, thrown to a grown bear. Brown bears aren't always this friendly."
 advancement = "naturalist:husbandry/feed_bear_honeycomb"
@@ -60,7 +60,7 @@ give = "minecraft:sweet_berries*8"
 
 [[quest]]
 key = "hippo"
-title = "Hungry hippo"
+title = "Hungry Hippo"
 needs = "tame"
 text = "A hippo, fed a melon."
 advancement = "naturalist:husbandry/feed_hippo_melon"
@@ -68,7 +68,7 @@ give = "minecraft:seagrass*8"
 
 [[quest]]
 key = "giraffe"
-title = "Look-out"
+title = "Look-Out"
 needs = "tame"
 optional = true
 text = "A giraffe ride, with a map in hand."
@@ -77,7 +77,7 @@ give = "minecraft:golden_carrot*4"
 
 [[quest]]
 key = "tortoise"
-title = "Tortoise egg"
+title = "Tortoise Egg"
 text = "Tortoises lay their eggs on grass, dirt, sand or mud. An egg drops only when a tool with Silk Touch breaks it."
 needs = "tame"
 optional = true
@@ -86,7 +86,7 @@ give = "minecraft:cactus*4"
 
 [[quest]]
 key = "duck"
-title = "Duck egg"
+title = "Duck Egg"
 needs = "tame"
 optional = true
 item = "naturalist:duck_egg"
@@ -102,7 +102,7 @@ give = "minecraft:wheat*16"
 
 [[quest]]
 key = "buttercup"
-title = "Yellow dye"
+title = "Yellow Dye"
 needs = "moobloom"
 optional = true
 text = "A buttercup, sheared from a moobloom. It makes yellow dye."
@@ -111,7 +111,7 @@ give = "minecraft:honey_bottle*2"
 
 [[quest]]
 key = "beehive"
-title = "Hive of variety"
+title = "Hive of Variety"
 needs = "welcome:welcome"
 text = [
   "Friends & Foes adds beehives in every wood. This quest wants all eleven.",
@@ -122,7 +122,7 @@ give = "minecraft:campfire"
 
 [[quest]]
 key = "copper_golem"
-title = "Copper golem"
+title = "Copper Golem"
 needs = "welcome:welcome"
 text = "A carved pumpkin on a copper block, with a lightning rod on top. It goes around pressing copper buttons."
 advancement = "friendsandfoes:adventure/summon_copper_golem"
@@ -138,16 +138,16 @@ give = "minecraft:torch*16"
 
 [[quest]]
 key = "rascal"
-title = "Hide and seek"
+title = "Hide and Seek"
 needs = "welcome:welcome"
 text = "A rascal hides in mineshafts and wants to play. It has to be found three times."
 advancement = "friendsandfoes:adventure/complete_hide_and_seek_game"
 loot = "cosmiocraft:chests/quest_bag_common"
-loot_title = "Small supply bag"
+loot_title = "Small Supply Bag"
 
 [[quest]]
 key = "crab_claw"
-title = "Long reach"
+title = "Long Reach"
 needs = "welcome:welcome"
 text = "Crabs on the beach drop claws that extend reach."
 item = "friendsandfoes:crab_claw"
@@ -172,7 +172,7 @@ give = "minecraft:dried_kelp*8"
 
 [[quest]]
 key = "tadpole"
-title = "Bukkit bukkit"
+title = "Bukkit Bukkit"
 needs = "welcome:welcome"
 text = "A tadpole, caught in a water bucket."
 advancement = "minecraft:husbandry/tadpole_in_a_bucket"
@@ -180,7 +180,7 @@ give = ["minecraft:water_bucket", "minecraft:slime_ball*4"]
 
 [[quest]]
 key = "axolotl"
-title = "The cutest predator"
+title = "The Cutest Predator"
 needs = "tadpole"
 text = "An axolotl from a lush cave, caught in a water bucket."
 advancement = "minecraft:husbandry/axolotl_in_a_bucket"
@@ -188,7 +188,7 @@ give = "minecraft:tropical_fish_bucket"
 
 [[quest]]
 key = "froglights"
-title = "With our powers combined"
+title = "With Our Powers Combined"
 needs = "tadpole"
 optional = true
 text = "All three froglights: frogs eat small magma cubes."
@@ -197,7 +197,7 @@ give = "minecraft:name_tag"
 
 [[quest]]
 key = "sniffer"
-title = "Smells interesting"
+title = "Smells Interesting"
 needs = "welcome:welcome"
 text = "Sniffer eggs come from warm ocean ruins."
 advancement = "minecraft:husbandry/obtain_sniffer_egg"
@@ -205,7 +205,7 @@ give = "minecraft:torchflower_seeds*4"
 
 [[quest]]
 key = "allay"
-title = "There's a friend in me"
+title = "There's a Friend in Me"
 needs = "welcome:welcome"
 text = "An allay, freed from a pillager outpost or woodland mansion. Given an item, it looks for more of them and brings them back; the quest counts the delivery."
 advancement = "minecraft:husbandry/allay_deliver_item_to_player"
@@ -213,7 +213,7 @@ give = "minecraft:amethyst_shard*4"
 
 [[quest]]
 key = "breed_all"
-title = "Two by two"
+title = "Two by Two"
 needs = ["tame", "bear_honey", "hippo"]
 optional = true
 shape = "hexagon"
@@ -224,11 +224,11 @@ text = [
 advancement = "minecraft:husbandry/bred_all_animals"
 xp_levels = 15
 loot = "cosmiocraft:chests/quest_bag_rare"
-loot_title = "Large supply bag"
+loot_title = "Large Supply Bag"
 
 [[quest]]
 key = "pearl"
-title = "Pearl diver"
+title = "Pearl Diver"
 needs = "welcome:welcome"
 text = "Clams come from fishing, from drowned and from shipwreck chests. Otters crack clams open, and some hold a pearl."
 item = "crittersandcompanions:pearl"
@@ -236,7 +236,7 @@ give = "crittersandcompanions:clam*4"
 
 [[quest]]
 key = "pearl_necklace"
-title = "Pearl necklace"
+title = "Pearl Necklace"
 needs = "pearl"
 text = "Four pearls make a necklace: faster swimming, and drowned and guardians notice its wearer later. One more pearl raises its level, up to three."
 item = "crittersandcompanions:pearl_necklace_1"
@@ -252,7 +252,7 @@ give = "minecraft:raw_iron*2"
 
 [[quest]]
 key = "grappling_hook"
-title = "Grappling hook"
+title = "Grappling Hook"
 needs = "silk"
 text = "Silk and an iron ingot make a grappling hook."
 item = "crittersandcompanions:grappling_hook"
@@ -269,7 +269,7 @@ give = "minecraft:lily_pad*8"
 
 [[quest]]
 key = "sea_bunny"
-title = "Sea bunny"
+title = "Sea Bunny"
 needs = "welcome:welcome"
 optional = true
 text = "A sea bunny, caught in a water bucket. Its slime can be bottled."
@@ -278,7 +278,7 @@ give = "minecraft:glass_bottle*4"
 
 [[quest]]
 key = "chemical_x"
-title = "Gunpowder, spice"
+title = "Gunpowder, Spice"
 needs = "welcome:welcome"
 optional = true
 text = [
@@ -290,7 +290,7 @@ give = "minecraft:fermented_spider_eye*2"
 
 [[quest]]
 key = "creeper_minion"
-title = "Creeper minion"
+title = "Creeper Minion"
 needs = "welcome:welcome"
 optional = true
 text = "A creeper minion, hatched from its egg, follows the player who hatched it. Breaking the egg instead leaves gunpowder or a creeper shard."
@@ -299,7 +299,7 @@ give = "minecraft:gunpowder*4"
 
 [[quest]]
 key = "ancient_pearl"
-title = "A friend from the islands"
+title = "A Friend from the Islands"
 needs = "the_end:gateway"
 optional = true
 text = "The endermen of the End's outer islands drop the ancient pearl. Thrown, it calls a friendly enderman that fights for its owner; using the pearl on that enderman while crouching takes it back."
@@ -308,7 +308,7 @@ give = "minecraft:chorus_fruit*8"
 
 [[quest]]
 key = "spider_pig"
-title = "Spider pig"
+title = "Spider Pig"
 needs = "chemical_x"
 optional = true
 text = [
@@ -329,7 +329,7 @@ give = "minecraft:blue_ice*4"
 
 [[quest]]
 key = "tiny_cactus"
-title = "A close shave"
+title = "A Close Shave"
 needs = "welcome:welcome"
 optional = true
 text = "Shears used on a desert or badlands creeper cut off its tiny cactus, a small plant that also fits a flower pot."
@@ -338,7 +338,7 @@ give = "minecraft:flower_pot*2"
 
 [[quest]]
 key = "creeper_kinds"
-title = "Creepers of every land"
+title = "Creepers of Every Land"
 needs = "welcome:welcome"
 optional = true
 text = [
@@ -352,7 +352,7 @@ give = "minecraft:tnt*4"
 
 [[quest]]
 key = "icy_pearl"
-title = "Cold snap"
+title = "Cold Snap"
 needs = "welcome:welcome"
 optional = true
 text = [
@@ -364,7 +364,7 @@ give = "minecraft:ender_pearl*2"
 
 [[quest]]
 key = "bubble_pearl"
-title = "Straight shot"
+title = "Straight Shot"
 needs = "welcome:welcome"
 optional = true
 text = "The coral endermen of warm oceans drop the bubble pearl, an ender pearl that flies straight and does not fall."
@@ -373,7 +373,7 @@ give = "minecraft:ender_pearl*2"
 
 [[quest]]
 key = "summoner_pearl"
-title = "Summoner pearl"
+title = "Summoner Pearl"
 needs = "welcome:welcome"
 optional = true
 text = "The endermen of swamps and windswept hills drop the summoner pearl. Thrown, it teleports the mobs near where it lands."

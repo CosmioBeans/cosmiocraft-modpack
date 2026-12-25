@@ -54,7 +54,7 @@ give = "supplementaries:key"
 
 [[quest]]
 key = "way_sign"
-title = "This way"
+title = "This Way"
 needs = "welcome:welcome"
 text = "Way signs point the way, and both arms take writing."
 item = "supplementaries:way_sign_oak"
@@ -62,7 +62,7 @@ give = ["minecraft:paper*4", "minecraft:emerald*4"]
 
 [[quest]]
 key = "notice_board"
-title = "Notice board"
+title = "Notice Board"
 needs = "way_sign"
 text = "A book or map pinned to it is there for everyone to read."
 item = "supplementaries:notice_board"
@@ -70,7 +70,7 @@ give = "minecraft:writable_book"
 
 [[quest]]
 key = "globe"
-title = "Around the world"
+title = "Around the World"
 needs = "way_sign"
 text = "A globe, spun with click after click until it can't go any faster. Shipwreck treasure can hold one."
 advancement = "supplementaries:adventure/globe"
@@ -78,7 +78,7 @@ give = "minecraft:compass"
 
 [[quest]]
 key = "flag"
-title = "Raising the flag"
+title = "Raising the Flag"
 needs = "flax"
 text = "Flags wave in the wind, and take banner patterns."
 item = "supplementaries:flag_red"
@@ -94,7 +94,7 @@ give = ["minecraft:gunpowder*4", "minecraft:wheat_seeds*8"]
 
 [[quest]]
 key = "angry_birds"
-title = "Angry birds"
+title = "Angry Birds"
 needs = "slingshot"
 optional = true
 text = "A slingshot, fired with a parrot on the shoulder."
@@ -146,7 +146,7 @@ give = "minecraft:redstone*4"
 
 [[quest]]
 key = "turn_table"
-title = "Turn table"
+title = "Turn Table"
 needs = "wrench"
 text = "A ride on a turn table that faces up and has a redstone signal."
 advancement = "supplementaries:husbandry/turn_table"
@@ -154,7 +154,7 @@ give = "supplementaries:sconce*4"
 
 [[quest]]
 key = "soap"
-title = "Squeaky clean"
+title = "Squeaky Clean"
 needs = "welcome:welcome"
 text = "Soap washes the dye off items, and off sheep. This quest wants a piece eaten."
 advancement = "supplementaries:husbandry/soap"
@@ -179,7 +179,7 @@ give = "minecraft:glowstone_dust*8"
 
 [[quest]]
 key = "pedestal"
-title = "On display"
+title = "On Display"
 needs = "welcome:welcome"
 text = "Pedestals and item shelves show off the best finds."
 items = ["supplementaries:pedestal", "supplementaries:item_shelf*4"]

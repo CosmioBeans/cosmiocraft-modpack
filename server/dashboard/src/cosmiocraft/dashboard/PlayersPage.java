@@ -111,7 +111,7 @@ final class PlayersPage extends DashboardPart {
     }
 
     /**
-     * Common works, the goals every player adds to: [{goal, score (from state.json, null when not known), thresholds,
+     * Common Works, the goals every player adds to: [{goal, score (from state.json, null when not known), thresholds,
      * reached: {threshold: time}}], by goal. Null when the mod has neither a score nor a threshold passed.
      */
     static List<Map<String, Object>> works(ServerFiles files) {
