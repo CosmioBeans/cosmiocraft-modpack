@@ -2,9 +2,9 @@
 
 # Mods
 
-CosmioCraft is Minecraft **1.21.1** with **NeoForge 21.1.267**: 188 mods (120 on both the server and players' games, 34 for players only, 34 for the server only), and 4 optional extras for players, with 3 more mods that come with them. It also ships 6 shader packs.
+CosmioCraft is Minecraft **1.21.1** with **NeoForge 21.1.267**: 189 mods (120 on both the server and players' games, 35 for players only, 34 for the server only), and 4 optional extras for players, with 3 more mods that come with them. It also ships 6 shader packs.
 
-A player downloads 154 mods, about 881 MB. Every file is pinned by its exact version and SHA-512 in `pack/mods.json`, and is downloaded straight from where its author publishes it (cdn.modrinth.com, github.com, maven.ftb.dev, maven.tamaized.com); nothing is re-hosted.
+A player downloads 155 mods, about 926 MB. Every file is pinned by its exact version and SHA-512 in `pack/mods.json`, and is downloaded straight from where its author publishes it (cdn.modrinth.com, github.com, maven.ftb.dev, maven.tamaized.com); nothing is re-hosted.
 
 ## On the Server and in Every Player's Game (120)
 
@@ -34,7 +34,7 @@ Content mods and the libraries they need: the server refuses a player whose game
 | [Cooking for Blockheads](https://modrinth.com/mod/cooking-for-blockheads) | 21.1.26+neoforge-1.21.1 | 1.3 MB | All Rights Reserved | [wiki](https://mods.twelveiterations.com/minecraft/cooking-for-blockheads) |
 | [CorgiLib](https://modrinth.com/mod/corgilib) | 1.21.1-5.0.0.10-NeoForge | 310 KB | LGPL-3.0-only | - |
 | [CoroUtil](https://modrinth.com/mod/coroutil) | 1.21.0-1.3.8 | 64 KB | All Rights Reserved | - |
-| [CosmioCraft](https://github.com/CosmioBeans/cosmiocraft-modpack) | 0.2.14 | 9.7 MB | MIT | - |
+| [CosmioCraft](https://github.com/CosmioBeans/cosmiocraft-modpack) | 0.2.15 | 9.8 MB | MIT | - |
 | [Create](https://modrinth.com/mod/create) | 6.0.10+mc1.21.1 | 19.1 MB | Create Mod License | [wiki](https://wiki.createmod.net) |
 | [Create: Central Kitchen](https://modrinth.com/mod/create-central-kitchen) | 2.6.2b | 512 KB | LGPL-3.0-or-later | - |
 | [Create: Connected](https://modrinth.com/mod/create-connected) | 1.3.4-mc1.21.1 | 6.8 MB | AGPL-3.0-or-later | [wiki](https://github.com/hlysine/create_connected/wiki) |
@@ -133,7 +133,7 @@ Content mods and the libraries they need: the server refuses a player whose game
 | [YetAnotherConfigLib (YACL)](https://modrinth.com/mod/yacl) | 3.8.2+1.21.1-neoforge | 1.1 MB | LGPL-3.0-or-later | [wiki](https://docs.isxander.dev/yet-another-config-lib) |
 | [Zeta](https://modrinth.com/mod/zeta) | 1.1-41 | 764 KB | CC-BY-NC-SA-3.0 | - |
 
-## In Players' Games Only (34)
+## In Players' Games Only (35)
 
 Performance, looks, sound, maps and menus.
 
@@ -148,6 +148,7 @@ Performance, looks, sound, maps and menus.
 | [Better Clouds](https://modrinth.com/mod/better-clouds) | 1.13.11+1.21.1-neoforge-release | 817 KB | MPL-2.0 | [wiki](https://github.com/Qendolin/better-clouds/wiki) |
 | [Bookshelf](https://modrinth.com/mod/bookshelf-lib) | 21.1.81 | 329 KB | LGPL-2.1-only | - |
 | [Chat Animation \[Smooth Chat\]](https://modrinth.com/mod/chatanimation) | 1.3.6+neoforge-1.21 | 1.1 MB | MIT | - |
+| [CosmioCraft Music](https://github.com/CosmioBeans/cosmiocraft-modpack/blob/main/docs/music.md) | 1.0.0 | 45.1 MB | CC-BY-4.0 | - |
 | [CreativeCore](https://modrinth.com/mod/creativecore) | 2.13.59 | 1.2 MB | LGPL-3.0-only | - |
 | [Dynamic FPS](https://modrinth.com/mod/dynamic-fps) | 3.11.4 | 220 KB | MIT | - |
 | [Enchantment Descriptions](https://modrinth.com/mod/enchantment-descriptions) | 21.1.11 | 83 KB | LGPL-2.1-only | - |
@@ -183,7 +184,7 @@ World generation, server tools and libraries players don't need.
 | [Alternate Current](https://modrinth.com/mod/alternate-current) | neoforge-mc1.21-1.9.0 | 50 KB | MIT | - |
 | [Chunky](https://modrinth.com/mod/chunky) | 1.4.23 | 341 KB | GPL-3.0-only | [wiki](https://github.com/pop4959/Chunky/wiki) |
 | [Clumps](https://modrinth.com/mod/clumps) | 19.0.0.1 | 18 KB | MIT | - |
-| [CosmioCraft server tools](https://github.com/CosmioBeans/cosmiocraft-modpack) | 0.3.6 | 247 KB | MIT | - |
+| [CosmioCraft server tools](https://github.com/CosmioBeans/cosmiocraft-modpack) | 0.3.7 | 247 KB | MIT | - |
 | [Cristel Lib](https://modrinth.com/mod/cristel-lib) | neoforge-1.21.1-3.1.7 | 584 KB | CC-BY-NC-ND-4.0 | - |
 | [Dungeons and Taverns](https://modrinth.com/mod/dungeons-and-taverns) | v4.4.4+mod | 24.9 MB | All Rights Reserved | - |
 | [EasyAuth](https://modrinth.com/mod/easyauth) | 3.5.2 (mc1.21 build) | 22.8 MB | MIT | [wiki](https://github.com/NikitaCartes/EasyAuth/wiki) |
