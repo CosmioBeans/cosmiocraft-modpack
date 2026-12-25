@@ -1398,6 +1398,7 @@ The first public release.
 - An updater that backs up what it replaces, warns players, restarts the server, and undoes an update that doesn't
   start; `--rollback` undoes the last update.
 
+[1.10.0]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.10.0
 [1.9.0]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.9.0
 [1.8.1]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.8.1
 [1.8.0]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.8.0
