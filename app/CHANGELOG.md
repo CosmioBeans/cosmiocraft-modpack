@@ -3,8 +3,17 @@
 Versions of the CosmioCraft app (tags `app-vX.Y.Z`). The pack's own versions are in
 [the main changelog](../CHANGELOG.md). A version's section gets its date when it is released.
 
-## Unreleased
+## [0.7.14] - 2026-12-25
 
+- **Pack Guide** has a **Wiki** button in the row of a mod with a wiki or documentation of its own, beside **Mod
+  page**. It opens in the browser. The address comes with the pack's release, so a release from before them shows
+  none.
+- English names are in Title Case, as the game writes its own: the pages (**Pack Guide**, **Extras & Graphics**),
+  their views and headings (**Check and Repair**, **Recent Sessions**) and the tables' columns. Buttons, single
+  labels and sentences are unchanged, and so are the other languages.
+- A clean reinstall keeps what a player set in EMI, the pack's recipe viewer from pack 1.9.0: the favorites, chosen
+  recipes and hidden items (`emi.json`) and its settings and keys (`config/emi.css`). An uninstall offers to keep
+  them with the player's other things.
 - The app is built for the Mac again: a release has the `.dmg` and `.zip` for Apple Silicon and Intel beside the
   Windows and Linux files. Releases 0.7.11 to 0.7.13 have none.
 

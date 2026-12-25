@@ -5,12 +5,76 @@ it applies to a modpack: a new major version for a change that needs a new world
 new Minecraft version), a minor version for added or removed mods and quests, and a patch version for fixes and
 updated mod versions.
 
+## [1.9.0] - 2026-12-25
+
+EMI is the pack's recipe viewer in place of Just Enough Items, which ends the freeze at joining a world, and it says
+where items come from. Names are in Title Case, each mod links its own wiki, one sleeper skips the night on a new
+server, and dogs take no hits from players.
+
+### For Players
+
+- EMI is the pack's recipe viewer, in place of Just Enough Items. It reads the pack's 70,000 recipes beside the game
+  instead of holding the game for them, so joining a world no longer freezes for ten seconds and more. The keys are
+  the ones players know: R on an item for its recipes, U for its uses, A to keep it as a favorite; the search is at
+  the bottom of the screen and the favorites are on the left. The recipes of mods that only speak to Just Enough
+  Items (Create, The Aether, FTB Quests and others) show in EMI through TooManyRecipeViewers. Just Enough Items'
+  bookmarks do not come along. The quest book and the keys' texts name EMI.
+- EMI says where an item comes from other than a recipe, with the CosmioCraft mod 0.2.14: an **Info** page on the
+  item names the mobs that drop it ("Dropped by: Stoneling" on the heart of diamond), and whether it is caught by
+  fishing or brushed out of suspicious blocks. An item that no recipe makes also names the blocks that drop it and
+  the mods whose structures hold it in their chests. The pages are read from the loot tables of the pack's mods:
+  1,061 items have one. Twilight Forest's **Uncrafting** tab, which opened first on most items, comes after the
+  other tabs.
+- At the first join after a pack update, one chat line names the installed version, with **[What changed]**, which
+  opens that release's page. A new install shows nothing.
+- A player's hit no longer hurts a Doggy Talents dog (`all_player_cannot_attack_dog` in
+  `config/doggytalents-server.toml`): a sword swing in a fight beside one's own dog, or a friend's, costs it no
+  health. Mobs hurt dogs as before.
+- Each mod's own wiki or documentation is linked beside its page, in the app's **Pack Guide** and in the
+  [mod list](docs/mods.md): 83 of the pack's mods have one.
+- Names are in Title Case, as the game writes its own: every quest, chapter and chapter group of the quest book
+  ("Somewhere to Put It", "Storage and Travel"), the pack's own advancements, and the groups of the key layout. Only
+  the English names change; quest progress is kept, since it goes by each quest's key.
+
+### For Servers
+
+- EMI is on the server in place of Just Enough Items and MezzConfig; the update takes the two old files out. With
+  EMI there, its + button moves a recipe's ingredients in one step.
+- A new server's first world lets one player in bed skip the night, with CosmioCraft server tools 0.3.6:
+  `newWorld.gameRules` has `playersSleepingPercentage=1` by default. A world that exists keeps its rule: there it is
+  **playersSleepingPercentage** among the dashboard's **Game Rules**, or `/gamerule playersSleepingPercentage 1`.
+- Players' hits do not hurt Doggy Talents dogs on the server either: the update sets `all_player_cannot_attack_dog`
+  in `config/doggytalents-server.toml`, unless that value was changed by hand.
+- The dashboard's English names are in Title Case: its panels (**Needs Attention**, **Planned Restart**), views
+  (**Game Rules**, **New World**), the tables' columns and the orbits among the dimensions (**Mars Orbit**).
+- A claim's **Doors**, **Chests**, **Barrels** and **Ender_Chests** exceptions in Open Parties and Claims cover other
+  mods' fence gates, wooden chests, barrels and ender chests too. The mod's own list names `#forge:` tags, which no
+  block has on NeoForge 1.21; the pack sets the list with `#c:` tags, on the server and in singleplayer worlds.
+
+### For Contributors
+
+- A pack release's run on GitHub leaves out the app's checks on macOS, which held the releases of 1.8.0 and 1.8.1
+  while no macOS runner was free. Pull requests, pushes to `main` and the app's release run them.
+- [`tools/titles.py`](tools/titles.py) has the Title Case rule for English names. `tools/build-quests.py` fails on a
+  quest book name that is not in it, and `tools/check-docs.py` on a heading or a table header of a guide. The
+  changelogs' sections read "For Players", "For Servers" and "For Contributors"; the app reads either spelling. The
+  tools' tests hold the app's and the dashboard's page names, views, headings and columns to the rule.
+- `pack/settings.json` sets two `dependencyOverrides` in players' `config/fml.toml`: TooManyRecipeViewers answers to
+  the id `jei` with an older version number than Polymorph and Sophisticated Core ask for. `tools/check-mods.py`
+  leaves an overridden demand out, prints it, and fails on an override the set no longer needs.
+- [`tools/build-sources.py`](tools/build-sources.py) writes where items come from other than a recipe, from the
+  recipes and loot tables of the pack's mods, into the CosmioCraft mod
+  (`assets/cosmiocraft/emi/sources.json`), which shows it as pages in EMI. The file is made, never edited:
+  `--check` says whether it is out of date, and the `Checks` workflow runs that after the mods are read.
+- An entry of `pack/mods.json` takes a `wiki`, the address of the mod's own wiki or documentation.
+  `tools/build-release.py` refuses one that isn't a plain https address or that repeats the mod's page.
+
 ## [1.8.1] - 2026-12-25
 
 Items are linked in chat by the pack's own mod, from any window that shows them and by name, and the hotbar's frame
 is even in the dark look.
 
-### For players
+### For Players
 
 - Items are linked in chat by the pack's own mod, with the CosmioCraft mod 0.2.13, in place of Quark's item sharing
   (`"Item Sharing"` in `config/quark-common.toml`, now off). **Shift+T** with the cursor over an item links it in any
@@ -22,7 +86,7 @@ is even in the dark look.
 - The hotbar's frame is the same from the first slot to the last in the dark look, with the CosmioCraft mod 0.2.13:
   the frame in one blue of the sky, and the frame around the slot in use in the stars' light.
 
-### For servers
+### For Servers
 
 - The server decides what a link shows, with the CosmioCraft mod 0.2.13: an item in a player's own slot is read
   there, as it is, and any other item comes as it is made, without enchantments, wear or a name of its own. Quark's
@@ -33,7 +97,7 @@ is even in the dark look.
 The pack's own dark look for the windows of the game and its mods, in place of Mindful Darkness, items from the mobs
 of Northstar's planets, Etched's bard's house in villages again, and five updated mods.
 
-### For players
+### For Players
 
 - The windows of the game and its mods have the pack's own dark look, with the CosmioCraft mod 0.2.12: the night sky
   with a few stars under a rim of grass, like a face of the pack's block. It reaches the windows and buttons that
@@ -54,13 +118,13 @@ of Northstar's planets, Etched's bard's house in villages again, and five update
   moves one of them, not both. Distant Horizons 3.5.0 keeps its far terrain in about a third of the graphics memory
   and draws glass and water see-through.
 
-### For servers
+### For Servers
 
 - On Linux, uninstalling a server that ran as a system service also removes `/tmp/hsperfdata_<account>`, the folder
   Java keeps for the account that ran the dashboard and the updater. It stayed behind, owned by an account that no
   longer existed.
 
-### For contributors
+### For Contributors
 
 - A test for the server scripts as a whole, `tools/test-server-install.py`, started by hand on GitHub (**Server
   install test**). On a fresh Linux machine it installs a release as a system service, updates it from the
@@ -73,7 +137,7 @@ of Northstar's planets, Etched's bard's house in villages again, and five update
 chests and in the supply bags, a dark look that reaches more windows, and a search in Just Enough Items that no
 longer freezes the game at each join.
 
-### For players
+### For Players
 
 - The **Tortoise egg** quest says where tortoises lay their eggs, and that an egg drops only when a tool with Silk
   Touch breaks it.
@@ -136,7 +200,7 @@ longer freezes the game at each join.
 - Seven **ominous trial spawners** of Dungeons and Taverns, six in its shrine and the shulker boss spawner of its End
   castle, drop potions on players as the mod's other spawners do. They dropped nothing.
 
-### For servers
+### For Servers
 
 - With the server tools 0.3.5, an address counts as a name's own once the player has signed in to EasyAuth, not at
   the join before the password. A player who joins under a known name from a new address and leaves without the
@@ -154,7 +218,7 @@ longer freezes the game at each join.
   column was cut off, with a sideways scroll bar under it), and the Pack panel's list of what an update changes gives
   each file's name a line of its own (a name wrapped over four or five lines beside the kind of change and the size).
 
-### For contributors
+### For Contributors
 
 - The guides were read through for wording and order. The privacy guide keeps its sections on the app together,
   before the game's and the server tools'; the players' guide lists the app's pages one by one; the quest guide
@@ -193,7 +257,7 @@ longer freezes the game at each join.
 The quest book opens with Y, three mods for performance join the pack, dimensions keep to their own mobs, 63
 containers that were always empty hold loot, and the dashboard's Server page updates the pack.
 
-### For players
+### For Players
 
 - Noisium is no longer part of the pack, in players' games or on servers. Nobody maintains it, and generating 2,401
   chunks took the pack the same time without it (27.8 chunks a second either way). Worlds are not affected: it added
@@ -250,7 +314,7 @@ containers that were always empty hold loot, and the dashboard's Server page upd
 - Almanac's key for its settings is in the key list and on the app's Controls page, not bound: its own default is
   Ctrl+K, and K is the shader switch. The Mods list opens the same settings.
 
-### For servers
+### For Servers
 
 - Two new files on a server, Let Me Despawn and its library Almanac. The updater adds both.
 - The dashboard's **Server** page updates the pack. With a newer release, **Show changes** compares it with the server
@@ -273,7 +337,7 @@ containers that were always empty hold loot, and the dashboard's Server page upd
   as the mod ships them, so that Open Parties and Claims stays the one claim system. The mod adds the commands
   `/claims` and `/letsdo redeem`.
 
-### For contributors
+### For Contributors
 
 - A new check before a release, `tools/check-upkeep.py`, asks Modrinth about every mod in use and lists the ones whose
   project was given up (archived, withdrawn, gone, or unlisted and unchanged for a year), the ones unchanged for a
@@ -312,7 +376,7 @@ containers that were always empty hold loot, and the dashboard's Server page upd
 A player joining no longer freezes the server, the game starts sooner with less memory, and fixes for the server's
 dashboard and updater from a review of the whole pack.
 
-### For players
+### For Players
 
 - A player joining no longer freezes the server for about three seconds. Before, mobs and blocks stood still for
   everyone online while the server read more than 8,000 recipe advancements from the joining player's file. Quark
@@ -329,7 +393,7 @@ dashboard and updater from a review of the whole pack.
   `config/modernfix-mixins.properties`, now lists every option with its description and default; the game
   rewrites it at the first start and keeps the settings that were changed.
 
-### For servers
+### For Servers
 
 - On Linux with a system service, a server that fails at every start stays stopped after five starts in half an
   hour, and the dashboard's **Needs attention** says that it stopped after repeated failed starts. Before, the service
@@ -392,7 +456,7 @@ dashboard and updater from a review of the whole pack.
 
 Updated mods with fixes for crashes and for lost or doubled items and mobs, and fixes for the server's dashboard.
 
-### For players
+### For Players
 
 - 41 mods updated. The fixes that matter most in play:
   - Carry On: placing a carried block no longer crashes with mods that hook into placing, picking up a part of a
@@ -420,7 +484,7 @@ Updated mods with fixes for crashes and for lost or doubled items and mobs, and 
   - Cultural Delights: the oven works without a heat source below it, like Farmer's Delight's stove.
   - Ping Wheel: pinging a ping again keeps it from fading.
 
-### For servers
+### For Servers
 
 - The dashboard reads a player's chat as chat only. Chat that reads like a refused login no longer shows as one with
   the address it names, chat that reads like Chunky's progress no longer changes the pregeneration shown, and such a
@@ -441,7 +505,7 @@ Updated mods with fixes for crashes and for lost or doubled items and mobs, and 
 
 A loading screen that shows the game is still working, and what other players are doing.
 
-### For players
+### For Players
 
 - The loading screen has a turning ring of squares, so a game that is still loading is told apart from a stuck one,
   and a note to leave the mouse and keyboard alone until loading ends. Its progress line and the note show from the
@@ -451,7 +515,7 @@ A loading screen that shows the game is still working, and what other players ar
   chest, or idle and asleep, with "Zz" in the player list. Each player can turn off what their game shares in the
   mod's settings. Its library CoroUtil comes with it.
 
-### For servers
+### For Servers
 
 - What Are They Up To and CoroUtil are new on the server too: the server passes each player's state on to the others.
 - A server without a `server-icon.png` of its own shows the pack's icon in the server list. A server's own icon stays,
@@ -461,14 +525,14 @@ A loading screen that shows the game is still working, and what other players ar
 
 The pack's new icon and name, and ambient sounds that suit each dimension.
 
-### For players
+### For Players
 
 - A new icon and name for the pack: a grass block whose sides are the night sky, and "CosmioCraft" in pixel letters
   with a grass top, in the game's menus and loading screen and, with app 0.7.9, in the app.
 - No birds or crickets in the Undergarden: AmbientSounds now leaves it and the Bumblezone to their own ambient sounds,
   and the Otherside has the deep dark's drone and dripping water.
 
-### For servers
+### For Servers
 
 - The dashboard's tab shows the pack's new icon.
 
@@ -476,7 +540,7 @@ The pack's new icon and name, and ambient sounds that suit each dimension.
 
 The pack's own main menu, pause menu and loading screen, and twelve new mods for exploring.
 
-### For players
+### For Players
 
 - The pack has its own main menu, pause menu and loading screen: the Moon base behind a dark band with the pack's
   name and the buttons. The other menus show the Moon turning behind them, and every button and slider is dark. Buttons
@@ -509,7 +573,7 @@ The pack's own main menu, pause menu and loading screen, and twelve new mods for
 - Two quest texts corrected: **Resonarium** armor absorbs a quarter of a hit per piece and isn't quieter than other
   armor, and **Rocket fuel** names liquid hydrocarbons as the fuel with the most energy. Methane can't be obtained.
 
-### For servers
+### For Servers
 
 - The CosmioCraft mod is 0.2.6, and the new exploration mods run on both sides, so a game on 1.6.0 joins once the
   server runs 1.6.0 too. A world made before keeps working; the new structures appear in land generated after the
@@ -519,7 +583,7 @@ The pack's own main menu, pause menu and loading screen, and twelve new mods for
 
 Leaving a world no longer hangs on "Saving world", and each of Northstar's planets has its own sky.
 
-### For players
+### For Players
 
 - Leaving a world right after fast travel over new land no longer hangs on "Saving world". Before, the game could wait
   forever for land it was still generating, and ending it there lost what had changed in the world since its last save.
@@ -532,7 +596,7 @@ Leaving a world no longer hangs on "Saving world", and each of Northstar's plane
 - The sun stands in the sky of Northstar's worlds. Rain and storms no longer reach the Moon, Mercury and the orbits, and
   AmbientSounds is silent there.
 
-### For servers
+### For Servers
 
 - The CosmioCraft mod is 0.2.5. Both sides need the same file, so a game on 1.5.4 joins once the server runs 1.5.4 too.
 - The same fix applies to a server that stops while it generates land, since it runs the same code.
@@ -541,12 +605,12 @@ Leaving a world no longer hangs on "Saving world", and each of Northstar's plane
 
 The items shown on barrels are no longer black at Low graphics.
 
-### For players
+### For Players
 
 - The items shown on Sophisticated Storage's barrels have their colors with **Smooth Lighting** off, which is how the
   Low graphics level sets it. Before, they were black on barrels facing east, west, up or down.
 
-### For servers
+### For Servers
 
 - The CosmioCraft mod is 0.2.4. Both sides need the same file, so a game on 1.5.3 joins once the server runs 1.5.3 too.
 
@@ -554,11 +618,11 @@ The items shown on barrels are no longer black at Low graphics.
 
 A dashboard that works on a phone, and fixes found in a review of its pages.
 
-### For players
+### For Players
 
 - Nothing changes in the game: the mods, quests, keys and settings are those of 1.5.1.
 
-### For servers
+### For Servers
 
 - The dashboard on a phone: all six pages are in view and stay at the top while the page scrolls, and buttons and
   fields have the size a finger needs. The language and **Sign out** are at the end of the page. Player lists, records
@@ -580,7 +644,7 @@ A dashboard that works on a phone, and fixes found in a review of its pages.
 
 Every quest and advancement checked against the game, and fixes for the server and its dashboard.
 
-### For players
+### For Players
 
 - The quest about Quark's variant picker (R) and its key on **Controls** say how to get full blocks again. A picked
   variant, such as stairs, stays for every block; a quick tap of R goes back to the full block.
@@ -600,7 +664,7 @@ Every quest and advancement checked against the game, and fixes for the server a
 - The cartographers of Dungeons and Taverns' taverns offer their quest maps after the first trade, and When Dungeons
   Arise's fishing hut and Thornborn Towers have their advancements again.
 
-### For servers
+### For Servers
 
 - The dashboard's World page shows the next backup only while the server runs, when backups are made. With the server
   stopped it showed the current time.
@@ -623,7 +687,7 @@ Every quest and advancement checked against the game, and fixes for the server a
 
 The Twilight Forest, a key layout checked again from end to end, and server settings in the dashboard.
 
-### For players
+### For Players
 
 - **The Twilight Forest** joins the pack: a forest dimension with its own bosses, each opening the way to the next, and
   a portal made from a pool of water ringed with flowers and a diamond. Its bosses drop more of what the next step
@@ -641,7 +705,7 @@ The Twilight Forest, a key layout checked again from end to end, and server sett
 - Holding R with a block in hand picks the variant it is placed as, as its quest says: Quark ships that feature switched
   off, and the pack now switches it on.
 
-### For servers
+### For Servers
 
 - **Server settings in the dashboard:** the Server page has a Settings view with PvP, difficulty, the player limit, game
   mode, spawn protection, view distance and more. Changes are in use at once, without a restart (CosmioCraft server
@@ -654,7 +718,7 @@ The Twilight Forest, a key layout checked again from end to end, and server sett
 
 A smoother game for everyone, and a lighter Low graphics level.
 
-### For players
+### For Players
 
 - A short hitch every two seconds is gone. The CosmioCraft mod measured the game's processor use on the thread that
   draws the frames, which took about 30 ms on Windows; CosmioCraft mod 0.2.2 does it in a fraction of a millisecond.
@@ -667,7 +731,7 @@ A smoother game for everyone, and a lighter Low graphics level.
 - Session files, which the app's performance check reads, count every freeze by its cause.
 - A 1.4.4 game updates in the app before it joins a 1.4.5 server, since the server compares the mods both sides need.
 
-### For servers
+### For Servers
 
 - No "a background task failed" in the log when the server stops with players online (CosmioCraft server tools 0.3.1).
 
@@ -675,13 +739,13 @@ A smoother game for everyone, and a lighter Low graphics level.
 
 Shader packs that can be applied on a server, and the server dashboard in twelve languages.
 
-### For players
+### For Players
 
 - Applying a shader pack no longer ends in "Timed out" on a server. The game stands still while the shaders build, and
   a server dropped a player whose game was silent for 15 seconds; the CosmioCraft mod 0.2.1 keeps answering.
 - A 1.4.3 game updates in the app before it joins a 1.4.4 server, since the server compares the mods both sides need.
 
-### For servers
+### For Servers
 
 - The dashboard is in all twelve languages again: the texts of its redesign were in English and Spanish only.
 - **Logbook:** adding a refused player to the whitelist offers an offline account only on a server with EasyAuth.
@@ -693,7 +757,7 @@ Shader packs that can be applied on a server, and the server dashboard in twelve
 Push-to-talk at its full range, keys that stay out of the way while text is written, JEI's recipe transfer on servers,
 a performance check that finds freezes and their cause, and a redesigned server dashboard.
 
-### For players
+### For Players
 
 - Push-to-talk (Z) speaks at the voice chat's full range, 48 blocks. Simple Voice Chat ignored the Alt in Alt+Z, the
   whisper key, so every Z was a whisper and reached 24. Alt+Z still whispers.
@@ -708,7 +772,7 @@ a performance check that finds freezes and their cause, and a redesigned server 
   finds, such as little free memory or a game on the weaker of two graphics cards.
 - A 1.4.2 game updates in the app before it joins a 1.4.3 server, since the server compares the mods both sides need.
 
-### For servers
+### For Servers
 
 - JEI and MezzConfig, the library it needs, are now on the server too. The updater adds both.
 - CosmioCraft server tools are 0.3.0. The server always exits when it stops: an RCON command that arrived in its last
@@ -729,7 +793,7 @@ a performance check that finds freezes and their cause, and a redesigned server 
 Everything in twelve languages except the server dashboard's newer texts, zoom on C, no key that needs a mouse with
 side buttons, and a trash slot that a stray T no longer hides.
 
-### For players
+### For Players
 
 - The texts that were in English and Spanish only are in the other ten languages too: German, French, Italian,
   Polish, Brazilian Portuguese, Turkish, Russian, Simplified Chinese, Japanese and Korean. That covers the quest book
@@ -746,7 +810,7 @@ side buttons, and a trash slot that a stray T no longer hides.
 - The trash slot's show and hide key is Ctrl+T in inventory screens. On T alone, a press in the inventory hid the
   slot, which then looked missing. A slot hidden that way comes back with Ctrl+T.
 
-### For servers
+### For Servers
 
 - Two updates that find the same stale lock at once (left by a killed update) no longer both take it over: one at a
   time does, through `cosmiocraft/lock.takeover`, in the updater, `install.sh` and the Windows scripts.
@@ -765,7 +829,7 @@ side buttons, and a trash slot that a stray T no longer hides.
 Server commands: operators run the dashboard's work from the game and the server console with `/cosmiocraft`, and
 every stop and restart counts down in each player's language.
 
-### For players
+### For Players
 
 - Before a stop or a restart, players see a countdown in their own language, as a title and a chat line: 10 and 5
   minutes, 1 minute, 30 and 10 seconds before, and the time left at once when the warning is shorter. A stop or
@@ -784,7 +848,7 @@ every stop and restart counts down in each player's language.
   of failing. A 1.4.0 game updates in the app before it joins a 1.4.1 server, since the server compares the mods both
   sides need.
 
-### For servers
+### For Servers
 
 - `/cosmiocraft` commands for operators (permission level 3), in the game, on the server console and over RCON:
   `status`, `restart` (after the warning, `in 1h30m` or `at 04:00`, and `restart cancel`), `stop` and `stop cancel`,
@@ -879,7 +943,7 @@ every stop and restart counts down in each player's language.
 Double doors that open together, also by redstone, and fixes for clouds drawn twice with shaders and for texts that
 named the wrong zoom key and a ping wheel that doesn't exist.
 
-### For players
+### For Players
 
 - New mod: Open Together. Matching doors, trapdoors and fence gates side by side open and close together, by hand
   and by redstone, so one button, lever or pressure plate opens both halves of a double door, iron doors included.
@@ -896,7 +960,7 @@ named the wrong zoom key and a ping wheel that doesn't exist.
   log, session files and crash reports. A 1.3.x game updates in the app before it joins a 1.4.0 server, since the
   server compares the mods both sides need.
 
-### For servers
+### For Servers
 
 - The server gets Open Together, Puzzles Lib (which it needs) and the CosmioCraft mod 0.1.1.
 
@@ -904,7 +968,7 @@ named the wrong zoom key and a ping wheel that doesn't exist.
 
 A fix for the Linux server installer. The mods, the quest book and the settings are the same as in 1.3.0.
 
-### For servers
+### For Servers
 
 - The Linux installer (`install.sh`) no longer stops with "CHANGED: unbound variable" on a server set up as a system
   service. 1.3.0's installer stopped right after it wrote the service's start step: on a new server before the pack
@@ -916,7 +980,7 @@ A fix for the Linux server installer. The mods, the quest book and the settings 
 The pack's own two mods, the quest book in twelve languages, guns, two new dimensions and more new mods and chapters,
 shader packs that come with Iris, and server updates that go in at the next start instead of stopping the server.
 
-### For players
+### For Players
 
 - The pack has two mods of its own, CosmioCraft and CosmioCraft server tools (on the server only). CosmioCraft
   holds the mission log the new quests use, the loading screen tips, a line on the title screen about the server,
@@ -1017,7 +1081,7 @@ shader packs that come with Iris, and server updates that go in at the next star
   stable chests its other loot. JEI no longer lists the Iron Furnaces items the pack has no materials for (the
   silver, Million, Allthemodium, Vibranium and Unobtainium furnaces and their parts).
 
-### For servers
+### For Servers
 
 - An update no longer stops or restarts the server. While the server runs, `update.bat`, `update.sh` or
   `<service>-update` downloads and checks the update, and it goes in at the server's next start, before the game
@@ -1091,12 +1155,12 @@ shader packs that come with Iris, and server updates that go in at the next star
 A line on what each key does, and a fix for the dashboard's sign-in page. The mods and the quest book are the
 same as in 1.2.0.
 
-### For players
+### For Players
 
 - Every key in the pack's layout has a line on what it does, in English and in Spanish, which app 0.4.0 and later show
   on the Controls page, under the key.
 
-### For servers
+### For Servers
 
 - The dashboard's sign-in page is one centered column, as wide as the name and password need, on wide and narrow
   windows alike.
@@ -1106,7 +1170,7 @@ same as in 1.2.0.
 Space travel with Create: Northstar Redux, and add-ons for Create, Farmer's Delight and the Aether. An existing
 world keeps working: the new biomes and structures appear in places no one has been to yet.
 
-### For players
+### For Players
 
 - Create: Northstar Redux (0.6.6, a beta): rockets built as Create contraptions, oxygen and space suits, and the
   Moon, Mars, Venus and Mercury, each with its orbit. A new quest chapter, Space, goes from the first telescope to
@@ -1126,7 +1190,7 @@ world keeps working: the new biomes and structures appear in places no one has b
 - Every mod players see has a one-line description in English and Spanish, and the libraries are marked as
   libraries. The CosmioCraft app's Pack guide shows them.
 
-### For servers
+### For Servers
 
 - The Linux and macOS installer works on a server it installed before. Run from that server's own release
   (`bash <server folder>/cosmiocraft/release/server/install.sh`, as root for a system service), it offers the
@@ -1139,7 +1203,7 @@ world keeps working: the new biomes and structures appear in places no one has b
   normal stop. Until now every stop or restart of the dashboard, including the one after each update, was logged as
   "Failed with result 'exit-code'". Running the installer again as above updates the service.
 
-### For contributors
+### For Contributors
 
 - `pack/mods.json` has `about` and `about_es`, a one-line description in English and Spanish, for every mod players
   see, and `"library": true` for libraries. The release build refuses a client or both mod that has neither.
@@ -1148,7 +1212,7 @@ world keeps working: the new biomes and structures appear in places no one has b
 
 Fixes for the server dashboard, found on a real server. The mods and the quest book are the same as in 1.1.0.
 
-### For servers
+### For Servers
 
 - Everything the dashboard does through RCON works on a real server: the console, the players online and where
   they are, the whitelist, operators, kicks and bans, tick times, restart warnings and world backups. The game's RCON
@@ -1161,12 +1225,12 @@ Fixes for the server dashboard, found on a real server. The mods and the quest b
 
 ## [1.1.0] - 2026-12-07
 
-### For players
+### For Players
 
 - Players install and update the pack with the CosmioCraft app, for Windows, macOS and Linux, from the app's own
   releases. The release downloads no longer include the PowerShell menu.
 
-### For servers
+### For Servers
 
 - On Windows, a new server is installed from the unzipped release with `server\update.ps1 -Install`.
 - A web dashboard for operating the server from any computer or phone on the local network, in the same 12
@@ -1177,7 +1241,7 @@ Fixes for the server dashboard, found on a real server. The mods and the quest b
   commands, backs up the world on a schedule, shows tick times, memory use and crashes, and starts, stops and
   restarts the server. The installers offer to set it up; it runs on the server's own Java, on port 8443 by default.
 
-### For contributors
+### For Contributors
 
 - The key layout's clash rules (`not_clashes` and `shared_keys`) are part of `pack/keybinds.json`.
 
@@ -1186,7 +1250,7 @@ Fixes for the server dashboard, found on a real server. The mods and the quest b
 Fixes for the menu, the server installer and the server updater, found in a full review. The mods are the same as
 in 1.0.1.
 
-### For players
+### For Players
 
 - On a server, Open Parties and Claims now uses FTB Teams parties, so one party shares both land claims and quest
   progress.
@@ -1205,7 +1269,7 @@ in 1.0.1.
 - Jade's keys are listed in the key layout (`docs/keys.md`), on Jade's own defaults.
 - The players' guide explains logging in on a server without a Microsoft account, skins and parties.
 
-### For servers
+### For Servers
 
 - The updater now sets the few settings the pack needs in mods' config files (`pack/settings.json`), starting with
   Open Parties and Claims' party system. A value you changed yourself is kept.
@@ -1225,7 +1289,7 @@ in 1.0.1.
   systemd unit.
 - The server guide covers logins and accounts, the firewall, restoring the world, and removing a server.
 
-### For contributors
+### For Contributors
 
 - The checks read each mod's NeoForge metadata and Java class versions, catch duplicate mod ids, clashing keys,
   unknown download sites and bad settings, and check this changelog. CI also checks the PowerShell scripts with
@@ -1236,7 +1300,7 @@ in 1.0.1.
 
 A server-only fix: players' mods and settings are the same as in 1.0.0.
 
-### For servers
+### For Servers
 
 - The server updater replaces the quest book only when a release changes it. FTB Quests saves the book back in its
   own layout after the server starts, which made every update want to replace it and restart the server.
@@ -1245,7 +1309,7 @@ A server-only fix: players' mods and settings are the same as in 1.0.0.
 
 The first public release.
 
-### The pack
+### The Pack
 
 - Minecraft 1.21.1 with NeoForge 21.1.267: 130 mods (74 on both the server and players' games, 26 for players only,
   30 for the server only) and 3 optional extras for players: Iris, Distant Horizons and Sodium Extra.
@@ -1254,20 +1318,21 @@ The first public release.
 - A key layout for every mod's keys with no clashes (`docs/keys.md`).
 - Jade's tooltip is hidden while an advancement plaque is on screen, so the two no longer overlap.
 
-### For players
+### For Players
 
 - The CosmioCraft menu for Windows: installs and updates the pack for the Minecraft Launcher, SKlauncher or any other
   launcher, checks every download, and keeps a player's own keys and settings on update.
 - Optional extras, settings for low-end PCs, a problem report, a benchmark, and an uninstaller.
 - The menu updates itself when a new release is out.
 
-### For servers
+### For Servers
 
 - An installer for Linux and Windows. On Linux, as root, it can make a sandboxed system service that runs as its
   own account, or use one that's already there. Updates then run as that account, never as root.
 - An updater that backs up what it replaces, warns players, restarts the server, and undoes an update that doesn't
   start; `--rollback` undoes the last update.
 
+[1.9.0]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.9.0
 [1.8.1]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.8.1
 [1.8.0]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.8.0
 [1.7.0]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.7.0

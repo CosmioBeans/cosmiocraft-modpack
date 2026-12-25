@@ -1,7 +1,7 @@
 {
   "name": "cosmiocraft",
   "productName": "CosmioCraft",
-  "version": "0.7.13",
+  "version": "0.7.14",
   "description": "Installs, updates and repairs the CosmioCraft modpack in an existing Minecraft launcher.",
   "homepage": "https://github.com/CosmioBeans/cosmiocraft-modpack",
   "license": "MIT",
