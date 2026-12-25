@@ -60,8 +60,9 @@ jobs:
       - name: Checksums and release notes
         run: |
           cd artifacts/installer || exit 1
-          # Windows and Linux are always built. The Mac files come from check.yml's app job on macOS, which is out
-          # of its list for now: they are published when all four are there.
+          # The Windows, Linux and Mac files come from check.yml's app jobs, which this release runs on all three
+          # systems. The Mac files are published when all four are there. With some of them missing the release
+          # fails; with none of them it goes out for Windows and Linux alone.
           mac=(
             CosmioCraft-mac-arm64.dmg CosmioCraft-mac-x64.dmg
             CosmioCraft-mac-arm64.zip CosmioCraft-mac-x64.zip
