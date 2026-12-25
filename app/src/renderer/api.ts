@@ -104,6 +104,7 @@ export const readLive = () => window.cosmio.invoke('live:read');
 export const stopLive = () => window.cosmio.invoke('live:stop');
 export const getGuide = () => window.cosmio.invoke('guide:get');
 export const openModPage = (slug: string) => window.cosmio.invoke('guide:open-page', slug);
+export const openModWiki = (slug: string) => window.cosmio.invoke('guide:open-wiki', slug);
 export const fixCrash = (rule: string) => window.cosmio.invoke('crash:fix', rule);
 export const undoCrashFix = (fix: CrashFix) => window.cosmio.invoke('crash:undo', fix);
 export const prepareLog = () => window.cosmio.invoke('log:prepare');

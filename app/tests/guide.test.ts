@@ -168,4 +168,24 @@ describe('the pack guide', () => {
     await expect(handlers['guide:open-page']('not-a-mod')).rejects.toThrow();
     await expect(handlers['guide:open-page'](42 as unknown as string)).rejects.toThrow();
   });
+
+  it("opens a shown mod's wiki, and refuses a mod without one", async () => {
+    const { handlers, openLink } = await guide(['1.2.0'], null);
+    await expect(handlers['guide:open-wiki']('create')).rejects.toThrow();
+    const state = await handlers['guide:get']();
+    if (state.state !== 'ready') throw new Error(state.state);
+    expect(state.mods.find((m) => m.slug === 'create')).toMatchObject({
+      hasPage: true,
+      hasWiki: true,
+    });
+    await handlers['guide:open-wiki']('create');
+    expect(openLink).toHaveBeenCalledTimes(1);
+    expect(openLink).toHaveBeenCalledWith(expect.stringMatching(/^https:\/\/[a-z0-9.-]+\.[a-z]+/));
+    const without = state.mods.find((m) => !m.hasWiki);
+    if (without === undefined) throw new Error('every mod has a wiki');
+    await expect(handlers['guide:open-wiki'](without.slug)).rejects.toThrow();
+    await expect(handlers['guide:open-wiki']('not-a-mod')).rejects.toThrow();
+    await expect(handlers['guide:open-wiki'](42 as unknown as string)).rejects.toThrow();
+    expect(openLink).toHaveBeenCalledTimes(1);
+  });
 });

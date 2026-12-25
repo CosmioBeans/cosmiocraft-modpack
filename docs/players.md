@@ -109,7 +109,8 @@ pack needs. The instance's memory is set in that launcher.
 
 - **Home** shows the installed, newest and server versions with the next action (set up, update, or **Open the
   launcher**; see [Updating](#updating)), and the server's status (see [On a server](#on-a-server)).
-- **Pack guide** describes the pack's mods and quests.
+- **Pack guide** describes the pack's mods and quests. A mod's row opens its page in the browser, and its own wiki
+  or documentation where the mod has one.
 - **Extras & graphics** sets the graphics level and the optional mods; a shader pack is chosen in the game, in Iris's
   shader pack menu. Low also thins out the weather and turns off haze, fireflies and other particles in the air;
   Medium and High bring them back. At every level the pack has the game load item and block models only when they are

@@ -2,7 +2,7 @@
 // pack was built from.
 import { useDeferredValue, useId, useMemo, useState } from 'react';
 import styles from './Guide.module.css';
-import { getGuide, openModPage } from '../../api.ts';
+import { getGuide, openModPage, openModWiki } from '../../api.ts';
 import { useAppData } from '../../AppData.ts';
 import { Button } from '../../design/Button.tsx';
 import { Choice } from '../../design/Choice.tsx';
@@ -196,17 +196,33 @@ function ModRow({ mod }: { mod: GuideMod }) {
           <span className={styles.rowDetail}>{t.guide.neededBy(mod.neededBy)}</span>
         )}
       </div>
-      {mod.hasPage && (
-        <button
-          type="button"
-          className={styles.pageLink}
-          aria-describedby={nameId}
-          onClick={() => {
-            void openModPage(mod.slug);
-          }}
-        >
-          {t.guide.page}
-        </button>
+      {(mod.hasPage || mod.hasWiki) && (
+        <span className={styles.links}>
+          {mod.hasWiki && (
+            <button
+              type="button"
+              className={styles.pageLink}
+              aria-describedby={nameId}
+              onClick={() => {
+                void openModWiki(mod.slug);
+              }}
+            >
+              {t.guide.wiki}
+            </button>
+          )}
+          {mod.hasPage && (
+            <button
+              type="button"
+              className={styles.pageLink}
+              aria-describedby={nameId}
+              onClick={() => {
+                void openModPage(mod.slug);
+              }}
+            >
+              {t.guide.page}
+            </button>
+          )}
+        </span>
       )}
     </li>
   );

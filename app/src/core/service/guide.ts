@@ -16,7 +16,7 @@ import { fetchPackReleaseBefore } from '../pack/releases.ts';
 import type { PackSource } from '../pack/source.ts';
 import { RequestError } from '../request-error.ts';
 import type { SettingsStore } from '../settings.ts';
-import { isModPage } from '../../shared/app.ts';
+import { isModPage, isWikiLink } from '../../shared/app.ts';
 import type { Handlers } from '../../shared/ipc.ts';
 import type { GuideGroup, GuideMod, GuideState, ReleaseTrouble } from '../../shared/types.ts';
 
@@ -30,7 +30,7 @@ export interface GuideParts {
   log: Log;
 }
 
-type GuideHandlers = Pick<Handlers, 'guide:get' | 'guide:open-page'>;
+type GuideHandlers = Pick<Handlers, 'guide:get' | 'guide:open-page' | 'guide:open-wiki'>;
 
 export function guideHandlers(parts: GuideParts): GuideHandlers {
   const { settings, log } = parts;
@@ -126,6 +126,7 @@ export function guideHandlers(parts: GuideParts): GuideHandlers {
               slug,
           ),
           hasPage: mod.page !== '',
+          hasWiki: mod.wiki !== '',
           isNew: oldMods !== null && !oldMods.has(mod.slug.toLowerCase()),
         }))
         .sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
@@ -154,6 +155,16 @@ export function guideHandlers(parts: GuideParts): GuideHandlers {
         throw new RequestError(`No page for ${JSON.stringify(slug)}`);
       }
       await parts.openLink(mod.page);
+      return undefined;
+    },
+
+    'guide:open-wiki': async (slug) => {
+      if (typeof slug !== 'string') throw new RequestError('Not a mod');
+      const mod = shown === null ? undefined : playerMods(shown).find((m) => m.slug === slug);
+      if (mod === undefined || !isWikiLink(mod.wiki)) {
+        throw new RequestError(`No wiki for ${JSON.stringify(slug)}`);
+      }
+      await parts.openLink(mod.wiki);
       return undefined;
     },
   };

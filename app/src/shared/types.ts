@@ -1002,6 +1002,8 @@ export interface GuideMod {
   comesWith: string[];
   /** The mod has a page the guide can open. */
   hasPage: boolean;
+  /** The mod has a wiki or documentation of its own that the guide can open. */
+  hasWiki: boolean;
   /** Added in this pack version. */
   isNew: boolean;
 }

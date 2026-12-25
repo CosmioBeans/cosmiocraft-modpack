@@ -200,6 +200,8 @@ export interface Requests {
   'guide:get': { args: []; result: GuideState };
   /** Opens a mod's page, from the pack's data, in the player's browser. */
   'guide:open-page': { args: [slug: string]; result: undefined };
+  /** Opens a mod's own wiki or documentation, from the pack's data, in the player's browser. */
+  'guide:open-wiki': { args: [slug: string]; result: undefined };
 }
 
 export type Channel = keyof Requests;
@@ -278,6 +280,7 @@ const CHANNEL_SET: Record<Channel, true> = {
   'live:stop': true,
   'guide:get': true,
   'guide:open-page': true,
+  'guide:open-wiki': true,
 };
 
 export const CHANNELS = Object.keys(CHANNEL_SET) as readonly Channel[];

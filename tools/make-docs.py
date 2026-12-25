@@ -87,6 +87,9 @@ def mods_markdown(manifest):
         text = m["name"].replace("[", r"\[").replace("]", r"\]")
         return f"[{text}]({m['page']})" if m.get("page") else text
 
+    def wiki(m):
+        return f"[wiki]({m['wiki']})" if m.get("wiki") else "-"
+
     def license_name(m):
         text = m.get("license") or "?"
         if text.startswith("LicenseRef-"):
@@ -99,13 +102,13 @@ def mods_markdown(manifest):
 
     def table(rows, with_side=False, head="Mod", extras=False):
         cells = "| " + head + " | Version | " + ("Side | " if with_side else "") + ("With | " if extras else "")
-        out = [cells + "Size | License |",
-               "|---|---|" + ("---|" if with_side else "") + ("---|" if extras else "") + "---:|---|"]
+        out = [cells + "Size | License | Wiki |",
+               "|---|---|" + ("---|" if with_side else "") + ("---|" if extras else "") + "---:|---|---|"]
         for m in sorted(rows, key=order):
             side = {"both": "both", "client": "players", "server": "server"}[m["side"]]
             with_ = ", ".join(names.get(s, s) for s in comes_with(m))
             out.append(f"| {link(m)} | {m['version']} | " + (f"{side} | " if with_side else "") +
-                       (f"{with_} | " if extras else "") + f"{size(m['size'])} | {license_name(m)} |")
+                       (f"{with_} | " if extras else "") + f"{size(m['size'])} | {license_name(m)} | {wiki(m)} |")
         return out
 
     def kind(m):

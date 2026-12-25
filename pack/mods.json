@@ -61,6 +61,7 @@
       "requires": [],
       "license": "LGPL-3.0-only",
       "page": "https://modrinth.com/mod/modernfix",
+      "wiki": "https://github.com/embeddedt/ModernFix/wiki",
       "notes": "Faster loading, lower memory. Useful on server and client.",
       "about": "Makes the game start faster and use less memory.",
       "about_es": "Hace que el juego inicie más rápido y use menos memoria."
@@ -146,6 +147,7 @@
       "requires": [],
       "license": "GPL-3.0-only",
       "page": "https://modrinth.com/mod/chunky",
+      "wiki": "https://github.com/pop4959/Chunky/wiki",
       "notes": "World pre-generation (admin tool)."
     },
     {
@@ -203,6 +205,7 @@
       "requires": [],
       "license": "MIT",
       "page": "https://modrinth.com/mod/easyauth",
+      "wiki": "https://github.com/NikitaCartes/EasyAuth/wiki",
       "notes": "Hybrid login (/register, /login). Built for Minecraft 1.21 and runs on 1.21.1; needs Java 25 on the server."
     },
     {
@@ -222,6 +225,7 @@
       "requires": [],
       "license": "MIT",
       "page": "https://modrinth.com/mod/ksyxis",
+      "wiki": "https://github.com/VidTu/Ksyxis/blob/main/docs/README.md",
       "notes": "Faster world loading (skips loading spawn chunks)."
     },
     {
@@ -281,6 +285,7 @@
       "requires": [],
       "license": "MIT",
       "page": "https://modrinth.com/mod/skinrestorer",
+      "wiki": "https://github.com/Suiranoil/SkinRestorer/wiki",
       "notes": "Skins for no-account players: /skin set ..."
     },
     {
@@ -300,6 +305,7 @@
       "requires": [],
       "license": "GPL-3.0-only",
       "page": "https://modrinth.com/mod/spark",
+      "wiki": "https://spark.lucko.me/docs",
       "notes": "Performance profiler (admin tool)."
     },
     {
@@ -360,6 +366,7 @@
       "requires": [],
       "license": "MIT",
       "page": "https://modrinth.com/mod/artifacts",
+      "wiki": "https://github.com/ochotonida/artifacts/wiki",
       "notes": "Relics found while exploring.",
       "about": "Magic relics found while exploring, such as running shoes and a cloud in a bottle.",
       "about_es": "Reliquias mágicas que se encuentran al explorar, como zapatillas para correr y una nube en una botella."
@@ -381,6 +388,7 @@
       "requires": [],
       "license": "LicenseRef-All-Rights-Reserved",
       "page": "https://modrinth.com/mod/balm",
+      "wiki": "https://balm.twelveiterations.com/",
       "notes": "Library.",
       "library": true
     },
@@ -449,6 +457,7 @@
       "requires": [],
       "license": "LGPL-3.0-only",
       "page": "https://modrinth.com/mod/carry-on",
+      "wiki": "https://github.com/Tschipp/CarryOn/wiki",
       "notes": "Pick up chests and animals.",
       "about": "Picks up chests, blocks and animals to carry them elsewhere.",
       "about_es": "Permite levantar cofres, bloques y animales para llevarlos a otro lugar."
@@ -470,6 +479,7 @@
       "requires": [],
       "license": "LGPL-3.0-only",
       "page": "https://modrinth.com/mod/cloth-config",
+      "wiki": "https://shedaniel.gitbook.io/cloth-config/",
       "notes": "Library required by More Culling.",
       "library": true
     },
@@ -511,6 +521,7 @@
       "requires": [],
       "license": "LicenseRef-Create-Mod-License",
       "page": "https://modrinth.com/mod/create",
+      "wiki": "https://wiki.createmod.net",
       "notes": "Machines and contraptions. Modrinth lists the client as optional, but it adds blocks, so every player needs it.",
       "about": "Machines, gears and moving contraptions that automate building, farming and crafting.",
       "about_es": "Máquinas, engranajes y mecanismos móviles que automatizan la construcción, la agricultura y la fabricación."
@@ -532,6 +543,7 @@
       "requires": [],
       "license": "LGPL-3.0-or-later",
       "page": "https://modrinth.com/mod/curios",
+      "wiki": "https://docs.illusivesoulworks.com/category/curios",
       "notes": "Library.",
       "library": true
     },
@@ -552,6 +564,7 @@
       "requires": [],
       "license": "AGPL-3.0-only",
       "page": "https://modrinth.com/mod/deeperdarker",
+      "wiki": "https://github.com/KyaniteMods/DeeperAndDarker/wiki",
       "notes": "The Otherside dimension behind ancient cities.",
       "about": "The Otherside, a dark dimension reached through the portal in ancient cities.",
       "about_es": "El Otherside, una dimensión oscura a la que se llega por el portal de las ciudades antiguas."
@@ -573,6 +586,7 @@
       "requires": [],
       "license": "MIT",
       "page": "https://modrinth.com/mod/farmers-delight",
+      "wiki": "https://github.com/vectorwing/FarmersDelight/wiki",
       "notes": "Cooking and farming.",
       "about": "Cooking pots, cutting boards, new crops and many meals.",
       "about_es": "Ollas, tablas de cortar, cultivos nuevos y muchas comidas."
@@ -596,6 +610,7 @@
       ],
       "license": "CC-BY-NC-ND-4.0",
       "page": "https://modrinth.com/mod/friends-and-foes-forge",
+      "wiki": "https://github.com/Faboslav/friends-and-foes/wiki",
       "notes": "Mob-vote mobs (Neo/Forge build).",
       "about": "The mobs from Minecraft's mob votes, such as the copper golem, the moobloom and the glare.",
       "about_es": "Los mobs de las votaciones de Minecraft, como el gólem de cobre, el moobloom y el glare."
@@ -619,6 +634,7 @@
       ],
       "license": "LicenseRef-TDL-M",
       "page": "https://modrinth.com/mod/fzzy-config",
+      "wiki": "https://github.com/fzzyhmstrs/fconfig/wiki",
       "notes": "Library.",
       "library": true
     },
@@ -639,6 +655,7 @@
       "requires": [],
       "license": "MIT",
       "page": "https://modrinth.com/mod/geckolib",
+      "wiki": "https://github.com/bernie-g/geckolib/wiki",
       "notes": "Library.",
       "library": true
     },
@@ -679,6 +696,7 @@
       "requires": [],
       "license": "CC-BY-NC-SA-4.0",
       "page": "https://modrinth.com/mod/jade",
+      "wiki": "https://github.com/Snownee/Jade/wiki",
       "notes": "Shows what you're looking at; server part adds extra info.",
       "about": "Shows the name and details of the block or mob under the crosshair.",
       "about_es": "Muestra el nombre y los datos del bloque o mob al que apunta la mira."
@@ -700,6 +718,7 @@
       "requires": [],
       "license": "LGPL-2.1-only",
       "page": "https://modrinth.com/mod/kotlin-for-forge",
+      "wiki": "https://github.com/thedarkcolour/KotlinForForge/blob/3.x/README.md",
       "notes": "Library.",
       "library": true
     },
@@ -784,6 +803,7 @@
       "requires": [],
       "license": "LicenseRef-All-Rights-Reserved",
       "page": "https://modrinth.com/mod/lootr",
+      "wiki": "https://github.com/LootrMinecraft/Lootr/wiki",
       "notes": "Per-player loot chests, ideal for multiplayer exploring.",
       "about": "Each player gets their own loot from every chest found while exploring.",
       "about_es": "Cada jugador recibe su propio botín de cada cofre que se encuentra al explorar."
@@ -852,6 +872,7 @@
       ],
       "license": "MIT",
       "page": "https://modrinth.com/mod/northstar-redux",
+      "wiki": "https://github.com/Astronauts-of-Create/Northstar-Redux/wiki",
       "notes": "Create add-on for space travel: rockets built as Create contraptions, oxygen and space suits, and the Moon, Mars, Venus, Mercury and their orbits. A beta.",
       "about": "Rockets built as Create contraptions, space suits and oxygen, and the Moon, Mars, Venus and Mercury.",
       "about_es": "Cohetes armados como mecanismos de Create, trajes espaciales y oxígeno, y la Luna, Marte, Venus y Mercurio."
@@ -873,6 +894,7 @@
       "requires": [],
       "license": "MIT",
       "page": "https://modrinth.com/mod/owo-lib",
+      "wiki": "https://docs.wispforest.io/owo/setup",
       "notes": "Library.",
       "library": true
     },
@@ -915,6 +937,7 @@
       ],
       "license": "CC-BY-NC-SA-3.0",
       "page": "https://modrinth.com/mod/quark",
+      "wiki": "https://quarkmod.net/",
       "notes": "Many vanilla-style additions.",
       "about": "Many small additions and tweaks in the style of the base game, for building, exploring and inventories.",
       "about_es": "Muchos agregados y ajustes pequeños al estilo del juego base, para construir, explorar y manejar el inventario."
@@ -936,6 +959,7 @@
       "requires": [],
       "license": "MIT",
       "page": "https://modrinth.com/mod/resourceful-lib",
+      "wiki": "https://lib.wiki.teamresourceful.com/",
       "notes": "Library.",
       "library": true
     },
@@ -956,6 +980,7 @@
       "requires": [],
       "license": "LicenseRef-All-Rights-Reserved",
       "page": "https://modrinth.com/mod/simple-voice-chat",
+      "wiki": "https://modrepo.de/minecraft/voicechat/wiki",
       "notes": "Proximity voice chat. The server needs UDP port 24454 open (and forwarded, for players outside its network).",
       "about": "Voice chat with players nearby: voices get quieter with distance.",
       "about_es": "Chat de voz con los jugadores cercanos: las voces se escuchan más bajo con la distancia."
@@ -981,6 +1006,7 @@
       ],
       "license": "LicenseRef-Custom",
       "page": "https://modrinth.com/mod/simply-swords",
+      "wiki": "https://github.com/Sweenus/SimplySwords/wiki",
       "notes": "Weapon variety for Better Combat.",
       "about": "New weapon types, such as katanas, rapiers and scythes, and unique weapons found in chests.",
       "about_es": "Tipos de armas nuevos, como katanas, estoques y guadañas, y armas únicas que se encuentran en cofres."
@@ -1027,6 +1053,7 @@
       ],
       "license": "LicenseRef-All-Rights-Reserved",
       "page": "https://modrinth.com/mod/sophisticated-backpacks",
+      "wiki": "https://github.com/P3pp3rF1y/SophisticatedBackpacks/wiki",
       "notes": "Upgradeable backpacks.",
       "about": "Backpacks with upgrades that pick up, sort and craft items.",
       "about_es": "Mochilas con mejoras que recogen, ordenan y fabrican objetos."
@@ -1068,6 +1095,7 @@
       "requires": [],
       "license": "LGPL-3.0-only",
       "page": "https://modrinth.com/mod/terrablender",
+      "wiki": "https://github.com/Glitchfiend/TerraBlender/wiki",
       "notes": "Library.",
       "library": true
     },
@@ -1090,6 +1118,7 @@
       ],
       "license": "LicenseRef-Custom",
       "page": "https://modrinth.com/mod/aether",
+      "wiki": "https://aether.wiki.gg/",
       "notes": "The Aether sky dimension.",
       "about": "The Aether, a sky dimension of floating islands reached through a glowstone portal.",
       "about_es": "El Aether, una dimensión en el cielo con islas flotantes, a la que se llega por un portal de piedra luminosa."
@@ -1113,6 +1142,7 @@
       ],
       "license": "AGPL-3.0-only",
       "page": "https://modrinth.com/mod/veinminer",
+      "wiki": "https://mutils.net/veinminer",
       "notes": "Base mod for VeinMiner Enchantment; the client part gives the key binding.",
       "about": "With the Veinmine enchantment on a pickaxe, breaking one ore breaks the whole vein.",
       "about_es": "Con el encantamiento Veinmine en un pico, romper un mineral rompe toda la veta."
@@ -1136,6 +1166,7 @@
       ],
       "license": "LicenseRef-All-Rights-Reserved",
       "page": "https://modrinth.com/mod/waystones",
+      "wiki": "https://mods.twelveiterations.com/minecraft/waystones",
       "notes": "Teleport network.",
       "about": "Waystones in villages and built by players, for teleporting between them.",
       "about_es": "Piedras de teletransporte que aparecen en aldeas o que construyen los jugadores, para viajar entre ellas."
@@ -1223,6 +1254,7 @@
       ],
       "license": "LGPL-3.0-only",
       "page": "https://modrinth.com/mod/ambientsounds",
+      "wiki": "https://github.com/CreativeMD/AmbientSounds/wiki",
       "notes": "Ambient biome sounds.",
       "about": "Ambient sounds for each biome, time of day and weather.",
       "about_es": "Sonidos ambientales según el bioma, la hora del día y el clima."
@@ -1244,6 +1276,7 @@
       "requires": [],
       "license": "ISC",
       "page": "https://modrinth.com/mod/badoptimizations",
+      "wiki": "https://github.com/imthosea/BadOptimizations/wiki",
       "notes": "Small CPU savings.",
       "about": "Small optimizations that save processor time each frame.",
       "about_es": "Optimizaciones pequeñas que ahorran tiempo de procesador en cada fotograma."
@@ -1434,6 +1467,7 @@
       "requires": [],
       "license": "CC-BY-NC-ND-4.0",
       "page": "https://modrinth.com/mod/iceberg",
+      "wiki": "https://github.com/AHilyard/Iceberg/wiki/Item-Selectors-Documentation",
       "notes": "Library.",
       "library": true
     },
@@ -1477,6 +1511,7 @@
       ],
       "license": "MIT",
       "page": "https://modrinth.com/mod/jei",
+      "wiki": "https://github.com/mezz/JustEnoughItems/wiki",
       "notes": "Recipe viewer. On the server too: without it there, its + button can't move a recipe's ingredients, and it shows recipes from the player's own files instead of the server's. Pinned to 19.64.0.455: from 19.71 on it drops The Undergarden's infuser recipes, which that mod files under another recipe class (2026-12-21).",
       "about": "Lists every item with its recipes and uses.",
       "about_es": "Muestra todos los objetos con sus recetas y usos."
@@ -1520,6 +1555,7 @@
       ],
       "license": "GPL-3.0-only",
       "page": "https://modrinth.com/mod/moreculling",
+      "wiki": "https://github.com/FxMorin/MoreCulling/wiki",
       "notes": "Skips more hidden things (leaves, faces, item frames). Needs Cloth Config API.",
       "about": "Skips drawing more hidden things, such as leaf faces and item frames.",
       "about_es": "Omite dibujar más cosas ocultas, como caras de hojas y marcos."
@@ -1562,6 +1598,7 @@
       "requires": [],
       "license": "LicenseRef-All-Rights-Reserved",
       "page": "https://modrinth.com/mod/mru",
+      "wiki": "https://github.com/IMB11-Mods/JavaEditionMods/wiki",
       "notes": "Library.",
       "library": true
     },
@@ -1602,6 +1639,7 @@
       "requires": [],
       "license": "LicenseRef-Polyform-Shield-1.0.0",
       "page": "https://modrinth.com/mod/sodium",
+      "wiki": "https://github.com/CaffeineMC/sodium/wiki",
       "notes": "Renderer rewrite: biggest FPS gain. Check content mods for Sodium compatibility.",
       "about": "A faster renderer: the biggest frame rate gain in the pack.",
       "about_es": "Un motor de renderizado más rápido: la mayor mejora de tasa de fotogramas del pack."
@@ -1737,6 +1775,7 @@
       ],
       "license": "LicenseRef-All-Rights-Reserved",
       "page": "https://modrinth.com/mod/sound",
+      "wiki": "https://github.com/IMB11-Mods/JavaEditionMods/wiki",
       "notes": "'Sounds': UI and interaction sounds.",
       "about": "New sounds for the interface, items and blocks.",
       "about_es": "Sonidos nuevos para la interfaz, los objetos y los bloques."
@@ -1800,6 +1839,7 @@
       "requires": [],
       "license": "LGPL-3.0-or-later",
       "page": "https://modrinth.com/mod/yacl",
+      "wiki": "https://docs.isxander.dev/yet-another-config-lib",
       "notes": "Library. On the server too: Critters and Companions reads its settings through YACL on both sides, though its mods.toml lists YACL for players' games only, so a dedicated server without YACL stops at start.",
       "library": true
     },
@@ -1860,6 +1900,7 @@
       "requires": [],
       "license": "WTFPL",
       "page": "https://modrinth.com/mod/no-chat-reports",
+      "wiki": "https://github.com/Aizistral-Studios/No-Chat-Reports/wiki",
       "notes": "Removes the '[Not Secure]' chat tags and warning for no-account players."
     },
     {
@@ -1902,6 +1943,7 @@
       ],
       "license": "LGPL-3.0-only",
       "page": "https://modrinth.com/mod/veinminer-enchantment",
+      "wiki": "https://mutils.net/veinminer",
       "notes": "Vein-mining as an enchantment. Needs VeinMiner.",
       "about": "Adds the Veinmine enchantment, which vein mining needs.",
       "about_es": "Agrega el encantamiento Veinmine, que necesita la minería de vetas."
@@ -2238,6 +2280,7 @@
       ],
       "license": "LGPL-3.0-only",
       "page": "https://modrinth.com/mod/colorwheel",
+      "wiki": "https://djefrey.github.io/colorwheel/",
       "notes": "Comes with Iris. Lets shaders draw what Flywheel renders (Create's moving contraptions, belts and shafts). Shader packs need their own Colorwheel support (Complementary r5.7+, Euphoria Patches 1.7+), so Colorwheel Patcher isn't needed. Incompatible with Iris & Oculus Flywheel Compat, which isn't in the pack.",
       "about": "Create's moving machines, belts and shafts show correctly with shaders on.",
       "about_es": "Las máquinas en movimiento, las cintas y los ejes de Create se ven bien con los shaders activados."
@@ -2263,6 +2306,7 @@
       ],
       "license": "MPL-2.0",
       "page": "https://modrinth.com/mod/euphoria-patches",
+      "wiki": "https://euphoriapatches.com",
       "notes": "Comes with Iris. An add-on for the two Complementary packs: at start it writes a patched copy of each into shaderpacks, listed beside the originals, with extra effects that are all off until turned on in the shader settings. The patch version matches Complementary r5.10.1; both move together. Its update check is off in the pack's settings.",
       "about": "Extra optional effects and settings for the Complementary shader packs, as their own entries in the shader list.",
       "about_es": "Efectos y opciones extra para los packs de shaders Complementary, como entradas propias en la lista de shaders."
@@ -2574,6 +2618,7 @@
       "requires": [],
       "license": "MPL-2.0",
       "page": "https://modrinth.com/mod/data-anchor",
+      "wiki": "https://github.com/CorgiTaco-MC/Data-Anchor/wiki",
       "notes": "Library for Enhanced Celestials 2.",
       "library": true
     },
@@ -2669,6 +2714,7 @@
       "requires": [],
       "license": "LicenseRef-Stardust-Labs-License",
       "page": "https://modrinth.com/mod/structory",
+      "wiki": "https://stardustlabs.miraheze.org/wiki/Structory",
       "notes": "Ruins and small structures (worldgen data only; one jar for 1.21-26.2, base pack format 48 = 1.21.1). Only in chunks generated after it went in."
     },
     {
@@ -2688,6 +2734,7 @@
       "requires": [],
       "license": "LicenseRef-Stardust-Labs-License",
       "page": "https://modrinth.com/mod/structory-towers",
+      "wiki": "https://stardustlabs.miraheze.org/wiki/Structory:_Towers",
       "notes": "Towers, same as Structory: worldgen only, new chunks only. Pinned to 1.0.15 (the 1.21.x build): 1.0.17's neoforge.mods.toml has no modLoader line and NeoForge refused to start with it (2026-12-04)."
     },
     {
@@ -2729,6 +2776,7 @@
       ],
       "license": "LicenseRef-Supplementaries-Team-License",
       "page": "https://modrinth.com/mod/supplementaries",
+      "wiki": "https://github.com/MehVahdJukaar/Supplementaries/wiki",
       "notes": "Decoration and gadgets: jars, signposts, notice boards, flags, slingshots and more. About 16 MB with Moonlight.",
       "about": "Decorations and gadgets: jars, signposts, notice boards, flags, slingshots and more.",
       "about_es": "Decoración y artefactos: frascos, carteles indicadores, tablones de anuncios, banderas, hondas y más."
@@ -2750,6 +2798,7 @@
       "requires": [],
       "license": "LGPL-3.0-only",
       "page": "https://modrinth.com/mod/fallingtree",
+      "wiki": "https://github.com/RakambdaOrg/FallingTree/wiki",
       "notes": "Chop one log with an axe and the whole tree falls (sneak to cut one log). Server-side only; the client part is optional."
     },
     {
@@ -2769,6 +2818,7 @@
       "requires": [],
       "license": "MIT",
       "page": "https://modrinth.com/mod/ping-wheel",
+      "wiki": "https://github.com/LukenSkyne/Minecraft-Ping-Wheel/wiki",
       "notes": "Ping a spot or mob for everyone to see: X in the pack's layout; holding the player list key shows who placed each ping. Despite the name there is no wheel: each press is one ping, and a held key repeats it. Only beta builds exist for NeoForge 1.21.1.",
       "about": "Marks a spot or mob with a ping that other players see.",
       "about_es": "Marca un lugar o un mob con un aviso que ven los demás jugadores."
@@ -2835,6 +2885,7 @@
       ],
       "license": "All Rights Reserved",
       "page": "https://github.com/FTBTeam/FTB-Library",
+      "wiki": "https://docs.feed-the-beast.com/mod-docs/mods/suite/Library/",
       "notes": "Library for FTB Teams and FTB Quests (their config screens and the buttons on the inventory screen). Not on Modrinth: only on CurseForge and FTB's own Maven (maven.ftb.dev). An exception to the Modrinth-first rule: every copy is downloaded straight from FTB's Maven (nothing is re-hosted), and the SHA-512 here matches the Maven's own .sha512 file. Its metadata needs NeoForge 21.1+, Minecraft 1.21.1 and Architectury 13.0.11+ (the pack has 13.0.12).",
       "library": true
     },
@@ -2858,6 +2909,7 @@
       ],
       "license": "All Rights Reserved",
       "page": "https://github.com/FTBTeam/FTB-Teams",
+      "wiki": "https://docs.feed-the-beast.com/mod-docs/mods/suite/Teams/",
       "notes": "Parties for FTB Quests: party members share quest progress. Open Parties and Claims uses these parties too (primaryPartySystem = ftb_teams on the server). Players make a party with the inventory button or /ftbteams party create <name>. Not on Modrinth: only on CurseForge and FTB's own Maven (maven.ftb.dev). An exception to the Modrinth-first rule: every copy is downloaded straight from FTB's Maven (nothing is re-hosted), and the SHA-512 here matches the Maven's own .sha512 file. Its metadata needs NeoForge 21.1+, Minecraft 1.21.1 and Architectury 13.0.11+ (the pack has 13.0.12).",
       "about": "Teams whose members share quest progress and land claims.",
       "about_es": "Equipos cuyos miembros comparten el progreso de las misiones y los terrenos reclamados."
@@ -2883,6 +2935,7 @@
       ],
       "license": "All Rights Reserved",
       "page": "https://github.com/FTBTeam/FTB-Quests",
+      "wiki": "https://docs.feed-the-beast.com/mod-docs/mods/suite/Quests/",
       "notes": "The quest book (chosen over Questlog and Odyssey Quests 2.0.3, which crashes players on a dedicated server). The quests are written in pack/quests/ and built by tools/build-quests.py; the server updater installs them in config/ftbquests/quests/, and the server sends them to players. Open with Y or the button on the inventory screen. Not on Modrinth: only on CurseForge and FTB's own Maven (maven.ftb.dev). An exception to the Modrinth-first rule: every copy is downloaded straight from FTB's Maven (nothing is re-hosted), and the SHA-512 here matches the Maven's own .sha512 file. Its metadata needs NeoForge 21.1+, Minecraft 1.21.1 and Architectury 13.0.11+ (the pack has 13.0.12).",
       "about": "The quest book, with the pack's chapters and rewards.",
       "about_es": "El libro de misiones, con los capítulos y las recompensas del pack."
@@ -3034,6 +3087,7 @@
       "requires": [],
       "license": "MIT",
       "page": "https://modrinth.com/mod/athena-ctm",
+      "wiki": "https://wiki.terrarium.earth/athena",
       "notes": "Library for Chipped: connected textures. Its own file says it is needed on the client only.",
       "library": true
     },
@@ -3147,6 +3201,7 @@
       ],
       "license": "LicenseRef-custom",
       "page": "https://modrinth.com/mod/lets-do-vinery",
+      "wiki": "https://lets-do.ch/wiki/vinery/",
       "notes": "Grapes, vineyards and wine making. Since 1.5.7 its Let's Do Foundation library is a mod of its own.",
       "about": "Grapes, vineyards and wine making.",
       "about_es": "Uvas, viñedos y elaboración de vino."
@@ -3170,6 +3225,7 @@
       ],
       "license": "LicenseRef-All-Rights-Reserved",
       "page": "https://modrinth.com/mod/cooking-for-blockheads",
+      "wiki": "https://mods.twelveiterations.com/minecraft/cooking-for-blockheads",
       "notes": "A kitchen whose recipe book cooks from the ingredients in nearby fridges and counters.",
       "about": "A kitchen whose recipe book cooks from the ingredients in nearby fridges and counters.",
       "about_es": "Una cocina cuyo libro de recetas cocina con los ingredientes de las heladeras y mesadas cercanas."
@@ -3212,6 +3268,7 @@
       "requires": [],
       "license": "MIT",
       "page": "https://modrinth.com/mod/exposure",
+      "wiki": "https://moddedmc.wiki/en/project/exposure/latest/docs",
       "notes": "Cameras, film and photographs you develop and hang on walls.",
       "about": "Cameras and film, with photographs that are developed and hung on walls.",
       "about_es": "Cámaras y rollos de fotos, con fotografías que se revelan y se cuelgan en las paredes."
@@ -3233,6 +3290,7 @@
       "requires": [],
       "license": "GPL-3.0-only",
       "page": "https://modrinth.com/mod/immersive-melodies",
+      "wiki": "https://github.com/Luke100000/ImmersiveMelodies/wiki",
       "notes": "Playable instruments (lute, flute, piano, drums...). About 5.6 MB.",
       "about": "Playable instruments, such as a lute, a flute, a piano and drums.",
       "about_es": "Instrumentos para tocar, como laúd, flauta, piano y batería."
@@ -3275,6 +3333,7 @@
       "requires": [],
       "license": "GPL-3.0-or-later",
       "page": "https://modrinth.com/mod/emotecraft",
+      "wiki": "https://docs.zigythebird.com/emotecraft",
       "notes": "Emotes. On the server it passes emotes between players. It bundles Player Animator 2.0.1; the pack's own 2.0.4 is newer, so NeoForge loads that one. The pack moves its emote wheel from B (the backpack's key) to Alt+P.",
       "about": "Emotes that other players see.",
       "about_es": "Emotes que ven los demás jugadores."
@@ -3296,6 +3355,7 @@
       "requires": [],
       "license": "LGPL-3.0-only",
       "page": "https://modrinth.com/mod/doggy-talents-next",
+      "wiki": "https://doggytalentsnext.wiki.gg/wiki/Doggy_Talents_Next_Wiki",
       "notes": "Tame dogs that level up and learn talents. About 11 MB.",
       "about": "Tamed dogs that level up and learn talents.",
       "about_es": "Perros domesticados que suben de nivel y aprenden talentos."
@@ -3317,6 +3377,7 @@
       "requires": [],
       "license": "LGPL-3.0-or-later",
       "page": "https://modrinth.com/mod/comforts",
+      "wiki": "https://github.com/illusivesoulworks/comforts/wiki",
       "notes": "Sleeping bags and hammocks: sleep through the night, or the day, away from home.",
       "about": "Sleeping bags and hammocks for sleeping through the night, or the day, away from home.",
       "about_es": "Bolsas de dormir y hamacas para pasar la noche, o el día, lejos de casa."
@@ -3338,6 +3399,7 @@
       "requires": [],
       "license": "LicenseRef-All-Rights-Reserved",
       "page": "https://modrinth.com/mod/aquaculture",
+      "wiki": "https://github.com/TeamMetallurgy/Aquaculture/wiki",
       "notes": "Fishing: new fish, rods with hooks and bait, fillets and treasure.",
       "about": "Fishing: new fish, rods with hooks and bait, fillets and treasure.",
       "about_es": "Pesca: peces nuevos, cañas con anzuelos y carnadas, filetes y tesoros."
@@ -3361,6 +3423,7 @@
       ],
       "license": "MPL-2.0",
       "page": "https://modrinth.com/mod/kambrik",
+      "wiki": "https://kambrik.ejekta.io/",
       "notes": "Library for Bountiful (the same 8.0.0-beta.2 build Bountiful asks for). Written in Kotlin.",
       "library": true
     },
@@ -3384,6 +3447,7 @@
       ],
       "license": "LGPL-3.0-only",
       "page": "https://modrinth.com/mod/bountiful",
+      "wiki": "https://kambrik.ejekta.io/mods/bountiful/",
       "notes": "Bounty boards: hand in items or kill mobs for rewards. Beta: 8.0.0-beta.2 is the only NeoForge 1.21.1 build.",
       "about": "Bounty boards: items to hand in and mobs to defeat, for rewards.",
       "about_es": "Tableros de recompensas: objetos para entregar y mobs para derrotar, a cambio de premios."
@@ -3452,6 +3516,7 @@
       ],
       "license": "AGPL-3.0-or-later",
       "page": "https://modrinth.com/mod/create-connected",
+      "wiki": "https://github.com/hlysine/create_connected/wiki",
       "notes": "Create add-on: extra kinetic and logistics parts, such as gearboxes, clutches and sequencers.",
       "about": "More Create parts for rotation and for moving items.",
       "about_es": "Más piezas de Create para la rotación y para mover objetos."
@@ -3524,6 +3589,7 @@
       ],
       "license": "LicenseRef-All-Rights-Reserved",
       "page": "https://modrinth.com/mod/brewin-and-chewin",
+      "wiki": "https://github.com/Monad-Modding/BrewinAndChewin/wiki",
       "notes": "Farmer's Delight add-on: kegs for fermented drinks, cheeses and other dishes.",
       "about": "Kegs for brewing drinks and aging cheeses, and the food that goes with them.",
       "about_es": "Barriles para preparar bebidas y madurar quesos, y las comidas que los acompañan."
@@ -3547,6 +3613,7 @@
       ],
       "license": "MIT",
       "page": "https://modrinth.com/mod/rustic-delight",
+      "wiki": "https://github.com/PhantomWing/RusticDelight/wiki",
       "notes": "Farmer's Delight add-on: new crops and dishes.",
       "about": "Cotton, bell peppers and coffee, with their dishes.",
       "about_es": "Algodón, morrones y café, con sus platos."
@@ -3593,6 +3660,7 @@
       ],
       "license": "MIT",
       "page": "https://modrinth.com/mod/ends-delight",
+      "wiki": "https://github.com/FoggyHillside/End-s-Delight/wiki",
       "notes": "Farmer's Delight add-on: cooking with End ingredients. A beta.",
       "about": "Meals made from End ingredients, for Farmer's Delight.",
       "about_es": "Comidas hechas con ingredientes del End, para Farmer's Delight."
@@ -3616,6 +3684,7 @@
       ],
       "license": "LicenseRef-All-Rights-Reserved",
       "page": "https://modrinth.com/mod/sophisticated-storage",
+      "wiki": "https://github.com/P3pp3rF1y/SophisticatedStorage/wiki",
       "notes": "Upgradable chests, barrels and shulker boxes, from the makers of Sophisticated Backpacks.",
       "about": "Chests, barrels and shulker boxes with upgrades, and a storage controller.",
       "about_es": "Cofres, barriles y cajas de shulker con mejoras, y un controlador de almacenamiento."
@@ -3640,6 +3709,7 @@
       ],
       "license": "LGPL-3.0-only",
       "page": "https://modrinth.com/mod/deep-aether",
+      "wiki": "https://github.com/RazorDevs/Deep-Aether/wiki",
       "notes": "Aether add-on: new biomes, mobs, materials and a boss.",
       "about": "New Aether biomes, skyjade and stratus gear, and a brass dungeon with its boss.",
       "about_es": "Biomas nuevos en el Aether, equipo de skyjade y de stratus, y una mazmorra de latón con su jefe."
@@ -3727,6 +3797,7 @@
       ],
       "license": "LicenseRef-All-Rights-Reserved",
       "page": "https://modrinth.com/mod/trashslot",
+      "wiki": "https://mods.twelveiterations.com/minecraft/trashslot",
       "notes": "Trash slot on inventory screens. The server needs it for the slot to work in multiplayer.",
       "about": "A trash slot on inventory screens that deletes what goes in it; the last item can be taken back out.",
       "about_es": "Un espacio de basura en las pantallas de inventario que borra lo que se pone ahí; el último objeto se puede recuperar."
@@ -3796,6 +3867,7 @@
       ],
       "license": "LicenseRef-All-Rights-Reserved",
       "page": "https://modrinth.com/mod/subtle-effects",
+      "wiki": "https://moddedmc.wiki/en/project/subtle-effects/latest",
       "notes": "Small particle details, with its own particle culling. Client only; the few server-side features are not used.",
       "about": "Small details in particles and sounds: sparks from fires and torches, snoring villagers, slime trails and more.",
       "about_es": "Pequeños detalles en partículas y sonidos: chispas de fuegos y antorchas, aldeanos que roncan, rastros de slime y más."
@@ -3861,6 +3933,7 @@
       ],
       "license": "MPL-2.0",
       "page": "https://modrinth.com/mod/better-clouds",
+      "wiki": "https://github.com/Qendolin/better-clouds/wiki",
       "notes": "Volumetric clouds in the vanilla style, with shaders off. With shaders on, the pack's settings leave the clouds to the shader pack (Better Clouds' Iris Support off): BSL draws its own clouds without turning the game's off, so both showed at once.",
       "about": "Layered, three-dimensional clouds in the game's own blocky style, with shaders off; with shaders on, the shader pack draws the clouds.",
       "about_es": "Nubes en capas y en tres dimensiones, con el mismo estilo de bloques del juego, con los shaders desactivados; con los shaders activados, las nubes las dibuja el pack de shaders."
@@ -3924,6 +3997,7 @@
       "requires": [],
       "license": "Apache-2.0",
       "page": "https://modrinth.com/mod/iron-furnaces",
+      "wiki": "https://github.com/Qelifern/IronFurnaces/wiki",
       "notes": "Furnace tiers from copper to netherite, plus the Rainbow Furnace. Server settings untouched.",
       "about": "Faster furnaces in tiers from copper to netherite, with augments for smoking and blasting.",
       "about_es": "Hornos más rápidos en niveles, del cobre a la netherita, con mejoras para ahumar y fundir."
@@ -3947,6 +4021,7 @@
       ],
       "license": "MIT",
       "page": "https://modrinth.com/mod/create-power-loader",
+      "wiki": "https://github.com/hlysine/create_power_loader/wiki",
       "notes": "Chunk loaders for trains and contraptions (andesite: 1 chunk; brass: 1x1 to 5x5). Bases use the claims' force-loading instead.",
       "about": "Chunk loaders driven by Create's rotation, on the ground, on trains and on contraptions.",
       "about_es": "Cargadores de chunks que funcionan con la rotación de Create, en el suelo, en trenes y en artefactos."
@@ -3995,6 +4070,7 @@
       ],
       "license": "LicenseRef-All-Rights-Reserved",
       "page": "https://modrinth.com/mod/borninchaos",
+      "wiki": "https://borninchaosmod.fandom.com/wiki/Born_in_Chaos_Minecraft_Mod_Wiki",
       "notes": "Aggressive mobs, a boss, structures, weapons and armor (MCreator). Mobs and structures can be turned off with game rules.",
       "about": "Many new monsters with their own tactics, a boss, new structures, weapons and armor.",
       "about_es": "Muchos monstruos nuevos con sus propias tácticas, un jefe, estructuras nuevas, armas y armaduras."
@@ -4037,6 +4113,7 @@
       "requires": [],
       "license": "LGPL-2.1 (code), All Rights Reserved (assets)",
       "page": "https://github.com/TeamTwilight/twilightforest",
+      "wiki": "https://github.com/TeamTwilight/twilightforest/wiki",
       "notes": "The Twilight Forest dimension: a progression of bosses, each opening the next biome. Reached through a pool of water framed with flowers, with a diamond thrown in. Not on Modrinth: its team publishes it on CurseForge, which the pack doesn't use, and on its own Maven (maven.tamaized.com), which its README names. Every copy is downloaded straight from that Maven (nothing is re-hosted), and the SHA-512 here matches the Maven's own .sha512 file. The site needs CosmioCraft app 0.7.5 or later. The version number doesn't tell the Minecraft version: 4.8.x is 1.21.1 (its mods.toml: minecraft [1.21.1], NeoForge 21.1.209 or later), while the later 4.7.x, such as 4.7.3394, are 1.21.4. 4.8.3853 is the newest for 1.21.1 (2026-11-04). Has its own support for Curios, JEI, Jade, Create, Farmer's Delight, the Aether and Artifacts.",
       "about": "The Twilight Forest: an endless enchanted forest with hollow hills, mazes, castles and a chain of bosses, reached through a pool ringed with flowers.",
       "about_es": "The Twilight Forest: un bosque encantado sin fin, con colinas huecas, laberintos, castillos y una cadena de jefes, al que se llega por un estanque rodeado de flores."
@@ -4060,6 +4137,7 @@
       ],
       "license": "LicenseRef-All-Rights-Reserved",
       "page": "https://modrinth.com/mod/the-bumblezone",
+      "wiki": "https://github.com/TelepathicGrunt/Bumblezone/wiki",
       "notes": "A dimension inside a giant beehive, entered by throwing an ender pearl at a bee nest or beehive (or by a piston pushing into one) and left by going below its floor or above its ceiling. Honey, bees, pollen, Bee Armor, the Bee Queen's trades and her Queen's Desire advancements, and the Sempiternal Sanctum's essence trials. Carries Athena 4.0.6 (connected textures) and Resourceful Lib 3.0.12 inside its jar. Better Advancements is an optional companion, not included. Makes no web requests.",
       "about": "The Bumblezone: a dimension inside a giant beehive, entered by throwing an ender pearl at a bee nest or beehive, with honey, bees, new blocks and a Bee Queen to trade with.",
       "about_es": "The Bumblezone: una dimensión dentro de una colmena gigante, a la que se entra tirando una perla de ender a un nido de abejas o una colmena, con miel, abejas, bloques nuevos y una Abeja Reina con quien comerciar."
@@ -4081,6 +4159,7 @@
       "requires": [],
       "license": "GPL-3.0-only",
       "page": "https://modrinth.com/mod/timeless-and-classics-zero",
+      "wiki": "https://tacwiki.mcma.club/",
       "notes": "Guns with realistic animations, attachments, fire modes and recoil, made at the Gun Smith Table; ammo at the Ammo Assembly Table and attachments at the Attachment Table. Its default gun pack (70 guns, 25 ammo types, 128 attachments) is inside the jar and is copied into the tacz folder at start, with its advancements and recipes. The official NeoForge 1.21.1 build. The pack turns off block damage by explosive ammo, glass breaking by bullets and blocks set on fire by ammo (config/tacz-common.toml). Its code is GPL-3.0 and its assets CC BY-NC-ND 4.0. Carries BCEL, Commons Math, LuaJ and Simple Bedrock Model inside its jar. Makes no web requests.",
       "about": "Timeless and Classics Zero: guns with realistic animations, attachments and recoil, made at a Gun Smith Table, with ammo, ammo boxes and racks to show them on.",
       "about_es": "Timeless and Classics Zero: armas de fuego con animaciones realistas, accesorios y retroceso, que se fabrican en una Mesa de armero, con munición, cajas de munición y soportes para exhibirlas."
@@ -4148,6 +4227,7 @@
       "requires": [],
       "license": "LGPL-3.0-only",
       "page": "https://modrinth.com/mod/moogs-structure-lib",
+      "wiki": "https://github.com/FinnSetchell/MoogsStructureLib/wiki",
       "notes": "Library for Moog's structure mods (server only, like YUNG's API)."
     },
     {
@@ -4169,6 +4249,7 @@
       ],
       "license": "MIT",
       "page": "https://modrinth.com/mod/moogs-voyager-structures",
+      "wiki": "https://moogs-mods.fandom.com/wiki/Moog%27s_Voyager_Structures",
       "notes": "Overworld structures: ruins, camps, towers and small builds (world generation, server only). Tested with the pack on 2026-12-20."
     },
     {
@@ -4232,6 +4313,7 @@
       ],
       "license": "LGPL-3.0-only",
       "page": "https://modrinth.com/mod/mes-moogs-end-structures",
+      "wiki": "https://moogs-mods.fandom.com/wiki/Moog%27s_End_Structures",
       "notes": "Outer End structures (world generation, server only)."
     },
     {
@@ -4413,6 +4495,7 @@
       "requires": [],
       "license": "MIT",
       "page": "https://modrinth.com/mod/resourceful-config",
+      "wiki": "https://config.wiki.teamresourceful.com/",
       "notes": "Library.",
       "library": true
     },

@@ -37,6 +37,7 @@ function mod(slug: string, options: { extra?: boolean; requires?: string[] } = {
     requires: options.requires ?? [],
     notes: '',
     page: '',
+    wiki: '',
     about: { en: '', es: '' },
     library: false,
     comesWith: [],

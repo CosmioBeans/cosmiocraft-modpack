@@ -34,6 +34,23 @@ export function isModPage(url: string): boolean {
   return MOD_PAGE_PREFIXES.some((prefix) => url.startsWith(prefix)) && URL.canParse(url);
 }
 
+/**
+ * A mod's wiki or documentation, from the pack's data. Mods keep theirs on sites of their own, so the Guide opens
+ * any site, and only a plain https address: a site's name, and no user name, password or port (pack/data.ts,
+ * service/guide.ts; tools/build-release.py holds the pack's list to the same rule).
+ */
+export function isWikiLink(url: string): boolean {
+  if (!url.startsWith('https://') || /\s/.test(url) || !URL.canParse(url)) return false;
+  const parts = new URL(url);
+  return (
+    parts.protocol === 'https:' &&
+    parts.hostname.includes('.') &&
+    parts.username === '' &&
+    parts.password === '' &&
+    parts.port === ''
+  );
+}
+
 export function isAllowedLink(url: string): boolean {
   return LINK_PREFIXES.some((prefix) => url.startsWith(prefix)) && URL.canParse(url);
 }

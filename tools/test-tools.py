@@ -132,6 +132,19 @@ class ReleaseChecks(unittest.TestCase):
         self.assertProblem(change(base_mods(), "tacz-extra-guns", requires=[]), "timeless-and-classics-zero")
         self.assertProblem(change(base_mods(), "tacz-extra-guns", about_es=None), "tacz-extra-guns", "about_es")
 
+    def test_a_wiki_is_a_plain_https_address(self):
+        good = "https://wiki.example.org/sodium/Home?page=1#top"
+        self.assertEqual(pack_problems(change(base_mods(), "sodium", wiki=good)), [])
+        for bad in ("http://wiki.example.org/", "wiki.example.org", "", 7, "https://wiki.example.org/a b",
+                    "https://user:secret@wiki.example.org/", "https://wiki.example.org:8443/", "https://localhost/",
+                    "https://[::1/"):
+            self.assertProblem(change(base_mods(), "sodium", wiki=bad), "sodium", "'wiki'")
+        self.assertProblem(change(base_mods(), "sodium", wiki="https://modrinth.com/mod/sodium/"), "sodium",
+                           "page again")
+        # Checked on every entry, also one the pack doesn't ship.
+        self.assertProblem(change(base_mods(), "sodium", status="rejected", wiki="ftp://example.org/"), "sodium",
+                           "'wiki'")
+
     def test_what_comes_with_an_extra_is_client_only(self):
         self.assertProblem(change(base_mods(), "colorwheel", side="both"), "colorwheel", "make it side client")
 
@@ -1492,7 +1505,7 @@ class GuideReferences(unittest.TestCase):
         def ignored(paths):
             return {path for path in paths if path.startswith(("downloads", "dist/", "app/node_modules"))}
         text = ("`tools/check-mods.py` `tools/` `app/src/core` `mods\\scripts\\gradlew.ps1` `.\\mods\\scripts\\gradlew.ps1`\n"
-                "`downloads/` `dist/release.json` `pack/guide.json` `app/src/core/service.ts:12`\n"
+                "`downloads/` `dist/release.json` `pack/crash-rules.json` `app/src/core/service.ts:12`\n"
                 "`config/sodium-options.json` `logs/latest.log` `/srv/minecraft/server` `tools/check-<name>.py`\n"
                 "`server/*.sh` `python tools/check-mods.py` `https://example.com/tools/x` `README.md`\n"
                 "`tools/check-gone.py` and `app/src/gone/`\n"

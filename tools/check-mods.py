@@ -278,9 +278,9 @@ def installer_filename(manifest):
 def old_files(manifest, folder=CACHE):
     """
     The jars and zips in downloads/ that nothing reads any more, by name. A file stays when an included or optional
-    entry pins it, and when a tool fetches it under a fixed name: NeoForge's installer (here), its universal jar
-    (a tool that is not released yet) and Minecraft's own server jar (tools/check-quests.py). Fonts, license
-    texts and language files are other tools' and are not jars or zips.
+    entry pins it, and when a tool fetches it under a fixed name: NeoForge's installer and its universal jar (here)
+    and Minecraft's own server jar (tools/check-quests.py). Fonts, license texts and language files are other
+    tools' and are not jars or zips.
     """
     kept = {m["filename"] for m in manifest["mods"] if m["status"] in ("included", "optional")}
     kept.add(installer_filename(manifest))

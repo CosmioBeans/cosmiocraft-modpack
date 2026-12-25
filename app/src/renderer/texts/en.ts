@@ -998,6 +998,7 @@ export const en = {
     gunPack: 'Gun pack for Timeless and Classics Zero, on the server and in every game.',
     comesWith: (names: string[]) => `Installed with ${list(names)}, from Extras & graphics.`,
     page: 'Mod page',
+    wiki: 'Wiki',
     chapters: 'Quest chapters',
     chapterCount: (chapters: number, quests: number) =>
       `${plural(chapters, '1 chapter', `${chapters} chapters`)}, ${plural(quests, '1 quest', `${quests} quests`)}`,

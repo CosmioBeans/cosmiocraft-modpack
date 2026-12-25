@@ -95,6 +95,7 @@ Every mod, shader pack and gun pack is an entry in [`pack/mods.json`](pack/mods.
 | Field | Meaning |
 |---|---|
 | `name`, `slug`, `page` | Name, Modrinth slug (or another unique id) and page |
+| `wiki` | The mod's own wiki or documentation, as its page or repository names it; left out when it has none. A plain https address on any site, linked beside the page in the app's Pack guide and in `docs/mods.md` |
 | `type` | `mod` (the default), `shaderpack` (an Iris zip) or `gunpack` (a Timeless and Classics Zero zip, for the server and every game). Other types need CosmioCraft app 0.5.0 or later |
 | `source`, `project_id`, `version_id`, `version`, `version_type` | The source (`modrinth`, `ftb-maven`, `tf-maven`, or `github` for the pack's own mods), its ids there and the version |
 | `filename`, `url`, `sha512`, `size` | The exact file; a download whose SHA-512 doesn't match is refused |
@@ -153,7 +154,7 @@ Rules:
     `tools/check-mods.py` fails when mods of the server's set do that, the game's own files included, and
     [`pack/data-overrides.toml`](pack/data-overrides.toml) doesn't list them for that namespace. Read what each
     copy does first: what it takes away from the game or from the other mod is fixed in the CosmioCraft mod, which
-    can ship the file again, or told to players in a quest or a mod page.
+    can ship the file again, or told to players in a quest.
 14. **A chest in a structure has its loot table:** the game fills a chest, a barrel, a pot or a vault with nothing, and
     logs nothing, when the loot table its structure piece names doesn't exist: a misspelled or renamed table, or one of
     a mod the pack lacks. `tools/check-mods.py` reads every structure piece of the server's set, the rewards of its

@@ -44,6 +44,7 @@ themselves, which this script does not.
 """
 import datetime, gzip, hashlib, importlib.util, io, json, os, re, shutil, subprocess, sys, tarfile, time, tomllib
 import zipfile
+from urllib.parse import urlsplit
 
 TOOLS = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(TOOLS)
@@ -157,6 +158,27 @@ def changelog_top(dev=False):
 
 # ---------------------------------------------------------------- checks
 
+def wiki_problems(m):
+    """
+    What is wrong with an entry's 'wiki', the address of the mod's own wiki or documentation. The app's Pack guide
+    and docs/mods.md link it beside the mod's page, and the app opens it in the player's browser, on any site: so it
+    is a plain https address, without a name, password or port, and not the mod's page again.
+    """
+    wiki = m.get("wiki")
+    if not isinstance(wiki, str) or not wiki.startswith("https://") or any(c.isspace() for c in wiki):
+        return ["'wiki' isn't an https address"]
+    try:
+        parts = urlsplit(wiki)
+        plain = "." in (parts.hostname or "") and not (parts.username or parts.password or parts.port)
+    except ValueError:
+        plain = False
+    if not plain:
+        return ["'wiki' isn't a plain https address (a site's name, and no user name, password or port)"]
+    if wiki.rstrip("/") == str(m.get("page", "")).rstrip("/"):
+        return ["'wiki' is the mod's page again; leave it out when the mod has no wiki"]
+    return []
+
+
 def check_pack(manifest, keybinds, settings):
     check_mods = load_module("check_mods", "check-mods.py")   # its rules for urls, file names and the loader
     problems = []
@@ -184,6 +206,8 @@ def check_pack(manifest, keybinds, settings):
             problems.append(f"{where}: size isn't a positive whole number")
         if any(c in str(m.get(f, "")) for f in ("name", "filename", "url") for c in "\t\r\n"):
             problems.append(f"{where}: a tab or line break in name, filename or url")
+        if "wiki" in m:
+            problems += [f"{where}: {p}" for p in wiki_problems(m)]
         kind = check_mods.file_type(m)
         rule = TYPE_RULES.get(kind)
         if kind not in check_mods.TYPES and m.get("status") not in ("included", "optional"):

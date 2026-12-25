@@ -21,7 +21,7 @@ import {
   SnbtError,
   type QuestBookInfo,
 } from './quests.ts';
-import { isModPage, PACK_NAME } from '../../shared/app.ts';
+import { isModPage, isWikiLink, PACK_NAME } from '../../shared/app.ts';
 import { LANGUAGES, type Language, type PackText } from '../../shared/types.ts';
 
 export type PackDataProblem =
@@ -117,6 +117,8 @@ export interface ModEntry {
   notes: string;
   /** The mod's page (an https address), or "". */
   page: string;
+  /** The mod's own wiki or documentation (an https address, on any site), or "". */
+  wiki: string;
   /** What the mod adds, written for players: in English and in Spanish, or "" where mods.json has no line. */
   about: { en: string; es: string };
   /** A library other mods need, which adds nothing of its own. */
@@ -426,6 +428,7 @@ export function readMods(content: string): ModsManifest {
       : [];
     const notes = optionalText(item.notes);
     const page = optionalText(item.page);
+    const wiki = optionalText(item.wiki);
     const mod: ModEntry = {
       name,
       slug: text(item, 'slug', F, where),
@@ -441,6 +444,8 @@ export function readMods(content: string): ModsManifest {
       notes,
       // A page elsewhere than the mod sites isn't shown: the app opens only those.
       page: isModPage(page) ? page : '',
+      // Any site, as a plain https address; releases before the field have none.
+      wiki: isWikiLink(wiki) ? wiki : '',
       about: { en: optionalText(item.about).trim(), es: optionalText(item.about_es).trim() },
       // Releases before "library" was in mods.json say so in the notes.
       library: typeof item.library === 'boolean' ? item.library : /^library\b/i.test(notes.trim()),

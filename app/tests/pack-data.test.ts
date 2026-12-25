@@ -277,6 +277,29 @@ describe('the pack data', () => {
     );
   });
 
+  it("reads a mod's wiki from any site, as a plain https address only", () => {
+    const wikiOf = (wiki: unknown) => readMods(mod({ wiki })).mods[0]?.wiki;
+    expect(wikiOf('https://wiki.example.org/Home?page=1#top')).toBe(
+      'https://wiki.example.org/Home?page=1#top',
+    );
+    // A release from before the field, and every address a browser shouldn't be sent to.
+    for (const none of [
+      undefined,
+      42,
+      '',
+      'http://wiki.example.org/',
+      'wiki.example.org',
+      'https://user:secret@wiki.example.org/',
+      'https://wiki.example.org:8443/',
+      'https://localhost/',
+      'https://wiki.example.org/a b',
+      'javascript:alert(1)',
+      'file:///C:/Windows',
+    ]) {
+      expect(wikiOf(none)).toBe('');
+    }
+  });
+
   it("has a line or a library mark for every mod in the pack's own list", () => {
     const players = readMods(packTexts()['mods.json']).mods.filter(
       (m) =>

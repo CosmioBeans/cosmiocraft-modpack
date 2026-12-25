@@ -132,6 +132,14 @@
   font-weight: 600;
 }
 
+/* A mod's links, at the row's end: its wiki, where it has one, then its page. */
+.links {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 20px;
+}
+
 .pageLink {
   flex: none;
   min-height: 32px;

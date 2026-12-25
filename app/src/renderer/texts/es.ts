@@ -1000,6 +1000,7 @@ export const es: Texts = {
     gunPack: 'Pack de armas para Timeless and Classics Zero, en el servidor y en cada juego.',
     comesWith: (names) => `Se instala con ${list(names)}, desde Extras y gráficos.`,
     page: 'Página del mod',
+    wiki: 'Wiki',
     chapters: 'Capítulos de misiones',
     chapterCount: (chapters, quests) =>
       `${plural(chapters, '1 capítulo', `${chapters} capítulos`)}, ${plural(quests, '1 misión', `${quests} misiones`)}`,
