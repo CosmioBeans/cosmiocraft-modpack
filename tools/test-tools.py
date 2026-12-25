@@ -1770,7 +1770,12 @@ class Titles(unittest.TestCase):
             "rule)",
             "docs/x.md:13: '[Signed releases](#x) and `state.json`' is a heading and not in Title Case: 'Signed "
             "Releases and `state.json`' (tools/titles.py has the rule)"])
-        self.assertEqual(check_docs.title_problems("mods/noctilume/docs/x.md", text), [])
+        # A guide under a path named in TITLES_LATER is left alone.
+        later, check_docs.TITLES_LATER = check_docs.TITLES_LATER, ("mods/later/",)
+        try:
+            self.assertEqual(check_docs.title_problems("mods/later/docs/x.md", text), [])
+        finally:
+            check_docs.TITLES_LATER = later
 
 
 if __name__ == "__main__":

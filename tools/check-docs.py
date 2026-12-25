@@ -184,8 +184,8 @@ def git_ignored(paths):
 HEADING = re.compile(r"^#{1,6} (.+?)\s*$")
 TABLE_RULE = re.compile(r"^\s*\|(\s*:?-{3,}:?\s*\|)+\s*$")
 LINKED = re.compile(r"\[([^\]]*)\]\([^)]*\)")
-# Guides not held to Title Case yet: the dimension mod's, which is not in the pack and is written apart from it.
-TITLES_LATER = ("mods/noctilume/",)
+# Guides not held to Title Case yet, each by the start of its path. None now.
+TITLES_LATER = ()
 
 
 def title_problems(doc, text):
