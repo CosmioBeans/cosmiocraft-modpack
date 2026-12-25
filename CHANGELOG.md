@@ -5,6 +5,29 @@ it applies to a modpack: a new major version for a change that needs a new world
 new Minecraft version), a minor version for added or removed mods and quests, and a patch version for fixes and
 updated mod versions.
 
+## [1.8.1] - 2026-12-25
+
+Items are linked in chat by the pack's own mod, from any window that shows them and by name, and the hotbar's frame
+is even in the dark look.
+
+### For players
+
+- Items are linked in chat by the pack's own mod, with the CosmioCraft mod 0.2.13, in place of Quark's item sharing
+  (`"Item Sharing"` in `config/quark-common.toml`, now off). **Shift+T** with the cursor over an item links it in any
+  window that shows the item's description: an inventory, a chest, a backpack, the recipe book, Just Enough Items'
+  list and recipes. An item out of a list need not be had. A **[** in the chat line lists the items whose names fit
+  what is typed after it, with their pictures and mods: Tab or a click takes one, the arrow keys move through them.
+  A link shows the item's small picture and name; the mouse over it shows the item, a click opens its recipes in
+  Just Enough Items, and the other mouse button what it is used in. **Saying hello** (Welcome) names both ways.
+- The hotbar's frame is the same from the first slot to the last in the dark look, with the CosmioCraft mod 0.2.13:
+  the frame in one blue of the sky, and the frame around the slot in use in the stars' light.
+
+### For servers
+
+- The server decides what a link shows, with the CosmioCraft mod 0.2.13: an item in a player's own slot is read
+  there, as it is, and any other item comes as it is made, without enchantments, wear or a name of its own. Quark's
+  item sharing is off on the server too (`"Item Sharing"` in `config/quark-common.toml`).
+
 ## [1.8.0] - 2026-12-24
 
 The pack's own dark look for the windows of the game and its mods, in place of Mindful Darkness, items from the mobs
@@ -1245,6 +1268,7 @@ The first public release.
 - An updater that backs up what it replaces, warns players, restarts the server, and undoes an update that doesn't
   start; `--rollback` undoes the last update.
 
+[1.8.1]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.8.1
 [1.8.0]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.8.0
 [1.7.0]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.7.0
 [1.6.5]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.6.5
