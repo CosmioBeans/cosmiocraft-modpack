@@ -33,6 +33,9 @@ the server, since a refused player's game has none of its files.
   everywhere ([The menus](#the-menus));
 - the dark look of the windows of the game and its mods: the night sky under a rim of grass, painted onto their
   pictures as the game reads them ([The dark look](#the-dark-look));
+- item links in chat: Shift+T links the item under the mouse in any window, an opening bracket in the chat line
+  lists items to link by name, and a link shows the item's picture and description to everyone
+  ([Item links in chat](#item-links-in-chat));
 - the pack's icon in place of the game's grass block: on the game's window (the taskbar and the window's corner on
   Windows and Linux, the dock on a Mac), and in the server list for a server without a `server-icon.png` of its own.
   The pictures are in `assets/cosmiocraft/icons`, drawn by `tools/draw-brand.py`;
@@ -229,6 +232,47 @@ A player's `config/cosmiocraft-look.json` is read once, as the game starts, and 
 the last word: `"somemod:textures/screens/*"` adds a mod's windows kept in another folder, `"!somemod:*"` leaves a
 mod alone. With Mindful Darkness in the game the look stays off, since two dark looks would paint over each other.
 
+## Item links in chat
+
+A link is an item's name in brackets in a chat message, with the item's small picture in front. The mouse over it
+shows the item as an inventory does, a click opens its recipes in Just Enough Items, the other mouse button what it
+is used in, and a click with Shift writes the link into the chat line. A message holds up to 8 links. Quark's item
+sharing, which answers the same keys, is off in the pack (`pack/settings.json`).
+
+A player makes a link in two ways (`client/links`):
+
+- **The key** (`key.cosmiocraft.link_item`, Shift+T in a window) links the item under the mouse, as a chat message
+  of its own. Under the mouse is any item whose description the game is showing: `ClientLinks` hears of every
+  description drawn (`RenderTooltipEvent.Pre`), so the key works in an inventory, a chest, a backpack, the recipe
+  book, a recipe viewer's list and recipes and a quest's reward, with no code for any of them. Where no description
+  shows, the slot under the mouse and Just Enough Items (`JeiLinks`) are asked. The key does nothing while text is
+  being typed.
+- **Typing.** An opening bracket in the chat line starts a link, and a list above the line shows the items whose
+  names fit what follows, each with its picture and its mod (`ChatLinkList`). The list narrows with every letter:
+  names that start with the letters come first, then names with a word that starts with them, then names that hold
+  them (`LinkSearch`, which leaves out case and accents). Tab takes the marked row, the arrow keys move the mark,
+  Enter takes the row once the mark has been moved, Escape puts the list away, and the mouse marks, takes and
+  scrolls. Before any letter the list holds the items in the player's hands and the last few linked. The items are
+  the game's own list of all items, the search of the creative inventory, in the language of the game (`LinkNames`).
+  A name in brackets that will be a link is green in the chat line; a name written out in full links without the
+  list when one item alone has it.
+
+**How a link travels.** The message itself is ordinary chat with the name in brackets, so the game's guards and the
+server's log see it as any message, and a server without the mod shows the text. Right before the message, the
+player's game sends the optional channel `cosmiocraft:item_links` (`LinkPayload`): for each name, where its item is.
+`ItemLinks` puts the links into the message when it comes (`ServerChatEvent`), and decides itself what each shows:
+
+- an item in one of the player's slots is named by its place, and the server reads it there, so a link to a
+  player's sword shows the sword they have, with its enchantments and wear;
+- any other item (out of a recipe viewer, the recipe book, the typed list) need not be had, and is sent along. The
+  server sets back what an item gains in use (enchantments, wear, a name, lore, trims, contents), so no link shows
+  gear nobody has;
+- an item of more than 8,192 bytes links as the plain item of its kind.
+
+Every player sees a link's name in the language of their own game. The picture in a chat line is drawn by
+`ChatPictures` in the room the server leaves after the bracket (`ChatComponentMixin` wraps the game's drawing of a
+line); a game without the mod shows the room as three spaces.
+
 ## Requirements
 
 - Temurin JDK 21 ([adoptium.net](https://adoptium.net/)), with `JAVA_HOME` pointing at it while Gradle runs. The
@@ -298,6 +342,7 @@ that uses them lives in an `integration` package. Each repository may serve only
 | Architectury API 13.0.12 (FTB's events use its types) | `dev.architectury:architectury-neoforge` | maven.architectury.dev |
 | Chunky 1.4.23 (server mod only) | `org.popcraft:chunky-common`, the API part | repo.codemc.io |
 | Simple Voice Chat API 2.6.20, inside Simple Voice Chat 2.6.22 (both-sides mod only) | `de.maxhenkel.voicechat:voicechat-api` | maven.maxhenkel.de |
+| Just Enough Items 19.64.0.455 (both-sides mod only; named by its file's id, and not in `neoforge.mods.toml`: it finds the mod's plugin itself) | `maven.modrinth:jei` | api.modrinth.com/maven |
 
 ## The local test server
 

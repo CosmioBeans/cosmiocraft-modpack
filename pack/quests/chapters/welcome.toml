@@ -81,7 +81,7 @@ text = [
   "Proximity voice chat: push-to-talk is Z, V opens the voice menu, N mutes the microphone.",
   "Tapping X pings a spot for friends; holding X opens the ping wheel.",
   "In chat, codes such as :smile: turn into emoji, and the button at the end of the chat line lists them all.",
-  "Shift+T with the cursor over an item links it in chat (Quark): the others hover over its name to see it.",
+  "Shift+T with the cursor over an item links it in chat, and a [ in the chat line lists items to link by name: the others hover over the link to see the item.",
   "A chat message, or a few words over voice chat, completes this quest.",
 ]
 advancement = "cosmiocraft:social/talk"

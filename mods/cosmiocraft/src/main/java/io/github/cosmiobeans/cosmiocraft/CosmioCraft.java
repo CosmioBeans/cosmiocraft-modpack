@@ -8,6 +8,7 @@ import io.github.cosmiobeans.cosmiocraft.integration.EtchedStructures;
 import io.github.cosmiobeans.cosmiocraft.integration.LunarEvents;
 import io.github.cosmiobeans.cosmiocraft.integration.QuestRepeats;
 import io.github.cosmiobeans.cosmiocraft.integration.Speaking;
+import io.github.cosmiobeans.cosmiocraft.links.ItemLinks;
 import io.github.cosmiobeans.cosmiocraft.network.Networking;
 import io.github.cosmiobeans.cosmiocraft.pack.PackIdentity;
 import io.github.cosmiobeans.cosmiocraft.pack.VeinminerDownloads;
@@ -44,6 +45,7 @@ public final class CosmioCraft {
         identity.differences().forEach(d -> LOGGER.warn("CosmioCraft: a mod both sides need differs from the release data: {}", d));
         VeinminerDownloads.remove(FMLPaths.CONFIGDIR.get());
         Networking.register(modBus);
+        ItemLinks.register();
         Triggers.register(modBus);
         SpawnModifiers.register(modBus);
         OwnDimensions.register();

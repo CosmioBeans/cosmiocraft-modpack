@@ -168,6 +168,11 @@ public final class Look {
         return judgedOwnText;
     }
 
+    /** Whether the dark look is on, for what the mod draws itself. */
+    public static boolean on() {
+        return Settings.ON;
+    }
+
     /** The color for the ground of a list a mod fills in itself: the look's, or the mod's with the look off. */
     public static int listGround(int color) {
         return Settings.ON ? LIST_GROUND : color;

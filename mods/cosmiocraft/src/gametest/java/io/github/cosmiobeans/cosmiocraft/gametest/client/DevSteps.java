@@ -120,7 +120,8 @@ import org.slf4j.Logger;
  *                                      first offer, a stonecutter's first recipe)
  * close                                closes the open screen
  * key c down                           presses that key (a letter, a digit, one of ; , . [ \, "delete", "alt", "ctrl",
- *                                      "shift", "f6" or "escape") with Windows' own message to the game's window,
+ *                                      "shift", "f6", "tab", "enter", "up", "down" or "escape") with Windows' own
+ *                                      message to the game's window,
  *                                      so everything that reads the keyboard sees it, with or without the focus;
  *                                      "up" lets go.
  *                                      Windows only
@@ -575,6 +576,22 @@ public final class DevSteps {
             case "f6" -> {
                 glfwKey = GLFW.GLFW_KEY_F6;
                 windowsKey = User32.VK_F6;
+            }
+            case "tab" -> {
+                glfwKey = GLFW.GLFW_KEY_TAB;
+                windowsKey = User32.VK_TAB;
+            }
+            case "enter" -> {
+                glfwKey = GLFW.GLFW_KEY_ENTER;
+                windowsKey = User32.VK_RETURN;
+            }
+            case "up" -> {
+                glfwKey = GLFW.GLFW_KEY_UP;
+                windowsKey = User32.VK_UP;
+            }
+            case "down" -> {
+                glfwKey = GLFW.GLFW_KEY_DOWN;
+                windowsKey = User32.VK_DOWN;
             }
             default -> {
                 // GLFW numbers the printed keys by their US character; Windows numbers the signs its own way.

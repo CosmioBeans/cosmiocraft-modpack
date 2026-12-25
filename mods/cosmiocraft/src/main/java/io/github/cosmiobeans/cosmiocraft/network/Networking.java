@@ -2,6 +2,8 @@ package io.github.cosmiobeans.cosmiocraft.network;
 
 import io.github.cosmiobeans.cosmiocraft.CosmioCraft;
 import io.github.cosmiobeans.cosmiocraft.integration.VoiceChatServerPort;
+import io.github.cosmiobeans.cosmiocraft.links.ItemLinks;
+import io.github.cosmiobeans.cosmiocraft.links.LinkPayload;
 import io.github.cosmiobeans.cosmiocraft.pack.PackIdentity;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
@@ -14,7 +16,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
-/** The mod's two channels, and the server's side of them. */
+/** The mod's three channels, and the server's side of them. */
 public final class Networking {
     /**
      * Not a channel: the id under which the server adds its pack version to NeoForge's list of failed channels when it
@@ -48,6 +50,9 @@ public final class Networking {
         event.registrar(ServerTickPayload.VERSION)
                 .optional()
                 .playToClient(ServerTickPayload.TYPE, ServerTickPayload.CODEC, (payload, context) -> receiver.onServerTick(payload));
+        event.registrar(LinkPayload.VERSION)
+                .optional()
+                .playToServer(LinkPayload.TYPE, LinkPayload.CODEC, ItemLinks::received);
     }
 
     private static void onServerStarted(ServerStartedEvent event) {

@@ -136,5 +136,7 @@
   "cosmiocraft.tip.undergarden": "El portal de la Undergarden es un marco de ladrillos de piedra, armado como un portal del Nether y encendido con un catalizador.",
   "cosmiocraft.tip.space": "Los cohetes de Northstar son artefactos animados de Create que vuelan a la Luna, Marte, Venus y Mercurio.",
   "cosmiocraft.tip.app": "La app de CosmioCraft instala y actualiza el pack, y conserva los ajustes y las teclas que cada jugador cambió.",
-  "cosmiocraft.common_works": "Obras comunes"
+  "cosmiocraft.common_works": "Obras comunes",
+  "key.cosmiocraft.link_item": "Enlazar objeto en el chat",
+  "cosmiocraft.links.no_server": "Este servidor no tiene enlaces de objetos."
 }

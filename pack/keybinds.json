@@ -2687,6 +2687,18 @@
       "note_ko": "빈손으로 웅크리기와 오른쪽 버튼, 모드 설계대로"
     },
     {
+      "name": "key.cosmiocraft.link_item",
+      "key": "key.keyboard.t",
+      "modifier": "SHIFT",
+      "group": "Inventory",
+      "label": "Link item in chat",
+      "label_es": "Enlazar objeto en el chat",
+      "about": "With the cursor over an item, in an inventory, a container or the recipe viewer, puts a link to it in chat.",
+      "about_es": "Con el cursor sobre un objeto, en un inventario, un contenedor o el visor de recetas, pone un enlace a ese objeto en el chat.",
+      "note": "Windows with items only; the keys of Quark's item sharing, which the pack turns off",
+      "note_es": "Solo en ventanas con objetos; las teclas del compartir objetos de Quark, que el pack apaga"
+    },
+    {
       "name": "key.trashslot.toggle",
       "key": "key.keyboard.t",
       "modifier": "CONTROL",

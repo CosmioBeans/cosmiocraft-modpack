@@ -2,6 +2,15 @@
 
 ## 0.2.13
 
+- Item links in chat. Shift+T with the mouse over an item links it: in an inventory, a chest, a backpack, the recipe
+  book, Just Enough Items' list and recipes, and anywhere else the game shows an item's description. An item out of a
+  list need not be had. In the chat line, an opening bracket lists the items whose names fit what is typed after it,
+  with their pictures and mods; Tab or a click takes one, the arrow keys move through them. A link is the item's name
+  in brackets with its small picture in front: the mouse over it shows the item, a click opens its recipes in Just
+  Enough Items, the other mouse button what it is used in. The server decides what a link shows: an item in a
+  player's own slot is read there, as it is, and any other item comes as it is made, without enchantments, wear or a
+  name of its own. The key is `key.cosmiocraft.link_item`, the channel `cosmiocraft:item_links` (optional: a game
+  joins a server without it, and links stay text there).
 - The hotbar's frame is the same from the first slot to the last. The dark look read some of the frame's grays as a
   drawing and painted only those light, which left the frame in pieces: a corner here, half a line there. The hotbar,
   the slot of the other hand beside it and the frame around the slot in use now have a painter of their own

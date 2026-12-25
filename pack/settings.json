@@ -143,6 +143,13 @@
     },
     {
       "file": "config/quark-common.toml",
+      "section": "management",
+      "key": "\"Item Sharing\"",
+      "value": "false",
+      "why": "The CosmioCraft mod links items in chat (Shift+T over an item in any window, or a bracket in the chat line); Quark's own sharing on the same keys stays off so one press sends one link."
+    },
+    {
+      "file": "config/quark-common.toml",
       "section": "experimental",
       "key": "\"Variant Selector\"",
       "value": "true",
@@ -317,6 +324,13 @@
       "key": "\"Double Door Opening\"",
       "value": "false",
       "why": "Open Together opens both halves of a double door, also by redstone; Quark's own feature, which works by hand only, stays off so two mods don't turn the same second door."
+    },
+    {
+      "file": "config/quark-common.toml",
+      "section": "management",
+      "key": "\"Item Sharing\"",
+      "value": "false",
+      "why": "The CosmioCraft mod links items in chat (Shift+T over an item in any window, or a bracket in the chat line); Quark's own sharing on the same keys stays off so one press sends one link."
     },
     {
       "file": "config/quark-common.toml",

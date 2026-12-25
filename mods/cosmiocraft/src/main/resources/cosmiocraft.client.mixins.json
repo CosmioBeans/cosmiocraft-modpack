@@ -10,6 +10,8 @@
     "AtmosphericsMixin",
     "BackpackKeysMixin",
     "BarrelPicturesMixin",
+    "ChatComponentMixin",
+    "EditBoxAccessor",
     "EditBoxMixin",
     "FallbackResourceManagerMixin",
     "FogRendererMixin",
