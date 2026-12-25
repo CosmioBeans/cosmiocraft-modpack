@@ -44,6 +44,32 @@ function trickle(pieces: string[], gapMs: number): FetchLike {
   };
 }
 
+/**
+ * An answer that starts and then never sends a piece. Only giving up ends it, so a test with it does not depend on
+ * which of two timers runs first on a busy computer.
+ */
+function silent(): FetchLike {
+  return (_url, init) => {
+    const signal = init.signal ?? undefined;
+    const body = new ReadableStream<Uint8Array>({
+      start(controller) {
+        signal?.addEventListener(
+          'abort',
+          () => {
+            try {
+              controller.error(signal.reason);
+            } catch {
+              // Already ended.
+            }
+          },
+          { once: true },
+        );
+      },
+    });
+    return Promise.resolve(new Response(body, { status: 200 }));
+  };
+}
+
 describe('web requests', () => {
   it('go only to the listed sites, over HTTPS, on the usual port', () => {
     expect(isAllowedUrl('https://api.github.com/repos/x/y/releases')).toBe(true);
@@ -197,21 +223,17 @@ describe('web requests', () => {
   });
 
   it('read a slow answer to the end while it keeps arriving, and give up on one that stops', async () => {
-    // Six pieces 30 ms apart take longer than the 50 ms the answer has to start.
+    // Six pieces 30 ms apart take longer than the 50 ms the answer has to start. The limit between two pieces is
+    // far above what a late timer adds.
     const slow = createHttp({
       userAgent: 'x',
       fetch: trickle(['a', 'b', 'c', 'd', 'e', 'f'], 30),
       timeoutMs: 50,
-      stallMs: 500,
+      stallMs: 10_000,
     });
     expect(await slow.getText('https://github.com/')).toBe('abcdef');
 
-    const stuck = createHttp({
-      userAgent: 'x',
-      fetch: trickle(['a', 'b'], 200),
-      timeoutMs: 1000,
-      stallMs: 50,
-    });
+    const stuck = createHttp({ userAgent: 'x', fetch: silent(), timeoutMs: 10_000, stallMs: 50 });
     await expect(stuck.getText('https://github.com/')).rejects.toMatchObject({
       problem: 'offline',
     });
@@ -306,7 +328,7 @@ describe('downloads', () => {
     const dir = await tempFolder();
     const pieces = Array.from({ length: 8 }, (_, i) => `piece ${i};`);
     const fetch = vi.fn(trickle(pieces, 25));
-    const http = createHttp({ userAgent: 'x', fetch, timeoutMs: 50, stallMs: 500, ...noWait });
+    const http = createHttp({ userAgent: 'x', fetch, timeoutMs: 50, stallMs: 10_000, ...noWait });
     await http.download('https://cdn.modrinth.com/big.jar', join(dir, 'big.jar'), {
       hash: { algorithm: 'sha512', hex: sha512(pieces.join('')) },
     });
@@ -316,8 +338,10 @@ describe('downloads', () => {
 
   it('try again when a download stops arriving', async () => {
     const dir = await tempFolder();
-    const fetch = vi.fn(trickle(['a', 'b'], 200));
-    const http = createHttp({ userAgent: 'x', fetch, timeoutMs: 1000, stallMs: 50, ...noWait });
+    // Nothing ever arrives: each of the three tries ends at the limit between two pieces, and none adds to the file
+    // (a try that does is not counted, which made this test fail when a piece's timer ran before a late limit).
+    const fetch = vi.fn(silent());
+    const http = createHttp({ userAgent: 'x', fetch, timeoutMs: 10_000, stallMs: 50, ...noWait });
     await expect(
       http.download('https://cdn.modrinth.com/a.jar', join(dir, 'a.jar'), {
         hash: { algorithm: 'sha512', hex: sha512('ab') },

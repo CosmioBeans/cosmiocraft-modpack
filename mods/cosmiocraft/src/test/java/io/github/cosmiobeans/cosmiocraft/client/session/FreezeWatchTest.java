@@ -2,6 +2,8 @@ package io.github.cosmiobeans.cosmiocraft.client.session;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.lang.management.ManagementFactory;
+import java.lang.management.ThreadMXBean;
 import java.util.concurrent.CompletableFuture;
 import org.junit.jupiter.api.Test;
 
@@ -25,10 +27,22 @@ class FreezeWatchTest {
         assertTrue(seen.renderCpuMs() > 200, () -> "processor time: " + seen.renderCpuMs());
     }
 
+    /**
+     * Keeps this thread at work until it has had {@code ms} of processor time, however long that takes: beside other
+     * programs at work a thread gets a part of the time that passes, and the test once failed on that. Where the
+     * computer does not count a thread's processor time, the time that passes is taken.
+     */
     private static void busy(long ms) {
-        long until = System.nanoTime() + ms * 1_000_000;
-        while (System.nanoTime() < until) {
-            Thread.onSpinWait();
+        ThreadMXBean threads = ManagementFactory.getThreadMXBean();
+        boolean counted = threads.isCurrentThreadCpuTimeSupported() && threads.isThreadCpuTimeEnabled();
+        long from = counted ? threads.getCurrentThreadCpuTime() : System.nanoTime();
+        long had = 0;
+        while (had < ms * 1_000_000) {
+            // The time is read once in many turns, so that a look at this thread finds it here.
+            for (int turn = 0; turn < 100_000; turn++) {
+                Thread.onSpinWait();
+            }
+            had = (counted ? threads.getCurrentThreadCpuTime() : System.nanoTime()) - from;
         }
     }
 }
