@@ -163,6 +163,13 @@
       "why": "Open Parties and Claims uses FTB Teams parties in singleplayer and LAN worlds too, as on the server, so the party a claim lets in is the one that shares quest progress."
     },
     {
+      "file": "config/openpartiesandclaims-server.toml",
+      "section": "serverConfig.claims.protection",
+      "key": "blockProtectionOptionalExceptionGroups",
+      "value": "[\"Controls{minecraft:lever, #minecraft:buttons}\", \"Doors{#minecraft:doors, #minecraft:fence_gates, #c:fence_gates, #minecraft:trapdoors}\", \"Chests{minecraft:chest, minecraft:trapped_chest, #c:chests/wooden}\", \"Barrels{minecraft:barrel, #c:barrels}\", \"Ender_Chests{minecraft:ender_chest, #c:chests/ender}\", \"Shulker_Boxes{#minecraft:shulker_boxes}\", \"Furnaces{minecraft:furnace, minecraft:blast_furnace, minecraft:smoker}\", \"Hoppers{minecraft:hopper}\", \"Dispenser-like{minecraft:dispenser, minecraft:dropper}\", \"Anvils{#minecraft:anvil}\", \"Stonecutters{minecraft:stonecutter}\", \"Grindstones{minecraft:grindstone}\", \"Cartography_Tables{minecraft:cartography_table}\", \"Lecterns{minecraft:lectern}\", \"Smithing_Tables{minecraft:smithing_table}\", \"Looms{minecraft:loom}\", \"Jukeboxes{minecraft:jukebox}\", \"Beds{#minecraft:beds}\", \"Beacons{minecraft:beacon}\", \"Enchanting_Tables{minecraft:enchanting_table}\", \"break$Crops{#minecraft:crops}\"]",
+      "why": "Open Parties and Claims' default groups name #forge: tags, which no block has on NeoForge 1.21, so a claim's Doors, Chests, Barrels and Ender_Chests exceptions covered the game's own blocks only. With #c: tags they cover other mods' fence gates, wooden chests, barrels and ender chests too, in singleplayer and LAN worlds as on the server. The rest of the list is the mod's default."
+    },
+    {
       "file": "config/illagerinvasion-server.toml",
       "section": "invoker",
       "key": "participate_in_raids",
@@ -247,6 +254,13 @@
       "key": "primaryPartySystem",
       "value": "\"ftb_teams\"",
       "why": "Open Parties and Claims uses FTB Teams parties, so one party shares both land claims and quest progress."
+    },
+    {
+      "file": "config/openpartiesandclaims-server.toml",
+      "section": "serverConfig.claims.protection",
+      "key": "blockProtectionOptionalExceptionGroups",
+      "value": "[\"Controls{minecraft:lever, #minecraft:buttons}\", \"Doors{#minecraft:doors, #minecraft:fence_gates, #c:fence_gates, #minecraft:trapdoors}\", \"Chests{minecraft:chest, minecraft:trapped_chest, #c:chests/wooden}\", \"Barrels{minecraft:barrel, #c:barrels}\", \"Ender_Chests{minecraft:ender_chest, #c:chests/ender}\", \"Shulker_Boxes{#minecraft:shulker_boxes}\", \"Furnaces{minecraft:furnace, minecraft:blast_furnace, minecraft:smoker}\", \"Hoppers{minecraft:hopper}\", \"Dispenser-like{minecraft:dispenser, minecraft:dropper}\", \"Anvils{#minecraft:anvil}\", \"Stonecutters{minecraft:stonecutter}\", \"Grindstones{minecraft:grindstone}\", \"Cartography_Tables{minecraft:cartography_table}\", \"Lecterns{minecraft:lectern}\", \"Smithing_Tables{minecraft:smithing_table}\", \"Looms{minecraft:loom}\", \"Jukeboxes{minecraft:jukebox}\", \"Beds{#minecraft:beds}\", \"Beacons{minecraft:beacon}\", \"Enchanting_Tables{minecraft:enchanting_table}\", \"break$Crops{#minecraft:crops}\"]",
+      "why": "Open Parties and Claims' default groups name #forge: tags, which no block has on NeoForge 1.21, so a claim's Doors, Chests, Barrels and Ender_Chests exceptions covered the game's own blocks only. With #c: tags they cover other mods' fence gates, wooden chests, barrels and ender chests too. The rest of the list is the mod's default."
     },
     {
       "file": "config/fml.toml",
