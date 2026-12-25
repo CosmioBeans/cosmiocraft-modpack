@@ -3,6 +3,15 @@
 Versions of the CosmioCraft app (tags `app-vX.Y.Z`). The pack's own versions are in
 [the main changelog](../CHANGELOG.md). A version's section gets its date when it is released.
 
+## [0.7.15] - 2026-12-25
+
+- English labels are in Title Case: buttons and links (**Check Again**, **Mod Page**, **Clean Up Old Files**,
+  **Open the Launcher**), options, the names of keys and of the game's own controls (**Left Click**, **Walk
+  Forwards**), and statuses and values ("Online, No Players", "12 Quests"). A short label in front of a sentence
+  takes it too, and the sentence starts with a capital ("Voice Chat: Connected in the last game session."). A unit
+  stays as written ("12 s"). Sentences stay sentences, and each finding under a performance check ends with a full
+  stop.
+
 ## [0.7.14] - 2026-12-25
 
 - **Pack Guide** has a **Wiki** button in the row of a mod with a wiki or documentation of its own, beside **Mod

@@ -5,6 +5,72 @@ it applies to a modpack: a new major version for a change that needs a new world
 new Minecraft version), a minor version for added or removed mods and quests, and a patch version for fixes and
 updated mod versions.
 
+## [1.10.0] - 2026-12-25
+
+The pack has music of its own: six space ambient tracks by Stellardrone, in the menus, the Overworld and space, with a
+disc for each. The pause menu says where and when, the loading screen says what loads, wild waystones stand in eight
+more dimensions, and labels are in Title Case.
+
+### For Players
+
+- The pack has music of its own: six space ambient tracks by **Stellardrone** (In Time, Endeavour, Nightscape,
+  Stardome, Oumuamua and Rendezvous With Rama), shared by the artist under CC BY 4.0. The main menu and its screens
+  play only these. The Overworld plays them in turn with the game's own songs, about every second song, with the
+  game's pauses between songs. Northstar's planets and orbits, which had no music, play only these. Every other
+  dimension keeps its own music. When a track starts in a world, a line above the hotbar names it and its artist,
+  and the main menu and the pause menu show that line while it plays. The volume is the game's **Music** slider;
+  **Mods**, **CosmioCraft**, **Config** has the share in the Overworld and a switch for each place and for the
+  line. [docs/music.md](docs/music.md) has the tracks, their pages and licenses.
+- Six music discs, one for each track, with the CosmioCraft mod 0.2.15. They lie in the chests of Northstar's bases
+  on the Moon and Mars and are among the vault rewards of the Luna and Martian chambers; a disc's **Info** page in
+  EMI says so.
+- The music is a mod of its own without code, **CosmioCraft Music** 1.0.0, in players' games only: a download of
+  45 MB, once. Without it the game plays its own music everywhere, and a disc plays in silence.
+- The pause menu says where and when: the dimension and the biome, the world's day and time of day, the local time,
+  how long the session has lasted, and the world or the server with its players and the delay to it. **Place and
+  Time** under **Mods**, **CosmioCraft**, **Config** turns it off.
+- The loading screen says what loads: the stage and the percentage under the bar, and below them a short list of
+  what loads now, such as **Mod Setup** with its count, **Textures**, **Models**, **Sounds** and the names of mods,
+  at most five rows, with the rest counted in the last one. Stripes move along the bar while the game draws, in
+  place of the ring of squares, so a bar that stands still means the game is busy. The note to leave the mouse and
+  keyboard alone is at the foot of the window, in smaller letters.
+- Labels are in Title Case, as the game writes its own: every key's name on the app's Controls page and in
+  [docs/keys.md](docs/keys.md) (**Open Backpack**, **Voice: Push to Talk (Hold)**), and the pack's own lines in the
+  game, such as **[What Changed]** after an update, **Now Playing**, the loading lines and the restart notices.
+  Sentences stay sentences. English only.
+- Wild waystones stand in the pack's other dimensions too, not only in the Overworld, the Nether and the End: the
+  Aether, the Twilight Forest, the Undergarden, the Otherside, the Moon, Mars, Mercury and Venus, each in a stone
+  that suits the place. They stand in land that is made from this version on; land already explored keeps what it
+  has. The Bumblezone and the orbits have none. A waystone that a player places works in every dimension, those
+  two included, as before, and a warp between two dimensions costs experience, as Waystones sets it.
+
+### For Servers
+
+- The dashboard's buttons, links, options, columns and statuses are in Title Case (**Back Up Now**, **Load Earlier
+  Days**, **Add to Whitelist**), English only. The logbook's lines, which say what needs attention and what
+  happened, and the problems it reports stay as written.
+- The restart and stop notices and the lines of the status answer are in Title Case, with CosmioCraft server tools
+  0.3.7 ("Restart in 5 Minutes", "Players Online: 3 of 20"). English only.
+- The update empties `wildWaystonesDimensionAllowList` in `config/waystones-common.toml`, unless that value was
+  changed by hand: wild waystones generate in every dimension whose biomes the tags name, in chunks made from then
+  on.
+
+### For Contributors
+
+- The pack's music is listed in `pack/music.json`: each track with its page, license, the SHA-256 of the artist's
+  file and its measured loudness. `tools/build-music.py` makes the music file from it, a mod without code, and writes
+  the CosmioCraft mod's jukebox songs and disc models; `--check`, a step of the `Checks` workflow, needs neither the
+  audio nor ffmpeg. Only CC0 1.0 and CC BY 4.0 are taken. `docs/music.md` is generated from the same list, and
+  [CONTRIBUTING.md](CONTRIBUTING.md#music) has the rules for a new track.
+- The Title Case rule covers labels: in the app, the dashboard and the mods, every English text that is not a
+  sentence is one (a button, a link, a column, an option, a status), and so is a key's label in
+  `pack/keybinds.json`. [`tools/titles.py`](tools/titles.py) tells a label from a sentence and from a piece of one
+  (`is_label`), reads the texts of a script file (`script_texts`) and leaves a unit after a figure as written;
+  `tools/test-tools.py` holds the labels to the rule. On a screen a sentence ends with a full stop.
+  [CONTRIBUTING.md](CONTRIBUTING.md) has the rule.
+- `tools/build-sources.py` reads a loot modifier whose conditions name any of a list of tables, with or without a
+  chance: the discs and TaCZ's ammunition, which the pack adds to chests that way, have their page in EMI.
+
 ## [1.9.0] - 2026-12-25
 
 EMI is the pack's recipe viewer in place of Just Enough Items, which ends the freeze at joining a world, and it says
