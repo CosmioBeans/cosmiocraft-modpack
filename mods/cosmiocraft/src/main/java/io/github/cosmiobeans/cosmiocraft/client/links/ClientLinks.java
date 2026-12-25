@@ -43,9 +43,10 @@ import org.lwjgl.glfw.GLFW;
  *
  * <p><b>The key</b> (Shift+T in a window, the place of Quark's item sharing, which the pack turns off) links the
  * item under the mouse. Under the mouse is any item whose description the game is showing: {@link #onDescription}
- * hears of every description drawn, whoever draws it, so the key works in an inventory, a backpack, a recipe
- * viewer's list, the recipe book and a quest alike, with no code for any of them. The link goes out as a chat
- * message of its own, since opening the chat line would close the window.
+ * hears of every description drawn with its item, whoever draws it, so the key works in an inventory, a chest, a
+ * backpack and a recipe viewer's list alike, with no code for any of them. The recipe book draws its descriptions
+ * without their item and tells of it itself ({@code RecipeBookPageMixin}). The link goes out as a chat message of
+ * its own, since opening the chat line would close the window.
  *
  * <p><b>Sending.</b> A link is the item's name in brackets in the message; right before a message leaves,
  * {@link #onSend} tells the server which items its names stand for. An item in one of the player's slots is named
@@ -129,8 +130,13 @@ public final class ClientLinks {
     }
 
     private static void onDescription(RenderTooltipEvent.Pre event) {
-        if (!event.getItemStack().isEmpty()) {
-            shown = event.getItemStack();
+        described(event.getItemStack());
+    }
+
+    /** An item's description is being drawn in the open screen: that item is under the mouse. */
+    public static void described(ItemStack stack) {
+        if (!stack.isEmpty()) {
+            shown = stack;
             shownAt = System.nanoTime();
             Screen screen = Minecraft.getInstance().screen;
             if (shownIn.get() != screen) {

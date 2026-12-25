@@ -29,6 +29,7 @@
     "QuarkInventoryKeysMixin",
     "QuarkPieceListMixin",
     "QuiverKeyMixin",
+    "RecipeBookPageMixin",
     "TrashSlotKeysMixin",
     "WindowIconMixin"
   ],

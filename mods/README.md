@@ -243,10 +243,11 @@ A player makes a link in two ways (`client/links`):
 
 - **The key** (`key.cosmiocraft.link_item`, Shift+T in a window) links the item under the mouse, as a chat message
   of its own. Under the mouse is any item whose description the game is showing: `ClientLinks` hears of every
-  description drawn (`RenderTooltipEvent.Pre`), so the key works in an inventory, a chest, a backpack, the recipe
-  book, a recipe viewer's list and recipes and a quest's reward, with no code for any of them. Where no description
-  shows, the slot under the mouse and Just Enough Items (`JeiLinks`) are asked. The key does nothing while text is
-  being typed.
+  description drawn with its item (`RenderTooltipEvent.Pre`), so the key works in an inventory, a chest, a backpack
+  and a recipe viewer's list and recipes, with no code for any of them. The recipe book draws its descriptions
+  without their item, and `RecipeBookPageMixin` tells of the recipe under the mouse. Where no description shows,
+  the slot under the mouse and Just Enough Items (`JeiLinks`) are asked. The key does nothing while text is being
+  typed.
 - **Typing.** An opening bracket in the chat line starts a link, and a list above the line shows the items whose
   names fit what follows, each with its picture and its mod (`ChatLinkList`). The list narrows with every letter:
   names that start with the letters come first, then names with a word that starts with them, then names that hold
