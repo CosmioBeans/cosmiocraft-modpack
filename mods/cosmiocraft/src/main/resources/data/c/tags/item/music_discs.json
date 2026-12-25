@@ -1,0 +1,28 @@
+{
+  "values": [
+    {
+      "id": "cosmiocraft:music_disc_in_time",
+      "required": false
+    },
+    {
+      "id": "cosmiocraft:music_disc_endeavour",
+      "required": false
+    },
+    {
+      "id": "cosmiocraft:music_disc_nightscape",
+      "required": false
+    },
+    {
+      "id": "cosmiocraft:music_disc_stardome",
+      "required": false
+    },
+    {
+      "id": "cosmiocraft:music_disc_oumuamua",
+      "required": false
+    },
+    {
+      "id": "cosmiocraft:music_disc_rendezvous_with_rama",
+      "required": false
+    }
+  ]
+}

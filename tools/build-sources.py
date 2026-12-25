@@ -15,7 +15,8 @@ never edited by hand: it changes when a mod's loot tables or recipes do, and wit
 
 What counts:
   - a mob drops what its table (<mod>:entities/<mob>) holds, with the tables that table draws from and the tables a
-    NeoForge "add_table" loot modifier adds to it (the pack's own drops for the planets' mobs);
+    NeoForge "add_table" loot modifier adds to it (the pack's own drops for the planets' mobs), whether its
+    conditions name one table or any of a list of tables;
   - fishing is a table under gameplay/fishing, and brushing one under archaeology/;
   - a chest (a table under chests/) and a block that drops something other than itself (leaves, a berry bush, a
     cocoon) are named only for an item without a recipe: iron ingots lie in the chests of forty mods;
@@ -154,13 +155,28 @@ def added_tables(data):
         modifier = data.modifiers.get(modifier_id)
         if not modifier or modifier.get("type") not in ADD_TABLE or not isinstance(modifier.get("table"), str):
             continue
-        conditions = modifier.get("conditions", [])
-        if len(conditions) != 1 or conditions[0].get("condition") != "neoforge:loot_table_id":
-            continue
-        target = conditions[0].get("loot_table_id")
-        if isinstance(target, str):
-            added.setdefault(full_id(target), []).append(full_id(modifier["table"]))
+        for target in sorted(modifier_targets(modifier.get("conditions", []))):
+            added.setdefault(target, []).append(full_id(modifier["table"]))
     return added
+
+
+def modifier_targets(conditions):
+    """The tables a loot modifier's conditions name: one table, or any of a list of tables. Every condition has to
+    hold, so other conditions (a chance, a killer) only narrow when the modifier adds, and a modifier whose
+    conditions name no table is left out: it would be read as adding to every table."""
+    targets = None
+    for condition in conditions:
+        named = None
+        if condition.get("condition") == "neoforge:loot_table_id":
+            named = [condition.get("loot_table_id")]
+        elif condition.get("condition") == "minecraft:any_of":
+            terms = condition.get("terms", [])
+            if terms and all(term.get("condition") == "neoforge:loot_table_id" for term in terms):
+                named = [term.get("loot_table_id") for term in terms]
+        if named is not None:
+            ids = {full_id(name) for name in named if isinstance(name, str)}
+            targets = ids if targets is None else targets & ids
+    return targets or set()
 
 
 def own_block(item, block):

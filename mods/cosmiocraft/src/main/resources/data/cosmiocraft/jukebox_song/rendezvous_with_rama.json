@@ -1,0 +1,10 @@
+{
+  "comparator_output": 6,
+  "description": {
+    "translate": "jukebox_song.cosmiocraft.rendezvous_with_rama"
+  },
+  "length_in_seconds": 373.0,
+  "sound_event": {
+    "sound_id": "cosmiocraft_music:disc.rendezvous_with_rama"
+  }
+}

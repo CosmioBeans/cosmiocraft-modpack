@@ -1,0 +1,34 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "cosmiocraft:music_disc_in_time"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "cosmiocraft:music_disc_endeavour"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "cosmiocraft:music_disc_nightscape"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "cosmiocraft:music_disc_stardome"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "cosmiocraft:music_disc_oumuamua"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "cosmiocraft:music_disc_rendezvous_with_rama"
+        }
+      ]
+    }
+  ]
+}

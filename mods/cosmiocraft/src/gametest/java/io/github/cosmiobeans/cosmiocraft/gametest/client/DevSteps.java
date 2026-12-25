@@ -6,6 +6,8 @@ import io.github.cosmiobeans.cosmiocraft.client.keys.Typing;
 import io.github.cosmiobeans.cosmiocraft.client.session.SessionRecorder;
 import java.io.IOException;
 import java.net.InetAddress;
+import javax.annotation.Nullable;
+import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.client.server.IntegratedServer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -22,6 +24,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.Music;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
@@ -39,6 +42,10 @@ import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.neoforge.client.ClientHooks;
+import net.neoforged.neoforge.client.event.SelectMusicEvent;
+import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.client.gui.ModMismatchDisconnectedScreen;
 import net.neoforged.neoforge.network.negotiation.NegotiableNetworkComponent;
 import net.neoforged.neoforge.network.negotiation.NegotiationResult;
@@ -139,6 +146,10 @@ import org.slf4j.Logger;
  *                                      collection, memory and the built-in server's tick time as "still"
  * frames begin travel                  starts measuring frames as "travel" while the next steps play, until
  * frames end                           this logs them
+ * music                                logs the sound file of the music that plays now
+ * music next                           ends that song and starts the next one for this place at once, without the
+ *                                      game's pause between songs, and logs the music chosen
+ * modconfig cosmiocraft                opens that mod's settings screen, the one behind Config in the mod list
  * memory                               runs a full garbage collection and logs the memory still in use (what the
  *                                      game needs, as against what the collector has let it take)
  * freeze sleep 800                     holds the render thread for 800 ms: asleep (sleep), at work (busy), or in full
@@ -161,6 +172,9 @@ import org.slf4j.Logger;
 @Mod(value = CosmioCraft.MOD_ID, dist = Dist.CLIENT)
 public final class DevSteps {
     private static final Logger LOGGER = LogUtils.getLogger();
+    /** The song the game's music player plays, as NeoForge last told it; for the "music" step. */
+    @Nullable
+    private static volatile SoundInstance musicPlaying;
     private static final String FILE = "cosmiocraft-dev-steps.txt";
     private static final String MORE = "cosmiocraft-dev-more.txt";
     private static final long GIVE_UP_NANOS = 180_000_000_000L;
@@ -187,6 +201,8 @@ public final class DevSteps {
         LOGGER.info("DevSteps: {} steps", steps.size());
         frameMeter = new FrameMeter();
         NeoForge.EVENT_BUS.addListener(this::onTick);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST,
+                (SelectMusicEvent event) -> musicPlaying = event.getPlayingMusic());
     }
 
     private static List<String[]> read(Path file) throws IOException {
@@ -297,6 +313,31 @@ public final class DevSteps {
                 }
                 default -> frameMeter.measure(minecraft, step[2], Integer.parseInt(step[1]), now);
             };
+            case "music" -> {
+                // The music for this place as the game's music player asks for it, mods' answers included.
+                if (step.length > 1 && step[1].equals("next")) {
+                    minecraft.getMusicManager().stopPlaying();
+                    Music next = ClientHooks.selectMusic(minecraft.getSituationalMusic(), null);
+                    if (next != null) {
+                        minecraft.getMusicManager().startPlaying(next);
+                    }
+                    LOGGER.info("DevSteps: music next: {}", next == null ? "none" : next.getEvent().value().getLocation());
+                } else {
+                    SoundInstance song = musicPlaying;
+                    LOGGER.info("DevSteps: music plays {}",
+                            song == null || song.getSound() == null ? "nothing" : song.getSound().getLocation());
+                }
+                yield true;
+            }
+            case "modconfig" -> {
+                Screen parent = minecraft.screen;
+                Optional<Screen> settings = ModList.get().getModContainerById(step[1]).flatMap(container -> container
+                        .getCustomExtension(IConfigScreenFactory.class).map(factory -> factory.createScreen(container, parent)));
+                LOGGER.info("DevSteps: modconfig {}: {}", step[1],
+                        settings.map(screen -> screen.getClass().getSimpleName()).orElse("no settings screen"));
+                settings.ifPresent(minecraft::setScreen);
+                yield true;
+            }
             case "memory" -> {
                 System.gc();
                 Runtime runtime = Runtime.getRuntime();

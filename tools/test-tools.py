@@ -36,6 +36,7 @@ check_keys = load_module("check_keys", "check-keys.py")
 check_docs = load_module("check_docs", "check-docs.py")
 titles = load_module("titles", "titles.py")
 build_sources = load_module("build_sources", "build-sources.py")
+build_music = load_module("build_music", "build-music.py")
 
 
 def read_json(*parts):
@@ -1658,6 +1659,30 @@ class Sources(unittest.TestCase):
         self.assertEqual({"a:scale": {"mobs": ["a:boss"]}, "minecraft:diamond": {"mobs": ["a:boss"]}},
                          build_sources.sources(self.data(files)))
 
+    def test_a_modifier_that_names_a_list_of_tables_and_a_chance(self):
+        def table_is(name):
+            return {"condition": "neoforge:loot_table_id", "loot_table_id": name}
+
+        any_of = {"condition": "minecraft:any_of", "terms": [table_is("a:chests/base"), table_is("b:chests/vault")]}
+        chance = {"condition": "minecraft:random_chance", "chance": 0.15}
+        self.assertEqual({"a:chests/base", "b:chests/vault"}, build_sources.modifier_targets([any_of, chance]))
+        self.assertEqual({"a:chests/base"}, build_sources.modifier_targets([any_of, table_is("a:chests/base")]))
+        self.assertEqual({"minecraft:chests/x"}, build_sources.modifier_targets([chance, table_is("chests/x")]))
+        # Conditions that name no table, or a list with another kind of term, say nothing about where it adds.
+        self.assertEqual(set(), build_sources.modifier_targets([chance]))
+        self.assertEqual(set(), build_sources.modifier_targets(
+            [{"condition": "minecraft:any_of", "terms": [table_is("a:chests/base"), chance]}]))
+        files = {
+            "data/a/loot_table/chests/base.json": self.table(self.item("a:relic")),
+            "data/b/loot_table/chests/vault.json": self.table(self.item("b:gem")),
+            "data/cosmiocraft/loot_table/chests/world/disc.json": self.table(self.item("cosmiocraft:disc")),
+            "data/cosmiocraft/loot_modifiers/discs.json": {"type": "neoforge:add_table", "conditions": [any_of, chance],
+                                                           "table": "cosmiocraft:chests/world/disc"},
+            "data/neoforge/loot_modifiers/global_loot_modifiers.json": {"entries": ["cosmiocraft:discs"]},
+        }
+        self.assertEqual({"a:relic": {"chests": ["a"]}, "b:gem": {"chests": ["b"]},
+                          "cosmiocraft:disc": {"chests": ["a", "b"]}}, build_sources.sources(self.data(files)))
+
     def test_a_blocks_own_item_and_the_files_text(self):
         self.assertTrue(build_sources.own_block("a:rose", "a:rose"))
         self.assertTrue(build_sources.own_block("a:rose", "a:potted_rose"))
@@ -1676,6 +1701,117 @@ class Sources(unittest.TestCase):
         self.assertEqual(build_sources.ABOUT, file["about"])
         self.assertIn("quark:stoneling", file["items"]["quark:diamond_heart"]["mobs"])
         self.assertEqual(sorted(file["items"]), list(file["items"]))
+
+
+class Music(unittest.TestCase):
+    """tools/build-music.py: the list of the pack's music, and what is made from it."""
+
+    @staticmethod
+    def track(**changes):
+        track = {"key": "in_time", "title": "In Time", "artist": "Stellardrone", "album": "Light Years", "year": 2013,
+                 "page": "https://stellardrone.bandcamp.com/track/in-time", "license": "CC-BY-4.0",
+                 "source": "Stellardrone - In Time.flac", "sha256": "ab" * 32, "size": 1000, "seconds": 227,
+                 "loudness": -13.0, "disc": ["#2fa3b8", "#8fe3ee"]}
+        track.update(changes)
+        return {key: value for key, value in track.items() if value is not None}
+
+    @staticmethod
+    def music(*tracks):
+        return {"id": "cosmiocraft_music", "name": "CosmioCraft Music", "version": "1.0.0", "music_loudness": -20.0,
+                "disc_loudness": -16.0, "tracks": list(tracks)}
+
+    def faults(self, **changes):
+        return build_music.faults(self.music(self.track(**changes)))
+
+    def test_the_packs_own_list_is_in_order_and_the_mod_is_in_step_with_it(self):
+        music = build_music.load()
+        self.assertEqual([], build_music.faults(music))
+        self.assertEqual([], build_music.mod_faults(music))
+
+    def test_a_sound_entry_and_a_full_list_pass(self):
+        self.assertEqual([], self.faults())
+        self.assertEqual([], self.faults(plays=["menu"], notes="Other people's audio, by the page's own words."))
+
+    def test_only_licenses_that_let_the_pack_ship_a_track(self):
+        self.assertEqual([], self.faults(license="CC0-1.0"))
+        for license_name in ("CC-BY-NC-4.0", "CC-BY-ND-4.0", "CC-BY-NC-ND-4.0", "All rights reserved", ""):
+            self.assertTrue(self.faults(license=license_name), license_name)
+
+    def test_what_an_entry_must_hold(self):
+        for name in ("title", "artist", "album", "year", "page", "license", "source", "sha256", "size", "seconds",
+                     "loudness", "disc"):
+            self.assertTrue(any(f'"{name}"' in fault for fault in self.faults(**{name: None})), name)
+        for changes in ({"key": "In Time"}, {"key": "1st"}, {"page": "http://example.org/track"},
+                        {"sha256": "AB" * 32}, {"sha256": "abc"}, {"source": "music/in time.flac"},
+                        {"seconds": 0}, {"size": True}, {"loudness": "-13"}, {"plays": ["nether"]}, {"plays": []},
+                        {"disc": ["#2fa3b8"]}, {"disc": ["blue", "#8fe3ee"]}, {"notes": 3}):
+            self.assertTrue(self.faults(**changes), changes)
+
+    def test_a_key_is_listed_once(self):
+        found = build_music.faults(self.music(self.track(), self.track()))
+        self.assertEqual(["pack/music.json, in_time: the key is listed twice"], found)
+
+    def test_the_volume_brings_a_track_to_the_wanted_loudness_and_never_raises_it(self):
+        self.assertEqual(0.45, build_music.volume(-20.0, -13.0))
+        self.assertEqual(1.0, build_music.volume(-20.0, -20.0))
+        self.assertEqual(1.0, build_music.volume(-16.0, -17.2))
+
+    def test_the_sounds_are_one_event_per_place_and_one_per_disc(self):
+        music = self.music(self.track(), self.track(key="quiet", loudness=-24.0, plays=["menu"]))
+        sounds = build_music.sounds_json(music)
+        self.assertEqual({"music.menu", "music.overworld", "music.space", "disc.in_time", "disc.quiet"}, set(sounds))
+        self.assertEqual([{"name": "cosmiocraft_music:music/in_time", "stream": True, "volume": 0.45},
+                          {"name": "cosmiocraft_music:music/quiet", "stream": True, "volume": 1.0}],
+                         sounds["music.menu"]["sounds"])
+        self.assertEqual(["cosmiocraft_music:music/in_time"], [s["name"] for s in sounds["music.space"]["sounds"]])
+        self.assertEqual([{"name": "cosmiocraft_music:disc/in_time", "stream": True, "volume": 0.71}],
+                         sounds["disc.in_time"]["sounds"])
+
+    def test_the_mods_files_for_a_disc(self):
+        files = build_music.mod_files(self.music(self.track()))
+        song = json.loads(files["data/cosmiocraft/jukebox_song/in_time.json"])
+        self.assertEqual({"sound_id": "cosmiocraft_music:disc.in_time"}, song["sound_event"])
+        self.assertEqual(227.0, song["length_in_seconds"])
+        self.assertEqual({"translate": "jukebox_song.cosmiocraft.in_time"}, song["description"])
+        model = json.loads(files["assets/cosmiocraft/models/item/music_disc_in_time.json"])
+        self.assertEqual("cosmiocraft:item/music_disc_in_time", model["textures"]["layer0"])
+
+    def test_the_credits_name_title_artist_page_and_license(self):
+        music = self.music(self.track(notes="The album's page says so."))
+        credits = build_music.credits(music)
+        for text in ('"In Time" by Stellardrone', "Light Years (2013)", "https://stellardrone.bandcamp.com/track/in-time",
+                     "CC BY 4.0, https://creativecommons.org/licenses/by/4.0/", "converted to Ogg Vorbis",
+                     "The album's page says so."):
+            self.assertIn(text, credits)
+        toml = build_music.mods_toml(music)
+        for text in ('modLoader="lowcodefml"', 'modId="cosmiocraft_music"', 'version="1.0.0"', 'license="CC-BY-4.0"',
+                     'side="CLIENT"'):
+            self.assertIn(text, toml)
+        self.assertEqual({"tracks": {"cosmiocraft_music:music/in_time": {"title": "In Time", "artist": "Stellardrone"}}},
+                         build_music.tracks_json(music))
+
+    def test_the_music_page_names_every_track_with_its_page_and_license(self):
+        self.assertEqual(build_music.LICENSES, make_docs.MUSIC_LICENSES)
+        music = build_music.load()
+        page = make_docs.music_markdown(music, "CosmioCraft")
+        for track in music["tracks"]:
+            self.assertIn(f"[{track['title']}]({track['page']})", page)
+            self.assertIn(build_music.LICENSES[track["license"]][1], page)
+            if track.get("notes"):
+                self.assertIn(track["notes"], page)
+
+    def test_a_discs_picture_is_a_round_disc_with_its_label(self):
+        try:
+            import PIL  # noqa: F401
+        except ImportError:
+            self.skipTest("Pillow is not installed")
+        picture = build_music.disc_picture("#2fa3b8", "#8fe3ee")
+        self.assertEqual((16, 16), picture.size)
+        self.assertEqual(0, picture.getpixel((0, 0))[3])
+        self.assertEqual(0, picture.getpixel((15, 15))[3])
+        self.assertEqual((0x2f, 0xa3, 0xb8, 255), picture.getpixel((9, 9)))
+        self.assertEqual((0x8f, 0xe3, 0xee, 255), picture.getpixel((6, 6)))
+        self.assertEqual(164, sum(1 for x in range(16) for y in range(16) if picture.getpixel((x, y))[3]))
 
 
 class Titles(unittest.TestCase):

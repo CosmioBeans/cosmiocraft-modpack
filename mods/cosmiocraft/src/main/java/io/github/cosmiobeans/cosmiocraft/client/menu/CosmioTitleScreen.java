@@ -19,8 +19,8 @@ import net.neoforged.neoforge.client.gui.ModListScreen;
 
 /**
  * The pack's main menu: the Moon base, and a band across the bottom with the pack's name and five buttons
- * (Singleplayer, Multiplayer, Mods, Options, Quit Game). The pack and game versions sit above the band on the left, the
- * copyright line on the right. It is the game's title screen with its own parts, so whatever looks for the title screen
+ * (Singleplayer, Multiplayer, Mods, Options, Quit Game). The pack and game versions sit above the band on the left,
+ * with the track of the pack's music that plays over them, and the copyright line on the right. It is the game's title screen with its own parts, so whatever looks for the title screen
  * still finds it; Realms, the language and accessibility buttons, the logo and the splash text are left out.
  */
 public final class CosmioTitleScreen extends TitleScreen implements MenuScreen {
@@ -30,8 +30,6 @@ public final class CosmioTitleScreen extends TitleScreen implements MenuScreen {
     private static final int BRAND_GAP = 18;
     /** Room left free at each end of the row. */
     private static final int MARGIN = 8;
-    private static final int TEXT_ABOVE_BAND = 13;
-    private static final int TEXT_SIDE = 6;
 
     private final MenuSpace space = new MenuSpace();
     private final List<AbstractWidget> own = new ArrayList<>();
@@ -77,7 +75,7 @@ public final class CosmioTitleScreen extends TitleScreen implements MenuScreen {
         MenuButton credits = new MenuButton(COPYRIGHT, MenuButton.Style.TEXT,
                 b -> minecraft.setScreen(new CreditsAndAttributionScreen(this)));
         int creditsWidth = font.width(COPYRIGHT);
-        credits.setRectangle(creditsWidth, font.lineHeight + 1, space.width() - TEXT_SIDE - creditsWidth, textY());
+        credits.setRectangle(creditsWidth, font.lineHeight + 1, space.width() - MenuLook.TEXT_SIDE - creditsWidth, textY());
         add(credits);
     }
 
@@ -90,7 +88,7 @@ public final class CosmioTitleScreen extends TitleScreen implements MenuScreen {
     }
 
     private int textY() {
-        return space.height() - MenuLook.BAND - TEXT_ABOVE_BAND;
+        return space.height() - MenuLook.BAND - MenuLook.TEXT_ABOVE_BAND;
     }
 
     @Override
@@ -111,7 +109,8 @@ public final class CosmioTitleScreen extends TitleScreen implements MenuScreen {
         MenuLook.band(graphics, space.width(), height);
         MenuLook.picture(graphics, MenuLook.BRAND, brandX, height - MenuLook.ROW_TOP, MenuLook.BRAND_WIDTH,
                 MenuLook.BRAND_HEIGHT, MenuLook.BRAND_PIXELS_WIDE, MenuLook.BRAND_PIXELS_HIGH);
-        graphics.drawString(font, version, TEXT_SIDE, textY(), MenuLook.TEXT, true);
+        graphics.drawString(font, version, MenuLook.TEXT_SIDE, textY(), MenuLook.TEXT, true);
+        MenuLook.music(graphics, font, height, 1);
         int x = space.toUnits(mouseX);
         int y = space.toUnits(mouseY);
         for (AbstractWidget widget : own) {

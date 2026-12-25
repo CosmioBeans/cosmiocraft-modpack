@@ -38,6 +38,9 @@ jobs:
       - name: Generated docs are current
         run: python tools/make-docs.py --check
 
+      - name: The music list, and the CosmioCraft mod's disc files made from it
+        run: python tools/build-music.py --check
+
       - name: The guides name files, headings, commands and options that exist
         run: python tools/check-docs.py
 

@@ -1,0 +1,10 @@
+{
+  "comparator_output": 5,
+  "description": {
+    "translate": "jukebox_song.cosmiocraft.oumuamua"
+  },
+  "length_in_seconds": 329.0,
+  "sound_event": {
+    "sound_id": "cosmiocraft_music:disc.oumuamua"
+  }
+}

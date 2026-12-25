@@ -134,6 +134,7 @@ public final class CosmioPauseScreen extends PauseScreen implements MenuScreen {
         space.begin(graphics);
         int height = space.height();
         MenuLook.band(graphics, space.width(), height);
+        MenuLook.music(graphics, font, height, 0);
         MenuLook.picture(graphics, MenuLook.CUBE, cubeX, height - MenuLook.ROW_TOP, CUBE, CUBE, MenuLook.CUBE_PIXELS,
                 MenuLook.CUBE_PIXELS);
         int x = space.toUnits(mouseX);

@@ -194,6 +194,11 @@ The windows of the game and its mods (inventories, chests, machines, recipe view
 of grass, like the pack's block. The light gray windows come back with `"dark": false` in
 `config/cosmiocraft-look.json` in the game folder, from the next start of the game.
 
+The pack has music of its own, six space ambient tracks: the only music of the menus and of space, and about every
+second song in the Overworld. A line names a track and its artist when it starts. The volume is the game's **Music**
+slider, and **Mods**, **CosmioCraft**, **Config** in the game sets where the tracks play. [music.md](music.md) has
+the tracks, their licenses and the settings.
+
 ## On a Server
 
 - **Logging in.** Microsoft accounts are logged in automatically. A server with EasyAuth also lets in players without

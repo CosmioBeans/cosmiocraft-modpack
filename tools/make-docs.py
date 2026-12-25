@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Writes the documents made from the pack's data, so they never drift from it.
 
-    tools/make-docs.py           write docs/keys.md (from pack/keybinds.json) and docs/mods.md (from pack/mods.json)
+    tools/make-docs.py           write docs/keys.md (from pack/keybinds.json), docs/mods.md (from pack/mods.json)
+                                 and docs/music.md (from pack/music.json)
     tools/make-docs.py --check   only report whether they are out of date (exit 1 if so; CI runs this)
 """
 import json, os, re, sys
@@ -185,12 +186,68 @@ def mods_markdown(manifest):
     return "\n".join(out)
 
 
+# The licenses a track of pack/music.json may have (tools/build-music.py refuses any other), as the page names them.
+MUSIC_LICENSES = {
+    "CC0-1.0": ("CC0 1.0", "https://creativecommons.org/publicdomain/zero/1.0/"),
+    "CC-BY-4.0": ("CC BY 4.0", "https://creativecommons.org/licenses/by/4.0/"),
+}
+
+
+def music_markdown(music, pack_name):
+    tracks = music["tracks"]
+    total = sum(t["seconds"] for t in tracks)
+    artists = sorted({t["artist"] for t in tracks})
+    out = [GENERATED.format(source="pack/music.json"), "", "# Music", "",
+           f"{pack_name} has music of its own: {len(tracks)} {'track' if len(tracks) == 1 else 'tracks'}, "
+           f"{total // 60} minutes, by {', '.join(artists)}. Each is its artist's work, shared by the artist under "
+           f"the license named with it. The pack plays the artist's own file, converted to Ogg Vorbis (and to mono "
+           f"for the jukebox); nothing else is changed.", "",
+           "| Track | Artist | Album | Length | License |", "|---|---|---|---:|---|"]
+    for t in tracks:
+        name, address = MUSIC_LICENSES[t["license"]]
+        out.append(f"| [{t['title']}]({t['page']}) | {t['artist']} | {t['album']} ({t['year']}) | "
+                   f"{t['seconds'] // 60}:{t['seconds'] % 60:02d} | [{name}]({address}) |")
+    notes = [(t["title"], t["notes"]) for t in tracks if t.get("notes")]
+    if notes:
+        out += [""] + [f"- **{title}**: {note}" for title, note in notes]
+    out += ["",
+            "## Where It Plays", "",
+            "- **The main menu and its screens** play only these tracks.",
+            "- **The Overworld** plays them in turn with the game's own songs: about every second song is one of "
+            "them, with the game's pauses between songs.",
+            "- **Space**, the planets and orbits of Northstar, plays only these tracks. They have no music of their "
+            "own.",
+            "- Every other dimension keeps its own music.", "",
+            "When a track starts in a world, a line above the hotbar names it and its artist; the main menu and the "
+            "pause menu show that line for as long as the track plays. The volume is the game's **Music** slider.", "",
+            "## Music Discs", "",
+            "Each track has a music disc for the jukebox. The discs lie in the chests of Northstar's bases on the "
+            "Moon and Mars, and are among the rewards of the vaults in the Luna and Martian chambers.", "",
+            "## Settings", "",
+            "**Mods**, **CosmioCraft**, **Config** in the game, or `config/cosmiocraft-client.toml` in the game "
+            "folder, section `music`:", "",
+            "| Setting | In the File | Default | What It Does |", "|---|---|---|---|",
+            "| In the Menus | `menus` | `true` | The main menu and its screens play only the pack's music. |",
+            "| Share in the Overworld | `overworldShare` | `50` | Of 100 songs in the Overworld, how many are the "
+            "pack's. `0`: none. |",
+            "| In Space | `space` | `true` | Northstar's planets and orbits play the pack's music. |",
+            "| Name the Track | `nowPlaying` | `true` | The line that names a track as it starts in a world. |", "",
+            "## The Files", "",
+            "The music is a mod of its own without code, **CosmioCraft Music**, in players' games only: a file of "
+            "sounds that [`tools/build-music.py`](../tools/build-music.py) makes from "
+            "[`pack/music.json`](../pack/music.json) and the tracks downloaded from their pages. The repository "
+            "holds the list, never the audio. Without that file the game plays its own music everywhere, and a "
+            "disc plays in silence. [CONTRIBUTING.md](../CONTRIBUTING.md) has the rules for a new track.", ""]
+    return "\n".join(out)
+
+
 def outputs():
     manifest = load("pack", "mods.json")
     keybinds = load("pack", "keybinds.json")
     return {
         os.path.join("docs", "keys.md"): keys_markdown(keybinds, manifest["name"]),
         os.path.join("docs", "mods.md"): mods_markdown(manifest),
+        os.path.join("docs", "music.md"): music_markdown(load("pack", "music.json"), manifest["name"]),
     }
 
 

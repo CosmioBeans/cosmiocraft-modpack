@@ -15,7 +15,8 @@ python tools/check-quests.py             # quest book ids against the jars; ever
 python tools/build-quests.py --check     # quest book source; missing texts per language
 python tools/check-crash-rules.py        # the app's crash rules; missing texts per language
 python tools/build-dashboard.py --texts  # dashboard language files; texts still in English
-python tools/make-docs.py                # regenerates docs/keys.md and docs/mods.md
+python tools/make-docs.py                # regenerates docs/keys.md, docs/mods.md and docs/music.md
+python tools/build-music.py --check      # the music list, and the mod's disc files against it
 python tools/build-sources.py            # regenerates where items come from, for the recipe viewer's pages
 python tools/check-docs.py               # the guides: every link, path, command and option they name exists
 python tools/draw-brand.py --check       # the pack's icon and name in the app, the game and the dashboard
@@ -68,7 +69,8 @@ What has gone wrong, and what catches it now:
 | A mod whose author has given it up | `tools/check-upkeep.py`, before a release |
 | A guide that names a file, a heading, a command or an option that is gone | `tools/check-docs.py` |
 | A name or a heading that is not in Title Case | `tools/build-quests.py --check` (the quest book), `tools/check-docs.py` (the guides), `tools/test-tools.py` (the app's and the dashboard's pages, views, headings and columns); [`tools/titles.py`](tools/titles.py) has the rule |
-| A generated file edited by hand or left behind | `tools/make-docs.py --check`, `tools/build-sources.py --check` |
+| A generated file edited by hand or left behind | `tools/make-docs.py --check`, `tools/build-sources.py --check`, `tools/build-music.py --check` |
+| A track without a license that lets the pack ship it, or a disc without its song | `tools/build-music.py --check`; the mod's GameTest `everyMusicDiscHasItsSong` |
 | A release file that the app, the updater and the tools read differently | the samples in `tools/release-samples/`, read by all three |
 | Something an install leaves on a Linux machine after its uninstall | `tools/test-server-install.py`, run on GitHub by hand ([Server Scripts](#server-scripts)) |
 | A dashboard text that a language file or the page lacks, an error without a text | `tools/build-dashboard.py`, before its tests |
@@ -266,6 +268,37 @@ BadOptimizations ignores a file that lacks any key, so the pack lists every key 
 (`bo-config-template.txt` in its jar), at the template's default unless the pack changes it, and
 `tools/check-mods.py` compares the list with the pinned version's template. A new mod like it goes in `WHOLE_FILES`
 there.
+
+## Music
+
+The pack's music is other people's work under a free license, listed in [`pack/music.json`](pack/music.json). The
+repository holds the list and never the audio. [`tools/build-music.py`](tools/build-music.py) makes the music file
+from it, a mod without code (`cosmiocraft_music`, in players' games only), and writes the CosmioCraft mod's jukebox
+song and item model for each track's disc. [docs/music.md](docs/music.md) is written from the same list.
+
+A new track:
+
+1. Its license is **CC0 1.0** or **CC BY 4.0**, read on the track's own page at the artist's site, not on a copy
+   elsewhere. Nothing with a non-commercial or no-changes condition, and no track whose artist lets its music claim
+   the videos it plays in: players record and stream.
+2. The artist's own lossless file, downloaded from that page, goes into `downloads/music/` (git ignores the folder).
+3. The entry in `pack/music.json`: `key` (lower-case; the name of its files and of its disc), `title`, `artist`,
+   `album`, `year`, `page`, `license`, the downloaded file's name as `source` with its `sha256` and `size`,
+   `seconds`, `loudness` (in LUFS, as ffmpeg's `ebur128` filter measures the whole file) and `disc`, two colors for
+   the disc's label. `plays` names the places it plays in (`menu`, `overworld`, `space`) when not all three. What the
+   page says about other people's material in the track goes in `notes`, word for word.
+4. In the CosmioCraft mod: the key in `MusicDiscs.KEYS`, the texts `item.cosmiocraft.music_disc_<key>` and
+   `jukebox_song.cosmiocraft.<key>` in English and Spanish, and the disc in `data/c/tags/item/music_discs.json` and
+   in the loot table `chests/world/music_disc`.
+5. `python tools/build-music.py` writes the mod's song and model, draws the disc, and makes
+   `dist/cosmiocraft_music-<version>.jar`. It needs ffmpeg and Pillow. `version` in the list goes up with every
+   change to the tracks.
+6. `python tools/make-docs.py`, then the mods' build and GameTests.
+
+A track is never edited: it is converted to Ogg Vorbis (in stereo for the game's music, in mono for the jukebox) and
+played at the volume that brings its `loudness` to `music_loudness`, or to `disc_loudness` in a jukebox. The music
+file is released like the pack's own mods: by hand, as the pre-release `cosmiocraft_music-<version>`, and pinned in
+`pack/mods.json`.
 
 ## Crash Rules
 

@@ -12,6 +12,7 @@ import io.github.cosmiobeans.cosmiocraft.advancement.SpokeTrigger;
 import io.github.cosmiobeans.cosmiocraft.advancement.Triggers;
 import io.github.cosmiobeans.cosmiocraft.integration.Emotes;
 import io.github.cosmiobeans.cosmiocraft.integration.Speaking;
+import io.github.cosmiobeans.cosmiocraft.music.MusicDiscs;
 import io.github.cosmiobeans.cosmiocraft.sources.ItemSources;
 import java.io.IOException;
 import java.io.Reader;
@@ -57,8 +58,11 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.Cow;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.projectile.ThrownTrident;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.JukeboxPlayable;
+import net.minecraft.world.item.JukeboxSong;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
@@ -695,6 +699,36 @@ public final class GameContentGameTests {
             }
         }
         helper.assertTrue(checked > 200, "only " + checked + " of the game's own ids were named");
+        helper.succeed();
+    }
+
+    /**
+     * Each music disc of the pack is an item with a song the game has loaded, the song's sound is one of the music
+     * file's, and the mod has no song without a disc: the list in {@link MusicDiscs} and the song files that
+     * {@code tools/build-music.py} writes from {@code pack/music.json} are the same list.
+     */
+    @GameTest(template = "empty")
+    public static void everyMusicDiscHasItsSong(GameTestHelper helper) {
+        Registry<JukeboxSong> songs = helper.getLevel().registryAccess().registryOrThrow(Registries.JUKEBOX_SONG);
+        for (String key : MusicDiscs.KEYS) {
+            Item disc = BuiltInRegistries.ITEM.getOptional(MusicDiscs.item(key)).orElse(null);
+            helper.assertTrue(disc != null, "no item " + MusicDiscs.item(key));
+            JukeboxPlayable playable = new ItemStack(disc).get(net.minecraft.core.component.DataComponents.JUKEBOX_PLAYABLE);
+            helper.assertTrue(playable != null, MusicDiscs.item(key) + " plays nothing");
+            Holder<JukeboxSong> song = playable.song().unwrap(helper.getLevel().registryAccess()).orElse(null);
+            helper.assertTrue(song != null, "the game has no jukebox song " + MusicDiscs.song(key).location());
+            ResourceLocation sound = song.value().soundEvent().value().getLocation();
+            helper.assertTrue(sound.equals(ResourceLocation.fromNamespaceAndPath("cosmiocraft_music", "disc." + key)),
+                    key + " plays " + sound);
+            helper.assertTrue(song.value().lengthInSeconds() > 60, key + " is " + song.value().lengthInSeconds() + " s long");
+        }
+        List<String> own = songs.keySet().stream().filter(id -> id.getNamespace().equals(CosmioCraft.MOD_ID))
+                .map(ResourceLocation::getPath).sorted().toList();
+        helper.assertTrue(own.equals(MusicDiscs.KEYS.stream().sorted().toList()),
+                "the mod's jukebox songs are " + own + ", its discs " + MusicDiscs.KEYS);
+        LootTable chest = helper.getLevel().getServer().reloadableRegistries().getLootTable(ResourceKey.create(
+                Registries.LOOT_TABLE, ResourceLocation.fromNamespaceAndPath(CosmioCraft.MOD_ID, "chests/world/music_disc")));
+        helper.assertTrue(chest != LootTable.EMPTY, "no loot table cosmiocraft:chests/world/music_disc");
         helper.succeed();
     }
 }

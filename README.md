@@ -65,6 +65,8 @@ The [server guide](docs/server.md) covers each of these.
 - **[Quest Book](docs/quests.md)**: FTB Quests, 39 chapters in seven groups, from the first night to space travel,
   boss rematches and Common Works, goals the whole server shares. Members of a party (FTB Teams) share quest progress
   and land claims.
+- **[Music](docs/music.md)**: six space ambient tracks by Stellardrone under CC BY 4.0, in the menus, in the Overworld
+  and in space, each with a music disc; generated from [`pack/music.json`](pack/music.json).
 - **[Privacy](docs/privacy.md)**: what the app, the pack's mods and the server tools send, and where.
 
 ## Repository Layout
@@ -76,7 +78,7 @@ The [server guide](docs/server.md) covers each of these.
 | `server/` | The server's install, update, uninstall and dashboard scripts, and the dashboard and updater (`server/dashboard/`, Java) |
 | `mods/` | The pack's own two mods, `cosmiocraft` (both sides) and `cosmiocraft_server` (server tools) |
 | `tools/` | Python scripts that check the pack against the real mod files, build the quest book and the dashboard, generate the docs and check the guides, and build and sign releases |
-| `docs/` | Guides for players and server owners, and the generated mod and key lists |
+| `docs/` | Guides for players and server owners, and the generated mod, key and music lists |
 
 Releases are built by GitHub Actions from version tags; see [CONTRIBUTING.md](CONTRIBUTING.md). Security problems
 are reported privately: see [SECURITY.md](SECURITY.md).
@@ -87,6 +89,7 @@ The app, scripts, tools and documents in this repository are under the [MIT Lice
 of this repository or its releases: they are downloaded from where their authors publish them (Modrinth, FTB's Maven
 for the FTB mods, and the Twilight Forest team's own), each under its own license, as listed in
 [docs/mods.md](docs/mods.md). The two CosmioCraft mods, the pack's own (MIT), are files of their own pre-releases in
-this repository.
+this repository. The pack's music is its artists' work under the licenses named in [docs/music.md](docs/music.md): the
+repository holds the list of tracks, and the music file made from it is a pre-release of its own.
 
 CosmioCraft is not affiliated with Mojang or Microsoft.

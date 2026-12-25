@@ -1,0 +1,119 @@
+{
+  "about": "The pack's music: tracks under a free license, each with the page it comes from. tools/build-music.py checks this file and makes the music file players get from it; docs/music.md is written from it. CONTRIBUTING.md has the rules for a new track.",
+  "id": "cosmiocraft_music",
+  "name": "CosmioCraft Music",
+  "version": "1.0.0",
+  "music_loudness": -20.0,
+  "disc_loudness": -16.0,
+  "tracks": [
+    {
+      "key": "in_time",
+      "title": "In Time",
+      "artist": "Stellardrone",
+      "album": "Light Years",
+      "year": 2013,
+      "page": "https://stellardrone.bandcamp.com/track/in-time",
+      "license": "CC-BY-4.0",
+      "source": "Stellardrone - In Time.flac",
+      "sha256": "5316ec0c98842916462c6d2b7279f9400078a455e252d1e1f6d4bd1789d61fb5",
+      "size": 13737872,
+      "seconds": 227,
+      "loudness": -13.0,
+      "disc": [
+        "#2fa3b8",
+        "#8fe3ee"
+      ]
+    },
+    {
+      "key": "endeavour",
+      "title": "Endeavour",
+      "artist": "Stellardrone",
+      "album": "Echoes",
+      "year": 2012,
+      "page": "https://stellardrone.bandcamp.com/track/endeavour",
+      "license": "CC-BY-4.0",
+      "source": "Stellardrone - Endeavour.flac",
+      "sha256": "c9db9f376876101c9a8fd60e78d039d183cca3af32e1d932b0cd17bb70c7a86f",
+      "size": 25950606,
+      "seconds": 332,
+      "loudness": -17.2,
+      "disc": [
+        "#d97b22",
+        "#f6c66a"
+      ]
+    },
+    {
+      "key": "nightscape",
+      "title": "Nightscape",
+      "artist": "Stellardrone",
+      "album": "Echoes",
+      "year": 2012,
+      "page": "https://stellardrone.bandcamp.com/track/nightscape",
+      "license": "CC-BY-4.0",
+      "source": "Stellardrone - Nightscape.flac",
+      "sha256": "c820eb8932625b2043076d5f43d8feb06b79620466ed618b718265f497344eda",
+      "size": 29626734,
+      "seconds": 516,
+      "loudness": -15.8,
+      "disc": [
+        "#5146c9",
+        "#9c93f0"
+      ],
+      "notes": "The album's page says: Track \"Nightscape\" contains audio material from freesound.org."
+    },
+    {
+      "key": "stardome",
+      "title": "Stardome",
+      "artist": "Stellardrone",
+      "album": "Echoes",
+      "year": 2012,
+      "page": "https://stellardrone.bandcamp.com/track/stardome",
+      "license": "CC-BY-4.0",
+      "source": "Stellardrone - Stardome.flac",
+      "sha256": "2f28bf72e09a66204fa0129020ddeac6b1072adf5d6307ab0e71e3e7e514cf6b",
+      "size": 24488979,
+      "seconds": 319,
+      "loudness": -16.0,
+      "disc": [
+        "#b9c6dc",
+        "#ffffff"
+      ]
+    },
+    {
+      "key": "oumuamua",
+      "title": "Oumuamua",
+      "artist": "Stellardrone",
+      "album": "Kosmos",
+      "year": 2026,
+      "page": "https://stellardrone.bandcamp.com/track/oumuamua",
+      "license": "CC-BY-4.0",
+      "source": "Stellardrone - Oumuamua.flac",
+      "sha256": "6bc99141dbd7f79008149eff29089c42fbde0c624575f66da021f9213c30f0f6",
+      "size": 26023837,
+      "seconds": 329,
+      "loudness": -15.0,
+      "disc": [
+        "#b03b33",
+        "#e8826e"
+      ]
+    },
+    {
+      "key": "rendezvous_with_rama",
+      "title": "Rendezvous With Rama",
+      "artist": "Stellardrone",
+      "album": "Between The Rings",
+      "year": 2017,
+      "page": "https://stellardrone.bandcamp.com/track/rendezvous-with-rama",
+      "license": "CC-BY-4.0",
+      "source": "Stellardrone - Rendezvous With Rama.flac",
+      "sha256": "b6340c74b804b685d8645370a294bd0ab97ac9cf852655cf276d740e4c446be2",
+      "size": 33937017,
+      "seconds": 373,
+      "loudness": -11.5,
+      "disc": [
+        "#2fb56c",
+        "#9ae8bd"
+      ]
+    }
+  ]
+}

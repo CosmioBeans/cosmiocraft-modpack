@@ -3,7 +3,9 @@ package io.github.cosmiobeans.cosmiocraft.client.menu;
 import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.systems.RenderSystem;
 import io.github.cosmiobeans.cosmiocraft.CosmioCraft;
+import io.github.cosmiobeans.cosmiocraft.client.music.PackMusic;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
 
@@ -48,6 +50,9 @@ final class MenuLook {
     /** Top of a button in the band, from the bottom of the window. */
     static final int ROW_TOP = 39;
     static final int ROW_HEIGHT = 22;
+    /** From the band's top up to a line of text above it, and from the window's side to that line. */
+    static final int TEXT_ABOVE_BAND = 13;
+    static final int TEXT_SIDE = 6;
 
     private MenuLook() {
     }
@@ -60,6 +65,15 @@ final class MenuLook {
     static void band(GuiGraphics graphics, int width, int height) {
         graphics.fill(0, height - BAND, width, height - BAND + 1, LINE);
         graphics.fill(0, height - BAND + 1, width, height, SIDE);
+    }
+
+    /**
+     * The track of the pack's music that plays now, as a line above the band on the left, over the {@code rows}
+     * lines of text already there. Draws nothing while none of the pack's tracks plays.
+     */
+    static void music(GuiGraphics graphics, Font font, int height, int rows) {
+        PackMusic.playing().ifPresent(line -> graphics.drawString(font, line, TEXT_SIDE,
+                height - BAND - TEXT_ABOVE_BAND - rows * (font.lineHeight + 2), TEXT_SOFT, true));
     }
 
     /** A picture with transparent parts, {@code pixelsWide} by {@code pixelsHigh}, drawn {@code width} by {@code height}. */

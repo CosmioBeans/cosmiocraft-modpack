@@ -1,0 +1,10 @@
+{
+  "comparator_output": 3,
+  "description": {
+    "translate": "jukebox_song.cosmiocraft.nightscape"
+  },
+  "length_in_seconds": 516.0,
+  "sound_event": {
+    "sound_id": "cosmiocraft_music:disc.nightscape"
+  }
+}

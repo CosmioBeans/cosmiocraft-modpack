@@ -7,6 +7,7 @@ import io.github.cosmiobeans.cosmiocraft.client.keys.VoiceKeys;
 import io.github.cosmiobeans.cosmiocraft.client.links.ClientLinks;
 import io.github.cosmiobeans.cosmiocraft.client.look.Look;
 import io.github.cosmiobeans.cosmiocraft.client.menu.Menus;
+import io.github.cosmiobeans.cosmiocraft.client.music.PackMusic;
 import io.github.cosmiobeans.cosmiocraft.client.refusal.RefusalScreens;
 import io.github.cosmiobeans.cosmiocraft.client.session.SessionRecorder;
 import io.github.cosmiobeans.cosmiocraft.crash.CrashSection;
@@ -56,6 +57,7 @@ public final class CosmioCraftClient {
         LoadingTips.register();
         Look.register();
         ClientLinks.register(modBus);
+        PackMusic.register(modBus, container);
         Map<String, Path> loadedFiles = PackIdentity.loadedModFiles();
         CrashReportCallables.registerCrashCallable("CosmioCraft", () -> CrashSection.text(FMLPaths.GAMEDIR.get(),
                 FMLPaths.MODSDIR.get(), loadedFiles, CosmioCraft.identity(), Extras::shadersOn, recorder.phaseText()));

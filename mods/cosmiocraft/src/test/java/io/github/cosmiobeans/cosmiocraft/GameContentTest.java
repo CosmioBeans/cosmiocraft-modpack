@@ -9,6 +9,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import io.github.cosmiobeans.cosmiocraft.music.MusicDiscs;
 import io.github.cosmiobeans.cosmiocraft.tips.Tips;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -254,15 +255,22 @@ class GameContentTest {
             json.getAsJsonArray("requires").forEach(mod -> requires.add(mod.getAsString()));
             assertTrue(requires.containsAll(otherNamespaces(json)), file.getFileName() + " requires " + requires);
         }
-        // Tags take no load conditions, so every entry of another mod is optional.
-        List<Path> tags = new ArrayList<>(jsonFiles("tags"));
-        try (Stream<Path> files = Files.walk(RESOURCES.resolve("data/c/tags"))) {
-            files.filter(file -> file.toString().endsWith(".json")).sorted().forEach(tags::add);
+        // Tags take no load conditions, so every entry of another mod is optional, under whichever mod's name the
+        // tag is (the biomes that get Waystones' wild waystones are tags of Waystones). The game's own ids are
+        // always there.
+        Path data = RESOURCES.resolve("data");
+        List<Path> tags;
+        try (Stream<Path> files = Files.walk(data)) {
+            tags = files.filter(file -> file.toString().endsWith(".json") && data.relativize(file).getNameCount() > 2
+                    && data.relativize(file).getName(1).toString().equals("tags")).sorted().toList();
         }
+        assertTrue(tags.size() > 10, "too few tags found: " + tags.size());
         for (Path file : tags) {
             for (JsonElement value : read(file).getAsJsonArray("values")) {
-                assertTrue(value.isJsonObject() && !value.getAsJsonObject().get("required").getAsBoolean(),
-                        file.getFileName() + " has a required entry: " + value);
+                boolean optional = value.isJsonObject() && !value.getAsJsonObject().get("required").getAsBoolean();
+                String id = value.isJsonObject() ? value.getAsJsonObject().get("id").getAsString() : value.getAsString();
+                assertTrue(optional || id.startsWith("minecraft:") || id.startsWith("#minecraft:"),
+                        data.relativize(file) + " has a required entry: " + value);
             }
         }
     }
@@ -445,7 +453,10 @@ class GameContentTest {
         for (Ref ref : refs) {
             ResourceLocation id = ResourceLocation.parse(ref.plainId());
             String where = ref.kind() + " " + ref.id() + " in " + ref.file().getFileName();
-            if (ref.namespace().equals("cosmiocraft")) {
+            if (ref.namespace().equals("cosmiocraft") && ref.kind() == Kind.ITEM) {
+                // The mod's only items are its music discs.
+                assertTrue(MusicDiscs.KEYS.stream().map(MusicDiscs::item).anyMatch(id::equals), "missing " + where);
+            } else if (ref.namespace().equals("cosmiocraft")) {
                 String folder = ref.kind() == Kind.ADVANCEMENT ? "advancement/" : "tags/item/";
                 assertTrue(Files.isRegularFile(DATA.resolve(folder + id.getPath() + ".json")), "missing " + where);
             } else if (ref.namespace().equals("minecraft")) {

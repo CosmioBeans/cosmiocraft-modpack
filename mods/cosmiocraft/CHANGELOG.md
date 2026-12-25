@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.2.15
+
+- The pack's music. With the mod CosmioCraft Music in the game (a file of sounds without code, made by the pack's
+  `tools/build-music.py`), the main menu and its screens play only its tracks, Northstar's planets and orbits play
+  only its tracks, and the Overworld plays them in turn with the game's own songs. The game's own music player
+  plays them, so the Music slider and the pauses between songs are the game's. When a track starts in a world, a
+  line above the hotbar names it and its artist; the main menu and the pause menu show that line while the track
+  plays. Without the music file nothing changes. English and Spanish.
+- Settings for it, the mod's first: `config/cosmiocraft-client.toml`, section `music` (`menus`, `overworldShare`,
+  `space`, `nowPlaying`), with NeoForge's settings screen behind **Mods**, **CosmioCraft**, **Config**.
+- Six music discs, the mod's first items: `cosmiocraft:music_disc_in_time`, `_endeavour`, `_nightscape`,
+  `_stardome`, `_oumuamua` and `_rendezvous_with_rama`, each with a jukebox song of the mod whose sound is the music
+  file's. They are in `#c:music_discs` and in the creative inventory's Tools and Utilities. Two loot modifiers add
+  one at a chance to the chests of Northstar's bases on the Moon and Mars (15 of 100) and to the vault rewards of
+  Northstar Structures' Luna and Martian chambers (25 of 100).
+
 ## 0.2.14
 
 - Item links work with EMI, the pack's recipe viewer in place of Just Enough Items: Shift+T links the item under the

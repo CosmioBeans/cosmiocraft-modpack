@@ -42,6 +42,9 @@ the server, since a refused player's game has none of its files.
 - one chat line at the first join after a pack update, "CosmioCraft 1.9.0 is installed." with **[What changed]**,
   which opens that release's page. The version last told about is in `pack-seen.json`, in the game folder beside
   the session files; a new install and a game without a pack version show nothing;
+- the pack's music: where the tracks of the mod CosmioCraft Music play (only they in the menus and in space, in
+  turn with the game's own songs in the Overworld), the line that names a track and its artist, and a music disc
+  for each track ([Music](#music));
 - the pack's icon in place of the game's grass block: on the game's window (the taskbar and the window's corner on
   Windows and Linux, the dock on a Mac), and in the server list for a server without a `server-icon.png` of its own.
   The pictures are in `assets/cosmiocraft/icons`, drawn by `tools/draw-brand.py`;
@@ -118,6 +121,33 @@ the server, since a refused player's game has none of its files.
     the `world_*` loot modifiers add to chests of a fitting kind, 15 to 50 in a hundred;
   - the mob tags `cosmiocraft:creepers` and `cosmiocraft:endermen` that the quest book's hunts count, with every
     creeper and enderman of the pack's mods.
+
+## Music
+
+The pack's music is a mod of its own without code, **CosmioCraft Music** (`cosmiocraft_music`, in players' games
+only): the tracks as Ogg Vorbis, the list of sounds and the credits, made by `python tools/build-music.py` from
+[`pack/music.json`](../pack/music.json) ([docs/music.md](../docs/music.md) has the tracks and their licenses;
+[CONTRIBUTING.md](../CONTRIBUTING.md#music) the rules for a new one). The CosmioCraft mod decides where it plays:
+
+- `client/music/PackMusic` answers NeoForge's question for the game's music (`SelectMusicEvent`, asked on every
+  tick): the music file's `music.menu` where the game chose its own menu music, `music.space` in a dimension of
+  Northstar's, and in the Overworld `music.overworld` for the songs that `MusicChoice.Mix` picks, with the pauses of
+  the song the game chose. The game's own music player does the rest, so the Music slider and the pauses between
+  songs work as ever. A sound the game does not know is never chosen: without the music file nothing changes.
+- When one of the tracks starts in a world, a line above the hotbar names it and its artist ("Now playing: In Time,
+  by Stellardrone"), the credit its license asks for; the main menu and the pause menu show the line for as long as
+  the track plays. Titles and artists come from the music file's `tracks.json`, read with the game's resources.
+- The settings are NeoForge's client settings of the mod, `config/cosmiocraft-client.toml`, with a screen behind
+  **Mods**, **CosmioCraft**, **Config**: `menus`, `overworldShare` (of 100 songs, how many are the pack's), `space`
+  and `nowPlaying`.
+- `music/MusicDiscs` registers a music disc for each track, the mod's first items, on both sides. A disc's song is a
+  jukebox song of the mod (`data/cosmiocraft/jukebox_song/`) whose sound is the music file's `disc.<key>`, in mono so
+  that a jukebox's sound has its place in the world. The discs are in `#c:music_discs`, and two loot modifiers add
+  one at a chance to the chests of Northstar's bases (`music_disc_bases`) and to the vault rewards of Northstar
+  Structures' chambers (`music_disc_chambers`).
+
+`tools/build-music.py` writes the jukebox songs and the discs' item models from the list, and `--check` compares
+them; the GameTest `everyMusicDiscHasItsSong` holds `MusicDiscs.KEYS` and the songs together.
 
 ## Layout
 
