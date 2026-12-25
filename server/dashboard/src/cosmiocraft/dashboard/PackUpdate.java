@@ -9,6 +9,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -322,13 +323,16 @@ public final class PackUpdate {
                 }
             }
         }
+        // The dashboard on a server reads the lines of the release it updates to, so an updater's step lines can
+        // only change once the dashboards in use read both forms: letter case is left out of the comparison.
+        String said = step == null ? null : step.toLowerCase(Locale.ROOT);
         String stage;
-        if (step == null) stage = "start";
-        else if (step.matches("Downloading [0-9]+ mods?")) stage = "mods";
-        else if (step.matches("Downloading [0-9]+ gun packs?")) stage = "packs";
-        else if (step.startsWith("Downloading ")) stage = "release";
-        else if (step.startsWith("Backing up the world")) stage = "world";
-        else if (step.equals("Updating") || step.startsWith("Ready for the next start")) stage = "files";
+        if (said == null) stage = "start";
+        else if (said.matches("downloading [0-9]+ mods?")) stage = "mods";
+        else if (said.matches("downloading [0-9]+ gun packs?")) stage = "packs";
+        else if (said.startsWith("downloading ")) stage = "release";
+        else if (said.startsWith("backing up the world")) stage = "world";
+        else if (said.equals("updating") || said.startsWith("ready for the next start")) stage = "files";
         else stage = "compare";
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("stage", stage);
@@ -361,11 +365,16 @@ public final class PackUpdate {
             String l = raw.strip();
             if (l.startsWith("== ")) {
                 out.clear();
-            } else if (!l.isEmpty() && !l.startsWith("Check only:") && !l.startsWith("Server folder:") && out.size() < LINES_KEPT) {
+            } else if (!l.isEmpty() && !starts(l, "Check only:") && !starts(l, "Server folder:") && out.size() < LINES_KEPT) {
                 out.add(l);
             }
         }
         return out;
+    }
+
+    /** Whether a line starts with a label of the updater's, whatever its letter case. */
+    private static boolean starts(String line, String label) {
+        return line.regionMatches(true, 0, label, 0, label.length());
     }
 
     private Map<String, Object> readReport() {

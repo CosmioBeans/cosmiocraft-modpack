@@ -167,7 +167,7 @@ $keep = New-Object System.Collections.Generic.List[string]
 $keepWorld = $false
 $keepBackups = $false
 if (Test-Path -LiteralPath $World -PathType Container) {
-    Write-Step 'The world'
+    Write-Step 'The World'
     if (Read-YesNo "Keep the world ($level\, $(Get-Size @($World)))?" $true) { $keepWorld = $true; $keep.Add($World) }
 }
 $where = $Backups
@@ -175,7 +175,7 @@ if (-not (Test-SamePath $WorldBackups $Backups) -and -not $WorldBackups.StartsWi
     $where = "$Backups and $WorldBackups"
 }
 if ($backupPaths.Count) {
-    Write-Step 'The backups'
+    Write-Step 'The Backups'
     if (Read-YesNo "Keep the backups (in $where, $(Get-Size $backupPaths.ToArray()))?" $true) {
         $keepBackups = $true
         foreach ($p in $backupPaths) { if (Test-Inside $p) { $keep.Add($p) } }
@@ -192,7 +192,7 @@ function Get-KeptState([string]$Path) {
 }
 
 $goes = @(Get-ChildItem -LiteralPath $ServerDir -Force | Where-Object { (Get-KeptState $_.FullName) -eq 1 } | ForEach-Object { $_.Name })
-Write-Step 'Ready to uninstall'
+Write-Step 'Ready to Uninstall'
 if ($keep.Count -eq 0) {
     Write-Note "Deletes the server folder $ServerDir, with everything in it."
 } else {

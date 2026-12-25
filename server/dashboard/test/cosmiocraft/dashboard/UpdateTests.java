@@ -716,6 +716,13 @@ final class UpdateTests {
         same(Map.of("stage", "mods", "done", 2, "total", 12), PackUpdate.stage("== Downloading 12 mods\n   [1/12] A\n   [2/12] B\n"));
         same(Map.of("stage", "world"), PackUpdate.stage("== Downloading 1 mod\n   [1/1] A\n\n== Backing up the world (1.2 GB)\n"));
         same(Map.of("stage", "files"), PackUpdate.stage("== Updating\n"));
+        // A later release may write these lines in Title Case: the page reads both.
+        same(Map.of("stage", "mods", "done", 1, "total", 2), PackUpdate.stage("== Downloading 2 Mods\n   [1/2] A\n"));
+        same(Map.of("stage", "packs"), PackUpdate.stage("== Downloading 1 Gun Pack\n"));
+        same(Map.of("stage", "world"), PackUpdate.stage("== Backing Up the World (1.2 GB)\n"));
+        same(Map.of("stage", "files"), PackUpdate.stage("== Ready for the Next Start\n"));
+        same(List.of("+ c.jar"), PackUpdate.planLines("== CosmioCraft 1.0.0 -> 1.1.0\n   Server Folder: /srv\n   + c.jar\n"
+            + "   Check Only: Nothing was changed.\n"));
         same("the disk is full. Nothing was changed.", PackUpdate.stopped("== Updating\n\nSTOPPED: the disk is full.\n   Nothing was changed.\n", 1));
         same("no Java was found", PackUpdate.stopped("no Java was found\n", 1));
         same("the updater ended with status 3.", PackUpdate.stopped("", 3));

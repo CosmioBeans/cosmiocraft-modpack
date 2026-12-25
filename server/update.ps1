@@ -69,7 +69,7 @@ function Get-StartCommand { "start `"$PackName server`" /D `"$ServerDir`" start.
 # ---------------------------------------------------------------- install: questions, then the first apply
 
 function Install-Server {
-    Write-Step "$PackName $($Release.version) server: Minecraft $($Release.minecraft) with NeoForge $($NeoForge.version)"
+    Write-Step "$PackName $($Release.version) Server: Minecraft $($Release.minecraft) with NeoForge $($NeoForge.version)"
     $java = Find-Java ([int]$Release.server_java) ''
     if (-not $java) {
         Stop-Script ("The server needs Java $($Release.server_java) or newer, and none was found. Install it first (Eclipse Temurin: " +
@@ -130,20 +130,20 @@ function Install-Server {
 
     $whitelist = $false
     if (-not (Test-Path -LiteralPath (Join-Path $ServerDir 'server.properties'))) {
-        Write-Step 'Who can join'
+        Write-Step 'Who Can Join'
         Write-Note 'Bots scan the internet for Minecraft servers all day long. With the whitelist on, only players on it can'
         Write-Note 'join (typing whitelist add <name> in the server window adds one).'
         $whitelist = Read-YesNo 'Turn the whitelist on?' $true
     }
 
-    Write-Step 'Starting and stopping'
+    Write-Step 'Starting and Stopping'
     Write-Note 'The server runs in its own window, started with start.bat; typing stop there stops it. update.bat never'
     Write-Note 'stops it: an update downloaded while the server runs goes in at its next start.'
     $startNow = Read-YesNo 'Start the server when the install is done? (The first start makes the world: a few minutes.)' $true
 
     $dashboard = $false
     if (Test-Path -LiteralPath (Join-Path $PSScriptRoot 'dashboard.jar')) {
-        Write-Step 'The dashboard'
+        Write-Step 'The Dashboard'
         Write-Note 'A web page for running the server from any computer or phone on the local network: what happened and who'
         Write-Note "couldn't get in, who's playing and where, letting players in, the console, backups and health. Its password"
         Write-Note 'is set afterwards. It talks to the game through RCON (port 25575), which this turns on with a long random'
@@ -151,11 +151,11 @@ function Install-Server {
         $dashboard = Read-YesNo 'Set up the dashboard?' $true
     }
 
-    Write-Step 'Ready to install'
+    Write-Step 'Ready to Install'
     Write-Note "Folder: $ServerDir$(if ($isNew) { ' (a new folder)' })"
     if ($memory) { Write-Note "Memory: $memory GB" }
-    if ($whitelist) { Write-Note 'Whitelist: on' }
-    if ($dashboard) { Write-Note 'Dashboard: on port 8443' }
+    if ($whitelist) { Write-Note 'Whitelist: On' }
+    if ($dashboard) { Write-Note 'Dashboard: On port 8443.' }
     if (-not (Read-YesNo 'Install now?' $true)) { Stop-Script 'Nothing was changed.' }
 
     New-Item -ItemType Directory -Force -Path (Join-Path $Tool 'backups') | Out-Null
@@ -243,12 +243,12 @@ function Install-Server {
     if ($result -ne 0) { Stop-Script 'The install did not finish (see above). Run it again: it carries on where it stopped.' }
 
     Write-Step 'Installed'
-    Write-Note "Server folder: $ServerDir"
-    Write-Note 'Start it:      start.bat in that folder (stop it by typing stop in its window)'
-    Write-Note 'Update it:     update.bat in that folder'
-    Write-Note 'Remove it:     powershell -ExecutionPolicy Bypass -File cosmiocraft\release\server\uninstall.ps1, in that folder'
+    Write-Note "Server Folder: $ServerDir"
+    Write-Note 'Start It:      start.bat in that folder (stop it by typing stop in its window)'
+    Write-Note 'Update It:     update.bat in that folder'
+    Write-Note 'Remove It:     powershell -ExecutionPolicy Bypass -File cosmiocraft\release\server\uninstall.ps1, in that folder'
     Write-Note 'Operators:     op <player name>, typed in the server window'
-    if ($whitelist) { Write-Note 'Whitelist:     on. Let players in by typing in the server window: whitelist add <name>' }
+    if ($whitelist) { Write-Note 'Whitelist:     On. Let players in by typing in the server window: whitelist add <name>' }
     if ($dashboard) {
         Write-Note 'Dashboard:     dashboard.bat password, then dashboard.bat, in that folder; then'
         Write-Note "               https://$($env:COMPUTERNAME.ToLower()):8443 (the browser warns about its certificate the first time;"

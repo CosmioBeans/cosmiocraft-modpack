@@ -338,7 +338,7 @@ EOF
 
   KEEP=(); KEEP_WORLD=0; KEEP_BACKUPS=0
   if [ -d "$WORLD" ]; then
-    step "The world"
+    step "The World"
     if ask_yes_no "Keep the world (${WORLD#"$SERVER_DIR"/}/, $(size "$WORLD"))?" y; then KEEP_WORLD=1; KEEP+=("$WORLD"); fi
   fi
   if [ ${#backups[@]} -gt 0 ]; then
@@ -346,7 +346,7 @@ EOF
     if [ "${WORLD_BACKUPS#"$BACKUPS"/}" = "$WORLD_BACKUPS" ] && [ "$WORLD_BACKUPS" != "$BACKUPS" ]; then
       where="$BACKUPS and $WORLD_BACKUPS"
     fi
-    step "The backups"
+    step "The Backups"
     if ask_yes_no "Keep the backups (in $where, $(size "${backups[@]}"))?" y; then
       KEEP_BACKUPS=1
       for e in "${backups[@]}"; do if inside "$e"; then KEEP+=("$e"); fi; done
@@ -354,7 +354,7 @@ EOF
   fi
   DELETE_ACCOUNT=0
   if [ -n "$SERVICE" ] && mine account && id "$RUN_USER" > /dev/null 2>&1; then
-    step "The account"
+    step "The Account"
     if [ $KEEP_WORLD = 1 ] || [ $KEEP_BACKUPS = 1 ]; then
       note "The account $RUN_USER, which the installer made, stays: it owns the files that stay."
     else
@@ -370,7 +370,7 @@ EOF
     [ $status != 1 ] || goes+=("${e##*/}")
   done
 
-  step "Ready to uninstall"
+  step "Ready to Uninstall"
   if [ -n "$SERVICE" ]; then
     if [ -f "$UNITS/$SERVICE-dashboard.service" ] && made_here "$UNITS/$SERVICE-dashboard.service"; then
       note "Stops and removes the service $SERVICE-dashboard."

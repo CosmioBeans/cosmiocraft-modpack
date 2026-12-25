@@ -53,7 +53,7 @@ case ${1:-} in -h|--help) sed -n '2,14p' "$SCRIPT_DIR/install.sh" | sed 's/^# \{
 LOWER=$(printf '%s' "$PACK_NAME" | tr '[:upper:]' '[:lower:]')
 SBIN=/usr/local/sbin
 
-step "$PACK_NAME $PACK_VERSION server: Minecraft $PACK_MINECRAFT with NeoForge $PACK_NEOFORGE_VERSION"
+step "$PACK_NAME $PACK_VERSION Server: Minecraft $PACK_MINECRAFT with NeoForge $PACK_NEOFORGE_VERSION"
 for tool in tar sed grep cut cmp; do command -v "$tool" >/dev/null 2>&1 || die "this needs '$tool', which isn't installed."; done
 JAVA=$(find_java "$PACK_SERVER_JAVA") || die "the server needs Java $PACK_SERVER_JAVA or newer, and none was found.
    Install it first: the system's openjdk-$PACK_SERVER_JAVA package where there is one, or Eclipse Temurin from
@@ -141,7 +141,7 @@ fi
 
 WHITELIST=no
 if [ $EXISTING = 0 ] && [ ! -f "$SERVER_DIR/server.properties" ]; then
-  step "Who can join"
+  step "Who Can Join"
   note "Bots scan the internet for Minecraft servers all day long. With the whitelist on, only players on it can"
   note "join (the console command whitelist add <name> adds one)."
   if ask_yes_no "Turn the whitelist on?" y; then WHITELIST=yes; fi
@@ -169,7 +169,7 @@ if [ $EXISTING = 1 ]; then
    Nothing was changed."
   fi
 elif [ "$(id -u)" = 0 ] && [ -d /run/systemd/system ] && command -v systemctl >/dev/null 2>&1; then
-  step "Starting and stopping"
+  step "Starting and Stopping"
   note "As a system service the server starts with the machine, restarts after a crash and runs as its own account."
   note "Without one, it is started by hand with ./start.sh. Either way, an update downloaded while the server runs"
   note "goes in at its next start."
@@ -243,7 +243,7 @@ if [ -f "$RELEASE_DIR/server/dashboard.jar" ]; then
     DASH_PORT=$(sed -n 's/^[[:space:]]*PORT[[:space:]]*=//p' "$TOOL/dashboard.conf" | tail -n 1 | tr -d ' \t\r')
     case $DASH_PORT in ''|*[!0-9]*) DASH_PORT=8443 ;; esac
   else
-    step "The dashboard"
+    step "The Dashboard"
     note "A web page for running the server from any computer or phone on the local network: what happened and who"
     note "couldn't get in, who's playing and where, letting players in, the console, backups and health. Its password"
     note "is set afterwards. It talks to the game through RCON (port 25575), which this turns on with a long random"
@@ -274,22 +274,22 @@ if [ $EXISTING = 1 ]; then
     note "Uninstall: $SBIN/$SERVICE-uninstall, with its own copy of the uninstaller in $ROOT_COPY"
   else note "Updates:   update.sh and start.sh in the server folder, brought up to date"; fi
   as=$([ -z "$SERVICE" ] || printf ', as the service %s' "$SERVICE-dashboard")
-  if [ $DASHBOARD = 0 ]; then note "Dashboard: not set up"
-  elif [ $DASH_NEW = 1 ]; then note "Dashboard: set up on port $DASH_PORT$as"
-  else note "Dashboard: on port $DASH_PORT$as, its files brought up to date"; fi
+  if [ $DASHBOARD = 0 ]; then note "Dashboard: Not Set Up"
+  elif [ $DASH_NEW = 1 ]; then note "Dashboard: Set up on port $DASH_PORT$as."
+  else note "Dashboard: On port $DASH_PORT$as, its files brought up to date."; fi
   note "A file that changes is copied to the updater's backup folder first."
   ask_yes_no "Go ahead?" y || die "nothing was changed."
 else
-  step "Ready to install"
+  step "Ready to Install"
   note "Folder:   $SERVER_DIR$([ $NEW_DIR = 0 ] || printf ' (new)')"
   [ -z "$MEMORY" ] || note "Memory:   $MEMORY GB"
-  [ "$WHITELIST" = no ] || note "Whitelist: on"
+  [ "$WHITELIST" = no ] || note "Whitelist: On"
   if [ $NEW_SERVICE = 1 ]; then note "Service:  $SERVICE, running as $RUN_USER$([ $MAKE_USER = 0 ] || printf ' (new account)')"
   elif [ -n "$SERVICE" ]; then note "Service:  $SERVICE (already there), running as $RUN_USER"
-  else note "Starting: by hand (./start.sh)"; fi
+  else note "Starting: By Hand (./start.sh)"; fi
   [ -z "$SERVICE" ] || note "Updates:  $SBIN/$SERVICE-update, as root (the update itself runs as $RUN_USER)"
   [ -z "$SERVICE" ] || note "Uninstall: $SBIN/$SERVICE-uninstall, as root"
-  [ $DASHBOARD = 0 ] || note "Dashboard: on port $DASH_PORT$([ -z "$SERVICE" ] || printf ', as the service %s' "$SERVICE-dashboard")"
+  [ $DASHBOARD = 0 ] || note "Dashboard: On port $DASH_PORT$([ -z "$SERVICE" ] || printf ', as the service %s' "$SERVICE-dashboard")."
   ask_yes_no "Install now?" y || die "nothing was changed."
 fi
 
@@ -745,32 +745,32 @@ fi
 port=$(property "$SERVER_DIR/server.properties" server-port)
 if [ $EXISTING = 1 ]; then
   step "Done"
-  note "Server folder: $SERVER_DIR ($PACK_NAME $PACK_VERSION)"
-  if [ -n "$SERVICE" ]; then note "Update it:     $SERVICE-update     (as root)"
-  else note "Update it:     $SERVER_DIR/update.sh"; fi
-  if [ -n "$SERVICE" ]; then note "Remove it:     $SERVICE-uninstall     (as root)"
-  else note "Remove it:     bash \"$TOOL/release/server/uninstall.sh\""; fi
+  note "Server Folder: $SERVER_DIR ($PACK_NAME $PACK_VERSION)"
+  if [ -n "$SERVICE" ]; then note "Update It:     $SERVICE-update     (as root)"
+  else note "Update It:     $SERVER_DIR/update.sh"; fi
+  if [ -n "$SERVICE" ]; then note "Remove It:     $SERVICE-uninstall     (as root)"
+  else note "Remove It:     bash \"$TOOL/release/server/uninstall.sh\""; fi
 elif [ -n "$SERVICE" ]; then
   step "Installed"
-  note "Server folder: $SERVER_DIR"
+  note "Server Folder: $SERVER_DIR"
   if [ $START_NOW = 1 ]; then
     systemctl start "$SERVICE"
-    note "Started:       the first start makes the world, which takes a few minutes."
+    note "Started:       The first start makes the world, which takes a few minutes."
   fi
-  note "Start, stop:   systemctl start $SERVICE / systemctl stop $SERVICE"
-  note "Its log:       journalctl -u $SERVICE -f"
+  note "Start, Stop:   systemctl start $SERVICE / systemctl stop $SERVICE"
+  note "Its Log:       journalctl -u $SERVICE -f"
   [ ! -x "$SBIN/$SERVICE-console" ] || note "Console:       $SERVICE-console <command>     (for example: op <player name>)"
-  note "Update it:     $SERVICE-update     (as root)"
-  note "Remove it:     $SERVICE-uninstall     (as root)"
+  note "Update It:     $SERVICE-update     (as root)"
+  note "Remove It:     $SERVICE-uninstall     (as root)"
 else
   step "Installed"
-  note "Server folder: $SERVER_DIR"
-  note "Start it:      cd \"$SERVER_DIR\" && ./start.sh nogui      (stop it by typing stop)"
+  note "Server Folder: $SERVER_DIR"
+  note "Start It:      cd \"$SERVER_DIR\" && ./start.sh nogui      (stop it by typing stop)"
   note "The first start makes the world, which takes a few minutes."
-  note "Update it:     $SERVER_DIR/update.sh"
-  note "Remove it:     bash \"$TOOL/release/server/uninstall.sh\""
+  note "Update It:     $SERVER_DIR/update.sh"
+  note "Remove It:     bash \"$TOOL/release/server/uninstall.sh\""
 fi
-[ "$WHITELIST" = no ] || note "Whitelist:     on. Let players in with the console command: whitelist add <name>"
+[ "$WHITELIST" = no ] || note "Whitelist:     On. Let players in with the console command: whitelist add <name>"
 if [ $DASHBOARD = 1 ]; then
   where="https://$(hostname 2>/dev/null || printf 'this-machine'):$DASH_PORT"
   if [ -f "$TOOL/dashboard/password" ]; then

@@ -1939,6 +1939,33 @@ class Titles(unittest.TestCase):
         self.assertEqual(self.label_problems(crash_titles), {},
                          "pack/crash-rules.toml: a failure's English title not in Title Case (tools/titles.py)")
 
+    # What a server script prints: a step's heading, and the label of one or two words in front of a value
+    # ("Server Folder: /srv/minecraft"). A name the script fills in counts as a word with a capital. The updater's
+    # own lines (server/dashboard, Update*.java) are not here: a dashboard on a server reads the step lines of the
+    # release it updates to (PackUpdate.stage), so they change only once dashboards in use read both forms.
+    SCRIPT_STEP = re.compile(r"""\b(?:step|Write-Step)\s+(["'])(.+?)\1\s*$""")
+    SCRIPT_LABEL = re.compile(r"""\b(?:note|Write-Note)\s+["']([A-Z][A-Za-z']*(?:,? [A-Za-z']+)?):\s""")
+    SCRIPT_VALUE = re.compile(r"\$\((?:[^()]|\([^()]*\))*\)|\$\{[^}]*\}|\$[A-Za-z_][A-Za-z0-9_.]*")
+
+    def test_headings_and_labels_of_the_server_scripts(self):
+        folder = os.path.join(ROOT, "server")
+        steps, labels = [], []
+        for name in sorted(os.listdir(folder)):
+            if not name.endswith((".sh", ".ps1")):
+                continue
+            with open(os.path.join(folder, name), encoding="utf-8") as f:
+                for n, line in enumerate(f, 1):
+                    step = self.SCRIPT_STEP.search(line.rstrip())
+                    if step and not line.lstrip().startswith(("function ", "step()")):
+                        steps.append((n, name, self.SCRIPT_VALUE.sub("X", step.group(2))))
+                    label = self.SCRIPT_LABEL.search(line)
+                    if label:
+                        labels.append((n, name, label.group(1)))
+        self.assertGreater(len(steps), 25)
+        self.assertGreater(len(labels), 30)
+        wrong = {f"{name}:{n}": titles.title_case(text) for n, name, text in steps + labels if titles.problems(text)}
+        self.assertEqual(wrong, {}, "server/: headings and labels not in Title Case (tools/titles.py)")
+
     def test_a_label_a_sentence_and_a_piece_of_one(self):
         for label in ("Check Again", "Online, No Players", "Voice Chat: Checking", "12 Quests", "Backing Up…"):
             self.assertTrue(titles.is_label(label) or label[0].isdigit(), label)
