@@ -515,8 +515,10 @@ public final class DevSteps {
                 yield true;
             }
             case "click" -> {
-                post(minecraft, User32.WM_LBUTTONDOWN, 1, mouseAt);
-                post(minecraft, User32.WM_LBUTTONUP, 0, mouseAt);
+                // "click right" is the other button; the first number says which button is held, as Windows does.
+                boolean right = step.length > 1 && step[1].equals("right");
+                post(minecraft, right ? User32.WM_RBUTTONDOWN : User32.WM_LBUTTONDOWN, right ? 2 : 1, mouseAt);
+                post(minecraft, right ? User32.WM_RBUTTONUP : User32.WM_LBUTTONUP, 0, mouseAt);
                 yield true;
             }
             case "keystate" -> {
@@ -677,6 +679,11 @@ public final class DevSteps {
             case "down" -> {
                 glfwKey = GLFW.GLFW_KEY_DOWN;
                 windowsKey = User32.VK_DOWN;
+            }
+            case "kp0", "kp1", "kp2", "kp3", "kp4", "kp5", "kp6", "kp7", "kp8", "kp9" -> {
+                // A key of the number pad, where Jade's keys are.
+                glfwKey = GLFW.GLFW_KEY_KP_0 + name.charAt(2) - '0';
+                windowsKey = User32.VK_NUMPAD0 + name.charAt(2) - '0';
             }
             default -> {
                 // GLFW numbers the printed keys by their US character; Windows numbers the signs its own way.
