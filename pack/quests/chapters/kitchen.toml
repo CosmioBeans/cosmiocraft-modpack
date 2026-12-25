@@ -19,7 +19,7 @@ give = ["culturaldelights:avocado_sapling", "culturaldelights:salt*4"]
 key = "cd_avocado"
 title = "Avocado Toast"
 needs = "cd_crops"
-text = "Avocados grow on trees. R on the toast in JEI shows the recipe."
+text = "Avocados grow on trees. R on the toast in EMI shows the recipe."
 item = "culturaldelights:avocado_toast"
 give = "culturaldelights:lemon_sapling"
 
@@ -27,7 +27,7 @@ give = "culturaldelights:lemon_sapling"
 key = "cd_dishes"
 title = "World Kitchen"
 needs = ["cd_crops", "farming_food:cooking_pot"]
-text = "Elote from the cooking pot, a fish taco and an eggplant burger. JEI shows how to make each."
+text = "Elote from the cooking pot, a fish taco and an eggplant burger. EMI shows how to make each."
 items = ["culturaldelights:elote", "culturaldelights:fish_taco", "culturaldelights:eggplant_burger"]
 xp = 100
 
@@ -35,7 +35,7 @@ xp = 100
 key = "cd_pickle"
 title = "In a Pickle"
 needs = "cd_crops"
-text = "Cucumbers ferment into pickles in the vat, with vinegar and salt. JEI shows how."
+text = "Cucumbers ferment into pickles in the vat, with vinegar and salt. EMI shows how."
 item = "culturaldelights:pickle*4"
 give = "minecraft:pointed_dripstone*4"
 
@@ -76,7 +76,7 @@ title = "The Oven"
 needs = "cd_crops"
 optional = true
 text = [
-  "Cultural Delights' oven bakes on its own, like Farmer's Delight's stove. JEI shows what it bakes.",
+  "Cultural Delights' oven bakes on its own, like Farmer's Delight's stove. EMI shows what it bakes.",
   "Apple pie, chocolate pie, sweet berry cheesecake and stuffed potatoes are baked in it now: the crafting table no longer makes them.",
   "Pie crust takes wheat and butter, and butter is milk and salt.",
 ]

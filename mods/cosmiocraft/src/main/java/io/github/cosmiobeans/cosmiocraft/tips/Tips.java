@@ -24,7 +24,8 @@ public final class Tips {
             new Tip("ping", "pingwheel", List.of("key.pingwheel.ping_location", "key.playerlist")),
             new Tip("voice_chat", "voicechat", List.of("key.voice_chat", "key.push_to_talk")),
             new Tip("backpack", "sophisticatedbackpacks", List.of("key.sophisticatedbackpacks.open_backpack")),
-            new Tip("recipes", "jei", List.of("key.jei.showRecipe", "key.jei.showUses")),
+            // EMI keeps its keys in its own file, not among the game's key bindings: these are its own R and U.
+            new Tip("recipes", "emi", List.of("key.keyboard.r", "key.keyboard.u")),
             new Tip("ponder", "create", List.of("key.ponder.ponder")),
             new Tip("jade", "jade", List.of("key.jade.show_details")),
             new Tip("waystones", "waystones", List.of()),

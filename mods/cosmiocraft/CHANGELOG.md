@@ -2,6 +2,10 @@
 
 ## 0.2.14
 
+- Item links work with EMI, the pack's recipe viewer in place of Just Enough Items: Shift+T links the item under the
+  mouse in EMI's list, its favorites and its recipes, and a click on a link in chat opens the item's recipes in EMI,
+  the other mouse button what it is used in. The loading tip about recipes names EMI's keys. The mod no longer has
+  a part for Just Enough Items.
 - Names are in Title Case, as the game writes its own: the pack's advancements ("Night Shift on Mercury"), the
   Bountiful decrees of the pack, and the key **Link Item in Chat**. English only.
 

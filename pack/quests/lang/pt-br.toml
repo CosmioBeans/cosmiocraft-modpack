@@ -63,7 +63,7 @@ check = "Waypoint marcado em casa"
 [quest.welcome.look_it_up]
 title = "Consultar"
 text = [
-  "A lista de itens ao lado do inventário é o JEI: R sobre um item mostra a receita, U mostra para que ele serve.",
+  "A lista de itens ao lado do inventário é o EMI: R sobre um item mostra a receita, U mostra para que ele serve.",
   "O Jade dá o nome do bloco ou da criatura na mira. O AppleSkin mostra quanto cada comida sacia.",
   "Passar o cursor sobre um livro encantado mostra o que cada encantamento faz.",
 ]
@@ -571,7 +571,7 @@ text = [
   "Cinco mods de móveis (Handcrafted, Another Furniture e Macaw's Furniture, Windows e Roofs), as bancadas do Chipped que dão visuais novos aos blocos vanilla e os pequenos detalhes do Amendments.",
   "",
   "A maioria dos móveis existe em todos os tipos de madeira. Estas missões pedem carvalho, mas qualquer madeira serve para construir.",
-  "Para ver tudo o que um mod faz, digitar @ e o nome dele na busca do JEI: @handcrafted, @macaw, @another.",
+  "Para ver tudo o que um mod faz, digitar @ e o nome dele na busca do EMI: @handcrafted, @macaw, @another.",
 ]
 check = "Hora de decorar"
 
@@ -636,7 +636,7 @@ text = "Bancos altos no balcão e uma campainha de mesa para chamar o atendiment
 title = "Um visual novo"
 text = [
   "As bancadas do Chipped transformam um bloco em uma das muitas variantes dele: colocar o bloco e escolher um visual.",
-  "Cada bancada aceita blocos diferentes. No JEI, U sobre uma bancada mostra quais.",
+  "Cada bancada aceita blocos diferentes. No EMI, U sobre uma bancada mostra quais.",
 ]
 
 [quest.decoration.chipped_all]
@@ -667,15 +667,15 @@ text = [
 
 [quest.kitchen.cd_avocado]
 title = "Torrada de abacate"
-text = "Abacates crescem em árvores. No JEI, R sobre a torrada mostra a receita."
+text = "Abacates crescem em árvores. No EMI, R sobre a torrada mostra a receita."
 
 [quest.kitchen.cd_dishes]
 title = "Cozinha do mundo"
-text = "Elote da panela, um Fish Taco e um hambúrguer de berinjela. O JEI mostra como fazer cada um."
+text = "Elote da panela, um Fish Taco e um hambúrguer de berinjela. O EMI mostra como fazer cada um."
 
 [quest.kitchen.cd_pickle]
 title = "Que pepino"
-text = "Pepinos fermentam e viram picles. O JEI mostra como."
+text = "Pepinos fermentam e viram picles. O EMI mostra como."
 
 [quest.kitchen.cd_salt]
 title = "Por que tão salgado?"
@@ -919,7 +919,7 @@ text = "Tirar uma foto."
 
 [quest.arts_music.print]
 title = "Um momento no tempo"
-text = "Revelar o filme (o JEI mostra como) e depois imprimir uma fotografia em uma sala clara."
+text = "Revelar o filme (o EMI mostra como) e depois imprimir uma fotografia em uma sala clara."
 
 [quest.arts_music.frame]
 title = "Emoldurado"
@@ -2480,7 +2480,7 @@ subtitle = "Rotação, engenhocas, fábricas e trens"
 title = "Liga de andesito"
 text = [
   "O Create funciona com rotação. Tudo começa com a liga de andesito: andesito e pepitas de ferro (ou de zinco).",
-  "Segurar W sobre um bloco do Create no JEI abre as demonstrações, que mostram como ele funciona.",
+  "Segurar W sobre um bloco do Create no EMI abre as demonstrações, que mostram como ele funciona.",
 ]
 
 [quest.create.water_wheel]
@@ -2543,7 +2543,7 @@ title = "Revestimento de latão"
 
 [quest.create.precision]
 title = "Mecanismo de precisão"
-text = "Feito sobre uma esteira: implantadores adicionam uma engrenagem, uma engrenagem grande e uma pepita de ferro a uma chapa de ouro, cinco vezes seguidas. O JEI mostra a sequência inteira."
+text = "Feito sobre uma esteira: implantadores adicionam uma engrenagem, uma engrenagem grande e uma pepita de ferro a uma chapa de ouro, cinco vezes seguidas. O EMI mostra a sequência inteira."
 
 [quest.create.deployer]
 title = "Implantador"
@@ -2644,7 +2644,7 @@ text = [
 [quest.create.tesla_coil]
 title = "Bobina de Tesla"
 text = [
-  "Carrega o que está embaixo dela: itens que armazenam energia e as receitas da categoria Carregamento do JEI.",
+  "Carrega o que está embaixo dela: itens que armazenam energia e as receitas da categoria Carregamento do EMI.",
   "Um sinal de redstone faz com que ela dê choques em jogadores e criaturas próximos.",
 ]
 
@@ -2827,7 +2827,6 @@ text = "Uma tartaruga coberta de minério, nas profundezas. Alimentá-la com bag
 
 [quest.quark.stoneling]
 title = "Pedrita"
-text = "Criaturinhas de pedra tímidas que vivem em cavernas. Obter um coração de diamante (o JEI mostra de onde ele vem)."
 
 [quest.quark.wraith]
 title = "Espectros"
@@ -3028,7 +3027,7 @@ subtitle = "Os chefes mais difíceis do modpack"
 title = "Cataclysm"
 text = [
   "Os chefes do Cataclysm vivem nas próprias arenas, espalhadas pelos mundos. O ideal é ir em grupo e com o melhor equipamento.",
-  "Cada arena tem um olho que voa na direção dela, como um olho de Ender. O JEI mostra como fabricá-los.",
+  "Cada arena tem um olho que voa na direção dela, como um olho de Ender. O EMI mostra como fabricá-los.",
 ]
 
 [quest.cataclysm.black_steel]

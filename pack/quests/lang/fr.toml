@@ -63,7 +63,7 @@ check = "Point de navigation placé à la maison"
 [quest.welcome.look_it_up]
 title = "Se renseigner"
 text = [
-  "La liste d'objets à côté de l'inventaire, c'est JEI : R sur un objet montre sa recette, U montre à quoi il sert.",
+  "La liste d'objets à côté de l'inventaire, c'est EMI : R sur un objet montre sa recette, U montre à quoi il sert.",
   "Jade affiche le nom du bloc ou de la créature qu'on regarde. AppleSkin montre à quel point un aliment rassasie.",
   "En survolant un livre enchanté, on peut lire ce que fait chaque enchantement.",
 ]
@@ -571,7 +571,7 @@ text = [
   "Cinq mods de meubles (Handcrafted, Another Furniture et Macaw's Furniture, Windows et Roofs), les ateliers de Chipped pour donner une nouvelle apparence aux blocs vanilla, et les petites touches d'Amendments.",
   "",
   "La plupart des meubles existent dans toutes les essences de bois. Ces quêtes demandent du chêne ; pour construire, n'importe quel bois fait l'affaire.",
-  "Pour voir tout ce qu'ajoute un mod, taper @ suivi de son nom dans la barre de recherche de JEI : @handcrafted, @macaw, @another.",
+  "Pour voir tout ce qu'ajoute un mod, taper @ suivi de son nom dans la barre de recherche de EMI : @handcrafted, @macaw, @another.",
 ]
 check = "C'est parti pour la déco"
 
@@ -636,7 +636,7 @@ text = "Des tabourets hauts au comptoir et une sonnette pour appeler le service.
 title = "Nouveau look"
 text = [
   "Les ateliers de Chipped transforment un bloc en l'une de ses nombreuses variantes : placer le bloc dedans et choisir une apparence.",
-  "Chaque atelier accepte des blocs différents. U sur un atelier dans JEI montre lesquels.",
+  "Chaque atelier accepte des blocs différents. U sur un atelier dans EMI montre lesquels.",
 ]
 
 [quest.decoration.chipped_all]
@@ -667,15 +667,15 @@ text = [
 
 [quest.kitchen.cd_avocado]
 title = "Tartine à l'avocat"
-text = "Les avocats poussent sur des arbres. R sur la tartine à l'avocat dans JEI affiche la recette."
+text = "Les avocats poussent sur des arbres. R sur la tartine à l'avocat dans EMI affiche la recette."
 
 [quest.kitchen.cd_dishes]
 title = "Cuisine du monde"
-text = "De l'elote à la marmite, un Fish Taco et un burger à l'aubergine. JEI montre comment préparer chacun."
+text = "De l'elote à la marmite, un Fish Taco et un burger à l'aubergine. EMI montre comment préparer chacun."
 
 [quest.kitchen.cd_pickle]
 title = "Quel cornichon"
-text = "Les concombres fermentent en cornichons. JEI montre comment."
+text = "Les concombres fermentent en cornichons. EMI montre comment."
 
 [quest.kitchen.cd_salt]
 title = "Pourquoi tant de sel ?"
@@ -919,7 +919,7 @@ text = "Prendre une photo."
 
 [quest.arts_music.print]
 title = "Figé dans le temps"
-text = "Développer la pellicule (JEI montre comment), puis tirer une photographie dans une chambre claire."
+text = "Développer la pellicule (EMI montre comment), puis tirer une photographie dans une chambre claire."
 
 [quest.arts_music.frame]
 title = "Encadrée"
@@ -2480,7 +2480,7 @@ subtitle = "Rotation, machines, usines et trains"
 title = "Alliage d'andésite"
 text = [
   "Create fonctionne à la rotation. Tout commence par l'alliage d'andésite : de l'andésite et des pépites de fer (ou de zinc).",
-  "Dans JEI, maintenir W au-dessus d'un bloc de Create pour voir son fonctionnement dans les scènes de réflexion.",
+  "Dans EMI, maintenir W au-dessus d'un bloc de Create pour voir son fonctionnement dans les scènes de réflexion.",
 ]
 
 [quest.create.water_wheel]
@@ -2543,7 +2543,7 @@ title = "Boitier de laiton"
 
 [quest.create.precision]
 title = "Mécanisme de précision"
-text = "Se fabrique sur un tapis roulant : des déployeurs ajoutent une roue dentée, une grande roue dentée et une pépite de fer à une plaque d'or, cinq fois de suite. JEI montre toute la séquence."
+text = "Se fabrique sur un tapis roulant : des déployeurs ajoutent une roue dentée, une grande roue dentée et une pépite de fer à une plaque d'or, cinq fois de suite. EMI montre toute la séquence."
 
 [quest.create.deployer]
 title = "Déployeur"
@@ -2644,7 +2644,7 @@ text = [
 [quest.create.tesla_coil]
 title = "Bobine Tesla"
 text = [
-  "Charge ce qui se trouve en dessous : les objets qui stockent de l'énergie, et les recettes de la catégorie « Chargement » de JEI.",
+  "Charge ce qui se trouve en dessous : les objets qui stockent de l'énergie, et les recettes de la catégorie « Chargement » de EMI.",
   "Un signal de redstone lui fait électrocuter les joueurs et les créatures à proximité.",
 ]
 
@@ -2827,7 +2827,6 @@ text = "Une tortue couverte de minerai, dans les profondeurs. La nourrir de baie
 
 [quest.quark.stoneling]
 title = "Stoneling"
-text = "De petites créatures de pierre timides, dans les grottes. Obtenir un coeur de diamant (JEI montre d'où il vient)."
 
 [quest.quark.wraith]
 title = "Spectres"
@@ -3028,7 +3027,7 @@ subtitle = "Les boss les plus coriaces du modpack"
 title = "Cataclysm"
 text = [
   "Les boss de Cataclysm vivent dans leurs propres arènes, réparties dans les mondes. Mieux vaut y aller en groupe, avec son meilleur équipement.",
-  "Chaque arène a son œil qui vole vers elle, comme un oeil de l'Ender. JEI montre comment les fabriquer.",
+  "Chaque arène a son œil qui vole vers elle, comme un oeil de l'Ender. EMI montre comment les fabriquer.",
 ]
 
 [quest.cataclysm.black_steel]

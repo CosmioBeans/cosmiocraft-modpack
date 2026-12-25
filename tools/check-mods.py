@@ -18,7 +18,9 @@ when:
 
   - a mod declares another one in the set incompatible, or needs a mod or version the set doesn't have. Modrinth's
     metadata missed such a conflict once (Reese's Sodium Options vs Sodium Options API), which only showed up when
-    the game refused to start;
+    the game refused to start. A demand that pack/settings.json takes away with NeoForge's dependencyOverrides in
+    config/fml.toml ("-jei" for polymorph) is left out and printed; an override that takes away a demand the set
+    meets anyway, or one no mod makes, fails, so the list stays as short as it must be;
   - a file isn't one NeoForge loads: it has no META-INF/neoforge.mods.toml and no FMLModType line in its manifest
     (a Forge build with only the old META-INF/mods.toml, or a Fabric build);
   - two files in a set are the same mod (NeoForge refuses to start; copies nested inside other jars are fine);
@@ -1110,10 +1112,33 @@ def in_range(version, spec):
     return False
 
 
-def check(label, entries, side, java, runs):
+def dependency_overrides(settings, group):
+    """{mod id: {the ids of the mods it no longer asks for}}: the demands that one side's settings take away with
+    NeoForge's dependencyOverrides in config/fml.toml, where "-jei" under polymorph removes Polymorph's demand for
+    jei. Raises ValueError for a value that is not a list of such removals: an added demand ("+mod") is something
+    the pack has no use for."""
+    removed = {}
+    for s in settings.get(group, []):
+        if s.get("file") != "config/fml.toml" or s.get("section") != "dependencyOverrides":
+            continue
+        try:
+            value = json.loads(s.get("value", ""))
+        except ValueError:
+            value = None
+        if (not isinstance(value, list) or not value
+                or not all(isinstance(v, str) and re.fullmatch(r"-[a-z][a-z0-9_]*", v) for v in value)):
+            raise ValueError(f"pack/settings.json: the dependency override of {s.get('key')} is {s.get('value')!r}; "
+                             f"it must be a list of removals like [\"-jei\"]")
+        removed.setdefault(s["key"], set()).update(v[1:] for v in value)
+    return removed
+
+
+def check(label, entries, side, java, runs, overrides=None):
     """side: CLIENT or SERVER (for dependencies that apply to one side only); java: the Java version that side runs,
     described by runs ("players' games run"). Shader packs and gun packs are downloaded and their zips checked; only
-    mods are read as jars."""
+    mods are read as jars. overrides: the demands that side's config/fml.toml takes away (dependency_overrides)."""
+    overrides = overrides or {}
+    needed, notes = set(), []
     mods, deps, owners = {}, [], {}
     INVALID.clear()
     packs = [m for m in entries if file_type(m) != "mod"]
@@ -1143,6 +1168,15 @@ def check(label, entries, side, java, runs):
             continue
         have = mods.get(dep)
         why = f" ({reason})" if reason else ""
+        if dep in overrides.get(owner, ()):
+            # NeoForge drops the demand whole. The override is needed when the demand would stop the game.
+            if (kind == "required" and not have) or (kind in ("required", "optional") and have
+                                                      and not in_range(have[0], spec)):
+                needed.add((owner, dep))
+                notes.append(f"{owner} ({source}) needs {dep} {spec}; "
+                             + (f"the set has {have[0]} from {have[1]}" if have else "no mod in the set provides it")
+                             + ". config/fml.toml takes the demand away (pack/settings.json)")
+            continue
         if kind in ("incompatible", "discouraged") and have and in_range(have[0], spec):
             (errors if kind == "incompatible" else warnings).append(
                 f"{owner} ({source}) is {kind} with {dep} {spec or 'any'}; the set has {have[0]} from {have[1]}{why}")
@@ -1151,11 +1185,18 @@ def check(label, entries, side, java, runs):
         elif kind in ("required", "optional") and have and not in_range(have[0], spec):
             # NeoForge also refuses an optional dependency that is present in the wrong version.
             errors.append(f"{owner} ({source}) needs {dep} {spec}; the set has {have[0]} from {have[1]}")
+    for owner, removed in sorted(overrides.items()):
+        for dep in sorted(removed):
+            if (owner, dep) not in needed:
+                errors.append(f"pack/settings.json takes away {owner}'s demand for {dep} (dependencyOverrides in "
+                              f"config/fml.toml), but this set starts without that: the override goes")
     more = f", {len(packs)} shader or gun packs" if packs else ""
     print(f"{label}: {len(entries)} mod files{more}, {len(mods)} mod ids, {len(errors)} problems, {len(warnings)} "
           f"warnings")
     for e in errors:
         print("  PROBLEM:", e)
+    for n in notes:
+        print("  overridden:", n)
     for w in warnings:
         print("  warning:", w)
     return not errors
@@ -1172,13 +1213,19 @@ def main():
         list_old_files(manifest, delete=bool(rest))
         return
     mods = manifest["mods"]
+    with open(os.path.join(ROOT, "pack", "settings.json"), encoding="utf-8") as f:
+        settings = json.load(f)
+    try:
+        server_overrides, client_overrides = (dependency_overrides(settings, g) for g in ("server", "client"))
+    except ValueError as e:
+        sys.exit(str(e))
     installer(manifest)
     print(f"NeoForge {manifest['loader']['version']} installer: SHA-256 matches")
     client_java, server_java = int(manifest["java"]["client"]), int(manifest["java"]["server"])
     ok = True
     if which in ("all", "server"):
         server = [m for m in mods if m["side"] in ("server", "both") and m["status"] == "included"]
-        ok &= check("server set", server, "SERVER", server_java, "the server runs")
+        ok &= check("server set", server, "SERVER", server_java, "the server runs", server_overrides)
         ok &= check_recipes(server)
         ok &= check_data_files(server)
         ok &= check_unread_data(server)
@@ -1187,15 +1234,13 @@ def main():
         by_slug = {m["slug"]: m for m in mods}
         ok &= check("players' set (every optional extra included)",
                     [m for m in mods if m["side"] in ("client", "both") and m["status"] in ("included", "optional")],
-                    "CLIENT", client_java, "players' games run")
+                    "CLIENT", client_java, "players' games run", client_overrides)
         # What comes with an extra (Iris's shader packs) isn't in a game without extras.
         ok &= check("players' set (no optional extras)",
                     [m for m in mods if m["side"] in ("client", "both") and m["status"] == "included"
                      and not comes_with(m, by_slug)],
-                    "CLIENT", client_java, "players' games run")
+                    "CLIENT", client_java, "players' games run", client_overrides)
     if which in ("all", "client"):
-        with open(os.path.join(ROOT, "pack", "settings.json"), encoding="utf-8") as f:
-            settings = json.load(f)
         problems = whole_file_problems(mods, settings)
         for p in problems:
             print(f"  PROBLEM: {p}")

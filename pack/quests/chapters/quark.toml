@@ -149,7 +149,7 @@ give = "minecraft:torch*16"
 key = "stoneling"
 title = "Stoneling"
 needs = "welcome:welcome"
-text = "Shy little stone creatures in caves. This quest wants a heart of diamond (JEI shows where it comes from)."
+text = "Shy little stone creatures in caves. This quest wants a heart of diamond: a stoneling leaves its heart behind when its shell is broken."
 advancement = "quark:content/get_diamond_heart"
 give = "minecraft:lantern*4"
 

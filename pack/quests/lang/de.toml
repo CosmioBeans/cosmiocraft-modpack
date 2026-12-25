@@ -63,7 +63,7 @@ check = "Wegpunkt zu Hause gesetzt"
 [quest.welcome.look_it_up]
 title = "Nachschlagen"
 text = [
-  "Die Gegenstandsliste neben dem Inventar ist JEI: R auf einem Gegenstand zeigt sein Rezept, U zeigt, wofür er gebraucht wird.",
+  "Die Gegenstandsliste neben dem Inventar ist EMI: R auf einem Gegenstand zeigt sein Rezept, U zeigt, wofür er gebraucht wird.",
   "Jade nennt den Block oder die Kreatur im Blickfeld beim Namen. AppleSkin zeigt, wie sehr ein Nahrungsmittel sättigt.",
   "Fährt man mit der Maus über ein verzaubertes Buch, steht dort, was jede Verzauberung bewirkt.",
 ]
@@ -571,7 +571,7 @@ text = [
   "Fünf Möbel-Mods (Handcrafted, Another Furniture und Macaw's Furniture, Windows und Roofs), die Arbeitstische von Chipped für ein neues Aussehen von Vanilla-Blöcken und die kleinen Extras von Amendments.",
   "",
   "Die meisten Möbel gibt es in jeder Holzart. Diese Quests verlangen Eiche; gebaut wird mit jedem beliebigen Holz.",
-  "Um alles zu sehen, was ein Mod hinzufügt, @ und seinen Namen ins Suchfeld von JEI tippen: @handcrafted, @macaw, @another.",
+  "Um alles zu sehen, was ein Mod hinzufügt, @ und seinen Namen ins Suchfeld von EMI tippen: @handcrafted, @macaw, @another.",
 ]
 check = "Bereit zum Einrichten"
 
@@ -636,7 +636,7 @@ text = "Hohe Hocker an der Theke und eine Serviceklingel, um nach Bedienung zu l
 title = "Neuer Look"
 text = [
   "Die Arbeitstische von Chipped verwandeln einen Block in eine seiner vielen Varianten: den Block hineinlegen und ein Aussehen wählen.",
-  "Jeder Arbeitstisch nimmt andere Blöcke an. U auf einem Arbeitstisch in JEI zeigt, welche.",
+  "Jeder Arbeitstisch nimmt andere Blöcke an. U auf einem Arbeitstisch in EMI zeigt, welche.",
 ]
 
 [quest.decoration.chipped_all]
@@ -667,15 +667,15 @@ text = [
 
 [quest.kitchen.cd_avocado]
 title = "Avocado Toast"
-text = "Avocados wachsen an Bäumen. R auf dem Avocado Toast in JEI zeigt das Rezept."
+text = "Avocados wachsen an Bäumen. R auf dem Avocado Toast in EMI zeigt das Rezept."
 
 [quest.kitchen.cd_dishes]
 title = "Küche der Welt"
-text = "Elote aus dem Kochtopf, ein Fisch Taco und ein Auberginen Burger. JEI zeigt, wie alles zubereitet wird."
+text = "Elote aus dem Kochtopf, ein Fisch Taco und ein Auberginen Burger. EMI zeigt, wie alles zubereitet wird."
 
 [quest.kitchen.cd_pickle]
 title = "Saure-Gurken-Zeit"
-text = "Gurken gären zu Essiggurken. JEI zeigt, wie."
+text = "Gurken gären zu Essiggurken. EMI zeigt, wie."
 
 [quest.kitchen.cd_salt]
 title = "Warum so salzig?"
@@ -919,7 +919,7 @@ text = "Ein Foto machen."
 
 [quest.arts_music.print]
 title = "Ein Moment in der Zeit"
-text = "Den Film entwickeln (JEI zeigt, wie) und dann in einem Lightroom ein Foto abziehen."
+text = "Den Film entwickeln (EMI zeigt, wie) und dann in einem Lightroom ein Foto abziehen."
 
 [quest.arts_music.frame]
 title = "Eingerahmt"
@@ -2480,7 +2480,7 @@ subtitle = "Rotation, Vorrichtungen, Fabriken und Züge"
 title = "Andesitlegierung"
 text = [
   "Create läuft mit Rotation. Alles beginnt mit Andesitlegierung: Andesit und Eisenklumpen (oder Zinkklumpen).",
-  "In JEI über einem Create-Block W gedrückt halten, um in der Vorschau zu sehen, wie er funktioniert.",
+  "In EMI über einem Create-Block W gedrückt halten, um in der Vorschau zu sehen, wie er funktioniert.",
 ]
 
 [quest.create.water_wheel]
@@ -2543,7 +2543,7 @@ title = "Messingrahmen"
 
 [quest.create.precision]
 title = "Präzisionsgetriebe"
-text = "Entsteht auf einem Förderband: Einsatzgeräte fügen einem Goldblech fünfmal hintereinander ein Zahnrad, ein großes Zahnrad und einen Eisenklumpen hinzu. JEI zeigt die ganze Abfolge."
+text = "Entsteht auf einem Förderband: Einsatzgeräte fügen einem Goldblech fünfmal hintereinander ein Zahnrad, ein großes Zahnrad und einen Eisenklumpen hinzu. EMI zeigt die ganze Abfolge."
 
 [quest.create.deployer]
 title = "Einsatzgerät"
@@ -2644,7 +2644,7 @@ text = [
 [quest.create.tesla_coil]
 title = "Teslaspule"
 text = [
-  "Lädt auf, was darunter liegt: Gegenstände, die Energie speichern, und die Rezepte der JEI-Kategorie „Lädt“.",
+  "Lädt auf, was darunter liegt: Gegenstände, die Energie speichern, und die Rezepte der EMI-Kategorie „Lädt“.",
   "Mit einem Redstone-Signal versetzt sie Spielern und Kreaturen in der Nähe Stromschläge.",
 ]
 
@@ -2827,7 +2827,6 @@ text = "Eine mit Erz bedeckte Schildkröte, tief unter der Erde. Mit Leuchtbeere
 
 [quest.quark.stoneling]
 title = "Stoneling"
-text = "Kleine, scheue Steinwesen in Höhlen. Ein Herz aus Diamant besorgen (JEI zeigt, woher es kommt)."
 
 [quest.quark.wraith]
 title = "Geister"
@@ -3028,7 +3027,7 @@ subtitle = "Die schwersten Bosse im Modpack"
 title = "Cataclysm"
 text = [
   "Die Bosse aus Cataclysm hausen in eigenen Arenen, verteilt über die Welten. Am besten als Gruppe hingehen, und mit der besten Ausrüstung.",
-  "Zu jeder Arena gibt es ein Auge, das wie ein Enderauge zu ihr fliegt. JEI zeigt, wie man sie herstellt.",
+  "Zu jeder Arena gibt es ein Auge, das wie ein Enderauge zu ihr fliegt. EMI zeigt, wie man sie herstellt.",
 ]
 
 [quest.cataclysm.black_steel]

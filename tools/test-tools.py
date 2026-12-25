@@ -333,6 +333,37 @@ def shapeless(items, result, **more):
             "result": {"id": result, "count": 8}, **more}
 
 
+class DependencyOverrides(unittest.TestCase):
+    """check-mods.py: the demands that config/fml.toml takes away from mods (NeoForge's dependencyOverrides)."""
+
+    @staticmethod
+    def setting(key, value, section="dependencyOverrides", file="config/fml.toml"):
+        return {"file": file, "section": section, "key": key, "value": value, "why": "a reason"}
+
+    def test_reads_the_removals_of_one_side(self):
+        settings = {"client": [self.setting("polymorph", '["-jei"]'), self.setting("sophisticatedcore", '["-jei", "-emi"]'),
+                               self.setting("versionCheck", "false", section=""),
+                               self.setting("polymorph", '["-jei"]', file="config/other.toml")],
+                    "server": []}
+        self.assertEqual(check_mods.dependency_overrides(settings, "client"),
+                         {"polymorph": {"jei"}, "sophisticatedcore": {"jei", "emi"}})
+        self.assertEqual(check_mods.dependency_overrides(settings, "server"), {})
+
+    def test_refuses_what_is_not_a_list_of_removals(self):
+        for value in ('"-jei"', "[]", '["+jei"]', '["jei"]', "[1]", "-jei", '["-JEI"]'):
+            with self.assertRaises(ValueError, msg=value):
+                check_mods.dependency_overrides({"client": [self.setting("polymorph", value)]}, "client")
+
+    def test_the_packs_overrides_are_for_players_games_only(self):
+        settings = read_json("pack", "settings.json")
+        self.assertEqual(check_mods.dependency_overrides(settings, "server"), {})
+        mods = {m["slug"]: m for m in read_json("pack", "mods.json")["mods"]}
+        # The override exists for TooManyRecipeViewers, which answers to the id jei: without it, no override.
+        if check_mods.dependency_overrides(settings, "client"):
+            self.assertEqual((mods["tmrv"]["status"], mods["tmrv"]["side"]), ("included", "client"))
+            self.assertEqual(mods["jei"]["status"], "rejected")
+
+
 class RecipeClashes(unittest.TestCase):
     def test_conditions_the_mod_ids_decide(self):
         holds = lambda condition: check_mods.condition_holds(condition, {"minecraft", "here"})

@@ -223,6 +223,12 @@ Only a value that is missing, still what the pack last set, or new in the pack i
 changed is kept. For a setting new in the pack, an owner's value can't be told from the mod's default, so both are
 changed; the server update's plan lists it under "Settings to change".
 
+NeoForge's own `config/fml.toml` takes `dependencyOverrides`: a key that is a mod's id, with a list of the mods it no
+longer asks for (`"[\"-jei\"]"` under `polymorph`). The pack has two, for players' games: TooManyRecipeViewers shows
+other mods' Just Enough Items recipes in EMI and answers to the id `jei` with an older version number than Polymorph
+and Sophisticated Core ask for. `tools/check-mods.py` leaves an overridden demand out and prints it, and fails on an
+override that the set no longer needs, so the list stays as short as it must be.
+
 `client_other` and `server_other` hold values in other kinds of files; app 0.5.0 and the server updater of the same
 release read them, older ones never see them. Each has a `format`, `file`, `value` and `why`:
 
@@ -235,8 +241,8 @@ release read them, older ones never see them. Each has a `format`, `file`, `valu
   indent and separator.
 - `ini` (`client_other` and `client_low` only, app 0.7.13 and later): one `key` in one `section` of an `.ini` file
   that has sections, written as `key = value` under `[section]`; the section and the key are added when the file
-  lacks them. For a mod that reads a key only in its section, as Just Enough Items does. Earlier apps leave such an
-  entry out, and the server updaters don't know the format.
+  lacks them. For a mod that reads a key only in its section, as Just Enough Items does (the pack has no such
+  setting at present). Earlier apps leave such an entry out, and the server updaters don't know the format.
 - `resource_pack` (`client_other` only, app 0.7.8 and later): one built-in resource pack, by its id in `options.txt`
   (`"pack": "mod/culturaldelights:resourcepacks/supplementaries"`), turned `on` or `off`; `file` is `options.txt`. A
   pack turned on goes below the player's own packs (`file/...`), which are never touched, and above the rest. The

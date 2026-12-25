@@ -62,7 +62,7 @@ check = "Waypoint di casa impostato"
 [quest.welcome.look_it_up]
 title = "Consultare"
 text = [
-  "L'elenco di oggetti accanto all'inventario è JEI: R su un oggetto ne mostra la ricetta, U mostra in cosa si usa.",
+  "L'elenco di oggetti accanto all'inventario è EMI: R su un oggetto ne mostra la ricetta, U mostra in cosa si usa.",
   "Jade dice il nome del blocco o della creatura che si sta guardando. AppleSkin mostra quanto sazia ogni cibo.",
   "Passando il cursore su un libro incantato si legge cosa fa ogni incantesimo.",
 ]
@@ -570,7 +570,7 @@ text = [
   "Cinque mod di mobili (Handcrafted, Another Furniture e Macaw's Furniture, Windows e Roofs), i banchi da lavoro di Chipped per dare nuovi aspetti ai blocchi vanilla e i piccoli tocchi di Amendments.",
   "",
   "Quasi tutti i mobili esistono in ogni tipo di legno. Queste missioni chiedono la quercia, ma si può costruire con quello che si preferisce.",
-  "Per vedere tutto ciò che aggiunge una mod, scrivere @ e il suo nome nella barra di ricerca di JEI: @handcrafted, @macaw, @another.",
+  "Per vedere tutto ciò che aggiunge una mod, scrivere @ e il suo nome nella barra di ricerca di EMI: @handcrafted, @macaw, @another.",
 ]
 check = "Si comincia a decorare"
 
@@ -635,7 +635,7 @@ text = "Sgabelli alti al bancone e un campanello da suonare per farsi servire."
 title = "Un aspetto nuovo"
 text = [
   "I banchi da lavoro di Chipped trasformano un blocco in una delle sue tante varianti: si inserisce il blocco e si sceglie un aspetto.",
-  "Ogni banco da lavoro accetta blocchi diversi. Premendo U su un banco da lavoro in JEI si vede quali.",
+  "Ogni banco da lavoro accetta blocchi diversi. Premendo U su un banco da lavoro in EMI si vede quali.",
 ]
 
 [quest.decoration.chipped_all]
@@ -666,15 +666,15 @@ text = [
 
 [quest.kitchen.cd_avocado]
 title = "Avocado Toast"
-text = "Gli avocado crescono sugli alberi. R sull'Avocado Toast in JEI ne mostra la ricetta."
+text = "Gli avocado crescono sugli alberi. R sull'Avocado Toast in EMI ne mostra la ricetta."
 
 [quest.kitchen.cd_dishes]
 title = "Cucina dal mondo"
-text = "Elote dalla pentola, un Fish Taco e un Eggplant Burger. JEI mostra come preparare ciascuno."
+text = "Elote dalla pentola, un Fish Taco e un Eggplant Burger. EMI mostra come preparare ciascuno."
 
 [quest.kitchen.cd_pickle]
 title = "Sott'aceto"
-text = "I Cucumber fermentano e diventano Pickle. JEI mostra come."
+text = "I Cucumber fermentano e diventano Pickle. EMI mostra come."
 
 [quest.kitchen.cd_salt]
 title = "Sale in zucca"
@@ -918,7 +918,7 @@ text = "Scattare una foto."
 
 [quest.arts_music.print]
 title = "Un attimo immortalato"
-text = "Sviluppare il rullino (JEI mostra come), poi stampare una fotografia in un Lightroom."
+text = "Sviluppare il rullino (EMI mostra come), poi stampare una fotografia in un Lightroom."
 
 [quest.arts_music.frame]
 title = "In cornice"
@@ -2479,7 +2479,7 @@ subtitle = "Rotazione, macchinari, fabbriche e treni"
 title = "Lega di andesite"
 text = [
   "Create funziona a rotazione. Tutto comincia dalla lega di andesite: andesite e pepite di ferro (o di zinco).",
-  "Tenendo premuto W su un blocco di Create in JEI si aprono le sue scene di riflessione, che ne mostrano il funzionamento.",
+  "Tenendo premuto W su un blocco di Create in EMI si aprono le sue scene di riflessione, che ne mostrano il funzionamento.",
 ]
 
 [quest.create.water_wheel]
@@ -2542,7 +2542,7 @@ title = "Rivestimento di ottone"
 
 [quest.create.precision]
 title = "Meccanismo di precisione"
-text = "Si fabbrica su un nastro: gli utilizzatori aggiungono a una lamiera d'oro un ingranaggio, un ingranaggio grande e una pepita di ferro, per cinque volte. JEI mostra l'intera sequenza."
+text = "Si fabbrica su un nastro: gli utilizzatori aggiungono a una lamiera d'oro un ingranaggio, un ingranaggio grande e una pepita di ferro, per cinque volte. EMI mostra l'intera sequenza."
 
 [quest.create.deployer]
 title = "Utilizzatore"
@@ -2643,7 +2643,7 @@ text = [
 [quest.create.tesla_coil]
 title = "Bobina di Tesla"
 text = [
-  "Carica ciò che si trova sotto: gli oggetti che immagazzinano energia e le ricette della categoria Ricarica di JEI.",
+  "Carica ciò che si trova sotto: gli oggetti che immagazzinano energia e le ricette della categoria Ricarica di EMI.",
   "Un segnale di redstone le fa folgorare i giocatori e le creature nelle vicinanze.",
 ]
 
@@ -2826,7 +2826,6 @@ text = "Una tartaruga coperta di minerali, nelle profondità. Nutrirla con bacch
 
 [quest.quark.stoneling]
 title = "Stoneling"
-text = "Piccole e timide creature di pietra che vivono nelle grotte. Ottenere un cuore di diamante (JEI mostra da dove viene)."
 
 [quest.quark.wraith]
 title = "Spettri"
@@ -3027,7 +3026,7 @@ subtitle = "I boss più difficili del modpack"
 title = "Cataclisma"
 text = [
   "I boss di Cataclysm vivono nelle proprie arene sparse per i mondi. Conviene andarci in gruppo, e con l'equipaggiamento migliore.",
-  "Ogni arena ha un occhio che vola verso di essa, come un occhio di ender. JEI mostra come fabbricarli.",
+  "Ogni arena ha un occhio che vola verso di essa, come un occhio di ender. EMI mostra come fabbricarli.",
 ]
 
 [quest.cataclysm.black_steel]

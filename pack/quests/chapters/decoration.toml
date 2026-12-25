@@ -12,7 +12,7 @@ text = [
   "Five furniture mods (Handcrafted, Another Furniture and Macaw's Furniture, Windows and Roofs), Chipped's workbenches for new looks for vanilla blocks, and Amendments' small touches.",
   "",
   "Most furniture comes in every kind of wood. These quests ask for oak, but any wood does for building.",
-  "Everything one mod makes shows up with @ and its name in JEI's search box: @handcrafted, @macaw, @another.",
+  "Everything one mod makes shows up with @ and its name in EMI's search box: @handcrafted, @macaw, @another.",
 ]
 check = "Let's decorate"
 reward = false
@@ -153,7 +153,7 @@ title = "A New Look"
 needs = "start"
 text = [
   "Chipped's workbenches turn a block into one of its many variants: the block goes in, and a look is picked.",
-  "Each workbench takes different blocks. U on a workbench in JEI shows which.",
+  "Each workbench takes different blocks. U on a workbench in EMI shows which.",
 ]
 item = "chipped:mason_table"
 give = ["minecraft:iron_ingot*8", "minecraft:redstone*4"]

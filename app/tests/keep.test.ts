@@ -33,6 +33,9 @@ async function gameFolder(root: string): Promise<string> {
   await put(join(game, 'saves', 'World 1', 'level.dat'), 'w');
   await put(join(game, 'servers.dat'), 's');
   await put(join(game, 'options.txt'), 'version:3955\n');
+  // EMI, the recipe viewer after pack 1.8.1: favorites beside the game's own files, settings and keys in config.
+  await put(join(game, 'emi.json'), '{}');
+  await put(join(game, 'config', 'emi.css'), '#general {}');
   await put(join(game, 'config', 'jei', 'world', 'x.ini'), 'j');
   // Where JEI 19, Xaero's maps and Emotecraft keep the player's settings (seen on a real install).
   await put(join(game, 'config', 'jei', 'client', 'default', 'jei-client.ini'), 'c');
@@ -52,6 +55,8 @@ describe("the player's things in a game folder", () => {
       'saves',
       'options.txt',
       'servers.dat',
+      'emi.json',
+      'config/emi.css',
       'config/jei/client',
       'config/jei/world',
       'config/xaero',
@@ -178,8 +183,9 @@ describe("keeping the player's things on uninstall", () => {
 
     const result = await moveToKept(game, kept, (item) => failures.push(item));
 
-    expect(result.kept).toEqual(['saves', 'options.txt', 'servers.dat']);
+    expect(result.kept).toEqual(['saves', 'options.txt', 'servers.dat', 'emi.json']);
     expect(result.failed).toEqual(failures);
+    expect(result.failed).toContain('config/emi.css');
     expect(result.failed).toContain('config/jei/world');
     expect(await has(join(game, 'config', 'jei', 'world', 'x.ini'))).toBe(true);
   });

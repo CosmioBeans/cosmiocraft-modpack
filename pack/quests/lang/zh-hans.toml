@@ -62,7 +62,7 @@ check = "已在家设好路径点"
 [quest.welcome.look_it_up]
 title = "查一查"
 text = [
-  "物品栏旁边的物品列表是 JEI：对物品按 R 查看配方，按 U 查看用途。",
+  "物品栏旁边的物品列表是 EMI：对物品按 R 查看配方，按 U 查看用途。",
   "Jade 会显示准星所指方块或生物的名称。AppleSkin 会显示一种食物能恢复多少饥饿值。",
   "鼠标悬停在附魔书上，可以看到每种附魔的作用。",
 ]
@@ -570,7 +570,7 @@ text = [
   "五个家具模组（Handcrafted、Another Furniture 以及 Macaw's Furniture、Windows 和 Roofs），Chipped 的工作台为原版方块提供新样式，还有 Amendments 的各种小细节。",
   "",
   "大多数家具都有各种木材的版本。这些任务要求橡木的；建造时用什么木材都可以。",
-  "要查看某个模组的全部物品，可在 JEI 的搜索框里输入 @ 加模组名：@handcrafted、@macaw、@another。",
+  "要查看某个模组的全部物品，可在 EMI 的搜索框里输入 @ 加模组名：@handcrafted、@macaw、@another。",
 ]
 check = "开始装饰"
 
@@ -635,7 +635,7 @@ text = "柜台边的高脚凳，加上一个叫服务用的服务铃。"
 title = "焕然一新"
 text = [
   "Chipped 的工作台能把一个方块变成它众多变体中的一种：放入方块，再挑一个样式。",
-  "每种工作台接受的方块不同。在 JEI 中对工作台按 U 即可查看。",
+  "每种工作台接受的方块不同。在 EMI 中对工作台按 U 即可查看。",
 ]
 
 [quest.decoration.chipped_all]
@@ -666,15 +666,15 @@ text = [
 
 [quest.kitchen.cd_avocado]
 title = "牛油果土司"
-text = "牛油果长在树上。在 JEI 中对土司按 R 即可查看配方。"
+text = "牛油果长在树上。在 EMI 中对土司按 R 即可查看配方。"
 
 [quest.kitchen.cd_dishes]
 title = "世界美食"
-text = "用厨锅做的烤玉米、Fish Taco 和茄子汉堡。JEI 中可以查到每道菜的做法。"
+text = "用厨锅做的烤玉米、Fish Taco 和茄子汉堡。EMI 中可以查到每道菜的做法。"
 
 [quest.kitchen.cd_pickle]
 title = "腌制时间"
-text = "黄瓜发酵后变成腌黄瓜。JEI 中可以查到做法。"
+text = "黄瓜发酵后变成腌黄瓜。EMI 中可以查到做法。"
 
 [quest.kitchen.cd_salt]
 title = "怎么这么咸？"
@@ -918,7 +918,7 @@ text = "拍一张照片。"
 
 [quest.arts_music.print]
 title = "刹那光阴"
-text = "冲洗胶卷（JEI 里有做法），然后在暗房里冲印照片。"
+text = "冲洗胶卷（EMI 里有做法），然后在暗房里冲印照片。"
 
 [quest.arts_music.frame]
 title = "装进相框"
@@ -2479,7 +2479,7 @@ subtitle = "旋转动力、动态结构、工厂与列车"
 title = "安山合金"
 text = [
   "Create 以旋转动力为核心。一切从安山合金开始：用安山岩和铁粒（或锌粒）制作。",
-  "在 JEI 中把鼠标停在 Create 方块上并按住 W，即可打开思索场景，了解它的工作原理。",
+  "在 EMI 中把鼠标停在 Create 方块上并按住 W，即可打开思索场景，了解它的工作原理。",
 ]
 
 [quest.create.water_wheel]
@@ -2542,7 +2542,7 @@ title = "黄铜机壳"
 
 [quest.create.precision]
 title = "精密构件"
-text = "在传送带上制作：机械手往金板上依次加入齿轮、大齿轮和铁粒，重复五次。JEI 中可以查看完整的序列。"
+text = "在传送带上制作：机械手往金板上依次加入齿轮、大齿轮和铁粒，重复五次。EMI 中可以查看完整的序列。"
 
 [quest.create.deployer]
 title = "机械手"
@@ -2643,7 +2643,7 @@ text = [
 [quest.create.tesla_coil]
 title = "特斯拉线圈"
 text = [
-  "为下方的东西充能：能储存能量的物品，以及 JEI 中“充能”类别里的配方。",
+  "为下方的东西充能：能储存能量的物品，以及 EMI 中“充能”类别里的配方。",
   "通入红石信号后，它会电击附近的玩家和生物。",
 ]
 
@@ -2826,7 +2826,6 @@ text = "地下深处一种背着矿石的陆龟。喂它发光浆果，然后开
 
 [quest.quark.stoneling]
 title = "石精灵"
-text = "洞穴里害羞的小石头生物。获取一颗钻石之心（JEI 中可以查看它的来源）。"
 
 [quest.quark.wraith]
 title = "游魂"
@@ -3027,7 +3026,7 @@ subtitle = "整合包中最难对付的 Boss"
 title = "灾变"
 text = [
   "Cataclysm 的 Boss 分布在各个世界中各自的竞技场里。最好组队前往，并带上最好的装备。",
-  "每个竞技场都有对应的“眼”，会像末影之眼一样飞向它。JEI 中可以查看它们的制作方法。",
+  "每个竞技场都有对应的“眼”，会像末影之眼一样飞向它。EMI 中可以查看它们的制作方法。",
 ]
 
 [quest.cataclysm.black_steel]

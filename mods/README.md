@@ -211,7 +211,7 @@ alone, so the frame is the same from end to end, the dark see-through inside tak
 marks a slot takes the stars' light; `!`, they stay. The hotbar, the slot of the other hand and the frame around the
 slot in use are bars: read as a window, the grays of the hotbar's frame count partly as a drawing and come out in
 pieces. The list starts with `?textures/gui/*`, so a mod's windows in the usual folder are found without being named, and
-then names what that search can't find (JEI's parts, Create's windows in their own colors, Sophisticated's sheets of
+then names what that search can't find (the parts of recipe viewers, Create's windows in their own colors, Sophisticated's sheets of
 controls) and what stays: the game's display over the world except the hotbar, titles, books' pages, and the mods that
 draw a dark look themselves (FTB's, Xaero's maps, Timeless and Classics Zero).
 
@@ -235,8 +235,8 @@ mod alone. With Mindful Darkness in the game the look stays off, since two dark 
 ## Item Links in Chat
 
 A link is an item's name in brackets in a chat message, with the item's small picture in front. The mouse over it
-shows the item as an inventory does, a click opens its recipes in Just Enough Items, the other mouse button what it
-is used in, and a click with Shift writes the link into the chat line. A message holds up to 8 links. Quark's item
+shows the item as an inventory does, a click opens its recipes in EMI, the other mouse button what it is used
+in, and a click with Shift writes the link into the chat line. A message holds up to 8 links. Quark's item
 sharing, which answers the same keys, is off in the pack (`pack/settings.json`).
 
 A player makes a link in two ways (`client/links`):
@@ -246,7 +246,7 @@ A player makes a link in two ways (`client/links`):
   description drawn with its item (`RenderTooltipEvent.Pre`), so the key works in an inventory, a chest, a backpack
   and a recipe viewer's list and recipes, with no code for any of them. The recipe book draws its descriptions
   without their item, and `RecipeBookPageMixin` tells of the recipe under the mouse. Where no description shows,
-  the slot under the mouse and Just Enough Items (`JeiLinks`) are asked. The key does nothing while text is being
+  the slot under the mouse and EMI (`EmiLinks`) are asked. The key does nothing while text is being
   typed.
 - **Typing.** An opening bracket in the chat line starts a link, and a list above the line shows the items whose
   names fit what follows, each with its picture and its mod (`ChatLinkList`). The list narrows with every letter:
@@ -343,7 +343,7 @@ that uses them lives in an `integration` package. Each repository may serve only
 | Architectury API 13.0.12 (FTB's events use its types) | `dev.architectury:architectury-neoforge` | maven.architectury.dev |
 | Chunky 1.4.23 (server mod only) | `org.popcraft:chunky-common`, the API part | repo.codemc.io |
 | Simple Voice Chat API 2.6.20, inside Simple Voice Chat 2.6.22 (both-sides mod only) | `de.maxhenkel.voicechat:voicechat-api` | maven.maxhenkel.de |
-| Just Enough Items 19.64.0.455 (both-sides mod only; named by its file's id, and not in `neoforge.mods.toml`: it finds the mod's plugin itself) | `maven.modrinth:jei` | api.modrinth.com/maven |
+| EMI 1.1.24 (both-sides mod only; named by its file's id, and not in `neoforge.mods.toml`: the mod asks it only when it is in the game) | `maven.modrinth:emi` | api.modrinth.com/maven |
 
 ## The Local Test Server
 

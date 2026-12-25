@@ -16,6 +16,20 @@
       "why": "NeoForge doesn't contact each mod's update address at every start: the pack pins every mod's version."
     },
     {
+      "file": "config/fml.toml",
+      "section": "dependencyOverrides",
+      "key": "polymorph",
+      "value": "[\"-jei\"]",
+      "why": "TooManyRecipeViewers answers to the mod id jei as version 19.27.0.343, and Polymorph asks for JEI 19.52.0.421 or newer when JEI is there. NeoForge would refuse to start; this takes that one demand away. Its JEI plugin doesn't load; its button beside a crafting result works without it."
+    },
+    {
+      "file": "config/fml.toml",
+      "section": "dependencyOverrides",
+      "key": "sophisticatedcore",
+      "value": "[\"-jei\"]",
+      "why": "TooManyRecipeViewers answers to the mod id jei as version 19.27.0.343, and Sophisticated Core asks for JEI 19.32.0.359 or newer when JEI is there. NeoForge would refuse to start; this takes that one demand away. The Sophisticated mods talk to EMI themselves."
+    },
+    {
       "file": "config/DistantHorizons.toml",
       "section": "client.advanced.autoUpdater",
       "key": "enableAutoUpdater",
@@ -635,14 +649,6 @@
       "pack": "mod/atmospherics:resourcepacks/atmospherics_pack",
       "value": "on",
       "why": "ATMOSPHERICS' own sun and clouds, which its sky is drawn for."
-    },
-    {
-      "format": "ini",
-      "file": "config/jei/client/default/jei-client.ini",
-      "section": "search",
-      "key": "tooltipSearchMode",
-      "value": "DISABLED",
-      "why": "Just Enough Items' search reads names and not tooltips: reading every item's tooltip froze the game for about two seconds at each join."
     }
   ],
   "server_other": [

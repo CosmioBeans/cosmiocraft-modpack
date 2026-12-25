@@ -16,7 +16,7 @@ import net.neoforged.neoforge.common.NeoForge;
  * also speak, open a backpack or delete an item. Render thread only.
  *
  * <p>Text fields are found where they are drawn (EditBoxMixin) rather than in the screen's own parts: the recipe
- * book's search and the fields JEI and Quark lay over a screen are not among those. Screens with text input of their
+ * book's search and the fields EMI and Quark lay over a screen are not among those. Screens with text input of their
  * own making (Create's clipboard, FTB's screens) are known from the first letter they take.
  */
 public final class Typing {

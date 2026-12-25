@@ -53,8 +53,8 @@ import org.lwjgl.glfw.GLFW;
  * by its slot and read there by the server; any other item is sent along, and the server takes from it what an
  * item gains in use.
  *
- * <p><b>In chat</b> a click on a link opens the item's recipes in Just Enough Items, the other mouse button what it
- * is used in; with Shift the game writes the link's text into the chat line, and this class remembers the item for
+ * <p><b>In chat</b> a click on a link opens the item's recipes in EMI, the other mouse button what it is used
+ * in; with Shift the game writes the link's text into the chat line, and this class remembers the item for
  * it. Render thread only.
  */
 public final class ClientLinks {
@@ -190,7 +190,7 @@ public final class ClientLinks {
                 return slot.getItem();
             }
         }
-        return ModList.get().isLoaded("jei") ? JeiLinks.underMouse() : ItemStack.EMPTY;
+        return ModList.get().isLoaded("emi") ? EmiLinks.underMouse() : ItemStack.EMPTY;
     }
 
     /** Where the server finds the item: in a slot of the player's, or nowhere, and then the item goes along. */
@@ -255,7 +255,7 @@ public final class ClientLinks {
                 remember(tokens.get(0).name(), stack);
             }
         }
-        if (!Screen.hasShiftDown() && ModList.get().isLoaded("jei") && JeiLinks.show(stack, event.getButton() == 1)) {
+        if (!Screen.hasShiftDown() && ModList.get().isLoaded("emi") && EmiLinks.show(stack, event.getButton() == 1)) {
             event.setCanceled(true);
         }
     }

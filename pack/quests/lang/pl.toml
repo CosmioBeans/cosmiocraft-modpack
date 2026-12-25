@@ -63,7 +63,7 @@ check = "Waypoint w domu ustawiony"
 [quest.welcome.look_it_up]
 title = "Gdzie to sprawdzić"
 text = [
-  "Lista przedmiotów obok ekwipunku to JEI: R na przedmiocie pokazuje jego przepis, a U to, do czego się go używa.",
+  "Lista przedmiotów obok ekwipunku to EMI: R na przedmiocie pokazuje jego przepis, a U to, do czego się go używa.",
   "Jade podaje nazwę bloku lub stworzenia, na które się patrzy. AppleSkin pokazuje, jak bardzo syci dane jedzenie.",
   "Po najechaniu kursorem na zaklętą książkę widać, co robi każde zaklęcie.",
 ]
@@ -571,7 +571,7 @@ text = [
   "Pięć modów z meblami (Handcrafted, Another Furniture oraz Macaw's Furniture, Windows i Roofs), warsztaty z Chipped, które dają blokom z podstawowej gry nowy wygląd, oraz drobne usprawnienia z Amendments.",
   "",
   "Większość mebli występuje we wszystkich rodzajach drewna. Te zadania wymagają dębu, ale budować można z dowolnego drewna.",
-  "Żeby zobaczyć wszystko, co dodaje dany mod, wystarczy wpisać @ i jego nazwę w wyszukiwarce JEI: @handcrafted, @macaw, @another.",
+  "Żeby zobaczyć wszystko, co dodaje dany mod, wystarczy wpisać @ i jego nazwę w wyszukiwarce EMI: @handcrafted, @macaw, @another.",
 ]
 check = "Czas urządzać dom"
 
@@ -636,7 +636,7 @@ text = "Wysokie stołki przy ladzie i dzwonek, którym przywołuje się obsług�
 title = "Nowy wygląd"
 text = [
   "Warsztaty z Chipped zamieniają blok w jeden z jego wielu wariantów: wystarczy włożyć blok i wybrać wygląd.",
-  "Każdy warsztat przyjmuje inne bloki. U na warsztacie w JEI pokazuje, które.",
+  "Każdy warsztat przyjmuje inne bloki. U na warsztacie w EMI pokazuje, które.",
 ]
 
 [quest.decoration.chipped_all]
@@ -667,15 +667,15 @@ text = [
 
 [quest.kitchen.cd_avocado]
 title = "Avocado Toast"
-text = "Avocado rośnie na drzewach. R na Avocado Toast w JEI pokazuje przepis."
+text = "Avocado rośnie na drzewach. R na Avocado Toast w EMI pokazuje przepis."
 
 [quest.kitchen.cd_dishes]
 title = "Kuchnie świata"
-text = "Elote z garnka, Fish Taco i Eggplant Burger. JEI pokazuje, jak przyrządzić każde z nich."
+text = "Elote z garnka, Fish Taco i Eggplant Burger. EMI pokazuje, jak przyrządzić każde z nich."
 
 [quest.kitchen.cd_pickle]
 title = "Kiszona sprawa"
-text = "Z Cucumber przez fermentację powstaje Pickle. JEI pokazuje, jak to zrobić."
+text = "Z Cucumber przez fermentację powstaje Pickle. EMI pokazuje, jak to zrobić."
 
 [quest.kitchen.cd_salt]
 title = "Czemu tak słono?"
@@ -919,7 +919,7 @@ text = "Zrobić zdjęcie."
 
 [quest.arts_music.print]
 title = "Nadeszła wiekopomna chwila"
-text = "Wywołać film (JEI pokazuje jak), a potem wydrukować fotografię w świetlarni."
+text = "Wywołać film (EMI pokazuje jak), a potem wydrukować fotografię w świetlarni."
 
 [quest.arts_music.frame]
 title = "W ramce"
@@ -2480,7 +2480,7 @@ subtitle = "Obrót, maszyny, fabryki i pociągi"
 title = "Stop andezytu"
 text = [
   "Create działa dzięki obrotowi. Wszystko zaczyna się od stopu andezytu: andezyt i bryłki żelaza (lub cynku).",
-  "Przytrzymanie W nad blokiem z Create w JEI otwiera jego analizę, czyli sceny pokazujące, jak działa.",
+  "Przytrzymanie W nad blokiem z Create w EMI otwiera jego analizę, czyli sceny pokazujące, jak działa.",
 ]
 
 [quest.create.water_wheel]
@@ -2543,7 +2543,7 @@ title = "Mosiężna obudowa"
 
 [quest.create.precision]
 title = "Precyzyjny mechanizm"
-text = "Powstaje na taśmociągu: aplikatory dodają do arkusza złota koło zębate, duże koło zębate i bryłkę żelaza, pięć razy z rzędu. Całą sekwencję pokazuje JEI."
+text = "Powstaje na taśmociągu: aplikatory dodają do arkusza złota koło zębate, duże koło zębate i bryłkę żelaza, pięć razy z rzędu. Całą sekwencję pokazuje EMI."
 
 [quest.create.deployer]
 title = "Aplikator"
@@ -2644,7 +2644,7 @@ text = [
 [quest.create.tesla_coil]
 title = "Transformator Tesli"
 text = [
-  "Ładuje to, co znajduje się pod nim: przedmioty magazynujące energię oraz receptury z kategorii „Ładowanie” w JEI.",
+  "Ładuje to, co znajduje się pod nim: przedmioty magazynujące energię oraz receptury z kategorii „Ładowanie” w EMI.",
   "Sygnał redstone sprawia, że razi prądem pobliskich graczy i stworzenia.",
 ]
 
@@ -2827,7 +2827,6 @@ text = "Żółw pokryty rudą, żyjący głęboko pod ziemią. Trzeba go nakarmi
 
 [quest.quark.stoneling]
 title = "Kamieniak"
-text = "Płochliwe kamienne stworzonka z jaskiń. Trzeba zdobyć diamentowe serce (JEI pokazuje, skąd pochodzi)."
 
 [quest.quark.wraith]
 title = "Widma"
@@ -3028,7 +3027,7 @@ subtitle = "Najtrudniejsi bossowie w modpacku"
 title = "Cataclysm"
 text = [
   "Bossowie z Cataclysm mieszkają na własnych arenach rozsianych po światach. Najlepiej wybrać się tam drużyną i w najlepszym wyposażeniu.",
-  "Do każdej areny prowadzi własne oko, które leci w jej stronę jak oko Endera. JEI pokazuje, jak je wytworzyć.",
+  "Do każdej areny prowadzi własne oko, które leci w jej stronę jak oko Endera. EMI pokazuje, jak je wytworzyć.",
 ]
 
 [quest.cataclysm.black_steel]

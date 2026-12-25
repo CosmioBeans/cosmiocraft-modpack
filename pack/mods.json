@@ -1493,6 +1493,50 @@
       "about_es": "Dibuja más rápido la interfaz, el texto, los objetos y las entidades."
     },
     {
+      "name": "EMI",
+      "slug": "emi",
+      "source": "modrinth",
+      "project_id": "fRiHVvU7",
+      "version_id": "5sIPA1To",
+      "version": "1.1.24+1.21.1+neoforge",
+      "version_type": "release",
+      "filename": "emi-1.1.24+1.21.1+neoforge.jar",
+      "url": "https://cdn.modrinth.com/data/fRiHVvU7/versions/5sIPA1To/emi-1.1.24%2B1.21.1%2Bneoforge.jar",
+      "sha512": "f4c45ed686fe617311d6debadcb6ace5963e66f8cfe0cfed398231f081f87407070efc7a73c8b695d158f1d87a97180737b9107a46771e77df2bc9a7dc715ebd",
+      "size": 1111538,
+      "side": "both",
+      "status": "included",
+      "requires": [],
+      "license": "MIT",
+      "page": "https://modrinth.com/mod/emi",
+      "wiki": "https://github.com/emilyploszaj/emi/wiki",
+      "notes": "Recipe viewer, in place of Just Enough Items since 2026-12-25: it reads the recipes on a thread of its own, so joining a world no longer freezes the game for ten seconds or more. On the server too: with it there, its + button moves a recipe's ingredients in one step and the item list follows the server's recipes. Its keys are in config/emi.css, not in options.txt, so the key layout doesn't hold them.",
+      "about": "Lists every item with its recipes and uses.",
+      "about_es": "Muestra todos los objetos con sus recetas y usos."
+    },
+    {
+      "name": "TooManyRecipeViewers",
+      "slug": "tmrv",
+      "source": "modrinth",
+      "project_id": "yFypjcfd",
+      "version_id": "pEhG9g9P",
+      "version": "0.9.0+mc.21.1",
+      "version_type": "release",
+      "filename": "toomanyrecipeviewers-0.9.0+mc.21.1.jar",
+      "url": "https://cdn.modrinth.com/data/yFypjcfd/versions/pEhG9g9P/toomanyrecipeviewers-0.9.0%2Bmc.21.1.jar",
+      "sha512": "d3f628928fd823dd65ffdfcf8097b5af873287616e85ce3bab7e777f6db5d5edbb792f509b8ac33e786191b5a53ea6fd8e72eab1ccaa738582ea45cdfccaa0b7",
+      "size": 1241625,
+      "side": "client",
+      "status": "included",
+      "requires": [
+        "emi"
+      ],
+      "license": "OSL-3.0",
+      "page": "https://modrinth.com/mod/tmrv",
+      "notes": "Shows in EMI the recipes of mods that only speak to Just Enough Items (Create and its add-ons, The Aether, FTB Quests and more). It answers to the mod id jei, as version 19.27.0.343: Polymorph and Sophisticated Core ask for a newer JEI, so config/fml.toml takes those two demands away (dependencyOverrides in pack/settings.json). Players' games only.",
+      "library": true
+    },
+    {
       "name": "Just Enough Items (JEI)",
       "slug": "jei",
       "source": "modrinth",
@@ -1505,14 +1549,14 @@
       "sha512": "fdd02e57ce4dcf20b69860a5ace1b97d9a771486241179cf9edfe71e30c69bb4003b046d0cce8d8c4913b9689f1d8b04cf0542b0b04a6cf0b3b0465f3bb11702",
       "size": 2375741,
       "side": "both",
-      "status": "included",
+      "status": "rejected",
       "requires": [
         "mezzconfig"
       ],
       "license": "MIT",
       "page": "https://modrinth.com/mod/jei",
       "wiki": "https://github.com/mezz/JustEnoughItems/wiki",
-      "notes": "Recipe viewer. On the server too: without it there, its + button can't move a recipe's ingredients, and it shows recipes from the player's own files instead of the server's. Pinned to 19.64.0.455: from 19.71 on it drops The Undergarden's infuser recipes, which that mod files under another recipe class (2026-12-21).",
+      "notes": "Left out on 2026-12-25: EMI is the recipe viewer. JEI read every recipe on the game's main thread at each join, which froze the game for 10 seconds and more with this pack's 70,000 recipes; turning off its tooltip search saved about two seconds of that. Its last version in the pack was 19.64.0.455 (from 19.71 on it drops The Undergarden's infuser recipes).",
       "about": "Lists every item with its recipes and uses.",
       "about_es": "Muestra todos los objetos con sus recetas y usos."
     },
@@ -1529,11 +1573,11 @@
       "sha512": "e3576344d96b4734d35c7ceb969020ef728a666b771fb6da0465d08d940daff3c48352f6f3ca989edbe7fff57737d2fea4621f6422e858f95efe9fa70b46dfb2",
       "size": 347249,
       "side": "both",
-      "status": "included",
+      "status": "rejected",
       "requires": [],
       "license": "MIT",
       "page": "https://modrinth.com/mod/mezzconfig",
-      "notes": "Library required by JEI (both sides). Pinned to 0.7.1 with JEI.",
+      "notes": "Left out on 2026-12-25 with JEI, the only mod that needed it.",
       "library": true
     },
     {

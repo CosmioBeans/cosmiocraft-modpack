@@ -62,7 +62,7 @@ check = "Waypoint puesto en casa"
 [quest.welcome.look_it_up]
 title = "Consultar"
 text = [
-  "La lista de objetos junto al inventario es JEI: R sobre un objeto muestra su receta, U muestra para qué se usa.",
+  "La lista de objetos junto al inventario es EMI: R sobre un objeto muestra su receta, U muestra para qué se usa.",
   "Jade nombra el bloque o la criatura que se está mirando. AppleSkin muestra cuánto llena cada comida.",
   "Con el cursor sobre un libro encantado se lee qué hace cada encantamiento.",
   "Cuando los mismos ingredientes hacen más de una cosa, Polymorph pone un botón pequeño sobre el resultado: muestra los resultados para elegir.",
@@ -678,7 +678,7 @@ text = [
   "Cinco mods de muebles (Handcrafted, Another Furniture y Macaw's Furniture, Windows y Roofs), los bancos de trabajo de Chipped para dar nuevos aspectos a los bloques vanilla y los pequeños detalles de Amendments.",
   "",
   "La mayoría de los muebles existen en todos los tipos de madera. Estas misiones piden roble, pero se puede construir con cualquiera.",
-  "Para ver todo lo que añade un mod, escribir @ y su nombre en el buscador de JEI: @handcrafted, @macaw, @another.",
+  "Para ver todo lo que añade un mod, escribir @ y su nombre en el buscador de EMI: @handcrafted, @macaw, @another.",
 ]
 check = "A decorar"
 
@@ -743,7 +743,7 @@ text = "Taburetes altos junto al mostrador y una campana de servicio para llamar
 title = "Un aspecto nuevo"
 text = [
   "Los bancos de trabajo de Chipped convierten un bloque en una de sus muchas variantes: se pone el bloque y se elige un aspecto.",
-  "Cada banco de trabajo admite bloques distintos. En JEI, U sobre un banco de trabajo muestra cuáles.",
+  "Cada banco de trabajo admite bloques distintos. En EMI, U sobre un banco de trabajo muestra cuáles.",
 ]
 
 [quest.decoration.chipped_all]
@@ -774,15 +774,15 @@ text = [
 
 [quest.kitchen.cd_avocado]
 title = "Avocado Toast"
-text = "El Avocado crece en árboles. En JEI, R sobre la Avocado Toast muestra la receta."
+text = "El Avocado crece en árboles. En EMI, R sobre la Avocado Toast muestra la receta."
 
 [quest.kitchen.cd_dishes]
 title = "Cocina del mundo"
-text = "Elote de la olla, un Fish Taco y una Eggplant Burger. JEI muestra cómo preparar cada uno."
+text = "Elote de la olla, un Fish Taco y una Eggplant Burger. EMI muestra cómo preparar cada uno."
 
 [quest.kitchen.cd_pickle]
 title = "En salmuera"
-text = "El Cucumber fermenta en el Vat, con Vinegar y sal, y se convierte en Pickle. JEI muestra cómo."
+text = "El Cucumber fermenta en el Vat, con Vinegar y sal, y se convierte en Pickle. EMI muestra cómo."
 
 [quest.kitchen.cd_vat]
 title = "El Vat"
@@ -795,7 +795,7 @@ text = [
 [quest.kitchen.cd_oven]
 title = "El Oven"
 text = [
-  "El Oven de Cultural Delights hornea por sí solo, como la parrilla de Farmer's Delight. JEI muestra qué hornea.",
+  "El Oven de Cultural Delights hornea por sí solo, como la parrilla de Farmer's Delight. EMI muestra qué hornea.",
   "La tarta de manzana, la tarta de chocolate, el cheesecake de bayas dulces y la papa rellena se hornean ahí ahora: la mesa de trabajo ya no los hace.",
   "La masa de tarta lleva trigo y Butter, y la Butter es leche y sal.",
 ]
@@ -1055,7 +1055,7 @@ text = "Sacar una foto."
 
 [quest.arts_music.print]
 title = "Un momento en el tiempo"
-text = "Revelar la película (JEI muestra cómo) y luego imprimir una fotografía en una sala de luz."
+text = "Revelar la película (EMI muestra cómo) y luego imprimir una fotografía en una sala de luz."
 
 [quest.arts_music.frame]
 title = "Enmarcada"
@@ -2526,7 +2526,7 @@ text = [
 [quest.twilight_forest.traveller_modifier]
 title = "A medida"
 text = [
-  "Los modificadores se agregan al equipo en la mesa de trabajo: doble salto, caminar sobre el agua, planear, invisibilidad al agacharse. JEI (U sobre la pieza) los lista.",
+  "Los modificadores se agregan al equipo en la mesa de trabajo: doble salto, caminar sobre el agua, planear, invisibilidad al agacharse. EMI (U sobre la pieza) los lista.",
   "Las antiparras acercan la vista mientras se mantiene . y el cinturón guarda una segunda barra de ítems que se cambia con Alt+. (punto). Dos modificadores de las antiparras también tienen tecla: , para el mapa siguiente y ; para la visión del hilo rojo.",
 ]
 loot_title = "Bolsa chica de suministros"
@@ -3191,7 +3191,7 @@ subtitle = "Rotación, artilugios, fábricas y trenes"
 title = "Aleación de andesita"
 text = [
   "Create funciona con rotación. Todo empieza con la aleación de andesita: andesita y pepitas de hierro (o de cinc).",
-  "Mantener W sobre un bloque de Create en JEI abre sus escenas explicativas, que muestran cómo funciona.",
+  "Mantener W sobre un bloque de Create en EMI abre sus escenas explicativas, que muestran cómo funciona.",
 ]
 
 [quest.create.water_wheel]
@@ -3260,7 +3260,7 @@ text = "Usar un lingote de latón sobre un tronco sin corteza."
 
 [quest.create.precision]
 title = "Mecanismo de precisión"
-text = "Se fabrica sobre una cinta: los desplegadores añaden un engranaje, un engranaje grande y una pepita de hierro a una lámina de oro, cinco veces seguidas. JEI muestra la secuencia completa."
+text = "Se fabrica sobre una cinta: los desplegadores añaden un engranaje, un engranaje grande y una pepita de hierro a una lámina de oro, cinco veces seguidas. EMI muestra la secuencia completa."
 
 [quest.create.deployer]
 title = "Desplegador"
@@ -3372,7 +3372,7 @@ text = [
 [quest.create.tesla_coil]
 title = "Bobina de Tesla"
 text = [
-  "Carga lo que tiene debajo: objetos que almacenan energía y las recetas de la categoría Carga de JEI.",
+  "Carga lo que tiene debajo: objetos que almacenan energía y las recetas de la categoría Carga de EMI.",
   "Una señal de redstone hace que electrocute a los jugadores y las criaturas cercanas.",
 ]
 
@@ -3591,7 +3591,7 @@ text = "Una tortuga cubierta de mineral, en las profundidades. Darle bayas lumin
 
 [quest.quark.stoneling]
 title = "Petrícola"
-text = "Pequeñas criaturas de piedra, tímidas, que viven en las cuevas. Conseguir un Corazón de diamante (JEI muestra de dónde sale)."
+text = "Pequeñas criaturas de piedra, tímidas, que viven en las cuevas. Conseguir un Corazón de diamante: el petrícola lo deja al romperse su caparazón."
 
 [quest.quark.wraith]
 title = "Espectros"
@@ -3810,7 +3810,7 @@ subtitle = "Los jefes más difíciles del pack"
 title = "Cataclysm"
 text = [
   "Los jefes de Cataclysm viven en sus propias arenas repartidas por los mundos. Conviene ir en grupo, y con el mejor equipo.",
-  "Cada arena tiene un ojo que vuela hacia ella, como un ojo de ender. JEI muestra cómo fabricarlos.",
+  "Cada arena tiene un ojo que vuela hacia ella, como un ojo de ender. EMI muestra cómo fabricarlos.",
 ]
 
 [quest.cataclysm.black_steel]

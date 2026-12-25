@@ -200,8 +200,8 @@ back. Alt+X means hold Alt and press X.
 | Left Shift | Jade: more details (hold) | Shows more details in Jade's tooltip while held. | Jade's default; shared with sneak on purpose |
 | Keypad 1 | Jade: show or hide the tooltip | Hides or shows Jade's tooltip for the block in view. | Jade's default |
 | Keypad 2 | Jade: show liquids | Makes Jade describe liquids too, or stop describing them. | Jade's default |
-| Keypad 3 | Jade: recipes for the block in view | Shows the recipes for the block in view, in JEI. | Jade's default |
-| Keypad 4 | Jade: uses of the block in view | Shows what the block in view is used for, in JEI. | Jade's default |
+| Keypad 3 | Jade: recipes for the block in view | Shows the recipes for the block in view, in EMI. | Jade's default |
+| Keypad 4 | Jade: uses of the block in view | Shows what the block in view is used for, in EMI. | Jade's default |
 | Keypad 5 | Jade: read the tooltip aloud | Has the narrator read Jade's tooltip aloud. | Jade's default |
 | Keypad 0 | Jade: settings | Opens Jade's settings. | Jade's default |
 | F12 | Quark camera mode (for screenshots) | Hides the interface and adds camera tools, for screenshots. | Quark's default |

@@ -161,7 +161,7 @@ key = "traveller_modifier"
 title = "Tailored"
 needs = "traveller_gear"
 text = [
-  "Modifiers are crafted onto the gear: a double jump, walking on water, gliding, invisibility while sneaking. JEI (U on the piece) lists them.",
+  "Modifiers are crafted onto the gear: a double jump, walking on water, gliding, invisibility while sneaking. EMI (U on the piece) lists them.",
   "The goggles zoom in while . is held, and the belt holds a second hotbar that Alt+. swaps in. Two goggles modifiers have keys too: , for the next map and ; for red thread vision.",
 ]
 advancement = "twilightforest:modify_travellers_gear"

@@ -11,7 +11,7 @@ shape = "gear"
 size = 1.25
 text = [
   "Cataclysm's bosses live in their own arenas around the worlds. They are fights for a group, with the best gear it has.",
-  "Each arena has an eye that flies toward it, like an eye of ender. JEI shows how to make them.",
+  "Each arena has an eye that flies toward it, like an eye of ender. EMI shows how to make them.",
 ]
 advancement = "cataclysm:root"
 give = "minecraft:golden_apple*2"

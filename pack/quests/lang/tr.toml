@@ -63,7 +63,7 @@ check = "Evde bir işaret kondu"
 [quest.welcome.look_it_up]
 title = "Bakıp öğrenmek"
 text = [
-  "Envanterin yanındaki eşya listesi JEI'dir: bir eşyanın üzerinde R tarifini, U ise nerede kullanıldığını gösterir.",
+  "Envanterin yanındaki eşya listesi EMI'dir: bir eşyanın üzerinde R tarifini, U ise nerede kullanıldığını gösterir.",
   "Jade, bakılan bloğun ya da yaratığın adını gösterir. AppleSkin bir yiyeceğin ne kadar doyurduğunu gösterir.",
   "İmleç bir büyülü kitabın üzerine getirilince her büyünün ne işe yaradığı okunur.",
 ]
@@ -571,7 +571,7 @@ text = [
   "Beş mobilya modu (Handcrafted, Another Furniture ve Macaw's Furniture, Windows ve Roofs), vanilla bloklara yeni görünümler veren Chipped tezgâhları ve Amendments'ın küçük dokunuşları.",
   "",
   "Mobilyaların çoğu her ağaç türünde yapılabilir. Bu görevler meşe ister, ama inşaatta her ağaç kullanılabilir.",
-  "Bir modun yaptığı her şeyi görmek için JEI'nin arama kutusuna @ ve modun adı yazılır: @handcrafted, @macaw, @another.",
+  "Bir modun yaptığı her şeyi görmek için EMI'nin arama kutusuna @ ve modun adı yazılır: @handcrafted, @macaw, @another.",
 ]
 check = "Dekorasyona hazır"
 
@@ -636,7 +636,7 @@ text = "Tezgâhın önünde yüksek tabureler ve hizmet istemek için çalınan 
 title = "Yeni bir görünüm"
 text = [
   "Chipped tezgâhları bir bloğu birçok varyantından birine dönüştürür: blok içine konur ve bir görünüm seçilir.",
-  "Her tezgâh farklı blokları kabul eder. Hangileri olduğunu görmek için JEI'de tezgâhın üzerinde U'ya basılır.",
+  "Her tezgâh farklı blokları kabul eder. Hangileri olduğunu görmek için EMI'de tezgâhın üzerinde U'ya basılır.",
 ]
 
 [quest.decoration.chipped_all]
@@ -667,15 +667,15 @@ text = [
 
 [quest.kitchen.cd_avocado]
 title = "Avokadolu tost"
-text = "Avokado ağaçta yetişir. JEI'de tostun üzerinde R'ye basılınca tarifi görünür."
+text = "Avokado ağaçta yetişir. EMI'de tostun üzerinde R'ye basılınca tarifi görünür."
 
 [quest.kitchen.cd_dishes]
 title = "Dünya mutfağı"
-text = "Tencerede yapılan elote, bir balıklı taco ve bir patlıcanlı burger. Her birinin nasıl yapıldığını JEI gösterir."
+text = "Tencerede yapılan elote, bir balıklı taco ve bir patlıcanlı burger. Her birinin nasıl yapıldığını EMI gösterir."
 
 [quest.kitchen.cd_pickle]
 title = "Turşu kurmak"
-text = "Salatalık mayalanarak turşu olur. Nasıl yapıldığını JEI gösterir."
+text = "Salatalık mayalanarak turşu olur. Nasıl yapıldığını EMI gösterir."
 
 [quest.kitchen.cd_salt]
 title = "Neden bu kadar tuzlu?"
@@ -919,7 +919,7 @@ text = "Bir fotoğraf çekilir."
 
 [quest.arts_music.print]
 title = "Zamanda bir an"
-text = "Film banyo edilir (nasıl yapıldığını JEI gösterir), sonra bir ışık odasında fotoğraf basılır."
+text = "Film banyo edilir (nasıl yapıldığını EMI gösterir), sonra bir ışık odasında fotoğraf basılır."
 
 [quest.arts_music.frame]
 title = "Çerçevelik"
@@ -2480,7 +2480,7 @@ subtitle = "Dönüş gücü, mekanizmalar, fabrikalar ve trenler"
 title = "Andezit alaşımı"
 text = [
   "Create dönüş gücüyle çalışır. Her şey andezit alaşımıyla başlar: andezit ve demir parçaları (ya da çinko parçaları).",
-  "JEI'de bir Create bloğunun üzerinde W basılı tutulunca inceleme sahneleri açılır ve bloğun nasıl çalıştığı görülür.",
+  "EMI'de bir Create bloğunun üzerinde W basılı tutulunca inceleme sahneleri açılır ve bloğun nasıl çalıştığı görülür.",
 ]
 
 [quest.create.water_wheel]
@@ -2543,7 +2543,7 @@ title = "Pirinç kasa"
 
 [quest.create.precision]
 title = "Hassas mekanizma"
-text = "Bir kayış üzerinde yapılır: konuşlandırıcılar bir altın levhaya beş kez üst üste bir dişli, bir büyük dişli ve bir demir parçası ekler. JEI bütün sırayı gösterir."
+text = "Bir kayış üzerinde yapılır: konuşlandırıcılar bir altın levhaya beş kez üst üste bir dişli, bir büyük dişli ve bir demir parçası ekler. EMI bütün sırayı gösterir."
 
 [quest.create.deployer]
 title = "Konuşlandırıcı"
@@ -2644,7 +2644,7 @@ text = [
 [quest.create.tesla_coil]
 title = "Tesla bobini"
 text = [
-  "Altındakini şarj eder: enerji depolayan eşyaları ve JEI'deki Şarj Etme kategorisinin tariflerini.",
+  "Altındakini şarj eder: enerji depolayan eşyaları ve EMI'deki Şarj Etme kategorisinin tariflerini.",
   "Redstone sinyali alınca yakındaki oyunculara ve yaratıklara elektrik çarptırır.",
 ]
 
@@ -2827,7 +2827,6 @@ text = "Yerin derinliklerinde yaşayan, cevherle kaplı bir kaplumbağa. Parlaya
 
 [quest.quark.stoneling]
 title = "Stoneling"
-text = "Mağaralarda yaşayan utangaç, küçük taş yaratıklar. Bir Heart of Diamond elde edilir (JEI nereden çıktığını gösterir)."
 
 [quest.quark.wraith]
 title = "Wraith'ler"
@@ -3028,7 +3027,7 @@ subtitle = "Mod paketinin en zorlu bossları"
 title = "Cataclysm"
 text = [
   "Cataclysm'ın bossları, dünyaların dört bir yanında kendi arenalarında yaşar. Bu arenalara grup hâlinde ve en iyi teçhizatla girmek gerekir.",
-  "Her arenanın, tıpkı Ender gözü gibi ona doğru uçan bir gözü vardır. Bu gözlerin nasıl yapıldığı JEI'de görülebilir.",
+  "Her arenanın, tıpkı Ender gözü gibi ona doğru uçan bir gözü vardır. Bu gözlerin nasıl yapıldığı EMI'de görülebilir.",
 ]
 
 [quest.cataclysm.black_steel]

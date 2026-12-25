@@ -31,11 +31,15 @@ export const KEEP_ITEMS: readonly string[] = [
   'servers.dat',
   'hotbar.nbt',
   'command_history.txt',
+  // EMI's favorites, its chosen recipes and the items the player hid from its list.
+  'emi.json',
 
   // Settings that belong to the player, not the pack. Checked in December 2026 against the pack's jars and a real
-  // install: JEI 19 keeps its settings in config/jei/client and bookmarks under config/jei/world; Xaero's maps keep
-  // theirs in config/xaero, plus the HUD layout in xaerohud.txt; emotecraft_emote_map.json is the emote wheel.
+  // install: EMI keeps its settings and its keys in config/emi.css; JEI 19, the recipe viewer up to pack 1.8.1,
+  // kept its settings in config/jei/client and bookmarks under config/jei/world; Xaero's maps keep theirs in
+  // config/xaero, plus the HUD layout in xaerohud.txt; emotecraft_emote_map.json is the emote wheel.
   'config/voicechat',
+  'config/emi.css',
   'config/jei/client',
   'config/jei/world',
   'config/iris.properties',

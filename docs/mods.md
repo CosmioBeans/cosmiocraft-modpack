@@ -2,11 +2,11 @@
 
 # Mods
 
-CosmioCraft is Minecraft **1.21.1** with **NeoForge 21.1.267**: 188 mods (121 on both the server and players' games, 33 for players only, 34 for the server only), and 4 optional extras for players, with 3 more mods that come with them. It also ships 6 shader packs.
+CosmioCraft is Minecraft **1.21.1** with **NeoForge 21.1.267**: 188 mods (120 on both the server and players' games, 34 for players only, 34 for the server only), and 4 optional extras for players, with 3 more mods that come with them. It also ships 6 shader packs.
 
 A player downloads 154 mods, about 881 MB. Every file is pinned by its exact version and SHA-512 in `pack/mods.json`, and is downloaded straight from where its author publishes it (cdn.modrinth.com, github.com, maven.ftb.dev, maven.tamaized.com); nothing is re-hosted.
 
-## On the Server and in Every Player's Game (121)
+## On the Server and in Every Player's Game (120)
 
 Content mods and the libraries they need: the server refuses a player whose game is missing one.
 
@@ -53,6 +53,7 @@ Content mods and the libraries they need: the server refuses a player whose game
 | [Deep Aether](https://modrinth.com/mod/deep-aether) | 1.21.1-1.1.5.1 | 46.2 MB | LGPL-3.0-only | [wiki](https://github.com/RazorDevs/Deep-Aether/wiki) |
 | [Deeper and Darker](https://modrinth.com/mod/deeperdarker) | 1.4.1-neoforge-1.21.1 | 3.9 MB | AGPL-3.0-only | [wiki](https://github.com/KyaniteMods/DeeperAndDarker/wiki) |
 | [Doggy Talents Next](https://modrinth.com/mod/doggy-talents-next) | 1.19.3 | 11.2 MB | LGPL-3.0-only | [wiki](https://doggytalentsnext.wiki.gg/wiki/Doggy_Talents_Next_Wiki) |
+| [EMI](https://modrinth.com/mod/emi) | 1.1.24+1.21.1+neoforge | 1.1 MB | MIT | [wiki](https://github.com/emilyploszaj/emi/wiki) |
 | [Emojiful](https://modrinth.com/mod/emojiful) | 1.21-5.2.5a | 261 KB | MIT | - |
 | [Emotecraft](https://modrinth.com/mod/emotecraft) | 2.4.12+1.21.1-forge | 862 KB | GPL-3.0-or-later | [wiki](https://docs.zigythebird.com/emotecraft) |
 | [Enderman Overhaul](https://modrinth.com/mod/enderman-overhaul) | 2.0.3 | 1.3 MB | All Rights Reserved | - |
@@ -77,7 +78,6 @@ Content mods and the libraries they need: the server refuses a player whose game
 | [Iron Furnaces](https://modrinth.com/mod/iron-furnaces) | 4.3.2 | 577 KB | Apache-2.0 | [wiki](https://github.com/Qelifern/IronFurnaces/wiki) |
 | [Jade](https://modrinth.com/mod/jade) | 15.11.0+neoforge | 738 KB | CC-BY-NC-SA-4.0 | [wiki](https://github.com/Snownee/Jade/wiki) |
 | [Joy of Painting](https://modrinth.com/mod/joy-of-painting) | 1.21.1-3.0.0 | 622 KB | GPL-3.0-or-later | - |
-| [Just Enough Items (JEI)](https://modrinth.com/mod/jei) | 19.64.0.455 | 2.4 MB | MIT | [wiki](https://github.com/mezz/JustEnoughItems/wiki) |
 | [Kambrik](https://modrinth.com/mod/kambrik) | 8.0.0-beta.2 | 436 KB | MPL-2.0 | [wiki](https://kambrik.ejekta.io/) |
 | [Kotlin for Forge](https://modrinth.com/mod/kotlin-for-forge) | 5.13.0 | 7.4 MB | LGPL-2.1-only | [wiki](https://github.com/thedarkcolour/KotlinForForge/blob/3.x/README.md) |
 | [KotlinLangForge](https://modrinth.com/mod/kotlin-lang-forge) | 2.22.0-k2.5.0-3.0+neoforge | 8.6 MB | GPL-3.0-only | - |
@@ -92,7 +92,6 @@ Content mods and the libraries they need: the server refuses a player whose game
 | [Macaw's Furniture](https://modrinth.com/mod/macaws-furniture) | 3.4.1 | 2.1 MB | All Rights Reserved | - |
 | [Macaw's Roofs](https://modrinth.com/mod/macaws-roofs) | 2.3.2 | 1.8 MB | All Rights Reserved | - |
 | [Macaw's Windows](https://modrinth.com/mod/macaws-windows) | 2.4.2 | 1.3 MB | All Rights Reserved | - |
-| [MezzConfig](https://modrinth.com/mod/mezzconfig) | 0.7.1 | 347 KB | MIT | - |
 | [ModernFix](https://modrinth.com/mod/modernfix) | 5.29.1+mc1.21.1 | 633 KB | LGPL-3.0-only | [wiki](https://github.com/embeddedt/ModernFix/wiki) |
 | [Moonlight Lib](https://modrinth.com/mod/moonlight) | 1.21.1-3.9.7 | 2.4 MB | LGPL with additional dependency clause | - |
 | [More Armor Trims](https://modrinth.com/mod/more-armor-trims) | 1.5.4.1-1.21.1 | 168 KB | GPL-3.0-or-later | - |
@@ -134,7 +133,7 @@ Content mods and the libraries they need: the server refuses a player whose game
 | [YetAnotherConfigLib (YACL)](https://modrinth.com/mod/yacl) | 3.8.2+1.21.1-neoforge | 1.1 MB | LGPL-3.0-or-later | [wiki](https://docs.isxander.dev/yet-another-config-lib) |
 | [Zeta](https://modrinth.com/mod/zeta) | 1.1-41 | 764 KB | CC-BY-NC-SA-3.0 | - |
 
-## In Players' Games Only (33)
+## In Players' Games Only (34)
 
 Performance, looks, sound, maps and menus.
 
@@ -170,6 +169,7 @@ Performance, looks, sound, maps and menus.
 | [Sound Physics Remastered](https://modrinth.com/mod/sound-physics-remastered) | neoforge-1.21.1-1.5.5 | 208 KB | GPL-3.0-only | - |
 | [Sounds](https://modrinth.com/mod/sound) | 2.4.22+lts+1.21.1-neoforge | 8.7 MB | All Rights Reserved | [wiki](https://github.com/IMB11-Mods/JavaEditionMods/wiki) |
 | [Subtle Effects](https://modrinth.com/mod/subtle-effects) | 1.15.3 | 3.5 MB | All Rights Reserved | [wiki](https://moddedmc.wiki/en/project/subtle-effects/latest) |
+| [TooManyRecipeViewers](https://modrinth.com/mod/tmrv) | 0.9.0+mc.21.1 | 1.2 MB | OSL-3.0 | - |
 | [TxniLib](https://modrinth.com/mod/txnilib) | 2.1.0+1.21.1-neoforge | 719 KB | MIT | - |
 | [Xaero's Minimap](https://modrinth.com/mod/xaeros-minimap) | neoforge-1.21.1-26.6.0 | 2.2 MB | All Rights Reserved | - |
 | [Xaero's World Map](https://modrinth.com/mod/xaeros-world-map) | neoforge-1.21.1-1.47.0 | 1.4 MB | All Rights Reserved | - |
@@ -249,11 +249,13 @@ They come with Iris: the app puts every one in the game's `shaderpacks` folder w
 | [Photon Shaders](https://modrinth.com/shader/photon-shader) | v1.4 | 3.9 MB | Photon Shaders License | - |
 | [Solas Shader](https://modrinth.com/shader/solas-shader) | 3.10 | 1.3 MB | All Rights Reserved | - |
 
-## Left Out (4)
+## Left Out (6)
 
 Tried or considered, and kept out of the pack:
 
+- **[Just Enough Items (JEI)](https://modrinth.com/mod/jei)**: Left out on 2026-12-25: EMI is the recipe viewer. JEI read every recipe on the game's main thread at each join, which froze the game for 10 seconds and more with this pack's 70,000 recipes; turning off its tooltip search saved about two seconds of that. Its last version in the pack was 19.64.0.455 (from 19.71 on it drops The Undergarden's infuser recipes).
 - **[LambDynamicLights - Dynamic Lights](https://modrinth.com/mod/lambdynamiclights)**: Its NeoForge build needs Forgified Fabric API, and it declares Sodium Dynamic Lights incompatible. The pack has Sodium Dynamic Lights 2.0, a port of it that needs neither.
+- **[MezzConfig](https://modrinth.com/mod/mezzconfig)**: Left out on 2026-12-25 with JEI, the only mod that needed it.
 - **[Mindful Darkness](https://modrinth.com/mod/mindful-darkness)**: Left out on 2026-12-24: the CosmioCraft mod draws the pack's own dark look (0.2.12), which also reaches the windows and buttons that stayed light with this mod. With this mod in the game, the pack's look stays off.
 - **[Noisium](https://modrinth.com/mod/noisium)**: Left out on 2026-12-23. Nobody maintains it (unlisted on Modrinth, its repository archived), and in a chunk generation series of that day the pack was as fast without it: 27.8 chunks a second either way, with Lithium and Structure Layout Optimizer in place. Fast Noise, its maintained successor, gained 1.8%, too little for another mod in world generation.
 - **[Reese's Sodium Options](https://modrinth.com/mod/reeses-sodium-options)**: Declares itself incompatible with Sodium Options API, which Sodium Dynamic Lights needs; the game refused to start with both (Modrinth's metadata doesn't show the conflict). Sodium Extra covers the extra video settings.

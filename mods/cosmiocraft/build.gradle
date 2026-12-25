@@ -11,5 +11,5 @@ dependencies {
     compileOnly("dev.architectury:architectury-neoforge:${architectury_version}") { transitive = false }
     compileOnly("de.maxhenkel.voicechat:voicechat-api:${voicechat_api_version}") { transitive = false }
     compileOnly("maven.modrinth:iris:${iris_version}") { transitive = false }
-    compileOnly("maven.modrinth:jei:${jei_version}") { transitive = false }
+    compileOnly("maven.modrinth:emi:${emi_version}") { transitive = false }
 }

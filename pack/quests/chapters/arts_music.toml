@@ -49,7 +49,7 @@ give = ["minecraft:paper*8", "minecraft:black_dye*4"]
 key = "print"
 title = "A Moment in Time"
 needs = "photo"
-text = "The film is developed (JEI shows how), then a lightroom prints the photograph."
+text = "The film is developed (EMI shows how), then a lightroom prints the photograph."
 advancement = "exposure:adventure/moment_in_time"
 xp = 100
 
