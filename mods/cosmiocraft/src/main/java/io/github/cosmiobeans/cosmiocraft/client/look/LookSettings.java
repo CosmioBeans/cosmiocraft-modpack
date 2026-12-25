@@ -74,6 +74,8 @@ public record LookSettings(boolean dark, List<String> pictures, List<String> own
             "jei:textures/gui/sprites/*",
             "curios:textures/gui/*",
             "polymorph:textures/gui/sprites/*",
+            // Amendments draws a villager's trades as rows in the tan of an enchanting table's.
+            "amendments:textures/gui/sprites/widget/*",
             "aether:textures/gui/menu/*",
             "aether:textures/gui/inventory/*",
             "aether:textures/gui/perks/skins/*",

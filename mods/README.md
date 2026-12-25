@@ -274,9 +274,10 @@ alone, so the frame is the same from end to end, the dark see-through inside tak
 marks a slot takes the stars' light; `!`, they stay. The hotbar, the slot of the other hand and the frame around the
 slot in use are bars: read as a window, the grays of the hotbar's frame count partly as a drawing and come out in
 pieces. The list starts with `?textures/gui/*`, so a mod's windows in the usual folder are found without being named, and
-then names what that search can't find (the parts of recipe viewers, Create's windows in their own colors, Sophisticated's sheets of
-controls) and what stays: the game's display over the world except the hotbar, titles, books' pages, and the mods that
-draw a dark look themselves (FTB's, Xaero's maps, Timeless and Classics Zero).
+then names what that search can't find (the parts of recipe viewers, Create's windows in their own colors,
+Sophisticated's sheets of controls, the rows Amendments draws a villager's trades with) and what stays: the game's
+display over the world except the hotbar, titles, books' pages, and the mods that draw a dark look themselves (FTB's,
+Xaero's maps, Timeless and Classics Zero).
 
 The same class names the screens whose text keeps its colors (signs, books, the Aether's Book of Lore, the chat, the
 pack's two menus), each by the key of its title or by the name of its class or of one it extends.

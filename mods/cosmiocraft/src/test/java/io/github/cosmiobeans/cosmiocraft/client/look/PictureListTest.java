@@ -77,6 +77,8 @@ class PictureListTest {
     void namedModsAreTakenWholeOrLeftWhole() {
         assertEquals(Answer.YES, pack("create:textures/gui/widgets.png"));
         assertEquals(Answer.YES, pack("jei:textures/gui/sprites/icons/arrow_next_v2.png"));
+        assertEquals(Answer.YES, pack("amendments:textures/gui/sprites/widget/button.png"));
+        assertEquals(Answer.YES, pack("amendments:textures/gui/sprites/widget/button_highlighted.png"));
         assertEquals(Answer.YES, pack("aether:textures/gui/menu/altar.png"));
         assertEquals(Answer.NO, pack("aether:textures/gui/menu/lore_book.png"));
         assertEquals(Answer.NO, pack("ftbquests:textures/gui/container/anything.png"));

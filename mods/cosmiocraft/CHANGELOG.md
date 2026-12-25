@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.16
+
+- A villager's trades are dark rows in the dark look. Amendments draws them with a tan picture of its own, which
+  the look's list did not name, so they stayed tan in a dark window, and pink under the mouse.
+- The pause menu's playing time in Spanish reads "Tiempo de juego: 12 min". It was written with "vos" ("Llevás 12
+  min jugando"), and the mod's Spanish is one impersonal text for every Spanish locale.
+
 ## 0.2.15
 
 - The pack's music. With the mod CosmioCraft Music in the game (a file of sounds without code, made by the pack's
