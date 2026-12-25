@@ -15,7 +15,7 @@ import java.util.Map;
  * reads the log, so it covers the same two months of history; it is kept in memory only, within fixed limits.
  *
  * <p>An attempt is flagged (newAddress) when its name had joined before, but never from its address: the address
- * view marks it, and "Needs attention" lists it. The flag is decided when the attempt happens, so the first join from
+ * view marks it, and "Needs Attention" lists it. The flag is decided when the attempt happens, so the first join from
  * a new address is flagged and the joins after it are not.
  *
  * <p>As JSON (GET /api/attempts, see {@link #toJson}):

@@ -404,7 +404,7 @@ function Existing({
   );
 }
 
-/** Folders the pack was played in, without the pack's record: installing into one keeps what it holds. */
+/** Folders the Pack Was Played In, without the pack's record: installing into one keeps what it holds. */
 function Played({
   folders,
   onPick,

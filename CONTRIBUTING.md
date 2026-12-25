@@ -66,7 +66,7 @@ What has gone wrong, and what catches it now:
 | A key that a mod adds or moves in an update, and two actions on one key | `tools/check-keys.py`, with the log of a test game |
 | A mod whose author has given it up | `tools/check-upkeep.py`, before a release |
 | A guide that names a file, a heading, a command or an option that is gone | `tools/check-docs.py` |
-| A name or a heading that is not in Title Case | `tools/build-quests.py --check` (the quest book), `tools/check-docs.py` (the guides); [`tools/titles.py`](tools/titles.py) has the rule |
+| A name or a heading that is not in Title Case | `tools/build-quests.py --check` (the quest book), `tools/check-docs.py` (the guides), `tools/test-tools.py` (the app's and the dashboard's pages, views, headings and columns); [`tools/titles.py`](tools/titles.py) has the rule |
 | A generated file edited by hand or left behind | `tools/make-docs.py --check` |
 | A release file that the app, the updater and the tools read differently | the samples in `tools/release-samples/`, read by all three |
 | Something an install leaves on a Linux machine after its uninstall | `tools/test-server-install.py`, run on GitHub by hand ([Server Scripts](#server-scripts)) |
@@ -96,15 +96,15 @@ Every mod, shader pack and gun pack is an entry in [`pack/mods.json`](pack/mods.
 | Field | Meaning |
 |---|---|
 | `name`, `slug`, `page` | Name, Modrinth slug (or another unique id) and page |
-| `wiki` | The mod's own wiki or documentation, as its page or repository names it; left out when it has none. A plain https address on any site, linked beside the page in the app's Pack guide and in `docs/mods.md` |
+| `wiki` | The mod's own wiki or documentation, as its page or repository names it; left out when it has none. A plain https address on any site, linked beside the page in the app's Pack Guide and in `docs/mods.md` |
 | `type` | `mod` (the default), `shaderpack` (an Iris zip) or `gunpack` (a Timeless and Classics Zero zip, for the server and every game). Other types need CosmioCraft app 0.5.0 or later |
 | `source`, `project_id`, `version_id`, `version`, `version_type` | The source (`modrinth`, `ftb-maven`, `tf-maven`, or `github` for the pack's own mods), its ids there and the version |
 | `filename`, `url`, `sha512`, `size` | The exact file; a download whose SHA-512 doesn't match is refused |
 | `side` | `both` (the server and every player's game), `client` (players' games) or `server` |
-| `status` | `included`, `optional` (chosen by players on the app's Extras & graphics page), `proposed` (undecided) or `rejected` (reason in `notes`) |
+| `status` | `included`, `optional` (chosen by players on the app's Extras & Graphics page), `proposed` (undecided) or `rejected` (reason in `notes`) |
 | `requires` | Slugs it needs. An `included` entry that requires an `optional` one is installed and removed with that extra, and is not an extra itself |
 | `license`, `notes` | The license, and notes for the maintainers (not shown in the app) |
-| `about`, `about_es` | One line on what the mod adds for players, for the app's Pack guide and list of optional mods |
+| `about`, `about_es` | One line on what the mod adds for players, for the app's Pack Guide and list of optional mods |
 | `library` | `true` for a mod other mods need that adds nothing of its own; a library has no `about` |
 
 Rules:

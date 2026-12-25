@@ -1,4 +1,4 @@
-// The requests of Help, Extras & graphics and Settings: the last game, the problem report, the game's memory, the
+// The requests of Help, Extras & Graphics and Settings: the last game, the problem report, the game's memory, the
 // graphics level, the game folder, cleaning up and uninstalling.
 import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';

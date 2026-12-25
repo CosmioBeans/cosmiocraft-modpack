@@ -12,7 +12,7 @@ import java.util.Set;
 import java.util.function.BooleanSupplier;
 
 /**
- * What needs looking at, for the logbook's "Needs attention" panel and the count beside the page list. Each item is a
+ * What needs looking at, for the logbook's "Needs Attention" panel and the count beside the page list. Each item is a
  * map with "kind" (rcon, down, held, new-address, refused, crash, lag, disk, backup-failed, backup-old, update,
  * update-ready, maintenance) and what the page words it by.
  *

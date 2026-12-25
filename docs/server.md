@@ -121,7 +121,7 @@ after logout. Both scripts first put in a waiting update (see [Updating](#updati
 ## The Dashboard
 
 The dashboard is a web page for running the server from any computer or phone on the local network, in the CosmioCraft
-app's 12 languages. The **Logbook**, its home page, shows the server's state, who is online, Needs attention, and the
+app's 12 languages. The **Logbook**, its home page, shows the server's state, who is online, Needs Attention, and the
 events from two months of the game's logs. **Console** shows the live log, with a prompt for console commands (over
 RCON). **Health** shows performance by dimension, the joins of the last 24 hours with the longest tick around each,
 crash reports with the mods they name, the log's warnings and errors by source, and a 10-second tracking run
@@ -129,7 +129,7 @@ crash reports with the mods they name, the log's warnings and errors by source, 
 operators see its messages while the game's `broadcast-rcon-to-ops` is on (the default).
 [Players](#players-and-addresses), [World](#the-world-page) and [Server](#the-server-page) are described below.
 
-Needs attention lists what calls for an operator, such as refused joins, a known name from a new address, unexpected
+Needs Attention lists what calls for an operator, such as refused joins, a known name from a new address, unexpected
 stops, crashes, lag, low disk space, backup problems, a new pack version or RCON turned off, with a button where one
 helps (**Add to whitelist**, **Unban**, **Back up now**). **Dismiss** takes a connection attempt or a crash off the
 list until something newer happens.
@@ -264,7 +264,7 @@ it is refused, whatever the name, and players connected from it are disconnected
 Bans change only while the server runs and no update is in progress. A kicked player sees the reason given, and the
 Logbook keeps the reason of each kick and ban.
 
-An attempt under a name that has joined before, but never from that address, is marked, and Needs attention shows it
+An attempt under a name that has joined before, but never from that address, is marked, and Needs Attention shows it
 for three days. After a join, the address counts as known for that name. The limits:
 
 - The log gives the name a client used, not who it was; the account type is the name's on the server.
@@ -291,11 +291,11 @@ nothing), puts its world in place, and starts the server again if it was running
 `server.properties`, the whitelist, operators, bans and EasyAuth accounts. For a backup of another world, the form says
 so first.
 
-**Game rules** lists every rule, those of mods included, with its value and its default, and changes them while the
+**Game Rules** lists every rule, those of mods included, with its value and its default, and changes them while the
 server runs. With CosmioCraft server tools the values come from its `rules.json`; without it, from the world's
 `level.dat`, which the game writes when it saves.
 
-**New world** works while no one is online. The server stops and the current world is backed up (marked to keep). With
+**New World** works while no one is online. The server stops and the current world is backed up (marked to keep). With
 the same level name, its folder is set aside as `<level name>-before-<date>`; with another one, it stays. The seed
 (random when empty) and level name go into `server.properties`, and the server starts on the new world. The dashboard
 then sets the chosen game rules and, when asked to, the current world's spawn point. The new world can be kept, or
@@ -306,7 +306,7 @@ square of the chosen radius (16 to 100,000 blocks) around the spawn in the Overw
 
 ### The Server Page
 
-The **Game server** view has:
+The **Game Server** view has:
 
 - **Pack:** the installed and newest versions, and the newest release's notes. With a newer release, **Show changes**
   compares it with the server and lists what an update would add, replace, remove and set, and changes nothing.
@@ -316,10 +316,10 @@ The **Game server** view has:
   records the result. Nothing else starts, stops or backs up the server meanwhile. Where the dashboard can't run the
   updater, the panel names the terminal's command instead: on a system service without the updater's start step (set
   up by 1.2.1 or earlier).
-- **Server list:** the message under the server's name (`motd`, two lines at most) and the icon (`server-icon.png`, a
+- **Server List:** the message under the server's name (`motd`, two lines at most) and the icon (`server-icon.png`, a
   64 by 64 PNG of at most 256 KB). The file replaced is copied to the updater's backup folder first. Both show from
   the server's next start.
-- **Planned restart:** one minute to seven days ahead, with the usual warning, kept in
+- **Planned Restart:** one minute to seven days ahead, with the usual warning, kept in
   `cosmiocraft/server-mod/control.json` so that it outlasts a dashboard restart. It is dropped when the restart fails,
   when the server is not running at that time, and when the time passed more than five minutes earlier (the
   dashboard was not running).
@@ -342,14 +342,14 @@ it.
 
 The **Dashboard** view has:
 
-- **Dashboard certificate:** see [The Certificate](#the-certificate).
-- **History start:** the logbook and Health leave out what comes before it (Players keeps every connection attempt).
+- **Dashboard Certificate:** see [The Certificate](#the-certificate).
+- **History Start:** the logbook and Health leave out what comes before it (Players keeps every connection attempt).
   Nothing is deleted, so an earlier start or **Show all** brings the history back.
-- **Dashboard password:** when it was last changed, and **Change**, which asks for the current password and the new
+- **Dashboard Password:** when it was last changed, and **Change**, which asks for the current password and the new
   one twice (at least 10 characters). The change ends every other signed-in session and is written to the logbook.
   The current password is checked as a sign-in is: a wrong one is in the logbook, and after five from one address
   that address waits before its next try. A password that is lost is set again with the `password` command.
-- **Signed-in sessions**, each of which can be ended.
+- **Signed-In Sessions**, each of which can be ended.
 
 ### With CosmioCraft Server Tools
 
@@ -453,7 +453,7 @@ With a system service, the start step is a drop-in the installer makes,
 
 The same drop-in sets a start limit. The service restarts a server 20 seconds after it fails, and a server that fails
 at every start (a mod that doesn't load, a damaged world) would be restarted without end, with a crash report and a log
-each time. After five starts in half an hour the service stays stopped, and the dashboard's **Needs attention** says
+each time. After five starts in half an hour the service stays stopped, and the dashboard's **Needs Attention** says
 that the server stopped after repeated failed starts. Starts by hand count too: `<service>-update` and the
 dashboard's **Start** and **Restart** clear the count first, and `systemctl reset-failed <service>` clears it after
 several `systemctl restart` in a row. A service from a release without the limit gets it when

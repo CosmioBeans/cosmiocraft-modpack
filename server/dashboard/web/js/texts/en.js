@@ -13,7 +13,7 @@ export default {
   locale: 'en',
 
   app: {
-    title: 'Server dashboard',
+    title: 'Server Dashboard',
     loading: 'Loading…',
     unreachable: 'The dashboard is not responding. It may be restarting.',
     httpError: (status) => `The dashboard returned HTTP ${status}.`,
@@ -82,14 +82,14 @@ export default {
     'deeperdarker:otherside': 'Otherside',
     'undergarden:undergarden': 'Undergarden',
     'the_bumblezone:the_bumblezone': 'Bumblezone',
-    'northstar:earth_orbit': 'Earth orbit',
+    'northstar:earth_orbit': 'Earth Orbit',
     'northstar:moon': 'Moon',
     'northstar:mars': 'Mars',
-    'northstar:mars_orbit': 'Mars orbit',
+    'northstar:mars_orbit': 'Mars Orbit',
     'northstar:mercury': 'Mercury',
-    'northstar:mercury_orbit': 'Mercury orbit',
+    'northstar:mercury_orbit': 'Mercury Orbit',
     'northstar:venus': 'Venus',
-    'northstar:venus_orbit': 'Venus orbit',
+    'northstar:venus_orbit': 'Venus Orbit',
   },
 
   control: {
@@ -122,7 +122,7 @@ export default {
     backingUp: 'Backup in progress',
     restartBegun: 'In progress',
 
-    needs: 'Needs attention',
+    needs: 'Needs Attention',
     needsNone: 'Nothing needs attention.',
     online: 'Online',
     onlineNone: 'No players online.',
@@ -385,7 +385,7 @@ export default {
     turnOn: 'Turn on',
     turnOff: 'Turn off',
     confirmOff: 'Turn the whitelist off? Any player with the address can join.',
-    columns: { name: 'Name', status: 'Status', played: 'Play time', account: 'Account', party: 'Party', lastSeen: 'Last seen', actions: 'Actions', record: 'Record', firstBy: 'First by', date: 'Date' },
+    columns: { name: 'Name', status: 'Status', played: 'Play Time', account: 'Account', party: 'Party', lastSeen: 'Last Seen', actions: 'Actions', record: 'Record', firstBy: 'First By', date: 'Date' },
     operator: 'operator',
     banned: 'banned',
     onlineIn: (place) => `Online, ${place}`,
@@ -488,7 +488,7 @@ export default {
         reasons: 'Refused for',
         ended: 'Ended during login',
         scans: 'Non-Minecraft',
-        names: 'Names used',
+        names: 'Names Used',
         first: 'First seen',
         last: 'Last seen',
         joinedFrom: 'Joined from',
@@ -507,11 +507,11 @@ export default {
       banFacts: { created: 'Banned', by: 'Banned by', until: 'Until' },
     },
 
-    former: 'Former players',
+    former: 'Former Players',
     formerHint: 'Played on this server, no longer on the whitelist.',
     addAgain: 'Add again',
 
-    quests: 'Quest progress',
+    quests: 'Quest Progress',
     questsShared: 'Parties share their progress.',
     noQuestBook: 'This server has no quest book.',
     noQuests: 'No quests completed yet.',
@@ -521,7 +521,7 @@ export default {
     byChapter: 'By chapter',
 
     // From the server mod's records.json and works.json.
-    records: 'Server records',
+    records: 'Server Records',
     recordsEmpty: 'No records yet.',
     works: 'Common Works',
     worksNote: 'Goals every player adds to; passing a threshold is announced on the server.',
@@ -531,7 +531,7 @@ export default {
     worksAt: (threshold, when) => `${num(threshold)} (${when})`,
     worksNone: 'No threshold passed yet',
     questFacts: { quests: 'Quests', chapters: 'Chapters' },
-    recordTypes: { dimensions: 'Dimensions', advancements: 'Advancements', chapters: 'Quest chapters' },
+    recordTypes: { dimensions: 'Dimensions', advancements: 'Advancements', chapters: 'Quest Chapters' },
   },
 
   console: {
@@ -542,7 +542,7 @@ export default {
     chat: 'Chat',
     find: 'Filter',
     findLabel: 'Filter the log',
-    log: 'Server log',
+    log: 'Server Log',
     lines: (n) => `${num(n)} ${plural(n, 'line', 'lines')}`,
     empty: 'The log is empty. It fills when the server starts.',
     noMatch: (count, query) => `None of the last ${num(count)} lines contains “${query}”.`,
@@ -562,10 +562,10 @@ export default {
 
   world: {
     title: 'World',
-    views: { label: 'View', backups: 'Backups', rules: 'Game rules', pregeneration: 'Pregeneration', new: 'New world' },
+    views: { label: 'View', backups: 'Backups', rules: 'Game Rules', pregeneration: 'Pregeneration', new: 'New World' },
 
     // The world's facts, from its level.dat.
-    groups: { world: 'World', game: 'Game', size: 'Size on disk' },
+    groups: { world: 'World', game: 'Game', size: 'Size on Disk' },
     fields: {
       name: 'Name',
       version: 'Version',
@@ -596,7 +596,7 @@ export default {
     columns: {
       made: 'Created',
       world: 'World',
-      by: 'Created by',
+      by: 'Created By',
       size: 'Size',
       kept: 'Kept',
       actions: 'Actions',
@@ -604,8 +604,8 @@ export default {
       progress: 'Progress',
       chunks: 'Chunks',
       rate: 'Chunks/s',
-      left: 'Time left',
-      took: 'Time taken',
+      left: 'Time Left',
+      took: 'Time Taken',
       rule: 'Rule',
       value: 'Value',
       default: 'Default',
@@ -730,7 +730,7 @@ export default {
     ofTotal: (free, total) => `${free} free of ${total}`,
     noTicks: 'No tick data: the dashboard reads it with neoforge tps, which needs RCON.',
 
-    dimensions: 'Tick time by dimension',
+    dimensions: 'Tick Time by Dimension',
     dimensionsEmpty: 'No tick data yet. The dashboard reads it once a minute while the server runs.',
     // Where the tick times come from, and how the server mod's files stand.
     fromMod: (ago) => `From CosmioCraft server tools (state.json, ${ago}).`,
@@ -747,11 +747,11 @@ export default {
     columns: {
       dimension: 'Dimension',
       now: 'Now',
-      worst: 'Worst, last hour',
-      worstSince: (time) => `Worst since ${time}`,
+      worst: 'Worst, Last Hour',
+      worstSince: (time) => `Worst Since ${time}`,
       type: 'Type',
       where: 'Where',
-      time: 'Per tick',
+      time: 'Per Tick',
       source: 'Source',
       warnings: 'Warnings',
       errors: 'Errors',
@@ -759,16 +759,16 @@ export default {
       entities: 'Entities',
       players: 'Players',
     },
-    lagging: 'Lag by dimension',
+    lagging: 'Lag by Dimension',
     laggingMark: 'Falling behind now',
     laggingRow: (length, worst) => `for ${length}; worst tick ${worst}`,
     laggingNow: (worst) => `still behind; worst tick ${worst}`,
     laggingMore: (n) => `${num(n)} more in the last 24 hours`,
     joins: 'Joins',
     joinsNone: 'No timed joins in the last 24 hours. CosmioCraft server tools 0.3.4 or later times each join.',
-    joinColumns: { time: 'Time', player: 'Player', worst: 'Worst tick', login: 'Login' },
+    joinColumns: { time: 'Time', player: 'Player', worst: 'Worst Tick', login: 'Login' },
 
-    day: 'Last 24 hours',
+    day: 'Last 24 Hours',
     fellBehind: 'Fell behind',
     longest: 'Longest',
     worstTick: 'Worst tick',
@@ -781,7 +781,7 @@ export default {
     chartKeys: 'Arrow keys move through the readings.',
     perTick: (ms) => `${ms} per tick`,
 
-    tracking: 'Costliest entities and block entities',
+    tracking: 'Costliest Entities and Block Entities',
     track: (seconds) => `Track for ${num(seconds)} s`,
     trackingAbout: (seconds) =>
       `A tracking run measures for ${num(seconds)} s which entities and block entities take the most tick time, and where they are.`,
@@ -794,21 +794,21 @@ export default {
     entities: 'Entities',
     blockEntities: 'Block entities',
 
-    crashes: 'Crash reports',
+    crashes: 'Crash Reports',
     crashesNone: 'No crash reports.',
     crashMods: (mods) => `Mods named: ${list(mods)}`,
 
-    problems: 'Warnings and errors by source',
+    problems: 'Warnings and Errors by Source',
     problemsSince: 'Since the last start',
     problemsNone: 'None since the server started.',
   },
 
   server: {
     title: 'Server',
-    views: { label: 'View', server: 'Game server', settings: 'Settings', dashboard: 'Dashboard' },
+    views: { label: 'View', server: 'Game Server', settings: 'Settings', dashboard: 'Dashboard' },
 
     settings: {
-      title: 'Game settings',
+      title: 'Game Settings',
       columns: { setting: 'Setting' },
       groups: { players: 'Players', world: 'World', distances: 'Distances' },
       labels: {
@@ -901,7 +901,7 @@ export default {
       own: 'Kept',
     },
 
-    listing: 'Server list',
+    listing: 'Server List',
     line: (n) => `Line ${num(n)}`,
     codes: 'Formatting codes',
     colours: {
@@ -937,7 +937,7 @@ export default {
     iconSaved: 'Saved as server-icon.png.',
     nextStart: 'The server reads the message and the icon when it starts: changes show from the next start.',
 
-    certificate: 'Dashboard certificate',
+    certificate: 'Dashboard Certificate',
     plainHttp: 'The dashboard serves plain HTTP (--http): no certificate is in use.',
     facts: {
       names: 'Addresses of this server',
@@ -955,7 +955,7 @@ export default {
     device:
       'Installed on a device as a trusted root certificate, the downloaded file makes its browsers trust the dashboard.',
 
-    history: 'History start',
+    history: 'History Start',
     historyShown: 'History shown',
     historyAll: 'All recorded',
     historyFrom: (when) => `From ${when}`,
@@ -967,7 +967,7 @@ export default {
     historyScope:
       'Applies to everything the pages read from the logs and measurements, except the connection attempts on Players. No file is deleted: an earlier start shows the older history again.',
 
-    plan: 'Planned restart',
+    plan: 'Planned Restart',
     planAt: 'Restart at',
     planLeft: 'Time left',
     planButton: 'Plan',
@@ -983,16 +983,16 @@ export default {
     maintenance: 'Maintenance flag',
     maintenanceHint: "Sent in the server's status ping: the CosmioCraft app shows the server as in maintenance.",
 
-    sessions: 'Signed-in sessions',
+    sessions: 'Signed-In Sessions',
     sessionsNone: 'No sessions.',
-    columns: { started: 'Signed in', used: 'Last used', address: 'Address' },
+    columns: { started: 'Signed In', used: 'Last Used', address: 'Address' },
     current: 'This session',
     notRecorded: 'not recorded',
     end: 'End',
     endOthers: 'End all others',
     confirmEndOthers: (n) => `End ${num(n)} other ${plural(n, 'session', 'sessions')}?`,
 
-    password: 'Dashboard password',
+    password: 'Dashboard Password',
     passwordSet: 'Last changed',
     passwordFields: { current: 'Current password', next: 'New password', again: 'Confirm new password' },
     passwordOpen: 'Change',

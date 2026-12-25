@@ -850,7 +850,7 @@ public final class Tests {
         same(null, attempts.address("203.0.113.99"));
         Json.write(attempts.toJson(10));
 
-        // Needs attention: one item per name and reason, with every address.
+        // Needs Attention: one item per name and reason, with every address.
         List<Map<String, Object>> needs = Attention.refusals(log.eventsSince(0), java.util.Set.of(), attempts);
         same(2, needs.size());
         Map<String, Object> neo = needs.get(0);
@@ -867,7 +867,7 @@ public final class Tests {
     /**
      * A name that has joined before is flagged when it comes from an address it never joined from: its refusals,
      * its first join from there (not the joins after it), and a refusal whose address a later line gives. A name that
-     * never joined is never flagged. "Needs attention" lists the flagged attempts by name, without addresses banned
+     * never joined is never flagged. "Needs Attention" lists the flagged attempts by name, without addresses banned
      * now, and the refusal items leave them out.
      */
     private static void newAddresses(Path server) throws IOException {
@@ -916,7 +916,7 @@ public final class Tests {
         same(0, attempts.name("Tomasz_W").get("flagged"));
         same(7, Json.array(attempts.toJson(100).get("attempts")).size());
 
-        // Needs attention: one item for the name, newest address first, with what became of the attempts.
+        // Needs Attention: one item for the name, newest address first, with what became of the attempts.
         List<Map<String, Object>> items = Attention.newAddresses(attempts.flaggedSince(0), java.util.Set.of(),
             Map.of("kim_lee", "none"));
         same(1, items.size());
@@ -1209,7 +1209,7 @@ public final class Tests {
             Players.banEnd("2026-12-31 18:00:00 +0000"));
         same(null, Players.banEnd("forever"));
         same(null, Players.banEnd("soon"));
-        same("Mars orbit", Players.placeName("northstar:mars_orbit"));
+        same("Mars Orbit", Players.placeName("northstar:mars_orbit"));
     }
 
     /** The updater's lock: nothing starts, stops or backs up while it holds it, and a stale one doesn't count. */

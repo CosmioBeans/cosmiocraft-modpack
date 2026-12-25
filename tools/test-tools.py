@@ -1557,7 +1557,7 @@ class Titles(unittest.TestCase):
                             ("A friend in", "A Friend In"), ("Wanted: illagers", "Wanted: Illagers"),
                             ("Artifacts: on the move", "Artifacts: On the Move"),
                             ("Just a 'fetch' quest", "Just a 'Fetch' Quest"), ("Deep-sea treasure", "Deep-Sea Treasure"),
-                            ("Fee-fi-fo-fum", "Fee-Fi-Fo-Fum"), ("Show/hide minimap", "Show/Hide Minimap"),
+                            ("Fee-fi-fo-fum", "Fee-Fi-Fo-Fum"), ("Show/hide minimap", "Show/Hide Minimap"), ("chunks/s", "Chunks/s"), ("Rate (chunks/s)", "Rate (Chunks/s)"),
                             ("2x2 grid of JEI", "2x2 Grid of JEI"), ("Extras & graphics", "Extras & Graphics"),
                             ("What's for dinner?", "What's for Dinner?"), ("Why so salty?", "Why So Salty?"),
                             ("records.json, works.json and players.json", "records.json, works.json and players.json"),
@@ -1590,6 +1590,44 @@ class Titles(unittest.TestCase):
         # The key layout's groups are headings of docs/keys.md and of the app's Controls page.
         for group in sorted({key["group"] for key in read_json("pack", "keybinds.json")["keys"]}):
             self.assertEqual(titles.problems(group), [], group)
+
+    # The texts of the app and of the dashboard that are names: a page's name and title, a heading, a view and a
+    # table's column. Every other text there is a sentence or the label of one thing, and stays as written.
+    SCREEN_NAME = re.compile(r"(^|\.)(nav\.(?!label$|attention$|language$|signOut$)[\w-]+|title(\.[\w-]+)?|heading|\w+Title"
+                             r"|(views|columns|joinColumns|changeColumns)\.(?!label$)[\w-]+)$")
+    SCREEN_KEY = r"""["']?([\w.-]+)["']?:\s*"""
+    SCREEN_TEXT = r"""(["'])((?:(?!\2)[^\\]|\\.)*)\2"""
+
+    def screen_texts(self, *path):
+        """{dotted key: text} of an English text file of the app or the dashboard, for its plain one-line texts."""
+        found, stack = {}, []
+        with open(os.path.join(ROOT, *path), encoding="utf-8") as f:
+            lines = f.read().split("\n")
+        for line in lines:
+            indent = len(line) - len(line.lstrip())
+            if line.strip():
+                while stack and stack[-1][0] >= indent:
+                    stack.pop()
+            where = ".".join(name for _, name in stack)
+            opened = re.match(r"^\s*" + self.SCREEN_KEY + r"\{\s*$", line)
+            group = re.match(r"^\s*" + self.SCREEN_KEY + r"\{(.*)\},?\s*$", line)
+            single = re.match(r"^\s*" + self.SCREEN_KEY + self.SCREEN_TEXT + r",?\s*$", line)
+            if opened:
+                stack.append((indent, opened.group(1)))
+            elif group:
+                for key, _, text in re.findall(self.SCREEN_KEY + self.SCREEN_TEXT, group.group(2)):
+                    found[f"{where}.{group.group(1)}.{key}"] = text
+            elif single:
+                found[f"{where}.{single.group(1)}"] = single.group(3)
+        return found
+
+    def test_page_names_and_headings_of_the_app_and_the_dashboard(self):
+        for path, least in ((("app", "src", "renderer", "texts", "en.ts"), 40),
+                            (("server", "dashboard", "web", "js", "texts", "en.js"), 60)):
+            names = {key: text for key, text in self.screen_texts(*path).items() if self.SCREEN_NAME.search(key)}
+            self.assertGreater(len(names), least, path)       # the reader still finds them
+            wrong = {key: titles.title_case(text) for key, text in names.items() if titles.problems(text)}
+            self.assertEqual(wrong, {}, f"{'/'.join(path)}: names not in Title Case (tools/titles.py)")
 
     def test_headings_and_table_headers_of_a_guide(self):
         text = ("# Server guide\n\n## Setting It Up\n\n| Setting | What it does |\n|---|---|\n| `a` | what it does |\n\n"

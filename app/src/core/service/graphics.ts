@@ -1,4 +1,4 @@
-// The graphics level on Extras & graphics: Low, Medium or High, written to the game's options.txt, and the mod settings
+// The graphics level on Extras & Graphics: Low, Medium or High, written to the game's options.txt, and the mod settings
 // that go with Low.
 import { ownData, type GameAccess } from './game.ts';
 import { ActionError, attempt } from './problems.ts';

@@ -159,7 +159,7 @@ export interface PackChanges {
   added: string[];
   removed: string[];
   updated: { name: string; from: string; to: string }[];
-  /** Quest chapters by title; empty when either version's chapters aren't known. */
+  /** Quest Chapters by title; empty when either version's chapters aren't known. */
   chaptersAdded: string[];
   chaptersRemoved: string[];
   /**
@@ -445,7 +445,7 @@ export interface VoiceChatView {
   last: 'connected' | 'no-answer' | 'not-tried' | null;
 }
 
-/** The game log, cleaned for upload (Help's "Upload log"). */
+/** The game log, cleaned for upload (Help's "Upload Log"). */
 export interface CleanedLogView {
   /** The file it came from, by name. */
   file: string;
@@ -730,7 +730,7 @@ export interface FileCheckView {
   neoForge: NeoForgeCheck | null;
 }
 
-/** The optional mods on Extras & graphics. */
+/** The optional mods on Extras & Graphics. */
 export type ExtrasState =
   { state: 'not-installed' } | { state: 'no-pack-data' } | { state: 'ready'; extras: ExtraView[] };
 
@@ -976,13 +976,13 @@ export interface PerformanceState {
   finished: string | null;
   /** Why the last check stopped without a result, until the next one starts. */
   problem: CheckProblem | null;
-  /** Earlier checks, newest first. */
+  /** Earlier Checks, newest first. */
   checks: CheckSummary[];
 }
 
 export type CheckStart = { ok: true } | { ok: false; problem: CheckProblem };
 
-// ---------------------------------------------------------------- Pack guide
+// ---------------------------------------------------------------- Pack Guide
 
 /** A mod players have in their game, as the pack guide lists it. */
 export interface GuideMod {
@@ -994,7 +994,7 @@ export interface GuideMod {
   library: boolean;
   /** For a library: the names of the pack's mods that need it. */
   neededBy: string[];
-  /** One of the extras on Extras & graphics. */
+  /** One of the extras on Extras & Graphics. */
   optional: boolean;
   /** What kind of file it is. */
   type: 'mod' | 'shaderpack' | 'gunpack';

@@ -54,10 +54,10 @@ export const en = {
   nav: {
     label: 'Pages',
     home: 'Home',
-    guide: 'Pack guide',
+    guide: 'Pack Guide',
     screenshots: 'Screenshots',
     controls: 'Controls',
-    extras: 'Extras & graphics',
+    extras: 'Extras & Graphics',
     performance: 'Performance',
     settings: 'Settings',
     help: 'Help',
@@ -99,7 +99,7 @@ export const en = {
     neoforge:
       'The NeoForge installer failed. Retry; if it fails again, create a problem report on the Help page.',
     'shared-folder':
-      "The game folder also contains Minecraft's own files and cannot be set aside. Use Check and repair on the Help page instead.",
+      "The game folder also contains Minecraft's own files and cannot be set aside. Use Check and Repair on the Help page instead.",
     'reinstall-stuck':
       'The reinstall failed, and the previous game folder could not be restored. No data is lost: the folder is listed below.',
     'reinstall-copy-back':
@@ -164,7 +164,7 @@ export const en = {
     closing: 'The app closes as soon as this is done.',
   },
   broken: {
-    title: 'This page stopped working',
+    title: 'This Page Stopped Working',
     about: 'An error occurred while showing this page. The rest of the app still works.',
     home: 'Go to Home',
     again: 'Retry',
@@ -284,14 +284,14 @@ export const en = {
   },
 
   home: {
-    checking: 'Checking the pack',
-    failed: 'Pack check failed',
+    checking: 'Checking the Pack',
+    failed: 'Pack Check Failed',
     failedLead: 'The game folder could not be read.',
     tryAgain: 'Retry',
     title: {
-      ready: 'Ready to play',
-      update: 'Update available',
-      'not-installed': 'Not installed',
+      ready: 'Ready to Play',
+      update: 'Update Available',
+      'not-installed': 'Not Installed',
     } satisfies Record<PackState, string>,
     readyLead: (version: string, name: LauncherId | null) =>
       name === 'other'
@@ -330,7 +330,7 @@ export const en = {
     allReleases: 'All releases',
     releasePage: 'Release page',
     noNotes: 'This release has no notes.',
-    serverTitle: 'Server on another version',
+    serverTitle: 'Server on Another Version',
     serverLead: (server: string, installed: string) =>
       `The server runs CosmioCraft ${server}; this computer has ${installed}. The server may refuse a different version.`,
     versions: { installed: 'Installed', newest: 'Newest release', server: 'Server' },
@@ -374,8 +374,8 @@ export const en = {
     resetConfirm: 'Reset keys',
     cancel: 'Cancel',
     resetDone: 'Keys reset to the pack layout. The change takes effect at the next game start.',
-    groups: 'Key groups',
-    allGroups: 'All keys',
+    groups: 'Key Groups',
+    allGroups: 'All Keys',
     find: 'Find a key',
     findHint: 'Name or key, e.g. Alt+Y',
     noMatch: (query: string) => `No key matches "${query}".`,
@@ -438,8 +438,8 @@ export const en = {
         'Move the 1 other mod file in this folder to a backup folder, so the game loads only the pack.',
         `Move the ${n} other mod files in this folder to a backup folder, so the game loads only the pack.`,
       ),
-    newExtras: 'New optional mods',
-    extras: 'Optional mods',
+    newExtras: 'New Optional Mods',
+    extras: 'Optional Mods',
     needs: (names: string[]) => `Requires ${list(names)}.`,
     comesWith: (names: string[]) => `Comes with ${list(names)}.`,
     noLauncherFolder:
@@ -513,7 +513,7 @@ export const en = {
       use: 'Use this installation',
       orAgain:
         'The app then manages it in its current folder. To set it up again, use the steps below.',
-      played: 'Folders the pack was played in',
+      played: 'Folders the Pack Was Played In',
       playedNote: 'Installing into one of them keeps its worlds and settings.',
     },
     instanceLaunchers: {
@@ -538,7 +538,7 @@ export const en = {
     settingsSetAside: (file: string) =>
       `The app's settings file could not be read and was kept as ${file}. The setup starts again.`,
     looking: 'Searching for launchers',
-    launcherTitle: 'Minecraft launcher',
+    launcherTitle: 'Minecraft Launcher',
     launcherLead:
       'CosmioCraft installs the pack into an existing launcher. Signing in and starting the game stay in that launcher.',
     launcherLabel: 'Launcher',
@@ -565,7 +565,7 @@ export const en = {
     pickAnother: 'Select another folder',
     picked: (folder: string) => `Install location: ${folder}`,
     select: 'Select',
-    instances: 'Instances found on this computer',
+    instances: 'Instances Found on This Computer',
     folderProblems: {
       'not-found': 'The folder does not exist.',
       'not-a-folder': 'The path is a file, not a folder.',
@@ -584,13 +584,13 @@ export const en = {
   },
 
   extras: {
-    title: 'Extras & graphics',
+    title: 'Extras & Graphics',
     loading: 'Reading video settings',
     failed: 'Video settings could not be read.',
     tryAgain: 'Retry',
     notInstalled: 'Install the pack from Home first. Graphics levels are set here afterwards.',
     graphics: 'Graphics',
-    level: 'Graphics level',
+    level: 'Graphics Level',
     levels: { low: 'Low', medium: 'Medium', high: 'High' } satisfies Record<GraphicsLevel, string>,
     levelNotes: {
       low: 'For older laptops: short view distance, fast leaves, light effects, no clouds or shadows.',
@@ -605,7 +605,7 @@ export const en = {
     undo: 'Undo',
     saving: 'Saving',
     saved: 'Saved. Takes effect at the next game start.',
-    mods: 'Optional mods',
+    mods: 'Optional Mods',
     modsFailed: 'Optional mods could not be read.',
     modsOffline:
       "The pack's optional mod list could not be downloaded from GitHub. Check the internet connection.",
@@ -653,7 +653,7 @@ export const en = {
     version: 'Version',
     fix: 'Maintenance',
     cleanup: {
-      listTitle: 'Leftovers found',
+      listTitle: 'Leftovers Found',
       name: 'Clean up old files',
       about:
         'Searches for files left by earlier installs: downloaded releases, helper scripts, temporary files, the old PowerShell menu and extra launcher installations.',
@@ -688,10 +688,10 @@ export const en = {
     reinstall: {
       name: 'Clean reinstall',
       about:
-        'For an installation that Check and repair cannot fix. The game folder is set aside, the pack is installed fresh, and worlds, screenshots, settings and keys are restored.',
+        'For an installation that Check and Repair cannot fix. The game folder is set aside, the pack is installed fresh, and worlds, screenshots, settings and keys are restored.',
       notInstalled: 'The pack is not installed.',
       sharedFolder:
-        "The game folder also contains Minecraft's own files and cannot be set aside. Check and repair on the Help page fixes the pack's files.",
+        "The game folder also contains Minecraft's own files and cannot be set aside. Check and Repair on the Help page fixes the pack's files.",
       start: 'Reinstall',
       question:
         'Reinstall CosmioCraft from scratch? All mods are downloaded again, and Java 21 (about 50 MB) if NeoForge needs it, which takes a few minutes. Close Minecraft and the launcher first.',
@@ -850,7 +850,7 @@ export const en = {
     hideDetails: 'Hide game log excerpt',
     from: (file: string) => `From ${file}`,
     tools: 'Tools',
-    repairHint: 'Check and repair below restores any missing or damaged pack file.',
+    repairHint: 'Check and Repair below restores any missing or damaged pack file.',
     /** A crash the pack's crash rules know, and its fix. */
     rule: {
       jars: 'Files',
@@ -870,7 +870,7 @@ export const en = {
     },
     /** Sending the cleaned game log to mclo.gs (pages/help/LogUpload.tsx). */
     upload: {
-      heading: 'Upload log',
+      heading: 'Upload Log',
       about:
         'Cleans the game log and shows it before anything is uploaded. Player names, the user folder, addresses, tokens and session ids are removed.',
       prepare: 'Clean log',
@@ -907,7 +907,7 @@ export const en = {
       none: 'Start time: not in the game logs.',
     },
     repair: {
-      heading: 'Check and repair',
+      heading: 'Check and Repair',
       about:
         'Verifies every pack file and the launcher installation, and restores anything missing or damaged.',
       check: 'Check files',
@@ -919,7 +919,7 @@ export const en = {
         "The launcher's instance settings choose NeoForge: set the version the pack needs there.",
     },
     report: {
-      heading: 'Problem report',
+      heading: 'Problem Report',
       about:
         'A single file with logs, crash reports and pack details, for the server operator. Sign-in tokens, user names and folder names are removed.',
       make: 'Create report',
@@ -931,11 +931,11 @@ export const en = {
       show: 'Show in folder',
     },
     common: {
-      heading: 'Common problems',
+      heading: 'Common Problems',
       wontStart: {
         question: 'Game does not start',
         answer:
-          'A crash during loading is explained on this page as soon as it occurs. Without an explanation, use Check and repair above to restore missing or damaged pack files. If the problem persists, create a problem report and send it to the server operator.',
+          'A crash during loading is explained on this page as soon as it occurs. Without an explanation, use Check and Repair above to restore missing or damaged pack files. If the problem persists, create a problem report and send it to the server operator.',
       },
       cantJoin: {
         question: 'Cannot join the server',
@@ -950,7 +950,7 @@ export const en = {
           'A check on ',
           { page: 'performance', text: 'Performance' },
           ' names the part that limits the frame rate. Select Low or Medium on ',
-          { page: 'extras', text: 'Extras & graphics' },
+          { page: 'extras', text: 'Extras & Graphics' },
           `. If the game has less than ${gb} GB of memory, increase it in `,
           { page: 'settings', text: 'Settings' },
           '.',
@@ -974,7 +974,7 @@ export const en = {
   },
 
   guide: {
-    title: 'Pack guide',
+    title: 'Pack Guide',
     loading: "Reading the pack's data",
     offline:
       "The pack's data could not be downloaded from GitHub. Check the internet connection and retry.",
@@ -984,22 +984,22 @@ export const en = {
       `CosmioCraft ${version}, the newest release. The pack is not installed yet.`,
     cached: (version: string) => `CosmioCraft ${version}, as the app last downloaded it.`,
     view: 'Show',
-    views: { mods: 'Mods', chapters: 'Quest chapters' },
+    views: { mods: 'Mods', chapters: 'Quest Chapters' },
     mods: 'Mods',
     libraries: 'Libraries',
     find: 'Find a mod',
     findHint: 'Name or what it adds, e.g. backpack',
     noMatch: (words: string) => `No mod matches "${words}".`,
     newIn: (version: string) => `New in ${version}`,
-    otherMods: 'Other mods',
-    optional: 'Optional: turned on and off on Extras & graphics.',
+    otherMods: 'Other Mods',
+    optional: 'Optional: turned on and off on Extras & Graphics.',
     library: 'Library: other mods need it; it adds nothing of its own.',
     shaderPack: "Shader pack: chosen in Iris's shader pack menu in the game.",
     gunPack: 'Gun pack for Timeless and Classics Zero, on the server and in every game.',
-    comesWith: (names: string[]) => `Installed with ${list(names)}, from Extras & graphics.`,
+    comesWith: (names: string[]) => `Installed with ${list(names)}, from Extras & Graphics.`,
     page: 'Mod page',
     wiki: 'Wiki',
-    chapters: 'Quest chapters',
+    chapters: 'Quest Chapters',
     chapterCount: (chapters: number, quests: number) =>
       `${plural(chapters, '1 chapter', `${chapters} chapters`)}, ${plural(quests, '1 quest', `${quests} quests`)}`,
     questCount: (n: number) => plural(n, '1 quest', `${n} quests`),
@@ -1218,7 +1218,7 @@ export const en = {
     freezeLength: (seconds: string) => `${seconds} s`,
     /** What else the check noticed, under the result. */
     found: {
-      title: 'Also found',
+      title: 'Also Found',
       freezes: (count: number, total: string, cause: string) =>
         plural(
           count,
@@ -1312,33 +1312,33 @@ export const en = {
     },
     noCap: 'no frame rate limit',
     shadersOn: 'shaders on',
-    earlier: 'Earlier checks',
+    earlier: 'Earlier Checks',
     show: 'Show',
     back: 'Back',
     view: 'Show',
-    views: { sessions: 'Game sessions', check: 'Performance check' },
+    views: { sessions: 'Game Sessions', check: 'Performance Check' },
     /** The sessions the pack's CosmioCraft mod records in the game folder. */
     sessions: {
       failed: 'The game sessions could not be read.',
-      title: 'Recent sessions',
+      title: 'Recent Sessions',
       note: 'Frame figures count only the time in a world with the game window in focus and no menu open. Memory is the Java heap.',
       empty:
         "No game sessions recorded yet. The pack's CosmioCraft mod records each session from game start to exit.",
       columns: {
         session: 'Session',
         fps: 'Average FPS',
-        low: '1% low FPS',
-        slowest: 'Slowest frame',
+        low: '1% Low FPS',
+        slowest: 'Slowest Frame',
         freezes: 'Freezes',
-        memory: 'Memory peak',
-        join: 'Join time',
-        tick: 'Server tick',
+        memory: 'Memory Peak',
+        join: 'Join Time',
+        tick: 'Server Tick',
       },
       /** The kept sessions' start and server-join times by pack version: column heads, and what a median is of. */
       times: {
-        version: 'Pack version',
-        start: 'Game start, median',
-        join: 'Server join, median',
+        version: 'Pack Version',
+        start: 'Game Start, Median',
+        join: 'Server Join, Median',
         starts: (count: number) => plural(count, '1 start', `${count} starts`),
         joins: (count: number) => plural(count, '1 join', `${count} joins`),
       },

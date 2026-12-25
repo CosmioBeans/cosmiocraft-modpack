@@ -109,9 +109,9 @@ pack needs. The instance's memory is set in that launcher.
 
 - **Home** shows the installed, newest and server versions with the next action (set up, update, or **Open the
   launcher**; see [Updating](#updating)), and the server's status (see [On a Server](#on-a-server)).
-- **Pack guide** describes the pack's mods and quests. A mod's row opens its page in the browser, and its own wiki
+- **Pack Guide** describes the pack's mods and quests. A mod's row opens its page in the browser, and its own wiki
   or documentation where the mod has one.
-- **Extras & graphics** sets the graphics level and the optional mods; a shader pack is chosen in the game, in Iris's
+- **Extras & Graphics** sets the graphics level and the optional mods; a shader pack is chosen in the game, in Iris's
   shader pack menu. Low also thins out the weather and turns off haze, fireflies and other particles in the air;
   Medium and High bring them back. At every level the pack has the game load item and block models only when they are
   needed, which saves about 0.5 GB of memory and shortens the start.
@@ -121,18 +121,18 @@ pack needs. The instance's memory is set in that launcher.
 
 Under Maintenance, **Clean up old files** moves what earlier installs left behind (downloaded releases, helper
 scripts, temporary files, the old PowerShell menu, extra launcher installations, other game folders) to the Recycle
-Bin or Trash. **Clean reinstall**, for an install that **Check and repair** can't fix, sets the game folder aside
+Bin or Trash. **Clean reinstall**, for an install that **Check and Repair** can't fix, sets the game folder aside
 (nothing is deleted), installs the pack fresh, and copies back worlds, screenshots, settings and keys.
 
 ### Performance
 
-**Game sessions** lists the last 10 sessions with their frame rate, freezes, memory and server tick; while the game
+**Game Sessions** lists the last 10 sessions with their frame rate, freezes, memory and server tick; while the game
 runs, **Now** shows the last two minutes. Both need the pack's CosmioCraft mod in the game. **Save newest session**
 saves the last session's figures to the Desktop or Downloads. Over the list, a small table gives the median start
 time and the median server-join time of each pack version's sessions, with how many each is of, for the version
 played last and the one before it.
 
-**Performance check** has two kinds:
+**Performance Check** has two kinds:
 
 - **Normal play** records the processor, graphics card, memory and freezes for 2, 5 or 10 minutes of play.
 - **Fixed test** turns the view around the player for one minute without a frame rate limit. Results from the same
@@ -140,7 +140,7 @@ played last and the one before it.
   it.
 
 The result names what limits the frame rate and the change that helps (such as a lower graphics level or more memory),
-which the app can apply. **Also found** lists what else the check noticed: freezes and their likely cause, a game that
+which the app can apply. **Also Found** lists what else the check noticed: freezes and their likely cause, a game that
 runs on the weaker of two graphics cards, a laptop on its battery, a processor slowed by heat. **Save report** saves a
 check to the Desktop or Downloads.
 
@@ -154,12 +154,12 @@ little, since the starts of one version spread as widely as two versions differ.
 
 Its tools:
 
-- **Check and repair:** **Check files** compares every pack file and the launcher installation with the release;
+- **Check and Repair:** **Check files** compares every pack file and the launcher installation with the release;
   **Restore the pack's files** downloads only what's missing or damaged, and moves mods that aren't part of the pack
   to a backup folder in the game folder.
-- **Problem report:** **Create report** saves `cosmiocraft-report-<date>.zip` to the Desktop or Downloads: the game's
+- **Problem Report:** **Create report** saves `cosmiocraft-report-<date>.zip` to the Desktop or Downloads: the game's
   logs and crash reports, the pack's details and the app's log, without sign-in tokens, user names or folder names.
-- **Upload log:** **Clean log** cleans the game's log and shows it; **Upload to mclo.gs** then uploads that text and
+- **Upload Log:** **Clean log** cleans the game's log and shows it; **Upload to mclo.gs** then uploads that text and
   gives a link to share (see [privacy.md](privacy.md#the-log-upload)).
 
 ## Updating
@@ -217,7 +217,7 @@ of grass, like the pack's block. The light gray windows come back with `"dark": 
 - **The server says the mods don't match.** The pack version must match the server's: see [Updating](#updating).
 - **An install, update or repair stops.** Close Minecraft and the launcher, then press the button on Home again. The
   app changes nothing in the game until all the downloads are in and checked.
-- **Low frame rate.** Run a check on **Performance**, choose Low or Medium on **Extras & graphics**, turn shaders off
+- **Low frame rate.** Run a check on **Performance**, choose Low or Medium on **Extras & Graphics**, turn shaders off
   with K, and give the game the memory **Settings** suggests.
 
 ### Reporting a Problem

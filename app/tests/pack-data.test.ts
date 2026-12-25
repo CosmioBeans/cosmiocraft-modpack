@@ -255,7 +255,7 @@ describe('the pack data', () => {
     expect(readMods(mod({})).mods[0]?.fileName).toBe('plain.jar');
   });
 
-  it("reads each mod's line for the Pack guide, and whether it is a library", () => {
+  it("reads each mod's line for the Pack Guide, and whether it is a library", () => {
     const plain = readMods(
       mod({ about: ' Machines. ', about_es: 'Máquinas.', page: 'https://modrinth.com/mod/x' }),
     );

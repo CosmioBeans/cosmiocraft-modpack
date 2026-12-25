@@ -159,7 +159,7 @@ def mods_markdown(manifest):
                                                      "whose game is missing one.", both, "Mod", False),
         ("In Players' Games Only", "Performance, looks, sound, maps and menus.", client, "Mod", False),
         ("On the Server Only", "World generation, server tools and libraries players don't need.", server, "Mod", False),
-        ("Optional Extras", "Players choose these on the CosmioCraft app's **Extras & graphics** page. Iris adds shaders and "
+        ("Optional Extras", "Players choose these on the CosmioCraft app's **Extras & Graphics** page. Iris adds shaders and "
                             "Distant Horizons adds far terrain; both need a capable graphics card.", optional, "Mod",
          False),
         ("With an Optional Extra", "Each comes with the optional extra it needs: the app installs it in a player's "

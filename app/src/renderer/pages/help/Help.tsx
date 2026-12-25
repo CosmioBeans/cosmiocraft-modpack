@@ -576,7 +576,7 @@ function DriverFix({ vendor }: { vendor: GpuVendor | null }) {
 }
 
 /**
- * Problem report: one file with logs, crash reports and the pack's details, with sign-in tokens, user names and
+ * Problem Report: one file with logs, crash reports and the pack's details, with sign-in tokens, user names and
  * folder names taken out, for the player to send to the server's operator. The row shows where it was saved.
  */
 function ReportRow() {
@@ -646,7 +646,7 @@ type FileCheckState =
   | { name: 'failed'; problem: ActionProblem };
 
 /**
- * Check and repair: first a check of every file against the pack's list, which changes nothing; then, when
+ * Check and Repair: first a check of every file against the pack's list, which changes nothing; then, when
  * something differs, one fix that puts the pack's list back through the installer. Files the player added go to a
  * backup folder, never away.
  */

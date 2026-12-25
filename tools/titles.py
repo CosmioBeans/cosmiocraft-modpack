@@ -5,8 +5,8 @@ Every word starts with a capital, as the game writes its own names ("We Need to 
 inside a name: the articles, the short conjunctions and the short prepositions in SMALL. The first and the last
 word, a word after a colon or a full stop, and a word that opens a quotation or a bracket always take one. A word
 with a capital of its own (JEI, TaCZ, CosmioCraft), a word that starts with a digit (2x2), a file name or an id
-(state.json, cc_works) and, in a guide, a code span stay as written. Both halves of a hyphenated word take a
-capital ("Deep-Sea Treasure").
+(state.json, cc_works), a unit after a slash (Chunks/s) and, in a guide, a code span stay as written. Both halves
+of a hyphenated word take a capital ("Deep-Sea Treasure").
 
     problems(text)      what a name has wrong, as a list of words to capitalize: the check the tools run
     title_case(text)    the name rewritten: for a first pass over new names, to be read afterwards
@@ -24,6 +24,7 @@ SMALL = {"a", "an", "the", "and", "but", "or", "nor", "for", "as", "at", "by", "
          "from", "into", "onto", "per", "via", "vs", "vs."}
 # A word: what stands between spaces, a code span (which may hold spaces) counting as part of it.
 WORD = re.compile(r"(?:`[^`]*`|[^\s`])+|`")
+UNIT = re.compile(r"/[a-z]{1,2}$")     # "per second" and the like, written as a unit: Chunks/s, m/s
 OPENERS = "\"'([“‘"
 EDGES = "\"'()[]:;,.!?“”‘’"
 
@@ -44,6 +45,12 @@ def capital(part):
     return part
 
 
+def unit_apart(word):
+    """(the word, its unit): "(chunks/s)" is "(chunks" and "/s)". A word without a unit comes back whole."""
+    unit = UNIT.search(word.rstrip(EDGES))
+    return (word[:unit.start()], word[unit.start():]) if unit else (word, "")
+
+
 def words(text):
     """[(word, must)]: each word of the name, and whether it takes a capital whatever word it is."""
     found = WORD.findall(text)
@@ -62,8 +69,9 @@ def title_case(text):
         word, must = next(musts)
         if (bare(word) in SMALL and not must) or "`" in word:
             return word         # a small word is right either way, and a code span is never changed
-        parts = [capital(p) if i == 0 or p.lower() not in SMALL else p for i, p in enumerate(word.split("-"))]
-        return "/".join(capital(p) for p in "-".join(parts).split("/"))
+        named, unit = unit_apart(word)
+        parts = [capital(p) if i == 0 or p.lower() not in SMALL else p for i, p in enumerate(named.split("-"))]
+        return "/".join(capital(p) for p in "-".join(parts).split("/")) + unit
 
     return WORD.sub(rewrite, text)
 
@@ -74,7 +82,7 @@ def problems(text):
     for word, must in words(text):
         if (bare(word) in SMALL and not must) or "`" in word:
             continue
-        for part in re.split(r"[-/]", word):
+        for part in re.split(r"[-/]", unit_apart(word)[0]):
             if part and capital(part) != part and (must or part.lower() not in SMALL):
                 wrong.append(word)
                 break

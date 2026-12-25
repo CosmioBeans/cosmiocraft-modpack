@@ -160,7 +160,7 @@ def changelog_top(dev=False):
 
 def wiki_problems(m):
     """
-    What is wrong with an entry's 'wiki', the address of the mod's own wiki or documentation. The app's Pack guide
+    What is wrong with an entry's 'wiki', the address of the mod's own wiki or documentation. The app's Pack Guide
     and docs/mods.md link it beside the mod's page, and the app opens it in the player's browser, on any site: so it
     is a plain https address, without a name, password or port, and not the mod's page again.
     """
@@ -230,7 +230,7 @@ def check_pack(manifest, keybinds, settings):
                 problems.append(f"{where}: the same project ({m['project_id']}) as {projects[m['project_id']]}")
             elif m.get("project_id"):
                 projects[m["project_id"]] = m.get("slug")
-            # The app's Pack guide shows each mod players get with a line on what it adds, or marks it a library
+            # The app's Pack Guide shows each mod players get with a line on what it adds, or marks it a library
             if "library" in m and not isinstance(m["library"], bool):
                 problems.append(f"{where}: 'library' isn't true or false")
             if m.get("side") in ("client", "both") and m.get("library") is not True:

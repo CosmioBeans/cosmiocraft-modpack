@@ -46,7 +46,7 @@ The stand-ins are in `scripts/pages/`:
 
 - `computer.ts` is the made-up computer: the Minecraft Launcher's folder, a web with two pack releases, a server
   that answers as a state says, and Java and NeoForge's installer as already run. The releases are made from the
-  zip `python tools/build-release.py` leaves in `dist/`, so the Pack guide, Controls and Extras show the
+  zip `python tools/build-release.py` leaves in `dist/`, so the Pack Guide, Controls and Extras show the
   repository's pack; without a zip they are made from `tools/release-samples`. Every mod file is a few bytes with
   the checksum its release pins, so an install downloads, checks and places real files.
 - `states.ts` has the named states the list offers: `first-start` (Setup and an install that runs with a pause

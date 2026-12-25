@@ -39,7 +39,7 @@ nothing private. The server sees the computer's IP address.
 
 ### The Log Upload
 
-Help's **Upload log** sends the game's `logs/latest.log` to mclo.gs, a site for sharing Minecraft logs, in two steps.
+Help's **Upload Log** sends the game's `logs/latest.log` to mclo.gs, a site for sharing Minecraft logs, in two steps.
 First, **Clean log** cleans the log on the computer and shows the result, with these taken out:
 
 - sign-in tokens, session ids and account ids, including any id given as a `uuid` value;

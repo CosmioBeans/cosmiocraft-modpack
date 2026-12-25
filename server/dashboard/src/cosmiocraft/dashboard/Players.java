@@ -436,14 +436,14 @@ public final class Players {
             case "deeperdarker:otherside" -> "Otherside";
             case "undergarden:undergarden" -> "Undergarden";
             case "the_bumblezone:the_bumblezone" -> "Bumblezone";
-            case "northstar:earth_orbit" -> "Earth orbit";
+            case "northstar:earth_orbit" -> "Earth Orbit";
             case "northstar:moon" -> "Moon";
             case "northstar:mars" -> "Mars";
-            case "northstar:mars_orbit" -> "Mars orbit";
+            case "northstar:mars_orbit" -> "Mars Orbit";
             case "northstar:mercury" -> "Mercury";
-            case "northstar:mercury_orbit" -> "Mercury orbit";
+            case "northstar:mercury_orbit" -> "Mercury Orbit";
             case "northstar:venus" -> "Venus";
-            case "northstar:venus_orbit" -> "Venus orbit";
+            case "northstar:venus_orbit" -> "Venus Orbit";
             default -> {
                 String path = dimension.substring(dimension.indexOf(':') + 1).replace('_', ' ').replace('/', ' ');
                 yield path.isEmpty() ? dimension : Character.toUpperCase(path.charAt(0)) + path.substring(1);

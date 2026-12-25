@@ -1,4 +1,4 @@
-// The Pack guide: the pack's mods and the quest book's chapters, as two lists, read from the release the installed
+// The Pack Guide: the pack's mods and the quest book's chapters, as two lists, read from the release the installed
 // pack was built from.
 import { useDeferredValue, useId, useMemo, useState } from 'react';
 import styles from './Guide.module.css';

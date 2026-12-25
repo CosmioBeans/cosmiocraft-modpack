@@ -1,4 +1,4 @@
-// "Clean reinstall" on Settings, for an install that Check and repair can't fix: the game folder is set aside, the
+// "Clean reinstall" on Settings, for an install that Check and Repair can't fix: the game folder is set aside, the
 // pack goes in fresh with the same launcher and extras, and the player's things come back. The folder set aside
 // stays, listed here, until the player removes it.
 import { resolve } from 'node:path';
