@@ -63,7 +63,7 @@ final class EarlyText {
     static String text(String key, Object... args) {
         for (Map<String, String> texts : List.of(chosen, english)) {
             String text = format(texts.get(key), args);
-            if (text != null && canShow(text)) {
+            if (text != null && shows(text)) {
                 return text;
             }
         }
@@ -121,7 +121,8 @@ final class EarlyText {
         graphics.setColor(1, 1, 1, 1);
     }
 
-    private static int width(String text) {
+    /** How wide the text is drawn, in units. */
+    static int width(String text) {
         int width = 0;
         for (int codepoint : text.codePoints().toArray()) {
             Glyph glyph = glyphs.get(codepoint);
@@ -130,7 +131,8 @@ final class EarlyText {
         return width;
     }
 
-    private static boolean canShow(String text) {
+    /** Whether the letters have every letter of the text. */
+    static boolean shows(String text) {
         return text.codePoints().allMatch(codepoint -> codepoint == ' ' || glyphs.containsKey(codepoint));
     }
 

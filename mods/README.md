@@ -218,12 +218,24 @@ Aether's menu) gives way to the pack's. The demo and the pause without a menu (F
 
 Both menus measure in units of their own: the window's height holds 360, each a whole number of pixels, whatever GUI
 scale the player chose, and a unit gets smaller when the row wouldn't fit across the window. The loading screen, shown
-while the game loads its mods and whenever it reloads its resources, has the pack's name, a green bar, a line with
-the progress, a ring of squares that turns with every frame the game draws, and a note to leave the mouse and keyboard
-alone, on the same dark ground and in the same units. Until the game's own font and texts have loaded, late in the
-first load, the line and the note are drawn with the letters of the game's font pictures and the pack's language
-files, read straight from the resources (`EarlyText`); a language whose letters aren't in those pictures shows English
-until then. The early window before it is NeoForge's.
+while the game loads its mods and whenever it reloads its resources, is on the same dark ground and in the same
+units. It has the pack's name, a green bar, and under the bar a line with the stage (**Loading Mods** or **Loading
+Resources**) on the left and the percentage on the right. Slanted stripes run along the bar's filled part with every
+frame the game draws, so a bar that stands still means the game is busy with one long step. Below the line is a list of at most five rows with what loads now (`LoadingParts`): the steps NeoForge is
+on while it sets the mods up, each with its count, and the parts of the resource reload that are working. A part of
+the game is named by what it loads (**Textures**, **Models**, **Sounds**), a mod's part by the mod. The game reads
+the files of every part at once and then builds one part at a time: while it reads, the list has the parts still
+being read, and after that the part it builds, with a green square, and the parts that wait, with a grey one. When
+more is loading than fits, the last row counts the rest. The game itself reports one number for a whole reload, so
+`SimpleReloadInstanceMixin` keeps each part and its result beside the reload and hands a reload of the game's
+resources to the list once it is built. The list reads that one and not the reload the loading screen holds, because
+a mod may put a reload of its own in front of the game's (Moonlight Lib does). None of the three hooks is required,
+and without them the list has only NeoForge's steps. The note to leave the mouse and keyboard
+alone is at the foot of the window, dimmer, and in smaller letters where the window is large enough for them (three
+window pixels to a unit, a window 1,080 pixels high); where it needs two lines, they are about equally long. Until the game's own font and texts have loaded, late in the
+first load, the texts are drawn with the letters of the game's font pictures and the pack's language files, read
+straight from the resources (`EarlyText`); a language whose letters aren't in those pictures shows English until
+then, and a mod whose name has such letters is left out of the list. The early window before it is NeoForge's.
 
 The pictures are in `assets/cosmiocraft/textures/menu`. The game's buttons, sliders and title panorama (the turning
 Moon behind every other menu) are replaced in `assets/minecraft/textures/gui`, below the player's resource packs.
@@ -478,6 +490,9 @@ keyboard. DevSteps in the gametest source set defines the steps, among them:
   compared.
 - `hud off`, `fov 45`, `shaders BSL_v10.1.9.zip` and `screenshot name` take pictures without the interface, with the
   field of view and the shader pack chosen. Shaders need Iris (`--extras iris` below).
+- `loadshots load 4`, as the file's first step, saves a picture of the first loading screen every 4 seconds
+  (`screenshots/load-1.png` and so on), and `reload` reloads the game's resources, as F3 and T do, for pictures
+  of that loading screen.
 - `join 127.0.0.1:25590` joins a server, such as the local test server.
 - `more` keeps the game open for further steps: it plays `cosmiocraft-dev-more.txt` from the game folder, deletes it and
   waits for the next one.

@@ -19,6 +19,15 @@
   and time of day and the track that plays on the left; the local time, the length of the session and the world or
   the server, with its players and the delay to it, on the right. The pack's dimensions have names in English and
   Spanish (`cosmiocraft.dimension.*`). `facts` under `pauseMenu` in the client settings turns it off.
+- The loading screen says what loads. Under the bar, the stage is on the left (**Loading Mods**, **Loading
+  Resources**) and the percentage on the right, and below them a list of at most five rows names what loads now:
+  NeoForge's steps while it sets the mods up, each with its count, and the parts of the resource reload that are
+  working, the game's by what they load (**Textures**, **Models**, **Sounds**) and a mod's by the mod. A green
+  square marks a row that is worked on, a grey one a row whose turn comes next, and the last row counts the rest when
+  more is loading than fits. The ring of squares beside the line is gone: slanted stripes run along the bar's filled
+  part with every frame the game draws, so the bar itself tells whether the game still draws, and the percentage
+  stands at the bar's right edge, above the counts. The note to leave the mouse and keyboard alone is at the foot of
+  the window, dimmer and, in a window 1,080 pixels high or more, in smaller letters. English and Spanish.
 - English labels are in Title Case: **[What Changed]** and the release's page after an update, **Now Playing**, the
   loading lines, the title of the screen for a pack that does not match the server, the lines of the performance
   test, and the lines of an item's Info page that say where it comes from.

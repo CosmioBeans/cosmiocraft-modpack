@@ -30,6 +30,7 @@
     "QuarkPieceListMixin",
     "QuiverKeyMixin",
     "RecipeBookPageMixin",
+    "SimpleReloadInstanceMixin",
     "TrashSlotKeysMixin",
     "WindowIconMixin"
   ],

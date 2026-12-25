@@ -101,6 +101,9 @@ import org.slf4j.Logger;
  * focused                              from here on, the game takes its window to have the focus, so frames are
  *                                      counted and the fixed test runs behind other windows
  * screenshot title                     saves screenshots/title.png
+ * loadshots load 4                     only as the first step: while the game's first loading screen shows, saves
+ *                                      screenshots/load-1.png, load-2.png and so on, one every 4 s
+ * reload                               reloads the game's resources, as F3+T does
  * refusal 1.2.3 r1-0123456789abcdef    shows the screen a refused join shows: NeoForge's own negotiation of
  *                                      cosmiocraft:pack between that fingerprint and this game's, and the
  *                                      server's entry with that pack version ("-" for none)
@@ -199,10 +202,47 @@ public final class DevSteps {
             return;
         }
         LOGGER.info("DevSteps: {} steps", steps.size());
+        if (!steps.isEmpty() && steps.get(0)[0].equals("loadshots")) {
+            String[] step = steps.remove(0);
+            loadShots(step[1], (long) (Double.parseDouble(step[2]) * 1000));
+        }
         frameMeter = new FrameMeter();
         NeoForge.EVENT_BUS.addListener(this::onTick);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST,
                 (SelectMusicEvent event) -> musicPlaying = event.getPlayingMusic());
+    }
+
+    /**
+     * Pictures of the game's first loading screen. The game sends mods no ticks until its mods have loaded, so a
+     * thread of its own asks the game for each picture; it ends with the loading screen, or after five minutes.
+     */
+    private static void loadShots(String name, long everyMillis) {
+        Thread thread = new Thread(() -> {
+            long end = System.nanoTime() + 300_000_000_000L;
+            int shots = 0;
+            try {
+                while (System.nanoTime() < end) {
+                    Thread.sleep(everyMillis);
+                    Minecraft minecraft = Minecraft.getInstance();
+                    if (minecraft == null) {
+                        continue;
+                    }
+                    if (minecraft.getOverlay() == null) {
+                        if (shots > 0) {
+                            return;
+                        }
+                        continue;
+                    }
+                    String file = name + "-" + ++shots + ".png";
+                    minecraft.execute(() -> Screenshot.grab(minecraft.gameDirectory, file,
+                            minecraft.getMainRenderTarget(), message -> LOGGER.info("DevSteps: {}", message.getString())));
+                }
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        }, "DevSteps load shots");
+        thread.setDaemon(true);
+        thread.start();
     }
 
     private static List<String[]> read(Path file) throws IOException {
@@ -367,6 +407,10 @@ public final class DevSteps {
             case "more" -> {
                 more();
                 yield false;
+            }
+            case "reload" -> {
+                minecraft.reloadResourcePacks();
+                yield true;
             }
             case "screenshot" -> {
                 Screenshot.grab(minecraft.gameDirectory, step[1] + ".png", minecraft.getMainRenderTarget(),

@@ -7,7 +7,10 @@ import com.mojang.logging.LogUtils;
 import io.github.cosmiobeans.cosmiocraft.CosmioCraft;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
+import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -15,20 +18,23 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.resources.language.I18n;
-import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FormattedText;
+import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
-import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import org.slf4j.Logger;
 
 /**
- * The pack's loading screen, which the game shows while it loads its mods and whenever it reloads its resources: the
- * cube and the pack's name, a green bar, a line with what loads and how far it got, a ring of squares that turns as
- * long as the game draws frames, and a note to leave the mouse and keyboard alone, on the menus' dark ground. Until
- * the game's own font and texts have loaded, late in the first load, {@link EarlyText} draws the line and the note.
- * The name is loaded once, straight from the resources, so a reload of the textures doesn't take it away while it
- * shows.
+ * The pack's loading screen, which the game shows while it loads its mods and whenever it reloads its resources, on
+ * the menus' dark ground: the cube and the pack's name, a green bar, and under it a line with the stage on the left
+ * and how far it got on the right. Slanted stripes run along the bar's filled part as long as the game draws frames,
+ * so a bar that stands still means the game is busy with one long step. Below the line is a list of at most five rows with what loads now ({@link LoadingParts}): a green square marks a row that is
+ * worked on, a grey one a row whose turn comes next, and when more is loading than fits, the last row counts the
+ * rest. The note to leave the mouse and keyboard alone is at the foot of the window, in smaller letters where the
+ * window is large enough for them. Until the game's own font and texts have loaded, late in the first load,
+ * {@link EarlyText} draws the texts. The name is loaded once, straight from the resources, so a reload of the textures
+ * doesn't take it away while it shows.
  */
 public final class LoadingLook {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -40,27 +46,124 @@ public final class LoadingLook {
     private static final int BRAND_PIXELS_WIDE = 2048;
     private static final int BRAND_PIXELS_HIGH = 288;
     private static final int BAR_WIDTH = 262;
-    private static final String NOTE = "cosmiocraft.loading.hands_off";
-    /** Where the note's first line starts, and how far apart its lines are. */
-    private static final int NOTE_TOP = 35;
+    /** The left and right edge of the bar, which the line and the list keep to. */
+    private static final int LEFT = -BAR_WIDTH / 2;
+    private static final int RIGHT = LEFT + BAR_WIDTH;
+    /** Where the parts start, in units below the middle of the window. */
+    private static final int BRAND_TOP = -66;
+    private static final int BAR_TOP = -8;
+    private static final int LINE_TOP = 9;
+    private static final int ROWS_TOP = 25;
     private static final int LINE_HEIGHT = 10;
-    /** The ring's squares, clockwise from its top left corner: 3 units each, 1 unit apart, 11 units across. */
-    private static final int[][] RING = {{0, 0}, {4, 0}, {8, 0}, {8, 4}, {8, 8}, {4, 8}, {0, 8}, {0, 4}};
-    private static final int RING_SQUARE = 3;
-    private static final int RING_SIZE = 11;
-    /** How long the lit square stays on one place. */
-    private static final int RING_STEP_MS = 100;
+    /** The most rows the list has. */
+    private static final int ROWS = 5;
+    /** The square in front of a row, and where the row's name starts. */
+    private static final int MARK = 3;
+    private static final int NAME_LEFT = LEFT + 8;
+    /** The room between a row's name and its count. */
+    private static final int GAP = 6;
+    private static final String MORE = "cosmiocraft.loading.more";
+    private static final String NOTE = "cosmiocraft.loading.hands_off";
+    /** The room under the note and beside it, in units. */
+    private static final int NOTE_BOTTOM = 10;
+    private static final int NOTE_SIDE = 12;
+    /** The fewest window pixels a unit of the note's letters may have when they are drawn smaller than the rest. */
+    private static final int SMALL_PIXELS = 2;
+    /** The bar's stripes: how wide one is, how far it is to the next, how high a step of its slant is, in units. */
+    private static final int STRIPE_WIDTH = 4;
+    private static final int STRIPE_EVERY = 12;
+    private static final int STRIPE_STEP = 2;
+    /** How long the stripes take to move one unit. */
+    private static final int STRIPE_MOVE_MS = 60;
     private static boolean brandTried;
     private static boolean brandLoaded;
 
     private LoadingLook() {
     }
 
+    /** Writes the screen's texts: the game's font once it has loaded, {@link EarlyText} before. */
+    private interface Pen {
+        /** The text in the game's language, or null when it can't be shown. */
+        @Nullable
+        String text(String key, Object... args);
+
+        /** Whether every letter of the text can be drawn. */
+        boolean shows(String text);
+
+        int width(String text);
+
+        void draw(GuiGraphics graphics, String text, int x, int y, int color);
+
+        /** The text in lines no wider than {@code width}, broken between words. */
+        List<String> lines(String text, int width);
+    }
+
+    private record GamePen(Font font) implements Pen {
+        @Override
+        public String text(String key, Object... args) {
+            return I18n.exists(key) ? I18n.get(key, args) : null;
+        }
+
+        @Override
+        public boolean shows(String text) {
+            return true;
+        }
+
+        @Override
+        public int width(String text) {
+            return font.width(text);
+        }
+
+        @Override
+        public void draw(GuiGraphics graphics, String text, int x, int y, int color) {
+            graphics.drawString(font, text, x, y, color, false);
+        }
+
+        @Override
+        public List<String> lines(String text, int width) {
+            return font.getSplitter().splitLines(text, width, Style.EMPTY).stream().map(FormattedText::getString)
+                    .toList();
+        }
+    }
+
+    private enum EarlyPen implements Pen {
+        INSTANCE;
+
+        @Override
+        public String text(String key, Object... args) {
+            return EarlyText.text(key, args);
+        }
+
+        @Override
+        public boolean shows(String text) {
+            return EarlyText.shows(text);
+        }
+
+        @Override
+        public int width(String text) {
+            return EarlyText.width(text);
+        }
+
+        @Override
+        public void draw(GuiGraphics graphics, String text, int x, int y, int color) {
+            EarlyText.draw(graphics, text, x, y, color);
+        }
+
+        @Override
+        public List<String> lines(String text, int width) {
+            return EarlyText.lines(text, width);
+        }
+    }
+
+    /** A row as it is written: its name, its count or nothing, whether it is worked on now, whether it has a square. */
+    private record Written(String name, String count, boolean now, boolean marked) {
+    }
+
     /**
      * Draws the loading screen over whatever is below it.
      *
      * @param groundAlpha  how opaque the dark ground is
-     * @param contentAlpha how opaque the name, the bar and the line are
+     * @param contentAlpha how opaque the name, the bar and the texts are
      * @param progress     how far the loading got, from 0 to 1
      * @param mods         the game loads its mods, rather than reloading its resources
      */
@@ -75,67 +178,194 @@ public final class LoadingLook {
         }
         Window window = minecraft.getWindow();
         int pixels = MenuSpace.pixelsPerUnit(window.getWidth(), window.getHeight(), BAR_WIDTH + 24);
-        float factor = (float) (pixels / window.getGuiScale());
         float guiPixel = (float) (1 / window.getGuiScale());
+        String stage = mods ? "cosmiocraft.loading.mods" : "cosmiocraft.loading.resources";
+        Pen pen = pen(minecraft.font, stage);
+        // The note first: the list gets the rows that fit between the line and the note.
+        int noteTop = pen == null ? window.getHeight() : note(graphics, pen, window, pixels, guiPixel, contentAlpha);
+        int rowsFit = (noteTop - window.getHeight() / 2) / pixels - ROWS_TOP - LINE_HEIGHT / 2;
+        float factor = pixels * guiPixel;
         graphics.pose().pushPose();
         graphics.pose().translate(window.getWidth() / 2 * guiPixel, window.getHeight() / 2 * guiPixel, 0);
         graphics.pose().scale(factor, factor, 1);
         if (brand(minecraft)) {
             graphics.setColor(1, 1, 1, contentAlpha);
-            MenuLook.picture(graphics, BRAND, -128, -58, 256, 36, BRAND_PIXELS_WIDE, BRAND_PIXELS_HIGH);
+            MenuLook.picture(graphics, BRAND, -128, BRAND_TOP, 256, 36, BRAND_PIXELS_WIDE, BRAND_PIXELS_HIGH);
             graphics.setColor(1, 1, 1, 1);
         }
-        int filled = Mth.ceil(260 * Mth.clamp(progress, 0, 1));
-        graphics.fill(RenderType.guiOverlay(), -131, 0, -131 + BAR_WIDTH, 10, withAlpha(MenuLook.STRONG, contentAlpha));
-        graphics.fill(RenderType.guiOverlay(), -130, 1, 130, 9, withAlpha(MenuLook.FIELD, contentAlpha));
-        graphics.fill(RenderType.guiOverlay(), -130, 1, -130 + filled, 9, withAlpha(MenuLook.ACCENT, contentAlpha));
-        String key = mods ? "cosmiocraft.loading.mods" : "cosmiocraft.loading.resources";
-        int percent = Math.round(Mth.clamp(progress, 0, 1) * 100);
-        int soft = withAlpha(MenuLook.TEXT_SOFT, contentAlpha);
-        Font font = minecraft.font;
-        if (fontLoaded(font) && I18n.exists(key) && I18n.exists(NOTE)) {
-            graphics.drawString(font, Component.translatable(key, percent), -131, 17, soft, false);
-            int y = NOTE_TOP;
-            for (FormattedCharSequence line : font.split(Component.translatable(NOTE), BAR_WIDTH)) {
-                graphics.drawString(font, line, -131, y, soft, false);
-                y += LINE_HEIGHT;
+        int filled = Mth.ceil((BAR_WIDTH - 2) * Mth.clamp(progress, 0, 1));
+        graphics.fill(RenderType.guiOverlay(), LEFT, BAR_TOP, RIGHT, BAR_TOP + 10,
+                withAlpha(MenuLook.STRONG, contentAlpha));
+        graphics.fill(RenderType.guiOverlay(), LEFT + 1, BAR_TOP + 1, RIGHT - 1, BAR_TOP + 9,
+                withAlpha(MenuLook.FIELD, contentAlpha));
+        graphics.fill(RenderType.guiOverlay(), LEFT + 1, BAR_TOP + 1, LEFT + 1 + filled, BAR_TOP + 9,
+                withAlpha(MenuLook.ACCENT, contentAlpha));
+        stripes(graphics, LEFT + 1, BAR_TOP + 1, filled, 8, contentAlpha);
+        if (pen != null) {
+            String name = pen.text(stage);
+            if (name != null) {
+                pen.draw(graphics, name, LEFT, LINE_TOP, withAlpha(MenuLook.TEXT, contentAlpha));
             }
-        } else if (EarlyText.ready()) {
-            String line = EarlyText.text(key, percent);
-            if (line != null) {
-                EarlyText.draw(graphics, line, -131, 17, soft);
-            }
-            String note = EarlyText.text(NOTE);
-            if (note != null) {
-                int y = NOTE_TOP;
-                for (String noteLine : EarlyText.lines(note, BAR_WIDTH)) {
-                    EarlyText.draw(graphics, noteLine, -131, y, soft);
-                    y += LINE_HEIGHT;
-                }
-            }
+            String percent = Math.round(Mth.clamp(progress, 0, 1) * 100) + "%";
+            pen.draw(graphics, percent, RIGHT - pen.width(percent), LINE_TOP,
+                    withAlpha(MenuLook.TEXT_SOFT, contentAlpha));
+            rows(graphics, pen, written(pen, LoadingParts.rows(), Mth.clamp(rowsFit / LINE_HEIGHT, 0, ROWS)),
+                    contentAlpha);
         }
-        ring(graphics, 131 - RING_SIZE, 16, contentAlpha);
         graphics.pose().popPose();
     }
 
-    /**
-     * A ring of eight squares at the end of the line, where a lit square goes round with two fading behind it. It moves
-     * with every frame the game draws, so a still ring means the game is busy with one long step.
-     */
-    private static void ring(GuiGraphics graphics, int x, int y, float alpha) {
-        int lit = (int) (Util.getMillis() / RING_STEP_MS % RING.length);
-        for (int i = 0; i < RING.length; i++) {
-            int behind = Math.floorMod(lit - i, RING.length);
-            int color = switch (behind) {
-                case 0 -> withAlpha(MenuLook.ACCENT, alpha);
-                case 1 -> withAlpha(MenuLook.ACCENT, alpha * 0.6F);
-                case 2 -> withAlpha(MenuLook.ACCENT, alpha * 0.3F);
-                default -> withAlpha(MenuLook.STRONG, alpha);
-            };
-            int left = x + RING[i][0];
-            int top = y + RING[i][1];
-            graphics.fill(RenderType.guiOverlay(), left, top, left + RING_SQUARE, top + RING_SQUARE, color);
+    /** The game's font once it and the texts have loaded, {@link EarlyText} before that, nothing before either. */
+    @Nullable
+    private static Pen pen(Font font, String stage) {
+        if (fontLoaded(font) && I18n.exists(stage) && I18n.exists(NOTE)) {
+            return new GamePen(font);
         }
+        return EarlyText.ready() ? EarlyPen.INSTANCE : null;
+    }
+
+    /**
+     * The rows as they are written, at most {@code limit}: a name in the game's language where the pack has a text for
+     * it, rows whose letters can't be drawn left out, and when more loads than fits, a last row with how many more.
+     */
+    private static List<Written> written(Pen pen, List<LoadingParts.Row> rows, int limit) {
+        List<Written> all = new ArrayList<>();
+        for (LoadingParts.Row row : rows) {
+            String name = row.name().key() == null ? null : pen.text(row.name().key());
+            if (name == null) {
+                name = row.name().plain();
+            }
+            if (pen.shows(name)) {
+                all.add(new Written(name, row.count(), row.now(), true));
+            }
+        }
+        if (all.size() <= limit) {
+            return all;
+        }
+        List<Written> shown = new ArrayList<>(all.subList(0, Math.max(0, limit - 1)));
+        String more = pen.text(MORE, all.size() - shown.size());
+        if (more != null && limit > 0) {
+            shown.add(new Written(more, "", false, false));
+        }
+        return shown;
+    }
+
+    /**
+     * The list: a square and a name in each row, and a count at the right edge where the row has one. A row that is
+     * worked on has a green square and brighter letters; the row that counts the rest has no square.
+     */
+    private static void rows(GuiGraphics graphics, Pen pen, List<Written> rows, float alpha) {
+        int soft = withAlpha(MenuLook.TEXT_SOFT, alpha);
+        int dim = withAlpha(MenuLook.TEXT_DIM, alpha);
+        int y = ROWS_TOP;
+        for (Written row : rows) {
+            int right = RIGHT;
+            if (!row.count().isEmpty()) {
+                right -= pen.width(row.count());
+                pen.draw(graphics, row.count(), right, y, dim);
+                right -= GAP;
+            }
+            if (row.marked()) {
+                graphics.fill(RenderType.guiOverlay(), LEFT, y + 2, LEFT + MARK, y + 2 + MARK,
+                        withAlpha(row.now() ? MenuLook.ACCENT : MenuLook.STRONG, alpha));
+            }
+            pen.draw(graphics, fitted(pen, row.name(), right - NAME_LEFT), NAME_LEFT, y, row.now() ? soft : dim);
+            y += LINE_HEIGHT;
+        }
+    }
+
+    /**
+     * The text in as few lines as {@code width} allows, and those as even as they get: the narrowest width that needs
+     * no further line, so the last line is not a word or two on its own.
+     */
+    private static List<String> evenLines(Pen pen, String text, int width) {
+        List<String> lines = pen.lines(text, width);
+        if (lines.size() < 2) {
+            return lines;
+        }
+        int low = pen.width(text) / lines.size();
+        int high = width;
+        while (low < high) {
+            int middle = (low + high) / 2;
+            if (pen.lines(text, middle).size() <= lines.size()) {
+                high = middle;
+            } else {
+                low = middle + 1;
+            }
+        }
+        return pen.lines(text, high);
+    }
+
+    /** The text, or as much of it as fits in {@code width} with three dots after it. */
+    private static String fitted(Pen pen, String text, int width) {
+        if (pen.width(text) <= width) {
+            return text;
+        }
+        String dots = "...";
+        int end = text.length();
+        while (end > 0 && pen.width(text.substring(0, end).stripTrailing() + dots) > width) {
+            end = text.offsetByCodePoints(end, -1);
+        }
+        return text.substring(0, end).stripTrailing() + dots;
+    }
+
+    /**
+     * The note at the foot of the window, in the middle, dimmer than the rest. Its letters are one window pixel per
+     * unit smaller than the rest where that leaves them {@value #SMALL_PIXELS} pixels or more, so they stay sharp
+     * and readable; in a smaller window they are as large as the rest. A note that needs more than one line has lines
+     * of about the same length.
+     *
+     * @return where the note starts, in window pixels from the top of the window
+     */
+    private static int note(GuiGraphics graphics, Pen pen, Window window, int pixels, float guiPixel, float alpha) {
+        String note = pen.text(NOTE);
+        if (note == null) {
+            return window.getHeight();
+        }
+        int small = pixels > SMALL_PIXELS ? pixels - 1 : pixels;
+        int across = window.getWidth() / small;
+        List<String> lines = evenLines(pen, note, across - 2 * NOTE_SIDE * pixels / small);
+        int top = (window.getHeight() - NOTE_BOTTOM * pixels) / small - lines.size() * LINE_HEIGHT;
+        int color = withAlpha(MenuLook.TEXT_DIM, alpha);
+        graphics.pose().pushPose();
+        graphics.pose().scale(small * guiPixel, small * guiPixel, 1);
+        int y = top;
+        for (String line : lines) {
+            pen.draw(graphics, line, (across - pen.width(line)) / 2, y, color);
+            y += LINE_HEIGHT;
+        }
+        graphics.pose().popPose();
+        return top * small;
+    }
+
+    /**
+     * Slanted stripes of a darker green on the bar's filled part, which move to the right with every frame the game
+     * draws: the bar says how far the loading got and, by moving, that the game still draws.
+     */
+    private static void stripes(GuiGraphics graphics, int left, int top, int width, int height, float alpha) {
+        int color = withAlpha(between(MenuLook.ACCENT, MenuLook.ACCENT_EDGE), alpha);
+        int moved = (int) (Util.getMillis() / STRIPE_MOVE_MS % STRIPE_EVERY);
+        for (int step = 0; step * STRIPE_STEP < height; step++) {
+            int y = top + step * STRIPE_STEP;
+            // Each step down starts further left, so the stripes lean forward.
+            int first = Math.floorMod(moved - step * STRIPE_STEP, STRIPE_EVERY) - STRIPE_EVERY;
+            for (int x = first; x < width; x += STRIPE_EVERY) {
+                int from = Math.max(0, x);
+                int to = Math.min(width, x + STRIPE_WIDTH);
+                if (to > from) {
+                    graphics.fill(RenderType.guiOverlay(), left + from, y, left + to,
+                            Math.min(top + height, y + STRIPE_STEP), color);
+                }
+            }
+        }
+    }
+
+    /** The color halfway between two. */
+    private static int between(int first, int second) {
+        int red = ((first >> 16 & 0xFF) + (second >> 16 & 0xFF)) / 2;
+        int green = ((first >> 8 & 0xFF) + (second >> 8 & 0xFF)) / 2;
+        int blue = ((first & 0xFF) + (second & 0xFF)) / 2;
+        return 0xFF000000 | red << 16 | green << 8 | blue;
     }
 
     private static int withAlpha(int color, float alpha) {
