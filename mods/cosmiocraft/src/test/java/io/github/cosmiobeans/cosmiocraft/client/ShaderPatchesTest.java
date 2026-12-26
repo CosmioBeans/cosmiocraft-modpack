@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.cosmiobeans.cosmiocraft.client.sky.ShaderPatches;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.Reader;
 import java.io.StringReader;
@@ -15,12 +16,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.regex.Matcher;
 import org.junit.jupiter.api.Test;
 
 /**
  * The changes the mod makes to shader packs' programs for Northstar's worlds: only the listed worlds and packs, a
  * world's own options before the shared ones, a function's new start and a missing declaration in the right place, and
- * an own program in place of the pack's. A change that fits none of a pack's programs is named.
+ * an own program in place of the pack's. A change that fits none of a pack's programs is named. The Overworld, a
+ * pack's home, gets only what names it.
  */
 class ShaderPatchesTest {
     private static final String FILE = """
@@ -47,6 +50,22 @@ class ShaderPatchesTest {
                 return dir;
             }
             vec3 skyLight() { return sky(vec3(1.0), 1.0); }
+            """;
+
+    private static final String HOME_FILE = """
+            {"worlds": {"a:earth": "home", "a:moon": "space"},
+             "uniforms": [{"type": "float", "name": "dusk", "value": "sunAngle"}],
+             "packs": [{
+               "name": "Test", "has": ["ONE"],
+               "options": {"both": {"CLOUDS": "0"}, "space": {"SUN": "2"}},
+               "programs": {"stars.fsh": ["void main() { stars(); }"], "moon.fsh": ["void main() { moon(); }"]},
+               "home": ["stars.fsh"],
+               "code": [
+                 {"world": "space home", "replace": "stars\\\\(\\\\)", "with": "map()"},
+                 {"world": "home", "function": "ownStars", "start": "return;"},
+                 {"world": "home", "function": "ownGalaxy", "start": "return;", "optional": true},
+                 {"replace": "moon\\\\(\\\\)", "with": "cube()"}
+               ]}]}
             """;
 
     private static ShaderPatches.Pack pack() {
@@ -134,19 +153,63 @@ class ShaderPatchesTest {
         assertEquals(3, pack.unused("air glow").size());
     }
 
-    /** Every planet of the file has a kind the code knows, and every pack a name, options that mark it and changes. */
+    @Test
+    void theOverworldGetsOnlyWhatNamesIt() {
+        ShaderPatches patches = ShaderPatches.read(new StringReader(HOME_FILE));
+        ShaderPatches.Pack pack = patches.pack(Set.of("ONE")).orElseThrow();
+        assertEquals(Optional.of(ShaderPatches.HOME), patches.world("a:earth"));
+        // None of the planets' options, so the pack is not read a second time, and none of their values.
+        assertEquals(Map.of(), pack.options("home"));
+        assertEquals(List.of(), patches.uniforms("home"));
+        // The own program that the file gives it, with the change for both kinds; the pack's own program elsewhere.
+        assertEquals("void main() { map(); }\n", pack.change("/world0/stars.fsh", null, "home"));
+        assertEquals("void main() { moon(); }", pack.change("/world0/moon.fsh", "void main() { moon(); }", "home"));
+        assertEquals("void ownStars() { return;\n}", pack.change("/world0/sky.fsh", "void ownStars() {}", "home"));
+    }
+
+    @Test
+    void aPlanetGetsNothingOfTheOverworlds() {
+        ShaderPatches patches = ShaderPatches.read(new StringReader(HOME_FILE));
+        ShaderPatches.Pack pack = patches.pack(Set.of("ONE")).orElseThrow();
+        assertEquals(Map.of("CLOUDS", "0", "SUN", "2"), pack.options("space"));
+        assertEquals(1, patches.uniforms("space").size());
+        assertEquals("void main() { map(); }\n", pack.change("/world0/stars.fsh", null, "space"));
+        assertEquals("void main() { cube(); }\n", pack.change("/world0/moon.fsh", null, "space"));
+        assertEquals("void ownStars() {}", pack.change("/world0/sky.fsh", "void ownStars() {}", "space"));
+        // Of the Overworld's two unused changes, the one that depends on an option of the pack is not named.
+        assertEquals(List.of("the start of ownStars"), pack.unused("home"));
+    }
+
+    /**
+     * Every planet of the file has a kind the code knows, and every pack a name, options that mark it and changes.
+     * In the Overworld every pack draws the star map as the stars, and has no option set. Every part of the sky the
+     * file names is one Iris has: a name it lacks stays in the code as it is, and the program fails.
+     */
     @Test
     void theShippedFileIsComplete() throws IOException {
+        try (InputStream file = ShaderPatchesTest.class.getResourceAsStream("/assets/cosmiocraft/planet_shaders.json")) {
+            Matcher stage = ShaderPatches.STAGE.matcher(new String(file.readAllBytes(), StandardCharsets.UTF_8));
+            int stages = 0;
+            while (stage.find()) {
+                assertTrue(ShaderPatches.STAGES.contains(stage.group(1)), stage.group());
+                stages++;
+            }
+            assertTrue(stages > 5);
+        }
         try (Reader reader = new InputStreamReader(
                 ShaderPatchesTest.class.getResourceAsStream("/assets/cosmiocraft/planet_shaders.json"), StandardCharsets.UTF_8)) {
             ShaderPatches patches = ShaderPatches.read(reader);
             assertEquals(Optional.of(ShaderPatches.SPACE), patches.world("northstar:moon"));
             assertEquals(Optional.of(ShaderPatches.AIR), patches.world("northstar:mars"));
             assertEquals(Optional.of("air glow"), patches.world("noctilume:noctilume"));
+            assertEquals(Optional.of(ShaderPatches.HOME), patches.world("minecraft:overworld"));
             assertEquals(5, patches.packs().size());
             for (ShaderPatches.Pack pack : patches.packs()) {
                 assertFalse(pack.name().isEmpty());
                 assertFalse(pack.options(ShaderPatches.SPACE).isEmpty(), pack.name());
+                assertTrue(pack.options(ShaderPatches.HOME).isEmpty(), pack.name());
+                String stars = pack.change("/world0/gbuffers_skybasic.fsh", "void main() {\n}\n", ShaderPatches.HOME);
+                assertTrue(stars.contains("COSMIOCRAFT_STARS"), pack.name());
             }
         }
     }

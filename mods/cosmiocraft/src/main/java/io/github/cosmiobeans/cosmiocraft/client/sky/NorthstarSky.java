@@ -8,6 +8,7 @@ import java.lang.invoke.MethodType;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.FogRenderer;
+import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.neoforged.fml.ModList;
 import org.joml.Matrix4f;
@@ -29,15 +30,20 @@ public final class NorthstarSky {
 
     /** True above the Overworld's air, where Northstar darkens the sky. */
     static boolean inFlight() {
+        return aboveAir() > 0;
+    }
+
+    /** How much of the Overworld's air is below the player: 0 up to where it thins, 1 where it ends. */
+    static float aboveAir() {
         find();
         if (blend == null) {
-            return false;
+            return 0;
         }
         try {
-            return (float) blend.invokeExact() > 0;
+            return Mth.clamp((float) blend.invokeExact(), 0, 1);
         } catch (Throwable e) {
             giveUp(e);
-            return false;
+            return 0;
         }
     }
 

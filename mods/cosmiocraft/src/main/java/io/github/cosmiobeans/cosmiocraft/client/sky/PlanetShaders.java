@@ -15,6 +15,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.WeakHashMap;
 import java.util.function.Function;
+import java.util.regex.Matcher;
 import net.irisshaders.iris.gl.shader.StandardMacros;
 import net.irisshaders.iris.pipeline.WorldRenderingPhase;
 import net.irisshaders.iris.shaderpack.ShaderPack;
@@ -31,6 +32,9 @@ import org.slf4j.Logger;
  * and hands Iris those programs. The player's own settings of the pack stay as they are and count there too. A pack this
  * mod doesn't know, or one that fails, is drawn as without this. Only classes of the Iris mixins use it, so a game
  * without Iris never loads it.
+ *
+ * <p>The Overworld gets the same for its stars alone. No option is set there, so the pack is not read a second time:
+ * its code as Iris read it is changed.
  */
 public final class PlanetShaders {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -75,30 +79,39 @@ public final class PlanetShaders {
             Set<String> names = new HashSet<>(options.getBooleanOptions().keySet());
             names.addAll(options.getStringOptions().keySet());
             Optional<ShaderPatches.Pack> known = patches.pack(names);
+            boolean home = kind.get().equals(ShaderPatches.HOME);
             if (known.isEmpty()) {
-                LOGGER.info("No planet settings for this shader pack; {} is drawn like the Overworld", world);
+                if (!home) {
+                    LOGGER.info("No planet settings for this shader pack; {} is drawn like the Overworld", world);
+                }
                 return chosen;
             }
             ProgramSet planet = origin.planets.get(kind.get());
             if (planet == null) {
-                planet = build(origin, patches, known.get(), kind.get());
+                planet = build(pack, origin, patches, known.get(), kind.get());
                 origin.planets.put(kind.get(), planet);
             }
-            LOGGER.info("{}: {} with the settings for a world with {}", world, known.get().name(),
-                    kind.get().equals(ShaderPatches.SPACE) ? "no air" : "its own air");
+            if (home) {
+                LOGGER.info("{}: {} with the pack's star map for its stars", world, known.get().name());
+            } else {
+                LOGGER.info("{}: {} with the settings for a world with {}", world, known.get().name(),
+                        kind.get().equals(ShaderPatches.SPACE) ? "no air" : "its own air");
+            }
             CHOSEN.put(planet, chosen);
             return planet;
         } catch (IOException | RuntimeException | LinkageError e) {
-            LOGGER.warn("The shader pack could not be fitted to {}; it is drawn like the Overworld", world, e);
+            LOGGER.warn("The shader pack could not be fitted to {}; it is drawn as the pack comes", world, e);
             return chosen;
         }
     }
 
-    private static ProgramSet build(Origin origin, ShaderPatches patches, ShaderPatches.Pack known, String kind) throws IOException {
+    private static ProgramSet build(ShaderPack read, Origin origin, ShaderPatches patches, ShaderPatches.Pack known,
+            String kind) throws IOException {
+        Map<String, String> options = known.options(kind);
         Map<String, String> settings = new HashMap<>(origin.settings);
-        settings.putAll(known.options(kind));
-        ShaderPack pack = new ShaderPack(origin.root, settings, StandardMacros.createStandardEnvironmentDefines(),
-                origin.zip);
+        settings.putAll(options);
+        ShaderPack pack = options.isEmpty() ? read : new ShaderPack(origin.root, settings,
+                StandardMacros.createStandardEnvironmentDefines(), origin.zip);
         Opened opened = (Opened) pack;
         Function<AbsolutePackPath, String> sources = opened.cosmiocraft$sources();
         patches.uniforms(kind).forEach(uniform -> opened.cosmiocraft$properties().getCustomUniforms()
@@ -128,15 +141,20 @@ public final class PlanetShaders {
         try {
             return build.apply(programs);
         } catch (RuntimeException e) {
-            LOGGER.warn("The shader pack's programs for this planet failed; it is drawn like the Overworld", e);
+            LOGGER.warn("The shader pack's changed programs for this world failed; it is drawn as the pack comes", e);
             return build.apply(chosen);
         }
     }
 
-    /** The numbers Iris gives the parts of the sky; a pack's own code has them filled in before this mod sees it. */
+    /**
+     * The numbers Iris gives the parts of the sky, in place of the names the file has for them
+     * ({@link ShaderPatches#STAGES}); a pack's own code has them filled in before this mod sees it.
+     */
     private static String stages(String source) {
-        return source == null ? null : source.replace("COSMIOCRAFT_STARS", "" + WorldRenderingPhase.STARS.ordinal())
-                .replace("COSMIOCRAFT_SKY", "" + WorldRenderingPhase.SKY.ordinal());
+        return source == null ? null : ShaderPatches.STAGE.matcher(source).replaceAll(found ->
+                ShaderPatches.STAGES.contains(found.group(1))
+                        ? "" + WorldRenderingPhase.valueOf(found.group(1)).ordinal()
+                        : Matcher.quoteReplacement(found.group()));
     }
 
     private static ShaderPatches patches() throws IOException {

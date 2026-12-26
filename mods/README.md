@@ -199,16 +199,31 @@ changed code can use, such as that color, written like the custom uniforms of a 
 than the land.
 
 - `has`: options that only this pack has, by which the mod recognizes it, also with Euphoria Patches or a new version;
-- `options`: the pack's options to set, for `space`, `air`, `glow` or, in every world listed, `both`;
-- `code`: changes to its programs, as a pattern to replace or a line at the start of a function;
-- `programs`: programs of the mod's own in place of the pack's.
+- `options`: the pack's options to set, for `space`, `air`, `glow` or, on every planet, `both`;
+- `code`: changes to its programs, as a pattern to replace or a line at the start of a function. A change's `world`
+  names the kinds of worlds it is for, one or several; without one it is for every planet;
+- `programs`: programs of the mod's own in place of the pack's. The changes in `code` count for them too.
+
+The Overworld is in the file as well, as `home`: a pack keeps its own sky, clouds and light there, and only its stars
+change. The pack's own stars are left out, with Solas the pack's Milky Way too, and the pack draws the mod's star map
+([The Skies](#the-skies)) as the stars, in its colors and at a brightness set for each pack, under its own clouds.
+`home` gets nothing of the planets: none of their options, so the pack is not read a second time and its code is
+changed as Iris read it; none of the changes without a `world`; and of `programs` only the files listed under `home`.
+A change marked `optional` has its place only while an option of the pack is on that a player can switch off, such as
+Photon's galaxy, so the log does not name it where it fits no program. Solas switches its program for the sky's
+textured things off while it draws its own sun and moon, and Iris then sends the game's sun and moon through its
+program for every textured thing. Over the Overworld that program leaves out what is drawn in the sky: the star map
+reaches Solas through the same picture, and the game's sun and moon would show beside its own. Code in the file names
+a part of the sky as Iris does, with the mod's name before it (`COSMIOCRAFT_STARS`, `COSMIOCRAFT_SUN`;
+`ShaderPatches.STAGES`), and compares it with the pack's `renderStage`: a pack's own code has Iris' numbers filled in
+before the mod sees it, and the file's code gets them when the programs are made.
 
 A change whose place none of the pack's programs has does nothing, and the log names it when the planet's programs are
 made ("... has other code than its changes were written for; these fit none of its programs: ..."): an update of the
 pack has then rewritten the code the change was for, as Solas Shader 3.10 did with the line that keeps the stars and
 the planets in its sky. Where the changed programs don't compile, the pack's own are used. A shader pack added to the
-pack or updated is checked on the Moon, on Mars and in Noctilume, by day and by night, and the log of that game is
-read for that line (`fill-pack-client.py --extras iris` and the steps `shaders` and `screenshot` under
+pack or updated is checked on the Moon, on Mars, in Noctilume and over the Overworld, by day and by night, and the log
+of that game is read for that line (`fill-pack-client.py --extras iris` and the steps `shaders` and `screenshot` under
 [With the Pack's Mods](#with-the-packs-mods)).
 
 ## The Skies
@@ -217,12 +232,29 @@ The mod draws the stars of the pack's worlds from one star map (`client/sky/Star
 colors, most of them faint and half of them gathered along the Milky Way, and the Milky Way itself as a band of square
 cells of one color each, about a degree wide, with a bright middle, a dark lane of dust and clouds of pink gas. The map
 is made from fixed numbers, so it is the same in every game and in every world that shows it. Northstar's worlds
-without air show it: the Moon, Mercury and the four orbits (`OwnSkies.airless`).
+without air show it, which are the Moon, Mercury and the four orbits (`OwnSkies.airless`), and the Overworld shows it
+through its air.
 
-There the map takes the place of Northstar's three layers of white stars (`NorthstarStarsMixin`, `StarSky`).
-Northstar still turns the sky with the time of day, sets the stars' brightness and tells a shader pack that stars are
-being drawn. The star programs that `planet_shaders.json` gives the shader packs keep each star's color in the worlds
-without air and draw white stars, as before, in the worlds with air.
+In the worlds without air the map takes the place of Northstar's three layers of white stars (`NorthstarStarsMixin`,
+`StarSky`). Northstar still turns the sky with the time of day, sets the stars' brightness and tells a shader pack
+that stars are being drawn. The star programs that `planet_shaders.json` gives the shader packs keep each star's
+color in the worlds without air and draw white stars, as before, in Northstar's worlds with air.
+
+Over the Overworld, ATMOSPHERICS draws the sky in the game's place, with a method of its own in the game's
+`LevelRenderer` for its layers of white stars. The map is drawn there instead (`AtmosphericsStarsMixin`,
+`StarSky.throughAir`), with the light the game gives its stars for the time of day, less in rain. Seen through air,
+the Milky Way has four tenths of its light in space and the stars nine tenths, and the stars twinkle: they are dealt
+into twelve groups that each cover the whole sky, and each group's light falls by up to half in a slow wave and a
+quick one of its own lengths (`StarMap.starQuads`, `StarMap.twinkle`). ATMOSPHERICS' comets, which are the sky's
+shooting stars, and the rest of its sky stay as they are; its settings for the stars change nothing there any more.
+Northstar draws its stars over the Overworld as well, after ATMOSPHERICS: those are left out. In a rocket's flight
+ATMOSPHERICS steps aside where the air starts to thin, and the map takes the place of Northstar's stars
+(`StarSky.draw`). Northstar lets its stars come out from none as the air ends; the map goes on from the light it had
+on the ground to all of it, and with the height the stars stop twinkling and the Milky Way gains the rest of its light
+(`NorthstarSky.aboveAir`). Iris names the parts of the sky as the game's own sky code reaches them, which it never
+does in a sky another mod draws, so the map is named as the stars for a shader pack (`ShaderStage`); what the packs do
+with it is under [Shader Packs on Planets](#shader-packs-on-planets). Enhanced Celestials colors the night of a lunar
+event and the stars with it: under a Blue Moon nothing in the sky has red light.
 
 Northstar draws the sun, the planets and the moons of a sky as flat squares. Each becomes a cube with Northstar's
 picture on its faces (`NorthstarPlanetsMixin`, `CubeBodies`, `SkyCubes`). Three faces show. A planet or a moon turns
@@ -234,11 +266,14 @@ orbit, which is one face of a cube seen from above. With Complementary, what glo
 body's picture alone (lighter than 0.9 in every color), so the shaded faces of the sun glow like its lit one and the
 Moon's lightest pixels do not.
 
-The hooks are written for Northstar 0.6.6 and do nothing where its code differs: its own stars and squares then show
-again. The log says once in a game that each took ("The star map is drawn", "The sky's bodies are cubes"). After a
-Northstar update or a change here, the skies are looked at on the Moon, in Earth orbit and on Mars, by night and
-toward the sun, without a shader pack and with each of the pack's (`fill-pack-client.py --extras iris` and the steps
-`shaders` and `screenshot` under [With the Pack's Mods](#with-the-packs-mods)).
+The hooks are written for Northstar 0.6.6 and ATMOSPHERICS 2.6.5 and do nothing where their code differs: their own
+stars and squares then show again. The log says once in a game that each took ("The star map is drawn in place of
+Northstar's stars", "The star map is drawn in place of the Overworld's stars", "The sky's bodies are cubes"). After
+an update of either or a change here, the skies are looked at on the Moon, in Earth orbit, on Mars and over the
+Overworld, by night and toward the sun, without a shader pack and with each of the pack's
+(`fill-pack-client.py --extras iris` and the steps `shaders` and `screenshot` under
+[With the Pack's Mods](#with-the-packs-mods)). For a look at the Overworld's night, a lunar event is ended first:
+`/enhancedcelestials2core setLunarEvent enhancedcelestials2core:default`.
 
 ## The Menus
 

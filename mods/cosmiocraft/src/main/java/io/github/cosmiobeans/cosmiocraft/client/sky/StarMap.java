@@ -22,6 +22,8 @@ public final class StarMap {
     public static final float RADIUS = 100;
     /** Numbers for each corner in {@link #quads()}: x, y, z, red, green, blue and light. */
     public static final int CORNER = 7;
+    /** How much of its light a twinkling star loses at its dimmest. */
+    public static final double TWINKLE = 0.5;
 
     /** The direction at right angles to the Milky Way's band. */
     static final double[] POLE = unit(0.45, 0.55, -0.70);
@@ -118,9 +120,18 @@ public final class StarMap {
      * faces a viewer in the middle.
      */
     public static float[] quads() {
+        float[] cells = milkyWayQuads();
+        float[] stars = starQuads(1)[0];
+        float[] quads = new float[cells.length + stars.length];
+        System.arraycopy(cells, 0, quads, 0, cells.length);
+        System.arraycopy(stars, 0, quads, cells.length, stars.length);
+        return quads;
+    }
+
+    /** The Milky Way alone, as squares like those of {@link #quads()}. */
+    public static float[] milkyWayQuads() {
         List<Cell> cells = milkyWay();
-        List<Star> stars = stars();
-        float[] quads = new float[(cells.size() + stars.size()) * 4 * CORNER];
+        float[] quads = new float[cells.size() * 4 * CORNER];
         int at = 0;
         for (Cell cell : cells) {
             double[][] corners = new double[4][3];
@@ -131,7 +142,30 @@ public final class StarMap {
             }
             at = put(quads, at, corners, cell.red(), cell.green(), cell.blue(), cell.light());
         }
-        for (Star star : stars) {
+        return quads;
+    }
+
+    /**
+     * The stars alone, as squares like those of {@link #quads()}, dealt into this many groups by fixed numbers. Each
+     * group has stars all over the sky, so groups that are drawn with a light of their own ({@link #twinkle}) make
+     * the sky twinkle star by star and not part by part.
+     */
+    public static float[][] starQuads(int groups) {
+        List<Star> stars = stars();
+        Random random = new Random(20261226L);
+        int[] group = new int[stars.size()];
+        int[] sizes = new int[groups];
+        for (int n = 0; n < group.length; n++) {
+            group[n] = random.nextInt(groups);
+            sizes[group[n]]++;
+        }
+        float[][] quads = new float[groups][];
+        int[] at = new int[groups];
+        for (int n = 0; n < groups; n++) {
+            quads[n] = new float[sizes[n] * 4 * CORNER];
+        }
+        for (int n = 0; n < group.length; n++) {
+            Star star = stars.get(n);
             double[] d = {star.x(), star.y(), star.z()};
             double[] right = unit(cross(Math.abs(d[1]) < 0.9 ? new double[] {0, 1, 0} : new double[] {1, 0, 0}, d));
             double[] up = cross(d, right);
@@ -142,9 +176,20 @@ public final class StarMap {
             double[] middle = scale(d, RADIUS);
             double[][] corners = {add(middle, add(scale(a, -1), scale(b, -1))), add(middle, add(a, scale(b, -1))),
                     add(middle, add(a, b)), add(middle, add(scale(a, -1), b))};
-            at = put(quads, at, corners, star.red(), star.green(), star.blue(), star.light());
+            at[group[n]] = put(quads[group[n]], at[group[n]], corners, star.red(), star.green(), star.blue(),
+                    star.light());
         }
         return quads;
+    }
+
+    /**
+     * The share of its light that a group of stars has at a time in seconds, from one less {@link #TWINKLE} to one.
+     * A slow wave and a quick one, of other lengths in every group, so no two groups keep step.
+     */
+    public static double twinkle(int group, double seconds) {
+        double slow = Math.sin(seconds * (1.1 + 0.37 * (group % 5)) + 2.4 * group);
+        double quick = Math.sin(seconds * (3.9 + 0.61 * (group % 7)) + 1.7 * group);
+        return 1 - TWINKLE * (0.5 + 0.5 * (0.65 * slow + 0.35 * quick));
     }
 
     private static int put(float[] quads, int at, double[][] corners, float red, float green, float blue,

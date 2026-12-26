@@ -1,5 +1,6 @@
 {
   "worlds": {
+    "minecraft:overworld": "home",
     "northstar:moon": "space",
     "northstar:mercury": "space",
     "northstar:earth_orbit": "space",
@@ -118,6 +119,20 @@
           "needs": [
             "uniform int renderStage"
           ]
+        },
+        {
+          "world": "home",
+          "file": ".*gbuffers_skybasic\\.fsh",
+          "function": "main",
+          "start": "if (renderStage == COSMIOCRAFT_STARS) { gl_FragData[0] = vec4(glColor.rgb, 0.8 * glColor.a); return; }",
+          "needs": [
+            "uniform int renderStage"
+          ]
+        },
+        {
+          "world": "home",
+          "function": "GetStars",
+          "start": "return vec3(0.0);"
         },
         {
           "world": "air",
@@ -260,6 +275,21 @@
           ]
         },
         {
+          "world": "home",
+          "file": ".*gbuffers_skybasic\\.fsh",
+          "function": "main",
+          "start": "if (renderStage == COSMIOCRAFT_STARS) { gl_FragData[0] = vec4(starLight.rgb, 0.8 * starLight.a); return; }",
+          "needs": [
+            "uniform int renderStage",
+            "varying vec4 starLight"
+          ]
+        },
+        {
+          "world": "home",
+          "function": "DrawStars",
+          "start": "return;"
+        },
+        {
           "world": "air",
           "file": ".*gbuffers_skybasic\\.fsh",
           "function": "main",
@@ -270,6 +300,7 @@
           ]
         },
         {
+          "world": "space air home",
           "file": ".*gbuffers_skybasic\\.vsh",
           "function": "main",
           "start": "starLight = gl_Color;",
@@ -346,12 +377,38 @@
           "}"
         ]
       },
+      "home": [
+        "gbuffers_skybasic.vsh",
+        "gbuffers_skybasic.fsh"
+      ],
       "code": [
         {
-          "world": "space",
+          "world": "space home",
           "file": ".*gbuffers_skybasic\\.fsh",
           "replace": "vec4\\(vec3\\(0\\.9\\), 0\\.9 \\* light\\.a \\* light\\.a\\)",
           "with": "vec4(0.8 * light.rgb, 0.55 * light.a)"
+        },
+        {
+          "world": "home",
+          "function": "drawMilkyWay",
+          "start": "return;",
+          "optional": true
+        },
+        {
+          "world": "home",
+          "file": ".*deferred1\\.fsh",
+          "replace": "drawStars\\(skyColor, worldPos\\.xyz, VoU, VoM,[^;]*;",
+          "with": "skyColor += color * caveFactor;",
+          "optional": true
+        },
+        {
+          "world": "home",
+          "file": ".*gbuffers_textured\\.fsh",
+          "function": "main",
+          "start": "if (renderStage == COSMIOCRAFT_CUSTOM_SKY || renderStage == COSMIOCRAFT_SUN || renderStage == COSMIOCRAFT_MOON) discard;",
+          "needs": [
+            "uniform int renderStage"
+          ]
         },
         {
           "world": "space",
@@ -468,12 +525,33 @@
           "}"
         ]
       },
+      "home": [
+        "gbuffers_skybasic.vsh",
+        "gbuffers_skybasic.fsh"
+      ],
       "code": [
         {
           "world": "space",
           "file": ".*gbuffers_skybasic\\.fsh",
           "replace": "vec4\\(vec3\\(0\\.7\\), 0\\.9 \\* light\\.a\\)",
           "with": "vec4(mat3(0.6274, 0.0691, 0.0164, 0.3293, 0.9195, 0.0880, 0.0433, 0.0114, 0.8956) * (0.9 * light.rgb), 0.8 * light.a)"
+        },
+        {
+          "world": "home",
+          "file": ".*gbuffers_skybasic\\.fsh",
+          "replace": "vec4\\(vec3\\(0\\.7\\), 0\\.9 \\* light\\.a\\)",
+          "with": "vec4(mat3(0.6274, 0.0691, 0.0164, 0.3293, 0.9195, 0.0880, 0.0433, 0.0114, 0.8956) * (0.9 * light.rgb), 0.5 * light.a)"
+        },
+        {
+          "world": "home",
+          "function": "draw_stars",
+          "start": "return vec3(0.0);"
+        },
+        {
+          "world": "home",
+          "function": "draw_galaxy",
+          "start": "galaxy_luminance = 0.0; return vec3(0.0);",
+          "optional": true
         },
         {
           "function": "draw_sun",
@@ -570,6 +648,7 @@
           "with": "sky_luma_correction = 0.5;"
         },
         {
+          "world": "space air home",
           "file": ".*gbuffers_skybasic\\.vsh",
           "function": "main",
           "start": "starLight = gl_Color;",
@@ -582,6 +661,16 @@
           "file": ".*gbuffers_skybasic\\.fsh",
           "function": "main",
           "start": "if (renderStage == COSMIOCRAFT_STARS) { gl_FragData[0] = vec4(starLight.rgb, 0.7 * starLight.a); return; }",
+          "needs": [
+            "uniform int renderStage",
+            "varying vec4 starLight"
+          ]
+        },
+        {
+          "world": "home",
+          "file": ".*gbuffers_skybasic\\.fsh",
+          "function": "main",
+          "start": "if (renderStage == COSMIOCRAFT_STARS) { gl_FragData[0] = vec4(starLight.rgb, 0.35 * starLight.a); return; }",
           "needs": [
             "uniform int renderStage",
             "varying vec4 starLight"

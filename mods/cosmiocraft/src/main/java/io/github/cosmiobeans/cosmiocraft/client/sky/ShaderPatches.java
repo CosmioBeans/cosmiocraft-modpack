@@ -17,6 +17,9 @@ import java.util.regex.Pattern;
  * options to set and the changes to its code for a {@code world} with or without air. The colors come from the game:
  * the planet's own sky and fog colors, which Iris hands to every pack.
  *
+ * <p>The Overworld is in the file too, as the {@code home} of every pack: a pack keeps its sky, clouds and lights
+ * there, and only its stars make way for the pack's star map. So {@code home} gets nothing but what names it.
+ *
  * <p>No Minecraft or Iris types here, so the plain unit tests cover it.
  */
 public final class ShaderPatches {
@@ -24,6 +27,14 @@ public final class ShaderPatches {
     public static final String SPACE = "space";
     public static final String AIR = "air";
     public static final String GLOW = "glow";
+    /** The Overworld, where a pack is at home and only its stars change. */
+    public static final String HOME = "home";
+    /**
+     * The parts of the sky by Iris' names. Code in the file names one as {@code COSMIOCRAFT_STARS} and compares it
+     * with the pack's {@code renderStage}; the number is filled in when the programs are made.
+     */
+    public static final Set<String> STAGES = Set.of("SKY", "SUNSET", "CUSTOM_SKY", "SUN", "MOON", "STARS", "VOID");
+    public static final Pattern STAGE = Pattern.compile("\\bCOSMIOCRAFT_([A-Z_]+)\\b");
 
     private final File file;
 
@@ -37,7 +48,7 @@ public final class ShaderPatches {
 
     /**
      * The kinds of a world, separated by spaces: {@link #SPACE} or {@link #AIR}, and {@link #GLOW} where what glows
-     * lights the land in its own color. Empty for a world the shader packs draw as they like.
+     * lights the land in its own color; or {@link #HOME}. Empty for a world the shader packs draw as they like.
      */
     public Optional<String> world(String id) {
         return Optional.ofNullable(file.worlds.get(id));
@@ -45,6 +56,15 @@ public final class ShaderPatches {
 
     private static List<String> kinds(String world) {
         return List.of(world.split(" "));
+    }
+
+    /**
+     * Whether an entry for these kinds counts in a world. An entry that names no kind is for every planet, and not
+     * for {@link #HOME}.
+     */
+    private static boolean counts(String entry, String world) {
+        List<String> kinds = kinds(world);
+        return entry == null ? !kinds.contains(HOME) : kinds(entry).stream().anyMatch(kinds::contains);
     }
 
     /** The entry of the pack with these options, if the file has one. */
@@ -58,7 +78,7 @@ public final class ShaderPatches {
 
     /** The values the changed code can use in a world, in the order they build on each other. */
     public List<Uniform> uniforms(String world) {
-        return file.uniforms.stream().filter(uniform -> uniform.world == null || kinds(world).contains(uniform.world)).toList();
+        return file.uniforms.stream().filter(uniform -> counts(uniform.world, world)).toList();
     }
 
     private static final class File {
@@ -71,7 +91,7 @@ public final class ShaderPatches {
      * A value that the game works out and every pack's changed code can use, such as the color of the glow where the
      * player is.
      *
-     * @param world the kind of world it is for; all of them without one
+     * @param world the kinds of worlds it is for; every planet without one
      * @param type  its type in a shader
      * @param value how it is worked out, as a custom uniform in a pack's {@code shaders.properties}
      */
@@ -87,14 +107,19 @@ public final class ShaderPatches {
         private List<Change> code = List.of();
         /** Programs of this mod in place of the pack's, by their file name. */
         private Map<String, List<String>> programs = Map.of();
+        /** The file names of those that {@link #HOME} gets too. */
+        private List<String> home = List.of();
 
         public String name() {
             return name;
         }
 
-        /** The options for a world: the ones every listed world gets, then those of its kinds. */
+        /** The options for a world: the ones every planet gets, then those of its kinds. */
         public Map<String, String> options(String world) {
-            Map<String, String> result = new LinkedHashMap<>(options.getOrDefault("both", Map.of()));
+            Map<String, String> result = new LinkedHashMap<>();
+            if (counts(null, world)) {
+                result.putAll(options.getOrDefault("both", Map.of()));
+            }
             for (String kind : kinds(world)) {
                 result.putAll(options.getOrDefault(kind, Map.of()));
             }
@@ -107,13 +132,14 @@ public final class ShaderPatches {
          * @param path the program's file in the pack
          */
         public String change(String path, String source, String world) {
-            List<String> own = programs.get(path.substring(path.lastIndexOf('/') + 1));
+            String name = path.substring(path.lastIndexOf('/') + 1);
+            List<String> own = counts(null, world) || home.contains(name) ? programs.get(name) : null;
             String result = own == null ? source : String.join("\n", own) + "\n";
             if (result == null) {
                 return null;
             }
             for (Change change : code) {
-                if (change.counts(world) && path.matches(change.file)) {
+                if (counts(change.world, world) && path.matches(change.file)) {
                     result = change.apply(result);
                 }
             }
@@ -123,10 +149,11 @@ public final class ShaderPatches {
         /**
          * The changes for a world that have changed nothing since the file was read. Once all of a pack's programs
          * went through {@link #change}, these are the ones whose place the pack doesn't have: its code is no longer
-         * what they were written for.
+         * what they were written for. A change marked as depending on an option of the pack is left out.
          */
         public List<String> unused(String world) {
-            return code.stream().filter(change -> change.counts(world) && !change.used).map(Change::name).toList();
+            return code.stream().filter(change -> counts(change.world, world) && !change.used && !change.optional)
+                    .map(Change::name).toList();
         }
     }
 
@@ -134,6 +161,7 @@ public final class ShaderPatches {
     private static final class Change {
         /** A pattern for the path of the programs it is for; all of them without one. */
         private String file = ".*";
+        /** The kinds of worlds it is for, separated by spaces; every planet without one. */
         private String world;
         /** A function's name: {@code start} is put at the start of its body. */
         private String function;
@@ -144,12 +172,13 @@ public final class ShaderPatches {
         private String replacement;
         /** What the new code needs declared, where the program doesn't yet: {@code "uniform vec3 skyColor"}. */
         private List<String> needs = List.of();
+        /**
+         * Its place is in the pack's code only while an option of the pack is on that a player can switch off, so it
+         * is not named where it fits no program.
+         */
+        private boolean optional;
         /** Whether it has changed a program. */
         private transient boolean used;
-
-        private boolean counts(String world) {
-            return this.world == null || kinds(world).contains(this.world);
-        }
 
         private String name() {
             return (function != null ? "the start of " + function : replace) + (file.equals(".*") ? "" : " in " + file);

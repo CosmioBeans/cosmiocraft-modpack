@@ -10,7 +10,8 @@ import org.junit.jupiter.api.Test;
 /**
  * The pack's star map: the same map in every game, squares that face a viewer in the middle at the distance of the
  * game's own stars, colors that leave the brightness to the light, a Milky Way that is a band, and stars that are
- * mostly faint and gather along it.
+ * mostly faint and gather along it. For a sky seen through air: the stars in groups that each cover the whole sky,
+ * and a twinkle that no two groups share.
  */
 class StarMapTest {
     private static double latitude(double x, double y, double z) {
@@ -84,5 +85,45 @@ class StarMapTest {
         for (StarMap.Star star : stars) {
             assertTrue(star.size() >= 0.12f && star.size() <= 0.45f, "size " + star.size());
         }
+    }
+
+    @Test
+    void theGroupsTogetherAreTheStarsAndEachCoversTheSky() {
+        int square = 4 * StarMap.CORNER;
+        float[][] groups = StarMap.starQuads(12);
+        int squares = 0;
+        for (float[] group : groups) {
+            squares += group.length / square;
+            assertTrue(group.length / square > StarMap.STARS / 12 * 0.8, group.length / square + " stars in a group");
+            // A group has stars in each of the sky's eight parts.
+            boolean[] parts = new boolean[8];
+            for (int at = 0; at < group.length; at += square) {
+                parts[(group[at] > 0 ? 1 : 0) + (group[at + 1] > 0 ? 2 : 0) + (group[at + 2] > 0 ? 4 : 0)] = true;
+            }
+            for (boolean part : parts) {
+                assertTrue(part, "a group leaves a part of the sky empty");
+            }
+        }
+        assertEquals(StarMap.STARS, squares);
+        assertEquals(StarMap.quads().length, StarMap.milkyWayQuads().length + squares * square);
+        assertArrayEquals(StarMap.starQuads(12), StarMap.starQuads(12));
+    }
+
+    @Test
+    void theTwinkleStaysInItsRangeAndDiffersByGroup() {
+        double least = 1;
+        double most = 0;
+        boolean apart = false;
+        for (int group = 0; group < 12; group++) {
+            for (double seconds = 0; seconds < 60; seconds += 0.05) {
+                double light = StarMap.twinkle(group, seconds);
+                assertTrue(light >= 1 - StarMap.TWINKLE - 1e-9 && light <= 1 + 1e-9, "light " + light);
+                least = Math.min(least, light);
+                most = Math.max(most, light);
+                apart |= group > 0 && Math.abs(light - StarMap.twinkle(group - 1, seconds)) > 0.25;
+            }
+        }
+        assertTrue(least < 1 - StarMap.TWINKLE * 0.9 && most > 1 - StarMap.TWINKLE * 0.1, least + " to " + most);
+        assertTrue(apart, "two groups twinkle in step");
     }
 }

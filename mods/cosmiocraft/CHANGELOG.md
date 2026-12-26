@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.2.20
+
+- The Overworld's night sky is the pack's star map, seen through air: the stars in five colors and the Milky Way
+  that the Moon shows, in place of white dots. The Milky Way is faint there and the stars twinkle, each at its own
+  pace, and all of it fades with the daylight and in rain. ATMOSPHERICS' shooting stars cross it as before. In a
+  rocket's flight the stars stay in view all the way up: where the air thins they keep the light they had on the
+  ground, and as it ends they stop twinkling and the Milky Way gains the rest of its light.
+- With a shader pack the Overworld shows the same map: each of the pack's five draws it in place of its own stars,
+  under its own clouds and beside its own moon, at a brightness set for each pack. With Solas the map's Milky Way
+  takes the place of the pack's own; its aurora and its shooting stars stay.
+- The changes to shader packs know the Overworld as a pack's home: only what names it counts there, the pack is not
+  read a second time for it, and a change can be marked as depending on an option of the pack that a player can
+  switch off, so the log does not name it as a change the pack has outgrown.
+
 ## 0.2.19
 
 - The worlds without air have a new sky: the Moon, Mercury and the four orbits. In place of Northstar's white dots
