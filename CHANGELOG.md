@@ -5,6 +5,19 @@ it applies to a modpack: a new major version for a change that needs a new world
 new Minecraft version), a minor version for added or removed mods and quests, and a patch version for fixes and
 updated mod versions.
 
+## [1.10.5] - 2026-12-26
+
+The Overworld's night has a new sky: the colored stars and the Milky Way that the Moon shows, seen through air.
+
+### For Players
+
+- The Overworld's night has a new sky, with the CosmioCraft mod 0.2.20: the stars in five colors and the Milky Way
+  that the Moon shows, seen through air, so the Milky Way is faint and the stars twinkle. They fade with the daylight
+  and in rain, and the shooting stars cross them as before.
+- The same sky shows with each of the pack's five shader packs, which draw it in place of their own stars, under
+  their own clouds and beside their own moon.
+- In a rocket's flight the stars stay in view all the way up and reach their full light where the air ends.
+
 ## [1.10.4] - 2026-12-26
 
 The Moon, Mercury and the orbits have a new sky of colored stars with the Milky Way, the sun, Earth and the Moon are
@@ -1473,6 +1486,7 @@ The first public release.
 - An updater that backs up what it replaces, warns players, restarts the server, and undoes an update that doesn't
   start; `--rollback` undoes the last update.
 
+[1.10.5]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.10.5
 [1.10.4]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.10.4
 [1.10.3]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.10.3
 [1.10.2]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.10.2
