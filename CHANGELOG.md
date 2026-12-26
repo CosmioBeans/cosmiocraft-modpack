@@ -5,6 +5,25 @@ it applies to a modpack: a new major version for a change that needs a new world
 new Minecraft version), a minor version for added or removed mods and quests, and a patch version for fixes and
 updated mod versions.
 
+## [1.10.1] - 2026-12-25
+
+A villager's trades take the dark look, the pause menu's Spanish addresses no one, and the server's installer and
+uninstaller have their headings and labels in Title Case.
+
+### For Players
+
+- A villager's trades are dark rows in the dark look, with the CosmioCraft mod 0.2.16: the row under the mouse is the
+  lightest. They stayed tan in a dark window, and pink under the mouse.
+- In Spanish, the pause menu's playing time no longer addresses the reader, with the CosmioCraft mod 0.2.16:
+  "Tiempo de juego: 12 min".
+
+### For Servers
+
+- The installer's and the uninstaller's headings and labels are in Title Case, on Linux and on Windows ("Ready to
+  Install", "Server Folder:", "Whitelist: On"). Sentences stay as they are. The updater's own lines keep their form
+  for now: a server's dashboard reads the step lines of the release it updates to, so they follow once dashboards
+  in use read both forms, which they do from this release on.
+
 ## [1.10.0] - 2026-12-25
 
 The pack has music of its own: six space ambient tracks by Stellardrone, in the menus, the Overworld and space, with a
@@ -1398,6 +1417,7 @@ The first public release.
 - An updater that backs up what it replaces, warns players, restarts the server, and undoes an update that doesn't
   start; `--rollback` undoes the last update.
 
+[1.10.1]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.10.1
 [1.10.0]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.10.0
 [1.9.0]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.9.0
 [1.8.1]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.8.1
