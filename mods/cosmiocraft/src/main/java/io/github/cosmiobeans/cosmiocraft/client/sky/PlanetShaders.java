@@ -9,6 +9,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -103,9 +104,16 @@ public final class PlanetShaders {
         patches.uniforms(kind).forEach(uniform -> opened.cosmiocraft$properties().getCustomUniforms()
                 .addVariable(uniform.type(), uniform.name(), uniform.value(), true));
         String folder = pack.getDimensionMap().getOrDefault(EVERY_WORLD, "");
-        return new ProgramSet(AbsolutePackPath.fromAbsolutePath("/" + folder),
+        ProgramSet programs = new ProgramSet(AbsolutePackPath.fromAbsolutePath("/" + folder),
                 path -> stages(known.change(path.getPathString(), sources.apply(path), kind)),
                 opened.cosmiocraft$properties(), pack);
+        // All of the pack's programs are read by now.
+        List<String> unused = known.unused(kind);
+        if (!unused.isEmpty()) {
+            LOGGER.warn("{} has other code than its changes were written for; these fit none of its programs: {}",
+                    known.name(), String.join(" | ", unused));
+        }
+        return programs;
     }
 
     /**

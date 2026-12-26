@@ -113,11 +113,20 @@ public final class ShaderPatches {
                 return null;
             }
             for (Change change : code) {
-                if ((change.world == null || kinds(world).contains(change.world)) && path.matches(change.file)) {
+                if (change.counts(world) && path.matches(change.file)) {
                     result = change.apply(result);
                 }
             }
             return result;
+        }
+
+        /**
+         * The changes for a world that have changed nothing since the file was read. Once all of a pack's programs
+         * went through {@link #change}, these are the ones whose place the pack doesn't have: its code is no longer
+         * what they were written for.
+         */
+        public List<String> unused(String world) {
+            return code.stream().filter(change -> change.counts(world) && !change.used).map(Change::name).toList();
         }
     }
 
@@ -135,6 +144,16 @@ public final class ShaderPatches {
         private String replacement;
         /** What the new code needs declared, where the program doesn't yet: {@code "uniform vec3 skyColor"}. */
         private List<String> needs = List.of();
+        /** Whether it has changed a program. */
+        private transient boolean used;
+
+        private boolean counts(String world) {
+            return this.world == null || kinds(world).contains(this.world);
+        }
+
+        private String name() {
+            return (function != null ? "the start of " + function : replace) + (file.equals(".*") ? "" : " in " + file);
+        }
 
         private String apply(String source) {
             String changed;
@@ -145,7 +164,11 @@ public final class ShaderPatches {
             } else {
                 changed = Pattern.compile(replace).matcher(source).replaceAll(replacement);
             }
-            return changed.equals(source) ? source : declare(changed);
+            if (changed.equals(source)) {
+                return source;
+            }
+            used = true;
+            return declare(changed);
         }
 
         private String declare(String source) {

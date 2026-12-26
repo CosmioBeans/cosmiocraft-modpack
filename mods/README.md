@@ -61,8 +61,10 @@ the server, since a refused player's game has none of its files.
   each active only when that mod is loaded. The jars that update check downloaded into `config/Veinminer/update/`
   under an earlier pack are removed as the mod loads (`VeinminerDownloads`);
 - the skies of other worlds: ATMOSPHERICS leaves them to the mods they belong to, Northstar's worlds have a sun and no
-  weather where there is no air, and the pack's shader packs get the options and code changes each planet needs from
-  `assets/cosmiocraft/planet_shaders.json` ([Shader Packs on Planets](#shader-packs-on-planets));
+  weather where there is no air, the worlds without air show the pack's star map, the suns, planets and moons in
+  Northstar's skies are cubes ([The Skies](#the-skies)), and the pack's shader packs get the options and code changes
+  each planet needs from `assets/cosmiocraft/planet_shaders.json`
+  ([Shader Packs on Planets](#shader-packs-on-planets));
 - AmbientSounds' sounds by dimension (`assets/ambientsounds/basic/dimensions`): silent on the Moon, Mercury and the
   orbits, which have no air, and in the Undergarden and the Bumblezone, which have ambient sounds of their own; the
   deep dark's drone and dripping water in the Otherside. Its own files give the Nether and the End their low drones
@@ -201,10 +203,42 @@ than the land.
 - `code`: changes to its programs, as a pattern to replace or a line at the start of a function;
 - `programs`: programs of the mod's own in place of the pack's.
 
-A change whose pattern isn't in the pack does nothing, and where the changed programs don't compile, the pack's own are
-used. A shader pack added to the pack or updated is checked on the Moon, on Mars and in Noctilume, by day and by night
-(`fill-pack-client.py --extras iris` and the steps `shaders` and `screenshot` under
+A change whose place none of the pack's programs has does nothing, and the log names it when the planet's programs are
+made ("... has other code than its changes were written for; these fit none of its programs: ..."): an update of the
+pack has then rewritten the code the change was for, as Solas Shader 3.10 did with the line that keeps the stars and
+the planets in its sky. Where the changed programs don't compile, the pack's own are used. A shader pack added to the
+pack or updated is checked on the Moon, on Mars and in Noctilume, by day and by night, and the log of that game is
+read for that line (`fill-pack-client.py --extras iris` and the steps `shaders` and `screenshot` under
 [With the Pack's Mods](#with-the-packs-mods)).
+
+## The Skies
+
+The mod draws the stars of the pack's worlds from one star map (`client/sky/StarMap`): nine thousand stars in five
+colors, most of them faint and half of them gathered along the Milky Way, and the Milky Way itself as a band of square
+cells of one color each, about a degree wide, with a bright middle, a dark lane of dust and clouds of pink gas. The map
+is made from fixed numbers, so it is the same in every game and in every world that shows it. Northstar's worlds
+without air show it: the Moon, Mercury and the four orbits (`OwnSkies.airless`).
+
+There the map takes the place of Northstar's three layers of white stars (`NorthstarStarsMixin`, `StarSky`).
+Northstar still turns the sky with the time of day, sets the stars' brightness and tells a shader pack that stars are
+being drawn. The star programs that `planet_shaders.json` gives the shader packs keep each star's color in the worlds
+without air and draw white stars, as before, in the worlds with air.
+
+Northstar draws the sun, the planets and the moons of a sky as flat squares. Each becomes a cube with Northstar's
+picture on its faces (`NorthstarPlanetsMixin`, `CubeBodies`, `SkyCubes`). Three faces show. A planet or a moon turns
+once in two of the game's days and is lit from where the sun stands, so it has its phases without a picture for each
+(`NorthstarPhaseMixin` keeps the Moon's whole face); a sun shines by itself and, without a shader pack, has its light
+around it as three larger and fainter cubes (a shader pack makes a bright thing glow by itself). A body less than
+about one degree wide, which is every far planet, stays the dot that Northstar draws, and so does the planet below an
+orbit, which is one face of a cube seen from above. With Complementary, what glows as the sun does is told from a
+body's picture alone (lighter than 0.9 in every color), so the shaded faces of the sun glow like its lit one and the
+Moon's lightest pixels do not.
+
+The hooks are written for Northstar 0.6.6 and do nothing where its code differs: its own stars and squares then show
+again. The log says once in a game that each took ("The star map is drawn", "The sky's bodies are cubes"). After a
+Northstar update or a change here, the skies are looked at on the Moon, in Earth orbit and on Mars, by night and
+toward the sun, without a shader pack and with each of the pack's (`fill-pack-client.py --extras iris` and the steps
+`shaders` and `screenshot` under [With the Pack's Mods](#with-the-packs-mods)).
 
 ## The Menus
 

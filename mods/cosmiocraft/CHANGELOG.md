@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.2.19
+
+- The worlds without air have a new sky: the Moon, Mercury and the four orbits. In place of Northstar's white dots
+  they show the pack's own star map: nine thousand stars in five colors, from blue-white to red, most of them faint,
+  and the Milky Way as a band of square cells across the sky, with its bright middle, a dark lane of dust and clouds
+  of pink gas. The map is the same in every game and turns with the time of day.
+- The suns, planets and moons in Northstar's skies are cubes. Northstar draws each as a flat square; it is now a
+  cube with the same picture on its faces, three of which show. A planet or a moon turns once in two of the game's
+  days, and the sun lights the faces it reaches, so Earth seen from the Moon and the Moon seen from an orbit have
+  their phases from where the sun stands. The sun is a pale cube, without a shader pack with its light around it
+  in three fainter steps. The far planets stay dots, and the planet below an orbit stays the one face it is.
+- The pack's five shader packs show the map in its colors in those worlds: their star programs, which drew every
+  star white, pass each star's color on there, at a brightness set for each pack. With Complementary, only the sun
+  glows: the Moon's lightest pixels no longer shine like it.
+- Solas Shader 3.10 shows the stars, the sun, the planets and the moons of Northstar's worlds again. Its update
+  rewrote the line where the mod keeps them in its sky, so those skies were empty with it since pack 1.6.5, which
+  took that version. The log now names a change that fits none of a shader pack's programs ("... has other code than
+  its changes were written for ..."), which is how the next such update is noticed.
+
 ## 0.2.18
 
 - EMI's search bar no longer lies over a menu. EMI puts the bar in the middle of the screen's foot whatever is

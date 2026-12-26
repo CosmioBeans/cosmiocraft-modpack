@@ -20,7 +20,7 @@ import org.junit.jupiter.api.Test;
 /**
  * The changes the mod makes to shader packs' programs for Northstar's worlds: only the listed worlds and packs, a
  * world's own options before the shared ones, a function's new start and a missing declaration in the right place, and
- * an own program in place of the pack's.
+ * an own program in place of the pack's. A change that fits none of a pack's programs is named.
  */
 class ShaderPatchesTest {
     private static final String FILE = """
@@ -119,6 +119,19 @@ class ShaderPatchesTest {
     @Test
     void anOwnProgramIsChangedForAWorldLikeAnyOther() {
         assertEquals("#version 130\nvoid main() { dim(); }\n", pack().change("/world0/stars.fsh", null, "air glow"));
+    }
+
+    @Test
+    void aChangeThatFitsNoProgramIsNamed() {
+        ShaderPatches.Pack pack = pack();
+        assertEquals(List.of("the start of sky", "fog = (\\w+); in .*ground\\.fsh"), pack.unused("space"));
+        pack.change("/world0/any.fsh", SOURCE, "space");
+        pack.change("/ground.fsh", "mist = far;", "space");
+        assertEquals(List.of("fog = (\\w+); in .*ground\\.fsh"), pack.unused("space"));
+        pack.change("/ground.fsh", "fog = far;", "space");
+        assertEquals(List.of(), pack.unused("space"));
+        // The changes of another kind of world are not asked for.
+        assertEquals(3, pack.unused("air glow").size());
     }
 
     /** Every planet of the file has a kind the code knows, and every pack a name, options that mark it and changes. */
