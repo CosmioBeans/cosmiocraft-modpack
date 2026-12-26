@@ -57,6 +57,11 @@ final class ServerPage extends DashboardPart {
         packUpdate.start(kind, from);
     }
 
+    /** Asks GitHub for the newest release now: the page's Check Again. It changes nothing on the server. */
+    public void checkRelease() {
+        pack.checkNow();
+    }
+
     /** Changes a setting of server.properties; says whether the running game uses it already. */
     public Map<String, Object> setSetting(String key, String value, String from) throws RequestError {
         update.refuse();

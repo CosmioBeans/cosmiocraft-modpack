@@ -39,6 +39,7 @@ final class UpdateTests {
         r.test("Update: new major versions, downloads and the next release's own updater", () -> fetch(root.resolve("update-fetch")));
         r.test("Update on Windows: start.bat and START_COMMAND", () -> windows(root.resolve("update-windows")));
         r.test("Update from the dashboard: the plan as a file, the job, and what the page gets", () -> fromDashboard(root.resolve("update-dashboard")));
+        r.test("The newest release: asked again for a page after ten minutes, and at once on the owner's word", () -> newest(root.resolve("update-newest")));
         r.test("The dashboard's setup turns RCON on in a server.properties only its owner reads", () -> setup(root.resolve("update-setup")));
         r.test("Update output: colors and meters on a terminal, plain lines elsewhere", () -> terminal(root.resolve("update-terminal")));
     }
@@ -632,6 +633,101 @@ final class UpdateTests {
     }
 
     /** The setup command the installers run: RCON on, with a long random password that only the file's owner reads. */
+    /** GitHub's answer for a release, as the dashboard reads it. */
+    private static Pack.Reply release(String version) {
+        return new Pack.Reply(200, "{\"tag_name\":\"v" + version + "\",\"body\":\"Notes.\",\"html_url\":\"https://example.invalid/r\","
+            + "\"published_at\":\"2026-01-02T03:04:05Z\"}");
+    }
+
+    private static String latestOf(Map<String, Object> status) {
+        return Json.string(Json.object(status.get("latest")).get("version"));
+    }
+
+    private static void newest(Path folder) throws Exception {
+        Path s = folder.resolve("server");
+        Path file = s.resolve("cosmiocraft/release/pack/release.json");
+        write(file, "{\"name\":\"CosmioCraft\",\"version\":\"1.0.0\",\"repository\":\"example/pack\"}");
+        long[] now = {1_800_000_000_000L};
+        List<String> asked = new ArrayList<>();
+        Pack.Reply[] reply = {release("1.0.0")};
+        boolean[] down = {false};
+        Pack pack = new Pack(s, repo -> {
+            asked.add(repo);
+            if (down[0]) throw new IOException("no route");
+            return reply[0];
+        }, () -> now[0]);
+
+        // A reader that does not ask (the sidebar's notice, the console's commands) never reaches GitHub.
+        same(null, pack.status(false).get("latest"));
+        same(null, pack.status(false).get("checked"));
+        same(0, asked.size());
+
+        // The first reader that asks gets GitHub's answer and the time it was asked.
+        Map<String, Object> first = pack.status(true);
+        same(List.of("example/pack"), asked);
+        same("1.0.0", latestOf(first));
+        same(now[0], first.get("checked"));
+        same(1767323045000L, Json.object(first.get("latest")).get("published"));
+
+        // A release that comes out a minute later: a page keeps its answer for ten minutes, then asks again.
+        reply[0] = release("1.0.1");
+        now[0] += 60_000;
+        same("1.0.0", latestOf(pack.status(true)));
+        now[0] += Pack.FRESH_MS - 60_000;
+        same("1.0.0", latestOf(pack.status(true)));
+        same(1, asked.size());
+        now[0] += 1;
+        Map<String, Object> later = pack.status(true);
+        same("1.0.1", latestOf(later));
+        same(now[0], later.get("checked"));
+        same(2, asked.size());
+
+        // The owner's Check Again asks whatever the answer's age, but twice a minute at most.
+        reply[0] = release("1.0.2");
+        now[0] += 10_000;
+        pack.checkNow();
+        same(2, asked.size());
+        same("1.0.1", latestOf(pack.status(false)));
+        now[0] += Pack.AGAIN_MS;
+        pack.checkNow();
+        same(3, asked.size());
+        same("1.0.2", latestOf(pack.status(false)));
+
+        // GitHub refuses, then cannot be reached: the last answer stays, the page gets the reason, and a page's
+        // next reading waits its ten minutes like any other.
+        reply[0] = new Pack.Reply(403, "{}");
+        now[0] += Pack.AGAIN_MS + 1;
+        pack.checkNow();
+        Map<String, Object> refusedBy = pack.status(true);
+        same(4, asked.size());
+        same("1.0.2", latestOf(refusedBy));
+        same("github.status", Json.object(refusedBy.get("checkError")).get("code"));
+        same(now[0], refusedBy.get("checked"));
+        down[0] = true;
+        now[0] += Pack.FRESH_MS + 1;
+        Map<String, Object> unreachable = pack.status(true);
+        same(5, asked.size());
+        same("1.0.2", latestOf(unreachable));
+        same("github.unreachable", Json.object(unreachable.get("checkError")).get("code"));
+
+        // An answer clears the reason.
+        down[0] = false;
+        reply[0] = release("1.0.2");
+        now[0] += Pack.AGAIN_MS + 1;
+        pack.checkNow();
+        same(6, asked.size());
+        same(null, pack.status(false).get("checkError"));
+
+        // A release that names no repository, or not as owner/name, is asked about nowhere.
+        for (String repository : List.of("", ",\"repository\":\"https://example.invalid/pack\"")) {
+            write(file, "{\"name\":\"CosmioCraft\",\"version\":\"1.0.0\"" + repository + "}");
+            now[0] += Pack.FRESH_MS + 1;
+            same(null, pack.status(true).get("repository"));
+            pack.checkNow();
+        }
+        same(6, asked.size());
+    }
+
     private static void setup(Path folder) throws Exception {
         Path s = server(folder);
         Path props = s.resolve("server.properties");

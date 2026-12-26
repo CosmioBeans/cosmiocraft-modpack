@@ -871,7 +871,7 @@ export default {
     },
 
     pack: 'Pack',
-    packFacts: { installed: 'Instalado', latest: 'Última versión' },
+    packFacts: { installed: 'Instalado', latest: 'Última versión', checked: 'Última búsqueda' },
     upToDate: 'Actualizado.',
     available: (version) => `Está disponible la versión ${version}.`,
     updateHow: (command) =>
@@ -879,6 +879,7 @@ export default {
     pending: (version) =>
       `La versión ${version} ya está descargada y se instala en el próximo inicio del servidor, antes de que arranque el juego.`,
     notes: 'Notas de la versión',
+    checkAgain: 'Volver a buscar',
     checkFailed: (problem) => `Falló la búsqueda de actualizaciones: ${problem}`,
     showChanges: 'Ver cambios',
     updateAtStart: 'Actualizar en el próximo inicio',

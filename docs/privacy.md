@@ -149,7 +149,8 @@ Each of these sees the computer's IP address, or the server's for what the serve
 
 The server dashboard and the updater (`server/`) run on the server, not on players' computers:
 
-- The dashboard asks `api.github.com` for the pack's newest release once an hour, to show whether an update is out.
+- The dashboard asks `api.github.com` for the pack's newest release once an hour, when its Server page is opened
+  with an answer older than ten minutes, and on **Check Again** there, to show whether an update is out.
 - Adding a player to the whitelist or the operators by name sends only that name to Mojang's `api.mojang.com`, for
   its account id.
 - The updater downloads the release and its files from the sites in the table above. Without Java on the server, the

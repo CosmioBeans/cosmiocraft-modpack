@@ -359,6 +359,9 @@ public final class Web {
                     } else if ("update".equals(action) || "update-check".equals(action)) {
                         d.serverPage.packUpdate(action.equals("update") ? "update" : "check", address);
                         send(x, 200, Map.of("done", true));
+                    } else if ("release-check".equals(action)) {
+                        d.serverPage.checkRelease();
+                        send(x, 200, Map.of("done", true));
                     } else if ("maintenance".equals(action)) {
                         d.maintenance(Boolean.TRUE.equals(b.get("on")), address);
                         send(x, 200, Map.of("done", true));

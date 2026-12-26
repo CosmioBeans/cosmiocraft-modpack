@@ -308,8 +308,10 @@ square of the chosen radius (16 to 100,000 blocks) around the spawn in the Overw
 
 The **Game Server** view has:
 
-- **Pack:** the installed and newest versions, and the newest release's notes. With a newer release, **Show Changes**
-  compares it with the server and lists what an update would add, replace, remove and set, and changes nothing.
+- **Pack:** the installed and newest versions, and the newest release's notes. The dashboard asks GitHub for the
+  newest release once an hour, and when this page is opened with an answer older than ten minutes; **Check Again**
+  asks at once, and **Checked** says when it last asked. With a newer release, **Show Changes** compares it with the
+  server and lists what an update would add, replace, remove and set, and changes nothing.
   **Update at Next Start** downloads the release while the server runs, to go in at its next start; **Update Now**
   installs it while the server is stopped. Both run the updater of [Updating](#updating) with `--yes`, as the account
   the dashboard runs as; the panel shows the step the updater is at and, when it stops, its reason, and the logbook

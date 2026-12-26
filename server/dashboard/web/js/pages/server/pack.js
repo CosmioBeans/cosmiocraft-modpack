@@ -1,5 +1,5 @@
-// The Server page's pack panel: the pack installed, the latest release and its notes, and the updater's job started
-// from here: a comparison with the release, or the update itself.
+// The Server page's pack panel: the pack installed, the latest release with its notes and when GitHub was last asked
+// for it, and the updater's job started from here: a comparison with the release, or the update itself.
 import { post } from '../../api.js';
 import {
   h, fill, redraw, sq, button, rowButton, code, words,
@@ -72,15 +72,23 @@ export function packView(pack, page) {
       if (notesOpen) unfold(text);
       toggle.setAttribute('aria-expanded', String(notesOpen));
     }, '', { 'aria-expanded': String(notesOpen) }) : null;
-    redraw(pack.tools, toggle);
+    // The dashboard asks GitHub by itself once an hour, and when this page is opened with an answer older than ten
+    // minutes. The button asks now; what GitHub says, or why it could not be asked, is in the page read after it.
+    const asked = h('div', { class: 'form-result' });
+    const check = p.repository && !job
+      ? action(rowButton, S.checkAgain, () => post('server', { action: 'release-check' }).then(() => ''), { where: asked, after: page.load })
+      : null;
+    redraw(pack.tools, check, toggle);
     fill(pack.body,
       values([
         [S.packFacts.installed, p.installed ? `${p.name} ${p.installed}` : null],
         [S.packFacts.latest, latest ? [latest.version, latest.published ? h('span', { class: 'tag' }, ago(latest.published)) : null] : null],
+        [S.packFacts.checked, p.checked ? ago(p.checked) : null],
         ['Minecraft', p.minecraft],
         ['NeoForge', p.neoforge],
       ]),
       lines,
+      asked,
       found,
       text);
   }

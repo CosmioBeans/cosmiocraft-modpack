@@ -12,23 +12,63 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.function.LongSupplier;
 
 /**
- * The installed release of the pack (from the updater's files) and the newest one on GitHub, asked at most once an
- * hour. GitHub is only asked for the repository's public release list.
+ * The installed release of the pack (from the updater's files) and the newest one on GitHub. GitHub is only asked
+ * for the repository's latest public release: by the dashboard itself once an hour, when the Server page is read
+ * and the answer is older than ten minutes, and when the owner asks from that page.
  */
 public final class Pack {
-    private static final long CHECK_EVERY_MS = 3_600_000;
+    /** One request for a repository's latest release. */
+    interface GitHub {
+        Reply latest(String repo) throws IOException, InterruptedException;
+    }
+
+    /** GitHub's answer: the HTTP status and the text. */
+    record Reply(int status, String body) {
+    }
+
+    /**
+     * An answer older than this is asked for again when the Server page is read, so the page offers a release
+     * within minutes of its publication. An open page then asks six times an hour, of the 60 GitHub answers an
+     * address without an account.
+     */
+    static final long FRESH_MS = 600_000;
+    /** The owner's own request asks whatever the answer's age, unless it is younger than this. */
+    static final long AGAIN_MS = 30_000;
 
     private final Path server;
-    private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(8))
-        .followRedirects(HttpClient.Redirect.NORMAL).build();
+    private final GitHub github;
+    private final LongSupplier clock;
     private Map<String, Object> latest;
     private long checkedAt;
     private Problem checkError;
 
     public Pack(Path server) {
+        this(server, new Api(), System::currentTimeMillis);
+    }
+
+    /** With the tests' GitHub and clock. */
+    Pack(Path server, GitHub github, LongSupplier clock) {
         this.server = server;
+        this.github = github;
+        this.clock = clock;
+    }
+
+    /** GitHub's own API, asked without an account. */
+    private static final class Api implements GitHub {
+        private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(8))
+            .followRedirects(HttpClient.Redirect.NORMAL).build();
+
+        @Override
+        public Reply latest(String repo) throws IOException, InterruptedException {
+            HttpRequest req = HttpRequest.newBuilder(URI.create("https://api.github.com/repos/" + repo + "/releases/latest"))
+                .timeout(Duration.ofSeconds(10)).header("Accept", "application/vnd.github+json")
+                .header("User-Agent", "CosmioCraft-server-dashboard").GET().build();
+            HttpResponse<String> res = http.send(req, HttpResponse.BodyHandlers.ofString());
+            return new Reply(res.statusCode(), res.body());
+        }
     }
 
     Map<String, Object> release() {
@@ -69,7 +109,7 @@ public final class Pack {
         Map<String, Object> l = new LinkedHashMap<>();
         l.put("version", version);
         latest = l;
-        checkedAt = System.currentTimeMillis();
+        checkedAt = clock.getAsLong();
     }
 
     public synchronized Map<String, Object> status(boolean ask) {
@@ -81,26 +121,39 @@ public final class Pack {
         if (pending != null) m.put("pending", pending);
         m.put("minecraft", Json.string(release.get("minecraft")));
         m.put("neoforge", Json.string(Json.object(release.get("neoforge")).get("version")));
-        String repo = Json.string(release.get("repository"));
-        if (repo != null && repo.matches("[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+")) {
+        String repo = repository(release);
+        if (repo != null) {
             m.put("repository", repo);
-            if (ask && System.currentTimeMillis() - checkedAt > CHECK_EVERY_MS) check(repo);
+            if (ask && clock.getAsLong() - checkedAt > FRESH_MS) check(repo);
         }
         if (latest != null) m.put("latest", latest);
+        if (checkedAt > 0) m.put("checked", checkedAt);
         if (checkError != null) m.put("checkError", checkError.toJson());
         return m;
     }
 
+    /**
+     * Asks GitHub now, on the owner's word from the Server page. An answer younger than half a minute stays, so
+     * a button pressed over and over asks twice a minute at most.
+     */
+    public synchronized void checkNow() {
+        String repo = repository(release());
+        if (repo != null && clock.getAsLong() - checkedAt > AGAIN_MS) check(repo);
+    }
+
+    /** The repository the installed release names, as owner/name; null without one. */
+    private static String repository(Map<String, Object> release) {
+        String repo = Json.string(release.get("repository"));
+        return repo != null && repo.matches("[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+") ? repo : null;
+    }
+
     private void check(String repo) {
-        checkedAt = System.currentTimeMillis();
-        HttpRequest req = HttpRequest.newBuilder(URI.create("https://api.github.com/repos/" + repo + "/releases/latest"))
-            .timeout(Duration.ofSeconds(10)).header("Accept", "application/vnd.github+json")
-            .header("User-Agent", "CosmioCraft-server-dashboard").GET().build();
+        checkedAt = clock.getAsLong();
         try {
-            HttpResponse<String> res = http.send(req, HttpResponse.BodyHandlers.ofString());
-            if (res.statusCode() != 200) {
-                checkError = new Problem("github.status", "GitHub returned HTTP " + res.statusCode() + ".",
-                    "status", res.statusCode());
+            Reply res = github.latest(repo);
+            if (res.status() != 200) {
+                checkError = new Problem("github.status", "GitHub returned HTTP " + res.status() + ".",
+                    "status", res.status());
                 return;
             }
             Map<String, Object> r = Json.object(Json.parse(res.body()));
