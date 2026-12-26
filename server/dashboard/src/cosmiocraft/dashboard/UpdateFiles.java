@@ -15,8 +15,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Puts an update in while the server is stopped: the world's backup, NeoForge, the mods, the gun packs, the folders
@@ -284,20 +282,22 @@ final class UpdateFiles extends UpdatePart {
     }
 
     /**
-     * The server list's message names the release when the owner put "CosmioCraft 1.2.3" in it: that version becomes
-     * this one. It is never added. Every other byte of server.properties stays as it was. The game reads the file when
-     * it starts, so a running server shows it from its next start.
+     * The server list's message names the release where it names the pack, Minecraft or NeoForge with a version
+     * ("CosmioCraft 1.2.3", "NeoForge 21.1.267"): those versions become this release's (MotdVersions). None is ever
+     * added. Every other byte of server.properties stays as it was. The game reads the file when it starts, so a
+     * running server shows it from its next start.
      */
     void stampMotd(UpdateBackup bk) throws IOException {
         Path props = server.resolve("server.properties");
-        if (!Files.isRegularFile(props) || !release.version.matches("[0-9]+\\.[0-9]+\\.[0-9]+")) return;
+        if (!Files.isRegularFile(props)) return;
+        MotdVersions.Versions versions = new MotdVersions.Versions(release.name, release.version, release.minecraft, release.neoforge);
         String text = new String(Files.readAllBytes(props), StandardCharsets.ISO_8859_1);
         String[] lines = text.split("\n", -1);
-        Pattern stamp = Pattern.compile(Pattern.quote(release.name) + " [0-9]+\\.[0-9]+\\.[0-9]+");
+        List<String> named = new ArrayList<>();
         boolean changed = false;
         for (int i = 0; i < lines.length; i++) {
             if (!lines[i].startsWith("motd=")) continue;
-            String now = stamp.matcher(lines[i]).replaceAll(Matcher.quoteReplacement(release.name + " " + release.version));
+            String now = MotdVersions.stamp(lines[i], versions, named);
             if (!now.equals(lines[i])) {
                 lines[i] = now;
                 changed = true;
@@ -311,7 +311,7 @@ final class UpdateFiles extends UpdatePart {
         }
         // The file holds the RCON password: the new one is private until it has the old one's owner and permissions.
         FileReplace.write(props, String.join("\n", lines).getBytes(StandardCharsets.ISO_8859_1));
-        note("Server list message: now names " + release.name + " " + release.version);
+        note("Server list message: now names " + String.join(", ", named));
     }
 
     /** The release that was just applied becomes the server's current one, and cosmiocraft/state says so. */

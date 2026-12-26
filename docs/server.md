@@ -319,8 +319,10 @@ The **Game Server** view has:
   updater, the panel names the terminal's command instead: on a system service without the updater's start step (set
   up by 1.2.1 or earlier).
 - **Server List:** the message under the server's name (`motd`, two lines at most) and the icon (`server-icon.png`, a
-  64 by 64 PNG of at most 256 KB). The file replaced is copied to the updater's backup folder first. Both show from
-  the server's next start.
+  64 by 64 PNG of at most 256 KB). **Default Message** puts the message a new server starts with into the two lines:
+  the pack, Minecraft and NeoForge with the installed versions. The panel names the versions in the message that
+  an [update](#updating) keeps current. The file replaced is copied to the updater's backup folder first. Both show
+  from the server's next start.
 - **Planned Restart:** one minute to seven days ahead, with the usual warning, kept in
   `cosmiocraft/server-mod/control.json` so that it outlasts a dashboard restart. It is dropped when the restart fails,
   when the server is not running at that time, and when the time passed more than five minutes earlier (the
@@ -467,9 +469,12 @@ A new major version (2.0.0, for example) can need a new world, so the updater as
 Only one update runs at a time: the updater keeps its process id in `cosmiocraft/lock/pid`, and the next update takes
 over a lock whose process has gone (one taker at a time, through `cosmiocraft/lock.takeover`). A second line in that
 file tells the updater from a program that got the same id after the machine restarted, so a power cut during an
-update leaves no lock to remove by hand. Work folders that a killed update left behind go at the next update. When the
-server list's message (`motd`) names the pack with a version, such as `CosmioCraft 1.2.1`, each update writes the new
-version into it; nothing else in `server.properties` changes.
+update leaves no lock to remove by hand. Work folders that a killed update left behind go at the next update.
+
+A new server's message in the server list (`motd`) names the pack, Minecraft and NeoForge with their versions. Where
+a message names one of them with a version, such as `CosmioCraft 1.2.1`, `Minecraft 1.21.1` or `NeoForge 21.1.267`,
+each update writes the release's version there, also where formatting codes stand between the name and the number.
+A version is never added to a message without one, and nothing else in `server.properties` changes.
 
 Players need the same release as the server; the CosmioCraft app offers the update when it opens.
 

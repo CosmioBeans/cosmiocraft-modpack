@@ -2473,13 +2473,16 @@ details[open] summary {
   image-rendering: pixelated;
 }
 
-/* The server list shows a message in gray unless a code colors it, and cuts a line that is too long. */
+/*
+ * The server list shows a message in gray unless a code colors it, and cuts a line that is too long. The letters
+ * are small enough for the pack's own message to show whole in the panel at half a window's width.
+ */
 .motd-line {
   display: block;
   min-height: 1.4em;
   overflow: hidden;
   color: #808080;
-  font: 500 16px/1.4 var(--font-mono);
+  font: 500 14px/1.4 var(--font-mono);
   white-space: pre;
 }
 

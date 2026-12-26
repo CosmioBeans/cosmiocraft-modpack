@@ -1966,6 +1966,19 @@ class Titles(unittest.TestCase):
         wrong = {f"{name}:{n}": titles.title_case(text) for n, name, text in steps + labels if titles.problems(text)}
         self.assertEqual(wrong, {}, "server/: headings and labels not in Title Case (tools/titles.py)")
 
+    def test_the_packs_server_list_message_is_the_one_the_dashboard_tests_stamp(self):
+        """A new server's message names the pack, Minecraft and NeoForge with stand-in numbers, which the updater
+        replaces (MotdVersions.java). The dashboard's tests stamp this very line, so a message changed here is
+        changed there, and one the updater would not find fails there."""
+        with open(os.path.join(ROOT, "pack", "server.properties"), encoding="ascii") as f:
+            lines = [line.rstrip("\n") for line in f if line.startswith("motd=")]
+        self.assertEqual(len(lines), 1)
+        with open(os.path.join(ROOT, "server", "dashboard", "test", "cosmiocraft", "dashboard", "ServerTests.java"),
+                  encoding="utf-8") as f:
+            self.assertIn('PACK_MOTD = "%s";' % lines[0].replace("\\", "\\\\"), f.read())
+        for name in ("CosmioCraft", "Minecraft", "NeoForge"):
+            self.assertRegex(lines[0], name + r"(?:\\u00A7[0-9a-z]| )+0\.0\.0", name)
+
     def test_a_label_a_sentence_and_a_piece_of_one(self):
         for label in ("Check Again", "Online, No Players", "Voice Chat: Checking", "12 Quests", "Backing Up…"):
             self.assertTrue(titles.is_label(label) or label[0].isdigit(), label)

@@ -930,6 +930,7 @@ export default {
     token: (token) => `At each update the pack updater writes the new version into ${token}.`,
     noToken: (token) => `With ${token} in the message, the pack updater keeps the version current at each update.`,
     save: 'Save Message',
+    defaultMessage: 'Default Message',
     saved: 'Saved in server.properties.',
     icon: 'Icon',
     iconRule: 'PNG, 64 × 64 pixels.',

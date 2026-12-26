@@ -952,6 +952,7 @@ export default {
     token: (token) => `En cada actualización, el actualizador del pack escribe la versión nueva en ${token}.`,
     noToken: (token) => `Con ${token} en el mensaje, el actualizador del pack mantiene la versión al día en cada actualización.`,
     save: 'Guardar mensaje',
+    defaultMessage: 'Mensaje predeterminado',
     saved: 'Guardado en server.properties.',
     icon: 'Ícono',
     iconRule: 'PNG de 64 × 64 píxeles.',

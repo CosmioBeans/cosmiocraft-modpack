@@ -25,6 +25,8 @@ final class ServerPage extends DashboardPart {
         listing.put("packName", name == null || name.isEmpty() ? "CosmioCraft" : name);
         String version = Json.string(release.get("version"));
         if (version != null && !version.isEmpty()) listing.put("version", version);
+        String standard = serverList.defaultMotd(release);
+        if (standard != null) listing.put("defaultMotd", standard);
         m.put("listing", listing);
         Map<String, Object> versions = pack.status(true);
         versions.put("command", config.updateCommand());

@@ -249,7 +249,7 @@ final class UpdateTests {
     private static Path server(Path folder) throws IOException {
         Path s = folder.resolve("server");
         Files.createDirectories(s.resolve("cosmiocraft"));
-        write(s.resolve("server.properties"), "#Minecraft server properties\nlevel-name=world\nmotd=CosmioCraft 0.9.0 \\u00a7aopen\n");
+        write(s.resolve("server.properties"), "#Minecraft server properties\nlevel-name=world\nmotd=CosmioCraft 0.9.0 \\u00a7aopen, NeoForge \\u00a7f1.0\n");
         write(s.resolve("world/level.dat"), "level");
         write(s.resolve("mods/own-mod.jar"), "theirs");
         write(s.resolve("user_jvm_args.txt"), "-Xmx6G\n");
@@ -297,7 +297,10 @@ final class UpdateTests {
         same("{\n  \"client\": {\n    \"allow\": false\n  }\n}\n", text(s.resolve("config/y.json")));
         same("enable: true\n", text(s.resolve("config/z.txt")));
         same("one", text(s.resolve("config/ftbquests/quests/chapters/one.snbt")));
-        yes(text(s.resolve("server.properties")).contains("motd=CosmioCraft 1.0.0 \\u00a7aopen\n"), "the motd names the release");
+        // The message names the release and its NeoForge, also behind a formatting code.
+        yes(text(s.resolve("server.properties")).contains("motd=CosmioCraft 1.0.0 \\u00a7aopen, NeoForge \\u00a7f21.1.100\n"),
+            "the motd names the release: " + text(s.resolve("server.properties")));
+        yes(install.out.contains("Server list message: now names CosmioCraft 1.0.0, NeoForge 21.1.100"), install.out);
         String st = state(s);
         yes(st.startsWith("version=1.0.0\nneoforge=21.1.100\nmod=a.jar\nmod=b.jar\n"), st);
         yes(st.contains("setting=config/x-server.toml|general|limit\t16\n") && st.contains("setting=config/y.json|client.allow\tfalse\n"), st);
@@ -739,7 +742,7 @@ final class UpdateTests {
             same("true", p.getProperty("enable-rcon"));
             yes(p.getProperty("rcon.password", "").length() >= 40, "a long random password");
             yes(text(props).replace("\r\n", "\n").startsWith(
-                "#Minecraft server properties\nlevel-name=world\nmotd=CosmioCraft 0.9.0 \\u00a7aopen\n"), "the other lines as they were: " + text(props));
+                "#Minecraft server properties\nlevel-name=world\nmotd=CosmioCraft 0.9.0 \\u00a7aopen, NeoForge \\u00a7f1.0\n"), "the other lines as they were: " + text(props));
             yes(Files.isRegularFile(s.resolve("cosmiocraft/dashboard.conf")), "dashboard.conf");
             if (!Machine.WINDOWS) {
                 same("rw-------", java.nio.file.attribute.PosixFilePermissions.toString(Files.getPosixFilePermissions(props)));

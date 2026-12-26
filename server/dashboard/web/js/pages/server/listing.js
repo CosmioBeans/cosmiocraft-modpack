@@ -1,5 +1,5 @@
 // The Server page's server list panel: the server's line in players' server lists. Its message in two lines with
-// Minecraft's formatting codes and a preview, and its icon.
+// Minecraft's formatting codes and a preview, the versions an update keeps current in it, and its icon.
 import { post, postFile } from '../../api.js';
 import { h, fill, button, code, words, note, errorText } from '../../ui.js';
 import { t, problemText } from '../../i18n.js';
@@ -11,6 +11,20 @@ import { t, problemText } from '../../i18n.js';
 const COLOURS = '0123456789abcdef';
 const STYLES = 'lonmkr';
 const OBFUSCATED = 'abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ0123456789#$%&@';
+
+/**
+ * The names with a version that an update keeps current in the message, as the updater finds them
+ * (MotdVersions.java): the name, then spaces or formatting codes, then the number. Each as the message shows it,
+ * without the codes ("CosmioCraft 1.2.3").
+ */
+export function versionsNamed(message, packName) {
+  const out = [];
+  for (const name of [packName, 'Minecraft', 'NeoForge']) {
+    const re = new RegExp(`${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?:[ \t]|§[0-9A-Za-z])+(\\d+(?:\\.\\d+){1,3})`, 'g');
+    for (const m of message.matchAll(re)) out.push(`${name} ${m[1]}`);
+  }
+  return out;
+}
 
 /** The server list's line in its panel. Returns { draw }, called after every load. */
 export function listingView(listing, page) {
@@ -75,6 +89,13 @@ export function listingView(listing, page) {
       }
     });
 
+    // The message a new server of this release starts with, put into the two lines; Save Message writes it.
+    const standard = button(S.defaultMessage, () => {
+      ed.set(page.data.listing.defaultMotd);
+      ed.dirty = true;
+      ed.update();
+    });
+
     const file = h('input', { type: 'file', accept: 'image/png,.png', class: 'visually-hidden', id: 'icon-file' });
     const iconResult = h('div', { class: 'form-result' });
     const current = h('div', { class: 'icon-current' });
@@ -116,8 +137,13 @@ export function listingView(listing, page) {
           ? h('img', { src: `/api/icon?v=${page.data.listing.icon}`, width: 64, height: 64, alt: '' })
           : null);
         const name = page.data.listing.packName ?? 'CosmioCraft';
-        const found = value().match(new RegExp(`${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} \\d+\\.\\d+\\.\\d+`));
-        fill(token, found ? words(S.token('{0}'), code(found[0])) : words(S.noToken('{0}'), code(`${name} <version>`)));
+        const found = versionsNamed(value(), name);
+        const list = (items) => items.flatMap((item, i) => (i ? [', ', code(item)] : [code(item)]));
+        fill(token, found.length
+          ? words(S.token('{0}'), list(found))
+          : words(S.noToken('{0}'), list([name, 'Minecraft', 'NeoForge'].map((n) => `${n} <version>`))));
+        standard.hidden = !page.data.listing.defaultMotd;
+        standard.disabled = value() === page.data.listing.defaultMotd;
         fill(current, page.data.listing.icon
           ? [h('img', { src: `/api/icon?v=${page.data.listing.icon}`, width: 64, height: 64, alt: S.icon }), h('span', { class: 'quiet' }, S.iconRule)]
           : h('span', { class: 'quiet' }, S.noIcon, ' ', S.iconRule));
@@ -131,7 +157,7 @@ export function listingView(listing, page) {
       warnings,
       h('div', { class: 'motd-preview', 'aria-label': S.preview }, icon, preview),
       token,
-      h('div', { class: 'actions motd-save' }, save),
+      h('div', { class: 'actions motd-save' }, save, standard),
       result,
       h('h3', { class: 'panel-subhead flat' }, S.icon),
       h('div', { class: 'icon-row' }, current, file, h('label', { class: 'button small', for: 'icon-file' }, S.chooseIcon)),

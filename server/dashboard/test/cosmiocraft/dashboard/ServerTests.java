@@ -58,6 +58,8 @@ final class ServerTests {
         r.test("The history start leaves earlier history out, and deletes nothing", () -> historyStart(root.resolve("history")));
         r.test("The motd is written with escapes, keeping comments and order", () -> motdWriter(root.resolve("motd")));
         r.test("The motd check", ServerTests::motdCheck);
+        r.test("The motd's versions: the pack's, Minecraft's and NeoForge's, also behind formatting codes", ServerTests::motdVersions);
+        r.test("The default motd is the release's own line with the release's versions", () -> motdDefault(root.resolve("motd-default")));
         r.test("The web server closes a request that doesn't arrive, and connections past its limit", ServerTests::webLimits);
         r.test("Server settings: limits, defaults, and a change the running game takes or not", () -> settings(root.resolve("settings")));
         r.test("Only a whole 64 x 64 PNG becomes the icon", () -> icon(root.resolve("icon")));
@@ -326,6 +328,73 @@ final class ServerTests {
         same(" lead", ServerProperties.read(lf).getProperty("motd"));
         same(null, ServerProperties.keyOf(List.of("# x"), 0, 1));
         same("a b", ServerProperties.keyOf(List.of("a\\ b = c"), 0, 1));
+    }
+
+    /** The line pack/server.properties gives a new server; tools/test-tools.py holds the pack's file to it. */
+    static final String PACK_MOTD = "motd=\\u00A7a\\u00A7lCosmioCraft\\u00A7r \\u00A7f0.0.0\\n\\u00A77Minecraft 0.0.0, NeoForge 0.0.0";
+
+    private static void motdVersions() {
+        MotdVersions.Versions v = new MotdVersions.Versions("CosmioCraft", "1.11.0", "1.21.1", "21.1.300");
+        List<String> changed = new ArrayList<>();
+        // The pack's own line, as the file holds it: every stand-in number becomes the release's.
+        same("motd=\\u00A7a\\u00A7lCosmioCraft\\u00A7r \\u00A7f1.11.0\\n\\u00A77Minecraft 1.21.1, NeoForge 21.1.300",
+            MotdVersions.stamp(PACK_MOTD, v, changed));
+        same(List.of("CosmioCraft 1.11.0", "Minecraft 1.21.1", "NeoForge 21.1.300"), changed);
+
+        // The sign itself, as a hand-written file holds it in ISO 8859-1 or (two bytes, read as ISO 8859-1) in UTF-8.
+        same("motd=\u00A7aCosmioCraft\u00A7r \u00A771.11.0 on NeoForge \u00C2\u00A7f21.1.300",
+            MotdVersions.stamp("motd=\u00A7aCosmioCraft\u00A7r \u00A771.2.3 on NeoForge \u00C2\u00A7f1.21.1", v, null));
+        // As the dashboard holds a message: the sign and a real line break.
+        same("\u00A7a\u00A7lCosmioCraft \u00A7r1.11.0\nMinecraft 1.21.1", MotdVersions.stamp("\u00A7a\u00A7lCosmioCraft \u00A7r1.2.3\nMinecraft 1.20", v, null));
+
+        // Nothing is added, a name alone gets no number, and only a number that differs counts as a change.
+        changed.clear();
+        same("motd=A Minecraft Server", MotdVersions.stamp("motd=A Minecraft Server", v, changed));
+        same("motd=CosmioCraft, with NeoForge. 1.2.3", MotdVersions.stamp("motd=CosmioCraft, with NeoForge. 1.2.3", v, changed));
+        same("motd=CosmioCraft1.2.3", MotdVersions.stamp("motd=CosmioCraft1.2.3", v, changed));
+        same("motd=CosmioCraft 1.11.0.", MotdVersions.stamp("motd=CosmioCraft 1.11.0.", v, changed));
+        same(List.of(), changed);
+        // Both places that name the pack, and the rest of the line as it was.
+        same("motd=CosmioCraft 1.11.0 (CosmioCraft 1.11.0-rc) 1.2.3", MotdVersions.stamp("motd=CosmioCraft 1.2.3 (CosmioCraft 1.3.0-rc) 1.2.3", v, changed));
+        same(List.of("CosmioCraft 1.11.0"), changed);
+
+        // A version that is no plain number, such as a test build's, is written nowhere.
+        MotdVersions.Versions dev = new MotdVersions.Versions("CosmioCraft", "dev", "1.21.1", "21.1.300-beta");
+        same("motd=CosmioCraft 1.2.3, Minecraft 1.21.1, NeoForge 21.1.267",
+            MotdVersions.stamp("motd=CosmioCraft 1.2.3, Minecraft 1.21, NeoForge 21.1.267", dev, null));
+    }
+
+    private static void motdDefault(Path server) throws Exception {
+        Path pack = server.resolve("cosmiocraft").resolve("release").resolve("pack");
+        Files.createDirectories(pack);
+        Files.writeString(server.resolve("server.properties"), "motd=Ours\n");
+        ServerList list = new ServerList(new Config(server), new ServerProperties(server));
+        Map<String, Object> release = Json.object(Json.parse(
+            "{\"name\":\"CosmioCraft\",\"version\":\"1.11.0\",\"minecraft\":\"1.21.1\",\"neoforge\":{\"version\":\"21.1.300\"}}"));
+
+        // A release without the pack's file, or whose file has no message, has no default.
+        same(null, list.defaultMotd(release));
+        Files.writeString(pack.resolve("server.properties"), "view-distance=10\n");
+        same(null, list.defaultMotd(release));
+
+        // The pack's line with this release's versions, as the page's two fields take it.
+        Files.writeString(pack.resolve("server.properties"), "# comment\n" + PACK_MOTD + "\nview-distance=10\n");
+        String standard = list.defaultMotd(release);
+        same("\u00A7a\u00A7lCosmioCraft\u00A7r \u00A7f1.11.0\n\u00A77Minecraft 1.21.1, NeoForge 21.1.300", standard);
+        // Saved, it is the server's message, and the next update finds every version in it.
+        list.setMotd(standard);
+        same(standard, list.motd());
+        String line = Files.readAllLines(server.resolve("server.properties")).stream().filter(l -> l.startsWith("motd=")).findFirst().orElseThrow();
+        MotdVersions.Versions next = new MotdVersions.Versions("CosmioCraft", "1.12.0", "1.21.1", "21.1.301");
+        List<String> changed = new ArrayList<>();
+        yes(MotdVersions.stamp(line, next, changed).contains("CosmioCraft\\u00A7r \\u00A7f1.12.0"), "the saved line is stamped: " + line);
+        same(List.of("CosmioCraft 1.12.0", "NeoForge 21.1.301"), changed);
+
+        // An older release's plain line is a default too; a line that could not be saved is none.
+        Files.writeString(pack.resolve("server.properties"), "motd=A CosmioCraft server\n");
+        same("A CosmioCraft server", list.defaultMotd(release));
+        Files.writeString(pack.resolve("server.properties"), "motd=one\\ntwo\\nthree\n");
+        same(null, list.defaultMotd(release));
     }
 
     private static void settings(Path server) throws Exception {

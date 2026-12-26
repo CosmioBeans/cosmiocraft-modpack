@@ -46,6 +46,22 @@ public final class ServerList {
         return properties.get("motd", "A Minecraft Server");
     }
 
+    /**
+     * The message a new server of the installed release starts with: the line in the release's own
+     * pack/server.properties, with the release's versions in it. Null where the release has none that can be saved.
+     */
+    public String defaultMotd(Map<String, Object> release) {
+        Path file = config.server.resolve("cosmiocraft").resolve("release").resolve("pack").resolve("server.properties");
+        if (!Files.isRegularFile(file)) return null;
+        String motd = ServerProperties.read(file).getProperty("motd");
+        if (motd == null || motd.isBlank()) return null;
+        try {
+            return checkMotd(MotdVersions.stamp(motd, MotdVersions.Versions.of(release), null));
+        } catch (RequestError e) {
+            return null;
+        }
+    }
+
     public Map<String, Object> toJson() {
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("motd", motd());
