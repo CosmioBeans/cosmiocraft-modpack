@@ -5,6 +5,20 @@ it applies to a modpack: a new major version for a change that needs a new world
 new Minecraft version), a minor version for added or removed mods and quests, and a patch version for fixes and
 updated mod versions.
 
+## [1.10.6] - 2026-12-26
+
+The Aether's night has a new sky: the colored stars and the Milky Way, a violet haze and an aurora in the north.
+
+### For Players
+
+- The Aether's night has a new sky, with the CosmioCraft mod 0.2.21. In place of white dots it shows the stars in
+  five colors and a strong Milky Way, seen through the thin air above the clouds, and a violet haze lies around the
+  horizon.
+- An aurora stands in the Aether's north: curtains of mint rays up to the top of the sky and one of pale gold, low
+  behind them. The curtains sway, their rays rise and fall, and the whole aurora grows and fades over about a minute.
+- The same night shows with each of the pack's five shader packs, which draw it in place of their own stars.
+- The Aether has no night until its Sun Spirit is beaten, so its new sky shows only after that fight.
+
 ## [1.10.5] - 2026-12-26
 
 The Overworld's night has a new sky: the colored stars and the Milky Way that the Moon shows, seen through air.
@@ -1486,6 +1500,7 @@ The first public release.
 - An updater that backs up what it replaces, warns players, restarts the server, and undoes an update that doesn't
   start; `--rollback` undoes the last update.
 
+[1.10.6]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.10.6
 [1.10.5]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.10.5
 [1.10.4]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.10.4
 [1.10.3]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.10.3
