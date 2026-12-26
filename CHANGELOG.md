@@ -5,6 +5,32 @@ it applies to a modpack: a new major version for a change that needs a new world
 new Minecraft version), a minor version for added or removed mods and quests, and a patch version for fixes and
 updated mod versions.
 
+## [1.10.2] - 2026-12-25
+
+The Moon behind the menus turns without borders, a new server's message in the server list names the pack, Minecraft
+and NeoForge with their versions, and the dashboard learns of a new release within minutes.
+
+### For Players
+
+- The Moon that turns behind the menus shows no borders, with the CosmioCraft mod 0.2.17. Its six pictures did not
+  meet: darker and lighter ground stood side by side along straight lines, most visibly behind the Multiplayer
+  screen.
+
+### For Servers
+
+- The dashboard's Server page learns of a new release within minutes: it asks GitHub again when it is opened with
+  an answer older than ten minutes, **Check Again** in the **Pack** panel asks at once, and **Checked** says when it
+  last asked. The dashboard asked once an hour only, so a release could take an hour to show its **Show Changes** and
+  update buttons.
+- A new server's message in players' server lists names the pack, Minecraft and NeoForge with their versions
+  ("CosmioCraft 1.10.2" over "Minecraft 1.21.1, NeoForge 21.1.267"). It was "A CosmioCraft server".
+- An update keeps three versions current in the server list's message: the pack's as before, and now Minecraft's
+  and NeoForge's ("Minecraft 1.21.1", "NeoForge 21.1.267"), also where formatting codes stand between the name and
+  the number. A message that says "NeoForge 1.21.1" therefore reads "NeoForge 21.1.267" after the update. A version is
+  still never added to a message without one.
+- The dashboard's **Server List** panel has **Default Message**, which puts the new server's message with the
+  installed versions into the two lines, and it names every version in the message that an update keeps current.
+
 ## [1.10.1] - 2026-12-25
 
 A villager's trades take the dark look, the pause menu's Spanish addresses no one, and the server's installer and
@@ -1417,6 +1443,7 @@ The first public release.
 - An updater that backs up what it replaces, warns players, restarts the server, and undoes an update that doesn't
   start; `--rollback` undoes the last update.
 
+[1.10.2]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.10.2
 [1.10.1]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.10.1
 [1.10.0]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.10.0
 [1.9.0]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.9.0
