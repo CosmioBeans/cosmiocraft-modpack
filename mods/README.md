@@ -240,6 +240,31 @@ then, and a mod whose name has such letters is left out of the list. The early w
 The pictures are in `assets/cosmiocraft/textures/menu`. The game's buttons, sliders and title panorama (the turning
 Moon behind every other menu) are replaced in `assets/minecraft/textures/gui`, below the player's resource packs.
 
+### The Title Panorama
+
+The game draws the panorama as a cube around the camera: `panorama_0.png` to `panorama_3.png` look ahead, right, back
+and left, `panorama_4.png` up and `panorama_5.png` down, each a quarter turn wide and high. Two faces meet without a
+visible border only when all six are one view from one spot. `scripts/make-panorama.py` makes them from six
+screenshots of the pack's game ([With the Pack's Mods](#with-the-packs-mods)) and writes nothing when they do not
+meet; `PanoramaTest` holds the shipped faces to the same measure. The shots are taken so:
+
+- **A still scene:** `gamerule doDaylightCycle false`, clear weather, nothing that moves in view, and the time set
+  once. A shader pack eases the light for about half a minute after a jump in time, so the six are taken twice and
+  the later set is used.
+- **No widened view:** `fovEffectScale:0.0` in `options.txt`. Flying and sprinting widen the view by a tenth, and
+  faces wider than a quarter turn repeat what their neighbours show.
+- **Nothing a shader pack does to a picture's rim:** its vignette and lens flare off (for BSL, `VIGNETTE=false` and
+  `LENS_FLARE=false` in `shaderpacks/<pack file>.txt`), and a field of view wider than a quarter turn (`fov 106` in
+  a window 1,440 pixels square), of which the tool keeps the quarter turn in the middle.
+- **Six directions from one spot:** `hud off`, then `command tp @s ~ ~ ~ <yaw> 0` for the yaw ahead and that plus 90,
+  180 and 270, then `<yaw> -90` and `<yaw> 90` with the first yaw, a `wait 4` and a `screenshot pano<n>` after each.
+
+```powershell
+python scripts\make-panorama.py cosmiocraft\run\pack-client\screenshots --name pano --fov 106
+```
+
+`--check` measures the faces in the mod and changes nothing.
+
 ## The Dark Look
 
 Every window of the game and its mods is a face of the pack's block: the night sky with a few stars, under a rim of

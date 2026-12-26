@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.17
+
+- The title panorama, the Moon that turns behind the menus, shows no borders between its six faces. They were six
+  ordinary screenshots: taken while flying, which widens the view by a tenth, so that neighbouring faces repeated
+  each other's rims; with the shader pack's vignette, which darkens every face toward its corners; and two of them
+  before the light had settled. The faces are now one view from one spot, made by `scripts/make-panorama.py`, and
+  a test holds the rows on both sides of each of the cube's twelve edges to be as alike as rows inside a face.
+
 ## 0.2.16
 
 - A villager's trades are dark rows in the dark look. Amendments draws them with a tan picture of its own, which
