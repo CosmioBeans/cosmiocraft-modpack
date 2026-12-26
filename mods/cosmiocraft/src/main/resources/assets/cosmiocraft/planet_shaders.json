@@ -1,6 +1,7 @@
 {
   "worlds": {
     "minecraft:overworld": "home",
+    "aether:the_aether": "home",
     "northstar:moon": "space",
     "northstar:mercury": "space",
     "northstar:earth_orbit": "space",
@@ -122,11 +123,21 @@
         },
         {
           "world": "home",
+          "file": ".*gbuffers_skybasic\\.vsh",
+          "function": "main",
+          "start": "starLight = gl_Color;",
+          "needs": [
+            "out vec4 starLight"
+          ]
+        },
+        {
+          "world": "home",
           "file": ".*gbuffers_skybasic\\.fsh",
           "function": "main",
-          "start": "if (renderStage == COSMIOCRAFT_STARS) { gl_FragData[0] = vec4(glColor.rgb, 0.8 * glColor.a); return; }",
+          "start": "if (renderStage == COSMIOCRAFT_STARS) { gl_FragData[0] = vec4(starLight.rgb, 0.8 * starLight.a); return; }",
           "needs": [
-            "uniform int renderStage"
+            "uniform int renderStage",
+            "in vec4 starLight"
           ]
         },
         {

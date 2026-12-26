@@ -28,6 +28,8 @@ import org.slf4j.Logger;
  * Way is fainter and the stars twinkle, in groups that each cover the whole sky. Northstar draws stars over the
  * Overworld too, after ATMOSPHERICS; those are left out, and in a rocket's flight, where ATMOSPHERICS steps aside,
  * the map takes their place: the higher the rocket, the less air it is seen through.
+ *
+ * <p>The Aether's night shows the map through its own thin air ({@link AetherSky}).
  */
 public final class StarSky {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -41,6 +43,7 @@ public final class StarSky {
     private static VertexBuffer[] groups;
     private static int drawn;
     private static boolean throughAir;
+    private static boolean told;
 
     private StarSky() {
     }
@@ -81,20 +84,21 @@ public final class StarSky {
             return throughAir;
         }
         if (drawn++ == 0) {
+            overworld();
             // Northstar lets its stars come out as the air ends, from none. The map is already in view where the
             // air starts to thin, with the night's light, so it goes on from that light to all of it.
             float partialTick = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
             float night = night(level, partialTick, 1 - level.getRainLevel(partialTick));
             float[] before = RenderSystem.getShaderColor().clone();
             air(pose, projection, new float[] {1, 1, 1, Mth.lerp(above, night, 1)}, seconds(level, partialTick),
-                    above);
+                    Mth.lerp(above, AIR_STARS, 1), Mth.lerp(above, AIR_MILKY_WAY, 1), above);
             RenderSystem.setShaderColor(before[0], before[1], before[2], before[3]);
         }
         return true;
     }
 
     /** The light of the stars on the ground, from 0 by day to 1 at midnight. */
-    private static float night(ClientLevel level, float partialTick, float clear) {
+    static float night(ClientLevel level, float partialTick, float clear) {
         // The game's stars have half their light at midnight.
         return Mth.clamp(2 * level.getStarBrightness(partialTick) * clear, 0, 1);
     }
@@ -110,13 +114,15 @@ public final class StarSky {
         }
         float light = night(level, partialTick, clear);
         if (light > 0) {
+            overworld();
             float[] before = RenderSystem.getShaderColor().clone();
             float[] color = {1, 1, 1, light};
             FogRenderer.setupNoFog();
             if (Extras.iris()) {
-                ShaderStage.stars(() -> air(pose, projection, color, seconds(level, partialTick), 0));
+                ShaderStage.stars(() -> air(pose, projection, color, seconds(level, partialTick), AIR_STARS,
+                        AIR_MILKY_WAY, 0));
             } else {
-                air(pose, projection, color, seconds(level, partialTick), 0);
+                air(pose, projection, color, seconds(level, partialTick), AIR_STARS, AIR_MILKY_WAY, 0);
             }
             VertexBuffer.unbind();
             RenderSystem.setShaderColor(before[0], before[1], before[2], before[3]);
@@ -125,35 +131,47 @@ public final class StarSky {
         return true;
     }
 
-    private static double seconds(ClientLevel level, float partialTick) {
+    /** Says once in a game that the map took the place of the Overworld's stars. */
+    private static void overworld() {
+        if (!told) {
+            told = true;
+            LOGGER.info("The star map is drawn in place of the Overworld's stars: {} groups of stars that twinkle",
+                    GROUPS);
+        }
+    }
+
+    static double seconds(ClientLevel level, float partialTick) {
         // A day's worth is enough to tell the time by, and keeps the numbers small.
         return (level.getGameTime() % 24000 + partialTick) / 20.0;
     }
 
     /**
-     * The Milky Way, then each group of stars with its own light; the color stays as it was given.
+     * The map through air: the Milky Way, then each group of stars with its own light; the color stays as it was
+     * given.
      *
-     * @param above how much of the air is below the viewer, from 0 on the ground to 1 in space, where the map has
-     *              all of its light and the stars are still
+     * @param starLight     the share of their light in space that the stars have
+     * @param milkyWayLight the share of its light in space that the Milky Way has
+     * @param still         how still the stars are, from 0 on the Overworld's ground, where they twinkle, to 1 in
+     *                      space
      */
-    private static void air(Matrix4f pose, Matrix4f projection, float[] color, double seconds, float above) {
+    static void air(Matrix4f pose, Matrix4f projection, float[] color, double seconds, float starLight,
+            float milkyWayLight, float still) {
         if (groups == null) {
-            milkyWay = buffer(StarMap.milkyWayQuads());
+            milkyWay = buffer(StarMap.milkyWayQuads(), VertexBuffer.Usage.STATIC);
             float[][] quads = StarMap.starQuads(GROUPS);
             groups = new VertexBuffer[GROUPS];
             for (int group = 0; group < GROUPS; group++) {
-                groups[group] = buffer(quads[group]);
+                groups[group] = buffer(quads[group], VertexBuffer.Usage.STATIC);
             }
-            LOGGER.info("The star map is drawn in place of the Overworld's stars: {} groups of stars that twinkle",
-                    GROUPS);
         }
-        RenderSystem.setShaderColor(color[0], color[1], color[2], color[3] * Mth.lerp(above, AIR_MILKY_WAY, 1));
-        milkyWay.bind();
-        milkyWay.drawWithShader(pose, projection, GameRenderer.getPositionColorShader());
+        if (milkyWayLight > 0) {
+            RenderSystem.setShaderColor(color[0], color[1], color[2], color[3] * milkyWayLight);
+            milkyWay.bind();
+            milkyWay.drawWithShader(pose, projection, GameRenderer.getPositionColorShader());
+        }
         for (int group = 0; group < GROUPS; group++) {
-            float twinkle = Mth.lerp(above, (float) StarMap.twinkle(group, seconds), 1);
-            RenderSystem.setShaderColor(color[0], color[1], color[2],
-                    color[3] * Mth.lerp(above, AIR_STARS, 1) * twinkle);
+            float twinkle = Mth.lerp(still, (float) StarMap.twinkle(group, seconds), 1);
+            RenderSystem.setShaderColor(color[0], color[1], color[2], color[3] * starLight * twinkle);
             groups[group].bind();
             groups[group].drawWithShader(pose, projection, GameRenderer.getPositionColorShader());
         }
@@ -163,21 +181,21 @@ public final class StarSky {
     private static VertexBuffer map() {
         if (map == null) {
             float[] quads = StarMap.quads();
-            map = buffer(quads);
+            map = buffer(quads, VertexBuffer.Usage.STATIC);
             LOGGER.info("The star map is drawn in place of Northstar's stars: {} squares",
                     quads.length / (4 * StarMap.CORNER));
         }
         return map;
     }
 
-    private static VertexBuffer buffer(float[] quads) {
+    static VertexBuffer buffer(float[] quads, VertexBuffer.Usage usage) {
         BufferBuilder builder = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS,
                 DefaultVertexFormat.POSITION_COLOR);
         for (int at = 0; at < quads.length; at += StarMap.CORNER) {
             builder.addVertex(quads[at], quads[at + 1], quads[at + 2])
                     .setColor(quads[at + 3], quads[at + 4], quads[at + 5], quads[at + 6]);
         }
-        VertexBuffer buffer = new VertexBuffer(VertexBuffer.Usage.STATIC);
+        VertexBuffer buffer = new VertexBuffer(usage);
         buffer.bind();
         buffer.upload(builder.buildOrThrow());
         return buffer;

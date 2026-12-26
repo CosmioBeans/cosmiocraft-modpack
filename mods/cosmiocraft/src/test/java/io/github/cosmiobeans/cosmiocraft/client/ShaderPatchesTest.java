@@ -203,6 +203,7 @@ class ShaderPatchesTest {
             assertEquals(Optional.of(ShaderPatches.AIR), patches.world("northstar:mars"));
             assertEquals(Optional.of("air glow"), patches.world("noctilume:noctilume"));
             assertEquals(Optional.of(ShaderPatches.HOME), patches.world("minecraft:overworld"));
+            assertEquals(Optional.of(ShaderPatches.HOME), patches.world("aether:the_aether"));
             assertEquals(5, patches.packs().size());
             for (ShaderPatches.Pack pack : patches.packs()) {
                 assertFalse(pack.name().isEmpty());
@@ -211,6 +212,30 @@ class ShaderPatchesTest {
                 String stars = pack.change("/world0/gbuffers_skybasic.fsh", "void main() {\n}\n", ShaderPatches.HOME);
                 assertTrue(stars.contains("COSMIOCRAFT_STARS"), pack.name());
             }
+        }
+    }
+
+    /**
+     * Complementary's sky program gives a triangle the color of one of its corners. A square of the Aether's haze or
+     * aurora fades from one side to the other, so the two triangles of it would show as two: what the mod draws as the
+     * stars gets a color of its own, passed from corner to corner, and a planet's sky keeps the pack's.
+     */
+    @Test
+    void complementaryPassesTheStarsColorFromCornerToCorner() throws IOException {
+        try (Reader reader = new InputStreamReader(
+                ShaderPatchesTest.class.getResourceAsStream("/assets/cosmiocraft/planet_shaders.json"), StandardCharsets.UTF_8)) {
+            ShaderPatches.Pack pack = ShaderPatches.read(reader).packs().stream()
+                    .filter(one -> one.name().equals("Complementary")).findFirst().orElseThrow();
+            String corners = "#version 130\nflat out vec4 glColor;\nvoid main() {\n    glColor = gl_Color;\n}\n";
+            String pixels = "#version 130\nflat in vec4 glColor;\nvoid main() {\n}\n";
+            String sent = pack.change("/world0/gbuffers_skybasic.vsh", corners, ShaderPatches.HOME);
+            assertTrue(sent.contains("\nout vec4 starLight;\n"), sent);
+            assertTrue(sent.contains("starLight = gl_Color;"), sent);
+            String drawn = pack.change("/world0/gbuffers_skybasic.fsh", pixels, ShaderPatches.HOME);
+            assertTrue(drawn.contains("\nin vec4 starLight;\n"), drawn);
+            assertTrue(drawn.contains("vec4(starLight.rgb,"), drawn);
+            assertFalse(pack.change("/world0/gbuffers_skybasic.vsh", corners, ShaderPatches.SPACE).contains("starLight"));
+            assertFalse(pack.change("/world0/gbuffers_skybasic.fsh", pixels, ShaderPatches.AIR).contains("starLight"));
         }
     }
 }

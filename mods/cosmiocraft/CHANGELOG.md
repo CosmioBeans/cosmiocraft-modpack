@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.2.21
+
+- The Aether's night has a new sky. In place of the game's white stars it shows the pack's star map through the thin
+  air above the clouds: the stars in five colors, more of the faint ones than space shows, and a strong Milky Way. A
+  violet haze lies around the horizon, and an aurora stands in the north: curtains of mint rays up to the top of the
+  sky and one of pale gold, low behind them. The curtains sway, their rays rise and fall, and the whole aurora grows
+  and fades over about a minute. The stars come out at sunset as before; the Milky Way, the haze and the aurora
+  follow as the sky turns dark. The Aether has no night before its Sun Spirit is beaten, so none of this shows until
+  then.
+- With a shader pack the Aether shows the same night: each of the pack's five draws it in place of its own stars,
+  as over the Overworld.
+- Complementary gets a color that changes from corner to corner for what the mod draws as the stars. It gave every
+  triangle the color of one corner, which split a square that fades from one side to the other in two.
+
 ## 0.2.20
 
 - The Overworld's night sky is the pack's star map, seen through air: the stars in five colors and the Milky Way
