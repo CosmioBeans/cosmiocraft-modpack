@@ -53,7 +53,9 @@ the server, since a refused player's game has none of its files.
 - EMI's search bar off the open menu. EMI puts the bar in the middle of the screen's foot and never looks at what is
   there, so a menu that reaches down to it (a large backpack, any tall menu in a small window) has the bar across the
   player's own slots. There the bar moves under EMI's panel of items at the side, where EMI itself puts it with
-  `center-search-bar: false`; everywhere else it stays in the middle (`client/emi/SearchBar`, `EmiSearchBarMixin`);
+  `center-search-bar: false`; everywhere else it stays in the middle (`client/emi/SearchBar`, `EmiSearchBarMixin`).
+  EMI's log names the mixin as it loads ("EmiScreenManager is tainted by"), as it names those of
+  TooManyRecipeViewers and Polymorph: its note that another mod changes one of its classes, and no fault;
 - fixes for Distant Horizons' fog, Northstar's Mars worm nests, Northstar Structures' repeated log lines, Brewin' and
   Chewin's data fixer in structures, Veinminer's update check and the items shown on Sophisticated Storage's barrels,
   each active only when that mod is loaded. The jars that update check downloaded into `config/Veinminer/update/`
