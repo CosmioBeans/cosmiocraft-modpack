@@ -5,6 +5,20 @@ it applies to a modpack: a new major version for a change that needs a new world
 new Minecraft version), a minor version for added or removed mods and quests, and a patch version for fixes and
 updated mod versions.
 
+## [1.10.4] - 2026-12-26
+
+The Moon, Mercury and the orbits have a new sky of colored stars with the Milky Way, the sun, Earth and the Moon are
+cubes in the planets' skies, and Solas Shader shows those skies again.
+
+### For Players
+
+- The Moon, Mercury and the orbits have a new sky, with the CosmioCraft mod 0.2.19: stars in five colors and the
+  Milky Way across it, in place of white dots, without a shader pack and with each of the pack's five.
+- Earth, the Moon and the sun are cubes in the skies of the planets, in place of flat squares. Earth and the Moon turn
+  slowly and are lit from where the sun stands, so they have their phases.
+- With Solas Shader, the skies of the Moon, Mars and the other planets show their stars, the sun and the planets again.
+  They were empty since pack 1.6.5, which took Solas Shader 3.10.
+
 ## [1.10.3] - 2026-12-25
 
 The recipe viewer's search bar stays off the open menu, the gun tables' menus have the pack's dark look, and the
@@ -1459,6 +1473,7 @@ The first public release.
 - An updater that backs up what it replaces, warns players, restarts the server, and undoes an update that doesn't
   start; `--rollback` undoes the last update.
 
+[1.10.4]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.10.4
 [1.10.3]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.10.3
 [1.10.2]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.10.2
 [1.10.1]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.10.1
