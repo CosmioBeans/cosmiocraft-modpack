@@ -5,6 +5,22 @@ it applies to a modpack: a new major version for a change that needs a new world
 new Minecraft version), a minor version for added or removed mods and quests, and a patch version for fixes and
 updated mod versions.
 
+## [1.10.3] - 2026-12-25
+
+The recipe viewer's search bar stays off the open menu, the gun tables' menus have the pack's dark look, and the
+pack's music starts without a line that names it.
+
+### For Players
+
+- The recipe viewer's search bar no longer lies over a menu, with the CosmioCraft mod 0.2.18. In a small window, or
+  with a large backpack open, the bar at the foot of the screen covered the lowest row of the player's own slots.
+  Where a menu reaches that far down, the bar now stands under the list of items at the right; everywhere else it
+  stays in the middle.
+- The menus of the gun tables (the Gun Smith Table and the tables of LesRaisins Tactical and Daffa's Arsenal) have
+  the pack's dark look in place of their light gray panels.
+- The pack's music starts without the line "Now Playing: ..." above the hotbar. The main menu and the pause menu
+  still name the track that plays; **Name the Track** in the mod's settings brings the line back.
+
 ## [1.10.2] - 2026-12-25
 
 The Moon behind the menus turns without borders, a new server's message in the server list names the pack, Minecraft
@@ -1443,6 +1459,7 @@ The first public release.
 - An updater that backs up what it replaces, warns players, restarts the server, and undoes an update that doesn't
   start; `--rollback` undoes the last update.
 
+[1.10.3]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.10.3
 [1.10.2]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.10.2
 [1.10.1]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.10.1
 [1.10.0]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.10.0
