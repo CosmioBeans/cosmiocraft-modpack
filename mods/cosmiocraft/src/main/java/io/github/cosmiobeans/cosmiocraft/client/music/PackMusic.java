@@ -164,7 +164,7 @@ public final class PackMusic {
         } else if (now != null && instance != named) {
             named = instance;
             LOGGER.debug("CosmioCraft music: {} by {} plays as {}", now.title(), now.artist(), instance.getLocation());
-            if (inWorld && ClientSettings.NOW_PLAYING.get()) {
+            if (inWorld && ClientSettings.TRACK_LINE.get()) {
                 minecraft.gui.setOverlayMessage(line(now), false);
             }
         }

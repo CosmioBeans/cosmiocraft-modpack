@@ -1979,6 +1979,18 @@ class Titles(unittest.TestCase):
         for name in ("CosmioCraft", "Minecraft", "NeoForge"):
             self.assertRegex(lines[0], name + r"(?:\\u00A7[0-9a-z]| )+0\.0\.0", name)
 
+    def test_the_mod_is_built_against_the_emi_and_the_iris_the_pack_ships(self):
+        """The CosmioCraft mod reaches into classes of EMI (the place of its search bar) and of Iris (its shader
+        packs) that are no part of an interface those mods keep. It is compiled against one file of each, so that
+        file is the one the pack ships: with a newer one in the pack alone, the mod would reach into classes nobody
+        compiled it against."""
+        with open(os.path.join(ROOT, "mods", "gradle.properties"), encoding="utf-8") as f:
+            build = dict(line.strip().split("=", 1) for line in f if "=" in line and not line.startswith("#"))
+        with open(os.path.join(ROOT, "pack", "mods.json"), encoding="utf-8") as f:
+            pins = {mod["name"]: mod for mod in json.load(f)["mods"]}
+        self.assertEqual(build["emi_version"], pins["EMI"]["version_id"], "mods/gradle.properties: emi_version")
+        self.assertEqual(build["iris_version"], pins["Iris Shaders"]["version"], "mods/gradle.properties: iris_version")
+
     def test_a_label_a_sentence_and_a_piece_of_one(self):
         for label in ("Check Again", "Online, No Players", "Voice Chat: Checking", "12 Quests", "Backing Up…"):
             self.assertTrue(titles.is_label(label) or label[0].isdigit(), label)

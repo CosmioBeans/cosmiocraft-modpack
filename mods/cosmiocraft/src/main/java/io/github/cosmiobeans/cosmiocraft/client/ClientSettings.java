@@ -12,7 +12,7 @@ public final class ClientSettings {
     public static final ModConfigSpec.BooleanValue MENUS;
     public static final ModConfigSpec.IntValue OVERWORLD_SHARE;
     public static final ModConfigSpec.BooleanValue SPACE;
-    public static final ModConfigSpec.BooleanValue NOW_PLAYING;
+    public static final ModConfigSpec.BooleanValue TRACK_LINE;
     public static final ModConfigSpec.BooleanValue PAUSE_FACTS;
 
     static {
@@ -25,8 +25,12 @@ public final class ClientSettings {
                 .defineInRange("overworldShare", 50, 0, 100);
         SPACE = builder.comment("Northstar's planets and orbits, which have no music of their own, play the pack's.")
                 .define("space", true);
-        NOW_PLAYING = builder.comment("A line names the track and its artist when one of the pack's tracks starts.")
-                .define("nowPlaying", true);
+        // Until 0.2.17 this was "nowPlaying", on unless turned off. The new name starts every game with it off:
+        // NeoForge drops the old key from a player's file and writes this one with its default.
+        TRACK_LINE = builder
+                .comment("A line above the hotbar names the track and its artist when one of the pack's tracks starts. "
+                        + "Off, the music plays unannounced; the main menu and the pause menu name what plays.")
+                .define("trackLine", false);
         builder.pop();
         builder.comment("The pause menu.").push("pauseMenu");
         PAUSE_FACTS = builder

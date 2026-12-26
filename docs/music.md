@@ -37,7 +37,7 @@ Each track has a music disc for the jukebox. The discs lie in the chests of Nort
 | In the Menus | `menus` | `true` | The main menu and its screens play only the pack's music. |
 | Share in the Overworld | `overworldShare` | `50` | Of 100 songs in the Overworld, how many are the pack's. `0`: none. |
 | In Space | `space` | `true` | Northstar's planets and orbits play the pack's music. |
-| Name the Track | `nowPlaying` | `true` | The line that names a track as it starts in a world. |
+| Name the Track | `trackLine` | `false` | A line above the hotbar names a track as it starts in a world. Off, the music plays unannounced. |
 
 ## The Files
 

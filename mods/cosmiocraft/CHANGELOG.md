@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.2.18
+
+- EMI's search bar no longer lies over a menu. EMI puts the bar in the middle of the screen's foot whatever is
+  there, so a menu that reaches down to it (a large backpack, any tall menu in a small window) had the bar across
+  the player's own slots. Where the two would meet, the bar moves under EMI's panel of items at the side; where
+  they do not, it stays in the middle. A panel narrower than three items takes no bar.
+- The menus of the gun tables take the dark look: Timeless and Classics Zero's Gun Smith Table and the tables that
+  LesRaisins Tactical, Daffa's Arsenal and other gun packs add, which are all drawn from the same two pictures. The
+  rest of that mod stays as it is: its display over the world and the screen that fits a gun are dark already.
+- The pack's music starts unannounced: the line above the hotbar that named a track and its artist as it started
+  ("Now Playing: In Time, by Stellardrone") is off. The main menu and the pause menu still name what plays, which
+  is the credit the tracks' license asks for. The setting **Name the Track** turns the line back on; in the file
+  it is `trackLine` in place of `nowPlaying`, so games that had the old setting start with the line off as well.
+
 ## 0.2.17
 
 - The title panorama, the Moon that turns behind the menus, shows no borders between its six faces. They were six

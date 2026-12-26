@@ -231,7 +231,8 @@ def music_markdown(music, pack_name):
             "| Share in the Overworld | `overworldShare` | `50` | Of 100 songs in the Overworld, how many are the "
             "pack's. `0`: none. |",
             "| In Space | `space` | `true` | Northstar's planets and orbits play the pack's music. |",
-            "| Name the Track | `nowPlaying` | `true` | The line that names a track as it starts in a world. |", "",
+            "| Name the Track | `trackLine` | `false` | A line above the hotbar names a track as it starts in a world. "
+            "Off, the music plays unannounced. |", "",
             "## The Files", "",
             "The music is a mod of its own without code, **CosmioCraft Music**, in players' games only: a file of "
             "sounds that [`tools/build-music.py`](../tools/build-music.py) makes from "

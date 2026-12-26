@@ -99,7 +99,12 @@ public record LookSettings(boolean dark, List<String> pictures, List<String> own
             "!xaerominimap:*",
             "!xaeroworldmap:*",
             "!tacz:*",
-            "!lrtactical:*");
+            "!lrtactical:*",
+            // Timeless and Classics Zero draws its display over the world and the screen that fits a gun dark by
+            // itself. The two sheets of its table's menu are light panels: they take the look, and with them the
+            // menus of every table that mods and gun packs add, which are drawn from the same sheets.
+            "tacz:textures/gui/gun_smith_table.png",
+            "tacz:textures/gui/gun_smith_table_side.png");
 
     /**
      * Screens that stay light or write in dark colors on a color of their own: signs, books, and the pack's menus,

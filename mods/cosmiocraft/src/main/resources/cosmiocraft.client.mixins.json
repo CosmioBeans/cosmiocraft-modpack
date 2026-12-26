@@ -13,6 +13,7 @@
     "ChatComponentMixin",
     "EditBoxAccessor",
     "EditBoxMixin",
+    "EmiSearchBarMixin",
     "FallbackResourceManagerMixin",
     "FogRendererMixin",
     "FontMixin",

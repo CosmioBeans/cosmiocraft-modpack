@@ -84,4 +84,14 @@ class PictureListTest {
         assertEquals(Answer.NO, pack("ftbquests:textures/gui/container/anything.png"));
         assertEquals(Answer.NO, pack("xaerominimap:textures/gui/guis.png"));
     }
+
+    @Test
+    void theGunTablesMenuTakesTheLookAndTheRestOfItsModStays() {
+        assertEquals(Answer.YES, pack("tacz:textures/gui/gun_smith_table.png"));
+        assertEquals(Answer.YES, pack("tacz:textures/gui/gun_smith_table_side.png"));
+        assertEquals(Answer.NO, pack("tacz:textures/gui/refit_slot.png"));
+        assertEquals(Answer.NO, pack("tacz:textures/gui/refit_slot_icons.png"));
+        assertEquals(Answer.NO, pack("tacz:textures/hud/heat_bar.png"));
+        assertEquals(Answer.NO, pack("lrtactical:textures/gui/arrow.png"));
+    }
 }

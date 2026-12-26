@@ -43,13 +43,17 @@ the server, since a refused player's game has none of its files.
   which opens that release's page. The version last told about is in `pack-seen.json`, in the game folder beside
   the session files; a new install and a game without a pack version show nothing;
 - the pack's music: where the tracks of the mod CosmioCraft Music play (only they in the menus and in space, in
-  turn with the game's own songs in the Overworld), the line that names a track and its artist, and a music disc
+  turn with the game's own songs in the Overworld), the lines that name a track and its artist, and a music disc
   for each track ([Music](#music));
 - the pack's icon in place of the game's grass block: on the game's window (the taskbar and the window's corner on
   Windows and Linux, the dock on a Mac), and in the server list for a server without a `server-icon.png` of its own.
   The pictures are in `assets/cosmiocraft/icons`, drawn by `tools/draw-brand.py`;
 - tips on the screens that load a world, and session files with real frame times for the app
   ([cosmiocraft/docs/session-files.md](cosmiocraft/docs/session-files.md));
+- EMI's search bar off the open menu. EMI puts the bar in the middle of the screen's foot and never looks at what is
+  there, so a menu that reaches down to it (a large backpack, any tall menu in a small window) has the bar across the
+  player's own slots. There the bar moves under EMI's panel of items at the side, where EMI itself puts it with
+  `center-search-bar: false`; everywhere else it stays in the middle (`client/emi/SearchBar`, `EmiSearchBarMixin`);
 - fixes for Distant Horizons' fog, Northstar's Mars worm nests, Northstar Structures' repeated log lines, Brewin' and
   Chewin's data fixer in structures, Veinminer's update check and the items shown on Sophisticated Storage's barrels,
   each active only when that mod is loaded. The jars that update check downloaded into `config/Veinminer/update/`
@@ -141,12 +145,14 @@ only): the tracks as Ogg Vorbis, the list of sounds and the credits, made by `py
   Northstar's, and in the Overworld `music.overworld` for the songs that `MusicChoice.Mix` picks, with the pauses of
   the song the game chose. The game's own music player does the rest, so the Music slider and the pauses between
   songs work as ever. A sound the game does not know is never chosen: without the music file nothing changes.
-- When one of the tracks starts in a world, a line above the hotbar names it and its artist ("Now playing: In Time,
-  by Stellardrone"), the credit its license asks for; the main menu and the pause menu show the line for as long as
-  the track plays. Titles and artists come from the music file's `tracks.json`, read with the game's resources.
+- The main menu and the pause menu name the track that plays and its artist ("Now Playing: In Time, by
+  Stellardrone") for as long as it plays: the credit its license asks for. In a world a track starts unannounced;
+  with the setting `trackLine` on, the same line shows above the hotbar as a track starts. Titles and artists come
+  from the music file's `tracks.json`, read with the game's resources.
 - The settings are NeoForge's client settings of the mod (`client/ClientSettings`), `config/cosmiocraft-client.toml`,
   with a screen behind **Mods**, **CosmioCraft**, **Config**: `menus`, `overworldShare` (of 100 songs, how many are
-  the pack's), `space` and `nowPlaying`.
+  the pack's), `space` and `trackLine` (off unless a player turns it on; until 0.2.17 it was `nowPlaying` and on,
+  and the new name is what turns it off in every game that has the old one in its file).
 - `music/MusicDiscs` registers a music disc for each track, the mod's first items, on both sides. A disc's song is a
   jukebox song of the mod (`data/cosmiocraft/jukebox_song/`) whose sound is the music file's `disc.<key>`, in mono so
   that a jukebox's sound has its place in the world. The discs are in `#c:music_discs`, and two loot modifiers add
@@ -302,7 +308,8 @@ pieces. The list starts with `?textures/gui/*`, so a mod's windows in the usual 
 then names what that search can't find (the parts of recipe viewers, Create's windows in their own colors,
 Sophisticated's sheets of controls, the rows Amendments draws a villager's trades with) and what stays: the game's
 display over the world except the hotbar, titles, books' pages, and the mods that draw a dark look themselves (FTB's,
-Xaero's maps, Timeless and Classics Zero).
+Xaero's maps, Timeless and Classics Zero). Of the last, the two sheets of its table's menu are named again after it
+and take the look: they are light panels, and the menu of every table that mods and gun packs add is drawn from them.
 
 The same class names the screens whose text keeps its colors (signs, books, the Aether's Book of Lore, the chat, the
 pack's two menus), each by the key of its title or by the name of its class or of one it extends.
@@ -459,7 +466,7 @@ that uses them lives in an `integration` package. Each repository may serve only
 | Architectury API 13.0.12 (FTB's events use its types) | `dev.architectury:architectury-neoforge` | maven.architectury.dev |
 | Chunky 1.4.23 (server mod only) | `org.popcraft:chunky-common`, the API part | repo.codemc.io |
 | Simple Voice Chat API 2.6.20, inside Simple Voice Chat 2.6.22 (both-sides mod only) | `de.maxhenkel.voicechat:voicechat-api` | maven.maxhenkel.de |
-| EMI 1.1.24 (both-sides mod only; named by its file's id, and not in `neoforge.mods.toml`: the mod asks it only when it is in the game) | `maven.modrinth:emi` | api.modrinth.com/maven |
+| EMI 1.1.24 (both-sides mod only; named by its file's id, and not in `neoforge.mods.toml`: the mod asks it only when it is in the game. The search bar's place reaches into EMI's own screen classes, so `tools/test-tools.py` holds this file to be the one the pack ships) | `maven.modrinth:emi` | api.modrinth.com/maven |
 
 ## The Local Test Server
 
