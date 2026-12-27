@@ -64,3 +64,13 @@ type="optional"
 versionRange="[0,)"
 ordering="AFTER"
 side="BOTH"
+
+# Naturalist takes the game's pigs out of forests and its cows, sheep, pigs and chickens out of savannas and swamps
+# with three biome modifiers. This mod ships a file of each name that does nothing
+# (data/naturalist/neoforge/biome_modifier): loading after Naturalist makes this mod's files the ones the game keeps.
+[[dependencies.${mod_id}]]
+modId="naturalist"
+type="optional"
+versionRange="[0,)"
+ordering="AFTER"
+side="BOTH"

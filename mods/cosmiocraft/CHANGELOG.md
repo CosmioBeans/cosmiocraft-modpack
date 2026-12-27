@@ -17,6 +17,11 @@
   those drop none: the bamboo creeper of jungles (bamboo), the savannah creeper (acacia logs), the snowy creeper (white
   wool) and the ocean creeper (cod and salmon). The loot modifier `creeper_gunpowder` adds the game's drop, none to two
   and more with Looting, beside what each of them drops (`loot_table/entities/creeperoverhaul/gunpowder`).
+- The game's farm animals spawn where Naturalist takes them out: pigs in forests, and cows, sheep, pigs and chickens in
+  savannas and swamps, beside Naturalist's own animals there. Naturalist removes them with three biome modifiers and has
+  no setting for it. The mod ships a file of each name that does nothing (`data/naturalist/neoforge/biome_modifier`) and
+  loads after Naturalist, so the game keeps the mod's files. Animals come with new land: land a world already has keeps
+  what it has.
 
 ## 0.2.23
 

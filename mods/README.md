@@ -135,6 +135,10 @@ the server, since a refused player's game has none of its files.
   - the game's own recipes for mushroom stew, beetroot soup, rabbit stew and the fermented spider eye, in `recipe/`:
     Cultural Delights ships other recipes under the names of the game's five, which leave the crafting grid without
     them, so the mod ships them again under its own name, only with that mod;
+  - the game's farm animals where Naturalist takes them out of biomes' spawns (pigs in forests; cows, sheep, pigs and
+    chickens in savannas and swamps): three files in `data/naturalist/neoforge/biome_modifier` with the names of
+    Naturalist's own and the type `neoforge:none`, which the game keeps because the mod loads after Naturalist
+    (`neoforge.mods.toml`);
   - one stack of the pack's mods' items in the large supply bag and the treasure bag. The four quest loot bags
     themselves, `cosmiocraft:chests/quest_bag_*`, name only the game's items and load everywhere;
   - one stack of sixteen mods' items in some of the world's chests: nine tables in `loot_table/chests/world`, which

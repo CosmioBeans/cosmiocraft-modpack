@@ -15,7 +15,11 @@
 #     to that table, or a [[lost_drop]] entry names the "table" and the "item" with a word "about" it;
 #   - another recipe under the name of one of the game's, when nothing makes that recipe's item in the same place any
 #     more, the crafting grid for a crafting recipe. A recipe of the CosmioCraft mod under a name of its own gives it
-#     back, or a [[lost_recipe]] entry names the "recipe" with a word "about" it. No recipe is lost today.
+#     back, or a [[lost_recipe]] entry names the "recipe" with a word "about" it. No recipe is lost today;
+#   - a biome modifier that takes a mob of the game out of biomes' spawns, when its mod adds no kind of that mob in
+#     its place. A file of the same name in the CosmioCraft mod, of the type "neoforge:none", cancels it, with that
+#     mod ordered after the other in its neoforge.mods.toml; or a [[lost_spawn]] entry names the "modifier" and the
+#     "mob" with a word "about" it. No spawn is lost today.
 
 [[accepted]]
 namespace = "minecraft"

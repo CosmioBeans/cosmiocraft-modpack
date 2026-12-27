@@ -57,7 +57,7 @@ What has gone wrong, and what catches it now:
 | A setting of the server that players' own worlds don't get | `tools/check-mods.py`, against `pack/settings.json` |
 | Two recipes that take the same ingredients | `tools/check-mods.py`; accepted in `pack/recipe-clashes.toml` |
 | A mod that replaces a recipe, a drop or an enchantment of the game or of another mod, silently | `tools/check-mods.py`; accepted in `pack/data-overrides.toml`, and told to players in a quest |
-| What a mod takes away from the game: a squid without its ink sac, a creeper of a mod's own kind without gunpowder, a stew the crafting grid no longer makes | `tools/check-mods.py`, given back in the CosmioCraft mod; accepted in `pack/data-overrides.toml` under `[[lost_drop]]` and `[[lost_recipe]]` |
+| What a mod takes away from the game: a squid without its ink sac, a creeper of a mod's own kind without gunpowder, a stew the crafting grid no longer makes, a forest without pigs | `tools/check-mods.py`, given back in the CosmioCraft mod; accepted in `pack/data-overrides.toml` under `[[lost_drop]]`, `[[lost_recipe]]` and `[[lost_spawn]]` |
 | An empty chest: a structure names a loot table that no mod has | `tools/check-mods.py`; accepted in `pack/missing-loot.toml` |
 | A file that a mod ships in a folder the game no longer reads: a block without its drop, a tag without its entries | `tools/check-mods.py`; accepted in `pack/unread-data.toml` |
 | An ore that Veinmine skips, and mobs of one mod in another mod's dimension | `tools/check-mods.py`, fixed in the CosmioCraft mod |
@@ -165,9 +165,11 @@ Rules:
     the file again, or told to players in a quest. What a mod takes away from the game fails by itself, listed or not,
     until the CosmioCraft mod gives it back or that file says why it stays lost: an item that a copy of one of the
     game's loot tables no longer gives, or that a mod's own kind of one of the game's mobs doesn't drop (an `add_table`
-    loot modifier gives it back, as `squid_ink_sac` and `creeper_gunpowder` do; `[[lost_drop]]`), and a recipe of the
-    game that a mod's copy leaves nothing to make in the same place (the game's recipe again under a name of the mod's
-    own, as for mushroom stew; `[[lost_recipe]]`).
+    loot modifier gives it back, as `squid_ink_sac` and `creeper_gunpowder` do; `[[lost_drop]]`), a recipe of the game
+    that a mod's copy leaves nothing to make in the same place (the game's recipe again under a name of the mod's own,
+    as for mushroom stew; `[[lost_recipe]]`), and a mob of the game that a biome modifier takes out of biomes' spawns
+    for no kind of its own (a file of the same name and the type `neoforge:none` in the CosmioCraft mod, which loads
+    after that mod, as for Naturalist's farm animals; `[[lost_spawn]]`).
 14. **A chest in a structure has its loot table:** the game fills a chest, a barrel, a pot or a vault with nothing, and
     logs nothing, when the loot table its structure piece names doesn't exist: a misspelled or renamed table, or one of
     a mod the pack lacks. `tools/check-mods.py` reads every structure piece of the server's set, the rewards of its

@@ -568,6 +568,16 @@ class RecipeClashes(unittest.TestCase):
             folder + "broken.json": "{", "data/addon/recipe/remove.json": {"type": "neoforge:remove_spawns"},
             "META-INF/jarjar/inner.jar": nested}))), removed, added)
         self.assertEqual(removed, {"minecraft:creeper", "minecraft:pig", "minecraft:enderman"})
+        files = {}
+        check_mods.spawn_changes(zipfile.ZipFile(io.BytesIO(jar_of({
+            folder + "remove.json": {"type": "neoforge:remove_spawns", "entity_types": ["minecraft:pig", 5]},
+            folder + "none.json": {"type": "neoforge:remove_spawns", "entity_types": []},
+            folder + "add.json": {"type": "neoforge:add_spawns", "spawners": []}}))), set(), set(), files)
+        self.assertEqual(files, {folder + "remove.json": ["minecraft:pig"]})
+        self.assertEqual(check_mods.removed_spawns({"type": "neoforge:remove_spawns", "entity_types": "m:cow"}),
+                         ["m:cow"])
+        self.assertEqual(check_mods.removed_spawns({"type": "neoforge:none", "entity_types": "m:cow"}), [])
+        self.assertEqual(check_mods.removed_spawns(None), [])
         self.assertEqual(added, {"addon:snowy_creeper", "addon:cave_creeper", "addon:boar", "minecraft:cow"})
         # A boar is no kind of pig by its name, and a mob of the game is no mod's kind of anything.
         self.assertEqual(check_mods.kinds_of_game_mobs(removed, added),
@@ -577,6 +587,47 @@ class RecipeClashes(unittest.TestCase):
                                                  set(), {"addon:entities/snowy_creeper": "minecraft:creeper"})
         self.assertIn("addon's addon:snowy_creeper is a kind of the game's minecraft:creeper", problems[0])
         self.assertIn("its loot table addon:entities/snowy_creeper does not give minecraft:gunpowder", problems[0])
+
+    def test_a_mob_of_the_game_a_mod_takes_out_of_spawns(self):
+        removals = [("addon:no_pigs", "addon", ("addon",), "minecraft:pig"),
+                    ("addon:no_farm", "addon", ("addon",), "minecraft:cow"),
+                    ("addon:no_farm", "addon", ("addon",), "minecraft:sheep"),
+                    ("other:no_bats", "other-mod", ("other", "more"), "minecraft:bat"),
+                    ("third:no_cod", "third", ("third",), "minecraft:cod")]
+        # The pack's mod has a file for three of them: one does nothing, one still takes the sheep out, and one is
+        # for a mod it does not load after.
+        cancelled = {"addon:no_pigs": [], "addon:no_farm": ["minecraft:sheep"], "other:no_bats": []}
+        lost, unordered = check_mods.lost_spawns(removals, cancelled, {"addon", "elsewhere"})
+        self.assertEqual(lost, [("addon:no_farm", "addon", "minecraft:sheep"),
+                                ("third:no_cod", "third", "minecraft:cod")])
+        self.assertEqual(unordered, [("other:no_bats", "other-mod")])
+        self.assertEqual(check_mods.lost_spawns(removals, cancelled, {"addon", "more"})[1], [])
+        problems = check_mods.lost_spawn_problems(lost, unordered, {("third:no_cod", "minecraft:cod"),
+                                                                    ("gone:no_bees", "minecraft:bee")})
+        self.assertEqual(len(problems), 3, problems)
+        self.assertIn("addon's biome modifier addon:no_farm takes minecraft:sheep out of biomes' spawns", problems[0])
+        self.assertIn('list modifier "addon:no_farm" and mob "minecraft:sheep" under [[lost_spawn]]', problems[0])
+        self.assertIn("a file for other-mod's biome modifier other:no_bats, which the game keeps only if the mod "
+                      "loads after other-mod", problems[1])
+        self.assertIn("minecraft:bee of gone:no_bees is no longer a lost spawn", problems[2])
+
+    def test_the_own_mods_files_for_other_mods_biome_modifiers(self):
+        name = "data/naturalist/neoforge/biome_modifier/remove_forest_pigs.json"
+        self.assertEqual(check_mods.removed_spawns(check_mods.own_data_file(name)), [])
+        self.assertIsNone(check_mods.own_data_file("data/naturalist/neoforge/biome_modifier/none.json"))
+        self.assertLessEqual({"naturalist", "northstar_structures"}, check_mods.loads_after())
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "neoforge.mods.toml")
+            with open(path, "w", encoding="utf-8") as f:
+                f.write('[[mods]]\nmodId="${mod_id}"\n[[dependencies.${mod_id}]]\nmodId="first"\nordering="NONE"\n'
+                        '[[dependencies.${mod_id}]]\nmodId = "second"\ntype="optional"\nordering = "AFTER"\n'
+                        '[[dependencies.${mod_id}]]\nmodId="third"\nordering="BEFORE"\n')
+            self.assertEqual(check_mods.loads_after(path), {"second"})
+            self.assertEqual(check_mods.loads_after(os.path.join(tmp, "none.toml")), set())
+            os.makedirs(os.path.join(tmp, "addon", "neoforge", "biome_modifier"))
+            with open(os.path.join(tmp, "addon", "neoforge", "biome_modifier", "broken.json"), "w") as f:
+                f.write("{")
+            self.assertIsNone(check_mods.own_data_file("data/addon/neoforge/biome_modifier/broken.json", tmp))
 
     def test_a_recipe_of_the_game_a_mods_copy_takes_away(self):
         def crafting(item, kind="minecraft:crafting_shapeless", **more):
@@ -639,6 +690,7 @@ class RecipeClashes(unittest.TestCase):
     def test_the_lists_of_what_stays_lost(self):
         self.assertEqual(check_mods.accepted_losses("lost_drop", ("table", "item"))[1], [])
         self.assertEqual(check_mods.accepted_losses("lost_recipe", ("recipe",))[1], [])
+        self.assertEqual(check_mods.accepted_losses("lost_spawn", ("modifier", "mob")), (set(), []))
         with tempfile.TemporaryDirectory() as tmp:
             path = os.path.join(tmp, "data-overrides.toml")
             with open(path, "w", encoding="utf-8") as f:

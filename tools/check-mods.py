@@ -48,6 +48,10 @@ when:
     take the game's mob out, doesn't drop what that mob drops (a snowy creeper without gunpowder); no "add_table"
     loot modifier of the set gives the item back to that table, and pack/data-overrides.toml doesn't list the
     table and the item under [[lost_drop]]; or that file lists one that is no longer lost;
+  - a mod's biome modifier takes a mob of the game out of biomes' spawns and the mod adds no kind of that mob in
+    its place (Naturalist's forests without pigs); the CosmioCraft mod doesn't cancel the modifier with a file of
+    the same name, or doesn't load after that mod, and pack/data-overrides.toml doesn't list the modifier and the
+    mob under [[lost_spawn]]; or that file lists one that is no longer lost;
   - a mod ships another recipe under the name of one of the game's, and nothing makes that recipe's item in the
     same place any more, the crafting grid for a crafting recipe (mushroom stew, which Cultural Delights leaves to
     the cooking pot), and pack/data-overrides.toml doesn't list the recipe under [[lost_recipe]]; or that file
@@ -817,7 +821,9 @@ def check_data_files(entries):
         print("  PROBLEM:", p)
     print(f"data files that mods replace: {sum(len(names) for names in replaced.values())} files in "
           f"{len(replaced)} groups among {len(files)} files, {len(problems)} problems")
-    return check_lost_drops(tables, entries) and not problems
+    kept = check_lost_drops(tables, entries)
+    kept &= check_lost_spawns(entries)
+    return kept and not problems
 
 
 # ---- Drops a mod takes away: its copy of one of the game's loot tables, or its own kind of one of the game's mobs ----
@@ -825,15 +831,23 @@ def check_data_files(entries):
 BIOME_MODIFIER = re.compile(r"data/[^/]+/neoforge/biome_modifier/.+\.json")
 
 
-def spawn_changes(zf, removed, added):
+def removed_spawns(modifier):
+    """The mobs a biome modifier takes out of biomes' spawns: none for a modifier of another kind."""
+    if not isinstance(modifier, dict) or modifier.get("type") != "neoforge:remove_spawns":
+        return []
+    mobs = modifier.get("entity_types")
+    return [mob for mob in (mobs if isinstance(mobs, list) else [mobs]) if isinstance(mob, str)]
+
+
+def spawn_changes(zf, removed, added, files=None):
     """Adds the mobs a jar's biome modifiers take out of biomes' spawns and those they put in, with the jars
-    nested inside it."""
+    nested inside it; and to "files" each modifier that takes mobs out, its file's name -> the mobs."""
     def listed(value):
         return value if isinstance(value, list) else [] if value is None else [value]
     for name in zf.namelist():
         if name.startswith("META-INF/jarjar/") and name.endswith(".jar"):
             with zipfile.ZipFile(io.BytesIO(zf.read(name))) as inner:
-                spawn_changes(inner, removed, added)
+                spawn_changes(inner, removed, added, files)
         elif BIOME_MODIFIER.fullmatch(name):
             try:
                 content = json.loads(zf.read(name).decode("utf-8-sig", "replace"))
@@ -841,7 +855,9 @@ def spawn_changes(zf, removed, added):
                 continue
             kind = content.get("type") if isinstance(content, dict) else None
             if kind == "neoforge:remove_spawns":
-                removed.update(mob for mob in listed(content.get("entity_types")) if isinstance(mob, str))
+                removed.update(removed_spawns(content))
+                if files is not None and removed_spawns(content):
+                    files[name] = removed_spawns(content)
             elif kind == "neoforge:add_spawns":
                 added.update(spawner["type"] for spawner in listed(content.get("spawners"))
                              if isinstance(spawner, dict) and isinstance(spawner.get("type"), str))
@@ -929,6 +945,94 @@ def check_lost_drops(tables, entries):
         print("  PROBLEM:", p)
     print(f"drops that mods take away: {len(lost)} lost among {copied} copies of the game's loot tables and "
           f"{len(kinds)} kinds of the game's mobs, {len(problems)} problems")
+    return not problems
+
+
+# ---- Mobs of the game that a mod takes out of biomes' spawns ----
+
+OWN_TEMPLATE = os.path.join(ROOT, "mods", "cosmiocraft", "src", "main", "templates", "META-INF", "neoforge.mods.toml")
+
+
+def own_data_file(name, folder=OWN_DATA):
+    """The file of the pack's own mod with a jar's data file's name ("data/<namespace>/..."), as its source has it:
+    its JSON, or None where the mod has no such file."""
+    try:
+        with open(os.path.join(folder, *name.split("/")[1:]), encoding="utf-8-sig") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return None
+
+
+def loads_after(path=OWN_TEMPLATE):
+    """The mod ids the pack's own mod loads after, by the dependencies of its neoforge.mods.toml."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            blocks = f.read().split("[[dependencies")[1:]
+    except OSError:
+        return set()
+    return {found.group(1) for block in blocks if re.search(r'ordering\s*=\s*"AFTER"', block)
+            for found in [re.search(r'modId\s*=\s*"([^"]+)"', block)] if found}
+
+
+def lost_spawns(removals, cancelled, after):
+    """What is left of the mobs of the game that mods' biome modifiers take out of biomes' spawns. "removals":
+    [(modifier id, mod, the mod's ids, mob)], without the mobs the mod adds kinds of; "cancelled": the modifier
+    ids that the pack's own mod ships a file for, each -> the mobs its file still takes out; "after": the mod ids
+    the pack's own mod loads after. Returns the lost ones, [(modifier id, mod, mob)], and the modifiers that are
+    cancelled only once the pack's own mod loads after their mod, [(modifier id, mod)]."""
+    lost, unordered = [], []
+    for modifier, mod, ids, mob in sorted(removals):
+        if modifier not in cancelled or mob in cancelled[modifier]:
+            lost.append((modifier, mod, mob))
+        elif not set(ids) & after and (modifier, mod) not in unordered:
+            unordered.append((modifier, mod))
+    return lost, unordered
+
+
+def lost_spawn_problems(lost, unordered, accepted):
+    problems = [f"{mod}'s biome modifier {modifier} takes {mob} out of biomes' spawns, and the mod adds no kind of "
+                f"that mob in its place. Cancel it in the CosmioCraft mod with a file of the same name of the type "
+                f"\"neoforge:none\", loading after {mod}, or list modifier {json.dumps(modifier)} and mob "
+                f"{json.dumps(mob)} under [[lost_spawn]] in pack/data-overrides.toml with a word about it"
+                for modifier, mod, mob in lost if (modifier, mob) not in accepted]
+    problems += [f"the CosmioCraft mod ships a file for {mod}'s biome modifier {modifier}, which the game keeps only "
+                 f"if the mod loads after {mod}: add that mod with ordering=\"AFTER\" to the dependencies in "
+                 f"mods/cosmiocraft/src/main/templates/META-INF/neoforge.mods.toml" for modifier, mod in unordered]
+    still = {(modifier, mob) for modifier, _, mob in lost}
+    problems += [f"pack/data-overrides.toml: {mob} of {modifier} is no longer a lost spawn: the entry is out of date"
+                 for modifier, mob in sorted(accepted - still)]
+    return problems
+
+
+def check_lost_spawns(entries):
+    """The biome modifiers of the server's set that take mobs of the game out of biomes' spawns, against the files
+    of the pack's own mod, as its source has them, that cancel them."""
+    removals, cancelled = [], {}
+    for m in entries:
+        if file_type(m) != "mod":
+            continue
+        removed, put_in, files = set(), set(), {}
+        with zipfile.ZipFile(jar(m)) as zf:
+            spawn_changes(zf, removed, put_in, files)
+            ids = ()
+            if files and "META-INF/neoforge.mods.toml" in zf.namelist():
+                ids = tuple(sorted(mod_ids_of(zf.read("META-INF/neoforge.mods.toml").decode("utf-8", "replace"))))
+        replaced = set(kinds_of_game_mobs(removed, put_in).values())
+        for name, mobs in files.items():
+            parts = name.split("/")
+            modifier = f"{parts[1]}:{'/'.join(parts[4:])[:-len('.json')]}"
+            own = own_data_file(name)
+            if own is not None and m["slug"] != "cosmiocraft":
+                cancelled[modifier] = removed_spawns(own)
+            removals += [(modifier, m["slug"], ids, mob) for mob in mobs
+                         if mob.startswith("minecraft:") and mob not in replaced]
+    lost, unordered = lost_spawns(removals, cancelled, loads_after())
+    accepted, problems = accepted_losses("lost_spawn", ("modifier", "mob"))
+    problems += lost_spawn_problems(lost, unordered, accepted)
+    for p in problems:
+        print("  PROBLEM:", p)
+    print(f"mobs of the game that mods take out of biomes' spawns without a kind of their own: {len(removals)}, "
+          f"{len(removals) - len(lost)} that the CosmioCraft mod brings back, {len(problems)} problems")
     return not problems
 
 
