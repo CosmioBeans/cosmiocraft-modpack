@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { parseSnbt, readQuestBook, readQuestBookJson, SnbtError } from '../src/core/pack/quests.ts';
+import {
+  parseSnbt,
+  questBookIn,
+  readQuestBook,
+  readQuestBookJson,
+  SnbtError,
+} from '../src/core/pack/quests.ts';
 
 // Files in the shape tools/build-quests.py writes them: tabs, entries on their own lines, typed numbers.
 const GROUPS = `{
@@ -57,6 +63,18 @@ const LANG = `{
 \t"quest.AAAAAAAAAAAAAAA1.quest_desc": ["First line.", "", "{@pagebreak}", "Second line."]
 \t"task.BBBBBBBBBBBBBBB5.title": "Read the rules"
 \t"quest.AAAAAAAAAAAAAAA2.title": "Again"
+}
+`;
+
+// What a release has of a language: only the texts translated into it, under the same names.
+const LANG_ES = `{
+\t"chapter_group.4637C8721A869E69.title": "&6Supervivencia"
+\t"chapter.7BD79E4A71B62C6E.title": "Bienvenida"
+\t"chapter.7BD79E4A71B62C6E.chapter_subtitle": ["Primeros pasos en el servidor"]
+\t"quest.AAAAAAAAAAAAAAA1.title": "Madera y piedra"
+\t"quest.AAAAAAAAAAAAAAA1.quest_subtitle": "&aLo básico"
+\t"quest.AAAAAAAAAAAAAAA1.quest_desc": ["Primera línea.", "", "Segunda línea."]
+\t"task.BBBBBBBBBBBBBBB5.title": "Leé las reglas"
 }
 `;
 
@@ -147,6 +165,7 @@ describe('the quest book', () => {
     const details = book.groups[0]?.chapters.find((c) => c.key === 'details');
     expect(details?.quests).toEqual([
       {
+        id: 'AAAAAAAAAAAAAAA1',
         title: 'Wood and stone',
         subtitle: 'The basics',
         text: ['First line.', 'Second line.'],
@@ -157,12 +176,14 @@ describe('the quest book', () => {
           { kind: 'kill', what: 'minecraft:zombie', count: 5 },
           { kind: 'advancement', what: 'minecraft:story/mine_stone', count: 1 },
           { kind: 'structure', what: '#minecraft:village', count: 1 },
-          { kind: 'checkmark', what: 'Read the rules', count: 1 },
+          // Its own title is what it asks for, so a language can say it: the task's id stays with it.
+          { kind: 'checkmark', what: 'Read the rules', count: 1, titleId: 'BBBBBBBBBBBBBBB5' },
           { kind: 'kill', what: '#minecraft:raiders', count: 10 },
         ],
         after: [],
       },
       {
+        id: 'AAAAAAAAAAAAAAA2',
         title: 'Again',
         subtitle: '',
         text: [],
@@ -171,8 +192,52 @@ describe('the quest book', () => {
         tasks: [],
         // One of them is in another chapter: both are named by their titles.
         after: ['Wood and stone', 'Say "hello"'],
+        afterIds: ['AAAAAAAAAAAAAAA1', '5204ECA27F297210'],
       },
     ]);
+  });
+
+  it("shows a language's texts where the release has them, and the English ones otherwise", () => {
+    const book = readQuestBook({ ...files, own: new Map([['es', LANG_ES]]) });
+    // The book itself stays English: a language is shown on request.
+    expect(book.groups[2]?.title).toBe('Survival');
+    const spanish = questBookIn(book, 'es');
+    expect(spanish.groups.map((g) => g.title)).toEqual(['', 'Getting started', 'Supervivencia']);
+    const welcome = spanish.groups[1]?.chapters[0];
+    expect([welcome?.key, welcome?.title, welcome?.subtitle]).toEqual([
+      'welcome',
+      'Bienvenida',
+      'Primeros pasos en el servidor',
+    ]);
+    const details = spanish.groups[0]?.chapters.find((c) => c.key === 'details');
+    expect(details?.title).toBe('details');
+    expect(details?.quests[0]).toMatchObject({
+      title: 'Madera y piedra',
+      subtitle: 'Lo básico',
+      text: ['Primera línea.', 'Segunda línea.'],
+    });
+    expect(details?.quests[0]?.tasks[4]?.what).toBe('Leé las reglas');
+    expect(details?.quests[0]?.tasks[0]?.what).toBe('minecraft:oak_log');
+    // The quest it waits for is named as the language shows it; the other has no Spanish title.
+    expect(details?.quests[1]).toMatchObject({
+      title: 'Again',
+      after: ['Madera y piedra', 'Say "hello"'],
+    });
+    // A language the release lacks, and English, are the book as it is.
+    expect(questBookIn(book, 'de')).toBe(book);
+    expect(questBookIn(book, 'en')).toBe(book);
+  });
+
+  it('leaves a language in English when its file cannot be read', () => {
+    const book = readQuestBook({
+      ...files,
+      own: new Map([
+        ['es', '{ broken'],
+        ['de', '{ }'],
+      ]),
+    });
+    expect(book.texts).toEqual({});
+    expect(questBookIn(book, 'es')).toBe(book);
   });
 
   it('falls back on the chapter file, then the key, without a language file', () => {
@@ -187,8 +252,13 @@ describe('the quest book', () => {
   });
 
   it('reads back what the app saved, and refuses anything else', () => {
-    const book = readQuestBook(files);
+    const book = readQuestBook({ ...files, own: new Map([['es', LANG_ES]]) });
+    expect(Object.keys(book.texts?.es ?? {})).toHaveLength(7);
     expect(readQuestBookJson(JSON.stringify(book))).toEqual(book);
+    // What an app before the book's languages saved: no texts, which asks for the release to be read again.
+    const earlier = readQuestBookJson(JSON.stringify({ groups: book.groups }));
+    expect(earlier?.groups).toEqual(book.groups);
+    expect(earlier?.texts).toBeUndefined();
     expect(readQuestBookJson('{"groups": [{"title": 1}]}')).toBeNull();
     // What an older app saved: the number of quests in each chapter.
     expect(

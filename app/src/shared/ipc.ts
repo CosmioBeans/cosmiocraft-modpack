@@ -196,8 +196,8 @@ export interface Requests {
   'live:read': { args: []; result: LiveState };
   /** The screens no longer show the live figures. */
   'live:stop': { args: []; result: null };
-  /** The pack guide: the mods players have and the quest chapters. */
-  'guide:get': { args: []; result: GuideState };
+  /** The pack guide: the mods players have and the quest chapters, the book's texts in the given language. */
+  'guide:get': { args: [language: Language]; result: GuideState };
   /** Opens a mod's page, from the pack's data, in the player's browser. */
   'guide:open-page': { args: [slug: string]; result: undefined };
   /** Opens a mod's own wiki or documentation, from the pack's data, in the player's browser. */

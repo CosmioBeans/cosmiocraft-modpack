@@ -1,6 +1,6 @@
 // The Pack Guide: the pack's mods and the quest book's chapters, as two lists, read from the release the installed
 // pack was built from.
-import { useDeferredValue, useId, useMemo, useState } from 'react';
+import { useCallback, useDeferredValue, useId, useMemo, useState } from 'react';
 import styles from './Guide.module.css';
 import { getGuide, openModPage, openModWiki } from '../../api.ts';
 import { useAppData } from '../../AppData.ts';
@@ -27,7 +27,10 @@ type View = 'mods' | 'chapters';
  */
 export function Guide() {
   const t = useTexts();
-  const request = useRequest(getGuide);
+  const { language } = useAppData();
+  // The quest book is asked for in the app's language, and again when the language changes.
+  const load = useCallback(() => getGuide(language), [language]);
+  const request = useRequest(load, language);
   const [view, setView] = useKeptView<View>('guide', 'mods');
   const state = request.value;
 

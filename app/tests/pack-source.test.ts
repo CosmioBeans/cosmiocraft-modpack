@@ -266,21 +266,28 @@ describe('the pack source', () => {
         '{ id: "C", group: "A", order_index: 0, filename: "welcome", quests: [{ id: "Q" }] }',
       [`${quests}/lang/en_us.snbt`]:
         '{ "chapter_group.A.title": "Getting started", "chapter.C.title": "Welcome" }',
+      // A language the release is translated into, and one the app doesn't have.
+      [`${quests}/lang/es_es.snbt`]: '{ "chapter.C.title": "Bienvenida" }',
+      [`${quests}/lang/nl_nl.snbt`]: '{ "chapter.C.title": "Welkom" }',
     });
     const { http, downloads } = fakeGitHub({ '1.1.0': zip });
     const source = await sourceWith(http, cache);
     const latest = await source.findLatest();
     expect((await source.load(latest)).quests).toEqual({
+      texts: { es: { 'chapter.C.title': 'Bienvenida' } },
       groups: [
         {
+          id: 'A',
           title: 'Getting started',
           chapters: [
             {
+              id: 'C',
               key: 'welcome',
               title: 'Welcome',
               subtitle: '',
               quests: [
                 {
+                  id: 'Q',
                   title: '',
                   subtitle: '',
                   text: [],
@@ -302,6 +309,23 @@ describe('the pack source', () => {
     expect(downloads).toHaveLength(1);
     expect((await (await sourceWith(http, cache)).load(latest)).quests?.groups).toHaveLength(1);
     expect(downloads).toHaveLength(2);
+
+    // A copy an app before the book's languages cached has the English book alone: the same once more.
+    const saved = join(cache, '1.1.0', 'quests.json');
+    const english = JSON.parse(await readFile(saved, 'utf8')) as {
+      groups: unknown;
+      texts: unknown;
+    };
+    expect(english.texts).toEqual({ es: { 'chapter.C.title': 'Bienvenida' } });
+    await writeFile(saved, JSON.stringify({ groups: english.groups }));
+    const kept = (await (await sourceWith(offline, cache)).load(latest)).quests;
+    expect(kept?.groups).toHaveLength(1);
+    expect(kept?.texts).toBeUndefined();
+    expect(downloads).toHaveLength(2);
+    expect((await (await sourceWith(http, cache)).load(latest)).quests?.texts?.es).toBeDefined();
+    expect(downloads).toHaveLength(3);
+    expect((await (await sourceWith(http, cache)).load(latest)).quests?.texts?.es).toBeDefined();
+    expect(downloads).toHaveLength(3);
   });
 
   it('shares one download between two loads of the same version', async () => {

@@ -1,6 +1,6 @@
 // The pack guide: the mods players have, with what each adds, and the quest book's chapters. It is about the version
 // the player has installed, or the newest release before an install. Mods and chapters that the release before it
-// didn't have are marked new.
+// didn't have are marked new. The book's texts are in the app's language where the release has them.
 import type { PackDataAccess } from './pack-data.ts';
 import type { Http } from '../http.ts';
 import type { Log } from '../log.ts';
@@ -12,13 +12,20 @@ import {
   type PackData,
 } from '../pack/data.ts';
 import { readInstalledPack } from '../pack/installed.ts';
+import { questBookIn } from '../pack/quests.ts';
 import { fetchPackReleaseBefore } from '../pack/releases.ts';
 import type { PackSource } from '../pack/source.ts';
 import { RequestError } from '../request-error.ts';
 import type { SettingsStore } from '../settings.ts';
 import { isModPage, isWikiLink } from '../../shared/app.ts';
 import type { Handlers } from '../../shared/ipc.ts';
-import type { GuideGroup, GuideMod, GuideState, ReleaseTrouble } from '../../shared/types.ts';
+import {
+  LANGUAGES,
+  type GuideGroup,
+  type GuideMod,
+  type GuideState,
+  type ReleaseTrouble,
+} from '../../shared/types.ts';
 
 export interface GuideParts {
   settings: SettingsStore;
@@ -88,7 +95,10 @@ export function guideHandlers(parts: GuideParts): GuideHandlers {
   }
 
   return {
-    'guide:get': async (): Promise<GuideState> => {
+    'guide:get': async (language): Promise<GuideState> => {
+      if (!LANGUAGES.includes(language)) {
+        throw new RequestError(`Not a language: ${JSON.stringify(language)}`);
+      }
       const found = await current();
       const { data } = found;
       if (data === null) return { state: 'no-pack-data', trouble: found.trouble };
@@ -130,7 +140,8 @@ export function guideHandlers(parts: GuideParts): GuideHandlers {
           isNew: oldMods !== null && !oldMods.has(mod.slug.toLowerCase()),
         }))
         .sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
-      const groups: GuideGroup[] = (data.quests?.groups ?? []).map((group) => ({
+      const book = data.quests === null ? null : questBookIn(data.quests, language);
+      const groups: GuideGroup[] = (book?.groups ?? []).map((group) => ({
         title: group.title,
         chapters: group.chapters.map((chapter) => ({
           ...chapter,

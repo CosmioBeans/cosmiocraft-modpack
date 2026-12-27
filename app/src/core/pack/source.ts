@@ -264,8 +264,9 @@ export function createPackSource({
     }
   }
 
-  /** A cached copy with everything this app reads from a release. */
-  const isComplete = (data: PackData) => data.quests !== null && data.crashRules !== null;
+  /** A cached copy with everything this app reads from a release: the quest book with its languages among it. */
+  const isComplete = (data: PackData) =>
+    data.quests?.texts !== undefined && data.crashRules !== null;
 
   async function loadOnce(release: PackReleaseRef, options: LoadOptions): Promise<PackData> {
     // The version names a folder, so it must be a plain name.

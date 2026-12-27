@@ -1,14 +1,42 @@
 // The quest book's chapters and quests, for the pack guide. A release carries the built book for servers, in FTB
 // Quests' own files (SNBT, Minecraft's text form of NBT): chapter_groups.snbt gives the groups' order,
 // chapters/*.snbt one chapter each with its quests and their tasks, and lang/en_us.snbt the titles and texts.
-// Positions, icons and rewards are not read.
+// lang/<locale>.snbt has the texts a language is translated into, under the same names: the guide shows the app's
+// language where the release has it, and the English otherwise. Positions, icons and rewards are not read.
 import { isObject } from '../files.ts';
-import type { GuideQuest, GuideQuestTask } from '../../shared/types.ts';
+import type { GuideQuest, GuideQuestTask, Language } from '../../shared/types.ts';
 
-export type QuestInfo = GuideQuest;
-export type QuestTaskInfo = GuideQuestTask;
+/** `titleId` is the task's id in the book where `what` is the task's own title, which a language may translate. */
+export type QuestTaskInfo = GuideQuestTask & { titleId?: string };
+/** `id` is the book's own, by which a language file names the quest's texts; a book an older app cached has none. */
+export type QuestInfo = Omit<GuideQuest, 'tasks'> & {
+  tasks: QuestTaskInfo[];
+  id?: string;
+  /** The ids of the quests it waits for, behind `after`. */
+  afterIds?: string[];
+};
+
+/** A language's texts of the book, by the book's names for them ("quest.<id>.title"): only what is translated. */
+export type QuestTexts = Record<string, string | string[]>;
+
+/** The book's file of each of the app's other languages, in lang/: Minecraft's name for the language. */
+export const QUEST_LOCALES: Readonly<Record<Exclude<Language, 'en'>, string>> = {
+  de: 'de_de',
+  es: 'es_es',
+  fr: 'fr_fr',
+  it: 'it_it',
+  ja: 'ja_jp',
+  ko: 'ko_kr',
+  pl: 'pl_pl',
+  'pt-BR': 'pt_br',
+  ru: 'ru_ru',
+  tr: 'tr_tr',
+  'zh-Hans': 'zh_cn',
+};
 
 export interface QuestChapterInfo {
+  /** The chapter's id in the book. */
+  id?: string;
   /** The chapter's file name without ".snbt", which is its key in pack/quests/. */
   key: string;
   title: string;
@@ -18,13 +46,21 @@ export interface QuestChapterInfo {
 }
 
 export interface QuestGroupInfo {
+  /** The group's id in the book; none for the chapters in no group. */
+  id?: string;
   /** "" for chapters in no group. */
   title: string;
   chapters: QuestChapterInfo[];
 }
 
 export interface QuestBookInfo {
+  /** In English. */
   groups: QuestGroupInfo[];
+  /**
+   * The book's texts in the app's other languages, as the release has them. Absent in a book an older app cached,
+   * which has no ids either: the release is then read again.
+   */
+  texts?: Partial<Record<Language, QuestTexts>>;
 }
 
 /** Where a release keeps the built quest book, under "<packName>/". */
@@ -185,17 +221,13 @@ function readTask(task: SnbtObject, titles: SnbtObject): QuestTaskInfo {
       return { kind, what: field(task, kind), count: 1 };
     case 'stat':
       return { kind, what: field(task, 'stat'), count: amount(task.value) };
-    case 'checkmark':
-      return {
-        kind,
-        what: plain(langText(titles[`task.${id}.title`]) || field(task, 'title')),
-        count: 1,
-      };
     default:
+      // A checkmark, and every kind the guide has no words for: the task's own title says what to do.
       return {
         kind,
         what: plain(langText(titles[`task.${id}.title`]) || field(task, 'title')),
         count: 1,
+        ...(id === '' ? {} : { titleId: id }),
       };
   }
 }
@@ -219,6 +251,7 @@ function readQuest(quest: SnbtObject, titles: SnbtObject): QuestRead {
       repeatable: quest.can_repeat === true,
       tasks: tasks.filter(isObject).map((task) => readTask(task as SnbtObject, titles)),
       after: [],
+      ...(id === '' ? {} : { id }),
     },
     dependencies: dependencies.filter((d): d is string => typeof d === 'string'),
   };
@@ -231,6 +264,8 @@ export interface QuestBookFiles {
   chapters: ReadonlyMap<string, string>;
   /** lang/en_us.snbt, or null: titles are then read from the chapter files, as older books keep them. */
   lang: string | null;
+  /** lang/<locale>.snbt of the app's other languages, for those the release has. */
+  own?: ReadonlyMap<Language, string>;
 }
 
 /** The book's groups and chapters in the book's order. Throws SnbtError for a file that can't be read. */
@@ -276,14 +311,32 @@ export function readQuestBook(files: QuestBookFiles): QuestBookInfo {
     chapters.push({
       group: typeof chapter.group === 'string' ? chapter.group : '',
       order: typeof chapter.order_index === 'number' ? chapter.order_index : 0,
-      info: { key, title: plain(title), subtitle: plain(subtitle), quests },
+      info: {
+        ...(id === '' ? {} : { id }),
+        key,
+        title: plain(title),
+        subtitle: plain(subtitle),
+        quests,
+      },
     });
   }
   // A quest may wait for one in another chapter, so the titles are filled in once every chapter is read.
   for (const read of waiting) {
+    read.info.afterIds = read.dependencies;
     read.info.after = read.dependencies
       .map((id) => questTitles.get(id))
       .filter((title): title is string => title !== undefined && title !== '');
+  }
+
+  // A language file that can't be read leaves that language in English, not the guide without its book.
+  const texts: Partial<Record<Language, QuestTexts>> = {};
+  for (const [language, text] of files.own ?? []) {
+    try {
+      const read = readQuestTexts(parseSnbt(text));
+      if (Object.keys(read).length > 0) texts[language] = read;
+    } catch (error) {
+      if (!(error instanceof SnbtError)) throw error;
+    }
   }
 
   // Chapters in no group come first, as in the book; then each group in its order.
@@ -292,6 +345,7 @@ export function readQuestBook(files: QuestBookFiles): QuestBookInfo {
   return {
     groups: order
       .map((group) => ({
+        ...(group === '' ? {} : { id: group }),
         title: group === '' ? '' : plain(langText(titles[`chapter_group.${group}.title`])),
         chapters: chapters
           .filter((c) => c.group === group)
@@ -299,7 +353,69 @@ export function readQuestBook(files: QuestBookFiles): QuestBookInfo {
           .map((c) => c.info),
       }))
       .filter((group) => group.chapters.length > 0),
+    texts,
   };
+}
+
+/** A language file's texts, or a cached copy's: a text is one line or a list of lines. */
+function readQuestTexts(value: unknown): QuestTexts {
+  const texts: QuestTexts = {};
+  if (!isObject(value)) return texts;
+  for (const [name, text] of Object.entries(value)) {
+    if (typeof text === 'string') texts[name] = text;
+    else if (isStrings(text)) texts[name] = text;
+  }
+  return texts;
+}
+
+/**
+ * The book as a language shows it: each text the language has, and the English one where it has none. A quest's
+ * "after" names the quests it waits for by the titles shown.
+ */
+export function questBookIn(book: QuestBookInfo, language: Language): QuestBookInfo {
+  const texts = book.texts?.[language];
+  if (texts === undefined) return book;
+  const own = (name: string): string => plain(langText(texts[name]));
+  const shown = new Map<string, string>();
+  const groups = book.groups.map((group) => ({
+    ...group,
+    title: (group.id === undefined ? '' : own(`chapter_group.${group.id}.title`)) || group.title,
+    chapters: group.chapters.map((chapter) => ({
+      ...chapter,
+      title: (chapter.id === undefined ? '' : own(`chapter.${chapter.id}.title`)) || chapter.title,
+      subtitle:
+        (chapter.id === undefined ? '' : own(`chapter.${chapter.id}.chapter_subtitle`)) ||
+        chapter.subtitle,
+      quests: chapter.quests.map((quest): QuestInfo => {
+        if (quest.id === undefined) return quest;
+        const text = paragraphs(texts[`quest.${quest.id}.quest_desc`]);
+        const title = own(`quest.${quest.id}.title`) || quest.title;
+        shown.set(quest.id, title);
+        return {
+          ...quest,
+          title,
+          subtitle: own(`quest.${quest.id}.quest_subtitle`) || quest.subtitle,
+          text: text.length > 0 ? text : quest.text,
+          tasks: quest.tasks.map((task) =>
+            task.titleId === undefined
+              ? task
+              : { ...task, what: own(`task.${task.titleId}.title`) || task.what },
+          ),
+        };
+      }),
+    })),
+  }));
+  for (const group of groups) {
+    for (const chapter of group.chapters) {
+      for (const quest of chapter.quests) {
+        if (quest.afterIds === undefined) continue;
+        quest.after = quest.afterIds
+          .map((id) => shown.get(id))
+          .filter((title): title is string => title !== undefined && title !== '');
+      }
+    }
+  }
+  return { ...book, groups };
 }
 
 const isString = (value: unknown): value is string => typeof value === 'string';
@@ -309,7 +425,12 @@ const isStrings = (value: unknown): value is string[] =>
 function readTaskJson(value: unknown): QuestTaskInfo | null {
   if (!isObject(value) || !isString(value.kind) || !isString(value.what)) return null;
   if (typeof value.count !== 'number') return null;
-  return { kind: value.kind, what: value.what, count: value.count };
+  return {
+    kind: value.kind,
+    what: value.what,
+    count: value.count,
+    ...(isString(value.titleId) ? { titleId: value.titleId } : {}),
+  };
 }
 
 function readQuestJson(value: unknown): QuestInfo | null {
@@ -330,6 +451,8 @@ function readQuestJson(value: unknown): QuestInfo | null {
     repeatable: value.repeatable,
     tasks,
     after: value.after,
+    ...(isString(value.id) ? { id: value.id } : {}),
+    ...(isStrings(value.afterIds) ? { afterIds: value.afterIds } : {}),
   };
 }
 
@@ -367,9 +490,21 @@ export function readQuestBookJson(text: string): QuestBookInfo | null {
         if (read === null) return null;
         quests.push(read);
       }
-      chapters.push({ key: c.key, title: c.title, subtitle: c.subtitle, quests });
+      chapters.push({
+        ...(isString(c.id) ? { id: c.id } : {}),
+        key: c.key,
+        title: c.title,
+        subtitle: c.subtitle,
+        quests,
+      });
     }
-    groups.push({ title: group.title, chapters });
+    groups.push({ ...(isString(group.id) ? { id: group.id } : {}), title: group.title, chapters });
   }
-  return { groups };
+  if (!isObject(value.texts)) return { groups };
+  const texts: Partial<Record<Language, QuestTexts>> = {};
+  for (const language of Object.keys(QUEST_LOCALES) as Exclude<Language, 'en'>[]) {
+    const read = readQuestTexts(value.texts[language]);
+    if (Object.keys(read).length > 0) texts[language] = read;
+  }
+  return { groups, texts };
 }

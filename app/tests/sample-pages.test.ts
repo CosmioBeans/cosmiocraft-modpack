@@ -46,7 +46,6 @@ const FIRST_REQUESTS = [
   'server:status',
   'task:current',
   'app-update:get',
-  'guide:get',
   'shots:list',
   'extras:get',
   'graphics:get',
@@ -85,7 +84,7 @@ describe('the sample pages', () => {
       ok: true,
       value: { missing: [], changed: [], extra: [], neoForge: null },
     });
-    expect(await computer.handlers['guide:get']()).toMatchObject({ state: 'ready' });
+    expect(await computer.handlers['guide:get']('en')).toMatchObject({ state: 'ready' });
   });
 
   it.each(STATES.map((state) => state.name))('%s answers every page', async (name) => {

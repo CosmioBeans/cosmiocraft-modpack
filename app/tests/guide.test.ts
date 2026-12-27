@@ -8,6 +8,7 @@ import type { QuestBookInfo } from '../src/core/pack/quests.ts';
 import { guideHandlers } from '../src/core/service/guide.ts';
 import { SettingsStore } from '../src/core/settings.ts';
 import { packFile, releaseJson } from './pack-fixtures.ts';
+import type { Language } from '../src/shared/types.ts';
 
 interface Mods {
   mods: Record<string, unknown>[];
@@ -16,10 +17,13 @@ interface Mods {
 const book = (...keys: string[]): QuestBookInfo => ({
   groups: [
     {
+      id: 'G',
       title: 'Getting started',
-      chapters: keys.map((key) => ({ key, title: key, subtitle: '', quests: [] })),
+      chapters: keys.map((key) => ({ id: key, key, title: key, subtitle: '', quests: [] })),
     },
   ],
+  // The release's Spanish: the group and one chapter.
+  texts: { es: { 'chapter_group.G.title': 'Para empezar', 'chapter.space.title': 'El espacio' } },
 });
 
 /** The real pack data as `version`, without the mods in `without`, and with the entries in `more`. */
@@ -84,7 +88,7 @@ describe('the pack guide', () => {
   it("marks what the release before didn't have", async () => {
     const before = data('1.1.0', ['create', 'chipped'], book('welcome'));
     const { handlers } = await guide(['1.2.0', '1.1.0', '1.0.0'], before);
-    const state = await handlers['guide:get']();
+    const state = await handlers['guide:get']('en');
     if (state.state !== 'ready') throw new Error(state.state);
     expect(state).toMatchObject({ version: '1.2.0', installed: false, marksNew: true });
     expect(
@@ -127,7 +131,7 @@ describe('the pack guide', () => {
       entry('later', 'later.zip', { type: 'datapack' }),
     ];
     const { handlers } = await guide(['1.2.0'], null, more);
-    const state = await handlers['guide:get']();
+    const state = await handlers['guide:get']('en');
     if (state.state !== 'ready') throw new Error(state.state);
     const shown = (slug: string) => state.mods.find((m) => m.slug === slug);
     expect(shown('wheel')).toMatchObject({
@@ -142,19 +146,32 @@ describe('the pack guide', () => {
     expect(shown('later')).toBeUndefined();
   });
 
+  it('shows the quest book in the asked language where the release has it, and refuses what is none', async () => {
+    const { handlers } = await guide(['1.2.0'], null);
+    const titles = async (language: Language) => {
+      const state = await handlers['guide:get'](language);
+      if (state.state !== 'ready') throw new Error(state.state);
+      return state.groups.flatMap((g) => [g.title, ...g.chapters.map((c) => c.title)]);
+    };
+    expect(await titles('en')).toEqual(['Getting started', 'welcome', 'space']);
+    expect(await titles('es')).toEqual(['Para empezar', 'welcome', 'El espacio']);
+    expect(await titles('de')).toEqual(['Getting started', 'welcome', 'space']);
+    await expect(handlers['guide:get']('nl' as Language)).rejects.toThrow();
+  });
+
   it('marks no chapter new when the release before had no quest book in the app', async () => {
     const { handlers } = await guide(['1.2.0', '1.1.0'], data('1.1.0', [], null));
-    const state = await handlers['guide:get']();
+    const state = await handlers['guide:get']('en');
     if (state.state !== 'ready') throw new Error(state.state);
     expect(state.groups[0]?.chapters.some((c) => c.isNew)).toBe(false);
   });
 
   it('marks nothing new for the first release, or when the one before cannot be had', async () => {
-    const first = await (await guide(['1.2.0'], null)).handlers['guide:get']();
+    const first = await (await guide(['1.2.0'], null)).handlers['guide:get']('en');
     expect(first).toMatchObject({ marksNew: false });
     const { handlers, load } = await guide(['1.2.0', '1.1.0'], null);
-    expect(await handlers['guide:get']()).toMatchObject({ marksNew: false });
-    await handlers['guide:get']();
+    expect(await handlers['guide:get']('en')).toMatchObject({ marksNew: false });
+    await handlers['guide:get']('en');
     // Asked again: GitHub may answer next time.
     expect(load).toHaveBeenCalledTimes(2);
   });
@@ -162,7 +179,7 @@ describe('the pack guide', () => {
   it("opens a shown mod's page, and nothing else", async () => {
     const { handlers, openLink } = await guide(['1.2.0'], null);
     await expect(handlers['guide:open-page']('create')).rejects.toThrow();
-    await handlers['guide:get']();
+    await handlers['guide:get']('en');
     await handlers['guide:open-page']('create');
     expect(openLink).toHaveBeenCalledWith('https://modrinth.com/mod/create');
     await expect(handlers['guide:open-page']('not-a-mod')).rejects.toThrow();
@@ -172,7 +189,7 @@ describe('the pack guide', () => {
   it("opens a shown mod's wiki, and refuses a mod without one", async () => {
     const { handlers, openLink } = await guide(['1.2.0'], null);
     await expect(handlers['guide:open-wiki']('create')).rejects.toThrow();
-    const state = await handlers['guide:get']();
+    const state = await handlers['guide:get']('en');
     if (state.state !== 'ready') throw new Error(state.state);
     expect(state.mods.find((m) => m.slug === 'create')).toMatchObject({
       hasPage: true,

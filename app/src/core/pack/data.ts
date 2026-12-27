@@ -16,6 +16,7 @@ import { isLineSetting } from '../game/lines-config.ts';
 import { compareVersions } from '../versions.ts';
 import {
   QUEST_BOOK_FOLDER,
+  QUEST_LOCALES,
   readQuestBook,
   readQuestBookJson,
   SnbtError,
@@ -854,15 +855,22 @@ export function questBookFromZip(zip: Archive, packName: string = PACK_NAME): Qu
     const content = text(`chapters/${fileName}`);
     if (content !== null) chapters.set(fileName, content);
   }
-  if (chapters.size === 0) return { groups: [] };
+  // A release without a book is read all the same: its copy in the cache is whole.
+  if (chapters.size === 0) return { groups: [], texts: {} };
   try {
+    const own = new Map<Language, string>();
+    for (const [language, locale] of Object.entries(QUEST_LOCALES) as [Language, string][]) {
+      const content = text(`lang/${locale}.snbt`);
+      if (content !== null) own.set(language, content);
+    }
     return readQuestBook({
       groups: text('chapter_groups.snbt'),
       chapters,
       lang: text('lang/en_us.snbt'),
+      own,
     });
   } catch (error) {
-    if (error instanceof SnbtError) return { groups: [] };
+    if (error instanceof SnbtError) return { groups: [], texts: {} };
     throw error;
   }
 }
