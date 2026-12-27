@@ -1667,7 +1667,9 @@ class GuideReferences(unittest.TestCase):
         self.assertEqual(check_docs.label_problems("docs/players.md", text, known),
                          ["docs/players.md:1: **Open the launcher** is on the screen as Open the Launcher",
                           "docs/players.md:6: **add to whitelist** is on the screen as Add to Whitelist"])
-        self.assertEqual(check_docs.label_problems("mods/noctilume/docs/x.md", text, known), [])
+        # A guide not held to Title Case yet is not read for its labels either.
+        for start in check_docs.TITLES_LATER:
+            self.assertEqual(check_docs.label_problems(start + "docs/x.md", text, known), [])
 
     def test_the_real_guides(self):
         files = check_docs.tracked()
