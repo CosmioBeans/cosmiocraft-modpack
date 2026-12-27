@@ -5,6 +5,63 @@ it applies to a modpack: a new major version for a change that needs a new world
 new Minecraft version), a minor version for added or removed mods and quests, and a patch version for fixes and
 updated mod versions.
 
+## [1.12.1] - 2026-12-27
+
+Squids drop their ink sacs again, the crafting grid makes the game's stews, every creeper drops gunpowder and the game's
+farm animals are back in forests, savannas and swamps, with the CosmioCraft mod 0.2.24. The dashboard searches the
+Logbook, charts a week of load, names a crash's cause, shows who was online when and carries a note to the players who
+join.
+
+### For Players
+
+- **Squids drop ink sacs again**, and glow squids glow ink sacs: one to three, and more with Looting, as in the game
+  itself. With Cultural Delights a squid dropped whole and without them, and a sac came only from cutting the squid on a
+  cutting board, half the time. The whole squid still drops and still cuts into calamari and, half the time, three more
+  sacs; the quest **Squid Rings** says so. With the CosmioCraft mod 0.2.24.
+- **Mushroom stew, beetroot soup, rabbit stew and the fermented spider eye are made in the crafting grid again**, with
+  the game's own recipes. With Cultural Delights the stews came only from the cooking pot, and a fermented spider eye
+  only from the vat, with vinegar; both still make them. The quests **Something's Cooking** and **The Vat** say so.
+- **Every creeper drops gunpowder**: Creeper Overhaul's creepers of jungles' bamboo, savannas, snowy biomes and warm
+  oceans dropped bamboo, acacia logs, white wool or fish and no gunpowder, in biomes where the game's own creeper no
+  longer spawns. They drop none to two now, beside their own drops.
+- **Farm animals are back in forests, savannas and swamps**: Naturalist takes the game's pigs out of forests and its
+  cows, sheep, pigs and chickens out of savannas and swamps, for its own animals. They spawn there again, beside
+  Naturalist's. Animals come with new land, so land a world already has keeps what it has.
+
+### For Servers
+
+- **The Logbook is searched**: a filter keeps the events that hold a text, in a name, an address, a file or the line's
+  own words, and a chooser keeps one kind of them (players, deaths, quests and advancements, the server, sign-ins). Both
+  look through the two months the logbook holds, not only the days on the page.
+- **A week of load on Health**: the chart of the last day has a chooser, **Day** or **Week**, and a second chart under
+  it with the players, the memory and the processor use, each as a share of its limit. A week draws the highest value of
+  each ten minutes.
+- **A crash's cause on Health**: where one of the pack's crash rules fits a crash report (out of memory, a mod added by
+  hand that conflicts, a missing file of the pack, the wrong Java), the report's row names the cause and what to do
+  about it on a server.
+- **Who was online when**: Players has a third view, **Activity**, with a row for each player and a bar for each session
+  of the last seven days. Its **Records** panel lists the three players with the most time played, the longest way
+  traveled, the most mobs killed and the most deaths, and the parties with the most quests; the server's firsts, until
+  now a panel of the Whitelist view, are there under **First**.
+- **A note for players who join**: one line written on the Server page, such as the day of a planned reset. Each player
+  gets it once, in chat, a few seconds after their next join, and a changed note goes to everyone again. It needs RCON.
+- The Console's **Log File** opens the log being written or an earlier one as text, or downloads it, and the Server page
+  sets out a release's notes with their headings and lists.
+
+### For Contributors
+
+- A crash rule can say what to do about the same failure on a server (`server_advice` in
+  [`pack/crash-rules.toml`](pack/crash-rules.toml)). The dashboard reads the rules of the installed release for its
+  Health page and the app passes the field over; `tools/check-crash-rules.py` checks the advice like a rule's other
+  texts.
+- `tools/check-mods.py` fails for what a mod takes away from the game: a copy of one of the game's loot tables that no
+  longer gives an item of the game's own table (Cultural Delights' squids gave no ink sacs), a mod's own kind of one of
+  the game's mobs that doesn't drop what that mob drops (four of Creeper Overhaul's creepers gave no gunpowder), another
+  recipe under the name of one of the game's when nothing makes its item in the same place any more, and a biome
+  modifier that takes a mob of the game out of biomes' spawns for no kind of its own (Naturalist's forests without
+  pigs). The CosmioCraft mod gives each back, or [`pack/data-overrides.toml`](pack/data-overrides.toml) lists it under
+  `[[lost_drop]]`, `[[lost_recipe]]` or `[[lost_spawn]]`.
+
 ## [1.12.0] - 2026-12-27
 
 Venus, Mercury and the End have skies of their own, and the dark look has a switch in the game, with the CosmioCraft mod
@@ -1589,6 +1646,7 @@ The first public release.
 - An updater that backs up what it replaces, warns players, restarts the server, and undoes an update that doesn't
   start; `--rollback` undoes the last update.
 
+[1.12.1]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.12.1
 [1.12.0]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.12.0
 [1.11.0]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.11.0
 [1.10.6]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.10.6
