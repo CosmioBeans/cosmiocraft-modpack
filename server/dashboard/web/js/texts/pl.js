@@ -79,7 +79,6 @@ export default {
     set: 'Ustaw',
     on: 'Włączone',
     off: 'Wyłączone',
-    yes: 'Tak',
     save: 'Zapisz',
     chooseDate: 'Wybierz datę',
     hour: 'Godzina',
@@ -385,7 +384,6 @@ export default {
     serverStopped: 'Serwer zatrzymany',
 
     add: 'Dodaj do białej listy',
-    name: 'Nazwa gracza',
     account: 'Konto',
     microsoft: 'Konto Microsoft',
     offline: 'Offline (EasyAuth)',

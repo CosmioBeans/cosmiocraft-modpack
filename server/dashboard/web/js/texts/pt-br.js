@@ -74,7 +74,6 @@ export default {
     set: 'Definir',
     on: 'Ativado',
     off: 'Desativado',
-    yes: 'Sim',
     save: 'Salvar',
     chooseDate: 'Escolher uma data',
     hour: 'Hora',
@@ -376,7 +375,6 @@ export default {
     serverStopped: 'Servidor parado',
 
     add: 'Adicionar à lista-branca',
-    name: 'Nome do jogador',
     account: 'Conta',
     microsoft: 'Conta Microsoft',
     offline: 'Offline (EasyAuth)',

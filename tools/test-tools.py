@@ -831,6 +831,29 @@ class DashboardProblemCodes(unittest.TestCase):
     def test_the_dashboard_answers_every_route_its_pages_ask_for(self):
         self.assertEqual(build_dashboard.check_routes(), [])
 
+    def test_a_text_no_page_shows_is_found(self):
+        page = """
+            const W = t.world;
+            const F = t.health.files;
+            h('p', null, W.title, t.common.cancel.length, F[status]);
+            choices(input, { texts: C });
+        """
+        self.assertEqual(build_dashboard.shown_texts(page),
+                         {"world.title", "common.cancel.length", "health.files"})
+        with tempfile.TemporaryDirectory() as tmp:
+            texts, pages = os.path.join(tmp, "texts"), os.path.join(tmp, "js")
+            os.makedirs(texts)
+            os.makedirs(pages)
+            with open(os.path.join(texts, "en.js"), "w", encoding="utf-8") as f:
+                f.write("export default {\n  common: { cancel: 'Cancel', yes: 'Yes' },\n  world: { title: 'World' },\n"
+                        "  health: { files: { absent: 'Absent', fresh: 'Fresh' } },\n};\n")
+            with open(os.path.join(pages, "world.js"), "w", encoding="utf-8") as f:
+                f.write(page)
+            problems = build_dashboard.check_unused(texts, pages)
+            self.assertEqual(len(problems), 1, problems)
+            self.assertIn("en.js: common.yes is a text no page shows", problems[0])
+        self.assertEqual(build_dashboard.check_unused(), [])
+
     def test_a_name_a_page_script_never_defines_is_found(self):
         eslint = os.path.join(ROOT, "app", "node_modules", "eslint", "bin", "eslint.js")
         if not shutil.which("node") or not os.path.isfile(eslint):
@@ -1628,6 +1651,18 @@ class GuideReferences(unittest.TestCase):
         self.assertEqual(problems, ["README.md:3: tools/check-mods.py reads no option --fast",
                                     "README.md:4: tools/gone.py doesn't exist",
                                     "README.md:6: app/package.json has no script 'gone'"])
+
+    def test_a_label_in_other_letters_than_the_screen_is_found(self):
+        known = check_docs.labels(["home: { open: 'Open the Launcher', lead: 'Play starts the game.' },\n"
+                                   "  add: \"Add to Whitelist\", count: (n) => `${n} Players`,\n"])
+        self.assertEqual(known, {"open the launcher": {"Open the Launcher"},
+                                 "add to whitelist": {"Add to Whitelist"}})
+        text = ("Home has **Open the\nlauncher**; **Add to Whitelist:** adds a player.\n"
+                "```\n**open the launcher**\n```\n**Run anyway** is Windows' own button and **add to whitelist** ours.\n")
+        self.assertEqual(check_docs.label_problems("docs/players.md", text, known),
+                         ["docs/players.md:1: **Open the launcher** is on the screen as Open the Launcher",
+                          "docs/players.md:6: **add to whitelist** is on the screen as Add to Whitelist"])
+        self.assertEqual(check_docs.label_problems("mods/noctilume/docs/x.md", text, known), [])
 
     def test_the_real_guides(self):
         files = check_docs.tracked()

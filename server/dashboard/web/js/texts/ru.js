@@ -80,7 +80,6 @@ export default {
     set: 'Задать',
     on: 'Включено',
     off: 'Выключено',
-    yes: 'Да',
     save: 'Сохранить',
     chooseDate: 'Выбрать дату',
     hour: 'Час',
@@ -387,7 +386,6 @@ export default {
     serverStopped: 'Сервер остановлен',
 
     add: 'Добавить в белый список',
-    name: 'Имя игрока',
     account: 'Аккаунт',
     microsoft: 'Аккаунт Microsoft',
     offline: 'Офлайн (EasyAuth)',

@@ -13,7 +13,9 @@ Reads every Markdown file that git tracks. This fails (exit 1) when:
   - a command names a script of tools/ that doesn't exist, or gives it an option the script doesn't read;
   - `npm run <name>` names a script that app/package.json doesn't have;
   - a heading or a table's header cell is not in Title Case (tools/titles.py has the rule). Code spans, file names
-    and the small words inside a name stay as written.
+    and the small words inside a name stay as written;
+  - a name in bold is a label of the app or of the dashboard written in other letters than the screen has it
+    (**Open the launcher** for the button Open the Launcher): a reader looks for the name as the guide gives it.
 
 Changelogs are history: their links and headings are checked, and their paths and commands are not, since a past
 entry names files that were there then.
@@ -215,6 +217,40 @@ def title_problems(doc, text):
     return found
 
 
+# The English texts of the app and of the dashboard: a guide names a button, a page or a field as they do.
+LABEL_SOURCES = ("app/src/renderer/texts/en.ts", "server/dashboard/web/js/texts/en.js")
+QUOTED = re.compile(r"""(?<![\w$])'((?:[^'\\\n]|\\.)*)'|"((?:[^"\\\n]|\\.)*)\"""")
+BOLD = re.compile(r"\*\*([^*]+?)\*\*")
+FENCED = re.compile(r"^[ \t]*```.*?^[ \t]*```[ \t]*$", re.S | re.M)
+
+
+def labels(sources):
+    """The short texts of the screens, by their small letters: a sentence or a text with a value in it is no label."""
+    found = {}
+    for source in sources:
+        for single, double in QUOTED.findall(source):
+            text = (single or double).replace("\\'", "'")
+            if not text or text.endswith(".") or "${" in text or len(text.split()) > 6:
+                continue
+            found.setdefault(text.lower(), set()).add(text)
+    return found
+
+
+def label_problems(doc, text, known):
+    """Names in bold that are a screen's label in other letters, outside code blocks. A name may break over lines."""
+    if doc.startswith(TITLES_LATER):
+        return []
+    found = []
+    plain = FENCED.sub(lambda block: "\n" * block.group(0).count("\n"), text)
+    for bold in BOLD.finditer(plain):
+        name = " ".join(bold.group(1).split()).rstrip(":")
+        screen = known.get(name.lower())
+        if screen and name not in screen:
+            number = plain.count("\n", 0, bold.start()) + 1
+            found.append(f"{doc}:{number}: **{name}** is on the screen as {' or '.join(sorted(screen))}")
+    return found
+
+
 def read(path):
     with open(os.path.join(ROOT, path), encoding="utf-8") as f:
         return f.read()
@@ -225,6 +261,7 @@ def main():
     dirs = folders(files)
     docs = sorted(name for name in files if name.endswith(".md"))
     npm_scripts = set(json.loads(read("app/package.json")).get("scripts", {}))
+    known = labels(read(source) for source in LABEL_SOURCES)
     cache = {}
 
     def anchors_of(path):
@@ -244,6 +281,7 @@ def main():
             commands += len(PYTHON.findall(text)) + len(NPM.findall(text))
             problems += path_problems(doc, text, files, dirs, git_ignored)
             problems += command_problems(doc, text, files, read, npm_scripts)
+            problems += label_problems(doc, text, known)
     for problem in problems:
         print(problem)
     print(f"guides: {len(docs)} documents, {links} links, {paths} paths and {commands} commands checked, "

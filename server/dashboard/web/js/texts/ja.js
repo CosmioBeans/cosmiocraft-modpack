@@ -71,7 +71,6 @@ export default {
     set: '設定',
     on: 'オン',
     off: 'オフ',
-    yes: 'はい',
     save: '保存',
     chooseDate: '日付を選択',
     hour: '時',
@@ -363,7 +362,6 @@ export default {
     serverStopped: 'サーバー停止',
 
     add: 'ホワイトリストに追加',
-    name: 'プレイヤー名',
     account: 'アカウント',
     microsoft: 'Microsoft アカウント',
     offline: 'オフライン（EasyAuth）',

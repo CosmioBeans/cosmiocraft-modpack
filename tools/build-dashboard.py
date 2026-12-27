@@ -247,6 +247,39 @@ def used_texts(source):
             for m in re.finditer(rf"(?<![\w.$'])({names})\.(\w+(?:\.\w+)*)", source)}
 
 
+ALIAS = r"\bconst (\w+) = (\w+)((?:\.\w+)+);"
+
+
+def shown_texts(source):
+    """The texts and groups of texts a script puts to use, by their dotted names: as used_texts, but a line that
+    only gives a group a short name ("const W = t.world;") shows nothing, and a short name handed on or indexed
+    whole ("texts: C", "F[status]") shows its whole group."""
+    groups = {"t": ""}
+    for name, base, rest in re.findall(ALIAS, source):
+        if base in groups:
+            groups[name] = groups[base] + rest[1:] + "."
+    body = re.sub(ALIAS, lambda m: "" if m.group(2) in groups else m.group(0), source)
+    names = "|".join(map(re.escape, groups))
+    shown = {groups[m.group(1)] + m.group(2)
+             for m in re.finditer(rf"(?<![\w.$'])({names})\.(\w+(?:\.\w+)*)", body)}
+    shown |= {groups[m.group(1)][:-1]
+              for m in re.finditer(rf"(?<![\w.$'])({names})(?![\w.$'])", body) if groups[m.group(1)]}
+    return shown
+
+
+def check_unused(folder=TEXTS, pages=SCRIPTS):
+    """The texts in en.js that no page script puts to use: nobody reads them, and every language carries them."""
+    with open(os.path.join(folder, "en.js"), encoding="utf-8") as f:
+        english = text_keys(f.read())
+    shown = set()
+    for source in scripts(pages).values():
+        shown |= shown_texts(source)
+    # A text is in use by its own name, as part of a group in use, or as the start of a longer name (.length).
+    in_use = lambda key: any(s == key or key.startswith(s + ".") or s.startswith(key + ".") for s in shown)
+    return [f"en.js: {key} is a text no page shows; it goes out of every language file"
+            for key, kind in sorted(english.items()) if kind != "group" and not in_use(key)]
+
+
 def check_used(folder=TEXTS):
     """The texts the page's scripts name that en.js lacks."""
     with open(os.path.join(folder, "en.js"), encoding="utf-8") as f:
@@ -406,7 +439,7 @@ def texts_or_exit(verbose=False):
     problems += check_syntax()
     problems += check_names()
     # Which texts the pages use can only be read from files that load.
-    problems = problems or check_used() + check_problem_codes() + check_routes()
+    problems = problems or check_used() + check_unused() + check_problem_codes() + check_routes()
     if problems:
         sys.exit("The dashboard's page has problems:\n  " + "\n  ".join(problems))
     lacking = {code: keys for code, keys in missing.items() if keys}

@@ -66,7 +66,6 @@ export default {
     set: 'Set',
     on: 'On',
     off: 'Off',
-    yes: 'Yes',
     save: 'Save',
     chooseDate: 'Choose a Date',
     hour: 'Hour',
@@ -374,7 +373,6 @@ export default {
     serverStopped: 'Server Stopped',
 
     add: 'Add to Whitelist',
-    name: 'Player Name',
     account: 'Account',
     microsoft: 'Microsoft Account',
     offline: 'Offline (EasyAuth)',

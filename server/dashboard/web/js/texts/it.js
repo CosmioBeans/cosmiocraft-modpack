@@ -75,7 +75,6 @@ export default {
     set: 'Imposta',
     on: 'Attivo',
     off: 'Disattivato',
-    yes: 'Sì',
     save: 'Salva',
     chooseDate: 'Scegli una data',
     hour: 'Ora',
@@ -376,7 +375,6 @@ export default {
     serverStopped: 'Server arrestato',
 
     add: 'Aggiungi alla lista consentita',
-    name: 'Nome del giocatore',
     account: 'Account',
     microsoft: 'Account Microsoft',
     offline: 'Offline (EasyAuth)',

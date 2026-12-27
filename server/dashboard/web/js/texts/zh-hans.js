@@ -79,7 +79,6 @@ export default {
     set: '设置',
     on: '开',
     off: '关',
-    yes: '是',
     save: '保存',
     chooseDate: '选择日期',
     hour: '时',
@@ -367,7 +366,6 @@ export default {
     serverStopped: '服务器已停止',
 
     add: '加入白名单',
-    name: '玩家名',
     account: '账户',
     microsoft: 'Microsoft 账户',
     offline: '离线（EasyAuth）',

@@ -72,7 +72,6 @@ export default {
     set: 'Festlegen',
     on: 'Ein',
     off: 'Aus',
-    yes: 'Ja',
     save: 'Speichern',
     chooseDate: 'Datum wählen',
     hour: 'Stunde',
@@ -370,7 +369,6 @@ export default {
     serverStopped: 'Server gestoppt',
 
     add: 'Zur Gästeliste hinzufügen',
-    name: 'Spielername',
     account: 'Konto',
     microsoft: 'Microsoft-Konto',
     offline: 'Offline (EasyAuth)',

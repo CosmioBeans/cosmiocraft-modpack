@@ -74,7 +74,6 @@ export default {
     set: 'Ayarla',
     on: 'Açık',
     off: 'Kapalı',
-    yes: 'Evet',
     save: 'Kaydet',
     chooseDate: 'Tarih seç',
     hour: 'Saat',
@@ -372,7 +371,6 @@ export default {
     serverStopped: 'Sunucu çalışmıyor',
 
     add: 'Beyaz listeye ekle',
-    name: 'Oyuncu adı',
     account: 'Hesap',
     microsoft: 'Microsoft hesabı',
     offline: 'Çevrim dışı (EasyAuth)',

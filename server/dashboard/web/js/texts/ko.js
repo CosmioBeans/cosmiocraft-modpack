@@ -73,7 +73,6 @@ export default {
     set: '설정',
     on: '켜짐',
     off: '꺼짐',
-    yes: '예',
     save: '저장',
     chooseDate: '날짜 선택',
     hour: '시',
@@ -362,7 +361,6 @@ export default {
     serverStopped: '서버 중지됨',
 
     add: '화이트리스트에 추가',
-    name: '플레이어 이름',
     account: '계정',
     microsoft: 'Microsoft 계정',
     offline: '오프라인(EasyAuth)',

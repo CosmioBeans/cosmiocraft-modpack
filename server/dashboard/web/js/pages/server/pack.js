@@ -9,9 +9,9 @@ import { t } from '../../i18n.js';
 import { ago, number, bytes } from '../../format.js';
 
 /**
- * The pack in its panel. page is what the Server page shares with its parts: data (the state as last loaded), load, changed (a load, and the
- * sidebar's state read again) and refreshState. Returns { draw }, called after every
- * load, and stop, which ends the wait for a running job when the page is left.
+ * The pack in its panel. page is what the Server page shares with its parts: data (the state as last loaded), load,
+ * changed (a load, and the sidebar's state read again) and refreshState. Returns { draw }, called after every load,
+ * and stop, which ends the wait for a running job when the page is left.
  */
 export function packView(pack, page) {
   const S = t.server;

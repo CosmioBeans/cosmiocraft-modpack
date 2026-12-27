@@ -73,7 +73,6 @@ export default {
     set: 'Fijar',
     on: 'Activado',
     off: 'Desactivado',
-    yes: 'Sí',
     save: 'Guardar',
     chooseDate: 'Elegir una fecha',
     hour: 'Hora',
@@ -385,7 +384,6 @@ export default {
     serverStopped: 'Servidor detenido',
 
     add: 'Agregar a la lista blanca',
-    name: 'Nombre del jugador',
     account: 'Cuenta',
     microsoft: 'Cuenta de Microsoft',
     offline: 'Offline (EasyAuth)',

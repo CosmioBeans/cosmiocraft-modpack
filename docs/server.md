@@ -335,7 +335,7 @@ The **Game Server** view has:
   `cosmiocraft/server-mod/control.json` so that it outlasts a dashboard restart. It is dropped when the restart fails,
   when the server is not running at that time, and when the time passed more than five minutes earlier (the
   dashboard was not running).
-- **Maintenance flag:** kept in the same file. With CosmioCraft server tools, the CosmioCraft app shows the server as
+- **Maintenance Flag:** kept in the same file. With CosmioCraft server tools, the CosmioCraft app shows the server as
   in maintenance.
 
 The **Settings** view changes the game's settings in `server.properties`, each with its default beside it:
