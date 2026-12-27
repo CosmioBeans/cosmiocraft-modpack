@@ -5,6 +5,64 @@ it applies to a modpack: a new major version for a change that needs a new world
 new Minecraft version), a minor version for added or removed mods and quests, and a patch version for fixes and
 updated mod versions.
 
+## [1.12.0] - 2026-12-27
+
+Venus, Mercury and the End have skies of their own, and the dark look has a switch in the game, with the CosmioCraft mod
+0.2.23. The dashboard's Console offers the game's choices as a command is typed, with CosmioCraft server tools 0.3.8,
+and its pages show more of what the server records: the world's time, the disk, the newest backup and what an action
+changed.
+
+### For Players
+
+- **Venus has a sky**: the underside of its clouds, in square cells of pale yellow and dark amber that roll and drift
+  with the wind, paler where the sun stands behind them, with lightning now and then and often in a storm. Before, it
+  was one flat yellow by day and a dark olive at night. The game's option Hide Lightning Flashes leaves the lightning
+  out.
+- **Mercury's sun is large and has a corona**: 2.6 times its width from Earth, with seven turning cubes of pale gold
+  around it. The sun also has its width over Venus, 1.4 times, and from Mars, two thirds.
+- **The End has dust and a far galaxy in its sky**: clouds of dust in violet, magenta and teal that drift around the
+  sky, and a spiral galaxy west of the middle island. A shader pack keeps the End sky it draws itself.
+- **The dark look has a switch in the game**: Dark Look, under Windows on the CosmioCraft mod's settings screen (Mods,
+  CosmioCraft, Config), from the next start of the game. Before, it was a line in a file of the game folder.
+
+### For Servers
+
+- **The dashboard's Console offers the game's choices as a command is typed**, as the game's chat does: the commands
+  that begin with the typed letters, then what can follow, such as game modes, game rules, item names and selectors,
+  from every mod on the server. Tab takes a choice and steps to the next one, Shift+Tab steps back, the arrow keys
+  move through the list, Escape closes it and a click takes one. Where a value is expected the line names it, and a
+  text that fits no command shows the game's fault before it is sent. It needs CosmioCraft server tools 0.3.8, which
+  is in this pack version.
+- **With the whitelist off, the dashboard's Players page lists every player the server knows.** Before, a player who
+  was neither on the whitelist nor an operator had no row, even while online, and could not be kicked or banned from
+  the page. Those who are not on the whitelist are marked, and each has **Add to Whitelist**.
+- On the dashboard's Logbook, a name under Online opens that player on the Players page, and the notes about a server
+  that stopped or fell behind have buttons to the Console and Health pages.
+- The dashboard says where a list ends: the Addresses view names how many of its names, addresses and attempts it
+  draws when there are more, and Health's warnings and errors by source say since when they are counted and how many
+  sources there are beyond the twelve it lists. That panel said "Since the Last Start", which it was not on a server
+  that had run for long: the dashboard holds the log's newest 4,000 lines.
+- The dashboard uses one word for one thing: Health's button is **Check Again**, as on the Server page, the Pack panel
+  names the **Newest Release**, and a request that needs the running server answers "The server is stopped." on every
+  page.
+- **The dashboard shows facts it already had.** The Logbook's head has the world's day and time, with CosmioCraft server
+  tools 0.3.8, and the newest backup. Health has the disk's free room and, from a note of it once a day, about how many
+  days the disk lasts at the pace of the last weeks. Players has the player limit and since when a player is online.
+  Each signed-in session says when it ends, the Pack panel has a button to the release's page on GitHub, and a
+  pregeneration's row has its radius.
+- **The Logbook says what an action changed**: the backup that was kept or restored, a pregeneration's dimension and
+  radius, a new world's seed, and the server list message before and after.
+
+### For Contributors
+
+- One thing has one word in English, in the app, the dashboard and the mods: [`tools/words.py`](tools/words.py) holds
+  the pairs (**Retry** and not Try Again, the newest release and not the latest), and `tools/test-tools.py` reads every
+  English text against them.
+- `tools/build-dashboard.py` finds a dashboard text that no page shows, `tools/check-docs.py` finds a label of the app
+  or the dashboard that a guide writes in other letters than the screen and a link whose address the end of a line cuts,
+  and `tools/test-tools.py` finds a setting of the CosmioCraft mod's settings screen without its name or its
+  explanation. [CONTRIBUTING.md](CONTRIBUTING.md#keeping-faults-out) lists them.
+
 ## [1.11.0] - 2026-12-27
 
 Applied Energistics 2 joins the pack beside Sophisticated Storage, with a chapter of 27 quests. Mars has a sky of its
@@ -1531,6 +1589,7 @@ The first public release.
 - An updater that backs up what it replaces, warns players, restarts the server, and undoes an update that doesn't
   start; `--rollback` undoes the last update.
 
+[1.12.0]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.12.0
 [1.11.0]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.11.0
 [1.10.6]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.10.6
 [1.10.5]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.10.5

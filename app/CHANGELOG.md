@@ -3,6 +3,23 @@
 Versions of the CosmioCraft app (tags `app-vX.Y.Z`). The pack's own versions are in
 [the main changelog](../CHANGELOG.md). A version's section gets its date when it is released.
 
+## [0.7.16] - 2026-12-27
+
+- **Pack Guide shows the quest book in the app's language**: the names of chapters and quests, their texts and the tasks
+  with a title of their own, where the pack has them in that language, and the English text otherwise. Spanish has the
+  whole book. Before, the book was English in every language. The app reads the installed version's release once more
+  for it.
+- Home shows the server's player limit beside the players online: "Online, 2 of 10 Players".
+- Home counts the world's day as the game's pause menu and the dashboard do: the first day is Day 1. Before, the app was
+  one day behind them.
+- Pack Guide and Performance open on the view they were left on, for as long as the app is open. Before, each
+  showed its first view again after a visit to another page.
+- On Performance, every game session's row has **Save Report**. Before, only the newest session could be saved.
+- On Extras, the Optional Mods panel stands while its list loads, and a list that could not be read has
+  **Retry**. Before, the panel appeared only once the list had arrived.
+- One word for one thing: the chooser of a page's views is named View for a screen reader, as on the dashboard, and the
+  texts say "newest" and "the server is stopped" throughout.
+
 ## [0.7.15] - 2026-12-25
 
 - English labels are in Title Case: buttons and links (**Check Again**, **Mod Page**, **Clean Up Old Files**,
