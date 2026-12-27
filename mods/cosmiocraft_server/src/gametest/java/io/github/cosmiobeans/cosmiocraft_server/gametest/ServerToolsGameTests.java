@@ -1,6 +1,8 @@
 package io.github.cosmiobeans.cosmiocraft_server.gametest;
 
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import io.github.cosmiobeans.cosmiocraft_server.CosmioCraftServer;
 import io.github.cosmiobeans.cosmiocraft_server.ServerTools;
@@ -14,12 +16,16 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.lang.reflect.Method;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import net.minecraft.advancements.AdvancementHolder;
+import net.minecraft.commands.CommandSource;
+import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -204,6 +210,52 @@ public final class ServerToolsGameTests {
     }
 
     /**
+     * The console's question about a text as far as it is typed is answered from the game's own commands, with one
+     * line the dashboard reads; nothing of the text is run. A player has no such command, an operator included: the
+     * chat has its own choices.
+     */
+    @GameTest(template = "empty")
+    public static void theConsoleGetsTheChoicesForACommand(GameTestHelper helper) {
+        MinecraftServer server = helper.getLevel().getServer();
+        long day = helper.getLevel().getDayTime();
+
+        JsonObject words = choices(helper, server, "game");
+        helper.assertTrue(choiceTexts(words).equals(List.of("gamemode", "gamerule")), "for game: " + words);
+        helper.assertTrue(words.get("start").getAsInt() == 0 && words.get("end").getAsInt() == 4, "range: " + words);
+
+        JsonObject modes = choices(helper, server, "gamemode ");
+        helper.assertTrue(choiceTexts(modes).contains("survival") && modes.get("start").getAsInt() == 9,
+                "for a game mode: " + modes);
+
+        JsonObject own = choices(helper, server, "cosmiocraft ");
+        helper.assertTrue(choiceTexts(own).contains("restart"), "the mod's own commands: " + own);
+        helper.assertFalse(choiceTexts(own).contains("choices"), "the asking command is offered: " + own);
+
+        JsonObject times = choices(helper, server, "time set ");
+        helper.assertTrue(choiceTexts(times).contains("noon"), "for a time: " + times);
+        helper.assertTrue(helper.getLevel().getDayTime() == day, "the typed text was run");
+
+        JsonObject none = choices(helper, server, "nope");
+        helper.assertTrue(none.has("fault") && choiceTexts(none).isEmpty(), "for no command: " + none);
+
+        List<String> unmarked = answers(server, "cosmiocraft choices gamemode");
+        helper.assertTrue(unmarked.size() == 1 && !unmarked.get(0).startsWith("{"),
+                "without the mark at the end: " + unmarked);
+
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        try {
+            server.getCommands().getDispatcher().execute("cosmiocraft choices game|",
+                    player.createCommandSourceStack().withPermission(4));
+            helper.fail("an operator in the game got the console's choices");
+        } catch (CommandSyntaxException expected) {
+            // No such command for a player.
+        } finally {
+            server.getPlayerList().remove(player);
+        }
+        helper.succeed();
+    }
+
+    /**
      * A second after a join, its times are in the event file. The test server runs its ticks without a pause, so the
      * test holds the server thread for that second, as a slow login would: that is the long tick it then finds. The
      * mock player joins without the game's login step, so that step's time is empty; its hook is in the game's class
@@ -249,6 +301,56 @@ public final class ServerToolsGameTests {
         } catch (CommandSyntaxException e) {
             throw new GameTestAssertException(command + ": " + e.getMessage());
         }
+    }
+
+    /** What the console reads after a command: its lines, in order. */
+    private static List<String> answers(MinecraftServer server, String command) {
+        List<String> lines = new ArrayList<>();
+        CommandSource console = new CommandSource() {
+            @Override
+            public void sendSystemMessage(Component line) {
+                lines.add(line.getString());
+            }
+
+            @Override
+            public boolean acceptsSuccess() {
+                return true;
+            }
+
+            @Override
+            public boolean acceptsFailure() {
+                return true;
+            }
+
+            @Override
+            public boolean shouldInformAdmins() {
+                return false;
+            }
+        };
+        CommandSourceStack source = server.createCommandSourceStack().withSource(console);
+        try {
+            server.getCommands().getDispatcher().execute(command, source);
+        } catch (CommandSyntaxException e) {
+            throw new GameTestAssertException(command + ": " + e.getMessage());
+        }
+        return lines;
+    }
+
+    /** The mod's answer about a typed text, as the dashboard asks for it. */
+    private static JsonObject choices(GameTestHelper helper, MinecraftServer server, String typed) {
+        List<String> lines = answers(server, "cosmiocraft choices " + typed + "|");
+        helper.assertTrue(lines.size() == 1, "one line for " + typed + ": " + lines);
+        JsonObject answer = JsonParser.parseString(lines.get(0)).getAsJsonObject();
+        helper.assertTrue(answer.get("format").getAsInt() == 1, "format: " + answer);
+        return answer;
+    }
+
+    private static List<String> choiceTexts(JsonObject answer) {
+        List<String> texts = new ArrayList<>();
+        for (JsonElement choice : answer.getAsJsonArray("choices")) {
+            texts.add(choice.getAsJsonArray().get(0).getAsString());
+        }
+        return texts;
     }
 
     private static void write(Path file, String text) throws IOException {

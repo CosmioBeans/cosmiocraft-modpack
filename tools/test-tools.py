@@ -794,6 +794,43 @@ class DashboardProblemCodes(unittest.TestCase):
         unlisted = build_dashboard.check_problem_codes(no_text={})
         self.assertEqual(len(unlisted), len(build_dashboard.NO_PAGE_TEXT), unlisted)
 
+    def test_routes_are_read_from_the_pages_and_the_dashboard(self):
+        page = """
+            const state = await get('state');
+            await post(`players/${name}/ban`, { reason });
+            const log = await getText(`crash/${file}`);
+            await postFile('icon', file, type);
+            const kind = headers.get('content-type'); map.get('x'); forget('y');
+        """
+        self.assertEqual(build_dashboard.page_routes(page),
+                         {("GET", "state"), ("POST", "players"), ("GET", "crash"), ("POST", "icon")})
+        java = """
+            if (route.equals("session") && method.equals("GET")) {
+            switch (method + " " + route.replaceAll("/.*", "")) {
+                case "POST logout" -> {
+                case "GET state", "GET overview" -> send(x, 200, state());
+        """
+        self.assertEqual(build_dashboard.answered_routes(java),
+                         {("GET", "session"), ("POST", "logout"), ("GET", "state")})
+
+    def test_pages_and_routes_are_compared(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            pages = os.path.join(tmp, "js")
+            os.makedirs(os.path.join(pages, "pages"))
+            web = os.path.join(tmp, "Web.java")
+            with open(web, "w", encoding="utf-8") as f:
+                f.write('case "GET state" -> a();\ncase "POST console" -> b();\ncase "POST console/choices" -> c();\n')
+            with open(os.path.join(pages, "pages", "console.js"), "w", encoding="utf-8") as f:
+                f.write("await get('state'); await post('console', {}); await post('choices', {});\n")
+            problems = build_dashboard.check_routes(web, pages)
+            self.assertEqual(len(problems), 2, problems)
+            self.assertIn('the case "POST console/choices" is never reached', problems[0])
+            self.assertIn('pages/console.js: the page asks for "POST choices", which Web.java doesn\'t answer',
+                          problems[1])
+
+    def test_the_dashboard_answers_every_route_its_pages_ask_for(self):
+        self.assertEqual(build_dashboard.check_routes(), [])
+
 
 class FakeBook:
     def __init__(self, claims=(), no_quests=None):

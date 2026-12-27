@@ -313,6 +313,40 @@ def check_problem_codes(java=os.path.join(HERE, "src"), folder=TEXTS, no_text=No
     return problems
 
 
+def page_routes(source):
+    """The routes a page script asks for with the api's get, post, getText and postFile, as (method, first part):
+    the dashboard chooses its answer by the method and the part before the first slash."""
+    calls = re.finditer(r"(?<![.\w])(get|getText|post|postFile)\(\s*['\"`]([A-Za-z0-9-]*)", source)
+    return {("GET" if call.group(1).startswith("get") else "POST", call.group(2)) for call in calls}
+
+
+def answered_routes(source):
+    """The routes the dashboard's Web class answers, as (method, route): the cases of its choice, and those it
+    answers before it for a visitor who is not signed in."""
+    routes = set(re.findall(r'case "(GET|POST) ([^"]*)"', source))
+    for early in re.finditer(r'route\.equals\("([^"]*)"\) && method\.equals\("(GET|POST)"\)', source):
+        routes.add((early.group(2), early.group(1)))
+    return routes
+
+
+def check_routes(web=None, folder=None):
+    """The routes the pages ask for against the routes the dashboard answers. The choice is by the first part of
+    a route, so a case with a slash in it is never reached."""
+    web = os.path.join(HERE, "src", "cosmiocraft", "dashboard", "Web.java") if web is None else web
+    with open(web, encoding="utf-8") as f:
+        answered = answered_routes(f.read())
+    problems = [f"Web.java: the case \"{method} {route}\" is never reached, since the choice is by the part of a "
+                f"route before its first slash"
+                for method, route in sorted(answered) if "/" in route]
+    asked = {}
+    for name, source in sorted(scripts(SCRIPTS if folder is None else folder).items()):
+        for route in page_routes(source):
+            asked.setdefault(route, name)
+    problems += [f"{name}: the page asks for \"{method} {route}\", which Web.java doesn't answer"
+                 for (method, route), name in sorted(asked.items()) if (method, route) not in answered]
+    return problems
+
+
 def check_syntax():
     """Syntax errors in the page's scripts and texts, by Node; nothing without Node."""
     node = shutil.which("node")
@@ -338,7 +372,7 @@ def texts_or_exit(verbose=False):
     problems, missing = check_texts()
     problems += check_syntax()
     # Which texts the pages use can only be read from files that load.
-    problems = problems or check_used() + check_problem_codes()
+    problems = problems or check_used() + check_problem_codes() + check_routes()
     if problems:
         sys.exit("The dashboard's page has problems:\n  " + "\n  ".join(problems))
     lacking = {code: keys for code, keys in missing.items() if keys}

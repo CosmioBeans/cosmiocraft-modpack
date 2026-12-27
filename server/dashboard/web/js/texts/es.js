@@ -565,6 +565,8 @@ export default {
     command: 'Comando',
     placeholder: 'Comando, sin la barra',
     send: 'Enviar',
+    choices: 'Opciones para el comando',
+    choicesShown: (shown, total) => `Las primeras ${num(shown)} de ${num(total)}. Más letras las acotan.`,
     you: 'enviado',
     noAnswer: 'Sin respuesta. Muchos comandos no muestran nada acá; su efecto aparece en el registro.',
     confirmStop:

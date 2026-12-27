@@ -440,6 +440,32 @@ says that it runs: `{"v": 1, "time": <ms>, "pid": 4242, "backups": ["…"], "war
 than 20 seconds, the commands that need the dashboard are refused at once. At its start the mod deletes requests
 left from an earlier run.
 
+### The Choices for a Typed Command
+
+`/cosmiocraft choices <text>|` is the dashboard's question while a command is typed on its Console page: what the
+game offers at the end of the text. It is for the console and RCON alone (permission level 4 and no player), it is
+not in the list that `help` shows, and nothing of the text is run. The `|` ends the text, since RCON and the console
+drop the spaces at the end of a line and a space there changes the choices; without it the answer is "The text ends
+with |.". The answer is one line of JSON:
+
+```json
+{"format": 1, "start": 9, "end": 9, "total": 4, "hints": [],
+ "choices": [["adventure"], ["creative"], ["spectator"], ["survival"]]}
+```
+
+| Field | Meaning |
+|---|---|
+| `format` | 1. A reader takes no other number |
+| `start`, `end` | The part of the text a choice replaces, counted in characters from the start of the text |
+| `choices` | Up to 100 choices in the game's order, each its text and, where the game has one, a note (`["@a", "All players"]`) |
+| `total` | How many choices the game has; more than the list holds when it is cut |
+| `hints` | Up to six arguments that can follow where nothing is left to choose, as the game's chat words them (`<targets> [<reason>]`) |
+| `fault` | Only where the text fits no command: the game's own words, such as "Unknown or incomplete command" |
+
+The answer comes from the server's command tree (`control/CommandChoices`), so it covers the game's commands and
+every mod's, with the console's rights. The mod waits 250 ms for choices that a command works out later and answers
+without them after that; the line stays under 3,200 characters, with fewer choices when they are long.
+
 ## Common Works
 
 The mod makes sure the scoreboard objective `cc_works` exists (a dummy objective titled "Common Works"; the

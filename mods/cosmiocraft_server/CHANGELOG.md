@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.8
+
+- The console can ask what the game offers for a command as far as it is typed: `/cosmiocraft choices <text>|`
+  answers one line of JSON with the choices at the end of the text, as the game's chat shows them above its line,
+  the arguments that can follow and the fault where the text fits no command. The answer comes from the game's own
+  commands, so it covers every mod's; nothing of the text is run. The dashboard's Console page asks it over RCON
+  while a command is typed. The command is for the console and RCON alone: a player's chat has its own choices.
+
 ## 0.3.7
 
 - English labels are in Title Case: the restart and stop notices ("Restart in 5 Minutes", "Server Stop Canceled")

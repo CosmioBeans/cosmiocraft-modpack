@@ -7,6 +7,7 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.logging.LogUtils;
+import io.github.cosmiobeans.cosmiocraft_server.control.CommandChoices;
 import io.github.cosmiobeans.cosmiocraft_server.control.ControlFile;
 import io.github.cosmiobeans.cosmiocraft_server.control.DashboardLink;
 import io.github.cosmiobeans.cosmiocraft_server.control.ServerSettings;
@@ -36,14 +37,17 @@ import org.slf4j.Logger;
 /**
  * {@code /cosmiocraft}, for operators (permission level 3): the server's state, stops and restarts, backups, the
  * maintenance flag, the pack version and the dashboard's logbook, plus {@code approve} for a held login and
- * {@code settings reload} for a changed server.properties, which the mod does itself. Everything else that changes the
- * server goes to the server dashboard ({@link DashboardLink}), which does it as its pages do; the answer comes back
- * within a second or two, in the language of the operator who asked. Answers to the console and to RCON go to the
- * server log, since an RCON client only gets the lines its own command prints at once.
+ * {@code settings reload} for a changed server.properties, which the mod does itself, and {@code choices} for the
+ * dashboard's console, which is the console's alone. Everything else that changes the server goes to the server
+ * dashboard ({@link DashboardLink}), which does it as its pages do; the answer comes back within a second or two, in
+ * the language of the operator who asked. Answers to the console and to RCON go to the server log, since an RCON
+ * client only gets the lines its own command prints at once.
  */
 public final class ServerToolsCommands {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final int LEVEL = 3;
+    /** The console and RCON have every permission; the dashboard's console asks as RCON. */
+    private static final int CHOICES_LEVEL = 4;
     private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm", Locale.ROOT);
     /** Problem codes whose texts take values, and the values' names in order. */
     private static final Map<String, List<String>> PROBLEM_VALUES = Map.of("world.online", List.of("count"));
@@ -88,6 +92,11 @@ public final class ServerToolsCommands {
                         .executes(c -> logbook(tools, c, 10))
                         .then(Commands.argument("count", IntegerArgumentType.integer(1, 50))
                                 .executes(c -> logbook(tools, c, IntegerArgumentType.getInteger(c, "count")))))
+                .then(Commands.literal("choices")
+                        // For the console alone: a player's chat has its own choices.
+                        .requires(source -> source.hasPermission(CHOICES_LEVEL) && source.getEntity() == null)
+                        .then(Commands.argument("typed", StringArgumentType.greedyString())
+                                .executes(c -> choices(dispatcher, c))))
                 .then(op("approve")
                         .then(Commands.argument("name", StringArgumentType.word())
                                 .suggests((context, builder) -> SharedSuggestionProvider.suggest(
@@ -123,6 +132,24 @@ public final class ServerToolsCommands {
     }
 
     // ---- the commands ---------------------------------------------------------------------------------------------
+
+    /**
+     * {@code /cosmiocraft choices <text>|}: what the game offers for a command as far as it is typed, as one line of
+     * JSON ({@link CommandChoices}), for the dashboard's console. The text is never carried out.
+     */
+    private static int choices(CommandDispatcher<CommandSourceStack> dispatcher,
+            CommandContext<CommandSourceStack> context) {
+        String typed = CommandChoices.typed(StringArgumentType.getString(context, "typed"));
+        if (typed == null) {
+            context.getSource().sendFailure(Component.literal("The text ends with " + CommandChoices.END + "."));
+            return 0;
+        }
+        // The command that asks is not offered: it is the dashboard's to send.
+        String answer = CommandChoices.answer(dispatcher, context.getSource(), typed,
+                command -> command.strip().equals("cosmiocraft choices"));
+        context.getSource().sendSuccess(() -> Component.literal(answer), false);
+        return 1;
+    }
 
     private static int help(CommandSourceStack source) {
         if (!source.hasPermission(LEVEL)) {

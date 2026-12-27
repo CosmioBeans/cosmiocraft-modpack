@@ -47,6 +47,92 @@ final class ConsolePage extends DashboardPart {
         }
     }
 
+    /** The longest text choices are asked for: the command line takes no more. */
+    static final int MOST_TYPED = 1400;
+    /** How long a command that is running is waited for before the page is told to ask again, in milliseconds. */
+    private static final long CHOICES_WAIT_MS = 300;
+
+    /**
+     * What the game offers for a command as far as it is typed: the choices at its end, the hint for what follows
+     * and the fault that keeps the text from being a command. The server mod answers ({@code /cosmiocraft choices}),
+     * from the game's own commands, so every mod's are in it. Asking runs nothing and is not recorded.
+     *
+     * <p>{@code state} says what the answer is: {@code ok} with the choices; {@code busy} where the game could not be
+     * asked just now (another command is running, the server is stopping), so the page keeps what it shows; and
+     * {@code none} where the server's mod has no such command, so the page stops asking.
+     */
+    public Map<String, Object> choices(String typed) {
+        String command = choicesCommand(typed);
+        if (command == null) return Map.of("state", "ok", "start", 0, "end", 0, "total", 0, "choices", List.of(),
+            "hints", List.of());
+        String answer;
+        try {
+            answer = rcon.runIfFree(command, CHOICES_WAIT_MS);
+        } catch (IOException e) {
+            return Map.of("state", "busy");
+        }
+        if (answer == null) return Map.of("state", "busy");
+        Map<String, Object> read = choicesAnswer(answer);
+        return read == null ? Map.of("state", "none") : read;
+    }
+
+    /**
+     * The command that asks for the choices of a typed text, or null for a text no command line holds. The text keeps
+     * the spaces at its end, which decide what is offered: a mark ends it, since a command loses them on its way.
+     */
+    static String choicesCommand(String typed) {
+        if (typed == null || typed.length() > MOST_TYPED) return null;
+        StringBuilder text = new StringBuilder(typed.length());
+        for (int i = 0; i < typed.length(); i++) {
+            char c = typed.charAt(i);
+            text.append(Character.isISOControl(c) ? ' ' : c);
+        }
+        return CHOICES + text + CHOICES_END;
+    }
+
+    static final String CHOICES = "cosmiocraft choices ";
+    static final char CHOICES_END = '|';
+    private static final long CHOICES_FORMAT = 1;
+
+    /** The server mod's answer as the page gets it, or null for an answer that is not one of its. */
+    static Map<String, Object> choicesAnswer(String answer) {
+        Object parsed;
+        try {
+            parsed = Json.parse(answer.strip());
+        } catch (RuntimeException e) {
+            return null;
+        }
+        if (!(parsed instanceof Map<?, ?> raw) || !(raw.get("format") instanceof Number format)
+            || format.longValue() != CHOICES_FORMAT) {
+            return null;
+        }
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("state", "ok");
+        for (String key : List.of("start", "end", "total")) {
+            m.put(key, raw.get(key) instanceof Number n ? n.longValue() : 0L);
+        }
+        List<Object> choices = new ArrayList<>();
+        if (raw.get("choices") instanceof List<?> list) {
+            for (Object choice : list) {
+                if (!(choice instanceof List<?> parts) || parts.isEmpty() || !(parts.get(0) instanceof String text)) {
+                    continue;
+                }
+                List<String> one = new ArrayList<>();
+                one.add(text);
+                if (parts.size() > 1 && parts.get(1) instanceof String note) one.add(note);
+                choices.add(one);
+            }
+        }
+        m.put("choices", choices);
+        List<String> hints = new ArrayList<>();
+        if (raw.get("hints") instanceof List<?> list) {
+            for (Object hint : list) if (hint instanceof String text) hints.add(text);
+        }
+        m.put("hints", hints);
+        if (raw.get("fault") instanceof String fault) m.put("fault", fault);
+        return m;
+    }
+
     /**
      * Whether a console command that failed this way is recorded all the same: one that was sent and got no answer
      * may have run (a stop that ends the game before it answers). One that never left (the server is stopped, RCON is

@@ -635,7 +635,6 @@ final class UpdateTests {
         yes(f.nextUpdaterThere, "the next updater was unpacked");
     }
 
-    /** The setup command the installers run: RCON on, with a long random password that only the file's owner reads. */
     /** GitHub's answer for a release, as the dashboard reads it. */
     private static Pack.Reply release(String version) {
         return new Pack.Reply(200, "{\"tag_name\":\"v" + version + "\",\"body\":\"Notes.\",\"html_url\":\"https://example.invalid/r\","

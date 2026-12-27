@@ -334,6 +334,10 @@ public final class Web {
                     String reason = Json.string(b.get("reason"));
                     send(x, 200, d.playersPage.address(target.strip(), action, reason, address).toJson());
                 }
+                case "POST choices" -> {
+                    String typed = Json.string(body(x).get("typed"));
+                    send(x, 200, d.consolePage.choices(typed == null ? "" : typed));
+                }
                 case "POST console" -> {
                     String command = Json.string(body(x).get("command"));
                     if (command == null || Rcon.cleanCommand(command).isEmpty()) {

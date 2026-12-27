@@ -55,6 +55,7 @@ public final class Tests {
             test("SNBT from FTB Quests and FTB Teams", Tests::snbt);
             test("Where a player left the game, from their .dat file", () -> savedPlace(root.resolve("place")));
             test("Commands lose control characters and the slash", Tests::cleanCommand);
+            test("The console's choices: the question and the server mod's answer", Tests::consoleChoices);
             test("The service's count of restarts, from systemctl's answer", Tests::serviceRestarts);
             test("The action log drops lines older than two months", () -> actionLog(root.resolve("actions")));
             test("RCON: log in, an answer in two packets, and a refused password", Tests::rcon);
@@ -361,6 +362,39 @@ public final class Tests {
         same(new Players.Place("minecraft:the_nether", 11, 64, -3), players.savedPlace(uuid));
         same("Nether", Players.placeName("minecraft:the_nether"));
         same(null, players.savedPlace(UUID.randomUUID().toString()));
+    }
+
+    private static void consoleChoices() {
+        // The spaces at the end decide what is offered: the mark keeps them on the way to the game.
+        same("cosmiocraft choices gamemode |", ConsolePage.choicesCommand("gamemode "));
+        same("cosmiocraft choices |", ConsolePage.choicesCommand(""));
+        same("cosmiocraft choices say a b|", ConsolePage.choicesCommand("say a\nb"));
+        same("cosmiocraft choices gamemode |", Rcon.cleanCommand(ConsolePage.choicesCommand("gamemode ")));
+        same(null, ConsolePage.choicesCommand("x".repeat(ConsolePage.MOST_TYPED + 1)));
+        same(null, ConsolePage.choicesCommand(null));
+        // Asking changes nothing: it is sent again on a new connection, and is not waited for long.
+        yes(Rcon.readOnly(ConsolePage.choicesCommand("ban ")), "asking for choices reads");
+        same(Rcon.CHOICES_ANSWER_MS, Rcon.answerWait(ConsolePage.choicesCommand("save-all")));
+
+        Map<String, Object> read = ConsolePage.choicesAnswer("{\"format\":1,\"start\":9,\"end\":11,\"total\":3,"
+            + "\"hints\":[],\"choices\":[[\"creative\"],[\"@a\",\"All players\"],[7],\"survival\"]}\n");
+        same("ok", read.get("state"));
+        same(9L, read.get("start"));
+        same(11L, read.get("end"));
+        same(3L, read.get("total"));
+        same(List.of(List.of("creative"), List.of("@a", "All players")), read.get("choices"));
+        same(List.of(), read.get("hints"));
+        yes(!read.containsKey("fault"), "no fault where the game named none");
+        Map<String, Object> fault = ConsolePage.choicesAnswer(
+            "{\"format\":1,\"start\":4,\"end\":4,\"total\":0,\"hints\":[\"<count>\"],\"fault\":\"Expected integer\"}");
+        same(List.of("<count>"), fault.get("hints"));
+        same("Expected integer", fault.get("fault"));
+        same(List.of(), fault.get("choices"));
+        // A server whose mod has no such command answers in words; another format is not read either.
+        same(null, ConsolePage.choicesAnswer("Unknown or incomplete command, see below for error"));
+        same(null, ConsolePage.choicesAnswer(""));
+        same(null, ConsolePage.choicesAnswer("{\"format\":2,\"choices\":[]}"));
+        same(null, ConsolePage.choicesAnswer("[1]"));
     }
 
     private static void cleanCommand() {

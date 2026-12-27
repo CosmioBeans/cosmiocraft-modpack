@@ -123,11 +123,16 @@ after logout. Both scripts first put in a waiting update (see [Updating](#updati
 The dashboard is a web page for running the server from any computer or phone on the local network, in the CosmioCraft
 app's 12 languages. The **Logbook**, its home page, shows the server's state, who is online, Needs Attention, and the
 events from two months of the game's logs. **Console** shows the live log, with a prompt for console commands (over
-RCON). **Health** shows performance by dimension, the joins of the last 24 hours with the longest tick around each,
-crash reports with the mods they name, the log's warnings and errors by source, and a 10-second tracking run
-(NeoForge's `neoforge track` over RCON) that names the entities and block entities costing the most tick time; online
-operators see its messages while the game's `broadcast-rcon-to-ops` is on (the default).
-[Players](#players-and-addresses), [World](#the-world-page) and [Server](#the-server-page) are described below.
+RCON). As a command is typed, a list above the prompt offers what the game offers in its chat: the commands that begin
+with the typed letters, then the words, names and selectors that can follow, from every mod on the server. Tab takes a
+choice and steps to the next one, Shift+Tab steps back, the arrow keys move through the list, Escape closes it and a
+click takes one; where a value is expected the line names it, and a text that fits no command shows the game's fault.
+The list needs CosmioCraft server tools and a running server. **Health** shows performance by dimension, the joins of
+the last 24 hours with the longest tick around each, crash reports with the mods they name, the log's warnings and
+errors by source, and a 10-second tracking run (NeoForge's `neoforge track` over RCON) that names the entities and block
+entities costing the most tick time; online operators see its messages while the game's `broadcast-rcon-to-ops` is on
+(the default). [Players](#players-and-addresses), [World](#the-world-page) and [Server](#the-server-page) are described
+below.
 
 Needs Attention lists what calls for an operator, such as refused joins, a known name from a new address, unexpected
 stops, crashes, lag, low disk space, backup problems, a new pack version or RCON turned off, with a button where one

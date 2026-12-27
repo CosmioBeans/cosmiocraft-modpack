@@ -53,3 +53,9 @@ Each check names what to do and what to see. Run them on a test server, never on
 14. **Crash.** End the server process from the task manager. The next start's events have a `run-start` and no
     `run-stop` for the earlier run. A crash that writes a crash report gives `run-stop` with `clean` false and the
     report's name.
+15. **The console's choices.** With the dashboard beside the server, type `game` on its Console page: the list
+    above the prompt offers `gamemode` and `gamerule`. Tab takes the first and the next Tab the second; a space
+    after `gamemode` offers the four game modes; `kick ` offers the selectors with their notes; `nope` shows
+    "Unknown or incomplete command" in red; a rule that takes a number shows `[<value>]`. Escape closes the list,
+    and the server log gets no line for any of it. With `mods/scripts/testserver.ps1 -Commands` the same questions
+    go over RCON as `cosmiocraft choices game|`.

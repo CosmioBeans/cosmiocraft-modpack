@@ -551,6 +551,8 @@ export default {
     command: 'Command',
     placeholder: 'Command, Without the Slash',
     send: 'Send',
+    choices: 'Choices for the Command',
+    choicesShown: (shown, total) => `The first ${num(shown)} of ${num(total)}. More letters narrow them.`,
     you: 'Sent',
     noAnswer: 'No output. Many commands print nothing here; their effect shows in the log.',
     confirmStop:

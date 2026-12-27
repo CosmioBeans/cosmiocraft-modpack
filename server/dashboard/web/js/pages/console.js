@@ -1,5 +1,6 @@
 // The console: the server log as it is written, with highlighting and filters, and a command line that sends
-// commands through RCON. The log scrolls inside its frame; the page itself does not scroll.
+// commands through RCON. The log scrolls inside its frame; the page itself does not scroll. While a command is typed,
+// the game's own choices for it show above the command line, as they do in the game's chat (choices.js).
 import { get, post } from '../api.js';
 import {
   h, fill, sq, button, code, words, pageHead, panel, scrollArea, errorText, showEmpty, showLoading, loader, segments,
@@ -7,6 +8,7 @@ import {
 import { t } from '../i18n.js';
 import { clockSeconds } from '../format.js';
 import { highlight } from '../highlight.js';
+import { commandChoices } from './console/choices.js';
 
 const KEEP = 4000;
 const HISTORY = 'dashboard.commands';
@@ -40,6 +42,10 @@ export async function show(main, ctx) {
   let players = [];
   const history = storedCommands();
   let back = -1;
+  /** The choices of the command line that is drawn, or null while there is none. */
+  let choices = null;
+  /** False once the server has answered that its mod offers no choices: the page then stops asking. */
+  let choicesKnown = true;
 
   const head = pageHead(C.title);
   const filters = segments(C.filters, [['all', C.all], ['problems', C.problems], ['chat', C.chat]], (key) => {
@@ -145,6 +151,8 @@ export async function show(main, ctx) {
   // ---- the command line ---------------------------------------------------------------------------------------
 
   function drawPrompt() {
+    choices?.close();
+    choices = null;
     if (!info.rcon) {
       fill(promptBox, h('p', { class: 'prompt-note' }, words(C.rconOff('{0}'), code(info.setupCommand))));
       return;
@@ -160,18 +168,41 @@ export async function show(main, ctx) {
       maxlength: '1400',
       placeholder: C.placeholder,
       'aria-label': C.command,
+      oninput: () => choices?.typed(),
       onkeydown: (e) => {
+        // An open list of choices takes Tab, the arrows and Escape first, as in the game's chat.
+        if (choices?.key(e)) {
+          e.preventDefault();
+          return;
+        }
         if (e.key === 'ArrowUp' && history.length) {
           back = Math.min(back + 1, history.length - 1);
           input.value = history[history.length - 1 - back];
+          // An earlier command comes back without choices: the arrows go on through the commands.
+          choices?.close();
           e.preventDefault();
         } else if (e.key === 'ArrowDown') {
           back = Math.max(back - 1, -1);
           input.value = back < 0 ? '' : history[history.length - 1 - back];
+          choices?.close();
           e.preventDefault();
         }
       },
     });
+    if (choicesKnown) {
+      choices = commandChoices(input, {
+        texts: C,
+        ask: (typed) => post('choices', { typed }),
+        unknown: () => {
+          choicesKnown = false;
+          choices = null;
+        },
+        // The list takes room from the log: its newest lines stay in sight.
+        resized: () => {
+          log.scrollTop = log.scrollHeight;
+        },
+      });
+    }
     const warning = h('div', { class: 'prompt-warning' });
     const form = h('form', {
       class: 'prompt',
@@ -200,7 +231,7 @@ export async function show(main, ctx) {
         run(command, input);
       },
     }, h('span', { class: 'prompt-mark', 'aria-hidden': 'true' }, '/'), input, h('button', { type: 'submit', class: 'button small' }, C.send));
-    fill(promptBox, warning, form);
+    fill(promptBox, warning, choices?.el, form);
     input.focus({ preventScroll: true });
   }
 
@@ -210,6 +241,7 @@ export async function show(main, ctx) {
     localStorage.setItem(HISTORY, JSON.stringify(history));
     back = -1;
     input.value = '';
+    choices?.close();
     addOwn('sent', C.you, `/${command}`);
     try {
       const r = await post('console', { command });
@@ -269,6 +301,7 @@ export async function show(main, ctx) {
   await load();
   wasRunning = info?.running ?? null;
   return () => {
+    choices?.close();
     offLine();
     offHello();
     offState();

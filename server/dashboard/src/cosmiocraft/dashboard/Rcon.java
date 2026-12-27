@@ -45,12 +45,14 @@ public final class Rcon implements AutoCloseable {
     static final int ANSWER_MS = 30_000;
     /** How long the answer to a save is waited for: the game answers once every chunk is on the disk. */
     static final int SAVE_ANSWER_MS = 300_000;
+    /** How long the choices for a typed command are waited for: the page asks again with the next letter. */
+    static final int CHOICES_ANSWER_MS = 3_000;
     /** How long nothing is sent after a "stop" at most, when nobody says earlier that the game has exited. */
     private static final long STOP_QUIET_MS = 600_000;
     /** Commands that only read: sent again on a new connection when their exchange fails. */
     private static final Pattern READ_ONLY = Pattern.compile(
         "(list|list uuids|seed|banlist|banlist (players|ips)|whitelist list|data get .*|neoforge tps.*|forge tps.*"
-            + "|time query \\w+|help.*|spark tps|spark health.*)");
+            + "|time query \\w+|help.*|spark tps|spark health.*|cosmiocraft choices .*)");
 
     public record Login(String host, int port, String password) {}
 
@@ -191,6 +193,7 @@ public final class Rcon implements AutoCloseable {
      * can take longer than other commands' half minute, and a backup that gave up on it would fail for nothing.
      */
     static int answerWait(String clean) {
+        if (clean.startsWith(ConsolePage.CHOICES)) return CHOICES_ANSWER_MS;
         return clean.equals("save-all") || clean.startsWith("save-all ") ? SAVE_ANSWER_MS : ANSWER_MS;
     }
 
