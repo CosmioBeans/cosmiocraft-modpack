@@ -60,7 +60,7 @@ export default {
   common: {
     cancel: 'Abbrechen',
     retry: 'Wiederholen',
-    refresh: 'Aktualisieren',
+    checkAgain: 'Aktualisieren',
     viewReport: 'Bericht anzeigen',
     hideReport: 'Bericht ausblenden',
     reasonPlaceholder: 'Grund (optional)',

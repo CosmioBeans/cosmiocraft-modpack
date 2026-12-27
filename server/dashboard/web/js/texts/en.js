@@ -54,7 +54,7 @@ export default {
     cancel: 'Cancel',
     mostRecent: (shown, total) => `The ${num(shown)} most recent of ${num(total)}.`,
     retry: 'Retry',
-    refresh: 'Refresh',
+    checkAgain: 'Check Again',
     viewReport: 'View Report',
     hideReport: 'Hide Report',
     reasonPlaceholder: 'Reason (Optional)',
@@ -146,7 +146,7 @@ export default {
     address: (address, notes) => (notes.length ? `${address} (${notes.join(', ')})` : address),
     joinedFrom: 'this name has joined from it',
     neoforgeDetail:
-      "The game was started without NeoForge. The player needs to launch the CosmioCraft profile; Check and repair, on the CosmioCraft app's Help page, restores a missing profile.",
+      "The game was started without NeoForge. The player needs to launch the CosmioCraft profile; Check and Repair, on the CosmioCraft app's Help page, restores a missing profile.",
     modsDetail: (message) =>
       `Client message: “${message}”. Updating or repairing the pack in the CosmioCraft app makes the mods match the server's.`,
     modsNamed: (mods) =>
@@ -860,7 +860,7 @@ export default {
     },
 
     pack: 'Pack',
-    packFacts: { installed: 'Installed', latest: 'Latest Release', checked: 'Checked' },
+    packFacts: { installed: 'Installed', latest: 'Newest Release', checked: 'Checked' },
     upToDate: 'Up to date.',
     available: (version) => `${version} is available.`,
     updateHow: (command) => `Update the server with ${command}; players then update in the CosmioCraft app.`,
@@ -1035,7 +1035,7 @@ export default {
     'password.wrong': 'The current password is incorrect.',
     'password.short': (a) => `The new password needs at least ${num(a.min)} characters.`,
     'password.same': 'The new password is the current one.',
-    'session.current': 'This session ends with Sign out.',
+    'session.current': 'This session ends with Sign Out.',
     'session.missing': 'The session has ended already.',
     'setting.unknown': (a) => `Unknown setting: ${a.setting}`,
     'setting.value': (a) => `Not a value for ${a.setting}.`,
@@ -1070,7 +1070,7 @@ export default {
     'address.ipv6': "The game's address bans apply to IPv4 addresses only.",
     'address.alreadyBanned': (a) => `${a.address} is already banned.`,
     'address.notBanned': (a) => `${a.address} is not banned.`,
-    'server.stopped': 'The server is not running.',
+    'server.stopped': 'The server is stopped.',
     'server.starting': 'The server is starting or stopping.',
     'action.unknown': 'Unknown action.',
     'file.write': (a) => `Writing ${a.file} failed: ${a.detail}`,
@@ -1103,7 +1103,7 @@ export default {
     'world.busy': 'A restore or a new world is in progress on the World page.',
     'world.noConsole': 'The server is running but its console does not answer, so who is online is not known.',
     'world.online': (a) => `Players online: ${num(a.count)}. Restores and new worlds wait until no one is online.`,
-    'world.notRunning': 'The server is not running.',
+    'world.notRunning': 'The server is stopped.',
     'world.unreadable': 'No world was found in this backup.',
     'world.noSettings': 'This backup holds no server settings.',
     'world.reading': 'The backup is still being read. It can be restored in a moment.',

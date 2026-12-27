@@ -7,6 +7,7 @@
   the arguments that can follow and the fault where the text fits no command. The answer comes from the game's own
   commands, so it covers every mod's; nothing of the text is run. The dashboard's Console page asks it over RCON
   while a command is typed. The command is for the console and RCON alone: a player's chat has its own choices.
+- A command that needs the running server answers "The server is stopped.", in the dashboard's words.
 
 ## 0.3.7
 

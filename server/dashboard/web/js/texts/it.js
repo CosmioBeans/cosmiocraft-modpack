@@ -63,7 +63,7 @@ export default {
   common: {
     cancel: 'Annulla',
     retry: 'Riprova',
-    refresh: 'Aggiorna',
+    checkAgain: 'Aggiorna',
     viewReport: 'Mostra il report',
     hideReport: 'Nascondi il report',
     reasonPlaceholder: 'Motivo (facoltativo)',

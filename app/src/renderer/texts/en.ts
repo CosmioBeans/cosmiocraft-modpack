@@ -821,13 +821,13 @@ export const en = {
       other: 'Configure the launcher to use Java 21 for the CosmioCraft instance.',
     } satisfies Record<LauncherId, string>,
     driverFix: {
-      nvidia: 'Install the latest driver from NVIDIA, then restart the computer.',
-      amd: 'Install the latest driver from AMD, then restart the computer.',
-      intel: 'Install the latest driver from Intel, then restart the computer.',
-      apple: 'Install the latest macOS update from System Settings.',
+      nvidia: 'Install the newest driver from NVIDIA, then restart the computer.',
+      amd: 'Install the newest driver from AMD, then restart the computer.',
+      intel: 'Install the newest driver from Intel, then restart the computer.',
+      apple: 'Install the newest macOS update from System Settings.',
     } satisfies Record<GpuVendor, string>,
     driverFixUnknown:
-      "Install the latest graphics driver from the manufacturer's website, then restart the computer.",
+      "Install the newest graphics driver from the manufacturer's website, then restart the computer.",
     driverPage: {
       nvidia: "NVIDIA's Driver Page",
       amd: "AMD's Driver Page",
@@ -983,7 +983,7 @@ export const en = {
     latest: (version: string) =>
       `CosmioCraft ${version}, the newest release. The pack is not installed yet.`,
     cached: (version: string) => `CosmioCraft ${version}, as the app last downloaded it.`,
-    view: 'Show',
+    view: 'View',
     views: { mods: 'Mods', chapters: 'Quest Chapters' },
     mods: 'Mods',
     libraries: 'Libraries',
@@ -1315,7 +1315,7 @@ export const en = {
     earlier: 'Earlier Checks',
     show: 'Show',
     back: 'Back',
-    view: 'Show',
+    view: 'View',
     views: { sessions: 'Game Sessions', check: 'Performance Check' },
     /** The sessions the pack's CosmioCraft mod records in the game folder. */
     sessions: {
@@ -1406,7 +1406,7 @@ export const en = {
     problem: {
       'not-found': 'The address does not lead to a server. Check it for typos.',
       'no-answer': 'No response. The server may be restarting.',
-      refused: 'Offline. The host is reachable, but the server is not running.',
+      refused: 'Offline. The host is reachable, but the server is stopped.',
       'bad-reply': 'The address answered, but not as a Minecraft server.',
     } satisfies Record<ServerProblem, string>,
     maintenance: 'Under maintenance. Joining may not work until it ends.',

@@ -184,7 +184,7 @@ final class HealthPage extends DashboardPart {
 
     /** Starts a short NeoForge tracking run of entities and block entities, and records it. */
     public void track(String from) throws RequestError {
-        if (!running()) throw new RequestError("server.stopped", "The server is not running.");
+        if (!running()) throw new RequestError("server.stopped", "The server is stopped.");
         tracking.begin(rcon::run, null);
         notes.note(null, "tracking", "Entity tracking run of " + Tracking.SECONDS + " s", from(from));
     }

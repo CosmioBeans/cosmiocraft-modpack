@@ -59,7 +59,7 @@ export default {
   common: {
     cancel: 'キャンセル',
     retry: '再試行',
-    refresh: '更新',
+    checkAgain: '更新',
     viewReport: 'レポートを表示',
     hideReport: 'レポートを非表示',
     reasonPlaceholder: '理由（任意）',

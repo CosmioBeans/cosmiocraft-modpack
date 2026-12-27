@@ -67,7 +67,7 @@ export default {
   common: {
     cancel: '取消',
     retry: '重试',
-    refresh: '刷新',
+    checkAgain: '刷新',
     viewReport: '查看报告',
     hideReport: '隐藏报告',
     reasonPlaceholder: '原因（可选）',

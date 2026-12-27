@@ -74,6 +74,7 @@ What has gone wrong, and what catches it now:
 | A release file that the app, the updater and the tools read differently | the samples in `tools/release-samples/`, read by all three |
 | Something an install leaves on a Linux machine after its uninstall | `tools/test-server-install.py`, run on GitHub by hand ([Server Scripts](#server-scripts)) |
 | A dashboard text that a language file or the page lacks, a text no page shows, an error without a text | `tools/build-dashboard.py`, before its tests |
+| A second word for a thing the screens already name (**Try Again** beside **Retry**, "latest" beside "newest") | `tools/test-tools.py`, with the list in `tools/words.py` |
 | A dashboard page that asks for a route the dashboard doesn't answer, or uses a name it never defines | `tools/build-dashboard.py`, before its tests (the names by the app's ESLint, after `npm ci` in `app/`) |
 | A server script that Windows PowerShell 5.1 or bash 3.2 can't run | CI: the scripts parsed by Windows PowerShell and checked as ASCII, `shellcheck` |
 | A mod's data file that names an item or a table the pack lacks | the mods' unit tests, which read the pinned jars, and their GameTests |
@@ -453,6 +454,11 @@ takes Title Case, and the sentence starts with a capital ("Voice Chat: Connected
 piece of a sentence, which another text is put around, starts with a small letter or a figure ("and 3 more"). The
 dashboard's records are statements without a full stop and stay as written: the logbook's lines (what needs
 attention and what happened) and the problems it reports. Other languages keep their own conventions.
+
+One thing has one word in English: the button that asks again is **Retry** after a failure and **Check Again** for a
+reading, a release is the newest and never the latest, a server that does not run is stopped, and the chooser of a
+page's views is named View. [`tools/words.py`](tools/words.py) holds the pairs, and `tools/test-tools.py` reads every
+English text of the app, the dashboard and the mods against them; a pair found in use is added there.
 
 New texts are written in English and Spanish only for now; the other ten languages follow later in one pass, and
 existing translations stay as they are.

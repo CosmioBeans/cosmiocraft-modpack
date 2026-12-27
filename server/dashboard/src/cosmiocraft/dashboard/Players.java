@@ -531,7 +531,7 @@ public final class Players {
     /** The other changes, through the game's console. */
     public Done act(String name, String action, String reason, String address, boolean running) throws RequestError {
         if (!NAME.matcher(name).matches()) throw invalidName();
-        if (!running) throw new RequestError("server.stopped", "The server is not running.");
+        if (!running) throw new RequestError("server.stopped", "The server is stopped.");
         String why = reason == null ? "" : Rcon.cleanCommand(reason);
         return switch (action) {
             case "op" -> new Done("player.op", name, command("op " + name));
@@ -595,7 +595,7 @@ public final class Players {
                 ban && isAddress(address) ? "The game's address bans apply to IPv4 addresses only."
                     : "Not an IP address: " + address, "address", address);
         }
-        if (!running) throw new RequestError("server.stopped", "The server is not running.");
+        if (!running) throw new RequestError("server.stopped", "The server is stopped.");
         String why = reason == null ? "" : Rcon.cleanCommand(reason);
         String answer = command(ban ? "ban-ip " + address + (why.isEmpty() ? "" : " " + why) : "pardon-ip " + address);
         if (answer.startsWith("Nothing changed")) {

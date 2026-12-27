@@ -343,7 +343,7 @@ public final class World {
 
     /** Sets a game rule in the running game. */
     public void setRule(String name, String value, Rcon.Console console, boolean running, String from) throws RequestError {
-        if (!running) throw new RequestError("world.notRunning", "The server is not running.");
+        if (!running) throw new RequestError("world.notRunning", "The server is stopped.");
         if (jobs.busy()) throw new RequestError("world.busy", "A restore or a new world is in progress on the World page.");
         String v = value == null ? "" : value.strip();
         GameRules.Rule before = rules.set(rules(true), name, v, console);
@@ -452,7 +452,7 @@ public final class World {
     /** Starts, pauses, continues or cancels pregeneration in one dimension. */
     public String pregen(String what, String dimension, int radius, Rcon.Console console, boolean running, String from)
         throws RequestError {
-        if (!running) throw new RequestError("world.notRunning", "The server is not running.");
+        if (!running) throw new RequestError("world.notRunning", "The server is stopped.");
         if (jobs.busy()) throw new RequestError("world.busy", "A restore or a new world is in progress on the World page.");
         if (!pregen.installed()) throw new RequestError("pregen.missing", "Chunky is not in the server's mods folder.");
         String answer;

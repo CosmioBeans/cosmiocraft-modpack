@@ -68,7 +68,7 @@ export default {
   common: {
     cancel: 'Отмена',
     retry: 'Повторить',
-    refresh: 'Обновить',
+    checkAgain: 'Обновить',
     viewReport: 'Показать отчёт',
     hideReport: 'Скрыть отчёт',
     reasonPlaceholder: 'Причина (необязательно)',

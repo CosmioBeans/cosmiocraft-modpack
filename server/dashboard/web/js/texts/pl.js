@@ -67,7 +67,7 @@ export default {
   common: {
     cancel: 'Anuluj',
     retry: 'Spróbuj ponownie',
-    refresh: 'Odśwież',
+    checkAgain: 'Odśwież',
     viewReport: 'Pokaż raport',
     hideReport: 'Ukryj raport',
     reasonPlaceholder: 'Powód (opcjonalnie)',

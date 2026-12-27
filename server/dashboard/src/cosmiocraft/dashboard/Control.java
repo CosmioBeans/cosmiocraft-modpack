@@ -208,7 +208,7 @@ public final class Control {
                 }
             }
             case "stop", "restart" -> {
-                if (!running) throw new RequestError("server.stopped", "The server is not running.");
+                if (!running) throw new RequestError("server.stopped", "The server is stopped.");
                 if (action.equals("restart") && !canStart()) {
                     throw new RequestError("control.noRestart", "No way to start this server again is "
                         + "configured: no system service, and START_COMMAND in cosmiocraft/settings.conf is empty.");

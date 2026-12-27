@@ -62,7 +62,7 @@ export default {
   common: {
     cancel: 'Cancelar',
     retry: 'Tentar novamente',
-    refresh: 'Recarregar',
+    checkAgain: 'Recarregar',
     viewReport: 'Ver relatório',
     hideReport: 'Ocultar relatório',
     reasonPlaceholder: 'Motivo (opcional)',

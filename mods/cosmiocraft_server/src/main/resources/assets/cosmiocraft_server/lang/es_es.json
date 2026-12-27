@@ -110,7 +110,7 @@
   "cosmiocraft_server.problem.control.nothing": "No hay nada que cancelar.",
   "cosmiocraft_server.problem.plan.far": "La hora del reinicio tiene que ser dentro de siete días como máximo.",
   "cosmiocraft_server.problem.plan.soon": "La hora del reinicio tiene que ser dentro de un minuto como mínimo.",
-  "cosmiocraft_server.problem.server.stopped": "El servidor no está en ejecución.",
+  "cosmiocraft_server.problem.server.stopped": "El servidor está detenido.",
   "cosmiocraft_server.problem.world.busy": "Hay una restauración o un mundo nuevo en curso.",
   "cosmiocraft_server.problem.world.online": "Hay jugadores conectados (%s); una restauración necesita el servidor vacío.",
   "cosmiocraft_server.problem.world.noConsole": "La consola del servidor no responde, así que no se sabe quién está conectado.",

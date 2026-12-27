@@ -35,6 +35,7 @@ sign_release = load_module("sign_release", "sign-release.py")
 check_keys = load_module("check_keys", "check-keys.py")
 check_docs = load_module("check_docs", "check-docs.py")
 titles = load_module("titles", "titles.py")
+words = load_module("words", "words.py")
 build_sources = load_module("build_sources", "build-sources.py")
 build_music = load_module("build_music", "build-music.py")
 
@@ -2039,6 +2040,32 @@ class Titles(unittest.TestCase):
         self.assertGreater(len(crash_titles), 10)
         self.assertEqual(self.label_problems(crash_titles), {},
                          "pack/crash-rules.toml: a failure's English title not in Title Case (tools/titles.py)")
+
+    def test_one_word_for_one_thing(self):
+        self.assertEqual(words.second_words("Install the latest driver, then try again."),
+                         [("latest", "newest"), ("try again", "Retry")])
+        self.assertEqual(words.second_words("This session ends with Sign out. Sign Out ends it; to sign out, press it."),
+                         [("Sign out", "Sign Out")])
+        self.assertEqual(words.second_words("The newest release is refreshed-looking; Check Again asks anew."), [])
+        self.assertEqual(words.problems([(3, "guide.view", "Show"), (4, "players.views.label", "View"),
+                                         (5, "health.overview", "Show"), (6, "common.again", "Refresh")]),
+                         ["3 guide.view: a chooser of views is named 'View', not 'Show'",
+                          "6 common.again: 'Refresh' is 'Check Again' everywhere else"])
+        # Every English text of the app, the dashboard and the mods: labels and sentences alike.
+        with open(os.path.join(ROOT, "app", "src", "renderer", "texts", "en.ts"), encoding="utf-8") as f:
+            source = f.read()
+        texts = titles.script_texts(source[source.index("export const en = {"):source.index("export type Texts")])
+        self.assertGreater(len(texts), 800)
+        self.assertEqual(words.problems(texts), [], "app/src/renderer/texts/en.ts (tools/words.py has the list)")
+        with open(os.path.join(ROOT, "server", "dashboard", "web", "js", "texts", "en.js"), encoding="utf-8") as f:
+            texts = titles.script_texts(f.read())
+        self.assertGreater(len(texts), 800)
+        self.assertEqual(words.problems(texts), [],
+                         "server/dashboard/web/js/texts/en.js (tools/words.py has the list)")
+        for mod in ("cosmiocraft", "cosmiocraft_server"):
+            path = ("mods", mod, "src", "main", "resources", "assets", mod, "lang", "en_us.json")
+            self.assertEqual(words.problems([(0, key, text) for key, text in read_json(*path).items()]), [],
+                             f"{'/'.join(path)} (tools/words.py has the list)")
 
     # What a server script prints: a step's heading, and the label of one or two words in front of a value
     # ("Server Folder: /srv/minecraft"). A name the script fills in counts as a word with a capital. The updater's

@@ -62,7 +62,7 @@ export default {
   common: {
     cancel: 'İptal',
     retry: 'Tekrar dene',
-    refresh: 'Yenile',
+    checkAgain: 'Yenile',
     viewReport: 'Raporu göster',
     hideReport: 'Raporu gizle',
     reasonPlaceholder: 'Neden (isteğe bağlı)',

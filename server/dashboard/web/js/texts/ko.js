@@ -61,7 +61,7 @@ export default {
   common: {
     cancel: '취소',
     retry: '다시 시도',
-    refresh: '새로 고침',
+    checkAgain: '새로 고침',
     viewReport: '보고서 보기',
     hideReport: '보고서 숨기기',
     reasonPlaceholder: '사유(선택)',

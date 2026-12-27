@@ -984,7 +984,7 @@ export const es: Texts = {
     installed: (version) => `CosmioCraft ${version}, la versión instalada.`,
     latest: (version) =>
       `CosmioCraft ${version}, la versión más reciente. El pack todavía no está instalado.`,
-    view: 'Mostrar',
+    view: 'Vista',
     views: { mods: 'Mods', chapters: 'Capítulos de misiones' },
     mods: 'Mods',
     libraries: 'Bibliotecas',
@@ -1313,7 +1313,7 @@ export const es: Texts = {
     earlier: 'Análisis anteriores',
     show: 'Ver',
     back: 'Atrás',
-    view: 'Mostrar',
+    view: 'Vista',
     views: { sessions: 'Sesiones de juego', check: 'Análisis de rendimiento' },
     sessions: {
       failed: 'No se pudieron leer las sesiones de juego.',

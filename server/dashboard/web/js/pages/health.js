@@ -83,7 +83,7 @@ export async function show(main, ctx) {
   // ---- the tick time now, and the machine ---------------------------------------------------------------------
 
   function drawHead() {
-    const refresh = button(t.common.refresh, async () => {
+    const refresh = button(t.common.checkAgain, async () => {
       refresh.disabled = true;
       fresh = true;
       await load();
