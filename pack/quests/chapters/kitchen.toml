@@ -90,7 +90,7 @@ title = "Squid Rings"
 needs = "farming_food:cooking_pot"
 text = [
   "With Ocean's Delight, a squid killed with a knife drops tentacles. The cooking pot turns them into squid rings.",
-  "With Cultural Delights, a squid drops whole and without its ink sac. A knife on the cutting board cuts it into calamari and, half the time, three ink sacs. A glow squid gives glow ink sacs the same way.",
+  "With Cultural Delights, a squid also drops whole, beside its ink sacs. A knife on the cutting board cuts it into calamari and, half the time, three more ink sacs. A glow squid gives glow ink sacs the same way.",
 ]
 item = "oceansdelight:squid_rings*4"
 give = ["farmersdelight:tomato*4", "farmersdelight:onion*2"]

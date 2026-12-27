@@ -125,6 +125,10 @@ the server, since a refused player's game has none of its files.
     gave the item;
   - drops for the fifteen mobs of Northstar's planets, whose loot tables Northstar ships empty: one table each in
     `loot_table/entities/northstar`, added to Northstar's by the `planet_*` loot modifiers;
+  - the ink sacs of squids and the glow ink sacs of glow squids, as the game drops them: Cultural Delights' copies of
+    the two loot tables give its whole squid item and leave the sacs out, so the `squid_ink_sac` and
+    `glow_squid_ink_sac` loot modifiers add them back (`loot_table/entities/squid` and `glow_squid`), only with that
+    mod;
   - one stack of the pack's mods' items in the large supply bag and the treasure bag. The four quest loot bags
     themselves, `cosmiocraft:chests/quest_bag_*`, name only the game's items and load everywhere;
   - one stack of sixteen mods' items in some of the world's chests: nine tables in `loot_table/chests/world`, which

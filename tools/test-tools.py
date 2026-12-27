@@ -515,6 +515,54 @@ class RecipeClashes(unittest.TestCase):
             self.assertIn("needs 'about', 'namespace' and two or more 'mods'", problems[2])
             self.assertIn("data-overrides.toml", check_mods.accepted_overrides(os.path.join(tmp, "none.toml"))[1][0])
 
+    def test_a_game_table_copy_keeps_its_bytes(self):
+        data = io.BytesIO()
+        with zipfile.ZipFile(data, "w") as z:
+            z.writestr("data/minecraft/loot_table/entities/squid.json", '{"pools": []}')
+            z.writestr("data/minecraft/recipe/stew.json", "{}")
+            z.writestr("data/addon/loot_table/entities/squid.json", "{}")
+        files, tables = {}, {}
+        check_mods.read_data_files(zipfile.ZipFile(io.BytesIO(data.getvalue())), "addon", files, set(), tables)
+        self.assertEqual(tables, {"data/minecraft/loot_table/entities/squid.json": {"addon": b'{"pools": []}'}})
+        self.assertEqual(len(files), 3)
+
+    def test_a_drop_a_mods_copy_takes_away(self):
+        game = {"minecraft:entities/squid": {"minecraft:ink_sac"},
+                "minecraft:entities/cod": {"minecraft:cod", "m:bone"}}
+        copies = {"minecraft:entities/squid": {"addon": {"a:squid"}, "other": {"minecraft:ink_sac", "o:ring"}},
+                  "minecraft:entities/cod": {"addon": {"minecraft:cod"}}}
+        self.assertEqual(check_mods.lost_drops(game, copies, {}),
+                         [("minecraft:entities/cod", "addon", "m:bone"),
+                          ("minecraft:entities/squid", "addon", "minecraft:ink_sac")])
+        # A loot modifier that adds the item to that table gives it back; one for another table does not.
+        added = {"minecraft:entities/squid": {"minecraft:ink_sac"}, "minecraft:entities/salmon": {"m:bone"}}
+        lost = check_mods.lost_drops(game, copies, added)
+        self.assertEqual(lost, [("minecraft:entities/cod", "addon", "m:bone")])
+        problems = check_mods.lost_drop_problems(lost, set())
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn("addon ships its own copy of the loot table minecraft:entities/cod, and it no longer gives "
+                      "m:bone", problems[0])
+        self.assertIn('table "minecraft:entities/cod" and item "m:bone" under [[lost_drop]]', problems[0])
+        self.assertEqual(check_mods.lost_drop_problems(lost, {("minecraft:entities/cod", "m:bone")}), [])
+        stale = check_mods.lost_drop_problems([], {("minecraft:entities/cod", "m:bone")})
+        self.assertEqual(len(stale), 1, stale)
+        self.assertIn("m:bone of minecraft:entities/cod is no longer a lost drop", stale[0])
+
+    def test_the_list_of_lost_drops(self):
+        self.assertEqual(check_mods.accepted_lost_drops()[1], [])
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "data-overrides.toml")
+            with open(path, "w", encoding="utf-8") as f:
+                f.write('[[lost_drop]]\ntable = "minecraft:entities/cod"\nitem = "m:bone"\nabout = "Fillets"\n'
+                        '[[lost_drop]]\ntable = "minecraft:entities/cod"\nitem = "m:bone"\nabout = "Again"\n'
+                        '[[lost_drop]]\ntable = "minecraft:entities/squid"\nitem = "minecraft:ink_sac"\n')
+            accepted, problems = check_mods.accepted_lost_drops(path)
+            self.assertEqual(accepted, {("minecraft:entities/cod", "m:bone")})
+            self.assertEqual(len(problems), 2, problems)
+            self.assertIn("m:bone of minecraft:entities/cod is listed twice", problems[0])
+            self.assertIn("a lost drop needs 'table', 'item' and 'about'", problems[1])
+            self.assertIn("data-overrides.toml", check_mods.accepted_lost_drops(os.path.join(tmp, "none.toml"))[1][0])
+
     def test_mod_ids_however_the_file_is_written(self):
         self.assertEqual(check_mods.mod_ids_of('modLoader = "javafml"\n[[mods]]\nmodId = "pies"\n[[mods]]\n'
                                                'modId = "tarts"\n'), {"pies", "tarts"})

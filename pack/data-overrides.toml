@@ -5,6 +5,11 @@
 # that no longer replaces anything. A group covers every file of its namespace that only its mods ship.
 # Tags don't count: they merge. NeoForge's data maps and its list of loot modifiers merge too, unless a copy says
 # "replace": true.
+#
+# A mod's copy of one of the game's loot tables that no longer gives an item of the game's own table is a fault of
+# its own, which a word here does not settle: tools/check-mods.py fails for it until an "add_table" loot modifier of
+# the CosmioCraft mod gives the item back to that table, or a [[lost_drop]] entry here names the "table" and the
+# "item" with a word "about" why it stays lost. No drop is lost today.
 
 [[accepted]]
 namespace = "minecraft"
@@ -19,8 +24,10 @@ namespace = "minecraft"
 mods = ["minecraft", "cultural-delights"]
 about = """\
     Squids and glow squids drop Cultural Delights' squid item, which a cutting board turns into calamari and, \
-    half the time, three ink sacs; mushroom stew, beetroot soup and both rabbit stews leave the crafting grid for \
-    Farmer's Delight's cooking pot; fermented spider eyes are aged with vinegar."""
+    half the time, three ink sacs. Its two loot tables leave out the game's own ink sacs and glow ink sacs, which \
+    the CosmioCraft mod's squid_ink_sac and glow_squid_ink_sac loot modifiers give back, from 0.2.24. Mushroom \
+    stew, beetroot soup and both rabbit stews leave the crafting grid for Farmer's Delight's cooking pot; \
+    fermented spider eyes are aged with vinegar."""
 
 [[accepted]]
 namespace = "minecraft"

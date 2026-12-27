@@ -43,6 +43,11 @@ when:
     content, and pack/data-overrides.toml doesn't list them for that namespace; or that file lists mods that no
     longer do. The game keeps the later mod's copy and says nothing, so a recipe, a loot table or a piece of world
     generation can change without a line in any log. Tags don't count: they merge;
+  - a mod's copy of one of the game's loot tables no longer gives an item the game's own table gives (a squid
+    without its ink sac), no "add_table" loot modifier of the set gives it back to that table, and
+    pack/data-overrides.toml doesn't list the table and the item under [[lost_drop]]; or that file lists one that
+    is no longer lost. The pack's own mod is read as its source is, as tools/build-sources.py reads it, so a drop
+    it gives back counts before its release;
   - a structure piece of the server's set names a loot table that no mod has, and pack/missing-loot.toml doesn't
     list it; or that file lists one that is no longer missing. The game fills such a chest with nothing and logs
     nothing, so a renamed table shows only when a player opens the chest. A trial spawner's rewards and what it
@@ -613,16 +618,18 @@ def check_recipes(entries):
 # Data files the game merges where several mods ship them: NeoForge's data maps and its list of loot modifiers. A
 # copy that says "replace": true replaces the others all the same. (Tags merge too and are left out as a whole.)
 MERGED = re.compile(r"data/[^/]+/data_maps/.+\.json|data/neoforge/loot_modifiers/global_loot_modifiers\.json")
+GAME_TABLE = re.compile(r"data/minecraft/loot_table/(.+)\.json")
 
 
-def read_data_files(zf, label, files, replacing):
+def read_data_files(zf, label, files, replacing, tables=None):
     """Adds a jar's data files (name -> {label: its checksum}), with the jars nested inside it, and to "replacing"
-    the names in MERGED of which this jar's copy replaces the others."""
+    the names in MERGED of which this jar's copy replaces the others. With "tables", the copies of the game's loot
+    tables are kept too (name -> {label: the file's bytes})."""
     for info in zf.infolist():
         name = info.filename
         if name.startswith("META-INF/jarjar/") and name.endswith(".jar"):
             with zipfile.ZipFile(io.BytesIO(zf.read(name))) as inner:
-                read_data_files(inner, label, files, replacing)
+                read_data_files(inner, label, files, replacing, tables)
         elif name.startswith("data/") and not info.is_dir() and name.count("/") >= 3 and "/tags/" not in name:
             if MERGED.fullmatch(name):
                 try:
@@ -631,6 +638,8 @@ def read_data_files(zf, label, files, replacing):
                     content = None
                 if isinstance(content, dict) and content.get("replace") is True:
                     replacing.add(name)
+            if tables is not None and GAME_TABLE.fullmatch(name):
+                tables.setdefault(name, {})[label] = zf.read(name)
             files.setdefault(name, {})[label] = info.CRC
 
 
@@ -691,13 +700,13 @@ def override_problems(replaced, accepted):
 
 def check_data_files(entries):
     """The server set's data files against pack/data-overrides.toml."""
-    files, replacing = {}, set()
+    files, replacing, tables = {}, set(), {}
     with vanilla_files() as zf:
-        read_data_files(zf, "minecraft", files, replacing)
+        read_data_files(zf, "minecraft", files, replacing, tables)
     for m in entries:
         if file_type(m) == "mod":
             with zipfile.ZipFile(jar(m)) as zf:
-                read_data_files(zf, m["slug"], files, replacing)
+                read_data_files(zf, m["slug"], files, replacing, tables)
     replaced = replaced_files(files, replacing)
     accepted, problems = accepted_overrides()
     problems += override_problems(replaced, accepted)
@@ -705,6 +714,84 @@ def check_data_files(entries):
         print("  PROBLEM:", p)
     print(f"data files that mods replace: {sum(len(names) for names in replaced.values())} files in "
           f"{len(replaced)} groups among {len(files)} files, {len(problems)} problems")
+    return check_lost_drops(tables) and not problems
+
+
+# ---- Drops a mod's copy of one of the game's loot tables takes away ----
+
+def build_sources():
+    """tools/build-sources.py, for how it reads loot tables and the loot modifiers that add to them."""
+    spec = importlib.util.spec_from_file_location("build_sources", os.path.join(TOOLS, "build-sources.py"))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def lost_drops(game, copies, added):
+    """What mods' copies of the game's loot tables give no longer: [(table, mod, item)] for every item of the
+    game's own table ("game": table id -> items) that a mod's copy lacks ("copies": table id -> {mod: items}) and
+    that no loot modifier adds to the table ("added": table id -> items)."""
+    return [(table, mod, item)
+            for table, by_mod in sorted(copies.items()) for mod, items in sorted(by_mod.items())
+            for item in sorted(game.get(table, set()) - items - added.get(table, set()))]
+
+
+def accepted_lost_drops(path=os.path.join(ROOT, "pack", "data-overrides.toml")):
+    """The [[lost_drop]] entries of pack/data-overrides.toml: the lost drops that were looked at and stay lost.
+    Returns the set of (table, item), and what is wrong with the entries."""
+    try:
+        with open(path, "rb") as f:
+            entries = tomllib.load(f).get("lost_drop", [])
+    except (OSError, tomllib.TOMLDecodeError) as e:
+        return set(), [f"pack/data-overrides.toml: {e}"]
+    accepted, problems = set(), []
+    for entry in entries:
+        about, table, item = entry.get("about"), entry.get("table"), entry.get("item")
+        if not all(isinstance(value, str) and value.strip() for value in (about, table, item)):
+            problems.append(f"pack/data-overrides.toml: a lost drop needs 'table', 'item' and 'about' "
+                            f"({str(table)[:40]})")
+        elif (table, item) in accepted:
+            problems.append(f"pack/data-overrides.toml: {item} of {table} is listed twice as a lost drop")
+        else:
+            accepted.add((table, item))
+    return accepted, problems
+
+
+def lost_drop_problems(lost, accepted):
+    problems = [f"{mod} ships its own copy of the loot table {table}, and it no longer gives {item}, which the "
+                f"game's own table gives. Give it back with an \"add_table\" loot modifier in the CosmioCraft mod, "
+                f"or list table {json.dumps(table)} and item {json.dumps(item)} under [[lost_drop]] in "
+                f"pack/data-overrides.toml with a word about it"
+                for table, mod, item in lost if (table, item) not in accepted]
+    still = {(table, item) for table, _, item in lost}
+    problems += [f"pack/data-overrides.toml: {item} of {table} is no longer a lost drop: the entry is out of date"
+                 for table, item in sorted(accepted - still)]
+    return problems
+
+
+def check_lost_drops(tables):
+    """The game's loot tables that a mod of the server's set ships a copy of ("tables": name -> {label: bytes}),
+    item by item."""
+    tool = build_sources()
+    data = tool.read_pack()
+    added = {table: set().union(*(tool.table_items(data.tables[extra], data.tables, (extra,))
+                                  for extra in extras if extra in data.tables))
+             for table, extras in tool.added_tables(data).items()}
+    game, copies = {}, {}
+    for name, by_label in tables.items():
+        if "minecraft" in by_label and len(by_label) > 1:
+            table = "minecraft:" + GAME_TABLE.fullmatch(name).group(1)
+            items = {label: tool.table_items(tool.parse(raw), data.tables, (table,))
+                     for label, raw in by_label.items()}
+            game[table] = items.pop("minecraft")
+            copies[table] = items
+    lost = lost_drops(game, copies, added)
+    accepted, problems = accepted_lost_drops()
+    problems += lost_drop_problems(lost, accepted)
+    for p in problems:
+        print("  PROBLEM:", p)
+    print(f"drops that mods' copies of the game's loot tables take away: {len(lost)} lost among "
+          f"{sum(len(by_mod) for by_mod in copies.values())} copies, {len(problems)} problems")
     return not problems
 
 

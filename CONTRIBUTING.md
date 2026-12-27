@@ -57,6 +57,7 @@ What has gone wrong, and what catches it now:
 | A setting of the server that players' own worlds don't get | `tools/check-mods.py`, against `pack/settings.json` |
 | Two recipes that take the same ingredients | `tools/check-mods.py`; accepted in `pack/recipe-clashes.toml` |
 | A mod that replaces a recipe, a drop or an enchantment of the game or of another mod, silently | `tools/check-mods.py`; accepted in `pack/data-overrides.toml`, and told to players in a quest |
+| A mod's copy of one of the game's loot tables that takes a drop away: a squid without its ink sac | `tools/check-mods.py`, fixed in the CosmioCraft mod with a loot modifier; accepted in `pack/data-overrides.toml` under `[[lost_drop]]` |
 | An empty chest: a structure names a loot table that no mod has | `tools/check-mods.py`; accepted in `pack/missing-loot.toml` |
 | A file that a mod ships in a folder the game no longer reads: a block without its drop, a tag without its entries | `tools/check-mods.py`; accepted in `pack/unread-data.toml` |
 | An ore that Veinmine skips, and mobs of one mod in another mod's dimension | `tools/check-mods.py`, fixed in the CosmioCraft mod |
@@ -156,12 +157,15 @@ Rules:
     the mod has a setting that turns its recipe or block off, that goes in `pack/settings.json`; otherwise the
     items go in [`pack/recipe-clashes.toml`](pack/recipe-clashes.toml) with a word about them. Polymorph lets
     players choose between the recipes that stay.
-13. **A data file that a mod replaces is read:** the game keeps one copy of a recipe, a loot table, an enchantment
-    or a piece of world generation that two mods ship under one name, the later mod's, and says nothing.
+13. **A data file that a mod replaces is read:** the game keeps one copy of a recipe, a loot table, an enchantment or a
+    piece of world generation that two mods ship under one name, the later mod's, and says nothing.
     `tools/check-mods.py` fails when mods of the server's set do that, the game's own files included, and
-    [`pack/data-overrides.toml`](pack/data-overrides.toml) doesn't list them for that namespace. Read what each
-    copy does first: what it takes away from the game or from the other mod is fixed in the CosmioCraft mod, which
-    can ship the file again, or told to players in a quest.
+    [`pack/data-overrides.toml`](pack/data-overrides.toml) doesn't list them for that namespace. Read what each copy
+    does first: what it takes away from the game or from the other mod is fixed in the CosmioCraft mod, which can ship
+    the file again, or told to players in a quest. A copy of one of the game's loot tables that no longer gives an item
+    of the game's own table fails by itself, listed or not: an `add_table` loot modifier of the CosmioCraft mod gives
+    the item back to that table (`squid_ink_sac` gives squids their ink sacs, which Cultural Delights' copy leaves out),
+    or the table and the item go under `[[lost_drop]]` in that file with a word about why the drop stays lost.
 14. **A chest in a structure has its loot table:** the game fills a chest, a barrel, a pot or a vault with nothing, and
     logs nothing, when the loot table its structure piece names doesn't exist: a misspelled or renamed table, or one of
     a mod the pack lacks. `tools/check-mods.py` reads every structure piece of the server's set, the rewards of its

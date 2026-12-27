@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.24
+
+- Squids drop ink sacs again, and glow squids glow ink sacs: one to three, and more with Looting, as in the game itself.
+  Cultural Delights ships its own copies of both loot tables, which give its whole squid item and leave the sacs out, so
+  a sac came only from cutting the squid on a cutting board, half the time. Two loot modifiers, `squid_ink_sac` and
+  `glow_squid_ink_sac`, add the game's drop back to those tables (`loot_table/entities/squid` and `glow_squid`); they
+  load only with Cultural Delights. The whole squid still drops, and still cuts into calamari and, half the time, three
+  more sacs.
+
 ## 0.2.23
 
 - Venus has a sky. Northstar gives it one flat yellow by day and a dark olive at night. Now the underside of its clouds
