@@ -303,10 +303,10 @@ cell straight overhead is seven degrees wide, and each of one color, pale where 
 where they are thick. The cells lie over the air's own color and melt into it toward the horizon. The clouds roll, since
 a cell's shade changes slowly, and the sheet drifts with the wind. The sun never shows there (`NorthstarSunMixin`); the
 deck is paler where it stands. Lightning lights a patch of the deck from above, in two strikes and a fade, now and then
-in clear weather and often in a storm. The deck has the light Northstar gives the air for the time of day, so the night
-is nearly black, and it thins out as the player rises to where the air ends (`NorthstarSky.aboveAir`). A shader pack
-gets the deck named as the stars (`ShaderStage`); Venus is `air thin` in `planet_shaders.json`, so it keeps its colors
-over the pack's own sky.
+in clear weather and often in a storm. The game's option Hide Lightning Flashes leaves it out, as it does the game's
+own. The deck has the light Northstar gives the air for the time of day, so the night is nearly black, and it thins out
+as the player rises to where the air ends (`NorthstarSky.aboveAir`). A shader pack gets the deck named as the stars
+(`ShaderStage`); Venus is `air thin` in `planet_shaders.json`, so it keeps its colors over the pack's own sky.
 
 Northstar draws the sun, the planets and the moons of a sky as flat squares. Each becomes a cube with Northstar's
 picture on its faces (`NorthstarPlanetsMixin`, `CubeBodies`, `SkyCubes`). Three faces show. A planet or a moon turns

@@ -12,6 +12,7 @@ import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.logging.LogUtils;
 import io.github.cosmiobeans.cosmiocraft.integration.Extras;
 import net.minecraft.client.Camera;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.FogRenderer;
 import net.minecraft.client.renderer.GameRenderer;
@@ -27,7 +28,8 @@ import org.slf4j.Logger;
 /**
  * The sky of Venus ({@link VenusAir}). Northstar (0.6.6) draws nothing there: the sun, the planets and the stars are
  * hidden, so the whole sky is the one flat yellow of its fog. Here the underside of the cloud deck is drawn over that
- * color: cells that drift and roll, a pale patch where the sun stands, and lightning.
+ * color: cells that drift and roll, a pale patch where the sun stands, and lightning, which the game's option
+ * "Hide Lightning Flashes" leaves out.
  *
  * <p>A shader pack draws the air itself, from the same color of the game; the deck is then drawn as a part of the
  * stars, over the pack's sky.
@@ -95,7 +97,9 @@ public final class VenusSky {
             drifted = whole;
             lightThen = light;
         }
-        int flashes = VenusAir.lightning(seconds, level.getRainLevel(partialTick), lit);
+        // The game's own option for its lightning, under Accessibility, counts for this lightning too.
+        boolean hidden = Minecraft.getInstance().options.hideLightningFlash().get();
+        int flashes = hidden ? 0 : VenusAir.lightning(seconds, level.getRainLevel(partialTick), lit);
         // The sheet where the wind has taken it since its last whole cell.
         double[] drift = VenusAir.drift(seconds);
         pose.pushPose();
