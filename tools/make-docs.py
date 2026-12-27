@@ -218,8 +218,9 @@ def music_markdown(music, pack_name):
             "- **Space**, the planets and orbits of Northstar, plays only these tracks. They have no music of their "
             "own.",
             "- Every other dimension keeps its own music.", "",
-            "When a track starts in a world, a line above the hotbar names it and its artist; the main menu and the "
-            "pause menu show that line for as long as the track plays. The volume is the game's **Music** slider.", "",
+            "The main menu and the pause menu name the track and its artist for as long as it plays. In a world the "
+            "music plays unannounced; with **Name the Track** on, a line above the hotbar names a track as it "
+            "starts. The volume is the game's **Music** slider.", "",
             "## Music Discs", "",
             "Each track has a music disc for the jukebox. The discs lie in the chests of Northstar's bases on the "
             "Moon and Mars, and are among the rewards of the vaults in the Luna and Martian chambers.", "",

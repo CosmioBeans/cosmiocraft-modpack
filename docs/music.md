@@ -22,7 +22,7 @@ CosmioCraft has music of its own: 6 tracks, 34 minutes, by Stellardrone. Each is
 - **Space**, the planets and orbits of Northstar, plays only these tracks. They have no music of their own.
 - Every other dimension keeps its own music.
 
-When a track starts in a world, a line above the hotbar names it and its artist; the main menu and the pause menu show that line for as long as the track plays. The volume is the game's **Music** slider.
+The main menu and the pause menu name the track and its artist for as long as it plays. In a world the music plays unannounced; with **Name the Track** on, a line above the hotbar names a track as it starts. The volume is the game's **Music** slider.
 
 ## Music Discs
 
