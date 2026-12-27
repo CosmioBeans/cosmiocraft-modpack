@@ -1,0 +1,260 @@
+title = "Applied Energistics"
+subtitle = "A storage network: cells, terminals and crafting on request"
+icon = "ae2:controller"
+xp = 60
+
+[[quest]]
+key = "charger"
+title = "The Charger"
+needs = "stone_age:iron"
+shape = "gear"
+text = [
+  "Applied Energistics 2 keeps items on storage cells in a network and shows all of them in one terminal. It works beside Sophisticated Storage, and the two can be joined.",
+  "Its first machine is the charger, of iron and copper. A wooden crank on it gives power by hand until a network does.",
+  "The mod has a guide of its own. A book left in the charger becomes the guide, and holding G over one of the mod's items in a window opens the page about it.",
+]
+mods = ["guideme"]
+advancement = "ae2:main/charger"
+give = "ae2:crank"
+
+[[quest]]
+key = "compass"
+title = "Meteorite Compass"
+needs = "charger"
+text = "A compass left in the charger comes out as a meteorite compass. It points to the nearest meteorite."
+advancement = "ae2:main/compass"
+
+[[quest]]
+key = "meteorite"
+title = "A Fallen Star"
+needs = "compass"
+text = [
+  "A meteorite lies at the bottom of the crater it made, sometimes under water or sand.",
+  "It is a ball of sky stone, which takes an iron pickaxe or better, around certus quartz and one mysterious cube.",
+]
+structure = "ae2:meteorite"
+xp = 100
+
+[[quest]]
+key = "presses"
+title = "The Mysterious Cube"
+needs = "meteorite"
+text = [
+  "The cube at the center of a meteorite breaks into the four presses of the inscriber: silicon, logic, calculation and engineering.",
+  "Every later step needs them, and each can be copied in the inscriber with a block of iron.",
+]
+advancement = "ae2:main/presses"
+give = "ae2:certus_quartz_crystal*8"
+
+[[quest]]
+key = "certus"
+title = "Certus Quartz"
+needs = "meteorite"
+text = [
+  "Certus quartz grows as buds on the budding blocks inside a meteorite, as amethyst does. A fully grown cluster drops four crystals.",
+  "A flawless budding block never wears out and cannot be moved. The lesser ones wear down a step at a time, and lose a step when mined without Silk Touch.",
+]
+item = "ae2:certus_quartz_crystal*8"
+
+[[quest]]
+key = "charged_quartz"
+title = "Charged Certus Quartz"
+needs = ["charger", "certus"]
+text = "A certus quartz crystal in the charger comes out charged."
+advancement = "ae2:main/charged_quartz"
+
+[[quest]]
+key = "fluix"
+title = "Fluix"
+needs = "charged_quartz"
+text = "A charged certus quartz crystal, redstone dust and nether quartz, dropped into water together, turn into two fluix crystals."
+advancement = "ae2:main/fluix"
+give = "minecraft:quartz*8"
+
+[[quest]]
+key = "growth_accelerator"
+title = "Growth Accelerator"
+needs = "fluix"
+optional = true
+text = "Set against a budding block, it makes the buds grow many times faster. It needs power: a wooden crank on it is enough at the start."
+advancement = "ae2:main/growth_accelerator"
+
+[[quest]]
+key = "inscriber"
+title = "The Inscriber"
+needs = "presses"
+text = [
+  "The inscriber stamps a material under a press: silicon into printed silicon, and gold, certus quartz and diamond into the three printed circuits.",
+  "Like the charger, it runs on a wooden crank or on a network's power.",
+]
+item = "ae2:inscriber"
+
+[[quest]]
+key = "processors"
+title = "Processors"
+needs = "inscriber"
+text = [
+  "A printed circuit, redstone dust and printed silicon, stamped together in the inscriber, make a processor.",
+  "Logic comes from gold, calculation from certus quartz and engineering from diamond. Nearly every part of a network holds one.",
+]
+items = ["ae2:logic_processor", "ae2:calculation_processor", "ae2:engineering_processor"]
+
+[[quest]]
+key = "power"
+title = "Power for the Network"
+needs = "fluix"
+text = [
+  "Every network needs energy, and shares it among all of its parts.",
+  "A vibration chamber burns furnace fuel for it. An energy acceptor takes the energy of other mods, such as that of the alternator of Create Crafts & Additions. A crystal resonance generator gives a little without fuel, one to a network.",
+]
+item = "ae2:vibration_chamber"
+
+[[quest]]
+key = "glass_cable"
+title = "ME Glass Cable"
+needs = "fluix"
+text = "Quartz fiber and fluix crystals make the cable that joins the parts of a network and carries its energy. Dye colors it, and cables of two different colors do not join."
+advancement = "ae2:main/glass_cable"
+give = "ae2:fluix_glass_cable*8"
+
+[[quest]]
+key = "storage_cell"
+title = "Storage Cells"
+needs = "processors"
+text = [
+  "Items are kept on storage cells: a 1k cell is the smallest, and each next size holds four times as much.",
+  "A cell takes 63 kinds of item at most, so a few small cells often serve better than one large one.",
+]
+advancement = "ae2:main/storage_cell"
+
+[[quest]]
+key = "first_network"
+title = "The First Network"
+needs = ["storage_cell", "glass_cable", "power"]
+shape = "gear"
+text = [
+  "A drive holds up to ten storage cells. With a terminal on a cable beside it and a source of energy, everything on the cells shows in one window with a search.",
+  "A crafting terminal adds a crafting grid that takes its ingredients from the network.",
+]
+items = ["ae2:drive", "ae2:terminal"]
+xp = 150
+
+[[quest]]
+key = "crafting_terminal"
+title = "ME Crafting Terminal"
+needs = "first_network"
+text = "A terminal, a crafting table and a calculation processor make the terminal with a crafting grid."
+advancement = "ae2:main/crafting_terminal"
+
+[[quest]]
+key = "channels"
+title = "Eight Channels"
+needs = "first_network"
+text = [
+  "Each part that stores, moves or shows items uses one channel, and a network without a controller has eight.",
+  "This quest counts a network that uses all eight.",
+]
+advancement = "ae2:main/network1"
+
+[[quest]]
+key = "controller"
+title = "ME Controller"
+needs = "channels"
+text = "A controller lifts the limit of eight: each of its faces carries 32 channels, and a glass cable carries eight of them. A network has one controller, of one block or several joined."
+advancement = "ae2:main/controller"
+
+[[quest]]
+key = "storage_bus"
+title = "Both Kinds of Storage"
+needs = "first_network"
+shape = "gear"
+text = [
+  "A storage bus makes the container it faces part of the network: its items show in the terminal, and go in and out through it.",
+  "Set against the storage controller of Sophisticated Storage, it reaches every chest and barrel linked to that controller, so one terminal shows both kinds of storage.",
+]
+advancement = "ae2:main/storage_bus"
+
+[[quest]]
+key = "buses"
+title = "Import and Export"
+needs = "first_network"
+optional = true
+text = "An import bus pulls the items of the block it faces into the network. An export bus pushes chosen items out of it, such as fuel into a furnace."
+items = ["ae2:import_bus", "ae2:export_bus"]
+
+[[quest]]
+key = "patterns"
+title = "Patterns"
+needs = "crafting_terminal"
+text = "The pattern encoding terminal writes a recipe onto a blank pattern, for a network that crafts on request."
+advancement = "ae2:main/pattern_encoding_terminal"
+give = "ae2:blank_pattern*8"
+
+[[quest]]
+key = "assembler"
+title = "The Molecular Assembler"
+needs = "patterns"
+text = "A pattern provider holds the patterns and hands the ingredients to the molecular assembler beside it, which crafts as a crafting table does."
+items = ["ae2:pattern_provider", "ae2:molecular_assembler"]
+
+[[quest]]
+key = "crafting_cpu"
+title = "Crafting on Request"
+needs = "assembler"
+shape = "gear"
+text = [
+  "A crafting CPU plans a request and sees it through: a box of crafting units with at least one crafting storage among them.",
+  "With one in the network, an item with a pattern can be ordered from the terminal in any number, and the network crafts every step.",
+]
+advancement = "ae2:main/crafting_cpu"
+xp = 150
+
+[[quest]]
+key = "wireless"
+title = "A Terminal in the Pocket"
+needs = "controller"
+text = [
+  "A wireless terminal is linked in the top right slot of a wireless access point on the network, and works within its range.",
+  "The key Open Wireless Terminal opens it from anywhere in the inventory. It has no key at first and is set in the controls.",
+]
+items = ["ae2:wireless_access_point", "ae2:wireless_terminal"]
+
+[[quest]]
+key = "portable_cell"
+title = "Portable Cell"
+needs = "storage_cell"
+optional = true
+text = "A storage cell with a small terminal of its own, charged in the charger. It needs no network."
+advancement = "ae2:main/portable_cell"
+
+[[quest]]
+key = "network_tool"
+title = "Network Tool"
+needs = "controller"
+optional = true
+text = "Used on any part of a network, it shows the network's energy and channels. It also carries upgrade cards and works as a wrench."
+advancement = "ae2:main/network_tool"
+
+[[quest]]
+key = "io_port"
+title = "ME IO Port"
+needs = "storage_cell"
+optional = true
+text = "Moves the items of a cell into the network or back, to empty an old cell into a larger one."
+advancement = "ae2:main/ioport"
+
+[[quest]]
+key = "quantum"
+title = "Quantum Link"
+needs = "controller"
+optional = true
+text = "Two quantum network bridges, each a ring of eight blocks around a link chamber, join two parts of a network over any distance, between worlds too."
+advancement = "ae2:main/qnb"
+
+[[quest]]
+key = "spatial"
+title = "Spatial Storage"
+needs = "io_port"
+optional = true
+text = "A spatial IO port moves a whole piece of the world, blocks and all, onto a spatial storage cell and back."
+advancement = "ae2:main/spatial_ioport"

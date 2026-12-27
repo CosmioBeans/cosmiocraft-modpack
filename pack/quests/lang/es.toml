@@ -3513,6 +3513,162 @@ text = "Un ventilador revestido que sopla a través de aliento de dragón o de u
 title = "Encantamiento a granel"
 text = "Un ventilador revestido que sopla a través de una nube dorada (Golden Aercloud) hace el trabajo del altar del Aether sobre los objetos de su corriente, reparaciones incluidas, e incuba huevos de moa. Esta misión pide cuatro Healing Stone."
 
+[chapter.applied_energistics]
+title = "Applied Energistics"
+subtitle = "Una red de almacenamiento: unidades, terminales y fabricación a pedido"
+
+[quest.applied_energistics.charger]
+title = "El cargador"
+text = [
+  "Applied Energistics 2 guarda los objetos en unidades de almacenamiento dentro de una red y los muestra todos en una sola terminal. Funciona junto a Sophisticated Storage, y los dos se pueden unir.",
+  "Su primera máquina es el cargador, de hierro y cobre. Una manivela de madera puesta en él da energía a mano hasta que la dé una red.",
+  "El mod tiene su propia guía. Un libro dejado en el cargador se convierte en la guía, y mantener G sobre uno de los objetos del mod en una ventana abre la página que lo explica.",
+]
+
+[quest.applied_energistics.compass]
+title = "Brújula de meteoritos"
+text = "Una brújula dejada en el cargador sale como brújula de meteoritos. Señala el meteorito más cercano."
+
+[quest.applied_energistics.meteorite]
+title = "Una estrella caída"
+text = [
+  "Un meteorito yace en el fondo del cráter que abrió, a veces bajo agua o arena.",
+  "Es una bola de piedra del cielo, que pide un pico de hierro o mejor, alrededor de cuarzo certus y de un cubo misterioso.",
+]
+
+[quest.applied_energistics.presses]
+title = "El cubo misterioso"
+text = [
+  "El cubo del centro de un meteorito se rompe en las cuatro prensas de circuito: silicona, lógica, cálculo e ingeniería.",
+  "Todos los pasos siguientes las necesitan, y cada una se puede copiar en la prensa (Inscriber) con un bloque de hierro.",
+]
+
+[quest.applied_energistics.certus]
+title = "Cuarzo certus"
+text = [
+  "El cuarzo certus crece en brotes sobre los bloques en ciernes del interior de un meteorito, como la amatista. Un racimo ya crecido suelta cuatro cristales.",
+  "Un bloque en ciernes perfecto no se gasta nunca y no se puede mover. Los menores se gastan de a un grado, y pierden un grado al picarlos sin Toque de seda.",
+]
+
+[quest.applied_energistics.charged_quartz]
+title = "Cuarzo certus cargado"
+text = "Un cristal de cuarzo certus puesto en el cargador sale cargado."
+
+[quest.applied_energistics.fluix]
+title = "Fluix"
+text = "Un cristal de cuarzo certus cargado, polvo de redstone y cuarzo del Nether, tirados juntos al agua, se convierten en dos cristales de fluix."
+
+[quest.applied_energistics.growth_accelerator]
+title = "Acelerador de crecimiento"
+text = "Puesto contra un bloque en ciernes, hace crecer los brotes muchas veces más rápido. Necesita energía: al principio alcanza con una manivela de madera puesta en él."
+
+[quest.applied_energistics.inscriber]
+title = "La prensa"
+text = [
+  "La prensa (Inscriber) estampa un material bajo una prensa de circuito: silicio en silicona impresa, y oro, cuarzo certus y diamante en los tres circuitos impresos.",
+  "Como el cargador, funciona con una manivela de madera o con la energía de una red.",
+]
+
+[quest.applied_energistics.processors]
+title = "Procesadores"
+text = [
+  "Un circuito impreso, polvo de redstone y silicona impresa, estampados juntos en la prensa, forman un procesador.",
+  "El lógico sale del oro, el de cálculo del cuarzo certus y el de ingeniería del diamante. Casi todas las piezas de una red llevan uno.",
+]
+
+[quest.applied_energistics.power]
+title = "Energía para la red"
+text = [
+  "Toda red necesita energía, y la reparte entre todas sus piezas.",
+  "Una cámara de vibración quema combustible de horno para dársela. Un conector de energía recibe la energía de otros mods, como la del alternador de Create Crafts & Additions. Un generador de resonancia de cristal da un poco sin combustible, uno por red.",
+]
+
+[quest.applied_energistics.glass_cable]
+title = "Cable de cristal ME"
+text = "La fibra de cuarzo y los cristales de fluix forman el cable que une las piezas de una red y lleva su energía. El tinte le da color, y dos cables de colores distintos no se unen."
+
+[quest.applied_energistics.storage_cell]
+title = "Unidades de almacenamiento"
+text = [
+  "Los objetos se guardan en unidades de almacenamiento: la de 1k es la más chica, y cada tamaño siguiente guarda cuatro veces más.",
+  "Una unidad admite 63 clases de objeto como máximo, así que varias chicas suelen servir mejor que una grande.",
+]
+
+[quest.applied_energistics.first_network]
+title = "La primera red"
+text = [
+  "Un rack de discos (ME Drive) admite hasta diez unidades de almacenamiento. Con una terminal sobre un cable a su lado y una fuente de energía, todo lo guardado en las unidades aparece en una sola ventana con buscador.",
+  "Una terminal de trabajo agrega una cuadrícula de fabricación que toma sus ingredientes de la red.",
+]
+
+[quest.applied_energistics.crafting_terminal]
+title = "Terminal de trabajo ME"
+text = "Una terminal, una mesa de trabajo y un procesador de cálculo forman la terminal con cuadrícula de fabricación."
+
+[quest.applied_energistics.channels]
+title = "Ocho canales"
+text = [
+  "Cada pieza que guarda, mueve o muestra objetos usa un canal, y una red sin controlador tiene ocho.",
+  "Esta misión cuenta una red que usa los ocho.",
+]
+
+[quest.applied_energistics.controller]
+title = "Controlador ME"
+text = "Un controlador quita el límite de ocho: cada una de sus caras lleva 32 canales, y un cable de cristal lleva ocho de ellos. Una red tiene un solo controlador, de un bloque o de varios unidos."
+
+[quest.applied_energistics.storage_bus]
+title = "Los dos almacenamientos"
+text = [
+  "Un bus de almacenamiento vuelve parte de la red el contenedor al que apunta: sus objetos aparecen en la terminal, y entran y salen por ella.",
+  "Puesto contra el controlador de almacenamiento de Sophisticated Storage, alcanza todos los cofres y barriles unidos a ese controlador, así que una sola terminal muestra los dos almacenamientos.",
+]
+
+[quest.applied_energistics.buses]
+title = "Importar y exportar"
+text = "Un bus de importación trae a la red los objetos del bloque al que apunta. Un bus de exportación saca de ella los objetos elegidos, como combustible hacia un horno."
+
+[quest.applied_energistics.patterns]
+title = "Patrones"
+text = "La terminal de patrones escribe una receta en un patrón en blanco, para una red que fabrica a pedido."
+
+[quest.applied_energistics.assembler]
+title = "La ensambladora molecular"
+text = "Un proveedor de patrones guarda los patrones y pasa los ingredientes a la ensambladora molecular que tiene al lado, que fabrica como una mesa de trabajo."
+
+[quest.applied_energistics.crafting_cpu]
+title = "Fabricación a pedido"
+text = [
+  "Una CPU de fabricación planea un pedido y lo lleva a término: una caja de unidades de creación con al menos un almacenamiento de fabricación entre ellas.",
+  "Con una en la red, un objeto con patrón se puede pedir desde la terminal en cualquier cantidad, y la red fabrica cada paso.",
+]
+
+[quest.applied_energistics.wireless]
+title = "Una terminal en el bolsillo"
+text = [
+  "Una terminal inalámbrica se enlaza en la ranura de arriba a la derecha de un punto de acceso inalámbrico de la red, y funciona dentro de su alcance.",
+  "La tecla Abrir terminal inalámbrico la abre desde cualquier lugar del inventario. Al principio no tiene tecla y se asigna en los controles.",
+]
+
+[quest.applied_energistics.portable_cell]
+title = "Unidad portátil"
+text = "Una unidad de almacenamiento con una pequeña terminal propia, que se carga en el cargador. No necesita red."
+
+[quest.applied_energistics.network_tool]
+title = "Herramienta de red"
+text = "Usada sobre cualquier pieza de una red, muestra la energía y los canales de la red. También lleva cartas de mejora y sirve de llave."
+
+[quest.applied_energistics.io_port]
+title = "Puerto de E/S ME"
+text = "Pasa los objetos de una unidad a la red o de vuelta, para vaciar una unidad vieja en una más grande."
+
+[quest.applied_energistics.quantum]
+title = "Enlace cuántico"
+text = "Dos puentes cuánticos de red, cada uno un anillo de ocho bloques alrededor de una cámara de enlace, unen dos partes de una red a cualquier distancia, también entre mundos."
+
+[quest.applied_energistics.spatial]
+title = "Almacenamiento espacial"
+text = "Un puerto de E/S espacial pasa un trozo entero del mundo, con bloques y todo, a una unidad de almacenamiento espacial, y de vuelta."
+
 [chapter.quark]
 title = "Quark"
 subtitle = "Pequeños detalles que mejoran Minecraft"

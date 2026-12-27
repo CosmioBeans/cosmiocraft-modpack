@@ -86,6 +86,9 @@ back. Alt+X means hold Alt and press X.
 | B | Open Backpack | Opens the backpack worn on the back or carried in the inventory. |  |
 | Alt+B | Backpack: Run Inventory-Interaction Upgrades | Runs the backpack's upgrades, such as deposit and restock, on the container in view. |  |
 | Alt+T | Backpack: Swap to the Right Tool | Takes the right tool for the block in view out of the backpack, with its tool swapper upgrade. |  |
+| *not bound* | Applied Energistics: Open Wireless Terminal | Opens the wireless terminal carried in the inventory, within range of its network's wireless access point. | No key in Applied Energistics either; set one in the controls once a wireless terminal is in use |
+| *not bound* | Applied Energistics: Open Portable Item Cell | Opens the portable item cell carried in the inventory. | No key in Applied Energistics either |
+| *not bound* | Applied Energistics: Open Portable Fluid Cell | Opens the portable fluid cell carried in the inventory. | No key in Applied Energistics either |
 | Alt+1 | Backpack: Upgrade 1 On/Off | Turns the backpack's first upgrade on or off. |  |
 | Alt+2 | Backpack: Upgrade 2 On/Off | Turns the backpack's second upgrade on or off. |  |
 | Alt+3 | Backpack: Upgrade 3 On/Off | Turns the backpack's third upgrade on or off. |  |
@@ -172,6 +175,8 @@ back. Alt+X means hold Alt and press X.
 | Left Alt | Create: Schematic Tools (Hold) | With a placed schematic in hand, holding it brings up the list of schematic tools, and the scroll wheel chooses one. | Create's default; shares Left Alt with the layout's Alt combinations on purpose: it acts only while a placed schematic is held |
 | Left Ctrl | Create: Ctrl with the Scroll Wheel (Hold) | Held while scrolling, it moves, turns or flips a schematic and sizes a Schematic and Quill selection; held on a chassis, it sets the range of all connected chassis. | Create's default; shares Left Ctrl with sprint on purpose: it acts with the scroll wheel |
 | Left Shift | Create: Shift with the Scroll Wheel (Hold) | Held while scrolling over a value in one of Create's screens, the value changes faster. | Create's default; shares Left Shift with sneak on purpose: it acts in Create's screens |
+| Left Shift | Applied Energistics: Shift with the Scroll Wheel (Hold) | Held while scrolling, changes the setting of the Applied Energistics tool in hand, such as the color of a color applicator. | Applied Energistics' default; shares Left Shift with sneak on purpose: it acts only with such a tool in hand |
+| Left Ctrl | Applied Energistics: Place Part on the Far Side (Hold) | Held while placing a part on a cable, puts it on the side of the cable that faces away. | Applied Energistics' default; shares Left Ctrl with sprint on purpose: it acts only while a part is placed |
 | Left Alt | Create: Alt for Add-Ons | Create's own Alt key, kept for its add-ons. Nothing in the pack reads it. | Create's default; shares Left Alt with the layout's Alt combinations: nothing reads it |
 | *not bound* | Double Doors: Open Together On or Off | Turns off, or back on, opening matching doors, trapdoors and fence gates side by side together. | Open Together's own default: no key; rarely needed |
 
@@ -202,6 +207,7 @@ back. Alt+X means hold Alt and press X.
 | Keypad 2 | Jade: Show Liquids | Makes Jade describe liquids too, or stop describing them. | Jade's default |
 | Keypad 3 | Jade: Recipes for the Block in View | Shows the recipes for the block in view, in EMI. | Jade's default |
 | Keypad 4 | Jade: Uses of the Block in View | Shows what the block in view is used for, in EMI. | Jade's default |
+| G | Applied Energistics: Guide Page for the Item (Hold) | Held with the mouse over an item of Applied Energistics 2 in a window, opens the page of its guide about that item. | GuideME's default; works in windows only, so G stays free for abilities in the world |
 | Keypad 5 | Jade: Read the Tooltip Aloud | Has the narrator read Jade's tooltip aloud. | Jade's default |
 | Keypad 0 | Jade: Settings | Opens Jade's settings. | Jade's default |
 | F12 | Quark Camera Mode (For Screenshots) | Hides the interface and adds camera tools, for screenshots. | Quark's default |

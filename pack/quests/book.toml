@@ -36,7 +36,7 @@ chapters = ["nether", "the_end", "aether", "twilight_forest", "otherside", "unde
 [[group]]
 key = "mods"
 title = "Big Mods"
-chapters = ["create", "quark", "supplementaries", "mowzies_mobs", "cataclysm", "born_in_chaos", "guns"]
+chapters = ["create", "applied_energistics", "quark", "supplementaries", "mowzies_mobs", "cataclysm", "born_in_chaos", "guns"]
 
 [[group]]
 key = "ongoing"

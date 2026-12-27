@@ -2,11 +2,11 @@
 
 # Mods
 
-CosmioCraft is Minecraft **1.21.1** with **NeoForge 21.1.267**: 189 mods (120 on both the server and players' games, 35 for players only, 34 for the server only), and 4 optional extras for players, with 3 more mods that come with them. It also ships 6 shader packs.
+CosmioCraft is Minecraft **1.21.1** with **NeoForge 21.1.267**: 191 mods (122 on both the server and players' games, 35 for players only, 34 for the server only), and 4 optional extras for players, with 3 more mods that come with them. It also ships 6 shader packs.
 
-A player downloads 155 mods, about 926 MB. Every file is pinned by its exact version and SHA-512 in `pack/mods.json`, and is downloaded straight from where its author publishes it (cdn.modrinth.com, github.com, maven.ftb.dev, maven.tamaized.com); nothing is re-hosted.
+A player downloads 157 mods, about 943 MB. Every file is pinned by its exact version and SHA-512 in `pack/mods.json`, and is downloaded straight from where its author publishes it (cdn.modrinth.com, github.com, maven.ftb.dev, maven.tamaized.com); nothing is re-hosted.
 
-## On the Server and in Every Player's Game (120)
+## On the Server and in Every Player's Game (122)
 
 Content mods and the libraries they need: the server refuses a player whose game is missing one.
 
@@ -16,6 +16,7 @@ Content mods and the libraries they need: the server refuses a player whose game
 | [Amendments](https://modrinth.com/mod/amendments) | 1.21-2.3.7 | 1.3 MB | Supplementaries Team License 1.1 | - |
 | [Another Furniture](https://modrinth.com/mod/another-furniture) | 4.0.3 | 2.4 MB | Custom | - |
 | [AppleSkin](https://modrinth.com/mod/appleskin) | 3.0.9+mc1.21 | 76 KB | Unlicense | - |
+| [Applied Energistics 2](https://modrinth.com/mod/ae2) | 19.2.20 | 8.2 MB | Multiple | [wiki](https://appliedenergistics.github.io/) |
 | [Aquaculture 2](https://modrinth.com/mod/aquaculture) | 2.7.22 | 609 KB | All Rights Reserved | [wiki](https://github.com/TeamMetallurgy/Aquaculture/wiki) |
 | [Architectury API](https://modrinth.com/mod/architectury-api) | 13.0.12+neoforge | 585 KB | LGPL-3.0-only | - |
 | [Artifacts](https://modrinth.com/mod/artifacts) | 13.2.5 | 1.1 MB | MIT | [wiki](https://github.com/ochotonida/artifacts/wiki) |
@@ -72,6 +73,7 @@ Content mods and the libraries they need: the server refuses a player whose game
 | [Fzzy Config](https://modrinth.com/mod/fzzy-config) | 0.7.7+fix1+1.21+neoforge | 2.4 MB | TDL M | [wiki](https://github.com/fzzyhmstrs/fconfig/wiki) |
 | [Geckolib](https://modrinth.com/mod/geckolib) | 4.9.6 | 639 KB | MIT | [wiki](https://github.com/bernie-g/geckolib/wiki) |
 | [GlitchCore](https://modrinth.com/mod/glitchcore) | 2.1.0.2 | 91 KB | All Rights Reserved | - |
+| [GuideME](https://modrinth.com/mod/guideme) | 21.1.22 | 9.3 MB | Multiple OSS Licenses | - |
 | [Handcrafted](https://modrinth.com/mod/handcrafted) | 4.0.3 | 7.1 MB | Terrarium Licence | - |
 | [Illager Invasion](https://modrinth.com/mod/illager-invasion) | v21.1.6-1.21.1-NeoForge | 2.4 MB | MIT | - |
 | [Immersive Melodies](https://modrinth.com/mod/immersive-melodies) | 0.8.6+1.21.1 | 5.6 MB | GPL-3.0-only | [wiki](https://github.com/Luke100000/ImmersiveMelodies/wiki) |

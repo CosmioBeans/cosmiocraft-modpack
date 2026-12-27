@@ -2156,6 +2156,42 @@
       "note": ""
     },
     {
+      "name": "key.ae2.wireless_terminal",
+      "key": "key.keyboard.unknown",
+      "modifier": "",
+      "group": "Inventory",
+      "label": "Applied Energistics: Open Wireless Terminal",
+      "label_es": "Applied Energistics: abrir la terminal inalámbrica",
+      "about": "Opens the wireless terminal carried in the inventory, within range of its network's wireless access point.",
+      "about_es": "Abre la terminal inalámbrica que se lleva en el inventario, dentro del alcance del punto de acceso inalámbrico de su red.",
+      "note": "No key in Applied Energistics either; set one in the controls once a wireless terminal is in use",
+      "note_es": "Applied Energistics tampoco le da tecla; se asigna en los controles cuando se usa una terminal inalámbrica"
+    },
+    {
+      "name": "key.ae2.portable_item_cell",
+      "key": "key.keyboard.unknown",
+      "modifier": "",
+      "group": "Inventory",
+      "label": "Applied Energistics: Open Portable Item Cell",
+      "label_es": "Applied Energistics: abrir la unidad portátil de objetos",
+      "about": "Opens the portable item cell carried in the inventory.",
+      "about_es": "Abre la unidad portátil de objetos que se lleva en el inventario.",
+      "note": "No key in Applied Energistics either",
+      "note_es": "Applied Energistics tampoco le da tecla"
+    },
+    {
+      "name": "key.ae2.portable_fluid_cell",
+      "key": "key.keyboard.unknown",
+      "modifier": "",
+      "group": "Inventory",
+      "label": "Applied Energistics: Open Portable Fluid Cell",
+      "label_es": "Applied Energistics: abrir la unidad portátil de fluidos",
+      "about": "Opens the portable fluid cell carried in the inventory.",
+      "about_es": "Abre la unidad portátil de fluidos que se lleva en el inventario.",
+      "note": "No key in Applied Energistics either",
+      "note_es": "Applied Energistics tampoco le da tecla"
+    },
+    {
       "name": "key.sophisticatedbackpacks.toggle_upgrade_1",
       "key": "key.keyboard.1",
       "modifier": "ALT",
@@ -4662,6 +4698,30 @@
       "note_es": "La predeterminada de Create; comparte Mayús izquierdo con agacharse a propósito: actúa en las pantallas de Create"
     },
     {
+      "name": "key.ae2.mouse_wheel_item_modifier",
+      "key": "key.keyboard.left.shift",
+      "modifier": "",
+      "group": "Building & Moving",
+      "label": "Applied Energistics: Shift with the Scroll Wheel (Hold)",
+      "label_es": "Applied Energistics: Mayús con la rueda del mouse (mantener)",
+      "about": "Held while scrolling, changes the setting of the Applied Energistics tool in hand, such as the color of a color applicator.",
+      "about_es": "Mantenida mientras gira la rueda, cambia el ajuste de la herramienta de Applied Energistics que se tiene en la mano, como el color de un aplicador de color.",
+      "note": "Applied Energistics' default; shares Left Shift with sneak on purpose: it acts only with such a tool in hand",
+      "note_es": "La predeterminada de Applied Energistics; comparte Mayús izquierdo con agacharse a propósito: actúa solo con una herramienta así en la mano"
+    },
+    {
+      "name": "key.ae2.part_placement_opposite",
+      "key": "key.keyboard.left.control",
+      "modifier": "",
+      "group": "Building & Moving",
+      "label": "Applied Energistics: Place Part on the Far Side (Hold)",
+      "label_es": "Applied Energistics: colocar la pieza del lado opuesto (mantener)",
+      "about": "Held while placing a part on a cable, puts it on the side of the cable that faces away.",
+      "about_es": "Mantenida al colocar una pieza en un cable, la pone del lado del cable que mira hacia el otro lado.",
+      "note": "Applied Energistics' default; shares Left Ctrl with sprint on purpose: it acts only while a part is placed",
+      "note_es": "La predeterminada de Applied Energistics; comparte Ctrl izquierdo con correr a propósito: actúa solo al colocar una pieza"
+    },
+    {
       "name": "create.keyinfo.alt_modifier",
       "key": "key.keyboard.left.alt",
       "modifier": "",
@@ -5437,6 +5497,18 @@
       "note_zh-Hans": "Jade 的默认按键",
       "note_ja": "Jade の初期設定",
       "note_ko": "Jade 기본값"
+    },
+    {
+      "name": "key.guideme.guide",
+      "key": "key.keyboard.g",
+      "modifier": "",
+      "group": "Screens & Info",
+      "label": "Applied Energistics: Guide Page for the Item (Hold)",
+      "label_es": "Applied Energistics: página de la guía del objeto (mantener)",
+      "about": "Held with the mouse over an item of Applied Energistics 2 in a window, opens the page of its guide about that item.",
+      "about_es": "Mantenida con el mouse sobre un objeto de Applied Energistics 2 en una ventana, abre la página de su guía sobre ese objeto.",
+      "note": "GuideME's default; works in windows only, so G stays free for abilities in the world",
+      "note_es": "La predeterminada de GuideME; solo funciona en ventanas, así que la G queda libre para las habilidades en el mundo"
     },
     {
       "name": "key.jade.narrate",
