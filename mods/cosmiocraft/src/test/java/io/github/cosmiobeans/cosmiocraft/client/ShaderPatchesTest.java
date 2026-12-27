@@ -202,7 +202,7 @@ class ShaderPatchesTest {
             ShaderPatches patches = ShaderPatches.read(reader);
             assertEquals(Optional.of(ShaderPatches.SPACE), patches.world("northstar:moon"));
             assertEquals(Optional.of(ShaderPatches.AIR + " " + ShaderPatches.THIN), patches.world("northstar:mars"));
-            assertEquals(Optional.of(ShaderPatches.AIR), patches.world("northstar:venus"));
+            assertEquals(Optional.of(ShaderPatches.AIR + " " + ShaderPatches.THIN), patches.world("northstar:venus"));
             assertEquals(Optional.of("air glow"), patches.world("noctilume:noctilume"));
             assertEquals(Optional.of(ShaderPatches.HOME), patches.world("minecraft:overworld"));
             assertEquals(Optional.of(ShaderPatches.HOME), patches.world("aether:the_aether"));

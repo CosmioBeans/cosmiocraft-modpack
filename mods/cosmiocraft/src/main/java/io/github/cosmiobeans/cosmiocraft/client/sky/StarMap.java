@@ -192,7 +192,7 @@ public final class StarMap {
         return 1 - TWINKLE * (0.5 + 0.5 * (0.65 * slow + 0.35 * quick));
     }
 
-    private static int put(float[] quads, int at, double[][] corners, float red, float green, float blue,
+    static int put(float[] quads, int at, double[][] corners, float red, float green, float blue,
             float light) {
         double[] normal = cross(add(corners[1], scale(corners[0], -1)), add(corners[2], scale(corners[0], -1)));
         boolean turned = dot(normal, corners[0]) > 0;
@@ -246,7 +246,7 @@ public final class StarMap {
         };
     }
 
-    private static double fbm(double x, double y, double z, int octaves, int seed) {
+    static double fbm(double x, double y, double z, int octaves, int seed) {
         double strength = 0.5;
         double sum = 0;
         double weight = 0;
@@ -261,7 +261,7 @@ public final class StarMap {
         return sum / weight;
     }
 
-    private static double noise(double x, double y, double z, int seed) {
+    static double noise(double x, double y, double z, int seed) {
         long ix = (long) Math.floor(x);
         long iy = (long) Math.floor(y);
         long iz = (long) Math.floor(z);
@@ -275,7 +275,7 @@ public final class StarMap {
         return mix(mix(x00, x10, v), mix(x01, x11, v), w);
     }
 
-    private static double hash(long x, long y, long z, long seed) {
+    static double hash(long x, long y, long z, long seed) {
         long h = (x * 374761393L + y * 668265263L + z * 2147483647L + seed * 144665L) & 0xFFFFFFFFL;
         h = ((h ^ (h >>> 13)) * 1274126177L) & 0xFFFFFFFFL;
         h ^= h >>> 16;
@@ -298,7 +298,7 @@ public final class StarMap {
         return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
     }
 
-    private static double[] cross(double[] a, double[] b) {
+    static double[] cross(double[] a, double[] b) {
         return new double[] {a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]};
     }
 
@@ -310,7 +310,7 @@ public final class StarMap {
         return new double[] {a[0] + b[0], a[1] + b[1], a[2] + b[2]};
     }
 
-    private static double[] unit(double... a) {
+    static double[] unit(double... a) {
         double length = Math.sqrt(dot(a, a));
         return new double[] {a[0] / length, a[1] / length, a[2] / length};
     }

@@ -3,9 +3,11 @@ package io.github.cosmiobeans.cosmiocraft.client.sky;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.logging.LogUtils;
 import io.github.cosmiobeans.cosmiocraft.integration.Extras;
+import java.util.Map;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.resources.ResourceLocation;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import org.slf4j.Logger;
@@ -15,6 +17,10 @@ import org.slf4j.Logger;
  * each body's square to the buffer it draws from; here the square is taken instead, and the faces of a cube
  * ({@link SkyCubes}) go to the buffer in its place. A body too small to show a shape, which is every far planet, and
  * anything that is not one square, goes on as Northstar made it.
+ *
+ * <p>Northstar gives the sun nearly one size in every world. Here it has the width it has from the real planet,
+ * against its width from Earth: more than two and a half times from Mercury, where it also has a corona, larger
+ * over Venus and smaller from Mars.
  */
 public final class CubeBodies {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -26,6 +32,10 @@ public final class CubeBodies {
     private static final double SUN_TURN = Math.toRadians(35);
     /** Game ticks in which a planet or a moon turns once: two of the game's days. */
     private static final double TURN_TICKS = 48000;
+    private static final float[] WHITE = {1, 1, 1};
+    /** The sun's width in Northstar's worlds against its width from Earth, by the world's name; 1 where none. */
+    private static final Map<String, Double> SUN_WIDTHS = Map.of("mercury", 2.6, "mercury_orbit", 2.6,
+            "venus_orbit", 1.4, "mars", 0.66, "mars_orbit", 0.66);
 
     private CubeBodies() {
     }
@@ -100,18 +110,32 @@ public final class CubeBodies {
                 return;
             }
             float partialTick = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(true);
-            double turn = shines ? SUN_TURN
-                    : (level.getDayTime() % (long) TURN_TICKS + partialTick) / TURN_TICKS * Math.PI * 2;
-            float[] faces = SkyCubes.faces(square, shines ? null : sun(level, partialTick), turn, glow());
+            float[] faces;
+            boolean corona = false;
+            if (shines) {
+                ResourceLocation world = level.dimension().location();
+                double width = "northstar".equals(world.getNamespace())
+                        ? SUN_WIDTHS.getOrDefault(world.getPath(), 1.0) : 1.0;
+                corona = world.getPath().startsWith("mercury") && width > 1;
+                // The corona's time runs through an hour of the clock, so its steps stay fine.
+                double seconds = (level.getGameTime() % 72000 + partialTick) / 20.0;
+                faces = SkyCubes.faces(width == 1 ? square : SkyCubes.sized(square, width), null, SUN_TURN,
+                        !glow() ? null : corona ? SkyCubes.corona(seconds) : SkyCubes.GLOW);
+            } else {
+                double turn = (level.getDayTime() % (long) TURN_TICKS + partialTick) / TURN_TICKS * Math.PI * 2;
+                faces = SkyCubes.faces(square, sun(level, partialTick), turn, false);
+            }
             if (!told) {
                 told = true;
                 LOGGER.info("The sky's bodies are cubes in place of Northstar's squares");
             }
             for (int at = 0; at < faces.length; at += SkyCubes.FACE_CORNER) {
                 float light = faces[at + 5];
+                // A face that is not solid is a part of a sun's light, which is a pale gold around a corona.
+                float[] tint = corona && faces[at + 6] < 1 ? SkyCubes.LIGHT_TINT : WHITE;
                 to.addVertex(faces[at], faces[at + 1], faces[at + 2]).setUv(faces[at + 3], faces[at + 4]).setColor(
-                        Math.round(color[0] * light), Math.round(color[1] * light), Math.round(color[2] * light),
-                        Math.round(color[3] * faces[at + 6]));
+                        Math.round(color[0] * light * tint[0]), Math.round(color[1] * light * tint[1]),
+                        Math.round(color[2] * light * tint[2]), Math.round(color[3] * faces[at + 6]));
             }
         }
 

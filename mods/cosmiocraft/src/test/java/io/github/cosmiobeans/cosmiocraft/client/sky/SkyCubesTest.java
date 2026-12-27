@@ -124,6 +124,61 @@ class SkyCubesTest {
     }
 
     @Test
+    void aSunCanBeLargerOrSmallerAroundItsMiddle() {
+        float[] large = SkyCubes.sized(SQUARE, 2.6);
+        assertEquals(2.6f * HALF, SkyCubes.half(large), 0.001f);
+        float[] small = SkyCubes.sized(SQUARE, 0.66);
+        assertEquals(0.66f * HALF, SkyCubes.half(small), 0.001f);
+        for (int corner = 0; corner < 4; corner++) {
+            int at = corner * SkyCubes.SQUARE_CORNER;
+            // The same place in the sky, and the same picture.
+            assertEquals(SQUARE[at] * 2.6f, large[at], 0.001f);
+            assertEquals(SQUARE[at + 1] * 2.6f, large[at + 1], 0.001f);
+            assertEquals(-100, large[at + 2], 0.001f);
+            assertEquals(SQUARE[at + 3], large[at + 3]);
+            assertEquals(SQUARE[at + 4], large[at + 4]);
+        }
+    }
+
+    @Test
+    void theCoronaIsACrownOfCubesThatTurnAndBreathe() {
+        double[][] now = SkyCubes.corona(10);
+        double[][] later = SkyCubes.corona(11);
+        float[] faces = SkyCubes.faces(SQUARE, null, Math.toRadians(35), now);
+        // A cube shows its top and two sides, or one side where the other is seen from its edge.
+        int shown = faces.length / FACE;
+        assertEquals(0, faces.length % FACE);
+        assertTrue(shown >= (1 + now.length) * 2 && shown <= (1 + now.length) * 3, shown + " faces");
+        double edge = 2 * HALF * SkyCubes.EDGE;
+        boolean turned = false;
+        // The faces come cube by cube, the largest cube first: their sizes never grow, and each is a cube's.
+        double last = Double.MAX_VALUE;
+        for (int face = 0; face < shown - 3; face++) {
+            double size = distance(corner(faces, face, 0), corner(faces, face, 1));
+            assertTrue(size <= last + 0.001, "a larger cube after a smaller one");
+            last = size;
+            boolean known = false;
+            for (double[] cube : now) {
+                known |= Math.abs(size - edge * cube[0]) < 0.001 && faces[face * FACE + 6] == (float) cube[1];
+            }
+            assertTrue(known, "a face of no cube of the corona");
+        }
+        for (int cube = 0; cube < now.length; cube++) {
+            assertTrue(now[cube][1] > 0 && now[cube][1] < 0.5, "the corona is fainter than the sun: " + now[cube][1]);
+            assertEquals(now[cube][0], later[cube][0], 0);
+            turned |= now[cube][2] != later[cube][2];
+            if (cube > 0) {
+                assertTrue(now[cube - 1][0] > now[cube][0], "the largest cube is drawn first");
+            }
+        }
+        assertTrue(turned, "the crown turns");
+        assertTrue(now[0][0] > SkyCubes.GLOW[0][0], "the corona reaches farther than a sun's light elsewhere");
+        // The sun itself is the last cube, as large as without its corona.
+        assertEquals(edge, distance(corner(faces, shown - 1, 0), corner(faces, shown - 1, 1)), 0.001);
+        assertEquals(1.0f, faces[(shown - 1) * FACE + 6]);
+    }
+
+    @Test
     void aQuarterTurnShowsTheSameCube() {
         List<double[]> before = sorted(SkyCubes.faces(SQUARE, SUN_BEHIND_THE_VIEWER, Math.toRadians(20), false));
         List<double[]> after = sorted(SkyCubes.faces(SQUARE, SUN_BEHIND_THE_VIEWER, Math.toRadians(110), false));

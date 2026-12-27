@@ -9,7 +9,7 @@
     "northstar:mercury_orbit": "space",
     "northstar:venus_orbit": "space",
     "northstar:mars": "air thin",
-    "northstar:venus": "air",
+    "northstar:venus": "air thin",
     "noctilume:noctilume": "air glow"
   },
   "uniforms": [

@@ -4,7 +4,8 @@ package io.github.cosmiobeans.cosmiocraft.client.sky;
  * Turns the flat square of a body in the sky (a sun, a planet, a moon) into a cube, as everything else in the game
  * is: three of its faces show, each with the body's picture, and the sun lights them, so a body has its phases from
  * where the sun stands. A sun shines by itself and can have its light around it, as three larger and fainter
- * cubes.
+ * cubes; seen from Mercury it has a corona, seven of them, each turned against the next so that their corners make
+ * a crown that slowly turns.
  *
  * <p>Nothing here touches the game: {@link CubeBodies} feeds it the squares that Northstar is about to draw.
  */
@@ -24,6 +25,16 @@ public final class SkyCubes {
     static final double SHADE = 0.26;
     /** A sun's light: how much larger than the sun each cube of it is, from the outermost in, and how solid. */
     static final double[][] GLOW = {{1.75, 0.06}, {1.45, 0.12}, {1.20, 0.20}};
+    /**
+     * A corona, from the outermost cube in: how much larger than the sun, how solid, how far turned against the sun
+     * in degrees, and how many degrees it turns in a second.
+     */
+    private static final double[][] CORONA = {{2.60, 0.06, 45, 1.6}, {2.25, 0.08, 15, -2.0}, {1.95, 0.11, 60, 2.4},
+            {1.70, 0.14, 30, -2.8}, {1.48, 0.20, 75, 3.2}, {1.30, 0.30, 20, -3.6}, {1.16, 0.45, 0, 0}};
+    /** The color of a sun's light around it, against the sun's own: a pale gold. */
+    public static final float[] LIGHT_TINT = {1.00f, 0.95f, 0.80f};
+    /** The share of its light that a cube of the corona loses and gains again as it breathes. */
+    private static final double BREATH = 0.25;
 
     private static final int[][] FACES = {
             // The face's normal, its picture's direction to the right and downward: an axis from 1 to 3, negative
@@ -50,6 +61,46 @@ public final class SkyCubes {
      *         first, the largest first
      */
     public static float[] faces(float[] square, double[] sun, double turn, boolean glow) {
+        return faces(square, sun, turn, glow ? GLOW : null);
+    }
+
+    /**
+     * The corona at a time: for each of its cubes how much larger than the sun it is, how solid, and how far it is
+     * turned against the sun, in radians. Each cube breathes at its own pace.
+     */
+    public static double[][] corona(double seconds) {
+        double[][] steps = new double[CORONA.length][];
+        for (int step = 0; step < CORONA.length; step++) {
+            double breath = 1 - BREATH * (0.5 + 0.5 * Math.sin(seconds * (0.5 + 0.13 * step) + 1.7 * step));
+            steps[step] = new double[] {CORONA[step][0], CORONA[step][1] * breath,
+                    Math.toRadians(CORONA[step][2] + CORONA[step][3] * seconds)};
+        }
+        return steps;
+    }
+
+    /** The square made larger or smaller around its middle; its picture stays. */
+    public static float[] sized(float[] square, double by) {
+        float[] sized = square.clone();
+        for (int axis = 0; axis < 3; axis++) {
+            double middle = 0;
+            for (int corner = 0; corner < 4; corner++) {
+                middle += square[corner * SQUARE_CORNER + axis] / 4.0;
+            }
+            for (int corner = 0; corner < 4; corner++) {
+                int at = corner * SQUARE_CORNER + axis;
+                sized[at] = (float) (middle + (square[at] - middle) * by);
+            }
+        }
+        return sized;
+    }
+
+    /**
+     * As {@link #faces(float[], double[], double, boolean)}, with the light of a body that shines given.
+     *
+     * @param light for a body that shines, from the outermost cube in: how much larger than the body, how solid and,
+     *              where a third number is given, how far turned against the body in radians; null for none
+     */
+    public static float[] faces(float[] square, double[] sun, double turn, double[][] light) {
         double[] middle = new double[3];
         for (int corner = 0; corner < 4; corner++) {
             for (int axis = 0; axis < 3; axis++) {
@@ -65,33 +116,38 @@ public final class SkyCubes {
         if (dot(out, toViewer) < 0) {
             out = scale(out, -1);
         }
-        double cosTurn = Math.cos(turn);
-        double sinTurn = Math.sin(turn);
-        double cosLean = Math.cos(LEAN);
-        double sinLean = Math.sin(LEAN);
-        // The cube's three axes: turned around the upright one, then leaned so that its top shows.
-        double[][] axes = {
-                mix(right, down, out, cosTurn, -sinTurn * sinLean, -sinTurn * cosLean),
-                mix(right, down, out, 0, cosLean, -sinLean),
-                mix(right, down, out, sinTurn, cosTurn * sinLean, cosTurn * cosLean)};
+        double[][] axes = axes(right, down, out, turn);
         float u0 = square[3];
         float v0 = square[4];
         float u1 = square[SQUARE_CORNER + 3];
         float v1 = square[3 * SQUARE_CORNER + 4];
         double edge = half * EDGE;
 
-        boolean lit = sun == null && glow;
-        float[] faces = new float[(lit ? 1 + GLOW.length : 1) * 3 * 4 * FACE_CORNER];
+        boolean lit = sun == null && light != null;
+        float[] faces = new float[(lit ? 1 + light.length : 1) * 3 * 4 * FACE_CORNER];
         int at = 0;
         if (lit) {
             float u = (u0 + u1) / 2;
             float v = (v0 + v1) / 2;
-            for (double[] step : GLOW) {
-                at = cube(faces, at, middle, axes, edge * step[0], u, u, v, v, null, (float) step[1]);
+            for (double[] step : light) {
+                double[][] turned = step.length > 2 ? axes(right, down, out, turn + step[2]) : axes;
+                at = cube(faces, at, middle, turned, edge * step[0], u, u, v, v, null, (float) step[1]);
             }
         }
         at = cube(faces, at, middle, axes, edge, u0, u1, v0, v1, sun, 1);
         return at == faces.length ? faces : java.util.Arrays.copyOf(faces, at);
+    }
+
+    /** A cube's three axes: turned around the upright one, then leaned so that its top shows. */
+    private static double[][] axes(double[] right, double[] down, double[] out, double turn) {
+        double cosTurn = Math.cos(turn);
+        double sinTurn = Math.sin(turn);
+        double cosLean = Math.cos(LEAN);
+        double sinLean = Math.sin(LEAN);
+        return new double[][] {
+                mix(right, down, out, cosTurn, -sinTurn * sinLean, -sinTurn * cosLean),
+                mix(right, down, out, 0, cosLean, -sinLean),
+                mix(right, down, out, sinTurn, cosTurn * sinLean, cosTurn * cosLean)};
     }
 
     /** The faces of one cube that show: at most three. A face's light is told by the sun, or 1 without one. */

@@ -28,7 +28,7 @@
     "LevelWeatherMixin",
     "LoadingOverlayMixin",
     "NeoForgeLoadingOverlayMixin",
-    "NorthstarMarsMixin",
+    "NorthstarAirMixin",
     "NorthstarPhaseMixin",
     "NorthstarPlanetsMixin",
     "NorthstarStarsMixin",

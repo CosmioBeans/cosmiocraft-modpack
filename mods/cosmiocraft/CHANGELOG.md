@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.2.23
+
+- Venus has a sky. Northstar gives it one flat yellow by day and a dark olive at night. Now the underside of its clouds
+  is overhead: square cells, pale where the clouds are thin and a dark amber where they are thick, which roll, drift
+  with the wind and melt into the air toward the horizon. The sun never shows there; the clouds are paler where it
+  stands. Lightning lights a patch of them from above, now and then in clear weather and often in a storm.
+- Mercury's sun is large, 2.6 times its width from Earth, and has a corona: seven cubes of a pale gold around it, each
+  turned against the next, which turn slowly and grow fainter and stronger. Northstar gives the sun nearly one size in
+  every world; it also has its width over Venus now, 1.4 times, and from Mars, two thirds.
+- The End has dust and a far galaxy in its sky, over the purple clouds that ATMOSPHERICS draws there: clouds of dust lit
+  violet, magenta and teal, which drift once around the sky in an hour, and a spiral galaxy in clear sky west of the
+  middle island.
+- With a shader pack Venus has its clouds over the pack's own sky, in their colors with Complementary, BSL, MakeUp and
+  Solas and faint under Photon's bright haze, and the lightning with them. Mercury's sun has the pack's glow in place of
+  the corona. The End keeps the sky the shader pack draws for it, without the dust and the galaxy.
+
 ## 0.2.22
 
 - Mars has a sky. Northstar gives it one flat color behind the land and white stars at night. Now the sky is
