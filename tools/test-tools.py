@@ -548,20 +548,117 @@ class RecipeClashes(unittest.TestCase):
         self.assertEqual(len(stale), 1, stale)
         self.assertIn("m:bone of minecraft:entities/cod is no longer a lost drop", stale[0])
 
-    def test_the_list_of_lost_drops(self):
-        self.assertEqual(check_mods.accepted_lost_drops()[1], [])
+    def test_a_mods_own_kind_of_a_game_mob(self):
+        def jar_of(files):
+            data = io.BytesIO()
+            with zipfile.ZipFile(data, "w") as z:
+                for name, content in files.items():
+                    z.writestr(name, content if isinstance(content, (str, bytes)) else json.dumps(content))
+            return data.getvalue()
+        folder = "data/addon/neoforge/biome_modifier/"
+        nested = jar_of({folder + "cave.json": {"type": "neoforge:add_spawns", "biomes": "#c:is_cave",
+                                               "spawners": {"type": "addon:cave_creeper", "weight": 5}}})
+        removed, added = set(), set()
+        check_mods.spawn_changes(zipfile.ZipFile(io.BytesIO(jar_of({
+            folder + "remove.json": {"type": "neoforge:remove_spawns", "biomes": "#c:is_snowy",
+                                     "entity_types": ["minecraft:creeper", "minecraft:pig"]},
+            folder + "one.json": {"type": "neoforge:remove_spawns", "entity_types": "minecraft:enderman"},
+            folder + "snowy.json": {"type": "neoforge:add_spawns", "spawners": [
+                {"type": "addon:snowy_creeper", "weight": 75}, {"type": "addon:boar"}, {"type": "minecraft:cow"}]},
+            folder + "broken.json": "{", "data/addon/recipe/remove.json": {"type": "neoforge:remove_spawns"},
+            "META-INF/jarjar/inner.jar": nested}))), removed, added)
+        self.assertEqual(removed, {"minecraft:creeper", "minecraft:pig", "minecraft:enderman"})
+        self.assertEqual(added, {"addon:snowy_creeper", "addon:cave_creeper", "addon:boar", "minecraft:cow"})
+        # A boar is no kind of pig by its name, and a mob of the game is no mod's kind of anything.
+        self.assertEqual(check_mods.kinds_of_game_mobs(removed, added),
+                         {"addon:snowy_creeper": "minecraft:creeper", "addon:cave_creeper": "minecraft:creeper"})
+        self.assertEqual(check_mods.kinds_of_game_mobs({"other:creeper"}, added), {})
+        problems = check_mods.lost_drop_problems([("addon:entities/snowy_creeper", "addon", "minecraft:gunpowder")],
+                                                 set(), {"addon:entities/snowy_creeper": "minecraft:creeper"})
+        self.assertIn("addon's addon:snowy_creeper is a kind of the game's minecraft:creeper", problems[0])
+        self.assertIn("its loot table addon:entities/snowy_creeper does not give minecraft:gunpowder", problems[0])
+
+    def test_a_recipe_of_the_game_a_mods_copy_takes_away(self):
+        def crafting(item, kind="minecraft:crafting_shapeless", **more):
+            return {"type": kind, "ingredients": [{"item": "m:bowl"}], "result": {"id": item}, **more}
+        game = {"minecraft:stew": crafting("minecraft:stew"), "minecraft:soup": crafting("minecraft:soup"),
+                "minecraft:eye": crafting("minecraft:eye"), "minecraft:bread": crafting("minecraft:bread"),
+                "minecraft:pie": crafting("minecraft:pie"), "minecraft:special": {"type": "crafting_special_x"},
+                "minecraft:iron": {"type": "minecraft:smelting", "result": {"id": "minecraft:iron"}}}
+        off = [{"type": "neoforge:false"}]
+        recipes = {rid: ("minecraft", recipe) for rid, recipe in game.items()}
+        recipes.update({
+            # Turned off, made in a pot, made another way under the game's name: three ways to lose a recipe.
+            "minecraft:stew": ("addon", {"type": "minecraft:crafting_shapeless", "neoforge:conditions": off,
+                                         "ingredients": [], "result": {"id": "minecraft:air"}}),
+            "addon:pot/stew": ("addon", {"type": "addon:cooking", "result": {"id": "minecraft:stew"}}),
+            "minecraft:eye": ("addon", {"type": "addon:aging", "result": {"id": "minecraft:eye"}}),
+            "minecraft:iron": ("addon", {"type": "minecraft:blasting", "result": {"id": "minecraft:iron"}}),
+            # Still made in the crafting grid: by the copy itself in another shape, or by a recipe of another name.
+            "minecraft:bread": ("addon", crafting("minecraft:bread", "minecraft:crafting_shaped")),
+            "minecraft:soup": ("addon", {"type": "addon:cooking", "result": {"id": "minecraft:soup"}}),
+            "pack:soup": ("pack", crafting("minecraft:soup", "crafting_shaped")),
+            "minecraft:pie": ("addon", {"type": "addon:baking", "result": {"id": "minecraft:pie"}}),
+            "pack:pie": ("pack", crafting("minecraft:pie", **{"neoforge:conditions": [
+                {"type": "neoforge:mod_loaded", "modid": "absent"}]})),
+        })
+        lost = check_mods.lost_recipes(game, recipes, {"minecraft", "addon"})
+        self.assertEqual(lost, [("minecraft:eye", "addon", "minecraft:eye", "minecraft:crafting"),
+                                ("minecraft:iron", "addon", "minecraft:iron", "minecraft:smelting"),
+                                ("minecraft:pie", "addon", "minecraft:pie", "minecraft:crafting"),
+                                ("minecraft:stew", "addon", "minecraft:stew", "minecraft:crafting")])
+        self.assertEqual([row[0] for row in check_mods.lost_recipes(game, recipes, {"minecraft", "addon", "absent"})],
+                         ["minecraft:eye", "minecraft:iron", "minecraft:stew"])
+        problems = check_mods.lost_recipe_problems(lost[:2], {("minecraft:iron",), ("minecraft:cake",)})
+        self.assertEqual(len(problems), 2, problems)
+        self.assertIn("addon ships another recipe under the name of the game's minecraft:eye, and nothing makes "
+                      "minecraft:eye in the crafting grid any more", problems[0])
+        self.assertIn('list recipe "minecraft:eye" under [[lost_recipe]]', problems[0])
+        self.assertIn("minecraft:cake is no longer a lost recipe", problems[1])
+        self.assertIn("in a recipe of the type minecraft:smelting",
+                      check_mods.lost_recipe_problems(lost[1:2], set())[0])
+
+    def test_the_own_mods_recipes_as_its_source_has_them(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for name, content in (("pack/recipe/stew.json", '{"type": "crafting_shapeless"}'),
+                                  ("pack/recipe/pot/soup.json", '{"type": "addon:cooking"}'),
+                                  ("pack/recipe/broken.json", "{"), ("pack/recipe/list.json", "[]"),
+                                  ("pack/loot_table/stew.json", "{}")):
+                os.makedirs(os.path.dirname(os.path.join(tmp, name)), exist_ok=True)
+                with open(os.path.join(tmp, name), "w", encoding="utf-8") as f:
+                    f.write(content)
+            recipes = {"pack:stew": ("pack-jar", {"type": "old"}), "other:pie": ("other", {})}
+            check_mods.read_own_recipes(recipes, tmp, "pack")
+            self.assertEqual(recipes, {"pack:stew": ("pack", {"type": "crafting_shapeless"}),
+                                       "other:pie": ("other", {}),
+                                       "pack:pot/soup": ("pack", {"type": "addon:cooking"})})
+        own = {}
+        check_mods.read_own_recipes(own)
+        self.assertEqual(check_mods.station(own["cosmiocraft:mushroom_stew"][1]), "minecraft:crafting")
+
+    def test_the_lists_of_what_stays_lost(self):
+        self.assertEqual(check_mods.accepted_losses("lost_drop", ("table", "item"))[1], [])
+        self.assertEqual(check_mods.accepted_losses("lost_recipe", ("recipe",))[1], [])
         with tempfile.TemporaryDirectory() as tmp:
             path = os.path.join(tmp, "data-overrides.toml")
             with open(path, "w", encoding="utf-8") as f:
                 f.write('[[lost_drop]]\ntable = "minecraft:entities/cod"\nitem = "m:bone"\nabout = "Fillets"\n'
                         '[[lost_drop]]\ntable = "minecraft:entities/cod"\nitem = "m:bone"\nabout = "Again"\n'
-                        '[[lost_drop]]\ntable = "minecraft:entities/squid"\nitem = "minecraft:ink_sac"\n')
-            accepted, problems = check_mods.accepted_lost_drops(path)
+                        '[[lost_drop]]\ntable = "minecraft:entities/squid"\nitem = "minecraft:ink_sac"\n'
+                        '[[lost_recipe]]\nrecipe = "minecraft:eye"\nabout = "Aged"\n'
+                        '[[lost_recipe]]\nrecipe = "minecraft:eye"\nabout = "Again"\n[[lost_recipe]]\nabout = "?"\n')
+            accepted, problems = check_mods.accepted_losses("lost_drop", ("table", "item"), path)
             self.assertEqual(accepted, {("minecraft:entities/cod", "m:bone")})
             self.assertEqual(len(problems), 2, problems)
-            self.assertIn("m:bone of minecraft:entities/cod is listed twice", problems[0])
-            self.assertIn("a lost drop needs 'table', 'item' and 'about'", problems[1])
-            self.assertIn("data-overrides.toml", check_mods.accepted_lost_drops(os.path.join(tmp, "none.toml"))[1][0])
+            self.assertIn("m:bone of minecraft:entities/cod is listed twice under [[lost_drop]]", problems[0])
+            self.assertIn("a [[lost_drop]] entry needs 'table' and 'item' and 'about'", problems[1])
+            accepted, problems = check_mods.accepted_losses("lost_recipe", ("recipe",), path)
+            self.assertEqual(accepted, {("minecraft:eye",)})
+            self.assertEqual(len(problems), 2, problems)
+            self.assertIn("minecraft:eye is listed twice under [[lost_recipe]]", problems[0])
+            self.assertIn("a [[lost_recipe]] entry needs 'recipe' and 'about'", problems[1])
+            missing = check_mods.accepted_losses("lost_drop", ("table", "item"), os.path.join(tmp, "none.toml"))
+            self.assertIn("data-overrides.toml", missing[1][0])
 
     def test_mod_ids_however_the_file_is_written(self):
         self.assertEqual(check_mods.mod_ids_of('modLoader = "javafml"\n[[mods]]\nmodId = "pies"\n[[mods]]\n'

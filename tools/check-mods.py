@@ -44,10 +44,15 @@ when:
     longer do. The game keeps the later mod's copy and says nothing, so a recipe, a loot table or a piece of world
     generation can change without a line in any log. Tags don't count: they merge;
   - a mod's copy of one of the game's loot tables no longer gives an item the game's own table gives (a squid
-    without its ink sac), no "add_table" loot modifier of the set gives it back to that table, and
-    pack/data-overrides.toml doesn't list the table and the item under [[lost_drop]]; or that file lists one that
-    is no longer lost. The pack's own mod is read as its source is, as tools/build-sources.py reads it, so a drop
-    it gives back counts before its release;
+    without its ink sac), or a mod's own kind of one of the game's mobs, which it adds where its biome modifiers
+    take the game's mob out, doesn't drop what that mob drops (a snowy creeper without gunpowder); no "add_table"
+    loot modifier of the set gives the item back to that table, and pack/data-overrides.toml doesn't list the
+    table and the item under [[lost_drop]]; or that file lists one that is no longer lost;
+  - a mod ships another recipe under the name of one of the game's, and nothing makes that recipe's item in the
+    same place any more, the crafting grid for a crafting recipe (mushroom stew, which Cultural Delights leaves to
+    the cooking pot), and pack/data-overrides.toml doesn't list the recipe under [[lost_recipe]]; or that file
+    lists one that is no longer lost. For both, the pack's own mod is read as its source is, so what it gives
+    back counts before its release;
   - a structure piece of the server's set names a loot table that no mod has, and pack/missing-loot.toml doesn't
     list it; or that file lists one that is no longer missing. The game fills such a chest with nothing and logs
     nothing, so a renamed table shows only when a player opens the chest. A trial spawner's rewards and what it
@@ -601,6 +606,7 @@ def check_recipes(entries):
     recipes, mod_ids = {}, set(BUILTIN)
     with vanilla_files() as zf:
         read_recipes(zf, "minecraft", recipes, mod_ids)
+    game = {rid: recipe for rid, (_, recipe) in recipes.items()}
     for m in entries:
         if file_type(m) == "mod":
             with zipfile.ZipFile(jar(m)) as zf:
@@ -611,6 +617,103 @@ def check_recipes(entries):
     for p in problems:
         print("  PROBLEM:", p)
     print(f"crafting recipes that take the same ingredients: {len(clashes)} clashes among {len(recipes)} recipes, "
+          f"{len(problems)} problems")
+    return check_lost_recipes(game, recipes, mod_ids) and not problems
+
+
+# ---- Recipes of the game that a mod's copy takes away ----
+
+OWN_DATA = os.path.join(ROOT, "mods", "cosmiocraft", "src", "main", "resources", "data")
+# The recipe types that are one place to a player: both are made in the crafting grid.
+STATIONS = {"minecraft:crafting_shaped": "minecraft:crafting", "minecraft:crafting_shapeless": "minecraft:crafting"}
+STATION_NAMES = {"minecraft:crafting": "the crafting grid"}
+
+
+def station(recipe):
+    """Where a recipe is made: its type, and the crafting grid for both kinds of crafting recipe."""
+    kind = str(recipe.get("type", ""))
+    kind = kind if ":" in kind else "minecraft:" + kind
+    return STATIONS.get(kind, kind)
+
+
+def read_own_recipes(recipes, folder=OWN_DATA, label="cosmiocraft"):
+    """Adds the recipes of the pack's own mod as its source has them (id -> (label, recipe)), over those of its
+    released jar: what it gives back counts before its release."""
+    for base, _, names in os.walk(folder):
+        for name in names:
+            path = os.path.join(base, name)
+            found = re.fullmatch(r"([^/]+)/recipe/(.+)\.json", os.path.relpath(path, folder).replace(os.sep, "/"))
+            if found:
+                try:
+                    with open(path, encoding="utf-8-sig") as f:
+                        recipe = json.load(f)
+                except (OSError, ValueError):
+                    continue
+                if isinstance(recipe, dict):
+                    recipes[f"{found.group(1)}:{found.group(2)}"] = (label, recipe)
+
+
+def lost_recipes(game, recipes, mod_ids):
+    """The game's recipes that a mod's copy takes away: [(recipe id, mod, item, where)] for every recipe of the
+    game ("game": id -> recipe) under whose id a mod ships another ("recipes": id -> (label, recipe), the copies
+    the game keeps), when no recipe that loads makes its item in the same place any more."""
+    def loads(recipe):
+        conditions = recipe.get("neoforge:conditions")
+        return not any(condition_holds(c, mod_ids) is False
+                       for c in (conditions if isinstance(conditions, list) else []))
+    made = {(station(recipe), recipe_result(recipe)) for _, recipe in recipes.values() if loads(recipe)}
+    return [(rid, recipes[rid][0], recipe_result(own), station(own)) for rid, own in sorted(game.items())
+            if recipes[rid][0] != "minecraft" and recipe_result(own)
+            and (station(own), recipe_result(own)) not in made]
+
+
+def accepted_losses(name, keys, path=os.path.join(ROOT, "pack", "data-overrides.toml")):
+    """The entries of one list of pack/data-overrides.toml for what a mod takes away and that stays lost
+    ("lost_drop": a table and an item; "lost_recipe": a recipe). Returns the set of each entry's values for "keys",
+    and what is wrong with the entries."""
+    try:
+        with open(path, "rb") as f:
+            entries = tomllib.load(f).get(name, [])
+    except (OSError, tomllib.TOMLDecodeError) as e:
+        return set(), [f"pack/data-overrides.toml: {e}"]
+    accepted, problems = set(), []
+    needs = " and ".join(f"'{key}'" for key in keys + ("about",))
+    for entry in entries:
+        values = tuple(entry.get(key) for key in keys)
+        if not all(isinstance(value, str) and value.strip() for value in values + (entry.get("about"),)):
+            problems.append(f"pack/data-overrides.toml: a [[{name}]] entry needs {needs} ({str(values[0])[:40]})")
+        elif values in accepted:
+            problems.append(f"pack/data-overrides.toml: {' of '.join(reversed(values))} is listed twice under "
+                            f"[[{name}]]")
+        else:
+            accepted.add(values)
+    return accepted, problems
+
+
+def lost_recipe_problems(lost, accepted):
+    problems = [f"{mod} ships another recipe under the name of the game's {rid}, and nothing makes {item} in "
+                f"{STATION_NAMES.get(where, 'a recipe of the type ' + where)} any more. Ship the game's recipe "
+                f"again in the CosmioCraft mod under a name of its own, or list recipe {json.dumps(rid)} under "
+                f"[[lost_recipe]] in pack/data-overrides.toml with a word about it"
+                for rid, mod, item, where in lost if (rid,) not in accepted]
+    still = {(rid,) for rid, _, _, _ in lost}
+    problems += [f"pack/data-overrides.toml: {rid} is no longer a lost recipe: the entry is out of date"
+                 for (rid,) in sorted(accepted - still)]
+    return problems
+
+
+def check_lost_recipes(game, recipes, mod_ids):
+    """The game's recipes ("game": id -> recipe) against the copies the set keeps, with the pack's own mod as its
+    source is."""
+    recipes = dict(recipes)
+    read_own_recipes(recipes)
+    replaced = sum(1 for rid in game if recipes[rid][0] != "minecraft")
+    lost = lost_recipes(game, recipes, mod_ids)
+    accepted, problems = accepted_losses("lost_recipe", ("recipe",))
+    problems += lost_recipe_problems(lost, accepted)
+    for p in problems:
+        print("  PROBLEM:", p)
+    print(f"recipes of the game that mods' copies take away: {len(lost)} lost among {replaced} copies, "
           f"{len(problems)} problems")
     return not problems
 
@@ -714,10 +817,42 @@ def check_data_files(entries):
         print("  PROBLEM:", p)
     print(f"data files that mods replace: {sum(len(names) for names in replaced.values())} files in "
           f"{len(replaced)} groups among {len(files)} files, {len(problems)} problems")
-    return check_lost_drops(tables) and not problems
+    return check_lost_drops(tables, entries) and not problems
 
 
-# ---- Drops a mod's copy of one of the game's loot tables takes away ----
+# ---- Drops a mod takes away: its copy of one of the game's loot tables, or its own kind of one of the game's mobs ----
+
+BIOME_MODIFIER = re.compile(r"data/[^/]+/neoforge/biome_modifier/.+\.json")
+
+
+def spawn_changes(zf, removed, added):
+    """Adds the mobs a jar's biome modifiers take out of biomes' spawns and those they put in, with the jars
+    nested inside it."""
+    def listed(value):
+        return value if isinstance(value, list) else [] if value is None else [value]
+    for name in zf.namelist():
+        if name.startswith("META-INF/jarjar/") and name.endswith(".jar"):
+            with zipfile.ZipFile(io.BytesIO(zf.read(name))) as inner:
+                spawn_changes(inner, removed, added)
+        elif BIOME_MODIFIER.fullmatch(name):
+            try:
+                content = json.loads(zf.read(name).decode("utf-8-sig", "replace"))
+            except ValueError:
+                continue
+            kind = content.get("type") if isinstance(content, dict) else None
+            if kind == "neoforge:remove_spawns":
+                removed.update(mob for mob in listed(content.get("entity_types")) if isinstance(mob, str))
+            elif kind == "neoforge:add_spawns":
+                added.update(spawner["type"] for spawner in listed(content.get("spawners"))
+                             if isinstance(spawner, dict) and isinstance(spawner.get("type"), str))
+
+
+def kinds_of_game_mobs(removed, added):
+    """{a mod's mob: the game's mob it is a kind of} for the mobs a mod adds to biomes' spawns that are named after
+    a mob of the game its biome modifiers take out: "snowy_creeper" for "minecraft:creeper"."""
+    return {mob: gone for gone in sorted(removed) if gone.startswith("minecraft:")
+            for mob in sorted(added)
+            if not mob.startswith("minecraft:") and mob.split(":", 1)[-1].endswith("_" + gone.split(":", 1)[1])}
 
 def build_sources():
     """tools/build-sources.py, for how it reads loot tables and the loot modifiers that add to them."""
@@ -736,31 +871,19 @@ def lost_drops(game, copies, added):
             for item in sorted(game.get(table, set()) - items - added.get(table, set()))]
 
 
-def accepted_lost_drops(path=os.path.join(ROOT, "pack", "data-overrides.toml")):
-    """The [[lost_drop]] entries of pack/data-overrides.toml: the lost drops that were looked at and stay lost.
-    Returns the set of (table, item), and what is wrong with the entries."""
-    try:
-        with open(path, "rb") as f:
-            entries = tomllib.load(f).get("lost_drop", [])
-    except (OSError, tomllib.TOMLDecodeError) as e:
-        return set(), [f"pack/data-overrides.toml: {e}"]
-    accepted, problems = set(), []
-    for entry in entries:
-        about, table, item = entry.get("about"), entry.get("table"), entry.get("item")
-        if not all(isinstance(value, str) and value.strip() for value in (about, table, item)):
-            problems.append(f"pack/data-overrides.toml: a lost drop needs 'table', 'item' and 'about' "
-                            f"({str(table)[:40]})")
-        elif (table, item) in accepted:
-            problems.append(f"pack/data-overrides.toml: {item} of {table} is listed twice as a lost drop")
-        else:
-            accepted.add((table, item))
-    return accepted, problems
-
-
-def lost_drop_problems(lost, accepted):
-    problems = [f"{mod} ships its own copy of the loot table {table}, and it no longer gives {item}, which the "
-                f"game's own table gives. Give it back with an \"add_table\" loot modifier in the CosmioCraft mod, "
-                f"or list table {json.dumps(table)} and item {json.dumps(item)} under [[lost_drop]] in "
+def lost_drop_problems(lost, accepted, kinds=None):
+    """A problem for each lost drop that is not accepted, and for each accepted one that is no longer lost.
+    "kinds": the tables that are a mod's own kind of one of the game's mobs, table id -> the game's mob."""
+    def what(table, mod, item):
+        gone = (kinds or {}).get(table)
+        if gone:
+            return (f"{mod}'s {table.replace(':entities/', ':', 1)} is a kind of the game's {gone}, which the mod's "
+                    f"biome modifiers take out of biomes' spawns, and its loot table {table} does not give {item}, "
+                    f"which the game's own mob drops")
+        return (f"{mod} ships its own copy of the loot table {table}, and it no longer gives {item}, which the "
+                f"game's own table gives")
+    problems = [f"{what(table, mod, item)}. Give it back with an \"add_table\" loot modifier in the CosmioCraft "
+                f"mod, or list table {json.dumps(table)} and item {json.dumps(item)} under [[lost_drop]] in "
                 f"pack/data-overrides.toml with a word about it"
                 for table, mod, item in lost if (table, item) not in accepted]
     still = {(table, item) for table, _, item in lost}
@@ -769,9 +892,9 @@ def lost_drop_problems(lost, accepted):
     return problems
 
 
-def check_lost_drops(tables):
+def check_lost_drops(tables, entries):
     """The game's loot tables that a mod of the server's set ships a copy of ("tables": name -> {label: bytes}),
-    item by item."""
+    and the mods' own kinds of the game's mobs, item by item."""
     tool = build_sources()
     data = tool.read_pack()
     added = {table: set().union(*(tool.table_items(data.tables[extra], data.tables, (extra,))
@@ -785,13 +908,27 @@ def check_lost_drops(tables):
                      for label, raw in by_label.items()}
             game[table] = items.pop("minecraft")
             copies[table] = items
+    copied = sum(len(by_mod) for by_mod in copies.values())
+    kinds = {}
+    for m in entries:
+        if file_type(m) == "mod":
+            removed, put_in = set(), set()
+            with zipfile.ZipFile(jar(m)) as zf:
+                spawn_changes(zf, removed, put_in)
+            for mob, gone in kinds_of_game_mobs(removed, put_in).items():
+                table, own = (mob.replace(":", ":entities/", 1) for mob in (mob, gone))
+                raw = tables.get(f"data/minecraft/loot_table/{own.split(':', 1)[1]}.json", {}).get("minecraft")
+                if raw is not None:
+                    game[table] = tool.table_items(tool.parse(raw), data.tables, (own,))
+                    copies[table] = {m["slug"]: tool.table_items(data.tables.get(table), data.tables, (table,))}
+                    kinds[table] = gone
     lost = lost_drops(game, copies, added)
-    accepted, problems = accepted_lost_drops()
-    problems += lost_drop_problems(lost, accepted)
+    accepted, problems = accepted_losses("lost_drop", ("table", "item"))
+    problems += lost_drop_problems(lost, accepted, kinds)
     for p in problems:
         print("  PROBLEM:", p)
-    print(f"drops that mods' copies of the game's loot tables take away: {len(lost)} lost among "
-          f"{sum(len(by_mod) for by_mod in copies.values())} copies, {len(problems)} problems")
+    print(f"drops that mods take away: {len(lost)} lost among {copied} copies of the game's loot tables and "
+          f"{len(kinds)} kinds of the game's mobs, {len(problems)} problems")
     return not problems
 
 

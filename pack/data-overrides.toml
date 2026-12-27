@@ -6,10 +6,16 @@
 # Tags don't count: they merge. NeoForge's data maps and its list of loot modifiers merge too, unless a copy says
 # "replace": true.
 #
-# A mod's copy of one of the game's loot tables that no longer gives an item of the game's own table is a fault of
-# its own, which a word here does not settle: tools/check-mods.py fails for it until an "add_table" loot modifier of
-# the CosmioCraft mod gives the item back to that table, or a [[lost_drop]] entry here names the "table" and the
-# "item" with a word "about" why it stays lost. No drop is lost today.
+# What a mod takes away from the game is a fault of its own, which a word under [[accepted]] does not settle.
+# tools/check-mods.py fails for each of these until the CosmioCraft mod gives it back, or an entry here says why it
+# stays lost:
+#   - a mod's copy of one of the game's loot tables that no longer gives an item of the game's own table, and a
+#     mod's own kind of one of the game's mobs (a mob named after one that the mod's biome modifiers take out of
+#     biomes' spawns) that doesn't drop what the game's mob drops. An "add_table" loot modifier gives the item back
+#     to that table, or a [[lost_drop]] entry names the "table" and the "item" with a word "about" it;
+#   - another recipe under the name of one of the game's, when nothing makes that recipe's item in the same place any
+#     more, the crafting grid for a crafting recipe. A recipe of the CosmioCraft mod under a name of its own gives it
+#     back, or a [[lost_recipe]] entry names the "recipe" with a word "about" it. No recipe is lost today.
 
 [[accepted]]
 namespace = "minecraft"
@@ -25,9 +31,10 @@ mods = ["minecraft", "cultural-delights"]
 about = """\
     Squids and glow squids drop Cultural Delights' squid item, which a cutting board turns into calamari and, \
     half the time, three ink sacs. Its two loot tables leave out the game's own ink sacs and glow ink sacs, which \
-    the CosmioCraft mod's squid_ink_sac and glow_squid_ink_sac loot modifiers give back, from 0.2.24. Mushroom \
-    stew, beetroot soup and both rabbit stews leave the crafting grid for Farmer's Delight's cooking pot; \
-    fermented spider eyes are aged with vinegar."""
+    the CosmioCraft mod's squid_ink_sac and glow_squid_ink_sac loot modifiers give back, from 0.2.24. Its copies \
+    of five of the game's recipes turn mushroom stew, beetroot soup and both rabbit stews off in the crafting grid, \
+    for Farmer's Delight's cooking pot, and age fermented spider eyes in its vat with vinegar; the CosmioCraft mod \
+    ships the game's five recipes again under its own name, from 0.2.24, beside the pot's and the vat's."""
 
 [[accepted]]
 namespace = "minecraft"
@@ -112,3 +119,30 @@ about = "Deep Aether's copy of the Aether's terrain settings, with its own noise
 namespace = "c"
 mods = ["structory", "structory-towers"]
 about = "Each lists an item as the icon of each of its own structures; the game keeps one of the two lists."
+
+[[lost_drop]]
+table = "endermanoverhaul:entities/coral_enderman"
+item = "minecraft:ender_pearl"
+about = "It drops the bubble pearl instead, which crafts into an ender pearl by itself."
+
+[[lost_drop]]
+table = "endermanoverhaul:entities/crimson_forest_enderman"
+item = "minecraft:ender_pearl"
+about = "It drops the crimson pearl instead, which crafts into an ender pearl by itself."
+
+[[lost_drop]]
+table = "endermanoverhaul:entities/end_enderman"
+item = "minecraft:ender_pearl"
+about = """\
+    It drops the corrupted pearl instead, which crafts into an ender pearl by itself. It spawns beside the game's \
+    enderman, which the End keeps."""
+
+[[lost_drop]]
+table = "endermanoverhaul:entities/soulsand_valley_enderman"
+item = "minecraft:ender_pearl"
+about = "It drops the soul pearl instead, which crafts into an ender pearl by itself."
+
+[[lost_drop]]
+table = "endermanoverhaul:entities/warped_forest_enderman"
+item = "minecraft:ender_pearl"
+about = "It drops the warped pearl instead, which crafts into an ender pearl by itself."

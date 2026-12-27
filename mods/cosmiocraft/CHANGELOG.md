@@ -8,6 +8,15 @@
   `glow_squid_ink_sac`, add the game's drop back to those tables (`loot_table/entities/squid` and `glow_squid`); they
   load only with Cultural Delights. The whole squid still drops, and still cuts into calamari and, half the time, three
   more sacs.
+- Mushroom stew, beetroot soup, rabbit stew and the fermented spider eye are made in the crafting grid again, with the
+  game's own recipes. Cultural Delights ships other recipes under the names of the game's five: the stews are turned off
+  there, for Farmer's Delight's cooking pot, and the fermented spider eye is aged in its vat with vinegar. The mod ships
+  the game's five again under its own name (`recipe/`), only with Cultural Delights; the pot and the vat make them as
+  before.
+- Every creeper drops gunpowder. Creeper Overhaul takes the game's creeper out of the biomes of its own, and four of
+  those drop none: the bamboo creeper of jungles (bamboo), the savannah creeper (acacia logs), the snowy creeper (white
+  wool) and the ocean creeper (cod and salmon). The loot modifier `creeper_gunpowder` adds the game's drop, none to two
+  and more with Looting, beside what each of them drops (`loot_table/entities/creeperoverhaul/gunpowder`).
 
 ## 0.2.23
 

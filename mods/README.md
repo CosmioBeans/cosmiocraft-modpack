@@ -129,6 +129,12 @@ the server, since a refused player's game has none of its files.
     the two loot tables give its whole squid item and leave the sacs out, so the `squid_ink_sac` and
     `glow_squid_ink_sac` loot modifiers add them back (`loot_table/entities/squid` and `glow_squid`), only with that
     mod;
+  - gunpowder for the four of Creeper Overhaul's creepers that drop none (bamboo, ocean, savannah, snowy), in biomes
+    where that mod takes the game's creeper out: the `creeper_gunpowder` loot modifier adds the game's drop to each
+    (`loot_table/entities/creeperoverhaul/gunpowder`);
+  - the game's own recipes for mushroom stew, beetroot soup, rabbit stew and the fermented spider eye, in `recipe/`:
+    Cultural Delights ships other recipes under the names of the game's five, which leave the crafting grid without
+    them, so the mod ships them again under its own name, only with that mod;
   - one stack of the pack's mods' items in the large supply bag and the treasure bag. The four quest loot bags
     themselves, `cosmiocraft:chests/quest_bag_*`, name only the game's items and load everywhere;
   - one stack of sixteen mods' items in some of the world's chests: nine tables in `loot_table/chests/world`, which

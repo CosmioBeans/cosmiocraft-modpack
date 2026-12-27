@@ -84,7 +84,7 @@ title = "Something's Cooking"
 needs = "cutting_board"
 text = [
   "The cooking pot makes soups, stews and meals. It sits over a heat source like a campfire or stove.",
-  "Mushroom stew, beetroot soup and rabbit stew are cooked in it too: in this pack the crafting grid no longer makes them.",
+  "Mushroom stew, beetroot soup and rabbit stew can be cooked in it too, as well as made in the crafting grid. The pot's beetroot soup takes three beetroots, not six.",
 ]
 advancement = "farmersdelight:main/place_cooking_pot"
 give = ["minecraft:carrot*8", "minecraft:potato*8"]

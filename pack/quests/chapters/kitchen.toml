@@ -65,7 +65,7 @@ optional = true
 text = [
   "Cultural Delights' vat ages what goes into it: it ferments as it stands, distills over a heat source and chills over ice.",
   "Vinegar is the first thing to make: a water bucket, sugar and a brown mushroom, taken out with a glass bottle.",
-  "Fermented spider eyes come from the vat now: three spider eyes with vinegar. The game's own recipe is gone.",
+  "Fermented spider eyes come from the vat too: three spider eyes with vinegar give three. The game's own recipe still works in the crafting grid.",
 ]
 item = "culturaldelights:vat"
 give = "culturaldelights:vinegar*2"

@@ -234,7 +234,7 @@ text = "Cortar hierba alta o trigo con un cuchillo para conseguir paja."
 title = "Algo se está cocinando"
 text = [
   "La olla prepara sopas, guisos y comidas. Se coloca sobre una fuente de calor, como una hoguera o una parrilla.",
-  "El estofado de champiñones, la sopa de remolacha y el estofado de conejo también se cocinan en ella: en este pack ya no salen de la cuadrícula de fabricación.",
+  "El estofado de champiñones, la sopa de remolacha y el estofado de conejo también se pueden cocinar en ella, además de hacerse en la cuadrícula de fabricación. En la olla, la sopa de remolacha lleva tres remolachas y no seis.",
 ]
 
 [quest.farming_food.skillet]
@@ -789,7 +789,7 @@ title = "El Vat"
 text = [
   "El Vat de Cultural Delights añeja lo que se le pone: fermenta tal como está, destila sobre una fuente de calor y enfría sobre hielo.",
   "Lo primero es el Vinegar: un cubo de agua, azúcar y un champiñón marrón, que se saca con una botella de cristal.",
-  "Los ojos de araña fermentados salen ahora del Vat: tres ojos de araña con Vinegar. La receta propia del juego ya no existe.",
+  "Los ojos de araña fermentados también salen del Vat: tres ojos de araña con Vinegar dan tres. La receta propia del juego sigue funcionando en la cuadrícula de fabricación.",
 ]
 
 [quest.kitchen.cd_oven]
