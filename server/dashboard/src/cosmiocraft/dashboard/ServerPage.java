@@ -51,6 +51,10 @@ final class ServerPage extends DashboardPart {
         m.put("restart", restart);
         m.put("running", running());
         m.put("settings", settings.list(!state.gameUp(), log.startedAt()));
+        // The note for players who join, which goes out over RCON.
+        Map<String, Object> note = dashboard.joinNote.toJson();
+        note.put("rcon", Rcon.loginFrom(properties.get()) != null);
+        m.put("joinNote", note);
         return m;
     }
 
@@ -92,6 +96,23 @@ final class ServerPage extends DashboardPart {
         d.put("before", before);
         d.put("after", serverList.motd());
         notes.note(null, "motd", "Server list message changed", d);
+    }
+
+    /** Sets the note for players who join ({@link JoinNote}); an empty text takes it away. */
+    public void setJoinNote(String text, String from) throws RequestError {
+        String before = dashboard.joinNote.text();
+        try {
+            dashboard.joinNote.set(text);
+        } catch (IOException e) {
+            throw RequestError.of(e);
+        }
+        String after = dashboard.joinNote.text();
+        if (after.equals(before)) return;
+        Map<String, Object> d = from(from);
+        if (!before.isEmpty()) d.put("before", before);
+        if (!after.isEmpty()) d.put("after", after);
+        if (after.isEmpty()) notes.note(null, "joinNoteCleared", "Note for players who join removed", d);
+        else notes.note(null, "joinNote", "Note for players who join set", d);
     }
 
     public void setIcon(byte[] png, String from) throws RequestError {

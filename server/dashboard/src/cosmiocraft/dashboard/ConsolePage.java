@@ -30,6 +30,17 @@ final class ConsolePage extends DashboardPart {
         return m;
     }
 
+    /** The game's log files, for the Console page's chooser: the one written now, then the earlier ones. */
+    public Map<String, Object> logFiles() {
+        List<Map<String, Object>> out = new ArrayList<>();
+        for (LogFiles.LogFile file : logs().list()) out.add(file.toJson());
+        return Map.of("logs", out);
+    }
+
+    LogFiles logs() {
+        return new LogFiles(config.server);
+    }
+
     /** Runs a command typed on the Console page, and records it. */
     public String command(String command, String from) throws IOException {
         String clean = Rcon.cleanCommand(command);

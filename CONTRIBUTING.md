@@ -306,14 +306,16 @@ file is released like the pack's own mods: by hand, as the pre-release `cosmiocr
 
 ## Crash Rules
 
-[`pack/crash-rules.toml`](pack/crash-rules.toml) lists known ways the game fails, for the app's Help page to
-recognize after a crash and offer a fix. Its header describes the format: the patterns, the conditions on the mods
-folder, the fixes, the texts by app language, and when `format` goes up.
+[`pack/crash-rules.toml`](pack/crash-rules.toml) lists known ways the game fails, for the app's Help page to recognize
+after a crash and offer a fix. Its header describes the format: the patterns, the conditions on the mods folder, the
+fixes, the texts by app language, and when `format` goes up. A rule may also say what to do about the same failure on a
+server (`server_advice`): the dashboard's Health page names the cause of a server's crash from the rules that have it,
+read from the installed release's `pack/crash-rules.json` (`CrashRules.java`). The app passes the field over.
 
-`python tools/check-crash-rules.py` checks known fields and fixes, unique ids, patterns that Python and JavaScript
-read alike, English and Spanish texts for every rule, only the app's languages, and one-line texts without
-exclamation marks, em or en dashes or "...". CI and the release build run it; every release carries the file as
-`pack/crash-rules.json`.
+`python tools/check-crash-rules.py` checks known fields and fixes, unique ids, patterns that Python and JavaScript read
+alike, English and Spanish texts for every rule and every advice for a server, only the app's languages, and one-line
+texts without exclamation marks, em or en dashes or "...". CI and the release build run it; every release carries the
+file as `pack/crash-rules.json`.
 
 ## Server Scripts
 

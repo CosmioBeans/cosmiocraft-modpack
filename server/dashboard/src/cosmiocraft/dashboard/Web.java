@@ -220,7 +220,12 @@ public final class Web {
                 case "GET overview" -> send(x, 200, d.logbookPage.overview());
                 case "GET events" -> {
                     Map<String, String> q = query(x);
-                    send(x, 200, d.logbookPage.events(number(q.get("before")), number(q.get("seq"))));
+                    String kinds = blankless(q.get("kinds"));
+                    String actions = blankless(q.get("actions"));
+                    send(x, 200, d.logbookPage.events(number(q.get("before")), number(q.get("seq")),
+                        blankless(q.get("view")), blankless(q.get("find")),
+                        kinds == null ? List.of() : List.of(kinds.split(",")),
+                        actions == null ? List.of() : List.of(actions.split(",")), !"no".equals(q.get("chat"))));
                 }
                 case "GET attempts" -> {
                     Map<String, String> q = query(x);
@@ -232,10 +237,14 @@ public final class Web {
                     Map<String, String> q = query(x);
                     send(x, 200, d.consolePage.page(number(q.get("after")), number(q.get("run"))));
                 }
+                case "GET logs" -> send(x, 200, d.consolePage.logFiles());
+                case "GET log" -> logFile(x, route.startsWith("log/") ? route.substring("log/".length()) : "",
+                    "1".equals(query(x).get("open")));
                 case "GET world" -> send(x, 200, d.worldPage.page());
                 case "GET health" -> {
                     Map<String, String> q = query(x);
-                    send(x, 200, d.healthPage.page("1".equals(q.get("fresh")), blankless(q.get("series"))));
+                    send(x, 200, d.healthPage.page("1".equals(q.get("fresh")), blankless(q.get("series")),
+                        "week".equals(q.get("range"))));
                 }
                 case "POST tracking" -> {
                     d.healthPage.track(address);
@@ -244,6 +253,10 @@ public final class Web {
                 case "GET server" -> send(x, 200, d.serverPage.page(cookie(x)));
                 case "GET icon" -> icon(x);
                 case "GET authority" -> authority(x);
+                case "POST note" -> {
+                    d.serverPage.setJoinNote(Json.string(body(x).get("text")), address);
+                    send(x, 200, Map.of("done", true));
+                }
                 case "POST motd" -> {
                     d.serverPage.setMotd(Json.string(body(x).get("motd")), address);
                     send(x, 200, Map.of("done", true));
@@ -520,6 +533,26 @@ public final class Web {
         try (InputStream in = Files.newInputStream(file)) {
             in.transferTo(x.getResponseBody());
         }
+    }
+
+    /**
+     * One of the game's log files. open: its text for the browser to show, an archive unpacked; else the file itself
+     * to keep. The length is not announced: the game may be writing the file.
+     */
+    private void logFile(HttpExchange x, String name, boolean open) throws IOException {
+        Path file = d.consolePage.logs().find(decode(name));
+        if (file == null) {
+            send(x, 404, new Problem("log.missing", "No such log file.").toJson());
+            return;
+        }
+        boolean packed = LogFiles.packed(file);
+        x.getResponseHeaders().set("Content-Type", open || !packed ? "text/plain; charset=utf-8" : "application/gzip");
+        if (!open) {
+            x.getResponseHeaders().set("Content-Disposition", "attachment; filename=\"" + file.getFileName() + "\"");
+        }
+        x.sendResponseHeaders(200, 0);
+        if (open) LogFiles.text(file, x.getResponseBody());
+        else LogFiles.copy(file, x.getResponseBody());
     }
 
     /** The server's icon, for the Server page's preview. */

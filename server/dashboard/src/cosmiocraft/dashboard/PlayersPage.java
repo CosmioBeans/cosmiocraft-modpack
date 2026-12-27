@@ -46,11 +46,73 @@ final class PlayersPage extends DashboardPart {
             if (!from.isEmpty()) p.put("joinedFrom", from);
         }
         m.put("players", list);
-        m.put("quests", quests.summary(players.namesByUuid(), language));
+        // Who was online when, over the last week.
+        long now = System.currentTimeMillis();
+        long from = Math.max(now - SESSION_DAYS * 86_400_000L, history.get());
+        m.put("sessionsFrom", now - SESSION_DAYS * 86_400_000L);
+        m.put("sessionsTo", now);
+        m.put("sessions", Sessions.of(log.eventsSince(from), from, now, log.online()));
+        Map<String, Object> book = quests.summary(players.namesByUuid(), language);
+        m.put("quests", book);
+        m.put("board", board(list, book));
         m.put("records", records(files));
         m.put("works", works(files));
         return m;
     }
+
+    /** The statistics the board lists, in its order, by their names in a player's entry. */
+    static final List<String> BOARD = List.of("playSeconds", "metres", "mobKills", "deaths");
+    /** How many players the board lists for each record. */
+    static final int BOARD_PLACES = 3;
+
+    /**
+     * The board of the players' records: who has the most of each statistic the game keeps (time played, distance
+     * traveled, mobs killed, deaths), and which party has completed the most quests. For each record, "record" (the
+     * statistic's name, or "quests") and "top" [{name, value}]: the most first, three at most, nobody with nothing,
+     * and the same amount in the order of the names. A record nobody has anything of is left out.
+     */
+    static List<Map<String, Object>> board(List<Map<String, Object>> players, Map<String, Object> quests) {
+        List<Map<String, Object>> out = new ArrayList<>();
+        for (String record : BOARD) {
+            List<Map<String, Object>> entries = new ArrayList<>();
+            for (Map<String, Object> p : players) {
+                if (p.get(record) instanceof Number n && n.longValue() > 0) entries.add(entry(Json.string(p.get("name")), n.longValue()));
+            }
+            place(out, record, entries);
+        }
+        List<Map<String, Object>> parties = new ArrayList<>();
+        if (quests != null) {
+            for (Object o : Json.array(quests.get("teams"))) {
+                Map<String, Object> team = Json.object(o);
+                String name = Json.string(team.get("name"));
+                List<Object> members = Json.array(team.get("members"));
+                if ((name == null || name.isBlank()) && !members.isEmpty()) name = String.valueOf(members.get(0));
+                if (team.get("done") instanceof Number n && n.longValue() > 0) parties.add(entry(name, n.longValue()));
+            }
+        }
+        place(out, "quests", parties);
+        return out;
+    }
+
+    private static Map<String, Object> entry(String name, long value) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("name", name == null ? "" : name);
+        m.put("value", value);
+        return m;
+    }
+
+    private static void place(List<Map<String, Object>> board, String record, List<Map<String, Object>> entries) {
+        if (entries.isEmpty()) return;
+        entries.sort(Comparator.comparingLong((Map<String, Object> e) -> (Long) e.get("value")).reversed()
+            .thenComparing(e -> (String) e.get("name"), String.CASE_INSENSITIVE_ORDER));
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("record", record);
+        m.put("top", new ArrayList<>(entries.subList(0, Math.min(entries.size(), BOARD_PLACES))));
+        board.add(m);
+    }
+
+    /** The days of sessions the page shows. */
+    static final int SESSION_DAYS = 7;
 
     /**
      * The world's firsts, from the server mod's records.json: "dimensions" [{id, name, time}] (the first player in

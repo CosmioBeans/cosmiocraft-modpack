@@ -11,6 +11,7 @@ import java.nio.file.Path;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.function.LongSupplier;
 
@@ -161,7 +162,9 @@ public final class Pack {
             if (tag == null) return;
             Map<String, Object> l = new LinkedHashMap<>();
             l.put("version", tag.startsWith("v") ? tag.substring(1) : tag);
-            l.put("notes", Json.string(r.get("body")));
+            // Read into headings, paragraphs and lists; absent for a release without notes.
+            List<Map<String, Object>> notes = ReleaseNotes.parse(Json.string(r.get("body")));
+            if (notes != null) l.put("notes", notes);
             l.put("url", Json.string(r.get("html_url")));
             String published = Json.string(r.get("published_at"));
             if (published != null) l.put("published", Instant.parse(published).toEpochMilli());

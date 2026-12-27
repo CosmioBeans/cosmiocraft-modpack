@@ -32,6 +32,7 @@ final class UpdateTests {
     private UpdateTests() {}
 
     static void all(Path root, ServerTests.Runner r) {
+        r.test("A release's notes as headings, paragraphs and lists", UpdateTests::releaseNotes);
         r.test("Update: install, update, keep the owner's own, roll back twice", () -> cycle(root.resolve("update-cycle")));
         r.test("Update: one that fails part-way is undone", () -> failure(root.resolve("update-failure")));
         r.test("Update: free space first, and downloads no larger than listed", () -> space(root.resolve("update-space")));
@@ -636,8 +637,50 @@ final class UpdateTests {
     }
 
     /** GitHub's answer for a release, as the dashboard reads it. */
+    private static void releaseNotes() {
+        same(null, ReleaseNotes.parse(null));
+        same(null, ReleaseNotes.parse(" \n"));
+        String notes = String.join("\r\n",
+            "Venus has a sky, with the [CosmioCraft mod](mods/cosmiocraft/CHANGELOG.md)",
+            "0.2.23.",
+            "",
+            "### For Players",
+            "",
+            "- **Venus has a sky**: the underside of its clouds, in *square* cells",
+            "  that roll and drift.",
+            "- The settings screen:",
+            "  - `Dark Look`, under Windows, from the",
+            "    next start of the game.",
+            "  - a second point",
+            "  and the item goes on.",
+            "",
+            "A closing line.",
+            "",
+            "## For Servers ##",
+            "* snake_case_names stay whole",
+            "",
+            "[1.12.0]: https://example.invalid/compare");
+        List<Map<String, Object>> read = ReleaseNotes.parse(notes);
+        same(3, read.size());
+        same(null, read.get(0).get("title"));
+        same(List.of(Map.of("text", List.of("Venus has a sky, with the CosmioCraft mod 0.2.23."))), read.get(0).get("blocks"));
+        same("For Players", read.get(1).get("title"));
+        same(List.of(
+            Map.of("items", List.of(
+                Map.of("text", List.of(Map.of("b", "Venus has a sky"),
+                    ": the underside of its clouds, in square cells that roll and drift."), "points", List.of()),
+                Map.of("text", List.of("The settings screen: and the item goes on."), "points", List.of(
+                    List.of(Map.of("c", "Dark Look"), ", under Windows, from the next start of the game."),
+                    List.of("a second point"))))),
+            Map.of("text", List.of("A closing line."))), read.get(1).get("blocks"));
+        same("For Servers", read.get(2).get("title"));
+        same(List.of(Map.of("items", List.of(Map.of("text", List.of("snake_case_names stay whole"), "points", List.of())))),
+            read.get(2).get("blocks"));
+    }
+
     private static Pack.Reply release(String version) {
-        return new Pack.Reply(200, "{\"tag_name\":\"v" + version + "\",\"body\":\"Notes.\",\"html_url\":\"https://example.invalid/r\","
+        return new Pack.Reply(200, "{\"tag_name\":\"v" + version + "\",\"body\":\"Notes.\\n\\n### For Servers\\n\\n- **One** `two`.\","
+            + "\"html_url\":\"https://example.invalid/r\","
             + "\"published_at\":\"2026-01-02T03:04:05Z\"}");
     }
 
@@ -670,6 +713,11 @@ final class UpdateTests {
         same("1.0.0", latestOf(first));
         same(now[0], first.get("checked"));
         same(1767323045000L, Json.object(first.get("latest")).get("published"));
+        // The notes come read: a paragraph, then a heading over a list.
+        same(List.of(Map.of("blocks", List.of(Map.of("text", List.of("Notes.")))),
+            Map.of("title", "For Servers", "blocks", List.of(Map.of("items", List.of(
+                Map.of("text", List.of(Map.of("b", "One"), " ", Map.of("c", "two"), "."), "points", List.of())))))),
+            Json.object(first.get("latest")).get("notes"));
 
         // A release that comes out a minute later: a page keeps its answer for ten minutes, then asks again.
         reply[0] = release("1.0.1");

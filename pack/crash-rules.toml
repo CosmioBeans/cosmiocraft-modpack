@@ -20,6 +20,10 @@
 #     restore-pinned    puts the pack's own files back through the installer; files the player added stay
 #     raise-memory      gives the game more memory in the launcher (where the app sets it)
 #     shaders-off       turns shaders off in config/iris.properties
+# - [rule.server_advice]: the advice for a server's owner, which the dashboard's Health page shows under a crash
+#   report the rule matches, in place of the advice (the title is the same). A rule without it is about the game on
+#   a player's computer and is not tried on a server. On a server, a jar "the app didn't install" is a jar in mods/
+#   that the release doesn't list, and "a jar the app installed" one that it lists. English and Spanish.
 # - [rule.title] and [rule.advice]: the words, by app language code (see LANGUAGES in app/src/shared/types.ts).
 #   English and Spanish are required; a language without the text shows the English one. Plain text in the app's
 #   tone: neutral and technical, no addressing the reader, no exclamation marks, no em dashes. The title names
@@ -93,6 +97,10 @@ ru = "Памяти, которую лаунчер выделяет игре, н�
 zh-Hans = "启动器分配给游戏的内存不足以运行此整合包。为游戏分配更多内存即可解决。"
 ja = "ランチャーがゲームに割り当てているメモリでは、この Mod パックには足りません。ゲームにより多くのメモリを割り当てると解決します。"
 ko = "런처가 게임에 할당한 메모리가 이 팩에는 부족합니다. 게임에 메모리를 더 할당하면 해결됩니다."
+
+[rule.server_advice]
+en = "The memory the server's Java gets is not enough for the world and the players it holds. Raising -Xmx in user_jvm_args.txt in the server folder, within the memory the machine has free, solves this."
+es = "La memoria que recibe el Java del servidor no alcanza para el mundo y los jugadores que tiene cargados. Subir -Xmx en user_jvm_args.txt, en la carpeta del servidor, dentro de la memoria que la máquina tiene libre, lo resuelve."
 
 [[rule]]
 id = "shaders-built-in-graphics"
@@ -169,6 +177,10 @@ zh-Hans = "崩溃信息中提到了一个不是由应用安装的模组。将它
 ja = "クラッシュの原因として、アプリがインストールしていない Mod が示されています。その Mod をバックアップフォルダーに移動すると解決します。Mod パック自体の Mod はそのまま残ります。"
 ko = "크래시 내용에 앱이 설치하지 않은 모드가 나옵니다. 그 모드를 백업 폴더로 옮기면 해결되며, 팩의 모드는 그대로 남습니다."
 
+[rule.server_advice]
+en = "The crash names a mod that is not one of the pack's. Taking it out of the server's mods folder solves this; the pack's own mods stay in place."
+es = "El cierre nombra un mod que no es del pack. Sacarlo de la carpeta mods del servidor lo resuelve; los mods del pack quedan en su lugar."
+
 [[rule]]
 id = "missing-pinned-jar"
 text = ['mod loading|loading errors?|missing or unsupported|requires|dependenc']
@@ -203,6 +215,10 @@ zh-Hans = "应用安装的一个模组缺失或已停用，游戏因缺少它而
 ja = "アプリがインストールした Mod が見つからないか無効になっていて、ゲームはその Mod なしで停止しました。Mod パックのファイルを復元すると解決します。手動で追加した Mod はそのまま残ります。"
 ko = "앱이 설치한 모드가 없거나 꺼져 있어 게임이 그 모드 없이 중지되었습니다. 팩 파일을 복원하면 해결되며, 수동으로 추가한 모드는 그대로 남습니다."
 
+[rule.server_advice]
+en = "A mod of the pack is missing from the server's mods folder, and the game stopped without it. Running the server's installer again puts the pack's files back; mods added by hand stay in place."
+es = "Falta un mod del pack en la carpeta mods del servidor, y el juego se detuvo sin él. Ejecutar de nuevo el instalador del servidor repone los archivos del pack; los mods agregados a mano quedan en su lugar."
+
 [[rule]]
 id = "wrong-java"
 text = ['UnsupportedClassVersionError|compiled by a more recent version of the Java Runtime|class file version 65']
@@ -235,3 +251,7 @@ ru = "Сборке нужна Java 21, а лаунчер запустил игр
 zh-Hans = "整合包需要 Java 21，但启动器用其他版本启动了游戏。启动器中 CosmioCraft 启动配置的 Java 设置必须是 Java 21 或启动器自带的 Java。"
 ja = "Mod パックには Java 21 が必要ですが、ランチャーは別のバージョンでゲームを起動しました。ランチャーの CosmioCraft の起動構成で、Java の設定を Java 21 またはランチャー付属の Java にする必要があります。"
 ko = "팩에는 Java 21이 필요하지만 런처가 다른 버전으로 게임을 시작했습니다. 런처의 CosmioCraft 설치 항목에서 Java 설정은 Java 21 또는 런처 내장 Java여야 합니다."
+
+[rule.server_advice]
+en = "The pack needs Java 21, and the server was started with another version. The server's start script has to run Java 21."
+es = "El pack necesita Java 21 y el servidor arrancó con otra versión. El script de inicio del servidor tiene que usar Java 21."

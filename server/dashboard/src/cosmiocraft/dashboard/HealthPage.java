@@ -16,13 +16,20 @@ import java.util.Optional;
 final class HealthPage extends DashboardPart {
     private static final long HOUR = 3_600_000;
     private static final long DAY = 24 * HOUR;
+    private static final long WEEK = 7 * DAY;
+    /** A week's chart has one point for each ten minutes. */
+    static final long WEEK_STEP = 600_000;
 
     /** The tick times last read from the console, and when: read again when older than 15 seconds. */
     private volatile List<Metrics.Tick> ticks = List.of();
     private volatile long ticksAt;
 
+    /** The pack's crash rules, which name a crash report's cause. */
+    private final CrashRules crashRules;
+
     HealthPage(Dashboard dashboard) {
         super(dashboard);
+        crashRules = new CrashRules(config.server);
     }
 
     /**
@@ -36,7 +43,14 @@ final class HealthPage extends DashboardPart {
      * otherwise). "mod" says how the mod's files stand ({@link ServerFiles#status}).
      */
     public Map<String, Object> page(boolean fresh, String series) {
+        return page(fresh, series, false);
+    }
+
+    /** The same with the week's history: seven days of samples, one point for each ten minutes ({@link #points}). */
+    public Map<String, Object> page(boolean fresh, String series, boolean week) {
         long now = System.currentTimeMillis();
+        long span = week ? WEEK : DAY;
+        long step = week ? WEEK_STEP : 60_000;
         long start = history.get();
         Map<String, Object> m = new LinkedHashMap<>();
         boolean running = running();
@@ -108,23 +122,29 @@ final class HealthPage extends DashboardPart {
         for (Metrics.Sample s : metrics.since(now - HOUR)) worstAll = Math.max(worstAll, s.mspt());
         if (worstAll >= 0) m.put("worstOverall", worstAll);
 
-        // The chart: the last day of the series, overall or one dimension's.
+        // The charts: the last day or week of the series, overall or one dimension's, and of the load.
         String key = series == null || series.isBlank() ? null : series;
         m.put("series", key);
-        m.put("chartFrom", Math.max(now - DAY, Math.max(start, metrics.recordedFrom(key != null))));
-        List<Map<String, Object>> points = new ArrayList<>();
-        for (Metrics.Sample s : metrics.since(now - DAY)) {
-            Map<String, Object> p = new LinkedHashMap<>();
-            p.put("time", s.time());
-            p.put("players", s.players());
-            p.put("mspt", key == null ? s.mspt() : s.dim(key));
-            points.add(p);
+        m.put("range", week ? "week" : "day");
+        m.put("step", step);
+        m.put("chartFrom", Math.max(now - span, Math.max(start, metrics.recordedFrom(key != null))));
+        m.put("loadFrom", Math.max(now - span, Math.max(start, metrics.recordedFrom(false))));
+        m.put("history", points(metrics.since(now - span), key, step));
+        // The player limit, which the load's chart measures the players by: the game's, or the settings' while it is off.
+        Players.Online online = state.online();
+        int limit = online != null ? online.max() : 0;
+        if (limit <= 0) {
+            try {
+                limit = Integer.parseInt(properties.get().getProperty("max-players", "0").strip());
+            } catch (NumberFormatException e) {
+                limit = 0;
+            }
         }
-        m.put("history", points);
+        if (limit > 0) m.put("playerLimit", limit);
 
         List<Map<String, Object>> lag = new ArrayList<>();
         List<Map<String, Object>> lagging = new ArrayList<>();
-        for (LogBook.Event e : log.eventsSince(now - DAY)) {
+        for (LogBook.Event e : log.eventsSince(now - span)) {
             if (e.kind().equals(LogBook.LAG)) lag.add(dashboard.logbookPage.eventJson(e));
             if (e.kind().equals(LogBook.LAGGING)) lagging.add(e.toJson());
         }
@@ -147,7 +167,14 @@ final class HealthPage extends DashboardPart {
         m.put("machine", machineNow);
         m.put("tracking", tracking.toJson());
         List<Map<String, Object>> crashList = new ArrayList<>();
-        for (Map<String, Object> c : crashes.list()) if (Json.number(c.get("time")) >= start) crashList.add(c);
+        for (Map<String, Object> c : crashes.list()) {
+            if (Json.number(c.get("time")) < start) continue;
+            // What the crash is, where one of the pack's crash rules knows it.
+            String file = Json.string(c.get("file"));
+            Map<String, Object> cause = crashRules.cause(file, Json.number(c.get("time")), () -> crashes.text(file));
+            if (cause != null) c.put("cause", cause);
+            crashList.add(c);
+        }
         m.put("crashes", crashList);
         m.putAll(problems(log.linesAfter(0, Integer.MAX_VALUE), history.get()));
         return m;
@@ -234,6 +261,36 @@ final class HealthPage extends DashboardPart {
 
     public String crashReport(String name) {
         return crashes.text(name);
+    }
+
+    /**
+     * The samples as a chart's points: the time, the players, the tick time (overall, or the dimension's with a key),
+     * and the game's memory and processor share where they were read. With a step longer than a minute, one point for
+     * each span of that length, at its last sample's time, with the highest value of each measure in it: a week drawn
+     * from every minute would be ten thousand points, and a short peak is what a chart of load must not lose.
+     */
+    static List<Map<String, Object>> points(List<Metrics.Sample> samples, String key, long step) {
+        List<Map<String, Object>> out = new ArrayList<>();
+        long span = Long.MIN_VALUE;
+        Map<String, Object> p = null;
+        for (Metrics.Sample s : samples) {
+            double mspt = key == null ? s.mspt() : s.dim(key);
+            long at = step > 60_000 ? Math.floorDiv(s.time(), step) : s.time();
+            if (p == null || at != span) {
+                span = at;
+                p = new LinkedHashMap<>();
+                p.put("players", s.players());
+                p.put("mspt", mspt);
+                out.add(p);
+            } else {
+                p.put("players", Math.max((Integer) p.get("players"), s.players()));
+                p.put("mspt", Math.max((Double) p.get("mspt"), mspt));
+            }
+            p.put("time", s.time());
+            if (s.memory() > 0) p.merge("memory", s.memory(), (a, b) -> Math.max((Long) a, (Long) b));
+            if (s.cpu() >= 0) p.merge("cpu", s.cpu(), (a, b) -> Math.max((Double) a, (Double) b));
+        }
+        return out;
     }
 
     /** A sample for the history: the players online, the tick times, and the game's memory and processor share. */

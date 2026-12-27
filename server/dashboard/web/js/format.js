@@ -38,6 +38,9 @@ export const clock = (time) => intl('DateTimeFormat', { timeStyle: 'short' }).fo
 export const gameClock = (ticks) =>
   clock(new Date(2026, 0, 1, (Math.floor(ticks / 1000) + 6) % 24, Math.floor(((ticks % 1000) * 60) / 1000)));
 
+/** A day of the week in short, for a chart's axis: Mon, Tue. */
+export const weekday = (time) => capitalize(intl('DateTimeFormat', { weekday: 'short' }).format(new Date(time)));
+
 export const clockSeconds = (time) => intl('DateTimeFormat', { timeStyle: 'medium' }).format(new Date(time));
 
 /** Gives the styles the length of the longest time of day in the page's language, for the columns of times. */

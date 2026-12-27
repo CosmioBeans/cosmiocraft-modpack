@@ -54,6 +54,11 @@ final class ServerTests {
     static void all(Path root, Runner r) {
         r.test("Tick times by dimension, and metrics.tsv from before them", () -> metrics(root.resolve("metrics")));
         r.test("The disk's free room once a day, and the days it lasts", () -> disk(root.resolve("disk")));
+        r.test("The note for players who join: once each, again after a change, and kept in its file",
+            () -> joinNote(root.resolve("join-note")));
+        r.test("A crash's cause by the pack's rules: those with advice for a server, and the mods folder against the release",
+            () -> crashRules(root.resolve("crash-rules")));
+        r.test("A chart's points: every sample of a day, the highest of each ten minutes of a week", ServerTests::chartPoints);
         r.test("Dimension names from the mods' language files", () -> dimensions(root.resolve("dimensions")));
         r.test("neoforge track answers, and their units", ServerTests::tracking);
         r.test("The history start leaves earlier history out, and deletes nothing", () -> historyStart(root.resolve("history")));
@@ -166,6 +171,155 @@ final class ServerTests {
     }
 
     // ---- Health -------------------------------------------------------------------------------------------------
+
+    private static void crashRules(Path server) throws IOException {
+        String rules = """
+            {"format": 1, "rules": [
+              {"id": "shaders", "text": ["shaderpack"], "fix": "shaders-off",
+               "title": {"en": "Shader Crash"}, "advice": {"en": "For the game on a player's computer."}},
+              {"id": "added-jar-conflict", "text": ["mod loading|mixin|crash"], "named_added_jar": true,
+               "title": {"en": "Incompatible Mod Added by Hand", "es": "Mod incompatible"},
+               "advice": {"en": "The app's advice."}, "server_advice": {"en": "The server's advice.", "es": "El consejo."}},
+              {"id": "missing-pinned-jar", "text": ["requires|dependenc"], "missing_pinned_jar": true,
+               "title": {"en": "Pack Mod Missing"}, "advice": {"en": "a"}, "server_advice": {"en": "Run the installer."}},
+              {"id": "out-of-memory", "text": ["java\\\\.lang\\\\.OutOfMemoryError: (?:Java heap space|GC overhead limit exceeded)"],
+               "title": {"en": "Out of Memory"}, "advice": {"en": "a"}, "server_advice": {"en": "Raise -Xmx."}},
+              {"id": "bad-pattern", "text": ["(unclosed"], "title": {"en": "T"}, "advice": {"en": "a"}, "server_advice": {"en": "s"}},
+              {"id": "no-english", "text": ["x"], "title": {"en": "T"}, "advice": {"en": "a"}, "server_advice": {"es": "s"}},
+              {"id": "no-condition", "title": {"en": "T"}, "advice": {"en": "a"}, "server_advice": {"en": "s"}}
+            ]}""";
+        // Only the rules with advice for a server, and of those the ones that can be read.
+        List<CrashRules.Rule> read = CrashRules.read(rules);
+        List<String> ids = new ArrayList<>();
+        for (CrashRules.Rule r : read) ids.add(r.id());
+        same(List.of("added-jar-conflict", "missing-pinned-jar", "out-of-memory"), ids);
+        same(List.of(), CrashRules.read("{\"format\": 2, \"rules\": []}"));
+        same(List.of(), CrashRules.read("not JSON"));
+
+        CrashRules.Jars none = new CrashRules.Jars(List.of(), List.of());
+        CrashRules.Jars added = new CrashRules.Jars(List.of("extra-mod-1.0.jar", "Other.jar"), List.of());
+        String modList = "\t\textra-mod-1.0.jar                  |Extra Mod                     |extra                         |1.0\n";
+        // Capitals aside, and the advice is the server's.
+        CrashRules.Cause memory = CrashRules.match(read, "java.lang.outofmemoryerror: Java heap space\n\tat x", none);
+        same("out-of-memory", memory.id());
+        same(Map.of("en", "Raise -Xmx."), memory.advice());
+        same(null, memory.toJson().get("jars"));
+        // A jar the mod list names is only loaded: the crash has to name it elsewhere.
+        same(null, CrashRules.match(read, "Mod loading has failed\n" + modList, added));
+        CrashRules.Cause conflict = CrashRules.match(read, "Mixin apply failed\n\tat extra-mod-1.0.jar//Extra.run\n" + modList, added);
+        same("added-jar-conflict", conflict.id());
+        same(List.of("extra-mod-1.0.jar"), conflict.jars());
+        same(Map.of("en", "The server's advice.", "es", "El consejo."), conflict.toJson().get("advice"));
+        // The first rule that matches wins; a rule about missing jars needs one missing.
+        same(null, CrashRules.match(read, "Mod X requires Y", none));
+        same(List.of("a.jar", "b.jar"),
+            CrashRules.match(read, "Mod X requires Y", new CrashRules.Jars(List.of(), List.of("b.jar", "a.jar"))).jars());
+        same(null, CrashRules.match(read, "java.lang.NullPointerException", added));
+
+        // The mods folder against the release's list; without the list nothing is known.
+        Files.createDirectories(server.resolve("mods"));
+        Files.writeString(server.resolve("mods/kept-1.jar"), "");
+        Files.writeString(server.resolve("mods/own.jar"), "");
+        Files.writeString(server.resolve("mods/readme.txt"), "");
+        same(none, CrashRules.jars(server));
+        Path pack = Files.createDirectories(server.resolve("cosmiocraft/release/pack"));
+        Files.writeString(pack.resolve("server-mods.tsv"), "kept-1.jar\thash\t1\turl\tKept\ngone-2.jar\thash\t2\turl\tGone\n");
+        same(new CrashRules.Jars(List.of("own.jar"), List.of("gone-2.jar")), CrashRules.jars(server));
+
+        // A report's cause through the release's own file, and none without the file.
+        CrashRules live = new CrashRules(server);
+        same(null, live.cause("crash-1.txt", 1, () -> "Mod X requires Y"));
+        Files.writeString(pack.resolve("crash-rules.json"), rules);
+        same("missing-pinned-jar", live.cause("crash-2.txt", 1, () -> "Mod X requires Y").get("id"));
+        same(List.of("gone-2.jar"), live.cause("crash-2.txt", 1, () -> "another text is not read while the answer is kept").get("jars"));
+        same(null, live.cause("crash-3.txt", 1, () -> "nothing known"));
+    }
+
+    private static void joinNote(Path data) throws Exception {
+        Files.createDirectories(data);
+        List<String> sent = new ArrayList<>();
+        String[] answer = {""};
+        boolean[] down = {false};
+        JoinNote.Game game = command -> {
+            if (down[0]) throw new IOException("no RCON");
+            sent.add(command);
+            return answer[0];
+        };
+        JoinNote note = new JoinNote(data, game);
+        same("", note.toJson().get("text"));
+        same(false, note.joined("Ana"));
+        same(0, sent.size());
+
+        // One line: line breaks and runs of spaces become one space; too long a note is refused.
+        note.set("  The Nether resets\non  Sunday. ");
+        same("The Nether resets on Sunday.", note.text());
+        same(0, note.toJson().get("shown"));
+        try {
+            note.set("x".repeat(JoinNote.MOST + 1));
+            throw new AssertionError("a note that is too long was taken");
+        } catch (RequestError expected) {
+            same("The Nether resets on Sunday.", note.text());
+        }
+
+        // Each player once, whatever the capitals of the name; the text goes out as JSON, quotes and all.
+        same(true, note.joined("Ana"));
+        same("tellraw Ana [\"\",{\"text\":\"[Server] \",\"color\":\"gold\"},{\"text\":\"The Nether resets on Sunday.\"}]", sent.get(0));
+        same(false, note.joined("ana"));
+        same(1, sent.size());
+        same(1, note.toJson().get("shown"));
+        // A player the game no longer finds, or RCON down: not shown, so the next join tries again.
+        answer[0] = "No player was found";
+        same(false, note.joined("Ben"));
+        down[0] = true;
+        same(false, note.joined("Ben"));
+        down[0] = false;
+        answer[0] = "";
+        same(true, note.joined("Ben"));
+        // A name that could be more than a name is never put in a command.
+        same(false, note.joined("@a"));
+        same(false, note.joined("Cy run say hi"));
+        same(null, JoinNote.command("a b", "text"));
+        yes(JoinNote.command(".Bedrock_Player", "say \"hi\"").endsWith("{\"text\":\"say \\\"hi\\\"\"}]"), "quotes are escaped");
+
+        // Kept in its file: a restarted dashboard shows it to nobody twice. The same text again changes nothing.
+        JoinNote again = new JoinNote(data, game);
+        same("The Nether resets on Sunday.", again.text());
+        same(2, again.toJson().get("shown"));
+        again.set("The Nether resets on Sunday.");
+        same(false, again.joined("Ana"));
+        // A changed note is for everyone again; an empty one is no note.
+        again.set("The End opens on Friday.");
+        same(0, again.toJson().get("shown"));
+        same(true, again.joined("Ana"));
+        again.set("");
+        same(false, again.joined("Dee"));
+        same(null, again.toJson().get("since"));
+    }
+
+    private static void chartPoints() {
+        long t = 1_800_000_000_000L - 1_800_000_000_000L % HealthPage.WEEK_STEP;
+        List<Metrics.Sample> samples = List.of(
+            new Metrics.Sample(t, 1, 20, 12.0, 1000, 0.10),
+            new Metrics.Sample(t + 60_000, 3, 20, 48.0, -1, -1),
+            new Metrics.Sample(t + 120_000, 2, 20, -1, 3000, 0.40),
+            new Metrics.Sample(t + HealthPage.WEEK_STEP, 0, 20, 5.0, 2000, 0.05),
+            new Metrics.Sample(t + HealthPage.WEEK_STEP + 60_000, 0, 20, 6.0, -1, -1));
+        // A day: every sample; a measure that was not read is left out, and a tick time not read stays -1.
+        List<Map<String, Object>> day = HealthPage.points(samples, null, 60_000);
+        same(5, day.size());
+        same(Map.of("players", 1, "mspt", 12.0, "time", t, "memory", 1000L, "cpu", 0.10), day.get(0));
+        same(Map.of("players", 3, "mspt", 48.0, "time", t + 60_000), day.get(1));
+        same(-1.0, day.get(2).get("mspt"));
+        // A week: one point for each ten minutes, at its last sample, with the highest of each measure.
+        List<Map<String, Object>> week = HealthPage.points(samples, null, HealthPage.WEEK_STEP);
+        same(2, week.size());
+        same(Map.of("players", 3, "mspt", 48.0, "time", t + 120_000, "memory", 3000L, "cpu", 0.40), week.get(0));
+        same(Map.of("players", 0, "mspt", 6.0, "time", t + HealthPage.WEEK_STEP + 60_000, "memory", 2000L, "cpu", 0.05),
+            week.get(1));
+        // A dimension's key gives that dimension's tick time; a sample without it has none.
+        same(-1.0, HealthPage.points(samples, "minecraft:the_nether", 60_000).get(0).get("mspt"));
+        same(List.of(), HealthPage.points(List.of(), null, HealthPage.WEEK_STEP));
+    }
 
     private static void disk(Path data) throws IOException {
         Files.createDirectories(data);

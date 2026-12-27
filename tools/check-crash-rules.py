@@ -26,7 +26,7 @@ TYPES_FILE = os.path.join(ROOT, "app", "src", "shared", "types.ts")
 # The format this file is written in, and the one the app reads (CRASH_RULES_FORMAT in app/src/core/help/crash-rules.ts).
 FORMAT = 1
 FIXES = ("move-added-jars", "restore-pinned", "raise-memory", "shaders-off")
-FIELDS = {"id", "text", "added_jar", "named_added_jar", "missing_pinned_jar", "fix", "title", "advice"}
+FIELDS = {"id", "text", "added_jar", "named_added_jar", "missing_pinned_jar", "fix", "title", "advice", "server_advice"}
 ID = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 # Group openers other than (?: (?= (?! (?<= (?<! differ between Python and JavaScript, or are Python's only.
 ODD_GROUP = re.compile(r"\(\?(?![:=!]|<[=!])")
@@ -78,7 +78,10 @@ def words_problems(where, words, langs):
 
 def check(path=RULES_FILE):
     """The rules file and its problems; an empty list means it's fine."""
-    rel = os.path.relpath(path, ROOT).replace(os.sep, "/")
+    try:
+        rel = os.path.relpath(path, ROOT).replace(os.sep, "/")
+    except ValueError:  # Windows: a file on another drive than the repository
+        rel = path
     try:
         with open(path, "rb") as f:
             data = tomllib.load(f)
@@ -127,11 +130,14 @@ def check(path=RULES_FILE):
             problems.append(f"{where}: move-added-jars needs added_jar or named_added_jar, to know which jars")
         problems += words_problems(f"{where}: title", rule.get("title"), langs)
         problems += words_problems(f"{where}: advice", rule.get("advice"), langs)
+        # The dashboard's advice for a server's owner: only on the rules that can happen on a server.
+        if "server_advice" in rule:
+            problems += words_problems(f"{where}: server_advice", rule["server_advice"], langs)
     return data, problems
 
 
 def release_json(data):
-    """The rules as the app reads them, in pack/crash-rules.json."""
+    """The rules as the app and the dashboard read them, in pack/crash-rules.json."""
     return {
         "format": data["format"],
         "rules": [{
@@ -143,6 +149,8 @@ def release_json(data):
             "fix": r.get("fix") or None,
             "title": r["title"],
             "advice": r["advice"],
+            # Only where a rule has it: the app reads the fields above and passes over this one.
+            **({"server_advice": r["server_advice"]} if "server_advice" in r else {}),
         } for r in data["rule"]],
     }
 

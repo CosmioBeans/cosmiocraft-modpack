@@ -3,10 +3,12 @@
 // the game's own choices for it show above the command line, as they do in the game's chat (choices.js).
 import { get, post } from '../api.js';
 import {
-  h, fill, sq, button, code, words, pageHead, panel, scrollArea, errorText, showEmpty, showLoading, loader, segments,
+  h, fill, sq, button, linkButton, code, words, pageHead, panel, scrollArea, errorText, showEmpty, showLoading, loader,
+  segments,
 } from '../ui.js';
 import { t } from '../i18n.js';
-import { clockSeconds } from '../format.js';
+import { choice } from '../pickers.js';
+import { clockSeconds, dayName } from '../format.js';
 import { highlight } from '../highlight.js';
 import { commandChoices } from './console/choices.js';
 
@@ -68,7 +70,46 @@ export async function show(main, ctx) {
 
   const log = scrollArea(h('div', { class: 'log', tabindex: '0', role: 'log', 'aria-label': C.log, 'aria-live': 'off' }));
   const promptBox = h('div', { class: 'prompt-box' });
-  const frame = panel(C.log, { size: 'grow', flush: true });
+  // The game's log files: the one written now and the earlier days', to open in the browser or to keep.
+  let logFile = 'latest.log';
+  const logHref = (open) => `/api/log/${encodeURIComponent(logFile)}${open ? '?open=1' : ''}`;
+  const openLog = linkButton(C.logOpen, logHref(true), 'compact', { target: '_blank', rel: 'noopener' });
+  const keepLog = linkButton(C.logDownload, logHref(false), 'compact', { download: '' });
+  const logChoice = choice({
+    id: 'log-file',
+    label: C.logFile,
+    options: [{ value: logFile, label: C.logNow }],
+    value: logFile,
+    onchange: (name) => logChosen(name),
+  });
+  function logChosen(name) {
+    logFile = name;
+    openLog.href = logHref(true);
+    keepLog.href = logHref(false);
+  }
+  /** A log file's name in the chooser: its day, with its number among that day's files when there are several. */
+  function logFilesRead(files) {
+    const perDay = new Map();
+    for (const f of files) if (f.day) perDay.set(f.day, (perDay.get(f.day) ?? 0) + 1);
+    // The log written now is a file of today: an earlier one of today is a part of the day, not the whole of it.
+    const now = new Date();
+    const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    if (perDay.has(today)) perDay.set(today, perDay.get(today) + 1);
+    if (files.length) logChoice.options = files.map((f) => {
+      if (!f.day) return { value: f.name, label: C.logNow };
+      const [y, m, d] = f.day.split('-').map(Number);
+      const day = dayName(new Date(y, m - 1, d).getTime());
+      return { value: f.name, label: perDay.get(f.day) > 1 ? C.logPart(day, f.part) : day };
+    });
+    // A file that is gone, such as an archive the owner deleted, leaves the chooser on the first one.
+    if (files.length) logChosen(logChoice.value);
+    // A server that has never run has no log: nothing to open or keep.
+    logChoice.hidden = files.length === 0;
+    openLog.hidden = files.length === 0;
+    keepLog.hidden = files.length === 0;
+  }
+  const readLogFiles = () => get('logs').then((r) => logFilesRead(r.logs), () => {});
+  const frame = panel(C.log, { size: 'grow', flush: true, tools: [logChoice, openLog, keepLog] });
   fill(frame.body, log);
   frame.append(promptBox);
   const status = h('div', { class: 'page-status' });
@@ -270,6 +311,7 @@ export async function show(main, ctx) {
       last = lines.length ? Math.floor(lines[lines.length - 1].seq) : 0;
       render();
       drawPrompt();
+      readLogFiles();
     },
     panels: [{ body: log }],
     status,

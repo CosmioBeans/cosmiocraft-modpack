@@ -13,6 +13,7 @@ import { settingsPanel } from './settings.js';
 import { packView } from './server/pack.js';
 import { listingView } from './server/listing.js';
 import { restartView } from './server/restart.js';
+import { joinNoteView } from './server/note.js';
 import { dashboardView } from './server/dashboard.js';
 
 export async function show(main, ctx) {
@@ -21,6 +22,7 @@ export async function show(main, ctx) {
   const pack = panel(S.pack);
   const listing = panel(S.listing, { size: 'grow' });
   const restart = panel(S.plan);
+  const joinNote = panel(S.note);
   const settings = settingsPanel(() => soon());
   const history = panel(S.history);
   const certificate = panel(S.certificate);
@@ -28,7 +30,7 @@ export async function show(main, ctx) {
   const sessions = panel(S.sessions, { size: 'grow', flush: true });
   const status = h('div', { class: 'page-status' });
   const views = {
-    server: h('div', { class: 'columns game-view' }, h('div', { class: 'column' }, pack, restart), h('div', { class: 'column' }, listing)),
+    server: h('div', { class: 'columns game-view' }, h('div', { class: 'column' }, pack, restart, joinNote), h('div', { class: 'column' }, listing)),
     settings: h('div', { class: 'columns one' }, h('div', { class: 'column' }, settings.el)),
     dashboard: h('div', { class: 'columns stack-early' },
       h('div', { class: 'column' }, certificate, history), h('div', { class: 'column' }, password, sessions)),
@@ -58,10 +60,11 @@ export async function show(main, ctx) {
       packPart.draw();
       listingPart.draw();
       restartPart.draw();
+      notePart.draw();
       settings.draw(data);
       own.draw();
     },
-    panels: [pack, listing, restart, settings.el, history, certificate, password, sessions],
+    panels: [pack, listing, restart, joinNote, settings.el, history, certificate, password, sessions],
     status,
   });
   const soon = coalesce(load, 700);
@@ -85,6 +88,7 @@ export async function show(main, ctx) {
   const packPart = packView(pack, shared);
   const listingPart = listingView(listing, shared);
   const restartPart = restartView(restart, shared);
+  const notePart = joinNoteView(joinNote, shared);
   const own = dashboardView({ certificate, history, password, sessions }, shared);
 
   const off = ctx.on('logbook', (e) => {

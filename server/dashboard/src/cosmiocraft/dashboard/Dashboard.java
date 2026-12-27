@@ -44,6 +44,7 @@ public final class Dashboard {
     final Attention attention;
     final Dismissed dismissed;
     final HistoryStart history;
+    final JoinNote joinNote;
     final Dimensions dimensions;
     final Tracking tracking = new Tracking();
     final ServerList serverList;
@@ -67,6 +68,8 @@ public final class Dashboard {
     private volatile long placesAt;
     /** Held while a start, stop or restart or a world backup checks that the other isn't running and claims its turn. */
     final Object actions = new Object();
+    /** How long after a join the note for players who join is sent. */
+    private static final int JOIN_NOTE_SECONDS = 5;
     private volatile long extraSampleAt;
     private volatile List<String> backupNames = List.of();
     private volatile long backupNamesAt;
@@ -112,6 +115,7 @@ public final class Dashboard {
         this.attention = new Attention(config, log, players, crashes, machine, backups, pack, files);
         this.dismissed = new Dismissed(config.data);
         this.history = new HistoryStart(config.data);
+        this.joinNote = new JoinNote(config.data, rcon::run);
         this.dimensions = new Dimensions(config.server);
         this.serverList = new ServerList(config, properties);
         this.settings = new GameSettings(config.server, properties);
@@ -271,6 +275,13 @@ public final class Dashboard {
         // A lag line is followed by a sample soon after, whose tick times cover the ticks it was about.
         log.listen(o -> {
             if (o instanceof LogBook.Event e && e.kind().equals(LogBook.LAG)) sampleSoon();
+        });
+        // The note for players who join, a few seconds after the join: the game then shows chat to the player.
+        log.listen(o -> {
+            if (o instanceof LogBook.Event e && e.kind().equals(LogBook.JOINED) && !joinNote.text().isEmpty()) {
+                String name = e.player();
+                timers.schedule(safely(() -> joinNote.joined(name)), JOIN_NOTE_SECONDS, TimeUnit.SECONDS);
+            }
         });
     }
 

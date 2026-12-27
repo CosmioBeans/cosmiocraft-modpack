@@ -66,7 +66,12 @@ public final class Tests {
             test("RCON: only commands that read are sent again", Tests::rconNoResend);
             test("A command that hangs ends at its time limit", Tests::commandTimeLimit);
             test("The log becomes a logbook", () -> logbook(root.resolve("log")));
+            test("The logbook's search: a view's events, a text, and an action by its wording",
+                () -> logbookSearch(root.resolve("search")));
             test("A log begun at midnight carries on the run", () -> midnight(root.resolve("midnight")));
+            test("Sessions: joins and departures, a stop, a stop nobody told of, and who is online now", Tests::sessions);
+            test("The board of records: the three with the most of each, and nobody with nothing", Tests::board);
+            test("The game's log files: the newest first, and no other file of the folder", () -> logFiles(root.resolve("logfiles")));
             test("A log begun by the launcher is a new run", () -> restart(root.resolve("restart")));
             test("Midnight and a restart while the log is followed", () -> liveRoll(root.resolve("live")));
             test("The reason for a kick or a ban in its event", Tests::because);
@@ -702,6 +707,64 @@ public final class Tests {
         same(null, log.startedAt());
     }
 
+    private static void logbookSearch(Path server) throws IOException {
+        Files.createDirectories(server.resolve("logs"));
+        String day = "06Dec2026 ";
+        List<String> lines = List.of(
+            "[" + day + "09:00:10.000] " + DONE,
+            "[" + day + "09:05:00.000] " + LIST + "Alexandra_Rios[/203.0.113.5:50000] logged in with entity id 1 at (1.0, 64.0, 2.0)",
+            "[" + day + "09:05:00.100] " + MAIN + "Alexandra_Rios joined the game",
+            "[" + day + "09:06:00.000] " + MAIN + "<Alexandra_Rios> where is the stone quarry",
+            "[" + day + "09:07:00.000] " + LOGIN + "Ferret_99 (/198.51.100.2:1234) lost connection: You are not white-listed on this server!",
+            "[" + day + "09:11:00.000] " + MAIN + "Alexandra_Rios has made the advancement [Stone Age]",
+            "[" + day + "09:12:00.000] " + MAIN + "Alexandra_Rios fell from a high place",
+            "[" + day + "09:13:00.000] " + MAIN + "Alexandra_Rios left the game");
+        Files.write(server.resolve("logs").resolve("latest.log"), lines, StandardCharsets.UTF_8);
+        LogBook log = new LogBook(server, ZoneId.of("UTC"));
+        log.loadHistory();
+        log.note(LogBook.DASHBOARD, null, "Signed in from 203.0.113.7", Map.of("what", "signIn", "from", "203.0.113.7"));
+        log.note(LogBook.DASHBOARD, null, "World backup world-x.tar.gz", Map.of("what", "backup", "file", "world-x.tar.gz"));
+
+        same(null, EventFilter.of(null, null, List.of(), List.of(), true));
+        same(null, EventFilter.of("all", " ", List.of(), List.of(), true));
+        // A view's kinds; an action is the server's unless it is about signing in.
+        same(List.of("left", "refused", "joined"), kinds(search(log, "players", null, List.of(), true)));
+        same(List.of("death"), kinds(search(log, "deaths", null, List.of(), true)));
+        same(List.of("advancement"), kinds(search(log, "quests", null, List.of(), true)));
+        same(List.of("dashboard", "started"), kinds(search(log, "server", null, List.of(), true)));
+        same("backup", search(log, "server", null, List.of(), true).get(0).detail().get("what"));
+        same("signIn", search(log, "signins", null, List.of(), true).get(0).detail().get("what"));
+        // A text, whatever its capitals: in an event's own text, its player or a value of its detail.
+        same(List.of("advancement", "chat"), kinds(search(log, null, "STONE", List.of(), true)));
+        same(List.of("advancement"), kinds(search(log, null, "stone", List.of(), false)));
+        same(List.of("refused"), kinds(search(log, null, "ferret", List.of(), true)));
+        same(List.of("refused"), kinds(search(log, null, "198.51.100", List.of(), true)));
+        same(List.of("dashboard"), kinds(search(log, null, "world-x", List.of(), true)));
+        same(List.of("dashboard"), kinds(search(log, null, "203.0.113.7", List.of(), true)));
+        // An action's English note is not what the page shows: the page names the actions its wording finds.
+        same(List.of(), kinds(search(log, null, "signed in", List.of(), true)));
+        same(List.of("dashboard"), kinds(search(log, null, "sesión", List.of("signIn"), true)));
+        same(List.of(), kinds(search(log, "players", "sesión", List.of("signIn"), true)));
+        // The same for the words the page writes for a kind of event: every event of the kind, within the view.
+        same(List.of("left", "joined"),
+            kinds(log.eventsBefore(0, 0, 400, EventFilter.of(null, "entró", List.of("joined", "left"), List.of(), true))));
+        same(List.of(), kinds(log.eventsBefore(0, 0, 400, EventFilter.of("deaths", "entró", List.of("joined"), List.of(), true))));
+        // A kind's name is no action's, and an action's no kind's.
+        same(List.of(), kinds(log.eventsBefore(0, 0, 400, EventFilter.of(null, "zzz", List.of("signIn"), List.of("joined"), true))));
+        // The code of an action is no text of it.
+        same(List.of(), kinds(search(log, null, "signIn", List.of(), true)));
+        // A page of a search goes on after its oldest event, among the matches only.
+        List<LogBook.Event> all = search(log, null, "alexandra", List.of(), true);
+        same(List.of("left", "death", "advancement", "chat", "joined"), kinds(all));
+        LogBook.Event third = all.get(2);
+        same(List.of("chat", "joined"), kinds(log.eventsBefore(third.time(), third.seq(), 400,
+            EventFilter.of(null, "alexandra", List.of(), List.of(), true))));
+    }
+
+    private static List<LogBook.Event> search(LogBook log, String view, String text, List<String> actions, boolean chat) {
+        return log.eventsBefore(0, 0, 400, EventFilter.of(view, text, List.of(), actions, chat));
+    }
+
     private static final String MAIN = "[Server thread/INFO] [net.minecraft.server.MinecraftServer/]: ";
     private static final String LIST = "[Server thread/INFO] [net.minecraft.server.players.PlayerList/]: ";
     private static final String LOGIN = "[Server thread/INFO] [net.minecraft.server.network.ServerLoginPacketListenerImpl/]: ";
@@ -727,6 +790,121 @@ public final class Tests {
         try (OutputStream out = new GZIPOutputStream(Files.newOutputStream(logs.resolve(name)))) {
             out.write((String.join("\n", lines) + "\n").getBytes(StandardCharsets.UTF_8));
         }
+    }
+
+    private static void board() {
+        List<Map<String, Object>> players = List.of(
+            Map.of("name", "Ana", "playSeconds", 7200L, "metres", 900L, "mobKills", 0L, "deaths", 2L),
+            Map.of("name", "ben", "playSeconds", 7200L, "metres", 5000L, "mobKills", 12L, "deaths", 0L),
+            Map.of("name", "Cy", "playSeconds", 60L, "metres", 10L, "deaths", 0L),
+            Map.of("name", "Dee", "playSeconds", 9000L, "metres", 1L, "deaths", 0L),
+            Map.of("name", "Never Joined"));
+        Map<String, Object> quests = Map.of("total", 300, "teams", List.of(
+            Map.of("name", "Miners", "party", true, "members", List.of("Ana", "ben"), "done", 40),
+            Map.of("name", "", "party", false, "members", List.of("Cy"), "done", 55),
+            Map.of("name", "Idle", "party", true, "members", List.of("Dee"), "done", 0)));
+        List<Map<String, Object>> board = PlayersPage.board(players, quests);
+        List<Object> records = new ArrayList<>();
+        for (Map<String, Object> b : board) records.add(b.get("record"));
+        same(List.of("playSeconds", "metres", "mobKills", "deaths", "quests"), records);
+        // Three at most, the most first; the same amount in the order of the names, capitals aside.
+        same(List.of(Map.of("name", "Dee", "value", 9000L), Map.of("name", "Ana", "value", 7200L), Map.of("name", "ben", "value", 7200L)),
+            board.get(0).get("top"));
+        same(List.of(Map.of("name", "ben", "value", 5000L), Map.of("name", "Ana", "value", 900L), Map.of("name", "Cy", "value", 10L)),
+            board.get(1).get("top"));
+        // Nobody with nothing: one player has killed a mob, one has died.
+        same(List.of(Map.of("name", "ben", "value", 12L)), board.get(2).get("top"));
+        same(List.of(Map.of("name", "Ana", "value", 2L)), board.get(3).get("top"));
+        // A party by its name, a player alone by theirs.
+        same(List.of(Map.of("name", "Cy", "value", 55L), Map.of("name", "Miners", "value", 40L)), board.get(4).get("top"));
+        // A record nobody has anything of is left out; so is the quest book where there is none.
+        same(List.of(), PlayersPage.board(List.of(Map.of("name", "Ana", "playSeconds", 0L)), null));
+    }
+
+    private static void sessions() {
+        long h = 3_600_000L;
+        long from = 100 * h;
+        long now = from + 48 * h;
+        long[] seq = {0};
+        java.util.function.BiFunction<Long, String[], LogBook.Event> at = (time, what) -> new LogBook.Event(++seq[0], time,
+            what[0], what.length > 1 ? what[1] : null, "",
+            what.length > 2 ? Map.<String, Object>of("since", Long.parseLong(what[2])) : Map.<String, Object>of());
+        List<LogBook.Event> events = new ArrayList<>();
+        // Ana was online before the span began: her departure tells since when, and the span cuts it.
+        events.add(at.apply(from + h, new String[] {LogBook.LEFT, "Ana", String.valueOf(from - 5 * h)}));
+        // Ben joins and leaves; Ana joins and the server stops with her online.
+        events.add(at.apply(from + 2 * h, new String[] {LogBook.JOINED, "Ben"}));
+        events.add(at.apply(from + 3 * h, new String[] {LogBook.LEFT, "Ben"}));
+        events.add(at.apply(from + 4 * h, new String[] {LogBook.JOINED, "Ana"}));
+        events.add(at.apply(from + 6 * h, new String[] {LogBook.STOPPED}));
+        events.add(at.apply(from + 7 * h, new String[] {LogBook.STARTED}));
+        // Cy joins; the process is ended without a word. The stop is told of at the next start, ten hours later.
+        events.add(at.apply(from + 8 * h, new String[] {LogBook.JOINED, "Cy"}));
+        events.add(at.apply(from + 9 * h, new String[] {LogBook.DEATH, "Cy"}));
+        events.add(new LogBook.Event(++seq[0], from + 19 * h, LogBook.STOPPED, null, "", Map.of("unexpected", true)));
+        events.add(at.apply(from + 19 * h, new String[] {LogBook.STARTED}));
+        // Ben is online now, since two hours ago; Dee's join has no departure and she is not online: left out.
+        events.add(at.apply(from + 40 * h, new String[] {LogBook.JOINED, "Dee"}));
+        events.add(at.apply(from + 46 * h, new String[] {LogBook.JOINED, "Ben"}));
+        List<Map<String, Object>> read = Sessions.of(events, from, now, Map.of("Ben", from + 46 * h));
+
+        List<String> names = new ArrayList<>();
+        for (Map<String, Object> p : read) names.add((String) p.get("name"));
+        // The most time first: Ana 1 + 2 hours, Ben 1 + 2, Cy 1.
+        same(List.of("Ana", "Ben", "Cy"), names);
+        same(3 * h, read.get(0).get("total"));
+        same(List.of(Map.of("from", from, "to", from + h), Map.of("from", from + 4 * h, "to", from + 6 * h)),
+            read.get(0).get("sessions"));
+        same(List.of(Map.of("from", from + 2 * h, "to", from + 3 * h), Map.of("from", from + 46 * h, "to", now, "open", true)),
+            read.get(1).get("sessions"));
+        // The end nobody told of is the last event before it, not the next start.
+        same(List.of(Map.of("from", from + 8 * h, "to", from + 9 * h)), read.get(2).get("sessions"));
+        same(List.of(), Sessions.of(List.of(), from, now, Map.of()));
+        // Online since before the span: the session starts at the span's start.
+        same(List.of(Map.of("from", from, "to", now, "open", true)),
+            Sessions.of(List.of(), from, now, Map.of("Ana", from - h)).get(0).get("sessions"));
+    }
+
+    private static void logFiles(Path server) throws IOException {
+        LogFiles files = new LogFiles(server);
+        same(List.of(), files.list());
+        same(null, files.find(LogFiles.LATEST));
+        Path logs = server.resolve("logs");
+        archive(logs, 2, 1, List.of("two days ago"));
+        archive(logs, 1, 1, List.of("yesterday, first"));
+        archive(logs, 1, 2, List.of("yesterday, second"));
+        archive(logs, 1, 10, List.of("yesterday, tenth"));
+        Files.writeString(logs.resolve("latest.log"), "today\n");
+        Files.writeString(logs.resolve("debug.log"), "not listed\n");
+        Files.writeString(logs.resolve("notes-1.log.gz"), "not one of the game's\n");
+        Files.createDirectories(logs.resolve("2026-01-01-1.log.gz"));
+        String yesterday = LocalDate.now(ZoneId.of("UTC")).minusDays(1).toString();
+        String before = LocalDate.now(ZoneId.of("UTC")).minusDays(2).toString();
+        List<String> names = new ArrayList<>();
+        for (LogFiles.LogFile f : files.list()) names.add(f.name());
+        // By day, then by the part's number, not by the name's letters.
+        same(List.of("latest.log", yesterday + "-10.log.gz", yesterday + "-2.log.gz", yesterday + "-1.log.gz",
+            before + "-1.log.gz"), names);
+        LogFiles.LogFile second = files.list().get(2);
+        same(yesterday, second.day());
+        same(2, second.part());
+        same(null, files.list().get(0).toJson().get("day"));
+        // Only the game's logs are found: no other file, no folder, no path out of the logs folder.
+        for (String name : new String[] {"debug.log", "notes-1.log.gz", "2026-01-01-1.log.gz", "../server.properties",
+            "..\\server.properties", "logs/latest.log", "", null}) {
+            same(null, files.find(name));
+        }
+        // An archive's text is unpacked; to keep, the file is sent as it is.
+        Path packed = files.find(yesterday + "-2.log.gz");
+        ByteArrayOutputStream text = new ByteArrayOutputStream();
+        LogFiles.text(packed, text);
+        same("yesterday, second\n", text.toString(StandardCharsets.UTF_8));
+        ByteArrayOutputStream kept = new ByteArrayOutputStream();
+        LogFiles.copy(packed, kept);
+        same(Files.size(packed), (long) kept.size());
+        ByteArrayOutputStream now = new ByteArrayOutputStream();
+        LogFiles.text(files.find("latest.log"), now);
+        same("today\n", now.toString(StandardCharsets.UTF_8));
     }
 
     private static List<String> kinds(List<LogBook.Event> events) {

@@ -1,4 +1,5 @@
-// Health: how long the game's ticks take, overall and in each dimension, now and over the last day; on request, the
+// Health: how long the game's ticks take, overall and in each dimension, now and over the last day or week, with the
+// load of that time (players, memory and processor, each as a share of its limit); on request, the
 // entities and block entities that cost the most; memory and processor; crash reports, and warnings and errors by
 // source. With the server mod's state.json fresh, the tick times come from it, with chunks, entities and players by
 // dimension; otherwise from neoforge tps, and the page says why. The page fits the window: the dimensions, the
@@ -6,10 +7,13 @@
 import { get, post, getText } from '../api.js';
 import {
   h, fill, redraw, sq, button, rowButton, action, pageHead, panel, errorText, reportToggle, showEmpty, loader, values, cell, idText,
+  segments,
 } from '../ui.js';
-import { t } from '../i18n.js';
+import { t, language } from '../i18n.js';
 import { lineChart } from '../chart.js';
-import { clock, clockSeconds, when, bytes, ago, dayName, number, percent, ms, micros, tps, secondsLong, duration } from '../format.js';
+import {
+  clock, clockSeconds, dayTime, when, bytes, ago, dayName, number, percent, ms, micros, tps, secondsLong, duration,
+} from '../format.js';
 
 const BUDGET = 50;
 const HOUR = 3_600_000;
@@ -27,7 +31,16 @@ export async function show(main, ctx) {
   const H = t.health;
   const head = pageHead(H.title);
   const dims = panel(H.dimensions, { size: 'grow', flush: true });
-  const day = panel(H.day, { flush: true });
+  // The history's length: a day of every minute, or a week of ten minutes each.
+  let range = 'day';
+  const ranges = segments(H.range, [['day', H.rangeDay], ['week', H.rangeWeek]], async (key) => {
+    if (key === range) return;
+    range = key;
+    ranges.choose(key);
+    await load();
+  });
+  ranges.choose(range);
+  const day = panel(H.day, { flush: true, tools: ranges.el });
   day.classList.add('day');
   const tracking = panel(H.tracking, { size: 'grow', flush: true });
   const joins = panel(H.joins, { flush: true });
@@ -45,6 +58,7 @@ export async function show(main, ctx) {
   let series = null;
   let fresh = true;
   let figure = null;
+  let loadFigure = null;
   let poll = null;
   const openReports = new Set();
 
@@ -53,6 +67,7 @@ export async function show(main, ctx) {
       const q = new URLSearchParams();
       if (fresh) q.set('fresh', '1');
       if (series) q.set('series', series);
+      if (range === 'week') q.set('range', 'week');
       fresh = false;
       return get(`health?${q}`);
     },
@@ -179,19 +194,29 @@ export async function show(main, ctx) {
     await load();
   }
 
-  // ---- the last 24 hours ----------------------------------------------------------------------------------------
+  // ---- the last 24 hours, or the last week -------------------------------------------------------------------------
 
   function drawDay() {
     figure?.stop();
+    loadFigure?.stop();
+    const week = data.range === 'week';
+    day.rename(week ? H.week : H.day);
     const to = Date.now();
-    const from = to - DAY;
+    const from = to - (week ? 7 * DAY : DAY);
+    // A line goes on over two missed samples, and breaks where the server was not running.
+    const gap = 3 * (data.step ?? 60_000);
+    const time = week ? dayTime : clock;
+    const note = (recordedFrom) => [week ? H.weekNote : null, recordedFrom > from + SLACK ? H.since(when(recordedFrom)) : null]
+      .filter(Boolean).join(', ') || null;
     figure = lineChart({
       title: series ? H.tickChartOf(dimensionName(series)) : H.tickChart,
-      note: data.chartFrom > from + SLACK ? H.since(when(data.chartFrom)) : null,
+      note: note(data.chartFrom),
       samples: data.history,
       value: (x) => (x.mspt >= 0 ? x.mspt : null),
       from,
       to,
+      gap,
+      time,
       kind: 'green',
       top: (vs) => Math.max(60, Math.ceil((Math.max(0, ...vs) * 1.1) / 10) * 10),
       ticks: (top) => [0, 25, 50, ...(top >= 100 ? [Math.floor(top / 50) * 50] : [])].filter((v, i, a) => v <= top && a.indexOf(v) === i),
@@ -213,8 +238,49 @@ export async function show(main, ctx) {
       !lag.length && lagging.length ? [H.worstTick, ms(longest(lagging, 'worstMs'))] : null,
       lag.length || lagging.length ? [H.lastTime, when(lag.length ? lag[lag.length - 1].time : lagging[0].time)] : null,
     ]));
+    // The load of the same time: each line as a share of its own limit, so that the three have one scale.
+    const machine = data.machine ?? {};
+    const limit = data.playerLimit ?? 0;
+    const tipRow = (kind, text) => h('span', { class: 'tip-row' }, h('span', { class: `chart-mark ${kind}`, 'aria-hidden': 'true' }), text);
+    loadFigure = lineChart({
+      title: H.loadChart,
+      note: note(data.loadFrom ?? data.chartFrom),
+      samples: data.history,
+      lines: [
+        {
+          kind: 'green',
+          label: limit ? H.loadKey.players(limit) : H.loadKey.playersOnly,
+          value: (x) => (limit ? Math.min(1, x.players / limit) : null),
+        },
+        {
+          kind: 'blue',
+          label: machine.memoryTotal ? H.loadKey.memory(bytes(machine.memoryTotal)) : H.loadKey.memoryOnly,
+          value: (x) => (x.memory && machine.memoryTotal ? Math.min(1, x.memory / machine.memoryTotal) : null),
+        },
+        {
+          kind: 'violet',
+          label: machine.cores ? H.loadKey.cpu(machine.cores) : H.loadKey.cpuOnly,
+          value: (x) => (x.cpu >= 0 ? Math.min(1, x.cpu) : null),
+        },
+      ],
+      from,
+      to,
+      gap,
+      time,
+      // A quiet server's lines lie near the floor of a scale to 100 %: the scale ends at the first of 20 %, 50 % and
+      // 100 % that holds the highest value with some room.
+      top: (vs) => [0.2, 0.5].find((end) => Math.max(0, ...vs) <= end * 0.9) ?? 1,
+      ticks: (top) => [0, top / 2, top],
+      unit: (v) => percent(v),
+      empty: H.chartEmpty,
+      tip: (x) => [
+        tipRow('green', t.common.players(x.players)),
+        x.memory ? tipRow('blue', H.loadTip.memory(bytes(x.memory))) : null,
+        x.cpu >= 0 ? tipRow('violet', H.loadTip.cpu(percent(x.cpu))) : null,
+      ],
+    });
     const shown = lagging.slice(0, LAGGING);
-    fill(day.body, figure, lagging.length ? [
+    fill(day.body, figure, loadFigure, lagging.length ? [
       h('h3', { class: 'panel-subhead' }, H.lagging),
       h('ul', { class: 'panel-rows lagging' }, shown.map((e) => {
         const d = e.detail ?? {};
@@ -312,6 +378,8 @@ export async function show(main, ctx) {
       showEmpty(crashes.body, H.crashesNone);
       return;
     }
+    // A cause's words in the page's language, or in English: the rules name languages as the app does (pt-BR).
+    const words = (texts) => texts[Object.keys(texts).find((k) => k.toLowerCase() === language.toLowerCase())] ?? texts.en;
     fill(crashes.body, h('ul', { class: 'panel-rows crashes' }, list.map((c) => {
       const into = h('div');
       const toggle = reportToggle(c.file, into, getText, (open) => (open ? openReports.add(c.file) : openReports.delete(c.file)));
@@ -320,6 +388,11 @@ export async function show(main, ctx) {
         h('p', { class: 'crash-title' }, sq('bad'),
           h('span', null, `${dayName(c.time)}, ${clock(c.time)}`, c.description ? h('span', { class: 'quiet' }, `: ${c.description}`) : null)),
         c.exception ? h('p', { class: 'mono quiet' }, c.exception) : null,
+        // What the crash is and what solves it, where one of the pack's crash rules knows it.
+        c.cause ? h('div', { class: 'crash-cause' },
+          h('p', { class: 'crash-cause-title' }, H.crashCause(words(c.cause.title))),
+          h('p', null, words(c.cause.advice)),
+          c.cause.jars ? h('p', { class: 'mono quiet' }, c.cause.jars.join(', ')) : null) : null,
         c.mods ? h('p', { class: 'quiet' }, H.crashMods(c.mods)) : null,
         c.failures ? h('p', { class: 'quiet' }, c.failures.join(' ')) : null,
         h('p', null, toggle),

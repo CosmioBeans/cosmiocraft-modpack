@@ -1,10 +1,10 @@
-// Players, in two views. The whitelist view: the whitelist with each player's status and actions and a line to add a
-// player, former players, Common Works and the server's records (from the server mod's files, when it has
-// written them), and quest progress by party. The address view (addresses.js): every name and address
-// in the log's connection attempts, and the game's bans. The page fits the window: in each view the long lists take
-// the height left and scroll inside their frames.
+// Players, in three views. The whitelist view: the whitelist with each player's status and actions and a line to add a
+// player, former players, Common Works (from the server mod's file, when it has written it), and quest progress by
+// party. The activity view (activity.js): who was online when over the last week, and the records. The address view
+// (addresses.js): every name and address in the log's connection attempts, and the game's bans. The page fits the
+// window: in each view the long lists take the height left and scroll inside their frames.
 //
-// The view and its selection are in the page's address: #/players, #/players/addresses, and
+// The view and its selection are in the page's address: #/players, #/players/activity, #/players/addresses, and
 // #/players/addresses/name/<name>/address/<address> (either part may be left out), so a link can open them.
 import { get, post } from '../api.js';
 import {
@@ -12,9 +12,10 @@ import {
   loader, coalesce, values, cell, segments, unfold,
 } from '../ui.js';
 import { t, language } from '../i18n.js';
-import { ago, date, when, played, distance, number } from '../format.js';
+import { ago, when, played, distance, number } from '../format.js';
 import { placeName, doneText } from './logbook.js';
 import { showAddresses } from './addresses.js';
+import { showActivity } from './activity.js';
 
 const NAME = /^[A-Za-z0-9_]{3,16}$/;
 /** Join addresses shown in a player's details; the rest are counted. */
@@ -22,6 +23,7 @@ const JOINED_FROM = 3;
 
 /** The page's address for a view and selection. */
 function playersHash(view, { name = null, address = null } = {}) {
+  if (view === 'activity') return '#/players/activity';
   if (view !== 'addresses') return '#/players';
   let out = '#/players/addresses';
   if (name) out += `/name/${encodeURIComponent(name)}`;
@@ -39,6 +41,7 @@ function readHash() {
       return { view: 'whitelist', selected: {} };
     }
   }
+  if (parts[1] === 'activity') return { view: 'activity', selected: {} };
   if (parts[1] !== 'addresses') return { view: 'whitelist', selected: {} };
   const selected = {};
   for (let i = 2; i + 1 < parts.length; i += 2) {
@@ -60,7 +63,7 @@ export async function show(main, ctx) {
   const page = h('div', { class: 'page fit' }, head.el, status);
   fill(main, page);
 
-  const views = segments(P.views.label, ['whitelist', 'addresses'].map((v) => [v, P.views[v]]), (v) => openView(v, {}));
+  const views = segments(P.views.label, ['whitelist', 'activity', 'addresses'].map((v) => [v, P.views[v]]), (v) => openView(v, {}));
   fill(head.actions, views.el);
 
   let columns = null;
@@ -77,9 +80,11 @@ export async function show(main, ctx) {
     history.replaceState(null, '', playersHash(view, selected));
     fill(head.meta);
     fill(status);
-    const next = h('div', { class: view === 'addresses' ? 'columns access' : 'columns players-columns stack-early' });
+    const next = h('div', {
+      class: view === 'addresses' ? 'columns access' : view === 'activity' ? 'columns activity-columns' : 'columns players-columns stack-early',
+    });
     // The whitelist's columns go one under the other in a window of medium width, and the page then scrolls.
-    page.classList.toggle('stacks-early', view !== 'addresses');
+    page.classList.toggle('stacks-early', view === 'whitelist');
     if (columns) columns.replaceWith(next);
     else page.append(next);
     columns = next;
@@ -88,6 +93,8 @@ export async function show(main, ctx) {
         columns, head, status, ctx, selected,
         onSelect: (name, address) => history.replaceState(null, '', playersHash('addresses', { name, address })),
       });
+    } else if (view === 'activity') {
+      leaveView = showActivity({ columns, head, status, ctx });
     } else {
       const end = await showWhitelist({
         into: columns, head, status, ctx,
@@ -114,14 +121,12 @@ async function showWhitelist({ into, head, status, ctx, showAttempts, openPlayer
   const list = panel(P.whitelist, { size: 'grow', flush: true });
   const others = panel(P.former, { size: 'short', flush: true });
   const works = panel(P.works, { size: 'short', flush: true });
-  const records = panel(P.records, { size: 'grow', flush: true });
   const quests = panel(P.quests, { size: 'grow', flush: true });
   others.hidden = true;
   works.hidden = true;
-  records.hidden = true;
   fill(into,
     h('div', { class: 'column' }, list, others),
-    h('div', { class: 'column progress-column' }, works, records, quests));
+    h('div', { class: 'column progress-column' }, works, quests));
 
   let data = null;
   const open = new Set();
@@ -166,7 +171,6 @@ async function showWhitelist({ into, head, status, ctx, showAttempts, openPlayer
     }
     drawOthers(data.players.filter((p) => !p.whitelisted && !p.operator));
     drawWorks();
-    drawRecords();
     drawQuests();
   }
 
@@ -426,7 +430,13 @@ async function showWhitelist({ into, head, status, ctx, showAttempts, openPlayer
             : action(rowButton, P.addAgain, () => post('players', { name: p.name, action: 'add', account: p.account === 'none' ? 'none' : 'microsoft' }).then(doneText), { where: result, after: load })))))));
   }
 
-  // ---- Common Works and the server's records --------------------------------------------------------------------
+  // ---- who was online when -----------------------------------------------------------------------------------------
+
+  /**
+   * A row for each player with a session in the last week and a bar for each session, on a track of the week with a
+   * line at each midnight; then the player's time online in it. A bar's title says when it began and ended.
+   */
+  // ---- Common Works ---------------------------------------------------------------------------------------------
 
   /** Each goal's score against its next threshold, and when it passed the ones behind it. */
   function drawWorks() {
@@ -451,38 +461,6 @@ async function showWhitelist({ into, head, status, ctx, showAttempts, openPlayer
             ? P.worksPassed(t.common.list(passed.map(([n, time]) => P.worksAt(n, when(time)))))
             : P.worksNone));
       })));
-  }
-
-  /** The first player in each dimension, the first to earn each advancement, the first party through each chapter. */
-  function drawRecords() {
-    const r = data.records;
-    records.hidden = !r;
-    if (!r) return;
-    const titles = new Map((data.quests?.chapters ?? []).filter((c) => c.id).map((c) => [c.id.toUpperCase(), c.title]));
-    // Under a heading each, the newest first.
-    const groups = [
-      [P.recordTypes.chapters, r.chapters.map((c) => [titles.get(c.id) ?? c.title ?? c.id, c.party, c.time])],
-      [P.recordTypes.advancements, r.advancements.map((a) => [a.title ?? a.id, a.name, a.time])],
-      [P.recordTypes.dimensions, r.dimensions.map((d) => [t.dimensions[d.id] ?? d.id, d.name, d.time])],
-    ].filter(([, rows]) => rows.length);
-    const total = groups.reduce((sum, [, rows]) => sum + rows.length, 0);
-    records.count(total ? number(total) : '');
-    if (!total) {
-      showEmpty(records.body, P.recordsEmpty);
-      return;
-    }
-    redraw(records.body, h('table', { class: 'table stack records' },
-      h('thead', null, h('tr', null,
-        h('th', { scope: 'col' }, P.columns.record),
-        h('th', { scope: 'col' }, P.columns.firstBy),
-        h('th', { scope: 'col' }, P.columns.date))),
-      h('tbody', null, groups.map(([title, rows]) => [
-        h('tr', { class: 'group' }, h('th', { scope: 'colgroup', colspan: '3' }, title)),
-        rows.sort((a, b) => b[2] - a[2]).map(([what, who, time]) => h('tr', null,
-          h('td', { class: 'name' }, what),
-          cell(who, { 'data-label': P.columns.firstBy }),
-          cell(time > 0 ? date(time) : null, { class: 'when', 'data-label': P.columns.date, title: time > 0 ? when(time) : null }))),
-      ]))));
   }
 
   // ---- quest progress -----------------------------------------------------------------------------------------

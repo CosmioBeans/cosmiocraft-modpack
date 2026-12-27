@@ -5,9 +5,17 @@ import {
   reportToggle, showEmpty, loader, coalesce, values, accountName,
 } from '../ui.js';
 import { t } from '../i18n.js';
+import { choice } from '../pickers.js';
 import { clock, gameClock, dayName, dayKey, duration, ago, when, seconds, bytes, ms, number, percent } from '../format.js';
 
 const SHOW_CHAT = 'dashboard.showChat';
+/** The views of the events, in the chooser's order; the server knows them by these names. */
+const VIEWS = ['all', 'players', 'deaths', 'quests', 'server', 'signins'];
+/** The kinds of events the page words itself; a dashboard action is worded by its name. */
+const KINDS = [
+  'joined', 'left', 'advancement', 'refused', 'scanner', 'lag', 'started', 'stopped', 'crash', 'throttle', 'address-alert',
+  'approved', 'first', 'chapter', 'world', 'works', 'countdown', 'lagging', 'pregen',
+];
 /** Addresses shown with a refusal; the rest are counted. */
 const ADDRESSES = 3;
 
@@ -16,7 +24,32 @@ export async function show(main, ctx) {
   const needs = panel(t.logbook.needs, { size: 'short', flush: true });
   const online = panel(t.logbook.online, { size: 'short', flush: true });
   const chat = h('input', { type: 'checkbox', checked: localStorage.getItem(SHOW_CHAT) !== 'no' });
-  const book = panel(t.logbook.events, { size: 'grow', flush: true, tools: h('label', { class: 'choice' }, chat, t.logbook.chat) });
+  // The search: a view of the events and a text. The dashboard looks through everything the logbook holds, so a
+  // match from weeks ago shows without the days between being loaded.
+  let view = 'all';
+  let find = '';
+  const viewChoice = choice({
+    id: 'events-view',
+    label: t.logbook.viewLabel,
+    options: VIEWS.map((v) => ({ value: v, label: t.logbook.views[v] })),
+    value: view,
+    onchange: (v) => {
+      view = v;
+      search();
+    },
+  });
+  const findField = h('input', {
+    class: 'input small',
+    type: 'search',
+    placeholder: t.logbook.find,
+    'aria-label': t.logbook.findLabel,
+    oninput: () => typed(),
+  });
+  const book = panel(t.logbook.events, {
+    size: 'grow',
+    flush: true,
+    tools: [viewChoice, findField, h('label', { class: 'choice' }, chat, t.logbook.chat)],
+  });
   const status = h('div', { class: 'page-status' });
   fill(main, h('div', { class: 'page fit' },
     head.el,
@@ -28,11 +61,16 @@ export async function show(main, ctx) {
   let events = [];
   let older = [];
   let noMore = false;
+  // While a search is on: what it found, newest first, and whether its last page was the end. null without one.
+  let found = null;
+  let foundAll = false;
+  let asked = 0;
   let tick = null;
 
   chat.addEventListener('change', () => {
     localStorage.setItem(SHOW_CHAT, chat.checked ? 'yes' : 'no');
-    drawBook();
+    if (found === null) drawBook();
+    else search();
   });
 
   const load = loader({
@@ -373,8 +411,86 @@ export async function show(main, ctx) {
 
   // ---- events -------------------------------------------------------------------------------------------------
 
+  /**
+   * The words this page writes for each kind of event and each dashboard action, apart from an event's own values:
+   * an event without values, drawn as the list draws it, without its numbers. The dashboard looks for a text in an
+   * event's values; these words find the events whose wording here holds it, in the page's language.
+   */
+  let wording = null;
+  function shownWords() {
+    if (wording) return wording;
+    const drawn = (e) => {
+      const empty = { seq: 0, time: 0, player: '', text: '', ...e };
+      try {
+        const row = e.kind === 'scanner' ? scannerLine([empty]) : entry(empty);
+        return (row.querySelector('.text')?.textContent ?? '').replace(/[0-9]+|undefined/g, '').toLowerCase();
+      } catch {
+        return '';
+      }
+    };
+    const actions = Object.keys(t.logbook.dashboard).filter((name) => name !== 'byCommand');
+    wording = {
+      kinds: KINDS.map((kind) => [kind, drawn({ kind, detail: {} })]),
+      // An action asked for by a command in the game has words of its own.
+      actions: actions.map((what) => [what,
+        `${drawn({ kind: 'dashboard', detail: { what } })} ${drawn({ kind: 'dashboard', detail: { what, via: 'console' } })}`]),
+    };
+    return wording;
+  }
+
+  /** The search as the request names it; '' without one. */
+  function searchQuery() {
+    if (view === 'all' && find === '') return '';
+    const q = new URLSearchParams();
+    if (view !== 'all') q.set('view', view);
+    if (!chat.checked) q.set('chat', 'no');
+    if (find !== '') {
+      q.set('find', find);
+      const holding = (list) => list.filter(([, words]) => words.includes(find)).map(([name]) => name).join(',');
+      const { kinds, actions } = shownWords();
+      if (holding(kinds)) q.set('kinds', holding(kinds));
+      if (holding(actions)) q.set('actions', holding(actions));
+    }
+    return q.toString();
+  }
+
+  /** Asks for what the search finds; an answer that a newer search has overtaken is dropped. */
+  async function search() {
+    const query = searchQuery();
+    const mine = ++asked;
+    if (query === '') {
+      found = null;
+      drawBook();
+      return;
+    }
+    try {
+      const r = await get(`events?${query}`);
+      if (mine !== asked) return;
+      found = r.events;
+      foundAll = r.events.length === 0;
+      drawBook();
+    } catch (err) {
+      if (mine !== asked) return;
+      found = [];
+      foundAll = true;
+      drawBook();
+      note(book.body, errorText(err), true);
+    }
+  }
+  const typed = coalesce(() => {
+    const text = findField.value.trim().toLowerCase();
+    if (text === find) return;
+    find = text;
+    search();
+  }, 300);
+  // A new event may belong to what a search shows: the search is asked again, at most every few seconds.
+  const searchAgain = coalesce(() => {
+    if (found !== null) search();
+  }, 3000);
+
   function drawBook() {
-    const all = [...events, ...older];
+    const searching = found !== null;
+    const all = searching ? found : [...events, ...older];
     const byDay = new Map();
     for (const e of all) {
       if (e.kind === 'chat' && !chat.checked) continue;
@@ -386,24 +502,34 @@ export async function show(main, ctx) {
     for (const [key, list] of byDay) {
       days.push(h('li', { class: 'day' }, h('h3', { class: 'day-name' }, dayName(key)), h('ol', { class: 'entries' }, entries(list))));
     }
-    const more = noMore
+    const more = (searching ? foundAll : noMore)
       ? h('p', { class: 'panel-empty' }, t.logbook.noEarlier)
       : h('p', { class: 'more' }, button(t.logbook.earlier, async (e) => {
         e.target.disabled = true;
         // The oldest event shown, by its number: events of one millisecond are neither skipped nor shown twice.
         const oldest = all[all.length - 1];
+        const query = searchQuery();
+        const mine = asked;
         try {
-          const r = await get(`events?before=${oldest.time}&seq=${oldest.seq}`);
-          if (r.events.length === 0) noMore = true;
-          older = older.concat(r.events);
+          const r = await get(`events?before=${oldest.time}&seq=${oldest.seq}${query && `&${query}`}`);
+          // A search that changed while the page waited has its own answer on the way.
+          if (mine !== asked) return;
+          if (searching) {
+            if (r.events.length === 0) foundAll = true;
+            found = found.concat(r.events);
+          } else {
+            if (r.events.length === 0) noMore = true;
+            older = older.concat(r.events);
+          }
           drawBook();
         } catch (err) {
           note(e.target.parentElement, errorText(err), true);
           e.target.disabled = false;
         }
       }));
+    const none = searching ? t.logbook.eventsNoMatch : t.logbook.eventsNone;
     redraw(book.body,
-      all.length === 0 ? h('p', { class: 'panel-empty' }, t.logbook.eventsNone) : h('ol', { class: 'days' }, days),
+      days.length === 0 ? h('p', { class: 'panel-empty' }, none) : h('ol', { class: 'days' }, days),
       all.length === 0 ? null : more);
   }
 
@@ -557,6 +683,10 @@ export async function show(main, ctx) {
         return d.seed === undefined || d.seed === null || d.seed === '' ? null : L.seedOf(d.seed);
       case 'motd':
         return typeof d.after === 'string' && typeof d.before === 'string' ? L.messageChange(plain(d.after), plain(d.before)) : null;
+      // The note for players who join: the note set, or the one taken away.
+      case 'joinNote':
+      case 'joinNoteCleared':
+        return L.quoted(d.after ?? d.before ?? '');
       default:
         return null;
     }
@@ -626,7 +756,8 @@ export async function show(main, ctx) {
     const at = events.findIndex((x) => x.seq === e.seq);
     if (at >= 0) events[at] = e;
     else events = [e, ...events];
-    drawBook();
+    if (found === null) drawBook();
+    else searchAgain();
     if (['joined', 'left', 'started', 'stopped', 'crash', 'dashboard', 'approved'].includes(e.kind)) soon();
     else if (['refused', 'scanner'].includes(e.kind)) later();
   });
@@ -636,6 +767,7 @@ export async function show(main, ctx) {
     older = [];
     noMore = false;
     load();
+    if (found !== null) search();
   });
   const every = setInterval(() => {
     if (!document.hidden) load();
@@ -649,6 +781,8 @@ export async function show(main, ctx) {
     clearInterval(tick);
     soon.cancel();
     later.cancel();
+    typed.cancel();
+    searchAgain.cancel();
   };
 }
 

@@ -763,15 +763,20 @@ public final class LogBook {
 
     /** The newest events, newest first, at most {@code max}. */
     public List<Event> newest(int max) {
-        return eventsBefore(0, 0, max);
+        return eventsBefore(0, 0, max, null);
+    }
+
+    public List<Event> eventsBefore(long beforeTime, long beforeSeq, int max) {
+        return eventsBefore(beforeTime, beforeSeq, max, null);
     }
 
     /**
      * Events from newest to oldest that come before the event {@code beforeSeq} (the oldest one a page shows), at most
      * {@code max}: a page of the logbook, which events at the same moment can't split. When that event is no longer
-     * kept, those older than {@code beforeTime}. Both 0: the newest.
+     * kept, those older than {@code beforeTime}. Both 0: the newest. With {@code keep}, only the events it keeps: a
+     * search reads through everything the logbook holds.
      */
-    public synchronized List<Event> eventsBefore(long beforeTime, long beforeSeq, int max) {
+    public synchronized List<Event> eventsBefore(long beforeTime, long beforeSeq, int max, Predicate<Event> keep) {
         long start = historyStart;
         boolean byPlace = false;
         if (beforeSeq > 0) {
@@ -788,10 +793,14 @@ public final class LogBook {
         while (it.hasNext() && out.size() < max) {
             Event e = it.next();
             if (e.time() < start) continue;
+            boolean kept = keep == null || keep.test(e);
             if (byPlace) {
-                if (past) out.add(e);
-                else if (e.seq() == beforeSeq) past = true;
-            } else if (beforeTime <= 0 || e.time() < beforeTime) {
+                if (past) {
+                    if (kept) out.add(e);
+                } else if (e.seq() == beforeSeq) {
+                    past = true;
+                }
+            } else if (kept && (beforeTime <= 0 || e.time() < beforeTime)) {
                 out.add(e);
             }
         }

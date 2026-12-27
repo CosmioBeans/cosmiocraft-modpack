@@ -2,6 +2,7 @@ package cosmiocraft.dashboard;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -123,6 +124,17 @@ final class LogbookPage extends DashboardPart {
      * the page shows (beforeTime, its time, when the dashboard no longer keeps it).
      */
     public Map<String, Object> events(long beforeTime, long beforeSeq) {
-        return Map.of("events", json(log.eventsBefore(beforeTime, beforeSeq, 400)));
+        return events(beforeTime, beforeSeq, null, null, null, null, true);
+    }
+
+    /**
+     * The same for a search: the events of a view that hold a text ({@link EventFilter}), read through everything the
+     * logbook holds. Both 0: the newest of them. kinds and actions: those whose wording on the page holds the text.
+     * chat: whether chat lines are among them.
+     */
+    public Map<String, Object> events(long beforeTime, long beforeSeq, String view, String text,
+                                      Collection<String> kinds, Collection<String> actions, boolean chat) {
+        return Map.of("events",
+            json(log.eventsBefore(beforeTime, beforeSeq, 400, EventFilter.of(view, text, kinds, actions, chat))));
     }
 }

@@ -65,7 +65,8 @@ export function packView(pack, page) {
         h('p', { class: 'hint' }, page.data.running ? S.updateAtStartHint : S.updateNowHint));
     }
     const found = !job && last?.ok && last.kind === 'check' ? changesOf(last) : null;
-    const text = latest?.notes ? scrollArea(h('p', { class: 'notes', tabindex: '0', hidden: !notesOpen }, latest.notes)) : null;
+    const text = latest?.notes?.length
+      ? scrollArea(h('div', { class: 'notes read', tabindex: '0', hidden: !notesOpen }, notesOf(latest.notes))) : null;
     const toggle = text ? rowButton(S.notes, () => {
       notesOpen = !notesOpen;
       text.hidden = !notesOpen;
@@ -94,6 +95,24 @@ export function packView(pack, page) {
       asked,
       found,
       text);
+  }
+
+  /**
+   * A release's notes as the dashboard read them (ReleaseNotes.java): each section's heading, then its paragraphs
+   * and lists, an item's own points under it.
+   */
+  function notesOf(sections) {
+    const runs = (text) => text.map((run) => {
+      if (typeof run === 'string') return run;
+      return run.c !== undefined ? code(run.c) : h('strong', null, run.b);
+    });
+    return sections.map((section) => [
+      section.title ? h('h3', { class: 'notes-head' }, section.title) : null,
+      section.blocks.map((block) => (block.items
+        ? h('ul', { class: 'notes-list' }, block.items.map((item) => h('li', null, runs(item.text),
+          item.points.length ? h('ul', { class: 'notes-list' }, item.points.map((point) => h('li', null, runs(point)))) : null)))
+        : h('p', null, runs(block.text)))),
+    ]);
   }
 
   /** While a job of the updater runs, the page is read again every second and a half; once more when it has ended. */

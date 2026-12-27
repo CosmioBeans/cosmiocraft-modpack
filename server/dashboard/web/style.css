@@ -468,9 +468,10 @@ code {
   min-height: 196px;
 }
 
-/* The players' list has more columns than the progress beside it. */
+/* The players' list has more columns than the progress beside it, and the week's sessions need the width. */
 @media (min-width: 981px) {
-  .players-columns {
+  .players-columns,
+  .activity-columns {
     grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
   }
 }
@@ -830,6 +831,16 @@ a.button {
 
 .bar-fields .field.wide .picker-box {
   min-width: 14rem;
+}
+
+/* The note for players who join: its line takes the width the buttons leave. */
+.bar-fields .note-field {
+  flex: 1 1 10rem;
+  min-width: 0;
+}
+
+.note-field .input {
+  width: 100%;
 }
 
 /* The password form, in columns of one width: the current password on its line, the new one and its confirmation
@@ -2294,6 +2305,49 @@ details[open] summary {
   stroke: var(--text-2);
 }
 
+/* A second and a third line on one scale, in the colors the console gives addresses and paths. */
+.chart .series.blue {
+  stroke: var(--code-address);
+}
+
+.chart .series.violet {
+  stroke: var(--code-path);
+}
+
+/* The lines' names under the title: a square in the line's color, the name in the text's. */
+.chart-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 18px;
+  margin-top: 4px;
+  color: var(--text-2);
+  font-size: 14px;
+}
+
+.chart-key > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.chart-mark {
+  flex: none;
+  width: 9px;
+  height: 9px;
+}
+
+.chart-mark.green {
+  background: var(--accent);
+}
+
+.chart-mark.blue {
+  background: var(--code-address);
+}
+
+.chart-mark.violet {
+  background: var(--code-path);
+}
+
 .chart .limit {
   stroke: var(--warn);
   stroke-width: 1;
@@ -2323,6 +2377,14 @@ details[open] summary {
   fill: var(--text-2);
 }
 
+.chart .dot.blue {
+  fill: var(--code-address);
+}
+
+.chart .dot.violet {
+  fill: var(--code-path);
+}
+
 .tip {
   position: absolute;
   top: 36px;
@@ -2346,10 +2408,31 @@ details[open] summary {
   display: block;
 }
 
+/* A value of one of several lines: the line's square, then the value. */
+.tip .tip-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
 .crashes > li {
   display: flex;
   flex-direction: column;
   gap: 4px;
+}
+
+/* What a crash is, by the pack's crash rules: the name of the failure, then the advice. */
+.crash-cause {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-left: 10px;
+  border-left: 2px solid var(--warn-edge);
+}
+
+.crash-cause-title {
+  color: var(--text);
+  font-weight: 600;
 }
 
 .crash-title {
@@ -2381,6 +2464,101 @@ details[open] summary {
   overflow: auto;
   color: var(--text-2);
   white-space: pre-line;
+}
+
+/*
+ * Who was online when: a row for each player, a bar for each session on a track of the week. The track takes the
+ * width the name and the time leave; a line stands at each midnight and the days' names over the tracks.
+ */
+.sessions .track-cell {
+  width: 100%;
+  min-width: 12rem;
+}
+
+.track,
+.track-days {
+  position: relative;
+}
+
+.track {
+  height: 14px;
+  background: var(--field);
+}
+
+.track-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--line);
+}
+
+.session {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  min-width: 2px;
+  background: var(--accent);
+}
+
+.track-days {
+  height: 1.3em;
+}
+
+.track-days span {
+  position: absolute;
+  transform: translateX(-50%);
+  color: var(--text-3);
+  font: 500 12px/1.3 var(--font-mono);
+  white-space: nowrap;
+}
+
+/*
+ * A release's notes read into headings, paragraphs and lists. The marks are squares, as the page's own marks are.
+ */
+.panel .notes.read {
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--row-line);
+  white-space: normal;
+}
+
+.notes-head {
+  margin: 18px 0 8px;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.notes.read > :first-child {
+  margin-top: 0;
+}
+
+.notes.read p {
+  margin: 0 0 10px;
+}
+
+.notes-list {
+  margin: 0 0 10px;
+  padding-left: 18px;
+  list-style: square;
+}
+
+.notes-list li {
+  margin-bottom: 8px;
+}
+
+.notes-list li::marker {
+  color: var(--text-3);
+}
+
+.notes-list .notes-list {
+  margin: 6px 0 0;
+}
+
+.notes.read strong {
+  color: var(--text);
+  font-weight: 600;
 }
 
 /* A heading in a panel's body, over one of its tables; flat: in a padded body. */

@@ -38,6 +38,7 @@ titles = load_module("titles", "titles.py")
 words = load_module("words", "words.py")
 build_sources = load_module("build_sources", "build-sources.py")
 build_music = load_module("build_music", "build-music.py")
+check_crash_rules = load_module("check_crash_rules", "check-crash-rules.py")
 
 
 def read_json(*parts):
@@ -1920,6 +1921,58 @@ class Music(unittest.TestCase):
         self.assertEqual((0x2f, 0xa3, 0xb8, 255), picture.getpixel((9, 9)))
         self.assertEqual((0x8f, 0xe3, 0xee, 255), picture.getpixel((6, 6)))
         self.assertEqual(164, sum(1 for x in range(16) for y in range(16) if picture.getpixel((x, y))[3]))
+
+
+class CrashRules(unittest.TestCase):
+    """tools/check-crash-rules.py: a rule's advice for a server, on a made-up rules file and on the pack's own."""
+
+    RULE = """format = 1
+
+[[rule]]
+id = "out-of-memory"
+text = ['java\\.lang\\.OutOfMemoryError']
+fix = "raise-memory"
+
+[rule.title]
+en = "Out of Memory"
+es = "Sin memoria"
+
+[rule.advice]
+en = "The game needs more memory."
+es = "El juego necesita mas memoria."
+"""
+
+    def rules(self, more=""):
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "crash-rules.toml")
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(self.RULE + more)
+            return check_crash_rules.check(path)
+
+    def test_a_rule_without_advice_for_a_server(self):
+        data, problems = self.rules()
+        self.assertEqual(problems, [])
+        self.assertNotIn("server_advice", check_crash_rules.release_json(data)["rules"][0])
+
+    def test_advice_for_a_server_goes_into_the_release(self):
+        data, problems = self.rules('\n[rule.server_advice]\nen = "Raising -Xmx solves this."\nes = "Subir -Xmx lo resuelve."\n')
+        self.assertEqual(problems, [])
+        self.assertEqual(check_crash_rules.release_json(data)["rules"][0]["server_advice"],
+                         {"en": "Raising -Xmx solves this.", "es": "Subir -Xmx lo resuelve."})
+
+    def test_advice_for_a_server_is_checked_like_the_other_texts(self):
+        _, problems = self.rules('\n[rule.server_advice]\nen = "Raising -Xmx solves this."\n')
+        self.assertEqual([p.split(": ", 1)[1] for p in problems], ["rule out-of-memory: server_advice: no es"])
+        _, problems = self.rules('\n[rule.server_advice]\nen = "Raise it!"\nes = "Subir -Xmx lo resuelve."\n')
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn("server_advice.en: one line", problems[0])
+
+    def test_the_rules_a_server_can_meet_have_the_advice(self):
+        data, problems = check_crash_rules.check()
+        self.assertEqual(problems, [])
+        # A server has no shaders and no OptiFine: those two rules have none, and the dashboard passes them over.
+        self.assertEqual({r["id"] for r in data["rule"] if "server_advice" in r},
+                         {"out-of-memory", "added-jar-conflict", "missing-pinned-jar", "wrong-java"})
 
 
 class Titles(unittest.TestCase):

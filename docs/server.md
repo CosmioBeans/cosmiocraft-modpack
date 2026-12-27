@@ -124,17 +124,26 @@ The dashboard is a web page for running the server from any computer or phone on
 app's 12 languages. The **Logbook**, its home page, shows the server's state, the world's day and time, the newest and
 the next backup, who is online, Needs Attention, and the events from two months of the game's logs. An action's line
 names what it changed: the backup that was kept or restored, a pregeneration's dimension and radius, a new world's seed,
-the server list message before and after. **Console** shows the live log, with a prompt for console commands (over
-RCON). As a command is typed, a list above the prompt offers what the game offers in its chat: the commands that begin
-with the typed letters, then the words, names and selectors that can follow, from every mod on the server. Tab takes a
-choice and steps to the next one, Shift+Tab steps back, the arrow keys move through the list, Escape closes it and a
-click takes one; where a value is expected the line names it, and a text that fits no command shows the game's fault.
-The list needs CosmioCraft server tools and a running server. **Health** shows performance by dimension, the machine's
-memory, processor and disk (the dashboard notes the disk's free room once a day and, after a week of it, says about how
-many days the disk lasts at that pace), the joins of the last 24 hours with the longest tick around each, crash reports
-with the mods they name, the log's warnings and errors by source, and a 10-second tracking run (NeoForge's `neoforge
-track` over RCON) that names the entities and block entities costing the most tick time; online operators see its
-messages while the game's `broadcast-rcon-to-ops` is on (the default). [Players](#players-and-addresses),
+the server list message before and after. Over the events, a chooser keeps one kind of them (**Players**, **Deaths**,
+**Quests and Advancements**, **The Server** or **Sign-Ins**) and a filter keeps those that hold a text, in a name, an
+address, a file or the line's own words. Both look through everything the logbook holds, not only the days on the page.
+
+**Console** shows the live log, with a prompt for console commands (over RCON). As a command is typed, a list above the
+prompt offers what the game offers in its chat: the commands that begin with the typed letters, then the words, names
+and selectors that can follow, from every mod on the server. Tab takes a choice and steps to the next one, Shift+Tab
+steps back, the arrow keys move through the list, Escape closes it and a click takes one; where a value is expected the
+line names it, and a text that fits no command shows the game's fault. The list needs CosmioCraft server tools and a
+running server. **Log File** chooses the log being written or an earlier one from the game's `logs` folder: **Open**
+shows it as text in a new tab, and **Download** saves the file.
+
+**Health** shows performance by dimension, the machine's memory, processor and disk (the dashboard notes the disk's free
+room once a day and, after a week of it, says about how many days the disk lasts at that pace), two charts of the last
+day or, with **Week**, of the last seven days (the tick time, and the load: players, memory and processor use, each as a
+share of its limit; a week draws the highest value of each ten minutes), the joins of the last 24 hours with the longest
+tick around each, crash reports with the mods they name and, where one of the pack's crash rules fits, the cause and
+what to do about it on a server, the log's warnings and errors by source, and a 10-second tracking run (NeoForge's
+`neoforge track` over RCON) that names the entities and block entities costing the most tick time; online operators see
+its messages while the game's `broadcast-rcon-to-ops` is on (the default). [Players](#players-and-addresses),
 [World](#the-world-page) and [Server](#the-server-page) are described below.
 
 Needs Attention lists what calls for an operator, such as refused joins, a known name from a new address, unexpected
@@ -268,6 +277,12 @@ offline name on the whitelist belongs to whoever first registers it with EasyAut
 join, so the list holds every player the server knows, those who are not on the whitelist marked as such: each can be
 kicked, banned or put on the whitelist from there. A name under Online on the Logbook opens that player.
 
+The **Activity** view shows who was online when over the last seven days, a row for each player and a bar for each
+session, from the joins, departures and stops in the game's log, and the records. **Most** lists the three players with
+the most time played, the longest way traveled, the most mobs killed and the most deaths, from the statistics the game
+keeps for each player, and the three parties with the most quests. **First** lists the server's firsts, with CosmioCraft
+server tools.
+
 The **Addresses** view lists every name and address in two months of connection attempts, with each attempt's outcome,
 and the game's player and address bans. A list draws its 300 most recent names or addresses and its 600 most recent
 attempts, and says so above the rows when it holds more. Banning an address uses the game's `ban-ip`: every connection
@@ -319,7 +334,8 @@ square of the chosen radius (16 to 100,000 blocks) around the spawn in the Overw
 
 The **Game Server** view has:
 
-- **Pack:** the installed and newest versions, and the newest release's notes. The dashboard asks GitHub for the
+- **Pack:** the installed and newest versions, and the newest release's notes (**Release Notes**), set out with their
+  headings and lists. The dashboard asks GitHub for the
   newest release once an hour, and when this page is opened with an answer older than ten minutes; **Check Again**
   asks at once, and **Checked** says when it last asked. With a newer release, **Show Changes** compares it with the
   server and lists what an update would add, replace, remove and set, and changes nothing.
@@ -340,6 +356,10 @@ The **Game Server** view has:
   dashboard was not running).
 - **Maintenance Flag:** kept in the same file. With CosmioCraft server tools, the CosmioCraft app shows the server as
   in maintenance.
+- **Note for Players Who Join:** one line of at most 200 characters, such as the day of a planned reset. Each player
+  gets it once, in chat, a few seconds after their next join; a changed note goes to everyone again, and **Remove** ends
+  it. The dashboard sends it with the game's `tellraw` over RCON, so it needs RCON, and keeps it with the names that got
+  it in `cosmiocraft/dashboard/join-note.json`.
 
 The **Settings** view changes the game's settings in `server.properties`, each with its default beside it:
 
@@ -384,7 +404,7 @@ console.
   attention shows each held login of the last day with **Approve**, which runs `cosmiocraft approve <name> <address>`
   over RCON. Each address is approved separately.
 - **`records.json` and `works.json`** in `<world>/cosmiocraft/`: the server's firsts and the Common Works goals,
-  shown on Players. Scores come from `state.json`, so they are unknown while the server is stopped; thresholds come
+  shown on Players (the firsts in its **Activity** view). Scores come from `state.json`, so they are unknown while the server is stopped; thresholds come
   from `config/cosmiocraft_server-common.toml`.
 - **`control.json`**, written by the dashboard: the planned restart, the maintenance flag, and a stop or restart
   under way. The mod reads it every 5 seconds, counts down for the players, and puts the plan, the flag and the pack
@@ -600,7 +620,7 @@ delete `world-before-restore`.
 | `/etc/polkit-1/rules.d/50-<service>-dashboard.rules` | Lets the dashboard start, stop and restart the server's service and clear its count of failed starts |
 | `/var/lib/cosmiocraft/<service>.installed` | What the installer made for the service, for the uninstaller |
 | `cosmiocraft/settings.conf`, `cosmiocraft/dashboard.conf` | The updater's and the dashboard's settings |
-| `cosmiocraft/dashboard/` | The dashboard's data: password hash, sessions, certificates, a week of readings (`metrics.tsv`), the disk's free room once a day (`disk.tsv`), two months of actions (`actions.tsv`), history start, dismissed items, keep marks and backup labels |
+| `cosmiocraft/dashboard/` | The dashboard's data: password hash, sessions, certificates, a week of readings (`metrics.tsv`), the disk's free room once a day (`disk.tsv`), two months of actions (`actions.tsv`), history start, dismissed items, keep marks, backup labels and the note for players who join |
 | `cosmiocraft/java.txt` | The Java the updater checked; `start.sh` and `start.bat` start the game with it (`start.bat` through `cosmiocraft\java-path.bat`, which reads it as UTF-8) |
 | `cosmiocraft/release/` | The installed release: its scripts and lists |
 | `cosmiocraft/state` | The installed version, NeoForge's version, the pack's mods and gun packs, and the settings the pack set |
