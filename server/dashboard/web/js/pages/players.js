@@ -29,8 +29,16 @@ function playersHash(view, { name = null, address = null } = {}) {
   return out;
 }
 
+/** The page's view and selection from its address; `player` is a name whose row opens (logbook.js, playerHash). */
 function readHash() {
   const parts = location.hash.replace(/^#\/?/, '').split('/');
+  if (parts[1] === 'player' && parts[2]) {
+    try {
+      return { view: 'whitelist', selected: {}, player: decodeURIComponent(parts[2]) };
+    } catch {
+      return { view: 'whitelist', selected: {} };
+    }
+  }
   if (parts[1] !== 'addresses') return { view: 'whitelist', selected: {} };
   const selected = {};
   for (let i = 2; i + 1 < parts.length; i += 2) {
@@ -84,6 +92,7 @@ export async function show(main, ctx) {
       const end = await showWhitelist({
         into: columns, head, status, ctx,
         showAttempts: (name) => openView('addresses', { name }),
+        openPlayer: selected.player ?? null,
       });
       if (mine === opened) leaveView = end;
       else end?.();
@@ -91,7 +100,7 @@ export async function show(main, ctx) {
   }
 
   const start = readHash();
-  await openView(start.view, start.selected);
+  await openView(start.view, start.player ? { player: start.player } : start.selected);
   return () => {
     opened++;
     leaveView?.();
@@ -100,7 +109,7 @@ export async function show(main, ctx) {
 }
 
 /** The whitelist view, drawn into `into`; returns the function that ends it. */
-async function showWhitelist({ into, head, status, ctx, showAttempts }) {
+async function showWhitelist({ into, head, status, ctx, showAttempts, openPlayer }) {
   const P = t.players;
   const list = panel(P.whitelist, { size: 'grow', flush: true });
   const others = panel(P.former, { size: 'short', flush: true });
@@ -116,6 +125,8 @@ async function showWhitelist({ into, head, status, ctx, showAttempts }) {
 
   let data = null;
   const open = new Set();
+  /** A player named in the page's address: their row opens once, when the list first has them. */
+  let wanted = openPlayer;
 
   const load = loader({
     // The page's language, for the quest book's titles.
@@ -142,7 +153,17 @@ async function showWhitelist({ into, head, status, ctx, showAttempts }) {
     ]));
     drawAdd();
     drawSwitch();
-    drawList(allowed);
+    // With the whitelist off anyone can join, so the list holds every player the server knows: each can be kicked,
+    // banned or put on the whitelist from there.
+    list.rename(data.whitelist ? P.whitelist : P.title);
+    const listed = data.whitelist ? allowed : data.players;
+    const asked = wanted ? listed.find((p) => p.name.toLowerCase() === wanted.toLowerCase()) : null;
+    wanted = null;
+    if (asked) open.add(asked.uuid);
+    drawList(listed, asked?.uuid ?? null);
+    if (asked) {
+      [...list.body.querySelectorAll('tr')].find((row) => row.dataset.key === asked.uuid)?.scrollIntoView({ block: 'nearest' });
+    }
     drawOthers(data.players.filter((p) => !p.whitelisted && !p.operator));
     drawWorks();
     drawRecords();
@@ -239,7 +260,7 @@ async function showWhitelist({ into, head, status, ctx, showAttempts }) {
   function drawList(players, justOpened = null) {
     list.count(number(players.length));
     if (players.length === 0) {
-      showEmpty(list.body, P.whitelistEmpty);
+      showEmpty(list.body, data.whitelist ? P.whitelistEmpty : P.noPlayers);
       return;
     }
     const party = partyOf();
@@ -259,6 +280,7 @@ async function showWhitelist({ into, head, status, ctx, showAttempts }) {
       const tags = [];
       if (p.operator) tags.push(P.operator);
       if (p.banned) tags.push(P.banned);
+      if (!data.whitelist && !p.whitelisted) tags.push(P.notWhitelisted);
       rows.push(h('tr', { class: isOpen ? 'open' : null, 'data-key': p.uuid },
         h('td', { class: 'name' }, nameButton, tags.length ? h('span', { class: 'tag' }, tags.join(', ')) : null),
         h('td', null, here(p)),
@@ -328,6 +350,10 @@ async function showWhitelist({ into, head, status, ctx, showAttempts }) {
       else acts.append(action(button, P.makeOperator, () => post('players', { name: p.name, action: 'op' }).then(doneText), { where: box, after: done }));
       if (p.banned) acts.append(action(button, P.unban, () => post('players', { name: p.name, action: 'pardon' }).then(doneText), { where: box, after: done }));
       else apart.append(withReason(P.ban, P.confirmBan(p.name), (reason) => post('players', { name: p.name, action: 'ban', reason }), box, 'danger'));
+      if (!p.whitelisted && !p.banned) {
+        const account = p.account === 'none' ? 'none' : 'microsoft';
+        acts.append(action(button, P.add, () => post('players', { name: p.name, action: 'add', account }).then(doneText), { where: box, after: done }));
+      }
       if (data.easyAuth && p.account === 'none') {
         const reset = button(P.clearPassword, () => confirmInPlace(reset, P.confirmClear(p.name), P.clear,
           () => post('players', { name: p.name, action: 'reset-password' }).then((r) => note(box, doneText(r)), (err) => note(box, errorText(err), true))));

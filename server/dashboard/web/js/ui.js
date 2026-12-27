@@ -228,12 +228,17 @@ export function panel(title, { size = '', tools = null, flush = false } = {}) {
   const id = `panel-${++panels}`;
   const countEl = h('div', { class: 'panel-count' });
   const toolsEl = h('div', { class: 'panel-tools' }, tools);
+  const titleEl = h('h2', { class: 'panel-title', id }, title);
   const body = scrollArea(h('div', { class: `panel-body${flush ? '' : ' pad'}` }));
   const el = h('section', { class: `panel ${size}`.trim(), 'aria-labelledby': id },
-    h('div', { class: 'panel-head' }, h('h2', { class: 'panel-title', id }, title), countEl, toolsEl),
+    h('div', { class: 'panel-head' }, titleEl, countEl, toolsEl),
     body);
   el.body = body;
   el.tools = toolsEl;
+  /** Another title, for a panel whose content changes its kind. */
+  el.rename = (text) => {
+    if (titleEl.textContent !== text) fill(titleEl, text);
+  };
   el.count = (text) => {
     fill(countEl, text ?? '');
   };

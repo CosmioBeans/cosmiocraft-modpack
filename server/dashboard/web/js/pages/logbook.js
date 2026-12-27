@@ -190,9 +190,10 @@ export async function show(main, ctx) {
         break;
       case 'down':
         add('bad', n.gaveUp ? L.downGaveUp : L.down, n.time ? ago(n.time) : '', n.gaveUp ? L.downGaveUpDetail : L.downDetail,
-          overview.server.control.canStart && !updating
-            ? [action(button, t.control.start, () => post('server', { action: 'start' }).then(() => ''), { kind: 'primary', where: li, after: afterControl })]
-            : []);
+          [overview.server.control.canStart && !updating
+            ? action(button, t.control.start, () => post('server', { action: 'start' }).then(() => ''), { kind: 'primary', where: li, after: afterControl })
+            : null,
+          linkButton(L.consoleOpen, '#/console')].filter(Boolean));
         break;
       case 'crash': {
         const report = h('div', { class: 'need-report' });
@@ -204,7 +205,8 @@ export async function show(main, ctx) {
       }
       case 'lag':
         add('warn', L.lag(t.common.times(n.count), seconds(n.worst)), '',
-          words(L.lagDetail('{0}', '{1}'), code('spark profiler start'), code('spark profiler stop')));
+          words(L.lagDetail('{0}', '{1}'), code('spark profiler start'), code('spark profiler stop')),
+          [linkButton(L.healthOpen, '#/health'), linkButton(L.consoleOpen, '#/console')]);
         break;
       case 'disk':
         add('bad', L.disk(bytes(n.free), bytes(n.total)), '', L.diskDetail);
@@ -360,7 +362,7 @@ export async function show(main, ctx) {
     }
     fill(online.body, h('ul', { class: 'panel-rows online' }, list.map((p) => h('li', null,
       sq('good'),
-      h('span', { class: 'who' }, p.name),
+      h('a', { class: 'who', href: playerHash(p.name) }, p.name),
       h('span', { class: 'mono faint session' }, p.since ? duration(Date.now() - p.since) : ''),
       p.place ? h('span', { class: 'where' }, placeName(p.place), ' ', h('span', { class: 'mono' }, `${p.place.x} ${p.place.y} ${p.place.z}`)) : null,
     ))));
@@ -606,6 +608,9 @@ export async function show(main, ctx) {
     later.cancel();
   };
 }
+
+/** The address that opens a player's row on the Players page, for a name on another page. */
+export const playerHash = (name) => `#/players/player/${encodeURIComponent(name)}`;
 
 /** A dimension by its name in the page's language, or the server's English name for one the texts don't have. */
 export function placeName(place) {

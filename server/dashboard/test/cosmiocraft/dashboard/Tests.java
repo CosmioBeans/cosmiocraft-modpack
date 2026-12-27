@@ -56,6 +56,8 @@ public final class Tests {
             test("Where a player left the game, from their .dat file", () -> savedPlace(root.resolve("place")));
             test("Commands lose control characters and the slash", Tests::cleanCommand);
             test("The console's choices: the question and the server mod's answer", Tests::consoleChoices);
+            test("Health: the log's warnings and errors say where they begin and how many sources there are",
+                Tests::healthProblems);
             test("The service's count of restarts, from systemctl's answer", Tests::serviceRestarts);
             test("The action log drops lines older than two months", () -> actionLog(root.resolve("actions")));
             test("RCON: log in, an answer in two packets, and a refused password", Tests::rcon);
@@ -395,6 +397,37 @@ public final class Tests {
         same(null, ConsolePage.choicesAnswer(""));
         same(null, ConsolePage.choicesAnswer("{\"format\":2,\"choices\":[]}"));
         same(null, ConsolePage.choicesAnswer("[1]"));
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void healthProblems() {
+        List<LogBook.Line> lines = new ArrayList<>();
+        lines.add(new LogBook.Line(1, 1_000, "INFO", "Server", "Starting"));
+        lines.add(new LogBook.Line(2, 2_000, "WARN", "old", "before the history start"));
+        for (int i = 0; i < 20; i++) {
+            lines.add(new LogBook.Line(3 + i, 5_000 + i, i == 0 ? "ERROR" : "WARN", "mod" + i, "trouble " + i + "\n\tat x"));
+        }
+        lines.add(new LogBook.Line(30, 6_000, "WARN", "mod7", "again"));
+
+        Map<String, Object> all = HealthPage.problems(lines, 0);
+        List<Map<String, Object>> list = (List<Map<String, Object>>) all.get("problems");
+        same(HealthPage.PROBLEM_SOURCES, list.size());
+        // Every source is counted, also those the list has no place for.
+        same(21, all.get("problemSources"));
+        // An error weighs ten warnings; among the rest, the source with two warnings is first.
+        same("mod0", list.get(0).get("source"));
+        same("mod7", list.get(1).get("source"));
+        same(2, list.get(1).get("warnings"));
+        same("again", list.get(1).get("last"));
+        same("trouble 0", list.get(0).get("last"));
+        // The counts begin at the oldest line held, or at the history start when that is later.
+        same(1_000L, all.get("problemsFrom"));
+        Map<String, Object> later = HealthPage.problems(lines, 4_000);
+        same(4_000L, later.get("problemsFrom"));
+        same(20, later.get("problemSources"));
+        Map<String, Object> none = HealthPage.problems(List.of(), 4_000);
+        same(0L, none.get("problemsFrom"));
+        same(List.of(), none.get("problems"));
     }
 
     private static void cleanCommand() {

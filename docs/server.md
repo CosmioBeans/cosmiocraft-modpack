@@ -261,13 +261,16 @@ in `cosmiocraft/dashboard/tls.pass`, read when the dashboard starts and never re
 
 The **Whitelist** view turns the whitelist on or off, adds players, with a Microsoft account or, on a server with
 EasyAuth, as offline players, and manages them. While the server is stopped, it adds and removes players only. An
-offline name on the whitelist belongs to whoever first registers it with EasyAuth.
+offline name on the whitelist belongs to whoever first registers it with EasyAuth. With the whitelist off, anyone can
+join, so the list holds every player the server knows, those who are not on the whitelist marked as such: each can be
+kicked, banned or put on the whitelist from there. A name under Online on the Logbook opens that player.
 
-The **Addresses** view lists every name and address in two months of connection attempts, with each attempt's
-outcome, and the game's player and address bans. Banning an address uses the game's `ban-ip`: every connection from
-it is refused, whatever the name, and players connected from it are disconnected. The game bans IPv4 addresses only.
-Bans change only while the server runs and no update is in progress. A kicked player sees the reason given, and the
-Logbook keeps the reason of each kick and ban.
+The **Addresses** view lists every name and address in two months of connection attempts, with each attempt's outcome,
+and the game's player and address bans. A list draws its 300 most recent names or addresses and its 600 most recent
+attempts, and says so above the rows when it holds more. Banning an address uses the game's `ban-ip`: every connection
+from it is refused, whatever the name, and players connected from it are disconnected. The game bans IPv4 addresses
+only. Bans change only while the server runs and no update is in progress. A kicked player sees the reason given, and
+the Logbook keeps the reason of each kick and ban.
 
 An attempt under a name that has joined before, but never from that address, is marked, and Needs Attention shows it
 for three days. After a join, the address counts as known for that name. The limits:

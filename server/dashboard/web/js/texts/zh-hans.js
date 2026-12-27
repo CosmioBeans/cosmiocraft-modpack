@@ -817,7 +817,6 @@ export default {
     crashMods: (mods) => `涉及的模组：${list(mods)}`,
 
     problems: '按来源统计的警告和错误',
-    problemsSince: '自上次启动以来',
     problemsNone: '服务器启动以来没有。',
 
   },

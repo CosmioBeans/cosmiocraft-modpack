@@ -848,7 +848,6 @@ export default {
     crashMods: (mods) => `Упомянутые моды: ${list(mods)}`,
 
     problems: 'Предупреждения и ошибки по источникам',
-    problemsSince: 'С последнего запуска',
     problemsNone: 'С момента запуска сервера их нет.',
 
   },

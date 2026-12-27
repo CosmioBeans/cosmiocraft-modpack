@@ -834,7 +834,6 @@ export default {
     crashMods: (mods) => `Genannte Mods: ${list(mods)}`,
 
     problems: 'Warnungen und Fehler nach Quelle',
-    problemsSince: 'Seit dem letzten Start',
     problemsNone: 'Keine seit dem Serverstart.',
 
   },

@@ -144,7 +144,7 @@ final class HealthPage extends DashboardPart {
         List<Map<String, Object>> crashList = new ArrayList<>();
         for (Map<String, Object> c : crashes.list()) if (Json.number(c.get("time")) >= start) crashList.add(c);
         m.put("crashes", crashList);
-        m.put("problems", problems());
+        m.putAll(problems(log.linesAfter(0, Integer.MAX_VALUE), history.get()));
         return m;
     }
 
@@ -189,11 +189,19 @@ final class HealthPage extends DashboardPart {
         notes.note(null, "tracking", "Entity tracking run of " + Tracking.SECONDS + " s", from(from));
     }
 
-    /** Warnings and errors in the current log (from the history start on), by where they came from, most first. */
-    List<Map<String, Object>> problems() {
+    /** The sources of warnings and errors that the page lists: those with the most. */
+    static final int PROBLEM_SOURCES = 12;
+
+    /**
+     * Warnings and errors in the log lines the dashboard holds (from the history start on), by where they came from,
+     * most first: "problems", at most {@link #PROBLEM_SOURCES} of them; "problemSources", how many sources there
+     * are; and "problemsFrom", the time the counts begin at, which is the oldest line held or the history start.
+     * The log book holds the newest lines only, so on a server that has run for long the counts begin after its
+     * start; 0 without a line.
+     */
+    static Map<String, Object> problems(List<LogBook.Line> lines, long start) {
         Map<String, Map<String, Object>> by = new LinkedHashMap<>();
-        long start = history.get();
-        for (LogBook.Line l : log.linesAfter(0, 4000)) {
+        for (LogBook.Line l : lines) {
             if (!l.level().equals("WARN") && !l.level().equals("ERROR")) continue;
             if (l.time() < start) continue;
             Map<String, Object> p = by.computeIfAbsent(l.source(), k -> {
@@ -210,9 +218,13 @@ final class HealthPage extends DashboardPart {
             p.put("last", nl >= 0 ? text.substring(0, nl) : text);
             p.put("time", l.time());
         }
-        List<Map<String, Object>> out = new ArrayList<>(by.values());
-        out.sort(Comparator.comparingInt((Map<String, Object> x) -> -((int) x.get("errors") * 10 + (int) x.get("warnings"))));
-        return out.size() > 12 ? out.subList(0, 12) : out;
+        List<Map<String, Object>> list = new ArrayList<>(by.values());
+        list.sort(Comparator.comparingInt((Map<String, Object> x) -> -((int) x.get("errors") * 10 + (int) x.get("warnings"))));
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("problems", list.size() > PROBLEM_SOURCES ? list.subList(0, PROBLEM_SOURCES) : list);
+        out.put("problemSources", list.size());
+        out.put("problemsFrom", lines.isEmpty() ? 0L : Math.max(start, lines.get(0).time()));
+        return out;
     }
 
     public String crashReport(String name) {

@@ -854,7 +854,6 @@ export default {
     crashMods: (mods) => `Mods cités\u00a0: ${list(mods)}`,
 
     problems: 'Avertissements et erreurs par source',
-    problemsSince: 'Depuis le dernier démarrage',
     problemsNone: 'Aucun depuis le démarrage du serveur.',
 
   },

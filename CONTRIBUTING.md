@@ -74,6 +74,7 @@ What has gone wrong, and what catches it now:
 | A release file that the app, the updater and the tools read differently | the samples in `tools/release-samples/`, read by all three |
 | Something an install leaves on a Linux machine after its uninstall | `tools/test-server-install.py`, run on GitHub by hand ([Server Scripts](#server-scripts)) |
 | A dashboard text that a language file or the page lacks, an error without a text | `tools/build-dashboard.py`, before its tests |
+| A dashboard page that asks for a route the dashboard doesn't answer, or uses a name it never defines | `tools/build-dashboard.py`, before its tests (the names by the app's ESLint, after `npm ci` in `app/`) |
 | A server script that Windows PowerShell 5.1 or bash 3.2 can't run | CI: the scripts parsed by Windows PowerShell and checked as ASCII, `shellcheck` |
 | A mod's data file that names an item or a table the pack lacks | the mods' unit tests, which read the pinned jars, and their GameTests |
 

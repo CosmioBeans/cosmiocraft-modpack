@@ -191,6 +191,12 @@ jobs:
       - name: Types, style, formatting and tests
         run: npm run check
 
+      # The dashboard's page scripts have no build of their own. With the app's packages installed, the dashboard's
+      # build reads them with the app's ESLint for names that are used and never defined (tools/build-dashboard.py).
+      - name: The dashboard's page scripts
+        if: runner.os == 'Linux'
+        run: python3 ../tools/build-dashboard.py --texts
+
       - name: Build
         run: npm run build
 

@@ -12,7 +12,7 @@ app, the dashboard and the server scripts hold, and the sample releases in tools
 and the server updater's tests read too; also the key list releases are signed with, the app's copy of it, how
 tools/sign-release.py compares a release with a build, and what tools/check-keys.py makes of a game's key list.
 """
-import copy, gzip, hashlib, importlib.util, io, json, os, re, sys, tarfile, tempfile, types, unittest, zipfile
+import copy, gzip, hashlib, importlib.util, io, json, os, re, shutil, sys, tarfile, tempfile, types, unittest, zipfile
 
 TOOLS = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(TOOLS)
@@ -830,6 +830,23 @@ class DashboardProblemCodes(unittest.TestCase):
 
     def test_the_dashboard_answers_every_route_its_pages_ask_for(self):
         self.assertEqual(build_dashboard.check_routes(), [])
+
+    def test_a_name_a_page_script_never_defines_is_found(self):
+        eslint = os.path.join(ROOT, "app", "node_modules", "eslint", "bin", "eslint.js")
+        if not shutil.which("node") or not os.path.isfile(eslint):
+            self.skipTest("the app's packages are not installed (npm ci in app/)")
+        with tempfile.TemporaryDirectory() as tmp:
+            pages = os.path.join(tmp, "js")
+            os.makedirs(os.path.join(pages, "pages"))
+            with open(os.path.join(pages, "ui.js"), "w", encoding="utf-8") as f:
+                f.write("export const h = (tag) => document.createElement(tag);\n")
+            with open(os.path.join(pages, "pages", "logbook.js"), "w", encoding="utf-8") as f:
+                f.write("import { h } from '../ui.js';\n"
+                        "export const row = (p) => { const a = h('a'); a.href = playerHash(p.name); return a; };\n")
+            problems = build_dashboard.check_names(pages)
+            self.assertEqual(len(problems), 1, problems)
+            self.assertIn("pages/logbook.js:2: 'playerHash' is not defined.", problems[0])
+        self.assertEqual(build_dashboard.check_names(), [])
 
 
 class FakeBook:

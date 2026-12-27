@@ -324,12 +324,16 @@ export async function show(main, ctx) {
 
   function drawProblems() {
     const list = data.problems;
-    problems.count(H.problemsSince);
+    // The dashboard holds the log's newest lines: the counts begin at the oldest of them.
+    problems.count(data.problemsFrom ? H.problemsFrom(when(data.problemsFrom)) : '');
     if (list.length === 0) {
       showEmpty(problems.body, H.problemsNone);
       return;
     }
-    redraw(problems.body, h('table', { class: 'table' },
+    const more = data.problemSources > list.length
+      ? h('p', { class: 'panel-note' }, H.problemsMore(list.length, data.problemSources))
+      : null;
+    redraw(problems.body, more, h('table', { class: 'table' },
       h('thead', null, h('tr', null,
         h('th', { scope: 'col' }, H.columns.source),
         h('th', { scope: 'col', class: 'num' }, H.columns.warnings),

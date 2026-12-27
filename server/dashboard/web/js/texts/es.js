@@ -59,6 +59,7 @@ export default {
 
   common: {
     cancel: 'Cancelar',
+    mostRecent: (shown, total) => `Los ${num(shown)} más recientes de ${num(total)}.`,
     retry: 'Reintentar',
     refresh: 'Recargar',
     viewReport: 'Ver informe',
@@ -201,6 +202,8 @@ export default {
     updateDetailHere:
       'La página Servidor lista los cambios y actualiza el servidor; después, los jugadores actualizan en la aplicación CosmioCraft.',
     updateOpen: 'Página Servidor',
+    consoleOpen: 'Página Consola',
+    healthOpen: 'Página Estado',
     updateReady: (version) => `CosmioCraft ${version} está descargada y se instala en el próximo inicio del servidor`,
     updateReadyDetail: (installed) => installed
       ? `Hasta entonces queda instalada la versión ${installed}. La actualización se instala antes de que arranque el juego.`
@@ -393,6 +396,8 @@ export default {
 
     whitelist: 'Lista blanca',
     whitelistEmpty: 'La lista blanca está vacía.',
+    noPlayers: 'Todavía no entró ningún jugador.',
+    notWhitelisted: 'Fuera de la lista blanca',
     turnOn: 'Activar',
     turnOff: 'Desactivar',
     confirmOff: '¿Desactivar la lista blanca? Podrá entrar cualquier jugador con la dirección.',
@@ -818,8 +823,9 @@ export default {
     crashMods: (mods) => `Mods mencionados: ${list(mods)}`,
 
     problems: 'Advertencias y errores por origen',
-    problemsSince: 'Desde el último inicio',
-    problemsNone: 'Ninguno desde que se inició el servidor.',
+    problemsFrom: (time) => `Desde ${time}`,
+    problemsNone: 'Ninguno en ese tiempo.',
+    problemsMore: (shown, total) => `Las ${num(shown)} fuentes con más, de ${num(total)}.`,
   },
 
   server: {

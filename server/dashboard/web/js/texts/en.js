@@ -52,6 +52,7 @@ export default {
 
   common: {
     cancel: 'Cancel',
+    mostRecent: (shown, total) => `The ${num(shown)} most recent of ${num(total)}.`,
     retry: 'Retry',
     refresh: 'Refresh',
     viewReport: 'View Report',
@@ -190,6 +191,8 @@ export default {
       `Update the server with ${command}; players then update in the CosmioCraft app. Release notes are on the Server page.`,
     updateDetailHere: 'The Server page lists its changes and updates the server; players then update in the CosmioCraft app.',
     updateOpen: 'Server Page',
+    consoleOpen: 'Console Page',
+    healthOpen: 'Health Page',
     updateReady: (version) => `CosmioCraft ${version} is downloaded and installs at the server's next start`,
     updateReadyDetail: (installed) => installed
       ? `${installed} stays installed until then. The update installs before the game starts.`
@@ -382,6 +385,8 @@ export default {
 
     whitelist: 'Whitelist',
     whitelistEmpty: 'The whitelist is empty.',
+    noPlayers: 'No player has joined yet.',
+    notWhitelisted: 'Not on the Whitelist',
     turnOn: 'Turn On',
     turnOff: 'Turn Off',
     confirmOff: 'Turn the whitelist off? Any player with the address can join.',
@@ -801,8 +806,9 @@ export default {
     crashMods: (mods) => `Mods Named: ${list(mods)}`,
 
     problems: 'Warnings and Errors by Source',
-    problemsSince: 'Since the Last Start',
-    problemsNone: 'None since the server started.',
+    problemsFrom: (time) => `Since ${time}`,
+    problemsNone: 'None in that time.',
+    problemsMore: (shown, total) => `The ${num(shown)} sources with the most, of ${num(total)}.`,
   },
 
   server: {

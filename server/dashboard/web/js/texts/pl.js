@@ -850,7 +850,6 @@ export default {
     crashMods: (mods) => `Wymienione mody: ${list(mods)}`,
 
     problems: 'Ostrzeżenia i błędy według źródła',
-    problemsSince: 'Od ostatniego uruchomienia',
     problemsNone: 'Brak od uruchomienia serwera.',
 
   },

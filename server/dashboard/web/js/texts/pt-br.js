@@ -840,7 +840,6 @@ export default {
     crashMods: (mods) => `Mods citados: ${list(mods)}`,
 
     problems: 'Avisos e erros por origem',
-    problemsSince: 'Desde a última inicialização',
     problemsNone: 'Nenhum desde que o servidor iniciou.',
 
   },

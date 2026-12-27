@@ -14,6 +14,11 @@ import { doneText, reasonText } from './logbook.js';
 
 /** Rows a list draws at most: the dashboard sends the most recently seen first. */
 const ROWS = 300;
+
+/** The line over a list that is longer than it is drawn: how many of how many it holds. */
+const cut = (list, rows) => (list.length > rows
+  ? h('p', { class: 'panel-note' }, t.common.mostRecent(rows, list.length))
+  : null);
 /** Names written out in an address's row; the rest are counted. */
 const NAMES = 3;
 
@@ -151,7 +156,7 @@ export function showAddresses({ columns, head, status, ctx, selected = {}, onSel
       return;
     }
     const isBanned = bannedNames();
-    redraw(names.body, h('ul', { class: 'panel-rows picks' }, list.slice(0, ROWS).map((n) => {
+    redraw(names.body, cut(list, ROWS), h('ul', { class: 'panel-rows picks' }, list.slice(0, ROWS).map((n) => {
       const on = same(n.name, name);
       const here = from?.names.find((x) => same(x.name, n.name));
       const out = isBanned.has(n.name.toLowerCase());
@@ -178,7 +183,7 @@ export function showAddresses({ columns, head, status, ctx, selected = {}, onSel
       showEmpty(addresses.body, name ? V.noAddressesFor : V.addressesEmpty);
       return;
     }
-    redraw(addresses.body, h('ul', { class: 'panel-rows picks' }, list.slice(0, ROWS).map((a) => {
+    redraw(addresses.body, cut(list, ROWS), h('ul', { class: 'panel-rows picks' }, list.slice(0, ROWS).map((a) => {
       const on = a.address === address;
       const as = name ? a.names.find((x) => same(x.name, name)) : null;
       let sub;
@@ -229,6 +234,7 @@ export function showAddresses({ columns, head, status, ctx, selected = {}, onSel
     const top = selecting ? selectionFacts() : [h('p', { class: 'panel-note' }, V.hint)];
     redraw(attempts.body,
       top,
+      cut(list, ROWS * 2),
       list.length === 0
         ? h('p', { class: 'panel-empty' }, selecting ? V.noAttempts : V.attemptsEmpty)
         : h('ol', { class: 'days' }, byDay(list)));

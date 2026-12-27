@@ -820,7 +820,6 @@ export default {
     crashMods: (mods) => `언급된 모드: ${list(mods)}`,
 
     problems: '출처별 경고 및 오류',
-    problemsSince: '마지막 시작 이후',
     problemsNone: '서버 시작 이후 없음.',
 
   },

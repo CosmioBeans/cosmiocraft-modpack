@@ -368,9 +368,43 @@ def check_syntax():
     return problems
 
 
+# What a browser gives a page script without an import.
+BROWSER_NAMES = (
+    "document", "window", "location", "history", "navigator", "localStorage", "fetch", "EventSource",
+    "URLSearchParams", "Node", "setTimeout", "clearTimeout", "setInterval", "clearInterval", "requestAnimationFrame",
+    "matchMedia", "getComputedStyle", "ResizeObserver", "MutationObserver",
+)
+
+
+def check_names(folder=SCRIPTS, eslint=None):
+    """Names a page script uses and neither defines nor imports, which fail only when their line runs: by the
+    app's ESLint (app/node_modules, after npm ci in app/); nothing without it or without Node."""
+    node = shutil.which("node")
+    eslint = os.path.join(ROOT, "app", "node_modules", "eslint", "bin", "eslint.js") if eslint is None else eslint
+    if not node or not os.path.isfile(eslint):
+        return []
+    base = os.path.dirname(os.path.abspath(folder))
+    r = subprocess.run([node, eslint, "--no-config-lookup", "--rule", "no-undef: error", "--format", "json",
+                        "--global", ",".join(BROWSER_NAMES), os.path.basename(folder)],
+                       cwd=base, capture_output=True, text=True, encoding="utf-8")
+    try:
+        files = json.loads(r.stdout)
+    except ValueError:
+        return [f"The app's ESLint did not read the page's scripts: {(r.stderr or r.stdout).strip()[:300]}"]
+    problems = []
+    for file in files:
+        name = os.path.relpath(file["filePath"], os.path.abspath(folder)).replace(os.sep, "/")
+        for m in file["messages"]:
+            if m.get("ruleId") == "no-undef" or m.get("fatal"):
+                problems.append(f"{name}:{m.get('line', 0)}: {m['message']} (a name the browser gives goes in "
+                                f"BROWSER_NAMES in tools/build-dashboard.py)")
+    return problems
+
+
 def texts_or_exit(verbose=False):
     problems, missing = check_texts()
     problems += check_syntax()
+    problems += check_names()
     # Which texts the pages use can only be read from files that load.
     problems = problems or check_used() + check_problem_codes() + check_routes()
     if problems:

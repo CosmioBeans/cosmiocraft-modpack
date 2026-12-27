@@ -830,7 +830,6 @@ export default {
     crashMods: (mods) => `Adı geçen modlar: ${list(mods)}`,
 
     problems: 'Kaynağa göre uyarılar ve hatalar',
-    problemsSince: 'Son başlatmadan beri',
     problemsNone: 'Sunucu başladığından beri yok.',
 
   },

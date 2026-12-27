@@ -820,7 +820,6 @@ export default {
     crashMods: (mods) => `記載された Mod：${list(mods)}`,
 
     problems: 'ソース別の警告とエラー',
-    problemsSince: '前回の起動以降',
     problemsNone: 'サーバーの起動以降、ありません。',
 
   },

@@ -1086,6 +1086,16 @@ a.button {
   overflow-wrap: anywhere;
 }
 
+/* The name opens the player on the Players page: it keeps the text's color, as a row's name does there. */
+.online a.who {
+  color: var(--text);
+  text-decoration: none;
+}
+
+.online a.who:hover {
+  color: var(--link-hover);
+}
+
 .online .where {
   grid-column: 2 / 4;
   color: var(--text-2);

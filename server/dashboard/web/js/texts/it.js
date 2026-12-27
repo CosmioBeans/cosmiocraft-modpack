@@ -842,7 +842,6 @@ export default {
     crashMods: (mods) => `Mod citati: ${list(mods)}`,
 
     problems: 'Avvisi ed errori per origine',
-    problemsSince: "Dall'ultimo avvio",
     problemsNone: "Nessuno dall'avvio del server.",
 
   },
