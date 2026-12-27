@@ -16,6 +16,7 @@ import java.util.regex.Pattern;
  * <li>{@code ?}: each takes the look if it holds a window ({@link NightLook#isWindow});
  * <li>{@code +}: they take the look with their colors as well, for a picture whose colored parts are rows or buttons;
  * <li>{@code =}: they take the look as a bar over the world, such as the hotbar ({@link NightLook#bar});
+ * <li>{@code ~}: they take the look as a window in a color of its own, or a part of one ({@link NightLook#own});
  * <li>{@code !}: they stay as they are.
  * </ul>
  * Entries are read in order and the last one that fits a picture decides, so a wide entry is narrowed by the ones
@@ -33,7 +34,9 @@ public final class PictureList {
         /** The picture takes the look, its colors as well. */
         WHOLE,
         /** The picture takes the look as a bar over the world. */
-        BAR
+        BAR,
+        /** The picture takes the look as a window that is drawn in a color of its own, or as a part of one. */
+        OWN
     }
 
     private final List<Entry> entries = new ArrayList<>();
@@ -45,7 +48,8 @@ public final class PictureList {
         for (String line : lines) {
             String text = line.strip();
             Answer answer = text.startsWith("!") ? Answer.NO : text.startsWith("?") ? Answer.WINDOWS
-                    : text.startsWith("+") ? Answer.WHOLE : text.startsWith("=") ? Answer.BAR : Answer.YES;
+                    : text.startsWith("+") ? Answer.WHOLE : text.startsWith("=") ? Answer.BAR
+                    : text.startsWith("~") ? Answer.OWN : Answer.YES;
             if (answer != Answer.YES) {
                 text = text.substring(1);
             }

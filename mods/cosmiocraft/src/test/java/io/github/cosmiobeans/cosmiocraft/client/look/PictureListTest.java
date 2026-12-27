@@ -1,6 +1,10 @@
 package io.github.cosmiobeans.cosmiocraft.client.look;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.cosmiobeans.cosmiocraft.client.look.PictureList.Answer;
 import java.util.List;
@@ -18,7 +22,8 @@ class PictureListTest {
     @Test
     void theLastEntryThatFitsDecides() {
         PictureList list = new PictureList(List.of("textures/gui/*", "!a:textures/gui/page.png", "?b:*", " c:x.png ",
-                "+d:rows*.png", "=e:bar.png"));
+                "+d:rows*.png", "=e:bar.png", "~f:tan/*"));
+        assertEquals(Answer.OWN, list.answer("f", "tan/window.png"));
         assertEquals(Answer.BAR, list.answer("e", "bar.png"));
         assertEquals(Answer.WHOLE, list.answer("d", "rows_1.png"));
         assertEquals(Answer.YES, list.answer("a", "textures/gui/deep/window.png"));
@@ -26,7 +31,7 @@ class PictureListTest {
         assertEquals(Answer.WINDOWS, list.answer("b", "textures/gui/window.png"));
         assertEquals(Answer.YES, list.answer("c", "x.png"));
         assertEquals(Answer.NO, list.answer("c", "y.png"));
-        assertEquals(6, list.size());
+        assertEquals(7, list.size());
     }
 
     @Test
@@ -93,5 +98,31 @@ class PictureListTest {
         assertEquals(Answer.NO, pack("tacz:textures/gui/refit_slot_icons.png"));
         assertEquals(Answer.NO, pack("tacz:textures/hud/heat_bar.png"));
         assertEquals(Answer.NO, pack("lrtactical:textures/gui/arrow.png"));
+    }
+
+    @Test
+    void aModsWindowInTanTakesTheLookWithItsParts() {
+        assertEquals(Answer.OWN, pack("chipped:textures/gui/container/workbench.png"));
+        assertEquals(Answer.OWN, pack("chipped:textures/gui/sprites/slot.png"));
+        assertEquals(Answer.OWN, pack("chipped:textures/gui/sprites/two_by_two_button_highlighted.png"));
+        assertEquals(Answer.NO, pack("chipped:textures/block/acacia_planks/boxed_acacia_planks.png"));
+    }
+
+    /**
+     * Applied Energistics 2 keeps its windows in a folder no other mod uses, in blue-grays of its own. They take the
+     * look after their colors are set to the game's; its sheet of signs and its buttons get the look's colors only.
+     */
+    @Test
+    void aModsWindowsInGraysOfItsOwnTakeTheLookAndItsPartsOnlyTheColors() {
+        assertEquals(Answer.YES, pack("ae2:textures/guis/terminal.png"));
+        assertFalse(LookSettings.ownColors("ae2", "textures/guis/terminal.png").parts());
+        assertTrue(LookSettings.ownColors("ae2", "textures/guis/states.png").parts());
+        assertTrue(LookSettings.ownColors("ae2", "textures/gui/sprites/button.png").parts());
+        assertNotEquals(Answer.NO, pack("ae2:textures/gui/sprites/button.png"));
+        assertNull(LookSettings.ownColors("ae2", "textures/block/controller.png"));
+        assertNull(LookSettings.ownColors("minecraft", "textures/gui/container/furnace.png"));
+        for (LookSettings.OwnColors own : LookSettings.OWN_COLORS) {
+            assertEquals(0, own.pairs().length % 2, "a color without the one it becomes");
+        }
     }
 }

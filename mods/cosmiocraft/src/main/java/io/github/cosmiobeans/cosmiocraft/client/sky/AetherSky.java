@@ -11,7 +11,6 @@ import com.mojang.logging.LogUtils;
 import io.github.cosmiobeans.cosmiocraft.integration.Extras;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.util.Mth;
 import org.joml.Matrix4f;
 import org.slf4j.Logger;
 
@@ -20,8 +19,8 @@ import org.slf4j.Logger;
  * haze and an aurora ({@link Aurora}). The Aether floats above the clouds, so the map is seen through thin air: the
  * Milky Way has more of its light than over the Overworld, the stars have more than in space, and they twinkle less.
  * The stars come out with the light the game gives its own for the time of day, as the Aether's did; the Milky Way,
- * the haze and the aurora wait for the sky to be dark. The Aether's sky keeps its colors, its sun and its moon. None
- * of this shows before the Aether has a night.
+ * the haze and the aurora wait for the sky to be dark ({@link StarSky#dark}). The Aether's sky keeps its colors,
+ * its sun and its moon. None of this shows before the Aether has a night.
  */
 public final class AetherSky {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -51,7 +50,7 @@ public final class AetherSky {
         if (light <= 0) {
             return;
         }
-        float dark = dark(level.getTimeOfDay(partialTick)) * clear;
+        float dark = StarSky.dark(level.getTimeOfDay(partialTick)) * clear;
         if (haze == null) {
             haze = StarSky.buffer(Aurora.haze(), VertexBuffer.Usage.STATIC);
             curtains = new VertexBuffer(VertexBuffer.Usage.DYNAMIC);
@@ -83,16 +82,6 @@ public final class AetherSky {
             draw.run();
         }
         RenderSystem.setShaderColor(before[0], before[1], before[2], before[3]);
-    }
-
-    /**
-     * How dark the Aether's sky is at a time of day, from 0 to 1: nothing until its color, which the Aether fades
-     * out with the sun's height, has lost half of its light, which is at sunset, and all once the color is gone.
-     */
-    static float dark(float timeOfDay) {
-        float color = Mth.clamp(Mth.cos(timeOfDay * Mth.TWO_PI) * 2 + 0.5F, 0, 1);
-        float dark = Mth.clamp((0.5F - color) / 0.5F, 0, 1);
-        return dark * dark;
     }
 
     private static MeshData mesh(float[] quads) {

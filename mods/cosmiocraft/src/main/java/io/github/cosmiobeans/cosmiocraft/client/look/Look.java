@@ -126,11 +126,20 @@ public final class Look {
             for (int i = 0; i < pixels.length; i++) {
                 pixels[i] = redAndBlueSwapped(pixels[i]);
             }
-            if (answer == PictureList.Answer.WINDOWS && !NightLook.isWindow(pixels, width, height)) {
-                return new ByteArrayInputStream(file);
+            LookSettings.OwnColors own = LookSettings.ownColors(location.getNamespace(), location.getPath());
+            if (own != null) {
+                NightLook.recolor(pixels, own.pairs());
             }
-            if (answer == PictureList.Answer.BAR) {
+            if (own != null && own.parts()) {
+                // A part drawn over a window has the look's colors now, and nothing else of it changes.
+            } else if (answer == PictureList.Answer.WINDOWS && !NightLook.isWindow(pixels, width, height)) {
+                if (own == null) {
+                    return new ByteArrayInputStream(file);
+                }
+            } else if (answer == PictureList.Answer.BAR) {
                 NightLook.bar(pixels, width, height);
+            } else if (answer == PictureList.Answer.OWN) {
+                NightLook.own(pixels, width, height);
             } else {
                 NightLook.apply(pixels, width, height, answer == PictureList.Answer.WHOLE);
             }
@@ -176,6 +185,11 @@ public final class Look {
     /** The color for the ground of a list a mod fills in itself: the look's, or the mod's with the look off. */
     public static int listGround(int color) {
         return Settings.ON ? LIST_GROUND : color;
+    }
+
+    /** The light over a slot under the mouse that a mod draws itself: the look's, or the game's with the look off. */
+    public static int slotLight(int color) {
+        return Settings.ON ? SLOT_LIGHT : color;
     }
 
     /** Sets the light over the slot under the mouse in a window with slots, unless a mod has set its own. */

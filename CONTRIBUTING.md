@@ -172,10 +172,11 @@ Rules:
     tag named for ores and is outside `c:ores`. The CosmioCraft mod's `data/c/tags/block/ores.json` adds it; a
     block that only looks like an ore by name goes in `NOT_ORES` in the tool.
 16. **A dimension keeps to its own mobs:** a mod that adds mobs to every biome would put them in another mod's
-    dimension too. `tools/check-mods.py` fails when a mod of the server's set adds a dimension that no
-    `cosmiocraft:own_spawns` biome modifier of the CosmioCraft mod names (`data/cosmiocraft/neoforge/biome_modifier/`
-    in the mod; [mods/README.md](mods/README.md) says how the files work), and when such a file names biomes or
-    mobs of a mod the set doesn't have.
+    dimension too. `tools/check-mods.py` fails when a mod of the server's set adds a dimension (a dimension file, or
+    only a dimension's type where the mod makes the dimension in code) that no `cosmiocraft:own_spawns` biome
+    modifier of the CosmioCraft mod names (`data/cosmiocraft/neoforge/biome_modifier/` in the mod;
+    [mods/README.md](mods/README.md) says how the files work), and when such a file names biomes or mobs of a mod
+    the set doesn't have.
 17. **A data file sits in a folder the game reads:** before 1.21 the game read `loot_tables`, `structures`,
     `recipes`, `advancements`, `tags/items` and their like; it reads `loot_table`, `structure`, `recipe`,
     `advancement` and `tags/item` now. A file that a mod still ships under an old name is skipped without a line in

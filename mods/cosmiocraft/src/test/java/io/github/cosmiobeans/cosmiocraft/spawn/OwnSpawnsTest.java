@@ -48,4 +48,15 @@ class OwnSpawnsTest {
         assertTrue(OwnDimensions.mayEnter("born_in_chaos_v1", "minecraft", rules));
         assertTrue(OwnDimensions.mayEnter("minecraft", "aether", List.of()));
     }
+
+    /** A stored room of Applied Energistics 2 takes the monsters that stand in it, and no spawn of another mod. */
+    @Test
+    void aDimensionThatHoldsWhatPlayersPutThereTakesEveryMonster() {
+        List<String> stored = List.of("ae2");
+        List<OwnSpawns> rules = List.of(new OwnSpawns(stored, stored, true), new OwnSpawns(AETHER, AETHER));
+        assertTrue(OwnDimensions.mayEnter("minecraft", "ae2", rules));
+        assertTrue(OwnDimensions.mayEnter("born_in_chaos_v1", "ae2", rules));
+        assertFalse(OwnSpawns.stays("born_in_chaos_v1", stored));
+        assertFalse(OwnDimensions.mayEnter("minecraft", "aether", rules));
+    }
 }

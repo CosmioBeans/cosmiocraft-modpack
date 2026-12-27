@@ -89,9 +89,11 @@ the server, since a refused player's game has none of its files.
 - a dimension's own mobs only (`OwnSpawns`, the biome modifier `cosmiocraft:own_spawns`): in the biomes of the mods
   a file names, a spawn stays only if its mob is from one of the mods the file lists. It runs after every other
   change to the spawns, so it also takes out what a mod adds in code or to every biome there is. One file for each
-  of the six dimensions that mods add, in `data/cosmiocraft/neoforge/biome_modifier`;
+  of the seven dimensions that mods add, in `data/cosmiocraft/neoforge/biome_modifier`;
 - the same files hold wild monsters back at a portal (`OwnDimensions`): a monster of a mod outside a file's list does
-  not travel to a dimension of the mods the file names, unless it never despawns (a name tag);
+  not travel to a dimension of the mods the file names, unless it never despawns (a name tag). A file with
+  `"monsters_enter": true` holds none back: the one for the spatial storage of Applied Energistics 2, where a room is
+  stored with the mobs that stand in it and nothing spawns;
 - stand-ins for 28 loot tables that other mods' structures name and no mod has (`data/<the named
   namespace>/loot_table`): 26 that left chests, barrels and pots empty, and two for what seven of Dungeons and
   Taverns' trial spawners drop on players while ominous. Each rolls the table that was meant and loads only with its
@@ -193,13 +195,14 @@ The repository's `Checks` workflow builds and tests both mods (the `mods` job). 
 A shader pack knows the Overworld, the Nether and the End, and draws every other world as the Overworld.
 `planet_shaders.json` says which worlds have air (`air`) and which have none (`space`), and what each shader pack needs
 there. Noctilume, a dimension of the pack's own that isn't released yet, is also `glow`: its dim light has the color of
-the place the player is in, where shader packs make all light from blocks orange. `uniforms` holds the values the
-changed code can use, such as that color, written like the custom uniforms of a shader pack. Iris tells packs a biome's
-`downfall` and `temperature`, so each place on Noctilume's land has a downfall of its own, and its caves are colder
-than the land.
+the place the player is in, where shader packs make all light from blocks orange. Mars is also `thin`: what the mod
+draws there as the stars, which is the star map and the blue glow around its low sun, keeps its colors, where another
+world with air gets white stars. `uniforms` holds the values the changed code can use, such as that color, written like
+the custom uniforms of a shader pack. Iris tells packs a biome's `downfall` and `temperature`, so each place on
+Noctilume's land has a downfall of its own, and its caves are colder than the land.
 
 - `has`: options that only this pack has, by which the mod recognizes it, also with Euphoria Patches or a new version;
-- `options`: the pack's options to set, for `space`, `air`, `glow` or, on every planet, `both`;
+- `options`: the pack's options to set, for `space`, `air`, `glow`, `thin` or, on every planet, `both`;
 - `code`: changes to its programs, as a pattern to replace or a line at the start of a function. A change's `world`
   names the kinds of worlds it is for, one or several; without one it is for every planet;
 - `programs`: programs of the mod's own in place of the pack's. The changes in `code` count for them too.
@@ -233,14 +236,14 @@ under [With the Pack's Mods](#with-the-packs-mods)).
 The mod draws the stars of the pack's worlds from one star map (`client/sky/StarMap`): nine thousand stars in five
 colors, most of them faint and half of them gathered along the Milky Way, and the Milky Way itself as a band of square
 cells of one color each, about a degree wide, with a bright middle, a dark lane of dust and clouds of pink gas. The map
-is made from fixed numbers, so it is the same in every game and in every world that shows it. Northstar's worlds
-without air show it, which are the Moon, Mercury and the four orbits (`OwnSkies.airless`), the Overworld shows it
-through its air, and the Aether through thinner air.
+is made from fixed numbers, so it is the same in every game and in every world that shows it. Northstar's worlds without
+air show it, which are the Moon, Mercury and the four orbits (`OwnSkies.airless`), the Overworld shows it through its
+air, the Aether through thinner air, and Mars through its dust.
 
 In the worlds without air the map takes the place of Northstar's three layers of white stars (`NorthstarStarsMixin`,
-`StarSky`). Northstar still turns the sky with the time of day, sets the stars' brightness and tells a shader pack
-that stars are being drawn. The star programs that `planet_shaders.json` gives the shader packs keep each star's
-color in the worlds without air and draw white stars, as before, in Northstar's worlds with air.
+`StarSky`). Northstar still turns the sky with the time of day, sets the stars' brightness and tells a shader pack that
+stars are being drawn. The star programs that `planet_shaders.json` gives the shader packs keep each star's color in the
+worlds without air and draw white stars, as before, in Northstar's worlds with air other than Mars.
 
 Over the Overworld, ATMOSPHERICS draws the sky in the game's place, with a method of its own in the game's
 `LevelRenderer` for its layers of white stars. The map is drawn there instead (`AtmosphericsStarsMixin`,
@@ -262,7 +265,7 @@ The Aether draws its own sky: its colors, the game's sun and moon, and the game'
 night is drawn in place of those stars (`AetherStarsMixin`, `AetherSky`). The stars come out with the light the game
 gives its own for the time of day, as the Aether's did. The Aether floats above the clouds, so they have thirteen tenths
 of their light in space, which brings out faint stars and cannot lift the brightest, and twinkle four tenths as much as
-over the Overworld. The rest waits for the sky to be dark (`AetherSky.dark`): nothing until the Aether's sky color has
+over the Overworld. The rest waits for the sky to be dark (`StarSky.dark`): nothing until the Aether's sky color has
 lost half of its light, which is at sunset, and all of it once that color is gone. Then the Milky Way shows at seven
 tenths of its light in space, a violet haze lies around the horizon and thins toward the top of the sky, and an aurora
 stands in the north (`Aurora`). The aurora is three curtains, one behind the other: the farthest pale gold and low, the
@@ -275,6 +278,22 @@ so the map shows below the horizon too, as the game's stars did. A shader pack g
 (`ShaderStage`), as over the Overworld. None of it shows before the Aether has a night: the Aether keeps its eternal day
 until its Sun Spirit is beaten, unless a server sets `Disables eternal day` in `aether-server.toml`, and its day is
 three times as long as the Overworld's.
+
+Mars has air, thin and full of dust, and Northstar gives it no sky: behind the land is the one color of its fog, and at
+night Northstar's white stars. The mod draws a sky there (`NorthstarMarsMixin`, `MarsSky`, with its numbers in
+`MarsAir`). The sky's color is Northstar's dusty rose for Mars turned to butterscotch (`ClientLevelSkyColorMixin`,
+`MarsAir.tint`), and without a shader pack a dome goes from the fog's color at the horizon to that color at the top, as
+the shader packs mix the two on a planet with air. Around a low sun lies a blue glow, as dust does it on Mars: rings
+around the sun out to sixty degrees, pale in the middle and blue outside it, with all of their light while the sun
+stands just above or just under the horizon and none while it is high or well down (`MarsAir.glow`). The stars are the
+star map, with the light the game gives its stars for the time of day: seven tenths of their light in space, twinkling
+half as much as over the Overworld, and the Milky Way with three tenths once the sky is dark (`StarSky.dark`). Rain
+takes the dome and the glow away, and in a rocket's climb they fade as the air ends while the stars and the Milky Way
+gain the rest of their light (`NorthstarSky.aboveAir`). The two moons are Northstar's: Phobos is wide enough to be a
+cube, and Deimos stays the dot Northstar draws. A shader pack makes its own sky from the two colors, so only the glow
+and the stars are drawn for it, named as the stars (`ShaderStage`); Mars is `air thin` in `planet_shaders.json`, so they
+keep their colors. Photon adds what is drawn into its sky under a bright haze of its own, so the glow is faint there and
+has little of its blue.
 
 Northstar draws the sun, the planets and the moons of a sky as flat squares. Each becomes a cube with Northstar's
 picture on its faces (`NorthstarPlanetsMixin`, `CubeBodies`, `SkyCubes`). Three faces show. A planet or a moon turns
@@ -289,8 +308,9 @@ Moon's lightest pixels do not.
 The hooks are written for Northstar 0.6.6, ATMOSPHERICS 2.6.5 and the Aether 1.5.10 and do nothing where their code
 differs: their own stars and squares then show again. The log says once in a game that each took ("The star map is drawn
 in place of Northstar's stars", "The star map is drawn in place of the Overworld's stars", "The star map is drawn in
-place of the Aether's stars", "The sky's bodies are cubes"). After an update of any of them or a change here, the skies
-are looked at on the Moon, in Earth orbit, on Mars, over the Overworld and in the Aether, by night and toward the sun,
+place of the Aether's stars", "Mars has a sky of its own colors, a glow around a low sun and the star map for its
+stars", "The sky's bodies are cubes"). After an update of any of them or a change here, the skies are looked at on the
+Moon, in Earth orbit, on Mars, over the Overworld and in the Aether, by night and toward the sun, on Mars at sunset too,
 without a shader pack and with each of the pack's (`fill-pack-client.py --extras iris` and the steps `shaders` and
 `screenshot` under [With the Pack's Mods](#with-the-packs-mods)). For a look at the Overworld's night, a lunar event is
 ended first: `/enhancedcelestials2core setLunarEvent enhancedcelestials2core:default`. For a look at the Aether's night,
@@ -376,7 +396,16 @@ grass along its top edge (`client/look`). The look has four parts, all in a play
   dark with the grays. The tan and brown of the game's own rows and buttons do not stay: an enchanting table's rows, a
   stonecutter's and a loom's buttons, an anvil's name field, and the rows mods draw in the same colors become lighter
   and darker fields of the sky. A white drawing on nothing (a progress arrow, a selection frame) stays as it is, and a
-  small dark sign on nothing (the sign on a button) turns light. The same picture comes out the same every time.
+  small dark sign on nothing (the sign on a button) turns light. A window that a mod draws in a color of its own in
+  place of the grays, as Chipped draws its workbench in tan, takes the look by the shades of that color
+  (`NightLook.own`): the panel becomes the sky, its darker fields are as dark as slots, the light edge along its top
+  becomes the grass, and its other colors, such as the red handle of a tool, stay. Its buttons and slots are pictures of
+  their own and take the same blues, and a gray drawing on a button stays gray. A mod that draws its windows in grays
+  of its own, as Applied Energistics 2 draws them in blue-grays that are lighter than the game's, has its colors set
+  to others first (`NightLook.recolor`, by the table `LookSettings.OWN_COLORS`): in a window to the game's gray for
+  the same part, after which the window takes the look as one of the game's own, and in a part drawn over a window
+  (its buttons, its scrollers, its sheet of signs) to the look's blues and nothing more, so a white sign stays
+  white. The same picture comes out the same every time.
 - **Text.** While a screen is drawn, `FontMixin` passes the color of each text to `Look`, and a dark color turns light
   (`LabelColor`): a gray or black becomes the menus' soft cream, a dark color keeps its hue. Text outside a screen, and
   text that is light already, is not touched.
@@ -384,24 +413,28 @@ grass along its top edge (`client/look`). The look has four parts, all in a play
   unless another mod has colored it.
 - **Slots.** In a window with slots the one under the mouse has a thin starlight over it, in place of the game's half
   white, which is a bright gray square on a dark slot (`AbstractContainerScreenAccessor` sets the color NeoForge keeps
-  for it, unless a mod has set its own). The list of pieces in Quark's enchanting table, whose ground its code fills in
-  with a plain gray, gets the look's color the same way (`QuarkPieceListMixin`).
+  for it, unless a mod has set its own). A slot that a mod draws itself with NeoForge's method for that light, such as
+  the blocks to choose from in Chipped's workbench, gets the same starlight (`SlotHighlightMixin`). The list of pieces
+  in Quark's enchanting table, whose ground its code fills in with a plain gray, gets the look's color the same way
+  (`QuarkPieceListMixin`).
 
 `LookSettings` holds the pack's list of pictures. An entry names files in a resource pack, `namespace:path` with `*` for
 any run of characters; one without a namespace holds for every mod. Entries are read in order and the last one that fits
 a picture decides. A mark in front says what happens: none, the pictures take the look; `?`, each takes it if it holds a
 window (300 pixels of the panels' gray, or a quarter of it in the panels' and slots' grays); `+`, they take it with all
-their colors, each a step lighter, for a picture whose rows or buttons have colors other than the game's; `=`, they
-take it as a bar over the world (`NightLook.bar`): every gray of the frame takes one of the sky's blues by its lightness
+their colors, each a step lighter, for a picture whose rows or buttons have colors other than the game's; `=`, they take
+it as a bar over the world (`NightLook.bar`): every gray of the frame takes one of the sky's blues by its lightness
 alone, so the frame is the same from end to end, the dark see-through inside takes the sky's darkest, and a frame that
-marks a slot takes the stars' light; `!`, they stay. The hotbar, the slot of the other hand and the frame around the
-slot in use are bars: read as a window, the grays of the hotbar's frame count partly as a drawing and come out in
-pieces. The list starts with `?textures/gui/*`, so a mod's windows in the usual folder are found without being named, and
-then names what that search can't find (the parts of recipe viewers, Create's windows in their own colors,
-Sophisticated's sheets of controls, the rows Amendments draws a villager's trades with) and what stays: the game's
-display over the world except the hotbar, titles, books' pages, and the mods that draw a dark look themselves (FTB's,
-Xaero's maps, Timeless and Classics Zero). Of the last, the two sheets of its table's menu are named again after it
-and take the look: they are light panels, and the menu of every table that mods and gun packs add is drawn from them.
+marks a slot takes the stars' light; `~`, they take it as a window in a color of its own, or as a part of one: the
+picture's own color is the one, no gray, that fills the most of it; `!`, they stay. The hotbar, the slot of the other
+hand and the frame around the slot in use are bars: read as a window, the grays of the hotbar's frame count partly as a
+drawing and come out in pieces. The list starts with `?textures/gui/*`, so a mod's windows in the usual folder are found
+without being named, and then names what that search can't find (the parts of recipe viewers, Create's windows in their
+own colors, Sophisticated's sheets of controls, the rows Amendments draws a villager's trades with, Chipped's workbench
+in tan with its buttons and slots, the windows of Applied Energistics 2 in a folder of its own) and what stays: the
+game's display over the world except the hotbar, titles, books' pages, and the mods that draw a dark look themselves
+(FTB's, Xaero's maps, Timeless and Classics Zero). Of the last, the two sheets of its table's menu are named again after
+it and take the look: they are light panels, and the menu of every table that mods and gun packs add is drawn from them.
 
 The same class names the screens whose text keeps its colors (signs, books, the Aether's Book of Lore, the chat, the
 pack's two menus), each by the key of its title or by the name of its class or of one it extends.
@@ -580,7 +613,7 @@ Each run of `testserver.ps1`:
 1. empties the server's `mods` folder and copies in the built jars and any `-Extras`: mods from the pack's
    `downloads` folder by their `pack/mods.json` slug, checked against its SHA-512, with the mods they require (the
    pack is the repository around this folder, or `-Pack`). `-ServerSet` adds every mod a CosmioCraft server runs,
-   153 beside the pack's own two; it needs the server's Java (25 or newer) through `-Java`;
+   154 beside the pack's own two; it needs the server's Java (25 or newer) through `-Java`;
 2. runs each `-Commands` entry through RCON, prints the answers and waits `-HoldSeconds`. An entry such as
    `wait 15` pauses that many seconds before the next command;
 3. stops the server and copies `console.log`, `latest.log`, `debug.log`, `rcon.log` and any new crash report into

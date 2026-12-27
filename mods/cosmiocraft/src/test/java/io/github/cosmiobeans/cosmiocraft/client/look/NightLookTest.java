@@ -286,6 +286,135 @@ class NightLookTest {
         assertEquals(0xFFD02020, pixels[60 * SIZE + 30]);
     }
 
+    /**
+     * A window as a mod draws one in tan: a slate frame around it, a light edge of two rows at its top, the panel
+     * in tan, a darker field with a darker line around it, and a tool with a red handle.
+     */
+    private static int[] tanWindow() {
+        int[] pixels = new int[SIZE * SIZE];
+        for (int y = 0; y < SIZE; y++) {
+            for (int x = 0; x < SIZE; x++) {
+                boolean frame = x < 2 || y < 2 || x >= SIZE - 2 || y >= SIZE - 2;
+                boolean field = x >= 20 && x < 80 && y >= 30 && y < 70;
+                boolean line = field && (x == 20 || y == 30);
+                pixels[y * SIZE + x] = frame ? 0xFF404253 : y == 2 ? 0xFFCCAA7C : y == 3 ? 0xFFD3BB9A
+                        : line ? 0xFF564223 : field ? 0xFF695433 : 0xFFBC9862;
+            }
+        }
+        for (int y = 80; y < 90; y++) {
+            pixels[y * SIZE + 10] = 0xFF5F2721;
+        }
+        return pixels;
+    }
+
+    private static boolean isGrass(int pixel) {
+        return (pixel >> 8 & 0xFF) > (pixel >> 16 & 0xFF) + 40 && (pixel >> 8 & 0xFF) > (pixel & 0xFF) + 20;
+    }
+
+    @Test
+    void aWindowInAColorOfItsOwnBecomesTheNightSky() {
+        int[] pixels = tanWindow();
+        int[] plain = Arrays.copyOf(pixels, pixels.length);
+        NightLook.apply(plain, SIZE, SIZE);
+        assertEquals(0xFFBC9862, plain[50 * SIZE + 10], "as any window, its tan stays");
+        NightLook.own(pixels, SIZE, SIZE);
+        int stars = 0;
+        for (int y = 4; y < SIZE - 2; y++) {
+            for (int x = 2; x < SIZE - 2; x++) {
+                int pixel = pixels[y * SIZE + x];
+                boolean inField = x >= 20 && x < 80 && y >= 30 && y < 70;
+                if (x == 10 && y >= 80 && y < 90) {
+                    assertEquals(0xFF5F2721, pixel, "the red handle stays");
+                } else if (!inField && light(pixel) > 100) {
+                    stars++;
+                } else if (!inField) {
+                    assertTrue((pixel & 0xFF) > (pixel >> 16 & 0xFF) + 30, "the panel at " + x + "," + y + " is "
+                            + Integer.toHexString(pixel));
+                }
+            }
+        }
+        assertTrue(stars > 0, "no stars in the panel");
+        int field = pixels[50 * SIZE + 50];
+        int line = pixels[50 * SIZE + 20];
+        assertEquals(0xFF0C1630, field, "a field is as dark as a slot");
+        assertTrue(light(line) < light(field), "the line around it is darker");
+        for (int x = 2; x < SIZE - 2; x++) {
+            assertTrue(isGrass(pixels[2 * SIZE + x]), "the top edge at " + x + " is "
+                    + Integer.toHexString(pixels[2 * SIZE + x]));
+            assertTrue(isGrass(pixels[3 * SIZE + x]), "its second row at " + x);
+        }
+        assertEquals(plain[0], pixels[0], "the frame is repainted as any window's");
+        int[] again = tanWindow();
+        NightLook.own(again, SIZE, SIZE);
+        assertArrayEquals(pixels, again);
+    }
+
+    /**
+     * A window as Applied Energistics 2 draws them: blue-grays that are lighter than the game's grays, with a dark
+     * blue line around it. As it is, the look finds no panel in it. With its colors set to the game's it is one of
+     * the game's own windows, and takes the look as they do.
+     */
+    @Test
+    void aWindowInAModsOwnGraysBecomesOneOfTheGames() {
+        int[] pixels = new int[SIZE * SIZE];
+        int[] games = window();
+        for (int y = 0; y < SIZE; y++) {
+            for (int x = 0; x < SIZE; x++) {
+                boolean line = x == 0 || y == 0 || x == SIZE - 1 || y == SIZE - 1;
+                boolean slot = x >= 20 && x < 80 && y >= 30 && y < 70;
+                pixels[y * SIZE + x] = line ? 0xFF413F54 : y == 1 ? 0xFFF2F2F2 : slot ? 0xFFADB0C4 : 0xFFCBCCD4;
+                if (slot) {
+                    games[y * SIZE + x] = SLOT;
+                }
+            }
+        }
+        pixels[50 * SIZE + 50] = 0xFFD02020;
+        games[50 * SIZE + 50] = 0xFFD02020;
+        pixels[60 * SIZE + 60] = 0x00ADB0C4;
+        games[60 * SIZE + 60] = 0x00ADB0C4;
+        int[] plain = Arrays.copyOf(pixels, pixels.length);
+        NightLook.apply(plain, SIZE, SIZE);
+        assertFalse(isGrass(plain[SIZE + 50]), "as it is, its top edge is no grass");
+        NightLook.recolor(pixels, LookSettings.ownColors("ae2", "textures/guis/terminal.png").pairs());
+        assertArrayEquals(games, pixels);
+        NightLook.apply(pixels, SIZE, SIZE);
+        assertTrue(isGrass(pixels[SIZE + 50]), "its top edge is " + Integer.toHexString(pixels[SIZE + 50]));
+        assertEquals(0xFFD02020, pixels[50 * SIZE + 50], "a color stays");
+    }
+
+    /** A button of such a mod gets the look's blues, and a white sign on its sheet of signs stays white. */
+    @Test
+    void aPartInAModsOwnGraysGetsTheLooksColors() {
+        int[] button = {0xFF413F54, 0xFFADB0C4, 0xFF9A9FB4, 0xFF696D88};
+        NightLook.recolor(button, LookSettings.ownColors("ae2", "textures/gui/sprites/button.png").pairs());
+        assertArrayEquals(new int[] {0xFF04070E, 0xFF2A477F, 0xFF1D3465, 0xFF0C1630}, button);
+        int[] signs = {0xFFF2F2F2, 0x80ADB0C4, 0xFFFFBEAA};
+        NightLook.recolor(signs, LookSettings.ownColors("ae2", "textures/guis/states.png").pairs());
+        assertArrayEquals(new int[] {0xFFF2F2F2, 0x800C1630, 0xFFFFBEAA}, signs);
+    }
+
+    @Test
+    void aButtonInAWindowsOwnColorKeepsItsDrawing() {
+        int side = 18;
+        int[] button = new int[side * side];
+        int[] under = new int[side * side];
+        for (int y = 0; y < side; y++) {
+            for (int x = 0; x < side; x++) {
+                boolean drawing = x >= 5 && x < 13 && y >= 5 && y < 13;
+                boolean edge = y == side - 1;
+                button[y * side + x] = drawing ? 0xFF8A8A8A : edge ? 0xFF564223 : 0xFFBC9862;
+                under[y * side + x] = drawing ? 0xFFA6A6A6 : edge ? 0xFF755E3A : 0xFFCCAA7C;
+            }
+        }
+        NightLook.own(button, side, side);
+        NightLook.own(under, side, side);
+        assertEquals(0xFF8A8A8A, button[9 * side + 9], "the gray drawing stays");
+        assertEquals(0xFFA6A6A6, under[9 * side + 9]);
+        assertEquals(0xFF142347, button[2 * side + 2], "the button's ground is the panel's blue");
+        assertTrue(light(under[2 * side + 2]) > light(button[2 * side + 2]), "lighter under the mouse");
+        assertTrue(light(button[(side - 1) * side + 2]) < light(button[2 * side + 2]), "its edge is darker");
+    }
+
     @Test
     void aWindowIsKnownByItsGrays() {
         assertTrue(NightLook.isWindow(window(), SIZE, SIZE));

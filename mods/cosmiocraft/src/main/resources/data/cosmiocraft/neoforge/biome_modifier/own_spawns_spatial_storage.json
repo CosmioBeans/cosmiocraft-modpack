@@ -1,0 +1,10 @@
+{
+  "type": "cosmiocraft:own_spawns",
+  "biomes_of": [
+    "ae2"
+  ],
+  "mobs_of": [
+    "ae2"
+  ],
+  "monsters_enter": true
+}

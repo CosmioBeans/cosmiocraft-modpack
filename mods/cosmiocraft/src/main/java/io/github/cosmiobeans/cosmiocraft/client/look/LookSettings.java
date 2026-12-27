@@ -87,6 +87,11 @@ public record LookSettings(boolean dark, List<String> pictures, List<String> own
             "quark:textures/misc/backpack_gui.png",
             "quark:textures/misc/matrix_enchanting.png",
             "quark:textures/misc/shulker_widget.png",
+            // Chipped draws its workbench, the window of its seven tables, in tan, with its buttons and slots.
+            "~chipped:textures/gui/container/workbench.png",
+            "~chipped:textures/gui/sprites/*",
+            // Applied Energistics 2 keeps its windows in a folder of its own, in blue-grays of its own (OWN_COLORS).
+            "ae2:textures/guis/*",
             // Pages that stay paper, and mods that draw a dark look of their own or their display over the world.
             "!minecraft:textures/gui/book.png",
             "!aether:textures/gui/menu/lore_book.png",
@@ -107,6 +112,24 @@ public record LookSettings(boolean dark, List<String> pictures, List<String> own
             "tacz:textures/gui/gun_smith_table_side.png");
 
     /**
+     * Mods that draw their windows in grays of their own, such as the blue-grays of Applied Energistics 2, which
+     * are lighter than the game's. Before anything else, each color of such a picture that is named here becomes
+     * another. In a window it becomes the game's gray for the same part (the panel, a slot, a light edge, a dark
+     * edge), and the look then repaints the window as one of the game's own. In a part drawn over a window (a
+     * button, a scroller, a sheet of signs) it becomes one of the look's blues, and that is all: the look leaves a
+     * part as it is, and a white sign stays white. The first entry that fits a picture counts.
+     */
+    static final List<OwnColors> OWN_COLORS = List.of(
+            own("ae2:textures/guis/states.png", true, 0xADB0C4, 0x0C1630, 0xCBCCD4, 0x142347, 0x9A9FB4, 0x1D3465,
+                    0x878FA5, 0x4A6496, 0x696D88, 0x0A1226, 0x4D4D67, 0x04070E, 0x413F54, 0x04070E, 0x9CD3FF,
+                    0x2A477F),
+            own("ae2:textures/guis/*", false, 0xCBCCD4, 0xC6C6C6, 0xADB0C4, 0x8B8B8B, 0x9A9FB4, 0x8B8B8B, 0xF2F2F2,
+                    0xFFFFFF, 0x878FA5, 0x555555, 0x696D88, 0x373737, 0x4D4D67, 0x373737, 0x413F54, 0x000000),
+            own("ae2:textures/gui/sprites/*", true, 0x9A9FB4, 0x1D3465, 0xADB0C4, 0x2A477F, 0x696D88, 0x0C1630,
+                    0x878FA5, 0x142347, 0x413F54, 0x04070E, 0xCBCCD4, 0x142347, 0xF2F2F2, 0x28447C, 0x9CD3FF,
+                    0x2A477F, 0xDAFFFF, 0x6C8FCB, 0x708CBA, 0x1D3465));
+
+    /**
      * Screens that stay light or write in dark colors on a color of their own: signs, books, and the pack's menus,
      * whose green button has a dark label. The chat is here because the lines above it belong to the world.
      */
@@ -121,6 +144,30 @@ public record LookSettings(boolean dark, List<String> pictures, List<String> own
               "own_text": []
             }
             """;
+
+    /**
+     * The colors a mod's pictures have in place of the game's.
+     *
+     * @param pictures the pictures they are for
+     * @param parts whether the pictures are parts drawn over a window, which only get these colors
+     * @param pairs each color and, after it, the one it becomes
+     */
+    public record OwnColors(PictureList pictures, boolean parts, int[] pairs) {
+    }
+
+    private static OwnColors own(String pictures, boolean parts, int... pairs) {
+        return new OwnColors(new PictureList(List.of(pictures)), parts, pairs);
+    }
+
+    /** The colors to set in the picture at {@code namespace:path} before the look, or null where it has none. */
+    public static OwnColors ownColors(String namespace, String path) {
+        for (OwnColors own : OWN_COLORS) {
+            if (own.pictures().answer(namespace, path) != PictureList.Answer.NO) {
+                return own;
+            }
+        }
+        return null;
+    }
 
     /** The settings without a file: the look on, with the pack's lists. */
     public static LookSettings defaults() {

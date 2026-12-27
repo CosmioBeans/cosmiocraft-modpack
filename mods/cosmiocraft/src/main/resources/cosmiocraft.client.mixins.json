@@ -13,6 +13,7 @@
     "BackpackKeysMixin",
     "BarrelPicturesMixin",
     "ChatComponentMixin",
+    "ClientLevelSkyColorMixin",
     "EditBoxAccessor",
     "EditBoxMixin",
     "EmiSearchBarMixin",
@@ -27,6 +28,7 @@
     "LevelWeatherMixin",
     "LoadingOverlayMixin",
     "NeoForgeLoadingOverlayMixin",
+    "NorthstarMarsMixin",
     "NorthstarPhaseMixin",
     "NorthstarPlanetsMixin",
     "NorthstarStarsMixin",
@@ -37,6 +39,7 @@
     "QuiverKeyMixin",
     "RecipeBookPageMixin",
     "SimpleReloadInstanceMixin",
+    "SlotHighlightMixin",
     "TrashSlotKeysMixin",
     "WindowIconMixin"
   ],

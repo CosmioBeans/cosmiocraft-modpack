@@ -832,7 +832,8 @@ LOOT_TABLE = re.compile(r"data/([^/]+)/loot_table/(.+)\.json")
 STRUCTURE = re.compile(r"data/([^/]+)/structure/(.+)\.nbt")
 BLOCK_TAG = re.compile(r"data/([^/]+)/tags/block/(.+)\.json")
 BLOCK_STATE = re.compile(r"assets/([^/]+)/blockstates/([^/]+)\.json")
-DIMENSION = re.compile(r"data/([^/]+)/dimension/.+\.json")
+# A mod that makes its dimension in code ships no dimension file, only the dimension's type.
+DIMENSION = re.compile(r"data/([^/]+)/dimension(?:_type)?/.+\.json")
 BIOME = re.compile(r"data/([^/]+)/worldgen/biome/.+\.json")
 BIOME_MODIFIER = re.compile(r"data/[^/]+/neoforge/biome_modifier/.+\.json")
 # The block tag that Veinmine's ore group works on (the CosmioCraft mod adds to it what mods leave out).

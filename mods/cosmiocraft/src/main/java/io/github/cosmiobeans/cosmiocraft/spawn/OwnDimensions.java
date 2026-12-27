@@ -20,7 +20,8 @@ import org.slf4j.Logger;
  * spawning there, and no rule on spawns stops it. A monster from a mod outside a rule's {@code mobs_of} stays behind
  * when it would travel to a dimension of a mod in that rule's {@code biomes_of}; the two lists serve for both. A
  * monster that never despawns (one with a name tag, or one holding an item it picked up) travels as before, so a
- * player can still bring one along. Animals, villagers and other mobs that are not monsters are not held back.
+ * player can still bring one along. Animals, villagers and other mobs that are not monsters are not held back, and
+ * a rule with {@code monsters_enter} holds no monster back.
  */
 public final class OwnDimensions {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -61,7 +62,8 @@ public final class OwnDimensions {
     /** Whether a wild monster of {@code mobMod} may travel to a dimension of {@code dimensionMod} under the rules. */
     public static boolean mayEnter(String mobMod, String dimensionMod, List<OwnSpawns> rules) {
         for (OwnSpawns rule : rules) {
-            if (rule.biomesOf().contains(dimensionMod) && !OwnSpawns.stays(mobMod, rule.mobsOf())) {
+            if (!rule.monstersEnter() && rule.biomesOf().contains(dimensionMod)
+                    && !OwnSpawns.stays(mobMod, rule.mobsOf())) {
                 return false;
             }
         }

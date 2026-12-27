@@ -8,7 +8,7 @@
     "northstar:mars_orbit": "space",
     "northstar:mercury_orbit": "space",
     "northstar:venus_orbit": "space",
-    "northstar:mars": "air",
+    "northstar:mars": "air thin",
     "northstar:venus": "air",
     "noctilume:noctilume": "air glow"
   },
@@ -122,7 +122,7 @@
           ]
         },
         {
-          "world": "home",
+          "world": "home thin",
           "file": ".*gbuffers_skybasic\\.vsh",
           "function": "main",
           "start": "starLight = gl_Color;",
@@ -152,6 +152,16 @@
           "start": "if (renderStage == COSMIOCRAFT_STARS) { gl_FragData[0] = vec4(vec3(0.9), 0.9 * glColor.a); return; }",
           "needs": [
             "uniform int renderStage"
+          ]
+        },
+        {
+          "world": "thin",
+          "file": ".*gbuffers_skybasic\\.fsh",
+          "function": "main",
+          "start": "if (renderStage == COSMIOCRAFT_STARS) { gl_FragData[0] = vec4(starLight.rgb, 0.9 * starLight.a); return; }",
+          "needs": [
+            "uniform int renderStage",
+            "in vec4 starLight"
           ]
         },
         {
@@ -311,6 +321,16 @@
           ]
         },
         {
+          "world": "thin",
+          "file": ".*gbuffers_skybasic\\.fsh",
+          "function": "main",
+          "start": "if (renderStage == COSMIOCRAFT_STARS) { gl_FragData[0] = vec4(starLight.rgb, 0.9 * starLight.a); return; }",
+          "needs": [
+            "uniform int renderStage",
+            "varying vec4 starLight"
+          ]
+        },
+        {
           "world": "space air home",
           "file": ".*gbuffers_skybasic\\.vsh",
           "function": "main",
@@ -398,6 +418,12 @@
           "file": ".*gbuffers_skybasic\\.fsh",
           "replace": "vec4\\(vec3\\(0\\.9\\), 0\\.9 \\* light\\.a \\* light\\.a\\)",
           "with": "vec4(0.8 * light.rgb, 0.55 * light.a)"
+        },
+        {
+          "world": "thin",
+          "file": ".*gbuffers_skybasic\\.fsh",
+          "replace": "vec4\\(vec3\\(0\\.9\\), 0\\.9 \\* light\\.a \\* light\\.a\\)",
+          "with": "vec4(light.rgb, 0.9 * light.a)"
         },
         {
           "world": "home",
@@ -548,6 +574,12 @@
           "with": "vec4(mat3(0.6274, 0.0691, 0.0164, 0.3293, 0.9195, 0.0880, 0.0433, 0.0114, 0.8956) * (0.9 * light.rgb), 0.8 * light.a)"
         },
         {
+          "world": "thin",
+          "file": ".*gbuffers_skybasic\\.fsh",
+          "replace": "vec4\\(vec3\\(0\\.7\\), 0\\.9 \\* light\\.a\\)",
+          "with": "vec4(mat3(0.6274, 0.0691, 0.0164, 0.3293, 0.9195, 0.0880, 0.0433, 0.0114, 0.8956) * (0.9 * light.rgb), 0.9 * light.a)"
+        },
+        {
           "world": "home",
           "file": ".*gbuffers_skybasic\\.fsh",
           "replace": "vec4\\(vec3\\(0\\.7\\), 0\\.9 \\* light\\.a\\)",
@@ -692,6 +724,16 @@
           "file": ".*gbuffers_skybasic\\.fsh",
           "function": "main",
           "start": "if (renderStage == COSMIOCRAFT_STARS) { gl_FragData[0] = vec4(vec3(0.9), 0.9 * starLight.a); return; }",
+          "needs": [
+            "uniform int renderStage",
+            "varying vec4 starLight"
+          ]
+        },
+        {
+          "world": "thin",
+          "file": ".*gbuffers_skybasic\\.fsh",
+          "function": "main",
+          "start": "if (renderStage == COSMIOCRAFT_STARS) { gl_FragData[0] = vec4(starLight.rgb, 0.9 * starLight.a); return; }",
           "needs": [
             "uniform int renderStage",
             "varying vec4 starLight"

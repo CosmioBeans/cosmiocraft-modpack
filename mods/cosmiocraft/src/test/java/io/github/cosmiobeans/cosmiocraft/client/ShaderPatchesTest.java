@@ -17,6 +17,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -200,7 +201,8 @@ class ShaderPatchesTest {
                 ShaderPatchesTest.class.getResourceAsStream("/assets/cosmiocraft/planet_shaders.json"), StandardCharsets.UTF_8)) {
             ShaderPatches patches = ShaderPatches.read(reader);
             assertEquals(Optional.of(ShaderPatches.SPACE), patches.world("northstar:moon"));
-            assertEquals(Optional.of(ShaderPatches.AIR), patches.world("northstar:mars"));
+            assertEquals(Optional.of(ShaderPatches.AIR + " " + ShaderPatches.THIN), patches.world("northstar:mars"));
+            assertEquals(Optional.of(ShaderPatches.AIR), patches.world("northstar:venus"));
             assertEquals(Optional.of("air glow"), patches.world("noctilume:noctilume"));
             assertEquals(Optional.of(ShaderPatches.HOME), patches.world("minecraft:overworld"));
             assertEquals(Optional.of(ShaderPatches.HOME), patches.world("aether:the_aether"));
@@ -211,6 +213,32 @@ class ShaderPatchesTest {
                 assertTrue(pack.options(ShaderPatches.HOME).isEmpty(), pack.name());
                 String stars = pack.change("/world0/gbuffers_skybasic.fsh", "void main() {\n}\n", ShaderPatches.HOME);
                 assertTrue(stars.contains("COSMIOCRAFT_STARS"), pack.name());
+            }
+        }
+    }
+
+    /**
+     * Through the thin air of Mars the stars keep the colors they are drawn with, and so does the glow of its low
+     * sun, which is drawn as a part of them; on a planet with other air a pack's stars are white. A later change to
+     * the start of a function comes before an earlier one, so the line for thin air is after the one for air.
+     */
+    @Test
+    void thinAirLetsTheStarsColorsThrough() throws IOException {
+        try (Reader reader = new InputStreamReader(
+                ShaderPatchesTest.class.getResourceAsStream("/assets/cosmiocraft/planet_shaders.json"), StandardCharsets.UTF_8)) {
+            ShaderPatches patches = ShaderPatches.read(reader);
+            String mars = patches.world("northstar:mars").orElseThrow();
+            for (ShaderPatches.Pack pack : patches.packs()) {
+                String source = "#version 130\nvoid main() {\n}\n";
+                String thin = pack.change("/world0/gbuffers_skybasic.fsh", source, mars);
+                String air = pack.change("/world0/gbuffers_skybasic.fsh", source, ShaderPatches.AIR);
+                assertTrue(thin.contains("COSMIOCRAFT_STARS"), pack.name() + ": " + thin);
+                Matcher colored = Pattern.compile("(?:starLight|light)\\.rgb").matcher(thin);
+                assertTrue(colored.find(), pack.name() + ": " + thin);
+                Matcher white = Pattern.compile("vec3\\(0\\.[79]\\)").matcher(thin);
+                assertTrue(!white.find() || colored.start() < white.start(),
+                        pack.name() + ": the white line comes first");
+                assertFalse(air.contains("starLight.rgb") || air.contains("light.rgb"), pack.name() + ": " + air);
             }
         }
     }

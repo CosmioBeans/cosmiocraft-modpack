@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.2.22
+
+- Mars has a sky. Northstar gives it one flat color behind the land and white stars at night. Now the sky is
+  butterscotch and pales toward the horizon, a blue glow lies around the sun while it is low, at sunset and at sunrise,
+  as on Mars itself, and the night shows the pack's star map through the dust: the stars in five colors at seven tenths
+  of their light in space, and a faint Milky Way. Its moon Phobos is a cube, as before, and Deimos a dot.
+- With a shader pack Mars has the same stars, and the glow with four of the pack's five: Complementary, BSL, MakeUp and
+  Solas draw it over their own sky in the new color, and Photon's bright haze leaves little of it. The file of shader
+  pack changes has a kind for it, `thin`: a world with air whose stars keep their colors.
+- Chipped's workbench has the dark look: the window of its chisel, its other tools and its seven tables. Chipped draws
+  it in tan in place of the game's grays, which the look took for wood and left as it was. Its panel is the night
+  sky with the grass along the top, its fields are as dark as slots, and its buttons and slots take the same blues.
+- A slot that a mod draws itself, such as the blocks to choose from in Chipped's workbench, has the look's thin
+  starlight under the mouse, as every other slot has, in place of the game's half white.
+- The list of pictures has a mark for such a window, `~`: a window in a color of its own, or a part of one. The
+  shades of the color that fills the most of the picture take the look, and its other colors stay.
+- The windows of Applied Energistics 2 have the dark look: its terminals, drive, inscriber and the rest, 38 pictures.
+  The mod draws them in blue-grays of its own, lighter than the game's grays, on which the look found no panel and
+  only turned the labels light. Each of those colors is now set to the game's gray for the same part first, and the
+  window then takes the look as one of the game's own; its buttons, scrollers and sheet of signs get the look's blues.
+- The spatial storage of Applied Energistics 2 keeps to what players store in it: no other mod's mobs spawn there. The
+  rule for a dimension's own mobs has an option for it, `monsters_enter`, so a stored room still takes the monsters
+  that stand in it.
+
 ## 0.2.21
 
 - The Aether's night has a new sky. In place of the game's white stars it shows the pack's star map through the thin

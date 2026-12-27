@@ -20,15 +20,23 @@ import net.neoforged.neoforge.common.world.ModifiableBiomeInfo;
  * also catches spawns that a mod adds in code or to every biome there is, as Born in Chaos does with 45 of its mobs.
  * A mod that isn't installed matches nothing. {@code data/cosmiocraft/neoforge/biome_modifier} holds one file for
  * each dimension. Spawners and structures are not biome spawns and stay as they are; {@link OwnDimensions} holds back
- * the monsters that would walk in through a portal.
+ * the monsters that would walk in through a portal, unless the file says {@code "monsters_enter": true}: that is
+ * for a dimension that holds what players put there and that no portal leads to, such as the spatial storage of
+ * Applied Energistics 2, where a room is stored with the mobs that stand in it.
  */
-public record OwnSpawns(List<String> biomesOf, List<String> mobsOf) implements BiomeModifier {
+public record OwnSpawns(List<String> biomesOf, List<String> mobsOf, boolean monstersEnter) implements BiomeModifier {
     private static final AtomicInteger TAKEN_OUT = new AtomicInteger();
 
     public static final MapCodec<OwnSpawns> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             Codec.STRING.listOf().fieldOf("biomes_of").forGetter(OwnSpawns::biomesOf),
-            Codec.STRING.listOf().fieldOf("mobs_of").forGetter(OwnSpawns::mobsOf)
+            Codec.STRING.listOf().fieldOf("mobs_of").forGetter(OwnSpawns::mobsOf),
+            Codec.BOOL.optionalFieldOf("monsters_enter", false).forGetter(OwnSpawns::monstersEnter)
     ).apply(instance, OwnSpawns::new));
+
+    /** A rule that also holds wild monsters back. */
+    public OwnSpawns(List<String> biomesOf, List<String> mobsOf) {
+        this(biomesOf, mobsOf, false);
+    }
 
     @Override
     public void modify(Holder<Biome> biome, Phase phase, ModifiableBiomeInfo.BiomeInfo.Builder builder) {

@@ -27,6 +27,8 @@ public final class ShaderPatches {
     public static final String SPACE = "space";
     public static final String AIR = "air";
     public static final String GLOW = "glow";
+    /** Thin air that the pack's star map shows through in its colors, with what the mod draws beside it. */
+    public static final String THIN = "thin";
     /** The Overworld, where a pack is at home and only its stars change. */
     public static final String HOME = "home";
     /**
@@ -47,8 +49,9 @@ public final class ShaderPatches {
     }
 
     /**
-     * The kinds of a world, separated by spaces: {@link #SPACE} or {@link #AIR}, and {@link #GLOW} where what glows
-     * lights the land in its own color; or {@link #HOME}. Empty for a world the shader packs draw as they like.
+     * The kinds of a world, separated by spaces: {@link #SPACE} or {@link #AIR}, {@link #GLOW} where what glows
+     * lights the land in its own color, and {@link #THIN} where the air lets the star map's colors through; or
+     * {@link #HOME}. Empty for a world the shader packs draw as they like.
      */
     public Optional<String> world(String id) {
         return Optional.ofNullable(file.worlds.get(id));

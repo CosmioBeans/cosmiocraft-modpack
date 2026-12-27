@@ -718,6 +718,18 @@ class RecipeClashes(unittest.TestCase):
         self.assertEqual(len(problems), 2, problems)
         self.assertIn("own_spawns_deep.json: biomes_of names abyss, and the set has no biome of it", problems[0])
         self.assertIn("own_spawns_deep.json: mobs_of names tide, and the set has no mod of that id", problems[1])
+        # A dimension that a mod makes in code has no dimension file, only its type.
+        jars = [("cells", {"META-INF/neoforge.mods.toml": '[[mods]]\nmodId = "cells"\n',
+                           "data/cells/dimension_type/stored.json": "{}",
+                           "data/cells/worldgen/biome/stored.json": "{}"}),
+                ("cosmiocraft", {modifiers + "scale.json": '{"type": "cosmiocraft:scale_spawns", "factor": 0.5}'})]
+        world, mod_ids = self.world_of(jars)
+        problems = check_mods.dimension_problems(world, mod_ids)
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn("cells adds a dimension under cells", problems[0])
+        jars[-1][1][modifiers + "own_spawns_cells.json"] = own(["cells"], ["cells"])
+        world, mod_ids = self.world_of(jars)
+        self.assertEqual(check_mods.dimension_problems(world, mod_ids), [])
 
     def test_recipes_are_read_from_a_jar_and_the_jars_in_it(self):
         inner = io.BytesIO()

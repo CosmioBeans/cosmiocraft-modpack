@@ -29,7 +29,8 @@ import org.slf4j.Logger;
  * Overworld too, after ATMOSPHERICS; those are left out, and in a rocket's flight, where ATMOSPHERICS steps aside,
  * the map takes their place: the higher the rocket, the less air it is seen through.
  *
- * <p>The Aether's night shows the map through its own thin air ({@link AetherSky}).
+ * <p>The Aether's night shows the map through its own thin air ({@link AetherSky}), and the night of Mars through
+ * its dust ({@link MarsSky}), in place of Northstar's stars there too.
  */
 public final class StarSky {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -60,7 +61,7 @@ public final class StarSky {
 
     /**
      * In place of each of Northstar's three layers: the first draws the map, the others nothing. False where
-     * Northstar's own stars stay.
+     * Northstar's own stars stay, which is on Venus.
      */
     public static boolean draw(Matrix4f pose, Matrix4f projection) {
         ClientLevel level = Minecraft.getInstance().level;
@@ -72,6 +73,12 @@ public final class StarSky {
                 VertexBuffer stars = map();
                 stars.bind();
                 stars.drawWithShader(pose, projection, GameRenderer.getPositionColorShader());
+            }
+            return true;
+        }
+        if (MarsSky.here(level)) {
+            if (drawn++ == 0) {
+                MarsSky.stars(pose, projection, level);
             }
             return true;
         }
@@ -101,6 +108,16 @@ public final class StarSky {
     static float night(ClientLevel level, float partialTick, float clear) {
         // The game's stars have half their light at midnight.
         return Mth.clamp(2 * level.getStarBrightness(partialTick) * clear, 0, 1);
+    }
+
+    /**
+     * How dark a sky is at a time of day, from 0 to 1, where the sky's color fades with the sun's height as the
+     * game's does: nothing until the color has lost half of its light, which is at sunset, and all once it is gone.
+     */
+    static float dark(float timeOfDay) {
+        float color = Mth.clamp(Mth.cos(timeOfDay * Mth.TWO_PI) * 2 + 0.5F, 0, 1);
+        float dark = Mth.clamp((0.5F - color) / 0.5F, 0, 1);
+        return dark * dark;
     }
 
     /**

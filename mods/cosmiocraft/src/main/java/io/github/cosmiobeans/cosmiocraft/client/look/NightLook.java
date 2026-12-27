@@ -7,6 +7,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.IntPredicate;
 
 /**
  * The pack's dark look for a window's picture: the night sky of the pack's icon under a rim of its grass.
@@ -89,6 +90,20 @@ public final class NightLook {
     private static final int WHOLE_TINT = 40;
     private static final int WHOLE_COLOR = 55;
     private static final int RAISE = 70;
+    /**
+     * The same as {@link #RAMP} for the shades of a color that a mod draws a window in, in place of the game's
+     * grays, by a shade's strongest part: the line around a slot, the inside of a slot or a field, the panel, the
+     * ground of a button under the mouse, and the light edge. Such a window is darker than the game's, so its steps
+     * are lower.
+     */
+    private static final int[][] OWN_RAMP = {
+        {0, 0x04070E}, {86, 0x070C1A}, {105, 0x0C1630}, {188, 0x142347}, {204, 0x1D3465}, {230, 0x2A477F},
+        {255, 0x2A477F},
+    };
+    /** How far, in degrees around the circle of colors, a color may be from a picture's own to be a shade of it. */
+    private static final int OWN_HUE = 8;
+    /** A shade is light enough to be the panel of its window from here on. */
+    private static final int OWN_PANEL = 170;
     /** A picture with fewer pixels drawn than this is too small to be judged a window by its grays. */
     private static final int SMALLEST = 64;
     /** A gray darker than this is the line of a dark sign, in a picture no larger than {@link #SIGN_SIZE}. */
@@ -180,6 +195,156 @@ public final class NightLook {
                 pixels[i] = withAlpha(color, pixel);
             }
         }
+    }
+
+    /**
+     * Sets colors of a picture to others, for a mod that draws its windows in grays of its own
+     * ({@link LookSettings#OWN_COLORS}). Every other color stays, and so does how clear a pixel is.
+     *
+     * @param pairs each color and, after it, the one it becomes
+     */
+    public static void recolor(int[] pixels, int[] pairs) {
+        for (int i = 0; i < pixels.length; i++) {
+            int pixel = pixels[i];
+            if (alpha(pixel) == 0) {
+                continue;
+            }
+            for (int at = 0; at + 1 < pairs.length; at += 2) {
+                if ((pixel & 0xFFFFFF) == pairs[at]) {
+                    pixels[i] = withAlpha(pairs[at + 1], pixel);
+                    break;
+                }
+            }
+        }
+    }
+
+    /**
+     * Repaints a window that a mod draws in a color of its own in place of the game's grays, such as a workbench in
+     * tan, and the parts drawn over it. The picture's own color is the one, no gray, that fills the most of it, and
+     * its shades are the colors close to it around the circle of colors: the tans and browns of a tan window, not
+     * the red of a tool's handle. Each shade takes its place in the sky by its strongest part ({@link #OWN_RAMP}),
+     * so a light panel and its darker fields keep their order, and a button comes out the same in every picture.
+     *
+     * <p>In a picture large enough to be a window, the light shade that fills the most of it is the panel and gets
+     * the sky's texture, the lighter edge along its top under the window's frame becomes the grass, and everything
+     * else is repainted as {@link #apply(int[], int, int)} does. In a smaller picture, a button or a slot,
+     * everything else stays: a gray there is a drawing on the button.
+     */
+    public static void own(int[] pixels, int width, int height) {
+        if (width <= 0 || height <= 0 || pixels.length < width * height) {
+            return;
+        }
+        int[] source = Arrays.copyOf(pixels, width * height);
+        Map<Integer, Integer> counts = new HashMap<>();
+        for (int pixel : source) {
+            if (alpha(pixel) > 200 && !isGray(pixel)) {
+                counts.merge(pixel & 0xFFFFFF, 1, Integer::sum);
+            }
+        }
+        boolean window = width >= STARS_FROM && height >= STARS_FROM;
+        if (window) {
+            apply(pixels, width, height, false);
+        }
+        int own = widest(counts, color -> true);
+        if (own < 0) {
+            return;
+        }
+        float hue = hue(own);
+        int panel = window ? widest(counts, color -> isShade(color, hue) && strongest(color) >= OWN_PANEL) : -1;
+        boolean[] rim = panel < 0 ? new boolean[width * height] : ownRim(source, width, height, hue, panel);
+        for (int y = 0; y < height; y++) {
+            for (int x = 0; x < width; x++) {
+                int i = y * width + x;
+                int pixel = source[i];
+                if (alpha(pixel) == 0 || !isShade(pixel, hue)) {
+                    continue;
+                }
+                int color;
+                if (rim[i]) {
+                    color = GRASS[noise(x, y, 1) * GRASS.length >>> 16];
+                } else if ((pixel & 0xFFFFFF) == panel) {
+                    color = panel(x, y, true, y > 0 && rim[i - width]);
+                } else {
+                    color = ramp(OWN_RAMP, strongest(pixel));
+                }
+                pixels[i] = withAlpha(color, pixel);
+            }
+        }
+    }
+
+    /**
+     * The light edge along the top of a window in a color of its own: runs of shades lighter than the panel,
+     * {@link #RIM} pixels or longer, in the row right under the window's frame, which is drawn in other colors, and
+     * in the row under that.
+     */
+    private static boolean[] ownRim(int[] source, int width, int height, float hue, int panel) {
+        boolean[] rim = new boolean[width * height];
+        for (int row = 0; row < 2; row++) {
+            boolean[] found = new boolean[width * height];
+            for (int y = 1; y < height; y++) {
+                int start = -1;
+                for (int x = 0; x <= width; x++) {
+                    int i = y * width + x;
+                    boolean fits = x < width && !rim[i] && isShade(source[i], hue) && alpha(source[i]) > 200
+                            && strongest(source[i]) > strongest(panel);
+                    if (fits) {
+                        int above = source[i - width];
+                        fits = row == 0 ? alpha(above) > 200 && !isShade(above, hue) : rim[i - width];
+                    }
+                    if (fits && start < 0) {
+                        start = x;
+                    } else if (!fits && start >= 0) {
+                        if (x - start >= RIM) {
+                            Arrays.fill(found, y * width + start, y * width + x, true);
+                        }
+                        start = -1;
+                    }
+                }
+            }
+            for (int i = 0; i < found.length; i++) {
+                rim[i] |= found[i];
+            }
+        }
+        return rim;
+    }
+
+    /** The color that the most pixels have among those that fit, the lower number of two as wide; -1 for none. */
+    private static int widest(Map<Integer, Integer> counts, IntPredicate fits) {
+        int widest = -1;
+        int most = 0;
+        for (Map.Entry<Integer, Integer> entry : counts.entrySet()) {
+            int color = entry.getKey();
+            int count = entry.getValue();
+            if (fits.test(color) && (count > most || count == most && color < widest)) {
+                widest = color;
+                most = count;
+            }
+        }
+        return widest;
+    }
+
+    /** Whether a color is no gray and close to a place on the circle of colors. */
+    private static boolean isShade(int pixel, float hue) {
+        if (isGray(pixel)) {
+            return false;
+        }
+        float apart = Math.abs(hue(pixel) - hue);
+        return Math.min(apart, 360 - apart) <= OWN_HUE;
+    }
+
+    /** A color's place on the circle of colors in degrees, from red at 0 over green at 120 to blue at 240. */
+    private static float hue(int pixel) {
+        int r = red(pixel);
+        int g = green(pixel);
+        int b = blue(pixel);
+        int spread = spread(pixel);
+        if (spread == 0) {
+            return 0;
+        }
+        int most = strongest(pixel);
+        float sixth = most == r ? (float) (g - b) / spread : most == g ? 2 + (float) (b - r) / spread
+                : 4 + (float) (r - g) / spread;
+        return (sixth * 60 + 360) % 360;
     }
 
     /**
