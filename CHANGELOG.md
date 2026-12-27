@@ -5,6 +5,37 @@ it applies to a modpack: a new major version for a change that needs a new world
 new Minecraft version), a minor version for added or removed mods and quests, and a patch version for fixes and
 updated mod versions.
 
+## [1.11.0] - 2026-12-27
+
+Applied Energistics 2 joins the pack beside Sophisticated Storage, with a chapter of 27 quests. Mars has a sky of its
+own, and Chipped's workbench and the windows of Applied Energistics 2 have the pack's dark look.
+
+### For Players
+
+- **Applied Energistics 2** is in the pack, beside Sophisticated Storage: a storage network that keeps items on storage
+  cells, shows all of them in one terminal and crafts on request. A storage bus on a storage controller of
+  Sophisticated Storage shows the chests and barrels linked to it in the same terminal, so the two work together.
+- A new chapter, **Applied Energistics**, with 27 quests in English and Spanish: from the charger and the meteorites
+  with their four presses to the first network, channels, crafting on request, wireless access and spatial storage.
+- The mod has a guide of its own, drawn by its library GuideME: a book left in a charger becomes the guide, and holding
+  G over one of the mod's items in a window opens the page about it.
+- Its six keys have their places in the layout. Three open a wireless terminal or a portable cell from the inventory
+  and have no key at first, as in the mod itself.
+- Its windows have the pack's dark look, with the CosmioCraft mod 0.2.22.
+- Mars has a sky, with the CosmioCraft mod 0.2.22: butterscotch by day and paler toward the horizon, with a blue glow
+  around the sun at sunset and sunrise, as on Mars itself. At night it shows the stars in five colors and a faint Milky
+  Way through the dust, in place of white dots. The pack's shader packs show the same stars and, all but Photon, the
+  glow.
+- Chipped's workbench has the pack's dark look, with the CosmioCraft mod 0.2.22: the window of its chisel, its other
+  tools and its seven tables was tan, and is the night sky with dark slots now.
+
+### For Servers
+
+- Two new mods on the server and in the players' games: Applied Energistics 2 19.2.20 and its library GuideME 21.1.22.
+  Its meteorites, which hold the four presses, appear only in land that is generated after the update.
+- The spatial storage of Applied Energistics 2 keeps to what players store in it: no other mod's mobs spawn there,
+  with the CosmioCraft mod 0.2.22.
+
 ## [1.10.6] - 2026-12-26
 
 The Aether's night has a new sky: the colored stars and the Milky Way, a violet haze and an aurora in the north.
@@ -1500,6 +1531,7 @@ The first public release.
 - An updater that backs up what it replaces, warns players, restarts the server, and undoes an update that doesn't
   start; `--rollback` undoes the last update.
 
+[1.11.0]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.11.0
 [1.10.6]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.10.6
 [1.10.5]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.10.5
 [1.10.4]: https://github.com/CosmioBeans/cosmiocraft-modpack/releases/tag/v1.10.4
