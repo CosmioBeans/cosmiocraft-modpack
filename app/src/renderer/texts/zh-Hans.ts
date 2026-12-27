@@ -1135,7 +1135,6 @@ export const zhHans: Translation = {
             ? '不到 1 分钟'
             : `${minutes} 分钟`
           : `${hours} 小时 ${minutes} 分钟`,
-      saveNewest: '保存最新会话',
       running: '正在运行',
       stopped: (place) => `${place}停止`,
       stoppedUnknown: '未正常关闭',

@@ -1373,7 +1373,6 @@ export const pl: Translation = {
             ? 'poniżej 1\u00a0min'
             : `${minutes}\u00a0min`
           : `${hours}\u00a0h ${minutes}\u00a0min`,
-      saveNewest: 'Zapisz najnowszą sesję',
       running: 'Trwa teraz',
       stopped: (place) => `Zakończona ${place}`,
       stoppedUnknown: 'Nie zakończyła się normalnie',

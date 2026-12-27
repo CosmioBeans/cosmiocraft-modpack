@@ -1333,7 +1333,9 @@ export const en = {
         memory: 'Memory Peak',
         join: 'Join Time',
         tick: 'Server Tick',
+        report: 'Report',
       },
+      save: 'Save',
       /** The kept sessions' start and server-join times by pack version: column heads, and what a median is of. */
       times: {
         version: 'Pack Version',
@@ -1349,7 +1351,6 @@ export const en = {
             ? 'Under 1 min'
             : `${minutes} min`
           : `${hours} h ${minutes} min`,
-      saveNewest: 'Save Newest Session',
       running: 'Running Now',
       /** A session that didn't close normally: it crashed, froze or was ended. */
       stopped: (place: string) => `Stopped ${place}`,
@@ -1394,8 +1395,13 @@ export const en = {
     invalid: 'Not a valid server address. Examples: play.example.com, 203.0.113.5:25565.',
     saveFailed: 'The address could not be saved. Retry.',
     checkFailed: 'The server status could not be checked. Retry.',
-    online: (n: number) =>
-      n === 0 ? 'Online, No Players' : plural(n, 'Online, 1 Player', `Online, ${n} Players`),
+    /** With the server's player limit where it gives one: "Online, 2 of 10 Players". */
+    online: (n: number, max: number) =>
+      n === 0
+        ? 'Online, No Players'
+        : max > 0
+          ? `Online, ${n} of ${max} Players`
+          : plural(n, 'Online, 1 Player', `Online, ${n} Players`),
     morePlayers: (n: number) => `and ${n} more`,
     problem: {
       'not-found': 'The address does not lead to a server. Check it for typos.',

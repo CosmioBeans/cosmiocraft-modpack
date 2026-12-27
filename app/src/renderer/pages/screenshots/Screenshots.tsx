@@ -15,12 +15,12 @@ import {
   trashPicture,
 } from '../../api.ts';
 import { useAppData } from '../../AppData.ts';
-import { Button, PageLink } from '../../design/Button.tsx';
+import { Button } from '../../design/Button.tsx';
 import { Page } from '../../design/Page.tsx';
 import { Panel } from '../../design/Panel.tsx';
 import { Status } from '../../design/Status.tsx';
 import { decimal } from '../../format.ts';
-import { useNavigation } from '../../shell/navigation.ts';
+import { NotInstalled } from '../../shell/NotInstalled.tsx';
 import { useTexts } from '../../texts/index.tsx';
 import { bindingName } from '../../texts/keys.ts';
 import { useKeyboardLayout } from '../../useKeyboardLayout.ts';
@@ -76,7 +76,7 @@ export function Screenshots() {
   if (state.state === 'not-installed') {
     return (
       <Page title={t.screenshots.title}>
-        <NotInstalled />
+        <NotInstalled note={t.screenshots.notInstalled} className={styles.stack} />
       </Page>
     );
   }
@@ -100,26 +100,6 @@ export function Screenshots() {
         )}
       </div>
     </Page>
-  );
-}
-
-/** Without a game folder there is nothing to show: a note, and a button to Home, which installs the pack. */
-function NotInstalled() {
-  const t = useTexts();
-  const { open } = useNavigation();
-  return (
-    <div className={styles.stack}>
-      <Status tone="idle">{t.screenshots.notInstalled}</Status>
-      <div>
-        <PageLink
-          onClick={() => {
-            open('home');
-          }}
-        >
-          {t.nav.home}
-        </PageLink>
-      </div>
-    </div>
   );
 }
 

@@ -6,16 +6,17 @@ import styles from './Performance.module.css';
 import { ResultView } from './Result.tsx';
 import { SessionsView } from './Sessions.tsx';
 import { closeCheck, getPerformance, onPerformance, startCheck, stopCheck } from '../../api.ts';
-import { Button, PageLink } from '../../design/Button.tsx';
+import { Button } from '../../design/Button.tsx';
 import { Choice } from '../../design/Choice.tsx';
 import { Page } from '../../design/Page.tsx';
 import { Panel } from '../../design/Panel.tsx';
 import { Progress } from '../../design/Progress.tsx';
 import { Status } from '../../design/Status.tsx';
 import { clock, gbNumber, percentText, wholeGb } from '../../format.ts';
-import { useNavigation } from '../../shell/navigation.ts';
+import { NotInstalled } from '../../shell/NotInstalled.tsx';
 import { useTexts } from '../../texts/index.tsx';
 import type { Texts } from '../../texts/en.ts';
+import { useKeptView } from '../../useKeptView.ts';
 import {
   CHECK_LENGTHS,
   FIXED_TEST_S,
@@ -44,7 +45,7 @@ export function Performance() {
   const [failed, setFailed] = useState(false);
   // An earlier check the player opened from the list.
   const [opened, setOpened] = useState<string | null>(null);
-  const [view, setView] = useState<View>('sessions');
+  const [view, setView] = useKeptView<View>('performance', 'sessions');
 
   const look = useCallback(() => {
     getPerformance().then(
@@ -96,7 +97,7 @@ export function Performance() {
   if (!state.installed) {
     return (
       <Page title={t.performance.title}>
-        <NotInstalled />
+        <NotInstalled note={t.performance.notInstalled} className={styles.stack} />
       </Page>
     );
   }
@@ -141,26 +142,6 @@ export function Performance() {
       </div>
       {view === 'sessions' ? <SessionsView /> : <ReadyView state={state} onOpen={setOpened} />}
     </Page>
-  );
-}
-
-/** Without an installed pack there is no game to record: a note, and a button to Home, which installs it. */
-function NotInstalled() {
-  const t = useTexts();
-  const { open } = useNavigation();
-  return (
-    <div className={styles.stack}>
-      <Status tone="idle">{t.performance.notInstalled}</Status>
-      <div>
-        <PageLink
-          onClick={() => {
-            open('home');
-          }}
-        >
-          {t.nav.home}
-        </PageLink>
-      </div>
-    </div>
   );
 }
 

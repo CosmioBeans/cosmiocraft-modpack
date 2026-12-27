@@ -1236,7 +1236,6 @@ export const tr: Translation = {
             ? '1 dakikadan kısa'
             : `${minutes} dk`
           : `${hours} sa ${minutes} dk`,
-      saveNewest: 'En yeni oturumu kaydet',
       running: 'Şu anda çalışıyor',
       // The place starts the sentence ("Yüklenirken durdu"), so its first letter is capitalized.
       stopped: (place) => `${place.charAt(0).toLocaleUpperCase('tr')}${place.slice(1)} durdu`,

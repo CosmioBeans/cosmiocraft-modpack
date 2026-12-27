@@ -1321,7 +1321,6 @@ export const ptBR: Translation = {
             ? 'menos de 1 min'
             : `${minutes} min`
           : `${hours} h ${minutes} min`,
-      saveNewest: 'Salvar sessão mais recente',
       running: 'Em execução',
       stopped: (place) => `Parou ${place}`,
       stoppedUnknown: 'Não fechou normalmente',

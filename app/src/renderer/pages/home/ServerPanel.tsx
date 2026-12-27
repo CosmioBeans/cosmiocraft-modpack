@@ -115,7 +115,7 @@ function ServerStatusView({
         )
       ) : answer.state === 'online' ? (
         <>
-          <StatusLine tone="good" text={t.server.online(answer.playersOnline)} />
+          <StatusLine tone="good" text={t.server.online(answer.playersOnline, answer.playersMax)} />
           {answer.maintenance && <StatusLine tone="warning" text={t.server.maintenance} />}
           {answer.restartAt !== null && answer.restartAt > now && (
             <p>{t.server.restart(whenText(answer.restartAt, now, t))}</p>

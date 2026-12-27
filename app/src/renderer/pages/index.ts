@@ -36,7 +36,7 @@ export const PAGES: Record<PageId, PageEntry> = {
   performance: { title: (t) => t.nav.performance, Page: Performance },
   settings: { title: (t) => t.nav.settings, Page: Settings },
   help: { title: (t) => t.nav.help, Page: Help },
-  // Opened from Home's "Set it up", not from the sidebar.
+  // Opened from Home's Set Up button, not from the sidebar.
   setup: { title: (t) => t.home.setUp, Page: Setup },
 };
 

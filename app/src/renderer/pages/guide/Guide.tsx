@@ -14,6 +14,7 @@ import { LinkedText } from '../../shell/LinkedText.tsx';
 import { shownText } from '../../texts/pack-text.ts';
 import { useTexts } from '../../texts/index.tsx';
 import { releaseTroubleText } from '../../texts/release.ts';
+import { useKeptView } from '../../useKeptView.ts';
 import { useRequest } from '../../useRequest.ts';
 import type { GuideGroup, GuideMod, GuideQuest, GuideQuestTask } from '../../../shared/types.ts';
 
@@ -21,13 +22,13 @@ import type { GuideGroup, GuideMod, GuideQuest, GuideQuestTask } from '../../../
 type View = 'mods' | 'chapters';
 
 /**
- * The page: one of the two lists, or the page of the mod the player opened from the mod list. A mod's page can send
- * the reader to a quest chapter, which the chapter list then opens.
+ * The page: one of the two lists. A mod's row has buttons that open its page and its wiki in the browser. The page
+ * opens on the list it was left on.
  */
 export function Guide() {
   const t = useTexts();
   const request = useRequest(getGuide);
-  const [view, setView] = useState<View>('mods');
+  const [view, setView] = useKeptView<View>('guide', 'mods');
   const state = request.value;
 
   if (state === undefined || state.state === 'no-pack-data') {

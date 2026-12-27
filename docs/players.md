@@ -108,7 +108,7 @@ pack needs. The instance's memory is set in that launcher.
 ## The App's Pages
 
 - **Home** shows the installed, newest and server versions with the next action (set up, update, or **Open the
-  launcher**; see [Updating](#updating)), and the server's status (see [On a Server](#on-a-server)).
+  Launcher**; see [Updating](#updating)), and the server's status (see [On a Server](#on-a-server)).
 - **Pack Guide** describes the pack's mods and quests. A mod's row opens its page in the browser, and its own wiki
   or documentation where the mod has one.
 - **Extras & Graphics** sets the graphics level and the optional mods; a shader pack is chosen in the game, in Iris's
@@ -127,10 +127,10 @@ Bin or Trash. **Clean Reinstall**, for an install that **Check and Repair** can'
 ### Performance
 
 **Game Sessions** lists the last 10 sessions with their frame rate, freezes, memory and server tick; while the game
-runs, **Now** shows the last two minutes. Both need the pack's CosmioCraft mod in the game. **Save Newest Session**
-saves the last session's figures to the Desktop or Downloads. Over the list, a small table gives the median start
-time and the median server-join time of each pack version's sessions, with how many each is of, for the version
-played last and the one before it.
+runs, **Now** shows the last two minutes. Both need the pack's CosmioCraft mod in the game. **Save**, in a session's
+row, saves that session's figures to the Desktop or Downloads. Over the list, a small table gives the median start time
+and the median server-join time of each pack version's sessions, with how many each is of, for the version played last
+and the one before it. The page opens on the view it was left on.
 
 **Performance Check** has two kinds:
 

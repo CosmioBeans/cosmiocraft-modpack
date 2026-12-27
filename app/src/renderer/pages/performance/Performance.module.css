@@ -187,6 +187,12 @@
   text-align: left;
 }
 
+/* The figures take the width they need, and the session's name the rest, so that a long date stays on one line. */
+.sessionTable td,
+.sessionTable thead th:not(:first-child) {
+  width: 1%;
+}
+
 .sessionTable tr > :last-child {
   padding-right: 16px;
 }
@@ -228,8 +234,15 @@
   white-space: nowrap;
 }
 
+/* The row's button, under the head Report: it saves that session's report. The button is as tall as two lines of
+   the row, so it sits a little higher than the figures' baseline. */
+.sessionTable .sessionSave {
+  padding-block: 8px;
+  white-space: nowrap;
+}
+
 /* Too narrow for the columns: each session's figures wrap under it, each with its column's name. */
-@container (max-width: 720px) {
+@container (max-width: 840px) {
   .sessionTable thead {
     display: none;
   }
@@ -253,6 +266,7 @@
 
   .sessionTable th,
   .sessionTable td {
+    width: auto;
     padding: 0;
     border-top: 0;
     text-align: left;
@@ -268,6 +282,15 @@
     color: var(--text-3);
     font: 600 var(--size-small)/1.4 var(--font-body);
     content: attr(data-name);
+  }
+
+  /* The button stands under its column's name, as each figure does. */
+  .sessionTable .sessionSave {
+    padding: 0;
+  }
+
+  .sessionTable .sessionSave::before {
+    margin-bottom: 4px;
   }
 }
 

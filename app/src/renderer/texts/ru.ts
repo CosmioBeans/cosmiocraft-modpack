@@ -1372,7 +1372,6 @@ export const ru: Translation = {
             ? 'меньше 1\u00a0мин'
             : `${minutes}\u00a0мин`
           : `${hours}\u00a0ч ${minutes}\u00a0мин`,
-      saveNewest: 'Сохранить последний сеанс',
       running: 'Идёт сейчас',
       stopped: (place) => `Остановка ${place}`,
       stoppedUnknown: 'Нештатное завершение',

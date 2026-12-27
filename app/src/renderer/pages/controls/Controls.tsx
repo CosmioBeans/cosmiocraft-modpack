@@ -14,7 +14,7 @@ import { heldModifier, keyCode, modifierOfKey, mouseCode } from './capture.ts';
 import styles from './Controls.module.css';
 import { getControls, resetKeys, restorePackKey, setKey } from '../../api.ts';
 import { useAppData } from '../../AppData.ts';
-import { Button, PageLink } from '../../design/Button.tsx';
+import { Button } from '../../design/Button.tsx';
 import { Confirm } from '../../design/Confirm.tsx';
 import { Keycap } from '../../design/Keycap.tsx';
 import { Page } from '../../design/Page.tsx';
@@ -22,7 +22,7 @@ import { Panel } from '../../design/Panel.tsx';
 import { Status } from '../../design/Status.tsx';
 import { TextField } from '../../design/TextField.tsx';
 import { useMovingMark } from '../../design/useMovingMark.ts';
-import { useNavigation } from '../../shell/navigation.ts';
+import { NotInstalled } from '../../shell/NotInstalled.tsx';
 import { actionName } from '../../texts/actions.ts';
 import { bindingName, keyName, modifierName, type KeyboardLayout } from '../../texts/keys.ts';
 import { shownText, type ShownText } from '../../texts/pack-text.ts';
@@ -200,22 +200,8 @@ function NotReady({
   onRetry: () => void;
 }) {
   const t = useTexts();
-  const { open } = useNavigation();
   if (state.state === 'not-installed') {
-    return (
-      <div className={styles.stack}>
-        <Status tone="idle">{t.controls.notInstalled}</Status>
-        <div>
-          <PageLink
-            onClick={() => {
-              open('home');
-            }}
-          >
-            {t.nav.home}
-          </PageLink>
-        </div>
-      </div>
-    );
+    return <NotInstalled note={t.controls.notInstalled} className={styles.stack} />;
   }
   return (
     <div className={styles.stack}>

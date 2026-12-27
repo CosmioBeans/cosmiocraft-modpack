@@ -1252,7 +1252,6 @@ export const ja: Translation = {
             ? '1 分未満'
             : `${minutes} 分`
           : `${hours} 時間 ${minutes} 分`,
-      saveNewest: '最新のセッションを保存',
       running: '実行中',
       stopped: (place) => `停止時：${place}`,
       stoppedUnknown: '正常に終了しませんでした',

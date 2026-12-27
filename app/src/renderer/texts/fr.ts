@@ -1340,7 +1340,6 @@ export const fr: Translation = {
             ? 'moins de 1\u00a0min'
             : `${minutes}\u00a0min`
           : `${hours}\u00a0h ${minutes}\u00a0min`,
-      saveNewest: 'Enregistrer la dernière session',
       running: 'En cours',
       stopped: (place) => `Arrêtée ${place}`,
       stoppedUnknown: "Ne s'est pas fermée normalement",

@@ -1204,7 +1204,6 @@ export const ko: Translation = {
       },
       length: (hours, minutes) =>
         hours === 0 ? (minutes === 0 ? '1분 미만' : `${minutes}분`) : `${hours}시간 ${minutes}분`,
-      saveNewest: '최신 세션 저장',
       running: '실행 중',
       stopped: (place) => `${place} 중지됨`,
       stoppedUnknown: '정상 종료되지 않음',

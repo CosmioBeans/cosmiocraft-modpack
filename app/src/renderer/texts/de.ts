@@ -1323,7 +1323,6 @@ export const de: Translation = {
             ? 'unter 1 min'
             : `${minutes} min`
           : `${hours} h ${minutes} min`,
-      saveNewest: 'Neueste Sitzung speichern',
       running: 'Läuft gerade',
       stopped: (place) => `Beendet ${place}`,
       stoppedUnknown: 'Nicht normal beendet',

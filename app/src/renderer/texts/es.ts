@@ -1330,7 +1330,9 @@ export const es: Texts = {
         memory: 'Memoria máxima',
         join: 'Tiempo de entrada',
         tick: 'Tick del servidor',
+        report: 'Informe',
       },
+      save: 'Guardar',
       times: {
         version: 'Versión del pack',
         start: 'Inicio del juego, mediana',
@@ -1344,7 +1346,6 @@ export const es: Texts = {
             ? 'menos de 1 min'
             : `${minutes} min`
           : `${hours} h ${minutes} min`,
-      saveNewest: 'Guardar la sesión más reciente',
       running: 'En curso',
       stopped: (place) => `Se detuvo ${place}`,
       stoppedUnknown: 'No se cerró normalmente',
@@ -1389,10 +1390,12 @@ export const es: Texts = {
       'No es una dirección de servidor válida. Ejemplos: play.example.com, 203.0.113.5:25565.',
     saveFailed: 'No se pudo guardar la dirección. Volver a intentar.',
     checkFailed: 'No se pudo revisar el estado del servidor. Volver a intentar.',
-    online: (n) =>
+    online: (n, max) =>
       n === 0
         ? 'En línea, sin jugadores'
-        : plural(n, 'En línea, 1 jugador', `En línea, ${n} jugadores`),
+        : max > 0
+          ? `En línea, ${n} de ${max} jugadores`
+          : plural(n, 'En línea, 1 jugador', `En línea, ${n} jugadores`),
     morePlayers: (n) => `y ${n} más`,
     problem: {
       'not-found':

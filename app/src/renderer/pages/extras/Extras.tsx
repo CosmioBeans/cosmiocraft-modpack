@@ -5,12 +5,12 @@ import styles from './Extras.module.css';
 import { getExtras, getGraphics, setGraphics } from '../../api.ts';
 import { ExtraLine, InstallView, missingNeeds } from '../../install/InstallView.tsx';
 import { useInstall } from '../../install/useInstall.ts';
-import { Button, PageLink } from '../../design/Button.tsx';
+import { Button } from '../../design/Button.tsx';
 import { Choice } from '../../design/Choice.tsx';
 import { Page } from '../../design/Page.tsx';
 import { Panel } from '../../design/Panel.tsx';
 import { Status } from '../../design/Status.tsx';
-import { useNavigation } from '../../shell/navigation.ts';
+import { NotInstalled } from '../../shell/NotInstalled.tsx';
 import { ProblemNote } from '../../shell/ProblemNote.tsx';
 import { useTexts } from '../../texts/index.tsx';
 import { useRequest } from '../../useRequest.ts';
@@ -53,7 +53,7 @@ export function Extras() {
   if (state.state === 'not-installed') {
     return (
       <Page title={t.extras.title}>
-        <NotInstalled />
+        <NotInstalled note={t.extras.notInstalled} className={styles.stack} />
       </Page>
     );
   }
@@ -83,13 +83,25 @@ function OptionalMods() {
   const state = request.value;
 
   if (state === undefined) {
-    return request.status === 'failed' ? (
+    // The panel stands from the start, so the page doesn't grow by a panel when the list arrives.
+    return (
       <div className={styles.mods}>
         <Panel title={t.extras.mods}>
-          <Status tone="danger">{t.extras.modsFailed}</Status>
+          {request.status === 'failed' ? (
+            <div className={styles.modsState}>
+              <Status tone="danger">{t.extras.modsFailed}</Status>
+              <div>
+                <Button size="small" onClick={request.reload}>
+                  {t.extras.tryAgain}
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <Status tone="idle">{t.extras.loading}</Status>
+          )}
         </Panel>
       </div>
-    ) : null;
+    );
   }
   if (state.state === 'not-installed') return null;
   if (state.state === 'no-pack-data') {
@@ -160,26 +172,6 @@ function OptionalMods() {
           install.begin({ kind: 'extras', extras: [...chosen] }, true);
         }}
       />
-    </div>
-  );
-}
-
-/** Without an installed pack there is nothing to switch: a note, and a button to Home, which installs it. */
-function NotInstalled() {
-  const t = useTexts();
-  const { open } = useNavigation();
-  return (
-    <div className={styles.stack}>
-      <Status tone="idle">{t.extras.notInstalled}</Status>
-      <div>
-        <PageLink
-          onClick={() => {
-            open('home');
-          }}
-        >
-          {t.nav.home}
-        </PageLink>
-      </div>
     </div>
   );
 }

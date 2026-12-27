@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
 import { LiveView } from './Live.tsx';
 import styles from './Performance.module.css';
-import { SaveReport } from './SaveReport.tsx';
-import { getSessions, saveSessionReport } from '../../api.ts';
+import { getSessions, saveSessionReport, showCheckReport } from '../../api.ts';
 import { Button } from '../../design/Button.tsx';
 import { Panel } from '../../design/Panel.tsx';
 import { Status } from '../../design/Status.tsx';
@@ -12,7 +11,14 @@ import type { Texts } from '../../texts/en.ts';
 import { placeText } from '../../texts/place.ts';
 import { whenText } from '../../texts/time.ts';
 import { useRequest } from '../../useRequest.ts';
-import type { GameSession, RunMedian, SessionWorld, VersionTimes } from '../../../shared/types.ts';
+import type {
+  ActionProblem,
+  GameSession,
+  RunMedian,
+  SavedReport,
+  SessionWorld,
+  VersionTimes,
+} from '../../../shared/types.ts';
 
 /** The sessions are read again this often: a running session's figures change, and a new one may start. */
 const READ_EVERY_MS = 10_000;
@@ -83,21 +89,52 @@ function SessionList({
   now: number;
 }) {
   const t = useTexts();
-  const s = t.performance.sessions;
-  const newest = sessions[0];
+  const p = t.performance;
+  const s = p.sessions;
+  // Each row saves its session's report. The panel's head names the file last saved, or what kept it from being
+  // saved; `saving` is the session a report is being written for.
+  const [saving, setSaving] = useState<string | null>(null);
+  const [saved, setSaved] = useState<SavedReport | null>(null);
+  const [problem, setProblem] = useState<ActionProblem | null>(null);
+
+  const save = async (id: string) => {
+    setSaving(id);
+    setProblem(null);
+    try {
+      const outcome = await saveSessionReport(id);
+      if (outcome.ok) setSaved(outcome.value);
+      else setProblem(outcome.problem);
+    } catch {
+      setProblem('unknown');
+    } finally {
+      setSaving(null);
+    }
+  };
+
   return (
     <Panel
       title={s.title}
       count={sessions.length === 0 ? undefined : sessions.length}
       tools={
-        newest && (
-          // A new session, or a running one with new figures, can be saved again.
-          <SaveReport
-            key={`${newest.id} ${String(newest.updated)}`}
-            label={s.saveNewest}
-            save={() => saveSessionReport(newest.id)}
-          />
-        )
+        problem !== null ? (
+          <div role="alert">
+            <Status tone="danger">{t.problems[problem]}</Status>
+          </div>
+        ) : saved !== null ? (
+          <div className={styles.save}>
+            <span className={styles.saved} role="status">
+              {p.saved[saved.folder]} <span className={styles.fileName}>{saved.fileName}</span>
+            </span>
+            <Button
+              size="small"
+              onClick={() => {
+                void showCheckReport();
+              }}
+            >
+              {p.showReport}
+            </Button>
+          </div>
+        ) : undefined
       }
       size="grow"
       flush
@@ -119,11 +156,20 @@ function SessionList({
                 <th scope="col">{s.columns.memory}</th>
                 <th scope="col">{s.columns.join}</th>
                 <th scope="col">{s.columns.tick}</th>
+                <th scope="col">{s.columns.report}</th>
               </tr>
             </thead>
             <tbody>
               {sessions.map((session) => (
-                <SessionRow key={session.id} session={session} now={now} />
+                <SessionRow
+                  key={session.id}
+                  session={session}
+                  now={now}
+                  saving={saving}
+                  onSave={(id) => {
+                    void save(id);
+                  }}
+                />
               ))}
             </tbody>
           </table>
@@ -182,7 +228,18 @@ function VersionTimesTable({ versions }: { versions: VersionTimes[] }) {
   );
 }
 
-function SessionRow({ session, now }: { session: GameSession; now: number }) {
+function SessionRow({
+  session,
+  now,
+  saving,
+  onSave,
+}: {
+  session: GameSession;
+  now: number;
+  /** The session a report is being saved for, from any row: one at a time. */
+  saving: string | null;
+  onSave: (id: string) => void;
+}) {
   const t = useTexts();
   const s = t.performance.sessions;
   // The mod writes the file every 60 s while the game runs.
@@ -246,6 +303,17 @@ function SessionRow({ session, now }: { session: GameSession; now: number }) {
         value={tick !== null && tick.reports > 0 ? tick.msAverage : null}
         show={(v) => s.ms(decimal(t.locale, v))}
       />
+      <td className={styles.sessionSave} data-name={s.columns.report}>
+        <Button
+          size="small"
+          disabled={saving !== null}
+          onClick={() => {
+            onSave(session.id);
+          }}
+        >
+          {saving === session.id ? t.performance.saving : s.save}
+        </Button>
+      </td>
     </tr>
   );
 }
