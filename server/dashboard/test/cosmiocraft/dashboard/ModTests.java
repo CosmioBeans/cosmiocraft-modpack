@@ -727,6 +727,7 @@ final class ModTests {
     private static void fromState(Path server) throws IOException {
         long now = System.currentTimeMillis();
         ServerFiles files = stateFiles(server, stateJson(now,
+            "world", Map.of("name", "world", "day", 12, "timeOfDay", 8500, "gameTime", 296500),
             "tick", Map.of("meanMs", 12.5, "worstMs", 40.0),
             "dimensions", List.of(
                 Map.of("id", "minecraft:overworld", "meanMs", 10.0, "worstMs", 30.0, "chunks", 900, "entities", 300),
@@ -745,5 +746,11 @@ final class ModTests {
         Map<String, Players.Place> places = Dashboard.placesFrom(files.state());
         same(1, places.size());
         same(new Players.Place("minecraft:the_nether", 11, 64, -3), places.get("Alexandra_Rios"));
+        // The world's clock: the day as the pause menu counts it, the first being 1, and the ticks into it.
+        same(Map.of("day", 13L, "timeOfDay", 8500L), files.state().worldClock());
+        Path older = server.resolveSibling(server.getFileName() + "-older");
+        same(Map.of("day", 1L), stateFiles(older, stateJson(now, "world", Map.of("day", 0, "gameTime", 40))).state().worldClock());
+        Path none = server.resolveSibling(server.getFileName() + "-none");
+        same(Map.of(), stateFiles(none, stateJson(now, "world", Map.of("name", "world"))).state().worldClock());
     }
 }

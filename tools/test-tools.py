@@ -1624,6 +1624,10 @@ class GuideReferences(unittest.TestCase):
                                                   self.FILES, self.dirs, anchors_of), [])
         self.assertEqual(len(check_docs.link_problems("docs/players.md", "[server](docs/server.md)",
                                                       self.FILES, self.dirs, anchors_of)), 1)
+        # An address cut by the end of a line, as wrapping at a hyphen leaves it, is no link.
+        self.assertEqual(check_docs.link_problems("docs/players.md", "See [the page](server.md#the-\nworld-page) below.",
+                                                  self.FILES, self.dirs, anchors_of),
+                         ["docs/players.md:1: the end of the line cuts a link's address"])
 
     def test_paths_in_code_spans_exist(self):
         def ignored(paths):

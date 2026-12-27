@@ -62,6 +62,22 @@ public final class ServerFiles {
         public Map<String, Object> object(String name) {
             return Json.object(json.get(name));
         }
+
+        /**
+         * The overworld's clock: "day", the first being 1 as the game's pause menu counts it, and "timeOfDay", the
+         * ticks into that day (0 is six in the morning; a mod before 0.3.8 doesn't write them). Empty where the
+         * file has no day.
+         */
+        public Map<String, Object> worldClock() {
+            Map<String, Object> m = new LinkedHashMap<>();
+            Map<String, Object> world = object("world");
+            if (!(world.get("day") instanceof Number day) || day.longValue() < 0) return m;
+            m.put("day", day.longValue() + 1);
+            if (world.get("timeOfDay") instanceof Number ticks && ticks.longValue() >= 0 && ticks.longValue() < 24000) {
+                m.put("timeOfDay", ticks.longValue());
+            }
+            return m;
+        }
     }
 
     /**

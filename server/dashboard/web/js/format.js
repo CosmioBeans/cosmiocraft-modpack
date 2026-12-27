@@ -34,6 +34,10 @@ export const decimal = (n, digits = 1) =>
 /** 21:17, or 9:17 PM, by the locale's clock. */
 export const clock = (time) => intl('DateTimeFormat', { timeStyle: 'short' }).format(new Date(time));
 
+/** A time of a day in the game from the ticks into it: a day starts at six in the morning, an hour has 1,000 ticks. */
+export const gameClock = (ticks) =>
+  clock(new Date(2026, 0, 1, (Math.floor(ticks / 1000) + 6) % 24, Math.floor(((ticks % 1000) * 60) / 1000)));
+
 export const clockSeconds = (time) => intl('DateTimeFormat', { timeStyle: 'medium' }).format(new Date(time));
 
 /** Gives the styles the length of the longest time of day in the page's language, for the columns of times. */

@@ -33,6 +33,7 @@ public final class Dashboard {
     final World world;
     final Machine machine;
     final Metrics metrics;
+    final DiskHistory disk;
     final Control control;
     final Pack pack;
     final Auth auth;
@@ -89,6 +90,7 @@ public final class Dashboard {
         this.backups = new Backups(config, zone, properties::worldName, labels);
         this.machine = new Machine(config.server);
         this.metrics = new Metrics(config.data);
+        this.disk = new DiskHistory(config.data);
         this.update = new UpdateLock(config.server);
         this.files = new ServerFiles(config.server, properties::world);
         this.control = new Control(config, rcon.console(), notes, update, this::gameUp, new Control.Warnings() {
@@ -256,6 +258,7 @@ public final class Dashboard {
         timers.scheduleWithFixedDelay(safely(() -> plan.tick(System.currentTimeMillis())), 5, 5, TimeUnit.SECONDS);
         timers.scheduleWithFixedDelay(safely(this::runEnded), 30, 30, TimeUnit.SECONDS);
         timers.scheduleWithFixedDelay(safely(healthPage::sample), 5, 60, TimeUnit.SECONDS);
+        timers.scheduleWithFixedDelay(safely(healthPage::noteDisk), 15, 3600, TimeUnit.SECONDS);
         timers.scheduleWithFixedDelay(safely(worldPage::scheduledBackup), 90, 60, TimeUnit.SECONDS);
         timers.scheduleWithFixedDelay(safely(() -> log.addKnownNames(players.knownNames())), 60, 60, TimeUnit.SECONDS);
         timers.scheduleWithFixedDelay(safely(() -> pack.status(true)), 20, 3600, TimeUnit.SECONDS);

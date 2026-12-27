@@ -174,6 +174,7 @@ export function dashboardView({ certificate, history, password, sessions }, page
     const row = (s) => h('tr', { class: s.current ? 'open' : null, 'data-key': s.id ?? 'current' },
       h('td', null, s.created ? when(s.created) : h('span', { class: 'faint' }, S.notRecorded)),
       cell(s.lastUsed ? ago(s.lastUsed) : null),
+      cell(s.until ? when(s.until) : null),
       cell(s.address ? breakable(s.address) : null, { class: 'mono address' }),
       h('td', { class: 'end' }, s.current
         ? h('span', { class: 'faint' }, S.current)
@@ -182,6 +183,7 @@ export function dashboardView({ certificate, history, password, sessions }, page
       h('thead', null, h('tr', null,
         h('th', { scope: 'col' }, S.columns.started),
         h('th', { scope: 'col' }, S.columns.used),
+        h('th', { scope: 'col' }, S.columns.ends),
         h('th', { scope: 'col' }, S.columns.address),
         h('th', { scope: 'col' }, h('span', { class: 'visually-hidden' }, S.end)))),
       h('tbody', null, list.map(row))));

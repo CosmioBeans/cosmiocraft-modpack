@@ -555,6 +555,7 @@ public final class ServerTools {
                 .getFileName().toString());
         ServerLevel overworld = current.overworld();
         world.addProperty("day", overworld == null ? null : overworld.getDayTime() / 24000L);
+        world.addProperty("timeOfDay", overworld == null ? null : Math.floorMod(overworld.getDayTime(), 24000L));
         world.addProperty("gameTime", overworld == null ? null : overworld.getGameTime());
         state.add("world", world);
         JsonObject tick = new JsonObject();

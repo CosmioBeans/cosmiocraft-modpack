@@ -73,6 +73,9 @@ final class LogbookPage extends DashboardPart {
             playing.put("list", list);
         }
         m.put("playing", playing);
+        // The world's day and time, while the server runs and the server mod says them.
+        ServerFiles.State modState = o == null ? null : files.state();
+        m.put("world", modState != null && modState.fresh(System.currentTimeMillis()) ? modState.worldClock() : Map.of());
         m.put("needs", needs(st));
         m.put("easyAuth", players.hasEasyAuth());
         m.put("events", json(log.newest(400)));

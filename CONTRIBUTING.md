@@ -67,7 +67,7 @@ What has gone wrong, and what catches it now:
 | A renamed chapter or quest key, which starts players' progress on it over | no check: the rule in [docs/quests.md](docs/quests.md) |
 | A key that a mod adds or moves in an update, and two actions on one key | `tools/check-keys.py`, with the log of a test game |
 | A mod whose author has given it up | `tools/check-upkeep.py`, before a release |
-| A guide that names a file, a heading, a command or an option that is gone, or a label of the app or the dashboard in other letters than the screen | `tools/check-docs.py` |
+| A guide that names a file, a heading, a command or an option that is gone, a link whose address the end of a line cuts, or a label of the app or the dashboard in other letters than the screen | `tools/check-docs.py` |
 | A name, a heading or a label that is not in Title Case | `tools/build-quests.py --check` (the quest book), `tools/check-docs.py` (the guides), `tools/test-tools.py` (every label of the app, the dashboard and the mods, and the key labels); [`tools/titles.py`](tools/titles.py) has the rule |
 | A generated file edited by hand or left behind | `tools/make-docs.py --check`, `tools/build-sources.py --check`, `tools/build-music.py --check` |
 | A track without a license that lets the pack ship it, or a disc without its song | `tools/build-music.py --check`; the mod's GameTest `everyMusicDiscHasItsSong` |

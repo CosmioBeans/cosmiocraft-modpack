@@ -2,7 +2,7 @@
 // for it, and the updater's job started from here: a comparison with the release, or the update itself.
 import { post } from '../../api.js';
 import {
-  h, fill, redraw, sq, button, rowButton, code, words,
+  h, fill, redraw, sq, button, rowButton, linkButton, code, words,
   action, confirmInPlace, scrollArea, note, errorText, values, cell, unfold,
 } from '../../ui.js';
 import { t } from '../../i18n.js';
@@ -78,7 +78,10 @@ export function packView(pack, page) {
     const check = p.repository && !job
       ? action(rowButton, S.checkAgain, () => post('server', { action: 'release-check' }).then(() => ''), { where: asked, after: page.load })
       : null;
-    redraw(pack.tools, check, toggle);
+    // The release's own page on GitHub, with its files and its notes as GitHub shows them.
+    const releasePage = latest?.url?.startsWith('https://github.com/')
+      ? linkButton(S.releasePage, latest.url, 'compact', { target: '_blank', rel: 'noopener noreferrer' }) : null;
+    redraw(pack.tools, check, releasePage, toggle);
     fill(pack.body,
       values([
         [S.packFacts.installed, p.installed ? `${p.name} ${p.installed}` : null],

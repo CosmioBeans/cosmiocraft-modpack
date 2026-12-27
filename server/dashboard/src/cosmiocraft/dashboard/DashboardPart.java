@@ -20,6 +20,7 @@ abstract class DashboardPart {
     final World world;
     final Machine machine;
     final Metrics metrics;
+    final DiskHistory disk;
     final Control control;
     final Pack pack;
     final Auth auth;
@@ -52,6 +53,7 @@ abstract class DashboardPart {
         world = dashboard.world;
         machine = dashboard.machine;
         metrics = dashboard.metrics;
+        disk = dashboard.disk;
         control = dashboard.control;
         pack = dashboard.pack;
         auth = dashboard.auth;

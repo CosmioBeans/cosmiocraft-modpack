@@ -54,6 +54,7 @@ export function pregenView(pregen, page) {
     redraw(pregenList, h('table', { class: 'table stack' },
       h('thead', null, h('tr', null,
         h('th', { scope: 'col' }, W.dimension),
+        h('th', { scope: 'col', class: 'num' }, W.columns.radius),
         h('th', { scope: 'col' }, W.columns.state),
         h('th', { scope: 'col', class: 'num' }, W.columns.progress),
         h('th', { scope: 'col', class: 'num' }, W.columns.chunks),
@@ -69,6 +70,7 @@ export function pregenView(pregen, page) {
     const num = (label, value) => cell(value, { class: 'num', 'data-label': label });
     return h('tr', { 'data-key': x.dimension },
       h('td', { class: 'name' }, dimName(x.dimension)),
+      num(W.columns.radius, x.radius ? number(x.radius) : null),
       h('td', { 'data-label': W.columns.state }, h('span', { class: 'status' }, sq(TASK_MARK[x.state]), W.task[x.state])),
       num(W.columns.progress, percent(x.state === 'done' ? 100 : x.percent)),
       num(W.columns.chunks, x.chunks > 0 ? number(x.chunks) : null),

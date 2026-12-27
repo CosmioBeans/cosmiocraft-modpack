@@ -53,6 +53,7 @@ final class ServerTests {
 
     static void all(Path root, Runner r) {
         r.test("Tick times by dimension, and metrics.tsv from before them", () -> metrics(root.resolve("metrics")));
+        r.test("The disk's free room once a day, and the days it lasts", () -> disk(root.resolve("disk")));
         r.test("Dimension names from the mods' language files", () -> dimensions(root.resolve("dimensions")));
         r.test("neoforge track answers, and their units", ServerTests::tracking);
         r.test("The history start leaves earlier history out, and deletes nothing", () -> historyStart(root.resolve("history")));
@@ -165,6 +166,42 @@ final class ServerTests {
     }
 
     // ---- Health -------------------------------------------------------------------------------------------------
+
+    private static void disk(Path data) throws IOException {
+        Files.createDirectories(data);
+        long day = 86_400_000L;
+        long gb = 1L << 30;
+        long start = 1_800_000_000_000L;
+        DiskHistory history = new DiskHistory(data);
+        same(-1L, history.daysLeft(40 * gb));
+        // Ten days, a gigabyte less each day; a second note on the same day is not kept.
+        for (int i = 0; i < 10; i++) {
+            history.note(start + i * day, (50 - i) * gb, 100 * gb);
+            history.note(start + i * day + 3_600_000, 1, 100 * gb);
+        }
+        same(10, Files.readAllLines(data.resolve("disk.tsv")).size());
+        same(41L, history.daysLeft(41 * gb));
+        // Read again from the file, with a damaged line in it.
+        Files.writeString(data.resolve("disk.tsv"), Files.readString(data.resolve("disk.tsv")) + "broken\n");
+        same(41L, new DiskHistory(data).daysLeft(41 * gb));
+
+        List<DiskHistory.Note> week = new ArrayList<>();
+        for (int i = 0; i < 6; i++) week.add(new DiskHistory.Note(start + i * day, (50 - i) * gb, 100 * gb));
+        same(-1L, DiskHistory.daysLeft(week, 45 * gb));
+        // Room that grows or stays, and a disk that lasts for years, give no figure.
+        List<DiskHistory.Note> growing = new ArrayList<>();
+        List<DiskHistory.Note> slow = new ArrayList<>();
+        for (int i = 0; i < 10; i++) {
+            growing.add(new DiskHistory.Note(start + i * day, (50 + i) * gb, 100 * gb));
+            slow.add(new DiskHistory.Note(start + i * day, 50 * gb - i * 1_000_000L, 100 * gb));
+        }
+        same(-1L, DiskHistory.daysLeft(growing, 59 * gb));
+        same(-1L, DiskHistory.daysLeft(slow, 50 * gb));
+        // A disk made larger: the notes of the smaller one say nothing about it.
+        List<DiskHistory.Note> larger = new ArrayList<>(week);
+        for (int i = 6; i < 16; i++) larger.add(new DiskHistory.Note(start + i * day, (150 - 2L * i) * gb, 200 * gb));
+        same(60L, DiskHistory.daysLeft(larger, 120 * gb));
+    }
 
     private static void metrics(Path data) throws IOException {
         Files.createDirectories(data);

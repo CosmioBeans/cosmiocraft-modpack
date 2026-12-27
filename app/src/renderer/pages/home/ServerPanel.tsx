@@ -121,7 +121,8 @@ function ServerStatusView({
             <p>{t.server.restart(whenText(answer.restartAt, now, t))}</p>
           )}
           <PlayerList names={answer.players} online={answer.playersOnline} />
-          {answer.day !== null && <p className={styles.day}>{t.server.day(answer.day)}</p>}
+          {/* The server counts the first day as 0; the game's pause menu and the dashboard call it Day 1. */}
+          {answer.day !== null && <p className={styles.day}>{t.server.day(answer.day + 1)}</p>}
           {answer.motd !== '' && <p className={styles.motd}>{answer.motd}</p>}
         </>
       ) : (

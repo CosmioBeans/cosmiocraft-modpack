@@ -5,7 +5,7 @@ import {
   reportToggle, showEmpty, loader, coalesce, values, accountName,
 } from '../ui.js';
 import { t } from '../i18n.js';
-import { clock, dayName, dayKey, duration, ago, when, seconds, bytes, ms, number, percent } from '../format.js';
+import { clock, gameClock, dayName, dayKey, duration, ago, when, seconds, bytes, ms, number, percent } from '../format.js';
 
 const SHOW_CHAT = 'dashboard.showChat';
 /** Addresses shown with a refusal; the rest are counted. */
@@ -69,6 +69,7 @@ export async function show(main, ctx) {
     const running = s.state === 'running';
     const B = overview.backups;
     const plan = s.plan ?? {};
+    const W = overview.world ?? {};
     let restart = null;
     if (plan.begun) restart = t.logbook.restartBegun;
     else if (plan.restartAt) restart = t.logbook.restartAt(when(plan.restartAt), duration(plan.restartAt - Date.now()));
@@ -77,6 +78,8 @@ export async function show(main, ctx) {
       running && s.since ? [F.upSince, when(s.since)] : null,
       !running && s.stoppedAt ? [F.downSince, when(s.stoppedAt)] : null,
       running ? [t.players.title, overview.playing.max ? t.logbook.slots(overview.playing.count, overview.playing.max) : null] : null,
+      running && W.day ? [F.worldTime, W.timeOfDay == null ? t.logbook.worldDay(W.day) : t.logbook.worldDayAt(W.day, gameClock(W.timeOfDay))] : null,
+      B.newest ? [F.newestBackup, when(B.newest)] : null,
       running || B.busy ? [F.nextBackup, B.busy ? t.logbook.backingUp : B.next ? when(B.next) : null] : null,
       restart ? [F.restart, h('span', { class: 'status' }, sq('warn'), restart)] : null,
       plan.maintenance ? [t.server.maintenance, h('span', { class: 'status' }, sq('warn'), t.common.on)] : null,
@@ -511,12 +514,52 @@ export async function show(main, ctx) {
   /** A dashboard action asked for by a /cosmiocraft command says who asked: the server console, a name in game, RCON. */
   function dashboardText(e) {
     const d = e.detail ?? {};
-    // A kick or a ban with the reason that was given for it.
-    const text = d.reason && ['kick', 'ban', 'banIp'].includes(d.what) ? `${actionText(e)}: ${d.reason}` : actionText(e);
+    const changed = actionDetail(d);
+    const text = changed ? `${actionText(e)}: ${changed}` : actionText(e);
     if (!d.via) return text;
     const by = t.logbook.dashboard.by;
     const who = d.via === 'game' ? by.game(d.by ?? '') : d.via === 'console' ? by.console : by.rcon;
     return by.line(text, who);
+  }
+
+  /**
+   * What an action changed, where its record says so and its text does not: the reason of a kick or a ban, the
+   * backup kept or restored, a pregeneration's dimension and radius, a new world's seed, the server list message
+   * before and after. It follows the action's text after a colon.
+   */
+  function actionDetail(d) {
+    const L = t.logbook;
+    // A message as one line of plain text: without the game's formatting codes, its two lines side by side.
+    const plain = (motd) => String(motd ?? '').replace(/§./g, '').split('\n').map((line) => line.trim()).filter(Boolean).join(' / ');
+    switch (d.what) {
+      case 'kick':
+      case 'ban':
+      case 'banIp':
+        return d.reason || null;
+      case 'backupKept':
+      case 'backupUnkept':
+      case 'worldRestore':
+      case 'worldRestored':
+      case 'worldSettingsRestored':
+        return d.file || null;
+      case 'pregenStart':
+      case 'pregenPause':
+      case 'pregenContinue':
+      case 'pregenCancel': {
+        if (!d.dimension) return null;
+        const place = placeName({ dimension: d.dimension, place: d.dimension });
+        return d.what === 'pregenStart' && d.radius ? L.pregenArea(place, number(d.radius)) : place;
+      }
+      case 'newWorld':
+      case 'newWorldReady':
+      case 'newWorldRetry':
+      case 'newWorldKept':
+        return d.seed === undefined || d.seed === null || d.seed === '' ? null : L.seedOf(d.seed);
+      case 'motd':
+        return typeof d.after === 'string' && typeof d.before === 'string' ? L.messageChange(plain(d.after), plain(d.before)) : null;
+      default:
+        return null;
+    }
   }
 
   function actionText(e) {

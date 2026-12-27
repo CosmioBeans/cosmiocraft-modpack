@@ -139,6 +139,11 @@ final class HealthPage extends DashboardPart {
         Map<String, Object> machineNow = machine.snapshot();
         Metrics.Sample last = metrics.latest();
         if (running && last != null && last.cpu() >= 0 && now - last.time() < 5 * 60_000) machineNow.put("serverCpu", last.cpu());
+        // How long the disk lasts at the pace of the last weeks; absent where that can't be said.
+        if (machineNow.get("diskFree") instanceof Long free) {
+            long left = disk.daysLeft(free);
+            if (left >= 0) machineNow.put("diskDaysLeft", left);
+        }
         m.put("machine", machineNow);
         m.put("tracking", tracking.toJson());
         List<Map<String, Object>> crashList = new ArrayList<>();
@@ -232,6 +237,18 @@ final class HealthPage extends DashboardPart {
     }
 
     /** A sample for the history: the players online, the tick times, and the game's memory and processor share. */
+    /** Notes the disk's free room for {@link DiskHistory}: asked every hour, kept once a day. */
+    void noteDisk() {
+        Map<String, Object> now = machine.snapshot();
+        if (now.get("diskFree") instanceof Long free && now.get("diskTotal") instanceof Long total) {
+            try {
+                disk.note(System.currentTimeMillis(), free, total);
+            } catch (IOException e) {
+                System.err.println("dashboard: the disk's free room was not noted: " + e.getMessage());
+            }
+        }
+    }
+
     void sample() {
         Players.Online o = state.online();
         if (o == null) return;

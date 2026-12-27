@@ -191,7 +191,7 @@ Rewritten every 10 s, and a last time when the server stops (then `stopped` is s
   "mod": "0.1.0",
   "minecraft": "1.21.1",
   "neoforge": "21.1.267",
-  "world": {"name": "world", "day": 12, "gameTime": 291002},
+  "world": {"name": "world", "day": 12, "timeOfDay": 3002, "gameTime": 291002},
   "tick": {"meanMs": 11.2, "worstMs": 48.0},
   "dimensions": [
     {"id": "minecraft:overworld", "meanMs": 9.1, "worstMs": 31.5, "lagging": false, "chunks": 841,
@@ -213,7 +213,8 @@ Rewritten every 10 s, and a last time when the server stops (then `stopped` is s
 }
 ```
 
-- `world.day` is the overworld's day count (day time divided by 24000).
+- `world.day` is the overworld's day count (day time divided by 24000), so the first day is 0. `world.timeOfDay` is
+  the ticks into that day, as `/time query daytime` gives them: 0 is six in the morning, 6000 noon.
 - `tick` covers the whole server; `dimensions` gives each dimension's own times. `blockEntities` counts the block
   entities the dimension ticks.
 - `works` has the score of every fake holder `#<goal>` on the `cc_works` objective.

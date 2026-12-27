@@ -34,6 +34,8 @@ ONLY_IN_A_RELEASE = {"pack/crash-rules.json"}
 LINK = re.compile(r"\[[^\]]*\]\(\s*<?([^)\s>]+)>?(?:\s+\"[^\"]*\")?\s*\)")
 # A link that leaves the repository: another site, or mail.
 EXTERNAL = re.compile(r"[a-zA-Z][a-zA-Z0-9+.\-]*:")
+# A link whose address the end of a line cuts, as a tool that wraps text at hyphens leaves it: it is no link then.
+CUT_LINK = re.compile(r"\]\([^)\s]*$")
 SPAN = re.compile(r"`([^`\n]+)`")
 PYTHON = re.compile(r"python3? +((?:\.\./)*tools/[\w\-]+\.py)((?: +[^ |;&#`]+)*)")
 NPM = re.compile(r"npm run ([\w:\-]+)")
@@ -85,6 +87,8 @@ def link_problems(doc, text, files, dirs, anchors_of):
     """Links to files, folders and headings. anchors_of(path) gives a Markdown file's heading addresses."""
     problems = []
     for number, line in enumerate(text.split("\n"), 1):
+        if CUT_LINK.search(line):
+            problems.append(f"{doc}:{number}: the end of the line cuts a link's address")
         for found in LINK.finditer(line):
             target = found.group(1)
             if EXTERNAL.match(target):

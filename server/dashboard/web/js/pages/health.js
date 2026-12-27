@@ -103,6 +103,7 @@ export async function show(main, ctx) {
         [H.facts.serverCpu, up && m.serverCpu >= 0 ? percent(m.serverCpu) : null],
         [H.facts.machineMemory, m.memoryTotal ? H.ofTotal(bytes(m.memoryFree), bytes(m.memoryTotal)) : null],
         [H.facts.machineCpu, m.cpu >= 0 ? H.ofCores(percent(m.cpu), m.cores) : null],
+        [H.facts.disk, m.diskTotal ? disk(m) : null],
       ]),
       up && !o ? h('p', { class: 'warn-text' }, H.noTicks) : null);
   }
@@ -110,6 +111,12 @@ export async function show(main, ctx) {
   // ---- by dimension ---------------------------------------------------------------------------------------------
 
   /** Where the tick times come from, and, when it isn't the server mod, why not. */
+  /** The disk's free room and, where the last weeks say a pace, how many days it lasts. */
+  function disk(m) {
+    const room = H.ofTotal(bytes(m.diskFree), bytes(m.diskTotal));
+    return m.diskDaysLeft == null ? room : H.diskLeft(room, m.diskDaysLeft);
+  }
+
   function sourceNote() {
     const m = data.mod ?? { status: 'absent' };
     const F = H.modFiles;

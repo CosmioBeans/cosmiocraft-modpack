@@ -149,7 +149,7 @@ async function showWhitelist({ into, head, status, ctx, showAttempts, openPlayer
     const onlineCount = data.players.filter((p) => p.online).length;
     fill(head.meta, values([
       [P.whitelist, data.whitelist ? number(allowed.length) : h('span', { class: 'warn-text' }, P.whitelistOff)],
-      [P.online, data.running ? number(onlineCount) : P.serverStopped],
+      [P.online, data.running ? (data.max ? t.logbook.slots(onlineCount, data.max) : number(onlineCount)) : P.serverStopped],
     ]));
     drawAdd();
     drawSwitch();
@@ -320,6 +320,7 @@ async function showWhitelist({ into, head, status, ctx, showAttempts, openPlayer
     if (p.mobKills) stats.push([P.stats.mobKills, number(p.mobKills)]);
     if (p.playerKills) stats.push([P.stats.playerKills, number(p.playerKills)]);
     if (p.deaths !== undefined) stats.push([P.stats.deaths, number(p.deaths)]);
+    if (p.online && p.onlineSince) stats.push([P.onlineSince, when(p.onlineSince)]);
     const place = p.online ? p.place : p.savedPlace;
     if (place) {
       stats.push([p.online ? P.position : P.lastPosition,
