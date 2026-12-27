@@ -464,19 +464,23 @@ it and take the look: they are light panels, and the menu of every table that mo
 The same class names the screens whose text keeps its colors (signs, books, the Aether's Book of Lore, the chat, the
 pack's two menus), each by the key of its title or by the name of its class or of one it extends.
 
+The setting **Dark Look**, under Windows on the mod's settings screen (Mods, CosmioCraft, Config; `windows.darkLook` in
+`config/cosmiocraft-client.toml`), turns all four parts on and off. It is read as the game starts, and the screen says
+so when it is changed. With Mindful Darkness in the game the look stays off, since two dark looks would paint over each
+other.
+
 A player's `config/cosmiocraft-look.json` is read once, as the game starts, and written on the first start:
 
 ```json
 {
-  "dark": true,
   "pictures": [],
   "own_text": []
 }
 ```
 
-`"dark": false` turns all four parts off. Entries in `pictures` and `own_text` come after the pack's, so they have
-the last word: `"somemod:textures/screens/*"` adds a mod's windows kept in another folder, `"!somemod:*"` leaves a
-mod alone. With Mindful Darkness in the game the look stays off, since two dark looks would paint over each other.
+Entries in `pictures` and `own_text` come after the pack's, so they have the last word: `"somemod:textures/screens/*"`
+adds a mod's windows kept in another folder, `"!somemod:*"` leaves a mod alone. A file from before the setting may hold
+`"dark": false`, which still turns the look off.
 
 ## Item Links in Chat
 

@@ -2,6 +2,7 @@ package io.github.cosmiobeans.cosmiocraft.client.look;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.logging.LogUtils;
+import io.github.cosmiobeans.cosmiocraft.client.ClientSettings;
 import io.github.cosmiobeans.cosmiocraft.client.mixin.AbstractContainerScreenAccessor;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -28,7 +29,8 @@ import org.slf4j.Logger;
  * ({@link #picture}, {@link NightLook}), so a window and its parts are dark whoever draws them. The dark text of a
  * window turns light while a screen is drawn ({@link #text}, {@link LabelColor}). The box around an item's
  * description takes the night's colors, and the slot under the mouse a thin starlight in place of the game's half
- * white. {@link LookSettings} says which pictures and screens, and turns it off.
+ * white. The setting {@link ClientSettings#DARK_LOOK} turns it on and off, and {@link LookSettings} says which
+ * pictures and screens.
  *
  * <p>With the mod Mindful Darkness in the game the look stays off: two dark looks would paint over each other.
  */
@@ -68,9 +70,15 @@ public final class Look {
                 LOGGER.warn("CosmioCraft: {} could not be read, the dark look is on with the pack's lists: {}",
                         LookSettings.FILE, e.toString());
             }
-            ON = settings.dark() && !other;
+            // The game reads its first pictures after the mods' settings. Should that change, the look stays on.
+            boolean read = ClientSettings.SPEC.isLoaded();
+            ON = settings.dark() && (!read || ClientSettings.DARK_LOOK.get()) && !other;
             PICTURES = new PictureList(settings.pictures());
             OWN_TEXT = Set.copyOf(settings.ownText());
+            if (!read) {
+                LOGGER.warn("CosmioCraft: the mod's settings were not read before the first picture, "
+                        + "the setting Dark Look is not looked at");
+            }
             if (other) {
                 LOGGER.info("CosmioCraft: the dark look is off, Mindful Darkness is in the game");
             } else {

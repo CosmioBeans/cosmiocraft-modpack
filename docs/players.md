@@ -192,8 +192,8 @@ setting changed in the game or on **Controls**. **Reset All Keys to the Pack Lay
 keys. The app copies every file it changes in the game folder to its `backups` folder first.
 
 The windows of the game and its mods (inventories, chests, machines, recipe views) are dark: the night sky under a rim
-of grass, like the pack's block. The light gray windows come back with `"dark": false` in
-`config/cosmiocraft-look.json` in the game folder, from the next start of the game.
+of grass, like the pack's block. The light gray windows come back with **Dark Look** turned off, under Windows on the
+CosmioCraft mod's settings screen (**Mods**, **CosmioCraft**, **Config**), from the next start of the game.
 
 The pack has music of its own, six space ambient tracks: the only music of the menus and of space, and about every
 second song in the Overworld. A track starts unannounced; the main menu and the pause menu name the track that

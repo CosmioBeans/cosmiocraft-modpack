@@ -2067,6 +2067,28 @@ class Titles(unittest.TestCase):
             self.assertEqual(words.problems([(0, key, text) for key, text in read_json(*path).items()]), [],
                              f"{'/'.join(path)} (tools/words.py has the list)")
 
+    # A section or a setting of the CosmioCraft mod's settings: the name it is built with.
+    SETTING = re.compile(r"""\.(?:push|define[A-Za-z]*)\(\s*"([A-Za-z]+)\"""")
+
+    def test_every_setting_of_the_mods_settings_screen_has_its_texts(self):
+        # The screen (Mods, CosmioCraft, Config) names a section or a setting by cosmiocraft.configuration.<name>
+        # and explains it by <name>.tooltip. Without the two texts it shows the key.
+        self.assertEqual(self.SETTING.findall('builder.comment("Music.").push("music");\n'
+                                              'SHARE = builder\n.defineInRange("overworldShare", 50, 0, 100);'),
+                         ["music", "overworldShare"])
+        folder = ("mods", "cosmiocraft", "src", "main")
+        source = os.path.join(ROOT, *folder, "java", "io", "github", "cosmiobeans", "cosmiocraft", "client",
+                              "ClientSettings.java")
+        with open(source, encoding="utf-8") as f:
+            names = self.SETTING.findall(f.read())
+        self.assertGreater(len(names), 8)
+        for language in ("en_us", "es_es"):
+            texts = read_json(*folder, "resources", "assets", "cosmiocraft", "lang", language + ".json")
+            missing = [key for name in names
+                       for key in (f"cosmiocraft.configuration.{name}", f"cosmiocraft.configuration.{name}.tooltip")
+                       if not texts.get(key)]
+            self.assertEqual(missing, [], f"{language}.json: a setting of ClientSettings.java without its text")
+
     # What a server script prints: a step's heading, and the label of one or two words in front of a value
     # ("Server Folder: /srv/minecraft"). A name the script fills in counts as a word with a capital. The updater's
     # own lines (server/dashboard, Update*.java) are not here: a dashboard on a server reads the step lines of the

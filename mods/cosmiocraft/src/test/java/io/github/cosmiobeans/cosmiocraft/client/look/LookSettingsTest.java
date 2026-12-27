@@ -28,6 +28,8 @@ class LookSettingsTest {
         assertEquals(LookSettings.defaults(), settings);
         assertTrue(settings.dark());
         assertEquals(LookSettings.defaults(), LookSettings.read(folder.resolve("config")));
+        // The switch is the mod's setting Dark Look: the written file has the two lists alone.
+        assertFalse(Files.readString(folder.resolve("config").resolve(LookSettings.FILE)).contains("dark"));
     }
 
     @Test

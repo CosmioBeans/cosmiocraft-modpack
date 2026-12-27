@@ -22,12 +22,13 @@ import java.util.List;
  *   "own_text": ["SomeBookScreen"]
  * }
  * </pre>
- * {@code dark} turns the look on or off. {@code pictures} adds entries to the list of pictures that take it
- * ({@link PictureList}); they are read after the pack's own, so they have the last word. {@code own_text} adds
- * screens whose text keeps its colors, each by the key of its title or by the name of its class or of a class it
- * extends: screens that stay light, such as a book's page.
+ * {@code pictures} adds entries to the list of pictures that take it ({@link PictureList}); they are read after the
+ * pack's own, so they have the last word. {@code own_text} adds screens whose text keeps its colors, each by the key
+ * of its title or by the name of its class or of a class it extends: screens that stay light, such as a book's page.
+ * {@code dark} is from before the look had a setting on the mod's settings screen: a file that says {@code false}
+ * still turns the look off, whatever the setting says, and a file the mod writes no longer has the line.
  *
- * <p>The game reads the file once, as it starts. A missing file is written with the look on and both lists empty.
+ * <p>The game reads the file once, as it starts. A missing file is written with both lists empty.
  */
 public record LookSettings(boolean dark, List<String> pictures, List<String> ownText) {
     public static final String FILE = "cosmiocraft-look.json";
@@ -139,7 +140,6 @@ public record LookSettings(boolean dark, List<String> pictures, List<String> own
 
     private static final String FIRST_FILE = """
             {
-              "dark": true,
               "pictures": [],
               "own_text": []
             }

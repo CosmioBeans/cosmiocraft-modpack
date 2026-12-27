@@ -16,6 +16,10 @@
 - With a shader pack Venus has its clouds over the pack's own sky, in their colors with Complementary, BSL, MakeUp and
   Solas and faint under Photon's bright haze, and the lightning with them. Mercury's sun has the pack's glow in place of
   the corona. The End keeps the sky the shader pack draws for it, without the dust and the galaxy.
+- The dark look has a setting: **Dark Look**, under Windows on the mod's settings screen, beside the music's and the
+  pause menu's. It is read as the game starts, and the screen says so when it is changed. Before, the switch was the
+  line `dark` in `config/cosmiocraft-look.json`; a file that says `false` there still turns the look off, and a new file
+  no longer has the line.
 
 ## 0.2.22
 

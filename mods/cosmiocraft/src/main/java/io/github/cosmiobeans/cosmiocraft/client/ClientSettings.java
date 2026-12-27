@@ -4,8 +4,8 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 
 /**
  * The player's settings of the mod, in {@code config/cosmiocraft-client.toml} and on the mod's settings screen (Mods,
- * CosmioCraft, Config): where the pack's music plays, and what the pause menu says. The music's volume is the game's
- * own Music slider.
+ * CosmioCraft, Config): where the pack's music plays, what the pause menu says, and whether windows take the dark
+ * look. The music's volume is the game's own Music slider.
  */
 public final class ClientSettings {
     public static final ModConfigSpec SPEC;
@@ -14,6 +14,7 @@ public final class ClientSettings {
     public static final ModConfigSpec.BooleanValue SPACE;
     public static final ModConfigSpec.BooleanValue TRACK_LINE;
     public static final ModConfigSpec.BooleanValue PAUSE_FACTS;
+    public static final ModConfigSpec.BooleanValue DARK_LOOK;
 
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
@@ -37,6 +38,14 @@ public final class ClientSettings {
                 .comment("The pause menu names the place, the world's day and time, the local time, how long the session "
                         + "has lasted, and the world or the server.")
                 .define("facts", true);
+        builder.pop();
+        builder.comment("The windows of the game and of its mods.").push("windows");
+        // The look repaints the pictures as the game reads them, so a change counts from the next start.
+        DARK_LOOK = builder
+                .comment("Inventories, chests, machines and the other windows are drawn in the pack's dark look. Off, "
+                        + "they keep the game's light gray. Read as the game starts.")
+                .gameRestart()
+                .define("darkLook", true);
         builder.pop();
         SPEC = builder.build();
     }
