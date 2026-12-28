@@ -1,6 +1,5 @@
 package io.github.cosmiobeans.cosmiocraft.client.menu;
 
-import io.github.cosmiobeans.cosmiocraft.client.music.PackMusic;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.FormatStyle;
@@ -26,8 +25,8 @@ import net.minecraft.world.level.biome.Biome;
 import net.neoforged.neoforge.common.Tags;
 
 /**
- * What the pause menu says above its band. On the left, from the band up: the place (the dimension and the biome), the
- * world's day and time of day, and the track of the pack's music that plays. On the right: the local time, how long
+ * What the pause menu says above its band. On the left, from the band up: the place (the dimension and the biome) and
+ * the world's day and time of day; the menu puts the music's row over them. On the right: the local time, how long
  * this visit to the world has lasted, and the world's name or the server's with its players and the delay to it. The
  * line next to the band is the strong one of each side. In a window too narrow for both sides, the left one stays.
  *
@@ -82,22 +81,27 @@ final class PauseFacts {
         return time.format(TIME).replace('\u202f', ' ').replace('\u00a0', ' ');
     }
 
-    static void draw(GuiGraphics graphics, Font font, Minecraft minecraft, int width, int height) {
+    /**
+     * Draws both sides and returns how many lines the left one has. {@code over} is the width of what the menu puts
+     * over the left side, which counts when the window is too narrow for both sides.
+     */
+    static int draw(GuiGraphics graphics, Font font, Minecraft minecraft, int width, int height, int over) {
         List<Component> left = left(minecraft);
         List<Component> right = right(minecraft);
-        int leftWidth = widest(font, left);
+        int leftWidth = Math.max(widest(font, left), over);
         int rightWidth = widest(font, right);
-        int y = height - MenuLook.BAND - MenuLook.TEXT_ABOVE_BAND;
         for (int row = 0; row < left.size(); row++) {
-            graphics.drawString(font, left.get(row), MenuLook.TEXT_SIDE, y - row * (font.lineHeight + 2), color(row), true);
+            graphics.drawString(font, left.get(row), MenuLook.TEXT_SIDE, MenuLook.lineTop(font, height, row), color(row),
+                    true);
         }
         if (2 * MenuLook.TEXT_SIDE + leftWidth + GAP + rightWidth > width) {
-            return;
+            return left.size();
         }
         for (int row = 0; row < right.size(); row++) {
             graphics.drawString(font, right.get(row), width - MenuLook.TEXT_SIDE - font.width(right.get(row)),
-                    y - row * (font.lineHeight + 2), color(row), true);
+                    MenuLook.lineTop(font, height, row), color(row), true);
         }
+        return left.size();
     }
 
     private static int color(int row) {
@@ -119,7 +123,6 @@ final class PauseFacts {
                     : Component.translatable("cosmiocraft.pause.dayAndTime", clock.day(),
                             written(LocalTime.of(clock.hour(), clock.minute()))));
         }
-        PackMusic.playing().ifPresent(lines::add);
         return lines;
     }
 

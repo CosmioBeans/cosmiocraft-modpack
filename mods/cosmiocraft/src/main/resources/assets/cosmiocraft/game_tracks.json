@@ -1,0 +1,244 @@
+{
+  "tracks": {
+    "minecraft:music/game/a_familiar_room": {
+      "title": "A Familiar Room",
+      "artist": "Aaron Cherof"
+    },
+    "minecraft:music/game/an_ordinary_day": {
+      "title": "An Ordinary Day",
+      "artist": "Kumi Tanioka"
+    },
+    "minecraft:music/game/ancestry": {
+      "title": "Ancestry",
+      "artist": "Lena Raine"
+    },
+    "minecraft:music/game/bromeliad": {
+      "title": "Bromeliad",
+      "artist": "Aaron Cherof"
+    },
+    "minecraft:music/game/clark": {
+      "title": "Clark",
+      "artist": "C418"
+    },
+    "minecraft:music/game/comforting_memories": {
+      "title": "Comforting Memories",
+      "artist": "Kumi Tanioka"
+    },
+    "minecraft:music/game/creative/aria_math": {
+      "title": "Aria Math",
+      "artist": "C418"
+    },
+    "minecraft:music/game/creative/biome_fest": {
+      "title": "Biome Fest",
+      "artist": "C418"
+    },
+    "minecraft:music/game/creative/blind_spots": {
+      "title": "Blind Spots",
+      "artist": "C418"
+    },
+    "minecraft:music/game/creative/dreiton": {
+      "title": "Dreiton",
+      "artist": "C418"
+    },
+    "minecraft:music/game/creative/haunt_muskie": {
+      "title": "Haunt Muskie",
+      "artist": "C418"
+    },
+    "minecraft:music/game/creative/taswell": {
+      "title": "Taswell",
+      "artist": "C418"
+    },
+    "minecraft:music/game/crescent_dunes": {
+      "title": "Crescent Dunes",
+      "artist": "Aaron Cherof"
+    },
+    "minecraft:music/game/danny": {
+      "title": "Danny",
+      "artist": "C418"
+    },
+    "minecraft:music/game/deeper": {
+      "title": "Deeper",
+      "artist": "Lena Raine"
+    },
+    "minecraft:music/game/dry_hands": {
+      "title": "Dry Hands",
+      "artist": "C418"
+    },
+    "minecraft:music/game/echo_in_the_wind": {
+      "title": "Echo in the Wind",
+      "artist": "Aaron Cherof"
+    },
+    "minecraft:music/game/eld_unknown": {
+      "title": "Eld Unknown",
+      "artist": "Lena Raine"
+    },
+    "minecraft:music/game/end/alpha": {
+      "title": "Alpha",
+      "artist": "C418"
+    },
+    "minecraft:music/game/end/boss": {
+      "title": "Boss",
+      "artist": "C418"
+    },
+    "minecraft:music/game/end/the_end": {
+      "title": "The End",
+      "artist": "C418"
+    },
+    "minecraft:music/game/endless": {
+      "title": "Endless",
+      "artist": "Lena Raine"
+    },
+    "minecraft:music/game/featherfall": {
+      "title": "Featherfall",
+      "artist": "Aaron Cherof"
+    },
+    "minecraft:music/game/floating_dream": {
+      "title": "Floating Dream",
+      "artist": "Kumi Tanioka"
+    },
+    "minecraft:music/game/haggstrom": {
+      "title": "Haggstrom",
+      "artist": "C418"
+    },
+    "minecraft:music/game/infinite_amethyst": {
+      "title": "Infinite Amethyst",
+      "artist": "Lena Raine"
+    },
+    "minecraft:music/game/key": {
+      "title": "Key",
+      "artist": "C418"
+    },
+    "minecraft:music/game/komorebi": {
+      "title": "komorebi",
+      "artist": "Kumi Tanioka"
+    },
+    "minecraft:music/game/left_to_bloom": {
+      "title": "Left to Bloom",
+      "artist": "Lena Raine"
+    },
+    "minecraft:music/game/living_mice": {
+      "title": "Living Mice",
+      "artist": "C418"
+    },
+    "minecraft:music/game/mice_on_venus": {
+      "title": "Mice on Venus",
+      "artist": "C418"
+    },
+    "minecraft:music/game/minecraft": {
+      "title": "Minecraft",
+      "artist": "C418"
+    },
+    "minecraft:music/game/nether/ballad_of_the_cats": {
+      "title": "Ballad of the Cats",
+      "artist": "C418"
+    },
+    "minecraft:music/game/nether/concrete_halls": {
+      "title": "Concrete Halls",
+      "artist": "C418"
+    },
+    "minecraft:music/game/nether/crimson_forest/chrysopoeia": {
+      "title": "Chrysopoeia",
+      "artist": "Lena Raine"
+    },
+    "minecraft:music/game/nether/dead_voxel": {
+      "title": "Dead Voxel",
+      "artist": "C418"
+    },
+    "minecraft:music/game/nether/nether_wastes/rubedo": {
+      "title": "Rubedo",
+      "artist": "Lena Raine"
+    },
+    "minecraft:music/game/nether/soulsand_valley/so_below": {
+      "title": "So Below",
+      "artist": "Lena Raine"
+    },
+    "minecraft:music/game/nether/warmth": {
+      "title": "Warmth",
+      "artist": "C418"
+    },
+    "minecraft:music/game/one_more_day": {
+      "title": "One More Day",
+      "artist": "Lena Raine"
+    },
+    "minecraft:music/game/oxygene": {
+      "title": "Oxygène",
+      "artist": "C418"
+    },
+    "minecraft:music/game/pokopoko": {
+      "title": "pokopoko",
+      "artist": "Kumi Tanioka"
+    },
+    "minecraft:music/game/puzzlebox": {
+      "title": "Puzzlebox",
+      "artist": "Aaron Cherof"
+    },
+    "minecraft:music/game/stand_tall": {
+      "title": "Stand Tall",
+      "artist": "Lena Raine"
+    },
+    "minecraft:music/game/subwoofer_lullaby": {
+      "title": "Subwoofer Lullaby",
+      "artist": "C418"
+    },
+    "minecraft:music/game/swamp/aerie": {
+      "title": "Aerie",
+      "artist": "Lena Raine"
+    },
+    "minecraft:music/game/swamp/firebugs": {
+      "title": "Firebugs",
+      "artist": "Lena Raine"
+    },
+    "minecraft:music/game/swamp/labyrinthine": {
+      "title": "Labyrinthine",
+      "artist": "Lena Raine"
+    },
+    "minecraft:music/game/sweden": {
+      "title": "Sweden",
+      "artist": "C418"
+    },
+    "minecraft:music/game/watcher": {
+      "title": "Watcher",
+      "artist": "Aaron Cherof"
+    },
+    "minecraft:music/game/water/axolotl": {
+      "title": "Axolotl",
+      "artist": "C418"
+    },
+    "minecraft:music/game/water/dragon_fish": {
+      "title": "Dragon Fish",
+      "artist": "C418"
+    },
+    "minecraft:music/game/water/shuniji": {
+      "title": "Shuniji",
+      "artist": "C418"
+    },
+    "minecraft:music/game/wending": {
+      "title": "Wending",
+      "artist": "Lena Raine"
+    },
+    "minecraft:music/game/wet_hands": {
+      "title": "Wet Hands",
+      "artist": "C418"
+    },
+    "minecraft:music/game/yakusoku": {
+      "title": "yakusoku",
+      "artist": "Kumi Tanioka"
+    },
+    "minecraft:music/menu/beginning_2": {
+      "title": "Beginning 2",
+      "artist": "C418"
+    },
+    "minecraft:music/menu/floating_trees": {
+      "title": "Floating Trees",
+      "artist": "C418"
+    },
+    "minecraft:music/menu/moog_city_2": {
+      "title": "Moog City 2",
+      "artist": "C418"
+    },
+    "minecraft:music/menu/mutation": {
+      "title": "Mutation",
+      "artist": "C418"
+    }
+  }
+}

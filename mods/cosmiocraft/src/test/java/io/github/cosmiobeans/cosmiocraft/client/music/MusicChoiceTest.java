@@ -2,12 +2,14 @@ package io.github.cosmiobeans.cosmiocraft.client.music;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.cosmiobeans.cosmiocraft.client.music.MusicChoice.Place;
 import io.github.cosmiobeans.cosmiocraft.client.music.MusicChoice.Track;
 import java.io.StringReader;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
 import java.util.Map;
@@ -85,5 +87,52 @@ class MusicChoiceTest {
         assertTrue(MusicChoice.tracks(new StringReader("{\"tracks\": []}")).isEmpty());
         assertTrue(MusicChoice.tracks(new StringReader("{\"tracks\": {")).isEmpty());
         assertTrue(MusicChoice.tracks(new StringReader("")).isEmpty());
+    }
+
+    @Test
+    void theRowNamesASongOfTheGamesPlayerBeforeOtherMusicAndHasNoneWhileMusicIsOff() {
+        assertEquals(MusicChoice.Now.SONG, MusicChoice.now(true, true, true));
+        assertEquals(MusicChoice.Now.SONG, MusicChoice.now(true, true, false));
+        assertEquals(MusicChoice.Now.OTHER, MusicChoice.now(true, false, true));
+        assertEquals(MusicChoice.Now.NONE, MusicChoice.now(true, false, false));
+        assertEquals(MusicChoice.Now.OFF, MusicChoice.now(false, true, true));
+    }
+
+    @Test
+    void aSongWithoutANameIsCalledByItsFile() {
+        assertEquals("Ascending Dawn", MusicChoice.title("music/aether/ascending_dawn"));
+        assertEquals("Sweden", MusicChoice.title("sweden"));
+        assertEquals("Boss Theme 2", MusicChoice.title("music/boss-theme_2"));
+        assertEquals("", MusicChoice.title("music/"));
+    }
+
+    @Test
+    void aStoppedSongIsToldAgainOnEveryTickUntilItIsGone() {
+        MusicChoice.Stopped<Object> stopped = new MusicChoice.Stopped<>();
+        Object first = new Object();
+        Object second = new Object();
+        stopped.add(first);
+        stopped.add(second);
+        List<Object> told = new ArrayList<>();
+        stopped.tick(song -> false, told::add);
+        assertEquals(2, told.size());
+        assertTrue(stopped.holds(first));
+        assertTrue(stopped.holds(second));
+        stopped.tick(song -> song == second, told::add);
+        assertEquals(3, told.size());
+        assertSame(first, told.get(2));
+        assertFalse(stopped.holds(second));
+        stopped.tick(song -> true, told::add);
+        assertEquals(3, told.size());
+        assertFalse(stopped.holds(first));
+    }
+
+    @Test
+    void twoSongsThatAreEqualAreStillTwoSongs() {
+        MusicChoice.Stopped<String> stopped = new MusicChoice.Stopped<>();
+        String one = new String("song");
+        stopped.add(one);
+        assertTrue(stopped.holds(one));
+        assertFalse(stopped.holds(new String("song")));
     }
 }

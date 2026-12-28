@@ -1,6 +1,7 @@
 package io.github.cosmiobeans.cosmiocraft.client.music;
 
 import com.mojang.logging.LogUtils;
+import io.github.cosmiobeans.cosmiocraft.CosmioCraft;
 import io.github.cosmiobeans.cosmiocraft.client.ClientSettings;
 import io.github.cosmiobeans.cosmiocraft.client.music.MusicChoice.Place;
 import io.github.cosmiobeans.cosmiocraft.client.music.MusicChoice.Track;
@@ -36,6 +37,9 @@ import org.slf4j.Logger;
  * pauses between songs work as ever. When one of the tracks starts, a line names it and its artist, which is the
  * credit its license asks for; the menus show the line for as long as the track plays.
  *
+ * <p>The mod's own {@code game_tracks.json} names the game's songs in the same way, for the menus' line; the line
+ * above the hotbar stays the pack's tracks' alone.
+ *
  * <p>Without the music file every sound named here is unknown to the game, and nothing changes.
  */
 public final class PackMusic {
@@ -43,6 +47,9 @@ public final class PackMusic {
     /** The mod id of the music file, and the namespace of its sounds. */
     public static final String MUSIC_MOD = "cosmiocraft_music";
     private static final ResourceLocation TRACKS = ResourceLocation.fromNamespaceAndPath(MUSIC_MOD, "tracks.json");
+    /** The game's own songs, by the names the game gives them from 1.21.6. */
+    private static final ResourceLocation GAME_TRACKS = ResourceLocation.fromNamespaceAndPath(CosmioCraft.MOD_ID,
+            "game_tracks.json");
     private static final ResourceLocation GAME_MENU = SoundEvents.MUSIC_MENU.value().getLocation();
     /** The menus: a song follows the last within half a minute, as with the game's own menu music. */
     private static final Music MENU = new Music(event("music.menu"), 20, 600, true);
@@ -53,11 +60,10 @@ public final class PackMusic {
     private static final MusicChoice.Mix MIX = new MusicChoice.Mix();
     private static final RandomSource RANDOM = RandomSource.create();
     private static volatile Map<String, Track> tracks = Map.of();
+    private static volatile Map<String, Track> gameTracks = Map.of();
     private static Music overworld = new Music(OVERWORLD, 12000, 24000, false);
     @Nullable
     private static SoundInstance named;
-    @Nullable
-    private static Track playing;
 
     private PackMusic() {
     }
@@ -67,10 +73,11 @@ public final class PackMusic {
         NeoForge.EVENT_BUS.addListener(PackMusic::onSelectMusic);
     }
 
-    /** The line for the track that plays now, for a menu to show; empty when none of the pack's does. */
-    public static Optional<Component> playing() {
-        Track track = playing;
-        return track == null ? Optional.empty() : Optional.of(line(track));
+    /** The title and artist of a song's file, where the music file or the mod's list of the game's songs names it. */
+    static Optional<Track> track(ResourceLocation file) {
+        String id = file.toString();
+        Track track = tracks.get(id);
+        return Optional.ofNullable(track != null ? track : gameTracks.get(id));
     }
 
     static Component line(Track track) {
@@ -86,16 +93,20 @@ public final class PackMusic {
     }
 
     private static void readTracks(ResourceManager manager) {
-        Optional<Resource> file = manager.getResource(TRACKS);
+        tracks = read(manager, TRACKS);
+        gameTracks = read(manager, GAME_TRACKS);
+    }
+
+    private static Map<String, Track> read(ResourceManager manager, ResourceLocation list) {
+        Optional<Resource> file = manager.getResource(list);
         if (file.isEmpty()) {
-            tracks = Map.of();
-            return;
+            return Map.of();
         }
         try (Reader reader = file.get().openAsReader()) {
-            tracks = Map.copyOf(MusicChoice.tracks(reader));
+            return Map.copyOf(MusicChoice.tracks(reader));
         } catch (IOException | RuntimeException e) {
-            LOGGER.warn("CosmioCraft: cannot read {}: {}", TRACKS, e.toString());
-            tracks = Map.of();
+            LOGGER.warn("CosmioCraft: cannot read {}: {}", list, e.toString());
+            return Map.of();
         }
     }
 
@@ -149,7 +160,7 @@ public final class PackMusic {
         return minecraft.getSoundManager().getSoundEvent(music.getEvent().value().getLocation()) != null;
     }
 
-    /** Keeps the track that plays now, and names it above the hotbar once as it starts in a world. */
+    /** Names the pack's track that plays now above the hotbar, once as it starts in a world. */
     private static void name(Minecraft minecraft, @Nullable SoundInstance instance, boolean inWorld) {
         Track now = null;
         if (instance != null && minecraft.getSoundManager().isActive(instance)) {
@@ -158,7 +169,6 @@ public final class PackMusic {
                 now = tracks.get(sound.getLocation().toString());
             }
         }
-        playing = now;
         if (instance == null) {
             named = null;
         } else if (now != null && instance != named) {

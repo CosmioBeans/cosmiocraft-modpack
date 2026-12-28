@@ -10,14 +10,16 @@ import net.minecraft.network.chat.Component;
 
 /**
  * A button of the menus: a label on the band that gets a lighter cell under the mouse or the keyboard's focus
- * ({@link Style#PLAIN}), the green button that goes back to the game ({@link Style#GO}), or a line of text that opens a
- * screen and is underlined under the mouse ({@link Style#TEXT}). Its size is set by the screen that lays it out.
+ * ({@link Style#PLAIN}), the green button that goes back to the game ({@link Style#GO}), a line of text that opens a
+ * screen and is underlined under the mouse ({@link Style#TEXT}), or a small button beside a line of text over the
+ * world, a cell in the band's color ({@link Style#SMALL}). Its size is set by the screen that lays it out.
  */
 final class MenuButton extends AbstractButton {
     enum Style {
         PLAIN,
         GO,
-        TEXT
+        TEXT,
+        SMALL
     }
 
     private final Style style;
@@ -54,6 +56,10 @@ final class MenuButton extends AbstractButton {
                 }
                 int color = !active ? MenuLook.TEXT_DIM & 0x80FFFFFF : lit ? MenuLook.TEXT : MenuLook.TEXT_SOFT;
                 centered(graphics, font, x, y, getWidth(), getHeight(), color);
+            }
+            case SMALL -> {
+                graphics.fill(x, y, right, bottom, lit ? MenuLook.CELL_HOVER : MenuLook.SIDE);
+                centered(graphics, font, x, y, getWidth(), getHeight(), lit ? MenuLook.TEXT : MenuLook.TEXT_SOFT);
             }
             case TEXT -> {
                 graphics.drawString(font, getMessage(), x, y, MenuLook.TEXT, true);

@@ -3,10 +3,12 @@ package io.github.cosmiobeans.cosmiocraft.client.menu;
 import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.systems.RenderSystem;
 import io.github.cosmiobeans.cosmiocraft.CosmioCraft;
-import io.github.cosmiobeans.cosmiocraft.client.music.PackMusic;
+import io.github.cosmiobeans.cosmiocraft.client.music.MusicPlayer;
+import java.util.Optional;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
 /**
@@ -50,6 +52,10 @@ final class MenuLook {
     /** Top of a button in the band, from the bottom of the window. */
     static final int ROW_TOP = 39;
     static final int ROW_HEIGHT = 22;
+    /** The green button of a band: the room beside its label, its height, and the gap to the buttons after it. */
+    static final int GO_PADDING = 15;
+    static final int GO_HEIGHT = 24;
+    static final int GO_GAP = 12;
     /** From the band's top up to a line of text above it, and from the window's side to that line. */
     static final int TEXT_ABOVE_BAND = 13;
     static final int TEXT_SIDE = 6;
@@ -67,13 +73,19 @@ final class MenuLook {
         graphics.fill(0, height - BAND + 1, width, height, SIDE);
     }
 
+    /** The top of a line of text above the band, over the {@code rows} lines already there. */
+    static int lineTop(Font font, int height, int rows) {
+        return height - BAND - TEXT_ABOVE_BAND - rows * (font.lineHeight + 2);
+    }
+
     /**
-     * The track of the pack's music that plays now, as a line above the band on the left, over the {@code rows}
-     * lines of text already there. Draws nothing while none of the pack's tracks plays.
+     * The song that plays now, as a line above the band on the left, over the {@code rows} lines of text already
+     * there. Draws nothing while no music plays. Returns the line's width.
      */
-    static void music(GuiGraphics graphics, Font font, int height, int rows) {
-        PackMusic.playing().ifPresent(line -> graphics.drawString(font, line, TEXT_SIDE,
-                height - BAND - TEXT_ABOVE_BAND - rows * (font.lineHeight + 2), TEXT_SOFT, true));
+    static int music(GuiGraphics graphics, Font font, int height, int rows) {
+        Optional<Component> line = MusicPlayer.line();
+        line.ifPresent(text -> graphics.drawString(font, text, TEXT_SIDE, lineTop(font, height, rows), TEXT_SOFT, true));
+        return line.map(font::width).orElse(0);
     }
 
     /** A picture with transparent parts, {@code pixelsWide} by {@code pixelsHigh}, drawn {@code width} by {@code height}. */

@@ -25,21 +25,20 @@ import net.neoforged.neoforge.client.gui.ModListScreen;
  * The pack's pause menu: the world blurred behind a band across the bottom with the block, the green Back to Game button
  * and the others in a row (Advancements, Statistics, Options, Mods, Open to LAN in a world of one's own, and Save and
  * Quit to Title or Disconnect), and above the band the facts of {@link PauseFacts}: the place and the world's time on
- * the left, the local time and the session on the right. It is the game's pause screen with its own parts, so whatever
+ * the left, the local time and the session on the right. Over the left ones is the music's row, {@link MusicRow}: the
+ * song that plays with the buttons Skip and Stop, or Play. It is the game's pause screen with its own parts, so whatever
  * looks for the pause screen still finds it; the feedback, bug report, server links and player reporting buttons are
  * left out. The pause without a menu (F3 and Esc) stays the game's own.
  */
 public final class CosmioPauseScreen extends PauseScreen implements MenuScreen {
     private static final int PADDING = 8;
-    private static final int GO_PADDING = 15;
-    private static final int GO_HEIGHT = 24;
     private static final int CUBE = 22;
     private static final int CUBE_GAP = 16;
-    private static final int GO_GAP = 12;
     private static final int MARGIN = 8;
 
     private final MenuSpace space = new MenuSpace();
     private final List<AbstractWidget> own = new ArrayList<>();
+    private MusicRow music;
     private int cubeX;
 
     public CosmioPauseScreen() {
@@ -53,7 +52,7 @@ public final class CosmioPauseScreen extends PauseScreen implements MenuScreen {
             minecraft.setScreen(null);
             minecraft.mouseHandler.grabMouse();
         });
-        back.setWidth(font.width(back.getMessage()) + 2 * GO_PADDING);
+        back.setWidth(font.width(back.getMessage()) + 2 * MenuLook.GO_PADDING);
         List<MenuButton> row = new ArrayList<>();
         row.add(button(Component.translatable("gui.advancements"),
                 b -> minecraft.setScreen(new AdvancementsScreen(minecraft.player.connection.getAdvancements(), this))));
@@ -72,7 +71,7 @@ public final class CosmioPauseScreen extends PauseScreen implements MenuScreen {
             minecraft.getReportingContext().draftReportHandled(minecraft, this, this::leave, true);
         }));
 
-        int rowWidth = CUBE + CUBE_GAP + back.getWidth() + GO_GAP;
+        int rowWidth = CUBE + CUBE_GAP + back.getWidth() + MenuLook.GO_GAP;
         for (MenuButton button : row) {
             button.setWidth(font.width(button.getMessage()) + 2 * PADDING);
             rowWidth += button.getWidth();
@@ -82,14 +81,15 @@ public final class CosmioPauseScreen extends PauseScreen implements MenuScreen {
         int y = space.height() - MenuLook.ROW_TOP;
         cubeX = x;
         x += CUBE + CUBE_GAP;
-        back.setRectangle(back.getWidth(), GO_HEIGHT, x, y - 1);
+        back.setRectangle(back.getWidth(), MenuLook.GO_HEIGHT, x, y - 1);
         add(back);
-        x += back.getWidth() + GO_GAP;
+        x += back.getWidth() + MenuLook.GO_GAP;
         for (MenuButton button : row) {
             button.setRectangle(button.getWidth(), MenuLook.ROW_HEIGHT, x, y);
             x += button.getWidth();
             add(button);
         }
+        music = new MusicRow(font, this::add);
     }
 
     private MenuButton button(Component label, Consumer<MenuButton> action) {
@@ -136,11 +136,10 @@ public final class CosmioPauseScreen extends PauseScreen implements MenuScreen {
         space.begin(graphics);
         int height = space.height();
         MenuLook.band(graphics, space.width(), height);
-        if (ClientSettings.SPEC.isLoaded() && ClientSettings.PAUSE_FACTS.get()) {
-            PauseFacts.draw(graphics, font, minecraft, space.width(), height);
-        } else {
-            MenuLook.music(graphics, font, height, 0);
-        }
+        int musicWidth = music.measure(font);
+        int rows = ClientSettings.SPEC.isLoaded() && ClientSettings.PAUSE_FACTS.get()
+                ? PauseFacts.draw(graphics, font, minecraft, space.width(), height, musicWidth) : 0;
+        music.draw(graphics, font, MenuLook.TEXT_SIDE, MenuLook.lineTop(font, height, rows));
         MenuLook.picture(graphics, MenuLook.CUBE, cubeX, height - MenuLook.ROW_TOP, CUBE, CUBE, MenuLook.CUBE_PIXELS,
                 MenuLook.CUBE_PIXELS);
         int x = space.toUnits(mouseX);

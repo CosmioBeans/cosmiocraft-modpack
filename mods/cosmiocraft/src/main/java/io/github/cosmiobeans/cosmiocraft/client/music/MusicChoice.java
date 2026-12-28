@@ -5,13 +5,22 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 import java.io.Reader;
+import java.util.Collections;
+import java.util.IdentityHashMap;
+import java.util.Iterator;
 import java.util.LinkedHashMap;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
+import java.util.function.Consumer;
 import java.util.function.IntSupplier;
+import java.util.function.Predicate;
 
 /**
  * The decisions behind the pack's music, without the game: where the player is, as music goes; whether the
- * Overworld's next song is one of the pack's; and the music file's list of tracks. {@link PackMusic} asks here.
+ * Overworld's next song is one of the pack's; the lists of tracks; and, for the pause menu's music buttons, what the
+ * music does now, the name of a song that no list names, and the songs that are told to stop until they have.
+ * {@link PackMusic} and {@link MusicPlayer} ask here.
  */
 public final class MusicChoice {
     /** The mod id of Northstar, whose planets and orbits have no music of their own. */
@@ -110,5 +119,75 @@ public final class MusicChoice {
         JsonElement value = object.get(name);
         return value != null && value.isJsonPrimitive() && value.getAsJsonPrimitive().isString()
                 ? value.getAsString().strip() : "";
+    }
+
+    /** What the music does now, as the pause menu's row for it shows. */
+    public enum Now {
+        /** A song of the game's music player plays: it is named, and can be skipped or stopped. */
+        SONG,
+        /** Music that a mod plays by itself, a boss's theme for one: it is named and left alone. */
+        OTHER,
+        /** No music plays: one can be started. */
+        NONE,
+        /** The Music slider or the Master Volume is at nothing: no row. */
+        OFF
+    }
+
+    /**
+     * @param heard whether music can be heard at all, by the game's sliders
+     * @param song  whether a song of the game's music player plays
+     * @param other whether other music plays
+     */
+    public static Now now(boolean heard, boolean song, boolean other) {
+        if (!heard) {
+            return Now.OFF;
+        }
+        return song ? Now.SONG : other ? Now.OTHER : Now.NONE;
+    }
+
+    /**
+     * A title for a song that no list names, from its file's path: {@code music/aether/ascending_dawn} is "Ascending
+     * Dawn".
+     */
+    public static String title(String path) {
+        StringBuilder title = new StringBuilder();
+        for (String word : path.substring(path.lastIndexOf('/') + 1).split("[_.-]+")) {
+            if (!word.isEmpty()) {
+                title.append(title.isEmpty() ? "" : " ").append(word.substring(0, 1).toUpperCase(Locale.ROOT))
+                        .append(word.substring(1));
+            }
+        }
+        return title.toString();
+    }
+
+    /**
+     * The songs that were told to stop and that the game has not let go yet. A song's file is opened beside the
+     * game: one that is told to stop before its file is open starts late and would play on with nothing holding it.
+     * So each is told again on every tick until the game has let it go, and is counted as not playing in that time.
+     * A song is the same one only if it is the same object.
+     */
+    public static final class Stopped<T> {
+        private final Set<T> held = Collections.newSetFromMap(new IdentityHashMap<>());
+
+        public void add(T song) {
+            held.add(song);
+        }
+
+        public boolean holds(T song) {
+            return held.contains(song);
+        }
+
+        /** A tick has passed: a song that is {@code gone} is let go, and every other is handed to {@code stop}. */
+        public void tick(Predicate<T> gone, Consumer<T> stop) {
+            Iterator<T> songs = held.iterator();
+            while (songs.hasNext()) {
+                T song = songs.next();
+                if (gone.test(song)) {
+                    songs.remove();
+                } else {
+                    stop.accept(song);
+                }
+            }
+        }
     }
 }

@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.2.25
+
+- The main menu has a green **Continue** button once a game was played: it joins the server or opens the world the
+  player was in last. Over the copyright line the menu names that game and, for a server, what it answers: "Last Played:
+  Friends, Online, 2 Players", or Checking, Offline or Other Version. The mod records the last game in
+  `cosmiocraft/last-game.json` in the game folder as the player enters a world; LAN games and Realms are not recorded,
+  and a world whose folder is gone gives no button. A new setting, **Continue Button** (`continueButton` under
+  `mainMenu`, on), leaves the button, the line and the question to the server out.
+- The pause menu has music buttons. Over the place and the time on the left, the line that names the song is followed by
+  **Skip** and **Stop** while a song plays, and by **Play** while none does ("No Song Playing"). Skip ends the song and
+  starts another of the place at once, a different one where the place has more. Stop ends it, and the next one follows
+  after the pause the place keeps between songs. Play starts one without that wait. The buttons act on the game's own
+  music player, so they work on the game's songs, the pack's and those that mods give their biomes; music that a mod
+  plays by itself, a boss's theme for one, is named and left alone. With the Music slider or the Master Volume at
+  nothing the row is not shown.
+- The line names every song, not only the pack's tracks: the game's own by their titles and artists ("Now Playing:
+  Sweden, by C418"; `assets/cosmiocraft/game_tracks.json`, the names the game gives them from 1.21.6), and a mod's by
+  its file ("Now Playing: Ascending Dawn"). The main menu's line does the same. The line above the hotbar (`trackLine`)
+  stays the pack's tracks' alone.
+- In a world of one's own the music goes on while the pause menu is open, as it does on a server: the game pauses every
+  sound there, and the mod takes the music out of that pause. The pause without a menu (F3 and Esc) pauses the music as
+  before.
+- A new setting, **Music Buttons** (`musicButtons` under `pauseMenu` in `config/cosmiocraft-client.toml`, on): off, the
+  row is its line alone and the music pauses with the game.
+
 ## 0.2.24
 
 - Squids drop ink sacs again, and glow squids glow ink sacs: one to three, and more with Looting, as in the game itself.

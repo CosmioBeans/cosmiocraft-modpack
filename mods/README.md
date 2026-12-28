@@ -165,10 +165,22 @@ only): the tracks as Ogg Vorbis, the list of sounds and the credits, made by `py
   Northstar's, and in the Overworld `music.overworld` for the songs that `MusicChoice.Mix` picks, with the pauses of
   the song the game chose. The game's own music player does the rest, so the Music slider and the pauses between
   songs work as ever. A sound the game does not know is never chosen: without the music file nothing changes.
-- The main menu and the pause menu name the track that plays and its artist ("Now Playing: In Time, by
-  Stellardrone") for as long as it plays: the credit its license asks for. In a world a track starts unannounced;
-  with the setting `trackLine` on, the same line shows above the hotbar as a track starts. Titles and artists come
-  from the music file's `tracks.json`, read with the game's resources.
+- The main menu and the pause menu name the song that plays ("Now Playing: In Time, by Stellardrone") for as long as it
+  plays: for the pack's tracks, the credit their license asks for. In a world a track starts unannounced; with the
+  setting `trackLine` on, the same line shows above the hotbar as one of the pack's tracks starts. Titles and artists
+  come from the music file's `tracks.json` and, for the game's own songs, from the mod's
+  `assets/cosmiocraft/game_tracks.json` (the names the game itself gives them from 1.21.6), both read with the game's
+  resources; a song that neither names is called by its file ("Ascending Dawn").
+- The pause menu has three music buttons after that line (`client/menu/MusicRow`, `client/music/MusicPlayer`): **Skip**
+  and **Stop** while a song plays, **Play** while none does. Skip ends the song and starts another of the place at once,
+  a different file where the place has more than one. Stop ends it, and the next one follows after the pause the place
+  keeps between songs. Play starts one without that wait. They act on the game's own music player
+  (`MusicManagerAccessor`), which plays the game's songs, the pack's and those that mods give their biomes; music that a
+  mod plays by itself, a boss's theme for one, is named and left alone. A song's file is opened beside the game, and one
+  that is stopped before its file is open starts late, so each stopped song is told to stop again on every tick until
+  the game has let it go (`MusicChoice.Stopped`). In a world of one's own the game pauses every sound with the pause
+  menu; with the buttons on, `PauseMusicMixin` lets the music go on right after, as it does on a server. With the Music
+  slider or the Master Volume at nothing the row is not shown.
 - The settings are NeoForge's client settings of the mod (`client/ClientSettings`), `config/cosmiocraft-client.toml`,
   with a screen behind **Mods**, **CosmioCraft**, **Config**: `menus`, `overworldShare` (of 100 songs, how many are
   the pack's), `space` and `trackLine` (off unless a player turns it on; until 0.2.17 it was `nowPlaying` and on,
@@ -360,16 +372,27 @@ look at the Aether's night, `/aether eternal_day set false` and `/aether time se
 The main menu and the pause menu are the game's own screens with the mod's parts (`client/menu`), so mods that look for
 those screens still find them. The main menu shows the Moon base behind a band with the pack's name and Singleplayer,
 Multiplayer, Mods, Options and Quit Game, the pack and game versions above the band on the left and the copyright line
-on the right. The pause menu shows the world blurred behind the same band with the block, Back to Game in green, and
-Advancements, Statistics, Options, Mods, Open to LAN (in a world of one's own) and Save and Quit to Title or Disconnect.
-Above the band it says where and when the player is (`PauseFacts`). On the left, from the band up: the dimension and
-the biome ("The Moon, Lunar Plains"), the world's day and time of day ("Day 34, 2:20 PM"; the day alone in a
-dimension without a day), and the track of the pack's music that plays. On the right: the local time, how long this
-visit to the world has lasted, and the world's name or the server's with the players there and the delay to it. A
-dimension is named by the mod's text `cosmiocraft.dimension.<namespace>.<path>`, which exists for the pack's
-dimensions, and otherwise by the words of its id; a biome by the game's own text for it. Times are written as the
-computer writes them. A window too narrow for both sides keeps the left one, and `facts = false` under `pauseMenu`
-in `config/cosmiocraft-client.toml` (**Place and Time** on the mod's settings screen) leaves only the track.
+on the right. Once a game was played, the band starts with a green **Continue** button (`Continue`, `LastGame`): it
+joins the server or opens the world the player was in last, which the mod records in `last-game.json`, in the game
+folder beside the session files, as the player enters a world (a server's address as the list of servers has it, or a
+world's folder, with its name; LAN games and Realms are not recorded). Over the copyright line the menu names that game,
+and asks a server for its state the way the game's list of servers does: "Last Played: Friends, Online, 2 Players", or
+Checking, Offline or Other Version in its place. The answer goes to a copy of the server's entry, so the list stays as
+it is, and is asked for again after a minute. A world whose folder is gone gives no button. `continueButton = false`
+under `mainMenu` in `config/cosmiocraft-client.toml` (**Continue Button** on the mod's settings screen) leaves the
+button, the line and the question out. The pause menu shows the world blurred behind the same band with the block, Back
+to Game in green, and Advancements, Statistics, Options, Mods, Open to LAN (in a world of one's own) and Save and Quit
+to Title or Disconnect.
+Above the band it says where and when the player is (`PauseFacts`). On the left, from the band up: the dimension and the
+biome ("The Moon, Lunar Plains") and the world's day and time of day ("Day 34, 2:20 PM"; the day alone in a dimension
+without a day), and over them the music's row: the song that plays with Skip and Stop after it, or Play
+([Music](#music)). On the right: the local time, how long this visit to the world has lasted, and the world's name or
+the server's with the players there and the delay to it. A dimension is named by the mod's text
+`cosmiocraft.dimension.<namespace>.<path>`, which exists for the pack's dimensions, and otherwise by the words of its
+id; a biome by the game's own text for it. Times are written as the computer writes them. A window too narrow for both
+sides keeps the left one. Under `pauseMenu` in `config/cosmiocraft-client.toml`, `facts = false` (**Place and Time** on
+the mod's settings screen) leaves only the music's row, and `musicButtons = false` (**Music Buttons**) leaves that row
+its line alone and lets the music pause with the game again.
 Buttons other mods add to these two screens are taken away, and a title screen another mod picks (Cumulus, with the
 Aether's menu) gives way to the pack's. The demo and the pause without a menu (F3 and Esc) keep the game's screens.
 
@@ -684,6 +707,11 @@ keyboard. DevSteps in the gametest source set defines the steps, among them:
   garbage collections, memory and server tick over that stretch.
 - `memory` logs the memory in use after a full collection.
 - `widgets` logs the open screen's buttons and texts with their places and sizes.
+- `press cosmiocraft.music.skip` presses the open screen's button whose label is that text of the language files, and
+  `close` closes the open screen.
+- `music` logs the song the game's music player holds, the pause menu's music row, and every sound channel the game
+  holds with its state (plays, waits, stopped or given back); `music next` ends the song and starts the place's next
+  one.
 - `keys` logs every key binding with its key, modifier and context, its mod's own default and its category. In a
   game with the pack's mods (below), `python tools/check-keys.py <the game's log>` in the pack compares them with
   `pack/keybinds.json`: a key the layout leaves out, and two keys that clash.

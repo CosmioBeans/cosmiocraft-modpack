@@ -18,8 +18,9 @@ import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.client.gui.ModListScreen;
 
 /**
- * The pack's main menu: the Moon base, and a band across the bottom with the pack's name and five buttons
- * (Singleplayer, Multiplayer, Mods, Options, Quit Game). The pack and game versions sit above the band on the left,
+ * The pack's main menu: the Moon base, and a band across the bottom with the pack's name, the green Continue button
+ * of {@link Continue} once a game was played, and five buttons (Singleplayer, Multiplayer, Mods, Options, Quit
+ * Game). The pack and game versions sit above the band on the left,
  * with the track of the pack's music that plays over them, and the copyright line on the right. It is the game's title screen with its own parts, so whatever looks for the title screen
  * still finds it; Realms, the language and accessibility buttons, the logo and the splash text are left out.
  */
@@ -30,11 +31,16 @@ public final class CosmioTitleScreen extends TitleScreen implements MenuScreen {
     private static final int BRAND_GAP = 18;
     /** Room left free at each end of the row. */
     private static final int MARGIN = 8;
+    /** The least room between the song's line and the last game's. */
+    private static final int LINES_GAP = 16;
 
     private final MenuSpace space = new MenuSpace();
     private final List<AbstractWidget> own = new ArrayList<>();
     private Component version = Component.empty();
     private int brandX;
+    /** The game to go back to. Looked for once, as the menu opens; null when there is none. */
+    private Continue last;
+    private boolean lookedForLast;
 
     public CosmioTitleScreen() {
         super(false);
@@ -57,7 +63,20 @@ public final class CosmioTitleScreen extends TitleScreen implements MenuScreen {
         row.add(button("menu.options", b -> minecraft.setScreen(new OptionsScreen(this, minecraft.options))));
         row.add(button("menu.quit", b -> minecraft.stop()));
 
-        int rowWidth = MenuLook.BRAND_WIDTH + BRAND_GAP;
+        if (!lookedForLast) {
+            lookedForLast = true;
+            last = Continue.find(minecraft).orElse(null);
+        }
+        MenuButton go = null;
+        if (last != null) {
+            last.ask();
+            go = new MenuButton(Component.translatable("cosmiocraft.menu.continue"), MenuButton.Style.GO,
+                    b -> last.go(this));
+            go.setWidth(font.width(go.getMessage()) + 2 * MenuLook.GO_PADDING);
+            go.active = last.possible();
+        }
+
+        int rowWidth = MenuLook.BRAND_WIDTH + BRAND_GAP + (go == null ? 0 : go.getWidth() + MenuLook.GO_GAP);
         for (MenuButton button : row) {
             button.setWidth(font.width(button.getMessage()) + 2 * PADDING);
             rowWidth += button.getWidth();
@@ -67,6 +86,11 @@ public final class CosmioTitleScreen extends TitleScreen implements MenuScreen {
         int y = space.height() - MenuLook.ROW_TOP;
         brandX = x;
         x += MenuLook.BRAND_WIDTH + BRAND_GAP;
+        if (go != null) {
+            go.setRectangle(go.getWidth(), MenuLook.GO_HEIGHT, x, y - 1);
+            add(go);
+            x += go.getWidth() + MenuLook.GO_GAP;
+        }
         for (MenuButton button : row) {
             button.setRectangle(button.getWidth(), MenuLook.ROW_HEIGHT, x, y);
             x += button.getWidth();
@@ -110,7 +134,16 @@ public final class CosmioTitleScreen extends TitleScreen implements MenuScreen {
         MenuLook.picture(graphics, MenuLook.BRAND, brandX, height - MenuLook.ROW_TOP, MenuLook.BRAND_WIDTH,
                 MenuLook.BRAND_HEIGHT, MenuLook.BRAND_PIXELS_WIDE, MenuLook.BRAND_PIXELS_HIGH);
         graphics.drawString(font, version, MenuLook.TEXT_SIDE, textY(), MenuLook.TEXT, true);
-        MenuLook.music(graphics, font, height, 1);
+        int musicWidth = MenuLook.music(graphics, font, height, 1);
+        if (last != null) {
+            // Over the copyright line. In a window too narrow for it and the song's line, the song's stays.
+            Component line = last.line();
+            int lineWidth = font.width(line);
+            if (2 * MenuLook.TEXT_SIDE + musicWidth + LINES_GAP + lineWidth <= space.width()) {
+                graphics.drawString(font, line, space.width() - MenuLook.TEXT_SIDE - lineWidth,
+                        MenuLook.lineTop(font, height, 1), MenuLook.TEXT_SOFT, true);
+            }
+        }
         int x = space.toUnits(mouseX);
         int y = space.toUnits(mouseY);
         for (AbstractWidget widget : own) {
@@ -121,6 +154,22 @@ public final class CosmioTitleScreen extends TitleScreen implements MenuScreen {
 
     @Override
     public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (last != null) {
+            last.tick();
+        }
+    }
+
+    @Override
+    public void removed() {
+        super.removed();
+        if (last != null) {
+            last.close();
+        }
     }
 
     @Override

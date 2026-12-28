@@ -3,11 +3,15 @@ package io.github.cosmiobeans.cosmiocraft.gametest.client;
 import com.mojang.logging.LogUtils;
 import io.github.cosmiobeans.cosmiocraft.CosmioCraft;
 import io.github.cosmiobeans.cosmiocraft.client.keys.Typing;
+import io.github.cosmiobeans.cosmiocraft.client.mixin.MusicManagerAccessor;
+import io.github.cosmiobeans.cosmiocraft.client.mixin.SoundEngineAccessor;
+import io.github.cosmiobeans.cosmiocraft.client.mixin.SoundManagerAccessor;
+import io.github.cosmiobeans.cosmiocraft.client.music.MusicPlayer;
 import io.github.cosmiobeans.cosmiocraft.client.session.SessionRecorder;
 import java.io.IOException;
 import java.net.InetAddress;
-import javax.annotation.Nullable;
 import net.minecraft.client.resources.sounds.SoundInstance;
+import net.minecraft.client.sounds.ChannelAccess;
 import net.minecraft.client.server.IntegratedServer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -25,6 +29,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.Music;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
@@ -42,9 +47,7 @@ import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
-import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.client.ClientHooks;
-import net.neoforged.neoforge.client.event.SelectMusicEvent;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.client.gui.ModMismatchDisconnectedScreen;
 import net.neoforged.neoforge.network.negotiation.NegotiableNetworkComponent;
@@ -175,9 +178,6 @@ import org.slf4j.Logger;
 @Mod(value = CosmioCraft.MOD_ID, dist = Dist.CLIENT)
 public final class DevSteps {
     private static final Logger LOGGER = LogUtils.getLogger();
-    /** The song the game's music player plays, as NeoForge last told it; for the "music" step. */
-    @Nullable
-    private static volatile SoundInstance musicPlaying;
     private static final String FILE = "cosmiocraft-dev-steps.txt";
     private static final String MORE = "cosmiocraft-dev-more.txt";
     private static final long GIVE_UP_NANOS = 180_000_000_000L;
@@ -208,8 +208,6 @@ public final class DevSteps {
         }
         frameMeter = new FrameMeter();
         NeoForge.EVENT_BUS.addListener(this::onTick);
-        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST,
-                (SelectMusicEvent event) -> musicPlaying = event.getPlayingMusic());
     }
 
     /**
@@ -283,8 +281,9 @@ public final class DevSteps {
         }
         for (GuiEventListener child : minecraft.screen.children()) {
             if (child instanceof AbstractWidget widget) {
-                LOGGER.info("DevSteps: widgets: {},{} {}x{} {} \"{}\"", widget.getX(), widget.getY(), widget.getWidth(),
-                        widget.getHeight(), widget.getClass().getName(), widget.getMessage().getString());
+                LOGGER.info("DevSteps: widgets: {},{} {}x{} {} \"{}\"{}", widget.getX(), widget.getY(), widget.getWidth(),
+                        widget.getHeight(), widget.getClass().getName(), widget.getMessage().getString(),
+                        widget.visible ? "" : " (not shown)");
             }
         }
     }
@@ -363,9 +362,28 @@ public final class DevSteps {
                     }
                     LOGGER.info("DevSteps: music next: {}", next == null ? "none" : next.getEvent().value().getLocation());
                 } else {
-                    SoundInstance song = musicPlaying;
-                    LOGGER.info("DevSteps: music plays {}",
-                            song == null || song.getSound() == null ? "nothing" : song.getSound().getLocation());
+                    // The music player's own song: NeoForge's word on it is only as new as that player's last tick,
+                    // and the player rests while the game is paused.
+                    SoundInstance song = ((MusicManagerAccessor) minecraft.getMusicManager()).cosmiocraft$currentMusic();
+                    MusicPlayer.Playing row = MusicPlayer.playing();
+                    LOGGER.info("DevSteps: music plays {}; the pause menu's row is {} \"{}\"",
+                            song == null || song.getSound() == null ? "nothing" : song.getSound().getLocation(), row.now(),
+                            row.line().map(Component::getString).orElse(""));
+                    // Each channel of music, asked beside the game: a paused one neither plays nor is stopped.
+                    SoundManagerAccessor sounds = (SoundManagerAccessor) minecraft.getSoundManager();
+                    Map<SoundInstance, ChannelAccess.ChannelHandle> channels =
+                            ((SoundEngineAccessor) sounds.cosmiocraft$soundEngine()).cosmiocraft$channels();
+                    LOGGER.info("DevSteps: music: {} sounds held; {}", channels.size(), minecraft.getSoundManager().getDebugString());
+                    channels.forEach((sound, channel) -> {
+                        Object file = sound.getSound() == null ? sound.getLocation() : sound.getSound().getLocation();
+                        String kind = sound.getSource() == SoundSource.MUSIC ? "music" : "other";
+                        if (channel.isStopped()) {
+                            LOGGER.info("DevSteps: {} channel {}: given back", kind, file);
+                        } else {
+                            channel.execute(asked -> LOGGER.info("DevSteps: {} channel {}: {}", kind, file,
+                                    asked.playing() ? "plays" : asked.stopped() ? "stopped" : "waits"));
+                        }
+                    });
                 }
                 yield true;
             }
